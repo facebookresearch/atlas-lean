@@ -26,18 +26,18 @@ $$
 
 ## Proof route
 
-For $\operatorname{cat}(X) \le \mathrm{TC}(X)$, fixing $x_0 \in X$ and slicing each motion-planning domain $U_i \subseteq X \times X$ at $V_i = \{x \in X : (x, x_0) \in U_i\}$ yields an open cover of $X$ whose sets contract in $X$ via $H_i(x, t) = s_i(x, x_0)(t)$. Conversely, any null-homotopy of $W \subseteq X \times X$ deforms $(a, b) \in W$ to a fixed pair $(x_0, x_0)$, producing a continuous path from $a$ to $b$ via $x_0$, which proves $\mathrm{TC}(X) \le \operatorname{cat}(X \times X)$. On finite-dimensional CW complexes, standard Lusternik–Schnirelmann subadditivity for $\operatorname{cat}(X \times Y)$ and the dimension bound $\operatorname{cat}(Z) \le \dim(Z) + 1$ yield $\mathrm{TC}(X) \le 2\operatorname{cat}(X) - 1 \le 2\dim(X) + 1$, while the Schwarz-genus open-cover join construction yields part 2 (Farber 2003). For part 3, given a categorical cover $\{V_i\}$ of $G$ with contractions $h_i(g, t)$ from $g$ to $e$, setting $U_i = \{(a, b) : a^{-1} b \in V_i\}$ and $s_i(a, b)(t) = a\, h_i(a^{-1} b, 1 - t)$ constructs a continuous motion planner on $U_i$, giving $\mathrm{TC}(G) \le \operatorname{cat}(G)$.
+For $\operatorname{cat}(X) \le \mathrm{TC}(X)$, fixing $x_0 \in X$ and slicing each motion-planning domain $U_i \subseteq X \times X$ at $V_i = \{x \in X : (x, x_0) \in U_i\}$ yields an open cover of $X$ whose sets contract in $X$ via $H_i(x, t) = s_i(x, x_0)(t)$. Conversely, any null-homotopy of $W \subseteq X \times X$ deforms $(a, b) \in W$ to a fixed pair $(x_0, x_0)$, producing a continuous path from $a$ to $b$ via $x_0$, which proves $\mathrm{TC}(X) \le \operatorname{cat}(X \times X)$. On finite-dimensional CW complexes, standard Lusternik–Schnirelmann subadditivity for $\operatorname{cat}(X \times Y)$ and the dimension bound $\operatorname{cat}(Z) \le \dim(Z) + 1$ yield $\mathrm{TC}(X) \le 2\operatorname{cat}(X) - 1 \le 2\dim(X) + 1$, while the Schwarz-genus open-cover join construction yields part 2 (Farber 2003). For the Lie-group theorem, given a categorical cover $\{V_i\}$ of $G$ with contractions $h_i(g, t)$ from $g$ to $e$, setting $U_i = \{(a, b) : a^{-1} b \in V_i\}$ and $s_i(a, b)(t) = a\, h_i(a^{-1} b, 1 - t)$ constructs a continuous motion planner on $U_i$, giving $\mathrm{TC}(G) \le \operatorname{cat}(G)$.
 
 ## Depends on
 
 - [Farber's topological complexity of a configuration space](farber-topological-complexity.md)
-- [CW complex](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
+- [CW complexes](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
 - [Lie group](../../../../Geometry/differential-topology/lie-group.md)
 
 ## Proof depends on
 
 - [Farber's topological complexity of a configuration space](farber-topological-complexity.md)
-- [CW complex](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
+- [CW complexes](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
 
 ## Sources
 

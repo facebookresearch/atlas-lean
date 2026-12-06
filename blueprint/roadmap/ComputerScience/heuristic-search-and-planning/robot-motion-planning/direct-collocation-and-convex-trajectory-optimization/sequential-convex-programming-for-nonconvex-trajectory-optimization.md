@@ -37,12 +37,12 @@ A modular breakdown requires separate pages for:
 ## Depends on
 
 - [Trapezoidal and Hermite–Simpson direct collocation](trapezoidal-and-hermite-simpson-direct-collocation.md)
-- [Karush–Kuhn–Tucker conditions for convex optimization](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 
 ## Proof depends on
 
 - [Trapezoidal and Hermite–Simpson direct collocation](trapezoidal-and-hermite-simpson-direct-collocation.md)
-- [Karush–Kuhn–Tucker conditions for convex optimization](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 
 ## Sources
 

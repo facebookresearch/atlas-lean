@@ -72,11 +72,11 @@ Dividing by $w_j > 0$ for $1 \le j \le N - 1$ yields part 2, while solving for $
 
 ## Depends on
 
-- [Interpolatory quadrature](../../../../Analysis/numerical-analysis/numerical-quadrature/interpolatory-quadrature.md)
+- [Interpolatory quadrature rules](../../../../Analysis/numerical-analysis/numerical-quadrature/interpolatory-quadrature.md)
 
 ## Proof depends on
 
-- [Interpolatory quadrature](../../../../Analysis/numerical-analysis/numerical-quadrature/interpolatory-quadrature.md)
+- [Interpolatory quadrature rules](../../../../Analysis/numerical-analysis/numerical-quadrature/interpolatory-quadrature.md)
 
 ## Background
 

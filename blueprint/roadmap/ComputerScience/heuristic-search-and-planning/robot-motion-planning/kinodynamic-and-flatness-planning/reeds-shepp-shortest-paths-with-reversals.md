@@ -26,11 +26,11 @@ so $|v| = 1$ with direction reversals where the full switching function $\lambda
 
 ## Depends on
 
-- [Car-like robot with steering is globally controllable](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
+- [Kinematics, turning radius and controllability of a car-like robot](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
 
 ## Proof depends on
 
-- [Car-like robot with steering is globally controllable](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
+- [Kinematics, turning radius and controllability of a car-like robot](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
 
 ## Background
 

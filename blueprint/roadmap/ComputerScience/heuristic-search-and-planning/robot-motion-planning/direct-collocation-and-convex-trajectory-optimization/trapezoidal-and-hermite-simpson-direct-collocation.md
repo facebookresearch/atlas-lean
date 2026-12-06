@@ -26,13 +26,13 @@ Under standard smoothness assumptions, trapezoidal and Hermite–Simpson colloca
 
 ## Depends on
 
-- [Composite Simpson's rule error](../../../../Analysis/numerical-analysis/numerical-quadrature/composite-simpson-rule-error.md)
-- [Trapezoidal integral](../../../../Analysis/numerical-analysis/numerical-quadrature/trapezoidal-integral.md)
+- [Error of the composite Simpson rule](../../../../Analysis/numerical-analysis/numerical-quadrature/composite-simpson-rule-error.md)
+- [Composite trapezoidal rule](../../../../Analysis/numerical-analysis/numerical-quadrature/trapezoidal-integral.md)
 
 ## Proof depends on
 
-- [Composite Simpson's rule error](../../../../Analysis/numerical-analysis/numerical-quadrature/composite-simpson-rule-error.md)
-- [Trapezoidal integral](../../../../Analysis/numerical-analysis/numerical-quadrature/trapezoidal-integral.md)
+- [Error of the composite Simpson rule](../../../../Analysis/numerical-analysis/numerical-quadrature/composite-simpson-rule-error.md)
+- [Composite trapezoidal rule](../../../../Analysis/numerical-analysis/numerical-quadrature/trapezoidal-integral.md)
 
 ## Sources
 
