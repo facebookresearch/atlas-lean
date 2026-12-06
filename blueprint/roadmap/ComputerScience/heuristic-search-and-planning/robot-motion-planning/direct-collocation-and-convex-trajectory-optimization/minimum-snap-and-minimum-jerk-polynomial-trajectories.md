@@ -8,20 +8,21 @@ $$
 J_r(y) = \int_0^T \big\|y^{(r)}(t)\big\|_2^2\,dt.
 $$
 
-**Multi-waypoint convex QP.** Given $M \ge 1$ consecutive segments on $0 = t_0 < t_1 < \dots < t_M = T$ parameterized by piecewise polynomials of degree $N \ge 2r - 1$ with stacked coefficient vector $c \in \mathbb{R}^{m M(N+1)}$, the total objective $J_r(y) = c^\top H c$ is a convex quadratic form with symmetric positive-semidefinite Hessian $H \succeq 0$, while waypoint positions, sampled corridor box constraints, and $C^{r-1}$ junction continuity are linear constraints $A c = b$, $G c \le h$.
+**Multi-waypoint convex QP.** Given $M \ge 1$ consecutive segments on $0 = t_0 < t_1 < \dots < t_M = T$ parameterized by piecewise polynomials of degree $N \ge 2r - 1$ with stacked coefficient vector $c \in \mathbb{R}^{m M(N+1)}$, the total objective $J_r(y) = c^\top H c$ is a convex quadratic form with symmetric positive-semidefinite Hessian $H \succeq 0$, while waypoint positions, the endpoint derivatives $y_1^{(k)}(0) = a_k$ and $y_M^{(k)}(T) = b_k$, sampled corridor box constraints, and $C^{r-1}$ junction continuity are linear constraints $A c = b$, $G c \le h$.
 
 **Proof.** Each $y_j^{(r)}(t)$ is linear in the polynomial coefficients of segment $j$, making its $L^2$-squared norm a positive-semidefinite quadratic form in $c$.
 
 ## Depends on
 
-- [Flat-output spline reduction of kinodynamic planning](../kinodynamic-and-flatness-planning/flat-output-spline-reduction-of-kinodynamic-planning.md)
+None.
 
 ## Proof depends on
 
-- [Flat-output spline reduction of kinodynamic planning](../kinodynamic-and-flatness-planning/flat-output-spline-reduction-of-kinodynamic-planning.md)
+None.
 
 ## Background
 
+- [Flat-output spline reduction of kinodynamic planning](../kinodynamic-and-flatness-planning/flat-output-spline-reduction-of-kinodynamic-planning.md): quadrotor planning in flat outputs reduces to such polynomial splines.
 - [Differential flatness of unicycle, car, and quadrotor systems](../kinodynamic-and-flatness-planning/differential-flatness-of-unicycle-car-and-quadrotor-systems.md): quadrotor body torque depends on $p^{(4)}$ (snap), motivating minimum-snap ($r = 4$) flat-output planning.
 - [Cubic time scaling of a straight-line joint path](../trajectory-generation-and-time-scaling/cubic-time-scaling-of-a-straight-line-joint-path.md): degree-3 ($r = 2$) scalar joint-path special case.
 

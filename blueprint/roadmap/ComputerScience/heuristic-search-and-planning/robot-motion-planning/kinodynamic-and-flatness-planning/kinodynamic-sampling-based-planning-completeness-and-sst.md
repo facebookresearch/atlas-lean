@@ -8,7 +8,7 @@ Consider a system $\dot x = f(x, u)$ on a bounded state space $\mathcal{X} \subs
 
 1. **Probabilistic $\delta$-robust completeness** (Theorem 29). SST is probabilistically $\delta$-robustly complete in the sense of Definition 10: the probability that it has found a trajectory from $x_0$ to $\mathcal{X}_{\mathrm{goal}}$ tends to $1$ as the number of iterations grows. It uses only forward propagation of $\dot x = f(x, u)$. (Theorems 18 and 24 give the same property for NAIVE_RANDOM_TREE and RRT-BestNear.)
 
-2. **Asymptotic $\delta$-robust near-optimality of SST** (Theorem 30). If the selection radius $\delta_{\mathrm{BN}}$ and the pruning radius $\delta_s$ satisfy $\delta_{\mathrm{BN}} + 2\delta_s < \delta$ (Proposition 13), then $P\big(\limsup_{n\to\infty} Y_n^{\mathrm{SST}} \le (1 + K_x\delta / C_\Delta)\,c^\star\big) = 1$, where $C_\Delta > 0$ is the constant of the source's Theorem 30.
+2. **Asymptotic $\delta$-robust near-optimality of SST** (Theorem 30). If the selection radius $\delta_{\mathrm{BN}}$ and the pruning radius $\delta_s$ satisfy $\delta_{\mathrm{BN}} + 2\delta_s < \delta$ (Proposition 13), then $P\big(\limsup_{n\to\infty} Y_n^{\mathrm{SST}} \le (1 + K_x\delta / C_\Delta)\,c^\star\big) = 1$, where $C_\Delta > 0$ is the cost between consecutive centres of the covering balls along an optimal $\delta$-robust trajectory (the source's Definition 14).
 
 ## Expansion
 
@@ -29,12 +29,12 @@ A modular breakdown requires separate pages for:
 ## Depends on
 
 - [Free configuration space](../configuration-spaces-for-motion-planning/c-free.md)
-- [Probabilistically complete random planner](../planner-completeness-notions/probabilistically-complete.md)
+- [Probabilistically complete planner](../planner-completeness-notions/probabilistically-complete.md)
 
 ## Proof depends on
 
 - [Probabilistic completeness of RRT](../sampling-based-motion-planning/probabilistic-completeness-of-rrt.md)
-- [Probabilistically complete random planner](../planner-completeness-notions/probabilistically-complete.md)
+- [Probabilistically complete planner](../planner-completeness-notions/probabilistically-complete.md)
 
 ## Sources
 
