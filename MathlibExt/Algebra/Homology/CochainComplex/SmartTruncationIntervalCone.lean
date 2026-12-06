@@ -107,7 +107,8 @@ theorem smartTruncLEIntervalConeMap_id (K : CochainComplex C ℤ)
     HomologicalComplex.homotopyCofiberFunctor smartIntervalPredecessor
   change H.map (smartTruncLEIntervalArrowMap (𝟙 K) hab) =
     𝟙 (H.obj (smartTruncLEIntervalArrow K hab))
-  rw [smartTruncLEIntervalArrowMap_id, Functor.map_id]
+  rw [smartTruncLEIntervalArrowMap_id]
+  exact H.map_id _
 
 /-- The native relative maps preserve composite ambient maps. -/
 @[reassoc]
