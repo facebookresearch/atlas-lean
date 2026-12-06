@@ -11,8 +11,10 @@ c(t) \asymp |t|^{-\alpha} \; (h = 0), \qquad m(t, 0^+) \asymp (-t)^\beta \; (t \
 $$
 
 $$
-m(0, h) \asymp |h|^{1/\delta} \; (t = 0), \qquad \xi(t) \asymp |t|^{-\nu} \; (h = 0), \qquad G(x; 0, 0) \asymp |x|^{-(d - 2 + \eta)} \; (|x| \to \infty).
+m(0, h) \asymp |h|^{1/\delta} \; (t = 0), \qquad \xi(t) \asymp |t|^{-\nu} \; (h = 0), \qquad G(x; 0, 0) \asymp |x|^{-(d - 2 + \eta)} \; (|x| \to \infty),
 $$
+
+where the correlation length is defined from the two-point function $G$ by $\xi(t)^{-1} = -\lim_{|x| \to \infty} |x|^{-1} \log G(x; t, 0)$.
 
 2. **Widom scaling hypothesis.** The singular free-energy density $f_s(t, h)$ satisfies *Widom's generalized homogeneity hypothesis* with positive scaling dimensions $y_t > 0$ and $y_h > 0$ if for all $b > 0$ and all small $(t, h) \neq (0, 0)$,
 

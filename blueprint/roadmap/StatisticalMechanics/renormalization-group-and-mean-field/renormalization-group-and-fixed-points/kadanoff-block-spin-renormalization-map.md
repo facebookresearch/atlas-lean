@@ -16,7 +16,11 @@ $$
 f(K) = g_b(K) + b^{-d}\, f\big(\mathcal{R}_b(K)\big),
 $$
 
-and the correlation length rescales as $\xi(\mathcal{R}_b(K)) = b^{-1}\, \xi(K)$. A point $K^* \in \mathcal{D}$ with $\mathcal{R}_b(K^*) = K^*$ is an *RG fixed point*, which forces $\xi(K^*) \in \{0, +\infty\}$.
+A point $K^* \in \mathcal{D}$ with $\mathcal{R}_b(K^*) = K^*$ is an *RG fixed point*.
+
+## Remarks
+
+- *Scaling assumption of block-spin RG.* For decimation-type kernels, where the block spins are original spins, the correlation length rescales as $\xi(\mathcal{R}_b(K)) = b^{-1}\, \xi(K)$, so a fixed point has $\xi(K^*) \in \{0, +\infty\}$. For a general local kernel this is the scaling assumption of block-spin renormalization, not a consequence of the definition.
 
 ## Depends on
 

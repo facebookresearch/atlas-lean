@@ -34,4 +34,4 @@ Expand into: (1) explicit diagonalization of $D\mathcal{R}_c(g^*)$ in the even H
 ## Sources
 
 - P. M. Bleher and Ya. G. Sinai, "Investigation of the critical point in models of the type of Dyson's hierarchical models", *Communications in Mathematical Physics* 33 (1973), 23–42, [doi:10.1007/BF01645604](https://doi.org/10.1007/BF01645604); "Critical indices for Dyson's asymptotically-hierarchical models", 45 (1975), 247–278, [doi:10.1007/BF01608331](https://doi.org/10.1007/BF01608331).
-- P. Collet and J.-P. Eckmann, *A Renormalization Group Analysis of the Hierarchical Model in Statistical Mechanics*, Lecture Notes in Physics 74, Springer, 1978, Chapter 4, [doi:10.1007/BFb0012640](https://doi.org/10.1007/BFb0012640).
+- P. Collet and J.-P. Eckmann, *A Renormalization Group Analysis of the Hierarchical Model in Statistical Mechanics*, Lecture Notes in Physics 74, Springer, 1978, Chapter 4.

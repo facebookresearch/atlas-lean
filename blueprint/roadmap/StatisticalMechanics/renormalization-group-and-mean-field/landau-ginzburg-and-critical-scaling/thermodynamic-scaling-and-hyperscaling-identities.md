@@ -26,7 +26,11 @@ $$
 \gamma = (2 - \eta)\nu \quad \text{(Fisher)}, \qquad d\,\nu = 2 - \alpha \quad \text{(Josephson hyperscaling)}.
 $$
 
-The first three identities do not involve the spatial dimension $d$ explicitly and hold even for mean-field exponents ($0 + 2(1/2) + 1 = 2$, $1 = \frac{1}{2}(3 - 1)$, $1 = (2 - 0)(1/2)$). Hyperscaling $d\nu = 2 - \alpha$ matches mean-field exponents only at the upper critical dimension $d = 4$; for $d > 4$ it fails because the quartic coupling $u$ is a dangerous irrelevant variable.
+The first three identities do not involve the spatial dimension $d$ explicitly and hold even for mean-field exponents ($0 + 2(1/2) + 1 = 2$, $1 = \frac{1}{2}(3 - 1)$, $1 = (2 - 0)(1/2)$). Hyperscaling $d\nu = 2 - \alpha$ matches mean-field exponents only at $d = 4$.
+
+## Remarks
+
+- *Heuristic explanation (renormalization group).* For $d > 4$ hyperscaling is expected to fail because the quartic coupling $u$ is a dangerous irrelevant variable. This explanation concerns systems outside the hypothesis of the identities above and is not part of them.
 
 ## Depends on
 

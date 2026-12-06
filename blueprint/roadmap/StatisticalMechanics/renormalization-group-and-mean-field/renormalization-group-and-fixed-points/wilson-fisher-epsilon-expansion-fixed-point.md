@@ -22,15 +22,17 @@ u^* = \frac{6}{(N + 8)\, K_4}\, \epsilon + O(\epsilon^2) = \frac{48\pi^2}{N + 8}
 r^* = -\frac{N + 2}{2(N + 8)}\, \epsilon + O(\epsilon^2).
 $$
 
-2. (Stability and one-loop critical exponents.) Linearizing the one-loop flow around $(r^*, u^*)$ gives one irrelevant eigenvalue $y_u^{\mathrm{WF}} = -\epsilon + O(\epsilon^2) < 0$ (stabilizing the fixed point on the critical surface) and thermal eigenvalue $y_t^{\mathrm{WF}} = 2 - \frac{N + 2}{N + 8}\epsilon + O(\epsilon^2)$, yielding
+2. (Stability and one-loop critical exponents.) Linearizing the one-loop flow around $(r^*, u^*)$ gives one irrelevant eigenvalue $y_u^{\mathrm{WF}} = -\epsilon + O(\epsilon^2) < 0$ (stabilizing the fixed point on the critical surface) and thermal eigenvalue $y_t^{\mathrm{WF}} = 2 - \frac{N + 2}{N + 8}\epsilon + O(\epsilon^2)$. Setting $\nu := 1 / y_t^{\mathrm{WF}}$ and, at one loop, $\gamma := 2\nu$,
 
 $$
 \nu = \frac{1}{2} + \frac{N + 2}{4(N + 8)}\, \epsilon + O(\epsilon^2),
 \qquad
-\gamma = 1 + \frac{N + 2}{2(N + 8)}\, \epsilon + O(\epsilon^2),
-\qquad
-\eta = O(\epsilon^2).
+\gamma = 1 + \frac{N + 2}{2(N + 8)}\, \epsilon + O(\epsilon^2).
 $$
+
+## Remarks
+
+- *Identification with the model's exponents (attributed, not proved here).* Reading $\nu$ and $\gamma$ above as the critical exponents of the $O(N)$ model in $d = 4 - \epsilon$, together with $\eta = O(\epsilon^2)$ (the anomalous dimension vanishes at one loop and is not a quantity of the $(r, u)$ flow), is the $\epsilon$-expansion result for the interacting theory, due to Wilson and Fisher.
 
 ## Depends on
 
