@@ -675,6 +675,7 @@ def dualResolutionTailDegreeFanIsLimit
           (K.resolutionTail p).totalDesc (μ s) =
         (s.π.app (Discrete.mk m)).op := by
       rw [Category.assoc, ι_totalDesc]
+      dsimp only [dualResolutionTailDegreeRowFamily] at s
       dsimp only [μ, q, r]
       rw [dif_pos hr]
       have hNat : (p + (m : ℤ) - p).toNat = m := by omega
