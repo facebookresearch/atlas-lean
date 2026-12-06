@@ -15,5 +15,4 @@ None.
 
 ## Sources
 
-- K. Sato, *Lévy Processes and Infinitely Divisible Distributions*, Cambridge Studies in Advanced Mathematics 68, Cambridge University Press (1999), [Cambridge University Press](https://www.cambridge.org/9780521553025), Chapter 4, Section 19.
-- J. F. C. Kingman, *Poisson Processes*, Oxford Studies in Probability 3, Oxford University Press (1993), Chapter 2.
+- G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press (2017), Definition 3.1, with (1.4) for $\mathrm{Po}(\infty)$, <https://doi.org/10.1017/9781316104477>. They state it for an s-finite intensity, which includes every $\sigma$-finite one.
