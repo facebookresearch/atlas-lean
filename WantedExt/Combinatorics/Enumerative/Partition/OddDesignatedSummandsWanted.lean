@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSumman
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFourPowMulSixMulAddFive
 
 /-!
 # Congruences modulo powers of 2 for 2-regular partitions with designated summands
@@ -45,6 +46,8 @@ Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve`.
 `oddDesignatedSummandsCount_two_pow_mul_four_mul_add_three` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree`.
+`oddDesignatedSummandsCount_four_pow_mul_six_mul_add_five` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFourPowMulSixMulAddFive`.
 -/
 
 open PowerSeries
@@ -158,16 +161,6 @@ public theorem_wanted oddDesignatedSummandsCount_eight_dissection_mod_four (n : 
     coeff n (𝔣 3 ^ 2 * PowerSeries.mk (fun k => oddDesignatedSummandsCount (8 * k))) ≡
       coeff n (𝔣 1 ^ 6) [ZMOD 4] ∧
     oddDesignatedSummandsCount (8 * n + 4) ≡ coeff n (𝔣 6 ^ 2) [ZMOD 4]
-
-/-- **$PD_2(4^\alpha (6n+5))$ is divisible by 4.** Let $PD_2(n)$ be the number of partitions of $n$
-with designated summands in which every part is odd. For all $\alpha \ge 0$ and $n \ge 0$,
-$PD_2(4^\alpha (6n + 5)) \equiv 0 \pmod 4$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 8
-(`integers-2024-A16-thm-8`). -/
-public theorem_wanted oddDesignatedSummandsCount_four_pow_mul_six_mul_add_five (α n : ℕ) :
-    oddDesignatedSummandsCount (4 ^ α * (6 * n + 5)) ≡ 0 [ZMOD 4]
 
 /-- **$PD_2(8n+7)$ is divisible by 8.** Let $PD_2(n)$ be the number of partitions of $n$ with
 designated summands in which every part is odd. For every $n \ge 0$,
