@@ -16,9 +16,7 @@ $n = 1$ and $q = 2$ the vector $(1, 1)$ lifts only to $\pm XZ$, which square to 
 $2$ therefore use the extension $\tilde G_n$ of $G_n$ by the phases $i^c$, which contains $iXZ = Y$; this extension is a
 convention of this page, not part of Ketkar et al.'s definition of $G_n$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
 
