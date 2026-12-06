@@ -10,6 +10,7 @@ The disjointness is a $\Pi^b_1$ statement provable in $S^1_2$, so its propositio
 
 ## Expansion
 
+- *Disjoint-pair lemma.* Expand Theorem 1 of Krajíček and Pudlák as a separate proof prerequisite: give the two $\Sigma^b_1$ definitions, the $S^1_2$ proof of their disjointness, and the conditional absence of a $\mathsf{P/poly}$ separator.
 - *Automatability.* Combined with [the restriction argument](automatability-implies-interpolation.md), the theorem shows that extended Frege is not automatable under the same assumption, provided it is closed under restrictions in the sense used there. That argument is due to Impagliazzo and appears as Theorem 1.1 of Bonet, Pitassi and Raz. Krajíček and Pudlák state the interpolation result.
 - *Uniformity.* The hypothesis concerns $\mathsf{P/poly}$, so it is nonuniform.
 - *Another hypothesis.* Bonet, Pitassi and Raz reach the same conclusion for extended Frege from the hardness of factoring Blum integers, through [their result](bpr-frege-non-automatable.md) for systems that p-simulate $\mathrm{TC}^0$-Frege.
