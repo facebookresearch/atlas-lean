@@ -160,7 +160,7 @@ example : read throughClass = 3 := by
 example : rawDerivedClass ≠ 0 := by
   intro h
   have hz : throughClass = (0 : Ext.{0} Z Z 0) :=
-    (congrArg (comparison.hom.app Z) h).trans (map_zero (comparison.hom.app Z))
+    (congrArg (comparison.hom.app Z) h).trans ((comparison.hom.app Z).hom.map_zero)
   have hv : read throughClass = 0 := (congrArg read hz).trans read_zero
   have hthree : read throughClass = 3 :=
     (congrArg read through_class).trans (read_scalar 3)

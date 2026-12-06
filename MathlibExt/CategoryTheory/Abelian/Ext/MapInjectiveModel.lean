@@ -135,11 +135,14 @@ theorem mapExactFunctor_extEquivCohomologyClass_symm_mk
   rw [Ext.mapExactFunctor_hom,
     I.extEquivCohomologyClass_symm_mk_hom_normalized,
     J.extEquivCohomologyClass_symm_mk_hom_normalized, hraw,
-    ShiftedHom.map_comp, ShiftedHom.map_mk₀, ShiftedHom.comp_mk₀, hmiddle]
-  simp only [ShiftedHom.map_comp, ShiftedHom.map_mk₀, ShiftedHom.mk₀_comp,
-    ShiftedHom.comp_mk₀, Category.assoc, ← Functor.map_comp]
+    ShiftedHom.map_comp, ShiftedHom.map_mk₀]
+  simp only [ShiftedHom.map_comp, ShiftedHom.map_mk₀]
+  rw [ShiftedHom.comp_mk₀, hmiddle]
+  simp only [ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀,
+    Category.assoc, ← Functor.map_comp]
   rw [F.mapDerivedCategorySingleFunctor_inv_app_mapDerivedCategoryFactors_hom_app_assoc,
-    F.mapInjectiveResolution_inverse_augmentation I J q h]
+    F.mapInjectiveResolution_inverse_augmentation I J q h] <;>
+    simp only [Functor.map_comp, Category.assoc]
 
 end Map
 
