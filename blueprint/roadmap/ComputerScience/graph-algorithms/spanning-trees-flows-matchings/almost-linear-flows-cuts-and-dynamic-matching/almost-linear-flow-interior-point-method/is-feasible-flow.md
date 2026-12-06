@@ -1,3 +1,4 @@
 # Is Feasible Flow
 
-Real flows with prescribed net inflows and signed lower and upper capacities.
+Real flows with the integer net inflows `d` and between the integer, possibly signed, lower and
+upper capacities on every arc.

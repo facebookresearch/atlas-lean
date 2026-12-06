@@ -1,3 +1,4 @@
 # With Return Capacity
 
-Original upper capacities with upper capacity `mU` on the return arc.
+The original upper capacities, with upper capacity `m U` on the return arc, where `m` is the
+number of arcs.
