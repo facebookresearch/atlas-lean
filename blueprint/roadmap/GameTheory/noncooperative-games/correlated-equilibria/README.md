@@ -57,6 +57,30 @@ Aumann (1987) derived correlated equilibrium from Bayesian decision theory: in a
 
 - [Correlated equilibria](chicken-ce-separates-mixed-nash.md)
 
+## Coordination and learning: when is the deviation chosen?
+
+In a mixed Nash profile each player draws independently. A mediator can instead draw one profile from a **joint distribution** $\mu$, then tell each player only its own recommended action. Hold the others obedient. Given a recommendation $r$ of positive probability, obeying must pay at least as much as switching to any $b$. Multiply this conditional comparison by the probability of hearing $r$ to get the [obedience inequalities](is-correlated-eq.md), one per player $i$ and ordered pair $r,b$:
+
+$$
+\sum_{a_{-i}} \mu(r,a_{-i})\bigl[u_i(r,a_{-i})-u_i(b,a_{-i})\bigr]\ge0.
+$$
+
+Here $\mu(r,a_{-i})$ means the mass of the profile with $i$'s coordinate set to $r$. If $r$ is never recommended, the inequality is $0\ge0$; there is no conditioning on an impossible event. These pairwise tests also rule out any rule that maps recommendations to actions: sum the test for each recommendation and its chosen replacement.
+
+**Try Chicken.** Write each player's payoffs as a matrix with *own* actions Leave, Stay as rows and the other's in that order as columns: $\left(\begin{smallmatrix}5&3\\6&0\end{smallmatrix}\right)$. Sample uniformly from (Leave, Leave), (Leave, Stay), (Stay, Leave). Hearing Stay reveals Leave: obey for $6$ rather than $5$. Hearing Leave makes both opponent actions equally likely: obey for $(5+3)/2=4$ rather than $(6+0)/2=3$. The other player has the same tests. Is this independent mixing? Each stays with probability $1/3$, but both stay with probability zero, not $1/9$. The [Chicken separation result](chicken-ce-separates-mixed-nash.md) gives an even stronger witness: a linear score positive on this recommendation law and zero on each Nash outcome distribution. This is not merely a lottery over Nash outcomes. See Hart, *Adaptive Heuristics* (2005), §6, Figure 3, for [the distribution](chicken-ce.md).
+
+**Learning from a record of play.** Let $a^1,\ldots,a^T$ be the actual joint actions in a finite game, $T>0$. Their empirical distribution $\hat\mu_T$ puts mass equal to relative frequency on each profile. External regret compares actual cumulative payoff to *always* playing a fixed action $b$ against the realized opponents. If for every $i,b$,
+
+$$
+\frac{1}{T}\sum_{t=1}^T\bigl[u_i(b,a^t_{-i})-u_i(a^t)\bigr]\le\varepsilon_T,
+$$
+
+then regrouping the sum by profile gives exactly the deviation inequality for an $\varepsilon_T$-[coarse correlated equilibrium](../no-regret-dynamics/is-coarse-correlated-eq-empirical.md). A coarse deviation commits **before** seeing one's recommendation; CE tests deviations **after** seeing it. If $\varepsilon_T\to0$, every limit point of empirical joint play is a CCE. Neither the empirical distribution itself nor the players' current strategies need converge to a single Nash profile.
+
+*Counterexample to upgrading CCE to CE.* Column is indifferent everywhere. Its three columns are Left, Middle, Right. Row's three possible actions pay $(1,0,0)$, $(2,1,0)$, and $(0,0,1)$, respectively, across those columns. Cycle through the three diagonal cells equally often. Row averages $1$ and can earn only $1/3,1,1/3$ from the three fixed actions; column cannot gain. But on the first recommendation, switching from the first row to the second gains $1$. The empirical limit is coarse correlated, not correlated. The individual actions keep cycling. In the venue capstone the fair public coin puts positive weight on both pure Nash cells, yet the *product* of its two fair marginals is not Nash.
+
+Reading: Osborne and Rubinstein (1994), §3.3; Roughgarden, [No-Regret Dynamics, §3](https://theory.stanford.edu/~tim/f13/l/l17.pdf).
+
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): mixed Nash equilibria, the product correlated equilibria.

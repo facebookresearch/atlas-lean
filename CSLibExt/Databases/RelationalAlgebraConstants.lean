@@ -400,6 +400,13 @@ theorem select_join_right {e e' : ConstExpr N A D} {S S' : Finset A}
 
 end Laws
 
+/-- The active domain is monotone: if $r \subseteq s$ then
+$\mathrm{adom}(r) \subseteq \mathrm{adom}(s)$. The attribute type is finite and value equality
+is decidable. -/
+private theorem adom_mono [Fintype A] [DecidableEq D] {r s : Finset (Tuple A D)} (h : r ⊆ s) :
+    adom r ⊆ adom s :=
+  Finset.biUnion_subset_biUnion_of_subset_left _ h
+
 /-- **Constants are the only new values**: `adom(q(db)) ⊆ adom(db) ∪ consts(q)`, for every
 database `db`, conforming or not. Both the relation-name type and the attribute type are
 finite, and attribute and value equality are decidable. The source's bound also allows the
@@ -433,10 +440,7 @@ theorem adom_eval_subset [Fintype N] [Fintype A] [DecidableEq A] [DecidableEq D]
       · simp [hba] at hb
   | hselect c e ih =>
       change adom (Databases.select c (e.eval db)) ⊆ adomDB db ∪ e.consts
-      have hsub : adom (Databases.select c (e.eval db)) ⊆ adom (e.eval db) := by
-        unfold adom
-        exact Finset.biUnion_subset_biUnion_of_subset_left _ (Finset.filter_subset _ _)
-      exact hsub.trans ih
+      exact (adom_mono (Finset.filter_subset _ _)).trans ih
   | hproject T e ih =>
       change adom (Databases.project T (e.eval db)) ⊆ adomDB db ∪ e.consts
       intro d hd
@@ -449,6 +453,7 @@ theorem adom_eval_subset [Fintype N] [Fintype A] [DecidableEq A] [DecidableEq D]
       exact ih (Databases.mem_adom.mpr ⟨u, hu, a, hua⟩)
   | hjoin e e' ih ih' =>
       change adom (Databases.join (e.eval db) (e'.eval db)) ⊆ adomDB db ∪ (e.consts ∪ e'.consts)
+      rw [Finset.union_union_distrib_left]
       intro d hd
       obtain ⟨t, ht, a, ha⟩ := Databases.mem_adom.mp hd
       obtain ⟨u, hu, v, hv, -, rfl⟩ := Databases.mem_join.mp ht
@@ -457,52 +462,25 @@ theorem adom_eval_subset [Fintype N] [Fintype A] [DecidableEq A] [DecidableEq D]
       | none =>
           rw [hua] at ha
           have h2 : v a = some d := ha
-          have hmem := ih' (Databases.mem_adom.mpr ⟨v, hv, a, h2⟩)
-          rw [Finset.mem_union] at hmem
-          refine Finset.mem_union.mpr ?_
-          rcases hmem with h | h
-          · exact Or.inl h
-          · exact Or.inr (Finset.mem_union.mpr (Or.inr h))
+          exact Finset.mem_union_right _ (ih' (Databases.mem_adom.mpr ⟨v, hv, a, h2⟩))
       | some x =>
           rw [hua] at ha
           have h2 : some x = some d := ha
           simp only [Option.some.injEq] at h2
           have hua' : u a = some d := hua.trans (congrArg some h2)
-          have hmem := ih (Databases.mem_adom.mpr ⟨u, hu, a, hua'⟩)
-          rw [Finset.mem_union] at hmem
-          refine Finset.mem_union.mpr ?_
-          rcases hmem with h | h
-          · exact Or.inl h
-          · exact Or.inr (Finset.mem_union.mpr (Or.inl h))
+          exact Finset.mem_union_left _ (ih (Databases.mem_adom.mpr ⟨u, hu, a, hua'⟩))
   | hunion e e' ih ih' =>
       change adom (e.eval db ∪ e'.eval db) ⊆ adomDB db ∪ (e.consts ∪ e'.consts)
+      rw [Finset.union_union_distrib_left]
       intro d hd
       obtain ⟨t, ht, a, ha⟩ := Databases.mem_adom.mp hd
       rcases Finset.mem_union.mp ht with h | h
-      · have hmem := ih (Databases.mem_adom.mpr ⟨t, h, a, ha⟩)
-        rw [Finset.mem_union] at hmem
-        refine Finset.mem_union.mpr ?_
-        rcases hmem with h' | h'
-        · exact Or.inl h'
-        · exact Or.inr (Finset.mem_union.mpr (Or.inl h'))
-      · have hmem := ih' (Databases.mem_adom.mpr ⟨t, h, a, ha⟩)
-        rw [Finset.mem_union] at hmem
-        refine Finset.mem_union.mpr ?_
-        rcases hmem with h' | h'
-        · exact Or.inl h'
-        · exact Or.inr (Finset.mem_union.mpr (Or.inr h'))
+      · exact Finset.mem_union_left _ (ih (Databases.mem_adom.mpr ⟨t, h, a, ha⟩))
+      · exact Finset.mem_union_right _ (ih' (Databases.mem_adom.mpr ⟨t, h, a, ha⟩))
   | hdiff e e' ih _ =>
       change adom (e.eval db \ e'.eval db) ⊆ adomDB db ∪ (e.consts ∪ e'.consts)
-      have hsub : adom (e.eval db \ e'.eval db) ⊆ adom (e.eval db) := by
-        unfold adom
-        exact Finset.biUnion_subset_biUnion_of_subset_left _ Finset.sdiff_subset
-      intro d hd
-      have hmem := ih (hsub hd)
-      rw [Finset.mem_union] at hmem
-      refine Finset.mem_union.mpr ?_
-      rcases hmem with h | h
-      · exact Or.inl h
-      · exact Or.inr (Finset.mem_union.mpr (Or.inl h))
+      exact (adom_mono Finset.sdiff_subset).trans
+        (ih.trans (Finset.union_subset_union_right Finset.subset_union_left))
   | hrename f e ih =>
       change adom (Databases.rename f (e.eval db)) ⊆ adomDB db ∪ e.consts
       intro d hd

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Bounds
 public import CSLibExt.Bioinformatics.Filtering.CircularFragmentFilter
 public import CSLibExt.Bioinformatics.Indexing.SuffixArrayBWT
 public import Mathlib.Algebra.BigOperators.Fin
@@ -295,15 +296,6 @@ private theorem exists_pieces [BEq α] :
       | succ i =>
         rw [Fin.cons_succ, Fin.cons_succ]
         exact hσs i
-
--- Edit distance is subadditive under concatenation.
-theorem editDistance_append_le [BEq α] [LawfulBEq α] (x₁ x₂ y₁ y₂ : List α) :
-    (editDistance (x₁ ++ x₂) (y₁ ++ y₂)).ret.distance ≤
-      (editDistance x₁ y₁).ret.distance + (editDistance x₂ y₂).ret.distance := by
-  have h := (editDistance_script_applies x₁ y₁).append (editDistance_script_applies x₂ y₂)
-  calc _ ≤ ((editDistance x₁ y₁).ret.script ++ (editDistance x₂ y₂).ret.script).cost :=
-        editDistance_minimal _ _ _ h
-    _ = _ := by rw [EditScript.cost_append, editDistance_script_cost, editDistance_script_cost]
 
 -- The edit distance between two patterns is at most the sum of the distances of their parts.
 theorem editDistance_pattern_le [BEq α] [LawfulBEq α] :

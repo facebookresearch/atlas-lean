@@ -11,7 +11,8 @@ ALCSCC extends the description logic ALC with successor restrictions succ(con), 
 ## Depends on
 
 - [The description logic ALCSCC++ with global and local cardinality constraints](alcscc-with-global-and-local-cardinality.md)
-- [ALC syntax, semantics and reasoning tasks](../../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../../alc-description-logic/concept.md)
+- [Interpretation](../../alc-description-logic/interpretation.md)
 
 ## Proof depends on
 

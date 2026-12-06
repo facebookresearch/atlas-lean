@@ -104,6 +104,22 @@ theorem isStarNormal_smul_one_sub (T : E →L[𝕜] E) (hT : IsStarNormal T) (μ
     IsStarNormal (μ • (1 : E →L[𝕜] E) - T) :=
   ((Commute.one_left (star T)).smul_left μ).isStarNormal_sub
 
+/-- A normal operator with trivial kernel has dense range: the residual
+spectrum of a normal operator is empty. -/
+theorem denseRange_of_isStarNormal_of_ker_eq_bot {T : E →L[𝕜] E} (hT : IsStarNormal T)
+    (hker : T.ker = ⊥) : DenseRange (T : E → E) := by
+  have hort : T.rangeᗮ = ⊥ := by
+    rw [ContinuousLinearMap.IsStarNormal.orthogonal_range hT, hker]
+  have hcl : T.range.topologicalClosure = ⊤ := by
+    have hcomp : CompleteSpace (T.range.topologicalClosure) :=
+      (Submodule.isClosed_topologicalClosure _).completeSpace_coe
+    have hort2 : T.range.topologicalClosureᗮ = ⊥ := by
+      rw [Submodule.orthogonal_closure, hort]
+    exact Submodule.orthogonal_eq_bot_iff.mp hort2
+  have hdense : Dense (T.range : Set E) :=
+    Submodule.dense_iff_topologicalClosure_eq_top.mpr hcl
+  rwa [LinearMap.coe_range] at hdense
+
 /-- Every spectral value of a normal operator is an approximate eigenvalue. -/
 theorem isApproximateEigenvalue_of_mem_spectrum {T : E →L[𝕜] E} (hT : IsStarNormal T)
     {μ : 𝕜} (hμ : μ ∈ spectrum 𝕜 T) : IsApproximateEigenvalue T μ := by
@@ -124,17 +140,10 @@ theorem isApproximateEigenvalue_of_mem_spectrum {T : E →L[𝕜] E} (hT : IsSta
     have hinj : Function.Injective (S : E → E) := hclosed.isEmbedding.injective
     have hker : (S : E →L[𝕜] E).ker = ⊥ :=
       LinearMap.ker_eq_bot.mpr hinj
-    have hrange_closed : IsClosed (LinearMap.range (S : E →L[𝕜] E).toLinearMap : Set E) := by
-      rw [LinearMap.coe_range]
-      exact hclosed.isClosed_range
-    have hcomp : CompleteSpace (LinearMap.range (S : E →L[𝕜] E).toLinearMap) :=
-      hrange_closed.completeSpace_coe
-    have hort : (LinearMap.range (S : E →L[𝕜] E).toLinearMap)ᗮ = ⊥ := by
-      rw [ContinuousLinearMap.IsStarNormal.orthogonal_range hSnormal, hker]
-    have hrange_top : LinearMap.range (S : E →L[𝕜] E).toLinearMap = ⊤ :=
-      Submodule.orthogonal_eq_bot_iff.mp hort
-    have hsurj : Function.Surjective (S : E → E) :=
-      (LinearMap.range_eq_top (f := (S : E →L[𝕜] E).toLinearMap)).mp hrange_top
+    -- The range is dense (normality, trivial kernel) and closed, hence everything.
+    have hsurj : Function.Surjective (S : E → E) := by
+      rw [← Set.range_eq_univ, ← hclosed.isClosed_range.closure_eq]
+      exact (denseRange_of_isStarNormal_of_ker_eq_bot hSnormal hker).closure_range
     exact absurd (ContinuousLinearMap.isUnit_iff_bijective.mpr ⟨hinj, hsurj⟩) hSnotunit
   · -- `S` not bounded below: a unit vector with residual `< ε` exists directly.
     push Not at hbb
@@ -143,17 +152,14 @@ theorem isApproximateEigenvalue_of_mem_spectrum {T : E →L[𝕜] E} (hT : IsSta
       intro h
       rw [h, map_zero, norm_zero, mul_zero] at hx
       exact lt_irrefl _ hx
-    have hcnorm : ‖((‖x‖ : 𝕜))⁻¹‖ = ‖x‖⁻¹ := by
-      rw [norm_inv, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _)]
-    refine ⟨((‖x‖ : 𝕜))⁻¹ • x, ?_, ?_⟩
-    · rw [norm_smul, hcnorm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx0)]
-    · calc ‖S (((‖x‖ : 𝕜))⁻¹ • x)‖ = ‖x‖⁻¹ * ‖S x‖ := by
-            rw [map_smul, norm_smul, hcnorm]
-        _ < ‖x‖⁻¹ * (ε * ‖x‖) :=
-            mul_lt_mul_of_pos_left hx (inv_pos.mpr (norm_pos_iff.mpr hx0))
-        _ = ε * (‖x‖⁻¹ * ‖x‖) := by ring
-        _ = ε := by
-            rw [inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx0), mul_one]
+    refine ⟨((‖x‖ : 𝕜))⁻¹ • x, norm_smul_inv_norm hx0, ?_⟩
+    calc ‖S (((‖x‖ : 𝕜))⁻¹ • x)‖ = ‖x‖⁻¹ * ‖S x‖ := by
+          rw [map_smul, norm_smul, norm_inv, RCLike.norm_coe_norm]
+      _ < ‖x‖⁻¹ * (ε * ‖x‖) :=
+          mul_lt_mul_of_pos_left hx (inv_pos.mpr (norm_pos_iff.mpr hx0))
+      _ = ε * (‖x‖⁻¹ * ‖x‖) := by ring
+      _ = ε := by
+          rw [inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx0), mul_one]
 
 omit [CompleteSpace E] in
 /-- Every approximate eigenvalue is a spectral value (no normality needed). -/
@@ -213,10 +219,7 @@ theorem isApproximateEigenvalue_of_hasEigenvalue {T : E →L[𝕜] E} {μ : 𝕜
   obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff _).mp h
   have hxeig : T x = μ • x :=
     (Module.End.mem_eigenspace_iff (f := T.toLinearMap)).mp hx
-  have hcnorm : ‖((‖x‖ : 𝕜))⁻¹‖ = ‖x‖⁻¹ := by
-    rw [norm_inv, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _)]
-  refine ⟨fun _ => ((‖x‖ : 𝕜))⁻¹ • x, fun _ => ?_, ?_⟩
-  · rw [norm_smul, hcnorm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx0)]
+  refine ⟨fun _ => ((‖x‖ : 𝕜))⁻¹ • x, fun _ => norm_smul_inv_norm hx0, ?_⟩
   · have hzero : ∀ n : ℕ,
         (μ • (1 : E →L[𝕜] E) - T) (((‖x‖ : 𝕜))⁻¹ • x) = 0 := by
       intro n
@@ -230,21 +233,5 @@ theorem isApproximateEigenvalue_of_hasEigenvalue {T : E →L[𝕜] E} {μ : 𝕜
       funext fun n => hzero n
     rw [hfun]
     exact tendsto_const_nhds
-
-/-- A normal operator with trivial kernel has dense range: the residual
-spectrum of a normal operator is empty. -/
-theorem denseRange_of_isStarNormal_of_ker_eq_bot {T : E →L[𝕜] E} (hT : IsStarNormal T)
-    (hker : T.ker = ⊥) : DenseRange (T : E → E) := by
-  have hort : T.rangeᗮ = ⊥ := by
-    rw [ContinuousLinearMap.IsStarNormal.orthogonal_range hT, hker]
-  have hcl : T.range.topologicalClosure = ⊤ := by
-    have hcomp : CompleteSpace (T.range.topologicalClosure) :=
-      (Submodule.isClosed_topologicalClosure _).completeSpace_coe
-    have hort2 : T.range.topologicalClosureᗮ = ⊥ := by
-      rw [Submodule.orthogonal_closure, hort]
-    exact Submodule.orthogonal_eq_bot_iff.mp hort2
-  have hdense : Dense (T.range : Set E) :=
-    Submodule.dense_iff_topologicalClosure_eq_top.mpr hcl
-  rwa [LinearMap.coe_range] at hdense
 
 end MathlibExt.Analysis.InnerProductSpace.NormalApproximateSpectrum

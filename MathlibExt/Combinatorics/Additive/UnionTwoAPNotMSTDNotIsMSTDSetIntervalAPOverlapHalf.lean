@@ -48,57 +48,36 @@ private theorem shifted_union_card (N m d a : ℤ) :
   let r := a + m * d - N
   have hinj : Function.Injective (fun z : ℤ => z - (a + m * d)) := by
     intro i j h; exact sub_left_inj.mp h
-  by_cases hr : 0 ≤ r
-  · let B := Finset.Icc (-N - r) (-N - 1)
-    have hsub : F.image (fun z => z - (a + m * d)) ⊆ E ∪ B := by
-      intro z hz
-      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hz
-      rcases Finset.mem_union.mp hk with hk | hk
-      · simp only [Finset.mem_Icc] at hk
-        simp only [E, B, Finset.mem_union, Finset.mem_Icc]
-        dsimp [r] at hr ⊢
-        by_cases h : -N ≤ k - (a + m * d)
-        · exact Or.inl (Or.inl ⟨h, by omega⟩)
-        · exact Or.inr ⟨by omega, by omega⟩
-      · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hk
-        apply Finset.mem_union_left
-        apply Finset.mem_union_right
-        refine Finset.mem_image.mpr ⟨j - m, ?_, ?_⟩
-        · simp only [Finset.mem_Icc] at hj ⊢; omega
-        · ring
-    have hc := Finset.card_le_card hsub
-    rw [Finset.card_image_of_injective _ hinj] at hc
-    have hu := Finset.card_union_le E B
-    have hb : (B.card : ℤ) = r := by
-      simp only [B, Int.card_Icc]
-      omega
-    rw [abs_of_nonneg hr]
-    exact_mod_cast (show (F.card : ℤ) ≤ E.card + r by omega)
-  · let B := Finset.Icc (N + 1) (N - r)
-    have hsub : F.image (fun z => z - (a + m * d)) ⊆ E ∪ B := by
-      intro z hz
-      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hz
-      rcases Finset.mem_union.mp hk with hk | hk
-      · simp only [Finset.mem_Icc] at hk
-        simp only [E, B, Finset.mem_union, Finset.mem_Icc]
-        dsimp [r] at hr ⊢
-        by_cases h : k - (a + m * d) ≤ N
-        · exact Or.inl (Or.inl ⟨by omega, h⟩)
-        · exact Or.inr ⟨by omega, by omega⟩
-      · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hk
-        apply Finset.mem_union_left
-        apply Finset.mem_union_right
-        refine Finset.mem_image.mpr ⟨j - m, ?_, ?_⟩
-        · simp only [Finset.mem_Icc] at hj ⊢; omega
-        · ring
-    have hc := Finset.card_le_card hsub
-    rw [Finset.card_image_of_injective _ hinj] at hc
-    have hu := Finset.card_union_le E B
-    have hb : (B.card : ℤ) = -r := by
-      simp only [B, Int.card_Icc]
-      omega
-    rw [abs_of_nonpos (show r ≤ 0 by omega)]
-    exact_mod_cast (show (F.card : ℤ) ≤ E.card - r by omega)
+  -- The first interval is empty when `r ≤ 0`, the second when `0 ≤ r`.
+  let B := Finset.Icc (-N - r) (-N - 1) ∪ Finset.Icc (N + 1) (N - r)
+  have hsub : F.image (fun z => z - (a + m * d)) ⊆ E ∪ B := by
+    intro z hz
+    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hz
+    rcases Finset.mem_union.mp hk with hk | hk
+    · simp only [Finset.mem_Icc] at hk
+      simp only [E, B, Finset.mem_union, Finset.mem_Icc]
+      dsimp [r]
+      by_cases h : -N ≤ k - (a + m * d) ∧ k - (a + m * d) ≤ N
+      · exact Or.inl (Or.inl h)
+      · exact Or.inr (by omega)
+    · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hk
+      apply Finset.mem_union_left
+      apply Finset.mem_union_right
+      refine Finset.mem_image.mpr ⟨j - m, ?_, ?_⟩
+      · simp only [Finset.mem_Icc] at hj ⊢; omega
+      · ring
+  have hc := Finset.card_le_card hsub
+  rw [Finset.card_image_of_injective _ hinj] at hc
+  have hu := Finset.card_union_le E B
+  have hb : (B.card : ℤ) ≤ |r| := by
+    have hB : B.card ≤
+        (Finset.Icc (-N - r) (-N - 1)).card + (Finset.Icc (N + 1) (N - r)).card :=
+      Finset.card_union_le (Finset.Icc (-N - r) (-N - 1)) (Finset.Icc (N + 1) (N - r))
+    simp only [Int.card_Icc] at hB
+    rw [abs_eq_max_neg]
+    omega
+  change (F.card : ℤ) ≤ E.card + |r|
+  omega
 
 private def integerModel (N d s : ℤ) (m : ℕ) : Finset ℤ :=
   (Finset.Icc 0 N).image (fun i => 2 * i) ∪
@@ -126,6 +105,15 @@ private theorem integerModel_card (N d s : ℤ) (m : ℕ) (hm : 0 ≤ (m : ℤ))
   have hinj₁ : Function.Injective (fun k : ℤ => 2 * k + 1) := by
     intro i j hij; dsimp at hij; omega
   have hsum : T + T ⊆ F.image (fun k => 2 * k) ∪ C.image (fun k => 2 * k + 1) := by
+    -- For `0 ≤ i ≤ N`, `0 ≤ j ≤ m` and `0 ≤ d`, the sum `2 * i + (a + 2 * (j * d))` lies in
+    -- the union of the even image of `F` and the odd image of `C`.
+    have mixed_sum_mem (i j : ℤ) (hi : 0 ≤ i ∧ i ≤ N) (hj : 0 ≤ j ∧ j ≤ m) :
+        2 * i + (a + 2 * (j * d)) ∈ F.image (fun k => 2 * k) ∪ C.image (fun k => 2 * k + 1) := by
+      apply Finset.mem_union_right
+      refine Finset.mem_image.mpr ⟨s + i + j * d, ?_, by dsimp [a]; ring⟩
+      have hj₀ := mul_nonneg hj.1 hd
+      have hj₁ := mul_le_mul_of_nonneg_right hj.2 hd
+      exact Finset.mem_Icc.mpr ⟨by omega, by dsimp [C, t]; omega⟩
     intro z hz
     obtain ⟨u, hu, v, hv, rfl⟩ := Finset.mem_add.mp hz
     simp only [T, integerModel, Finset.mem_union, Finset.mem_image,
@@ -135,16 +123,9 @@ private theorem integerModel_card (N d s : ℤ) (m : ℕ) (hm : 0 ≤ (m : ℤ))
     · apply Finset.mem_union_left
       refine Finset.mem_image.mpr ⟨i + j, ?_, by ring⟩
       exact Finset.mem_union_left _ (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
-    · apply Finset.mem_union_right
-      refine Finset.mem_image.mpr ⟨s + i + j * d, ?_, by ring⟩
-      have hj₀ := mul_nonneg hj.1 hd
-      have hj₁ := mul_le_mul_of_nonneg_right hj.2 hd
-      exact Finset.mem_Icc.mpr ⟨by omega, by dsimp [C, t]; omega⟩
-    · apply Finset.mem_union_right
-      refine Finset.mem_image.mpr ⟨s + j + i * d, ?_, by ring⟩
-      have hi₀ := mul_nonneg hi.1 hd
-      have hi₁ := mul_le_mul_of_nonneg_right hi.2 hd
-      exact Finset.mem_Icc.mpr ⟨by omega, by dsimp [C, t]; omega⟩
+    · exact mixed_sum_mem i j hi hj
+    · rw [add_comm]
+      exact mixed_sum_mem j i hj hi
     · apply Finset.mem_union_left
       refine Finset.mem_image.mpr ⟨a + (i + j) * d, ?_, ?_⟩
       · apply Finset.mem_union_right

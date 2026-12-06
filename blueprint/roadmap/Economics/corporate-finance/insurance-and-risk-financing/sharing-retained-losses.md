@@ -1,0 +1,14 @@
+# Sharing retained losses equally
+
+Two warehouses can agree to split their retained losses after insurance. That can stabilize the bill for each warehouse. It neither erases a loss nor guarantees that a particular cash budget will be exceeded less often.
+
+Suppose $m\geq 1$ members put their nonnegative annual retentions $R_1,\ldots,R_m$ into a pool. Members are assessed after losses are known, share equally and pay in full, with no fees or external subsidy. Each pays $A=(R_1+\cdots+R_m)/m$, including a member with no loss of its own. The assessments sum to the original retentions. This is loss sharing, not a quoted fixed-premium policy.
+
+For independent, identically distributed retentions of mean $\mu$ and finite variance $\sigma^2$, the [mean of the assessment](../../../Probability/laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean.md) is $\mu$ and the [variance of the assessment](../../../Probability/laws-of-large-numbers/variance-of-the-sample-mean/variance-sample-mean-of-iid.md) is $\sigma^2/m$. These are the sample-mean results applied to losses, not a reduction in expected group loss. With one common shock, $R_1=\cdots=R_m$, the assessment equals the original loss in every state and no variance disappears. The [portfolio covariance formula](../../asset-pricing-and-financial-risk/part-01/asset-and-portfolio-returns/portfolio-variance-and-diversification.md) explains the difference: common shocks leave off-diagonal covariances.
+
+**Try a budget on the boundary.** Each of two independent members retains 4 with probability $3/4$ and 10 with probability $1/4$, in thousands of dollars. The equal assessment is 4, 7 or 10 with probabilities $9/16$, $6/16$ and $1/16$. Both before and after pooling the mean is 5.5. But an assessment strictly above 4 occurs with probability $7/16$, compared with $1/4$ for the unpooled member. One other member's large loss now suffices to push the assessment over 4. At a budget of 7 the comparison reverses: only two large losses breach it, with probability $1/16$ for the pool rather than $1/4$ for the unpooled member.
+
+## Sources
+
+- *Risk Management for Enterprises and Individuals*, [“Nature of Insurance,” subsection “Risk Pooling (Loss Sharing)”](https://saylordotorg.github.io/text_risk-management-for-enterprises-and-individuals/s10-02-nature-of-insurance.html): members share losses; pooling alone is not transfer to a third party.
+- OpenStax, *Introductory Statistics 2e*, [§7.1, “The Central Limit Theorem for Sample Means (Averages)”](https://openstax.org/books/introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages): the sampling mean and standard error. Only the exact mean and variance are used here, not a normal approximation. The two-member budget calculation is a worked application, with independent Bernoulli loss indicators as specified above.
