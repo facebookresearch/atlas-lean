@@ -24,6 +24,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder
 
 /-!
@@ -45,12 +46,15 @@ digit sequences `ℕ → Bool` indexed from `2`), the odometer `T(x) = x + 1` (`
 `x + r = T^[r] x`), its invariant measure `ℙ` (any `T`-invariant probability measure on
 `ℕ → Bool` carried by `𝕏`; it is unique by Proposition 15), and the variation
 `Δ^{(r)} = lim_k Δ_k^{(r)}` on `𝕏`, the Rokhlin towers and new-information zones `NIZ_k` of the
-paper's algorithm, and the block decomposition `Δ^{(r)} = ∑ X_i^{(r)}`. The results
-`zeckOdometer_invariant_measure_cond_zeros` and `zeckOdometer_invariant_measure_cylinder` on the
-invariant measure are not stated here: they are proved in
-`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros` and
-`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder`,
-respectively.
+paper's algorithm, and the block decomposition `Δ^{(r)} = ∑ X_i^{(r)}`. The result
+`zeckOdometer_invariant_measure_cond_zeros` on the invariant measure is not stated here: it is
+proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros`.
+The result `zeckOdometer_invariant_measure_cylinder` on the invariant measure is not stated here
+either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder`.
+The result `zeckAdicVariation_count_le` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe`.
 -/
 
 namespace MetaMathlibExt
@@ -363,33 +367,6 @@ public theorem_wanted zeckAdicVariation_ergodic_average_of_growth (μ : Measure 
         Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ)) ∧
       Filter.Tendsto (fun k => ∫ x, f (zeckAdicTruncVariation r k x) ∂μ) Filter.atTop
         (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
-
-/-- **Counting values of the variation against the invariant measure.** Let $\mathbb{X}$ be the
-set of Zeckendorf-adic integers, $T$ the Zeckendorf odometer, and $\mathbb{P}$ a $T$-invariant
-probability measure on binary sequences with $\mathbb{P}(\mathbb{X}^c) = 0$. Let $s(n)$ be the
-number of terms in the Zeckendorf representation of $n \in \mathbb{N}$, let $\iota(n)$ be the
-Zeckendorf digit sequence of $n$, let $\Delta^{(r)}$ and $\Delta_k^{(r)}$ be the variation and the
-truncated variation on binary sequences, and let $\varphi$ be the golden ratio. Then for all
-integers $r \ge 1$, $N \ge 1$, $k \ge 2$ and $d, d' \in \mathbb{Z}$,
-$$\frac{1}{N}\,\#\{n < N : s(n + r) - s(n) = d,\ \Delta_k^{(r)}(\iota(n)) = d'\}
-\le r\varphi^3\,\mathbb{P}(\Delta^{(r)} = d,\ \Delta_k^{(r)} = d')$$
-and
-$$\frac{1}{N}\,\#\{n < N : s(n + r) - s(n) = d\} \le r\varphi^3\,\mathbb{P}(\Delta^{(r)} = d).$$
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Lemma 26 (`jis-2024-24.3.2-lem-26`). -/
-public theorem_wanted zeckAdicVariation_count_le (μ : Measure (ℕ → Bool))
-    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
-    {r N k : ℕ} (hr : 1 ≤ r) (hN : 1 ≤ N) (hk : 2 ≤ k) (d d' : ℤ) :
-    ((({n ∈ Finset.range N |
-        ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d ∧
-          zeckAdicTruncVariation r k (zeckAdicOfNat n) = d'}.card : ℕ) : ℝ) / N ≤
-        r * Real.goldenRatio ^ 3 *
-          (μ {x | zeckAdicVariation r x = d ∧ zeckAdicTruncVariation r k x = d'}).toReal) ∧
-      ((({n ∈ Finset.range N |
-        ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d}.card : ℕ) : ℝ) /
-          N ≤ r * Real.goldenRatio ^ 3 * (μ {x | zeckAdicVariation r x = d}).toReal)
 
 /-- **Ergodic theorem for the Zeckendorf digit-sum variation.** Let $\mu$ be a probability
 measure on the digit sequences $x : \mathbb{N} \to \{0, 1\}$ that gives the complement of the
