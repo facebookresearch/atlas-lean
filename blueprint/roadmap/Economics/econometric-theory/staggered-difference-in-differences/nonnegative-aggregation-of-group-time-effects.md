@@ -10,7 +10,7 @@ $$
 
 **Theorem (Callaway–Sant'Anna 2021; Sun–Abraham 2021).**
 
-1. **Weakly causal sign preservation:** The aggregations use non-negative weights summing to one, and the overall summary $\theta^O_W$ of their Table 1, a cohort-size-weighted average of the $\operatorname{ATT}(g, t)$, cannot be negative when every $\operatorname{ATT}(g, t)$ is positive.
+1. **Weakly causal sign preservation:** Each aggregation of their Table 1 other than the cumulative one uses non-negative weights summing to one, and the overall summary $\theta^O_W$ of their Table 1, a cohort-size-weighted average of the $\operatorname{ATT}(g, t)$, cannot be negative when every $\operatorname{ATT}(g, t)$ is positive.
 2. **Exact relative-period support:** For every $e \ge 0$ with $\mathbb{P}(G_i + e \le T) > 0$, $\theta_{\mathrm{es}}(e)$ is a convex combination exclusively of cohort-specific treatment effects $\operatorname{ATT}(g, g + e)$ at relative period $e$, with zero weight on any treatment effect $\operatorname{ATT}(g, g + e')$ from another relative period $e' \neq e$.
 
 **Proof sketch.** Part 1 is an immediate consequence of $v(g, t) \ge 0$ and $\sum v(g, t) = 1$. Part 2 follows directly from the definition of $\theta_{\mathrm{es}}(e)$ together with exact identification of each $\operatorname{ATT}(g, g + e)$.
@@ -22,10 +22,6 @@ $$
 ## Proof depends on
 
 - [Callaway–Sant'Anna identification of group-time average treatment effects](callaway-santanna-group-time-att-identification.md)
-
-## Expansion
-
-Derived here, not stated by the cited sources: every convex aggregation $\theta_v$ (including $\theta_{\mathrm{es}}(e)$ and cohort-size-weighted overall ATT) lies between $\min \operatorname{ATT}(g, t)$ and $\max \operatorname{ATT}(g, t)$, since $v(g, t) \ge 0$ and $\sum v(g, t) = 1$.
 
 ## Sources
 
