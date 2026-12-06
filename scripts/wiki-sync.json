@@ -32453,6 +32453,8 @@
 "Cslib.Complexity.NontrivialCircuitAnalysis.isGapUNSATAnswer_of_exact": "d9752c2bea7368c0",
 "Cslib.Complexity.NontrivialCircuitAnalysis.satisfyingAssignmentCount": "dd8be2fcdd15ee4c",
 "Cslib.Complexity.NontrivialCircuitAnalysis.satisfyingAssignmentCount_pos_iff": "53cc0164221a10f8",
+"Cslib.Complexity.NontrivialCircuitSATWanted.AllowedSizeBound": "ab356b1aacef92fa",
+"Cslib.Complexity.NontrivialCircuitSATWanted.nontrivialSAT_is_nontrivialDerandomization": "a710bd57e0a83075",
 "Cslib.Complexity.PCP.FGLSSView": "33416e9513e38227",
 "Cslib.Complexity.PCP.FGLSSView.eq_of_coins_eq_of_answers_eq": "7d5374509d668af6",
 "Cslib.Complexity.PCP.TwoProverGame": "7263ee0c75ae8004",

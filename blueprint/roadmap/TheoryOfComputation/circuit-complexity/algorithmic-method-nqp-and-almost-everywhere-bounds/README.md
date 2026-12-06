@@ -1,5 +1,6 @@
 # Algorithmic Method: NQP and Almost-Everywhere Bounds
 
+- [Allowed Size Bound](allowed-size-bound.md)
 - [Non-trivial satisfiability and derandomization algorithms for a circuit class](nontrivial-circuit-analysis.md)
 - [Nondeterministic quasi-polynomial time](nqp-class.md)
 - [NP ⊆ NQP ⊆ NEXP, with both inclusions strict](nqp-strict-sandwich.md)
