@@ -65,28 +65,34 @@ def IsGraphon {Ω : Type*} [MeasurableSpace Ω] (W : Ω → Ω → ℝ) : Prop :
   Measurable (Function.uncurry W) ∧ (∀ x y, W x y = W y x) ∧
     ∀ x y, W x y ∈ Set.Icc (0 : ℝ) 1
 
-/-- **Graphon degree.** `deg_W(x) = ∫_Ω W(x, y) μ(dy)`, the mean contact intensity
-from `x`. -/
+/-- **Graphon degree.** For a measure `μ` on a measurable space `Ω` and a function `W : Ω → Ω → ℝ`,
+`deg_W(x) = ∫_Ω W(x, y) μ(dy)`, the mean contact intensity from `x`, with the integral read as `0`
+when `y ↦ W(x, y)` is not `μ`-integrable. Delmas, Dronnier and Zitt (2020, eq. (6)) define `deg_W`
+for a graphon `W` on a probability space `(Ω, ℱ, μ)`, where the two values agree. -/
 noncomputable def graphonDegree {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (W : Ω → Ω → ℝ) (x : Ω) : ℝ :=
   ∫ y, W x y ∂μ
 
-/-- **Mean degree.** `d_W = ∫_Ω deg_W dμ`, the average contact intensity. -/
+/-- **Mean degree.** For a measure `μ` on a measurable space `Ω` and a function `W : Ω → Ω → ℝ`,
+`d_W = ∫_Ω deg_W dμ`, the average contact intensity, where `deg_W` is the graphon degree
+(`graphonDegree`) and the integral is read as `0` when `deg_W` is not `μ`-integrable. Delmas,
+Dronnier and Zitt (2020, eq. (6)) define `d_W` for a graphon `W` on a probability space `(Ω, ℱ, μ)`,
+where the two values agree. -/
 noncomputable def meanDegree {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (W : Ω → Ω → ℝ) : ℝ :=
   ∫ x, graphonDegree μ W x ∂μ
 
-/-- **Regular graphons minimize `R₀` at fixed mean degree** (Delmas, Dronnier and
-Zitt, Corollary 1.8 via Lemma 6.2 and Proposition 3.3). Fix `p ∈ [0, 1]`. For a
-graphon `W` on a probability space with next-generation operator `K` of kernel
-`β θ W / γ`, if the mean degree satisfies `d_W ≥ p` then
-`R₀ = gelfandRadius K ≥ β θ p / γ`; if moreover `deg_W ≡ p` (constant degree
-`p` everywhere) then `R₀ = β θ p / γ`. Hence the homogeneous (regular) contact
-structure attains the smallest reproduction number among graphons of mean
-degree at least `p`; the constant graphon `W ≡ p` is such a minimizer.
+/-- **Regular graphons minimize `R₀` at fixed mean degree** (Delmas, Dronnier and Zitt, Corollary
+1.8 via Lemma 6.2 and Proposition 3.3). Fix `p ∈ [0, 1]` and constants `β, θ, γ > 0`. For a graphon
+`W` on a probability space with next-generation operator `K` of kernel `β θ W / γ`, if the mean
+degree satisfies `d_W ≥ p` then `R₀ = gelfandRadius K ≥ β θ p / γ`; if moreover `deg_W ≡ p`
+(constant degree `p` everywhere) then `R₀ = β θ p / γ`. Hence the homogeneous (regular) contact
+structure attains the smallest reproduction number among graphons of mean degree at least `p`; the
+constant graphon `W ≡ p` is such a minimizer, since it is a graphon with `deg_W ≡ p`.
 
 Sources: Delmas, Dronnier and Zitt (2020), Corollary 1.8; Lemma 6.2 (degree
-bounds on `R₀`), Proposition 3.3 (Collatz–Wielandt inequality). -/
+bounds on `R₀`), Remark 6.4 (the value at constant degree), Proposition 3.3 (Collatz–Wielandt
+inequality). -/
 theorem_wanted minimizes_R0_of_constantDegree {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ]
     (W : Ω → Ω → ℝ) (β θ γ p : ℝ) (hβ : 0 < β) (hθ : 0 < θ) (hγ : 0 < γ)
