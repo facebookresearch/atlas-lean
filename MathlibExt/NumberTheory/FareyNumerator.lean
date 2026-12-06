@@ -24,8 +24,9 @@ namespace MathlibExt.NumberTheory.FareyNumeratorWanted
 
 open Finset
 
-/-- Reflection across the midpoint pairs the two halves of a reduced residue system. -/
-private theorem twice_card_upper_residues {h : ℕ} (hh : 2 < h) :
+/-- **Upper half of a reduced residue system.** For `h > 2`, twice the number of residues
+`r < h` coprime to `h` with `h < 2 * r` equals `h.totient`. -/
+public theorem twice_card_upper_residues {h : ℕ} (hh : 2 < h) :
     2 * (((range h).filter h.Coprime).filter (fun r => h < 2 * r)).card = h.totient := by
   let s := (range h).filter h.Coprime
   have reflect {r : ℕ} (hr : r ∈ s) :

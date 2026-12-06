@@ -11,11 +11,22 @@ module
 public import Mathlib.Data.List.GetD
 public import MathlibExt.NumberTheory.Recurrences.ThreeTermHofstadter
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # The seven-cycle of the padded three-term Hofstadter-like recurrence
 
-Fox's seven-cycle lemma gives the terms through a residue-dependent endpoint.
+Fox's seven-cycle lemma gives the terms through a residue-dependent endpoint. With padding
+and the linear initial conditions `1, …, N` for `72 ≤ N`, the first 69 additional terms
+are affine in `N`. The last three initialize the period-seven pattern at index `N + 67`,
+which continues through the endpoint determined by `N % 7`.
+
+## References
+
+* Nathan Fox, *The Behavior of a Three-Term Hofstadter-Like Recurrence with Linear
+  Initial Conditions*, Journal of Integer Sequences 27 (2024), Article 24.7.4,
+  Lemma 3, Theorem 2 (period-seven part, pp. 5–6), and Tables 1 and 2.
 -/
 
 namespace MetaMathlibExt
@@ -239,5 +250,230 @@ public theorem threeTermHofstadter_sevenCycle {K c γ : ℕ} (hK : 7 ≤ K) (hc 
     (n - init.length) p (by rw [List.size_toArray]; omega) (by rw [List.size_toArray]; omega)
   simp only [threeTermHofstadterTerm, threeTermHofstadterPrefix, hext, Option.bind_some, hn]
   exact pat.cycle k r hr hlo (by simp at hsize; omega)
+
+namespace threeTermHofstadter_sevenCycle
+
+-- For offset d > 0, entry d - 1 gives the coefficients of the term at N + d.
+-- This uses Fox's Tables 1 and 2, with offsets 49–54 computed from the recurrence
+-- instead of repeating offsets 43–48 as in the printed Table 2.
+private def startupCoeff (d : ℕ) : ℤ × ℤ :=
+  [ (0, 6), (1, 1), (1, 2), (1, 3), (0, 9), (1, 4), (1, 5), (1, 6), (0, 12),
+    (1, 7), (1, 8), (1, 9), (0, 15), (1, 10), (1, 11), (0, 17), (1, 13), (0, 18),
+    (1, 13), (1, 15), (1, 16), (0, 22), (0, 21), (2, 11),
+    (2, 5), (0, 9), (0, 18), (2, 20), (2, 23), (1, 9), (0, 22), (1, 30), (1, 35),
+    (1, 13), (0, 27), (0, 36), (1, 37), (2, 10), (1, 4), (0, 39), (1, 38), (1, 44),
+    (1, 8), (0, 42), (1, 40), (1, 47), (0, 16), (1, 39), (1, 47), (1, 27), (0, 40),
+    (1, 39), (0, 55), (2, 24), (1, 16), (0, 46), (1, 49), (1, 60), (0, 25), (0, 38),
+    (0, 58), (4, 51), (2, 14), (1, 4), (0, 61), (0, 71), (2, 63), (2, 2), (1, -2)
+  ].getD (d - 1) (0, 0)
+
+private def atN (N : ℤ) (p : ℤ × ℤ) : ℤ := p.1 * N + p.2
+
+-- Affine inequalities valid at N = 72 remain valid if the slopes are ordered.
+private theorem atN_le {N : ℤ} (hN : 72 ≤ N) {p q : ℤ × ℤ}
+    (hs : p.1 ≤ q.1) (hb : atN 72 p ≤ atN 72 q) : atN N p ≤ atN N q := by
+  unfold atN at *
+  nlinarith [mul_nonneg (sub_nonneg.mpr hs) (sub_nonneg.mpr hN)]
+
+-- Look up an affine index: it must lie in the padding, in the linear initial conditions,
+-- or at a fixed positive offset that has already been computed.
+private def startupRead (d : ℕ) (p : ℤ × ℤ) : Option (ℤ × ℤ) :=
+  if p.1 ≤ 0 ∧ atN 72 p ≤ 0 then some (0, 0)
+  else if 0 ≤ p.1 ∧ 1 ≤ atN 72 p ∧ p.1 ≤ 1 ∧ atN 72 p ≤ 72 then some p
+  else if p.1 = 1 ∧ 0 < p.2 ∧ p.2 ≤ d then some (startupCoeff p.2.toNat)
+  else none
+
+private def startupNext (d : ℕ) : Option (ℤ × ℤ) :=
+  (startupRead d (1, d)).bind fun b₁ =>
+  (startupRead d (1, (d : ℤ) - 1)).bind fun b₂ =>
+  (startupRead d (1, (d : ℤ) - 2)).bind fun b₃ =>
+  let n : ℤ := d + 1
+  (startupRead d (1 - b₁.1, n - b₁.2)).bind fun v₁ =>
+  (startupRead d (1 - b₂.1, n - b₂.2)).bind fun v₂ =>
+  (startupRead d (1 - b₃.1, n - b₃.2)).map fun v₃ =>
+    (v₁.1 + v₂.1 + v₃.1, v₁.2 + v₂.2 + v₃.2)
+
+private theorem startupNext_eq {d : ℕ} (hd : d < 69) :
+    startupNext d = some (startupCoeff (d + 1)) := by
+  -- Each check uses only the coefficients and the lower bound, not the recurrence at a sample N.
+  interval_cases d <;> decide
+
+private structure Startup (N : ℕ) (xs : Array ℤ) : Prop where
+  size : N ≤ xs.size
+  linear (j : ℤ) : 1 ≤ j → j ≤ N → threeTermHofstadterLookup true xs j = some j
+  offset (d : ℕ) : 0 < d → d ≤ 69 → N + d ≤ xs.size →
+    threeTermHofstadterLookup true xs ((N : ℤ) + d) = some (atN N (startupCoeff d))
+
+private theorem startup_seed (N : ℕ) :
+    Startup N ((List.range N).map fun i : ℕ => (i : ℤ) + 1).toArray := by
+  have hs : (((List.range N).map fun i : ℕ => (i : ℤ) + 1).toArray).size = N := by simp
+  refine ⟨hs.ge, ?_, fun d hd _ h => by omega⟩
+  intro j hj hN
+  rw [threeTermHofstadterLookup_of_pos _ _ (by omega), getElem?_pos _ _ (by omega)]
+  simp only [List.getElem_toArray, List.getElem_map, List.getElem_range, Option.some.injEq]
+  omega
+
+private theorem startupRead_sound {N d : ℕ} {xs : Array ℤ} (hN : 72 ≤ N) (p : Startup N xs)
+    (hs : xs.size = N + d) (hd : d ≤ 69) {j v : ℤ × ℤ} (h : startupRead d j = some v) :
+    threeTermHofstadterLookup true xs (atN N j) = some (atN N v) := by
+  unfold startupRead at h
+  split at h
+  · rename_i hj
+    cases h
+    have hz : atN (N : ℤ) (0, 0) = 0 := by simp [atN]
+    rw [hz]
+    exact threeTermHofstadterLookup_true_of_nonpos xs
+      (hz ▸ atN_le (N := N) (q := (0, 0)) (by omega) hj.1 hj.2)
+  · split at h
+    · rename_i hj
+      cases h
+      apply p.linear
+      · simpa [atN] using atN_le (N := N) (p := (0, 1)) (by omega) hj.1 hj.2.1
+      · simpa [atN] using atN_le (N := N) (q := (1, 0)) (by omega) hj.2.2.1 hj.2.2.2
+    · split at h
+      · rename_i hj
+        cases h
+        rw [show atN N j = (N : ℤ) + j.2.toNat by simp [atN, hj.1]; omega]
+        exact p.offset _ (by omega) (by omega) (by omega)
+      · cases h
+
+private theorem next_of_startup {N : ℕ} {xs : Array ℤ} (hN : 72 ≤ N) (p : Startup N xs)
+    (hd : xs.size < N + 69) :
+    threeTermHofstadterNext true xs = some (atN N (startupCoeff (xs.size - N + 1))) := by
+  let d := xs.size - N
+  have hs : xs.size = N + d := by have := p.size; dsimp [d]; omega
+  have h := startupNext_eq (d := d) (by omega)
+  simp only [startupNext, Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
+  obtain ⟨b₁, hb₁, b₂, hb₂, b₃, hb₃, v₁, hv₁, v₂, hv₂, v₃, hv₃, hv⟩ := h
+  have read {j v : ℤ × ℤ} (h : startupRead d j = some v) :=
+    startupRead_sound hN p hs (by omega) h
+  have h₁ : threeTermHofstadterLookup true xs ((xs.size : ℤ) + 1 - 1) = some (atN N b₁) := by
+    convert read hb₁ using 2
+    simp [atN, hs]
+  have h₂ : threeTermHofstadterLookup true xs ((xs.size : ℤ) + 1 - 2) = some (atN N b₂) := by
+    convert read hb₂ using 2
+    simp [atN, hs]
+    omega
+  have h₃ : threeTermHofstadterLookup true xs ((xs.size : ℤ) + 1 - 3) = some (atN N b₃) := by
+    convert read hb₃ using 2
+    simp [atN, hs]
+    omega
+  have hread (b v : ℤ × ℤ)
+      (h : startupRead d (1 - b.1, (d : ℤ) + 1 - b.2) = some v) :
+      threeTermHofstadterLookup true xs ((xs.size : ℤ) + 1 - atN N b) = some (atN N v) := by
+    have he : (xs.size : ℤ) + 1 - atN N b = atN N (1 - b.1, (d : ℤ) + 1 - b.2) := by
+      simp only [hs, Nat.cast_add, atN]
+      ring
+    rw [he, read h]
+  rw [threeTermHofstadterNext_eq _ _ h₁ h₂ h₃, hread _ _ hv₁, Option.bind_some,
+    hread _ _ hv₂, Option.bind_some, hread _ _ hv₃, Option.map_some, ← hv]
+  congr 1
+  simp only [atN]
+  ring
+
+private theorem startup_push {N : ℕ} {xs : Array ℤ} (p : Startup N xs) :
+    Startup N (xs.push (atN N (startupCoeff (xs.size - N + 1)))) := by
+  have hs := p.size
+  refine ⟨by simp; omega, ?_, ?_⟩
+  · intro j hj hj'
+    simpa only [threeTermHofstadterLookup_push, show j ≠ (xs.size : ℤ) + 1 by omega,
+      ite_false] using p.linear j hj hj'
+  · intro d hd hd' h
+    rw [threeTermHofstadterLookup_push]
+    split
+    · rw [show xs.size - N + 1 = d by omega]
+    · exact p.offset d hd hd' (by simp at h; omega)
+
+private theorem startup_cycle {N : ℕ} {xs : Array ℤ} (p : Startup N xs)
+    (hsize : xs.size ≤ N + 69) (hsix : N + 1 ≤ xs.size) :
+    Pattern N 65 ((N : ℤ) + 70) 65 3 xs := by
+  refine ⟨p.linear, ?_, ?_⟩
+  · simpa [atN, startupCoeff, List.getD_cons_zero] using p.offset 1 (by decide) (by decide) hsix
+  · intro k r hr hlo hhi
+    have hk : k = -1 := by omega
+    subst k
+    have hr' : 4 ≤ r := by omega
+    rw [show (N : ℤ) + 70 + 7 * (-1) + r = (N : ℤ) + ((63 + r : ℕ) : ℤ) by omega,
+      p.offset (63 + r) (by omega) (by omega) (by omega)]
+    interval_cases r <;>
+      dsimp [value, atN, startupCoeff, List.getD, List.getElem?_cons_zero, Option.getD_some] <;>
+      congr 1 <;> omega
+
+end threeTermHofstadter_sevenCycle
+
+/-- **Period-seven pattern of the padded sequence from $1, \dots, N$.** Let $N \ge 72$ be a
+natural number, and let $B$ be the sequence with $B(n) = 0$ for $n \le 0$ and $B(i) = i$ for
+$1 \le i \le N$, continued by the recurrence $B(n) = B(n - B(n-1)) + B(n - B(n-2)) + B(n - B(n-3))$.
+Let $\nu = -1, -2, -2, -2, 2, 1, 0$ according as $N \equiv 0, 1, 2, 3, 4, 5, 6 \pmod 7$. Then
+for all natural numbers $k \ge 1$ and $r < 7$ with $N + 67 \le N + 7k + r \le 2N + \nu$, the
+term $B(N + 7k + r)$ can be computed, and it equals $7k + 2$, $N + 7k + 2$, $N + 7k + 4$, $7$,
+$2N + 2k + 45$, $2N + k - 7$ or $N - 2$ according as $r = 0, 1, 2, 3, 4, 5$ or $6$.
+
+Source: Nathan Fox, *The Behavior of a Three-Term Hofstadter-Like Recurrence with Linear
+Initial Conditions*, Journal of Integer Sequences 27 (2024), Article 24.7.4, Theorem 2
+(`jis-2024-24.7.4-thm-2`). -/
+public theorem threeTermHofstadter_padded_linear_period_seven {N : ℕ} (hN : 72 ≤ N)
+    (k r : ℕ) (hk : 1 ≤ k) (hr : r < 7) (hlo : N + 67 ≤ N + 7 * k + r)
+    (hhi : ((N + 7 * k + r : ℕ) : ℤ) ≤ 2 * N + [-1, -2, -2, -2, 2, 1, 0].getD (N % 7) 0) :
+    threeTermHofstadterTerm true ((List.range N).map fun i : ℕ => (i : ℤ) + 1) (N + 7 * k + r) =
+      some ([7 * k + 2, N + 7 * k + 2, N + 7 * k + 4, 7, 2 * N + 2 * k + 45, 2 * N + k - 7,
+        N - 2].getD r 0 : ℤ) := by
+  let q : ℤ := (k : ℤ) - 10
+  let γ := (N - 65) % 7
+  let c := (N - 65) / 7
+  let last : ℤ := 2 * N + [-2, -2, 2, 1, 0, -1, -2].getD γ 0
+  let t := N + 7 * k + r
+  have hML : (N : ℤ) + 70 = N + 65 + 5 := by omega
+  have hM : (N : ℤ) + 70 = 2 * N - 7 * (c : ℤ) - γ + 5 := by
+    dsimp [c, γ]
+    omega
+  have hlast : (t : ℤ) ≤ last := by
+    have hmod : N % 7 < 7 := Nat.mod_lt _ (by decide)
+    have hγ : γ < 7 := Nat.mod_lt _ (by decide)
+    have he : ([-1, -2, -2, -2, 2, 1, 0] : List ℤ).getD (N % 7) 0 =
+        [-2, -2, 2, 1, 0, -1, -2].getD γ 0 := by
+      have hg : γ = (N % 7 + 5) % 7 := by dsimp [γ]; omega
+      rw [hg]
+      interval_cases (N % 7) <;> decide
+    simpa only [he] using hhi
+  have hb (s : ℤ) (i : ℕ) (hi : i < 7) (he : (N : ℤ) + 70 + 7 * s + i ≤ last) :
+      Bounds N 65 3 ((N : ℤ) + 70 + 7 * s + i) s i := by
+    have hγ : γ ≤ 6 := by dsimp [γ]; omega
+    apply bounds hγ hi hM _ _ he
+    · interval_cases γ <;> dsimp [List.getD, List.getElem?_cons_zero, Option.getD_some] <;> omega
+    · interval_cases γ <;> dsimp [List.getD, List.getElem?_cons_zero, Option.getD_some] <;> omega
+  have hk0 : 0 ≤ (k : ℤ) := by exact_mod_cast (Nat.zero_le 1 |>.trans hk)
+  have hidx : (t : ℤ) = (N : ℤ) + 70 + 7 * q + r := by dsimp [t, q]; omega
+  have hv : value N 65 ((N : ℤ) + 70) 65 3 q r =
+      ([7 * k + 2, N + 7 * k + 2, N + 7 * k + 4, 7, 2 * N + 2 * k + 45, 2 * N + k - 7,
+        N - 2].getD r 0 : ℤ) := by
+    interval_cases r <;>
+      dsimp [value, q, List.getD, List.getElem?_cons_zero, Option.getD_some] <;> omega
+  let P (xs : Array ℤ) : Prop := (Startup N xs ∧ xs.size < N + 69) ∨
+    (N + 69 ≤ xs.size ∧ Pattern N 65 ((N : ℤ) + 70) 65 3 xs)
+  apply threeTermHofstadterTerm_of_invariant (P := P)
+  · exact Or.inl ⟨startup_seed N, by simp⟩
+  · intro xs hp hxt
+    rcases hp with ⟨p, hsmall⟩ | ⟨hbig, p⟩
+    · refine ⟨_, next_of_startup hN p hsmall, ?_⟩
+      have pp := startup_push p
+      by_cases hs : xs.size + 1 < N + 69
+      · exact Or.inl ⟨pp, by simpa using hs⟩
+      · exact Or.inr ⟨by simp; omega, startup_cycle pp (by simp; omega) (by simp; omega)⟩
+    · let d := (xs.size : ℤ) + 1 - ((N : ℤ) + 70)
+      let s := d / 7
+      let i := (d % 7).toNat
+      have hi : i < 7 := by dsimp [i]; omega
+      have hs : 0 ≤ s := by dsimp [s, d]; omega
+      have hn : (xs.size : ℤ) + 1 = (N : ℤ) + 70 + 7 * s + i := by dsimp [i, s, d]; omega
+      refine ⟨_, next p (by omega) (by decide) hML hs hi hn (hb s i hi (by omega)), ?_⟩
+      exact Or.inr ⟨by simp; omega, pattern_push p (by omega) hi hn⟩
+  · intro xs hp htx
+    have p : Pattern N 65 ((N : ℤ) + 70) 65 3 xs := by
+      rcases hp with ⟨p, hsmall⟩ | ⟨_, p⟩
+      · exact startup_cycle p (by omega) (by omega)
+      · exact p
+    rw [hidx, ← hv]
+    exact p.cycle q r hr (by omega) (by omega)
 
 end MetaMathlibExt

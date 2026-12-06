@@ -3,6 +3,7 @@
 Pell and negative Pell equations, norm equations, Pythagorean triples, Markov triples and quadratic equations in two or three variables.
 
 - [Büchi's problem](b-chi-s-problem/README.md)
+- [Generalized Markov tree computations](generalized-markov-tree-computations/README.md)
 - [Generalized Markov triples](generalized-markov-triples/README.md)
 - [Negative Pell equation and angle bisectors](negative-pell-equation-and-angle-bisectors/README.md)
 - [Pell equation solutions in a rotated square](pell-equation-solutions-in-a-rotated-square/README.md)
