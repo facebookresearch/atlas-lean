@@ -25273,6 +25273,7 @@
   "WantedExt/LinearAlgebra/RealJordanFormWanted": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Jordan normal form"},
   "WantedExt/LinearAlgebra/TotallyPositiveInitialMinorsWanted": {"to": "LinearAlgebra/special-matrices", "title": "Total positivity"},
   "WantedExt/Logic/SelfComplementaryGraphsNotBorelAMR150Problem0049Wanted": {"to": "Topology/descriptive-set-theory", "title": "Self-complementary graphs on ω"},
+  "WantedExt/Logic/SimpleMindedOutputWanted": {"to": "Logic/modal-logic", "title": "Normal modal logics"},
   "WantedExt/MeasureTheory/JKOSchemeWanted": {"to": "MeasureTheory/optimal-transport", "title": "Wasserstein gradient flows and the JKO scheme"},
   "WantedExt/MeasureTheory/ScottishBook163Wanted": {"to": "MeasureTheory/measures", "title": "Measures on complete Boolean algebras"},
   "WantedExt/MeasureTheory/WassersteinWanted": {"to": "MeasureTheory/optimal-transport", "title": "Wasserstein distances"},
