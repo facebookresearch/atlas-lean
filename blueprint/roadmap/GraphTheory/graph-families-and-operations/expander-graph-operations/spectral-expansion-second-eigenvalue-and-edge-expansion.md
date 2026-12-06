@@ -8,7 +8,9 @@ $$h(G) = \min_{\emptyset \ne S \subseteq V,\ |S| \le N/2} \frac{e(S, V \setminus
 
 where $e(S, V\setminus S)$ counts the darts $(v, i)$ with $v \in S$ and $v[i] \notin S$. Both $\lambda_2$ and $h$ are $0$ when $N \le 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Rotation map of a regular multigraph](../zig-zag-product-and-explicit-expanders/rotation-map.md)
 - [$(N, D, \lambda)$-graph given by a rotation map](../zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
