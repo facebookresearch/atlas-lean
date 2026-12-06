@@ -1,6 +1,6 @@
 # Binding of Pedersen vector commitments from discrete logarithm
 
-Multi-generator Pedersen vector commitments over a prime-order group are computationally binding under the discrete logarithm assumption, with a tight reduction to finding a nontrivial discrete-log relation.
+Multi-generator Pedersen vector commitments over a prime-order group are computationally binding under the discrete logarithm assumption.
 
 Let $\mathbb{G}$ be a cyclic group of prime order $p$ and let $n \ge 1$. Sample $n + 1$ independent uniform generators $(g_1, \dots, g_n, h) \leftarrow (\mathbb{G} \setminus \{1\})^{n+1}$. The *Pedersen vector commitment* to $\vec{a} = (a_1, \dots, a_n) \in \mathbb{F}_p^n$ with blinding factor $r \in \mathbb{F}_p$ is
 
@@ -8,21 +8,11 @@ $$
 \mathsf{Com}(\vec{a}; r) = h^r \prod_{i=1}^n g_i^{a_i} \in \mathbb{G}.
 $$
 
-**Lemma.** Any probabilistic polynomial-time adversary that outputs two distinct openings $(\vec{a}, r) \ne (\vec{a}', r')$ with $\mathsf{Com}(\vec{a}; r) = \mathsf{Com}(\vec{a}'; r')$ finds a nontrivial discrete-logarithm relation among $(g_1, \dots, g_n, h)$, and yields a discrete-logarithm solver in $\mathbb{G}$ with advantage at least $(1 - 1/p)$ times its binding-break probability.
+**Lemma.** Under the discrete logarithm assumption in $\mathbb{G}$, Pedersen vector commitments are computationally binding: every probabilistic polynomial-time adversary outputs two distinct openings $(\vec{a}, r) \ne (\vec{a}', r')$ with $\mathsf{Com}(\vec{a}; r) = \mathsf{Com}(\vec{a}'; r')$ with negligible probability.
 
 ## Proof sketch
 
-Given a discrete-logarithm challenge $(g, Y = g^x)$, embed $(g, Y)$ into the generator vector by setting $g_i = g^{\alpha_i} Y^{\beta_i}$ for $1 \le i \le n$ and $h = g^{\alpha_0} Y^{\beta_0}$ with independent uniform $(\alpha_i, \beta_i) \in \mathbb{F}_p^2$ (resampling if any generator equals $1$). Conditioned on the generator tuple $(g_1, \dots, g_n, h)$, the vector $(\beta_0, \dots, \beta_n)$ is uniformly distributed on $\mathbb{F}_p^{n+1}$ independently of the adversary's view. A binding collision yields a nonzero difference $\Delta = (r - r', a_1 - a_1', \dots, a_n - a_n') \ne 0$ satisfying
-
-$$
-g^{\langle \Delta, \vec{\alpha} \rangle} Y^{\langle \Delta, \vec{\beta} \rangle} = 1.
-$$
-
-Since $\Delta \ne 0$, $\langle \Delta, \vec{\beta} \rangle \ne 0$ holds with probability $1 - 1/p$, yielding
-
-$$
-x = -\frac{\langle \Delta, \vec{\alpha} \rangle}{\langle \Delta, \vec{\beta} \rangle} \bmod p.
-$$
+Two distinct openings of one commitment give a nontrivial discrete-logarithm relation among $(g_1, \dots, g_n, h)$, and finding such a relation is as hard as computing discrete logarithms (Bootle et al., Sections 2.1–2.2).
 
 ## Depends on
 
