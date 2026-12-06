@@ -26,18 +26,14 @@ attained at $W^\ast$; $\theta = 0$ is the realizable case $M^\ast = M(W^\ast)$. 
 
 **Special cases.** With $d = 1$ and $\phi \equiv 1$ the class is the set of global convex combinations of the base models. With $\phi$ the indicator vector of a partition $\{\mathcal{X}_i\}$ of $\mathcal{S}\times\mathcal{A}$, the mixing weights are constant on each cell.
 
-## Depends on
-
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For a function $f$ on next states, $\mathbb{E}_{M(W)}[r + f(s') \mid s,a] = [W\phi(s,a)]^{\mathsf T}\bar V(s,a)$, where $\bar V(s,a)_k = \mathbb{E}_{M_k}[r + f(s') \mid s,a]$. This bilinear form in $W$ and $\phi$ is what makes the class learnable with sample complexity independent of $|\mathcal{S}|$ and $|\mathcal{A}|$. Like the [linear mixture MDP](linear-mixture-mdp.md), it is a model class with a finite-dimensional unknown; here the weights depend on $(s,a)$ through $\phi$ and must form a convex combination.
+
+Statement prerequisites:
+
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 
