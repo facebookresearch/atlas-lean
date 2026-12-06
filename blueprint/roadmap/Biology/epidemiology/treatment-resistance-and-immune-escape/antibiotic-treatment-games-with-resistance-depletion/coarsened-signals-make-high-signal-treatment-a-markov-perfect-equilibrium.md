@@ -1,6 +1,6 @@
 # Coarsened signals make high-signal treatment a Markov perfect equilibrium
 
-**Model.** Two physicians each see one patient per period. A patient has a bacterial infection ($B$) with prior probability $P(B)$, independently across patients and periods. Each physician observes a private signal inducing a posterior $p \in [0,1]$ with continuous density $f > 0$ and distribution function $F$, so $P(B) = \int_0^1 p f(p)\,dp = \mathbb E[p]$. The antibiotic's effectiveness is $e = k\alpha$ with $\alpha > 0$, where the E-state $k \in \{0,1,\dots,M\}$, $M \ge 1$, counts remaining doses; each treatment lowers $k$ by one in the next period (both treat: $k \to k-2$; one treats: $k \to k-1$; none: $k$ stays), and the game ends at $k = 0$. With no harm from treating uninfected patients, treating a patient with posterior $p$ in E-state $k$ yields immediate expected payoff
+**Model.** Two physicians each see one patient per period. A patient has a bacterial infection ($B$) with prior probability $P(B)$, independently across patients and periods. Each physician observes a private signal inducing a posterior $p \in [0,1]$ with distribution function $F$. The antibiotic's effectiveness is $e = k\alpha$ with $\alpha > 0$, where the E-state $k \in \{0,1,\dots,M\}$, $M \ge 1$, counts remaining doses; each treatment lowers $k$ by one in the next period (both treat: $k \to k-2$; one treats: $k \to k-1$; none: $k$ stays), and the game ends at $k = 0$. With no harm from treating uninfected patients, treating a patient with posterior $p$ in E-state $k$ yields immediate expected payoff
 
 $$u(p,k) = p\,k\alpha\,(r_2 - r_1),\qquad r_2 > r_1,$$
 
@@ -10,7 +10,7 @@ where $r_2$ and $r_1$ are the utilities of a bacterial infection with and withou
 
 $$0 \le p_L < T \le p_H \le 1,$$
 
-and write $P(B) = (1 - F(T))\,p_H + F(T)\,p_L$ for the prior. (In the source they are induced by the density, $p_H = \mathbb E[p \mid p \ge T]$ and $p_L = \mathbb E[p \mid p < T]$, which satisfy these bounds.)
+and write $P(B) = (1 - F(T))\,p_H + F(T)\,p_L$ for the prior. (In the source the posterior has a continuous density $f > 0$, and $p_H = \mathbb E[p \mid p \ge T]$ and $p_L = \mathbb E[p \mid p < T]$, which satisfy these bounds.)
 
 Each physician can then only treat everyone or treat only high-signal patients.
 
