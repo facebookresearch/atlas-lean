@@ -22,13 +22,16 @@ namespace WantedExt.Biology.ResourceConsumerGlobalAttractionWanted
 open Filter Topology
 open MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra
 
-/-- Intrinsic growth rates, with resource coordinate `none` and consumer coordinates `some i`. -/
+/-- The growth-rate vector of the resource–consumer system: `r` for the resource (coordinate
+`none`) and `-μ i` for consumer `i` (coordinate `some i`). -/
 noncomputable def growth {n : ℕ} (r : ℝ) (μ : Fin n → ℝ) : Option (Fin n) → ℝ
   | none => r
   | some i => -μ i
 
-/-- The resource–consumer interaction matrix: logistic self-limitation, linear capture,
-conversion and direct interference competition. -/
+/-- The `(n+1)×(n+1)` interaction matrix of the resource–consumer system, indexed by the
+resource `none` and the consumers `some i`: resource–resource entry `-r / K` (logistic
+self-limitation), resource–consumer entries `-q j` (capture), consumer–resource entries
+`c i * q i` (conversion) and consumer–consumer entries `-M i j` (interference competition). -/
 noncomputable def interaction {n : ℕ} (r K : ℝ) (q c : Fin n → ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) : Matrix (Option (Fin n)) (Option (Fin n)) ℝ
   | none, none => -r / K
@@ -42,10 +45,11 @@ noncomputable def weightedCompetition {n : ℕ} (c : Fin n → ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   fun i j => if i = j then M i i / c i else (M i j / c i + M j i / c j) / 2
 
-/-- A strictly positive coexistence equilibrium attracts the open positive orthant when
-the efficiency-weighted competition matrix is positive definite. The resource is `z none = x`
-and consumers are `z (some i) = y_i`; the reused Lotka–Volterra field gives
-`x' = x * (r * (1 - x / K) - ∑ j, q j * y_j)` and
+/-- For `r, K > 0`, positive `q i`, `c i` and `μ i`, and a competition matrix `M` with
+nonnegative entries and positive diagonal, a strictly positive coexistence equilibrium attracts
+the open positive orthant when the efficiency-weighted competition matrix is positive definite.
+The resource is `z none = x` and consumers are `z (some i) = y_i`; the reused Lotka–Volterra
+field gives `x' = x * (r * (1 - x / K) - ∑ j, q j * y_j)` and
 `y_i' = y_i * (c i * q i * x - μ i - ∑ j, M i j * y_j)`.
 Each positive initial state admits a solution on `[0, ∞)`, and every such solution converges
 to the specified equilibrium. Derivatives at zero are taken within `[0, ∞)`.
