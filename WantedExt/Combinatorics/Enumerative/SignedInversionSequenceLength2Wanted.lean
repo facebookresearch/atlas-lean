@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndCountB0b0B000b1
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b1B010b1
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB0b1B0b0B010b0
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B000b101
 
 /-!
 # Signed inversion sequences avoiding sets of length-2 signed patterns
@@ -302,28 +303,6 @@ public theorem_wanted signedInvSeq_wilf_and_gf_b0b1_b0b0_b01_01 :
     (1 - 2 * X) * signedInvAvoidGF {⟨.lt, true, true⟩, ⟨.eq, true, true⟩, ⟨.lt, true, false⟩,
         ⟨.lt, false, false⟩} =
       1
-
-/-- **Mansour–Safadi Theorem 3, class C16 (signed patterns 0̄1̄, 0̄0, 01̄, 01).** A signed inversion
-sequence of length $n$ is a word $e_1 \cdots e_n$ with $e_k \in \{0, \bar 0, 1, \bar 1, \dots,
-k - 1, \overline{k - 1}\}$. It avoids a length-2 signed pattern $\tau_1\tau_2$ (one of $00$, $01$,
-$10$, each letter possibly barred) when no $i < j$ have $|e_i|$, $|e_j|$ in the same order as
-$|\tau_1|$, $|\tau_2|$ with $e_i$, $e_j$ barred exactly when $\tau_1$, $\tau_2$ are. Write
-$\bar I_n(B)$ for the set of signed inversion sequences of length $n$ that avoid every pattern in
-$B$, and $F_B(x) = \sum_{n \ge 0} |\bar I_n(B)|\,x^n$ in $\mathbb{Q}[[x]]$. Let
-$B_1 = \{\bar 0\bar 1, \bar 0 0, 0\bar 1, 01\}$ and $B_2 = \{\bar 0\bar 1, \bar 0 1, 0\bar 0, 01\}$.
-Then $|\bar I_n(B_1)| = |\bar I_n(B_2)|$ for every $n \ge 0$, and
-$(1 - x)^2 (1 - 3x + x^2)\,F_{B_1}(x) = 1 - 3x + 2x^2 - x^3$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 3 (C16) (`integers-2026-A74-thm-3`). -/
-public theorem_wanted signedInvSeq_wilf_and_gf_b0b1_b00_0b1_01 :
-    signedInvAvoidCount {⟨.lt, true, true⟩, ⟨.eq, true, false⟩, ⟨.lt, false, true⟩,
-        ⟨.lt, false, false⟩} =
-      signedInvAvoidCount {⟨.lt, true, true⟩, ⟨.lt, true, false⟩, ⟨.eq, false, true⟩,
-          ⟨.lt, false, false⟩} ∧
-    ((1 - X) ^ 2 * (1 - 3 * X + X ^ 2)) * signedInvAvoidGF {⟨.lt, true, true⟩, ⟨.eq, true, false⟩,
-        ⟨.lt, false, true⟩, ⟨.lt, false, false⟩} =
-      1 - 3 * X + 2 * X ^ 2 - X ^ 3
 
 /-- **Signed inversion sequences avoiding $\{\bar1\bar0, \bar0\bar1, \bar01, 00\}$.** For a set $B$
 of length-2 signed patterns (a bar marks a barred letter), let $|\bar I_n(B)|$ be the number of

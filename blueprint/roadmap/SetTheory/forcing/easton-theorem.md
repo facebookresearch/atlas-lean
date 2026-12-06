@@ -1,7 +1,7 @@
 # Easton's theorem on the continuum function at regular cardinals
 
 Let $M$ be a countable transitive model of ZFC + GCH. In $M$, let $F \in M$ be a function whose
-domain is a set of regular cardinals and whose values are cardinals, such that for all
+domain is a set of infinite regular cardinals and whose values are cardinals, such that for all
 $\kappa, \lambda \in \mathrm{dom}(F)$:
 
 1. $F(\kappa) > \kappa$;
@@ -11,14 +11,19 @@ $\kappa, \lambda \in \mathrm{dom}(F)$:
 Then there is a generic extension $M[G]$ of $M$ such that $M$ and $M[G]$ have the same cardinals and
 the same cofinalities, and $M[G] \models 2^\kappa = F(\kappa)$ for every $\kappa \in \mathrm{dom}(F)$.
 
-Here $F$ is a set in $M$, so the theorem controls $2^\kappa$ on a set of regular cardinals at once;
+Here $F$ is a set in $M$, so the theorem controls $2^\kappa$ on a set of infinite regular cardinals at once;
 it says nothing about singular cardinals.
 
 ## Depends on
 
 - [The generic model theorem](generic-extensions/generic-model-theorem.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
-- [CH and GCH as sentences of the language of set theory](../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
+- [The generalized continuum hypothesis as a sentence of the language of set theory](../axiomatic-set-theory/zermelo-fraenkel-axioms/gch-sentence.md)
+
+## Proof depends on
+
+- [The Δ-system lemma for small sets](../infinitary-combinatorics/delta-systems/delta-system-lemma-for-small-sets.md): in the ground model, the chain-condition argument uses the cardinal-arithmetic hypothesis of the generalized Δ-system lemma.
+- [The generic model theorem](generic-extensions/generic-model-theorem.md): the Easton product yields a generic extension of ZFC. The closure, product and name-counting lemmas still needed for the proof are identified below.
 
 ## Expansion
 

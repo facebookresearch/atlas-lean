@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/PlanarFiveChoosabilityErdosProblem631Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d4e4189353a2f97209acbd3e98f9e5a8ebc2491a55dff31b7ad19d5a4166491a", "rationale": "Also: Move the proved `planarListChromaticFiveAttained_holds` to MathlibExt/GraphTheory/PlanarFiveChoosabilityErdosProblem631PlanarListChromaticFiveAttainedHolds.lean and re-export it here.", "upstream_sha256": "196af179d7a953c4d7ea101e44eb2d3807e93932975abacbe22ecffa023b00ad"}
+  ]
+}

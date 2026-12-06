@@ -29,7 +29,9 @@ public import MathlibExt.Algebra.Polynomial.KasselReutenauerTopCoefficient
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerChebyshevApproximation
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerPositivity
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerSquareDivisibility
 public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff
 
 /-!
 # Pairs of intertwined integer sequences (Kassel–Reutenauer)
@@ -55,6 +57,8 @@ Proposition 3.1, the positivity of `T̄_k(x)` for real `x ≥ 2`
 `MathlibExt.Algebra.Polynomial.ChebyshevCPositivity`.
 The theorem `kasselReutenauer_C_div_pow_eq_sum` is proved in
 `MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum`.
+The theorem `kasselReutenauerPoly_abs_eval_multiplicative_iff` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff`.
 -/
 
 open Polynomial
@@ -153,38 +157,6 @@ public theorem_wanted kasselReutenauerPoly_norm_almost_multiplicative_sixth (ω 
       (m % 3 = 2 ∧ n % 3 = 2 →
         ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
           4 * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖)
-
-/-- **Multiplicativity of $\bar P_n^2$ modulo $X (X + 1) (X^2 - 4)$.** Let $\bar P_n$ be the
-Kassel–Reutenauer polynomials. For coprime integers $m, n \ge 1$, the polynomial
-$\bar P_{mn}(X)^2 - \bar P_m(X)^2 \bar P_n(X)^2$ is divisible in $\mathbb{Z}[X]$ by
-$X (X + 1) (X^2 - 4)$; if moreover $(m \bmod 3, n \bmod 3)$ is $(0, 1)$, $(1, 1)$ or $(1, 2)$,
-it is divisible by $X (X + 1) (X^2 - 4) (X - 1)$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Corollary 2.4
-(`jis-2026-26.4.4-cor-4`). -/
-public theorem_wanted kasselReutenauerPoly_sq_sub_dvd (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
-    (hmn : m.Coprime n) :
-    X * (X + 1) * (X ^ 2 - 4) ∣
-        kasselReutenauerPoly (m * n) ^ 2 - kasselReutenauerPoly m ^ 2 * kasselReutenauerPoly n ^ 2 ∧
-      ((m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 2) →
-        X * (X + 1) * (X ^ 2 - 4) * (X - 1) ∣
-          kasselReutenauerPoly (m * n) ^ 2 - kasselReutenauerPoly m ^ 2 * kasselReutenauerPoly n ^ 2)
-
-/-- **Integers at which $|\bar P_n|$ is multiplicative.** Let $\bar P_n$ be the
-Kassel–Reutenauer polynomial and let $N$ be an integer. Then
-$|\bar P_{mn}(N)| = |\bar P_m(N)|\,|\bar P_n(N)|$ for all coprime positive integers $m$ and $n$
-if and only if $N \in \{-2, -1, 0, 2\}$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.5
-(`jis-2026-26.4.4-prop-5`). -/
-public theorem_wanted kasselReutenauerPoly_abs_eval_multiplicative_iff (N : ℤ) :
-    (∀ m n : ℕ, 1 ≤ m → 1 ≤ n → m.Coprime n →
-        |(kasselReutenauerPoly (m * n)).eval N| =
-          |(kasselReutenauerPoly m).eval N| * |(kasselReutenauerPoly n).eval N|) ↔
-      N = -2 ∨ N = -1 ∨ N = 0 ∨ N = 2
-
 
 /-- **Zeta function of the Hilbert scheme of points on the two-dimensional torus.** Let $p$ be a
 prime, $k \ge 1$, $q = p^k$ and $n \ge 1$. For $m \ge 1$ let $\mathbb{F}_{q^m}$ be the field with
