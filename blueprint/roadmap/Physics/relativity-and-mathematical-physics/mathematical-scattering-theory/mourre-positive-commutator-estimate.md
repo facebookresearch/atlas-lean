@@ -1,4 +1,4 @@
-# Mourre conjugate operator and positive commutator estimate
+# Mourre positive commutator estimate
 
 A self-adjoint operator $A$ satisfies a Mourre estimate for $H$ on an energy interval $I$ when the localized commutator $E_I(H) i[H, A] E_I(H)$ is strictly positive modulo a compact error.
 
@@ -13,7 +13,7 @@ $$
 
 If $K = 0$, the estimate is called a **strict Mourre estimate** on $I$. For the free Laplacian $H_0 = -\Delta$ on $L^2(\mathbb{R}^d)$ and the dilation generator $A = \frac{1}{2i}(x \cdot \nabla + \nabla \cdot x)$, the exact commutator identity $i[H_0, A] = 2H_0$ gives a strict Mourre estimate on every interval $I = (a, b)$ with $0 < a < b < \infty$ and $\alpha = 2a$.
 
-Here the Mourre estimate assumes $H \in C^2(A)$. Mourre's own definition of a conjugate operator, his conditions (a)–(e), is the hypothesis of the limiting absorption page.
+Here the Mourre estimate assumes $H \in C^2(A)$; this differs from Mourre's own definition of a conjugate operator, his conditions (a)–(e).
 
 ## Depends on
 

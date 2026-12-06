@@ -7,6 +7,5 @@ Time-dependent and stationary scattering theory for self-adjoint operators: Møl
 - [Asymptotic completeness and unitarity of the scattering operator](asymptotic-completeness-and-scattering-matrix.md)
 - [Kato–Rosenblum trace-class scattering theorem](kato-rosenblum-theorem.md)
 - [Birman–Kuroda theorem and the invariance principle](birman-kuroda-invariance-and-completeness.md)
-- [Mourre conjugate operator and positive commutator estimate](mourre-positive-commutator-estimate.md)
-- [Mourre's theorem and the limiting absorption principle](limiting-absorption-principle-from-mourre-estimate.md)
+- [Mourre positive commutator estimate](mourre-positive-commutator-estimate.md)
 - [Asymptotic completeness for short-range Schrödinger Hamiltonians](short-range-asymptotic-completeness-mourre-sigal-soffer.md)

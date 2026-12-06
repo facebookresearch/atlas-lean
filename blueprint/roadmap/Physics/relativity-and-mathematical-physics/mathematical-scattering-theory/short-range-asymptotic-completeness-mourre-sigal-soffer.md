@@ -32,7 +32,6 @@ $$
 
 ## Proof depends on
 
-- [Mourre's theorem and the limiting absorption principle](limiting-absorption-principle-from-mourre-estimate.md)
 - [Cook–Kuroda criterion for existence of wave operators](cook-kuroda-criterion.md)
 - [HVZ theorem for the essential spectrum of N-body Hamiltonians](../unbounded-spectral-theory-and-hamiltonians/hvz-theorem-n-body-essential-spectrum.md)
 
