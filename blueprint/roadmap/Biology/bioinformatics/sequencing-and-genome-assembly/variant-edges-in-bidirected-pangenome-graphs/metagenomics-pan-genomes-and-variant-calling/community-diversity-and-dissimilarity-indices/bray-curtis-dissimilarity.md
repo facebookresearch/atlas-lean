@@ -10,9 +10,7 @@ $$\mathrm{BC}(x,y) = \frac{1}{2} \sum_{i=1}^{S} \Bigl|\frac{x_i}{c} - \frac{y_i}
 
 For example, $(1,0)$ and $(0,1)$ have $\mathrm{BC} = 1$ and total variation distance $1$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Total variation distance between finite measures](../../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
