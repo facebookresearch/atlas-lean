@@ -78,7 +78,8 @@ def anyOf {ι : Type*} (label : ι → Q) : List ι → PositiveFormula Q
   | [] => .const false
   | x :: xs => .or (.var (label x)) (anyOf label xs)
 
-/-- A disjunction requires at least one listed successor to be present. -/
+/-- `anyOf label xs` is satisfied by `s` exactly when the label of some member of `xs` lies in
+`s`. -/
 theorem satisfies_anyOf {ι : Type*} (label : ι → Q) (xs : List ι) (s : Set Q) :
     (anyOf label xs).Satisfies s ↔ ∃ x ∈ xs, label x ∈ s := by
   induction xs with
@@ -130,7 +131,8 @@ def Run.depth : {q : Q} → {w : List α} → A.Run q w → ℕ
   | _, _, .leaf _ => 0
   | _, _, .branch _ _ _ _ child => Finset.univ.sup fun i => (child i).depth + 1
 
-/-- Every edge consumes one symbol, including when some branches stop before the input ends. -/
+/-- A run on `w` has depth at most the length of `w`: every edge consumes one symbol, including
+when some branches stop before the input ends. -/
 theorem Run.depth_le (r : A.Run q w) : r.depth ≤ w.length := by
   induction r with
   | leaf => exact Nat.le_refl 0
@@ -175,8 +177,9 @@ def backward : List α → Set Q
   | [] => A.final
   | a :: w => {q | (A.step q a).Satisfies (backward w)}
 
-/-- A run with accepting children can only choose states good for the remaining word. Conversely,
-choosing all good states gives finitely many children, each with its own accepting run. -/
+/-- A state has an accepting run on `w` exactly when it lies in `A.backward w`. A run with
+accepting children can only choose states good for the remaining word; conversely, choosing all
+good states gives finitely many children, each with its own accepting run. -/
 theorem exists_accepting_iff (q : Q) (w : List α) :
     (∃ r : A.Run q w, r.Accepting) ↔ q ∈ A.backward w := by
   classical
@@ -227,7 +230,8 @@ theorem exists_depth_eq_zero_accepting_iff (q : Q) (a : α) (w : List α) :
     · simp [Run.depth]
     · exact fun (i : Fin 0) => i.elim0
 
-/-- Membership at the initial state may be checked without constructing a tree. -/
+/-- A word `w` is in the language exactly when the initial state lies in `A.backward w`, so
+membership may be checked without constructing a tree. -/
 theorem mem_language_iff (w : List α) : w ∈ A.language ↔ A.start ∈ A.backward w :=
   A.exists_accepting_iff A.start w
 
@@ -279,7 +283,8 @@ theorem mem_backward_fromStarts (N : NFA α Q) (root : R) (origins : R → Set Q
 noncomputable def ofNFAFrom (N : NFA α Q) (q : Q) : AlternatingFinite Q α :=
   fromStarts N q (fun t => {t}) id
 
-/-- A single initial state needs no new state. -/
+/-- `ofNFAFrom N q` accepts exactly the words that `N` accepts from `q`; a single initial state
+needs no new state. -/
 theorem language_ofNFAFrom (N : NFA α Q) (q : Q) :
     (ofNFAFrom N q).language = N.acceptsFrom {q} := by
   ext w
@@ -288,9 +293,12 @@ theorem language_ofNFAFrom (N : NFA α Q) (q : Q) :
 
 /-- Embed any finite NFA using a fresh root `none`. It represents the entire initial set, even
 when that set is empty. Its finality records whether the NFA accepts the empty word. Unlike the
-construction in the proof of Proposition 15 in the reference, which keeps the old accepting set
+construction in the proof of Proposition 15 of Vardi's paper, which keeps the old accepting set
 and so never accepts at the fresh root, the root here is accepting when some initial state is, as
-the empty word requires. -/
+the empty word requires.
+
+Source: M. Y. Vardi, "An Automata-Theoretic Approach to Linear Temporal Logic", §2.5,
+Proposition 15. -/
 noncomputable def ofNFA (N : NFA α Q) : AlternatingFinite (Option Q) α :=
   fromStarts N none (fun r => r.elim N.start fun q => {q}) some
 
