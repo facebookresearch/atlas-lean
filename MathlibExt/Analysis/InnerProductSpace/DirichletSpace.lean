@@ -89,33 +89,29 @@ open Filter Topology Set
 open scoped _root_.lp _root_.InnerProduct _root_.InnerProductSpace ENNReal
 open scoped ComplexInnerProductSpace
 
+/-- In a topological field `𝕜`, removing the shift from a logarithm-type series:
+if `∑' n, x^(n+1) / (n + 1)` sums to `s` and `x ≠ 0`, then `∑' n, xⁿ / (n + 1)`
+sums to `s / x`. -/
+private theorem hasSum_div_succ_pow_of_hasSum_shift {𝕜 : Type*} [Field 𝕜]
+    [TopologicalSpace 𝕜] [IsTopologicalRing 𝕜] {x s : 𝕜} (hx : x ≠ 0)
+    (h : HasSum (fun n : ℕ => x ^ (n + 1) / ((n : 𝕜) + 1)) s) :
+    HasSum (fun n : ℕ => x ^ n / ((n : 𝕜) + 1)) (s / x) := by
+  apply (h.div_const x).congr_fun
+  intro n
+  rw [pow_succ, ← div_mul_eq_mul_div₀, mul_div_cancel_right₀ _ hx]
+
 /-- The power series `∑' n, rⁿ / (n + 1)` sums to `-log (1 - r) / r`
 for `0 < r < 1`: factor `1 / r` out of the logarithm series. -/
 theorem hasSum_div_succ_pow_real {r : ℝ} (h0 : 0 < r) (h1 : r < 1) :
-    HasSum (fun n : ℕ => r ^ n / ((n : ℝ) + 1)) (-Real.log (1 - r) / r) := by
-  have h := (Real.hasSum_pow_div_log_of_abs_lt_one
-    (by rwa [abs_of_pos h0] : |r| < 1)).mul_left (1 / r)
-  rw [div_eq_mul_one_div, mul_comm]
-  apply h.congr_fun
-  intro n
-  have hr : r ≠ 0 := ne_of_gt h0
-  have hn : ((n : ℝ) + 1) ≠ 0 := by positivity
-  rw [pow_succ]
-  field_simp
+    HasSum (fun n : ℕ => r ^ n / ((n : ℝ) + 1)) (-Real.log (1 - r) / r) :=
+  hasSum_div_succ_pow_of_hasSum_shift h0.ne'
+    (Real.hasSum_pow_div_log_of_abs_lt_one (by rwa [abs_of_pos h0]))
 
 /-- The complex form: `∑' n, uⁿ / (n + 1)` sums to `-log (1 - u) / u`
 for `u ≠ 0` in the unit disc. -/
 theorem hasSum_div_succ_pow_complex {u : ℂ} (h0 : u ≠ 0) (h1 : ‖u‖ < 1) :
-    HasSum (fun n : ℕ => u ^ n / ((n : ℂ) + 1)) (-Complex.log (1 - u) / u) := by
-  have h := (Complex.hasSum_taylorSeries_neg_log' h1).mul_left (1 / u)
-  rw [div_eq_mul_one_div, mul_comm]
-  apply h.congr_fun
-  intro n
-  have hn : ((n : ℂ) + 1) ≠ 0 := by
-    have h2 : ((n : ℝ) + 1) ≠ 0 := by positivity
-    exact_mod_cast h2
-  rw [pow_succ]
-  field_simp
+    HasSum (fun n : ℕ => u ^ n / ((n : ℂ) + 1)) (-Complex.log (1 - u) / u) :=
+  hasSum_div_succ_pow_of_hasSum_shift h0 (Complex.hasSum_taylorSeries_neg_log' h1)
 
 /-- The squared norms of the Dirichlet kernel coefficients are
 `‖z‖ ^ (2 * n) / (n + 1)`. -/
@@ -157,6 +153,15 @@ noncomputable def dirichletKernel (z : ℂ) (hz : ‖z‖ < 1) : ℓ²(ℕ, ℂ)
     dirichletKernel z hz n =
       (starRingEnd ℂ z) ^ n / (Real.sqrt ((n : ℝ) + 1) : ℂ) :=
   rfl
+
+/-- For `z : ℂ` in the open unit disc (`‖z‖ < 1`), every `n : ℕ` and every
+`c : ℂ`, pairing the `n`-th Dirichlet kernel coefficient with `c` gives
+`⟪(k_z)ₙ, c⟫ = c * zⁿ / √(n + 1)`. -/
+private theorem inner_dirichletKernel_apply (z : ℂ) (hz : ‖z‖ < 1) (n : ℕ) (c : ℂ) :
+    ⟪dirichletKernel z hz n, c⟫_ℂ = c * z ^ n / (Real.sqrt ((n : ℝ) + 1) : ℂ) := by
+  rw [dirichletKernel_apply, RCLike.inner_apply', map_div₀, map_pow, RCLike.conj_conj,
+    Complex.conj_ofReal]
+  ring
 
 /-- The Dirichlet kernel at `0` is the first standard basis vector. -/
 theorem dirichletKernel_zero (hz : ‖(0 : ℂ)‖ < 1) :
@@ -238,22 +243,14 @@ theorem dirichletEval_eq_tsum (z : ℂ) (hz : ‖z‖ < 1) (a : ℓ²(ℕ, ℂ))
     dirichletEval z hz a = ∑' n, a n * z ^ n / (Real.sqrt ((n : ℝ) + 1) : ℂ) := by
   unfold dirichletEval
   rw [lp.inner_eq_tsum]
-  apply tsum_congr
-  intro n
-  rw [dirichletKernel_apply, RCLike.inner_apply', map_div₀, map_pow, RCLike.conj_conj,
-    Complex.conj_ofReal]
-  ring
+  exact tsum_congr fun n => inner_dirichletKernel_apply z hz n (a n)
 
 /-- The Taylor series of a `𝒟` function converges absolutely at every
 point of the disc. -/
 theorem summable_dirichletEval_terms (z : ℂ) (hz : ‖z‖ < 1) (a : ℓ²(ℕ, ℂ)) :
     Summable (fun n => a n * z ^ n / (Real.sqrt ((n : ℝ) + 1) : ℂ)) := by
   have hs := (lp.hasSum_inner (𝕜 := ℂ) (dirichletKernel z hz) a).summable
-  apply hs.congr
-  intro n
-  rw [dirichletKernel_apply, RCLike.inner_apply', map_div₀, map_pow, RCLike.conj_conj,
-    Complex.conj_ofReal]
-  ring
+  exact hs.congr fun n => inner_dirichletKernel_apply z hz n (a n)
 
 /-- Point evaluation as a bounded linear functional on `𝒟(𝔻)`. -/
 noncomputable def dirichletEvalCLM (z : ℂ) (hz : ‖z‖ < 1) : ℓ²(ℕ, ℂ) →L[ℂ] ℂ :=
@@ -303,9 +300,7 @@ theorem dirichletEval_single (z : ℂ) (hz : ‖z‖ < 1) (n : ℕ) (c : ℂ) :
     dirichletEval z hz (lp.single 2 n c) =
       c * z ^ n / (Real.sqrt ((n : ℝ) + 1) : ℂ) := by
   unfold dirichletEval
-  rw [lp.inner_single_right, RCLike.inner_apply', dirichletKernel_apply,
-    map_div₀, map_pow, RCLike.conj_conj, Complex.conj_ofReal]
-  ring
+  rw [lp.inner_single_right, inner_dirichletKernel_apply]
 
 /-- The reproducing property in the other order: `⟪a, k_z⟫ = conj (f(z))`. -/
 theorem inner_dirichletKernel_right (z : ℂ) (hz : ‖z‖ < 1) (a : ℓ²(ℕ, ℂ)) :
@@ -324,13 +319,12 @@ theorem inner_dirichletKernel_dirichletKernel (z : ℂ) (hz : ‖z‖ < 1) (w : 
       ⟪dirichletKernel z hz n, dirichletKernel w hw n⟫_ℂ =
         (z * (starRingEnd ℂ w)) ^ n / ((n : ℂ) + 1) := by
     intro n
-    rw [dirichletKernel_apply, dirichletKernel_apply, RCLike.inner_apply', map_div₀, map_pow,
-      RCLike.conj_conj, Complex.conj_ofReal, mul_pow]
     have hsq : ((Real.sqrt ((n : ℝ) + 1) : ℂ)) ^ 2 = ((n : ℂ) + 1) := by
       rw [← Complex.ofReal_pow, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1)]
       push_cast
       ring
-    rw [div_mul_div_comm, ← sq, hsq]
+    rw [inner_dirichletKernel_apply, dirichletKernel_apply, ← hsq]
+    ring
   simp only [hterm]
 
 /-- The inner product of two Dirichlet kernels is the Dirichlet kernel

@@ -152,9 +152,8 @@ theorem raney_cycle_lemma_sum_neg_one_general
   have hr1good : ∀ t : Nat, t < n → 0 ≤ (((a.rotate r1).take t).sum) := by
     intro t ht
     exact hr' t (by omega)
-  have hge_after : ∀ k : Nat, r1 ≤ k → k < n → S r1 ≤ S k := by
-    intro k hrk hkn
-    have ht_lt : k - r1 < n := by omega
+  have hge_after : ∀ k : Nat, r1 ≤ k → k ≤ n → k - r1 < n → S r1 ≤ S k := by
+    intro k hrk hkn ht_lt
     have hsum_nn := hr1good (k - r1) ht_lt
     rw [h_rot_small r1 (k - r1) hr1lt ht_lt (by omega : (k - r1) + r1 ≤ n)] at hsum_nn
     have hkk : r1 + (k - r1) = k := by omega
@@ -162,12 +161,8 @@ theorem raney_cycle_lemma_sum_neg_one_general
     omega
   have hle_neg : r1 ≠ 0 → S r1 ≤ -1 := by
     intro hr1ne
-    have ht_lt : n - r1 < n := by omega
-    have hsum_nn := hr1good (n - r1) ht_lt
-    rw [h_rot_small r1 (n - r1) hr1lt ht_lt (by omega : (n - r1) + r1 ≤ n)] at hsum_nn
-    have hkk : r1 + (n - r1) = n := by omega
-    rw [hkk, hSn] at hsum_nn
-    omega
+    have h := hge_after n (by omega) le_rfl (by omega : n - r1 < n)
+    rwa [hSn] at h
   have hgt_before : ∀ k : Nat, k < n → k < r1 → S r1 + 1 ≤ S k := by
     intro k hkn hkr
     by_cases hk0 : k = 0
@@ -189,7 +184,7 @@ theorem raney_cycle_lemma_sum_neg_one_general
     · have h := hgt_before r0 hr0lt hle
       omega
     · have hle' : r1 ≤ r0 := by omega
-      have h := hge_after r0 hle' hr0lt
+      have h := hge_after r0 hle' hr0lt.le (by omega)
       omega
   have hSr1_eq : S r1 = m := by omega
   have hr0_le_r1 : r0 ≤ r1 := Nat.find_min' hex (by rw [hSr1_eq] : S r1 = m)

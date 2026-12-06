@@ -10,7 +10,9 @@ module
 
 import CSLibExt.Algorithms.Lean.MDP.HistoryPolicy
 import MathlibExt.Probability.ProbabilityMassFunction.Uniform
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Probability.ProbabilityMassFunction.Monad
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! # Regressions for history-dependent randomized policies -/
@@ -118,5 +120,14 @@ example : Summable (fun t : ℕ =>
   · norm_num
   · intro s a
     cases a <;> norm_num [toy]
+
+-- `History.pathEquiv` interleaves states and actions in order: the states `(0, 1, 2)` and the
+-- actions `(false, true)` give the history `((0, (false, 1)), (true, 2))`, and back.
+example : History.pathEquiv ℕ Bool 2 (![0, 1, 2], ![false, true]) = ((0, (false, 1)), (true, 2)) :=
+  rfl
+
+example : (History.pathEquiv ℕ Bool 2).symm ((0, (false, 1)), (true, 2)) =
+    (![0, 1, 2], ![false, true]) := by
+  refine Prod.ext (funext fun i => ?_) (funext fun i => ?_) <;> fin_cases i <;> rfl
 
 end Cslib.Algorithms.Lean.MarkovDecision

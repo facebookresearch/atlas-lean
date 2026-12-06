@@ -11,6 +11,7 @@ Backward-in-time models of the genealogy of a sample of genes, from Kingman's co
 - [Multispecies coalescent](multispecies-coalescent/README.md)
 - [Nested Kingman coalescent](nested-kingman-coalescent/README.md)
 - [Skyline plot estimates of population size](skyline-plot-estimates-of-population-size/README.md)
+- [Spatial Lambda-Fleming-Viot pair coalescence](spatial-lambda-fleming-viot-pair-coalescence/README.md)
 - [Structured coalescent](structured-coalescent/README.md)
 - [Two-locus coalescent](two-locus-coalescent/README.md)
 - [Λ-coalescents](coalescents/README.md)
