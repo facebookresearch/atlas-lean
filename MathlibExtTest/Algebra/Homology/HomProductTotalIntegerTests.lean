@@ -85,7 +85,7 @@ private instance : K.HasTotal (ComplexShape.down ℤ) := by
   infer_instance
 
 private abbrev source (i : ℤ) : CochainComplex C ℤ :=
-  (CochainComplex.singleFunctor C i).obj N
+  (HomologicalComplex.single C (ComplexShape.up ℤ) i).obj N
 private abbrev sourceIso (i : ℤ) : (source i).X i ≅ N :=
   HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) i N
 private abbrev resIso (r : ℕ) : RI.X (r : ℤ) ≅ op N :=
@@ -130,29 +130,28 @@ private lemma raw_component_at (i n : ℤ) (r : ℕ) (k : ℤ) (s : ℤ) :
         ((HomologicalComplex.XIsoOfEq (source i) rfl).hom ≫
           (sourceIso i).hom ≫ scalar k ≫ writeR r).op else 0)
     (i + n - s) s (by change i + n - s + s = i + n; omega)
+  dsimp only [raw, Cochain.mk_v]
+  rw [dite_eq_left rfl]
   by_cases hs : s = (r : ℤ)
-  · simpa only [raw, Cochain.mk_v, dif_pos rfl, dif_pos hs, physicalProductTotalπ,
+  · rw [dite_eq_left hs]
+    have hu := congrArg Quiver.Hom.unop h
+    rw [dite_eq_left hs] at hu
+    simpa only [physicalProductTotalπ,
       unop_comp, Quiver.Hom.unop_op, HomologicalComplex.XIsoOfEq, eqToIso_refl,
-      Iso.refl_hom, Category.id_comp, Category.comp_id, Category.assoc] using
-        congrArg Quiver.Hom.unop h
-  · simpa only [raw, Cochain.mk_v, dif_pos rfl, dif_neg hs, physicalProductTotalπ,
+      Iso.refl_hom, Category.id_comp, Category.comp_id, Category.assoc] using hu
+  · rw [dite_eq_right hs]
+    have hu := congrArg Quiver.Hom.unop h
+    rw [dite_eq_right hs] at hu
+    simpa only [physicalProductTotalπ,
       unop_comp, unop_zero, HomologicalComplex.XIsoOfEq, eqToIso_refl,
-      Iso.refl_hom, Category.id_comp, Category.comp_id] using
-        congrArg Quiver.Hom.unop h
+      Iso.refl_hom, Category.id_comp, Category.comp_id] using hu
 
 private lemma raw_component (i n : ℤ) (r : ℕ) (k : ℤ) :
     (raw i n r k).v i (i + n) rfl ≫
         physicalProductTotalπ K (i + n - r) r (i + n) (by omega) =
       (sourceIso i).hom ≫ scalar k ≫ writeR r := by
-  have h := K.ι_totalDesc (c₁₂ := ComplexShape.down ℤ)
-    (f := fun q s hqs => if hs : s = (r : ℤ) then
-      (HomologicalComplex.XIsoOfEq RI hs).hom ≫
-        ((HomologicalComplex.XIsoOfEq (source i) rfl).hom ≫
-          (sourceIso i).hom ≫ scalar k ≫ writeR r).op else 0)
-    (i + n - r) r (by change i + n - r + r = i + n; omega)
-  simpa only [raw, Cochain.mk_v, dif_pos rfl, physicalProductTotalπ, unop_comp,
-    Quiver.Hom.unop_op, HomologicalComplex.XIsoOfEq, eqToIso_refl, Iso.refl_hom,
-    Category.id_comp, Category.comp_id] using congrArg Quiver.Hom.unop h
+  simpa only [dite_eq_left rfl, HomologicalComplex.XIsoOfEq, eqToIso_refl,
+    Iso.refl_hom, unop_id, Category.comp_id] using raw_component_at i n r k (r : ℤ)
 
 /-- The total reader is built before the comparison and never uses its inverse. -/
 private def totalRead (i n : ℤ) (r : ℕ) (z : Cochain (source i) (physicalProductTotal K) n) : ℤ :=
@@ -160,12 +159,18 @@ private def totalRead (i n : ℤ) (r : ℕ) (z : Cochain (source i) (physicalPro
     readR r).hom ((sourceIso i).inv.hom (ULift.up 1))).down
 
 private lemma totalRead_raw (i n : ℤ) (r : ℕ) (k : ℤ) : totalRead i n r (raw i n r k) = k := by
+  let rr : (physicalRow K r).X (i + n - r) ⟶ N := readR r
+  have hp := congrArg
+    (fun f : (source i).X i ⟶ (physicalRow K r).X (i + n - r) =>
+      (sourceIso i).inv ≫ f ≫ rr) (raw_component i n r k)
   have hm : (sourceIso i).inv ≫ ((raw i n r k).v i (i + n) rfl ≫
-      physicalProductTotalπ K (i + n - r) r (i + n) (by omega) ≫ readR r) = scalar k := by
-    rw [← Category.assoc _ _ (readR r), raw_component]
-    simp only [Category.assoc, writeR_readR, Category.comp_id, Iso.inv_hom_id_assoc]
+      physicalProductTotalπ K (i + n - r) r (i + n) (by omega) ≫ rr) = scalar k := by
+    simpa only [rr, Category.assoc, writeR_readR, Category.comp_id,
+      Iso.inv_hom_id_assoc] using hp
   have h := congrArg (fun f : N ⟶ N => (f.hom (ULift.up 1)).down) hm
-  simpa only [totalRead, ModuleCat.hom_comp, LinearMap.comp_apply, scalar_apply, mul_one] using h
+  have hv : totalRead i n r (raw i n r k) = ((scalar k).hom (ULift.up 1)).down := by
+    simpa only [totalRead, rr, ModuleCat.hom_comp, LinearMap.comp_apply] using h
+  exact hv.trans ((scalar_apply k (ULift.up 1)).trans (mul_one k))
 
 private def rowRead (i n : ℤ) (r : ℕ)
     (z : Cochain (source i) (physicalRow K r) (n - r)) : ℤ :=
@@ -174,6 +179,13 @@ private def rowRead (i n : ℤ) (r : ℕ)
 
 private def outputRead (i n : ℤ) (r : ℕ) (z : (rowHomProductTotal K (source i)).X n) : ℤ :=
   rowRead i n r ((rowHomTotalπ K (source i) n r).hom z)
+
+private lemma unit_smul_down {M : C} (u : ℤˣ) (f : M ⟶ N) (x : M) :
+    ((u • f).hom x).down = (u : ℤ) * (f.hom x).down := by
+  calc
+    ((u • f).hom x).down = (((u : ℤ) • f.hom x) : ULift.{w} ℤ).down := by
+      simp only [Units.smul_def, ModuleCat.hom_zsmul, LinearMap.smul_apply]
+    _ = (u : ℤ) * (f.hom x).down := rfl
 
 private lemma forward_read (i n : ℤ) (r : ℕ)
     (z : Cochain (source i) (physicalProductTotal K) n) :
@@ -186,9 +198,15 @@ private lemma forward_read (i n : ℤ) (r : ℕ)
   rw [homProductTotalIsoX_π]
   unfold rowRead
   rw [homProductTotalToRows_v K (source i) n z r i (i + n - r) (by omega) (i + n) rfl]
-  simp only [Linear.units_smul_comp, totalRead, ModuleCat.hom_smul, LinearMap.smul_apply,
-    Units.smul_def]
-  rfl
+  let rr : (physicalRow K r).X (i + n - r) ⟶ N := readR r
+  have hs := Linear.units_smul_comp ((i * (r : ℤ)).negOnePow)
+    (z.v i (i + n) rfl ≫ physicalProductTotalπ K (i + n - r) r (i + n) (by omega)) rr
+  have he := congrArg
+    (fun f : (source i).X i ⟶ N => (f.hom ((sourceIso i).inv.hom (ULift.up 1))).down) hs
+  have hv := unit_smul_down ((i * (r : ℤ)).negOnePow)
+    (z.v i (i + n) rfl ≫ physicalProductTotalπ K (i + n - r) r (i + n) (by omega) ≫ rr)
+    ((sourceIso i).inv.hom (ULift.up 1))
+  simpa only [rr, Category.assoc, totalRead] using he.trans hv
 
 -- The cochain degree differs from the DOMAIN degree in both probes.
 example : outputRead (0 : ℤ) 1 1
@@ -230,14 +248,49 @@ private lemma inverse_read (i n : ℤ) (r : ℕ) (k : ℤ) :
       (assembledRowPoint i n r k)) = ((i * (r : ℤ)).negOnePow : ℤ) * k := by
   unfold assembledRowPoint
   rw [homProductTotalIso_inv_f]
-  change totalRead i n r (homProductTotalFromRows K (source i) n (rowPoint i n r k)) = _
-  unfold totalRead
-  rw [← Category.assoc, homProductTotalFromRows_v_π]
-  simp only [rowPoint, dif_pos rfl, Cochain.mk_v, HomologicalComplex.XIsoOfEq,
-    eqToIso_refl, Iso.refl_hom, Category.comp_id, Linear.units_smul_comp,
-    writeR_readR, ModuleCat.hom_smul, LinearMap.smul_apply, Units.smul_def,
-    ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_inv_apply, scalar_apply]
-  ring
+  have hc : (homProductTotalIsoX K (source i) n).inv.hom
+      ((rowHomFubiniIso K (source i) n).inv.hom (rowPoint i n r k)) =
+        homProductTotalFromRows K (source i) n (rowPoint i n r k) := by
+    have hr : (rowHomFubiniIso K (source i) n).hom.hom
+        ((rowHomFubiniIso K (source i) n).inv.hom (rowPoint i n r k)) = rowPoint i n r k := by
+      simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, AddCommGrpCat.hom_id,
+        AddMonoidHom.id_apply] using
+          congrArg (fun f => f.hom (rowPoint i n r k)) (rowHomFubiniIso K (source i) n).inv_hom_id
+    simpa only [homProductTotalIsoX, Iso.trans_inv, Iso.symm_inv,
+      AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, hr]
+  rw [hc]
+  let rr : (physicalRow K r).X (i + n - r) ⟶ N := readR r
+  have hp := homProductTotalFromRows_v_π K (source i) n (rowPoint i n r k)
+    i (i + n - r) r (by omega)
+  have hr : ((rowPoint i n r k) (r : ℤ)).v i (i + n - r) (by omega) =
+      (sourceIso i).hom ≫ scalar k ≫ writeR r := by
+    dsimp only [rowPoint]
+    rw [dite_eq_left rfl]
+    simp only [Cochain.mk_v]
+    rw [dite_eq_left rfl]
+    simp only [HomologicalComplex.XIsoOfEq, eqToIso_refl, Iso.refl_hom,
+      unop_id, Category.id_comp, Category.comp_id]
+  have hm : (sourceIso i).inv ≫
+      (homProductTotalFromRows K (source i) n (rowPoint i n r k)).v i (i + n) rfl ≫
+        physicalProductTotalπ K (i + n - r) r (i + n) (by omega) ≫ rr =
+      (i * (r : ℤ)).negOnePow • scalar k := by
+    have h := congrArg
+      (fun f : (source i).X i ⟶ (physicalRow K r).X (i + n - r) =>
+        (sourceIso i).inv ≫ f ≫ rr) hp
+    simpa only [hr, rr, Linear.comp_units_smul, Linear.units_smul_comp,
+      Category.assoc, writeR_readR, Category.comp_id, Iso.inv_hom_id_assoc] using h
+  have he := congrArg (fun f : N ⟶ N => (f.hom (ULift.up 1)).down) hm
+  have hv : totalRead i n r (homProductTotalFromRows K (source i) n (rowPoint i n r k)) =
+      (((i * (r : ℤ)).negOnePow • scalar k).hom (ULift.up 1)).down := by
+    simpa only [totalRead, rr, ModuleCat.hom_comp, LinearMap.comp_apply] using he
+  calc
+    totalRead i n r (homProductTotalFromRows K (source i) n (rowPoint i n r k)) =
+      (((i * (r : ℤ)).negOnePow • scalar k).hom (ULift.up 1)).down := hv
+    _ = ((i * (r : ℤ)).negOnePow : ℤ) * ((scalar k).hom (ULift.up 1)).down :=
+      unit_smul_down _ (scalar k) (ULift.up 1)
+    _ = ((i * (r : ℤ)).negOnePow : ℤ) * k :=
+      congrArg (fun x : ℤ => ((i * (r : ℤ)).negOnePow : ℤ) * x)
+        ((scalar_apply k (ULift.up 1)).trans (mul_one k))
 
 example : totalRead (1 : ℤ) 0 1
     ((homProductTotalIso K.{0} (source 1)).inv.f 0 |>.hom (assembledRowPoint 1 0 1 1)) = -1 := by
@@ -245,22 +298,40 @@ example : totalRead (1 : ℤ) 0 1
 
 private lemma vertical_read :
     writeR 0 ≫ ((RI.d 1 0).unop) ≫ readR 1 = scalar 2 := by
-  rw [RI, Rnat.extend_d_eq eR (by rfl) (by rfl)]
-  simp only [unop_comp, Rnat, if_pos (by decide), writeR, readR, resIso,
-    ← unop_comp, Iso.hom_inv_id, Iso.inv_hom_id, Category.comp_id, Category.id_comp]
+  have h := Rnat.extend_d_eq eR (i := 1) (j := 0) (by rfl) (by rfl)
+  have hd : (Rnat.d 1 0).unop = scalar 2 := by
+    change (if (1 : ℕ) = 1 ∧ (0 : ℕ) = 0 then (scalar 2).op else 0).unop = scalar 2
+    rw [ite_eq_left (show (1 : ℕ) = 1 ∧ (0 : ℕ) = 0 by exact ⟨rfl, rfl⟩),
+      Quiver.Hom.unop_op]
+  have hu : (RI.d 1 0).unop = readR 0 ≫ scalar 2 ≫ writeR 1 := by
+    simpa only [unop_comp, readR, writeR, resIso, hd] using congrArg Quiver.Hom.unop h
+  calc
+    writeR 0 ≫ ((RI.d 1 0).unop) ≫ readR 1 =
+      (writeR 0 ≫ readR 0) ≫ scalar 2 ≫ (writeR 1 ≫ readR 1) := by
+        simpa only [Category.assoc] using
+          congrArg (fun f : (RI.X 0).unop ⟶ (RI.X 1).unop => writeR 0 ≫ f ≫ readR 1) hu
+    _ = scalar 2 := by rw [writeR_readR, writeR_readR, Category.id_comp, Category.comp_id]
 
 private lemma horizontal_id (r : ℤ) :
     (physicalRow K r).d 0 1 = 𝟙 ((physicalRow K r).X 0) := by
   change ((K.d 1 0).f r).unop = 𝟙 _
-  simp only [K, if_pos (by decide), HomologicalComplex.id_f, unop_id]
+  change ((if (1 : ℤ) = 1 ∧ (0 : ℤ) = 0 then 𝟙 RI else 0).f r).unop = 𝟙 _
+  rw [ite_eq_left (show (1 : ℤ) = 1 ∧ (0 : ℤ) = 0 by exact ⟨rfl, rfl⟩),
+    HomologicalComplex.id_f, unop_id]
 
 /-- Source total0 maps to coordinate1 through the actual horizontal identity. -/
 private lemma delta_total_read_zero (i : ℤ) (k : ℤ) :
     totalRead i (1 - i) 0 (δ (-i) (1 - i) (raw i (-i) 0 k)) = k := by
   have hp := raw_component i (-i) 0 k
   have hz := raw_component_at i (-i) 0 k (-1)
-  simp only [add_neg_cancel, sub_zero] at hp
-  simp only [add_neg_cancel, dif_neg (by norm_num : ¬ (-1 : ℤ) = 0)] at hz
+  have hp0 := hp
+  have hz0 := hz
+  have hp : (raw i (-i) 0 k).v i 0 (by omega) ≫
+      physicalProductTotalπ K 0 0 0 rfl = (sourceIso i).hom ≫ scalar k ≫ writeR 0 := by
+    simpa only [add_neg_cancel, sub_zero] using hp0
+  have hz : (raw i (-i) 0 k).v i 0 (by omega) ≫
+      physicalProductTotalπ K 1 (-1) 0 rfl = 0 := by
+    simpa only [add_neg_cancel, dite_eq_right (by norm_num : ¬ (-1 : ℤ) = 0)] using hz0
   have hm : (δ (-i) (1 - i) (raw i (-i) 0 k)).v i 1 (by omega) ≫
       physicalProductTotalπ K 1 0 1 rfl ≫ readR 0 = (sourceIso i).hom ≫ scalar k := by
     rw [δ_v (-i) (1 - i) (by omega) (raw i (-i) 0 k) i 1 (by omega) 0 (i + 1)
@@ -275,16 +346,24 @@ private lemma delta_total_read_zero (i : ℤ) (k : ℤ) :
     rw [hm, Iso.inv_hom_id_assoc]
   have h := congrArg (fun f : N ⟶ N => (f.hom (ULift.up 1)).down) hc
   have ht : i + (1 - i) = 1 := by omega
-  simpa only [totalRead, ht, ModuleCat.hom_comp, LinearMap.comp_apply,
-    scalar_apply, mul_one] using h
+  have hv : totalRead i (1 - i) 0 (δ (-i) (1 - i) (raw i (-i) 0 k)) =
+      ((scalar k).hom (ULift.up 1)).down := by
+    simpa only [totalRead, ht, ModuleCat.hom_comp, LinearMap.comp_apply] using h
+  exact hv.trans ((scalar_apply k (ULift.up 1)).trans (mul_one k))
 
 /-- The second coordinate is the actual vertical multiplication by2, with source q=0. -/
 private lemma delta_total_read_one (i : ℤ) (k : ℤ) :
     totalRead i (1 - i) 1 (δ (-i) (1 - i) (raw i (-i) 0 k)) = 2 * k := by
   have hp := raw_component i (-i) 0 k
   have hz := raw_component_at i (-i) 0 k 1
-  simp only [add_neg_cancel, sub_zero] at hp
-  simp only [add_neg_cancel, dif_neg (by norm_num : ¬ (1 : ℤ) = 0)] at hz
+  have hp0 := hp
+  have hz0 := hz
+  have hp : (raw i (-i) 0 k).v i 0 (by omega) ≫
+      physicalProductTotalπ K 0 0 0 rfl = (sourceIso i).hom ≫ scalar k ≫ writeR 0 := by
+    simpa only [add_neg_cancel, sub_zero] using hp0
+  have hz : (raw i (-i) 0 k).v i 0 (by omega) ≫
+      physicalProductTotalπ K (-1) 1 0 rfl = 0 := by
+    simpa only [add_neg_cancel, dite_eq_right (by norm_num : ¬ (1 : ℤ) = 0)] using hz0
   have hm : (δ (-i) (1 - i) (raw i (-i) 0 k)).v i 1 (by omega) ≫
       physicalProductTotalπ K 0 1 1 rfl ≫ readR 1 =
         (sourceIso i).hom ≫ scalar k ≫ scalar 2 := by
@@ -298,38 +377,98 @@ private lemma delta_total_read_one (i : ℤ) (k : ℤ) :
   simp only [Iso.inv_hom_id_assoc] at hc
   have h := congrArg (fun f : N ⟶ N => (f.hom (ULift.up 1)).down) hc
   have ht : i + (1 - i) = 1 := by omega
-  simpa only [totalRead, ht, ModuleCat.hom_comp, LinearMap.comp_apply,
-    scalar_apply, mul_one] using h
+  have hv : totalRead i (1 - i) 1 (δ (-i) (1 - i) (raw i (-i) 0 k)) =
+      ((scalar k ≫ scalar 2).hom (ULift.up 1)).down := by
+    simpa only [totalRead, ht, ModuleCat.hom_comp, LinearMap.comp_apply] using h
+  calc
+    totalRead i (1 - i) 1 (δ (-i) (1 - i) (raw i (-i) 0 k)) =
+        ((scalar k ≫ scalar 2).hom (ULift.up 1)).down := hv
+    _ = ((scalar 2).hom ((scalar k).hom (ULift.up 1))).down := by
+      rw [ModuleCat.hom_comp, LinearMap.comp_apply]
+    _ = 2 * ((scalar k).hom (ULift.up 1)).down := scalar_apply 2 _
+    _ = 2 * k := congrArg (fun x : ℤ => 2 * x) ((scalar_apply k (ULift.up 1)).trans (mul_one k))
 
 example : outputRead (0 : ℤ) 1 0
     ((homProductTotalIso K.{0} (source 0)).hom.f 1 |>.hom
       (δ 0 1 (raw 0 0 0 1))) = 1 := by
-  rw [forward_read, delta_total_read_zero 0 1]
+  have hd : totalRead 0 1 0 (δ 0 1 (raw 0 0 0 1)) = 1 := by
+    simpa only [neg_zero, sub_zero] using delta_total_read_zero 0 1
+  rw [forward_read, hd]
   norm_num
 
 example : outputRead (1 : ℤ) 0 1
     ((homProductTotalIso K.{0} (source 1)).hom.f 0 |>.hom
       (δ (-1) 0 (raw 1 (-1) 0 1))) = -2 := by
-  rw [forward_read, delta_total_read_one 1 1]
+  have hd : totalRead 1 0 1 (δ (-1) 0 (raw 1 (-1) 0 1)) = 2 := by
+    simpa only using delta_total_read_one 1 1
+  rw [forward_read, hd]
   norm_num
 
 private def sourceTriple (i : ℤ) : source i ⟶ source i := 3 • 𝟙 (source i)
 private def targetDouble : K ⟶ K := 2 • 𝟙 K
 
+private lemma sourceTriple_component (i p : ℤ) :
+    (sourceTriple i).f p = (3 : ℕ) • 𝟙 ((source i).X p) := by
+  simp only [sourceTriple, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f]
+
+private lemma targetDouble_row_component (r q : ℤ) :
+    (physicalRowMap targetDouble r).f q = (2 : ℕ) • 𝟙 ((physicalRow K r).X q) := by
+  simp only [targetDouble, physicalRowMap_f, HomologicalComplex.nsmul_f_apply,
+    HomologicalComplex.id_f, unop_nsmul, unop_id]
+
+private lemma nsmul_hom_down {M : C} (n : ℕ) (f : M ⟶ N) (x : M) :
+    ((n • f).hom x).down = (n : ℤ) * (f.hom x).down := by
+  have he : ((n • f).hom x).down = ((n • f.hom x : ULift.{w} ℤ)).down := by
+    simp only [ModuleCat.hom_nsmul, LinearMap.smul_apply]
+  let e : ULift.{w} ℤ ≃ₗ[ℤ] ℤ := ULift.moduleEquiv
+  have hx := e.map_nsmul (f.hom x) n
+  have hv : ((n • f.hom x : ULift.{w} ℤ)).down = (n : ℤ) * (f.hom x).down := by
+    simpa only [e, ULift.moduleEquiv_apply, nsmul_eq_mul] using hx
+  exact he.trans hv
+
 /-- The input maps are genuine scalars3 and2, fixed before the comparison. -/
 private lemma coefficient_input_read (i n : ℤ) (r : ℕ) (k : ℤ) :
     totalRead i n r (mapLinear (sourceTriple i) (physicalProductTotalMap targetDouble) n
       (raw i n r k)) = 6 * k := by
-  unfold totalRead
-  rw [mapLinear_v]
-  simp only [sourceTriple, HomologicalComplex.smul_f, HomologicalComplex.id_f,
-    Linear.units_smul_comp, Category.assoc]
-  rw [physicalProductTotalMap_π]
-  simp only [targetDouble, physicalRowMap_f, HomologicalComplex.smul_f,
-    HomologicalComplex.id_f, unop_zsmul, unop_id, Category.comp_id]
-  rw [raw_component]
-  simp [scalar_apply, scalar, sourceIso, readR, writeR, resIso]
-  ring
+  let p := physicalProductTotalπ K (i + n - r) r (i + n) (by omega)
+  let z := (raw i n r k).v i (i + n) rfl
+  let rr : (physicalRow K r).X (i + n - r) ⟶ N := readR r
+  let d := (physicalRowMap targetDouble r).f (i + n - r)
+  have ht : (physicalProductTotalMap targetDouble).f (i + n) ≫ p = p ≫ d :=
+    physicalProductTotalMap_π targetDouble (i + n - r) r (i + n) (by omega)
+  have hv : (mapLinear (sourceTriple i) (physicalProductTotalMap targetDouble) n
+      (raw i n r k)).v i (i + n) rfl ≫ p =
+        (sourceTriple i).f i ≫ z ≫ p ≫ d := by
+    rw [mapLinear_v]
+    simpa only [p, z, d, Category.assoc] using
+      congrArg (fun f => (sourceTriple i).f i ≫ z ≫ f) ht
+  have hr : z ≫ p = (sourceIso i).hom ≫ scalar k ≫ writeR r := raw_component i n r k
+  have hm : (sourceIso i).inv ≫
+      (mapLinear (sourceTriple i) (physicalProductTotalMap targetDouble) n
+        (raw i n r k)).v i (i + n) rfl ≫ p ≫ rr = (6 : ℕ) • scalar k := by
+    have hs := congrArg
+      (fun f : (source i).X i ⟶ (physicalRow K r).X (i + n - r) =>
+        (sourceIso i).inv ≫ f ≫ rr) hv
+    have hd : d = (2 : ℕ) • 𝟙 _ := targetDouble_row_component r (i + n - r)
+    have hb : (sourceIso i).inv ≫ z ≫ p ≫ rr = scalar k := by
+      simpa only [rr, Category.assoc, writeR_readR, Category.comp_id,
+        Iso.inv_hom_id_assoc] using
+          congrArg (fun f : (source i).X i ⟶ (physicalRow K r).X (i + n - r) =>
+            (sourceIso i).inv ≫ f ≫ rr) hr
+    simpa only [sourceTriple_component, hd, Category.assoc, Preadditive.comp_nsmul,
+      Preadditive.nsmul_comp, Category.id_comp, Category.comp_id,
+      smul_smul, hb] using hs
+  have he := congrArg (fun f : N ⟶ N => (f.hom (ULift.up 1)).down) hm
+  have hv : totalRead i n r
+      (mapLinear (sourceTriple i) (physicalProductTotalMap targetDouble) n (raw i n r k)) =
+        (((6 : ℕ) • scalar k).hom (ULift.up 1)).down := by
+    simpa only [totalRead, p, rr, ModuleCat.hom_comp, LinearMap.comp_apply] using he
+  calc
+    totalRead i n r
+        (mapLinear (sourceTriple i) (physicalProductTotalMap targetDouble) n (raw i n r k)) =
+          (((6 : ℕ) • scalar k).hom (ULift.up 1)).down := hv
+    _ = 6 * ((scalar k).hom (ULift.up 1)).down := nsmul_hom_down 6 (scalar k) (ULift.up 1)
+    _ = 6 * k := congrArg (fun x : ℤ => 6 * x) ((scalar_apply k (ULift.up 1)).trans (mul_one k))
 
 example : outputRead (0 : ℤ) 1 1
     ((rowHomProductMap (sourceTriple 0) targetDouble).f 1 |>.hom
@@ -337,7 +476,11 @@ example : outputRead (0 : ℤ) 1 1
   have h := homProductTotalIso_naturality (sourceTriple 0) targetDouble
   have hn := congrArg (fun f => f.f 1) h
   have hz := congrArg (fun f => f.hom (raw 0 1 1 1)) hn
-  rw [← hz]
+  have hz' := congrArg (outputRead 0 1 1) hz
+  simp only [HomologicalComplex.comp_f, AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
+    CochainComplex.HomComplex.map_f, AddCommGrpCat.hom_ofHom,
+    LinearMap.toAddMonoidHom_coe] at hz'
+  rw [← hz']
   rw [forward_read, coefficient_input_read]
   norm_num
 
