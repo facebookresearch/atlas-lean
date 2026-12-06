@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/LinearTripleSystemIndependenceErdosProblem1024Defs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f59beee99f602e69f231f689fc04dfe3ad5973cc5a1f8ecb3405aaeb90cede86", "rationale": "Moved `IsLinearTripleSystem` from WantedExt/Combinatorics/LinearTripleSystemIndependenceErdosProblem1024Wanted.lean, preserving their names and definitions."}
+  ]
+}

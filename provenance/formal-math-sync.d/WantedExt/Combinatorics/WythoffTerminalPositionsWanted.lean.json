@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/WythoffTerminalPositionsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5c0d6dff8b82a92fa9cd4cf2837a338d52fe931174f5f76cf83b581ef55a7de", "rationale": "Also: Move the proved `blockingWythoff_no_redundant_move` to MathlibExt/Combinatorics/WythoffTerminalPositionsBlockingWythoffNoRedundantMove.lean and re-export it here.", "upstream_sha256": "5625b4a09e109944cabc22c666c0dac96218634038b16ca68de734006295ecbe"}
+  ]
+}

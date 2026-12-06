@@ -4,3 +4,8 @@
 - [Certificate complexity, degree and decision-tree depth](certificate-complexity-degree-and-decision-tree.md)
 - [Discrepancy lower bound for inner product](discrepancy-lower-bound-for-inner-product.md)
 - [Huang's sensitivity theorem](huang-s-sensitivity-theorem.md)
+- [Bit Sign](bit-sign.md)
+- [Uniform Discrepancy](uniform-discrepancy.md)
+- [Uniform Error](uniform-error.md)
+- [Bits](bits.md)
+- [Inner Product](inner-product.md)

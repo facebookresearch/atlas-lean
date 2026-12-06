@@ -16,11 +16,9 @@ Information and Systems E96-D(11) (2013), 2462-2465, doi:10.1587/transinf.E96.D.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Prod
-public import Mathlib.Logic.Relation
+public import CSLibExt.Complexity.NPComplete.PyramidSolitaireDefs
 
 @[expose] public section
 
@@ -67,88 +65,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number of ranks `k`, the pyramid layers (layer `0` first), and the stock
-from top to bottom; a card is `(rank, suit)`. -/
-abbrev PyramidSolitaireInstance := ℕ × List (List (ℕ × ℕ)) × List (ℕ × ℕ)
+/-- **GENERALIZED PYRAMID SOLITAIRE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pyramidSolitaire_mem_NP :
+    pyramidSolitaireDec ∈ Cslib.Complexity.NP
 
-/-- The number of layers `l`. -/
-def layers (i : PyramidSolitaireInstance) : ℕ := i.2.1.length
+/-- **SAT reduces to GENERALIZED PYRAMID SOLITAIRE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- The number of stock cards `s`. -/
-def stockSize (i : PyramidSolitaireInstance) : ℕ := i.2.2.length
-
-/-- Well-formedness: `k ≥ 1`, layer `j` has `l - j` cards, every card has rank in `1, …, k` and
-suit in `0, …, 3`, and the pyramid and stock together are `4k` distinct cards, i.e. the whole
-deck. -/
-def WellFormed (i : PyramidSolitaireInstance) : Prop :=
-  0 < i.1 ∧ (∀ j < layers i, (i.2.1.getD j []).length = layers i - j) ∧
-    (∀ x ∈ i.2.1.flatten ++ i.2.2, 1 ≤ x.1 ∧ x.1 ≤ i.1 ∧ x.2 < 4) ∧
-    (i.2.1.flatten ++ i.2.2).Nodup ∧ (i.2.1.flatten ++ i.2.2).length = 4 * i.1
-
-/-- The pyramid positions `(j, p)`: layer `j < l`, position `p < l - j`. -/
-def positions (i : PyramidSolitaireInstance) : Finset (ℕ × ℕ) :=
-  (Finset.range (layers i) ×ˢ Finset.range (layers i)).filter fun x => x.2 < layers i - x.1
-
-/-- The card at pyramid position `x`. -/
-def card (i : PyramidSolitaireInstance) (x : ℕ × ℕ) : ℕ × ℕ :=
-  (i.2.1.getD x.1 []).getD x.2 (0, 0)
-
-/-- The card at depth `t` of the stock (`0` = top). -/
-def stockCard (i : PyramidSolitaireInstance) (t : ℕ) : ℕ × ℕ := i.2.2.getD t (0, 0)
-
-/-- Ranks `a` and `b` match: `a + b = k + 1` for even `k`, `a + b = k` for odd `k`. -/
-def Matches (i : PyramidSolitaireInstance) (a b : ℕ) : Prop :=
-  a + b = if i.1 % 2 = 0 then i.1 + 1 else i.1
-
-/-- Rank `a` is a King (removed alone): `k` is odd and `a = k`. -/
-def IsKing (i : PyramidSolitaireInstance) (a : ℕ) : Prop := i.1 % 2 = 1 ∧ a = i.1
-
-/-- Position `x` is exposed when the positions `R` hold cards: it is in the first layer, or
-neither card that covers it is still there. -/
-def Exposed (R : Finset (ℕ × ℕ)) (x : ℕ × ℕ) : Prop :=
-  x.1 = 0 ∨ ((x.1 - 1, x.2) ∉ R ∧ (x.1 - 1, x.2 + 1) ∉ R)
-
-/-- One move from `(R, t)`: the positions `R` still hold cards and `t` stock cards are gone. -/
-inductive Move (i : PyramidSolitaireInstance) : Finset (ℕ × ℕ) × ℕ → Finset (ℕ × ℕ) × ℕ → Prop
-  /-- Remove two matching exposed pyramid cards. -/
-  | pair {R : Finset (ℕ × ℕ)} {t : ℕ} {x y : ℕ × ℕ} (hxy : x ≠ y) (hx : x ∈ R) (hy : y ∈ R)
-      (hex : Exposed R x) (hey : Exposed R y) (hm : Matches i (card i x).1 (card i y).1)
-      (ht : t < stockSize i) : Move i (R, t) ((R.erase x).erase y, t)
-  /-- Remove an exposed pyramid King. -/
-  | king {R : Finset (ℕ × ℕ)} {t : ℕ} {x : ℕ × ℕ} (hx : x ∈ R) (hex : Exposed R x)
-      (hk : IsKing i (card i x).1) (ht : t < stockSize i) : Move i (R, t) (R.erase x, t)
-  /-- Match the top stock card with an exposed pyramid card. -/
-  | stock {R : Finset (ℕ × ℕ)} {t : ℕ} {x : ℕ × ℕ} (hx : x ∈ R) (hex : Exposed R x)
-      (hm : Matches i (card i x).1 (stockCard i t).1) (ht : t < stockSize i) :
-      Move i (R, t) (R.erase x, t + 1)
-  /-- Discard the top stock card. -/
-  | discard {R : Finset (ℕ × ℕ)} {t : ℕ} (ht : t < stockSize i) : Move i (R, t) (R, t + 1)
-
-/-- Some sequence of moves removes every pyramid and stock card. -/
-def PyramidSolitaireFeasible (i : PyramidSolitaireInstance) : Prop :=
-  Relation.ReflTransGen (Move i) (positions i, 0) (∅, stockSize i)
-
-open Classical in
-/-- GENERALIZED PYRAMID SOLITAIRE as a decision problem over bitstrings. -/
-noncomputable def pyramidSolitaireDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PyramidSolitaireInstance) x with
-  | some i => decide (WellFormed i ∧ PyramidSolitaireFeasible i)
-  | none => false
-
-/-- **GENERALIZED PYRAMID SOLITAIRE is NP-complete.** Source: Iwamoto and Matsui (2013). -/
-public theorem_wanted pyramidSolitaire_npComplete :
-    pyramidSolitaireDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pyramidSolitaireDec
+For the underlying NP-hardness result: Iwamoto and Matsui (2013). -/
+public theorem_wanted satDec_polyManyOneRed_pyramidSolitaire :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pyramidSolitaireDec
 
 end MetaMathlibExt.Complexity.NPComplete.PyramidSolitaire

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/DumontThomasRepresentationOrder.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e6108e2791429bc9a47b1f72cf91f0cb5f0648f62cbdd1391267840a27bbdc00", "rationale": "Prove Labbé and Lepšová Proposition 8.2 using periodic seed interval bounds and the fixed-depth lexicographic comparison; move the original wanted declaration without changing its name, type or documentation. Also: Prove the length-two specialization to canonical two’s complement words with its original statement and docstring. Also: Document that the binary characterization allows arbitrary alphabets."}
+  ]
+}

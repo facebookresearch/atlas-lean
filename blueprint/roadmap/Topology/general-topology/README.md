@@ -3,10 +3,13 @@
 Point-set topology of topological and metric spaces: connectedness, separation and cardinal invariants, homogeneous spaces, direct and inverse limits of spaces, restricted products, and dimension theory.
 
 - [Bounded components of the complement](bounded-components-of-the-complement/README.md)
+- [Connectedness](connectedness/README.md)
 - [Covering and inductive dimension](covering-and-inductive-dimension/README.md)
 - [Dimension-raising open maps](dimension-raising-open-maps/README.md)
 - [Direct limits of topological spaces](direct-limits-of-topological-spaces/README.md)
 - [Inverse limits of topological spaces](inverse-limits-of-topological-spaces/README.md)
+- [Irreducible sets and locally closed subsets](irreducible-sets-and-locally-closed-subsets/README.md)
+- [Krull dimension of topological spaces](krull-dimension-of-topological-spaces/README.md)
 - [Networks and monolithic spaces](networks-and-monolithic-spaces/README.md)
 - [Restricted products of topological spaces](restricted-products-of-topological-spaces/README.md)
 - [Selection principles](selection-principles/README.md)
@@ -22,3 +25,4 @@ Point-set topology of topological and metric spaces: connectedness, separation a
 - [Baire category theorem for completely pseudometrizable spaces](baire-category-theorem.md)
 - [Urysohn's lemma](urysohn-lemma.md)
 - [Tietze extension theorem for functions into a closed interval](tietze-extension.md)
+- [Dugundji extension theorem for maps into locally convex spaces](dugundji-extension.md)
