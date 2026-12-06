@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.RingTheory.PowerSeries.Inverse
+public import MathlibExt.Combinatorics.Enumerative.CatalanCapacityRecurrence
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
@@ -129,28 +130,6 @@ public theorem_wanted catalanMaxEndCapacityDist_genFun (i : ℕ) (hi : 1 ≤ i) 
               PowerSeries.C (T (((j * (j - m) + m.choose 2 : ℕ) : ℤ) - (j.choose 2 : ℕ))) *
                 PowerSeries.X ^ (j - m) * dilateInvertSeries j (catalanGrowthDen (m - 1))) 1
 
-/-- **Recurrence for the capacity distribution on Catalan words.** Write $a(n, i)$ for the
-capacity distribution of the Catalan words of length $n$ ending in $i$, $b(n, i)$ for that of
-those Catalan words of length $n$ ending in $i$ whose largest letter is $i$, and $c(m, j)$ for the
-area distribution of the set $\mathcal{C}_{m,j}$ of words of length $m$ over $\{1, \dots, j\}$
-ending in $j$ in which each letter is at most one more than the letter before it. For
-$1 < i < n$, in the Laurent polynomial ring $\mathbb{Z}[q, q^{-1}]$,
-$$
-a(n,i) = b(n-1,i-1) + \sum_{j=i}^{n-1} a(n-1,j) +
-\sum_{m=1}^{n-i-1} \sum_{j=i}^{n-m-1} q^{mi} \, a(n-m-1,j) \, c(m,i-1;1/q),
-$$
-where $c(m, i-1; 1/q)$ is the image of $c(m, i-1)$ under $q \mapsto q^{-1}$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 2 (`integers-2025-A5-lem-2`). -/
-public theorem_wanted catalanCapacityDist_recurrence (n i : ℕ) (hi : 1 < i) (hin : i < n) :
-    toLaurent (catalanCapacityDist n i) =
-      toLaurent (catalanMaxEndCapacityDist (n - 1) (i - 1)) +
-        ∑ j ∈ Finset.Icc i (n - 1), toLaurent (catalanCapacityDist (n - 1) j) +
-        ∑ m ∈ Finset.Icc 1 (n - i - 1), ∑ j ∈ Finset.Icc i (n - m - 1),
-          T ((m * i : ℕ) : ℤ) * toLaurent (catalanCapacityDist (n - m - 1) j) *
-            invert (toLaurent (areaDist (catalanGrowthWords m (i - 1))))
-
 /-- **Recurrence for the capacity of Catalan words ending in their largest letter.** For natural
 numbers $n$ and $i$, let $b(n, i; q)$ be the capacity distribution of the Catalan words of length
 $n$ that end in $i$ and have all letters at most $i$. For natural numbers $m$ and $k$, let
@@ -170,28 +149,6 @@ public theorem_wanted catalanMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 <
         ∑ m ∈ Finset.Icc 1 (n - i - 1),
           T ((m * i : ℕ) : ℤ) * toLaurent (catalanMaxEndCapacityDist (n - m - 1) i) *
             invert (toLaurent (areaDist (catalanGrowthWords m (i - 1))))
-
-/-- **Generating function of Catalan words by last letter.** Let $C(x) = \sum_{n \ge 0} C_n x^n$
-be the generating function of the Catalan numbers $C_n$. For every $i \ge 1$, let $a_{n,i}$ be the
-number of Catalan words of length $n$ whose last letter is $i$. Then, as formal power series with
-integer coefficients, $\sum_{n \ge 0} a_{n,i} x^n = x^i C(x)^i$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Corollary 3 (`integers-2025-A5-cor-3`). -/
-public theorem_wanted catalanWordsEndingIn_genFun (i : ℕ) (hi : 1 ≤ i) :
-    PowerSeries.mk (fun n => ((wordsEndingIn (catalanWords n) i).card : ℤ)) =
-      PowerSeries.X ^ i * PowerSeries.mk (fun n => (catalan n : ℤ)) ^ i
-
-/-- **Number of Catalan words of maximum capacity.** For every $n \ge 4$, let $\mathcal{A}_n$ be
-the set of Catalan words of length $n$. The leading coefficient of the capacity distribution
-$\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ is $2$ if $3$ divides $n$ and $1$
-otherwise; equivalently, exactly two Catalan words of length $n$ have the largest capacity when
-$3 \mid n$, and exactly one does otherwise.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Corollary 4 (`integers-2025-A5-cor-4`). -/
-public theorem_wanted catalanWords_capacity_leadingCoeff (n : ℕ) (hn : 4 ≤ n) :
-    (capacityDist (catalanWords n)).leadingCoeff = if 3 ∣ n then 2 else 1
 
 /-- **Subleading coefficient of the capacity distribution of Catalan words.** For every $n \ge 4$,
 let $\mathcal{A}_n$ be the set of Catalan words of length $n$, let $\alpha$ be the degree of its
@@ -338,22 +295,6 @@ Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Wor
 to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 5 (`integers-2025-A5-thm-5`). -/
 public theorem_wanted smoothWords_capacity_natDegree (m p : ℕ) (hm : 1 ≤ m) (hp : p ≤ 3) :
     (capacityDist (smoothWords (4 * m + p))).natDegree = m * (2 * m + p - 1)
-
-/-- **Number of smooth words of capacity zero.** Let $r(n, i; q)$ be the capacity distribution of
-the smooth words of length $n$ ending in $i$ and $r(n; q)$ that of all smooth words of length $n$,
-so that $r(n, i; 0)$ and $r(n; 0)$ count the smooth words of capacity $0$. Then $r(1, 1; 0) = 1$
-and $r(n, 1; 0) = 2^{n-2}$ for every $n \ge 2$; moreover $r(1; 0) = 1$, $r(2; 0) = 2$ and
-$r(n; 0) = (n + 2) \cdot 2^{n-3}$ for every $n \ge 3$ (Mansour and Shattuck's Theorem 6, totals).
-
-The paper states the formula for $r(n; 0)$ for $n \ge 2$; at $n = 2$ it reads $4 \cdot 2^{-1} = 2$,
-so that case is stated separately.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 6 (`integers-2025-A5-thm-6`). -/
-public theorem_wanted smoothWords_zero_capacity_count (n : ℕ) (hn : 2 ≤ n) :
-    (smoothCapacityDist n 1).eval 0 = 2 ^ (n - 2) ∧ (smoothCapacityDist 1 1).eval 0 = 1 ∧
-      (3 ≤ n → (capacityDist (smoothWords n)).eval 0 = (n + 2) * 2 ^ (n - 3)) ∧
-        (capacityDist (smoothWords 2)).eval 0 = 2 ∧ (capacityDist (smoothWords 1)).eval 0 = 1
 
 /-- **Maximum capacity of restricted smooth words.** Let $m \ge 0$ and $0 \le p \le 7$ with
 $n = 8m + p \ge 1$. The degree of the capacity distribution of the restricted smooth words of

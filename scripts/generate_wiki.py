@@ -19,10 +19,12 @@ and adds pages for new declarations, and nothing here writes a file.
 
 from __future__ import annotations
 
+import bisect
 import json
 import re
 import sys
 import textwrap
+import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -179,6 +181,8 @@ class Container:
     navigation: str | None = None
     # One section title per child, for a module page whose source has sections.
     groups: list[str] | None = None
+    # Whether a placement names its folder (topic_folders): assign_paths numbers a sibling, never it.
+    named: bool = False
 
 
 # MkDocs serves a folder's README.md as its index.md, and a case-insensitive disk
@@ -220,21 +224,404 @@ def chunk(title: str, slug: str, children: list, ranges: bool = True) -> Contain
     return Container(title, slug, nested)
 
 
-def safe_math_markdown(text: str) -> str:
-    """Keep TeX comparisons from opening raw-HTML tags inside site cards, and plain-text
-    math that reads as Markdown link syntax, such as [x^{λ+δ}](a_δ f), from becoming a link."""
+def safe_math_markdown(text: str, heading: bool = False) -> str:
+    """Keep TeX comparisons from opening raw-HTML tags inside site cards, and plain-text math that
+    reads as Markdown link syntax, such as [x^{λ+δ}](a_δ f), from becoming a link (kept_markdown).
+    Where the site would still refuse the text, which shows the whole page as typed, as plain-text
+    math in prose can make it (z•_{rec}x, j<a), the prose is escaped too (escaped_markdown), if
+    that is what the site then publishes; anything the site publishes stays as it was written. A
+    *heading* is read as the site reads a page's heading."""
+    kept = kept_markdown(text)
+    if not MAYBE_REFUSED.search(kept):
+        return kept
+    escaped = escaped_markdown(text)
+    # The site is asked only when the escapes would change something.
+    if escaped == kept or not site_refuses(kept, heading):
+        return kept
+    return kept if site_refuses(escaped, heading) else escaped
 
+
+# What can make the site refuse a text: a brace (an attribute list), a `<` before a letter (an HTML tag), and a
+# character reference. A text with none of them is not checked.
+MAYBE_REFUSED = re.compile(r"[{}]|<[A-Za-z/!?]|&#?[A-Za-z0-9]+;")
+
+
+def publishable(text: str, heading: bool = False) -> str:
+    """*text*, as an author wrote it (a title, a source), unless the site would refuse it, showing the whole page as
+    typed: then escaped (escaped_markdown), if that is what the site publishes."""
+    if not MAYBE_REFUSED.search(text):
+        return text
+    escaped = escaped_markdown(text)
+    if escaped == text or not site_refuses(text, heading):
+        return text
+    return text if site_refuses(escaped, heading) else escaped
+
+
+def site_refuses(text: str, heading: bool = False) -> bool:
+    """Whether the site would refuse a page holding *text*, as its heading or in its body, showing the page as typed
+    (Autoform's publishable_article)."""
+    from autoform_cli.ui.publishable import publishable_article
+
+    return bool(publishable_article(f"# {text}\n" if heading else f"# Page\n\n{text}\n")[1])
+
+
+def kept_markdown(text: str) -> str:
+    """*text* with each formula's TeX comparisons kept from opening HTML tags, and plain-text math that reads as
+    link syntax outside formulas and code kept from being a link (not_a_link)."""
     out, at = [], 0
     for span in MATH_SPAN.finditer(text):
-        out += [not_a_link(text[at : span.start()]), re.sub(r"<(?=[A-Za-z_\\])", r"\\lt ", span.group())]
+        out += [not_a_link_outside_code(text[at : span.start()]), re.sub(r"<(?=[A-Za-z_\\])", r"\\lt ", span.group())]
         at = span.end()
+    return "".join(out) + not_a_link_outside_code(text[at:])
+
+
+def not_a_link_outside_code(text: str) -> str:
+    out, at = [], 0
+    for span in code_spans(text):
+        out += [not_a_link(text[at : span[0]]), text[span[0] : span[1]]]
+        at = span[1]
     return "".join(out) + not_a_link(text[at:])
+
+
+def escaped_markdown(text: str) -> str:
+    """kept_markdown, with the prose outside code, links and formulas (markdown_spans) also kept from reading as
+    markup the site refuses or as emphasis (plain_prose)."""
+    parts = markdown_spans(text)
+    out = []
+    for at, (kind, part) in enumerate(parts):
+        if kind == "prose":
+            # What is next to the part: the text's edge, or another part, which the escapes leave be.
+            left = "" if at == 0 else None
+            right = "" if at == len(parts) - 1 else None
+            out.append(plain_prose(not_a_link(part), left, right))
+        elif kind == "math":
+            out.append(re.sub(r"<(?=[A-Za-z_\\])", r"\\lt ", part))
+        else:
+            out.append(part)
+    return "".join(out)
 
 
 def not_a_link(text: str) -> str:
     """Keep [text](target) a link only when the target is a URL, a fragment or a page. A backslash
-    can't escape it: \\[ and \\( open math here, so the parenthesis becomes an entity."""
-    return LINK_SYNTAX.sub(lambda m: m.group() if LINK_TARGET.fullmatch(m.group(2)) else f"[{m.group(1)}]&#40;{m.group(2)})", text)
+    can't escape it, as \\[ and \\( open math here, nor can an entity, which the site refuses: a
+    space parts the brackets from the parenthesis."""
+    def kept(link: re.Match[str]) -> str:
+        target = re.fullmatch(r"(\S+)(?:[ \t]+(?:\"[^\"]*\"|'[^']*'))?", link.group(2))
+        if target is not None and LINK_TARGET.fullmatch(target.group(1)):
+            return link.group()
+        return f"[{link.group(1)}] ({link.group(2)})"
+    return LINK_SYNTAX.sub(kept, text)
+
+
+# The lines markdown_spans leaves as they are: a fence's lines, wherever it opens (after any indentation, quote or list
+# marker, as pymdownx.superfences opens fences), a line of indented code after a blank line, and a link reference
+# definition, whose destination is a URL. More is left as written than the renderer would leave, never less.
+# Each repetition takes a marker, so a line of spaces is matched in linear time, not in every way of splitting it.
+_FENCE_LINE = re.compile(r"^(?:[ \t]*(?:>|[-+*]|\d{1,9}[.)]))*[ \t]*(`{3,}|~{3,})")
+_INDENTED_LINE = re.compile(r"^(?: {4}|\t)")
+_REFERENCE_LINE = re.compile(r"^ {0,3}\[[^\]\n]+\]:[ \t]*\S")
+# Display math, whole, before any line of it is read as code: $$...$$, \[...\] and a LaTeX environment.
+_DISPLAY = re.compile(r"(?<!\\)\$\$|\\\[|\\begin\{([A-Za-z]+\*?)\}")
+# Within a line, before the formulas: a code span, an HTML comment and an autolink, read in source order
+# (inline_literals), which the site shows as written; after them, in what is left, a bare URL and a link's destination
+# when it is one (LINK_TARGET), with any title, which the site follows as written.
+_BACKTICK_RUN = re.compile(r"`+")
+_ENVIRONMENT_TAG = re.compile(r"\\(begin|end)\{([A-Za-z]+\*?)\}")
+_AUTOLINK = re.compile(r"<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>")
+_ADDRESS = re.compile(
+    r"(?<![\w/])(?:https?|ftp)://[^\s<>\"'`]+"
+    r"|(?<=\])\((?P<destination>[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'))?\)")
+# The inline formulas as pymdownx.arithmatex reads them, its dollars smart: $...$ with no space inside either dollar,
+# and \(...\).
+_FORMULA = re.compile(r"(?<!\\)\$(?!\s)(?:\\.|[^\\$])+?(?<!\s)\$|\\\((?:\\[^)]|[^\\])+?\\\)", re.S)
+_BLANK_LINE = re.compile(r"\n[ \t\r]*\n")
+
+
+def markdown_spans(text: str) -> list[tuple[str, str]]:
+    """*text* cut into its parts, each with its kind, in order: "literal" for what the site shows or follows as
+    written (fenced and indented code, code spans, HTML comments, autolinks, bare URLs, links' destinations and
+    link reference definitions), "math" for a formula, display math or a LaTeX environment (environments of its
+    name nested in it included), which the math renderer reads, and "prose" for the rest. Fences come first, then
+    display math, whole, then the other code, then the inline formulas, as the renderer reads them: no part runs
+    across a blank line but display math, nor across a fence."""
+    taken: list[tuple[int, int, str]] = []
+    lines = text.splitlines(keepends=True)
+    starts = [0]
+    for line in lines:
+        starts.append(starts[-1] + len(line))
+    fence = None
+    for line, start, end in zip(lines, starts, starts[1:]):
+        if fence is not None:
+            taken.append((start, end, "literal"))
+            shut = _FENCE_LINE.match(line)
+            if shut and shut.group(1)[0] == fence[0] and len(shut.group(1)) >= len(fence) \
+                    and not line[shut.end():].strip():
+                fence = None
+        elif opened := _FENCE_LINE.match(line):
+            fence = opened.group(1)
+            taken.append((start, end, "literal"))
+
+    def free(spans: list[tuple[int, int, str]]):
+        at = 0
+        for start, end, _ in sorted(spans):
+            if at < start:
+                yield at, start
+            at = max(at, end)
+        if at < len(text):
+            yield at, len(text)
+
+    display = []
+    for start, stop in list(free(taken)):
+        at, environments, unclosed = start, None, set()
+        while (opened := _DISPLAY.search(text, at, stop)) is not None:
+            end = None
+            if opened.group(1):
+                if environments is None:
+                    environments = environment_ends(text, start, stop)
+                end = environments.get(opened.start())
+            elif opened.group() not in unclosed:
+                close = re.compile(r"(?<!\\)\$\$" if opened.group() == "$$" else r"\\\]")
+                if (shut := close.search(text, opened.end(), stop)) is None:
+                    # No later opening of its kind closes either.
+                    unclosed.add(opened.group())
+                elif not _BLANK_LINE.search(text, opened.end(), shut.start()):
+                    end = shut.end()
+            if end is None:
+                at = opened.end()
+                continue
+            display.append((opened.start(), end, "math"))
+            at = end
+    taken += display
+    blank, code = True, False
+    spans, covering = sorted(taken), 0
+    for line, start, end in zip(lines, starts, starts[1:]):
+        # The spans are apart and in order: the first that ends after the line starts is the only one it may meet.
+        while covering < len(spans) and spans[covering][1] <= start:
+            covering += 1
+        inside = covering < len(spans) and spans[covering][0] < end
+        if not inside and line.strip() and _INDENTED_LINE.match(line) and (blank or code):
+            taken.append((start, end, "literal"))
+            code = True
+        elif not inside and _REFERENCE_LINE.match(line):
+            taken.append((start, end, "literal"))
+            code = False
+        else:
+            code = False
+        blank = not line.strip()
+    for start, stop in list(free(taken)):
+        taken += [(begin, end, "literal") for begin, end in inline_literals(text, start, stop)]
+    for start, stop in list(free(taken)):
+        at = start
+        while (formula := _FORMULA.search(text, at, stop)) is not None:
+            if _BLANK_LINE.search(formula.group()):
+                at = formula.start() + 1
+                continue
+            taken.append((formula.start(), formula.end(), "math"))
+            at = formula.end()
+    for start, stop in list(free(taken)):
+        for found in _ADDRESS.finditer(text, start, stop):
+            if found.group("destination") is None or LINK_TARGET.fullmatch(found.group("destination")):
+                taken.append((found.start(), found.end(), "literal"))
+    parts: list[tuple[str, str]] = []
+    at = 0
+    for start, end, kind in sorted(taken):
+        for piece_kind, piece in (("prose", text[at:start]), (kind, text[start:end])):
+            if not piece:
+                continue
+            if parts and parts[-1][0] == piece_kind:
+                parts[-1] = (piece_kind, parts[-1][1] + piece)
+            else:
+                parts.append((piece_kind, piece))
+        at = end
+    if at < len(text):
+        if parts and parts[-1][0] == "prose":
+            parts[-1] = ("prose", parts[-1][1] + text[at:])
+        else:
+            parts.append(("prose", text[at:]))
+    return parts
+
+
+def environment_ends(text: str, start: int, stop: int) -> dict[int, int]:
+    """Where each LaTeX environment that opens in text[start:stop] ends, environments of its name nested in it included,
+    by where it opens; an environment that does not end there is absent. All tags are read once, each name paired on
+    a stack of its own."""
+    ends: dict[int, int] = {}
+    opened: dict[str, list[int]] = defaultdict(list)
+    for tag in _ENVIRONMENT_TAG.finditer(text, start, stop):
+        if tag.group(1) == "begin":
+            opened[tag.group(2)].append(tag.start())
+        elif opened[tag.group(2)]:
+            ends[opened[tag.group(2)].pop()] = tag.end()
+    return ends
+
+
+def code_spans(text: str, start: int = 0, stop: int | None = None) -> list[tuple[int, int]]:
+    """The code spans in text[start:stop], as the site's Markdown reads them (Python-Markdown's BACKTICK_RE: a run of
+    backticks opens a span, closed by the first later run of the same length; tried from the run's longest length
+    down, so an opening run that none closes in full opens with fewer backticks, the rest shown as code), none across
+    a blank line. A backtick after an odd number of backslashes opens nothing. In time O(n log n): each length of each
+    run is looked up once."""
+    stop = len(text) if stop is None else stop
+    runs = [(run.start(), run.end()) for run in _BACKTICK_RUN.finditer(text, start, stop)]
+    by_length: dict[int, list[int]] = defaultdict(list)
+    for index, (begin, end) in enumerate(runs):
+        by_length[end - begin].append(index)
+    blanks = [blank.start() for blank in _BLANK_LINE.finditer(text, start, stop)]
+    spans, index = [], 0
+    while index < len(runs):
+        begin, end = runs[index]
+        slashes = begin
+        while slashes > start and text[slashes - 1] == "\\":
+            slashes -= 1
+        opening = begin + (begin - slashes) % 2
+        after = bisect.bisect_left(blanks, begin)
+        limit = blanks[after] if after < len(blanks) else stop
+        closer = None
+        for length in range(end - opening, 0, -1):
+            later = by_length[length]
+            found = bisect.bisect_right(later, index)
+            if found < len(later) and runs[later[found]][1] <= limit:
+                closer = later[found]
+                break
+        if closer is None:
+            index += 1
+            continue
+        spans.append((opening, runs[closer][1]))
+        index = closer + 1
+    return spans
+
+
+def inline_literals(text: str, start: int, stop: int) -> list[tuple[int, int]]:
+    """The code spans, HTML comments and autolinks in text[start:stop], read in source order, so that whichever opens
+    first takes the text up to its end and nothing inside it opens another: a code span as code_spans reads it, a
+    comment closed at the first `-->`, an autolink; none across a blank line. In time O(n log n): each length of each
+    backtick run is looked up once, and the next `<` and the next `-->` are each looked for once as the scan moves
+    on."""
+    runs = [(run.start(), run.end()) for run in _BACKTICK_RUN.finditer(text, start, stop)]
+    by_length: dict[int, list[int]] = defaultdict(list)
+    for index, (begin, end) in enumerate(runs):
+        by_length[end - begin].append(index)
+    blanks = [blank.start() for blank in _BLANK_LINE.finditer(text, start, stop)]
+
+    def limit(at: int) -> int:
+        after = bisect.bisect_left(blanks, at)
+        return blanks[after] if after < len(blanks) else stop
+
+    found, at, run, angle, close = [], start, 0, -1, -1
+    while at < stop:
+        while run < len(runs) and runs[run][0] < at:
+            run += 1
+        if angle < at:
+            angle = text.find("<", at, stop)
+            angle = stop if angle < 0 else angle
+        tick = runs[run][0] if run < len(runs) else stop
+        if tick >= stop and angle >= stop:
+            break
+        if tick < angle:
+            begin, end = runs[run]
+            slashes = begin
+            while slashes > start and text[slashes - 1] == "\\":
+                slashes -= 1
+            opening, closer, bound = begin + (begin - slashes) % 2, None, limit(begin)
+            for length in range(end - opening, 0, -1):
+                later = by_length[length]
+                after = bisect.bisect_right(later, run)
+                if after < len(later) and runs[later[after]][1] <= bound:
+                    closer = later[after]
+                    break
+            if closer is None:
+                run, at = run + 1, end
+                continue
+            found.append((opening, runs[closer][1]))
+            run, at = closer + 1, runs[closer][1]
+            continue
+        begin, end = angle, None
+        if text.startswith("<!--", begin):
+            if close < begin + 4:
+                close = text.find("-->", begin + 4, stop)
+                close = stop if close < 0 else close
+            end = close + 3 if close + 3 <= stop else None
+        elif autolink := _AUTOLINK.match(text, begin, stop):
+            end = autolink.end()
+        if end is None or limit(begin) < end:
+            at = begin + 1
+            continue
+        found.append((begin, end))
+        at = end
+    return found
+
+
+def plain_prose(text: str, left: str | None = "", right: str | None = "") -> str:
+    """Docstring prose, outside code, links and formulas (markdown_spans), kept from reading as markup the site
+    refuses, which would show the whole page as typed, or as emphasis it does not mean: a brace, as in plain-text math
+    such as z•_{rec}x or B_{n+1}, which reads as an attribute list, is escaped; a `<` before a letter, as in j<a or
+    j>b, which reads as an HTML tag, takes a space after it; and the underscore of a subscript, as in ∑_{i}X_{i,j}, is
+    escaped (subscript_underscores). They read the same on the page. *left* and *right* say what is next to the
+    prose: the text's edge (""), or a part the escapes leave be (None)."""
+    text = re.sub(r"<(?=[A-Za-z/!?])", "< ", re.sub(r"(?<!\\)([{}])", r"\\\1", text))
+    return subscript_underscores(text, left, right)
+
+
+def subscript_underscores(text: str, left: str | None = "", right: str | None = "") -> str:
+    """*text* with each underscore or asterisk escaped that Markdown would take for emphasis where the text means
+    none, and drop: the underscore of a subscript, before a brace (X_{i}, X_\\{i\\}) or after a sign or a closing
+    mark that prose puts before no emphasis (∑_q, z•_X, (XB)_q), and an asterisk within a formula written as text
+    (G*H, χ̄*_A). What stays: the marks that open and close emphasis as prose writes it, paired within a paragraph
+    (_word_, “_word_”, _What Is Mathematics?_., **Title.**), an underscore within a word (snake_case, E_R, B_1), a
+    mark before a space (a list's bullet, a * b), an escaped one, and one next to code or a formula (*left*,
+    *right*: see plain_prose)."""
+    def at(index: int) -> str | None:
+        return text[index] if 0 <= index < len(text) else (left if index < 0 else right)
+
+    def boundary(char: str | None) -> bool:
+        return char == "" or (char is not None and (char.isspace() or char in "\"'"
+                                                   or unicodedata.category(char) in ("Ps", "Pi")))
+
+    def closing(char: str | None, alone: bool = False) -> bool:
+        # After a mark that closes emphasis: a space, the end, or punctuation; for a mark no opener pairs, punctuation
+        # that opens nothing, as a group's "(" after a product's star (a*(b+c)) does.
+        if char is None or char == "" or char.isspace():
+            return char is not None
+        return unicodedata.category(char)[0] == "P" and not (alone and unicodedata.category(char) in ("Ps", "Pi"))
+
+    # The runs of marks that open and close emphasis as prose writes it, paired within a paragraph.
+    runs = [(found.start(), found.end()) for found in re.finditer(r"(?<!\\)(?:_+|\*+)", text)]
+    paired: set[int] = set()
+    opened: dict[str, tuple[int, int] | None] = {"_": None, "*": None}
+    paragraph = 0
+    for start, end in runs:
+        if (blank := _BLANK_LINE.search(text, paragraph, start)) is not None:
+            opened = {"_": None, "*": None}
+            paragraph = blank.end()
+        mark, before, after = text[start], at(start - 1), at(end)
+        if (run := opened[mark]) is not None and end - start == run[1] - run[0] and before not in (None, "") \
+                and not before.isspace() and closing(after) and after != "{":
+            paired |= {*range(*run), *range(start, end)}
+            opened[mark] = None
+        elif boundary(before) and after not in (None, "") and not after.isspace() and after not in "_*{\\":
+            opened[mark] = (start, end)
+    out = []
+    for index, char in enumerate(text):
+        before, after = at(index - 1), at(index + 1)
+        if char not in "_*" or before == "\\" or index in paired:
+            out.append(char)
+        elif before is None or after is None:
+            out.append(char)
+        elif char == "_":
+            if after[:1] in ("{", "\\"):
+                out.append("\\_")
+            elif not before or not after or before.isspace() or after.isspace() or before.isalnum() \
+                    or before == "_" or boundary(before):
+                out.append(char)
+            else:
+                out.append("\\_")
+        elif not after or after.isspace() or after == "*" or before == "*" or boundary(before) \
+                or (not before.isspace() and closing(after, alone=True) and after != "_"):
+            # A star before a space (a bullet, a * b), or one that may open or close emphasis, as prose writes it.
+            out.append(char)
+        else:
+            out.append("\\*")
+    return "".join(out)
 
 
 # Where something other than code may start: a block comment, a line comment, a string, a character, a raw string.
@@ -426,6 +813,78 @@ def load_taxonomy() -> dict:
     if taxonomy.get("schema") != TAXONOMY_SCHEMA:
         raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: expected schema {TAXONOMY_SCHEMA}")
     return taxonomy
+
+
+# A topic folder's name a placement may give (topic_folders): a slug, as slugify writes one, of any length a folder name
+# can have.
+FOLDER_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[str, str], str]:
+    """The folder each topic's pages go in that a placement names with its optional `folder` key, by the topic's field
+    and title: a topic with no such key takes its title's slug (slugify), as before. A topic whose title is longer than
+    slugify's limit can so keep the folder an editor made for its whole title; the folder must exist right in the field
+    (missing_folders, which the sync and the batch check before they write). The run stops on a name that is no
+    slug, a part's or a folder page's, or longer than a folder name can be; on placements of one topic that name
+    different folders; on a name that another topic of the field has or would be numbered to (its title's slug, or
+    that slug and a number), as two topics would then share or swap a folder; on a folder in a subject's
+    `not-yet-classified/` field, whose topics the wiki makes for modules no placement covers, by their titles; and,
+    with the taxonomy's *subjects*, on a name one of the field's subfields has, or a topic named as its field, whose
+    pages go on the field's own page."""
+    where = TAXONOMY.relative_to(ROOT) if TAXONOMY.is_relative_to(ROOT) else TAXONOMY
+    found: dict[tuple[str, str], str] = {}
+    for key, spot in sorted(placements.items()):
+        if not isinstance(spot, dict) or "folder" not in spot:
+            continue
+        folder = spot["folder"]
+        topic = (spot["to"], spot["title"])
+        if (not isinstance(folder, str) or not FOLDER_NAME.fullmatch(folder) or re.fullmatch(r"part-\d+", folder)
+                or folder in RESERVED_SLUGS or len(folder.encode()) > 255):
+            raise SystemExit(f"{where}: the placement of {key} names the folder {folder!r}, which is no folder name a "
+                             "topic can take")
+        if found.setdefault(topic, folder) != folder:
+            raise SystemExit(f"{where}: the placements of topic {topic[1]!r} in {topic[0]} name the folders "
+                             f"{found[topic]!r} and {folder!r}")
+        if topic[0].split("/")[1:] == [UNPLACED["slug"]]:
+            raise SystemExit(f"{where}: the placement of {key} names the folder {folder!r} in {topic[0]}, where the "
+                             "wiki makes a topic for each module no placement covers: name a folder only in a field "
+                             "of the taxonomy")
+    topics = {(spot["to"], spot["title"]) for spot in placements.values() if isinstance(spot, dict) and "to" in spot}
+    fields: dict[str, tuple[str, set[str]]] = {}
+    for subject, entry in ((subjects or {}).items()):
+        for spec in entry.get("fields", []) if isinstance(entry, dict) else []:
+            fields[f"{subject}/{spec['slug']}"] = (spec["title"], {sub["slug"] for sub in spec.get("subfields", [])})
+            for sub in spec.get("subfields", []):
+                fields[f"{subject}/{spec['slug']}/{sub['slug']}"] = (sub["title"], set())
+    for (to, title), folder in sorted(found.items()):
+        for other in sorted(topics):
+            if other[0] != to or other == (to, title):
+                continue
+            theirs = found.get(other) or slugify(other[1])
+            if folder == theirs or re.fullmatch(re.escape(slugify(other[1])) + r"-\d+", folder):
+                raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which topic "
+                                 f"{other[1]!r} of the field has or would be numbered to")
+        if to in fields and (folder in fields[to][1] or same_title(title, fields[to][0])):
+            raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which "
+                             + ("a subfield of the field has" if folder in fields[to][1] else
+                                "it cannot have: a topic named as its field has its pages on the field's own page"))
+    return found
+
+
+def missing_folders(folders: dict[tuple[str, str], str], has_folder_page, is_card=lambda folder: False) -> list[str]:
+    """The folders the placements name (*folders*, topic_folders) that are no existing folder right in their field: a
+    placement names only a folder an editor made, `<to>/<folder>/` with its folder page, never one within a part
+    (*has_folder_page* telling whether a folder, by path from the roadmap, has its README.md, tracked), nor a card
+    (*is_card*), which holds only the statements its editors place in it (docs/cards.md)."""
+    problems = []
+    for (to, title), folder in sorted(folders.items()):
+        if not has_folder_page(f"{to}/{folder}"):
+            problems.append(f"topic {title!r} in {to} names the folder {folder!r}, which is no folder right in {to} "
+                            "with its folder page: a placement names only a folder that exists there")
+        elif is_card(f"{to}/{folder}"):
+            problems.append(f"topic {title!r} in {to} names the folder {folder!r}, which is a card: a card holds only "
+                            "the statements its editors place in it, so a placement names no card")
+    return problems
 
 
 def placement(module: tuple[str, ...], placements: dict) -> tuple[str, dict] | None:
@@ -909,12 +1368,27 @@ def module_page(title: str, items: list[Target], groups: list[str] | None) -> Co
     return page
 
 
-def topic_node(title: str, members: dict[str, list[Target]]) -> Container | Target:
-    """A topic: the declarations of its modules, or the pages of a placed directory.
+def topic_node(title: str, members: dict[str, list[Target]], folder: str | None = None) -> Container | Target:
+    """A topic: the declarations of its modules, or the pages of a placed directory, in the folder a placement names
+    (*folder*, topic_folders), a topic of one page too, else in one named for its title, or right in the field for a
+    topic of one page.
 
     Placements that share a field and a title arrive here together; that is how
     a WantedExt statement file joins the development it belongs to.
     """
+    slug = folder or slugify(title)
+    node = _topic_node(title, members, slug)
+    if folder and isinstance(node, Target):
+        # A topic whose placements name a folder has its pages there, one page too: the folder exists.
+        node = module_page(title, [node], None)
+        node.slug = folder
+    if folder:
+        node.named = True
+    return node
+
+
+def _topic_node(title: str, members: dict[str, list[Target]], slug: str) -> Container | Target:
+    """topic_node, in the folder *slug*."""
     order = list(LIBRARIES)
     keys = sorted(members, key=lambda key: (order.index(key.split("/")[0]), key))
     if all(len(key.split("/")) == len(target.module) for key in keys for target in members[key]):
@@ -923,12 +1397,14 @@ def topic_node(title: str, members: dict[str, list[Target]]) -> Container | Targ
         items = [target for key in keys for target in members[key]]
         if len(items) == 1:
             return items[0]
-        return module_page(title, items, module_groups(items) if len(keys) == 1 else None)
+        page = module_page(title, items, module_groups(items) if len(keys) == 1 else None)
+        page.slug = slug
+        return page
     children = dependency_order([page for key in keys for page in directory_pages(members[key], len(key.split("/")))])
     if len(children) == 1 and isinstance(children[0], Container):
-        children[0].title, children[0].slug = title, slugify(title)
+        children[0].title, children[0].slug = title, slug
         return children[0]
-    return chunk(title, slugify(title), namesake_first(title, children), ranges=False)
+    return chunk(title, slug, namesake_first(title, children), ranges=False)
 
 
 def same_title(a: str, b: str) -> bool:
@@ -973,8 +1449,9 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
             key = "/".join(target.module)
             topics[(f"{subject}/{UNPLACED['slug']}", topic_title(target.module[-1]))][key].append(target)
     at: dict[str, list] = defaultdict(list)
+    folders = topic_folders(taxonomy["placements"], taxonomy.get("subjects"))
     for (to, title), members in topics.items():
-        at[to.split("/", 1)[1]].append(topic_node(title, members))
+        at[to.split("/", 1)[1]].append(topic_node(title, members, folders.get((to, title))))
 
     def page(spec: dict, children: list) -> Container:
         node = chunk(spec["title"], spec["slug"], namesake_first(spec["title"], children), ranges=False)
@@ -1020,7 +1497,8 @@ def link_v2(targets: list[Target], dependencies: dict) -> None:
 def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None) -> None:
     """Paths for a page's children. Siblings that share a slug are numbered, but a
     declaration that stays in its folder keeps its file name (``kept``, by Lean
-    name), so reordering siblings never hands its URL to another."""
+    name), so reordering siblings never hands its URL to another, and a folder a
+    placement names keeps its name (Container.named)."""
     node.path = directory / "README.md"
     taken: set[str] = set(RESERVED_SLUGS)
     staying: set[int] = set()
@@ -1028,6 +1506,11 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
         before = (kept or {}).get(page_key(child)) if isinstance(child, Target) else None
         if before and before.parent == directory and before.stem not in taken and re.fullmatch(re.escape(child.slug) + r"(?:-\d+)?", before.stem):
             child.slug = before.stem
+            taken.add(child.slug)
+            staying.add(id(child))
+    # A folder a placement names keeps its name (topic_folders): a sibling sharing it is numbered instead.
+    for child in node.children:
+        if isinstance(child, Container) and child.named and child.slug not in taken:
             taken.add(child.slug)
             staying.add(id(child))
     for child in node.children:
@@ -1136,7 +1619,7 @@ def render_target(target: Target, previous: str | None) -> str:
         fields.append(("proof", "formalized"))
     if target.lean:
         fields.append(("lean", target.lean))
-    lines = [f"# {target.title}", "", target.description, "", "## Depends on", ""]
+    lines = [f"# {publishable(target.title, heading=True)}", "", target.description, "", "## Depends on", ""]
     if target.depends:
         lines += [f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.depends]
     else:
@@ -1147,7 +1630,7 @@ def render_target(target: Target, previous: str | None) -> str:
             f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.proof_depends
         ]
     if target.citations:
-        lines += ["", "## Sources", ""] + [f"- {citation}" for citation in target.citations]
+        lines += ["", "## Sources", ""] + [f"- {publishable(citation)}" for citation in target.citations]
     return frontmatter(fields, previous) + "\n".join(lines) + "\n"
 
 

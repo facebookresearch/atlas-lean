@@ -43,6 +43,9 @@ public import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
 public import MathlibExt.Combinatorics.Words.LetterFrequencyEquivalences
 public import MathlibExt.Combinatorics.Words.FibonacciDeletion
 public import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
+public import MathlibExt.Combinatorics.Words.RelativePositionReflection
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsPrimitiveFixedPointMeanValues
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionIsomorphicIffThueMorse
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -69,26 +72,6 @@ The Fibonacci word `f = abaab⋯` is `fun i => !fibInf i` (`fibInf` encodes `a` 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Reflection of binary words and relative position.** Let $\mathcal{W}$ be the set of
-infinite words over $\{a, b\}$ in which both letters occur infinitely often, and let
-$a\mathcal{W}$ and $b\mathcal{W}$ be its words that begin with $a$ and with $b$. For a word $w$
-let $\bar w$ be its reflection, obtained by exchanging $a$ and $b$ at every position, and let
-$r_w(n) = p_b(n) - p_a(n)$ be its relative position function, where $p_a(n)$ and $p_b(n)$ are
-the positions of the $n$-th $a$ and the $n$-th $b$ in $w$. Then (a) the map $w \mapsto \bar w$
-sends $a\mathcal{W}$ onto $b\mathcal{W}$ and $b\mathcal{W}$ onto $a\mathcal{W}$; and (b) for all
-$w, w' \in \mathcal{W}$, $\bar w = w'$ if and only if $r_w(n) = -r_{w'}(n)$ for every $n \ge 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Proposition 11
-(`jis-2025-25.1.5-prop-11`). -/
-public theorem_wanted reflection_image_and_relativePosition :
-    ((fun w : ℕ → Bool => fun i => !w i) '' {w | BothLettersInfinite w ∧ w 0 = true} =
-        {w | BothLettersInfinite w ∧ w 0 = false}) ∧
-      ((fun w : ℕ → Bool => fun i => !w i) '' {w | BothLettersInfinite w ∧ w 0 = false} =
-        {w | BothLettersInfinite w ∧ w 0 = true}) ∧
-      ∀ w w' : ℕ → Bool, BothLettersInfinite w → BothLettersInfinite w' →
-        ((fun i => !w i) = w' ↔ ∀ n, 1 ≤ n → relativePosition w n = -relativePosition w' n)
 
 /-- **Prepending an equilibrious word is undone by deletion.** Let $u$ be a finite word in the
 letters $a$ and $b$ of length $2k$. Then $u$ is equilibrious, that is, $a$ and $b$ occur equally
@@ -154,23 +137,6 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
           Tendsto Q atTop (𝓝 (((2 - x + Real.sqrt (4 + x ^ 2)) / 2 : ℝ) : EReal))) ∧
       (Tendsto R atTop (𝓝 ⊤) → Tendsto P atTop (𝓝 ⊤) ∧ Tendsto Q atTop (𝓝 1)) ∧
       (Tendsto R atTop (𝓝 ⊥) → Tendsto P atTop (𝓝 1) ∧ Tendsto Q atTop (𝓝 ⊤))
-
-
-
-
-/-- **Relative position of iterated deletions of the Fibonacci word.** Let
-$f = abaababaabaab\cdots$ be the Fibonacci word, the fixed point of $a \mapsto ab$,
-$b \mapsto a$. Let $D$ be the operator on infinite words over $\{a, b\}$ that deletes the first
-$b$ and then the first $a$ of the result, and for such a word $v$ let
-$r_v(n) = p_b(n) - p_a(n)$, where $p_a(n)$ and $p_b(n)$ are the positions of the $n$-th $a$ and
-the $n$-th $b$ in $v$. Then for every natural number $k$ there is an $N$ such that
-$r_{D^k(f)}(n) = n + k$ for all $n > N$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 44
-(`jis-2025-25.1.5-thm-44`). -/
-public theorem_wanted relativePosition_deletion_iterate_fibonacciWord (k : ℕ) :
-    ∃ N, ∀ n, N < n → relativePosition (deletion^[k] (fun i => !fibInf i)) n = n + k
 
 /-- **Gap codings single out the Fibonacci word among words starting with $a$.** Let
 $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite binary word over the letters $a$ and $b$ in which
@@ -311,42 +277,6 @@ public theorem_wanted pisa_letterPosition_identity (k l m : ℕ) (hk : 1 ≤ k) 
         (∀ n, 1 ≤ n → relativePosition w' n =
           (m - 1 : ℤ) * letterPosition w' true n + (k + l + 1 - m : ℤ) * n + m - l - 1) →
         w' = w
-
-open Filter Topology in
-/-- **Letter frequencies and mean positions of primitive fixed points.** Let $\varrho$ be a
-substitution on the letters $a, b$ with substitution matrix $M$, where $M_{11} = |\varrho(a)|_a$,
-$M_{12} = |\varrho(b)|_a$, $M_{21} = |\varrho(a)|_b$ and $M_{22} = |\varrho(b)|_b$ ($|v|_x$ is
-the number of letters $x$ in $v$). Suppose $\varrho$ is primitive (some power of $M$ has all
-entries positive), and let $u > 0$ and $\lambda$ be real numbers with
-$M (u, 1)^T = \lambda (u, 1)^T$. Let $w$ be a one-sided fixed point of $\varrho$ (so
-$\varrho(w) = w$) in which both letters occur infinitely often. Let $N_a(n)$ and $N_b(n)$ be the
-numbers of letters $a$ and $b$ among the first $n$ letters of $w$, let $p_a(n)$ and $p_b(n)$ be
-the positions of the $n$-th $a$ and the $n$-th $b$ in $w$, and let $r(n) = p_b(n) - p_a(n)$.
-Then, as $n \to \infty$, $N_a(n)/n \to u/(u + 1)$, $N_b(n)/n \to 1/(u + 1)$,
-$p_a(n)/n \to 1 + 1/u$, $p_b(n)/n \to u + 1$ and $r(n)/n \to u - 1/u$, and each of these five
-limits lies in the subfield $\mathbb{Q}(\lambda)$ of $\mathbb{R}$.
-
-A positive eigenvector of a primitive matrix belongs to its Perron–Frobenius eigenvalue, so
-$(u, 1)^T$ is a right Perron–Frobenius eigenvector of $M$ and $\lambda$ is its eigenvalue.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 32
-(`jis-2025-25.1.5-lem-32`). -/
-public theorem_wanted primitive_fixed_point_mean_values (ϱ : Bool → List Bool) (hprim : ∃ p, ∀ i j,
-    0 < ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
-    (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) ^ p) i j)
-    {u c : ℝ} (hu : 0 < u)
-        (heig : ((!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
-        (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℝ)).mulVec ![u, 1] =
-        c • ![u, 1])
-    {w : ℕ → Bool} (hw : BothLettersInfinite w) (hfix : IsSubstitutionImage ϱ w w) :
-    Tendsto (fun n : ℕ => (letterCount w true n : ℝ) / n) atTop (𝓝 (u / (u + 1))) ∧
-      Tendsto (fun n : ℕ => (letterCount w false n : ℝ) / n) atTop (𝓝 (1 / (u + 1))) ∧
-      Tendsto (fun n : ℕ => (letterPosition w true n : ℝ) / n) atTop (𝓝 (1 + 1 / u)) ∧
-      Tendsto (fun n : ℕ => (letterPosition w false n : ℝ) / n) atTop (𝓝 (u + 1)) ∧
-      Tendsto (fun n : ℕ => (relativePosition w n : ℝ) / n) atTop (𝓝 (u - 1 / u)) ∧
-      ∀ x ∈ ({u / (u + 1), 1 / (u + 1), 1 + 1 / u, u + 1, u - 1 / u} : Set ℝ),
-        x ∈ IntermediateField.adjoin ℚ {c}
 
 open Filter Topology in
 /-- **Relative position asymptotic to $n$ and the golden ratio.** Let $\varrho$ be a substitution
@@ -530,22 +460,6 @@ public theorem_wanted primitive_asymptotically_linear_classification (ϱ : Bool 
             (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 1].TFAE
 
-
-/-- **Characterization of the Thue–Morse word among words starting with $abba$.** Let
-$w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that begins with $abba$ and in
-which both letters occur infinitely often, and let $r$ be its relative position function. Then
-there is an injective map $\sigma \colon \{a, b\} \to \mathbb{Z}$ with $r(n) = \sigma(\ell_{n-1})$
-for all $n \ge 1$ if and only if $w$ is the Thue–Morse word $t = abbabaab\cdots$ (the Thue–Morse
-sequence with $0$ read as $a$ and $1$ as $b$).
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Corollary 71
-(`jis-2025-25.1.5-cor-71`). -/
-public theorem_wanted relativePosition_isomorphic_iff_thueMorse {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = true) (h₁ : w 1 = false) (h₂ : w 2 = false)
-    (h₃ : w 3 = true) :
-    (∃ σ : Bool → ℤ, Function.Injective σ ∧ ∀ n, 1 ≤ n → relativePosition w n = σ (w (n - 1))) ↔
-      w = (fun i => !thueMorse i)
 
 /-- **Characterization of the cloned Thue–Morse words by their relative positions.** Let $k > 1$
 be an integer, let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that starts

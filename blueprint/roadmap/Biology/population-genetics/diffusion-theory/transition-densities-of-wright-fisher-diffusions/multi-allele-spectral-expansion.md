@@ -14,7 +14,8 @@ $$p(t; x, y) = \sum_{n\in\mathbb N_0^{K-1}}\frac{1}{C^\theta_n}e^{-\lambda^\thet
 
 - [Transition density of the multi-allelic Wright–Fisher diffusion with selection](multi-allelic-transition-density-with-selection.md)
 - [Uniqueness of the Dirichlet stationary law under parent-independent mutation](../wright-fisher-diffusion-with-mutation/dirichlet-stationary-law-under-parent-independent-mutation.md)
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
+- [The K-allele generator with parent-independent mutation](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-generator-with-parent-independent-mutation.md)
 
 ## Expansion
 

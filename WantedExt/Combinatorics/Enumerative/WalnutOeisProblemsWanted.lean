@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumGap
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindromeLimit
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumDigitSums
+public import MathlibExt.Combinatorics.Enumerative.WalnutOeisProblemsMemGreedySubsumfreeIff
 
 /-!
 # Problems from the OEIS settled with Walnut
@@ -29,6 +30,9 @@ Solve Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article
 sequence, and the greedy `3`-subsumfree sequences `S_{1,2,3}`, `S_{1,3,4}`,
 `S_{1,4,5}`; the gaps between unsums of upper Wythoff numbers (Section 2, Lemmas 1-9)
 and Zaslavsky's description of the anti-Fibonacci numbers (Theorem 11).
+The theorem `mem_greedySubsumfree_iff` on the greedy `3`-subsumfree sequences is proved in
+`MathlibExt.Combinatorics.Enumerative.WalnutOeisProblemsMemGreedySubsumfreeIff`, and
+`greedySubsumfreeBelow` is defined there.
 -/
 
 namespace MetaMathlibExt
@@ -42,24 +46,6 @@ Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
 Section 4. -/
 public theorem antiTribonacciMex_example : antiTribonacciMex {1, 2, 3, 6} = 4 := by
   decide +kernel
-
-/-- **Members of a greedy $3$-subsumfree sequence below a bound.** For natural numbers $x$, $y$
-and $z$ (the source takes $x < y < z$), let $S_{x,y,z}$ consist of $x$, $y$, $z$ and every natural
-number $n > z$ that is not a sum $a + b + c$ of members $a < b < c$ of $S_{x,y,z}$ smaller than
-$n$. This definition gives, for each natural number $m$, the finite set of members of $S_{x,y,z}$
-below $m$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 6. -/
-public def greedySubsumfreeBelow (x y z : ℕ) : ℕ → Finset ℕ
-  | 0 => ∅
-  | m + 1 =>
-    let s := greedySubsumfreeBelow x y z m
-    if m = x ∨ m = y ∨ m = z ∨
-        (z < m ∧ ¬ ∃ a ∈ s, ∃ b ∈ s, ∃ c ∈ s, a < b ∧ b < c ∧ a + b + c = m) then
-      insert m s
-    else s
 
 /-- **First members of $S_{1,2,3}$.** The members of the greedy $3$-subsumfree sequence
 $S_{1,2,3}$ below $26$ are exactly $1, 2, 3, 4, 5, 13, 14, 15, 25$.
@@ -84,36 +70,6 @@ public theorem_wanted coeff_not_dvd_three_shape (c d : ℕ)
       ¬ (3 : ℤ) ∣ (((Polynomial.X - 1) ^ c * (Polynomial.X + 1) ^ d : Polynomial ℤ)).coeff k) :
     ∃ i j : ℕ, j < i ∧ (c + d + 1 = 3 ^ j ∨ c + d + 1 = 2 * 3 ^ j ∨
       c + d + 1 = 3 ^ i + 3 ^ j ∨ c + d + 1 = 2 * 3 ^ i + 3 ^ j)
-
-/-- **Membership in three greedy 3-subsumfree sequences.** For $x < y < z$, the greedy
-$3$-subsumfree sequence $S_{x,y,z}$ consists of $x$, $y$, $z$ and every $m > z$ that is not the
-sum of three different members of $S_{x,y,z}$ smaller than $m$. For every positive integer $n$:
-$n \in S_{1,2,3}$ if and only if $n \in \{1, 5, 13\}$ or $n \bmod 23 \in \{2, 3, 4, 14, 15\}$;
-$n \in S_{1,3,4}$ if and only if $n \in \{1, 7, 19\}$ or
-$n \bmod 33 \in \{3, 4, 5, 6, 20, 21, 22\}$; and $n \in S_{1,4,5}$ if and only if
-$n \in \{1, 9, 25\}$ or $n \bmod 43 \in \{4, 5, 6, 7, 8, 26, 27, 28, 29\}$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Theorem 15 (`jis-2025-25.3.8-thm-15`). -/
-public theorem_wanted mem_greedySubsumfree_iff {z : ℕ} (hz : 0 < z) :
-    (z ∈ greedySubsumfreeBelow 1 2 3 (z + 1) ↔
-      z ∈ ({1, 5, 13} : Finset ℕ) ∨ z % 23 ∈ ({2, 3, 4, 14, 15} : Finset ℕ)) ∧
-    (z ∈ greedySubsumfreeBelow 1 3 4 (z + 1) ↔
-      z ∈ ({1, 7, 19} : Finset ℕ) ∨ z % 33 ∈ ({3, 4, 5, 6, 20, 21, 22} : Finset ℕ)) ∧
-    (z ∈ greedySubsumfreeBelow 1 4 5 (z + 1) ↔
-      z ∈ ({1, 9, 25} : Finset ℕ) ∨ z % 43 ∈ ({4, 5, 6, 7, 8, 26, 27, 28, 29} : Finset ℕ))
-
-
-/-- **Digit sums between markers are two less than Fibonacci numbers.** For every $j$, the digit
-sum of the $j$-th word between markers of the unsum gap sequence, plus $2$, is a Fibonacci
-number: it equals $F_m$ for some natural number $m$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Lemma 2 (`jis-2025-25.3.8-lem-2`). -/
-public theorem_wanted upperWythoffUnsumWord_sum_add_two_isFib (j : ℕ) :
-    ∃ m, (upperWythoffUnsumWord j).sum + 2 = Nat.fib m
 
 /-- **A word $3V3$ between markers is followed by a word starting with $3V$.** Let $V$ be a
 finite word of natural numbers, and suppose that the $j$-th word between markers of the unsum

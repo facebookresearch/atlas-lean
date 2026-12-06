@@ -336,6 +336,11 @@ private theorem word_reverse (j : ℕ) :
   rw [hw]
   exact (blocks_spec j _ (List.getElem_mem _)).1
 
+/- Finite prefix for opaque regression tests: the first five gap words are 3, 3, 33, 33, 353. -/
+public theorem _root_.MetaMathlibExt.upperWythoffUnsumWord_eq_of_lt_five {j : ℕ} (hj : j < 5) :
+    upperWythoffUnsumWord j = ([[3], [3], [3, 3], [3, 3], [3, 5, 3]] : List (List ℕ))[j] := by
+  exact upperWythoffUnsumPalindrome_tendsto.word_eq_block (n := 1) hj
+
 private theorem ending_eq (n : ℕ) : ending n = if Odd n then [3, 5] else [5, 3] := by
   induction n with
   | zero => simp [ending]
