@@ -22816,6 +22816,7 @@
   "WantedExt/Biology/MoranBetaApproximationWanted": {"to": "Biology/population-genetics", "title": "Moran model"},
   "WantedExt/Biology/MotifCumulantResummingWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/NondimensionalTuringWanted": {"to": "Biology/pattern-formation", "title": "Bespoke Turing systems"},
+  "WantedExt/Biology/NucleotideDistributionUniformityWanted": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Periodicity-based repeat detection"},
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/AncientSizeChangeWanted": {"to": "Biology/coalescent-theory/site-frequency-spectrum", "title": "Site frequency spectrum under variable population size"},
