@@ -1,5 +1,15 @@
 # The Minimum Circuit Size Problem
 
+- [De Morgan Gate](de-morgan-gate.md)
+- [De Morgan Signature](de-morgan-signature.md)
+- [De Morgan Interpretation](de-morgan-interpretation.md)
+- [De Morgan Circuit](de-morgan-circuit.md)
+- [Lex Input](lex-input.md)
+- [Truth Table](truth-table.md)
+- [Fan Out](fan-out.md)
+- [Is Formula](is-formula.md)
+- [Leaf Size](leaf-size.md)
+- [Circuit Complexity Specification](circuit-complexity-specification.md)
 - [Circuit complexity of a Boolean function and truth tables](circuit-complexity-of-a-boolean-function.md)
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problem.md)
 - [Multi-output MCSP](multi-output-mcsp.md)
