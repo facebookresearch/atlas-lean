@@ -24,7 +24,7 @@ The approximation guarantee compares the number of moves actually returned to th
 not this upper bound to the odd-cycle lower bound. For `321` the latter bounds are 3 and 2.
 
 Source: L. A. G. Silva, L. A. B. Kowada, N. R. Rocco and M. E. M. T. Walter,
-*A new 1.375-approximation algorithm for Sorting By Transpositions*, arXiv:2001.11570,
+*A new 1.375-approximation algorithm for Sorting By Transpositions*, arXiv:2001.11570v9,
 Theorems 36, 38 and 39 and Corollary 37; published in Algorithms for Molecular Biology
 17 (2022), article 1, <https://doi.org/10.1186/s13015-022-00205-z>.
 -/
@@ -42,12 +42,12 @@ def oddCycleBudget (d : ℕ) : ℕ :=
 
 /-- **Saving over the three-quarters budget.** The saving is exactly one move per full group
 of sixteen units of deficit. -/
-theorem oddCycleBudget_add_quotient (d : ℕ) : oddCycleBudget d + d / 16 = 3 * d / 4 := by
+private theorem oddCycleBudget_add_quotient (d : ℕ) : oddCycleBudget d + d / 16 = 3 * d / 4 := by
   unfold oddCycleBudget
   omega
 
 /-- The odd-cycle move budget is nondecreasing, including across a multiple of sixteen. -/
-theorem oddCycleBudget_monotone : Monotone oddCycleBudget := by
+private theorem oddCycleBudget_monotone : Monotone oddCycleBudget := by
   intro a b hab
   unfold oddCycleBudget
   by_cases hq : a / 16 = b / 16
@@ -58,7 +58,7 @@ theorem oddCycleBudget_monotone : Monotone oddCycleBudget := by
 
 /-- An even deficit `d ≤ n + 1` costs at most the budget at `n` for even `n`, and at
 `n + 1` for odd `n`. -/
-theorem oddCycleBudget_le_size_budget {d n : ℕ} (he : Even d) (hd : d ≤ n + 1) :
+private theorem oddCycleBudget_le_size_budget {d n : ℕ} (he : Even d) (hd : d ≤ n + 1) :
     oddCycleBudget d ≤ oddCycleBudget (n + n % 2) := by
   obtain ⟨k, hk⟩ := he
   apply oddCycleBudget_monotone
@@ -67,19 +67,25 @@ theorem oddCycleBudget_le_size_budget {d n : ℕ} (he : Even d) (hd : d ≤ n + 
 /-- **Refined odd-cycle sorting bound.** A framed permutation of `1, …, n` can be sorted
 within the odd-cycle budget at `n + 1` minus its number of odd alternating cycles.
 
-Source: Silva, Kowada, Rocco and Walter, arXiv:2001.11570, Theorem 36. -/
+Source: Silva, Kowada, Rocco and Walter, arXiv:2001.11570v9, Theorem 36. -/
 theorem_wanted feasible_oddCycleBudget (n : ℕ) {p : List ℕ} (hlen : p.length = n + 2)
     (hp : WellFormed (p, 0)) :
     SortingByTranspositionsFeasible (p, oddCycleBudget (n + 1 - oddCycles n p))
 
 /-- **Even-size diameter bound.** Every framed permutation of `2k` interior elements can be
-sorted within the odd-cycle budget at `2k`: the even deficit cannot reach `2k + 1`. -/
+sorted within the odd-cycle budget at `2k`: the even deficit cannot reach `2k + 1`.
+
+Source: Silva, Kowada, Rocco and Walter, arXiv:2001.11570v9, Corollary 37. -/
 theorem_wanted feasible_oddCycleBudget_even_size (k : ℕ) {p : List ℕ}
     (hlen : p.length = 2 * k + 2) (hp : WellFormed (p, 0)) :
     SortingByTranspositionsFeasible (p, oddCycleBudget (2 * k))
 
 /-- **Odd-size diameter bound.** Every framed permutation of `2k + 1` interior elements can
-be sorted within the odd-cycle budget at `2k + 2`. The odd-cycle count can be zero. -/
+be sorted within the odd-cycle budget at `2k + 2`. The odd-cycle count can be zero. This is the
+bound that Theorem 36 gives for odd size; the source's Corollary 37 states the budget at
+`2k + 1`, which follows from Theorem 36 only when there is at least one odd cycle.
+
+Source: Silva, Kowada, Rocco and Walter, arXiv:2001.11570v9, Theorem 36 and Corollary 37. -/
 theorem_wanted feasible_oddCycleBudget_odd_size (k : ℕ) {p : List ℕ}
     (hlen : p.length = (2 * k + 1) + 2) (hp : WellFormed (p, 0)) :
     SortingByTranspositionsFeasible (p, oddCycleBudget (2 * k + 2))
@@ -109,7 +115,7 @@ private theorem cycleOf_card_of_pair {n a b : ℕ} {p : List ℕ}
 
 /-- **The reverse permutation on three elements has no odd cycle.** On its four black edges
 the successor interchanges `1` with `3` and `2` with `4`. -/
-theorem oddCycles_reverse_three : oddCycles 3 [0, 3, 2, 1, 4] = 0 := by
+private theorem oddCycles_reverse_three : oddCycles 3 [0, 3, 2, 1, 4] = 0 := by
   classical
   unfold oddCycles
   by_contra hn
