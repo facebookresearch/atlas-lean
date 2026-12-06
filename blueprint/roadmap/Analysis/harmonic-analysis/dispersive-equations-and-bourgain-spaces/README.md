@@ -6,7 +6,7 @@ Dispersive decay, Keel–Tao Strichartz estimates, periodic Strichartz bounds, B
 - [Dispersive decay for the wave and Airy propagators](wave-and-airy-dispersive-decay.md)
 - [Strichartz admissible exponent pair](strichartz-admissible-pair.md)
 - [Keel–Tao abstract Strichartz estimate](keel-tao-abstract-strichartz-estimate.md)
-- [Strichartz estimates for Schrödinger, wave, and Airy equations](schrodinger-wave-airy-strichartz-estimates.md)
+- [Strichartz estimates for Schrödinger and wave equations](schrodinger-wave-airy-strichartz-estimates.md)
 - [Periodic Schrödinger Strichartz estimate on the torus](periodic-schrodinger-strichartz-estimate.md)
 - [Bourgain Fourier restriction norm space $X^{s,b}$](bourgain-xsb-space.md)
 - [Embedding, Duhamel, and transference estimates in $X^{s,b}$ spaces](bourgain-xsb-embedding-and-duhamel-estimate.md)

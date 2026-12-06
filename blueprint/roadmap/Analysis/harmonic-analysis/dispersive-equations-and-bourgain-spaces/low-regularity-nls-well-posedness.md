@@ -22,12 +22,8 @@ with sign $\sigma \in \{-1, +1\}$ and odd integer $p \ge 3$ (or general $p > 1$ 
 - [Bourgain Fourier restriction norm space $X^{s,b}$](bourgain-xsb-space.md)
 - [Strichartz admissible exponent pair](strichartz-admissible-pair.md)
 - [Embedding, Duhamel, and transference estimates in $X^{s,b}$ spaces](bourgain-xsb-embedding-and-duhamel-estimate.md)
-- [Strichartz estimates for Schrödinger, wave, and Airy equations](schrodinger-wave-airy-strichartz-estimates.md)
+- [Strichartz estimates for Schrödinger and wave equations](schrodinger-wave-airy-strichartz-estimates.md)
 - [Periodic Schrödinger Strichartz estimate on the torus](periodic-schrodinger-strichartz-estimate.md)
-
-## Expansion
-
-closing contraction on a time interval depending only on $\|u_0\|_{L^2(\mathbb{T})}$, and $L^2$-mass conservation iterates the solution to all $t \in \mathbb{R}$.
 
 ## Sources
 

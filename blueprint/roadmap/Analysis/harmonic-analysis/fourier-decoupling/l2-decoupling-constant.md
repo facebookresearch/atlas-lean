@@ -1,10 +1,10 @@
 # The $\ell^2$ decoupling constant for a frequency neighborhood
 
-The $\ell^2(L^p)$ decoupling constant $D_p(\mathcal{N}_\delta(\mathcal{M}), \Theta_\delta)$ measures the $L^p$ gain from decomposing a function Fourier-supported near the paraboloid into canonical frequency caps $\theta \in \Theta_\delta$.
+The $\ell^2(L^p)$ decoupling constant $D_p(\mathcal{N}_\delta(\mathcal{M}), \Theta_\delta)$ is the smallest constant in the $\ell^2(L^p)$ inequality between a function Fourier-supported near the truncated paraboloid and its pieces on a finitely overlapping cover by canonical caps $\theta \in \Theta_\delta$.
 
-Let $d \ge 2$, $\delta \in (0, 1/2]$, and $p \in [2, \infty]$. Let $\mathcal{M} \subset \mathbb{R}^d$ be the compact paraboloid $\{(\xi, |\xi|^2) : \xi \in [0, 1]^{d-1}\}$, let $\mathcal{N}_\delta(\mathcal{M}) \subset \mathbb{R}^d$ be its $\delta$-neighborhood, and let $\Theta_\delta$ be its cap cover: the partition of $\mathcal{N}_\delta(\mathcal{M})$ into the caps $\theta$ lying above the cubes of side $\delta^{1/2}$ of a partition of $[0, 1]^{d-1}$.
+Let $d \ge 2$, $\delta \in (0, 1/2]$, and $p \in [2, \infty]$. Let $\mathcal{M} \subset \mathbb{R}^d$ be the truncated paraboloid $\{(\xi, |\xi|^2) : \xi \in [-1/2, 1/2]^{d-1}\}$, let $\mathcal{N}_\delta(\mathcal{M}) \subset \mathbb{R}^d$ be its $\delta$-neighborhood, and let $\Theta_\delta$ be a finitely overlapping cover of $\mathcal{N}_\delta(\mathcal{M})$ by caps $\theta$, each the part of $\mathcal{N}_\delta(\mathcal{M})$ lying above a cube of side $\delta^{1/2}$ in $[-1/2, 1/2]^{d-1}$.
 
-For any Schwartz function $f \in \mathcal{S}(\mathbb{R}^d)$ with $\mathrm{supp}(\widehat{f}) \subseteq \mathcal{N}_\delta(\mathcal{M})$, write $f_\theta = \mathcal{F}^{-1}(\mathbf{1}_\theta \widehat{f})$ so that $f = \sum_{\theta \in \Theta_\delta} f_\theta$. The $\ell^2(L^p)$ decoupling constant $D_p(\mathcal{N}_\delta(\mathcal{M}), \Theta_\delta)$ is the infimum of all real numbers $D > 0$ such that
+For any Schwartz function $f \in \mathcal{S}(\mathbb{R}^d)$ with $\mathrm{supp}(\widehat{f}) \subseteq \mathcal{N}_\delta(\mathcal{M})$, write $f_\theta = \mathcal{F}^{-1}(\mathbf{1}_\theta \widehat{f})$ for its Fourier restriction to $\theta$. The $\ell^2(L^p)$ decoupling constant $D_p(\mathcal{N}_\delta(\mathcal{M}), \Theta_\delta)$ is the infimum of all real numbers $D > 0$ such that
 
 $$\|f\|_{L^p(\mathbb{R}^d)} \le D \left( \sum_{\theta \in \Theta_\delta} \|f_\theta\|_{L^p(\mathbb{R}^d)}^2 \right)^{1/2}$$
 

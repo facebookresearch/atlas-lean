@@ -1,4 +1,4 @@
-# Strichartz estimates for Schrödinger, wave, and Airy equations
+# Strichartz estimates for Schrödinger and wave equations
 
 Combining dispersive decay with the Keel–Tao framework yields homogeneous and inhomogeneous Strichartz estimates for the Euclidean Schrödinger group and homogeneous estimates for the wave group.
 
@@ -32,7 +32,6 @@ In the diagonal Schrödinger case $q = r = 2(d+2)/d$, the homogeneous estimate i
 - [Dispersive decay for the wave and Airy propagators](wave-and-airy-dispersive-decay.md)
 - [Tomas–Stein Fourier restriction theorem](../oscillatory-integrals-and-restriction/tomas-stein-fourier-restriction.md)
 - [Littlewood–Paley square function equivalence in $L^p$](../oscillatory-integrals-and-restriction/littlewood-paley-square-function-equivalence.md)
-- [Sharp Kato smoothing identity for Schwartz data](../../partial-differential-equations/airy-equation-and-kato-smoothing/integral-norm-deriv-airy-solution-sq-eq.md)
 
 ## Sources
 
