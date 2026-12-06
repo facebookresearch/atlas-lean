@@ -64883,6 +64883,7 @@
 "InformationTheory.bscJoint_apply_uniform": "843a51112695f7b7",
 "InformationTheory.bsc_finiteMutualInformation_max": "034b99d6f28be6cc",
 "InformationTheory.bsc_finiteMutualInformation_uniform": "e65ddd1a5e6cc9ab",
+"InformationTheory.c3LocallyTestableFamily_iff_parityCheck": "a5d1ad2838bda2b8",
 "InformationTheory.channelSimulationConstant": "c43f9040c2ac29ea",
 "InformationTheory.collision_le_max'": "a51e171965e83713",
 "InformationTheory.collision_le_of_le": "6fcbf1fa250cd667",

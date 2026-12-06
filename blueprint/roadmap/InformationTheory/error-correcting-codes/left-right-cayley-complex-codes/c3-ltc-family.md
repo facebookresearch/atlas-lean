@@ -8,7 +8,9 @@ A family of binary linear codes $C_n \subseteq \mathbb{F}_2^{N_n}$ with $N_n \to
 
 Equivalently, $C_n$ is the kernel of a parity-check matrix whose rows have weight at most $q$ and satisfies the soundness inequality $|Hw|/m \ge \kappa \operatorname{dist}(w, C_n)/N_n$, where $m$ is the number of rows.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Locally testable code](../locally-testable-codes/ltc.md)
 - [Good family of codes](../locally-testable-codes/is-good.md)

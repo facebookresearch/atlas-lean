@@ -25244,6 +25244,7 @@
   "WantedExt/GroupTheory/WordMapsSurjectivityKourovka16Problem68Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Word maps on Lie groups"},
   "WantedExt/GroupTheory/ZassenhausConjectureKourovka17Problem67Wanted": {"to": "GroupTheory/group-rings", "title": "Zassenhaus conjectures"},
   "WantedExt/InformationTheory/BinaryReedMullerParametersWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
+  "WantedExt/InformationTheory/C3LocallyTestableCodesWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Left-right Cayley complex codes"},
   "WantedExt/InformationTheory/ChannelSimulationBoundsWanted": {"to": "InformationTheory/channel-simulation", "title": "One-shot channel simulation"},
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
   "WantedExt/InformationTheory/ListDecodingSingletonWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
