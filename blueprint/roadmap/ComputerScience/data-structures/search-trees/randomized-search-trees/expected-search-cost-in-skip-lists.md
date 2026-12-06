@@ -2,7 +2,9 @@
 
 Store $n\ge 1$ distinct ordered keys in a skip list. Give each key an independent tower height $h\ge 1$ with $\Pr[h\ge i]=2^{-(i-1)}$ for $i\ge 1$, so a key appears on every level from $1$ through $h$. Here level $i$ is level $i-1$ in the library's zero-based convention; membership at that level is $h>i-1$. For a fixed query key, chosen independently of the tower heights, start at the header at the highest occupied level. At each level advance while the next key is strictly below the query, then drop to the next level; at the bottom test the next key for equality. Count the forward hops and one-level drops of this search, not the running time of computing its suffix in a particular implementation. The expected number of these steps is $O(\log(n+1))$, uniformly over such queries, including queries for absent keys. The final equality test adds at most a constant to this cost.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Skip list](../skip-list/skip-list.md)
 - [Valid skip list](../skip-list/valid.md)
@@ -11,7 +13,7 @@ Store $n\ge 1$ distinct ordered keys in a skip list. Give each key an independen
 - [Ordered-set specification](../dictionary-specification-records/ordered-set-spec.md)
 - [Expected running time](../../../randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of the step count.
 
-## Proof depends on
+Proof prerequisites:
 
 - Independent promotion by a fair coin at each level, the mean of a geometric waiting time, and the union bound on the maximum tower height.
 
