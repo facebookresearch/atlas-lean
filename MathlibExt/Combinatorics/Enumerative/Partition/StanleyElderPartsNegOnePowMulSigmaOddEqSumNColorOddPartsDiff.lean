@@ -21,6 +21,10 @@ distinct odd n-color partitions.
 
 * Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
   INTEGERS 25 (2025), Article A94, Corollary 13.
+* The multiplicity layers (`card_eq_sum_layers`), the removal bijection (`sum_eps_count_ge`) and
+  the membership lemma `mem_oddColoredParts` adapt `card_oddPartition_eq_sum_layers`,
+  `card_oddPartitions_count_ge` and the corresponding membership lemma from
+  `MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartsDivisorSum`.
 -/
 
 namespace MetaMathlibExt
