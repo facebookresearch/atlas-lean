@@ -6,7 +6,7 @@ Under Nondeterministic SETH (that $k$-TAUT admits no $O(2^{(1 - \varepsilon) n})
 
 The *Nondeterministic Strong Exponential Time Hypothesis* (NSETH) asserts that for every $\varepsilon > 0$ there exists $k \ge 3$ such that $k$-UNSAT (equivalently $k$-TAUT) on $n$ variables is not in $\mathrm{NTIME}(2^{(1 - \varepsilon) n})$.
 
-Let $B$ be any problem with conjectured deterministic complexity $b(n)$ that belongs to both $\mathrm{NTIME}(b(n)^{1 - \eta})$ and $\mathrm{coNTIME}(b(n)^{1 - \eta})$ for some $\eta > 0$. Then there is no deterministic (or zero-error probabilistic) fine-grained $(2^n, b(n))$-reduction from $k$-SAT to $B$ unless NSETH fails. In particular, under NSETH, for every $\gamma > 0$:
+Let $B$ be any problem with conjectured deterministic complexity $b(n)$ that belongs to both $\mathrm{NTIME}(b(n)^{1 - \eta})$ and $\mathrm{coNTIME}(b(n)^{1 - \eta})$ for some $\eta > 0$. Then there is no deterministic (or zero-error probabilistic) fine-grained $(2^n, b(n))$-reduction from CNF-SAT with time $2^n$ to $B$ (that is, $B$ is not SETH-hard) unless NSETH fails. In particular, under NSETH, for every $\gamma > 0$:
 
 - 3SUM is not SETH-hard for $T(n) = n^{1.5 + \gamma}$;
 - Max-Flow on $m$-edge graphs is not SETH-hard for $T(m) = m^{1 + \gamma}$;

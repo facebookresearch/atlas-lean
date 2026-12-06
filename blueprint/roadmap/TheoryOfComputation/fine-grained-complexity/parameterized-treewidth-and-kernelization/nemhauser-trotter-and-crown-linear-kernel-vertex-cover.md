@@ -4,7 +4,11 @@ Using the Nemhauser–Trotter half-integral linear-programming relaxation (or cr
 
 ## Statement
 
-Given a finite simple graph $G = (V, E)$ and an integer $k \ge 0$, there is a polynomial-time kernelization algorithm producing an equivalent $k'$-Vertex Cover instance $(G', k')$ with $k' \le k$ and $|V(G')| \le 2 k' \le 2k$.
+$k$-Vertex Cover admits a kernel with at most $2k$ vertices: there is a polynomial-time algorithm that, given a finite simple graph $G = (V, E)$ and an integer $k \ge 0$, either correctly reports that $(G, k)$ is a no-instance or returns an equivalent instance $(G', k')$ with $|V(G')| \le 2k$ (Cygan et al., Theorem 2.21).
+
+## Expansion
+
+When the reduction does not reject, the returned instance is $(G[V_{1/2}], k - |V_1|)$, so $k' \le k$ and $|V(G')| \le 2k'$; a no-instance with small $k$ cannot in general be replaced by an equivalent instance meeting that tighter bound, which is why the statement allows the algorithm to report a no-instance.
 
 ## Proof
 
@@ -25,4 +29,4 @@ Solve the Vertex Cover linear program $\min \sum_{v \in V} x_v$ subject to $x_u 
 ## Sources
 
 - G. L. Nemhauser and L. E. Trotter, "Vertex packings: structural properties and algorithms", *Mathematical Programming* 8(1):232–248, 1975, [https://doi.org/10.1007/BF01580444](https://doi.org/10.1007/BF01580444).
-- M. Cygan et al., *Parameterized Algorithms*, Springer, 2015, Section 2.3 and Section 2.5, [https://doi.org/10.1007/978-3-319-21275-3](https://doi.org/10.1007/978-3-319-21275-3).
+- M. Cygan et al., *Parameterized Algorithms*, Springer, 2015, Section 2.3 and Section 2.5 (Theorem 2.21), [https://doi.org/10.1007/978-3-319-21275-3](https://doi.org/10.1007/978-3-319-21275-3).
