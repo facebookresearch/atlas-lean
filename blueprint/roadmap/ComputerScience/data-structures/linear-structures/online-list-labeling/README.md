@@ -24,3 +24,4 @@
 - [Slack Regime](slack-regime.md)
 - [Linear Regime](linear-regime.md)
 - [Specification](specification.md)
+- [The online list-labeling problem](online-list-labeling-problem.md)
