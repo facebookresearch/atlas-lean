@@ -200,4 +200,9 @@ theorem probe₀_vertices :
     x ≫ probe₀ = q₀ ∧ y ≫ probe₀ = q₁ ∧ z ≫ probe₀ = q₀ :=
   ⟨x_E 0, newEndpoint_ownProbe 0, newEndpoint_otherProbe 0 1 (by decide)⟩
 
+/-- The terminal vertex of occurrence zero is the named endpoint `y`. -/
+theorem cell_zero_endpoint : q₁ ≫ cell 0 = y := by
+  unfold y
+  rfl
+
 end FirstHornBatch
