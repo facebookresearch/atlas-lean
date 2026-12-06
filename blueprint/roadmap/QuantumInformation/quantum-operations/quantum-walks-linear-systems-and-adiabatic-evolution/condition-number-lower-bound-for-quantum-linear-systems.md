@@ -1,14 +1,12 @@
-# Condition-number lower bound and BQP-completeness of quantum linear systems
+# No relativizing quantum linear systems algorithm beats linear condition-number scaling
 
-Unless $\mathrm{BQP} = \mathrm{PSPACE}$ (or unconditionally in the oracle model), no quantum algorithm can solve general sparse quantum linear systems with condition number $\kappa$ in time $O(\kappa^{1-\delta}\,\mathrm{poly}(\log N))$ for any $\delta > 0$: linear dependence $\Omega(\kappa)$ on the condition number is unavoidable.
+No relativizing quantum algorithm solves sparse quantum linear systems in time $\kappa^{1-\delta}\,\mathrm{poly}\log(N)$ for any $\delta > 0$, and such an algorithm in general would give $\mathrm{BQP} = \mathrm{PSPACE}$.
 
 Let $\kappa \ge 2$ and consider the quantum linear systems problem: given an $O(1)$-sparse $N \times N$ Hermitian matrix $A$ with condition number $\le \kappa$ and $|b\rangle = |0\rangle$, estimate $\langle x | M | x \rangle$ to constant additive error $1/3$ for a local measurement $M$, where $|x\rangle = A^{-1}|b\rangle / \|A^{-1}|b\rangle\|$.
 
 (Harrow–Hassidim–Lloyd 2009, equations (6)–(8); arXiv:0811.3171v3, Theorem 2)
 
-**(1) Unconditional oracle lower bound $\Omega(\kappa)$.** Given black-box access to $T$ gates of an arbitrary quantum circuit $U_T \cdots U_1$ on $n$ qubits, there exists an explicit $O(1)$-sparse Feynman–Kitaev clock-encoded linear system of size $N = \Theta(T \cdot 2^n)$ with condition number $\kappa = \Theta(T)$ whose solution state $|x\rangle$ has $\Omega(1)$ overlap with the final circuit state $U_T \cdots U_1 |0^n\rangle$. Consequently, any $O(\kappa^{1-\delta})$-time quantum linear system solver would simulate arbitrary $T$-gate black-box quantum circuits in $O(T^{1-\delta})$ queries, violating the $\Omega(T)$ query lower bound for $T$-step sequential computation (e.g., $T$-bit parity).
-
-**(2) $\mathrm{BQP}$-completeness.** Deciding whether $\langle x | M | x \rangle \ge 2/3$ or $\le 1/3$ for $O(1)$-sparse well-conditioned ($\kappa = \mathrm{poly}(n)$) linear systems of dimension $2^n$ is $\mathrm{BQP}$-complete.
+Given black-box access to $T$ gates of an arbitrary quantum circuit $U_T \cdots U_1$ on $n$ qubits, there exists an explicit $O(1)$-sparse Feynman–Kitaev clock-encoded linear system of size $N = \Theta(T \cdot 2^n)$ with condition number $\kappa = \Theta(T)$ whose solution state $|x\rangle$ has $\Omega(1)$ overlap with the final circuit state $U_T \cdots U_1 |0^n\rangle$. Consequently, any $O(\kappa^{1-\delta})$-time quantum linear system solver would simulate arbitrary $T$-gate black-box quantum circuits in $O(T^{1-\delta})$ queries, violating the $\Omega(T)$ query lower bound for $T$-step sequential computation (e.g., $T$-bit parity).
 
 ## Proof sketch
 
@@ -25,4 +23,4 @@ Given a $T$-gate circuit $U_1, \dots, U_T$ on $n$ qubits, form the padded $3T$-s
 
 ## Sources
 
-- A. W. Harrow, A. Hassidim and S. Lloyd, *Quantum algorithm for linear systems of equations*, Phys. Rev. Lett. 103 (2009), 150502, equations (6)–(8) (full version arXiv:0811.3171v3, Theorem 2). <https://doi.org/10.1103/PhysRevLett.103.150502>
+- A. W. Harrow, A. Hassidim and S. Lloyd, *Quantum algorithm for linear systems of equations*, Phys. Rev. Lett. 103 (2009), 150502 (full version arXiv:0811.3171v3, Section 3 and Theorem 4). <https://doi.org/10.1103/PhysRevLett.103.150502>
