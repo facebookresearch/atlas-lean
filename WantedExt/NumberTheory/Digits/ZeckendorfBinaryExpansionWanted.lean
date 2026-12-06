@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockLex
 public import MathlibExt.NumberTheory.Digits.ZeckendorfSubcollection
 public import MathlibExt.NumberTheory.Digits.ZeckendorfClosureUnitReduction
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionZeckendorfCollectionSubsetIff
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLimsupZeckendorfBinaryCountDivRpow
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
@@ -150,19 +151,6 @@ public theorem_wanted exists_rpow_bounds_subcollectionCount (L L' : List ℕ) (h
     ∃ γ a b : ℝ, 0 < γ ∧ γ < 1 ∧ 0 < a ∧ 0 < b ∧ ∀ᶠ x in Filter.atTop,
       a < (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ ∧
         (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ < b
-
-/-- **Limsup of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
-be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
-adjacent $1$s, let $\varphi$ be the golden ratio and let $\gamma = \log_2 \varphi$. Then
-$\limsup_{x \to \infty} z(x) / x^{\gamma} = 3^{\gamma} (\varphi + 2) / 5$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1, Equation (1) (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1). -/
-public theorem_wanted limsup_zeckendorfBinaryCount_div_rpow :
-    Filter.limsup (fun x : ℝ =>
-      ({n : ℕ | (n : ℝ) < x ∧ n &&& (n >>> 1) = 0}.ncard : ℝ) /
-        x ^ Real.logb 2 Real.goldenRatio) Filter.atTop =
-      3 ^ Real.logb 2 Real.goldenRatio * (Real.goldenRatio + 2) / 5
 
 /-- **Liminf of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
 be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
