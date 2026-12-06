@@ -2,7 +2,7 @@
 
 - [Biomass state space](state-space.md)
 - [Density space](density-space.md)
-- [Two-dimensional Lebesgue measure on `(0,1)^2`](density-measure.md)
+- [Lebesgue measure on the density space](density-measure.md)
 - [Probability density](is-density.md)
 - [Stochastic (Markov) operator](is-stochastic-operator.md)
 - [Stochastic semigroup](is-stochastic-semigroup.md)
