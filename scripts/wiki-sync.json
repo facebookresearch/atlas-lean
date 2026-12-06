@@ -166639,6 +166639,8 @@
 "WantedExt.Biology.RangeRSIRCriticalProbabilityWanted.rangeGraph": "9de20f2824434176",
 "WantedExt.Biology.RangeRSIRCriticalProbabilityWanted.returnProbability": "4f33bd6e64ae9738",
 "WantedExt.Biology.RecombinationLoadWanted.nonoptimal_count_after_recombination_le": "2ea1d70d72725053",
+"WantedExt.Biology.ReporterScalingInvarianceWanted.IsReporterSolution": "61316fdc008a409f",
+"WantedExt.Biology.ReporterScalingInvarianceWanted.rescaled_isReporterSolution": "c126316695611c12",
 "WantedExt.Biology.SIRDPolicyUnconfoundednessWanted.sird_policy_unconfoundedness_and_att": "fba29193fff91a38",
 "WantedExt.Biology.SIRDPolicyUnconfoundednessWanted.stateHistory": "dfe71e5f8678caa7",
 "WantedExt.Biology.SIRPeakWanted.peak_and_timeChange": "8844c0c6018d8f37",
