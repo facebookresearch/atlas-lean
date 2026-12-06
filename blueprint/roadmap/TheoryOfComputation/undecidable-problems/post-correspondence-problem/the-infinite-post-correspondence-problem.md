@@ -16,13 +16,11 @@ $v$ with $v$ nonempty.
 The instances are those of the Post correspondence problem written as pairs of morphisms: the list of pairs
 $(h(a), g(a))$, $a \in A$, is a list of $|A|$ dominoes, and the size of the instance is the number of dominoes.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Post correspondence problem](pcp.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
