@@ -10,7 +10,7 @@ $$
 
 **Theorem (Kam and Ullman, 1977, Theorem 7).** There exists a finite-height monotone dataflow framework $(L, \wedge, F)$—specifically, integer constant propagation over finitely many program variables—for which no algorithm takes an arbitrary flow-graph instance $(G, M)$ and computes $\mathrm{MOP}(u)$ at every node $u$ of $G$.
 
-By contrast, the [work-list algorithm](../../programming-language-semantics/static-analysis/monotone-frameworks-and-the-worklist-algorithm.md) terminates on finite-height monotone frameworks and computes the maximum fixed point, which safely approximates the MOP solution ([MOP versus the fixed point](../../programming-language-semantics/static-analysis/meet-over-all-paths-versus-the-fixed-point.md)); so for non-distributive analyses the fixed point is computable while the MOP solution is not.
+By contrast, the [work-list algorithm](../../programming-language-semantics/static-analysis/monotone-frameworks-and-the-worklist-algorithm.md) terminates on finite-height monotone frameworks and computes the maximum fixed point, which safely approximates the MOP solution ([MOP versus the fixed point](../../programming-language-semantics/static-analysis/meet-over-all-paths-versus-the-fixed-point.md)); so for some non-distributive analyses, such as constant propagation, the fixed point is computable while the MOP solution is not.
 
 ## Proof sketch
 
