@@ -41,8 +41,6 @@ Applied Mathematics 57 (1995), 133-144, doi:10.1016/0166-218X(94)00100-R.
 
 namespace MetaMathlibExt.Complexity.NPComplete.HarmoniousColoringTrees
 
-
-
 open MetaMathlibExt.Complexity.NPComplete.HarmoniousColoring
   (HarmoniousColoringInstance Graph HarmoniousColoringFeasible)
 

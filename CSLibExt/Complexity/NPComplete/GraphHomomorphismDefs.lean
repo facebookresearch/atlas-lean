@@ -39,14 +39,12 @@ numbers (the source edges), $m$ is a natural number (the number of target vertic
 list of pairs of natural numbers (the target edges). -/
 abbrev GraphHomomorphismInstance := ℕ × List (ℕ × ℕ) × ℕ × List (ℕ × ℕ)
 
-
 /-- **Target graph of a graph-homomorphism instance.** The target graph of a graph-homomorphism
 instance $(n, E, m, F)$ is the simple graph on $\{0, \dots, m - 1\}$ in which distinct vertices
 $i$ and $j$ are adjacent when $(i, j)$ or $(j, i)$ belongs to $F$. Pairs of $F$ with an endpoint
 at least $m$ contribute no edge. -/
 def GraphTarget (i : GraphHomomorphismInstance) : SimpleGraph (Fin i.2.2.1) :=
   Cslib.Complexity.Karp.edgeGraph i.2.2.1 i.2.2.2
-
 
 /-- **Well-formed graph-homomorphism instances.** A graph-homomorphism instance $(n, E, m, F)$ is
 well formed when $E$ has no repeated entries, every pair $(u, v)$ in $E$ satisfies $u < n$,
