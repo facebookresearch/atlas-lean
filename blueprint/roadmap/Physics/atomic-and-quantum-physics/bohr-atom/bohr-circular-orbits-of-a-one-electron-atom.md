@@ -14,17 +14,17 @@ Let $m > 0$, $\hbar > 0$, $h = 2\pi\hbar$ and $k > 0$; for a nucleus of charge $
 
 Bohr's 1913 paper first stated the rule of part 3, binding energy equal to $n$ times half a quantum $h f$, and noted that for circular orbits it is the condition of part 2. The orbits are a model: the nucleus is taken infinitely heavy, the motion classical between transitions, and radiation is not emitted on a stationary orbit. Transition frequencies between these levels are Rydberg's formula, and the [correspondence limit](correspondence-limit-of-bohr-transition-frequencies.md) compares them with $f_n$.
 
-## Depends on
-
-- [Three-dimensional Bohr levels are the hydrogen-like levels with Z = 1](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/energy-level-eq-hydrogen-energy.md): the levels part 4 identifies
-
-## Proof depends on
-
-- [Three-dimensional Bohr levels are the hydrogen-like levels with Z = 1](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/energy-level-eq-hydrogen-energy.md): the identification in part 4
-
 ## Expansion
 
 Part 1: $m v^2 = k/r$ gives $T = k/(2r) = -V/2$. Part 2: from $m v^2 r = k$ and $m v r = n\hbar$, $v = k/(n\hbar)$ and $r = n\hbar / (m v)$. Part 3: $W = T$ and $T / f = \pi m v r = \pi L$, so $W = \tfrac12 n h f$ exactly when $L = n h / (2\pi)$. Part 4 substitutes $k$.
+
+Statement prerequisites:
+
+- [Three-dimensional Bohr levels are the hydrogen-like levels with Z = 1](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/energy-level-eq-hydrogen-energy.md): the levels part 4 identifies
+
+Proof prerequisites:
+
+- [Three-dimensional Bohr levels are the hydrogen-like levels with Z = 1](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/energy-level-eq-hydrogen-energy.md): the identification in part 4
 
 ## Sources
 
