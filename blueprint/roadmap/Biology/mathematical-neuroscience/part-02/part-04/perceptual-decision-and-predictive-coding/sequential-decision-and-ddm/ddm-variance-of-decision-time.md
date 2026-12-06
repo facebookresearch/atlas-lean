@@ -34,5 +34,5 @@ as $\tilde{z} \to 0$ gives the $v \to 0$ limit $a^4/(24 s^4)$. Directly at $v = 
 
 ## Sources
 
-- R. P. P. P. Grasman, E.-J. Wagenmakers, and H. L. J. van der Maas, "On the mean and variance of response times under the diffusion model with an application to parameter estimation," *Journal of Mathematical Psychology* 53(2) (2009), 55–68, §3.2. <https://doi.org/10.1016/j.jmp.2009.01.006>
+- R. P. P. P. Grasman, E.-J. Wagenmakers, and H. L. J. van der Maas, "On the mean and variance of response times under the diffusion model with an application to parameter estimation," *Journal of Mathematical Psychology* 53(2) (2009), 55–68, §3.1, Eq. (6). <https://doi.org/10.1016/j.jmp.2009.01.006>
 - D. R. Cox and H. D. Miller, *The Theory of Stochastic Processes*, Methuen, 1965, Ch. 5, §5.8.

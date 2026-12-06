@@ -36,3 +36,4 @@ $$
 
 - A. Wald, "Sequential tests of statistical hypotheses," *Annals of Mathematical Statistics* 16(2) (1945), 117–186, §3. <https://doi.org/10.1214/aoms/1177731118>
 - D. Siegmund, *Sequential Analysis: Tests and Confidence Intervals*, Springer, 1985, Ch. II, §2. <https://doi.org/10.1007/978-1-4757-1862-1>
+- R. Bogacz, E. Brown, J. Moehlis, P. Holmes, and J. D. Cohen, "The physics of optimal decision making: a formal analysis of models of performance in two-alternative forced-choice tasks," *Psychological Review* 113(4) (2006), 700–765, Appendix A, Eqs. (A10)–(A11) (the zero-overshoot approximations). <https://doi.org/10.1037/0033-295X.113.4.700>

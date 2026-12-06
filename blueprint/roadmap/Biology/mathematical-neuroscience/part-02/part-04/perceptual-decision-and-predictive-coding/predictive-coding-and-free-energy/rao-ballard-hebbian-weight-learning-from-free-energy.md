@@ -28,6 +28,6 @@ where $\varepsilon_{\ell-1} = \Pi_{\ell-1} e_{\ell-1}$ with $e_{\ell-1} = \mu_{\
 
 ## Sources
 
-- R. P. N. Rao and D. H. Ballard, "Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects," *Nature Neuroscience* 2(1) (1999), 79–87, Eq. (8). <https://doi.org/10.1038/4580>
+- R. P. N. Rao and D. H. Ballard, "Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects," *Nature Neuroscience* 2(1) (1999), 79–87, Eq. (9). <https://doi.org/10.1038/4580>
 - R. Bogacz, "A tutorial on the free-energy framework for modelling perception and learning," *Journal of Mathematical Psychology* 76 (2017), 198–211, §2.4, §4.1 Eqs. (47)–(50), & §4.2 Eq. (56). <https://doi.org/10.1016/j.jmp.2015.11.003>
 - J. C. R. Whittington and R. Bogacz, "An approximation of the error backpropagation algorithm in a predictive coding network with local Hebbian synaptic plasticity," *Neural Computation* 29(5) (2017), 1229–1262. <https://doi.org/10.1162/NECO_a_00949>
