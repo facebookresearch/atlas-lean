@@ -8,7 +8,9 @@ $$
 
 whose dual minimizes $\sum_j B_j \alpha_j + \sum_t \beta_t$ subject to $\beta_t \ge b_{tj}(1 - \alpha_j)$, $\alpha, \beta \ge 0$. Weak duality and complementary slackness hold. The **bid ratio** is the least $R$ with $b_{tj} \le R\, B_j$ for all $t, j$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Deterministic online bipartite matching algorithm](../online-bipartite-matching/online-matcher.md)
 
