@@ -75,7 +75,9 @@ def cylinder (Λ : Finset ℤ) (f : (Λ → SiteState) → ℝ) (η : Configurat
   f (fun x => η x)
 
 /-- The nearest-neighbour SIR generator on cylinder observables. Each infectious neighbour
-infects a susceptible site at rate `β`; infectious sites recover at rate `γ`. -/
+infects a susceptible site at rate `β`; infectious sites recover at rate `γ`.
+Franceschini, Saada, Schütz and Velasco define this generator, (4.3), for rates `β > 0` and
+`γ > 0`. -/
 def sirGenerator (β γ : ℝ) (Λ : Finset ℤ) (f : (Λ → SiteState) → ℝ)
     (η : Configuration) : ℝ :=
   ∑ x ∈ Λ,
@@ -85,7 +87,8 @@ def sirGenerator (β γ : ℝ) (Λ : Finset ℤ) (f : (Λ → SiteState) → ℝ
     γ * siteIndicator η x .infectious *
       (cylinder Λ f (Function.update η x .recovered) - cylinder Λ f η))
 
-/-- The dual walk generator, including all four transitions and the absorbing trap. -/
+/-- The dual walk generator, including all four transitions and the absorbing trap.
+Franceschini, Saada, Schütz and Velasco's dual walk, (4.13)–(4.14), has `β > 0` and `γ > 0`. -/
 def dualGenerator (β γ : ℝ) (f : DualState → ℝ) : DualState → ℝ
   | none => 0
   | some (r, n, i) =>
@@ -102,7 +105,8 @@ def IsTransitionSemigroup {X : Type*} [MeasurableSpace X]
     ∀ s t, P (s + t) = (P t) ∘ₖ (P s)
 
 /-- The spatial SIR transition semigroup, characterized by its forward generator equation
-for every cylinder observable. At zero the time derivative is a right derivative. -/
+for every cylinder observable. At zero the time derivative is a right derivative.
+In Franceschini, Saada, Schütz and Velasco, `β > 0` and `γ > 0`. -/
 def IsSIRSemigroup (β γ : ℝ) (P : ℝ≥0 → Kernel Configuration Configuration) : Prop :=
   IsTransitionSemigroup P ∧
     ∀ (Λ : Finset ℤ) (f : (Λ → SiteState) → ℝ) (η : Configuration) (t : ℝ≥0),
@@ -110,7 +114,8 @@ def IsSIRSemigroup (β γ : ℝ) (P : ℝ≥0 → Kernel Configuration Configura
         (∫ ζ, sirGenerator β γ Λ f ζ ∂P t η) (Set.Ici 0) (t : ℝ)
 
 /-- The dual transition semigroup, characterized by the forward generator equation on all
-bounded observables. Its exit rates are uniformly bounded. -/
+bounded observables. Its exit rates are uniformly bounded.
+In Franceschini, Saada, Schütz and Velasco, `β > 0` and `γ > 0`. -/
 def IsDualSemigroup (β γ : ℝ) (Q : ℝ≥0 → Kernel DualState DualState) : Prop :=
   IsTransitionSemigroup Q ∧
     ∀ (f : DualState → ℝ), (∃ C : ℝ, ∀ ξ, |f ξ| ≤ C) →
@@ -119,12 +124,17 @@ def IsDualSemigroup (β γ : ℝ) (Q : ℝ≥0 → Kernel DualState DualState) :
           (∫ ξ', dualGenerator β γ f ξ' ∂Q t ξ) (Set.Ici 0) (t : ℝ)
 
 /-- A cluster expectation for a fixed initial configuration. Negative times are evaluated
-at zero; the result concerns nonnegative times. -/
+at zero; the result concerns nonnegative times. For the SIR semigroup and `t ≥ 0` this is
+Franceschini, Saada, Schütz and Velasco's `G^η(r,n,t)` (layer `G`) or `J^η(r,n,t)` (layer
+`J`). -/
 noncomputable def clusterFrom (P : ℝ≥0 → Kernel Configuration Configuration)
     (η : Configuration) (r : ℤ) (n : ℕ+) (i : Layer) (t : ℝ) : ℝ :=
   ∫ ζ, dualityFunction ζ (some (r, n, i)) ∂P t.toNNReal η
 
-/-- `Gᵛ(r,n,t)` or `Jᵛ(r,n,t)`, according to the layer, averaged over the initial law `ν`. -/
+/-- The cluster expectation `clusterFrom` averaged over the initial law `ν`. For the SIR
+semigroup, a probability law `ν` and `t ≥ 0` this is Franceschini, Saada, Schütz and Velasco's
+`G^ν(r,n,t)` or `J^ν(r,n,t)` according to the layer, (4.6) and (4.8); negative times are
+evaluated at zero. -/
 noncomputable def cluster (P : ℝ≥0 → Kernel Configuration Configuration)
     (ν : Measure Configuration) (r : ℤ) (n : ℕ+) (i : Layer) (t : ℝ) : ℝ :=
   ∫ η, clusterFrom P η r n i t ∂ν
