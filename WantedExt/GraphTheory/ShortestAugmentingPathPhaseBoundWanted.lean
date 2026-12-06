@@ -27,8 +27,9 @@ open scoped symmDiff
     ∀ (a b : V) (q : G.Walk a b), IsAugmentingWalk M q → p.length ≤ q.length
 
 /-- Simultaneous augmentation along an inclusion-maximal family of vertex-disjoint shortest
-augmenting walks. The empty family is possible only when no augmenting walk exists; it leaves
-`M` unchanged, extending a terminated run without adding augmentation phases. -/
+augmenting walks. The empty family is admissible exactly when there is no shortest augmenting walk;
+in that case the matching is unchanged, extending a terminated run without adding augmentation
+phases. -/
 @[expose] public def IsShortestAugmentingPhase {V : Type*} [DecidableEq V]
     (G : SimpleGraph V) (M M' : Finset (Sym2 V)) : Prop :=
   ∃ (k : ℕ) (paths : Fin k → (u : V) × (v : V) × G.Walk u v),
