@@ -8,11 +8,13 @@ $$\gcd(\sigma^{e} - h,\ N) = q.$$
 
 The recombined $\sigma$ is congruent to $x_q$ modulo $q$, so $\sigma^e \equiv h \pmod q$; modulo $p$ it is congruent to the faulty $x_p$, and since raising to $e$ is a bijection on $\mathbb{Z}_p$, $\sigma^e \not\equiv h \pmod p$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [RSA-CRT decryption](../crt-decrypt.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [RSA-CRT decryption is correct](../crt-decrypt-eq.md)
 
