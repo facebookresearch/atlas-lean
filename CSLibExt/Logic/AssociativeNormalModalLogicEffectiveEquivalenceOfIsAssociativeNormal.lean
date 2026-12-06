@@ -10,7 +10,6 @@ module
 
 public import CSLibExt.Logics.Modal.AssociativeModalLogic
 public import Mathlib.Computability.Partrec
-public import Mathlib.Order.Bounds.Defs
 
 import Mathlib.Tactic.Tauto
 import Mathlib.Data.Quot
