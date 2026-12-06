@@ -15,3 +15,4 @@ oxygen follows [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria
 - [Oxygen content of blood](oxygen-content-of-blood.md)
 - [Bohr effect](bohr-effect.md)
 - [Mathematical models of respiratory physiology](mathematical-respiratory-physiology/README.md): airway mechanics, acinar transport, diffusion imaging, respiratory rhythms and breathing-control models.
+- [Ventilation–perfusion and diffusing capacity](ventilation-perfusion-and-diffusing-capacity/README.md): Bohr dead space, ventilation–perfusion inequality, and capillary diffusion versus perfusion limitation.
