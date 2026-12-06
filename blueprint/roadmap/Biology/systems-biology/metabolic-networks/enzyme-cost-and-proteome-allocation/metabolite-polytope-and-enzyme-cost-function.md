@@ -19,14 +19,6 @@ $$
 
 the burden-weighted sum of the enzyme demands $E_l(x,v_l)$ obtained by solving the rate laws for the enzyme levels.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 *Faces.* The source calls the faces from the bounds $x^{\min},x^{\max}$ P-faces and those where some reaction is at equilibrium, $\Theta_l=0$, E-faces.
