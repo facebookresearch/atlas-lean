@@ -26,7 +26,7 @@ a formula that is refuted on a frame where the smaller calculus is sound is no t
 
 ## Main results
 
-* `proper_extensions`: `C⁺ ⊊ T⁺`, `T⁺ ⊊ E⁺` and `E⁺ ⊊ R⁺`.
+* `properExtensions`: `C⁺ ⊊ T⁺`, `T⁺ ⊊ E⁺` and `E⁺ ⊊ R⁺`.
 
 Source: S. B. Knudstorp, *Undecidability in relevant logic*, J. Symbolic Logic (2026), 1–27,
 numbering of [arXiv:2605.29880v2](https://arxiv.org/abs/2605.29880v2) (the version read): §2.2,
@@ -142,22 +142,10 @@ private theorem tFrame_not_valid_elimE :
   have hq : tFrame.Sat tVal (.atom 1) true := (tFrame.valid_imp_iff _ _).1 hv tVal true hsat
   exact Bool.noConfusion (show true = false from hq)
 
-/-- **Positive relevant calculi: the strict chain C⁺ ⊊ T⁺ ⊊ E⁺ ⊊ R⁺.** The theorem sets satisfy
-the strict chain `C⁺ ⊊ T⁺ ⊊ E⁺ ⊊ R⁺`: at each of the three steps every theorem of the smaller
-calculus belongs to the larger, and at least one formula of the larger calculus does not belong to
-the smaller.
-
-The inclusions are `system_inclusions`. Each strictness comes from a frame on which the smaller
-calculus is sound: a three-point frame in the structural class of C⁺ on which the contraction
-condition `x · y ⊆ (x · y) · y` fails, so that by `Frame.contract_iff` some instance of
-contraction is no C⁺ theorem; a two-point frame in the structural class of T⁺ refuting
-`((p → p) → q) → q`; and the frame of `Frame.positiveE_without_rightNormal`, which validates every
-E⁺ theorem but not every instance of assertion.
-
-Source: S. B. Knudstorp, *Undecidability in relevant logic*, J. Symbolic Logic (2026), 1–27,
-numbering of arXiv:2605.29880v2 (the version read): §2.2, p. 5, the strict inclusions stated
-after Proposition 2.7. The countermodels are derived here. -/
-theorem proper_extensions : System.c.logic ⊂ System.t.logic ∧
+/-- The theorem sets satisfy the strict chain `C⁺ ⊊ T⁺ ⊊ E⁺ ⊊ R⁺`: at each of the three
+steps every theorem of the smaller calculus belongs to the larger, and at least one formula
+of the larger calculus does not belong to the smaller. -/
+theorem properExtensions : System.c.logic ⊂ System.t.logic ∧
     System.t.logic ⊂ System.e.logic ∧ System.e.logic ⊂ System.r.logic := by
   obtain ⟨-, hct, hte, her⟩ := system_inclusions
   refine ⟨⟨hct, fun h => cFrame_not_contract (cFrame.contract_iff.1 fun a b c => ?_)⟩,

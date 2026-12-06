@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Logic.PositiveRelevant.Correspondence
+public import MathlibExt.Logic.PositiveRelevant.Separation
 
 /-!
 # Completeness for positive relevant logics
@@ -16,7 +17,7 @@ public import MathlibExt.Logic.PositiveRelevant.Correspondence
 These are the canonical-model results reported in S. B. Knudstorp,
 *Undecidability in relevant logic*, [§2.2](https://arxiv.org/abs/2605.29880v2). The soundness
 inclusions go in the opposite direction and do not imply these claims. The strict inclusions
-`C⁺ ⊊ T⁺ ⊊ E⁺ ⊊ R⁺` stated in the same section are `proper_extensions`, in
+`C⁺ ⊊ T⁺ ⊊ E⁺ ⊊ R⁺` stated in the same section are `properExtensions`, in
 `MathlibExt.Logic.PositiveRelevant.Separation`.
 -/
 

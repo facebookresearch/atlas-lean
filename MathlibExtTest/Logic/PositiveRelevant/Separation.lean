@@ -30,7 +30,7 @@ private theorem logic_subset_of_derives {L M : System}
   | adj _ _ ha hb => exact .adj ha hb
 
 example : ¬ ∀ a b c, Scheme.contract.form a b c ∈ System.c.logic := fun h =>
-  proper_extensions.1.2 <| logic_subset_of_derives fun s hs a b c => by
+  properExtensions.1.2 <| logic_subset_of_derives fun s hs a b c => by
     by_cases hc : System.c.includes s
     · exact .ax s hc a b c
     · obtain rfl : s = .contract := by cases s <;> simp_all [System.includes]
@@ -38,7 +38,7 @@ example : ¬ ∀ a b c, Scheme.contract.form a b c ∈ System.c.logic := fun h =
 
 example : ¬ ∀ a b c, Scheme.elimE.form a b c ∈ System.t.logic ∧
     Scheme.meetE.form a b c ∈ System.t.logic := fun h =>
-  proper_extensions.2.1.2 <| logic_subset_of_derives fun s hs a b c => by
+  properExtensions.2.1.2 <| logic_subset_of_derives fun s hs a b c => by
     by_cases ht : System.t.includes s
     · exact .ax s ht a b c
     · obtain rfl | rfl : s = .elimE ∨ s = .meetE := by cases s <;> simp_all [System.includes]
@@ -46,18 +46,18 @@ example : ¬ ∀ a b c, Scheme.elimE.form a b c ∈ System.t.logic ∧
       · exact (h a b c).2
 
 example : ¬ ∀ a b c, Scheme.assertion.form a b c ∈ System.e.logic := fun h =>
-  proper_extensions.2.2.2 <| logic_subset_of_derives fun s hs a b c => by
+  properExtensions.2.2.2 <| logic_subset_of_derives fun s hs a b c => by
     by_cases he : System.e.includes s
     · exact .ax s he a b c
     · obtain rfl : s = .assertion := by cases s <;> simp_all [System.includes]
       exact h a b c
 
 example : System.twj.logic ⊂ System.r.logic :=
-  Frame.twj_ssubset_c.trans <| proper_extensions.1.trans <|
-    proper_extensions.2.1.trans proper_extensions.2.2
+  Frame.twj_ssubset_c.trans <| properExtensions.1.trans <|
+    properExtensions.2.1.trans properExtensions.2.2
 
 example : Function.Injective System.logic := by
-  obtain ⟨hct, hte, her⟩ := proper_extensions
+  obtain ⟨hct, hte, her⟩ := properExtensions
   have hwc := Frame.twj_ssubset_c
   have hwt := hwc.trans hct
   have hwe := hwt.trans hte
