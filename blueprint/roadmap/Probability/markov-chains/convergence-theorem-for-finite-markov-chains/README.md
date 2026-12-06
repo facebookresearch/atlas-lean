@@ -34,5 +34,6 @@
 - [Stationary law from a return cycle](stationary-law-from-a-return-cycle.md)
 - [Occupation strong law for a finite irreducible Markov chain](occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
 
-- [Bridge between finite-chain encodings](bridge-between-finite-chain-encodings.md)
+- [Stochastic matrices from finite kernels](stochastic-matrices-from-finite-kernels.md)
+- [Matrix powers of finite Markov kernels](matrix-powers-of-finite-markov-kernels.md)
 - [Harmonic vectors of a finite irreducible stochastic matrix are constant](exists-const-of-mul-vec-eq-self.md)
