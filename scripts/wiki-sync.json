@@ -47482,6 +47482,7 @@
 "Cslib.Security.AccessControl.TakeGrant.Rule": "c08b2288cb98c7a0",
 "Cslib.Security.AccessControl.TakeGrant.Rule.Yields": "b4a02ae4ac8756ed",
 "Cslib.Security.AccessControl.TakeGrant.deJure": "d8b4b255a5e64204",
+"Cslib.Security.AccessControl.TakeGrant.deJure_specification": "943cd533bc375d85",
 "Cslib.Security.AccessControl.TakeGrant.deJure_tr_iff": "b909e9b087594878",
 "Cslib.Security.AccessControl.satisfiesLatticeAccessControl_iff": "da4867df3e64e5d3",
 "Cslib.Security.DomainMachine": "9d9feebd8b87ba6a",
