@@ -20607,6 +20607,7 @@
 "Cslib.Algorithms.Lean.FloatingPoint.isFloat_sub": "7226d38b7303a7c1",
 "Cslib.Algorithms.Lean.FloatingPoint.isIndependentRoundingModel_iff": "435a6799956f6dd1",
 "Cslib.Algorithms.Lean.FloatingPoint.le_rne_of_le": "702cbdc50d9ed22d",
+"Cslib.Algorithms.Lean.FloatingPoint.probabilisticRoundingModel": "ee2479eb1f7d4fba",
 "Cslib.Algorithms.Lean.FloatingPoint.rne": "5ecbb3dfac55247c",
 "Cslib.Algorithms.Lean.FloatingPoint.rne_le_of_le": "84f3145af5e4e462",
 "Cslib.Algorithms.Lean.FloatingPoint.scaled_bounds": "123b40f8b162dcde",
