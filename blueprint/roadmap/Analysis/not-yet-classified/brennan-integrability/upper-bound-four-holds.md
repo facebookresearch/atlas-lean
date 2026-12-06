@@ -1,21 +1,13 @@
 # Upper Bound Four holds
 
-Claimed to hold (unrefereed): Repo: open, IsSimplyConnected (Mathlib: SimplyConnectedSpace, so connected), two
-distinct extended-boundary points, phi BijOn onto the disk with deriv nonzero; conclusion
-lintegral of |phi'|^p finite for 4/3<p<4. OpenAI Lean assumes open, connected, simply connected,
-nontrivial spherical boundary, DifferentiableOn, BijOn, and concludes IntegrableOn, which
-implies the finite lintegral. Endpoint equality B_Bre=4 needs failure for p>=4, given by the
-Koebe domain (Lean endpoint divergence plus the classical computation for p>4); the remaining
-rows are classical. Replayed Lean statement implies conjecture exactly, experts confirm; after
-reclassifying the four predicates as data, all nine remaining proposition targets are closed and
-hold. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): Koebe domain fails at p>=4. Source: OpenAI, "Brennan's conjecture
-and sharp inverse-square integral means" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/Brennan.json (solution module
-OAI.Analysis.IntegralMeans.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Binder, Ivrii, Prause, Smirnov, "Brennan's Conjecture and the Universal Integral Means
-Spectrum", arXiv:2610.23853 (Oct 16 2026), https://arxiv.org/abs/2610.23853. Moved from
-`OpenConjectures/Analysis/BrennanIntegrability`.
+The statement that `C67 ≤ 4`, an upper bound (`upperBoundFour`).
+
+For the Koebe function the integral diverges when `q ≥ 4`, as Bertilsson's thesis notes;
+Optimization Problems record 67a lists `4` as the conjectured endpoint.
+
+Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
+Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The
+integrability of the derivative in conformal mapping, J. London Math. Soc. (2) 18 (1978), no. 2,
+261–272, https://doi.org/10.1112/jlms/s2-18.2.261; Optimization Problems record 67a
+(`optimizationproblems/constants/67a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`),
+description and table of upper bounds.

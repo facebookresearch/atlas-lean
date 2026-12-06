@@ -1,16 +1,33 @@
 # Conjecture refuted
 
-Claimed not to hold (unrefereed): Target: exists A>0 with sum_{k=1..n} c_k^2 > A n^2 for every +-1 sequence of
-degree n. Parseval gives 2 sum c_k^2 = ||P||_4^4 - N^2 <= (||P||_inf^2 - N) N <= ((1+eta)^2-1)
-N^2 for the Lean polynomials, which is below A n^2 once eta is small and n large. Parseval with
-the replayed sup bound gives autocorrelation energy <= ((1+eta)^2-1) N^2/2, below A n^2 for
-small eta; the replayed finite-flatness theorem (p=4) gives the same conclusion independently.
-This records external mathematics; no external Lean proof was replayed or imported by this
-migration. Source: OpenAI, "Asymptotically minimal maxima of real Littlewood polynomials" (Sep
-23 2026); see also "Ultraflat real Littlewood polynomials" (Oct 5 2026),
-https://github.com/openai/math/blob/main/preprints/Asymptotically-minimal-maxima-of-real-Littlewood-polynomials-September-23-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/AsymptoticallyMinimalLittlewood.json (solution module
-OAI.Analysis.Littlewood.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv.
-Moved from `OpenConjectures/Analysis/KeoghBinaryAutocorrelationLowerBound`.
+The negation of `conjecture`, as a statement: for every `A > 0` there are `n > 0` and an integer
+sequence `a` with `a k = 1 ∨ a k = -1` for every `k ≤ n` such that
+`∑ k ∈ Finset.Icc 1 n, (autocorrelation a n k : ℝ) ^ 2 ≤ A * n ^ 2`.
+
+Jedwab (2005, abstract; quoted from the author's copy) writes that "the determination of the best
+asymptotic merit factor is an unsolved problem in complex analysis proposed by Littlewood in the
+1960s".
+
+The unrefereed preprint OpenAI, "Asymptotically minimal maxima of real Littlewood polynomials" (23
+September 2026), states in its abstract: "We prove that the minimum possible maximum modulus on the
+unit circle of a polynomial with N consecutive real coefficients in {-1, 1} is (1 + o(1))√N, as N
+tends to infinity through all integers", and: "As a consequence, the largest binary merit factor at
+length N tends to infinity through all integer lengths, disproving Turyn's conjecture" (§8,
+Corollary 8.1). The unrefereed preprint OpenAI, "Ultraflat real Littlewood polynomials" (5 October
+2026), states in its abstract: "For every ε ∈ (0,1) and every sufficiently large integer N, there is
+a polynomial of length N with coefficients in {-1, 1} whose modulus lies between (1 − ε)√N and
+(1 + ε)√N everywhere on the unit circle." The unrefereed preprint of E. H. el Abdalaoui
+(2025, p. 3), for the polynomials of its type (1), `P_n(z) = n^(-1/2) ∑_{m=1}^n ε_m z^m` with
+`ε_m = ±1`, states: "there is a positive constant d such that for any polynomial P from type (1)
+we have ‖P‖₄ ≥ (1+d)".
+
+Source: J. Jedwab, A survey of the merit factor problem for binary sequences, in Sequences and Their
+Applications – SETA 2004, Lecture Notes in Comput. Sci. 3486, Springer, 2005, 30–55,
+https://doi.org/10.1007/11423461_2; OpenAI, Asymptotically minimal maxima of real Littlewood
+polynomials, OpenAI Math Release preprint, 23 September 2026 (unrefereed),
+https://github.com/openai/math/blob/3344da59/preprints/Asymptotically-minimal-maxima-of-real-Littlewood-polynomials-September-23-2026/paper.pdf;
+OpenAI, Ultraflat real Littlewood polynomials, OpenAI Math Release preprint, 5 October 2026
+(unrefereed),
+https://github.com/openai/math/blob/3344da59/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf;
+E. H. el Abdalaoui, A generalization of Littlewood's L^α flat theorem, α > 0, arXiv:2509.04212
+(2025, unrefereed), https://arxiv.org/abs/2509.04212.

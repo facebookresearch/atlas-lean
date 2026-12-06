@@ -1,13 +1,21 @@
 # Conjecture holds
 
-Claimed to hold (unrefereed): Lean statement implies both conjuncts of the target (lower bound and simplex
-equality) directly; standard axioms; replayed. This records external mathematics; no external
-Lean proof was replayed or imported by this migration. Source: OpenAI, The Mahler Conjecture for
-General Convex Bodies (preprint, Sep 22 2026; family 087),
-https://raw.githubusercontent.com/openai/math/main/preprints/The-Mahler-Conjecture-for-General-Convex-Bodies-September-22-2026/paper.pdf;
-Published Lean statement and solution interface for NonsymmetricMahlerVolume,
-https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges/GeneralMahler.lean;
-J. Reilly, Comparator and nanoda replay of the openai/math Lean corpus (Zenodo, Oct 2026),
-https://zenodo.org/records/23505836; Post-Cutoff family tracker (read 31 Oct 2026),
-https://postcutoff.com/science/openai-math/. Moved from
-`OpenConjectures/Geometry/NonsymmetricMahlerVolume`.
+The statement that for every `n > 0` and every convex body `K` in `ℝⁿ` (`EuclideanSpace ℝ (Fin n)`)
+with nonempty interior, `(n + 1) ^ (n + 1) / (n!) ^ 2 ≤ mahlerVolume K`, and
+`mahlerVolume K = (n + 1) ^ (n + 1) / (n!) ^ 2` whenever `K` is the convex hull of the vertices of
+an `n`-simplex. Here `mahlerVolume K = volume K * ⨅ x ∈ K, volume (polarSet (K - x))`, with
+`polarSet L = {y | ∀ z ∈ L, ⟪z, y⟫_ℝ ≤ 1}`, `volume` Lebesgue measure, and values in `ℝ≥0∞`.
+
+Fradelizi, Meyer and Zvavitch (2023) describe (abstract) "the Mahler conjecture on the lower bound
+of P(K), which is still open", and state the lower bound, with equality if and only if `K` is a
+simplex, as their Conjecture 1 (arXiv v1).
+
+They also write (arXiv v1, §1) that "Mahler gave exact lower bounds for P(K) for n = 2 both in the
+general case and in the centrally symmetric case".
+
+OpenAI, The Mahler Conjecture for General Convex Bodies, OpenAI Math Release preprint
+(22 September 2026, github.com/openai/math), claims a proof; it is unrefereed.
+
+Source: M. Fradelizi, M. Meyer and A. Zvavitch, Volume product, in Harmonic Analysis and Convexity,
+De Gruyter (2023), 163–222, doi:10.1515/9783110775389-005 (abstract; Conjecture 1 and §1 read in
+arXiv:2301.06131v1).

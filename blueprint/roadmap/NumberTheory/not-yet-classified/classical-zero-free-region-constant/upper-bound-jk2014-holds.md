@@ -1,20 +1,15 @@
 # Upper Bound JK2014 holds
 
-Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
-Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
-proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
-targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
-neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
-rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
-every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
-zero with |γ| ≥ 2, iff R ≥ 2/log γ₁. At R = 2/log γ₁ the threshold at γ₁ equals 1/2, and the
-inequality is strict, so the endpoint is admissible. Hence admissibleConstants = [2/log γ₁, ∞)
-and C8 = 2/log γ₁ ≈ 0.7551. ≤ 5.68371. Source: A. Sutherland (MIT), 'RH Lean proof: verification
-files' (all checks finished, page updated 2026-11-25); five verified theorem statements quoted
-verbatim, over Mathlib definitions, https://math.mit.edu/~drew/grh/; Schoenfeld 1976 Cor. 1 as
-quoted in arXiv:2109.02249 (|π(x) − li(x)| < √x log x/(8π), x ≥ 2657, under RH),
-https://arxiv.org/abs/2109.02249; Wikipedia, Riemann hypothesis: first nontrivial zeros at
-imaginary parts ±14.135; von Koch's RH error bound,
-https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
-`OpenConjectures/NumberTheory/ClassicalZeroFreeRegionConstant`.
+The statement that `classicalZeroFreeRegionConstant ≤ 5.68371` (`upperBound_JK2014`).
+
+Jang and Kwon (2014, abstract), after recalling Kadiri's region for |Im(s)| ≥ 2, write: "In this
+paper we will show that R₀ can be taken R₀=5.68371 using Kadiri's method together with Platt's
+numerical verification of Riemann Hypothesis." Mossinghoff, Trudgian and Yang (2024;
+arXiv:2212.06867, abstract) show "that the zeta-function has no zeros in the region
+σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
+
+Source: W.-J. Jang and S.-H. Kwon, A note on Kadiri's explicit zero free region for Riemann zeta
+function, J. Korean Math. Soc. 51 (2014), no. 6, 1291–1304,
+https://doi.org/10.4134/JKMS.2014.51.6.1291, abstract; M. J. Mossinghoff, T. S. Trudgian and A.
+Yang, Explicit zero-free regions for the Riemann zeta-function, Res. Number Theory 10 (2024), no. 1,
+paper no. 11, https://doi.org/10.1007/s40993-023-00498-y.

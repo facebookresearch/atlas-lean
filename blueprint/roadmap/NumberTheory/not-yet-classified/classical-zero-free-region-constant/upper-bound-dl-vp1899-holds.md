@@ -1,20 +1,17 @@
 # Upper Bound dl VP1899 holds
 
-Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
-Dirichlet GRH together with the published implications cited in the resolution evidence. All 17
-proposition targets, including the 9 historical upper-bound rows and the 3 conditional-input
-targets. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. This target is claimed to hold (unrefereed): Under RH every zero with Im ≠ 0 has Re = 1/2 (such s is
-neither −2(n+1) nor 1). Let γ₁ = 14.1347… be the lowest positive ordinate (on the line;
-rigorously located by the verification up to height 3·10^12). Zeros are conjugate-symmetric, so
-every zero with |Im| ≥ 2 has |Im| ≥ γ₁. For R > 0, R is admissible iff R·log|γ| ≥ 2 at every
-zero with |γ| ≥ 2, iff R ≥ 2/log γ₁. At R = 2/log γ₁ the threshold at γ₁ equals 1/2, and the
-inequality is strict, so the endpoint is admissible. Hence admissibleConstants = [2/log γ₁, ∞)
-and C8 = 2/log γ₁ ≈ 0.7551. 0.7551 ≤ 34.82. Source: A. Sutherland (MIT), 'RH Lean proof:
-verification files' (all checks finished, page updated 2026-11-25); five verified theorem
-statements quoted verbatim, over Mathlib definitions, https://math.mit.edu/~drew/grh/;
-Schoenfeld 1976 Cor. 1 as quoted in arXiv:2109.02249 (|π(x) − li(x)| < √x log x/(8π), x ≥ 2657,
-under RH), https://arxiv.org/abs/2109.02249; Wikipedia, Riemann hypothesis: first nontrivial
-zeros at imaginary parts ±14.135; von Koch's RH error bound,
-https://en.wikipedia.org/wiki/Riemann_hypothesis. Moved from
-`OpenConjectures/NumberTheory/ClassicalZeroFreeRegionConstant`.
+The statement that `classicalZeroFreeRegionConstant ≤ 34.82` (`upperBound_dlVP1899`).
+
+Mossinghoff and Trudgian (2015, §1) write that "de la Vallée Poussin established in 1899 that
+ζ(s) ≠ 0 in a region of the form σ > 1 − 1/(R₀ log|t|), where R₀ is a particular constant and |t| is
+sufficiently large", and list his value as R₀ = 30.4679 (Table 1). Mossinghoff, Trudgian and Yang
+(2024; arXiv:2212.06867, abstract) show "that the zeta-function has no zeros in the region
+σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
+
+Source: C. J. de la Vallée Poussin, Sur la fonction ζ(s) de Riemann et le nombre des nombres
+premiers inférieurs à une limite donnée, Mém. Couronnés Acad. Roy. Belgique 59 (1899), 1–74; M. J.
+Mossinghoff and T. S. Trudgian, Nonnegative trigonometric polynomials and a zero-free region for the
+Riemann zeta-function, J. Number Theory 157 (2015), 329–349,
+https://doi.org/10.1016/j.jnt.2015.05.010, §1 and Table 1 (quoted from arXiv:1410.3926); M. J.
+Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riemann zeta-function,
+Res. Number Theory 10 (2024), no. 1, paper no. 11, https://doi.org/10.1007/s40993-023-00498-y.

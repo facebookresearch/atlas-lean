@@ -1,9 +1,7 @@
 # Conjecture holds
 
-Claimed to hold (unrefereed): Yes (confirmed by M. Trombetti). Kourovka Notebook v50 (2 Nov 2026), Problem 5.38
-marked solved: see note; entry status dated 2026-10-20 cites the v48 (6 Oct) revision. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
+Whether $A \times B$ is Hopfian whenever $A$ and $B$ are finitely generated soluble Hopfian groups is posed in the Kourovka Notebook, arXiv:1401.0300v50, Problem 5.38 (P. M. Neumann), which marks it solved and reports “Yes, it is”, an AI solution by Achyuth Jayadevan confirmed by M. Trombetti (preprint, 2026; unrefereed).
 
 ## Sources
 
-- The Kourovka Notebook, 21st edition, arXiv:1401.0300v50 (2 November 2026), https://arxiv.org/abs/1401.0300v50. Moved from `OpenConjectures/GroupTheory/Kourovka5Problem38`.
+- The Kourovka Notebook, 21st edition, arXiv:1401.0300v50 (2 November 2026), https://arxiv.org/abs/1401.0300v50.
