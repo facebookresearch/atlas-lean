@@ -18,4 +18,3 @@ Given a network of signed and unsigned causal edges and a list of up- and down-r
 - [Free Blocks](free-blocks.md)
 - [Enumerate Tables](enumerate-tables.md)
 - [Enumeration Spec](enumeration-spec.md)
-- [Enumeration Work](enumeration-work.md)
