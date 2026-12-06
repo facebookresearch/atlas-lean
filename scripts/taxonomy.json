@@ -22857,6 +22857,7 @@
   "WantedExt/Biology/KestenStigumMaxLikelihoodWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
   "WantedExt/Biology/LooplessFluxWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Thermodynamic loop law in constraint-based models", "folder": "thermodynamic-loop-law-in-constraint-based-models"},
+  "WantedExt/Biology/MarkovPathIntegralHyperbolicWanted": {"to": "Biology/coalescent-theory/site-frequency-spectrum", "title": "Site frequency spectrum under variable population size"},
   "WantedExt/Biology/MashMixturePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/MinimalSelectiveConcentrationWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/MixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
