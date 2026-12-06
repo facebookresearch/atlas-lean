@@ -507,20 +507,28 @@ theorem isPullback_projectiveSchemeMap :
     · exact W.isPushout_awayY S
     · exact W.isPushout_awayZ S
 
+/-- For a Weierstrass curve `W` over a commutative ring `R`, a commutative `R`-algebra `S` and
+`i : Fin 3`: the chart `D₊(x_i) → Proj S_{W_S}` followed by `projectiveSchemeMap` is `Spec` of
+`Away.congr`, then `Spec` of `Away.map` for `S_W → S_{W_S}`, then the chart `D₊(x_i) → Proj S_W`. -/
+private theorem awayι_projectiveSchemeMap (i : Fin 3) :
+    Proj.awayι (W.baseChange S).projectiveGrading ((W.baseChange S).projectiveCoordinate i)
+      ((W.baseChange S).projectiveCoordinate_mem i) Nat.one_pos ≫ W.projectiveSchemeMap S =
+      Spec.map (CommRingCat.ofHom
+        (Away.congr _ (W.projectiveGradingMap_projectiveCoordinate S i)).toRingHom) ≫
+      Spec.map (CommRingCat.ofHom
+        (Away.map (W.projectiveGradingMap S) (W.projectiveCoordinate i))) ≫
+      Proj.awayι W.projectiveGrading (W.projectiveCoordinate i) (W.projectiveCoordinate_mem i)
+        Nat.one_pos := by
+  rw [Proj.awayι_congr _ (W.projectiveGradingMap_projectiveCoordinate S i)
+      ((W.projectiveGradingMap S).map_mem (W.projectiveCoordinate_mem i)) Nat.one_pos,
+    Category.assoc, projectiveSchemeMap, Proj.awayι_comp_map]
+
 /-- **Base change and the affine chart.** The affine chart of `W_S` followed by
 `projectiveSchemeMap` equals `Spec (A_W → A_{W_S})` followed by the affine chart of `W`. -/
 theorem affineChart_projectiveSchemeMap :
     (W.baseChange S).affineChart ≫ W.projectiveSchemeMap S =
       Spec.map (CommRingCat.ofHom (W.affineCoordinateRingMap S)) ≫ W.affineChart := by
-  have h := W.projectiveGradingMap_projectiveCoordinate S 2
-  rw [affineChart, affineChart, Category.assoc,
-    show Proj.awayι (W.baseChange S).projectiveGrading ((W.baseChange S).projectiveCoordinate 2)
-      (W.baseChange S).projectiveCoordinate_two_mem one_pos = _ from
-      Proj.awayι_congr _ h ((W.projectiveGradingMap S).map_mem W.projectiveCoordinate_two_mem)
-        one_pos,
-    Category.assoc, projectiveSchemeMap,
-    Proj.awayι_comp_map _ _ one_pos _ W.projectiveCoordinate_two_mem, ← Spec.map_comp_assoc,
-    ← Spec.map_comp_assoc, ← Spec.map_comp_assoc]
+  simp only [affineChart, Category.assoc, awayι_projectiveSchemeMap, ← Spec.map_comp_assoc]
   refine congrArg (· ≫ _) (congrArg Spec.map ?_)
   ext x
   exact W.awayZRingEquiv_congr_map S x
@@ -538,21 +546,11 @@ theorem evalAtInfinity_coordinateRingAtInfinityMap (b : W.CoordinateRingAtInfini
 theorem zeroSection_projectiveSchemeMap :
     (W.baseChange S).zeroSection ≫ W.projectiveSchemeMap S =
       Spec.map (CommRingCat.ofHom (algebraMap R S)) ≫ W.zeroSection := by
-  have h := W.projectiveGradingMap_projectiveCoordinate S 1
-  rw [zeroSection, zeroSection, chartAtInfinity, chartAtInfinity, Category.assoc, Category.assoc,
-    show Proj.awayι (W.baseChange S).projectiveGrading ((W.baseChange S).projectiveCoordinate 1)
-      ((W.baseChange S).projectiveCoordinate_mem 1) Nat.one_pos = _ from
-      Proj.awayι_congr _ h ((W.projectiveGradingMap S).map_mem (W.projectiveCoordinate_mem 1))
-        Nat.one_pos,
-    Category.assoc, projectiveSchemeMap,
-    Proj.awayι_comp_map _ _ Nat.one_pos _ (W.projectiveCoordinate_mem 1)]
-  simp only [← Spec.map_comp_assoc]
+  simp only [zeroSection, chartAtInfinity, Category.assoc, awayι_projectiveSchemeMap,
+    ← Spec.map_comp_assoc]
   refine congrArg (· ≫ _) (congrArg Spec.map ?_)
   ext x
-  change (W.baseChange S).evalAtInfinity ((W.baseChange S).awayYRingEquiv (Away.congr _ h
-    (Away.map (W.projectiveGradingMap S) (W.projectiveCoordinate 1) x))) = _
-  rw [awayYRingEquiv_congr_map, evalAtInfinity_coordinateRingAtInfinityMap]
-  rfl
+  simp [awayYRingEquiv_congr_map, evalAtInfinity_coordinateRingAtInfinityMap]
 
 /-- **The base change isomorphism.** For a Weierstrass curve `W` over `R` and an `R`-algebra `S`,
 the isomorphism `Proj S_{W_S} ≅ Proj S_W ×_{Spec R} Spec S` given by `projectiveSchemeMap` and the
