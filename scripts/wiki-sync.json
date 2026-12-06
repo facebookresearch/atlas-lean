@@ -164962,6 +164962,7 @@
 "WantedExt.Analysis.LinearQuadraticInfiniteHorizonWanted.continuous_lqr_infinite_horizon": "17e7a87ade6e671c",
 "WantedExt.Analysis.Optimization.BarzilaiBorweinWanted.raydan_tendsto_gradient": "081f545d362c63c5",
 "WantedExt.Analysis.Optimization.FletcherReevesWanted.fletcherReeves_liminf_norm_gradient": "cf58a7d1cfa41a88",
+"WantedExt.Analysis.SchauderTychonoffWanted.schauder_tychonoff_fixedPoint": "9b590e8344d9c592",
 "WantedExt.Analysis.SpectralProjectorsWanted.spectral_projectors": "649dd2849ea19316",
 "WantedExt.Biology.AhoTreeCharacterizationWanted.Explains": "6c0cdb64bb13266e",
 "WantedExt.Biology.AhoTreeCharacterizationWanted.IsBestMatchGraph": "91d46f48374936b5",
