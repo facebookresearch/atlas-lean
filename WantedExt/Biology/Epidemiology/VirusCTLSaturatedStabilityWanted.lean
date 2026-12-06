@@ -79,8 +79,8 @@ structure Admissible {m n : ℕ} (P : Params m n) : Prop where
   sigma_pos : ∀ j, 0 < P.σ j
   rho_pos : ∀ j, 0 < P.ρ j
 
-/-- The vector field of the rescaled model on `(x, y, Z)` (Browne and Smith 2018, system (2)):
-`ẋ = 1 - x - x ∑ᵢ Rᵢ yᵢ`, `ẏᵢ = γᵢ yᵢ (Rᵢ x - 1 - ∑ⱼ aᵢⱼ Zⱼ)` and
+/-- The vector field of the rescaled model on `(x, y, Z)` (Browne and Smith 2018,
+system (2), numbered as in arXiv:1705.01188v2): `ẋ = 1 - x - x ∑ᵢ Rᵢ yᵢ`, `ẏᵢ = γᵢ yᵢ (Rᵢ x - 1 - ∑ⱼ aᵢⱼ Zⱼ)` and
 `Żⱼ = (σⱼ / ρⱼ) Zⱼ (∑ᵢ aᵢⱼ yᵢ - ρⱼ)`. -/
 noncomputable def field {m n : ℕ} (P : Params m n) (s : State m n) :
     State m n :=
@@ -92,8 +92,8 @@ noncomputable def field {m n : ℕ} (P : Params m n) (s : State m n) :
 def IsEquilibrium {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
   P.field e = 0
 
-/-- Saturation (Browne and Smith 2018, Section 3): no missing population can invade `e`, that is,
-`Rᵢ x* - 1 - ∑_{j ∈ Ω_z} aᵢⱼ Zⱼ* ≤ 0` for every `i ∉ Ω_y` and
+/-- Saturation (Browne and Smith 2018, Section 3, numbered as in arXiv:1705.01188v2): no missing
+population can invade `e`, that is, `Rᵢ x* - 1 - ∑_{j ∈ Ω_z} aᵢⱼ Zⱼ* ≤ 0` for every `i ∉ Ω_y` and
 `∑_{i ∈ Ω_y} aᵢⱼ yᵢ* - ρⱼ ≤ 0` for every `j ∉ Ω_z`, where `Ω_y`, `Ω_z` are the positive
 viral and immune components of `e = (x*, y*, Z*)`. -/
 def Saturated {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
@@ -102,8 +102,8 @@ def Saturated {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
   ∧ (∀ j : Fin n, j ∉ suppZ e →
     ∑ i ∈ suppY e, P.a i j * e.2.1 i - P.ρ j ≤ 0)
 
-/-- Strict saturation (Browne and Smith 2018, Section 3): the saturation inequalities hold strictly,
-`Rᵢ x* - 1 - ∑_{j ∈ Ω_z} aᵢⱼ Zⱼ* < 0` for every `i ∉ Ω_y` and
+/-- Strict saturation (Browne and Smith 2018, Section 3, numbered as in arXiv:1705.01188v2): the
+saturation inequalities hold strictly, `Rᵢ x* - 1 - ∑_{j ∈ Ω_z} aᵢⱼ Zⱼ* < 0` for every `i ∉ Ω_y` and
 `∑_{i ∈ Ω_y} aᵢⱼ yᵢ* - ρⱼ < 0` for every `j ∉ Ω_z`. -/
 def StrictSaturated {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
   (∀ i : Fin m, i ∉ suppY e →
