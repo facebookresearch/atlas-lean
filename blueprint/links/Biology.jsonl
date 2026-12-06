@@ -3235,7 +3235,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/README.md"}], "id": "af_0eef5f137adf3f322f473f2f"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-growth/README.md"}], "id": "af_f9e43188de495678b95f9e62"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-growth/batch-culture-growth-phases.md"}], "id": "af_553fd75c14dd448a56a457cf", "extensions": {"org.autoform": {"not_ready": true}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-growth/generation-time.md"}], "id": "af_b78614071ad6fdfbcc8b452a", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-growth/generation-time.md"}], "id": "af_b78614071ad6fdfbcc8b452a", "object": [{"location": {"declaration": "WantedExt.Biology.GenerationTimeWanted.exponential_growth_generation_time"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-growth/specific-growth-rate-and-generation-time.md"}], "id": "af_76976a10036c837c53f3152c", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/not-yet-classified/README.md"}], "id": "af_6be742c72ef59984b6624277"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/not-yet-classified/crooks-fluctuation-theorem/README.md"}], "id": "af_475d0fbc1842c69bd940870e", "extensions": {"org.autoform": {"navigation": "module"}}}

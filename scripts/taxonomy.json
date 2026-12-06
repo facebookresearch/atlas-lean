@@ -22886,6 +22886,7 @@
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/GammaGompertzMakehamWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/GeneralizedMatrixDecompositionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Generalized matrix decomposition biplot"},
+  "WantedExt/Biology/GenerationTimeWanted": {"to": "Biology/microbiology", "title": "Microbial growth"},
   "WantedExt/Biology/GenotypeCovarianceEigenstructureWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
   "WantedExt/Biology/GravityInvasionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/GreensFunctionRatiosWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
