@@ -166998,6 +166998,7 @@
 "WantedExt.Biology.PopulationGenetics.StructuredSweepFixationWanted.founderSolution_extremal": "5c106842aec30bcf",
 "WantedExt.Biology.PopulationGenetics.StructuredSweepFixationWanted.moment_duality": "ff955e4cc33a6390",
 "WantedExt.Biology.PopulationGenetics.YuleImmigrationWanted.hasLaw_observableCount": "4dfdf1c00d00a153",
+"WantedExt.Biology.PopulationSizeRescalingWanted.scaledParameters_populationSizeRescaling": "8579910074fb1342",
 "WantedExt.Biology.PrincipalMinorTuringWanted.neg_one_pow_mul_det_sub_smul_diagonal_pos": "f5c09737a55993b8",
 "WantedExt.Biology.PrionCompetitiveExclusionWanted.IsGloballyAsymptoticallyStable": "1d132752aecc9b88",
 "WantedExt.Biology.PrionCompetitiveExclusionWanted.IsLyapunovStable": "2faaea556cd14aee",
