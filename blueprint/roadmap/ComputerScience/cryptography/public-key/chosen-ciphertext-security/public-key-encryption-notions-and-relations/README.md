@@ -2,6 +2,9 @@
 
 - [Bitwise encryption of multi-bit messages from single-bit CPA security](bitwise-encryption-multi-bit-cpa.md)
 - [Circular (key-dependent message) security](circular-security.md)
+- [Scheme](scheme.md)
+- [Adversary](adversary.md)
+- [Valid](valid.md)
 - [Functional encryption and its semantic security](functional-encryption.md)
 - [Identity-based encryption and its security notions](identity-based-encryption.md)
 - [CCA-secure key encapsulation from CCA-secure public-key encryption](kem-from-pke-cca.md)
