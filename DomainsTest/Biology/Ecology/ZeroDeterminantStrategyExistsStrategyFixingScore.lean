@@ -25,6 +25,7 @@ nondegeneracy witness gives strategies with nonzero Press–Dyson determinant.
 namespace DomainsTest.Biology.Ecology.ZeroDeterminantStrategyExistsStrategyFixingScore
 
 open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+open Domains.Biology.Ecology.ZeroDeterminantStrategyExistsStrategyFixingScore
 
 example : ∃ p : Fin 4 → ℝ, IsStrategy p ∧ ∀ q : Fin 4 → ℝ, IsStrategy q →
     ∀ v : Fin 4 → ℝ, IsStationary (markovMatrix p q) v → v ⬝ᵥ payoffY 3 0 5 1 = 2 := by
