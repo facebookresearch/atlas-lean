@@ -6,9 +6,7 @@
 
 When absorption is slow relative to the observation window, the quasi-stationary behavior is the subject of [Poisson limit of absolute-concentration-robust species](poisson-limit-of-absolute-concentration-robust-species.md).
 
-## Expansion
-
-Proof prerequisites:
+## Informally uses
 
 - [Stochastic networks with absolute concentration robustness extinguish non-terminal complexes](../stochastic-acr-networks-extinguish-non-terminal-complexes.md)
 
@@ -18,4 +16,4 @@ Since $y_2 \le y_1$ componentwise, $y_1$ is dominated by $y_2$ in the source's s
 
 ## Sources
 
-- David F. Anderson, Germán A. Enciso and Matthew D. Johnston, "Stochastic analysis of biochemical reaction networks with absolute concentration robustness", *Journal of The Royal Society Interface* 11 (2014), 20130943, <https://doi.org/10.1098/rsif.2013.0943>. Preprint version: arXiv:1310.3761 (2013), Section 2 (activation/deactivation example), Theorems 1–2 (Section 3) and Section 4 (absorption times and quasi-stationary distributions), <https://doi.org/10.48550/arXiv.1310.3761>.
+- David F. Anderson, Germán A. Enciso and Matthew D. Johnston, "Stochastic analysis of biochemical reaction networks with absolute concentration robustness", *Journal of The Royal Society Interface* 11 (2014), 20130943, <https://doi.org/10.1098/rsif.2013.0943>, Section 3.1, Theorem 2 and the absorption statement that follows it (preprint arXiv:1310.3761, <https://doi.org/10.48550/arXiv.1310.3761>).
