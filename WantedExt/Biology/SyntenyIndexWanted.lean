@@ -31,7 +31,8 @@ open MeasureTheory ProbabilityTheory Real
 open scoped BigOperators
 
 /-- Null-model singular probability `p = |G₁ △ G₂| / (2n)` for common genome size `n`
-and symmetric-difference size `s`. With `s ≤ 2n` this lies in `[0, 1]`. -/
+and symmetric-difference size `s`. With `s ≤ 2n` this lies in `[0, 1]`
+(`unitInterval.div_mem`). -/
 noncomputable def singularProb (s n : ℕ) : ℝ := (s : ℝ) / (2 * (n : ℝ))
 
 /-- Synteny index of the null model: `SI = 2k - ∑ Zᵢ`, where each `Zᵢ` marks the `i`-th
@@ -40,8 +41,7 @@ of the `2k` neighbours of `g` in `G₁` as singular (`1`) or not (`0`). For Bern
 def syntenyIndex (k : ℕ) {Ω : Type*} (Z : Fin (2 * k) → Ω → ℝ) (ω : Ω) : ℝ :=
   2 * (k : ℝ) - ∑ i, Z i ω
 
-/-- Low-synteny significance threshold `k/n ⬝ (2n - s) - √(-k ⬝ log δ)`. For `n ≠ 0` this
-equals `2k(1-p) - √(-k log δ)` with `p = singularProb s n`. -/
+/-- Low-synteny significance threshold `(k/n)(2n - s) - √(-k log δ)`. -/
 noncomputable def lowThreshold (k n s : ℕ) (δ : ℝ) : ℝ :=
   ((k : ℝ) / (n : ℝ)) * (2 * (n : ℝ) - (s : ℝ)) - Real.sqrt (-(k : ℝ) * Real.log δ)
 
@@ -58,12 +58,13 @@ exponentially as `SI` decreases: at deficit `a > 0` below the null mean, i.e.
 `Pr(SI < 2k(1-p) - a) ≤ exp(-a²/k)`, strictly decreasing in `a`.
 
 The `Zᵢ ∈ [0, 1]` and mean-`p` hypotheses generalize the source Bernoulli indicators;
-`2k < n` renders the `k ≪ n` circular-genome distinctness of the `2k` neighbours, and
-`s ≤ 2n` the shared-size bound giving `p ∈ [0, 1]`.
+`k ≥ 1` and `n ≥ 1` make `exp(-a²/k)` and `p` well defined; `2k < n` renders the `k ≪ n`
+circular-genome distinctness of the `2k` neighbours, and `s ≤ 2n` the shared-size bound giving
+`p ∈ [0, 1]`.
 
 Source: G. Sevillya, O. Adato, S. Snir, "Detecting horizontal gene transfer:
 a probabilistic approach", BMC Genomics 21(Suppl 1) (2020) 106, Definitions and methods,
-Lemma 1 (Eqs (1)–(5)), Corollaries 1–2 (Eq (6)) and Observation 2,
+Lemma 1 (Eqs (1)–(5)) and Corollaries 1–2 (Eq (6)),
 https://doi.org/10.1186/s12864-019-6395-5. -/
 public theorem_wanted synteny_lowTail_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (k n s : ℕ) (δ : ℝ) (Z : Fin (2 * k) → Ω → ℝ)
