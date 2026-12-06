@@ -103,7 +103,7 @@ theorem antisymmetrization_scaledCoefficientFormHomologyMap
 The polynomial exterior comparison gives an isomorphism from degree-`n` Hochschild homology to
 the coefficient-form module. When `n!` is invertible, its forward map is the inverse-
 factorial-scaled form projection. -/
-def scaledCoefficientFormHomologyIso :
+def polynomialCoefficientFormHomologyIso :
     (Symmetric.chainComplex k A M).homology n ≅ ModuleCat.of k (M ⊗[A] (⋀[A]^n Ω)) :=
   (symmetricHochschildDifferentialFormEquiv k σ M n).toModuleIso
 
@@ -111,8 +111,8 @@ def scaledCoefficientFormHomologyIso :
 
 With `(n! : k)` invertible, the forward isomorphism map is the scaled coefficient-form
 homology projection. -/
-theorem scaledCoefficientFormHomologyIso_hom :
-    (scaledCoefficientFormHomologyIso k σ M n).hom.hom =
+theorem polynomialCoefficientFormHomologyIso_hom_eq_scaledProjection :
+    (polynomialCoefficientFormHomologyIso k σ M n).hom.hom =
       scaledCoefficientFormHomologyMap k σ M n := by
   exact (scaledCoefficientFormHomologyMap_eq_inverse k σ M n).symm
 
@@ -121,8 +121,8 @@ omit [Invertible (n.factorial : k)] in
 
 The inverse isomorphism map is polynomial signed antisymmetrization. This inverse description
 is stated without a factorial-invertibility hypothesis. -/
-theorem scaledCoefficientFormHomologyIso_inv :
-    (scaledCoefficientFormHomologyIso k σ M n).inv.hom =
+theorem polynomialCoefficientFormHomologyIso_inv :
+    (polynomialCoefficientFormHomologyIso k σ M n).inv.hom =
       polynomialAntisymmetrizationHomology k σ M n :=
   polynomialAntisymmetrizationHomologyEquiv_toLinearMap k σ M n
 

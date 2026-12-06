@@ -320,20 +320,13 @@ def coefficientDecomposableShuffleDegreeZeroIso :
   ((coefficientDecomposableShuffleRelations k A M 0).quotEquivOfEqBot
     (coefficientDecomposableShuffleRelations_zero k A M)).toModuleIso
 
-/-- The chain complex of the decomposable coefficient quotient.
-
-This is the proper both-positive shuffle quotient complex, with its coefficient tensor terms
-and induced Hochschild differential. -/
-abbrev coefficientDecomposableShuffleComplex : ChainComplex (ModuleCat.{max u v w} k) ℕ :=
-  positiveQuotient k A M
-
 /-- Boundary compatibility of decomposable quotient representatives.
 
 The quotient comparison takes the boundary of the class of `x` in degree `n+1` to the class of
 the Hochschild boundary of `x` in degree `n`. -/
 theorem coefficientDecomposableShuffleQuotientIso_boundary (n : ℕ)
     (x : M ⊗[k] TensorPower k (n + 1) A) :
-    ((coefficientDecomposableShuffleComplex k A M).d (n + 1) n).hom
+    ((positiveQuotient k A M).d (n + 1) n).hom
       ((coefficientDecomposableShuffleQuotientIso k A M (n + 1)).hom.hom
         ((coefficientDecomposableShuffleRelations k A M (n + 1)).mkQ x)) =
     (coefficientDecomposableShuffleQuotientIso k A M n).hom.hom

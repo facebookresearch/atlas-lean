@@ -10,7 +10,7 @@ module
 public import MathlibExt.Algebra.Homology.Hochschild.PolynomialFormProjectionInverse
 public import MathlibExt.Algebra.Homology.Hochschild.NormalizedDifferentialFormProjection
 public import MathlibExt.Algebra.Homology.Hochschild.NormalizedEulerianHodge
-public import MathlibExt.Algebra.Homology.Hochschild.AugmentedAlgebraFunctor
+public import MathlibExt.Algebra.Homology.Hochschild.AugmentedHochschildCoefficients
 public import Mathlib.RingTheory.Kaehler.Polynomial
 public import Mathlib.LinearAlgebra.Determinant
 public meta import Mathlib.Tactic.FinCases
@@ -29,6 +29,10 @@ to `4` and `2` through the coefficient-naturality square.
 The normalized antisymmetric tensor lies in weight two and is killed by weight one. A genuine
 unit degeneracy normalizes to zero. Squaring the first variable gives a separate nonidentity
 algebra-map square, evaluated in the same coefficient and form coordinates.
+
+The regular-coefficient case uses `AugmentedCoefficients.functor ℚ B B`. For an augmentation
+`ε : P → B`, the algebra `P` acts on `B` on the left by `ε(p) * b` and on the right by
+`b * ε(p)`.
 -/
 
 @[expose] public section
@@ -326,11 +330,11 @@ example : formDetector (squareForms ω) = 2 ∧
     (coefficientDifferentialFormChainMap_algebra ℚ squareX LinearMap.id square_compatible).symm⟩
 
 /-- The same nonidentity polynomial map acts on the actual regular-target augmented complex. -/
-example : ((AugmentedAlgebra.map ℚ B squareOver).f 2).hom
+example : (((AugmentedCoefficients.functor ℚ B B).map squareOver).f 2).hom
     ((1 : B) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ MvPolynomial.X) =
       (1 : B) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
         (fun i : Fin 2 => if i = 0 then MvPolynomial.X 0 ^ 2 else MvPolynomial.X i) := by
-  have h := AugmentedAlgebra.map_tprod ℚ B squareOver 2 1 MvPolynomial.X
+  have h := AugmentedCoefficients.map_tprod ℚ B B squareOver 2 1 MvPolynomial.X
   have hx : (fun i : Fin 2 => squareOver.left.hom (MvPolynomial.X i)) =
       (fun i => if i = 0 then MvPolynomial.X 0 ^ 2 else MvPolynomial.X i) := by
     funext i

@@ -26,10 +26,11 @@ sends `m ⊗ (b ⊗ dp)` to `(b • m) ⊗ dp`, retaining the specified carrier 
 coefficient cotangent target.
 
 The comparison is natural in algebra maps over `B` and identifies their simplicial coefficient
-cotangent diagrams. For the polynomial resolution of `B`, additive normalization identifies
-this diagram with the ground restriction of `M ⊗[B] L_{B/k}`. The Dold–Kan comparison gives a
-homotopy equivalence with its alternating-face complex, and scalar restriction identifies its
-homology with the ground module underlying André–Quillen homology.
+cotangent diagrams. For the polynomial resolution of `B`, the normalized Moore chain complex
+of this diagram is isomorphic to the ground restriction of `M ⊗[B] L_{B/k}`. The Dold–Kan
+comparison gives a homotopy equivalence between this chain complex and the diagram's
+alternating-face complex. Scalar restriction identifies homology of the ground complex with
+the ground module underlying André–Quillen homology `D_n(B/k; M)`.
 -/
 
 @[expose] public section
