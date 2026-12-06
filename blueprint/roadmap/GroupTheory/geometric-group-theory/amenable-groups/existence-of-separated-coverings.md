@@ -12,11 +12,13 @@ $$
 
 Enumerate $G$ and greedily retain an element whenever its translate of $E$ is disjoint from all translates retained earlier. Every element is either retained or rejected because its translate meets a retained translate. Thus for every $g\in G$ some $t\in T$ satisfies $gE\cap tE\ne\varnothing$. Writing $ge=tf$ with $e,f\in E$ gives $g=tfe^{-1}\in tEE^{-1}$. The disjointness is preserved at every stage. A finite enumeration gives the same construction for finite groups.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [$E$-tilings of groups](separated-covering-sets.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond a countable enumeration and the greedy construction above.
 
