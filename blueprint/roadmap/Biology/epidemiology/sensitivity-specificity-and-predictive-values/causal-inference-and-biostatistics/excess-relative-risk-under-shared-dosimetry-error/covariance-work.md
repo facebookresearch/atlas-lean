@@ -1,5 +1,4 @@
 # Covariance Work
 
-Arithmetic work for covariance of `k` samples with `p` coordinates: sum and divide
-for each mean, center each entry, form each centered dot product, then scale each entry.
-The reciprocal of `k - 1` is computed once.
+The arithmetic work $2 + p(2k + 1) + p^2(2k + 1)$ of the unbiased sample covariance of $k$
+samples with $p$ coordinates.
