@@ -10,7 +10,11 @@ $$V^r(a_n : n \ge 1) = \sup \left\{ \left( \sum_{j=1}^J |a_{n_j} - a_{n_{j-1}}|^
 
 2. **$\lambda$-jump counting function:** For any real threshold $\lambda > 0$, the $\lambda$-jump count $N_\lambda(a_n : n \ge 1) \in \mathbb{N} \cup \{\infty\}$ is the supremum of all integers $J \ge 0$ for which there exist indices $1 \le n_0 < n_1 < \dots < n_J$ satisfying $|a_{n_j} - a_{n_{j-1}}| > \lambda$ for every $1 \le j \le J$.
 
-Elementary inequalities connect the two notions: $\lambda N_\lambda(a_n)^{1/r} \le V^r(a_n)$ for all $\lambda > 0$ and $r \ge 1$. Moreover, if $N_\lambda(a_n : n \ge 1) < \infty$ for every $\lambda > 0$ (in particular, if $V^r(a_n : n \ge 1) < \infty$ for some $r < \infty$), then $(a_n)_{n \ge 1}$ is a Cauchy sequence in $\mathbb{C}$ and hence converges.
+Elementary inequalities connect the two notions: $\lambda N_\lambda(a_n)^{1/r} \le V^r(a_n)$ for all $\lambda > 0$ and $r \ge 1$. If $V^r(a_n : n \ge 1) < \infty$ for some $r < \infty$, then $(a_n)_{n \ge 1}$ converges.
+
+## Remarks
+
+Derived here, and not stated by the cited sources: if $N_\lambda(a_n : n \ge 1) < \infty$ for every $\lambda > 0$, then $(a_n)_{n \ge 1}$ is a Cauchy sequence, since a sequence that is not Cauchy has, for some $\lambda > 0$, infinitely many disjoint pairs of indices whose values differ by more than $\lambda$.
 
 ## Depends on
 

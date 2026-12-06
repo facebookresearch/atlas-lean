@@ -16,6 +16,7 @@ The identical transference holds for $r$-variational and $\lambda$-jump function
 
 ## Depends on
 
+- [$r$-variation seminorm and $\lambda$-jump counting function](r-variation-and-lambda-jump-seminorms.md)
 - [Polynomial ergodic averages](../polynomial-ergodic-average.md)
 
 ## Proof depends on

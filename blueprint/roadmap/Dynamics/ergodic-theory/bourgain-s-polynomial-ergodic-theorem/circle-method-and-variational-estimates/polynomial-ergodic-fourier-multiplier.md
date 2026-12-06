@@ -14,7 +14,6 @@ the operator $\widetilde{A}_N^P$ acts as multiplication on the frequency side:
 
 $$\widehat{\widetilde{A}_N^P g}(\theta) = m_N^P(\theta) \widehat{g}(\theta), \qquad m_N^P(\theta) = \frac{1}{N} \sum_{n=0}^{N-1} e^{2\pi i P(n) \theta}.$$
 
-The trigonometric polynomial $m_N^P : \mathbb{T} \to \mathbb{C}$ satisfies $|m_N^P(\theta)| \le 1$ everywhere and $m_N^P(0) = 1$, linking discrete ergodic averages directly to the Hardy–Littlewood circle method.
 
 ## Depends on
 
@@ -25,6 +24,8 @@ None.
 None.
 
 ## Remarks
+
+Immediate from the definition, and not stated by the cited source: the trigonometric polynomial $m_N^P$ satisfies $|m_N^P(\theta)| \le 1$ everywhere and $m_N^P(0) = 1$, as an average of $N$ unimodular terms that all equal $1$ at $\theta = 0$.
 
 For nonnegative polynomial sequences $P(\mathbb{N}) \subseteq \mathbb{N}$, this operator specializes [Polynomial ergodic averages](../polynomial-ergodic-average.md) to the shift on $\mathbb{Z}$.
 
