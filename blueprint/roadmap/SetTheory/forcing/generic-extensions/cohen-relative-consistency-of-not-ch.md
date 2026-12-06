@@ -17,7 +17,7 @@ relativized to $M[G]$, give a contradiction in that consistent theory. This is t
 ## Depends on
 
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
-- [CH and GCH as sentences of the language of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
+- [The continuum hypothesis as a sentence of the language of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
 - [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
 
 ## Proof depends on
@@ -26,7 +26,7 @@ relativized to $M[G]$, give a contradiction in that consistent theory. This is t
 - [Rasiowa–Sikorski lemma](../../../Order/lattices-boolean-algebras/rasiowa-sikorski-lemma.md)
 - [Relativizing derivations to a nonempty class](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativizing-derivations.md)
 - [The generic model theorem](generic-model-theorem.md)
-- [Adding ℵ₂ Cohen reals violates CH](cohen-reals-violate-ch.md)
+- [Adding at least ℵ₂ Cohen reals violates CH in the extension](cohen-reals-violate-ch.md)
 
 ## Sources
 
