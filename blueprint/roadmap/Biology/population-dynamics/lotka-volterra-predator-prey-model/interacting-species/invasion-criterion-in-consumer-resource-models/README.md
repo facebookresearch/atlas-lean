@@ -12,3 +12,4 @@ In consumer-resource models where strains grow on shared or private nutrients an
 - [Is Locally Asymptotically Stable On](is-locally-asymptotically-stable-on.md)
 - [Is Hyperbolic](is-hyperbolic.md)
 - [Rare-strain invasion criterion in consumer-resource models](rare-strain-invasion-criterion-in-consumer-resource-models.md)
+- [Rare Strain invasion criterion](rare-strain-invasion-criterion.md)

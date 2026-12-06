@@ -25,18 +25,22 @@ open scoped Manifold
 /-- Strain abundances and chemical concentrations in a finite consumer-resource model. -/
 abbrev State (n m : ℕ) := (Fin n ⊕ Fin m) → ℝ
 
-/-- Biological states have nonnegative strain abundances. -/
+/-- The admissible states: those whose strain abundances are all nonnegative; the chemical
+concentrations are unrestricted. -/
 def admissibleStates (n m : ℕ) : Set (State n m) :=
   {q | ∀ σ : Fin n, 0 ≤ q (Sum.inl σ)}
 
-/-- The abundance and chemical equations of the consumer-resource model. -/
+/-- The vector field of the consumer-resource model: the abundance `N σ` of strain `σ` changes at
+rate `N σ * (growth σ q - dilution σ)`, and the concentration of chemical `i` at rate
+`influx i q - ∑ σ, N σ * uptake i σ q`. -/
 def consumerResourceField {n m : ℕ} (growth : Fin n → State n m → ℝ)
     (dilution : Fin n → ℝ) (influx : Fin m → State n m → ℝ)
     (uptake : Fin m → Fin n → State n m → ℝ) (q : State n m) : State n m :=
   Sum.elim (fun σ => q (Sum.inl σ) * (growth σ q - dilution σ))
     (fun i => influx i q - ∑ σ, q (Sum.inl σ) * uptake i σ q)
 
-/-- Resident coordinates omit the distinguished invader. -/
+/-- States of the resident system: abundances of the strains other than `τ`, and the chemical
+concentrations. -/
 abbrev ResidentState {n : ℕ} (m : ℕ) (τ : Fin n) :=
   ({σ : Fin n // σ ≠ τ} ⊕ Fin m) → ℝ
 
@@ -51,8 +55,9 @@ def residentField {n m : ℕ} (τ : Fin n) (F : State n m → State n m)
   Sum.elim (fun σ => F (boundaryState τ r) (Sum.inl σ.val))
     (fun i => F (boundaryState τ r) (Sum.inr i))
 
-/-- Lyapunov stability relative to the allowed initial states, for all finite forward intervals.
-Integral curves are tested on their interval of definition, so no global existence is assumed. -/
+/-- Lyapunov stability of `q` relative to the allowed initial states `A`: for every `ε > 0` there
+is `η > 0` such that, for every `T > 0`, every integral curve of `F` on `[0, T]` that starts in
+`A` within `η` of `q` stays within `ε` of `q` on `[0, T]`. -/
 def IsLyapunovStableOn {J : Type*} [Fintype J] (F : (J → ℝ) → J → ℝ)
     (A : Set (J → ℝ)) (q : J → ℝ) : Prop :=
   ∀ ε > 0, ∃ η > 0, ∀ T > 0, ∀ u : ℝ → J → ℝ,
