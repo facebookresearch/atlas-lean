@@ -94290,6 +94290,8 @@
 "MathlibExt.GameTheory.LMSR.sum_lmsrPrice": "93a55b610ee90875",
 "MathlibExt.GameTheory.LMSR.tendsto_lmsrLoss_single": "67df335016150832",
 "MathlibExt.GameTheory.LMSR.tradeProfit_eq_logScore": "13239bac340b55b7",
+"MathlibExt.GameTheory.LeastCoreWanted.largestExcess": "5b45edbbbc7e88b1",
+"MathlibExt.GameTheory.LeastCoreWanted.leastCore": "95d227717f90957b",
 "MathlibExt.GameTheory.LemkeHowson.LabeledGraph": "f84c97e4a120b1a3",
 "MathlibExt.GameTheory.LemkeHowson.LabeledGraphPair": "fc1a1e8f3f50d129",
 "MathlibExt.GameTheory.LemkeHowson.LabeledGraphPair.IsAlmostCompletelyLabeled": "1b827f3fa630a696",
