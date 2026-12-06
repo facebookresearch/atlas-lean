@@ -94805,6 +94805,7 @@
 "MathlibExt.GameTheory.NoRegretDynamics.regret": "290bcbe3152935c2",
 "MathlibExt.GameTheory.NoRegretDynamics.socialCost": "b53ab6b65e752586",
 "MathlibExt.GameTheory.NoRegretDynamics.sum_empirical_mul": "f25f0b9bfbe5ff2a",
+"MathlibExt.GameTheory.NontransferableUtilityWanted.nontransferableUtility_specification": "3b9c47d6c3b4bbc1",
 "MathlibExt.GameTheory.Nucleolus.excess": "8cb70c26a33c8a3e",
 "MathlibExt.GameTheory.Nucleolus.excessProfile": "3660708d87536883",
 "MathlibExt.GameTheory.Nucleolus.excessProfile_pairwise": "8c01f8f18d92a3ee",
