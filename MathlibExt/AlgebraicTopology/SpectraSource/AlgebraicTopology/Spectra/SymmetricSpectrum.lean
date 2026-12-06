@@ -37,7 +37,7 @@ spheres. These iterated structure maps and their laws are developed in
 `CategoryTheory.Mod.dayStructureMap` API.
 
 As the sphere monoid is commutative and Day convolution is closed, symmetric spectra have internal
-function spectra `Hom_S(X, Y) = (Mod.internalHom X).obj Y`: the equalizer of the two maps
+function spectra `Hom_S(X, Y) = (Mod.internalHomFromSource X).obj Y`: the equalizer of the two maps
 `Hom(X, Y) ⇉ Hom(S ⊗ X, Y)` of internal homs of symmetric sequences given by the actions on `X`
 and on `Y`, with the sphere acting through `X`. Spectrum maps `X ⊗ K ⟶ Y` out of the Day
 convolution of `X` with a symmetric sequence `K` are the maps of symmetric sequences
@@ -98,8 +98,9 @@ noncomputable example : IsCommMonObj SymmetricSequence.sphere := inferInstance
 associativity laws. -/
 abbrev SymmetricSpectrum := Mod SymmetricSequence.{0} SymmetricSequence.sphere
 
-/- The function spectrum `Hom_S(X, Y)` of symmetric spectra, through `Mod.internalHom`. -/
-noncomputable example (X Y : SymmetricSpectrum) : SymmetricSpectrum := (Mod.internalHom X).obj Y
+/- The function spectrum `Hom_S(X, Y)` of symmetric spectra, through `Mod.internalHomFromSource`. -/
+noncomputable example (X Y : SymmetricSpectrum) : SymmetricSpectrum :=
+  (Mod.internalHomFromSource X).obj Y
 
 /- Spectrum maps `X ⊗ K ⟶ Y` are the maps of symmetric sequences `K ⟶ Hom_S(X, Y)`. -/
 noncomputable example (X : SymmetricSpectrum) : Mod.tensorLeft X ⊣ Mod.ihom X :=
@@ -111,7 +112,7 @@ exists and is preserved by smashing. -/
 noncomputable example : MonoidalCategory SymmetricSpectrum := inferInstance
 
 /- Function spectra are right adjoint to smashing with a spectrum. -/
-noncomputable example (X : SymmetricSpectrum) : tensorLeft X ⊣ Mod.internalHom X :=
+noncomputable example (X : SymmetricSpectrum) : tensorLeft X ⊣ Mod.internalHomFromSource X :=
   Mod.internalHomAdjunction X
 
 /- The point-set smash and function spectra give the native closed structure. -/
