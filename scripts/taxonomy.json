@@ -25405,6 +25405,7 @@
   "WantedExt/NumberTheory/DirichletSUnitTheoremWanted": {"to": "NumberTheory/algebraic-number-theory/discriminants-ramification", "title": "Units of a number field"},
   "WantedExt/NumberTheory/DirichletSubconvexityWanted": {"to": "NumberTheory/zeta-l-functions/dirichlet-l-functions", "title": "Subconvexity bounds for Dirichlet L-functions"},
   "WantedExt/NumberTheory/DirichletWeylBoundWanted": {"to": "NumberTheory/zeta-l-functions/dirichlet-l-functions", "title": "Subconvexity bounds for Dirichlet L-functions"},
+  "WantedExt/NumberTheory/DiscreteValuationCompletionWanted": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "p-adic Hodge theory"},
   "WantedExt/NumberTheory/DisjointSubsetSumLevelsErdosProblem874Wanted": {"to": "NumberTheory/additive-number-theory", "title": "Subset sums of sets of integers"},
   "WantedExt/NumberTheory/DisjointUnitSumsCountErdosProblem296Wanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Unit fractions from dense sequences"},
   "WantedExt/NumberTheory/DistinctConsecutiveProductsErdosProblem421Wanted": {"to": "NumberTheory/integer-sequences/arithmetic-of-sequences", "title": "Sequences with distinct consecutive products"},

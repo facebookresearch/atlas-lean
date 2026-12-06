@@ -164085,6 +164085,7 @@
 "Valuation.discreteOrder_neg_one": "a39701063780e088",
 "Valuation.discreteOrder_one": "059bd2f24ba375d0",
 "Valuation.discreteOrder_zpow": "6929fa7fd622a6a0",
+"Valuation.discreteValuation_completion": "c26f43d19751ffe2",
 "Valuation.eq_comap_of_valuationSubring_le_comap": "665f828d5c5db1b2",
 "Valuation.exists_isRoot_iterate_derivative_le_mul_rpow": "132fb1f06325807d",
 "Valuation.exists_isRoot_iterate_derivative_pow_mul_le": "ab53821636ef59ec",
