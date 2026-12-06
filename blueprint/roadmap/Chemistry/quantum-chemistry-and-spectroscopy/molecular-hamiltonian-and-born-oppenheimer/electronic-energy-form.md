@@ -20,9 +20,11 @@ $$
 
 and the nuclear repulsion $V_{NN}(R)$ may be added as a constant. The normalized admissible set is nonempty, so $E_{\mathrm{el}}(R)<+\infty$; no attainment of the infimum is part of the definition.
 
+In the notation of Lewin, Lieb and Seiringer this is the fermionic ground-state energy $E_N[v]$ in dimension $d=3$ with $q=2$ spin states, external potential $v(r)=-\sum_AZ_A|r-R_A|^{-1}$ and pair potential $w(r)=|r|^{-1}$. These potentials satisfy their assumption (1), since $v_+=0$ and $v_-$ and $w$ lie in $L^{3/2}(\mathbb R^3)+L^\infty(\mathbb R^3)$. They minimize over their energy space (3), which for $v_+=0$ is the antisymmetric $H^1$ space; the domain in their Eqs. (2)–(3) is the form domain for these Coulomb potentials. In particular the electron–electron and electron–nucleus integrals are finite there, so it agrees with $\mathcal A_N(R)$.
+
 ## Context
 
-Undergraduate (energy expression) and graduate (form domain). For Coulomb potentials, Hardy's inequality shows that conditions (iii) and the nuclear condition are automatic for $H^1$ states and that $E_R$ is bounded below on normalized states, so $E_{\mathrm{el}}(R)$ is finite; this is the form-domain description of Lewin, Lieb and Seiringer, recorded here as context rather than used. Quantum-chemistry methods, including the algorithms reviewed by Cao, Aspuru-Guzik and coauthors, approximate $E_{\mathrm{el}}(R)$.
+Undergraduate (energy expression) and graduate (form domain). For Coulomb potentials, Hardy's inequality shows that conditions (iii) and the nuclear condition are automatic for $H^1$ states and that $E_R$ is bounded below on normalized states, so $E_{\mathrm{el}}(R)$ is finite; this is the form-domain description of Lewin, Lieb and Seiringer. Quantum-chemistry methods, including the algorithms reviewed by Cao, Aspuru-Guzik and coauthors, approximate $E_{\mathrm{el}}(R)$.
 
 ## Depends on
 
@@ -40,5 +42,5 @@ A definition. Absolute convergence: the gradient terms by the Cauchy–Schwarz i
 
 ## Sources
 
-- Mathieu Lewin, Elliott H. Lieb and Robert Seiringer, *Universal Functionals in Density Functional Theory*, chapter in *Density Functional Theory — Modeling, Mathematical Analysis, Computational Methods, and Applications*; numbers from arXiv:1912.10424v4, §2.1, Eqs. (2)–(3) and the display after Eq. (3) (energy space and quadratic-form ground-state energy). <https://arxiv.org/abs/1912.10424v4>
+- Mathieu Lewin, Elliott H. Lieb and Robert Seiringer, *Universal Functionals in Density Functional Theory*, chapter in Éric Cancès and Gero Friesecke (eds.), *Density Functional Theory — Modeling, Mathematical Analysis, Computational Methods, and Applications*, Springer International Publishing (2023), pp. 115–182, DOI [10.1007/978-3-031-22340-2_3](https://doi.org/10.1007/978-3-031-22340-2_3); numbers from the final version, arXiv:1912.10424v4, §2.1, assumption (1), Eqs. (2)–(3) and the display after Eq. (3) (energy space, Friedrichs realization and quadratic-form ground-state energy). <https://arxiv.org/abs/1912.10424v4>
 - Yudong Cao, Jonathan Romero, Jonathan P. Olson, Matthias Degroote, Peter D. Johnson, Mária Kieferová, Ian D. Kivlichan, Tim Menke, Borja Peropadre, Nicolas P. D. Sawaya, Sukin Sim, Libor Veis and Alán Aspuru-Guzik, *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019) 10856–10915, <https://doi.org/10.1021/acs.chemrev.8b00803>; numbers from arXiv:1812.09976v2, §2.1, Eq. (6). <https://arxiv.org/abs/1812.09976v2>
