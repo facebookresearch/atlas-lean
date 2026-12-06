@@ -15,6 +15,7 @@
 - [Interacting species](interacting-species/README.md)
 - [Rosenzweig–MacArthur model: the paradox of enrichment](rosenzweig-macarthur-hopf-threshold-paradox-of-enrichment-and-chengs-u.md)
 - [Competition and coexistence](competition-and-coexistence/README.md)
+- [Stability and competition](stability-and-competition/README.md)
 
 - [Clone-consistent ecosystem models](clone-consistent-ecosystem-models/README.md)
 - [Coupled logistic predator–prey map](coupled-logistic-predator-prey-map/README.md)
