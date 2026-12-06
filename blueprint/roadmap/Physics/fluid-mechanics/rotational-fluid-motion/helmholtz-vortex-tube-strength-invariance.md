@@ -18,7 +18,7 @@ and by Stokes' theorem equals the circulation $\oint_{\partial S_i} \mathbf{u}\c
 
 Purely kinematic conservation laws of vorticity geometry (valid for both inviscid and viscous, compressible and incompressible smooth flows because they rely only on $\nabla\cdot(\nabla\times\mathbf{u}) = 0$).
 
-The classical informal description says that such a tube closes into a vortex ring, extends to infinity, or ends on the boundary $\partial U$; these are not exhaustive, since vortex lines can wind forever inside a bounded region without closing.
+Tong (*Fluid Mechanics*, §2.2.2, p. 30) gives a tube extending to infinity and a vortex loop as examples.
 
 ## Depends on
 
@@ -42,3 +42,4 @@ Since $\boldsymbol{\omega}\cdot\mathbf{n} = 0$ on $S_{\mathrm{lat}}$, $\Gamma(S_
 
 - H. Helmholtz, "Über Integrale der hydrodynamischen Gleichungen, welche den Wirbelbewegungen entsprechen", *Journal für die reine und angewandte Mathematik* 55, 25–55 (1858), [doi.org](https://doi.org/10.1515/crll.1858.55.25).
 - G. K. Batchelor, *An Introduction to Fluid Dynamics* (Cambridge University Press, 1967), Section 2.6, pp. 92–95, [Cambridge Core](https://doi.org/10.1017/CBO9780511800955).
+- D. Tong, *Fluid Mechanics* (University of Cambridge lecture notes), Chapter 2, Section 2.2.2, p. 30 (the infinite-tube and vortex-loop examples), [lecture notes PDF](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf).
