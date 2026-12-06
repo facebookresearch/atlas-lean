@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 -- Author: @toskua
 import MathlibExt.CategoryTheory.Bicategory.CompositionTransport
+import MathlibExt.CategoryTheory.Bicategory.HorizontalComposition
 import Mathlib.CategoryTheory.Products.Associator
 import MathlibExt.CategoryTheory.Equivalence.CompositionChoicePasting
 
@@ -30,15 +31,9 @@ def originalAssociator (a b c d : B) :
     (original a b c).prod (𝟭 (c ⟶ d)) ⋙ original a c d ≅
       CategoryTheory.prod.associator (a ⟶ b) (b ⟶ c) (c ⟶ d) ⋙
         (𝟭 (a ⟶ b)).prod (original b c d) ⋙ original a b d :=
-  NatIso.ofComponents (fun f => α_ f.1.1 f.1.2 f.2) (by
-    intro f g η
-    dsimp only [Functor.comp_map, Functor.prod_map, Functor.id_map, Functor.comp_obj,
-      Functor.prod_obj, Functor.id_obj, original, Functor.uncurry,
-      Bicategory.precomposing, Bicategory.precomp, CategoryTheory.prod.associator_obj,
-      CategoryTheory.prod.associator_map]
-    simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc]
-    rw [associator_naturality_right, associator_naturality_middle_assoc,
-      associator_naturality_left_assoc])
+  Functor.isoWhiskerLeft
+    (CategoryTheory.prod.associator (a ⟶ b) (b ⟶ c) (c ⟶ d))
+    (horizontalAssociatorNatIso a b c d)
 
 namespace Obj
 variable (d : Data (B := B))
