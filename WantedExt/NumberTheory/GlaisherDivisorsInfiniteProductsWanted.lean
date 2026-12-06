@@ -24,6 +24,7 @@ public import MathlibExt.RingTheory.PowerSeries.PowerRecursionZPow
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorProduct
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorPowRecursion
 public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences
+public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsSigmaTriangularShiftSumModFive
 
 /-!
 # Glaisher's divisors and infinite products: wishlist
@@ -42,6 +43,8 @@ Infinite sums over `j` are truncated at a bound past which every term vanishes.
 
 The theorem `MetaMathlibExt.glaisher_partition_recurrences` is proved in
 `MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences`.
+The theorem `MetaMathlibExt.sigma_triangular_shift_sum_mod_five` is proved in
+`MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsSigmaTriangularShiftSumModFive`.
 -/
 
 open PowerSeries
@@ -235,19 +238,6 @@ public theorem_wanted glaisher_divisor_sum_congruences (n : ℕ) (hn : 0 < n) :
       (σ₁ n) + 2 * ∑ j ∈ Finset.Icc 1 n, σ₁ (n - j ^ 2) ≡ 0 [ZMOD 5]) ∧
     (Nat.Coprime n 3 →
       ∑ j ∈ Finset.range (n + 2), σbar₃ (n + 1 - j * (j + 1) / 2) ≡ 0 [ZMOD 9])
-
-open Classical in
-/-- **A congruence modulo 5 for divisor sums over triangular shifts.** Let $\sigma$ be the
-sum-of-divisors function, with $\sigma(r) = 0$ for $r \le 0$. For every integer $n \ge 1$, the sum
-$\sum_{j=0}^{n} \sigma\bigl(2n + 1 - j(j+1)\bigr)$ is congruent to $1$ modulo $5$ if
-$n = 5k(k+1)/2$ for some integer $k \ge 0$, and to $0$ modulo $5$ otherwise.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 23
-(`jis-2024-24.1.6-thm-23`). -/
-public theorem_wanted sigma_triangular_shift_sum_mod_five (n : ℕ) (hn : 0 < n) :
-    ∑ j ∈ Finset.range (n + 1), σ₁ (2 * n + 1 - j * (j + 1)) ≡
-      (if ∃ k : ℕ, 5 * k * (k + 1) / 2 = n then 1 else 0) [ZMOD 5]
 
 
 end
