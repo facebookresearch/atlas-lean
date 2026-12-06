@@ -22811,6 +22811,7 @@
   "WantedExt/Biology/CisQTLBetaApproximationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
   "WantedExt/Biology/CoarsenedSignalEquilibriumWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Antibiotic treatment games with resistance depletion", "folder": "antibiotic-treatment-games-with-resistance-depletion"},
   "WantedExt/Biology/CompetitionConsistentDelayedLogisticWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/CompoundCueLearningWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/ComputationalBiology/AlignmentScorePhaseTransitionWanted": {"to": "Probability/laws-of-large-numbers", "title": "Longest matching subsequences"},
   "WantedExt/Biology/ComputationalBiology/CenterStarWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Multiple sequence alignment"},
   "WantedExt/Biology/ComputationalBiology/ChenSteinPoissonApproximationWanted": {"to": "Probability/central-limit-theorems", "title": "Chen–Stein Poisson approximation"},
