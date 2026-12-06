@@ -32,8 +32,8 @@ UM-02304031 (`AMR-022-4031`), dataset ulamai/UnsolvedMath v1.8.0.
 
 Only (D4) and (D5) are stated here. The other parts of Problem 4.31: (D2) for unimodular
 coefficients is refuted (WantedExt `UnimodularPolynomialSupNormErdosProblem230Wanted`, the same
-problem as Erdős Problem 230); (D2) for coefficients `±1` is the open entry
-`OpenConjectures/Analysis/ErdosProblem1150`; whether `n^{3/10+ε}` can be replaced by `n^ε` in (D3)
+problem as Erdős Problem 230); (D2) for coefficients `±1` is the wanted entry
+WantedExt `ErdosProblem1150Wanted`; whether `n^{3/10+ε}` can be replaced by `n^ε` in (D3)
 and whether (D5) holds with `n^{1/2} + O(1)` are the open entry
 `OpenConjectures/Analysis/UnimodularPolynomialFlatnessErrorTerms`; (D2) for sparse `±1` polynomials
 is not formalized. '`n > n₀(ε)`' is read as: for every `ε > 0` there is `n₀` such that for every `n
