@@ -166624,6 +166624,8 @@
 "WantedExt.Biology.LocalCommonReactionPathWanted.localCRP_tendsto_splitCoupling": "1badf325ebeaacb9",
 "WantedExt.Biology.LocalCommonReactionPathWanted.partitionMesh": "51644b2b3376910a",
 "WantedExt.Biology.LocalCommonReactionPathWanted.splitRate": "2797c112efac66f2",
+"WantedExt.Biology.LoeweAdditivityWanted.combinationIndex": "4926ae786ece254a",
+"WantedExt.Biology.LoeweAdditivityWanted.loeweAdditivity_characterization": "3cb96dc90fd4efe5",
 "WantedExt.Biology.LogarithmicDisentanglingBoundWanted.disentanglingNumber": "c809e2c1d58206e4",
 "WantedExt.Biology.LogarithmicDisentanglingBoundWanted.logarithmic_disentangling_bound": "a6474febd3b482d6",
 "WantedExt.Biology.LogarithmicDisentanglingBoundWanted.rootedDisentanglingNumber": "36002df7026b792b",
