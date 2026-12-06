@@ -156,7 +156,8 @@ def IsMaxLikelihood (Ψ : ReconMethod) (f g Δ : ℝ) : Prop :=
 (Roch–Sly, Theorem 1).** Fix a discretization `Δ`, branch-length bounds `f ≤ g` (both
 multiples of `Δ`) and an error tolerance `0 < δ < 1`, with `0 < Δ < f < g* := ln √2`
 where `g*` is the Kesten–Stigum threshold. For every maximum-likelihood estimator `ΨML`
-(a minimizer of the likelihood over `𝕐^{(n)}_{f,g}[Δ]`, ties broken arbitrarily),
+(a maximizer of the likelihood, that is a minimizer of `negLogLik`, over `𝕐^{(n)}_{f,g}[Δ]`,
+ties broken arbitrarily),
 `⌈κ * log n⌉₊` i.i.d. sites suffice to solve the reconstruction problem at every leaf
 count `n ≥ 2` when `g < g*`, for some constant `κ`, and `n ^ K` sites suffice when
 `g ≥ g*`, for some `K : ℕ`. That `f` and `g` are multiples of `Δ` is the source's standing
