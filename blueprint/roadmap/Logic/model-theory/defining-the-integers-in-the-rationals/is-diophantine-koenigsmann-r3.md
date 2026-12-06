@@ -1,4 +1,4 @@
-# Koenigsmann's Remark 8(b) for $R^{(3)}$
+# Koenigsmann's Remark 8(b) for $R^{\lbrack 3\rbrack}$
 
 The set
 $\{(p, x) \in \mathbb{Q}^\times \times \mathbb{Q} \mid x \in R^{[3]}_p\}$, as the points
