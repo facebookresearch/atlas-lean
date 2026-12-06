@@ -1,6 +1,6 @@
 # Lebowitz–Spohn fluctuation symmetry for Markov action functionals
 
-For an irreducible finite-state continuous-time Markov process with microreversibly paired jumps, the scaled cumulant generating function $e(\lambda)$ of the path action functional satisfies $e(\lambda) = e(1 - \lambda)$, implying both the Gallavotti–Cohen LDP symmetry and Onsager reciprocity near equilibrium.
+For an irreducible finite-state continuous-time Markov process with microreversibly paired jumps, the scaled cumulant generating function $e(\lambda)$ of the path action functional satisfies $e(\lambda) = e(1 - \lambda)$, implying the Gallavotti–Cohen LDP symmetry of its rate function.
 
 Let $\Omega$ be a finite nonempty state space and let $k(\sigma, \sigma') \ge 0$ ($\sigma \neq \sigma'$) be the jump rates of an irreducible continuous-time Markov chain $(X_t)_{t \ge 0}$ satisfying microscopic support symmetry: $k(\sigma, \sigma') > 0 \iff k(\sigma', \sigma) > 0$. Along a trajectory $\omega = (X_s)_{0 \le s \le t}$ with jump times $0 < t_1 < \cdots < t_n < t$, define the *Lebowitz–Spohn action functional* (medium entropy production)
 
@@ -38,12 +38,9 @@ $$
 \hat{e}(-w) - \hat{e}(w) = w \qquad \text{for all } w \in \mathbb{R} \text{ with } \hat{e}(w) < \infty.
 $$
 
-3. (Reduction to Green–Kubo and Onsager reciprocity.) Expanding the multivariate generalization of this symmetry for multiple thermodynamic driving fields around equilibrium (Lebowitz–Spohn, §6) recovers the Green–Kubo formulas and Onsager symmetry $L_{ij} = L_{ji}$ for steady-state currents.
-
 ## Depends on
 
 - [Fluctuation theorem for currents via Schnakenberg cycles](../current-fluctuation-theorems/fluctuation-theorem-for-currents-via-schnakenberg-cycles-andrieux-gasp.md): tilted-generator Perron–Frobenius framework for Markov jump currents
-- [Onsager–Casimir reciprocal relations](../langevin-fokker-planck-and-linear-response/onsager-casimir-reciprocal-relations.md): Onsager–Casimir reciprocal relations recovered near equilibrium
 - [Large deviation principle for a sequence of measures](../../../Probability/large-deviations/large-deviation-principle/satisfies-ldp.md): large deviation principle for $W(t)/t$
 
 ## Proof depends on
@@ -58,4 +55,4 @@ $$
 
 ## Sources
 
-- J. L. Lebowitz and H. Spohn, "A Gallavotti–Cohen-type symmetry in the large deviation functional for stochastic dynamics", *Journal of Statistical Physics* 95 (1999), 333–365, Theorems 2.1, 2.2, and §6, [doi:10.1023/A:1004589714161](https://doi.org/10.1023/A:1004589714161).
+- J. L. Lebowitz and H. Spohn, "A Gallavotti–Cohen-type symmetry in the large deviation functional for stochastic dynamics", *Journal of Statistical Physics* 95 (1999), 333–365, §2.1, equations (2.7)–(2.12) (numbering of arXiv:cond-mat/9811220), [doi:10.1023/A:1004589714161](https://doi.org/10.1023/A:1004589714161).

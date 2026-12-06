@@ -43,5 +43,5 @@ $$
 
 ## Sources
 
-- F. Guerra and F. L. Toninelli, "The thermodynamic limit in mean field spin glass models", *Communications in Mathematical Physics* 230 (2002), 71–79, Theorem 1, [doi:10.1007/s00220-002-0699-y](https://doi.org/10.1007/s00220-002-0699-y).
+- F. Guerra and F. L. Toninelli, "The thermodynamic limit in mean field spin glass models", *Communications in Mathematical Physics* 230 (2002), 71–79, Theorem 1 (superadditivity) and Theorem 2 ($\lim_N \alpha_N = \sup_N \alpha_N$), [doi:10.1007/s00220-002-0699-y](https://doi.org/10.1007/s00220-002-0699-y).
 - D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer, 2013, Theorem 1.2, [doi:10.1007/978-1-4614-6289-7](https://doi.org/10.1007/978-1-4614-6289-7).

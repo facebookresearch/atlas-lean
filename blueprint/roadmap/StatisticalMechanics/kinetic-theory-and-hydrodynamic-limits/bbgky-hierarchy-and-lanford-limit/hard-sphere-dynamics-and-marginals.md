@@ -32,8 +32,12 @@ $$
 
 - [Elastic Boltzmann collision operator](../../../Physics/thermodynamics-and-heat-transfer/boltzmann-equation-and-the-h-theorem/elastic-boltzmann-collision-operator.md): involution and unit Jacobian of elastic velocity reflection
 
+## Expansion
+
+The flow $\Psi_N^t$ is defined through Alexander's theorem that, for Lebesgue-almost every initial state in $\mathcal{D}_N^\varepsilon$, the hard-sphere dynamics has no grazing collisions, no multiple collisions and finitely many collisions in every bounded time interval. No page states that theorem yet; a planned page for it, listed under `## Depends on`, would make this definition ready.
+
 ## Sources
 
 - R. K. Alexander, *The Infinite Hard Sphere System*, Ph.D. thesis, University of California, Berkeley, 1975.
 - C. Cercignani, R. Illner, and M. Pulvirenti, *The Mathematical Theory of Dilute Gases*, Springer, 1994, Chapter 2, §2.2, [doi:10.1007/978-1-4419-8524-8](https://doi.org/10.1007/978-1-4419-8524-8).
-- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, Zurich Lectures in Advanced Mathematics, EMS, 2013, Chapter 2, [doi:10.4171/129](https://doi.org/10.4171/129).
+- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, Zurich Lectures in Advanced Mathematics, EMS, 2013, §4.1 (in the numbering of arXiv:1208.5753), [doi:10.4171/129](https://doi.org/10.4171/129).

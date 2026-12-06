@@ -1,6 +1,6 @@
 # Classification of elastic binary collision invariants
 
-Every continuous (and more generally every measurable) function $\psi : \mathbb{R}^3 \to \mathbb{R}$ satisfying $\psi(v) + \psi(v_*) = \psi(v') + \psi(v'_*)$ for all elastic binary collisions is an affine combination $a + b \cdot v + c |v|^2$.
+Every continuous function $\psi : \mathbb{R}^3 \to \mathbb{R}$ satisfying $\psi(v) + \psi(v_*) = \psi(v') + \psi(v'_*)$ for all elastic binary collisions is a linear combination $a + b \cdot v + c |v|^2$ of $1$, $v$ and $|v|^2$, and a measurable one satisfying it almost everywhere agrees almost everywhere with such a combination.
 
 For velocities $v, v_* \in \mathbb{R}^3$ and unit scattering vector $\sigma \in \mathbb{S}^2$, recall the post-collisional velocities of an elastic binary collision:
 
@@ -45,6 +45,6 @@ Physically, the five linearly independent collision invariants $(1, v_1, v_2, v_
 
 ## Sources
 
-- C. Villani, "A review of mathematical topics in collisional kinetic theory", in *Handbook of Mathematical Fluid Dynamics*, Vol. I, North-Holland, 2002, Chapter 1, §3.1, [doi:10.1016/S1874-5792(02)80004-0](https://doi.org/10.1016/S1874-5792(02)80004-0).
+- C. Villani, "A review of mathematical topics in collisional kinetic theory", in *Handbook of Mathematical Fluid Dynamics*, Vol. I, North-Holland, 2002, Chapter 1, §2.3 (equation (43) and the statement after it), [doi:10.1016/S1874-5792(02)80004-0](https://doi.org/10.1016/S1874-5792(02)80004-0).
 - C. Cercignani, *The Boltzmann Equation and Its Applications*, Applied Mathematical Sciences 67, Springer, 1988, Chapter II, §5, [doi:10.1007/978-1-4612-1039-9](https://doi.org/10.1007/978-1-4612-1039-9).
 - L. Arkeryd, "On the Boltzmann equation. Part I: Existence", *Archive for Rational Mechanics and Analysis* 45 (1972), 1–16, Appendix, [doi:10.1007/BF00253392](https://doi.org/10.1007/BF00253392).

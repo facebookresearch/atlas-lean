@@ -30,11 +30,15 @@ $$
 
 ## Depends on
 
-- [Fokker–Planck detailed balance, zero probability flux, and reversibility](../langevin-fokker-planck-and-linear-response/fokker-planck-detailed-balance-and-reversibility.md): equilibrium time-reversal baseline contrasted with dissipative steady states
+None.
 
 ## Proof depends on
 
-- [Fokker–Planck detailed balance, zero probability flux, and reversibility](../langevin-fokker-planck-and-linear-response/fokker-planck-detailed-balance-and-reversibility.md): time-reversal involution concept
+None.
+
+## Expansion
+
+The definition uses Anosov diffeomorphisms of compact manifolds, topological mixing, and the Sinai–Ruelle–Bowen measure of a transitive Anosov diffeomorphism, none of which has a page or a definition in the pinned Mathlib. Planned pages for these, listed under `## Depends on`, would make this definition ready.
 
 ## Sources
 
