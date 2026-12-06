@@ -2080,7 +2080,7 @@
   "WantedExt/Complexity/NPComplete/WitnessEdgeHexagonsWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Combinatorial puzzles"},
   "WantedExt/Computation/EllipticCurvePointWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Finding points on elliptic curves modulo a prime"},
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
-  "WantedExt/ComputerScience/EluderDimensionWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Contextual Bandits and Bellman Complexity Measures"},
+  "WantedExt/ComputerScience/EluderDimensionWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Contextual Bandits and Bellman Complexity Measures", "folder": "contextual-bandits-and-bellman-complexity-measures"},
   "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
   "WantedExt/ComputerScience/MachineLearning/SimulatedAnnealingHajekWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Simulated annealing"},
   "WantedExt/ComputerScience/MailboxSynchronizabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
