@@ -22875,6 +22875,7 @@
   "WantedExt/Biology/FuzzyConflictGraphWanted": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Minimum error correction failure under read errors", "folder": "minimum-error-correction-failure-under-read-errors"},
   "WantedExt/Biology/FuzzyKnnSpikeGraphWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
+  "WantedExt/Biology/GammaChiasmaWanted": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
   "WantedExt/Biology/GammaGompertzMakehamWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/GeneralizedMatrixDecompositionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Generalized matrix decomposition biplot"},
   "WantedExt/Biology/GenotypeCovarianceEigenstructureWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},

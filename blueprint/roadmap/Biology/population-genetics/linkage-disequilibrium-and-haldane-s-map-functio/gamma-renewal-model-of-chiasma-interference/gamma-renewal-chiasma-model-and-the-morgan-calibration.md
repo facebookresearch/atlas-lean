@@ -13,7 +13,11 @@ that is $\operatorname{Gamma}$ with shape $v \ge 1$ and scale $1/(2v)$, so $\mat
 
 **Obligate chiasma variant.** To force at least one chiasma per bivalent, place the first chiasma uniformly on the chromosome and run the gamma renewal process outward in both directions from it. Conditioning this way distorts the marginal spacing, so the shape and scale can no longer be read off the target mean; they are calibrated by simulation, for instance by accepting parameters whose simulated mean $u$ and standard deviation $\delta$ of the chiasma count on a bivalent of $100$ cM make the discrepancy $D' = (2 - u)^2/(0.05^2 + \delta^2)$ small, under the pseudo-likelihood $L = e^{-D'}$ targeting two chiasmata per Morgan.
 
-## Depends on
+## Expansion
+
+A renewal process with interarrival mean $1/2$ has intensity $2$ in the stationary regime, which is statement 1 before thinning; independent chromatid choice marks each point with probability $1/2$ independently, so the marked process has intensity $1$ and, in the Poisson case, is again Poisson by the thinning theorem. Statement 2 is the gamma moment identity $\operatorname{Var}/(\mathbb E)^2 = 1/v$. For statement 3, a Poisson process of rate $2$ per Morgan thinned to rate $1$ puts $\operatorname{Poisson}(d)$ points in an interval of length $d$, and recombination between the endpoints occurs exactly when that count is odd, which is Haldane's map function. Positive interference ($v > 1$) does not change the expected number of crossovers, only their spacing, so it leaves the map length intact while shortening the tails of the recombination-fraction distribution relative to Haldane's. Competing models are compared by a chromosome-wise discrepancy between simulated and observed crossover counts and intercrossover distances, $D_j = \sum_i (u_{i,\mathrm{sim}} - u_{i,\mathrm{obs}})^2/(\delta^2_{i,\mathrm{sim}} + \delta^2_{i,\mathrm{obs}})$ for feature $j$ over chromosomes $i$, combined into $L = \prod_j e^{-D_j}$.
+
+Statement prerequisites:
 
 - [Mean of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
 - [Variance of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
@@ -21,10 +25,6 @@ that is $\operatorname{Gamma}$ with shape $v \ge 1$ and scale $1/(2v)$, so $\mat
 - [Thinning](../../../../Probability/point-processes/poisson-processes/thinning-2.md)
 - [Haldane's map function](../haldane.md)
 - [Haldane's map function from Poisson crossovers](../poisson-measure-real-odd.md)
-
-## Expansion
-
-A renewal process with interarrival mean $1/2$ has intensity $2$ in the stationary regime, which is statement 1 before thinning; independent chromatid choice marks each point with probability $1/2$ independently, so the marked process has intensity $1$ and, in the Poisson case, is again Poisson by the thinning theorem. Statement 2 is the gamma moment identity $\operatorname{Var}/(\mathbb E)^2 = 1/v$. For statement 3, a Poisson process of rate $2$ per Morgan thinned to rate $1$ puts $\operatorname{Poisson}(d)$ points in an interval of length $d$, and recombination between the endpoints occurs exactly when that count is odd, which is Haldane's map function. Positive interference ($v > 1$) does not change the expected number of crossovers, only their spacing, so it leaves the map length intact while shortening the tails of the recombination-fraction distribution relative to Haldane's. Competing models are compared by a chromosome-wise discrepancy between simulated and observed crossover counts and intercrossover distances, $D_j = \sum_i (u_{i,\mathrm{sim}} - u_{i,\mathrm{obs}})^2/(\delta^2_{i,\mathrm{sim}} + \delta^2_{i,\mathrm{obs}})$ for feature $j$ over chromosomes $i$, combined into $L = \prod_j e^{-D_j}$.
 
 ## Sources
 
