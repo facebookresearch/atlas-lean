@@ -109430,7 +109430,7 @@
 "MathlibExt.Probability.Statistics.MallowsMetric.transportCost_two_eq_center_add": "4166622e0f255b34",
 "MathlibExt.Probability.Statistics.MallowsMetric.wasserstein_convPow_le": "732825df7337ce92",
 "MathlibExt.Probability.Statistics.MallowsMetric.wasserstein_conv_le": "008de30f6beef7a9",
-"MathlibExt.Probability.Statistics.MallowsMetric.wasserstein_indep_shift_scaling_le": "3f2401ab4b909b2a",
+"MathlibExt.Probability.Statistics.MallowsMetric.wasserstein_indep_shift_scaling_le": "689ae28394ae8127",
 "MathlibExt.Probability.Statistics.MallowsMetric.wasserstein_map_smul": "7773760f6be68514",
 "MathlibExt.Probability.Statistics.MallowsMetric.wasserstein_two_conv_sq_le": "9ccb20f802ea58c5",
 "MathlibExt.Probability.Statistics.MallowsMetric.wasserstein_two_normalizedSum_le": "24d1f4e0eb340561",
