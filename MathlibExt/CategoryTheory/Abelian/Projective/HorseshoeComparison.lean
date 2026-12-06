@@ -1515,19 +1515,20 @@ theorem HorseshoeData.nonempty_hom_spec :
     horseshoeComparisonHom_spec
       hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w⟩⟩
 
-include sH sH' in
 /-- In an abelian category `C`, take short exact sequences `S,S′`,
 projective endpoint resolutions `P₁,P₃` and `P₁′,P₃′`, and
 horseshoe resolutions `H,H′`. Every map of the
 short exact sequences and supplied endpoint projective-resolution
-maps admit a strict comparison of `H` with `H′`. -/
+maps admit a strict comparison of `H` with `H′`. Native degree-row
+splittings earn the endpoint coordinates internally. -/
 theorem HorseshoeData.nonempty_hom :
     Nonempty (HorseshoeData.Hom
       (H := H) (H' := H') (φ := φ) (u := u) (w := w)) :=
   (HorseshoeData.nonempty_hom_spec
     (hS := hS) (hS' := hS') (P₁ := P₁) (P₃ := P₃)
     (P₁' := P₁') (P₃' := P₃') (H := H) (H' := H')
-    (sH := sH) (sH' := sH') (φ := φ) (u := u) (w := w)).map Subtype.val
+    (sH := H.endpointCoordinates) (sH' := H'.endpointCoordinates)
+    (φ := φ) (u := u) (w := w)).map Subtype.val
 
 end CategoryTheory.ProjectiveResolution
 
