@@ -2045,7 +2045,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/fresnel-diffraction/poisson-arago-spot-behind-an-opaque-disk.md"}], "id": "af_7ac68ae0684594dab51a6bbe", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/geometrical-optics/README.md"}], "id": "af_a2ed2b7dd1649842935be2d2"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/geometrical-optics/paraxial-refraction-at-a-spherical-surface.md"}], "id": "af_646e102f864d7ba06961aa5d", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/geometrical-optics/pixel-angular-scale-of-a-telescope-detector.md"}], "id": "af_e360d1c2fb882db3937d96b4", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/geometrical-optics/pixel-angular-scale-of-a-telescope-detector.md"}], "id": "af_e360d1c2fb882db3937d96b4", "object": [{"location": {"declaration": "WantedExt.Physics.angular_sampling"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/geometrical-optics/thin-lens-equation.md"}], "id": "af_241abdc3c3b437c4362923b8", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/interference-and-diffraction/README.md"}], "id": "af_4da9ec87625a4841e37cbb6f"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/interference-and-diffraction/fraunhofer-diffraction-by-a-single-slit.md"}], "id": "af_40622b94e4b0f9e0b58860ef", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
