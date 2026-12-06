@@ -2224,6 +2224,7 @@
   "WantedExt/GraphTheory/VertexTransitiveAdjacencyEigenvalueKourovka15Problem89Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Infinite vertex-transitive graphs"},
   "WantedExt/GroupTheory/CentralExtensionWanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Semidirect products and split extensions"},
   "WantedExt/GroupTheory/FrobeniusReciprocityCharactersWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Induced characters and Frobenius–Schur indicators"},
+  "WantedExt/GroupTheory/GroupPostCorrespondenceProblemWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
   "WantedExt/GroupTheory/InducedClassFunctionWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Induced characters and Frobenius–Schur indicators"},
   "WantedExt/GroupTheory/SumOfElementOrdersRatioWanted": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
   "WantedExt/GroupTheory/UniversalTheorySolubleGroupsKourovka1Problem30Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Universal theories of classes of groups"},
