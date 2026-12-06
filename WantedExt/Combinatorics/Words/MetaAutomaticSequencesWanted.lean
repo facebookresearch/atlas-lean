@@ -28,6 +28,8 @@ public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitFormula
 public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDFAO
 public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
 public import MathlibExt.Combinatorics.Words.MetaAutomaticOneDFAO
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityFormula
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticComplexityIsTheta
 
 namespace MetaMathlibExt
 
@@ -149,55 +151,6 @@ public theorem_wanted thueMorseQuarto_complexity_two_pow (k : ℕ) (hk : 4 ≤ k
         wordFactorComplexity thueMorse (2 ^ k) + 2 ^ (k - 2) ∧
       (InfiniteWord.factorSet thueMorseQuarto (2 ^ k) \
         InfiniteWord.factorSet thueMorse (2 ^ k)).ncard = 2 ^ (k - 2)
-
-/-- **Factor complexity and right-special factors of the Thue–Morse Quarto word.** Let
-$\mathcal{Q}$ be the Thue–Morse Quarto sequence, $p_{\mathcal{Q}}$ its factor complexity and
-$\mathrm{RS}_{\mathcal{Q}}(n)$ its set of right-special factors of length $n$. Let $n \ge 16$ and
-$k = \lfloor \log_2 n \rfloor$, so that $2^k \le n < 2^{k+1}$. Then
-$p_{\mathcal{Q}}(n) = 13 \cdot 2^{k-2} - 2$ if $n = 2^k$,
-$p_{\mathcal{Q}}(n) = 4n - 3 \cdot 2^{k-2} - 4$ if $2^k < n \le 2^k + 2^{k-1}$,
-$p_{\mathcal{Q}}(n) = 3n + 3 \cdot 2^{k-2} - 3$ if $2^k + 2^{k-1} < n \le 2^k + 3 \cdot 2^{k-2}$,
-and $p_{\mathcal{Q}}(n) = 2n + 5 \cdot 2^{k-1} - 2$ if $2^k + 3 \cdot 2^{k-2} < n$. Moreover
-$\#\mathrm{RS}_{\mathcal{Q}}(n) = p_{\mathcal{Q}}(n+1) - p_{\mathcal{Q}}(n)$, and
-$\#\mathrm{RS}_{\mathcal{Q}}(n)$ equals $4$ if $2^k < n \le 3 \cdot 2^{k-1}$, $3$ if
-$3 \cdot 2^{k-1} < n \le 7 \cdot 2^{k-2}$, and $2$ if $7 \cdot 2^{k-2} < n$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 33 (`jis-2026-26.4.1-prop-33`). -/
-public theorem_wanted thueMorseQuarto_complexity_formula (n : ℕ) (hn : 16 ≤ n) :
-    (n = 2 ^ Nat.log 2 n →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) = 13 * 2 ^ (Nat.log 2 n - 2) - 2) ∧
-      (2 ^ Nat.log 2 n < n ∧ n ≤ 2 ^ Nat.log 2 n + 2 ^ (Nat.log 2 n - 1) →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) =
-          4 * n - 3 * 2 ^ (Nat.log 2 n - 2) - 4) ∧
-      (2 ^ Nat.log 2 n + 2 ^ (Nat.log 2 n - 1) < n ∧
-          n ≤ 2 ^ Nat.log 2 n + 3 * 2 ^ (Nat.log 2 n - 2) →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) =
-          3 * n + 3 * 2 ^ (Nat.log 2 n - 2) - 3) ∧
-      (2 ^ Nat.log 2 n + 3 * 2 ^ (Nat.log 2 n - 2) < n →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) =
-          2 * n + 5 * 2 ^ (Nat.log 2 n - 1) - 2) ∧
-      ((rightSpecialFactors thueMorseQuarto n).ncard : ℤ) =
-        wordFactorComplexity thueMorseQuarto (n + 1) - wordFactorComplexity thueMorseQuarto n ∧
-      (2 ^ Nat.log 2 n < n ∧ n ≤ 3 * 2 ^ (Nat.log 2 n - 1) →
-        (rightSpecialFactors thueMorseQuarto n).ncard = 4) ∧
-      (3 * 2 ^ (Nat.log 2 n - 1) < n ∧ n ≤ 7 * 2 ^ (Nat.log 2 n - 2) →
-        (rightSpecialFactors thueMorseQuarto n).ncard = 3) ∧
-      (7 * 2 ^ (Nat.log 2 n - 2) < n → (rightSpecialFactors thueMorseQuarto n).ncard = 2)
-
-/-- **The meta-automatic sequences have linear factor complexity.** Let $p_{\mathcal{M}_1}$ and
-$p_{\mathcal{M}_2}$ be the factor complexities of the meta-automatic sequences $\mathcal{M}_1$
-and $\mathcal{M}_2$. Then $p_{\mathcal{M}_1}(n) = \Theta(n)$ and $p_{\mathcal{M}_2}(n) = \Theta(n)$
-as $n \to \infty$: for each $i \in \{1, 2\}$ there are real constants $c, C > 0$ with
-$c n \le p_{\mathcal{M}_i}(n) \le C n$ for all sufficiently large $n$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 34 (`jis-2026-26.4.1-prop-34`). -/
-public theorem_wanted metaAutomatic_complexity_isTheta :
-    (fun n : ℕ => (wordFactorComplexity metaAutomaticOne n : ℝ)) =Θ[atTop]
-        (fun n : ℕ => (n : ℝ)) ∧
-      (fun n : ℕ => (wordFactorComplexity metaAutomaticTwo n : ℝ)) =Θ[atTop]
-        (fun n : ℕ => (n : ℝ))
 
 /-- **Factor complexity of $\mathcal{M}_2$ at powers of two.** Let $p(n)$ be the factor
 complexity of the meta-automatic sequence $\mathcal{M}_2$, and let $k \ge 3$. If $3 \mid k$, then
