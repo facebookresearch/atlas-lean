@@ -125,4 +125,16 @@ example : ∫⁻ k, (k : ℝ≥0∞) ∂binomialThinning half (Measure.dirac 4) 
   rw [show (4 : ℝ≥0∞) = 2 * 2 by norm_num, ← mul_assoc, ENNReal.inv_mul_cancel two_ne_zero
     ENNReal.ofNat_ne_top, one_mul]
 
+-- Binomial symmetry at `p = 1/2`, where `σ p = p`: `2 - D` has the law of `D`.
+example : (binomial 2 half).map (fun d => 2 - d) = binomial 2 half := by
+  rw [map_sub_binomial]
+  congr 1
+  ext
+  norm_num [half, unitInterval.coe_symm_eq]
+
+-- Missing each of `4` items with probability `1/2` keeps the binomially thinned count.
+example : (Measure.dirac 4 ⊗ₘ binomialKernel half).map (fun x => x.1 - x.2) =
+    binomialThinning (σ half) (Measure.dirac 4) :=
+  map_sub_compProd_binomialKernel half (Measure.dirac 4)
+
 end MathlibExtTest.Probability.Distributions.BinomialThinning
