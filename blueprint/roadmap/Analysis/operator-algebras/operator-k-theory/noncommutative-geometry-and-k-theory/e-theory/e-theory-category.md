@@ -19,7 +19,7 @@ and block rotations give commutativity.
 ## Proof depends on
 
 - [Asymptotic star morphisms](../../../norm-estimates-stability-and-cohomology/asymptotic-morphism.md)
-- [Homotopies of asymptotic morphisms](asymptotic-morphism.md)
+- [Homotopy relation on asymptotic morphisms](../../../norm-estimates-stability-and-cohomology/homotopic.md)
 
 ## Sources
 

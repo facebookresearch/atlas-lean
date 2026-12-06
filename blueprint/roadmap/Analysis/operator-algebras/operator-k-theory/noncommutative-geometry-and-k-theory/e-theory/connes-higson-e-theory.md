@@ -11,7 +11,7 @@ Composition is defined through suitable reparametrization of asymptotic morphism
 
 ## Depends on
 
-- [Homotopies of asymptotic morphisms](asymptotic-morphism.md)
+- [Asymptotic homotopy classes](../../../norm-estimates-stability-and-cohomology/homotopy-classes-2.md)
 - [Spatial C*-tensor products](../../tensor-products-and-nuclearity/spatial-cstar-tensor-product.md)
 
 ## Sources

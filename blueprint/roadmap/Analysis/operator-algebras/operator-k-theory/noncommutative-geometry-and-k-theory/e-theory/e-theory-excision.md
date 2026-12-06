@@ -18,7 +18,7 @@ Retain the distinction from semisplit KK exactness.
 ## Proof depends on
 
 - [Asymptotic star morphisms](../../../norm-estimates-stability-and-cohomology/asymptotic-morphism.md)
-- [Homotopies of asymptotic morphisms](asymptotic-morphism.md)
+- [Asymptotic homotopy classes](../../../norm-estimates-stability-and-cohomology/homotopy-classes-2.md)
 
 ## Sources
 
