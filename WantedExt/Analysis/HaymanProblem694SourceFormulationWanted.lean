@@ -79,20 +79,26 @@ def context_starLikeCloseToConvexRange : Prop :=
   UniversalExponents (fun Ω ↦ IsStarLike Ω ∨ IsCloseToConvex Ω) = Ioo (4 / 3 : ℝ) 4
 
 /-- Background for Problem 6.94 of W. K. Hayman and E. F. Lingham, *Research Problems in Function
-Theory* (2019): the statement that, for some `τ` with `0 < τ < 1`, every exponent in `(4/3, 3 + τ)`
-is universal. D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal
-Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, "The
-integrability of the derivative in conformal mapping", J. London Math. Soc. (2) 18 (1978), 261–272,
-https://doi.org/10.1112/jlms/s2-18.2.261, reports that Brennan, using a harmonic-measure argument of
-Carleson, increased the upper end of the range `4/3 < p < 3` to `3 + ε`. -/
+Theory* (2019): the statement that, for some `τ` with `0 < τ < 1`, every exponent `p` in
+`(4/3, 3 + τ)` lies in `UniversalExponents (fun _ ↦ True)`, that is, `|φ'| ^ p` is integrable over
+`Ω` for every open, connected and simply connected `Ω ⊆ ℂ` with at least two boundary points in `ℂ`
+and every conformal map `φ` of `Ω` onto the unit disk. D. Bertilsson, *On Brennan's conjecture in
+conformal mapping*, doctoral thesis, Royal Institute of Technology (KTH), Stockholm, 1999, §1.1,
+p. 5, which cites J. E. Brennan, "The integrability of the derivative in conformal mapping", J.
+London Math. Soc. (2) 18 (1978), 261–272, https://doi.org/10.1112/jlms/s2-18.2.261, reports that
+Brennan, using a harmonic-measure argument of Carleson, increased the upper end of the range
+`4/3 < p < 3` to `3 + ε`. -/
 @[nolint defsWithUnderscore] -- Preserve the source helper name during relocation.
 def context_universalThreePlusTauRange : Prop :=
   ∃ τ : ℝ,
     0 < τ ∧ τ < 1 ∧
       Ioo (4 / 3 : ℝ) (3 + τ) ⊆ UniversalExponents (fun _ ↦ True)
 
-/-- Problem 6.94 (Brennan's conjecture): is the sharp universal exponent range
-exactly `(4/3, 4)`? -/
+/-- Problem 6.94 (Brennan's conjecture) of W. K. Hayman and E. F. Lingham, *Research Problems in
+Function Theory*, Fiftieth Anniversary Edition, Springer, 2019, Chapter 6, pp. 133–184,
+https://doi.org/10.1007/978-3-030-25165-9_6: is the set of exponents `p` for which `|φ'| ^ p` is
+integrable over `Ω` for every open, connected and simply connected `Ω ⊆ ℂ` with at least two
+boundary points in `ℂ` and every conformal map `φ` of `Ω` onto the unit disk exactly `(4/3, 4)`? -/
 def statement : Prop :=
   UniversalExponents (fun _ ↦ True) = Ioo (4 / 3 : ℝ) 4
 
@@ -102,7 +108,8 @@ that is open, connected and simply connected with at least two boundary points i
 conformal map `φ` of `Ω` onto the unit disk form exactly the interval `(4/3, 4)` (Brennan's
 conjecture; Problem 6.94 in W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*,
 Fiftieth Anniversary Edition, Springer, 2019, Chapter 6, pp. 133–184,
-https://doi.org/10.1007/978-3-030-25165-9_6).
+https://doi.org/10.1007/978-3-030-25165-9_6, cited here for the statement of the problem only, not
+for its updates).
 
 D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal Institute of
 Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, "The integrability of the
