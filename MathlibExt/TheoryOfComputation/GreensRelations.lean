@@ -28,7 +28,7 @@ Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 
 @[expose] public section
 
-namespace Cslib.GreensRelationsWanted
+namespace MetaMathlibExt
 
 /-- Green's L-relation on a semigroup `S`: `s` and `t` are L-related when
 each is a left multiple of the other over `S¹` (here `WithOne S`, which
@@ -168,5 +168,16 @@ public theorem greens_h_class_idempotent_is_group
     (fun a => Subtype.ext (hclass_identities S e a.1 he a.2).1)
     (fun a => Subtype.ext (Classical.choose_spec (hinv a)))
   exact ⟨inferInstance, hmem, rfl, fun _ _ => rfl⟩
+
+end MetaMathlibExt
+
+namespace Cslib.GreensRelationsWanted
+
+@[deprecated (since := "2026-12-06")] alias greensL := MetaMathlibExt.greensL
+@[deprecated (since := "2026-12-06")] alias greensR := MetaMathlibExt.greensR
+@[deprecated (since := "2026-12-06")] alias greensH := MetaMathlibExt.greensH
+@[deprecated (since := "2026-12-06")] alias greensHClass := MetaMathlibExt.greensHClass
+@[deprecated (since := "2026-12-06")] alias greens_h_class_idempotent_is_group :=
+  MetaMathlibExt.greens_h_class_idempotent_is_group
 
 end Cslib.GreensRelationsWanted
