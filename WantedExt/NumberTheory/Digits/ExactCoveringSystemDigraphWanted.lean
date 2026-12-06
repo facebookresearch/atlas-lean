@@ -25,6 +25,8 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegTwoCyc
 public import MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeTwoCyclicIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathLengthToASubOne
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneComponentIff
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryDigitsOneACompleteIff
 
 /-!
 # Exact covering system digraphs of degree 2
@@ -40,9 +42,13 @@ theorem `ecsd_two_neg_two_descendants` is proved in
 theorem `ecsd_neg_two_neg_two_cycles` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles`, the
 theorem `ecsd_type_three_two_cyclic_iff` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeTwoCyclicIff`, and the
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeTwoCyclicIff`, the
 theorem `ecsd_path_length_to_a_sub_one` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathLengthToASubOne`.
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathLengthToASubOne`, the
+theorem `negabinary_digits_one_a_complete_iff` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryDigitsOneACompleteIff`, and the
+theorem `ecsd_one_component_iff` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneComponentIff`.
 
 For a representative set `S = {(aᵢ, dᵢ)}` of an exact covering system, the exact
 covering system digraph (ECSD) `G_S` has vertex set `ℤ` and an edge `n → dᵢ n + aᵢ`
@@ -145,17 +151,6 @@ theorem_wanted ecsd_type_three_three_cyclic (a : ℤ) (ha : Even a) (ha3 : a % 3
         Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m' m' → m ≡ m' [ZMOD |a - 1|] →
         m ≠ m' → ({m, m'} : Set ℤ) = {lo, hi}
 
-/-- **Connectivity of $G(-2n + 1, -2n + a)$.** For an even integer $a$, the underlying undirected
-graph of $G(-2n + 1, -2n + a)$ is connected iff $a = 1 + 3^m$ or $a = 1 - 3^m$ for some
-integer $m \ge 0$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 15
-(`integers-2026-A107-thm-15`). -/
-theorem_wanted ecsd_one_component_iff (a : ℤ) (ha : Even a) :
-    (∀ m n : ℤ, Relation.EqvGen (ecsdAdj ![-2, -2] ![1, a]) m n) ↔
-      ∃ m : ℕ, a = 1 + 3 ^ m ∨ a = 1 - 3 ^ m
-
 /-- **Degree-2 ECSDs with one component and $0$ on a cycle.** Let $d_1, d_2 \in \{2, -2\}$ and let
 $a_1, a_2$ be integers with $a_1 - a_2$ odd, excluding the case $d_1 = d_2 = -2$ with
 $|a_1 - a_2| = 1$. Consider the exact covering system digraph $G(d_1 n + a_1, d_2 n + a_2)$, with
@@ -181,19 +176,6 @@ theorem_wanted ecsd_single_component_zero_cyclic_iff (d₁ d₂ a₁ a₂ : ℤ)
         (d₁ = -2 ∧ d₂ = 2 ∧ a₂ = 0 ∧ (a₁ = 1 ∨ a₁ = -1)) ∨
         (d₁ = -2 ∧ d₂ = -2 ∧ (∃ m : ℕ, |a₁ - a₂| = 3 ^ m) ∧ ¬ 3 ∣ a₁ ∧ ¬ 3 ∣ a₂ ∧
           max |a₁| |a₂| ≤ 2 * |a₁ - a₂| - 1)
-
-/-- **Negabinary representations with digits $1$ and $a$.** Let $a \in \mathbb{Z}$. Every integer
-$z$ can be written as $z = \sum_{j=0}^{k} b_j (-2)^j$ for some $k \in \mathbb{N}$ and digits
-$b_0, \dots, b_k \in \{1, a\}$ if and only if $a = 1 + 3^m$ or $a = 1 - 3^m$ for some integer
-$m \ge 0$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Corollary 1
-(`integers-2026-A107-cor-1`). -/
-theorem_wanted negabinary_digits_one_a_complete_iff (a : ℤ) :
-    (∀ z : ℤ, ∃ (k : ℕ) (b : ℕ → ℤ), (∀ j ≤ k, b j = 1 ∨ b j = a) ∧
-        z = ∑ j ∈ Finset.range (k + 1), b j * (-2) ^ j) ↔
-      ∃ m : ℕ, a = 1 + 3 ^ m ∨ a = 1 - 3 ^ m
 
 /-- **Negabinary representations with two digits.** Let $a_1, a_2 \in \mathbb{Z}$ with
 $|a_1 - a_2| \ne 1$. Every integer $z$ can be written as $z = \sum_{j=0}^{k} b_j (-2)^j$ for some
