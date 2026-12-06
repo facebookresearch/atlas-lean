@@ -8,7 +8,9 @@ $$
 
 and the *deviation-cost polynomial* of a pure strategy $a \in S_i$ is $D_{i,a}(x) = \sum_{s : s_i = a} c_i(s) \prod_{j \ne i} x_{j, s_j}$. Each $E_i$ is affine in every block $(x_{j,b})_{b \in S_j}$, and $D_{i,a}$ does not involve player $i$'s own block. On profiles whose blocks are probability vectors, $E_i$ is the expected cost and $D_{i,a}$ the expected cost of deviating to $a$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mixed Nash equilibrium](../is-mixed-nash.md)
 - [Expected payoff of a mixed profile](../expected-payoff.md)
