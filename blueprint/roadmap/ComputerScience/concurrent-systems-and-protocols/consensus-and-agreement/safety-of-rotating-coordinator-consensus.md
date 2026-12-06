@@ -6,7 +6,9 @@ Consider Chandra and Toueg's rotating-coordinator consensus algorithm for $n$ pr
 - *uniform integrity*: every process decides at most once; and
 - *uniform validity*: every decided value was proposed by some process.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Failure detector classes](failure-detector-classes.md)
 - [Reliable broadcast](../replication-and-consistency/reliable-broadcast.md)
