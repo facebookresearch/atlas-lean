@@ -16,7 +16,9 @@ public import Mathlib.Data.Set.Card
 
 namespace Cslib.Logic.Modal.ALCSCCPlusPlusWanted
 
-/-- Set terms of quantifier-free Boolean algebra with Presburger arithmetic. -/
+/-- Set terms of quantifier-free Boolean algebra with Presburger arithmetic (QFBAPA): set
+variables, the empty set `∅`, the universe `U`, and closure under intersection `∩`, union `∪`
+and complement. -/
 inductive SetTerm (Var : Type) where
   | var (v : Var)
   | empty
@@ -25,14 +27,17 @@ inductive SetTerm (Var : Type) where
   | union (s t : SetTerm Var)
   | compl (s : SetTerm Var)
 
-/-- Presburger terms allow signed constants and multiplication only by constants. -/
+/-- Presburger terms of QFBAPA: integer constants `k`, cardinalities `|s|` of set terms `s`,
+sums `k + l` of Presburger terms, and products `n · k` of a Presburger term by an integer
+constant `n`. -/
 inductive IntegerTerm (Var : Type) where
   | constant (k : Int)
   | card (s : SetTerm Var)
   | add (k l : IntegerTerm Var)
   | scale (n : Int) (k : IntegerTerm Var)
 
-/-- Atomic set and cardinality constraints. -/
+/-- Atomic QFBAPA constraints: `s = t` and `s ⊆ t` for set terms `s`, `t`, and `k = l`, `k < l`
+and `n ∣ k` for Presburger terms `k`, `l` and an integer constant `n`. -/
 inductive Constraint (Var : Type) where
   | setEq (s t : SetTerm Var)
   | subset (s t : SetTerm Var)
@@ -47,7 +52,9 @@ inductive Formula (Var : Type) where
   | or (p q : Formula Var)
   | not (p : Formula Var)
 
-/-- The universe and complements are relative to the substitution's ambient domain. -/
+/-- The set a set term denotes under an assignment `σ` of sets to its variables: each variable
+`v` denotes `σ v`, `∅` the empty set, `U` the whole domain, and `∩`, `∪` and complement are taken
+in the domain. -/
 def SetTerm.eval {Var Domain : Type} (σ : Var → Set Domain) : SetTerm Var → Set Domain
   | .var v => σ v
   | .empty => ∅
@@ -56,7 +63,9 @@ def SetTerm.eval {Var Domain : Type} (σ : Var → Set Domain) : SetTerm Var →
   | .union s t => s.eval σ ∪ t.eval σ
   | .compl s => (s.eval σ)ᶜ
 
-/-- Cardinalities are coerced to signed integers; the ambient domain is finite. -/
+/-- The integer a Presburger term denotes under an assignment `σ` of sets of a finite domain to
+its variables: a constant `k` denotes `k`, `|s|` the number of elements of the set `s` denotes,
+and sums and products by constants are computed in the integers. -/
 noncomputable def IntegerTerm.eval {Var Domain : Type} [Finite Domain]
     (σ : Var → Set Domain) : IntegerTerm Var → Int
   | .constant k => k
@@ -64,7 +73,9 @@ noncomputable def IntegerTerm.eval {Var Domain : Type} [Finite Domain]
   | .add k l => k.eval σ + l.eval σ
   | .scale n k => n * k.eval σ
 
-/-- QFBAPA atomic satisfaction on finite sets. -/
+/-- Satisfaction of an atomic QFBAPA constraint under an assignment `σ` of sets of a finite
+domain: `s = t` and `s ⊆ t` hold when the sets `s` and `t` denote are equal or included, and
+`k = l`, `k < l` and `n ∣ k` hold when the integers `k` and `l` denote satisfy them. -/
 def Constraint.Holds {Var Domain : Type} [Finite Domain]
     (σ : Var → Set Domain) : Constraint Var → Prop
   | .setEq s t => s.eval σ = t.eval σ
@@ -81,14 +92,15 @@ def Formula.Holds {Var Domain : Type} [Finite Domain]
   | .or p q => p.Holds σ ∨ q.Holds σ
   | .not p => ¬ p.Holds σ
 
-/-- Inverse-role syntax is available exactly when `inverseRoles = true`. -/
+/-- Role terms: a role name `r`, and, when inverse roles are enabled, its inverse `r⁻`. -/
 inductive RoleTerm (RoleName : Type) (inverseRoles : Bool) where
   | forward (r : RoleName)
   | inverse (r : RoleName) (enabled : inverseRoles = true)
 
-/-- ALC is embedded unchanged. Constraint variables contain only proper subconcepts,
-so the inductive syntax admits no cyclic concept definitions. Boolean constraint formulas
-inside `sat` abbreviate Boolean combinations of atomic constraint expressions. -/
+/-- Extended concepts: every ALC concept, the conjunction `C ⊓ D`, disjunction `C ⊔ D` and
+negation `¬C` of extended concepts, and `sat(φ)` for a QFBAPA formula `φ` whose set variables are
+role terms and extended concepts. Constraint variables contain only proper subconcepts,
+so the inductive syntax admits no cyclic concept definitions. -/
 inductive ExtendedConcept (ConceptName RoleName : Type) (inverseRoles : Bool) where
   | alc (C : ALC.Concept ConceptName RoleName)
   | and (C D : ExtendedConcept ConceptName RoleName inverseRoles)
@@ -115,7 +127,11 @@ def RoleTerm.successors {ConceptName RoleName Individual : Type} {inverseRoles :
     (d : I.base.Domain) (r : RoleTerm RoleName inverseRoles) : Set I.base.Domain :=
   {e | r.Holds I d e}
 
-/-- The required semantics of extended concepts over finite interpretations. -/
+/-- A semantics of extended concepts over finite interpretations: an extension of each extended
+concept in each finite interpretation such that an ALC concept denotes its ALC extension,
+`C ⊓ D`, `C ⊔ D` and `¬C` denote the intersection, union and complement of the extensions, and
+`sat(φ)` denotes the elements `d` at which `φ` holds when each role term denotes the set of
+role successors of `d` and each extended concept denotes its extension. -/
 structure Semantics (ConceptName RoleName : Type) (inverseRoles : Bool) where
   extension : {Individual : Type} → (I : FiniteInterpretation ConceptName RoleName Individual) →
     ExtendedConcept ConceptName RoleName inverseRoles → Set I.base.Domain
@@ -155,16 +171,20 @@ def Semantics.Satisfiable {ConceptName RoleName : Type} {inverseRoles : Bool}
     (C : ExtendedConcept ConceptName RoleName inverseRoles) : Prop :=
   ∃ I : FiniteInterpretation ConceptName RoleName Empty, (S.extension I C).Nonempty
 
-/-- Conjunctive-query atoms use variables, rather than named-individual assertions. -/
+/-- Conjunctive-query atoms over variables: role atoms `r(x, y)` for a role term `r`, and concept
+atoms `C(z)` for an extended concept `C`. -/
 inductive QueryAtom (ConceptName RoleName Var : Type) (inverseRoles : Bool) where
   | role (r : RoleTerm RoleName inverseRoles) (x y : Var)
   | concept (C : ExtendedConcept ConceptName RoleName inverseRoles) (z : Var)
 
-/-- A finite query; ordering and duplicate atoms do not affect satisfaction. -/
+/-- A conjunctive query: a finite list of query atoms; ordering and duplicate atoms do not
+affect satisfaction. -/
 abbrev ConjunctiveQuery (ConceptName RoleName Var : Type) (inverseRoles : Bool) :=
   List (QueryAtom ConceptName RoleName Var inverseRoles)
 
-/-- Every atom is evaluated under the same assignment. -/
+/-- Satisfaction of a query atom under an assignment `ρ` of domain elements to variables:
+`r(x, y)` holds when `ρ y` is an `r`-successor of `ρ x`, and `C(z)` holds when `ρ z` is in the
+extension of `C`. -/
 def QueryAtom.Holds {ConceptName RoleName Individual Var : Type} {inverseRoles : Bool}
     (S : Semantics ConceptName RoleName inverseRoles)
     (I : FiniteInterpretation ConceptName RoleName Individual) (ρ : Var → I.base.Domain) :
@@ -193,6 +213,9 @@ The wanted data assign extensions obeying `Semantics`' equations: unchanged ALC 
 Boolean operations and QFBAPA constraints mixing whole concept extensions with local role
 successors. Interpretations are finite and nonempty; `Satisfiable`, `QueryHolds` and
 `FiniteEntails` give concept satisfiability, Boolean conjunctive queries and finite entailment.
+Baader, Bednarczyk and Rudolph build concepts from concept names with `⊓`, `⊔`, `¬` and `sat(c)`
+for a single set or cardinality constraint `c`; this syntax also admits every ALC concept and
+Boolean combinations of constraints inside `sat`.
 
 Source: Baader, Bednarczyk and Rudolph, "Satisfiability and query answering in description
 logics with global and local cardinality constraints", ECAI 2020,

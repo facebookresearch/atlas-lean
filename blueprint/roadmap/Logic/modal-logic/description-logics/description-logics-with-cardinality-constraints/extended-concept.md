@@ -1,5 +1,6 @@
 # Extended Concept
 
-ALC is embedded unchanged. Constraint variables contain only proper subconcepts,
-so the inductive syntax admits no cyclic concept definitions. Boolean constraint formulas
-inside `sat` abbreviate Boolean combinations of atomic constraint expressions.
+Extended concepts: every ALC concept, the conjunction `C ⊓ D`, disjunction `C ⊔ D` and
+negation `¬C` of extended concepts, and `sat(φ)` for a QFBAPA formula `φ` whose set variables are
+role terms and extended concepts. Constraint variables contain only proper subconcepts,
+so the inductive syntax admits no cyclic concept definitions.
