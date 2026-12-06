@@ -12,13 +12,13 @@ Assume each clone grows or declines exponentially at a constant net rate $r_k$ d
 
 Uncertainty in $\hat r_k$ and $\hat N_k(0)$ is propagated by drawing $c_k(t_j)$ from their posterior distributions.
 
-## Depends on
-
-- [Maximum-likelihood cancer cell fraction](../ccf-mle.md)
-
 ## Expansion
 
 Converting fractions to absolute numbers matters: a clone whose fraction rises while the total burden falls may still be shrinking, so growth must be read from $N_k$, not $c_k$. Under the exponential model the log-sizes are linear in time, so ordinary regression applies, and a constant rate extrapolated back from relapse estimates how many resistant cells were present before therapy, i.e. whether resistance was pre-existing. In patients with chronic lymphocytic leukemia relapsing on the BTK inhibitor ibrutinib, subclones carrying BTK or PLCG2 mutations, or del(8p), expanded with positive rates while the sensitive bulk declined, and back-extrapolated sizes, together with droplet-microfluidic detection, indicated that rare resistant subclones were already present before treatment.
+
+Statement prerequisites:
+
+- [Maximum-likelihood cancer cell fraction](../ccf-mle.md)
 
 ## Sources
 
