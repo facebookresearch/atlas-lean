@@ -16,7 +16,7 @@ The per-phenotype values can then enter a genome-wide false discovery rate proce
 
 Ongen et al. (Sections 2.5 and 3) report the following as empirical findings: LD makes the effective number of tests smaller than $L$; the fitted $n$ estimates the effective number of independent cis tests and $k$ stays near $1$, as expected for a minimum; and because $p_b$ uses the fitted tail rather than counting exceedances, it gives calibrated adjusted p-values far below $1/(R + 1)$ from a few hundred to a thousand permutations.
 
-The source counts strictly: its $r$ is the number of null correlations stronger than the observed one, and its adaptive scheme permutes until $B$ such correlations are found (Ongen et al., Sections 2.3–2.4). Here, as in the Lean statement, ties count as extreme.
+The source counts strictly: its $r$ is the number of null correlations stronger than the observed one, and its adaptive scheme permutes until $B$ such correlations are found (Ongen et al., Sections 2.3–2.4). Here ties count as extreme.
 
 The source states the law of the minimum, not its distribution function: "we propose to model the smallest nominal $P$-value coming from $L$ tests performed in a permutation pass as a beta distributed random variable with shape parameters $k = 1$ and $n = L$" (Section 2.5). It leaves the range of $p$ implicit: its $p$ is a nominal $P$-value, in $[0, 1]$, and the statement above states that range.
 
@@ -24,9 +24,7 @@ The source fits both shapes rather than fixing them: "Instead of fixing the $k$ 
 
 In the Geuvadis European dataset the source finds that the fitted $n$ values "are consistently smaller than the actual number of variants being tested in cis"; that "the beta distribution is not a good fit for two genes out of the 13 703 tested", by a one-sample Kolmogorov–Smirnov test; that "the smallest adjusted $P$-value estimated using the GEUV_EUR dataset is in the order of $\sim 10^{-128}$"; and that, against an optimal 5% FDR eQTL set from 100 000 permutations, "using 500 permutations with the beta approximation, for example, has the same accuracy to recover the optimal set as the direct method using 1000 permutations" (Section 3).
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Monte Carlo permutation p-value](../../../../../Probability/hypothesis-testing/permutation-tests/monte-carlo-permutation-pvalue.md)
 

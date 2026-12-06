@@ -28,7 +28,7 @@ noncomputable def minimumPValue {L : ℕ} (hL : 0 < L) (p : Fin L → ℝ) : ℝ
 
 /-- The smallest, over the `L` variants, of the nominal p-value of the phenotype with its samples
 permuted by `σ` against variant `i`'s unpermuted dosages, for a supplied nominal test; the identity
-permutation gives the observed minimum. Ongen et al. (2015, Section 2.2) use the Pearson-correlation
+permutation gives the observed minimum. Ongen et al. (2016, Section 2.2) use the Pearson-correlation
 test. -/
 noncomputable def scanMinimum {N L : ℕ} (hL : 0 < L)
     (nominal : (Fin N → ℝ) → (Fin N → ℝ) → ℝ)
@@ -82,8 +82,8 @@ Per-phenotype adjusted values may be supplied to a genome-wide FDR procedure suc
 Storey–Tibshirani; no FDR guarantee is inferred from the fitting step alone.
 
 Source: H. Ongen, A. Buil, A. A. Brown et al., "Fast and efficient QTL mapper for thousands
-of molecular phenotypes", Bioinformatics (2015), Sections 2.2–2.6 (Equations 1–5) and 3,
-https://doi.org/10.1093/bioinformatics/btv722. -/
+of molecular phenotypes", Bioinformatics 32(10) (2016), 1479–1485 (published online 26 December
+2015), Sections 2.2–2.6 (Equations 1–5) and 3, https://doi.org/10.1093/bioinformatics/btv722. -/
 public theorem_wanted cisQTL_permutation_beta_adjustment
     (N L R B M : ℕ) (hL : 0 < L)
     (nominal : (Fin N → ℝ) → (Fin N → ℝ) → ℝ)
