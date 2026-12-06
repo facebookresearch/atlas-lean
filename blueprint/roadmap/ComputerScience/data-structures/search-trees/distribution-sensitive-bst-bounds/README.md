@@ -1,5 +1,6 @@
 # Distribution-Sensitive Bounds for Self-Adjusting BSTs
 
+- [Working Set Number](working-set-number.md)
 - [Dynamic finger bound](dynamic-finger-bound.md)
 - [Sequential access in splay trees takes linear time](splay-sequential-access.md)
 - [Iacono's unified bound](unified-bound.md)
