@@ -39,7 +39,7 @@ example :
   classical
   intro A B C G
   have h : energy G (fit A B C) = 4 := by
-    rw [energy, ← Matrix.toLinearMap₂'_apply', SimpleGraph.lapMatrix_toLinearMap₂']
+    rw [energy_eq_sum_adj]
     norm_num [A, B, C, G, Vertex, Fintype.sum_prod_type, Fin.sum_univ_two,
       SimpleGraph.boxProd_adj, SimpleGraph.pathGraph_adj, fit]
   refine ⟨h, ?_⟩
@@ -47,8 +47,8 @@ example :
   norm_num [dataLoss, h]
 
 -- Even a factor invisible to the objective is not feasible if it has a negative entry.
-example : ¬ IsSolution (p := 1) (y := 1) (x := 1) (r := 1) ⊥ ∅ (fun _ => 0)
-    ⟨0, by norm_num⟩ (fun _ _ => -1) 0 0 := by
+example : ¬ IsSolution (p := 1) (y := 1) (x := 1) (r := 1) ⊥ ⊥ ⊥ ∅ (fun _ => 0)
+    0 (fun _ _ => -1) 0 0 := by
   intro h
   have hentry : (0 : ℝ) ≤ -1 := h.1.1 0 0
   norm_num at hentry
