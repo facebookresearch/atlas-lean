@@ -2308,6 +2308,7 @@
   "WantedExt/TheoryOfComputation/LR1ParsingWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "LR(1) grammars"},
   "WantedExt/TheoryOfComputation/LTLSafetyAutomatonWanted": {"to": "Logic/temporal-logic", "title": "Büchi automata for a fragment of linear temporal logic"},
   "WantedExt/TheoryOfComputation/LambdaCalculusEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Untyped lambda calculus"},
+  "WantedExt/TheoryOfComputation/ListRecoverableWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/LockSharingDeadlockAvoidanceWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/McNaughtonWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Rabin and Streett automata"},
   "WantedExt/TheoryOfComputation/MultiTapeBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Computable predicates are decidable by multi-tape machines"},
