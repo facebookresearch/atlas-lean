@@ -16580,6 +16580,7 @@
 "Chemistry.Thermodynamics.temp": "ac0ac353d9a45c00",
 "Chemistry.Thermodynamics.temp_pos": "66bd1418b9bf6c0c",
 "Chemistry.Thermodynamics.thermoDomain": "1be47979992fbc5e",
+"Chemistry.Transport.effectivenessFactor_slab": "9e8a2b21af526879",
 "Chemistry.Transport.firstOrderReactionDiffusion_slab_iff": "3917b20ae81673c7",
 "Chemistry.Transport.ideal_reactor_residence_time_laws": "1f4ddbce7a235966",
 "Chemistry.Transport.serialTank_bolusResponse": "0c612828848b9aa6",
