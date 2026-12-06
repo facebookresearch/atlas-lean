@@ -34264,6 +34264,7 @@
 "Cslib.Crypto.Protocols.Commitment.IdealCommitment.SenderCommand": "7dc381510132c9d9",
 "Cslib.Crypto.Protocols.Commitment.IdealCommitment.State": "6f2bec3250f8f752",
 "Cslib.Crypto.Protocols.Commitment.IdealCommitment.Status": "edf9897d01c2d85a",
+"Cslib.Crypto.Protocols.Commitment.IdealCommitment.idealCommitmentWithAbort": "dd02f42c9e954a2b",
 "Cslib.Crypto.Protocols.Commitment.IdealCommitment.poll": "d638f4aa3adffb2a",
 "Cslib.Crypto.Protocols.Commitment.IdealCommitment.pollView": "cd1cc04b051bed65",
 "Cslib.Crypto.Protocols.Commitment.IdealCommitment.pollView_committed_eq": "b5cbeee8ce206c3a",
