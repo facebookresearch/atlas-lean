@@ -27,7 +27,7 @@ object sends trivial cofibrations with cofibrant source to weak equivalences
 * `(ℓ ▷ X) ≫ (q ▷ X) = p ▷ X` is weak, hence so is `q ▷ X`.
 
 Only a model structure and a monoidal structure are used: no braiding, no closed structure, no
-pushout-product axiom, and no cofibrancy of the tensor unit. A canonical lift is provided by
+pushout-product axiom, and no cofibrancy of the tensor unit. A chosen lift is provided by
 `approximantLift`, and `whiskerRight_lift_weak_of_copair` uses a supplied Brown copair
 factorization of the lift.
 -/
@@ -57,10 +57,6 @@ namespace UnitApproximant
 
 variable (d : MapFactorizationData (cofibrations C) (trivialFibrations C) (initial.to (𝟙_ C)))
 
-/-- The middle object of the initial-unit factorization is cofibrant. -/
-theorem isCofibrant_Z : IsCofibrant d.Z :=
-  (isCofibrant_iff_of_isInitial d.i initialIsInitial).mpr ((cofibration_iff _).mpr d.hi)
-
 /-- The lifting square for an approximant `p : P ⟶ 𝟙_ C`. -/
 theorem sq {P : C} (p : P ⟶ 𝟙_ C) : CommSq (initial.to d.Z) (initial.to P) d.p p :=
   ⟨initialIsInitial.hom_ext _ _⟩
@@ -74,7 +70,7 @@ noncomputable def approximantLiftStruct {P : C} (p : P ⟶ 𝟙_ C) [IsCofibrant
   have h : (sq d p).HasLift := inferInstance
   exact h.exists_lift.some
 
-/-- The canonical approximant lift. -/
+/-- The chosen approximant lift. -/
 noncomputable def approximantLift {P : C} (p : P ⟶ 𝟙_ C) [IsCofibrant P] : P ⟶ d.Z :=
   (approximantLiftStruct d p).l
 
@@ -98,9 +94,10 @@ theorem whiskerRight_lift_weak_of_copair (hTC : WhiskerRightTrivialCofibrationWe
     {P : C} [IsCofibrant P] {p : P ⟶ 𝟙_ C} (hp : weakEquivalences C p) {ℓ : P ⟶ d.Z}
     (hℓ : ℓ ≫ d.p = p) (X : C) (hX : IsCofibrant X)
     (b : MapFactorizationData (cofibrations C) (trivialFibrations C)
-      (have : IsCofibrant d.Z := isCofibrant_Z d; coprod.desc ℓ (𝟙 d.Z))) :
+      (coprod.desc ℓ (𝟙 d.Z))) :
     weakEquivalences C (ℓ ▷ X) := by
-  have : IsCofibrant d.Z := isCofibrant_Z d
+  have : IsCofibrant d.Z :=
+    (isCofibrant_iff_of_isInitial d.i initialIsInitial).mpr ((cofibration_iff _).mpr d.hi)
   have : WeakEquivalence ℓ := (weakEquivalence_iff _).2 (lift_weak d hp hℓ)
   exact (weakEquivalence_iff _).1
     (functor_weakEquivalence_of_copairFactorization (tensorRight X) (hTC X hX) b)
@@ -110,7 +107,8 @@ theorem whiskerRight_lift_weak (hTC : WhiskerRightTrivialCofibrationWeak C)
     {P : C} [IsCofibrant P] {p : P ⟶ 𝟙_ C} (hp : weakEquivalences C p) {ℓ : P ⟶ d.Z}
     (hℓ : ℓ ≫ d.p = p) (X : C) (hX : IsCofibrant X) :
     weakEquivalences C (ℓ ▷ X) := by
-  have : IsCofibrant d.Z := isCofibrant_Z d
+  have : IsCofibrant d.Z :=
+    (isCofibrant_iff_of_isInitial d.i initialIsInitial).mpr ((cofibration_iff _).mpr d.hi)
   have : WeakEquivalence ℓ := (weakEquivalence_iff _).2 (lift_weak d hp hℓ)
   exact (weakEquivalence_iff _).1
     (functor_weakEquivalence_of_trivialCofibrations (tensorRight X) (hTC X hX) ℓ)
@@ -131,7 +129,8 @@ noncomputable def witness (hTC : WhiskerRightTrivialCofibrationWeak C)
     (hℓ : ℓ ≫ d.p = p) : MonoidalUnitAxiomWitness C where
   Q := d.Z
   q := d.p
-  Q_cofibrant := isCofibrant_Z d
+  Q_cofibrant :=
+    (isCofibrant_iff_of_isInitial d.i initialIsInitial).mpr ((cofibration_iff _).mpr d.hi)
   q_trivialFibration := d.hp
   tensor_weak X hX := whiskerRight_q_weak d hTC hp hpX hℓ X hX
 

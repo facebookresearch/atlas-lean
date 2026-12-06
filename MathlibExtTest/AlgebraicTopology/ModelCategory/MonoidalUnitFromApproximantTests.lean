@@ -30,9 +30,10 @@ section Records
 fibration, and cofibrant middle object. -/
 example : d.i ≫ d.p = initial.to (𝟙_ C) ∧ cofibrations C d.i ∧ trivialFibrations C d.p ∧
     IsCofibrant d.Z :=
-  ⟨d.fac, d.hi, d.hp, UnitApproximant.isCofibrant_Z d⟩
+  ⟨d.fac, d.hi, d.hp,
+    (isCofibrant_iff_of_isInitial d.i initialIsInitial).mpr ((cofibration_iff _).mpr d.hi)⟩
 
-/-- The canonical lift is the lift structure's map, and it lies over the unit. -/
+/-- The chosen lift is the lift structure's map, and it lies over the unit. -/
 example {P : C} (p : P ⟶ 𝟙_ C) [IsCofibrant P] :
     UnitApproximant.approximantLift d p = (UnitApproximant.approximantLiftStruct d p).l ∧
       UnitApproximant.approximantLift d p ≫ d.p = p ∧
@@ -62,12 +63,12 @@ example (X : C) (hX : IsCofibrant X) :
     UnitApproximant.whiskerRight_lift_weak d hTC hp hℓ X hX,
     (UnitApproximant.witness d hTC p hp hpX ℓ hℓ).tensor_weak X hX⟩
 
-/-- The supplied lift is weak, and so is the canonical one. -/
+/-- The supplied lift is weak, and so is the chosen one. -/
 example : weakEquivalences C ℓ ∧ weakEquivalences C (UnitApproximant.approximantLift d p) :=
   ⟨UnitApproximant.lift_weak d hp hℓ,
     UnitApproximant.lift_weak d hp (UnitApproximant.approximantLift_fac d p)⟩
 
-/-- The witness built from the canonical lift. -/
+/-- The witness built from the chosen lift. -/
 example : MonoidalUnitAxiomWitness C :=
   UnitApproximant.witness d hTC p hp hpX (UnitApproximant.approximantLift d p)
     (UnitApproximant.approximantLift_fac d p)
@@ -75,7 +76,7 @@ example : MonoidalUnitAxiomWitness C :=
 /-- Through a supplied Brown copair factorization of the lift. -/
 example (X : C) (hX : IsCofibrant X)
     (b : MapFactorizationData (cofibrations C) (trivialFibrations C)
-      (have : IsCofibrant d.Z := UnitApproximant.isCofibrant_Z d; coprod.desc ℓ (𝟙 d.Z))) :
+      (coprod.desc ℓ (𝟙 d.Z))) :
     weakEquivalences C (ℓ ▷ X) :=
   UnitApproximant.whiskerRight_lift_weak_of_copair d hTC hp hℓ X hX b
 

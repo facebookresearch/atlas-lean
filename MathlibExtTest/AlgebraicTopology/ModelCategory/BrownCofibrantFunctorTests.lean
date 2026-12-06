@@ -42,9 +42,9 @@ example : (coprod.inl ≫ d.i) ≫ d.p = f ∧ (coprod.inr ≫ d.i) ≫ d.p = �
 
 /-- Both legs are trivial cofibrations. -/
 example [WeakEquivalence f] :
-    trivialCofibrations C (coprod.inl ≫ d.i) ∧ trivialCofibrations C (coprod.inr ≫ d.i) :=
-  ⟨(CofibrantBrownFactorization.mk' f d).trivialCofibrations_i,
-    (CofibrantBrownFactorization.mk' f d).trivialCofibrations_s⟩
+    trivialCofibrations C (coprod.inl ≫ d.i) ∧ trivialCofibrations C (coprod.inr ≫ d.i) := by
+  let h := CofibrantBrownFactorization.mk' f d
+  exact ⟨mem_trivialCofibrations h.i, mem_trivialCofibrations h.s⟩
 
 /-- The identity functor: its premise holds since trivial cofibrations are weak. -/
 example [WeakEquivalence f] :

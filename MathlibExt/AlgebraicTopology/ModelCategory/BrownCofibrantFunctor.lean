@@ -20,8 +20,8 @@ equivalences. No adjoint, colimit preservation, monoidal, braided or closed stru
 
 The factorization is supplied, so its legs can be read back:
 
-* `CofibrantBrownFactorization.trivialCofibrations_i` and `trivialCofibrations_s` record that
-  both legs `h.i` (when `f` is weak) and the section `h.s` are trivial cofibrations;
+* `mem_trivialCofibrations` gives trivial cofibrations for the factor `h.i` when `f` is weak
+  and for the section `h.s`;
 * `functor_weakEquivalence_of_cofibrantBrownFactorization` concludes from the two legs alone;
 * `functor_weakEquivalence_of_copairFactorization` takes a supplied cofibration/trivial-fibration
   factorization of the actual copair `coprod.desc f (𝟙 Y)`, with the legs `coprod.inl ≫ d.i` and
@@ -50,20 +50,6 @@ namespace HomotopicalAlgebra
 
 variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
 
-namespace CofibrantBrownFactorization
-
-variable {X Y : C} {f : X ⟶ Y} (h : CofibrantBrownFactorization f)
-
-/-- The factor `h.i` of a weak map is a trivial cofibration. -/
-theorem trivialCofibrations_i [WeakEquivalence f] : trivialCofibrations C h.i :=
-  mem_trivialCofibrations h.i
-
-/-- The section `h.s` is a trivial cofibration. -/
-theorem trivialCofibrations_s : trivialCofibrations C h.s :=
-  mem_trivialCofibrations h.s
-
-end CofibrantBrownFactorization
-
 variable {D : Type uD} [Category.{vD} D] [ModelCategory D]
 
 /-- If `F` sends both legs `h.i` and `h.s` of a supplied cofibrant Brown factorization of `f` to
@@ -86,9 +72,9 @@ theorem functor_weakEquivalence_of_trivialCofibrations_of_brownFactorization (F 
     {X Y : C} {f : X ⟶ Y} [IsCofibrant X] [IsCofibrant Y] [WeakEquivalence f]
     (h : CofibrantBrownFactorization f) : WeakEquivalence (F.map f) := by
   have : WeakEquivalence (F.map h.i) :=
-    (weakEquivalence_iff _).2 (hF h.i inferInstance h.trivialCofibrations_i)
+    (weakEquivalence_iff _).2 (hF h.i inferInstance (mem_trivialCofibrations h.i))
   have : WeakEquivalence (F.map h.s) :=
-    (weakEquivalence_iff _).2 (hF h.s inferInstance h.trivialCofibrations_s)
+    (weakEquivalence_iff _).2 (hF h.s inferInstance (mem_trivialCofibrations h.s))
   exact functor_weakEquivalence_of_cofibrantBrownFactorization F h
 
 /-- **Brown's lemma from the actual copair factorization.** For a supplied
