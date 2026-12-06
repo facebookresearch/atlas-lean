@@ -10,7 +10,7 @@ $$
 \phi_c = \begin{cases} \dfrac{\langle k \rangle}{\langle k^2 \rangle - \langle k \rangle} & \text{if } \langle k^2 \rangle < \infty, \\[8pt] 0 & \text{if } \langle k^2 \rangle = \infty, \end{cases}
 $$
 
-so that $\phi_c \in [0, 1)$. Fix $\phi \in [0, 1]$, and let $G_n(\phi)$ denote either $G^{\mathrm{site}}_n(\phi)$ or $G^{\mathrm{bond}}_n(\phi)$.
+so that $\phi_c \in [0, 1)$. Fix $\phi \in (0, 1)$, and let $G_n(\phi)$ denote either $G^{\mathrm{site}}_n(\phi)$ or $G^{\mathrm{bond}}_n(\phi)$.
 
 1. (**Subcritical / fragmented regime.**) If $\phi < \phi_c$ (with $\langle k^2 \rangle < \infty$), then $|\mathcal{C}_1(G_n(\phi))| / n \xrightarrow{\mathbb{P}} 0$ as $n \to \infty$.
 2. (**Supercritical / robust regime.**) If $\phi > \phi_c$, then there is a unique root $u \in [0, 1)$ of $u = 1 - \phi + \phi\, G_1(u)$, and as $n \to \infty$,
@@ -21,7 +21,7 @@ so that $\phi_c \in [0, 1)$. Fix $\phi \in [0, 1]$, and let $G_n(\phi)$ denote e
 
     where $S_{\mathrm{site}}(\phi) = \phi\bigl(1 - G_0(u)\bigr)$ for site percolation and $S_{\mathrm{bond}}(\phi) = 1 - G_0(u)$ for bond percolation.
 
-3. (**Heterogeneous degree-dependent site percolation.**) More generally, if each vertex of degree $k$ is independently retained with probability $\pi_k \in [0, 1]$, then $G^{\mathrm{site}}_n(\pi)$ contains a giant component of linear order $\Theta(n)$ a.a.s. if $R(\pi) > 1$, and satisfies $|\mathcal{C}_1| / n \xrightarrow{\mathbb{P}} 0$ if $R(\pi) < 1$.
+3. (**Heterogeneous degree-dependent site percolation.**) More generally, if each vertex of degree $k$ is independently retained with probability $\pi_k \in [0, 1]$, and there exists $j \ge 1$ with $p_j > 0$ and $\pi_j < 1$, then $G^{\mathrm{site}}_n(\pi)$ contains a giant component of linear order $\Theta(n)$ a.a.s. if $R(\pi) > 1$, and satisfies $|\mathcal{C}_1| / n \xrightarrow{\mathbb{P}} 0$ if $R(\pi) < 1$.
 
 ## Proof idea
 

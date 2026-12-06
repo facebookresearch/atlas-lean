@@ -1,6 +1,6 @@
 # Power-law degree tail of preferential attachment
 
-In the Bollobás–Riordan–Spencer–Tusnády preferential attachment process $G_m^{(t)}$ with fixed integer $m \ge 1$, the fraction of vertices of degree $k \ge m$ converges in probability as $t \to \infty$ to the exact power-law distribution $p_k = \frac{2m(m+1)}{k(k+1)(k+2)}$, which has asymptotic tail $2m(m + 1) k^{-3}$ and diverging second moment.
+In the Bollobás–Riordan–Spencer–Tusnády preferential attachment process $G_m^{(t)}$ with fixed integer $m \ge 1$, the fraction of vertices of degree $k \ge m$ converges in probability as $t \to \infty$ to the exact power-law distribution $p_k = \frac{2m(m+1)}{k(k+1)(k+2)}$, which has asymptotic tail $2m(m + 1) k^{-3}$.
 
 ## Statement
 
@@ -10,7 +10,7 @@ $$
 p_k = \frac{2m(m + 1)}{k(k + 1)(k + 2)} \qquad (k \in \mathbb{Z},\; k \ge m),
 $$
 
-and $p_k = 0$ for $k < m$. Then $(p_k)_{k \ge 0}$ is a probability distribution on $\mathbb{Z}_{\ge 0}$ with mean $\sum_{k=m}^\infty k p_k = 2m$, infinite second moment $\sum_{k=m}^\infty k^2 p_k = \infty$, and asymptotic tail $p_k \sim 2m(m+1) k^{-3}$ as $k \to \infty$. Moreover, for every fixed $\varepsilon > 0$,
+and $p_k = 0$ for $k < m$, so that $p_k \sim 2m(m+1) k^{-3}$ as $k \to \infty$. Then, for every fixed $\varepsilon > 0$,
 
 $$
 \mathbb{P}\left(\forall k \in [m, m + t^{1/15}],\; (1 - \varepsilon) p_k \le \frac{N_k(t)}{t} \le (1 + \varepsilon) p_k\right) \to 1 \qquad (t \to \infty).
@@ -35,6 +35,10 @@ For the stochastic limit, derive the master recurrence for $\mathbb{E}[N_k(t)]$ 
 ## Proof depends on
 
 - [Barabási–Albert preferential attachment model](barabasi-albert-preferential-attachment-model.md)
+
+## Expansion
+
+Derived here, not stated by the cited sources: $(p_k)_{k \ge 0}$ is a probability distribution on $\mathbb{Z}_{\ge 0}$ with mean $\sum_{k=m}^\infty k p_k = 2m$ and infinite second moment $\sum_{k=m}^\infty k^2 p_k = \infty$ (the proof idea gives the telescoping sums).
 
 ## Sources
 

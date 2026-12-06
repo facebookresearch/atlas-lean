@@ -16,7 +16,7 @@ $$
 \Theta(\rho) = \frac{1}{\langle k \rangle} \sum_{k \in D} k\, p_k\, \rho_k.
 $$
 
-Under the uncorrelated-network approximation, $\Theta(\rho)$ represents the probability that a randomly chosen edge leads to an active node. The state space $[0, 1]^D$ is forward invariant (at $\rho_k = 0$, $\dot\rho_k \ge 0$; at $\rho_k = 1$, $\dot\rho_k = -\mu < 0$), and $\rho \equiv 0$ is always an equilibrium.
+Under the uncorrelated-network approximation, $\Theta(\rho)$ represents the probability that a randomly chosen edge leads to an active node. The state $\rho \equiv 0$ is always an equilibrium.
 
 ## Depends on
 
@@ -25,6 +25,10 @@ Under the uncorrelated-network approximation, $\Theta(\rho)$ represents the prob
 ## Proof depends on
 
 None.
+
+## Expansion
+
+Derived here, not stated by the cited sources: the state space $[0, 1]^D$ is forward invariant (at $\rho_k = 0$, $\dot\rho_k \ge 0$; at $\rho_k = 1$, $\dot\rho_k = -\mu < 0$).
 
 ## Sources
 

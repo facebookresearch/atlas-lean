@@ -7,7 +7,8 @@ Let $\mathrm{CM}_n(\mathbf{d}^{(n)})$ be a sequence of undirected configuration 
 For each $n \ge 1$, let $\mathbf{d}^{(n)} = (d_1^{(n)}, \dots, d_n^{(n)})$ have even sum $L_n = \sum_{i=1}^n d_i^{(n)}$ and empirical degree fractions $p_k^{(n)} = n^{-1} |\{i : d_i^{(n)} = k\}|$. Assume:
 
 - $p_k^{(n)} \to p_k$ as $n \to \infty$ for every $k \ge 0$, where $(p_k)$ is a probability distribution with $\langle k \rangle = \sum_{k=1}^\infty k p_k \in (0, \infty)$ and $p_2 < 1$;
-- $L_n / n \to \langle k \rangle$ as $n \to \infty$ (uniform integrability of the degree distribution).
+- $L_n / n \to \langle k \rangle$ as $n \to \infty$ (uniform integrability of the degree distribution);
+- if $p_1 = 0$, then $\sum_{i=1}^n (d_i^{(n)})^2 = O(n)$.
 
 Define the **Molloy–Reed parameter**
 
@@ -15,7 +16,7 @@ $$
 Q = \sum_{k=0}^\infty k(k - 2) p_k \in [-1, \infty],
 $$
 
-so that $Q > 0$ holds if and only if $\langle k^2 \rangle > 2\langle k \rangle$ (including the case $\langle k^2 \rangle = \infty$), equivalently $G_1'(1^-) > 1$. Let $|\mathcal{C}_1| \ge |\mathcal{C}_2|$ denote the sizes of the two largest connected components of $\mathrm{CM}_n(\mathbf{d}^{(n)})$.
+so that $Q > 0$ holds if and only if $\langle k^2 \rangle > 2\langle k \rangle$ (including the case $\langle k^2 \rangle = \infty$). Let $|\mathcal{C}_1| \ge |\mathcal{C}_2|$ denote the sizes of the two largest connected components of $\mathrm{CM}_n(\mathbf{d}^{(n)})$.
 
 1. (**Subcritical regime.**) If $Q < 0$, then $|\mathcal{C}_1| / n \xrightarrow{\mathbb{P}} 0$ as $n \to \infty$. (The critical case $Q = 0$ is not covered by $p_2 < 1$ alone: for instance, $p_0 = p_2 = 1/2$ satisfies $Q = 0$ and $p_2 < 1$, yet the degree-$2$ vertices form a random $2$-regular configuration model whose largest cycle has size $\Theta(n)$ with positive limiting probability.)
 2. (**Supercritical regime.**) If $Q > 0$, then the excess-degree generating function equation $u = G_1(u)$ has a unique root $u \in [0, 1)$ (with $u \in (0, 1)$ if $p_1 > 0$ and $u = 0$ if $p_1 = 0$), and as $n \to \infty$,

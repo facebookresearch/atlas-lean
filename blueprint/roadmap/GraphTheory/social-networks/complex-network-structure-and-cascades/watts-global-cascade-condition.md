@@ -4,7 +4,7 @@ In the Watts threshold cascade on a configuration model with finite second momen
 
 ## Statement
 
-Let $\mathrm{CM}_n(\mathbf{d}^{(n)})$ satisfy the Molloy–Reed regularity hypotheses with limiting degree distribution $(p_k)_{k \ge 0}$, $0 < \langle k \rangle < \infty$, $\langle k^2 \rangle < \infty$, empirical second-moment convergence $\frac{1}{n}\sum_{i=1}^n (d_i^{(n)})^2 \to \langle k^2 \rangle$, and $p_2 < 1$. Assign each vertex $v$ an i.i.d. threshold $\varphi_v \in (0, 1]$ with CDF $F$, independent of $\mathrm{CM}_n(\mathbf{d}^{(n)})$, and put $\rho_k = F(1/k) = \mathbb{P}(\varphi_v \le 1/k)$ for $k \ge 1$. Define the **vulnerable branching factor**
+Let $\mathrm{CM}_n(\mathbf{d}^{(n)})$ satisfy the Molloy–Reed regularity hypotheses with limiting degree distribution $(p_k)_{k \ge 0}$, $0 < \langle k \rangle < \infty$, $\langle k^2 \rangle < \infty$, empirical second-moment convergence $\frac{1}{n}\sum_{i=1}^n (d_i^{(n)})^2 \to \langle k^2 \rangle$, $\sum_{i=1}^n (d_i^{(n)})^3 = O(n)$, and $p_2 < 1$. Assign each vertex $v$ an i.i.d. threshold $\varphi_v \in (0, 1]$ with CDF $F$, independent of $\mathrm{CM}_n(\mathbf{d}^{(n)})$, and put $\rho_k = F(1/k) = \mathbb{P}(\varphi_v \le 1/k)$ for $k \ge 1$. Define the **vulnerable branching factor**
 
 $$
 R_{\mathrm{vuln}} = \frac{1}{\langle k \rangle} \sum_{k=1}^\infty k(k - 1) \rho_k p_k.

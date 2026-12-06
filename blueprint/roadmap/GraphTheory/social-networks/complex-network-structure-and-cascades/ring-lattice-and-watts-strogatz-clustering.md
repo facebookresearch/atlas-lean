@@ -12,15 +12,15 @@ Let $k \ge 1$ and $n > 3k$ be integers, and let $p \in [0, 1]$.
     C(0) = \frac{3(k - 1)}{2(2k - 1)} = \frac{3(K - 2)}{4(K - 1)} \qquad (K = 2k).
     $$
 
-    In particular, $C(0) = 0$ for $k = 1$ and $C(0) \to 3/4$ as $k \to \infty$. The strict bound $n > 3k$ is necessary: for $2k < n \le 3k$, wrap-around edges connect neighbors on opposite sides of $v$ and strictly increase $C(0)$ (for instance, $C(5, 4) = K_5$ has $C(0) = 1 > 1/2$).
+    In particular, $C(0) = 0$ for $k = 1$ and $C(0) \to 3/4$ as $k \to \infty$. The bound $n > 3k$ matters: for instance, $C(5, 4) = K_5$ has $C(0) = 1 > 1/2$.
 
-2. (**Watts–Strogatz asymptotic transitivity.**) In $\mathrm{WS}(n, 2k, p)$ with fixed $k \ge 1$ and $p \in [0, 1]$, the expected number of triangles is $\frac{1}{2} n k(k - 1)(1 - p)^3 + O(1)$ and the expected number of connected triples is $n\bigl(k(2k - 1) + \frac{1}{2} kp(2 - p)\bigr) + O(1)$, so their ratio satisfies
+2. (**Watts–Strogatz clustering, Barrat–Weigt.**) In $\mathrm{WS}(n, 2k, p)$ with fixed $k \ge 1$ and $p \in [0, 1]$, Barrat and Weigt's clustering coefficient $\tilde{C}(p)$ (the ratio of the mean number of triangles to the mean number of connected triples) satisfies
 
     $$
-    C_{\mathrm{WS}}(p) = \frac{3(k - 1)(1 - p)^3}{2(2k - 1) + p(2 - p)} + O\!\left(\frac{1}{n}\right) \qquad (n \to \infty).
+    \tilde{C}(p) = \frac{3(k - 1)(1 - p)^3}{2(2k - 1)} = C(0)(1 - p)^3,
     $$
 
-    The exact denominator $2(2k - 1) + p(2 - p)$ is derived directly below from $\operatorname{Var}(d_v) = kp(2 - p) + O(1/n)$; replacing it by the unrewired triple count $n k(2k - 1)$ yields the Barrat–Weigt approximation $C'(p) = C(0)(1 - p)^3$, which agrees with $C_{\mathrm{WS}}(p)$ to relative error $O(1/k)$ for large $k$.
+    with corrections of order $1/n$.
 
 3. (**Newman–Watts shortcut transitivity.**) If instead $M \sim \mathrm{Bin}(kn, p)$ independent random shortcuts are added to $C(n, 2k)$ without deleting lattice edges, the limiting global transitivity is
 
@@ -47,6 +47,16 @@ The Newman–Watts formula follows identically from $d_v \approx 2k + \mathrm{Po
 
 - [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
 - [Local clustering coefficient](../local-clustering-coefficient.md)
+
+## Expansion
+
+Derived here, not stated by the cited sources: for $2k < n \le 3k$, wrap-around edges connect neighbors on opposite sides of $v$ and strictly increase $C(0)$, so the bound $n > 3k$ is necessary. In $\mathrm{WS}(n, 2k, p)$, the expected number of triangles is $\frac{1}{2} n k(k - 1)(1 - p)^3 + O(1)$ and the expected number of connected triples is $n\bigl(k(2k - 1) + \frac{1}{2} kp(2 - p)\bigr) + O(1)$, from $\operatorname{Var}(d_v) = kp(2 - p) + O(1/n)$, so the global transitivity is
+
+$$
+C_{\mathrm{WS}}(p) = \frac{3(k - 1)(1 - p)^3}{2(2k - 1) + p(2 - p)} + O\!\left(\frac{1}{n}\right) \qquad (n \to \infty),
+$$
+
+which agrees with $\tilde{C}(p)$ to relative error $O(1/k)$ for large $k$.
 
 ## Sources
 
