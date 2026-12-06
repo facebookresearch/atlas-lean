@@ -1,3 +1,3 @@
 # Role Term
 
-Inverse-role syntax is available exactly when `inverseRoles = true`.
+Role terms: a role name `r`, and, when inverse roles are enabled, its inverse `r⁻`.

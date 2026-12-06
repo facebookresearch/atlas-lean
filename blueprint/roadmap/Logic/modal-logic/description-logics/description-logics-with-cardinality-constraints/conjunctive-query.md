@@ -1,3 +1,4 @@
 # Conjunctive Query
 
-A finite query; ordering and duplicate atoms do not affect satisfaction.
+A conjunctive query: a finite list of query atoms; ordering and duplicate atoms do not
+affect satisfaction.
