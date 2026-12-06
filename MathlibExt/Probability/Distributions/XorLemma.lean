@@ -32,8 +32,10 @@ and `p₁` raised to the power `n + 1`, the number of coordinates.
 
 ## Main results
 
-* `totalVariationDist_xorLaw`: for a finite type `α` with measurable singletons, the mass
-  identity and
+* `toReal_xorLaw_false_sub_toReal_xorLaw_true`: the mass identity
+  `(xorLaw p₀ p₁ n false x).toReal - (xorLaw p₀ p₁ n true x).toReal =
+  2⁻ⁿ * ∏ i, ((p₀ (x i)).toReal - (p₁ (x i)).toReal)`.
+* `totalVariationDist_xorLaw`: for a finite type `α` with measurable singletons,
   `totalVariationDist (xorLaw p₀ p₁ n false).toMeasure (xorLaw p₀ p₁ n true).toMeasure =
   totalVariationDist p₀.toMeasure p₁.toMeasure ^ (n + 1)`.
 
@@ -86,9 +88,25 @@ private theorem toReal_xorLaw_apply (p₀ p₁ : PMF α) (n : ℕ) (c : Bool)
   · intro b _
     exact ENNReal.mul_ne_top (by simp) (ENNReal.prod_ne_top fun i _ ↦ PMF.apply_ne_top _ _)
 
--- The two XOR laws differ at `x` by `2⁻ⁿ ∏ᵢ (p₀ (x i) - p₁ (x i))`: expand the product over
--- all selectors, each weighted by the sign of its parity, and split the sum by parity.
-private theorem toReal_xorLaw_sub (p₀ p₁ : PMF α) (n : ℕ) (x : Fin (n + 1) → α) :
+/-- **Mass difference of the two XOR laws.** Let $X$ be a finite set and let $p_0, p_1$ be
+probability mass functions on $X$. For $n \in \mathbb{N}$ and $k = n + 1$, and for each parity
+$c \in \{0, 1\}$ (that is, false or true), let $\mathrm{XOR}_k(p_0, p_1; c)$ be the law on $X^k$
+of the XOR construction: a selector $b \in \{0, 1\}^k$ is drawn uniformly among those with
+$b_1 \oplus \dots \oplus b_k = c$, and then each $x_i$ is drawn from $p_{b_i}$ independently. For
+every $x \in X^k$ the two masses differ by
+
+$$
+\mathrm{XOR}_k(p_0, p_1; 0)(x) - \mathrm{XOR}_k(p_0, p_1; 1)(x) =
+  2^{-n} \prod_{i=1}^{k} \bigl(p_0(x_i) - p_1(x_i)\bigr).
+$$
+
+Source: derived here. A. Sahai and S. Vadhan, *A Complete Problem for Statistical Zero
+Knowledge*, J. ACM 50(2) (2003) 196–249, use a two-coordinate case in the proof of Proposition 3.6
+(p. 211), where $Z_c$ draws its first coordinate from $X_a$ and its second from $Y_b$ for uniform
+$a, b$ with $a \oplus b = c$: writing distributions as mass vectors, they compute
+$\tfrac12 |Z_0 - Z_1|_1 = \tfrac14 |(X_0 - X_1) \otimes (Y_0 - Y_1)|_1$. -/
+theorem toReal_xorLaw_false_sub_toReal_xorLaw_true (p₀ p₁ : PMF α) (n : ℕ)
+    (x : Fin (n + 1) → α) :
     (xorLaw p₀ p₁ n false x).toReal - (xorLaw p₀ p₁ n true x).toReal =
       ((2 : ℝ) ^ n)⁻¹ * ∏ i, ((p₀ (x i)).toReal - (p₁ (x i)).toReal) := by
   classical
@@ -122,20 +140,12 @@ private theorem toReal_xorLaw_sub (p₀ p₁ : PMF α) (n : ℕ) (x : Fin (n + 1
   ring
 
 /-- **Total variation distance between the two XOR laws.** Let $X$ be a finite set in which
-every singleton is measurable, so that every subset of $X$ is an event, and let $p_0, p_1$ be
-probability mass functions on $X$. For $n \in \mathbb{N}$ and $k = n + 1$, and for each parity
-$c \in \{0, 1\}$ (that is, false or true), let $\mathrm{XOR}_k(p_0, p_1; c)$ be the law on $X^k$
-of the XOR construction: a selector $b \in \{0, 1\}^k$ is drawn uniformly among those with
-$b_1 \oplus \dots \oplus b_k = c$, and then each $x_i$ is drawn from $p_{b_i}$ independently.
-For every $x \in X^k$ the two masses differ by
-
-$$
-\mathrm{XOR}_k(p_0, p_1; 0)(x) - \mathrm{XOR}_k(p_0, p_1; 1)(x) =
-  2^{-n} \prod_{i=1}^{k} \bigl(p_0(x_i) - p_1(x_i)\bigr),
-$$
-
-and, with $X^k$ carrying the product σ-algebra, the total variation distances of the induced
-probability measures satisfy
+every singleton is measurable, and let $p_0, p_1$ be probability mass functions on $X$. For
+$n \in \mathbb{N}$ and $k = n + 1$, and for each parity $c \in \{0, 1\}$ (that is, false or true),
+let $\mathrm{XOR}_k(p_0, p_1; c)$ be the law on $X^k$ of the XOR construction: a selector
+$b \in \{0, 1\}^k$ is drawn uniformly among those with $b_1 \oplus \dots \oplus b_k = c$, and then
+each $x_i$ is drawn from $p_{b_i}$ independently. With $X^k$ carrying the product σ-algebra, the
+total variation distances of the induced probability measures satisfy
 
 $$
 \delta\bigl(\mathrm{XOR}_k(p_0, p_1; 0), \mathrm{XOR}_k(p_0, p_1; 1)\bigr) = \delta(p_0, p_1)^k,
@@ -149,20 +159,15 @@ Source: A. Sahai and S. Vadhan, *A Complete Problem for Statistical Zero Knowled
 $C_0$ and $C_1$, with circuits $D_0$ and $D_1$ for the two distributions of this construction
 computed from $(C_0, C_1, 1^k)$ in polynomial time: $\|D_0 - D_1\| = \|C_0 - C_1\|^k$, where
 for distributions $X$ and $Y$ on a discrete set $D$, $\|X - Y\|$ is the maximum over the subsets
-$S$ of $D$ of $|\Pr[X \in S] - \Pr[Y \in S]|$ (Section 2.3, p. 204). The mass identity is
-derived here. -/
+$S$ of $D$ of $|\Pr[X \in S] - \Pr[Y \in S]|$ (Section 2.3, p. 204). -/
 theorem totalVariationDist_xorLaw [MeasurableSpace α] [MeasurableSingletonClass α]
     (p₀ p₁ : PMF α) (n : ℕ) :
-    (∀ x : Fin (n + 1) → α,
-      (xorLaw p₀ p₁ n false x).toReal - (xorLaw p₀ p₁ n true x).toReal =
-        ((2 : ℝ) ^ n)⁻¹ * ∏ i, ((p₀ (x i)).toReal - (p₁ (x i)).toReal)) ∧
     totalVariationDist (xorLaw p₀ p₁ n false).toMeasure (xorLaw p₀ p₁ n true).toMeasure =
       totalVariationDist p₀.toMeasure p₁.toMeasure ^ (n + 1) := by
-  refine ⟨toReal_xorLaw_sub p₀ p₁ n, ?_⟩
   rw [PermutationTupleKernel.totalVariationDist_toMeasure_eq_tvDist,
     PermutationTupleKernel.totalVariationDist_toMeasure_eq_tvDist,
     MarkovMixing.tvDist_eq_sum_abs_sub_div_two, MarkovMixing.tvDist_eq_sum_abs_sub_div_two]
-  simp_rw [toReal_xorLaw_sub, abs_mul, Finset.abs_prod]
+  simp_rw [toReal_xorLaw_false_sub_toReal_xorLaw_true, abs_mul, Finset.abs_prod]
   have hpow := Fintype.sum_pow (fun a ↦ |(p₀ a).toReal - (p₁ a).toReal|) (n + 1)
   rw [← Finset.mul_sum, ← hpow, abs_of_pos (by positivity), div_pow, pow_succ]
   field_simp
