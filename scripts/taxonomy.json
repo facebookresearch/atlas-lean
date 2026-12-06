@@ -27291,6 +27291,7 @@
   "WantedExt/GroupTheory/RelativelyFreeNilpotentSubsetsTorsionKourovka8Problem56Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Groups with nilpotent subsets of generators"},
   "WantedExt/GroupTheory/ResidualPermutesSubnormalKourovka9Problem73Wanted": {"to": "GroupTheory/soluble-finite-groups/formations", "title": "Local formations"},
   "WantedExt/GroupTheory/SFourFreeCharacteristicSubgroupKourovka6Problem7Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Characteristic subgroups normal in S4-free groups"},
+  "WantedExt/GroupTheory/SL2ZResiduallyFiniteWanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Profinite groups and residual finiteness"},
   "WantedExt/GroupTheory/SameOrderConjugateSmallGroupKourovka7Problem48Wanted": {"to": "GroupTheory/conjugacy-classes", "title": "Groups in which elements of equal order are conjugate"},
   "WantedExt/GroupTheory/SchurMultiplierRankPGroupKourovka4Problem67Wanted": {"to": "GroupTheory/finite-p-groups", "title": "Schur multipliers of p-groups"},
   "WantedExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Groups separating cyclic subgroups"},

@@ -99419,6 +99419,7 @@
 "MathlibExt.GroupTheory.SL2ZFreeSubgroup.shearMap_of": "36b81f48bbca1f31",
 "MathlibExt.GroupTheory.SL2ZFreeSubgroup.shearSubgroup": "c2f3c184c62bc56e",
 "MathlibExt.GroupTheory.SL2ZFreeSubgroup.shearSubgroup_eq_closure": "268df6038eb33ca7",
+"MathlibExt.GroupTheory.SL2ZResiduallyFiniteWanted.sl2zResiduallyFiniteByReduction": "9ed12d0a388446c2",
 "MathlibExt.GroupTheory.SL3IntTwoThreeGenerationKourovka14Problem49Wanted.sl3IntGeneratedByOrderTwoAndThree": "4fc7ebd027a01c55",
 "MathlibExt.GroupTheory.SL3IntTwoThreeGenerationKourovka14Problem49Wanted.sl3IntGeneratedByOrderTwoAndThree_refuted": "4cc0b9993a79bc7d",
 "MathlibExt.GroupTheory.SQUniversalShared.IsSQUniversal": "df685f3c52ba2465",
