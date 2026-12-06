@@ -20,7 +20,6 @@ If $L$ is only regular (so $\mathbb{F}L$ is a local diffeomorphism), the corresp
 ## Proof depends on
 
 - [Legendre transform and hyperregular Lagrangians](legendre-transform-and-hyperregular-lagrangian.md)
-- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md)
 
 ## Sources
 

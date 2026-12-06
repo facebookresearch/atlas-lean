@@ -26,7 +26,7 @@ $$
 
 with summation over $\mu = 1, \dots, m$.
 
-When $m = 1$, $M = (a, b) \subset \mathbb{R}$, and $E = (a, b) \times \mathbb{R}$, this reduces to the classical one-dimensional Euler–Lagrange equation. The Euler–Lagrange expressions $\mathcal{E}_a(L)\,du^a \wedge \mathrm{vol}$ assemble into a global bundle morphism $\mathcal{E}(\mathcal{L}) : J^2 E \to V^* E \otimes \Lambda^m T^* M$ independent of chart choice.
+When $m = 1$, $M = (t_0, t_1) \subset \mathbb{R}$, and $E = (t_0, t_1) \times \mathbb{R}$, this reduces to the classical one-dimensional Euler–Lagrange equation. The Euler–Lagrange expressions $\mathcal{E}_a(L)\,du^a \wedge \mathrm{vol}$ assemble into a global bundle morphism $\mathcal{E}(\mathcal{L}) : J^2 E \to V^* E \otimes \Lambda^m T^* M$ independent of chart choice.
 
 ## Depends on
 
@@ -35,9 +35,8 @@ When $m = 1$, $M = (a, b) \subset \mathbb{R}$, and $E = (a, b) \times \mathbb{R}
 ## Proof depends on
 
 - [First jet bundle and prolongation of sections](first-jet-bundle-and-prolongation.md)
-- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md)
 
 ## Sources
 
 - P. J. Olver, *Applications of Lie Groups to Differential Equations*, 2nd ed., Graduate Texts in Mathematics 107, Springer, 1993. https://doi.org/10.1007/978-1-4612-4350-2, Chapter 4, §4.1, Theorem 4.7 (variational derivative and Euler–Lagrange equations for multi-dimensional integrals).
-- G. Giachetta, L. Mangiarotti and G. Sardanashvily, *Advanced Classical Field Theory*, World Scientific, 2009. https://doi.org/10.1142/7189, Chapter 1, §1.2 (Lagrangian formalism and the Euler–Lagrange operator on jet bundles).
+- G. Giachetta, L. Mangiarotti and G. Sardanashvily, *Advanced Classical Field Theory*, World Scientific, 2009. https://doi.org/10.1142/7189, Chapter 2 (Lagrangian field theory on fiber bundles; the Euler–Lagrange operator).

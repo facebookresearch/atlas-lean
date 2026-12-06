@@ -36,5 +36,5 @@ Subtracting $\int_{t_0}^t c(s)\,ds$ from $S$ normalizes $c \equiv 0$ (the classi
 
 ## Sources
 
-- R. Abraham and J. E. Marsden, *Foundations of Mechanics*, 2nd ed., Addison-Wesley / AMS Chelsea Publishing, 1978. https://doi.org/10.1090/chel/364, Chapter 5, §5.2, Theorem 5.2.4 (Hamilton–Jacobi theorem on $T^*Q$).
+- R. Abraham and J. E. Marsden, *Foundations of Mechanics*, 2nd ed., Addison-Wesley / AMS Chelsea Publishing, 1978. https://doi.org/10.1090/chel/364, Chapter 5, §5.2, Theorem 5.2.18, p. 390 (time-dependent Hamilton–Jacobi theorem).
 - V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed., Graduate Texts in Mathematics 60, Springer, 1989. https://doi.org/10.1007/978-1-4757-2063-1, Chapter 9, §§46–47 (Hamilton–Jacobi equation, generating functions, and characteristics).

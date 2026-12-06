@@ -9,5 +9,4 @@ Differential-geometric foundations of classical gauge theory: principal $G$-bund
 - [Associated vector bundles and covariant exterior derivative](associated-vector-bundle-and-covariant-derivative.md)
 - [Yang–Mills action functional](yang-mills-action-functional.md)
 - [Yang–Mills field equations](yang-mills-field-equations.md)
-- [Noether gauge identity and covariant current conservation](yang-mills-noether-gauge-identity.md)
 - [Self-dual Yang–Mills equations and topological instanton bound](self-dual-yang-mills-and-bogomolny-bound.md)

@@ -18,7 +18,7 @@ $$
 j^1 \phi : U \to J^1 E, \qquad x \mapsto j^1_x \phi.
 $$
 
-For a smooth vertical vector field $V = V^a(x, u) \partial_{u^a}$ (or a projectable vector field $X = \xi^\mu(x)\partial_{x^\mu} + \varphi^a(x, u)\partial_{u^a}$) on $E$, its first jet prolongation $\operatorname{pr}^{(1)} X$ on $J^1 E$ is the infinitesimal generator of the lifted flow on $1$-jets, given in adapted coordinates by
+For a projectable vector field $X = \xi^\mu(x)\partial_{x^\mu} + \varphi^a(x, u)\partial_{u^a}$ on $E$ (vertical when $\xi = 0$), its first jet prolongation $\operatorname{pr}^{(1)} X$ on $J^1 E$ is the infinitesimal generator of the lifted flow on $1$-jets, given in adapted coordinates by
 
 $$
 \operatorname{pr}^{(1)} X = \xi^\mu \frac{\partial}{\partial x^\mu} + \varphi^a \frac{\partial}{\partial u^a} + \left( \frac{d \varphi^a}{dx^\mu} - u^a_\nu \frac{\partial \xi^\nu}{\partial x^\mu} \right) \frac{\partial}{\partial u^a_\mu},

@@ -38,4 +38,4 @@ In the autonomous case $H = H(q, p)$ with separated ansatz $S(q, \alpha, t) = W(
 ## Sources
 
 - V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed., Graduate Texts in Mathematics 60, Springer, 1989. https://doi.org/10.1007/978-1-4757-2063-1, Chapter 9, §47 (Jacobi's theorem and complete integrals of the Hamilton–Jacobi equation).
-- R. Abraham and J. E. Marsden, *Foundations of Mechanics*, 2nd ed., Addison-Wesley / AMS Chelsea Publishing, 1978. https://doi.org/10.1090/chel/364, Chapter 5, §5.2, Proposition 5.2.6 (generating functions and complete integrals).
+- R. Abraham and J. E. Marsden, *Foundations of Mechanics*, 2nd ed., Addison-Wesley / AMS Chelsea Publishing, 1978. https://doi.org/10.1090/chel/364, Chapter 5, §5.2, the discussion of complete integrals after Definition 5.2.17, pp. 389–390 (with $p = \partial W/\partial q$, $P = -\partial W/\partial Q$).
