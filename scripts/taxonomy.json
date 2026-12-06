@@ -2224,6 +2224,7 @@
   "WantedExt/GraphTheory/SizeRamseyPathsCyclesErdosProblem720Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Size Ramsey numbers"},
   "WantedExt/GraphTheory/SpanningTreeThresholdOWR12861Problem009Wanted": {"to": "GraphTheory/random-graphs", "title": "Spanning structures in random graphs"},
   "WantedExt/GraphTheory/StronglyRegularLambdaOneRankThreeKourovka10Problem28Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Strongly regular graphs"},
+  "WantedExt/GraphTheory/StructuralBalanceWanted": {"to": "GraphTheory/social-networks", "title": "Structural balance of complete signed graphs"},
   "WantedExt/GraphTheory/SymmetricalExtensionsFinitenessKourovka19Problem98Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Infinite vertex-transitive graphs"},
   "WantedExt/GraphTheory/TransientHyperbolicGraphTransientSubtreeAMR99Problem0008Wanted": {"to": "GraphTheory/random-graphs", "title": "Random walks on infinite graphs"},
   "WantedExt/GraphTheory/TreeEndomorphismsExtremalOpenGardenProblem37305Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Graph homomorphisms, cores and covers"},
