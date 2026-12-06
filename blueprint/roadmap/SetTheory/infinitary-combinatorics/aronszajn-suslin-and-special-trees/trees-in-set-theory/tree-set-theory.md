@@ -1,4 +1,3 @@
 # Tree (set theory)
 
-A *tree* is a partially ordered set (T, <) iwith the property that for each x ∈ T, the set {  y
-∈ T : y < x  } of all predecessors of x is well-ordered by <).
+Let $(T, \le)$ be a partial order whose strict order $<$ is well-founded. Then $T$ is a *tree* if for every $x \in T$ the set $\{y \in T : y < x\}$ of predecessors of $x$ is a chain; as $<$ is well-founded, this chain is well-ordered by $<$.
