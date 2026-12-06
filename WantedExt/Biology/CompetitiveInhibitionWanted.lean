@@ -33,10 +33,11 @@ enzyme–inhibitor dissociation constant `K_I = k₋₃/k₃` (`inhibitorDissoci
 The network, its mass-action field and the Michaelis constant are the shared definitions of
 `MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork` and
 `MathlibExt.Biology.Dynamics.MichaelisMenten`; the substrate and complex rates are the shared
-`substrateRate` and `complexRate`. Deleting `I` and `EI` gives back the Michaelis–Menten
-system `MichaelisMenten.IsSolution` with `kb = k₋₁`: with `i ≡ y ≡ 0` the `s`, `c`, `e`, `p`
-fields below are syntactically the Michaelis–Menten fields, since the inhibitor complex rate
-vanishes. This reduction is recorded in the docstrings, not as a separate theorem.
+`substrateRate` and `complexRate`; the free inhibitor obeys the same binding law as the
+substrate, so its rate is `substrateRate` with `k₃`, `k₋₃`. Remark (not proved here): with
+`i ≡ y ≡ 0` the inhibitor rates vanish and the remaining conditions are those of the
+Michaelis–Menten system with `kb = k₋₁`, once the vanishing inhibitor complex rate is
+evaluated.
 
 Sources: J. Eilertsen, S. Schnell and S. Walcher, "Natural parameter conditions for singular
 perturbations of chemical and biochemical reaction networks", Bull. Math. Biol. 85 (2023),
@@ -102,7 +103,8 @@ def competitiveInhibition : ReactionNetwork Species Reaction where
     | .unbindI, .I => 1
     | _, _ => 0
 
-/-- The rate constants of the five reactions: `k₁`, `k₋₁`, `k₂`, `k₃`, `k₋₃`. -/
+/-- The rate constants of the five reactions: `k₁` for `E + S → ES`, `k₋₁` for `ES → E + S`,
+`k₂` for `ES → E + P`, `k₃` for `E + I → EI` and `k₋₃` for `EI → E + I`. -/
 def rateConstants (k₁ kb k₂ k₃ kb₃ : ℝ) : Reaction → ℝ
   | .bindS => k₁
   | .unbindS => kb
@@ -110,21 +112,18 @@ def rateConstants (k₁ kb k₂ k₃ kb₃ : ℝ) : Reaction → ℝ
   | .bindI => k₃
   | .unbindI => kb₃
 
-/-- The mass-action rate of the free inhibitor, `i' = -k₃ e i + k₋₃ y`. -/
-def inhibitorRate (k₃ kb₃ i y e : ℝ) : ℝ :=
-  -k₃ * e * i + kb₃ * y
-
 /-- The mass-action rate of the enzyme–inhibitor complex, `y' = k₃ e i - k₋₃ y`. -/
 def inhibitorComplexRate (k₃ kb₃ i y e : ℝ) : ℝ :=
   k₃ * e * i - kb₃ * y
 
-/-- A solution of the competitive-inhibition mass-action system on `[0, ∞)`:
+/-- A solution of the competitive-inhibition mass-action system: functions `ℝ → ℝ` with a
+two-sided derivative at every `t ≥ 0`, `t = 0` included, satisfying
 `s' = -k₁ e s + k₋₁ c`, `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`,
 `c' = k₁ e s - (k₋₁ + k₂) c`, `y' = k₃ e i - k₋₃ y`, `e' = -c' - y'`.
-Deleting `I` and `EI` gives back `MichaelisMenten.IsSolution` with `kb = k₋₁`. -/
+The free inhibitor obeys the same binding law as the substrate. -/
 structure IsSolution (k₁ kb k₂ k₃ kb₃ : ℝ) (s i e c y p : ℝ → ℝ) : Prop where
   hasDerivAt_substrate : ∀ t, 0 ≤ t → HasDerivAt s (substrateRate k₁ kb (s t) (c t) (e t)) t
-  hasDerivAt_inhibitor : ∀ t, 0 ≤ t → HasDerivAt i (inhibitorRate k₃ kb₃ (i t) (y t) (e t)) t
+  hasDerivAt_inhibitor : ∀ t, 0 ≤ t → HasDerivAt i (substrateRate k₃ kb₃ (i t) (y t) (e t)) t
   hasDerivAt_complex : ∀ t, 0 ≤ t →
     HasDerivAt c (complexRate k₁ kb k₂ (s t) (c t) (e t)) t
   hasDerivAt_inhibitorComplex : ∀ t, 0 ≤ t →
@@ -134,29 +133,36 @@ structure IsSolution (k₁ kb k₂ k₃ kb₃ : ℝ) (s i e c y p : ℝ → ℝ)
       inhibitorComplexRate k₃ kb₃ (i t) (y t) (e t)) t
   hasDerivAt_product : ∀ t, 0 ≤ t → HasDerivAt p (k₂ * c t) t
 
-/-- The substrate dissociation constant `K_S = k₋₁/k₁`. Meaningful for `k₁ > 0`. -/
+/-- The substrate dissociation constant `K_S = k₋₁/k₁`. Meaningful for `k₁ > 0`; for `k₁ = 0` the
+definition reads the quotient as `0`. -/
 noncomputable def substrateDissociation (k₁ kb : ℝ) : ℝ :=
   kb / k₁
 
-/-- The enzyme–inhibitor dissociation constant `K_I = k₋₃/k₃`. Meaningful for `k₃ > 0`. -/
+/-- The enzyme–inhibitor dissociation constant `K_I = k₋₃/k₃`. Meaningful for `k₃ > 0`; for
+`k₃ = 0` the definition reads the quotient as `0`. -/
 noncomputable def inhibitorDissociation (k₃ kb₃ : ℝ) : ℝ :=
   kb₃ / k₃
 
-/-- **Mass-action system of the competitive-inhibition mechanism** (Eilertsen, Schnell and
-Walcher 2023, §6.3, Eqs. (74)–(75)). With `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0`, the
-mass-action vector field of `competitiveInhibition` at each species is the rate of the
-displayed system: `s' = -k₁ e s + k₋₁ c`, `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`,
+/-- **Mass-action system of the competitive-inhibition mechanism.**
+With `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0`, the mass-action vector field of
+`competitiveInhibition` at each species is the rate of the displayed system:
+`s' = -k₁ e s + k₋₁ c`, `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`,
 `c' = k₁ e s - (k₋₁ + k₂) c`, `y' = k₃ e i - k₋₃ y`, `e' = -c' - y'`.
+Eilertsen, Schnell and Walcher write it with the conservation laws `e = e₀ - c₁ - c₂` and
+`i = i₀ - c₂` substituted (`c₁ = c`, `c₂ = y`), as the three equations (75):
+`s' = -k₁ (e₀ - c₁ - c₂) s + k₋₁ c₁`, `c₁' = k₁ (e₀ - c₁ - c₂) s - (k₋₁ + k₂) c₁`,
+`c₂' = k₃ (e₀ - c₁ - c₂) (i₀ - c₂) - k₋₃ c₂`; the two forms agree on the states where those
+laws hold.
 
 Source: J. Eilertsen, S. Schnell and S. Walcher, Bull. Math. Biol. 85 (2023), article 48,
-Eqs. (74)–(75) of arXiv:2211.10836v2. -/
+the network (74) and the system (75) of arXiv:2211.10836v2, Section 6.3. -/
 theorem_wanted massActionField_eq_rates (k₁ kb k₂ k₃ kb₃ : ℝ)
     (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hk₃ : 0 < k₃) (hkb₃ : 0 < kb₃) (hkb : 0 ≤ kb)
     (x : Species → ℝ) :
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.S =
       substrateRate k₁ kb (x Species.S) (x Species.ES) (x Species.E) ∧
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.I =
-      inhibitorRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E) ∧
+      substrateRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E) ∧
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.E =
       (-complexRate k₁ kb k₂ (x Species.S) (x Species.ES) (x Species.E) -
         inhibitorComplexRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E)) ∧
