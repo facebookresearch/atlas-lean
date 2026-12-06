@@ -28,3 +28,8 @@ Generalized arc consistency and its weaker bounds and range forms for constraint
 - [Grammar exists satisfies iff inter nonempty](grammar-exists-satisfies-iff-inter-nonem.md)
 - [GRAMMAR support and language intersection](grammar-inter-nonempty-iff-exists-suppor.md)
 - [Exists grammar equiv regular](exists-grammar-equiv-regular.md)
+- [Has Support](has-support.md)
+- [GAC](gac.md)
+- [Scoped Constraint](scoped-constraint.md)
+- [CSPGAC](cspgac.md)
+- [Binary CSP](binary-csp.md)

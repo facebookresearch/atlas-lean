@@ -14,17 +14,13 @@ Boundary conventions. If some $D(X_i)$ is empty then no value of any other varia
 
 **GAC closure.** For every $D_0$ there is a unique largest $D\subseteq D_0$ on which $C$ is GAC: if $C$ is GAC on $D_1\subseteq D_0$ and on $D_2\subseteq D_0$, it is GAC on the componentwise union $D_1\cup D_2$, because a support in $D_1$ or in $D_2$ is still a support in the union. Equivalently, the largest GAC subdomain keeps exactly the values of $D_0$ that have a support on $C$ in $D_0$. A GAC propagator for $C$ maps $D_0$ to this domain.
 
-## Depends on
-
-- [Arc consistency for binary CSPs](../../../ComputerScience/heuristic-search-and-planning/ac-3-algorithm/arc-consistent.md): the binary special case named in the statement.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The two facts in the last paragraphs are immediate from the definition. For the union, take $v\in D_1(X_i)\cup D_2(X_i)$; a support $t$ found in $D_1$ (say) satisfies $t_j\in D_1(X_j)\subseteq (D_1\cup D_2)(X_j)$. For the description of the closure, let $S(X_i)$ be the set of $v\in D_0(X_i)$ supported in $D_0$; every component of a supporting tuple of such a $v$ is itself supported by the same tuple, so the tuple lies in $S$ and $C$ is GAC on $S$; conversely every GAC $D\subseteq D_0$ satisfies $D\subseteq S$ because supports in $D$ are supports in $D_0$. Bessiere, Hebrard, Hnich and Walsh describe the same object as the "(unique) maximal generalised arc consistent subdomain" that GAC algorithms such as GAC-Schema compute.
+
+Statement prerequisites:
+
+- [Arc consistency for binary CSPs](../../../ComputerScience/heuristic-search-and-planning/ac-3-algorithm/arc-consistent.md): the binary special case named in the statement.
 
 ## Sources
 
