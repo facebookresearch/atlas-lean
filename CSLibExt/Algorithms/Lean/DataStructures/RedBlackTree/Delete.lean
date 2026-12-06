@@ -196,13 +196,17 @@ private theorem mem_del_of_mem {α : Type u} [LinearOrder α] {x y : α}
         · exact Or.inl hy
         · exact Or.inr (Or.inl hy)
         · exact Or.inr (Or.inr (ihRight hy))
-      · have hxEq : x = key :=
-          le_antisymm (le_of_not_gt hKeyX) (le_of_not_gt hxKey)
+      · have hxEq : x = key := Std.eq_of_not_lt_of_not_gt hxKey hKeyX
         simp only [del, ite_eq_right hxKey, ite_eq_right hKeyX, mem_join]
         rcases hy with hy | hy | hy
         · exact Or.inl hy
         · exact absurd (hy.trans hxEq.symm) hxy
         · exact Or.inr hy
+
+/-- If every key of a red-black tree $t$ satisfies $p$, then a key $x$ failing $p$ is not in $t$. -/
+private theorem not_mem_of_all {α : Type u} {p : α → Prop} {x : α} {tree : Tree α}
+    (hTree : All p tree) (hx : ¬p x) : x ∉ tree :=
+  fun hMem => hx ((all_iff_forall_mem.mp hTree) x hMem)
 
 private theorem not_mem_del_self {α : Type u} [LinearOrder α] {x : α}
     {tree : Tree α} (hTree : Ordered tree) : x ∉ del x tree := by
@@ -215,20 +219,19 @@ private theorem not_mem_del_self {α : Type u} [LinearOrder α] {x : α}
       rintro (hx | hx | hx)
       · exact ihLeft hLeft hx
       · exact ne_of_lt hxKey hx
-      · exact lt_asymm hxKey ((all_iff_forall_mem.mp hAllRight) x hx)
+      · exact not_mem_of_all hAllRight (lt_asymm hxKey) hx
     · by_cases hKeyX : key < x
       · simp only [del, ite_eq_right hxKey, ite_eq_left hKeyX, mem_node]
         rintro (hx | hx | hx)
-        · exact lt_asymm hKeyX ((all_iff_forall_mem.mp hAllLeft) x hx)
+        · exact not_mem_of_all hAllLeft (lt_asymm hKeyX) hx
         · exact ne_of_gt hKeyX hx
         · exact ihRight hRight hx
-      · have hxEq : x = key :=
-          le_antisymm (le_of_not_gt hKeyX) (le_of_not_gt hxKey)
+      · have hxEq : x = key := Std.eq_of_not_lt_of_not_gt hxKey hKeyX
         simp only [del, ite_eq_right hxKey, ite_eq_right hKeyX, mem_join]
         subst x
         rintro (hx | hx)
-        · exact lt_irrefl key ((all_iff_forall_mem.mp hAllLeft) key hx)
-        · exact lt_irrefl key ((all_iff_forall_mem.mp hAllRight) key hx)
+        · exact not_mem_of_all hAllLeft (lt_irrefl key) hx
+        · exact not_mem_of_all hAllRight (lt_irrefl key) hx
 
 private theorem mem_del {α : Type u} [LinearOrder α] {x y : α}
     {tree : Tree α} (hTree : Ordered tree) :
@@ -283,10 +286,8 @@ private theorem inorder_del {α : Type u} [LinearOrder α] {x : α}
   | node color left key right ihLeft ihRight =>
     rcases hTree with ⟨hLeft, hRight, hAllLeft, hAllRight⟩
     by_cases hxKey : x < key
-    · have hxRight : x ∉ inorder right := by
-        rw [mem_inorder]
-        intro hx
-        exact lt_asymm hxKey ((all_iff_forall_mem.mp hAllRight) x hx)
+    · have hxRight : x ∉ inorder right := fun hx =>
+        not_mem_of_all hAllRight (lt_asymm hxKey) (mem_inorder.mp hx)
       have hxCons : x ∉ key :: inorder right := by
         intro hx
         rw [List.mem_cons] at hx
@@ -296,21 +297,16 @@ private theorem inorder_del {α : Type u} [LinearOrder α] {x : α}
       simp only [del, ite_eq_left hxKey, inorder_node, ihLeft hLeft]
       exact (erase_append_of_not_mem_right hxCons).symm
     · by_cases hKeyX : key < x
-      · have hxLeft : x ∉ inorder left := by
-          rw [mem_inorder]
-          intro hx
-          exact lt_asymm hKeyX ((all_iff_forall_mem.mp hAllLeft) x hx)
+      · have hxLeft : x ∉ inorder left := fun hx =>
+          not_mem_of_all hAllLeft (lt_asymm hKeyX) (mem_inorder.mp hx)
         simp only [del, ite_eq_right hxKey, ite_eq_left hKeyX, inorder_node,
           ihRight hRight]
         rw [List.erase_append_right _ hxLeft,
           erase_cons_tail_of_ne (ne_of_lt hKeyX)]
-      · have hxEq : x = key :=
-          le_antisymm (le_of_not_gt hKeyX) (le_of_not_gt hxKey)
+      · have hxEq : x = key := Std.eq_of_not_lt_of_not_gt hxKey hKeyX
         subst x
-        have hKeyLeft : key ∉ inorder left := by
-          rw [mem_inorder]
-          intro hx
-          exact lt_irrefl key ((all_iff_forall_mem.mp hAllLeft) key hx)
+        have hKeyLeft : key ∉ inorder left := fun hx =>
+          not_mem_of_all hAllLeft (lt_irrefl key) (mem_inorder.mp hx)
         simp only [del, ite_eq_right hxKey, inorder_join, inorder_node]
         rw [List.erase_append_right _ hKeyLeft, List.erase_cons_head]
 
