@@ -12,17 +12,13 @@ $$B = \nabla \times A = \frac{\mu_0}{4\pi}\, \frac{3 (m \cdot \hat r)\hat r - m}
 
 and $B = -\mu_0 \nabla\psi$ with the magnetic scalar potential $\psi(r) = m \cdot r/(4\pi |r|^3)$. In the units of the source, $\mu_0 = 1/(\epsilon_0 c^2)$. For a small plane current loop the moment is $m = I \cdot (\text{area})\, n$, with $n$ the normal given by the right-hand rule.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [The function 1/|x| is harmonic on ℝ³ away from the origin](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-inv-norm-eq-zero.md)
-
 ## Expansion
 
 Since $\nabla(1/|r|) = -r/|r|^3$ and $\nabla\times(f m) = \nabla f\times m$ for constant $m$, $A = \frac{\mu_0}{4\pi}\nabla\times(m/|r|)$, so $\nabla\cdot A = 0$. Then $\nabla\times\nabla\times(m/|r|) = \nabla\big(m\cdot\nabla(1/|r|)\big) - m\,\Delta(1/|r|)$, and $\Delta(1/|r|) = 0$ off the origin, so $B = -\frac{\mu_0}{4\pi}\nabla\big(m\cdot r/|r|^3\big) = -\mu_0\nabla\psi$; differentiating gives the dipole formula. $\nabla\cdot B = -\mu_0\Delta\psi = 0$ because $\psi = -m\cdot\nabla(1/|r|)/(4\pi)$ is a derivative of a harmonic function, and $\nabla\times B = 0$ as $B$ is a gradient.
+
+Proof prerequisites:
+
+- [The function 1/|x| is harmonic on ℝ³ away from the origin](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-inv-norm-eq-zero.md)
 
 ## Sources
 
