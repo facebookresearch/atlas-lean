@@ -21,13 +21,13 @@ $$
 
 and $\rho$ denotes the spectral radius. The $l$-th summand weights stage-$l$ infectiousness by the probability $\prod_{k<l}\gamma_{k}/\alpha_{k}\cdot\nu/(\mu+\nu)$ of reaching stage $l$ and by the mean stage duration $1/\alpha_l$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 Split the infected subsystem into new infections $\mathcal F$ and transitions $\mathcal V$ and linearise at the disease-free equilibrium. Then $F$ has the host-from-vector block $A\circ B^\diamond$ and the vector-from-host block $\operatorname{diag}(\mathbf N_v)\bigl[(A\circ B_1)^T,\dots,(A\circ B_n)^T\bigr]\operatorname{diag}^{-1}(\mathbf N_h)$, and $V$ is block lower-bidiagonal (latent to stage 1 to stage 2, and so on). Because $F$ is block anti-diagonal, $FV^{-1}$ squares to a block-diagonal matrix, and $\rho(FV^{-1})^2$ equals the spectral radius of the vector-to-vector product above. That is why the formula is stated for $\mathcal R_0^2$: one host-vector-host cycle takes two generations.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 
