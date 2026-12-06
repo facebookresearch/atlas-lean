@@ -24,7 +24,7 @@ The regret of optimism is at most the sum of confidence widths $w_t(a_t)$ at the
 
 ## Proof depends on
 
-- [Stochastic linear bandits and LinUCB regret](../multi-armed-bandits/linear-bandits/regret-of-linucb-on-the-confidence-event.md)
+- [Regret of LinUCB when the confidence sets contain the parameter](../multi-armed-bandits/linear-bandits/regret-of-linucb-on-the-confidence-event.md)
 
 ## Sources
 

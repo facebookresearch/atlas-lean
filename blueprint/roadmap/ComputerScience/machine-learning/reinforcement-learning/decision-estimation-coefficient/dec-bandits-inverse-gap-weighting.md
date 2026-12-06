@@ -10,7 +10,7 @@ For mean rewards alone, inverse gap weighting certifies that the squared-error c
 
 - [Decision-estimation coefficient](decision-estimation-coefficient.md)
 - [Stochastic k-armed bandits: canonical history law](../multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
-- [Stochastic linear bandits and LinUCB regret](../multi-armed-bandits/linear-bandits/regret-of-linucb-on-the-confidence-event.md)
+- [Regret of LinUCB when the confidence sets contain the parameter](../multi-armed-bandits/linear-bandits/regret-of-linucb-on-the-confidence-event.md)
 
 ## Proof depends on
 
