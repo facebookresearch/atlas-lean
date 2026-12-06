@@ -37,4 +37,4 @@ Because $P_j(N < \infty) = 1$, the two terminal events partition the probability
 ## Sources
 
 - A. Wald, "Sequential tests of statistical hypotheses," *Annals of Mathematical Statistics* 16(2) (1945), 117–186, §3. <https://doi.org/10.1214/aoms/1177731118>
-- R. Bogacz, E. Brown, J. Moehlis, P. Holmes, and J. D. Cohen, "The physics of optimal decision making: a formal analysis of models of performance in two-alternative forced-choice tasks," *Psychological Review* 113(4) (2006), 700–765, Appendix A ("Random Walks and the SPRT" and "The Continuum Limit of the SPRT"). <https://doi.org/10.1037/0033-295X.113.4.700>
+- R. Bogacz, E. Brown, J. Moehlis, P. Holmes, and J. D. Cohen, "The physics of optimal decision making: a formal analysis of models of performance in two-alternative forced-choice tasks," *Psychological Review* 113(4) (2006), 700–765, Appendix A, "Thresholds for the SPRT", Eqs. (A7)–(A9). <https://doi.org/10.1037/0033-295X.113.4.700>

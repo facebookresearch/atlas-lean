@@ -27,5 +27,5 @@ None.
 ## Sources
 
 - R. P. N. Rao and D. H. Ballard, "Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects," *Nature Neuroscience* 2(1) (1999), 79–87. <https://doi.org/10.1038/4580>
-- K. Friston, "A theory of cortical responses," *Philosophical Transactions of the Royal Society B* 360(1456) (2005), 815–836. <https://doi.org/10.1098/rstb.2005.1622>
+- K. Friston, "A theory of cortical responses," *Philosophical Transactions of the Royal Society B* 360(1456) (2005), 815–836, §3(e), Eqs. (3.8)–(3.10). <https://doi.org/10.1098/rstb.2005.1622>
 - R. Bogacz, "A tutorial on the free-energy framework for modelling perception and learning," *Journal of Mathematical Psychology* 76 (2017), 198–211. <https://doi.org/10.1016/j.jmp.2015.11.003>
