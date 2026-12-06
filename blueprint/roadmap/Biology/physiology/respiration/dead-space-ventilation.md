@@ -1,3 +1,4 @@
 # Dead Space Ventilation
 
-Dead-space ventilation: physiological dead space per breath times respiratory rate.
+Dead-space ventilation `VDot = VD * f`: physiological dead space per breath times respiratory
+rate.

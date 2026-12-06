@@ -1,7 +1,7 @@
 # Alveolar carbon dioxide is inversely proportional to alveolar ventilation
 
 In steady state, let carbon dioxide leave the lung only in the expired alveolar ventilation $\dot V_A > 0$ (the
-[alveolar ventilation](minute-and-alveolar-ventilation.md), volume per unit time), with no carbon dioxide in the
+[alveolar ventilation](alveolar-ventilation.md), volume per unit time), with no carbon dioxide in the
 inspired gas, at the elimination rate $\dot V_{CO_2} \ge 0$, both volumes measured under the same conditions. Let
 $P = P_B - P_{H_2O} > 0$ be the barometric pressure corrected for saturated water vapor pressure, and assume the
 carbon dioxide balance
@@ -21,7 +21,7 @@ convention, not part of this result.
 
 ## Depends on
 
-- [Minute ventilation and alveolar ventilation](minute-and-alveolar-ventilation.md), for $\dot V_A$
+- [Alveolar Ventilation](alveolar-ventilation.md), for $\dot V_A$
 
 ## Proof depends on
 

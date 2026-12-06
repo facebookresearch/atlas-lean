@@ -8,23 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-! # Minute ventilation and alveolar ventilation -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.MinuteAlveolarVentilationWanted
+namespace Domains.Biology.Physiology.MinuteAlveolarVentilation
 
-/-- Expired minute ventilation: expired tidal volume per breath times respiratory rate. -/
+/-- Expired minute ventilation `VE = VT * f`: expired tidal volume per breath times respiratory
+rate. -/
 noncomputable def minuteVentilation (VT f : ℝ) : ℝ := VT * f
 
-/-- Dead-space ventilation: physiological dead space per breath times respiratory rate. -/
+/-- Dead-space ventilation `VDot = VD * f`: physiological dead space per breath times respiratory
+rate. -/
 noncomputable def deadSpaceVentilation (VD f : ℝ) : ℝ := VD * f
 
-/-- Expired alveolar ventilation: tidal volume minus physiological dead space, per breath,
-times respiratory rate. -/
+/-- Expired alveolar ventilation `VA = (VT - VD) * f`: tidal volume minus physiological dead
+space, per breath, times respiratory rate. -/
 noncomputable def alveolarVentilation (VT VD f : ℝ) : ℝ := (VT - VD) * f
 
 /-- Let a subject breathe with expired tidal volume `VT` per breath and respiratory rate `f > 0`
@@ -43,12 +46,16 @@ E. Williams, T. Dassios, P. Dixon and A. Greenough, "Physiological dead space an
 ventilation in ventilated infants", _Pediatric Research_ 91(1) (2022), 218–222,
 https://doi.org/10.1038/s41390-021-01388-8, open-access text at
 https://pmc.ncbi.nlm.nih.gov/articles/PMC7891488/, Methods. -/
-public theorem_wanted minute_alveolar_ventilation (VT VD f : ℝ) (hf : 0 < f)
+theorem minute_alveolar_ventilation (VT VD f : ℝ) (hf : 0 < f)
     (hD0 : 0 ≤ VD) (hD : VD ≤ VT) :
     minuteVentilation VT f = alveolarVentilation VT VD f + deadSpaceVentilation VD f ∧
       0 ≤ alveolarVentilation VT VD f ∧
       alveolarVentilation VT VD f ≤ minuteVentilation VT f ∧
       ∀ VD₁ VD₂ : ℝ, 0 ≤ VD₁ → VD₁ < VD₂ → VD₂ ≤ VT →
-        alveolarVentilation VT VD₂ f < alveolarVentilation VT VD₁ f
+        alveolarVentilation VT VD₂ f < alveolarVentilation VT VD₁ f := by
+  unfold minuteVentilation alveolarVentilation deadSpaceVentilation
+  refine ⟨by ring, mul_nonneg (sub_nonneg.mpr hD) hf.le,
+    mul_le_mul_of_nonneg_right (by linarith) hf.le, fun VD₁ VD₂ _ h12 _ => ?_⟩
+  exact mul_lt_mul_of_pos_right (by linarith) hf
 
-end WantedExt.Biology.MinuteAlveolarVentilationWanted
+end Domains.Biology.Physiology.MinuteAlveolarVentilation
