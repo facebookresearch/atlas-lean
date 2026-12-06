@@ -27,8 +27,9 @@ open scoped ENNReal
 
 namespace Cslib.Crypto.Privacy
 
-/-- A local randomizer satisfies pure differential privacy for every pair of inputs.
-The `PMF` supplies probability normalization; events are measurable subsets of `Y`. -/
+/-- A randomizer `R` is `ε₀`-locally differentially private if, for all inputs `x, x'` and all
+measurable events `E ⊆ Y`, `Pr[R(x) ∈ E] ≤ exp(ε₀) Pr[R(x') ∈ E]`. The `PMF` supplies
+probability normalization. -/
 def LocallyDifferentiallyPrivate {X Y : Type*} [MeasurableSpace Y]
     (R : X → PMF Y) (ε₀ : ℝ) : Prop :=
   DifferentiallyPrivate (fun _ _ => True) (fun x => (R x).toMeasure) ε₀ 0
@@ -61,6 +62,10 @@ and nonempty, as in the single- and multiple-message protocols; no finite messag
 or uniform bound on batch length is required. Measurable events are taken in the supplied
 output σ-algebra. The intermediate trust assumption between the local and trusted-curator
 central models is contextual: the shuffler is trusted to hide sender association.
+
+Source version: Cheu et al., §3.2 (preceding Definition 3.4), use an encoder into `Yᵐ` for a
+fixed `m` and a uniform shuffle of all `nm` positions; `m = 1` is their one-message case.
+The variable, nonempty message lists here extend that definition.
 
 Sources: A. Cheu, A. Smith, J. Ullman, D. Zeber, M. Zhilyaev,
 *Distributed Differential Privacy via Shuffling*, EUROCRYPT 2019, arXiv:1808.01394;
