@@ -48,3 +48,7 @@ For Feynman’s papers and their locators, use the [Feynman QED/QCD guide](https
 - [Feynman's positive-frequency delta function](feynman-delta-plus-function.md)
 - [Feynman's pole prescription sends positive energies forward and negative energies backward in time](feynman-pole-prescription.md)
 - [Second-order electron mass shift with Feynman's relativistic convergence factor](second-order-electron-mass-shift.md)
+
+- [Feynman Delta Plus](feynman-delta-plus.md)
+
+- [Feynman Principal Value](feynman-principal-value.md)
