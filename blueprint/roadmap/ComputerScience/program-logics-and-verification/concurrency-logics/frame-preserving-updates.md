@@ -6,7 +6,9 @@ $$\forall c^? \in M^?.\ \mathcal{V}(a \cdot c^?) \Rightarrow \exists b \in B.\ \
 
 and $a \rightsquigarrow b$ abbreviates $a \rightsquigarrow \{b\}$. Thinking of the frame $c^?$ as the composition of the resources owned by all other threads, possibly none ($c^? = \bot$), a frame-preserving update never invalidates the resources of concurrently running threads. In Iris, ownership $[a]^\gamma$ of ghost state can be changed by a view shift along any frame-preserving update.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Resource algebras](resource-algebras.md)
 
