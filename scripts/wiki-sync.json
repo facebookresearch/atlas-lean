@@ -29865,6 +29865,8 @@
 "Cslib.CodingTheory.QuantumCode.pauliWeight": "12e9f507d4bab011",
 "Cslib.CodingTheory.QuantumCode.pauliWeight_add_le": "fdce9dcecdf19779",
 "Cslib.CodingTheory.QuantumCode.pauliWeight_eq_hammingNorm": "d615fa7c4f225e83",
+"Cslib.CodingTheory.QuantumCodeParametersWanted.IsNKDQuantumCode": "2eb997ce9cb66160",
+"Cslib.CodingTheory.QuantumCodeParametersWanted.isNKDQuantumCode_iff": "2d997d6e5dc5fe35",
 "Cslib.CodingTheory.QuantumSingletonWanted.quantum_singleton_bound": "d7c2327a656a6a1c",
 "Cslib.CodingTheory.ReedMuller.binary_parameters": "a28c126880576e79",
 "Cslib.CodingTheory.ReedMuller.code": "6c9cd995724bcc7b",
