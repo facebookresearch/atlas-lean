@@ -1,3 +1,3 @@
 # RB
 
-The full-cycle threshold `R_B = R_H R_S`.
+The threshold `R_B = √(R_H R_S)`.

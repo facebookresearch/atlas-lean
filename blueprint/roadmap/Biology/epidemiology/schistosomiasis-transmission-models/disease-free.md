@@ -1,3 +1,3 @@
 # Disease Free
 
-The disease-free equilibrium in the declared coordinate order.
+The disease-free state `(Λ_H / μ_H, 0, 0, Λ_S / μ_S, 0, 0)`.

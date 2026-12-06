@@ -1,3 +1,4 @@
 # Forward Solution
 
-A solution of the specified vector field for all nonnegative times.
+A forward solution is a curve `x : ℝ → State` with `x'(t) = field(x(t))` for every
+`t ≥ 0`.
