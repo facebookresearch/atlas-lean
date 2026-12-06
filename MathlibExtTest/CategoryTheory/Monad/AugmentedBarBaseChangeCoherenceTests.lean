@@ -18,25 +18,32 @@ open CategoryTheory.Monad
 
 namespace CategoryTheory.AugmentedBarBaseChangeTests
 
-private abbrev source : CategoryTheory.Monad Type := ofTypeMonad Option
-private abbrev target : CategoryTheory.Monad (Type 1) := ofTypeMonad Option
+universe u w
+
+private abbrev optionMonad : CategoryTheory.Monad (Type u) := ofTypeMonad Option
+private abbrev source := optionMonad.{0}
+private abbrev target := optionMonad.{1}
 private abbrev raiseTypes : Type ⥤ Type 1 := uliftFunctor.{1}
 
-private def optionLift : raiseTypes ⋙ target.toFunctor ≅ source.toFunctor ⋙ raiseTypes :=
+private def optionLiftAt : uliftFunctor.{w, u} ⋙ optionMonad.{max u w}.toFunctor ≅
+    optionMonad.{u}.toFunctor ⋙ uliftFunctor.{w, u} :=
   NatIso.ofComponents (fun X ↦ Equiv.toIso
-    { toFun := fun x : Option (ULift.{1} X) ↦ ULift.up (x.map ULift.down)
+    { toFun := fun x : Option (ULift.{w} X) ↦ ULift.up (x.map ULift.down)
       invFun := fun x ↦ x.down.map ULift.up
       left_inv := fun x ↦ by cases x <;> rfl
       right_inv := fun x ↦ by obtain ⟨_ | _⟩ := x <;> rfl })
     (fun f ↦ by ext x; cases x <;> rfl)
 
-private def changeOption : StrongEMBaseChange source target raiseTypes where
-  comparison := optionLift.hom
-  comparison_isIso := inferInstanceAs (IsIso optionLift.hom)
+private def changeOptionAt : StrongEMBaseChange optionMonad.{u} optionMonad.{max u w}
+    uliftFunctor.{w, u} where
+  comparison := optionLiftAt.hom
+  comparison_isIso := inferInstanceAs (IsIso optionLiftAt.hom)
   unit_app _ := by ext x; rfl
   multiplication_app _ := by ext x; rcases x with _ | (_ | _) <;> rfl
 
-private theorem changeOption_comparison : changeOption.comparisonIso = optionLift :=
+private abbrev changeOption := changeOptionAt.{0, 1}
+
+private theorem changeOption_comparison : changeOption.comparisonIso = optionLiftAt.{0, 1} :=
   Iso.ext rfl
 
 private def boolean : source.Algebra where
@@ -100,5 +107,69 @@ example (i : Fin 2) :
 example : (changeOption.resolutionAugmentedNatIso.app boolean).hom.right =
     𝟙 (ULift.{1} Bool) :=
   changeOption.resolutionAugmentedIso_hom_right boolean
+
+example : (changeOption.resolutionAugmentedNatIso.app boolean).inv.right =
+    𝟙 (ULift.{1} Bool) :=
+  changeOption.resolutionAugmentedIso_inv_right boolean
+
+example : (StrongEMBaseChange.id source).resolutionAugmentedNatIso.hom ≫
+    Functor.whiskerRight (StrongEMBaseChange.liftIdIso source).hom
+      (resolutionAugmentedFunctor (T := source)) =
+  Functor.whiskerLeft (resolutionAugmentedFunctor (T := source))
+      (SimplicialObject.Augmented.whiskeringObjIdIso (C := Type)).hom ≫
+    (resolutionAugmentedFunctor (T := source)).rightUnitor.hom ≫
+    (resolutionAugmentedFunctor (T := source)).leftUnitor.inv :=
+  StrongEMBaseChange.resolutionAugmentedNatIso_id source
+
+private abbrev raiseFurther : Type 1 ⥤ Type 2 := uliftFunctor.{2, 1}
+private abbrev changeOptionAgain := changeOptionAt.{1, 2}
+
+example : (changeOption.comp changeOptionAgain).resolutionAugmentedNatIso.hom ≫
+    Functor.whiskerRight (changeOption.liftCompIso changeOptionAgain).hom
+      (resolutionAugmentedFunctor (T := optionMonad.{2})) =
+  Functor.whiskerLeft (resolutionAugmentedFunctor (T := source))
+      (SimplicialObject.Augmented.whiskeringObjCompIso raiseTypes raiseFurther).hom ≫
+    Functor.whiskerRight changeOption.resolutionAugmentedNatIso.hom
+      (SimplicialObject.Augmented.whiskeringObj (Type 1) (Type 2) raiseFurther) ≫
+    Functor.whiskerLeft changeOption.lift changeOptionAgain.resolutionAugmentedNatIso.hom :=
+  changeOption.resolutionAugmentedNatIso_comp changeOptionAgain
+
+example : ((changeOption.comp changeOptionAgain).resolutionDegreeIso boolean 0).hom
+    (ULift.up (ULift.up (some true))) = some (ULift.up (ULift.up true)) := by
+  rw [StrongEMBaseChange.resolutionDegreeIso_zero_hom]
+  let e := (changeOption.comp changeOptionAgain).comparisonIso.app Bool
+  have h := congrArg (fun f : Option (ULift.{2} (ULift.{1} Bool)) ⟶ _ ↦
+    f (some (ULift.up (ULift.up true)))) e.hom_inv_id
+  exact h
+
+private abbrev trivial : CategoryTheory.Monad Type := CategoryTheory.Monad.id Type
+private abbrev constBool : Type ⥤ Type := (Functor.const Type).obj Bool
+
+private def constantChange : StrongEMBaseChange trivial trivial constBool where
+  comparison := constBool.rightUnitor.hom ≫ constBool.leftUnitor.inv
+  comparison_isIso := inferInstanceAs
+    (IsIso (constBool.rightUnitor.hom ≫ constBool.leftUnitor.inv))
+  unit_app _ := by ext x; rfl
+  multiplication_app _ := by ext x; rfl
+
+private def flipCell :
+    EMBaseChange.TwoCell constantChange.toEMBaseChange constantChange.toEMBaseChange where
+  carrier := (Functor.const Type).map (↾Bool.not)
+  compatibility_app _ := by ext x; rfl
+
+private def trivialAlgebra : trivial.Algebra where
+  A := Bool
+  a := 𝟙 Bool
+  unit := by ext x; rfl
+  assoc := by ext x; rfl
+
+example : (flipCell.lift.app trivialAlgebra).f true = false := rfl
+
+example : Functor.whiskerLeft (resolutionAugmentedFunctor (T := trivial))
+      ((SimplicialObject.Augmented.whiskering Type Type).map flipCell.carrier) ≫
+    constantChange.resolutionAugmentedNatIso.hom =
+  constantChange.resolutionAugmentedNatIso.hom ≫
+    Functor.whiskerRight flipCell.lift (resolutionAugmentedFunctor (T := trivial)) :=
+  StrongEMBaseChange.resolutionAugmentedNatIso_twoCell flipCell
 
 end CategoryTheory.AugmentedBarBaseChangeTests

@@ -20,7 +20,9 @@ public import Mathlib.CategoryTheory.CommSq
 For a strong comparison of monads along `F : C ⥤ D`, all components of the native
 augmented bar resolution of a `T`-algebra can be mapped along `F`. The resulting
 augmented simplicial object is compared with the native resolution of the transported
-`S`-algebra using the iterated comparison of monad powers.
+`S`-algebra using the iterated comparison of monad powers. As natural transformations of
+augmented resolution functors, these comparisons respect the identity and composition
+comparisons for carrier whiskering and algebra lift, and intertwine compatible carrier 2-cells.
 -/
 
 @[expose] public section
@@ -247,17 +249,25 @@ theorem resolutionAugmentedIso_inv_left_app_mk (A : T.Algebra) (n : ℕ) :
 theorem resolutionAugmentedIso_hom_right (A : T.Algebra) :
     (M.resolutionAugmentedIso A).hom.right = 𝟙 (F.obj A.A) := rfl
 
+/-- The inverse augmented comparison is also the identity on the augmentation target. -/
+@[simp]
+theorem resolutionAugmentedIso_inv_right (A : T.Algebra) :
+    (M.resolutionAugmentedIso A).inv.right = 𝟙 (F.obj A.A) := rfl
+
+private theorem nativeMapApp {A B : T.Algebra} (f : A ⟶ B) (n : ℕ) :
+    (resolutionHom f).left.app (op (SimplexCategory.mk n)) =
+      T.map ((monadPow T n).map f.f) := by
+  rw [resolutionHom_left]
+  change ((twoSidedBarHom (𝟙 (RightModule.regular T)) (algebraLeftModuleHom f)).app
+    (op (SimplexCategory.mk n))).app ⟨PUnit.unit⟩ = _
+  rw [twoSidedBarHom_app_app_op_mk, algebraLeftModuleHom_f_app]
+  exact Category.comp_id (T.map ((monadPow T n).map f.f))
+
 private theorem nativeMap {A B : T.Algebra} (f : A ⟶ B) (n : ℕ) :
     CommSq ((monadPow T (n + 1)).map f.f) (successorIso T n A.A).hom
       (successorIso T n B.A).hom ((resolutionHom f).left.app (op (SimplexCategory.mk n))) := by
-  constructor
-  rw [resolutionHom_left]
-  change _ = _ ≫ ((twoSidedBarHom (𝟙 (RightModule.regular T)) (algebraLeftModuleHom f)).app
-    (op (SimplexCategory.mk n))).app ⟨PUnit.unit⟩
-  rw [twoSidedBarHom_app_app_op_mk, algebraLeftModuleHom_f_app]
-  change _ = _ ≫ T.map ((monadPow T n).map f.f) ≫ 𝟙 _
-  rw [Category.comp_id]
-  exact monadPow_succ_obj_eq_naturality T n f.f
+  rw [nativeMapApp]
+  exact ⟨monadPow_succ_obj_eq_naturality T n f.f⟩
 
 /-- The cross-category augmented bar comparison is natural in algebra morphisms, for the
 native augmented resolution functors on both sides. -/
@@ -285,5 +295,183 @@ def resolutionAugmentedNatIso :
       rw [resolutionHom_right, resolutionHom_right]
       change F.map f.f ≫ 𝟙 (F.obj B.A) = 𝟙 (F.obj A.A) ≫ F.map f.f
       exact (Category.comp_id (F.map f.f)).trans (Category.id_comp (F.map f.f)).symm)
+
+section TwoCell
+
+variable {F₁ F₂ : C ⥤ D} {M₁ : StrongEMBaseChange T S F₁}
+  {M₂ : StrongEMBaseChange T S F₂}
+
+private theorem cross_twoCell (α : EMBaseChange.TwoCell M₁.toEMBaseChange M₂.toEMBaseChange)
+    (n : ℕ) (X : C) :
+    CommSq (M₁.cross n X).hom (α.carrier.app ((monadPow T n).obj X))
+      ((monadPow S n).map (α.carrier.app X)) (M₂.cross n X).hom := by
+  induction n generalizing X with
+  | zero =>
+    constructor
+    change 𝟙 (F₁.obj X) ≫ α.carrier.app X = α.carrier.app X ≫ 𝟙 (F₂.obj X)
+    exact (Category.id_comp _).trans (Category.comp_id _).symm
+  | succ n ih =>
+    have step : CommSq (M₁.comparisonIso.app X).hom (S.map (α.carrier.app X))
+        (α.carrier.app (T.obj X)) (M₂.comparisonIso.app X).hom :=
+      ⟨(α.compatibility_app X).symm⟩
+    exact (ih (T.obj X)).horiz_comp ((step.horiz_inv).map (monadPow S n))
+
+/-- A compatible carrier 2-cell intertwines the native augmented bar comparisons. On the
+postcomposed resolutions it acts by its carrier natural transformation; on the transported
+resolutions it acts by its Eilenberg–Moore lift. -/
+theorem resolutionAugmentedNatIso_twoCell
+    (α : EMBaseChange.TwoCell M₁.toEMBaseChange M₂.toEMBaseChange) :
+    Functor.whiskerLeft (resolutionAugmentedFunctor (T := T))
+        ((SimplicialObject.Augmented.whiskering C D).map α.carrier) ≫
+      M₂.resolutionAugmentedNatIso.hom =
+    M₁.resolutionAugmentedNatIso.hom ≫
+      Functor.whiskerRight α.lift (resolutionAugmentedFunctor (T := S)) := by
+  apply NatTrans.ext
+  funext A
+  refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
+  · apply NatTrans.ext
+    funext Δ
+    obtain ⟨⟨n⟩⟩ := Δ
+    let p := (successorIso T n A.A).inv
+    have initial : CommSq (F₁.map p) (α.carrier.app (T.obj ((monadPow T n).obj A.A)))
+        (α.carrier.app ((monadPow T (n + 1)).obj A.A)) (F₂.map p) :=
+      ⟨α.carrier.naturality p⟩
+    exact (((initial.horiz_comp (cross_twoCell α (n + 1) A.A)).horiz_comp
+      (nativeMap (α.lift.app A) n).flip).w).symm
+  · change α.carrier.app A.A ≫ 𝟙 (F₂.obj A.A) =
+      𝟙 (F₁.obj A.A) ≫ (resolutionHom (α.lift.app A)).right
+    rw [resolutionHom_right]
+    exact (Category.comp_id (α.carrier.app A.A)).trans (Category.id_comp _).symm
+
+end TwoCell
+
+private theorem cross_id (n : ℕ) (X : C) :
+    ((StrongEMBaseChange.id T).cross n X).hom = 𝟙 ((monadPow T n).obj X) := by
+  induction n generalizing X with
+  | zero => rfl
+  | succ n ih =>
+    rw [cross_hom_succ, ih]
+    have inv_id : ((StrongEMBaseChange.id T).comparisonIso.app X).inv = 𝟙 (T.obj X) := by
+      apply (cancel_mono ((StrongEMBaseChange.id T).comparisonIso.app X).hom).mp
+      exact (Iso.inv_hom_id _).trans (Category.id_comp (𝟙 (T.obj X))).symm
+    rw [inv_id]
+    exact (Category.id_comp _).trans ((monadPow T n).map_id _)
+
+/-- The augmented bar comparison for identity base change agrees with the canonical unitors
+for carrier whiskering and for algebra transport. -/
+theorem resolutionAugmentedNatIso_id (T : Monad C) :
+    (StrongEMBaseChange.id T).resolutionAugmentedNatIso.hom ≫
+      Functor.whiskerRight (StrongEMBaseChange.liftIdIso T).hom
+        (resolutionAugmentedFunctor (T := T)) =
+    Functor.whiskerLeft (resolutionAugmentedFunctor (T := T))
+        (SimplicialObject.Augmented.whiskeringObjIdIso (C := C)).hom ≫
+      (Functor.rightUnitor (resolutionAugmentedFunctor (T := T))).hom ≫
+      (Functor.leftUnitor (resolutionAugmentedFunctor (T := T))).inv := by
+  apply NatTrans.ext
+  funext A
+  refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
+  · apply NatTrans.ext
+    funext Δ
+    obtain ⟨⟨n⟩⟩ := Δ
+    change ((StrongEMBaseChange.id T).resolutionDegreeIso A n).hom ≫
+        (resolutionHom ((StrongEMBaseChange.liftIdIso T).hom.app A)).left.app
+          (op (SimplexCategory.mk n)) = 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
+    rw [nativeMapApp]
+    change (((successorIso T n A.A).inv ≫ ((StrongEMBaseChange.id T).cross (n + 1) A.A).hom) ≫
+        (successorIso T n A.A).hom) ≫ T.map ((monadPow T n).map (𝟙 A.A)) =
+      𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
+    rw [cross_id]
+    simp only [Category.comp_id, Iso.inv_hom_id, Functor.map_id]
+  · change 𝟙 A.A ≫ (resolutionHom ((StrongEMBaseChange.liftIdIso T).hom.app A)).right =
+      𝟙 A.A ≫ 𝟙 A.A ≫ 𝟙 A.A
+    rw [resolutionHom_right]
+    change 𝟙 A.A ≫ 𝟙 A.A = 𝟙 A.A ≫ 𝟙 A.A ≫ 𝟙 A.A
+    simp only [Category.id_comp]
+
+section Composition
+
+universe uE vE
+variable {E : Type uE} [Category.{vE} E] {U : Monad E} {G : D ⥤ E}
+variable (N : StrongEMBaseChange S U G)
+
+private theorem inv_comp (X : C) :
+    ((M.comp N).comparisonIso.app X).inv =
+      G.map ((M.comparisonIso.app X).inv) ≫ (N.comparisonIso.app (F.obj X)).inv := by
+  apply (cancel_mono ((M.comp N).comparisonIso.app X).hom).mp
+  rw [Iso.inv_hom_id]
+  change 𝟙 _ = (G.map ((M.comparisonIso.app X).inv) ≫
+    (N.comparisonIso.app (F.obj X)).inv) ≫
+      (N.comparisonIso.app (F.obj X)).hom ≫ G.map ((M.comparisonIso.app X).hom)
+  rw [Category.assoc, Iso.inv_hom_id_assoc, ← G.map_comp, Iso.inv_hom_id, G.map_id]
+
+private theorem cross_comp (n : ℕ) (X : C) :
+    ((M.comp N).cross n X).hom = G.map (M.cross n X).hom ≫ (N.cross n (F.obj X)).hom := by
+  induction n generalizing X with
+  | zero =>
+    change 𝟙 (G.obj (F.obj X)) = G.map (𝟙 (F.obj X)) ≫ 𝟙 (G.obj (F.obj X))
+    rw [G.map_id, Category.comp_id]
+  | succ n ih =>
+    rw [cross_hom_succ, cross_hom_succ M n X, cross_hom_succ N n (F.obj X),
+      ih (T.obj X), M.inv_comp N X, G.map_comp, (monadPow U n).map_comp]
+    have move := crossMonadPowerIso_naturality S U G N.comparisonIso.symm n
+      ((M.comparisonIso.app X).inv)
+    simp only [Category.assoc]
+    exact congrArg (G.map (M.cross n (T.obj X)).hom ≫ ·)
+      ((reassoc_of% move.symm) _)
+
+private theorem degree_comp (A : T.Algebra) (n : ℕ) :
+    ((M.comp N).resolutionDegreeIso A n).hom =
+      G.map (M.resolutionDegreeIso A n).hom ≫
+        (N.resolutionDegreeIso (M.lift.obj A) n).hom := by
+  change (G.map (F.map (successorIso T n A.A).inv) ≫ ((M.comp N).cross (n + 1) A.A).hom) ≫
+      (successorIso U n (G.obj (F.obj A.A))).hom =
+    G.map ((F.map (successorIso T n A.A).inv ≫ (M.cross (n + 1) A.A).hom) ≫
+        (successorIso S n (F.obj A.A)).hom) ≫
+      (G.map (successorIso S n (F.obj A.A)).inv ≫ (N.cross (n + 1) (F.obj A.A)).hom) ≫
+        (successorIso U n (G.obj (F.obj A.A))).hom
+  rw [M.cross_comp N, G.map_comp, G.map_comp]
+  simp only [Category.assoc]
+  rw [← G.map_comp_assoc (successorIso S n (F.obj A.A)).hom (successorIso S n (F.obj A.A)).inv,
+    Iso.hom_inv_id, G.map_id, Category.id_comp]
+
+/-- Comparison along a composite strong base change agrees with successive comparisons,
+using the native compositors for carrier whiskering and for Eilenberg–Moore lift. -/
+theorem resolutionAugmentedNatIso_comp :
+    (M.comp N).resolutionAugmentedNatIso.hom ≫
+      Functor.whiskerRight (M.liftCompIso N).hom (resolutionAugmentedFunctor (T := U)) =
+    Functor.whiskerLeft (resolutionAugmentedFunctor (T := T))
+        (SimplicialObject.Augmented.whiskeringObjCompIso F G).hom ≫
+      Functor.whiskerRight M.resolutionAugmentedNatIso.hom
+        (SimplicialObject.Augmented.whiskeringObj D E G) ≫
+      Functor.whiskerLeft M.lift N.resolutionAugmentedNatIso.hom := by
+  apply NatTrans.ext
+  funext A
+  refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
+  · apply NatTrans.ext
+    funext Δ
+    obtain ⟨⟨n⟩⟩ := Δ
+    change ((M.comp N).resolutionDegreeIso A n).hom ≫
+        (resolutionHom ((M.liftCompIso N).hom.app A)).left.app (op (SimplexCategory.mk n)) =
+      𝟙 _ ≫ G.map (M.resolutionDegreeIso A n).hom ≫
+        (N.resolutionDegreeIso (M.lift.obj A) n).hom
+    rw [nativeMapApp]
+    change ((M.comp N).resolutionDegreeIso A n).hom ≫
+        U.map ((monadPow U n).map (𝟙 (G.obj (F.obj A.A)))) = _
+    let carrier := G.obj (F.obj A.A)
+    have identity : U.map ((monadPow U n).map (𝟙 carrier)) =
+        𝟙 (U.obj ((monadPow U n).obj carrier)) :=
+      (congrArg U.toFunctor.map ((monadPow U n).map_id carrier)).trans (U.toFunctor.map_id _)
+    have remove := (congrArg (((M.comp N).resolutionDegreeIso A n).hom ≫ ·) identity).trans
+      (Category.comp_id ((M.comp N).resolutionDegreeIso A n).hom)
+    have remove' := Category.id_comp
+      (G.map (M.resolutionDegreeIso A n).hom ≫ (N.resolutionDegreeIso (M.lift.obj A) n).hom)
+    exact remove.trans ((M.degree_comp N A n).trans remove'.symm)
+  · change 𝟙 _ ≫ (resolutionHom ((M.liftCompIso N).hom.app A)).right =
+      𝟙 _ ≫ G.map (𝟙 (F.obj A.A)) ≫ 𝟙 (G.obj (F.obj A.A))
+    rw [resolutionHom_right]
+    change 𝟙 _ ≫ 𝟙 (G.obj (F.obj A.A)) = 𝟙 _ ≫ G.map (𝟙 (F.obj A.A)) ≫ 𝟙 _
+    simp only [Functor.map_id, Category.id_comp]
+
+end Composition
 
 end CategoryTheory.Monad.StrongEMBaseChange
