@@ -17,11 +17,13 @@ for all large $n$, since $\sum_{j < \lceil \delta n \rceil} \binom{n}{j} \le 2^{
 The family used for good CSS codes, the duals of weakly self-dual codes, is not uniform on all of $\mathbb{F}_2^n$; its own
 count is on the page on [counting weakly self-dual codes](counting-weakly-self-dual-codes.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear code](../../../InformationTheory/error-correcting-codes/linear-codes/linear-code.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Volume of a Hamming ball, entropy upper bound](../../../InformationTheory/error-correcting-codes/bounds-on-code-size/sum-choose-mul-pow-le-exp.md)
 
