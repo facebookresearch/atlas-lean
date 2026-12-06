@@ -24,7 +24,8 @@ the full pre-fire history (initial state, fire times and post-fire positions), d
 on the current position; it induces a stochastic semigroup `{P(t)}` on `L^1` of `(0,1]^2`
 with two-dimensional Lebesgue measure, and for an initial probability density `f` the density
 `p(t,·) = P(t)f` solves the Fokker–Planck equation (7) in the weak (integral) sense against
-`C^1` compactly supported test functions; (2) if `g(0) = 0` then `g(t) = 0` for all `t ≥ 0`
+`C^1` compactly supported test functions vanishing outside `(0,1)^2`; (2) if `g(0) = 0` then
+`g(t) = 0` for all `t ≥ 0`
 and no fire ever occurs, with `w(t) → 1` when also `w(0) > 0`, so the point masses
 `δ_{(1,0)}` and `δ_{(0,0)}` are invariant measures; if `w(0) = 0` and `g(0) > 0` then
 `w(t) = 0` and `g(t) > 0` for all `t ≥ 0`. The growth rates are taken positive, as in the
@@ -87,8 +88,8 @@ def IsStochasticSemigroup (μ : Measure (ℝ × ℝ))
     (∀ s t, Pops (s + t) = (Pops s).comp (Pops t)) ∧
     ∀ f, Continuous fun t => Pops t f
 
-/-- **Test function.** A `C^1` function with compact support in the open square `(0,1)^2`,
-against which the Fokker–Planck equation is tested in the weak formulation. -/
+/-- **Test function.** A `C^1` function with compact support that vanishes outside the open
+square `(0,1)^2`, against which the Fokker–Planck equation is tested in the weak formulation. -/
 def IsTestFunction (φ : ℝ × ℝ → ℝ) : Prop :=
   ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧
     Function.support φ ⊆ Set.Ioo 0 1 ×ˢ Set.Ioo 0 1
