@@ -10,7 +10,7 @@ Then on $\mathbb R^3 \setminus \{0\}$, with $\hat r = r/|r|$,
 
 $$B = \nabla \times A = \frac{\mu_0}{4\pi}\, \frac{3 (m \cdot \hat r)\hat r - m}{|r|^3}, \qquad \nabla\cdot A = 0, \qquad \nabla\cdot B = 0, \qquad \nabla\times B = 0,$$
 
-and $B = -\mu_0 \nabla\psi$ with the magnetic scalar potential $\psi(r) = m \cdot r/(4\pi |r|^3)$. In the units of the source, $\mu_0 = 1/(\epsilon_0 c^2)$. For a small plane current loop the moment is $m = I \cdot (\text{area})\, n$, with $n$ the normal given by the right-hand rule.
+and $B = -\mu_0 \nabla\psi$ with the magnetic scalar potential $\psi(r) = m \cdot r/(4\pi |r|^3)$. In the units of the source, $\mu_0 = 1/(\epsilon_0 c^2)$.
 
 ## Expansion
 
