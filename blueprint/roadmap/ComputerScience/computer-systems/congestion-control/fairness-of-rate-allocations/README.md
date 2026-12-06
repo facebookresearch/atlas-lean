@@ -2,6 +2,11 @@
 
 How sources sharing the links of a network should divide their capacity: Pareto efficiency, max-min fairness and the water-filling algorithm, proportional fairness as the maximizer of a sum of logarithms, and max-min fairness as a limit of utility fairness.
 
+- [Load](load.md)
+- [Route](route-2.md)
+- [No Load Sharing](no-load-sharing.md)
+- [Feasible](feasible-2.md)
+- [Saturated](saturated-2.md)
 - [Network model and feasible rate allocations](network-model-and-feasible-rate-allocations.md)
 - [Pareto-efficient rate allocations](pareto-efficient-rate-allocations.md)
 - [Max-min fair rate allocations](max-min-fair-rate-allocations.md)
