@@ -111,11 +111,6 @@ lemma raw_d_mk (n : ℕ) (p : MvPolynomial (Fin n × ι) R) :
   exact congrArg (fun x : CoordinateRing R (n + 1) ι ↦ (-1 : ℤ) ^ (i : ℕ) • x)
     (cofaceSubstitution_mk R ι i p)
 
-/-- The composite of consecutive raw coordinate coboundaries is zero. -/
-lemma raw_d_squared (n : ℕ) :
-    (rawCochains R ι).d n (n + 1) ≫ (rawCochains R ι).d (n + 1) (n + 2) = 0 :=
-  (rawCochains R ι).d_comp_d n (n + 1) (n + 2)
-
 /-- Evaluating a raw coboundary at a based tuple sums evaluations on the rebased faces of
 that tuple with alternating signs, in any commutative `R`-algebra. -/
 lemma lift_raw_d {A : Type*} [CommRing A] [Algebra R A] {n : ℕ}
@@ -153,7 +148,8 @@ def relabel (h : ι → κ) (n : ℕ) : CoordinateRing R n ι →ₐ[R] Coordina
     relabel R h n (vertex R w j) = vertex R w (h j) :=
   lift_vertex _ w j
 
-/-- Coordinate relabeling commutes with every simplex map, not only with the cofaces. -/
+/-- The morphism between the cosimplicial coordinate algebras whose component at `K` is
+`CommAlgCat.ofHom (relabel R h K.len)`. -/
 def relabelCosimplicial (h : ι → κ) : cosimplicial R ι ⟶ cosimplicial R κ where
   app K := CommAlgCat.ofHom (relabel R h K.len)
   naturality _ _ θ := by
