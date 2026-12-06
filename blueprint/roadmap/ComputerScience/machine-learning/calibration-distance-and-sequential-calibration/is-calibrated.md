@@ -1,4 +1,5 @@
 # Is Calibrated
 
-A measurable predictor is perfectly calibrated when its conditional label mean equals
-its prediction almost surely. Labels in `Fin 2` represent zero and one.
+A measurable predictor `g` is perfectly calibrated for a law `D` of a feature and a binary
+label `y ∈ {0, 1}` when the label's conditional mean given the prediction equals the prediction:
+`E[y | g(x)] = g(x)` almost surely under `D`.
