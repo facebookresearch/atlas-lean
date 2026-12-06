@@ -34,13 +34,13 @@ Properties:
 - if $c$ has the reference age distribution ($P^c = P^{\mathrm{ref}}$), then $\mu^{O,c} = \lambda^O$: the other-location projection only reweights contacts by the relative abundance of contactable ages;
 - an exact household age matrix satisfies the reciprocity identity $P^c_a\, h^c_{a,\alpha} = P^c_\alpha\, h^c_{\alpha,a}$, because both sides count, per head of total population, the ordered cohabiting pairs (individual of age $a$, cohabitant of age $\alpha$) from either end; summing over $\alpha$ gives $\sum_\alpha P^c_\alpha h^c_{\alpha,a} = P^c_a \sum_\alpha h^c_{a,\alpha}$, which is proportional to $P^c_a$ whenever the mean number of cohabitants does not depend on age. The projection uses this proportionality to select among bootstrap weightings.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 The construction keeps the age-and-location contact propensities $\lambda^L$ learned from survey countries and replaces only the demographic ingredients (household composition, workforce, school population, age pyramid) by those of the target country. Leave-one-out reconstruction of empirical household age matrices gave a median correlation of 0.93, and the projected matrices were checked against independent contact surveys in five low- and middle-income countries. Scaled to a target basic reproduction number through the dominant eigenvalue of the [next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md), the matrices drive an age-structured SIR model in which the benefit of school closure or workplace distancing depends on the country's age structure.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 

@@ -3,5 +3,8 @@
 An age-structured contact matrix has entry $(a, \alpha)$ equal to the mean number of contacts per day that an individual in age group $a$ has with individuals in age group $\alpha$. It is usually split by setting (home, work, school, community), estimated from contact diaries or synthesized from demographic data, and used as the mixing kernel of age-structured transmission models.
 
 - [Hierarchical Poisson model of location-specific contact counts](hierarchical-poisson-model-of-location-specific-contact-counts.md)
+- [Population Ratio](population-ratio.md)
+- [Imputed Household](imputed-household.md)
+- [Exact Household](exact-household.md)
 - [Demographic projection of location-specific contact matrices](demographic-projection-of-location-specific-contact-matrices.md)
 - [Adequate contact matrix as a setting-weighted combination](adequate-contact-matrix-as-a-setting-weighted-combination.md)
