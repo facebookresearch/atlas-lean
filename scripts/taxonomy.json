@@ -26071,6 +26071,7 @@
   "Domains/Biology/Epidemiology/NetworkSISDecayCertificate": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models", "folder": "quarantine-and-hospitalization-intervention-models"},
   "Domains/Biology/Epidemiology/SEIR": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SEIR epidemic model"},
   "Domains/Biology/Epidemiology/SEIRGlobalStability": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global stability of the SEIR model"},
+  "Domains/Biology/Epidemiology/SEPIAModel": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers", "folder": "compartmental-models-and-reproduction-numbers"},
   "Domains/Biology/Epidemiology/SISGlobalStability": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIS epidemic model"},
   "Domains/Biology/Epidemiology/SISVaccination": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIS model with leaky vaccination"},
   "Domains/Biology/Epidemiology/SVEIRFomite": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Fomite-mediated transmission with vaccination"},
