@@ -1,6 +1,6 @@
 # Constraint satisfaction: consistency and width
 
-Constraint networks, their constraint graphs and ordering widths, strong k-consistency, Freuder's backtrack-free theorem and adaptive consistency by bucket elimination.
+Constraint networks, their constraint graphs and ordering widths, strong k-consistency, Freuder's backtrack-free theorem and adaptive consistency by bucket elimination. Tree CSPs are the width-one case: directional arc consistency alone makes greedy assignment backtrack-free.
 
 - [Adaptive consistency via bucket elimination](adaptive-consistency-via-bucket-elimination.md)
 - [Constraint graph, orderings and width](constraint-graph-orderings-and-width.md)
@@ -8,3 +8,26 @@ Constraint networks, their constraint graphs and ordering widths, strong k-consi
 - [Strong k-consistency](strong-k-consistency.md)
 - [Width zero](constraint-width-eq-zero-iff.md)
 - [Forests have ordinary width at most one](constraint-width-le-one-of-is-acyclic.md)
+- [Partial solution](is-partial-solution.md)
+- [k-consistency](kconsistent.md)
+- [Strong k-consistency of a binary CSP](strongly-kconsistent.md)
+- [Node consistency](node-consistent.md)
+- [Backtrack-free ordering](backtrack-free.md)
+- [Parent of a variable in an ordering](order-parent.md)
+- [Order Parent spec](order-parent-spec.md)
+- [Parents under an ordering of width at most one](order-parent-eq-some-iff.md)
+- [Listing by position is a root-first order](rooted-order-order-parent.md)
+- [Arcs are parent edges under an ordering of width at most one](is-tree-arcs-order-parent.md)
+- [Forests have an ordering of width at most one](exists-order-width-le-one-of-is-acyclic.md)
+- [A forest constraint graph is the forest of a rooted parent map](exists-rooted-order-of-is-acyclic.md)
+- [Orderings of width at most one are backtrack-free](tree-solve-order-parent-ne-none-iff.md)
+- [Forests are backtrack-free](exists-tree-solve-ne-none-iff-of-is-acyc.md)
+- [Relation checks of a greedy step](greedy-cost.md)
+- [Greedy From T](greedy-from-t.md)
+- [Tree Solve T](tree-solve-t.md)
+- [Greedy From T ret](greedy-from-t-ret.md)
+- [Greedy From T time le](greedy-from-t-time-le.md)
+- [Tree Solve T ret](tree-solve-t-ret.md)
+- [Relation-check budget of the tree-CSP algorithm](tree-solve-t-time-le.md)
+- [Backtracking search with forward checking: soundness and completeness](backtracking-search-with-forward-checking-soundn/README.md)
+- [Tree CSPs: directional arc consistency makes greedy assignment backtrack-free](tree-csps-directional-arc-consistency-makes-gree/README.md)

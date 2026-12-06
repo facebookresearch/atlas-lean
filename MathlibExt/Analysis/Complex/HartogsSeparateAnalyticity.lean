@@ -17,6 +17,7 @@ public import Mathlib.Analysis.Complex.JensenFormula
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.FDeriv.Partial
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Liouville
@@ -165,54 +166,24 @@ theorem differentiableAt_uncurry_of_separately_differentiable_of_bounded
   have hM0 : 0 ≤ M := (norm_nonneg (f 0 0)).trans (hM 0 (by simp) 0 (by simp))
   have hzeroE : (0 : E) ∈ closedBall 0 (1 / 2 : ℝ) := by simp
   have hzeroC : (0 : ℂ) ∈ closedBall 0 (1 / 2 : ℝ) := by simp
-  have hline (a v : E) : HasDerivAt (fun t : ℂ ↦ a + t • v) v 0 := by
-    simpa using ((hasDerivAt_id (𝕜 := ℂ) (x := 0)).smul_const v).const_add a
-  have hlineDeriv (a v : E) (w : ℂ) :
-      deriv (fun t : ℂ ↦ f (a + t • v) w) 0 =
-        fderiv ℂ (fun z ↦ f z w) a v := by
-    change deriv ((fun z ↦ f z w) ∘ fun t : ℂ ↦ a + t • v) 0 = _
-    simpa only [zero_smul, add_zero] using
-      ((hf₁ w (a + (0 : ℂ) • v)).hasFDerivAt.comp_hasDerivAt 0 (hline a v)).deriv
   have hfderiv₁ {z : E} {w : ℂ} (hz : z ∈ closedBall 0 (1 / 2 : ℝ))
       (hw : w ∈ closedBall 0 (1 / 2 : ℝ)) :
       ‖fderiv ℂ (fun x ↦ f x w) z‖ ≤ 2 * M := by
-    apply ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg (by norm_num) hM0)
-    intro v
-    by_cases hv : v = 0
-    · simp [hv]
-    let u : E := (‖v‖ : ℂ)⁻¹ • v
-    have hvpos : 0 < ‖v‖ := norm_pos_iff.mpr hv
-    have hunorm : ‖u‖ = 1 := by
-      simp [u, norm_smul, hvpos.ne']
-    have hv_eq : v = (‖v‖ : ℂ) • u := by
-      simp [u, hvpos.ne']
+    refine opNorm_le_of_unit_norm (mul_nonneg (by norm_num) hM0) fun u hunorm ↦ ?_
     have hdiff : Differentiable ℂ (fun t : ℂ ↦ f (z + t • u) w) :=
       (hf₁ w).comp (by fun_prop)
-    have hbound : ‖deriv (fun t : ℂ ↦ f (z + t • u) w) 0‖ ≤ 2 * M := by
-      calc
-        _ ≤ M / (1 / 2 : ℝ) :=
-          Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by norm_num)
-            hdiff.diffContOnCl fun t ht ↦ by
-              apply hM (z + t • u)
-              · apply half_ball_subset_unit_ball hz
-                have htq : ‖t‖ = 1 / 2 := by
-                  simpa [mem_sphere, dist_zero_right] using ht
-                simp [mem_closedBall, dist_eq_norm, norm_smul, hunorm, htq]
-              · exact half_ball_subset_unit_ball hw (by simp)
-        _ = 2 * M := by ring
-    rw [hlineDeriv] at hbound
-    have hscale : fderiv ℂ (fun x ↦ f x w) z v =
-        (‖v‖ : ℂ) • fderiv ℂ (fun x ↦ f x w) z u := by
-      calc
-        _ = fderiv ℂ (fun x ↦ f x w) z ((‖v‖ : ℂ) • u) := congrArg _ hv_eq
-        _ = _ := map_smul _ _ _
+    rw [← (hf₁ w z).lineDeriv_eq_fderiv (v := u), lineDeriv]
     calc
-      ‖fderiv ℂ (fun x ↦ f x w) z v‖ =
-          ‖(‖v‖ : ℂ)‖ * ‖fderiv ℂ (fun x ↦ f x w) z u‖ := by
-        rw [hscale, norm_smul]
-      _ = ‖v‖ * ‖fderiv ℂ (fun x ↦ f x w) z u‖ := by simp
-      _ ≤ ‖v‖ * (2 * M) := mul_le_mul_of_nonneg_left hbound (norm_nonneg v)
-      _ = 2 * M * ‖v‖ := by ring
+      _ ≤ M / (1 / 2 : ℝ) :=
+        Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by norm_num)
+          hdiff.diffContOnCl fun t ht ↦ by
+            apply hM (z + t • u)
+            · apply half_ball_subset_unit_ball hz
+              have htq : ‖t‖ = 1 / 2 := by
+                simpa [mem_sphere, dist_zero_right] using ht
+              simp [mem_closedBall, dist_eq_norm, norm_smul, hunorm, htq]
+            · exact half_ball_subset_unit_ball hw (by simp)
+      _ = 2 * M := by ring
   have hderiv₂ {z : E} {w : ℂ} (hz : z ∈ closedBall 0 (1 / 2 : ℝ))
       (hw : w ∈ closedBall 0 (1 / 2 : ℝ)) :
       ‖deriv (f z) w‖ ≤ 2 * M := by
@@ -242,17 +213,9 @@ theorem differentiableAt_uncurry_of_separately_differentiable_of_bounded
       (hw : w ∈ closedBall 0 (1 / 4 : ℝ)) :
       ‖fderiv ℂ (fun x ↦ f x w) z - fderiv ℂ (fun x ↦ f x 0) 0‖ ≤
         8 * M * (‖z‖ + ‖w‖) := by
-    apply ContinuousLinearMap.opNorm_le_bound _
+    refine opNorm_le_of_unit_norm
       (mul_nonneg (mul_nonneg (by norm_num) hM0) (add_nonneg (norm_nonneg _) (norm_nonneg _)))
-    intro v
-    by_cases hv : v = 0
-    · simp [hv]
-    let u : E := (‖v‖ : ℂ)⁻¹ • v
-    have hvpos : 0 < ‖v‖ := norm_pos_iff.mpr hv
-    have hunorm : ‖u‖ = 1 := by
-      simp [u, norm_smul, hvpos.ne']
-    have hv_eq : v = (‖v‖ : ℂ) • u := by
-      simp [u, hvpos.ne']
+      fun u hunorm ↦ ?_
     let g : ℂ → ℂ := fun t ↦ f (z + t • u) w - f (t • u) 0
     have hg : Differentiable ℂ g := by
       dsimp [g]
@@ -291,27 +254,10 @@ theorem differentiableAt_uncurry_of_separately_differentiable_of_bounded
       rw [show deriv g 0 = deriv (fun t : ℂ ↦ f (z + t • u) w) 0 -
           deriv (fun t : ℂ ↦ f (t • u) 0) 0 by
         exact deriv_sub (((hf₁ w).comp (by fun_prop)) 0) (((hf₁ 0).comp (by fun_prop)) 0)]
-      rw [hlineDeriv z u w]
-      simpa using hlineDeriv (0 : E) u 0
-    rw [hgderiv] at hderiv
-    have hscale :
-        (fderiv ℂ (fun x ↦ f x w) z - fderiv ℂ (fun x ↦ f x 0) 0) v =
-          (‖v‖ : ℂ) • (fderiv ℂ (fun x ↦ f x w) z -
-            fderiv ℂ (fun x ↦ f x 0) 0) u := by
-      calc
-        _ = (fderiv ℂ (fun x ↦ f x w) z - fderiv ℂ (fun x ↦ f x 0) 0)
-            ((‖v‖ : ℂ) • u) := congrArg _ hv_eq
-        _ = _ := map_smul _ _ _
-    calc
-      ‖(fderiv ℂ (fun x ↦ f x w) z - fderiv ℂ (fun x ↦ f x 0) 0) v‖ =
-          ‖(‖v‖ : ℂ)‖ * ‖(fderiv ℂ (fun x ↦ f x w) z -
-            fderiv ℂ (fun x ↦ f x 0) 0) u‖ := by
-        rw [hscale, norm_smul]
-      _ = ‖v‖ * ‖(fderiv ℂ (fun x ↦ f x w) z -
-            fderiv ℂ (fun x ↦ f x 0) 0) u‖ := by simp
-      _ ≤ ‖v‖ * (8 * M * (‖z‖ + ‖w‖)) :=
-        mul_le_mul_of_nonneg_left hderiv (norm_nonneg v)
-      _ = 8 * M * (‖z‖ + ‖w‖) * ‖v‖ := by ring
+      change lineDeriv ℂ (fun x ↦ f x w) z u - _ = _
+      rw [(hf₁ w z).lineDeriv_eq_fderiv (v := u)]
+      simpa [lineDeriv] using (hf₁ 0 0).lineDeriv_eq_fderiv (v := u)
+    rwa [hgderiv] at hderiv
   have hD₂ {z : E} {w : ℂ} (hz : z ∈ closedBall 0 (1 / 4 : ℝ))
       (hw : w ∈ closedBall 0 (1 / 4 : ℝ)) :
       ‖deriv (f z) w - deriv (f 0) 0‖ ≤ 8 * M * (‖z‖ + ‖w‖) := by
@@ -550,59 +496,32 @@ theorem differentiableOn_cauchyCoefficient_of_separately_differentiable_of_bound
         (fun x ↦ f x (circleMap w₀ s t)) := by
     filter_upwards [isOpen_ball.mem_nhds hz] with x hx
     exact hGeq _ ⟨ball_subset_closedBall hx, hwcircle t⟩
-  have hlineDeriv (z v : E) (w : ℂ) :
-      deriv (fun t : ℂ ↦ f (z + t • v) w) 0 =
-        fderiv ℂ (fun x ↦ f x w) z v := by
-    have hline : HasDerivAt (fun t : ℂ ↦ z + t • v) v 0 := by
-      simpa using
-        ((hasDerivAt_id (𝕜 := ℂ) (x := 0)).smul_const v).const_add z
-    change deriv ((fun x ↦ f x w) ∘ fun t : ℂ ↦ z + t • v) 0 = _
-    simpa only [zero_smul, add_zero] using
-      ((hf₁ w (z + (0 : ℂ) • v)).hasFDerivAt.comp_hasDerivAt 0 hline).deriv
   let L : ℝ := M / (A / 2)
   have hL : 0 ≤ L := div_nonneg hM0 (by positivity)
   have hfderiv_bound {z : E} (hz : z ∈ ball z₀ (A / 2))
       {w : ℂ} (hw : w ∈ closedBall w₀ B) :
       ‖fderiv ℂ (fun x ↦ f x w) z‖ ≤ L := by
-    apply ContinuousLinearMap.opNorm_le_bound _ hL
-    intro v
-    by_cases hv : v = 0
-    · simp [hv]
-    let u : E := (‖v‖ : ℂ)⁻¹ • v
-    have hvpos : 0 < ‖v‖ := norm_pos_iff.mpr hv
-    have hunorm : ‖u‖ = 1 := by
-      simp [u, norm_smul, hvpos.ne']
-    have hv_eq : v = (‖v‖ : ℂ) • u := by
-      simp [u, hvpos.ne']
+    refine opNorm_le_of_unit_norm hL fun u hunorm ↦ ?_
     have hdiff : Differentiable ℂ (fun t : ℂ ↦ f (z + t • u) w) :=
       (hf₁ w).comp (by fun_prop)
-    have hbound : ‖deriv (fun t : ℂ ↦ f (z + t • u) w) 0‖ ≤ L := by
-      apply
-        (Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
-          (div_pos hA (by norm_num)) hdiff.diffContOnCl ?_)
-      intro t ht
-      apply hM (z + t • u)
-      · rw [mem_closedBall]
-        have htq : ‖t‖ = A / 2 := by
-          simpa [mem_sphere, dist_zero_right] using ht
-        calc
-          dist (z + t • u) z₀ ≤ dist (z + t • u) z + dist z z₀ :=
-            dist_triangle _ _ _
-          _ = ‖t‖ + dist z z₀ := by
-            simp [dist_eq_norm, norm_smul, hunorm]
-          _ ≤ A := by
-            have hz' := mem_ball.1 hz
-            linarith
-      · exact hw
-    rw [hlineDeriv] at hbound
-    have hscale : fderiv ℂ (fun x ↦ f x w) z v =
-        (‖v‖ : ℂ) • fderiv ℂ (fun x ↦ f x w) z u := by
+    rw [← (hf₁ w z).lineDeriv_eq_fderiv (v := u), lineDeriv]
+    apply
+      (Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
+        (div_pos hA (by norm_num)) hdiff.diffContOnCl ?_)
+    intro t ht
+    apply hM (z + t • u)
+    · rw [mem_closedBall]
+      have htq : ‖t‖ = A / 2 := by
+        simpa [mem_sphere, dist_zero_right] using ht
       calc
-        _ = fderiv ℂ (fun x ↦ f x w) z ((‖v‖ : ℂ) • u) :=
-          congrArg _ hv_eq
-        _ = _ := map_smul _ _ _
-    rw [hscale, norm_smul]
-    simpa [mul_comm] using mul_le_mul_of_nonneg_left hbound (norm_nonneg v)
+        dist (z + t • u) z₀ ≤ dist (z + t • u) z + dist z z₀ :=
+          dist_triangle _ _ _
+        _ = ‖t‖ + dist z z₀ := by
+          simp [dist_eq_norm, norm_smul, hunorm]
+        _ ≤ A := by
+          have hz' := mem_ball.1 hz
+          linarith
+    · exact hw
   let g : ℂ → E → ℂ := fun w z ↦ G (z, w)
   have hgcont : Continuous (Function.uncurry g) := by
     change Continuous (fun p : ℂ × E ↦ G (p.2, p.1))
@@ -970,6 +889,18 @@ private theorem continuous_hartogsPolydiscIntegral_param
           fun_prop
       · exact isCompact_closedBall (0 : ℂ) R
 
+/-- For a continuous $u : \mathbb{C}^{n+1} \to \mathbb{R}$, a centre $c \in \mathbb{C}^n$ and a
+radius $R \in \mathbb{R}$, the polydisc integral $I(u(z, \cdot), c, R)$ of the slice
+$y \mapsto u(z, y)$ depends continuously on $z \in \mathbb{C}$. -/
+private lemma continuous_hartogsPolydiscIntegral_cons
+    {n : ℕ} {u : (Fin (n + 1) → ℂ) → ℝ} (hu : Continuous u) (c : Fin n → ℂ) (R : ℝ) :
+    Continuous (fun z : ℂ ↦ hartogsPolydiscIntegral (fun y ↦ u (Fin.cons z y)) c R) := by
+  apply continuous_hartogsPolydiscIntegral_param
+  · change Continuous (fun p : ℂ × (Fin n → ℂ) ↦ u (Fin.cons p.1 p.2))
+    apply hu.comp
+    fun_prop
+  · exact continuous_const
+
 /-- **Sub-mean-value inequality on a polydisc.** Let $n \in \mathbb{N}$, let
 $u : \mathbb{C}^n \to \mathbb{R}$ be continuous, let $c \in \mathbb{C}^n$ and $R > 0$. Write
 $\overline{P}(c, R) = \{x \in \mathbb{C}^n : |x_j - c_j| \le R \text{ for all } j\}$ for the
@@ -1032,24 +963,8 @@ theorem hartogsPolydisc_submean
         apply MeasureTheory.setIntegral_mono_on
         · exact hg.continuousOn.integrableOn_compact
             (isCompact_closedBall _ _)
-        · have hp : Continuous (fun z ↦
-              hartogsPolydiscIntegral (fun y ↦ u (Fin.cons z y)) c' R) := by
-            apply continuous_hartogsPolydiscIntegral_param
-            · change Continuous (fun p : ℂ × (Fin n → ℂ) ↦
-                u (Fin.cons p.1 p.2))
-              apply hu.comp
-              apply continuous_pi
-              intro i
-              refine Fin.cases ?_ (fun j ↦ ?_) i
-              · simp only [Fin.cons_zero]
-                change Continuous (Prod.fst : ℂ × (Fin n → ℂ) → ℂ)
-                exact continuous_fst
-              · simp only [Fin.cons_succ]
-                change Continuous ((fun y : Fin n → ℂ ↦ y j) ∘ Prod.snd)
-                exact (continuous_apply j).comp continuous_snd
-            · exact continuous_const
-          exact hp.continuousOn.integrableOn_compact
-            (isCompact_closedBall _ _)
+        · exact ContinuousOn.integrableOn_compact (isCompact_closedBall _ _)
+            (continuous_hartogsPolydiscIntegral_cons hu c' R).continuousOn
         · exact measurableSet_closedBall
         · intro z hz
           change A * u (Fin.cons z c') ≤
@@ -1133,16 +1048,8 @@ private theorem hartogsPolydiscIntegral_le
         _ ≤ ∫ _z in closedBall (c 0) R,
               (volume (closedBall (0 : ℂ) R)).toReal ^ n * C := by
           apply MeasureTheory.setIntegral_mono_on
-          · have hp : Continuous (fun z ↦
-                hartogsPolydiscIntegral (fun y ↦ u (Fin.cons z y)) c' R) := by
-              apply continuous_hartogsPolydiscIntegral_param
-              · change Continuous (fun p : ℂ × (Fin n → ℂ) ↦
-                  u (Fin.cons p.1 p.2))
-                apply hu.comp
-                fun_prop
-              · exact continuous_const
-            exact hp.continuousOn.integrableOn_compact
-              (isCompact_closedBall _ _)
+          · exact ContinuousOn.integrableOn_compact (isCompact_closedBall _ _)
+              (continuous_hartogsPolydiscIntegral_cons hu c' R).continuousOn
           · exact integrableOn_const measure_closedBall_lt_top.ne
           · exact measurableSet_closedBall
           · intro z hz
@@ -1177,15 +1084,8 @@ private theorem tendsto_hartogsPolydiscIntegral_zero
       let B : ℝ := (volume (closedBall (0 : ℂ) R)).toReal ^ n * C
       let F : ℕ → ℂ → ℝ := fun k z ↦
         hartogsPolydiscIntegral (fun y ↦ u k (Fin.cons z y)) c' R
-      have hFcont : ∀ k, Continuous (F k) := by
-        intro k
-        dsimp [F]
-        apply continuous_hartogsPolydiscIntegral_param
-        · change Continuous (fun p : ℂ × (Fin n → ℂ) ↦
-            u k (Fin.cons p.1 p.2))
-          apply (hu k).comp
-          fun_prop
-        · exact continuous_const
+      have hFcont : ∀ k, Continuous (F k) := fun k ↦
+        continuous_hartogsPolydiscIntegral_cons (hu k) c' R
       have hB : 0 ≤ B :=
         mul_nonneg (pow_nonneg ENNReal.toReal_nonneg _) hC
       have hFB : ∀ k z, F k z ≤ B := by
@@ -1250,22 +1150,8 @@ private theorem hartogsPolydiscIntegral_mono_center
         hartogsPolydiscIntegral (fun y ↦ u (Fin.cons z y)) d R
       let F' : ℂ → ℝ := fun z ↦
         hartogsPolydiscIntegral (fun y ↦ u (Fin.cons z y)) d' S
-      have hF : Continuous F := by
-        dsimp [F]
-        apply continuous_hartogsPolydiscIntegral_param
-        · change Continuous (fun p : ℂ × (Fin n → ℂ) ↦
-            u (Fin.cons p.1 p.2))
-          apply hu.comp
-          fun_prop
-        · exact continuous_const
-      have hF' : Continuous F' := by
-        dsimp [F']
-        apply continuous_hartogsPolydiscIntegral_param
-        · change Continuous (fun p : ℂ × (Fin n → ℂ) ↦
-            u (Fin.cons p.1 p.2))
-          apply hu.comp
-          fun_prop
-        · exact continuous_const
+      have hF : Continuous F := continuous_hartogsPolydiscIntegral_cons hu d R
+      have hF' : Continuous F' := continuous_hartogsPolydiscIntegral_cons hu d' S
       calc
         (∫ z in closedBall (c' 0) S, F' z) ≤
             ∫ z in closedBall (c' 0) S, F z := by

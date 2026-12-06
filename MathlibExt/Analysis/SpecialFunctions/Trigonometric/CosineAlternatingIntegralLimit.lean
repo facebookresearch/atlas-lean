@@ -77,15 +77,12 @@ private lemma primitive_succ_grid (r l : ℕ) {k : ℝ} (hk : k ≠ 0) (hp : k +
 private lemma primitive_pred_grid (r l : ℕ) {k : ℝ} (hk : k ≠ 0) (hm : k - 1 ≠ 0) :
     primitive (2 * r) k (l * π / (k - 1)) =
       (1 / (2 * r)) * (1 - 1 / k) * sin (r * l * 2 * π / (k - 1)) := by
-  have hphase : 2 * (r : ℝ) * k * (l * π / (k - 1)) =
-      r * l * 2 * π / (k - 1) + ((r * l : ℕ) : ℝ) * (2 * π) := by
-    push_cast
-    field_simp
-    ring
-  rw [primitive, hphase, sin_add_nat_mul_two_pi,
-    show 2 * (r : ℝ) * (l * π / (k - 1)) = r * l * 2 * π / (k - 1) by ring]
-  simp only [div_eq_mul_inv]
-  field_simp
+  -- `primitive (2 * r) k` is unchanged under `k ↦ -k` and odd in `x`, and the grid
+  -- `l * π / (k - 1)` is minus the grid `l * π / (-k + 1)`: use the plus-grid value at `-k`.
+  have h := primitive_succ_grid r l (k := -k) (neg_ne_zero.2 hk) (by intro hz; apply hm; linarith)
+  rw [show k - 1 = -(-k + 1) by ring, div_neg, div_neg]
+  simp only [primitive, mul_neg, neg_mul, sin_neg, div_neg] at h ⊢
+  linear_combination -h
 
 -- Keep the last value on the minus grid separate, so the remaining sum has length `m - 1`.
 private lemma sum_alternating_endpoints (A B : ℕ → ℝ) (n : ℕ) :

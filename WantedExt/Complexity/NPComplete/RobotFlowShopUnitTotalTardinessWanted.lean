@@ -23,11 +23,9 @@ doi:10.1016/S0166-218X(00)00316-4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.RobotFlowShopUnitWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.RobotFlowShopUnitTotalTardinessDefs
 
 @[expose] public section
 
@@ -69,55 +67,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the jobs, job `j` being the `j`-th pair `(tⱼ, dⱼ)` of its transport time and
-due date, and the bound `K`. -/
-abbrev RobotFlowShopUnitTotalTardinessInstance := List (ℕ × ℕ) × ℕ
+/-- **F2;R1|p_ij=1;t_i|ΣT_i belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted robotFlowShopUnitTotalTardiness_mem_NP :
+    robotFlowShopUnitTotalTardinessDec ∈ Cslib.Complexity.NP
 
-/-- The jobs of the instance, `Fin n` for `n` listed pairs. -/
-abbrev Job (i : RobotFlowShopUnitTotalTardinessInstance) : Type := Fin i.1.length
+/-- **SAT reduces to F2;R1|p_ij=1;t_i|ΣT_i.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- The transport time `tⱼ` of job `j`. -/
-def transportTime (i : RobotFlowShopUnitTotalTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).1
-
-/-- The due date `dⱼ` of job `j`. -/
-def dueDate (i : RobotFlowShopUnitTotalTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).2
-
-/-- Well-formedness: every instance (all data are non-negative integers). -/
-def WellFormed (_ : RobotFlowShopUnitTotalTardinessInstance) : Prop := True
-
-/-- Some single-robot schedule has total tardiness `Σⱼ max(0, Cⱼ - dⱼ)` at most `K`, where
-`Cⱼ = σ 1 j + 1`. -/
-def RobotFlowShopUnitTotalTardinessFeasible (i : RobotFlowShopUnitTotalTardinessInstance) :
-    Prop :=
-  ∃ σ : Fin 2 → Job i → ℕ, ∃ ρ : Job i → ℕ,
-    IsUnitRobotFlowShopSchedule (transportTime i) σ ρ ∧
-      ∑ j, (σ 1 j + 1 - dueDate i j) ≤ i.2
-
-open Classical in
-/-- F2;R1|p_ij=1;t_i|ΣT_i as a decision problem over bitstrings. -/
-noncomputable def robotFlowShopUnitTotalTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := RobotFlowShopUnitTotalTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ RobotFlowShopUnitTotalTardinessFeasible i)
-  | none => false
-
-/-- **F2;R1|p_ij=1;t_i|ΣT_i is NP-complete.**
-Source: Brucker and Knust's classification, class `f_1ro`, citing Knust (1999); robot model of
-Hurink and Knust (2001). -/
-public theorem_wanted robotFlowShopUnitTotalTardiness_npComplete :
-    robotFlowShopUnitTotalTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L robotFlowShopUnitTotalTardinessDec
+For the underlying NP-hardness result: Brucker and Knust's classification, class `f_1ro`, citing
+Knust (1999); robot model of Hurink and Knust (2001). -/
+public theorem_wanted satDec_polyManyOneRed_robotFlowShopUnitTotalTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec robotFlowShopUnitTotalTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopUnitTotalTardiness

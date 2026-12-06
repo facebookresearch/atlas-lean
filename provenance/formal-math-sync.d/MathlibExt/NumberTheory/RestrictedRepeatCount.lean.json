@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RestrictedRepeatCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "40664cf527c95340ed510d6ea9198af81afd6d83f385ce87f7310aef80942ad8", "rationale": "Prove and move the Formal-Math-derived generating function for restricted repeating letters (Fried, Theorem 4), along with its unchanged count and binary fixture."}
+  ]
+}

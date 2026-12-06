@@ -17,7 +17,8 @@ public import CSLibExt.Computability.Complexity.PairProjection
 A deterministic decider becomes an NP verifier by projecting the input out of the
 canonically encoded input/certificate pair; the certificate bound is zero. Polynomial-time
 many-one reductions transfer P membership from their target to their source. Together these
-facts give the usual consequence that an NP-complete problem in P implies P = NP.
+facts give the usual consequence that an NP-complete problem in P implies P = NP, and so an
+NP-complete problem belongs to P exactly when P = NP.
 
 All classes here are the canonical `FinTM2` classes, not declared-cost or multi-tape analogues.
 -/
@@ -55,5 +56,11 @@ theorem NPHard.NP_subset_P {L : DecisionProblem} (h : NPHard L) (hP : L ∈ P) :
 /-- If any canonically NP-complete language belongs to P, then canonical P and NP coincide. -/
 theorem NPComplete.P_eq_NP {L : DecisionProblem} (h : NPComplete L) (hP : L ∈ P) : P = NP :=
   Set.Subset.antisymm P_subset_NP (h.npHard.NP_subset_P hP)
+
+/-- **An NP-complete language is in P exactly when P = NP.** NP-hardness gives the forward
+direction, NP membership the converse. -/
+theorem NPComplete.mem_P_iff_P_eq_NP {L : DecisionProblem} (h : NPComplete L) :
+    L ∈ P ↔ P = NP :=
+  ⟨h.P_eq_NP, fun hPNP => hPNP ▸ h.mem_NP⟩
 
 end Cslib.Complexity
