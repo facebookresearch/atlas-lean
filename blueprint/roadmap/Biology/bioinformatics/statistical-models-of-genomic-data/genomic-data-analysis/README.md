@@ -17,3 +17,4 @@ Statistical models for sequencing, microarray and chromatin-conformation data: c
 - [Plate effects in single-cell differential expression](plate-effects-in-single-cell-differential-expression/README.md)
 - [Ribosome profiling P-site offsets](ribosome-profiling-p-site-offsets/README.md)
 - [Spike-in calibrated single-cell variance decomposition](spike-in-calibrated-single-cell-variance-decomposition/README.md)
+- [Genomic data analysis](rank-lt-three-and-nonidentifiable.md)
