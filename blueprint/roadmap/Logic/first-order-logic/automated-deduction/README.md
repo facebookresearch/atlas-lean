@@ -27,6 +27,9 @@
 - [Is Prenex](is-prenex.md)
 - [Step](step.md)
 - [Is Quantifier Free](is-quantifier-free-2.md)
+- [Variables Contained](variables-contained.md)
+- [Context Closed](context-closed.md)
+- [Term Rewriting Semantics](term-rewriting-semantics.md)
 - [Herbrand's theorem](herbrand-s-theorem.md)
 
 Herbrand's theorem reduces the unsatisfiability of a first-order sentence to that of a finite set of ground instances of its quantifier-free matrix, the step behind the Herbrand-model and resolution results above.
