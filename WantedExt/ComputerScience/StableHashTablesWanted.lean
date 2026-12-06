@@ -45,7 +45,7 @@ For an array with zero slots this is zero. -/
 noncomputable def loadFactor {U V : Type*} (table : Table U V) : ℚ :=
   (keyCount table : ℚ) / (table.slots.size : ℚ)
 
-/-- **Stable hash tables.** Define the predicate for a dynamic array hash table storing at
+/-- **Position-stable hash tables.** Define the predicate for a dynamic array hash table storing at
 most `n` keys from `U` to be stable: every state respects the key bound, and across every
 operation other than a resize, every key stored at an array index that is still stored after
 the operation is stored at the same index, its associated value possibly changed. So a stored
