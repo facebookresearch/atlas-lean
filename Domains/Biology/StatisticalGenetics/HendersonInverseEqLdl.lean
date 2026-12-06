@@ -31,11 +31,11 @@ locally).
 
 @[expose] public section
 
-namespace WantedExt.Biology.StatisticalGenetics.HendersonInverseWanted
+namespace Domains.Biology.StatisticalGenetics.HendersonInverseEqLdl
 
 open Matrix
-
-namespace Pedigree
+open WantedExt.Biology.StatisticalGenetics.HendersonInverseWanted
+open WantedExt.Biology.StatisticalGenetics.HendersonInverseWanted.Pedigree
 
 variable {n : ℕ} (ped : Pedigree n)
 
@@ -201,7 +201,7 @@ relationship matrix of a pedigree with parents before offspring, then every Mend
 variance `D_i` is positive and `A = (I - P)⁻¹ D ((I - P)⁻¹)ᵀ`.
 
 Source: Henderson (1976). -/
-public theorem eq_ldl (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A) :
+public theorem eq_ldl_of_isTabular (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A) :
     (∀ i, 0 < ped.mendelianVar A i) ∧
       A = (1 - ped.parentMatrix)⁻¹ * diagonal (ped.mendelianVar A) *
         ((1 - ped.parentMatrix)⁻¹)ᵀ := by
@@ -219,5 +219,4 @@ public theorem eq_ldl (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A) :
     _ = B⁻¹ * diagonal (ped.mendelianVar A) * (B⁻¹)ᵀ := by
       rw [residual_eq_diagonal ped A hA]
 
-end Pedigree
-end WantedExt.Biology.StatisticalGenetics.HendersonInverseWanted
+end Domains.Biology.StatisticalGenetics.HendersonInverseEqLdl
