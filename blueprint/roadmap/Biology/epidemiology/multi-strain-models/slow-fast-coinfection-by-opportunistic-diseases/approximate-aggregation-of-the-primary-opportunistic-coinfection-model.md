@@ -31,7 +31,7 @@ with averaged coefficients $\bar a=(1-\nu^*)a_U+\nu^*a_V$, $\bar c_{SI}=(1-\nu^*
 
 The change of variables $(S,U,V)\mapsto(S,I,V)$ makes $S$ and $I$ slow (their right-hand sides carry the factor $\varepsilon$), leaving $V$ as the only fast variable; the fast dynamics is a classical frequency-dependent SIS model whose endemic fraction is $1-\delta/\lambda$. Approximate aggregation (a Tikhonov-type reduction) replaces the fast variable by its quasi-equilibrium, so the opportunistic disease enters the slow dynamics only through $\nu^*$: an endemic opportunistic infection averages the fertility, competition, transmission, recovery and mortality coefficients of the primary disease between the primary-only and coinfected classes, and coinfected hosts do not recover from the primary disease, which is why $\bar\gamma$ is scaled by $1-\nu^*$.
 
-## Depends on
+Statement prerequisites:
 
 - [Solution of the SIS system](../../sir-seir-and-sis-models/sis-epidemic-model/is-solution.md)
 
