@@ -20,22 +20,30 @@ namespace WantedExt.Biology.EvolutionaryFitnessWanted
 open Filter MeasureTheory
 open scoped Topology NNReal ENNReal ContDiff
 
-/-- A measurable set is eventually present and its competitor's relative mass tends to zero. -/
+/-- For measures `μ_t` on `V` indexed by time `t`, a set `A` is better than a set `B` when `A` and
+`B` are measurable, `μ_t(A) > 0` for all sufficiently large `t`, and `μ_t(B) / μ_t(A) → 0` as
+`t → ∞` (masses in `[0, ∞]`, with `∞ / ∞` read as `0`). Kuzenkov and Morozov (2019, Definitions 2–4)
+set this up for Borel measures on a compact metric space of strategies with `μ_t(V) ≤ c`. -/
 def BetterSet {V : Type*} [MeasurableSpace V] (μ : ℝ → Measure V) (A B : Set V) : Prop :=
   MeasurableSet A ∧ MeasurableSet B ∧
     (∀ᶠ t in atTop, 0 < μ t A) ∧
     Tendsto (fun t => μ t B / μ t A) atTop (𝓝 0)
 
-/-- Strong preference holds for every measurable subset present at some nonnegative time.
-This explicitly quantifies the time in the phrase "subset of positive measure". -/
+/-- `A` is strongly better than `B` when `A` is better than `B` and every measurable `C ⊆ A` with
+`μ_t(C) > 0` for some `t ≥ 0` is better than `B`. The source's "μ-nonzero subset" carries no time;
+here it means positive mass at some `t ≥ 0`. Kuzenkov and Morozov (2019, Definitions 2–4) set this
+up for Borel measures on a compact metric space of strategies with `μ_t(V) ≤ c`. -/
 def StronglyBetterSet {V : Type*} [MeasurableSpace V]
     (μ : ℝ → Measure V) (A B : Set V) : Prop :=
   BetterSet μ A B ∧
     ∀ C : Set V, C ⊆ A → MeasurableSet C →
       (∃ t : ℝ, 0 ≤ t ∧ 0 < μ t C) → BetterSet μ C B
 
-/-- Strategies are present in every neighbourhood at each nonnegative time, and some
-measurable neighbourhoods satisfy strong preference. -/
+/-- A strategy `v` is better than a strategy `w` when, for every `t ≥ 0`, every neighbourhood of `v`
+and every neighbourhood of `w` has positive `μ_t`-mass, and some neighbourhood of `v` is strongly
+better than some neighbourhood of `w`. Here "μ-nonzero" means positive mass at every `t ≥ 0`.
+Kuzenkov and Morozov (2019, Definitions 2–4) set this up for Borel measures on a compact metric
+space of strategies with `μ_t(V) ≤ c`. -/
 def BetterStrategy {V : Type*} [TopologicalSpace V] [MeasurableSpace V]
     (μ : ℝ → Measure V) (v w : V) : Prop :=
   (∀ t : ℝ, 0 ≤ t → v ∈ (μ t).support ∧ w ∈ (μ t).support) ∧
@@ -47,7 +55,8 @@ are finite measures whose masses on measurable sets depend smoothly on nonnegati
 and whose total masses have a common finite bound. Suppose these measures have measurable,
 nonnegative, finite-valued densities with respect to a fixed reference measure, every
 neighbourhood of both strategies has positive population mass at every nonnegative time,
-and the reference measure is finite on some neighbourhood of the inferior strategy.
+and the reference measure is finite on some neighbourhood of the inferior strategy, a
+hypothesis added to the source's Theorem 1, which is stated for some fixed measure.
 If the inferior-to-superior density ratio tends uniformly to zero on a product of measurable
 neighbourhoods, the first strategy is better than the second.
 
