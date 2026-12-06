@@ -24799,6 +24799,7 @@
   "WantedExt/ComputerScience/LaterProcessedNeighborsWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
   "WantedExt/ComputerScience/LeftoverHashLemmaWanted": {"to": "ComputerScience/cryptography", "title": "Randomness extraction"},
   "WantedExt/ComputerScience/LinkCutTreeAmortizedWanted": {"to": "ComputerScience/data-structures/disjoint-sets-and-dynamic-trees", "title": "Link-cut tree"},
+  "WantedExt/ComputerScience/LowSecurityObservationalDeterminismWanted": {"to": "ComputerScience/computer-security", "title": "Information flow"},
   "WantedExt/ComputerScience/MachineLearning/CalibratedHallucinationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibrated language models"},
   "WantedExt/ComputerScience/MarkedFibonacciHeapWanted": {"to": "ComputerScience/data-structures/heaps", "title": "Fibonacci heap"},
   "WantedExt/ComputerScience/MaxDiCutBetaWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
