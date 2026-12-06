@@ -167477,6 +167477,8 @@
 "WantedExt.Chemistry.pariserParrPopleModel": "0377edae162dacd6",
 "WantedExt.EarthScience.field_water_budget_capped_losses": "f81875adac2c7d28",
 "WantedExt.EarthScience.multispecies_transport_conserved_combinations": "68d0567ae592a814",
+"WantedExt.GameTheory.gameWithIncompleteInformation": "6f0390f63af5d38f",
+"WantedExt.GameTheory.indirectMechanism": "0f9da405e449f9c3",
 "WantedExt.Geometry.PlaneUnitDistance.exists_seven_coloring": "cc9f623d72200ff5",
 "WantedExt.Geometry.SurfaceTangentPlaneWanted.IsSurfaceChart": "24d8976926069950",
 "WantedExt.Geometry.SurfaceTangentPlaneWanted.affineTangentPlane": "f2780280757d411d",
