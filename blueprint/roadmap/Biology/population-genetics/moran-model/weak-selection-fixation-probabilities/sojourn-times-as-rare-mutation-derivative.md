@@ -29,7 +29,7 @@ $\langle \cdot \rangle_\xi^\circ$ denotes this operator for the neutral chain.
 
 ## Proof depends on
 
-- [Absorption probabilities and mean times of a finite Markov chain](../../../../Probability/markov-chains/finite-markov-chains/absorption-probabilities-and-mean-absorption-tim.md)
+- [Geometric tail and finite mean of the absorption time](../../../../Probability/markov-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md)
 
 ## Expansion
 

@@ -23,6 +23,7 @@ doi:10.1016/0166-218X(93)E0124-H, and Meyer (1992)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,19 +67,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM2|n=3|C_max` is NP-complete.** Source: Brucker (2004),
-Chapter 10 (Meyer (1992)); Brucker and Knust, scheduling classification, class `mpm_shop`. -/
-public theorem_wanted multiPurposeJobShopThreeJobs_npComplete :
-    multiPurposeJobShopThreeJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiPurposeJobShopThreeJobsDec
+/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM2|n=3|C_max` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiPurposeJobShopThreeJobs_mem_NP :
+    multiPurposeJobShopThreeJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPURPOSE-MACHINE JOB SHOP `JMPM2|n=3|C_max`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker (2004), Chapter 10 (Meyer (1992)); Brucker and
+Knust, scheduling classification, class `mpm_shop`. -/
+public theorem_wanted satDec_polyManyOneRed_multiPurposeJobShopThreeJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiPurposeJobShopThreeJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobs

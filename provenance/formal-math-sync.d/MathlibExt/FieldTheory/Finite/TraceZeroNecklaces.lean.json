@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/FieldTheory/Finite/TraceZeroNecklaces.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e82968081f0da6895015a8fe390e6e5567f2a924cadf566e97dab4ccd7794fb", "rationale": "Move and prove card_traceZero_conjClasses from WantedExt/Combinatorics/Enumerative/IdentityProductNecklaceWanted.lean, preserving its name, statement and docstring. Also: Move and prove normalBasisMap_rotation_iff_conj (Corollary 29) and share the orbit transport with card_traceZero_conjClasses. Also: Move and prove card_traceZero_size_eq in this module, sharing the normal-basis orbit transport and preserving the statement and docstring."}
+  ]
+}

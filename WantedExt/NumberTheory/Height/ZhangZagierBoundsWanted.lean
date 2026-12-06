@@ -13,6 +13,8 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.Height.ZhangZagier
+public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumPos
+public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumLeDresden2003
 
 @[expose] public section
 
@@ -26,15 +28,6 @@ theorems pending Lean proofs. Decimal notation in these statements denotes exact
 numbers. The source's comments about algorithms converging to the constant and the comparison with
 stable Faltings height are background, not additional bound claims.
 -/
-
-/-- Dresden's 2003 upper bound.
-
-Source: Gregory P. Dresden, “Sums of heights of algebraic numbers,” Math. Comp. 72 (2003),
-no. 243, 1487–1499, Section 7; also recorded in teorth/optimizationproblems,
-`constants/82a.md`.
--/
-public theorem_wanted zhangZagierEssentialMinimum_le_dresden2003 :
-    zhangZagierEssentialMinimum ≤ 0.39679
 
 /-- Doche's 2001 upper bound from *On the spectrum of the Zhang-Zagier height*.
 
@@ -63,15 +56,6 @@ teorth/optimizationproblems, `constants/82a.md`.
 -/
 public theorem_wanted zhangZagierEssentialMinimum_le_grinsztajn2026 :
     zhangZagierEssentialMinimum ≤ 0.2536331090204145
-
-/-- Zhang's 1995 strict positivity result.
-
-Source: Shouwu Zhang, “Positive line bundles on arithmetic varieties,” J. Amer. Math.
-Soc. 8 (1995), no. 1, 187–221; also recorded in teorth/optimizationproblems,
-`constants/82a.md`.
--/
-public theorem_wanted zhangZagierEssentialMinimum_pos :
-    0 < zhangZagierEssentialMinimum
 
 /-- Zagier's 1993 exact symbolic lower bound.
 
