@@ -13664,6 +13664,7 @@
   "Domains/Biology/Dynamics/FisherKPP": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
   "Domains/Biology/Dynamics/FluxBalanceValue": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
   "Domains/Biology/Dynamics/GoldbeterKoshland": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Goldbeter–Koshland ultrasensitivity"},
+  "Domains/Biology/Dynamics/InstitutionalIncentiveCost": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "Domains/Biology/Dynamics/IntegralFeedback": {"to": "Biology/systems-biology", "title": "Integral feedback and perfect adaptation"},
   "Domains/Biology/Dynamics/Logistic": {"to": "Biology/population-dynamics", "title": "Logistic growth equation"},
   "Domains/Biology/Dynamics/LotkaVolterra": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
