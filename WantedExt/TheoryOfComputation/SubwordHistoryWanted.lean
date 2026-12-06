@@ -21,8 +21,11 @@ word `u` by the number of occurrences of `u` as a scattered subword and
 evaluates the arithmetic over the integers.
 
 The scattered count `scatteredCount` is defined in
-`MathlibExt.TheoryOfComputation.SubwordHistory`. `SubwordHistory` and `eval`
-are defined there too. `scalarMul` and `powSH` are defined there, and
+`MathlibExt.TheoryOfComputation.SubwordHistory`. `SubwordHistory` is the
+expression type and `eval` its integer value in a word; both are defined in
+`MathlibExt.TheoryOfComputation.SubwordHistory`. `scalarMul` (`c(SH)`) and
+`powSH` (`∏^e SH`, with `∏^0 SH = λ`) are again histories; they are defined in
+`MathlibExt.TheoryOfComputation.SubwordHistory`, and
 `extended_subwordHistory_eval` is proved there. `Equivalent` is agreement of
 values on every word (for instance, for distinct letters `a ≠ b`, `a × b` and
 `ab + ba` are equivalent), and `IsLetterRestricted` says every monomial is a
