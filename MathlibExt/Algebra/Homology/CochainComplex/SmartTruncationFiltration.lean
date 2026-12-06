@@ -81,18 +81,27 @@ theorem smartTruncLETransition_f_iota {a b : ℤ} (hab : a ≤ b) (n : ℤ) :
 
 /-- Each transition is a monomorphism of cochain complexes. -/
 instance smartTruncLETransition_mono {a b : ℤ} (hab : a ≤ b) :
-    Mono (K.smartTruncLETransition hab) :=
-  mono_of_mono_fac (K.smartTruncLETransition_iota hab)
+    Mono (K.smartTruncLETransition hab) := by
+  letI : Mono (K.ιTruncLE a) := by
+    dsimp only [CochainComplex.ιTruncLE]
+    infer_instance
+  exact mono_of_mono_fac (K.smartTruncLETransition_iota hab)
 
 /-- Each transition is monic in every cochain degree. -/
 instance smartTruncLETransition_f_mono {a b : ℤ} (hab : a ≤ b) (n : ℤ) :
-    Mono ((K.smartTruncLETransition hab).f n) :=
-  mono_of_mono_fac (K.smartTruncLETransition_f_iota hab n)
+    Mono ((K.smartTruncLETransition hab).f n) := by
+  letI : Mono ((K.ιTruncLE a).f n) := by
+    dsimp only [CochainComplex.ιTruncLE]
+    infer_instance
+  exact mono_of_mono_fac (K.smartTruncLETransition_f_iota hab n)
 
 /-- The same-cut transition is the identity, earned by its ambient factorization. -/
 @[simp]
 theorem smartTruncLETransition_refl (a : ℤ) :
     K.smartTruncLETransition (le_refl a) = 𝟙 (K.truncLE a) := by
+  letI : Mono (K.ιTruncLE a) := by
+    dsimp only [CochainComplex.ιTruncLE]
+    infer_instance
   apply (cancel_mono (K.ιTruncLE a)).1
   rw [K.smartTruncLETransition_iota, Category.id_comp]
 
@@ -101,6 +110,9 @@ theorem smartTruncLETransition_refl (a : ℤ) :
 theorem smartTruncLETransition_comp {a b d : ℤ} (hab : a ≤ b) (hbd : b ≤ d) :
     K.smartTruncLETransition hab ≫ K.smartTruncLETransition hbd =
       K.smartTruncLETransition (le_trans hab hbd) := by
+  letI : Mono (K.ιTruncLE d) := by
+    dsimp only [CochainComplex.ιTruncLE]
+    infer_instance
   apply (cancel_mono (K.ιTruncLE d)).1
   rw [Category.assoc, K.smartTruncLETransition_iota,
     K.smartTruncLETransition_iota, K.smartTruncLETransition_iota]
@@ -139,6 +151,9 @@ theorem smartTruncLETransition_naturality
     (f : K ⟶ L) {a b : ℤ} (hab : a ≤ b) :
     truncLEMap f a ≫ L.smartTruncLETransition hab =
       K.smartTruncLETransition hab ≫ truncLEMap f b := by
+  letI : Mono (L.ιTruncLE b) := by
+    dsimp only [CochainComplex.ιTruncLE]
+    infer_instance
   apply (cancel_mono (L.ιTruncLE b)).1
   rw [Category.assoc, L.smartTruncLETransition_iota, ιTruncLE_naturality,
     Category.assoc, ιTruncLE_naturality, K.smartTruncLETransition_iota_assoc]
@@ -158,7 +173,8 @@ theorem smartTruncLEFiltrationMap_iota (f : K ⟶ L) (a : ℤ) :
 @[simp]
 theorem smartTruncLEFiltrationMap_id (K : CochainComplex C ℤ) :
     smartTruncLEFiltrationMap (𝟙 K) = 𝟙 K.smartTruncLEFiltration := by
-  ext a
+  apply NatTrans.ext
+  intro a
   exact HomologicalComplex.truncLEMap_id K (ComplexShape.embeddingUpIntLE a)
 
 /-- The filtration construction acts functorially on composite ambient maps. -/
@@ -166,7 +182,8 @@ theorem smartTruncLEFiltrationMap_id (K : CochainComplex C ℤ) :
 theorem smartTruncLEFiltrationMap_comp (f : K ⟶ L) (g : L ⟶ M) :
     smartTruncLEFiltrationMap (f ≫ g) =
       smartTruncLEFiltrationMap f ≫ smartTruncLEFiltrationMap g := by
-  ext a
+  apply NatTrans.ext
+  intro a
   exact HomologicalComplex.truncLEMap_comp f g (ComplexShape.embeddingUpIntLE a)
 
 /-- The smart-truncation filtration is a functor on all unbounded integer
@@ -186,6 +203,9 @@ theorem smartTruncLETransition_homotopy_naturality
     (h : _root_.Homotopy f g) {a b : ℤ} (hab : a ≤ b) (n m : ℤ) :
     (K.smartTruncLETransition hab).f n ≫ (h.smartTruncLE b).hom n m =
       (h.smartTruncLE a).hom n m ≫ (L.smartTruncLETransition hab).f m := by
+  letI : Mono ((L.ιTruncLE b).f m) := by
+    dsimp only [CochainComplex.ιTruncLE]
+    infer_instance
   apply (cancel_mono ((L.ιTruncLE b).f m)).1
   rw [Category.assoc, Homotopy.smartTruncLE_hom_iota,
     ← Category.assoc, K.smartTruncLETransition_f_iota,
@@ -215,22 +235,24 @@ theorem smartTruncLE_transition_hom_iota
 maps in the native homotopy category. -/
 theorem smartTruncLEFiltrationMap_quotient_eq
     (h : _root_.Homotopy f g) :
-    whiskerRight (smartTruncLEFiltrationMap f)
+    Functor.whiskerRight (smartTruncLEFiltrationMap f)
         (HomotopyCategory.quotient C (ComplexShape.up ℤ)) =
-      whiskerRight (smartTruncLEFiltrationMap g)
+      Functor.whiskerRight (smartTruncLEFiltrationMap g)
         (HomotopyCategory.quotient C (ComplexShape.up ℤ)) := by
-  ext a
+  apply NatTrans.ext
+  intro a
   exact quotient_map_smartTruncLE_eq h a
 
 /-- An ambient homotopy gives pointwise equality of the induced filtration
 maps after fixed-degree homology. -/
 theorem smartTruncLEFiltrationMap_homology_eq
     (h : _root_.Homotopy f g) (n : ℤ) :
-    whiskerRight (smartTruncLEFiltrationMap f)
+    Functor.whiskerRight (smartTruncLEFiltrationMap f)
         (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n) =
-      whiskerRight (smartTruncLEFiltrationMap g)
+      Functor.whiskerRight (smartTruncLEFiltrationMap g)
         (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n) := by
-  ext a
+  apply NatTrans.ext
+  intro a
   exact homologyMap_smartTruncLE_eq h a n
 
 end CochainComplex
