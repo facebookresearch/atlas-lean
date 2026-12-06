@@ -24,7 +24,7 @@ factor, the admitted frequency of `false` is strictly smaller among admitted per
 @[expose] public section
 
 open Domains.Biology.StatisticalGenetics.BerksonFiniteSelection (hospitalFrequency)
-open WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted (hospitalFrequency_lt)
+open Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyLt (hospitalFrequency_lt)
 
 namespace DomainsTest.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyLt
 
