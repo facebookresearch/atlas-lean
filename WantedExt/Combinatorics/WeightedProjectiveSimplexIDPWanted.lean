@@ -24,6 +24,8 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexStabilization
 public import MathlibExt.Geometry.LatticePointEnumerator
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPEighthThreeSupportedFamilyIsNotIdp
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo
 
 /-!
@@ -32,7 +34,9 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExac
 Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and
 Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
 simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
-`almostIDP_exactly_two_height_two` is proved in
+`two_supported_idp_reflexive_iff_necessary` is proved in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`, and
+`almostIDP_exactly_two_height_two` in
 `MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`, where
 `IsConeLatticePoint`, `IsHilbertBasisElement` and `hilbertBasis` are defined. IDP, reflexivity,
 the Ehrhart function and the `h*`-polynomial are defined geometrically (not by the paper's
@@ -200,66 +204,6 @@ public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a �
     IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
 
 
-/-- **IDP reflexive two-supported weighted simplices.** Let $r = (r_1, r_2)$ and
-$x = (x_1, x_2)$ be pairs of positive integers with $r_1 < r_2$, and let
-$q = (r_1^{x_1}, r_2^{x_2})$ be the weight vector consisting of $r_1$ repeated $x_1$ times
-followed by $r_2$ repeated $x_2$ times. The weighted projective space simplex $\Delta_{(1,q)}$ is
-reflexive and has the integer decomposition property if and only if
-$1 + \sum_{i=1}^{2} x_i (r_i \bmod r_j) = r_j$ for $j = 1, 2$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 8. -/
-public theorem_wanted two_supported_idp_reflexive_iff_necessary (r x : Fin 2 → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) (hrinc : StrictMono r) :
-    (IsReflexive (weightedSimplexList (expandSupport r x)) ∧
-      HasIDP (weightedSimplexList (expandSupport r x))) ↔
-      SatisfiesSupportIDPNecessary r x
-
-/-- **Support triples of the three-supported classification.** For a case index $c \in \mathbb{N}$,
-natural numbers $k, s$ and a triple $x = (x_1, x_2, x_3)$ of natural numbers, the support triple
-$F_c(k, s; x) \in \mathbb{N}^3$ is defined case by case, and $k, s$ enter only when $c \ge 7$.
-For $c = 0$ it is $(1, 1 + x_1, (1 + x_1)(1 + x_2))$. For $c = 1$ it is
-$(1 + x_2, 1 + x_1(1 + x_2), (1 + x_1(1 + x_2))(1 + x_2))$. For $c = 2$ it is
-$((1 + x_2)(1 + x_3), 1 + x_1(1 + x_2)(1 + x_3), (1 + x_1(1 + x_2)(1 + x_3))(1 + x_2))$.
-For $c = 3$ it is $(1, (1 + x_1)(1 + x_3), (1 + x_1)(1 + x_2(1 + x_3)))$. For $c = 4$ it is
-$(1 + (1 + x_3)x_2, (1 + x_3)(1 + x_1(1 + (1 + x_3)x_2)),
-(1 + (1 + (1 + x_3)x_2)x_1)(1 + (1 + x_3)x_2))$. For $c = 5$ it is
-$((1 + x_3)(1 + (1 + x_3)x_2), (1 + x_3)(1 + x_1(1 + x_3)(1 + (1 + x_3)x_2)),
-(1 + (1 + x_3)(1 + (1 + x_3)x_2)x_1)(1 + (1 + x_3)x_2))$. For $c = 6$ it is
-$(1 + x_3, (1 + x_3)(1 + x_1(1 + x_3)), (1 + (1 + x_3)x_1)(1 + (1 + x_3)x_2))$. For every
-$c \ge 7$ it is
-$(1 + kx_2, (skx_2 + s + k)(1 + x_1(1 + kx_2)), (1 + x_1(1 + kx_2))(1 + x_2(skx_2 + s + k)))$.
-
-The cases $c = 0, \dots, 6$ are forms (i)–(vii) of the source's Theorem 9 and $c \ge 7$ is form
-(viii).
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 9. -/
-public def threeSupportFamily (case k s : ℕ) (x : Fin 3 → ℕ) : Fin 3 → ℕ :=
-  match case with
-  | 0 => ![1, 1 + x 0, (1 + x 0) * (1 + x 1)]
-  | 1 => ![1 + x 1, 1 + x 0 * (1 + x 1),
-      (1 + x 0 * (1 + x 1)) * (1 + x 1)]
-  | 2 => ![(1 + x 1) * (1 + x 2),
-      1 + x 0 * (1 + x 1) * (1 + x 2),
-      (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1)]
-  | 3 => ![1, (1 + x 0) * (1 + x 2),
-      (1 + x 0) * (1 + x 1 * (1 + x 2))]
-  | 4 => ![1 + (1 + x 2) * x 1,
-      (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)]
-  | 5 => ![(1 + x 2) * (1 + (1 + x 2) * x 1),
-      (1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) *
-        (1 + (1 + x 2) * x 1)]
-  | 6 => ![1 + x 2, (1 + x 2) * (1 + x 0 * (1 + x 2)),
-      (1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1)]
-  | _ => ![1 + k * x 1,
-      (s * k * x 1 + s + k) * (1 + x 0 * (1 + k * x 1)),
-      (1 + x 0 * (1 + k * x 1)) * (1 + x 1 * (s * k * x 1 + s + k))]
-
 /-- **Classification of three-supported vectors satisfying the necessary condition.** For
 $c, k, s \in \mathbb{N}$ and $x \in \mathbb{N}^3$, write $F_c(k, s; x)$ for the support triple of
 case $c$ with parameters $k, s$ in the three-supported classification. Let $r = (r_1, r_2, r_3)$
@@ -295,28 +239,6 @@ public theorem_wanted first_seven_three_supported_families_are_idp (x : Fin 3 �
     (hxpos : ∀ i, 1 ≤ x i) (c : Fin 7) :
     IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x)) ∧
     HasIDP (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x))
-
-/-- **Case (viii) of the three-supported classification is reflexive but not IDP.** Let
-$x_1, x_2, x_3$ and $k, s$ be positive integers with $x_3 = skx_2 + s - k + 1$, and put
-$r_1 = 1 + kx_2$, $r_2 = (skx_2 + s + k)(1 + x_1(1 + kx_2))$ and
-$r_3 = (1 + x_1(1 + kx_2))(1 + x_2(skx_2 + s + k))$. Suppose that
-$1 + \sum_{i=1}^{3} x_i (r_i \bmod r_j) = r_j$ for $j = 1, 2, 3$. Let $q$ be the weight vector
-$(r_1^{x_1}, r_2^{x_2}, r_3^{x_3})$, consisting of $x_1$ copies of $r_1$, then $x_2$ copies of
-$r_2$, then $x_3$ copies of $r_3$. Then the weighted projective simplex $\Delta_{(1,q)}$ is
-reflexive and does not have the integer decomposition property.
-
-The hypothesis $1 + \sum_i x_i (r_i \bmod r_j) = r_j$ is kept because the equation for $x_3$
-alone need not imply it.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 9. -/
-public theorem_wanted eighth_three_supported_family_is_not_idp (x : Fin 3 → ℕ) (k s : ℕ)
-    (hxpos : ∀ i, 1 ≤ x i) (hk : 1 ≤ k) (hs : 1 ≤ s)
-    (hx3 : x 2 = s * k * x 1 + s - k + 1)
-    (hnecessary : SatisfiesSupportIDPNecessary (threeSupportFamily 7 k s x) x) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 7 k s x) x)) ∧
-    ¬HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 7 k s x) x))
 
 /-! ## Reflexive stabilizations and Theorems 10--13 -/
 
