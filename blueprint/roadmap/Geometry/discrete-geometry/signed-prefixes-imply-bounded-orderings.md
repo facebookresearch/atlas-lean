@@ -12,9 +12,7 @@ $$
 \max_{0\leq k\leq N}\left\|\sum_{i=1}^k x_{\sigma(i)}\right\|\leq B.
 $$
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Normed vector space](../../Analysis/banach-spaces/normed-spaces/normed-space.md).
 
