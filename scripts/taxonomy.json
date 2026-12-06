@@ -2233,6 +2233,7 @@
   "WantedExt/GraphTheory/TriangleFreeSchurTripleErdosProblem895Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Independent Schur triples"},
   "WantedExt/GraphTheory/TriangleRamseyFreeIndependenceErdosProblem925Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Multicolour Ramsey numbers"},
   "WantedExt/GraphTheory/UncountableChromaticOddCyclesErdosProblem594Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
+  "WantedExt/GraphTheory/UniqueNeighborExpansionWanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Spectral expansion and connectivity"},
   "WantedExt/GraphTheory/UnitDistanceDimensionFourEdgesErdosProblem1007Wanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Dimension of graphs"},
   "WantedExt/GraphTheory/VertexTransitiveAdjacencyEigenvalueKourovka15Problem89Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Infinite vertex-transitive graphs"},
   "WantedExt/GroupTheory/CentralExtensionWanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Semidirect products and split extensions"},
