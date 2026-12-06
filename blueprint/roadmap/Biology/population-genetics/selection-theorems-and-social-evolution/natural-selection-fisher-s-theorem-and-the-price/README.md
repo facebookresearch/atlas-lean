@@ -37,7 +37,7 @@
 ## Selection in stages and the cost of substitution
 
 - [Successive viability selection stages compose multiplicatively](successive-viability-selection-stages-compose-mu.md)
-- [Logarithmic substitution cost and a reproductive budget in haploid selection](haldane-s-dilemma-and-substitutional-load.md)
+- [Cost of a gene substitution under haploid selection](cost-of-a-gene-substitution-under-haploid-selection.md)
 
 ## Two-locus selection and recombination
 
@@ -63,3 +63,11 @@
 - [Symmetries of selection processes](symmetries-of-selection-processes/README.md)
 - [Price equation and fundamental theorem with stochastic reproductive value](price-equation-and-fundamental-theorem-with-stochastic-reproductive-value.md)
 - [Two-locus selection with mutation in changing environments](two-locus-selection-with-mutation-in-changing-environments/README.md)
+
+## The former substitution cost node
+
+[Cost of a gene substitution under haploid selection](cost-of-a-gene-substitution-under-haploid-selection.md) replaces a planned node of this folder that proposed the following, stated by that node and not by Haldane. For haploid selection with fitnesses $1$ and $1-s$, $0<s<1$, mean fitness $\bar w_t=1-s(1-p_t)$ and load $L_t=1-\bar w_t$, where $p_t$ is the frequency of the type with fitness $1$, $0<p_0<1$, and $p_{t+1}=p_t/\bar w_t$, the node proposed that $\sum_{t\ge0}-\log\bar w_t=\log(1/p_0)$ and $(1-s)\log(1/p_0)\le\sum_{t\ge0}L_t\le\log(1/p_0)$, so that approximating the cumulative load by $\log(1/p_0)$ would have relative error at most $s$. For a deterministic abundance with $Z_{t+1}=R_t\bar w_tZ_t$ and baseline multipliers $R_t>0$ the same for both types, it proposed that $\log(Z_T/Z_0)=\sum_{t<T}\log R_t-\log(p_T/p_0)$ for every $T\ge0$, so that $Z_T\ge Z_0$ exactly when $\sum_{t<T}\log R_t\ge\log(p_T/p_0)$.
+
+## Sources
+
+- J. B. S. Haldane, "The cost of natural selection", *Journal of Genetics* 55 (1957), 511–524, <https://doi.org/10.1007/BF02984069>: cited by the former node as background only.
