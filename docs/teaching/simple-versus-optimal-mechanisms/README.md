@@ -100,7 +100,7 @@ Locators in J (arXiv v2 pagination):
 ## Lean cross-references
 
 Baseline cross-references use ATLAS `main` at `94ece870a2df1888045955a872d11be5df4d69f3`.
-Each unit’s **Companion proofs** section links checked declarations. [Companion link status](#companion-link-status) distinguishes the common `main` snapshot from two separate review revisions. Abbreviations:
+Each unit’s **Companion proofs** section links checked declarations. [Companion link status](#companion-link-status) describes the original proof snapshot and the later `main` revision that contains every cited declaration. Abbreviations:
 `MD` = `MathlibExt.GameTheory.MechanismDesign`, `S` = `MD.SingleParameter`. A cross-reference says
 how the declaration's hypotheses compare with the unit's statement; a mismatch (compact support,
 continuous density, a strict acceptance rule) is part of the reference.
@@ -110,18 +110,51 @@ Mathlib revision pinned by that commit.
 
 ### Companion link status
 
-The **public proof snapshot** is [`862b178e`](https://github.com/facebookresearch/atlas-lean/commit/862b178e9b0633e39ae1a324034e3bc94a5f35de), verified on 2026-12-06 (UTC).
+The **original public proof snapshot** is [`862b178e`](https://github.com/facebookresearch/atlas-lean/commit/862b178e9b0633e39ae1a324034e3bc94a5f35de), verified on 2026-12-06 (UTC).
 Of the 37 companion pull requests linked in the lessons, 35 had merged into this revision. Their
-file links all use this one commit; each item also identifies its PR and merge. The Unit 14
-capstone imports only modules in this snapshot.
+file links all use this one commit; each item also identifies its PR and merge. These links are
+immutable. Except for the two formerly separate results below, the original companion proof links
+still show the files as they were at `862b178e`. Later exercises can link additional files. The
+Unit 14 capstone imports only modules in the original snapshot.
 
-Two results are linked separately, at their checked review commits, **not** as declarations on
-`main`: the sharp ex ante ratio for actual regular laws ([Unit 10](unit-10-sharp-ex-ante-bound.md),
-[#19359](https://github.com/facebookresearch/atlas-lean/pull/19359)) and the comparison of sequential offers and an anonymous reserve
-for two uniform buyers ([Unit 2](unit-02-benchmarks-as-mechanisms.md), [#21306](https://github.com/facebookresearch/atlas-lean/pull/21306)).
-In particular, the finite triangular-program result and the numerical certificate for $\rho$
-are on `main`; neither one alone proves the law-level ratio. A proof link does not certify a
-whole lesson or turn a limiting construction into an attained optimum.
+At that snapshot two results were linked separately, at their checked review commits, not as
+declarations on `main`: the sharp ex ante ratio for actual regular laws
+([Unit 10](unit-10-sharp-ex-ante-bound.md), [#19359](https://github.com/facebookresearch/atlas-lean/pull/19359)) and the
+comparison of sequential offers and an anonymous reserve for two uniform buyers
+([Unit 2](unit-02-benchmarks-as-mechanisms.md), [#21306](https://github.com/facebookresearch/atlas-lean/pull/21306)).
+Both have since merged: #21306 on 2026-12-06 as `eb9b3227`, and #19359 on 2026-12-06 as
+`b2c84c03`. Units 2 and 10 now link these two files on `main` at
+[`b2c84c03`](https://github.com/facebookresearch/atlas-lean/commit/b2c84c034f2143cee7285ab95bb7097912ed5069), the merge commit of #19359.
+
+At `b2c84c03` all 37 companion pull requests have merged, and every cited import group (38 groups
+with 81 fully qualified names; the Unit 12 continuum item cites two modules together) imports from
+that one checkout. This is a statement about the cited declarations only. A proof link does not
+certify a whole lesson, does not turn a limiting construction into an attained optimum, and does
+not mean that every result of the course is formalized.
+
+To try the two newly merged results, put the following lines in a Lean file in a checkout of
+`b2c84c03`; they were checked against that commit:
+
+```lean
+import MathlibExt.GameTheory.MechanismDesign.UniformTwoSequentialPostedPrice
+import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.AlaeiLawRatio
+
+open MeasureTheory Set
+open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
+open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
+
+-- Unit 2, Exercise 2.4: the best fixed sequence for two independent uniform buyers.
+example : sequentialPostedPriceBenchmark (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) =
+    ENNReal.ofReal (25 / 64) :=
+  uniformTwo_sequentialPostedPriceBenchmark
+
+-- Unit 10: ρ is the least upper bound of EAR/AP over finite families of independent regular laws.
+example : IsLUB exAnteToAnonymousRatios alaeiRho :=
+  isLUB_exAnteRevenue_div_anonymousPricingRevenue
+```
+
+Replacing `25 / 64` by `5 / 12`, or `alaeiRho` by `Real.exp 1`, makes the corresponding example
+fail to check.
 
 To refresh a link, check the PR and the source blob, then compile an importer for the named
 declarations. Move a merged item to a dated public snapshot that contains the merge; keep an
