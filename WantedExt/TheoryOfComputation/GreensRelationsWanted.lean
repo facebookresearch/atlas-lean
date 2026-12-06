@@ -42,14 +42,14 @@ Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 (eds.), _Handbook of Formal Languages_, vol. 1, Springer, 1997, pp. 679–746,
 §2.8. -/
 public def IsLTrivial (S : Type*) [Semigroup S] : Prop :=
-  ∀ s t : S, greensL S s t ↔ s = t
+  ∀ s t : S, MetaMathlibExt.greensL S s t ↔ s = t
 
 /-- A semigroup is R-trivial when Green's R-relation is the identity relation.
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 (eds.), _Handbook of Formal Languages_, vol. 1, Springer, 1997, pp. 679–746,
 §2.8. -/
 public def IsRTrivial (S : Type*) [Semigroup S] : Prop :=
-  ∀ s t : S, greensR S s t ↔ s = t
+  ∀ s t : S, MetaMathlibExt.greensR S s t ↔ s = t
 
 /-- A semigroup (in particular a monoid) is J-trivial when Green's J-relation
 is the identity relation.
@@ -64,6 +64,6 @@ Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 (eds.), _Handbook of Formal Languages_, vol. 1, Springer, 1997, pp. 679–746,
 §2.8. -/
 public def IsHTrivial (S : Type*) [Semigroup S] : Prop :=
-  ∀ s t : S, greensH S s t ↔ s = t
+  ∀ s t : S, MetaMathlibExt.greensH S s t ↔ s = t
 
 end Cslib.GreensRelationsWanted

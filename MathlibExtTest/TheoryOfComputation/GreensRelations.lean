@@ -27,7 +27,7 @@ Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 
 namespace MathlibExtTest.TheoryOfComputation.GreensRelations
 
-open Cslib.GreensRelationsWanted
+open MetaMathlibExt
 
 private abbrev Transformation := Function.End (Fin 3)
 
