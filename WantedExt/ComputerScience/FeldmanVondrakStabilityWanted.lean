@@ -35,9 +35,13 @@ are measurable. The algorithm is represented by its deterministic loss profile; 
 internally randomized algorithm this can be its expected loss over internal randomness.
 
 Source: V. Feldman and J. Vondrák, *High Probability Generalization Bounds for Uniformly
-Stable Algorithms with Nearly Optimal Rate*, COLT 2019, Theorem 1.1, arXiv:1902.10710.
-The confidence-logarithm convention follows O. Bousquet, Y. Klochkov and N. Zhivotovskiy,
-*Sharper Bounds for Uniformly Stable Algorithms*, COLT 2020, Section 2.1. -/
+Stable Algorithms with Nearly Optimal Rate*, COLT 2019, arXiv:1902.10710v2, Theorem 1.1. Its
+display writes the ordinary logarithms `log(n / δ)` and `log(1 / δ)`, whose sampling term
+tends to zero as `δ` tends to one; the closing estimate of its proof in Section 3, after
+Theorems 3.6 and 3.7, keeps `ln(5 n³ / δ)` and `ln(4 / δ)`, which gives the rate above for
+every `δ ∈ (0, 1)` up to a universal constant. The confidence-logarithm convention follows
+O. Bousquet, Y. Klochkov and N. Zhivotovskiy, *Sharper Bounds for Uniformly Stable
+Algorithms*, COLT 2020, Section 2.1. -/
 theorem_wanted feldmanVondrak_highProbability_generalization :
     ∃ C : ℝ, 0 < C ∧
       ∀ (𝒵 H : Type*) [MeasurableSpace 𝒵] (n : ℕ) [NeZero n]

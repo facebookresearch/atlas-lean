@@ -14,15 +14,13 @@ Like the earlier bound of Feldman and Vondrák (NeurIPS 2018), it shows that $\g
 
 Two reductions are applied recursively. Dataset size reduction: partitioning the sample into blocks of size $n' = n/b$, the estimation error is an average of block averages, and each block average, conditioned on the other blocks, is the estimation error of a problem with $n'$ samples and the same stability parameter. Range reduction: by McDiarmid's inequality the function concentrates in a window of size $\gamma\sqrt{n}$ around its mean over samples, so after subtracting that mean it is clamped to such a range, by a data-dependent clamp that preserves both the stability parameter and the zero mean of the estimation error. Alternating the two reductions returns to a problem with stability equal to range over the square root of the sample size; the $\log n$ levels of this recursion give the $\log n$ overhead.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Uniform stability](../is-uniformly-stable.md)
 - [Expected risk](../../risk.md)
 - [Empirical risk](../../empirical-risk.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [McDiarmid's inequality, upper tail](../../../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/measure-real-sub-integral-ge-le-of-bound.md)
 - [McDiarmid's inequality, lower tail](../../../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/measure-real-integral-sub-ge-le-of-bound.md)
