@@ -167295,6 +167295,7 @@
 "WantedExt.Physics.vanDerPauw_sheetResistance": "4536a1d5ef353f42",
 "WantedExt.Probability.AffineMinimumMeanSquareError.affineMinimumMeanSquareError": "be64025e44f81506",
 "WantedExt.Probability.AffineMinimumMeanSquareError.gaussianSquareAffineCounterexample": "0d32a9cfe3a4b8af",
+"WantedExt.Probability.AffineSubsphereStreams.affineSubsphereTestsAndFixedHorizonStreams": "6c3e25b55f8db9c6",
 "WantedExt.Probability.BranchingProcess.GeneralizedLogisticCoalescentWanted.tendsto_sampleTreeProb_limitTreeProb": "138d1356e64e3ff7",
 "WantedExt.Probability.BranchingProcess.LogisticTwoTypeWanted.tendstoInDistribution_frequencyPath": "aeab908d18201ad8",
 "WantedExt.Probability.FunctionalANOVA.functionalANOVA": "11e880c0de89a074",
