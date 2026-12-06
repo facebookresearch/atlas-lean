@@ -19,9 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BkVPGRecognitionWanted
+public import CSLibExt.Complexity.NPComplete.BOneEPGRecognitionDefs
 
 @[expose] public section
 
@@ -69,31 +67,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The grid paths `P` and `Q` have a grid edge in common: some pair of consecutive points of
-`P` is a pair of consecutive points of `Q`, in either order. -/
-def SharesGridEdge (P Q : List (ℕ × ℕ)) : Prop :=
-  ∃ p q : ℕ × ℕ, (p, q) ∈ P.zip P.tail ∧ ((p, q) ∈ Q.zip Q.tail ∨ (q, p) ∈ Q.zip Q.tail)
-
-/-- `G` is a `B₁`-EPG (single-bend) graph: there are grid paths with at most one bend, one per
-vertex, such that two distinct vertices are adjacent exactly when their paths share a grid
-edge. -/
-def IsBOneEPG {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ P : Fin n → List (ℕ × ℕ), (∀ v, IsGridPath (P v) ∧ bends (P v) ≤ 1) ∧
-    ∀ u v, u ≠ v → (G.Adj u v ↔ SharesGridEdge (P u) (P v))
-
-/-- The graph of the instance is a `B₁`-EPG graph. -/
-def BOneEPGRecognitionFeasible (i : BkVPGInstance) : Prop :=
-  IsBOneEPG (Graph i)
-
-open Classical in
-/-- `B₁`-EPG GRAPH RECOGNITION as a decision problem over bitstrings. -/
-noncomputable def bOneEPGRecognitionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BkVPGInstance) x with
-  | some i => decide (BkVPGRecognition.WellFormed i ∧ BOneEPGRecognitionFeasible i)
-  | none => false
 
 /-- **`B₁`-EPG GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
