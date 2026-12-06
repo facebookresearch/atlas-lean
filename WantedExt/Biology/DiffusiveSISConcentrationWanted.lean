@@ -37,26 +37,20 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.MetricSpace.Holder
 
 @[expose] public section
 
 namespace WantedExt.Biology.DiffusiveSISConcentrationWanted
 
 open MeasureTheory Filter Topology
-
-/-- Hölder continuity of `f` on `s`: `|f x - f y| ≤ C |x - y|^α` for some
-`C > 0` and `α ∈ (0, 1]`. -/
-def IsHolderOn (f : ℝ → ℝ) (s : Set ℝ) : Prop :=
-  ∃ C α : ℝ, 0 < C ∧ 0 < α ∧ α ≤ 1 ∧
-    ∀ x ∈ s, ∀ y ∈ s, |f x - f y| ≤ C * |x - y| ^ α
+open scoped NNReal
 
 /-- The risk function `k = γ / β` of Peng–Wang–Zhang–Zhou (2023). -/
 noncomputable def riskFun (β γ : ℝ → ℝ) : ℝ → ℝ := fun x => γ x / β x
 
-/-- The minimum risk value `k_min` over `[0, L]`, as the infimum of the values
-of `riskFun` there. Under the hypotheses of
-`endemic_concentration_at_highest_risk` (`β, γ` continuous and positive on the
-compact interval `[0, L]`) the infimum is attained, so this is the minimum. -/
+/-- The minimum risk value `k_min = inf {k(x) : x ∈ [0, L]}`, the infimum of the risk function
+`k = γ / β` over `[0, L]`. -/
 noncomputable def riskMin (β γ : ℝ → ℝ) (L : ℝ) : ℝ :=
   sInf (riskFun β γ '' Set.Icc 0 L)
 
@@ -125,8 +119,8 @@ theorem_wanted endemic_concentration_at_highest_risk
     (hγpos : ∀ x ∈ Set.Icc 0 L, 0 < γ x)
     (hβ : ContinuousOn β (Set.Icc 0 L))
     (hγ : ContinuousOn γ (Set.Icc 0 L))
-    (hβH : IsHolderOn β (Set.Icc 0 L))
-    (hγH : IsHolderOn γ (Set.Icc 0 L))
+    (hβH : ∃ C r : ℝ≥0, 0 < r ∧ r ≤ 1 ∧ HolderOnWith C r β (Set.Icc 0 L))
+    (hγH : ∃ C r : ℝ≥0, 0 < r ∧ r ≤ 1 ∧ HolderOnWith C r γ (Set.Icc 0 L))
     (hk_nonconst : ∃ x ∈ Set.Icc 0 L, ∃ y ∈ Set.Icc 0 L,
       riskFun β γ x ≠ riskFun β γ y)
     (hk_lt : riskMin β γ L < N / L)
