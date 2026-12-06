@@ -107,6 +107,13 @@ private theorem pChain_spec (hG : IsPGroup p G) (i : ℕ) :
   rw [pChain_succ]
   exact Classical.choose_spec (exists_step hG (pChain hG i))
 
+/-- For a prime `p`, a subgroup of a finite group with order `p ^ k` and `k ≠ 0` is
+nontrivial. -/
+private theorem ne_bot_of_card_eq_pow {H : Subgroup G} {k : ℕ} (hk : k ≠ 0)
+    (h : Nat.card ↥H = p ^ k) : H ≠ ⊥ := by
+  apply (Subgroup.nontrivial_iff_ne_bot H).mp
+  exact (IsPGroup.nontrivial_iff_card (IsPGroup.of_card h)).mpr ⟨k, Nat.pos_of_ne_zero hk, h⟩
+
 private theorem pChain_card (hG : IsPGroup p G) {n : ℕ} (hn : Nat.card G = p ^ n)
     (i : ℕ) (hi : i ≤ n) : Nat.card ↥(pChain hG i) = p ^ (n - i) := by
   induction i with
@@ -118,14 +125,7 @@ private theorem pChain_card (hG : IsPGroup p G) {n : ℕ} (hn : Nat.card G = p ^
   | succ i ih =>
     have hi' : i ≤ n := by omega
     have hlt : i < n := by omega
-    have hne : pChain hG i ≠ ⊥ := by
-      intro hbot
-      have h1 : Nat.card ↥(pChain hG i) = 1 := (Subgroup.eq_bot_iff_card _).mp hbot
-      have hcard := ih hi'
-      rw [h1] at hcard
-      have hgt : 1 < p ^ (n - i) :=
-        one_lt_pow₀ (Fact.out : p.Prime).one_lt (by omega : n - i ≠ 0)
-      omega
+    have hne : pChain hG i ≠ ⊥ := ne_bot_of_card_eq_pow (by omega : n - i ≠ 0) (ih hi')
     obtain ⟨_, _, _, hcard⟩ := (pChain_spec hG i).2 hne
     have hih := ih hi'
     rw [hcard, hih]
@@ -158,14 +158,8 @@ theorem exists_chain_zmod_p_quotients (hG : IsPGroup p G) {n : ℕ}
     exact hcard
   · intro i
     have hlt : i.val < n := i.isLt
-    have hne : pChain hG i.val ≠ ⊥ := by
-      intro hbot
-      have h1 : Nat.card ↥(pChain hG i.val) = 1 := (Subgroup.eq_bot_iff_card _).mp hbot
-      have hcard := pChain_card hG hn i.val (by omega)
-      rw [h1] at hcard
-      have hgt : 1 < p ^ (n - i.val) :=
-        one_lt_pow₀ (Fact.out : p.Prime).one_lt (by omega : n - i.val ≠ 0)
-      omega
+    have hne : pChain hG i.val ≠ ⊥ :=
+      ne_bot_of_card_eq_pow (by omega : n - i.val ≠ 0) (pChain_card hG hn i.val (by omega))
     obtain ⟨hle, hnorm, hindex, _⟩ := (pChain_spec hG i.val).2 hne
     refine ⟨?_, ?_, ?_⟩
     · show pChain hG (i.val + 1) ≤ pChain hG i.val

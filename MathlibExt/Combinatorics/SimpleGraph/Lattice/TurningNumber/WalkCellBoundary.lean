@@ -73,132 +73,94 @@ theorem imageGraph_not_adj_of_neighbours (d : Fin (m + 3) → Fin 4)
   rw [imageGraph_adj_pos_iff d hclosed hsimple k q]
   tauto
 
+/-- For `d : Fin (m + 3) → Fin 4` with `∑ i, stepOf (d i) = 0` and `k : Fin (m + 3)`, write
+  `pos d k = (x, y)`. The four cases of `d k` give the coordinates of `pos d (k + 1)`,
+  `leftCell d k` and `rightCell d k` in terms of `x` and `y`. -/
+private lemma step_endpoint_and_cell_coords (d : Fin (m + 3) → Fin 4)
+    (hclosed : ∑ i, stepOf (d i) = 0) (k : Fin (m + 3)) :
+    ∃ x y : ℤ, pos d k = (x, y) ∧
+      (d k = 0 ∧ pos d (k + 1) = (x + 1, y) ∧
+          leftCell d k = (x, y) ∧ rightCell d k = (x, y - 1) ∨
+        d k = 1 ∧ pos d (k + 1) = (x, y + 1) ∧
+          leftCell d k = (x - 1, y) ∧ rightCell d k = (x, y) ∨
+        d k = 2 ∧ pos d (k + 1) = (x - 1, y) ∧
+          leftCell d k = (x - 1, y - 1) ∧ rightCell d k = (x - 1, y) ∨
+        d k = 3 ∧ pos d (k + 1) = (x, y - 1) ∧
+          leftCell d k = (x, y - 1) ∧ rightCell d k = (x - 1, y - 1)) := by
+  refine ⟨(pos d k).1, (pos d k).2, rfl, ?_⟩
+  have hpos := pos_succ d hclosed k
+  unfold leftCell rightCell
+  generalize d k = a at hpos ⊢
+  fin_cases a <;> simp [hpos, stepOf, Prod.ext_iff, sub_eq_add_neg]
+
 /-- Going straight, consecutive left cells are adjacent in the face graph of the walk. -/
 theorem leftCell_faceAdj_of_straight (d : Fin (m + 3) → Fin 4)
     (hclosed : ∑ i, stepOf (d i) = 0) (hsimple : Function.Injective (pos d))
     (k : Fin (m + 3)) (hstraight : d (k + 1) = d k) :
     (walkRegionGraph d hclosed hsimple).Adj (cellFace (leftCell d k))
       (cellFace (leftCell d (k + 1))) := by
-  have hpos := pos_succ d hclosed k
-  have hpos' := pos_succ d hclosed (k + 1)
-  generalize hp : pos d k = p at hpos
-  obtain ⟨x, y⟩ := p
-  generalize hd : d k = a
-  fin_cases a
-  · have hdn : d (k + 1) = 0 := hstraight.trans hd
-    have hn : pos d (k + 1) = (x + 1, y) := by simpa [hp, hd, stepOf] using hpos
-    have hnn : pos d (k + 1 + 1) = (x + 2, y) := by
-      rw [hn, hdn] at hpos'
-      simp only [stepOf] at hpos'
-      calc
-        pos d (k + 1 + 1) = (x + 1, y) + (1, 0) := hpos'
-        _ = (x + 2, y) := by ext <;> simp; omega
-    constructor
+  have hnn := pos_succ d hclosed (k + 1)
+  rw [hstraight] at hnn
+  obtain ⟨x, y, hp, ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩⟩ :=
+    step_endpoint_and_cell_coords d hclosed k
+  all_goals
+    refine ⟨?_, fun hedge => ?_⟩
     · rw [hypercubicLattice_adj, Fin.sum_univ_two]
-      simp [leftCell, hd, hdn, hp, hn]
-    · intro hedge
-      simp only [leftCell, hd, Fin.zero_eta, Fin.isValue, hp, hdn, hn] at hedge
-      have he : s((![x + 1, y] : Site 2), ![x + 1, y + 1]) ∈
-          (imageGraph (walkP d hclosed hsimple)).edgeSet := by
-        change sharedPrimalEdge ![x, y] ![x + 1, y] ∈ _ at hedge
-        rw [sharedPrimalEdge_right] at hedge
-        simpa [faceCorner10, faceCorner11] using hedge
-      have ha : (imageGraph (walkP d hclosed hsimple)).Adj
-          ![x + 1, y] ![x + 1, y + 1] := by rwa [← SimpleGraph.mem_edgeSet]
-      rcases (imageGraph_adj_pos_iff d hclosed hsimple (k + 1)
-        ![x + 1, y + 1]).mp (by simpa [posSite, hn] using ha) with h | h
-      · have h0 := congrFun h 0; have h1 := congrFun h 1
-        simp [posSite, hp] at h0 h1
-      · have h0 := congrFun h 0; have h1 := congrFun h 1
-        simp [posSite, hnn] at h0 h1
-  · have hdn : d (k + 1) = 1 := hstraight.trans hd
-    have hn : pos d (k + 1) = (x, y + 1) := by simpa [hp, hd, stepOf] using hpos
-    have hnn : pos d (k + 1 + 1) = (x, y + 2) := by
-      rw [hn, hdn] at hpos'
-      simp only [stepOf] at hpos'
-      calc
-        pos d (k + 1 + 1) = (x, y + 1) + (0, 1) := hpos'
-        _ = (x, y + 2) := by ext <;> simp; omega
-    constructor
-    · rw [hypercubicLattice_adj, Fin.sum_univ_two]
-      simp [leftCell, hd, hdn, hp, hn]
-    · intro hedge
-      simp only [leftCell, hd, Fin.mk_one, Fin.isValue, hp, hdn, hn] at hedge
-      have he : s((![x - 1, y + 1] : Site 2), ![x, y + 1]) ∈
-          (imageGraph (walkP d hclosed hsimple)).edgeSet := by
-        change sharedPrimalEdge ![x - 1, y] ![x - 1, y + 1] ∈ _ at hedge
-        rw [sharedPrimalEdge_top] at hedge
-        simpa [faceCorner01, faceCorner11] using hedge
-      have ha : (imageGraph (walkP d hclosed hsimple)).Adj
-          ![x, y + 1] ![x - 1, y + 1] := by
-        rw [← SimpleGraph.mem_edgeSet, Sym2.eq_swap]
-        exact he
-      rcases (imageGraph_adj_pos_iff d hclosed hsimple (k + 1)
-        ![x - 1, y + 1]).mp (by simpa [posSite, hn] using ha) with h | h
-      · have h0 := congrFun h 0; have h1 := congrFun h 1
-        simp [posSite, hp] at h0 h1
-      · have h0 := congrFun h 0; have h1 := congrFun h 1
-        simp [posSite, hnn] at h0 h1
-  · have hdn : d (k + 1) = 2 := hstraight.trans hd
-    have hn : pos d (k + 1) = (x - 1, y) := by simpa [hp, hd, stepOf, sub_eq_add_neg] using hpos
-    have hnn : pos d (k + 1 + 1) = (x - 2, y) := by
-      rw [hn, hdn] at hpos'
-      simp only [stepOf] at hpos'
-      calc
-        pos d (k + 1 + 1) = (x - 1, y) + (-1, 0) := hpos'
-        _ = (x - 2, y) := by ext <;> simp; omega
-    constructor
-    · rw [hypercubicLattice_adj, Fin.sum_univ_two]
-      simp [leftCell, hd, hdn, hp, hn]
-    · intro hedge
-      simp [leftCell, hd, hdn, hp, hn] at hedge
+      simp [leftCell, hd, hstraight, hp, hn]
+  · simp only [leftCell, hd, Fin.isValue, hp, hstraight, hn] at hedge
+    have he : s((![x + 1, y] : Site 2), ![x + 1, y + 1]) ∈
+        (imageGraph (walkP d hclosed hsimple)).edgeSet := by
+      change sharedPrimalEdge ![x, y] ![x + 1, y] ∈ _ at hedge
+      rw [sharedPrimalEdge_right] at hedge
+      simpa [faceCorner10, faceCorner11] using hedge
+    have ha : (imageGraph (walkP d hclosed hsimple)).Adj
+        ![x + 1, y] ![x + 1, y + 1] := by rwa [← SimpleGraph.mem_edgeSet]
+    exact imageGraph_not_adj_of_neighbours d hclosed hsimple (k + 1) ![x + 1, y + 1]
+      (by simp [posSite, hp]) (by simp [posSite, hnn, hn, hd, stepOf])
+      (by simpa [posSite, hn] using ha)
+  · simp only [leftCell, hd, Fin.isValue, hp, hstraight, hn] at hedge
+    have he : s((![x - 1, y + 1] : Site 2), ![x, y + 1]) ∈
+        (imageGraph (walkP d hclosed hsimple)).edgeSet := by
+      change sharedPrimalEdge ![x - 1, y] ![x - 1, y + 1] ∈ _ at hedge
+      rw [sharedPrimalEdge_top] at hedge
+      simpa [faceCorner01, faceCorner11] using hedge
+    have ha : (imageGraph (walkP d hclosed hsimple)).Adj
+        ![x, y + 1] ![x - 1, y + 1] := by
+      rw [← SimpleGraph.mem_edgeSet, Sym2.eq_swap]
+      exact he
+    exact imageGraph_not_adj_of_neighbours d hclosed hsimple (k + 1) ![x - 1, y + 1]
+      (by simp [posSite, hp]) (by simp [posSite, hnn, hn, hd, stepOf])
+      (by simpa [posSite, hn] using ha)
+  · simp [leftCell, hd, hstraight, hp, hn] at hedge
+    ring_nf at hedge
+    have he : s((![x - 1, y - 1] : Site 2), ![x - 1, y]) ∈
+        (imageGraph (walkP d hclosed hsimple)).edgeSet := by
+      change sharedPrimalEdge ![-1 + x, -1 + y] ![-2 + x, -1 + y] ∈ _ at hedge
+      rw [show -2 + x = (-1 + x) - 1 by ring] at hedge
+      rw [sharedPrimalEdge_left] at hedge
+      simp only [faceCorner00, faceCorner01] at hedge
       ring_nf at hedge
-      have he : s((![x - 1, y - 1] : Site 2), ![x - 1, y]) ∈
-          (imageGraph (walkP d hclosed hsimple)).edgeSet := by
-        change sharedPrimalEdge ![-1 + x, -1 + y] ![-2 + x, -1 + y] ∈ _ at hedge
-        rw [show -2 + x = (-1 + x) - 1 by ring] at hedge
-        rw [sharedPrimalEdge_left] at hedge
-        simp only [faceCorner00, faceCorner01] at hedge
-        ring_nf at hedge
-        simpa only [sub_eq_add_neg, add_comm] using hedge
-      have ha : (imageGraph (walkP d hclosed hsimple)).Adj
-          ![x - 1, y] ![x - 1, y - 1] := by
-        rw [← SimpleGraph.mem_edgeSet, Sym2.eq_swap]
-        exact he
-      rcases (imageGraph_adj_pos_iff d hclosed hsimple (k + 1)
-        ![x - 1, y - 1]).mp (by simpa [posSite, hn] using ha) with h | h
-      · have h0 := congrFun h 0; have h1 := congrFun h 1
-        simp [posSite, hp] at h0 h1
-      · have h0 := congrFun h 0; have h1 := congrFun h 1
-        simp [posSite, hnn] at h0 h1
-  · have hdn : d (k + 1) = 3 := hstraight.trans hd
-    have hn : pos d (k + 1) = (x, y - 1) := by simpa [hp, hd, stepOf, sub_eq_add_neg] using hpos
-    have hnn : pos d (k + 1 + 1) = (x, y - 2) := by
-      rw [hn, hdn] at hpos'
-      simp only [stepOf] at hpos'
-      calc
-        pos d (k + 1 + 1) = (x, y - 1) + (0, -1) := hpos'
-        _ = (x, y - 2) := by ext <;> simp; omega
-    constructor
-    · rw [hypercubicLattice_adj, Fin.sum_univ_two]
-      simp [leftCell, hd, hdn, hp, hn]
-    · intro hedge
-      simp [leftCell, hd, hdn, hp, hn] at hedge
-      ring_nf at hedge
-      have he : s((![x, y - 1] : Site 2), ![x + 1, y - 1]) ∈
-          (imageGraph (walkP d hclosed hsimple)).edgeSet := by
-        change sharedPrimalEdge ![x, -1 + y] ![x, -2 + y] ∈ _ at hedge
-        rw [show -2 + y = (-1 + y) - 1 by ring] at hedge
-        rw [sharedPrimalEdge_bottom] at hedge
-        simpa only [faceCorner00, faceCorner10, sub_eq_add_neg, add_comm] using hedge
-      have ha : (imageGraph (walkP d hclosed hsimple)).Adj
-          ![x, y - 1] ![x + 1, y - 1] := by rwa [← SimpleGraph.mem_edgeSet]
-      rcases (imageGraph_adj_pos_iff d hclosed hsimple (k + 1)
-        ![x + 1, y - 1]).mp (by simpa [posSite, hn] using ha) with h | h
-      · have h0 := congrFun h 0; have h1 := congrFun h 1
-        simp [posSite, hp] at h0 h1
-      · have h0 := congrFun h 0; have h1 := congrFun h 1
-        simp [posSite, hnn] at h0 h1
+      simpa only [sub_eq_add_neg, add_comm] using hedge
+    have ha : (imageGraph (walkP d hclosed hsimple)).Adj
+        ![x - 1, y] ![x - 1, y - 1] := by
+      rw [← SimpleGraph.mem_edgeSet, Sym2.eq_swap]
+      exact he
+    exact imageGraph_not_adj_of_neighbours d hclosed hsimple (k + 1) ![x - 1, y - 1]
+      (by simp [posSite, hp]) (by simp [posSite, hnn, hn, hd, stepOf])
+      (by simpa [posSite, hn] using ha)
+  · simp [leftCell, hd, hstraight, hp, hn] at hedge
+    ring_nf at hedge
+    have he : s((![x, y - 1] : Site 2), ![x + 1, y - 1]) ∈
+        (imageGraph (walkP d hclosed hsimple)).edgeSet := by
+      change sharedPrimalEdge ![x, -1 + y] ![x, -2 + y] ∈ _ at hedge
+      rw [show -2 + y = (-1 + y) - 1 by ring] at hedge
+      rw [sharedPrimalEdge_bottom] at hedge
+      simpa only [faceCorner00, faceCorner10, sub_eq_add_neg, add_comm] using hedge
+    have ha : (imageGraph (walkP d hclosed hsimple)).Adj
+        ![x, y - 1] ![x + 1, y - 1] := by rwa [← SimpleGraph.mem_edgeSet]
+    exact imageGraph_not_adj_of_neighbours d hclosed hsimple (k + 1) ![x + 1, y - 1]
+      (by simp [posSite, hp]) (by simp [posSite, hnn, hn, hd, stepOf])
+      (by simpa [posSite, hn] using ha)
 
 /-- Consecutive left cells of a simple closed walk without right turns have the same ray parity. -/
 theorem leftCell_parity_succ (d : Fin (m + 3) → Fin 4)
@@ -212,16 +174,11 @@ theorem leftCell_parity_succ (d : Fin (m + 3) → Fin 4)
     have hadj := leftCell_faceAdj_of_straight d hclosed hsimple k hstraight
     simpa only [cellFace_zero, cellFace_one] using
       rayParity_eq_of_faceAdj d hclosed hsimple hadj
-  · have hpos := pos_succ d hclosed k
-    have hnext : d (k + 1) = d k + 1 := by
+  · have hnext : d (k + 1) = d k + 1 := by
       simpa [add_comm] using (sub_eq_iff_eq_add.mp hl)
-    generalize hdk : d k = a
-    fin_cases a
-    all_goals
-      rw [hdk] at hpos hnext
-      simp only [stepOf] at hpos
-      simp [leftCell, hdk, hnext, hpos]
-      try ring_nf
+    obtain ⟨x, y, hp, ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩⟩ :=
+      step_endpoint_and_cell_coords d hclosed k
+    all_goals simp [leftCell, hnext, hd, hp, hn]
 
 /-- All left cells of a simple closed walk without right turns have the same ray parity. -/
 theorem leftCell_parity_eq_of_reachable (d : Fin (m + 3) → Fin 4)
@@ -338,61 +295,41 @@ theorem left_right_flanking (d : Fin (m + 3) → Fin 4)
     (hypercubicLattice 2).Adj (cellFace (leftCell d k)) (cellFace (rightCell d k)) ∧
       sharedPrimalEdge (cellFace (leftCell d k)) (cellFace (rightCell d k)) =
         s(posSite d k, posSite d (k + 1)) := by
-  have hpos := pos_succ d hclosed k
-  generalize hp : pos d k = p at hpos
-  obtain ⟨x, y⟩ := p
-  generalize hd : d k = a
-  fin_cases a
-  · have hn : pos d (k + 1) = (x + 1, y) := by simpa [hp, hd, stepOf] using hpos
-    constructor
-    · rw [hypercubicLattice_adj, Fin.sum_univ_two]
-      simp [leftCell, rightCell, hp, hd]
-    · simp only [leftCell, hd, Fin.zero_eta, Fin.isValue, hp, rightCell]
-      change sharedPrimalEdge ![x, y] ![x, y - 1] = _
-      rw [sharedPrimalEdge_bottom]
-      simp only [faceCorner00, faceCorner10]
-      apply Sym2.eq_iff.mpr
-      left
-      constructor <;> funext i <;> fin_cases i <;> simp [posSite, hp, hn]
-  · have hn : pos d (k + 1) = (x, y + 1) := by simpa [hp, hd, stepOf] using hpos
-    constructor
-    · rw [hypercubicLattice_adj, Fin.sum_univ_two]
-      simp [leftCell, rightCell, hp, hd]
-    · simp only [leftCell, hd, Fin.mk_one, Fin.isValue, hp, rightCell]
-      change sharedPrimalEdge ![x - 1, y] ![x, y] = _
-      have hsp := sharedPrimalEdge_right (x - 1) y
-      ring_nf at hsp
-      rw [show x - 1 = -1 + x by ring]
-      rw [hsp]
-      simp only [faceCorner10, faceCorner11]
-      apply Sym2.eq_iff.mpr
-      left
-      constructor <;> funext i <;> fin_cases i <;> simp [posSite, hp, hn]
-  · have hn : pos d (k + 1) = (x - 1, y) := by simpa [hp, hd, stepOf, sub_eq_add_neg] using hpos
-    constructor
-    · rw [hypercubicLattice_adj, Fin.sum_univ_two]
-      simp [leftCell, rightCell, hp, hd]
-    · simp only [leftCell, hd, Fin.reduceFinMk, hp, rightCell]
-      change sharedPrimalEdge ![x - 1, y - 1] ![x - 1, y] = _
-      have hsp := sharedPrimalEdge_top (x - 1) (y - 1)
-      ring_nf at hsp
-      rw [show x - 1 = -1 + x by ring, show y - 1 = -1 + y by ring]
-      rw [hsp]
-      simp only [faceCorner01, faceCorner11]
-      apply Sym2.eq_iff.mpr
-      right
-      constructor <;> funext i <;> fin_cases i <;> simp [posSite, hp, hn]; ring
-  · have hn : pos d (k + 1) = (x, y - 1) := by simpa [hp, hd, stepOf, sub_eq_add_neg] using hpos
-    constructor
-    · rw [hypercubicLattice_adj, Fin.sum_univ_two]
-      simp [leftCell, rightCell, hp, hd]
-    · simp only [leftCell, hd, Fin.reduceFinMk, hp, rightCell]
-      change sharedPrimalEdge ![x, y - 1] ![x - 1, y - 1] = _
-      rw [sharedPrimalEdge_left]
-      simp only [faceCorner00, faceCorner01]
-      apply Sym2.eq_iff.mpr
-      right
-      constructor <;> funext i <;> fin_cases i <;> simp [posSite, hp, hn]
+  obtain ⟨x, y, hp, ⟨-, hn, hl, hr⟩ | ⟨-, hn, hl, hr⟩ | ⟨-, hn, hl, hr⟩ | ⟨-, hn, hl, hr⟩⟩ :=
+    step_endpoint_and_cell_coords d hclosed k
+  all_goals
+    rw [hl, hr]
+    refine ⟨by rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp, ?_⟩
+  · change sharedPrimalEdge ![x, y] ![x, y - 1] = _
+    rw [sharedPrimalEdge_bottom]
+    simp only [faceCorner00, faceCorner10]
+    apply Sym2.eq_iff.mpr
+    left
+    constructor <;> funext i <;> fin_cases i <;> simp [posSite, hp, hn]
+  · change sharedPrimalEdge ![x - 1, y] ![x, y] = _
+    have hsp := sharedPrimalEdge_right (x - 1) y
+    ring_nf at hsp
+    rw [show x - 1 = -1 + x by ring]
+    rw [hsp]
+    simp only [faceCorner10, faceCorner11]
+    apply Sym2.eq_iff.mpr
+    left
+    constructor <;> funext i <;> fin_cases i <;> simp [posSite, hp, hn]
+  · change sharedPrimalEdge ![x - 1, y - 1] ![x - 1, y] = _
+    have hsp := sharedPrimalEdge_top (x - 1) (y - 1)
+    ring_nf at hsp
+    rw [show x - 1 = -1 + x by ring, show y - 1 = -1 + y by ring]
+    rw [hsp]
+    simp only [faceCorner01, faceCorner11]
+    apply Sym2.eq_iff.mpr
+    right
+    constructor <;> funext i <;> fin_cases i <;> simp [posSite, hp, hn]; ring
+  · change sharedPrimalEdge ![x, y - 1] ![x - 1, y - 1] = _
+    rw [sharedPrimalEdge_left]
+    simp only [faceCorner00, faceCorner01]
+    apply Sym2.eq_iff.mpr
+    right
+    constructor <;> funext i <;> fin_cases i <;> simp [posSite, hp, hn]
 
 /-- No right cell of a simple closed walk without right turns lies in the bounded face. -/
 theorem rightCell_not_mem_interiorCells (d : Fin (m + 3) → Fin 4)
@@ -453,28 +390,13 @@ theorem cornerCount_at_walkVertex (d : Fin (m + 3) → Fin 4)
     rightCell_not_mem_interiorCells d hclosed hsimple hreflexfree k
   have hr1 : rightCell d (k + 1) ∉ S :=
     rightCell_not_mem_interiorCells d hclosed hsimple hreflexfree (k + 1)
-  have hpos := pos_succ d hclosed k
-  generalize hp : pos d k = p at hpos
-  obtain ⟨x, y⟩ := p
+  obtain ⟨x, y, hp, hstep⟩ := step_endpoint_and_cell_coords d hclosed k
   rcases hreflexfree k with hs | ht
   · have hdn : d (k + 1) = d k := sub_eq_zero.mp hs
     have hnot : ¬ d (k + 1) - d k = 1 := by rw [hs]; decide
     rw [ite_eq_right hnot]
-    generalize hd : d k = a
-    fin_cases a
-    · have hn : pos d (k + 1) = (x + 1, y) := by simpa [hp, hd, stepOf] using hpos
-      simp [leftCell, rightCell, hd, hdn, hp, hn] at hlk hl1 hrk hr1
-      rw [cornerCount_eq_indicators S (pos d (k + 1)), hn]
-      simp [hlk, hl1, hrk, hr1]
-    · have hn : pos d (k + 1) = (x, y + 1) := by simpa [hp, hd, stepOf] using hpos
-      simp [leftCell, rightCell, hd, hdn, hp, hn] at hlk hl1 hrk hr1
-      rw [cornerCount_eq_indicators S (pos d (k + 1)), hn]
-      simp [hlk, hl1, hrk, hr1]
-    · have hn : pos d (k + 1) = (x - 1, y) := by simpa [hp, hd, stepOf, sub_eq_add_neg] using hpos
-      simp [leftCell, rightCell, hd, hdn, hp, hn] at hlk hl1 hrk hr1
-      rw [cornerCount_eq_indicators S (pos d (k + 1)), hn]
-      simp [hlk, hl1, hrk, hr1]
-    · have hn : pos d (k + 1) = (x, y - 1) := by simpa [hp, hd, stepOf, sub_eq_add_neg] using hpos
+    rcases hstep with ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩
+    all_goals
       simp [leftCell, rightCell, hd, hdn, hp, hn] at hlk hl1 hrk hr1
       rw [cornerCount_eq_indicators S (pos d (k + 1)), hn]
       simp [hlk, hl1, hrk, hr1]
@@ -483,10 +405,8 @@ theorem cornerCount_at_walkVertex (d : Fin (m + 3) → Fin 4)
       simpa [add_comm] using (sub_eq_iff_eq_add.mp ht)
     have hnp : ¬ pinchAt S (pos d (k + 1)) :=
       not_pinchAt_interiorCells d hclosed hsimple hreflexfree (pos d (k + 1))
-    generalize hd : d k = a
-    fin_cases a
-    · have hn : pos d (k + 1) = (x + 1, y) := by simpa [hp, hd, stepOf] using hpos
-      simp only [leftCell, hd, Fin.zero_eta, Fin.isValue, hp, hdn, zero_add, hn,
+    rcases hstep with ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩ | ⟨hd, hn, -⟩
+    · simp only [leftCell, hd, Fin.isValue, hp, hdn, zero_add, hn,
           add_sub_cancel_right,
           rightCell] at hlk hl1 hrk hr1
       have hfour : ((x + 1, y - 1) : ℤ × ℤ) ∉ S := by
@@ -505,8 +425,7 @@ theorem cornerCount_at_walkVertex (d : Fin (m + 3) → Fin 4)
       try ring_nf at hfour
       try ring_nf
       simp [hl1, hrk, hr1, hfour]
-    · have hn : pos d (k + 1) = (x, y + 1) := by simpa [hp, hd, stepOf] using hpos
-      simp only [leftCell, hd, Fin.mk_one, Fin.isValue, hp, hdn, Fin.reduceAdd, hn,
+    · simp only [leftCell, hd, Fin.isValue, hp, hdn, Fin.reduceAdd, hn,
           add_sub_cancel_right,
           rightCell] at hlk hl1 hrk hr1
       have hfour : ((x, y + 1) : ℤ × ℤ) ∉ S := by
@@ -525,8 +444,7 @@ theorem cornerCount_at_walkVertex (d : Fin (m + 3) → Fin 4)
       try ring_nf at hfour
       try ring_nf
       simp [hl1, hrk, hr1, hfour]
-    · have hn : pos d (k + 1) = (x - 1, y) := by simpa [hp, hd, stepOf, sub_eq_add_neg] using hpos
-      simp only [leftCell, hd, Fin.reduceFinMk, hp, hdn, Fin.isValue, Fin.reduceAdd, hn,
+    · simp only [leftCell, hd, hp, hdn, Fin.isValue, Fin.reduceAdd, hn,
           rightCell] at hlk hl1 hrk hr1
       have hfour : ((x - 2, y) : ℤ × ℤ) ∉ S := by
         intro hf
@@ -546,8 +464,7 @@ theorem cornerCount_at_walkVertex (d : Fin (m + 3) → Fin 4)
       try ring_nf at hfour
       try ring_nf
       simp [hl1, hrk, hr1, hfour]
-    · have hn : pos d (k + 1) = (x, y - 1) := by simpa [hp, hd, stepOf, sub_eq_add_neg] using hpos
-      simp only [leftCell, hd, Fin.reduceFinMk, hp, hdn, Fin.isValue, Fin.reduceAdd, hn,
+    · simp only [leftCell, hd, hp, hdn, Fin.isValue, Fin.reduceAdd, hn,
           rightCell] at hlk hl1 hrk hr1
       have hfour : ((x - 1, y - 2) : ℤ × ℤ) ∉ S := by
         intro hf
