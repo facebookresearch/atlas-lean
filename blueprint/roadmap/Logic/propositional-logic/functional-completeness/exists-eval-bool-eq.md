@@ -5,11 +5,12 @@ truth table, on valuations with `⊥` false, of some proposition.
 
 ## Remarks
 
-Here $f$ takes a valuation of the entire atom type, not an arbitrarily indexed vector of independent inputs. The support hypothesis is that any two valuations agreeing on every entry of the list give the same value of $f$. Entries may repeat; an empty list forces $f$ to be constant. The conclusion realizes $f$ for every valuation that makes the distinguished atom $\bot$ false. It does not assert equality on all valuations or an exact syntactic support for the witness.
+The Boolean function takes valuations of all atoms as inputs. Its support condition requires equal outputs whenever two valuations agree on every entry of the finite list. Entries may repeat; if the list is empty, the function is constant. Agreement with the formula is required on valuations making falsum false.
 
 See [Shannon expansion](shannon.md), [Correctness of the expansion](eval-bool-shannon.md).
 
+[Formal statement](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/FunctionalCompleteness.lean#L120-L123).
+
 ## Sources
 
-- [`Cslib.Logic.LegacyPL.exists_evalBool_eq`](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/FunctionalCompleteness.lean#L120-L123), the exact formal statement and proof.
-- H. B. Enderton, *A Mathematical Introduction to Logic*, 2nd ed. (2001), §1.5, Theorem 15B (realization of Boolean functions of positive arity). The formal construction also handles an empty support, with witnesses $\bot$ and $\bot\to\bot$.
+- H. B. Enderton, [*A Mathematical Introduction to Logic*](https://sistemas.fciencias.unam.mx/~lokylog/images/Notas/la_aldea_de_la_logica/Libros_notas_varios/L_03_ENDERTON_A%20Mathematical%20Introduction%20to%20Logic,%20Second%202Ed.pdf), second edition (2001), §1.5, Theorem 15B, p. 47, for functions on a positive number of Boolean arguments. The support list above may also be empty.

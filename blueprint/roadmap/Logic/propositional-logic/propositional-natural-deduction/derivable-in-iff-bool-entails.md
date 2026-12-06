@@ -10,11 +10,12 @@ Here $\bot$ is a distinguished atom, and these valuations may make it true or fa
 
 ## Remarks
 
-$T$ is a set of additional axioms, distinct from the finite context $\Gamma$. Being classical means that $T$ derives each instance of double-negation elimination, not that $T$ is the particular theory called CPL. The valuation domain in this version does not fix the value of falsum. For a valuation satisfying $T$ with falsum true, soundness of each double-negation instance on an atom forces that atom to be true, so no formula evaluates to false there. Omitting the restriction cannot be justified this way for an arbitrary nonclassical theory.
+Classicality is a property of the axiom theory $T$: each instance of double-negation elimination is derivable from it. The statement does not require $T$ to be the particular theory CPL. Unlike the version with falsum false, the consequence relation here allows either truth value for the distinguished atom.
 
 See [The unrestricted consequence relation](bool-entails.md), [Soundness for arbitrary axiom theories](bool-sound-2.md).
 
+[Formal statement](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/Completeness.lean#L277-L279).
+
 ## Sources
 
-- [`Cslib.Logic.LegacyPL.Theory.derivableIn_iff_boolEntails`](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/Completeness.lean#L277-L279), the exact formal statement and proof.
-- D. van Dalen, *Logic and Structure*, 4th ed., corrected second printing (2008), §1.5, Theorem 1.5.13 (classical derivability versus consequence) for the textbook semantics. The unrestricted interpretation of the distinguished atom is specific to the linked calculus.
+- D. van Dalen, [*Logic and Structure*](https://web-wp.archive.org/web/20250814075039/https://www.cin.ufpe.br/~mlogica/livros/Logic%20and%20Structure%20-%20Van%20Dalen.pdf), fourth edition, corrected second printing (2008), §1.5, Theorem 1.5.13, p. 46, for the textbook semantics. Here falsum is a distinguished atom with no prescribed value.

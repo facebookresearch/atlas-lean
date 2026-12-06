@@ -9,11 +9,12 @@ derivable from $T$.
 
 ## Remarks
 
-This is only the direction from semantic consequence to syntactic derivability. If the sequent is not derivable, adjoining $\neg A$ to the finite context is consistent relative to $T$ by classical reasoning. A Boolean model of that set and of $T$, with falsum false, is a counterexample to the semantic premise. $T$ itself is not assumed finite.
+This is the direction from semantic consequence to derivability. The finite context $\Gamma$ and the possibly infinite axiom theory $T$ have different roles; every valuation considered in the premise must satisfy both.
 
 See [Relative model existence](bool-satisfiable-2.md).
 
+[Formal statement](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/Completeness.lean#L242-L255).
+
 ## Sources
 
-- [`Cslib.Logic.LegacyPL.Theory.derivableIn_of_forall_evalBool`](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/Completeness.lean#L242-L255), the exact formal statement and proof.
-- D. van Dalen, *Logic and Structure*, 4th ed., corrected second printing (2008), §1.5, Lemma 1.5.11, Corollary 1.5.12 and Theorem 1.5.13 (the countermodel argument and completeness). The formal theorem is relative to a classical axiom theory.
+- D. van Dalen, [*Logic and Structure*](https://web-wp.archive.org/web/20250814075039/https://www.cin.ufpe.br/~mlogica/livros/Logic%20and%20Structure%20-%20Van%20Dalen.pdf), fourth edition, corrected second printing (2008), §1.5, Lemma 1.5.11 and Corollary 1.5.12, p. 45; Theorem 1.5.13, p. 46. The judgment above is relative to a classical axiom theory.
