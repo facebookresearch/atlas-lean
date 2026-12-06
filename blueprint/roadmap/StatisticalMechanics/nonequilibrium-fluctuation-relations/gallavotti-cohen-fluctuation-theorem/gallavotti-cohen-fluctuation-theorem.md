@@ -32,7 +32,7 @@ This theorem quantifies the exponentially rare negative entropy-production fluct
 ## Proof depends on
 
 - [Time-reversible Anosov dynamical system and entropy production rate](time-reversible-anosov-nonequilibrium-steady-state.md): time-reversal relation $\sigma(i \Phi x) = -\sigma(x)$ and Jacobian exchange of stable/unstable bundles
-- [Large deviation principle for a sequence of measures](../../../Probability/large-deviations/large-deviation-principle/satisfies-ldp.md): Gärtner–Ellis / thermodynamic-formalism LDP
+- [Gärtner–Ellis theorem (differentiable case)](../../../Probability/large-deviations/satisfies-ldp-of-tendsto-scaled-cgf.md): Gärtner–Ellis large deviation principle from the thermodynamic-formalism pressure
 
 ## Expansion
 
