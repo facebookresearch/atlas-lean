@@ -12,7 +12,7 @@ with $\mathbf x \in \mathbb R^n$, $\mathbf u \in \mathbb R^m$, $\mathbf y \in \m
 
 ## Proof sketch
 
-The output of an LTI system is determined by $\mathbf V$ and $\mathbf W$, and a rational function in lowest terms with monic denominator is uniquely determined by its coefficients, so these coefficients are a complete set of output invariants. If the structure is not generically minimal (pole–zero cancellation occurs for almost all $\boldsymbol\theta$), the unprocessed transfer functions have a spurious extra factor; cancelling it is required before reading off invariants, otherwise the test equations are wrong. The resulting polynomial equations are solved symbolically (e.g. by Gröbner bases); finitely many solutions mean SLI, the unique solution $\boldsymbol\theta' = \boldsymbol\theta$ means SGI.
+The output of an LTI system is determined by $\mathbf V$ and $\mathbf W$, and a rational function in lowest terms with monic denominator is uniquely determined by its coefficients, so these coefficients are a complete set of output invariants. If the structure is not generically minimal (pole–zero cancellation occurs for almost all $\boldsymbol\theta$), the unprocessed transfer functions have a spurious extra factor; cancelling it is required before reading off invariants, otherwise the test equations are wrong. The resulting polynomial equations are solved symbolically (e.g. by Gröbner bases); for almost every $\boldsymbol\theta$, countably many solutions mean structural local identifiability and the unique solution $\boldsymbol\theta' = \boldsymbol\theta$ means structural global identifiability (see the criteria page).
 
 ## Sources
 
