@@ -151,6 +151,7 @@ private lemma two_coordinates :
     (evaluate 0 1 (E 2 w), evaluate 1 0 (E 2 w)) = ((1 / 2 : ℚ), (-1 / 2 : ℚ)) := by
   rw [weight_two]
   simp [map_smul, map_sub, evaluate_word, entry, eL, eR, smul_eq_mul]
+  norm_num
 
 example : (evaluate 0 1 w, evaluate 1 0 w) = ((1 : ℚ), (0 : ℚ)) := by
   simp [evaluate_word, entry, eL, eR]
@@ -180,5 +181,80 @@ example : E 1 w ≠ 0 ∧ E 2 w ≠ 0 := by
     have h2 : evaluate 0 1 (E 2 w) = (1 / 2 : ℚ) := congrArg Prod.fst two_coordinates
     rw [h2, map_zero] at hv
     norm_num at hv
+
+private abbrev C₁ := ℚ ⊗[ℚ] TensorPower ℚ 1 A
+private abbrev tailR : C₁ := (1 : ℚ) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eR)
+private abbrev boundary : C₂ →ₗ[ℚ] C₁ := ((chainComplex ℚ A ℚ).d 2 1).hom
+private abbrev oneFactor : C₁ ≃ₗ[ℚ] A :=
+  (TensorProduct.lid ℚ (TensorPower ℚ 1 A)) ≪≫ₗ
+    PiTensorProduct.subsingletonEquiv (R := ℚ) (s := fun _ : Fin 1 => A) 0
+
+private theorem oneFactor_word (m : ℚ) (t : Fin 1 → A) :
+    oneFactor (m ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ t) = m • t 0 := by
+  simp only [oneFactor, LinearEquiv.trans_apply, TensorProduct.lid_tmul, map_smul,
+    PiTensorProduct.subsingletonEquiv_apply_tprod]
+
+private theorem boundary_coordinates (m : ℚ) (a b : A) :
+    oneFactor (boundary (word m a b)) =
+      (a.1 * m) • b - m • (a * b) + (b.1 * m) • a := by
+  haveI := Module.oppositeOfCommutingAction A ℚ
+  haveI := Module.oppositeOfCommutingAction_actionsComm A ℚ
+  haveI := Module.oppositeOfCommutingAction_smulComm A ℚ (R := ℚ)
+  haveI := Module.oppositeOfCommutingAction_isScalarTower A ℚ (R := ℚ)
+  change oneFactor (((ModuleCat.Algebra.Hochschild.chainComplex ℚ A ℚ).d 2 1).hom
+    (m ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (Fin.cons a (fun _ : Fin 1 => b)))) = _
+  rw [ModuleCat.Algebra.Hochschild.chainComplex_d,
+    ModuleCat.Algebra.Hochschild.boundary_tprod]
+  have hd : ModuleCat.Algebra.Hochschild.hochschildDropFirst
+      (Fin.cons a (fun _ : Fin 1 => b)) = fun _ : Fin 1 => b := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    rfl
+  have hl : ModuleCat.Algebra.Hochschild.hochschildDropLast
+      (Fin.cons a (fun _ : Fin 1 => b)) = fun _ : Fin 1 => a := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    rfl
+  have hm : ModuleCat.Algebra.Hochschild.hochschildMulAdjacent 0
+      (Fin.cons a (fun _ : Fin 1 => b)) = fun _ : Fin 1 => a * b := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    simp [ModuleCat.Algebra.Hochschild.hochschildMulAdjacent]
+  simp only [map_sum, map_zsmul, Fin.sum_univ_succ, Fin.sum_univ_zero,
+    ModuleCat.Algebra.Hochschild.faceValue, Fin.cases_zero, Fin.cases_succ,
+    Fin.lastCases_last, Fin.lastCases_castSucc, hd, hl, hm, oneFactor_word,
+    Fin.cons_zero, Fin.cons_one, pow_zero, pow_one, pow_two, one_smul,
+    neg_one_smul, add_zero, sub_eq_add_neg]
+  rfl
+
+private theorem boundary_w : boundary w = tailR := by
+  apply oneFactor.injective
+  rw [boundary_coordinates, oneFactor_word]
+  norm_num [eL, eR]
+
+private theorem boundary_v : boundary v = tailR := by
+  apply oneFactor.injective
+  rw [boundary_coordinates, oneFactor_word]
+  norm_num [eL, eR]
+
+example : tailR ≠ 0 := by
+  intro h
+  have hv := congrArg (fun x => (oneFactor x).2) h
+  rw [oneFactor_word, map_zero] at hv
+  norm_num [eR] at hv
+
+example : ((chainComplex ℚ A ℚ).d 2 1).hom (E 1 w) = tailR := by
+  rw [weight_one, map_smul, map_add, boundary_w, boundary_v]
+  module
+
+example : ((chainComplex ℚ A ℚ).d 2 1).hom (E 2 w) = 0 := by
+  rw [weight_two, map_smul, map_sub, boundary_w, boundary_v, sub_self, smul_zero]
+
+example : ((chainComplex ℚ A ℚ).d 2 1).hom (E 2 w) =
+    ((eulerianChainMap ℚ A ℚ 2).f 1).hom (((chainComplex ℚ A ℚ).d 2 1).hom w) :=
+  ConcreteCategory.congr_hom ((eulerianChainMap ℚ A ℚ 2).comm 2 1) w
 
 end RationalEulerianChainMapTests
