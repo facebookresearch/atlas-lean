@@ -165681,6 +165681,8 @@
 "WantedExt.Biology.ConcordanceWanted.isConcordant_iff_forall_isInjective": "8d6bf3c12899f973",
 "WantedExt.Biology.ConcordanceWanted.speciesFormationRate": "e74d88b7924606b8",
 "WantedExt.Biology.ConcordanceWanted.stoichiometricSubspace": "b140cc81036654cb",
+"WantedExt.Biology.ConsensusNMFWanted.Result": "225e4f2cfc1b7c61",
+"WantedExt.Biology.ConsensusNMFWanted.consensusNMF": "60c59d609ddc164f",
 "WantedExt.Biology.ContinuousWagnerWanted.AdmissibleNetwork": "2c504dc2e6db17a7",
 "WantedExt.Biology.ContinuousWagnerWanted.Viable": "4a7cf88c1e0ab6ed",
 "WantedExt.Biology.ContinuousWagnerWanted.continuousWagner_development_and_viability": "26bb6f0bd75bf92c",
