@@ -16,9 +16,9 @@ public import MathlibExt.NumberTheory.ModularForms.EisensteinEigenvaluesWeightOn
 * `MetaMathlibExt.DeligneSerre41.exists_galoisRep_of_weight_one'`: a weight-one eigenform of type
   `(1, ε)` has a Galois representation with the Frobenius traces `a_p` and determinants `ε(p)`,
   irreducible if and only if the form is a cusp form, assuming Deligne's Théorème 6.1, the
-  Chebotarev density theorem and an integral structure on the weight-one forms. It strengthens
-  `exists_galoisRep_of_weight_one` by dropping its hypothesis `EisensteinBasis`: Hecke's
-  description of the eigenvalues of a form that is not a cusp form is now the theorem
+  Chebotarev density theorem and an integral structure on the weight-one forms. It does not assume
+  that the weight-one forms decompose into cusp forms and Eisenstein series: Hecke's description
+  of the eigenvalues of a form that is not a cusp form is the theorem
   `eisensteinEigenvaluesWeightOne`.
 -/
 
@@ -46,11 +46,15 @@ structure on the modular forms of weight one on `Γ₁(M)` (`ModularForm.HasInte
 where Proposition 2.7 of Deligne–Serre (p. 512) gives the lattice and its base change,
 (2.7.1)–(2.7.2), for cusp forms only, and the complex spanning that
 `ModularForm.HasIntegralStructureGamma1` also asks for all modular forms is an additional
-hypothesis. It strengthens `exists_galoisRep_of_weight_one` by dropping its hypothesis
-`EisensteinBasis`. A cusp form is `exists_galoisRep_of_cuspForm` (§8.2–8.7), and any other form is
-`exists_galoisRep_of_not_cuspForm_unconditional` (§8.1), where Hecke's description of the
-eigenvalues is the theorem `eisensteinEigenvaluesWeightOne`. The hypothesis `ε(-1) = -1` holds for
-every nonzero form of type `(1, ε)` and is not used.
+hypothesis. It does not assume that the forms of weight one decompose into cusp forms and
+Eisenstein series: that, at every positive level `M` and for every character `χ` mod `M`, each
+form of type `(1, χ)` agrees on its positive `q`-coefficients with a cusp form plus a finite
+combination of the twisted divisor sums `n ↦ ∑_{d ∣ n} ψ(n/d) φ(d)`, for characters `ψ` and `φ`
+of levels dividing `M` with `ψ φ = χ`, and of their dilations by the divisors `t` of `M`, and
+that a cusp form of this shape is zero. A cusp form is `exists_galoisRep_of_cuspForm`
+(§8.2–8.7), and any other form is `exists_galoisRep_of_not_cuspForm_unconditional` (§8.1), where
+Hecke's description of the eigenvalues is the theorem `eisensteinEigenvaluesWeightOne`. The
+hypothesis `ε(-1) = -1` holds for every nonzero form of type `(1, ε)` and is not used.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, Théorème 4.1 and (4.1.1), pp. 513–514, proved in §8. -/
