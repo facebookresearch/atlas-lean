@@ -165491,7 +165491,7 @@
 "WantedExt.Biology.DepthCharacterizationWanted.depth": "48b0c6970ff17069",
 "WantedExt.Biology.DepthCharacterizationWanted.producesAnomalies_iff_depth_ge_three": "f37fb706712c9c43",
 "WantedExt.Biology.DescribingFunctionErrorWanted.describingFunction": "e05be58ccdbf1168",
-"WantedExt.Biology.DescribingFunctionErrorWanted.fourierTail_error_bound": "2e770260a01490d3",
+"WantedExt.Biology.DescribingFunctionErrorWanted.fourierTail_error_bound": "602f4699448e6d7d",
 "WantedExt.Biology.DescribingFunctionErrorWanted.meanSquareError": "72203848932ba95f",
 "WantedExt.Biology.DescribingFunctionErrorWanted.partialFourierSum": "d1d695c0b9728dfe",
 "WantedExt.Biology.DriveResistanceTransmissionWanted.Diploid": "7d8fbad37f4dd4b5",

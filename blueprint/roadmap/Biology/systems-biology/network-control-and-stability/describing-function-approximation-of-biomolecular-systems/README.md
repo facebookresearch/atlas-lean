@@ -5,5 +5,4 @@ The describing function replaces a nonlinear input–output system driven by a (
 - [Partial Fourier Sum](partial-fourier-sum.md)
 - [Mean Square Error](mean-square-error.md)
 - [Describing Function](describing-function.md)
-- [Theorem 1 (Fourier tail bound for describing function approximations)](fourier-tail-error-bound.md)
 - [Total-variation error bound for describing function approximations](total-variation-error-bound-for-describing-function-approximations.md)
