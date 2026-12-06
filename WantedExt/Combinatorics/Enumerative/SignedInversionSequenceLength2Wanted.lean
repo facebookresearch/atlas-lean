@@ -32,12 +32,15 @@ public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0b00b101
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b0B0001
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B0b0B01
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0001
 
 /-!
 # Signed inversion sequences avoiding sets of length-2 signed patterns
 
 Statements from Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of
-Length-2 Signed Patterns*, INTEGERS 26 (2026), Article A74.
+Length-2 Signed Patterns*, INTEGERS 26 (2026), Article A74. The statement
+`signedInvSeq_wilf_and_gf_b0b1_b00_01` is proved in
+`MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0001`.
 
 A signed inversion sequence of length `n` is `e₁ ⋯ eₙ` with `e_{i+1} ∈ {0, 0̄, 1, 1̄, …, i, ī}`;
 here it is `e : Fin n → ℕ × Bool` with `(e i).1 ≤ i` (zero-based positions), the second
@@ -55,25 +58,6 @@ namespace MetaMathlibExt
 open Nat PowerSeries
 
 @[expose] public section
-
-/-- **Mansour–Safadi Lemma 1 (signed patterns 0̄1̄, 0̄0, 01).** A signed inversion sequence of
-length $n$ is a word $e_1 \cdots e_n$ with $e_k \in \{0, \bar 0, 1, \bar 1, \dots, k - 1,
-\overline{k - 1}\}$. It avoids a length-2 signed pattern $\tau_1\tau_2$ (one of $00$, $01$, $10$,
-each letter possibly barred) when no $i < j$ have $|e_i|$, $|e_j|$ in the same order as $|\tau_1|$,
-$|\tau_2|$ with $e_i$, $e_j$ barred exactly when $\tau_1$, $\tau_2$ are. Write $\bar I_n(B)$ for the
-set of signed inversion sequences of length $n$ that avoid every pattern in $B$, and
-$F_B(x) = \sum_{n \ge 0} |\bar I_n(B)|\,x^n$ in $\mathbb{Q}[[x]]$. Let
-$B_1 = \{\bar 0\bar 1, \bar 0 0, 01\}$ and $B_2 = \{\bar 0\bar 1, \bar 0 1, 01\}$. Then
-$|\bar I_n(B_1)| = |\bar I_n(B_2)|$ for every $n \ge 0$, and $(1 - 3x + x^2)\,F_{B_1}(x) = 1 - x$,
-that is, $F_{B_1}(x) = (1 - x)/(1 - 3x + x^2)$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Lemma 1 (`integers-2026-A74-lem-1`). -/
-public theorem_wanted signedInvSeq_wilf_and_gf_b0b1_b00_01 :
-    signedInvAvoidCount {⟨.lt, true, true⟩, ⟨.eq, true, false⟩, ⟨.lt, false, false⟩} =
-      signedInvAvoidCount {⟨.lt, true, true⟩, ⟨.lt, true, false⟩, ⟨.lt, false, false⟩} ∧
-    (1 - 3 * X + X ^ 2) * signedInvAvoidGF {⟨.lt, true, true⟩, ⟨.eq, true, false⟩,
-        ⟨.lt, false, false⟩} = 1 - X
 
 /-- **Signed inversion sequences avoiding $\{\bar1\bar0, \bar0\bar1, 01\}$.** For a set $B$ of
 length-2 signed patterns (a bar marks a barred letter), let $|\bar I_n(B)|$ be the number of signed
