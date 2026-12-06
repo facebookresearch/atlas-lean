@@ -501,19 +501,20 @@ private lemma lower_growth : (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)) =O[atTop
     abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) (3 / 2 : ℝ))] using hlower
 
 /--
-Resolved true: All four targets are established bounds on H(n), the minimum over +-1 colourings
-of the pairs of {1..n} of the maximum subset imbalance. Erdos [Er63d] proved n/4 <= H(n) <<
-n^{3/2}, and Erdos-Spencer [ErSp71] proved H(n) >> n^{3/2}. Lean sums f(x,y) over x<y, the
-standard unordered-pair reading; with ordered pairs and asymmetric f the source formula would
-make H trivially 0, so the unordered reading is the intended one. A Lean proof of the upstream
-statement is also linked from formal-conjectures. This records external mathematics; no external
-Lean proof was replayed or imported by this migration. This target holds: H =Theta(n^{3/2}):
-Erdos upper bound plus Erdos-Spencer lower bound. Source: Erdos Problems #1028 (T. F. Bloom),
-accessed 2026-11-26, https://www.erdosproblems.com/1028; formal-conjectures
-ErdosProblems/1028.lean, research solved, formal_proof link to plby/lean-proofs
-src/v4.29.1/ErdosProblems/Erdos1028.lean,
+For $n \ge 1$, a colouring of the pairs of $\{1,\dots,n\}$ is a function $f$ giving each pair
+$x < y$ a value $f(x,y) \in \{-1, 1\}$; the imbalance of a set $X \subseteq \{1,\dots,n\}$ under $f$
+is $\bigl|\sum_{x,y \in X,\ x<y} f(x,y)\bigr|$. Let $H(n)$ be the minimum, over all colourings $f$,
+of the largest imbalance of a subset $X \subseteq \{1,\dots,n\}$. Then $H(n)$ grows like $n^{3/2}$:
+there are constants $c, C > 0$ with $c\,n^{3/2} \le H(n) \le C\,n^{3/2}$ for all sufficiently large
+$n$. The upper bound is due to Erdős, and the lower bound to Erdős and Spencer.
+
+Source: P. Erdős and J. Spencer, Imbalances in k-colorations, Networks 1 (1971/72), no. 4, 379–385,
+doi:10.1002/net.3230010407, Section 1 and its Theorem (the case k = 2), which credits the upper
+bound to P. Erdős, Ramsey és Van der Waerden tételével kapcsolatos kombinatorikai kérdésekről (On
+combinatorial questions connected with a theorem of Ramsey and van der Waerden), Mat. Lapok 14
+(1963), 29–37, Theorem II; T. F. Bloom, Erdős Problems, Problem #1028,
+https://www.erdosproblems.com/1028; formal-conjectures ErdosProblems/1028.lean,
 https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1028.lean.
-Moved from `OpenConjectures/Combinatorics/ErdosProblem1028`.
 -/
 public theorem thetaGrowth_holds : thetaGrowth := by
   exact upper_growth.antisymm lower_growth
