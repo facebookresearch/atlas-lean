@@ -20,16 +20,10 @@ meta import Mathlib.Tactic.NormNum
 /-!
 # Nonzero bivariant matrix and obstruction comparisons
 
-Two swap coefficient maps carry the actual lower-projection mixed class to
-the upper-projection mixed class. Both classes are nonzero before transport.
-The source rectangle also maps a nonzero kernel class to a nonzero kernel
-class, a nonzero image class to a nonzero image class, and a nonzero cokernel
-class to a nonzero cokernel class. These are the native kernel, image and
-cokernel maps of its actual arrow square.
-
-The coefficient square is checked by matrix multiplication. Its wrong
-corner fails on a concrete matrix entry; no comparison square or output
-isomorphism is part of the model inputs.
+Two swap coefficient maps carry the lower-projection mixed class to the
+upper-projection mixed class. Both classes are nonzero. The induced rectangle
+maps have nonzero kernel, image and cokernel readouts. Matrix entries verify
+the coefficient square and distinguish the incorrect corner.
 -/
 
 @[expose] public noncomputable section

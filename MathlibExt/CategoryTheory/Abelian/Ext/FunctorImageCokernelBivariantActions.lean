@@ -15,18 +15,9 @@ public import MathlibExt.CategoryTheory.Abelian.Ext.FunctorImageCokernelBivarian
 /-!
 # Graded source actions on bivariant coefficient maps
 
-Changing the two coefficient endpoints preserves the actual graded source
-actions on the mixed quotient. The left source action changes from `F` to
-`F₀`, and the right action changes from `G` to `G₀`. Those changes follow
-from native naturality of Yoneda composition with the coefficient components.
-The degree and endpoint order are retained, including positive degrees.
-
-No action of arbitrary target classes on the quotient is asserted: the
-acting classes are images of actual source Ext classes. No target ideal or
-quotient ring is needed.
-
-Place: CategoryTheory/homological-algebra/resolutions-and-derived-functors |
-  Ext groups in abelian categories
+Graded Yoneda classes in the source categories act naturally on the mixed
+Ext-image cokernel families. The left and right actions retain their endpoint
+and degree order under bivariant coefficient changes.
 -/
 
 @[expose] public noncomputable section
@@ -47,7 +38,8 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasExt.{eC} C]
   [PreservesFiniteLimits G₀] [PreservesFiniteColimits G₀]
   (α : F ⟶ G) (l : F₀ ⟶ F) (r : G ⟶ G₀)
 
-/-- A bivariant coefficient change preserves a right source class, using its actual image under the new target coefficient functor. -/
+/-- A bivariant coefficient change preserves a right source class, using its image under the new target
+coefficient functor. -/
 theorem bivariantMap_postFromSource {X Y Z : C} {n d m : ℕ}
     (γ : Ext.{eC} Y Z d) (h : n + d = m) :
     (bivariantMap α l r X Z m).comp (postFromSourceMixed α (X := X) γ h) =
@@ -81,7 +73,8 @@ theorem bivariantMap_postFromSource {X Y Z : C} {n d m : ℕ}
         (Ext.mk₀ (r.app Y)) (add_zero n)).comp (γ.mapExactFunctor G₀) h := by
       rw [Ext.comp_assoc_of_third_deg_zero]
 
-/-- The contravariant source action is preserved in its original degree order, with the new source coefficient functor. -/
+/-- The contravariant source action is preserved in its original degree order, with the new source coefficient
+functor. -/
 theorem bivariantMap_preFromSource {W X Y : C} {d n m : ℕ}
     (φ : Ext.{eC} W X d) (h : d + n = m) :
     (bivariantMap α l r W Y m).comp (preFromSourceMixed α (Y := Y) φ h) =

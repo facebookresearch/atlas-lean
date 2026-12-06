@@ -28,20 +28,16 @@ meta import Mathlib.Tactic.NormNum
 meta import Mathlib.Tactic.Abel
 
 /-!
-# Noncommuting finite matrix coefficients
+# Noncommuting matrix coefficient rectangles
 
-The coefficients are the actual matrix ring over `Z/4`. Forgetting its module
-action and then taking constant two-point diagrams is exact. The source Ext
-world is zero and the diagram Ext world is one. Source-linear endomorphisms
-commute with left coefficient actions. A swap action and a projection do not commute, so the swap gives a
-nonzero degree-zero Ext-image quotient class before any comparison is used.
+Modules over two-by-two matrices over `Z/4` give noncommuting coefficient
+transformations after forgetting the matrix action. A swap and a projection
+determine nonzero Ext-image cokernel classes and their additive readers.
 
-The lower coefficient is constructed by conjugating the projection by the
-swap. Its square is then proved from matrix multiplication. The two cospan
-routes give a nonzero composite mixed class, and the native pushout comparison
-computes that class. Replacing the conjugated corner by the original projection
-breaks the required square. The actual matrix reduction `Z/4 → Z/2` is a
-nonidentity source-module morphism and retains a nonzero reduced mixed class.
+Conjugating the projection by the swap gives a commuting coefficient square.
+The two cospan routes evaluate to the same composite class. The original
+projection violates the square. Matrix reduction to `Z/2` retains a nonzero
+mixed quotient class.
 -/
 
 @[expose] public noncomputable section

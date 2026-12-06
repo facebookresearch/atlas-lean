@@ -16,18 +16,10 @@ public import MathlibExt.CategoryTheory.Abelian.Ext.FunctorImageCokernelMixedSqu
 /-!
 # Bivariant coefficients and exact functor squares
 
-An exact functor square at each coefficient endpoint, together with the
-three actual coefficient squares, transports a bivariant mixed quotient
-map. The composite coefficient square is derived from those three squares.
-It is not an assumed equality between the resulting quotient maps.
-
-Both endpoint actions use native Yoneda composition. The two target Ext
-worlds remain independent; native universe lifts put the family comparison
-in a common additive category. No preservation of injectives, coefficient
-inverse or invertibility of the quotient comparison is required.
-
-Place: CategoryTheory/homological-algebra/resolutions-and-derived-functors |
-  Ext groups in abelian categories
+Compatible exact-functor squares at the three coefficient endpoints induce
+comparisons of bivariant quotient maps. The composite coefficient square
+follows from the three given squares. Its comparison maps satisfy the
+corresponding interchange and composition laws.
 -/
 
 @[expose] public noncomputable section
@@ -79,7 +71,8 @@ private theorem coefficient_right_corner (X : C) :
   simpa only [NatTrans.comp_app, whiskerLeft_app, whiskerRight_app] using
     congrArg (fun η => η.app X) hr
 
-/-- The composite coefficient is compatible with the exact functor square because each of its three actual factors is compatible. -/
+/-- The composite coefficient is compatible with the exact functor square because each of its three factors is
+compatible. -/
 theorem bivariantCoefficient_square :
     θ₀.hom ≫ whiskerLeft A (bivariantCoefficient α' l' r') =
       whiskerRight (bivariantCoefficient α l r) B ≫ θ₁.hom := by
@@ -105,7 +98,8 @@ private theorem coefficient_left_inverse_corner (X : C) :
     _ = (l'.app (A.obj X) ≫ θF.inv.app X) ≫ θF.hom.app X := by
       rw [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
 
-/-- Exact-square transport commutes with the actual bivariant map. The target square is derived, and all endpoint isomorphisms belong to the original functor squares. -/
+/-- Exact-square transport commutes with the bivariant map. The target square is derived, and all endpoint
+isomorphisms belong to the original functor squares. -/
 theorem mapMixedSquare_bivariant (X Y : C) (n : ℕ) :
     (mapMixedSquare A B θ₀ θ₁
       (bivariantCoefficient α l r) (bivariantCoefficient α' l' r')
@@ -128,7 +122,7 @@ theorem mapMixedSquare_bivariant (X Y : C) (n : ℕ) :
   simp only [← Ext.mk₀_comp_mk₀_assoc, ← Ext.mk₀_comp_mk₀,
     Ext.comp_assoc_of_second_deg_zero, Ext.comp_assoc_of_third_deg_zero]
 
-/-- Bivariant naturality holds over the full two-endpoint family, with independent Ext universes in a common native lift. -/
+/-- Bivariant naturality holds over the full two-endpoint family, with independent Ext universes in a common lift. -/
 theorem mixedSquareFamily_bivariant (n : ℕ) :
     let U₀ := AddCommGrpCat.uliftFunctor.{max w eD eD₁, eD}
     let U₁ := AddCommGrpCat.uliftFunctor.{max w eD eD₁, eD₁}

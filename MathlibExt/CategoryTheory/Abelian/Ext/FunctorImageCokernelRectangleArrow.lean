@@ -19,21 +19,9 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Images
 /-!
 # Kernel, image and cokernel comparisons of coefficient rectangles
 
-The coefficient square gives two actual morphisms in the native arrow
-category of endpoint families. Their source and target maps are the existing
-coefficient cospan maps, rather than assumed maps between their kernels or
-quotients. Applying native `kernel.map`, `image.map` and `cokernel.map`
-therefore gives the three obstruction comparisons. In particular, a class
-annihilated along the first coefficient is sent to one annihilated along the
-other route. No coefficient map or induced obstruction map is assumed to be
-invertible.
-
-The evaluated arrow is available when a concrete client needs the native
-kernel or cokernel of one actual additive group map. This retains the family
-square instead of replacing it by an independently supplied pointwise square.
-
-Place: CategoryTheory/homological-algebra/resolutions-and-derived-functors |
-  Ext groups in abelian categories
+A coefficient rectangle defines an arrow morphism between endpoint families.
+The kernel, image and cokernel functors give its canonical obstruction
+comparisons. Evaluation gives the same maps at specified endpoints.
 -/
 
 @[expose] public noncomputable section
@@ -55,7 +43,8 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasExt.{eC} C]
   (α : F ⟶ G) (τ : G ⟶ H) (σ : F ⟶ K) (β : K ⟶ H)
   (h : α ≫ τ = σ ≫ β)
 
-/-- The source coefficient rectangle as a native arrow morphism of endpoint families. Its common target uses the actual equality of coefficient composites. -/
+/-- The source coefficient rectangle as a arrow morphism of endpoint families. Its common target uses the equality
+of coefficient composites. -/
 def sourceRectangleArrow (n : ℕ) :
     Arrow.mk (fromLeftFamily α n) ⟶ Arrow.mk
       (extendRightFamily σ β n ≫
@@ -63,7 +52,7 @@ def sourceRectangleArrow (n : ℕ) :
   Arrow.homMk (fromLeftFamily σ n) (extendRightFamily α τ n)
     (coefficientRectangle_source_condition α τ σ β h n).symm
 
-/-- The contravariant coefficient rectangle is a second actual arrow morphism, with the same composite coefficient target. -/
+/-- The contravariant coefficient rectangle is a second arrow morphism, with the same composite coefficient target. -/
 def targetRectangleArrow (n : ℕ) :
     Arrow.mk (fromRightFamily τ n) ⟶ Arrow.mk
       (extendLeftFamily σ β n ≫
@@ -71,7 +60,7 @@ def targetRectangleArrow (n : ℕ) :
   Arrow.homMk (fromRightFamily β n) (extendLeftFamily α τ n)
     (coefficientRectangle_target_condition α τ σ β h n).symm
 
-/-- The actual evaluated source square, whose native kernel/image/cokernel maps are used by concrete obstruction readers. -/
+/-- The evaluated source square, whose kernel/image/cokernel maps are used by concrete obstruction readers. -/
 def sourceRectangleArrowAt (n : ℕ) (P : Cᵒᵖ × C) :
     Arrow.mk ((fromLeftFamily α n).app P) ⟶ Arrow.mk
       ((extendRightFamily σ β n ≫
@@ -89,7 +78,7 @@ def targetRectangleArrowAt (n : ℕ) (P : Cᵒᵖ × C) :
     (congrArg (fun η => η.app P)
       (coefficientRectangle_target_condition α τ σ β h n)).symm
 
-/-- A source class killed by the first coefficient maps to an actual kernel class on the other rectangle route. -/
+/-- A source class killed by the first coefficient maps to an kernel class on the other rectangle route. -/
 theorem sourceRectangle_kernel_condition (n : ℕ) (P : Cᵒᵖ × C)
     (q : Cokernel F P.1.unop P.2 n)
     (hq : fromLeft α P.1.unop P.2 n q = 0) :

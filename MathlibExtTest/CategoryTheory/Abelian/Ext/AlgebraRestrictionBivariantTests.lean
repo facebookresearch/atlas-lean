@@ -16,19 +16,13 @@ meta import Mathlib.Tactic.FinCases
 meta import Mathlib.Tactic.NormNum
 
 /-!
-# Bivariant quotients under a nonidentity algebra restriction
+# Bivariant quotients under algebra restriction
 
-The native matrix-ring homomorphism from `Z/4` to `Z/2` has a concrete
-nonzero element in its kernel. Its exact restriction-of-scalars functor
-gives an actual square with the two constant additive-diagram functors.
-The coefficient components agree because the restricted scalar action is
-the action through that ring homomorphism.
-
-The lower-projection mixed class is constructed over both module categories
-before comparison. Its nonzero reader is proved on each actual source image;
-restriction is not assumed to preserve the quotient class or an injective
-model. The comparison then computes that class and satisfies the two-sided
-coefficient interchange with the actual swap maps.
+Reduction from matrices over `Z/4` to matrices over `Z/2` defines an exact
+restriction-of-scalars functor and a compatible square of two-point diagram
+functors. The lower-projection mixed class has nonzero readers in both module
+categories. Quotient comparisons compute these classes under restriction and
+satisfy interchange with the swap coefficient maps.
 -/
 
 @[expose] public noncomputable section

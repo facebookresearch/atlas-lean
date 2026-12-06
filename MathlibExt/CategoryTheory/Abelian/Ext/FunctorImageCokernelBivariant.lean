@@ -16,16 +16,11 @@ public import MathlibExt.CategoryTheory.Abelian.Ext.FunctorImageCokernelMixedUni
 /-!
 # Bivariant coefficient maps on mixed Ext-image quotients
 
-A coefficient map into the source endpoint and a map out of the target
-endpoint give an actual two-stage mixed quotient map. Its target coefficient
-is their composite with the original coefficient; it is not a supplied
-quotient comparison. Changing both sides commutes by native Yoneda
-associativity, even when the coefficient transformations do not commute.
-Universal mixed readers compute after the map by the same native pre/post
-composition.
-
-Place: CategoryTheory/homological-algebra/resolutions-and-derived-functors |
-  Ext groups in abelian categories
+Changing the source and target coefficients gives bivariant maps of mixed
+Ext-image cokernel families. Their composition and interchange laws follow
+from Yoneda composition and naturality of the coefficient components.
+Universal readers compute the maps by the corresponding precomposition and
+postcomposition formulas.
 -/
 
 @[expose] public noncomputable section
@@ -48,15 +43,15 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasExt.{eC} C]
   [PreservesFiniteLimits G₂] [PreservesFiniteColimits G₂]
   (α : F ⟶ G) (l : F₁ ⟶ F) (r : G ⟶ G₁)
 
-/-- The coefficient induced by the two actual endpoint maps. -/
+/-- The coefficient induced by the two endpoint maps. -/
 def bivariantCoefficient : F₁ ⟶ G₁ := (l ≫ α) ≫ r
 
-/-- The actual bivariant mixed quotient map, built from its source and target cospan legs. -/
+/-- The bivariant mixed quotient map, built from its source and target cospan legs. -/
 def bivariantMap (X Y : C) (n : ℕ) :
     MixedCokernel α X Y n →+ MixedCokernel (bivariantCoefficient α l r) X Y n :=
   (extendRight (l ≫ α) r X Y n).comp (extendLeft l α X Y n)
 
-/-- The representative formula is the native pre/post composition with the two actual coefficient components. -/
+/-- The representative formula is the pre/post composition with the two coefficient components. -/
 @[simp]
 theorem bivariantMap_mk (X Y : C) (n : ℕ)
     (z : Ext.{eD} (F.obj X) (G.obj Y) n) :
@@ -70,7 +65,7 @@ def bivariantFamilyMap (n : ℕ) : mixedFamily α n ⟶
     mixedFamily (bivariantCoefficient α l r) n :=
   extendLeftFamily l α n ≫ extendRightFamily (l ≫ α) r n
 
-/-- Reversing the order of the two cospan stages gives the same native representative after the coefficient associator. -/
+/-- Reversing the order of the two cospan stages gives the same representative after the coefficient associator. -/
 theorem bivariantMap_interchange (X Y : C) (n : ℕ)
     (q : MixedCokernel α X Y n) :
     bivariantMap α l r X Y n q =
@@ -94,7 +89,7 @@ private theorem bivariantCoefficient_comp (l₂ : F₂ ⟶ F₁) (r₂ : G₁ �
       bivariantCoefficient α (l₂ ≫ l) (r ≫ r₂) := by
   simp only [bivariantCoefficient, Category.assoc]
 
-/-- Successive bivariant quotient maps compose by the actual source/target coefficient composites. -/
+/-- Successive bivariant quotient maps compose by the source/target coefficient composites. -/
 theorem bivariantMap_comp (l₂ : F₂ ⟶ F₁) (r₂ : G₁ ⟶ G₂)
     (X Y : C) (n : ℕ) (q : MixedCokernel α X Y n) :
     ((eqToHom (congrArg (fun a => mixedFamily a n)
@@ -121,7 +116,7 @@ section UniversalReader
 
 variable {A : Type uA} [AddCommGroup A]
 
-/-- A universal reader after the bivariant map is computed by its actual native pre/post reader. -/
+/-- A universal reader after the bivariant map is computed by its pre/post reader. -/
 theorem mixedDesc_bivariantMap (X Y : C) (n : ℕ)
     (f : Ext.{eD} (F₁.obj X) (G₁.obj Y) n →+ A)
     (hf : ∀ a : Ext.{eC} X Y n,

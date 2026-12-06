@@ -16,21 +16,14 @@ public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 
 /-!
-# Universal comparisons of coefficient rectangles
+# Coefficient rectangles for Ext-image cokernels
 
-A square of actual coefficient transformations gives two cospans of
-Ext-image cokernel families. Their maps to the common composite mixed family
-are constructed from the given coefficient legs. Native pushout universality
-then gives the source and target rectangle comparisons. No comparison of
-quotients is an input: the required equalities follow from the actual
-coefficient square and the already earned cospan composition laws.
+A commutative square of coefficient transformations induces maps between two
+mixed-cokernel cospans and their common composite. The pushout comparisons
+satisfy the corresponding formulas on both legs.
 
-The coefficients need not commute pairwise or be invertible. A subsequent
-coefficient leg composes with the constructed comparison, with its two
-component formulas determined by the source cospan.
-
-Place: CategoryTheory/homological-algebra/resolutions-and-derived-functors |
-  Ext groups in abelian categories
+The coefficient transformations may be noncommuting and noninvertible.
+A subsequent coefficient map composes with the rectangle comparison.
 -/
 
 @[expose] public noncomputable section
@@ -64,7 +57,7 @@ private theorem fromRight_transport {η η' : F ⟶ H} (he : η = η') (n : ℕ)
   subst he
   simp only [eqToHom_refl, Category.comp_id]
 
-/-- The source cospan commutes because the actual coefficient composites agree. -/
+/-- The source cospan commutes because the coefficient composites agree. -/
 theorem coefficientRectangle_source_condition (n : ℕ) :
     fromLeftFamily α n ≫ extendRightFamily α τ n =
       fromLeftFamily σ n ≫ extendRightFamily σ β n ≫
@@ -92,14 +85,14 @@ theorem coefficientRectangle_target_condition (n : ℕ) :
           (fromRightFamily_extendLeft σ β n)).trans (fromRight_transport h.symm n))
   exact hl.trans hr.symm
 
-/-- The source rectangle comparison is the native pushout descendant of its actual two quotient legs. -/
+/-- The source rectangle comparison is the pushout descendant of its two quotient legs. -/
 def sourceRectangleComparison (n : ℕ) :
     pushout (fromLeftFamily α n) (fromLeftFamily σ n) ⟶ mixedFamily (α ≫ τ) n :=
   pushout.desc (extendRightFamily α τ n)
     (extendRightFamily σ β n ≫ eqToHom (congrArg (fun a => mixedFamily a n) h.symm))
     (coefficientRectangle_source_condition α τ σ β h n)
 
-/-- The target comparison is constructed from its actual two contravariant quotient legs. -/
+/-- The target comparison is constructed from its two contravariant quotient legs. -/
 def targetRectangleComparison (n : ℕ) :
     pushout (fromRightFamily τ n) (fromRightFamily β n) ⟶ mixedFamily (α ≫ τ) n :=
   pushout.desc (extendLeftFamily α τ n)
@@ -112,7 +105,7 @@ theorem sourceRectangleComparison_inl (n : ℕ) :
     pushout.inl _ _ ≫ sourceRectangleComparison α τ σ β h n = extendRightFamily α τ n :=
   pushout.inl_desc _ _ _
 
-/-- The second source route uses the actual bottom coefficient composite and its earned equality transport. -/
+/-- The second source route uses the bottom coefficient composite and its earned equality transport. -/
 @[reassoc]
 theorem sourceRectangleComparison_inr (n : ℕ) :
     pushout.inr _ _ ≫ sourceRectangleComparison α τ σ β h n =
@@ -125,7 +118,7 @@ theorem targetRectangleComparison_inl (n : ℕ) :
     pushout.inl _ _ ≫ targetRectangleComparison α τ σ β h n = extendLeftFamily α τ n :=
   pushout.inl_desc _ _ _
 
-/-- Both target routes are fixed by the actual source-side coefficient square. -/
+/-- Both target routes are fixed by the source-side coefficient square. -/
 @[reassoc]
 theorem targetRectangleComparison_inr (n : ℕ) :
     pushout.inr _ _ ≫ targetRectangleComparison α τ σ β h n =
@@ -137,7 +130,7 @@ section SubsequentCoefficient
 variable {T : C ⥤ D} [T.Additive]
   [PreservesFiniteLimits T] [PreservesFiniteColimits T] (ω : H ⟶ T)
 
-/-- The actual two-step descendant, first through the rectangle cospan and then through the next coefficient. -/
+/-- The two-step descendant, first through the rectangle cospan and then through the next coefficient. -/
 def sourceRectangleComposite (n : ℕ) :
     pushout (fromLeftFamily α n) (fromLeftFamily σ n) ⟶
       mixedFamily ((α ≫ τ) ≫ ω) n :=

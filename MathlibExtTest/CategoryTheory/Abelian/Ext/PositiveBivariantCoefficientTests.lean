@@ -23,21 +23,16 @@ meta import Mathlib.Tactic.FinCases
 meta import Mathlib.Tactic.NormNum
 
 /-!
-# A genuine positive-degree coefficient quotient
+# Positive-degree bivariant coefficient quotients
 
-The literal nonsplit row `Z/2 → Z/4 → Z/2` gives a nonzero native Ext-one
-class. Constant inflation to two discrete points has diagonal image; taking
-the first component of that class therefore gives a nonzero image quotient.
-The class and its additive reader are constructed before any coefficient
-transport.
+The nonsplit sequence `Z/2 → Z/4 → Z/2` represents a nonzero Ext-one class.
+Its first-component class in two-point diagrams lies outside the constant
+diagonal image and has a nonzero reader.
 
-Multiplication by three is a nonidentity natural coefficient transformation
-on integer modules, witnessed on `Z/4`. On the actual `Z/2` endpoints it is
-the identity. The bivariant quotient map consequently computes the same
-nonzero Ext-one readout under the composite coefficient. A genuine source
-degree-one action on the degree-zero first-component class is also computed;
-its agreement with coefficient transport uses the new arbitrary-degree law.
-This is a degree-one calculation, not a nonzero claim in every degree.
+Multiplication by three on integer modules is the identity on the `Z/2`
+endpoints, so the bivariant coefficient map retains the Ext-one readout.
+A degree-one source Yoneda action on the degree-zero component class commutes
+with this coefficient map.
 -/
 
 @[expose] public noncomputable section

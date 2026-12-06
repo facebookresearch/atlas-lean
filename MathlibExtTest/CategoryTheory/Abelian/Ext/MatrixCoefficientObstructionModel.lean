@@ -28,18 +28,11 @@ meta import Mathlib.Tactic.NormNum
 /-!
 # Matrix coefficient obstruction models
 
-The source is the category of modules over two-by-two matrices over `Z/4`.
-The target is the additive category of two-point diagrams after forgetting
-the matrix action. The source Ext universe is zero and the target Ext
-universe is one. Left multiplication by the upper projection, lower
-projection and swap gives noncommuting natural coefficient maps.
-
-All classes and additive readers below are constructed before any quotient
-comparison. Source-linear maps commute with the coefficient actions. The
-resulting commutator reader proves that the lower projection is a nonzero
-ordinary quotient class. Evaluation at the opposite projection proves two
-nonzero mixed quotient classes. The ring reduction to matrices over `Z/2`
-is the actual native ring homomorphism, without a new scalar instance.
+Modules over two-by-two matrices over `Z/4` and two-point diagrams after
+forgetting the matrix action support noncommuting coefficient maps. Upper
+and lower projections and the swap determine ordinary and mixed Ext-image
+quotient classes. Commutator and source-linear readers show these classes are
+nonzero. Matrix reduction to `Z/2` gives the specified coefficient change.
 -/
 
 @[expose] public noncomputable section
