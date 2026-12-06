@@ -4,6 +4,8 @@ Let $d \ge 1$, let $x = (x_1, \dots, x_d)$ be uniformly distributed on $[0,1]^d$
 
 $$f_\emptyset(x) = \mu, \qquad f_u(x) = \int_{[0,1]^{d - |u|}} \Bigl( f(x) - \sum_{v \subsetneq u} f_v(x) \Bigr)\, dx_{-u}.$$
 
+When the residual on a fixed slice is not integrable, its integral in this definition is taken to be zero.
+
 So $f_{\{j\}}(x) = \int (f(x) - \mu)\,dx_{-j}$ are the main effects, and each $f_u$ depends on $x$ only through $x_u$.
 
 **Theorem.**
