@@ -91,25 +91,32 @@ private lemma setLIntegral_Ioc_ofReal {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le hab).1 hf)
     ((ae_restrict_iff' measurableSet_Ioc).2 (Filter.Eventually.of_forall h0))]
 
+/-- For `t > 0`, `γ ↦ (γ - t) / γ` is interval integrable between `t` and `1`, and
+`∫_t^1 (γ - t) / γ dγ = klFun t` (as an oriented interval integral, so also for `t > 1`). -/
+private lemma intervalIntegral_sub_div_eq_klFun {t : ℝ} (ht : 0 < t) :
+    IntervalIntegrable (fun γ => (γ - t) / γ) volume t 1 ∧
+      ∫ γ in t..1, (γ - t) / γ = _root_.InformationTheory.klFun t := by
+  have hne : ∀ γ ∈ uIcc t 1, γ ≠ 0 := fun γ hγ => ((lt_min ht zero_lt_one).trans_le hγ.1).ne'
+  have hint : IntervalIntegrable (fun γ => (γ - t) / γ) volume t 1 :=
+    ((continuousOn_id.sub continuousOn_const).div continuousOn_id hne).intervalIntegrable
+  have hderiv : ∀ γ ∈ uIcc t 1,
+      HasDerivAt (fun γ => γ - t * log γ) ((γ - t) / γ) γ := fun γ hγ =>
+    ((hasDerivAt_id' γ).sub ((hasDerivAt_log (hne γ hγ)).const_mul t)).congr_deriv
+      (by field_simp [hne γ hγ])
+  refine ⟨hint, ?_⟩
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint, log_one,
+    _root_.InformationTheory.klFun_apply]
+  ring
+
 /-- `∫_{(1, t]} (t - γ) / γ dγ = klFun t` for `t ≥ 1`. -/
 private lemma setLIntegral_Ioc_one_eq_klFun {t : ℝ} (ht : 1 ≤ t) :
     ∫⁻ γ in Ioc 1 t, ENNReal.ofReal ((t - γ) / γ) =
       ENNReal.ofReal (_root_.InformationTheory.klFun t) := by
-  have hne : ∀ γ ∈ uIcc (1 : ℝ) t, γ ≠ 0 := fun γ hγ => by
-    rw [uIcc_of_le ht] at hγ
-    exact (zero_lt_one.trans_le hγ.1).ne'
-  have hint : IntervalIntegrable (fun γ => (t - γ) / γ) volume 1 t :=
-    ((continuousOn_const.sub continuousOn_id).div continuousOn_id hne).intervalIntegrable
-  have hderiv : ∀ γ ∈ uIcc (1 : ℝ) t,
-      HasDerivAt (fun γ => t * log γ - γ) ((t - γ) / γ) γ := fun γ hγ =>
-    (((hasDerivAt_log (hne γ hγ)).const_mul t).sub (hasDerivAt_id' γ)).congr_deriv
-      (by field_simp [hne γ hγ])
-  rw [setLIntegral_Ioc_ofReal ht hint fun γ hγ =>
+  obtain ⟨hint, heq⟩ := intervalIntegral_sub_div_eq_klFun (zero_lt_one.trans_le ht)
+  have hneg : (fun γ => (t - γ) / γ) = fun γ => -((γ - t) / γ) := funext fun γ => by ring
+  rw [setLIntegral_Ioc_ofReal ht (by rw [hneg]; exact hint.symm.neg) fun γ hγ =>
       div_nonneg (sub_nonneg.2 hγ.2) (zero_le_one.trans hγ.1.le),
-    intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
-  congr 1
-  simp only [log_one, mul_zero, zero_sub, _root_.InformationTheory.klFun_apply]
-  ring
+    hneg, intervalIntegral.integral_neg, ← intervalIntegral.integral_symm, heq]
 
 /-- `∫_{(t, 1]} (γ - t) / γ dγ = klFun t` for `0 ≤ t ≤ 1`. -/
 private lemma setLIntegral_Ioc_eq_klFun {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
@@ -121,21 +128,9 @@ private lemma setLIntegral_Ioc_eq_klFun {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1
         simp only [sub_zero, div_self hγ.1.ne', ENNReal.ofReal_one],
       setLIntegral_const, one_mul, Real.volume_Ioc, sub_zero,
       _root_.InformationTheory.klFun_zero]
-  have hne : ∀ γ ∈ uIcc t 1, γ ≠ 0 := fun γ hγ => by
-    rw [uIcc_of_le ht1] at hγ
-    exact (ht0.trans_le hγ.1).ne'
-  have hint : IntervalIntegrable (fun γ => (γ - t) / γ) volume t 1 :=
-    ((continuousOn_id.sub continuousOn_const).div continuousOn_id hne).intervalIntegrable
-  have hderiv : ∀ γ ∈ uIcc t 1,
-      HasDerivAt (fun γ => γ - t * log γ) ((γ - t) / γ) γ := fun γ hγ =>
-    ((hasDerivAt_id' γ).sub ((hasDerivAt_log (hne γ hγ)).const_mul t)).congr_deriv
-      (by field_simp [hne γ hγ])
+  obtain ⟨hint, heq⟩ := intervalIntegral_sub_div_eq_klFun ht0
   rw [setLIntegral_Ioc_ofReal ht1 hint fun γ hγ =>
-      div_nonneg (sub_nonneg.2 hγ.1.le) (ht0.trans hγ.1).le,
-    intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
-  congr 1
-  simp only [log_one, mul_zero, sub_zero, _root_.InformationTheory.klFun_apply]
-  ring
+      div_nonneg (sub_nonneg.2 hγ.1.le) (ht0.trans hγ.1).le, heq]
 
 /-- The Lebesgue integral of `ofReal ((g γ)⁺ / γ)` over a measurable set where `g ≤ 0` is `0`. -/
 private lemma setLIntegral_ofReal_div_eq_zero {s : Set ℝ} (hs : MeasurableSet s) {g : ℝ → ℝ}

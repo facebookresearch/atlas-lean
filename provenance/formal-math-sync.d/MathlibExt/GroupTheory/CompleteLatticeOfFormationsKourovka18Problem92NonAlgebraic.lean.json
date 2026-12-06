@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/CompleteLatticeOfFormationsKourovka18Problem92NonAlgebraic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ef98484bbc712d788b8af24ccd91b0404100aeae7318c4b45a8d5e4f601d345", "rationale": "Moved from WantedExt/GroupTheory/CompleteLatticeOfFormationsKourovka18Problem92Wanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

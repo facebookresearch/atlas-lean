@@ -89,6 +89,17 @@ private lemma hasSum_half_tail (s : ℕ) (hs : 1 < s) :
   simpa only [sum_range_one, Nat.cast_zero, zero_add, one_div, ← inv_pow,
     inv_div, inv_inv, div_one, Nat.cast_add, Nat.cast_one] using htail
 
+/-- Partial fractions: for natural numbers $m$ and $n$, with $x = n + 1$ and $y = x + 1/2$,
+`dualTerm m n` $= \frac{1}{x y^{m+1}} = \frac{2}{x y^m} - \frac{2}{y^{m+1}}$. -/
+private lemma dualTerm_eq_sub (m n : ℕ) :
+    dualTerm m n = 2 * (1 / (((n : ℂ) + 1) * ((n : ℂ) + 1 + 1 / 2) ^ m)) -
+      2 * (1 / ((n : ℂ) + 1 + 1 / 2) ^ (m + 1)) := by
+  have hx : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+  rw [dualTerm, pow_succ]
+  generalize hxy : (n : ℂ) + 1 + 1 / 2 = y
+  field_simp [hx, hxy ▸ nat_add_one_half_ne_zero n]
+  linear_combination 2 * hxy
+
 -- An odd-length alternating partial sum starts with 1 and then contains complete pairs.
 private lemma dual_zero_hasSum : HasSum (dualTerm 0) (4 * (1 - (Real.log 2 : ℂ))) := by
   let A (N : ℕ) := ∑ i ∈ range N, (-1 : ℝ) ^ i / ((i : ℝ) + 1)
@@ -104,17 +115,9 @@ private lemma dual_zero_hasSum : HasSum (dualTerm 0) (4 * (1 - (Real.log 2 : ℂ
         Complex.ofReal_one, Complex.ofReal_neg, Complex.ofReal_mul, Complex.ofReal_ofNat,
         Complex.ofReal_natCast, Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat]
       have hp : dualTerm 0 N = 4 / (2 * (N : ℂ) + 1 + 1) - 4 / (2 * (N : ℂ) + 1 + 1 + 1) := by
-        let x : ℂ := (N : ℂ) + 1
-        let y : ℂ := x + 1 / 2
-        have h₂ : (2 * (N : ℂ) + 1 + 1) = 2 * x := by dsimp [x]; ring
-        have h₃ : (2 * (N : ℂ) + 1 + 1 + 1) = 2 * y := by dsimp [x, y]; ring
-        have hx : x ≠ 0 := by dsimp [x]; exact_mod_cast Nat.succ_ne_zero N
-        have hy : y ≠ 0 := nat_add_one_half_ne_zero N
-        rw [h₃, h₂]
-        change 1 / (x * y ^ (1 : ℕ)) = _
-        rw [pow_one]
-        field_simp [hx, hy]
-        dsimp [y]
+        rw [show 2 * (N : ℂ) + 1 + 1 + 1 = 2 * ((N : ℂ) + 1 + 1 / 2) by ring,
+          show 2 * (N : ℂ) + 1 + 1 = 2 * ((N : ℂ) + 1) by ring,
+          div_mul_eq_div_div_swap, div_mul_eq_div_div_swap, dualTerm_eq_sub 0 N]
         ring
       rw [hp]
       ring
@@ -151,15 +154,7 @@ private lemma sum_Icc_one_succ (k : ℕ) (f : ℕ → ℂ) :
 -- One partial-fraction step raises the reciprocal power by one.
 private lemma dualTerm_succ (k n : ℕ) :
     dualTerm (k + 1) n = 2 * dualTerm k n - 2 * (1 / ((n : ℂ) + 1 + 1 / 2) ^ (k + 2)) := by
-  let x : ℂ := (n : ℂ) + 1
-  let y : ℂ := x + 1 / 2
-  have hx : x ≠ 0 := by dsimp [x]; exact_mod_cast Nat.succ_ne_zero n
-  have hy : y ≠ 0 := nat_add_one_half_ne_zero n
-  change 1 / (x * y ^ ((k + 1) + 1)) = 2 * (1 / (x * y ^ (k + 1))) - 2 * (1 / y ^ (k + 2))
-  simp only [show k + 2 = (k + 1) + 1 by omega, pow_succ _ (k + 1)]
-  field_simp [hx, hy]
-  dsimp [y]
-  ring
+  exact dualTerm_eq_sub (k + 1) n
 
 private lemma dual_eval (k : ℕ) : HasSum (dualTerm k)
     (2 ^ (k + 2) * (k + 1 - Real.log 2) -
