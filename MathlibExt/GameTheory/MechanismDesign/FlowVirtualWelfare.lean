@@ -21,8 +21,8 @@ import Mathlib.Tactic.Ring
 
 Each bidder `i` of a Bayesian auction has a finite set `T i` of types; type `t` values item `j` at
 `v i t j`, and has prior weight `f i t > 0`. A mechanism is given by its interim allocation
-`π i t j`, the probability that bidder `i` gets item `j` when reporting `t`, and its interim
-payment `p i t`. A null report `∅` (`none : Option (T i)`), with allocation and payment `0`,
+`π i t j`, the allocation of item `j` to bidder `i` when reporting `t`, and its interim payment
+`p i t`. A null report `∅` (`none : Option (T i)`), with allocation and payment `0`,
 stands for not participating. The mechanism is BIC and BIR when every type weakly prefers its
 truthful report to every report in `T i ∪ {∅}` (`IsBICAndBIR`).
 
@@ -35,9 +35,9 @@ type in the network where a source sends `f i t` into each type `t` and `∅` is
 
 In the namespace `MathlibExt.GameTheory.MechanismDesign.FlowVirtualWelfare`:
 
-* `sum_mul_flowVirtualValue_eq`: for one bidder, the expected virtual welfare is the expected
-  revenue plus `∑_{t,r} λ t r` times the slack of the constraint "`t` does not prefer `r`", for
-  every interim allocation and payment.
+* `sum_mul_flowVirtualValue_eq`: for one bidder, the virtual welfare weighted by `f` is the
+  revenue weighted by `f` plus `∑_{t,r} λ t r` times the slack of the constraint "`t` does not
+  prefer `r`", for every interim allocation and payment.
 * `revenue_le_virtualWelfare`: for a BIC and BIR mechanism and flows `λ`, revenue is at most the
   virtual welfare of its allocation, with equality if and only if every constraint carrying
   positive flow binds; so every upper bound of the virtual welfare over a set of allocations
@@ -85,6 +85,14 @@ In the namespace `MathlibExt.GameTheory.MechanismDesign.FlowVirtualWelfare`:
   majorant `C` of the revenue curve `R` in the tail probability, and the cycle between adjacent
   values `k` and `k + 1` carries `(C - R)(q) / (v (k + 1) - v k)`, where `q` is the probability of
   a value at least `v (k + 1)`.
+* The ironed virtual values of Definition 8 are these slopes; the following argument is informal
+  and not formalized here. With masses `m k`, tail probabilities `q k` and knots `R k = v k q k`
+  of the revenue curve, Definition 7 gives `m k φ k = R k - R (k + 1)` (their Observation 10). So
+  the average `a([v a, v b])` of Definition 8 telescopes to `(R a - R (b + 1)) / (q a - q (b + 1))`,
+  the slope of a chord of the revenue curve. Starting from the knot of tail probability `0`, each
+  step of Definition 8 picks a steepest chord to a knot of larger tail probability, and this
+  traces the least concave majorant `C`; on each ironed interval the slope of `C` is the average
+  of Definition 8.
 
 ## References
 
@@ -139,7 +147,8 @@ def IsFlow (f : T → ℝ) (lam : T → Option T → ℝ) : Prop :=
   (∀ t r, 0 ≤ lam t r) ∧ ∀ t, f t + ∑ s, lam s (some t) = ∑ r, lam t r
 
 /-- **Virtual value of a flow.** For values `v`, weights `f` and a flow `λ`, the virtual value of
-type `t` for item `j` is `Φ t j = v t j - (1 / f t) ∑_s λ s t (v s j - v t j)`.
+type `t` for item `j` is `Φ t j = v t j - (1 / f t) ∑_s λ s t (v s j - v t j)`, with `1/0` read
+as `0`.
 
 Source: introduced here, generalizing the virtual value functions of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
@@ -219,8 +228,9 @@ section Auction
 
 variable {ι : Type*} [Fintype ι] {T : ι → Type*} [∀ i, Fintype (T i)] {κ : Type*} [Fintype κ]
 
-/-- **Expected revenue.** For weights `f i t` on the types of each bidder `i` and interim payments
-`p i t`, the expected revenue is `∑_i ∑_t f i t p i t`.
+/-- **Revenue.** For weights `f i t` on the types of each bidder `i` and interim payments `p i t`,
+the revenue is `∑_i ∑_t f i t p i t`, the expected revenue when `f` gives the probabilities of the
+types.
 
 Source: introduced here, generalizing the expected revenue of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
@@ -228,9 +238,9 @@ version read): §3, the objective of Figure 1; the module notes give the source'
 def revenue (f p : ∀ i, T i → ℝ) : ℝ :=
   ∑ i, ∑ t, f i t * p i t
 
-/-- **Expected virtual welfare.** For values `v`, weights `f`, flows `λ` and an interim allocation
-`π`, the expected virtual welfare of `π` is `∑_i ∑_t f i t ∑_j π i t j Φ i t j`, where `Φ i` are the
-virtual values of `λ i`.
+/-- **Virtual welfare.** For values `v`, weights `f`, flows `λ` and an interim allocation `π`, the
+virtual welfare of `π` is `∑_i ∑_t f i t ∑_j π i t j Φ i t j`, where `Φ i` are the virtual values of
+`λ i`; it is the expected virtual welfare when `f` gives the probabilities of the types.
 
 Source: introduced here, generalizing the expected virtual welfare of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
@@ -243,15 +253,16 @@ noncomputable def virtualWelfare (v : ∀ i, T i → κ → ℝ) (f : ∀ i, T i
 with positive weights `f i t`, values `v i t j` for the items `j`, and a flow `λ i`. Let the
 interim allocation `π` and interim payment `p` be BIC and BIR: every type of every bidder weakly
 prefers its truthful report to every report in `T i ∪ {∅}`. Then:
-1. the expected revenue `∑_i ∑_t f i t p i t` is at most the expected virtual welfare
+1. the revenue `∑_i ∑_t f i t p i t` is at most the virtual welfare
    `∑_i ∑_t f i t ∑_j π i t j Φ i t j`, where `Φ i` are the virtual values of `λ i`;
 2. equality holds if and only if every constraint carrying positive flow binds: whenever
    `λ i t r > 0`, type `t` of bidder `i` is indifferent between reporting `t` and `r`;
 3. for every set `F` of interim allocations containing `π` and every `c` with
-   `∑_i ∑_t f i t ∑_j π' i t j Φ i t j ≤ c` for all `π' ∈ F`, the expected revenue is at most `c`.
+   `∑_i ∑_t f i t ∑_j π' i t j Φ i t j ≤ c` for all `π' ∈ F`, the revenue is at most `c`.
 
-Cai, Devanur and Weinberg take `f i` to be the probabilities of independent types and `F` the set
-of feasible interim allocations.
+Cai, Devanur and Weinberg take the types to be value vectors, `f i` the probabilities of
+independent types and `F` the set of feasible interim allocations; then the revenue and the
+virtual welfare are expectations.
 
 Source: Y. Cai, N. R. Devanur and S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021),
 numbering of arXiv:1812.01577v1 (the version read): §3, Lemma 4, Definition 5 and Theorem 6. -/
@@ -463,13 +474,15 @@ interim allocations form the polytope `P` of the `π ≥ 0` with
 `∑_i ∑_t ∑_j G k i t j π i t j ≤ h k` for every `k` in a finite set, where `h ≥ 0` and every
 `π ∈ P` has entries at most `1`. Then there are flows `λ` and a BIC and BIR mechanism `(π, p)`
 with `π ∈ P` such that:
-1. `(π, p)` has the largest expected revenue among the BIC and BIR mechanisms with allocation in
-   `P`;
-2. its expected revenue equals the expected virtual welfare of `π` under `λ`;
-3. `π` maximizes the expected virtual welfare under `λ` over `P`.
+1. `(π, p)` has the largest revenue `∑_i ∑_t f i t p i t` among the BIC and BIR mechanisms with
+   allocation in `P`;
+2. its revenue equals the virtual welfare `∑_i ∑_t f i t ∑_j π i t j Φ i t j` of `π`, where `Φ i`
+   are the virtual values of `λ i`;
+3. `π` maximizes this virtual welfare over `P`.
 
-Cai, Devanur and Weinberg take `f i` to be the probabilities of independent types and `P` the
-set of feasible interim allocations.
+Cai, Devanur and Weinberg take the types to be value vectors, `f i` the probabilities of
+independent types and `P` the set of feasible interim allocations; then the revenue and the
+virtual welfare are expectations.
 
 Source: Y. Cai, N. R. Devanur and S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021),
 numbering of arXiv:1812.01577v1 (the version read): §3, Figures 1 and 2, and Theorem 6. -/
