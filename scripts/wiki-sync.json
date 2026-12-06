@@ -21097,6 +21097,7 @@
 "Cslib.Algorithms.Lean.Geometry.prefixMinimumCount": "adc46f3bf7fcd4c5",
 "Cslib.Algorithms.Lean.Geometry.prefixMinimumIndicator": "73cadb7d134f9828",
 "Cslib.Algorithms.Lean.Geometry.prefixMinimum_probability_uniformPermutation": "3f9ad1947b862e28",
+"Cslib.Algorithms.Lean.Geometry.prob_optimum_changes_le": "e7ed62be3180a5db",
 "Cslib.Algorithms.Lean.Geometry.prob_optimum_changes_le_of_unique_optimum": "86f1ebb48f4ae857",
 "Cslib.Algorithms.Lean.Geometry.scanFrom": "1d5542d10bd4bafa",
 "Cslib.Algorithms.Lean.Geometry.segmentSweepEvents": "d1e60d8ed8af3c6b",
