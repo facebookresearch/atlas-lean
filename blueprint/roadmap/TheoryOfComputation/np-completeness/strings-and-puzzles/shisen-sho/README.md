@@ -8,4 +8,6 @@
 - [Well-formed instances of GENERALIZED SHISEN-SHO](well-formed.md)
 - [Feasible instances of GENERALIZED SHISEN-SHO](shisen-sho-feasible.md)
 - [The GENERALIZED SHISEN-SHO decision problem](shisen-sho-dec.md)
+- [GENERALIZED SHISEN-SHO belongs to NP](shisen-sho-mem-np.md)
+- [SAT reduces to GENERALIZED SHISEN-SHO](sat-dec-poly-many-one-red-shisen-sho.md)
 - [GENERALIZED SHISEN-SHO is NP-complete](shisen-sho-np-complete.md)

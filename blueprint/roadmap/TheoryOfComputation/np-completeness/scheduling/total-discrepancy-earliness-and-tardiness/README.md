@@ -8,4 +8,6 @@
 - [Well-formed instances of TOTAL DISCREPANCY](well-formed.md)
 - [Feasible instances of TOTAL DISCREPANCY](total-discrepancy-feasible.md)
 - [The TOTAL DISCREPANCY decision problem](total-discrepancy-dec.md)
+- [TOTAL DISCREPANCY belongs to NP](total-discrepancy-mem-np.md)
+- [SAT reduces to TOTAL DISCREPANCY](sat-dec-poly-many-one-red-total-discrepa.md)
 - [TOTAL DISCREPANCY is NP-complete](total-discrepancy-np-complete.md)

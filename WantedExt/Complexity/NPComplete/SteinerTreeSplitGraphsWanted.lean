@@ -18,6 +18,7 @@ dichotomy results", arXiv:1511.01668 (2016), abstract.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -60,11 +61,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`steinerTreeSplitGraphs_mem_NP`) and a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_steinerTreeSplitGraphs`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied
+to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
+`Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
 /-- `G` is a split graph: some set of vertices is a clique and its complement is an independent
@@ -87,12 +89,17 @@ noncomputable def steinerTreeSplitGraphsDec :
   | some i => decide (WellFormed i ∧ SteinerTreeFeasible i)
   | none => false
 
-/-- **STEINER TREE IN SPLIT GRAPHS is NP-complete.** Source:
-White, Farber and Pulleyblank (1985). -/
-public theorem_wanted steinerTreeSplitGraphs_npComplete :
-    steinerTreeSplitGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L steinerTreeSplitGraphsDec
+/-- **STEINER TREE IN SPLIT GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted steinerTreeSplitGraphs_mem_NP :
+    steinerTreeSplitGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STEINER TREE IN SPLIT GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: White, Farber and Pulleyblank (1985). -/
+public theorem_wanted satDec_polyManyOneRed_steinerTreeSplitGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec steinerTreeSplitGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeSplitGraphs

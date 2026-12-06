@@ -113,7 +113,7 @@
 - [Feasible CLIQUE GRAPH instances](clique-graph-recognition-feasible.md)
 - [CLIQUE GRAPH (clique graph recognition) as a decision problem](clique-graph-recognition-dec.md)
 - [CLIQUE GRAPH (clique graph recognition) is NP-complete](clique-graph-recognition-np-complete.md)
-- [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP to SAT reduces to CLIQUE GRAPH (clique graph recognition)](part-03/README.md)
+- [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP to SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION](part-03/README.md)
 
 ## [Is grounded curve in OUTERSTRING GRAPH RECOGNITION to POLARITY ON PLANAR TRIANGLE-FREE GRAPHS OF MAXIMUM DEGREE 3 is NP-complete](part-01/README.md)
 - [Is grounded curve in OUTERSTRING GRAPH RECOGNITION](part-01/is-grounded-curve.md)
@@ -151,7 +151,7 @@
 - [PURE-k-DIR GRAPH RECOGNITION as a decision problem](part-02/pure-kdir-graph-recognition-dec.md)
 - [PURE-k-DIR GRAPH RECOGNITION is NP-complete for every fixed `k ≥ 2`](part-02/pure-kdir-graph-recognition-np-complete.md)
 
-## [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP to SAT reduces to CLIQUE GRAPH (clique graph recognition)](part-03/README.md)
+## [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP to SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION](part-03/README.md)
 - [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP](part-03/intersection-graph-for-segments-on-agrid-4-2.md)
 - [SAT reduces to INTERSECTION GRAPH FOR SEGMENTS ON A GRID](part-03/sat-dec-poly-many-one-red-intersection-g-2.md)
 - [RECOGNITION OF INTERVAL FILAMENT GRAPHS belongs to NP](part-03/interval-filament-graph-recognition-mem.md)
@@ -162,3 +162,9 @@
 - [SAT reduces to k-DIR GRAPH RECOGNITION for every fixed `k ≥ 2`](part-03/sat-dec-poly-many-one-red-k-dir-graph-re.md)
 - [CLIQUE GRAPH (clique graph recognition) belongs to NP](part-03/clique-graph-recognition-mem-np.md)
 - [SAT reduces to CLIQUE GRAPH (clique graph recognition)](part-03/sat-dec-poly-many-one-red-clique-graph-r.md)
+- [TOLERANCE GRAPH RECOGNITION belongs to NP](part-03/tolerance-graph-recognition-mem-np.md)
+- [SAT reduces to TOLERANCE GRAPH RECOGNITION](part-03/sat-dec-poly-many-one-red-tolerance-grap.md)
+- [RECOGNITION OF TRIANGLE GRAPHS (PI* GRAPHS) belongs to NP](part-03/triangle-graph-recognition-mem-np.md)
+- [SAT reduces to RECOGNITION OF TRIANGLE GRAPHS (PI* GRAPHS)](part-03/sat-dec-poly-many-one-red-triangle-graph.md)
+- [UNIT 2-INTERVAL GRAPH RECOGNITION belongs to NP](part-03/unit-two-interval-graph-recognition-mem.md)
+- [SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION](part-03/sat-dec-poly-many-one-red-unit-two-inter.md)
