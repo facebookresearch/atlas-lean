@@ -24,11 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarWanted
-public import WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted
+public import CSLibExt.Complexity.NPComplete.IndependentSetTwoSubdivisionPlanarDefs
 
 @[expose] public section
 
@@ -59,12 +55,13 @@ The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and the class,
-with the predicates of `MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`: planarity is
-MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's theorem
-this is planarity), and `IsTwoSubdivision G` says that `G` is isomorphic to the 2-subdivision of
-a simple graph given by a simple edge list.
+restriction lives only in its `WellFormed`, which `IndependentSetTwoSubdivisionPlanarDefs` does not
+use. `WellFormed` in `IndependentSetTwoSubdivisionPlanarDefs` asks for a simple edge list on
+`Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and the class, with the predicates of
+`MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`: planarity is MathlibExt's
+`SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's theorem this is planarity),
+and `IsTwoSubdivision G` says that `G` is isomorphic to the 2-subdivision of a simple graph given by
+a simple edge list.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -74,22 +71,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range) that is a
-2-subdivision and planar, and `0 < K ≤ |V|`. -/
-def WellFormed (i : TriangleFreeIndependentSetInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    IsTwoSubdivision (Graph i) ∧ (Graph i).IsPlanar ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT SET on 2-subdivision ∩ planar graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetTwoSubdivisionPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
 
 /-- **INDEPENDENT SET on 2-subdivision ∩ planar graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

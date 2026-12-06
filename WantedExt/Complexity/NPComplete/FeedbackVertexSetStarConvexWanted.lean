@@ -24,10 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Star
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetStarConvexDefs
 
 @[expose] public section
 
@@ -52,14 +49,14 @@ set this is `Connected`, and a connected induced subgraph of a tree is a subtree
 has an empty neighbourhood, which this allows. The star needs a centre in `X`, so `X` is nonempty
 and the graph with no vertices is not star convex.
 
-The instance, its graph, its well-formedness (a simple edge list; this module adds `0 < K`, as
-the cited problem has a positive integer bound) and the question (`G - S`
-acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`); this
-module adds the class restriction to well-formedness, as `FeedbackVertexSetBipartiteWanted` does
-for bipartite graphs. Jiang, Liu, Ren and Xu prove that a minimum feedback vertex set of a star
-convex bipartite graph is NP-hard to find. Star convex bipartite graphs are recognized in
-polynomial time, and a feedback vertex set is a polynomial certificate, so the restricted
-problem is in NP.
+The instance, its graph, its well-formedness (a simple edge list; `FeedbackVertexSetStarConvexDefs`
+adds `0 < K`, as the cited problem has a positive integer bound) and the question (`G - S`
+acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`);
+`FeedbackVertexSetStarConvexDefs` adds the class restriction to well-formedness, as
+`FeedbackVertexSetBipartiteWanted` does for bipartite graphs. Jiang, Liu, Ren and Xu prove that a
+minimum feedback vertex set of a star convex bipartite graph is NP-hard to find. Star convex
+bipartite graphs are recognized in polynomial time, and a feedback vertex set is a polynomial
+certificate, so the restricted problem is in NP.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -69,26 +66,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `G` is a star convex bipartite graph: its vertices split into `X` and its complement with
-every edge between the two sides, and for some centre `c ∈ X` the star `starGraph c` on `X` makes
-the neighbourhood of every vertex outside `X` induce a preconnected subgraph (a subtree) of it. -/
-def IsStarConvex {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∃ X : Set V, (∀ u v, G.Adj u v → (u ∈ X ↔ v ∉ X)) ∧
-    ∃ c : X, ∀ y, y ∉ X → ((SimpleGraph.starGraph c).induce {x : X | G.Adj y x}).Preconnected
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance whose graph is
-star convex bipartite, with a positive bound `K`. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ IsStarConvex (Graph i) ∧ 0 < i.2.2
-
-open Classical in
-/-- FEEDBACK VERTEX SET on star convex bipartite graphs as a decision problem over bitstrings. -/
-noncomputable def feedbackVertexSetStarConvexDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
 
 /-- **FEEDBACK VERTEX SET on star convex bipartite graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

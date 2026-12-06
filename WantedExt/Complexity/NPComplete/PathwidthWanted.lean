@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted
+public import CSLibExt.Complexity.NPComplete.PathwidthDefs
 
 @[expose] public section
 
@@ -49,9 +47,9 @@ Kashiwabara and Fujisawa proved NP-completeness (minimum clique number interval 
 The instance type, the path decompositions (`IsPathDecomposition`) and the question
 (`PathwidthChordalGraphsFeasible`: some path decomposition of the graph `edgeGraph n E` has every
 bag of size at most `K + 1`) are those of
-`WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted`, reused here; that module states
-the restriction of this problem to chordal graphs, and the only difference here is that
-`WellFormed` does not require chordality.
+`WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted`, reused in `PathwidthDefs`; that
+module states the restriction of this problem to chordal graphs, and the only difference here is
+that `WellFormed` does not require chordality.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -61,21 +59,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), and `0 < K`. -/
-def WellFormed (i : PathwidthChordalGraphsInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    0 < i.2.2
-
-open Classical in
-/-- PATHWIDTH as a decision problem over bitstrings. -/
-noncomputable def pathwidthDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PathwidthChordalGraphsInstance) x with
-  | some i => decide (WellFormed i ∧ PathwidthChordalGraphsFeasible i)
-  | none => false
 
 /-- **PATHWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 in polynomial time. -/

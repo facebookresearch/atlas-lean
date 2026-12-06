@@ -27,10 +27,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
-public import WantedExt.Complexity.NPComplete.IndependentSetDuallyChordalWanted
+public import CSLibExt.Complexity.NPComplete.GraphColoringDuallyChordalDefs
 
 @[expose] public section
 
@@ -48,8 +45,8 @@ QUESTION: is `G` `K`-colorable, i.e. is there a function `f : V → {1, 2, ..., 
 
 This is GRAPH K-COLORABILITY ([GT4]) on the ISGCI class `gc_185`. Dually chordal graphs are
 those with a maximum neighbourhood ordering; the predicate is
-`IndependentSetDuallyChordal.DuallyChordal`, which states ISGCI's definition and is reused here
-unchanged.
+`IndependentSetDuallyChordal.DuallyChordal`, which states ISGCI's definition and is reused in
+`GraphColoringDuallyChordalDefs` unchanged.
 
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), the simple-edge-list condition
@@ -79,19 +76,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`
-(`GraphColoring.WellFormed`), `0 < K ≤ |V|`, and the graph is dually chordal. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ (0 < i.2.2 ∧ i.2.2 ≤ i.1) ∧ DuallyChordal (Graph i)
-
-open Classical in
-/-- GRAPH K-COLORABILITY on dually chordal graphs as a decision problem over bitstrings. -/
-noncomputable def graphColoringDuallyChordalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 /-- **GRAPH K-COLORABILITY on dually chordal graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

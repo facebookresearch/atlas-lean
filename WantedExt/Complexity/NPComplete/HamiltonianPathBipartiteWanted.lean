@@ -24,10 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathBipartiteDefs
 
 @[expose] public section
 
@@ -69,20 +66,6 @@ NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardnes
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
 NP-completeness.
 -/
-
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN PATH instance (`0 < n`, simple
-edge list) whose graph is bipartite (`SimpleGraph.IsBipartite`). -/
-def WellFormed (i : HamiltonianPathUndirectedInstance) : Prop :=
-  HamiltonianPathUndirected.WellFormed i ∧ (Graph i).IsBipartite
-
-open Classical in
-/-- HAMILTONIAN PATH for bipartite graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianPathBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianPathUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianPathUndirectedFeasible i)
-  | none => false
 
 /-- **HAMILTONIAN PATH for bipartite graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

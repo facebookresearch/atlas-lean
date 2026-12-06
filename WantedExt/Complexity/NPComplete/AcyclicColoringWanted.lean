@@ -23,10 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
-public import WantedExt.GraphTheory.AcyclicChromaticMaxDegreeErdosProblem797Wanted
+public import CSLibExt.Complexity.NPComplete.AcyclicColoringDefs
 
 @[expose] public section
 
@@ -50,8 +47,8 @@ graph `G`, is it possible to assign a cyclic `p`-coloring to the nodes of `G`?",
 Shalu and Antony (Section 1) state ACYCLIC COLOURABILITY with input "a graph `G` and a positive
 integer `k`" and record that Kostochka (1978) and Coleman and Cai independently proved it
 NP-complete. Coleman and Cai exclude `p = 1, 2` only because these cases are solvable in
-polynomial time, so the two instance classes give the same complexity; this module follows the
-positive-integer form. An acyclic coloring is the one of
+polynomial time, so the two instance classes give the same complexity; `AcyclicColoringDefs` follows
+the positive-integer form. An acyclic coloring is the one of
 `AcyclicChromaticMaxDegreeErdosProblem797Wanted` (`IsAcyclicColoring`): a proper coloring
 `f : V → Fin K` in which, for all colors `i, j`, the subgraph induced by the vertices of color
 `i` or `j` is acyclic.
@@ -70,25 +67,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: well-formed for GRAPH COLORING (the edge list describes a
-simple graph on `Fin n`), and `0 < K`. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ 0 < i.2.2
-
-/-- The graph has an acyclic coloring with `K` colors: a proper coloring by `Fin K` in which
-every two color classes induce a forest. -/
-def AcyclicColoringFeasible (i : GraphColoringInstance) : Prop :=
-  ∃ f : Fin i.1 → Fin i.2.2, IsAcyclicColoring (Graph i) f
-
-open Classical in
-/-- ACYCLIC COLORING as a decision problem over bitstrings. -/
-noncomputable def acyclicColoringDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ AcyclicColoringFeasible i)
-  | none => false
 
 /-- **ACYCLIC COLORING belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

@@ -24,10 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PureKDirGraphRecognitionWanted
-public import WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted
+public import CSLibExt.Complexity.NPComplete.IndependentSetPureThreeDirDefs
 
 @[expose] public section
 
@@ -59,12 +56,12 @@ The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and that the
-graph is PURE-3-DIR: `PureKDirGraphRecognition.IsPureKDirGraph 3`, the representation of
-`PureKDirGraphRecognitionWanted` (closed non-vertical segments whose slopes lie among 3 reals,
-segments of equal slope pairwise disjoint, two distinct vertices adjacent exactly when their
-segments meet).
+restriction lives only in its `WellFormed`, which `IndependentSetPureThreeDirDefs` does not use.
+`WellFormed` in `IndependentSetPureThreeDirDefs` asks for a simple edge list on `Fin n`,
+`0 < K ≤ |V|` ([GT20]'s instance class), and that the graph is PURE-3-DIR:
+`PureKDirGraphRecognition.IsPureKDirGraph 3`, the representation of `PureKDirGraphRecognitionWanted`
+(closed non-vertical segments whose slopes lie among 3 reals, segments of equal slope pairwise
+disjoint, two distinct vertices adjacent exactly when their segments meet).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -74,22 +71,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range) that is a PURE-3-DIR
-graph, and `0 < K ≤ |V|`. -/
-def WellFormed (i : TriangleFreeIndependentSetInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    IsPureKDirGraph 3 (Graph i) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT SET on PURE-3-DIR graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetPureThreeDirDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
 
 /-- **INDEPENDENT SET on PURE-3-DIR graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

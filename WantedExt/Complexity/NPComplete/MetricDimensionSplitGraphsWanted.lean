@@ -20,10 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MetricDimensionWanted
-public import WantedExt.Complexity.NPComplete.DominatingSetSplitGraphsWanted
+public import CSLibExt.Complexity.NPComplete.MetricDimensionSplitGraphsDefs
 
 @[expose] public section
 
@@ -56,20 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the parent's (a simple edge list on `Fin n`, a connected
-graph, `0 < K ≤ n`), and the graph is a split graph. -/
-def WellFormed (i : MetricDimension.MetricDimensionInstance) : Prop :=
-  MetricDimension.WellFormed i ∧ DominatingSetSplitGraphs.IsSplitGraph (MetricDimension.Graph i)
-
-open Classical in
-/-- METRIC DIMENSION for split graphs as a decision problem over bitstrings. -/
-noncomputable def metricDimensionSplitGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MetricDimension.MetricDimensionInstance) x with
-  | some i => decide (WellFormed i ∧ MetricDimension.MetricDimensionFeasible i)
-  | none => false
 
 /-- **METRIC DIMENSION for split graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

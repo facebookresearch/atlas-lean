@@ -25,10 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted
+public import CSLibExt.Complexity.NPComplete.IndependentSetK14FreeDefs
 
 @[expose] public section
 
@@ -50,10 +47,10 @@ This is INDEPENDENT SET ([GT20]) on the ISGCI class `gc_388`. The instance type 
 question (a `Finset` of at least `K` vertices whose coercion is Mathlib's
 `SimpleGraph.IsIndepSet`) are those of the edge-list INDEPENDENT SET statement on `main`,
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and the class:
-"`K_1,4`-free" means no induced subgraph isomorphic to `K_1,4`, Mathlib's
-`SimpleGraph.IsIndContained` (an induced embedding) with the star
+restriction lives only in its `WellFormed`, which `IndependentSetK14FreeDefs` does not use.
+`WellFormed` in `IndependentSetK14FreeDefs` asks for a simple edge list on `Fin n`, `0 < K ≤ |V|`
+([GT20]'s instance class), and the class: "`K_1,4`-free" means no induced subgraph isomorphic to
+`K_1,4`, Mathlib's `SimpleGraph.IsIndContained` (an induced embedding) with the star
 `completeBipartiteGraph (Fin 1) (Fin 4)`, as in `DominatingSetGirthNineHX85K14FreeWanted`.
 
 Garey and Johnson record INDEPENDENT SET as NP-complete on cubic planar graphs, citing Garey,
@@ -69,23 +66,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range) with no induced
-`K_1,4`, and `0 < K ≤ |V|`. -/
-def WellFormed (i : TriangleFreeIndependentSetInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    ¬ (completeBipartiteGraph (Fin 1) (Fin 4)).IsIndContained (Graph i) ∧
-      0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT SET on `K_1,4`-free graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetK14FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
 
 /-- **INDEPENDENT SET on `K_1,4`-free graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

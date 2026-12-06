@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaxBisectionPlanarWanted
-public import WantedExt.Complexity.NPComplete.MaxCutUnitDiskGraphsWanted
+public import CSLibExt.Complexity.NPComplete.MaxBisectionUnitDiskDefs
 
 @[expose] public section
 
@@ -60,19 +58,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- A bisection of the graph with at least `K` edges between its two sides. -/
-def MaxBisectionUnitDiskFeasible (i : MaxCutUnitDiskGraphsInstance) : Prop :=
-  MaxBisectionPlanar.MaxBisectionFeasible (toMaxCut i)
-
-open Classical in
-/-- MAXIMUM BISECTION on unit disk graphs as a decision problem over bitstrings. -/
-noncomputable def maxBisectionUnitDiskDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaxCutUnitDiskGraphsInstance) x with
-  | some i => decide (MaxCutUnitDiskGraphs.WellFormed i ∧ MaxBisectionUnitDiskFeasible i)
-  | none => false
 
 /-- **MAXIMUM BISECTION on unit disk graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

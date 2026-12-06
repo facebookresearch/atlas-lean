@@ -23,11 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathBetweenTwoPointsDefs
 
 @[expose] public section
 
@@ -67,38 +63,6 @@ which is already proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed`
 hardness of VERTEX COVER turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk`
 combines it with membership into NP-completeness.
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, start vertex `u`, end
-vertex `v`. The raw type is any such tuple: the edge list may repeat an edge in either
-orientation, list a loop or an endpoint `≥ n`, and `u` and `v` are natural numbers that need not
-be below `n`; `WellFormed` asks for a well-formed HAMILTONIAN PATH instance (`0 < n` and a
-simple edge list) and `u, v < n`. No condition makes `u` and `v` distinct. -/
-abbrev HamiltonianPathBetweenTwoPointsInstance := ℕ × List (ℕ × ℕ) × ℕ × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : HamiltonianPathBetweenTwoPointsInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: the vertex count and edge list form a well-formed
-HAMILTONIAN PATH instance (`0 < n`, no duplicate edges in either orientation, no self-loops,
-endpoints in range), and `u` and `v` are vertices below `n`. -/
-def WellFormed (i : HamiltonianPathBetweenTwoPointsInstance) : Prop :=
-  HamiltonianPathUndirected.WellFormed (i.1, i.2.1) ∧ i.2.2.1 < i.1 ∧ i.2.2.2 < i.1
-
-/-- Some walk from `u` to `v` visits every vertex exactly once. -/
-def HamiltonianPathBetweenTwoPointsFeasible (i : HamiltonianPathBetweenTwoPointsInstance) :
-    Prop :=
-  ∃ (hu : i.2.2.1 < i.1) (hv : i.2.2.2 < i.1)
-    (p : (Graph i).Walk ⟨i.2.2.1, hu⟩ ⟨i.2.2.2, hv⟩), p.IsHamiltonian
-
-open Classical in
-/-- HAMILTONIAN PATH BETWEEN TWO POINTS as a decision problem over bitstrings. -/
-noncomputable def hamiltonianPathBetweenTwoPointsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianPathBetweenTwoPointsInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianPathBetweenTwoPointsFeasible i)
-  | none => false
 
 /-- **HAMILTONIAN PATH BETWEEN TWO POINTS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

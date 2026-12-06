@@ -29,10 +29,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarDefs
 
 @[expose] public section
 
@@ -52,8 +49,8 @@ Planarity is the repository's `SimpleGraph.IsPlanar` (`MathlibExt`: a crossing-f
 straight-line drawing, which by Fáry's theorem exists exactly for planar graphs; ISGCI class
 `gc_43`). The instance, its graph, its well-formedness (a simple edge list) and the question
 (`G - S` acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
-(`FeedbackVertexSetWanted`); this module adds planarity and the bound `0 < K ≤ |V|` of
-Garey and Johnson's [GT7] instance to well-formedness.
+(`FeedbackVertexSetWanted`); `FeedbackVertexSetPlanarDefs` adds planarity and the bound
+`0 < K ≤ |V|` of Garey and Johnson's [GT7] instance to well-formedness.
 
 Speckenmeyer proved the problem NP-complete already on planar graphs of maximum degree `4` (the
 restriction stated in `FeedbackVertexSetPlanarMaxDegreeFourWanted`), a subclass of the planar
@@ -68,19 +65,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance (a simple edge
-list on `Fin n`) whose graph is planar, with `0 < K ≤ n`. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ (Graph i).IsPlanar ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- FEEDBACK VERTEX SET on planar graphs as a decision problem over bitstrings. -/
-noncomputable def feedbackVertexSetPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
 
 /-- **FEEDBACK VERTEX SET on planar graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

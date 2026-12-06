@@ -21,10 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ChromaticIndexRegularWanted
-public import WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted
+public import CSLibExt.Complexity.NPComplete.ChromaticIndexRegularComparabilityDefs
 
 @[expose] public section
 
@@ -44,8 +41,8 @@ Colouring is NP-complete for `k`-regular comparability graphs."
 This is CHROMATIC INDEX of `k`-regular graphs
 (`MetaMathlibExt.Complexity.NPComplete.ChromaticIndexRegular`) restricted to comparability
 graphs. The instance type, the graph, the well-formedness conditions (simple edge list,
-`k`-regular) and the question are that module's; this module adds only the comparability
-condition to `WellFormed`.
+`k`-regular) and the question are that module's; `ChromaticIndexRegularComparabilityDefs` adds only
+the comparability condition to `WellFormed`.
 
 A comparability graph is a graph whose edges are exactly the comparable pairs of some partial
 order on its vertices: `ComparabilityGraphSandwich.IsComparabilityGraph` (from COMPARABILITY
@@ -62,23 +59,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance for the fixed degree `k`: the instance is a well-formed
-instance of CHROMATIC INDEX of `k`-regular graphs (a simple edge list whose graph is
-`k`-regular), and its graph is a comparability graph. -/
-def WellFormed (k : ℕ) (i : ChromaticIndexRegular.ChromaticIndexRegularInstance) : Prop :=
-  ChromaticIndexRegular.WellFormed k i ∧
-    ComparabilityGraphSandwich.IsComparabilityGraph (ChromaticIndexRegular.Graph i)
-
-open Classical in
-/-- CHROMATIC INDEX of `k`-regular comparability graphs, for the fixed `k`, as a decision
-problem over bitstrings. -/
-noncomputable def chromaticIndexRegularComparabilityDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ChromaticIndexRegular.ChromaticIndexRegularInstance) x with
-  | some i => decide (WellFormed k i ∧ ChromaticIndexRegular.ChromaticIndexRegularFeasible k i)
-  | none => false
 
 /-- **CHROMATIC INDEX of k-regular comparability graphs belongs to NP for every fixed `k ≥ 3`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

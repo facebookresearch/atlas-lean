@@ -21,10 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MetricDimensionWanted
+public import CSLibExt.Complexity.NPComplete.MetricDimensionPlanarDefs
 
 @[expose] public section
 
@@ -44,8 +41,8 @@ there is a vertex `w ∈ V'` with `d(u, w) ≠ d(w, v)`? Díaz, Pottonen, Serna 
 This is METRIC DIMENSION (`MetaMathlibExt.Complexity.NPComplete.MetricDimension`, Garey and
 Johnson's [GT61]) restricted to planar graphs. The instance type, the graph, the
 well-formedness conditions (simple edge list, connected, `0 < K ≤ |V|`) and the question are
-that module's; this module adds only planarity to `WellFormed`. Planarity is the shared
-MathlibExt predicate `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's
+that module's; `MetricDimensionPlanarDefs` adds only planarity to `WellFormed`. Planarity is the
+shared MathlibExt predicate `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's
 theorem this is planarity for finite simple graphs).
 
 Encoding: the instance is decoded from a bitstring with the repository's
@@ -56,20 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the instance is a well-formed METRIC DIMENSION instance (a
-simple edge list whose graph is connected, and `0 < K ≤ |V|`), and its graph is planar. -/
-def WellFormed (i : MetricDimension.MetricDimensionInstance) : Prop :=
-  MetricDimension.WellFormed i ∧ (MetricDimension.Graph i).IsPlanar
-
-open Classical in
-/-- METRIC DIMENSION on planar graphs as a decision problem over bitstrings. -/
-noncomputable def metricDimensionPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MetricDimension.MetricDimensionInstance) x with
-  | some i => decide (WellFormed i ∧ MetricDimension.MetricDimensionFeasible i)
-  | none => false
 
 /-- **METRIC DIMENSION on planar graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

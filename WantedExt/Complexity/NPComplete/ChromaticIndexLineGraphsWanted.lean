@@ -24,11 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.EdgeColoringWanted
+public import CSLibExt.Complexity.NPComplete.ChromaticIndexLineGraphsDefs
 
 @[expose] public section
 
@@ -52,8 +48,8 @@ edge-colored in polynomial time), so the problem with `K` in the input is NP-har
 
 The instance, its well-formedness (a simple edge list on `Fin n`) and the question (a coloring
 of the listed edges with colors `0, …, K - 1` in which edges sharing an endpoint differ) are
-those of `EdgeColoringWanted`. This module adds `0 < K` (Johnson's "positive integer") and the
-restriction that the graph is a line graph, the repository's
+those of `EdgeColoringWanted`. `ChromaticIndexLineGraphsDefs` adds `0 < K` (Johnson's "positive
+integer") and the restriction that the graph is a line graph, the repository's
 `MetaMathlibExt.SimpleGraph.IsLineGraph`: isomorphic to Mathlib's `SimpleGraph.lineGraph` of a
 graph on some `Fin k`. The graph of the instance is `Cslib.Complexity.Karp.edgeGraph`.
 
@@ -65,23 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : EdgeColoringInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: well formed for EDGE COLORING (a simple edge list on
-`Fin n`), `K > 0`, and the graph is a line graph. -/
-def WellFormed (i : EdgeColoringInstance) : Prop :=
-  EdgeColoring.WellFormed i ∧ 0 < i.2.2 ∧ MetaMathlibExt.SimpleGraph.IsLineGraph (Graph i)
-
-open Classical in
-/-- CHROMATIC INDEX on line graphs as a decision problem over bitstrings. -/
-noncomputable def chromaticIndexLineGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := EdgeColoringInstance) x with
-  | some i => decide (WellFormed i ∧ EdgeColoringFeasible i)
-  | none => false
 
 /-- **CHROMATIC INDEX on line graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

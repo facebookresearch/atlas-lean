@@ -26,10 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
-public import WantedExt.Complexity.NPComplete.GraphThicknessWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetThicknessDefs
 
 @[expose] public section
 
@@ -73,27 +70,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The GRAPH THICKNESS instance with the same vertex count and edge list and the bound `k`. -/
-def withThickness (k : ℕ) (i : DominatingSetInstance) : GraphThickness.GraphThicknessInstance :=
-  (i.1, i.2.1, k)
-
-/-- Well-formedness of an instance for the fixed thickness bound `k`: a well-formed DOMINATING
-SET instance (a simple edge list on `Fin n`) whose graph has thickness at most `k`, with
-`0 < K ≤ |V| = n`. -/
-def WellFormed (k : ℕ) (i : DominatingSetInstance) : Prop :=
-  DominatingSet.WellFormed i ∧ GraphThickness.GraphThicknessFeasible (withThickness k i) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- DOMINATING SET on graphs of thickness at most `k`, for the fixed `k`, as a decision problem
-over bitstrings. -/
-noncomputable def dominatingSetThicknessDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSetInstance) x with
-  | some i => decide (WellFormed k i ∧ DominatingSetFeasible i)
-  | none => false
 
 /-- **DOMINATING SET on graphs of thickness at most `k` belongs to NP for every fixed `k ≥ 1`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

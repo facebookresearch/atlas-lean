@@ -20,10 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted
+public import CSLibExt.Complexity.NPComplete.PathwidthChordalDominoDefs
 
 @[expose] public section
 
@@ -66,21 +63,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed instance of `PathwidthChordalGraphsWanted` (a
-simple edge list, a chordal graph, `0 < K`) in which every vertex lies in at most two maximal
-cliques. -/
-def WellFormed (i : PathwidthChordalGraphsInstance) : Prop :=
-  PathwidthChordalGraphs.WellFormed i ∧
-    ∀ v : Fin i.1, {s : Set (Fin i.1) | Maximal (Graph i).IsClique s ∧ v ∈ s}.ncard ≤ 2
-
-open Classical in
-/-- PATHWIDTH OF CHORDAL DOMINOES as a decision problem over bitstrings. -/
-noncomputable def pathwidthChordalDominoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := PathwidthChordalGraphsInstance) x with
-  | some i => decide (WellFormed i ∧ PathwidthChordalGraphs.PathwidthChordalGraphsFeasible i)
-  | none => false
 
 /-- **PATHWIDTH OF CHORDAL DOMINOES belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

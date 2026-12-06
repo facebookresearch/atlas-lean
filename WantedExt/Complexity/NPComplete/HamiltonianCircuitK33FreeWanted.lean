@@ -24,10 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
-public import WantedExt.Complexity.NPComplete.DominatingSetK33FreeWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitK33FreeDefs
 
 @[expose] public section
 
@@ -64,20 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance (`n > 0`, simple
-edge list) whose graph has no subgraph homeomorphic to `K₃,₃`. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧ ¬ HasK33Subdivision (Graph i)
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT for K₃,₃-free graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitK33FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
 
 /-- **HAMILTONIAN CIRCUIT for K₃,₃-free graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

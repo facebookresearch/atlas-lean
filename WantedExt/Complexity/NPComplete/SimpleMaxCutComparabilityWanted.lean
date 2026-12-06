@@ -23,12 +23,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutComparabilityDefs
 
 @[expose] public section
 
@@ -51,13 +47,13 @@ Johnson's 1985 table had left open. Membership in NP: the certificate is the par
 with a transitive orientation of `G`, both checkable in polynomial time.
 
 The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
-(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused
-here as in `SimpleMaxCutDegreeThreeWanted`. The restriction is the comparability-graph predicate
-`ComparabilityGraphSandwich.IsComparabilityGraph` from
-`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
-on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
-comparable under `r`; Pocai's definition: "u, v ∈ V are adjacent if and only if u ≺ v or
-v ≺ u") applied to `Cslib.Complexity.Karp.edgeGraph`, plus `0 < K` as in [ND16].
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused in
+`SimpleMaxCutComparabilityDefs` as in `SimpleMaxCutDegreeThreeWanted`. The restriction is the
+comparability-graph predicate `ComparabilityGraphSandwich.IsComparabilityGraph` from
+`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r` on
+the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
+comparable under `r`; Pocai's definition: "u, v ∈ V are adjacent if and only if u ≺ v or v ≺ u")
+applied to `Cslib.Complexity.Karp.edgeGraph`, plus `0 < K` as in [ND16].
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -67,31 +63,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the vertex count `n`, the edge list, and the bound `K`; this is the MAXIMUM
-CUT instance type. -/
-abbrev SimpleMaxCutComparabilityInstance := MaxCutInstance
-
-/-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
-the vertices `0, ..., n - 1`) whose graph is a comparability graph, and `0 < K`. -/
-def WellFormed (i : SimpleMaxCutComparabilityInstance) : Prop :=
-  MaxCut.WellFormed i ∧
-    ComparabilityGraphSandwich.IsComparabilityGraph (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) ∧
-    0 < i.2.2
-
-/-- A partition `V₁ = S`, `V₂ = V - S` with at least `K` edges between the two sets (the
-MAXIMUM CUT question). -/
-def SimpleMaxCutComparabilityFeasible (i : SimpleMaxCutComparabilityInstance) : Prop :=
-  MaxCutFeasible i
-
-open Classical in
-/-- SIMPLE MAX CUT on comparability graphs as a decision problem over bitstrings. -/
-noncomputable def simpleMaxCutComparabilityDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SimpleMaxCutComparabilityInstance) x with
-  | some i => decide (WellFormed i ∧ SimpleMaxCutComparabilityFeasible i)
-  | none => false
 
 /-- **SIMPLE MAX CUT on comparability graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

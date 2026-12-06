@@ -24,10 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFourWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarMaxDegreeFourDefs
 
 @[expose] public section
 
@@ -61,9 +58,10 @@ certificate, so the problem is in NP.
 The instance, its graph, the planar maximum-degree-`4` well-formedness (a simple edge list,
 MathlibExt's `SimpleGraph.IsPlanar`, every Mathlib `SimpleGraph.degree` at most `4`) and the
 question (`G - S` acyclic for some `|S| ≤ K`) are those of
-`FeedbackVertexSetPlanarMaxDegreeFourWanted` and `FeedbackVertexSetWanted`; this module adds
-bipartiteness (Mathlib's `SimpleGraph.IsBipartite`) and Garey and Johnson's bound `0 < K ≤ |V|`
-([GT7], as in `FeedbackVertexSetPlanarWanted`) to well-formedness.
+`FeedbackVertexSetPlanarMaxDegreeFourWanted` and `FeedbackVertexSetWanted`;
+`FeedbackVertexSetBipartitePlanarMaxDegreeFourDefs` adds bipartiteness (Mathlib's
+`SimpleGraph.IsBipartite`) and Garey and Johnson's bound `0 < K ≤ |V|` ([GT7], as in
+`FeedbackVertexSetPlanarWanted`) to well-formedness.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -73,21 +71,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed instance of FEEDBACK VERTEX SET on planar
-graphs of maximum degree 4 whose graph is bipartite, with `0 < K ≤ n`. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSetPlanarMaxDegreeFour.WellFormed i ∧ (Graph i).IsBipartite ∧ 0 < i.2.2 ∧
-    i.2.2 ≤ i.1
-
-open Classical in
-/-- FEEDBACK VERTEX SET on bipartite planar graphs of maximum degree 4 as a decision problem over
-bitstrings. -/
-noncomputable def feedbackVertexSetBipartitePlanarMaxDegreeFourDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
 
 /-- **FEEDBACK VERTEX SET on bipartite planar graphs of maximum degree 4 belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

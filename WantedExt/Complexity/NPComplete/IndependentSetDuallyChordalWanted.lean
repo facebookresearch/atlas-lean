@@ -27,11 +27,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Basic
-public import Mathlib.Logic.Equiv.Defs
-public import WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted
+public import CSLibExt.Complexity.NPComplete.IndependentSetDuallyChordalDefs
 
 @[expose] public section
 
@@ -67,8 +63,9 @@ The instance type (vertex count `n`, edge list, bound `K`), the graph
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
 INDEPENDENT SET statement on `main`,
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and the class.
+restriction lives only in its `WellFormed`, which `IndependentSetDuallyChordalDefs` does not use.
+`WellFormed` in `IndependentSetDuallyChordalDefs` asks for a simple edge list on `Fin n`,
+`0 < K ≤ |V|` ([GT20]'s instance class), and the class.
 
 Reduction from INDEPENDENT SET: adding a vertex adjacent to all others yields a (connected)
 dually chordal graph (any ordering that puts the new vertex last is a maximum neighbourhood
@@ -85,38 +82,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The ordering `σ 0, σ 1, …, σ (n - 1)` of the vertices of `G` is a maximum neighbourhood
-ordering: for every position `i`, with `G_i` the subgraph induced by the vertices at positions
-`≥ i`, the vertex `σ i` has a maximum neighbour `σ j` in `G_i`, i.e. `σ j` lies in the closed
-neighbourhood of `σ i` in `G_i`, and for every `σ k` in that closed neighbourhood, every `σ l`
-in the closed neighbourhood of `σ k` in `G_i` lies in the closed neighbourhood of `σ j` in
-`G_i`. -/
-def IsMaximumNeighbourhoodOrdering {n : ℕ} (G : SimpleGraph (Fin n))
-    (σ : Equiv.Perm (Fin n)) : Prop :=
-  ∀ i : Fin n, ∃ j, i ≤ j ∧ (j = i ∨ G.Adj (σ i) (σ j)) ∧
-    ∀ k, i ≤ k → (k = i ∨ G.Adj (σ i) (σ k)) →
-      ∀ l, i ≤ l → (l = k ∨ G.Adj (σ k) (σ l)) → (l = j ∨ G.Adj (σ j) (σ l))
-
-/-- A graph is dually chordal if it has a maximum neighbourhood ordering. -/
-def DuallyChordal {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ σ, IsMaximumNeighbourhoodOrdering G σ
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range) that is dually
-chordal, and `0 < K ≤ |V|`. -/
-def WellFormed (i : TriangleFreeIndependentSetInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    DuallyChordal (Graph i) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT SET on dually chordal graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetDuallyChordalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
 
 /-- **INDEPENDENT SET on dually chordal graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

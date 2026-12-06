@@ -20,10 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+public import CSLibExt.Complexity.NPComplete.DominatingSetSplitGraphsDefs
 
 @[expose] public section
 
@@ -51,26 +48,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `G` is a split graph: some set `C` of vertices is a clique and the remaining vertices form an
-independent set. -/
-def IsSplitGraph {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ C : Finset (Fin n), G.IsClique (C : Set (Fin n)) ∧
-    G.IsIndepSet ((Cᶜ : Finset (Fin n)) : Set (Fin n))
-
-/-- Well-formedness of an instance: the parent's (a simple edge list on `Fin n`), the graph is
-a split graph, and `0 < K ≤ n`. -/
-def WellFormed (i : DominatingSet.DominatingSetInstance) : Prop :=
-  DominatingSet.WellFormed i ∧ IsSplitGraph (DominatingSet.Graph i) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- DOMINATING SET for split graphs as a decision problem over bitstrings. -/
-noncomputable def dominatingSetSplitGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSet.DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingSet.DominatingSetFeasible i)
-  | none => false
 
 /-- **DOMINATING SET for split graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
