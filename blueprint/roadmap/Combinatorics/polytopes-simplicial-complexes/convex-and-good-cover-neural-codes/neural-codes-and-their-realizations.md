@@ -12,14 +12,6 @@ the empty intersection being $X$. So the empty set is a codeword exactly when so
 
 Every neural code can be realized by open sets, as the source recalls. A finite code is given by listing its codewords.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Aaron Chen, Florian Frick and Anne Shiu, *Neural codes, decidability, and a new local obstruction to convexity*, SIAM Journal on Applied Algebra and Geometry 3 (2019), no. 1, 44–66, https://doi.org/10.1137/18M1186563; read as arXiv:1803.11516v2: Definition 2.1, Remark 2.5 (the empty codeword) and the remarks after Remark 2.2.

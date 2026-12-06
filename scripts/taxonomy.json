@@ -23274,6 +23274,7 @@
   "WantedExt/Combinatorics/MaximumNimJosephusWanted": {"to": "GameTheory/combinatorial-games", "title": "Maximum Nim"},
   "WantedExt/Combinatorics/MonochromaticLinearEquationsWanted": {"to": "Combinatorics/ramsey-theory/schur-rado-theorems", "title": "Monochromatic solutions of linear equations"},
   "WantedExt/Combinatorics/MonochromaticSquareSumErdosProblem439Wanted": {"to": "Combinatorics/ramsey-theory/schur-rado-theorems", "title": "Monochromatic sums equal to perfect powers"},
+  "WantedExt/Combinatorics/NeuralCodeWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Convex and good-cover neural codes"},
   "WantedExt/Combinatorics/NonAveragingSetSizeErdosProblem186Wanted": {"to": "Combinatorics/additive-combinatorics/sum-free-sets", "title": "Non-averaging sets"},
   "WantedExt/Combinatorics/OffDiagonalVanDerWaerdenGrowthAIMCombinatoricsProblem90Wanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Van der Waerden numbers W(3, k)"},
   "WantedExt/Combinatorics/OrderedBinaryMatrixRemovalWanted": {"to": "Combinatorics/extremal-set-theory", "title": "Failure of polynomial removal for an explicit ordered binary matrix"},
