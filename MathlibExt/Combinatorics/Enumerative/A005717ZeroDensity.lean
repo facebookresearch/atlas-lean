@@ -26,13 +26,16 @@ $a_n \equiv 0 \pmod p$: it is $1$ when $p$ divides some $T_r$ with $r < p$; othe
 it is $(N_1 + p N_2) / ((p - 1)(p + 1)) \ge 1/(p - 1)$, where $N_1$ and $N_2$ count the $m < p - 1$
 with $T_m \equiv T_{p-1} T_{m+1}$ and with $T_m \equiv T_{m+1} \pmod p$ respectively.
 
-This is Proposition 14 of the arXiv version (arXiv:2411.03681v2) of N. Kohen, *Density and
-Symmetry in the Generalized Motzkin Numbers mod p*. The proof here is self-contained. It uses
-$2 a_n = T_{n+1} - T_n$, the digit congruence $T_{u p^K + v} \equiv T_u T_v \pmod p$ for
-$v < p^K$, the congruence $T_{p-1} \in \{0, 1, -1\} \pmod p$ read off from the Frobenius identity
-$(x^{-1} + 1 + x)^p \equiv x^{-p} + 1 + x^p \pmod p$, and $T_{p-3} \equiv -T_{p-2} \pmod p$, which
-follows from the recurrence for $T_m$. The zero set is squeezed between sets that are periodic
-modulo $p^K$, whose densities are counted exactly.
+## References
+
+* Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
+  [INTEGERS 26 (2026), Article A22](https://math.colgate.edu/~integers/aa22/aa22.pdf),
+  Proposition 6 (pp. 15–16).
+
+The proof reuses the A005717 difference identity and central trinomial recurrence from
+`GeneralizedMotzkinCentralTrinomial`, and the block digit law, nonvanishing criterion, and
+prime-index square formula from `GeneralizedMotzkinModP`. The zero set is squeezed between
+periodic sets whose densities are computed from cutoff counts.
 -/
 
 namespace MetaMathlibExt
@@ -43,41 +46,10 @@ namespace a005717_zero_density
 
 /-! ### The sequence in terms of central trinomial coefficients -/
 
-/-- Multiplication by the trinomial combines the three neighboring coefficients. -/
-private theorem coeff_pow_succ (a b : ℤ) (n : ℕ) (k : ℤ) :
-    (trinomialLaurent a b ^ (n + 1)).coeff k =
-      (trinomialLaurent a b ^ n).coeff (k + 1) * a +
-        (trinomialLaurent a b ^ n).coeff k * b +
-        (trinomialLaurent a b ^ n).coeff (k - 1) * a := by
-  rw [pow_succ]
-  nth_rw 2 [trinomialLaurent]
-  rw [← single_eq_C_mul_T, ← single_eq_C_mul_T, ← single_eq_C]
-  simp only [mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-    AddMonoidAlgebra.coeff_mul_single_apply, neg_neg, neg_zero, add_zero, sub_eq_add_neg]
-
-/-- Twice the sequence is the difference of two consecutive central trinomial coefficients. -/
-private theorem two_mul_a005717 (n : ℕ) :
-    2 * a005717 n = centralTrinomial 1 1 (n + 1) - centralTrinomial 1 1 n := by
-  have hinv : invert (trinomialLaurent 1 1) = trinomialLaurent 1 1 := by
-    simp [trinomialLaurent, add_comm, add_left_comm]
-  have hsym : (trinomialLaurent 1 1 ^ n).coeff 1 = (trinomialLaurent 1 1 ^ n).coeff (-1) := by
-    simpa only [map_pow, hinv] using invert_apply (trinomialLaurent 1 1 ^ n) 1
-  have ha : a005717 n = (trinomialLaurent 1 1 ^ n).coeff (-1) := by
-    simp only [a005717, T, AddMonoidAlgebra.coeff_mul_single_apply]
-    norm_num
-  rw [ha, centralTrinomial, centralTrinomial, coeff_pow_succ, zero_add, zero_sub, hsym]
-  ring
-
 /-! ### Central trinomial coefficients modulo `p` -/
 
 /-- The central trinomial coefficient $T_n$ reduced modulo `p`. -/
 private noncomputable def res (p n : ℕ) : ZMod p := (centralTrinomial 1 1 n : ZMod p)
-
-private theorem centralTrinomial_zero : centralTrinomial 1 1 0 = 1 := by
-  simpa using congrArg (fun l : List ℤ => l[0]!) centralTrinomial_one_one_values
-
-private theorem centralTrinomial_one : centralTrinomial 1 1 1 = 1 := by
-  simpa using congrArg (fun l : List ℤ => l[1]!) centralTrinomial_one_one_values
 
 private theorem centralTrinomial_two : centralTrinomial 1 1 2 = 3 := by
   simpa using congrArg (fun l : List ℤ => l[2]!) centralTrinomial_one_one_values
@@ -97,153 +69,30 @@ private theorem res_eq_res_iff (p m n : ℕ) :
 
 variable {p : ℕ}
 
-/-- The residue of $T_n$ is the product of the residues of $T_d$ over the base-`p` digits `d`. -/
-private theorem res_digits (hp : p.Prime) (n : ℕ) :
-    res p n = ((Nat.digits p n).map (res p)).prod := by
-  have h := (ZMod.intCast_eq_intCast_iff _ _ p).2
-    (constantTerm_linearLaurent_pow_digits 1 1 1 1 1 p n hp).2
-  rw [res, h, Int.cast_list_prod, List.map_map]
-  rfl
-
 /-- Appending a base-`p` digit multiplies the residue by the residue of the digit. -/
 private theorem res_mul_add (hp : p.Prime) (u d : ℕ) (hd : d < p) :
     res p (u * p + d) = res p u * res p d := by
-  rcases Nat.eq_zero_or_pos u with rfl | hu
-  · simp [res_zero]
-  · rw [res_digits hp, show u * p + d = d + p * u by ring,
-      Nat.digits_add p hp.one_lt d u hd (Or.inr hu.ne'), List.map_cons, List.prod_cons,
-      ← res_digits hp, mul_comm]
+  have h := centralTrinomial_append_digit 1 1 hp u d hd
+  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul] at h
+  exact h
 
 /-- Appending `K` base-`p` digits multiplies the residue by the residue of the appended number. -/
 private theorem res_mul_pow_add (hp : p.Prime) (K u v : ℕ) (hv : v < p ^ K) :
     res p (u * p ^ K + v) = res p u * res p v := by
-  induction K generalizing v with
-  | zero =>
-    obtain rfl : v = 0 := by simpa using hv
-    simp [res_zero]
-  | succ K ih =>
-    have hdiv : v / p < p ^ K := by
-      rw [Nat.div_lt_iff_lt_mul hp.pos]
-      simpa [pow_succ] using hv
-    have hmod : v % p < p := Nat.mod_lt _ hp.pos
-    have hv' : v / p * p + v % p = v := Nat.div_add_mod' v p
-    calc res p (u * p ^ (K + 1) + v) = res p ((u * p ^ K + v / p) * p + v % p) := by
-          congr 1
-          rw [pow_succ]
-          nth_rw 1 [← hv']
-          ring
-      _ = res p u * res p (v / p) * res p (v % p) := by rw [res_mul_add hp _ _ hmod, ih _ hdiv]
-      _ = res p u * res p v := by rw [mul_assoc, ← res_mul_add hp _ _ hmod, hv']
+  have h := digitAppend_mul_pow_add hp.pos (centralTrinomial_zero 1 1)
+    (centralTrinomial_append_digit 1 1 hp) K u v hv
+  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul] at h
+  exact h
 
 /-- The residue of $T_{p^K - 1}$, whose base-`p` digits are all `p - 1`. -/
 private theorem res_pow_sub_one (hp : p.Prime) (K : ℕ) :
     res p (p ^ K - 1) = res p (p - 1) ^ K := by
-  induction K with
-  | zero => simp [res_zero]
-  | succ K ih =>
-    have h1 : 1 ≤ p ^ K := Nat.one_le_pow _ _ hp.pos
-    have h2 : 1 ≤ p := hp.one_le
-    have h3 : 1 ≤ p ^ K * p := Nat.one_le_iff_ne_zero.2 (by positivity)
-    have heq : p ^ (K + 1) - 1 = (p ^ K - 1) * p + (p - 1) := by
-      rw [pow_succ]
-      zify [h1, h2, h3]
-      ring
-    rw [heq, res_mul_add hp _ _ (Nat.sub_lt hp.pos one_pos), ih, pow_succ]
-
-/-- If no $T_r$ with $r < p$ vanishes modulo `p`, then no $T_n$ does. -/
-private theorem res_ne_zero (hp : p.Prime) (h : ∀ r < p, res p r ≠ 0) (n : ℕ) :
-    res p n ≠ 0 := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    have : Fact p.Prime := ⟨hp⟩
-    rcases lt_or_ge n p with hn | hn
-    · exact h n hn
-    · rw [← Nat.div_add_mod' n p, res_mul_add hp _ _ (Nat.mod_lt _ hp.pos)]
-      exact mul_ne_zero (ih _ (Nat.div_lt_self (hp.pos.trans_le hn) hp.one_lt))
-        (h _ (Nat.mod_lt _ hp.pos))
+  have h := digitAppend_pow_sub_one hp.pos (centralTrinomial_zero 1 1)
+    (centralTrinomial_append_digit 1 1 hp) K
+  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_pow] at h
+  exact h
 
 /-! ### The coefficient `T (p - 1)` modulo `p` -/
-
-/-- Each multiplication by the trinomial moves an exponent by at most one. -/
-private theorem coeff_pow_eq_zero (r : ℕ) (j : ℤ) (hj : r < j.natAbs) :
-    (trinomialLaurent 1 1 ^ r).coeff j = 0 := by
-  induction r generalizing j with
-  | zero =>
-    have hj' : (0 : ℤ) ≠ j := by omega
-    simp [← T_zero, hj']
-  | succ r ih =>
-    rw [coeff_pow_succ, ih _ (by omega), ih _ (by omega), ih _ (by omega)]
-    simp
-
-/-- Frobenius: modulo `p`, the `p`-th power of the trinomial is $x^{-p} + 1 + x^p$. -/
-private theorem coeff_pow_prime (hp : p.Prime) (j : ℤ) (hj : 0 < j) :
-    (((trinomialLaurent 1 1 ^ p).coeff j : ℤ) : ZMod p) = if j = p then 1 else 0 := by
-  have hP : trinomialLaurent 1 1 = T (-1) + T 0 + T 1 := by
-    simp [trinomialLaurent]
-  rw [hP, add_pow_prime_eq' hp, add_pow_prime_eq' hp, T_pow, T_pow, T_pow]
-  simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, AddMonoidAlgebra.coeff_natCast_mul,
-    T_apply, Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul, add_zero]
-  have h1 : ¬((p : ℤ) * -1 = j) := by omega
-  have h2 : ¬((p : ℤ) * 0 = j) := by omega
-  simp only [h1, h2, ite_false, mul_one, eq_comm (a := (p : ℤ)), Int.cast_zero, zero_add]
-  split_ifs <;> simp
-
-/-- Modulo `p`, the central trinomial coefficient $T_{p-1}$ is $0$, $1$ or $-1$.
-
-Write $c_j$ for the coefficients of $(x^{-1} + 1 + x)^{p-1}$ modulo `p`. Multiplying by
-$x^{-1} + 1 + x$ and using the Frobenius identity gives $c_{j-1} + c_j + c_{j+1} = 0$ for
-$0 < j < p$, so $c_j$ is periodic with period $3$ for $0 \le j \le p - 1$, while the end values are
-$c_{p-1} = 1$, $c_{p-2} = -1$ and $c_{p-3} = 0$. -/
-private theorem res_prime_sub_one (hp : p.Prime) (hp3 : 3 ≤ p) :
-    res p (p - 1) = 0 ∨ res p (p - 1) = 1 ∨ res p (p - 1) = -1 := by
-  set c : ℤ → ZMod p := fun j => ((trinomialLaurent 1 1 ^ (p - 1)).coeff j : ZMod p) with hc
-  have hE (j : ℤ) (hj : 0 < j) : c (j + 1) + c j + c (j - 1) = if j = p then 1 else 0 := by
-    have h := coeff_pow_succ 1 1 (p - 1) j
-    rw [Nat.sub_add_cancel hp.one_le] at h
-    rw [← coeff_pow_prime hp j hj, h]
-    simp [hc]
-  have hzero (j : ℤ) (hj : (p : ℤ) ≤ j) : c j = 0 := by
-    simp only [hc, coeff_pow_eq_zero (p - 1) j (by omega), Int.cast_zero]
-  have h1 : c (p - 1) = 1 := by
-    have := hE p (by exact_mod_cast hp.pos)
-    rw [ite_eq_left rfl, hzero (p + 1) (by omega), hzero p le_rfl] at this
-    simpa using this
-  have h2 : c (p - 2) = -1 := by
-    have := hE (p - 1) (by omega)
-    rw [ite_eq_right (by omega), show (p : ℤ) - 1 + 1 = p by ring, hzero p le_rfl, h1,
-      show (p : ℤ) - 1 - 1 = p - 2 by ring] at this
-    linear_combination this
-  have h3 : c (p - 3) = 0 := by
-    have := hE (p - 2) (by omega)
-    rw [ite_eq_right (by omega), show (p : ℤ) - 2 + 1 = p - 1 by ring, h1, h2,
-      show (p : ℤ) - 2 - 1 = p - 3 by ring] at this
-    linear_combination this
-  have hper (j : ℤ) (hj0 : 0 ≤ j) (hj3 : j + 3 ≤ p) : c (j + 3) = c j := by
-    have e1 := hE (j + 1) (by omega)
-    have e2 := hE (j + 2) (by omega)
-    rw [ite_eq_right (by omega), show j + 1 + 1 = j + 2 by ring, show j + 1 - 1 = j by ring] at e1
-    rw [ite_eq_right (by omega), show j + 2 + 1 = j + 3 by ring,
-      show j + 2 - 1 = j + 1 by ring] at e2
-    linear_combination e2 - e1
-  have hk (k : ℕ) (hk : 3 * k ≤ p) : c (3 * k) = c 0 := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [show ((k + 1 : ℕ) : ℤ) = k + 1 by push_cast; ring,
-        show (3 : ℤ) * (k + 1) = 3 * k + 3 by ring, hper _ (by positivity) (by omega)]
-      exact ih (by omega)
-  have hres : res p (p - 1) = c 0 := rfl
-  have hdiv := Nat.div_add_mod (p - 1) 3
-  have hmod := Nat.mod_lt (p - 1) (show 0 < 3 by norm_num)
-  have h3k := hk ((p - 1) / 3) (by omega)
-  rw [hres, ← h3k]
-  interval_cases hr : (p - 1) % 3
-  · refine Or.inr (Or.inl ?_)
-    rw [show (3 : ℤ) * ((p - 1) / 3 : ℕ) = p - 1 by omega, h1]
-  · refine Or.inr (Or.inr ?_)
-    rw [show (3 : ℤ) * ((p - 1) / 3 : ℕ) = p - 2 by omega, h2]
-  · refine Or.inl ?_
-    rw [show (3 : ℤ) * ((p - 1) / 3 : ℕ) = p - 3 by omega, h3]
 
 /-- Two steps of the recurrence below `p` give $T_{p-3} \equiv -T_{p-2} \pmod p$. -/
 private theorem res_sub_three_add_res_sub_two (hp : p.Prime) (hp5 : 5 ≤ p) :
@@ -292,13 +141,11 @@ private theorem a005717_modEq_zero_iff (hp : p.Prime) (hp2 : p ≠ 2) (n : ℕ) 
 
 /-! ### Densities of periodic sets -/
 
-/-- Partial densities are monotone in the set. -/
-private theorem partialDensity_mono {S T : Set ℕ} (h : S ⊆ T) (N : ℕ) :
-    S.partialDensity Set.univ N ≤ T.partialDensity Set.univ N := by
-  unfold Set.partialDensity
+/-- The normalized count below a cutoff is monotone in the set. -/
+private theorem cutoffCount_mono {S T : Set ℕ} (h : S ⊆ T) (N : ℕ) :
+    ((S ∩ Set.Iio N).ncard : ℝ) / N ≤ ((T ∩ Set.Iio N).ncard : ℝ) / N := by
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-  exact_mod_cast Set.ncard_le_ncard
-    (Set.inter_subset_inter_left _ (Set.inter_subset_inter_left _ h))
+  exact_mod_cast Set.ncard_le_ncard (Set.inter_subset_inter_left _ h)
     ((Set.finite_Iio N).subset Set.inter_subset_right)
 
 /-- A set squeezed between sets whose densities are arbitrarily close to `α` has density `α`. -/
@@ -306,16 +153,16 @@ private theorem hasDensity_of_squeeze {S : Set ℕ} {α : ℝ}
     (h : ∀ ε > 0, ∃ L U : Set ℕ, ∃ ℓ u : ℝ, L ⊆ S ∧ S ⊆ U ∧ L.HasDensity ℓ ∧ U.HasDensity u ∧
       α - ε ≤ ℓ ∧ u ≤ α + ε) :
     S.HasDensity α := by
-  rw [Set.HasDensity, tendsto_order]
+  simp only [Set.hasDensity_nat_iff, tendsto_order] at h ⊢
   constructor
   · intro a ha
     obtain ⟨L, -, ℓ, -, hL, -, hLd, -, hℓ, -⟩ := h ((α - a) / 2) (by linarith)
-    filter_upwards [(tendsto_order.1 hLd).1 a (by linarith)] with N hN
-    exact hN.trans_le (partialDensity_mono hL N)
+    filter_upwards [hLd.1 a (by linarith)] with N hN
+    exact hN.trans_le (cutoffCount_mono hL N)
   · intro a ha
     obtain ⟨-, U, -, u, -, hU, -, hUd, -, hu⟩ := h ((a - α) / 2) (by linarith)
-    filter_upwards [(tendsto_order.1 hUd).2 a (by linarith)] with N hN
-    exact (partialDensity_mono hU N).trans_lt hN
+    filter_upwards [hUd.2 a (by linarith)] with N hN
+    exact (cutoffCount_mono hU N).trans_lt hN
 
 /-- Counts below `N` only depend on the predicate below `N`. -/
 private theorem count_congr {P Q : ℕ → Prop} [DecidablePred P] [DecidablePred Q] {N : ℕ}
@@ -350,7 +197,7 @@ private theorem hasDensity_mod {M : ℕ} (hM : 0 < M) (Q : ℕ → Prop) [Decida
       intro w hw
       rw [add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hw]
     rw [Finset.sum_congr rfl hd, Finset.sum_const, Finset.card_range, smul_eq_mul]
-  have hcount (N : ℕ) : (({n | Q (n % M)} ∩ Set.univ) ∩ Set.Iio N).ncard =
+  have hcount (N : ℕ) : ({n | Q (n % M)} ∩ Set.Iio N).ncard =
       Nat.count (fun n => Q (n % M)) N := by
     rw [Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset]
     congr 1
@@ -366,8 +213,8 @@ private theorem hasDensity_mod {M : ℕ} (hM : 0 < M) (Q : ℕ → Prop) [Decida
     have h2 := Nat.mod_lt N hM
     rw [add_mul, one_mul]
     omega
-  rw [Set.HasDensity]
-  simp only [Set.partialDensity, hcount, Set.univ_inter, Set.ncard_Iio_nat]
+  rw [Set.hasDensity_nat_iff]
+  simp only [hcount]
   have hMr : (0 : ℝ) < M := by exact_mod_cast hM
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun N : ℕ => (A : ℝ) / M - A / N)
     (h := fun N : ℕ => (A : ℝ) / M + A / N)
@@ -690,8 +537,8 @@ public theorem a005717_zero_density
         1 / ((p - 1 : ℕ) : ℝ) ≤ D₀) := by
   refine ⟨hasDensity_one hp, fun hnonzero hp2 => ?_⟩
   have : Fact p.Prime := ⟨hp⟩
-  have hres : ∀ r < p, res p r ≠ 0 := fun r hr h => hnonzero r hr ((res_eq_zero_iff p r).1 h)
-  have hne := res_ne_zero hp hres
+  have hne (n : ℕ) : res p n ≠ 0 :=
+    fun h => centralTrinomial_mod_prime_ne_zero 1 1 p n hp hnonzero ((res_eq_zero_iff p n).1 h)
   have hp3 : p ≠ 3 := by
     rintro rfl
     exact hnonzero 2 (by norm_num) (by rw [centralTrinomial_two]; exact Int.emod_self)
@@ -701,11 +548,17 @@ public theorem a005717_zero_density
     · exact hp3 rfl
     · exact absurd hp (by decide)
   have hτ : res p (p - 1) ^ 2 = 1 := by
-    rcases res_prime_sub_one hp (by omega) with h | h | h
-    · exact absurd h (hne _)
-    · rw [h, one_pow]
-    · rw [h]
-      ring
+    have hdisc : ¬((1 : ℤ) ^ 2 - 4 * 1 ^ 2 ≡ 0 [ZMOD p]) := by
+      intro h
+      rw [← ZMod.intCast_eq_intCast_iff] at h
+      have h3 : (3 : ZMod p) = 0 := by
+        push_cast at h
+        linear_combination -h
+      exact (by omega : ¬p ≤ 3) (Nat.le_of_dvd (by decide)
+        ((ZMod.natCast_eq_zero_iff 3 p).mp h3))
+    have h := centralTrinomial_prime_minus_one_sq 1 1 p hp hdisc
+    rw [← ZMod.intCast_eq_intCast_iff, Int.cast_pow, Int.cast_one] at h
+    exact h
   have hN₂ : ((Finset.range (p - 1)).filter (fun m =>
       centralTrinomial 1 1 m ≡ centralTrinomial 1 1 (m + 1) [ZMOD p])).card =
       digitCount p 1 := by

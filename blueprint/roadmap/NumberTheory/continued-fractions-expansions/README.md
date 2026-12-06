@@ -28,3 +28,4 @@ Continued fractions, Farey sequences, Stern–Brocot tree, Engel, Pierce, Lürot
 ## [Part 2 of 2](part-02/README.md)
 
 - [Strict growth of continued-fraction denominators](part-02/of-den-succ-lt-succ-succ.md)
+- [Convergents of regular continued fractions](part-02/convergents-of-regular-continued-fractions/README.md)

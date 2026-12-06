@@ -254,11 +254,12 @@ theorem unbiased_mul_eq_one {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   rw [h_AX, h_one]
   exact h_coord
 
-/-- **Gauss–Markov (BLUE)**: every estimator linear in the observations and unbiased
-for every coefficient vector `β` has covariance at least that of OLS in
+/-- **Gauss–Markov (BLUE)**: on a probability space, with `Xᵀ X` invertible and errors in
+`y = X β + ε` that are square integrable, integrable and mean zero, with covariances
+`cov[ε i, ε j] = σ²` for `i = j` and `0` otherwise, every estimator `A *ᵥ y` linear in the
+observations and unbiased for every coefficient vector has covariance at least that of OLS in
 positive-semidefinite order. The two matrices are the entrywise covariance matrices
-of `A *ᵥ y` and of `olsMatrix X *ᵥ y`; by `covariance_mulVec_apply` they equal
-`σ² • (A * Aᵀ)` and `σ² • (B * Bᵀ)` with `B = olsMatrix X`. -/
+of `A *ᵥ y` and of `olsMatrix X *ᵥ y`. -/
 theorem blue_covariance_minimality {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
     [DecidableEq k] {X : Matrix m k ℝ} (hX : IsUnit (Xᵀ * X))

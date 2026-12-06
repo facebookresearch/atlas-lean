@@ -52,3 +52,18 @@
 - [Consistency of S4](not-derivable-bot-s4.md)
 - [Consistency of T](not-derivable-bot-t.md)
 - [Consistency of K](not-derivable-bot-k.md)
+- [Deontic logic](deontic-logic/README.md)
+
+## Grzegorczyk's axiom
+
+- [Axiom Grz](axiom-grz.md)
+- [Grz](grz.md)
+- [Axiom Grz mem Grz](axiom-grz-mem-grz.md)
+
+## Simple-minded input/output logic
+
+- [Classical consequence](consequence.md)
+- [Simple-minded output](simple-output.md)
+- [Derivable input/output pairs](deriv.md)
+- [Finite input conjunction](conjoin.md)
+- [Derivable output from a set](derivable-output.md)

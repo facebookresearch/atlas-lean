@@ -10,3 +10,4 @@ Nerode equivalence, the minimal automaton and its universal property, and the mi
 - [Moore's algorithm](moore-s-algorithm/README.md)
 - [Myhill–Nerode bridges to CSLib](myhill-nerode-bridges-to-cslib/README.md)
 - [Hopcroft's algorithm](hopcroft-s-algorithm/README.md)
+- [Separating words with automata](separating-words/README.md)

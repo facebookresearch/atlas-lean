@@ -19,6 +19,7 @@ also NP-complete"; reference: F. Gavril, 1977b).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -56,11 +57,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
@@ -102,12 +101,18 @@ noncomputable def rootedDirectedPathGraphCompletionDec :
   | some i => decide (WellFormed i ∧ RootedDirectedPathGraphCompletionFeasible i)
   | none => false
 
-/-- **ROOTED DIRECTED PATH GRAPH COMPLETION is NP-complete.** Source: Garey and Johnson
-(1979), [GT36], comment (Gavril, 1977b). -/
-public theorem_wanted rootedDirectedPathGraphCompletion_npComplete :
-    rootedDirectedPathGraphCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rootedDirectedPathGraphCompletionDec
+/-- **ROOTED DIRECTED PATH GRAPH COMPLETION belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted rootedDirectedPathGraphCompletion_mem_NP :
+    rootedDirectedPathGraphCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ROOTED DIRECTED PATH GRAPH COMPLETION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT36], comment (Gavril, 1977b).
+-/
+public theorem_wanted satDec_polyManyOneRed_rootedDirectedPathGraphCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rootedDirectedPathGraphCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.RootedDirectedPathGraphCompletion

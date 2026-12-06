@@ -6,4 +6,6 @@
 - [Well-formed CLIQUE-WIDTH instances](well-formed.md)
 - [Feasible CLIQUE-WIDTH instances](clique-width-feasible.md)
 - [CLIQUE-WIDTH as a decision problem](clique-width-dec.md)
+- [CLIQUE-WIDTH belongs to NP](clique-width-mem-np.md)
+- [SAT reduces to CLIQUE-WIDTH](sat-dec-poly-many-one-red-clique-width.md)
 - [CLIQUE-WIDTH is NP-complete](clique-width-np-complete.md)
