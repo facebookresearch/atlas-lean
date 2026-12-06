@@ -22,19 +22,19 @@ $$
 
 These are the expectation values of the [position operator](../../position-operator.md) and of $\hbar$ times the [momentum operator](../../momentum-operator.md), which is written there with $\hbar=1$. For a normalized state the relations say $\frac{d}{dt}\langle x\rangle=\langle p\rangle/m$ and $\frac{d}{dt}\langle p\rangle=\langle-V'\rangle$, the quantum counterpart of Newton's law; they give Newton's law for the means only when $\langle V'(x)\rangle=V'(\langle x\rangle)$, as for a potential of degree at most two. Both are instances of $\frac d{dt}\langle Q\rangle=\frac i\hbar\langle[H,Q]\rangle$, Feynman's rule for the change of averages with time. The theorem assumes a solution of this regularity; for the harmonic oscillator, for example, Schwartz initial data give one.
 
-## Depends on
-
-- [Position operator](../../position-operator.md)
-- [Momentum operator](../../momentum-operator.md)
-
-## Proof depends on
-
-- [Position operator](../../position-operator.md)
-- [Momentum operator](../../momentum-operator.md)
-
 ## Expansion
 
 Multiplication by $V$, by $V'$ and by $x$, and differentiation, are continuous linear maps of $\mathcal S(\mathbb R)$ into itself, and the integrals above are continuous sesquilinear pairings on it, so $N,X,P$ are differentiable with the product rule. Write $H\psi=-\frac{\hbar^2}{2m}\psi''+V\psi$, which is symmetric on $\mathcal S$ by integration by parts. Then $N'=\frac2\hbar\operatorname{Im}\langle\psi,H\psi\rangle=0$. With $(Q\psi)(x)=x\psi(x)$ and $p=-i\hbar\,d/dx$, the derivative of $\langle\psi,Q\psi\rangle$ is $\frac i\hbar\langle\psi,[H,Q]\psi\rangle$ and $[H,Q]\psi=-\frac{\hbar^2}m\psi'$, so $X'=-\frac{i\hbar}m\langle\psi,\psi'\rangle=P/m$; likewise $[H,p]\psi=i\hbar V'\psi$ gives $P'$. The reality of $P$ is the symmetry of $p$ on $\mathcal S$.
+
+Statement prerequisites:
+
+- [Position operator](../../position-operator.md)
+- [Momentum operator](../../momentum-operator.md)
+
+Proof prerequisites:
+
+- [Position operator](../../position-operator.md)
+- [Momentum operator](../../momentum-operator.md)
 
 ## Sources
 

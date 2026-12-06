@@ -25863,6 +25863,7 @@
   "WantedExt/Physics/DrudeHallCoefficientWanted": {"to": "Physics/quantities-and-measurement", "title": "Electrical transport measurements"},
   "WantedExt/Physics/EarnshawTheoremWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/EddingtonLuminosityWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
+  "WantedExt/Physics/EhrenfestRelationsWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/EinsteinViscosityWanted": {"to": "Physics/fluid-mechanics", "title": "Filtration and sedimentation"},
   "WantedExt/Physics/ElectricDipolePotentialWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/EmptyCavityFieldWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
