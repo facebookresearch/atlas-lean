@@ -20,14 +20,6 @@ Then:
 
 4. The total pressure force on the sphere vanishes: $-\int_{|x| = R} p\,n\,dA = 0$, where $n = x/R$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The potential is the uniform-stream potential $Uz$ plus the axial dipole $UR^3\cos\theta/(2r^2)$, both harmonic away from the origin, and the dipole strength is the one that makes the radial velocity vanish on $r = R$. For an irrotational field, $(v\cdot\nabla)v = \nabla(\tfrac12|v|^2)$, so the stated pressure balances the Euler equation, which is Bernoulli's principle with a single constant throughout the flow. The pressure depends on $\theta$ only through $\sin^2\theta$, so the axial components of the force from the front and rear hemispheres cancel, and the transverse components vanish by axial symmetry. Observed bodies in a stream do experience drag: the resolution lies in the no-slip condition and the boundary layer of a viscous fluid, which this flow ignores, as [Existence and uniqueness of the Blasius solution](../laminar-boundary-layers/existence-and-uniqueness-of-the-blasius-solution.md) and [Stokes flow past a sphere](../stokes-settling-velocity/stokes-flow-past-a-sphere.md) illustrate.
