@@ -69,8 +69,10 @@ def Measure.Weight : Measure → Type
 
 /-- **Value of a weight sequence.** For weights $v_0, \dots, v_n$: $\mathrm{Sum}(v) = \sum_i v_i$,
 $\mathrm{Avg}(v) = \mathrm{Sum}(v)/(n+1)$, and for pairs $(r_i, c_i)$ with $c_i > 0$,
-$\mathrm{Ratio}(v) = \sum_i r_i / \sum_i c_i$. The sequences of accepting runs are nonempty;
-the empty sequence, which no accepting run produces, gets the value `0`. -/
+$\mathrm{Ratio}(v) = \sum_i r_i / \sum_i c_i$. Filiot, Gentilini and Raskin, §2, define these
+values on nonempty sequences; here the empty sequence gets the value `0`, a local convention.
+Every accepting run produces a nonempty sequence: a run on the word $\dashv$ alone has one
+weight. -/
 def Measure.eval : (V : Measure) → {m : ℕ} → (Fin m → V.Weight) → ℚ
   | .sum, _, v => ∑ i, ((v i : ℤ) : ℚ)
   | .avg, m, v => (∑ i, ((v i : ℤ) : ℚ)) / m
@@ -89,8 +91,10 @@ finite set of final states, a finite transition relation and a weight for each t
 Every transition leaves a non-final state, and it enters a final state exactly when it reads
 $\dashv$: so $\delta = \delta' \cup \delta_\dashv$ with
 $\delta' \subseteq (Q \setminus F) \times (\Sigma \setminus \{\dashv\}) \times (Q \setminus F)$ and
-$\delta_\dashv \subseteq (Q \setminus F) \times \{\dashv\} \times F$
-(Filiot, Gentilini and Raskin, §2). -/
+$\delta_\dashv \subseteq (Q \setminus F) \times \{\dashv\} \times F$.
+Filiot, Gentilini and Raskin, §2, take a finite alphabet and a finite set of states; here
+$\Sigma$ and $Q$ are arbitrary types, and only the set of final states and the transition
+relation are finite. -/
 structure WeightedAutomaton (Sig : Type*) (terminal : Sig) (Q : Type*) (W : Type*) where
   /-- The initial state $q_I$. -/
   init : Q
@@ -153,15 +157,17 @@ def runValues {V : Measure} (A : MeasureAutomaton V Sig terminal Q) (w : List Si
     A.runValue (Finset.mem_filter.1 s.2).2
 
 /-- **Quantitative language of an automaton.** $L_A(w) = \max\{v \mid (w, v) \in R_A\}$, with
-$\max \emptyset = \bot$, the undefined value, which lies below every rational
-(Filiot, Gentilini and Raskin, §2). For a functional automaton this is the common value of the
-accepting runs on $w$. -/
+$\max \emptyset = \bot$, the undefined value, which lies below every rational. Filiot,
+Gentilini and Raskin, §2, define it on words $\sigma_0 \cdots \sigma_{n-1} \dashv$ with no
+$\dashv$ among the $\sigma_i$; here $w$ ranges over all lists, and the other lists, the empty
+word included, have no accepting run and the value $\bot$. -/
 def quantLang {V : Measure} (A : MeasureAutomaton V Sig terminal Q) (w : List Sig) :
     WithBot ℚ :=
   (A.runValues w).max
 
-/-- **Functional weighted automaton.** All accepting runs on the same word have the same value:
-for every word $w$, $|\{v \mid (w, v) \in R_A\}| \le 1$ (Filiot, Gentilini and Raskin, §2). -/
+/-- **Functional weighted automaton.** For every word $w$, $|\{v \mid (w, v) \in R_A\}| \le 1$.
+Filiot, Gentilini and Raskin, §2, state this for words $\sigma_0 \cdots \sigma_{n-1} \dashv$;
+here $w$ ranges over all lists, which adds nothing, as the other lists have no accepting run. -/
 def Functional {V : Measure} (A : MeasureAutomaton V Sig terminal Q) : Prop :=
   ∀ w, (A.runValues w).card ≤ 1
 
@@ -240,7 +246,9 @@ $\Sigma = \Sigma_I \sqcup \Sigma_O$ of the environment's alphabet $\Sigma_I$ and
 alphabet $\Sigma_O$, with the terminal symbol $\dashv \in \Sigma_O$, whose states are split into
 the controller's states $Q_O$ and the environment's states $Q_I$, with $F \subseteq Q_I$ and
 $\delta \subseteq (Q_O \times \Sigma_O \times Q_I) \cup (Q_I \times \Sigma_I \times Q_O)$
-(Filiot, Gentilini and Raskin, §5). The initial state may lie in either part. -/
+(Filiot, Gentilini and Raskin, §5). The initial state may lie in either part. The source uses
+finite alphabets and a finite arena; here the alphabets and the states are arbitrary types, with
+finitely many final states and transitions. -/
 structure GameAutomaton (SigI SigO : Type*) (stop : SigO) (Q W : Type*) extends
     WeightedAutomaton (SigI ⊕ SigO) (Sum.inr stop) Q W where
   /-- The controller's states $Q_O$; the other states form $Q_I$. -/
@@ -263,16 +271,20 @@ abbrev InputStrategy (SigI SigO : Type*) := List (SigI × SigO) → SigI
 
 variable {SigI SigO : Type*}
 
-/-- **Rounds of a play.** The first $k$ rounds $(i_0, o_0) \cdots (i_{k-1}, o_{k-1})$ when the
-environment follows $\lambda_I$ and the controller $\lambda_O$: in each round the environment
-plays $i_j = \lambda_I(i_0 o_0 \cdots i_{j-1} o_{j-1})$ first, and the controller answers
-$o_j = \lambda_O(i_0 o_0 \cdots i_{j-1} o_{j-1} i_j)$. -/
+/-- **Rounds of a play.** The history $(i_0, o_0) \cdots (i_{k-1}, o_{k-1})$ of the first $k$
+rounds generated when the environment follows $\lambda_I$ and the controller $\lambda_O$,
+ignoring termination: in each round the environment plays
+$i_j = \lambda_I(i_0 o_0 \cdots i_{j-1} o_{j-1})$ first, and the controller answers
+$o_j = \lambda_O(i_0 o_0 \cdots i_{j-1} o_{j-1} i_j)$. The pairs continue after the controller
+plays $\dashv$; the outcome of the play is the prefix through the first stop (`StopsAt`). -/
 def rounds (sI : InputStrategy SigI SigO) (sO : OutputStrategy SigI SigO) :
     ℕ → List (SigI × SigO)
   | 0 => []
   | k + 1 => rounds sI sO k ++ [(sI (rounds sI sO k), sO (rounds sI sO k) (sI (rounds sI sO k)))]
 
-/-- **Controller's move in a round.** The letter $o_k$ that the controller plays in round $k$. -/
+/-- **Controller's move in a round.** For the history $h$ of the first $k$ rounds (`rounds`), the
+controller's response $\lambda_O(h, \lambda_I(h))$ to $h$ and the environment's current letter
+$\lambda_I(h)$. -/
 def outputMove (sI : InputStrategy SigI SigO) (sO : OutputStrategy SigI SigO) (k : ℕ) : SigO :=
   sO (rounds sI sO k) (sI (rounds sI sO k))
 
@@ -300,12 +312,12 @@ def IsWinning {V : Measure} (G : GameAutomaton SigI SigO stop Q V.Weight) (ν : 
     (((ν : ℚ) : WithBot ℚ) < G.toWeightedAutomaton.quantLang (roundsWord (rounds sI sO (j + 1))))
 
 /-- **Quantitative language realizability.** Given a $V$-automaton $A$ on a realizability arena
-and a rational threshold $\nu \ge 0$, the controller has a winning strategy in the game where
-the environment and the controller alternate letters, the environment first, until the
-controller plays $\dashv$, and the controller needs a finite play whose value $L_A$ exceeds
-$\nu$. The problem is posed for functional $V$-automata, $V \in \{\mathrm{Sum}, \mathrm{Avg},
-\mathrm{Ratio}\}$; the definition reads $L_A$ as the largest value of the accepting runs, which
-is the common value when $A$ is functional (Filiot, Gentilini and Raskin, §5). -/
+and a rational threshold $\nu \ge 0$, there is one controller strategy such that, against every
+environment strategy, the play, in which the environment and the controller alternate letters,
+the environment first, stops (the controller plays $\dashv$) and its outcome has value $L_A$
+strictly above $\nu$. Filiot, Gentilini and Raskin, §5, pose the problem for a weighted automaton
+and a threshold $\nu \ge 0$, and prove it undecidable for functional Sum-, Avg- and
+Ratio-automata. -/
 def Realizable {V : Measure} (G : GameAutomaton SigI SigO stop Q V.Weight) (ν : ℚ≥0) : Prop :=
   ∃ sO, IsWinning G ν sO
 

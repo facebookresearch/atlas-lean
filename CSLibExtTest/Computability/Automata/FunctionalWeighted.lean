@@ -123,6 +123,38 @@ example : avg3.IsAcceptingRun [.a, .e] ![0, 0, 1] := by decide
 example : avg3.runValue (show avg3.IsAcceptingRun [.a, .e] ![0, 0, 1] by decide) = 3 / 2 := by
   decide +kernel
 
+/-- In every accepting run of `avg3`, the state after a letter is determined by that letter. -/
+private theorem avg3_target {w : List Two} {s : Fin (w.length + 1) → Fin 2}
+    (h : avg3.IsAcceptingRun w s) (i : Fin w.length) :
+    s i.succ = if w.get i = .a then 0 else 1 := by
+  rw [show s i.succ = (step w s i).2.2 from rfl, show w.get i = (step w s i).2.1 from rfl]
+  have hs : step w s i ∈ ({(0, .a, 0), (0, .e, 1)} : Finset (Fin 2 × Two × Fin 2)) :=
+    h.2.2.1 i
+  generalize step w s i = t at hs ⊢
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+  rcases hs with rfl | rfl <;> rfl
+
+/-- `avg3` is deterministic, so it has at most one accepting run on each word. -/
+private theorem avg3_run_unique {w : List Two} {s s' : Fin (w.length + 1) → Fin 2}
+    (h : avg3.IsAcceptingRun w s) (h' : avg3.IsAcceptingRun w s') : s = s' := by
+  funext j
+  refine Fin.cases ?_ (fun i => ?_) j
+  · rw [h.2.1, h'.2.1]
+  · rw [avg3_target h i, avg3_target h' i]
+
+/-- `avg3` is functional, through `functional_iff`. -/
+theorem avg3_functional : avg3.Functional :=
+  (avg3.functional_iff).2 fun _ _ _ h h' => by
+    obtain rfl := avg3_run_unique h h'
+    rfl
+
+/-- The value of a word under the functional `avg3` is the value of its accepting run, through
+`quantLang_eq_runValue`. -/
+example : avg3.quantLang [.a, .e] = ((3 / 2 : ℚ) : WithBot ℚ) := by
+  have h : avg3.IsAcceptingRun [.a, .e] ![0, 0, 1] := by decide
+  have hv : avg3.runValue h = 3 / 2 := by revert h; decide +kernel
+  rw [avg3.quantLang_eq_runValue avg3_functional h, hv]
+
 /-- A Ratio-automaton: `a` has reward 1 and cost 1, the terminal transition reward 0 and
 cost 2. -/
 def ratio : MeasureAutomaton .ratio Two .e (Fin 2) where
