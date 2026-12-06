@@ -10,6 +10,7 @@ These pages connect finite-domain Markov logic networks to weighted model counti
 - [Atom Support](atom-support.md)
 - [Indicator](indicator.md)
 - [Ground Graph](ground-graph.md)
+- [Finite relational Markov logic networks](gibbs-factorization-probability.md)
 - [Markov logic network](markov-logic-network.md)
 - [Weighted first-order model count](weighted-first-order-model-count.md)
 - [The partition function of a Markov logic network is a weighted first-order model count](markov-logic-partition-function-as-weighted-model-count.md)
