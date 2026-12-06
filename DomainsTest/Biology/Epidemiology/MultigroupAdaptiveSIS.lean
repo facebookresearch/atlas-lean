@@ -24,24 +24,27 @@ link-creation rates `1`, link-breaking awareness `f^br(a, c, d) = a + c + d` and
 awareness `1` (`params b`):
 
 * `params b` satisfies the hypotheses of `Params` (non-vacuity); its awareness functions satisfy
-  the monotonicity and continuity hypotheses of items 6 and 8 of
-  `reproductionNumber_and_equilibria`, and its link creation is positive;
+  the monotonicity and continuity hypotheses of item 5 of `reproductionNumber_and_equilibria` and
+  of `Params.exists_endemic_of_sum`, and its link creation is positive;
 * `z^DFE = 1` and `R₀ = 2 b`; every row sum of `F` is `2 b`;
 * for `b = 1/4`, `R₀ = 1/2 < 1`, and the main theorem gives a Lyapunov stable disease-free
   equilibrium attracting every solution; the constant disease-free trajectory is a solution;
 * for `b = 1`, `R₀ = 2`: `y = (1/5, 1/5)`, `z_ij = 5/8` is an equilibrium with positive
   prevalences, and the constant trajectory at it is a solution, so the disease-free equilibrium
   does not attract every solution; `y = (1/2, 1/2)`, `z_ij = 1` is not an equilibrium;
-* for every `b > 0`, every feasible state is the initial state of a solution (the field is
-  polynomial and points inward on the feasible box), so for `b = 1` the main theorem shows that
-  the disease-free equilibrium is not Lyapunov stable.
+* the awareness functions of `params b` are twice continuously differentiable on `[0, 1]³`, so for
+  `b = 1` the main theorem shows that the disease-free equilibrium is not Lyapunov stable; and for
+  every `b > 0`, every feasible state is the initial state of a solution (the field is polynomial
+  and points inward on the feasible box), so `Params.not_isStableDFE` shows it too for `b = 1`.
 
-Positive link creation cannot be dropped from item 8: in `paramsC`, two communities with
-`β = [[10, 1], [4, 1/2]]`, curing rates `1`, rates `ζ = ξ = 1`, `f^br_21 = 1`,
-`f^cr_21(a, c, d) = max 0 (1 - 2 c)` and `f^br = 0`, `f^cr = 1` on the other links, the awareness
+Positive link creation cannot be dropped from `Params.exists_endemic_of_sum` and
+`Params.exists_endemic_of_one_lt_R0`, so the source's Theorem 5 and its Conjecture 6 are false as
+stated: in `paramsC`, two communities with
+`β = [[10, 1], [4, 1/2]]`, curing rates `1`, rates `ζ = ξ = 1`, `f^br_10 = 1`,
+`f^cr_10(a, c, d) = max 0 (1 - 2 c)` and `f^br = 0`, `f^cr = 1` on the other links, the awareness
 functions are continuous and monotone, every row sum and every column sum of `F` exceeds `1` (the
 row sums are `11` and `5/2`, the column sums `12` and `3/2`), and no equilibrium has both
-prevalences positive, while `y = (9/10, 0)` is an equilibrium.
+prevalences positive, while `y = (9/10, 0)` is an equilibrium; its `R₀` exceeds `1`.
 -/
 
 open Set Matrix Filter
@@ -125,7 +128,7 @@ theorem params_rowSum (b : ℝ) (hb : 0 < b) (i : Fin 2) :
 and attracts every solution. -/
 example : (params (1 / 4) (by norm_num)).IsStableDFE ∧
     (params (1 / 4) (by norm_num)).IsGloballyAttractingDFE := by
-  refine (reproductionNumber_and_equilibria (params (1 / 4) (by norm_num))).2.2.2.2.2.1
+  refine (reproductionNumber_and_equilibria (params (1 / 4) (by norm_num))).2.2.2.2.1
     (params_mono _ _) (fun i j => ⟨((params_continuousOn _ _ i j).1 0 zero_mem_cube),
       ((params_continuousOn _ _ i j).2 0 zero_mem_cube)⟩) ?_
   rw [params_R0]
@@ -153,11 +156,11 @@ theorem params_one_isEquilibrium :
   · simp [Params.linkRate, params, awareness, fbrSum]
     norm_num
 
-/-- For `b = 1`, item 8 of `reproductionNumber_and_equilibria` gives an equilibrium with every
-prevalence positive (every row sum of `F` is `2 > 1`, by `params_rowSum`). -/
+/-- For `b = 1`, `Params.exists_endemic_of_sum` gives an equilibrium with every prevalence
+positive (every row sum of `F` is `2 > 1`, by `params_rowSum`). -/
 example : ∃ (y : Fin 2 → ℝ) (z : Fin 2 → Fin 2 → ℝ),
     (params 1 one_pos).IsEquilibrium y z ∧ ∀ i, 0 < y i := by
-  refine (reproductionNumber_and_equilibria (params 1 one_pos)).2.2.2.2.2.2.2
+  refine (params 1 one_pos).exists_endemic_of_sum
     (params_continuousOn 1 one_pos) (params_fcr_pos 1 one_pos) (Or.inl fun i => ?_)
   rw [params_rowSum]
   norm_num
@@ -264,15 +267,29 @@ theorem params_exists_solution (b : ℝ) (hb : 0 < b) (y₀ : Fin 2 → ℝ) (z�
   · funext i j
     simp [hx0, hx₀]
 
+/-- For `b = 1` (`R₀ = 2`), `Params.not_isStableDFE` gives the instability from the existence of
+solutions, with no regularity of the awareness functions used. -/
+example : ¬ (params 1 one_pos).IsStableDFE :=
+  (params 1 one_pos).not_isStableDFE (by rw [params_R0]; norm_num)
+    (params_exists_solution 1 one_pos)
+
+/-- The awareness functions of `params b` are twice continuously differentiable on `[0, 1]³`. -/
+theorem params_contDiffOn (b : ℝ) (hb : 0 < b) (i j : Fin 2) :
+    ContDiffOn ℝ 2 ((params b hb).fbr i j) (Icc 0 1) ∧
+      ContDiffOn ℝ 2 ((params b hb).fcr i j) (Icc 0 1) := by
+  refine ⟨ContDiff.contDiffOn ?_, contDiffOn_const⟩
+  show ContDiff ℝ 2 fun x : ℝ × ℝ × ℝ => x.1 + x.2.1 + x.2.2
+  fun_prop
+
 /-- For `b = 1` (`R₀ = 2`, by `params_R0`), the disease-free equilibrium is not Lyapunov
 stable. -/
 example : ¬ (params 1 one_pos).IsStableDFE := by
-  refine ((reproductionNumber_and_equilibria (params 1 one_pos)).2.2.2.2.2.2.1 ?_).2
-    (params_exists_solution 1 one_pos)
+  refine (reproductionNumber_and_equilibria (params 1 one_pos)).2.2.2.2.2 ?_
+    (params_contDiffOn 1 one_pos)
   rw [params_R0]
   norm_num
 
-/-! ### Positive link creation cannot be dropped from item 8 -/
+/-! ### Positive link creation cannot be dropped from `Params.exists_endemic_of_sum` -/
 
 /-- Link-breaking awareness of `paramsC`: `1` on the links from community `0` to community `1`,
 `0` on the others. -/
@@ -393,5 +410,12 @@ example : paramsC.IsEquilibrium ![9 / 10, 0] (fun i j => if i = 1 ∧ j = 0 then
   · fin_cases i <;> norm_num [Params.prevalenceRate, paramsC, βC, Fin.sum_univ_two]
   · fin_cases i <;> fin_cases j <;>
       norm_num [Params.linkRate, paramsC, fbrC, fcrC, awareness, Fin.sum_univ_two]
+
+/-- `paramsC` contradicts the source's Conjecture 6 as stated (an equilibrium with every prevalence
+positive whenever `R₀ > 1`): its row sums exceed `1`, so `R₀ > 1`, and no equilibrium has both
+prevalences positive. -/
+example : 1 < paramsC.R0 ∧
+    ¬ ∃ (y : Fin 2 → ℝ) (z : Fin 2 → Fin 2 → ℝ), paramsC.IsEquilibrium y z ∧ ∀ i, 0 < y i :=
+  ⟨paramsC.one_lt_R0_of_sum (Or.inl one_lt_paramsC_rowSum), paramsC_no_endemic⟩
 
 end DomainsTest.Biology.Epidemiology.MultigroupAdaptiveSIS

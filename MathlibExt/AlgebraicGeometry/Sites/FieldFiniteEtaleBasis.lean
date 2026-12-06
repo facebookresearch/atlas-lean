@@ -98,16 +98,16 @@ instance fieldFiniteEtaleSpec_essSurj : (fieldFiniteEtaleSpec k).EssSurj where
   mem_essImage A := by
     let R : CommRingCat.{u} := A.left.unop
     let φ : CommRingCat.of k ⟶ R := Spec.preimage A.hom
-    letI : Algebra k R := φ.hom.toAlgebra
+    let : Algebra k R := φ.hom.toAlgebra
     have hφ : CommRingCat.ofHom (algebraMap k R) = φ := rfl
     have hSpec : Spec.algebraMap k R = A.hom := by
       change Spec.map (CommRingCat.ofHom (algebraMap k R)) = A.hom
       rw [hφ]
       exact Spec.map_preimage A.hom
-    letI : Algebra.Etale k R := RingHom.etale_algebraMap.mp
+    let : Algebra.Etale k R := RingHom.etale_algebraMap.mp
       ((HasRingHomProperty.Spec_iff (P := @Etale)).mp
         (show Etale (Spec.algebraMap k R) from by rw [hSpec]; exact A.prop))
-    letI : Module.Finite k R := Algebra.FormallyUnramified.finite_of_free k R
+    let : Module.Finite k R := Algebra.FormallyUnramified.finite_of_free k R
     let B : CommAlgCat.FiniteEtale.{u} k := CommAlgCat.FiniteEtale.of k R
     refine ⟨op B, ⟨?_⟩⟩
     exact MorphismProperty.CostructuredArrow.isoMk (Iso.refl A.left) trivial trivial (by

@@ -17,11 +17,10 @@ public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
 /-!
 # Right-derived comparisons along an exact functor
 
-A raw comparison `τ : F ⟶ G ⋙ H`, with `G` exact, and a unit for the target
-functor induce a unit on the source homotopy category. A genuine universal unit
+A comparison `τ : F ⟶ G ⋙ H`, with `G` exact, and a unit for the target
+functor induce a unit on the source homotopy category. A universal unit
 for `RF` then descends this comparison to `RF ⟶ G.mapDerivedCategory ⋙ RH`.
-The construction uses the native action of the exact functor `G`, its actual
-factorization isomorphism, and right-derived descent. Exactness of `F` is not
+The construction uses the action of the exact functor `G`, its factorization isomorphism, and right-derived descent. Exactness of `F` is not
 required.
 -/
 
@@ -46,9 +45,10 @@ variable {C : Type uC} {D : Type uD} {E : Type uE}
   (ηH : H.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
     DerivedCategory.Qh ⋙ RH)
 
-/-- The degreewise raw map followed by the target unit, transported through the
-native derived action of the exact functor. -/
-def rightDerivedFunctorPullbackUnit (τ : F ⟶ G ⋙ H) :
+/-- The coefficient transformation `τ : F ⟶ G ⋙ H` and the target unit
+`ηH` induce a transformation from `F.mapHomotopyCategory ⋙ Qh` to
+`Qh ⋙ G.mapDerivedCategory ⋙ RH`. -/
+def exactDerivedDescUnit (τ : F ⟶ G ⋙ H) :
     F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ G.mapDerivedCategory ⋙ RH :=
   whiskerRight
@@ -61,33 +61,33 @@ def rightDerivedFunctorPullbackUnit (τ : F ⟶ G ⋙ H) :
     whiskerRight G.mapDerivedCategoryFactorsh.inv RH ≫
     (Functor.associator _ _ _).hom
 
-/-- On the homotopy category the comparison is the literal raw coefficient
-map, followed by the actual target unit and exact-functor factorization. -/
-theorem rightDerivedFunctorPullbackUnit_app (τ : F ⟶ G ⋙ H)
+/-- At a complex `K`, the induced unit is the image of the coefficient
+map, followed by `ηH` at `G(K)` and the exact-functor factorization map. -/
+theorem exactDerivedDescUnit_app (τ : F ⟶ G ⋙ H)
     (K : HomotopyCategory C (ComplexShape.up ℤ)) :
-    (rightDerivedFunctorPullbackUnit F G H RH ηH τ).app K =
+    (exactDerivedDescUnit F G H RH ηH τ).app K =
       DerivedCategory.Qh.map
           ((τ.mapHomotopyCategory (ComplexShape.up ℤ) ≫
             (mapHomotopyCategoryCompIso (Iso.refl (G ⋙ H))
               (ComplexShape.up ℤ)).inv).app K) ≫
         ηH.app ((G.mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
           RH.map (G.mapDerivedCategoryFactorsh.inv.app K) := by
-  simp only [rightDerivedFunctorPullbackUnit, NatTrans.comp_app,
+  simp only [exactDerivedDescUnit, NatTrans.comp_app,
     Functor.whiskerRight_app, Functor.whiskerLeft_app,
     Functor.associator_hom_app, Functor.associator_inv_app,
     Category.id_comp, Category.comp_id]
 
-/-- Postcomposing an actual target unit by a natural transformation
-postcomposes the induced source unit by its exact-functor whiskering. -/
-theorem rightDerivedFunctorPullbackUnit_postcomp
+/-- Postcomposing the target unit by `θ : RH ⟶ RH′` postcomposes the
+induced unit by `Qh`-whiskering of `G.mapDerivedCategory ⋙ θ`. -/
+theorem exactDerivedDescUnit_postcomp
     (RH' : DerivedCategory D ⥤ DerivedCategory E) (θ : RH ⟶ RH')
     (τ : F ⟶ G ⋙ H) :
-    rightDerivedFunctorPullbackUnit F G H RH'
+    exactDerivedDescUnit F G H RH'
         (ηH ≫ whiskerLeft DerivedCategory.Qh θ) τ =
-      rightDerivedFunctorPullbackUnit F G H RH ηH τ ≫
+      exactDerivedDescUnit F G H RH ηH τ ≫
         whiskerLeft DerivedCategory.Qh (whiskerLeft G.mapDerivedCategory θ) := by
   ext K
-  simp only [rightDerivedFunctorPullbackUnit_app, NatTrans.comp_app,
+  simp only [exactDerivedDescUnit_app, NatTrans.comp_app,
     Functor.whiskerLeft_app, Category.assoc]
   exact congrArg
     (fun z => DerivedCategory.Qh.map
@@ -97,14 +97,14 @@ theorem rightDerivedFunctorPullbackUnit_postcomp
       ηH.app ((G.mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫ z)
     (θ.naturality (G.mapDerivedCategoryFactorsh.inv.app K)).symm
 
-/-- Precomposing the raw coefficient comparison precomposes its induced unit
-by the native degreewise coefficient map. -/
-theorem rightDerivedFunctorPullbackUnit_precomp
+/-- Precomposing `τ` by `σ : F′ ⟶ F` precomposes its induced unit
+by the transformation on complexes induced by `σ`. -/
+theorem exactDerivedDescUnit_precomp
     (F' : C ⥤ E) [F'.Additive] (σ : F' ⟶ F) (τ : F ⟶ G ⋙ H) :
-    rightDerivedFunctorPullbackUnit F' G H RH ηH (σ ≫ τ) =
+    exactDerivedDescUnit F' G H RH ηH (σ ≫ τ) =
       whiskerRight (σ.mapHomotopyCategory (ComplexShape.up ℤ)) DerivedCategory.Qh ≫
-        rightDerivedFunctorPullbackUnit F G H RH ηH τ := by
-  simp only [rightDerivedFunctorPullbackUnit, NatTrans.mapHomotopyCategory_comp,
+        exactDerivedDescUnit F G H RH ηH τ := by
+  simp only [exactDerivedDescUnit, NatTrans.mapHomotopyCategory_comp,
     Functor.whiskerRight_comp, Category.assoc]
 
 variable (RF : DerivedCategory C ⥤ DerivedCategory E)
@@ -112,28 +112,30 @@ variable (RF : DerivedCategory C ⥤ DerivedCategory E)
     DerivedCategory.Qh ⋙ RF)
   [RF.IsRightDerivedFunctor ηF (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))]
 
-/-- Native right-derived descent gives the pullback comparison from the genuine
-source unit. No comparison isomorphism is supplied as an input. -/
-def rightDerivedFunctorPullback (τ : F ⟶ G ⋙ H) :
+/-- For exact `G` and `τ : F ⟶ G ⋙ H`, the universal source unit induces
+a comparison `RF ⟶ G.mapDerivedCategory ⋙ RH`. It is characterized by
+factorization of `ηF` through the coefficient map and target unit. -/
+def exactDerivedDesc (τ : F ⟶ G ⋙ H) :
     RF ⟶ G.mapDerivedCategory ⋙ RH :=
   RF.rightDerivedDesc ηF (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
-    (G.mapDerivedCategory ⋙ RH) (rightDerivedFunctorPullbackUnit F G H RH ηH τ)
+    (G.mapDerivedCategory ⋙ RH) (exactDerivedDescUnit F G H RH ηH τ)
 
-/-- The descended comparison factors the actual source unit through the raw map
-and the actual target unit. -/
+/-- The source unit `ηF` followed by `Qh`-whiskering of the descended
+comparison equals the unit induced by `τ` and `ηH`. -/
 @[reassoc]
-theorem rightDerivedFunctorPullback_fac (τ : F ⟶ G ⋙ H) :
+theorem exactDerivedDesc_fac (τ : F ⟶ G ⋙ H) :
     ηF ≫ whiskerLeft DerivedCategory.Qh
-        (rightDerivedFunctorPullback F G H RH ηH RF ηF τ) =
-      rightDerivedFunctorPullbackUnit F G H RH ηH τ :=
+        (exactDerivedDesc F G H RH ηH RF ηF τ) =
+      exactDerivedDescUnit F G H RH ηH τ :=
   RF.rightDerived_fac ηF (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
-    (G.mapDerivedCategory ⋙ RH) (rightDerivedFunctorPullbackUnit F G H RH ηH τ)
+    (G.mapDerivedCategory ⋙ RH) (exactDerivedDescUnit F G H RH ηH τ)
 
-/-- The factorization on an individual complex uses the literal native maps. -/
+/-- At each complex, the source unit followed by the comparison equals
+the coefficient map followed by the target unit and factorization isomorphism. -/
 @[reassoc]
-theorem rightDerivedFunctorPullback_fac_app (τ : F ⟶ G ⋙ H)
+theorem exactDerivedDesc_fac_app (τ : F ⟶ G ⋙ H)
     (K : HomotopyCategory C (ComplexShape.up ℤ)) :
-    ηF.app K ≫ (rightDerivedFunctorPullback F G H RH ηH RF ηF τ).app
+    ηF.app K ≫ (exactDerivedDesc F G H RH ηH RF ηF τ).app
         (DerivedCategory.Qh.obj K) =
       DerivedCategory.Qh.map
           ((τ.mapHomotopyCategory (ComplexShape.up ℤ) ≫
@@ -142,32 +144,33 @@ theorem rightDerivedFunctorPullback_fac_app (τ : F ⟶ G ⋙ H)
         ηH.app ((G.mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
           RH.map (G.mapDerivedCategoryFactorsh.inv.app K) :=
   (RF.rightDerived_fac_app ηF (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
-    (G.mapDerivedCategory ⋙ RH) (rightDerivedFunctorPullbackUnit F G H RH ηH τ) K).trans
-      (rightDerivedFunctorPullbackUnit_app F G H RH ηH τ K)
+    (G.mapDerivedCategory ⋙ RH) (exactDerivedDescUnit F G H RH ηH τ) K).trans
+      (exactDerivedDescUnit_app F G H RH ηH τ K)
 
-/-- The genuine source universal property makes the unit-preserving comparison
-unique. The hypothesis is its raw unit factorization. -/
-theorem rightDerivedFunctorPullback_unique (τ : F ⟶ G ⋙ H)
+/-- A comparison `β : RF ⟶ G.mapDerivedCategory ⋙ RH` which has the same
+factorization through `ηF` equals the descended comparison. -/
+theorem exactDerivedDesc_unique (τ : F ⟶ G ⋙ H)
     (β : RF ⟶ G.mapDerivedCategory ⋙ RH)
     (hβ : ηF ≫ whiskerLeft DerivedCategory.Qh β =
-      rightDerivedFunctorPullbackUnit F G H RH ηH τ) :
-    β = rightDerivedFunctorPullback F G H RH ηH RF ηF τ :=
+      exactDerivedDescUnit F G H RH ηH τ) :
+    β = exactDerivedDesc F G H RH ηH RF ηF τ :=
   RF.rightDerived_ext ηF (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) _ _ _
-    (hβ.trans (rightDerivedFunctorPullback_fac F G H RH ηH RF ηF τ).symm)
+    (hβ.trans (exactDerivedDesc_fac F G H RH ηH RF ηF τ).symm)
 
-/-- Naturality is with respect to actual morphisms of derived objects. -/
+/-- For a morphism `f : K ⟶ K′` of derived objects, the comparison
+commutes with `RF.map f` and `(G.mapDerivedCategory ⋙ RH).map f`. -/
 @[reassoc]
-theorem rightDerivedFunctorPullback_naturality (τ : F ⟶ G ⋙ H)
+theorem exactDerivedDesc_naturality (τ : F ⟶ G ⋙ H)
     {K K' : DerivedCategory C} (f : K ⟶ K') :
-    RF.map f ≫ (rightDerivedFunctorPullback F G H RH ηH RF ηF τ).app K' =
-      (rightDerivedFunctorPullback F G H RH ηH RF ηF τ).app K ≫
+    RF.map f ≫ (exactDerivedDesc F G H RH ηH RF ηF τ).app K' =
+      (exactDerivedDesc F G H RH ηH RF ηF τ).app K ≫
         (G.mapDerivedCategory ⋙ RH).map f :=
-  (rightDerivedFunctorPullback F G H RH ηH RF ηF τ).naturality f
+  (exactDerivedDesc F G H RH ηH RF ηF τ).naturality f
 
-/-- The actual derived coefficient map followed by pullback agrees with
-pullback of the composite raw coefficient map. -/
+/-- The derived transformation induced by `σ : F′ ⟶ F`, followed by the
+comparison for `τ`, equals the comparison for `σ ≫ τ`. -/
 @[reassoc]
-theorem rightDerivedFunctorPullback_precomp
+theorem exactDerivedDesc_precomp
     (F' : C ⥤ E) [F'.Additive]
     (RF' : DerivedCategory C ⥤ DerivedCategory E)
     (ηF' : F'.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -177,46 +180,48 @@ theorem rightDerivedFunctorPullback_precomp
     rightDerivedNatTrans RF' RF ηF' ηF
         (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
         (whiskerRight (σ.mapHomotopyCategory (ComplexShape.up ℤ)) DerivedCategory.Qh) ≫
-      rightDerivedFunctorPullback F G H RH ηH RF ηF τ =
-    rightDerivedFunctorPullback F' G H RH ηH RF' ηF' (σ ≫ τ) := by
+      exactDerivedDesc F G H RH ηH RF ηF τ =
+    exactDerivedDesc F' G H RH ηH RF' ηF' (σ ≫ τ) := by
   apply RF'.rightDerived_ext ηF'
     (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
   rw [Functor.whiskerLeft_comp, ← Category.assoc, rightDerivedNatTrans_fac,
-    Category.assoc, rightDerivedFunctorPullback_fac, rightDerivedFunctorPullback_fac]
-  exact (rightDerivedFunctorPullbackUnit_precomp F G H RH ηH F' σ τ).symm
+    Category.assoc, exactDerivedDesc_fac, exactDerivedDesc_fac]
+  exact (exactDerivedDescUnit_precomp F G H RH ηH F' σ τ).symm
 
-/-- Descent is functorial under actual postcomposition of the target unit. -/
+/-- The comparison followed by `G.mapDerivedCategory`-whiskering of
+`θ : RH ⟶ RH′` equals the comparison formed with the postcomposed target unit. -/
 @[reassoc]
-theorem rightDerivedFunctorPullback_postcomp
+theorem exactDerivedDesc_postcomp
     (RH' : DerivedCategory D ⥤ DerivedCategory E) (θ : RH ⟶ RH')
     (τ : F ⟶ G ⋙ H) :
-    rightDerivedFunctorPullback F G H RH ηH RF ηF τ ≫
+    exactDerivedDesc F G H RH ηH RF ηF τ ≫
         whiskerLeft G.mapDerivedCategory θ =
-      rightDerivedFunctorPullback F G H RH'
+      exactDerivedDesc F G H RH'
         (ηH ≫ whiskerLeft DerivedCategory.Qh θ) RF ηF τ := by
   apply RF.rightDerived_ext ηF (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
-  rw [Functor.whiskerLeft_comp, ← Category.assoc, rightDerivedFunctorPullback_fac,
-    rightDerivedFunctorPullback_fac]
-  exact (rightDerivedFunctorPullbackUnit_postcomp F G H RH ηH RH' θ τ).symm
+  rw [Functor.whiskerLeft_comp, ← Category.assoc, exactDerivedDesc_fac,
+    exactDerivedDesc_fac]
+  exact (exactDerivedDescUnit_postcomp F G H RH ηH RH' θ τ).symm
 
-/-- The identity target transformation acts by the identity postcomposition. -/
-theorem rightDerivedFunctorPullback_postcomp_id (τ : F ⟶ G ⋙ H) :
-    rightDerivedFunctorPullback F G H RH
+/-- Postcomposing the target unit by the identity of `RH` leaves the
+descended comparison unchanged. -/
+theorem exactDerivedDesc_postcomp_id (τ : F ⟶ G ⋙ H) :
+    exactDerivedDesc F G H RH
         (ηH ≫ whiskerLeft DerivedCategory.Qh (𝟙 RH)) RF ηF τ =
-      rightDerivedFunctorPullback F G H RH ηH RF ηF τ := by
+      exactDerivedDesc F G H RH ηH RF ηF τ := by
   simp only [Functor.whiskerLeft_id', Category.comp_id]
 
-/-- Composing target transformations before descent equals the two actual
-postcompositions after descent. -/
-theorem rightDerivedFunctorPullback_postcomp_comp
+/-- Successive postcomposition by `θ : RH ⟶ RH′` and `κ : RH′ ⟶ RH″`
+equals postcomposition by their composite. -/
+theorem exactDerivedDesc_postcomp_comp
     (RH' RH'' : DerivedCategory D ⥤ DerivedCategory E)
     (θ : RH ⟶ RH') (κ : RH' ⟶ RH'') (τ : F ⟶ G ⋙ H) :
-    rightDerivedFunctorPullback F G H RH ηH RF ηF τ ≫
+    exactDerivedDesc F G H RH ηH RF ηF τ ≫
         whiskerLeft G.mapDerivedCategory θ ≫ whiskerLeft G.mapDerivedCategory κ =
-      rightDerivedFunctorPullback F G H RH''
+      exactDerivedDesc F G H RH''
         (ηH ≫ whiskerLeft DerivedCategory.Qh θ ≫
           whiskerLeft DerivedCategory.Qh κ) RF ηF τ := by
-  rw [← Category.assoc, rightDerivedFunctorPullback_postcomp,
-    rightDerivedFunctorPullback_postcomp, Category.assoc]
+  rw [← Category.assoc, exactDerivedDesc_postcomp,
+    exactDerivedDesc_postcomp, Category.assoc]
 
 end CategoryTheory.Functor

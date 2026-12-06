@@ -16,7 +16,7 @@ public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 The geometric stalks jointly reflect isomorphisms. Their initially-small
 neighborhood categories give exact stalk functors at `max u w`. The stalk
-comparison obtained from the actual inverse-image/skyscraper adjunctions
+comparison obtained from the inverse-image/skyscraper adjunctions
 then proves that inverse image preserves finite limits. Finite colimits
 are preserved by its left adjoint structure.
 -/
@@ -82,8 +82,8 @@ instance smallEtaleInverseImage_comp_stalkFamily_preservesFiniteLimits.{w}
   exact preservesFiniteLimits_of_natIso
     (smallEtaleInverseImageStalkIso.{u, w} f (smallEtaleGeometricPointAt X x)).symm
 
-/-- Inverse image of full small-étale abelian sheaves preserves finite
-limits. The proof reflects the limits through the actual geometric stalks. -/
+/-- Inverse image of abelian sheaves on the small étale site preserves
+finite limits, as detected by the geometric stalks. -/
 instance smallEtaleInverseImageAbelian_preservesFiniteLimits.{w}
     {X Y : Scheme.{u}} (f : X ⟶ Y) :
     PreservesFiniteLimits (smallEtaleInverseImageAbelian.{u, w} f) := by

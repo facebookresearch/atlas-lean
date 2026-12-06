@@ -16,8 +16,8 @@ public import Mathlib.Tactic.NormNum
 The section and its multiplication by three are formed in the original
 skyscraper sheaf before the inverse-image unit is applied. The output reader
 uses the inverse-image adjunction, the geometric reindexing of skyscrapers,
-and the native stalk counit. It is defined independently of the stalk
-comparison. Multiplication by two gives two actual naturality routes with
+and the stalk counit. It is defined independently of the stalk
+comparison. Multiplication by two gives two naturality routes with
 value six. Scheme and coefficient universes remain independent.
 -/
 

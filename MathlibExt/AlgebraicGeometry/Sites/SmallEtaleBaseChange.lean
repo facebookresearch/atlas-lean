@@ -12,13 +12,15 @@ module
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
 public import Mathlib.CategoryTheory.Limits.MorphismProperty
+public import MathlibExt.AlgebraicGeometry.SmallEtaleGeometry
+public import MathlibExt.AlgebraicGeometry.SmallEtaleKummerFunctoriality
 
 /-!
 # Base change on small étale sites
 
 A scheme morphism `f : X ⟶ Y` induces the base-change functor
 `Y.Etale ⥤ X.Etale`. It is continuous and preserves finite limits. Its object
-formula is the native pullback, and its compositor is the native compositor
+formula is the pullback, and its compositor is the compositor
 for restricted over categories. Direct images of sheaves consequently compose
 for arbitrary coefficient categories.
 -/
@@ -33,18 +35,27 @@ universe u uA vA
 
 namespace AlgebraicGeometry.Scheme
 
-/-- Base change between small étale sites, using the native restricted-over
-pullback functor. -/
+/-- A morphism `f : X ⟶ Y` induces the base-change functor `Y.Etale ⥤ X.Etale`. -/
 def smallEtaleBaseChange {X Y : Scheme.{u}} (f : X ⟶ Y) : Y.Etale ⥤ X.Etale :=
-  letI : MorphismProperty.HasPullbacksAlong
-      (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) f := ⟨fun _ _ ↦ inferInstance⟩
-  letI : MorphismProperty.IsStableUnderBaseChangeAlong
-      (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) f :=
-    ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
-  MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) ⊤ f
+  MathlibExt.AlgebraicGeometry.SmallEtaleGeometry.etaleBaseChange f
 
-/-- The underlying base-change object is the native pullback, with the factors
-in the order `X ×_Y V`. -/
+/-- The base-change functor is the one used by the small étale geometry API. -/
+def smallEtaleBaseChangeGeometryIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    smallEtaleBaseChange f ≅
+      MathlibExt.AlgebraicGeometry.SmallEtaleGeometry.etaleBaseChange f := Iso.refl _
+
+/-- In universe zero, base change agrees with the functor used by the Kummer API. -/
+def smallEtaleBaseChangeKummerIso {X Y : Scheme.{0}} (f : X ⟶ Y) :
+    smallEtaleBaseChange f ≅
+      MathlibExt.AlgebraicGeometry.SmallEtaleKummerFunctoriality.baseChange f :=
+  NatIso.ofComponents (fun _ => Iso.refl _) (by
+    intro U V a
+    simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]
+    apply (Scheme.Etale.forget X).map_injective
+    rfl)
+
+/-- For an étale morphism `V ⟶ Y`, the scheme underlying its base change
+along `f : X ⟶ Y` is isomorphic to `X ×_Y V`. -/
 def smallEtaleBaseChangeObjIso {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Etale) :
     ((smallEtaleBaseChange f).obj V).left ≅ pullback f V.hom :=
   pullbackSymmetry V.hom f
@@ -138,7 +149,8 @@ def isTerminalSmallEtaleBaseChangeObj {X Y : Scheme.{u}} (f : X ⟶ Y)
     {T : Y.Etale} (hT : IsTerminal T) : IsTerminal ((smallEtaleBaseChange f).obj T) :=
   hT.isTerminalObj (smallEtaleBaseChange f)
 
-/-- The native compositor for successive small étale base changes. -/
+/-- For `f : X ⟶ Y` and `g : Y ⟶ Z`, base change along `f ≫ g`
+is isomorphic to base change along `g` followed by base change along `f`. -/
 def smallEtaleBaseChangeComp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     smallEtaleBaseChange (f ≫ g) ≅
       smallEtaleBaseChange g ⋙ smallEtaleBaseChange f := by

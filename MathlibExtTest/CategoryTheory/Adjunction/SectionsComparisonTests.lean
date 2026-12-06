@@ -16,10 +16,9 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Nonidentity sections comparisons
 
-The coefficient map is multiplication by three on rational modules. Its raw
-value at one is fixed before taking the native mate, which preserves that value
+The coefficient map is multiplication by three on rational modules. Its value at one is fixed before taking the mate, which preserves that value
 for the identity adjunctions. A second coefficient map multiplies by two and
-checks literal naturality at the nonidentity point.
+checks naturality at the nonidentity point.
 -/
 
 @[expose] public section
@@ -37,14 +36,14 @@ private def rawCoefficient : I ⟶ I ⋙ I :=
 private def scalarTwo : Q ⟶ Q :=
   ModuleCat.ofHom ((2 : ℚ) • (LinearMap.id : ℚ →ₗ[ℚ] ℚ))
 private def comparison : I ⟶ I ⋙ I :=
-  (Adjunction.id : I ⊣ I).sectionsComparison (Adjunction.id : I ⊣ I) I rawCoefficient
+  (Adjunction.id : I ⊣ I).mateId (Adjunction.id : I ⊣ I) I rawCoefficient
 
 private theorem raw_value : (rawCoefficient.app Q).hom (1 : ℚ) = (3 : ℚ) := by
   change (3 : ℤ) • (1 : ℚ) = (3 : ℚ)
   norm_num
 
 private theorem comparison_app : comparison.app Q = rawCoefficient.app Q := by
-  have h := (Adjunction.id : I ⊣ I).sectionsComparison_counit
+  have h := (Adjunction.id : I ⊣ I).mateId_counit
     (Adjunction.id : I ⊣ I) I rawCoefficient Q
   dsimp only [I, Functor.id_obj, Functor.comp_obj] at h
   simpa only [comparison, I, Adjunction.id_counit, NatTrans.id_app,
@@ -91,13 +90,13 @@ private abbrev L : C ⥤ Lifted.{uObj, vHom} :=
 private abbrev R : Lifted.{uObj, vHom} ⥤ C :=
   liftEquivalence.{uObj, vHom}.inverse
 
-/-- The same raw coefficient acts in a category with separately lifted object
+/-- The same coefficient acts in a category with separately lifted object
 and morphism universes, before any mate is taken. -/
 private def liftedCoefficient : L.{uObj, vHom} ⟶ I ⋙ L.{uObj, vHom} :=
   L.{uObj, vHom}.leftUnitor.inv ≫ whiskerRight ((3 : ℤ) • (𝟙 I)) L.{uObj, vHom}
 
 private def liftedComparison : I ⟶ L.{uObj, vHom} ⋙ R.{uObj, vHom} :=
-  (Adjunction.id : I ⊣ I).sectionsComparison
+  (Adjunction.id : I ⊣ I).mateId
     liftEquivalence.{uObj, vHom}.toAdjunction L.{uObj, vHom}
     liftedCoefficient.{uObj, vHom}
 
@@ -108,7 +107,7 @@ private theorem lifted_raw_value :
 
 private theorem lifted_comparison_value :
     (liftedComparison.{uObj, vHom}.app Q).hom (1 : ℚ) = (3 : ℚ) := by
-  have h := (Adjunction.id : I ⊣ I).sectionsComparison_counit
+  have h := (Adjunction.id : I ⊣ I).mateId_counit
     liftEquivalence.{uObj, vHom}.toAdjunction L.{uObj, vHom}
       liftedCoefficient.{uObj, vHom} Q
   have hv := congrArg
@@ -153,8 +152,8 @@ example {A : Type uA} {C : Type uC} {D : Type uD}
     [Category.{vA} A] [Category.{vC} C] [Category.{vD} D]
     {c₁ : A ⥤ C} {Γ₁ : C ⥤ A} {c₂ : A ⥤ D} {Γ₂ : D ⥤ A}
     (a₁ : c₁ ⊣ Γ₁) (a₂ : c₂ ⊣ Γ₂) (L : C ⥤ D) (e : c₂ ⟶ c₁ ⋙ L) (X : C) :
-    c₂.map ((a₁.sectionsComparison a₂ L e).app X) ≫ a₂.counit.app (L.obj X) =
+    c₂.map ((a₁.mateId a₂ L e).app X) ≫ a₂.counit.app (L.obj X) =
       e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X) :=
-  a₁.sectionsComparison_counit a₂ L e X
+  a₁.mateId_counit a₂ L e X
 
 end MathlibExtTest.SectionsComparison

@@ -17,11 +17,11 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Rational coefficients through right-derived pullback
 
-The raw map multiplies by three on the rational module in degree zero.
+The map multiplies by three on the rational module in degree zero.
 Its cycle and homology class are formed before either derived unit. The
-reader uses the identity coefficient and native exact-functor factorization
+reader uses the identity coefficient and exact-functor factorization
 isomorphisms; it does not use the comparison being tested. Multiplication
-by two gives two actual naturality routes, both with value six.
+by two gives two naturality routes, both with value six.
 -/
 
 @[expose] public section
@@ -122,9 +122,9 @@ private theorem homotopy_raw (τ : I ⟶ I ⋙ I) :
   exact (Q.map_comp _ _).symm
 
 private def unitAt (τ : I ⟶ I ⋙ I) : inputObject ⟶ outputObject :=
-  (rightDerivedFunctorPullbackUnit I I I RF η τ).app Kh
+  (exactDerivedDescUnit I I I RF η τ).app Kh
 
-/-- All factors are independently formed native isomorphisms at the identity
+/-- All factors are independently formed isomorphisms at the identity
 coefficient. This chart is fixed before the nonidentity comparison. -/
 private def baselineIso : inputObject ≅ outputObject :=
   DerivedCategory.Qh.mapIso (Q.mapIso rawIdentityIso) ≪≫
@@ -133,14 +133,14 @@ private def baselineIso : inputObject ≅ outputObject :=
 
 private theorem unit_identity : unitAt rawIdentity = baselineIso.hom := by
   dsimp only [unitAt]
-  rw [rightDerivedFunctorPullbackUnit_app, homotopy_raw]
+  rw [exactDerivedDescUnit_app, homotopy_raw]
   rfl
 
 private theorem unit_three : unitAt rawCoefficient = (3 : ℤ) • baselineIso.hom := by
   have h : unitAt rawCoefficient = (3 : ℤ) • unitAt rawIdentity := by
     dsimp only [unitAt]
-    rw [rightDerivedFunctorPullbackUnit_app,
-      rightDerivedFunctorPullbackUnit_app, homotopy_raw, homotopy_raw, raw_three]
+    rw [exactDerivedDescUnit_app,
+      exactDerivedDescUnit_app, homotopy_raw, homotopy_raw, raw_three]
     simp only [Functor.map_zsmul, Preadditive.zsmul_comp]
   exact h.trans (congrArg (fun f => (3 : ℤ) • f) unit_identity)
 
@@ -148,7 +148,7 @@ private def outputChart : H₀.obj outputObject ≅ M :=
   H₀.mapIso baselineIso.symm ≪≫ inputChart
 
 private def comparison : RF ⟶ RF ⋙ RF :=
-  rightDerivedFunctorPullback I I I RF η RF η rawCoefficient
+  exactDerivedDesc I I I RF η RF η rawCoefficient
 
 private def throughClass : H₀.obj outputObject :=
   (H₀.map (η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh))).hom inputClass
@@ -157,7 +157,7 @@ private theorem actual_unit_path :
     η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh) =
       (3 : ℤ) • baselineIso.hom := by
   have h := NatTrans.congr_app
-    (rightDerivedFunctorPullback_fac I I I RF η RF η rawCoefficient) Kh
+    (exactDerivedDesc_fac I I I RF η RF η rawCoefficient) Kh
   change η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh) =
     unitAt rawCoefficient at h
   exact h.trans unit_three
@@ -286,7 +286,7 @@ example {C : Type uC} {D : Type uD} {E : Type uE}
       DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor ηF (HomotopyCategory.quasiIso C (.up ℤ))]
     (τ : F ⟶ G ⋙ H) (K : HomotopyCategory C (.up ℤ)) :
-    ηF.app K ≫ (rightDerivedFunctorPullback F G H RH ηH RF ηF τ).app
+    ηF.app K ≫ (exactDerivedDesc F G H RH ηH RF ηF τ).app
         (DerivedCategory.Qh.obj K) =
-      (rightDerivedFunctorPullbackUnit F G H RH ηH τ).app K :=
-  NatTrans.congr_app (rightDerivedFunctorPullback_fac F G H RH ηH RF ηF τ) K
+      (exactDerivedDescUnit F G H RH ηH τ).app K :=
+  NatTrans.congr_app (exactDerivedDesc_fac F G H RH ηH RF ηF τ) K

@@ -3,6 +3,7 @@
 Poisson processes on the line and Poisson point processes on general spaces (arrival times, counts, restriction theorem), and stationary random functions.
 
 - [Causal AR(1) moving-average representation](causal-ar-1-moving-average-representation/README.md)
+- [Cox processes and survival hazards](cox-processes-and-survival-hazards/README.md)
 - [Discrete key renewal theorem and the ladder-height limit for a score walk](discrete-key-renewal-theorem-and-the-ladder-heig/README.md)
 - [Poisson point processes](poisson-point-processes/README.md)
 - [Poisson processes](poisson-processes/README.md)
