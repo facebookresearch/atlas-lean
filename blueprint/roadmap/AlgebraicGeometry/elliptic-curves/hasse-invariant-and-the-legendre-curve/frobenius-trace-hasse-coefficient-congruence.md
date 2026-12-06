@@ -18,6 +18,7 @@ At each $x$, the number of affine points with that coordinate is $1+\chi(f(x))$,
 ## Proof depends on
 
 - [The prime-power Hasse coefficient is a field norm](hasse-coefficient-extension-norm.md)
+- [Point count from affine solutions](../point-counts-and-frobenius-traces/nat-card-point-eq-nat-card-affine-soluti.md)
 
 ## Sources
 

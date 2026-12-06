@@ -9,6 +9,8 @@ One has $H_p(0)=1$ and, by Vandermonde's identity, $H_p(1)=\binom{p-1}{(p-1)/2}=
 ## Depends on
 
 - [The binomial formula for the Legendre Hasse coefficient](legendre-hasse-coefficient-binomial-formula.md)
+- [Legendre curve](legendre-curve.md)
+- [Supersingular elliptic curves](../supersingular-elliptic-curves/is-supersingular.md)
 
 ## Proof depends on
 
