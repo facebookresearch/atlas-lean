@@ -17,21 +17,21 @@ where $\sigma^{(j)}_n$ is the Pauli matrix $\sigma_j$ acting on site $n$. Let $|
 
 So for $A>0$ the one-magnon energies lie in $[E_g,E_g+4A]$ and approach $E_g$ quadratically, $2A(1-\cos k)\approx Ak^2$, as $k\to0$. Restricted to the one-flip states, $H$ is a periodic tight-binding chain of $N$ sites with site energy $E_g+2A$ and hopping amplitude $A$, as in the [tight-binding chain with a single impurity site](tight-binding-chain-with-a-single-impurity.md) without the impurity and with periodic ends. The hypothesis $N\ge3$ matters: for $N=2$ the sum counts the one bond twice.
 
-## Depends on
-
-- [Spin-1/2 matrix Jx](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jx.md)
-- [Spin-1/2 matrix Jy](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jy.md)
-- [Spin-1/2 matrix Jz](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jz.md)
-
-## Proof depends on
-
-- [Spin-1/2 matrix Jx](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jx.md)
-- [Spin-1/2 matrix Jy](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jy.md)
-- [Spin-1/2 matrix Jz](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jz.md)
-
 ## Expansion
 
 On $\mathbb C^2\otimes\mathbb C^2$, $\sum_j\sigma_j\otimes\sigma_j=2P-I$, where $P$ swaps the two factors; checking it on the four product basis vectors is a direct computation with the Pauli matrices. Hence $H=-A\sum_nP_{n,n+1}+NA/2$. Each $P_{n,n+1}$ fixes $|0\rangle$, which gives item 1. For $N\ge3$ the bonds $(m-1,m)$ and $(m,m+1)$ are distinct and are the only ones containing site $m$; they move the reversed spin to $m-1$ and $m+1$, and the other $N-2$ bonds fix $|x_m\rangle$, which gives item 2. Item 3 follows by summing item 2 against $e^{ikm}$ and using $e^{ik}+e^{-ik}=2\cos k$ and $e^{ikN}=1$; orthonormality is that of the discrete Fourier transform on $\mathbb Z/N\mathbb Z$. Item 4: $P_{n,n+1}$ is a self-adjoint involution, so $P_{n,n+1}\le I$ and $H\ge-NA+NA/2=E_g$ when $A>0$.
+
+Statement prerequisites:
+
+- [Spin-1/2 matrix Jx](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jx.md)
+- [Spin-1/2 matrix Jy](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jy.md)
+- [Spin-1/2 matrix Jz](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jz.md)
+
+Proof prerequisites:
+
+- [Spin-1/2 matrix Jx](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jx.md)
+- [Spin-1/2 matrix Jy](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jy.md)
+- [Spin-1/2 matrix Jz](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jz.md)
 
 ## Sources
 
