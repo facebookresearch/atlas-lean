@@ -13773,6 +13773,7 @@
   "Domains/Biology/Neuroscience/ThresholdLinear/AcyclicStability": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Acyclic threshold-linear networks"},
   "Domains/Biology/Neuroscience/ThresholdLinear/Field": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Acyclic threshold-linear networks"},
   "Domains/Biology/Neuroscience/TwoDelayNeocortex": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Z2-symmetric two-delay neocortex model"},
+  "Domains/Biology/Neuroscience/TwoPhotonCorrelations": {"to": "Biology/mathematical-neuroscience", "title": "Latent Gaussian signal and noise correlations"},
   "Domains/Biology/Phylogenetics/BalancedMinimumEvolution": {"to": "Biology/phylogenetics/distance-methods", "title": "Pauplin's formula and balanced minimum evolution"},
   "Domains/Biology/Phylogenetics/CodonOmega": {"to": "Biology/phylogenetics/substitution-models", "title": "Codon substitution models and dN/dS"},
   "Domains/Biology/Phylogenetics/GTRIdentifiability": {"to": "Biology/phylogenetics/gtr-identifiability-and-estimation", "title": "Identifiability of the GTR model"},
