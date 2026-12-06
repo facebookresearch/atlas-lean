@@ -90616,6 +90616,7 @@
 "MathlibExt.Combinatorics.NeuralCode.Realizes": "4fd1d4c4c0525e61",
 "MathlibExt.Combinatorics.NeuralCode.exists_open_realization": "56de6d0aa92cb769",
 "MathlibExt.Combinatorics.NeuralCode.realizes_iff": "7d4f3a0ef9f9b878",
+"MathlibExt.Combinatorics.NeuralCodeWanted.exists_listed_open_realization": "33a32dc3b2ec639c",
 "MathlibExt.Combinatorics.NoSingletonIntersectionErdosProblem702Wanted.noSingletonIntersectionBound": "d9bd80967a2c9519",
 "MathlibExt.Combinatorics.NoSingletonIntersectionErdosProblem702Wanted.noSingletonIntersectionBound_holds": "4c4627643d7f46bd",
 "MathlibExt.Combinatorics.NonAveragingSetSizeErdosProblem186Wanted.IsNonAveraging": "09e0750665990b0d",
