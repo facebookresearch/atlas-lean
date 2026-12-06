@@ -8,7 +8,9 @@ $$
 
 where $(t)_+ = \max(t, 0)$. It is antitone in $c$, vanishes iff $p(x) \le c\,q(x)$ for every $x$, and $E_1(p\|q)$ is the total variation distance $\sup_S |p(S) - q(S)|$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
