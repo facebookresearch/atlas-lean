@@ -59,6 +59,20 @@ def recurrence (weight : ℕ → ℕ → α) : (i j : ℕ) → α
       max (weight (i + 1) (j + 1)) (min (recurrence weight i (j + 1)) (recurrence weight (i + 1) j))
 termination_by i j => i + j
 
+private theorem recurrence_le_first (weight : ℕ → ℕ → α) (i j : ℕ) {b : α}
+    (hw : weight (i + 1) j ≤ b) (hp : recurrence weight i j ≤ b) :
+    recurrence weight (i + 1) j ≤ b := by
+  cases j with
+  | zero => rw [recurrence]; exact max_le hw hp
+  | succ j => rw [recurrence]; exact max_le hw ((min_le_left _ _).trans hp)
+
+private theorem recurrence_le_second (weight : ℕ → ℕ → α) (i j : ℕ) {b : α}
+    (hw : weight i (j + 1) ≤ b) (hp : recurrence weight i j ≤ b) :
+    recurrence weight i (j + 1) ≤ b := by
+  cases i with
+  | zero => rw [recurrence]; exact max_le hw hp
+  | succ i => rw [recurrence]; exact max_le hw ((min_le_right _ _).trans hp)
+
 /-- The recurrence is a lower bound for the bottleneck of any valid walk to the cell. -/
 theorem recurrence_le_bottleneck (weight : ℕ → ℕ → α) {i j : ℕ} (p : Walk i j) :
     recurrence weight i j ≤ p.bottleneck weight := by
@@ -66,22 +80,10 @@ theorem recurrence_le_bottleneck (weight : ℕ → ℕ → α) {i j : ℕ} (p : 
   | start => simp [recurrence, Walk.bottleneck]
   | @advanceFirst i j p ih =>
       change recurrence weight (i + 1) j ≤ max (weight (i + 1) j) (p.bottleneck weight)
-      cases j with
-      | zero =>
-          rw [recurrence]
-          exact max_le_max le_rfl ih
-      | succ j =>
-          rw [recurrence]
-          exact max_le_max le_rfl ((min_le_left _ _).trans ih)
+      exact recurrence_le_first weight i j (le_max_left _ _) (ih.trans (le_max_right _ _))
   | @advanceSecond i j p ih =>
       change recurrence weight i (j + 1) ≤ max (weight i (j + 1)) (p.bottleneck weight)
-      cases i with
-      | zero =>
-          rw [recurrence]
-          exact max_le_max le_rfl ih
-      | succ i =>
-          rw [recurrence]
-          exact max_le_max le_rfl ((min_le_right _ _).trans ih)
+      exact recurrence_le_second weight i j (le_max_left _ _) (ih.trans (le_max_right _ _))
 
 /-- Some valid walk attains the recurrence value. At an interior cell, extend a walk to a
 predecessor of least value; ties may be broken either way. -/
@@ -402,20 +404,6 @@ private theorem Walk.position_weight_le (weight : ℕ → ℕ → α) {i j : ℕ
           ih.trans (le_max_right (weight i (j + 1)) (p.bottleneck weight))
       · simp only [position, ite_eq_right hk, bottleneck]
         exact le_max_left _ _
-
-private theorem recurrence_le_first (weight : ℕ → ℕ → α) (i j : ℕ) {b : α}
-    (hw : weight (i + 1) j ≤ b) (hp : recurrence weight i j ≤ b) :
-    recurrence weight (i + 1) j ≤ b := by
-  cases j with
-  | zero => rw [recurrence]; exact max_le hw hp
-  | succ j => rw [recurrence]; exact max_le hw ((min_le_left _ _).trans hp)
-
-private theorem recurrence_le_second (weight : ℕ → ℕ → α) (i j : ℕ) {b : α}
-    (hw : weight i (j + 1) ≤ b) (hp : recurrence weight i j ≤ b) :
-    recurrence weight i (j + 1) ≤ b := by
-  cases i with
-  | zero => rw [recurrence]; exact max_le hw hp
-  | succ i => rw [recurrence]; exact max_le hw ((min_le_right _ _).trans hp)
 
 private abbrev FinTrace (n m : ℕ) := Fin (n + m + 1) → Fin (n + 1) × Fin (m + 1)
 
