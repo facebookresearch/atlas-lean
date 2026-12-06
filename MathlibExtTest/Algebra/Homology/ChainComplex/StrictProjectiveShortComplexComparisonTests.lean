@@ -52,6 +52,7 @@ with the differential.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
+open scoped ZeroObject
 
 namespace StrictProjectiveShortComplexComparisonTests
 
@@ -93,7 +94,7 @@ private lemma three_quotient : three ≫ quotient = 0 := by
   refine LinearMap.ext (fun z : ℤ => ?_)
   change quotient.hom (three.hom z) = 0
   rw [three_apply, quotient_apply]
-  simp [ZMod.natCast_self 3]
+  simp [show (3 : ZMod 3) = 0 by decide]
 
 private abbrev A : ShortComplex C := ShortComplex.mk three quotient three_quotient
 
@@ -131,12 +132,12 @@ private lemma row_nonsplit : ¬ ∃ s : N ⟶ Z, s ≫ quotient = 𝟙 N := by
   exact (by decide : (0 : ZMod 3) ≠ 1) h
 
 -- These finite families are fed directly to the native ChainComplex.of.
-private def terms (X₀ X₁ : C) : ℕ → C
+private abbrev terms (X₀ X₁ : C) : ℕ → C
   | 0 => X₀
   | 1 => X₁
   | _ + 2 => 0
 
-private def step {X₀ X₁ : C} (d : X₁ ⟶ X₀) :
+private abbrev step {X₀ X₁ : C} (d : X₁ ⟶ X₀) :
     ∀ n, terms X₀ X₁ (n + 1) ⟶ terms X₀ X₁ n
   | 0 => d
   | _ + 1 => 0
@@ -211,7 +212,7 @@ private lemma twoTerm_exact_succ {X₀ X₁ : C} (d : X₁ ⟶ X₀) [Mono d] (n
   | succ n =>
       rw [HomologicalComplex.exactAt_iff]
       apply ShortComplex.exact_of_isZero_X₂
-      exact isZero_zero C
+      exact Limits.isZero_zero C
 
 private abbrev middleAug : middle ⟶ left :=
   (ChainComplex.toSingle₀Equiv middle Z).symm ⟨middleAugmentation, by
@@ -318,7 +319,7 @@ private instance : Epi projection := by
       | zero => rw [projection_one]; infer_instance
       | succ n =>
           refine ⟨fun f g _ => ?_⟩
-          exact (isZero_zero C).eq_of_src f g
+          exact (Limits.isZero_zero C).eq_of_src f g
 
 private lemma S_shortExact : S.ShortExact where
   mono_f := inferInstance
@@ -340,7 +341,7 @@ private lemma S_shortExact : S.ShortExact where
             · simp [S, inclusion]
         | succ n =>
             apply ShortComplex.exact_of_isZero_X₂
-            exact isZero_zero C)
+            exact Limits.isZero_zero C)
 
 private abbrev augmentation : S ⟶ A.map (ChainComplex.single₀ C) :=
   ShortComplex.homMk (𝟙 left) middleAug rightAug
@@ -360,7 +361,7 @@ private abbrev augmentation : S ⟶ A.map (ChainComplex.single₀ C) :=
       refine LinearMap.ext (fun x : ℤ × ℤ => ?_)
       change quotient.hom (middleAugmentation.hom x) = quotient.hom x.2
       rw [middleAugmentation_apply, quotient_apply, quotient_apply]
-      simp [ZMod.natCast_self 3])
+      simp [show (3 : ZMod 3) = 0 by decide])
 
 private def retraction : ∀ n, middle.X n ⟶ left.X n
   | 0 => first
@@ -400,6 +401,9 @@ private def rawRight : middle.X 0 := (0, 1)
 private lemma comparison_exists : ∃ a : S ⟶ S,
     a.τ₁ = (ChainComplex.single₀ C).map four ∧ a.τ₃ = 𝟙 right ∧
       a.τ₂ ≫ middleAug = middleAug ≫ (ChainComplex.single₀ C).map four := by
+  haveI : QuasiIso augmentation.τ₁ := inferInstanceAs (QuasiIso (𝟙 left))
+  haveI : QuasiIso augmentation.τ₂ := inferInstanceAs (QuasiIso middleAug)
+  haveI : QuasiIso augmentation.τ₃ := inferInstanceAs (QuasiIso rightAug)
   exact ChainComplex.exists_strict_projective_shortComplex_comparison A A S S
     S_shortExact augmentation augmentation retraction inclusion_retraction
     objectComparison ((ChainComplex.single₀ C).map four) (𝟙 right)
@@ -447,14 +451,12 @@ private lemma comparison_augmentation_value (x : ℤ × ℤ) :
   change middleAugmentation.hom ((comparison.τ₂.f 0).hom x) =
     four.hom (middleAugmentation.hom x) at h
   simpa only [middleAugmentation_apply, four_apply] using h
-
 private lemma comparison_right_value : (comparison.τ₂.f 0).hom rawRight = (1, 1) := by
   have hy : ((comparison.τ₂.f 0).hom rawRight).2 = 1 := comparison_second_value rawRight
   have ha := comparison_augmentation_value rawRight
   change 3 * ((comparison.τ₂.f 0).hom rawRight).1 +
     ((comparison.τ₂.f 0).hom rawRight).2 = 4 * (3 * 0 + 1) at ha
   exact Prod.ext (by linarith) hy
-
 private lemma comparison_formula (x y : ℤ) :
     (comparison.τ₂.f 0).hom (x, y) = (4 * x + y, y) := by
   have hxy : (x, y) = x • rawLeft + y • rawRight := by
@@ -540,7 +542,7 @@ private lemma disk_boundary :
           rw [ChainComplex.nullHomotopicMap_f_succ]
           simp only [diskHom, identityDisk, twoTerm, ChainComplex.of_d, step,
             Category.comp_id, zero_comp, add_zero]
-      | succ n => exact (isZero_zero C).eq_of_src _ _
+      | succ n => exact (Limits.isZero_zero C).eq_of_src _ _
 
 private def diskContraction : Homotopy (𝟙 identityDisk) 0 :=
   (Homotopy.ofEq disk_boundary.symm).trans (Homotopy.nullHomotopy diskHom diskHom_shape)
@@ -616,7 +618,8 @@ private instance : Mono ((ChainComplex.single₀ C).map three) := by
   apply HomologicalComplex.mono_of_mono_f
   intro n
   cases n with
-  | zero => simpa only [ChainComplex.single₀_map_f_zero] using (inferInstance : Mono three)
+  | zero => simpa only [ChainComplex.single₀_obj_zero, ChainComplex.single₀_map_f_zero]
+      using (inferInstance : Mono three)
   | succ n =>
       refine ⟨fun f g _ => ?_⟩
       exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0 Z
@@ -635,7 +638,7 @@ private def upperComparison : S ⟶ kernelRow :=
     (comparison.τ₂ ≫ (biprod.inl : middle ⟶ kernelMiddle))
     (𝟙 right)
     (by
-      rw [Category.assoc, kernelInclusion, biprod.inl_map, ← Category.assoc,
+      rw [kernelInclusion, Category.assoc, biprod.inl_map, ← Category.assoc,
         comparison.comm₁₂, Category.assoc])
     (by
       calc
@@ -677,7 +680,8 @@ private lemma lowerBoundary_projection : lowerBoundary ≫ kernelProjection = 0 
   rw [lowerBoundary, Category.assoc, kernel_zero, comp_zero]
 private lemma lowerBoundary_augmentation : lowerBoundary ≫ kernelMiddleAug = 0 := by
   rw [lowerBoundary, Category.assoc, kernel_augmentation, ← Category.assoc,
-    Category.assoc, lowerCross_augmentation, comp_zero, zero_comp]
+    Category.assoc projection lowerCross kernelLeftAug,
+    lowerCross_augmentation, comp_zero, zero_comp]
 
 private def lowerComparison : S ⟶ kernelRow :=
   ShortComplex.homMk upperComparison.τ₁ (upperComparison.τ₂ - lowerBoundary) upperComparison.τ₃
@@ -732,7 +736,7 @@ private lemma lowerBoundary_zero_reader : lowerBoundary.f 0 ≫ middleDiskReader
 private lemma upperComparison_zero_reader :
     upperComparison.τ₂.f 0 ≫ middleDiskReader 0 = 0 := by
   have h : upperComparison.τ₂ ≫ (biprod.snd : kernelMiddle ⟶ identityDisk) = 0 := by
-    simp only [upperComparison, Category.assoc, biprod.inl_snd, comp_zero]
+    simp only [upperComparison, ShortComplex.homMk, Category.assoc, biprod.inl_snd, comp_zero]
   simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
     HomologicalComplex.congr_hom h 0
 
@@ -780,7 +784,6 @@ private lemma positiveKernelHomotopy_raw_value :
     (positiveKernelHomotopy.hom 0 1 ≫ middleDiskReader 1).hom rawRight = 1 := by
   rw [positiveKernelHomotopy_reader]
   rfl
-
 private lemma positiveKernelHomotopy_nonzero : positiveKernelHomotopy.hom 0 1 ≠ 0 := by
   intro h
   have hv := positiveKernelHomotopy_raw_value
@@ -914,11 +917,10 @@ private lemma liftedComparisonClass_eq :
 private lemma lifted_left_unit_value :
     (liftedRepresentative.τ₁.f 0).hom liftedLeftUnit = ULift.up (4 : ℤ) := by
   change (universeLift.map (comparison.τ₁.f 0)).hom (ULift.up (1 : ℤ)) = ULift.up (4 : ℤ)
-  rw [universeLift_map_apply]
   have h : comparison.τ₁.f 0 = four := by
-    simpa only [ChainComplex.single₀_map_f_zero] using
+    simpa only [ChainComplex.single₀_obj_zero, ChainComplex.single₀_map_f_zero] using
       congrArg (fun f : left ⟶ left => f.f 0) comparison_left
-  rw [h, four_apply]
+  rw [h, universeLift_map_apply, four_apply]
   norm_num
 
 private lemma lifted_middle_left_value :
@@ -926,7 +928,6 @@ private lemma lifted_middle_left_value :
   change (universeLift.map (comparison.τ₂.f 0)).hom (ULift.up rawLeft) =
     ULift.up ((4, 0) : ℤ × ℤ)
   rw [universeLift_map_apply, comparison_left_value]
-
 private lemma lifted_middle_right_value :
     (liftedRepresentative.τ₂.f 0).hom liftedRawRight = ULift.up ((1, 1) : ℤ × ℤ) := by
   change (universeLift.map (comparison.τ₂.f 0)).hom (ULift.up rawRight) =
@@ -942,7 +943,6 @@ private lemma liftedRepresentative_middle_nonzero : liftedRepresentative.τ₂ �
     (lifted_middle_left_value.symm.trans hz)
   change (4 : ℤ) = 0 at hv
   norm_num at hv
-
 private lemma liftedRepresentative_middle_nonidentity :
     liftedRepresentative.τ₂ ≠ 𝟙 liftedRow.X₂ := by
   intro h
