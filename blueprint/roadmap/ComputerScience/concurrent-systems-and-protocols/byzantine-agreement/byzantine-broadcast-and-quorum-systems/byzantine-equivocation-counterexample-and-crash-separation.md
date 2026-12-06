@@ -4,7 +4,7 @@ At $f = 1$ and $n = 3$, availability forces quorum size $q \le 2$, and the quoru
 
 Let $U = \{1, \dots, n\}$ with $n \ge 1$ and let $f \ge 0$ be an integer fault bound.
 
-**1. Tight Byzantine quorum size at $n = 3f + 1$.** By [cardinality conditions for threshold Byzantine quorum systems](cardinality-conditions-for-threshold-byzantine-quorum-systems-and-masking-regist.md), a uniform $q$-quorum family $\mathcal{Q}_{n,q}$ is an $f$-dissemination quorum system ($2q - n \ge f + 1$ and $q \le n - f$) if and only if $n \ge 3f + 1$ and $\lceil (n + f + 1)/2 \rceil \le q \le n - f$. At the tight threshold $n = 3f + 1$, both endpoints collapse to a unique admissible quorum size:
+**1. Byzantine quorum size at $n = 3f + 1$.** At the threshold $n = 3f + 1$ of [cardinality conditions for threshold Byzantine quorum systems](cardinality-conditions-for-threshold-byzantine-quorum-systems-and-masking-regist.md), the dissemination quorum size $\lceil (n + f + 1)/2 \rceil$ of Malkhi and Reiter's Example 5.6 is
 
 $$
 q = 2f + 1, \qquad 2q - n = f + 1.
@@ -18,22 +18,25 @@ $$
 
 Because $2q - n = 1 < f + 1 = 2$, the intersection contains no honest replica when node $2$ is Byzantine, breaking the honest-witness intersection invariant required by dissemination quorums (allowing a Byzantine replica $2$ to equivocate between honest replicas $1$ and $3$).
 
-**3. Strict separation from crash-only faults.** For the same parameters $f = 1$, $n = 3$, $q = 2$, the [crash-tolerant uniform quorum bound](crash-tolerant-uniform-quorum-threshold.md) $n \ge 2f + 1 = 3$ is satisfied: $2q - n = 1 \ge 1$ and $q = 2 \le 3 - 1$, so the identical quorums $\{1, 2\}$ and $\{2, 3\}$ share node $2$ and satisfy crash-only intersection without equivocation.
+**3. Strict separation from crash-only faults.** For the same parameters $f = 1$, $n = 3$, $q = 2$, the crash-fault axioms of the [uniform $q$-quorum family](uniform-threshold-quorum-family.md) hold: $2q - n = 1 \ge 1$ and $q = 2 \le 3 - 1$, so the identical quorums $\{1, 2\}$ and $\{2, 3\}$ share node $2$ and satisfy crash-only intersection without equivocation.
 
 ## Proof sketch
 
-For (1), substituting $n = 3f + 1$ into $\lceil (n + f + 1)/2 \rceil \le q \le n - f$ gives $\lceil (4f + 2)/2 \rceil = 2f + 1 \le q \le 2f + 1$, forcing $q = 2f + 1$ and $2q - n = f + 1$. For (2), checking $q \in \{1, 2\}$ exhausts all $q \le n - f = 2$: $q = 1$ gives $\{1\} \cap \{3\} = \emptyset$, and $q = 2$ gives $Q_1 = \{1, 2\}, Q_2 = \{2, 3\}$ with $Q_1 \cap Q_2 = \{2\} \subseteq B$. Part (3) follows immediately from [the crash-tolerant uniform quorum bound](crash-tolerant-uniform-quorum-threshold.md) at $f = 1$.
+For (1), substituting $n = 3f + 1$ gives $\lceil (4f + 2)/2 \rceil = 2f + 1$ and $2q - n = f + 1$. For (2), checking $q \in \{1, 2\}$ exhausts all $q \le n - f = 2$: $q = 1$ gives $\{1\} \cap \{3\} = \emptyset$, and $q = 2$ gives $Q_1 = \{1, 2\}, Q_2 = \{2, 3\}$ with $Q_1 \cap Q_2 = \{2\} \subseteq B$. Part (3) is the direct check above.
 
 ## Depends on
 
 - [Uniform threshold quorum family and crash-fault quorum axioms](uniform-threshold-quorum-family.md)
-- [Crash-tolerant uniform threshold quorum bound n >= 2f + 1](crash-tolerant-uniform-quorum-threshold.md)
 - [Cardinality conditions for threshold Byzantine quorum systems and masking-register safety](cardinality-conditions-for-threshold-byzantine-quorum-systems-and-masking-regist.md)
 
 ## Proof depends on
 
-- [Crash-tolerant uniform threshold quorum bound n >= 2f + 1](crash-tolerant-uniform-quorum-threshold.md)
+- [Uniform threshold quorum family and crash-fault quorum axioms](uniform-threshold-quorum-family.md)
 - [Cardinality conditions for threshold Byzantine quorum systems and masking-register safety](cardinality-conditions-for-threshold-byzantine-quorum-systems-and-masking-regist.md)
+
+## Expansion
+
+Derived here, not stated by Malkhi and Reiter, who give Corollary 5.5 ($n > 3f$) and the size of Example 5.6: a uniform $q$-quorum family is an $f$-dissemination quorum system ($2q - n \ge f + 1$ and $q \le n - f$) if and only if $n \ge 3f + 1$ and $\lceil (n + f + 1)/2 \rceil \le q \le n - f$, so at $n = 3f + 1$ the size $q = 2f + 1$ is the unique admissible one.
 
 ## Sources
 
