@@ -8,7 +8,7 @@ $$
 \omega_E = \frac{dx}{2y + a_1 x + a_3},
 $$
 
-which is regular and everywhere nonvanishing on $E$ and generates the module of invariant differentials of the Néron model $\mathcal{E}/\mathbb{Z}$. Because any two global minimal equations over $\mathbb{Q}$ differ by a coordinate change with $u = \pm 1$, the differential $\omega_E$ is uniquely determined up to sign $\pm 1$, so the real density $|\omega_E|$ on $E(\mathbb{R})$ is canonical.
+which is regular and everywhere nonvanishing on $E$. Because any two global minimal equations over $\mathbb{Q}$ differ by a coordinate change with $u = \pm 1$, the differential $\omega_E$ is uniquely determined up to sign $\pm 1$, so the real density $|\omega_E|$ on $E(\mathbb{R})$ is canonical.
 
 The **real period** of $E$ is the strictly positive real integral over the real Lie group $E(\mathbb{R})$:
 
@@ -32,4 +32,5 @@ where $E(\mathbb{R})^0$ is the connected component of the identity and $c_\infty
 
 ## Sources
 
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter III, §1, Chapter VIII, §8, and Appendix C, the notation preceding Conjecture C.16.5, pp. 42–45, 244–246, 451.
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter III, §1, Chapter VIII, §8, and Appendix C, the notation preceding Conjecture C.16.5, pp. 42–48, 244–246, 451.
+- J. E. Cremona, [*Algorithms for Modular Elliptic Curves*](https://johncremona.github.io/book/fulltext/index.html), 2nd ed., Cambridge University Press, 1997, §3.6, p. 93 ($E(\mathbb{R})$ has two components when $\Delta > 0$ and one when $\Delta < 0$).
