@@ -20,11 +20,9 @@ import MathlibExt.Analysis.ODE.RectangularInvariant
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 
@@ -537,34 +535,6 @@ private theorem exists_forward_solution {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g
 
 /-! ### Instability of the corners -/
 
-/- Instability from a coordinate that moves away from `xs i` at a positive rate, in the
-direction of the sign `σ`. -/
-private theorem not_isLyapunovStable_of_signed_growth {f : (Fin 2 → ℝ) → Fin 2 → ℝ}
-    {xs : Fin 2 → ℝ} {i : Fin 2} {σ ρ c : ℝ} (hσ : |σ| = 1) (hρ : 0 < ρ) (hc : 0 < c)
-    (hgrow : ∀ y, ‖y - xs‖ < ρ → 0 < σ * (y i - xs i) → c * (σ * (y i - xs i)) ≤ σ * f y i)
-    (hsol : ∀ r > 0, ∃ x : ℝ → Fin 2 → ℝ, IsForwardSolution f x ∧ ‖x 0 - xs‖ < r ∧
-      0 < σ * (x 0 i - xs i)) :
-    ¬ IsLyapunovStable f xs := by
-  refine not_isLyapunovStable_of_escape hρ fun r hr => ?_
-  obtain ⟨x, hx, hx0, hpos⟩ := hsol r hr
-  refine ⟨x, hx, hx0, ?_⟩
-  by_contra! hstay
-  have hbound (t : ℝ) (ht : 0 ≤ t) : σ * (x t i - xs i) < ρ := by
-    have h1 := norm_le_pi_norm (x t - xs) i
-    rw [Pi.sub_apply, Real.norm_eq_abs] at h1
-    calc σ * (x t i - xs i) ≤ |σ * (x t i - xs i)| := le_abs_self _
-      _ = |x t i - xs i| := by rw [abs_mul, hσ, one_mul]
-      _ ≤ ‖x t - xs‖ := h1
-      _ < ρ := hstay t ht
-  have hlim : Tendsto (fun T => σ * (x 0 i - xs i) * Real.exp (c * T)) atTop atTop :=
-    (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop hc)).const_mul_atTop hpos
-  obtain ⟨T, hT0, hT⟩ := ((eventually_ge_atTop 0).and (hlim.eventually_ge_atTop ρ)).exists
-  have hgrowth := mul_exp_le_of_hasDerivAt (u := fun s => σ * (x s i - xs i))
-    (u' := fun s => σ * f (x s) i)
-    (fun t ht => ((hasDerivAt_pi.1 (hx t ht) i).sub_const (xs i)).const_mul σ) hpos
-    (fun t ht hp => hgrow (x t) (hstay t ht) hp) hT0
-  linarith [hbound T hT0]
-
 private theorem continuous_gap :
     Continuous fun y : Fin 2 → ℝ => G.gap (y 0) (y 1) := by
   simp only [gap, payoffC, payoffD]; fun_prop
@@ -733,46 +703,6 @@ private theorem not_isLyapunovStable_01 {g : ℝ → ℝ} (hgC : ContDiff ℝ 1 
     · simp [hx0, hδ0]
 
 /-! ### The interior equilibrium -/
-
-/- Escaping solution segments from points near `xs`, inside the square, make `xs` unstable:
-each segment agrees with the forward solution in the square from its initial point. -/
-private theorem not_isLyapunovStable_of_segments {g : ℝ → ℝ} (hgC : ContDiff ℝ 1 g)
-    {β ε θ : ℝ} {xs : Fin 2 → ℝ}
-    (hxs : ∃ η > 0, ∀ y, ‖y - xs‖ < η → y ∈ Icc (0 : Fin 2 → ℝ) 1)
-    (h : ∃ ε' > 0, ∀ δ > 0, ∃ x₀ : Fin 2 → ℝ, ‖x₀ - xs‖ < δ ∧ ∃ T : ℝ, 0 ≤ T ∧
-      ∃ x : ℝ → Fin 2 → ℝ, x 0 = x₀ ∧
-        (∀ t ∈ Icc 0 T, HasDerivAt x (G.field g β ε θ (x t)) t) ∧ ε' ≤ ‖x T - xs‖) :
-    ¬ IsLyapunovStable (G.field g β ε θ) xs := by
-  obtain ⟨ε', hε', hseg⟩ := h
-  obtain ⟨η, hη, hsq⟩ := hxs
-  refine not_isLyapunovStable_of_escape hε' fun r hr => ?_
-  obtain ⟨x₀, hx₀, T, hT, x, hx0, hx, hesc⟩ := hseg (min r η) (lt_min hr hη)
-  obtain ⟨z, hz0, hz, hzsq⟩ :=
-    G.exists_forward_solution hgC β ε θ (hsq x₀ (hx₀.trans_le (min_le_right _ _)))
-  refine ⟨z, hz, by rw [hz0]; exact hx₀.trans_le (min_le_left _ _), T, hT, ?_⟩
-  have hxc : ContinuousOn x (Icc 0 T) := fun t ht => (hx t ht).continuousAt.continuousWithinAt
-  have hzc : ContinuousOn z (Icc 0 T) := fun t ht => (hz t ht.1).continuousAt.continuousWithinAt
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hxc
-  set R := max C 1 with hR
-  obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
-    (isCompact_closedBall (0 : Fin 2 → ℝ) R)
-    (G.contDiff_field hgC β ε θ).locallyLipschitz.locallyLipschitzOn
-  have hzR (t : ℝ) (ht : 0 ≤ t) : z t ∈ Metric.closedBall (0 : Fin 2 → ℝ) R := by
-    rw [mem_closedBall_zero_iff]
-    refine ((pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => ?_).trans (le_max_right _ _)
-    have h0 : 0 ≤ z t i := (hzsq t ht).1 i
-    have h1 : z t i ≤ 1 := (hzsq t ht).2 i
-    rw [Real.norm_eq_abs, abs_le]
-    exact ⟨by linarith, h1⟩
-  have heq := ODE_solution_unique_of_mem_Icc_right (v := fun _ => G.field g β ε θ)
-    (s := fun _ => Metric.closedBall (0 : Fin 2 → ℝ) R) (K := K) (fun _ _ => hK) hxc
-    (fun t ht => (hx t (Ico_subset_Icc_self ht)).hasDerivWithinAt)
-    (fun t ht => by
-      rw [mem_closedBall_zero_iff]; exact (hC t (Ico_subset_Icc_self ht)).trans (le_max_left _ _))
-    hzc (fun t ht => (hz t ht.1).hasDerivWithinAt) (fun t ht => hzR t ht.1)
-    (by rw [hx0, hz0])
-  rw [← heq ⟨hT, le_rfl⟩]
-  exact hesc
 
 /- The trace and the determinant of the Jacobian at the interior equilibrium. -/
 private theorem jacobian_interior (hG : G.IsDominanceReversal) (g : ℝ → ℝ) {β ε θ : ℝ}
@@ -946,11 +876,14 @@ theorem local_stability (hG : G.IsDominanceReversal) {g : ℝ → ℝ} (hg : Str
       nlinarith [mul_nonpos_of_nonpos_of_nonneg h hab.le]
     have hA := (MathlibExt.Biology.Dynamics.PlanarStability.exists_spectrum_re_pos_iff _).2
       (Or.inl (by rw [htr]; exact mul_pos hk hgX))
-    refine G.not_isLyapunovStable_of_segments hgC ?_
-      (LinearizedInstability.exists_unstable_of_hasFDerivAt hfP (G.contDiff_field hgC β ε θ)
-        (hJ P) hA)
-    refine ⟨min (min (P 0) (1 - P 0)) (min (P 1) (1 - P 1)),
-      lt_min (lt_min hx0 (sub_pos.2 hx1)) (lt_min hn0 (sub_pos.2 hn1)), fun y hy => ?_⟩
+    refine LinearizedInstability.not_isLyapunovStable_of_hasFDerivAt hfP
+      (G.contDiff_field hgC β ε θ) (hJ P) hA (Metric.eventually_nhds_iff.2
+        ⟨min (min (P 0) (1 - P 0)) (min (P 1) (1 - P 1)),
+          lt_min (lt_min hx0 (sub_pos.2 hx1)) (lt_min hn0 (sub_pos.2 hn1)), fun y hy => ?_⟩)
+    rw [dist_eq_norm] at hy
+    suffices hysq : y ∈ Icc (0 : Fin 2 → ℝ) 1 by
+      obtain ⟨x, hx0, hx, -⟩ := G.exists_forward_solution hgC β ε θ hysq
+      exact ⟨x, hx0, hx⟩
     have h0 := abs_sub_lt_of_norm hy 0
     have h1 := abs_sub_lt_of_norm hy 1
     rw [abs_lt] at h0 h1
