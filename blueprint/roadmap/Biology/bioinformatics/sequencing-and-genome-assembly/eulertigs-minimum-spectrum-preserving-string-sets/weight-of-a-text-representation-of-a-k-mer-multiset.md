@@ -27,9 +27,8 @@ Its Theorem 2.2 reads: "If $\mathbb{W}$ is a compressed text representation of a
 $\mathbb{M}$, then $\mathrm{cr}_{\mathbb{M}}(\mathbb{W})<k+1$ and the optimal compressed
 representation consists of the minimum number of words" (Section 2.5), with the identity
 $\omega(\mathbb{W}) = |\mathbb{M}| + k|\mathbb{W}| - 1$ (2.5) and the bound
-$k+1-\frac{k^{2}}{|\mathbb{M}|+k-1}$ (2.6) in its proof. The statement above takes $k$ positive for two
-reasons: at $k = 0$ the minimum-word criterion fails (see the Expansion), and the source works with
-the $(k-1)$-prefixes and suffixes of its $k$-mers: "the prefix and suffix of a $k$-mer of length $k$
+$k+1-\frac{k^{2}}{|\mathbb{M}|+k-1}$ (2.6) in its proof. The page assumes $k \ge 1$. The source works
+with the $(k-1)$-prefixes and suffixes of its $k$-mers: "the prefix and suffix of a $k$-mer of length $k$
 refer to its $(k-1)$-prefix and $(k-1)$-suffix, respectively" (Section 2.4).
 
 ## Depends on
@@ -39,13 +38,6 @@ refer to its $(k-1)$-prefix and $(k-1)$-suffix, respectively" (Section 2.4).
 ## Expansion
 
 Each word $w$ contributes $|w|-k+1$ $k$-mers, so $|\mathbb M| = \sum_w|w| - (k-1)|\mathbb W|$; substituting into the weight gives the identity. The weight is therefore an increasing affine function of the number of words, and the best possible case is a single word, $\omega=|\mathbb M|+k-1$, which yields the ratio bound. In de Bruijn graph terms, each word spells a trail and the words of $\mathbb W$ form an edge-disjoint trail cover of the de Bruijn multigraph of $\mathbb M$, so minimizing weight is the same as finding an Eulerian cover with the fewest trails (see minimum Eulerian covers).
-
-Derived here, not stated in the source: the statement holds for every positive $k$, $k = 1$
-included, where a $k$-mer is a single letter, $|\mathbb M| = \sum_w |w|$ and
-$\omega(\mathbb W) = |\mathbb M| + |\mathbb W| - 1$. It needs $k \ge 1$: for $k = 0$ the identity
-still reads $\omega(\mathbb W) = |\mathbb M| - 1$, the same for every representation, so the
-minimum-word criterion fails. For instance, the multiset of three copies of the empty word is
-represented by the one word $ab$ and by the two words $\varepsilon$ and $a$, both of weight $2$.
 
 ## Sources
 
