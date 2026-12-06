@@ -14,11 +14,6 @@ import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.RingTheory.PowerSeries.Expand
 import MathlibExt.NumberTheory.FourRegularPartitionParity
 import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionCardPrimeRegularModEqGeneralizedTauPred
-import MathlibExt.NumberTheory.GeneralizedTauCoprime
-import MathlibExt.NumberTheory.GeneralizedTauPrimePower
-import MathlibExt.NumberTheory.GeneralizedTauTwoMulPrimeAddOne
-import MathlibExt.NumberTheory.RamanujanTauModTwentyFive
-import MathlibExt.NumberTheory.RamanujanTauModSeven
 
 /-!
 # Parity of `τ₁₄` and `τ₆` at odd arguments
