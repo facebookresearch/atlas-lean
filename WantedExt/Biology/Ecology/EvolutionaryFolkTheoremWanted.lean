@@ -14,8 +14,8 @@ the simplex `Δ`, Hofbauer and Sigmund (2003, §2.3) state the folk theorem: (a)
 equilibrium is a rest point; (b) a strict Nash equilibrium is asymptotically stable; (c) a rest
 point that is the limit of an interior orbit is a Nash equilibrium; (d) a stable (Lyapunov
 stable) rest point is a Nash equilibrium. Part (b) follows from the asymptotic stability of
-every ESS (a strict Nash equilibrium is an ESS), recorded in
-`WantedExt.Biology.Ecology.BoundaryESSStabilityWanted`; it is restated here as a corollary.
+every ESS (a strict Nash equilibrium is an ESS); it is proved in
+`Domains.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable`, which this module imports.
 
 The simplex, replicator field and solution predicate are shared with
 `WantedExt.Biology.Ecology.BoundaryESSStabilityWanted`. The related interior-ESS development
@@ -28,6 +28,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
+public import Domains.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable
 public import Domains.Biology.Ecology.EvolutionaryFolkTheoremLyapunovStable
 
 @[expose] public section

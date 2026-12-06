@@ -61,16 +61,12 @@ public theorem IsStrictNash.isESS {A : Matrix ι ι ℝ} {p : ι → ℝ} (h : I
     IsESS A p :=
   ⟨h.1, fun q hq hne => Or.inl (h.2 q hq hne)⟩
 
-/-- **Folk theorem (b)** (Hofbauer and Sigmund 2003, §2.3). For every payoff matrix `A` and every
-strict Nash equilibrium `p` of `A`, `p` is Lyapunov stable on `Δ`, and there is `δ > 0` such that
-every solution of the replicator equation starting in `Δ` within `δ` of `p` converges to `p`.
+/-- **Folk theorem (b)**, a corollary of the asymptotic stability of every ESS (Hofbauer and
+Sigmund 2003, §2.3). For every payoff matrix `A` and every strict Nash equilibrium `p` of `A`,
+`p` is Lyapunov stable on `Δ`, and there is `δ > 0` such that every solution of the replicator
+equation starting in `Δ` within `δ` of `p` converges to `p`.
 
-A strict Nash equilibrium is an ESS, since the second condition of an ESS then holds vacuously,
-so this follows from the asymptotic stability of every ESS,
-`Domains.Biology.Ecology.BoundaryESSStability.isAsymptoticallyStable_of_isESS`.
-
-Source: J. Hofbauer and K. Sigmund, *Evolutionary game dynamics*, Bull. Amer. Math. Soc. (N.S.)
-40 (2003) 479–519, §2.3, p. 482, part (b) of the folk theorem. -/
+Source: Hofbauer and Sigmund (2003), §2.3, p. 482. -/
 public theorem IsStrictNash.asymptoticallyStable {A : Matrix ι ι ℝ} {p : ι → ℝ}
     (h : IsStrictNash A p) :
     IsLyapunovStable A p ∧ ∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsReplicatorSolution A x →
