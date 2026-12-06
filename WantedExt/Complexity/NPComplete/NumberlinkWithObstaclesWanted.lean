@@ -20,9 +20,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ZigZagNumberlinkWanted
+public import CSLibExt.Complexity.NPComplete.NumberlinkWithObstaclesDefs
 
 @[expose] public section
 
@@ -47,7 +45,7 @@ terminal pairs in grid graphs", whose reduction "allows obstacles (untraversable
 "does not require every traversable square to be covered by some path"). Membership in NP: the
 paths are a certificate.
 
-The board, its squares, adjacency and terminals are those of `ZigZagNumberlinkWanted`, reused
+The board, its squares, adjacency and terminals are those of `ZigZagNumberlinkDefs`, reused
 unchanged: the board row by row, a square holding `0` or the pair `c ≥ 1` of its terminal
 (`ZigZagNumberlink.square`), the grid graph `pathGraph m □ pathGraph n`
 (`ZigZagNumberlink.Grid`), and `ZigZagNumberlink.WellFormed` (a nonempty rectangular board on
@@ -67,39 +65,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- An instance: the board (as in `ZigZagNumberlinkWanted`) and a list of natural pairs, read
-as the obstacle squares `(row, column)`. The list may repeat a square or name a square off the
-board or one with a terminal; a well-formed board and distinct obstacles on terminal-free
-squares of the board belong to `WellFormed`. -/
-abbrev NumberlinkWithObstaclesInstance := ZigZagNumberlinkInstance × List (ℕ × ℕ)
-
-/-- Well-formedness of an instance: a well-formed ZIG-ZAG NUMBERLINK board, and distinct
-obstacles that are squares of the board without a terminal. -/
-def WellFormed (i : NumberlinkWithObstaclesInstance) : Prop :=
-  ZigZagNumberlink.WellFormed i.1 ∧ i.2.Nodup ∧
-    ∀ o ∈ i.2, ∃ x : Fin (rows i.1) × Fin (cols i.1),
-      ((x.1 : ℕ), (x.2 : ℕ)) = o ∧ square i.1 x = 0
-
-/-- One owner function on the squares, with every obstacle owned by no label (`0`), such that
-for every two distinct squares `s ≠ t` carrying the same positive label `c` some simple path
-from `s` to `t` has support exactly the squares owned by `c`. Paths for different pairs of one
-label need not be disjoint; on a well-formed board each label is on exactly two squares, so the
-paths connect the terminal pairs, are pairwise vertex-disjoint and avoid the obstacles. -/
-def NumberlinkWithObstaclesFeasible (i : NumberlinkWithObstaclesInstance) : Prop :=
-  ∃ owner : Fin (rows i.1) × Fin (cols i.1) → ℕ,
-    (∀ x, ((x.1 : ℕ), (x.2 : ℕ)) ∈ i.2 → owner x = 0) ∧
-    ∀ s t, 0 < square i.1 s → square i.1 t = square i.1 s → s ≠ t →
-      ∃ p : (Grid i.1).Walk s t, p.IsPath ∧ ∀ x, x ∈ p.support ↔ owner x = square i.1 s
-
-open Classical in
-/-- NUMBERLINK with obstacles as a decision problem over bitstrings. -/
-noncomputable def numberlinkWithObstaclesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := NumberlinkWithObstaclesInstance) x with
-  | some i => decide (WellFormed i ∧ NumberlinkWithObstaclesFeasible i)
-  | none => false
 
 /-- **NUMBERLINK with obstacles (vertex-disjoint paths in grid graphs) is NP-complete.** Source:
 Lynch (1975); Adcock et al. (2015). -/
