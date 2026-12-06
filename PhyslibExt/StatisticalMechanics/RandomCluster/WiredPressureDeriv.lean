@@ -101,6 +101,12 @@ lemma wpd_wiredFkZ_logistic (t q : ℝ) :
   rw [ivp2_edgeProduct_logistic G t ω]
   ring
 
+/-- For `q > 0`, the wired cluster weights `q^{k^w(ω)}` are nonnegative and at least one of them
+is positive. -/
+private lemma wpd_wiredClusterWeight_nonneg_exists_pos {q : ℝ} (hq : 0 < q) :
+    (∀ ω, 0 ≤ q ^ numClustersWired G bdry ω) ∧ ∃ ω, 0 < q ^ numClustersWired G bdry ω :=
+  ⟨fun _ => pow_nonneg hq.le _, ⟨Classical.arbitrary _, pow_pos hq _⟩⟩
+
 /-- The wired ambient tilted log normalizer is `|E|⁻¹` times the cumulant generating function of the
   number of open
 edges under the weight `q^{k^w}`. -/
@@ -111,15 +117,10 @@ lemma wpd_wiredAmbientTiltLogZ_eq_Kcgf (q : ℝ) (hq : 0 < q) (hE : 0 < G.edgeFi
           * ivp2_Kcgf (fun ω => q ^ numClustersWired G bdry ω)
               (fun ω => (openCount G ω : ℝ)) t := by
   unfold wpd_wiredAmbientTiltLogZ ivp2_Kcgf
-  set w : ConfigSpace (Sym2 V) → ℝ := fun ω => q ^ numClustersWired G bdry ω with hw
-  set a : ConfigSpace (Sym2 V) → ℝ := fun ω => (openCount G ω : ℝ) with ha
-  have hwnn : ∀ ω, 0 ≤ w ω := fun ω => pow_nonneg hq.le _
-  have hwpos : ∃ ω, 0 < w ω := ⟨Classical.arbitrary _, pow_pos hq _⟩
-  have hSpos : 0 < ivp2_Ssum w a t := ivp2_Ssum_pos w a hwnn hwpos t
+  obtain ⟨hwnn, hwpos⟩ := wpd_wiredClusterWeight_nonneg_exists_pos G bdry hq
+  have hSpos := ivp2_Ssum_pos _ (fun ω => (openCount G ω : ℝ)) hwnn hwpos t
   have hElt : (0:ℝ) < (1 + Real.exp t) ^ G.edgeFinset.card := by positivity
-  have hZ : wiredFkZ G bdry (fsc_logistic t) q
-      = ivp2_Ssum w a t / (1 + Real.exp t) ^ G.edgeFinset.card := wpd_wiredFkZ_logistic G bdry t q
-  rw [hZ, Real.log_div hSpos.ne' hElt.ne', Real.log_pow]
+  rw [wpd_wiredFkZ_logistic G bdry t q, Real.log_div hSpos.ne' hElt.ne', Real.log_pow]
   have hEne : (G.edgeFinset.card : ℝ) ≠ 0 := by exact_mod_cast hE.ne'
   field_simp
   ring
@@ -127,17 +128,9 @@ lemma wpd_wiredAmbientTiltLogZ_eq_Kcgf (q : ℝ) (hq : 0 < q) (hE : 0 < G.edgeFi
 /-- The wired ambient tilted log normalizer is convex in `t`. -/
 lemma wpd_wiredAmbientTiltLogZ_convexOn (q : ℝ) (hq : 0 < q) (hE : 0 < G.edgeFinset.card) :
     ConvexOn ℝ univ (wpd_wiredAmbientTiltLogZ G bdry q) := by
-  set w : ConfigSpace (Sym2 V) → ℝ := fun ω => q ^ numClustersWired G bdry ω with hw
-  set a : ConfigSpace (Sym2 V) → ℝ := fun ω => (openCount G ω : ℝ) with ha
-  have hwnn : ∀ ω, 0 ≤ w ω := fun ω => pow_nonneg hq.le _
-  have hwpos : ∃ ω, 0 < w ω := ⟨Classical.arbitrary _, pow_pos hq _⟩
-  have hconv : ConvexOn ℝ univ (ivp2_Kcgf w a) := ivp2_Kcgf_convexOn w a hwnn hwpos
-  have hsmul : ConvexOn ℝ univ (fun t => (1 / (G.edgeFinset.card : ℝ)) * ivp2_Kcgf w a t) :=
-    hconv.smul (by positivity)
-  have heq : wpd_wiredAmbientTiltLogZ G bdry q
-      = fun t => (1 / (G.edgeFinset.card : ℝ)) * ivp2_Kcgf w a t := by
-    funext t; exact wpd_wiredAmbientTiltLogZ_eq_Kcgf G bdry q hq hE t
-  rw [heq]; exact hsmul
+  obtain ⟨hwnn, hwpos⟩ := wpd_wiredClusterWeight_nonneg_exists_pos G bdry hq
+  rw [funext (wpd_wiredAmbientTiltLogZ_eq_Kcgf G bdry q hq hE)]
+  exact (ivp2_Kcgf_convexOn _ (fun ω => (openCount G ω : ℝ)) hwnn hwpos).smul (by positivity)
 
 /-!
 ### A.2. Derivative and average wired density
@@ -153,9 +146,8 @@ lemma wpd_wiredCgfMean_eq_openCount_expect (q : ℝ) (hq : 0 < q) (t : ℝ) :
       = ivp2_S1 (fun ω => q ^ numClustersWired G bdry ω) (fun ω => (openCount G ω : ℝ)) t
           / ivp2_Ssum (fun ω => q ^ numClustersWired G bdry ω)
               (fun ω => (openCount G ω : ℝ)) t := by
-  have hSpos : (0:ℝ) < ivp2_Ssum (fun ω => q ^ numClustersWired G bdry ω)
-      (fun ω => (openCount G ω : ℝ)) t :=
-    ivp2_Ssum_pos _ _ (fun ω => pow_nonneg hq.le _) ⟨Classical.arbitrary _, pow_pos hq _⟩ t
+  obtain ⟨hwnn, hwpos⟩ := wpd_wiredClusterWeight_nonneg_exists_pos G bdry hq
+  have hSpos := ivp2_Ssum_pos _ (fun ω => (openCount G ω : ℝ)) hwnn hwpos t
   unfold ivp2_Ssum at hSpos
   have hEpos : (0:ℝ) < (1 + Real.exp t) ^ G.edgeFinset.card := by positivity
   unfold wpd_wiredFkExpect ivp2_S1 ivp2_Ssum wiredFkProb wiredFkWeight
@@ -176,15 +168,10 @@ lemma wpd_wiredAmbientTiltLogZ_hasDerivAt (q : ℝ) (hq : 0 < q) (hE : 0 < G.edg
     HasDerivAt (wpd_wiredAmbientTiltLogZ G bdry q)
       ((1 / (G.edgeFinset.card : ℝ))
         * wpd_wiredFkExpect G bdry (fsc_logistic t) q (fun ω => (openCount G ω : ℝ))) t := by
-  set w : ConfigSpace (Sym2 V) → ℝ := fun ω => q ^ numClustersWired G bdry ω with hw
-  set a : ConfigSpace (Sym2 V) → ℝ := fun ω => (openCount G ω : ℝ) with ha
-  have hwnn : ∀ ω, 0 ≤ w ω := fun ω => pow_nonneg hq.le _
-  have hwpos : ∃ ω, 0 < w ω := ⟨Classical.arbitrary _, pow_pos hq _⟩
-  have heq : wpd_wiredAmbientTiltLogZ G bdry q
-      = fun t => (1 / (G.edgeFinset.card : ℝ)) * ivp2_Kcgf w a t := by
-    funext s; exact wpd_wiredAmbientTiltLogZ_eq_Kcgf G bdry q hq hE s
-  rw [heq, wpd_wiredCgfMean_eq_openCount_expect G bdry q hq t]
-  exact (ivp2_Kcgf_hasDerivAt w a hwnn hwpos t).const_mul _
+  obtain ⟨hwnn, hwpos⟩ := wpd_wiredClusterWeight_nonneg_exists_pos G bdry hq
+  rw [funext (wpd_wiredAmbientTiltLogZ_eq_Kcgf G bdry q hq hE),
+    wpd_wiredCgfMean_eq_openCount_expect G bdry q hq t]
+  exact (ivp2_Kcgf_hasDerivAt _ (fun ω => (openCount G ω : ℝ)) hwnn hwpos t).const_mul _
 
 /-- The average wired edge density `|E|⁻¹ E^w[|ω|]` at `p = e^t / (1 + e^t)`. -/
 noncomputable def wpd_avgWiredDensity (q : ℝ) (t : ℝ) : ℝ :=

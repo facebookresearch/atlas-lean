@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/CrankGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "801805c00296bf34c3a613e8c88042fc706959f7e7dbfd55f0c5bbbcb57424e4", "rationale": "Header-only: ATLAS replaced the upstream `Authors:` block with the Meta header and kept the block's descriptive sentences as a separate comment; the body is identical to upstream. Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "064500eb59b71e6573d23ea0469f92a58759d10cd71eea20633057fc0b76cda7"}
+  ]
+}

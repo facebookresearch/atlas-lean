@@ -27,12 +27,12 @@ $\nu$ the Lebesgue measure, the Haar probability measure on $A(\mathbb{C})$ is t
 - By [Jensen's inequality and Parseval's formula](jensen-and-parseval-for-the-theta-norm.md),
   $2 \int_{A(\mathbb{C})} \log \lVert s \rVert \, d\nu_1 = \int_F \int_F \log \lVert s
   \rVert^2(x + \Omega y) \, d\nu(x) \, d\nu(y) \le \int_F \log f_Y(2; y) \, d\nu(y)$, with $f_Y$ the
-  [periodized Gaussian](periodized-gaussian.md).
+  [periodized Gaussian](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/periodized-gaussian.md).
 - Hence $2 I(A; L) \ge -\frac{g}{2} \log 2 - \int_F \log f_Y(2; y) \, d\nu(y)$, and the
   [bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
   gives $2 I(A; L) \ge \frac{\pi}{6 \lambda^2} + g \log \lambda + \frac{g}{2} \log \frac{3g}{\pi
   e}$ with $\lambda = \min\bigl(\lambda_1(Y^{-1}), \sqrt{\pi/(3g)}\bigr)$.
-- Finally $\lambda = \rho$ by [Lemme 3.2](injectivity-diameter-in-coordinates.md).
+- Finally $\lambda = \rho$ by [Lemme 3.2](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md).
 
 The normalization step gets a dependency link once the page of
 `Siegel.integral_thetaNorm_sq_mulVec_add` is written.
@@ -47,8 +47,8 @@ The normalization step gets a dependency link once the page of
 
 - [Jensen's inequality and Parseval's formula for the norm of the theta function](jensen-and-parseval-for-the-theta-norm.md)
 - [Bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
-- [The injectivity diameter of a reduced period matrix](injectivity-diameter-in-coordinates.md)
-- [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
+- [The injectivity diameter of a reduced period matrix](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md)
+- [The periodized Gaussian of a positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/periodized-gaussian.md)
 - [First minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md),
   for $\lambda_1(Y^{-1})$
 

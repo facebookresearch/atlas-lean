@@ -3,7 +3,7 @@
 Fix an integer $M\ge1$, positive haplotype fitnesses $w_g$ for
 $g\in\{AB,Ab,aB,ab\}$ and $r\in[0,1/2]$.
 The state space is the four-part compositions $n$ of $M$, with
-$x_g=n_g/M$. First use canonical [haploid selection](../../natural-selection-fisher-s-theorem-and-the-price/select.md)
+$x_g=n_g/M$. First use canonical [haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 to form $y_g=x_gw_g/\sum_hx_hw_h$. Then use canonical
 [recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 to form $p_{ab}=(1-r)y_{ab}+r(\sum_vy_{av})(\sum_uy_{ub})$.
@@ -22,7 +22,7 @@ to the full chain's history, has the canonical
 
 ## Depends on
 
-- [Haploid selection](../../natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 - [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 - [Neutral Wright–Fisher kernel](../../wright-fisher-markov-chain/wright-fisher.md)
 
@@ -35,7 +35,7 @@ Recombination preserves each allele marginal. Under equal fitnesses,
 $y=x$, so conditional on the complete past the next $A$ count is
 $\operatorname{Binomial}(M,n_A/M)$, and likewise for $B$.
 The two locus-count processes need not be independent of one another.
-The finite sampling kernel is built from [haploid selection](../../natural-selection-fisher-s-theorem-and-the-price/select.md) and
+The finite sampling kernel is built from [haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md) and
 [recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md), not from the different diploid
 viability-selection/meiosis recursion.
 
