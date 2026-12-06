@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua (with Codex assistance)
 module
 
+public import Mathlib.CategoryTheory.Whiskering
 public import MathlibExt.Algebra.Homology.Embedding.DownNatToInt
 public import MathlibExt.Algebra.Homology.Embedding.ExtendHomotopyCofiber
 
@@ -31,18 +32,22 @@ namespace HomologicalComplex.homotopyCofiber
 variable (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroObject C]
   [HasBinaryBiproducts C] [CategoryWithHomology C]
 
-local notation "hNat" => (fun j : ℕ ↦ ⟨j + 1, by simp⟩)
-local notation "hInt" => (fun j : ℤ ↦ ⟨j + 1, by simp⟩)
-local notation "e" => ComplexShape.embeddingDownNatToInt
+private theorem hNat : ∀ j : ℕ, ∃ i, (ComplexShape.down ℕ).Rel i j :=
+  fun j ↦ ⟨j + 1, by simp⟩
+
+private theorem hInt : ∀ j : ℤ, ∃ i, (ComplexShape.down ℤ).Rel i j :=
+  fun j ↦ ⟨j + 1, by simp⟩
+
+private abbrev e := ComplexShape.embeddingDownNatToInt
 
 /-- The cofiber-homology comparison for zero extension, natural in the arrow. -/
 noncomputable def integerHomologyComparison (n : ℕ) :
-    ((e.extendFunctor C).mapArrow ⋙ homotopyCofiberFunctor hInt) ⋙
+    (((e).extendFunctor C).mapArrow ⋙ homotopyCofiberFunctor hInt) ⋙
         homologyFunctor C (ComplexShape.down ℤ) (n : ℤ) ≅
       homotopyCofiberFunctor hNat ⋙ homologyFunctor C (ComplexShape.down ℕ) n :=
   isoWhiskerRight (extendNatIso e hNat hInt)
       (homologyFunctor C (ComplexShape.down ℤ) (n : ℤ)) ≪≫
-    Functor.associator (homotopyCofiberFunctor hNat) (e.extendFunctor C)
+    Functor.associator (homotopyCofiberFunctor hNat) ((e).extendFunctor C)
       (homologyFunctor C (ComplexShape.down ℤ) (n : ℤ)) ≪≫
     isoWhiskerLeft (homotopyCofiberFunctor hNat)
       (homologyFunctorExtendDownNatToIntIso (C := C) n)
@@ -63,7 +68,7 @@ theorem integerHomologyComparison_naturality (n : ℕ)
     {φ ψ : Arrow (ChainComplex C ℕ)} (a : φ ⟶ ψ) :
     homologyMap
         (mapArrowHom (extendMap φ.hom e) (extendMap ψ.hom e) hInt
-          ((e.extendFunctor C).mapArrow.map a)) (n : ℤ) ≫
+          (((e).extendFunctor C).mapArrow.map a)) (n : ℤ) ≫
         (integerHomologyComparison C n).hom.app ψ =
       (integerHomologyComparison C n).hom.app φ ≫
         homologyMap (mapArrowHom φ.hom ψ.hom hNat a) n := by
@@ -79,7 +84,7 @@ theorem integerHomologyComparison_inv_naturality (n : ℕ)
       (integerHomologyComparison C n).inv.app φ ≫
         homologyMap
           (mapArrowHom (extendMap φ.hom e) (extendMap ψ.hom e) hInt
-            ((e.extendFunctor C).mapArrow.map a)) (n : ℤ) := by
+            (((e).extendFunctor C).mapArrow.map a)) (n : ℤ) := by
   simpa only [Functor.comp_map, homotopyCofiberFunctor_map, homologyFunctor_map]
     using (integerHomologyComparison C n).inv.naturality a
 
