@@ -4,7 +4,9 @@ Let $N$ be a group, $Q$ a finite cyclic group and $\theta, \theta'\colon Q \to \
 
 The finiteness of $Q$ is needed: Milne records a counterexample with $N$ cyclic of order $25$ and $Q$ infinite cyclic.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Conjugate of a subgroup](../../permutation-groups/finite-permutation-groups/intersections-of-conjugate-soluble-subgroups/conjugate-subgroup.md), for conjugacy of the two images
 
@@ -14,7 +16,7 @@ The finiteness of $Q$ is needed: Milne records a counterexample with $N$ cyclic 
 - [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md), for $\operatorname{Aut}(N)$
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md), for the cyclic group $Q$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Compatible isomorphisms of the factors give an isomorphism of semidirect products](compatible-isomorphisms-of-factors-give-an-isomorphism-of-semidirect-products.md), applied with an automorphism $\alpha$ of $N$ conjugating a generator $\theta(a)$ to a generator $\theta'(a^i)$, $i$ prime to $|Q|$, and with $\beta(q) = q^i$
 
