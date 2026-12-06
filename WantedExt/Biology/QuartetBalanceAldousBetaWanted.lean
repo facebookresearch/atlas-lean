@@ -33,14 +33,12 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein (wasserstein)
 open scoped ENNReal
 
-/-- The centering constant `(3β + 6) / (7β + 18)` of the quartet index: for
-`β ≥ 0`, `𝔼 QIB(Tₙ) / C(n,4)` tends to this value under Aldous's
-beta-splitting model. Totalized by real division outside its source domain. -/
+/-- The centering constant `(3β + 6) / (7β + 18)` of the quartet index, with the convention
+`x / 0 = 0`. -/
 noncomputable def quartetCenter (β : ℝ) : ℝ := (3 * β + 6) / (7 * β + 18)
 
-/-- The fixed-point constant `(3β + 6) / (24 * (7β + 18))`, the limit of the
-centering per `n⁴`, appearing in the distributional fixed-point equation.
-Totalized by real division outside its source domain. -/
+/-- The fixed-point constant `(3β + 6) / (24 (7β + 18))` of the distributional fixed-point
+equation, with the convention `x / 0 = 0`. -/
 noncomputable def quartetFixedConst (β : ℝ) : ℝ :=
   (3 * β + 6) / (24 * (7 * β + 18))
 
@@ -52,9 +50,8 @@ noncomputable def centeredQuartet {Ω : Type*} (β : ℝ) (Q : ℕ → Ω → �
     (ω : Ω) : ℝ :=
   ((Q n ω : ℝ) - quartetCenter β * (n.choose 4 : ℝ)) / (n : ℝ) ^ 4
 
-/-- The law of the centered quartet index `Yₙ` under `P`, as a probability
-measure on `ℝ`. The map of a probability measure is a probability measure
-(`MeasureTheory.instIsProbabilityMeasureMap`). -/
+/-- The law of the centered quartet index `Yₙ` under the probability measure `P`, as a
+probability measure on `ℝ`. -/
 noncomputable def quartetLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (β : ℝ) (Q : ℕ → Ω → ℕ) (n : ℕ) :
     ProbabilityMeasure ℝ :=
