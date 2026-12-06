@@ -21,14 +21,12 @@ Binary, ternary and sparse secrets are used for efficiency in homomorphic encryp
 
 This page fixes notation; hardness results are separate pages. Their hypotheses differ from family to family: Micciancio's theorem for sign secrets needs $n+1\ge(k+1)(\log_2q+1)$ for an underlying standard LWE dimension $k$, and the sparse-secret theorem of Gupte, Vafa and Vaikuntanathan needs $h\log_2(n/h)$ to exceed $(\ell+1)\log_2q$ by $\omega(\log\lambda)$; Micciancio's theorem concerns full-weight sign secrets, and for $h=64$, $n=2^{14}$ the sparse-secret theorem's left side is $64\log_2256=512$, so it derives hardness only from standard LWE of dimension $\ell<512/\log_2q-1$. These are limits of the cited reductions, not hardness or easiness statements for such instances.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
 - [The centered binomial distribution](../module-lattice-encryption/centered-binomial-distribution.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
