@@ -28,6 +28,9 @@ public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityGcdLu
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
 public import MathlibExt.NumberTheory.Recurrences.LucasOddMultipleDivisibility
+public import MathlibExt.NumberTheory.Recurrences.LucasDiscriminantCoprimality
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUCompositeOfDiscrPos
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsStrongLucasPseudoprime
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -48,53 +51,6 @@ notions
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **When $p^{i+1}$ divides $U_{2n}$, for a prime power $p^i$ exactly dividing $P$.** Let $P$ and
-$Q$ be coprime integers with $Q \ne 0$, and let $U_n$ be the Lucas sequence $U(P, Q)$. Let $p$ be
-a prime and $i \ge 1$ such that $p^i \mid P$ and $p^{i+1} \nmid P$. Then for every positive
-integer $n$, $p^{i+1} \mid U_{2n}$ if and only if $p \mid n$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Lemma 2.6, first claim
-(`integers-2025-A107-lem-2-6`). -/
-public theorem_wanted prime_pow_succ_dvd_lucasU_two_mul_iff
-    (L : LucasSequenceParams) (hcop : Int.gcd L.p L.q = 1)
-    (p i : ℕ) (hp : p.Prime) (hi : 1 ≤ i)
-    (hpi : (p : ℤ) ^ i ∣ L.p) (hpi' : ¬ (p : ℤ) ^ (i + 1) ∣ L.p)
-    (n : ℕ) (hn : 0 < n) :
-    (p : ℤ) ^ (i + 1) ∣ lucasU L (2 * n) ↔ p ∣ n
-
-/-- **Parity of $U_m$ and $U_{2m}/P$ and their coprimality to $D$.** Let $P$ and $Q$ be coprime
-integers with $P \ne 0$ and $Q \ne 0$, let $U_n$ be the Lucas sequence $U(P, Q)$, and let
-$D = P^2 - 4Q$. Let $m$ be an odd natural number with $\gcd(m, PQD) = 1$, and with $3 \nmid m$ if
-$P$ and $Q$ are both odd. Then $U_m$ and $U_{2m}/P$ are odd, and each of them is coprime to $D$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Lemma 4.10 (`integers-2025-A107-lem-4-10`). -/
-public theorem_wanted odd_lucasU_coprime_discr
-    (L : LucasSequenceParams) (hcop : Int.gcd L.p L.q = 1) (hP : L.p ≠ 0)
-    (m : ℕ) (hm : Odd m) (hmc : Int.gcd m (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1)
-    (h3 : Odd L.p → Odd L.q → ¬ 3 ∣ m) :
-    Odd (lucasU L m) ∧ Odd (lucasU L (2 * m) / L.p) ∧
-      Int.gcd (lucasU L m) (L.p ^ 2 - 4 * L.q) = 1 ∧
-      Int.gcd (lucasU L (2 * m) / L.p) (L.p ^ 2 - 4 * L.q) = 1
-
-/-- **Composite terms of Lucas sequences with positive discriminant.** Let $U = U(P, Q)$ be the
-Lucas sequence with integer parameters $P \ne 0$ and $Q \ne 0$ such that $\gcd(P, Q) = 1$ and
-$D = P^2 - 4Q > 0$, and let $m \ge 5$ be an odd integer. If $m$ is not prime, then $U_m$ is
-composite; and $U_{2m}/P$ is always composite. Here an integer $N$ is composite when $|N| > 1$
-and $|N|$ is not prime.
-
-Since $D > 0$, the conditions $P \ne 0$ and $Q \ne 0$ say that $U$ is nondegenerate. The quotient
-$U_{2m}/P$ is an integer because $P \mid U_{2m}$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Corollary 4.2 (`integers-2025-A107-cor-4-2`). -/
-public theorem_wanted lucasU_composite_of_discr_pos
-    (L : LucasSequenceParams) (hcop : Int.gcd L.p L.q = 1) (hP : L.p ≠ 0)
-    (hD : 0 < L.p ^ 2 - 4 * L.q) (m : ℕ) (hm5 : 5 ≤ m) (hm : Odd m) :
-    (¬ m.Prime → 1 < (lucasU L m).natAbs ∧ ¬ (lucasU L m).natAbs.Prime) ∧
-      (1 < (lucasU L (2 * m) / L.p).natAbs ∧ ¬ (lucasU L (2 * m) / L.p).natAbs.Prime)
 
 /-- **Pseudoprime candidates from a Lucas sequence.** Let $U = U(P, Q)$ be the Lucas sequence with
 integer parameters $P \ne 0$ and $Q \ne 0$ such that $\gcd(P, Q) = 1$ and $D = P^2 - 4Q > 0$.
@@ -354,19 +310,6 @@ public theorem_wanted isSuperPseudoprime_of_lucasRankOfAppearance_eq
         lucasRankOfAppearance L p = lucasRankOfAppearance L q) :
     IsSuperPseudoprime L (IsStrongLucasPseudoprime L) N ∧
       (L.q = 1 ∨ L.q = -1 → IsSuperPseudoprime L (IsLucasFrobeniusPseudoprime L) N)
-
-/-- **From strong Lucas to Frobenius pseudoprimes when Q = ±1.** Let $P$ and $Q$ be integers
-forming a nondegenerate Lucas pair with $Q = 1$ or $Q = -1$, and let $D = P^2 - 4Q$. If $N$ is a
-strong Lucas pseudoprime with parameters $P, Q$ and $\gcd(N, PD) = 1$, then $N$ is a Frobenius
-pseudoprime with parameters $P, Q$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 3.19 (`integers-2025-A107-thm-3-19`). -/
-public theorem_wanted isLucasFrobeniusPseudoprime_of_isStrongLucasPseudoprime
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
-    (N : ℕ)
-    (hcop : Int.gcd N (L.p * (L.p ^ 2 - 4 * L.q)) = 1) (h : IsStrongLucasPseudoprime L N) :
-    IsLucasFrobeniusPseudoprime L N
 
 /-- **Carmichael's primitive divisor theorem.** Let $P$ and $Q$ be coprime integers forming a
 nondegenerate Lucas pair with discriminant $D = P^2 - 4Q > 0$, and let $(U_n)$ be the Lucas
