@@ -24,7 +24,7 @@ Parameters are fitted by alternating maximization: with $U$ fixed, $(V, \tau)$ s
 
 The coupling $\operatorname{logit}(p) = -\tau \ln\lambda$ links the two natural parameters of the mixture (the log Poisson mean and the logit of the zero probability) linearly, motivated by fitting a zero-inflated negative binomial law to each taxon in oral microbiome data and observing a logistic decrease of the zero probability in $\ln\lambda$. Unlike factor analysis of log-transformed compositions, the model uses raw counts with library size as an offset, so no pseudocounts or rarefying are needed. With $U$ fixed, the conditional problem for each taxon is a zero-inflated Poisson regression in which the linear predictor is the log of the Poisson-component rate, $\ln \lambda_i = X_i^\top \beta$, with offset $\ln N_i$ and $\operatorname{logit}(p_i) = -\tau \ln \lambda_i$; it is not the log of the observed mean, since $\mathbb E(Y_i / N_i \mid X_i) = (1 - p_i)\lambda_i$ (for $\lambda_i = 1$ the observed mean is $1/2$, while $X_i^\top\beta = 0$). The problem is solved by EM with the latent indicator of a structural zero. In simulations ZIPFA had lower or comparable $L_2$ loss than Poisson SVD with offsets and a zero-inflated quasi-Poisson factor model, and converged in settings where the latter often failed; the fitted scores then serve as low-dimensional covariates for association with clinical outcomes.
 
-## Depends on
+Statement prerequisites:
 
 - [Poisson law as a probability measure](../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md)
 
