@@ -1,0 +1,119 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# Tests for shared random-walk definitions
+
+Focused checks for `pairStepLaw`, `walkMatrix`, and `walkDistToUniform`.
+-/
+
+module
+
+import MathlibExt.Probability.SymmetricGroupRandomWalkShared
+import Mathlib.Data.Fintype.Perm
+
+namespace MathlibExtTest.SymmetricGroupRandomWalkShared
+
+open MathlibExt.Probability.SymmetricGroupRandomWalkShared
+open MathlibExt.Probability.MarkovMixing
+
+/-- At `n = 0` there are no pairs, so `pairStepLaw` is identically zero. -/
+private theorem test_pair_zero (f : Fin 0 × Fin 0 → Equiv.Perm (Fin 0))
+    (σ : Equiv.Perm (Fin 0)) : pairStepLaw f σ = 0 := by
+  have hempty : (Finset.univ : Finset (Fin 0 × Fin 0)) = ∅ := by simp
+  unfold pairStepLaw
+  rw [hempty]
+  simp
+
+#print axioms test_pair_zero
+
+/-- Swap map on two positions: identity mass is one half. -/
+private theorem test_pair_two_id :
+    pairStepLaw (fun ij : Fin 2 × Fin 2 => Equiv.swap ij.1 ij.2) 1 = 1 / 2 := by
+  have hcard :
+      (Finset.univ.filter
+        (fun ij : Fin 2 × Fin 2 => Equiv.swap ij.1 ij.2 = 1)).card = 2 := by
+    decide
+  unfold pairStepLaw
+  simp only [hcard]
+  norm_num
+
+#print axioms test_pair_two_id
+
+/-- Swap map on two positions: swap mass is one half. -/
+private theorem test_pair_two_swap :
+    pairStepLaw (fun ij : Fin 2 × Fin 2 => Equiv.swap ij.1 ij.2)
+      (Equiv.swap (0 : Fin 2) 1) = 1 / 2 := by
+  have hcard :
+      (Finset.univ.filter
+        (fun ij : Fin 2 × Fin 2 =>
+          Equiv.swap ij.1 ij.2 = Equiv.swap (0 : Fin 2) 1)).card = 2 := by
+    decide
+  unfold pairStepLaw
+  simp only [hcard]
+  norm_num
+
+#print axioms test_pair_two_swap
+
+/-- `walkMatrix` uses `x⁻¹ * y` for general inputs. -/
+private theorem test_walk_rfl {G : Type*} [Group G] (μ : G → ℝ) (x y : G) :
+    walkMatrix μ x y = μ (x⁻¹ * y) := rfl
+
+#print axioms test_walk_rfl
+
+/-- Concrete noncommuting current and destination states: point mass at
+`x⁻¹ * y` gives one, so the left-inverse convention is exercised away from
+the identity destination. -/
+private theorem test_walk_noncomm :
+    walkMatrix
+      (fun σ : Equiv.Perm (Fin 3) =>
+        if σ = Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2 then
+          (1 : ℝ) else 0)
+      (Equiv.swap (0 : Fin 3) 1) (Equiv.swap (1 : Fin 3) 2) = 1 := by
+  have h : (Equiv.swap (0 : Fin 3) 1)⁻¹ * Equiv.swap (1 : Fin 3) 2 =
+      Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2 := by
+    decide
+  unfold walkMatrix
+  rw [h]
+  simp
+
+#print axioms test_walk_noncomm
+
+/-- At zero steps the walk is the identity row, for any step law. -/
+private theorem test_dist_zero_generic {G : Type*} [Group G] [Fintype G]
+    [DecidableEq G] (μ : G → ℝ) :
+    walkDistToUniform μ 0 =
+      tvDist (fun y => (1 : Matrix G G ℝ) 1 y)
+        (fun _ => 1 / (Fintype.card G : ℝ)) := by
+  unfold walkDistToUniform
+  rw [pow_zero]
+
+#print axioms test_dist_zero_generic
+
+/-- Zero-step distance from uniform on a two-element group is one half. -/
+private theorem test_dist_zero_two (μ : Equiv.Perm (Fin 2) → ℝ) :
+    walkDistToUniform μ 0 = 1 / 2 := by
+  have hcard : Fintype.card (Equiv.Perm (Fin 2)) = 2 := by decide
+  have huniv :
+      (Finset.univ : Finset (Equiv.Perm (Fin 2))) =
+        {1, Equiv.swap (0 : Fin 2) 1} := by
+    decide
+  have hne : (1 : Equiv.Perm (Fin 2)) ≠ Equiv.swap (0 : Fin 2) 1 := by decide
+  have hcardR : (Fintype.card (Equiv.Perm (Fin 2)) : ℝ) = (2 : ℝ) := by
+    simp [hcard]
+  unfold walkDistToUniform tvDist
+  simp only [pow_zero, hcardR]
+  rw [huniv]
+  rw [Finset.sum_insert (by decide)]
+  rw [Finset.sum_singleton]
+  simp [hne]
+  norm_num
+
+#print axioms test_dist_zero_two
+
+end MathlibExtTest.SymmetricGroupRandomWalkShared
