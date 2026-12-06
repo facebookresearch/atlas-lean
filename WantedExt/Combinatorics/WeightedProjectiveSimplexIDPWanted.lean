@@ -28,6 +28,7 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedI
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPEighthThreeSupportedFamilyIsNotIdp
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -38,9 +39,12 @@ simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
 `two_supported_idp_reflexive_iff_necessary` is proved in
 `MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`,
 `idp_reflexive_floor_characterization` in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization`, and
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization`,
 `almostIDP_hilbertBasis` in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`.
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`, where
+`IsConeLatticePoint`, `IsHilbertBasisElement` and `hilbertBasis` are defined, and
+`almostIDP_exactly_two_height_two` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`.
 IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
 the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
@@ -236,19 +240,6 @@ public theorem_wanted stabilization_eventually_not_unimodal_coefficients_one_or_
       ∀ k : ℕ, k ≤ (hStarFormula (reflexiveStabilizationAt q m)).natDegree →
         (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 1 ∨
           (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 2
-
-/-- **Exactly two Hilbert basis elements of height two.** Let $n \ge 2$ and let
-$q(n) = (1^{2n-1}, 3n, 10n, 15n)$, that is, $2n - 1$ ones followed by $3n$, $10n$, $15n$. Write the
-elements of the Hilbert basis of the cone over the weighted projective simplex $\Delta_{(1,q(n))}$
-as pairs $(k, w)$ with height $k \in \mathbb{N}$ and $w \in \mathbb{Z}^{2n+2}$. Exactly two elements
-of this Hilbert basis have height $k > 1$, and every element of height $k > 1$ has height $k = 2$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public theorem_wanted almostIDP_exactly_two_height_two (n : ℕ) (hn : 2 ≤ n) :
-    Set.ncard {a ∈ hilbertBasis (weightedSimplex (almostIDPWeights n)) | 1 < a.1} = 2 ∧
-    ∀ a ∈ hilbertBasis (weightedSimplex (almostIDPWeights n)), 1 < a.1 → a.1 = 2
 
 /-- **The $h^*$-polynomial of $\Delta_{(1,q(n))}$ factors.** Let $n \ge 2$, let
 $q(n) = (1^{2n-1}, 3n, 10n, 15n)$, that is, $2n - 1$ ones followed by $3n$, $10n$, $15n$, and let
