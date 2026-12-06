@@ -143,7 +143,7 @@ Here the line integral is `(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, and `≤
 
 Source: recomputed; it is Oesterlé's Proposition 1 c), J. Oesterlé, *Nombres de classes des corps
 quadratiques imaginaires*, Séminaire Bourbaki exposé 631, Astérisque 121–122 (1985), 309–323,
-§3.4, Proposition 1 and its proof (p. 318). -/
+§3.4, Proposition 1 c) (p. 317) and its proof (p. 318). -/
 theorem oesterle_jThree_le (h : ℕ) {d M : ℝ} (hd : 0 < d) (hM : 0 < M) {σ : ℝ} (hσ : 1 < σ) :
     Real.pi ^ 2 / 4 * (h : ℂ) ^ 2 / (√d : ℝ) * ((1 / (2 * Real.pi)) • ∫ t : ℝ,
         (2 : ℂ) ^ (2 * ((σ : ℂ) + t * I)) *
