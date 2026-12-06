@@ -63,14 +63,17 @@ open MeasureTheory ProbabilityTheory Finset Filter Topology
 /-! ### The deterministic SEIR recursion -/
 
 /-- One step of the deterministic discrete-time SEIR recursion with infection
-rate `α`, incubation rate `σ` and recovery rate `γ`, on `(s, e, i, r)`. -/
+rate `α`, incubation rate `σ` and recovery rate `γ`: it sends `(s, e, i, r)` to
+`(s - α s i, e + α s i - σ e, i + σ e - γ i, r + γ i)`. -/
 noncomputable def seirStep (α σ γ : ℝ) (v : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
   (v.1 - α * v.1 * v.2.2.1,
     v.2.1 + α * v.1 * v.2.2.1 - σ * v.2.1,
     v.2.2.1 + σ * v.2.1 - γ * v.2.2.1,
     v.2.2.2 + γ * v.2.2.1)
 
-/-- The deterministic discrete-time SEIR recursion from `(1 - ε, 0, ε, 0)`. -/
+/-- The deterministic discrete-time SEIR recursion from `(1 - ε, 0, ε, 0)`: the sequence
+`v₀ = (1 - ε, 0, ε, 0)`, `v_{t+1} = (s - α s i, e + α s i - σ e, i + σ e - γ i, r + γ i)` for
+`v_t = (s, e, i, r)`. -/
 noncomputable def seirDet (α σ γ ε : ℝ) : ℕ → ℝ × ℝ × ℝ × ℝ
   | 0 => (1 - ε, 0, ε, 0)
   | t + 1 => seirStep α σ γ (seirDet α σ γ ε t)
@@ -107,9 +110,9 @@ noncomputable def stepState {N : ℕ} (γ : ℝ) (X : Fin N → ℝ) (zt : Fin N
 
 /-! ### The driving noise -/
 
-/-- Index type for the driving noise: personal reproduction numbers (`rep`),
-the initial permutation (`init`), the daily draw permutations (`perm`), and
-the exposed-to-infected (`exp`) and infected-to-recovered (`rcv`) coins. -/
+/-- The index set of the driving noise: one reproduction number per agent, the initial
+permutation, one draw permutation per day, and one exposure coin and one recovery coin per
+agent and day. -/
 inductive NoiseIdx (N T : ℕ) where
   | rep : Fin N → NoiseIdx N T
   | init : NoiseIdx N T
@@ -117,7 +120,9 @@ inductive NoiseIdx (N T : ℕ) where
   | exp : Fin N → Fin T → NoiseIdx N T
   | rcv : Fin N → Fin T → NoiseIdx N T
 
-/-- Target type of each noise variable. -/
+/-- The value set of each noise variable: a real number for each reproduction number, a
+permutation of the agents for the initial draw and for each daily draw, and a Boolean for each
+exposure coin and each recovery coin. -/
 def NoiseTy (N T : ℕ) (i : NoiseIdx N T) : Type :=
   match i with
   | .rep _ => ℝ
@@ -144,7 +149,9 @@ def permMeasSpace {N : ℕ} : MeasurableSpace (Equiv.Perm (Fin N)) := ⊤
 
 attribute [local instance] permMeasSpace
 
-/-- Bundle the noise components into one indexed family. -/
+/-- The family that assigns to each index of the driving noise its noise variable: the
+reproduction numbers, the initial and daily permutations, and the exposure and recovery coins
+of each agent and day. -/
 def noiseFun {Ω : Type*} {N T : ℕ} (X : Fin N → Ω → ℝ)
     (π₀ : Ω → Equiv.Perm (Fin N)) (π : Fin T → Ω → Equiv.Perm (Fin N))
     (UE UI : Fin N → Fin T → Ω → Bool) :
