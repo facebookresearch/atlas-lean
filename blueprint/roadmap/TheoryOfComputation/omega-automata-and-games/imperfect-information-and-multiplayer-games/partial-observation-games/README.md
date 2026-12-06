@@ -9,3 +9,4 @@ In games on graphs where a player sees only an observation of the current state,
 - [Distributed synthesis in continuous time is undecidable](distributed-synthesis-in-continuous-time.md)
 - [Mean-payoff games with partial observation are undecidable](mean-payoff-games-with-partial-observation.md)
 - [Positive winning of safety games with pure strategies is undecidable under imperfect information](positive-winning-of-safety-games-with-pure-strat.md)
+- [Decidable architectures for asynchronous distributed controller synthesis](decidable-architectures-for-asynchronous-distributed-synthesis.md)
