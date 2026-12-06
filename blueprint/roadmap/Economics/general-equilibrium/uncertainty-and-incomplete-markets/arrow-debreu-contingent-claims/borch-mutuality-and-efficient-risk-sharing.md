@@ -2,7 +2,7 @@
 
 At every interior Pareto-optimal or complete-markets Arrow–Debreu allocation of a one-good expected-utility exchange economy with common beliefs, weighted marginal utilities are equalized across consumers in every state, and individual consumption depends on the state solely through aggregate endowment.
 
-Consider the one-period ($L = 1$ good per state, node set $S$, no date-0 good) variant of a [contingent-commodity exchange economy](date-event-tree-and-contingent-commodities.md) with finite state set $S$, common strictly positive state probabilities $\pi_s > 0$, and state-independent expected utilities $U_i(x_i) = \sum_{s \in S} \pi_s u_i(x_{i,s})$ where each $u_i : (0, \infty) \to \mathbb{R}$ is twice continuously differentiable with $u_i' > 0$ and $u_i'' < 0$. Let $\bar{\omega}_s = \sum_{i \in I} \omega_{i,s} > 0$ denote aggregate endowment in state $s$.
+Consider the one-period [contingent-commodity exchange economy](date-event-tree-and-contingent-commodities.md) with node set $\mathcal{N} = S$ (no date-0 good) and $L = 1$ good per state, with finite state set $S$, common strictly positive state probabilities $\pi_s > 0$, and state-independent expected utilities $U_i(x_i) = \sum_{s \in S} \pi_s u_i(x_{i,s})$ where each $u_i : [0, \infty) \to \mathbb{R}$ is continuous, and twice continuously differentiable on $(0, \infty)$ with $u_i' > 0$ and $u_i'' < 0$ there. Let $\bar{\omega}_s = \sum_{i \in I} \omega_{i,s} > 0$ denote aggregate endowment in state $s$.
 
 **Theorem (Borch 1962; Wilson 1968).** At every interior [Pareto-efficient](../../first-welfare-theorem/is-pareto-efficient.md) allocation $x^* \gg 0$ (and in particular at every interior [Arrow–Debreu contingent-claims equilibrium](arrow-debreu-contingent-claims-equilibrium.md)):
 

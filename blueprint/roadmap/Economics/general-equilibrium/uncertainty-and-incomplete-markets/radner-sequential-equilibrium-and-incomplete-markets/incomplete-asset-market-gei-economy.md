@@ -2,7 +2,7 @@
 
 A two-period General Equilibrium with Incomplete markets (GEI) economy augments date-0 and state-contingent date-1 spot commodity markets with $J \le |S|$ financial assets whose payoffs may span only a proper subspace of state-contingent wealth transfers.
 
-Let $(I, L, S, (X_i, U_i, \omega_i)_{i \in I})$ be a [date-event contingent-commodity exchange economy](../arrow-debreu-contingent-claims/date-event-tree-and-contingent-commodities.md) with $|S| \ge 2$ date-1 states and $L \ge 1$ spot commodities per state. Add $J$ assets with $1 \le J \le |S|$:
+Let $(I, L, S, (X_i, U_i, \omega_i)_{i \in I})$ be a [date-event contingent-commodity exchange economy](../arrow-debreu-contingent-claims/date-event-tree-and-contingent-commodities.md) with node set $\{0\} \cup S$, $|S| \ge 2$ date-1 states and $L \ge 1$ spot commodities per state. Add $J$ assets with $1 \le J \le |S|$:
 
 - **Numeraire assets:** each asset $j \in \{1, \dots, J\}$ delivers $A_{s,j} \in \mathbb{R}$ units of good $1$ in state $s$, giving state-value payoff $V_{s,j}(p_1) = p_{s,1} A_{s,j}$.
 - **General real assets:** each asset $j$ delivers a physical bundle $A_{s,j} \in \mathbb{R}^L$ in state $s$, giving state-value payoff $V_{s,j}(p_1) = p_s \cdot A_{s,j}$ at date-1 spot prices $p_1 = (p_s)_{s \in S}$ where each $p_s \in \mathbb{R}_+^L \setminus \{0\}$.
