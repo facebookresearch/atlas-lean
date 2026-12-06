@@ -63,12 +63,9 @@ The general phenomenon of a jointly integrable payment with a nonintegrable slic
 tests of `AnonymousPricingOptimalBound` and `VirtualSurplusBound`; here the joint payment is not
 integrable either.
 
-The equal-revenue law `pareto` and its no-finite-mean lemma `not_integrable_id_pareto` are reused,
-with `import all`, from the test module of `VirtualRevenueBound`, where they are already proved.
-Mathlib's `ProbabilityTheory.paretoMeasure 1 1` is the same law, but Mathlib proves nothing about
-its mean. Using it would need a second, independent proof that the mean is infinite and that the
-law lives on `[0, ∞)`. The reuse stays inside this test module: its declarations are private and
-nothing imports it.
+The equal-revenue law `pareto` and its existing nonintegrability fact `not_integrable_id_pareto`
+are reused, with `import all`, from the test module of `VirtualRevenueBound`. The reuse stays
+inside this test module.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.CourseUnit1Incentives
@@ -242,7 +239,8 @@ theorem interimAlloc_table {θ : ℝ} (h0 : 0 < θ) (h1 : θ ≤ 1) (s : ℝ) :
   simp only [not_le.2 h0, h1, ↓reduceIte]
   split_ifs <;> norm_num
 
-/-- **Bidder `0`'s interim payment**: `1/4` for a report at least `θ`, `0` below. -/
+/-- **Bidder `0`'s interim payment**, for a threshold `0 < θ ≤ 1`: `1/4` for a report at least
+`θ`, `0` below. -/
 theorem interimPayment_table {θ : ℝ} (h0 : 0 < θ) (h1 : θ ≤ 1) (s : ℝ) :
     interimPayment bits (table θ).pay 0 s = if θ ≤ s then 1 / 4 else 0 := by
   have : (fun t : Fin 2 → ℝ => (table θ).pay (Function.update t 0 s) 0) =
@@ -252,6 +250,19 @@ theorem interimPayment_table {θ : ℝ} (h0 : 0 < θ) (h1 : θ ≤ 1) (s : ℝ) 
   unfold t0
   simp only [not_le.2 h0, h1, ↓reduceIte]
   split_ifs <;> norm_num
+
+/-- The threshold condition `θ ≤ 1` is needed for the payment formula. With `θ = 2`, a report `2`
+is at least the threshold, but both fair bits of the other bidder are below it, so bidder `0`
+always pays `1/2`: the interim payment is `1/2`, not `1/4`. -/
+example : interimPayment bits (table 2).pay 0 2 = 1 / 2 ∧
+    interimPayment bits (table 2).pay 0 2 ≠ 1 / 4 := by
+  have : (fun t : Fin 2 → ℝ => (table 2).pay (Function.update t 0 2) 0) =
+      fun t => t0 2 2 (t 1) := by
+    funext t; simp [table, Function.update]
+  have h : interimPayment bits (table 2).pay 0 2 = 1 / 2 := by
+    rw [interimPayment, this, integral_bits (measurable_t0 2 2)]
+    norm_num [t0]
+  exact ⟨h, by rw [h]; norm_num⟩
 
 /-- The worked interim pairs at the two types. -/
 example : interimAlloc bits (table 1).alloc 0 0 = 1 / 4 ∧
