@@ -38,6 +38,7 @@ Translates the second-law convexity postulate directly into universal sign and o
 ## Proof depends on
 
 - [Legendre-transform thermodynamic potentials: Helmholtz energy, enthalpy and Gibbs energy](legendre-thermodynamic-potentials-helmholtz-enthalpy-gibbs.md)
+- [Mayer heat-capacity difference and compressibility-ratio identities](mayer-heat-capacity-difference-and-compressibility-ratio.md)
 
 ## Expansion
 

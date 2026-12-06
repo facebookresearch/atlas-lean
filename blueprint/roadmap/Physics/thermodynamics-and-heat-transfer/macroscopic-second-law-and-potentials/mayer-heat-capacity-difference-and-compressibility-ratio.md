@@ -25,7 +25,6 @@ Exact thermodynamic identities linking thermal response ($C_P, C_V$) to mechanic
 ## Depends on
 
 - [Maxwell relations for a simple compressible thermodynamic system](maxwell-relations-from-thermodynamic-potentials.md)
-- [Convexity, concavity and thermodynamic stability inequalities](thermodynamic-potential-convexity-and-stability.md)
 - [Mayer's relation Cp − Cv = nR](../../../Chemistry/chemical-thermodynamics/first-law-of-thermodynamics-for-the-ideal-gas/heat-capacity-difference.md)
 
 ## Proof depends on
