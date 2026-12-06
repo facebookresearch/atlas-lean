@@ -1,3 +1,3 @@
 # Organic Subset
 
-The exact SMILES organic subset.
+The SMILES organic subset: the ten element symbols B, C, N, O, S, P, F, Cl, Br and I.
