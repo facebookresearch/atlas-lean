@@ -59,11 +59,17 @@
 /scripts/test_pack_pages_site.py                  @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal
 /scripts/pages_size.sh                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal
 #
-# CI: .github/, every script that main's required checks run, and the guidance
-# that steers agents and reviews, the worker's in .autoform/ included. This
-# section comes last, so that its owners apply to any of its paths that a line
-# above also matches.
+# CI: .github/, the toolchain pins at the root (lake-manifest.json,
+# lakefile.toml and lean-toolchain, and lakefile.lean, which Lake would read
+# instead of lakefile.toml), every script that main's required checks run, and
+# the guidance that steers agents and reviews, the worker's in .autoform/
+# included. This section comes last, so that its owners apply to any of its
+# paths that a line above also matches.
 /.github/                                         @akiezun @VivienCabannes @CharlesArnal
+/lake-manifest.json                               @akiezun @VivienCabannes @CharlesArnal
+/lakefile.lean                                    @akiezun @VivienCabannes @CharlesArnal
+/lakefile.toml                                    @akiezun @VivienCabannes @CharlesArnal
+/lean-toolchain                                   @akiezun @VivienCabannes @CharlesArnal
 /AGENTS.md                                        @akiezun @VivienCabannes @CharlesArnal
 /CLAUDE.md                                        @akiezun @VivienCabannes @CharlesArnal
 /CONTRIBUTING.md                                  @akiezun @VivienCabannes @CharlesArnal

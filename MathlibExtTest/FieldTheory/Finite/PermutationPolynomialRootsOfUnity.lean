@@ -14,8 +14,8 @@ import MathlibExt.FieldTheory.Finite.PermutationPolynomialRootsOfUnity
 /-!
 # Tests for the roots-of-unity criterion
 
-The binomial examples exercise the induced map on two roots. The power examples
-exercise coprimality and the zero-exponent boundary.
+The binomial examples exercise the induced map on two roots. The zero-exponent
+example exercises the coprimality boundary.
 -/
 
 section
@@ -66,8 +66,6 @@ example : (X ^ 5 : (ZMod 7)[X]).IsPermutationPolynomial :=
 example : ¬ (X ^ 2 : (ZMod 7)[X]).IsPermutationPolynomial := by
   rw [isPermutationPolynomial_X_pow_iff_coprime 2 (by decide), Nat.card_zmod]
   decide
-
-local instance : Fact (Nat.Prime 2) := ⟨by decide⟩
 
 /-- Over `ZMod 2`, `0` is coprime to `q - 1 = 1`, but `X ^ 0` is constant. -/
 example : Nat.Coprime 0 (Nat.card (ZMod 2) - 1) ∧

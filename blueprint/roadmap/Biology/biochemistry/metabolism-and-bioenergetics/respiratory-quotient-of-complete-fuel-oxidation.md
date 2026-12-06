@@ -11,7 +11,9 @@ balanced in C, H and O. Its *respiratory quotient* is the ratio $\mathrm{RQ}=y/x
 **Statement.**
 
 1. The balanced reaction is unique: $x=c+h/4-o/2$, $y=c$ and $z=h/2$. Hence
-$$\mathrm{RQ}=\frac{c}{c+h/4-o/2}=\frac{4c}{4c+h-2o}.$$
+
+    $$\mathrm{RQ}=\frac{c}{c+h/4-o/2}=\frac{4c}{4c+h-2o}.$$
+
 2. $\mathrm{RQ}=1$ exactly when $h=2o$, so every fuel of the form $\mathrm C_c(\mathrm H_2\mathrm O)_o$ has $\mathrm{RQ}=1$; $\mathrm{RQ}<1$ exactly when $h>2o$.
 3. Glucose, $\mathrm C_6\mathrm H_{12}\mathrm O_6$: $x=6$, $y=6$, $\mathrm{RQ}=1$.
 4. Palmitic acid, $\mathrm C_{16}\mathrm H_{32}\mathrm O_2$: $x=23$, $y=16$, $\mathrm{RQ}=16/23\approx0.696$.

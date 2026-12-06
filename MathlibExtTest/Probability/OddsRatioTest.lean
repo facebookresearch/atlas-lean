@@ -94,6 +94,9 @@ private noncomputable def opposite : Fin 2 → Fin 2 → ℝ :=
 private theorem opposite_pos (i j : Fin 2) : 0 < opposite i j := by
   fin_cases i <;> fin_cases j <;> norm_num [opposite]
 
+private theorem oddsRatio_opposite : oddsRatio opposite = 5 / 3 := by
+  norm_num [oddsRatio, opposite]
+
 example (w : Fin 2 → Fin 2 → ℝ) (hw : ∀ i j, 0 < w i j) :
     oddsRatio w ≤ oddsRatio (fun i j => w i j * opposite i j) := by
   apply le_selected_oddsRatio w opposite hw
@@ -109,6 +112,23 @@ example (w : Fin 2 → Fin 2 → ℝ) (hw : ∀ i j, 0 < w i j) :
   exact mul_le_mul_of_odds_le_of_sub_mul_sub_nonpos
     (p00 := 2 / 5) (p01 := 1 / 5) (p10 := 3 / 5) (p11 := 1 / 2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+example : oddsRatio opposite = 5 / 3 ∧ oddsRatio (normalizedCells opposite) = 5 / 3 :=
+  ⟨oddsRatio_opposite, (oddsRatio_normalizedCells opposite opposite_pos).trans oddsRatio_opposite⟩
+
+-- Rows (1, 2) and (3, 4) have total 10 and odds ratio 2/3, before and after normalization.
+private noncomputable def rowsTable : Fin 2 → Fin 2 → ℝ :=
+  ![![1, 2], ![3, 4]]
+
+private theorem rowsTable_pos (i j : Fin 2) : 0 < rowsTable i j := by
+  fin_cases i <;> fin_cases j <;> norm_num [rowsTable]
+
+private theorem oddsRatio_rowsTable : oddsRatio rowsTable = 2 / 3 := by
+  norm_num [oddsRatio, rowsTable]
+
+example : oddsRatio rowsTable = 2 / 3 ∧ oddsRatio (normalizedCells rowsTable) = 2 / 3 :=
+  ⟨oddsRatio_rowsTable,
+    (oddsRatio_normalizedCells rowsTable rowsTable_pos).trans oddsRatio_rowsTable⟩
 
 -- A zero denominator uses totalized real division.
 example : oddsRatio ![![1, 0], ![1, 1]] = 0 := by
