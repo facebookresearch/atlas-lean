@@ -37,18 +37,17 @@ If selection is also positive between the two MICs, the selective concentrations
 resistant MIC are exactly `(MSC, MIC_res)`, strictly containing `(MIC_susc, MIC_res)`; competition
 frequency increases throughout this extended window. No upper-interval monotonicity is assumed.
 
-The near-threshold affine clauses are elementary consequences of the affine model, not
-statements of the source, which defines the MSC as the `s = 0` intercept and remarks only that
-compensated strains would be selected at even lower concentrations. The approximation is
-quantified: error at most `ε` within any positive radius of MSC (restricted to the
-susceptible-MIC interval), with positive slope `β`, gives `|MSC - δ / β| ≤ ε / β`. In the
-exact affine specialization on that interval, `MSC = δ / β`. For another affine model with the same
-slope and smaller positive cost `δ'`, its zero `MSC'` equals `(δ' / δ) * MSC`, and is strictly
-smaller when the cost is strictly smaller.
+The source defines the MSC as the `s = 0` intercept and states qualitatively, in its Discussion,
+that lowering the cost lowers the MSC. The `δ / β` approximation and the proportional scaling below
+are elementary consequences of the affine model. The approximation is quantified: error at most `ε`
+within any positive radius of MSC (restricted to the susceptible-MIC interval), with positive slope
+`β`, gives `|MSC - δ / β| ≤ ε / β`. In the exact affine specialization on that interval,
+`MSC = δ / β`. For another affine model with the same slope and smaller positive cost `δ'`, its zero
+`MSC'` equals `(δ' / δ) * MSC`, and is strictly smaller when the cost is strictly smaller.
 
 Source: E. Gullberg, S. Cao, O. G. Berg, C. Ilbäck, L. Sandegren, D. Hughes and D. I. Andersson,
 *Selection of resistant bacteria at very low antibiotic concentrations*, PLoS Pathogens 7 (2011),
-e1002158, Results and Materials and Methods, "Competition experiments",
+e1002158, Results, Materials and Methods ("Competition experiments") and Discussion,
 https://doi.org/10.1371/journal.ppat.1002158. -/
 public theorem_wanted minimal_selective_concentration
     (s : ℝ → ℝ) (MIC_susc MIC_res δ : ℝ)

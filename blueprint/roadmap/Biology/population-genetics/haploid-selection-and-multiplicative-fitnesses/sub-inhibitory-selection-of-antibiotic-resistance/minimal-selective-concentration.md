@@ -8,7 +8,7 @@
 
 **Definition and proposition.** There is a unique $c^\ast \in (0, \mathrm{MIC}_{\mathrm{susc}})$ with $s(c^\ast) = 0$, the *minimal selective concentration* (MSC). For $0 \le c < \mathrm{MSC}$ the resistant strain declines in frequency, and for $\mathrm{MSC} < c \le \mathrm{MIC}_{\mathrm{susc}}$ it is enriched. Together with the source's experimental regime where the resistant strain also outcompetes the susceptible strain on $(\mathrm{MIC}_{\mathrm{susc}}, \mathrm{MIC}_{\mathrm{res}})$, this gives the selective window $(\mathrm{MSC}, \mathrm{MIC}_{\mathrm{res}})$, strictly containing the classical mutant selection window $(\mathrm{MIC}_{\mathrm{susc}}, \mathrm{MIC}_{\mathrm{res}})$.
 
-If near the threshold $s(c) \approx -\delta + \beta c$ with $\beta > 0$, then $\mathrm{MSC} \approx \delta/\beta$: lowering the cost $\delta$ (for example by compensatory mutation) lowers the MSC proportionally. These are elementary consequences of the affine model rather than results of the source, which defines the MSC as the $s = 0$ intercept and remarks only that compensated strains would be selected at even lower concentrations.
+If near the threshold $s(c) \approx -\delta + \beta c$ with $\beta > 0$, then $\mathrm{MSC} \approx \delta/\beta$: lowering the cost $\delta$ (for example by compensatory mutation) lowers the MSC proportionally. The source defines the MSC as the $s = 0$ intercept and states qualitatively that lowering the cost lowers the MSC (Discussion); the $\delta/\beta$ approximation and the proportional scaling are elementary consequences of the affine model.
 
 ## Expansion
 
@@ -20,4 +20,4 @@ Statement prerequisites:
 
 ## Sources
 
-- E. Gullberg, S. Cao, O. G. Berg, C. Ilbäck, L. Sandegren, D. Hughes and D. I. Andersson, *Selection of resistant bacteria at very low antibiotic concentrations*, PLoS Pathog. 7 (2011), e1002158. <https://doi.org/10.1371/journal.ppat.1002158> (PMCID: PMC3141051). Results; Materials and Methods, "Competition experiments".
+- E. Gullberg, S. Cao, O. G. Berg, C. Ilbäck, L. Sandegren, D. Hughes and D. I. Andersson, *Selection of resistant bacteria at very low antibiotic concentrations*, PLoS Pathog. 7 (2011), e1002158. <https://doi.org/10.1371/journal.ppat.1002158> (PMCID: PMC3141051). Results; Materials and Methods, "Competition experiments"; Discussion.
