@@ -27,8 +27,7 @@ open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal BigOperators
 
 /-- Mean fitness of a frequency vector `x` under the fitness function `f`:
-`∑ v, x v * f v`. For the quasispecies solution this equals the Perron
-eigenvalue `λ` of the `fM` matrix (see `quasispecies_excursion`). -/
+`∑ v, x v * f v`. -/
 def meanFitness (E : Type*) [Fintype E] (f x : E → ℝ) : ℝ :=
   ∑ v, x v * f v
 
@@ -43,7 +42,8 @@ def IsQuasispeciesStationary (E : Type*) [Fintype E] (f : E → ℝ) (M : Matrix
 `S i` is measurable for every `i`, and for every length `n` and path
 `p : Fin (n + 1) → E` the finite-dimensional probability is the product of the
 transition probabilities along `p` when `p` starts at `w`, and zero otherwise;
-for `n = 0` this says `S 0 = w` almost surely. -/
+for `n = 0` this says `μ(S 0 = w) = 1` (so `S 0 = w` almost surely when `E` is
+countable). -/
 def IsChainWithTransition (E : Type*) [DecidableEq E] [MeasurableSpace E]
     (M : Matrix E E ℝ) (Ω : Type*) [MeasurableSpace Ω] (S : ℕ → Ω → E)
     (μ : Measure Ω) (w : E) : Prop :=
@@ -84,10 +84,8 @@ noncomputable def excursionDenominator (E : Type*) (f : E → ℝ) (Ω : Type*)
 finite nonempty genotype space, `f : E → ℝ` a fitness function with `0 < f u`
 for all `u`, and `M` a stochastic mutation matrix with all entries positive
 (hypothesis (H)). Then there exists a unique stationary probability vector `x`
-of the quasispecies system — the normalized left Perron eigenvector of
-`fM = (f u * M u v)` — whose mean fitness is the Perron eigenvalue `λ`; and
-for the mutation chain `(Sₙ)` with transition matrix `M`, started at any
-`w ∈ E` with first return time `τ_w`, that solution is the expected
+of the quasispecies system; and for the mutation chain `(Sₙ)` with transition
+matrix `M`, started at any `w ∈ E` with first return time `τ_w`, that solution is the expected
 fitness-weighted occupation of each genotype during one excursion from `w`:
 `x u` is the ratio of the `E_w`-expectations of the weighted occupation sum
 at `u` and of the total weight, with `λ` the mean fitness of `x`.
@@ -95,7 +93,10 @@ Taking `w = u`, the numerator is `1`, giving
 `x w = 1 / E_w (∑_{n < τ_w} λ⁻ⁿ ∏_{k<n} f (S_k))`.
 Nonemptiness of `E` (needed for the existence conclusion) and stochasticity of
 `M` (the source's standing mutation-matrix condition, needed for `M` to be a
-transition matrix) are supplied alongside the page's hypotheses.
+transition matrix) are assumed. By the Perron–Frobenius theorem (Cerf–Dalmau,
+Section 3) this `x` is the normalized left Perron eigenvector of
+`fM = (f u * M u v)` and its mean fitness is the Perron eigenvalue; this statement
+does not include that.
 
 Source: Raphaël Cerf and Joseba Dalmau, "The quasispecies distribution",
 arXiv (2016), Sections 2–3 (quasispecies model, Perron–Frobenius) and
