@@ -1,5 +1,9 @@
 # Market Equilibria for Fair and Efficient Allocation
 
+- [Is Fractional Allocation](is-fractional-allocation.md)
+- [Is Complete Fractional Allocation](is-complete-fractional-allocation.md)
+- [Fractional Value](fractional-value.md)
+- [Is Fractionally Pareto Optimal](is-fractionally-pareto-optimal.md)
 - [Fractional Pareto optimality](fractional-pareto-optimality.md)
 - [Maximum bang-per-buck allocation supported by prices](maximum-bang-per-buck-allocation.md)
 - [First welfare theorem: price-supported allocations are fractionally Pareto optimal](first-welfare-theorem-mbb-fpo.md)
