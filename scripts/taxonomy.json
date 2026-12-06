@@ -2125,6 +2125,7 @@
   "WantedExt/Geometry/MilnorConjectureKirbyProblem515Wanted": {"to": "Geometry/riemannian-geometry", "title": "Curvature of Riemannian manifolds"},
   "WantedExt/Geometry/MirroredRoomIlluminationAMR38Problem0009Wanted": {"to": "Geometry/euclidean-geometry/polygons", "title": "Illumination of mirrored rooms"},
   "WantedExt/Geometry/MonochromaticRectanglesAllAreasErdosProblem189Wanted": {"to": "Geometry/discrete-geometry", "title": "Monochromatic rectangles of every area"},
+  "WantedExt/Geometry/NewtonGaussLineWanted": {"to": "Geometry/euclidean-geometry/polygons", "title": "Complete quadrilaterals"},
   "WantedExt/Geometry/ObtuseAngleAmongPointsErdosProblem224Wanted": {"to": "Geometry/discrete-geometry", "title": "Obtuse angles among points in high dimension"},
   "WantedExt/Geometry/OrdinaryLinesGrowthErdosProblem210Wanted": {"to": "Geometry/discrete-geometry", "title": "Growth of the number of ordinary lines"},
   "WantedExt/Geometry/PlaneSpanningTreePartitionOpenGardenProblem37086Wanted": {"to": "Geometry/discrete-geometry", "title": "Partitioning complete geometric graphs into plane trees"},
