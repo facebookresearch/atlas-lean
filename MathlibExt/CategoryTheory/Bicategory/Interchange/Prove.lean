@@ -845,7 +845,7 @@ def replay (C : Ctx) (start : Expr) (items₀ : Array Item) (steps : Array Step)
 
 /-! ### Interchange driver
 
-`runInterchange` is the meta-level driver that combines geodesic reduction,
+`runInterchange` is the meta-level driver that combines bounded recognized inverse-pair reduction,
 permutation search, and kernel-checked replay into a single tactic execution.
 
 * Coherence: all structural cells (associators, unitors) between layers are closed
