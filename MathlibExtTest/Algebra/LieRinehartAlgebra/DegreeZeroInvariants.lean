@@ -73,3 +73,103 @@ example : identify.symm invariantY = S.homologyπ (invariantCycle ℚ invariantY
   change Y = 1 at hv
   have he := congrArg (eval (fun _ : Fin 2 ↦ (0 : ℚ))) hv
   norm_num at he
+
+section CyclicTransport
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+private abbrev Coeff := ℚ × ℚ × ℚ
+
+@[simp] private lemma bracket_zero (x y : Coeff) : ⁅x, y⁆ = 0 := by
+  rw [LieRing.of_associative_ring_bracket, mul_comm x y, sub_self]
+
+local instance : LieRinehartRing Coeff Coeff where
+  lie_smul_eq_mul' := by intros; simp only [bracket_zero, mul_zero]
+  leibniz_mul_right' := by intros; simp only [bracket_zero, smul_zero, zero_mul, add_zero]
+  leibniz_smul_right' := by intros; simp only [bracket_zero, smul_zero, zero_smul, add_zero]
+
+local instance : LieRinehartAlgebra ℚ Coeff Coeff where
+  smul_lie := by intros; simp only [bracket_zero, smul_zero]
+  lie_smul := by intros; simp only [bracket_zero, smul_zero]
+
+private def rotateCoefficients : Coeff ≃ₐ[ℚ] Coeff where
+  toFun a := (a.2.2, a.1, a.2.1)
+  invFun a := (a.2.1, a.2.2, a.1)
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_mul' _ _ := rfl
+  map_add' _ _ := rfl
+  commutes' _ := rfl
+
+private def rotateLie : LieRinehartAlgebra.Equiv rotateCoefficients Coeff Coeff where
+  toLieEquiv :=
+    { rotateCoefficients.toLinearEquiv with
+      map_lie' := by
+        intros
+        simp only [bracket_zero]
+        rfl }
+  map_coeff_smul' a x := by
+    change rotateCoefficients (a * x) = rotateCoefficients a * rotateCoefficients x
+    exact map_mul _ _ _
+  map_anchor' := by intros; simp only [bracket_zero, map_zero]
+
+private abbrev Invariants := anchorInvariants ℚ (A := Coeff) (L := Coeff)
+
+private def invariant (a : Coeff) : Invariants :=
+  ⟨a, (mem_anchorInvariants ℚ (L := Coeff) a).2 (fun x ↦ bracket_zero x a)⟩
+
+private abbrev first : Invariants := invariant (1, 0, 0)
+private abbrev second : Invariants := invariant (0, 1, 0)
+private abbrev third : Invariants := invariant (0, 0, 1)
+private abbrev zeroComplex := zeroDegreeShortComplex ℚ (A := Coeff) (L := Coeff)
+private abbrev readInvariant := h0InvariantsEquiv ℚ (A := Coeff) (L := Coeff)
+
+private def classOf (a : Invariants) : lowDegreeH0 ℚ (A := Coeff) (L := Coeff) :=
+  zeroComplex.homologyπ (invariantCycle ℚ a)
+
+private lemma classOf_injective : Function.Injective classOf := by
+  intro a b h
+  have he := congrArg readInvariant h
+  change readInvariant (h0Class ℚ a) = readInvariant (h0Class ℚ b) at he
+  rw [h0InvariantsEquiv_h0Class, h0InvariantsEquiv_h0Class] at he
+  exact he
+
+-- The forward image is distinct from both the original and the inverse image.
+example : classOf first ≠ classOf second ∧ classOf second ≠ classOf third := by
+  constructor
+  · intro h
+    have he := congrArg (fun a : Invariants ↦ a.val.1) (classOf_injective h)
+    change (1 : ℚ) = 0 at he
+    exact one_ne_zero he
+  · intro h
+    have he := congrArg (fun a : Invariants ↦ a.val.2.1) (classOf_injective h)
+    change (1 : ℚ) = 0 at he
+    exact one_ne_zero he
+
+private abbrev transport := ShortComplex.homologyMap rotateLie.h0TransportShortComplex
+
+private lemma transport_class (a : Invariants) :
+    transport (classOf a) = classOf (rotateLie.anchorInvariantsEquiv a) :=
+  rotateLie.homologyMap_h0Class a
+
+example : transport (classOf first) = classOf second ∧
+    transport (classOf second) = classOf third := by
+  constructor
+  · rw [transport_class]
+    apply congrArg classOf
+    apply Subtype.ext
+    rw [rotateLie.anchorInvariantsEquiv_val]
+    rfl
+  · rw [transport_class]
+    apply congrArg classOf
+    apply Subtype.ext
+    rw [rotateLie.anchorInvariantsEquiv_val]
+    rfl
+
+example : (readInvariant (transport (classOf first))).val = ((0, 1, 0) : Coeff) := by
+  rw [rotateLie.h0InvariantsEquiv_homologyMap]
+  change (rotateLie.anchorInvariantsEquiv (readInvariant (h0Class ℚ first))).val = _
+  rw [h0InvariantsEquiv_h0Class, rotateLie.anchorInvariantsEquiv_val]
+  rfl
+
+end CyclicTransport
