@@ -6,7 +6,9 @@ $$\operatorname{rank}\big(P_i\,[x_1, \dots, x_i]\big) = i \qquad (i = 1, \dots, 
 
 and let $X_k$ be obtained by orthonormalizing the columns of $A^k X_0$ by Gram–Schmidt. Then for each $i$ the $i$-th column of $X_k$ converges essentially to $q_i$: there are unimodular scalars $e^{i\theta_k}$ with $e^{i\theta_k} X_k e_i \to q_i$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Spectral projectors of a square matrix](spectral-projectors.md)
 - [Schur decomposition](../../../LinearAlgebra/matrix-decompositions/schur-decomposition/exists-unitary-group-is-upper-triangular.md)
