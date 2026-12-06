@@ -93902,6 +93902,7 @@
 "MathlibExt.GameTheory.BlackwellApproachability.succ_smul_average": "6af6ffcdd6304c7b",
 "MathlibExt.GameTheory.BlackwellApproachability.sum_range_strategyPayoffs": "7b54074a0d5aa0db",
 "MathlibExt.GameTheory.BlackwellApproachabilityWanted.blackwell_approachability": "fa39ce7e1a8d733f",
+"MathlibExt.GameTheory.BlackwellApproachabilityWanted.blackwell_characterization": "6191c9d8da09f864",
 "MathlibExt.GameTheory.BlackwellApproachabilityWanted.historySigma": "ff8ea618302070a6",
 "MathlibExt.GameTheory.BlackwellApproachabilityWanted.historySigma_le": "f59da91b397667f0",
 "MathlibExt.GameTheory.BlackwellApproachabilityWanted.historySigma_mono": "2f840eb9f73b1738",
