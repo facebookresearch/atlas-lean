@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Languages.LambdaCalculus.References.Syntax
 public import Mathlib.Data.Nat.Notation
 
 /-!
@@ -81,44 +82,51 @@ inductive Kind : Type where
 
 end
 
-/-- Lift a renaming of indices under one binder. -/
-def liftRen (ρ : ℕ → ℕ) : ℕ → ℕ
-  | 0 => 0
-  | n + 1 => ρ n + 1
-
 mutual
 
-/-- Rename the free variables of a type. -/
+/-- Rename the free variables of a type by a renaming $\rho : \mathbb{N} \to \mathbb{N}$: each
+free index $n$ becomes $\rho(n)$, and under the binders of $\forall X{:}K.\,A$ and
+$\lambda X{:}K.\,A$ the body $A$ is renamed by the lift of $\rho$, which sends $0$ to $0$ and
+$n + 1$ to $\rho(n) + 1$. -/
 def Ty.rename (ρ : ℕ → ℕ) : Ty → Ty
   | .var n => .var (ρ n)
   | .top => .top
   | .bot => .bot
   | .arr A B => .arr (A.rename ρ) (B.rename ρ)
-  | .all K A => .all (K.rename ρ) (A.rename (liftRen ρ))
-  | .lam K A => .lam (K.rename ρ) (A.rename (liftRen ρ))
+  | .all K A => .all (K.rename ρ) (A.rename (References.Term.liftRen ρ))
+  | .lam K A => .lam (K.rename ρ) (A.rename (References.Term.liftRen ρ))
   | .app A B => .app (A.rename ρ) (B.rename ρ)
 
-/-- Rename the free variables of a kind. -/
+/-- Rename the free variables of a kind by a renaming $\rho : \mathbb{N} \to \mathbb{N}$: both
+bounds of an interval kind $A..B$ are renamed by $\rho$, and in a dependent arrow kind
+$(X{:}J) \to K$ the domain $J$ is renamed by $\rho$ and $K$ by the lift of $\rho$, which sends
+$0$ to $0$ and $n + 1$ to $\rho(n) + 1$. -/
 def Kind.rename (ρ : ℕ → ℕ) : Kind → Kind
   | .intv A B => .intv (A.rename ρ) (B.rename ρ)
-  | .darr J K => .darr (J.rename ρ) (K.rename (liftRen ρ))
+  | .darr J K => .darr (J.rename ρ) (K.rename (References.Term.liftRen ρ))
 
 end
 
-/-- Weaken a type by one binding. -/
+/-- Weaken a type by one binding: $A$ with every free index $n$ replaced by $n + 1$, the renaming
+of $A$ by $n \mapsto n + 1$. -/
 def Ty.shift (A : Ty) : Ty := A.rename Nat.succ
 
-/-- Weaken a kind by one binding. -/
+/-- Weaken a kind by one binding: $K$ with every free index $n$ replaced by $n + 1$, the renaming
+of $K$ by $n \mapsto n + 1$. -/
 def Kind.shift (K : Kind) : Kind := K.rename Nat.succ
 
-/-- Lift a substitution of types for indices under one binder. -/
+/-- Lift a substitution $\sigma$ of types for indices under one binder: the lift keeps index $0$ and
+sends $n + 1$ to $\sigma(n)$ weakened by one binding. -/
 def liftSub (σ : ℕ → Ty) : ℕ → Ty
   | 0 => .var 0
   | n + 1 => (σ n).shift
 
 mutual
 
-/-- Capture-avoiding simultaneous substitution in a type. -/
+/-- Capture-avoiding simultaneous substitution in a type: each free index $n$ becomes the type
+$\sigma(n)$, and under the binders of $\forall X{:}K.\,A$ and $\lambda X{:}K.\,A$ the body $A$ is
+substituted by the lift of $\sigma$, which keeps index $0$ and sends $n + 1$ to $\sigma(n)$
+weakened by one binding. -/
 def Ty.subst (σ : ℕ → Ty) : Ty → Ty
   | .var n => σ n
   | .top => .top
@@ -128,7 +136,9 @@ def Ty.subst (σ : ℕ → Ty) : Ty → Ty
   | .lam K A => .lam (K.subst σ) (A.subst (liftSub σ))
   | .app A B => .app (A.subst σ) (B.subst σ)
 
-/-- Capture-avoiding simultaneous substitution in a kind. -/
+/-- Capture-avoiding simultaneous substitution in a kind: both bounds of an interval kind $A..B$
+are substituted by $\sigma$, and in a dependent arrow kind $(X{:}J) \to K$ the domain $J$ is
+substituted by $\sigma$ and $K$ by the lift of $\sigma$. -/
 def Kind.subst (σ : ℕ → Ty) : Kind → Kind
   | .intv A B => .intv (A.subst σ) (B.subst σ)
   | .darr J K => .darr (J.subst σ) (K.subst (liftSub σ))
@@ -176,7 +186,8 @@ inductive Binding : Type where
   /-- A type variable binding $X{:}K$. -/
   | kd : Kind → Binding
 
-/-- Weaken a binding by one binding. -/
+/-- Weaken a binding by one binding: $x{:}A$ becomes $x{:}A'$ and $X{:}K$ becomes $X{:}K'$, where
+$A'$ and $K'$ are $A$ and $K$ with every free index $n$ replaced by $n + 1$. -/
 def Binding.shift : Binding → Binding
   | .tp A => .tp A.shift
   | .kd K => .kd K.shift
@@ -191,7 +202,11 @@ def Ctx.lookup : Ctx → ℕ → Option Binding
   | b :: _, 0 => some b.shift
   | _ :: Γ, n + 1 => (Ctx.lookup Γ n).map Binding.shift
 
-/-- The judgment forms of the declarative system of $F^\omega_{\cdot\cdot}$, as relations. -/
+/-- The judgment forms of the declarative system of $F^\omega_{\cdot\cdot}$, as relations: context
+formation $\Gamma\ \mathsf{ctx}$, kind formation $\Gamma \vdash K\ \mathsf{kd}$, kinding
+$\Gamma \vdash A : K$, subkinding $\Gamma \vdash J \le K$, kinded subtyping
+$\Gamma \vdash A \le B : K$, kind equality $\Gamma \vdash J = K$, type equality
+$\Gamma \vdash A = B : K$ and typing $\Gamma \vdash t : A$. -/
 structure Judgments where
   /-- Context formation $\Gamma\ \mathsf{ctx}$. -/
   ctxWf : Ctx → Prop
