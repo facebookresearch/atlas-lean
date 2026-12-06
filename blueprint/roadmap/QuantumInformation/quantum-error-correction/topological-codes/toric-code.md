@@ -11,7 +11,9 @@ $A_s$ and $B_p$ are its check operators. Each check operator acts on four nearby
 local syndrome measurement. Codes on other cellulated surfaces (surface codes) are defined in the same way, with the supports
 given by the cellular boundary matrices modulo $2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Pauli group on $n$ qubits](../stabilizer-formalism/pauli-group-on-n-qubits.md)
 
