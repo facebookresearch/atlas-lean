@@ -26,6 +26,7 @@ open Matrix Filter Topology
 open MathlibExt.Biology.Dynamics.AsymmetricESS (isMixed_single)
 open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted
 open WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted
+open Domains.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable
 
 namespace DomainsTest.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable
 
