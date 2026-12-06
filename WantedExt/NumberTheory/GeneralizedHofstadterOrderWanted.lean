@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.GeneralizedHofstadterGaloisInsertion
 public import MathlibExt.NumberTheory.GeneralizedHofstadterIterateCounts
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLSuccComparison
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt
+public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFLeSucc
 
 /-!
 # Pointwise order of generalized Hofstadter functions
@@ -33,6 +34,8 @@ proved in `MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic`. 
 `MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLSuccComparison`. The theorem
 `hofstadterF_iterate_eventually_lt_of_root_pow_lt` is proved in
 `MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt`.
+The theorem `hofstadterF_le_succ` is proved in
+`MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFLeSucc`.
 
 For `k ≥ 1`, `F_k(0) = 0` and `F_k(n) = n - F_k^k(n - 1)` (`hofstadterF`; exponents are
 iterates, written `f^[j]`). `F_2` is Hofstadter's `G` and `F_3` is `H`. The substitution
@@ -48,15 +51,6 @@ open Filter Topology
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Pointwise order of the generalized Hofstadter functions.** For every $k \ge 1$ and every
-natural number $n$, the generalized Hofstadter functions satisfy $F_k(n) \le F_{k+1}(n)$.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Theorem 1 (`jis-2026-26.3.3-thm-1`). -/
-public theorem_wanted hofstadterF_le_succ {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
-    hofstadterF k n ≤ hofstadterF (k + 1) n
 
 /-- **Limits of Hofstadter iterates and letter frequencies.** Let $k \ge 1$ and $j \ge 0$, let
 $\alpha > 0$ satisfy $\alpha^k + \alpha - 1 = 0$ and let $\beta > 0$ satisfy
