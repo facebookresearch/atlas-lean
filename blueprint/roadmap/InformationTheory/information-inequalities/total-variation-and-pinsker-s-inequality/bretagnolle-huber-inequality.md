@@ -8,12 +8,21 @@ P(A) + Q(\Omega \setminus A) \ge \tfrac12 \exp\big(-D(P \,\|\, Q)\big),
 $$
 
 where $D(P \,\|\, Q) \in [0, \infty]$ is the relative entropy of $P$ with respect to $Q$ and $\exp(-\infty) = 0$;
-both sides are real numbers in $[0, 2]$.
+both sides are real numbers in $[0, 2]$, and the inequality is stated in $[0, \infty]$.
+
+## Remarks
 
 The bound is trivial when $D(P \,\|\, Q) = \infty$, in particular when $P$ is not absolutely continuous with
 respect to $Q$. Applied to $Q$, $P$ and $\Omega \setminus A$, it gives the same lower bound with $D(Q \,\|\, P)$.
 In a test between $P$ and $Q$ that decides for $Q$ on $A$, the left side is the sum of the two error
 probabilities.
+
+*The textbook statement.* Lattimore and Szepesvári state: "Theorem 14.2 (Bretagnolle–Huber inequality). Let $P$ and
+$Q$ be probability measures on the same measurable space $(\Omega, \mathcal F)$, and let $A \in \mathcal F$ be an
+arbitrary event. Then, $P(A) + Q(A^c) \ge \frac12 \exp(-D(P, Q))$, (14.7) where $A^c = \Omega \setminus A$ is the
+complement of $A$." (p. 190), and add: "Note that if $P$ is not absolutely continuous with respect to $Q$, then
+$D(P, Q) = \infty$, and the result is vacuous." (p. 190). The statement above is (14.7), with $D(P \,\|\, Q)$ for their
+$D(P, Q)$, stated in $[0, \infty]$ with $\exp(-\infty) = 0$, which covers $D(P \,\|\, Q) = \infty$.
 
 ## Proof
 
@@ -113,41 +122,6 @@ $$
   \le 2 \, \big(P(A) + Q(\Omega \setminus A)\big).
 $$
 
-## Depends on
-
-- [Relative entropy of measures](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
-- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
-
-## Proof depends on
-
-- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Continuous maps are Borel measurable](../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)
-- [Monotonicity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md)
-- [Countable subadditivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
-- [σ-finite measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
-- [Lebesgue decomposition theorem](../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
-- [Integrating against a Radon–Nikodym derivative](../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md)
-- [Radon–Nikodym derivative as a ratio of densities](../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/rn-deriv-eq-div-rn-deriv-add.md)
-- [Monotonicity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
-- [Monotonicity of the integral almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md)
-- [Additivity of the integral when one function is measurable](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/lintegral-add-left.md)
-- [Integral of a constant on a set](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md)
-- [Integral of a nonnegative integrable function](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md)
-- [Hölder's inequality for functions with values in $[0, \infty]$](../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
-- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
-- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
-- [Homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
-- [Integral of a constant](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
-- [The sum of two integrable functions is integrable](../../../MeasureTheory/integration/integrability-of-sums-and-constant-multiples/integrable-add.md)
-- [Integrability of a constant left multiple](../../../MeasureTheory/integration/integrability-of-sums-and-constant-multiples/integrable-const-mul.md)
-- [Constant functions are integrable on a finite measure space](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integrable-const.md)
-- [Linear lower bound for the exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
-- [Lower Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
-- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-
 ## Informally uses
 
 - [Common part of two probability measures](exists-le-le-measure-univ-eq.md): the overlap
@@ -163,8 +137,8 @@ $$
 ## Sources
 
 - T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 (author copy,
-  <https://tor-lattimore.com/downloads/book/book.pdf>), Theorem 14.2 (Bretagnolle–Huber inequality) and its proof
-  at the end of Section 14.2, which the proof above follows, except that its last step integrates
+  <https://tor-lattimore.com/downloads/book/book.pdf>), Theorem 14.2 (Bretagnolle–Huber inequality, p. 190) and its
+  proof at the end of Section 14.2 (pp. 190–191), which the proof above follows, except that its last step integrates
   $e^y \ge 1 + y$ directly; Section 14.4 attributes the inequality to
   J. Bretagnolle and C. Huber, *Estimation des densités : risque minimax*, Z. Wahrscheinlichkeitstheorie verw.
   Gebiete 47 (1979), 119–137.

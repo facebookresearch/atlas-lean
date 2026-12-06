@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Enumerative.ConsecutiveBernoulliNumbers
 public import MathlibExt.Combinatorics.Enumerative.QFallingFactorialSums
 public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeSymbolicRecurrence
 public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsExtendedCarlitzBetaEqTsum
+public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsTendstoQInterpolantDivQBracket
 
 namespace MetaMathlibExt
 
@@ -41,26 +42,6 @@ public theorem_wanted tendsto_tsum_qBracket_bernoulli (r n : ℕ) (hr : 0 < r) (
     Tendsto (fun q : ℝ => ∑' k : ℕ,
         ((r : ℝ) * q ^ (r * k) - ((n : ℝ) + r) * q ^ ((r + 1) * k)) * qBracket q k ^ (n - 1))
       (𝓝[<] 1) (𝓝 (bernoulli n : ℝ))
-
-/-- **Limit of the $q$-power-sum interpolant at $0$: first closed form.** Let $q > 0$ with
-$q \ne 1$, let $r \ge 1$ and $k \ge 0$ be integers, and for real $x$ write
-$[x] = (q^x - 1)/(q - 1)$, $[x]_m = [x][x-1]\cdots[x-m+1]$ (with $[x]_0 = 1$) and
-$[k]! = [1][2]\cdots[k]$. Let $P$ be a real polynomial such that
-$P(q^N) = q^{k(k-1)/2} \sum_{i=0}^{N-1} q^{ir} [i]_k$ for every positive integer $N$. Then
-$P(q^x)/[x]$ tends, as $x \to 0$ with $x \ne 0$, to
-$$(-1)^k [k]! \sum_{i=0}^{r-1} \frac{q^{ik} [r-1]_i}{[k+r]_{i+1}}.$$
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Corollary 2.15
-(`integers-2026-A85-cor-2-15`). -/
-public theorem_wanted tendsto_qInterpolant_div_qBracket (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1)
-    (r k : ℕ) (hr : 0 < r) (P : Polynomial ℝ)
-    (hP : ∀ N : ℕ, 0 < N → P.eval (q ^ N) = q ^ (k * (k - 1) / 2) *
-      ∑ i ∈ range N, q ^ (i * r) * ∏ j ∈ range k, qBracket q ((i : ℝ) - j)) :
-    Tendsto (fun x : ℝ => P.eval (q ^ x) / qBracket q x) (𝓝[≠] 0)
-      (𝓝 ((-1 : ℝ) ^ k * (∏ j ∈ range k, qBracket q ((j : ℝ) + 1)) *
-        ∑ i ∈ range r, q ^ (i * k) * (∏ j ∈ range i, qBracket q ((r : ℝ) - 1 - j)) /
-          ∏ j ∈ range (i + 1), qBracket q (((k + r : ℕ) : ℝ) - j)))
 
 /-- **Second closed form of a limit of $q$-interpolated falling-factorial sums.** Let $q > 0$
 with $q \ne 1$, let $[x] = (q^x - 1)/(q - 1)$, write $[x]_m = [x][x-1]\cdots[x-m+1]$ and
