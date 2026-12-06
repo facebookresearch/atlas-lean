@@ -1,3 +1,4 @@
 # Eventually At
 
-Eventual consensus at count `a`; time may depend on the sample path and population size.
+Count paths equal to `a` from some time on; the time may depend on the sample path and the
+population size.

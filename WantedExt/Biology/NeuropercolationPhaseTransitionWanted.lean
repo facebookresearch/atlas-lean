@@ -26,8 +26,8 @@ open scoped NNReal Topology unitInterval
 def torusDistance (N : ℕ) (v : Fin N × Fin N) : ℕ :=
   min v.1.val (N - v.1.val) + min v.2.val (N - v.2.val)
 
-/-- Long-edge probability at a displacement. Clipping only extends the definition to small
-`N`: for `N ≥ 3` and `c ≤ N`, this is exactly `c / (N d)` when `d > 1`, and zero otherwise. -/
+/-- Long-edge probability at a displacement `v` of the torus: `c / (N d)` clamped to `[0, 1]`
+when the torus distance `d` of `v` exceeds `1`, and `0` otherwise. -/
 noncomputable def longEdgeProbability (c : ℝ≥0) (N : ℕ) (v : Fin N × Fin N) : I :=
   if 1 < torusDistance N v then
     projIcc 0 1 (by norm_num) ((c : ℝ) / ((N : ℝ) * torusDistance N v))
@@ -35,8 +35,7 @@ noncomputable def longEdgeProbability (c : ℝ≥0) (N : ℕ) (v : Fin N × Fin 
 
 /-- Number of active neighbours in the finite mean-field model: four independent local
 activity trials of probability `x`, and independent long-edge activity trials of probability
-`p_d x`. Equivalently, condition on the finite long-edge degree `W` and sample `Bin(W + 4, x)`.
-The center is excluded here and is conditioned on in `activationProbability`. -/
+`p_d x`. The center is excluded here and is conditioned on in `activationProbability`. -/
 noncomputable def activeNeighbourLaw (c : ℝ≥0) (N : ℕ) (x : I) : Measure ℕ :=
   (Measure.pi (fun i : Fin 4 ⊕ (Fin N × Fin N) =>
     bernoulliMeasure (1 : ℕ) 0
@@ -48,15 +47,19 @@ instance activeNeighbourLaw_isProbabilityMeasure (c : ℝ≥0) (N : ℕ) (x : I)
   unfold activeNeighbourLaw
   infer_instance
 
-/-- The source's `f⁺(x)` or `f⁻(x)`, according as the center is active or inactive.
-Natural subtraction makes threshold zero activate even with an inactive center. -/
+/-- Probability that at least `k` vertices of the closed neighbourhood are active when the four
+lattice neighbours are independently active with probability `x`, each long-edge neighbour at
+displacement `v` is independently present and active with probability `p_v x`, and the center is
+active (`f⁺`, equation (5.2) of Janson et al.) or inactive (`f⁻`, equation (5.3)). This is the
+mass of `activeNeighbourLaw` on `[k − 1, ∞)` or `[k, ∞)`, with natural subtraction, so threshold
+zero gives probability one in both cases. -/
 noncomputable def activationProbability (c : ℝ≥0) (N k : ℕ) (active : Bool) (x : I) : I :=
   ⟨(activeNeighbourLaw c N x).real (Ici (k - if active then 1 else 0)),
     measureReal_nonneg, measureReal_le_one⟩
 
 /-- Source equation (5.1): independent binomial updates of the active and inactive centers.
-Counts are in `Fin (N² + 1)`; the binomial sum is supported on `0,…,N²`, so reduction modulo
-`N² + 1` in `Fin.ofNat` does not change its law. For `N = 0`, density is extended by zero. -/
+From count `m`, the next count is `Bin(m, f⁺(m/N²)) + Bin(N² − m, f⁻(m/N²))`, taken in
+`Fin (N² + 1)` by `Fin.ofNat`. For `N = 0`, density is extended by zero. -/
 noncomputable def countTransition (c : ℝ≥0) (N k : ℕ) :
     Kernel (Fin (N ^ 2 + 1)) (Fin (N ^ 2 + 1)) :=
   Kernel.ofFunOfCountable fun m =>
@@ -79,7 +82,8 @@ noncomputable def meanFieldPathLaw (c : ℝ≥0) (N k : ℕ) (p₀ : I) :
   MathlibExt.Probability.MarkovChainConstruction.markovChainMeasure (countTransition c N k)
     ((binomial (N ^ 2) p₀).map (Fin.ofNat (N ^ 2 + 1)))
 
-/-- Eventual consensus at count `a`; time may depend on the sample path and population size. -/
+/-- Count paths equal to `a` from some time on; the time may depend on the sample path and the
+population size. -/
 def eventuallyAt (N a : ℕ) : Set (ℕ → Fin (N ^ 2 + 1)) :=
   {ω | ∃ t : ℕ, ∀ s : ℕ, t ≤ s → (ω s).val = a}
 
@@ -92,9 +96,10 @@ unique interior fixed point of the existing Poisson mean-field map for `k = 2,3,
 `k = 5` with `λ > log 5`, and one for `k = 5` with `λ ≤ log 5`.
 
 The finite process uses the finite torus long-edge law, not its Poisson approximation.
-Clipping the long-edge probabilities affects only finitely many sizes for fixed `c` and hence
-no limit. The degenerate case `c = λ = 0` has no long edges. These conclusions concern the
-resampled mean-field count process, not the activation process on a fixed random graph.
+Clipping the long-edge probabilities affects only finitely many sizes for fixed `c` (no
+clipping once `N ≥ c`) and hence no limit. The degenerate case `c = λ = 0` has no long edges.
+These conclusions concern the resampled mean-field count process, not the activation process on
+a fixed random graph.
 
 Sources: S. Janson, R. Kozma, M. Ruszinkó and Y. Sokolov, "A modified bootstrap percolation on a
 random graph coupled with a lattice", Discrete Applied Mathematics 258 (2019), 152–165,
