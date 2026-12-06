@@ -10,15 +10,15 @@ $$
 
 The classical rotational and translational Newton–Euler laws
 
-    $$
-    m_b = \mathcal{I}_b \dot\omega_b + \omega_b \times (\mathcal{I}_b \omega_b), \qquad f_b = m(\dot v_b + \omega_b \times v_b)
-    $$
+$$
+m_b = \mathcal{I}_b \dot\omega_b + \omega_b \times (\mathcal{I}_b \omega_b), \qquad f_b = m(\dot v_b + \omega_b \times v_b)
+$$
 
-    are equivalent to the single six-dimensional equation
+are equivalent to the single six-dimensional equation
 
-    $$
-    \mathcal{F}_b = \mathcal{G}_b \dot{\mathcal{V}}_b - [\mathrm{ad}_{\mathcal{V}_b}]^\top \mathcal{G}_b \mathcal{V}_b.
-    $$
+$$
+\mathcal{F}_b = \mathcal{G}_b \dot{\mathcal{V}}_b - [\mathrm{ad}_{\mathcal{V}_b}]^\top \mathcal{G}_b \mathcal{V}_b.
+$$
 
 **Proof.** Expanding $-[\mathrm{ad}_{\mathcal{V}_b}]^\top \mathcal{G}_b \mathcal{V}_b$ with $[\omega_b]^\top = -[\omega_b]$ and $[v_b]^\top = -[v_b]$ gives upper block $\omega_b \times (\mathcal{I}_b\omega_b)$ (since $v_b \times v_b = 0$) and lower block $[\omega_b](m v_b) = m(\omega_b \times v_b)$, establishing the equivalence.
 

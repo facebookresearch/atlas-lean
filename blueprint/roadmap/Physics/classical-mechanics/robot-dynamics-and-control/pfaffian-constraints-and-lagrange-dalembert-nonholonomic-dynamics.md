@@ -6,15 +6,15 @@ Let $M(q) \succ 0$ be $C^1$ on an open set $U \subseteq \mathbb{R}^n$, let $A : 
 
 Under ideal (workless) constraint forces $A(q)^\top \lambda$ ($\lambda \in \mathbb{R}^k$), every $C^2$ constrained motion obeys
 
-    $$
-    M(q)\ddot q + C(q, \dot q)\dot q + g(q) = \tau + A(q)^\top \lambda, \qquad A(q)\dot q = 0.
-    $$
+$$
+M(q)\ddot q + C(q, \dot q)\dot q + g(q) = \tau + A(q)^\top \lambda, \qquad A(q)\dot q = 0.
+$$
 
-    Because $A(q) M(q)^{-1} A(q)^\top \in \mathbb{R}^{k \times k}$ is symmetric positive definite, differentiating $A(q)\dot q = 0$ determines $\lambda$ uniquely as
+Because $A(q) M(q)^{-1} A(q)^\top \in \mathbb{R}^{k \times k}$ is symmetric positive definite, differentiating $A(q)\dot q = 0$ determines $\lambda$ uniquely as
 
-    $$
-    \lambda = -\big(A M^{-1} A^\top\big)^{-1}\Big(A M^{-1}\big(\tau - C\dot q - g\big) + \dot A\dot q\Big).
-    $$
+$$
+\lambda = -\big(A M^{-1} A^\top\big)^{-1}\Big(A M^{-1}\big(\tau - C\dot q - g\big) + \dot A\dot q\Big).
+$$
 
 **Proof.** Differentiating $A(q(t))\dot q(t) = 0$ yields $A\ddot q + \dot A\dot q = 0$. Substituting $\ddot q = M^{-1}(\tau + A^\top \lambda - C\dot q - g)$ gives
 
