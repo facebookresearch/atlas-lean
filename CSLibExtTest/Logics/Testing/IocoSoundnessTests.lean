@@ -189,6 +189,26 @@ theorem quiet_fails_tObs : ¬Passes quietImpl false tObs := by
 theorem quiet_not_conforms : ¬Conforms quietImpl false spec false := by
   intro h
   exact quiet_fails_tObs (ioco_tests_sound spec quietImpl false false tObs h gen_tObs)
+/-- Input continuation of `tOffer2`: keep observing after the input fires. -/
+def tOffer2In : TestCase Unit Bool :=
+  .observe (fun _ => .pass) .fail
+/-- On `true` the test keeps observing with the given observe tree, on `false` it fails. -/
+def tOffer2Out : Bool → TestCase Unit Bool :=
+  fun o => if o then .observe (fun _ => .fail) .pass else .fail
+/-- Offer `()` with distinct input and interrupting-output continuations. -/
+def tOffer2 : TestCase Unit Bool :=
+  .offer () tOffer2In tOffer2Out
+/-- The offered input fires into exactly the input continuation. -/
+theorem offer_input_step : Step spec (false, tOffer2) (false, tOffer2In) := by
+  have hstep : (suspension spec).Tr false (Action.input ()) false := rfl
+  unfold tOffer2
+  exact Step.input hstep
+/-- An interrupting `true` output lands in exactly its own continuation. -/
+theorem offer_output_step : Step spec (false, tOffer2) (true, tOffer2Out true) := by
+  have hstep : (suspension spec).Tr false (Action.output (some true)) true :=
+    ⟨rfl, rfl, rfl⟩
+  unfold tOffer2
+  exact Step.outputOffer (o := true) hstep
 
 #print axioms spec_after_nil
 #print axioms spec_out_start
@@ -203,5 +223,7 @@ theorem quiet_not_conforms : ¬Conforms quietImpl false spec false := by
 #print axioms bad_not_conforms
 #print axioms quiet_fails_tObs
 #print axioms quiet_not_conforms
+#print axioms offer_input_step
+#print axioms offer_output_step
 
 end Cslib.Testing.Ioco.SoundnessTests

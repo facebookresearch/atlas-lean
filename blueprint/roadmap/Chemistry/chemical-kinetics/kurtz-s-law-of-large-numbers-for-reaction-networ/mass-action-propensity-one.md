@@ -1,6 +1,6 @@
 # System size one gives the falling-factorial mass-action propensity
 
-Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set $S$ and reaction set $\rho$, and let $\kappa \in \mathbb{R}^\rho$ be any real
 rate constants (nonnegative in the model). At system size $N = 1$ the
 [stochastic mass-action propensity](mass-action-propensity.md) is the
