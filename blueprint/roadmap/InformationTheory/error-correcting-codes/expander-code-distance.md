@@ -7,7 +7,9 @@ $\lvert S \rvert \le \alpha n$ has at least one unique neighbour (for example, i
 neighbours in total, which forces unique neighbours), then every nonzero codeword has weight greater than $\alpha n$, so
 the minimum distance of $C$ exceeds $\alpha n$. The conditions quantify over nonempty sets only.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear code](linear-codes/linear-code.md)
 - [Minimum distance](linear-codes/min-dist.md)

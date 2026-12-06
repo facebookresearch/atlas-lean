@@ -29925,6 +29925,7 @@
 "Cslib.CodingTheory.bijOn_regularWord_of_positions": "1a231bac7c46e63c",
 "Cslib.CodingTheory.dotForm": "f9d2fcf655d8564e",
 "Cslib.CodingTheory.expanderCode": "22a53c1931dfa9c2",
+"Cslib.CodingTheory.expanderCode_distance": "7d22a70bb2609bf3",
 "Cslib.CodingTheory.expanderCode_minDist_gt_of_expansion": "8121cf4c210bf6d9",
 "Cslib.CodingTheory.expanderCode_minDist_gt_of_uniqueNeighbor": "2c32aa1694c797a9",
 "Cslib.CodingTheory.expanderParityCheck": "af2643142496a5f6",
