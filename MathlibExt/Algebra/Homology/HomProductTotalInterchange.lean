@@ -223,9 +223,13 @@ lemma homProductTotalIsoX_π (n r : ℤ)
 private lemma hom_unit_smul_apply {A B : AddCommGrpCat.{v}}
     (u : ℤˣ) (f : A ⟶ B) (x : A) : (u • f).hom x = u • f.hom x := rfl
 
+private def rowHomTotalπAt (n r β : ℤ) (hβ : β + r = n) :
+    (rowHomProductTotal K L).X n ⟶ AddCommGrpCat.of (Cochain L (physicalRow K r) β) :=
+  physicalProductTotalπ (rowHomDual K L) β r n hβ
+
 private lemma rowHomTotalπ_v_of_add_eq (n r β : ℤ) (hβ : β + r = n)
     (z : (rowHomProductTotal K L).X n) (i q : ℤ) (hiq : i + β = q) :
-    (((physicalProductTotalπ (rowHomDual K L) β r n hβ).hom z).v i q hiq) =
+    (((rowHomTotalπAt K L n r β hβ).hom z).v i q hiq) =
       ((rowHomTotalπ K L n r).hom z).v i q (by omega) := by
   have heq : β = n - r := by omega
   subst β
@@ -242,19 +246,25 @@ lemma rowHomProductTotal_d_coordinate (n : ℤ)
   have h := physicalProductTotal_d_π (rowHomDual K L) n (n + 1) rfl
     ((n + 1) - r) r (by omega)
   have hm : n - r + 1 = (n + 1) - r := by omega
+  let p₁ := rowHomTotalπAt K L (n + 1) r ((n + 1) - r) (by omega)
+  let p₀ := rowHomTotalπAt K L n r (((n + 1) - r) - 1) (by omega)
+  let pprev := rowHomTotalπAt K L n (r - 1) ((n + 1) - r) (by omega)
+  have ht : (rowHomProductTotal K L).d n (n + 1) ≫ p₁ =
+      p₀ ≫ (CochainComplex.HomComplex L (physicalRow K r)).d
+        (((n + 1) - r) - 1) ((n + 1) - r) +
+      ((n + 1) - r).negOnePow •
+        (pprev ≫ (CochainComplex.HomComplex.map (𝟙 L) (physicalRowStep K r)).f ((n + 1) - r)) := h
   apply Cochain.ext
   intro i q hiq
-  have hx := congrArg (fun f => (f.hom z).v i q hiq) h
-  simp only [rowHomDual_physicalRow, rowHomDual_step_f,
-    AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, AddCommGrpCat.hom_add,
+  have hx := congrArg (fun f => (f.hom z).v i q hiq) ht
+  simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, AddCommGrpCat.hom_add,
     AddMonoidHom.add_apply, hom_unit_smul_apply, AddCommGrpCat.hom_ofHom,
     CochainComplex.HomComplex_d_hom_apply, CochainComplex.HomComplex.map_f,
     Cochain.add_v, Cochain.units_smul_v, mapLinear_v,
     HomologicalComplex.id_f, Category.id_comp] at hx
   rw [δ_v (((n + 1) - r) - 1) ((n + 1) - r) (by omega)
-    ((physicalProductTotalπ (rowHomDual K L) (((n + 1) - r) - 1) r n (by omega)).hom z)
-    i q hiq (q - 1) (i + 1) rfl rfl] at hx
-  simp only [rowHomTotalπ_v_of_add_eq] at hx
+    (p₀.hom z) i q hiq (q - 1) (i + 1) rfl rfl] at hx
+  simp only [p₁, p₀, pprev, rowHomTotalπ_v_of_add_eq] at hx
   simp only [Cochain.add_v, Cochain.units_smul_v]
   rw [δ_v (n - r) ((n + 1) - r) (by omega)
     ((rowHomTotalπ K L n r).hom z) i q hiq (q - 1) (i + 1) rfl rfl]
@@ -393,10 +403,14 @@ theorem homProductTotalIso_naturality (α : L₂ ⟶ L₁) (ψ : K₂ ⟶ K₁) 
     homProductTotalIso_hom_f, homProductTotalIso_hom_f]
   apply (rowHomTotalFanIsLimit K₂ L₂ n).hom_ext
   rintro ⟨r⟩
+  change ((CochainComplex.HomComplex.map α (physicalProductTotalMap ψ)).f n ≫
+      (homProductTotalIsoX K₂ L₂ n).hom) ≫ rowHomTotalπ K₂ L₂ n r =
+    ((homProductTotalIsoX K₁ L₁ n).hom ≫ (rowHomProductMap α ψ).f n) ≫
+      rowHomTotalπ K₂ L₂ n r
+  rw [Category.assoc, Category.assoc, rowHomProductMap_π]
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro z
-  rw [Category.assoc, Category.assoc, rowHomProductMap_π]
   change (((homProductTotalIsoX K₂ L₂ n).hom ≫ rowHomTotalπ K₂ L₂ n r).hom
       (mapLinear α (physicalProductTotalMap ψ) n z)) =
     mapLinear α (physicalRowMap ψ r) (n - r)
