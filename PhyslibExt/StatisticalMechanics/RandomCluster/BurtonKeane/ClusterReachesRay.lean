@@ -96,28 +96,10 @@ lemma crr_axisOpen_connected_removeSite (ω : ConfigSpace (Sym2 (Site d))) (j : 
     (hopen : ∀ t : ℕ, t < L → ω s(hrHD_rayPt j ((t : ℤ) + 1), hrHD_rayPt j ((t : ℤ) + 2)) = true)
     (m : ℕ) (hm : m ≤ L) :
     Connected d (removeSite 0 ω) (hrHD_rayPt j 1) (hrHD_rayPt j ((m : ℤ) + 1)) := by
-  induction m with
-  | zero => simpa using connected_rfl
-  | succ p ih =>
-    have hpL : p < L := by omega
-    have hadj := hrHD_adj_rayPt j ((p : ℤ) + 1)
-    have he2 : ((p : ℤ) + 1 + 1) = ((p : ℤ) + 2) := by ring
-    rw [he2] at hadj
-    have hno0 : (0 : Site d) ∉ s(hrHD_rayPt j ((p : ℤ) + 1), hrHD_rayPt j ((p : ℤ) + 2)) := by
-      simp only [Sym2.mem_iff]; push Not
-      refine ⟨?_, ?_⟩
-      · intro h; rw [eq_comm, hrHD_rayPt_eq_zero_iff] at h; omega
-      · intro h; rw [eq_comm, hrHD_rayPt_eq_zero_iff] at h; omega
-    have hcfg : (removeSite 0 ω) s(hrHD_rayPt j ((p : ℤ) + 1),
-        hrHD_rayPt j ((p : ℤ) + 2)) = true := by
-      rw [removeSite_apply_of_notMem hno0]; exact hopen p hpL
-    have hstep : IsOpenEdge d (removeSite 0 ω) (hrHD_rayPt j ((p : ℤ) + 1)) (hrHD_rayPt j ((p : ℤ)
-        + 2)) :=
-      ⟨hadj, hcfg⟩
-    have hrec := ih (by omega)
-    have hgoal := hrec.trans hstep.connected
-    have he : ((p : ℤ) + 2) = (((p : ℕ) + 1 : ℕ) : ℤ) + 1 := by push_cast; ring
-    rwa [he] at hgoal
+  refine crr_axisOpen_connected_in (removeSite 0 ω) j L (fun p hpL => ?_) m hm
+  have hno0 : (0 : Site d) ∉ s(hrHD_rayPt j ((p : ℤ) + 1), hrHD_rayPt j ((p : ℤ) + 2)) :=
+    lma_origin_notMem_corridorEdges j L _ (lma_mem_corridorEdges hpL)
+  rw [removeSite_apply_of_notMem hno0]; exact hopen p hpL
 
 lemma crr_corridor_internal (ω : ConfigSpace (Sym2 (Site d))) (x : Site d) (j : Fin d) (L : ℕ)
     (hxe1 : Connected d ω x (hrHD_rayPt j 1))

@@ -20,3 +20,5 @@
 - [Robust relational trace property preservation](robust-relational-trace-property-preservation.md)
 - [R2rTP has a property-free characterization](r2rtp-has-a-property-free-characterization.md)
 - [Robust hyperproperty preservation does not imply robust relational safety preservation](rhp-does-not-imply-robust-relational-safety-preservation.md)
+- [Empty open prefix](open-nil-is-prefix-of.md)
+- [Production of the empty open prefix](produces-open-nil-iff.md)

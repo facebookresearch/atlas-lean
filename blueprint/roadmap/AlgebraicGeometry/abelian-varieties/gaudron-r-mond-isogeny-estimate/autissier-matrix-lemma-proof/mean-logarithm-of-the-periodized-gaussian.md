@@ -4,7 +4,7 @@ Let $g \ge 1$, $Y$ a real symmetric positive definite $g \times g$ matrix, $\lam
 \min_{m \in \mathbb{Z}^g \setminus \{0\}} \sqrt{{}^t m Y^{-1} m}$ the
 [first minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md)
 of $\mathbb{Z}^g$ for the norm of its inverse,
-$f_Y$ the [periodized Gaussian](periodized-gaussian.md), $\nu$ the Lebesgue measure on
+$f_Y$ the [periodized Gaussian](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/periodized-gaussian.md), $\nu$ the Lebesgue measure on
 $\mathbb{R}^g$ and $F = [0, 1]^g$. Put $\lambda = \min\bigl(\lambda_1(Y^{-1}),
 \sqrt{\pi/(3g)}\bigr)$. Then
 
@@ -33,7 +33,7 @@ both sides vanish.
 
 - [First minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md),
   for $\lambda_1(Y^{-1})$
-- [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
+- [The periodized Gaussian of a positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/periodized-gaussian.md)
 
 ## Proof depends on
 
@@ -42,7 +42,7 @@ both sides vanish.
 - [Inhomogeneous minimum and the first minimum of the inverse matrix](inhomogeneous-minimum-and-first-minimum-of-the-inverse.md)
 - [Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md),
   for $\psi_Y$
-- [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md), for $\mu(Y)$
+- [Inhomogeneous minimum of a positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/inhomogeneous-minimum.md), for $\mu(Y)$
 
 ## Sources
 

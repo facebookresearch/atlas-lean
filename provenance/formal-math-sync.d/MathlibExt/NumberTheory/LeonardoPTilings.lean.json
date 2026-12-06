@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/LeonardoPTilings.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "05f59e1227e215d0e2fc29eadcabc2bd5a330f791297c5e9d7ea847306369f6e", "rationale": "Moved from WantedExt/NumberTheory/LeonardoPTilingsWanted.lean when the hyper Lucas–Leonardo identity was proved, preserving declaration names, statements and definitions. The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/LeonardoPTilingsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the binomial transform of the incomplete Lucas-Leonardo numbers by Vandermonde summation."}
+  ]
+}
