@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.TheoryOfComputation.MultiTapeInfiniteWords
+public import CSLibExt.TheoryOfComputation.MultiTapeInfiniteWords
 
 /-!
 # Tests for the separating automaton
@@ -21,7 +21,7 @@ supplies a witness that the state is not universal.
 
 @[expose] public section
 
-namespace MathlibExtTest.TheoryOfComputation.MultiTapeInfiniteWords
+namespace CSLibExtTest.TheoryOfComputation.MultiTapeInfiniteWords
 
 open Cslib.MultiTapeInfiniteWordsWanted
 
@@ -98,4 +98,4 @@ example : ¬IsUniversal separatingAutomaton () := by
 example : ¬IsUniversal separatingAutomaton () :=
   universalPrefix_and_not_isUniversal_separatingAutomaton.2.2
 
-end MathlibExtTest.TheoryOfComputation.MultiTapeInfiniteWords
+end CSLibExtTest.TheoryOfComputation.MultiTapeInfiniteWords
