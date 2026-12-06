@@ -1,3 +1,5 @@
 # C1 Within
 
-Uniform control of the embeddings and their first derivatives on the standard torus.
+$f$ and $g$ are $\eta$-close in $C^1$ on the standard torus:
+$\|f z - g z\| + \|Df(z) - Dg(z)\| < \eta$ at every $z$ of the torus, $Df$ the real derivative
+on $\mathbb{C} \times \mathbb{C}$.

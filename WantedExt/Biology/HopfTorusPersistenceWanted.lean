@@ -35,7 +35,10 @@ noncomputable def coupling (a : Fin 4 → ℂ) (b : Fin 4 → Fin 4 → Fin 4 �
   let u : Fin 4 → ℂ := ![z, w, star z, star w]
   (∑ i, a i * u i) + ∑ i, ∑ j, ∑ k, b i j k * u i * u j * u k
 
-/-- The identical Hopf oscillators with coupling symmetric under their exchange. -/
+/-- The vector field
+$(z_1, z_2) \mapsto (z_1(\lambda + i\omega + \alpha |z_1|^2) + \varepsilon G(z_1, z_2),
+z_2(\lambda + i\omega + \alpha |z_2|^2) + \varepsilon G(z_2, z_1))$ of two identical Hopf
+oscillators, $G$ the coupling. -/
 noncomputable def field (lam ω : ℝ) (α : ℂ) (a : Fin 4 → ℂ)
     (b : Fin 4 → Fin 4 → Fin 4 → ℂ) (ε : ℝ) (z : PhaseSpace) : PhaseSpace :=
   (z.1 * ((lam : ℂ) + (ω : ℂ) * Complex.I + α * (‖z.1‖ ^ 2 : ℝ)) +
@@ -43,7 +46,8 @@ noncomputable def field (lam ω : ℝ) (α : ℂ) (a : Fin 4 → ℂ)
     z.2 * ((lam : ℂ) + (ω : ℂ) * Complex.I + α * (‖z.2‖ ^ 2 : ℝ)) +
       (ε : ℂ) * coupling a b z.2 z.1)
 
-/-- The uncoupled limit-cycle radius. -/
+/-- The radius $\sqrt{-\lambda / \operatorname{Re} \alpha}$ of the uncoupled limit cycle (for
+$\lambda > 0 > \operatorname{Re} \alpha$; the expression is $0$ otherwise). -/
 noncomputable def radius (lam : ℝ) (α : ℂ) : ℝ := Real.sqrt (-lam / α.re)
 
 /-- The standard product of two unit circles. -/
@@ -66,7 +70,9 @@ def IsTorusEmbedding (f : PhaseSpace → PhaseSpace) : Prop :=
       (star z.1 * v.1).re = 0 → (star z.2 * v.2).re = 0 →
         fderiv ℝ f z v = 0 → v = 0
 
-/-- Uniform control of the embeddings and their first derivatives on the standard torus. -/
+/-- $f$ and $g$ are $\eta$-close in $C^1$ on the standard torus:
+$\|f z - g z\| + \|Df(z) - Dg(z)\| < \eta$ at every $z$ of the torus, $Df$ the real derivative
+on $\mathbb{C} \times \mathbb{C}$. -/
 def C1Within (f g : PhaseSpace → PhaseSpace) (η : ℝ) : Prop :=
   ∀ z ∈ unitTorus, ‖f z - g z‖ + ‖fderiv ℝ f z - fderiv ℝ g z‖ < η
 
@@ -84,7 +90,8 @@ def IsStableInvariant (F : PhaseSpace → PhaseSpace) (S : Set PhaseSpace) : Pro
     IsIntegralCurveOn γ (fun _ => F) (Set.Ici 0) → infDist (γ 0) S < δ →
       Tendsto (fun t => infDist (γ t) S) atTop (𝓝 0))
 
-/-- Real coordinates on the complex phase space. -/
+/-- The real coordinates $(\operatorname{Re} z_1, \operatorname{Im} z_1, \operatorname{Re} z_2,
+\operatorname{Im} z_2)$ of a point of $\mathbb{C} \times \mathbb{C}$, in this order. -/
 def coordinates (z : PhaseSpace) : Fin 4 → ℝ := ![z.1.re, z.1.im, z.2.re, z.2.im]
 
 /-- The inverse real-coordinate identification. -/
