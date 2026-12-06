@@ -16,6 +16,8 @@ point that is the limit of an interior orbit is a Nash equilibrium; (d) a stable
 stable) rest point is a Nash equilibrium. Part (b) follows from the asymptotic stability of
 every ESS (a strict Nash equilibrium is an ESS); it is proved in
 `Domains.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable`, which this module imports.
+`IsNash.replicatorField_eq_zero` is proved in
+`Domains.Biology.Ecology.EvolutionaryFolkTheoremReplicatorFieldEqZero`, which this module imports.
 
 The simplex, replicator field and solution predicate are shared with
 `WantedExt.Biology.Ecology.BoundaryESSStabilityWanted`. The related interior-ESS development
@@ -30,6 +32,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
 public import Domains.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable
 public import Domains.Biology.Ecology.EvolutionaryFolkTheoremLyapunovStable
+public import Domains.Biology.Ecology.EvolutionaryFolkTheoremReplicatorFieldEqZero
 
 @[expose] public section
 
@@ -39,14 +42,6 @@ open Matrix Filter Topology
 open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted
 
 variable {ι : Type*} [Fintype ι]
-
-/-- **Folk theorem (a)** (Hofbauer and Sigmund 2003, §2.3). For every payoff matrix `A` and
-every Nash equilibrium `p` of `A`, `p` is a rest point of the replicator equation:
-`F(p) = 0`.
-
-Source: Hofbauer and Sigmund (2003), §2.3, p. 482. -/
-public theorem_wanted IsNash.replicatorField_eq_zero {A : Matrix ι ι ℝ} {p : ι → ℝ}
-    (h : IsNash A p) : replicatorField A p = 0
 
 /-- **Folk theorem (c)** (Hofbauer and Sigmund 2003, §2.3). For every payoff matrix `A`, if a
 solution `x` of the replicator equation starts at an interior state (`x 0 ∈ Δ` and `x 0 i > 0`
