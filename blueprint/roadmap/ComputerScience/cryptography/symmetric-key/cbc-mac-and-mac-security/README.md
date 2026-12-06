@@ -1,5 +1,6 @@
 # CBC-MAC and MAC Security Notions
 
+- [CBCMACBlock](cbcmacblock.md)
 - [CBC-MAC](cbc-mac.md)
 - [Counter-stateful MACs from nonce-based MACs](counter-stateful-mac-from-nonce-mac.md)
 - [MAC security with verification queries](mac-security-with-verification-queries.md)
