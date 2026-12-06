@@ -36,6 +36,19 @@ Its raw revenue curve is `c * (1 - u)`, with nonzero endpoint mass `limitAtZero 
 infinity and strictly negative right slope `-c` on `(0, 1)`. It is strictly disjoint from
 finite-parameter triangular laws (`IsEqualRevenueLaw.not_isFiniteTriangularLaw`).
 
+## One buyer alone
+
+For a single buyer with this law, every truthful, individually rational single-agent mechanism
+with allocation in `[0, 1]` and integrable payment earns strictly less than `c`
+(`IsEqualRevenueLaw.integral_payment_lt_support`, `IsEqualRevenueLaw.integral_payment_lt_ae`),
+while posted prices earn `p * c / (p + c)`, which is arbitrarily close to `c`. So `c` is the least
+upper bound of single-buyer revenue (`IsEqualRevenueLaw.isLUB_integral_payment_support`,
+`IsEqualRevenueLaw.isLUB_integral_payment_ae`) and no mechanism in either class attains it. This
+strict single-buyer statement is Exercise 6.5 of Unit 6 of the course *Simple versus optimal
+mechanisms*. It is not a statement of Jin et al., whose comparison concerns finite-top laws, and
+its proof here is not taken from their paper. Nothing here concludes nonattainment for markets
+with further buyers.
+
 Accordingly, for `Fin.cons μ₀ ν`:
 * Every support-admissible (and hence every Bayesian-admissible) mechanism earns at most
   `c + S`, where `S = sequentialPostedPriceRevenue ν σ v` is the descending-top sequential
@@ -70,13 +83,32 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 `acceptProb μ p = c / (p + c)` for all `p ≥ 0`. Posting any finite price `p ≥ 0` earns
 `p * c / (p + c) < c`, which strictly increases to `c` without reaching `c`; this is not the
 standard Pareto equal-revenue law with tail `c / p` on `[c, ∞)`, whose posted revenue is
-constantly `c`. It has endpoint revenue mass `c` at infinity and is strictly separate from
+constantly `c`. Its limiting high-price revenue is `c`; the value law has no atom at infinity.
+It is strictly separate from
 finite-parameter triangular laws. -/
 structure IsEqualRevenueLaw (μ : Measure ℝ) (c : ℝ) : Prop where
   isProbabilityMeasure : IsProbabilityMeasure μ
   c_pos : 0 < c
   measure_Iio_zero : μ (Iio 0) = 0
   acceptProb_eq : ∀ p, 0 ≤ p → acceptProb μ p = c / (p + c)
+
+/-- The posted price `p` sells exactly at values `t ≥ p` (a tie buys) and charges `p` then; no
+value gains by reporting another one. -/
+private theorem postedPrice_ic (p s t : ℝ) :
+    t * (Ici p).indicator (fun _ => (1 : ℝ)) s - (Ici p).indicator (fun _ => p) s ≤
+      truthfulUtility ((Ici p).indicator fun _ => 1) ((Ici p).indicator fun _ => p) t := by
+  simp only [truthfulUtility, Set.indicator_apply, Set.mem_Ici]
+  split_ifs <;> nlinarith
+
+private theorem postedPrice_ir {p : ℝ} (t : ℝ) :
+    0 ≤ truthfulUtility ((Ici p).indicator fun _ => (1 : ℝ)) ((Ici p).indicator fun _ => p) t := by
+  simp only [truthfulUtility, Set.indicator_apply, Set.mem_Ici]
+  split_ifs <;> nlinarith
+
+private theorem postedPrice_mem (p t : ℝ) :
+    (Ici p).indicator (fun _ => (1 : ℝ)) t ∈ Icc (0 : ℝ) 1 := by
+  simp only [Set.indicator_apply]
+  split_ifs <;> norm_num
 
 namespace IsEqualRevenueLaw
 
@@ -246,6 +278,171 @@ theorem integral_payment_le_ae {Q P : ℝ → ℝ}
     exact ae_iff.1 this
   exact h.integral_payment_le_support hS (fun s hs t ht => ht.2.1 s hs.1)
     (fun t ht => ht.2.2.1) (fun t ht => ht.2.2.2) hP
+
+/-- **One buyer: every mechanism earns strictly less than `c` (carrier form).** For a single
+buyer whose law is the shifted equal-revenue law of scale `c > 0`, let `S` carry the law. Every
+mechanism with allocation `Q ∈ [0, 1]` on `S` (possibly randomized), incentive compatible for types
+and reports in `S`, individually rational on `S` and with integrable payment `P` earns strictly
+less than `c`. No measurability of `Q` is assumed.
+
+From the virtual-revenue bound, expected payment is at most `c X₀ - c ∫_{(0, 1]} X`, with
+quantile allocation `X` and `X₀ ≤ 1` the measure of the levels exceeded with positive probability.
+If `X` vanishes on `(0, 1]`, then `X₀ = 0` and the payment is at most `0`. Otherwise
+`X(q₀) > 0` for some `q₀ ∈ (0, 1]`; since `X` is nonincreasing, `∫_{(0, 1]} X ≥ q₀ X(q₀) > 0`.
+
+Source: Unit 6, Exercise 6.5 of *Simple versus optimal mechanisms*. This is a statement about
+one buyer, not a nonattainment claim for the finite triangular buyers in Jin et al., Lemma 1. -/
+theorem integral_payment_lt_support {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ → ℝ}
+    (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
+    (hQ : ∀ t ∈ S, Q t ∈ Icc (0 : ℝ) 1) (hIR : ∀ t ∈ S, 0 ≤ truthfulUtility Q P t)
+    (hP : Integrable P μ) :
+    ∫ t, P t ∂μ < c := by
+  have := h.isProbabilityMeasure
+  have hc := h.c_pos
+  have hbound := integral_payment_le_virtualRevenue_support h.measure_Iio_zero h.isRegular hS
+    hIC hQ hIR hP
+  rw [h.limitAtZero_revenueCurve] at hbound
+  have haeS : ∀ᵐ t ∂μ, t ∈ S := ae_iff.2 hS
+  have htop : topAlloc μ Q ≤ 1 := topAlloc_le_of_ae h.measure_Iio_zero zero_le_one
+    (haeS.mono fun t ht => (hQ t ht).2)
+  have hslope : ∫ u in Ioc (0 : ℝ) 1, rightSlope (revenueCurve μ) u * quantileAlloc μ Q u =
+      -c * ∫ u in Ioc (0 : ℝ) 1, quantileAlloc μ Q u := by
+    rw [← integral_const_mul]
+    refine integral_congr_ae ?_
+    have hne : ∀ᵐ u ∂(volume.restrict (Ioc (0 : ℝ) 1)), u ≠ 1 := by
+      rw [ae_restrict_iff' measurableSet_Ioc]
+      have hvol : ∀ᵐ (u : ℝ) ∂volume, u ≠ 1 := by rw [ae_iff]; simp
+      exact hvol.mono fun u hu _ => hu
+    filter_upwards [ae_restrict_mem measurableSet_Ioc, hne] with u hu hne1
+    rw [h.rightSlope_revenueCurve hu.1 (lt_of_le_of_ne hu.2 hne1)]
+  rw [hslope] at hbound
+  have hX0 : 0 ≤ ∫ u in Ioc (0 : ℝ) 1, quantileAlloc μ Q u :=
+    setIntegral_nonneg measurableSet_Ioc fun u _ => (quantileAlloc_mem_Icc μ Q u).1
+  by_cases hex : ∃ q ∈ Ioc (0 : ℝ) 1, 0 < quantileAlloc μ Q q
+  · obtain ⟨q₀, hq₀, hXq⟩ := hex
+    have hint : IntegrableOn (quantileAlloc μ Q) (Ioc (0 : ℝ) 1) :=
+      (((antitone_quantileAlloc μ Q).antitoneOn _).integrableOn_isCompact isCompact_Icc).mono_set
+        Ioc_subset_Icc_self
+    have hsub : Ioc (0 : ℝ) q₀ ⊆ Ioc 0 1 := Ioc_subset_Ioc_right hq₀.2
+    have hlow : q₀ * quantileAlloc μ Q q₀ ≤ ∫ u in Ioc (0 : ℝ) 1, quantileAlloc μ Q u :=
+      calc q₀ * quantileAlloc μ Q q₀
+          = ∫ _ in Ioc (0 : ℝ) q₀, quantileAlloc μ Q q₀ := by
+            rw [setIntegral_const, smul_eq_mul, measureReal_def, Real.volume_Ioc, sub_zero,
+              ENNReal.toReal_ofReal hq₀.1.le]
+        _ ≤ ∫ u in Ioc (0 : ℝ) q₀, quantileAlloc μ Q u :=
+            setIntegral_mono_on (integrableOn_const measure_Ioc_lt_top.ne)
+              (hint.mono_set hsub) measurableSet_Ioc fun u hu => antitone_quantileAlloc μ Q hu.2
+        _ ≤ ∫ u in Ioc (0 : ℝ) 1, quantileAlloc μ Q u :=
+            setIntegral_mono_set hint
+              (Filter.Eventually.of_forall fun u => (quantileAlloc_mem_Icc μ Q u).1)
+              (Filter.Eventually.of_forall fun _ hx => hsub hx)
+    nlinarith [mul_le_mul_of_nonneg_left htop hc.le, mul_le_mul_of_nonneg_left hlow hc.le,
+      mul_pos hc (mul_pos hq₀.1 hXq)]
+  · push Not at hex
+    have : IsProbabilityMeasure (volume.restrict (Ioc (0 : ℝ) 1)) :=
+      ⟨by simp [Real.volume_Ioc]⟩
+    have hn : ∀ n : ℕ,
+        volume.restrict (Ioc (0 : ℝ) 1) {u | 1 / ((n : ℝ) + 1) < levelProb μ Q u} = 0 := by
+      intro n
+      have hq : 1 / ((n : ℝ) + 1) ∈ Ioc (0 : ℝ) 1 :=
+        ⟨by positivity, by
+          rw [div_le_one (by positivity)]; linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]⟩
+      have h0 : quantileAlloc μ Q (1 / ((n : ℝ) + 1)) = 0 :=
+        le_antisymm (hex _ hq) (quantileAlloc_mem_Icc μ Q _).1
+      rw [quantileAlloc, measureReal_def, ENNReal.toReal_eq_zero_iff] at h0
+      exact h0.resolve_right (measure_ne_top _ _)
+    have hU : {u | 0 < levelProb μ Q u} =
+        ⋃ n : ℕ, {u | 1 / ((n : ℝ) + 1) < levelProb μ Q u} := by
+      ext u
+      simp only [Set.mem_ofPred_eq, mem_iUnion]
+      exact ⟨fun hu => exists_nat_one_div_lt hu, fun ⟨n, hn⟩ => lt_trans (by positivity) hn⟩
+    have htop0 : topAlloc μ Q = 0 := by
+      rw [topAlloc, measureReal_def, hU, measure_iUnion_null hn, ENNReal.toReal_zero]
+    rw [htop0, mul_zero, zero_add] at hbound
+    nlinarith [mul_nonneg hc.le hX0]
+
+/-- **Strict bound for one buyer, almost-everywhere form.** Let `μ` be the shifted equal-revenue
+law of scale `c > 0`, with acceptance probability `c / (p + c)` at `p ≥ 0`. Suppose `P` is
+integrable and, for `μ`-almost every true type, truthful reporting dominates every nonnegative
+report, `Q` is in `[0, 1]`, and truthful utility is nonnegative. Then the expected payment is
+strictly below `c`, even for randomized allocations.
+
+Source: Unit 6, Exercise 6.5 of *Simple versus optimal mechanisms*. -/
+theorem integral_payment_lt_ae {Q P : ℝ → ℝ}
+    (hIC : ∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t)
+    (hQ : ∀ᵐ t ∂μ, Q t ∈ Icc (0 : ℝ) 1) (hIR : ∀ᵐ t ∂μ, 0 ≤ truthfulUtility Q P t)
+    (hP : Integrable P μ) :
+    ∫ t, P t ∂μ < c := by
+  have hpos : ∀ᵐ t ∂μ, 0 ≤ t := by
+    rw [ae_iff]
+    have : {a : ℝ | ¬ 0 ≤ a} = Iio 0 := by ext; simp
+    rw [this]; exact h.measure_Iio_zero
+  set S : Set ℝ := {t | 0 ≤ t ∧ (∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t) ∧
+    Q t ∈ Icc (0 : ℝ) 1 ∧ 0 ≤ truthfulUtility Q P t} with hSdef
+  have hS : μ Sᶜ = 0 := by
+    have : ∀ᵐ t ∂μ, t ∈ S := by
+      filter_upwards [hpos, hIC, hQ, hIR] with t h1 h2 h3 h4
+      exact ⟨h1, h2, h3, h4⟩
+    exact ae_iff.1 this
+  exact h.integral_payment_lt_support hS (fun s hs t ht => ht.2.1 s hs.1)
+    (fun t ht => ht.2.2.1) (fun t ht => ht.2.2.2) hP
+
+omit h in
+/-- Posting the price `p ≥ 0` earns `p * acceptProb μ p`. -/
+private theorem integral_postedPrice (p : ℝ) :
+    ∫ t, (Ici p).indicator (fun _ => p) t ∂μ = p * acceptProb μ p := by
+  rw [integral_indicator_const _ measurableSet_Ici, smul_eq_mul, acceptProb, mul_comm]
+
+private theorem integrable_postedPrice (p : ℝ) :
+    Integrable ((Ici p).indicator fun _ => p) μ := by
+  have := h.isProbabilityMeasure
+  exact (integrable_const p).indicator measurableSet_Ici
+
+/-- If `b` bounds every posted-price revenue `p * acceptProb μ p` with `p ≥ 0`, then `c ≤ b`. -/
+private theorem le_of_postedRevenue_le {b : ℝ} (hb : ∀ p, 0 ≤ p → p * acceptProb μ p ≤ b) :
+    c ≤ b :=
+  le_of_tendsto h.tendsto_postedRevenue_atTop ((eventually_ge_atTop 0).mono hb)
+
+/-- **Unattained revenue supremum on a carrier.** A single buyer has the shifted equal-revenue
+law `μ` of scale `c > 0`, with `Pr[V ≥ p] = c / (p + c)` for `p ≥ 0`. Consider mechanisms with
+integrable payments and some full-measure carrier on which the allocation lies in `[0, 1]`,
+truthful types weakly prefer truth to every report in the carrier, and truthful utility is
+nonnegative. Expected payments have least upper bound `c`. Finite posted prices approach `c`;
+no mechanism in this class earns `c`, by `integral_payment_lt_support`.
+
+Source: Unit 6, Exercise 6.5 of *Simple versus optimal mechanisms*. -/
+theorem isLUB_integral_payment_support :
+    IsLUB {R | ∃ (S : Set ℝ) (Q P : ℝ → ℝ), μ Sᶜ = 0 ∧
+        (∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t) ∧
+        (∀ t ∈ S, Q t ∈ Icc (0 : ℝ) 1) ∧ (∀ t ∈ S, 0 ≤ truthfulUtility Q P t) ∧
+        Integrable P μ ∧ ∫ t, P t ∂μ = R} c := by
+  refine ⟨?_, fun b hb => h.le_of_postedRevenue_le fun p _ => hb ?_⟩
+  · rintro _ ⟨S, Q, P, hS, hIC, hQ, hIR, hP, rfl⟩
+    exact (h.integral_payment_lt_support hS hIC hQ hIR hP).le
+  · exact ⟨univ, _, _, by simp, fun s _ t _ => postedPrice_ic p s t,
+      fun t _ => postedPrice_mem p t, fun t _ => postedPrice_ir t, h.integrable_postedPrice p,
+      integral_postedPrice (μ := μ) p⟩
+
+/-- **Unattained revenue supremum with almost-everywhere incentives.** A single buyer has the
+shifted equal-revenue law `μ` with scale `c > 0`. Among mechanisms with integrable payments,
+allocation in `[0, 1]` and nonnegative truthful utility almost everywhere, and truthfulness for
+almost every type against every nonnegative report, expected payments have least upper bound
+`c`. Posted prices approach this value. By `integral_payment_lt_ae` no member of the class
+attains it. This says nothing about nonattainment with additional bidders.
+
+Source: Unit 6, Exercise 6.5 of *Simple versus optimal mechanisms*. -/
+theorem isLUB_integral_payment_ae :
+    IsLUB {R | ∃ Q P : ℝ → ℝ,
+        (∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t) ∧
+        (∀ᵐ t ∂μ, Q t ∈ Icc (0 : ℝ) 1) ∧ (∀ᵐ t ∂μ, 0 ≤ truthfulUtility Q P t) ∧
+        Integrable P μ ∧ ∫ t, P t ∂μ = R} c := by
+  refine ⟨?_, fun b hb => h.le_of_postedRevenue_le fun p _ => hb ?_⟩
+  · rintro _ ⟨Q, P, hIC, hQ, hIR, hP, rfl⟩
+    exact (h.integral_payment_lt_ae hIC hQ hIR hP).le
+  · exact ⟨_, _, Filter.Eventually.of_forall fun t s _ => postedPrice_ic p s t,
+      Filter.Eventually.of_forall fun t => postedPrice_mem p t,
+      Filter.Eventually.of_forall fun t => postedPrice_ir t, h.integrable_postedPrice p,
+      integral_postedPrice (μ := μ) p⟩
 
 end IsEqualRevenueLaw
 

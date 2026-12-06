@@ -25,7 +25,11 @@ import Mathlib.Tactic.NormNum
    - finite price `H = 99` earns `99 / 25 < 4`.
 3. Single shifted equal-revenue buyer (`n = 0`, `Fin.cons erLaw Fin.elim0`):
    - `IsLUB = 1`, `sequentialPostedPriceBenchmark = ENNReal.ofReal 1`, `H = 9` earns `9 / 10`.
-4. `#guard_msgs` axiom checks confirming `[propext, Classical.choice, Quot.sound]` only.
+4. One buyer alone, the strict bound (Exercise 6.5 of Unit 6 of the course): every mechanism
+   of either single-agent class earns strictly less than `1`, posted prices `n` earn
+   `n / (n + 1)`, a two-option lottery menu earns `5/8`, the supremum `1` is approached but not
+   attained, and individual rationality cannot be dropped.
+5. `#guard_msgs` axiom checks confirming `[propext, Classical.choice, Quot.sound]` only.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.EqualRevenueTriangularAuction
@@ -33,6 +37,7 @@ namespace MathlibExtTest.GameTheory.MechanismDesign.EqualRevenueTriangularAuctio
 open MeasureTheory Set Filter Topology
 open scoped ENNReal
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
+open MathlibExt.GameTheory.MechanismDesign.SingleParameter (truthfulUtility)
 
 private noncomputable def erCDF : StieltjesFunction ℝ where
   toFun := triG 1
@@ -183,6 +188,137 @@ theorem equalRevenue_single_buyer :
       Fin.elim0 (by norm_num : (0 : ℝ) ≤ 9), hrev0]
     norm_num
 
+/-! ### One buyer alone: strictly below `1`, supremum `1` -/
+
+/-- Any mechanism of the almost-everywhere class earns strictly less than `1` under `erLaw`. -/
+example {Q P : ℝ → ℝ} (hIC : ∀ᵐ t ∂erLaw, ∀ s, 0 ≤ s → t * Q s - P s ≤
+      truthfulUtility Q P t)
+    (hQ : ∀ᵐ t ∂erLaw, Q t ∈ Icc (0 : ℝ) 1)
+    (hIR : ∀ᵐ t ∂erLaw, 0 ≤ truthfulUtility Q P t) (hP : Integrable P erLaw) :
+    ∫ t, P t ∂erLaw < 1 :=
+  isEqualRevenueLaw_erLaw.integral_payment_lt_ae hIC hQ hIR hP
+
+/-- Posting the price `p ≥ 0` to the single buyer earns `p / (p + 1)`. -/
+private theorem erLaw_posted (p : ℝ) (hp : 0 ≤ p) :
+    ∫ t, (Ici p).indicator (fun _ => p) t ∂erLaw = p / (p + 1) := by
+  rw [integral_indicator_const _ measurableSet_Ici, smul_eq_mul, ← acceptProb,
+    isEqualRevenueLaw_erLaw.acceptProb_eq p hp]
+  field_simp
+
+/-- The truthful finite thresholds `n`: each is incentive compatible and individually rational at
+every type and report, earns exactly `n / (n + 1) < 1`, and these revenues tend to `1`. -/
+example (n : ℕ) :
+    (∀ s t : ℝ, t * (Ici (n : ℝ)).indicator (fun _ => (1 : ℝ)) s -
+        (Ici (n : ℝ)).indicator (fun _ => (n : ℝ)) s ≤
+        truthfulUtility ((Ici (n : ℝ)).indicator fun _ => 1)
+          ((Ici (n : ℝ)).indicator fun _ => (n : ℝ)) t) ∧
+      (∀ t : ℝ, 0 ≤ truthfulUtility ((Ici (n : ℝ)).indicator fun _ => (1 : ℝ))
+          ((Ici (n : ℝ)).indicator fun _ => (n : ℝ)) t) ∧
+      ∫ t, (Ici (n : ℝ)).indicator (fun _ => (n : ℝ)) t ∂erLaw = n / (n + 1) ∧
+      (n : ℝ) / (n + 1) < 1 := by
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  refine ⟨fun s t => ?_, fun t => ?_, erLaw_posted n hn, ?_⟩
+  · simp only [truthfulUtility, Set.indicator_apply, Set.mem_Ici]
+    split_ifs <;> nlinarith
+  · simp only [truthfulUtility, Set.indicator_apply, Set.mem_Ici]
+    split_ifs <;> nlinarith
+  · rw [div_lt_one (by linarith)]; linarith
+
+example : Tendsto (fun n : ℕ => (n : ℝ) / (n + 1)) atTop (𝓝 1) :=
+  tendsto_natCast_div_add_atTop 1
+
+/-- A randomized menu: half the item for `1/2` (types in `[1, 3)`) or the whole item for `2`
+(types `≥ 3`). -/
+private noncomputable def menuQ : ℝ → ℝ :=
+  (Ici (1 : ℝ)).indicator (fun _ => 1 / 2) + (Ici (3 : ℝ)).indicator (fun _ => 1 / 2)
+
+private noncomputable def menuP : ℝ → ℝ :=
+  (Ici (1 : ℝ)).indicator (fun _ => 1 / 2) + (Ici (3 : ℝ)).indicator (fun _ => 3 / 2)
+
+private theorem menu_ic (s t : ℝ) :
+    t * menuQ s - menuP s ≤ truthfulUtility menuQ menuP t := by
+  simp only [truthfulUtility, menuQ, menuP, Pi.add_apply, Set.indicator_apply,
+    Set.mem_Ici]
+  split_ifs <;> nlinarith
+
+private theorem menu_ir (t : ℝ) : 0 ≤ truthfulUtility menuQ menuP t := by
+  simp only [truthfulUtility, menuQ, menuP, Pi.add_apply, Set.indicator_apply,
+    Set.mem_Ici]
+  split_ifs <;> nlinarith
+
+private theorem menu_mem (t : ℝ) : menuQ t ∈ Icc (0 : ℝ) 1 := by
+  simp only [menuQ, Pi.add_apply, Set.indicator_apply, Set.mem_Ici]
+  constructor <;> split_ifs <;> norm_num
+
+private theorem menu_integrable : Integrable menuP erLaw := by
+  have := isEqualRevenueLaw_erLaw.isProbabilityMeasure
+  exact ((integrable_const _).indicator measurableSet_Ici).add
+    ((integrable_const _).indicator measurableSet_Ici)
+
+/-- The lottery menu allocates `1/2` with positive probability; it earns exactly `5/8`, strictly
+below `1` as the strict bound requires. -/
+example : menuQ 2 = 1 / 2 ∧ ∫ t, menuP t ∂erLaw = 5 / 8 ∧ ∫ t, menuP t ∂erLaw < 1 := by
+  have := isEqualRevenueLaw_erLaw.isProbabilityMeasure
+  refine ⟨by norm_num [menuQ, Set.indicator_apply], ?_,
+    isEqualRevenueLaw_erLaw.integral_payment_lt_ae (Filter.Eventually.of_forall
+      fun t s _ => menu_ic s t) (Filter.Eventually.of_forall menu_mem)
+      (Filter.Eventually.of_forall menu_ir) menu_integrable⟩
+  simp only [menuP, Pi.add_apply]
+  rw [integral_add ((integrable_const _).indicator measurableSet_Ici)
+      ((integrable_const _).indicator measurableSet_Ici),
+    integral_indicator_const _ measurableSet_Ici, integral_indicator_const _ measurableSet_Ici,
+    smul_eq_mul, smul_eq_mul, ← acceptProb, ← acceptProb,
+    isEqualRevenueLaw_erLaw.acceptProb_eq 1 (by norm_num),
+    isEqualRevenueLaw_erLaw.acceptProb_eq 3 (by norm_num)]
+  norm_num
+
+/-- The supremum `1` is approached within every `ε > 0` by a mechanism of the class, but no
+mechanism of the class earns `1`. -/
+example {ε : ℝ} (hε : 0 < ε) :
+    (∃ R ∈ {R | ∃ Q P : ℝ → ℝ,
+        (∀ᵐ t ∂erLaw, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t) ∧
+        (∀ᵐ t ∂erLaw, Q t ∈ Icc (0 : ℝ) 1) ∧
+        (∀ᵐ t ∂erLaw, 0 ≤ truthfulUtility Q P t) ∧
+        Integrable P erLaw ∧ ∫ t, P t ∂erLaw = R}, 1 - ε < R) ∧
+      (1 : ℝ) ∉ {R | ∃ Q P : ℝ → ℝ,
+        (∀ᵐ t ∂erLaw, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t) ∧
+        (∀ᵐ t ∂erLaw, Q t ∈ Icc (0 : ℝ) 1) ∧
+        (∀ᵐ t ∂erLaw, 0 ≤ truthfulUtility Q P t) ∧
+        Integrable P erLaw ∧ ∫ t, P t ∂erLaw = R} := by
+  refine ⟨?_, ?_⟩
+  · obtain ⟨R, hR, hlt, -⟩ :=
+      isEqualRevenueLaw_erLaw.isLUB_integral_payment_ae.exists_between
+        (show 1 - ε < 1 by linarith)
+    exact ⟨R, hR, hlt⟩
+  · rintro ⟨Q, P, hIC, hQ, hIR, hP, hR⟩
+    exact absurd hR (isEqualRevenueLaw_erLaw.integral_payment_lt_ae hIC hQ hIR hP).ne
+
+/-- The carrier class has the same supremum. -/
+example : IsLUB {R | ∃ (S : Set ℝ) (Q P : ℝ → ℝ), erLaw Sᶜ = 0 ∧
+      (∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t) ∧
+      (∀ t ∈ S, Q t ∈ Icc (0 : ℝ) 1) ∧ (∀ t ∈ S, 0 ≤ truthfulUtility Q P t) ∧
+      Integrable P erLaw ∧ ∫ t, P t ∂erLaw = R} 1 :=
+  isEqualRevenueLaw_erLaw.isLUB_integral_payment_support
+
+/-- Ties buy: at the price `2` the type `2` receives the item, pays `2` and keeps utility `0`. The
+raw revenue curve is `0` at the quantile `0`, while its right limit `limitAtZero` is `1`. -/
+example : (Ici (2 : ℝ)).indicator (fun _ => (1 : ℝ)) 2 = 1 ∧
+    truthfulUtility ((Ici (2 : ℝ)).indicator fun _ => (1 : ℝ))
+      ((Ici (2 : ℝ)).indicator fun _ => (2 : ℝ)) 2 = 0 ∧
+    revenueCurve erLaw 0 = 0 ∧ limitAtZero (revenueCurve erLaw) = 1 := by
+  refine ⟨by simp, by simp [truthfulUtility], by simp [revenueCurve],
+    isEqualRevenueLaw_erLaw.limitAtZero_revenueCurve⟩
+
+/-- Individual rationality cannot be dropped: charging `2` and allocating nothing is truthful and
+earns `2 > 1`, but its truthful utility is `-2 < 0`. -/
+example : ∫ _t, (2 : ℝ) ∂erLaw = 2 ∧
+    ∀ s t : ℝ, t * (fun _ => (0 : ℝ)) s - (fun _ => (2 : ℝ)) s ≤
+      truthfulUtility (fun _ => 0) (fun _ => 2) t ∧
+    truthfulUtility (fun _ => (0 : ℝ)) (fun _ => 2) 0 < 0 := by
+  have := isEqualRevenueLaw_erLaw.isProbabilityMeasure
+  refine ⟨by simp, fun s t => ⟨by simp [truthfulUtility], ?_⟩⟩
+  norm_num [truthfulUtility]
+
 /-! ### Axiom guards -/
 
 /--
@@ -238,5 +374,29 @@ info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.ofReal_integral_s
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms ofReal_integral_sum_payment_le_equalRevenue_add_sum_one
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsEqualRevenueLaw.integral_payment_lt_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms IsEqualRevenueLaw.integral_payment_lt_support
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsEqualRevenueLaw.integral_payment_lt_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms IsEqualRevenueLaw.integral_payment_lt_ae
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsEqualRevenueLaw.isLUB_integral_payment_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms IsEqualRevenueLaw.isLUB_integral_payment_support
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsEqualRevenueLaw.isLUB_integral_payment_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms IsEqualRevenueLaw.isLUB_integral_payment_ae
 
 end MathlibExtTest.GameTheory.MechanismDesign.EqualRevenueTriangularAuction
