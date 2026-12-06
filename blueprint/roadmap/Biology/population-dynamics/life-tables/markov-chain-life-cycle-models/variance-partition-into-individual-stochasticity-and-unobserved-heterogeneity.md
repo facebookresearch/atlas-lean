@@ -11,6 +11,9 @@ where $\mathbb E_\pi$ and $V_\pi$ are the mean and variance over the mixing dist
 ## Depends on
 
 - [Occupancy times from the fundamental matrix](occupancy-times-and-longevity-from-the-fundamental-matrix.md)
+- [Mean longevity](long-mean-longevity-mean.md)
+- [Variance of longevity](long-var-longevity-variance.md)
+- [Variances of the occupancy times](occ-var-matrix-occupancy-variance.md)
 - [Total-variance decomposition](../../../../Probability/moments/finite-conditioning-cells-tower-property-and-tot/sum-mul-sq-sub-eq-within-add-between.md)
 
 ## Expansion

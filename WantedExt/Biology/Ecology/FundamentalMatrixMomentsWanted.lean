@@ -52,11 +52,10 @@ namespace WantedExt.Biology.Ecology.FundamentalMatrixMomentsWanted
 
 open scoped Topology
 
-/-- **Weight of a chain path.** For the transient matrix `U`, `pathWeight U j l` is the
-probability that an individual starting in stage `j` visits the living stages
-`l = [x_1, …, x_{k-1}]` and is then absorbed: the product of the one-step probabilities
-`U x_{t+1} x_t` along the path times the death probability `1 - ∑ i, U i x_{k-1}` at its
-last stage (`1 - ∑ i, U i j` when `l = []`, immediate absorption). -/
+/-- **Weight of a chain path.** For the transient matrix `U`, `pathWeight U j l` is the weight
+of the path from stage `j` through the living stages `l = [x_1, …, x_{k-1}]` followed by
+absorption: the product of the entries `U x_{t+1} x_t` along the path times
+`1 - ∑ i, U i x_{k-1}` at its last stage (`1 - ∑ i, U i j` when `l = []`). -/
 def pathWeight {S : Type*} [Fintype S] [DecidableEq S] (U : Matrix S S ℝ) (j : S) :
     List S → ℝ
   | [] => 1 - ∑ i, U i j
@@ -151,8 +150,8 @@ stage `j` is the entry `j` of `η̄ᵀ = 1ᵀ N`.
 Source: S. Jenouvrier, L. M. Aubry, C. Barbraud, H. Weimerskirch and H. Caswell,
 "Interacting effects of unobserved heterogeneity and individual stochasticity in the life
 history of the southern fulmar", Journal of Animal Ecology (2018), Section 3.4.1,
-"Longevity and stage occupancy", Eq. (6), doi:10.1111/1365-2656.12752, crediting H. Caswell (2001,
-2006, 2009). -/
+"Longevity and stage occupancy", Eq. (6), doi:10.1111/1365-2656.12752, crediting H. Caswell
+(2009). -/
 public theorem_wanted longMean_longevity_mean {S : Type*} [Fintype S] [DecidableEq S]
     (U : Matrix S S ℝ)
     (hU0 : ∀ i j, 0 ≤ U i j)
@@ -169,8 +168,8 @@ is the entry `j` of `V(ηᵀ) = 1ᵀ N (2N - I) - η̄ᵀ ⊙ η̄ᵀ`.
 Source: S. Jenouvrier, L. M. Aubry, C. Barbraud, H. Weimerskirch and H. Caswell,
 "Interacting effects of unobserved heterogeneity and individual stochasticity in the life
 history of the southern fulmar", Journal of Animal Ecology (2018), Section 3.4.1,
-"Longevity and stage occupancy", Eq. (7), doi:10.1111/1365-2656.12752, crediting H. Caswell (2001,
-2006, 2009). -/
+"Longevity and stage occupancy", Eq. (7), doi:10.1111/1365-2656.12752, crediting H. Caswell
+(2009). -/
 public theorem_wanted longVar_longevity_variance {S : Type*} [Fintype S] [DecidableEq S]
     (U : Matrix S S ℝ)
     (hU0 : ∀ i j, 0 ≤ U i j)
