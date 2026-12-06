@@ -2,7 +2,9 @@
 
 A *fair connection game* is played on a directed multigraph or undirected graph with nonnegative edge costs $c_e$. Each of $k$ players chooses a simple path from its source $s_i$ to its sink $t_i$; the cost of each used edge is split equally among the players using it, and the social cost is the total cost of the edges in the formed subnetwork. It is a fair cost-sharing game whose resources are edges, and its optimum is a minimum-cost Steiner forest connecting all terminal pairs.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fair cost-sharing game](../../potential-games/fair-cost-sharing.md)
 
