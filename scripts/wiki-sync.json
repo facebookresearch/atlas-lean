@@ -29934,6 +29934,8 @@
 "Cslib.CodingTheory.sum_smul_rows_mem": "ab1ddac3da7e9564",
 "Cslib.CodingTheory.toricCode": "da1bdd0d8f14a2bf",
 "Cslib.CodingTheory.toric_check_support_card": "31e26cd7ab95e70e",
+"Cslib.CollatzFunctionsWanted.collatzFunction": "a70ad5dd16dc6109",
+"Cslib.CollatzFunctionsWanted.generalizedCollatzProblem": "4c78aba925bdbf4e",
 "Cslib.Combinatorics.MinimumDegree.History": "8ab17b0e09a8d83f",
 "Cslib.Combinatorics.MinimumDegree.History.block_size": "b804617cfb1c3da6",
 "Cslib.Combinatorics.MinimumDegree.History.card_add_merges": "7397afb7294980e1",

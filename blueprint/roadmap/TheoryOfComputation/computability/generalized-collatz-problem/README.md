@@ -6,3 +6,4 @@ Iteration of piecewise affine maps of the natural numbers and of Fractran progra
 - [Fractran programs](fractran-programs.md)
 - [Uniform halting of Fractran programs is Π⁰₂-complete](uniform-halting-of-fractran-programs-is-pi02.md)
 - [The generalized Collatz problem is Π⁰₂-complete](the-generalized-collatz-problem-is-pi02-complete.md)
+- [Generalized Collatz Problem](generalized-collatz-problem.md)
