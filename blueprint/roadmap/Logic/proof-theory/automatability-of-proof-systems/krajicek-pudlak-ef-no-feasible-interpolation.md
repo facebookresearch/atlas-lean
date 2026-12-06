@@ -21,11 +21,12 @@ The disjointness is a $\Pi^b_1$ statement provable in $S^1_2$, so its propositio
 
 ## Proof depends on
 
+- Theorem 1 of Krajíček and Pudlák: a pair of disjoint $\mathsf{NP}$ sets, given by $\Sigma^b_1$ formulas, whose disjointness is provable in $S^1_2$ and which have no $\mathsf{P/poly}$ separator under the stated RSA security assumption. This is a distinct prerequisite with no page here.
 - [Cook's translation of $S^1_2$-proofs into extended Frege proofs](../extended-frege-and-bounded-arithmetic/bounded-arithmetic-correspondences/cook-translation-of-s21-into-extended-frege.md)
 
 ## Sources
 
-- J. Krajíček, P. Pudlák, "Some consequences of cryptographical conjectures for S^1_2 and EF", Information and Computation 140(1) (1998) 82-94, doi:10.1006/inco.1997.2674. Numbering as in the authors' copy of this revised version:
+- J. Krajíček, P. Pudlák, "Some consequences of cryptographical conjectures for S^1_2 and EF", Information and Computation 140(1) (1998) 82-94, doi:10.1006/inco.1997.2674. Numbering in the [authors’ revised PostScript copy](https://www.karlin.mff.cuni.cz/~krajicek/j-crypto.ps):
   - abstract;
   - Theorem 1: the disjoint pair, and that disjointness is provable in $S^1_2$;
   - Section 3, Corollary 10: if RSA is secure against an adversary computing functions in $\mathsf{P/poly}$, some sequence of sequents has polynomial-size $EF$-proofs but no polynomial-size interpolation circuits.
