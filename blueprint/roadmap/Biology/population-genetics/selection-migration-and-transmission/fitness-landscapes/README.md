@@ -20,3 +20,6 @@
 - [Partial fitness orders and genetic interactions](partial-fitness-orders-and-genetic-interactions/README.md)
 - [Connectedness fitness landscape model](connectedness-fitness-landscape-model.md)
 - [Global epistasis from widespread epistasis](global-epistasis-from-widespread-epistasis.md)
+- [Hypotheses of the fitness-valley model](is-fitness-valley.md)
+- [The reduced success probability](success-prob.md)
+- [Recursion and explicit bounds for the reduced success probability in a fitness valley](success-prob-eq-and-bounds.md)

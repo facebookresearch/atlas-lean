@@ -33,3 +33,5 @@ Convergence in law of normalized sums and their error terms: central limit theor
 - [Point probabilities of the Poisson law](poisson-prob-measure-real-singleton.md)
 
 - [Poisson Prob Measure zero real singleton](poisson-prob-measure-zero-real-singleton.md)
+
+- [Poisson limit of binomial point probabilities](tendsto-binomial-real-singleton-poisson.md)

@@ -57,6 +57,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Positive E without right Normal](positive-e-without-right-normal.md)
 - [Complete of ne e](complete-of-ne-e.md)
 - [Basic complete](basic-complete.md)
+- [The Lambek calculus with subexponentials](the-lambek-calculus-with-subexponentials/README.md)
 - [Proper Extensions](proper-extensions.md)
 
 ## Related topics

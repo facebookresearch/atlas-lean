@@ -12,14 +12,6 @@ The *Friedewald estimate* of LDL cholesterol is $L_5=C-H-T/5$. Its last term, $T
 
 Undergraduate biochemistry and clinical chemistry. The estimate lets LDL cholesterol be reported from a standard lipid profile without separating the lipoproteins in an ultracentrifuge. The ratio of 5 is an assumption, not a constant of nature: Martin and colleagues note that the triglyceride to VLDL cholesterol ratio varies between people and across the range of triglyceride and cholesterol levels, that the mean ratio ranged from 5.2 to 8.9 across clinics in the Lipid Research Clinics Prevalence Study, and that Friedewald and colleagues themselves noted that dividing triglycerides by 5 does not give an accurate VLDL cholesterol. The page defines the estimate only; it makes no claim about how close it is to a measured LDL cholesterol.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 $L_r$ is the cholesterol left after removing the HDL cholesterol and the VLDL cholesterol estimate $T/r$ from the total. For fixed $C$, $H$ and $T>0$ it increases with $r$, and

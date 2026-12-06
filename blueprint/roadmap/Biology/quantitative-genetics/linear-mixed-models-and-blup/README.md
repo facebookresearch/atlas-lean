@@ -43,6 +43,14 @@ See [Henderson's mixed-model equations](../../../Probability/linear-models-multi
 - [IBD relationship matrix of an autopolyploid full-sib family](ibd-relationship-matrix.md)
 - [Genotype classes and IBD relationship matrix of an autopolyploid full-sib family](genotype-classes-and-ibd-relationship-ma.md)
 
+## Single-locus variance of actual relationship
+
+- [Gene-dropping law of the Mendelian coins](coin-law.md)
+- [Number of IBD pairs of gene copies](ibd-pairs.md)
+- [IBD-sharing indicator](ibd-indicator.md)
+- [IBD-sharing probability](ibd-coeff.md)
+- [Actual relationship at one locus](actual-relationship.md)
+
 ## Related topics
 
 - [Random-intercept models and the design effect](../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/README.md): random-intercept and crossed random-intercept designs of a linear mixed model, the intraclass correlation and the design effect.

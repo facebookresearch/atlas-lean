@@ -8,3 +8,4 @@ Drift conditions on a function of the state that prove recurrence and positive r
 - [Return Paths](return-paths.md)
 - [Is Recurrent](is-recurrent.md)
 - [Step Mean](step-mean.md)
+- [Maximum principle under a Foster–Lyapunov drift condition](le-zero-of-le-average-of-drift.md)

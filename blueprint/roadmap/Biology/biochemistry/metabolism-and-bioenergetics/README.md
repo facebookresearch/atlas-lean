@@ -38,6 +38,7 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 ## Lipid transport and ketone bodies
 
 - [Lipid transport and ketone bodies](lipid-transport-and-ketone-bodies/README.md)
+- [Static energy-balance estimates](static-energy-balance-estimates/README.md)
 
 ## Whole-body energy accounting
 

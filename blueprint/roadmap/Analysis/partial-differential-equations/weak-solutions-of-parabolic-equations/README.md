@@ -19,3 +19,6 @@
 - [The open unit ball is a smooth bounded domain](is-smooth-bounded-domain-ball.md)
 - [Weak solution of a no-flux Fokker–Planck problem](is-no-flux-weak-solution.md)
 - [Conservation of mass](integral-eq-integral-initial.md)
+- [Weak solution of a no-flux Fokker–Planck problem with diagonal diffusion](is-diagonal-no-flux-weak-solution.md)
+- [Conservation of mass](integral-eq-integral-initial-2.md)
+- [Constant diffusion coefficients](is-diagonal-no-flux-weak-solution-const.md)
