@@ -36,10 +36,10 @@ The nonempty compact subsets of a closed ball form a compact space for the Hausd
 nonempty compact set $L$. A Hausdorff limit of convex sets is convex. For a nonempty convex set
 $K$ of diameter $1$, the isometries placing $K$ in the covers are $x \mapsto A_n x + b_n$ with
 $A_n$ linear isometries and $b_n$ bounded; a convergent subsequence gives an isometry placing
-$K$ in $L$. Finally, a convex set containing the closed disk of radius $1/2$ about the origin
-contains its closed $\delta$-neighbourhood after scaling by $1 + 2 \delta$, so the area of $L$
-is at most $(1 + 2 \delta_n)^2$ times the area of the $n$-th cover, where $\delta_n \to 0$ is
-the Hausdorff distance. Hence the area of $L$ is at most the constant, and it is at least the
+$K$ in $L$. Finally, a compact convex set containing the closed disk of radius $1/2$ about the
+origin contains its closed $\delta$-neighbourhood after scaling by $1 + 2 \delta$, so the area
+of $L$ is at most $(1 + 2 \delta_n)^2$ times the area of the $n$-th cover, where $\delta_n \to 0$
+is the Hausdorff distance. Hence the area of $L$ is at most the constant, and it is at least the
 constant because $L$ is a universal convex cover.
 
 ## References
