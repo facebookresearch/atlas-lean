@@ -64912,6 +64912,7 @@
 "InformationTheory.finiteRateDistortion_eq_top_of_infeasible": "1f501e9b6e4706a3",
 "InformationTheory.gaussEntropy": "d2cb48db552f2d58",
 "InformationTheory.gaussEntropy_eq": "01eb169b59009d8c",
+"InformationTheory.gaussianBackwardChannelRateDistortion": "e0a4ba75cc89c707",
 "InformationTheory.gaussianRowKL_messageRefinement": "bd88aaaed2fe7cb4",
 "InformationTheory.generalConditionalEntropy": "90861914c3be4b7a",
 "InformationTheory.generalRecoveryEntropy": "9bc064bff9e71bc9",
