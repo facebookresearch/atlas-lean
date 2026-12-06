@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/low-dimensional-linear-programming/expected-count.md"}], "id": "af_9053ccf61dc41a1b1b279da5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ViolatorSpace.Seidel.expectedCount"}}]}
