@@ -92,8 +92,7 @@ structure TraitPartition (ι : Type*) [Fintype ι] [DecidableEq ι] where
 genotype argument), $p(Y_D \mid Y_U, g)$ and $p(Y_D \mid Y_U)$ of the directly associated
 traits given the unassociated ones, with (`pD`) and without (`pD₀`) the genotype, and
 $p(Y_I \mid Y_U, Y_D)$ of the indirectly associated traits (C2, hence shared by both
-models). The structure imposes no nonnegativity or normalization; the module's theorem
-assumes the positivity it uses at the observed data. -/
+models). The structure imposes no nonnegativity or normalization. -/
 structure PartitionDensities {ι : Type*} [Fintype ι] [DecidableEq ι]
     (γ : TraitPartition ι) (α Γ : Type*) where
   pU : (↥(γ.U) → α) → ℝ
@@ -156,9 +155,9 @@ as for the null. -/
 noncomputable def posteriorAlt (π₀ π₁ L₀ L₁ : ℝ) : ℝ :=
   π₁ * L₁ / (π₀ * L₀ + π₁ * L₁)
 
-/-- Posterior over all partitions, null (`none`) included, from the null prior
-and likelihood and the non-null prior weights (`π₁ * w`) and association
-likelihoods, normalized by `π₀ * L₀ + π₁ * ∑ w * L`. -/
+/-- The posterior over all partitions, the null $\gamma_0$ included:
+$q(\gamma_0) = \pi_0 L_0 / Z$ and $q(\gamma_k) = \pi_1 w_k L_k / Z$, with
+$Z = \pi_0 L_0 + \pi_1 \sum_k w_k L_k$ and $x/0 = 0$. -/
 noncomputable def fullPosterior (π₀ π₁ L₀ : ℝ) (w L : κ → ℝ) : Option κ → ℝ
   | none => posteriorNull π₀ π₁ L₀ (∑ k, w k * L k)
   | some k => π₁ * (w k * L k) / (π₀ * L₀ + π₁ * ∑ k, w k * L k)

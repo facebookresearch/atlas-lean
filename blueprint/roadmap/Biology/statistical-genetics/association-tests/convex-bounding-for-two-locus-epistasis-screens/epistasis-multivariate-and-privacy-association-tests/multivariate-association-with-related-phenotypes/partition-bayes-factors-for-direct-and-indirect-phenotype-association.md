@@ -21,7 +21,7 @@ the Bayes factor for association of $Y_D$ with $g$ controlling for $Y_U$ and ign
 
 $$\mathrm{BF}_{\mathrm{av}} = \sum_{\gamma \ne \gamma_0} w_\gamma\, \mathrm{BF}_\gamma, \qquad \frac{\Pr(H_0^c \mid Y)}{\Pr(H_0 \mid Y)} = \frac{\pi_0^c}{\pi_0}\,\mathrm{BF}_{\mathrm{av}},$$
 
-and the posterior on $\gamma$ gives marginal probabilities that each trait lies in $U$, $D$ or $I$.
+where $\mathrm{BF}_{\mathrm{av}} = \sum_{\gamma \ne \gamma_0} w_\gamma\, p(Y \mid g, \gamma) / p(Y \mid g, H_0)$ is the ratio of the mixture likelihood to the null likelihood. Under the posterior on $\gamma$ over all partitions, the null included (the null putting every trait in $U$), the marginal probabilities that a trait lies in $U$, in $D$ and in $I$ sum to $1$ for each trait.
 
 **Hypotheses.** The traits and the family of non-null partitions averaged over are finite. At the observed data, for each partition in the family, $p(Y_U) > 0$, $p(Y_D \mid Y_U) > 0$, $p(Y_I \mid Y_U, Y_D) > 0$ and $p(Y_D \mid Y_U, g) \ge 0$, and the null likelihood $p(Y \mid g, H_0)$ takes the same value along every split. The weights $w_\gamma$ are nonnegative and sum to one, and the prior probabilities of the null and the alternative are $\pi_0 > 0$ and $\pi_0^c = 1 - \pi_0 > 0$.
 
