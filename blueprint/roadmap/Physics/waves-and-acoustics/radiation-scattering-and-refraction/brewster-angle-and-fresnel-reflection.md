@@ -8,17 +8,13 @@ $$r_s = \frac{n_1\cos\theta_1-n_2\cos\theta_2}{n_1\cos\theta_1+n_2\cos\theta_2},
 
 Then $r_s\ne0$ for every such $\theta_1$; and $r_p = 0$ iff $\tan\theta_1 = n_2/n_1$ iff $\theta_1+\theta_2 = \pi/2$. At normal incidence the reflectance is $((n_1-n_2)/(n_1+n_2))^2$ for both polarizations. (Sign conventions for $r_p$ differ between texts; the zero set does not.)
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Snell's law from stationary travel time](../../../EarthScience/solid-earth-geophysics/seismic-travel-times-and-snell-s-law/snell-from-stationary.md)
-
 ## Expansion
 
 If $r_p = 0$ then $n_2\cos\theta_1 = n_1\cos\theta_2$; dividing Snell's law by this gives $\sin2\theta_1 = \sin2\theta_2$, so $\theta_1 = \theta_2$ (impossible for $n_1\ne n_2$ unless $\theta_1 = 0$, where $r_p\ne0$) or $\theta_1+\theta_2 = \pi/2$, whence $\tan\theta_1 = n_2/n_1$; the converse is direct. If $r_s = 0$, squaring and adding the two relations gives $n_1^2 = n_2^2$. In the dipole picture the reflected wave is radiated by dipoles induced along the refracted field, which radiate nothing along their axis when the rays are perpendicular.
+
+Proof prerequisites:
+
+- [Snell's law from stationary travel time](../../../EarthScience/solid-earth-geophysics/seismic-travel-times-and-snell-s-law/snell-from-stationary.md)
 
 ## Sources
 
