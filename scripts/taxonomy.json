@@ -22848,6 +22848,7 @@
   "WantedExt/Biology/ElementaryFluxPatternsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/ElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},
   "WantedExt/Biology/EliminationOrderingsWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
+  "WantedExt/Biology/EnlocEnrichmentWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/EnzymeConstraintsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},
   "WantedExt/Biology/Epidemiology/AirTravelTransportOperatorWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Epidemiology/AwarenessSISThresholdWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},

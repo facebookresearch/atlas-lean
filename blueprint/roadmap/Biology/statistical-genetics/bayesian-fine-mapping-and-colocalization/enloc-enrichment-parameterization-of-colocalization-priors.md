@@ -20,13 +20,13 @@ eCAVIAR's prior independence of $\gamma$ and $d$ is the case $\alpha_1 = 0$, tha
 
 **Sensitivity.** For $\alpha_1$ in the empirically relevant range $[0, 5]$, colocalization probabilities of SNPs with strong or with weak marginal evidence in both studies are stable, while SNPs with moderate evidence in either study are highly sensitive to $\alpha_1$. Aggressive enrichment priors inflate false colocalizations, and $\alpha_1 = 0$ costs power, so the source recommends estimating $(p_d, \alpha_0, \alpha_1)$ from the data, as ENLOC/fastENLOC do by multiple imputation.
 
-## Depends on
-
-- [Colocalization prior parameters](coloc-prior.md)
-
 ## Expansion
 
 The conversion is the definition of the logistic model: $\Pr(\gamma=1 \mid d=0) = p_{\mathrm{cx}}/(p_{\mathrm{cx}} + p_{00})$ gives $\alpha_0$, and the odds ratio of the $2 \times 2$ table of $(\gamma, d)$ gives $\alpha_1$. Coloc additionally assumes at most one causal variant per trait in a locus, which makes the likelihood computable from marginal statistics; when the molecular trait has allelic heterogeneity this costs power (in the source's simulations coloc had about half the power of fastENLOC), while both methods controlled the false discovery rate when supplied with correct priors.
+
+Statement prerequisites:
+
+- [Colocalization prior parameters](coloc-prior.md)
 
 ## Sources
 
