@@ -11,3 +11,4 @@
 - [Is Comm Mon Obj grp Obj](is-comm-mon-obj-grp-obj.md)
 - [Group Structure](group-structure.md)
 - [Group Structure unique](group-structure-unique.md)
+- [Group law on a Néron model, existence and uniqueness](exists-unique-grp-obj.md)

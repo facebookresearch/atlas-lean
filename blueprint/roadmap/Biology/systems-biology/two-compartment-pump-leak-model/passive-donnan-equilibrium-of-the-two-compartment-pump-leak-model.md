@@ -1,6 +1,6 @@
 # Passive Donnan equilibrium of the two-compartment pump–leak model
 
-**Setting.** Two compartments $j \in \{A, B\}$ (an intracellular compartment and a lumen) exchange $\mathrm{Na}^+$, $\mathrm{K}^+$, $\mathrm{Cl}^-$ and water with each other and with an infinite extracellular bath $e$, through membranes and a paracellular pathway with ion conductances $g_{\mathrm{ion},eA}, g_{\mathrm{ion},AB}, g_{\mathrm{ion},eB} \ge 0$ and water permeabilities $\nu_{eA}, \nu_{AB}, \nu_{eB} \ge 0$. Compartment $j$ has volume $w_j$, membrane potential $V_j$, ion concentrations $[\mathrm{Na}]_j, [\mathrm{K}]_j, [\mathrm{Cl}]_j$ and a fixed amount $X_j$ of impermeant solute of valence $z_j$, at concentration $[X]_j = X_j/w_j$. The bath has concentrations $[\mathrm{Na}]_e, [\mathrm{K}]_e, [\mathrm{Cl}]_e > 0$, an impermeant solute $[Y]_e > 0$ of valence $z_Y$, is electroneutral, and has total osmolarity $O_e$. Each compartment is electroneutral and ion fluxes follow linear current–voltage laws driven by $V_j - E_{\mathrm{ion},j}$, $E_{\mathrm{ion},j}$ being the Nernst potential.
+**Setting.** Two compartments $j \in \{A, B\}$ (an intracellular compartment and a lumen) exchange $\mathrm{Na}^+$, $\mathrm{K}^+$, $\mathrm{Cl}^-$ and water with each other and with an infinite extracellular bath $e$, through membranes and a paracellular pathway with ion conductances $g_{\mathrm{ion},eA}, g_{\mathrm{ion},AB}, g_{\mathrm{ion},eB} \ge 0$ and water permeabilities $\nu_{eA}, \nu_{AB}, \nu_{eB} \ge 0$. Compartment $j$ has volume $w_j$, membrane potential $V_j$, ion concentrations $[\mathrm{Na}]_j, [\mathrm{K}]_j, [\mathrm{Cl}]_j$ and a fixed amount $X_j > 0$ of impermeant solute of valence $z_j$, at concentration $[X]_j = X_j/w_j$; potentials are measured from the bath, whose potential is $0$, and $R, T, F > 0$ are the gas constant, the temperature and the Faraday constant. The bath has concentrations $[\mathrm{Na}]_e, [\mathrm{K}]_e, [\mathrm{Cl}]_e > 0$, an impermeant solute $[Y]_e > 0$ of valence $z_Y$, is electroneutral, and has total osmolarity $O_e$. Each compartment is electroneutral and ion fluxes follow linear current–voltage laws driven by $V_j - E_{\mathrm{ion},j}$, $E_{\mathrm{ion},j}$ being the Nernst potential. Water flows towards higher osmolarity (the factor $RT$, which the source's Eqs. (2a)–(2b) omit, can be absorbed into the permeabilities $\nu$): with $\mathrm{Osm}_j = [\mathrm{Na}]_j + [\mathrm{K}]_j + [\mathrm{Cl}]_j + [X]_j$, $\dot w_A = RT\big(\nu_{eA}(\mathrm{Osm}_A - O_e) + \nu_{AB}(\mathrm{Osm}_A - \mathrm{Osm}_B)\big)$ and $\dot w_B = RT\big(\nu_{eB}(\mathrm{Osm}_B - O_e) + \nu_{AB}(\mathrm{Osm}_B - \mathrm{Osm}_A)\big)$.
 
 **Assumption 1 (passive system).** No active transport (all pump rates zero); for each ion at least two of $g_{\mathrm{ion},eA}, g_{\mathrm{ion},AB}, g_{\mathrm{ion},eB}$ are positive; at least two of $\nu_{eA}, \nu_{AB}, \nu_{eB}$ are positive.
 
@@ -10,7 +10,7 @@ $$\xi_j = \begin{cases} \dfrac{O_e - \sqrt{4(1 - z_j^2)C_{eq}^2 + z_j^2 O_e^2}}{
 
 Then $4C_{eq}^2 < O_e^2$ and $\xi_j > 0$.
 
-**Proposition 1.** Under Assumption 1 the system has a stable equilibrium with $[X]_j^{eq} = \xi_j$ and, for $j \in \{A, B\}$,
+**Proposition 1.** Under Assumption 1 the system has an equilibrium with $[X]_j^{eq} = \xi_j$ and, for $j \in \{A, B\}$, $O_e + (z_j - 1)\xi_j > 0$ and
 
 $$[\mathrm{Cl}]_j^{eq} = \tfrac12\big(O_e + (z_j - 1)\xi_j\big), \qquad [\mathrm{Na}]_j^{eq} = \frac{2[\mathrm{Na}]_e[\mathrm{Cl}]_e}{O_e + (z_j-1)\xi_j}, \qquad [\mathrm{K}]_j^{eq} = \frac{2[\mathrm{K}]_e[\mathrm{Cl}]_e}{O_e + (z_j-1)\xi_j},$$
 
@@ -22,7 +22,7 @@ Setting the ion fluxes to zero in both compartments and using that at least two 
 
 $$(1 - z_j^2)[X]_j^2 - 2O_e[X]_j + O_e^2 - 4C_{eq}^2 = 0,$$
 
-whose admissible root is $\xi_j$; positivity follows from $4C_{eq}^2 < O_e^2$, which holds because the bath contains impermeant solute. The equilibrium is the same as for a single cell in the bath: the lumen does not alter the passive Donnan state, only the volumes $w_j = X_j/\xi_j$ differ. With the Na$^+$/K$^+$-ATPase active the steady state becomes a pump-dependent perturbation of this state (Proposition 2).
+whose admissible root is $\xi_j$; positivity follows from $4C_{eq}^2 < O_e^2$, which holds because the bath contains impermeant solute.
 
 ## Sources
 
