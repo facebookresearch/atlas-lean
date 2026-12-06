@@ -143,7 +143,7 @@ noncomputable def mixingPopulation (P : Params) (x : State) : ℝ :=
 
 /-- The force of infection
 `λ = β (1 - ε_M c_M) (I_u + η_a I_a + η_h I_h) / (N - θ_q (E_q + I_h + I_icu))`, with the
-convention `x / 0 = 0` when the mixing population in the denominator is `0`. -/
+convention `a / 0 = 0` when the mixing population in the denominator is `0`. -/
 noncomputable def forceOfInfection (P : Params) (x : State) : ℝ :=
   P.β * (1 - P.εM * P.cM) * (x.Iu + P.ηa * x.Ia + P.ηh * x.Ih) /
     mixingPopulation P x
