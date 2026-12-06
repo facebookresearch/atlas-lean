@@ -166709,6 +166709,7 @@
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.stoichMatrix": "cd897cf2dbfae7e8",
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.threeReaction_orientationFormula": "41e200acce46fb54",
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.triangleDet": "0a2db41d4f016e3d",
+"WantedExt.Biology.TreeDietWanted.treeDiet_coloring_dynamicProgram": "415c8ab11d617481",
 "WantedExt.Biology.TreeHMMSpectralWanted.consistency": "f77c4d5245c8a15c",
 "WantedExt.Biology.TreeHMMSpectralWanted.finiteSample": "1c5513e0e273b6b3",
 "WantedExt.Biology.TumourBurdenRadiationWanted.burden": "9e3f17cf655358af",
