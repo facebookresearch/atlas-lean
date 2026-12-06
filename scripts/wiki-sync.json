@@ -34745,6 +34745,8 @@
 "Cslib.Crypto.PublicKey.isStronglyUnpredictable_iff_worst_mass": "d9816d025f07107b",
 "Cslib.Crypto.PublicKey.isUnpredictable_iff_gammaSpread": "87897709f48ff9e2",
 "Cslib.Crypto.PublicKey.isUnpredictable_pure_key_iff": "15edf6360e39a0db",
+"Cslib.Crypto.PublicKey.oneWayAndUnpredictability": "cc228643d761915e",
+"Cslib.Crypto.PublicKey.oneWayRecoveryGame": "a6dbb4895f0840fb",
 "Cslib.Crypto.PublicKey.pick": "42ffdd64056c7256",
 "Cslib.Crypto.PublicKey.pubCPASecure_bitwiseScheme": "f41c5b8ccefcc164",
 "Cslib.Crypto.PublicKey.reEncrypt": "11b980196104bbc2",
