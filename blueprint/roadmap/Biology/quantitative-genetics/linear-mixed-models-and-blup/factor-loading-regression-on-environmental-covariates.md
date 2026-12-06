@@ -24,13 +24,13 @@ $$G_{on} = F\Big(\sum_{l=1}^{L} W_l^{n}a_{lk}\Big)^{\!\top}.$$
 
 For new genotypes, $F$ is replaced by the kriged factors $F_n = K_{no}K^{-1}F$, where $K_{no}$ is the relationship matrix between new and old genotypes.
 
-## Depends on
-
-- [BLUP is the conditional expectation](cond-exp-mixed-model.md)
-
 ## Expansion
 
 The factor decomposition makes the genetic covariance across trials $\Lambda^\top\operatorname{diag}(\sigma^2_{gFk})\Lambda$ plus a diagonal residual-genetic part, a low-rank-plus-diagonal structure that scales to many trials. Writing the loadings as a regression on covariates links trials through their covariates rather than only through shared genotypes. Covariate values for a new environment therefore yield its loadings, and multiplying by the genotype factors yields predictions. The kriging step $K_{no}K^{-1}F$ is the conditional mean of a Gaussian random effect at new genotypes given its values at old ones. It is the same calculation that makes BLUP a conditional expectation. In the paper's maize multi-environment data, quantitative environmental covariates could substitute for qualitative ones (such as location identity) in predicting performance in new environments.
+
+Statement prerequisites:
+
+- [BLUP is the conditional expectation](cond-exp-mixed-model.md)
 
 ## Sources
 
