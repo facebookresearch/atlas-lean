@@ -1,27 +1,35 @@
-# Expected rarefied richness and sample coverage
+# Expected richness lost when a sample is reduced
 
-**Model.** A community has $k$ potential species. Abundances in a survey region are independent Poisson counts, so conditional on a pooled sample of $n$ individuals the species counts $(N_1, \dots, N_k)$ are multinomial with relative abundances $p_1, \dots, p_k$ ($p_i > 0$, $\sum_i p_i = 1$). The **conditional richness** $S(n) = \sum_i \mathbf{1}(N_i > 0)$ counts observed species, $S_0(n) = k - S(n)$ the unobserved ones, and the species abundance distribution $S_j(n)$ counts species seen exactly $j$ times, with
+Fix a community with $k\ge1$ possible species and probabilities $p_i>0$ summing to one. The observation unit is one individual at a single survey occasion. Model its species label as a draw from $p$, independently for each of $n$ individuals. For a sample of $r$ such individuals, let $S(r)$ count the [distinct labels](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/retained-alleles.md) present. Its expectation is the [expected richness](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/expected-richness.md) of $r$ independent draws from $p$, with the species as the labels.
 
-$$E\,S_j(n) = \sum_{i=1}^k \binom{n}{j} p_i^j (1 - p_i)^{n-j}, \qquad E\,S(n) = k - E\,S_0(n).$$
+**Expected loss.** For integers $0\le m\le n$, retain $n-m$ individuals uniformly without replacement from the $n$ labeled individuals, independently of their species labels, and let $S(n-m)$ here count the distinct labels among the retained individuals. Taking expectation over both the original sample and the choice of retained individuals gives
 
-**Proposition (rarefaction loss).** Subsampling the pooled sample from $n$ to $n - m$ individuals loses, in expectation,
+$$
+\mathbb E[S(n)-S(n-m)]
+=\sum_{i=1}^k \bigl(1-(1-p_i)^m\bigr)(1-p_i)^{n-m}.
+$$
 
-$$E\,S(n) - E\,S(n - m) = \sum_{i=1}^k \big(1 - (1 - p_i)^m\big)(1 - p_i)^{n-m}$$
+The sum is zero for $m=0$. For $m=n$ the retained sample is empty, so the loss is the original richness. A factor raised to the zeroth power is one, including when $p_i=1$.
 
-species; in the Poisson limit $n p_i \to \Lambda_i$ this is approximately $\sum_i (1 - e^{-m p_i}) e^{-(n-m)p_i}$. Applied with $n + m$ in place of $n$, the same identity gives the extrapolation $E\,S(n + m) - E\,S(n) = \sum_i \big(1 - (1 - p_i)^m\big)(1 - p_i)^{n}$ of the species accumulation curve.
+## Depends on
 
-**Corollary (coverage).** The coverage, the probability that the $n$-th individual belongs to a species already seen among the first $n - 1$, is
+- [Alleles retained in a founder sample](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/retained-alleles.md), for the set of distinct labels in a sample.
+- [Expected allelic richness of a founder sample](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/expected-richness.md), for the expected number of distinct labels among $r$ independent draws.
 
-$$C(n) = 1 - \sum_{i=1}^k p_i (1 - p_i)^{n-1} = 1 - \frac{E\,S_1(n)}{n},$$
+## Proof depends on
 
-which, with the singleton count $s_1$ in place of $E\,S_1(n)$, gives the Good–Turing estimate $\hat C = 1 - s_1/n$.
-
-Size-based rarefaction compares communities at the common sample size $n^* = \min_t n_t$; coverage-based rarefaction compares them at a common coverage $q$, using sample size $n_t^* = \lfloor C^{-1}(q) \rfloor$, which varies with $t$.
+- [Expected allelic richness under founder sampling](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/expected-richness-eq.md), which gives $\mathbb E[S(r)]=\sum_{i=1}^k\bigl(1-(1-p_i)^r\bigr)$ for $r$ independent draws, including $r=0$.
 
 ## Expansion
 
-Each species is absent from a sample of size $n$ with probability $(1 - p_i)^n$, since its marginal count is binomial. The loss formula is the difference of these absence probabilities at sizes $n - m$ and $n$, summed over species. Taking $m = 1$ gives the coverage identity, because $p_i(1 - p_i)^{n-1}$ summed over $i$ equals $E\,S_1(n)/n$.
+This is a derived proof, not part of the statement. The retained individuals are chosen independently of the labels, and the labels are independent and identically distributed, so given which individuals are retained, their $n-m$ labels are independent draws from $p$. The [expected richness formula](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/expected-richness-eq.md) at $r=n-m$ and at $r=n$ then gives
+
+$$
+\mathbb E[S(n)-S(n-m)]=\sum_{i=1}^k\bigl((1-p_i)^{n-m}-(1-p_i)^n\bigr),
+$$
+
+and each term equals $\bigl(1-(1-p_i)^m\bigr)(1-p_i)^{n-m}$. The source proves Proposition 1 the same way: it evaluates equation (6) at $j=0$ for samples of $n$ and of $n-m$ individuals.
 
 ## Sources
 
-- H. Shimadzu, *On species richness and rarefaction: size- and coverage-based techniques quantify different characteristics of richness change in biodiversity*, J. Math. Biol. 77 (2018), 1363–1381 (Definitions 1–3, Eqs. (3)–(12), Proposition 1, Examples 1–2). <https://doi.org/10.1007/s00285-018-1255-5> (PMCID: PMC6182778)
+- H. Shimadzu, [“On species richness and rarefaction: size- and coverage-based techniques quantify different characteristics of richness change in biodiversity”](https://doi.org/10.1007/s00285-018-1255-5), *Journal of Mathematical Biology* 77 (2018), 1363–1381: Section 2, Definition 2 and equation (2), p. 1365 (richness of a pooled sample); Section 3.2, equation (3), pp. 1366–1367 (fixed-total multinomial law); Section 3.4, equations (5) and (6), p. 1368 (expected richness of a pooled sample); Section 4, “Size-based rarefaction,” p. 1369 (a rarefied sample is a simple random subsample of $n-m$ of the $n$ individuals); Proposition 1, equation (10) and its proof, p. 1370 (expected rarefaction loss).

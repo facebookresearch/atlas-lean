@@ -58,7 +58,11 @@ satisfies `R_n(π, ν_μ) ≥ (1/27) √((k - 1) n)`.
 
 In Lean, the arm `i` is stored as `i - 1`, and the Gaussian bandit `ν_μ` is every stochastic
 bandit `ν` whose reward laws are `ν.law i = gaussianReal (μ i) 1`; there is exactly one. The
-instance `NeZero k`, which the regret needs, follows from `k ≥ 2`. -/
+instance `NeZero k`, which the regret needs, follows from `k ≥ 2`.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020
+(author copy), Section 15.2: Theorem 15.2 (p. 199) and its proof (pp. 200–201).
+<https://tor-lattimore.com/downloads/book/book.pdf> -/
 theorem exists_sqrt_div_le_regret_gaussianReal [NeZero k] (hk : 2 ≤ k) {n : ℕ} (hn : k - 1 ≤ n)
     (π : Policy k) :
     ∃ μ : Fin k → ℝ, (∀ i, μ i ∈ Set.Icc (0 : ℝ) 1) ∧
