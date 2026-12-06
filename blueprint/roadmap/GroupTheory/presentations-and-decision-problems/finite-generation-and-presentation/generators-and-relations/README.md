@@ -5,6 +5,8 @@ Groups given by presentations: the presented group and its universal property, s
 - [Group given by generators and relations](presented-group.md)
 - [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md)
 - [Finitely generated group](finitely-generated-group.md)
+- [Rotation Reflection Group](rotation-reflection-group.md)
+- [Two Reflections Group](two-reflections-group.md)
 - [Presentations of the dihedral group](presentation-of-the-dihedral-group.md)
 - [Presentation of a free abelian group of finite rank](presentation-of-free-abelian-groups.md)
 - [Baumslag–Solitar groups](baumslag-solitar-group.md)
