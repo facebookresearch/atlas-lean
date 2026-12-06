@@ -23143,6 +23143,7 @@
 "Cslib.Algorithms.Lean.Online.BinPacking.nextFit_le_two_mul_of_feasible": "33f6a99ead78d48c",
 "Cslib.Algorithms.Lean.Online.BinPacking.optBins": "1096a561bf55a4da",
 "Cslib.Algorithms.Lean.Online.BinPacking.optBins_le": "21ed92625625aff5",
+"Cslib.Algorithms.Lean.Online.BinPacking.packings_volume_bound": "6cb517df4d80aa27",
 "Cslib.Algorithms.Lean.Online.BinPacking.sum_le_capacity_mul_length": "8d4e757d333d73a0",
 "Cslib.Algorithms.Lean.Online.BipartiteMatching.Done": "efef351cdc1e63df",
 "Cslib.Algorithms.Lean.Online.BipartiteMatching.card_le_two_mul_greedyAll": "ff7a629abb92f261",
