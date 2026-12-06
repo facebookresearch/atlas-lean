@@ -6,7 +6,9 @@ Let a cipher have message space $\{0,1\}^{L}$ and be one-time semantically secur
 
 The semantic-security adversary submits two independent uniform messages, runs the recovery adversary on the challenge, and outputs $1$ iff it recovers $m_1$. In the experiment with $m_0$ the recovery adversary sees an encryption independent of $m_1$, so it outputs $m_1$ with probability $2^{-L}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Semantic security with error $\varepsilon$](../../security-games/semantic-security-and-indistinguishability/semantically-secure.md)
 

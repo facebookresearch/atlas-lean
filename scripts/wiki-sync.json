@@ -34854,6 +34854,7 @@
 "Cslib.Crypto.SymmetricKey.MessageRecovery.MRAdversary.toSSAdversary": "94167d3227216628",
 "Cslib.Crypto.SymmetricKey.MessageRecovery.mrExp": "a96b05c6e96a7761",
 "Cslib.Crypto.SymmetricKey.MessageRecovery.oneTimePKE": "b97ba2becdab5d6f",
+"Cslib.Crypto.SymmetricKey.MessageRecovery.semanticSecurity_implies_messageRecovery": "8f32c5048bd983a9",
 "Cslib.Crypto.SymmetricKey.MessageRecovery.winProb_mrExp_le_of_semanticSecurity": "cbc96c1b284f1258",
 "Cslib.Crypto.SymmetricKey.NestedEncryption.NestedAdversary": "2e0961898628581e",
 "Cslib.Crypto.SymmetricKey.NestedEncryption.NestedAdversary.toSSAdversary": "b268e0013dc6ab6f",
