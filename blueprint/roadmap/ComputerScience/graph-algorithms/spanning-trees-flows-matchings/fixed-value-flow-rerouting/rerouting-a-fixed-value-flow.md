@@ -11,14 +11,6 @@ Let $G=(V,A)$ be a finite directed multigraph with distinct vertices $s,t$; arcs
 
 In each case $G_f$ contains exactly one residual copy of $a$ ($a^+$ in item 1, $a^-$ in item 2), so the cycle certifying the change passes through that copy and cannot cancel itself on $a$. For arcs that are only partly used the strongly-connected test is not valid: for a single arc $s\to t$ with bounds $[0,2]$ and the flow 1, both residual copies exist and form a cycle, yet every flow of value 1 uses the arc exactly once.
 
-## Depends on
-
-- [Strongly connected vertices](../../traversal-and-connectivity/strongly-connected-components/strongly-connected.md): mutual reachability in the residual graph.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 *Item 1.* Since $f(a)=0=d(a)$, the arc $a$ has the forward copy $a^+$ (from $u$ to $v$) and no backward copy. ($\Leftarrow$) A path from $v$ to $u$ in $G_f$ closes a directed cycle with $a^+$, and that path does not use a copy of $a$. Change $f$ by one unit along the cycle, adding 1 on arcs traversed forward and subtracting 1 on arcs traversed backward. Residual arcs have integer residual capacity at least 1, so the bounds hold; every vertex keeps its net inflow, so conservation and the value are unchanged; and $g(a)=1$. ($\Rightarrow$) Let $S$ be the set of vertices reachable from $v$ in $G_f$ and suppose $u\notin S$. No residual arc leaves $S$, so every arc from $S$ to $V\setminus S$ has $f=c$ and every arc from $V\setminus S$ to $S$ has $f=d$. A flow $g$ of the same value has the same net inflow as $f$ at every vertex ($\varphi$ out of $s$, $\varphi$ into $t$, zero elsewhere), hence the same net outflow from $S$, which $f$ already maximizes; so $g$ also has $g=d$ on every arc entering $S$. The arc $a$ enters $S$, so $g(a)=d(a)=0$. Finally, $a^+$ makes $v$ reachable from $u$, so reachability of $u$ from $v$ is the same as strong connectivity.
@@ -26,6 +18,10 @@ None.
 *Item 2* is symmetric: now $f(a)=1=c(a)$, only $a^-$ (from $v$ to $u$) exists, a path from $u$ to $v$ closes a cycle with it, and the cut argument uses the set of vertices reachable from $u$, which $a$ leaves.
 
 Van Hoeve and Katriel state the rerouting theorem for an unused arc of a minimum-weight flow of fixed value (their Theorem 2): a cheapest directed circuit of $G_f$ through the arc gives the best flow of the same value using it, and if no such circuit exists no such flow exists; with all weights zero this is item 1. Maher, Narodytska, Quimper and Walsh state the unweighted test: with all costs zero, an extra unit can be pushed through an edge iff both ends of its residual copy are in the same strongly connected component of the residual graph, and removing a unit is checked similarly; they apply it to the unit arcs of their SEQUENCE network.
+
+Statement prerequisites:
+
+- [Strongly connected vertices](../../traversal-and-connectivity/strongly-connected-components/strongly-connected.md): mutual reachability in the residual graph.
 
 ## Sources
 
