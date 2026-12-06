@@ -12,6 +12,10 @@ $$
 
 A real number $T^*$ is an **equilibrium** of the model if $F(T^*) = 0$. At any equilibrium $T^*$ where $\alpha$ is differentiable, the net radiative feedback slope is $F'(T^*) = -Q\alpha'(T^*) - B$: ice-albedo feedback is destabilizing ($-Q\alpha'(T^*) \ge 0$), competing against the stabilizing longwave damping $-B < 0$ analyzed in [local attraction for scalar energy-balance models](../stability-of-nonlinear-climate-feedback/local-attraction-in-a-scalar-energy-balance-model.md).
 
+## Expansion
+
+**A worked benchmark, derived here.** The cited sources state the model, not the following values, which follow from it by direct computation. Take $Q = 340\,\mathrm{W\,m^{-2}}$, $A = 200\,\mathrm{W\,m^{-2}}$, $B = 2\,\mathrm{W\,m^{-2}\,K^{-1}}$ and the [piecewise-linear ice-albedo parameterization](piecewise-linear-ice-albedo-profile.md) with $\alpha = 0.6$ for $T \le -10$, $\alpha(T) = 0.45 - 0.015\,T$ on $[-10, 10]$ and $\alpha = 0.3$ for $T \ge 10$. Then $F(T) = -64 - 2T$, $-13 + 3.1\,T$ and $38 - 2T$ on the three pieces, and $F$ vanishes at exactly three temperatures: a snowball equilibrium $T_s = -32\,^\circ\mathrm{C}$ with $F'(T_s) = -2$, an unstable threshold $T_u = 130/31\,^\circ\mathrm{C}$ with $F'(T_u) = 3.1$, and a warm equilibrium $T_w = 19\,^\circ\mathrm{C}$ with $F'(T_w) = -2$. Since $F > 0$ on $(-\infty, -32) \cup (130/31, 19)$ and $F < 0$ on $(-32, 130/31) \cup (19, \infty)$, solutions starting below $T_u$ converge to $T_s$ and those starting above it to $T_w$. With constant albedo $\alpha \equiv 0.3$ instead, $C\,dT/dt = (0.7\,Q - 200) - 2T$ has the unique, globally exponentially stable equilibrium $T^* = (0.7\,Q - 200)/2$, which is $19\,^\circ\mathrm{C}$ at $Q = 340$, with no snowball state and no threshold.
+
 ## Depends on
 
 - [Global mean solar input is a quarter of the solar constant](../global-mean-solar-input/global-mean-solar-input-eq.md)

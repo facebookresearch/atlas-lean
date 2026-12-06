@@ -8,7 +8,7 @@ Two-stream grey radiative transfer in a finite-depth planetary atmosphere, radia
 - [Logarithmic CO2 radiative forcing from exponential absorption band wings](exponential-band-wing-logarithmic-co2-forcing.md)
 - [Planck radiative feedback parameter](planck-radiative-feedback.md)
 - [Linear climate feedback decomposition and feedback gain](linear-climate-feedback-decomposition.md)
-- [Equilibrium climate sensitivity and convexity in the feedback gain](equilibrium-climate-sensitivity-and-feedback-gain.md)
+- [Equilibrium climate sensitivity and the feedback gain](equilibrium-climate-sensitivity-and-feedback-gain.md)
 - [Water-vapor and lapse-rate feedback compensation at constant relative humidity](water-vapor-lapse-rate-compensation.md)
 - [Existence and state dependence of spectral radiative–convective equilibrium](spectral-radiative-convective-equilibrium-frontier.md)
 

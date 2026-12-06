@@ -8,13 +8,13 @@ This frontier node covers the mathematical structure of spectrally resolved radi
 
 - [Convective instability threshold and radiative–convective tropopause in a grey atmosphere](radiative-convective-tropopause-criterion.md)
 - [Logarithmic CO2 radiative forcing from exponential absorption band wings](exponential-band-wing-logarithmic-co2-forcing.md)
-- [Equilibrium climate sensitivity and convexity in the feedback gain](equilibrium-climate-sensitivity-and-feedback-gain.md)
+- [Equilibrium climate sensitivity and the feedback gain](equilibrium-climate-sensitivity-and-feedback-gain.md)
 - [Water-vapor and lapse-rate feedback compensation at constant relative humidity](water-vapor-lapse-rate-compensation.md)
 
 ## Proof depends on
 
 - [Convective instability threshold and radiative–convective tropopause in a grey atmosphere](radiative-convective-tropopause-criterion.md)
-- [Equilibrium climate sensitivity and convexity in the feedback gain](equilibrium-climate-sensitivity-and-feedback-gain.md)
+- [Equilibrium climate sensitivity and the feedback gain](equilibrium-climate-sensitivity-and-feedback-gain.md)
 
 ## Expansion
 
