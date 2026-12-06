@@ -48,6 +48,7 @@ Kullback–Leibler divergence `D(x) = ∑_i p_i log(p_i / x_i)` is
   negative orbital derivative `DV(x)[field φ x]`.
 * `IsPayoffPositive A φ`: for the linear fitness `f(x) = A x`, at every state `x` of the simplex
   and every `i` with `x_i > 0`, `φ_i(x) / x_i - ∑_j φ_j(x) > 0` exactly when `(A x)_i > x · A x`.
+* `replicatorIncentive A`: the incentive `φ_i(x) = x_i ((A x)_i - x · A x)`.
 
 ## Main results
 
@@ -61,8 +62,24 @@ Kullback–Leibler divergence `D(x) = ∑_i p_i log(p_i / x_i)` is
      to `p`;
   4. if moreover `φ` is continuously differentiable at every point of a neighbourhood of `p`,
      every state of the simplex near `p` is the initial state of a forward solution.
+* `replicatorIncentive_isPayoffPositive`: the replicator incentive of every payoff matrix `A` is
+  payoff positive for `A`.
 
 ## Implementation notes
+
+How the definitions compare with Harper and Fryer's:
+* `field φ` is defined for every incentive on all of `ℝ^ι`; Harper and Fryer define the incentive
+  dynamic for incentives on the simplex (Section 2, equation (1)).
+* `IsIncentiveStable`: Harper and Fryer (Section 2, inequality (2)) ask for the inequality in a
+  neighbourhood of the state, writing its right-hand side as `∑_i x_i φ_i(x_i) / x_i`.
+* `IsLocalLyapunovFunction`: Harper and Fryer (Section 3.4) take a Lyapunov function to be bounded
+  below and above near the state by functions of class `K` of `‖x - p‖`, with negative definite
+  time-scale derivative.
+* `IsPayoffPositive`: Harper and Fryer (Section 4) first normalize the incentive so that
+  `∑_j φ_j = 0` and then ask that `φ_i(x) / x_i > 0` exactly when `f_i(x) > x · f(x)`.
+* `replicatorIncentive A`: Harper and Fryer list the replicator incentive as
+  `φ_i(x) = x_i (f_i(x) - f̄(x))` (Section 2, Figure 1) and take linear fitness `f(x) = A x`
+  (Section 2.1); here `x · A x` stands for `f̄(x)`.
 
 Clause 2 needs no regularity of `φ`: by clause 1's computation the orbital derivative of `D` at an
 interior state `x` is minus the incentive stability gap `∑_i p_i φ_i(x) / x_i - ∑_i φ_i(x)`, and
@@ -104,7 +121,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- **The incentive dynamic.** For an incentive `φ : ℝ^ι → ℝ^ι`, the vector field
 `x ↦ (φ_i(x) - x_i ∑_j φ_j(x))_i` on `ℝ^ι`, the right-hand side of the incentive dynamic
-`x_i' = φ_i(x) - x_i ∑_j φ_j(x)`. Harper and Fryer define it for incentives on the simplex.
+`x_i' = φ_i(x) - x_i ∑_j φ_j(x)`.
 
 Source: M. Harper and D. Fryer, Dyn. Games Appl. 5(3) (2015) 318–333, numbering of
 arXiv:1210.5539v4 (the version read): Section 2, equation (1). -/
@@ -114,9 +131,7 @@ def field (φ : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) : ι → ℝ :=
 /-- **Incentive stable state.** A state `p` with `p_i > 0` for all `i` and `∑_i p_i = 1` is an
 incentive stable state of the incentive `φ` when there is `δ > 0` such that
 `∑_i φ_i(x) < ∑_i p_i φ_i(x) / x_i` for every `x ≠ p` with `x_i ≥ 0` for all `i`,
-`∑_i x_i = 1` and `‖x - p‖ < δ` (sup norm), with division by `0` read as `0`. Harper and Fryer
-(Section 2, inequality (2)) ask for the inequality in a neighbourhood of the state, writing its
-right-hand side as `∑_i x_i φ_i(x_i) / x_i`.
+`∑_i x_i = 1` and `‖x - p‖ < δ` (sup norm), with division by `0` read as `0`.
 
 Source: M. Harper and D. Fryer, Dyn. Games Appl. 5(3) (2015) 318–333, numbering of
 arXiv:1210.5539v4 (the version read): Section 2, inequality (2). -/
@@ -129,9 +144,7 @@ Lyapunov function of the incentive dynamic of `φ` at the state `p` when `V p = 
 continuous at `p` within the simplex (the states `x` with `x_i ≥ 0` for all `i` and
 `∑_i x_i = 1`), and there is `δ > 0` such that at every state `x ≠ p` of the simplex with
 `‖x - p‖ < δ` (sup norm), `V` is differentiable, `V x > 0`, and the orbital derivative
-`DV(x)[field φ x]` is negative. Harper and Fryer (Section 3.4) take a Lyapunov function to be
-bounded below and above near the state by functions of class `K` of `‖x - p‖`, with negative
-definite time-scale derivative.
+`DV(x)[field φ x]` is negative.
 
 Source: M. Harper and D. Fryer, Dyn. Games Appl. 5(3) (2015) 318–333, numbering of
 arXiv:1210.5539v4 (the version read): Section 3.4. -/
@@ -143,14 +156,37 @@ def IsLocalLyapunovFunction (φ : (ι → ℝ) → ι → ℝ) (V : (ι → ℝ)
 /-- **Payoff-positive incentive.** For the payoff matrix `A`, with linear fitness `f(x) = A x`,
 the incentive `φ` is payoff positive when at every `x` with `x_i ≥ 0` for all `i` and
 `∑_i x_i = 1`, and every `i` with `x_i > 0`, `φ_i(x) / x_i - ∑_j φ_j(x) > 0` holds exactly when
-`(A x)_i > x · A x`. Harper and Fryer first normalize the incentive so that `∑_j φ_j = 0` and
-then ask that `φ_i(x) / x_i > 0` exactly when `f_i(x) > x · f(x)`.
+`(A x)_i > x · A x`.
 
 Source: M. Harper and D. Fryer, Dyn. Games Appl. 5(3) (2015) 318–333, numbering of
 arXiv:1210.5539v4 (the version read): Section 4. -/
 def IsPayoffPositive (A : Matrix ι ι ℝ) (φ : (ι → ℝ) → ι → ℝ) : Prop :=
   ∀ x : ι → ℝ, (∀ i, 0 ≤ x i) → ∑ i, x i = 1 → ∀ i, 0 < x i →
     (0 < φ x i / x i - ∑ j, φ x j ↔ x ⬝ᵥ A *ᵥ x < (A *ᵥ x) i)
+
+/-- **Replicator incentive.** For the payoff matrix `A`, the incentive
+`φ_i(x) = x_i ((A x)_i - x · A x)`.
+
+Source: M. Harper and D. Fryer, Dyn. Games Appl. 5(3) (2015) 318–333, numbering of
+arXiv:1210.5539v4 (the version read): Section 2, Figure 1, and Section 2.1. -/
+noncomputable def replicatorIncentive (A : Matrix ι ι ℝ) (x : ι → ℝ) : ι → ℝ :=
+  fun i => x i * ((A *ᵥ x) i - x ⬝ᵥ A *ᵥ x)
+
+/-- **The replicator incentive is payoff positive.** For every payoff matrix `A`, the replicator
+incentive `φ = replicatorIncentive A` is payoff positive for `A`: at every `x` with `x_i ≥ 0` for
+all `i` and `∑_i x_i = 1`, and every `i` with `x_i > 0`, `φ_i(x) / x_i - ∑_j φ_j(x) > 0` holds
+exactly when `(A x)_i > x · A x`.
+
+Source: derived here. -/
+theorem replicatorIncentive_isPayoffPositive (A : Matrix ι ι ℝ) :
+    IsPayoffPositive A (replicatorIncentive A) := by
+  intro x _ h1 i hi
+  have hsum : ∑ j, replicatorIncentive A x j = 0 := by
+    simp only [replicatorIncentive, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, h1,
+      one_mul]
+    simp [dotProduct]
+  rw [hsum, sub_zero, show replicatorIncentive A x i / x i = (A *ᵥ x) i - x ⬝ᵥ A *ᵥ x from
+    mul_div_cancel_left₀ _ hi.ne', sub_pos]
 
 -- A ball about an interior `p` in which every coordinate is positive (the positive orthant is
 -- open).

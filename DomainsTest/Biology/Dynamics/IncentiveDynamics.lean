@@ -18,14 +18,15 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 # Tests for `Domains.Biology.Dynamics.IncentiveDynamics`
 
-The replicator incentive `φ_i(x) = x_i ((A x)_i - x · A x)` of a matrix game is payoff positive
-for every payoff matrix. For the Hawk–Dove game with value `2` and cost `4`,
-`A = [[-1, 2], [0, 1]]`, the mixed state `p = (1/2, 1/2)` is an evolutionarily stable state and
-an incentive stable state of the replicator incentive: the incentive stability gap at a state
-`x = (a, 1 - a)` with positive coordinates is `p · A x - x · A x = 2 (a - 1/2)²`. The main theorem
-then applies: the Kullback–Leibler divergence from `p` is a local Lyapunov function, and `p` is
-Lyapunov stable and locally attracting, with forward solutions from every state of the simplex
-near `p`.
+For the Hawk–Dove game with value `2` and cost `4`, `A = [[-1, 2], [0, 1]]`, the mixed state
+`p = (1/2, 1/2)` is an evolutionarily stable state and an incentive stable state of the replicator
+incentive `replicatorIncentive A`: the incentive stability gap at a state `x = (a, 1 - a)` with
+positive coordinates is `p · A x - x · A x = 2 (a - 1/2)²`. The main theorem then applies: the
+Kullback–Leibler divergence from `p` is a local Lyapunov function, and `p` is Lyapunov stable and
+locally attracting, with forward solutions from every state of the simplex near `p`. The
+replicator incentive of `A` is `C¹`, payoff positive (`replicatorIncentive_isPayoffPositive`) and
+has a nontrivial linearization at `p`, so it meets every hypothesis of the deferred statement
+`WantedExt.Biology.Dynamics.IncentiveDynamicsWanted.isESS_asymptoticallyStable_of_isPayoffPositive`.
 -/
 
 namespace DomainsTest.Biology.Dynamics.IncentiveDynamics
@@ -33,22 +34,6 @@ namespace DomainsTest.Biology.Dynamics.IncentiveDynamics
 open Domains.Biology.Dynamics.IncentiveDynamics Matrix Filter Topology
 open MathlibExt.Biology.Dynamics.Replicator (relEntropy IsESS)
 open MathlibExt.Analysis.ODE (IsForwardSolution)
-
-/-- The replicator incentive `φ_i(x) = x_i ((A x)_i - x · A x)` of the payoff matrix `A`. -/
-noncomputable def replicatorIncentive {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ)
-    (x : ι → ℝ) : ι → ℝ :=
-  fun i => x i * ((A *ᵥ x) i - x ⬝ᵥ A *ᵥ x)
-
-/-- The replicator incentive is payoff positive for every payoff matrix. -/
-theorem replicatorIncentive_isPayoffPositive {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ) :
-    IsPayoffPositive A (replicatorIncentive A) := by
-  intro x _ h1 i hi
-  have hsum : ∑ j, replicatorIncentive A x j = 0 := by
-    simp only [replicatorIncentive, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, h1,
-      one_mul]
-    simp [dotProduct]
-  rw [hsum, sub_zero, show replicatorIncentive A x i / x i = (A *ᵥ x) i - x ⬝ᵥ A *ᵥ x from
-    mul_div_cancel_left₀ _ hi.ne', sub_pos]
 
 /-- The Hawk–Dove payoff matrix with value `2` and cost `4`. -/
 def hawkDove : Matrix (Fin 2) (Fin 2) ℝ := !![-1, 2; 0, 1]
