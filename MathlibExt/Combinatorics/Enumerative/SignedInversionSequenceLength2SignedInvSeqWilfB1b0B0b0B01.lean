@@ -181,7 +181,7 @@ private theorem valid_true_iff {n : ℕ} {e : Fin n → ℕ × Bool} {k : Fin n}
       obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k v).mp hv
       have hpair := h j hjk
       simp only [PairOK] at hpair
-      obtain ⟨h1, h2, h3⟩ := hpair
+      obtain ⟨h1, h2, -⟩ := hpair
       have hle := h1 hjb hkT
       have hne := h2 hjb hkT
       rw [← hjv]
@@ -190,7 +190,7 @@ private theorem valid_true_iff {n : ℕ} {e : Fin n → ℕ × Bool} {k : Fin n}
       obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k v).mp hv
       have hpair := h j hjk
       simp only [PairOK] at hpair
-      obtain ⟨h1, h2, h3⟩ := hpair
+      obtain ⟨-, -, h3⟩ := hpair
       have hnge := h3 hjb hkF
       rw [← hjv]
       exact not_lt.mp hnge
@@ -216,7 +216,7 @@ private theorem valid_false_iff {n : ℕ} {e : Fin n → ℕ × Bool} {k : Fin n
       obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k v).mp hv
       have hpair := h j hjk
       simp only [PairOK] at hpair
-      obtain ⟨h1, h2, h3⟩ := hpair
+      obtain ⟨h1, -, -⟩ := hpair
       have hle := h1 hjb hkT
       rw [← hjv]
       exact hle
@@ -224,7 +224,7 @@ private theorem valid_false_iff {n : ℕ} {e : Fin n → ℕ × Bool} {k : Fin n
       obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k v).mp hv
       have hpair := h j hjk
       simp only [PairOK] at hpair
-      obtain ⟨h1, h2, h3⟩ := hpair
+      obtain ⟨-, h2, h3⟩ := hpair
       have hne := h2 hjb hkF
       have hnge := h3 hjb hkF
       rw [← hjv]
@@ -296,7 +296,7 @@ private theorem mem_phi_barred {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
 private theorem nonempty_phi {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
     (hne : (barredVals e k).Nonempty) : (barredVals (phi e) k).Nonempty := by
   obtain ⟨v, hv⟩ := hne
-  obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k v).mp hv
+  obtain ⟨j, hjk, hjb, -⟩ := (mem_barredVals e k v).mp hv
   have hphi : phi e j = (e j) := phi_of_barred e j hjb
   refine ⟨(e j).1, (mem_barredVals (phi e) k _).mpr ⟨j, hjk, ?_, ?_⟩⟩
   · rw [hphi]
@@ -318,7 +318,7 @@ private theorem min_phi {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
     · rw [hphi]
       exact hjv
   · have hmem := Finset.min'_mem (barredVals (phi e) k) (nonempty_phi e k hne)
-    rcases mem_phi_barred e k _ hmem with hold | ⟨j, hjk, hnej, htrig, hv⟩
+    rcases mem_phi_barred e k _ hmem with hold | ⟨j, hjk, hnej, -, hv⟩
     · exact Finset.min'_le _ _ hold
     · rw [hv]
       exact (min_le_of_subset e hjk hnej hne).trans (min_le_max' e j hnej)
@@ -329,7 +329,7 @@ private theorem max_phi {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
       (barredVals e k).max' hne := by
   apply le_antisymm
   · have hmem := Finset.max'_mem (barredVals (phi e) k) (nonempty_phi e k hne)
-    rcases mem_phi_barred e k _ hmem with hold | ⟨j, hjk, hnej, htrig, hv⟩
+    rcases mem_phi_barred e k _ hmem with hold | ⟨j, hjk, hnej, -, hv⟩
     · exact Finset.le_max' _ _ hold
     · rw [hv]
       exact max_le_of_subset e hjk hnej hne
@@ -365,19 +365,16 @@ private theorem subset_barredVals_psi {n : ℕ} (e : Fin n → ℕ × Bool) (k :
   have hjv' : (e j).1 = v := by rw [← hpsi]; exact hjv
   exact (mem_barredVals e k v).mpr ⟨j, hjk, hj, hjv'⟩
 
-private theorem psi_keeps_min {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
-    (hne : (barredVals e k).Nonempty) :
-    (barredVals e k).min' hne ∈ barredVals (psi e) k := by
-  set m := (barredVals e k).min' hne with hm
-  have hmem : m ∈ barredVals e k := Finset.min'_mem _ _
+private theorem barredVals_psi_mem {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n) (v : ℕ)
+    (hv : v ∈ barredVals e k) : v ∈ barredVals (psi e) k := by
   set S : Finset (Fin n) :=
-    Finset.univ.filter (fun j => j < k ∧ (e j).2 = true ∧ (e j).1 = m) with hS
+    Finset.univ.filter (fun j => j < k ∧ (e j).2 = true ∧ (e j).1 = v) with hS
   have hneS : S.Nonempty := by
-    obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k m).mp hmem
+    obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k v).mp hv
     refine ⟨j, ?_⟩
     simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨hjk, hjb, hjv⟩
-  set j₀ := S.min' hneS with hj₀
+  set j₀ := S.min' hneS
   have hj₀mem : j₀ ∈ S := Finset.min'_mem _ _
   simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and] at hj₀mem
   obtain ⟨hj₀k, hj₀b, hj₀v⟩ := hj₀mem
@@ -387,7 +384,7 @@ private theorem psi_keeps_min {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
     · have hnej₀ := nonemptyOfMinNeTop htop
       apply psi_self_of_ne e j₀ hnej₀
       intro hcon
-      have hval : m = (barredVals e j₀).max' hnej₀ :=
+      have hval : v = (barredVals e j₀).max' hnej₀ :=
         hj₀v.symm.trans (congrArg Prod.fst hcon)
       have hmaxmem := Finset.max'_mem (barredVals e j₀) hnej₀
       obtain ⟨j, hjj₀, hjb, hjv⟩ := (mem_barredVals e j₀ _).mp hmaxmem
@@ -396,52 +393,23 @@ private theorem psi_keeps_min {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
         exact ⟨hjj₀.trans hj₀k, hjb, hjv.trans hval.symm⟩
       have hle : j₀ ≤ j := Finset.min'_le _ _ hjS
       exact absurd hle (not_le_of_gt hjj₀)
-  refine (mem_barredVals (psi e) k m).mpr ⟨j₀, hj₀k, ?_, ?_⟩
+  refine (mem_barredVals (psi e) k v).mpr ⟨j₀, hj₀k, ?_, ?_⟩
   · rw [hkeep]
     exact hj₀b
   · rw [hkeep]
     exact hj₀v
 
-private theorem psi_keeps_max {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
-    (hne : (barredVals e k).Nonempty) :
-    (barredVals e k).max' hne ∈ barredVals (psi e) k := by
-  set M := (barredVals e k).max' hne with hM
-  have hmem : M ∈ barredVals e k := Finset.max'_mem _ _
-  set S : Finset (Fin n) :=
-    Finset.univ.filter (fun j => j < k ∧ (e j).2 = true ∧ (e j).1 = M) with hS
-  have hneS : S.Nonempty := by
-    obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k M).mp hmem
-    refine ⟨j, ?_⟩
-    simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨hjk, hjb, hjv⟩
-  set j₀ := S.min' hneS with hj₀
-  have hj₀mem : j₀ ∈ S := Finset.min'_mem _ _
-  simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and] at hj₀mem
-  obtain ⟨hj₀k, hj₀b, hj₀v⟩ := hj₀mem
-  have hkeep : psi e j₀ = (e j₀) := by
-    by_cases htop : (barredVals e j₀).min = ⊤
-    · exact psi_of_mintop e j₀ htop
-    · have hnej₀ := nonemptyOfMinNeTop htop
-      apply psi_self_of_ne e j₀ hnej₀
-      intro hcon
-      have hval : M = (barredVals e j₀).max' hnej₀ :=
-        hj₀v.symm.trans (congrArg Prod.fst hcon)
-      have hmaxmem := Finset.max'_mem (barredVals e j₀) hnej₀
-      obtain ⟨j, hjj₀, hjb, hjv⟩ := (mem_barredVals e j₀ _).mp hmaxmem
-      have hjS : j ∈ S := by
-        simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨hjj₀.trans hj₀k, hjb, hjv.trans hval.symm⟩
-      have hle : j₀ ≤ j := Finset.min'_le _ _ hjS
-      exact absurd hle (not_le_of_gt hjj₀)
-  refine (mem_barredVals (psi e) k M).mpr ⟨j₀, hj₀k, ?_, ?_⟩
-  · rw [hkeep]
-    exact hj₀b
-  · rw [hkeep]
-    exact hj₀v
+private theorem barredVals_psi {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n) :
+    barredVals (psi e) k = barredVals e k := by
+  apply le_antisymm
+  · exact subset_barredVals_psi e k
+  · intro v hv
+    exact barredVals_psi_mem e k v hv
 
 private theorem nonempty_psi {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
-    (hne : (barredVals e k).Nonempty) : (barredVals (psi e) k).Nonempty :=
-  ⟨_, psi_keeps_min e k hne⟩
+    (hne : (barredVals e k).Nonempty) : (barredVals (psi e) k).Nonempty := by
+  rw [barredVals_psi e k]
+  exact hne
 
 private theorem min_psi {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
     (hne : (barredVals e k).Nonempty) :
@@ -449,7 +417,7 @@ private theorem min_psi {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
       (barredVals e k).min' hne := by
   apply le_antisymm
   · apply Finset.min'_le
-    exact psi_keeps_min e k hne
+    exact barredVals_psi_mem e k _ (Finset.min'_mem _ hne)
   · apply Finset.min'_le
     exact subset_barredVals_psi e k (Finset.min'_mem _ _)
 
@@ -461,7 +429,7 @@ private theorem max_psi {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
   · apply Finset.le_max'
     exact subset_barredVals_psi e k (Finset.max'_mem _ _)
   · apply Finset.le_max'
-    exact psi_keeps_max e k hne
+    exact barredVals_psi_mem e k _ (Finset.max'_mem _ hne)
 
 private theorem barredVals_phi_of_empty {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
     (hempty : barredVals e k = ∅) : barredVals (phi e) k = ∅ := by
@@ -507,7 +475,7 @@ private theorem valid_true_of_trigger {n : ℕ} (e : Fin n → ℕ × Bool) (k :
   · intro hkT
     rw [h] at hkT
     simp at hkT
-  · intro hkF v hv
+  · intro _ v hv
     have h1 : (e k).1 = (barredVals e k).min' hne := congrArg Prod.fst h
     rw [h1]
     exact Finset.min'_le _ _ hv
@@ -517,7 +485,7 @@ private theorem not_valid_false_of_trigger {n : ℕ} (e : Fin n → ℕ × Bool)
     (h : (e k) = ((barredVals e k).min' hne, false)) : ¬ Valid false e k := by
   intro hvalid
   rw [valid_false_iff] at hvalid
-  obtain ⟨hT, hF⟩ := hvalid
+  obtain ⟨-, hF⟩ := hvalid
   have hkF : (e k).2 = false := congrArg Prod.snd h
   have h1 : (e k).1 = (barredVals e k).min' hne := congrArg Prod.fst h
   have hmem := Finset.min'_mem (barredVals e k) hne
@@ -530,7 +498,7 @@ private theorem valid_false_of_cotrigger {n : ℕ} (e : Fin n → ℕ × Bool) (
     (h : (e k) = ((barredVals e k).max' hne, true)) : Valid false e k := by
   rw [valid_false_iff]
   constructor
-  · intro hkT v hv
+  · intro _ v hv
     have h1 : (e k).1 = (barredVals e k).max' hne := congrArg Prod.fst h
     rw [h1]
     exact Finset.le_max' _ _ hv
@@ -543,7 +511,7 @@ private theorem not_valid_true_of_cotrigger {n : ℕ} (e : Fin n → ℕ × Bool
     (h : (e k) = ((barredVals e k).max' hne, true)) : ¬ Valid true e k := by
   intro hvalid
   rw [valid_true_iff] at hvalid
-  obtain ⟨hT, hF⟩ := hvalid
+  obtain ⟨hT, -⟩ := hvalid
   have hkT : (e k).2 = true := congrArg Prod.snd h
   have h1 : (e k).1 = (barredVals e k).max' hne := congrArg Prod.fst h
   have hmem := Finset.max'_mem (barredVals e k) hne
@@ -570,7 +538,7 @@ private theorem phi_valid {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
       constructor
       · intro hkT v hv
         rw [hphi] at hkT ⊢
-        rcases mem_phi_barred e k v hv with hold | ⟨j, hjk, hnej, htrigj, hvj⟩
+        rcases mem_phi_barred e k v hv with hold | ⟨j, hjk, hnej, -, hvj⟩
         · exact (hT hkT v hold).le
         · rw [hvj]
           have hle : (barredVals e j).max' hnej ≤ (barredVals e k).max' hne :=
@@ -579,7 +547,7 @@ private theorem phi_valid {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
           exact (hle.trans_lt hlt).le
       · intro hkF v hv
         rw [hphi] at hkF ⊢
-        rcases mem_phi_barred e k v hv with hold | ⟨j, hjk, hnej, htrigj, hvj⟩
+        rcases mem_phi_barred e k v hv with hold | ⟨j, hjk, hnej, -, hvj⟩
         · have hle := hF hkF v hold
           have hne' : (e k).1 ≠ v := by
             intro hcon
@@ -717,7 +685,7 @@ private theorem phi_bound {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
     by_cases htrig : (e k) = ((barredVals e k).min' hne, false)
     · rw [phi_of_trigger e k hne htrig]
       have hmem := Finset.max'_mem (barredVals e k) hne
-      obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k _).mp hmem
+      obtain ⟨j, hjk, -, hjv⟩ := (mem_barredVals e k _).mp hmem
       have hjk' : (j : ℕ) < (k : ℕ) := hjk
       have hred : (((barredVals e k).max' hne, true)).1 =
         (barredVals e k).max' hne := rfl
@@ -735,7 +703,7 @@ private theorem psi_bound {n : ℕ} (e : Fin n → ℕ × Bool) (k : Fin n)
     by_cases htrig : (e k) = ((barredVals e k).max' hne, true)
     · rw [psi_of_trigger e k hne htrig]
       have hmem := Finset.min'_mem (barredVals e k) hne
-      obtain ⟨j, hjk, hjb, hjv⟩ := (mem_barredVals e k _).mp hmem
+      obtain ⟨j, hjk, -, hjv⟩ := (mem_barredVals e k _).mp hmem
       have hjk' : (j : ℕ) < (k : ℕ) := hjk
       have hred : (((barredVals e k).min' hne, false)).1 =
         (barredVals e k).min' hne := rfl
