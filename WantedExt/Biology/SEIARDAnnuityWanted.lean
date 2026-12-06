@@ -24,15 +24,22 @@ namespace WantedExt.Biology.SEIARDAnnuityWanted
 
 open MeasureTheory
 
-/-- Infinite-horizon discounted occupancy of two compartments, integrated against Lebesgue
-measure on `[0, ∞)`. This is a finite actuarial present value when the integrand is integrable;
-otherwise the real Bochner integral is totalized to zero. -/
+/-- The infinite-horizon actuarial present value `∫₀^∞ e^(-δ t) (u(t) + v(t)) dt` of the
+occupancy of two compartments `u, v` at force of interest `δ`, taken to be `0` when the integrand
+is not integrable on `[0, ∞)`.
+
+Zinihi, Ehrhardt and Sidi Ammi define these present values for the SEIARD fractions with a
+discount rate `δ ≥ 0` (Section 3.1), over an infinite horizon in Proposition 2. -/
 noncomputable def occupancyAnnuity (interest : ℝ) (u v : ℝ → ℝ) : ℝ :=
   ∫ t in Set.Ici (0 : ℝ), Real.exp (-interest * t) * (u t + v t)
 
-/-- The equivalence-principle quotient for continuous premiums in `s,e` and unit-rate benefits
-in `i,a`. It represents a level premium when both annuities are finite and the premium annuity
-is positive. Real division is totalized to zero at a zero denominator. -/
+/-- The level premium `ā^(i+a) / ā^(s+e)` at force of interest `δ`: the quotient of the present
+value `ā^(i+a)` of unit-rate benefits paid in states `i, a` by the present value `ā^(s+e)` of a
+unit premium rate paid in states `s, e`, both `occupancyAnnuity` at `δ`, with the convention
+`x / 0 = 0`. It is the equivalence-principle premium when both annuities are finite and the
+premium annuity is positive.
+
+Zinihi, Ehrhardt and Sidi Ammi define the level premium as `ā^(i+a) / ā^(s+e)` (Section 3.1). -/
 noncomputable def levelPremium (interest : ℝ) (s e i a : ℝ → ℝ) : ℝ :=
   occupancyAnnuity interest i a / occupancyAnnuity interest s e
 
@@ -41,7 +48,9 @@ solving the six SEIARD equations, equal recovery and disease death rates in the 
 compartments, no initially removed policyholders, and positive force of interest, both
 discounted occupancies are integrable and
 `Ase + (1 + (γI + δI) / interest) * Aia = 1 / interest`.
-Here `interest` is distinct from the disease death rates `δI,δA`.
+Here `interest` is distinct from the disease death rates `δI,δA`. The hypotheses also take
+nonnegative rates `β, α, κ, γI, γA, δI, δA` and `p ∈ [0, 1]` (`hparameters`), a positive total
+population `N` (`hN`) and a positive living population `NL t` for `t ≥ 0` (`hNL`).
 
 The population-fraction hypothesis records the nonnegativity and normalization supplied by
 the source's well-posedness discussion; existence and uniqueness are not separate claims here.
@@ -56,8 +65,9 @@ the source's initial normalization also permits `Ase = 0` when everyone starts i
 Sources: A. Zinihi, M. Ehrhardt and M. R. Sidi Ammi, "Actuarial Analysis of an Infectious
 Disease Insurance Based on an SEIARD Epidemiological Model", North American Actuarial Journal
 (2026), 1–22, https://doi.org/10.1080/10920277.2026.2664588.
-ArXiv version: https://doi.org/10.48550/arXiv.2508.06580, model (2.3)–(2.4), normalized system
-(3.1), Proposition 1 and Corollary 1, and Section 3.1. -/
+ArXiv version: arXiv:2508.06580v1, https://doi.org/10.48550/arXiv.2508.06580, model (3)–(4),
+normalized system (5)–(6), Proposition 1 and Corollary 1, and Section 3.1, Proposition 2 and
+relation (7). -/
 theorem_wanted annuity_identity_and_level_premium
     (β α p κ γI γA δI δA N interest : ℝ) (NL s e i a r d : ℝ → ℝ)
     (hparameters : 0 ≤ β ∧ 0 ≤ α ∧ p ∈ Set.Icc (0 : ℝ) 1 ∧ 0 ≤ κ ∧
