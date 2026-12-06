@@ -6,7 +6,9 @@ $$f[x_0, \dots, x_n] = \frac{f[x_1, \dots, x_n] - f[x_0, \dots, x_{n-1}]}{x_n - 
 
 With $f[x_i] = f(x_i)$ this computes all divided differences in a triangular table with $O(n^2)$ operations. The proof shows that $Q_n(x) = P(x) + \frac{x - x_n}{x_n - x_0}\bigl(P(x) - Q_{n-1}(x)\bigr)$, where $P$ interpolates $f$ at $x_1, \dots, x_n$ and $Q_{n-1}$ at $x_0, \dots, x_{n-1}$, and compares the coefficients of $x^n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Divided differences](divided-differences.md)
 
