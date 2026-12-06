@@ -27,61 +27,71 @@ local instance : MeasurableSpace (List ℝ) :=
   MeasurableSpace.comap (fun s : List ℝ => (⟨s.length, s.get⟩ : Σ n : ℕ, Fin n → ℝ))
     inferInstance
 
-/-- Gaussian birth rate with width `b`; natural mortality is zero. -/
+/-- The Gaussian birth rate $\lambda_b(x) = \exp(-x^2/(2b^2))$ with width $b$; natural mortality
+is zero. -/
 noncomputable def birth (b x : ℝ) : ℝ := Real.exp (-x ^ 2 / (2 * b ^ 2))
 
-/-- Gaussian competition kernel with width `a`. -/
+/-- The Gaussian competition kernel $\alpha_a(x, y) = \exp(-(x - y)^2/(2a^2))$ with width $a$. -/
 noncomputable def competition (a x y : ℝ) : ℝ :=
   Real.exp (-(x - y) ^ 2 / (2 * a ^ 2))
 
-/-- Probability of death rather than dormancy at a competition event.
-For `q = 1 / p²`, dormancy has exponent `r = 2`; `q = 0` removes dormancy. -/
+/-- The probability $\exp(-q x^2/2)$ of death rather than dormancy at a competition event, a
+probability for $q \ge 0$. For $q = 1/p^2$ dormancy has exponent $r = 2$; $q = 0$ removes
+dormancy. -/
 noncomputable def competitionDeathProbability (q x : ℝ) : ℝ := Real.exp (-q * x ^ 2 / 2)
 
-/-- Active monomorphic equilibrium, with dormant death zero. -/
+/-- The active monomorphic equilibrium density $\bar n(x) = \lambda_b(x)/\exp(-q x^2/2)$, with
+dormant death zero. -/
 noncomputable def activeMonomorphic (b q x : ℝ) : ℝ := birth b x / competitionDeathProbability q x
 
-/-- Resident-first invasion fitness, using the existing singular-strategy convention. -/
+/-- The invasion fitness of a mutant $y$ against a resident $x$, resident first:
+$f(x, y) = \lambda_b(y) - \alpha_a(y, x)\,\bar n(x)\exp(-q y^2/2)$. -/
 noncomputable def invasionFitness (b a q x y : ℝ) : ℝ :=
   birth b y - competition a y x * activeMonomorphic b q x * competitionDeathProbability q y
 
-/-- Ecological equilibrium potential for a finite list of distinct traits.
-Its nonnegative minimizer solves the active equilibrium complementarity equations;
-dormant densities are `(1 - competitionDeathProbability q x) * n * competitionLoad / σ`. -/
+/-- The ecological equilibrium potential of densities $n$ on a finite list of traits
+$x_1, \dots, x_k$:
+$\frac12 \sum_{i,j} n_i\,\alpha_a(x_i, x_j)\,n_j - \sum_i \bar n(x_i)\,n_i$. -/
 noncomputable def equilibriumPotential (b a q : ℝ) (s : List ℝ)
     (n : Fin s.length → ℝ) : ℝ :=
   (∑ i, ∑ j, n i * competition a (s.get i) (s.get j) * n j) / 2 -
     ∑ i, activeMonomorphic b q (s.get i) * n i
 
-/-- Select a nonnegative minimizer, using zero when none exists.
-For distinct traits and positive Gaussian width the minimizer exists and is unique. -/
+/-- The equilibrium densities: a minimizer of the equilibrium potential over densities $n \ge 0$,
+chosen when one exists, and $0$ when none exists. -/
 noncomputable def equilibrium (b a q : ℝ) (s : List ℝ) : Fin s.length → ℝ := by
   classical
   exact if h : ∃ n : Fin s.length → ℝ,
       (∀ i, 0 ≤ n i) ∧ IsMinOn (equilibriumPotential b a q s) {n | ∀ i, 0 ≤ n i} n then
     h.choose else fun _ => 0
 
-/-- Retain the positive-density traits in the saturated ecological equilibrium. -/
+/-- The settled traits: merge repeated traits, then retain those with positive density in the
+equilibrium. -/
 noncomputable def settledTraits (b a q : ℝ) (s : List ℝ) : List ℝ := by
   classical
   let t := s.dedup
   exact ((List.ofFn fun i : Fin t.length => (t.get i, equilibrium b a q t i)).filter
     (fun z => 0 < z.2)).map Prod.fst
 
-/-- Gaussian mutation steps conditioned on the unscaled offspring lying in `[-2,2]`,
-as required by the compact-trait mutation-kernel hypothesis. -/
+/-- The mutation-step law $M_x$ at a resident $x$: $N(0, \rho^2)$ conditioned on
+$x + h \in [-2, 2]$, as required by the compact-trait mutation-kernel hypothesis. -/
 noncomputable def mutationLaw (ρ : ℝ≥0) (x : ℝ) : Measure ℝ :=
   let μ := (gaussianReal 0 (ρ ^ 2)).restrict (Set.Icc (-2 - x) (2 - x))
   (μ Set.univ)⁻¹ • μ
 
-/-- Birth-mutation intensity for a resident in a polymorphic equilibrium. -/
+/-- The birth-mutation intensity $m\,\lambda_b(x_i)\,n_i$ of resident $i$, with $n$ the equilibrium
+densities of the traits. -/
 noncomputable def mutationIntensity (b a q m : ℝ) (s : List ℝ) (i : Fin s.length) : ℝ :=
   m * birth b (s.get i) * equilibrium b a q s i
 
-/-- One mutation attempt in the limiting polymorphic evolution sequence, including failed
-invasions as self transitions. Holding times do not affect the branching event. Mutations occur
-only at active births, their step is `ε * h`, and survival is the positive invasion fitness
-divided by the mutant birth rate. -/
+/-- One mutation attempt of the limiting polymorphic evolution sequence, failed invasions included
+as self transitions. When the total intensity is positive, resident $i$ is chosen with
+probability proportional to its intensity, a step $h$ is drawn from the mutation law at $x_i$,
+and the mutant is $y = x_i + \varepsilon h$. With
+$f = \lambda_b(y) - \exp(-q y^2/2) \sum_j \alpha_a(y, x_j)\,n_j$ and survival probability
+$u = \min(1, \max(0, f/\lambda_b(y)))$, the new state is the settled traits of the residents
+plus $y$ with probability $u$, and the state is kept otherwise. When the total intensity is
+not positive, the state is kept. -/
 noncomputable def mutationStep (b a q m : ℝ) (ρ : ℝ≥0) (ε : ℝ)
     (s : List ℝ) : Measure (List ℝ) := by
   classical
@@ -97,10 +107,10 @@ noncomputable def mutationStep (b a q m : ℝ) (ρ : ℝ≥0) (ε : ℝ)
           ENNReal.ofReal (1 - u) • Measure.dirac s)
   else Measure.dirac s
 
-/-- The law of the mutation-attempt skeleton of the PES. The joint-law identity conditions
-on the entire finite history, specifying the Markov transition rather than only its marginals.
-States list distinct surviving traits in `[-2,2]`; initial populations are monomorphic
-ecological equilibria. -/
+/-- The law of the mutation-attempt skeleton of the PES: a probability law on paths of trait
+lists that almost surely starts at $[x]$ and has states listing distinct traits in $[-2, 2]$,
+and whose next state, given the whole history, has the law of the mutation step (with
+$b, a, q, m, \rho, \varepsilon$) at the current state. -/
 def IsPolymorphicEvolutionSequence (P : Measure (ℕ → List ℝ)) (b a q m : ℝ)
     (ρ : ℝ≥0) (ε x : ℝ) : Prop :=
   IsProbabilityMeasure P ∧
@@ -111,12 +121,17 @@ def IsPolymorphicEvolutionSequence (P : Measure (ℕ → List ℝ)) (b a q m : �
         (fun h => (mutationStep b a q m ρ ε (h ⟨n, Nat.lt_succ_self n⟩)).map
           (fun s => (h, s))))
 
-/-- The canonical equation's velocity, with the positive-part convention of the source. -/
+/-- The velocity of the canonical equation,
+$v(x) = \int h\,[h\,m\,\bar n(x)\,\partial_y f(x, x)]_+ \,dM_x(h)$, with $M_x$ the mutation law
+at $x$ and $[\cdot]_+$ the positive part, following Blath, Paul, Tóbiás and Wilke Berenguer
+(2024), Theorem 2.2 (numbering of arXiv:2209.01792v1). -/
 noncomputable def canonicalVelocity (b a q m : ℝ) (ρ : ℝ≥0) (x : ℝ) : ℝ :=
   ∫ h, h * max 0 (h * (m * activeMonomorphic b q x *
     fitnessGradient (invasionFitness b a q) x)) ∂mutationLaw ρ x
 
-/-- A solution of the canonical equation on nonnegative time, starting at `x`. -/
+/-- A solution $c$ of the canonical equation on nonnegative time, starting at $x$: $c(0) = x$
+and, for every $t \ge 0$, $c(t) \in [-2, 2]$ and $c'(t) = v(c(t))$, with $v$ the canonical
+velocity. -/
 def IsCanonicalTrajectory (b a q m : ℝ) (ρ : ℝ≥0) (x : ℝ) (c : ℝ → ℝ) : Prop :=
   c 0 = x ∧ ∀ t : ℝ, 0 ≤ t → c t ∈ Set.Icc (-2) 2 ∧
     HasDerivAt c (canonicalVelocity b a q m ρ (c t)) t
@@ -131,8 +146,10 @@ def Branches (η : ℝ) (z : ℕ → List ℝ) : Prop :=
     (∀ n ∈ Set.Icc n₁ n₂, (z n).length ≤ 2 ∧ ∀ x ∈ z n, x ∈ Set.Icc (-η) η) ∧
     MonotoneOn (fun n => Metric.diam {x | x ∈ z n}) (Set.Icc n₁ n₂)
 
-/-- Almost-sure branching for every sufficiently small neighborhood and mutation scale,
-with existence of the PES law started at a specified monomorphic resident. -/
+/-- Almost-sure branching at $0$ from the resident $x$: there is $\eta_0 > 0$ such that for every
+$0 < \eta < \eta_0$ there is $\varepsilon_0 > 0$, which may depend on $\eta$, such that for every
+$0 < \varepsilon < \min(\varepsilon_0, 1)$ a PES law started at the monomorphic resident $x$
+exists, and every such law gives $\eta$-branching at zero with probability one. -/
 def BranchesLocally (b a q m : ℝ) (ρ : ℝ≥0) (x : ℝ) : Prop :=
   ∃ η₀ > 0, ∀ η : ℝ, 0 < η → η < η₀ → ∃ ε₀ > 0, ∀ ε : ℝ,
     0 < ε → ε < min ε₀ 1 →
@@ -143,15 +160,16 @@ def BranchesLocally (b a q m : ℝ) (ρ : ℝ≥0) (x : ℝ) : Prop :=
 /-- **Evolutionary branching with competition-induced dormancy**, for exponent `r = 2`.
 Birth and competition have Gaussian widths `b` and `a`; with dormancy width `p`, its probability is
 `1 - exp(-x²/(2*p²))`, natural and dormant mortality vanish, and resuscitation is the
-positive constant `σ`. Mutation occurs only at active births with constant factor `m`
-and positive Gaussian step scale `ρ`. The compact-trait boundary convention is explicit
+positive constant `σ`. Mutation occurs only at active births with constant factor `m`,
+`0 < m ≤ 1`, and positive Gaussian step scale `ρ`. The compact-trait boundary convention is explicit
 in `mutationLaw`, as in the micro-model's requirement that mutant traits belong to `[-2,2]`.
 
 If `1/p² < 1/b²`, zero is singular and nearby canonical trajectories exist and converge to
 zero. If additionally `1/a² - 1/b² + 1/p² > 0`, the limiting polymorphic evolution sequence
 branches there almost surely at all sufficiently small neighborhood and mutation scales.
 Without dormancy the criterion is `1/a² - 1/b² > 0`, equivalently `a < b`; its parameter
-range is a proper subset of the dormancy range. The PES is the many-particle, rare-mutation limit.
+range is a proper subset of the dormancy range. The PES models the many-particle, rare-mutation
+limit.
 
 Sources: J. Blath, T. Paul, A. Tóbiás and M. Wilke Berenguer, "The impact of dormancy on
 evolutionary branching", Theoretical Population Biology 156 (2024), 66–76,

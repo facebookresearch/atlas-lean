@@ -1,3 +1,4 @@
 # Settled Traits
 
-Retain the positive-density traits in the saturated ecological equilibrium.
+The settled traits: merge repeated traits, then retain those with positive density in the
+equilibrium.
