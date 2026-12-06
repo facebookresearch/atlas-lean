@@ -166170,6 +166170,8 @@
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore": "9684fcfccb86c717",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore_spec": "732be4b8b29b2135",
 "WantedExt.Biology.IndependentGammaRatesWanted.independent_gamma_rates_laws": "81e4f849c4d88ff4",
+"WantedExt.Biology.IntronClustersWanted.intronClusters_from_splitReads": "f5ecef4e8d1ca249",
+"WantedExt.Biology.IntronClustersWanted.splitReadCounts": "17c968fd7f2b91bd",
 "WantedExt.Biology.InvariantSubspaceCoarseGrainingWanted.invariantSubspaceCoarseGraining": "b4a41a3059af54e4",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.IsMaxLikelihood": "f22a99deb08f158e",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.IsPhylogeny": "fa5dbb55ebf711c8",
