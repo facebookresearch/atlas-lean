@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Languages.ContextFree.Parikh
 public import Mathlib.Basic.Finite.Sum
 
@@ -35,7 +34,7 @@ disjoint. As in the source, every alphabet is finite and nonempty.
 * `Cslib.AsyncPrograms.ProgramSemantics`: the transitions, initial configuration and problems of
   a program.
 * `Cslib.AsyncPrograms.asyncProgramSemantics`: the semantics of asynchronous programs without
-  and with cancel (wanted).
+  and with cancel.
 
 ## References
 
@@ -223,19 +222,23 @@ Source: P. Ganty and R. Majumdar, *Algorithmic verification of asynchronous prog
 ACM TOPLAS 34(1), Article 6, 2012 (arXiv:1011.0551v3), Section 4.1 (asynchronous programs),
 Section 4.4 (Definitions 4.6 and 4.7) and Section 6.1 (the problems), and Section 7.1
 (asynchronous programs with cancel and their problems). -/
-def_wanted asyncProgramSemantics :
-    {S : (AsyncProgram D H (H ⊕ I) → ProgramSemantics D H) ×
-        (AsyncProgram D H (CancelLetter H I) → ProgramSemantics D H) //
-      (∀ P : AsyncProgram D H (H ⊕ I), (S.1 P).IsGeneratedBy
-        (fun σ c c' => ∃ m m' : H → ℕ, c.2 = m + Pi.single σ 1 ∧ c'.2 = m + m' ∧
-          ∃ v ∈ parikhImage (P.dispatchLanguage σ c.1 c'.1), m' = v ∘ Sum.inl)
-        P.init) ∧
-      (∀ P : AsyncProgram D H (CancelLetter H I), (S.2 P).IsGeneratedBy
-        (fun σ c c' => ∃ m : H → ℕ, c.2 = m + Pi.single σ 1 ∧
-          ∃ w ∈ P.dispatchLanguage σ c.1 c'.1, ∀ b : H,
-            (∀ w₁ w₂ : List (CancelLetter H I), w = w₁ ++ CancelLetter.cancel b :: w₂ →
-              CancelLetter.cancel b ∉ w₂ → c'.2 b = parikhVector w₂ (CancelLetter.post b)) ∧
-            (CancelLetter.cancel b ∉ w → c'.2 b = m b + parikhVector w (CancelLetter.post b)))
-        P.init)}
+def asyncProgramSemantics :
+    (AsyncProgram D H (H ⊕ I) → ProgramSemantics D H) ×
+      (AsyncProgram D H (CancelLetter H I) → ProgramSemantics D H) :=
+  (fun P =>
+    let step : H → D × (H → ℕ) → D × (H → ℕ) → Prop := fun σ c c' =>
+      ∃ m m' : H → ℕ, c.2 = m + Pi.single σ 1 ∧ c'.2 = m + m' ∧
+        ∃ v ∈ parikhImage (P.dispatchLanguage σ c.1 c'.1), m' = v ∘ Sum.inl
+    ⟨step, P.init, GlobalStateReachable step P.init, Reachable step P.init,
+      IsBounded step P.init, HasInfiniteRun step P.init⟩,
+   fun P =>
+    let step : H → D × (H → ℕ) → D × (H → ℕ) → Prop := fun σ c c' =>
+      ∃ m : H → ℕ, c.2 = m + Pi.single σ 1 ∧
+        ∃ w ∈ P.dispatchLanguage σ c.1 c'.1, ∀ b : H,
+          (∀ w₁ w₂ : List (CancelLetter H I), w = w₁ ++ CancelLetter.cancel b :: w₂ →
+            CancelLetter.cancel b ∉ w₂ → c'.2 b = parikhVector w₂ (CancelLetter.post b)) ∧
+          (CancelLetter.cancel b ∉ w → c'.2 b = m b + parikhVector w (CancelLetter.post b))
+    ⟨step, P.init, GlobalStateReachable step P.init, Reachable step P.init,
+      IsBounded step P.init, HasInfiniteRun step P.init⟩)
 
 end Cslib.AsyncPrograms
