@@ -53,7 +53,9 @@ $K$-linear combination $\sum_i t_i f_i$.
 This is the step used in Fontaine and Ouyang's proof of Theorem 4.42 (pp. 104–105): the
 polynomial $\det(t_1 \bar f_1 + \dots + t_m \bar f_m)$ is not identically zero, so, $K$ being
 infinite, some $\lambda_i \in K$ give
-$\det(\lambda_1 \bar f_1 + \dots + \lambda_m \bar f_m) \ne 0$. -/
+$\det(\lambda_1 \bar f_1 + \dots + \lambda_m \bar f_m) \ne 0$. Fontaine and Ouyang use this
+argument over an infinite field $K$; here $K$ need only be an infinite integral domain, and $L$ may
+be any commutative $K$-algebra. -/
 theorem exists_det_sum_smul_ne_zero [IsDomain K] [Infinite K] {L : Type*} [CommRing L]
     [Algebra K L] (f : ι → Matrix n n K) (c : ι → L)
     (hc : (∑ i, c i • (f i).map (algebraMap K L)).det ≠ 0) :
