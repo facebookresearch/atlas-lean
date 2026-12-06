@@ -8,6 +8,7 @@
 - [Pcsp Decision From Search](pcsp-decision-from-search.md)
 - [Clique Template](clique-template.md)
 - [Graph Pcsp Instance](graph-pcsp-instance.md)
+- [Pcsp specification](pcsp-specification.md)
 - [Promise constraint satisfaction PCSP(A,B) for a pair of finite templates](promise-csp-of-a-template-pair.md)
 - [Quantified constraint satisfaction QCSP(Γ) over a finite constraint language](quantified-csp-over-finite-language.md)
 - [Polynomially and exponentially generated powers (PGP and EGP)](polynomially-exponentially-generated-powers.md)

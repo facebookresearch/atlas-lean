@@ -1,4 +1,6 @@
 # Pcsp Promise
 
-The YES and NO cases of the decision promise; the gap has no prescribed answer.
-Malformed encodings are rejected, following the convention of `cspDec`.
+For templates `A` and `B`, a bitstring `x` lies in the promise of `PCSP(A, B)` when the
+`CSP(A)` decision problem accepts it (it encodes a well-formed structure over the signature of
+`A` that maps homomorphically to `A`) or the `CSP(B)` decision problem rejects it (undecodable
+and malformed bitstrings included, following the convention of `cspDec`).
