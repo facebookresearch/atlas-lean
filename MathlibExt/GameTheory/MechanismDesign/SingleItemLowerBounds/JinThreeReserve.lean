@@ -21,19 +21,19 @@ that the anonymous reserve `v₂` earns exactly `1`. This file proves that this 
 defining equation does: with `v₂ = jinThreeV₂`, a root of `jinThreeRootFun`,
 `∫ reserveReceipt v₂ = 1` under the actual product law (`jinThree_reserveRevenue_v₂`).
 
-The proof is the layer-cake identity of Jin et al., Lemma 7 (`anonymousReserveRevenue_eq`):
-the reserve `v₂` sells with probability one because the third buyer's value is `v₂`. Above `v₂` and
-below
-`v₁` the second-highest value exceeds `t` exactly when the first two buyers do, with
-probability `r₁ / ((t + 1) (t + r₁))`; above `v₁` the strict tail has probability zero.
+The proof uses the layer-cake identity for reserve revenue (`anonymousReserveRevenue_eq`).
+The item sells at `v₂` with probability one because the fixed buyer meets the reserve at equality.
+For `v₂ < t < v₁`, the second-highest bid exceeds `t` exactly when the first two bids do, with
+probability `r₁ / ((t + 1) (t + r₁))`. For `t ≥ v₁` this strict tail has probability zero.
 The integral of that rational function is the logarithm in the defining equation.
 
 This is the revenue at the candidate reserve `v₂`; that no other reserve earns more (Jin et al.,
 Lemma 9) is not proved here.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, proof of Theorem 3 and Lemma 7 of the
-author version, arXiv:1804.00480v2 (2020).
+*SIAM Journal on Computing*, doi:10.1137/19M126178X; arXiv:1804.00480v2 (2020), §5, proof of
+Theorem 3 (the three-buyer instance), and §4, Lemma 7 (the reserve-revenue identity, credited
+there to Cesa-Bianchi, Gentile and Mansour, 2015).
 -/
 
 open Set MeasureTheory Filter Topology
@@ -136,8 +136,12 @@ theorem jinThree_tail_integral :
 
 /-- **The reserve at the fixed buyer's value earns one.** For the independent three-buyer
 product `Measure.pi jinThreeLaws`, the integral of `reserveReceipt jinThreeV₂` is `1`.
-Here `jinThreeV₂` solves the equation in Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5,
-proof of Theorem 3. This is revenue at that reserve, not a supremum over reserves. -/
+Here `jinThreeV₂` is a chosen root of the reserve equation. This is the receipt at that reserve,
+not a supremum over reserves.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3 (the three-buyer
+instance). Their §4, Lemma 7, credits the reserve-revenue identity to Cesa-Bianchi, Gentile and
+Mansour (2015). -/
 theorem jinThree_reserveRevenue_v₂ :
     ∫ b, reserveReceipt jinThreeV₂ b ∂Measure.pi jinThreeLaws = 1 := by
   have hv : 0 < jinThreeV₂ := lt_trans (by norm_num) jinThreeV₂_mem.1
