@@ -58239,6 +58239,8 @@
 "EarthScience.fracFlow_zero_one": "2401b653e5eadf1c",
 "EarthScience.frictionSlope": "7912ff50664d6b0a",
 "EarthScience.frictionSlope_eq_rectangularDischarge": "572a6bf9d1987134",
+"EarthScience.geodetic_latitude": "3c35e8dcd5dfa0b3",
+"EarthScience.geodetic_latitude_spec": "a4241e05d74ecbc5",
 "EarthScience.geometric_tsum_one_sub_eq_inv": "54ac9673d55d9a47",
 "EarthScience.geostrophic_velocity": "fdb318b5fccf76ee",
 "EarthScience.geostrophic_velocity_southern": "15b4cec1aa0b6c34",
