@@ -15,14 +15,6 @@ $$
 
 For a source at cosmological redshift $z$, the masses inferred from the waveform are the *detector-frame* masses $(1+z)\, m_j$, and the detector-frame chirp mass is $(1+z)\mathcal{M}$, by part 1.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Part 1 is immediate from the formula. Part 2 is the arithmetic–geometric mean inequality $m_1 m_2 \le (m_1 + m_2)^2/4$. Part 3 solves $m_1 + m_2 = M$, $m_1 m_2 = \eta M^2$ as the roots of a quadratic, with $m_1 \ge m_2$ by convention. Part 4: $\mu^{2} M^{4/3} = (\mu^{3/5} M^{2/5})^{10/3}$. The chirp mass enters the [leading-order quadrupole chirp](leading-order-quadrupole-chirp.md) as the only mass parameter.
