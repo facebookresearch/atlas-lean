@@ -1,6 +1,6 @@
 # Rényi area law implies efficient matrix product state approximation
 
-If an $N$-site pure state $|\psi\rangle \in (\mathbb{C}^d)^{\otimes N}$ satisfies a Rényi entanglement area law $S_\alpha(\rho_k) \le S_{\max}$ for some $\alpha \in (0, 1)$ across every contiguous cut $k = 1, \dots, N - 1$, then $|\psi\rangle$ is approximated in Euclidean norm within $\varepsilon \in (0, 1)$ by an MPS of bond dimension $\operatorname{poly}(N / \varepsilon) \cdot e^{O(S_{\max})}$, the degree depending on $\alpha$.
+If an $N$-site pure state $|\psi\rangle \in (\mathbb{C}^d)^{\otimes N}$ satisfies a Rényi entanglement area law $S_\alpha(\rho_k) \le S_{\max}$ for some $\alpha \in (0, 1)$ across every contiguous cut $k = 1, \dots, N - 1$, then truncating every bond to dimension $D$ gives squared error at most twice the total discarded Schmidt weight, and each cut's discarded weight is bounded in terms of $S_\alpha(\rho_k)$ and $D$ (Verstraete–Cirac, Lemmas 1 and 2).
 
 Let $|\psi\rangle \in (\mathbb{C}^d)^{\otimes N}$ ($N \ge 2, d \ge 2$) be a unit vector. For each cut $k \in \{1, \dots, N-1\}$, let $\lambda_1^{(k)} \ge \lambda_2^{(k)} \ge \cdots \ge 0$ be the eigenvalues of the reduced state $\rho_k = \operatorname{Tr}_{\{k+1,\dots,N\}}|\psi\rangle\langle\psi|$, and for $\alpha \in (0, 1)$ define the *Rényi entanglement entropy* (in nats)
 
@@ -22,7 +22,7 @@ Conversely, a von Neumann ($\alpha = 1$) area law alone does not guarantee polyn
 
 ## Proof sketch
 
-Let $p_j = \lambda_j^{(k)}$ sorted nonincreasingly, and fix $D \ge 1$ and $\alpha \in (0, 1)$. Because $p_D \ge p_j$ for all $j > D$ and $D p_D^\alpha \le \sum_{j=1}^D p_j^\alpha \le \sum_j p_j^\alpha = e^{(1-\alpha) S_\alpha}$, we have $p_D \le (e^{(1-\alpha)S_\alpha}/D)^{1/\alpha}$. Therefore $\sum_{j > D} p_j = \sum_{j > D} p_j^{1-\alpha} p_j^\alpha \le p_D^{1-\alpha} \sum_j p_j^\alpha \le \bigl(e^{(1-\alpha)S_\alpha}/D\bigr)^{(1-\alpha)/\alpha} e^{(1-\alpha)S_\alpha} = \exp\bigl(\frac{1-\alpha}{\alpha}(S_\alpha - \ln D)\bigr)$. Summing the per-cut truncation errors over the $N - 1$ sequential canonical-form SVD projections gives $\||\psi\rangle - |\psi_D\rangle\|_2^2 \le 2 \sum_{k=1}^{N-1} \varepsilon_k(D)$, from which solving $2(N-1)\exp(\frac{1-\alpha}{\alpha}(S_{\max} - \ln D)) \le \varepsilon^2$ gives the stated bond dimension $D$.
+Let $p_j = \lambda_j^{(k)}$ sorted nonincreasingly, and fix $D \ge 1$ and $\alpha \in (0, 1)$. Because $p_D \ge p_j$ for all $j > D$ and $D p_D^\alpha \le \sum_{j=1}^D p_j^\alpha \le \sum_j p_j^\alpha = e^{(1-\alpha) S_\alpha}$, we have $p_D \le (e^{(1-\alpha)S_\alpha}/D)^{1/\alpha}$. Therefore $\sum_{j > D} p_j = \sum_{j > D} p_j^{1-\alpha} p_j^\alpha \le p_D^{1-\alpha} \sum_j p_j^\alpha \le \bigl(e^{(1-\alpha)S_\alpha}/D\bigr)^{(1-\alpha)/\alpha} e^{(1-\alpha)S_\alpha} = \exp\bigl(\frac{1-\alpha}{\alpha}(S_\alpha - \ln D)\bigr)$. Summing the per-cut truncation errors over the $N - 1$ sequential canonical-form SVD projections gives $\||\psi\rangle - |\psi_D\rangle\|_2^2 \le 2 \sum_{k=1}^{N-1} \varepsilon_k(D)$.
 
 ## Depends on
 

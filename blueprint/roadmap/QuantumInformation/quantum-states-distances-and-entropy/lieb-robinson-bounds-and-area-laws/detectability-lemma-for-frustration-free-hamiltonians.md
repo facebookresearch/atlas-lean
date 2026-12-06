@@ -18,7 +18,7 @@ $$
 \bigl\|D\,\Pi_{\mathcal{G}}^\perp\bigr\| \le \frac{1}{\sqrt{\gamma / g^2 + 1}}, \qquad \text{hence }\bigl\|D^k\,\Pi_{\mathcal{G}}^\perp\bigr\| \le \left(\frac{\gamma}{g^2} + 1\right)^{-k/2} \quad \forall\, k \ge 1.
 $$
 
-(In particular, for a 1D nearest-neighbor chain where $g = 2$ and $D = P_{\mathrm{odd}} P_{\mathrm{even}}$ has $L = 2$ commuting layers, $\|D\Pi_{\mathcal{G}}^\perp\| \le (1 + \gamma/4)^{-1/2}$.)
+(In particular, for a 1D nearest-neighbor chain, taking $g = 2$, where $D = P_{\mathrm{odd}} P_{\mathrm{even}}$ has $L = 2$ commuting layers, $\|D\Pi_{\mathcal{G}}^\perp\| \le (1 + \gamma/4)^{-1/2}$.)
 
 ## Proof sketch
 

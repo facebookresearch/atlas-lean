@@ -1,13 +1,11 @@
 # Approximate ground-state projector (AGSP) entanglement bound
 
-An operator $K$ is a $(D, \Delta)$-approximate ground-state projector (AGSP) for a unique ground state $|\Omega\rangle$ across a bipartition $A|B$ if $K|\Omega\rangle = |\Omega\rangle$, $\|K(I - |\Omega\rangle\langle\Omega|)\|^2 \le \Delta$, and $K$ increases the Schmidt rank of any vector by at most a factor $D$; whenever $D \cdot \Delta \le 1/2$, the entanglement entropy across $A|B$ satisfies $S(\rho_A) \le O(\log D)$.
+An operator $K$ is a $(D, \Delta)$-approximate ground-state projector (AGSP) for a unique ground state $|\Omega\rangle$ across a bipartition $A|B$ if $K|\Omega\rangle = |\Omega\rangle$, $K$ maps the orthogonal complement of $|\Omega\rangle$ into itself, $\|K(I - |\Omega\rangle\langle\Omega|)\|^2 \le \Delta$, and $K$ increases the Schmidt rank of any vector by at most a factor $D$; whenever $D \cdot \Delta \le 1/2$, the entanglement entropy across $A|B$ satisfies $S(\rho_A) \le O(\log D)$.
 
 Let $|\Omega\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B$ be a normalized bipartite state (the unique ground state of a Hamiltonian $H$). Following Arad–Landau–Vazirani (2012, Definition III.1), a linear operator $K$ on $\mathcal{H}_A \otimes \mathcal{H}_B$ is a *$(D, \Delta)$-approximate ground-state projector (AGSP)* for $|\Omega\rangle$ across the cut $A|B$ ($D \ge 1$ integer, $\Delta \in [0, 1)$) if:
 - (*Ground-state preservation*) $K|\Omega\rangle = |\Omega\rangle$ and $K(|\Omega\rangle^\perp) \subseteq |\Omega\rangle^\perp$;
 - (*Squared shrinking factor*) $\|K(I - |\Omega\rangle\langle\Omega|)\|^2 \le \Delta$;
 - (*Bounded Schmidt-rank increase*) $\mathrm{SR}(K\phi) \le D \cdot \mathrm{SR}(\phi)$ for every vector $\phi$, where $\mathrm{SR}$ is the Schmidt rank across $A|B$.
-
-Operator Schmidt rank at most $D$ ($K = \sum_{\alpha=1}^D A_\alpha \otimes B_\alpha$) is sufficient for the third condition but is not the definition: a swap preserves vector Schmidt rank yet can have arbitrarily large operator Schmidt rank.
 
 (Arad–Landau–Vazirani 2012, Lemmas III.2–III.3 and Corollary III.4) Suppose there exists a $(D, \Delta)$-AGSP for $|\Omega\rangle$ across $A|B$ satisfying the *area-law bootstrap condition*
 
