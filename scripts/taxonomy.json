@@ -26411,6 +26411,7 @@
   "WantedExt/TheoryOfComputation/RealClosedFieldQEWanted": {"to": "Logic/model-theory", "title": "Quantifier elimination for real closed fields"},
   "WantedExt/TheoryOfComputation/UniqueGamesConjectureWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Pcp constructions"},
   "WantedExt/TheoryOfComputation/UniversalTreeWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
+  "WantedExt/TheoryOfComputation/VASSMarkovWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Infinite-state games"},
   "WantedExt/TheoryOfComputation/VanBenthemCharacterisationWanted": {"to": "Logic/modal-logic", "title": "Bisimulation"},
   "WantedExt/TheoryOfComputation/WLIdentificationEXPTIMEWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Weisfeiler–Leman complexity"},
   "WantedExt/TheoryOfComputation/WS1SDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of WS1S"},
