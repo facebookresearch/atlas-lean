@@ -8,3 +8,4 @@
 - [Correct decryption of GSW ciphertexts with small noise](gsw-decryption-correctness.md)
 - [GSW evaluates Boolean circuits of bounded depth](gsw-circuit-evaluation.md)
 - [GSW is bootstrappable and yields leveled FHE from LWE](gsw-bootstrappable-and-fhe.md)
+- [Asymmetric noise growth for left-deep GSW homomorphic products](gsw-asymmetric-branching-program-noise.md)
