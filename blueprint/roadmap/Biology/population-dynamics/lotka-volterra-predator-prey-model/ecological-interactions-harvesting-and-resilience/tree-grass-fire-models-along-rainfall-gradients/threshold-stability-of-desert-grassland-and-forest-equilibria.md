@@ -30,7 +30,7 @@ Consequently the appearance of $\mathbf E_F$ or $\mathbf E_G$ destabilizes $\mat
 
 The Jacobian at each boundary equilibrium is triangular, so stability reduces to the signs of two per-capita growth rates. At $\mathbf E_G$ the invading tree's rate is $g_T-\delta_T-f\vartheta(0)\omega(G^*)$ with $\vartheta(0)=\lambda^{\max}_{fT}$, giving $\mathcal R_G$; at $\mathbf E_F$ the invading grass's rate is $g_G-\delta_G-\lambda_{fG}f-\eta_{TG}T^*$, which yields $\mathcal R_F$ when $\eta_{TG}\ge0$ (loss in the denominator) and $\mathcal Q_F$ when $\eta_{TG}<0$ (gain in the numerator). Each threshold is a production-to-loss ratio, which is what lets rainfall and fire gradients be read off as threshold crossings.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lyapunov's indirect method (linearized stability), conditional decay form](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)
 - [Lyapunov's indirect method, instability](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
