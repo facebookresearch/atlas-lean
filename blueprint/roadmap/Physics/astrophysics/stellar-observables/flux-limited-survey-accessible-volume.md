@@ -8,7 +8,7 @@ $$
 \frac{\mathbb E[N_b]}{\mathbb E[N_s]}=\frac{n_b}{n_s}\,2^{3/2}.
 $$
 
-Here $N_b$ counts systems, not binary components or transits. With the source's strict cut $F>F_0$, the limiting distances are upper bounds not included in the sample. Counting equality instead changes neither accessible volume nor expected count for uniform space densities.
+Here $N_b$ counts systems, not binary components or transits. With the source's strict cut $F>F_0$, the limiting distances are upper bounds not included in the sample.
 
 ## Expansion
 
@@ -17,6 +17,8 @@ Here $N_b$ counts systems, not binary components or transits. With the source's 
 $$
 V_{\max}(L)=\int_0^{d_{\max}}\Omega r^2\,dr=\frac{\Omega}{3}\left(\frac{L}{4\pi F_0}\right)^{3/2}.
 $$
+
+What if sources exactly at the flux limit are counted too? At fixed $L$, the extra positions lie on the sphere $r=d_{\max}$ within the footprint. That surface has zero three-dimensional volume. Including it therefore adds no accessible volume and, at uniform mean number density, zero expected sources.
 
 Multiply by each class's mean number density to obtain its expected count. Doubling $L$ gives the twin-system result above. As a separate exercise, compare two equally abundant classes with luminosities $L$ and $4L$: the brighter class reaches twice as far and has eight times the expected count. This is not a prediction of the counts in any one catalog. Extinction, confusion or a direction-dependent threshold changes the accessible region.
 
