@@ -2,9 +2,12 @@
 
 Thermodynamics and radiation of the atmosphere and the energy balance of the climate: hydrostatic and adiabatic structure, static stability, water vapour and cloud droplets, radiative transfer and optical depth, planetary energy balance and climate feedbacks.
 
+- [Axisymmetric Hadley circulation](hadley-circulation/README.md)
+- [Climate data assimilation](climate-data-assimilation/README.md)
 - [Diffusion-limited droplet growth](diffusion-limited-droplet-growth/README.md)
 - [Global mean solar input](global-mean-solar-input/README.md)
 - [Isothermal atmosphere and scale height](isothermal-atmosphere-and-scale-height/README.md)
+- [Moist atmospheric thermodynamics and convection](moist-atmospheric-thermodynamics/README.md)
 - [One-layer grey atmosphere](one-layer-grey-atmosphere/README.md)
 - [Optical depth and transmission](optical-depth-and-transmission/README.md)
 - [Planetary energy balance](planetary-energy-balance/README.md)
