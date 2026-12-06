@@ -12,3 +12,7 @@ Conditions on the principal minors of the Jacobian, and on the diffusion rates, 
 ## Further mathematical reading
 
 - [From a Turing band to a pattern: what linear diffusion-driven instability decides](pattern-formation-reading-guide.md)
+
+## Principal-minor signs exclude Turing bifurcations
+
+- [Principal-minor signs exclude Turing bifurcation](neg-one-pow-mul-det-sub-smul-diagonal-po.md)

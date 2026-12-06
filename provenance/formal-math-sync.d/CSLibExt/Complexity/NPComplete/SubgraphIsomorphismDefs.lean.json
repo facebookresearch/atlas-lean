@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/SubgraphIsomorphismDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b7eabe648c4cacf79d28bb149331f2d0d52effd2c98a2ec3096ee9fa931e0b0f", "rationale": "Add a module docstring naming the wanted module the definitions come from."}
+  ]
+}

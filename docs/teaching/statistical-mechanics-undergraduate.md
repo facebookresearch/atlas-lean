@@ -1,6 +1,6 @@
 # Statistical mechanics: from microstates to one interacting bond
 
-Why can the same pair of sites have a definite energy in one experiment and a fluctuating energy in another? The allowed configurations can be identical. What changes is the preparation: isolate the system at a specified energy, or let it exchange energy with a reservoir at a specified temperature.
+Why can the same pair of sites have a definite energy in one experiment and a fluctuating energy in another? The underlying configurations can be identical. What changes is which configurations receive probability and with what weights: isolate the system at a specified energy, or let it exchange energy with a reservoir at a specified temperature.
 
 This upper-division route assumes finite probability (normalization, mean and variance), counting subsets, and single-variable differentiation. The systems are in equilibrium; the sites are labeled and their energy levels do not change with temperature. No field quantization, perturbative running, or prior knowledge of lattice phase transitions is needed. The level and order follow [MIT 8.044, *Notes on the Canonical Ensemble*](https://ocw.mit.edu/courses/8-044-statistical-physics-i-spring-2013/7fa3fb4237d0d00d5603ae4ea8f02236_MIT8_044S13_Canonical.pdf) and [Tong, *Statistical Physics*, chapter 1](https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html).
 
@@ -8,7 +8,7 @@ This upper-division route assumes finite probability (normalization, mean and va
 
 Start with three labeled sites, each in a ground state or an excited state separated by a gap $\epsilon>0$. A microstate is the list of all three occupations; a macrostate here records only their total energy. The eight lists are not eight energy levels. Work through the [multiplicity of a two-level energy shell](../../blueprint/roadmap/StatisticalMechanics/spin-models/binomial-spin-shell.md). If an isolated system has energy $\epsilon$, just three lists are accessible. The microcanonical postulate assigns probability $1/3$ to each, not equal probability to each possible **energy**.
 
-For a nonempty shell of size $\Omega$, its Boltzmann entropy is $k_B\log\Omega$. Why a logarithm? If two systems have their energies fixed **separately** and every pair of allowed states is possible, the counts multiply, so the entropies add. Fixing only their *total* energy instead permits different energy splits; their counts must be summed. [Tong, §§1.2–1.2.1, equations (1.1)–(1.4)](https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS2).
+The [finite shell law](../../blueprint/roadmap/StatisticalMechanics/spin-models/finite-microcanonical-shell-law.md) specifies the probability on every configuration, including those outside the shell. For a nonempty shell of size $\Omega$, its entropy is $k_B\log\Omega$. Why a logarithm? If two systems have their energies fixed **separately** and every pair of allowed states is possible, the counts multiply, so the entropies add. Fixing only their *total* energy instead permits different energy splits; their counts must be summed. [Tong, §§1.2–1.2.1, equations (1.1)–(1.4)](https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS2).
 
 ## 2. Replace the fixed energy by a heat bath
 
@@ -36,6 +36,8 @@ Follow the [log-derivative proof](../../blueprint/roadmap/Chemistry/chemical-the
 ## 4. Contrast: noninteracting sites
 
 If every pair $(a,b)$ is allowed and $E(a,b)=E_A(a)+E_B(b)$, each joint weight is a product. The double sum separates, so [partition functions multiply](../../blueprint/roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function-combined-energy.md), and the canonical probabilities factor. For $N$ labeled sites with energies $0,\epsilon$, write $q=e^{-\beta\epsilon}$. Each site contributes $1+q$, so $Z_N=(1+q)^N$. Expanding the power gives exactly the shell multiplicities from step 1. At $q=1/3$, the excited state has weight $1/3$ but probability $q/(1+q)=1/4$: compare the [worked two-level system](../../blueprint/roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/two-level-energy-worked-example.md). [Tong, §1.3.1, equation (1.23)](https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS3.SSS1); [§1.3.2, “The Two State System Revisited”](https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS3.SSSx2).
+
+**Try the two steps separately.** Use the [integer shell-count algorithm](../../blueprint/roadmap/StatisticalMechanics/spin-models/two-level-shell-counts.md) to get the three-site counts $(1,3,3,1)$. Then use [canonical reweighting of an energy histogram](../../blueprint/roadmap/StatisticalMechanics/spin-models/canonical-energy-histogram.md) to get the normalizer $1+3q+3q^2+q^3$. The same reweighting works for the interacting pair below; only the labels, energies and counts change.
 
 ## 5. Worked capstone: turn on one bond
 
