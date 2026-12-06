@@ -24,15 +24,20 @@ open Matrix MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.Ecology.Leslie
 open WantedExt.Biology.Ecology.EigenvalueSensitivityWanted
 
-/-- Covariance tensor with row `(i,k)` and column `(j,l)` equal to `Cov(Aᵢⱼ,Aₖₗ)`.
-This is the expected Kronecker square of the centered matrix. -/
+/-- Covariance tensor of a random `n × n` real matrix `A` with probability law `μ`: row `(i,k)`
+and column `(j,l)` equal to `Cov(Aᵢⱼ,Aₖₗ)`. This is the expected Kronecker square of the
+centered matrix. -/
 noncomputable def covarianceTensor {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (A : Ω → Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   fun p q => covariance (fun ω => A ω p.1 q.1) (fun ω => A ω p.2 q.2) μ
 
-/-- Tuljapurkar's small-noise approximation, as a function of the one-step matrix law
-and the positive mean eigen-data. It is a defined approximation, not the exact growth limit. -/
+/-- For a random `n × n` real matrix `A` with law `μ`, a number `λ` and vectors `w`, `v`, the
+approximate growth rate is `log λ − Σ_{i,j,k,l} v_i w_j v_k w_l Cov(A_ij, A_kl) / (2λ²(v·w)²)`,
+that is `log λ − (v⊗v)ᵀ C (w⊗w) / (2λ²(v·w)²)` with `C` the covariance tensor. Price and Jones
+(2020), Eq. (12), give it for `λ`, `w` and `v` the dominant eigenvalue and the right and left
+eigenvectors of the mean matrix, without the serial autocorrelation term of Tuljapurkar's
+approximation. It is a defined approximation, not the exact growth limit. -/
 noncomputable def approximateGrowthRate {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (A : Ω → Matrix (Fin n) (Fin n) ℝ)
     (lam : ℝ) (w v : Fin n → ℝ) : ℝ :=
@@ -41,16 +46,18 @@ noncomputable def approximateGrowthRate {Ω : Type*} [MeasurableSpace Ω] {n : �
       (covarianceTensor μ A *ᵥ (fun q => w q.1 * w q.2))) /
       (2 * lam ^ 2 * (v ⬝ᵥ w) ^ 2)
 
-/-- The single-entry approximation with eigenvalue sensitivity `d` and variance `s`. -/
+/-- The single-entry approximation `log λ − d² s / (2λ²)`. Price and Jones (2020), Eq. (13), give
+it with `λ` the dominant eigenvalue of the mean matrix, `d = ∂λ/∂A_ij` and `s` the variance of
+`A_ij`. -/
 noncomputable def singleEntryApproximation (lam d s : ℝ) : ℝ :=
   Real.log lam - d ^ 2 * s / (2 * lam ^ 2)
 
 /-- **Small-noise stochastic growth and the variance penalty.** For a nonempty finite
-age-structured population, let `A` be a nonnegative Leslie matrix with survival probabilities
-in `[0,1]`, and let its fixed mean `mean` be irreducible and primitive, with positive Perron
-root `lam`, stable age vector `w`, and reproductive values `v`. Entrywise finite second
-moments supply the measurability and integrability needed for covariance and variance.
-Simplicity is stated explicitly to use Caswell's sensitivity prerequisite.
+age-structured population and a probability measure `μ`, let `A` be a random nonnegative Leslie
+matrix with survival probabilities in `[0,1]`, and let its fixed mean `mean` be irreducible and
+primitive, with positive Perron root `lam`, stable age vector `w`, and reproductive values `v`.
+Entrywise finite second moments supply the measurability and integrability needed for covariance and
+variance. Simplicity is stated explicitly to use Caswell's sensitivity prerequisite.
 
 The covariance tensor is the expected Kronecker square of `A - mean`; its contraction is
 the expected square of `vᵀ(A - mean)w`. Hence the defined small-noise approximation is
@@ -60,13 +67,13 @@ by Caswell's formula. Under `vᵀw = 1`, `d = vᵢwⱼ`. For nonzero sensitivity
 vanishes exactly at zero variance, equivalently when that entry equals its mean almost
 surely, and approximate fitness strictly decreases with variance at fixed mean.
 
-Price and Jones apply this formula to serially independent environments with small
-fluctuations. The recorded identities concern the one-step law and the defined approximation;
-they do not quantify how close it is to exact fitness. Their source gives neither an error
-order nor a quantitative smallness condition. The exact stochastic growth rate is the limit
-of normalized log population size; its independence of the nonnegative nonzero initial
-vector requires weak ergodicity. Exact fitness can depend on the whole distribution, so the
-variance ordering below is asserted only for the approximation.
+Price and Jones apply this formula to serially independent environments with small fluctuations. The
+recorded identities concern the one-step law and the defined approximation; they do not quantify how
+close it is to exact fitness. Their source gives neither an error order nor a quantitative smallness
+condition. The exact stochastic growth rate is the limit of normalized log population size; under
+weak ergodicity it does not depend on the nonnegative nonzero initial vector (background, not stated
+here). Exact fitness can depend on the whole distribution, so the variance ordering below is
+asserted only for the approximation.
 
 Sources: M. H. Price and J. H. Jones, "Fitness-maximizers employ pessimistic probability
 weighting for decisions under risk", Evolutionary Human Sciences 2 (2020), e28, §5,

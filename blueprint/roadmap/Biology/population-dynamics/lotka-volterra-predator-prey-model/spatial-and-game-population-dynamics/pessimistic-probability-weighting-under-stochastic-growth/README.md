@@ -7,3 +7,4 @@ In a stochastic age-structured population, fitness is the long-run exponential g
 - [Single Entry Approximation](single-entry-approximation.md)
 - [Small-noise stochastic growth rate and the variance penalty on vital rates](small-noise-stochastic-growth-rate-and-the-variance-penalty-on-vital-rates.md)
 - [Fitness maximization implies pessimistic rank-dependent probability weighting](fitness-maximization-implies-pessimistic-rank-dependent-probability-weighting.md)
+- [Small-noise stochastic growth and the variance penalty](small-noise-growth-variance-penalty.md)
