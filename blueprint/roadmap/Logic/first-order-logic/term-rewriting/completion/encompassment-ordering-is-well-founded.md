@@ -6,13 +6,9 @@ For finite ranked terms $s,t$ with variables, say that $s$ **encompasses** $t$ i
 
 Waldmann states Lemma 4.32 without proof. Here is a size argument. Encompassment is reflexive by the root position and identity substitution. For transitivity, follow the two positions successively and compose the substitutions: if $s|_p=t\sigma$ and $t|_q=u\tau$, the original position $q$ is still present in $t\sigma$, with subterm $(u\tau)\sigma$. The strict part of this preorder is therefore transitive and irreflexive.
 
-Write $|s|$ for the total number of nodes, including variables, and $v(s)$ for the number of **distinct** variables in $s$. Substitution never decreases node count, so encompassment gives $|s|\ge |t|$. If the sizes are equal, the position must be the root and every variable occurring in $t$ was replaced by a variable. If there are equally many distinct variables on both sides, that variable map is a bijection on the finite supports. Inverting it there gives a reverse instance, so the comparison is not strict. Consequently, at equal size a strict step from $s$ to $t$ has $v(s)<v(t)$.
+Write $|s|$ for the total number of nodes, including variables, and $v(s)$ for the number of **distinct** variables in $s$. Substitution never decreases node count, so encompassment gives $|s|\ge |t|$. If the sizes are equal, the position must be the root: a proper subterm has fewer nodes. Every variable occurring in $t$ has a one-node image under $\sigma$, either a variable or a constant. The distinct variables of $s$ are precisely the variable images of those in $t$. A constant image or a collision of two variable images therefore gives $v(s)<v(t)$. If the counts are equal, the images instead give a bijection between the finite variable supports. Its inverse, extended by the identity off the support of $s$, makes $t$ an instance of $s$, so the comparison is not strict. Consequently, at equal size a strict step from $s$ to $t$ has $v(s)<v(t)$.
 
 The pair $(|s|,\,|s|-v(s))$ thus decreases lexicographically along each strict step. In an infinite descending sequence the natural-number first coordinate would eventually be constant and the second would then decrease forever, which is impossible.
-
-## Remarks
-
-Identifying two different variables can be strict even if size does not change: $g(x,x)$ strictly encompasses $g(x,y)$ for $x\ne y$. Merely renaming a variable cannot be strict. A proper position alone would miss the first case.
 
 ## Depends on
 
