@@ -22,7 +22,7 @@ If $A=S$, these are simply $h=\mathbf1_B$ and $k=0$.
 
 ## Proof depends on
 
-- [Discrete Dynkin martingale](../markov-and-strong-markov-properties/dynkin-martingale-of-a-discrete-time-markov-chai.md)
+- [Discrete Dynkin martingale](../markov-and-strong-markov-properties/martingale-dynkin.md)
 - [Optional stopping at bounded stopping times](../../martingales/optional-stopping-theorem/expected-stopped-value-eq.md)
 
 ## Expansion

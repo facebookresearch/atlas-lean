@@ -9,6 +9,16 @@ For a sequence $x : \mathbb{Z} \to \mathbb{C}$ and $z \in \mathbb{C} \setminus \
 
 Part 1 sums geometric series: $\sum_{n \ge 0} (\alpha/z)^n$ converges absolutely exactly when $|z| > |\alpha|$, and $-\sum_{m \ge 1} (z/\alpha)^m$ exactly when $|z| < |\alpha|$. Part 2 reindexes. Part 3 is Fubini for the absolutely summable double series $\sum_n \sum_k h_k z^{-k} x_{n-k} z^{-(n-k)}$. Part 4 reindexes $\sum_{n \ge 0} x_{n+1} z^{-n} = z \sum_{m \ge 1} x_m z^{-m}$, and applies part 3 to one-sided sequences.
 
+## Remarks
+
+See also these pages on the bilateral z-transform:
+
+- for the region of convergence, [points of equal modulus](bilateral-z-transform/mem-roc-iff-of-norm-eq.md) and [the interval of radii](bilateral-z-transform/ord-connected-roc-radii.md), which state that two points of equal modulus are both in it or both outside it, and that its positive radii form an interval, possibly empty or a single radius;
+- for part 1, [the right-sided geometric transform](bilateral-z-transform/z-transform-geom-right.md) and [the left-sided geometric transform](bilateral-z-transform/z-transform-geom-left.md), which give $z/(z-\alpha)$ on the respective regions, and [their disjoint regions](bilateral-z-transform/roc-geom-right-disjoint-geom-left.md);
+- for part 2, [the shifted region](bilateral-z-transform/roc-shift.md) and [the shifted transform](bilateral-z-transform/z-transform-shift.md), which state that an integer delay or advance leaves the region unchanged and that a delay by $n_0$ multiplies the transform by $z^{-n_0}$;
+- for part 3, [the region of a convolution](bilateral-z-transform/mem-roc-int-conv.md) and [the transform of a convolution](bilateral-z-transform/z-transform-int-conv.md), which state that the region of $h * x$ contains the intersection of the two regions and that the transform factors there;
+- for part 4, [the advanced one-sided transform](bilateral-z-transform/z-transform-one-sided-advance.md) and [the one-sided causal convolution](bilateral-z-transform/z-transform-one-sided-causal-conv.md), which state its two formulas.
+
 ## Depends on
 
 - [Convolution of sequences on the integers](../../banach-spaces/sequence-spaces/convolution-on-p/int-conv.md): the convolution $h * x$ of part 3

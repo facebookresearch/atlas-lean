@@ -74,6 +74,19 @@ private theorem characteristic_reverse (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) 
     characteristicNumber a.reverse = characteristicNumber a := by
   simp [characteristicNumber, reverse_matrix a ha, mul_comm]
 
+/-- For a string `a` of positive integers, the entries of `convergentMatrix a` cast to `ℝ` satisfy
+`0 ≤ M₀₁`, `0 ≤ M₀₀`, `0 ≤ M₁₀`, `0 < M₁₁` and `M₀₀ * M₁₁ - M₀₁ * M₁₀ = (-1) ^ a.length`. -/
+private theorem convergentMatrix_real_bounds_and_det (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
+    0 ≤ (convergentMatrix a 0 1 : ℝ) ∧ 0 ≤ (convergentMatrix a 0 0 : ℝ) ∧
+      0 ≤ (convergentMatrix a 1 0 : ℝ) ∧ 0 < (convergentMatrix a 1 1 : ℝ) ∧
+      (convergentMatrix a 0 0 : ℝ) * (convergentMatrix a 1 1 : ℝ) -
+        (convergentMatrix a 0 1 : ℝ) * (convergentMatrix a 1 0 : ℝ) = (-1 : ℝ) ^ a.length := by
+  obtain ⟨h00, h01, h10, h11⟩ := entries a ha
+  have hd := determinant a
+  rw [Matrix.det_fin_two] at hd
+  exact ⟨by exact_mod_cast h01, by exact_mod_cast h00, by exact_mod_cast h10,
+    by exact_mod_cast (by omega : 0 < convergentMatrix a 1 1), by exact_mod_cast hd⟩
+
 private theorem cylinder_interval (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
     cfCylinder a =ᵐ[volume]
       fundInterval ((convergentMatrix a 0 1 : ℝ) / (convergentMatrix a 1 1 : ℝ))
@@ -83,16 +96,8 @@ private theorem cylinder_interval (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
   have h := (cfCylinder_reverse_append_cons_ae_eq a.reverse hr 1 (by decide)).1
   simp only [List.reverse_reverse, List.length_reverse, reverse_matrix a ha,
     Matrix.transpose_apply] at h
-  obtain ⟨h00, h01, h10, h11⟩ := entries a ha
-  have hq : (0 : ℝ) < (convergentMatrix a 1 1 : ℝ) := by
-    exact_mod_cast (by omega : 0 < convergentMatrix a 1 1)
-  have hr0 : (0 : ℝ) ≤ (convergentMatrix a 1 0 : ℝ) := by exact_mod_cast h10
+  obtain ⟨-, -, hr0, hq, hd⟩ := convergentMatrix_real_bounds_and_det a ha
   have hsum : (0 : ℝ) < (convergentMatrix a 1 1 : ℝ) + (convergentMatrix a 1 0 : ℝ) := by linarith
-  have hd : (convergentMatrix a 0 0 : ℝ) * (convergentMatrix a 1 1 : ℝ) -
-      (convergentMatrix a 0 1 : ℝ) * (convergentMatrix a 1 0 : ℝ) = (-1 : ℝ) ^ a.length := by
-    have hd := determinant a
-    rw [Matrix.det_fin_two] at hd
-    exact_mod_cast hd
   convert h using 1
   congr 1
   field_simp
@@ -102,22 +107,14 @@ private theorem mass_formula (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
     gaussKuzminMass a =
       (-1 : ℝ) ^ a.length * log (1 + (-1 : ℝ) ^ a.length / (characteristicNumber a : ℝ)) /
         log 2 := by
-  obtain ⟨h00, h01, h10, h11⟩ := entries a ha
   let p : ℝ := convergentMatrix a 0 1
   let q : ℝ := convergentMatrix a 1 1
   let r : ℝ := convergentMatrix a 1 0
   let s : ℝ := convergentMatrix a 0 0
-  have hp : 0 ≤ p := by dsimp [p]; exact_mod_cast h01
-  have hq : 0 < q := by dsimp [q]; exact_mod_cast (by omega : 0 < convergentMatrix a 1 1)
-  have hr : 0 ≤ r := by dsimp [r]; exact_mod_cast h10
-  have hs : 0 ≤ s := by dsimp [s]; exact_mod_cast h00
+  obtain ⟨hp, hs, hr, hq, hd⟩ : 0 ≤ p ∧ 0 ≤ s ∧ 0 ≤ r ∧ 0 < q ∧
+      s * q - p * r = (-1 : ℝ) ^ a.length := convergentMatrix_real_bounds_and_det a ha
   have hqr : 0 < q + r := by linarith
   have hpq : 0 < p + q := by linarith
-  have hd : s * q - p * r = (-1 : ℝ) ^ a.length := by
-    have hd := determinant a
-    rw [Matrix.det_fin_two] at hd
-    dsimp [p, q, r, s]
-    exact_mod_cast hd
   have he : (p + s) / (q + r) - p / q = (-1 : ℝ) ^ a.length / (q * (q + r)) := by
     field_simp
     nlinarith [hd]
@@ -340,13 +337,8 @@ private theorem plus_symmetry (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) (hne : a 
     have ht := congrArg (fun c : List ℕ => c.reverse.head?) h
     simp [plus] at ht
   have hsg : ∀ x ∈ 2 :: b.reverse ++ [1], 0 < x := by
-    intro x hx
-    simp only [List.mem_cons, List.mem_append, List.mem_nil_iff, or_false,
-      List.mem_reverse] at hx
-    rcases hx with (rfl | hx) | rfl
-    · decide
-    · exact hb x hx
-    · decide
+    rw [List.forall_mem_append, List.forall_mem_cons, List.forall_mem_singleton]
+    exact ⟨⟨by decide, fun x hx => hb x (List.mem_reverse.mp hx)⟩, by decide⟩
   refine ⟨2 :: b.reverse ++ [1], hp, hn, hr, ?_⟩
   apply (gaussKuzminMass_eq_iff_characteristicNumber_eq _ _ hsg (plus_positive a ha hne)
     (congrArg (· % 2) hp.length_eq)).2
@@ -398,13 +390,8 @@ private theorem stable_family (n : ℕ) (hn : 2 ≤ n) :
           · simp only [List.length_append, List.length_cons, List.length_reverse]
             change (f 0).length + 1 + 1 = n
             omega
-          · intro x hx
-            simp only [List.mem_append, List.mem_cons, List.mem_nil_iff,
-              or_false, List.mem_reverse] at hx
-            rcases hx with (rfl | hx) | rfl
-            · omega
-            · exact hpos x hx
-            · omega
+          · rw [List.forall_mem_append, List.forall_mem_cons, List.forall_mem_singleton]
+            exact ⟨⟨by omega, fun x hx => hpos x (List.mem_reverse.mp hx)⟩, by omega⟩
 
 private theorem infinite_symmetries (n : ℕ) (hn : 4 ≤ n) :
     {a : List ℕ | a.length = n ∧ (∀ x ∈ a, 0 < x) ∧ HasNontrivialSymmetry a}.Infinite := by
