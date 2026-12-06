@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummands
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve
 
 /-!
 # Congruences modulo powers of 2 for 2-regular partitions with designated summands
@@ -39,6 +40,8 @@ The paper's Lemmas 1, 2 and 4 are already stated in this library:
 Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `f1_mul_f3_two_dissection`, proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection`.
+`oddDesignatedSummandsCount_sixteen_mul_add_twelve` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve`.
 -/
 
 open PowerSeries
@@ -162,16 +165,6 @@ public theorem_wanted oddDesignatedSummandsCount_eight_dissection_mod_four (n : 
     coeff n (𝔣 3 ^ 2 * PowerSeries.mk (fun k => oddDesignatedSummandsCount (8 * k))) ≡
       coeff n (𝔣 1 ^ 6) [ZMOD 4] ∧
     oddDesignatedSummandsCount (8 * n + 4) ≡ coeff n (𝔣 6 ^ 2) [ZMOD 4]
-
-/-- **$\mathrm{PD}_2(16n + 12)$ is divisible by 4.** Write $\mathrm{PD}_2(m)$ for the number of
-partitions of $m$ with designated summands in which every part is odd. For every natural number $n$,
-$\mathrm{PD}_2(16n + 12) \equiv 0 \pmod 4$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Corollary 4
-(`integers-2024-A16-cor-4`). -/
-public theorem_wanted oddDesignatedSummandsCount_sixteen_mul_add_twelve (n : ℕ) :
-    oddDesignatedSummandsCount (16 * n + 12) ≡ 0 [ZMOD 4]
 
 /-- **$PD_2(4^\alpha (6n+5))$ is divisible by 4.** Let $PD_2(n)$ be the number of partitions of $n$
 with designated summands in which every part is odd. For all $\alpha \ge 0$ and $n \ge 0$,
