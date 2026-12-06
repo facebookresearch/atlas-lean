@@ -135,6 +135,31 @@ theorem isBigO_abelSummatory_nhdsGT_zero (f : ℕ → ℂ) (b : ℝ) :
   filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with t ht
   simp [abelSummatory_eq_zero_of_lt_one f ht.2]
 
+/-- **Regularity of the Mellin transform of the summatory function.** Let
+$f : \mathbb{N} \to \mathbb{C}$ have partial sums $A(n) = \sum_{k=1}^{n} f(k)$ and summatory step
+function $S(t) = \sum_{1 \le k \le t} f(k)$, and let $\sigma$ be a real number with
+$A(n) = O(n^\sigma)$ as $n \to \infty$. Then for every $s \in \mathbb{C}$ with
+$\operatorname{Re} s > \sigma$, the Mellin transform $\mathcal{M}S$ converges at $-s$ and is
+complex differentiable at $-s$. -/
+private theorem mellin_abelSummatory_regular (f : ℕ → ℂ) {σ : ℝ} {s : ℂ}
+    (hs : σ < s.re)
+    (hO : (fun n => abelPartialSum f n) =O[atTop] fun n => ((n : ℝ) ^ σ : ℝ)) :
+    MellinConvergent (abelSummatory f) (-s) ∧
+      DifferentiableAt ℂ (mellin (abelSummatory f)) (-s) := by
+  have hf_top : abelSummatory f =O[atTop] fun t : ℝ => (t ^ (- -σ) : ℝ) := by
+    simpa using isBigO_abelSummatory_atTop f hO
+  have hs_top : (-s).re < -σ := by
+    rw [Complex.neg_re, neg_lt_neg_iff]
+    exact hs
+  have hf_bot :
+      abelSummatory f =O[𝓝[>] (0 : ℝ)] fun t : ℝ => (t ^ (-((-s).re - 1)) : ℝ) :=
+    isBigO_abelSummatory_nhdsGT_zero f _
+  have hs_bot : (-s).re - 1 < (-s).re := sub_lt_self _ one_pos
+  exact ⟨mellinConvergent_of_isBigO_rpow (locallyIntegrableOn_abelSummatory f)
+      hf_top hs_top hf_bot hs_bot,
+    mellin_differentiableAt_of_isBigO_rpow (locallyIntegrableOn_abelSummatory f)
+      hf_top hs_top hf_bot hs_bot⟩
+
 /-- **The Abel continuation as a Mellin transform.** Let $f : \mathbb{N} \to \mathbb{C}$ have
 partial sums $A(n) = \sum_{k=1}^{n} f(k)$ and summatory step function
 $S(t) = \sum_{1 \le k \le t} f(k)$ for real $t$, and let $\sigma$ be a real number with
@@ -147,18 +172,8 @@ theorem abelContinuation_eq_mul_mellin (f : ℕ → ℂ) {σ : ℝ} {s : ℂ}
     (hs : σ < s.re)
     (hO : (fun n => abelPartialSum f n) =O[atTop] fun n => ((n : ℝ) ^ σ : ℝ)) :
     abelContinuation f s = s * mellin (abelSummatory f) (-s) := by
-  have hf_top : abelSummatory f =O[atTop] fun t : ℝ => (t ^ (- -σ) : ℝ) := by
-    simpa using isBigO_abelSummatory_atTop f hO
-  have hs_top : (-s).re < -σ := by
-    rw [Complex.neg_re, neg_lt_neg_iff]
-    exact hs
-  have hf_bot :
-      abelSummatory f =O[𝓝[>] (0 : ℝ)] fun t : ℝ => (t ^ (-((-s).re - 1)) : ℝ) :=
-    isBigO_abelSummatory_nhdsGT_zero f _
-  have hs_bot : (-s).re - 1 < (-s).re := sub_lt_self _ one_pos
   have hconv : MellinConvergent (abelSummatory f) (-s) :=
-    mellinConvergent_of_isBigO_rpow (locallyIntegrableOn_abelSummatory f)
-      hf_top hs_top hf_bot hs_bot
+    (mellin_abelSummatory_regular f hs hO).1
   have hInt : IntegrableOn
       (fun t : ℝ => (t : ℂ) ^ (-s - 1) • abelSummatory f t) (Set.Ioi (0 : ℝ)) :=
     hconv
@@ -190,18 +205,8 @@ theorem differentiableAt_abelContinuation (f : ℕ → ℂ) {σ : ℝ}
     {s : ℂ} (hs : σ < s.re)
     (hO : (fun n => abelPartialSum f n) =O[atTop] fun n => ((n : ℝ) ^ σ : ℝ)) :
     DifferentiableAt ℂ (abelContinuation f) s := by
-  have hf_top : abelSummatory f =O[atTop] fun t : ℝ => (t ^ (- -σ) : ℝ) := by
-    simpa using isBigO_abelSummatory_atTop f hO
-  have hs_top : (-s).re < -σ := by
-    rw [Complex.neg_re, neg_lt_neg_iff]
-    exact hs
-  have hf_bot :
-      abelSummatory f =O[𝓝[>] (0 : ℝ)] fun t : ℝ => (t ^ (-((-s).re - 1)) : ℝ) :=
-    isBigO_abelSummatory_nhdsGT_zero f _
-  have hs_bot : (-s).re - 1 < (-s).re := sub_lt_self _ one_pos
   have hdiff : DifferentiableAt ℂ (mellin (abelSummatory f)) (-s) :=
-    mellin_differentiableAt_of_isBigO_rpow (locallyIntegrableOn_abelSummatory f)
-      hf_top hs_top hf_bot hs_bot
+    (mellin_abelSummatory_regular f hs hO).2
   have hcomp : DifferentiableAt ℂ (fun s => mellin (abelSummatory f) (-s)) s :=
     hdiff.comp s (by fun_prop)
   have hmul : DifferentiableAt ℂ (fun s => s * mellin (abelSummatory f) (-s)) s :=
@@ -260,53 +265,33 @@ theorem tendsto_abelContinuation_Icc (f : ℕ → ℂ) {σ : ℝ} {s : ℂ}
   have hc_eq : ∀ k : ℕ, k ≠ 0 → c k = f k := by
     intro k hk
     simp [hc_def, hk]
+  have hdrop_zero : ∀ (g : ℕ → ℂ) (n : ℕ), g 0 = 0 →
+      ∑ k ∈ Finset.Icc 0 n, g k = ∑ k ∈ Finset.Icc 1 n, g k := by
+    intro g n hg0
+    rw [← Finset.add_sum_Ioc_eq_sum_Icc (Nat.zero_le n), hg0, zero_add]
+    rfl
   have hsum_eq : ∀ n : ℕ, ∑ k ∈ Finset.Icc 0 n, c k = abelPartialSum f n := by
     intro n
-    rcases eq_or_ne n 0 with rfl | hn
-    · simp [hc0, abelPartialSum]
-    · conv_lhs => rw [← Finset.insert_Icc_add_one_left_eq_Icc (Nat.zero_le n)]
-      rw [Finset.sum_insert (by simp), hc0, zero_add]
-      exact Finset.sum_congr rfl fun k hk => hc_eq k
-        (zero_lt_one.trans_le (Finset.mem_Icc.mp hk).1).ne'
+    rw [hdrop_zero c n hc0]
+    exact Finset.sum_congr rfl fun k hk => hc_eq k
+      (zero_lt_one.trans_le (Finset.mem_Icc.mp hk).1).ne'
   have hO' : (fun n => ∑ k ∈ Finset.Icc 0 n, c k) =O[atTop]
       fun n => ((n : ℝ) ^ σ : ℝ) := by
     simpa only [hsum_eq] using hO
-  have hfloor : (fun t : ℝ => (((⌊t⌋₊ : ℕ) : ℝ) ^ σ : ℝ)) =O[atTop]
-      fun t => (t ^ σ : ℝ) :=
-    ((Asymptotics.isEquivalent_nat_floor (R := ℝ)).symm.rpow (r := σ)
-      (Pi.le_def.mpr fun _ => Nat.cast_nonneg _)).symm.isBigO
   have hf_diff : ∀ t ∈ Set.Ici (1 : ℝ),
-      DifferentiableAt ℝ (fun x : ℝ => (x : ℂ) ^ (-s)) t := by
-    intro t ht
-    have ht0 : t ≠ 0 := ne_of_gt (zero_lt_one.trans_le ht)
-    by_cases hs0 : s = 0
-    · subst hs0
-      have hfun : (fun x : ℝ => (x : ℂ) ^ (-(0 : ℂ))) = fun _ => 1 := by
-        simp [neg_zero]
-      rw [hfun]
-      exact differentiableAt_const 1
-    · exact differentiableAt_id.ofReal_cpow_const (-s) ht0
+      DifferentiableAt ℝ (fun x : ℝ => (x : ℂ) ^ (-s)) t := fun t ht =>
+    differentiableAt_id.ofReal_cpow_const (-s) (ne_of_gt (zero_lt_one.trans_le ht))
+  have hderiv : Set.EqOn (deriv fun x : ℝ => (x : ℂ) ^ (-s))
+      (fun x : ℝ => -s * (x : ℂ) ^ (-s - 1)) (Set.Ici 1) := fun x hx =>
+    Complex.deriv_ofReal_cpow_const (-s) (ne_of_gt (zero_lt_one.trans_le hx))
   have hf_int : LocallyIntegrableOn
       (deriv fun x : ℝ => (x : ℂ) ^ (-s)) (Set.Ici 1) := by
-    by_cases hs0 : s = 0
-    · subst hs0
-      have hfun : (fun x : ℝ => (x : ℂ) ^ (-(0 : ℂ))) = fun _ => 1 := by
-        simp [neg_zero]
-      have hderiv : deriv (fun x : ℝ => (x : ℂ) ^ (-(0 : ℂ))) = fun _ => 0 := by
-        rw [hfun, deriv_const']
-      rw [hderiv]
-      exact locallyIntegrableOn_zero
-    · have hRHS : ContinuousOn (fun x : ℝ => -s * (x : ℂ) ^ (-s - 1))
-          (Set.Ici 1) := by
-        refine ContinuousOn.mul continuousOn_const fun x hx => ?_
-        exact (Complex.continuousAt_ofReal_cpow_const _ _
-          (Or.inr (ne_of_gt (zero_lt_one.trans_le hx)))).continuousWithinAt
-      have heq : Set.EqOn (deriv fun x : ℝ => (x : ℂ) ^ (-s))
-          (fun x : ℝ => -s * (x : ℂ) ^ (-s - 1)) (Set.Ici 1) := by
-        intro x hx
-        exact Complex.deriv_ofReal_cpow_const (-s)
-          (ne_of_gt (zero_lt_one.trans_le hx))
-      exact (hRHS.congr heq).locallyIntegrableOn measurableSet_Ici
+    have hRHS : ContinuousOn (fun x : ℝ => -s * (x : ℂ) ^ (-s - 1))
+        (Set.Ici 1) := by
+      refine ContinuousOn.mul continuousOn_const fun x hx => ?_
+      exact (Complex.continuousAt_ofReal_cpow_const _ _
+        (Or.inr (ne_of_gt (zero_lt_one.trans_le hx)))).continuousWithinAt
+    exact (hRHS.congr hderiv).locallyIntegrableOn measurableSet_Ici
   have hlim : Tendsto
       (fun n : ℕ => ((n : ℝ) : ℂ) ^ (-s) * ∑ k ∈ Finset.Icc 0 n, c k)
       atTop (𝓝 0) := by
@@ -327,37 +312,26 @@ theorem tendsto_abelContinuation_Icc (f : ℕ → ℂ) {σ : ℝ} {s : ℂ}
       ?_ ?_ le_rfl
     · simpa [-neg_add_rev, neg_add'] using!
         isBigO_deriv_ofReal_cpow_const_atTop _
-    · exact (hO'.comp_tendsto tendsto_nat_floor_atTop).trans hfloor
+    · exact (isBigO_abelSummatory_atTop f hO).congr_left fun t => (hsum_eq ⌊t⌋₊).symm
   have habel := tendsto_sum_mul_atTop_nhds_one_sub_integral₀ (c := c)
     (f := fun x : ℝ => (x : ℂ) ^ (-s)) (l := 0) hc0 hf_diff hf_int hlim
     hg_dom (integrableAtFilter_rpow_atTop_iff.mpr hexp)
   have hterm : ∀ N : ℕ, (∑ k ∈ Finset.Icc 0 N, ((k : ℝ) : ℂ) ^ (-s) * c k) =
       ∑ n ∈ Finset.Icc 1 N, LSeries.term f s n := by
     intro N
-    rcases eq_or_ne N 0 with rfl | hN
-    · rw [Finset.Icc_self, Finset.sum_singleton, hc0, mul_zero,
-        show Finset.Icc 1 0 = (∅ : Finset ℕ) by simp, Finset.sum_empty]
-    · rw [← Finset.insert_Icc_add_one_left_eq_Icc (Nat.zero_le N),
-        Finset.sum_insert (by simp), hc0, mul_zero, zero_add]
-      refine Finset.sum_congr rfl fun k hk => ?_
-      have hk0 : k ≠ 0 :=
-        (zero_lt_one.trans_le (Finset.mem_Icc.mp hk).1).ne'
-      rw [hc_eq k hk0, LSeries.term_of_ne_zero hk0]
-      simp only [div_eq_mul_inv, Complex.ofReal_natCast, Complex.cpow_neg]
-      exact mul_comm _ _
+    rw [hdrop_zero (fun k => ((k : ℝ) : ℂ) ^ (-s) * c k) N (by rw [hc0, mul_zero])]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    have hk0 : k ≠ 0 :=
+      (zero_lt_one.trans_le (Finset.mem_Icc.mp hk).1).ne'
+    rw [hc_eq k hk0, LSeries.term_of_ne_zero hk0]
+    simp only [div_eq_mul_inv, Complex.ofReal_natCast, Complex.cpow_neg]
+    exact mul_comm _ _
   have hderiv_eq : ∀ t ∈ Set.Ioi (1 : ℝ),
       deriv (fun x : ℝ => (x : ℂ) ^ (-s)) t * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c k =
       -(s * ((∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c k) * (t : ℂ) ^ (-(s + 1)))) := by
     intro t ht
-    by_cases hs0 : s = 0
-    · subst hs0
-      have hfun : (fun x : ℝ => (x : ℂ) ^ (-(0 : ℂ))) = fun _ => 1 := by
-        simp [neg_zero]
-      rw [hfun]
-      simp
-    · rw [Complex.deriv_ofReal_cpow_const (-s) (ne_of_gt (zero_lt_one.trans ht)),
-        show (-s - 1 : ℂ) = (-(s + 1)) by ring]
-      ring
+    rw [hderiv (Set.mem_Ici.mpr ht.le), show (-s - 1 : ℂ) = (-(s + 1)) by ring]
+    ring
   have hcongr : ∀ t ∈ Set.Ioi (1 : ℝ),
       -(deriv (fun x : ℝ => (x : ℂ) ^ (-s)) t *
         ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c k) =

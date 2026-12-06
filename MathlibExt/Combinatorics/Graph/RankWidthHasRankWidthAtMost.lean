@@ -97,6 +97,19 @@ private theorem neighbor_glue_inr {A B : Type} (G : SimpleGraph A) (H : SimpleGr
   ext x
   cases x <;> simp [glue, neighborSet, edge_adj, eq_comm]
 
+/-- For a finite type `α`, an injective `f : α → β`, a point `c` outside the range of `f` and a
+decidable proposition `p`, adding `c` to `f '' s` exactly when `p` holds gives `s.ncard + 1`
+elements if `p` holds and `s.ncard` elements otherwise. -/
+private theorem ncard_image_union_ite {α β : Type*} [Finite α] {f : α → β}
+    (hf : Function.Injective f) (s : Set α) (c : β) (hc : c ∉ Set.range f) (p : Prop)
+    [Decidable p] : (f '' s ∪ if p then {c} else ∅).ncard = s.ncard + if p then 1 else 0 := by
+  by_cases h : p
+  · rw [ite_eq_left h, ite_eq_left h, Set.union_singleton,
+      Set.ncard_insert_of_notMem (fun hmem => hc (Set.image_subset_range f s hmem))
+        ((Set.toFinite s).image f),
+      Set.ncard_image_of_injective s hf]
+  · simp [h, Set.ncard_image_of_injective _ hf]
+
 open scoped Classical in
 private theorem ncard_neighbor_glue_inl {A B : Type} [Finite A] [Finite B]
     (G : SimpleGraph A) (H : SimpleGraph B) (a x : A) (b : B) :
@@ -104,10 +117,7 @@ private theorem ncard_neighbor_glue_inl {A B : Type} [Finite A] [Finite B]
       (G.neighborSet x).ncard + if x = a then 1 else 0 := by
   classical
   rw [neighbor_glue_inl]
-  by_cases h : x = a
-  · rw [ite_eq_left h, Set.ncard_union_eq (by simp),
-      Set.ncard_image_of_injective _ Sum.inl_injective, Set.ncard_singleton, ite_eq_left h]
-  · simp [h, Set.ncard_image_of_injective _ Sum.inl_injective]
+  exact ncard_image_union_ite Sum.inl_injective (G.neighborSet x) (Sum.inr b) (by simp) (x = a)
 
 open scoped Classical in
 private theorem ncard_neighbor_glue_inr {A B : Type} [Finite A] [Finite B]
@@ -116,10 +126,7 @@ private theorem ncard_neighbor_glue_inr {A B : Type} [Finite A] [Finite B]
       (H.neighborSet y).ncard + if y = b then 1 else 0 := by
   classical
   rw [neighbor_glue_inr]
-  by_cases h : y = b
-  · rw [ite_eq_left h, Set.ncard_union_eq (by simp),
-      Set.ncard_image_of_injective _ Sum.inr_injective, Set.ncard_singleton, ite_eq_left h]
-  · simp [h, Set.ncard_image_of_injective _ Sum.inr_injective]
+  exact ncard_image_union_ite Sum.inr_injective (H.neighborSet y) (Sum.inl a) (by simp) (y = b)
 
 private abbrev Shape := BinaryTree Unit
 
@@ -222,21 +229,9 @@ private theorem range_leaf (t : Shape) (x : Nodes t) :
       · intro h
         omega
     · rw [degree_fork_left, ← ia]
-      constructor
-      · rintro ⟨y, hy⟩
-        cases y with
-        | inl y => exact ⟨y, Sum.inr.inj (Sum.inl.inj hy)⟩
-        | inr y => cases hy
-      · rintro ⟨y, rfl⟩
-        exact ⟨.inl y, rfl⟩
+      simp [leaf]
     · rw [degree_fork_right, ← ib]
-      constructor
-      · rintro ⟨y, hy⟩
-        cases y with
-        | inl y => cases hy
-        | inr y => exact ⟨y, Sum.inr.inj hy⟩
-      · rintro ⟨y, rfl⟩
-        exact ⟨.inr y, rfl⟩
+      simp [leaf]
 
 private def Rows {V : Type*} (G : SimpleGraph V) {k : ℕ} (l : V → Fin k)
     (S : Set V) : Prop := ∃ c : V → Fin k, ∀ x ∈ S, ∀ y ∈ S,
@@ -608,22 +603,10 @@ private theorem final_range_leaf (a b : Shape) (x : Nodes a ⊕ Nodes b) :
   cases x with
   | inl x =>
     rw [final_degree_left, ← range_leaf]
-    constructor
-    · rintro ⟨y, hy⟩
-      cases y with
-      | inl y => exact ⟨y, Sum.inl.inj hy⟩
-      | inr y => cases hy
-    · rintro ⟨y, rfl⟩
-      exact ⟨.inl y, rfl⟩
+    simp [finalLeaf]
   | inr x =>
     rw [final_degree_right, ← range_leaf]
-    constructor
-    · rintro ⟨y, hy⟩
-      cases y with
-      | inl y => cases hy
-      | inr y => exact ⟨y, Sum.inr.inj hy⟩
-    · rintro ⟨y, rfl⟩
-      exact ⟨.inr y, rfl⟩
+    simp [finalLeaf]
 
 private noncomputable def decomposition {V : Type*} (a b : Shape)
     (e : Leaves (.fork a b) ≃ V) : RankDecomposition V where

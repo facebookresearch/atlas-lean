@@ -964,5 +964,16 @@ class Stats(unittest.TestCase):
                     self.assertEqual(stats["versions"]["atlas_commit"], commit)
         self.assertEqual(set(stats["seconds"]), {"graph", "mathlib-dump", "v2-mathlib-dump"})
 
+class PlacementEntryFolder(unittest.TestCase):
+    def test_a_placement_may_name_its_topic_s_folder(self) -> None:
+        value = {"to": "Algebra/groups", "title": "Topic", "folder": "editor-topic"}
+        self.assertEqual(graph.placement_entry("Mathlib/Algebra/AddConstMap", value, "taxonomy.json"),
+                         {"to": "Algebra/groups", "title": "Topic"})
+        for bad in ({**value, "folder": ""}, {**value, "folder": 3}, {**value, "other": "x"}):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                graph.placement_entry("Mathlib/Algebra/AddConstMap", bad, "taxonomy.json")
+
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -139,25 +139,6 @@ public theorem_wanted count_elementary_two_three_prod_zmod :
       (2 : ℚ) ^ (3 * (n : ℤ) - 3) * 2 ^ (n * (n - 1) / 2) *
         (28 * (n : ℚ) ^ 3 + 196 * n ^ 2 + 392 * n + 224)
 
-/-- **Odd multiples and replacement in perfect covers.** Let $G$ be a finite abelian group of order
-$2^n$ and let $a, b \in G$ be nonzero. Then $b = (2j+1)a$ for some integer $j$ if and only if, for
-every perfect cover $S$ of $G$ with $a \in S$, the set $(S \setminus \{a\}) \cup \{b\}$ is again a
-perfect cover of $G$. If moreover $a \ne b$, then $b = (2j+1)a$ for some integer $j$ if and only if
-no perfect cover of $G$ contains both $a$ and $b$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 10
-(`jis-2025-25.7.8-thm-10`). `a, b ≠ 0` added and `a ≠ b` added for (3): for `a = 0, b ≠ 0`
-conditions (2) and (3) hold vacuously while (1) fails, and for `a = b ≠ 0` condition (3)
-fails (Theorem 1 puts `a` in a perfect cover) while (1) holds. -/
-public theorem_wanted oddMultiple_iff_perfectCover_replace {G : Type*} [AddCommGroup G]
-    [DecidableEq G] [Fintype G] {n : ℕ} (hG : Fintype.card G = 2 ^ n) {a b : G} (ha : a ≠ 0)
-    (hb : b ≠ 0) :
-    ((∃ j : ℤ, b = (2 * j + 1) • a) ↔
-      ∀ S : Finset G, IsPerfectCover S → a ∈ S → IsPerfectCover (insert b (S.erase a))) ∧
-    (a ≠ b → ((∃ j : ℤ, b = (2 * j + 1) • a) ↔
-      ∀ S : Finset G, IsPerfectCover S → ¬ (a ∈ S ∧ b ∈ S)))
-
 end
 
 end MetaMathlibExt

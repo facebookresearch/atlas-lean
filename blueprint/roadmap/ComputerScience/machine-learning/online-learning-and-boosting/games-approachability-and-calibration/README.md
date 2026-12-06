@@ -7,3 +7,7 @@
 - [Finite-sample calibration via Blackwell approachability and online gradient descent](foster-vohra-finite-sample-calibration.md)
 - [Von Neumann's minimax theorem from coupled multiplicative-weights self-play](minimax-theorem-via-no-regret-dynamics.md)
 - [Multiplicative weights against best responses solves zero-sum games to accuracy epsilon](multiplicative-weights-solves-zero-sum-games.md)
+- [Real Calibration Score](real-calibration-score.md)
+- [L1 Calibration Error](l1-calibration-error.md)
+- [Threshold Outcome](threshold-outcome.md)
+- [Strict Threshold Outcome](strict-threshold-outcome.md)

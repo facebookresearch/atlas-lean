@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.Probability.Distributions.Gamma
 public import Mathlib.Probability.Distributions.Poisson.Basic
+import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
@@ -60,6 +61,13 @@ the continuous functions `f : [0, ∞) → [0, 1]` with such a `g = A f` continu
 * `FellerBranchingDiffusion.hasPointwiseGenerator_exp_neg_mul`: for `u ≥ 0`,
   `A e^{-u ·}(x) = x ψ(u) e^{-u x}`, the CSBP generator on exponentials.
 * `FellerBranchingDiffusion.hasPointwiseGenerator_const`: `A` sends constants to `0`.
+* `FellerBranchingDiffusion.hasDerivAt_laplaceExponent_right`,
+  `FellerBranchingDiffusion.hasDerivAt_laplaceExponent_left`: the derivatives of `v_t(u)` in `u`
+  and in `t`, with `∂ₜ v_t(u) = -ψ(u) ∂ᵤ v_t(u)`.
+* `FellerBranchingDiffusion.transitionKernel_singleton_zero`: for `t > 0`,
+  `P_x(Z_t = 0) = e^{-m_t x}`.
+* `FellerBranchingDiffusion.integral_mul_exp_neg_mul_transitionKernel`: for `t ≥ 0` and `u > 0`,
+  `∫ y e^{-u y} κ_t(x)(dy) = x ∂ᵤv_t(u) e^{-x v_t(u)}`.
 
 ## References
 
@@ -288,5 +296,154 @@ theorem hasPointwiseGenerator_const {b : ℝ} (hb : 0 < b) (r a : ℝ) :
     simp
   rw [h]
   exact hasDerivWithinAt_const _ _ _
+
+/-! ### Derivatives of the Laplace exponent, extinction and the first moment -/
+
+-- `t ↦ g_t` has derivative `e^{r t}`.
+theorem hasDerivAt_growth (r t : ℝ) : HasDerivAt (fun t => growth r t) (exp (r * t)) t := by
+  by_cases hr : r = 0
+  · subst hr
+    have h : (fun t => growth 0 t) = fun t => t := funext fun t => by simp [growth]
+    rw [h]
+    simpa using hasDerivAt_id' t
+  · have h := (((hasDerivAt_id' t).const_mul r).exp.sub_const 1).div_const r
+    simp only [growth, hr, ↓reduceIte]
+    convert h using 1
+    field_simp
+
+-- `r g_t = e^{r t} - 1`.
+theorem mul_growth (r t : ℝ) : r * growth r t = exp (r * t) - 1 := by
+  by_cases hr : r = 0
+  · subst hr
+    simp [growth]
+  · simp only [growth, hr, ↓reduceIte]
+    field_simp
+
+-- `g_t ≥ 0` for `t ≥ 0`.
+theorem growth_nonneg (r : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ growth r t := by
+  rcases ht.eq_or_lt with rfl | ht
+  · simp
+  · exact (growth_pos r ht).le
+
+-- `1 + b u g_t > 0` for `b ≥ 0`, `t ≥ 0` and `u ≥ 0`.
+theorem one_add_mul_growth_pos {b : ℝ} (hb : 0 ≤ b) (r : ℝ) {t u : ℝ} (ht : 0 ≤ t)
+    (hu : 0 ≤ u) : 0 < 1 + b * u * growth r t := by
+  have := growth_nonneg r ht
+  positivity
+
+/-- For every `b`, `r`, `t` and `u` with `1 + b u g_t ≠ 0`, `u ↦ v_t(u)` has derivative
+`e^{r t} / (1 + b u g_t)²` at `u`, where `v_t(u) = laplaceExponent b r t u` and
+`g_t = growth r t`. -/
+theorem hasDerivAt_laplaceExponent_right (b r t u : ℝ) (hD : 1 + b * u * growth r t ≠ 0) :
+    HasDerivAt (fun u => laplaceExponent b r t u)
+      (exp (r * t) / (1 + b * u * growth r t) ^ 2) u := by
+  have hnum : HasDerivAt (fun u => u * exp (r * t)) (1 * exp (r * t)) u :=
+    (hasDerivAt_id' u).mul_const (exp (r * t))
+  have hden : HasDerivAt (fun u => 1 + b * u * growth r t) (b * 1 * growth r t) u :=
+    (((hasDerivAt_id' u).const_mul b).mul_const (growth r t)).const_add 1
+  have h := hnum.div hden hD
+  unfold laplaceExponent
+  convert h using 1
+  congr 1
+  ring
+
+/-- For every `b`, `r`, `t` and `u` with `1 + b u g_t ≠ 0`, `t ↦ v_t(u)` has derivative
+`u e^{r t} (r - b u) / (1 + b u g_t)²` at `t`, where `v_t(u) = laplaceExponent b r t u` and
+`g_t = growth r t`: this is `-ψ(u)` times the derivative in `u`
+(`hasDerivAt_laplaceExponent_right`), with `ψ(u) = b u² - r u`. -/
+theorem hasDerivAt_laplaceExponent_left (b r t u : ℝ) (hD : 1 + b * u * growth r t ≠ 0) :
+    HasDerivAt (fun t => laplaceExponent b r t u)
+      (u * exp (r * t) * (r - b * u) / (1 + b * u * growth r t) ^ 2) t := by
+  have hnum : HasDerivAt (fun t => u * exp (r * t)) (u * (exp (r * t) * (r * 1))) t :=
+    ((hasDerivAt_id' t).const_mul r).exp.const_mul u
+  have hden : HasDerivAt (fun t => 1 + b * u * growth r t) (b * u * exp (r * t)) t :=
+    ((hasDerivAt_growth r t).const_mul (b * u)).const_add 1
+  have h := hnum.div hden hD
+  unfold laplaceExponent
+  convert h using 1
+  congr 1
+  linear_combination (-(b * u ^ 2) * exp (r * t)) * mul_growth r t
+
+/-- **Extinction probability**: for `b > 0`, `t > 0` and `x ≥ 0`, the kernel charges `0` with mass
+`e^{-m_t x}`, where `m_t = clusterMean b r t`: `P_x(Z_t = 0) = e^{-m_t x}`, the probability that the
+Poisson number of exponential masses is `0`. -/
+theorem transitionKernel_singleton_zero {b r t : ℝ} (hb : 0 < b) (ht : 0 < t) (x : ℝ≥0) :
+    transitionKernel b r t x {0} = ENNReal.ofReal (exp (-(clusterMean b r t * x))) := by
+  have hM0 : 0 ≤ clusterMean b r t * x := by
+    have := growth_pos r ht
+    unfold clusterMean
+    positivity
+  simp only [transitionKernel, ht, ↓reduceIte]
+  rw [Measure.bind_apply (measurableSet_singleton 0) (measurable_of_countable _).aemeasurable,
+    lintegral_countable', tsum_eq_single 0]
+  · simp [erlang, poissonMeasure_singleton, Real.coe_toNNReal _ hM0]
+  · intro k hk
+    have h : erlang k (clusterRate b r t) {0} = 0 := by
+      simp only [erlang, hk, ↓reduceIte]
+      rw [Measure.map_apply (by fun_prop) (measurableSet_singleton 0)]
+      have hpre : Real.toNNReal ⁻¹' {0} = Set.Iic (0 : ℝ) := by
+        ext z
+        simp
+      rw [hpre, gammaMeasure, withDensity_apply _ measurableSet_Iic,
+        ← setLIntegral_congr Iio_ae_eq_Iic]
+      exact lintegral_gammaPDF_of_nonpos le_rfl
+    simp [h]
+
+private theorem mul_exp_neg_mul_le {c : ℝ} (hc : 0 < c) (y : ℝ) :
+    y * exp (-(c * y)) ≤ 1 / c := by
+  have h := add_one_le_exp (c * y)
+  have he : 0 < exp (c * y) := exp_pos _
+  rw [exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ he hc]
+  nlinarith
+
+/-- **The first moment against `e^{-u y}`**: for `b > 0`, `t ≥ 0`, `x ≥ 0` and `u > 0`,
+`∫ y e^{-u y} κ_t(x)(dy) = x ∂ᵤv_t(u) e^{-x v_t(u)}`, with
+`∂ᵤv_t(u) = e^{r t} / (1 + b u g_t)²` (`hasDerivAt_laplaceExponent_right`): the derivative in `u`
+of `-∫ e^{-u y} κ_t(x)(dy) = -e^{-x v_t(u)}`. -/
+theorem integral_mul_exp_neg_mul_transitionKernel {b r t : ℝ} (hb : 0 < b) (ht : 0 ≤ t)
+    (x : ℝ≥0) {u : ℝ} (hu : 0 < u) :
+    ∫ y, (y : ℝ) * exp (-(u * y)) ∂(transitionKernel b r t x) =
+      x * (exp (r * t) / (1 + b * u * growth r t) ^ 2) *
+        exp (-(x * laplaceExponent b r t u)) := by
+  have hprob := isProbabilityMeasure_transitionKernel hb r t x
+  have hD := one_add_mul_growth_pos hb.le r ht hu.le
+  have hs : Ioi (u / 2) ∈ 𝓝 u := Ioi_mem_nhds (by linarith)
+  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := transitionKernel b r t x) (bound := fun _ => 2 / u)
+    (F := fun v (y : ℝ≥0) => exp (-(v * y)))
+    (F' := fun v (y : ℝ≥0) => -((y : ℝ) * exp (-(v * y)))) hs
+    (Eventually.of_forall fun v => (by fun_prop :
+      Continuous fun y : ℝ≥0 => exp (-(v * y))).aestronglyMeasurable)
+    ((integrable_const (1 : ℝ)).mono' (by fun_prop : Continuous fun y : ℝ≥0 =>
+      exp (-(u * y))).aestronglyMeasurable (ae_of_all _ fun y => by
+        rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
+        exact exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hu.le (NNReal.coe_nonneg y)))))
+    ((by fun_prop : Continuous fun y : ℝ≥0 =>
+      -((y : ℝ) * exp (-(u * y)))).aestronglyMeasurable)
+    (ae_of_all _ fun y v hv => by
+      have hv : u / 2 < v := hv
+      have hy := NNReal.coe_nonneg y
+      rw [Real.norm_eq_abs, abs_neg, abs_of_nonneg (mul_nonneg hy (exp_pos _).le)]
+      calc (y : ℝ) * exp (-(v * y)) ≤ y * exp (-(u / 2 * y)) := by
+            gcongr
+        _ ≤ 1 / (u / 2) := mul_exp_neg_mul_le (by linarith) y
+        _ = 2 / u := by field_simp)
+    (integrable_const _)
+    (ae_of_all _ fun y v _ => by
+      have h := ((hasDerivAt_id' v).mul_const (y : ℝ)).neg.exp
+      simp only [Pi.neg_apply] at h
+      convert h using 1
+      ring)
+  have hG : HasDerivAt (fun v => exp (-(x * laplaceExponent b r t v)))
+      (exp (-(x * laplaceExponent b r t u)) *
+        -(x * (exp (r * t) / (1 + b * u * growth r t) ^ 2))) u :=
+    (((hasDerivAt_laplaceExponent_right b r t u hD.ne').const_mul (x : ℝ)).neg).exp
+  have heq : (fun v => ∫ y, exp (-(v * y)) ∂(transitionKernel b r t x)) =ᶠ[𝓝 u]
+      fun v => exp (-(x * laplaceExponent b r t v)) := by
+    filter_upwards [Ioi_mem_nhds hu] with v hv
+    exact integral_exp_neg_mul_transitionKernel hb ht x (le_of_lt hv)
+  have h := key.2.unique (hG.congr_of_eventuallyEq heq)
+  rw [integral_neg] at h
+  linear_combination -h
 
 end MathlibExt.Probability.FellerBranchingDiffusion
