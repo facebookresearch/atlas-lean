@@ -24,14 +24,18 @@ namespace WantedExt.Biology.VaryingInfectivityWaningImmunityWanted
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology NNReal ENNReal BigOperators
 
-/-- The infectivity peak over all nonnegative infection ages. Its probabilistic use requires
-almost surely bounded profiles, as specified in `HasIntegrableProfiles`. -/
+/-- The infectivity peak `λ*(e) = sup_{t ≥ 0} λ(e, t)` of the profile with mark `e`, for a profile
+bounded above on `[0, ∞)`; for a profile unbounded above the value is `0`. `HasIntegrableProfiles`
+requires almost surely bounded profiles. -/
 noncomputable def infectivityPeak {E : Type*} (lam : E → ℝ → ℝ) (e : E) : ℝ :=
   sSup (lam e '' Ici 0)
 
-/-- A law of jointly measurable càdlàg profiles with nonnegative infectivity, susceptibility
-in `[0,1]`, infectivity ending before susceptibility starts, and an integrable infectivity peak.
-The ordered-support condition also covers profiles whose positive support is empty. -/
+/-- A measure `μ` on profile marks `e` whose profiles `λ(e, ·)` and `γ(e, ·)` are jointly
+measurable in `(e, t)` and, for `μ`-almost every `e`, càdlàg on `[0, ∞)` with nonnegative
+infectivity, susceptibility in `[0, 1]`, infectivity ending before susceptibility starts
+(`γ(e, s) > 0` and `λ(e, t) > 0` imply `t ≤ s`), and infectivity bounded above; and whose
+infectivity peak `λ*` is `μ`-integrable. The ordered-support condition also covers profiles whose
+positive support is empty. -/
 def HasIntegrableProfiles {E : Type*} [MeasurableSpace E] (μ : Measure E)
     (lam γ : E → ℝ → ℝ) : Prop :=
   Measurable (fun p : E × ℝ => lam p.1 p.2) ∧
@@ -43,9 +47,12 @@ def HasIntegrableProfiles {E : Type*} [MeasurableSpace E] (μ : Measure E)
     BddAbove (lam e '' Ici 0)) ∧
   Integrable (infectivityPeak lam) μ
 
-/-- Population susceptibility and force of infection. `B` counts infections since time zero;
-`τ ... 0` is zero and `τ ... i` for `i > 0` is the time of infection `i`, possibly infinity.
-The initial profile includes any infection age already present at time zero. -/
+/-- The population susceptibility and force of infection at time `t` for `N` individuals: the
+averages `(1/N) ∑_k γ(e_k, t - τ_k)` and `(1/N) ∑_k λ(e_k, t - τ_k)`, where, for individual `k`,
+`e_k` is the profile mark of its current infection, the one numbered `B_k(t)`, and `τ_k` is the
+time of that infection. In `IsEpidemic`, `B` counts infections since time zero, the infection
+times start at `τ_{k,0} = 0` and `τ_{k,i}` for `i > 0` is the time of infection `i`, possibly
+infinite; the initial profile includes any infection age already present at time zero. -/
 noncomputable def populationState {Ω E : Type*} (lam γ : E → ℝ → ℝ)
     (marks : ℕ → ℕ → Ω → E × ℝ)
     (B : (N : ℕ) → Fin N → Ω → ℝ → ℕ)
@@ -55,10 +62,16 @@ noncomputable def populationState {Ω E : Type*} (lam γ : E → ℝ → ℝ)
    (∑ k : Fin N, lam (marks k.val (B N k ω t) ω).1
       (t - (τ N k (B N k ω t) ω).toReal)) / N)
 
-/-- A nonexplosive epidemic driven by independent exponential thresholds, whose laws and
-independence are supplied separately. The next infection occurs when the accumulated hazard
-`γ(age) * force` first reaches the current threshold. Infinite infection times mean that no
-further infection occurs. The interval condition identifies the current infection and its age. -/
+/-- A nonexplosive epidemic with infection counts `B_k(t)`, infection times `τ_{k,i} ∈ [0, ∞]`
+and marks `(e_{k,i}, θ_{k,i})` (a profile mark and a threshold): `B` and `τ` are measurable, and
+for each `N > 0`, almost surely, for every individual `k`: `τ_{k,0} = 0` and the infection times
+are nondecreasing, strictly increasing while finite; for `t ≥ 0`,
+`τ_{k,B_k(t)} ≤ t < τ_{k,B_k(t)+1}`, so `B_k(t)` is the current infection and `t - τ_{k,B_k(t)}`
+its age; and after a finite `τ_{k,i}` the next infection time is reached exactly when the
+accumulated hazard `∫_{τ_{k,i}}^t γ(e_{k,i}, r - τ_{k,i}) F(r) dr`, with `F` the force of
+infection of `populationState`, reaches the threshold `θ_{k,i}`, the integrand being integrable.
+Infinite infection times mean that no further infection occurs. The laws and independence of the
+marks are hypotheses of the theorem. -/
 def IsEpidemic {Ω E : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (lam γ : E → ℝ → ℝ) (marks : ℕ → ℕ → Ω → E × ℝ)
     (B : (N : ℕ) → Fin N → Ω → ℝ → ℕ)
@@ -81,9 +94,14 @@ def IsEpidemic {Ω E : Type*} [MeasurableSpace Ω] (P : Measure Ω)
           (r - (τ N k i ω).toReal) * (populationState lam γ marks B τ N ω r).2) <
         (marks k.val i ω).2))
 
-/-- The deterministic Volterra solution on nonnegative times. The two components are
-susceptibility and force of infection. Càdlàg regularity and local integrability specify the
-solution class; values at negative times have no role in either the equations or uniqueness. -/
+/-- `x = (S, F)` solves the Volterra system on `[0, ∞)`: `x` is càdlàg on `[0, ∞)`, with
+`S(t) ∈ [0, 1]` and `F(t) ≥ 0`, `F` integrable on every `[0, T]`, and for `t ≥ 0`
+`S(t) = ∫ γ(e, t) exp(-∫₀ᵗ γ(e, r) F(r) dr) dμ₀(e)
+  + ∫₀ᵗ (∫ γ(e, t - s) exp(-∫ₛᵗ γ(e, r - s) F(r) dr) dμ(e)) S(s) F(s) ds` and
+`F(t) = ∫ λ(e, t) dμ₀(e) + ∫₀ᵗ (∫ λ(e, t - s) dμ(e)) S(s) F(s) ds`, where `μ₀` is the law of the
+initial profiles and `μ` that of the post-infection profiles. Values at negative times play no
+role. Forien and Pardoux (Theorem 5) prove that the system has a unique càdlàg solution, and that
+every solution has these bounds. -/
 def IsVolterraSolution {E : Type*} [MeasurableSpace E] (μ₀ μ : Measure E)
     (lam γ : E → ℝ → ℝ) (x : ℝ → ℝ × ℝ) : Prop :=
   IsCadlag (fun t : ℝ≥0 => x t) ∧
@@ -104,7 +122,8 @@ profiles with law `μ₀`, post-infection profiles with law `μ`, and independen
 exponential thresholds. For the nonexplosive reinfection model with individual hazard equal
 to current susceptibility times population force of infection, the normalized susceptibility
 and force converge jointly in probability, uniformly on every finite time interval, to the
-unique nonnegative càdlàg solution of the two Volterra equations in `IsVolterraSolution`.
+unique solution of the two Volterra equations in the class `IsVolterraSolution` (càdlàg on
+`[0, ∞)`, susceptibility in `[0, 1]`, nonnegative and locally integrable force).
 Both profile laws require only an integrable peak; there is no common deterministic bound.
 
 Joint measurability, probability normalization, nonexplosive infection histories, and the
@@ -117,7 +136,7 @@ Source: Raphaël Forien and Étienne Pardoux, "Stochastic epidemic model with va
 and waning immunity: The law of large numbers with unbounded infectivity", Electronic
 Communications in Probability 31 (2026), 1–13, https://doi.org/10.1214/26-ecp833.
 Numbering follows arXiv:2606.11845, Section 2, assumptions (2)–(3) and Theorem 1.
-The integral uniqueness estimate uses
+A proof of the integral uniqueness estimate can use
 `MathlibExt.Analysis.ODE.le_mul_exp_of_le_add_integral`. -/
 theorem_wanted epidemic_law_of_large_numbers {Ω E : Type*}
     [MeasurableSpace Ω] [MeasurableSpace E]
