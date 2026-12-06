@@ -11,13 +11,13 @@ module
 public import Domains.Economics.Externalities.VarianSystemReliability
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Convex.Function
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Convex.Segment
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Topology.Order.Compact
 
 /-!
@@ -47,7 +47,7 @@ differentiable on `[0, ∞)`:
 * `isNash_iff`, `isNash_iff_eq_single`: the equilibria of the total-effort game.
 * `sum_le_sum_of_isNash_of_isSocialOptimum`: equilibrium against socially optimal effort.
 * `exists_isNash_active_not_cheapest`: the active agent need not have the lowest cost.
-* `reliability_le_of_embedding_totalEffort`, `exists_isNash_reliability_ge_of_embedding`: adding
+* `reliability_le_of_embedding_totalEffort`, `reliability_le_of_embedding_weakestLink`: adding
   agents under total effort and under weakest link.
 
 ## Implementation notes
@@ -71,7 +71,8 @@ natural outcome (§3.2), and Fact 5 (§5) compares that outcome as agents are ad
 ## References
 
 * H. R. Varian, "System Reliability and Free Riding", in *Economics of Information Security*,
-  Springer, 2004: §2, §3.1 (Fact 1), §3.2, §4.1 (Fact 3) and §5 (Fact 5).
+  Springer, 2004; numbering of the author's copy of 30 November 2004 (the version read): §2,
+  §3.1 (Fact 1), §3.2, §4.1 (Fact 3) and §5 (Fact 5).
 -/
 
 @[expose] public section
@@ -88,9 +89,9 @@ variable {ι : Type*}
 minimizes the sum `∑ i, cost G i y` of the agents' expected costs over all effort profiles.
 
 Source: introduced here, for the social optimum of H. R. Varian, "System Reliability and Free
-Riding", in *Economics of Information Security*, Springer, 2004, §2 and §4.1, which is stated there
-for two agents as the efforts maximizing the social payoff
-`P (F (x₁, x₂)) (v₁ + v₂) - c₁ x₁ - c₂ x₂`. -/
+Riding", in *Economics of Information Security*, Springer, 2004 (numbering of the author's copy of
+30 November 2004, the version read: §2 and §4.1), which is stated there for two agents as the
+efforts maximizing the social payoff `P (F (x₁, x₂)) (v₁ + v₂) - c₁ x₁ - c₂ x₂`. -/
 def IsSocialOptimum [Fintype ι] [Nonempty ι] (G : Params ι) (y : ι → ℝ≥0) : Prop :=
   ∀ z : ι → ℝ≥0, ∑ i, cost G i y ≤ ∑ i, cost G i z
 
@@ -339,7 +340,8 @@ Source's version: for two agents, Varian finds that system reliability is determ
 with the highest benefit-cost ratio, all other agents free riding on it.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
-Security*, Springer, 2004, §3.1 (Fact 1). -/
+Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
+read): §3.1 (Fact 1). -/
 theorem isNash_iff {G : Params ι} (hagg : G.agg = .totalEffort)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
     {xbar : ι → ℝ≥0} (hxbar : ∀ i, IsStandaloneOptimum G i (xbar i)) (x : ι → ℝ≥0) :
@@ -373,7 +375,8 @@ Source's version: for two agents, Varian finds a unique equilibrium in which onl
 contributes effort, except in the degenerate case of equal benefit-cost ratios.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
-Security*, Springer, 2004, §3.1. -/
+Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
+read): §3.1. -/
 theorem isNash_iff_eq_single {G : Params ι} (hagg : G.agg = .totalEffort)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
     {xbar : ι → ℝ≥0} (hxbar : ∀ i, IsStandaloneOptimum G i (xbar i)) {k : ι}
@@ -450,7 +453,8 @@ Source's version: for two agents, Varian finds that there is always too little e
 equilibrium as compared with the optimum.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
-Security*, Springer, 2004, §4.1 (Fact 3). -/
+Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
+read): §4.1 (Fact 3). -/
 theorem sum_le_sum_of_isNash_of_isSocialOptimum {G : Params ι} (hagg : G.agg = .totalEffort)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
     {x y : ι → ℝ≥0} (hx : (game G).IsNash x) (hy : IsSocialOptimum G y) :
@@ -531,7 +535,8 @@ Source's version: for agents with equal benefits, Varian finds that systems beco
 reliable as the number of agents increases in the total-effort case.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
-Security*, Springer, 2004, §5 (Fact 5). -/
+Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
+read): §5 (Fact 5). -/
 theorem reliability_le_of_embedding_totalEffort {ι' : Type*} [Fintype ι'] [Nonempty ι']
     [DecidableEq ι'] {G : Params ι} {G' : Params ι'} (e : ι ↪ ι')
     (hagg : G.agg = .totalEffort) (hagg' : G'.agg = .totalEffort) (hP : G'.P = G.P)
@@ -555,38 +560,48 @@ theorem reliability_le_of_embedding_totalEffort {ι' : Type*} [Fintype ι'] [Non
 
 /-- **Adding agents under weakest link.** Let the game `G'` on the agents `ι'` extend the game
 `G` on `ι` along an embedding `e : ι ↪ ι'`: same reliability `P`, strictly concave and
-differentiable on `[0, ∞)`, and the same benefits and unit costs for the agents of `ι`. If both
-games use the weakest link, then for every pure Nash equilibrium `x'` of `G'` there is a pure Nash
-equilibrium `x` of `G`, the profile where every agent exerts the smallest stand-alone optimum
-`min_i x̄ i`, whose reliability `P (min_i x i)` is at least `P (min_i x' i)`.
+differentiable on `[0, ∞)`, and the same benefits and unit costs for the agents of `ι`. Let both
+games use the weakest link and let `xbar i` be a stand-alone optimum of each agent `i` of `G`.
+Then the profile where every agent of `G` exerts `min_i xbar i` is a pure Nash equilibrium of
+`G`, and its reliability `P (min_i xbar i)` is at least the reliability `P (min_i x' i)` of every
+pure Nash equilibrium `x'` of `G'`.
 
 Source's version: for agents with equal benefits, Varian finds that systems become increasingly
 unreliable as the number of agents increases in the weakest-link case, taking the largest
 equilibrium as the outcome.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
-Security*, Springer, 2004, §3.2 and §5 (Fact 5). -/
-theorem exists_isNash_reliability_ge_of_embedding {ι' : Type*} [Fintype ι'] [Nonempty ι']
+Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
+read): §3.2 and §5 (Fact 5). -/
+theorem reliability_le_of_embedding_weakestLink {ι' : Type*} [Fintype ι'] [Nonempty ι']
     [DecidableEq ι'] {G : Params ι} {G' : Params ι'} (e : ι ↪ ι')
     (hagg : G.agg = .weakestLink) (hagg' : G'.agg = .weakestLink) (hP : G'.P = G.P)
     (hv : ∀ i, G'.v (e i) = G.v i) (hc : ∀ i, G'.c (e i) = G.c i)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
-    {x' : ι' → ℝ≥0} (hx' : (game G').IsNash x') :
-    ∃ x : ι → ℝ≥0, (game G).IsNash x ∧
-      G'.P (G'.agg.eval fun i => (x' i : ℝ)) ≤ G.P (G.agg.eval fun i => (x i : ℝ)) := by
+    {xbar : ι → ℝ≥0} (hxbar : ∀ i, IsStandaloneOptimum G i (xbar i)) :
+    (game G).IsNash (fun _ => univ.inf' univ_nonempty xbar) ∧
+      ∀ x' : ι' → ℝ≥0, (game G').IsNash x' →
+        G'.P (G'.agg.eval fun i => (x' i : ℝ)) ≤
+          G.P (G.agg.eval fun _ : ι => ((univ.inf' univ_nonempty xbar : ℝ≥0) : ℝ)) := by
   have hconc' : StrictConcaveOn ℝ (Ici 0) G'.P := hP ▸ hconc
   have hdiff' : DifferentiableOn ℝ G'.P (Ici 0) := hP ▸ hdiff
   choose xbar' hxbar' using exists_isStandaloneOptimum hdiff'.continuousOn
-  have hxbar : ∀ i, IsStandaloneOptimum G i (xbar' (e i)) := fun i w => by
-    have := hxbar' (e i) w; rwa [hP, hv, hc] at this
+  -- The stand-alone optimum of an agent of `G` is the same in `G'`.
+  have hsame : ∀ i, xbar' (e i) = xbar i := fun i => by
+    have h' : IsStandaloneOptimum G i (xbar' (e i)) := fun w => by
+      have := hxbar' (e i) w; rwa [hP, hv, hc] at this
+    by_contra hne
+    have h1 := saCost_lt_of_ne hconc (hxbar i) (xbar' (e i)).coe_nonneg
+      (fun h => hne (NNReal.coe_injective h))
+    exact absurd (h' (xbar i)) (not_le.2 h1)
   have ev : ∀ f : ι → ℝ, G.agg.eval f = univ.inf' univ_nonempty f := fun f => by rw [hagg]; rfl
   have ev' : ∀ f : ι' → ℝ, G'.agg.eval f = univ.inf' univ_nonempty f := fun f => by
     rw [hagg']; rfl
-  set m : ℝ := univ.inf' univ_nonempty fun i => (xbar' (e i) : ℝ) with hm
-  have hm0 : 0 ≤ m := le_inf' _ _ fun i _ => (xbar' (e i)).coe_nonneg
-  have hmle : ∀ i, m ≤ xbar' (e i) := fun i => inf'_le _ (mem_univ i)
+  set mN : ℝ≥0 := univ.inf' univ_nonempty xbar with hmN
+  have hmle : ∀ i, (mN : ℝ) ≤ xbar i := fun i => by exact_mod_cast inf'_le _ (mem_univ i)
   -- Every equilibrium aggregate of `G'` is at most every stand-alone optimum.
-  have hlow : ∀ k, univ.inf' univ_nonempty (fun j => (x' j : ℝ)) ≤ xbar' k := fun k => by
+  have hlow : ∀ x' : ι' → ℝ≥0, (game G').IsNash x' → ∀ k,
+      univ.inf' univ_nonempty (fun j => (x' j : ℝ)) ≤ xbar' k := fun x' hx' k => by
     set a := univ.inf' univ_nonempty fun j => (x' j : ℝ)
     by_contra hlt
     push Not at hlt
@@ -607,72 +622,89 @@ theorem exists_isNash_reliability_ge_of_embedding {ι' : Type*} [Fintype ι'] [N
     simp only [cost, ev', hb, Function.update_self, Function.update_eq_self] at hdev
     simp only [saCost] at hstrict
     nlinarith [G'.c_pos k]
-  obtain ⟨mN, hmN⟩ : ∃ mN : ℝ≥0, (mN : ℝ) = m := ⟨⟨m, hm0⟩, rfl⟩
-  refine ⟨fun _ => mN, fun i w => ?_, ?_⟩
+  refine ⟨fun i w => ?_, fun x' hx' => ?_⟩
   · -- The common profile at the smallest stand-alone optimum is an equilibrium of `G`.
     change -cost G i _ ≤ -cost G i _
     have hupd : Function.update (fun _ : ι => mN) i ((fun _ : ι => mN) i) = fun _ => mN :=
       Function.update_eq_self _ _
     rw [hupd, neg_le_neg_iff]
-    simp only [cost, ev, inf'_const, hmN, Function.update_self]
+    simp only [cost, ev, inf'_const, Function.update_self]
     set a := univ.inf' univ_nonempty fun j => ((Function.update (fun _ => mN) i w j : ℝ≥0) : ℝ)
     have haw : a ≤ w := (inf'_le _ (mem_univ i)).trans_eq (by simp)
-    have hamin : min (w : ℝ) m ≤ a := le_inf' _ _ fun j _ => by
+    have hamin : min (w : ℝ) mN ≤ a := le_inf' _ _ fun j _ => by
       rcases eq_or_ne j i with rfl | hj
       · simp
-      · simp [Function.update_of_ne hj, hmN]
+      · simp [Function.update_of_ne hj]
     by_cases hother : ∃ j, j ≠ i
     · obtain ⟨j, hj⟩ := hother
-      have ham : a ≤ m :=
-        (inf'_le _ (mem_univ j)).trans_eq (by simp [Function.update_of_ne hj, hmN])
-      rcases le_total (w : ℝ) m with hwm | hmw
+      have ham : a ≤ mN := (inf'_le _ (mem_univ j)).trans_eq (by simp [Function.update_of_ne hj])
+      rcases le_total (w : ℝ) mN with hwm | hmw
       · have hae : a = w := le_antisymm haw (by simpa [min_eq_left hwm] using hamin)
         rw [hae]
         exact saCost_le_of_le' hconc (hxbar i) w.coe_nonneg hwm (hmle i)
-      · have hae : a = m := le_antisymm ham (by simpa [min_eq_right hmw] using hamin)
+      · have hae : a = mN := le_antisymm ham (by simpa [min_eq_right hmw] using hamin)
         rw [hae]
         nlinarith [G.c_pos i]
     · push Not at hother
       have hae : a = w := le_antisymm haw (le_inf' _ _ fun j _ => by rw [hother j]; simp)
-      have hme : m = xbar' (e i) := le_antisymm (hmle i) (le_inf' _ _ fun j _ => by
-        rw [hother j])
+      have hme : (mN : ℝ) = xbar i := le_antisymm (hmle i) (by
+        exact_mod_cast le_inf' _ _ fun j _ => by rw [hother j])
       rw [hae, hme]
       exact hxbar i w
-  · rw [ev, ev', inf'_const, hmN, hP]
-    exact G.monotone_P (le_inf' _ _ fun i _ => hlow (e i))
+  · rw [ev, ev', inf'_const, hP]
+    obtain ⟨i, -, hi⟩ := exists_mem_eq_inf' univ_nonempty xbar
+    refine G.monotone_P ?_
+    rw [hmN, hi, ← hsame i]
+    exact hlow x' hx' (e i)
 
 omit [Fintype ι] [Nonempty ι] [DecidableEq ι] in
--- The reliability `1 - exp (-t)` on `[0, ∞)`, extended by `0`.
-private noncomputable def expRel (t : ℝ) : ℝ := 1 - Real.exp (-max t 0)
+/-- **Exponential reliability.** The reliability `t ↦ 1 - exp (-t)` for efforts `t ≥ 0`, extended
+by `0` to negative arguments.
 
-private theorem expRel_of_nonneg {t : ℝ} (ht : 0 ≤ t) : expRel t = 1 - Real.exp (-t) := by
-  rw [expRel, max_eq_left ht]
+Source: introduced here. -/
+noncomputable def expReliability (t : ℝ) : ℝ := 1 - Real.exp (-max t 0)
 
-private theorem strictConcaveOn_expRel : StrictConcaveOn ℝ (Ici 0) expRel := by
-  refine ⟨convex_Ici 0, fun a ha b hb hab s t hs ht hst => ?_⟩
+private theorem expReliability_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
+    expReliability t = 1 - Real.exp (-t) := by
+  rw [expReliability, max_eq_left ht]
+
+/-- **Properties of the exponential reliability.** `expReliability` is nondecreasing, takes values
+in `[0, 1]`, and is strictly concave and differentiable on `[0, ∞)`.
+
+Source: derived here. -/
+theorem expReliability_spec : Monotone expReliability ∧
+    (∀ t, expReliability t ∈ Set.Icc (0 : ℝ) 1) ∧ StrictConcaveOn ℝ (Ici 0) expReliability ∧
+    DifferentiableOn ℝ expReliability (Ici 0) := by
+  refine ⟨fun a b hab =>
+      sub_le_sub_left (Real.exp_le_exp.2 (neg_le_neg (max_le_max hab le_rfl))) 1,
+    fun t => ⟨sub_nonneg.2 (Real.exp_le_one_iff.2 (neg_nonpos.2 (le_max_right _ _))),
+      sub_le_self _ (Real.exp_pos _).le⟩, ⟨convex_Ici 0, fun a ha b hb hab s t hs ht hst => ?_⟩,
+    (by fun_prop : Differentiable ℝ fun t : ℝ => 1 - Real.exp (-t)).differentiableOn.congr
+      fun t ht => expReliability_of_nonneg ht⟩
   have ha' := mem_Ici.1 ha
   have hb' := mem_Ici.1 hb
   have hsa : (0 : ℝ) ≤ s • a + t • b := by simp only [smul_eq_mul]; positivity
-  rw [expRel_of_nonneg ha', expRel_of_nonneg hb', expRel_of_nonneg hsa]
+  rw [expReliability_of_nonneg ha', expReliability_of_nonneg hb', expReliability_of_nonneg hsa]
   have h := strictConvexOn_exp.2 (Set.mem_univ (-a)) (Set.mem_univ (-b))
     (neg_injective.ne hab) hs ht hst
   simp only [smul_eq_mul] at h ⊢
   rw [show s * -a + t * -b = -(s * a + t * b) by ring] at h
   linarith
 
-private theorem differentiableOn_expRel : DifferentiableOn ℝ expRel (Ici 0) :=
-  (by fun_prop : Differentiable ℝ fun t : ℝ => 1 - Real.exp (-t)).differentiableOn.congr
-    fun t ht => expRel_of_nonneg ht
-
 omit [Fintype ι] [Nonempty ι] [DecidableEq ι] in
--- With reliability `expRel`, an agent with `c i ≤ v i` has stand-alone optimum `log (v i / c i)`.
-private theorem isStandaloneOptimum_expRel {G : Params ι} (hP : G.P = expRel) {i : ι}
+/-- **Stand-alone optima under the exponential reliability.** If the reliability is
+`expReliability` and agent `i`'s unit cost is at most its benefit, `c i ≤ v i`, then
+`log (v i / c i)` is a stand-alone optimum of agent `i`.
+
+Source: derived here. -/
+theorem isStandaloneOptimum_log {G : Params ι} (hP : G.P = expReliability) {i : ι}
     (hcv : G.c i ≤ G.v i) :
     IsStandaloneOptimum G i (Real.log (G.v i / G.c i)).toNNReal := by
   intro w
   have hr : 0 < G.v i / G.c i := div_pos (G.v_pos i) (G.c_pos i)
   have hl : 0 ≤ Real.log (G.v i / G.c i) := Real.log_nonneg ((one_le_div (G.c_pos i)).2 hcv)
-  rw [Real.coe_toNNReal _ hl, hP, expRel_of_nonneg hl, expRel_of_nonneg w.coe_nonneg]
+  rw [Real.coe_toNNReal _ hl, hP, expReliability_of_nonneg hl,
+    expReliability_of_nonneg w.coe_nonneg]
   have h1 : Real.exp (-(w : ℝ)) = (G.v i / G.c i)⁻¹ * Real.exp (Real.log (G.v i / G.c i) - w) := by
     rw [← Real.exp_log hr, ← Real.exp_neg, ← Real.exp_add, Real.exp_log hr]; ring_nf
   have h2 : Real.exp (-Real.log (G.v i / G.c i)) = (G.v i / G.c i)⁻¹ := by
@@ -696,17 +728,16 @@ Source's version: for two agents with `v₂ / c₂ > v₁ / c₁` but `c₁ < c�
 "wrong" agent exerts the effort.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
-Security*, Springer, 2004, §4.1 (Fact 3). -/
+Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
+read): §4.1 (Fact 3). -/
 theorem exists_isNash_active_not_cheapest :
     ∃ G : Params (Fin 2), G.agg = .totalEffort ∧ StrictConcaveOn ℝ (Ici 0) G.P ∧
       DifferentiableOn ℝ G.P (Ici 0) ∧
       ∃ x : Fin 2 → ℝ≥0, (game G).IsNash x ∧ ∃ i j, 0 < x i ∧ G.c j < G.c i := by
   let G : Params (Fin 2) :=
-    { P := expRel
-      monotone_P := fun a b hab =>
-        sub_le_sub_left (Real.exp_le_exp.2 (neg_le_neg (max_le_max hab le_rfl))) 1
-      P_mem_Icc := fun t => ⟨sub_nonneg.2 (Real.exp_le_one_iff.2
-        (neg_nonpos.2 (le_max_right _ _))), sub_le_self _ (Real.exp_pos _).le⟩
+    { P := expReliability
+      monotone_P := expReliability_spec.1
+      P_mem_Icc := expReliability_spec.2.1
       agg := .totalEffort
       v := ![10, 1]
       c := ![2, 1]
@@ -715,7 +746,7 @@ theorem exists_isNash_active_not_cheapest :
   have hcv : ∀ i, G.c i ≤ G.v i := Fin.forall_fin_two.2 ⟨by norm_num [G], by norm_num [G]⟩
   set xbar : Fin 2 → ℝ≥0 := fun i => (Real.log (G.v i / G.c i)).toNNReal with hxbar_def
   have hxbar : ∀ i, IsStandaloneOptimum G i (xbar i) := fun i =>
-    isStandaloneOptimum_expRel rfl (hcv i)
+    isStandaloneOptimum_log rfl (hcv i)
   have hlog : 0 < Real.log 5 := Real.log_pos (by norm_num)
   have h0 : (xbar 0 : ℝ) = Real.log 5 := by
     rw [hxbar_def, Real.coe_toNNReal _ (by norm_num [G]; exact hlog.le)]; norm_num [G]
@@ -726,8 +757,8 @@ theorem exists_isNash_active_not_cheapest :
       fin_cases b
       · exact le_rfl
       · simp [h1]) (le_sup' _ (mem_univ 0))
-  refine ⟨G, rfl, strictConcaveOn_expRel, differentiableOn_expRel, xbar,
-    (isNash_iff rfl strictConcaveOn_expRel differentiableOn_expRel hxbar xbar).2
+  refine ⟨G, rfl, expReliability_spec.2.2.1, expReliability_spec.2.2.2, xbar,
+    (isNash_iff rfl expReliability_spec.2.2.1 expReliability_spec.2.2.2 hxbar xbar).2
       ⟨?_, ?_⟩, 0, 1, ?_, by norm_num [G]⟩
   · rw [hsup, Fin.sum_univ_two, h1, add_zero]
   · refine Fin.forall_fin_two.2 ⟨fun _ => Fin.forall_fin_two.2 ⟨le_rfl, by norm_num [G]⟩,
