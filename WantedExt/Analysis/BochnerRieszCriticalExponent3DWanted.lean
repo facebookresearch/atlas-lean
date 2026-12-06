@@ -85,7 +85,9 @@ def bochnerRieszConjecture : Prop :=
       ∀ order : ℝ, criticalExponent p < order →
         HasBoundedExtension p hp order
 
-/-- A symmetric range threshold `Γ` for which all required extensions are established. -/
+/-- A threshold `Γ` with `3 ≤ Γ` such that, for every `1 ≤ p ≤ ∞` with Hölder conjugate `p'` and
+`Γ ≤ max p p'`, and every order above `criticalExponent p`, the Bochner--Riesz multiplier of that
+order has a bounded extension to `Lᵖ(ℝ³)` (`HasBoundedExtension`). -/
 def AdmissibleGamma (Γ : ENNReal) : Prop :=
   3 ≤ Γ ∧
     ∀ (p p' : ENNReal) (hp : 1 ≤ p),
@@ -127,205 +129,116 @@ def bestEstablishedRange : Prop :=
   (3 : ENNReal) ≤ C77 ∧ C77 ≤ 13 / 4
 
 /--
-Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
-conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target is claimed to hold (unrefereed): Registered target bochnerRieszConjecture: Target: R^3, all 1 <= p <=
-infinity, order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM
-extension on L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean
-bochner_riesz (n = 3) gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1,
-infinity] in exactly this strict range; for p < infinity density gives the extension; for p =
-infinity the critical order is 1 and order > 1 gives an L^1 kernel (convolution extension).
-Fourier convention differs by dilation, covered by the all-R quantifier. Machine-checked
-strict-range Bochner-Riesz in every dimension implies the 3D conjecture and C77 = 3; the other
-rows are weaker bounds or the definitional lower bound. Replayed Lean uniform Bochner-Riesz
-bounds on Schwartz functions for all R > 0, n >= 2, p in [1, infinity] in the strict range imply
-the registered CLM-extension form (density for p < infinity; L^1 kernel for p = infinity, where
-the critical order is 1). The formalization retains its documented-abstraction classification.
-Source: OpenAI, Local smoothing for the Euclidean wave equation (25 Oct 2026), Theorem 10.1;
-also family 078 Bochner-Riesz multipliers in three dimensions,
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for BochnerRieszCriticalExponent3D,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read,
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Neal McBurnett (nealmcb),
-independent replay of LocalSmoothing (theorem bochner_riesz),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
+The three-dimensional Bochner--Riesz conjecture `bochnerRieszConjecture`: for every `1 ≤ p ≤ ∞`
+with Hölder conjugate `p'` and every order above `criticalExponent p`, the Bochner--Riesz
+multiplier of that order has a bounded extension to `Lᵖ(ℝ³)` (`HasBoundedExtension`).
+
+This is open. Wu proved it in the range `13/4 ≤ max p p'`, which Guo, Oh, Wang, Wu and Zhang
+recovered by a different argument. OpenAI's manuscript "Local smoothing for the Euclidean wave
+equation" (25 October 2026, released in the openai/math repository, not peer reviewed) claims
+the Bochner--Riesz conjecture in every dimension `n ≥ 2` (Theorem 10.1).
+
+Source: Optimization Problems record 77a (`optimizationproblems/constants/77a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description and table of upper bounds; S. Wu, On
+the Bochner–Riesz operator in ℝ³, J. Anal. Math. 149 (2023), no. 2, 677–718,
+https://doi.org/10.1007/s11854-022-0263-y (arXiv:2008.13043v2, Conjecture 1.1, Theorem 1.2);
+S. Guo, C. Oh, H. Wang, S. Wu and R. Zhang, The Bochner–Riesz problem: an old approach
+revisited, Peking Math. J. 8 (2025), 201–270, https://doi.org/10.1007/s42543-023-00082-4
+(arXiv:2104.11188v1, Remark 1.4); OpenAI, Local smoothing for the Euclidean wave equation
+(manuscript, 25 October 2026), Theorem 10.1.
 -/
 public theorem_wanted bochnerRieszConjecture_holds : bochnerRieszConjecture
 
 /--
-Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
-conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target is claimed to hold (unrefereed): Registered target conjecturalValue: Target: R^3, all 1 <= p <= infinity,
-order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM extension on
-L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean bochner_riesz (n = 3)
-gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1, infinity] in exactly
-this strict range; for p < infinity density gives the extension; for p = infinity the critical
-order is 1 and order > 1 gives an L^1 kernel (convolution extension). Fourier convention differs
-by dilation, covered by the all-R quantifier. Machine-checked strict-range Bochner-Riesz in
-every dimension implies the 3D conjecture and C77 = 3; the other rows are weaker bounds or the
-definitional lower bound. Replayed Lean uniform Bochner-Riesz bounds on Schwartz functions for
-all R > 0, n >= 2, p in [1, infinity] in the strict range imply the registered CLM-extension
-form (density for p < infinity; L^1 kernel for p = infinity, where the critical order is 1). The
-formalization retains its documented-abstraction classification. Source: OpenAI, Local smoothing
-for the Euclidean wave equation (25 Oct 2026), Theorem 10.1; also family 078 Bochner-Riesz
-multipliers in three dimensions,
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for BochnerRieszCriticalExponent3D,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read,
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Neal McBurnett (nealmcb),
-independent replay of LocalSmoothing (theorem bochner_riesz),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
+The conjectured value `C77 = 3` (`conjecturalValue`).
+
+This is open. Optimization Problems record 77a gives `C₇₇ = 3` as the conjectured value and
+`3 ≤ C₇₇ ≤ 13/4` as the best established range, the upper bound being Wu's. OpenAI's
+manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026, released in the
+openai/math repository, not peer reviewed) claims the Bochner--Riesz conjecture in every
+dimension `n ≥ 2` (Theorem 10.1).
+
+Source: Optimization Problems record 77a (`optimizationproblems/constants/77a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; S. Wu, On the Bochner–Riesz
+operator in ℝ³, J. Anal. Math. 149 (2023), no. 2, 677–718,
+https://doi.org/10.1007/s11854-022-0263-y (arXiv:2008.13043v2, Conjecture 1.1, Theorem 1.2);
+OpenAI, Local smoothing for the Euclidean wave equation (manuscript, 25 October 2026),
+Theorem 10.1.
 -/
 public theorem_wanted conjecturalValue_holds : conjecturalValue
 
 /--
-Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
-conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target is claimed to hold (unrefereed): Registered target establishedLowerBound: Target: R^3, all 1 <= p <= infinity,
-order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM extension on
-L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean bochner_riesz (n = 3)
-gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1, infinity] in exactly
-this strict range; for p < infinity density gives the extension; for p = infinity the critical
-order is 1 and order > 1 gives an L^1 kernel (convolution extension). Fourier convention differs
-by dilation, covered by the all-R quantifier. Machine-checked strict-range Bochner-Riesz in
-every dimension implies the 3D conjecture and C77 = 3; the other rows are weaker bounds or the
-definitional lower bound. Replayed Lean uniform Bochner-Riesz bounds on Schwartz functions for
-all R > 0, n >= 2, p in [1, infinity] in the strict range imply the registered CLM-extension
-form (density for p < infinity; L^1 kernel for p = infinity, where the critical order is 1). The
-formalization retains its documented-abstraction classification. Source: OpenAI, Local smoothing
-for the Euclidean wave equation (25 Oct 2026), Theorem 10.1; also family 078 Bochner-Riesz
-multipliers in three dimensions,
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for BochnerRieszCriticalExponent3D,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read,
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Neal McBurnett (nealmcb),
-independent replay of LocalSmoothing (theorem bochner_riesz),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
+The lower bound `3 ≤ C77` (`establishedLowerBound`).
+
+Optimization Problems record 77a lists `3` as the lower bound, immediate from the definition of
+`C₇₇` as an infimum over thresholds `Γ ≥ 3`, and conjectured to be sharp.
+
+Source: Optimization Problems record 77a (`optimizationproblems/constants/77a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), table of lower bounds, citing S. Wu, On the
+Bochner–Riesz operator in ℝ³, J. Anal. Math. 149 (2023), no. 2, 677–718,
+https://doi.org/10.1007/s11854-022-0263-y (arXiv:2008.13043v2, Conjecture 1.1).
 -/
 public theorem_wanted establishedLowerBound_holds : establishedLowerBound
 
 /--
-Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
-conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target is claimed to hold (unrefereed): Registered target historicalUpperBoundFive: Target: R^3, all 1 <= p <=
-infinity, order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM
-extension on L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean
-bochner_riesz (n = 3) gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1,
-infinity] in exactly this strict range; for p < infinity density gives the extension; for p =
-infinity the critical order is 1 and order > 1 gives an L^1 kernel (convolution extension).
-Fourier convention differs by dilation, covered by the all-R quantifier. Machine-checked
-strict-range Bochner-Riesz in every dimension implies the 3D conjecture and C77 = 3; the other
-rows are weaker bounds or the definitional lower bound. Replayed Lean uniform Bochner-Riesz
-bounds on Schwartz functions for all R > 0, n >= 2, p in [1, infinity] in the strict range imply
-the registered CLM-extension form (density for p < infinity; L^1 kernel for p = infinity, where
-the critical order is 1). The formalization retains its documented-abstraction classification.
-Source: OpenAI, Local smoothing for the Euclidean wave equation (25 Oct 2026), Theorem 10.1;
-also family 078 Bochner-Riesz multipliers in three dimensions,
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for BochnerRieszCriticalExponent3D,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read,
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Neal McBurnett (nealmcb),
-independent replay of LocalSmoothing (theorem bochner_riesz),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
+The upper bound `C77 ≤ 5` (`historicalUpperBoundFive`).
+
+Optimization Problems record 77a lists `5` as the classical `TT*` range. Wu attributes to Tomas
+the Bochner--Riesz conjecture in `ℝⁿ` for $\max\{p, p/(p-1)\} \ge 2(n+2)/(n-1)$, via a
+`TT*` method.
+
+Source: Optimization Problems record 77a (`optimizationproblems/constants/77a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), table of upper bounds; P. A. Tomas, A restriction
+theorem for the Fourier transform, Bull. Amer. Math. Soc. 81 (1975), no. 2, 477–478,
+https://doi.org/10.1090/S0002-9904-1975-13790-6; S. Wu, On the Bochner–Riesz operator in ℝ³,
+J. Anal. Math. 149 (2023), no. 2, 677–718, https://doi.org/10.1007/s11854-022-0263-y
+(arXiv:2008.13043v2, Introduction, p. 1).
 -/
 public theorem_wanted historicalUpperBoundFive_holds : historicalUpperBoundFive
 
 /--
-Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
-conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target is claimed to hold (unrefereed): Registered target historicalUpperBoundTenThirds: Target: R^3, all 1 <= p <=
-infinity, order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM
-extension on L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean
-bochner_riesz (n = 3) gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1,
-infinity] in exactly this strict range; for p < infinity density gives the extension; for p =
-infinity the critical order is 1 and order > 1 gives an L^1 kernel (convolution extension).
-Fourier convention differs by dilation, covered by the all-R quantifier. Machine-checked
-strict-range Bochner-Riesz in every dimension implies the 3D conjecture and C77 = 3; the other
-rows are weaker bounds or the definitional lower bound. Replayed Lean uniform Bochner-Riesz
-bounds on Schwartz functions for all R > 0, n >= 2, p in [1, infinity] in the strict range imply
-the registered CLM-extension form (density for p < infinity; L^1 kernel for p = infinity, where
-the critical order is 1). The formalization retains its documented-abstraction classification.
-Source: OpenAI, Local smoothing for the Euclidean wave equation (25 Oct 2026), Theorem 10.1;
-also family 078 Bochner-Riesz multipliers in three dimensions,
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for BochnerRieszCriticalExponent3D,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read,
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Neal McBurnett (nealmcb),
-independent replay of LocalSmoothing (theorem bochner_riesz),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
+The upper bound `C77 ≤ 10/3` (`historicalUpperBoundTenThirds`).
+
+Wu attributes to Lee the Bochner--Riesz conjecture in `ℝ³` for
+$\max\{p, p/(p-1)\} \ge 10/3$, which Wu calls the best result in `ℝ³` so far.
+
+Source: Optimization Problems record 77a (`optimizationproblems/constants/77a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), table of upper bounds; S. Lee, Improved bounds for
+Bochner-Riesz and maximal Bochner-Riesz operators, Duke Math. J. 122 (2004), no. 1, 205–232,
+https://doi.org/10.1215/S0012-7094-04-12217-1; S. Lee, Linear and bilinear estimates for
+oscillatory integral operators related to restriction to hypersurfaces, J. Funct. Anal. 241
+(2006), no. 1, 56–98, https://doi.org/10.1016/j.jfa.2006.05.011; S. Wu, On the Bochner–Riesz
+operator in ℝ³, J. Anal. Math. 149 (2023), no. 2, 677–718,
+https://doi.org/10.1007/s11854-022-0263-y (arXiv:2008.13043v2, Introduction, p. 1).
 -/
 public theorem_wanted historicalUpperBoundTenThirds_holds : historicalUpperBoundTenThirds
 
 /--
-Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
-conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target is claimed to hold (unrefereed): Registered target currentUpperBoundThirteenFourths: Target: R^3, all 1 <= p
-<= infinity, order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM
-extension on L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean
-bochner_riesz (n = 3) gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1,
-infinity] in exactly this strict range; for p < infinity density gives the extension; for p =
-infinity the critical order is 1 and order > 1 gives an L^1 kernel (convolution extension).
-Fourier convention differs by dilation, covered by the all-R quantifier. Machine-checked
-strict-range Bochner-Riesz in every dimension implies the 3D conjecture and C77 = 3; the other
-rows are weaker bounds or the definitional lower bound. Replayed Lean uniform Bochner-Riesz
-bounds on Schwartz functions for all R > 0, n >= 2, p in [1, infinity] in the strict range imply
-the registered CLM-extension form (density for p < infinity; L^1 kernel for p = infinity, where
-the critical order is 1). The formalization retains its documented-abstraction classification.
-Source: OpenAI, Local smoothing for the Euclidean wave equation (25 Oct 2026), Theorem 10.1;
-also family 078 Bochner-Riesz multipliers in three dimensions,
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for BochnerRieszCriticalExponent3D,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read,
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Neal McBurnett (nealmcb),
-independent replay of LocalSmoothing (theorem bochner_riesz),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
+The upper bound `C77 ≤ 13/4` (`currentUpperBoundThirteenFourths`).
+
+Wu proved the Bochner--Riesz conjecture in `ℝ³` for $\max\{p, p/(p-1)\} \ge 3.25$; Guo, Oh,
+Wang, Wu and Zhang recovered this range by a different argument.
+
+Source: S. Wu, On the Bochner–Riesz operator in ℝ³, J. Anal. Math. 149 (2023), no. 2,
+677–718, https://doi.org/10.1007/s11854-022-0263-y (arXiv:2008.13043v2, Theorem 1.2); S. Guo,
+C. Oh, H. Wang, S. Wu and R. Zhang, The Bochner–Riesz problem: an old approach revisited,
+Peking Math. J. 8 (2025), 201–270, https://doi.org/10.1007/s42543-023-00082-4
+(arXiv:2104.11188v1, Remark 1.4); Optimization Problems record 77a
+(`optimizationproblems/constants/77a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`),
+table of upper bounds.
 -/
 public theorem_wanted currentUpperBoundThirteenFourths_holds : currentUpperBoundThirteenFourths
 
 /--
-Claimed to hold (unrefereed): Machine-checked strict-range Bochner-Riesz in every dimension implies the 3D
-conjecture and C77 = 3; the other rows are weaker bounds or the definitional lower bound. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target is claimed to hold (unrefereed): Registered target bestEstablishedRange: Target: R^3, all 1 <= p <= infinity,
-order > max(0, 3|1/p-1/2|-1/2): the multiplier (1-|xi|^2)_+^order has a bounded CLM extension on
-L^p(R^3) agreeing on Schwartz functions; C77 = inf of thresholds = 3. Lean bochner_riesz (n = 3)
-gives uniform L^p bounds on Schwartz f for every R > 0 and every p in [1, infinity] in exactly
-this strict range; for p < infinity density gives the extension; for p = infinity the critical
-order is 1 and order > 1 gives an L^1 kernel (convolution extension). Fourier convention differs
-by dilation, covered by the all-R quantifier. Machine-checked strict-range Bochner-Riesz in
-every dimension implies the 3D conjecture and C77 = 3; the other rows are weaker bounds or the
-definitional lower bound. Replayed Lean uniform Bochner-Riesz bounds on Schwartz functions for
-all R > 0, n >= 2, p in [1, infinity] in the strict range imply the registered CLM-extension
-form (density for p < infinity; L^1 kernel for p = infinity, where the critical order is 1). The
-formalization retains its documented-abstraction classification. Source: OpenAI, Local smoothing
-for the Euclidean wave equation (25 Oct 2026), Theorem 10.1; also family 078 Bochner-Riesz
-multipliers in three dimensions,
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for BochnerRieszCriticalExponent3D,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read,
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Neal McBurnett (nealmcb),
-independent replay of LocalSmoothing (theorem bochner_riesz),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/BochnerRieszCriticalExponent3D`.
+The range `3 ≤ C77 ∧ C77 ≤ 13/4` (`bestEstablishedRange`).
+
+Optimization Problems record 77a gives `3 ≤ C₇₇ ≤ 13/4` as the best established range: the
+lower bound is immediate from the definition of `C₇₇`, and the upper bound is Wu's theorem.
+
+Source: Optimization Problems record 77a (`optimizationproblems/constants/77a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; S. Wu, On the Bochner–Riesz
+operator in ℝ³, J. Anal. Math. 149 (2023), no. 2, 677–718,
+https://doi.org/10.1007/s11854-022-0263-y (arXiv:2008.13043v2, Theorem 1.2).
 -/
 public theorem_wanted bestEstablishedRange_holds : bestEstablishedRange
 
