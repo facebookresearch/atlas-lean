@@ -96192,6 +96192,7 @@
 "MathlibExt.Geometry.Polytope.eq_convexHull_inter_of_mem_faces": "209ba1cec1b50277",
 "MathlibExt.Geometry.Polytope.eq_of_mem_convexHull_of_forall_eq": "cbc56b5e686aa19c",
 "MathlibExt.Geometry.Polytope.eval_functionalPoly": "ba901d9a53fa9503",
+"MathlibExt.Geometry.Polytope.exists_slackMatrix": "f5bcdacabee72f63",
 "MathlibExt.Geometry.Polytope.exists_sum_eq_one_of_mem_affineSpan": "4ea4755fd995c077",
 "MathlibExt.Geometry.Polytope.extremePoints_cyclicSimplex": "c7e24f30283f1622",
 "MathlibExt.Geometry.Polytope.extremePoints_finite": "63a3bd87ecaaf0d3",
