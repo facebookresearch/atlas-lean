@@ -2376,6 +2376,7 @@
   "WantedExt/Physics/TwoSpinorDiracKleinGordonWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Lorentz spinors and the celestial sphere"},
   "WantedExt/Physics/UniformlyChargedBallWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/VanDerPauwSheetResistanceWanted": {"to": "Physics/quantities-and-measurement", "title": "Electrical transport measurements"},
+  "WantedExt/Physics/VelocityMomentsWanted": {"to": "Physics/fields-electromagnetism", "title": "Space plasma physics"},
   "WantedExt/Probability/AbsoluteSpectralGapWanted": {"to": "Probability/markov-chains", "title": "Mixing-time bounds"},
   "WantedExt/Probability/MarkovChainDynkinWanted": {"to": "Probability/markov-chains", "title": "Markov and strong Markov properties"},
   "WantedExt/Probability/MarkovWordCollisionWanted": {"to": "Probability/laws-of-large-numbers", "title": "Longest matching subsequences"},
