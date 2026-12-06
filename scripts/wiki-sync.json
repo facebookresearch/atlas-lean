@@ -79758,6 +79758,7 @@
 "MathlibExt.Analysis.Matrix.BauerFikeDiagonalizable.one_le_norm_inverse_mul_of_mem_spectrum_add": "e840f4165ec776a3",
 "MathlibExt.Analysis.Matrix.Measurable.measurableSet_posDef": "360249d7ed38576c",
 "MathlibExt.Analysis.Matrix.Measurable.measurable_matrix_inv": "47177e56b12e391e",
+"MathlibExt.Analysis.Matrix.ResidualAngle.sin_angle_eigenspace_le_residual": "c4cdf0b01d98e7e8",
 "MathlibExt.Analysis.MaximumTermRatioLimitErdosProblem227Wanted.maxModulus": "6698ef7da7224aee",
 "MathlibExt.Analysis.MaximumTermRatioLimitErdosProblem227Wanted.maxTerm": "d1cbdbd2a82e6c1f",
 "MathlibExt.Analysis.MaximumTermRatioLimitErdosProblem227Wanted.maximumTermRatioLimitIsZero": "fd68f07eff6dc812",
