@@ -13,7 +13,9 @@ public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.LinearAlgebra.Matrix.NegativeDefiniteHurwitz
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Tactic.Linarith
@@ -68,13 +70,6 @@ private theorem isTopEigenvector_neg {C : Matrix (Fin n) (Fin n) ℝ} {lam : ℝ
     exact ⟨-a, by rw [ha, neg_smul_neg]⟩
   le := hc.le
 
--- For positive semidefinite, hence symmetric, `C`: `x ⬝ᵥ C *ᵥ y = y ⬝ᵥ C *ᵥ x`.
-private theorem dotProduct_mulVec_comm {C : Matrix (Fin n) (Fin n) ℝ} (hC : C.PosSemidef)
-    (x y : Fin n → ℝ) : x ⬝ᵥ C *ᵥ y = y ⬝ᵥ C *ᵥ x := by
-  have hT : Cᵀ = C := by
-    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using hC.isHermitian.eq
-  rw [dotProduct_mulVec, ← mulVec_transpose, hT, dotProduct_comm]
-
 -- `J = C - λ₁ I - 2 λ₁ c cᵀ`, the Jacobian of the Oja field at `c` when `C` is positive
 -- semidefinite and `c` is a top unit eigenvector for `λ₁` (`hasFDerivAt_ojaField`).
 private noncomputable def ojaJacobian (C : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (c : Fin n → ℝ) :
@@ -107,7 +102,8 @@ private theorem hasFDerivAt_ojaField {C : Matrix (Fin n) (Fin n) ℝ} (hC : C.Po
       mul_one]
     have hhc : h ⬝ᵥ C *ᵥ c = lam * (c ⬝ᵥ h) := by
       rw [hc.mulVec_eq, dotProduct_smul, smul_eq_mul, dotProduct_comm]
-    have hch : c ⬝ᵥ C *ᵥ h = lam * (c ⬝ᵥ h) := by rw [dotProduct_mulVec_comm hC, hhc]
+    have hch : c ⬝ᵥ C *ᵥ h = lam * (c ⬝ᵥ h) := by
+      rw [hC.isHermitian.isSymm.dotProduct_mulVec_comm, hhc]
     rw [ojaField_eq_zero hc, sub_zero, LinearMap.coe_toContinuousLinearMap', toLin'_apply,
       ojaJacobian_mulVec]
     simp only [ojaField, mulVec_add, add_dotProduct, dotProduct_add, hcc, hhc, hch]
@@ -155,65 +151,32 @@ private theorem dotProduct_mulVec_le {C : Matrix (Fin n) (Fin n) ℝ} (hC : C.Po
     {c : Fin n → ℝ} (hc : IsTopEigenvector C lam c) (x : Fin n → ℝ) :
     x ⬝ᵥ C *ᵥ x ≤ lam * (x ⬝ᵥ x) ∧ (x ⬝ᵥ C *ᵥ x = lam * (x ⬝ᵥ x) → C *ᵥ x = lam • x) := by
   classical
-  let U : Matrix (Fin n) (Fin n) ℝ := hC.isHermitian.eigenvectorUnitary
-  let mu : Fin n → ℝ := hC.isHermitian.eigenvalues
-  have hU : Uᵀ * U = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
-      using Unitary.coe_star_mul_self hC.isHermitian.eigenvectorUnitary
-  have hU' : U * Uᵀ = 1 := by
-    simpa only [Unitary.coe_star, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial]
-      using Unitary.coe_mul_star_self hC.isHermitian.eigenvectorUnitary
-  have hdiag : Uᵀ * C * U = diagonal mu := by
-    simpa [Unitary.conjStarAlgAut_star_apply, U, mu, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial]
-      using hC.isHermitian.conjStarAlgAut_star_eigenvectorUnitary
-  have hUC : Uᵀ * C = diagonal mu * Uᵀ := by
-    calc Uᵀ * C = Uᵀ * C * (U * Uᵀ) := by rw [hU', Matrix.mul_one]
-      _ = (Uᵀ * C * U) * Uᵀ := by simp only [Matrix.mul_assoc]
-      _ = diagonal mu * Uᵀ := by rw [hdiag]
-  have hCU : C * U = U * diagonal mu := by
-    calc C * U = (U * Uᵀ) * (C * U) := by rw [hU', Matrix.one_mul]
-      _ = U * (Uᵀ * C * U) := by simp only [Matrix.mul_assoc]
-      _ = U * diagonal mu := by rw [hdiag]
-  have hdot (a b : Fin n → ℝ) : (Uᵀ *ᵥ a) ⬝ᵥ (Uᵀ *ᵥ b) = a ⬝ᵥ b := by
-    rw [dotProduct_mulVec, vecMul_transpose, mulVec_mulVec, hU', one_mulVec]
-  have hle (i : Fin n) : mu i ≤ lam := by
-    have hcol : C *ᵥ (U *ᵥ Pi.single i 1) = mu i • (U *ᵥ Pi.single i 1) := by
-      rw [mulVec_mulVec, hCU, ← mulVec_mulVec, diagonal_mulVec_single, ← mulVec_smul]
-      congr 1
-      exact Pi.single_smul' i (mu i) (1 : ℝ)
-    apply hc.le (mu i) (U *ᵥ Pi.single i 1) ?_ hcol
-    intro hzero
-    have h := congrArg (fun w => Uᵀ *ᵥ w) hzero
-    rw [mulVec_mulVec, hU, one_mulVec, mulVec_zero] at h
-    have hi := congrFun h i
-    simp at hi
-  -- In the eigenbasis, `y = Uᵀ x`.
-  set y : Fin n → ℝ := Uᵀ *ᵥ x with hy
-  have hquad : x ⬝ᵥ C *ᵥ x = ∑ i, mu i * y i ^ 2 := by
-    rw [← hdot x (C *ᵥ x), mulVec_mulVec, hUC, ← mulVec_mulVec]
-    simp only [dotProduct, mulVec_diagonal, ← hy]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  have hnorm : x ⬝ᵥ x = ∑ i, y i ^ 2 := by
-    rw [← hdot x x, ← hy]
-    simp only [dotProduct, sq]
-  have hterm (i : Fin n) : 0 ≤ (lam - mu i) * y i ^ 2 :=
-    mul_nonneg (sub_nonneg.mpr (hle i)) (sq_nonneg _)
-  have hgap : lam * (x ⬝ᵥ x) - x ⬝ᵥ C *ᵥ x = ∑ i, (lam - mu i) * y i ^ 2 := by
-    rw [hquad, hnorm, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  refine ⟨by linarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => hterm i], fun heq => ?_⟩
-  have hzero : ∀ i, (lam - mu i) * y i ^ 2 = 0 := fun i =>
-    (Finset.sum_eq_zero_iff_of_nonneg fun j _ => hterm j).mp (by linarith) i (Finset.mem_univ i)
-  have hdy : diagonal mu *ᵥ y = lam • y := by
-    funext i
-    simp only [mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
-    rcases mul_eq_zero.mp (hzero i) with h | h
-    · rw [show mu i = lam by linarith]
-    · rw [pow_eq_zero_iff two_ne_zero |>.mp h, mul_zero, mul_zero]
-  have hxU : x = U *ᵥ y := by rw [hy, mulVec_mulVec, hU', one_mulVec]
-  rw [hxU, mulVec_mulVec, hCU, ← mulVec_mulVec, hdy, mulVec_smul]
+  -- `M = λ₁ I - C` is positive semidefinite: an eigenvalue `e` of `M` makes `λ₁ - e` an eigenvalue
+  -- of `C`, which is at most `λ₁`.
+  set M : Matrix (Fin n) (Fin n) ℝ := lam • 1 - C with hMdef
+  have hMx (y : Fin n → ℝ) : M *ᵥ y = lam • y - C *ᵥ y := by
+    rw [hMdef, sub_mulVec, smul_mulVec, one_mulVec]
+  have hMH : M.IsHermitian := (isHermitian_one.smul (IsSelfAdjoint.all lam)).sub hC.isHermitian
+  have hM : M.PosSemidef := by
+    rw [Matrix.IsHermitian.posSemidef_iff_eigenvalues_nonneg hMH, Pi.le_def]
+    intro i
+    have hu := hMH.mulVec_eigenvectorBasis i
+    have hu0 : ⇑(hMH.eigenvectorBasis i) ≠ 0 := fun h =>
+      hMH.eigenvectorBasis.orthonormal.ne_zero i (by simpa using congrArg (WithLp.toLp 2) h)
+    have hCu : C *ᵥ ⇑(hMH.eigenvectorBasis i) =
+        (lam - hMH.eigenvalues i) • ⇑(hMH.eigenvectorBasis i) := by
+      rw [hMx] at hu
+      rw [sub_smul, ← hu, sub_sub_cancel]
+    have := hc.le _ _ hu0 hCu
+    simp only [Pi.zero_apply]
+    linarith
+  have hq : x ⬝ᵥ M *ᵥ x = lam * (x ⬝ᵥ x) - x ⬝ᵥ C *ᵥ x := by
+    rw [hMx, dotProduct_sub, dotProduct_smul, smul_eq_mul]
+  have hnn : 0 ≤ x ⬝ᵥ M *ᵥ x := by simpa using hM.dotProduct_mulVec_nonneg x
+  refine ⟨by linarith, fun heq => ?_⟩
+  have h0 : M *ᵥ x = 0 := hM.dotProduct_mulVec_zero_iff.mp (by simp only [star_trivial]; linarith)
+  rw [hMx, sub_eq_zero] at h0
+  exact h0.symm
 
 -- For positive semidefinite `C` and a top unit eigenvector `c` for `λ₁`, the quadratic form of
 -- `J = C - λ₁ I - 2 λ₁ c cᵀ` is negative at every nonzero vector.
