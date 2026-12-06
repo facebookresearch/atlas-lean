@@ -1,6 +1,9 @@
 # Property Testing of Graphs and Boolean Functions
 
 - [Affinity testing and its Fourier formula](affinity-testing.md)
+- [Dense Graph Adjacency Oracle](dense-graph-adjacency-oracle.md)
+- [Dense Graph Edit Distance](dense-graph-edit-distance.md)
+- [Dense Graph Far](dense-graph-far.md)
 - [Property testing in the dense graph model](dense-graph-property-testing-model.md)
 - [Homomorphism testing over finite abelian groups and plurality correction](homomorphism-testing-over-finite-abelian-groups.md)
 - [The edge tester for monotonicity of Boolean functions](edge-tester-for-monotonicity.md)
