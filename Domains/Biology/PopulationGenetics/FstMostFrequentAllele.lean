@@ -60,7 +60,7 @@ With `S = ∑_k ∑_i p_{k,i}²`, `σ_i = ∑_k p_{k,i}` and `Q = ∑_i σ_i²`,
 total, `S ≤ K`, `S ≤ Q ≤ K S` and `Q ≤ σ₁ K`, so `Q < K²` when `σ₁ < K`.
 
 * The lower bound and its equality case come from `sq_sum_le_card_mul_sum_sq` and its equality
-  case `Finset.sq_sum_eq_card_mul_sum_sq_iff`, applied to the frequencies of each allele.
+  case `sq_sum_eq_card_mul_sum_sq_iff`, applied to the frequencies of each allele.
 * For `σ₁ < K`, `F_ST = 1` exactly when `S = K`, that is, when every row is fixed for some
   allele.
 * The greedy bounds `Finset.sum_sq_le_sq_mul_floor_add_fract_sq` and
@@ -77,13 +77,15 @@ total, `S ≤ K`, `S ≤ Q ≤ K S` and `Q ≤ σ₁ K`, so `Q < K²` when `σ�
 * `g` is continuous (`continuous_floor_add_fract_sq`). For `K ≥ 2`, the bound is
   `(K - 1) T / (K - T)` with `T = s² g(1/s)` on `(0, 1]`. On `[1, K)` it is
   `(K g(s) + (K - 1) g(K - s) - s²) / (K² - g(K - s) - s²)`, whose numerator is smaller than its
-  denominator by `2 K {s} (1 - {s})`.
+  denominator by `2 K {s} (1 - {s})`, by `floor_add_fract_sq_eq_sub` and
+  `floor_add_fract_sq_intCast_sub`. `floor_add_fract_sq_le_sq` and `floor_add_fract_sq_lt_sq`
+  give `T ≤ 1`, strictly for `s < 1`.
 
 ## References
 
 * N. Alcala and N. A. Rosenberg, *Mathematical constraints on `F_ST`: multiallelic markers in
-  arbitrarily many populations*, Phil. Trans. R. Soc. B 377 (2022) 20200414, Sections 2 and 3
-  and Appendix A.
+  arbitrarily many populations*, Phil. Trans. R. Soc. B 377 (2022) 20200414 (the published
+  version, read on PubMed Central, PMC9014193), Sections 2 and 3 and Appendix A.
 -/
 
 @[expose] public section
@@ -109,12 +111,12 @@ $$
 
 where the sums over alleles are series, a sum of a family that is not summable is read as $0$,
 the ratio is read as $0$ when $H_T = 0$, and $\frac1K$ is read as $0$ when $K = 0$. When the
-frequencies of each subpopulation are nonnegative and sum to $1$, $H_S$ and $H_T$ are the mean
-within-subpopulation and the total heterozygosity.
+frequencies of each subpopulation are nonnegative and sum to $1$, $H_S$ and $H_T$ are called the
+mean within-subpopulation and the total heterozygosity.
 
 Source: N. Alcala and N. A. Rosenberg, *Mathematical constraints on $F_{ST}$: multiallelic markers
-in arbitrarily many populations*, Phil. Trans. R. Soc. B 377 (2022) 20200414, Equation (1.1) in
-Section 1 and Equation (2.1) in Section 2. -/
+in arbitrarily many populations*, Phil. Trans. R. Soc. B 377 (2022) 20200414 (the published version,
+read on PubMed Central, PMC9014193), Equation (1.1) in Section 1 and Equation (2.1) in Section 2. -/
 noncomputable def fst (p : Fin K → α → ℝ) : ℝ :=
   ((1 / K) * ∑ k, ∑' i, p k i ^ 2 - ∑' i, (∑ k, p k i / K) ^ 2) /
     (1 - ∑' i, (∑ k, p k i / K) ^ 2)
@@ -138,9 +140,10 @@ $$
 with a ratio read as $0$ when its denominator is $0$.
 
 Source: N. Alcala and N. A. Rosenberg, *Mathematical constraints on $F_{ST}$: multiallelic markers
-in arbitrarily many populations*, Phil. Trans. R. Soc. B 377 (2022) 20200414, Equation (3.1) in
-Section 3(b), which gives the bound for $0 < s < K$, with $s$ the total $\sigma_1$ of the most
-frequent allele over the $K$ subpopulations. -/
+in arbitrarily many populations*, Phil. Trans. R. Soc. B 377 (2022) 20200414 (the published version,
+read on PubMed Central, PMC9014193), Equation (3.1) in Section 3(b), which gives the bound for
+$0 < s < K$, with $s$ the total $\sigma_1$ of the most frequent allele over the $K$
+subpopulations. -/
 noncomputable def fstUpperBound (K : ℕ) (s : ℝ) : ℝ :=
   if Int.fract s = 0 then 1
   else if s < 1 then
@@ -150,127 +153,63 @@ noncomputable def fstUpperBound (K : ℕ) (s : ℝ) : ℝ :=
     (K * (K - 1) - s ^ 2 + ⌊s⌋ - 2 * (K - 1) * Int.fract s + (2 * K - 1) * Int.fract s ^ 2) /
       (K * (K - 1) - s ^ 2 - ⌊s⌋ + 2 * s - Int.fract s ^ 2)
 
-/-! ### The greedy sum of squares `⌊x⌋ + {x}²` -/
-
--- `x ↦ ⌊x⌋ + {x}²`, which bounds the sum of squares of numbers in `[0, 1]` summing to `x ≥ 0`.
-private noncomputable def greedySq (x : ℝ) : ℝ := ⌊x⌋ + Int.fract x ^ 2
-
--- `⌊x⌋ + {x}² = x - {x} (1 - {x})`.
-private theorem greedySq_eq (x : ℝ) :
-    greedySq x = x - Int.fract x * (1 - Int.fract x) := by
-  have h := Int.floor_add_fract x
-  unfold greedySq
-  linear_combination h
-
-private theorem continuous_greedySq : Continuous greedySq := continuous_floor_add_fract_sq
-
-private theorem fract_mul_one_sub_nonneg (x : ℝ) : 0 ≤ Int.fract x * (1 - Int.fract x) :=
-  mul_nonneg (Int.fract_nonneg x) (sub_nonneg.2 (Int.fract_lt_one x).le)
-
--- For an integer `m`, `{m - x} (1 - {m - x}) = {x} (1 - {x})`.
-private theorem fract_int_sub_mul (m : ℤ) (x : ℝ) :
-    Int.fract ((m : ℝ) - x) * (1 - Int.fract ((m : ℝ) - x)) =
-      Int.fract x * (1 - Int.fract x) := by
-  rw [sub_eq_add_neg, Int.fract_intCast_add]
-  by_cases h : Int.fract x = 0
-  · rw [Int.fract_neg_eq_zero.2 h, h]
-  · rw [Int.fract_neg h]
-    ring
-
-private theorem greedySq_int_sub (m : ℤ) (x : ℝ) :
-    greedySq ((m : ℝ) - x) = m - x - Int.fract x * (1 - Int.fract x) := by
-  rw [greedySq_eq, fract_int_sub_mul]
-
-private theorem greedySq_le (x : ℝ) : greedySq x ≤ x := by
-  rw [greedySq_eq]
-  linarith [fract_mul_one_sub_nonneg x]
-
--- `⌊y⌋ + {y}² < y²` for `y > 1`.
-private theorem greedySq_lt_sq {y : ℝ} (hy : 1 < y) : greedySq y < y ^ 2 := by
-  have h := Int.floor_add_fract y
-  have hf0 := Int.fract_nonneg y
-  have hfl : (1 : ℝ) ≤ ⌊y⌋ := by
-    have : (1 : ℤ) ≤ ⌊y⌋ := Int.le_floor.2 (by exact_mod_cast hy.le)
-    exact_mod_cast this
-  have e : greedySq y = (⌊y⌋ : ℝ) + Int.fract y ^ 2 := rfl
-  rw [e]
-  generalize (⌊y⌋ : ℝ) = n at h hfl
-  generalize Int.fract y = f at h hf0
-  subst h
-  rcases eq_or_lt_of_le hfl with h1 | h1
-  · subst h1
-    nlinarith
-  · nlinarith
-
--- `⌊y⌋ + {y}² ≤ y²` for `y ≥ 0`.
-private theorem greedySq_le_sq {y : ℝ} (hy : 0 ≤ y) : greedySq y ≤ y ^ 2 := by
-  rcases lt_or_ge 1 y with h1 | h1
-  · exact (greedySq_lt_sq h1).le
-  · rcases eq_or_lt_of_le h1 with h | h
-    · subst h
-      norm_num [greedySq]
-    · have hfl : ⌊y⌋ = 0 := Int.floor_eq_iff.2 ⟨by simpa using hy, by simpa using h⟩
-      have hfr : Int.fract y = y := Int.fract_eq_self.2 ⟨hy, h⟩
-      simp [greedySq, hfl, hfr]
-
--- Cap `1`: finitely many numbers in `[0, 1]` have squared sum at most `greedySq` of their sum.
-private theorem sum_sq_le_greedySq_one {ι : Type*} {s : Finset ι} {x : ι → ℝ}
-    (hx : ∀ i ∈ s, x i ∈ Set.Icc 0 1) : ∑ i ∈ s, x i ^ 2 ≤ greedySq (∑ i ∈ s, x i) := by
-  simpa [greedySq] using Finset.sum_sq_le_sq_mul_floor_add_fract_sq one_pos hx
-
 /-! ### The two pieces of the bound -/
 
 -- The bound for `s ≤ 1`, with `T = s² (⌊1/s⌋ + {1/s}²)`.
 private noncomputable def boundLeft (K : ℕ) (s : ℝ) : ℝ :=
-  (K - 1) * (s ^ 2 * greedySq (1 / s)) / (K - s ^ 2 * greedySq (1 / s))
+  (K - 1) * (s ^ 2 * (⌊1 / s⌋ + Int.fract (1 / s) ^ 2)) /
+    (K - s ^ 2 * (⌊1 / s⌋ + Int.fract (1 / s) ^ 2))
 
 -- The bound for `s ≥ 1`.
 private noncomputable def boundRight (K : ℕ) (s : ℝ) : ℝ :=
-  (K * greedySq s + (K - 1) * greedySq (K - s) - s ^ 2) / (K ^ 2 - greedySq (K - s) - s ^ 2)
+  (K * (⌊s⌋ + Int.fract s ^ 2) + (K - 1) * (⌊(K : ℝ) - s⌋ + Int.fract ((K : ℝ) - s) ^ 2) - s ^ 2) /
+    (K ^ 2 - (⌊(K : ℝ) - s⌋ + Int.fract ((K : ℝ) - s) ^ 2) - s ^ 2)
 
 -- The bound's `T = 1 - s (J - 1) (2 - J s)`, `J = ⌈1/s⌉`, is `s² (⌊1/s⌋ + {1/s}²)` for
 -- `0 < s ≤ 1` (item 6 of `majorization_bounds_of_most_frequent_allele`).
 private theorem boundT_eq {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) :
-    1 - s * (⌈1 / s⌉ - 1) * (2 - ⌈1 / s⌉ * s) = s ^ 2 * greedySq (1 / s) := by
-  rw [← (HomozygosityMajorization.majorization_bounds_of_most_frequent_allele).2.2.2.2.2.1 s hs
-    hs1, greedySq]
+    1 - s * (⌈1 / s⌉ - 1) * (2 - ⌈1 / s⌉ * s) = s ^ 2 * (⌊1 / s⌋ + Int.fract (1 / s) ^ 2) := by
+  obtain ⟨-, -, -, -, -, hT, -⟩ :=
+    HomozygosityMajorization.majorization_bounds_of_most_frequent_allele
+  rw [← hT s hs hs1]
   ring
 
-private theorem sq_mul_greedySq_inv_le {s : ℝ} (hs : 0 < s) : s ^ 2 * greedySq (1 / s) ≤ 1 := by
-  have h := greedySq_le_sq (y := 1 / s) (by positivity)
-  calc s ^ 2 * greedySq (1 / s) ≤ s ^ 2 * (1 / s) ^ 2 :=
+private theorem sq_mul_floor_add_fract_sq_inv_le {s : ℝ} (hs : 0 < s) :
+    s ^ 2 * (⌊1 / s⌋ + Int.fract (1 / s) ^ 2) ≤ 1 := by
+  have h := floor_add_fract_sq_le_sq (y := 1 / s) (by positivity)
+  calc s ^ 2 * (⌊1 / s⌋ + Int.fract (1 / s) ^ 2) ≤ s ^ 2 * (1 / s) ^ 2 :=
         mul_le_mul_of_nonneg_left h (by positivity)
     _ = 1 := by field_simp
 
-private theorem sq_mul_greedySq_inv_lt {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
-    s ^ 2 * greedySq (1 / s) < 1 := by
-  have h := greedySq_lt_sq (y := 1 / s) (by rw [lt_div_iff₀ hs]; linarith)
-  calc s ^ 2 * greedySq (1 / s) < s ^ 2 * (1 / s) ^ 2 :=
+private theorem sq_mul_floor_add_fract_sq_inv_lt {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
+    s ^ 2 * (⌊1 / s⌋ + Int.fract (1 / s) ^ 2) < 1 := by
+  have h := floor_add_fract_sq_lt_sq (y := 1 / s) (by rw [lt_div_iff₀ hs]; linarith)
+  calc s ^ 2 * (⌊1 / s⌋ + Int.fract (1 / s) ^ 2) < s ^ 2 * (1 / s) ^ 2 :=
         mul_lt_mul_of_pos_left h (by positivity)
     _ = 1 := by field_simp
 
 -- For `K ≥ 1`, the denominator of the right piece is positive on `(0, K)`.
 private theorem boundRight_den_pos {K : ℕ} {s : ℝ} (hK : 1 ≤ K) (hs : 0 < s) (hsK : s < K) :
-    0 < (K : ℝ) ^ 2 - greedySq (K - s) - s ^ 2 := by
+    0 < (K : ℝ) ^ 2 - (⌊(K : ℝ) - s⌋ + Int.fract ((K : ℝ) - s) ^ 2) - s ^ 2 := by
   have hK' : (1 : ℝ) ≤ K := by exact_mod_cast hK
-  have h := greedySq_le ((K : ℝ) - s)
+  have h := floor_add_fract_sq_le_self ((K : ℝ) - s)
   nlinarith
 
 private theorem continuousOn_boundLeft {K : ℕ} (hK : 2 ≤ K) :
     ContinuousOn (boundLeft K) (Ioi 0) := by
   have hK' : (2 : ℝ) ≤ K := by exact_mod_cast hK
-  have hT : ContinuousOn (fun s : ℝ => s ^ 2 * greedySq (1 / s)) (Ioi 0) := by
-    refine (continuous_pow 2).continuousOn.mul (continuous_greedySq.comp_continuousOn ?_)
+  have hT : ContinuousOn (fun s : ℝ => s ^ 2 * (⌊1 / s⌋ + Int.fract (1 / s) ^ 2)) (Ioi 0) := by
+    refine (continuous_pow 2).continuousOn.mul (continuous_floor_add_fract_sq.comp_continuousOn ?_)
     exact (continuousOn_const.div continuousOn_id fun x hx => ne_of_gt hx)
   refine (continuousOn_const.mul hT).div (continuousOn_const.sub hT) fun s hs => ?_
-  have := sq_mul_greedySq_inv_le (s := s) hs
+  have := sq_mul_floor_add_fract_sq_inv_le (s := s) hs
   linarith
 
 private theorem continuousOn_boundRight {K : ℕ} (hK : 1 ≤ K) :
     ContinuousOn (boundRight K) (Ioo 0 K) := by
-  have hg : Continuous fun s : ℝ => greedySq (K - s) :=
-    continuous_greedySq.comp (continuous_const.sub continuous_id)
-  refine ((continuous_const.mul continuous_greedySq).add (continuous_const.mul hg) |>.sub
+  have hg : Continuous fun s : ℝ => (⌊(K : ℝ) - s⌋ + Int.fract ((K : ℝ) - s) ^ 2) :=
+    continuous_floor_add_fract_sq.comp (continuous_const.sub continuous_id)
+  refine ((continuous_const.mul continuous_floor_add_fract_sq).add (continuous_const.mul hg) |>.sub
     (continuous_pow 2)).continuousOn.div
     ((continuous_const.sub hg).sub (continuous_pow 2)).continuousOn fun s hs => ?_
   exact (boundRight_den_pos hK hs.1 hs.2).ne'
@@ -281,15 +220,15 @@ private theorem fstUpperBound_eq_if {K : ℕ} (hK : 2 ≤ K) {s : ℝ} (hs : 0 <
     fstUpperBound K s = if s ≤ 1 then boundLeft K s else boundRight K s := by
   have hK' : (2 : ℝ) ≤ K := by exact_mod_cast hK
   have hD := boundRight_den_pos (by omega) hs hsK
-  have hfr := greedySq_int_sub K s
-  have hgs := greedySq_eq s
+  have hfr := floor_add_fract_sq_intCast_sub K s
+  have hgs := floor_add_fract_sq_eq_sub s
   have hfl := Int.floor_add_fract s
   push_cast at hfr
   rcases lt_trichotomy s 1 with h1 | rfl | h1
   · have hfs : Int.fract s = s := Int.fract_eq_self.2 ⟨hs.le, h1⟩
     rw [fstUpperBound, ite_eq_right (by rw [hfs]; exact hs.ne'), ite_eq_left h1,
       ite_eq_left h1.le, boundLeft, boundT_eq hs h1.le]
-  · have hg1 : greedySq 1 = 1 := by norm_num [greedySq]
+  · have hg1 : (⌊(1 : ℝ)⌋ : ℝ) + Int.fract (1 : ℝ) ^ 2 = 1 := by norm_num
     rw [fstUpperBound, ite_eq_left (by simp), ite_eq_left le_rfl, boundLeft]
     simp only [one_pow, div_one, hg1, mul_one]
     have : (K : ℝ) - 1 ≠ 0 := by linarith
@@ -320,10 +259,10 @@ private theorem continuousOn_fstUpperBound {K : ℕ} (hK : 2 ≤ K) :
       rw [ite_eq_left le_rfl] at this
       have hK1 : (1 : ℝ) < K := hs.2
       have hD := boundRight_den_pos (by omega) one_pos hK1
-      have hK1' := greedySq_int_sub K 1
+      have hK1' := floor_add_fract_sq_intCast_sub K 1
       push_cast at hK1'
       rw [← this, h2, boundRight, eq_comm, div_eq_one_iff_eq hD.ne', hK1']
-      norm_num [greedySq]
+      norm_num
       ring
     · refine (continuousOn_boundLeft hK).mono fun s hs => hs.1.1
     · refine (continuousOn_boundRight (by omega)).mono fun s hs => hs.1
@@ -351,15 +290,15 @@ private theorem fstUpperBound_eq_one_iff {K : ℕ} (hK : 2 ≤ K) {s : ℝ} (hs 
       rw [fstUpperBound_eq_if hK hs hsK] at h
       split_ifs at h with h1
       · have hlt : s < 1 := lt_of_le_of_ne h1 fun h1' => hf (by rw [h1']; simp)
-        have hT := sq_mul_greedySq_inv_lt hs hlt
-        have hden : 0 < (K : ℝ) - s ^ 2 * greedySq (1 / s) := by linarith
+        have hT := sq_mul_floor_add_fract_sq_inv_lt hs hlt
+        have hden : 0 < (K : ℝ) - s ^ 2 * (⌊1 / s⌋ + Int.fract (1 / s) ^ 2) := by linarith
         rw [boundLeft, div_eq_one_iff_eq hden.ne'] at h
         nlinarith
       · have hD := boundRight_den_pos (by omega) hs hsK
         rw [boundRight, div_eq_one_iff_eq hD.ne'] at h
-        have hfr := greedySq_int_sub K s
+        have hfr := floor_add_fract_sq_intCast_sub K s
         push_cast at hfr
-        rw [hfr, greedySq_eq] at h
+        rw [hfr, floor_add_fract_sq_eq_sub] at h
         have hf0 : 0 < Int.fract s := lt_of_le_of_ne (Int.fract_nonneg s) (Ne.symm hf)
         have hf1 := Int.fract_lt_one s
         have : 0 < Int.fract s * (1 - Int.fract s) := mul_pos hf0 (by linarith)
@@ -395,11 +334,11 @@ private theorem card_mul_sum_sq_sub_nonneg (x : Fin K → ℝ) :
   simp only [Finset.card_univ, Fintype.card_fin] at h
   linarith
 
--- `K ∑ x² - (∑ x)² = 0` exactly when `x` is constant (`Finset.sq_sum_eq_card_mul_sum_sq_iff`).
+-- `K ∑ x² - (∑ x)² = 0` exactly when `x` is constant (`sq_sum_eq_card_mul_sum_sq_iff`).
 private theorem card_mul_sum_sq_sub_eq_zero_iff (x : Fin K → ℝ) :
     K * ∑ k, x k ^ 2 - (∑ k, x k) ^ 2 = 0 ↔ ∀ k l, x k = x l := by
   rw [sub_eq_zero, eq_comm]
-  simpa using Finset.sq_sum_eq_card_mul_sum_sq_iff Finset.univ x
+  simpa using sq_sum_eq_card_mul_sum_sq_iff Finset.univ x
 
 -- A nonnegative summable family has sum `0` exactly when it vanishes.
 private theorem tsum_eq_zero_iff_of_nonneg {ι : Type*} {f : ι → ℝ} (hf : Summable f)
@@ -654,8 +593,8 @@ private theorem fst_le_boundLeft {a : α} (hmax : ∀ i, ∑ k, p k i ≤ ∑ k,
   have hK' : (2 : ℝ) ≤ K := by exact_mod_cast hK
   have hσK : σ < K := by linarith
   have hX := poolSq_lt hp hrow hmax (by omega) hσK
-  set T := σ ^ 2 * greedySq (1 / σ) with hTdef
-  have hT1 : T ≤ 1 := sq_mul_greedySq_inv_le hσ0
+  set T := σ ^ 2 * (⌊1 / σ⌋ + Int.fract (1 / σ) ^ 2) with hTdef
+  have hT1 : T ≤ 1 := sq_mul_floor_add_fract_sq_inv_le hσ0
   -- Each row has squared sum at most `T`.
   have hrowT : ∀ k, ∑' i, p k i ^ 2 ≤ T := by
     intro k
@@ -684,27 +623,31 @@ private theorem fst_le_boundRight {a : α} (hmax : ∀ i, ∑ k, p k i ≤ ∑ k
   have hX := poolSq_lt hp hrow hmax (by omega) hσK
   set S₁ := ∑ k, p k a ^ 2 with hS₁def
   have hQ : σ ^ 2 - S₁ ≤ poolSq p - sumSq p := sq_sub_le_poolSq_sub_sumSq hp hrow a
-  have hS₁ : S₁ ≤ greedySq σ :=
-    sum_sq_le_greedySq_one (s := Finset.univ) (x := fun k => p k a) fun k _ =>
-      ⟨hp k a, le_one hp hrow k a⟩
+  have hS₁ : S₁ ≤ (⌊σ⌋ + Int.fract σ ^ 2) := by
+    have h := Finset.sum_sq_le_sq_mul_floor_add_fract_sq (s := Finset.univ)
+      (x := fun k => p k a) one_pos fun k _ => ⟨hp k a, le_one hp hrow k a⟩
+    rw [one_pow, one_mul, div_one] at h
+    exact h
   have hR1 : sumSq p - S₁ ≤ ∑ k, (1 - p k a) ^ 2 := by
     rw [sumSq, hS₁def, ← sum_sub_distrib]
     exact sum_le_sum fun k _ => by linarith [tsum_sq_row_le hp hrow k a]
-  have hR2 : ∑ k, (1 - p k a) ^ 2 ≤ greedySq (K - σ) := by
-    have h := sum_sq_le_greedySq_one (s := Finset.univ) (x := fun k => 1 - p k a)
+  have hR2 : ∑ k, (1 - p k a) ^ 2 ≤ (⌊(K : ℝ) - σ⌋ + Int.fract ((K : ℝ) - σ) ^ 2) := by
+    have h := Finset.sum_sq_le_sq_mul_floor_add_fract_sq (s := Finset.univ)
+      (x := fun k => 1 - p k a) one_pos
       fun k _ => ⟨by linarith [le_one hp hrow k a], by linarith [hp k a]⟩
     have hsum : ∑ k, (1 - p k a) = K - σ := by
       rw [sum_sub_distrib]
       simp [hσdef]
-    rwa [hsum] at h
+    rw [one_pow, one_mul, div_one, hsum] at h
+    exact h
   have hD := boundRight_den_pos (by omega) (by linarith) hσK
-  have hG1 := greedySq_eq σ
-  have hG2 := greedySq_int_sub K σ
+  have hG1 := floor_add_fract_sq_eq_sub σ
+  have hG2 := floor_add_fract_sq_intCast_sub K σ
   push_cast at hG2
   set h := Int.fract σ * (1 - Int.fract σ) with hhdef
-  have hh0 : 0 ≤ h := fract_mul_one_sub_nonneg σ
+  have hh0 : 0 ≤ h := Int.fract_mul_one_sub_fract_nonneg σ
   -- `D - 2h = (K - σ)(K + σ - 1) - h ≥ 0`, as `K - σ ≥ 1 - {σ}`.
-  have hD2h : 0 ≤ (K : ℝ) ^ 2 - greedySq (K - σ) - σ ^ 2 - 2 * h := by
+  have hD2h : 0 ≤ (K : ℝ) ^ 2 - (⌊(K : ℝ) - σ⌋ + Int.fract ((K : ℝ) - σ) ^ 2) - σ ^ 2 - 2 * h := by
     have hfl : (⌊σ⌋ : ℝ) + 1 ≤ K := by
       have : ⌊σ⌋ < (K : ℤ) := Int.floor_lt.2 (by exact_mod_cast hσK)
       exact_mod_cast this
@@ -785,10 +728,11 @@ The source's version: Alcala and Rosenberg state these results for a polymorphic
 $\sigma_i < K$ for every allele $i$, and number the alleles from most to least frequent.
 
 Source: N. Alcala and N. A. Rosenberg, *Mathematical constraints on $F_{ST}$: multiallelic markers
-in arbitrarily many populations*, Phil. Trans. R. Soc. B 377 (2022) 20200414: Section 3(a) for the
-lower bound; Equation (3.1) in Section 3(b), with Appendix A (Theorems A.1 and A.2), for the upper
-bound; the remark after Equation (3.1) and Section 3(c)(ii) for the continuity of the bound and its
-values $1$; and Theorem A.1 for the equality at integers. -/
+in arbitrarily many populations*, Phil. Trans. R. Soc. B 377 (2022) 20200414 (the published version,
+read on PubMed Central, PMC9014193): Section 2 for the setting of the source's version; Section
+3(a) for the lower bound; Equation (3.1) in Section 3(b), with Appendix A (Theorems A.1 and A.2),
+for the upper bound; the remark after Equation (3.1) and Section 3(c)(ii) for the continuity of the
+bound and its values $1$; and Theorem A.1 for the equality at integers. -/
 theorem fst_bounds_of_most_frequent_allele {K : ℕ} (hK : 2 ≤ K) {α : Type*}
     {p : Fin K → α → ℝ} (hp : ∀ k i, 0 ≤ p k i) (hrow : ∀ k, ∑' i, p k i = 1) {a : α}
     (hmax : ∀ i, ∑ k, p k i ≤ ∑ k, p k a) :

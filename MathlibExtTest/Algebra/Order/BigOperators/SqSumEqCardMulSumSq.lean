@@ -23,12 +23,12 @@ namespace MathlibExtTest.Algebra.Order.BigOperators.SqSumEqCardMulSumSq
 /-- A constant family attains equality. -/
 example : (∑ _i : Fin 3, (2 : ℝ)) ^ 2 =
     (Finset.univ : Finset (Fin 3)).card * ∑ _i : Fin 3, (2 : ℝ) ^ 2 :=
-  (Finset.sq_sum_eq_card_mul_sum_sq_iff _ _).2 fun _ _ _ _ => rfl
+  (sq_sum_eq_card_mul_sum_sq_iff _ _).2 fun _ _ _ _ => rfl
 
 /-- The family `(0, 1)` is not constant, so the bound is strict. -/
 example : (∑ i, ![(0 : ℝ), 1] i) ^ 2 ≠
     (Finset.univ : Finset (Fin 2)).card * ∑ i, ![(0 : ℝ), 1] i ^ 2 := by
-  rw [Ne, Finset.sq_sum_eq_card_mul_sum_sq_iff]
+  rw [Ne, sq_sum_eq_card_mul_sum_sq_iff]
   intro h
   have := h 0 (Finset.mem_univ _) 1 (Finset.mem_univ _)
   norm_num at this
@@ -36,7 +36,7 @@ example : (∑ i, ![(0 : ℝ), 1] i) ^ 2 ≠
 /-- `(1, 5, 1)` attains equality on `{0, 2}`, where it is constant. -/
 example : (∑ i ∈ ({0, 2} : Finset (Fin 3)), ![(1 : ℝ), 5, 1] i) ^ 2 =
     ({0, 2} : Finset (Fin 3)).card * ∑ i ∈ ({0, 2} : Finset (Fin 3)), ![(1 : ℝ), 5, 1] i ^ 2 := by
-  refine (Finset.sq_sum_eq_card_mul_sum_sq_iff _ _).2 fun i hi j hj => ?_
+  refine (sq_sum_eq_card_mul_sum_sq_iff _ _).2 fun i hi j hj => ?_
   simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
   rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> rfl
 

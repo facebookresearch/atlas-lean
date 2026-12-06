@@ -48,8 +48,9 @@ private theorem fstUpperBound_two_three_halves : fstUpperBound 2 (3 / 2) = 1 / 3
   have hfl : ⌊(3 / 2 : ℝ)⌋ = 1 := by norm_num [Int.floor_eq_iff]
   have hfr : Int.fract (3 / 2 : ℝ) = 1 / 2 := by
     rw [Int.fract, hfl]; norm_num
-  rw [(fst_bounds_of_most_frequent_allele le_rfl twoPops_nonneg twoPops_row
-    twoPops_max).2.2.2.2.1 (3 / 2) (by norm_num) (by norm_num) (by rw [hfr]; norm_num), hfl, hfr]
+  obtain ⟨-, -, -, -, hright, -⟩ :=
+    fst_bounds_of_most_frequent_allele le_rfl twoPops_nonneg twoPops_row twoPops_max
+  rw [hright (3 / 2) (by norm_num) (by norm_num) (by rw [hfr]; norm_num), hfl, hfr]
   norm_num
 
 -- The bound is attained.
@@ -58,8 +59,9 @@ example : fst twoPops = fstUpperBound 2 (∑ k, twoPops k 0) := by
 
 -- The theorem's bound at this array.
 example : fst twoPops ≤ 1 / 3 := by
-  have h := (fst_bounds_of_most_frequent_allele le_rfl twoPops_nonneg twoPops_row
-    twoPops_max).2.1 (by rw [twoPops_sum]; norm_num)
+  obtain ⟨-, hub, -⟩ :=
+    fst_bounds_of_most_frequent_allele le_rfl twoPops_nonneg twoPops_row twoPops_max
+  have h := hub (by rw [twoPops_sum]; norm_num)
   rwa [twoPops_sum, fstUpperBound_two_three_halves] at h
 
 /-! ### `0 < σ₁ < 1`: two subpopulations with private alleles
@@ -84,8 +86,9 @@ example : fst privatePops = 1 / 3 := by
 
 example : fstUpperBound 2 (1 / 2) = 1 / 3 := by
   have hc : ⌈(1 / (1 / 2) : ℝ)⌉ = 2 := by norm_num
-  rw [(fst_bounds_of_most_frequent_allele le_rfl privatePops_nonneg privatePops_row
-    privatePops_max).2.2.2.1 (1 / 2) (by norm_num) (by norm_num), hc]
+  obtain ⟨-, -, -, hleft, -⟩ :=
+    fst_bounds_of_most_frequent_allele le_rfl privatePops_nonneg privatePops_row privatePops_max
+  rw [hleft (1 / 2) (by norm_num) (by norm_num), hc]
   norm_num
 
 /-! ### Integer `σ₁`: three subpopulations, two of them fixed for allele `0`
@@ -104,9 +107,9 @@ private theorem fixedPops_max : ∀ i, ∑ k, fixedPops k i ≤ ∑ k, fixedPops
   intro i; fin_cases i <;> norm_num [fixedPops, Fin.sum_univ_three]
 
 example : fst fixedPops = 1 := by
-  have h := (fst_bounds_of_most_frequent_allele (by norm_num) fixedPops_nonneg fixedPops_row
-    fixedPops_max).2.2.2.2.2.2.2 2 (by norm_num) (by norm_num)
-    (by norm_num [fixedPops, Fin.sum_univ_three])
+  obtain ⟨-, -, -, -, -, -, -, heq⟩ :=
+    fst_bounds_of_most_frequent_allele (by norm_num) fixedPops_nonneg fixedPops_row fixedPops_max
+  have h := heq 2 (by norm_num) (by norm_num) (by norm_num [fixedPops, Fin.sum_univ_three])
   have hcard : (Finset.univ.filter fun k => fixedPops k 0 = 1).card = 2 := by
     rw [Finset.card_filter, Fin.sum_univ_three]
     norm_num [fixedPops]
@@ -124,8 +127,9 @@ example : fst mixedPops ≠ 1 := by
     intro k; rw [tsum_fintype]; fin_cases k <;> norm_num [mixedPops, Fin.sum_univ_three]
   have hmax : ∀ i, ∑ k, mixedPops k i ≤ ∑ k, mixedPops k 0 := by
     intro i; fin_cases i <;> norm_num [mixedPops, Fin.sum_univ_three]
-  rw [Ne, (fst_bounds_of_most_frequent_allele (by norm_num) hnn hrow hmax).2.2.2.2.2.2.2 2
-    (by norm_num) (by norm_num) (by norm_num [mixedPops, Fin.sum_univ_three])]
+  obtain ⟨-, -, -, -, -, -, -, heq⟩ :=
+    fst_bounds_of_most_frequent_allele (by norm_num) hnn hrow hmax
+  rw [Ne, heq 2 (by norm_num) (by norm_num) (by norm_num [mixedPops, Fin.sum_univ_three])]
   rintro ⟨-, h⟩
   obtain ⟨i, -, hi⟩ := h 2 (by norm_num [mixedPops])
   fin_cases i <;> norm_num [mixedPops] at hi
@@ -141,16 +145,19 @@ example : fst (fun (_ : Fin 3) (i : Fin 2) => if i = 0 then (2 / 3 : ℝ) else 1
   have hmax : ∀ i : Fin 2, ∑ _k : Fin 3, (if i = 0 then (2 / 3 : ℝ) else 1 / 3) ≤
       ∑ _k : Fin 3, (if (0 : Fin 2) = 0 then (2 / 3 : ℝ) else 1 / 3) := by
     intro i; fin_cases i <;> norm_num
-  exact ((fst_bounds_of_most_frequent_allele (by norm_num) hnn hrow hmax).1.2).2 fun _ _ => rfl
+  obtain ⟨⟨-, hzero⟩, -⟩ := fst_bounds_of_most_frequent_allele (by norm_num) hnn hrow hmax
+  exact hzero.2 fun _ _ => rfl
 
 -- The bound equals `1` at `s = 2` but not at `s = 5/2`, for `K = 3`.
 example : fstUpperBound 3 2 = 1 := by
-  simpa using (fst_bounds_of_most_frequent_allele (by norm_num) fixedPops_nonneg fixedPops_row
-    fixedPops_max).2.2.1 2
+  obtain ⟨-, -, hnat, -⟩ :=
+    fst_bounds_of_most_frequent_allele (by norm_num) fixedPops_nonneg fixedPops_row fixedPops_max
+  simpa using hnat 2
 
 example : fstUpperBound 3 (5 / 2) ≠ 1 := by
-  rw [Ne, (fst_bounds_of_most_frequent_allele (by norm_num) fixedPops_nonneg fixedPops_row
-    fixedPops_max).2.2.2.2.2.2.1 (5 / 2) ⟨by norm_num, by norm_num⟩]
+  obtain ⟨-, -, -, -, -, -, hone, -⟩ :=
+    fst_bounds_of_most_frequent_allele (by norm_num) fixedPops_nonneg fixedPops_row fixedPops_max
+  rw [Ne, hone (5 / 2) ⟨by norm_num, by norm_num⟩]
   rintro ⟨m, -, hm, h⟩
   have h2 : (2 : ℝ) < m := by linarith
   have h3 : (m : ℝ) < 3 := by exact_mod_cast hm
@@ -170,6 +177,7 @@ example : fst (fun (_ : Fin 2) (i : ℕ) => (1 / 2 : ℝ) ^ (i + 1)) = 0 := by
   have hmax : ∀ i : ℕ,
       ∑ _k : Fin 2, (1 / 2 : ℝ) ^ (i + 1) ≤ ∑ _k : Fin 2, (1 / 2 : ℝ) ^ (0 + 1) := fun i =>
     Finset.sum_le_sum fun _ _ => pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-  exact ((fst_bounds_of_most_frequent_allele le_rfl hnn hrow hmax).1.2).2 fun _ _ => rfl
+  obtain ⟨⟨-, hzero⟩, -⟩ := fst_bounds_of_most_frequent_allele le_rfl hnn hrow hmax
+  exact hzero.2 fun _ _ => rfl
 
 end DomainsTest.Biology.PopulationGenetics.FstMostFrequentAllele
