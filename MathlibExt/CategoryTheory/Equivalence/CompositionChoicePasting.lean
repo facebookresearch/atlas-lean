@@ -15,9 +15,9 @@ import Mathlib.CategoryTheory.Whiskering
 The source and target comparisons are specified actual natural isomorphisms.
 Naturality makes nested choice changes coherent under composition.
 
-The source compatibility names are retained for existing callers. The
-construction uses Mathlib's horizontal composition of natural Isos, and
-the component theorem retains the original source ordering by naturality.
+The construction is Mathlib's `NatIso.hcomp`, used directly by callers.
+These equations retain the specified component order and express its vertical
+composition law through the standard natural-transformation exchange theorem.
 -/
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -28,41 +28,27 @@ namespace CategoryTheory.CompositionChoicePasting
 variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
   {D : Type u₃} [Category.{v₃} D]
 
-/-- Paste the actual input comparison, then the actual target comparison. -/
-def paste {F F' : A ⥤ B} {G G' : B ⥤ D} (a : F ≅ F') (b : G ≅ G') :
-    F ⋙ G ≅ F' ⋙ G' := NatIso.hcomp a b
-
 /-- The component keeps the input map and target map in their specified order. -/
 theorem paste_hom_app {F F' : A ⥤ B} {G G' : B ⥤ D} (a : F ≅ F') (b : G ≅ G') (x : A) :
-    (paste a b).hom.app x = G.map (a.hom.app x) ≫ b.hom.app (F'.obj x) := by
-  change (NatIso.hcomp a b).hom.app x = _
+    (NatIso.hcomp a b).hom.app x = G.map (a.hom.app x) ≫ b.hom.app (F'.obj x) := by
   rw [NatIso.hcomp_hom, NatTrans.hcomp_app]
   exact (b.hom.naturality (a.hom.app x)).symm
 
 /-- Three actual inverse-choice comparisons compose coherently by ordinary naturality. -/
 theorem paste_trans {F0 F1 F2 : A ⥤ B} {G0 G1 G2 : B ⥤ D}
     (a : F0 ≅ F1) (a' : F1 ≅ F2) (b : G0 ≅ G1) (b' : G1 ≅ G2) :
-    paste a b ≪≫ paste a' b' = paste (a ≪≫ a') (b ≪≫ b') := by
+    NatIso.hcomp a b ≪≫ NatIso.hcomp a' b' = NatIso.hcomp (a ≪≫ a') (b ≪≫ b') := by
   apply Iso.ext
-  apply NatTrans.ext
-  funext x
-  simp only [paste_hom_app, Iso.trans_hom, NatTrans.comp_app, Functor.map_comp]
-  have h := b.hom.naturality (a'.hom.app x)
-  calc
-    (G0.map (a.hom.app x) ≫ b.hom.app (F1.obj x)) ≫
-        (G1.map (a'.hom.app x) ≫ b'.hom.app (F2.obj x)) =
-      G0.map (a.hom.app x) ≫ (b.hom.app (F1.obj x) ≫ G1.map (a'.hom.app x)) ≫ b'.hom.app (F2.obj x) := by
-        simp only [Category.assoc]
-    _ = G0.map (a.hom.app x) ≫ (G0.map (a'.hom.app x) ≫ b.hom.app (F2.obj x)) ≫ b'.hom.app (F2.obj x) :=
-      congrArg (fun k => G0.map (a.hom.app x) ≫ k ≫ b'.hom.app (F2.obj x)) h.symm
-    _ = _ := by simp only [Category.assoc]
+  simpa only [Iso.trans_hom, NatIso.hcomp_hom]
+    using (NatTrans.exchange a.hom a'.hom b.hom b'.hom).symm
 
 /-- Identity actual input and target comparisons paste to the original identity. -/
 theorem paste_refl (F : A ⥤ B) (G : B ⥤ D) :
-    paste (Iso.refl F) (Iso.refl G) = Iso.refl (F ⋙ G) := by
+    NatIso.hcomp (Iso.refl F) (Iso.refl G) = Iso.refl (F ⋙ G) := by
   apply Iso.ext
   apply NatTrans.ext
   funext x
-  simp only [paste_hom_app, Iso.refl_hom, NatTrans.id_app, Functor.map_id, Category.id_comp, Functor.comp_obj]
+  simp only [NatIso.hcomp_hom, NatTrans.hcomp_app, Iso.refl_hom, NatTrans.id_app,
+    Functor.map_id, Category.id_comp, Functor.comp_obj]
 
 end CategoryTheory.CompositionChoicePasting
