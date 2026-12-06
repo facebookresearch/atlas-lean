@@ -22,8 +22,9 @@ coefficients `d` and `g`, a real `x` with `d(x)² + 4 g(x) ≥ 0` and `g(x) ≠ 
 integer `n ≥ 1`, the binomial sum
 `∑ i ∈ range (n + 1), (-1) ^ (n + 1) C(n, i) (k + 1) ^ i (k - 1) ^ (n - i) g(x) ^ i Φ(n - 2 i)`
 equals `n ∫ y in -k..k, (y √(d(x)² + 4 g(x)) + d(x)) ^ (n - 1)`.
-The source (Díaz Noguera and coauthors, §2, (2.1)) takes nonzero `d, g ∈ ℚ[X]`; this version
-evaluates integer polynomials at a real point and also permits `d` to be the zero polynomial.
+The source (Díaz Noguera and coauthors, §2, (2.1)) takes nonzero `d, g ∈ ℚ[X]`; this
+version evaluates integer polynomials at a real point and also permits `d` to be the zero
+polynomial.
 
 Write `D = d(x)`, `G = g(x)` and `s = √(D² + 4 G)`. Since `G ≠ 0`, `Φ` is determined by
 `Φ 0 = 0`, `Φ 1 = 1` and the recurrence. If `s ≠ 0`, then `Φ m = (α ^ m - β ^ m) / s` with
