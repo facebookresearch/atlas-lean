@@ -19652,7 +19652,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/computer-systems/digital-computer-design/README.md"}], "id": "af_d0aabf6f9cd1a10376fce623"}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/computer-systems/digital-computer-design/accumulator-instruction-step.md"}], "id": "af_351541c2037980ab3d1cb29f", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/computer-systems/digital-computer-design/accumulator-trace.md"}], "id": "af_14ca50c6a9570fd83fe0bcb3", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/computer-systems/digital-computer-design/reset-enable-register.md"}], "id": "af_574ebd0e73c6b80a779f15d9", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/computer-systems/digital-computer-design/reset-enable-register.md"}], "id": "af_574ebd0e73c6b80a779f15d9", "object": [{"location": {"declaration": "ResetEnableRegister.exists_register"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/README.md"}], "id": "af_3bf3f90919e43a8ea79eb6f9"}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/computer-systems/os-resource-management/README.md"}], "id": "af_22d7be3ddd1118bdc570efa2"}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/computer-systems/os-resource-management/address-ok.md"}], "id": "af_a2500ecf315192d117be8f6d", "object": [{"location": {"declaration": "PopekGoldberg.AddressOk"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}

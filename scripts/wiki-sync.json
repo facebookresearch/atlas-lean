@@ -149675,6 +149675,7 @@
 "Representation.twistPeriods": "243c14204f8db175",
 "Representation.zpow_neg_one_tmul_mem_periods_cyclotomic": "1eba7f044f76a8db",
 "ResProof": "3d094d0354347132",
+"ResetEnableRegister.exists_register": "24c0a74a1a30fe08",
 "ResidualGaloisRep": "8ee1d0124f6680e7",
 "ResidualGaloisRep.IsAbsolutelyIrreducible": "a97046390886f782",
 "ResidualGaloisRep.IsIrreducible": "d6a9bb49999cf4ee",
