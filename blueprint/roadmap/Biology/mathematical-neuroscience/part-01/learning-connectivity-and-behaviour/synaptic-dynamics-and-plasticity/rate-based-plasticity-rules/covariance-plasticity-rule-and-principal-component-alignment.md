@@ -26,12 +26,10 @@ has the exact form of the averaged Oja flow for $C$. If $C$ has a simple strictl
 
 ## Depends on
 
-- [Linear Hebbian correlation plasticity and unbounded norm growth](hebbian-correlation-plasticity-and-unbounded-growth.md)
 - [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
 
 ## Proof depends on
 
-- [Linear Hebbian correlation plasticity and unbounded norm growth](hebbian-correlation-plasticity-and-unbounded-growth.md)
 - [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
 - [Convergence of the averaged Oja rule](../../../../convergence-of-oja-s-principal-component-rule/tendsto-oja.md)
 - [Exponential stability of the principal eigenvector](../../../../convergence-of-oja-s-principal-component-rule/exponentially-stable-oja.md)

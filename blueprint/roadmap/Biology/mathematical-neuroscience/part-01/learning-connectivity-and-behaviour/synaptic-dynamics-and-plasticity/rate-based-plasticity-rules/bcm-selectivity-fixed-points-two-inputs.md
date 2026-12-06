@@ -2,7 +2,7 @@
 
 For two orthonormal input patterns presented with positive probabilities, the adiabatic quadratic BCM dynamics has unstable zero and non-selective equilibria and two locally asymptotically stable maximally selective fixed points.
 
-**Theorem.** Consider the adiabatic quadratic BCM rule ($p = 2$, $v_0 > 0$, $\tau_w > 0$, $\theta_M = \mathbb{E}[v^2]/v_0$) driven by two orthonormal input vectors $u^{(1)}, u^{(2)} \in \mathbb{R}^2$ presented with probabilities $p_1, p_2 > 0$, $p_1 + p_2 = 1$. In response coordinates $v_k = w^\top u^{(k)}$ ($k = 1, 2$), the system reads
+**Theorem.** Consider the adiabatic quadratic BCM rule ($v_0 > 0$, $\tau_w > 0$, $\theta_M = \mathbb{E}[v^2]/v_0$) driven by two orthonormal input vectors $u^{(1)}, u^{(2)} \in \mathbb{R}^2$ presented with probabilities $p_1, p_2 > 0$, $p_1 + p_2 = 1$. In response coordinates $v_k = w^\top u^{(k)}$ ($k = 1, 2$), the system reads
 
 $$
 \tau_w \dot{v}_k = p_k v_k\bigl(v_k - \theta_M(v)\bigr), \qquad \theta_M(v) = \frac{p_1 v_1^2 + p_2 v_2^2}{v_0}.

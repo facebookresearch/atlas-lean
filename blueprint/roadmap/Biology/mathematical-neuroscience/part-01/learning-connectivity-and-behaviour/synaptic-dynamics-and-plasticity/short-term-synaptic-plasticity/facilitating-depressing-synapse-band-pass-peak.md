@@ -32,11 +32,11 @@ The quadratic numerator in $f$ has strictly negative leading and linear coeffici
 
 ## Depends on
 
-- [Steady-state efficacy of a Tsodyks–Markram synapse under periodic spiking](periodic-train-steady-state-depression-facilitation.md)
+- [Tsodyks–Markram model of short-term synaptic depression and facilitation](tsodyks-markram-synaptic-dynamics.md)
 
 ## Proof depends on
 
-- [Steady-state efficacy of a Tsodyks–Markram synapse under periodic spiking](periodic-train-steady-state-depression-facilitation.md)
+- [Tsodyks–Markram model of short-term synaptic depression and facilitation](tsodyks-markram-synaptic-dynamics.md)
 
 ## Sources
 

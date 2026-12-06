@@ -35,4 +35,4 @@ None.
 ## Sources
 
 - P. Dayan and L. F. Abbott, *Theoretical Neuroscience*, MIT Press, 2001, Ch. 8, §8.2, Eqs. (8.5)–(8.11). <https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/>
-- W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Ch. 19, §19.2. <https://doi.org/10.1017/CBO9781107447615>
+- W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Ch. 19, §19.3.2. <https://doi.org/10.1017/CBO9781107447615>

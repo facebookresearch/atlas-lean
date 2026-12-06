@@ -18,7 +18,7 @@ Because $\mathbb{E}[(w^\top u)^2] \ge 0$, the half-space $\theta_M > 0$ is forwa
 
 ## Depends on
 
-- [Linear Hebbian correlation plasticity and unbounded norm growth](hebbian-correlation-plasticity-and-unbounded-growth.md)
+None.
 
 ## Proof depends on
 

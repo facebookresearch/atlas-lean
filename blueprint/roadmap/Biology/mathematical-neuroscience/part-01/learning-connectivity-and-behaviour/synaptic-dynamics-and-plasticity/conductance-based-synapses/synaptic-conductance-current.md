@@ -24,8 +24,7 @@ $$
 
 ## Depends on
 
-- [Membrane time constant](../../../../nernst-potential-and-the-steady-state-cable-equa/time-constant.md)
-- [Hodgkin–Huxley membrane parameters](../../../../hodgkin-huxley-model/params.md)
+None.
 
 ## Proof depends on
 
