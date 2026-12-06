@@ -24855,6 +24855,7 @@
   "WantedExt/GameTheory/MeanFieldGameSystemWanted": {"to": "GameTheory/noncooperative-games", "title": "Mean field games"},
   "WantedExt/GameTheory/PenultsOfTakWanted": {"to": "GameTheory/combinatorial-games", "title": "Impartial placement games"},
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
+  "WantedExt/GameTheory/UncoveredSetWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "WantedExt/Geometry/AmbidextrousSofaWanted": {"to": "Geometry/discrete-geometry", "title": "Moving sofa problem"},
   "WantedExt/Geometry/ApollonianCirclePackingWanted": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Apollonian circle packings"},
   "WantedExt/Geometry/BentleyOttmannWanted": {"to": "ComputerScience/computational-geometry", "title": "Line segment intersection reporting"},
