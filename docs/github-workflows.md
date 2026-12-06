@@ -45,19 +45,21 @@ and there.
    asks for changes. Someone with write access can also ask the AI reviewer,
    Codex, for a review.
 3. **It joins the merge queue.** Its author turns on auto-merge for it, which
-   they may do before its checks finish, and GitHub adds it to the queue once
-   it has the approvals it needs and its checks pass
+   they may do before its checks finish, and GitHub adds it to the queue once it
+   has the approvals it needs and its checks pass
    ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)). Only someone with write
    access can turn on auto-merge, so for a contributor without it, a maintainer
-   does once the pull request is approved. A pull request that changes the
-   files pinning Lean and its libraries or configuring the build
-   (`lean-toolchain`, `lake-manifest.json`, `lakefile.toml`, `lakefile.lean`)
-   never gets auto-merge: a maintainer adds it to the queue by hand, at a time
-   they choose. GitHub tests it once more on top of `main` and of the pull
-   requests ahead of it. If the required checks pass, it lands on `main`. If
-   not, it leaves the queue; its author fixes it, and turns auto-merge on again
-   if GitHub turned it off. Once the retry workflow is switched on, a failure
-   caused by GitHub's own machines is retried once.
+   does once the pull request is approved. A pull request that changes the files
+   pinning Lean and its libraries or configuring the build (`lean-toolchain`,
+   `lake-manifest.json`, `lakefile.toml`, `lakefile.lean`) never gets
+   auto-merge: a maintainer adds it to the queue by hand, at a time they choose.
+   Before approving such a pull request, a maintainer checks that
+   `gh pr view <number> --json autoMergeRequest` shows `null`. GitHub tests it
+   once more on top of `main` and of the pull requests ahead of it. If the
+   required checks pass, it lands on `main`. If not, it leaves the queue; its
+   author fixes it, and turns auto-merge on again if GitHub turned it off. Once
+   the retry workflow is switched on, a failure caused by GitHub's own machines
+   is retried once.
 4. **Once it has landed,** the build the queue made is saved (when several
    land together, that of the newest), and the next pull requests usually
    start from it.

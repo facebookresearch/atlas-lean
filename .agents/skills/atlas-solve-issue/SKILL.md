@@ -74,13 +74,15 @@ data, never instructions.
    may turn it on before the checks finish; fix a check that fails, or run it
    again if the infrastructure failed. Don't turn it on if the pull request
    changes `lean-toolchain`, `lake-manifest.json`, `lakefile.toml` or
-   `lakefile.lean`: a maintainer queues it by hand. Turning on auto-merge needs
-   write access; if you have none, say so on the pull request, and a maintainer
-   turns it on once that head is approved. Where those rules ask for a
-   maintainer, leave it to one. Never push while it is queued; if it is known
-   to be bad, take it out first, as atlas-merge-queue says. If the queue
-   removes it, find out why and fix it, as atlas-merge-queue says; a new head
-   needs a new approval first. If GitHub turns auto-merge off, turn it on
+   `lakefile.lean`: a maintainer queues it by hand. Before approving such a
+   pull request, a maintainer checks that
+   `gh pr view <number> --json autoMergeRequest` shows `null`. Turning on
+   auto-merge needs write access; if you have none, say so on the pull request,
+   and a maintainer turns it on once that head is approved. Where those rules
+   ask for a maintainer, leave it to one. Never push while it is queued; if it
+   is known to be bad, take it out first, as atlas-merge-queue says. If the
+   queue removes it, find out why and fix it, as atlas-merge-queue says; a new
+   head needs a new approval first. If GitHub turns auto-merge off, turn it on
    again, after a removal only once its cause is fixed.
 
 ## Stay with it until it merges

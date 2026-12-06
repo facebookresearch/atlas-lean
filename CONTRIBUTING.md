@@ -577,17 +577,21 @@ on top of the current `main` and the PRs queued ahead of it, and adds it to
 
 The author of a PR, or an agent acting for the author, turns on auto-merge on
 that PR from its own account (`gh pr merge <number> --auto`), and GitHub adds
-the PR to the queue once it has the approvals it needs and its required checks
-pass. Auto-merge may be turned on before the checks finish, and it changes none
-of the rules in this file: a PR that must not merge yet carries a change
-request or stays a draft. GitHub lets only users with write access turn on
-auto-merge, so on a PR from a contributor without write access, a maintainer
-turns it on once the PR is approved.
+the PR to the queue once `main`'s rules are met: an approving review at its
+exact head, given after the last push, from a code owner where it changes
+code-owned paths, and its required checks passing. GitHub does not wait for
+Codex. Auto-merge may be turned on before the checks finish, and it changes none
+of the rules in this file: a PR that must not merge yet carries a change request
+or stays a draft. GitHub lets only users with write access turn on auto-merge,
+so on a PR from a contributor without write access, a maintainer turns it on
+once the PR is approved.
 
 Don't turn on auto-merge on a PR that changes `lean-toolchain`,
-`lake-manifest.json`, `lakefile.toml` or `lakefile.lean`: a maintainer queues
-it by hand, at a time they choose
-([Lean and Mathlib bumps](#lean-and-mathlib-bumps)).
+`lake-manifest.json`, `lakefile.toml` or `lakefile.lean`: a maintainer queues it
+by hand, at a time they choose
+([Lean and Mathlib bumps](#lean-and-mathlib-bumps)). Before approving such a PR,
+a maintainer checks that `gh pr view <number> --json autoMergeRequest` shows
+`null`.
 
 GitHub can turn auto-merge off on a PR, for example after a push from someone
 without write access, or when the PR leaves the queue. Its author then turns it
@@ -645,19 +649,19 @@ the maintainers have vetted for it, who authored and committed none of its
 commits and is on no side that did (a person and the agents acting for them
 count as one side), besides every other approval this file requires. A NOT READY
 from preflight whose only failure is Codex's missing verdict does not hold such
-a pull request back, and does not stop its author from turning on auto-merge as
-above; `--enqueue` still refuses it. A Codex change request still blocks, even
-where preflight reports only a missing verdict. One from an earlier head clears
-when the approval at the exact head says how each of its findings was addressed;
-it may then be dismissed with a note that lists them, and once dismissed it no
-longer blocks. A Codex change request at the exact head is never dismissed, and
-one dismissed there still blocks until the approval this paragraph requires, at
-a later head, says how each of its findings was addressed. A change to this
-paragraph or its pointers also needs a maintainer's own approval at its exact
-head, never an agent's: an approving review from a maintainer on no side that
-authored or committed to it, or, on a pull request from that maintainer's own
-account, a comment the maintainer posts in person that approves the head by its
-full commit SHA.
+a pull request back, and does not stop its author from turning on
+auto-merge as above; `--enqueue` still refuses it. A Codex change request
+still blocks, even where preflight reports only a
+missing verdict. One from an earlier head clears when the approval at the exact
+head says how each of its findings was addressed; it may then be dismissed with
+a note that lists them, and once dismissed it no longer blocks. A Codex change
+request at the exact head is never dismissed, and one dismissed there still
+blocks until the approval this paragraph requires, at a later head, says how
+each of its findings was addressed. A change to this paragraph or its pointers
+also needs a maintainer's own approval at its exact head, never an agent's: an
+approving review from a maintainer on no side that authored or committed to it,
+or, on a pull request from that maintainer's own account, a comment the
+maintainer posts in person that approves the head by its full commit SHA.
 
 To queue a stack of pull requests (its branches must be in this repository), use
 the merge box of the highest PR you want to merge, or `PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
@@ -779,9 +783,12 @@ and starts CI from an empty cache, so it follows its own routine, described in
 [docs/BUMPS.md](docs/BUMPS.md): one owner keeps the bump branch close to `main`
 with `scripts/bump/bump_branch.py` and warms CI's cache with `bump-cache.yml`
 right before it is queued, and a maintainer queues it by hand at the front of
-the queue at a quiet hour. If the queue removes your PR just after a bump, merge
-`main`, fix the PR on the new toolchain, and turn auto-merge on again if it is
-off.
+the queue at a quiet hour. After a bump, don't leave auto-merge on, or turn it
+on in bulk, for PRs whose CI ran on the old pins: run
+`gh pr merge <number> --disable-auto` until the PR has merged `main` and passed
+CI on the new pins, then turn it on again. If the queue removes your PR just
+after a bump, merge `main`, fix the PR on the new toolchain, and turn auto-merge
+on again if it is off.
 
 ## Contributor License Agreement ("CLA")
 In order to accept your pull request, we need you to submit a CLA. You only need

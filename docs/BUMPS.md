@@ -49,7 +49,9 @@ library takes about 45 minutes on 48 cores, and an incremental one after a
 merge of main a few minutes. A maintainer queues the bump by hand and decides
 when. Like every pull request that changes `lean-toolchain`,
 `lake-manifest.json`, `lakefile.toml` or `lakefile.lean`, it never gets
-auto-merge ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)).
+auto-merge ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)). Before approving
+such a pull request, a maintainer checks that
+`gh pr view <number> --json autoMergeRequest` shows `null`.
 
 ## Steps
 
@@ -230,13 +232,15 @@ auto-merge ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)).
    the bump pull request so they are easy to find.
 
    A pull request whose CI ran before the bump merged has not been tested on the
-   new toolchain. Merge main into it and wait for CI and Codex. Preflight
-   reports such a head as stale; run main's copy of it from a clean checkout of
-   main, as the
+   new toolchain. Don't leave auto-merge on, or turn it on in bulk, for such
+   pull requests: run `gh pr merge <number> --disable-auto` until the pull
+   request has merged main and passed CI on the new pins, then turn it on again.
+   Merge main into it and wait for CI and Codex. Preflight reports such a head
+   as stale; run main's copy of it from a clean checkout of main, as the
    [atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md) skill
-   shows, never the copy on the pull request's branch. Each such head that
-   fails in the queue makes every merge group behind it fail and rebuild until
-   the queue removes it.
+   shows, never the copy on the pull request's branch. Each such head that fails
+   in the queue makes every merge group behind it fail and rebuild until the
+   queue removes it.
 
 ## Contributors and agents
 
@@ -248,5 +252,7 @@ pull request that was queued behind the bump and fails is removed from the
 queue, not merged. Watch for that and fix it as in step 7. While the bump is
 queued, `scripts/queue/preflight.py` reports any other pull request whose CI
 has not run on the new pins as not ready. Once the bump has merged, merge main
-into your branch and wait for CI and Codex; auto-merge queues it once the new
-head is approved and its checks pass.
+into your branch and wait for CI and Codex. If its CI ran on the old pins, turn
+auto-merge off meanwhile (`gh pr merge <number> --disable-auto`) and turn it on
+again once it has passed CI on the new pins; auto-merge then queues it once the
+new head is approved.
