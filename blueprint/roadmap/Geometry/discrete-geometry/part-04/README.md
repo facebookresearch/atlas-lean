@@ -5,6 +5,7 @@
 - [Lines in three-dimensional Euclidean space](lines-in-three-dimensional-euclidean-space/README.md)
 - [Monochromatic rectangles of every area](monochromatic-rectangles-of-every-area/README.md)
 - [Obtuse angles among points in high dimension](obtuse-angles-among-points-in-high-dimension/README.md)
+- [Open competitors for continuous Turan bounds](open-competitors-for-continuous-turan-bounds/README.md)
 - [Growth of the number of ordinary lines](growth-of-the-number-of-ordinary-lines/README.md)
 - [Partitioning complete geometric graphs into plane trees](partitioning-complete-geometric-graphs-into-plan/README.md)
 - [Rich lines and the Szemerédi–Trotter bound](rich-lines-and-the-szemer-di-trotter-bound/README.md)
