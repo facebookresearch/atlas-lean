@@ -11,15 +11,13 @@ module
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Databases.NormalForms
-public import CSLibExt.Complexity.NPComplete.PrimeAttributeNameDefs
 
 /-!
 # ADDITIONAL KEY: definitions
 
 The definitions that the statements of `WantedExt.Complexity.NPComplete.AdditionalKeyWanted` use,
 moved here so that their proofs can import them. `IsKey` is stated as CSLibExt's
-`Cslib.Databases.IsSchemeKey`, and `attrs` and `deps` are those of
-`CSLibExt.Complexity.NPComplete.PrimeAttributeNameDefs`.
+`Cslib.Databases.IsSchemeKey`.
 
 INSTANCE: a set `A` of attribute names, a collection `F` of functional dependencies on `A`,
 a subset `R ⊆ A`, and a set `K` of keys for the relational scheme `⟨R, F⟩`.
@@ -64,7 +62,13 @@ namespace MetaMathlibExt.Complexity.NPComplete.AdditionalKey
 dependencies `F` as pairs of lists of names, the subset `R`, and the known keys `K`. -/
 abbrev AdditionalKeyInstance := ℕ × List (List ℕ × List ℕ) × List ℕ × List (List ℕ)
 
-open PrimeAttributeName (attrs deps)
+/-- The set of attribute names of `Fin n` listed in `l`. -/
+def attrs (n : ℕ) (l : List ℕ) : Finset (Fin n) :=
+  Finset.univ.filter fun a => (a : ℕ) ∈ l
+
+/-- The functional dependencies of the instance, as CSLibExt dependencies on `Fin n`. -/
+def deps (n : ℕ) (F : List (List ℕ × List ℕ)) : Finset (Cslib.Databases.FD (Fin n)) :=
+  (F.map fun p => (⟨attrs n p.1, attrs n p.2⟩ : Cslib.Databases.FD (Fin n))).toFinset
 
 /-- `R'` is a key for the relational scheme `⟨R, F⟩`: a subset of `R` with `(R', R) ∈ F*`, no
 proper subset of which has this property (`Cslib.Databases.IsSchemeKey F R R'`). -/
