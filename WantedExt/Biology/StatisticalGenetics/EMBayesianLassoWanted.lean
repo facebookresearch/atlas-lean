@@ -9,6 +9,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Distributions.GaussianConditioning
+public import MathlibExt.Probability.Statistics.GeneralizedLeastSquares
+public import MathlibExt.Probability.Statistics.MixedModelEquations
+public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Order.Filter.Extr
 
@@ -17,38 +20,35 @@ public import Mathlib.Order.Filter.Extr
 namespace WantedExt.Biology.StatisticalGenetics.EMBayesianLassoWanted
 
 open MeasureTheory ProbabilityTheory Matrix
+open MathlibExt.Probability.Statistics.GeneralizedLeastSquares
+open MathlibExt.Biology.StatisticalGenetics.MixedModel
 open scoped BigOperators
 
-/-- Observation covariance at the current residual and locus variances. -/
-def observationCovariance {n p : ℕ} {m : Fin p → ℕ}
-    (Z : (k : Fin p) → Matrix (Fin n) (Fin (m k)) ℝ)
-    (s : ℝ) (t : Fin p → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  (∑ k, t k • (Z k * (Z k)ᵀ)) + s • 1
-
-/-- Generalized least-squares fixed effects for a given observation covariance. -/
-noncomputable def fixedEffects {n q : ℕ} (X : Matrix (Fin n) (Fin q) ℝ)
-    (V : Matrix (Fin n) (Fin n) ℝ) (y : EuclideanSpace ℝ (Fin n)) :
-    EuclideanSpace ℝ (Fin q) :=
-  toEuclideanLin ((Xᵀ * V⁻¹ * X)⁻¹ * Xᵀ * V⁻¹) y
-
-/-- Conditional mean of a locus effect at the current fixed effects and variances. -/
+/-- `locusMean X Z β V t y = t Zᵀ V⁻¹ (y − X β)`. When `V` is the observation covariance
+`∑ₖ tₖ Zₖ Zₖᵀ + s I`, it is the conditional mean given `Y = y` of a locus effect with incidence
+matrix `Z` and prior `N(0, t I)`. -/
 noncomputable def locusMean {n q d : ℕ} (X : Matrix (Fin n) (Fin q) ℝ)
     (Z : Matrix (Fin n) (Fin d) ℝ) (β : EuclideanSpace ℝ (Fin q))
     (V : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin d) :=
   toEuclideanLin (t • (Zᵀ * V⁻¹)) (y - toEuclideanLin X β)
 
-/-- Conditional covariance of a locus effect. -/
+/-- `locusCovariance Z V t = t I − t² Zᵀ V⁻¹ Z`. When `V` is the observation covariance, it is
+the conditional covariance given `Y` of a locus effect with incidence matrix `Z` and prior
+`N(0, t I)`. -/
 noncomputable def locusCovariance {n d : ℕ} (Z : Matrix (Fin n) (Fin d) ℝ)
     (V : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   t • 1 - t ^ 2 • (Zᵀ * V⁻¹ * Z)
 
-/-- Conditional squared-effect moment, expressed through mean and covariance. -/
+/-- `squaredEffect a C = ∑ᵢ aᵢ² + tr C`, the second moment `E(γᵀγ)` of a random vector `γ` with
+mean `a` and covariance `C`. -/
 def squaredEffect {d : ℕ} (a : EuclideanSpace ℝ (Fin d))
     (C : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   (∑ i, (a i) ^ 2) + C.trace
 
-/-- The residual-variance update displayed in the EM-Bayesian LASSO algorithm. -/
+/-- The residual-variance update `σ̂² = (1/n) (y − Xβ)ᵀ [(y − Xβ) − ∑ₖ Zₖ aₖ]` of the
+EM-Bayesian LASSO algorithm, for observations `y`, fixed effects `β` and locus effect
+estimates `aₖ`. -/
 noncomputable def residualVariance {n q p : ℕ} {m : Fin p → ℕ}
     (X : Matrix (Fin n) (Fin q) ℝ)
     (Z : (k : Fin p) → Matrix (Fin n) (Fin (m k)) ℝ)
@@ -59,55 +59,62 @@ noncomputable def residualVariance {n q p : ℕ} {m : Fin p → ℕ}
     ((y - toEuclideanLin X β).ofLp ⬝ᵥ
       (y - toEuclideanLin X β - ∑ k, toEuclideanLin (Z k) (a k)).ofLp)
 
-/-- Loci retained after dropping exactly the zero estimated effect vectors. -/
-def retainedLoci {p : ℕ} {m : Fin p → ℕ}
-    (a : (k : Fin p) → EuclideanSpace ℝ (Fin (m k))) : Set (Fin p) :=
-  {k | a k ≠ 0}
-
-/-- Complete-data locus log-posterior, omitting the constant independent of `v`. -/
+/-- `−(d/2) log v − (∑ᵢ gᵢ²)/(2v) + logPrior v`: the complete-data log-posterior of the
+variance `v` of a `d`-dimensional locus effect `g` with prior `N(0, v I)` and log hyperprior
+density `logPrior`, up to a constant independent of `v`. -/
 noncomputable def locusLogPosterior {d : ℕ} (logPrior : ℝ → ℝ) (v : ℝ)
     (g : EuclideanSpace ℝ (Fin d)) : ℝ :=
   -(d : ℝ) / 2 * Real.log v - (∑ i, (g i) ^ 2) / (2 * v) + logPrior v
 
-/-- Positive locus-variance M-step maximizers for the chosen hyperprior and second moment.
-The set-valued update does not assume that an arbitrary hyperprior has a unique maximizer. -/
+/-- The maximizers `v > 0` on `(0, ∞)` of `w ↦ −(d/2) log w − S/(2w) + logPrior w`: the M-step
+for the variance of a `d`-dimensional locus effect with second moment `S` and log hyperprior
+density `logPrior`. The set may be empty or have several elements. -/
 noncomputable def varianceMaximizers (d : ℕ) (logPrior : ℝ → ℝ) (S : ℝ) : Set ℝ :=
   {v | 0 < v ∧ IsMaxOn
     (fun w => -(d : ℝ) / 2 * Real.log w - S / (2 * w) + logPrior w) (Set.Ioi 0) v}
 
-/-- One plug-in update: GLS fixed effects, residual variance, locus-variance maximizers,
-and retained loci, using the newly computed fixed effects in the E-step formulas. -/
+/-- One plug-in EM update at residual variance `s` and locus variances `tₖ`. With
+`V = ∑ₖ tₖ Zₖ Zₖᵀ + s I`, it returns the GLS fixed effects `b = (Xᵀ V⁻¹ X)⁻¹ Xᵀ V⁻¹ y`, the
+residual variance `(1/n) (y − Xb)ᵀ [(y − Xb) − ∑ₖ Zₖ aₖ]` with `aₖ = tₖ Zₖᵀ V⁻¹ (y − Xb)`, and
+for each locus the M-step maximizers for the second moment `∑ᵢ aₖᵢ² + tr Cₖ` with
+`Cₖ = tₖ I − tₖ² Zₖᵀ V⁻¹ Zₖ`. -/
 noncomputable def emUpdate {n q p : ℕ} {m : Fin p → ℕ}
     (X : Matrix (Fin n) (Fin q) ℝ)
     (Z : (k : Fin p) → Matrix (Fin n) (Fin (m k)) ℝ)
     (s : ℝ) (t : Fin p → ℝ) (logPrior : Fin p → ℝ → ℝ)
     (y : EuclideanSpace ℝ (Fin n)) :
-    EuclideanSpace ℝ (Fin q) × ℝ × ((k : Fin p) → Set ℝ) × Set (Fin p) :=
-  let V := observationCovariance Z s t
-  let b := fixedEffects X V y
+    EuclideanSpace ℝ (Fin q) × ℝ × ((k : Fin p) → Set ℝ) :=
+  let V := phenCov (Matrix.of fun i (j : Σ k, Fin (m k)) => Z j.1 i j.2)
+    (Matrix.blockDiagonal' fun k => t k • (1 : Matrix (Fin (m k)) (Fin (m k)) ℝ)) (s • 1)
+  let b := toEuclideanLin (glsMatrix X V) y
   let a := fun k => locusMean X (Z k) b V (t k) y
   let C := fun k => locusCovariance (Z k) V (t k)
   (b, residualVariance X Z b a y,
-    (fun k => varianceMaximizers (m k) (logPrior k) (squaredEffect (a k) (C k))),
-    retainedLoci a)
+    (fun k => varianceMaximizers (m k) (logPrior k) (squaredEffect (a k) (C k))))
 
 /-- **One EM-Bayesian LASSO step for the multi-locus mixed model.** Conditional on the
 current variance components, mutually independent Gaussian locus effects and independent
 Gaussian noise give observation covariance `V`, the GLS fixed-effect estimate, and the
-Gaussian posterior locus means, covariances and squared-effect moments. The displayed
-residual update uses these posterior means, and zero posterior mean vectors are dropped.
-Each locus-variance M-step maximizes the expected
-complete-data log-posterior, which depends on the posterior only through its second moment.
+Gaussian posterior locus means, covariances and squared-effect moments. Each locus-variance
+M-step maximizes the expected complete-data log-posterior, which depends on the posterior only
+through its second moment.
 
-The hyperprior is supplied by a measurable finite log-density on positive variances, whose
-exponential integrates to one. This leaves its lasso-inducing choice explicit rather than
-asserting a universal closed-form update. `varianceMaximizers` specifies the M-step whenever
-such a positive maximizer is chosen. Finite positive observation and locus dimensions,
-positive current variances, and nonsingular covariance and GLS normal matrices are the
-regularity conditions for these inverse formulas. Conditional-law and moment identities
-hold almost everywhere in the observation law. They use a fixed current `β`; `emUpdate`
-records the algorithm's plug-in use of the GLS estimate in these formulas.
-Gaussian conditioning is provided by `MetaMathlibExt.condDistrib_multivariateGaussian`.
+Each `logPrior k` is the log of a hyperprior density on positive variances; it need not be
+normalizable (for example Jeffreys' `-Real.log v`). This leaves its lasso-inducing choice
+explicit rather than asserting a universal closed-form update. `varianceMaximizers` specifies
+the M-step whenever such a positive maximizer is chosen. Finite positive observation and locus
+dimensions, positive current variances, and a nonsingular GLS normal matrix are the regularity
+conditions for these formulas. Conditional-law and moment identities hold almost everywhere in
+the observation law. They use a fixed current `β`; `emUpdate` records the algorithm's plug-in
+use of the GLS estimate in these formulas.
+
+`V` is `phenCov Z' G (s • 1)` for the incidence matrices `Zₖ` side by side as `Z'` and the
+block-diagonal `G = diag(tₖ I)`, and the fixed effects are `glsMatrix X V`. For this stacked
+model the marginal law is
+`MathlibExt.Biology.StatisticalGenetics.MixedModel.map_mixedModel_response`, and the
+conditional law of `γₖ` is the `k`-th block of
+`MathlibExt.Biology.StatisticalGenetics.MixedModel.condDistrib_mixedModel`; Gaussian conditioning
+is `MetaMathlibExt.condDistrib_multivariateGaussian`.
 
 Sources: C. L. Tamba, Y. L. Ni and Y. M. Zhang, "Iterative sure independence screening
 EM-Bayesian LASSO algorithm for multi-locus genome-wide association studies", PLoS
@@ -129,11 +136,11 @@ public theorem_wanted em_step {Ω : Type*} [MeasurableSpace Ω]
     (hnoise : IndepFun (fun ω => fun k => γ k ω) ε P)
     (hγlaw : ∀ k, P.map (γ k) = multivariateGaussian 0 (t k • 1))
     (hεlaw : P.map ε = multivariateGaussian 0 (s • 1))
-    (hprior : ∀ k, Measurable (logPrior k))
-    (hpriorMass : ∀ k, ∫ v in Set.Ioi (0 : ℝ), Real.exp (logPrior k v) = 1)
-    (hV : IsUnit (observationCovariance Z s t).det)
-    (hX : IsUnit (Xᵀ * (observationCovariance Z s t)⁻¹ * X).det) :
-    let V := observationCovariance Z s t
+    (hX : IsUnit (Xᵀ * (phenCov (Matrix.of fun i (j : Σ k, Fin (m k)) => Z j.1 i j.2)
+      (Matrix.blockDiagonal' fun k => t k • (1 : Matrix (Fin (m k)) (Fin (m k)) ℝ))
+      (s • 1))⁻¹ * X).det) :
+    let V := phenCov (Matrix.of fun i (j : Σ k, Fin (m k)) => Z j.1 i j.2)
+      (Matrix.blockDiagonal' fun k => t k • (1 : Matrix (Fin (m k)) (Fin (m k)) ℝ)) (s • 1)
     let Y : Ω → EuclideanSpace ℝ (Fin n) :=
       fun ω => toEuclideanLin X β + (∑ k, toEuclideanLin (Z k) (γ k ω)) + ε ω
     let a := fun k y => locusMean X (Z k) β V (t k) y
@@ -142,9 +149,9 @@ public theorem_wanted em_step {Ω : Type*} [MeasurableSpace Ω]
       (∀ y, IsMinOn
         (fun b => (y - toEuclideanLin X b).ofLp ⬝ᵥ
           V⁻¹ *ᵥ (y - toEuclideanLin X b).ofLp)
-        Set.univ (fixedEffects X V y)) ∧
+        Set.univ (toEuclideanLin (glsMatrix X V) y)) ∧
       (∀ᵐ y ∂P.map Y,
-        (∀ k,
+        ∀ k,
           let ν := condDistrib (γ k) Y P y
           ν = multivariateGaussian (a k y) (C k) ∧
             (∫ g, g ∂ν) = a k y ∧
@@ -158,13 +165,6 @@ public theorem_wanted em_step {Ω : Type*} [MeasurableSpace Ω]
                 (squaredEffect (a k y) (C k)) ↔
               0 < v ∧ IsMaxOn
                 (fun w => ∫ g, locusLogPosterior (logPrior k) w g ∂ν)
-                (Set.Ioi 0) v)) ∧
-        residualVariance X Z β (fun k => a k y) y =
-          (1 / (n : ℝ)) *
-            ((y - toEuclideanLin X β).ofLp ⬝ᵥ
-              (y - toEuclideanLin X β - ∑ k, toEuclideanLin (Z k)
-                (∫ g, g ∂condDistrib (γ k) Y P y)).ofLp) ∧
-        (∀ k, k ∈ retainedLoci (fun j => a j y) ↔
-          (∫ g, g ∂condDistrib (γ k) Y P y) ≠ 0))
+                (Set.Ioi 0) v))
 
 end WantedExt.Biology.StatisticalGenetics.EMBayesianLassoWanted
