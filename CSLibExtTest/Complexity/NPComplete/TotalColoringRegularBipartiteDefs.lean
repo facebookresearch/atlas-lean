@@ -94,6 +94,22 @@ example : ¬ WellFormed 2 triangle := by
 example : ¬ WellFormed 1 ((2, [(0, 1)], 3) : TotalColoringInstance) := fun h =>
   absurd h.2.1 (by decide)
 
+open Classical in
+/-- One vertex is nonempty and bipartite with the right number of colors for `k = 1`, but its
+degree is `0`, not `1`: the regularity clause alone rejects it. -/
+example : TotalColoring.WellFormed ((1, [], 2) : TotalColoringInstance) ∧
+    (Graph ((1, [], 2) : TotalColoringInstance)).IsBipartite ∧
+    ¬ WellFormed 1 ((1, [], 2) : TotalColoringInstance) := by
+  have hbot : ∀ u v : Fin 1, ¬ (Graph ((1, [], 2) : TotalColoringInstance)).Adj u v := by
+    simp [Graph, Cslib.Complexity.Karp.edgeGraph]
+  refine ⟨by unfold TotalColoring.WellFormed; decide,
+    (Graph ((1, [], 2) : TotalColoringInstance)).colorable_of_fintype.mono (by simp), ?_⟩
+  rintro ⟨-, -, -, h, -⟩
+  have hd := h 0
+  rw [← SimpleGraph.card_neighborFinset_eq_degree] at hd
+  obtain ⟨w, hw⟩ := Finset.card_eq_one.1 hd
+  exact hbot 0 w ((SimpleGraph.mem_neighborFinset _ _ _).1 (hw ▸ Finset.mem_singleton_self w))
+
 /-- A lone continuation bit decodes to no instance and is rejected. -/
 example : totalColoringRegularBipartiteDec 3 [true] = false := by
   have h : bitDecode (α := TotalColoringInstance) [true] = none := rfl

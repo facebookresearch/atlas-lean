@@ -87,6 +87,27 @@ example : WellFormed 3 k4 ∧ threeColorabilityRegularHamiltonianDec 3 (bitEncod
 example : ¬ WellFormed 2 ((3, [(0, 1), (1, 2), (0, 2)], 4) : GraphColoringInstance) := fun h =>
   absurd h.2.1 (by decide)
 
+open Classical in
+/-- Two isolated vertices are 0-regular and 3-colorable with a simple edge list, but no
+Hamiltonian cycle can visit both: the Hamiltonicity clause alone rejects them. -/
+example : GraphColoring.WellFormed ((2, [], 3) : GraphColoringInstance) ∧
+    (Graph ((2, [], 3) : GraphColoringInstance)).IsRegularOfDegree 0 ∧
+    GraphColoringFeasible ((2, [], 3) : GraphColoringInstance) ∧
+    ¬ WellFormed 0 ((2, [], 3) : GraphColoringInstance) := by
+  have hbot : ∀ u v : Fin 2, ¬ (Graph ((2, [], 3) : GraphColoringInstance)).Adj u v := by
+    simp [Graph, Cslib.Complexity.Karp.edgeGraph]
+  refine ⟨by unfold GraphColoring.WellFormed; decide, fun v => ?_,
+    (Graph ((2, [], 3) : GraphColoringInstance)).colorable_of_fintype.mono (by simp), ?_⟩
+  · rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_zero,
+      Finset.eq_empty_iff_forall_notMem]
+    intro w hw
+    exact hbot v w ((SimpleGraph.mem_neighborFinset _ _ _).1 hw)
+  · rintro ⟨-, -, -, h⟩
+    obtain ⟨a, p, hp⟩ := h (by simp)
+    cases p with
+    | nil => exact SimpleGraph.Walk.not_isCycle_nil hp.isCycle
+    | cons h _ => exact hbot _ _ h
+
 /-- A lone continuation bit decodes to no instance and is rejected. -/
 example : threeColorabilityRegularHamiltonianDec 4 [true] = false := by
   have h : bitDecode (α := GraphColoringInstance) [true] = none := rfl
