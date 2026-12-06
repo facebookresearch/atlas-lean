@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridR2Odd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9e10f4fc7b4732b9068f407e2ca771d341384abe9f63cf5655bf58368e985ee3", "rationale": "Moved squareGrid_r2_odd from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean to MathlibExt/Combinatorics/Enumerative/SquareGridR2Odd.lean when the wanted statement was proved, with the same name and statement. Also: Reuse the restriction equivalence moved to GridCylinderTorusTilings as fixedTilingsEquiv, and cite the published half-turn formula. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
