@@ -14,13 +14,13 @@ $$\hat N_e = \frac{T}{\bar f_T}.$$
 
 **Age of a segment from its length.** If the TMRCA of a randomly chosen IBD segment is $g$ generations, its genetic length $l$ (in Morgans) is exponential with rate $2g$, with likelihood $L(g) = 2g\,e^{-2lg}$; since $L'(g) = 2e^{-2lg}(1-2lg)$, the maximum-likelihood age is $\hat g = 1/(2l)$.
 
-## Depends on
-
-- [Holding times of Kingman's coalescent](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
-
 ## Expansion
 
 The unbiasedness follows by linearity of expectation over sites. Inverting $P(t \le T) \approx T/N_e$ with the empirical fraction gives $\hat N_e$, a single size averaged over the last $T$ generations rather than a fitted size history. The length law reflects the $2g$ meioses separating the two haplotypes through the common ancestor, each placing crossovers as a Poisson process of rate one per Morgan; coalescent-HMM decoding of the segment (averaging posterior TMRCA estimates along it) gives an alternative age estimate.
+
+Statement prerequisites:
+
+- [Holding times of Kingman's coalescent](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 
 ## Sources
 
