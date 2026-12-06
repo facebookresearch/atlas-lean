@@ -341,7 +341,9 @@ earns `∑ k, v (σ k) * q (σ k) * ∏_{j < k} (1 - q (σ j))`. No descending h
 `k`-th buyer is reached when all earlier buyers refuse, with probability `∏_{j < k} (1 - q (σ j))`,
 and accepts with probability `q (σ k)`.
 
-The source computes this sum for the descending order in the proof of Lemma 1.
+Jin, Lu, Tang and Xiao compute this sum for independent triangular buyers with positive finite
+tops in descending order and top masses `0 < qᵢ ≤ 1`. The formula here also applies to unsorted
+orders and to a point mass at zero.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
 arXiv:1804.00480v2 (2020), §2.2, the proof of Lemma 1 in Appendix B; *SIAM J. Comput.* 49(5) (2020).
@@ -376,14 +378,19 @@ theorem sequentialPostedPriceRevenue_finiteTriangular {n : ℕ} (ν : Fin n → 
 /-- **Revenue of posting the tops in index order.** For independent buyers with
 `IsFiniteTriangularLawWith (ν i) (v i) (q i)`, posting `v i` to the buyers in index order (the
 identity permutation `1`) earns `∑ i, v i * q i * ∏_{j < i} (1 - q j)`, with no ordering assumption
-on `v`. When `v` is nonincreasing this is the sum in Lemma 1. -/
+on `v`. Jin, Lu, Tang and Xiao compute this sum for independent triangular buyers with positive
+finite tops in descending order and top masses `0 < qᵢ ≤ 1`; those restrictions are not needed
+for the index-order identity here.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, arXiv:1804.00480v2, §2.2, Lemma 1, proved in
+Appendix B. -/
 theorem sequentialPostedPriceRevenue_finiteTriangular_one {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i)) :
     sequentialPostedPriceRevenue ν 1 v =
       ∑ i : Fin n, v i * q i * ∏ j ∈ Finset.univ.filter (· < i), (1 - q j) := by
   simpa using sequentialPostedPriceRevenue_finiteTriangular ν h 1
 
-/-! ### J Lemma 1: optimal revenue on independent finite triangular laws equals descending SPM -/
+/-! ### Optimal revenue from posting finite tops in descending order -/
 
 /-- **One bidder’s top value times its interim allocation, weighted by the top mass.**
 Let every `ν j` be a probability law, and let
@@ -571,9 +578,9 @@ independent buyers with `IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triang
 or a point mass at `v i ≥ 0`, with top value `v i` and top mass `q i`) and an order `σ` with `v ∘ σ`
 nonincreasing (ties allowed), the set of expected total payments `∫ t, ∑ i, x t i ∂(Measure.pi ν)`
 of mechanisms with `IsSupportAdmissible ν S p x` for some `S` has greatest element
-`sequentialPostedPriceRevenue ν σ v`, which equals
-`∑ k, v (σ k) * q (σ k) * ∏_{j < k} (1 - q (σ j))`. It is attained by `sequentialPostedPrice σ v`,
-which is support-admissible on the carrier `[0, ∞)`.
+`sequentialPostedPriceRevenue ν σ v`. Its sum formula follows from
+`sequentialPostedPriceRevenue_finiteTriangular`. The posted-top mechanism is a witness on the
+carrier `[0, ∞)` by `sequentialPostedPrice_isSupportAdmissible`.
 
 For independent triangular buyers with positive finite tops in descending order and top masses
 `0 < qᵢ ≤ 1`, Jin, Lu, Tang and Xiao show that posting each top attains Myerson's revenue
@@ -600,8 +607,9 @@ independent buyers with `IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triang
 or a point mass at `v i ≥ 0`, with top value `v i` and top mass `q i`) and an order `σ` with `v ∘ σ`
 nonincreasing (ties allowed), the set of expected total payments `∫ t, ∑ i, x t i ∂(Measure.pi ν)`
 of mechanisms with `IsBayesianAdmissible ν p x` has greatest element
-`sequentialPostedPriceRevenue ν σ v`, which equals
-`∑ k, v (σ k) * q (σ k) * ∏_{j < k} (1 - q (σ j))`. It is attained by `sequentialPostedPrice σ v`.
+`sequentialPostedPriceRevenue ν σ v`. Its sum formula follows from
+`sequentialPostedPriceRevenue_finiteTriangular`. The posted-top mechanism is an admissible
+witness by `sequentialPostedPrice_isBayesianAdmissible`.
 
 For independent triangular buyers with positive finite tops in descending order and top masses
 `0 < qᵢ ≤ 1`, Jin, Lu, Tang and Xiao show that posting each top attains Myerson's revenue
