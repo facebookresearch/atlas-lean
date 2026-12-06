@@ -2461,6 +2461,7 @@
   "CSLibExt/Algorithms/Lean/Approximation/ExtensionComplexity": {"to": "ComputerScience/approximation-algorithms", "title": "Extended Formulations and Extension Complexity"},
   "CSLibExt/Algorithms/Lean/Approximation/HypergraphThresholdVertexCover": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Optical map assembly reconciliation"},
   "CSLibExt/Algorithms/Lean/Approximation/ListScheduling": {"to": "ComputerScience/approximation-algorithms", "title": "List scheduling on identical machines"},
+  "CSLibExt/Algorithms/Lean/Approximation/ListSchedulingTicks": {"to": "ComputerScience/approximation-algorithms", "title": "List scheduling on identical machines"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxNTimesCoverage": {"to": "ComputerScience/approximation-algorithms", "title": "Maximum n-times coverage"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxSatRounding": {"to": "ComputerScience/approximation-algorithms", "title": "Randomized rounding for MAX-SAT"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxTwoSatRelaxation": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
