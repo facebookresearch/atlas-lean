@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.SimpleGraph.MatrixTree
 public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Order.Bounds.Defs
+public import Mathlib.Topology.Instances.NNReal.Lemmas
 
 /-!
 # Fractional spanning-tree packings and their packing number
@@ -24,30 +25,18 @@ namespace MathlibExt.Combinatorics.SimpleGraph.FractionalSpanningTreePackingsWan
 open MatrixTreeWanted
 open scoped NNReal
 
-/-- A fractional spanning-tree packing assigns nonnegative real weights to spanning trees,
-with total weight through each undirected edge at most that edge's capacity. -/
-noncomputable def IsTreePacking {V : Type*} [Fintype V] (G : _root_.SimpleGraph V)
-    (w : G.edgeSet → ℝ≥0) (y : {T : G.Subgraph // IsSpanningTree T} → ℝ≥0) : Prop := by
-  classical
-  letI := Fintype.ofFinite {T : G.Subgraph // IsSpanningTree T}
-  exact ∀ e : G.edgeSet, (∑ T, if e.val ∈ T.val.edgeSet then y T else 0) ≤ w e
-
-/-- The value of a fractional spanning-tree packing is the sum of its tree weights. -/
-noncomputable def treePackingValue {V : Type*} [Fintype V] (G : _root_.SimpleGraph V)
-    (y : {T : G.Subgraph // IsSpanningTree T} → ℝ≥0) : ℝ≥0 := by
-  classical
-  letI := Fintype.ofFinite {T : G.Subgraph // IsSpanningTree T}
-  exact ∑ T, y T
-
+open Classical in
 /-- **Fractional spanning-tree packing number.** For a finite connected undirected simple
 graph with at least two vertices and positive edge capacities, the packing number `τ(G)` is
-the maximum value of a fractional spanning-tree packing. It is a finite nonnegative real
-number, attained by a feasible packing, and bounds the value of every feasible packing.
+the maximum value of a fractional spanning-tree packing: an assignment of nonnegative weights
+`y T` to the spanning trees `T` of `G` such that, for every edge `e`, the weights of the trees
+containing `e` sum to at most the capacity `w e`; its value is `∑ T, y T`. The packing number is
+a finite nonnegative real number, attained by a feasible packing, and bounds the value of every
+feasible packing.
 
 Finiteness of the vertex set is explicit, as in the finite-graph setting of the sources;
 the simple-graph scope follows the spanning-tree prerequisite. Capacities are indexed by
-undirected edges. `IsTreePacking` specifies the capacity constraints and `treePackingValue`
-the sum of the nonnegative tree weights.
+undirected edges. The spanning trees form a finite type, so both sums are finite.
 
 Sources: David R. Karger, "Minimum Cuts in Near-Linear Time", Journal of the ACM (2000),
 arXiv:cs/9812007; Crispin St. J. A. Nash-Williams, "Edge-Disjoint Spanning Trees of Finite
@@ -59,7 +48,8 @@ def_wanted treePackingNumber {V : Type*} [Fintype V] (G : _root_.SimpleGraph V)
     (hw : ∀ e, 0 < w e) :
     {τ : ℝ≥0 // IsGreatest
       {v | ∃ y : {T : G.Subgraph // IsSpanningTree T} → ℝ≥0,
-        IsTreePacking G w y ∧ treePackingValue G y = v} τ}
+        (∀ e : G.edgeSet, (∑' T, if e.val ∈ T.val.edgeSet then y T else 0) ≤ w e) ∧
+          (∑' T, y T) = v} τ}
 
 end MathlibExt.Combinatorics.SimpleGraph.FractionalSpanningTreePackingsWanted
 
