@@ -22618,6 +22618,7 @@
   "WantedExt/Analysis/EulerLagrangeWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Euler–Lagrange equation"},
   "WantedExt/Analysis/ExponentialFrameOpenDenseOWR720Problem012Wanted": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Exponential frames"},
   "WantedExt/Analysis/ExponentialPolynomialIntegrabilityWanted": {"to": "Analysis/control-theory", "title": "Realization theory"},
+  "WantedExt/Analysis/ExponentialStabilityWanted": {"to": "Analysis/ordinary-differential-equations", "title": "Stability of linear systems"},
   "WantedExt/Analysis/ExponentialVersusFactorialWanted": {"to": "Analysis/special-functions/gamma-function", "title": "Iterated factorials and power towers"},
   "WantedExt/Analysis/FabryGapMinimumModulusErdosProblem516Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Minimum modulus of entire functions"},
   "WantedExt/Analysis/FiniteTimeSingularityWanted": {"to": "Analysis/partial-differential-equations", "title": "Singularity formation for the Euler equations"},
