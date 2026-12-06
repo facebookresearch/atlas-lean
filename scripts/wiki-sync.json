@@ -164987,6 +164987,8 @@
 "WantedExt.Biology.AnisotropicParallelLinesWanted.parallelLines_steadyState": "b41cffd900cca98e",
 "WantedExt.Biology.AnisotropicParallelLinesWanted.sVec": "01d74ae5ed43d2ee",
 "WantedExt.Biology.AnisotropicParallelLinesWanted.torusDisp": "f68e04c7f2d146ec",
+"WantedExt.Biology.AspirationIndependentSigmaRuleWanted.aspiration_independent_sigma_rule": "561f829516b5b1a5",
+"WantedExt.Biology.AspirationIndependentSigmaRuleWanted.stationaryAverageAbundance": "b1863ff1b5261c9c",
 "WantedExt.Biology.AsynchronousHIndexCorenessWanted.asynchronousHIndex": "6893630499fc7dca",
 "WantedExt.Biology.AsynchronousHIndexCorenessWanted.asynchronousHIndex_eventually_eq_coreness": "5db23a00ea511d12",
 "WantedExt.Biology.AttractorsReachabilityWanted.IsAttractor": "fa8af7694aebe34a",
