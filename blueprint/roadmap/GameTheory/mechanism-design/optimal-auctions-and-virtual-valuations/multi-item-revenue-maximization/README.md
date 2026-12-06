@@ -1,5 +1,10 @@
 # Multi-Item Revenue Maximization and Simple Mechanisms
 
+- [Additive Buyer Value](additive-buyer-value.md)
+- [Additive Buyer Lottery Measurable Space](additive-buyer-lottery-measurable-space.md)
+- [Additive Buyer SREV](additive-buyer-srev.md)
+- [Additive Buyer BREV](additive-buyer-brev.md)
+- [Additive Buyer REV](additive-buyer-rev.md)
 - [Single additive buyer with independent item values: SREV, BREV and REV](additive-buyer-srev-brev-rev.md)
 - [Lagrangian duality upper bounds revenue by virtual welfare under flows](duality-virtual-welfare-revenue-bound.md)
 - [Core-tail decomposition of the optimal revenue](core-tail-decomposition-revenue.md)
