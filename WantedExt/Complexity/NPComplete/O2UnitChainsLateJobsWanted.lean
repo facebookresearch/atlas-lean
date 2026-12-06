@@ -23,11 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessWanted
+public import CSLibExt.Complexity.NPComplete.O2UnitChainsLateJobsDefs
 
 @[expose] public section
 
@@ -50,9 +46,9 @@ has a due date `d_i`, and `C_i` is the completion time of its last operation; jo
 late jobs (`ΣU_i ≤ K`).
 
 The instance (due dates, chain arcs, bound) and its well-formedness (the arcs form chains) are those
-of the flow shop `F3|p_ij=1;chains|ΣU_i` (`F3UnitChainsLateJobsWanted`); only the machine
+of the flow shop `F3|p_ij=1;chains|ΣU_i` (`F3UnitChainsLateJobsDefs`); only the machine
 environment differs. The schedule predicate is the unit-time open-shop schedule
-`IsUnitOpenShopSchedule` of `UnitOpenShopOutTreeMaxLatenessWanted` with two machines: `σ k j` is the
+`IsUnitOpenShopSchedule` of `UnitOpenShopOutTreeMaxLatenessDefs` with two machines: `σ k j` is the
 start time of the operation of job `j` on machine `k` (`0, 1` for `M₁, M₂`); the operations on a
 machine, and the two operations of a job, start at different times; and if the arc `(i, j)` is
 given, every operation of `j` starts after every operation of `i` is completed. Time is discrete:
@@ -73,23 +69,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some two-machine unit-time open-shop schedule `σ` obeying the chain arcs
-(`IsUnitOpenShopSchedule 2`) has at most `K` late jobs: jobs `j` whose completion time
-`C_j = max (σ 0 j) (σ 1 j) + 1` exceeds the due date `d_j`. -/
-def O2UnitChainsLateJobsFeasible (i : F3UnitChainsLateJobsInstance) : Prop :=
-  ∃ σ : Fin 2 → Fin i.1.length → ℕ, IsUnitOpenShopSchedule 2 i.1.length i.2.1 σ ∧
-    (Finset.univ.filter fun j : Fin i.1.length =>
-      i.1.get j < max (σ 0 j) (σ 1 j) + 1).card ≤ i.2.2
-
-open Classical in
-/-- `O2|p_ij=1;chains|ΣU_i` as a decision problem over bitstrings. -/
-noncomputable def o2UnitChainsLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := F3UnitChainsLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ O2UnitChainsLateJobsFeasible i)
-  | none => false
 
 /-- **OPEN SHOP `O2|p_ij=1;chains|ΣU_i` belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
