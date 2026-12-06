@@ -92750,6 +92750,7 @@
 "MathlibExt.Dynamics.StableUnstableManifoldsWanted.Dynamics.StableUnstableManifoldsProblem.IsHyperbolicLinear": "194c93dff7ccc8c8",
 "MathlibExt.Dynamics.StableUnstableManifoldsWanted.Dynamics.StableUnstableManifoldsProblem.complexEigenvalues": "e1df368a310b58e3",
 "MathlibExt.Dynamics.StableUnstableManifoldsWanted.Dynamics.StableUnstableManifoldsProblem.stable_unstable_manifolds_exist": "0ade9059cf6eac46",
+"MathlibExt.Dynamics.SubshiftsOfFiniteTypeWanted.subshiftsOfFiniteType_spec": "ffe78add4a8508ce",
 "MathlibExt.Dynamics.SymbolicDynamics.IsCellularAutomaton": "a72152b9e757fdb8",
 "MathlibExt.Dynamics.SymbolicDynamics.IsCellularAutomaton.exists_memorySet_one_mem": "3841b1f0d048b946",
 "MathlibExt.Dynamics.SymbolicDynamics.IsMemorySet": "8496f488032c4f1f",
