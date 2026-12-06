@@ -669,21 +669,21 @@ def mapHomotopyOfCompatible
       rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel (n + 1) ((n + 1) + 1) from rfl),
         prevD_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl)] at he
       have hhnext := mapCompatibleHomotopyHom_inl uK uL h₀ h₁ (n + 1) n
-      have hPrev : ∀ (R : C) (a : (CochainComplex.mappingCone uL).X (n - 1) ⟶ R),
-          (inl uK).v (n + 1) n (by omega) ≫
-            mapCompatibleHomotopyHom uK uL h₀ h₁ n (n - 1) ≫ a =
-          -(h₀.hom (n + 1) n) ≫ (inl uL).v n (n - 1) (by omega) ≫ a := by
-        intro R a
-        have hh := mapCompatibleHomotopyHom_inl_assoc uK uL h₀ h₁ n (n - 1) a
-        have hIndex : n - 1 + 1 = n := by omega
-        erw [hIndex] at hh
-        exact hh
+      have hPrev : ∀ (m k : ℤ) (hk : m + 1 = k) (R : C)
+          (a : (CochainComplex.mappingCone uL).X m ⟶ R),
+          (inl uK).v (k + 1) k (by omega) ≫
+            mapCompatibleHomotopyHom uK uL h₀ h₁ k m ≫ a =
+          -(h₀.hom (k + 1) k) ≫ (inl uL).v k m (by omega) ≫ a := by
+        intro m k hk R a
+        subst k
+        simpa only [Category.assoc] using
+          mapCompatibleHomotopyHom_inl_assoc uK uL h₀ h₁ (m + 1) m a
       simp only [Preadditive.comp_add]
       rw [hInlF, hInlG,
         inl_v_d_assoc uK (n + 1) n ((n + 1) + 1) (by omega) (by omega)]
       simp only [Preadditive.sub_comp, Category.assoc]
       rw [mapCompatibleHomotopyHom_inr, hhnext,
-        hPrev]
+        hPrev (n - 1) n (by omega)]
       simp only [Preadditive.neg_comp, Preadditive.comp_neg, Category.assoc]
       rw [inl_v_d uL n (n - 1) (n + 1) (by omega) (by omega)]
       simp only [Preadditive.comp_sub]

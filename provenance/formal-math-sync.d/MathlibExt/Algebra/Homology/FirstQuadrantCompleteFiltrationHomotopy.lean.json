@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/FirstQuadrantCompleteFiltrationHomotopy.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "f8882b3e00259a09c99d590ecb4fba3371c5a3b729240619f263751350cd9d61",
-      "rationale": "Retains the signed vertical total homotopy and its finite/completed-stage restrictions, strict transition and total-inclusion compatibility, and the generic cone homotopy with both endpoint map squares and all component compatibility equations. The two current proof joins now expose the typed native identity object and use categorical identity equations directly, then apply the existing reassociated lower-cone law with an explicit local (n-1)+1=n rewrite. All statements, maps, shifted signs, object/morphism worlds, original option values, notices and clients are preserved; no output or zero-object premise is added.",
+      "published_sha256": "abcf55458fce9a125d001d1fc8364ea7402220094b3aa84b6bf6609ff706eead",
+      "rationale": "Retains the signed vertical total homotopy and its finite/completed-stage restrictions, strict transition and total-inclusion compatibility, and the generic cone homotopy with both endpoint map squares and all component compatibility equations. The lower-cone proof uses explicit adjacent degrees m and k with m+1=k, substitutes k before forming the dependent cone terms, and invokes the existing reassociated inclusion law. The caller supplies the original (n-1)+1=n arithmetic equality. All public statements, maps, shifted signs, object/morphism worlds, original option values, notices and clients are preserved; no output or zero-object premise is added.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "c094d2025f82bca88478e7b7b2e645051850007130dbac5ba1263d41ce35f085"
     }
