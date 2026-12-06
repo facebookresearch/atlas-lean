@@ -1,6 +1,6 @@
 # Successive secant slopes of a convex function increase
 
-For \(\beta\),\(\beta\)-prime>0 and convex \(\varphi\):[0,\(\beta\)+\(\beta\)-prime]→\(\mathbb{R}\), (\(\varphi(\beta)\)-\(\varphi(0)\))/\(\beta\) ≤ (\(\varphi(\beta+\beta-prime)\)-\(\varphi(\beta)\))/\(\beta\)-prime.
+For \(\beta,\beta^{\prime}>0\) and a convex function \(\varphi:[0,\beta+\beta^{\prime}]\to\mathbb R\), \(\frac{\varphi(\beta)-\varphi(0)}{\beta}\le\frac{\varphi(\beta+\beta^{\prime})-\varphi(\beta)}{\beta^{\prime}}\).
 
 ## Proof outline
 

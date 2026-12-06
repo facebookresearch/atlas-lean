@@ -8,10 +8,12 @@ Every finite-dimensional linear map is continuous; apply this to the map and its
 
 ## Depends on
 
+- [Banach–Mazur distance](banach-mazur-distance.md)
 - [Banach-space isomorphisms](banach-space-isomorphism.md)
 - [Auerbach's theorem](../../auerbach-bases/exists-auerbach-basis.md)
 
 ## Sources
 
-- The mathlib community, Mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/FiniteDimension.lean), LinearMap.continuous_of_finiteDimensional.
-- The mathlib community, Mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/FiniteDimension.lean), finite-dimensional norm-equivalence argument.
+- The mathlib Community, [FiniteDimension.lean at `fc4f59e5`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/FiniteDimension.lean#L365-L377), `LinearEquiv.toContinuousLinearEquiv`.
+- The mathlib Community, [FiniteDimension.lean at `fc4f59e5`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/FiniteDimension.lean#L412-L431), `ContinuousLinearEquiv.ofFinrankEq`.
+- G. Pisier, [Grothendieck’s theorem, past and present](https://arxiv.org/abs/1101.4195v3), §2, definition of $d(B_1,B_2)$ preceding Corollary 2.7; apply the definition to the continuous linear isomorphism.

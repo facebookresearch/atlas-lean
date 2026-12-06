@@ -1,6 +1,6 @@
 # Finite cell averaging contracts the L1 norm
 
-For every finite measurable partition \(P\), \(\lVert A_{P} f\rVert_{L}1\)≤\(\lVert f\rVert_{L}1\). If \(f\) is constant on the cells, \(A_{P}\) \(f\)=\(f\) almost everywhere.
+For every finite measurable partition \(P\), \(\lVert A_P f\rVert_{L^1}\le\lVert f\rVert_{L^1}\). If \(f\) is constant on the cells, then \(A_P f=f\) almost everywhere.
 
 ## Proof outline
 

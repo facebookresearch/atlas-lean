@@ -19,4 +19,4 @@ Compactness supplies a cluster point and keeps all cluster points in \(D\). The 
 
 ## Sources
 
-- W. B. Moors, A Gentle Introduction to James’ Weak Compactness Theorem and Beyond, Methods of Functional Analysis and Topology 25 (2019), 35–83. [Source edition](https://mfat.imath.kiev.ua/article/2019/01/mfat_2019_01_1142.pdf). §3.3 cluster hull notation; compactness used in3.13–3.15
+- W. B. Moors, A Gentle Introduction to James’ Weak Compactness Theorem and Beyond, Methods of Functional Analysis and Topology 25 (2019), 35–83. [Source edition](https://mfat.imath.kiev.ua/article/2019/01/mfat_2019_01_1142.pdf). §3.3 cluster hull notation; compactness used in 3.13–3.15

@@ -1,15 +1,15 @@
 # First-exit stopped martingales are uniformly integrable
 
-Let (\(M_{n}\)) be an \(L^1\)-bounded real or complex Banach-valued martingale on a probability space and \(t\) > 0. For \(T\)=\(\inf\){\(n\): \(\lVert M_{n}\rVert\) > \(t\)}, with \(\inf\) empty=∞, (\(M_{n min T}\)) is uniformly integrable. Moreover \(E(\lVert M_{T}\rVert 1_{T finite})\) ≤ \(\sup_{n}\) E\(\lVert M_{n}\rVert\), with \(M_{T}\) set to zero on \(T\)=∞.
+Let \((M_n)\) be an \(L^1\)-bounded martingale with values in a real or complex Banach space on a probability space, and let \(t>0\). For \(T=\inf\{n:\lVert M_n\rVert>t\}\), with \(\inf\varnothing=\infty\), the stopped process \((M_{\min(n,T)})\) is uniformly integrable. Moreover, \(\mathbb E_P[\lVert M_T\rVert\mathbf 1_{\{T<\infty\}}]\le\sup_n\mathbb E_P[\lVert M_n\rVert]\), where \(M_T\) is set to zero on \(\{T=\infty\}\).
 
 ## Proof outline
 
-Sum the submartingale inequalities on the events \(T\)=\(k\). The entire stopped process is dominated by \(\lVert M_{T}\rVert\)1_(\(T\) finite)+\(t\), which is integrable.
+Sum the submartingale inequalities on the events \(\{T=k\}\). The norm of the entire stopped process is bounded by the integrable function \(\lVert M_T\rVert\mathbf 1_{\{T<\infty\}}+t\).
 
 ## Depends on
 
 - [Bochner-valued martingales](bochner-martingale.md)
-- [Uniform integrability for Banach-valued families](uniform-integrability-norms.md)
+- [Uniform integrability of normed-group-valued families](uniform-integrability-norms.md)
 
 ## Proof depends on
 

@@ -12,7 +12,7 @@ The subspace unit ball, viewed in the ambient space, is a weakly closed subset o
 
 ## Proof depends on
 
-- [James' reflexivity theorem](../../../../../duality-and-weak-topologies/james-compactness-support/james-reflexivity-theorem/james-reflexivity.md)
+- [James' reflexivity theorem](../../../../../duality-and-weak-topologies/james-reflexivity-theorem/james-reflexivity.md)
 - [Reflexivity and weak compactness of the unit ball](../../../../../duality-and-weak-topologies/weak-topology-and-weak-convergence/reflexive-compactness-and-minimization/reflexive-weak-compactness.md)
 - [Closed convex sets are weakly closed](../../../../../duality-and-weak-topologies/weak-topology-and-weak-convergence/reflexive-compactness-and-minimization/closed-convex-weak-closed.md)
 - [The continuous dual of a normed space is Banach](../../../../../duality-and-weak-topologies/james-compactness-support/duality/continuous-dual-completeness.md)
@@ -22,4 +22,4 @@ The subspace unit ball, viewed in the ambient space, is a weakly closed subset o
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Corollary2.11, reflexive example and its separable reduction
+- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Corollary 2.11, reflexive example and its separable reduction

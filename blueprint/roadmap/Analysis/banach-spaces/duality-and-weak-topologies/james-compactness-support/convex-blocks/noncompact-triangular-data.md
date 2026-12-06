@@ -9,7 +9,7 @@ The weak star closure of \(J(C)\) contains \(F\) outside \(J(E)\). Completeness 
 ## Depends on
 
 - [Continuous dual of a topological module](../../../../../Topology/topological-modules/dual-space.md)
-- [Weak topology on a normed space](../duality/weak-topology.md)
+- [Weak topology of a topological module](../duality/weak-topology.md)
 - [Weak-star topology on the continuous dual](../../../../../Topology/topological-modules/weak-star-topology.md)
 - [The canonical bidual map](../duality/canonical-bidual-map.md)
 
@@ -22,4 +22,4 @@ The weak star closure of \(J(C)\) contains \(F\) outside \(J(E)\). Completeness 
 
 ## Sources
 
-- W. B. Moors, A Gentle Introduction to James’ Weak Compactness Theorem and Beyond, Methods of Functional Analysis and Topology 25 (2019), 35–83. [Source edition](https://mfat.imath.kiev.ua/article/2019/01/mfat_2019_01_1142.pdf). Theorem 3.9 PartI, reused in3.15 PartI
+- W. B. Moors, A Gentle Introduction to James’ Weak Compactness Theorem and Beyond, Methods of Functional Analysis and Topology 25 (2019), 35–83. [Source edition](https://mfat.imath.kiev.ua/article/2019/01/mfat_2019_01_1142.pdf). Theorem 3.9 Part I, reused in 3.15 Part I

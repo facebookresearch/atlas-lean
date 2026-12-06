@@ -1,6 +1,6 @@
 # Dual of a Hilbert sum of finite-dimensional blocks
 
-The dual of the Hilbert sum is the Hilbert sum of E_m*, with pairing sum_m f_m(x_m) and $norm(sum||f_m||²)^{1/2}$.
+For a countable family of finite-dimensional real Banach spaces $(E_m)$, the dual of $(\bigoplus_m E_m)_2$ is isometrically the Hilbert sum $(\bigoplus_m E_m^*)_2$. The dual pairing is $f(x)=\sum_m f_m(x_m)$, and $\|f\|=(\sum_m\|f_m\|^2)^{1/2}$.
 
 ## Proof sketch
 
@@ -12,4 +12,4 @@ Cauchy–Schwarz gives the pairing bound. Restrict a functional to each block; f
 
 ## Sources
 
-- P. Enflo, A counterexample to the approximation problem in Banach spaces, Acta Mathematica130 (1973),309–317 — [source edition](https://doi.org/10.1007/BF02392270), Reflexive Hilbert-sum input, printed p314; explicit dual-pairing proof.
+- A. Plichko and M. Wójtowicz, [Note on a Banach space having equal linear dimension with its second dual](https://matematicas.unex.es/~extracta/Vol-18-3/18J3Plich.pdf), *Extracta Mathematicae* 18(3) (2003), 311–314, p. 313, duality and coordinate pairing in the proof of Lemma 1; take $p=q=2$.

@@ -6,6 +6,7 @@ Convexity and smoothness of norms (uniform convexity, Kadec–Klee, Birkhoff–J
 - [Auerbach bases](auerbach-bases/README.md)
 - [Birkhoff–James orthogonality](birkhoff-james-orthogonality/README.md)
 - [Convex and measure geometry](convex-and-measure-geometry/README.md)
+- [Extreme points of unit balls](extreme-points-of-unit-balls/README.md)
 - [Forest segment spaces](forest-segment-spaces/README.md)
 - [Injections of a unit sphere into the unit interval](injections-of-a-unit-sphere-into-the-unit-interv/README.md)
 - [Kadec–Klee property](kadec-klee-property/README.md)

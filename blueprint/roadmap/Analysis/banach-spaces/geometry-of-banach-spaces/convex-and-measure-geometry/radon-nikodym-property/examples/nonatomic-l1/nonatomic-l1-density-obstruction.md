@@ -1,10 +1,10 @@
 # The indicator-valued measure has no Bochner density
 
-On the Lebesgue probability interval, \(m(A)\)=1_A as an element of \(L^1([0,1])\) is a norm-countably-additive measure with \(|m|\)=Lebesgue measure, absolutely continuous to it, but has no Bochner density. Thus \(L^1([0,1])\) fails RNP over real or complex scalars.
+Let \(\lambda\) be Lebesgue measure on the probability interval \([0,1]\) and let \(K=\mathbb R\) or \(\mathbb C\). The map \(m(A)=\mathbf1_A\), as a class in \(L^1([0,1];K)\), is a norm-countably-additive vector measure with total variation \(\lvert m\rvert=\lambda\). It is absolutely continuous with respect to \(\lambda\) but has no Bochner density. In particular \(L^1([0,1];K)\) fails the Radon–Nikodym property.
 
 ## Proof outline
 
-If \(f\) were a density, apply the bounded interval-integral functional for each rational interval I. Scalar density uniqueness gives \(\int_{I}\) \(f(s)\)=1_\(I(s)\) simultaneously off one null set. For such \(s\) choose shrinking rational intervals containing it: their integrals must tend to0 by integrability of the fixed \(L^1\) element \(f(s)\), but are all1.
+For disjoint sets the indicator remainder has \(L^1\) norm equal to the measure of their tail union. On any finite partition of \(A\) the sum of the norms of the indicators is \(\lambda(A)\), so \(\lvert m\rvert=\lambda\). If \(f\) were a density, apply the continuous functional \(h\mapsto\int_I h\,d\lambda\) for each dyadic interval \(I\). Scalar density uniqueness gives \(\int_I f(s)(t)\,d\lambda(t)=\mathbf1_I(s)\) off a common null set. For such \(s\) take the dyadic cells containing \(s\); their measures tend to zero, so their integrals of the fixed \(L^1\) element \(f(s)\) tend to zero, although the right-hand sides are all one. This computation is valid over both scalar fields.
 
 ## Depends on
 
@@ -21,4 +21,6 @@ If \(f\) were a density, apply the bounded interval-integral functional for each
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Remark 2.12, classical L1 failure; explicit countable-interval density obstruction
+- E. Jiménez Fernández, E. A. Sánchez Pérez and D. Werner, [*Approximation of integration maps of vector measures and limit representations of Banach function spaces*](https://www.impan.pl/shop/en/publication/transaction/download/product/111297), Ann. Polon. Math. 120 (2017), §4, p. 75, and Example 4.4, p. 77: the Lebesgue indicator measure and its nondensity (its integration operator is the noncompact identity).
+- G. P. Curbera and W. J. Ricker, [*On the Radon–Nikodým property in function spaces*](https://idus.us.es/server/api/core/bitstreams/2f8204d9-357c-47c0-92a1-c7b284c79bf4/content#page=2), Proc. Amer. Math. Soc. 145 (2017), Theorem 1, proof Steps 1–3, pp. 618–620, for the indicator construction and countable dyadic localization.
+- G. Pisier, *Martingales in Banach Spaces (in connection with Type and Cotype)*, [9 February 2011 IHP notes](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf), remark after Corollary 2.11, p. 42, for a separate martingale example of the failure of RNP in nonatomic \(L^1\).

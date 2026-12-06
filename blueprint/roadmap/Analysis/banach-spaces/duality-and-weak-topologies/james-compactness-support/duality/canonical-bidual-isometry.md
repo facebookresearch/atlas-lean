@@ -1,6 +1,6 @@
 # The canonical bidual map preserves norms
 
-For every normed \(K\)-space \(E\), \(K\)=\(\mathbb{R}\) or \(\mathbb{C}\), the canonical \(J\) satisfies \(\lVert J(x)\rVert\)=\(\lVert x\rVert\) for every \(x\)∈\(E\); in particular it is injective.
+Let \(K\) be an \(\mathrm{RCLike}\) field (the real/complex scalar structure) and \(E\) a seminormed \(K\)-space. The canonical bidual map \(J:E\to E^{**}\) is a linear isometry: \(\lVert J(x)\rVert=\lVert x\rVert\) for every \(x\in E\). In particular, \(J\) is injective if \(E\) is normed.
 
 ## Sources
 

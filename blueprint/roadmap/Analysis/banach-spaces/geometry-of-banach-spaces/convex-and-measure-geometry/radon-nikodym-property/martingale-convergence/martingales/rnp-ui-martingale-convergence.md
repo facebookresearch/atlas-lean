@@ -10,7 +10,7 @@ Represent its associated vector measure by an RNP density \(f\). The martingale 
 
 - [The Radon–Nikodym property of a Banach space](../../characterizations/radon-nikodym-property.md)
 - [Bochner-valued martingales](bochner-martingale.md)
-- [Uniform integrability for Banach-valued families](uniform-integrability-norms.md)
+- [Uniform integrability of normed-group-valued families](uniform-integrability-norms.md)
 - [The space $L^p$ of a measure](../../../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on

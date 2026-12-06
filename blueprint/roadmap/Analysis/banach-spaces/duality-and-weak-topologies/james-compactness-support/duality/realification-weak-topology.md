@@ -4,11 +4,11 @@ For \(K\)=\(\mathbb{R}\) or \(\mathbb{C}\) and normed \(K\)-space \(E\), the wea
 
 ## Proof outline
 
-Real and imaginary parts of scalar-linear functionals are real-linear. Every real functional is the real part of its scalar-linear extension; the two initial topologies therefore coincide.
+Every continuous real-linear functional on the realification is \(\operatorname{Re}f\) for a continuous complex-linear \(f\). Conversely, \(f\) is continuous for the real weak topology because its two coordinates \(\operatorname{Re}f\) and \(\operatorname{Im}f=\operatorname{Re}(-if)\) are defining real functionals. The two initial topologies therefore agree. For real scalars the comparison is the identity.
 
 ## Depends on
 
-- [Weak topology on a normed space](weak-topology.md)
+- [Weak topology of a topological module](weak-topology.md)
 - [Continuous dual of a topological module](../../../../../Topology/topological-modules/dual-space.md)
 
 ## Proof depends on
@@ -17,5 +17,5 @@ Real and imaginary parts of scalar-linear functionals are real-linear. Every rea
 
 ## Sources
 
-- W. B. Moors, A Gentle Introduction to James’ Weak Compactness Theorem and Beyond, Methods of Functional Analysis and Topology 25 (2019), 35–83. [Source edition](https://mfat.imath.kiev.ua/article/2019/01/mfat_2019_01_1142.pdf). Realification deduction from the exact continuous-dual extension formula
-- The mathlib Community, *mathlib4* at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`; [source module](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/RCLike/Extend.lean). 
+- M. Fabian, P. Habala, P. Hájek, V. Montesinos and V. Zizler, *Banach Space Theory*, Springer, 2011, [Chapter 3](https://link.springer.com/chapter/10.1007/978-1-4419-7515-7_3), last paragraph of §3.5, p. 103: equality of the weak topologies over the two scalar fields.
+- M. Fabian, P. Habala, P. Hájek, V. Montesinos and V. Zizler, *Banach Space Theory*, Springer, 2011, [Chapter 2](https://link.springer.com/chapter/10.1007/978-1-4419-7515-7_2), §2.1, p. 55: the real-part identification and its inverse.

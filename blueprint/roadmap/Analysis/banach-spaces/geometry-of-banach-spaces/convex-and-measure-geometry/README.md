@@ -5,5 +5,8 @@ Extreme points, dentability and Banach-valued measures connect geometric separat
 ## Reading order
 
 - [Dentable sets and small slices](dentability/README.md)
-- [Extreme points of unit balls](extreme-points-of-unit-balls/README.md)
 - [The Radon–Nikodym property](radon-nikodym-property/README.md)
+
+## Related topics
+
+- [Extreme points of unit balls](../extreme-points-of-unit-balls/README.md)

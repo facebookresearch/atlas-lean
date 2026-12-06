@@ -8,6 +8,7 @@ Otherwise every positive subregion has two averages more than \(\varepsilon\) ap
 
 ## Depends on
 
+- [Total variation of a Banach-valued measure](../../../../../../MeasureTheory/signed-vector-measures/banach-valued-vector-measures/measure-variation/total-variation.md)
 - [Average ranges of a dominated vector measure](average-range.md)
 - [Dentability of nonempty bounded sets](../../dentability/dentable-set.md)
 - [Convex set](../../../../../../Geometry/convex-geometry/convex-set.md)
@@ -19,4 +20,4 @@ Otherwise every positive subregion has two averages more than \(\varepsilon\) ap
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Theorem 2.3 Steps1–2
+- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Theorem 2.3 Steps 1–2

@@ -10,7 +10,7 @@ Uniformly integrable stationary cell integrals define an absolutely continuous v
 
 - [Uniformly integrable martingale convergence characterizes RNP](rnp-ui-martingale-characterization.md)
 - [Bochner-valued martingales](bochner-martingale.md)
-- [Uniform integrability for Banach-valued families](uniform-integrability-norms.md)
+- [Uniform integrability of normed-group-valued families](uniform-integrability-norms.md)
 - [Doob weak maximal bound for martingale norms](doob-norm-weak-maximal.md)
 - [Upward conditional expectations converge in L1](conditional-expectation-upward-l1.md)
 - [Upward conditional expectations converge almost surely in norm](conditional-expectation-upward-norm.md)

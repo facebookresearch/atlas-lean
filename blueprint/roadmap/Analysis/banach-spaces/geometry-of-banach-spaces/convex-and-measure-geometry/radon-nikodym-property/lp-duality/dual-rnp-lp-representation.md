@@ -1,6 +1,6 @@
 # RNP of the dual represents every Lp functional
 
-For a real or complex Banach \(E\) with \(E^{*}\) having RNP, every continuous linear functional on Bochner \(L^p(\mu;E)\) has a unique density \(g\) in Bochner \(L^q(\mu;E^{*})\) for every finite positive \(\mu\) and 1 ≤ \(p\) < ∞, where \(q\) is conjugate to \(p\). The functional is \(f\) → integral \(g(t)(f(t))\) \(d\)μ.
+Let \(E\) be a real or complex Banach space whose dual \(E^*\) has RNP. Let \(\mu\) be finite and positive, \(1\le p<\infty\), and \(q\) the conjugate exponent, with \(q=\infty\) at \(p=1\). Every continuous linear functional \(\Phi\) on Bochner \(L^p(\mu;E)\) has a unique representative class \(g\in L^q(\mu;E^*)\) satisfying \(\Phi(f)=\int_\Omega g(t)(f(t))\,d\mu(t)\) for all \(f\).
 
 ## Proof outline
 
@@ -22,4 +22,4 @@ Apply RNP to \(m_\Phi\) to get an integrable dual-valued density. Simple pairing
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Theorem 2.16, arbitrary finite-measure direction derived explicitly from its RNP definition
+- B. Cengiz, [*The Dual of the Bochner Space $L^p(\mu,E)$ for Arbitrary $\mu$*](https://journals.tubitak.gov.tr/math/vol22/iss3/8/), Turkish J. Math. 22 (1998), 343–348, pp. 343–344, opening finite-measure duality result and its evaluation pairing.

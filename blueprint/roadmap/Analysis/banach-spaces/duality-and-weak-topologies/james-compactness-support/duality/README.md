@@ -1,6 +1,6 @@
 # Normed duality and the bidual embedding
 
-For a normed \(K\)-space \(E\), \(K\)=\(\mathbb{R}\) or \(\mathbb{C}\), define \(J\):\(E\)→\(E^{**}\) by \(J(x)(f)\)=\(f(x)\) for \(f\)∈\(E^{*}\). It is a continuous \(K\)-linear map.
+For a nontrivially normed field \(K\) and a seminormed \(K\)-space \(E\), the canonical bidual map \(J:E\to E^{**}\) is the continuous \(K\)-linear map defined by \(J(x)(f)=f(x)\) for every continuous \(K\)-linear functional \(f\in E^*\). Both duals carry their operator seminorms.
 
 ## Idea
 
@@ -9,7 +9,7 @@ Evaluation records every continuous linear probe of a vector. The norm and weak-
 ## Statements
 
 - [The canonical bidual map](canonical-bidual-map.md)
-- [Weak topology on a normed space](weak-topology.md)
+- [Weak topology of a topological module](weak-topology.md)
 - [The canonical bidual map preserves norms](canonical-bidual-isometry.md)
 - [The bidual map is a weak topological embedding](canonical-bidual-weak-embedding.md)
 - [Bidual containment gives weak compactness of a closure](bidual-containment-compactness.md)

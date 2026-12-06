@@ -16,7 +16,6 @@ Variation addition and scalar multiplication give the norm laws; zero variation 
 - [Variation scales by the scalar modulus](../measure-variation/variation-scalar-multiplication.md)
 - [Variation is the least positive norm control](../measure-variation/variation-minimal-control.md)
 - [Variation bounds every vector mass](../measure-variation/variation-mass-bound.md)
-- [A Bochner density scales its vector measure](../bochner-densities/bochner-density-scalar-multiplication.md)
 
 ## Sources
 

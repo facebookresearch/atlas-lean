@@ -27,7 +27,7 @@ Boolean cube, and [wavelets](harmonic-analysis/wavelets/README.md), from the Haa
 [Banach spaces](banach-spaces/README.md) are studied through
 [duality and weak topologies](banach-spaces/duality-and-weak-topologies/README.md), from the Hahn–Banach and
 Banach–Alaoglu theorems to
-[James' reflexivity theorem](banach-spaces/duality-and-weak-topologies/james-compactness-support/james-reflexivity-theorem/README.md), and
+[James' reflexivity theorem](banach-spaces/duality-and-weak-topologies/james-reflexivity-theorem/README.md), and
 through the [classical sequence spaces](banach-spaces/sequence-spaces/README.md) $\ell^p$ and $c_0$. The rest of the
 subject includes [special functions](special-functions/README.md) such as the gamma function and polylogarithms;
 [real functions](real-functions/README.md), from nowhere-differentiable functions to the Hyers–Ulam stability of

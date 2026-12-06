@@ -1,10 +1,10 @@
 # The modulus of smoothness
 
-For t≥0 set $rho_E(t)=\sup(\{0\} union \{(||x+ty||+||x−ty||)/2−1:||x||=||y||=1\})$, using real scalar t even when E is complex. The inserted0 handles the zero space. The set is bounded and0≤rho_E(t)≤t.
+For a real or complex normed space $E$ and $t\ge0$, put $\rho_E(t)=\sup(\{0\}\cup\{(\|x+ty\|+\|x-ty\|)/2-1:\|x\|=\|y\|=1\})$. The scalar $t$ is real, and $0\le\rho_E(t)\le t$.
 
 ## Construction
 
-The norm triangle inequality gives the upper bound t; convexity gives each unit-pair deficit nonnegative. Taking the supremum of the inserted-zero set gives a finite real value.
+The cited ball-of-directions formula takes $\|z\|\le t$. For a fixed unit vector $x$ and a unit direction $y$, the symmetric norm average is an even convex function of the real parameter. It is therefore nondecreasing for nonnegative parameters; the supremum over $\|z\|\le t$ equals the one over $z=ty$ in a nonzero space. The triangle inequality bounds each deficit by $t$, and midpoint convexity bounds it below by zero. The inserted zero makes the formula total on the zero space without altering the nonzero case.
 
 ## Depends on
 
@@ -12,4 +12,4 @@ The norm triangle inequality gives the upper bound t; convexity gives each unit-
 
 ## Sources
 
-- The mathlib community, Mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Basic.lean), triangle inequality and scalar norm identity.
+- T. Bonesky, K. S. Kazimierski, P. Maass, F. Schöpfer and T. Schuster, [Minimization of Tikhonov functionals in Banach spaces](https://doi.org/10.1155/2008/192679), *Abstract and Applied Analysis* (2008), Article 192679, §2.1, (2.3) and Definition 2.1(4), pp. 3–4, using the equivalent unit-direction form and the stated empty-set convention.

@@ -4,7 +4,7 @@ For a real or complex Banach \(E\) on a probability space, conditional expectati
 
 ## Proof outline
 
-For a probability measure and \(p\)≥1, \(L^p\) embeds into \(L^1\), so conditional expectation is defined on each \(L^p\) class. almost-everywhere invariance and addition/scalar identities make it a scalar-linear map. MemLp.condExp gives \(L^p\) membership and the \(L^p\) norm inequality gives contractivity, including \(p\)=∞. The pointwise norm bound gives the final assertion; no finite-valued \(L\)-∞ approximation is used.
+For a probability measure and \(p\)≥1, \(L^p\) embeds into \(L^1\), so conditional expectation is defined on each \(L^p\) class. almost-everywhere invariance and addition/scalar identities make it a scalar-linear map. MemLp.condExp gives \(L^p\) membership and the \(L^p\) norm inequality gives contractivity, including \(p\)=∞. The pointwise norm bound gives the final assertion; no approximation by simple functions in \(L^\infty\) is needed.
 
 ## Depends on
 

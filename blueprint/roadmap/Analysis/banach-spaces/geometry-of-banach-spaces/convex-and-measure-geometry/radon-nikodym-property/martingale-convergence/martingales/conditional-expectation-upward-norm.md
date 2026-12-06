@@ -1,6 +1,6 @@
 # Upward conditional expectations converge almost surely in norm
 
-For a real or complex Banach \(E\) and an increasing filtration on a probability space, \(E(f|A_{n}) converges almost surely in norm to E(f|A_\infty)\) for every Bochner-integrable \(f\). An \(L^1\)-convergent \(E\)-valued martingale equals the conditional expectations of its integrable limit and converges to that limit almost surely in norm.
+Let \(E\) be a real or complex Banach space and \((\mathcal A_n)\) an increasing filtration on a probability space with \(\mathcal A_\infty=\sigma(\bigcup_n\mathcal A_n)\). For every Bochner-integrable \(f\), the conditional expectations \(\mathbb E_P[f\mid\mathcal A_n]\) converge almost surely in norm to \(\mathbb E_P[f\mid\mathcal A_\infty]\). An \(L^1\)-convergent \(E\)-valued martingale equals the conditional expectations of its integrable limit and converges to that limit almost surely in norm.
 
 ## Proof outline
 

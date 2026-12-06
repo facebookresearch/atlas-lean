@@ -1,6 +1,6 @@
 # Separated finite-branch barycentric bushes
 
-An \(\varepsilon\)-separated bounded bush in Banach \(E\) is a rooted tree with finite levels and positive finite child weights summing to1, node values \(x_{v}\) of uniformly bounded norm, \(x_{v}\) equal to its weighted child mean, and every child at distance at least \(\varepsilon\)>0 from its parent.
+An \(\varepsilon\)-separated bounded bush in Banach \(E\) is a rooted tree with finite levels and positive finite child weights summing to 1, node values \(x_{v}\) of uniformly bounded norm, \(x_{v}\) equal to its weighted child mean, and every child at distance at least \(\varepsilon\)>0 from its parent.
 
 ## Construction
 

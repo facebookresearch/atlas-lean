@@ -14,7 +14,7 @@ A positive scalar control can be changed using its Radon–Nikodym derivative. I
 - [The real Radon–Nikodym derivative is integrable on finite-mass sets](real-radon-nikodym-integrability.md)
 - [A sigma-finite measure has an almost everywhere finite Radon–Nikodym derivative](radon-nikodym-derivative-finite.md)
 - [Radon–Nikodym multiplication transfers Bochner integrability](radon-nikodym-bochner-integrability.md)
-- [An integrable function has small L1 indicator norm on small sets](l1-indicator-small-set-norm.md)
+- [An Lp function has small indicator seminorm on small sets](l1-indicator-small-set-norm.md)
 
 ## Sources
 

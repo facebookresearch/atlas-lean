@@ -1,6 +1,6 @@
 # Indefinite Bochner integration is linear
 
-For a real or complex Banach space \(E\), a positive measure \(\mu\) and Bochner integrable \(f\),\(g\), the density measures satisfy \(m_{f+g}\)=\(m_{f}\)+\(m_{g}\).
+Let \(E\) be a real normed space and \(\mu\) a measure. If \(f,g:\Omega\to E\) are Bochner integrable with respect to \(\mu\), then their density measures satisfy \(m_{f+g}=m_f+m_g\).
 
 ## Sources
 

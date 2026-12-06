@@ -1,15 +1,7 @@
 # Schauder partial-sum projections
 
-For the continuous-coordinate basis b, put $P_N x=sum_{n<N} f_n(x)e_n$. P_N is continuous and finite rank, P_NP_M=P_min(N,M), and P_Nx→x. Its range is $span(e_0,…,e_{N−1})$.
-
-## Construction
-
-Finite sums of rank-one continuous operators give P_N; biorthogonality gives the projection identities and the range. Expansion is the defining convergence.
-
-## Depends on
-
-- [The continuous-coordinate Schauder model](schauder-coordinate-model.md)
+Let $b=(e_n)$ be a Schauder basis of a normed space over a nontrivially normed field, with coordinates $f_n$. The $N$th partial-sum projection is the continuous linear map $P_Nx=\sum_{n<N} f_n(x)e_n$. The projections satisfy $P_NP_M=P_{\min(N,M)}$ and $P_Nx\to x$. Their ranges are the spans of the first $N$ basis vectors and have dimension $N$.
 
 ## Sources
 
-- The mathlib community, Mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/Bases.lean), SchauderBasis.proj, range_proj_eq_span, tendsto_proj.
+- The mathlib Community, [Bases.lean at `fc4f59e5`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/Bases.lean#L287-L328), `SchauderBasis.proj`, `range_proj_eq_span`, `finrank_range_proj`, `tendsto_proj` and `proj_comp`.

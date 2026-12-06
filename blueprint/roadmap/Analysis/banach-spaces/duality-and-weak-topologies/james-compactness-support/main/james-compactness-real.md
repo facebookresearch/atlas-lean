@@ -9,7 +9,7 @@ Compactness gives maxima of continuous functionals. Conversely failure of compac
 ## Depends on
 
 - [Continuous dual of a topological module](../../../../../Topology/topological-modules/dual-space.md)
-- [Weak topology on a normed space](../duality/weak-topology.md)
+- [Weak topology of a topological module](../duality/weak-topology.md)
 - [Convex set](../../../../../Geometry/convex-geometry/convex-set.md)
 
 ## Proof depends on

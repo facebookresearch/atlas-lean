@@ -15,9 +15,9 @@ First approximate by Bochner simple functions, then approximate their measurable
 
 ## Proof depends on
 
-- [A generating algebra approximates measurable sets in measure](finite-measure-algebra-approximation.md)
+- [A generating semiring approximates measurable sets in measure](finite-measure-algebra-approximation.md)
 - [Simple Bochner functions are dense in finite-exponent Lp](../lp-duality/bochner-lp-simple-density.md)
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Theorem 1.5 and finite-algebra approximation used in§2.1
+- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Theorem 1.5 and finite-algebra approximation used in §2.1

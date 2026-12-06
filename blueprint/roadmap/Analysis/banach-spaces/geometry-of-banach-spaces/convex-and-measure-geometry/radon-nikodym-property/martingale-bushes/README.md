@@ -1,6 +1,6 @@
 # Separated bushes and measure obstructions
 
-An \(\varepsilon\)-separated bounded bush in Banach \(E\) is a rooted tree with finite levels and positive finite child weights summing to1, node values \(x_{v}\) of uniformly bounded norm, \(x_{v}\) equal to its weighted child mean, and every child at distance at least \(\varepsilon\)>0 from its parent.
+An \(\varepsilon\)-separated bounded bush in Banach \(E\) is a rooted tree with finite levels and positive finite child weights summing to 1, node values \(x_{v}\) of uniformly bounded norm, \(x_{v}\) equal to its weighted child mean, and every child at distance at least \(\varepsilon\)>0 from its parent.
 
 ## Idea
 
@@ -18,7 +18,7 @@ Finite convex decompositions organize a nondentable set into a bounded tree. Cod
 - [Partition-simple functions are dense in Bochner L1](partition-algebra-l1-density.md)
 - [Upward cell averages converge for an existing Bochner density](upward-cell-averaging.md)
 - [A bounded separated bush produces a measure with no density](bush-vector-measure-obstruction.md)
-- [A generating algebra approximates measurable sets in measure](finite-measure-algebra-approximation.md)
+- [A generating semiring approximates measurable sets in measure](finite-measure-algebra-approximation.md)
 - [Separated bounded bushes have uniformly small child weights](bush-child-weight-bound.md)
 - [Fine nested interval partitions generate the Borel sigma-algebra](fine-interval-partitions-generate-borel.md)
 
