@@ -1,7 +1,7 @@
 # Trade-off Functions and Gaussian Differential Privacy
 
-- [Type IError](type-ierror.md)
-- [Type IIError](type-iierror.md)
+- [Type I error of a randomized test](type-ierror.md)
+- [Type II error of a randomized test](type-iierror.md)
 - [Trade-off functions of pairs of distributions](trade-off-function.md)
 - [f-differential privacy](f-differential-privacy.md)
 - [Characterization of trade-off functions](trade-off-function-characterization.md)
