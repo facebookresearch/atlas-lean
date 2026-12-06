@@ -4,7 +4,7 @@ Let $B > 0$ and $T > 0$ with $2BT \le 1$. For $g \in L^2([-B, B]; \mathbb{C})$ p
 
 $$f_g(t) = \int_{-B}^{B} g(\xi)\, e^{2\pi i \xi t}\, d\xi \qquad (t \in \mathbb{R}),$$
 
-a continuous function whose spectrum lies in $[-B, B]$. Write $\operatorname{sinc} u = \sin u / u$, with $\operatorname{sinc} 0 = 1$. Then:
+a continuous function whose spectrum lies in $[-B, B]$: if $G$ is $g$ extended by zero outside the band, its inverse $L^2$ Fourier transform agrees almost everywhere with $f_g$. Write $\operatorname{sinc} u = \sin u / u$, with $\operatorname{sinc} 0 = 1$. Then:
 
 1. **Sample norm.** $\sum_{n \in \mathbb{Z}} |f_g(nT)|^2 < \infty$, and $\int_{-B}^{B} |g(\xi)|^2\, d\xi = T \sum_{n \in \mathbb{Z}} |f_g(nT)|^2$.
 2. **Injectivity.** If $f_{g_1}(nT) = f_{g_2}(nT)$ for every $n \in \mathbb{Z}$, then $g_1 = g_2$ almost everywhere, and $f_{g_1}(t) = f_{g_2}(t)$ for every $t$.
@@ -14,7 +14,7 @@ a continuous function whose spectrum lies in $[-B, B]$. Write $\operatorname{sin
 
     where the series converges absolutely, and the partial sums over $|n| \le N$ converge to $f_g$ uniformly on $\mathbb{R}$.
 
-The critical rate $2BT = 1$ is included. If $x \in L^2(\mathbb{R})$ has a spectrum vanishing outside $[-B, B]$, then $x = f_g$ almost everywhere, with $g$ its spectrum; this is the band-limited class of the source's sampling theorem. A Schwartz function with spectrum in $[-\tfrac12, \tfrac12]$, sampled at $T = 1$, is the special case on the Nyquist–Shannon page.
+The critical rate $2BT = 1$ is included. If $x \in L^2(\mathbb{R})$ has a spectrum vanishing outside $[-B, B]$, then $x = f_g$ almost everywhere, with $g$ its spectrum; this is the band-limited class of the source's sampling theorem.
 
 **Proof.** Let $P = 1/T \ge 2B$. Extend $g$ by $0$ to $[-P/2, P/2)$ and regard it as an element $G$ of $L^2(\mathbb{R}/P\mathbb{Z})$ with the Haar probability measure. Its Fourier coefficients are $\hat G(n) = \frac{1}{P} \int_{-B}^{B} g(\xi) e^{-2\pi i n \xi / P}\, d\xi = T f_g(-nT)$.
 
