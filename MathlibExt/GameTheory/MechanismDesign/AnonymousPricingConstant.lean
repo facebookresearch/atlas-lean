@@ -221,9 +221,9 @@ theorem cStar_lt_three : cStar < 3 := by
 
 /-! ## Derivatives: part of Lemma 3(1) of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763 -/
 
-/-- The explicit derivative of `Q` in the proof of Lemma 3(1) (Appendix B.2) of Jin, Lu, Qi, Tang
-and Xiao, arXiv:1811.00763:
-`Q'(p) = -2/(p(p²-1)) - log(1 - p⁻²)/p`. -/
+/-- The expression `-2/(p(p²-1)) - log(1 - p⁻²)/p`. For `p > 1` it is the derivative of `Q`
+(`hasDerivAt_Q`): the explicit derivative of `Q` in the proof of Lemma 3(1) (Appendix B.2) of Jin,
+Lu, Qi, Tang and Xiao, arXiv:1811.00763. -/
 noncomputable def QDeriv (p : ℝ) : ℝ :=
   -2 / (p * (p ^ 2 - 1)) - Real.log (1 - (p ^ 2)⁻¹) / p
 
@@ -490,7 +490,8 @@ theorem five_halves_le_cStar : 5 / 2 ≤ cStar := by
 
 /-! ## The integral form of `Q` -/
 
-/-- `R'(p) = log(p²/(p² - 1)) - 2/(p² - 1)`. -/
+/-- The expression `log(p²/(p² - 1)) - 2/(p² - 1)`. For `p > 1` it is the derivative of `R`
+(`hasDerivAt_R'`). -/
 noncomputable def RDeriv (p : ℝ) : ℝ := Real.log (p ^ 2 / (p ^ 2 - 1)) - 2 / (p ^ 2 - 1)
 
 /-- `Q'(p) = R'(p)/p` for `p > 1`, in the explicit forms `QDeriv` and `RDeriv`. -/
