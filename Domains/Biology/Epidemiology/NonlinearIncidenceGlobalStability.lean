@@ -2307,18 +2307,7 @@ theorem seir_diseaseFree_globallyStable (h g : ℝ → ℝ) (μ δ θ : ℝ) (hi
 with `I > 0`; all its coordinates are positive, and it is Lyapunov stable for solutions in the
 closed nonnegative orthant and attracts every such solution with `E(0) + I(0) > 0`.
 
-Source: A. Korobeinikov and P. K. Maini, "Non-linear incidence and stability of infectious disease
-models", Math. Med. Biol. 22 (2005) 113–128 (the published version, read in the Oxford Research
-Archive's open copy): Lemma 3.8 (p. 120), which states for the SEIRS model (3.6), of which (4.2) is
-the case `α = 0`, `N = 1`, that when `R₀ > 1` there is a unique positive endemic equilibrium, and
-omits the proof, and Theorem 4.1 (p. 123), whose proof of (i) for the SEIR model (pp. 123–124)
-computes the derivative of the Lyapunov function (4.4), with `C = 1` and `B = (θ + μ) / θ`, along
-(4.2), shows it nonpositive for `S, E, I > a`, with `a` the small positive lower limit of the
-integrals in (4.4), through the inequality between the arithmetic and geometric means, the
-monotonicity of `h` and (4.5), and concludes by the asymptotic stability theorem. Derived here: the
-proof of existence and uniqueness, by reduction to the SIR model, and the convergence argument,
-which replaces the asymptotic stability theorem by a dissipation estimate and Barbălat's lemma, and
-handles solutions starting with `S = 0`, `E = 0` or `I = 0`, where (4.4) need not be defined. -/
+Source: Korobeinikov and Maini (2005), Theorem 4.1. -/
 theorem seir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ θ : ℝ) (hinc : Incidence h g)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ) (hR0 : 1 < seirR0 h g μ δ θ) :
     ∃ e : ℝ × ℝ × ℝ, 0 < e.1 ∧ 0 < e.2.1 ∧ 0 < e.2.2 ∧ seirField h g μ δ θ e = 0 ∧

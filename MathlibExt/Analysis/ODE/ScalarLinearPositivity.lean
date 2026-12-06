@@ -128,7 +128,7 @@ with `u` having derivative `u' t` within `[0, ∞)` at every `t ≥ 0`. If `u' t
 `t ≥ 0` and `u 0 > 0`, then `u t > 0` for every `t ≥ 0`.
 
 Source: derived here from Mathlib's Grönwall inequality `le_gronwallBound_of_liminf_deriv_right_le`,
-applied to `-u`, which gives `u(t) ≥ u(0) e^{-k t}`. -/
+applied to `-u`. -/
 theorem pos_of_neg_mul_le_hasDerivWithinAt {u u' : ℝ → ℝ} {k : ℝ}
     (hu : ∀ t, 0 ≤ t → HasDerivWithinAt u (u' t) (Ici 0) t)
     (hk : ∀ t, 0 ≤ t → -(k * u t) ≤ u' t) (h0 : 0 < u 0) {t : ℝ} (ht : 0 ≤ t) : 0 < u t := by
