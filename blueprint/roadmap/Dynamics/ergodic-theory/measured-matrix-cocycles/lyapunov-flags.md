@@ -12,6 +12,14 @@ Suppose $T$ preserves a probability on $X$, $d\ge1$, and $M:X\to GL_d(\mathbb R)
 - In dimension two with $|\det M|=1$, write the rates with repetition as $\chi,-\chi$. If $\chi=0$ the two extreme singular values squeeze every vector rate to zero. Where $\chi>0$, successive least-stretched right singular lines have angles with exponentially decaying sine: it is bounded by $\|M(T^n x)\|/(\|P_n\|\|P_{n+1}\|)$. Their limit is the unique line of rate $-\chi$; every vector outside it has rate $\chi$.
 - If the base is also invertible with measurable inverse (modulo null sets), put $P_{-n}(x)=P_n(T^{-n}x)^{-1}$ for $n>0$. Intersecting the forward and backward flags yields measurable equivariant summands $E_i$ with $V_i=\bigoplus_{j\ge i}E_j$. On $E_i\setminus\{0\}$ the limit of $(1/n)\log\|P_n v\|$ in **both** signed time directions is $\lambda_i$; dividing the backward logarithm by $|n|$ instead gives $-\lambda_i$.
 
+## Why the fast line may need a history
+
+On the one-sided fair binary shift, write $Tx=(x_1,x_2,\ldots)$ and take the matrix with rows $(2,0)$ and $(x_0,1/2)$. Both possible matrices and their inverses are bounded. The vertical line has rate $-\log 2$. Every other vector has rate $\log 2$: its first coordinate doubles at each step and its slope changes by $s\mapsto x_0/2+s/4$, remaining bounded along the forward orbit.
+
+A measurable equivariant line complementary to the vertical would therefore have a finite slope satisfying $s(Tx)=x_0/2+s(x)/4$ almost everywhere. After $n$ steps the slope lies in $[0,2/3]+4^{-n}s(x)$. Since $s(T^nx)$ has the same law as $s(x)$, this forces $0\le s\le 2/3$ almost surely; no moment bound on the proposed slope is needed. Now $s(Tx)\le 1/6$ when $x_0=0$, whereas $s(Tx)\ge 1/2$ when $x_0=1$. The tail would determine the independent first bit. Thus no such line exists on the one-sided base.
+
+On the two-sided shift the slope $s(x)=\tfrac12\sum_{j\ge1}4^{-(j-1)}x_{-j}$ does satisfy the equation. It uses the past coordinates discarded by the one-sided shift. Having the fast forward rate is not the same as choosing the fast direction equivariantly.
+
 ## Depends on
 
 - [Norm growth of measured products](norm-growth.md)
