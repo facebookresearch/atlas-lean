@@ -24,15 +24,18 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexStabilization
 public import MathlibExt.Geometry.LatticePointEnumerator
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
 
 Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and
 Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
-simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. IDP, reflexivity, the Ehrhart function and
-the `h*`-polynomial are defined geometrically (not by the paper's number-theoretic criteria), so
-Theorems 1, 4 and 5 relate independent notions.
+simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
+`two_supported_idp_reflexive_iff_necessary` is proved in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`.
+IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
+the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
 
 namespace MetaMathlibExt
@@ -195,22 +198,6 @@ INTEGERS 24 (2024), Article A60, Theorem 5. -/
 public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) :
     IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
 
-
-/-- **IDP reflexive two-supported weighted simplices.** Let $r = (r_1, r_2)$ and
-$x = (x_1, x_2)$ be pairs of positive integers with $r_1 < r_2$, and let
-$q = (r_1^{x_1}, r_2^{x_2})$ be the weight vector consisting of $r_1$ repeated $x_1$ times
-followed by $r_2$ repeated $x_2$ times. The weighted projective space simplex $\Delta_{(1,q)}$ is
-reflexive and has the integer decomposition property if and only if
-$1 + \sum_{i=1}^{2} x_i (r_i \bmod r_j) = r_j$ for $j = 1, 2$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 8. -/
-public theorem_wanted two_supported_idp_reflexive_iff_necessary (r x : Fin 2 → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) (hrinc : StrictMono r) :
-    (IsReflexive (weightedSimplexList (expandSupport r x)) ∧
-      HasIDP (weightedSimplexList (expandSupport r x))) ↔
-      SatisfiesSupportIDPNecessary r x
 
 /-- **Support triples of the three-supported classification.** For a case index $c \in \mathbb{N}$,
 natural numbers $k, s$ and a triple $x = (x_1, x_2, x_3)$ of natural numbers, the support triple

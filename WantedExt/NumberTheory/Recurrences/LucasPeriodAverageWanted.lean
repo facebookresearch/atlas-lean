@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageSignedGeomet
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicPeriodFour
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfFourDvd
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAverageSetOfPEqNegQSubOne
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -50,6 +51,9 @@ The theorem `lucasUPeriod_of_q_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne`.
 The theorem `isLeast_lucasAverageSet_of_four_dvd` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfFourDvd`.
+The theorem `lucasAverageSet_of_p_eq_neg_q_sub_one` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAverageSetOfPEqNegQSubOne`,
+where the definition `lucasIndexDivisibleSet` is defined.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
@@ -144,16 +148,6 @@ Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Remark 2.2. -
 theorem one_mem_lucasAverageSet (params : LucasSequenceParams) :
     1 ∈ lucasAverageSet params :=
   ⟨one_mem_lucasPeriodSet params, by simp⟩
-
-/-- **Index-divisible set of a Lucas sequence.** Let $U = U(P, Q)$ be the Lucas sequence with
-integer parameters $P$ and $Q \ne 0$, given by $U_0 = 0$, $U_1 = 1$ and
-$U_{k+2} = P U_{k+1} - Q U_k$ (the paper's $U(a, b)$ with $a = P$ and $b = -Q$). The set $T(U)$
-consists of the positive integers $n$ with $\gcd(n, Q) = 1$ and $n \mid U_n$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Remark 2.2. -/
-def lucasIndexDivisibleSet (params : LucasSequenceParams) : Set ℕ :=
-  {n | 0 < n ∧ IsCoprime (n : ℤ) params.q ∧ (n : ℤ) ∣ lucasU params n}
 
 /-- **The index-divisible set of a Lucas sequence contains $1$.** For all integers $P, Q$ with
 $Q \ne 0$, the number $1$ lies in the set $T(U)$ of positive integers $n$ coprime to $Q$ with
@@ -1190,37 +1184,6 @@ public theorem_wanted lucasAverageSet_of_p_eq_q_add_one (params : LucasSequenceP
       (∀ n, n ∈ lucasAverageSet params ↔ Odd n ∧ n ∈ lucasPeriodSet params) ∧
       (∀ k : ℕ, 1 ≤ k → params.p = 2 + 2 ^ k → ∀ n, 1 < n → n ∉ lucasAverageSet params) ∧
       ∀ n, Odd n → n ∈ lucasPeriodSet params → lucasAllAveragesIntegral params n)
-
-/-- **Period and average sets when $P = -Q - 1$.** Let $P$ and $Q \ne 0$ be integers forming a
-nondegenerate Lucas pair with $P = -Q - 1$, so that the roots of $x^2 - Px + Q$ are $-Q$ and $-1$,
-and let $U$ be the Lucas sequence given by $U_0 = 0$, $U_1 = 1$ and
-$U_{k+2} = P U_{k+1} - Q U_k$. Write $\pi_U(n)$ for the period of $U$ modulo $n$, $S(U)$ for the
-set of positive integers $n$ coprime to $Q$ with $\pi_U(n) \mid n$, $S'(U)$ for the set of
-$n \in S(U)$ with $n \mid U_1 + \dots + U_n$, and $T(U)$ for the set of positive integers $n$
-coprime to $Q$ with $n \mid U_n$. Say that a natural number $x$ has integral averages if
-$x \mid w_1 + \dots + w_x$ for every integer sequence $(w_k)_{k \ge 0}$ with
-$w_{k+2} = P w_{k+1} - Q w_k$ for all $k$. Then $\pi_U(n)$ is even for every $n > 1$ coprime to
-$Q$; if $Q$ is even, every even natural number $n$ dividing $Q$ has integral averages; if $P$ is
-even, then $n \nmid U_1 + \dots + U_n$ for every $n > 1$ in $S(U)$, and $S'(U) = \{1\}$; and if
-$P$ is odd, then $S(U) = \{1\}$, $Q$ is even, and for every even $m$ dividing $Q$ and every
-$t \in T(U)$, $t$ is odd and $mt$ has integral averages.
-
-In the paper's notation $a = P$ and $b = -Q$, so the hypothesis is $a = b - 1$; the paper's
-conditions $a \ne 0, -1, -2$ follow from nondegeneracy.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.27
-(`integers-2024-A36-thm-2-27`). -/
-public theorem_wanted lucasAverageSet_of_p_eq_neg_q_sub_one (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (hp : params.p = -params.q - 1) :
-    (∀ n : ℕ, 1 < n → IsCoprime (n : ℤ) params.q → Even (lucasUPeriod params n)) ∧
-    (Even params.q → ∀ n : ℕ, (n : ℤ) ∣ params.q → Even n → lucasAllAveragesIntegral params n) ∧
-    (Even params.p → ∀ n : ℕ, 1 < n → n ∈ lucasPeriodSet params →
-      ¬ (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, lucasU params i) ∧
-    (Even params.p → lucasAverageSet params = {1}) ∧
-    (Odd params.p → lucasPeriodSet params = {1}) ∧
-    (Odd params.p → Even params.q ∧ ∀ m t : ℕ, Even m → (m : ℤ) ∣ params.q →
-      t ∈ lucasIndexDivisibleSet params → Odd t ∧ lucasAllAveragesIntegral params (m * t))
 
 /-- **Smyth's description of the indices $n$ with $n \mid U_n$.** Let $P, Q$ be coprime integers
 with $Q \ne 0$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U = U(P, Q)$ be its Lucas

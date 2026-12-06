@@ -34,7 +34,7 @@ Also needed: homogeneity for colourings of finite subsets of a measure-one set i
 A sound expansion uses that every measurable cardinal carries a normal measure
 ([measurable iff normal ultrafilter](../large-cardinals/measures-and-ultrapowers/measurable-iff-normal-ultrafilter.md)),
 that normal measures are closed under diagonal intersections
-([normal ultrafilters extend the club filter](../large-cardinals/measures-and-ultrapowers/normal-ultrafilters-extend-the-club-filter.md)),
+([diagonal intersections in a normal measure](../large-cardinals/measures-and-ultrapowers/normal-measure-diagonal-intersection.md)),
 and adds pages for: the homogeneity lemma for colourings $F\colon A^{<\omega} \to \tau$ with
 $\tau < \kappa$ and $A \in U$ (Sinapova, Lemma 1), which extends
 [Rowbottom's theorem](../large-cardinals/measures-and-ultrapowers/rowbottom-theorem.md) from two
