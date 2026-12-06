@@ -9,7 +9,9 @@ Consider a CSP instance $\Theta$ with variables $x_1,\dots,x_n$, domains $D_i\su
 
 A constraint $((y_1,\dots,y_t);\rho_1)$ is **weaker** than $((z_1,\dots,z_s);\rho_2)$ if $\{y_i\}\subseteq\{z_j\}$, $\rho_2$ implies $\rho_1$, and $\rho_1$ does not imply $\rho_2$. Within Zhuk's algorithm, for templates with a weak near-unanimity polymorphism, cycle-consistency and irreducibility are enforced in polynomial time, shrinking domains, without losing solutions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite relational templates and the homomorphism problem CSP(A)](../finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
 
