@@ -21,12 +21,6 @@ None.
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 - [Bourgain–Demeter $\ell^2$ decoupling theorem for the paraboloid](bourgain-demeter-paraboloid-decoupling.md)
 
-## Expansion
-
-Derived here, not stated in the source (Bourgain–Demeter Theorem 2.4 covers only $p \ge \frac{2(d+2)}{d}$): for $2 \le p \le \frac{2(d+2)}{d}$, since $\mathbb{T}^d \times \mathbb{T}$ has measure $1$, the endpoint bound gives
-
-$$\|F\|_{L^p(\mathbb{T}^d \times \mathbb{T})} \le C_{\varepsilon, d, p} N^\varepsilon \left( \sum_{|k| \le N} |a_k|^2 \right)^{1/2}.$$
-
 ## Sources
 
 - J. Bourgain and C. Demeter, *The proof of the $l^2$ decoupling conjecture*, Ann. of Math. 182(1) (2015), 351–389, Theorem 2.4, [DOI: 10.4007/annals.2015.182.1.9](https://doi.org/10.4007/annals.2015.182.1.9).

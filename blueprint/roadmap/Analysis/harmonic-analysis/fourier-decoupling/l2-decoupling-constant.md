@@ -19,13 +19,6 @@ holds for every $f \in \mathcal{S}(\mathbb{R}^d)$ with $\mathrm{supp}(\widehat{f
 
 None.
 
-## Expansion
-
-Derived here, not stated in the source (Bourgain and Demeter define the constant only for the paraboloid's $\delta$-neighborhood and its cap cover):
-
-- The same definition makes sense for any compact smooth submanifold $\mathcal{M}$, any $\delta$-neighborhood (Euclidean or anisotropic) and any finite partition $\Theta_\delta$ into measurable caps, such as angular $\delta^{1/2}$-sectors for the cone or $\delta^{1/k}$-arcs for the moment curve.
-- By Plancherel's theorem $D_2 = 1$, and Cauchy–Schwarz gives the trivial upper bound $D_p \le |\Theta_\delta|^{1/2}$.
-
 ## Sources
 
 - J. Bourgain and C. Demeter, *The proof of the $l^2$ decoupling conjecture*, Ann. of Math. 182(1) (2015), 351–389, §1, [DOI: 10.4007/annals.2015.182.1.9](https://doi.org/10.4007/annals.2015.182.1.9).

@@ -31,10 +31,6 @@ $$\|e^{it\Delta} u_0\|_{L^p(\mathbb{R}^d)} \lesssim_{d,p} |t|^{-d(1/2 - 1/p)} \|
 - [Fourier inversion formula](../fourier-transform/fourier-inv-fourier-eq.md)
 - [Convolution theorem](../fourier-transform/convolution-theorem.md)
 
-## Expansion
-
-Derived here, not stated in the source: Riesz–Thorin interpolation between the $L^1 \to L^\infty$ bound and $L^2$ unitarity gives the explicit constant, $\|e^{it\Delta} u_0\|_{L^p(\mathbb{R}^d)} \le (4\pi |t|)^{-d(1/2 - 1/p)} \|u_0\|_{L^{p'}(\mathbb{R}^d)}$.
-
 ## Sources
 
 - T. Tao, *Nonlinear Dispersive Equations: Local and Global Analysis*, AMS CBMS 106 (2006), §2.2, (2.11)–(2.14), [DOI: 10.1090/cbms/106](https://doi.org/10.1090/cbms/106).

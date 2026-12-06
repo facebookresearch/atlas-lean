@@ -34,12 +34,6 @@ In the diagonal Schrödinger case $q = r = 2(d+2)/d$, the homogeneous estimate i
 - [Littlewood–Paley square function equivalence in $L^p$](../oscillatory-integrals-and-restriction/littlewood-paley-square-function-equivalence.md)
 - [Sharp Kato smoothing identity for Schwartz data](../../partial-differential-equations/airy-equation-and-kato-smoothing/integral-norm-deriv-airy-solution-sq-eq.md)
 
-## Expansion
-
-Derived here, not stated in the sources: for the Airy group ($d = 1$), the [Keel–Tao estimate](keel-tao-abstract-strichartz-estimate.md) with $\sigma = 1/3$ and the Airy dispersive bound give, for every sharp $1/3$-admissible pair $(q, r)$ (for example $(q, r) = (8, 8)$),
-
-$$\|e^{-t\partial_x^3} u_0\|_{L^q_t(\mathbb{R}; L^r_x(\mathbb{R}))} \lesssim_{q,r} \|u_0\|_{L^2(\mathbb{R})}.$$
-
 ## Sources
 
 - R. S. Strichartz, *Restrictions of Fourier transforms to quadratic surfaces and decay of solutions of wave equations*, Duke Math. J. 44(3) (1977), 705–714, [DOI: 10.1215/s0012-7094-77-04430-1](https://doi.org/10.1215/s0012-7094-77-04430-1).
