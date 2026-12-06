@@ -3,6 +3,8 @@
 - [Run-length FM-index](run-length-fm-index.md)
 - [Counting in BWT-runs space](rlfm-counting.md)
 - [Toehold lemma](toehold-lemma.md)
+- [Varphi](varphi.md)
+- [Varphi Inverse](varphi-inverse.md)
 - [The function $\varphi$ on text positions](phi-function.md)
 - [$\varphi$ is determined by $O(r)$ samples](phi-from-run-samples.md)
 - [The r-index locates in BWT-runs bounded space](r-index-locate.md)
