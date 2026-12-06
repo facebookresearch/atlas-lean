@@ -2,9 +2,14 @@
 
 The statement that the Sendov radius is at most $1$ is Sendov's conjecture.
 
-Sendov's conjecture is posed in W. K. Hayman, *Research Problems in Function Theory* (Athlone, 1967), Problem 4.5, as cited in T. Tao, arXiv:2012.04125, Introduction. T. Tao's blog post "[A digestion of the proof of Sendov's conjecture](https://terrytao.wordpress.com/2026/08/12/a-digestion-of-the-proof-of-sendovs-conjecture/)" (12 August 2026) reports a proof by L. Mazur, found with an AI tool, which has not appeared in a refereed venue.
+## Remarks
+
+**The source's claims beyond the statement above.** Sendov's conjecture was introduced by Sendov in 1958 and first reported in the literature by Hayman (1967, Problem 4.5), as T. Tao writes (*Acta Math.* 229 (2022), 347–392, Introduction). It is known for all degrees $n < 9$ (J. E. Brown and G. Xiang, *J. Math. Anal. Appl.* 232 (1999), 272–292), and Tao proves it for all sufficiently large $n$ (*Acta Math.* 229 (2022), 347–392, Theorem 1.2).
+
+L. Mazur (2026, unrefereed) claims a computer-assisted proof (*A Computer-Assisted Proof of Sendov's Conjecture*, 5 August 2026, Abstract).
 
 ## Sources
 
 - T. Tao, Sendov's conjecture for sufficiently high degree polynomials, *Acta Math.* 229 (2022), 347–392; arXiv:2012.04125, Introduction, citing W. K. Hayman, *Research Problems in Function Theory* (Athlone, 1967), Problem 4.5.
+- J. E. Brown and G. Xiang, "Proof of the Sendov conjecture for polynomials of degree at most eight", *Journal of Mathematical Analysis and Applications* 232 (1999), 272–292. Its result is quoted from Tao's introduction, reference [3].
 - Lech Mazur, A Computer-Assisted Proof of Sendov's Conjecture, ProofAtlas, August 5, 2026, https://www.proofatlas.ai/papers/sendov-conjecture/SENDOV_CONJECTURE_PROOF_AUGUST_5_2026.pdf. The source is an unrefereed preprint.
