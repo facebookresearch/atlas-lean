@@ -27341,6 +27341,7 @@
   "WantedExt/GroupTheory/VarietyJoinFiniteSectionKourovka8Problem22Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Generation of varieties of groups"},
   "WantedExt/GroupTheory/VarietyLatticeNotLocallyFiniteKourovka6Problem14Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Lattices of varieties of groups"},
   "WantedExt/GroupTheory/VarietyWithoutIndependentBasisKourovka4Problem64Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Independent bases of laws"},
+  "WantedExt/GroupTheory/VectorReachabilityProblemWanted": {"to": "GroupTheory/semigroups-and-monoids", "title": "Decision problems for matrix semigroups"},
   "WantedExt/GroupTheory/WreathProductConjugacySeparableKourovka2Problem17Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Conjugacy separability"},
   "WantedExt/GroupTheory/ZBarGroupNormalSubgroupKourovka8Problem16Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Normal systems of subgroups"},
   "Domains/Biology/Omics/IntronJaccard": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Aberrant splicing detection"},

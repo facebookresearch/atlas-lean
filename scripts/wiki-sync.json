@@ -99906,6 +99906,7 @@
 "MathlibExt.GroupTheory.VarietySolvableWordProblemGenerationKourovka6Problem17Wanted.varietyGeneratedBySolvableWordProblemGroups_refuted": "7f5d239312d10e6c",
 "MathlibExt.GroupTheory.VarietyWithoutIndependentBasisKourovka4Problem64Wanted.existsVarietyWithoutIndependentBasis": "b80aeceb0203c366",
 "MathlibExt.GroupTheory.VarietyWithoutIndependentBasisKourovka4Problem64Wanted.existsVarietyWithoutIndependentBasis_holds": "865f9308e73f6110",
+"MathlibExt.GroupTheory.VectorReachabilityProblemWanted.vectorReachabilityProblem": "480bfc3f2512fd65",
 "MathlibExt.GroupTheory.WeakChainConditionsKourovka10Problem14Wanted.WeakMaximalCondition": "d5a3baf6c08fda04",
 "MathlibExt.GroupTheory.WeakChainConditionsKourovka10Problem14Wanted.WeakMinimalCondition": "2caa7e1e3ff06c62",
 "MathlibExt.GroupTheory.WeakChainConditionsKourovka10Problem14Wanted.maximalImpliesWeakMinimal": "8d03a5ec85ab52f2",
