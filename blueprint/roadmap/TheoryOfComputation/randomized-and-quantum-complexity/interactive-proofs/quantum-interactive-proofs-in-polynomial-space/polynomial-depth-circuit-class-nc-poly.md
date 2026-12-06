@@ -6,7 +6,7 @@ $\mathrm{NC}(\mathrm{poly})$ is the class of promise problems $(\Pi_{\mathrm{yes
 - $C_n$ has at most $2^{p(n)}$ gates and depth at most $q(n)$;
 - the output of $C_n$ is its last gate: every $x \in \Pi_{\mathrm{yes}}$ of length $n$ makes it true, and no $x \in \Pi_{\mathrm{no}}$ of length $n$ does;
 
-and the family is polynomial-space uniform: the number of gates of $C_n$, computed from $1^n$, and the description of gate $j$ of $C_n$ (its kind and the gates or inputs it reads), computed from $(1^n, j)$, are both given by functions computable in space polynomial in the input length, hence in $\mathrm{poly}(n)$ by the size bound. It is the polynomial-depth analogue of $\mathrm{NC} = \bigcup_k \mathrm{NC}^k$ (depth $\log^k n$, polynomial size).
+and the family is polynomial-space uniform: the number of gates of $C_n$, computed from $1^n$, and the description of gate $j$ of $C_n$ (its kind and the gates or inputs it reads), computed from $(1^n, j)$, are both given by functions computable in space polynomial in the input length, hence in $\mathrm{poly}(n)$ by the size bound. It is the polynomial-depth analogue of $\mathrm{NC} = \bigcup_k \mathrm{NC}^k$ (depth $\log^k n$, polynomial size). Jain, Ji, Upadhyay and Watrous define $\mathrm{NC}(\mathrm{poly})$ in one sentence; bounded fan-in, the $2^{p(n)}$ size bound, the promise form and the gate-count form of uniformity are the conventions of this statement.
 
 ## Expansion
 
@@ -16,5 +16,5 @@ Statement prerequisites:
 
 ## Sources
 
-- Rahul Jain, Zhengfeng Ji, Sarvagya Upadhyay, John Watrous, "QIP = PSPACE", Journal of the ACM 58(6) (2011), STOC (2010); arXiv:0907.4737, Section 2.4 (the definition).
-- Allan Borodin, "On relating time and space to size and depth", SIAM Journal on Computing 6(4) (1977), which gives $\mathrm{NC}(\mathrm{poly}) = \mathrm{PSPACE}$.
+- Rahul Jain, Zhengfeng Ji, Sarvagya Upadhyay, John Watrous, "QIP = PSPACE", Journal of the ACM 58(6) (2011), STOC (2010); arXiv:0907.4737v2, Section 2.4 (the definition).
+- Allan Borodin, "On relating time and space to size and depth", SIAM Journal on Computing 6(4) (1977), 733–744, which gives $\mathrm{NC}(\mathrm{poly}) = \mathrm{PSPACE}$.

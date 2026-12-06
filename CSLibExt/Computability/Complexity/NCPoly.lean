@@ -30,9 +30,14 @@ output gate (the last gate) are uniformly determined, and one gives the descript
 gate. A promise problem is a pair `(Yes, No)` of sets of bitstrings, as for `QMAPromise`; no
 condition is imposed on bitstrings outside `Yes ∪ No`.
 
+Jain, Ji, Upadhyay and Watrous define NC(poly) in one sentence; bounded fan-in, the `2 ^ p(n)`
+size bound, the promise form and the gate-count form of uniformity are this module's
+conventions.
+
 Sources: R. Jain, Z. Ji, S. Upadhyay and J. Watrous, "QIP = PSPACE", Journal of the ACM 58(6)
-(2011), arXiv:0907.4737, Section 2.4 (the definition); A. Borodin, "On relating time and space
-to size and depth", SIAM Journal on Computing 6(4) (1977), which gives NC(poly) = PSPACE.
+(2011), arXiv:0907.4737v2, Section 2.4 (the definition); A. Borodin, "On relating time and space
+to size and depth", SIAM Journal on Computing 6(4) (1977), 733–744, which gives
+NC(poly) = PSPACE.
 -/
 
 @[expose] public section
@@ -45,8 +50,7 @@ open MetaMathlibExt.BitstringEncoding
 polynomial-space computable when there are a natural number $d$ and a time bound
 $t : \mathbb{N} \to \mathbb{N}$ such that some multi-tape Turing machine with binary alphabet and
 finitely many states, on every bitstring input $x$, halts with output $f(x)$ within $t(|x|)$
-steps and visits at most $|x|^d + d$ work-tape cells in total. This is the polynomial-space
-counterpart of `LogSpaceComputable`. -/
+steps and visits at most $|x|^d + d$ work-tape cells in total. -/
 def PolySpaceComputable (f : List Bool → List Bool) : Prop :=
   ∃ d, ∃ t : ℕ → ℕ,
     _root_.Turing.MultiTapeTM.ComputableInTimeAndSpaceOfLength f
@@ -57,16 +61,11 @@ Boolean circuits, $C_n$ having $n$ inputs, is polynomial-space uniform when ther
 polynomial-space computable functions $S$ and $D$ on bitstrings such that, for every $n$:
 
 * decoding $S(1^n)$ as a natural number (in binary) succeeds and returns the number of gates of
-  $C_n$, where $1^n$ is the string of $n$ ones; so the extent of $C_n$, and hence its output
-  gate (the last gate), is computed in space polynomial in $n$;
+  $C_n$, where $1^n$ is the string of $n$ ones;
 * for every gate index $j$ of $C_n$, decoding $D$ applied to the encoding of the pair $(1^n, j)$
   (the string of $n$ ones, followed by $j$ in binary) as a (gate kind, references) pair succeeds
   and returns the serial encoding of gate $j$ of $C_n$: its kind and the indices of the gates or
-  inputs it reads.
-
-When $C_n$ has at most $2^{p(n)}$ gates for a polynomial $p$, the gate count has $O(p(n))$ bits
-and the input $(1^n, j)$ has length $O(n + p(n))$, so all of these are computed in space
-polynomial in $n$. -/
+  inputs it reads. -/
 def PolySpaceUniformCircuitFamily (C : (n : ℕ) → List (ACGate n)) : Prop :=
   (∃ size : List Bool → List Bool, PolySpaceComputable size ∧
     ∀ n, bitDecode (size (List.replicate n true)) = some (C n).length) ∧
