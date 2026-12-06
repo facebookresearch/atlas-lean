@@ -333,7 +333,7 @@ theorem scaledProfit_error {ε : ℚ} (hε : 0 < ε) {n : Nat} (hn : 0 < n) (W :
           mul_lt_mul_of_pos_left hlt hμ
 
 /-- **Bound on a rounded profit.** Let $M > 0$ and let $x$ be an item whose value is at most $M$ if
-it fits alone (as for $M = $ `fitMax`). Then its rounded profit is at most
+it fits alone (as for $M$ = `fitMax`). Then its rounded profit is at most
 $\lfloor n b / a \rfloor$, with $a$ = `ε.num.toNat` and $b$ = `ε.den` (natural-number division;
 for $\varepsilon \le 0$, $a = 0$ and both sides are $0$). The hypothesis on the value is needed:
 a fitting item of value $2$ with $M = 1$ has rounded profit $2$ when $n = W = \varepsilon = 1$. -/
@@ -360,7 +360,7 @@ theorem roundedAt_le {ε : ℚ} (items : List Item) (W : Nat) (hM : 0 < fitMax W
     simpa [itemValue, fitMax] using this
   · simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none hk]
 
-/-- **Bound on the rounded profit sum.** For $0 < \varepsilon$ and $M = $ `fitMax` $> 0$, the
+/-- **Bound on the rounded profit sum.** For $0 < \varepsilon$ and $M$ = `fitMax` $> 0$, the
 rounded profit sum $P' = \sum_i p'_i$ satisfies two bounds: $P' \le n \lfloor n b / a \rfloor$,
 in natural numbers, and $P' \le n^2 / \varepsilon$, in rationals. -/
 theorem sum_scaledProfit_le {ε : ℚ} (hε : 0 < ε) (items : List Item) (W : Nat)
@@ -503,7 +503,7 @@ private theorem totalProfit_rounded_eq {ε : ℚ} {items : List Item} {W : Nat}
   simp only [roundedAt, scaledProfit, hget, weight_le_of_feasible h hi, ↓reduceIte]
 
 /-- **Additive loss of the rounded optimum.** For $0 < \varepsilon = a / b$ and
-$M = $ `fitMax` $> 0$, the set $S$ returned by `approx` satisfies
+$M$ = `fitMax` $> 0$, the set $S$ returned by `approx` satisfies
 $b\,v(T) \le b\,v(S) + a M$ for every feasible $T$, that is $v(T) \le v(S) + \varepsilon M$. -/
 theorem approx_additive {ε : ℚ} (hε : 0 < ε) (items : List Item) (W : Nat)
     (hM : fitMax W items ≠ 0) (T : Finset (Fin items.length)) (hT : Feasible items W T) :
