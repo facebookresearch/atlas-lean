@@ -11,7 +11,7 @@ cardinality $\aleph_{\alpha+1}$.
 ## Depends on
 
 - [Axiom of constructibility V = L](axiom-of-constructibility.md)
-- [CH and GCH as sentences of the language of set theory](../zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
+- [The generalized continuum hypothesis as a sentence of the language of set theory](../zermelo-fraenkel-axioms/gch-sentence.md)
 
 ## Proof depends on
 
