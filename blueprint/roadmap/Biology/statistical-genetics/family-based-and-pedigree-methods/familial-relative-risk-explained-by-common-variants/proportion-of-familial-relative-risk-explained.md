@@ -19,11 +19,6 @@ the bias correction, $\hat\Pi(\mathcal{V})$ is negative whenever
 $\sum_{i \in \mathcal{V}} p_i(1-p_i)\hat\beta_i^{2} < \sum_{i \in \mathcal{V}} p_i(1-p_i)\tau_i^{2}$, and
 nothing confines it to $[0,1]$.
 
-## Depends on
-
-- [Risch's recurrence-risk ratio](../risch-recurrence-risk-ratios-for-multilocus-trai/recurrence-ratio.md)
-- [Offspring genotype law under random union of gametes](../../../population-genetics/hardy-weinberg-law/offspring.md)
-
 ## Expansion
 
 The approximation behind the denominator: if risk is multiplicative across independent loci with
@@ -44,6 +39,11 @@ overstates the explained variance, most severely for variants whose effects are 
 their standard errors. The estimator still inherits winner's curse when $\mathcal{V}$ is selected by
 significance in the same data, and it assumes the variants are in linkage equilibrium with each other,
 so correlated variants in one locus must be reduced to independent signals before summing.
+
+Statement prerequisites:
+
+- [Risch's recurrence-risk ratio](../risch-recurrence-risk-ratios-for-multilocus-trai/recurrence-ratio.md)
+- [Offspring genotype law under random union of gametes](../../../population-genetics/hardy-weinberg-law/offspring.md)
 
 ## Sources
 
