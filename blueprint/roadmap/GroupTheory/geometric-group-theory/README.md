@@ -23,3 +23,4 @@ Large-scale and analytic properties of finitely generated groups: growth, word-h
 - [Ping-pong and free subgroups](ping-pong-and-free-subgroups/README.md)
 - [Growth types and exponential growth](growth-types-and-exponential-growth/README.md)
 - [Bass–Serre theory (actions on trees and graphs of groups)](bass-serre-theory/README.md)
+- [Mapping class groups and surfaces](mapping-class-groups/README.md)
