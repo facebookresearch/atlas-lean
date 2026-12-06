@@ -103,8 +103,12 @@ theorem integrable_generator {f : ℕ × E → ℝ} {B K L : ℝ}
 
 variable [IsProbabilityMeasure P]
 
-/-- Dynkin's integrated identity on configuration space: the terminal observable is
-integrable by the martingale and the compensator, and product integrability licenses Fubini. -/
+/-- **Dynkin's integrated identity on configuration space.** For a test `F` in the martingale
+domain (`DynkinTest` on `[0, T]`), with `0 ≤ T` and `P` a probability measure,
+`∫ F (X T ω) dP = ∫ F (X 0 ω) dP + ∫_{(0, T]} ∫ generator (A s) (b s) (d s) F (X s ω) dP ds`.
+
+Source: Ventre et al., J. Math. Biol. 92(5) (2026), Article 68,
+doi:10.1007/s00285-026-02375-5, §3.1, Proposition 5. -/
 theorem DynkinTest.balance {F : Config E → ℝ} (h : DynkinTest P ℱ X A b d T F) (hT : 0 ≤ T) :
     (∫ ω, F (X T ω) ∂P) = (∫ ω, F (X 0 ω) ∂P) +
       ∫ s in Ioc 0 T, ∫ ω, generator (A s) (b s) (d s) F (X s ω) ∂P := by
