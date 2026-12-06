@@ -29,14 +29,19 @@ addition, multiplication by plaintext weights, and squaring evaluate its operati
 
 namespace Cslib.MachineLearning.CryptoNets
 
-/-- A layer with finite input and output dimensions and input-independent coefficients. -/
+/-- A layer from $\mathbb{Z}^m$ to $\mathbb{Z}^n$ with input-independent coefficients: a weighted
+sum $z \mapsto Wz + b$ with an integer $n \times m$ matrix $W$ and bias $b \in \mathbb{Z}^n$; the
+coordinatewise square ($m = n$); or a pooling layer given by a finite window $S_j$ of input
+indices for each output $j$. -/
 inductive PolyLayer : ℕ → ℕ → Type where
   | weightedSum {m n : ℕ} (weights : Matrix (Fin n) (Fin m) ℤ)
       (bias : Fin n → ℤ) : PolyLayer m n
   | square {n : ℕ} : PolyLayer n n
   | pool {m n : ℕ} (windows : Fin n → Finset (Fin m)) : PolyLayer m n
 
-/-- Integer semantics; only the square constructor multiplies two input-dependent values. -/
+/-- Evaluate a layer at $z \in \mathbb{Z}^m$: $Wz + b$ for a weighted sum, $(z_j^2)_j$ for the
+square layer, and $(\sum_{i \in S_j} z_i)_j$ for pooling. Only the square layer multiplies two
+input-dependent values. -/
 def PolyLayer.eval {m n : ℕ} (layer : PolyLayer m n) (z : Fin m → ℤ) : Fin n → ℤ :=
   match layer with
   | .weightedSum weights bias => weights.mulVec z + bias
