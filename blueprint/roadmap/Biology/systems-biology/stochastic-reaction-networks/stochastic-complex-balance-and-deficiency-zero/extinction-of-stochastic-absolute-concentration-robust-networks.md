@@ -16,4 +16,4 @@ Since $y_2 \le y_1$ componentwise, $y_1$ is dominated by $y_2$ in the source's s
 
 ## Sources
 
-- David F. Anderson, Germán A. Enciso and Matthew D. Johnston, "Stochastic analysis of biochemical reaction networks with absolute concentration robustness", *Journal of The Royal Society Interface* 11 (2014), 20130943, <https://doi.org/10.1098/rsif.2013.0943>, Section 3.1, Theorem 3.2 and the absorption statement after it (Theorem 2 in arXiv:1310.3761, <https://doi.org/10.48550/arXiv.1310.3761>).
+- David F. Anderson, Germán A. Enciso and Matthew D. Johnston, "Stochastic analysis of biochemical reaction networks with absolute concentration robustness", *Journal of The Royal Society Interface* 11 (2014), 20130943, <https://doi.org/10.1098/rsif.2013.0943>, Section 3.1, Theorem 3.2 and the absorption statement after it (Theorem 2 in arXiv:1310.3761v2, <https://doi.org/10.48550/arXiv.1310.3761>).

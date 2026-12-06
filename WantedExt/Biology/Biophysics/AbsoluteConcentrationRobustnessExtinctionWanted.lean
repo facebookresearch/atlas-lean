@@ -38,7 +38,7 @@ complexes, turned-off complexes and chain steps are those of
 
 Sources: D. F. Anderson, G. A. Enciso, M. D. Johnston, "Stochastic analysis of biochemical
 reaction networks with absolute concentration robustness", J. R. Soc. Interface 11 (2014)
-20130943, Section 3.1, the extinction corollary to Theorem 3.2 (Theorem 2 in arXiv:1310.3761).
+20130943, Section 3.1, the extinction corollary to Theorem 3.2 (Theorem 2 in arXiv:1310.3761v2).
 https://doi.org/10.1098/rsif.2013.0943, https://doi.org/10.48550/arXiv.1310.3761.
 -/
 module
@@ -71,7 +71,7 @@ conservative, the chain moves on a finite set, so this is the same as absorption
 probability one, in a set of states at which no non-terminal complex can react.
 
 Source: D. F. Anderson, G. A. Enciso, M. D. Johnston, J. R. Soc. Interface 11 (2014) 20130943,
-Section 3.1, extinction corollary to Theorem 3.2 (Theorem 2 in arXiv:1310.3761). -/
+Section 3.1, extinction corollary to Theorem 3.2 (Theorem 2 in arXiv:1310.3761v2). -/
 theorem_wanted exists_reachable_forall_isTurnedOff {S ρ : Type*} (N : ReactionNetwork S ρ)
     [Fintype S] [Fintype ρ] (hcons : IsConservative N)
     (hδ : N.deficiency = 1)
