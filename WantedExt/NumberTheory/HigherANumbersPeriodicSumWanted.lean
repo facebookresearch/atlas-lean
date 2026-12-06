@@ -24,6 +24,7 @@ public import MathlibExt.NumberTheory.HigherANumbersDeltaDigitCriterion
 public import MathlibExt.NumberTheory.HigherANumbersLatticeCountSums
 public import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent
 
 /-!
 # Higher `a`-numbers in `ℤ_p`-towers via lattice points
@@ -39,7 +40,9 @@ periods (`basePDigit`, `basePPeriod`, `basePDelay`), the rounding indicator `δ`
 `δ₀`, sums of floors and of `δ`, and the expansion of the higher `a`-numbers. Statements about
 `a^r(X_n)` use the lattice-point expression of Theorem 1 (`higherANumberLatticeCount`). The
 theorem `higherANumberLatticeCount_period_small_d` is proved in
-`MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD`.
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD`, and
+`sum_higherANumberDelta_by_exponent` in
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent`.
 Statements follow the arXiv text (arXiv:2407.13969v3); Theorem 4 follows the journal version.
 -/
 
@@ -145,29 +148,6 @@ Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Lemma 9 (`F_0 = 0`). -/
 theorem deltaZeroSumCorrection_zero (p d e : ℕ) : deltaZeroSumCorrection p d 0 e = 0 := by
   simp [deltaZeroSumCorrection]
-
-/-- **Splitting the sum of $\delta$ by powers of $p$.** Let $p$ be a prime, $d$ a natural number
-dividing $p - 1$, $x \ge 1$ a rational number and $n$ a natural number. With $\tau = (p + 1)/d$,
-let $\delta(i)$ be $0$ if the sequence of base-$p$ digits of $\tau i$ at $p^0, p^1, p^2, \ldots$
-is lexicographically larger than its sequence of digits at $p^{-1}, p^{-2}, \ldots$, and $1$
-otherwise, and let $\delta_0(i)$ be $0$ if $p \mid i$ and $\delta(i)$ otherwise. Then
-$$
-\sum_{i=1}^{\lfloor x^{-1} p^n \rfloor} \delta(i) =
-\sum_{e=0}^{n} \sum_{1 \le i \le \lfloor x^{-1} p^e \rfloor, p \nmid i} \delta(i) =
-\sum_{e=0}^{n} \sum_{i=1}^{\lfloor x^{-1} p^e \rfloor} \delta_0(i).
-$$
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Lemma 8 (`integers-2026-A78-lem-8`). -/
-public theorem_wanted sum_higherANumberDelta_by_exponent (p d : ℕ) [Fact p.Prime]
-    (hd : d ∣ p - 1) {x : ℚ} (hx : 1 ≤ x) (n : ℕ) :
-    ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / x⌋₊, higherANumberDelta p d i =
-        ∑ e ∈ range (n + 1), ∑ i ∈ (Icc 1 ⌊(p : ℚ) ^ e / x⌋₊).filter (fun i => ¬ p ∣ i),
-          higherANumberDelta p d i ∧
-      ∑ e ∈ range (n + 1), ∑ i ∈ (Icc 1 ⌊(p : ℚ) ^ e / x⌋₊).filter (fun i => ¬ p ∣ i),
-          higherANumberDelta p d i =
-        ∑ e ∈ range (n + 1), ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ e / x⌋₊, higherANumberDeltaZero p d i
 
 /-- **Sum of $p^n - \lfloor x i \rfloor$.** Let $p$ be a prime and $x$ a positive rational with
 $v_p(x) \ge 0$. Let $x_D$ be the prime-to-$p$ part of the denominator of $x$, let $D_{x^{-1}}$
