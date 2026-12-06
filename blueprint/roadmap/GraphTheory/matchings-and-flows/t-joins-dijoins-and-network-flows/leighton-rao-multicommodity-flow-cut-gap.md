@@ -42,4 +42,4 @@ A complete expansion breaks this frontier theorem into modular sub-results:
 - J. Bourgain, "On Lipschitz embedding of finite metric spaces in Hilbert space", *Israel Journal of Mathematics* 52 (1985), 46–52, <https://doi.org/10.1007/BF02776078>
 - N. Linial, E. London, and Y. Rabinovich, "The geometry of graphs and some of its algorithmic applications", *Combinatorica* 15(2) (1995), 215–245, Theorem 4.1, <https://doi.org/10.1007/BF01200757>
 - Y. Aumann and Y. Rabani, "An $O(\log k)$ approximate min-cut max-flow theorem and approximation algorithm", *SIAM Journal on Computing* 27(1) (1998), 291–301, <https://doi.org/10.1137/S0097539794285983>
-- D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*, Cambridge University Press, 2011, Ch. 8 (§8.5) and Ch. 15 (§15.1), <https://doi.org/10.1017/CBO9780511921735>
+- D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*, Cambridge University Press, 2011, §15.1 (Theorem 15.5 and Corollary 15.7), <https://doi.org/10.1017/CBO9780511921735>

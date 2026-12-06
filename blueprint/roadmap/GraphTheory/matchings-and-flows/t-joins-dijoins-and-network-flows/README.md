@@ -2,7 +2,7 @@
 
 Polyhedral and min-max network optimization beyond single-commodity flow: $T$-joins, Chinese postman, Seymour's $T$-cut packing, Lucchesi–Younger dijoins, Edmonds' arborescences, augmenting-path and blocking-flow complexity, negative-cycle min-cost flow optimality, and multicommodity flow–cut duality.
 
-- [T-joins and T-cuts](t-join-and-t-cut.md)
+- [Every T-join meets every T-cut in an odd number of edges](t-join-and-t-cut.md)
 - [Chinese postman problem via minimum-weight T-joins](chinese-postman-via-t-joins.md)
 - [Edmonds–Johnson T-join polytope theorem](edmonds-johnson-t-join-polytope.md)
 - [Seymour's T-join and T-cut packing theorem](seymour-t-join-t-cut-packing-theorem.md)
@@ -10,7 +10,10 @@ Polyhedral and min-max network optimization beyond single-commodity flow: $T$-jo
 - [Lucchesi–Younger theorem](lucchesi-younger-theorem.md)
 - [Edmonds' disjoint arborescences theorem](edmonds-disjoint-arborescences-theorem.md)
 - [Edmonds' arborescence and branching polytope theorem](edmonds-arborescence-polytope-theorem.md)
-- [Ford–Fulkerson integrality and Dinic complexity bounds](ford-fulkerson-integrality-and-dinic-complexity.md)
+- [Ford–Fulkerson terminates on integral capacities](ford-fulkerson-integral-termination.md)
+- [Augmenting paths need not reach a maximum flow on irrational capacities](ford-fulkerson-irrational-capacities.md)
+- [Dinic's algorithm runs in $O(n^2 m)$ time](dinic-blocking-flow-complexity.md)
+- [Dinic's algorithm on unit-capacity networks (Even–Tarjan)](dinic-on-unit-capacity-networks.md)
 - [Negative-cycle optimality criterion for minimum-cost flows](negative-cycle-optimality-for-min-cost-flow.md)
 - [Multicommodity flows and sparsest cuts](multicommodity-flow-and-sparsest-cut.md)
 - [Metric duality for multicommodity flow feasibility](metric-duality-for-multicommodity-flow.md)

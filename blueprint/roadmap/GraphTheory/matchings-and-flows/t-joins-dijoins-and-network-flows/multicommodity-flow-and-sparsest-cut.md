@@ -32,5 +32,5 @@ None.
 
 ## Sources
 
-- T. Leighton and S. Rao, "Multicommodity max-flow min-cut theorems and their use in designing approximation algorithms", *Journal of the ACM* 46(6) (1999), 787–832, §2, <https://doi.org/10.1145/331524.331526>
-- D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*, Cambridge University Press, 2011, Ch. 8 (§8.4–8.5) and Ch. 15 (§15.1), <https://doi.org/10.1017/CBO9780511921735>
+- T. Leighton and S. Rao, "Multicommodity max-flow min-cut theorems and their use in designing approximation algorithms", *Journal of the ACM* 46(6) (1999), 787–832, §1.2, <https://doi.org/10.1145/331524.331526>
+- D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*, Cambridge University Press, 2011, Exercise 8.6, §15.1 and §15.4, <https://doi.org/10.1017/CBO9780511921735>

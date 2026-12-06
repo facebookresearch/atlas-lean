@@ -10,7 +10,7 @@ $$
 \min \{ |J| : J \subseteq A \text{ is a dijoin} \} = \max \{ k : \exists C_1, \dots, C_k \in \mathcal{C}(D) \text{ pairwise disjoint} \}.
 $$
 
-2. (**Weighted TDI form**) The linear system $x \ge 0$, $x(C) \ge 1$ for all $C \in \mathcal{C}(D)$ is totally dual integral: for every $w : A \to \mathbb{Z}_{\ge 0}$, the minimum weight of a dijoin equals the maximum total multiplicity $\sum_{C \in \mathcal{C}(D)} y_C$ over $y : \mathcal{C}(D) \to \mathbb{Z}_{\ge 0}$ satisfying $\sum_{C \ni a} y_C \le w(a)$ for all $a \in A$. Moreover, an optimal packing $y$ can be chosen whose shores form a laminar (cross-free) family.
+2. (**Weighted TDI form**) The linear system $x \ge 0$, $x(C) \ge 1$ for all $C \in \mathcal{C}(D)$ is totally dual integral: for every $w : A \to \mathbb{Z}_{\ge 0}$, the minimum weight of a dijoin equals the maximum total multiplicity $\sum_{C \in \mathcal{C}(D)} y_C$ over $y : \mathcal{C}(D) \to \mathbb{Z}_{\ge 0}$ satisfying $\sum_{C \ni a} y_C \le w(a)$ for all $a \in A$. Moreover, an optimal packing $y$ can be chosen whose shores form a cross-free family (for any two shores $U, W$: $U \subseteq W$, $W \subseteq U$, $U \cap W = \emptyset$ or $U \cup W = V$).
 
 ## Proof idea
 

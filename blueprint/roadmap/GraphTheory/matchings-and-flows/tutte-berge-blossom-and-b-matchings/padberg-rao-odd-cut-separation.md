@@ -18,7 +18,7 @@ $$
 T' = \{ z_e : u_e \text{ is odd} \} \cup \left\{ v \in V : b(v) + \sum_{e \in E :\; h_e = v} u_e \text{ is odd} \right\}.
 $$
 
-If $T' = \emptyset$, then $b(U) + u(F)$ is even for every $U \subseteq V$ and $F \subseteq \delta(U)$, so no odd-cut inequality exists; otherwise $|T'| \ge 2$ is even, and $x$ violates some odd-cut inequality $x(\delta(U) \setminus F) + u(F) - x(F) \ge 1$ ($U \subseteq V$, $F \subseteq \delta(U)$, $b(U) + u(F)$ odd) if and only if $G'$ contains a $T'$-odd cut of capacity strictly less than $1$. Thus testing membership and finding a violated inequality run in polynomial time via (1). The non-perfect case $x(\delta(v)) \le b(v)$ reduces to the perfect case by introducing a slack vertex joined to every $v \in V$ (or duplicating $G$ with slack edges).
+If $T' = \emptyset$, then $b(U) + u(F)$ is even for every $U \subseteq V$ and $F \subseteq \delta(U)$, so no odd-cut inequality exists; otherwise $|T'| \ge 2$ is even, and $x$ violates some odd-cut inequality $x(\delta(U) \setminus F) + u(F) - x(F) \ge 1$ ($U \subseteq V$, $F \subseteq \delta(U)$, $b(U) + u(F)$ odd) if and only if $G'$ contains a $T'$-odd cut of capacity strictly less than $1$. Thus testing membership and finding a violated inequality run in polynomial time via (1).
 
 ## Proof idea
 
