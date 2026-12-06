@@ -38,3 +38,7 @@ Use the worked comparison on that page to predict what changes between $10\Lambd
 - [Leading-logarithmic scale dependence of parton distributions](leading-log-parton-evolution.md)
 
 Read the hard-scattering model first. It combines incoming quark densities, a quark–quark scattering cross section and fragmentation into the observed hadron; the running coupling alone supplies none of those distributions. Then read the moment-evolution page: evolution relates moments at two scales **given** their values at a reference scale and an evolution matrix. Its historical four-flavor choice is separate from the three-flavor exercise. See [Field and Feynman, §IV A, Eq. (4.1), p. 2601](https://authors.library.caltech.edu/records/sh6yj-zya21) and [Feynman, Field and Fox, §III B, Eqs. (3.4)–(3.5), pp. 3324–3325](https://authors.library.caltech.edu/records/a8xmb-q6107).
+
+## Singlet and octet color components of a quark–antiquark pair
+
+- [Partons and quantum chromodynamics](singlet-octet-color-components.md)
