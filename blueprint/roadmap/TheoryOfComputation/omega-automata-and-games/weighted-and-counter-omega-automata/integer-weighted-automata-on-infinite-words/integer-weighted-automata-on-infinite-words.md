@@ -1,26 +1,14 @@
 # Integer weighted automata on infinite words
 
-An integer weighted automaton reads an infinite word along a nondeterministic path whose transitions carry integer weights, and accepts the word when some prefix of some path ends in a final state with total weight zero.
+An integer weighted automaton reads an infinite word along a nondeterministic run whose transitions carry integer weights, and accepts the word when some prefix of some run ends in a final state with total weight zero.
 
-An *integer weighted automaton* $\mathcal A=(Q,A,\sigma,q_0,F)$ has a finite set $Q$ of states, a finite alphabet $A$, transitions $\sigma\subseteq Q\times A\times Q\times\mathbb Z$, an initial state $q_0$ and final states $F\subseteq Q$; it is complete: every state has at least one transition on every letter. For a path $\pi=t_0t_1\cdots$ with $t_j=(q_j,a_j,q_{j+1},z_j)$ and a finite prefix $p=t_0\cdots t_n$, the *weight* of $p$ is $\gamma(p)=z_0+\cdots+z_n$, and $p$ *reaches* $q_{n+1}$. The language of $\mathcal A$ is
+Let $Q$ be a type of states and $A$ a type of letters, let $\sigma\subseteq Q\times A\times Q\times\mathbb Z$ be a transition relation, $q_0\in Q$ an initial state and $F\subseteq Q$ a set of final states. A [run](is-run.md) on an infinite word $w=a_0a_1\cdots$ is a sequence of states $q_0,q_1,\dots$ starting at $q_0$ and of weights $z_0,z_1,\dots$ with $(q_j,a_j,q_{j+1},z_j)\in\sigma$ for every $j$. The prefix through transition $n$ has [weight](prefix-weight.md) $z_0+\cdots+z_n$ and reaches $q_{n+1}$. The language of the automaton is
 
 $$
-L(\mathcal A)=\{w\in A^\omega:\ \text{some path }\pi\text{ labeled }w\text{ has a prefix }p\text{ with }\gamma(p)=0\text{ that reaches a state of }F\}.
+L(\mathcal A)=\{w\in A^\omega:\ \text{some run on }w\text{ has a prefix of weight }0\text{ that reaches a state of }F\}.
 $$
 
-In *reverse acceptance* the weight is computed on the reversed prefix $p^R$, still with $R(p) \in F$; this gives the language $L_R(\mathcal A)$. The *universality problem* asks whether $L(\mathcal A)=A^\omega$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Acceptance asks for a single zero-weight prefix, so it is a reachability condition along infinite runs rather than a Büchi condition.
+Acceptance asks for a single zero-weight prefix, so it is a reachability condition along infinite runs rather than a Büchi condition. The source considers finite automata $\mathcal A=(Q,A,\sigma,q_0,F)$ with a finite alphabet that are complete (every state has at least one transition on every letter); the language above is defined without these assumptions. [Reverse acceptance](reverse-language.md) and [universality](is-universal.md) have pages of their own.
 
 ## Sources
 
