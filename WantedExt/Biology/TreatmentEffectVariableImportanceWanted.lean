@@ -42,8 +42,8 @@ noncomputable def cateRV {Ω : Type*} [MeasurableSpace Ω]
   μ[Y₁ - Y₀ | MeasurableSpace.comap X inferInstance]
 
 /-- The subgroup-averaged effect given covariates outside `s`: `E[Y₁ - Y₀ | X_{-s}]`.
-Coordinates in `s` are masked to `0`, so the sigma-algebra sees only `X_{-s}`; it is `0` when
-`Y₁ - Y₀` is not integrable. -/
+Coordinates in `s` are masked to `0` before conditioning; it is `0` when `Y₁ - Y₀` is not
+integrable. -/
 noncomputable def cateSubRV {Ω : Type*} [MeasurableSpace Ω]
     {p : ℕ} (μ : Measure Ω) (Y₁ Y₀ : Ω → ℝ) (X : Ω → Fin p → ℝ)
     (s : Finset (Fin p)) : Ω → ℝ :=
@@ -62,9 +62,7 @@ noncomputable def teVIM {Ω : Type*} [MeasurableSpace Ω]
     predRisk μ (Y₁ - Y₀) (cateRV μ Y₁ Y₀ X)
 
 /-- The scaled share `Ψ_s` of effect heterogeneity explained by `X_s` beyond
-`X_{-s}`: `none` when `Var[τ(X)] = 0`, since the source leaves `Ψ_s` undefined
-for a treatment effect constant in `X`, and otherwise
-`some (Θ_s / Var[τ(X)])`. The unscaled `Θ_s` needs no such restriction. `Var` is the
+`X_{-s}`: `none` when `Var[τ(X)] = 0`, and otherwise `some (Θ_s / Var[τ(X)])`. `Var` is the
 `ProbabilityTheory.variance`, which is `0` for a random variable that is not square
 integrable, so `none` is also returned then. -/
 noncomputable def teVIMscaled {Ω : Type*} [MeasurableSpace Ω]
