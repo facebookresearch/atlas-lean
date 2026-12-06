@@ -1,0 +1,21 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointOriginalUnit.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointOriginalUnitClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19606",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505",
+    "https://github.com/facebookresearch/atlas-lean/pull/19564",
+    "https://github.com/facebookresearch/atlas-lean/pull/19606"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses the derived unit factorization of the chosen derived Quillen adjunction and the invertibility of the chosen left comparison at cofibrant objects.",
+  "proof_scope": "For CGWH spaces and the original Under.costar ⊣ Under.forget adjunction: the left comparison at an original space is the projected free pointed image of the chosen cofibrant-replacement map; the derived unit followed by its derived underlying image is the original unit word; at a cofibrant original space the left comparison is invertible, the derived, actual and iterated/horn underlying units are the original unit word followed by the derived underlying space of its localized inverse, and the actual and iterated/horn underlying Hom bijections send the point (respectively compared point) of any map out of the derived free pointed space to the original unit word followed by the derived underlying space of the inverse followed by that map. No enriched invariance is asserted.",
+  "validation": "The two Lean files pass focused Lean 4.36 checks on the receiving imports. Eleven axiom readbacks use only standard Lean axioms."
+}
