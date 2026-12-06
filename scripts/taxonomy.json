@@ -2108,6 +2108,7 @@
   "WantedExt/Geometry/DiscDiscrepancyUnboundedErdosProblem989Wanted": {"to": "Geometry/discrete-geometry", "title": "Unbounded discrepancy for discs"},
   "WantedExt/Geometry/DistanceMultiplicityEnergyErdosProblem95Wanted": {"to": "Geometry/discrete-geometry", "title": "Energy of distance multiplicities"},
   "WantedExt/Geometry/DuallyFlatStructureAMR59Problem0003Wanted": {"to": "Geometry/riemannian-geometry", "title": "Levi-Civita connection"},
+  "WantedExt/Geometry/EllipseFocusDirectrixWanted": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Conics"},
   "WantedExt/Geometry/EmptyConvexPolygonNumberErdosProblem216Wanted": {"to": "Geometry/discrete-geometry", "title": "Empty convex polygons in point sets"},
   "WantedExt/Geometry/ErdosProblem1207Wanted": {"to": "Geometry/discrete-geometry", "title": "Isosceles-free subsets of point sets"},
   "WantedExt/Geometry/ErdosProblem353Wanted": {"to": "Geometry/discrete-geometry", "title": "Isosceles trapezoids of area one in sets of infinite measure"},

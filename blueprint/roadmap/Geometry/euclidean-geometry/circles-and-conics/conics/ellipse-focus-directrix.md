@@ -14,11 +14,13 @@ The excluded case $e = 1$ gives a parabola and $e > 1$ a hyperbola, both of its 
 
 Proof sketch: in coordinates with $F'$ and $F$ on the first axis, symmetric about the origin, both conditions square to $x^2/a^2 + y^2/(a^2 - c^2) = 1$ with $c = ea$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None among the pages; the statement uses only distances to a point and a line.
 
-## Proof depends on
+Proof prerequisites:
 
 None among the pages; the proof sketch above is a computation.
 
