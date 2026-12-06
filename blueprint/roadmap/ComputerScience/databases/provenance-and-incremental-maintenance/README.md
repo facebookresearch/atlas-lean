@@ -28,3 +28,8 @@
 - [Support select](support-select.md)
 - [Restrictions mem of mem join](restrictions-mem-of-mem-join.md)
 - [Support rename](support-rename.md)
+- [Row](row.md)
+- [Relation](relation.md)
+- [Restrict Row](restrict-row.md)
+- [Rename Row](rename-row.md)
+- [Boolean Semiring](boolean-semiring.md)
