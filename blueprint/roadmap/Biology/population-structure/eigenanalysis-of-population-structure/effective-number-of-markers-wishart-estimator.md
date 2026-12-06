@@ -21,10 +21,6 @@ are the unique solution $(\hat n, \hat\sigma^2)$ with $\hat n > 0$ of the two mo
 
 $$L_1 = m \hat n \hat\sigma^2, \qquad 2 L_2 + L_1^2 = m (m + 2)\, \hat n (\hat n + 2)\, \hat\sigma^4.$$
 
-## Proof depends on
-
-- [The square of a standard normal variable is chi-square with one degree of freedom](../../../Probability/distributions/continuous/chi-square-distribution/gaussian-real-map-sq.md)
-
 ## Expansion
 
 1. The entries of $X$ satisfy $\mathbb{E}[X_{ii}] = n\sigma^2$, $\mathbb{E}[X_{ii}^2] = n(n+2)\sigma^4$ and
@@ -40,6 +36,10 @@ $$L_1 = m \hat n \hat\sigma^2, \qquad 2 L_2 + L_1^2 = m (m + 2)\, \hat n (\hat n
 4. Substituting $\hat\sigma^2 = L_1/(m\hat n)$ into the second equation gives
    $2L_2 + L_1^2 = (m+2)(1 + 2/\hat n)L_1^2/m$, which is linear in $1/\hat n$ and solves to the stated $\hat n$.
    For eigenvalues $1$ and $3$ ($m = 2$), $\hat n = 16$.
+
+Proof prerequisites:
+
+- [The square of a standard normal variable is chi-square with one degree of freedom](../../../Probability/distributions/continuous/chi-square-distribution/gaussian-real-map-sq.md)
 
 ## Sources
 
