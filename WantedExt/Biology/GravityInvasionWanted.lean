@@ -32,24 +32,38 @@ structure Parameters where
 def connectivityExponent (distance : Bool) (gamma : ℝ) : ℝ :=
   if distance then -gamma else gamma
 
-/-- The baseline-free invasion weight of candidate `k`, using the history at event `j`.
-The numerator uses incoming connections and the normalization uses outgoing connections.
-Real division and real powers are totalized outside their usual domains. -/
+/-- The baseline-free invasion weight of candidate $k$ at event $j$: with $N_k$ the population
+of $k$, $d_{ik}$ the connection weight from $i$ to $k$ and $e$ the connectivity exponent,
+$$w_{jk} = N_k^{\mu}\,\frac{\sum_{i : t_i < t_j} d_{ik}^{e}}
+{\left(\sum_{l \ne k} d_{kl}^{e}\right)^{\varepsilon}} + \rho.$$
+The numerator uses incoming connections from the locations infected before $t_j$, and the
+normalization uses outgoing connections. Outside their usual domains, $x/0 = 0$, $0^0 = 1$,
+$0^y = 0$ for $y \ne 0$, and $x^y = |x|^y \cos(\pi y)$ for $x < 0$. The source takes
+populations $N_k > 0$ and positive distances or flows $d_{ik}$. -/
 noncomputable def invasionWeight {n : ℕ} (t population : Fin n → ℝ)
     (d : Fin n → Fin n → ℝ) (distance : Bool) (θ : Parameters) (j k : Fin n) : ℝ :=
   population k ^ θ.mu *
     (∑ i with t i < t j, d i k ^ connectivityExponent distance θ.gamma) /
       (∑ l with l ≠ k, d k l ^ connectivityExponent distance θ.gamma) ^ θ.epsilon + θ.rho
 
-/-- Every candidate intensity at event `j` uses the common baseline `baseline (t j)`
-and the same already-infected locations, regardless of the candidate's onset time. -/
+/-- The intensity of candidate $k$ at event $j$: $\lambda_{jk} = \lambda_0(t_j)\,w_{jk}$, the
+baseline $\lambda_0$ at the event time $t_j$ times the invasion weight $w_{jk}$. Every candidate
+uses the baseline at $t_j$ and the locations infected before $t_j$, whatever its own onset
+time. -/
 noncomputable def intensity {n : ℕ} (t population : Fin n → ℝ)
     (d : Fin n → Fin n → ℝ) (distance : Bool) (θ : Parameters)
     (baseline : ℝ → ℝ) (j k : Fin n) : ℝ :=
   baseline (t j) * invasionWeight t population d distance θ j k
 
-/-- Conditional choice weight of candidate `k` in the risk set at event `j`.
-It is a probability when the normalizations and total risk-set intensity are positive. -/
+/-- The conditional onset probability of candidate $k$ at event $j$:
+$$P_{jk} = \frac{\lambda_{jk}}{\sum_{l : t_l \ge t_j} \lambda_{jl}},$$
+the intensity of $k$ over the total intensity of the risk set $\{l : t_l \ge t_j\}$, with
+$x/0 = 0$. It is a probability when $\rho \ge 0$, the populations, the connection weights and
+the baseline are positive, the normalizations are positive and the total risk-set intensity is
+positive. The source prints the denominator as $\sum_{t_k \ge t_j} \lambda(t_k \mid H_{t_k})$,
+with time and history at $t_k$; with that denominator $\lambda_0(t_j)$ cancels only when
+$\lambda_0$ is constant, so the source's claim that the baseline need not be estimated fails
+for it. Here every risk-set intensity is taken at $t_j$. -/
 noncomputable def onsetProbability {n : ℕ} (t population : Fin n → ℝ)
     (d : Fin n → Fin n → ℝ) (distance : Bool) (θ : Parameters)
     (baseline : ℝ → ℝ) (j k : Fin n) : ℝ :=
@@ -63,15 +77,21 @@ noncomputable def logPartialLikelihood {n : ℕ} (t population : Fin n → ℝ)
     (θ : Parameters) : ℝ :=
   ∑ j, Real.log (onsetProbability t population d distance θ baseline j j)
 
-/-- The same sum of logs with the common baseline removed. -/
+/-- The baseline-free log-likelihood
+$$\sum_j \log \frac{w_{jj}}{\sum_{k : t_k \ge t_j} w_{jk}},$$
+with $w$ the invasion weights, $x/0 = 0$, $\log 0 = 0$ and $\log x = \log |x|$ for
+$x < 0$. -/
 noncomputable def baselineFreeLogLikelihood {n : ℕ} (t population : Fin n → ℝ)
     (d : Fin n → Fin n → ℝ) (distance : Bool) (θ : Parameters) : ℝ :=
   ∑ j, Real.log (invasionWeight t population d distance θ j j /
     ∑ k ∈ riskSet t j, invasionWeight t population d distance θ j k)
 
-/-- Source parameter constraints on the domain of a finite partial log-likelihood.
-Positive normalizations exclude undefined divisions; positive observed invasion weights
-exclude the undefined logarithm of a zero observed probability. -/
+/-- The parameter domain of this formalization: the parameters with $\varepsilon \in [0, 1]$ and
+$\rho \ge 0$, every normalization $\left(\sum_{l \ne k} d_{kl}^{e}\right)^{\varepsilon}$
+positive, and every observed invasion weight $w_{jj}$ positive. The bounds on $\varepsilon$ and
+$\rho$ are this formalization's restriction: the source fits $\mu$, $\gamma$, $\varepsilon$
+and $\rho$ by a Nelder–Mead search with no bounds. The positivity conditions exclude undefined
+divisions and the logarithm of a zero observed probability. -/
 noncomputable def parameterDomain {n : ℕ} (t population : Fin n → ℝ)
     (d : Fin n → Fin n → ℝ) (distance : Bool) : Set Parameters :=
   {θ | θ.epsilon ∈ Set.Icc 0 1 ∧ 0 ≤ θ.rho ∧
@@ -87,7 +107,9 @@ noncomputable def IsEstimate {n : ℕ} (t population : Fin n → ℝ)
     IsMaxOn (logPartialLikelihood t population d distance baseline)
       (parameterDomain t population d distance) θ
 
-/-- Under the gravity-type invasion hazard, the conditional onset probability is the
+/-- Assume distinct onset times, positive populations, positive connection weights $d_{ik}$
+for $i \ne k$, a positive baseline, $\varepsilon \in [0, 1]$ and $\rho \ge 0$.
+Under the gravity-type invasion hazard, the conditional onset probability is the
 candidate's intensity divided by the total intensity of locations still at risk. All
 intensities use the event time and the locations infected strictly before that time.
 The arbitrary positive common baseline cancels from these probabilities, from their
