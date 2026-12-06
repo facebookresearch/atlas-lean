@@ -12,6 +12,7 @@ For a finite velocity distribution, the weighted calculation uses sums rather th
 
 - [Finite Velocity Bins Measure](finite-velocity-bins-measure.md)
 - [Finite Velocity Bins Summary](finite-velocity-bins-summary.md)
+- [Finite Velocity Bins pressure summary](finite-velocity-bins-pressure-summary.md)
 - [Pressure summary of finite velocity bins](finite-bin-pressure-summary.md)
 - [Merging velocity-bin pressure summaries](merging-velocity-bin-summaries.md)
 
