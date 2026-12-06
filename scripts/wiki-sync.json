@@ -38340,6 +38340,7 @@
 "Cslib.LTS.mem_csp_traces_iff": "3854f8b225dfd56f",
 "Cslib.LTS.observationCongruent_equivalence": "44c85f034d5f1fd9",
 "Cslib.LTS.observationCongruent_of_bisimilar": "f9f56538248aa771",
+"Cslib.LTS.observationalEquivalence_stratification": "de8548c78e55de1d",
 "Cslib.LTS.omegaExecution_of_omegaRun": "0cbbe1e635fb450d",
 "Cslib.LTS.omegaRun_of_omegaExecution": "1868ddfedd559fb5",
 "Cslib.LTS.reachableFrom": "f3cd094cd9a889e1",
