@@ -24845,6 +24845,7 @@
   "WantedExt/GameTheory/EuclidGameCalkinWilfWanted": {"to": "GameTheory/combinatorial-games", "title": "Game of Euclid"},
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
   "WantedExt/GameTheory/MeanFieldGameSystemWanted": {"to": "GameTheory/noncooperative-games", "title": "Mean field games"},
+  "WantedExt/GameTheory/NashSocialWelfareApproximationRatioWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/PenultsOfTakWanted": {"to": "GameTheory/combinatorial-games", "title": "Impartial placement games"},
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
   "WantedExt/Geometry/AmbidextrousSofaWanted": {"to": "Geometry/discrete-geometry", "title": "Moving sofa problem"},
