@@ -14,7 +14,9 @@ for a column-stochastic $P$; apply this to $z = x - y$. $G$ maps the probability
 for $l \ge k$ and $(x_k)$ is a Cauchy sequence in $\mathbb{R}^n$. Its limit $\pi$ lies in the closed set $\Delta$, and $G\pi = \pi$ by continuity of $G$.
 *Rate:* $\lVert G^k x_0 - \pi \rVert_1 = \lVert G^k x_0 - G^k \pi \rVert_1 \le \alpha^k \lVert x_0 - \pi \rVert_1$ by $k$ applications of the contraction bound.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Google matrix](google-matrix.md)
 
