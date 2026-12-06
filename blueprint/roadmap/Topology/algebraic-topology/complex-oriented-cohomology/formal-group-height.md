@@ -4,7 +4,9 @@ For a one-dimensional commutative formal group law $F$ over a field $k$ of chara
 
 For the additive law, $[p](T)=pT=0$, so the height is infinite. For the multiplicative law $X+Y+XY$, one has $[p](T)=(1+T)^p-1=T^p$, so the height is one. The successive coefficients of the $p$-series, after passing to a $p$-typical coordinate, describe the height conditions that occur in Landweber exactness.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Commutative formal group laws](../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
 - [Isomorphism of formal group laws](../../../RingTheory/formal-power-series/power-series-quotients-and-subrings/homomorphisms-and-isomorphisms-of-formal-group-l/law-iso.md)
