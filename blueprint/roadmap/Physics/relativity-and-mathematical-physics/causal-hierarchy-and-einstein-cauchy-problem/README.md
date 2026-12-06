@@ -12,6 +12,5 @@ Lorentzian causal structure and the causal hierarchy, smooth orthogonal splittin
 - [Harmonic-gauge decomposition of the Ricci tensor](harmonic-gauge-reduced-einstein-equations.md)
 - [Propagation of the harmonic gauge](propagation-of-the-harmonic-gauge.md)
 - [Choquet-Bruhat local well-posedness of the vacuum Einstein equations](choquet-bruhat-local-well-posedness.md)
-- [Local well-posedness of the vacuum Einstein equations for Sobolev data](hughes-kato-marsden-sobolev-well-posedness.md)
 - [Choquet-Bruhat–Geroch maximal globally hyperbolic development](choquet-bruhat-geroch-maximal-globally-hyperbolic-development.md)
 - [Hawking–Penrose causal geodesic incompleteness theorem](hawking-penrose-singularity-theorem.md)

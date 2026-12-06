@@ -33,5 +33,5 @@ By time-reversal ($u \mapsto -u$, $\theta \mapsto -\theta$), if $\theta(p) \ge c
 ## Sources
 
 - S. W. Hawking, "The occurrence of singularities in cosmology. III. Causality and singularities", *Proceedings of the Royal Society of London A* 300 (1967), 187–201. https://doi.org/10.1098/rspa.1967.0164, Theorem 1 (cosmological timelike geodesic incompleteness).
-- B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*, Pure and Applied Mathematics 103, Academic Press, 1983 (ISBN 978-0-12-526740-3)., Chapter 14, Theorem 14.55A and Theorem 14.55B (Hawking's singularity theorem for compact and Cauchy slices).
+- B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*, Pure and Applied Mathematics 103, Academic Press, 1983 (ISBN 978-0-12-526740-3), Chapter 14, Theorem 14.55A and Theorem 14.55B (Hawking's singularity theorem for compact and Cauchy slices).
 - R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, Chapter 9, §9.5, Theorem 9.5.1 (Hawking's cosmological incompleteness theorem).

@@ -4,7 +4,7 @@ A three-dimensional asymptotically flat initial data set obeying the dominant en
 
 ## Statement
 
-Let $(\Sigma, g, K)$ be a smooth initial data set on a $3$-manifold $\Sigma = \Sigma_{\mathrm{int}} \cup \bigcup_{i=1}^{I} \Sigma_i$ ($I < \infty$) with $\Sigma_{\mathrm{int}}$ compact and each end $\Sigma_i$ diffeomorphic to $\mathbb{R}^3 \setminus B(R_i)$, on which, for some $C > 0$ and $\alpha > \frac{1}{2}$ and with $r = |x|$,
+Let $(\Sigma, g, K)$ be an initial data set on a $3$-manifold $\Sigma = \Sigma_{\mathrm{int}} \cup \bigcup_{i=1}^{I} \Sigma_i$ ($I < \infty$) with $\Sigma_{\mathrm{int}}$ compact and each end $\Sigma_i$ diffeomorphic to $\mathbb{R}^3 \setminus B(R_i)$, on which, for some $C > 0$ and $\alpha > \frac{1}{2}$ and with $r = |x|$,
 
 $$
 |g_{ij} - \delta_{ij}| + |r\,\partial_k g_{ij}| + |r\,K_{ij}| \le C r^{-\alpha}.
