@@ -26,7 +26,9 @@ by the Woodbury identity (note that the factor order $(I_m + UV)^{-1}\Sigma^{-1}
 
 Conditional on $\Lambda$, $S$ is Gaussian with mean $\Sigma\Lambda$ (each marginal statistic sums the causal effects through LD) and covariance $\Sigma$; a Gaussian prior on $\Lambda$ makes the marginal law Gaussian with covariance $\Sigma + \Sigma\Sigma_C\Sigma$. The posterior on $N_c$ is Bayes' rule summed over configurations of each size; in practice the sum is restricted to configurations with at most a few causal variants. Writing $\Sigma + \Sigma\Sigma_C\Sigma = \Sigma(I_m + \Sigma_C\Sigma)$ gives both the quadratic-form identity and the determinant factorization. Applied to GWAS summary statistics, the method was assessed in simulations and found that many genome-wide significant loci for complex traits are likely to carry two or more causal variants.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Multivariate Gaussian density function](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
 
