@@ -18,8 +18,8 @@ public import CSLibExt.Logic.AssociativeNormalModalLogicEffectiveEquivalenceOfIs
 # Associative normal modal logic
 
 Algebraic semantics for the existing binary-diamond language and Boolean semigroups.
-Syntactic normality, the algebraic semantics of formulas, and the effective translations
-between formulas and equations are defined in
+Syntactic normality, algebraic evaluation and validity, and effective translations between
+formulas and equations are now defined in
 `CSLibExt.Logic.AssociativeNormalModalLogicEffectiveEquivalenceOfIsAssociativeNormal`, and
 `effectiveEquivalence_of_isAssociativeNormal` is proved there.
 -/
