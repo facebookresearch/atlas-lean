@@ -24,12 +24,11 @@ global null `H₀` (no association) is `γ₀ = ({1, …, d}, ∅, ∅)`, with
 **Partitions are conditional tests.** The Bayes factor of `γ` against `H₀` is
 `BF_γ = p(Y | g, γ) / p(Y | g, H₀) = p(Y_D | Y_U, g) / p(Y_D | Y_U)`, the Bayes
 factor for association of `Y_D` with `g` controlling for `Y_U` and ignoring `Y_I`
-(first conjunct of `partitionBayesFactor_eq_conditional`). Univariate tests
+(first conjunct of `partitionBayesFactor_conditional_averaged_marginals`). Univariate tests
 (`U = ∅`, `D` a single trait, `I` its complement), conditional tests (`U` the
 complement of a single trait, `D` that trait, `I = ∅`) and the full multivariate
 test (`U = I = ∅`, `D` everything) are instances with the corresponding
-`(U, D, I)`; the clause map writes out each instantiation (family, weights,
-nonemptiness) and what the first conjunct yields for it.
+`(U, D, I)`.
 
 **Model averaging.** With prior weights `w_γ` over the non-null partitions
 (`hNonNull`), normalized to sum to one (`hwnorm`), the overall evidence against
@@ -55,8 +54,9 @@ likelihood is zero. The hypothesis `hπsum` makes `π₀` and `π₁` genuine pr
 probabilities, so `π₁` is the page's `π₀ᶜ = 1 - π₀`.
 
 Sources: M. Stephens, "A unified framework for association analysis with multiple
-related phenotypes", PLoS ONE 8(7) (2013) e65245, conditions C1–C2 and Eqs (1),
-(5)–(9), `https://doi.org/10.1371/journal.pone.0065245`.
+related phenotypes", PLoS ONE 8(7) (2013) e65245, conditions C1–C2 and Eqs (1), (2),
+(5)–(9), `https://doi.org/10.1371/journal.pone.0065245`; correction, PLoS ONE 14(3) (2019)
+e0213951 (to Eq (4), used in deriving Eq (7)).
 -/
 module
 
@@ -87,13 +87,13 @@ structure TraitPartition (ι : Type*) [Fintype ι] [DecidableEq ι] where
   cover : U ∪ D ∪ I = Finset.univ
   indirect_of_direct : D = ∅ → I = ∅
 
-/-- Fully specified (prior-integrated) conditional densities attached to a
-partition: the marginal density of the unassociated traits (C1, hence no genotype
-argument), the conditional density of the directly associated traits given the
-unassociated ones, with (`pD`) and without (`pD₀`) the genotype, and the
-conditional density of the indirectly associated traits given the unassociated
-and directly associated ones (C2, hence shared by both models as a single
-field). -/
+/-- Four real-valued functions attached to a partition, read as fully specified
+(prior-integrated) conditional densities: $p(Y_U)$ of the unassociated traits (C1, hence no
+genotype argument), $p(Y_D \mid Y_U, g)$ and $p(Y_D \mid Y_U)$ of the directly associated
+traits given the unassociated ones, with (`pD`) and without (`pD₀`) the genotype, and
+$p(Y_I \mid Y_U, Y_D)$ of the indirectly associated traits (C2, hence shared by both
+models). The structure imposes no nonnegativity or normalization; the module's theorem
+assumes the positivity it uses at the observed data. -/
 structure PartitionDensities {ι : Type*} [Fintype ι] [DecidableEq ι]
     (γ : TraitPartition ι) (α Γ : Type*) where
   pU : (↥(γ.U) → α) → ℝ
@@ -116,32 +116,43 @@ noncomputable def nullLikelihood (γ : κ → TraitPartition ι)
   (ρ k).pU (fun i ↦ y ↑i) * (ρ k).pD₀ (fun i ↦ y ↑i) (fun i ↦ y ↑i)
     * (ρ k).pI (fun i ↦ y ↑i) (fun i ↦ y ↑i) (fun i ↦ y ↑i)
 
-/-- Bayes factor of a partition against the global null. -/
+/-- The Bayes factor of partition $\gamma_k$ against the global null along the same split:
+$$\mathrm{BF}_k = \frac{p(Y_U)\, p(Y_D \mid Y_U, g)\, p(Y_I \mid Y_U, Y_D)}
+{p(Y_U)\, p(Y_D \mid Y_U)\, p(Y_I \mid Y_U, Y_D)},$$
+the association likelihood over the null likelihood, with $x/0 = 0$. -/
 noncomputable def bayesFactor (γ : κ → TraitPartition ι)
     (ρ : (k : κ) → PartitionDensities (γ k) α Γ) (y : ι → α) (g : Γ)
     (k : κ) : ℝ :=
   assocLikelihood γ ρ y g k / nullLikelihood γ ρ y k
 
-/-- Model-averaged Bayes factor: prior-weighted mean of the partition Bayes
-factors. -/
+/-- The model-averaged Bayes factor $\sum_k w_k\, \mathrm{BF}_k$: the partition Bayes factors
+summed with the weights $w_k$, a weighted mean when the weights are nonnegative and sum to
+one. -/
 noncomputable def averagedBayesFactor (γ : κ → TraitPartition ι)
     (ρ : (k : κ) → PartitionDensities (γ k) α Γ) (y : ι → α) (g : Γ)
     (w : κ → ℝ) : ℝ :=
   ∑ k, w k * bayesFactor γ ρ y g k
 
-/-- Likelihood of the mixture alternative: prior-weighted mean of the partition
-association likelihoods. -/
+/-- The likelihood of the mixture alternative, $\sum_k w_k\, p(Y \mid g, \gamma_k)$: the
+partition association likelihoods summed with the weights $w_k$, a weighted mean when the
+weights are nonnegative and sum to one. -/
 noncomputable def mixtureLikelihood (γ : κ → TraitPartition ι)
     (ρ : (k : κ) → PartitionDensities (γ k) α Γ) (y : ι → α) (g : Γ)
     (w : κ → ℝ) : ℝ :=
   ∑ k, w k * assocLikelihood γ ρ y g k
 
-/-- Posterior probability of the global null from the priors and the two
-likelihoods. -/
+/-- The posterior weight of the global null,
+$$\frac{\pi_0 L_0}{\pi_0 L_0 + \pi_1 L_1},$$
+with $x/0 = 0$. It is the posterior probability of the null when $\pi_0, \pi_1$ are the
+prior probabilities of the null and the alternative and $L_0, L_1 \ge 0$ their likelihoods,
+with a positive denominator. -/
 noncomputable def posteriorNull (π₀ π₁ L₀ L₁ : ℝ) : ℝ :=
   π₀ * L₀ / (π₀ * L₀ + π₁ * L₁)
 
-/-- Posterior probability of the mixture alternative. -/
+/-- The posterior weight of the mixture alternative,
+$$\frac{\pi_1 L_1}{\pi_0 L_0 + \pi_1 L_1},$$
+with $x/0 = 0$. It is the posterior probability of the alternative under the same conditions
+as for the null. -/
 noncomputable def posteriorAlt (π₀ π₁ L₀ L₁ : ℝ) : ℝ :=
   π₁ * L₁ / (π₀ * L₀ + π₁ * L₁)
 
@@ -152,35 +163,48 @@ noncomputable def fullPosterior (π₀ π₁ L₀ : ℝ) (w L : κ → ℝ) : Op
   | none => posteriorNull π₀ π₁ L₀ (∑ k, w k * L k)
   | some k => π₁ * (w k * L k) / (π₀ * L₀ + π₁ * ∑ k, w k * L k)
 
-/-- Marginal posterior probability that trait `j` is unassociated: the null
-posterior mass (the null puts every trait in `U`) plus the posterior mass of the
-non-null partitions with `j ∈ U`. -/
+/-- The marginal mass that trait $j$ is unassociated,
+$$q(\gamma_0) + \sum_{k : j \in U_k} q(\gamma_k),$$
+the mass of the null (which puts every trait in $U$) plus that of the non-null partitions
+with $j \in U$. It is a marginal posterior probability when $q$ is a posterior on the
+partitions. -/
 noncomputable def marginalUnassoc (γ : κ → TraitPartition ι) (q : Option κ → ℝ)
     (j : ι) : ℝ :=
   q none + ∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).U), q (some k)
 
-/-- Marginal posterior probability that trait `j` is directly associated. -/
+/-- The marginal mass $\sum_{k : j \in D_k} q(\gamma_k)$ that trait $j$ is directly associated,
+over the non-null partitions with $j \in D$. It is a marginal posterior probability when $q$
+is a posterior on the partitions. -/
 noncomputable def marginalDirect (γ : κ → TraitPartition ι) (q : Option κ → ℝ)
     (j : ι) : ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).D), q (some k)
 
-/-- Marginal posterior probability that trait `j` is indirectly associated. -/
+/-- The marginal mass $\sum_{k : j \in I_k} q(\gamma_k)$ that trait $j$ is indirectly
+associated, over the non-null partitions with $j \in I$. It is a marginal posterior
+probability when $q$ is a posterior on the partitions. -/
 noncomputable def marginalIndirect (γ : κ → TraitPartition ι)
     (q : Option κ → ℝ) (j : ι) : ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).I), q (some k)
 
 /-- **Partitions are conditional tests, with model averaging** (Stephens 2013,
-conditions C1–C2 and Eqs (1), (5)–(9)). For every non-null partition, the Bayes
+conditions C1–C2 and Eqs (1), (2), (5)–(9)). For every non-null partition, the Bayes
 factor against the global null equals the conditional Bayes factor for `Y_D`
 given `Y_U`; the mixture likelihood ratio is the weight-averaged Bayes factor;
 the posterior odds are the prior odds times that average; and the per-trait
 marginal posteriors over `U`, `D` and `I` under the full posterior on `γ` (null
 included) sum to one.
 
+The family of partitions is finite and every partition in it is non-null ($D \ne \emptyset$).
+At the observed data, for each partition, $p(Y_U) > 0$, $p(Y_D \mid Y_U) > 0$,
+$p(Y_I \mid Y_U, Y_D) > 0$ and $p(Y_D \mid Y_U, g) \ge 0$; the null likelihood takes the same
+value $L_0$ along every split; the weights $w_k$ are nonnegative and sum to one; and the
+priors satisfy $\pi_0, \pi_1 > 0$ and $\pi_0 + \pi_1 = 1$.
+
 Source: M. Stephens, "A unified framework for association analysis with multiple
-related phenotypes", PLoS ONE 8(7) (2013) e65245,
-`https://doi.org/10.1371/journal.pone.0065245`. -/
-public theorem_wanted partitionBayesFactor_eq_conditional
+related phenotypes", PLoS ONE 8(7) (2013) e65245, conditions C1–C2 and Eqs (1), (2),
+(5)–(9), `https://doi.org/10.1371/journal.pone.0065245`; correction, PLoS ONE 14(3) (2019)
+e0213951. -/
+public theorem_wanted partitionBayesFactor_conditional_averaged_marginals
     (γ : κ → TraitPartition ι) (ρ : (k : κ) → PartitionDensities (γ k) α Γ)
     (y : ι → α) (g : Γ) (w : κ → ℝ) (π₀ π₁ L₀ : ℝ)
     (hNonNull : ∀ k, (γ k).D ≠ ∅)
