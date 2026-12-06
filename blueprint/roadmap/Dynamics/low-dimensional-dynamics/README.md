@@ -42,3 +42,7 @@ Low-dimensional dynamics covers maps of the interval and circle, continued-fract
 - [Uniform vec Mul transition Matrix doubling Map](uniform-vec-mul-transition-matrix-doubli.md)
 - [Step Density uniform on unit](step-density-uniform-on-unit.md)
 - [Transfer Step doubling Map uniform](transfer-step-doubling-map-uniform.md)
+
+## Joint actions on the circle
+
+- [Minimal sets for doubling and tripling on the circle](minimal-sets-for-doubling-and-tripling.md)
