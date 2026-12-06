@@ -14,4 +14,5 @@ Finite-state machines that communicate through unbounded FIFO channels, in peer-
 - [Reachability for unidirectional channel systems with regular tests is undecidable](unidirectional-channel-systems-with-regular-tests.md)
 - [Reachability is undecidable for FIFO machines with a bounded reachability set](reachability-of-fifo-machines-with-bounded-reachability-set.md)
 - [Reachability of communicating timed processes over most topologies is undecidable](reachability-of-communicating-timed-processes.md)
+- [Mailbox systems of communicating automata](mailbox-systems-of-communicating-automata/README.md)
 - [Synchronizability of mailbox systems with accepting states is undecidable](synchronizability-of-mailbox-systems.md)
