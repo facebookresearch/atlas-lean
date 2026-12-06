@@ -54,12 +54,13 @@ and there.
    `lake-manifest.json`, `lakefile.toml`, `lakefile.lean`) never gets
    auto-merge: a maintainer adds it to the queue by hand, at a time they choose.
    Before approving such a pull request, a maintainer checks that
-   `gh pr view <number> --json autoMergeRequest` shows `null`. GitHub tests it
-   once more on top of `main` and of the pull requests ahead of it. If the
-   required checks pass, it lands on `main`. If not, it leaves the queue; its
-   author fixes it, and turns auto-merge on again if GitHub turned it off. Once
-   the retry workflow is switched on, a failure caused by GitHub's own machines
-   is retried once.
+   `gh pr view <number> --json autoMergeRequest` shows `null`, and turns it off
+   with `gh pr merge <number> --disable-auto` if not. GitHub tests it once more
+   on top of `main` and of the pull requests ahead of it. If the required checks
+   pass, it lands on `main`. If not, it leaves the queue; its author fixes it,
+   and turns auto-merge on again if GitHub turned it off. Once the retry
+   workflow is switched on, a failure caused by GitHub's own machines is retried
+   once.
 4. **Once it has landed,** the build the queue made is saved (when several
    land together, that of the newest), and the next pull requests usually
    start from it.

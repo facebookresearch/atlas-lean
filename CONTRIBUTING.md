@@ -591,7 +591,7 @@ Don't turn on auto-merge on a PR that changes `lean-toolchain`,
 by hand, at a time they choose
 ([Lean and Mathlib bumps](#lean-and-mathlib-bumps)). Before approving such a PR,
 a maintainer checks that `gh pr view <number> --json autoMergeRequest` shows
-`null`.
+`null`, and turns it off with `gh pr merge <number> --disable-auto` if not.
 
 GitHub can turn auto-merge off on a PR, for example after a push from someone
 without write access, or when the PR leaves the queue. Its author then turns it
@@ -783,12 +783,11 @@ and starts CI from an empty cache, so it follows its own routine, described in
 [docs/BUMPS.md](docs/BUMPS.md): one owner keeps the bump branch close to `main`
 with `scripts/bump/bump_branch.py` and warms CI's cache with `bump-cache.yml`
 right before it is queued, and a maintainer queues it by hand at the front of
-the queue at a quiet hour. After a bump, don't leave auto-merge on, or turn it
-on in bulk, for PRs whose CI ran on the old pins: run
-`gh pr merge <number> --disable-auto` until the PR has merged `main` and passed
-CI on the new pins, then turn it on again. If the queue removes your PR just
-after a bump, merge `main`, fix the PR on the new toolchain, and turn auto-merge
-on again if it is off.
+the queue at a quiet hour. After a bump, on a PR whose CI ran on the old pins,
+keep auto-merge off (`gh pr merge <number> --disable-auto`) until the PR has
+merged `main` and passed CI on the new pins, then turn it on again. If the queue
+removes your PR just after a bump, merge `main`, fix the PR on the new
+toolchain, and turn auto-merge on again if it is off.
 
 ## Contributor License Agreement ("CLA")
 In order to accept your pull request, we need you to submit a CLA. You only need
