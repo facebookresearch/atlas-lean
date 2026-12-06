@@ -14,7 +14,9 @@ $$z^{\mathrm{mut}}_i = \frac1N\sum_{j=1}^N u\big[(I - (1-u)A)^{-1}\big]_{ji}, \q
 
 and the **mutation-weighted reproductive value** is $\pi^{\mathrm{mut}}_i = z^{\mathrm{mut}}_i/d^\circ_i$. As $u \to 0$, $z^{\mathrm{mut}} \to z$ and $\pi^{\mathrm{mut}} \to \pi$; as $u \to 1$, $z^{\mathrm{mut}}$ becomes uniform and $\pi^{\mathrm{mut}}_i \to 1/(N d^\circ_i)$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Neumann series for the Leontief inverse when row sums are below one](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
 
