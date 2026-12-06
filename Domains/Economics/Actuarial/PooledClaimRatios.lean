@@ -21,15 +21,16 @@ import Mathlib.Tactic.Positivity
 
 Observe finitely many disjoint classes of risks, at least one, through their claim records
 `r j` (`Domains.Economics.Actuarial.ClaimRecord`), with earned exposures `e_j > 0`, claim counts
-`n_j` and total losses `L_j`. Pooling them gives a claim record `ClaimRecord.pooled r` with earned
-exposure `E = ∑_j e_j`, claim count `N = ∑_j n_j` and, as recorded losses, the losses of all the
-classes' claims. `pooled_frequency_severity_lossCost` states its claim ratios in terms of the
-classes' ratios: the pooled frequency `N / E` and loss cost `L / E` are the averages of the class
-frequencies `f_j` and loss costs `c_j` weighted by the exposure shares `e_j / E`; when `N > 0`, the
-pooled mean severity `L / N` is the average of the mean severities `s_j` of the classes with
-claims weighted by the claim shares `n_j / N`; whenever the pooled mean severity is defined, the
-pooled loss cost is the pooled frequency times it; and a portfolio of claim-free classes has
-pooled frequency and loss cost `0` and no pooled mean severity.
+`n_j` and total losses `L_j`. Pooling them gives the claim record of their union,
+`ClaimRecord.pooled r`, with earned exposure `E = ∑_j e_j`, claim count `N = ∑_j n_j` and, as
+recorded losses, the losses of all the classes' claims. `pooled_frequency_severity_lossCost`
+states its claim ratios in terms of the classes' ratios: the pooled frequency `N / E` and loss
+cost `L / E` are the averages of the class frequencies `f_j` and loss costs `c_j` weighted by the
+exposure shares `e_j / E`; when `N > 0`, the pooled mean severity `L / N` is the average of the
+mean severities `s_j` of the classes with claims weighted by the claim shares `n_j / N`; whenever
+the pooled mean severity is defined, the pooled loss cost is the pooled frequency times it; and a
+portfolio of claim-free classes has pooled frequency and loss cost `0` and no pooled mean
+severity.
 
 ## Main definitions
 
@@ -45,11 +46,11 @@ pooled frequency and loss cost `0` and no pooled mean severity.
 The classes are indexed by a nonempty finite type, so that the pooled exposure is positive. The
 claims of the pooled record are those of the classes, listed in an order given by
 `Fintype.equivFinOfCardEq`; the ratios depend only on the total loss, which is `∑_j L_j` for any
-order. The undocumented lemmas `exposure_pooled`, `count_pooled` and `totalLoss_pooled` give the
-pooled totals. As in `Domains.Economics.Actuarial.ClaimRatios`, a mean severity is
-an `Option ℝ`, `none` for no claims; the claim-weighted average is stated for any reals `s_j`
-that are the mean severities of the classes with claims, and sums only over those classes. The
-identities are accounting identities: the theorem takes no assumption on how claims arise.
+order; item 1 of the theorem gives the pooled totals. As in
+`Domains.Economics.Actuarial.ClaimRatios`, a mean severity is an `Option ℝ`, `none` for no claims;
+the claim-weighted average is stated for any reals `s_j` that are the mean severities of the
+classes with claims, and sums only over those classes. The identities are accounting identities:
+the theorem takes no assumption on how claims arise.
 
 ## References
 
@@ -68,9 +69,7 @@ variable {ι : Type*} [Fintype ι]
 /-- **Pooled claim record of finitely many classes.** For a nonempty finite type `ι` and claim
 records `r j`, the claim record with earned exposure `∑_j e_j`, claim count `∑_j n_j`, and as
 recorded losses the losses `x_{jk}` of all the claims `(j, k)` of all the records, each once,
-listed in a fixed enumeration of the claims `(j, k)`; its ratios depend only on its earned
-exposure, claim count and total loss. For disjoint classes observed on a common basis, it is the
-claim record of their union.
+listed in a fixed enumeration of the claims `(j, k)`.
 
 Source: introduced here. -/
 noncomputable def pooled [Nonempty ι] (r : ι → ClaimRecord) : ClaimRecord where
@@ -82,13 +81,10 @@ noncomputable def pooled [Nonempty ι] (r : ι → ClaimRecord) : ClaimRecord wh
       ((Fintype.equivFinOfCardEq (α := (j : ι) × Fin (r j).count) (by simp)).symm k).2
   loss_nonneg _ := (r _).loss_nonneg _
 
-theorem exposure_pooled [Nonempty ι] (r : ι → ClaimRecord) :
-    (pooled r).exposure = ∑ j, (r j).exposure := rfl
-
-theorem count_pooled [Nonempty ι] (r : ι → ClaimRecord) :
+private theorem count_pooled [Nonempty ι] (r : ι → ClaimRecord) :
     (pooled r).count = ∑ j, (r j).count := rfl
 
-theorem totalLoss_pooled [Nonempty ι] (r : ι → ClaimRecord) :
+private theorem totalLoss_pooled [Nonempty ι] (r : ι → ClaimRecord) :
     (pooled r).totalLoss = ∑ j, (r j).totalLoss := by
   unfold totalLoss
   rw [← Fintype.sum_sigma' (fun j k => (r j).loss k)]
