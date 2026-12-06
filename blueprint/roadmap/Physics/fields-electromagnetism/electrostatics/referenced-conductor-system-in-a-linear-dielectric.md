@@ -25,14 +25,6 @@ where $\nu$ is the unit normal on $\partial K_i$ pointing out of $K_i$, so $Q_i$
 
 The reference fixes the additive constant of the potential: adding a constant to $\varphi$ violates the decay condition or the enclosure condition, so the conductor potentials, and with them $C$, are measured against the reference. Charges are free surface charges on the conductors; the dielectric carries no free charge.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The decay conditions make $\nabla\varphi\cdot\epsilon\nabla\varphi=O(|x|^{-4})$, so $\mathcal E[\varphi]$ converges. Existence of the unit-potential solutions $\varphi_j$ is a separate exterior or bounded Dirichlet problem for a divergence-form elliptic operator and is not part of this definition; the capacitance matrix is defined only when they exist. A dielectric with interfaces across which $\epsilon$ jumps needs the weak form of the field equation and is outside this setting.
