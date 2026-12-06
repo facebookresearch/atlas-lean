@@ -16,4 +16,4 @@ At $\sigma=0$ the equation is the local problem $\Delta u+u(1-u)=0$. Its only bo
 
 ## Sources
 
-- Franz Achleitner, Christian Kuehn, "On Bounded Positive Stationary Solutions for a Nonlocal Fisher-KPP Equation", arXiv:1307.3480 (2013), equations (1.2)–(1.4), Theorem 1.1 (after Berestycki et al.), Theorems 2.1–2.2, Propositions 4.2 and 5.2–5.6, <https://doi.org/10.48550/arXiv.1307.3480>.
+- Franz Achleitner, Christian Kuehn, "On Bounded Positive Stationary Solutions for a Nonlocal Fisher-KPP Equation", arXiv:1307.3480v4 (2014), assumption (A), equations (3), (5) and (6), Theorem 2.1 (Theorem 1.1 there is the d = 1 result of Berestycki et al.); published in Nonlinear Anal. 112 (2015) 15–29, <https://doi.org/10.1016/j.na.2014.09.004>.

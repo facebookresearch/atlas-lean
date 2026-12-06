@@ -36,15 +36,15 @@ namespace WantedExt.Biology.NonlocalFisherKPPStationaryWanted
 open MeasureTheory Laplacian
 open scoped Convolution
 
-/-- Assumption (A) on the competition kernel `φ : ℝᵈ → ℝ`: `φ` is integrable (in `L¹`,
-hence measurable), nonnegative, and normalized to `∫ φ = 1`. -/
+/-- Assumption (A) on the competition kernel `φ : ℝᵈ → ℝ`: `φ` is integrable (in `L¹`),
+nonnegative, and normalized to `∫ φ = 1`. -/
 structure IsAdmissibleKernel (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) : Prop where
   integrable : Integrable φ volume
   nonneg : ∀ x, 0 ≤ φ x
   integral_eq_one : ∫ x, φ x ∂volume = 1
 
-/-- Rescaled kernel `φ_σ(x) = σ⁻ᵈ φ(x / σ)` for `σ ≠ 0`, concentrating to a Dirac mass as
-`σ → 0`. Totalized at `σ = 0`, where `nonlocalTerm` uses the local value `u x` instead. -/
+/-- Rescaled kernel `φ_σ(x) = σ⁻ᵈ φ(x / σ)` for `σ > 0`, concentrating to a Dirac mass as
+`σ → 0⁺`. Totalized at `σ = 0`, where `nonlocalTerm` uses the local value `u x` instead. -/
 noncomputable def scaledKernel (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ) :
     EuclideanSpace ℝ (Fin d) → ℝ :=
   fun x => (σ ^ d)⁻¹ * φ (σ⁻¹ • x)
@@ -80,8 +80,8 @@ def IsStationarySolutionMu (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) (
     (u : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∀ x, (Δ u) x + μ * u x * (1 - (φ ⋆ u) x) = 0
 
-/-- **Only constant bounded stationary states for small nonlocality** (Achleitner–Kuehn
-2013, Theorem 1.1). Assume (A): `φ ∈ L¹(ℝᵈ)`, `φ ≥ 0`, `∫ φ = 1`. For every `K > 1` there
+/-- **Only constant bounded stationary states for small nonlocality** (Achleitner–Kuehn,
+Theorem 2.1). Assume (A): `φ ∈ L¹(ℝᵈ)`, `φ ≥ 0`, `∫ φ = 1`. For every `K > 1` there
 is `σ₀ > 0` (equivalently `μ₀ > 0`) such that, for `σ ∈ [0, σ₀]` (respectively
 `μ ∈ (0, μ₀]`), the only nonnegative bounded classical solutions `u ∈ C²_b(ℝᵈ)` with
 `‖u‖_{C²_b} ≤ K` of the stationary nonlocal Fisher–KPP equation are `u ≡ 0` and `u ≡ 1`.
@@ -97,9 +97,9 @@ Berestycki–Nadin–Perthame–Ryzhik had shown the same conclusion without the
 bound; this theorem extends it to all dimensions under integrability alone.
 
 Source: Franz Achleitner and Christian Kuehn, "On Bounded Positive Stationary Solutions
-for a Nonlocal Fisher-KPP Equation", arXiv:1307.3480 (2013), equations (1.2)–(1.4),
-Theorem 1.1 (after Berestycki et al.), Theorems 2.1–2.2, Propositions 4.2 and 5.2–5.6,
-https://doi.org/10.48550/arXiv.1307.3480. -/
+for a Nonlocal Fisher-KPP Equation", arXiv:1307.3480v4 (2014), assumption (A), equations (3),
+(5) and (6), Theorem 2.1 (Theorem 1.1 there is the `d = 1` result of Berestycki et al.);
+published in Nonlinear Anal. 112 (2015) 15–29, https://doi.org/10.1016/j.na.2014.09.004. -/
 public theorem_wanted stationary_onlyConstants {d : ℕ}
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (hφ : IsAdmissibleKernel d φ) :
     (∀ K : ℝ, 1 < K → ∃ σ₀ : ℝ, 0 < σ₀ ∧ ∀ σ : ℝ, 0 ≤ σ → σ ≤ σ₀ →
