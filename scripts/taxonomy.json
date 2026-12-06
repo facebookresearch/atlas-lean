@@ -22748,6 +22748,7 @@
   "WantedExt/Biology/BayesianMissingInformationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "WantedExt/Biology/BayesianNMFClusteringWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/BinaryBTSPWanted": {"to": "Biology/mathematical-neuroscience", "title": "Behavioral time scale synaptic plasticity"},
+  "WantedExt/Biology/BinomialMixtureGenotypeWanted": {"to": "Biology/cancer-genomics", "title": "Molecular timing of copy-number gains"},
   "WantedExt/Biology/Biophysics/AntitheticIntegralFeedbackWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Antithetic integral feedback"},
   "WantedExt/Biology/Biophysics/ComplexBalancedNonExplosionWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/Biophysics/CurrentFluctuationTheoremWanted": {"to": "StatisticalMechanics/nonequilibrium-fluctuation-relations", "title": "Current fluctuation theorems"},
