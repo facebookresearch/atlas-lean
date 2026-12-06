@@ -19,7 +19,8 @@ bracket. The 2015 and 2018 systems share the logical rules and the two rules tha
 between the stoup and the sequence. They differ in right promotion and island contraction.
 
 Source: M. Kanovich, S. Kuznetsov and A. Scedrov, *The multiplicative-additive Lambek calculus
-with subexponential and bracket modalities*, arXiv:2008.00075v2, §3, pp. 9–11.
+with subexponential and bracket modalities*, J. Logic, Language and Information 30 (2021) 31–88,
+doi:10.1007/s10849-020-09320-9; read as arXiv:2008.00075v2, §3, pp. 9–11.
 -/
 
 @[expose] public section
@@ -59,14 +60,15 @@ variable {Atom : Type*}
 /-- Surround a whole zone by brackets and retain its stoup inside the brackets. -/
 def Zone.wrap (z : Zone Atom) : Tree Atom := .bracket z.stoup z.seq
 
-/-- A one-hole context locates a *whole zone*. Each surrounding frame keeps the outer stoup and
-both neighboring sequences. It cannot discard or duplicate the zone being filled. -/
+/-- A one-hole context, locating a whole zone: either `hole`, or `surround K ζ Δ₁ Δ₂`, the frame
+`ζ; Δ₁, [–], Δ₂` placed in the hole of the context `K`. -/
 inductive Context (Atom : Type*) where
   | hole
   | surround (outer : Context Atom) (stoup : Multiset (Formula Atom))
       (left right : List (Tree Atom))
 
-/-- Replace the hole by `z`, working back out through all surrounding brackets. -/
+/-- Fill the hole with the zone `z`: `hole.fill z = z` and
+`(surround K ζ Δ₁ Δ₂).fill z = K.fill ⟨ζ, Δ₁ ++ z.wrap :: Δ₂⟩`. -/
 def Context.fill : Context Atom → Zone Atom → Zone Atom
   | .hole, z => z
   | .surround outer stoup left right, z => outer.fill ⟨stoup, left ++ z.wrap :: right⟩
@@ -86,11 +88,11 @@ A zone `ζ; Γ` has stoup `ζ` and sequence `Γ`, `[ζ; Γ]` is a bracket around
 `K.fill ⟨ζ, Γ⟩`, the zone in the hole of a context `K` at any bracket depth. The axiom has an
 empty stoup. The left rules, `!L`, `!P` and both contractions act on one zone `K(ζ; Γ)` at any
 bracket depth, never across a bracket, and the binary multiplicative rules add the stoups of their
-premises. Both editions share every rule up to `perm`. The 2015 calculus adds promotion from
-`ζ; ⇒ B` to `ζ; ⇒ !B` (empty sequence) and contraction from `K(ζ₁ + ζ₂; Γ₁, [ζ₂; Γ₂], Γ₃) ⇒ B`
-to `K(ζ₁ + ζ₂; Γ₁, Γ₂, Γ₃) ⇒ B` for nonempty `ζ₂`. The 2018 calculus adds promotion from
-`!A ⇒ B` to `!A ⇒ !B` (empty stoup) and contraction from `K(ζ, A; Γ₁, [A; Γ₂], Γ₃) ⇒ B` to
-`K(ζ, A; Γ₁, [[Γ₂]], Γ₃) ⇒ B`. There is no cut rule. -/
+premises. Both editions share every rule except the two promotions and the two contractions.
+The 2015 calculus adds promotion from `ζ; ⇒ B` to `ζ; ⇒ !B` (empty sequence) and contraction
+from `K(ζ₁ + ζ₂; Γ₁, [ζ₂; Γ₂], Γ₃) ⇒ B` to `K(ζ₁ + ζ₂; Γ₁, Γ₂, Γ₃) ⇒ B` for nonempty `ζ₂`. The
+2018 calculus adds promotion from `!A ⇒ B` to `!A ⇒ !B` (empty stoup) and contraction from
+`K(ζ, A; Γ₁, [A; Γ₂], Γ₃) ⇒ B` to `K(ζ, A; Γ₁, [[Γ₂]], Γ₃) ⇒ B`. There is no cut rule. -/
 inductive Derivable : Edition → Zone Atom → Formula Atom → Prop where
   /-- Axiom: `A ⇒ A` with an empty stoup. -/
   | ax {e} (A) : Derivable e ⟨0, [.form A]⟩ A
