@@ -1,3 +1,4 @@
 # Partition Function
 
-The partition function sums Potts weights over every sequence.
+The partition function `Z(h, J) = ∑ a, exp(pottsScore h J a)`, summed over every
+sequence `a`.

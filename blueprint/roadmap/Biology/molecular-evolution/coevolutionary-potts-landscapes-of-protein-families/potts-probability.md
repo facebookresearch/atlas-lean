@@ -1,3 +1,3 @@
 # Potts Probability
 
-The normalized exponential probability of a sequence in the Potts model.
+The Potts probability `exp(pottsScore h J a) / Z(h, J)` of a sequence `a`.
