@@ -25,8 +25,11 @@ one series gives the greatest negative suffix sum in magnitude. The signed stati
 the two window maxima and is zero on a tie. Boole's inequality needs no independent cells.
 
 Source: Durno, Hanson, Konwar and Hallam, *Expanding the boundaries of local similarity
-analysis* (2013), Lemmas 1–2 and Theorem 3, DOI: 10.1186/1471-2164-14-S1-S3. Lemma 1's
-event equality is restricted here to unequal peaks.
+analysis*, BMC Genomics 14 (Suppl 1) (2013), S3, Lemmas 1–2 and Theorems 3–4,
+DOI: 10.1186/1471-2164-14-S1-S3. Lemma 1's event equality is restricted here to unequal peaks.
+The statistic is that of Ruan et al., *Local similarity analysis reveals unique associations
+among marine bacterioplankton species and environmental factors*, Bioinformatics 22 (2006),
+2532–2538.
 -/
 
 @[expose] public section
@@ -79,8 +82,9 @@ private theorem card_window_succ (n D : ℕ) :
   rw [he, Finset.card_union_of_disjoint hc, Finset.card_union_of_disjoint hr, cr, cc]
   omega
 
-/-- The omitted cells form two triangles. Both differences in the formula are natural
-subtractions: the omitted count is zero as soon as `D ≥ n - 1`, even for `D > n`. -/
+/-- The window has `n * n - (n - D) * (n - D - 1)` cells: the omitted cells form two
+triangles. Both differences in the formula are natural subtractions: the omitted count is zero
+as soon as `D ≥ n - 1`, even for `D > n`. -/
 theorem card_lagWindow (n D : ℕ) :
     (lagWindow n D).card = n * n - (n - D) * (n - D - 1) := by
   suffices h : (lagWindow n D).card + (n - D) * (n - D - 1) = n * n by omega
@@ -104,10 +108,12 @@ theorem card_lagWindow (n D : ℕ) :
       rw [min_eq_left (by omega : n ≤ D), h₂, mul_zero, add_zero, ih]
       ring
 
-/-- Product at position `k` on the diagonal starting at sample indices `(a,b)`. -/
+/-- `diagonalProduct X Y a b k = X (a + k) * Y (b + k)`, the product at position `k` on the
+diagonal starting at sample indices `(a,b)`. -/
 noncomputable def diagonalProduct (X Y : ℕ → ℝ) (a b k : ℕ) : ℝ := X (a + k) * Y (b + k)
 
-/-- Reflected endpoint of the first `m` products on the diagonal starting at `(a,b)`. -/
+/-- The reflected endpoint `W_m` of the first `m` products `z_k = diagonalProduct X Y a b k` on
+the diagonal starting at `(a,b)`: `W_0 = 0` and `W_{k+1} = max 0 (W_k + z_k)`. -/
 noncomputable def diagonalEndpointFrom (X Y : ℕ → ℝ) (a b m : ℕ) : ℝ :=
   ReflectedWalk.endpoint (List.ofFn fun k : Fin m => diagonalProduct X Y a b k)
 
@@ -117,7 +123,8 @@ private theorem diagonalEndpointFrom_succ (X Y : ℕ → ℝ) (a b m : ℕ) :
   simp only [diagonalEndpointFrom, List.ofFn_succ_last, ReflectedWalk.endpoint_concat,
     Fin.val_castSucc, Fin.val_last]
 
-/-- Positive reflected endpoint for prefixes of lengths `i` and `j`. The first increment
+/-- `cell X Y i j = diagonalEndpointFrom X Y (i - j) (j - i) (min i j)` (natural subtraction):
+the positive reflected endpoint for prefixes of lengths `i` and `j`. The first increment
 has indices `(i - j, j - i)` and the last, when both prefixes are nonempty, `(i - 1, j - 1)`.
 The negative endpoint is `cell (-X) Y i j`. -/
 noncomputable def cell (X Y : ℕ → ℝ) (i j : ℕ) : ℝ :=
@@ -129,7 +136,8 @@ noncomputable def cell (X Y : ℕ → ℝ) (i j : ℕ) : ℝ :=
 @[simp] theorem cell_zero_right (X Y : ℕ → ℝ) (i : ℕ) : cell X Y i 0 = 0 := by
   simp [cell, diagonalEndpointFrom]
 
-/-- Moving one step down a diagonal adds the newest product before reflection at zero. -/
+/-- `cell X Y (i + 1) (j + 1) = max 0 (cell X Y i j + X i * Y j)`: moving one step down a
+diagonal adds the newest product before reflection at zero. -/
 theorem cell_succ_succ (X Y : ℕ → ℝ) (i j : ℕ) :
     cell X Y (i + 1) (j + 1) = max 0 (cell X Y i j + X i * Y j) := by
   have hm : min (i + 1) (j + 1) = min i j + 1 := by omega
@@ -137,7 +145,8 @@ theorem cell_succ_succ (X Y : ℕ → ℝ) (i j : ℕ) :
   simp only [cell, shift, hm, diagonalEndpointFrom_succ, diagonalProduct,
     show i - j + min i j = i by omega, show j - i + min i j = j by omega]
 
-/-- The same recursion on the negated first series subtracts the newest product. -/
+/-- `cell (-X) Y (i + 1) (j + 1) = max 0 (cell (-X) Y i j - X i * Y j)`: the same recursion
+on the negated first series subtracts the newest product. -/
 theorem neg_cell_succ_succ (X Y : ℕ → ℝ) (i j : ℕ) :
     cell (-X) Y (i + 1) (j + 1) = max 0 (cell (-X) Y i j - X i * Y j) := by
   simp only [cell_succ_succ, Pi.neg_apply, neg_mul, sub_eq_add_neg]
@@ -165,8 +174,10 @@ private theorem peak_nonneg {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ)
   exact (show 0 ≤ cell X Y (k.1 + 1) (k.2 + 1) by rw [cell_succ_succ]; exact le_max_left _ _).trans
     (Finset.le_sup' (fun z : ℕ × ℕ => cell X Y (z.1 + 1) (z.2 + 1)) hk)
 
-/-- The sign of the difference of the peaks times their larger value divided by the sample
-length. A tie gives zero, not either peak divided by `n`. -/
+/-- `score hn D X Y = Real.sign (P - N) * (max P N / n)` with `P = peak hn D X Y` and
+`N = peak hn D (-X) Y`: the sign of the difference of the positive and negative peaks times
+their larger value divided by the sample length. A tie gives zero, not either peak divided by
+`n`. -/
 noncomputable def score {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ) : ℝ :=
   let p := peak hn D X Y
   let q := peak hn D (-X) Y
@@ -198,8 +209,10 @@ private theorem lt_max_peak_iff {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → 
     · exact Or.inl ⟨k, hk, h⟩
     · exact Or.inr ⟨k, hk, h⟩
 
-/-- Every strict score exceedance has a signed endpoint witness, even on a tie and
-for negative thresholds. -/
+/-- If `x < |score hn D X Y|`, then some `k ∈ lagWindow n D` has
+`x * n < cell X Y (k.1 + 1) (k.2 + 1)` or `x * n < cell (-X) Y (k.1 + 1) (k.2 + 1)`: every
+strict score exceedance has a signed endpoint witness, even on a tie and for negative
+thresholds. -/
 theorem exists_cell_of_lt_abs_score {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ) (x : ℝ)
     (hx : x < |score hn D X Y|) : ∃ k ∈ lagWindow n D,
       x * n < cell X Y (k.1 + 1) (k.2 + 1) ∨ x * n < cell (-X) Y (k.1 + 1) (k.2 + 1) := by
@@ -211,7 +224,10 @@ theorem exists_cell_of_lt_abs_score {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ 
       (Nat.cast_nonneg n))
   · exact hx
 
-/-- Outside the tie event the signed score tail equals the indexed union of endpoint tails. -/
+/-- If `peak hn D X Y ≠ peak hn D (-X) Y`, then `x < |score hn D X Y|` holds exactly when some
+`k ∈ lagWindow n D` has `x * n < cell X Y (k.1 + 1) (k.2 + 1)` or
+`x * n < cell (-X) Y (k.1 + 1) (k.2 + 1)`: outside the tie event the signed score tail equals
+the indexed union of endpoint tails. -/
 theorem lt_abs_score_iff_of_ne {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ) (x : ℝ)
     (hne : peak hn D X Y ≠ peak hn D (-X) Y) :
     x < |score hn D X Y| ↔ ∃ k ∈ lagWindow n D,
@@ -254,7 +270,9 @@ theorem measurable_score {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (hn : 0 < n
         measurable_const measurable_const)
   exact (hs.comp (hp.sub hq)).mul ((hp.max hq).div measurable_const)
 
-/-- Boole's bound over both signs at every lag-window cell. For measurable series under a
+/-- Boole's bound over both signs at every lag-window cell:
+`μ {x < |score|} ≤ ∑ k ∈ lagWindow n D, (μ {x * n < cell X Y (k.1 + 1) (k.2 + 1)} +
+μ {x * n < cell (-X) Y (k.1 + 1) (k.2 + 1)})`. For measurable series under a
 probability measure, all terms are event probabilities. The outer-measure inequality itself
 needs neither measurability nor any relation between the laws of the cells. -/
 theorem measure_score_tail_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
@@ -278,16 +296,17 @@ For a negative `y` this interval is empty. -/
 noncomputable def halfNormalCDF (y : ℝ) : ℝ :=
   (gaussianReal 0 1).real (Set.Icc (-y) y)
 
-/-- The full-horizon normal plug-in for the Boole sum. It replaces *each* signed cell tail
-by `1 - G(x √n / σ)` even though the actual diagonal horizons can differ. This is neither
-a probability (it may exceed one) nor a finite-sample upper bound for the score tail. -/
+/-- `normalTailEstimate n D x σ = 2 * #(lagWindow n D) * (1 - halfNormalCDF (x * √n / σ))`, the
+full-horizon normal plug-in for the Boole sum (Durno et al., Theorem 4). It replaces *each*
+signed cell tail by `1 - G(x √n / σ)` even though the actual diagonal horizons can differ. This
+is neither a probability (it may exceed one) nor a finite-sample upper bound for the score tail. -/
 noncomputable def normalTailEstimate (n D : ℕ) (x : ℝ) (σ : {s : ℝ // 0 < s}) : ℝ :=
   2 * ((lagWindow n D).card : ℝ) * (1 - halfNormalCDF (x * Real.sqrt n / σ.val))
 
-/-- For cell tail probabilities `P` and `N`, the absolute substitution error in the Boole
-sum is bounded by the sum of the individual absolute errors. This comparison requires no
-rate hypothesis. It does not estimate the gap between the score probability and the Boole
-sum, or bound the relative error of a small tail. -/
+/-- For any real `P` and `N` (for instance the cell tail probabilities), the absolute substitution
+error in the Boole sum is bounded by the sum of the individual absolute errors. This comparison
+requires no rate hypothesis. It does not estimate the gap between the score probability and the
+Boole sum, or bound the relative error of a small tail. -/
 theorem abs_sum_sub_normalTailEstimate_le (n D : ℕ) (x : ℝ) (σ : {s : ℝ // 0 < s})
     (P N : ℕ × ℕ → ℝ) :
     let q := 1 - halfNormalCDF (x * Real.sqrt n / σ.val)

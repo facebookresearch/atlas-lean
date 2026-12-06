@@ -40,7 +40,8 @@ to that of the absolute value of a standard normal variable. The cutoff `m` may 
 error tolerance, but not on the evaluation point `y`.
 
 P. Erdős and M. Kac, *On certain limit theorems of the theory of probability*, Bulletin of the
-American Mathematical Society 52 (1946), 292–302. -/
+American Mathematical Society 52 (1946), 292–302, the limit theorem for the maximum of the
+partial sums. -/
 theorem_wanted prefixMax_halfNormal_uniform {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ℕ → Ω → ℝ) (σ : ℝ) (hσ : 0 < σ)
     (hIndep : iIndepFun Z μ) (hLaw : ∀ k, IdentDistrib (Z k) (Z 0) μ μ)
