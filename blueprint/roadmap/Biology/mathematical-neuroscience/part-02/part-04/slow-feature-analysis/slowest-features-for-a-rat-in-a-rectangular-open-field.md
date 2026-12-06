@@ -4,7 +4,7 @@ Take the configuration space $V = [0, L_x] \times [0, L_y] \times S^1$ with coor
 
 $$K = \operatorname{diag}\big(\langle v_x^2\rangle, \langle v_y^2\rangle, \langle \omega^2\rangle\big), \qquad \langle v_x^2\rangle = \langle v_y^2\rangle,$$
 
-where $v_x, v_y$ are translational and $\omega$ rotational velocities. Then the slowness operator of [Delta-optimal functions as eigenfunctions of the slowness operator](delta-optimal-functions-as-eigenfunctions-of-the-slowness-operator.md) is $-\big(\langle v_x^2\rangle \partial_x^2 + \langle v_y^2\rangle \partial_y^2 + \langle\omega^2\rangle \partial_\phi^2\big)$ with Neumann conditions on the walls and periodicity in $\phi$.
+where $v_x, v_y$ are translational and $\omega$ rotational velocities. Then the slowness operator of [Delta-optimal functions as eigenfunctions of the slowness operator](slowness-operator-self-adjoint-non-negative.md) is $-\big(\langle v_x^2\rangle \partial_x^2 + \langle v_y^2\rangle \partial_y^2 + \langle\omega^2\rangle \partial_\phi^2\big)$ with Neumann conditions on the walls and periodicity in $\phi$.
 
 **Proposition.** The eigenfunctions are, up to normalization,
 
@@ -18,7 +18,10 @@ Consequently, if rotation is fast relative to translation (relative rotational s
 
 ## Depends on
 
-- [Delta-optimal functions as eigenfunctions of the slowness operator](delta-optimal-functions-as-eigenfunctions-of-the-slowness-operator.md)
+- [Slowness operator: self-adjoint, non-negative](slowness-operator-self-adjoint-non-negative.md)
+- [Delta-value equals eigenvalue for eigenfunctions](delta-value-equals-eigenvalue-for-eigenfunctions.md)
+- [Eigenfunctions meet the slow feature constraints](eigenfunctions-meet-the-slow-feature-constraints.md)
+- [Eigenfunctions solve the slow feature problem](eigenfunctions-solve-the-slow-feature-problem.md)
 
 ## Expansion
 
