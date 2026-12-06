@@ -138,7 +138,9 @@ private theorem liftDeriv_apply (D : SquareZeroQuotientDerivation R I hI) (a : A
 
 private theorem liftDeriv_mk (D : SquareZeroQuotientDerivation R I hI) (a : A) :
     Ideal.Quotient.mk I (liftDeriv R I hI D a) = Ideal.Quotient.mk I a := by
-  rw [liftDeriv_apply, map_add, Ideal.Quotient.eq_zero_iff_mem.mpr (D _).property, add_zero]
+  let _ := squareZeroQuotientModule I hI
+  let _ : IsScalarTower A (A ⧸ I) I := (torsionBySquareZero I hI).isScalarTower
+  exact liftOfDerivationToSquareZero_mk_apply I hI (D.compAlgebraMap A) a
 
 /-- Add the derivation of the quotient class. Subtracting it gives the actual inverse. -/
 def verticalAutOfDerivation (D : SquareZeroQuotientDerivation R I hI) : I.verticalAut R := by
