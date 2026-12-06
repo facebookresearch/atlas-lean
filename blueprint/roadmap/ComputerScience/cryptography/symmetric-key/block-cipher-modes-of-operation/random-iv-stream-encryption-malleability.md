@@ -6,7 +6,9 @@ Let a cipher encrypt $m$ as $c = \mathrm{IV} \,\|\, (\mathrm{ks}(k, \mathrm{IV},
 
 XOR commutes: $(\mathrm{ks} \oplus m) \oplus \Delta = \mathrm{ks} \oplus (m \oplus \Delta)$, and decryption recomputes the same keystream from the unchanged IV.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Private-key encryption scheme](../../security-games/generic-security-games/symm-enc-scheme.md)
 - [CCA indistinguishability experiment](../../security-games/generic-security-games/cca-game.md)
