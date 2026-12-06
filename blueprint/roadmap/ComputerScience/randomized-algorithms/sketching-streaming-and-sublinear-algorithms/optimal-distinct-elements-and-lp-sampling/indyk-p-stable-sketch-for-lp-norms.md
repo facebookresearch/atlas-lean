@@ -14,17 +14,19 @@ using $O(\varepsilon^{-2} \log(Mn/(\varepsilon\delta)) \log(1/\delta))$ bits of 
 
 ## Proof
 
-A symmetric $p$-stable distribution $\mathcal{D}_p$ ($0 < p \le 2$; Cauchy for $p = 1$, standard normal for $p = 2$) satisfies that for any $x \in \mathbb{R}^n$ and i.i.d. $a_1, \dots, a_n \sim \mathcal{D}_p$, the linear combination $\sum_{i=1}^n a_i x_i$ has the same distribution as $\|x\|_p \cdot Z$ with $Z \sim \mathcal{D}_p$. Because $|Z|$ has a strictly positive continuous density around its unique median $m_p > 0$, the empirical median of $r = O(\varepsilon^{-2} \log(1/\delta))$ independent copies $|y_j| / m_p$ concentrates within $(1 \pm \varepsilon) \|x\|_p$ with probability at least $1 - \delta$ by Hoeffding's inequality. Replacing fully independent $a^{(j)}$ with Nisan's space-bounded pseudorandom generator reduces the seed storage from $O(r n)$ to $O(\varepsilon^{-2} \log(n M) \log(n/\delta))$ bits while preserving the cumulative distribution function of the sketch up to additive error $\mathrm{poly}(1/n)$.
+A symmetric $p$-stable distribution $\mathcal{D}_p$ ($0 < p \le 2$; Cauchy for $p = 1$, standard normal for $p = 2$) satisfies that for any $x \in \mathbb{R}^n$ and i.i.d. $a_1, \dots, a_n \sim \mathcal{D}_p$, the linear combination $\sum_{i=1}^n a_i x_i$ has the same distribution as $\|x\|_p \cdot Z$ with $Z \sim \mathcal{D}_p$. Because $|Z|$ has a strictly positive continuous density around its unique median $m_p > 0$, the empirical median of $r = O(\varepsilon^{-2} \log(1/\delta))$ independent copies $|y_j| / m_p$ concentrates within $(1 \pm \varepsilon) \|x\|_p$ with probability at least $1 - \delta$ by Hoeffding's inequality. Replacing fully independent $a^{(j)}$ with Nisan's space-bounded pseudorandom generator reduces the seed storage from $O(r n)$ to $O(\varepsilon^{-2} \log(Mn/(\varepsilon\delta)) \log(n/(\varepsilon\delta)) \log(1/\delta))$ random bits while preserving the cumulative distribution function of the sketch up to additive error $\mathrm{poly}(1/n)$.
 
 ## Depends on
 
 - [Turnstile streams, support size and linear sketches of a frequency vector](turnstile-streams-and-support-size.md)
+- [Stable distribution of a given index](../../../../Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/is-stable.md)
 
 ## Proof depends on
 
 - [Turnstile streams, support size and linear sketches of a frequency vector](turnstile-streams-and-support-size.md)
 - [Nisan's generator fools space-bounded computation](../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/space-bounded-and-small-bias-generators/nisan-generator-fools-space-bounded-computation.md)
-- [Median amplification](../../../../Probability/concentration-inequalities/median-of-means-amplification/measure-real-sample-median-not-mem-icc-l.md)
+- [Two-sided Hoeffding inequality for Bernoulli sums](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/hoeffding-bernoulli-sum-abs-tail.md)
+- [The median lies in an interval holding a strict majority](../../../../Probability/concentration-inequalities/median-of-means-amplification/sample-median-mem-icc.md)
 
 ## Sources
 
