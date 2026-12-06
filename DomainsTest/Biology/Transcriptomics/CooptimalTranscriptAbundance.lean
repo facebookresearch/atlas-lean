@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CooptimalTranscriptAbundance
+import Domains.Biology.Transcriptomics.CooptimalTranscriptAbundance
 
 /-!
 # Raw abundance ranges with unequal effective lengths
