@@ -31,7 +31,7 @@ def expressionCube (N : ℕ) : Set (EuclideanSpace ℝ (Fin N)) :=
 def AdmissibleNetwork {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ) : Prop :=
   ∀ i j, W i j ∈ Set.Icc (-1) 1
 
-/-- The continuous Wagner response with gain `a`. -/
+/-- The continuous Wagner response with gain `a`, `f_a(x) = 2 / (1 + e^{-a x}) - 1`. -/
 noncomputable def response (a x : ℝ) : ℝ :=
   2 / (1 + Real.exp (-a * x)) - 1
 
@@ -40,7 +40,8 @@ noncomputable def development {N : ℕ} (a : ℝ) (W : Matrix (Fin N) (Fin N) �
     (S : EuclideanSpace ℝ (Fin N)) : EuclideanSpace ℝ (Fin N) :=
   WithLp.toLp 2 (fun i => response a (∑ j, W i j * S j))
 
-/-- The expression trajectory, with the initial expression at time zero. -/
+/-- The expression trajectory `S_t`, the `t`-fold iterate of one developmental step
+(`development a W`) started from `S₀` at time zero. -/
 noncomputable def trajectory {N : ℕ} (a : ℝ) (W : Matrix (Fin N) (Fin N) ℝ)
     (S₀ : EuclideanSpace ℝ (Fin N)) (t : ℕ) : EuclideanSpace ℝ (Fin N) :=
   (development a W)^[t] S₀
@@ -56,7 +57,8 @@ noncomputable def rollingMean {N : ℕ} (S : ℕ → EuclideanSpace ℝ (Fin N))
   (1 / (τ : ℝ)) • ∑ k ∈ Finset.range τ, S (t + 1 - τ + k)
 
 /-- The displayed variation formula: `τ + 1` distances at times `t - τ, …, t`,
-divided by `τ`. Only complete windows, with `0 < τ ≤ t`, are used for viability. -/
+divided by `τ`. Only complete windows, with `τ ≤ t`, are used for viability; at `τ = 0` the
+division gives `0`, by the convention `x / 0 = 0`. -/
 noncomputable def rollingVariation {N : ℕ} (S : ℕ → EuclideanSpace ℝ (Fin N))
     (τ t : ℕ) : ℝ :=
   (∑ k ∈ Finset.range (τ + 1),
