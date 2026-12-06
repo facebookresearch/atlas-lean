@@ -7,7 +7,9 @@ over $U$ is an expression $X \twoheadrightarrow Y$ with $X, Y \subseteq U$; a re
 satisfies the binary join dependency $\bowtie[XY, X(U \setminus Y)]$. Thus the binary join dependencies are exactly the
 multivalued dependencies.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Relational algebra queries](../../relational-algebra/expr.md)
 - [Join of the projections of a relation](../../lossless-decomposition-and-normal-forms/join-projections.md)
