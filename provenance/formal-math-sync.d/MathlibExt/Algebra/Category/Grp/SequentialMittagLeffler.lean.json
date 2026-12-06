@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/Grp/SequentialMittagLeffler.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "4fe233e6ceeb5d7fb95dbb20311e91c3d10db10b5dd7414d3afc944e9bd34c4e",
+      "upstream_sha256": "a0cb9eecad9a7b7144af50336a8f3687d367157e6083701714d87e3b28405439",
+      "upstream_commit": "463783ffea0e91418907560307fc31cb6a4e3384",
+      "rationale": "Receive the exact committed Formal-Math source with its original author and license notice preserved. Only the Meta legal wrapper is added; the mathematical body is byte-exact. The captured upstream pin is unchanged and backport reconciliation is pending."
+    }
+  ]
+}
