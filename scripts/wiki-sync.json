@@ -95287,6 +95287,7 @@
 "MathlibExt.GameTheory.SocialChoice.May.signVote": "390481bca4cb41cc",
 "MathlibExt.GameTheory.SocialChoice.May.sum_pairVotes": "7781b559967f81c5",
 "MathlibExt.GameTheory.SocialChoice.May.twoThirds": "80d2be848f2ad1f9",
+"MathlibExt.GameTheory.SocialChoice.MonotonicityWanted.monotonicity_definitions": "ed614a69bef8f2b7",
 "MathlibExt.GameTheory.SocialChoice.OrdinalSinglePeaked": "512b2fa10e1b30dc",
 "MathlibExt.GameTheory.SocialChoice.OrdinalSinglePeaked.Rule": "dbc07b31015d6863",
 "MathlibExt.GameTheory.SocialChoice.OrdinalSinglePeaked.Rule.IsParetoOptimal": "c5972c3cd220d2bc",

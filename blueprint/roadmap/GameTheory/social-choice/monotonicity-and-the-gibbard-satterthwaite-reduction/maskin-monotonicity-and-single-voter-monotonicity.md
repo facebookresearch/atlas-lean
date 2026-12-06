@@ -2,7 +2,9 @@
 
 Let $f$ map profiles of strict rankings of alternatives $A$ by voters $V$ to alternatives. It is *Maskin monotone* if whenever $f(P) = a$ and $Q$ is a profile in which, for every voter, every alternative ranked below $a$ in $P$ remains below $a$ in $Q$, then $f(Q) = a$. It is *single-voter monotone* if whenever changing one voter $i$'s ranking from $P_i$ to $Q_i$ changes the outcome from $a$ to $a'$, then $i$ ranks $a$ above $a'$ at $P_i$ and $a'$ above $a$ at $Q_i$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Social choice functions](../gibbard-satterthwaite-theorem/social-choice-function.md)
 - [Strategy-proof social choice function](../gibbard-satterthwaite-theorem/is-strategy-proof.md)
