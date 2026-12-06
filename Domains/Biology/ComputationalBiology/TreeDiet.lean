@@ -60,10 +60,10 @@ Proved here:
 
 The separation lemma (Lemma 1) is proved in
 `Domains.Biology.ComputationalBiology.TreeDietSeparation`, the equivalence of tree-diets and
-colorings (Proposition 1) in `Domains.Biology.ComputationalBiology.TreeDietColorings`, and the
-recurrence for the cells (Theorem 6) in `Domains.Biology.ComputationalBiology.TreeDietRecurrence`.
-The correctness of the algorithm (Theorem 7) is stated in
-`WantedExt.Biology.ComputationalBiology.TreeDietWanted`.
+colorings (Proposition 1) in `Domains.Biology.ComputationalBiology.TreeDietColorings`, the
+recurrence for the cells (Theorem 6) in `Domains.Biology.ComputationalBiology.TreeDietRecurrence`
+and the correctness of the algorithm (Theorem 7) in
+`Domains.Biology.ComputationalBiology.TreeDietCorrectness`.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
