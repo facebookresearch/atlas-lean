@@ -34,8 +34,8 @@ def IsFactorization {α : Type*} (text : List α) (phrases : List (List α)) : P
         (phrases[i].length = 1 ∨
           EarlierOccurrence text phrases[i] (phrases.take i.val).flatten.length)
 
-/-- At each phrase start, take a longest prefix with an earlier occurrence; take a single
-symbol precisely when no nonempty prefix has an earlier occurrence. -/
+/-- At each phrase start, if a nonempty prefix has an earlier occurrence, take a longest such
+prefix; otherwise take the next symbol. -/
 def IsGreedyFactorization {α : Type*} (text : List α) (phrases : List (List α)) : Prop :=
   IsFactorization text phrases ∧
     ∀ i : Fin phrases.length,
