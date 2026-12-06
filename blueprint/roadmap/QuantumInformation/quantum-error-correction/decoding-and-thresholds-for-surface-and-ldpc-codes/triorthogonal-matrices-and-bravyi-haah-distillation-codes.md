@@ -10,7 +10,7 @@ $$
 |g_a \wedge g_b| \equiv 0 \pmod{2}, \qquad |g_a \wedge g_b \wedge g_c| \equiv 0 \pmod{2},
 $$
 
-where $\wedge$ denotes bitwise AND and $|\cdot|$ denotes Hamming weight. Taking the rows of $G_0$ as $X$-stabilizers and the orthogonal complement $G^\perp$ as $Z$-stabilizers yields a CSS code $[[n, k, d]]$ for which there is a physical Clifford unitary $U$, built from controlled-$Z$ ($\Lambda(Z)$) and $S$ gates, such that $U \cdot T^{\otimes n}$ preserves the code space and implements the logical $T$ gate on every logical qubit (Bravyi–Haah 2012, Lemma 2, Section IV). The [transversal gate](../fault-tolerant-gates/transversal-gate.md) $T^{\otimes n}$ alone need not preserve the code space.
+where $\wedge$ denotes bitwise AND and $|\cdot|$ denotes Hamming weight. Taking the rows of $G_0$ as $X$-stabilizers and the orthogonal complement $G^\perp$ as $Z$-stabilizers yields a CSS code $[[n, k, d]]$ for which there is a physical Clifford unitary $U$, built from controlled-$Z$ ($\Lambda(Z)$) and $S$ gates, such that $U \cdot T^{\otimes n}$ preserves the code space and implements the logical $T$ gate on every logical qubit (Bravyi–Haah 2012, Lemma 2, Section IV).
 
 **(2) Bravyi–Haah $[[3k + 8, k, 2]]$ distillation family.** (Bravyi–Haah 2012, Section IV) For every even integer $k \ge 2$, there exists an explicit triorthogonal matrix yielding a $[[3k + 8, k, 2]]$ CSS code that distills $k$ magic states $|T\rangle = T H |0\rangle$ (the state called $|A\rangle$ on the [magic-state](../fault-tolerant-gates/magic-state.md) page) from $3k + 8$ noisy inputs of error $\varepsilon$ with leading output error $(3k + 1)\varepsilon^2 + O(\varepsilon^3)$ and asymptotic distillation scaling exponent
 

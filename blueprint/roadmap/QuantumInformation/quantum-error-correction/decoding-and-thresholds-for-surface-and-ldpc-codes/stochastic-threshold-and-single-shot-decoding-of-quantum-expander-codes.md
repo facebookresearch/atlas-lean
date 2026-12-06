@@ -12,7 +12,7 @@ $$
 
 even though typical random errors have linear weight $\Theta(n) \gg d = \Theta(\sqrt{n})$.
 
-**(2)** (Single-shot robustness to syndrome noise, Theorem 13) If $\delta < 1/16$ and the syndrome bits suffer local stochastic measurement error with parameter $p_{\mathrm{synd}}$ below a constant threshold, then one round of the small-set-flip decoder with parameter $\beta < \beta_1$ outputs a correction $\hat{E}$ such that $E \oplus \hat{E}$ is equivalent, up to stabilizers, to an error that is local stochastic with parameter $K p_{\mathrm{synd}}^{1/c_0}$ for constants $K, c_0$, without $O(d)$ repeated rounds of syndrome extraction.
+**(2)** (Single-shot robustness to syndrome noise, Theorem 13) Let $\delta < 1/16$ and $\beta_1 = 1 - 16\delta$, and run one round of the small-set-flip decoder with parameter $\beta < \beta_1$, which flips a generator-supported set $F$ only if the syndrome weight drops by at least $\beta |\sigma_X(F)|$ (Section 3.1, Algorithm 2). Suppose the pair $(E, D)$ of the qubit error and the syndrome error follows a joint local stochastic model with parameters $(p_{\mathrm{phys}}, p_{\mathrm{synd}})$, where $p_{\mathrm{phys}} < p_0$ and $p_{\mathrm{synd}} < p_1$ for constants $p_0, p_1 > 0$. Then there is an event of probability $1 - e^{-\Omega(\sqrt{n})}$ on which the decoder's correction $\hat{E}$ makes $E \oplus \hat{E}$ equivalent, up to stabilizers, to an error that is local stochastic with parameter $K p_{\mathrm{synd}}^{1/c_0}$ for constants $K, c_0$, without $O(d)$ repeated rounds of syndrome extraction.
 
 ## Proof sketch
 
@@ -30,4 +30,4 @@ Decompose a random error $E$ into connected clusters in the check-adjacency grap
 
 ## Sources
 
-- O. Fawzi, A. Grospellier and A. Leverrier, *Constant overhead quantum fault-tolerance with quantum expander codes*, Proc. 59th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2018), 743–754, Theorems 1 and 2. <https://doi.org/10.1109/FOCS.2018.00076>
+- O. Fawzi, A. Grospellier and A. Leverrier, *Constant overhead quantum fault-tolerance with quantum expander codes*, Proc. 59th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2018), 743–754, Theorems 8, 12 and 13. <https://doi.org/10.1109/FOCS.2018.00076>
