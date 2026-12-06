@@ -15,9 +15,22 @@ import Mathlib.Data.List.OfFn
 /-!
 # The first run of unlucky cars in a Stirling permutation
 
-Before the second lucky car, each displaced car extends the block of occupied spots by one.
-This is Lemma 25 of Colmenarejo et al., *On the Lucky and Displacement Statistics of Stirling
-Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7, p. 12.
+For a Stirling permutation of order $n$ with a second lucky car $x$, each car between the first
+and the second lucky cars extends the block of occupied spots by one. If $w_1 = 1$, the occupied
+block immediately before car $x$ arrives is $1, \dots, x-1$. Car $x$ must find its preferred spot
+unoccupied, which gives $x \le w_x$; the Stirling alphabet gives $w_x \le n$.
+
+If the second lucky car occurs at $x > n$, the earlier cars already occupy every spot from
+$w_1$ through $n$. Its preference $w_x$ is below $w_1$ and below every earlier preference.
+Such a new minimum in a Stirling permutation has an odd one-based position, so $x$ is odd.
+
+## References
+
+- Laura Colmenarejo, Aleyah Dawkins, Jennifer Elder, Pamela E. Harris, Kimberly J. Harry,
+  Selvi Kara, Dorian Smith, and Bridget Eileen Tenner, *On the Lucky and Displacement Statistics
+  of Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7, pp. 1–24,
+  Lemma 25, Remark 26, Lemma 27, and Proposition 28 (p. 12); Lemma 29 (p. 13).
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Tenner/tenner12.pdf
 -/
 
 namespace MetaMathlibExt
@@ -126,6 +139,85 @@ public theorem stirlingParkSpot_before_second_lucky (n : ℕ) (w : Fin (2 * n) �
       (Finset.mem_filter.mpr ⟨lucky, by omega⟩) 1 (Finset.mem_filter.mpr ⟨first, by omega⟩)
     omega)
   rw [stirlingParkSpot, run, ← pref ⟨0, i.pos⟩]
+  omega
+
+/-- **Preference of the second lucky car.** Let $w = w_1 \cdots w_{2n}$ be a Stirling permutation
+of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car of $w$ such
+that exactly one lucky car of $w$ is smaller than $x$, so that $x$ is the second-smallest element
+of the lucky set $\mathrm{Lucky}(w)$. If $w_1 = 1$, then $x \le w_x \le n$.
+
+Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
+Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
+Lemma 29 (p. 13) (`jis-2024-24.6.7-lem-29`). -/
+public theorem stirling_second_lucky_pref (n : ℕ) (w : Fin (2 * n) → ℕ)
+    (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
+    (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (i : Fin (2 * n))
+    (hi : i.val + 1 = x) (hw1 : w ⟨0, i.pos⟩ = 1) : x ≤ w i ∧ w i ≤ n := by
+  obtain ⟨hpos, hmax⟩ := Finset.mem_Icc.mp (hw.letter_mem_Icc i)
+  have hiLucky : stirlingParkSpot w i = w i :=
+    mem_stirlingLuckySet_iff.mp (by simpa only [hi] using hx)
+  refine ⟨le_of_not_gt fun hlt => ?_, hmax⟩
+  let j : Fin (2 * n) := ⟨w i - 1, by have := i.isLt; omega⟩
+  have hj : j.val + 1 = w i := by dsimp [j]; omega
+  -- If the preferred spot is below x, the car with that number already occupies it.
+  have hjSpot : stirlingParkSpot w j = w i := by
+    by_cases h1 : w i = 1
+    · have h0 : j = ⟨0, i.pos⟩ := Fin.ext (show j.val = 0 by omega)
+      have hn : 1 ≤ n := by have := i.pos; omega
+      have hfirst := (stirlingLuckySet_basic n hn w hw).1
+      have hfirstSpot := (mem_stirlingLuckySet_iff (w := w) (i := ⟨0, i.pos⟩)).mp hfirst
+      simpa only [h0, hw1, h1] using hfirstSpot
+    · rw [stirlingParkSpot_before_second_lucky n w hw x hx hx2 j (by omega) (by omega), hw1]
+      omega
+  have he := ExtremelyLuckyDisplacement.spot_injective hw (hjSpot.trans hiLucky.symm)
+  have := congrArg Fin.val he
+  omega
+
+/-- **A second lucky car beyond $n$ is odd.** Let $w = w_1 \cdots w_{2n}$ be a Stirling
+permutation of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car
+of $w$ such that exactly one lucky car of $w$ is smaller than $x$, so that $x$ is the
+second-smallest element of the lucky set $\mathrm{Lucky}(w)$. If $x > n$, then $x$ is odd.
+
+Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
+Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
+Proposition 28 (p. 12) (`jis-2024-24.6.7-prop-28`). -/
+public theorem stirling_second_lucky_odd (n : ℕ) (w : Fin (2 * n) → ℕ)
+    (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
+    (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (hxn : n < x) : Odd x := by
+  obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hx
+  change j.val + 1 = x at hj
+  let first : Fin (2 * n) := ⟨0, j.pos⟩
+  have hjSpot : stirlingParkSpot w j = w j := mem_stirlingLuckySet_iff.mp (hj ▸ hx)
+  have parked (i : Fin (2 * n)) (hi : i < j) : stirlingParkSpot w i = w first + i.val := by
+    by_cases h : i.val = 0
+    · have hiFirst : i = first := Fin.ext h
+      have hfirst := (stirlingLuckySet_basic n (by have := j.pos; omega) w hw).1
+      simpa only [hiFirst, first, Nat.add_zero] using
+        (mem_stirlingLuckySet_iff (w := w) (i := first)).mp hfirst
+    · exact stirlingParkSpot_before_second_lucky n w hw x hx hx2 i (by omega)
+        (by have := Fin.lt_def.mp hi; omega)
+  -- Every legal preference at or above the first spot is already occupied.
+  have left : w j < w first := by
+    by_contra! h
+    let k : ℕ := w j - w first
+    have hk : k < j.val := by
+      have := (Finset.mem_Icc.mp (hw.letter_mem_Icc first)).1
+      have := (Finset.mem_Icc.mp (hw.letter_mem_Icc j)).2
+      dsimp [k]
+      omega
+    let i : Fin (2 * n) := ⟨k, hk.trans j.isLt⟩
+    have hi : i < j := hk
+    have he : stirlingParkSpot w i = stirlingParkSpot w j := by
+      rw [parked i hi, hjSpot]
+      exact Nat.add_sub_of_le h
+    exact hi.ne (ExtremelyLuckyDisplacement.spot_injective hw he)
+  -- An earlier car preferring at or below this still-free spot could not have passed it.
+  rw [← hj]
+  apply stirling_odd_of_lt_all_before n w hw j
+  intro i hi
+  by_contra! h
+  have hle := ExtremelyLuckyDisplacement.spot_le_of_later hw hi (h.trans_eq hjSpot.symm)
+  rw [parked i hi, hjSpot] at hle
   omega
 
 end MetaMathlibExt

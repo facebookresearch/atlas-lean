@@ -11,6 +11,7 @@ Problems complete for classes other than NP: P (circuit value), NL (s-t connecti
 - [Satisfiability and model checking for the linear-time μ-calculus](satisfiability-and-model-checking-for-the-linear/README.md)
 - [Satisfiability and model checking for linear temporal logic](satisfiability-and-model-checking-for-linear-tem/README.md)
 - [Satisfiability of the modal μ-calculus](satisfiability-of-the-modal-calculus/README.md)
+- [Semialgebraic motion planning](semialgebraic-motion-planning/README.md)
 - [Succinct 3SAT](succinct-3sat/README.md)
 - [Succinct circuit value problem](succinct-circuit-value-problem/README.md)
 - [True quantified Boolean formulas](true-quantified-boolean-formulas/README.md)
