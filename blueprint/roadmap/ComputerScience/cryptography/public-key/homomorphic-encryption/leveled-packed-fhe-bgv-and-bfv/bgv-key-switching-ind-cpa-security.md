@@ -1,4 +1,4 @@
-# IND-CPA security of acyclic BGV and BFV key-switching chains
+# Security of leveled BGV and of Brakerski's scale-invariant scheme from acyclic key chains
 
 Generating a fresh secret key for each multiplicative level makes the key-switching hints of the leveled BGV scheme and of Brakerski's scale-invariant scheme acyclic, so the security of each follows from its basic assumption by a hybrid argument, without a circular-security assumption.
 
