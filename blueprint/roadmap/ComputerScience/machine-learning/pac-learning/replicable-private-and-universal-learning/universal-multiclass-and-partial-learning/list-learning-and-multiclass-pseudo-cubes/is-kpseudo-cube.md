@@ -1,4 +1,5 @@
 # Is KPseudo Cube
 
-A positive-dimensional `k`-pseudo-cube has at least `k` distinct other vectors
-through each member in each coordinate direction.
+For positive `k` and `d`, a `k`-pseudo-cube is a finite nonempty subset of `Y^d` in which
+each vector has at least `k` other members agreeing with it off each chosen coordinate. The
+predicate is false if either parameter is zero.

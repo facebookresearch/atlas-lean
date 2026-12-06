@@ -17,8 +17,9 @@ public section
 
 namespace Cslib.MachineLearning.PACLearning
 
-/-- A positive-dimensional `k`-pseudo-cube has at least `k` distinct other vectors
-through each member in each coordinate direction. -/
+/-- For positive `k` and `d`, a `k`-pseudo-cube is a finite nonempty subset of `Y^d` in which
+each vector has at least `k` other members agreeing with it off each chosen coordinate. The
+predicate is false if either parameter is zero. -/
 def IsKPseudoCube {Y : Type*} (k d : ℕ) (B : Set (Fin d → Y)) : Prop :=
   1 ≤ k ∧ 1 ≤ d ∧ B.Finite ∧ B.Nonempty ∧
     ∀ b ∈ B, ∀ i : Fin d,
@@ -29,8 +30,9 @@ def tupleProjection {X Y : Type*} {d : ℕ} (H : ConceptClass X Y)
     (x : Fin d → X) : Set (Fin d → Y) :=
   (fun h i => h (x i)) '' H
 
-/-- DS shattering requires a pseudo-cube contained in the projection. The empty
-tuple is shattered by every nonempty class for positive `k`. -/
+/-- For positive `k`, the empty tuple is shattered exactly when the class is nonempty, and a
+tuple of positive length `d` is shattered exactly when its projection contains a `k`-pseudo-cube
+of dimension `d`. No tuple is shattered for `k = 0`. -/
 def KDSShatters {X Y : Type*} {d : ℕ} (k : ℕ) (H : ConceptClass X Y)
     (x : Fin d → X) : Prop :=
   1 ≤ k ∧ ((d = 0 ∧ H.Nonempty) ∨
@@ -44,9 +46,10 @@ noncomputable def kDSDimension {X Y : Type*} (k : ℕ) (H : ConceptClass X Y) : 
 /-- **The `k`-pseudo-cube and `k`-DS dimension specification.** For positive `k`
 and a nonempty hypothesis class, the dimension is the largest shattered tuple
 length, or infinity when those lengths are unbounded. Empty tuples are shattered,
-and singleton classes have dimension zero. For `k = 1` and Boolean labels,
-pseudo-cubes are exactly full Boolean cubes and DS shattering is VC shattering
-of the tuple's distinct points. The dimension therefore equals the supremum of
+and singleton classes have dimension zero. In positive dimension the Boolean
+1-pseudo-cubes are exactly the full cubes. A nonempty Boolean class 1-DS shatters a
+tuple exactly when its entries are pairwise distinct and it VC-shatters their set. The
+dimension therefore equals the supremum of
 VC-shattered finite-set sizes, including infinity. Its equality with the
 natural-number-valued `vcDim` requires `HasFiniteVCDim`.
 

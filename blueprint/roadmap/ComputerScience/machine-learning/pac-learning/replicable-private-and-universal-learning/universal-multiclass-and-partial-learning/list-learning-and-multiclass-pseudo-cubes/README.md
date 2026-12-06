@@ -6,6 +6,7 @@
 - [Tuple Projection](tuple-projection.md)
 - [KDSShatters](kdsshatters.md)
 - [K DSDimension](k-dsdimension.md)
+- [The `k`-pseudo-cube and `k`-DS dimension specification](k-dsdimension-spec.md)
 - [k-pseudo-cubes and the k-DS dimension](k-pseudo-cube.md)
 - [Multiclass weak learnability relative to random guessing on lists](multiclass-weak-learning-condition.md)
 - [A non-learnable class of Natarajan dimension one](natarajan-dimension-one-non-learnable-class.md)
