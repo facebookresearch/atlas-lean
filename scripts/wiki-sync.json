@@ -33538,6 +33538,7 @@
 "Cslib.Crypto.Framework.collAdvantage_eq_zero_of_injective": "901972c673591d6e",
 "Cslib.Crypto.Framework.collAdvantage_uniformTarget_eq": "e2fa3b696ac1cbbc",
 "Cslib.Crypto.Framework.collGame": "ceeb8d0199925b0f",
+"Cslib.Crypto.Framework.concreteSecurity_of_reduction": "2aa577a62d8ad600",
 "Cslib.Crypto.Framework.concrete_one_kind_embed": "aa5ef523e3bb7b05",
 "Cslib.Crypto.Framework.concretelySecure_iff_counterexamples_exceed_budget": "40cba58bc603e5eb",
 "Cslib.Crypto.Framework.cpaAdvantage": "6aedae900ef0897c",
