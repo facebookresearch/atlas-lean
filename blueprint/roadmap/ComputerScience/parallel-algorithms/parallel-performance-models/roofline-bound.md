@@ -10,7 +10,9 @@ Let a kernel perform $W > 0$ floating-point operations with $Q > 0$ bytes of mem
 
 The bound follows from $W/T \le \pi$ and $W/T \le \beta W/Q = \beta I$. It needs no assumption about overlap of computation and data movement: if operations and transfers overlap perfectly, the execution time approaches $\max(W/\pi, Q/\beta)$ and the bound is attained; if they do not overlap, the attained rate is lower. The regimes say where optimization effort should go: below the ridge point only more bandwidth or less traffic (higher intensity) raises the bound, above it only a higher operation rate does.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Roofline model](roofline-model.md)
 

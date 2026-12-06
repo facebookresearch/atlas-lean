@@ -23661,6 +23661,7 @@
 "Cslib.Algorithms.Lean.Parallel.exists_precedenceSchedule_listSchedule": "04d3bcc7c096a0be",
 "Cslib.Algorithms.Lean.Parallel.exists_unitSchedule_brent_bound": "207263bdd76da6ba",
 "Cslib.Algorithms.Lean.Parallel.rooflineModel": "6c57fe940a24f31a",
+"Cslib.Algorithms.Lean.Parallel.rooflineModel_bound_regimes_shape": "30ac9fd26e818688",
 "Cslib.Algorithms.Lean.Parallel.rooflineModel_eq_min": "155ecb43859c3901",
 "Cslib.Algorithms.Lean.Parallel.rooflineModel_of_lt_ridge": "5136dcab73b086b0",
 "Cslib.Algorithms.Lean.Parallel.rooflineModel_of_ridge_le": "53657829b9d4188a",
