@@ -2,8 +2,8 @@
 
 - [Dual Helly number of a concept class](dual-helly-number.md)
 - [Is Permutation Invariant](is-permutation-invariant.md)
-- [Misclassification Loss](misclassification-loss.md)
 - [Leave One Out Error](leave-one-out-error.md)
+- [Expected leave-one-out error](integral-leave-one-out-error-eq-integral.md)
 - [Permutation-invariant learners and leave-one-out error](permutation-invariant-learner-leave-one-out.md)
 - [Stable sample compression schemes](stable-sample-compression-scheme.md)
 - [Leave-one-out bounds give optimal high-probability risk bounds for aggregated learners](leave-one-out-to-high-probability.md)
