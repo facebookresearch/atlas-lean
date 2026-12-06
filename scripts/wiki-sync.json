@@ -18028,6 +18028,7 @@
 "ContinuousLinearMap.isTraceClass_one_iff": "23c65815d4408b2b",
 "ContinuousLinearMap.isUnit_aeval_ratFunc_denom_of_no_poles_on_numericalRange": "d68d6af64d9acfd9",
 "ContinuousLinearMap.lowerSemicontinuous_finrank_range": "96838e7966e79551",
+"ContinuousLinearMap.mem_essentialSpectrum_tfae": "be4c597328ece48c",
 "ContinuousLinearMap.norm_domRestrict_codRestrict_eq_of_range_star": "f1bd44f1a63f2617",
 "ContinuousLinearMap.notMem_essentialSpectrum_iff_isUnit": "a70ecdb217fd0871",
 "ContinuousLinearMap.orbitSubspace": "b0f175133c3e5d38",
