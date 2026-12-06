@@ -167400,6 +167400,7 @@
 "WantedExt.Physics.two_spinor_dirac_klein_gordon": "a1743d152ed1b4d4",
 "WantedExt.Physics.uniformlyChargedBall_field": "5b53f56591f1798f",
 "WantedExt.Physics.vanDerPauw_sheetResistance": "4536a1d5ef353f42",
+"WantedExt.Physics.velocity_moments": "c88eb2fd82e911d1",
 "WantedExt.Probability.AffineMinimumMeanSquareError.affineMinimumMeanSquareError": "be64025e44f81506",
 "WantedExt.Probability.AffineMinimumMeanSquareError.gaussianSquareAffineCounterexample": "0d32a9cfe3a4b8af",
 "WantedExt.Probability.BranchingProcess.GeneralizedLogisticCoalescentWanted.tendsto_sampleTreeProb_limitTreeProb": "138d1356e64e3ff7",
