@@ -49,13 +49,13 @@ namespace WantedExt.Biology.PreBotzingerThreeNeuronWanted
 
 open scoped BigOperators
 
-/-- Network state: the membrane potentials `Vᵢ` and the persistent-sodium inactivation
-variables `h_NaPi`, each indexed by `Fin 3` for the page's `i ∈ {1, 2, 3}`. -/
+/-- Network state: the membrane potentials `Vᵢ` and the persistent-sodium inactivation variables
+`h_NaPi`, each indexed by the three neurons `i ∈ {1, 2, 3}`. -/
 abbrev State := (Fin 3 → ℝ) × (Fin 3 → ℝ)
 
-/-- Biophysical parameters of the three-neuron reduced model: capacitance, maximal
-conductances, reversal potentials, the common synaptic weight, the output thresholds
-and the Boltzmann and time-constant parameters. -/
+/-- Biophysical parameters of the three-neuron reduced model: capacitance, maximal conductances,
+reversal potentials (one leak reversal `E_Li` for each neuron), the common synaptic weight, the
+output thresholds and the Boltzmann and time-constant parameters. -/
 structure Params where
   /-- Membrane capacitance `C`. -/
   C : ℝ
@@ -92,10 +92,10 @@ structure Params where
   /-- Maximal inactivation time constant `τ_hNaPmax`. -/
   tauMax : ℝ
 
-/-- Page restrictions: positive capacitance and conductances, nonnegative weight,
-ordered output thresholds, positive maximal time constant, nonzero slope parameters
-(needed for the displayed Boltzmann and time-constant formulas to be defined) and
-pairwise distinct leak reversals. -/
+/-- The model's restrictions: positive capacitance and conductances, nonnegative weight, output
+thresholds with `V_min < V_max`, positive maximal time constant, nonzero slope parameters (needed
+for the displayed Boltzmann and time-constant formulas to be defined) and pairwise distinct leak
+reversals. -/
 structure Params.Valid (p : Params) : Prop where
   /-- The capacitance is positive. -/
   C_pos : 0 < p.C
@@ -137,8 +137,8 @@ noncomputable def mNaPInf (p : Params) (V : ℝ) : ℝ :=
 noncomputable def hNaPInf (p : Params) (V : ℝ) : ℝ :=
   (1 + Real.exp ((V - p.VhNaP) / p.khNaP))⁻¹
 
-/-- Inactivation time constant `τ_hNaP(V) = τ_hNaPmax / cosh ((V - V_τhNaP) / k_τhNaP)`,
-the function the source writes `τ_hNaP` in (16) and `τ_hNaP∞` in (18). -/
+/-- Inactivation time constant `τ_hNaP(V) = τ_hNaPmax / cosh ((V - V_τhNaP) / k_τhNaP)`, the
+function Bacak et al. (2016) write `τ_hNaP` in (16) and `τ_hNaP∞` in (18). -/
 noncomputable def tauHNaP (p : Params) (V : ℝ) : ℝ :=
   p.tauMax / Real.cosh ((V - p.Vtau) / p.ktau)
 
@@ -156,9 +156,8 @@ noncomputable def iSynE (p : Params) (x : State) (i : Fin 3) : ℝ :=
   ∑ j ∈ Finset.univ.filter (fun j => j ≠ i),
     p.w * p.synOut (x.1 j) * p.gSynE * (x.1 i - p.ESynE)
 
-/-- Governing data of the reduced model: a vector field on `State` whose components
-satisfy the page's voltage and inactivation equations,
-`C dVᵢ/dt = -I_NaPi - I_Li - I_SynEi` and
+/-- Governing data of the reduced model: a vector field on `State` whose components satisfy the
+model's voltage and inactivation equations, `C dVᵢ/dt = -I_NaPi - I_Li - I_SynEi` and
 `τ_hNaP(Vᵢ) dh_NaPi/dt = h_NaP∞(Vᵢ) - h_NaPi`. -/
 structure ReducedModel (p : Params) where
   /-- The governing vector field. -/
