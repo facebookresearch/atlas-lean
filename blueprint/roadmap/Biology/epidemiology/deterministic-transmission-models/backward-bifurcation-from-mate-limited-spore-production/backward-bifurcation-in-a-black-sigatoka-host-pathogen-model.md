@@ -23,13 +23,13 @@ the model undergoes a backward bifurcation at $\mathcal R_0 = 1$ when $a > 0$, $
 
 $$\lambda > \lambda^{\mathrm{crit}} = \frac{\beta_0^*\Pi\mu\psi^2\eta^2[(1-\delta)+\delta\kappa(2+\delta)]}{\alpha\theta\Lambda^2(\mu_P+\rho)[\delta\kappa+(1-\delta)]}.$$
 
-Here backward bifurcation is in the sense of Castillo-Chavez and Song (Theorem 4.1(i), $a>0$, $b>0$): for $\beta_0<\beta_0^*$ close to $\beta_0^*$ ($\mathcal R_0<1$ close to $1$) the disease-free equilibrium $\mathcal E^0$ is locally asymptotically stable and an unstable endemic equilibrium bifurcates from it, nonnegative in every compartment and positive in $E$, $I$, $A$, $S$ (an unrecruited host compartment may vanish), while for $\beta_0>\beta_0^*$ close to $\beta_0^*$ the equilibrium $\mathcal E^0$ is unstable. The theorem gives no stable endemic equilibrium.
+Here backward bifurcation is in the sense of Castillo-Chavez and Song (Theorem 4.1(i), $a>0$, $b>0$): for $\beta_0<\beta_0^*$ close to $\beta_0^*$ ($\mathcal R_0<1$ close to $1$) the disease-free equilibrium $\mathcal E^0$ is locally asymptotically stable and an unstable endemic equilibrium bifurcates from it, nonnegative in every compartment and positive in $E$, $I$, $A$, $S$ (an unrecruited host compartment may vanish), while for $\beta_0>\beta_0^*$ close to $\beta_0^*$ ($\mathcal R_0>1$) the equilibrium $\mathcal E^0$ is unstable. The theorem gives no stable endemic equilibrium.
 
 ## Expansion
 
-At low infected biomass the two mating types rarely meet, so sexual spores scale like $I^2$ and contribute nothing to invasion, but at moderate infection they add a positive feedback that the linearisation misses. The Castillo-Chavez–Song center-manifold theorem turns this into the sign of $a$, which becomes positive when the ascospore pathway is strong enough ($\lambda > \lambda^{\mathrm{crit}}$).
+At low infected biomass the two mating types rarely meet, so sexual spores scale like $I^2$ and contribute nothing to invasion, but at moderate infection they add a positive feedback that the linearisation misses. The Castillo-Chavez–Song center-manifold theorem turns this into the sign of $a$.
 
-## Proof depends on
+## Informally uses
 
 - [Castillo-Chavez–Song centre-manifold bifurcation theorem](backward-bifurcation/castillo-chavez-song-centre-manifold-bifurcation-theorem.md)
 
