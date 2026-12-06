@@ -33,6 +33,7 @@ public import MathlibExt.Combinatorics.BridgeTorchWeights
 public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsIsAdmissibleBagForwardCrossingsOfSingleReturns
 public import MathlibExt.Combinatorics.BridgeTorchAdmissibleBagLowerBound
 public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsExistsOptimalScheduleThreeFastestReturns
+public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsBridgeTimeTwoLeastTripsOfFastest
 
 set_option autoImplicit false
 
@@ -83,22 +84,6 @@ theorem forwardCrossings_returnCrossings_rightBank_example :
       returnCrossings ([{1, 2}, {1}, {1, 3}, {1}, {1, 4}] : List (Finset ℕ)) = [{1}, {1}] ∧
       rightBank 4 [{1, 2}, {1}] = {2} := by
   decide
-
-/-- **Fewest crossings of the fastest person in an optimal schedule.** For bridge capacity $2$
-and $n \ge 1$ people $1, \dots, n$ (person $i$ has crossing time $i$), the least number $a(n)$
-of crossings that include person $1$, taken over all optimal schedules (complete schedules
-whose total time equals the optimal crossing time $T(n)$), is $a(n) = 2\lceil n/2 \rceil - 1$.
-Crossings in both directions are counted.
-
-This reads the paper's $a(n)$ as a minimum over optimal schedules (the paper discusses the
-non-uniqueness of optimal schedules); over all schedules the minimum would be $1$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Proposition 6 (`jis-2026-26.5.6-prop-6`). -/
-public theorem_wanted bridgeTime_two_least_trips_of_fastest (n : ℕ) (hn : 1 ≤ n) :
-    IsLeast {a | ∃ σ, IsBridgeSchedule 2 n σ ∧ scheduleCost σ = bridgeTime 2 n ∧
-        σ.countP (fun A => decide (1 ∈ A)) = a} (2 * ((n + 1) / 2) - 1)
 
 /-- **Closed form for capacity three.** Let $T_3(n)$ be the optimal crossing time of $n$ people
 with crossing times $1, \dots, n$ on a bridge of capacity $3$ with one torch. For every
