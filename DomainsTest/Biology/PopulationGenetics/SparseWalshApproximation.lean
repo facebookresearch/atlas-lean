@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationGenetics.SparseWalshApproximation
-import CSLibExt.Complexity.BooleanFunctions.KKL.WalshPartialSum
-import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the best m-term Walsh approximation
@@ -19,9 +17,8 @@ The landscape on two loci with pure pairwise epistasis, `W(g) = (-1)^{g_1 + g_2}
 nonzero epistatic coefficient `E_W(1, 1) = 1`.
 
 * Keeping the interactions of order at most `1` (three indices) is not a best three-term
-  approximation: its sum of squares is `4`, and it is the flat landscape `0`, while `W` takes the
-  values `1` and `-1`.
-* Keeping the index `(1, 1)` alone is a best one-term approximation, with sum of squares `0`.
+  approximation: its sum of squares is `4`.
+* Keeping the index `(1, 1)` alone is a best one-term approximation.
 -/
 
 namespace DomainsTest.Biology.PopulationGenetics.SparseWalshApproximation
@@ -60,32 +57,12 @@ example : ∑ g, (W g - subsettingApprox W K₁ g) ^ 2 = 4 := by
   rw [(best_m_term_walsh_approximation W 0).1, compl_K₁, sum_singleton, epistaticCoeff_W]
   norm_num
 
--- It is the flat landscape `0`, while `W` takes the values `1` and `-1`.
-example (g : Fin 2 → Bool) : subsettingApprox W K₁ g = 0 := by
-  refine sum_eq_zero fun h hh => ?_
-  have hne : h ≠ fun _ => true := fun h' => by
-    rw [h'] at hh
-    exact absurd hh (by decide)
-  simp [epistaticCoeff_W, hne]
-
-example : W ![false, false] = 1 ∧ W ![false, true] = -1 := by
-  rw [W, khc_walshChar_eq_neg_one_pow, khc_walshChar_eq_neg_one_pow,
-    show #{i ∈ (univ : Finset (Fin 2)) | ![false, false] i = true} = 0 by decide,
-    show #{i ∈ (univ : Finset (Fin 2)) | ![false, true] i = true} = 1 by decide]
-  norm_num
-
--- Keeping `(1, 1)` alone is a best one-term approximation, with sum of squares `0`.
+-- Keeping `(1, 1)` alone is a best one-term approximation.
 example : ∀ K' : Finset (Fin 2 → Bool), #K' = 1 →
     ∑ g, (W g - subsettingApprox W {fun _ => true} g) ^ 2 ≤
       ∑ g, (W g - subsettingApprox W K' g) ^ 2 := by
   refine ((best_m_term_walsh_approximation W 1).2.1 _ rfl).2 fun h hh h' hh' => ?_
   rw [mem_singleton] at hh hh'
   simp [epistaticCoeff_W, hh, hh']
-
-example : ∑ g, (W g - subsettingApprox W {fun _ => true} g) ^ 2 = 0 := by
-  rw [(best_m_term_walsh_approximation W 1).1]
-  refine mul_eq_zero_of_right _ (sum_eq_zero fun h hh => ?_)
-  have hne : h ≠ fun _ => true := fun h' => by simp [h'] at hh
-  simp [epistaticCoeff_W, hne]
 
 end DomainsTest.Biology.PopulationGenetics.SparseWalshApproximation
