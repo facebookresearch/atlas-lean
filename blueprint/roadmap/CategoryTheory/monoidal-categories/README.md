@@ -31,6 +31,7 @@ Monoidal categories equip a category with a tensor product and unit object, with
 
 - [Higher algebra](higher-algebra/README.md)
 - [Cartesian monoidal categories and algebra objects](cartesian-monoidal-categories-and-algebra-objects/README.md)
+- [Duality and adjoints](duality-and-adjoints/README.md)
 
 ## Definitions
 
