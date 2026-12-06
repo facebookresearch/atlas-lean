@@ -32,14 +32,6 @@ For part 2, $\|p\|_2^2 = 2 + 2\cos(\alpha - \theta_1) = 2 + 2\cos\theta_2$. Part
 - [Planar two-link revolute arm kinematic model](planar-two-link-revolute-arm-kinematic-model.md)
 - [Yoshikawa manipulability ellipsoid and measure](yoshikawa-manipulability-ellipsoid-and-measure.md)
 
-## Expansion
-
-Derived here, not stated in the sources:
-
-- $\operatorname{tr}(J J^\top) = \|J_{:1}\|_2^2 + \|J_{:2}\|_2^2 = \|p\|_2^2 + 1 = 3 + 2\cos\theta_2$, independent of $\theta_1$.
-- At $\theta_2 = \pm\pi/2$ the characteristic polynomial of $J J^\top$ is $\lambda^2 - 3\lambda + 1$, so its eigenvalues are $(3 \pm \sqrt{5})/2 = ((1 \pm \sqrt{5})/2)^2$, the singular values are $\sigma_1 = (1 + \sqrt{5})/2$ and $\sigma_2 = (\sqrt{5} - 1)/2$ ($\sigma_1\sigma_2 = 1$), and $\kappa(J) = (3 + \sqrt{5})/2$.
-- For equal links the squared eigenvalue gap of $J J^\top$ is $(\sigma_1^2 - \sigma_2^2)^2 = \operatorname{tr}(J J^\top)^2 - 4\det(J J^\top) = 8(\cos\theta_2 + 3/4)^2 + 1/2 \ge 1/2$. Minimizing $\kappa + \kappa^{-1} = (3 + 2c)/\sqrt{1 - c^2}$ over $c = \cos\theta_2 \in (-1, 1)$ gives the derivative $(3c + 2)/(1 - c^2)^{3/2}$, which vanishes only at $c = -2/3$, where $\kappa + \kappa^{-1} = \sqrt{5}$; so the minimum condition number is $\kappa(J) = (1 + \sqrt{5})/2$.
-
 ## Sources
 
 - T. Yoshikawa, *Manipulability of Robotic Mechanisms*, International Journal of Robotics Research 4(2) (1985), 3–9, [doi:10.1177/027836498500400201](https://doi.org/10.1177/027836498500400201), Section 3 (planar two-link arm $\det J = L_1 L_2 \sin\theta_2$, max manipulability at $\theta_2 = \pm\pi/2$), pp. 6–7.
