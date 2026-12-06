@@ -1,28 +1,27 @@
 /-
-Copyright (c) Meta Platforms, Inc. and affiliates.
-All rights reserved.
-
-This source code is licensed under the license found in the
-LICENSE file in the root directory of this source tree.
+Copyright (c) 2021 Sébastien Gouëzel. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Sébastien Gouëzel
 -/
 /-
-Portions of this file are adapted from:
-
-`Mathlib/LinearAlgebra/Matrix/Transvection.lean` (Mathlib):
-Copyright (c) 2021 Sébastien Gouëzel. All rights reserved.
-Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-Authors: Sébastien Gouëzel
-
-The adapted portions are the proofs of the private lemmas below, which follow those of
+Modifications copyright (c) 2026 Meta Platforms, Inc. and affiliates.
+-/
+/-
+Adapted from `Mathlib/LinearAlgebra/Matrix/Transvection.lean` (Mathlib, at the version
+`lake-manifest.json` pins, v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; public
+source: https://github.com/leanprover-community/mathlib4). The original copyright, author and
+Apache License 2.0 notice is retained above. Modification notice: the private lemmas below restate
 `Matrix.Pivot.exists_isTwoBlockDiagonal_of_ne_zero`,
 `Matrix.Pivot.exists_isTwoBlockDiagonal_list_transvec_mul_mul_list_transvec`,
 `Matrix.Pivot.exists_list_transvec_mul_mul_list_transvec_eq_diagonal_induction`,
 `Matrix.Pivot.reindex_exists_list_transvec_mul_mul_list_transvec_eq_diagonal`,
 `Matrix.Pivot.exists_list_transvec_mul_mul_list_transvec_eq_diagonal_aux` and
-`Matrix.Pivot.exists_list_transvec_mul_mul_list_transvec_eq_diagonal`, and the proof of
-`exists_list_transvec_mul_diagonal_mul_list_transvec_length_le`, which follows that of
-`Matrix.Pivot.exists_list_transvec_mul_diagonal_mul_list_transvec`. Changes made: each statement
-also bounds the lengths of its lists of transvections, and each proof records them.
+`Matrix.Pivot.exists_list_transvec_mul_mul_list_transvec_eq_diagonal`, and
+`exists_list_transvec_mul_diagonal_mul_list_transvec_length_le` restates
+`Matrix.Pivot.exists_list_transvec_mul_diagonal_mul_list_transvec`, each also bounding the lengths
+of its lists of transvections, with Mathlib's proofs extended to record those lengths. The total
+count `N²` of `exists_list_transvec_mul_diagonal_mul_list_transvec_length_le` and the corollary over
+`ZMod 2`, `exists_list_transvec_prod_eq_length_le_of_det_ne_zero`, are new.
 -/
 module
 

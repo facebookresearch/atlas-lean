@@ -17,10 +17,9 @@ Authors: Winston Yin, Frank Koppens
 The adapted portion is the statement of `exists_linear_isCycle_perm_transvecCount` and its
 docstring, which AxQM states, without proof, as
 `GaloisField.exists_linear_isCycle_perm_transvecCount`. Changes made: the theorem is renamed into
-this file's namespace; its docstring now says how the transvections form a circuit, gives the
-problem as the book poses it and ends with a `Source:` paragraph; the proof is new. The attribution
-notices of AxQM's NOTICE file that pertain to this statement are reproduced in
-`WantedExt/Sources/AxQM.md`.
+this file's namespace; its docstring adds the `Source:` paragraph of the wanted statement it
+replaces, and is otherwise AxQM's; the proof is new. The attribution notices of AxQM's NOTICE file
+that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -35,12 +34,10 @@ import MathlibExt.LinearAlgebra.Matrix.TransvectionLength
 /-!
 # A cyclic `𝔽₂`-linear permutation of `GF(2ⁿ)` made of few transvections
 
-Problem 7.1 of Nielsen and Chuang, *Quantum Computation and Quantum Information* (Cambridge
-University Press, 2000, p. 346), asks whether one can construct efficient circuits, of only
-`O(poly(n))` gates, that cyclically permute all the diagonal entries of a `2ⁿ × 2ⁿ` diagonal density
-matrix except its `|0ⁿ⟩⟨0ⁿ|` entry. Axiomatic AI's AxQM states as its affirmative answer that for
-`n ≥ 2` some `𝔽₂`-linear permutation of the finite field `GF(2ⁿ)` fixes `0`, permutes the `2ⁿ − 1`
-nonzero elements in one cycle and, in some basis, has as its matrix a product of at most `2n²`
+Axiomatic AI's AxQM states, as the affirmative answer to Problem 7.1 of Nielsen and Chuang,
+*Quantum Computation and Quantum Information* (Efficient temporal labeling), that for `n ≥ 2` some
+`𝔽₂`-linear permutation of the finite field `GF(2ⁿ)` fixes `0`, permutes the `2ⁿ − 1` nonzero
+elements in one cycle and, in some basis, has as its matrix a product of at most `2n²`
 transvections. This file proves it. A transvection over `𝔽₂` acts on coordinate vectors as the
 identity or as a controlled-NOT gate, so such a product is a circuit of controlled-NOT gates.
 
@@ -75,19 +72,10 @@ For `n ≥ 2` there is an `𝔽₂`-linear permutation `L` of `GF(2ⁿ)`, a basi
 * the matrix of `L` in the basis `b` equal to the product of the transvections in `T`, with
   `T.length ≤ 2n²`.
 
-A transvection over `𝔽₂` acts on coordinate vectors as the identity or as a controlled-NOT gate, so
-the transvections of `T`, applied from the last to the first, form a circuit of at most `2n²`
-controlled-NOT gates that maps the coordinates of each `x` in the basis `b` to those of `L x`.
-
-Nielsen and Chuang's Problem 7.1 asks whether one can construct efficient circuits, of only
-`O(poly(n))` gates, that cyclically permute all the diagonal entries of a `2ⁿ × 2ⁿ` diagonal density
-matrix except its `|0ⁿ⟩⟨0ⁿ|` entry.
-
-Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, 2000, Problem 7.1, p. 346; formalized by Axiomatic AI as
-`GaloisField.exists_linear_isCycle_perm_transvecCount` in
+Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Problem 7.1;
+formalized by Axiomatic AI as `GaloisField.exists_linear_isCycle_perm_transvecCount` in
 `AxQM/ToMathlib/FieldTheory/Finite/GeneratorMulPermutation.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167).
+`independent`, 2ccf167; difficulty band moderate).
 -/
 theorem exists_linear_isCycle_perm_transvecCount (n : ℕ) (hn : 2 ≤ n) :
     ∃ (L : GaloisField 2 n ≃ₗ[ZMod 2] GaloisField 2 n)
