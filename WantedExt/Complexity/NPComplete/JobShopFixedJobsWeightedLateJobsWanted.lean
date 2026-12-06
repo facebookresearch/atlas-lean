@@ -26,9 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.JobShopFixedJobsWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.JobShopFixedJobsWeightedLateJobsDefs
 
 @[expose] public section
 
@@ -66,7 +64,7 @@ the start times are checked in polynomial time.
 Encoding. The instance, its well-formedness for `k` jobs and the schedule conditions
 (`IsSchedule`: the job-shop conditions of [SS18], release dates, job completion times, and the
 precedence constraints) are those of `J|prec;r_i;n=k|Σw_iT_i`
-(`JobShopFixedJobsWeightedTardinessWanted`); only the question differs.
+(`JobShopFixedJobsWeightedTardinessDefs`); only the question differs.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -76,22 +74,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some feasible schedule has late jobs (`d_j < C_j`) of total weight at most `K`. -/
-def JobShopFixedJobsWeightedLateJobsFeasible (i : JobShopFixedJobsWeightedTardinessInstance) :
-    Prop :=
-  ∃ σ C, IsSchedule i σ C ∧
-    ∑ j ∈ Finset.univ.filter (fun j => dueDate i j < C j), weight i j ≤ i.1.2.2
-
-open Classical in
-/-- `J|prec;r_i;n=k|Σw_iU_i` as a decision problem over bitstrings. -/
-noncomputable def jobShopFixedJobsWeightedLateJobsDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := JobShopFixedJobsWeightedTardinessInstance) x with
-  | some i => decide (JobShopFixedJobsWeightedTardiness.WellFormed k i ∧
-      JobShopFixedJobsWeightedLateJobsFeasible i)
-  | none => false
 
 /-- **JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i` belongs to NP
 for every fixed `k ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in
