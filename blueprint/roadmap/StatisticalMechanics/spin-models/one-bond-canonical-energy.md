@@ -1,41 +1,43 @@
 # Canonical energy of one Ising bond
 
-Two labeled sites carry spins $s_1,s_2\in\{-1,+1\}$. There is one undirected bond, counted once (open ends), no external field, and energy $E=-J s_1s_2$ with fixed $J>0$. At $T>0$, put $\beta=1/(k_B T)$ with $k_B>0$. The canonical partition function and mean energy of the **whole pair** are
+Let the simple graph have vertices $1,2$ and precisely the undirected edge $\{1,2\}$ (open ends). A state is an ordered pair $s=(s_1,s_2)\in\{-1,+1\}^2$. The field is zero; fix $J>0$ and $k_B>0$. The energy of the whole pair is $E(s)=-J s_1s_2$. At inverse temperature $b>0$ let $Z_J(b)$ be the sum of its four Boltzmann weights and $U_J(b)$ its canonical mean energy. Then
 
 $$
-Z=4\cosh(\beta J),\qquad U=\langle E\rangle=-J\tanh(\beta J)=-\partial_\beta\log Z.
+Z_J(b)=4\cosh(bJ),\qquad U_J(b)=-J\tanh(bJ)=-\frac{d}{db}\log Z_J(b).
 $$
 
-As $T\to\infty$, $U\to 0$; as $T\to0^+$, $U\to -J$. The free energy $-k_BT\log Z$ is real analytic on $T>0$: the pair has no finite-temperature thermodynamic singularity.
+For $T>0$ set $\beta(T)=1/(k_BT)$. As $T\to\infty$, $U_J(\beta(T))\to0$; as $T\to0^+$, $U_J(\beta(T))\to-J$. The pair's free energy $-k_BT\log Z_J(\beta(T))$ is real analytic on $T>0$, so there is no finite-temperature thermodynamic singularity in this model.
 
 ## Enumeration
 
-The [finite-graph Hamiltonian](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md) uses unit coupling. At zero field on this graph, multiply that energy by $J$; equivalently, evaluate its Boltzmann weights at inverse-temperature argument $\beta J$. Adding a wraparound bond would count a different system.
+The [finite-graph Hamiltonian](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md) uses unit coupling and represents each spin by a Boolean: true is $+1$, false is $-1$. On this one-edge graph at zero field, $E(s)$ is $J$ times that Hamiltonian. Thus the [finite-graph partition function](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md) is evaluated at $bJ$, not $b$. Equivalently, the [Hamiltonian with explicit coupling](ising-hamil-general.md) takes coupling $J$ and the identically zero field. In either convention each edge occurs once: there is no wraparound bond.
 
 | Microstate $(s_1,s_2)$ | Energy | Weight |
 |---|---:|---:|
-| $(+1,+1)$ | $-J$ | $e^{\beta J}$ |
-| $(+1,-1)$ | $+J$ | $e^{-\beta J}$ |
-| $(-1,+1)$ | $+J$ | $e^{-\beta J}$ |
-| $(-1,-1)$ | $-J$ | $e^{\beta J}$ |
+| $(+1,+1)$ | $-J$ | $e^{bJ}$ |
+| $(+1,-1)$ | $+J$ | $e^{-bJ}$ |
+| $(-1,+1)$ | $+J$ | $e^{-bJ}$ |
+| $(-1,-1)$ | $-J$ | $e^{bJ}$ |
 
-Both levels have multiplicity two. Adding the last column gives $Z=2e^{\beta J}+2e^{-\beta J}$. For the direct mean, multiply each energy by its weight and normalize:
-
-$$
-U=\frac{2(-J)e^{\beta J}+2(+J)e^{-\beta J}}{2e^{\beta J}+2e^{-\beta J}}=-J\tanh(\beta J).
-$$
-
-Independently, hold $J$ fixed and differentiate the log of the normalizer:
+Use the [energy histogram](canonical-energy-histogram.md) with two labels: equal spins have energy $-J$, and unequal spins have energy $+J$. The table gives counts $(2,2)$. Summing weights gives $Z_J(b)=2e^{bJ}+2e^{-bJ}>0$. Multiplying each level energy by its total weight and normalizing gives the direct mean:
 
 $$
--\frac{d}{d\beta}\log[4\cosh(\beta J)]=-\frac{4J\sinh(\beta J)}{4\cosh(\beta J)}=-J\tanh(\beta J).
+U_J(b)=\frac{2(-J)e^{bJ}+2(+J)e^{-bJ}}{2e^{bJ}+2e^{-bJ}}=-J\tanh(bJ).
 $$
+
+Independently, differentiate the log of the normalizer with respect to $b$, holding $J$ fixed. The chain rule contributes the factor $J$:
+
+$$
+-\frac{Z_J'(b)}{Z_J(b)}=-\frac{4J\sinh(bJ)}{4\cosh(bJ)}=-J\tanh(bJ).
+$$
+
+For an interior check, take $bJ=\log 2$. The aligned level has total weight $4$, the unequal level has total weight $1$, so $Z_J=5$ and $U_J=-3J/5$. Dividing by the number of sites here would give the energy per site, a different observable.
 
 ## Temperature checks
 
-At high temperature $\beta J\to0$: all four probabilities tend to $1/4$, so the two signs of energy cancel. At low temperature $\beta J\to\infty$: the two aligned ground states each approach probability $1/2$, and the anti-aligned states disappear from the limiting distribution. This is a limit of positive temperatures, not substitution of $T=0$ into $1/(k_BT)$.
+Put $q=e^{-2bJ}$. The direct mean is $-J(1-q)/(1+q)$. For $b=\beta(T)$, high temperature gives $b\to0^+$ and $q\to1$; low temperature gives $b\to\infty$ and $q\to0$. In the first limit all four states have probability $1/4$. In the second, the two aligned ground states each approach mass $1/2$ and the unequal states approach zero. The low-temperature assertion is a one-sided limit, not substitution of $T=0$.
 
-At every finite positive temperature $\cosh(\beta J)>0$. The finite exponential sum is real analytic and its logarithm is therefore locally real analytic. A smooth change in the frequencies of the two levels is not a phase transition. This argument does not decide what happens in a growing sequence of lattices.
+The two exponential terms defining $Z_J$ are real analytic and their sum is strictly positive on the real axis. Composing with $T\mapsto1/(k_BT)$ and then the real logarithm is therefore analytic on $T>0$. This argument says nothing about the limit of a growing sequence of lattices.
 
 ## Depends on
 
@@ -48,6 +50,7 @@ At every finite positive temperature $\cosh(\beta J)>0$. The finite exponential 
 
 - [Finite-graph Ising Hamiltonian](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md)
 - [Finite-graph Gibbs weights](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-weight.md)
+- [Canonical probabilities from an energy histogram](canonical-energy-histogram.md): specialize to the equality label and its complement.
 - [Ising and canonical partition functions agree](ising-model-on-a-finite-graph/bridges-between-the-statmech-ising-model-and-phy/ising-z-eq-mathematical-partition-functi.md)
 - [Log partition derivative equals minus mean energy](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/deriv-log-partition-function.md)
 

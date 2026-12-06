@@ -94,6 +94,108 @@ example : (Finset.Icc 1 100).filter (fun j => j * (3 * j + 1) / 2 ≤ 100) =
 
 end MercaPositiveRankTests
 
+namespace MercaNonnegRankTests
+
+private def signed (m r n : ℕ) : ℤ :=
+  ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (3 * j + 1) / 2 ≤ n),
+    (-1 : ℤ) ^ j * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
+
+private def weighted (m r n : ℕ) : ℤ :=
+  ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
+    ((m * j + r : ℕ) : ℤ) * ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
+      0 ≤ dysonRank μ).card : ℤ)
+
+private lemma signed_eq_weighted (m r n : ℕ) (h : r < m) : signed m r n = weighted m r n :=
+  sumDistinctPartsModEq_pentagonal_eq_nonnegRank (m := m) (r := r) (n := n) (hrm := h)
+
+-- The empty partition has rank zero, but its only eligible weight is zero.
+private lemma emptyPartition : signed 1 0 0 = 0 ∧ weighted 1 0 0 = 0 := by
+  have hw : weighted 1 0 0 = 0 := by decide +kernel
+  exact ⟨(signed_eq_weighted 1 0 0 (by decide)).trans hw, hw⟩
+
+-- Modulus one retains every part; the index zero still has weight zero.
+private lemma modulusOne : signed 1 0 1 = 1 ∧ weighted 1 0 1 = 1 := by
+  have hi : (Finset.range 2).filter (fun j => j * (3 * j + 1) / 2 ≤ 1) = {0} := by
+    decide +kernel
+  have hs : signed 1 0 1 = 1 := by
+    rw [signed, hi, Finset.sum_singleton]
+    simpa using congrArg (fun k : ℕ => (k : ℤ)) (sumDistinctParts_small_values 1 0).2.2.1
+  exact ⟨hs, (signed_eq_weighted 1 0 1 (by decide)).symm.trans hs⟩
+
+-- The residue class becomes active at n = r, while the first nonzero shift is at n = 2.
+private lemma activationCutoff :
+    (signed 3 2 1 = 0 ∧ weighted 3 2 1 = 0) ∧
+      (signed 3 2 2 = 2 ∧ weighted 3 2 2 = 2) := by
+  have hb : weighted 3 2 1 = 0 := by decide +kernel
+  have ha : weighted 3 2 2 = 2 := by decide +kernel
+  exact ⟨⟨(signed_eq_weighted 3 2 1 (by decide)).trans hb, hb⟩,
+    ⟨(signed_eq_weighted 3 2 2 (by decide)).trans ha, ha⟩⟩
+
+-- Index two enters at its exact pentagonal offset, 7.
+private lemma pentagonalCutoff :
+    (Finset.range 7).filter (fun j => j * (3 * j + 1) / 2 ≤ 6) = {0, 1} ∧
+      (Finset.range 8).filter (fun j => j * (3 * j + 1) / 2 ≤ 7) = {0, 1, 2} := by
+  decide +kernel
+
+-- The contribution of the partition (1) has rank zero, not positive rank.
+private lemma rankZeroIsIncluded : weighted 2 1 2 = 1 ∧ MercaPositiveRankTests.weighted 2 1 2 = 0 := by
+  have hi : (Finset.range 3).filter (fun j => 2 * j + 1 ≤ 2) = {0} := by decide +kernel
+  have hzero (μ : Nat.Partition 1) : dysonRank μ = 0 :=
+    (dysonRank_small_values (default : Nat.Partition 0) μ).2
+  constructor
+  · rw [weighted, hi, Finset.sum_singleton]
+    change (1 : ℤ) * ((Finset.univ.filter fun μ : Nat.Partition 1 => 0 ≤ dysonRank μ).card : ℤ) = 1
+    simp [hzero]
+  · rw [MercaPositiveRankTests.weighted, hi, Finset.sum_singleton]
+    change (1 : ℤ) * ((Finset.univ.filter fun μ : Nat.Partition 1 => 0 < dysonRank μ).card : ℤ) = 0
+    simp [hzero]
+
+-- Of the two partitions of 2, only the one containing 2 has nonnegative rank.
+private lemma nonnegRankTwoCard :
+    (Finset.univ.filter fun μ : Nat.Partition 2 => 0 ≤ dysonRank μ).card = 1 := by
+  have hf : (Finset.univ.filter fun μ : Nat.Partition 2 => 0 ≤ dysonRank μ) =
+      Finset.univ.filter (fun μ : Nat.Partition 2 => 2 ∈ μ.parts) := by
+    ext μ
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    by_cases h : 2 ∈ μ.parts
+    · simp only [h, iff_true]
+      have hs := Multiset.le_sup h
+      have hc : μ.parts.card ≤ 2 := by
+        simpa only [Nat.nsmul_eq_mul, Nat.mul_one, μ.parts_sum] using
+          (Multiset.card_nsmul_le_sum (a := 1) (s := μ.parts) (fun _ hx => μ.parts_pos hx))
+      rw [dysonRank]
+      omega
+    · have hparts : μ.parts = Multiset.replicate μ.parts.card 1 := by
+        refine Multiset.eq_replicate_card.mpr fun x hx => ?_
+        have hpos := μ.parts_pos hx
+        have hle := μ.le_of_mem_parts hx
+        have hne : x ≠ 2 := fun e => h (e ▸ hx)
+        omega
+      have hcard : μ.parts.card = 2 := by
+        simpa using (congrArg Multiset.sum hparts).symm.trans μ.parts_sum
+      have hrank : dysonRank μ = -1 := by
+        have hones : μ.parts = Multiset.replicate 2 1 := by simpa only [hcard] using hparts
+        rw [dysonRank, hcard, hones]
+        decide +kernel
+      simp [hrank, h]
+  rw [hf, ← Fintype.card_subtype,
+    Fintype.card_congr (Nat.Partition.partitionWithPartEquiv (n := 2) (a := 2) (by decide) (by decide))]
+  simp
+
+-- This uses both signs on the left and two positive weights on the right.
+private lemma twoWeights : signed 2 1 3 = 4 ∧ weighted 2 1 3 = 4 := by
+  have hi : (Finset.range 4).filter (fun j => 2 * j + 1 ≤ 3) = {0, 1} := by decide +kernel
+  have hzero (μ : Nat.Partition 0) : dysonRank μ = 0 :=
+    (dysonRank_small_values μ (default : Nat.Partition 1)).1
+  have hw : weighted 2 1 3 = 4 := by
+    rw [weighted, hi, Finset.sum_insert (by decide : (0 : ℕ) ∉ ({1} : Finset ℕ)), Finset.sum_singleton]
+    change (1 : ℤ) * ((Finset.univ.filter fun μ : Nat.Partition 2 => 0 ≤ dysonRank μ).card : ℤ) +
+      3 * ((Finset.univ.filter fun μ : Nat.Partition 0 => 0 ≤ dysonRank μ).card : ℤ) = 4
+    simp [nonnegRankTwoCard, hzero]
+  exact ⟨(signed_eq_weighted 2 1 3 (by decide)).trans hw, hw⟩
+
+end MercaNonnegRankTests
+
 namespace MercaGardenOfEdenTests
 
 -- This enumeration depends only on positive, descending lists, not on the production proof.
