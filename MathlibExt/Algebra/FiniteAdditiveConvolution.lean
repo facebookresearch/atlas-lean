@@ -50,7 +50,7 @@ proves it for $n = 2$.
 roots $a, b$ and $c, d$, the convolution is monic with real roots whose squared gap is
 $(a - b)^2 + (c - d)^2$ (`finiteAdditiveConvolution_two` gives its coefficients), while
 $1 / \Phi$ of a monic quadratic with real roots $a, b$ is $(a - b)^2 / 2$
-(`one_div_Phi_eq_of_roots_eq`). So in degree 2 the inequality is an equality
+(`one_div_Phi_eq_of_roots_eq`). So for such quadratics the inequality is an equality
 (`one_div_Phi_finiteAdditiveConvolution_two`).
 
 ## References
@@ -201,7 +201,7 @@ public theorem one_div_Phi_eq_of_roots_eq {p : ℝ[X]} {a b : ℝ} (h : p.roots 
     change 1 / ENNReal.ofReal (2 / (a - b) ^ 2) = _
     rw [one_div, ← ENNReal.ofReal_inv_of_pos hpos, inv_div]
 
--- In degree 2 the inverse-Φ inequality is an equality.
+-- For monic real quadratics with two real roots each, the inverse-Φ inequality is an equality.
 public theorem one_div_Phi_finiteAdditiveConvolution_two {p q : ℝ[X]} (hp : p.Monic)
     (hpd : p.natDegree = 2) (hpr : p.roots.card = 2) (hq : q.Monic) (hqd : q.natDegree = 2)
     (hqr : q.roots.card = 2) :
