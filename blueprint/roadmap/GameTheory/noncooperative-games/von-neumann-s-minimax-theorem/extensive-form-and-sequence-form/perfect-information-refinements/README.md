@@ -1,5 +1,10 @@
 # Perfect-Information Games and Subgame Perfection
 
+- [Game Tree](game-tree.md)
+- [Chance Laws](chance-laws.md)
+- [Pure Strategy](pure-strategy.md)
+- [Expected Payoff](expected-payoff.md)
+- [In Every Subgame](in-every-subgame.md)
 - [Subgame-perfect equilibrium of a perfect-information game](subgame-perfect-equilibrium-of-a-perfect-information-game.md)
 - [Zermelo determinacy of finite two-person win-lose games](zermelo-determinacy-of-finite-two-person-win-lose-games.md)
 - [One-shot deviation principle for finite perfect-information games](one-shot-deviation-principle-for-finite-perfect-information-games.md)
