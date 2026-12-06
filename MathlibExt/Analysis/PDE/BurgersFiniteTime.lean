@@ -10,16 +10,16 @@ module
 
 public import MathlibExt.Analysis.PDE.FiniteInverseColeHopf
 import MathlibExt.Analysis.PDE.BurgersExponentialGrowth
-public import MathlibExt.Analysis.PDE.BurgersUniqueness
+import MathlibExt.Analysis.PDE.HeatKernelUniqueness
 
 /-!
 # Finite-lifespan Burgers uniqueness
 
-A bounded velocity continuous on `[0,T] × ℝ`, jointly `C²` and solving Burgers
-only on `(0,T) × ℝ`, equals the explicit solution throughout the closed strip.
-No differentiability or PDE is required at the endpoints, and no assumptions
-are imposed outside the strip. The terminal trace follows by continuity of the
-inverse heat profile.
+For positive constant viscosity, a bounded velocity continuous on `[0,T] × ℝ`,
+jointly `C²` and solving Burgers on `(0,T) × ℝ`, equals the explicit solution
+throughout the closed strip. No differentiability or PDE is required at the
+endpoints, and no assumptions are imposed outside the strip. The terminal trace
+follows by continuity of the inverse heat profile.
 -/
 
 @[expose] public section

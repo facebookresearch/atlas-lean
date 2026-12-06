@@ -5,6 +5,7 @@ If an algorithm incurs $Q(n; Z, L)$ cache misses on an ideal cache of $Z$ words 
 ## Depends on
 
 - [The ideal-cache model](the-ideal-cache-model.md)
+- [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md)
 
 ## Proof depends on
 

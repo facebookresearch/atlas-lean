@@ -35,7 +35,9 @@ open scoped ContDiff
 
 namespace ColeHopf
 
-/-- The spatial normalization anchor does not affect the Burgers evolution. -/
+/-- For positive viscosity and bounded continuous initial velocity, the Cole–Hopf Burgers
+evolution is independent of the spatial normalization anchor at every nonnegative time and
+every spatial point. -/
 theorem burgersSolution_anchor_independent {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν) (a b t x : ℝ) (ht : 0 ≤ t) :
     burgersSolution ν u₀ a t x = burgersSolution ν u₀ b t x := by
@@ -50,8 +52,12 @@ theorem burgersSolution_anchor_independent {u₀ : ℝ → ℝ} (hu : Continuous
     funext (burgersSolution_zero hu hν.ne' a)
   simpa only [h0] using hs
 
-/-- Restart any admissible classical Burgers field from a nonnegative time.
-The spatial normalization anchor of the restarted explicit solution is arbitrary. -/
+/-- Let `ν > 0`. Suppose `u` is jointly continuous on `[0, ∞) × ℝ`, jointly `C²` on
+`(0, ∞) × ℝ`, and solves `u_t + u u_x = ν u_xx` there. Assume `u` is uniformly
+bounded on each finite strip `[0, T] × ℝ`, with a bound allowed to depend on `T`.
+For any nonnegative restart time `s` and elapsed time `t`, the value `u (s + t) x`
+equals the Cole–Hopf evolution of `u s` at time `t` and position `x`, with arbitrary
+spatial normalization anchor. -/
 theorem burgers_restart {u : ℝ → ℝ → ℝ} {ν : ℝ} (hν : 0 < ν)
     (hc : ContinuousOn (Function.uncurry u) (Ici 0 ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (Ioi 0 ×ˢ univ))
@@ -79,8 +85,10 @@ theorem burgers_restart {u : ℝ → ℝ → ℝ} {ν : ℝ} (hν : 0 < ν)
     exact hpde (s + r) (add_pos_of_nonneg_of_pos hs hr) y
   simpa only [add_zero] using eq_burgersSolution hν hsc hsu hsb hsp a t ht x
 
-/-- Evolving for `s` and restarting for `t` equals evolving for `s + t`, even
-when the two constructions use different spatial normalization anchors. -/
+/-- For positive viscosity and bounded continuous initial velocity, evolving for
+`s ≥ 0` and restarting for `t ≥ 0` gives the same field as evolving for `s + t`.
+The original and restarted constructions may use different spatial normalization
+anchors. -/
 theorem burgersSolution_restart {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν)
     (a b s t x : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -94,7 +102,9 @@ theorem burgersSolution_restart {u₀ : ℝ → ℝ} (hu : Continuous u₀)
       exact ⟨M, fun r _ y => abs_burgersSolution_le hu hν hM a r y⟩)
     (fun r hr y => burgersSolution_burgers_of_bounded hu hb hν a r y hr) b s t x hs ht).symm
 
-/-- The semigroup law as equality of spatial functions, for nonnegative durations. -/
+/-- For positive viscosity and bounded continuous initial velocity, the Cole–Hopf
+evolution at two successive nonnegative durations equals the evolution at their sum,
+as an equality of spatial functions with any fixed spatial normalization anchor. -/
 theorem burgersSolution_semigroup {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν)
     (a s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :

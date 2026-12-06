@@ -24,6 +24,7 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Logic.Equiv.Basic
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -52,15 +53,16 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the board side `n`, the start configuration `s` and the target configuration
-`t` (row by row, `0` for the hole), and the move bound `k`. -/
+/-- An instance: the board side `n`, two lists of rows of naturals, read as the start
+configuration `s` and the target configuration `t` (row by row, `0` for the hole), and the
+move bound `k`. The configurations are raw: they need not have `n` rows of length `n` or list
+each label `0, …, n² − 1` exactly once, so a raw board may have no hole or several; `n ≥ 1`,
+the shapes and the labels belong to `WellFormed`. -/
 abbrev NPuzzleShortestSolutionInstance := ℕ × List (List ℕ) × List (List ℕ) × ℕ
 
 /-- Well-formedness: `n ≥ 1`, both configurations have `n` rows of length `n`, and each lists
@@ -74,8 +76,11 @@ def WellFormed (i : NPuzzleShortestSolutionInstance) : Prop :=
 def config (n : ℕ) (rows : List (List ℕ)) : Fin n × Fin n → ℕ :=
   fun x => (rows.getD x.1 []).getD x.2 0
 
-/-- One move takes configuration `a` to `b`: the hole, at cell `x`, exchanges cells with the
-square at a cell `y` that shares a side with `x`. -/
+/-- One move takes the labelling `a` to `b`: some cell `x` with `a x = 0` and a cell `y` that
+shares a side with `x` exchange their labels. The move requires neither a unique zero cell nor a
+nonzero label at `y`, so any zero cell may move; boards with `n < 2` have no two side-adjacent
+cells and so no move. On configurations with one hole, a move slides a square into the
+hole. -/
 def Move (n : ℕ) (a b : Fin n × Fin n → ℕ) : Prop :=
   ∃ x y : Fin n × Fin n, (SimpleGraph.pathGraph n □ SimpleGraph.pathGraph n).Adj x y ∧
     a x = 0 ∧ b = a ∘ Equiv.swap x y
@@ -94,12 +99,17 @@ noncomputable def nPuzzleShortestSolutionDec :
   | some i => decide (WellFormed i ∧ NPuzzleShortestSolutionFeasible i)
   | none => false
 
-/-- **(n²−1)-PUZZLE SHORTEST SOLUTION is NP-complete.** Source: Ratner and Warmuth (1990);
-Demaine and Rudoy (2018). -/
-public theorem_wanted nPuzzleShortestSolution_npComplete :
-    nPuzzleShortestSolutionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nPuzzleShortestSolutionDec
+/-- **(n²−1)-PUZZLE SHORTEST SOLUTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted nPuzzleShortestSolution_mem_NP :
+    nPuzzleShortestSolutionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to (n²−1)-PUZZLE SHORTEST SOLUTION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ratner and Warmuth (1990); Demaine and Rudoy (2018). -/
+public theorem_wanted satDec_polyManyOneRed_nPuzzleShortestSolution :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nPuzzleShortestSolutionDec
 
 end MetaMathlibExt.Complexity.NPComplete.NPuzzleShortestSolution

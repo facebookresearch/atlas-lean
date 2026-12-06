@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Integral.Gamma
+import MathlibExt.Analysis.SpecialFunctions.Exp.ExpNeg
 
 /-!
 # Kinetic theory of gases
@@ -147,22 +148,29 @@ lemma mbSpeed_nonneg {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) (hM : 0 < M) (v : �
   unfold mbSpeed
   positivity
 
+/-- Closed form of the `n`-th moment of `mbSpeed`, for `0 < R`, `0 < T` and `0 < M`:
+`∫ v in Ioi 0, v ^ n * mbSpeed R T M v = 2 / √π * (2 * R * T / M) ^ (n / 2) * Γ((n + 3) / 2)`. -/
+private lemma integral_pow_mul_mbSpeed_eq (n : ℕ) {R T M : ℝ} (hR : 0 < R) (hT : 0 < T)
+    (hM : 0 < M) :
+    ∫ v in Set.Ioi (0 : ℝ), v ^ n * mbSpeed R T M v =
+      2 / √π * (2 * R * T / M) ^ ((n : ℝ) / 2) * Gamma (((n : ℝ) + 3) / 2) := by
+  have hπa : 0 < π * (M / (2 * π * R * T)) := by positivity
+  rw [integral_pow_mul_mbSpeed n hR hT hM (e := -((n : ℝ) / 2) + -(3 / 2)) (by ring) rfl,
+    ← inv_div M, div_two_mul_mul hR hT, Real.inv_rpow hπa.le, Real.rpow_add hπa,
+    Real.rpow_neg hπa.le, Real.rpow_neg hπa.le, Real.mul_rpow (z := 3 / 2) pi_pos.le (by positivity),
+    rpow_three_halves pi_pos.le]
+  field_simp
+  norm_num
+
 /-- Normalization of the Maxwell-Boltzmann speed density on `[0, ∞)` (CH08.1), for `0 < R`,
 `0 < T` and `0 < M`. -/
 lemma integral_mbSpeed {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) (hM : 0 < M) :
     ∫ v in Set.Ioi (0 : ℝ), mbSpeed R T M v = 1 := by
-  have h := integral_pow_mul_mbSpeed 0 hR hT hM (e := -(3 / 2)) (g := 3 / 2) (by norm_num)
-    (by norm_num)
-  simp only [pow_zero, one_mul] at h
-  have ha : 0 < M / (2 * π * R * T) := by positivity
-  have hπ : √π ≠ 0 := (Real.sqrt_pos.mpr pi_pos).ne'
-  have ha' : √(M / (2 * π * R * T)) ≠ 0 := (Real.sqrt_pos.mpr ha).ne'
+  have h := integral_pow_mul_mbSpeed_eq 0 hR hT hM
   have hΓ := Real.Gamma_nat_add_half 1
-  norm_num at hΓ
-  rw [h, div_two_mul_mul hR hT, Real.mul_rpow pi_pos.le ha.le, Real.rpow_neg pi_pos.le,
-    Real.rpow_neg ha.le, rpow_three_halves pi_pos.le, rpow_three_halves ha.le, hΓ]
+  norm_num at h hΓ
+  rw [h, hΓ]
   field_simp
-  ring
 
 /-! ## B. Characteristic speeds -/
 
@@ -193,17 +201,12 @@ noncomputable def mostProbableSpeed (R T M : ℝ) : ℝ :=
 `⟨v⟩ = √(8 * R * T / (π * M))`. -/
 lemma meanSpeed_eq {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) (hM : 0 < M) :
     meanSpeed R T M = Real.sqrt (8 * R * T / (π * M)) := by
-  have h := integral_pow_mul_mbSpeed 1 hR hT hM (e := -2) (g := 2) (by norm_num) (by norm_num)
-  simp only [pow_one] at h
-  have ha : 0 < M / (2 * π * R * T) := by positivity
-  rw [meanSpeed, h, div_two_mul_mul hR hT, Real.rpow_neg (by positivity), Real.rpow_two,
-    rpow_three_halves ha.le, Gamma_two, eq_comm,
+  have h := integral_pow_mul_mbSpeed_eq 1 hR hT hM
+  norm_num at h
+  rw [meanSpeed, h, ← Real.sqrt_eq_rpow, eq_comm,
     Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity)]
-  set a := M / (2 * π * R * T) with ha_def
-  rw [show 4 * π * (a * √a) * (((π * a) ^ 2)⁻¹ * (1 / 2) * 1) *
-      (4 * π * (a * √a) * (((π * a) ^ 2)⁻¹ * (1 / 2) * 1)) =
-      (4 * π * a * (((π * a) ^ 2)⁻¹ * (1 / 2))) ^ 2 * (√a * √a) by ring,
-    Real.mul_self_sqrt ha.le, ha_def]
+  rw [mul_mul_mul_comm, div_mul_div_comm, Real.mul_self_sqrt pi_pos.le,
+    Real.mul_self_sqrt (by positivity)]
   field_simp
   ring
 
@@ -211,30 +214,18 @@ lemma meanSpeed_eq {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) (hM : 0 < M) :
 `∫ v in Ioi 0, v ^ 2 * mbSpeed R T M v = 3 * R * T / M`. -/
 lemma integral_sq_mul_mbSpeed {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) (hM : 0 < M) :
     ∫ v in Set.Ioi (0 : ℝ), v ^ 2 * mbSpeed R T M v = 3 * R * T / M := by
-  have h := integral_pow_mul_mbSpeed 2 hR hT hM (e := -(5 / 2)) (g := 5 / 2) (by norm_num)
-    (by norm_num)
-  have ha : 0 < M / (2 * π * R * T) := by positivity
-  have hπ : √π ≠ 0 := (Real.sqrt_pos.mpr pi_pos).ne'
-  have ha' : √(M / (2 * π * R * T)) ≠ 0 := (Real.sqrt_pos.mpr ha).ne'
+  have h := integral_pow_mul_mbSpeed_eq 2 hR hT hM
   have hΓ := Real.Gamma_nat_add_half 2
-  norm_num at hΓ
-  rw [h, div_two_mul_mul hR hT, Real.mul_rpow pi_pos.le ha.le, Real.rpow_neg pi_pos.le,
-    Real.rpow_neg ha.le, rpow_five_halves pi_pos.le, rpow_five_halves ha.le,
-    rpow_three_halves ha.le, hΓ]
+  norm_num at h hΓ
+  rw [h, hΓ]
   field_simp
+  norm_num
 
 /-- Closed form of the rms speed (CH08.2), for `0 < R`, `0 < T` and `0 < M`:
 `v_rms = √(3 * R * T / M)`. -/
 lemma rmsSpeed_eq {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) (hM : 0 < M) :
     rmsSpeed R T M = Real.sqrt (3 * R * T / M) := by
   rw [rmsSpeed, integral_sq_mul_mbSpeed hR hT hM]
-
-private lemma mul_exp_neg_lt_exp_neg_one {x : ℝ} (hx : x ≠ 1) :
-    x * Real.exp (-x) < Real.exp (-1) := by
-  have h := Real.add_one_lt_exp (sub_ne_zero.mpr hx)
-  calc x * Real.exp (-x) < Real.exp (x - 1) * Real.exp (-x) :=
-        mul_lt_mul_of_pos_right (by linarith) (Real.exp_pos _)
-    _ = Real.exp (-1) := by rw [← Real.exp_add]; congr 1; ring
 
 /-- `mbSpeed R T M v = K * (x * exp (-x))` with `x = M * v ^ 2 / (2 * R * T)`. -/
 private lemma mbSpeed_eq_mul {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) (hM : 0 < M) (v : ℝ) :
@@ -271,7 +262,7 @@ lemma mbSpeed_lt_mbSpeed_mostProbableSpeed {R T M v : ℝ} (hR : 0 < R) (hT : 0 
     rw [mostProbableSpeed, ← hv2, Real.sqrt_sq hv]
   rw [mbSpeed_eq_mul hR hT hM v, mbSpeed_eq_mul hR hT hM, mul_mostProbableSpeed_sq_div hR hT hM,
     one_mul]
-  exact mul_lt_mul_of_pos_left (mul_exp_neg_lt_exp_neg_one hx) (by positivity)
+  exact mul_lt_mul_of_pos_left (Real.mul_exp_neg_lt_exp_neg_one hx) (by positivity)
 
 /-- The most probable speed is the unique maximizer of the Maxwell-Boltzmann density on `[0, ∞)`
 (CH08.2): for `0 < R`, `0 < T`, `0 < M` and `0 ≤ w`, `w` maximizes `mbSpeed R T M` on `Set.Ici 0`

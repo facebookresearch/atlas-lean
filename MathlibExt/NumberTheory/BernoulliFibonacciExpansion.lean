@@ -10,19 +10,21 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Data.Nat.Choose.Cast
-import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# Derivatives of the Bernoulli–Fibonacci expansion of `(x + β)^m`
+# Bernoulli–Fibonacci expansions
 
 This file defines the constants `sqrt5`, `fibAlpha` and `fibBeta` (`√5`, the golden ratio
 `α = (1 + √5)/2` and its conjugate `β = (1 - √5)/2`) used by the statements from Bensaci,
 Boumahdi and Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers", *Journal of Integer
-Sequences* 27 (2024), Article 24.7.2, and proves the derivative form of the Bernoulli–Fibonacci
-expansion of `(x + β)^m` from that paper. The docstring of `descFactorial_mul_add_fibBeta_pow`
-records the correction to the printed statement.
+Sequences* 27 (2024), Article 24.7.2. It proves the expansion of `(x + β)^m` for natural `m` and
+real `x` (Theorem 1, `add_fibBeta_pow_eq_sum`), its derivative form for natural `s ≤ m`
+(Corollary 4, `descFactorial_mul_add_fibBeta_pow`), and the `(-2)^n`-weighted double sum equal to
+`(√5)^m` for natural `m` (Corollary 3, `sum_neg_two_pow_bernoulli_fib`). The docstring of
+`descFactorial_mul_add_fibBeta_pow` records the correction to the printed statement.
 
 The three constants are the first declarations of the file, in the order of
 `WantedExt.NumberTheory.FiniteSumsFibLucasWanted` where they were introduced, so that their
@@ -31,8 +33,20 @@ shares between them, are unchanged.
 
 Binet's formula and the generating series of the Bernoulli numbers show that the inner
 coefficient `∑ k ∈ range (n + 1), √5 ^ k * n.choose k * B k * F (n - k + 1) / (n - k + 1)` is
-`β ^ n`. The identity then follows from the binomial theorem for `(β + x) ^ (m - s)` and the
-identity `m.descFactorial s * (m - s).choose n = m.choose n * (m - n).descFactorial s`.
+`β ^ n`. The derivative identity then follows from the binomial theorem for `(β + x) ^ (m - s)`
+when `s ≤ m` and the identity
+`m.descFactorial s * (m - s).choose n = m.choose n * (m - n).descFactorial s`.
+For every natural `m`, the variant weighted by `(-2)^n` instead is the binomial expansion of
+`(1 - 2 * β)^m = (√5)^m`.
+
+## References
+
+* Fatima Zohra Bensaci, Rachid Boumahdi, and Laala Khaldi, *Finite Sums Involving Fibonacci and
+  Lucas Numbers*, Journal of Integer Sequences 27 (2024), Article 24.7.2, pp. 4–5: Theorem 1,
+  Corollary 3 (p. 5), and Corollary 4. The proof of Corollary 3 here reuses the inner coefficient
+  identity `sum_bernoulli_fib_eq_fibBeta_pow` from this module.
+* P. F. Byrd, *New relations between Fibonacci and Bernoulli numbers*, Fibonacci Quarterly 13
+  (1975), pp. 59–69. The inner coefficient formula is credited to Byrd after Corollary 3.
 -/
 
 @[expose] public section
@@ -50,6 +64,14 @@ noncomputable def fibAlpha : ℝ := (1 + Real.sqrt 5) / 2
 /-- **The conjugate golden ratio $\beta$.** The real number $\beta = (1 - \sqrt{5})/2$, the
 conjugate of the golden ratio $(1 + \sqrt{5})/2$. -/
 noncomputable def fibBeta : ℝ := (1 - Real.sqrt 5) / 2
+
+/-- **Identification with the golden conjugate.** The Fibonacci constant $\beta$ agrees with
+Mathlib's `Real.goldenConj`. -/
+theorem fibBeta_eq_goldenConj : fibBeta = Real.goldenConj := rfl
+
+/-- **Agreement with Mathlib's golden ratio.** The Fibonacci root `fibAlpha` is
+`Real.goldenRatio`, so Mathlib's golden-ratio identities apply to it. -/
+theorem fibAlpha_eq_goldenRatio : fibAlpha = Real.goldenRatio := rfl
 
 open PowerSeries Finset
 open scoped goldenRatio
@@ -174,5 +196,52 @@ theorem descFactorial_mul_add_fibBeta_pow (m s : ℕ)
   · intro n hn hn'
     simp only [mem_range] at hn hn'
     simp [Nat.descFactorial_eq_zero_iff_lt.mpr (by omega : m - n < s)]
+
+/-- **Bernoulli–Fibonacci expansion of $(x + \beta)^m$.** Let $\beta = (1 - \sqrt{5})/2$, let
+$B_k$ be the Bernoulli numbers, normalized so that $B_1 = -1/2$, and let $F_k$ be the Fibonacci
+numbers ($F_0 = 0$, $F_1 = 1$). Then for every natural number $m$ and every real number $x$,
+$$
+(x + \beta)^m = \sum_{n=0}^{m} \sum_{k=0}^{n} \sqrt{5}^{\,k} \binom{n}{k} \binom{m}{n} B_k
+\frac{F_{n-k+1}}{n-k+1} x^{m-n}.
+$$
+
+Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
+Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
+Theorem 1. -/
+theorem add_fibBeta_pow_eq_sum (m : ℕ) (x : ℝ) :
+    (x + fibBeta) ^ m =
+      ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
+        (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
+          (Nat.choose m n : ℝ) * (bernoulli k : ℝ) *
+          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) *
+          x ^ (m - n) := by
+  simpa only [Nat.descFactorial_zero, Nat.cast_one, Nat.sub_zero, one_mul, mul_one] using
+    descFactorial_mul_add_fibBeta_pow m 0 (Nat.zero_le m) x
+
+/-- **Bernoulli–Fibonacci double sum with weights $(-2)^n$.** Let $B_k$ be the Bernoulli
+numbers, with $B_1 = -1/2$, and let $F_k$ be the Fibonacci numbers ($F_0 = 0$, $F_1 = 1$). For every
+natural number $m$,
+$$\sum_{n=0}^{m} \sum_{k=0}^{n} (-2)^n (\sqrt{5})^k \binom{n}{k} \binom{m}{n} B_k
+\frac{F_{n-k+1}}{n-k+1} = (\sqrt{5})^m.$$
+
+Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
+Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
+Corollary 3. -/
+theorem sum_neg_two_pow_bernoulli_fib (m : ℕ) :
+    ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
+        (-2 : ℝ) ^ n * (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
+          (Nat.choose m n : ℝ) * (bernoulli k : ℝ) *
+          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) =
+      (Real.sqrt 5) ^ m := by
+  calc
+    _ = ∑ n ∈ range (m + 1), ((-2 : ℝ) * fibBeta) ^ n * (m.choose n : ℝ) := by
+      refine sum_congr rfl fun n _ => ?_
+      rw [mul_pow, ← sum_bernoulli_fib_eq_fibBeta_pow n, mul_sum, sum_mul]
+      exact sum_congr rfl fun k _ => by ring
+    _ = ((-2 : ℝ) * fibBeta + 1) ^ m := by simp only [add_pow, one_pow, mul_one]
+    _ = (Real.sqrt 5) ^ m := by
+      congr 1
+      rw [fibBeta]
+      ring
 
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted

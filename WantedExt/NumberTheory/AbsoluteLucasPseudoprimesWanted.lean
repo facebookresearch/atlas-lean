@@ -14,28 +14,18 @@ public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 public import MathlibExt.Algebra.Polynomial.PrimeValueConditions
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimes
+public import MathlibExt.NumberTheory.JacobiSymbolDiscriminant
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.ThreePrimeDCarmichael
+public import MathlibExt.NumberTheory.ThreePrimeDCarmichaelDivisibility
 import Mathlib.Tactic.NormNum.LegendreSymbol
+public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryCarmichaelOfPrimeKTuples
+public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesIsSignatureCarmichaelIff
+public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryFiveCarmichaelOfPrimeKTuples
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Jacobi symbols of a discriminant $D$ agree at odd primes congruent modulo $D$.** Let $p$ and
-$p'$ be odd primes and let $D$ be an integer with $D \equiv 0$ or $1 \pmod 4$ that is coprime to
-$p$. If $p' = p + D x$ for some integer $x$, then the Jacobi symbols agree:
-$\left(\frac{D}{p'}\right) = \left(\frac{D}{p}\right)$.
-
-For an odd prime $p$ the Jacobi symbol $\left(\frac{D}{p}\right)$ is the Legendre symbol and agrees
-with the Kronecker symbol.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Lemma 1 (`integers-2026-A102-lem-1`). -/
-public theorem_wanted jacobiSym_prime_add_mul_eq {p p' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hp' : p'.Prime) (hp'2 : p' ≠ 2) {D : ℤ} (hD : D % 4 = 0 ∨ D % 4 = 1)
-    (hDp : IsCoprime D p) {x : ℤ} (hx : (p' : ℤ) = p + D * x) :
-    jacobiSym D p' = jacobiSym D p
 
 /-! ## Absolute Lucas pseudoprimes -/
 
@@ -62,18 +52,6 @@ theorem not_isDCarmichael_five_nine : ¬ IsDCarmichael 5 9 := by
   rw [hj, lucasU_fibonacciLucasParams] at h9
   norm_num [Nat.fib_add_two] at h9
 
-/-- **Extended digit sum.** Let $D$ be an integer and let $p \ge 2$ and $n$ be natural numbers, with
-base-$p$ expansion $n = \sum_i c_i p^i$, $0 \le c_i < p$. With
-$\varepsilon_p = \left(\frac{D}{p}\right)$ the Jacobi symbol, the extended digit sum of $n$ is
-$s_p(n) = \sum_i c_i \varepsilon_p^i$.
-
-For $p \le 1$ the definition gives $s_p(n) = n$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-equation (6). -/
-def lucasDigitSum (D : ℤ) (p n : ℕ) : ℤ :=
-  ((Nat.digits p n).mapIdx fun i c => (c : ℤ) * jacobiSym D p ^ i).sum
-
 /-- **The extended digit sum of $6601$ in base $7$ for $D = 5$.** The base-$7$ expansion is
 $6601 = 5 \cdot 7 + 7^2 + 5 \cdot 7^3 + 2 \cdot 7^4$ and the Jacobi symbol is
 $\left(\frac{5}{7}\right) = -1$, so the extended digit sum with $D = 5$ is
@@ -84,22 +62,6 @@ equation (6) and the example `m = 6601`. -/
 theorem lucasDigitSum_five_seven_6601 : lucasDigitSum 5 7 6601 = -7 := by
   have hj : jacobiSym 5 7 = -1 := by norm_num
   norm_num [lucasDigitSum, hj]
-
-/-- **Primary $D$-Carmichael number.** Let $D$ be an integer. A natural number $n$ is a primary
-$D$-Carmichael number when $n$ is a $D$-Carmichael number and
-$|s_p(n) - \varepsilon_n| \le p - \varepsilon_p$ for every prime $p \mid n$, where
-$\varepsilon_m = \left(\frac{D}{m}\right)$ is the Jacobi symbol and $s_p(n) = \sum_i c_i
-\varepsilon_p^i$ is the extended digit sum of the base-$p$ expansion $n = \sum_i c_i p^i$.
-
-In the paper's terms, $n$ has degree at most one: the number $d_p$ with
-$s_p(n) = \varepsilon_n + d_p (p - \varepsilon_p)$ satisfies $|d_p| \le 1$ for every prime
-$p \mid n$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Definition 3. -/
-def IsPrimaryDCarmichael (D : ℤ) (n : ℕ) : Prop :=
-  IsDCarmichael D n ∧ ∀ p ∈ n.primeFactors,
-    |lucasDigitSum D p n - jacobiSym D n| ≤ p - jacobiSym D p
 
 /-- **Secondary $D$-Carmichael number.** Let $D$ be an integer. A natural number $n$ is a
 secondary $D$-Carmichael number when $n$ is a $D$-Carmichael number,
@@ -127,20 +89,6 @@ Definition 3. -/
 theorem IsPrimaryDCarmichael.isDCarmichael {D : ℤ} {n : ℕ} (h : IsPrimaryDCarmichael D n) :
     IsDCarmichael D n :=
   h.1
-
-/-- **Carmichael numbers of a signature.** Let $\sigma = (\varepsilon_1, \dots, \varepsilon_r)$ be a
-list of integers. A natural number $n$ is $\sigma$-Carmichael when every $\varepsilon_i$ is $1$ or
-$-1$, $r \ge 2$, $n$ is odd and squarefree with exactly $r$ prime factors $p_1 < \dots < p_r$, and
-$n$ is $D$-Carmichael for every integer $D \equiv 0$ or $1 \pmod 4$ whose Jacobi symbols satisfy
-$\left(\frac{D}{p_i}\right) = \varepsilon_i$ for all $i$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Definition 4. -/
-def IsSignatureCarmichael (σ : List ℤ) (n : ℕ) : Prop :=
-  Squarefree n ∧ Odd n ∧ 2 ≤ σ.length ∧ n.primeFactorsList.length = σ.length ∧
-    (∀ e ∈ σ, e = 1 ∨ e = -1) ∧
-    ∀ D : ℤ, (D % 4 = 0 ∨ D % 4 = 1) →
-      n.primeFactorsList.map (fun p => jacobiSym D p) = σ → IsDCarmichael D n
 
 /-- **$4$ is not a signature Carmichael number.** For every finite sequence $\sigma$ of integers,
 $4$ is not a $\sigma$-Carmichael number, because $4$ is not squarefree.
@@ -204,40 +152,6 @@ public theorem_wanted isDCarmichael_iff_korselt {D : ℤ} (hD : D % 4 = 0 ∨ D 
     IsDCarmichael D n ↔
       Squarefree n ∧ ∀ p ∈ n.primeFactors, ((p : ℤ) - jacobiSym D p) ∣ ((n : ℤ) - jacobiSym D n)
 
-/-- **Prime $k$-tuples give infinitely many primary Carmichael numbers (Wagstaff).** Suppose the
-prime $k$-tuples conjecture holds in the following form: for every finite list of integer pairs
-$(a_1, b_1), \dots, (a_k, b_k)$ with all $a_i \ge 1$ such that for every prime $\ell$ there is an
-integer $x$ with $\ell \nmid \prod_i (a_i x + b_i)$, there are infinitely many natural numbers $x$
-for which every $a_i x + b_i$ is a positive prime. Then there are infinitely many composite natural
-numbers $n > 1$ such that $a^{n-1} \equiv 1 \pmod n$ for every natural number $a$ coprime to $n$,
-$n$ has exactly three distinct prime factors, and for every prime $p \mid n$ the sum of the
-base-$p$ digits of $n$ equals $p$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 2 (`integers-2026-A102-thm-2`). -/
-public theorem_wanted infinite_primary_carmichael_of_primeKTuples
-    (hk : ∀ l : List (ℤ × ℤ), (∀ ab ∈ l, 1 ≤ ab.1) →
-      (∀ ℓ : ℕ, ℓ.Prime → ∃ x : ℤ, ¬ (ℓ : ℤ) ∣ (l.map fun ab => ab.1 * x + ab.2).prod) →
-      {x : ℕ | ∀ ab ∈ l,
-        0 < ab.1 * (x : ℤ) + ab.2 ∧ (ab.1 * (x : ℤ) + ab.2).natAbs.Prime}.Infinite) :
-    {n : ℕ | 1 < n ∧ ¬ n.Prime ∧ (∀ a : ℕ, a.Coprime n → a ^ (n - 1) ≡ 1 [MOD n]) ∧
-      n.primeFactors.card = 3 ∧ ∀ p ∈ n.primeFactors, (Nat.digits p n).sum = p}.Infinite
-
-/-- **Korselt criterion for $\sigma$-Carmichael numbers.** Let
-$\sigma = (\varepsilon_1, \dots, \varepsilon_r)$ be a list of signs $\varepsilon_i \in \{1, -1\}$ of
-length $r \ge 2$, put $\varepsilon_\sigma = \varepsilon_1 \cdots \varepsilon_r$, and let $n$ be an
-odd natural number. Then $n$ is $\sigma$-Carmichael if and only if $n$ is squarefree, has exactly
-$r$ prime factors $p_1 < \dots < p_r$, and satisfies
-$p_i - \varepsilon_i \mid n - \varepsilon_\sigma$ for every $i$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 3 (`integers-2026-A102-thm-3`). -/
-public theorem_wanted isSignatureCarmichael_iff {σ : List ℤ} (hσ : ∀ e ∈ σ, e = 1 ∨ e = -1)
-    (hlen : 2 ≤ σ.length) {n : ℕ} (hodd : Odd n) :
-    IsSignatureCarmichael σ n ↔
-      Squarefree n ∧ n.primeFactorsList.length = σ.length ∧
-        ∀ pe ∈ n.primeFactorsList.zip σ, ((pe.1 : ℤ) - pe.2) ∣ ((n : ℤ) - σ.prod)
-
 /-- **Two-prime-factor $D$-Carmichael numbers.** Let $D$ be an integer and assume the prime
 $k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list
 of linear forms $a_i x + b_i$ with integers $a_i \ge 1$ and $b_i$ such that for every prime
@@ -294,27 +208,6 @@ public theorem_wanted isUniversalLinearDForm_chernick {D : ℤ} {p₁ p₂ p₃ 
     (hc₁₂ : IsCoprime c₁ c₂) (hc₁₃ : IsCoprime c₁ c₃) (hc₂₃ : IsCoprime c₂ c₃) :
     IsUniversalLinearDForm D [jacobiSym D p₁, jacobiSym D p₂, jacobiSym D p₃]
       [(D * c₁ ^ 2 * c₂ * c₃, p₁), (D * c₁ * c₂ ^ 2 * c₃, p₂), (D * c₁ * c₂ * c₃ ^ 2, p₃)]
-
-/-- **Prime $k$-tuples give primary $5$-Carmichael numbers of every three-term signature.**
-Suppose the prime $k$-tuples conjecture holds in the following form: for every finite list of
-integer pairs $(a_1, b_1), \dots, (a_k, b_k)$ with all $a_i \ge 1$ such that for every prime
-$\ell$ there is an integer $x$ with $\ell \nmid \prod_i (a_i x + b_i)$, there are infinitely many
-natural numbers $x$ for which every $a_i x + b_i$ is a positive prime. Then for all signs
-$\sigma_1, \sigma_2, \sigma_3 \in \{1, -1\}$ there are infinitely many primary $5$-Carmichael
-numbers $n$ that have exactly three prime factors $p_1 \le p_2 \le p_3$ counted with multiplicity
-and satisfy $\left(\frac{5}{p_i}\right) = \sigma_i$ for $i = 1, 2, 3$, where
-$\left(\frac{5}{p}\right)$ is the Jacobi symbol.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 6 (`integers-2026-A102-thm-6`). -/
-public theorem_wanted infinite_primary_fiveCarmichael_of_primeKTuples
-    (hk : ∀ l : List (ℤ × ℤ), (∀ ab ∈ l, 1 ≤ ab.1) →
-      (∀ ℓ : ℕ, ℓ.Prime → ∃ x : ℤ, ¬ (ℓ : ℤ) ∣ (l.map fun ab => ab.1 * x + ab.2).prod) →
-      {x : ℕ | ∀ ab ∈ l,
-        0 < ab.1 * (x : ℤ) + ab.2 ∧ (ab.1 * (x : ℤ) + ab.2).natAbs.Prime}.Infinite)
-    (σ : List ℤ) (hσ : ∀ e ∈ σ, e = 1 ∨ e = -1) (hlen : σ.length = 3) :
-    {n : ℕ | IsPrimaryDCarmichael 5 n ∧
-      n.primeFactorsList.map (fun p => jacobiSym 5 p) = σ}.Infinite
 
 /-- **Primary and secondary $5$-Carmichael numbers from prime quadruples.** Assume the prime
 $k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list
@@ -468,22 +361,6 @@ Theorem 13 (`integers-2026-A102-thm-13`). -/
 public theorem_wanted jacobiSym_eq_of_isDCarmichael_three {D D' : ℤ} {n : ℕ}
     (h3 : n.primeFactors.card = 3) (h : IsDCarmichael D n) (h' : IsDCarmichael D' n) :
     jacobiSym D n = jacobiSym D' n
-
-/-- **Divisibility conditions for $D$-Carmichael numbers $3qr$.** Let $D$ be an integer, let
-$q < r$ be primes with $3 < q$, and write $\alpha = (D \mid 3)$, $\beta = (D \mid q)$ and
-$\gamma = (D \mid r)$ for the Jacobi symbols. If $3qr$ is a $D$-Carmichael number, then
-$q - \beta$ divides $3r - \alpha\gamma$ and $r - \gamma$ divides $3q - \alpha\beta$; moreover
-$r = 3q + 2\gamma$ if $\gamma = -\alpha\beta$, and $2r = 3q + \gamma$ if $\gamma = \alpha\beta$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Lemma 4 (`integers-2026-A102-lem-4`). -/
-public theorem_wanted threeQR_isDCarmichael_divisibility {D : ℤ} {q r : ℕ} (hq : q.Prime)
-    (hr : r.Prime) (h3q : 3 < q) (hqr : q < r)
-    (h : IsDCarmichael D (3 * q * r)) :
-    ((q : ℤ) - jacobiSym D q) ∣ (3 * r - jacobiSym D 3 * jacobiSym D r) ∧
-    ((r : ℤ) - jacobiSym D r) ∣ (3 * q - jacobiSym D 3 * jacobiSym D q) ∧
-    (jacobiSym D r = -(jacobiSym D 3 * jacobiSym D q) → (r : ℤ) = 3 * q + 2 * jacobiSym D r) ∧
-    (jacobiSym D r = jacobiSym D 3 * jacobiSym D q → 2 * (r : ℤ) = 3 * q + jacobiSym D r)
 
 end
 

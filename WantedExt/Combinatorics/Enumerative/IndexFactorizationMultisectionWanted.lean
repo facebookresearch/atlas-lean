@@ -13,18 +13,29 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
+public import MathlibExt.Analysis.Series.BaseAdicMultiples
+public import MathlibExt.Analysis.Series.LambertSigmaTwoAdic
+public import MathlibExt.Analysis.Series.LambertTwoAdicMultisection
+public import MathlibExt.Analysis.Series.ParametricTwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.ThreeAdicMultiples
+public import MathlibExt.Analysis.Series.ThreeAdicParametricMultisection
+public import MathlibExt.Analysis.Series.TwoAdicDoubleMultisection
+public import MathlibExt.Analysis.Series.TwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.TwoAdicMultiples
 public import MathlibExt.Analysis.Series.TwoAdicNonmultiples
 public import MathlibExt.Analysis.Series.TwoAdicTruncatedRegroup
+public import MathlibExt.Analysis.SpecialFunctions.Gamma.TwoAdicRatioProduct
 public import MathlibExt.Analysis.SpecialFunctions.LambertSeries
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+public import MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionTprodQPochhammerShiftedTwoAdic
 
 /-!
 # Multisection identities by index factorization (statements)
 
 Statement-only targets from Vignat and Milgram, *Curious Multisection Identities by
-Index Factorization*. Every positive integer is written uniquely as
+Index Factorization*. The theorem `tprod_qPochhammer_shifted_twoAdic` is proved in
+`MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionTprodQPochhammerShiftedTwoAdic`.
+Every positive integer is written uniquely as
 `m = (2n - 1) 2^j` (more generally `m = (bn - k) b^j` with `1 ≤ k < b`), and the
 paper's identities regroup a sum or product over `m` along this factorization.
 
@@ -40,163 +51,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Parametric two-adic multisection.** Let $q \in \mathbb{C}$ and let $b : \mathbb{N} \to
-\mathbb{C}$ be a sequence (its value at $0$ is not used). Suppose that the families
-$(q^j b_{(2n-1) 2^j})$ and $(q^j (q - 1) b_{2n \cdot 2^j})$, indexed by the pairs $(j, n)$ of
-natural numbers with $n \ge 1$, are summable. Then
-$$\sum_{j \ge 0,\ n \ge 1} \left(q^j b_{(2n-1) 2^j} - q^j (q - 1) b_{2n \cdot 2^j}\right)
-= \sum_{m \ge 1} b_m.$$
-
-The two summability hypotheses imply that $(b_m)_{m \ge 1}$ is summable.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 1, series version (`jis-2024-24.5.5-prop-1`). -/
-public theorem_wanted tsum_twoAdic_parametric_multisection (q : ℂ) (b : ℕ → ℂ)
-    (hodd : Summable fun x : ℕ × ℕ => q ^ x.1 * b ((2 * x.2 + 1) * 2 ^ x.1))
-    (heven : Summable fun x : ℕ × ℕ => q ^ x.1 * (q - 1) * b ((2 * x.2 + 2) * 2 ^ x.1)) :
-    ∑' x : ℕ × ℕ, (q ^ x.1 * b ((2 * x.2 + 1) * 2 ^ x.1)
-        - q ^ x.1 * (q - 1) * b ((2 * x.2 + 2) * 2 ^ x.1))
-      = ∑' m : ℕ, b (m + 1)
-
-/-- **Parametric 3-adic multisection of a series.** Let $q$ be a complex number and let
-$(b_m)_{m \ge 1}$ be a sequence of complex numbers such that the three families
-$q^j b_{(3n-1) 3^j}$, $q^j b_{(3n-2) 3^j}$ and $q^j (q - 1) b_{3n \cdot 3^j}$, each indexed by
-the pairs $(j, n)$ with $j \ge 0$ and $n \ge 1$, are summable. Then
-$$\sum_{j \ge 0,\, n \ge 1} \Bigl( q^j \bigl( b_{(3n-1) 3^j} + b_{(3n-2) 3^j} \bigr) -
-q^j (q - 1) b_{3n \cdot 3^j} \Bigr) = \sum_{m \ge 1} b_m.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Corollary 6, first display in sum form (`jis-2024-24.5.5-cor-6`). -/
-public theorem_wanted tsum_threeAdic_parametric_multisection (q : ℂ) (b : ℕ → ℂ)
-    (h₂ : Summable fun x : ℕ × ℕ => q ^ x.1 * b ((3 * x.2 + 2) * 3 ^ x.1))
-    (h₁ : Summable fun x : ℕ × ℕ => q ^ x.1 * b ((3 * x.2 + 1) * 3 ^ x.1))
-    (h₃ : Summable fun x : ℕ × ℕ => q ^ x.1 * (q - 1) * b ((3 * x.2 + 3) * 3 ^ x.1)) :
-    ∑' x : ℕ × ℕ, (q ^ x.1 * (b ((3 * x.2 + 2) * 3 ^ x.1) + b ((3 * x.2 + 1) * 3 ^ x.1))
-        - q ^ x.1 * (q - 1) * b ((3 * x.2 + 3) * 3 ^ x.1))
-      = ∑' m : ℕ, b (m + 1)
-
-/-- **Parametric base-B multisection of a series.** Let $B \ge 2$ be a natural number, let $q$
-be a complex number and let $(c_m)_{m \ge 1}$ be a sequence of complex numbers. Suppose that the
-family $q^j c_{(Bn-k) B^j}$ indexed by the triples $(j, n, k)$ with $j \ge 0$, $n \ge 1$ and
-$1 \le k \le B - 1$ is summable, and that the family $q^j (q - 1) c_{Bn \cdot B^j}$ indexed by
-the pairs $(j, n)$ with $j \ge 0$ and $n \ge 1$ is summable. Then
-$$\sum_{j \ge 0,\, n \ge 1} \Bigl( q^j \sum_{k=1}^{B-1} c_{(Bn-k) B^j} -
-q^j (q - 1) c_{Bn \cdot B^j} \Bigr) = \sum_{m \ge 1} c_m.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 7, first display in sum form (`jis-2024-24.5.5-prop-7`). -/
-public theorem_wanted tsum_baseAdic_parametric_multisection (B : ℕ) (hB : 2 ≤ B) (q : ℂ)
-    (c : ℕ → ℂ)
-    (hlow : Summable fun x : ℕ × ℕ × Fin (B - 1) =>
-      q ^ x.1 * c ((B * (x.2.1 + 1) - (x.2.2 + 1)) * B ^ x.1))
-    (htop : Summable fun x : ℕ × ℕ => q ^ x.1 * (q - 1) * c (B * (x.2 + 1) * B ^ x.1)) :
-    ∑' x : ℕ × ℕ, (q ^ x.1 * ∑ i : Fin (B - 1), c ((B * (x.2 + 1) - (i + 1)) * B ^ x.1)
-        - q ^ x.1 * (q - 1) * c (B * (x.2 + 1) * B ^ x.1))
-      = ∑' m : ℕ, c (m + 1)
-
-/-- **Weighted base-B multisection of a series.** Let $B \ge 2$ be a natural number, let
-$\varphi, \chi : \mathbb{N} \to \mathbb{C}$ be weights and let $(c_m)_{m \ge 1}$ be a sequence
-of complex numbers, and for $m \ge 1$ let $\nu_B(m)$ be the largest $k$ with $B^k \mid m$.
-Suppose that the family $\varphi(j) c_{(Bn-k) B^j}$ indexed by the triples $(j, n, k)$ with
-$j \ge 0$, $n \ge 1$ and $1 \le k \le B - 1$ is summable, and that the family
-$\chi(j) c_{Bn \cdot B^j}$ indexed by the pairs $(j, n)$ with $j \ge 0$ and $n \ge 1$ is
-summable. Then
-$$\sum_{j \ge 0,\, n \ge 1} \Bigl( \sum_{k=1}^{B-1} \varphi(j) c_{(Bn-k) B^j} +
-\chi(j) c_{Bn \cdot B^j} \Bigr) = \sum_{m \ge 1} \Bigl( \varphi(\nu_B(m)) +
-\sum_{k < \nu_B(m)} \chi(k) \Bigr) c_m.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 8, base-`b` sum form (`jis-2024-24.5.5-prop-8`). -/
-public theorem_wanted tsum_baseAdic_weighted_multisection (B : ℕ) (hB : 2 ≤ B)
-    (φ χ c : ℕ → ℂ)
-    (hlow : Summable fun x : ℕ × ℕ × Fin (B - 1) =>
-      φ x.1 * c ((B * (x.2.1 + 1) - (x.2.2 + 1)) * B ^ x.1))
-    (htop : Summable fun x : ℕ × ℕ => χ x.1 * c (B * (x.2 + 1) * B ^ x.1)) :
-    ∑' x : ℕ × ℕ, (∑ i : Fin (B - 1), φ x.1 * c ((B * (x.2 + 1) - (i + 1)) * B ^ x.1)
-        + χ x.1 * c (B * (x.2 + 1) * B ^ x.1))
-      = ∑' m : ℕ, (φ (padicValNat B (m + 1))
-          + ∑ k ∈ Finset.range (padicValNat B (m + 1)), χ k) * c (m + 1)
-
-/-- **Double 2-adic multisection of a double series.** Let $(b_{p,q})_{p, q \ge 1}$ be a double
-sequence of complex numbers such that each of the four families
-$2^{j+k} b_{(2n-1) 2^j, (2m-1) 2^k}$, $2^{j+k} b_{(2n) 2^j, (2m) 2^k}$,
-$2^{j+k} b_{(2n) 2^j, (2m-1) 2^k}$ and $2^{j+k} b_{(2n-1) 2^j, (2m) 2^k}$, indexed by the
-quadruples $(j, k, n, m)$ with $j, k \ge 0$ and $n, m \ge 1$, is summable. Then
-$$\sum_{p, q \ge 1} b_{p,q} = \sum_{j, k \ge 0,\ n, m \ge 1} 2^{j+k} \bigl(
-b_{(2n-1) 2^j, (2m-1) 2^k} + b_{(2n) 2^j, (2m) 2^k} -
-b_{(2n) 2^j, (2m-1) 2^k} - b_{(2n-1) 2^j, (2m) 2^k} \bigr),$$
-where both sides are unconditional sums, over the pairs $(p, q)$ and the quadruples
-$(j, k, n, m)$ respectively.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 15, sum version (`jis-2024-24.5.5-prop-15`). -/
-public theorem_wanted tsum_twoAdic_double_multisection (b : ℕ → ℕ → ℂ)
-    (h₁ : Summable fun x : (ℕ × ℕ) × (ℕ × ℕ) =>
-      (2 : ℂ) ^ (x.1.1 + x.1.2) * b ((2 * x.2.1 + 1) * 2 ^ x.1.1) ((2 * x.2.2 + 1) * 2 ^ x.1.2))
-    (h₂ : Summable fun x : (ℕ × ℕ) × (ℕ × ℕ) =>
-      (2 : ℂ) ^ (x.1.1 + x.1.2) * b ((2 * x.2.1 + 2) * 2 ^ x.1.1) ((2 * x.2.2 + 2) * 2 ^ x.1.2))
-    (h₃ : Summable fun x : (ℕ × ℕ) × (ℕ × ℕ) =>
-      (2 : ℂ) ^ (x.1.1 + x.1.2) * b ((2 * x.2.1 + 2) * 2 ^ x.1.1) ((2 * x.2.2 + 1) * 2 ^ x.1.2))
-    (h₄ : Summable fun x : (ℕ × ℕ) × (ℕ × ℕ) =>
-      (2 : ℂ) ^ (x.1.1 + x.1.2) * b ((2 * x.2.1 + 1) * 2 ^ x.1.1) ((2 * x.2.2 + 2) * 2 ^ x.1.2)) :
-    ∑' p : ℕ × ℕ, b (p.1 + 1) (p.2 + 1)
-      = ∑' x : (ℕ × ℕ) × (ℕ × ℕ), (2 : ℂ) ^ (x.1.1 + x.1.2)
-          * (b ((2 * x.2.1 + 1) * 2 ^ x.1.1) ((2 * x.2.2 + 1) * 2 ^ x.1.2)
-            + b ((2 * x.2.1 + 2) * 2 ^ x.1.1) ((2 * x.2.2 + 2) * 2 ^ x.1.2)
-            - b ((2 * x.2.1 + 2) * 2 ^ x.1.1) ((2 * x.2.2 + 1) * 2 ^ x.1.2)
-            - b ((2 * x.2.1 + 1) * 2 ^ x.1.1) ((2 * x.2.2 + 2) * 2 ^ x.1.2))
-
-/-- **$2$-adic expansion of the weighted Lambert series $f$.** For every complex number $q$ with
-$|q| < 1$, the weighted Lambert series $f(q) = \sum_{n \ge 1} n q^n / (1 - q^n)$ and
-$g(q) = \sum_{n \ge 1} n q^n / (1 + q^n)$ satisfy
-$f(q) = \sum_{j, k \ge 0} 2^{2j+k} \bigl(g(q^{2^{j+k}}) - 4 g(q^{2^{j+k+1}})\bigr)$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Corollary 16 (`jis-2024-24.5.5-cor-16`). -/
-public theorem_wanted lambert_sigma_eq_tsum_twoAdic (q : ℂ) (hq : ‖q‖ < 1) :
-    lambertF ⟨q, hq⟩
-      = ∑' x : ℕ × ℕ, (2 : ℂ) ^ (2 * x.1 + x.2)
-          * (lambertG ⟨q ^ 2 ^ (x.1 + x.2),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩
-            - 4 * lambertG ⟨q ^ 2 ^ (x.1 + x.2 + 1),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩)
-
-/-- **2-adic dissection of the Euler function.** For every complex number $q$ with $|q| < 1$,
-with the infinite q-Pochhammer symbol $(a; r)_\infty = \prod_{k \ge 0} (1 - a r^k)$, the
-unconditional infinite product over $j \ge 0$ satisfies
-$$\prod_{j \ge 0} \left( \frac{(q^{2^j}; q^{2^{j+1}})_\infty}
-{(q^{2^{j+1}}; q^{2^{j+1}})_\infty} \right)^{2^j} = (q; q)_\infty.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 19, first display (`jis-2024-24.5.5-prop-19`). -/
-public theorem_wanted tprod_qPochhammer_twoAdic (q : ℂ) (hq : ‖q‖ < 1) :
-    ∏' j : ℕ, (QPochhammer.qPochhammerInf (q ^ 2 ^ j) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))
-        / QPochhammer.qPochhammerInf (q ^ 2 ^ (j + 1)) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))) ^ 2 ^ j
-      = QPochhammer.qPochhammerInf q q hq
-
-/-- **Parametric 2-adic dissection of the Euler function for real q.** Let $q$ and $p$ be real
-numbers with $0 < q < 1$, and write $(a; r)_\infty = \prod_{k \ge 0} (1 - a r^k)$ for real $a$
-and $r$ (an unconditional infinite product). Then, with real exponents $p - 1$ and $p^j$,
-$$\prod_{j \ge 0} \left( \frac{(q^{2^j}; q^{2^{j+1}})_\infty}
-{(q^{2^{j+1}}; q^{2^{j+1}})_\infty^{\,p-1}} \right)^{p^j} = (q; q)_\infty.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 19, second display, real case (`jis-2024-24.5.5-prop-19`). -/
-public theorem_wanted tprod_qPochhammer_twoAdic_parametric (q p : ℝ) (hq₀ : 0 < q)
-    (hq₁ : q < 1) :
-    ∏' j : ℕ, ((∏' k : ℕ, (1 - q ^ 2 ^ j * (q ^ 2 ^ (j + 1)) ^ k))
-        / (∏' k : ℕ, (1 - q ^ 2 ^ (j + 1) * (q ^ 2 ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
-      = ∏' k : ℕ, (1 - q * q ^ k)
 
 /-- **Parametric $3$-adic dissection of the Euler function.** For real numbers $x$ and $y$ with
 $0 < y < 1$ write $(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$. For all real numbers $q$ and $p$
@@ -214,95 +68,6 @@ public theorem_wanted tprod_qPochhammer_threeAdic_parametric (q p : ℝ) (hq₀ 
         / (∏' k : ℕ, (1 - q ^ 3 ^ (j + 1) * (q ^ 3 ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
       = ∏' k : ℕ, (1 - q * q ^ k)
 
-/-- **2-adic product factorization of the Euler function.** For every complex number $q$ with
-$|q| < 1$, with the infinite q-Pochhammer symbol $(a; r)_\infty = \prod_{k \ge 0} (1 - a r^k)$,
-the unconditional infinite product over $j \ge 0$ satisfies
-$\prod_{j \ge 0} (q^{2^j}; q^{2^{j+1}})_\infty = (q; q)_\infty$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 19, case `p = 1`, base 2 (`jis-2024-24.5.5-prop-19`). -/
-public theorem_wanted tprod_qPochhammer_twoAdic_factorization (q : ℂ) (hq : ‖q‖ < 1) :
-    ∏' j : ℕ, QPochhammer.qPochhammerInf (q ^ 2 ^ j) (q ^ 2 ^ (j + 1))
-        (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))
-      = QPochhammer.qPochhammerInf q q hq
-
-/-- **$3$-adic factorization of the Euler function.** Write
-$(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$ for the infinite $q$-Pochhammer symbol, where $x$
-and $y$ are complex and $|y| < 1$. For every complex number $q$ with $|q| < 1$,
-$\prod_{j \ge 0} (q^{3^j}; q^{3^{j+1}})_\infty\, (q^{2 \cdot 3^j}; q^{3^{j+1}})_\infty =
-(q; q)_\infty$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 19, case `p = 1`, base 3 (`jis-2024-24.5.5-prop-19`). -/
-public theorem_wanted tprod_qPochhammer_threeAdic_factorization (q : ℂ) (hq : ‖q‖ < 1) :
-    ∏' j : ℕ, (QPochhammer.qPochhammerInf (q ^ 3 ^ j) (q ^ 3 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))
-        * QPochhammer.qPochhammerInf (q ^ (2 * 3 ^ j)) (q ^ 3 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity)))
-      = QPochhammer.qPochhammerInf q q hq
-
-/-- **$2$-adic multisection of the infinite $q$-Pochhammer symbol.** Write
-$(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$ for the infinite $q$-Pochhammer symbol, where $x$
-and $y$ are complex and $|y| < 1$. For complex numbers $a$ and $q$ with $|q| < 1$,
-$\prod_{j \ge 0} \bigl((a q^{2^j - 1}; q^{2^{j+1}})_\infty /
-(a q^{2^{j+1} - 1}; q^{2^{j+1}})_\infty\bigr)^{2^j} = (a; q)_\infty$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 20 (`jis-2024-24.5.5-prop-20`). -/
-public theorem_wanted tprod_qPochhammer_shifted_twoAdic (a q : ℂ) (hq : ‖q‖ < 1) :
-    ∏' j : ℕ, (QPochhammer.qPochhammerInf (a * q ^ (2 ^ j - 1)) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))
-        / QPochhammer.qPochhammerInf (a * q ^ (2 ^ (j + 1) - 1)) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))) ^ 2 ^ j
-      = QPochhammer.qPochhammerInf a q hq
-
-/-- **$2$-adic dissection of a ratio of Gamma functions.** For complex numbers $a$ and $z$ write
-$f(a, z) = \Gamma(a + 1)^2 / \bigl(\Gamma(a + 1 - iz)\, \Gamma(a + 1 + iz)\bigr)$. If $a$ is not a
-negative integer, then for every complex number $z$,
-$f(a, z) = \prod_{j \ge 0} f(a / 2^{j+1} - 1/2,\ z / 2^{j+1})$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 22 (`jis-2024-24.5.5-prop-22`). -/
-public theorem_wanted gamma_ratio_eq_tprod_twoAdic (a z : ℂ)
-    (ha : ∀ n : ℕ, a ≠ -((n : ℂ) + 1)) :
-    Complex.Gamma (a + 1) ^ 2
-        / (Complex.Gamma (a + 1 - Complex.I * z) * Complex.Gamma (a + 1 + Complex.I * z))
-      = ∏' j : ℕ, Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2) ^ 2
-          / (Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 - Complex.I * (z / 2 ^ (j + 1)))
-            * Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 + Complex.I * (z / 2 ^ (j + 1))))
-
-
-/-- **Two-adic multisection of the power-weighted Lambert series.** For every integer $\mu \ge 1$
-and every complex number $q$ with $|q| < 1$, the power-weighted Lambert series
-$f_\mu(q) = \sum_{n \ge 1} n^\mu q^n / (1 - q^n)$ and
-$g_\mu(q) = \sum_{n \ge 1} n^\mu q^n / (1 + q^n)$ satisfy
-$$
-f_\mu(q) = \sum_{j, k \ge 0} 2^{(\mu+1)j+k}
-\left(g_\mu\left(q^{2^{j+k}}\right) - 2^{\mu+1} g_\mu\left(q^{2^{j+k+1}}\right)\right),
-$$
-the sum running over all pairs $(j, k)$ of natural numbers.
-
-The paper prints the weight $2^{2j+k}$, its value for $\mu = 1$ (Corollary 16), which is false
-for $\mu \ge 2$: for $\mu = 2$ the coefficient of $q^2$ is $\sigma_2(2) = 1^2 + 2^2 = 5$ on the
-left and $1$ on the right. The weight $2^{(\mu+1)j+k}$ is what the paper's proof of Corollary 16
-gives with $n^\mu$ in place of $n$: there $2^{2j+k} = 2^{j+k} \cdot 2^j$, where $2^j$ is the
-factor of the index $(2n-1) 2^j$ in the summand $n$, which becomes $2^{\mu j}$ for $n^\mu$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5, Corollary 17
-(`jis-2024-24.5.5-cor-17`). -/
-public theorem_wanted lambertMu_sigma_eq_tsum_twoAdic (μ : {μ : ℕ // 1 ≤ μ}) (q : ℂ)
-    (hq : ‖q‖ < 1) :
-    lambertFMu ⟨q, hq⟩ μ
-      = ∑' x : ℕ × ℕ, (2 : ℂ) ^ (((μ : ℕ) + 1) * x.1 + x.2)
-          * (lambertGMu ⟨q ^ 2 ^ (x.1 + x.2),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩ μ
-            - 2 ^ ((μ : ℕ) + 1) * lambertGMu ⟨q ^ 2 ^ (x.1 + x.2 + 1),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩ μ)
 
 /-- **Borwein's eta–Lambert correspondence.** Let $(a_n)$ and $(b_n)$ be sequences of complex
 numbers and let $C$ and $K$ be real numbers with $|a_n| \le C n^K$ and $|b_n| \le C n^K$ for every

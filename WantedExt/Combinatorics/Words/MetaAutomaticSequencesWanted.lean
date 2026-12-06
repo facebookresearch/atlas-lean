@@ -20,8 +20,16 @@ public import MathlibExt.Combinatorics.Words.BalancedNestedXor
 public import MathlibExt.Combinatorics.Words.CobhamUniformMorphism
 public import MathlibExt.Combinatorics.Words.MetaAutomaticOne
 public import MathlibExt.Combinatorics.Words.MetaAutomaticTwo
+public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitMask
 public import MathlibExt.Combinatorics.Words.RegularSequence
+public import MathlibExt.Combinatorics.Words.RightSpecialFactors
 public import MathlibExt.Combinatorics.Words.ThueMorseQuarto
+public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitFormula
+public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDFAO
+public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
+public import MathlibExt.Combinatorics.Words.MetaAutomaticOneDFAO
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityFormula
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticComplexityIsTheta
 
 namespace MetaMathlibExt
 
@@ -39,29 +47,6 @@ public theorem metaAutomaticOne_small : (List.range 16).map metaAutomaticOne =
     [false, true, true, false, true, false, true, false, true, false, true, false, false,
       true, false, true] := by
   simp [List.range_succ, metaAutomaticOne]
-
-/-- **Right-special factors.** Let $a$ be an infinite binary word and $n$ a natural number. The
-right-special factors of $a$ of length $n$ are the binary words $u$ of length $n$ such that both
-$u0$ and $u1$ are factors of $a$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Section 5 (definition of `RS_a(n)`). -/
-public def rightSpecialFactors (a : ℕ → Bool) (n : ℕ) : Set (Fin n → Bool) :=
-  {u | ∀ b : Bool, (Fin.snoc (α := fun _ => Bool) u b) ∈ InfiniteWord.factorSet a (n + 1)}
-
-/-- **The all-zero word has no right-special factors.** For every natural number $n$, the
-infinite binary word $000\cdots$ has no right-special factors of length $n$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Section 5. -/
-public theorem rightSpecialFactors_const_false (n : ℕ) :
-    rightSpecialFactors (fun _ => false) n = ∅ := by
-  ext u
-  simp only [Set.mem_empty_iff_false, iff_false]
-  intro hu
-  obtain ⟨i, hi⟩ := hu true
-  have := congrFun hi (Fin.last n)
-  simp at this
 
 /-- **Allouche–Shallit criterion for automatic sequences.** Let $A$ be a finite set,
 $U : \mathbb{N} \to A$ a sequence and $q \ge 2$ a natural number. Let $t, a, b, n_0$ be natural
@@ -87,22 +72,6 @@ public theorem_wanted isKAutomaticSequence_of_digit_recurrence {A : Type} [Finty
         f j (Sum.elim (fun i => U (n + i - a)) (fun p => U (q ^ p.1.1 * n + p.1.2)))) :
     IsKAutomaticSequence q U
 
-/-- **An automaton for the meta-automatic sequence $\mathcal{M}_1$.** The meta-automatic sequence
-$\mathcal{M}_1$ is $4$-automatic. Moreover, let $\delta$ be the transition map on the states
-$\{0, 1, 2, 3\}$ and the digits $\{0, 1, 2, 3\}$ given by $\delta(0, \cdot) = 0112$,
-$\delta(1, \cdot) = 1230$, $\delta(2, \cdot) = 2301$ and $\delta(3, \cdot) = 3023$, where the
-symbol at position $d$ (counted from $0$) of the word listed for $q$ is $\delta(q, d)$. For every
-$n \in \mathbb{N}$, let $q_n$ be the state reached by starting in state $0$ and reading the
-base-$4$ digits of $n$ with $\delta$, most significant digit first (no digits when $n = 0$).
-Then, reading the values of $\mathcal{M}_1$ as $0$ and $1$, $\mathcal{M}_1(n) = q_n \bmod 2$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 13 (`jis-2026-26.4.1-thm-13`). -/
-public theorem_wanted metaAutomaticOne_dfao :
-    IsKAutomaticSequence 4 metaAutomaticOne ∧
-      ∀ n, metaAutomaticOne n = decide (((Nat.digits 4 n).reverse.foldl
-        (fun q d => ([[0, 1, 1, 2], [1, 2, 3, 0], [2, 3, 0, 1], [3, 0, 2, 3]].getD q []).getD d 0)
-        0) % 2 = 1)
 
 /-- **$\mathcal{M}_1$ as a coding of a uniform morphism fixed point.** Let $\sigma$ be the
 $4$-uniform morphism on $\{0, 1, 2, 3\}$ with $\sigma(0) = 0112$, $\sigma(1) = 1230$,
@@ -146,85 +115,7 @@ public theorem_wanted metaAutomaticTwo_affine (s : ℕ → Bool × Bool)
     ∃ δ : Fin 4 → Fin 4 → Fin 4, ∃ τ : Fin 4 → Bool, ∀ n,
       metaAutomaticTwo n = τ ((Nat.digits 4 n).reverse.foldl (fun q d => δ q (Fin.ofNat 4 d)) 0)
 
-/-- **A four-state automaton computing $\mathcal{M}_2$.** Let
-$\delta : \{0, 1, 2, 3\} \times \{0, 1, 2, 3\} \to \{0, 1, 2, 3\}$ be the map for which the word
-$\delta(q, 0)\,\delta(q, 1)\,\delta(q, 2)\,\delta(q, 3)$ is $0132$ for $q = 0$, $2310$ for $q = 1$,
-$3201$ for $q = 2$ and $1023$ for $q = 3$. For every natural number $n$, the meta-automatic
-sequence $\mathcal{M}_2$, read as taking values in $\{0, 1\}$, satisfies
-$\mathcal{M}_2(n) = q \bmod 2$, where $q$ is the state reached from the state $0$ by reading the
-base-$4$ digits of $n$ with $\delta$, most significant digit first (for $n = 0$ no digit is read,
-so $q = 0$).
 
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 22 (`jis-2026-26.4.1-thm-22`). -/
-public theorem_wanted metaAutomaticTwo_dfao (n : ℕ) :
-    metaAutomaticTwo n = decide (((Nat.digits 4 n).reverse.foldl
-      (fun q d => ([[0, 1, 3, 2], [2, 3, 1, 0], [3, 2, 0, 1], [1, 0, 2, 3]].getD q []).getD d 0)
-      0) % 2 = 1)
-
-/-- **$\mathcal{M}_2$ as a coding of a uniform morphic word.** Let $\sigma$ be the $4$-uniform
-morphism on $\{0, 1, 2, 3\}$ with $\sigma(0) = 0132$, $\sigma(1) = 2310$, $\sigma(2) = 3201$ and
-$\sigma(3) = 1023$. There is a sequence $w$ with values in $\{0, 1, 2, 3\}$ such that $w(0) = 0$,
-$w(4n + r)$ is the letter of $\sigma(w(n))$ in position $r$ (counting from $0$) for all $n \ge 0$
-and $0 \le r < 4$, and, for every $n$, the meta-automatic sequence $\mathcal{M}_2$ satisfies
-$\mathcal{M}_2(n) = 1$ if $w(n)$ is odd and $\mathcal{M}_2(n) = 0$ if $w(n)$ is even. Thus
-$w$ is the fixed point of $\sigma$ starting with $0$, and $\mathcal{M}_2$ is its image under the
-coding $0, 2 \mapsto 0$ and $1, 3 \mapsto 1$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Corollary 23 (`jis-2026-26.4.1-cor-23`). -/
-public theorem_wanted metaAutomaticTwo_morphism_coding :
-    ∃ w : ℕ → ℕ, w 0 = 0 ∧
-      (∀ n r, r < 4 → w (4 * n + r) =
-        ([[0, 1, 3, 2], [2, 3, 1, 0], [3, 2, 0, 1], [1, 0, 2, 3]].getD (w n) []).getD r 0) ∧
-      ∀ n, metaAutomaticTwo n = decide (w n % 2 = 1)
-
-/-- **Digit formula for $\mathcal{M}_2$.** For a natural number $n$ and $k \ge 0$, let
-$d_k = \lfloor n / 4^k \rfloor \bmod 4$ be the $k$-th base-$4$ digit of $n$, and write
-$d_k = 2 j_k + i_k$ with $i_k, j_k \in \{0, 1\}$. Let $c_k = i_k + j_k$ if $k \equiv 0 \pmod 3$,
-$c_k = j_k$ if $k \equiv 1 \pmod 3$, and $c_k = i_k$ if $k \equiv 2 \pmod 3$. Then the
-meta-automatic sequence $\mathcal{M}_2$, read as taking values in $\{0, 1\}$, satisfies
-$\mathcal{M}_2(n) = (c_0 + c_1 + \cdots + c_n) \bmod 2$.
-
-The digits $d_k$ with $k > n$ vanish, so the sum runs over all base-$4$ digits of $n$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 25 (`jis-2026-26.4.1-thm-25`). -/
-public theorem_wanted metaAutomaticTwo_digit_formula (n : ℕ) :
-    metaAutomaticTwo n = decide ((∑ k ∈ Finset.range (n + 1),
-      (if k % 3 = 0 then n / 4 ^ k % 4 % 2 + n / 4 ^ k % 4 / 2
-        else if k % 3 = 1 then n / 4 ^ k % 4 / 2 else n / 4 ^ k % 4 % 2)) % 2 = 1)
-
-/-- **$\mathcal{M}_2$ is the Thue–Morse sequence along a binary digit mask.** For a natural
-number $m$ with binary digits $b_i = \lfloor m / 2^i \rfloor \bmod 2$, let $q(m)$ be the sum of
-$b_i 2^i$ over the $i \le m$ with $i \not\equiv 2 \pmod 3$, that is, the number obtained from $m$
-by setting its binary digits in the positions $i \equiv 2 \pmod 3$ to zero. Then for every natural
-number $n$, the meta-automatic sequence $\mathcal{M}_2$ and the Thue–Morse sequence $t$ satisfy
-$\mathcal{M}_2(n) = t(q(n))$. Moreover, writing the base-$4$ digits of $n$ as
-$d_k = \lfloor n / 4^k \rfloor \bmod 4 = 2 j_k + i_k$ with $i_k, j_k \in \{0, 1\}$, we have
-$q(n) = \sum_{k=0}^{n} d'_k 4^k$, where $d'_k = d_k$ if $k \equiv 0 \pmod 3$, $d'_k = 2 j_k$ if
-$k \equiv 1 \pmod 3$, and $d'_k = i_k$ if $k \equiv 2 \pmod 3$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 26 (`jis-2026-26.4.1-thm-26`). -/
-public theorem_wanted metaAutomaticTwo_eq_thueMorse_mask (q : ℕ → ℕ)
-    (hq : ∀ m, q m = ∑ i ∈ (Finset.range (m + 1)).filter (fun i => i % 3 ≠ 2),
-      m / 2 ^ i % 2 * 2 ^ i) (n : ℕ) :
-    metaAutomaticTwo n = thueMorse (q n) ∧
-      q n = ∑ k ∈ Finset.range (n + 1),
-        (if k % 3 = 0 then n / 4 ^ k % 4
-          else if k % 3 = 1 then 2 * (n / 4 ^ k % 4 / 2) else n / 4 ^ k % 4 % 2) * 4 ^ k
-
-/-- **First difference of the factor complexity of a binary word.** Let $a$ be an infinite word
-over $\{0, 1\}$, let $p_a$ be its factor complexity, and let $\mathrm{RS}_a(n)$ be the set of
-right-special factors of $a$ of length $n$. Then for every $n \ge 1$,
-$p_a(n+1) = p_a(n) + \#\mathrm{RS}_a(n)$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Lemma 27 (`jis-2026-26.4.1-lem-27`). -/
-public theorem_wanted wordFactorComplexity_succ_eq_add_rightSpecial (a : ℕ → Bool) (n : ℕ)
-    (hn : 1 ≤ n) :
-    wordFactorComplexity a (n + 1) = wordFactorComplexity a n + (rightSpecialFactors a n).ncard
 
 /-- **Right-special factor counts of automatic sequences are regular.** Let $k$ be a natural
 number and $a$ an infinite binary word that is $k$-automatic, and for each $n$ let
@@ -244,16 +135,6 @@ public theorem_wanted rightSpecial_count_regular (k : ℕ) (a : ℕ → Bool)
       ∀ C : ℕ, (∀ n, (rightSpecialFactors a n).ncard ≤ C) →
         IsKAutomaticSequence k (fun n => Fin.ofNat (C + 1) (rightSpecialFactors a n).ncard)
 
-/-- **Factor complexity of the Thue–Morse Quarto word versus Thue–Morse.** Let $\mathcal{Q}$ be
-the Thue–Morse Quarto sequence and $t$ the Thue–Morse sequence, with factor complexities
-$p_{\mathcal{Q}}$ and $p_t$. For every natural number $n$, let $J_n$ be the set of length-$n$
-factors of $\mathcal{Q}$ that are not factors of $t$. Then $p_{\mathcal{Q}}(n) = p_t(n) + |J_n|$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 30 (`jis-2026-26.4.1-prop-30`). -/
-public theorem_wanted thueMorseQuarto_complexity_eq (n : ℕ) :
-    wordFactorComplexity thueMorseQuarto n = wordFactorComplexity thueMorse n +
-      (InfiniteWord.factorSet thueMorseQuarto n \ InfiniteWord.factorSet thueMorse n).ncard
 
 /-- **Factor complexity of the Thue–Morse Quarto word at powers of two.** Let $\mathcal{Q}$ be
 the Thue–Morse Quarto sequence and $t$ the Thue–Morse sequence, with factor complexities
@@ -270,55 +151,6 @@ public theorem_wanted thueMorseQuarto_complexity_two_pow (k : ℕ) (hk : 4 ≤ k
         wordFactorComplexity thueMorse (2 ^ k) + 2 ^ (k - 2) ∧
       (InfiniteWord.factorSet thueMorseQuarto (2 ^ k) \
         InfiniteWord.factorSet thueMorse (2 ^ k)).ncard = 2 ^ (k - 2)
-
-/-- **Factor complexity and right-special factors of the Thue–Morse Quarto word.** Let
-$\mathcal{Q}$ be the Thue–Morse Quarto sequence, $p_{\mathcal{Q}}$ its factor complexity and
-$\mathrm{RS}_{\mathcal{Q}}(n)$ its set of right-special factors of length $n$. Let $n \ge 16$ and
-$k = \lfloor \log_2 n \rfloor$, so that $2^k \le n < 2^{k+1}$. Then
-$p_{\mathcal{Q}}(n) = 13 \cdot 2^{k-2} - 2$ if $n = 2^k$,
-$p_{\mathcal{Q}}(n) = 4n - 3 \cdot 2^{k-2} - 4$ if $2^k < n \le 2^k + 2^{k-1}$,
-$p_{\mathcal{Q}}(n) = 3n + 3 \cdot 2^{k-2} - 3$ if $2^k + 2^{k-1} < n \le 2^k + 3 \cdot 2^{k-2}$,
-and $p_{\mathcal{Q}}(n) = 2n + 5 \cdot 2^{k-1} - 2$ if $2^k + 3 \cdot 2^{k-2} < n$. Moreover
-$\#\mathrm{RS}_{\mathcal{Q}}(n) = p_{\mathcal{Q}}(n+1) - p_{\mathcal{Q}}(n)$, and
-$\#\mathrm{RS}_{\mathcal{Q}}(n)$ equals $4$ if $2^k < n \le 3 \cdot 2^{k-1}$, $3$ if
-$3 \cdot 2^{k-1} < n \le 7 \cdot 2^{k-2}$, and $2$ if $7 \cdot 2^{k-2} < n$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 33 (`jis-2026-26.4.1-prop-33`). -/
-public theorem_wanted thueMorseQuarto_complexity_formula (n : ℕ) (hn : 16 ≤ n) :
-    (n = 2 ^ Nat.log 2 n →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) = 13 * 2 ^ (Nat.log 2 n - 2) - 2) ∧
-      (2 ^ Nat.log 2 n < n ∧ n ≤ 2 ^ Nat.log 2 n + 2 ^ (Nat.log 2 n - 1) →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) =
-          4 * n - 3 * 2 ^ (Nat.log 2 n - 2) - 4) ∧
-      (2 ^ Nat.log 2 n + 2 ^ (Nat.log 2 n - 1) < n ∧
-          n ≤ 2 ^ Nat.log 2 n + 3 * 2 ^ (Nat.log 2 n - 2) →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) =
-          3 * n + 3 * 2 ^ (Nat.log 2 n - 2) - 3) ∧
-      (2 ^ Nat.log 2 n + 3 * 2 ^ (Nat.log 2 n - 2) < n →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) =
-          2 * n + 5 * 2 ^ (Nat.log 2 n - 1) - 2) ∧
-      ((rightSpecialFactors thueMorseQuarto n).ncard : ℤ) =
-        wordFactorComplexity thueMorseQuarto (n + 1) - wordFactorComplexity thueMorseQuarto n ∧
-      (2 ^ Nat.log 2 n < n ∧ n ≤ 3 * 2 ^ (Nat.log 2 n - 1) →
-        (rightSpecialFactors thueMorseQuarto n).ncard = 4) ∧
-      (3 * 2 ^ (Nat.log 2 n - 1) < n ∧ n ≤ 7 * 2 ^ (Nat.log 2 n - 2) →
-        (rightSpecialFactors thueMorseQuarto n).ncard = 3) ∧
-      (7 * 2 ^ (Nat.log 2 n - 2) < n → (rightSpecialFactors thueMorseQuarto n).ncard = 2)
-
-/-- **The meta-automatic sequences have linear factor complexity.** Let $p_{\mathcal{M}_1}$ and
-$p_{\mathcal{M}_2}$ be the factor complexities of the meta-automatic sequences $\mathcal{M}_1$
-and $\mathcal{M}_2$. Then $p_{\mathcal{M}_1}(n) = \Theta(n)$ and $p_{\mathcal{M}_2}(n) = \Theta(n)$
-as $n \to \infty$: for each $i \in \{1, 2\}$ there are real constants $c, C > 0$ with
-$c n \le p_{\mathcal{M}_i}(n) \le C n$ for all sufficiently large $n$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 34 (`jis-2026-26.4.1-prop-34`). -/
-public theorem_wanted metaAutomatic_complexity_isTheta :
-    (fun n : ℕ => (wordFactorComplexity metaAutomaticOne n : ℝ)) =Θ[atTop]
-        (fun n : ℕ => (n : ℝ)) ∧
-      (fun n : ℕ => (wordFactorComplexity metaAutomaticTwo n : ℝ)) =Θ[atTop]
-        (fun n : ℕ => (n : ℝ))
 
 /-- **Factor complexity of $\mathcal{M}_2$ at powers of two.** Let $p(n)$ be the factor
 complexity of the meta-automatic sequence $\mathcal{M}_2$, and let $k \ge 3$. If $3 \mid k$, then

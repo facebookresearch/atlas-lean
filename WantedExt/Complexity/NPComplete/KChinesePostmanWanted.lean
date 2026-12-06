@@ -19,6 +19,7 @@ minimax Chinese postman problem, among the NP-complete routing problems treated 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -54,11 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n`, the edges `(u, v, l)`, the initial vertex `s`, the number `k`
@@ -69,8 +68,9 @@ abbrev KChinesePostmanInstance := ℕ × List (ℕ × ℕ × ℕ) × ℕ × ℕ 
 def mixed (i : KChinesePostmanInstance) : ChinesePostmanMixedGraphsInstance :=
   (i.1, [], i.2.1, i.2.2.2.2)
 
-/-- A cycle through `s`: a walk of undirected steps along edges of the multigraph in which
-consecutive steps meet, the first step starts at `s`, and the last step ends at `s`. -/
+/-- A closed walk from `s`, possibly empty: a list of undirected steps along edges of the
+multigraph in which consecutive steps meet and, if the list is nonempty, the first step starts
+at `s` and the last step ends at `s`. -/
 def IsCycleFrom (i : KChinesePostmanInstance) (w : List Step) : Prop :=
   (∀ st ∈ w, st.1 = false ∧ st.2.1 < i.2.1.length) ∧
     w.IsChain (fun a b => (stepEnds (mixed i) a).2 = (stepEnds (mixed i) b).1) ∧
@@ -82,7 +82,8 @@ and `K` are positive. -/
 def WellFormed (i : KChinesePostmanInstance) : Prop :=
   (∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2.1 < i.1) ∧ i.2.2.1 < i.1 ∧ 0 < i.2.2.2.1 ∧ 0 < i.2.2.2.2
 
-/-- Some `k` cycles through `s`, each of length at most `K`, together traverse every edge. -/
+/-- Some `k` closed walks from `s`, possibly empty, each of length at most `K`, together traverse
+every edge. -/
 def KChinesePostmanFeasible (i : KChinesePostmanInstance) : Prop :=
   ∃ cycles : List (List Step), cycles.length = i.2.2.2.1 ∧
     (∀ w ∈ cycles, IsCycleFrom i w ∧ (w.map (stepLength (mixed i))).sum ≤ i.2.2.2.2) ∧
@@ -97,12 +98,18 @@ noncomputable def kChinesePostmanDec :
   | some i => decide (WellFormed i ∧ KChinesePostmanFeasible i)
   | none => false
 
-/-- **k-CHINESE POSTMAN is NP-complete.** Source: Crescenzi and Kann, MINIMUM K-CHINESE POSTMAN
-PROBLEM; Frederickson, Hecht and Kim (1978). -/
-public theorem_wanted kChinesePostman_npComplete :
-    kChinesePostmanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kChinesePostmanDec
+/-- **k-CHINESE POSTMAN belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted kChinesePostman_mem_NP :
+    kChinesePostmanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to k-CHINESE POSTMAN.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM K-CHINESE POSTMAN PROBLEM;
+Frederickson, Hecht and Kim (1978). -/
+public theorem_wanted satDec_polyManyOneRed_kChinesePostman :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kChinesePostmanDec
 
 end MetaMathlibExt.Complexity.NPComplete.KChinesePostman

@@ -1,4 +1,5 @@
 # Selective sweeps
+- [Kim–Nielsen $\omega$ statistic for the LD signature of a selective sweep](kim-nielsen-omega-statistic.md)
 
 ## The deterministic logistic sweep
 
@@ -10,6 +11,7 @@
 - [Positivity of the sweep duration](sweep-duration-pos.md)
 - [Duration of a complete deterministic sweep](sweep-duration-full.md)
 - [Probability that a neutral lineage stays linked during a deterministic sweep](hitchhiking-deterministic-escape-probability.md)
+- [Reduction of neutral heterozygosity by a selective sweep](hitchhiking-approximation.md)
 
 ## Extended haplotype homozygosity under a star-shaped sweep genealogy
 
@@ -24,3 +26,14 @@
 - [iHS as the log ratio of genealogy ages](ihs-eq-log-div.md)
 - [iHS is negative exactly when the derived allele is younger](ihs-neg-iff.md)
 - [EHH after a complete sweep](sweep-ehh-sweep-duration-full.md)
+- [Frequency-binned standardized integrated haplotype score](frequency-binned-standardized-ihs.md)
+- [Integrated EHH of an empirical haplotype sample to a homozygosity cutoff](integrated-ehh-to-a-homozygosity-cutoff.md)
+- [Maynard Smith–Haigh hitchhiking recursion and the final neutral frequency](maynard-smith-haigh-exact-hitchhiking-recursion.md)
+- [Logarithmic approximation of hitchhiking at a tightly linked neutral locus](maynard-smith-haigh-log-approximation.md)
+- [Coalescence rate from recurrent selective sweeps](coalescence-rate-from-recurrent-selective-sweeps.md)
+- [H12 and H2/H1 haplotype homozygosity statistics for hard and soft sweeps](h12-and-h2-h1-haplotype-homozygosity-statistics.md)
+- [Neutral diversity under background selection and recurrent sweeps](neutral-diversity-under-background-selection-and-recurrent-sweeps.md)
+- [Equilibrium neutral diversity under recurrent selective sweeps](recurrent-hitchhiking-equilibrium-diversity.md)
+- [Recurrent hitchhiking and the protein divergence of a gene](recurrent-hitchhiking-reduction-of-neutral-diversity.md)
+- [Spatially normalized feature vector for soft and hard sweep classification](spatially-normalized-feature-vector-for-soft-and-hard-sweep-classification.md)
+- [Genealogies under selection](genealogies-under-selection/README.md)

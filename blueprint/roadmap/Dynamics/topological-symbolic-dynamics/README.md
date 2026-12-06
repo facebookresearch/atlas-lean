@@ -9,5 +9,7 @@ Topological dynamics studies continuous maps of topological spaces through orbit
 - [Conjugacy of aperiodic parts of shifts](conjugacy-of-aperiodic-parts-of-shifts/README.md)
 - [Preperiodic points and grand orbits](preperiodic-points-and-grand-orbits/README.md)
 - [Topological entropy](topological-entropy/README.md)
+- [Topological pressure](topological-pressure/README.md)
 - [Topological multiple recurrence](topological-multiple-recurrence/README.md)
 - [Realizable span of a nondegenerate binary recurrence](binaryrec-realizable-subspace-dim.md)
+- [Decision problems for subshifts of finite type](decision-problems-for-subshifts-of-finite-type/README.md)

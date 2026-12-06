@@ -32,7 +32,8 @@ in Mathematics 2100, Springer 2013), Open problem 11.7, PDF p. 86. UnsolvedMath 
 
 'Expander' and 'with high probability' only make sense for sequences: the graphs are `(b,
 d)`-expanders (maximum degree at most `d`, every set `S` of at most half of the vertices has at
-least `b |S|` edges leaving it; the definition of Krivelevich-Lubetzky-Sudakov) with fixed `b > 0`,
+least `b |S|` edges leaving it; the definition of Krivelevich-Lubetzky-Sudakov, who require maximum
+degree exactly `d`, here at most `d`) with fixed `b > 0`,
 `d`, and `|V(G_k)| → ∞`. Percolation is bond percolation (MathlibExt `gbernoulliLaw`, `gcluster`);
 the diameter of the cluster is measured inside the cluster, and a giant component is a cluster with
 at least `c |V(G_k)|` vertices for a fixed `c > 0`. The cluster-diameter hypothesis is written
@@ -43,7 +44,8 @@ open Filter Topology MathlibExt.Probability.ProductBondPercolation
 
 /-- A finite graph is a `(b, d)`-expander (Krivelevich-Lubetzky-Sudakov) when every vertex has
 degree at most `d` and every set `S` of at most half of the vertices has at least `b |S|` edges
-leaving it (the edges from `S` to its complement are counted once each, from their end in `S`). -/
+leaving it (the edges from `S` to its complement are counted once each, from their end in `S`).
+Krivelevich, Lubetzky and Sudakov require maximum degree exactly `d`; here it is at most `d`. -/
 def IsExpander {V : Type*} [Fintype V] [DecidableEq V] (b : ℝ) (d : ℕ) (G : SimpleGraph V)
     [DecidableRel G.Adj] : Prop :=
   (∀ x : V, G.degree x ≤ d) ∧

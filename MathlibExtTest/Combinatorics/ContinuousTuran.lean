@@ -46,6 +46,25 @@ example (P : Set (ℝ × ℝ)) {m : ℝ} (hm : m ≤ 0) : opx m P = 0 := by
 
 end MetaMathlibExt.opx_mono_left
 
+namespace MetaMathlibExt.opx_mono_of_containsPattern
+
+-- A larger pattern is harder to avoid: a subpattern has the smaller continuous Turán number.
+example (n : ℝ) {P Q : Set (ℝ × ℝ)} (hPQ : P ⊆ Q) : opx n P ≤ opx n Q :=
+  opx_mono_of_containsPattern n
+    ⟨id, id, fun _ _ _ _ _ => le_rfl, fun _ _ _ _ _ => le_rfl, fun _ hp => hPQ hp⟩
+
+-- Stretching a pattern by a factor of two can only increase its continuous Turán number.
+example (n : ℝ) (P : Set (ℝ × ℝ)) : opx n P ≤ opx n ((fun p => (2 : ℝ) • p) '' P) := by
+  refine opx_mono_of_containsPattern n ⟨fun x => 2 * x, fun y => 2 * y, ?_, ?_, ?_⟩
+  · intro p _ q _ hlt
+    linarith
+  · intro p _ q _ hlt
+    linarith
+  · intro p hp
+    exact ⟨p, hp, by ext <;> simp⟩
+
+end MetaMathlibExt.opx_mono_of_containsPattern
+
 namespace MetaMathlibExt.osat_singleton_and_opx_singleton
 
 -- The point can lie outside the square.
@@ -84,27 +103,30 @@ private theorem opxD_interval {r : ℝ} (hr : 0 ≤ r) (hr4 : r < 4) :
   have hU : IsOpen U := isOpen_set_pi finite_univ fun _ _ => isOpen_Ioo
   have hUr : U ⊆ Icc (0 : Fin 1 → ℝ) (fun _ => r) := fun x hx =>
     ⟨fun i => (hx i (mem_univ i)).1.le, fun i => (hx i (mem_univ i)).2.le⟩
-  unfold opxD
-  apply IsGreatest.csSup_eq
-  constructor
-  · refine ⟨U, ⟨hU, hUr, ?_⟩, ?_⟩
-    · rintro ⟨f, hgap, himg⟩
-      have h := hgap 0 (fun _ => 4) (by simp) 0 (by simp) (by norm_num)
-      have hlo := (hUr (himg 0 (by simp))).1 0
-      have hhi := (hUr (himg (fun _ => 4) (by simp))).2 0
-      change 4 - 0 ≤ f 0 4 - f 0 0 at h
-      change 0 ≤ f 0 0 at hlo
-      change f 0 4 ≤ r at hhi
-      linarith
-    · simpa [U] using
-        (Real.volume_pi_Ioo_toReal (a := fun _ : Fin 1 => 0) (b := fun _ => r) (fun _ => hr))
-  · rintro _ ⟨S, ⟨_, hS, _⟩, rfl⟩
-    calc
-      _ ≤ volume.real (Icc (0 : Fin 1 → ℝ) (fun _ => r)) :=
-        measureReal_mono hS isCompact_Icc.measure_ne_top
+  apply le_antisymm
+  · apply (opxD_le_iff hr).2
+    intro S _ hS _
+    calc volume.real S ≤ volume.real (Icc (0 : Fin 1 → ℝ) (fun _ => r)) :=
+          measureReal_mono hS isCompact_Icc.measure_ne_top
       _ = r := by
         simpa [Measure.real] using
           (Real.volume_Icc_pi_toReal (a := (0 : Fin 1 → ℝ)) (b := fun _ => r) (fun _ => hr))
+  · have hvol : volume.real U = r := by
+      simpa [U, Measure.real] using
+        (Real.volume_pi_Ioo_toReal (a := fun _ : Fin 1 => 0) (b := fun _ => r) (fun _ => hr))
+    nth_rw 1 [← hvol]
+    apply volumeReal_le_opxD hU hUr
+    intro h
+    obtain ⟨f, hgap, himg⟩ := containsPatternD_iff_monotoneOn.mp h
+    have h := hgap 0 (mem_image_of_mem (fun z : Fin 1 → ℝ => z 0) (mem_insert 0 _))
+      (mem_image_of_mem (fun z : Fin 1 → ℝ => z 0) (mem_insert_of_mem _ (mem_singleton _)))
+      (by change (0 : ℝ) ≤ 4; norm_num)
+    have hlo := (hUr (himg (mem_insert 0 _))).1 0
+    have hhi := (hUr (himg (mem_insert_of_mem _ (mem_singleton (fun _ => 4))))).2 0
+    change f 0 0 - 0 ≤ f 0 4 - 4 at h
+    change 0 ≤ f 0 0 at hlo
+    change f 0 4 ≤ r at hhi
+    linarith
 
 -- The increment equals ε here, so the strict upper bound would fail in dimension one.
 example : opxD 1 3 {0, fun _ => 4} = opxD 1 2 {0, fun _ => 4} + 1 := by
@@ -113,14 +135,31 @@ example : opxD 1 3 {0, fun _ => 4} = opxD 1 2 {0, fun _ => 4} + 1 := by
 
 end MetaMathlibExt.opxD_add_lt
 
+namespace MetaMathlibExt.opxD_continuousOn
+
+-- Independent continuity check: below the gap, the one-dimensional number is the side length.
+example : ContinuousOn (fun n => opxD 1 n {0, fun _ => 4}) (Ioo 0 4) :=
+  continuous_id.continuousOn.congr fun _ hn => opxD_add_lt.opxD_interval hn.1.le hn.2
+
+-- The empty pattern is constant zero, including in dimension zero.
+example : ContinuousOn (fun n => opxD 0 n ∅) (Ioi 0) := by
+  simp only [opxD_empty]
+  exact continuousOn_const
+
+example (P : Set (Fin 3 → ℝ)) : ContinuousOn (fun n => opxD 3 n P) (Ioi 0) :=
+  opxD_continuousOn P
+
+end MetaMathlibExt.opxD_continuousOn
+
 namespace MetaMathlibExt.opxD_mono_of_containsPatternD
 
 -- Doubling the gap from four to eight preserves the lower bound from the open interval (0, 2).
 example : 2 ≤ opxD 1 2 {0, fun _ => 8} := by
   refine (opxD_add_lt.opxD_interval (r := 2) (by norm_num) (by norm_num)).ge.trans ?_
   apply opxD_mono_of_containsPatternD
+  apply containsPatternD_iff_monotoneOn.mpr
   refine ⟨fun _ x => 2 * x, ?_, ?_⟩
-  · intro i p hp q hq hlt
+  · intro i x _ y _ hxy
     linarith
   · rintro p (rfl | rfl)
     · left

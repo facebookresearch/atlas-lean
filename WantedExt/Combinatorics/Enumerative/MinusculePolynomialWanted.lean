@@ -16,7 +16,10 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import MathlibExt.Algebra.Polynomial.RealRooted
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomial
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialClosedForm
+public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialLogConcavity
 public import MathlibExt.LinearAlgebra.Matrix.NonnegativeMinors
+public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialGamma
+public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialMinusculePolynomialAIsRealRooted
 
 /-!
 # Minuscule polynomials of type A
@@ -31,18 +34,6 @@ namespace MetaMathlibExt
 open Polynomial Filter Topology
 
 @[expose] public section
-
-/-- **Real-rootedness of the minuscule polynomials.** For every natural number $n$, the type-A
-minuscule polynomial $N_n$, viewed as a complex polynomial, is real-rooted: every element of its
-multiset of roots is real.
-
-The paper states this for positive $n$; for $n \le 1$ the polynomial $N_n$ is $0$, whose multiset
-of roots is taken to be empty.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Theorem 5 (first part). -/
-public theorem_wanted minusculePolynomialA_isRealRooted (n : ℕ) :
-    ((minusculePolynomialA n).map (algebraMap ℚ ℂ)).IsRealRooted
 
 /-- **Interlacing of consecutive minuscule polynomials.** Let $n \ge 2$. There are nonzero real
 numbers $c, d$ and real numbers $r_0 \le \dots \le r_{n-1}$ and $s_0 \le \dots \le s_{n-2}$ such
@@ -63,30 +54,6 @@ public theorem_wanted minusculePolynomialA_interlaces_succ (n : ℕ) (hn : 2 ≤
       ∀ (j : ℕ) (hj : j + 1 < n),
         r ⟨j, by omega⟩ ≤ s ⟨j, by omega⟩ ∧ s ⟨j, by omega⟩ ≤ r ⟨j + 1, hj⟩
 
-/-- **Log-concavity of the coefficients of the minuscule polynomials.** Let $N_{n,k}$ be the
-coefficient of $x^k$ in the type-A minuscule polynomial $N_n(x)$. For all natural numbers $n$
-and $k$, $N_{n,k-1} N_{n,k+1} \le N_{n,k}^2$, where for $k = 0$ the index $k - 1$ is read as $0$.
-
-The cases outside $n \ge 1$, $1 \le k \le n - 1$ hold because the coefficients involved vanish.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Corollary 7. -/
-public theorem_wanted minusculePolynomialA_coeff_logConcave (n k : ℕ) :
-    (minusculePolynomialA n).coeff (k - 1) * (minusculePolynomialA n).coeff (k + 1) ≤
-      (minusculePolynomialA n).coeff k ^ 2
-
-/-- **Gamma-positivity of the minuscule polynomials.** For every natural number $n$ there are
-non-negative integers $\gamma_{n,0}, \dots, \gamma_{n,\lfloor n/2 \rfloor}$ such that the type-A
-minuscule polynomial $N_n$ satisfies
-$N_n(x) = \sum_{k=0}^{\lfloor n/2 \rfloor} \gamma_{n,k}\, x^k (1 + x)^{n-2k}$.
-
-For $n = 0$ this holds with every $\gamma_{0,k} = 0$, since $N_0 = 0$.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Corollary 8. -/
-public theorem_wanted minusculePolynomialA_gamma_positive (n : ℕ) :
-    ∃ γ : ℕ → ℕ, minusculePolynomialA n =
-      ∑ k ∈ Finset.range (n / 2 + 1), C (γ k : ℚ) * X ^ k * (1 + X) ^ (n - 2 * k)
 
 /-- **Bourn–Erickson formula for the minuscule polynomials at one.** For every integer $n \ge 1$,
 the type-A minuscule polynomial $N_n$ satisfies $N_n(1) = (n - 1)\, 2^{2n-3}$.
@@ -142,18 +109,6 @@ public theorem_wanted minusculePolynomialA_asymptotically_normal (x : ℝ) :
             (k : ℝ) ≤ n / 2 + x * √(((n : ℝ) ^ 2 - n - 2) / (8 * ((n : ℝ) - 1)))),
           ((minusculePolynomialA n).coeff k : ℝ)) / (((minusculePolynomialA n).eval 1 : ℚ) : ℝ))
       atTop (𝓝 (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x))
-
-/-- **$x$-log-concavity of the minuscule polynomials.** Let $N_n$ denote the type-A minuscule
-polynomial. For all natural numbers $n$ and $k$, the coefficient of $x^k$ in
-$N_n(x)^2 - N_{n+1}(x) N_{n-1}(x)$ is non-negative, where $N_{n-1}$ is read as $N_0$ when $n = 0$.
-
-For $n \le 1$ the polynomial is $0$ since $N_0 = N_1 = 0$.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Theorem 14. -/
-public theorem_wanted minusculePolynomialA_x_logConcave (n k : ℕ) :
-    0 ≤ (minusculePolynomialA n ^ 2 -
-      minusculePolynomialA (n + 1) * minusculePolynomialA (n - 1)).coeff k
 
 /-- **Total positivity of the coefficient matrix of the minuscule polynomials.** Let $N_{n,k}$
 be the coefficient of $x^k$ in the type-A minuscule polynomial $N_n(x)$. The infinite real matrix

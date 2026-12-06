@@ -73,6 +73,16 @@ private theorem orthogonalComplement_invariant {T : H →L[𝕜] H} (hT : IsSelf
   rw [hsym u v] at h0'
   exact h0'
 
+omit [CompleteSpace H] in
+/-- If the subspace `S` admits an orthogonal projection and is invariant under `T`, then the
+compression `S.starProjection ∘L T ∘L S.starProjection` agrees with `T` at every `x ∈ S`. -/
+private theorem compression_apply_of_mem {S : Submodule 𝕜 H} [S.HasOrthogonalProjection]
+    {T : H →L[𝕜] H} (hS : ∀ x ∈ S, T x ∈ S) {x : H} (hx : x ∈ S) :
+    (S.starProjection ∘L T ∘L S.starProjection) x = T x := by
+  simp only [ContinuousLinearMap.comp_apply]
+  rw [Submodule.starProjection_eq_self_iff.mpr hx,
+    Submodule.starProjection_eq_self_iff.mpr (hS x hx)]
+
 private theorem exists_next_eigenvector_of_invariant_max {S : Submodule 𝕜 H}
     [S.HasOrthogonalProjection] {T : H →L[𝕜] H} (hT : IsSelfAdjoint T)
     (hc : IsCompactOperator (T : H → H)) (hS : ∀ x ∈ S, T x ∈ S)
@@ -88,16 +98,12 @@ private theorem exists_next_eigenvector_of_invariant_max {S : Submodule 𝕜 H}
     exact hT₁ (norm_eq_zero.mp hnorm)
   refine ⟨r, v, hv_norm, hvS, hv_eig, hr0, ?_⟩
   intro x hxS hx1
-  have hT₁x : (S.starProjection ∘L T ∘L S.starProjection) x = T x := by
-    simp only [ContinuousLinearMap.comp_apply]
-    rw [Submodule.starProjection_eq_self_iff.mpr hxS,
-      Submodule.starProjection_eq_self_iff.mpr (hS x hxS)]
   have hle :=
     (S.starProjection ∘L T ∘L S.starProjection).rayleighQuotient_le_norm x
   have hRQ : (S.starProjection ∘L T ∘L S.starProjection).rayleighQuotient x
       = RCLike.re ⟪T x, x⟫_𝕜 := by
     show (S.starProjection ∘L T ∘L S.starProjection).reApplyInnerSelf x / ‖x‖ ^ 2 = _
-    rw [ContinuousLinearMap.reApplyInnerSelf_apply, hT₁x, hx1]
+    rw [ContinuousLinearMap.reApplyInnerSelf_apply, compression_apply_of_mem hS hxS, hx1]
     simp
   have hnorm_inner : ‖⟪T x, x⟫_𝕜‖ = |RCLike.re ⟪T x, x⟫_𝕜| := by
     have hsym := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hT
@@ -162,7 +168,6 @@ private theorem stepProps_update_self {T : H →L[𝕜] H} {pad : Bool}
     apply h4 x hx1
     intro j hj
     simpa only [Function.update_of_ne (ne_of_lt hj)] using hxorth j hj
-
   · intro h0 x hxorth
     rw [Function.update_self] at h0
     apply h5 h0 x
@@ -185,7 +190,30 @@ private theorem mem_orthogonal_span_range {ι : Type*} {u : ι → H} {x : H} :
     | add y z _ _ hy hz => rw [inner_add_right, hy, hz, add_zero]
     | smul a y _ hy => rw [inner_smul_right, hy, mul_zero]
 
-set_option linter.style.haveILetI false in
+/-- Let `T` be a compact self-adjoint operator on a Hilbert space over `𝕜`, and let `u` be a
+family of vectors with `T (u i) = s i • u i` for every `i`. If `T x ≠ 0` for some `x`
+orthogonal to every `u i`, then `T` has a unit eigenvector `v` orthogonal to every `u i` with
+a nonzero real eigenvalue `r`, and `‖⟪T y, y⟫‖ ≤ |r|` for every unit vector `y` orthogonal
+to every `u i`. -/
+private theorem exists_next_eigenvector_orthogonal_span {T : H →L[𝕜] H}
+    (hT : IsSelfAdjoint T) (hc : IsCompactOperator (T : H → H)) {ι : Type*} {u : ι → H}
+    {s : ι → 𝕜} (hu : ∀ i, T (u i) = s i • u i) {x : H}
+    (hx : x ∈ (Submodule.span 𝕜 (Set.range u))ᗮ) (hTx : T x ≠ 0) :
+    ∃ r : ℝ, ∃ v : H, ‖v‖ = 1 ∧ v ∈ (Submodule.span 𝕜 (Set.range u))ᗮ ∧
+      T v = (r : 𝕜) • v ∧ r ≠ 0 ∧
+      (∀ y ∈ (Submodule.span 𝕜 (Set.range u))ᗮ, ‖y‖ = 1 → ‖⟪T y, y⟫_𝕜‖ ≤ |r|) := by
+  let K : Submodule 𝕜 H := Submodule.span 𝕜 (Set.range u)
+  have hKinv : ∀ y ∈ K, T y ∈ K := by
+    intro y hy
+    refine (Submodule.image_span_subset (T : H →ₗ[𝕜] H) (Set.range u) K).2 ?_ ⟨y, hy, rfl⟩
+    rintro _ ⟨i, rfl⟩
+    rw [ContinuousLinearMap.coe_coe, hu i]
+    exact Submodule.smul_mem K _ (Submodule.subset_span ⟨i, rfl⟩)
+  have hSinv := orthogonalComplement_invariant hT hKinv
+  refine exists_next_eigenvector_of_invariant_max hT hc hSinv fun h0 => hTx ?_
+  rw [← compression_apply_of_mem hSinv hx, h0]
+  simp
+
 private theorem exists_next_pair {T : H →L[𝕜] H} {pad : Bool}
     (hT : IsSelfAdjoint T) (hc : IsCompactOperator (T : H → H))
     (hpad : pad = true → ¬ FiniteDimensional 𝕜 H)
@@ -194,32 +222,13 @@ private theorem exists_next_pair {T : H →L[𝕜] H} {pad : Bool}
   classical
   let u : Fin n → H := fun i => (f i.1).2
   let K : Submodule 𝕜 H := Submodule.span 𝕜 (Set.range u)
-  have hKinv : ∀ y ∈ K, T y ∈ K := by
-    intro y hy
-    induction hy using Submodule.span_induction with
-    | mem z hz =>
-        obtain ⟨i, rfl⟩ := hz
-        rw [(hf i.1 i.2).2.1]
-        exact Submodule.smul_mem K _ (Submodule.subset_span ⟨i, rfl⟩)
-    | zero => simp
-    | add y z _ _ hy hz => rw [map_add]; exact add_mem hy hz
-    | smul a y _ hy => rw [map_smul]; exact Submodule.smul_mem K _ hy
-  have hSinv := orthogonalComplement_invariant hT hKinv
   have hxS : ∀ x : H, (∀ j < n, ⟪x, (f j).2⟫_𝕜 = 0) → x ∈ Kᗮ := by
     intro x hx
     exact mem_orthogonal_span_range.mpr (fun i => hx i.1 i.2)
   by_cases hne : ∃ x ∈ Kᗮ, T x ≠ 0
-  · have hcomp : Kᗮ.starProjection ∘L T ∘L Kᗮ.starProjection ≠ 0 := by
-      intro h0
-      obtain ⟨x, hx, hTx⟩ := hne
-      have h : (Kᗮ.starProjection ∘L T ∘L Kᗮ.starProjection) x = 0 := by
-        rw [h0]; simp
-      simp only [ContinuousLinearMap.comp_apply] at h
-      rw [Submodule.starProjection_eq_self_iff.mpr hx,
-        Submodule.starProjection_eq_self_iff.mpr (hSinv x hx)] at h
-      exact hTx h
+  · obtain ⟨x, hx, hTx⟩ := hne
     obtain ⟨r, v, hv1, hvS, hvT, hr0, hmax⟩ :=
-      exists_next_eigenvector_of_invariant_max hT hc hSinv hcomp
+      exists_next_eigenvector_orthogonal_span hT hc (fun i => (hf i.1 i.2).2.1) hx hTx
     refine ⟨(r, v), fun _ => hv1, hvT, ?_, ?_, ?_⟩
     · intro j hj
       exact mem_orthogonal_span_range.mp hvS ⟨j, hj⟩
@@ -242,13 +251,12 @@ private theorem exists_next_pair {T : H →L[𝕜] H} {pad : Bool}
             rw [Submodule.orthogonal_orthogonal_eq_closure] at h2
             rw [h2]
             simp
-          rw [← (Submodule.closed_of_finiteDimensional K).submodule_topologicalClosure_eq]
+          rw [← (Submodule.isClosed_of_finiteDimensional K).submodule_topologicalClosure_eq]
           exact h1
         have hfinH : FiniteDimensional 𝕜 H := by
           have h2 : FiniteDimensional 𝕜 ↥(⊤ : Submodule 𝕜 H) := by
             rw [← hKtop]; exact hKfin
-          haveI := h2
-          exact LinearEquiv.finiteDimensional Submodule.topEquiv
+          exact (Module.Finite.equiv_iff Submodule.topEquiv).mp h2
         exact hpad hp hfinH
       obtain ⟨w, hwS, hwne⟩ := (Submodule.ne_bot_iff _).mp hS_ne
       let v : H := ((‖w‖⁻¹ : ℝ) : 𝕜) • w
@@ -494,31 +502,10 @@ private theorem vanishes_on_common_orthogonal {T : H →L[𝕜] H} {pad : Bool}
     (hT : IsSelfAdjoint T) (hc : IsCompactOperator (T : H → H))
     (hpad : pad = true → ¬ FiniteDimensional 𝕜 H)
     (x : H) (hx : ∀ n, ⟪x, eigVec T pad n⟫_𝕜 = 0) : T x = 0 := by
-  classical
   by_contra hTx
-  let K : Submodule 𝕜 H := Submodule.span 𝕜 (Set.range (eigVec T pad))
-  have hKinv : ∀ y ∈ K, T y ∈ K := by
-    intro y hy
-    induction hy using Submodule.span_induction with
-    | mem z hz =>
-        obtain ⟨n, rfl⟩ := hz
-        rw [(stepProps_eig hT hc hpad n).2.1]
-        exact Submodule.smul_mem K _ (Submodule.subset_span ⟨n, rfl⟩)
-    | zero => simp
-    | add y z _ _ hy hz => rw [map_add]; exact add_mem hy hz
-    | smul a y _ hy => rw [map_smul]; exact Submodule.smul_mem K _ hy
-  have hSinv := orthogonalComplement_invariant hT hKinv
-  have hxS : x ∈ Kᗮ := mem_orthogonal_span_range.mpr hx
-  have hcomp : Kᗮ.starProjection ∘L T ∘L Kᗮ.starProjection ≠ 0 := by
-    intro h0
-    have h : (Kᗮ.starProjection ∘L T ∘L Kᗮ.starProjection) x = 0 := by
-      rw [h0]; simp
-    simp only [ContinuousLinearMap.comp_apply] at h
-    rw [Submodule.starProjection_eq_self_iff.mpr hxS,
-      Submodule.starProjection_eq_self_iff.mpr (hSinv x hxS)] at h
-    exact hTx h
   obtain ⟨r, v, hv1, hvS, hvT, hr0, -⟩ :=
-    exists_next_eigenvector_of_invariant_max hT hc hSinv hcomp
+    exists_next_eigenvector_orthogonal_span hT hc
+      (fun n => (stepProps_eig hT hc hpad n).2.1) (mem_orthogonal_span_range.mpr hx) hTx
   have hvorth : ∀ n, ⟪v, eigVec T pad n⟫_𝕜 = 0 :=
     mem_orthogonal_span_range.mp hvS
   have hray : ‖⟪T v, v⟫_𝕜‖ = |r| := by

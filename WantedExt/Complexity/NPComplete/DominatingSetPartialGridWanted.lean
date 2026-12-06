@@ -24,13 +24,14 @@ grid), problem Domination: NP-complete (on grid graphs, Clark, Colbourn and John
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
-public import WantedExt.Complexity.NPComplete.DominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 
@@ -47,7 +48,7 @@ QUESTION: is there a dominating set of size `K` or less for `G`, i.e. a subset `
 `|V'| ≤ K` such that every vertex of `V - V'` is adjacent to a vertex of `V'`?
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.DominatingSetWanted` ([GT2]: a simple graph on `Fin n` given by
+`CSLibExt.Complexity.NPComplete.DominatingSetDefs` ([GT2]: a simple graph on `Fin n` given by
 an edge list, and the bound `K`). The restriction adds `0 < K ≤ |V|` ([GT2]'s instance class)
 and that the graph is a partial grid: Mathlib's `SimpleGraph.IsContained` (an injective
 homomorphism, i.e. a copy as a subgraph that need not be induced) into the infinite grid
@@ -63,11 +64,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed DOMINATING SET instance with `0 < K ≤ |V|`
@@ -85,12 +84,18 @@ noncomputable def dominatingSetPartialGridDec :
   | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET on partial grid graphs is NP-complete.** Source: Clark, Colbourn and
-Johnson (1990); de Berg et al. (2020); ISGCI (`gc_440`); Garey and Johnson (1979), [GT2]. -/
-public theorem_wanted dominatingSetPartialGrid_npComplete :
-    dominatingSetPartialGridDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetPartialGridDec
+/-- **DOMINATING SET on partial grid graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetPartialGrid_mem_NP :
+    dominatingSetPartialGridDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to DOMINATING SET on partial grid graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Clark, Colbourn and Johnson (1990); de Berg et al. (2020);
+ISGCI (`gc_440`); Garey and Johnson (1979), [GT2]. -/
+public theorem_wanted sat3Dec_polyManyOneRed_dominatingSetPartialGrid :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec dominatingSetPartialGridDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetPartialGrid

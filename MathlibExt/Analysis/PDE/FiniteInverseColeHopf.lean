@@ -115,7 +115,7 @@ theorem initialInverseNormalization_hasDerivAt_finite {u : ℝ → ℝ → ℝ} 
     field_simp
     ring
 
-/-- Actual time differentiation at positive times; no derivative at zero is used. -/
+/-- Time differentiation of the inverse profile at interior times `0 < t < T`. -/
 theorem initialInverseProfile_hasDerivAt_t_finite {u : ℝ → ℝ → ℝ} {ν t T : ℝ}
     (hc : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (Ioo 0 T ×ˢ univ)) (ht : t ∈ Ioo 0 T)
