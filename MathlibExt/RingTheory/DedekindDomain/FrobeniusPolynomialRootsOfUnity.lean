@@ -84,6 +84,14 @@ matrices of finite order factors over roots of unity.** Let `R` be a Dedekind do
 maps `r ℓ : R → 𝔽_ℓ`. Suppose that for every `ℓ ∈ L`, `P` reduces modulo `r ℓ` to `det (1 - M T)`
 for some `M ∈ M₂(𝔽_ℓ)` with `M ^ m = 1`. Then `P = (1 - α T)(1 - β T)` with `α, β ∈ s`.
 
+In §8.5 Deligne and Serre apply this finite-set argument to the Hecke polynomial
+`1 - a_p T + ε(p) T²` at a prime `p ∤ N`. Let `A` bound the orders of the images `G_ℓ` of the
+representations modulo `ℓ` (Lemme 8.4), and enlarge `K` to contain the `n`-th roots of unity
+for `n ≤ A`. For every `ℓ ∈ L` other than `p`, the polynomial is congruent modulo `λ_ℓ` to an
+element of the finite set `Y` of the `(1 - αT)(1 - βT)`, where `α, β` are roots of unity of
+order at most `A`; by 8.2 its reduction is `det (1 - F_{ρ_ℓ,p} T)` for `p ∤ Nℓ`. Since `Y` is
+finite, the polynomial lies in `Y`. The theorem here allows any `m > 0` and any `P`.
+
 `Polynomial.exists_roots_of_unity_of_forall_charpolyRev_mem` is the case `m = A!`, with `M` an
 element of a subgroup of `GL₂(𝔽_ℓ)` of order at most `A`.
 
