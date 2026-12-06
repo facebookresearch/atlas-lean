@@ -12,7 +12,9 @@ $$\iint |h(\tau)|\, \|x(t - \tau)\|\, e^{-\sigma t}\, d\tau\, dt = \int_0^\infty
 
 by Tonelli's theorem and the substitution $u = t - \tau$. So $e^{-st} h(\tau) x(t - \tau)$ is integrable on the triangle; by Fubini's theorem, integrating first in $\tau$ gives $\mathcal{L}(h * x)(s)$ (in particular $h * x$ is defined for almost every $t$ and its transform converges), and integrating first in $t$ gives $\int_0^\infty h(\tau) e^{-s\tau} \int_0^\infty e^{-su} x(u)\, du\, d\tau = \mathcal{L}h(s)\, \mathcal{L}x(s)$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md): convergence of $\mathcal{L}h$ and $\mathcal{L}x$ for $\operatorname{Re} s > \sigma_0$
 

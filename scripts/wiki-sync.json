@@ -79849,6 +79849,8 @@
 "MathlibExt.Analysis.LPBarrier.positiveFeasible": "065308083a383b5b",
 "MathlibExt.Analysis.LagrangeLebesgueSubintervalErdosProblem1153Wanted.lebesgueFunctionLowerBoundOnSubintervals": "2417ab8d15370a1c",
 "MathlibExt.Analysis.LagrangeLebesgueSubintervalErdosProblem1153Wanted.lebesgueFunctionLowerBoundOnSubintervals_holds": "f61b47c69dfff2d7",
+"MathlibExt.Analysis.LaplaceConvolutionWanted.hasLaplace_posConvolution": "d0a065bdf9779934",
+"MathlibExt.Analysis.LaplaceConvolutionWanted.matrixMulVec": "ed2ab0a2b7a06060",
 "MathlibExt.Analysis.LemniscateAreaLowerBoundErdosProblem116Wanted.lemniscateAreaLogLowerBound": "9cd81c679246a4f0",
 "MathlibExt.Analysis.LemniscateAreaLowerBoundErdosProblem116Wanted.lemniscateAreaLogLowerBound_holds": "e3763a5388bfc652",
 "MathlibExt.Analysis.LemniscateAreaLowerBoundErdosProblem116Wanted.lemniscateAreaPolynomialLowerBound": "7c03a0f067b1dda6",
