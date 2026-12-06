@@ -14,15 +14,15 @@ with $\rho = \sum_k P(k)\rho_k$.
 
 $$\lambda_c = \frac{\langle k \rangle}{\langle k^2 \psi(k) \rangle - \alpha\,\langle k\, \psi(k) \rangle}.$$
 
-In particular $\lambda_c$ does not depend on the global awareness $\beta$, is increasing in the local awareness $\alpha$, and for $\alpha = 0$, $\psi \equiv 1$ reduces to the classical threshold $\lambda_c = \langle k\rangle / \langle k^2 \rangle$.
+In particular $\lambda_c$ does not depend on the global awareness $\beta$, is strictly increasing in the local awareness $\alpha$ on $\{\alpha \in [0,1] : \alpha\langle k\psi(k)\rangle < \langle k^2\psi(k)\rangle\}$, and for $\alpha = 0$, $\psi \equiv 1$ reduces to the classical threshold $\lambda_c = \langle k\rangle / \langle k^2 \rangle$.
 
 ## Proof depends on
 
-- [Determinant of a rank-one perturbation of a diagonal matrix](rank-one-perturbation-of-a-diagonal-determinant.md)
+- [Matrix determinant lemma without invertibility](../../../../../LinearAlgebra/determinants-and-matrix-identities/matrix-determinant-lemma/det-add-vec-mul-vec.md)
 
 ## Expansion
 
-The binomial number $s$ of infected neighbours of a degree-$k$ node has $\mathbb E[s] = k\Theta$ and $\mathbb E[s^2] = k^2\Theta^2 + k\Theta(1-\Theta)$, which gives the drift above. Dropping terms of order two in $\rho_k$ leaves $\dot\rho_k = -\rho_k + \lambda(k - \alpha)\psi(k)\Theta$; its Jacobian is $J_0 = -I + \sigma l^\top$ with $\sigma_k = \lambda(k-\alpha)\psi(k)$ and $l_k = kP(k)/\langle k\rangle$. By the lemma with $\upsilon_k = -1-\mu$,
+The binomial number $s$ of infected neighbours of a degree-$k$ node has $\mathbb E[s] = k\Theta$ and $\mathbb E[s^2] = k^2\Theta^2 + k\Theta(1-\Theta)$, which gives the drift above. Dropping terms of order two in $\rho_k$ leaves $\dot\rho_k = -\rho_k + \lambda(k - \alpha)\psi(k)\Theta$; its Jacobian is $J_0 = -I + \sigma l^\top$ with $\sigma_k = \lambda(k-\alpha)\psi(k)$ and $l_k = kP(k)/\langle k\rangle$. The matrix determinant lemma $\det(A + uv^\top) = \det A + v^\top \operatorname{adj}(A)\, u$, for a diagonal matrix $A = \operatorname{diag}(\upsilon)$, whose adjugate is $\operatorname{diag}\big(\prod_{m \ne i} \upsilon_m\big)$, gives $\det(\operatorname{diag}(\upsilon) + \sigma l^\top) = \prod_i \upsilon_i + \sum_i \sigma_i l_i \prod_{m \ne i} \upsilon_m$. With $\upsilon_k = -1-\mu$,
 
 $$\det(J_0 - \mu I) = (-1-\mu)^{n-1}\Big(-1-\mu+\sum_k \sigma_k l_k\Big),$$
 
