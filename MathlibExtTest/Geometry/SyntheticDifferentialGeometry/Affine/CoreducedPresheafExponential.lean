@@ -74,23 +74,60 @@ private def observe : (r.obj B).obj →ₐ[ℝ] ℝ := (CommAlgCat.reductionLift
 private def readEvaluation (a : ℝ) : ℝ :=
   observe (((ihom.ev X).app X).app V (argument a, compareExp.hom.app V newElement)).down
 
-private theorem readEvaluation_eq (a : ℝ) : readEvaluation a = a ^ 2 + 5 := by
+example :
+    (CartesianMonoidalCategory.prodComparisonIso E sections K).hom ≫
+      uncurry (A := X) (X := X) compareExp.hom = E.map ((ihom.ev sections).app sections) := by
   let pc := CartesianMonoidalCategory.prodComparisonIso E sections K
-  have hs : pc.hom ≫ uncurry (A := X) (X := X) compareExp.hom =
-      E.map ((ihom.ev sections).app sections) := by
-    have he := extendReducedExponentialIso_uncurry.{0} sections sections
-    exact (congrArg (pc.hom ≫ ·) he).trans
-      (pc.hom_inv_id_assoc (E.map ((ihom.ev sections).app sections)))
-  have h := congrArg (fun m : E.obj (sections ⊗ K) ⟶ X ↦
-    (m.app V (argument a, newElement)).down) hs
-  have h' : (((ihom.ev X).app X).app V (argument a, compareExp.hom.app V newElement)).down =
-      (qB a) ^ 2 + qB 5 := h
-  unfold readEvaluation
-  rw [h', map_add, map_pow]
+  have he := extendReducedExponentialIso_uncurry.{0} sections sections
+  exact (congrArg (pc.hom ≫ ·) he).trans
+    (pc.hom_inv_id_assoc (E.map ((ihom.ev sections).app sections)))
+
+/-- Scalar observation of the reindexed section using only the reduced exponential. -/
+private def readReducedEvaluation (a : ℝ) : ℝ :=
+  observe (((ihom.ev sections).app sections).app Vr (argument a, newElement)).down
+
+private theorem readReducedEvaluation_eq (a : ℝ) : readReducedEvaluation a = a ^ 2 + 5 := by
+  change observe ((qB a) ^ 2 + qB 5) = a ^ 2 + 5
+  rw [map_add, map_pow]
   rfl
 
+example : readReducedEvaluation 2 = 9 ∧ readReducedEvaluation 3 = 14 := by
+  rw [readReducedEvaluation_eq, readReducedEvaluation_eq]
+  norm_num
+
+private abbrev productNatIso := CartesianMonoidalCategory.prodComparisonNatIso E sections
+
+private theorem productComparisonInverse (W : Locusᵒᵖ)
+    (x : (X ⊗ E.obj K).obj W) : (productNatIso.inv.app K).app W x = x := by
+  have hf : productNatIso.hom.app K = 𝟙 (X ⊗ E.obj K) := by
+    change CartesianMonoidalCategory.prodComparison E sections K = 𝟙 _
+    apply CartesianMonoidalCategory.hom_ext
+    · exact (CartesianMonoidalCategory.prodComparison_fst E sections K).trans
+        (Category.id_comp _).symm
+    · exact (CartesianMonoidalCategory.prodComparison_snd E sections K).trans
+        (Category.id_comp _).symm
+  let forward : (X ⊗ E.obj K) ⟶ (X ⊗ E.obj K) := productNatIso.hom.app K
+  let backward : (X ⊗ E.obj K) ⟶ (X ⊗ E.obj K) := productNatIso.inv.app K
+  have hf' : forward = 𝟙 _ := hf
+  have hi : forward ≫ backward = 𝟙 _ := productNatIso.hom_inv_id_app K
+  rw [hf', Category.id_comp] at hi
+  exact congrArg (fun m : (X ⊗ E.obj K) ⟶ (X ⊗ E.obj K) ↦ m.app W x) hi
+
+private theorem readAmbientEvaluation_eq (a : ℝ) : readEvaluation a = a ^ 2 + 5 := by
+  -- The native comparison is a mate: the ambient unit pairs the argument with the
+  -- reindexed section, and the reduced counit evaluates after the product identification.
+  unfold readEvaluation
+  change observe ((E.map ((ihom.ev sections).app sections)).app V
+    ((productNatIso.inv.app K).app V (argument a, newElement))).down = a ^ 2 + 5
+  have hi := productComparisonInverse V (argument a, newElement)
+  have hval : observe ((qB a) ^ 2 + qB 5) = a ^ 2 + 5 := by
+    rw [map_add, map_pow]
+    rfl
+  exact (congrArg (fun t : (E.obj (sections ⊗ K)).obj V ↦
+    observe (((E.map ((ihom.ev sections).app sections)).app V) t).down) hi).trans hval
+
 example : readEvaluation 2 = 9 ∧ readEvaluation 3 = 14 := by
-  rw [readEvaluation_eq, readEvaluation_eq]
+  rw [readAmbientEvaluation_eq, readAmbientEvaluation_eq]
   norm_num
 
 example : ((ihom X).obj X).map arrow (compareExp.hom.app U (squarePlus parameter)) =
