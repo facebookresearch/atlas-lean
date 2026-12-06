@@ -7,11 +7,13 @@ m(f)=\frac1{|G|}\sum_{x\in G}f(x).
 $$
 
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Left-invariant mean on a group](left-invariant-mean.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Left-invariant mean on a group](left-invariant-mean.md)
 
