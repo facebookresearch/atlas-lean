@@ -20922,6 +20922,7 @@
 "Cslib.Algorithms.Lean.Geometry.MonotonePolygons.project": "e05b4a24ee2a062d",
 "Cslib.Algorithms.Lean.Geometry.MonotonePolygons.project_vertical": "d17d52200f54b101",
 "Cslib.Algorithms.Lean.Geometry.MonotonePolygons.vertical": "c10d89dc212af474",
+"Cslib.Algorithms.Lean.Geometry.PointLineDuality.duality_involutive": "31e5e767bee6da19",
 "Cslib.Algorithms.Lean.Geometry.PolygonTriangulation.IsBoundarySide": "e5cf2cfb39146967",
 "Cslib.Algorithms.Lean.Geometry.PolygonTriangulation.IsDiagonal": "8a0cc0c3f54853c2",
 "Cslib.Algorithms.Lean.Geometry.PolygonTriangulation.IsDiagonal.card_eq_two": "bea164057532e232",
