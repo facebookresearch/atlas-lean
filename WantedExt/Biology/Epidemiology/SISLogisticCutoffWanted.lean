@@ -80,9 +80,9 @@ noncomputable def worstTV (N : ℕ) (lam mu eps t : ℝ) (π : Fin (N + 1) → �
   ⨆ (x : Fin (N + 1)), tvDist (fun y => ctmcTransition (sisRateMatrix N lam mu eps) t x y) π
 
 /-- **Cutoff for the logistic SIS epidemic with self-infection.** He, Luczak and Ross
-(Theorem 1.2): with fixed `λ, μ, ε > 0`, each chain is irreducible with stationary law
-`π_N`, and the chains `(X_N)` exhibit cutoff at `t_N = (1/2J) log N` with a window of
-constant size: for some constant `w > 0`, `lim_{s→∞} liminf_N ρ_N(t_N - sw) = 1` and
+(Theorem 1.2): with fixed `λ, μ, ε > 0`, the chains `(X_N)` have stationary laws `π_N` for
+which they exhibit cutoff at `t_N = (1/2J) log N` with a window of constant size: for some
+constant `w > 0`, `lim_{s→∞} liminf_N ρ_N(t_N - sw) = 1` and
 `lim_{s→∞} limsup_N ρ_N(t_N + sw) = 0`.
 (`hQ` records that each `sisRateMatrix` is a rate matrix, which holds since the rates are
 nonnegative.)
