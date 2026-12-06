@@ -13,7 +13,8 @@ public import MathlibExt.Analysis.SpecialFunctions.ArtanhBounds
 /-! Tests for the `tanh`/`artanh` bounds: `tanh' 0 = 1` and `tanh' (artanh (1/2)) = 3/4`;
 `|tanh x| ≤ |x|` at a negative point; the cubic lower bound at `x = 1`; oddness and the series
 bounds of `artanh` at `1/2`, which give `13/12 ≤ log 3 ≤ 4/3`; the bounds for
-`artanh x / x` at `x = -1/2`; and smoothness of `tanh`. -/
+`artanh x / x` at `x = -1/2`; smoothness of `tanh`; the half-argument formula at `log 3`; and
+the strict upper bound for `artanh` at `1/2`. -/
 
 @[expose] public section
 
@@ -93,7 +94,7 @@ example : Filter.Tendsto (fun x => artanh x / x) (nhdsWithin 0 {0}ᶜ) (nhds 1) 
     Filter.Tendsto artanh (nhdsWithin 1 (Iio 1)) Filter.atTop :=
   ⟨tendsto_artanh_div_self, tendsto_artanh_nhdsLT_one⟩
 
-/-- `tanh 0 = 0`, and at `x = log 3` half the argument gives
+/-- At `x = log 3`, the half-argument formula gives
 `tanh (log 3 / 2) = (1 - 1/3) / (1 + 1/3) = 1/2`. -/
 example : tanh (Real.log 3 / 2) = 1 / 2 := by
   rw [tanh_half_eq, Real.exp_neg, Real.exp_log (by norm_num)]

@@ -16,8 +16,7 @@ open Finset Domains.Biology.PopulationGenetics.UnequalRecombinationCopyNumber
 
 namespace DomainsTest.Biology.PopulationGenetics.UnequalRecombinationCopyNumber
 
-/-- Two chromosomes with two copies each give one, two or three copies with probabilities
-`1/4`, `1/2` and `1/4`. -/
+/-- `T(·; 2, 2)` is `1/4`, `1/2` and `1/4` at one, two and three copies, and `0` at four. -/
 example : trapezoid 2 2 1 = 1 / 4 ∧ trapezoid 2 2 2 = 1 / 2 ∧ trapezoid 2 2 3 = 1 / 4 ∧
     trapezoid 2 2 4 = 0 := by
   have h1 : #{b ∈ Icc 1 2 ×ˢ Icc 1 2 | b.1 + b.2 - 1 = 1} = 1 := by decide
@@ -37,7 +36,7 @@ example (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (t : ℕ) :
   funext y
   split_ifs with h <;> simp [h]
 
-/-- The kernel `statDist 1` is fixed by the recursion with recombination probability `1 / 2`. -/
+/-- `statDist 1` is fixed by `step (1 / 2)`. -/
 example : step (1 / 2) (statDist 1) = statDist 1 := by
   obtain ⟨-, -, h3, -⟩ := neutral_copyNumber_distribution
   exact (h3 1 one_pos).2.2.2.1 (1 / 2)
@@ -49,8 +48,8 @@ example : ∃ a : ℝ, 0 < a ∧ (Real.tanh (a / 2))⁻¹ = 2 ∧ 1 < a ∧ a < 
   obtain ⟨hlo, hhi⟩ := h5 a 2 ha haE
   exact ⟨a, ha, haE, by linarith, by norm_num at hhi; linarith⟩
 
-/-- A diploid individual has at least two copies, and two copies exactly when both chromosomes
-carry one. -/
+/-- The diploid law vanishes at one copy, and at two copies it is `statDist a 1 · statDist a 1`.
+-/
 example (a : ℝ) : ∑ q ∈ antidiagonal 1, statDist a q.1 * statDist a q.2 = 0 ∧
     ∑ q ∈ antidiagonal 2, statDist a q.1 * statDist a q.2 = statDist a 1 * statDist a 1 := by
   obtain ⟨-, -, -, -, -, h6⟩ := neutral_copyNumber_distribution
