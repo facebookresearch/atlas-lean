@@ -152,6 +152,56 @@ example : ∃ D : Sieve singleton, D ∈ site singleton ∧
     site ringSheaf φ secondCycle cycle same_class
   exact ⟨D.pullback k, hD k⟩
 
+-- At the retained point, an actual returned boundary witness has value `1`. Applying the
+-- degree-one map and then the target boundary gives the respective values `2` and `4`.
+example : ∃ (D : Sieve singleton) (W : Opens space) (i : W ⟶ singleton),
+    D ∈ site singleton ∧ D i ∧
+    ∃ (hp : (0 : Fin 2) ∈ (W : Set space)) (b : integers.val.obj (op W)),
+      K.toCycles.val.app (op W) b = K.cycles.val.map (i ≫ k).op (secondCycle - cycle) ∧
+      b ⟨(0 : Fin 2), hp⟩ = 1 ∧
+      (φ.τ₁.val.app (op W) b) ⟨(0 : Fin 2), hp⟩ = 2 ∧
+      (K.iCycles.val.app (op W) (K.toCycles.val.app (op W) (φ.τ₁.val.app (op W) b)))
+        ⟨(0 : Fin 2), hp⟩ = 4 := by
+  obtain ⟨D, _, hD⟩ := ModuleObj.internalHomologyπ_map_restrict_local_boundary_difference
+    site ringSheaf φ secondCycle cycle same_class
+  obtain ⟨hcover, hrep⟩ := hD k
+  let a : space := (0 : Fin 2)
+  obtain ⟨W, i, hi, hW⟩ :=
+    (Opens.mem_grothendieckTopology space).mp hcover a (show a ∈ singleton from rfl)
+  obtain ⟨b, hb, _⟩ := hrep i hi
+  let p : W := ⟨a, hW⟩
+  have hdiff : secondCycle - cycle = K.toCycles.val.app whole zAtTop := by
+    exact add_sub_cancel_left _ _
+  have hboundary (U : (Opens space)ᵒᵖ) (w : integers.val.obj U) :
+      K.iCycles.val.app U (K.toCycles.val.app U w) = K.f.val.app U w :=
+    congrArg (fun f : integers ⟶ integers ↦ f.val.app U w) K.toCycles_i
+  have hrestriction : K.iCycles.val.app (op W)
+      (K.cycles.val.map (i ≫ k).op (secondCycle - cycle)) =
+      integers.val.map (i ≫ k).op
+        (K.iCycles.val.app whole (K.toCycles.val.app whole zAtTop)) := by
+    rw [hdiff, PresheafOfModules.naturality_apply]
+  have hsource : K.f.val.app (op W) b =
+      integers.val.map (i ≫ k).op (K.f.val.app whole zAtTop) :=
+    (hboundary (op W) b).symm.trans
+      ((congrArg (fun s : K.cycles.val.obj (op W) ↦ K.iCycles.val.app (op W) s) hb).trans
+        (hrestriction.trans
+          (congrArg (fun w : integers.val.obj whole ↦ integers.val.map (i ≫ k).op w)
+            (hboundary whole zAtTop))))
+  have hv := congrArg (fun t : integers.val.obj (op W) ↦ t p) hsource
+  change b p + b p = (1 : ℤ) + 1 at hv
+  have h₁ : b p = 1 := by omega
+  have hfirst : φ.τ₁ = twice := by simp [φ]
+  have h₂ : (φ.τ₁.val.app (op W) b) p = 2 := by
+    rw [hfirst]
+    change b p + b p = 2
+    omega
+  have h₄ : (K.iCycles.val.app (op W) (K.toCycles.val.app (op W) (φ.τ₁.val.app (op W) b))) p =
+      4 := by
+    rw [hboundary (op W) (φ.τ₁.val.app (op W) b)]
+    change (φ.τ₁.val.app (op W) b) p + (φ.τ₁.val.app (op W) b) p = 4
+    omega
+  exact ⟨D.pullback k, W, i, hcover, hi, hW, b, hb, h₁, h₂, h₄⟩
+
 #print axioms ModuleObj.internalHomologyπ_map_restrict_local_cycles
 #print axioms ModuleObj.internalHomologyπ_map_restrict_local_boundary_difference
 
