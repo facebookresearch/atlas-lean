@@ -1,5 +1,5 @@
 # Output
 
-The time-domain LTI response, including the initial-condition response
-and the input convolution. For admissible inputs and `0 ≤ t ≤ τ`, the
-integrand is continuous on `[0, t]` and hence interval integrable.
+The time-domain LTI response
+`y(t) = C(θ) e^{t A(θ)} x₀(θ) + ∫₀ᵗ C(θ) e^{(t - r) A(θ)} B(θ) u(r) dr`, the initial-condition
+response plus the input convolution.

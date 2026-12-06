@@ -1,5 +1,4 @@
 # Admissible Input
 
-Admissible inputs are all inputs continuous on the observation interval.
-This sufficiently diverse class contains zero and every constant input,
-including each independent input-channel excitation.
+Admissible inputs on the observation interval `[0, τ]`: the inputs `u : ℝ → ℝᵐ` continuous on
+`[0, τ]`.
