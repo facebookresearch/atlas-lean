@@ -12,11 +12,13 @@ Opening the angles of a convex arm, while keeping its links rigid, moves its end
 
 The proof is an induction on $n$ (Pak, §22.5) whose base case $n = 3$ is the spherical law of cosines: with two sides of a spherical triangle fixed, the third side increases strictly with the included angle.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. Convex spherical polygons, spherical distances and interior angles are the notions of the statement.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Spherical law of cosines, general form](../spherical-law-of-cosines/spherical-law-of-cosines-general.md): the case $n = 3$.
 

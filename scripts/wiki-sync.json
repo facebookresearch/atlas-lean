@@ -95603,6 +95603,8 @@
 "MathlibExt.Geometry.CATZeroSpaceShared.IsGeodesicSpace": "0f98821065c8d0cc",
 "MathlibExt.Geometry.CartanHadamardConjectureWanted.conjecture": "da304fcd7c71911c",
 "MathlibExt.Geometry.CartanHadamardConjectureWanted.conjecture_holds": "9e2be1d94623b47c",
+"MathlibExt.Geometry.CauchyArmLemmaSphereWanted.IsConvexSphericalPolygon": "04fe93d584c54bfe",
+"MathlibExt.Geometry.CauchyArmLemmaSphereWanted.cauchy_arm_lemma_sphere": "7ad65e7cf3eb2ea8",
 "MathlibExt.Geometry.CenteredSimplex.centeredSimplex": "01f9eb91d7c3d70b",
 "MathlibExt.Geometry.CenteredSimplex.centeredSimplex_zero": "59df3fea69b82ba9",
 "MathlibExt.Geometry.CenteredSimplex.convex_centeredSimplex": "029dda8745450e13",
