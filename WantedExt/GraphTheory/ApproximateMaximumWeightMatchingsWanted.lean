@@ -1,0 +1,70 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Matching.EndpointDeletion
+public import Mathlib.Basic.NNReal.Basic
+
+@[expose] public section
+
+namespace MathlibExt.Combinatorics.Matching
+
+open scoped NNReal
+
+/-- Total weight of a subgraph, counting each undirected edge once. -/
+noncomputable def matchingWeight {V : Type*} [Finite V] {G : SimpleGraph V}
+    (w : G.edgeSet → ℝ≥0) (M : G.Subgraph) : ℝ≥0 := by
+  classical
+  letI : Finite (Sym2 V) := Quot.finite _
+  letI := Fintype.ofFinite M.edgeSet
+  exact ∑ e : M.edgeSet, w ⟨e.val, M.edgeSet_subset e.property⟩
+
+/-- A `(1 - ε)`-approximate maximum weight matching, with `0 < ε < 1`.
+Comparison with every matching is equivalent to comparison with the maximum
+matching weight because the graph is finite. -/
+def IsApproximateMaximumWeightMatching {V : Type*} [Finite V] {G : SimpleGraph V}
+    (w : G.edgeSet → ℝ≥0) (ε : ℝ) (M : G.Subgraph) : Prop :=
+  M.IsMatching ∧ 0 < ε ∧ ε < 1 ∧
+    ∀ M' : G.Subgraph, M'.IsMatching →
+      (1 - ε) * (matchingWeight w M' : ℝ) ≤ (matchingWeight w M : ℝ)
+
+/-- A `(1 + ε)`-approximate maximum matching in the unweighted convention. -/
+def IsApproximateMaximumMatching {V : Type*} [Finite V] {G : SimpleGraph V}
+    (ε : ℝ) (M : G.Subgraph) : Prop :=
+  M.IsMatching ∧ 0 < ε ∧ ε < 1 ∧
+    (matchingNum G : ℝ) ≤ (1 + ε) * (M.edgeSet.ncard : ℝ)
+
+/-- **Bounded integer weights and exactness of sufficiently accurate approximations.**
+For a finite simple graph with `n` vertices and integer edge weights in `{0, …, N}`,
+every matching has weight at most `n * N / 2`, hence so does the optimum.
+A `(1 - ε)`-approximate maximum weight matching is optimal if `ε < 2 / (n * N)`.
+The approximation predicate includes `0 < ε < 1`. If `n * N = 0`, all matching
+weights are zero; the bound still applies, and the strict reciprocal condition
+has no solutions under Lean's total division convention.
+The definitions above also record the unweighted convention `(1 + ε) * |M| ≥ ν(G)`.
+
+Sources: R. Duan and S. Pettie, "Linear-Time Approximation for Maximum Weight
+Matching", Journal of the ACM 61 (2014); R. Duan, S. Pettie and H.-H. Su,
+"Scaling Algorithms for Weighted Matching in General Graphs", ACM Transactions
+on Algorithms 14 (2018), https://arxiv.org/abs/1411.1919.
+-/
+public theorem_wanted integer_weight_approximation_is_optimal {V : Type*} [Finite V]
+    (G : SimpleGraph V) (w : G.edgeSet → ℕ) (N : ℕ) (hw : ∀ e, w e ≤ N) :
+    (∀ M : G.Subgraph, M.IsMatching →
+      (matchingWeight (fun e => (w e : ℝ≥0)) M : ℝ) ≤
+        (Nat.card V : ℝ) * (N : ℝ) / 2) ∧
+    (∀ (ε : ℝ) (M : G.Subgraph),
+      IsApproximateMaximumWeightMatching (fun e => (w e : ℝ≥0)) ε M →
+      ε < 2 / ((Nat.card V : ℝ) * (N : ℝ)) →
+      ∀ M' : G.Subgraph, M'.IsMatching →
+        matchingWeight (fun e => (w e : ℝ≥0)) M' ≤
+          matchingWeight (fun e => (w e : ℝ≥0)) M)
+
+end MathlibExt.Combinatorics.Matching
