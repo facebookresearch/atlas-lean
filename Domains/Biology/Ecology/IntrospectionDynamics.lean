@@ -37,9 +37,10 @@ the unconditional strategies `U = {p ∈ M : p_CC = p_CD = p_DC = p_DD}`, with `
 
 The payoff of player `i` in the state `(p₁, p₂)` is Press and Dyson's ratio
 `π_i = D(p₁, p₂, Π_i) / D(p₁, p₂, 1)` of determinants, with `Π₁ = (b - c, -c, b, 0)` and
-`Π₂ = (b - c, b, -c, 0)`, read as `0` where `D(p₁, p₂, 1) = 0`. When the outcome chain
-`M(p₁, p₂)` on `CC, CD, DC, DD` is primitive, the ratio equals `v · Π_i` for its unique
-stationary distribution `v` (`payoff_eq_dotProduct_of_isPrimitive`).
+`Π₂ = (b - c, b, -c, 0)`, read as `0` where `D(p₁, p₂, 1) = 0`. For strategies
+`p₁, p₂ ∈ [0, 1]⁴` whose outcome chain `M(p₁, p₂)` on `CC, CD, DC, DD` is primitive, the ratio
+equals `v · Π_i` for its unique stationary distribution `v`
+(`payoff_eq_dotProduct_of_isPrimitive`).
 
 Introspection dynamics (`introspectionDynamics`) is a Markov kernel on pairs `(p₁, p₂)` of
 vectors of `ℝ⁴` (`isMarkovKernel_introspectionDynamics`): at each step one of the two players,
@@ -183,13 +184,17 @@ where
   Source: Schmid, Hilbe, Chatterjee and Nowak (2022), Results, Eq. (5). -/
   switchProbability (β Δ : ℝ) : ℝ := Real.sigmoid (β * Δ)
   /-- **Updated state.** For the state `x = (p₁, p₂)` and the proposal `(i, p')`, the state
-  with `pᵢ` replaced by `p'`. -/
+  with `pᵢ` replaced by `p'`.
+
+  Source: Schmid, Hilbe, Chatterjee and Nowak (2022), Results, Eq. (5). -/
   update (x : (Fin 4 → ℝ) × (Fin 4 → ℝ)) (y : Fin 2 × (Fin 4 → ℝ)) :
       (Fin 4 → ℝ) × (Fin 4 → ℝ) :=
     if y.1 = 0 then (y.2, x.2) else (x.1, y.2)
   /-- **Acceptance.** From the state `x` and the proposal `y = (i, p')`, the law
   `ϱ δ_{update x y} + (1 - ϱ) δ_x`, with `ϱ` the switching probability for player `i`'s payoff
-  gain `payoff b c i (update x y) - payoff b c i x`. -/
+  gain `payoff b c i (update x y) - payoff b c i x`.
+
+  Source: Schmid, Hilbe, Chatterjee and Nowak (2022), Results, Eq. (5). -/
   acceptance (b c β : ℝ) :
       Kernel (((Fin 4 → ℝ) × (Fin 4 → ℝ)) × (Fin 2 × (Fin 4 → ℝ)))
         ((Fin 4 → ℝ) × (Fin 4 → ℝ)) :=
@@ -272,6 +277,18 @@ private theorem measurable_reactiveEmbedding :
 private theorem measurable_diagonal : Measurable fun x : ℝ => (fun _ => x : Fin 4 → ℝ) :=
   measurable_pi_iff.2 fun _ => measurable_id
 
+private theorem measurableSet_memorySpace (k : Fin 3) :
+    MeasurableSet (introspectionDynamics.memorySpace k) := by
+  fin_cases k
+  · exact measurableSet_isStrategy
+  · exact measurableSet_isStrategy.inter ((measurableSet_eq_fun (measurable_pi_apply 0)
+      (measurable_pi_apply 2)).inter (measurableSet_eq_fun (measurable_pi_apply 1)
+      (measurable_pi_apply 3)))
+  · exact measurableSet_isStrategy.inter ((measurableSet_eq_fun (measurable_pi_apply 0)
+      (measurable_pi_apply 1)).inter ((measurableSet_eq_fun (measurable_pi_apply 1)
+      (measurable_pi_apply 2)).inter (measurableSet_eq_fun (measurable_pi_apply 2)
+      (measurable_pi_apply 3))))
+
 /-- **Uniform proposals.** For each memory space `k`, `uniform k` is a probability measure,
 and it is carried by `memorySpace k`: the complement has measure `0`. Here `memorySpace k` is
 `M = [0, 1]⁴`, `R = {p ∈ M : p_CC = p_DC, p_CD = p_DD}` or
@@ -295,9 +312,7 @@ theorem uniform_memorySpace (k : Fin 3) :
       ((Measure.pi fun _ : Fin 2 => (volume : Measure ℝ).restrict (Set.Icc 0 1)).map
         fun y => ![y 0, y 1, y 0, y 1]) {p : Fin 4 → ℝ | IsStrategy p ∧ IsReactive p}ᶜ = 0
     have hS : MeasurableSet {p : Fin 4 → ℝ | IsStrategy p ∧ IsReactive p} :=
-      measurableSet_isStrategy.inter ((measurableSet_eq_fun (measurable_pi_apply 0)
-        (measurable_pi_apply 2)).inter (measurableSet_eq_fun (measurable_pi_apply 1)
-        (measurable_pi_apply 3)))
+      measurableSet_memorySpace 1
     refine ⟨inferInstance, ?_⟩
     rw [Measure.map_apply measurable_reactiveEmbedding hS.compl]
     refine measure_mono_null (fun y hy => ?_) (pi_unit_compl (n := 2))
@@ -311,10 +326,7 @@ theorem uniform_memorySpace (k : Fin 3) :
       (((volume : Measure ℝ).restrict (Set.Icc 0 1)).map fun x => (fun _ => x : Fin 4 → ℝ))
         {p : Fin 4 → ℝ | IsStrategy p ∧ p 0 = p 1 ∧ p 1 = p 2 ∧ p 2 = p 3}ᶜ = 0
     have hS : MeasurableSet {p : Fin 4 → ℝ | IsStrategy p ∧ p 0 = p 1 ∧ p 1 = p 2 ∧ p 2 = p 3} :=
-      measurableSet_isStrategy.inter ((measurableSet_eq_fun (measurable_pi_apply 0)
-        (measurable_pi_apply 1)).inter ((measurableSet_eq_fun (measurable_pi_apply 1)
-        (measurable_pi_apply 2)).inter (measurableSet_eq_fun (measurable_pi_apply 2)
-        (measurable_pi_apply 3))))
+      measurableSet_memorySpace 2
     refine ⟨inferInstance, ?_⟩
     rw [Measure.map_apply measurable_diagonal hS.compl]
     have h0 : ((volume : Measure ℝ).restrict (Set.Icc 0 1)) (Set.Icc 0 1)ᶜ = 0 := by
@@ -477,18 +489,6 @@ theorem isMarkovKernel_introspectionDynamics (b c β : ℝ) (S : Fin 2 → Fin 3
   have := isMarkovKernel_acceptance b c β
   unfold introspectionDynamics
   infer_instance
-
-private theorem measurableSet_memorySpace (k : Fin 3) :
-    MeasurableSet (introspectionDynamics.memorySpace k) := by
-  fin_cases k
-  · exact measurableSet_isStrategy
-  · exact measurableSet_isStrategy.inter ((measurableSet_eq_fun (measurable_pi_apply 0)
-      (measurable_pi_apply 2)).inter (measurableSet_eq_fun (measurable_pi_apply 1)
-      (measurable_pi_apply 3)))
-  · exact measurableSet_isStrategy.inter ((measurableSet_eq_fun (measurable_pi_apply 0)
-      (measurable_pi_apply 1)).inter ((measurableSet_eq_fun (measurable_pi_apply 1)
-      (measurable_pi_apply 2)).inter (measurableSet_eq_fun (measurable_pi_apply 2)
-      (measurable_pi_apply 3))))
 
 /- Proposals outside the proposing player's memory space have probability zero. -/
 private theorem proposal_bad (S : Fin 2 → Fin 3) :
