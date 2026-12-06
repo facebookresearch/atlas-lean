@@ -2,6 +2,14 @@
 
 Estimating a policy's value and learning a good policy from a fixed batch of data, without further interaction: importance sampling and doubly robust evaluation, minimax estimation with density ratios and value functions, coverage coefficients and the information-theoretic barriers they explain, fitted Q-iteration, and pessimistic policy optimization.
 
+- [Trajectory](trajectory-2.md)
+- [Is Trajectory Law](is-trajectory-law.md)
+- [Discounted Return](discounted-return.md)
+- [Action Ratio](action-ratio.md)
+- [Cumulative Ratio](cumulative-ratio.md)
+- [Sample Mean](sample-mean.md)
+- [Average Ratio](average-ratio.md)
+- [Importance Sampling Estimates](importance-sampling-estimates-2.md)
 - [Importance-sampling estimators for off-policy evaluation](importance-sampling-estimators-for-off-policy.md)
 - [Sequential doubly robust estimator](sequential-doubly-robust-estimator.md)
 - [Unbiasedness and variance of the sequential doubly robust estimator](doubly-robust-estimator-is-unbiased.md)
