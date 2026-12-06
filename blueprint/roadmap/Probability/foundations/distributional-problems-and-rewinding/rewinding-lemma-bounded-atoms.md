@@ -12,11 +12,13 @@ For a uniform challenge among $N$ values ($\kappa = 1/N$) this is $\varepsilon^2
 
 Fix $s$ and let $q(t) \in [0,1]$ be the second stage's success probability on challenge $t$, so the conditional one-run success is $e_s = \sum_t C(s)(t)q(t)$. The conditional two-run success with distinct challenges is $e_s^2 - \sum_t C(s)(t)^2 q(t)^2 \ge e_s^2 - \kappa e_s$, using $q^2 \le q$. Averaging over $s$ and Jensen's inequality $\mathbb{E}[e_s^2] \ge \varepsilon^2$ give the bound, and solving the quadratic gives $\varepsilon \le \kappa + \sqrt\delta$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The rewinding lemma](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/the-rewinding-lemma.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The rewinding lemma](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/the-rewinding-lemma.md)
 
