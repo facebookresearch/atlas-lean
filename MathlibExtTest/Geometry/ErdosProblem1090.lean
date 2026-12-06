@@ -16,9 +16,7 @@ import MathlibExt.Geometry.ErdosProblem1090
 The cases `k = 3` and `k = 4` give affine lines whose complete intersections with
 the finite planar set have at least `k` points and are monochromatic.
 
-Source record `FC-ErdosProblem1090`, ported from FormalConjectures
-`ErdosProblems/1090.lean` (`theorem erdos_1090`) and checked against
-erdosproblems.com/1090. T. F. Bloom, Erdos Problem #1090 (accessed 26 Nov 2026),
+Source: T. F. Bloom, Erdos Problem #1090 (accessed 26 Nov 2026),
 https://www.erdosproblems.com/1090.
 -/
 

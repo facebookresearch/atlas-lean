@@ -25,10 +25,9 @@ containing at least `k` points under every two-colouring. Hales–Jewett supplie
 combinatorial line in a finite grid. Two linear functionals project the grid to the
 plane while preserving distinct points and reflecting membership in its lines.
 
-Source record `FC-ErdosProblem1090`, ported from FormalConjectures
-`ErdosProblems/1090.lean` (`theorem erdos_1090`) and checked against
-erdosproblems.com/1090. T. F. Bloom, Erdos Problem #1090 (accessed 26 Nov 2026),
-https://www.erdosproblems.com/1090.
+Source: T. F. Bloom, Erdos Problem #1090 (accessed 26 Nov 2026),
+https://www.erdosproblems.com/1090. The source records Graham–Selfridge for
+`k = 3` and Hunter via Hales–Jewett for the general case.
 -/
 
 @[expose] public section
