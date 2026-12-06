@@ -5,6 +5,7 @@ Multigrid solves the linear systems of discretized elliptic problems in a number
 - [Weighted Jacobi smoothing for the one-dimensional model problem](weighted-jacobi-smoothing-for-the-one-dimensional-model-problem.md)
 - [Two-grid iteration](two-grid-iteration.md)
 - [Galerkin coarse-grid operator for the one-dimensional model problem](galerkin-coarse-grid-operator-for-the-one-dimensional-model-problem.md)
+- [Preconditioning and multigrid V-cycle contraction](preconditioning-and-v-cycle-contraction/README.md)
 
 ## Related topics
 

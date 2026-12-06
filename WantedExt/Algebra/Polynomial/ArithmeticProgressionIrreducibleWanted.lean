@@ -24,6 +24,7 @@ public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryFloorUpper
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionPrimitiveRoot
+public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionIrreducibleArithProgPolyFloorLamPowEq
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionIrreducibleArithProgPolyIrreducible
 
 /-!
@@ -59,22 +60,6 @@ public theorem_wanted arithProgPoly_four_not_mul_quadratics {a d : ℕ} (hd : 0 
       ∑ i ∈ Finset.range 5, C ((a : ℤ) + i * d) * X ^ (4 - i) = g * h
 
 
-
-/-- **Exact floor at a power of the auxiliary root (single exponent).** Let $m \ge 2$, let $a$,
-$d$ be positive integers, and let $p$ be an integer with $1 \le p \le m - 1$ and
-$p(m - p)d^2 < 2a$. If $\lambda > 0$ is a real number with
-$a \lambda^{m+2} + (a - d) \lambda^{m+1} - (a + (m + 1)d) \lambda - (a + md) = 0$, then
-$\lfloor a \lambda^p \rfloor = a + pd - 1$.
-
-Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
-Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Proposition 5
-(`integers-2026-A92-prop-5`). -/
-public theorem_wanted arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
-    (hd : 0 < d) (p : ℕ) (hp1 : 1 ≤ p) (hpm : p ≤ m - 1) (had : p * (m - p) * d ^ 2 < 2 * a)
-    (lam : ℝ) (hlam : 0 < lam)
-    (hG : (a : ℝ) * lam ^ (m + 2) + ((a : ℝ) - d) * lam ^ (m + 1) -
-      ((a : ℝ) + (m + 1) * d) * lam - ((a : ℝ) + m * d) = 0) :
-    ⌊(a : ℝ) * lam ^ p⌋ = (a : ℤ) + p * d - 1
 
 /-- **Exact floors at powers of the auxiliary root (all exponents).** Let $m \ge 2$, let $a$, $d$
 be positive integers with $m^2 d^2 < 8a$, and let $\lambda > 0$ be a real number with
