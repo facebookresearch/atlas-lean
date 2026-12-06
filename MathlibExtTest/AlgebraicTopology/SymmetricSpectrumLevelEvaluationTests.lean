@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.AlgebraicTopology.SymmetricSpectrumLevelEvaluation
+import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
 /-! # Tests for level evaluation and free boundary attachments -/
@@ -30,8 +31,12 @@ example (k : ℕ) : PreservesColimitsOfShape WalkingSpan (SymmetricSpectrum.eval
 private def lvl (b : Bool) : ℕ := if b then 1 else 2
 private def dim (b : Bool) : ℕ := if b then 2 else 1
 
-private abbrev sources : Bool → SymmetricSpectrum := fun b => boundarySource (lvl b) (dim b)
-private abbrev targets : Bool → SymmetricSpectrum := fun b => boundaryTarget (lvl b) (dim b)
+private abbrev sources (b : Bool) : SymmetricSpectrum :=
+  (PointedSSet.addBasepoint ⋙ SymmetricSpectrum.free (lvl b)).obj
+    ((SSet.boundary (dim b) : (Δ[dim b] : SSet.{0}).Subcomplex) : SSet.{0})
+
+private abbrev targets (b : Bool) : SymmetricSpectrum :=
+  (PointedSSet.addBasepoint ⋙ SymmetricSpectrum.free (lvl b)).obj (Δ[dim b] : SSet.{0})
 
 private abbrev batch : (∐ sources) ⟶ ∐ targets :=
   Limits.Sigma.map fun b =>
