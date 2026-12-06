@@ -38,3 +38,8 @@ minimal discriminant they define.
 - [A morphism of Weierstrass models is surjective](surjective-hom.md)
 - [There is at most one morphism between Weierstrass models](subsingleton-hom.md)
 - [The integral structure on invariant differentials at a finite place](span-invariant-differential-variable-cha.md)
+- [Is Closed Immersion special Fibre](is-closed-immersion-special-fibre.md)
+- [Irreducible Space special Fibre](irreducible-space-special-fibre.md)
+- [Is Noetherian special Fibre](is-noetherian-special-fibre.md)
+- [Mem range special Fibre of ne generic Point](mem-range-special-fibre-of-ne-generic-po.md)
+- [F special Fibre ne generic Point](f-special-fibre-ne-generic-point.md)

@@ -144,38 +144,29 @@ private theorem groupDiffBasisNumber_galoisField_le (p t : ℕ) [Fact p.Prime] (
     _ = p ^ (t / 2) + p ^ (t - t / 2) := by
         congr 1 <;> simp [Fintype.card_pi, ZMod.card, Finset.prod_const]
 
+/-- For a real `x > 1` and exponents with `a t + b t = t` for all `t` and `b t → ∞`, the ratio
+`x ^ a t / x ^ t` tends to zero. -/
+private lemma tendsto_pow_div_pow_of_add_eq {x : ℝ} (hx : 1 < x) {a b : ℕ → ℕ}
+    (hab : ∀ t, a t + b t = t) (hb : Tendsto b atTop atTop) :
+    Tendsto (fun t => x ^ a t / x ^ t) atTop (𝓝 0) := by
+  have hx0 : 0 < x := zero_lt_one.trans hx
+  refine Tendsto.congr (fun t => ?_) ((tendsto_pow_atTop_nhds_zero_of_lt_one
+    (inv_nonneg.mpr hx0.le) (inv_lt_one_of_one_lt₀ hx)).comp hb)
+  rw [Function.comp_apply, inv_pow, ← div_mul_cancel_left₀ (pow_ne_zero (a t) hx0.ne') (x ^ b t),
+    ← pow_add, hab t]
+
 /-- The error terms $p^{\lfloor t/2\rfloor}/p^t$ and $p^{\lceil t/2\rceil}/p^t$ both tend to
 zero. -/
 private theorem tendsto_err (p : ℕ) (hp1 : (1 : ℝ) < p) :
     Tendsto (fun t : ℕ => ((p ^ (t / 2) + p ^ (t - t / 2) : ℕ) : ℝ) / (p : ℝ) ^ t)
       atTop (𝓝 0) := by
-  have hp0 : (0:ℝ) < p := zero_lt_one.trans hp1
-  have hbase : Tendsto (fun n : ℕ => ((p:ℝ)⁻¹) ^ n) atTop (𝓝 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (inv_nonneg.mpr hp0.le) (inv_lt_one_of_one_lt₀ hp1)
-  have hlim1 : Tendsto (fun t : ℕ => t / 2) atTop atTop := by
-    rw [tendsto_atTop_atTop]
-    intro M
-    exact ⟨2 * M, fun t ht => by omega⟩
-  have hlim2 : Tendsto (fun t : ℕ => t - t / 2) atTop atTop := by
-    rw [tendsto_atTop_atTop]
-    intro M
-    exact ⟨2 * M, fun t ht => by omega⟩
-  have e1 : Tendsto (fun t : ℕ => (p:ℝ)^(t/2) / (p:ℝ)^t) atTop (𝓝 0) := by
-    refine Tendsto.congr (fun t => ?_) (hbase.comp hlim2)
-    simp only [Function.comp_apply]
-    have hpt : (p:ℝ)^t = (p:ℝ)^(t/2) * (p:ℝ)^(t-t/2) := by
-      rw [← pow_add, Nat.add_sub_of_le (Nat.div_le_self t 2)]
-    have ha : (p:ℝ)^(t/2) ≠ 0 := (pow_pos hp0 _).ne'
-    have hb : (p:ℝ)^(t-t/2) ≠ 0 := (pow_pos hp0 _).ne'
-    rw [hpt, inv_pow, ← one_div, div_eq_div_iff hb (mul_ne_zero ha hb), one_mul]
-  have e2 : Tendsto (fun t : ℕ => (p:ℝ)^(t-t/2) / (p:ℝ)^t) atTop (𝓝 0) := by
-    refine Tendsto.congr (fun t => ?_) (hbase.comp hlim1)
-    simp only [Function.comp_apply]
-    have hpt : (p:ℝ)^t = (p:ℝ)^(t-t/2) * (p:ℝ)^(t/2) := by
-      rw [← pow_add, Nat.sub_add_cancel (Nat.div_le_self t 2)]
-    have ha : (p:ℝ)^(t/2) ≠ 0 := (pow_pos hp0 _).ne'
-    have hb : (p:ℝ)^(t-t/2) ≠ 0 := (pow_pos hp0 _).ne'
-    rw [hpt, inv_pow, ← one_div, div_eq_div_iff ha (mul_ne_zero hb ha), one_mul]
+  have hlim1 : Tendsto (fun t : ℕ => t / 2) atTop atTop := Nat.tendsto_div_const_atTop two_ne_zero
+  have hlim2 : Tendsto (fun t : ℕ => t - t / 2) atTop atTop :=
+    tendsto_atTop_mono (fun t => by omega) hlim1
+  have e1 : Tendsto (fun t : ℕ => (p:ℝ)^(t/2) / (p:ℝ)^t) atTop (𝓝 0) :=
+    tendsto_pow_div_pow_of_add_eq hp1 (fun t => Nat.add_sub_of_le (Nat.div_le_self t 2)) hlim2
+  have e2 : Tendsto (fun t : ℕ => (p:ℝ)^(t-t/2) / (p:ℝ)^t) atTop (𝓝 0) :=
+    tendsto_pow_div_pow_of_add_eq hp1 (fun t => Nat.sub_add_cancel (Nat.div_le_self t 2)) hlim1
   have hadd := e1.add e2
   rw [add_zero] at hadd
   refine Tendsto.congr (fun t => ?_) hadd

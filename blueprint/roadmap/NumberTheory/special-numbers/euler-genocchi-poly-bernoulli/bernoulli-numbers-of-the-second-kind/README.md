@@ -8,6 +8,7 @@
 - [Coefficient identity for the generating function of the Bernoulli numbers of the second kind](sum-antidiagonal-bernoulli-second-power.md)
 - [Recurrence for the Bernoulli numbers of the second kind](bernoulli-second-div-factorial-eq.md)
 - [Asymptotic expansion of the Bernoulli numbers of the second kind](bernoulli-second-kind-asymptotic.md)
+- [Coefficients of powers of the exponential minus one](coeff-exp-sub-one-pow.md)
 - [Bernoulli polynomials in the falling-factorial basis](bernoulli-poly-eq.md)
 - [Bernoulli numbers in terms of Bernoulli numbers of the second kind](bernoulli-eq-neg-sum.md)
 - [Stirling inversion](stirling-inversion-iff.md)
@@ -20,4 +21,5 @@
 - [Shifted Stirling convolution as a Bernoulli number of the second kind](sum-signed-stirling-second-div.md)
 - [Stirling convolution as a sum of Bernoulli numbers of the second kind](sum-signed-stirling-second-div-eq.md)
 - [Weighted alternating sums of Stirling numbers of the second kind](sum-stirling-second-div-add.md)
+- [Coefficients of powers of the formal logarithm](coeff-log-pow.md)
 - [Sums of signed Stirling numbers of the first kind with shifted reciprocal weights](sum-signed-div-add.md)

@@ -529,6 +529,15 @@ private lemma valid_initial {rules : List (Rule P Γ)} {base : List (Edge P Q Γ
     obtain ⟨hw, rfl⟩ := h
     exact (hi _).mpr (Or.inr ((compile_pops rules _).mpr ⟨r, hr, hw, rfl⟩))
 
+omit [DecidableEq P] [DecidableEq Q] [DecidableEq Γ] [LawfulBEq P] [LawfulBEq Q] [LawfulBEq Γ] in
+/-- Under the invariant `Valid rules W D base closed`, a pending edge `e` together with the
+processed edges `D` lies in `closed`. -/
+private lemma Valid.insert_pending_subset [DecidableEq (Edge P Q Γ)] {rules : List (Rule P Γ)}
+    {W : Work P Q Γ} {D base closed : Finset (Edge P Q Γ)} (h : Valid rules W D base closed)
+    {e : Edge P Q Γ} (he : e ∈ W.agenda.pending) : insert e D ⊆ closed :=
+  Finset.insert_subset (h.sound e ((h.agenda.seen_iff e).mpr (Or.inr he)))
+    (fun {f} hf ↦ h.sound f ((h.agenda.seen_iff f).mpr (Or.inl hf)))
+
 private lemma valid_process {rules : List (Rule P Γ)} {W : Work P Q Γ}
     {D base closed : Finset (Edge P Q Γ)} (h : Valid rules W D base closed)
     {e : Edge P Q Γ} {pending : List (Edge P Q Γ)} (he : W.agenda.pending = e :: pending)
@@ -544,15 +553,7 @@ private lemma valid_process {rules : List (Rule P Γ)} {W : Work P Q Γ}
     rcases (hs f).mp hf with hf | ⟨r, hr, z, htr, rfl⟩
     · exact h.sound f hf
     · apply hc r hr z
-      apply ((premise_insert).mpr (Or.inr htr)).mono
-      intro f hf
-      rw [Finset.mem_insert] at hf
-      apply h.sound f
-      rcases hf with heq | hf
-      · subst f
-        apply (h.agenda.seen_iff e).mpr
-        exact Or.inr (by simp [he])
-      · exact (h.agenda.seen_iff f).mpr (Or.inl hf)
+      exact ((premise_insert).mpr (Or.inr htr)).mono (h.insert_pending_subset (by simp [he]))
   · intro r hr z hz
     apply (hs _).mpr
     exact ((premise_insert).mp hz).elim (fun hz ↦ Or.inl (h.covered r hr z hz))
@@ -729,12 +730,7 @@ private lemma trace_certificate {rules : List (Rule P Γ)} {W : Work P Q Γ}
     | cons e pending =>
       have he : e ∈ W.agenda.pending := by simp [hp]
       have hn := h.agenda.fresh e he
-      have hs : insert e D ⊆ closed := by
-        intro f hf
-        apply h.sound f
-        rcases Finset.mem_insert.mp hf with hf | hf
-        · subst f; exact (h.agenda.seen_iff e).mpr (Or.inr he)
-        · exact (h.agenda.seen_iff f).mpr (Or.inl hf)
+      have hs : insert e D ⊆ closed := h.insert_pending_subset he
       obtain ⟨hN, hM⟩ := ih (valid_process h hp hc) (unique_process h hr hu e hn pending)
       simp only [eventTrace, hp]
       refine ⟨(events_nodup h hr hu e hn).append hN ?_, ?_⟩
@@ -763,13 +759,7 @@ private lemma valid_finish {rules : List (Rule P Γ)} {W : Work P Q Γ}
     | nil => exact he
     | cons e es =>
       have hp : e ∈ W.agenda.pending := by simp [he]
-      have hD : insert e D ⊆ bound := by
-        intro f hf
-        rw [Finset.mem_insert] at hf
-        rcases hf with heq | hf
-        · subst f
-          exact hb (h.sound e ((h.agenda.seen_iff e).mpr (Or.inr hp)))
-        · exact hb (h.sound f ((h.agenda.seen_iff f).mpr (Or.inl hf)))
+      have hD : insert e D ⊆ bound := (h.insert_pending_subset hp).trans hb
       have hle := Finset.card_le_card hD
       rw [Finset.card_insert_of_notMem (h.agenda.fresh e hp)] at hle
       omega
@@ -841,19 +831,29 @@ private lemma envelope_closes (rules : List (Rule P Γ)) (base : List (Edge P Q 
   refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(r, z), ?_, rfl⟩)
   simp [hr]
 
+omit [Fintype P] [Fintype Q] [BEq P] [BEq Q] [BEq Γ] [Hashable (Sum P Q)] [Hashable Γ]
+  [LawfulBEq P] [LawfulBEq Q] [LawfulBEq Γ] in
+/-- The edges of `es` together with the conclusions of `rules` at destinations in `ends`
+number at most `es.length + ends.card * rules.length`. -/
+private lemma card_conclude_union_le (rules : List (Rule P Γ)) (es : List (Edge P Q Γ))
+    (ends : Finset (Sum P Q)) :
+    (es.toFinset ∪ (rules.toFinset ×ˢ ends).image (fun (r, z) ↦ conclude r z)).card ≤
+      es.length + ends.card * rules.length :=
+  calc
+    _ ≤ es.toFinset.card + (rules.toFinset ×ˢ ends).card :=
+      (Finset.card_union_le _ _).trans (Nat.add_le_add_left Finset.card_image_le _)
+    _ = es.toFinset.card + ends.card * rules.toFinset.card := by
+      rw [Finset.card_product, Nat.mul_comm]
+    _ ≤ _ := Nat.add_le_add (List.toFinset_card_le es)
+      (Nat.mul_le_mul_left _ (List.toFinset_card_le rules))
+
 omit [BEq P] [BEq Q] [BEq Γ] [Hashable (Sum P Q)] [Hashable Γ]
   [LawfulBEq P] [LawfulBEq Q] [LawfulBEq Γ] in
 private lemma envelope_card_le (rules : List (Rule P Γ)) (base : List (Edge P Q Γ)) :
     (envelope rules base).card ≤
-      base.length + (Fintype.card P + Fintype.card Q) * rules.length := by
-  calc
-    _ ≤ base.toFinset.card + (rules.toFinset ×ˢ (Finset.univ : Finset (Sum P Q))).card := by
-      unfold envelope
-      exact (Finset.card_union_le _ _).trans (Nat.add_le_add_left Finset.card_image_le _)
-    _ = base.toFinset.card + (Fintype.card P + Fintype.card Q) * rules.toFinset.card := by
-      rw [Finset.card_product, Finset.card_univ, Fintype.card_sum, Nat.mul_comm]
-    _ ≤ _ := Nat.add_le_add (List.toFinset_card_le base)
-      (Nat.mul_le_mul_left _ (List.toFinset_card_le rules))
+      base.length + (Fintype.card P + Fintype.card Q) * rules.length :=
+  (card_conclude_union_le rules base Finset.univ).trans_eq
+    (by rw [Finset.card_univ, Fintype.card_sum])
 
 omit [BEq P] [BEq Q] [BEq Γ] [Hashable (Sum P Q)] [Hashable Γ]
   [LawfulBEq P] [LawfulBEq Q] [LawfulBEq Γ] in
@@ -1020,16 +1020,8 @@ private lemma runNormalized_toFinset [Fintype Γ] (rules : List (Rule P Γ))
       refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(r, z), ?_, rfl⟩)
       exact Finset.mem_product.mpr ⟨(Finset.mem_product.mp hr).1,
         Finset.mem_map.mpr ⟨w, Finset.mem_univ _, hw⟩⟩
-  have hn : bound.card ≤ base.length + (Fintype.card P + Fintype.card Q) * rs.length := by
-    calc
-      _ ≤ es.toFinset.card + (rs.toFinset ×ˢ ends).card := by
-        unfold bound
-        exact (Finset.card_union_le _ _).trans (Nat.add_le_add_left Finset.card_image_le _)
-      _ = es.toFinset.card + (Fintype.card P + Fintype.card Q) * rs.toFinset.card := by
-        rw [Finset.card_product]
-        simp only [ends, Finset.card_map, Finset.card_univ, Fintype.card_sum, Nat.mul_comm]
-      _ ≤ _ := Nat.add_le_add (by simpa [es] using List.toFinset_card_le es)
-        (Nat.mul_le_mul_left _ (List.toFinset_card_le rs))
+  have hn : bound.card ≤ base.length + (Fintype.card P + Fintype.card Q) * rs.length :=
+    (card_conclude_union_le rs es ends).trans_eq (by simp [es, ends])
   exact runEdges_toFinset rs B es hB (DenseNormalForm.normalize_short rules) _ _ hsub hn
 
 /-- The indexed algorithm for arbitrary finite rules recognizes exactly the original `preStar`

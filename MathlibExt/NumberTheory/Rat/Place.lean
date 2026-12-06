@@ -165,10 +165,15 @@ theorem exists_place_equiv (f : AbsoluteValue ℚ ℝ) (hf : f.IsNontrivial) :
     ∃ v : Place, f ≈ v.absoluteValue := by
   have h := Rat.AbsoluteValue.equiv_real_or_padic f hf
   rcases h with hreal | ⟨p, ⟨hp, h⟩, _⟩
-  · exact ⟨.infinite, by simpa [absoluteValue] using hreal⟩
-  · exact ⟨.finite ⟨p, hp.out⟩, by
-      let _ := hp
-      simpa [absoluteValue] using h⟩
+  · exact ⟨.infinite, hreal⟩
+  · exact ⟨.finite ⟨p, hp.out⟩, h⟩
+
+/-- No absolute value on $\mathbb{Q}$ is equivalent both to the absolute value at the infinite
+place and to the absolute value at the finite place of a prime $p$. -/
+private lemma not_equiv_infinite_and_finite (f : AbsoluteValue ℚ ℝ) (prime : Nat.Primes)
+    (hinf : f ≈ absoluteValue .infinite) (hfin : f ≈ absoluteValue (.finite prime)) : False :=
+  haveI : Fact prime.1.Prime := ⟨prime.2⟩
+  Rat.AbsoluteValue.not_real_isEquiv_padic prime.1 (hinf.symm.trans hfin)
 
 /-- **Ostrowski's theorem for $\mathbb{Q}$, indexed by places.** Let $f$ be a real-valued absolute
 value on $\mathbb{Q}$ that is nontrivial, that is, $f(x) \ne 1$ for some $x \ne 0$. Then there is
@@ -182,34 +187,17 @@ theorem exists_unique_place_equiv (f : AbsoluteValue ℚ ℝ) (hf : f.IsNontrivi
     ∃! v : Place, f ≈ v.absoluteValue := by
   have hex := Rat.AbsoluteValue.equiv_real_or_padic f hf
   rcases hex with hreal | ⟨p, ⟨hp, hpadic⟩, huniq⟩
-  · refine ⟨.infinite, by simpa [absoluteValue] using hreal, ?_⟩
+  · refine ⟨.infinite, hreal, ?_⟩
     intro w hw
     cases w with
     | infinite => rfl
-    | finite prime =>
-      let _ : Fact prime.1.Prime := ⟨prime.2⟩
-      have hq : f ≈ Rat.AbsoluteValue.padic prime.1 := by
-        simpa [absoluteValue] using hw
-      have h : Rat.AbsoluteValue.real ≈ Rat.AbsoluteValue.padic prime.1 :=
-        hreal.symm.trans hq
-      exact absurd h (Rat.AbsoluteValue.not_real_isEquiv_padic (p := prime.1))
-  · refine ⟨.finite ⟨p, hp.out⟩, by let _ := hp; simpa [absoluteValue] using hpadic, ?_⟩
+    | finite prime => exact (not_equiv_infinite_and_finite f prime hreal hw).elim
+  · refine ⟨.finite ⟨p, hp.out⟩, hpadic, ?_⟩
     intro w hw
     cases w with
-    | infinite =>
-      have hreal' : f ≈ Rat.AbsoluteValue.real := by
-        simpa [absoluteValue] using hw
-      let _ := hp
-      have h : Rat.AbsoluteValue.real ≈ Rat.AbsoluteValue.padic p :=
-        hreal'.symm.trans hpadic
-      exact absurd h (Rat.AbsoluteValue.not_real_isEquiv_padic (p := p))
+    | infinite => exact (not_equiv_infinite_and_finite f ⟨p, hp.out⟩ hw hpadic).elim
     | finite prime =>
-      let _ : Fact prime.1.Prime := ⟨prime.2⟩
-      have hq : f ≈ Rat.AbsoluteValue.padic prime.1 := by
-        simpa [absoluteValue] using hw
-      have hq' : ∃ _ : Fact prime.1.Prime, f ≈ Rat.AbsoluteValue.padic prime.1 :=
-        ⟨inferInstance, hq⟩
-      have heq : prime.1 = p := huniq prime.1 hq'
+      have heq : prime.1 = p := huniq prime.1 ⟨⟨prime.2⟩, hw⟩
       have hprime_eq : prime = ⟨p, hp.out⟩ := Subtype.ext heq
       rw [hprime_eq]
 

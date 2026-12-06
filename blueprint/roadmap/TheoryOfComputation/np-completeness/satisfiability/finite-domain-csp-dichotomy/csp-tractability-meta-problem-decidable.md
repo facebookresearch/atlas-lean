@@ -10,6 +10,8 @@ $\mathbb{A}$ and its core $\mathbb{C}$ are homomorphically equivalent, so compos
 
 - [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
 - [Finite relational templates and the homomorphism problem CSP(A)](finite-templates-and-csp-of-a.md)
+- [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 

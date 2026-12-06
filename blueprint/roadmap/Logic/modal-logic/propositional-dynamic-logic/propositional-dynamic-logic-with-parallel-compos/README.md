@@ -15,3 +15,4 @@
 - [Variable Free](variable-free-2.md)
 - [Satisfiable](satisfiable.md)
 - [Valid](valid.md)
+- [Semantic laws of PRSPDL](prspdl-specification.md)

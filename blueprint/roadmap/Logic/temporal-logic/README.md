@@ -32,3 +32,4 @@ Linear and branching-time temporal logics interpreted over infinite words and tr
 - [Temporal logics on data words](temporal-logics-on-data-words/README.md)
 - [Temporal logics with atoms](temporal-logics-with-atoms/README.md)
 - [Extensions of LTL with counting and data](extensions-of-ltl-with-counting-and-data/README.md)
+- [Indexed pushdown predecessor saturation](indexed-pushdown-predecessor-saturation/README.md)

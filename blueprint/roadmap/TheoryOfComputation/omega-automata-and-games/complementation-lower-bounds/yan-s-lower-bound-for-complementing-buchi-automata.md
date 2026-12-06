@@ -6,7 +6,9 @@ $L(n) = \Theta((0.76 n)^n)$; moreover for each $n > 1$ some Büchi automaton wit
 $L(n)$ states for its complement (Yan). The proof first considers *full automata*, which have every possible transition as a letter, and
 then reduces the alphabet by substitutions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Büchi acceptance condition](../emptiness-of-b-chi-automata/mem-language-iff.md)
 

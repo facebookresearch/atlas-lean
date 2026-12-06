@@ -30,6 +30,8 @@ public import MathlibExt.Combinatorics.SylverCoinagePrimeOpening
 public import MathlibExt.NumberTheory.TwoGeneratedNumericalSemigroup
 public import MathlibExt.Combinatorics.SylverCoinageFourOddEven
 public import MathlibExt.Combinatorics.SylverCoinageFour
+public import MathlibExt.Combinatorics.SylverFourElement
+public import MathlibExt.Combinatorics.SylverCoinageFourPairBounds
 
 namespace MetaMathlibExt
 
@@ -56,37 +58,6 @@ public theorem_wanted numericalSemigroup_four_pseudoSymmetric_iff {a b F : ℕ} 
         (x ∈ AddSubmonoid.closure ({4, a, b} : Set ℕ) ↔
           F - x ∉ AddSubmonoid.closure ({4, a, b} : Set ℕ))) ↔
       Odd a ∧ b = a + 2
-
-/-- **Conway's bounds for 4-pairs.** Let $q$ and $x$ be odd natural numbers with $7 < q < x$ such
-that $\{4, x\}$ is an N-position and $\{4, x, q\}$ is a P-position of Sylver Coinage. Then
-$2q < x < 3q$.
-
-By the characterization of Proposition 7, such pairs $(q, x)$ are the 4-pairs of the source.
-
-Source: Morgan Boyers, Natalie Burton, Jeff Rushall, James Warner and Tara Zurick, *On Winning
-Strategies in Sylver Coinage When 4 Has Been Chosen*, INTEGERS 24 (2024), Article G2,
-Theorem 4 (`integers-2024-G2-thm-4`). -/
-public theorem_wanted sylver_four_pair_bounds {q x : ℕ} (hqo : Odd q) (hxo : Odd x) (hq : 7 < q)
-    (hqx : q < x) (hN : IsSylverNPosition {4, x}) (hP : IsSylverPPosition {4, x, q}) :
-    2 * q < x ∧ x < 3 * q
-
-/-- **Four-element P-positions containing 4.** Let $x > 1$ be a natural number. If
-$x \equiv 1 \pmod 4$, then $\{4, x, x + 2, 6\}$ is a P-position; if $x \equiv 7 \pmod 8$, then
-$\{4, x, x + 2, 10\}$ is a P-position; if $x \equiv 5 \pmod 8$, then $\{4, x, x + 6, 10\}$ is
-a P-position; and if $x \equiv 1 \pmod 8$, then $\{4, x, x + 6, 14\}$ is a P-position.
-
-In each case $x$ is odd. The analogous claim that $\{4, x, x - 2, 14\}$ is a P-position for
-$x \equiv 5 \pmod 8$ is false: for $x = 13$, $\{4, 11, 13, 14\}$ is an N-position, since naming
-$5$ wins.
-
-Source: Morgan Boyers, Natalie Burton, Jeff Rushall, James Warner and Tara Zurick, *On Winning
-Strategies in Sylver Coinage When 4 Has Been Chosen*, INTEGERS 24 (2024), Article G2,
-Proposition 8 (`integers-2024-G2-prop-8`). -/
-public theorem_wanted isSylverPPosition_four_odd_pair_even {x : ℕ} (hx : 1 < x) :
-    (x % 4 = 1 → IsSylverPPosition {4, x, x + 2, 6}) ∧
-      (x % 8 = 7 → IsSylverPPosition {4, x, x + 2, 10}) ∧
-      (x % 8 = 5 → IsSylverPPosition {4, x, x + 6, 10}) ∧
-      (x % 8 = 1 → IsSylverPPosition {4, x, x + 6, 14})
 
 end
 

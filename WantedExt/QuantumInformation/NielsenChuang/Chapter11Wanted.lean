@@ -18,9 +18,10 @@ taken from Axiomatic-AI/AxQM at commit 2ccf167efca86eb5164f1df8cedb72b84626b479 
 `independent`), "AxQM, a proof-synthesis benchmark for quantum computing and quantum
 information, Copyright (c) 2026 Axiomatic AI", whose source files carry the header "Copyright
 (c) 2026 Axiomatic_AI. All rights reserved. Released under Apache 2.0 license as described in
-the file LICENSE. Authors: Winston Yin, Frank Koppens." Files:
-`AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`,
-`AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean`. AxQM's NOTICE file
+the file LICENSE. Authors: Winston Yin, Frank Koppens." File:
+`AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean`. (The statement taken
+from `AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`, for Exercise 11.19, is
+proved in `MathlibExt/Analysis/InnerProductSpace/DepolarizingTwirl.lean`.) AxQM's NOTICE file
 states that each task is a Lean 4 statement of a result or exercise from *Quantum Computation
 and Quantum Information* by Michael A. Nielsen and Isaac L. Chuang (Cambridge University Press),
 cited by item number, that the book is not reproduced and no passage of it is quoted, and that
@@ -29,58 +30,44 @@ that pertain to this file are reproduced in `WantedExt/Sources/AxQM.md`. Changes
 `theorem … := sorry` became a Batteries `theorem_wanted`, renamed to the unqualified name shown
 and placed in namespace `MathlibExt.QuantumInformation.NielsenChuang.Chapter11Wanted` (the
 source namespace is opened instead of entered); each statement keeps its source context in its
-own section; `import`s are replaced by `public import Mathlib`. Mathematical statements are
-unchanged.
+own section; `import`s are replaced by `public import Mathlib`. `generalized_klein_inequality`
+takes the section's `[FiniteDimensional ℂ E] [CompleteSpace E]` as binders, so that its statement
+assumes finite dimension, as AxQM's `theorem` does, and its docstring is restated to give its
+hypotheses. This restores AxQM's own statement.
 -/
 module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Analysis.InnerProductSpace.DepolarizingTwirl
 
 @[expose] public section
 
 namespace MathlibExt.QuantumInformation.NielsenChuang.Chapter11Wanted
 
 section
-open Module InnerProductSpace ContinuousLinearMap
-open LinearIsometryEquiv
-variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-  [FiniteDimensional 𝕜 E] [CompleteSpace E]
-/-- **There is a finite unitary `1`-design realising the completely depolarizing channel**
-(Nielsen & Chuang, Exercise 11.19, existential form). On any nontrivial finite-dimensional inner
-product space of dimension `d = finrank 𝕜 E`, there exist a finite family of unitaries
-`Uⱼ : E ≃ₗᵢ[𝕜] E` and a probability distribution `pⱼ` such that for **every** operator `A`,
-
-`∑ⱼ pⱼ Uⱼ A Uⱼ† = (tr A / d) • I`.
-
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Exercise 11.19;
-formalized by Axiomatic AI as `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign` in
-`AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167; difficulty band moderate).
--/
-public theorem_wanted exists_conjStarAlgEquiv_oneDesign [Nontrivial E] :
-    ∃ (ι : Type) (_ : Fintype ι) (U : ι → (E ≃ₗᵢ[𝕜] E)) (p : ι → ℝ),
-      (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧
-        ∀ A : E →L[𝕜] E, ∑ i, (p i : 𝕜) • (U i).conjStarAlgEquiv A
-          = (LinearMap.trace 𝕜 E (A : E →ₗ[𝕜] E) / (Module.finrank 𝕜 E : 𝕜)) • (1 : E →L[𝕜] E)
-end
-
-section
 open scoped InnerProductSpace
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
-    [CompleteSpace E]
-/-- **Generalized Klein's inequality** (Nielsen–Chuang, Problem 11.1).
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+/-- **Generalized Klein's inequality.** Let $E$ be a finite-dimensional complex inner product
+space, $A$ and $B$ self-adjoint operators on $E$, $S \subseteq \mathbb R$ a convex set that
+contains the spectra of $A$ and $B$, and $f, f' : \mathbb R \to \mathbb R$ such that $f$ is convex
+on $S$ and has derivative $f'(b)$ at every point $b$ of the spectrum of $B$. Then
+$$\operatorname{Re}\operatorname{tr}\bigl(f'(B)(A-B)\bigr)
+  \le \operatorname{Re}\operatorname{tr} f(A) - \operatorname{Re}\operatorname{tr} f(B),$$
+where $f(A) = \sum_\lambda f(\lambda) P_\lambda$ for the spectral decomposition
+$A = \sum_\lambda \lambda P_\lambda$, and likewise for $f(B)$ and $f'(B)$.
 
-`re tr((cfc f' B) ∘ (A - B)) ≤ re tr(cfc f A) - re tr(cfc f B)`,
+Nielsen and Chuang pose the problem for a convex function $f$ from the real numbers to the real
+numbers; convexity of $f$ only on $S$, the derivative $f'$ only on the spectrum of $B$, and the
+real parts of the traces are this statement's form.
 
-i.e. `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))` in N&C's notation.
-
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Problem 11.1;
-formalized by Axiomatic AI as `generalized_klein_inequality` in
+Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
+University Press, 2000, Problem 11.1 (p. 525 by the book's index); formalized by Axiomatic AI as
+`generalized_klein_inequality` in
 `AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean` (Axiomatic-AI/AxQM,
-branch `independent`, 2ccf167; difficulty band moderate).
+branch `independent`, 2ccf167).
 -/
-public theorem_wanted generalized_klein_inequality
+public theorem_wanted generalized_klein_inequality [FiniteDimensional ℂ E] [CompleteSpace E]
     {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
     {S : Set ℝ} {f f' : ℝ → ℝ} (hf : ConvexOn ℝ S f)
     (hAS : spectrum ℝ A ⊆ S) (hBS : spectrum ℝ B ⊆ S)
