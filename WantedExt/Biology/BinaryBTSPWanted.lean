@@ -18,12 +18,18 @@ open MeasureTheory ProbabilityTheory
 open Domains.Biology.Neuroscience.BinaryBTSP
 open scoped unitInterval
 
-/-- The probability that a plateau of rate `f_q` causes the whole neuron to update. -/
+/-- The update rate `f_q / 2`: the probability that a plateau of rate `f_q`, followed by an
+independent fair update coin, makes the whole neuron update. -/
 noncomputable def updateRate (f_q : unitInterval) : unitInterval :=
   ⟨(f_q : ℝ) / 2, by constructor <;> linarith [f_q.2.1, f_q.2.2]⟩
 
-/-- Independent-synapse estimate for a fixed cue gate. This replaces the correlated final
-synapses of the shared-gate model by independent bits with their exact marginal probabilities. -/
+/-- Independent-synapse estimate for a fixed cue gate. For `M ≥ 1` stored items, a cue with `d`
+active coordinates and cue gate `b`: the product law on `{0,1}^d` of independent Bernoulli bits of
+rate `f_w * θ_b`, where `θ_true = (1 + (1 - f_p f_q)^(M-1))/2` and
+`θ_false = (1 - (1 - f_p f_q)^(M-1))/2`. For a present connection these are the exact marginal
+probabilities of the shared-gate model's final synapses
+(`Domains.Biology.Neuroscience.BinaryBTSP.present_fixed_cue`), and the independent mask gives the
+factor `f_w`. -/
 noncomputable def independentSynapses (M d : ℕ) (f_p f_q f_w : unitInterval) (b : Bool) :
     Measure (Fin d → Bool) :=
   Measure.pi fun _ => bernoulliMeasure true false
@@ -38,14 +44,18 @@ noncomputable def memoryTrace {m n : ℕ} (weights : Fin n → Fin m → Bool)
     (x : Fin m → Bool) (v_th : ℝ) : Set (Fin n) :=
   {j | v_th < (inputCount x (weights j) : ℝ)}
 
-/-- Independent-synapse firing estimate for a cue with `d` active coordinates. -/
+/-- Independent-synapse firing estimate for a cue with `d` active coordinates: the probability,
+under the independent-synapse law with cue gate `b`, that strictly more than `v_th` of the `d`
+synapses are on. -/
 noncomputable def firingEstimate (M d : ℕ) (f_p f_q f_w : unitInterval)
     (b : Bool) (v_th : ℝ) : ℝ :=
   (independentSynapses M d f_p f_q f_w b).real
     {weights | v_th < (inputCount (fun _ => true) weights : ℝ)}
 
-/-- Sample an iid cue, an independent effective neuron gate, and independent final synapses
-for each gate value. Selecting the gate's vector gives the page's independence estimate. -/
+/-- The product of an i.i.d. Bernoulli(`f_p`) cue on `m` coordinates, an independent
+Bernoulli(`f_q / 2`) gate, and independent synapse vectors with the independent-synapse laws for
+gate values true and false. `binary_btsp_probabilities` uses it to state the independence estimate
+of the firing probability. -/
 noncomputable def independentReplayLaw (M m : ℕ) (f_p f_q f_w : unitInterval) :
     Measure ((Fin m → Bool) × Bool × (Fin m → Bool) × (Fin m → Bool)) :=
   (Measure.pi fun _ : Fin m => bernoulliMeasure true false f_p).prod
