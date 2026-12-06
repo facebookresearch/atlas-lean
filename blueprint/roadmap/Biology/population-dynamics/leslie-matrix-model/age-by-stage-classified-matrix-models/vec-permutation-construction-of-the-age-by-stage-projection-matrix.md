@@ -18,13 +18,13 @@ $$\tilde A = \begin{pmatrix} F_1 & F_2 & F_3 \\ U_1 & 0 & 0 \\ 0 & U_2 & U_3\end
 
 For any stage aggregation $R$ and age aggregation $C$, the identity $\operatorname{vec}(R N C) = (C^{\top} \otimes R)\operatorname{vec} N$ gives the marginal age distribution $(I_\omega \otimes \mathbf 1_s^{\top})\tilde n$ and the marginal stage distribution $(\mathbf 1_\omega^{\top} \otimes I_s)\tilde n$.
 
-## Depends on
-
-- [Leslie matrix](../leslie-matrix.md)
-
 ## Expansion
 
 Reading $\tilde U$ from right to left: $\mathbb{U}$ applies the age-specific stage transitions within each age class; $K$ regroups the vector so that ages are listed within stages; $\mathbb{D}$ advances each stage's age distribution; $K^{\top}$ restores the original grouping. Fertility is handled in the same way, with $\mathbb{H}$ sending newborns of every parental age to age class $1$. Multiplying out with the stated $D_i$ and $H_i$ moves the survivors of age class $j$ (after stage transitions by $U_j$) into age class $j+1$, keeps the last class open-ended, and collects all offspring in age class $1$, which is the block-Leslie pattern; with $s = 1$ it reduces to the ordinary Leslie matrix. Impossible age–stage combinations are encoded by zero rows and columns of $U_j$ and $F_j$, which makes $\tilde A$ reducible, but the dominant eigenvalue and eigenvectors of the irreducible part still give the growth rate, stable joint age–stage structure and reproductive values. The same block structure makes sensitivity analysis a chain rule through $\operatorname{vec}\tilde A$, $\operatorname{vec}\mathbb{U}$ and the $U_j$, e.g. $d\lambda / d\operatorname{vec}^{\top}\tilde A = w^{\top}\otimes v^{\top}$ for normalized right and left eigenvectors $w, v$.
+
+Statement prerequisites:
+
+- [Leslie matrix](../leslie-matrix.md)
 
 ## Sources
 
