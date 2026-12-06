@@ -21,8 +21,6 @@ noncomputable section
 open CategoryTheory Limits MonoidalCategory MathlibExt.SpectraSource Simplicial
 open MathlibExt.SpectraSource.SymmetricSpectrum.LevelEvaluation
 
-attribute [local instance] symmetricSpectrum_hasColimitsOfSize
-
 /-- The two checked labels `(1, 2)` and `(2, 1)`. -/
 def lvl : Bool → ℕ := fun b => if b then 1 else 2
 def dim : Bool → ℕ := fun b => if b then 2 else 1
@@ -34,12 +32,14 @@ simplicial sets. -/
 example : IsColimit ((SymmetricSpectrum.evaluation 3).mapCocone
     (Cofan.mk (∐ fun b => boundarySource (lvl b) (dim b))
       (Sigma.ι fun b => boundarySource (lvl b) (dim b)))) :=
-  levelCofan_isColimit _ 3
+  isColimitOfPreserves (SymmetricSpectrum.evaluation 3)
+    (coproductIsCoproduct fun b => boundarySource (lvl b) (dim b))
 
 example : IsColimit ((SymmetricSpectrum.evaluation 3).mapCocone
     (Cofan.mk (∐ fun b => boundaryTarget (lvl b) (dim b))
       (Sigma.ι fun b => boundaryTarget (lvl b) (dim b)))) :=
-  levelCofan_isColimit _ 3
+  isColimitOfPreserves (SymmetricSpectrum.evaluation 3)
+    (coproductIsCoproduct fun b => boundaryTarget (lvl b) (dim b))
 
 /-- Both original injections at level `3` against the coproduct map, for the labels
 `true ↦ (1, 2)` and `false ↦ (2, 1)` (statements inferred from `level_sigma_ι_map`). -/
@@ -57,5 +57,5 @@ example (b : Bool) :
         (∐ fun b => boundarySource (lvl b) (dim b)).smashPowStructureMap 3 :=
   CategoryTheory.Mod.smashPowStructureMap_hom _ 3
 
-#print axioms levelCofan_isColimit
+#print axioms isColimitOfPreserves
 #print axioms level_sigma_ι_map

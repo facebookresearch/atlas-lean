@@ -21,8 +21,6 @@ noncomputable section
 open CategoryTheory Limits MonoidalCategory MathlibExt.SpectraSource Simplicial
 open MathlibExt.SpectraSource.SymmetricSpectrum.LevelEvaluation
 
-attribute [local instance] symmetricSpectrum_hasColimitsOfSize
-
 /-- Batch `1`: `true ↦ (1, 2)`, `false ↦ (2, 1)`. Batch `2`: `true ↦ (1, 1)`, `false ↦ (3, 2)`. -/
 def lvl₁ : Bool → ℕ := fun b => if b then 1 else 2
 def dim₁ : Bool → ℕ := fun b => if b then 2 else 1

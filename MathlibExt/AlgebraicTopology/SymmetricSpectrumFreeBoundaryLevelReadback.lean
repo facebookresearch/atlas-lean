@@ -23,7 +23,7 @@ of the level images of the two left legs (`level_connecting`), and the final cel
 batches satisfy their attaching equations after evaluation (`level_cellLeg₂_eq`,
 `level_cellLeg₁_eq`).
 
-The level colimit facts used are those of `SymmetricSpectrumLevelEvaluation`. No model structure is
+The standard level-evaluation colimit instance supplies preservation. No model structure is
 asserted.
 -/
 
@@ -36,8 +36,6 @@ noncomputable section
 namespace MathlibExt.SpectraSource.SymmetricSpectrum.LevelEvaluation
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits MathlibExt.SpectraSource Simplicial
-
-attribute [local instance] symmetricSpectrum_hasColimitsOfSize
 
 /-- The level injections of a labelled family of free boundary generators are compatible with the
 coproduct map. -/
@@ -62,7 +60,7 @@ theorem level_attachment_isPushout {ι : Type} (n m : ι → ℕ) {B : Symmetric
         (_root_.CategoryTheory.Limits.Sigma.map fun i => freeBoundaryGenerator (n i) (m i))))
       ((SymmetricSpectrum.evaluation k).map (pushout.inr g
         (_root_.CategoryTheory.Limits.Sigma.map fun i => freeBoundaryGenerator (n i) (m i)))) :=
-  level_isPushout (IsPushout.of_hasPushout _ _) k
+  (SymmetricSpectrum.evaluation k).map_isPushout (IsPushout.of_hasPushout _ _)
 
 variable {ι₁ ι₂ : Type} (n₁ m₁ : ι₁ → ℕ) (n₂ m₂ : ι₂ → ℕ)
 

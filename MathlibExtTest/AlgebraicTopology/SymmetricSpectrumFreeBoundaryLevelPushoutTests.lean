@@ -21,8 +21,6 @@ noncomputable section
 open CategoryTheory Limits MonoidalCategory MathlibExt.SpectraSource Simplicial
 open MathlibExt.SpectraSource.SymmetricSpectrum.LevelEvaluation
 
-attribute [local instance] symmetricSpectrum_hasColimitsOfSize
-
 /-- The two labels `true ↦ (1, 2)` and `false ↦ (2, 1)`. -/
 def lvl : Bool → ℕ := fun b => if b then 1 else 2
 def dim : Bool → ℕ := fun b => if b then 2 else 1
@@ -49,5 +47,5 @@ example := CategoryTheory.Mod.smashPowStructureMap_hom (pushout.inl g φ) 3
 
 example := CategoryTheory.Mod.smashPowStructureMap_hom (pushout.inr g φ) 3
 
-#print axioms levelEvaluation_preservesColimits
+#print axioms SymmetricSpectrum.evaluation_preservesColimits
 #print axioms level_attachment_isPushout
