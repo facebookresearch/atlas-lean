@@ -25945,6 +25945,7 @@
   "WantedExt/Probability/RecursiveIndependenceWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Differential expression and abundance testing"},
   "WantedExt/Probability/ReducedSplittingTreeWanted": {"to": "Biology/coalescent-theory", "title": "Partition-valued Kingman coalescent"},
   "WantedExt/Probability/ScottishBook161Wanted": {"to": "Probability/central-limit-theorems", "title": "Lacunary central limit theorem"},
+  "WantedExt/Probability/SeededFiniteStateNoiselessGaussianLearnerWanted": {"to": "Probability/high-dimensional-probability", "title": "Noiseless Gaussian regression"},
   "WantedExt/Probability/SeriesParallelDistanceExponentAMR99Problem0069Wanted": {"to": "Probability/branching-processes", "title": "Random series-parallel graphs"},
   "WantedExt/Probability/SignMatrixSingularityOWR17469Problem006Wanted": {"to": "Probability/high-dimensional-probability", "title": "Singularity of random sign matrices"},
   "WantedExt/Probability/Statistics/BootstrapWanted": {"to": "Probability/statistical-estimation", "title": "Bootstrap and the Mallows metric"},
