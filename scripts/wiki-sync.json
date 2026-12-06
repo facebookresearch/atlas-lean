@@ -21184,6 +21184,7 @@
 "Cslib.Algorithms.Lean.Graph.hamiltonianCycleToTsp_time": "48dd36db67544a90",
 "Cslib.Algorithms.Lean.Graph.isMaximumAdjacencyOrdering_cutCapacity_iff": "acddf676e6f9c6aa",
 "Cslib.Algorithms.Lean.Graph.isMaximumAdjacencyOrdering_iff_nontrivial_steps": "681b7651e4baf296",
+"Cslib.Algorithms.Lean.Graph.isMaximumAdjacencyOrdering_pendentPair": "89cfc4250ee94c3f",
 "Cslib.Algorithms.Lean.Graph.isMinimumSTCut_iff": "e86f9fe6425b7317",
 "Cslib.Algorithms.Lean.Graph.isSymmetricSetFunction_iff": "6955322466909e20",
 "Cslib.Algorithms.Lean.Graph.minSTCutValue": "83c28f0504f57eb2",
