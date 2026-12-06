@@ -2,7 +2,9 @@
 
 Let $X \subseteq U$ be a set of $n$ keys, $Y$ a table of $m$ slots, $c = n/m$ the load factor, and $d \ge 2$. Hash functions $h_1, \dots, h_d : U \to Y$ are independent and uniformly random. The *hashing graph* is the bipartite graph on $(X, Y)$ with edges $\{x, h_i(x)\}$ for all $x$ and $i$. A *valid assignment* stores each key $x$ in one of $h_1(x), \dots, h_d(x)$ with no two keys in the same slot, that is, a matching of the hashing graph saturating $X$. A query checks the $d$ slots $h_i(x)$, so queries and deletions take $O(d)$ worst-case time.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cuckoo hash table](../cuckoo-hashing/cuckoo-hashing.md)
 
