@@ -10,21 +10,36 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Push
 
 /-!
-# Positive solutions of scalar linear equations
+# Positivity criteria for scalar functions on a half-line
 
 Let `d` solve the scalar linear equation `d' = g(t) d` on `[0, ∞)`, with two-sided derivatives,
 and `d(0) > 0`. If the coefficient `g` is continuous wherever `d` is nonnegative, then `d` stays
 positive. The coefficient need not be continuous where `d < 0`: in a population model,
 `g(t) = G(d(t), …)` may involve a quotient that is singular at some negative density.
 
+A second criterion needs no equation: a function that is nonnegative on `[0, ∞)` is positive at
+every time `t > 0` at which, were it zero, its derivative would be positive. In a population
+model this shows that a density starting at `0` becomes positive at once when its inflow there is
+positive.
+
+A third criterion needs only a linear lower bound: if `u' ≥ -k u` on `[0, ∞)`, with derivatives
+taken within `[0, ∞)`, and `u(0) > 0`, then `u` stays positive. In a population model this applies
+to a density whose inflow is nonnegative and whose outflow is proportional to it.
+
 ## Main results
 
-* `MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul`: the statement above.
+* `MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul`: the first statement
+  above.
+* `MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt`: the second.
+* `MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_neg_mul_le_hasDerivWithinAt`: the third.
 
 ## Implementation notes
 
@@ -34,6 +49,14 @@ the uniqueness theorem `MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul` makes `d` v
 `MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul` reaches the same
 conclusion from one-sided derivatives, for a coefficient continuous on all of `[0, ∞)`; neither
 result contains the other.
+
+For the second criterion, a zero of the function at `t > 0` is a local minimum, where the
+derivative vanishes by Fermat's theorem `IsLocalMin.hasDerivAt_eq_zero`. The third is a corollary
+of Mathlib's Grönwall inequality `le_gronwallBound_of_liminf_deriv_right_le`, applied to `-u`, which
+gives `u(t) ≥ u(0) e^{-k t}`.
+`MathlibExt.Analysis.ODE.LocalExponentialStability.mul_exp_le_of_hasDerivAt` gives such a bound too,
+under `u' ≥ k u` where `u > 0`, but asks for two-sided derivatives, including at `0`; the third
+criterion takes derivatives within `[0, ∞)`, as for a solution of an ODE on `[0, ∞)`.
 -/
 
 @[expose] public section
@@ -85,5 +108,36 @@ theorem pos_of_hasDerivAt_eq_mul {d g : ℝ → ℝ} (hd : ∀ t, 0 ≤ t → Ha
     (hg s hs.1 (hnn s hs)).mono Icc_subset_Ici_self
   exact h0.ne' (MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Icc hgc
     (fun s hs => hd s hs.1) ⟨hτpos.le, le_rfl⟩ hτ0 0 ⟨le_rfl, hτpos.le⟩)
+
+/-- **Positivity where a zero would have a positive derivative.** Let `x : ℝ → ℝ` be nonnegative
+on `[0, ∞)` and have derivative `d` at a time `t > 0`. If `d > 0` whenever `x t = 0`, then
+`x t > 0`.
+
+Source: derived here, from Fermat's theorem `IsLocalMin.hasDerivAt_eq_zero`: a zero of `x` at
+`t > 0` is a local minimum of `x`. -/
+theorem pos_of_nonneg_of_hasDerivAt {x : ℝ → ℝ} {d t : ℝ} (hx : ∀ τ, 0 ≤ τ → 0 ≤ x τ)
+    (hd : HasDerivAt x d t) (ht : 0 < t) (hpos : x t = 0 → 0 < d) : 0 < x t := by
+  refine (hx t ht.le).lt_of_ne fun h0 => (hpos h0.symm).ne' ?_
+  have hmin : IsLocalMin x t := Filter.eventually_of_mem (Ioi_mem_nhds ht) fun u hu => by
+    rw [← h0]
+    exact hx u (le_of_lt hu)
+  exact hmin.hasDerivAt_eq_zero hd
+
+/-- **Positivity under a linear lower bound on the derivative.** Let `u u' : ℝ → ℝ` and `k : ℝ`,
+with `u` having derivative `u' t` within `[0, ∞)` at every `t ≥ 0`. If `u' t ≥ -k u t` for every
+`t ≥ 0` and `u 0 > 0`, then `u t > 0` for every `t ≥ 0`.
+
+Source: derived here from Mathlib's Grönwall inequality `le_gronwallBound_of_liminf_deriv_right_le`,
+applied to `-u`. -/
+theorem pos_of_neg_mul_le_hasDerivWithinAt {u u' : ℝ → ℝ} {k : ℝ}
+    (hu : ∀ t, 0 ≤ t → HasDerivWithinAt u (u' t) (Ici 0) t)
+    (hk : ∀ t, 0 ≤ t → -(k * u t) ≤ u' t) (h0 : 0 < u 0) {t : ℝ} (ht : 0 ≤ t) : 0 < u t := by
+  have hb := le_gronwallBound_of_liminf_deriv_right_le (f := fun s => -u s) (f' := fun s => -u' s)
+    (δ := -u 0) (K := -k) (ε := 0)
+    (fun s hs => ((hu s hs.1).continuousWithinAt.mono Icc_subset_Ici_self).neg)
+    (fun s hs _ hr => ((hu s hs.1).neg.mono (Ici_subset_Ici.2 hs.1)).liminf_right_slope_le hr)
+    le_rfl (fun s hs => by nlinarith [hk s hs.1]) t ⟨ht, le_rfl⟩
+  rw [gronwallBound_ε0, sub_zero] at hb
+  nlinarith [mul_pos h0 (Real.exp_pos (-k * t))]
 
 end MathlibExt.Analysis.ODE.ScalarLinearPositivity
