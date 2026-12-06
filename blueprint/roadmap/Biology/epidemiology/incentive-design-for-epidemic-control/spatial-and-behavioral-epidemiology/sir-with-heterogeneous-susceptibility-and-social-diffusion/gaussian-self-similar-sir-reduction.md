@@ -18,11 +18,7 @@ then solves the PDE system for $t \ge 0$ and $a > 0$, with $\partial_a S(t, 0) =
 
 $$\frac{d\bar\beta}{dt} = -\frac{2I}{N}(\bar\beta - \beta_0)^2 - 2\mu_0(\bar\beta - \beta_0) + 2D\beta_1,$$
 
-so $(S, \bar\beta, I, R)$ is an SIR model whose transmission rate is depleted by the epidemic (infection removes high-risk susceptibles first), relaxed by the background drift and replenished by social diffusion. When $\beta_1 = 0$, or when $\bar\beta(0) = \beta_0$ and $D \equiv 0$, $(S, I, R)$ solves the classical SIR model with transmission rate $\beta_0$.
-
-## Expansion
-
-Substituting the ansatz into the PDE and using $\varphi'(A) = -A\varphi(A)$ and $\varphi''(A) = (A^2 - 1)\varphi(A)$, every term becomes $\varphi(A)$ times a polynomial in $A$ with only constant and $A^2$ terms. Setting both coefficients to zero gives the equations for $\lambda$ and $S$; the equation for $I$ follows from $\int\beta(a)\,S(t,a)\,da = S(\beta_0 + \beta_1\lambda^2)$ for the half-normal profile. Differentiating $\bar\beta = \beta_0 + \beta_1\lambda^2$ gives $\dot{\bar\beta} = 2\beta_1\lambda\dot\lambda = -2I\beta_1^2\lambda^4/N - 2\mu_0\beta_1\lambda^2 + 2D\beta_1$.
+so $(S, \bar\beta, I, R)$ is an SIR model whose transmission rate is depleted by the epidemic, relaxed by the background drift and replenished by social diffusion. When $\beta_1 = 0$, or when $\bar\beta(0) = \beta_0$ and $D \equiv 0$, $(S, I, R)$ solves the classical SIR model with transmission rate $\beta_0$.
 
 
 ## Sources
