@@ -18,7 +18,9 @@ the last approximation assuming Hardy–Weinberg proportions and ignoring imputa
 
 By the Frisch–Waugh–Lovell theorem the coefficient of $X_j$ in the multiple regression equals the slope of the regression of $Y$ on $\tilde X_j$, $\hat\beta_j = \tilde X_j^\top Y / \tilde X_j^\top \tilde X_j$, whose fixed-design variance under homoscedastic errors is $\sigma_{e,j}^2/\tilde X_j^\top\tilde X_j$. Without covariates $\tilde X_j^\top\tilde X_j = N_j\,\widehat{\mathrm{var}}(X_j)$, and $\sigma_{e,j}^2$ is $\mathrm{var}(Y)$ minus the variance explained by the single variant, negligible genome-wide; the remaining approximations are the ones stated. The median is used instead of the mean because the per-variant $\mathrm{var}(X_j)$ varies over orders of magnitude between common and rare variants, and because a few variants have grossly inflated standard errors. Since the median commutes with multiplication by a positive constant, the approximate $\mathrm{SE}_j$ give $\mathrm{median}(\mathrm{SE}_j) \approx \sqrt{\mathrm{var}(Y)/N}\cdot \mathrm{median}(\mathrm{var}(X_j)^{-1/2})$, which is (1). For a diallelic variant in Hardy–Weinberg proportions with minor allele frequency $\mathrm{MAF}$, the genotype dosage has variance $2\,\mathrm{MAF}(1 - \mathrm{MAF})$, which gives (2). Imputed dosages have variance reduced by the imputation quality, so $c$ computed per study from its own frequencies would hide exactly the frequency-distribution differences the diagnostic is meant to reveal; a reference value of $c$ per platform, panel and ancestry is used instead.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hardy–Weinberg proportions](../../../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
 
