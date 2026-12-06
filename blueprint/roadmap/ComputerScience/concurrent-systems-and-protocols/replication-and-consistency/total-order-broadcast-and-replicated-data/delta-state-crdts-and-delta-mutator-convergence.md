@@ -1,4 +1,4 @@
-# Delta-state CRDTs and delta-mutator strong eventual consistency
+# Delta-state CRDTs and delta-mutator convergence
 
 A delta-state CRDT replaces full-state gossip with incremental join-semilattice fragments produced by delta-mutators, preserving state convergence over unreliable networks and matching standard state-based CRDT causal consistency via delta-intervals.
 
@@ -16,7 +16,7 @@ $$
 
 **Theorem (Almeida, Shoker, and Baquero).**
 
-1. **Eventual convergence (Proposition 5.1).** If every local delta-mutation generated at every replica is joined (directly or inside a $\delta$-group) at least once into every other replica, then all replicas converge to the identical state, achieving [strong eventual consistency](../strong-eventual-consistency.md) despite message loss, reordering, and duplication.
+1. **Eventual convergence (Proposition 5.1).** If every local delta-mutation generated at every replica is joined (directly or inside a $\delta$-group) at least once into every other replica, then all replicas converge to the identical state, despite message loss, reordering, and duplication.
 2. **Causal consistency correspondence (Proposition 6.4 and Corollary 6.5).** If an anti-entropy algorithm ships only $\delta$-intervals and satisfies the *causal delta-merging condition*—joining $\Delta_j^{a,b}$ from replica $j$ into state $X_i$ only when $X_j^a \sqsubseteq X_i$—then every reachable replica state coincides with a reachable state of the corresponding full-state CRDT $(S, M, Q)$ and is causally consistent.
 
 ## Proof sketch
@@ -32,7 +32,6 @@ which simulates a full-state merge with $X_j^b$, while local steps satisfy $X \s
 ## Depends on
 
 - [Monotonic semilattice objects](../monotonic-semilattice-objects.md)
-- [Strong eventual consistency](../strong-eventual-consistency.md)
 - [Convergence of state-based CRDTs](../convergence-of-state-based-crdts.md)
 - [Causal delivery of updates](../causal-delivery-of-updates.md)
 

@@ -6,7 +6,6 @@
 - [Cardinality conditions for threshold Byzantine quorum systems and masking-register safety](cardinality-conditions-for-threshold-byzantine-quorum-systems-and-masking-regist.md)
 - [Safety and liveness of PBFT state machine replication with ideal authentication](safety-and-liveness-of-pbft-state-machine-replication-with-ideal-authentication.md)
 - [Uniform threshold quorum family and crash-fault quorum axioms](uniform-threshold-quorum-family.md)
-- [Crash-tolerant uniform threshold quorum bound n >= 2f + 1](crash-tolerant-uniform-quorum-threshold.md)
 - [Byzantine intersection failure at n = 3, f = 1 and tight quorum separation from crash faults](byzantine-equivocation-counterexample-and-crash-separation.md)
 - [Basic HotStuff quorum certificates, phases, and safeNode predicate](hotstuff-quorum-certificates-and-locking-model.md)
 - [Safety of Basic HotStuff](safety-of-basic-hotstuff.md)

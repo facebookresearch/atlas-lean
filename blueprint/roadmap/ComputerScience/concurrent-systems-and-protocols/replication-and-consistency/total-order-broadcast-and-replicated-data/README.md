@@ -8,4 +8,4 @@
 - [Attiya–Welch latency separation between linearizability and sequential consistency](attiya-welch-latency-lower-bound-for-linearizability.md)
 - [Relational transducer networks and coordination-free computability](relational-transducer-networks-and-coordination-free-computability.md)
 - [CALM theorem for relational transducer networks](calm-theorem-for-relational-transducer-networks.md)
-- [Delta-state CRDTs and delta-mutator strong eventual consistency](delta-state-crdts-and-delta-mutator-convergence.md)
+- [Delta-state CRDTs and delta-mutator convergence](delta-state-crdts-and-delta-mutator-convergence.md)
