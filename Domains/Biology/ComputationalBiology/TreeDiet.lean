@@ -59,10 +59,11 @@ Proved here:
 * `dpWork_le_of_binary`: with at most two children per node this is `24 * 12 ^ tw * (n + 1)`.
 
 The separation lemma (Lemma 1) is proved in
-`Domains.Biology.ComputationalBiology.TreeDietSeparation`, and the recurrence for the cells
-(Theorem 6) in `Domains.Biology.ComputationalBiology.TreeDietRecurrence`. The equivalence of
-tree-diets and colorings (Proposition 1) and the correctness of the algorithm (Theorem 7) are
-stated in `WantedExt.Biology.ComputationalBiology.TreeDietWanted`.
+`Domains.Biology.ComputationalBiology.TreeDietSeparation`, the equivalence of tree-diets and
+colorings (Proposition 1) in `Domains.Biology.ComputationalBiology.TreeDietColorings`, the
+recurrence for the cells (Theorem 6) in `Domains.Biology.ComputationalBiology.TreeDietRecurrence`
+and the correctness of the algorithm (Theorem 7) in
+`Domains.Biology.ComputationalBiology.TreeDietCorrectness`.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
