@@ -4,8 +4,6 @@ A Blum integer is a product $p_1 p_2$ of primes with $p_1 \equiv p_2 \equiv 3 \p
 
 **Theorem.** Unless the factoring of Blum integers is computable by polynomial-size circuits, neither Frege systems nor $\mathrm{TC}^0$-Frege admit [feasible interpolation](feasible-interpolation.md).
 
-**Consequence.** Under the same assumption, a proof system that p-simulates $\mathrm{TC}^0$-Frege on the formulas below is not automatable, provided it is closed under restrictions as in [the restriction argument](automatability-implies-interpolation.md). Examples include $\mathrm{TC}^0$-Frege itself, Frege and extended Frege. Refutations and automatability are taken for formulas of each system's own language.
-
 ## Proof sketch
 
 The formulas encode the Diffie–Hellman key exchange modulo a number $P$ as an unsatisfiable split formula $DH_n$:
@@ -16,27 +14,23 @@ $\mathrm{TC}^0$-Frege proves the uniqueness of the key, and with it the unsatisf
 
 An interpolation function computes that bit of the secret key from the public data, and the same holds for every other bit. So feasible interpolation would break the Diffie–Hellman scheme with polynomial-size circuits. For a Blum integer $P$, this would factor $P$, by a reduction of Biham, Boneh and Reingold. Frege p-simulates $\mathrm{TC}^0$-Frege on these formulas, so the same holds for Frege.
 
-An automatable system that is closed under restrictions has feasible interpolation, which gives the consequence.
-
 ## Expansion
 
+- *Automatability (a corollary).* In §6, p. 1951, Bonet, Pitassi and Raz give the consequence for threshold Frege and for any system that polynomially simulates threshold Frege, not merely one that simulates a particular family of refutations. Their Theorem 1.1 uses [closure under restrictions](automatability-implies-interpolation.md): under the same factoring assumption, an automatable system with that closure cannot polynomially simulate threshold Frege. Here automatability concerns deterministic algorithms on the system’s own input language.
 - *Uniformity.*
   - The hypothesis concerns circuits, so it is nonuniform. The conclusion about automatability concerns deterministic algorithms.
   - The formulas $DH_n$ are themselves nonuniform: they hardwire, for each length, small primes and constants used for iterated products. The source leaves the uniform setting open.
-- *Source statement.* The source states the consequence for $\mathrm{TC}^0$-Frege "as well as any system that can polynomially simulate" it. Its proof that a system without feasible interpolation is not automatizable substitutes an assignment into a refutation. That is the closure under restrictions stated above.
 - *Size.* Proof size counts symbols, summed over the sequents of a proof.
 
 ## Depends on
 
 - [Feasible interpolation](feasible-interpolation.md)
-- [Automatable proof systems](automatable-proof-system.md)
 - [TC$^0$-Frege (threshold logic)](../bounded-depth-frege-and-resk/bounded-depth-frege-systems/tc0-frege-systems.md)
 - [Frege proof systems](../extended-frege-and-bounded-arithmetic/extended-and-substitution-frege/frege-system.md)
 
 ## Proof depends on
 
-- The polynomial-size threshold-Frege refutations of the split Diffie–Hellman formulas, including the shared auxiliary arithmetic data (source, §§4–6).
-- [Automatability implies feasible interpolation for systems closed under restriction](automatability-implies-interpolation.md)
+- The polynomial-size threshold-Frege refutations of the split Diffie–Hellman formulas, including the shared auxiliary arithmetic data (source, §§4–5 and 7 (proof of Lemma 5.1)).
 - Breaking the Diffie–Hellman scheme modulo a Blum integer is at least as hard as factoring it (Biham, Boneh and Reingold, 1999) (no page).
 
 ## Sources
