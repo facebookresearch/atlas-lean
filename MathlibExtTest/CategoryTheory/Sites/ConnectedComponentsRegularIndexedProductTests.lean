@@ -99,3 +99,19 @@ example : ((Fan.IsLimit.lift (familyIsProduct G) legs).hom.app star) (1 : G) = i
   funext i
   change input i * (1 : G) = input i
   exact mul_one _
+
+-- Read each relative coordinate directly on the translated generator `(a * b, 1, b)`.
+example : (relative translated).val 0 = 1 ∧ (relative translated).val 1 = b * a ∧
+    (relative translated).val 2 = a := by
+  have h := componentsEquiv_ι G (0 : I) translated
+  have b_inv : b⁻¹ = b := Equiv.symm_swap _ _
+  refine ⟨?_, ?_, ?_⟩
+  · refine (congrArg (fun x : Normalized G (0 : I) ↦ x.val 0) h).trans ?_
+    change (a * b) * (a * b)⁻¹ = 1
+    exact mul_inv_cancel _
+  · refine (congrArg (fun x : Normalized G (0 : I) ↦ x.val 1) h).trans ?_
+    change (1 : G) * (a * b)⁻¹ = b * a
+    rw [one_mul, mul_inv_rev, b_inv, a_inv]
+  · refine (congrArg (fun x : Normalized G (0 : I) ↦ x.val 2) h).trans ?_
+    change b * (a * b)⁻¹ = a
+    rw [mul_inv_rev, b_inv, a_inv, ← mul_assoc, bb, one_mul]
