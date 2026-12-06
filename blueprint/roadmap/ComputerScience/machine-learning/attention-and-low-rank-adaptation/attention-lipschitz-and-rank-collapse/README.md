@@ -1,6 +1,6 @@
 # Attention Lipschitz bounds and rank collapse
 
-Stability and depth-asymptotic geometry of self-attention layers: exact softmax Jacobian and Lipschitz constant, non-Lipschitzness of dot-product attention, Lipschitz bounds for L2 self-attention, doubly exponential rank collapse in pure attention, mitigation by skip connections and MLPs, and continuous-time token clustering.
+Stability and depth-asymptotic geometry of self-attention layers: the softmax Jacobian, non-Lipschitzness of dot-product attention, Lipschitz bounds for L2 self-attention, doubly exponential rank collapse in pure attention, mitigation by skip connections and MLPs, and continuous-time token clustering.
 
 - [Softmax Jacobian](softmax-jacobian-and-lipschitz-constant.md)
 - [Dot-product self-attention is not globally Lipschitz](dot-product-self-attention-not-globally-lipschitz.md)

@@ -1,6 +1,6 @@
 # Structured state-space sequence model theory
 
-Continuous-to-discrete theory of structured state-space sequence models (SSMs): bilinear discretization and Hurwitz-to-Schur stability preservation, the HiPPO-LegS polynomial memory ODE, S4 DPLR Cauchy kernel reduction, structured state-space duality with masked linear attention, and approximation rates with memory decay.
+Continuous-to-discrete theory of structured state-space sequence models (SSMs): bilinear discretization and its eigenvalues, the HiPPO-LegS polynomial memory ODE, S4 DPLR Cauchy kernel reduction, structured state-space duality with masked linear attention, and approximation rates with memory decay.
 
 - [Continuous-time LTI state-space models and bilinear discretization](continuous-time-lti-state-space-and-discretization.md)
 - [Eigenvalues of the bilinear discretization](bilinear-discretization-preserves-stability.md)

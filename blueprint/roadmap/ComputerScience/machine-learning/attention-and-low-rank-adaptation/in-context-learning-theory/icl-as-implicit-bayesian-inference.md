@@ -4,10 +4,10 @@ When pretraining text follows a mixture of hidden Markov models indexed by conce
 
 Consider a pretraining language distribution $p$ defined as a mixture of hidden Markov models (HMMs) over latent concepts $\theta \in \Theta$ with prior $p(\theta)$, emitting tokens according to $p(\cdot \mid \theta)$. An in-context prompt $S_n$ consists of $n$ independent demonstrations $(x_1, y_1), \dots, (x_n, y_n)$ separated by a delimiter token $o^{\mathrm{delim}}$ and drawn from a fixed target concept $\theta^* \in \Theta$, followed by a test input $x_{\mathrm{test}}$.
 
-Assume the Section 2.1 conditions of Xie et al. (ICLR 2022, Assumptions 1–5: delimiter-state transition bounds $c_1, \dots, c_4$, prompt-start total-variation distance below $\Delta / 4$, well-specification, and regularity), together with the **distinguishability condition** (Condition 1) that for every alternative concept $\theta \ne \theta^*$, the summed per-position KL divergence exceeds the start and delimiter mismatch errors:
+Assume the Section 2.1 conditions of Xie et al. (ICLR 2022, Assumptions 1–5: delimiter-state transition bounds $c_1, \dots, c_4$, prompt-start total-variation distance below $\Delta / 4$, well-specification, and regularity), together with the **distinguishability condition** (Condition 1) that for every alternative concept $\theta \ne \theta^*$, the summed per-position KL divergence exceeds the start and delimiter mismatch errors, which depend on $\theta$:
 
 $$
-\sum_{j=1}^{k} \mathrm{KL}_j(\theta^* \,\|\, \theta) > \varepsilon_{\mathrm{start}} + \varepsilon_{\mathrm{delim}}.
+\sum_{j=1}^{k} \mathrm{KL}_j(\theta^* \,\|\, \theta) > \varepsilon_{\mathrm{start}}^{\theta} + \varepsilon_{\mathrm{delim}}^{\theta}.
 $$
 
 Then as the number of in-context demonstrations $n \to \infty$, the pretraining language model's MAP prediction converges to the Bayes-optimal prompt prediction (Xie et al., Theorem 1):
