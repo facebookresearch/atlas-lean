@@ -14,6 +14,14 @@ where $u \preceq v$ iff $u$ is a prefix of $v$, $S = \{(u, um) : u \in M^*, m \i
 
 **Binary tree.** For $\mathcal{M}_2 = (\{0,1\}, \{0\}, \{1\})$ the weak and strong iterations are interdefinable (the clone predicate is definable when $M$ is finite and each of its elements is definable, as the source assumes in Section 2: $C(v) \leftrightarrow \bigvee_{m \in M} \exists u\,(R_m^*(u) \wedge S(u, v) \wedge R_m^*(v))$), and $\mathcal{M}^\#_{2,E}$ is the binary tree with the equal-level relation.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Shelah–Stupp (weak) and Muchnik–Walukiewicz (strong) proved that monadic second-order logic over the iteration is decidable when it is decidable over $\mathcal{M}$. With $E$ the full monadic theory of the binary tree becomes undecidable (without $E$ it is the decidable [monadic second-order logic of two successors](../../../TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/monadic-second-order-logic-of-two-successors.md) in another signature), but its chain theory is decidable (Thomas). The source proves that the chain theory of $\mathcal{M}^\#_E$ with $\mathcal{L}$ on siblings is decidable whenever the $\mathcal{L}$-theory of $\mathcal{M}$ is (for admissible $\mathcal{M}$, which has two singleton predicates naming elements $0$ and $1$), by coding chains as $\omega$-words over $M \times \{0,1\}$ and using Büchi automata whose transitions are given by $\mathcal{L}$-formulas.
