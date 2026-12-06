@@ -77878,6 +77878,7 @@
 "MathlibExt.Analysis.DoublingHilbertEuclideanEmbeddingWanted.conjecture_refuted": "361e62c5d6fe7378",
 "MathlibExt.Analysis.DyadicGeometricSequenceNotMeasureUniversalWanted.conjecture": "ae1f979f9475b149",
 "MathlibExt.Analysis.DyadicGeometricSequenceNotMeasureUniversalWanted.conjecture_holds": "cc5494d255868277",
+"MathlibExt.Analysis.EllipticLiouvilleWanted.exists_eventuallyEq_const_of_nonneg_order": "ef82f9710bf7875d",
 "MathlibExt.Analysis.EntireAsymptoticPathLengthErdosProblem1115Wanted.HasFiniteOrder": "d0328e5cef3fafb0",
 "MathlibExt.Analysis.EntireAsymptoticPathLengthErdosProblem1115Wanted.asymptoticPathOfLinearLength": "2eb57b7f5e8ef009",
 "MathlibExt.Analysis.EntireAsymptoticPathLengthErdosProblem1115Wanted.asymptoticPathOfLinearLength_refuted": "d73aa62fc655fcb7",
