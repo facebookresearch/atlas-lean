@@ -18,6 +18,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # GRAPH MOTIF: definitions
 
+These are the definitions that the statements of `WantedExt.Complexity.NPComplete.GraphMotifWanted`
+use, moved here from that module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` (finite, simple, undirected), a vertex coloring `c : V → C`,
 and a multiset `M` of colors.
 QUESTION: is there a connected subgraph whose vertex color multiset equals `M`?

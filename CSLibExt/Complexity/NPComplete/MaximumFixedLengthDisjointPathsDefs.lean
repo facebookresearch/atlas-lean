@@ -17,6 +17,10 @@ public import MathlibExt.Combinatorics.SimpleGraph.Connectivity
 /-!
 # MAXIMUM FIXED-LENGTH DISJOINT PATHS: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)`, specified vertices `s` and `t`, and positive integers
 `J, K ≤ |V|`. QUESTION: does `G` contain `J` or more mutually vertex-disjoint paths from `s` to
 `t`, each involving exactly `K` edges?

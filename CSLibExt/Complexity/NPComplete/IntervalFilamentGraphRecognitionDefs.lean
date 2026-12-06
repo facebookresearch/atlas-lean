@@ -20,6 +20,10 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 /-!
 # RECOGNITION OF INTERVAL FILAMENT GRAPHS: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntervalFilamentGraphRecognitionWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)`. QUESTION: is `G` an interval filament graph (ISGCI `gc_390`), i.e.
 "the intersection graph of continuous non-negative functions defined on closed intervals with
 zero-values on their endpoints"? Pergel (2007) proved recognition of this class NP-complete.

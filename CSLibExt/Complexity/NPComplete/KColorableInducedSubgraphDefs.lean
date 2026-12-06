@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs
 /-!
 # K-COLORABLE INDUCED SUBGRAPH: definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.KColorableInducedSubgraphWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
 For a fixed positive integer `k`:
 
 INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`.
@@ -36,7 +40,7 @@ the property "`k`-colorable", so the instance type, `InducedSubgraphWithProperty
 reused unchanged. `k`-colorability is Mathlib's `SimpleGraph.Colorable k`.
 
 The [GT21] theorem assumes that the property can be tested in polynomial time, which fails for
-`k ≥ 3` unless P = NP; the statement below is unconditional for each `k ≥ 1`.
+`k ≥ 3` unless P = NP; the statement of that wanted module is unconditional for each `k ≥ 1`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

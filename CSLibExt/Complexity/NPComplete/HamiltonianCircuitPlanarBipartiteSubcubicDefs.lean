@@ -18,6 +18,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT ON PLANAR BIPARTITE GRAPHS OF MAXIMUM DEGREE 3: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitPlanarBipartiteSubcubicWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a finite simple undirected graph `G = (V, E)` that is bipartite, planar, and has maximum
 degree at most 3 (ISGCI class `gc_1055`, bipartite ∩ maximum degree 3 ∩ planar).
 QUESTION: does `G` contain a Hamiltonian circuit, i.e. a simple cycle through every vertex?

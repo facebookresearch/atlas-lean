@@ -17,6 +17,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # INTERSECTION GRAPH BASIS: definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.IntersectionGraphBasisWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 Given a graph `G = (V, E)` and a positive integer `K ≤ |E|`, is there a finite set `S` with
 `|S| ≤ K` and a subset `S[v] ⊆ S` for each `v ∈ V` such that `{u, v} ∈ E` if and only if
 `S[u]` and `S[v]` intersect?

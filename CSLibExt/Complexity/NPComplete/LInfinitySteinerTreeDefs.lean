@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.RectilinearSteinerTreeDefs
 /-!
 # GEOMETRIC STEINER TREE in the L∞ metric: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.LInfinitySteinerTreeWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a set `P ⊆ ℤ × ℤ` of points in the plane and a positive integer `K`.
 QUESTION: is there a finite set `Q ⊆ ℤ × ℤ` such that there is a spanning tree of total
 weight `K` or less for the vertex set `P ∪ Q`, where the weight of an edge

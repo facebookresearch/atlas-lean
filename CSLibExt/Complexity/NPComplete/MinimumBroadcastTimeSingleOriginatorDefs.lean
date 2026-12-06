@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.MinimumBroadcastTimeDefs
 /-!
 # MINIMUM BROADCAST TIME with a single originator: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumBroadcastTimeSingleOriginatorWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)`, a subset `V₀ ⊆ V` with `|V₀| = 1`, and a positive integer `K`.
 QUESTION: can a message be "broadcast" from the base set `V₀` to all other vertices in time `K`,
 that is, is there a sequence `V₀, E₁, V₁, E₂, …, E_K, V_K` such that each `Vᵢ ⊆ V`, each

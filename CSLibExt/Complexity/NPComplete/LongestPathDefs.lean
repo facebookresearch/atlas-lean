@@ -16,6 +16,9 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # LONGEST PATH: definitions
 
+These are the definitions that the statements of `WantedExt.Complexity.NPComplete.LongestPathWanted`
+use, moved here from that module so that their proofs can import them from `CSLibExt`.
+
 An undirected graph, a bound `K`, and distinguished endpoints `s` and `t` (Garey-Johnson ND29).
 The question is whether the graph has a simple path from `s` to `t` with at least `K` edges.
 

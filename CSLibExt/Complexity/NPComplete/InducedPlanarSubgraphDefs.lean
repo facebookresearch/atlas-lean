@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs
 /-!
 # INDUCED PLANAR SUBGRAPH: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.InducedPlanarSubgraphWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a subset
 `V' ⊆ V` with `|V'| ≥ K` such that the subgraph of `G` induced by `V'` is planar?
 
@@ -29,8 +33,8 @@ reused unchanged. Planarity is the shared MathlibExt predicate `SimpleGraph.IsPl
 this is planarity for finite simple graphs.
 
 The [GT21] theorem is stated under hypotheses on the property (hereditary, nontrivial,
-polynomial-time testable); the statement below is unconditional and does not depend on
-establishing those hypotheses for planarity.
+polynomial-time testable); the statements of that wanted module are unconditional and do not depend
+on establishing those hypotheses for planarity.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

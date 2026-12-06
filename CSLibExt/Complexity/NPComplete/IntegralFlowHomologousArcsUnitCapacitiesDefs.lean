@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.IntegralFlowHomologousArcsDefs
 /-!
 # INTEGRAL FLOW WITH HOMOLOGOUS ARCS with unit capacities: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntegralFlowHomologousArcsUnitCapacitiesWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a directed graph `G = (V, A)`, specified vertices `s` and `t`, capacity `c(a) = 1`
 for each `a ∈ A`, a requirement `R ∈ ℤ⁺`, and a set `H ⊆ A × A` of "homologous" pairs of arcs.
 QUESTION: is there a flow function `f : A → ℤ₀⁺` such that (1) `f(a) ≤ c(a)` for all `a ∈ A`,

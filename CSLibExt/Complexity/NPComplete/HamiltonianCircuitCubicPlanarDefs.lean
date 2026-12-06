@@ -17,6 +17,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT ON PLANAR CUBIC GRAPHS: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitCubicPlanarWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a finite simple undirected graph `G = (V, E)` that is cubic (every vertex has degree
 exactly 3) and planar (ISGCI class `gc_1102`, cubic ∩ planar).
 QUESTION: does `G` contain a Hamiltonian circuit, i.e. a simple cycle through every vertex?

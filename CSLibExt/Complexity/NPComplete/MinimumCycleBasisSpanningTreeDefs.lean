@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTree
 /-!
 # MINIMUM CYCLE BASIS SPANNING TREE: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumCycleBasisSpanningTreeWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` and a bound `B > 0`.
 QUESTION: is there a spanning tree `T` of `G` that yields a "cycle basis" for `G` of total length
 `B` or less? (The cycle basis corresponding to a given spanning tree `T` consists of all those

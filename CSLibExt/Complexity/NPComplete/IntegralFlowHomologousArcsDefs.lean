@@ -15,6 +15,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # INTEGRAL FLOW WITH HOMOLOGOUS ARCS: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntegralFlowHomologousArcsWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a directed graph `G = (V, A)`, specified vertices `s` and `t`, a capacity
 `c(a) ∈ ℤ⁺` for each `a ∈ A`, a requirement `R ∈ ℤ⁺`, and a set `H ⊆ A × A` of "homologous"
 pairs of arcs. QUESTION: is there a flow function `f : A → ℤ₀⁺` such that (1) `f(a) ≤ c(a)` for

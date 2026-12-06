@@ -15,6 +15,10 @@ public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 /-!
 # MAXIMUM AGREEMENT SUBTREE for three trees: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumAgreementSubtreeThreeTreesWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: three rooted trees `T₁, T₂, T₃` (internal degrees unbounded) with the same leaf set
 `X`, and an integer `K`. QUESTION: is there a set `Y ⊆ X` with `|Y| ≥ K` such that the
 homeomorphic subtrees `T₁|Y, T₂|Y, T₃|Y` (the subtree spanned by `Y`, with vertices of one child

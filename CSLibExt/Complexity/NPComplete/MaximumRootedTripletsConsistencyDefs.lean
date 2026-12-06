@@ -15,6 +15,10 @@ public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 /-!
 # MAXIMUM ROOTED TRIPLETS CONSISTENCY: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumRootedTripletsConsistencyWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a finite set `X` of species, a set `R` of rooted triplets `ab|c` (three distinct
 species of `X`), and an integer `K`.
 QUESTION: is there a rooted phylogenetic tree with leaf set `X` that is consistent with at least

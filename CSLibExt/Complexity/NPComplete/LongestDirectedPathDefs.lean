@@ -16,6 +16,10 @@ public import Cslib.Foundations.Data.List.IsChainFromTo
 /-!
 # LONGEST DIRECTED PATH: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.LongestDirectedPathWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
+
 INSTANCE: a directed graph `G = (V, A)`, a length `l(a) ∈ ℤ⁺` for each `a ∈ A`, a positive
 integer `K`, and specified vertices `s, t ∈ V`. QUESTION: is there a simple directed path in
 `G` from `s` to `t` of length `K` or more, i.e., whose arc lengths sum to at least `K`?

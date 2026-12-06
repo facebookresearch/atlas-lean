@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTree
 /-!
 # MINIMUM MAX-FLOW SPANNING TREE: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumMaxFlowSpanningTreeWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` and a bound `B > 0`.
 QUESTION: is there a spanning tree `T = (V, E')` for `G` such that for all edges `e ∈ E'`, the
 "flow" on `e`, i.e., the number `f(e)` of pairs of vertices `u, v ∈ V` that would be

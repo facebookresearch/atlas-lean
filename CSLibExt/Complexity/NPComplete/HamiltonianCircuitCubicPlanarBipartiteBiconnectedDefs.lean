@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitCubicPlanarBiconn
 /-!
 # HAMILTONIAN CIRCUIT on 2-connected cubic planar bipartite graphs: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitCubicPlanarBipartiteBiconnectedWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a finite simple undirected graph `G = (V, E)` that is 2-connected, cubic (every vertex
 has degree 3), planar and bipartite. QUESTION: does `G` contain a Hamiltonian circuit?
 

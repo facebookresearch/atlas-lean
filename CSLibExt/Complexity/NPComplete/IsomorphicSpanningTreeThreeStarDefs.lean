@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.IsomorphicSpanningTreeDefs
 /-!
 # ISOMORPHIC SPANNING TREE for 3-stars: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IsomorphicSpanningTreeThreeStarWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` and a 3-star `T = (V_T, E_T)`, that is,
 `V_T = {v₀} ∪ {uᵢ, vᵢ, wᵢ : 1 ≤ i ≤ n}` and
 `E_T = {{v₀, uᵢ}, {uᵢ, vᵢ}, {vᵢ, wᵢ} : 1 ≤ i ≤ n}`. QUESTION: does `G` contain a spanning tree

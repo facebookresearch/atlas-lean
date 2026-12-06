@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.StackerCraneDefs
 /-!
 # STACKER-CRANE with unit lengths: definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.StackerCraneUnitLengthsWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 INSTANCE: a mixed graph `G = (V, A, E)` (`A` directed edges, `E` undirected edges) in which
 every edge has length `1`, and a bound `B ∈ ℤ⁺`. QUESTION: is there a cycle in `G` that includes
 each directed edge in `A` at least once, traversing such edges only in the specified direction,

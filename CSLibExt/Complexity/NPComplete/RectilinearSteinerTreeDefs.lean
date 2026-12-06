@@ -18,6 +18,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # RECTILINEAR STEINER TREE: definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.RectilinearSteinerTreeWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 INSTANCE: a set `P ⊆ ℤ × ℤ` of points in the plane and a positive integer `K`.
 QUESTION: is there a finite set `Q ⊆ ℤ × ℤ` such that there is a spanning tree of total
 weight `K` or less for the vertex set `P ∪ Q`, where the weight of an edge

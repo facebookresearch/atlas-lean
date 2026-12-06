@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs
 /-!
 # INDUCED CONNECTED SUBGRAPH WITH PROPERTY Π: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.InducedConnectedSubgraphWithPropertyPiWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
 For a fixed hereditary graph property `Π` that holds for arbitrarily large connected graphs but
 not for all connected graphs: INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`.
 QUESTION: is there a subset `V' ⊆ V` with `|V'| ≥ K` such that the subgraph of `G` induced by
@@ -24,7 +28,7 @@ QUESTION: is there a subset `V' ⊆ V` with `|V'| ≥ K` such that the subgraph 
 Garey and Johnson, [GT22], comment: "NP-hard for any hereditary property that holds for
 arbitrarily large connected graphs but not for all connected graphs. If, in addition, one can
 determine in polynomial time whether `Π` holds for a graph, then the problem is NP-complete."
-The theorem states the NP-complete case. Crescenzi and Kann's MINIMUM VERTEX DELETION TO
+The wanted module states the NP-complete case. Crescenzi and Kann's MINIMUM VERTEX DELETION TO
 OBTAIN CONNECTED SUBGRAPH WITH PROPERTY P is the same question with the deleted set
 `V - V'` bounded by `|V| - K`.
 

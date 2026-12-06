@@ -17,6 +17,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT on planar k-regular graphs (k = 4, 5): definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitPlanarRegularWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 For `k = 4` and for `k = 5`: INSTANCE: a finite simple undirected graph `G = (V, E)` that is
 planar and `k`-regular (every vertex has degree `k`). QUESTION: does `G` contain a Hamiltonian
 circuit?

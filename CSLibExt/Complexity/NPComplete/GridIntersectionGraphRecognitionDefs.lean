@@ -14,6 +14,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # GRID INTERSECTION GRAPH RECOGNITION: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.GridIntersectionGraphRecognitionWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 A grid intersection graph is "an intersection graph of horizontal and vertical segments in the
 plane where parallel segments do not intersect" (Chaplick, Felsner, Hoffmann and Wiechert): a
 bipartite graph with sides `U` and `W` whose `U`-vertices are represented by horizontal segments

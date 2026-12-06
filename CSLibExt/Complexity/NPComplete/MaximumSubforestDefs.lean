@@ -19,6 +19,10 @@ public import CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs
 /-!
 # MAXIMUM SUBFOREST: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumSubforestWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
+
 INSTANCE: a tree `G = (V, E)`, a set `H` of trees, and a positive integer `K`.
 QUESTION: is there a subset `E' ⊆ E` with `|E'| ≥ K` such that the subgraph `G' = (V, E')`
 does not contain any subtree isomorphic to a tree from `H`?

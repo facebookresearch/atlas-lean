@@ -17,6 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # GRAPH MOTION PLANNING: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.GraphMotionPlanningWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
+
 INSTANCE: a connected undirected graph `G = (V, E)`, a start vertex `s ∈ V` where the robot is
 initially placed, a goal vertex `t ∈ V`, a set `W ⊆ V \ {s}` of vertices where the obstacles are
 initially placed, and a positive integer `K`.

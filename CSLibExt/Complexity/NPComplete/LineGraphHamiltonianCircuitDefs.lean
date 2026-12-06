@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT on line graphs: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.LineGraphHamiltonianCircuitWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a line graph `G = (V, E)`, that is, a graph isomorphic to the line graph `L(H)` of
 some finite simple graph `H` (the vertices of `L(H)` are the edges of `H`, two being adjacent
 when they share an endpoint).

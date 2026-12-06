@@ -18,6 +18,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 /-!
 # HAMILTONIAN CIRCUIT given a Hamiltonian path: definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitGivenHamiltonianPathWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
 An instance is a graph `G = (V, E)` together with a Hamiltonian path of `G`. The question is
 whether `G` contains a Hamiltonian circuit, a simple cycle through every vertex exactly once.
 Papadimitriou and Steiglitz (1977) proved that knowing a Hamiltonian path does not help: the

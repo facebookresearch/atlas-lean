@@ -17,6 +17,10 @@ public import Mathlib.Logic.Equiv.Defs
 /-!
 # KIDNEY EXCHANGE (perfect cycle cover with cycles of length at most L): definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.KidneyExchangeWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
+
 A barter exchange market is a directed graph `G = (V, E)` with one vertex per agent and an
 edge from an agent `vᵢ` to another agent `vⱼ` when `vᵢ` wants the item of `vⱼ`; an exchange is
 a collection of disjoint (directed) cycles. Abraham, Blum and Sandholm (2007), Theorem 1:

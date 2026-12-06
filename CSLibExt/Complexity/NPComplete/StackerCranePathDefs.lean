@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.StackerCraneDefs
 /-!
 # STACKER-CRANE PATH: definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.StackerCranePathWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
 INSTANCE: a mixed graph `G = (V, A, E)` (`A` directed edges, `E` undirected edges), a length
 `l(e) ∈ ℤ₀⁺` for each `e ∈ A ∪ E`, and a bound `B ∈ ℤ⁺`. QUESTION: is there a path in `G`
 that includes each directed edge in `A` at least once, traversing such edges only in the
@@ -29,7 +33,7 @@ edge from its tail to its head or an undirected edge in either direction, where 
 starts at the vertex where the previous one ended. Its length is the sum of the lengths of its
 moves, counted with repetition; a walk with no moves stays at one vertex, so the empty graph
 has no path. Numbers use the binary encoding. The comment's variant with
-specified endpoints is a separate problem and is not stated here.
+specified endpoints is a separate problem and is not defined here.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

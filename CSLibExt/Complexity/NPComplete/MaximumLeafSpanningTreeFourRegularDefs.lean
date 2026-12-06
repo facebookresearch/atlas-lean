@@ -18,6 +18,10 @@ public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 /-!
 # MAXIMUM LEAF SPANNING TREE on 4-regular graphs: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumLeafSpanningTreeFourRegularWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` that is regular of degree 4, and a positive integer `K ≤ |V|`.
 QUESTION: is there a spanning tree for `G` in which `K` or more vertices have degree 1?
 

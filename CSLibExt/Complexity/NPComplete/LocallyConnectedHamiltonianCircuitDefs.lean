@@ -18,6 +18,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT on locally connected graphs of maximum degree 7: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.LocallyConnectedHamiltonianCircuitWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a locally connected graph `G = (V, E)` with maximum degree `Δ(G) ≤ 7`; locally
 connected means that for every vertex `v` the subgraph induced by its neighbourhood `N(v)` is
 connected.

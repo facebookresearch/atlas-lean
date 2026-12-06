@@ -17,6 +17,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT on maximal planar graphs: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitMaximalPlanarWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a maximal planar graph `G = (V, E)`, that is, a planar graph to which no edge can be
 added without destroying planarity (a triangulation).
 QUESTION: does `G` contain a Hamiltonian circuit, i.e. a simple cycle through every vertex?

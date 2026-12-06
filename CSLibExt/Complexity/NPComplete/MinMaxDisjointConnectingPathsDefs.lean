@@ -17,6 +17,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MINIMUM MAXIMUM DISJOINT CONNECTING PATHS: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinMaxDisjointConnectingPathsWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)`, a length function `l : E → ℕ`, a pair of vertices `s, t ∈ V`,
 and a positive integer `K`.
 QUESTION: are there two vertex-disjoint paths in `G` connecting `s` and `t` such that the
@@ -36,7 +40,7 @@ non-negative integers (their MAXIMUM INTEGER M-DIMENSIONAL KNAPSACK entry reads 
 
 Crescenzi and Kann write the paths as vertex sequences `s, u₁, …, u_m, t` and
 `s, v₁, …, v_n, t` with `m, n ≥ 1`, which excludes the one-edge path along an edge `{s, t}`;
-the statement here follows Li, McCormick and Simchi-Levi ("two disjoint paths from `s` to
+the definition here follows Li, McCormick and Simchi-Levi ("two disjoint paths from `s` to
 `t`"), where that edge may be one of the two paths.
 
 Encoding: the instance is decoded from a bitstring with the repository's

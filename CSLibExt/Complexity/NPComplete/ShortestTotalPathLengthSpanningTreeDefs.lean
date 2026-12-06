@@ -18,6 +18,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 /-!
 # SHORTEST TOTAL PATH LENGTH SPANNING TREE: definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` and an integer bound `B ∈ ℤ⁺`.
 QUESTION: is there a spanning tree `T` for `G` such that the sum, over all pairs of vertices
 `u, v ∈ V`, of the length of the path in `T` from `u` to `v` is no more than `B`?

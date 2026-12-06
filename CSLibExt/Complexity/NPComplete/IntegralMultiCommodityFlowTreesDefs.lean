@@ -18,6 +18,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 /-!
 # INTEGRAL K-MULTICOMMODITY FLOW ON TREES: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntegralMultiCommodityFlowTreesWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a tree `T = (V, E)`, a capacity function `c : E → ℕ`, `k` pairs of vertices
 `(sᵢ, tᵢ)`, and a positive integer `K`.
 QUESTION: is there a flow `fᵢ ∈ ℕ` for each pair `(sᵢ, tᵢ)` such that, for each `e ∈ E`,

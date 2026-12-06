@@ -16,6 +16,10 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # MAXIMUM COMMON INDUCED SUBGRAPH: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumCommonInducedSubgraphWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 Two undirected graphs and a bound `K`. The question is whether they have a common induced
 subgraph on at least `K` vertices: subsets of vertices of the two graphs and a bijection
 between them preserving adjacency in both directions.
