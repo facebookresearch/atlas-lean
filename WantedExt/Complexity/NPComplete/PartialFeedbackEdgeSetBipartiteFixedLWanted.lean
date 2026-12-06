@@ -21,10 +21,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import WantedExt.Complexity.NPComplete.PartialFeedbackEdgeSetWanted
+public import CSLibExt.Complexity.NPComplete.PartialFeedbackEdgeSetBipartiteFixedLDefs
 
 @[expose] public section
 
@@ -39,7 +36,7 @@ from every circuit of length `L` or less in `G`?
 
 Garey and Johnson's comment on [GT9]: "Remains NP-complete for any fixed L ≥ 3 and for
 bipartite graphs (with fixed L ≥ 4)." This is the restriction of PARTIAL FEEDBACK EDGE SET
-(`WantedExt.Complexity.NPComplete.PartialFeedbackEdgeSetWanted`) to bipartite graphs, with `L`
+(`CSLibExt.Complexity.NPComplete.PartialFeedbackEdgeSetDefs`) to bipartite graphs, with `L`
 no longer part of the instance. The instance is the graph and `K`; `withBound i L` appends the
 fixed `L` to obtain an instance of that problem, whose `WellFormed` (including the source's
 `L ≤ |V|`) and `PartialFeedbackEdgeSetFeasible` are reused unchanged, and `WellFormed` here adds
@@ -55,31 +52,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- An instance for a fixed cycle-length bound: vertex count `n` (vertices `Fin n`), edge list,
-bound `K`. -/
-abbrev BipartiteFixedLInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The PARTIAL FEEDBACK EDGE SET instance given by `i` and the cycle-length bound `L`. -/
-abbrev withBound (i : BipartiteFixedLInstance) (L : ℕ) :
-    PartialFeedbackEdgeSet.PartialFeedbackEdgeSetInstance :=
-  (i.1, i.2.1, i.2.2, L)
-
-/-- Well-formedness for the fixed bound `L`: the PARTIAL FEEDBACK EDGE SET instance
-`withBound i L` is well formed and its graph is bipartite. -/
-def WellFormed (i : BipartiteFixedLInstance) (L : ℕ) : Prop :=
-  PartialFeedbackEdgeSet.WellFormed (withBound i L) ∧
-    (PartialFeedbackEdgeSet.Graph (withBound i L)).IsBipartite
-
-open Classical in
-/-- PARTIAL FEEDBACK EDGE SET for bipartite graphs with the cycle-length bound fixed to `L`, as
-a decision problem over bitstrings. -/
-noncomputable def bipartiteFixedLDec (L : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := BipartiteFixedLInstance) x with
-  | some i => decide (WellFormed i L ∧
-      PartialFeedbackEdgeSet.PartialFeedbackEdgeSetFeasible (withBound i L))
-  | none => false
 
 /-- **PARTIAL FEEDBACK EDGE SET for bipartite graphs is NP-complete for every fixed `L ≥ 4`.**
 Source: Garey and Johnson (1979), [GT9], comment; Yannakakis (1978). -/
