@@ -448,4 +448,11 @@ info: 'MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.exists_cuts' depend
 #guard_msgs (whitespace := lax) in
 #print axioms exists_cuts
 
+-- The tent with knot 1/2 and knot price exactly one cannot supply a cut with price above one.
+example : ¬ ∃ θ z : ℝ, 1 < θ ∧ 3 / 4 + min z (1 - z) = 1 ∧ θ * z ≤ min z (1 - z) := by
+  rintro ⟨θ, z, hθ, he, hz⟩
+  have hmin : min z (1 - z) ≤ z := min_le_left _ _
+  have hpos : 0 < z := by linarith
+  nlinarith [mul_pos (sub_pos.mpr hθ) hpos]
+
 end MathlibExtTest.GameTheory.MechanismDesign.ShiftCutSelection

@@ -335,11 +335,13 @@ concave on `[0, 1]` with `rᵢ(0) ≥ 0`, and knots `0 < aᵢ < 1` such that `r�
 real number with `r₀ + ∑ᵢ rᵢ(0) ≤ 1 ≤ r₀ + ∑ᵢ rᵢ(aᵢ)`. Then `r₀ + ∑ᵢ rᵢ(0) = 1`, or there are
 `θ > 1` and `z` with, for every `i`, `0 ≤ zᵢ ≤ aᵢ`, `θ zᵢ ≤ rᵢ(zᵢ)`, `rᵢ(aᵢ)/aᵢ ≤ θ` if
 `zᵢ < aᵢ`, and `rᵢ(w) - rᵢ(zᵢ) ≤ θ (w - zᵢ)` for all `w ∈ [zᵢ, aᵢ]`, and with
-`r₀ + ∑ᵢ rᵢ(zᵢ) = 1`. Both alternatives can hold at once. The second need not hold when the first
-does. Its `θ` and `z` need not be unique.
+`r₀ + ∑ᵢ rᵢ(zᵢ) = 1`. The theorem asserts neither exclusivity of the alternatives nor uniqueness
+of the witnesses.
 
 Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, Algorithm 4, lines 1–10,
-as an existence statement. -/
+as an existence statement. The paper starts with a feasible instance with `r₀(0) ≥ 1/2` and
+`r₀(0) + ∑ᵢ rᵢ(qᵢ) > 1`. At its maximal ex ante threshold, Algorithm 4 chooses the cuts
+so that `r₀(0) + ∑ᵢ rᵢ(zᵢ) = 1`. -/
 theorem exists_cuts (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i))
     (hc : ∀ i, ContinuousOn (r i) (Icc 0 1)) (h0 : ∀ i, 0 ≤ r i 0) (ha0 : ∀ i, 0 < a i)
     (ha1 : ∀ i, a i < 1) (hmono : ∀ i, MonotoneOn (r i) (Icc 0 (a i)))
