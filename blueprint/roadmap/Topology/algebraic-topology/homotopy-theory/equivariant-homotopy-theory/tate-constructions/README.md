@@ -24,3 +24,5 @@ The articles below develop tate constructions.
 - [Relative homotopy fixed points of a normal finite subgroup](relative-normal-subgroup-homotopy-fixed-points.md)
 - [The relative norm of a normal finite subgroup](relative-normal-subgroup-norm.md)
 - [The relative Tate spectrum of a normal finite subgroup](relative-normal-subgroup-tate-spectrum.md)
+- [Cyclic prime-power Tate comparisons](cyclic-prime-power-comparisons/README.md)
+- [The bounded-below Tate orbit lemma](tate-orbit-lemma.md)
