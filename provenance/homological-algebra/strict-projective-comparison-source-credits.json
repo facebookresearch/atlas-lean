@@ -61,25 +61,25 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveProjectionCorrection.lean",
-      "published_sha256": "503204e506106334e283e088e1b69f4901d91f407cb1c2d7cdbfb2ddebdea3bb",
+      "published_sha256": "4828a18f0d327c0d43fb2bd6fb16b41f7567907272f760adf3311311a4704f8b",
       "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveInclusionCorrection.lean",
-      "published_sha256": "3f53d75d50ca342c360ff9b3bf628e12f032ac749d690e8c350499c54a39f6f8",
+      "published_sha256": "a26d4c93285598234ff7f5e7e3546b4c291387d620dfb312a922a2198a48af5b",
       "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveShortComplexComparison.lean",
-      "published_sha256": "3712826e5e1bc108a690b4f0f6d18781b0f03ccd43a339d36e13428527228828",
+      "published_sha256": "55c390bd7a0ba10935727474618539543133ab2f24849575ecc2ce99e1a33602",
       "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveRelativeComparisonHomotopy.lean",
-      "published_sha256": "045e296866ebb6935ac6751bf9f2f8504dd59593a2f2cc925ca5b54b9a751df7",
+      "published_sha256": "6a44b61d921f4cce5d57ba987912e50e84f80b427d88e0a8faf9385bc057b1f0",
       "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
       "has_imported_legacy_origin_row": false
     },
