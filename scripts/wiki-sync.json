@@ -165339,6 +165339,7 @@
 "WantedExt.Biology.BlackSigatokaBackwardBifurcationWanted.transitions": "931c0998d5fbfeee",
 "WantedExt.Biology.BloodOxygenContentWanted.bloodOxygenContent": "9e6a61a559ec2623",
 "WantedExt.Biology.BloodOxygenContentWanted.blood_oxygen_content": "1e218df321c909f7",
+"WantedExt.Biology.BoltzmannFluxDistributionWanted.exists_boltzmannFluxDistribution": "cbf878ea6521c8bc",
 "WantedExt.Biology.CPMAWanted.cpma_null_limit": "d93d74e8a542af0c",
 "WantedExt.Biology.CPMAWanted.estimatedRate": "3865c2d393499b18",
 "WantedExt.Biology.CPMAWanted.logLikelihood": "66f0f49bf3e40855",
