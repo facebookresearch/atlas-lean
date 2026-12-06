@@ -8,3 +8,4 @@
 - [Homomorphic evaluation of Boolean circuits layer by layer along a key chain](layered-circuit-evaluation.md)
 - [Fully homomorphic encryption from a circular-secure bootstrappable scheme](fhe-from-circular-security.md)
 - [Bootstrapping gives leveled fully homomorphic encryption](leveled-fhe-from-bootstrapping.md)
+- [Integer smudging lemma for FHE circuit privacy](smudging-lemma-fhe-circuit-privacy.md)
