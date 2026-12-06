@@ -12,8 +12,8 @@ public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 import MathlibExt.Combinatorics.Words.LetterPositionReconstruction
 import MathlibExt.Combinatorics.Words.RelativePositionInjective
-import MathlibExt.Combinatorics.Words.FibonacciDeletion
-import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
+import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
+import Mathlib.Data.Nat.Digits.Defs
 
 /-!
 # Gap codings of binary words
