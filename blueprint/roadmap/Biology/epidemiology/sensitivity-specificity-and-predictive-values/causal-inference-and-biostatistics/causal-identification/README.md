@@ -10,7 +10,6 @@ Graphical and potential-outcome conditions under which causal effects are identi
 - [Cate Sub RV](cate-sub-rv.md)
 - [Te VIM](te-vim.md)
 - [Te VIMscaled](te-vimscaled.md)
-- [Dr Pseudo](dr-pseudo.md)
 - [Treatment-effect variable importance measures](treatment-effect-variable-importance.md)
 
 ## Related topics
