@@ -3,6 +3,9 @@
 Finite-state machines that communicate through unbounded FIFO channels, in peer-to-peer, mailbox, one-channel, unidirectional, lossy, probabilistic lossy and timed variants, and the undecidability of their reachability, boundedness, synchronizability and model-checking problems.
 
 - [Synchronizability of communicating machines](synchronizability-of-communicating-machines.md)
+- [Operation](operation.md)
+- [Global State](global-state.md)
+- [Semantics](semantics.md)
 - [Lossy channel systems](lossy-channel-systems.md)
 - [Synchronizability of communicating finite-state machines is undecidable](synchronizability-is-undecidable.md)
 - [Almost-sure reachability in probabilistic lossy channel systems is undecidable](almost-sure-reachability-in-probabilistic-lossy.md)
