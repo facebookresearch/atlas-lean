@@ -520,6 +520,14 @@ private theorem empirical_point_lower
         one_mul, mul_neg, neg_neg]
     _ ≤ _ := mul_le_mul' le_rfl hfactor
 
+/-- An eventual bound `ν n ≤ exp (-(n * c))` gives `limsup n⁻¹ log (ν n) ≤ -c`. -/
+private theorem limsup_inv_mul_log_le {ν : ℕ → ℝ≥0∞} {c : ℝ}
+    (h : ∀ᶠ n : ℕ in atTop, ν n ≤ ENNReal.ofReal (Real.exp (-(n * c)))) :
+    limsup (fun n : ℕ => (n : EReal)⁻¹ * ENNReal.log (ν n)) atTop ≤ ((-c : ℝ) : EReal) := by
+  refine limsup_le_of_le (by isBoundedDefault) ?_
+  filter_upwards [h, eventually_gt_atTop 0] with n hn hn0
+  rwa [inv_mul_log_le_coe_iff hn0, mul_neg]
+
 private theorem empirical_upper
     (hmeas : ∀ i, Measurable (Xs i)) (hindep : iIndepFun Xs P)
     (α : ProbabilityMeasure X) (hlaw : ∀ i, P.map (Xs i) = (α : Measure X))
@@ -531,10 +539,7 @@ private theorem empirical_upper
   change limsup (fun n : ℕ => (n : EReal)⁻¹ * ENNReal.log (μ n F)) atTop ≤ _
   refine le_of_forall_gt_imp_ge_of_dense fun c hc => ?_
   by_cases hc0 : 0 ≤ c
-  · refine le_trans ?_ hc0
-    refine limsup_le_of_le (by isBoundedDefault) ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    rw [← EReal.coe_zero, inv_mul_log_le_coe_iff hn]
+  · refine (limsup_inv_mul_log_le (c := 0) (.of_forall fun n => ?_)).trans (by simpa using hc0)
     have : IsProbabilityMeasure (μ n) :=
       (Measure.isProbabilityMeasure_map_iff (measurable_empirical hmeas n).aemeasurable).2
         inferInstance
@@ -570,10 +575,9 @@ private theorem empirical_upper
       exact ⟨A, mem_nhdsWithin_of_mem_nhds (hA.mem_nhds hβA), 1, by simp,
         fun n hn => by simpa using hbound n hn⟩
   obtain ⟨M, hM, hMbound⟩ := hcover
-  refine limsup_le_of_le (by isBoundedDefault) ?_
+  refine limsup_inv_mul_log_le ?_
   filter_upwards [eventually_gt_atTop 0, LDPProduct.eventually_mul_ofReal_exp_le
     (M := M + 1) (ENNReal.add_ne_top.mpr ⟨hM, by simp⟩) (EReal.coe_lt_coe_iff.mp hq'q)] with n hn hb
-  rw [inv_mul_log_le_coe_iff hn, mul_neg]
   calc
     μ n F ≤ μ n (F ∩ K) + μ n Kᶜ := by
       refine (measure_mono (show F ⊆ (F ∩ K) ∪ Kᶜ from ?_)).trans (measure_union_le _ _)
@@ -591,8 +595,6 @@ end Polish
 end
 
 public section
-
-open VaradhanIntegralLemma (inv_mul_log_le_coe_iff)
 
 /-- **Sanov's theorem.** Let `X` be a Polish space with its Borel σ-algebra and let
 `X₀, X₁, …` be measurable, independent random variables in `X`, each with law `α`. Then the
@@ -633,13 +635,7 @@ theorem satisfiesLDP_sampleEmpiricalMeasure {X : Type*} [TopologicalSpace X]
     · intro β hβ
       by_contra hβK
       have hlo := empirical_point_lower hmeas hindep α hlaw hK.isClosed.isOpen_compl hβK
-      have hup : limsup (fun n : ℕ => (n : EReal)⁻¹ * ENNReal.log
-          (P.map (fun ω => sampleEmpiricalMeasure (fun i => Xs i ω) n) Kᶜ)) atTop ≤
-          ((-ℓ : ℝ) : EReal) := by
-        refine limsup_le_of_le (by isBoundedDefault) ?_
-        filter_upwards [eventually_gt_atTop 0] with n hn
-        rw [inv_mul_log_le_coe_iff hn, mul_neg]
-        exact htail n hn
+      have hup := limsup_inv_mul_log_le (eventually_of_mem (eventually_gt_atTop 0) htail)
       have hle := hlo.trans ((liminf_le_limsup).trans hup)
       rw [EReal.coe_neg, EReal.neg_le_neg_iff] at hle
       have hβ' : (klDiv (β : Measure X) (α : Measure X) : EReal) ≤ (max a 0 : ℝ) := by

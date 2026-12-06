@@ -64,24 +64,8 @@ private theorem wtaub_fourier_const_mul (a : ℂ) (u : ℝ → ℂ) (ξ : ℝ) :
 private theorem wtaub_translate_tendsto_cs {u' : ℝ → ℂ}
     (hcont : Continuous u') (hs : HasCompactSupport u') :
     Filter.Tendsto (fun τ : ℝ => ∫ x, ‖u' (x - τ) - u' x‖) (nhds 0) (nhds 0) := by
-  obtain ⟨R, hR⟩ : ∃ R : ℝ, tsupport u' ⊆ Metric.closedBall 0 R := by
-    obtain ⟨C, hC⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp
-      hs.isCompact.isBounded
-    exact ⟨|C| + 1, hC.trans (fun x hx => Metric.mem_closedBall.mpr
-      ((Metric.mem_closedBall.mp hx).trans
-        ((le_abs_self C).trans (le_add_of_nonneg_right zero_le_one))))⟩
-  obtain ⟨M, hMpos, hM⟩ : ∃ M : ℝ, 0 ≤ M ∧ ∀ y : ℝ, ‖u' y‖ ≤ M := by
-    obtain ⟨C, hC⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp
-      (hs.isCompact.image hcont).isBounded
-    refine ⟨|C| + 1, by positivity, fun y => ?_⟩
-    by_cases hy : y ∈ tsupport u'
-    · have h1 : dist (u' y) 0 ≤ C :=
-        Metric.mem_closedBall.mp (hC ⟨y, hy, rfl⟩)
-      calc ‖u' y‖ = dist (u' y) 0 := (dist_zero_right _).symm
-        _ ≤ |C| + 1 :=
-          h1.trans ((le_abs_self C).trans (le_add_of_nonneg_right zero_le_one))
-    · rw [image_eq_zero_of_notMem_tsupport hy, norm_zero]
-      positivity
+  obtain ⟨R, hR⟩ := hs.isCompact.isBounded.subset_closedBall 0
+  obtain ⟨M, hM⟩ := hcont.bounded_above_of_compact_support hs
   have hBint : Integrable
       (Set.indicator (Metric.closedBall 0 (R + 1)) (fun _ : ℝ => 2 * M))
       volume := by
@@ -727,6 +711,41 @@ private theorem wtaub_local_small_rep {f V : ℝ → ℂ} (hf : Integrable f vol
   rw [e1, e2]
   exact eSub
 
+/-- Tonelli bound for a kernel integral. Let `ν` be an s-finite measure, `a` a nonnegative
+`ν`-integrable weight, `g, h ∈ L¹(ℝ)`, and `F` a kernel with
+`‖F x t‖ = a t * ‖g (x - t) - h x‖`. If `Φ` is a.e. strongly measurable and
+`Φ x = ∫ t, F x t ∂ν` for a.e. `x`, then `Φ` is integrable and
+`∫ x, ‖Φ x‖ ≤ ∫ t, a t * (∫ x, ‖g (x - t) - h x‖) ∂ν`. -/
+private theorem wtaub_kernel_norm_le {ν : Measure ℝ} [SFinite ν] {a : ℝ → ℝ}
+    {g h Φ : ℝ → ℂ} {F : ℝ → ℝ → ℂ} (ha : Integrable a ν) (ha0 : ∀ t, 0 ≤ a t)
+    (hg : Integrable g volume) (hh : Integrable h volume)
+    (hΦ : AEStronglyMeasurable Φ volume) (hΦF : ∀ᵐ x ∂volume, Φ x = ∫ t, F x t ∂ν)
+    (hF : ∀ x t, ‖F x t‖ = a t * ‖g (x - t) - h x‖) :
+    Integrable Φ volume ∧
+      ∫ x, ‖Φ x‖ ≤ ∫ t, a t * ∫ x, ‖g (x - t) - h x‖ ∂volume ∂ν := by
+  have hG : Integrable (fun p : ℝ × ℝ => a p.2 * ‖g (p.1 - p.2) - h p.1‖)
+      (volume.prod ν) := by
+    refine ((ha.convolution_integrand (ContinuousLinearMap.mul ℝ ℝ) hg.norm).add
+      (hh.norm.mul_prod ha)).mono' ?_ (ae_of_all _ fun p => ?_)
+    · exact ha.aestronglyMeasurable.comp_snd.mul
+        ((hg.aestronglyMeasurable.comp_quasiMeasurePreserving
+          (quasiMeasurePreserving_sub_of_right_invariant volume ν)).sub
+          hh.aestronglyMeasurable.comp_fst).norm
+    · rw [Pi.add_apply, ContinuousLinearMap.mul_apply', norm_mul,
+        Real.norm_of_nonneg (ha0 p.2), norm_norm, mul_comm ‖h p.1‖ (a p.2), ← mul_add]
+      exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (ha0 p.2)
+  have hle : ∀ᵐ x ∂volume, ‖Φ x‖ ≤ ∫ t, a t * ‖g (x - t) - h x‖ ∂ν := by
+    filter_upwards [hΦF] with x hx
+    rw [hx]
+    exact (norm_integral_le_integral_norm _).trans_eq
+      (integral_congr_ae (ae_of_all _ (hF x)))
+  have hΦint : Integrable Φ volume := hG.integral_prod_left.mono' hΦ hle
+  refine ⟨hΦint, ?_⟩
+  calc ∫ x, ‖Φ x‖ ≤ ∫ x, ∫ t, a t * ‖g (x - t) - h x‖ ∂ν :=
+        integral_mono_ae hΦint.norm hG.integral_prod_left hle
+    _ = ∫ t, ∫ x, a t * ‖g (x - t) - h x‖ ∂volume ∂ν := integral_integral_swap hG
+    _ = ∫ t, a t * ∫ x, ‖g (x - t) - h x‖ ∂volume ∂ν := by simp only [integral_const_mul]
+
 private theorem wtaub_local_small {f V : ℝ → ℂ} (hf : Integrable f volume)
     (hV : Integrable V volume) (w₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ∫ x, ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
@@ -742,30 +761,9 @@ private theorem wtaub_local_small {f V : ℝ → ℂ} (hf : Integrable f volume)
       (fun x => (f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
         𝓕 f w₀ * wtaubModDil V w₀ δ x) volume :=
     (wtaub_conv_integrable hf hW).sub (hW.const_mul _)
-  have hBslice : ∀ y : ℝ,
-      Integrable (fun x => ‖f y‖ * (δ * ‖Vδ (x - y) - Vδ x‖)) volume := by
-    intro y
-    have hsub : Integrable (fun x => Vδ (x - y) - Vδ x) volume :=
-      (hVδ.comp_sub_right y).sub hVδ
-    exact (hsub.norm.const_mul δ).const_mul (‖f y‖)
-  have hωmeas : AEStronglyMeasurable
-      (fun y => ∫ x, ‖V (x - δ * y) - V x‖) volume :=
-    ((wtaub_translate_continuous hV).comp
-      (continuous_const.mul continuous_id)).aestronglyMeasurable
-  have hωbound : ∀ᵐ y : ℝ ∂volume,
-      ‖∫ x, ‖V (x - δ * y) - V x‖‖ ≤ 2 * ∫ x, ‖V x‖ := by
-    filter_upwards with y
-    have hb := wtaub_translate_bound hV (δ * y)
-    rw [Real.norm_eq_abs, abs_of_nonneg hb.1]
-    exact hb.2
-  have hBout : Integrable (fun y => ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖) volume :=
-    hf.norm.mul_bdd hωmeas hωbound
-  have hper : ∀ y : ℝ, (∫ x, ‖f y‖ * (δ * ‖Vδ (x - y) - Vδ x‖)) =
+  have hper : ∀ y : ℝ, ‖f y‖ * δ * ∫ x, ‖Vδ (x - y) - Vδ x‖ =
       ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖ := by
     intro y
-    have hcc1 : (∫ x, ‖f y‖ * (δ * ‖Vδ (x - y) - Vδ x‖)) =
-        ‖f y‖ * (δ * ∫ x, ‖Vδ (x - y) - Vδ x‖) := by
-      rw [integral_const_mul, integral_const_mul]
     have hsub : (∫ x, ‖Vδ (x - y) - Vδ x‖) =
         δ⁻¹ * ∫ x, ‖V (x - δ * y) - V x‖ := by
       have h2 : ∀ x : ℝ, ‖Vδ (x - y) - Vδ x‖ =
@@ -776,93 +774,20 @@ private theorem wtaub_local_small {f V : ℝ → ℂ} (hf : Integrable f volume)
       rw [integral_congr_ae (ae_of_all _ h2)]
       have h := Measure.integral_comp_mul_left (fun z => ‖V (z - δ * y) - V z‖) δ
       simpa [smul_eq_mul, abs_of_pos (inv_pos.mpr hδ)] using h
-    rw [hcc1, hsub, show δ * (δ⁻¹ * ∫ x, ‖V (x - δ * y) - V x‖) =
-      ∫ x, ‖V (x - δ * y) - V x‖ from by
-        rw [← mul_assoc, mul_inv_cancel₀ hδne, one_mul]]
-  have hnormB : ∀ x y : ℝ,
-      ‖(fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖ =
-      ‖f y‖ * (δ * ‖Vδ (x - y) - Vδ x‖) := by
-    intro x y
-    have hnn : 0 ≤ (fun p : ℝ × ℝ =>
-        ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y) := by
-      change 0 ≤ ‖f y‖ * (δ * ‖Vδ (x - y) - Vδ x‖)
-      exact mul_nonneg (norm_nonneg _) (mul_nonneg hδ.le (norm_nonneg _))
-    rw [Real.norm_of_nonneg hnn]
-  have hVf : AEStronglyMeasurable (fun p : ℝ × ℝ => Vδ (p.1 - p.2))
-      (volume.prod volume) := by
-    have hmap : AEStronglyMeasurable Vδ
-        (Measure.map (fun p : ℝ × ℝ => p.1 - p.2) (volume.prod volume)) :=
-      hVδ.aestronglyMeasurable.mono_ac
-        (quasiMeasurePreserving_sub_of_right_invariant volume volume).absolutelyContinuous
-    exact hmap.comp_measurable measurable_sub
-  have hBpmeas : AEStronglyMeasurable
-      (fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖))
-      (volume.prod volume) :=
-    (hf.aestronglyMeasurable.comp_snd.norm).mul
-      (((hVf.sub hVδ.aestronglyMeasurable.comp_fst).norm).const_mul δ)
-  have hBprod : Integrable
-      (fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖))
-      (volume.prod volume) := by
-    rw [integrable_prod_iff' hBpmeas]
-    refine ⟨?_, ?_⟩
-    · filter_upwards with y
-      exact hBslice y
-    · have h2 : (fun y => ∫ x,
-          ‖(fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖) =
-          (fun y => ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖) := by
-        funext y
-        rw [integral_congr_ae (ae_of_all _ fun x => hnormB x y)]
-        exact hper y
-      rw [h2]
-      exact hBout
-  have hG : Integrable
-      (fun x => ∫ y,
-        ‖(fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖)
-      volume :=
-    ((integrable_prod_iff hBpmeas).mp hBprod).2
-  have hswap : (∫ x, ∫ y,
-        ‖(fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖) =
-      (∫ y, ∫ x,
-        ‖(fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖) := by
-    have hU : Integrable
-        (Function.uncurry fun x y =>
-          ‖(fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖)
-        (volume.prod volume) := hBprod.norm
-    exact MeasureTheory.integral_integral_swap hU
-  have hDBeq : ∀ x y : ℝ, ‖f y * (wtaubModDil V w₀ δ (x - y) -
+    rw [hsub, mul_assoc, mul_inv_cancel_left₀ hδne]
+  have hnorm : ∀ x y : ℝ, ‖f y * (wtaubModDil V w₀ δ (x - y) -
       ((Real.fourierChar (-(y * w₀)) : Circle) : ℂ) * wtaubModDil V w₀ δ x)‖ =
-      ‖(fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖ := by
+      ‖f y‖ * δ * ‖Vδ (x - y) - Vδ x‖ := by
     intro x y
-    rw [wtaub_local_small_norm w₀ hδ Vδ hVδeq (f y) x y]
-    exact (hnormB x y).symm
-  have hle : ∀ᵐ x : ℝ ∂volume, ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ]
-        (wtaubModDil V w₀ δ)) x - 𝓕 f w₀ * wtaubModDil V w₀ δ x‖ ≤
-      ∫ y, ‖(fun p : ℝ × ℝ => ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖ := by
-    filter_upwards [wtaub_local_small_rep hf hV w₀ hδ] with x hx
-    calc ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
-            𝓕 f w₀ * wtaubModDil V w₀ δ x‖
-          = ‖∫ y, f y * (wtaubModDil V w₀ δ (x - y) -
-            ((Real.fourierChar (-(y * w₀)) : Circle) : ℂ) *
-              wtaubModDil V w₀ δ x)‖ := by rw [hx]
-        _ ≤ ∫ y, ‖f y * (wtaubModDil V w₀ δ (x - y) -
-            ((Real.fourierChar (-(y * w₀)) : Circle) : ℂ) *
-              wtaubModDil V w₀ δ x)‖ :=
-            norm_integral_le_integral_norm _
-        _ = ∫ y, ‖(fun p : ℝ × ℝ =>
-            ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖ :=
-            integral_congr_ae (ae_of_all _ fun y => hDBeq x y)
+    rw [wtaub_local_small_norm w₀ hδ Vδ hVδeq (f y) x y, mul_assoc]
   calc ∫ x, ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
           𝓕 f w₀ * wtaubModDil V w₀ δ x‖
-        ≤ ∫ x, ∫ y, ‖(fun p : ℝ × ℝ =>
-            ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖ :=
-          integral_mono_ae hdiff.norm hG hle
-      _ = ∫ y, ∫ x, ‖(fun p : ℝ × ℝ =>
-            ‖f p.2‖ * (δ * ‖Vδ (p.1 - p.2) - Vδ p.1‖)) (x, y)‖ := hswap
-      _ = ∫ y, ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖ := by
-          apply integral_congr_ae
-          filter_upwards with y
-          rw [integral_congr_ae (ae_of_all _ fun x => hnormB x y)]
-          exact hper y
+        ≤ ∫ y, ‖f y‖ * δ * ∫ x, ‖Vδ (x - y) - Vδ x‖ :=
+          (wtaub_kernel_norm_le (hf.norm.mul_const δ)
+            (fun y => mul_nonneg (norm_nonneg _) hδ.le) hVδ hVδ hdiff.aestronglyMeasurable
+            (wtaub_local_small_rep hf hV w₀ hδ) hnorm).2
+      _ = ∫ y, ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖ :=
+          integral_congr_ae (ae_of_all _ hper)
 
 -- Approximate identity bound and corollary.
 private theorem wtaub_approx_id_rep {W g : ℝ → ℂ} (hW : Integrable W volume)
@@ -919,8 +844,6 @@ private theorem wtaub_approx_id {W g : ℝ → ℂ} (hW : Integrable W volume)
   have hlamne : lam ≠ 0 := ne_of_gt hlam
   have hWl : Integrable (wtaubDil W lam) volume :=
     (hW.comp_mul_left' hlamne).const_mul _
-  have hWl2 : Integrable (fun v => W (lam * v)) volume :=
-    hW.comp_mul_left' hlamne
   have hWt : Integrable (fun u => lam * ‖W (lam * u)‖) volume :=
     (hW.norm.comp_mul_left' hlamne).const_mul lam
   have hdiff : Integrable
@@ -931,103 +854,6 @@ private theorem wtaub_approx_id {W g : ℝ → ℂ} (hW : Integrable W volume)
       (lam * ‖W (lam * u)‖) * ‖g (x - u) - g x‖ := by
     intro x u
     rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hlam.le]
-  have hBslice : ∀ u : ℝ,
-      Integrable (fun x => (lam * ‖W (lam * u)‖) * ‖g (x - u) - g x‖) volume := by
-    intro u
-    have hsub : Integrable (fun x => g (x - u) - g x) volume :=
-      (hg.comp_sub_right u).sub hg
-    exact hsub.norm.const_mul _
-  have hωmeas : AEStronglyMeasurable
-      (fun u => ∫ x, ‖g (x - u) - g x‖) volume :=
-    (wtaub_translate_continuous hg).aestronglyMeasurable
-  have hωbound : ∀ᵐ u : ℝ ∂volume,
-      ‖∫ x, ‖g (x - u) - g x‖‖ ≤ 2 * ∫ x, ‖g x‖ := by
-    filter_upwards with u
-    have hb := wtaub_translate_bound hg u
-    rw [Real.norm_eq_abs, abs_of_nonneg hb.1]
-    exact hb.2
-  have hBout : Integrable
-      (fun u => (lam * ‖W (lam * u)‖) * ∫ x, ‖g (x - u) - g x‖) volume :=
-    hWt.mul_bdd hωmeas hωbound
-  have hper : ∀ u : ℝ, (∫ x, (lam * ‖W (lam * u)‖) * ‖g (x - u) - g x‖) =
-      (lam * ‖W (lam * u)‖) * ∫ x, ‖g (x - u) - g x‖ :=
-    fun u => integral_const_mul _ _
-  have hnormB : ∀ x u : ℝ,
-      ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-        ‖g (p.1 - p.2) - g p.1‖) (x, u)‖ =
-      (lam * ‖W (lam * u)‖) * ‖g (x - u) - g x‖ := by
-    intro x u
-    have hnn : 0 ≤ (fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-        ‖g (p.1 - p.2) - g p.1‖) (x, u) := by
-      change 0 ≤ (lam * ‖W (lam * u)‖) * ‖g (x - u) - g x‖
-      exact mul_nonneg (mul_nonneg hlam.le (norm_nonneg _)) (norm_nonneg _)
-    rw [Real.norm_of_nonneg hnn]
-  have hGsub : AEStronglyMeasurable (fun p : ℝ × ℝ => g (p.1 - p.2))
-      (volume.prod volume) := by
-    have hmap : AEStronglyMeasurable g
-        (Measure.map (fun p : ℝ × ℝ => p.1 - p.2) (volume.prod volume)) :=
-      hg.aestronglyMeasurable.mono_ac
-        (quasiMeasurePreserving_sub_of_right_invariant volume volume).absolutelyContinuous
-    exact hmap.comp_measurable measurable_sub
-  have hBpmeas : AEStronglyMeasurable
-      (fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-        ‖g (p.1 - p.2) - g p.1‖)
-      (volume.prod volume) :=
-    (((hWl2.aestronglyMeasurable.comp_snd).norm).const_mul lam).mul
-      (((hGsub.sub hg.aestronglyMeasurable.comp_fst).norm))
-  have hBprod : Integrable
-      (fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-        ‖g (p.1 - p.2) - g p.1‖)
-      (volume.prod volume) := by
-    rw [integrable_prod_iff' hBpmeas]
-    refine ⟨?_, ?_⟩
-    · filter_upwards with u
-      exact hBslice u
-    · have h2 : (fun u => ∫ x,
-          ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-            ‖g (p.1 - p.2) - g p.1‖) (x, u)‖) =
-          (fun u => (lam * ‖W (lam * u)‖) * ∫ x, ‖g (x - u) - g x‖) := by
-        funext u
-        rw [integral_congr_ae (ae_of_all _ fun x => hnormB x u)]
-        exact hper u
-      rw [h2]
-      exact hBout
-  have hG : Integrable
-      (fun x => ∫ u,
-        ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-          ‖g (p.1 - p.2) - g p.1‖) (x, u)‖)
-      volume :=
-    ((integrable_prod_iff hBpmeas).mp hBprod).2
-  have hswap : (∫ x, ∫ u,
-        ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-          ‖g (p.1 - p.2) - g p.1‖) (x, u)‖) =
-      (∫ u, ∫ x,
-        ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-          ‖g (p.1 - p.2) - g p.1‖) (x, u)‖) := by
-    have hU : Integrable
-        (Function.uncurry fun x u =>
-          ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-            ‖g (p.1 - p.2) - g p.1‖) (x, u)‖)
-        (volume.prod volume) := hBprod.norm
-    exact MeasureTheory.integral_integral_swap hU
-  have hDBeq : ∀ x u : ℝ, ‖((lam : ℂ) * W (lam * u)) * (g (x - u) - g x)‖ =
-      ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-        ‖g (p.1 - p.2) - g p.1‖) (x, u)‖ := by
-    intro x u
-    rw [hnorm x u]
-    exact (hnormB x u).symm
-  have hle : ∀ᵐ x : ℝ ∂volume, ‖((wtaubDil W lam) ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x -
-      g x‖ ≤
-      ∫ u, ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-        ‖g (p.1 - p.2) - g p.1‖) (x, u)‖ := by
-    filter_upwards [wtaub_approx_id_rep hW hg h1 hlam] with x hx
-    calc ‖((wtaubDil W lam) ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - g x‖
-          = ‖∫ u, ((lam : ℂ) * W (lam * u)) * (g (x - u) - g x)‖ := by rw [hx]
-        _ ≤ ∫ u, ‖((lam : ℂ) * W (lam * u)) * (g (x - u) - g x)‖ :=
-            norm_integral_le_integral_norm _
-        _ = ∫ u, ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-            ‖g (p.1 - p.2) - g p.1‖) (x, u)‖ :=
-            integral_congr_ae (ae_of_all _ fun u => hDBeq x u)
   have hback : (∫ u, (lam * ‖W (lam * u)‖) * ∫ x, ‖g (x - u) - g x‖) =
       ∫ s, ‖W s‖ * ∫ x, ‖g (x - lam⁻¹ * s) - g x‖ := by
     have hpt : ∀ t : ℝ, (fun s => ‖W s‖ * ∫ x, ‖g (x - lam⁻¹ * s) - g x‖) (lam * t) =
@@ -1049,17 +875,10 @@ private theorem wtaub_approx_id {W g : ℝ → ℂ} (hW : Integrable W volume)
     rw [eL, h, smul_eq_mul, abs_of_pos (inv_pos.mpr hlam),
       mul_inv_cancel_left₀ hlamne]
   calc ∫ x, ‖((wtaubDil W lam) ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - g x‖
-        ≤ ∫ x, ∫ u, ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-            ‖g (p.1 - p.2) - g p.1‖) (x, u)‖ :=
-          integral_mono_ae hdiff.norm hG hle
-      _ = ∫ u, ∫ x, ‖(fun p : ℝ × ℝ => (lam * ‖(fun v => W (lam * v)) p.2‖) *
-            ‖g (p.1 - p.2) - g p.1‖) (x, u)‖ := hswap
-      _ = ∫ s, ‖W s‖ * ∫ x, ‖g (x - lam⁻¹ * s) - g x‖ := by
-          rw [← hback]
-          apply integral_congr_ae
-          filter_upwards with u
-          rw [integral_congr_ae (ae_of_all _ fun x => hnormB x u)]
-          exact hper u
+        ≤ ∫ u, (lam * ‖W (lam * u)‖) * ∫ x, ‖g (x - u) - g x‖ :=
+          (wtaub_kernel_norm_le hWt (fun u => mul_nonneg hlam.le (norm_nonneg _)) hg hg
+            hdiff.aestronglyMeasurable (wtaub_approx_id_rep hW hg h1 hlam) hnorm).2
+      _ = ∫ s, ‖W s‖ * ∫ x, ‖g (x - lam⁻¹ * s) - g x‖ := hback
 
 private theorem wtaub_approx_id_small {W g : ℝ → ℂ} (hW : Integrable W volume)
     (hg : Integrable g volume) (h1 : ∫ x, W x = 1) {ε : ℝ} (hε : 0 < ε) :
@@ -1458,37 +1277,21 @@ private theorem wtaub_csupp_data {K' : ℝ → ℂ} (hcont : Continuous K')
     (hsupp : HasCompactSupport K') :
     ∃ M : ℝ, 0 < M ∧ (∀ x : ℝ, x ∉ Set.Icc (-M) M → K' x = 0) ∧
       ∃ C : ℝ, ∀ x : ℝ, ‖K' x‖ ≤ C := by
-  obtain ⟨R, hR⟩ : ∃ R : ℝ, tsupport K' ⊆ Metric.closedBall 0 R := by
-    obtain ⟨C, hC⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp
-      hsupp.isCompact.isBounded
-    exact ⟨|C| + 1, hC.trans (fun x hx => Metric.mem_closedBall.mpr
-      ((Metric.mem_closedBall.mp hx).trans
-        ((le_abs_self C).trans (le_add_of_nonneg_right zero_le_one))))⟩
-  obtain ⟨C, hC⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp
-    (hsupp.isCompact.image hcont).isBounded
-  refine ⟨|R| + 1, by positivity, ?_, |C| + 1, ?_⟩
-  · intro x hx
-    apply image_eq_zero_of_notMem_tsupport
-    intro hmem
-    apply hx
-    have hxR : ‖x‖ ≤ R := by
-      have hmem' : x ∈ Metric.closedBall 0 R := hR hmem
-      have hle' : dist x 0 ≤ R := Metric.mem_closedBall.mp hmem'
-      rwa [dist_zero_right] at hle'
-    have hM : |x| ≤ |R| + 1 := by
-      rw [← Real.norm_eq_abs]
-      exact hxR.trans ((le_abs_self R).trans (le_add_of_nonneg_right zero_le_one))
-    rw [Set.mem_Icc]
-    exact abs_le.mp hM
-  · intro y
-    by_cases hy : y ∈ tsupport K'
-    · have h1 : dist (K' y) 0 ≤ C :=
-        Metric.mem_closedBall.mp (hC ⟨y, hy, rfl⟩)
-      calc ‖K' y‖ = dist (K' y) 0 := (dist_zero_right _).symm
-        _ ≤ |C| + 1 :=
-          h1.trans ((le_abs_self C).trans (le_add_of_nonneg_right zero_le_one))
-    · rw [image_eq_zero_of_notMem_tsupport hy, norm_zero]
-      positivity
+  obtain ⟨R, hR⟩ := hsupp.isCompact.isBounded.subset_closedBall 0
+  refine ⟨|R| + 1, by positivity, ?_, hcont.bounded_above_of_compact_support hsupp⟩
+  intro x hx
+  apply image_eq_zero_of_notMem_tsupport
+  intro hmem
+  apply hx
+  have hxR : ‖x‖ ≤ R := by
+    have hmem' : x ∈ Metric.closedBall 0 R := hR hmem
+    have hle' : dist x 0 ≤ R := Metric.mem_closedBall.mp hmem'
+    rwa [dist_zero_right] at hle'
+  have hM : |x| ≤ |R| + 1 := by
+    rw [← Real.norm_eq_abs]
+    exact hxR.trans ((le_abs_self R).trans (le_add_of_nonneg_right zero_le_one))
+  rw [Set.mem_Icc]
+  exact abs_le.mp hM
 
 -- Helper: per-piece L¹ estimate over one set `s`.
 private theorem wtaub_piece_le {K' g : ℝ → ℂ} (hK' : Integrable K' volume)
@@ -1497,161 +1300,21 @@ private theorem wtaub_piece_le {K' g : ℝ → ℂ} (hK' : Integrable K' volume)
     Integrable (fun x => ∫ t in s, K' t * (g (x - t) - g (x - a))) volume ∧
     ∫ x, ‖∫ t in s, K' t * (g (x - t) - g (x - a))‖ ≤
       E * ∫ t in s, ‖K' t‖ := by
-  have hshift_eq : ∀ t : ℝ, (∫ x, ‖g (x - t) - g (x - a)‖ ∂volume) =
-      ∫ y, ‖g (y - (t - a)) - g y‖ ∂volume := by
-    intro t
-    have h := integral_sub_right_eq_self (μ := volume)
-      (fun y => ‖g (y - (t - a)) - g y‖) a
-    rw [← h]
-    congr 1
-    ext x
-    change ‖g (x - t) - g (x - a)‖ = ‖g ((x - a) - (t - a)) - g (x - a)‖
-    have e : (x - a) - (t - a) = x - t := by ring
-    rw [e]
-  have hmeas_vol : AEStronglyMeasurable (fun p : ℝ × ℝ => g (p.1 - p.2))
-      (volume.prod volume) := by
-    have hmap : AEStronglyMeasurable g
-        (Measure.map (fun p : ℝ × ℝ => p.1 - p.2) (volume.prod volume)) :=
-      hg.aestronglyMeasurable.mono_ac
-        (quasiMeasurePreserving_sub_of_right_invariant volume volume).absolutelyContinuous
-    exact hmap.comp_measurable measurable_sub
-  have hmeas_sub : AEStronglyMeasurable (fun p : ℝ × ℝ => g (p.1 - p.2))
-      (volume.prod (volume.restrict s)) := by
-    have h0 := hmeas_vol.restrict (s := Set.univ ×ˢ s)
-    rw [← Measure.prod_restrict, Measure.restrict_univ] at h0
-    exact h0
-  have hKt : AEStronglyMeasurable (fun p : ℝ × ℝ => K' p.2)
-      (volume.prod (volume.restrict s)) :=
-    (hK'.aestronglyMeasurable.restrict (s := s)).comp_snd
-  have hGa : AEStronglyMeasurable (fun p : ℝ × ℝ => g (p.1 - a))
-      (volume.prod (volume.restrict s)) :=
-    ((hg.comp_sub_right a).aestronglyMeasurable).comp_fst
-  have hFmeas : AEStronglyMeasurable
-      (fun p : ℝ × ℝ => K' p.2 * (g (p.1 - p.2) - g (p.1 - a)))
-      (volume.prod (volume.restrict s)) :=
-    hKt.mul (hmeas_sub.sub hGa)
-  have hGmeas : AEStronglyMeasurable
-      (fun p : ℝ × ℝ => ‖K' p.2‖ * ‖g (p.1 - p.2) - g (p.1 - a)‖)
-      (volume.prod (volume.restrict s)) :=
-    hKt.norm.mul (hmeas_sub.sub hGa).norm
-  have hsliceG : ∀ t : ℝ, Integrable
-      (fun x => ‖K' t‖ * ‖g (x - t) - g (x - a)‖) volume :=
-    fun t => (((hg.comp_sub_right t).sub (hg.comp_sub_right a)).norm).const_mul _
-  have hnormB : ∀ x t : ℝ,
-      ‖(fun p : ℝ × ℝ => ‖K' p.2‖ * ‖g (p.1 - p.2) - g (p.1 - a)‖) (x, t)‖ =
-      ‖K' t‖ * ‖g (x - t) - g (x - a)‖ := by
-    intro x t
-    have hnn : 0 ≤ (fun p : ℝ × ℝ => ‖K' p.2‖ *
-        ‖g (p.1 - p.2) - g (p.1 - a)‖) (x, t) := by
-      change 0 ≤ ‖K' t‖ * ‖g (x - t) - g (x - a)‖
-      exact mul_nonneg (norm_nonneg _) (norm_nonneg _)
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-  have hωmeas0 : AEStronglyMeasurable
-      (fun t => ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume) (volume.restrict s) := by
-    have e : (fun t => ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume) =
-        (fun τ => ∫ x, ‖g (x - τ) - g x‖ ∂volume) ∘ fun t => t - a :=
-      funext fun t => hshift_eq t
-    rw [e]
-    exact ((wtaub_translate_continuous hg).comp
-      (continuous_id.sub continuous_const)).aestronglyMeasurable.restrict
-  have hωmeas : AEStronglyMeasurable
-      (fun t => ‖K' t‖ * ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume)
-      (volume.restrict s) :=
-    (hK'.norm.aestronglyMeasurable.restrict).mul hωmeas0
-  have hbound : ∀ᵐ t ∂(volume.restrict s),
-      ‖∫ x, ‖K' t‖ * ‖g (x - t) - g (x - a)‖ ∂volume‖ ≤ ‖K' t‖ * E := by
-    filter_upwards [ae_restrict_mem hs] with t ht
-    have e : (∫ x, ‖K' t‖ * ‖g (x - t) - g (x - a)‖ ∂volume) =
-        ‖K' t‖ * ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume :=
-      integral_const_mul _ _
-    rw [e, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (norm_nonneg _)
-      (integral_nonneg_of_ae (ae_of_all _ fun x => norm_nonneg _)))]
-    exact mul_le_mul_of_nonneg_left (hE t ht) (norm_nonneg _)
-  have hωmeasG : AEStronglyMeasurable
-      (fun t => ∫ x, ‖K' t‖ * ‖g (x - t) - g (x - a)‖ ∂volume)
-      (volume.restrict s) := by
-    have e : (fun t => ∫ x, ‖K' t‖ * ‖g (x - t) - g (x - a)‖ ∂volume) =
-        (fun t => ‖K' t‖ * ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume) := by
-      funext t
-      exact integral_const_mul _ _
-    rw [e]
-    exact hωmeas
-  have hBout : Integrable
-      (fun t => ∫ x, ‖K' t‖ * ‖g (x - t) - g (x - a)‖ ∂volume)
-      (volume.restrict s) :=
-    ((hK'.norm.restrict).mul_const E).mono' hωmeasG hbound
-  have hBout2 : Integrable
-      (fun t => ‖K' t‖ * ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume)
-      (volume.restrict s) := by
-    have e : (fun t => ‖K' t‖ * ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume) =
-        (fun t => ∫ x, ‖K' t‖ * ‖g (x - t) - g (x - a)‖ ∂volume) := by
-      funext t
-      exact (integral_const_mul _ _).symm
-    rw [e]
-    exact hBout
-  have hGprod : Integrable
-      (fun p : ℝ × ℝ => ‖K' p.2‖ * ‖g (p.1 - p.2) - g (p.1 - a)‖)
-      (volume.prod (volume.restrict s)) := by
-    rw [integrable_prod_iff' hGmeas]
-    refine ⟨?_, ?_⟩
-    · filter_upwards with t
-      exact hsliceG t
-    · have e : (fun t => ∫ x, ‖(fun p : ℝ × ℝ => ‖K' p.2‖ *
-          ‖g (p.1 - p.2) - g (p.1 - a)‖) (x, t)‖ ∂volume) =
-          (fun t => ∫ x, ‖K' t‖ * ‖g (x - t) - g (x - a)‖ ∂volume) := by
-        funext t
-        exact integral_congr_ae (ae_of_all _ fun x => hnormB x t)
-      rw [e]
-      exact hBout
-  have hFprod : Integrable
-      (fun p : ℝ × ℝ => K' p.2 * (g (p.1 - p.2) - g (p.1 - a)))
-      (volume.prod (volume.restrict s)) :=
-    hGprod.mono' hFmeas (ae_of_all _ fun p => le_of_eq (norm_mul _ _))
-  have hN : Integrable
-      (fun x => ∫ t, ‖(fun p : ℝ × ℝ => K' p.2 *
-        (g (p.1 - p.2) - g (p.1 - a))) (x, t)‖ ∂(volume.restrict s)) volume :=
-    hFprod.integral_norm_prod_left
   have hPmeas : AEStronglyMeasurable
-      (fun x => ∫ t, (fun p : ℝ × ℝ => K' p.2 *
-        (g (p.1 - p.2) - g (p.1 - a))) (x, t) ∂(volume.restrict s)) volume :=
-    hFmeas.integral_prod_right'
-  have hP : Integrable (fun x => ∫ t in s, K' t * (g (x - t) - g (x - a))) volume :=
-    hN.mono' hPmeas (ae_of_all _ fun x => norm_integral_le_integral_norm _)
-  have hnormF : ∀ x t : ℝ,
-      ‖(fun p : ℝ × ℝ => K' p.2 * (g (p.1 - p.2) - g (p.1 - a))) (x, t)‖ =
-      ‖K' t‖ * ‖g (x - t) - g (x - a)‖ :=
-    fun x t => norm_mul _ _
-  have hinner : ∀ t : ℝ,
-      (∫ x, ‖(fun p : ℝ × ℝ => K' p.2 * (g (p.1 - p.2) - g (p.1 - a))) (x, t)‖
-        ∂volume) =
-      ‖K' t‖ * ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume := by
-    intro t
-    exact (integral_congr_ae
-      (ae_of_all _ fun x => hnormF x t)).trans (integral_const_mul _ _)
-  have hswap : (∫ x, ∫ t, ‖(fun p : ℝ × ℝ => K' p.2 *
-        (g (p.1 - p.2) - g (p.1 - a))) (x, t)‖ ∂(volume.restrict s) ∂volume) =
-      (∫ t, ∫ x, ‖(fun p : ℝ × ℝ => K' p.2 *
-        (g (p.1 - p.2) - g (p.1 - a))) (x, t)‖ ∂volume ∂(volume.restrict s)) := by
-    have hU : Integrable
-        (Function.uncurry fun x t => ‖(fun p : ℝ × ℝ => K' p.2 *
-          (g (p.1 - p.2) - g (p.1 - a))) (x, t)‖)
-        (volume.prod (volume.restrict s)) := hFprod.norm
-    exact MeasureTheory.integral_integral_swap hU
-  refine ⟨hP, ?_⟩
-  calc ∫ x, ‖∫ t in s, K' t * (g (x - t) - g (x - a))‖
-        ≤ ∫ x, ∫ t, ‖(fun p : ℝ × ℝ => K' p.2 *
-            (g (p.1 - p.2) - g (p.1 - a))) (x, t)‖ ∂(volume.restrict s) ∂volume :=
-          integral_mono hP.norm hN (fun x => norm_integral_le_integral_norm _)
-      _ = ∫ t, ∫ x, ‖(fun p : ℝ × ℝ => K' p.2 *
-            (g (p.1 - p.2) - g (p.1 - a))) (x, t)‖ ∂volume
-          ∂(volume.restrict s) := hswap
-      _ = ∫ t, ‖K' t‖ * ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume
-          ∂(volume.restrict s) := by
-          apply integral_congr_ae
-          filter_upwards with t
-          exact hinner t
-      _ ≤ ∫ t, ‖K' t‖ * E ∂(volume.restrict s) := by
-          apply integral_mono_ae hBout2 ((hK'.norm.restrict).mul_const E)
+      (fun x => ∫ t in s, K' t * (g (x - t) - g (x - a))) volume :=
+    ((hK'.aestronglyMeasurable.restrict.comp_snd).mul
+      ((hg.aestronglyMeasurable.comp_quasiMeasurePreserving
+        (quasiMeasurePreserving_sub_of_right_invariant volume (volume.restrict s))).sub
+        (hg.comp_sub_right a).aestronglyMeasurable.comp_fst)).integral_prod_right'
+  obtain ⟨hP, hle⟩ := wtaub_kernel_norm_le (ν := volume.restrict s)
+    (a := fun t => ‖K' t‖) (h := fun x => g (x - a)) hK'.norm.restrict
+    (fun t => norm_nonneg (K' t)) hg (hg.comp_sub_right a) hPmeas
+    (ae_of_all _ fun x => rfl) (fun x t => norm_mul (K' t) _)
+  refine ⟨hP, hle.trans ?_⟩
+  calc ∫ t in s, ‖K' t‖ * ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume
+        ≤ ∫ t in s, ‖K' t‖ * E := by
+          refine integral_mono_of_nonneg (ae_of_all _ fun t => mul_nonneg (norm_nonneg _)
+            (integral_nonneg fun x => norm_nonneg _)) ((hK'.norm.restrict).mul_const E) ?_
           filter_upwards [ae_restrict_mem hs] with t ht
           exact mul_le_mul_of_nonneg_left (hE t ht) (norm_nonneg _)
       _ = E * ∫ t in s, ‖K' t‖ := by
@@ -1713,17 +1376,7 @@ private theorem wtaub_riemann {K' g : ℝ → ℂ} (hK'c : Continuous K')
   have hE : ∀ j : ℕ, ∀ τ ∈ Set.Ioc (t j) (t j + η),
       ∫ x, ‖g (x - τ) - g (x - t j)‖ ∂volume ≤ ε / (1 + ∫ x, ‖K' x‖) := by
     intro j τ hτ
-    have hsh : (∫ x, ‖g (x - τ) - g (x - t j)‖ ∂volume) =
-        ∫ y, ‖g (y - (τ - t j)) - g y‖ ∂volume := by
-      have h := integral_sub_right_eq_self (μ := volume)
-        (fun y => ‖g (y - (τ - t j)) - g y‖) (t j)
-      rw [← h]
-      congr 1
-      ext x
-      change ‖g (x - τ) - g (x - t j)‖ = ‖g ((x - t j) - (τ - t j)) - g (x - t j)‖
-      have e : (x - t j) - (τ - t j) = x - τ := by ring
-      rw [e]
-    rw [hsh]
+    rw [wtaub_translate_sub_eq (u := g) τ (t j)]
     have hb : 0 ≤ τ - t j ∧ τ - t j ≤ η := by
       obtain ⟨h1, h2⟩ := Set.mem_Ioc.mp hτ
       constructor <;> linarith
