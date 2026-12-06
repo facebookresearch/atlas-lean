@@ -16,13 +16,13 @@ $$x_i\bigl((W x)_i - x^{\top} W x\bigr) = (a \nabla V)_i.$$
 
 ## Proof depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator.md)
 
 ## Expansion
 
 1. The gradient identity for the selection drift.
 2. Boundedness of $\mathcal{L} e^{V} / e^{V}$ on the simplex, and the two parts above.
-3. A check against [the generator of the $K$-allele diffusion with mutation and genic selection](k-allele-wright-fisher-generator-on-the-simplex.md) when $W$ comes from genic fitnesses.
+3. A check against [the generator of the $K$-allele diffusion with mutation and genic selection](k-allele-wright-fisher-generator.md) when $W$ comes from genic fitnesses.
 
 ## Sources
 

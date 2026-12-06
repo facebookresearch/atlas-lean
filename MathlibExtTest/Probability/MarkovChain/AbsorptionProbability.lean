@@ -25,7 +25,9 @@ moves to `0` or to `2` with probability `1 / 2` each.
 * The chain started at the absorbing state `0` stays there and never reaches `2`
   (`Matrix.pow_apply_of_absorbing`).
 * The maximum principle (`Matrix.nonpos_of_harmonic`) bounds every solution of the first-step
-  equation at `1` that is nonpositive at the absorbing states.
+  equation at `1` that is nonpositive at the absorbing states, and its version for subharmonic
+  functions (`Matrix.nonpos_of_subharmonic`) every function that is at most its one-step mean
+  at `1`.
 -/
 
 namespace MathlibExtTest.Probability.MarkovChain.AbsorptionProbability
@@ -85,6 +87,20 @@ example (d : Fin 3 → ℝ) (h1 : d 1 = d 0 / 2 + d 2 / 2) (h0 : d 0 ≤ 0) (h2 
     rw [h1]
     norm_num [ruin, Fin.sum_univ_three]
     ring
+  · rintro b (rfl | rfl)
+    · exact h0
+    · exact h2
+
+-- The maximum principle for subharmonic functions: a function at most the mean of its neighbours
+-- at `1`, and nonpositive at `0` and `2`, is nonpositive at `1`.
+example (d : Fin 3 → ℝ) (h1 : d 1 ≤ d 0 / 2 + d 2 / 2) (h0 : d 0 ≤ 0) (h2 : d 2 ≤ 0) :
+    d 1 ≤ 0 := by
+  refine nonpos_of_subharmonic ruin_mem ruin_reach (fun x hx => ?_) ?_ 1
+  · have hx1 : x = 1 := by
+      fin_cases x <;> simp_all
+    subst hx1
+    norm_num [ruin, Fin.sum_univ_three]
+    linarith
   · rintro b (rfl | rfl)
     · exact h0
     · exact h2
