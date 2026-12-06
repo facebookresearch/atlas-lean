@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.RingTheory.MonogenicDiscriminant
-import Mathlib.Algebra.QuadraticAlgebra.Basic
+import Mathlib.RingTheory.QuadraticAlgebra
 
 /-! Tests of the squarefree discriminant criterion on quadratic orders in `ℤ[i]`. -/
 
@@ -17,15 +17,10 @@ private abbrev GaussianOrder := QuadraticAlgebra ℤ (-1) 0
 
 local notation "𝒾" => (QuadraticAlgebra.omega : GaussianOrder)
 
-private theorem gaussian_trace (z : GaussianOrder) : Algebra.trace ℤ GaussianOrder z = 2 * z.re := by
-  rw [Algebra.trace_eq_matrix_trace (QuadraticAlgebra.basis (-1) 0)]
-  simp [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Algebra.leftMulMatrix_eq_repr_mul,
-    QuadraticAlgebra.basis_repr_apply, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one, two_mul]
-
 private theorem gaussian_discr (m : ℤ) :
     Algebra.discr ℤ (fun j : Fin 2 ↦ (m • 𝒾) ^ (j : ℕ)) = -(4 * m ^ 2) := by
   simp [Algebra.discr_def, Matrix.det_fin_two, Algebra.traceMatrix_apply, Algebra.traceForm_apply,
-    gaussian_trace, QuadraticAlgebra.re_one]
+    Algebra.trace_quadraticAlgebra_apply, QuadraticAlgebra.trace_def, QuadraticAlgebra.re_one]
   ring
 
 private theorem mem_adjoin_smul_i_iff (m : ℤ) (z : GaussianOrder) :

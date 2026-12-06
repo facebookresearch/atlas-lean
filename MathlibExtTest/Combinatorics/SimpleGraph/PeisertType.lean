@@ -78,9 +78,6 @@ private theorem baseLine_maximum :
 
 end
 
-local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
-local instance : Fact (Nat.Prime 2) := ⟨by decide⟩
-
 -- Apply the theorem to the embedded three-element field in the nine-vertex graph.
 private theorem baseLine_indicator_mem_span :
     Set.indicatorOne (R := ℚ) (baseLine 3 : Set (QuadraticField 3)) ∈ Submodule.span ℚ
