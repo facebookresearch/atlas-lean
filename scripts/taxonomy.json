@@ -23290,6 +23290,7 @@
   "WantedExt/Combinatorics/SinglyEvenMagicSquaresWanted": {"to": "Combinatorics/designs-latin-squares", "title": "Magic squares"},
   "WantedExt/Combinatorics/SlowANimWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
   "WantedExt/Combinatorics/SphereTriangulationColourGroupsKourovka17Problem35Wanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Colour groups of sphere triangulations"},
+  "WantedExt/Combinatorics/SpreadFamiliesAndMeasuresWanted": {"to": "Combinatorics/extremal-set-theory", "title": "Spread families and robust sunflowers"},
   "WantedExt/Combinatorics/SquareSumFreeSetsErdosProblem438Wanted": {"to": "Combinatorics/additive-combinatorics/sum-free-sets", "title": "Square-sum-free sets"},
   "WantedExt/Combinatorics/StanchescuDifferenceSetsAIMCombinatoricsProblem231Wanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Difference sets of full-dimensional lattice sets"},
   "WantedExt/Combinatorics/StanleyStembridgeEPositivityAMR156Problem0022Wanted": {"to": "Combinatorics/symmetric-functions-q-analogues", "title": "Stanley–Stembridge conjecture"},
