@@ -19,8 +19,9 @@ the same page are proved in `Domains.Biology.Ecology.FearRefugeAdditionalFood`.
 
 Source: S. Saha, S. Pal and R. Melnik, "Analysis of the impact of fear in the presence of
 additional food and prey refuge with nonlocal predator–prey models", Ecological Modelling 505
-(2025), 111103; numbering as in arXiv:2310.01392v3: Theorem 3.4, Eq. (13), Appendix A.3, and
-Section 4.1 (the two Hopf points at the Table 1 parameters).
+(2025), 111103; numbering and pages of arXiv:2310.01392v3 (the version read): Theorem 3.4
+(p. 8), Eq. (13) (p. 23), Appendix A.3 (p. 24), and Section 4.1 (the two Hopf points, p. 12, at
+the Table 1 parameters, p. 10).
 -/
 
 module
@@ -46,13 +47,14 @@ has a nonzero derivative at `ω_H`. Then for every `ε > 0` there are a level of
 `|ω - ω_H| < ε` and a nonconstant periodic solution of the model with fear level `ω`, of period
 within `ε` of `2π / √(det J)`, that stays within `ε` of `E*(ω_H)`.
 
-The source states a Hopf bifurcation at "the unique" positive root `ω_H` of `tr J(E*) = 0` with
-`det J(E*) > 0` (Theorem 3.4); such a root need not be unique, since at the source's Table 1
-parameters there are two (Section 4.1), and its transversality proof needs the nonzero derivative
-of the trace.
+The source states a Hopf bifurcation at a unique `ω_H`, the positive root of `tr J(E*) = 0` with
+`det J(E*) > 0` (Theorem 3.4, p. 8, with Eq. (13), p. 23); such a root need not be unique, since
+at the source's Table 1 parameters (p. 10) there are two (Section 4.1, p. 12), and its
+transversality proof (Appendix A.3, p. 24) needs the nonzero derivative of the trace.
 
-Source: S. Saha, S. Pal and R. Melnik, Ecological Modelling 505 (2025), 111103,
-arXiv:2310.01392v3, Theorem 3.4, Eq. (13) and Appendix A.3. -/
+Source: S. Saha, S. Pal and R. Melnik, Ecological Modelling 505 (2025), 111103, numbering and
+pages of arXiv:2310.01392v3 (the version read): Theorem 3.4 (p. 8), Eq. (13) (p. 23) and
+Appendix A.3 (p. 24). -/
 public theorem_wanted hopf_bifurcation (P : Params) (hP : P.Admissible) (xe : ℝ → Fin 2 → ℝ)
     {ωH : ℝ} (hωH : 0 < ωH) (hcont : ContinuousAt xe ωH)
     (heq : ∀ᶠ ω in 𝓝 ωH,
