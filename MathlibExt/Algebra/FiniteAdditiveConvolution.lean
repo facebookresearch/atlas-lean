@@ -45,7 +45,7 @@ real polynomial and the inverse-$\Phi$ inequality, and proves the inequality in 
   reals, where $1/0 = \infty$ and $1/\infty = 0$. `fourPropTwo` and `fourPropThree` are this
   statement for all real $p$ and $q$ in degrees 2 and 3.
 
-The documented declarations keep the names and the docstrings they had as wanted statements.
+The documented declarations keep the names they had as wanted statements.
 
 ## Main definitions
 
@@ -238,19 +238,15 @@ public theorem one_div_Phi_finiteAdditiveConvolution_two {p q : ℝ[X]} (hp : p.
   rw [show μ - ν = √D by rw [hμ, hν]; ring, Real.sq_sqrt hD0, hD]
   ring
 
--- The docstring is the wanted statement's, byte for byte, as its page copies it; the module
--- overview states the definitions' conventions and the source's statement.
-set_option linter.style.longLine false in
 /--
-Claimed to hold (unrefereed): Theorem B.1 proves the inequality for every degree n and all monic real-rooted p,
-q including repeated roots (Phi = infinity convention, matching Phi's ⊤ branch); degrees 2 and 3
-are special cases. Lean degenerate cases n = 0, 1 give ⊤ ≤ ⊤ (Phi = 0, 1/0 = ⊤ in ENNReal) and
-are trivially true. All three targets hold. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Degree-2 instance of
-Theorem B.1 of arXiv:2602.05192v2 (Appendix B.4). Source: First Proof, arXiv:2602.05192v2,
-Appendix B.4 (Garza Vargas, Srivastava, Stier), Theorem B.1,
-https://arxiv.org/html/2602.05192v2. Moved from
-`OpenConjectures/Algebra/FiniteAdditiveConvolution`.
+For real polynomials $p$ and $q$ that are monic of degree 2 and each have 2 real roots counted with
+multiplicity, $1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_2 q)$, read in the extended
+nonnegative reals.
+
+Source: J. Garza Vargas, N. Srivastava and Z. Stier, *The finite free Stam inequality*, Appendix B.4
+of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed), Theorem B.1 (p. 33),
+https://arxiv.org/abs/2602.05192v2, which states the inequality for monic real-rooted $p$ and $q$ of
+every degree $n$; this is its case $n = 2$.
 -/
 public theorem fourPropTwo_holds : fourPropTwo := by
   intro p q hpd hpr hqd hqr hp hq
@@ -449,19 +445,15 @@ private theorem key_ineq {P₁ Q₁ P₂ Q₂ : ℝ} (hP₁ : P₁ ≤ 0) (hP₂
     subst this
     simp
 
--- The docstring is the wanted statement's, byte for byte, as its page copies it; the module
--- overview states the definitions' conventions and the source's statement.
-set_option linter.style.longLine false in
 /--
-Claimed to hold (unrefereed): Theorem B.1 proves the inequality for every degree n and all monic real-rooted p,
-q including repeated roots (Phi = infinity convention, matching Phi's ⊤ branch); degrees 2 and 3
-are special cases. Lean degenerate cases n = 0, 1 give ⊤ ≤ ⊤ (Phi = 0, 1/0 = ⊤ in ENNReal) and
-are trivially true. All three targets hold. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Degree-3 instance of
-Theorem B.1 of arXiv:2602.05192v2 (Appendix B.4). Source: First Proof, arXiv:2602.05192v2,
-Appendix B.4 (Garza Vargas, Srivastava, Stier), Theorem B.1,
-https://arxiv.org/html/2602.05192v2. Moved from
-`OpenConjectures/Algebra/FiniteAdditiveConvolution`.
+For real polynomials $p$ and $q$ that are monic of degree 3 and each have 3 real roots counted with
+multiplicity, $1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_3 q)$, read in the extended
+nonnegative reals.
+
+Source: J. Garza Vargas, N. Srivastava and Z. Stier, *The finite free Stam inequality*, Appendix B.4
+of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed), Theorem B.1 (p. 33),
+https://arxiv.org/abs/2602.05192v2, which states the inequality for monic real-rooted $p$ and $q$ of
+every degree $n$; this is its case $n = 3$.
 -/
 public theorem fourPropThree_holds : fourPropThree := by
   intro p q hpd hpr hqd hqr hp hq
