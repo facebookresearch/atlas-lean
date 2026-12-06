@@ -83,8 +83,9 @@ which some Hurwitz `n × n` Jacobian, some diagonal `D ≥ 0` and some `μ > 0` 
 nonreal pair of eigenvalues with positive real part.
 
 The source proves (i) (Lemma 8) and the neutral-mode part of (ii) (Proposition 1 and its proof,
-which take `D_{i₁} = D_{i₂} = 0` and find `μ*` with Lemmas 9 and 11), and it states (Proposition 1)
-that, in its sense of a wave instability (a pure imaginary pair), three is the minimal number of
+which take `D_{i₁} = D_{i₂} = 0` and find the neutral mode (a root of the source's `q` below its
+`μ*`) with Lemmas 9 and 11 and the intermediate value theorem), and it states (Proposition 1) that,
+in its sense of a wave instability (a pure imaginary pair), three is the minimal number of
 components. The source does not prove the crossing in (ii), nor, for `n = 3` in (iii), the nonreal
 pair with positive real part (its Section 4, p. 20, reads Proposition 1 that way, without proof).
 
