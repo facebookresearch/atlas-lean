@@ -34624,6 +34624,7 @@
 "Cslib.Crypto.PublicKey.Lattice.centeredBinomial_coefficients_apply": "e28eea0d3f0b8f7d",
 "Cslib.Crypto.PublicKey.Lattice.centeredBinomial_eq_map_binomial": "c45fb60e5f3d1a3d",
 "Cslib.Crypto.PublicKey.Lattice.centeredBinomial_neg": "b01cb7ad39e180f2",
+"Cslib.Crypto.PublicKey.Lattice.centeredBinomial_polynomial_noise_tail": "784ba7dabd00f3ac",
 "Cslib.Crypto.PublicKey.Lattice.gadgetMatrix": "1b621843ebf54aca",
 "Cslib.Crypto.PublicKey.Lattice.gadgetMatrix_apply": "fdbc77ee3fa78b21",
 "Cslib.Crypto.PublicKey.Lattice.gadgetMatrix_mulVec_bitDecomp": "7487ab227c1eadda",

@@ -12,7 +12,9 @@ where the strict no-wrap condition $2\eta < q$ guarantees that the centered lift
 
 Apply the union bound over the $kn$ coefficients and Hoeffding's inequality to the sum of $2\eta$ independent $\pm\frac12$-centered bits.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The centered binomial distribution](centered-binomial-distribution.md)
 
