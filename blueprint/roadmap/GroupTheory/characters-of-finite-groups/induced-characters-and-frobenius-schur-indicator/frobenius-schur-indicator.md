@@ -12,11 +12,13 @@ Each irreducible $V$ is of exactly one of these types. The *Frobenius–Schur in
 
 That $\mathrm{FS}(V)$ is $1$, $0$ or $-1$ exactly when $V$ is of real, complex or quaternionic type is stated in [the indicator of real type](frobenius-schur-indicator-eq-one-iff.md), [the indicator of complex type](frobenius-schur-indicator-eq-zero-iff.md) and [the indicator of quaternionic type](frobenius-schur-indicator-eq-neg-one-iff.md), and that it takes only these three values in [the values of the indicator](frobenius-schur-indicator-eq-zero-or-eq.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Character of a representation](../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md), for representations of $G$ (irreducibility and duals are used as in the cited source; no general definition page for them is linked)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Schur's lemma, dimension form](../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md), since an invariant bilinear form on $V$ is an intertwiner $V \to V^*$, so the invariant forms form a space of dimension $0$ or $1$, nonzero exactly when $V \cong V^*$, and that space is spanned by a symmetric or by a skew-symmetric form
 
