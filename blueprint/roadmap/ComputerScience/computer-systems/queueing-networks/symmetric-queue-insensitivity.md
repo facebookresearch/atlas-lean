@@ -32,7 +32,7 @@ For a single station, the [Poisson occupancy of the M/G/∞ queue](../../../Prob
 
 ## Proof depends on
 
-- [Rate criterion for quasireversibility](quasireversibility-rate-criterion.md)
+- [Quasireversible Markovian queue](quasireversible-queue.md)
 
 ## Sources
 

@@ -28,7 +28,6 @@ Applying the generalized Nyquist stability criterion to the network return-ratio
 
 ## Proof depends on
 
-- [Stability threshold of the scalar delayed feedback equation](scalar-delayed-feedback-stability-threshold.md)
 
 ## Sources
 
