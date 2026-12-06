@@ -25892,6 +25892,7 @@
   "WantedExt/Probability/BenArousGuionnetWanted": {"to": "Probability/large-deviations", "title": "Ben Arous–Guionnet large deviations"},
   "WantedExt/Probability/BernoulliProcessBoundednessAMR127Problem0007Wanted": {"to": "Probability/high-dimensional-probability", "title": "Bernoulli conjecture"},
   "WantedExt/Probability/BerryEsseenConstantWanted": {"to": "Probability/central-limit-theorems", "title": "Optimal Berry–Esseen constant"},
+  "WantedExt/Probability/BirthDeathReversibilityWanted": {"to": "Probability/markov-chains", "title": "Birth–death processes"},
   "WantedExt/Probability/BranchingProcess/GeneralizedLogisticCoalescentWanted": {"to": "Biology/coalescent-theory/site-frequency-spectrum", "title": "Site frequency spectrum under exponential growth"},
   "WantedExt/Probability/BranchingProcess/LogisticTwoTypeWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Wright–Fisher diffusion with selection and mutation"},
   "WantedExt/Probability/BranchingProcess/SizeDependentSplittingWanted": {"to": "Probability/branching-processes", "title": "Galton–Watson process"},
