@@ -45,9 +45,11 @@ Strongly connected auxiliary Laplacians exist, and for every admissible choice t
 column `i`, divided by the spanning in-tree weight at the added vertex in an extension of `P`.
 The transposes in `treeWeight` convert the column convention to its row convention.
 
-Source: I. Mirzaev and D. M. Bortz, *Analytical Equilibrium Solutions of Biochemical Systems
-with Synthesis and Degradation* (2014), §4.1, https://doi.org/10.48550/arXiv.1404.6477.
-The numerator uses the corrected row `j`, column `i`, and root `i` indexing in equation (4.2).
+Source: I. Mirzaev and D. M. Bortz, *Laplacian Dynamics with Synthesis and Degradation*,
+Bull. Math. Biol. 77(6) (2015) 1013–1045, https://doi.org/10.1007/s11538-015-0075-7; numbering
+of its preprint, *Analytical Equilibrium Solutions of Biochemical Systems with Synthesis and
+Degradation* (2014), §4.1, https://doi.org/10.48550/arXiv.1404.6477. The numerator uses the
+corrected row `j`, column `i`, and root `i` indexing in equation (4.2).
 -/
 public theorem_wanted inverse_nonpos {ι : Type*} [Fintype ι] [DecidableEq ι]
     (L P : Matrix ι ι ℝ) (δ : ι → ℝ) (hL : IsRateMatrix Lᵀ)
