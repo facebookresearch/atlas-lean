@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Topology.Algebra.Module.ClosedSubmodule
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
+public import MathlibExt.Analysis.Domain.BoundedLipschitzDomain
 
 /-!
 # Error estimate for the weakly penalized elasticity problem
@@ -28,8 +29,8 @@ are determined only almost everywhere, so `weakPartial` chooses one; every quant
 only on its almost-everywhere class on `Ω`, and solutions are unique up to equality a.e. on `Ω`.
 The elasticity tensor field is only constrained on `Ω`, where the problem lives.
 
-The existence and uniqueness of the continuous solution is the Lax–Milgram argument packaged
-abstractly in `MathlibExt.Analysis.PDE.WeakSolutions.existsUnique_weakSolution`.
+The existence and uniqueness of the continuous solution is a Lax–Milgram argument, as for the
+abstract weak problem of `MathlibExt.Analysis.PDE.WeakSolutions.existsUnique_weakSolution`.
 -/
 
 @[expose] public section
@@ -40,19 +41,11 @@ open MeasureTheory
 open scoped RealInnerProductSpace
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted (MemH10On IsWeakPartialDerivOn)
+open MathlibExt.Analysis.Domain.BoundedLipschitzDomain (IsBoundedLipschitzDomain)
 
-/-- **Lipschitz domain.** An open set `Ω ⊆ ℝᵈ` whose boundary is locally the graph of a Lipschitz
-function with `Ω` on one side: every boundary point `p` has a ball `B(p, r)`, a unit vector `e` and
-a Lipschitz function `g` constant along `e` (a Lipschitz function on the hyperplane `e^⊥`) with
-`Ω ∩ B(p, r) = {x ∈ B(p, r) : ⟪x, e⟫ < g x}` (as in P. Grisvard, *Elliptic Problems in Nonsmooth
-Domains*, §1.2.1). -/
-def IsLipschitzDomain {d : ℕ} (Ω : Set (E d)) : Prop :=
-  IsOpen Ω ∧ ∀ p ∈ frontier Ω, ∃ r > (0 : ℝ), ∃ e : E d, ‖e‖ = 1 ∧
-    ∃ g : E d → ℝ, (∃ K, LipschitzWith K g) ∧ (∀ x (t : ℝ), g (x + t • e) = g x) ∧
-      Ω ∩ Metric.ball p r = {x ∈ Metric.ball p r | ⟪x, e⟫ < g x}
-
-/-- A weak partial derivative `∂ⱼ u` on `Ω` lying in `L²(Ω)`, chosen when one exists and `0`
-otherwise. On an open set it is determined almost everywhere on `Ω`. -/
+/-- The weak partial derivative `∂ⱼ u` on `Ω`: some `g ∈ L²(Ω)` with
+`∫_Ω u ∂ⱼφ = -∫_Ω g φ` for every smooth `φ` with compact support in `Ω`, chosen when one exists,
+and `0` otherwise. -/
 noncomputable def weakPartial {d : ℕ} (Ω : Set (E d)) (j : Fin d) (u : E d → ℝ) : E d → ℝ :=
   open Classical in
   if h : ∃ g : E d → ℝ, MemLp g 2 (volume.restrict Ω) ∧ IsWeakPartialDerivOn Ω j u g then
@@ -68,11 +61,13 @@ def displacementSpace {d : ℕ} (Ω : Set (E d)) : Set (Fin d → E d → ℝ) :
 noncomputable def h1Inner {d : ℕ} (Ω : Set (E d)) (v w : Fin d → E d → ℝ) : ℝ :=
   ∑ i, ∫ x in Ω, (v i x * w i x + ∑ j, weakPartial Ω j (v i) x * weakPartial Ω j (w i) x)
 
-/-- The norm `‖v‖₁` of `[H¹(Ω)]ᵈ`. -/
+/-- The norm `‖v‖₁ = (∑ᵢ ∫_Ω (vᵢ² + |∇vᵢ|²))^{1/2}` of `[H¹(Ω)]ᵈ`, the square root of the
+`[H¹(Ω)]ᵈ` inner product of `v` with itself. -/
 noncomputable def h1Norm {d : ℕ} (Ω : Set (E d)) (v : Fin d → E d → ℝ) : ℝ :=
   √(h1Inner Ω v v)
 
-/-- The `L²(Ω)` norm `‖g‖` of a scalar function. -/
+/-- The `L²(Ω)` norm `‖g‖ = (∫_Ω |g|²)^{1/2}` of a scalar function `g`, with the value `0` when
+that integral is infinite. -/
 noncomputable def l2Norm {d : ℕ} (Ω : Set (E d)) (g : E d → ℝ) : ℝ :=
   (eLpNorm g 2 (volume.restrict Ω)).toReal
 
@@ -103,8 +98,8 @@ noncomputable def l2Proj {d : ℕ} {Ω : Set (E d)}
   ⇑(S.toSubmodule.starProjection
     (if hg : MemLp g 2 (volume.restrict Ω) then hg.toLp g else 0))
 
-/-- Equality almost everywhere on `Ω` of all components of two fields, that is, equality in
-`[L²(Ω)]ᵈ` (and in `[H¹₀(Ω)]ᵈ` for members of `X₀`). -/
+/-- Equality almost everywhere on `Ω` of all components of two fields `v`, `w`: for every `i`,
+`vᵢ(x) = wᵢ(x)` for almost every `x ∈ Ω`. -/
 def AEEqOn {d : ℕ} (Ω : Set (E d)) (v w : Fin d → E d → ℝ) : Prop :=
   ∀ i, v i =ᵐ[volume.restrict Ω] w i
 
@@ -133,15 +128,17 @@ def discreteDivFreeSpace {d : ℕ} (Ω : Set (E d)) (V : Submodule ℝ (Fin d �
     (S : ClosedSubmodule ℝ (Lp ℝ 2 (volume.restrict Ω))) : Set (Fin d → E d → ℝ) :=
   {v | v ∈ V ∧ l2Proj S (weakDiv Ω v) =ᵐ[volume.restrict Ω] 0}
 
-/-- The orthogonal complement of `A` inside `X`, for the `[H¹(Ω)]ᵈ` inner product. -/
+/-- The orthogonal complement `{z ∈ X : ∑ᵢ ∫_Ω (zᵢ vᵢ + ∇zᵢ · ∇vᵢ) = 0 for all v ∈ A}` of `A`
+inside `X`, for the `[H¹(Ω)]ᵈ` inner product. -/
 def h1OrthogonalIn {d : ℕ} (Ω : Set (E d)) (X A : Set (Fin d → E d → ℝ)) :
     Set (Fin d → E d → ℝ) :=
   {z | z ∈ X ∧ ∀ v ∈ A, h1Inner Ω z v = 0}
 
 /-- **Error estimate for the weakly penalized elasticity problem.** Let `Ω ⊆ ℝᵈ` be a bounded
 Lipschitz domain, `X₀ = [H¹₀(Ω)]ᵈ` with the `[H¹(Ω)]ᵈ` norm `‖·‖₁`, and `𝔼` an elasticity tensor
-that is symmetric and positive definite on `Ω`, with `α ‖v‖₁² ≤ ∫ 𝔼 D v : D v` and
-`∫ 𝔼 D v : D w ≤ γ ‖v‖₁ ‖w‖₁` on `X₀`, `0 < α ≤ γ`. Fix `k > 0` and `f ∈ [L²(Ω)]ᵈ`. Then the
+with the major symmetry `𝔼ᵢⱼₖₗ = 𝔼ₖₗᵢⱼ` and positive on nonzero symmetric matrices on `Ω`,
+with `α ‖v‖₁² ≤ ∫ 𝔼 D v : D v` and `∫ 𝔼 D v : D w ≤ γ ‖v‖₁ ‖w‖₁` on `X₀`, `0 < α ≤ γ`.
+Fix `k > 0` and `f ∈ [L²(Ω)]ᵈ`. Then the
 weakly penalized problem `∫ 𝔼 D uₖ : D w + ∫ k (∇ · uₖ)(∇ · w) = ∫ f · w` (all `w ∈ X₀`) has
 exactly one solution `uₖ ∈ X₀`; for every `h > 0`, a finite-dimensional `X₀ʰ ⊆ X₀`, a closed
 `Sʰ ⊆ L²(Ω)` and the `L²`-orthogonal projection `πʰ` onto `Sʰ`, the discrete problem
@@ -163,7 +160,7 @@ Lemma 1, estimate (B.8) for `k = k_h`, and Corollary 2, (B.21). The Lipschitz re
 `X₀ = [H¹₀(Ω)]ᵈ`, the `[H¹(Ω)]ᵈ` inner product for the orthogonal complements, the closedness of
 `Sʰ` and the finite dimension of `X₀ʰ` make the source's setting precise. -/
 theorem_wanted weaklyPenalized_error_estimate {d : ℕ} {Ω : Set (E d)}
-    (hΩ : IsLipschitzDomain Ω) (hΩb : Bornology.IsBounded Ω)
+    (hΩ : IsBoundedLipschitzDomain Ω)
     (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (h𝔼pos : ∀ x ∈ Ω, ∀ M : Matrix (Fin d) (Fin d) ℝ, M.IsSymm → M ≠ 0 →
