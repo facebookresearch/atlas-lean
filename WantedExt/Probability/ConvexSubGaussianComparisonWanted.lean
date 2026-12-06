@@ -34,9 +34,12 @@ Davis–Power equation data it uses is defined.
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.ConvexSubGaussianComparison
 
--- The Davis–Power constant `c_0` (Davis–Power 2026, equation (6)), kept with its owning
--- literature requests; the equation data it is defined from is in
--- `MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSystemExistsUnique`.
+-- The Davis–Power constant `c_0` (Davis–Power 2026, equation (6)) is defined, as
+-- `davisPowerC0Values` and `davisPowerC0`, in
+-- `MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSharpLower`; the equation data it
+-- is defined from is in
+-- `MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSystemExistsUnique`. This block
+-- holds two lemmas about it.
 namespace MathlibExt.Probability.ConvexSubGaussianComparisonWantedDavis
 
 open Set
