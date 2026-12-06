@@ -15,7 +15,8 @@ import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
 /-!
 # Small sorted canonical-line parameters
 
-Small sorted canonical-line parameters yield nonnegative h-star coefficients.
+For a positive real scale, small sorted canonical-line parameters yield nonnegative h-star
+coefficients.
 
 Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
 INTEGERS 25 (2025), Article A68, Proposition 5.
