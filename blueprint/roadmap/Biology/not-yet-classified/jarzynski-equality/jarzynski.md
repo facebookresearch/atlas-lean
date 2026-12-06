@@ -19,4 +19,4 @@ where $\Delta F = F_1 - F_0 = -\beta^{-1} \ln Z_1 + \beta^{-1} \ln Z_0$.
 
 ## Sources
 
-- C. Jarzynski, Nonequilibrium equality for free energy differences, Phys. Rev. Lett. 78 (1997), 2690–2693, Eq. (2a) (arXiv:cond-mat/9610209).
+- C. Jarzynski, “Nonequilibrium equality for free energy differences,” *Physical Review Letters* 78 (1997), 2690–2693. In the [author manuscript, arXiv:cond-mat/9610209v1](https://arxiv.org/abs/cond-mat/9610209v1), Eq. (2a) states the equality, Eq. (3) defines the trajectory work, and Eqs. (6)–(8), pp. 4–5, establish the isolated-system case.
