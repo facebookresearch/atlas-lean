@@ -1,3 +1,3 @@
 # Fiber Size
 
-The full fiber containing `x`, including `x` itself.
+The number of inputs `x'` with `f x' = f x`, counting `x` itself.
