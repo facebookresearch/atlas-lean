@@ -50,6 +50,13 @@ follows by induction on `k`: for `k = 0` it is `m / n = c_0 / n`, where `c_0 = m
 
 namespace MetaMathlibExt
 
+/-- One long-division step: with `c_j = m * b ^ j % n` (natural-number remainder),
+`n * (b * c_j / n) + c_{j+1} = b * c_j` (natural-number division), for all `m n b j : ℕ`. -/
+private theorem long_division_step (m n b j : ℕ) :
+    n * (b * (m * b ^ j % n) / n) + m * b ^ (j + 1) % n = b * (m * b ^ j % n) := by
+  simpa only [Nat.mul_mod_mod, pow_succ', mul_left_comm m b] using
+    Nat.div_add_mod (b * (m * b ^ j % n)) n
+
 /-- **Long division of a proper fraction.** Let $m < n$ be natural numbers and $b \ge 1$. For
 $j \ge 0$ let $c_j = m b^j \bmod n$ (the remainders of the long division of $m/n$ in base $b$) and
 $r_j = \lfloor b c_j / n \rfloor$ (its digits). Then for every $k \ge 0$
@@ -65,13 +72,7 @@ theorem long_division_remainder_expansion (m n b : ℕ) (hmn : m < n) (hb : 0 < 
       ∑ i ∈ Finset.range k, (r i : ℚ) / (b : ℚ) ^ (i + 1) + (c k : ℚ) / ((n : ℚ) * (b : ℚ) ^ k)) ∧
     ∀ j : ℕ, r j * n = b * c j - c (j + 1) := by
   intro c r
-  -- One step of the long division: `b c_j = n r_j + c_{j+1}`.
-  have hstep (j : ℕ) : n * r j + c (j + 1) = b * c j := by
-    have hc : c (j + 1) = b * c j % n := by
-      simp only [c]
-      rw [Nat.mul_mod_mod, pow_succ, mul_comm b, mul_assoc]
-    rw [hc]
-    exact Nat.div_add_mod (b * c j) n
+  have hstep (j : ℕ) : n * r j + c (j + 1) = b * c j := long_division_step m n b j
   refine ⟨fun k => ?_, fun j => ?_⟩
   · have hn : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     have hb' : (b : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
@@ -121,12 +122,8 @@ theorem repetend_block_sum_eq (B N x d k : ℕ) (hB : 2 ≤ B) (hx : x < N) (hd 
     change x * B ^ (j + 1) / N % B = _
     rw [hexpand, Nat.add_mul_div_right _ _ hN, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt]
   have hstep (j : ℕ) : a j * N + c (j + 1) = c j * B := by
-    have hrem : c (j + 1) = B * c j % N := by
-      simp only [c]
-      rw [Nat.mul_mod_mod, pow_succ, mul_comm B, mul_assoc]
-    have hle : c (j + 1) ≤ B * c j := by rw [hrem]; exact Nat.mod_le _ _
-    rw [hdigit, (long_division_remainder_expansion x N B hx hB₀).2 j]
-    exact (Nat.sub_add_cancel hle).trans (mul_comm B _)
+    rw [hdigit j, mul_comm (B * c j / N) N, mul_comm (c j) B]
+    exact long_division_step x N B j
   -- Read a finite digit block by taking the first digit and shifting the rest by one place.
   have hblock (l j : ℕ) : block j l * N + c (j + l) = c j * B ^ l := by
     induction l generalizing j with
