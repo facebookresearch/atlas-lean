@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Manifold/Riemannian/VariationalEigenvalueEuclidean.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "179697209ed3da3038acccf855fdf52ae3bd044522e96b1e1da15d6aa1e72a77", "rationale": "ATLAS-side edit not in formal-math: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "cc76b1ddc81dd08943efb39dbed4a12f71eb092428b0d3a325537ab88388a5bf"}
+  ]
+}

@@ -3,7 +3,7 @@
 Fix an integer $M\ge1$, positive haplotype fitnesses $w_g$ for
 $g\in\{AB,Ab,aB,ab\}$ and $r\in[0,1/2]$.
 The state space is the four-part compositions $n$ of $M$, with
-$x_g=n_g/M$. First use canonical [haploid selection](../../natural-selection-fisher-s-theorem-and-the-price/select.md)
+$x_g=n_g/M$. First use canonical [haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 to form $y_g=x_gw_g/\sum_hx_hw_h$. Then use canonical
 [recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 to form $p_{ab}=(1-r)y_{ab}+r(\sum_vy_{av})(\sum_uy_{ub})$.
@@ -22,7 +22,7 @@ to the full chain's history, has the canonical
 
 ## Depends on
 
-- [Haploid selection](../../natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 - [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 - [Neutral Wright–Fisher kernel](../../wright-fisher-markov-chain/wright-fisher.md)
 
@@ -35,9 +35,17 @@ Recombination preserves each allele marginal. Under equal fitnesses,
 $y=x$, so conditional on the complete past the next $A$ count is
 $\operatorname{Binomial}(M,n_A/M)$, and likewise for $B$.
 The two locus-count processes need not be independent of one another.
-The finite sampling kernel is built from [haploid selection](../../natural-selection-fisher-s-theorem-and-the-price/select.md) and
+The finite sampling kernel is built from [haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md) and
 [recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md), not from the different diploid
 viability-selection/meiosis recursion.
+
+The following are derived here, not stated in the sources. When the fitnesses are multiplicative,
+$w_{ab} = \alpha_a\beta_b$ with positive $\alpha$ and $\beta$, and $M = 2N$ is even, this chain is the
+[two-locus haploid Wright–Fisher chain with multiplicative selection](two-locus-haploid-wright-fisher-chain.md)
+with $P_j = A$, $P_k = B$, $s_j = 2(\alpha_A - \alpha_a)/(\alpha_A + \alpha_a)$,
+$s_k = 2(\beta_B - \beta_b)/(\beta_B + \beta_b)$ and $r_{jk} = r$: these fitnesses are
+$(1 \pm s_j/2)(1 \pm s_k/2)$ times one positive number, which haploid selection ignores, and that page's
+Expansion shows that its recursions are haploid selection followed by recombination.
 
 ## Sources
 
