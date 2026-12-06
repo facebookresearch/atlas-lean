@@ -165849,6 +165849,8 @@
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.heaviside": "5184dab35ce92bc3",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.kernelPrimitive": "a98d041c2809950f",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.width_stability": "01cead6a084b88db",
+"WantedExt.Biology.Neuroscience.BalancedStateBreakdownWanted.DalesLaw": "2dd0b0ec3c071465",
+"WantedExt.Biology.Neuroscience.BalancedStateBreakdownWanted.infinite_pos_stimulus_neg_rate": "29a9266387065ab8",
 "WantedExt.Biology.Neuroscience.CohenGrossbergWanted.BoundaryHypotheses": "d69180b1154534a7",
 "WantedExt.Biology.Neuroscience.CohenGrossbergWanted.StandingHypotheses": "2104cc56f595b7ed",
 "WantedExt.Biology.Neuroscience.CohenGrossbergWanted.field": "c90c295deb0bdf69",
