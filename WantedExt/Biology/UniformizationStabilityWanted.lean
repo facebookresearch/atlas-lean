@@ -61,9 +61,9 @@ only if the real span `span_ℝ(ℒ⁺)` is a Jordan algebra.
 Source: L. Cooper and J. Sumner, "Uniformization stable Markov models and
 their Jordan algebraic structure", SIAM J. Matrix Anal. Appl. 44(4) (2023)
 1822–1851, https://doi.org/10.1137/22M1474527; preprint
-arXiv:2105.03558, https://doi.org/10.48550/arXiv.2105.03558, Section 2
+arXiv:2105.03558v2, https://arxiv.org/abs/2105.03558v2, Section 2
 (Definitions 2.13, 2.15, 2.28; Lemmas 2.16, 2.17, 2.22; Theorem 2.29;
-Example 2.30 in the preprint's numbering). -/
+Example 2.30 in that version's numbering). -/
 public theorem_wanted isUniformizationStable_iff_span_isJordanAlgebra
     (n : ℕ) (Lplus : Set (Matrix (Fin n) (Fin n) ℝ))
     (hlin : IsLinearMarkovModel n Lplus) :
