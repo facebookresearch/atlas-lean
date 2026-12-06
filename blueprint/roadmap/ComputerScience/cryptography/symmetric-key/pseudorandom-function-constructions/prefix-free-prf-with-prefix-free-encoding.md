@@ -6,7 +6,9 @@ If $F$ is a prefix-free PRF on $X^{\le \ell}$ and $\mathrm{pf} : M \to X^{\le \e
 
 Any adversary for $F'$ becomes a prefix-free adversary for $F$ by encoding its queries, since encodings of distinct messages are never prefixes of one another; repeated messages are answered consistently.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Prefix-free encoding of messages](prefix-free-encoding.md)
 - [Asymptotic PRF security relative to a class of distinguishers](../pseudorandom-functions/prfsecure.md)
