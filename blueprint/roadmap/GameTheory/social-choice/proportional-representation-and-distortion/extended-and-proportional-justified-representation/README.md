@@ -2,6 +2,8 @@
 
 - [Cohesive group of voters in an approval election](cohesive-group-approval-election.md)
 - [Marginal contributions of a committee under proportional approval voting sum to the number of represented voters](pav-marginal-contribution-identity.md)
+- [Thiele Satisfaction](thiele-satisfaction.md)
+- [Thiele Score](thiele-score.md)
 - [Thiele methods for approval committee elections](thiele-methods.md)
 - [Extended justified representation](extended-justified-representation.md)
 - [Proportional justified representation](proportional-justified-representation.md)
