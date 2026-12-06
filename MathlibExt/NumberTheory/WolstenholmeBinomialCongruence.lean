@@ -29,10 +29,16 @@ Pascal's recurrence. The remainder vanishes if $\binom{n}{4} = 0$ and otherwise 
 $p^{4+v_p(\binom{n}{4})}$. This specializes Kehila's Proposition 3 from $p$-adic integers to
 ordinary integers and takes the truncation directly from Theorem 3.
 
+For a prime `p ≥ 5`, natural `k` and integer `n`, the order-two truncation gives a congruence
+modulo $p^{3+v_p(\binom{n}{3})}$ with exact equality when $\binom{n}{3}=0$.
+The two explicit congruences share the Vandermonde calculation through the second correction.
+
 ## References
 
 * Walid Kehila, *An Extension of Wolstenholme’s Theorem by Binomial Coefficients*,
-  INTEGERS 26 (2026), Article A32, pp. 1–28, Theorem 3 and Proposition 3 (equation (8), p. 16).
+  INTEGERS 26 (2026), Article A32, pp. 1–28, Theorem 3 (p. 8), Proposition 2 (equation (6), p. 15)
+  and Proposition 3 (equation (8), p. 16).
+  <https://math.colgate.edu/~integers/aa32/aa32.pdf>
 -/
 
 namespace MetaMathlibExt
@@ -394,6 +400,45 @@ private lemma choose_two_mul_shiftedChoose (x : ℚ) (k : ℕ) :
       _ = (x - ((k : ℚ) + 1)) * (x * Ring.choose (x - 1) k) / 2 := by rw [← h]; ring
       _ = _ := by rw [← hfirst]; ring
 
+-- The first two scaled rows agree with Vandermonde. The third differs in its middle term.
+private lemma scaled_choose_zero_one_two (p k : ℕ) (x : ℚ) :
+    let b (j i : ℕ) : ℚ := ((j * p).choose (i * p) : ℚ)
+    let c (j : ℕ) := ∑ i ∈ range (j + 1), b j i * shiftedChoose (x - j) k i
+    c 0 = Ring.choose x k ∧ c 1 = Ring.choose x k ∧
+      c 2 = Ring.choose x k + (b 2 1 - 2) * shiftedChoose (x - 2) k 1 := by
+  intro b c
+  have bzero (j : ℕ) : b j 0 = 1 := by simp [b]
+  have bself (j : ℕ) : b j j = 1 := by simp [b]
+  have hc0 : c 0 = Ring.choose x k := by
+    rw [← sum_choose_mul_shiftedChoose x 0 k]
+    norm_num [c, bzero, sum_range_succ]
+  have hc1 : c 1 = Ring.choose x k := by
+    rw [← sum_choose_mul_shiftedChoose x 1 k]
+    norm_num [c, bzero, bself, sum_range_succ]
+  have hc2 : c 2 = Ring.choose x k + (b 2 1 - 2) * shiftedChoose (x - 2) k 1 := by
+    rw [← sum_choose_mul_shiftedChoose x 2 k]
+    norm_num [c, bzero, bself, sum_range_succ]
+    ring
+  exact ⟨hc0, hc1, hc2⟩
+
+-- The first difference vanishes and the second retains only the middle-term correction.
+private lemma sum_d_two (p k : ℕ) (x : ℚ) :
+    let b (j i : ℕ) : ℚ := ((j * p).choose (i * p) : ℚ)
+    let c (j : ℕ) := ∑ i ∈ range (j + 1), b j i * shiftedChoose (x - j) k i
+    ∑ l ∈ Icc 1 2, Ring.choose x l *
+      ∑ j ∈ range (l + 1), (-1) ^ (l - j) * (l.choose j : ℚ) * c j =
+        (k : ℚ) * (x - k) / 2 * Ring.choose x k * (b 2 1 - 2) := by
+  intro b c
+  obtain ⟨hc0, hc1, hc2⟩ : c 0 = Ring.choose x k ∧ c 1 = Ring.choose x k ∧
+      c 2 = Ring.choose x k + (b 2 1 - 2) * shiftedChoose (x - 2) k 1 :=
+    scaled_choose_zero_one_two p k x
+  calc
+    _ = Ring.choose x 2 * shiftedChoose (x - 2) k 1 * (b 2 1 - 2) := by
+      rw [show Icc 1 2 = ({1, 2} : Finset ℕ) by decide]
+      norm_num [sum_insert, sum_range_succ, hc0, hc1, hc2]
+      ring
+    _ = _ := by rw [choose_two_mul_shiftedChoose]
+
 -- Compare the scaled rows with Vandermonde, then take the first three finite differences.
 private lemma sum_d_three (p k : ℕ) (x : ℚ) :
     let b (j i : ℕ) : ℚ := ((j * p).choose (i * p) : ℚ)
@@ -410,16 +455,9 @@ private lemma sum_d_three (p k : ℕ) (x : ℚ) :
     rw [show 3 * p - p = 2 * p by omega] at h
     simpa [b] using congrArg (fun a : ℕ => (a : ℚ)) h
   have h32 : (3 : ℕ).choose 2 = 3 := by decide
-  have hc0 : c 0 = Ring.choose x k := by
-    rw [← sum_choose_mul_shiftedChoose x 0 k]
-    norm_num [c, bzero, sum_range_succ]
-  have hc1 : c 1 = Ring.choose x k := by
-    rw [← sum_choose_mul_shiftedChoose x 1 k]
-    norm_num [c, bzero, bself, sum_range_succ]
-  have hc2 : c 2 = Ring.choose x k + (b 2 1 - 2) * shiftedChoose (x - 2) k 1 := by
-    rw [← sum_choose_mul_shiftedChoose x 2 k]
-    norm_num [c, bzero, bself, sum_range_succ]
-    ring
+  obtain ⟨hc0, hc1, hc2⟩ : c 0 = Ring.choose x k ∧ c 1 = Ring.choose x k ∧
+      c 2 = Ring.choose x k + (b 2 1 - 2) * shiftedChoose (x - 2) k 1 :=
+    scaled_choose_zero_one_two p k x
   have hc3 : c 3 = Ring.choose x k + (b 3 1 - 3) * shiftedChoose (x - 2) k 1 := by
     rw [← sum_choose_mul_shiftedChoose x 3 k, show x - 2 = x - 3 + 1 by ring, shiftedChoose_pascal]
     norm_num [c, bzero, bself, bsymm, h32, sum_range_succ]
@@ -469,5 +507,155 @@ public theorem ringChoose_mul_prime_sub_congr_pow_four (p k : ℕ) (n : ℤ) (hp
   simp only [hmap, Int.cast_sub, Int.cast_natCast, Ring.choose_natCast] at h
   rw [hsum] at h
   simpa only [hmap, Nat.reduceAdd, Nat.cast_ofNat] using h
+
+/-- **The congruence for $\binom{np}{kp}$ modulo $p^3$.** Let $p \ge 5$ be a prime, let $k$ be a
+natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write
+$\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and let $v_p$ be the $p$-adic valuation on
+$\mathbb{Q}$. Let
+$$
+X = \binom{np}{kp} - \binom{n}{k} - \frac{k(n-k)}{2} \binom{n}{k} \left(\binom{2p}{p} - 2\right).
+$$
+Then either $X = 0$, or $\binom{n}{3} \ne 0$ and $v_p(X) \ge 3 + v_p\big(\binom{n}{3}\big)$; that
+is, $X \equiv 0 \pmod{p^{3+v_p(\binom{n}{3})}}$, and $X = 0$ when $\binom{n}{3} = 0$.
+
+The paper allows $n \in \mathbb{Z}_p$; only integers $n$ are covered here.
+
+Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
+Coefficients*, INTEGERS 26 (2026), Article A32, Proposition 2
+(`integers-2026-A32-prop-2`). -/
+public theorem ringChoose_mul_prime_sub_congr_pow_three (p k : ℕ) (n : ℤ) (hp : p.Prime)
+    (hp5 : 5 ≤ p) :
+    let C : ℤ → ℕ → ℚ := fun x r => ((Ring.choose x r : ℤ) : ℚ)
+    let X : ℚ := C (n * p) (k * p) - C n k -
+      (k : ℚ) * (n - k) / 2 * C n k * (((2 * p).choose p : ℚ) - 2)
+    X = 0 ∨ (C n 3 ≠ 0 ∧ 3 + padicValRat p (C n 3) ≤ padicValRat p X)
+    := by
+  have hmap (z : ℤ) (r : ℕ) : ((Ring.choose z r : ℤ) : ℚ) = Ring.choose (z : ℚ) r :=
+    Ring.map_choose (Int.castRingHom ℚ) z r
+  have h := ringChoose_mul_prime_sub_congr_sum_d p 2 k n hp (by omega)
+  have hsum := sum_d_two p k (n : ℚ)
+  dsimp only at h hsum
+  simp only [shiftedChoose, mul_ite, mul_zero, one_mul] at hsum
+  simp only [hmap, Int.cast_sub, Int.cast_natCast, Ring.choose_natCast] at h
+  rw [hsum] at h
+  simpa only [hmap, Nat.reduceAdd, Nat.cast_ofNat] using h
+
+-- After two Pascal steps the central term in the fourth row can be expressed in
+-- terms of the same weighted binomial coefficient as the second row.
+private lemma fourth_middle (x : ℚ) (k : ℕ) :
+    Ring.choose x 4 * shiftedChoose (x - 4) k 2 =
+      (k : ℚ) * (x - k) / 2 * Ring.choose x k * ((k - 1) * (x - k - 1) / 12) := by
+  have hfour : Ring.choose x 4 = Ring.choose x 2 * Ring.choose (x - 2) 2 / 6 := by
+    have h := Ring.choose_smul_choose x (n := 4) (k := 2) (by decide)
+    norm_num [nsmul_eq_mul, show (4 : ℕ).choose 2 = 6 by decide] at h
+    linarith only [h]
+  cases k with
+  | zero => simp [shiftedChoose]
+  | succ k =>
+    have hshift (y : ℚ) (i : ℕ) : shiftedChoose y (k + 1) (i + 1) = shiftedChoose y k i := by
+      simp [shiftedChoose]
+    have h := choose_two_mul_shiftedChoose (x - 2) k
+    rw [show x - 2 - 2 = x - 4 by ring] at h
+    have hbase := choose_two_mul_shiftedChoose x (k + 1)
+    rw [hshift (x - 2) 0] at hbase
+    simp only [shiftedChoose, zero_le, ite_true, Nat.sub_zero, Nat.cast_succ] at hbase
+    rw [hfour, hshift (x - 4) 1]
+    push_cast
+    linear_combination Ring.choose x 2 / 6 * h +
+      ((k : ℚ) * (x - 2 - k) / 12) * hbase
+
+private lemma sum_d_four (p k : ℕ) (x : ℚ) :
+    let b (j i : ℕ) : ℚ := ((j * p).choose (i * p) : ℚ)
+    let c (j : ℕ) := ∑ i ∈ range (j + 1), b j i * shiftedChoose (x - j) k i
+    let K : ℚ := k
+    ∑ l ∈ Icc 1 4, Ring.choose x l *
+      ∑ j ∈ range (l + 1), (-1) ^ (l - j) * (l.choose j : ℚ) * c j =
+      K * (x - K) / 2 * Ring.choose x k *
+        (-(K ^ 2 - K * x + 2 * x ^ 2 - 15 * x + 35) / 6 + (x - 4) * (x - 3) / 2 * b 2 1 +
+          (x - 2) * (4 - x) / 3 * b 3 1 + (2 * K ^ 2 - 2 * K * x + x ^ 2 - 3*x + 4) / 12 * b 4 1 +
+          (x - K - 1) * (K - 1) / 12 * b 4 2) := by
+  intro b c K
+  have bz (j : ℕ) : b j 0 = 1 := by simp [b]
+  have bs (j : ℕ) : b j j = 1 := by simp [b]
+  have symm (j i : ℕ) (hi : i ≤ j) : b j (j - i) = b j i := by
+    have h := Nat.choose_symm (n := j*p) (k := i*p) (Nat.mul_le_mul_right p hi)
+    simpa only [b, Nat.sub_mul] using congrArg (fun z : ℕ => (z : ℚ)) h
+  have h32 : b 3 2 = b 3 1 := symm 3 1 (by decide)
+  have h43 : b 4 3 = b 4 1 := symm 4 1 (by decide)
+  obtain ⟨c0,c1,c2⟩ : c 0 = Ring.choose x k ∧ c 1 = Ring.choose x k ∧
+      c 2 = Ring.choose x k + (b 2 1 - 2) * shiftedChoose (x - 2) k 1 :=
+    scaled_choose_zero_one_two p k x
+  have c3 : c 3 = Ring.choose x k + (b 3 1 - 3) * shiftedChoose (x - 2) k 1 := by
+    rw [← sum_choose_mul_shiftedChoose x 3 k, show x - 2 = x - 3 + 1 by ring, shiftedChoose_pascal]
+    norm_num [c, bz, bs, h32, sum_range_succ, Nat.choose]
+    ring
+  have c4 : c 4 = Ring.choose x k + (b 4 1 - 4) * shiftedChoose (x - 2) k 1 +
+      (b 4 2 - 2 * b 4 1 + 2) * shiftedChoose (x - 4) k 2 := by
+    rw [← sum_choose_mul_shiftedChoose x 4 k, show x - 2 = (x - 4 + 1) + 1 by ring]
+    simp only [shiftedChoose_pascal]
+    norm_num [c, bz, bs, h43, sum_range_succ, Nat.choose]
+    ring
+  have choose4 : Ring.choose x 4 = (x - 2) * (x - 3) / 12 * Ring.choose x 2 := by
+    have h := Ring.choose_smul_choose x (n := 4) (k := 2) (by decide)
+    have h' := Ring.choose_smul_choose (x-2) (n := 2) (k := 1) (by decide)
+    norm_num [nsmul_eq_mul, Ring.choose_one_right, show (4 : ℕ).choose 2 = 6 by decide] at h
+    norm_num [nsmul_eq_mul, Ring.choose_one_right] at h'
+    linear_combination h / 6 + Ring.choose x 2 / 12 * h'
+  have fourth : Ring.choose x 4 * (∑ j ∈ range (4 + 1), (-1 : ℚ) ^ (4 - j) *
+      ((4 : ℕ).choose j : ℚ) * c j) =
+      (Ring.choose x 4 * shiftedChoose (x - 2) k 1) * (b 4 1 - 4 * b 3 1 + 6 * b 2 1 - 4) +
+      (Ring.choose x 4 * shiftedChoose (x - 4) k 2) * (b 4 2 - 2 * b 4 1 + 2) := by
+    norm_num [sum_range_succ, c0, c1, c2, c3, c4, Nat.choose]
+    ring
+  rw [sum_Icc_succ_top (by decide : 1 ≤ 3 + 1), show 3 + 1 = 4 by rfl, fourth,
+    fourth_middle, choose4, mul_assoc _ (Ring.choose x 2), choose_two_mul_shiftedChoose]
+  have h := sum_d_three p k x
+  dsimp only at h
+  change _ + _ = _
+  rw [show (∑ l ∈ Icc 1 3, Ring.choose x l * ∑ j ∈ range (l + 1), (-1 : ℚ) ^ (l-j) *
+      (l.choose j : ℚ) * c j) = (k : ℚ) * (x-k)/2 * Ring.choose x k *
+        ((x-4) + (3-x)*b 2 1 + (x-2)/3*b 3 1) from h]
+  dsimp only [K]
+  ring
+
+/-- **The congruence for $\binom{np}{kp}$ modulo $p^5$.** Let $p \ge 11$ be a prime, let $k$ be a
+natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write
+$\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and let $v_p$ be the $p$-adic valuation on
+$\mathbb{Q}$. Put $C_{00} = -(k^2 - kn + 2n^2 - 15n + 35)/6$, $C_{21} = (n-4)(n-3)/2$,
+$C_{31} = (n-2)(4-n)/3$, $C_{41} = (2k^2 - 2kn + n^2 - 3n + 4)/12$ and
+$C_{42} = (n-k-1)(k-1)/12$, and let
+$$
+X = \binom{np}{kp} - \binom{n}{k} - \frac{k(n-k)}{2} \binom{n}{k} \Big(C_{00} +
+C_{21} \binom{2p}{p} + C_{31} \binom{3p}{p} + C_{41} \binom{4p}{p} + C_{42} \binom{4p}{2p}\Big).
+$$
+Then either $X = 0$, or $\binom{n}{5} \ne 0$ and $v_p(X) \ge 5 + v_p\big(\binom{n}{5}\big)$; that
+is, $X \equiv 0 \pmod{p^{5+v_p(\binom{n}{5})}}$, and $X = 0$ when $\binom{n}{5} = 0$.
+
+The paper allows $n \in \mathbb{Z}_p$; only integers $n$ are covered here.
+
+Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
+Coefficients*, INTEGERS 26 (2026), Article A32, Proposition 4
+(`integers-2026-A32-prop-4`). -/
+public theorem ringChoose_mul_prime_sub_congr_pow_five (p k : ℕ) (n : ℤ) (hp : p.Prime)
+    (hp11 : 11 ≤ p) :
+    let C : ℤ → ℕ → ℚ := fun x r => ((Ring.choose x r : ℤ) : ℚ)
+    let b : ℕ → ℕ → ℚ := fun j i => ((j * p).choose (i * p) : ℚ)
+    let N : ℚ := n
+    let K : ℚ := k
+    let X : ℚ := C (n * p) (k * p) - C n k -
+      K * (N - K) / 2 * C n k *
+        (-(K ^ 2 - K * N + 2 * N ^ 2 - 15 * N + 35) / 6 + (N - 4) * (N - 3) / 2 * b 2 1 +
+          (N - 2) * (4 - N) / 3 * b 3 1 + (2 * K ^ 2 - 2 * K * N + N ^ 2 - 3 * N + 4) / 12 * b 4 1 +
+          (N - K - 1) * (K - 1) / 12 * b 4 2)
+    X = 0 ∨ (C n 5 ≠ 0 ∧ 5 + padicValRat p (C n 5) ≤ padicValRat p X) := by
+  have hmap (z : ℤ) (r : ℕ) : ((Ring.choose z r : ℤ) : ℚ) = Ring.choose (z : ℚ) r :=
+    Ring.map_choose (Int.castRingHom ℚ) z r
+  have h := ringChoose_mul_prime_sub_congr_sum_d p 4 k n hp (by omega)
+  have hsum := sum_d_four p k (n : ℚ)
+  dsimp only at h hsum
+  simp only [shiftedChoose, mul_ite, mul_zero, one_mul] at hsum
+  simp only [hmap, Int.cast_sub, Int.cast_natCast, Ring.choose_natCast] at h
+  rw [hsum] at h
+  simpa only [hmap, Nat.reduceAdd, Nat.cast_ofNat, one_mul] using h
 
 end MetaMathlibExt

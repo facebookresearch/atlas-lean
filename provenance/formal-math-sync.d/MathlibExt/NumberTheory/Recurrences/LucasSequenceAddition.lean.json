@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasSequenceAddition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "885b1589f3829191a6dfb6ad78b3a46de91f89d12d6cfa0f12a69270ccd947c4", "rationale": "Moved from WantedExt/NumberTheory/Recurrences/KruchininPerminovaHadamardWanted.lean when the addition formula for Lucas sequences was proved, preserving its name and statement. The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Recurrences/KruchininPerminovaHadamardWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove `lucasU_two_mul_eq_lucasU_mul_lucasV` here from `two_mul_lucasU_add`, moved from WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean with its name, statement and docstring unchanged. Also: Move and prove sum_symm_mul_lucasU_eq_sum_mul_lucasV_mul_lucasU using the existing addition formula and reflection of the index range. Also: Expose the existing companion identity in place for reuse in the Lucas growth proof."}
+  ]
+}

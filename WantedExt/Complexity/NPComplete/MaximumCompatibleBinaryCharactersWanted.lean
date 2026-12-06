@@ -22,10 +22,9 @@ compatible).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import CSLibExt.Complexity.NPComplete.MaximumCompatibleBinaryCharactersDefs
 
 @[expose] public section
 
@@ -53,52 +52,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `n` of species, the columns of the character matrix (column `j`
-lists the states of character `j` on the species), and the bound `K`. -/
-abbrev MaximumCompatibleBinaryCharactersInstance := ℕ × List (List Bool) × ℕ
+/-- **MAXIMUM COMPATIBLE CHARACTER SET for binary characters belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumCompatibleBinaryCharacters_mem_NP :
+    maximumCompatibleBinaryCharactersDec ∈ Cslib.Complexity.NP
 
-/-- The characters of the instance, one per column. -/
-abbrev Character (i : MaximumCompatibleBinaryCharactersInstance) : Type := Fin i.2.1.length
+/-- **SAT reduces to MAXIMUM COMPATIBLE CHARACTER SET for binary characters.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Character `j` as a function from the species `Fin n` to states. -/
-def character (i : MaximumCompatibleBinaryCharactersInstance) (j : Character i) :
-    Fin i.1 → Bool :=
-  fun s => (i.2.1.get j).getD s false
-
-/-- Well-formedness of an instance: there are at least two species, and every column has one
-state per species. -/
-def WellFormed (i : MaximumCompatibleBinaryCharactersInstance) : Prop :=
-  2 ≤ i.1 ∧ ∀ col ∈ i.2.1, col.length = i.1
-
-/-- Some set of at least `K` characters, no two of which show all four gametes. -/
-def MaximumCompatibleBinaryCharactersFeasible
-    (i : MaximumCompatibleBinaryCharactersInstance) : Prop :=
-  ∃ S : Finset (Character i), i.2.2 ≤ S.card ∧
-    ∀ j ∈ S, ∀ k ∈ S, ¬ FourGametes (character i j) (character i k)
-
-open Classical in
-/-- MAXIMUM COMPATIBLE CHARACTER SET for binary characters as a decision problem over
-bitstrings. -/
-noncomputable def maximumCompatibleBinaryCharactersDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaximumCompatibleBinaryCharactersInstance) x with
-  | some i => decide (WellFormed i ∧ MaximumCompatibleBinaryCharactersFeasible i)
-  | none => false
-
-/-- **MAXIMUM COMPATIBLE CHARACTER SET for binary characters is NP-complete.** Source: Day and
-Sankoff (1986); Estabrook, Johnson and McMorris (1976). -/
-public theorem_wanted maximumCompatibleBinaryCharacters_npComplete :
-    maximumCompatibleBinaryCharactersDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumCompatibleBinaryCharactersDec
+For the underlying NP-hardness result: Day and Sankoff (1986); Estabrook, Johnson and McMorris
+(1976). -/
+public theorem_wanted satDec_polyManyOneRed_maximumCompatibleBinaryCharacters :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumCompatibleBinaryCharactersDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumCompatibleBinaryCharacters

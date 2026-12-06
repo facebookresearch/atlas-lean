@@ -8,3 +8,7 @@
 - [The CIKK learner's hypotheses are circuits of size $2^{O(g + e + \ell)}$ times the test size](cikk-learner-hypothesis-size.md)
 - [Learning size-s circuits from a dense property of functions with large circuit complexity](learning-from-a-property-useful-against-circuits.md)
 - [CIKK: AC0[2] is learnable with quasi-polynomially many membership queries via the rank property](cikk-learning-ac0-mod-2.md)
+
+- [Odd number of selected true replies](direct-product-gl-eq-true-iff.md)
+
+- [Nonadaptive evaluation in `k` membership queries](direct-product-gl-nonadaptive.md)

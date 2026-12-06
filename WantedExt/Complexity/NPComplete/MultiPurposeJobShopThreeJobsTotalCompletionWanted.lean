@@ -22,18 +22,13 @@ model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
+public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsTotalCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsTotalCompletion
-
-open MultiPurposeJobShopThreeJobs (MPMJobShopInstance Operation opLength IsMPMJobShopSchedule
-  MPMWellFormed)
 
 /-!
 # MULTIPURPOSE-MACHINE JOB SHOP JMPM3|n=3|ΣC_i is NP-complete
@@ -70,46 +65,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed MPM job shop instance with `m = 3` machines
-(every job nonempty, every operation with a nonempty set of eligible machines in `{1, 2, 3}`) and
-exactly three jobs. -/
-def WellFormed (i : MPMJobShopInstance) : Prop :=
-  MPMWellFormed 3 i ∧ i.2.1.length = 3
+/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiPurposeJobShopThreeJobsTotalCompletion_mem_NP :
+    multiPurposeJobShopThreeJobsTotalCompletionDec ∈ Cslib.Complexity.NP
 
-/-- Some MPM job shop schedule has `Σ_j C_j ≤ K`, where `C j` is the completion time of the last
-operation of job `j`. -/
-def MultiPurposeJobShopThreeJobsTotalCompletionFeasible (i : MPMJobShopInstance) :
-    Prop :=
-  ∃ a σ : Operation i → ℕ, IsMPMJobShopSchedule i a σ ∧
-    ∃ C : Fin i.2.1.length → ℕ,
-      (∀ j (k : Fin (i.2.1.get j).length), k.1 + 1 = (i.2.1.get j).length →
-        C j = σ ⟨j, k⟩ + opLength i ⟨j, k⟩) ∧
-      ∑ j : Fin i.2.1.length, C j ≤ i.2.2
+/-- **SAT reduces to MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def multiPurposeJobShopThreeJobsTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MPMJobShopInstance) x with
-  | some i =>
-      decide (WellFormed i ∧ MultiPurposeJobShopThreeJobsTotalCompletionFeasible i)
-  | none => false
-
-/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i` is NP-complete.** Source: Sotskov and
-Shakhlevich (1995); Brucker and Knust, scheduling classification, class `mpm_shop`. -/
-public theorem_wanted multiPurposeJobShopThreeJobsTotalCompletion_npComplete :
-    multiPurposeJobShopThreeJobsTotalCompletionDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L
-            multiPurposeJobShopThreeJobsTotalCompletionDec
+For the underlying NP-hardness result: Sotskov and Shakhlevich (1995); Brucker and Knust,
+scheduling classification, class `mpm_shop`. -/
+public theorem_wanted satDec_polyManyOneRed_multiPurposeJobShopThreeJobsTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiPurposeJobShopThreeJobsTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsTotalCompletion

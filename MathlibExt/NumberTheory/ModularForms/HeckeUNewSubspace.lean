@@ -11,6 +11,8 @@ public import MathlibExt.NumberTheory.ModularForms.FrickeNewSubspace
 public import MathlibExt.NumberTheory.ModularForms.HeckeUAdjointGamma0
 public import MathlibExt.NumberTheory.ModularForms.HeckeUOldSubspace
 
+import MathlibExt.NumberTheory.ModularForms.FrickeHecke
+
 /-!
 # `U_p` and the Fricke involution on the new subspace of `S₂(Γ₀(N))`
 
@@ -259,7 +261,7 @@ theorem heckeULin_fricke_mem_newSubmoduleGamma0 [NeZero N] :
       fricke N 2 (heckeTLin 2 hℓ hℓN f) = heckeTLin 2 hℓ hℓN (fricke N 2 f) :=
   ⟨fun _ hp hpN _ hf => heckeULin_mem_newSubmoduleGamma0 hp hpN hf,
     fun _ hf => fricke_mem_newSubmoduleGamma0 hf,
-    fun _ hℓ hℓN f => fricke_heckeTLin 2 hℓ hℓN f⟩
+    fun _ hℓ hℓN f => fricke_heckeTLin hℓ hℓN f⟩
 
 end CuspForm
 
