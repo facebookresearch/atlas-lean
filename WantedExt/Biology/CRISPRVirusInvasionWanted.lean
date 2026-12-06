@@ -19,14 +19,22 @@ namespace WantedExt.Biology.CRISPRVirusInvasionWanted
 
 open Filter Topology
 
-/-- Densities of immune hosts, sensitive hosts, and viruses, in that order. -/
+/-- A state `(x, y, z) ∈ ℝ³`: the densities `x` of immune hosts, `y` of sensitive hosts and `z`
+of viruses, in that order. -/
 abbrev State := ℝ × ℝ × ℝ
 
-/-- The biological state space: all three densities are nonnegative. -/
+/-- The biological state space `{(x, y, z) ∈ ℝ³ : x ≥ 0, y ≥ 0, z ≥ 0}`: all three densities
+are nonnegative. -/
 def biologicalStates : Set State :=
   {q | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2}
 
-/-- Model (1), with immune-host immunity `p` evaluated at the virus density. -/
+/-- The vector field of Model (1) at `(x, y, z)`, with immune-host immunity `p` evaluated at the
+virus density `z`:
+`ẋ = x (1 - l - a (x + y)) - b x z (1 - p(z)) + e s y z`,
+`ẏ = y + l x - a y (x + y) - b y z (1 - s) - e s y z`,
+`ż = z (-d + b M (x (1 - p(z)) + y (1 - s)) - b (x p(z) + y s))`,
+for crowding coefficient `a`, encounter rate `b`, virus death rate `d`, immunity acquisition rate
+`e`, immunity decay rate `l`, burst size `M` and innate immunity `s`. -/
 noncomputable def field (a b d e l M s : ℝ) (p : ℝ → ℝ) (q : State) : State :=
   let x := q.1
   let y := q.2.1
@@ -35,20 +43,24 @@ noncomputable def field (a b d e l M s : ℝ) (p : ℝ → ℝ) (q : State) : St
     y + l * x - a * y * (x + y) - b * y * z * (1 - s) - e * s * y * z,
     z * (-d + b * M * (x * (1 - p z) + y * (1 - s)) - b * (x * p z + y * s)))
 
-/-- An integral curve on the time set `I` that remains in the biological state space. -/
+/-- `q` is a solution of `q' = F(q)` on the time set `I` (an integral curve of `F` on `I`) and
+`q(t)` lies in the biological state space for every `t ∈ I`. -/
 def IsSolutionOn (F : State → State) (q : ℝ → State) (I : Set ℝ) : Prop :=
   IsIntegralCurveOn q (fun _ => F) I ∧ ∀ t ∈ I, q t ∈ biologicalStates
 
-/-- Lyapunov stability relative to the nonnegative orthant, tested on every finite forward
-solution interval. -/
+/-- Lyapunov stability of `q₀` relative to the nonnegative orthant, tested on every finite
+forward solution interval: for every `ε > 0` there is `δ > 0` such that, for every `T ≥ 0` and
+every solution `q` on `[0, T]` that stays in the orthant with `d(q(0), q₀) < δ`, we have
+`d(q(t), q₀) < ε` for all `t ∈ [0, T]`, where `d` is the maximum of the coordinate distances. -/
 def IsLyapunovStable (F : State → State) (q₀ : State) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ → State,
     IsSolutionOn F q (Set.Icc 0 T) → dist (q 0) q₀ < δ →
       ∀ t ∈ Set.Icc 0 T, dist (q t) q₀ < ε
 
-/-- An equilibrium is asymptotically stable relative to the nonnegative orthant when it is
-Lyapunov stable and locally attracting. Every sufficiently close biological initial state has
-at least one solution on `[0, ∞)`, and every such solution converges to the equilibrium. -/
+/-- Asymptotic stability of `q₀` relative to the nonnegative orthant: `q₀` lies in the orthant,
+`F(q₀) = 0`, `q₀` is Lyapunov stable, and there is `δ > 0` such that every initial state `u` in
+the orthant with `d(u, q₀) < δ` (`d` the maximum of the coordinate distances) has at least one
+solution on `[0, ∞)` staying in the orthant, and every such solution tends to `q₀` as `t → ∞`. -/
 def IsAsymptoticallyStable (F : State → State) (q₀ : State) : Prop :=
   q₀ ∈ biologicalStates ∧ F q₀ = 0 ∧ IsLyapunovStable F q₀ ∧
     ∃ δ > 0, ∀ u ∈ biologicalStates, dist u q₀ < δ →
@@ -56,8 +68,8 @@ def IsAsymptoticallyStable (F : State → State) (q₀ : State) : Prop :=
       ∀ q : ℝ → State, q 0 = u → IsSolutionOn F q (Set.Ici 0) →
         Tendsto q atTop (𝓝 q₀)
 
-/-- **Trivial and virus-free equilibria.** The origin is an equilibrium and is Lyapunov
-unstable. For `a > 0`, the sensitive-host-only equilibrium `(0, 1 / a, 0)` exists. It is
+/-- **Trivial and virus-free equilibria.** Let `a ≥ 0`. The origin is an equilibrium and is
+Lyapunov unstable. For `a > 0`, the sensitive-host-only equilibrium `(0, 1 / a, 0)` exists. It is
 asymptotically stable, for `l > 0`, below `M = (d * a + b * s) / (b * (1 - s))` and Lyapunov
 unstable above that threshold. Both inequalities are strict; no classification is asserted at
 equality.
