@@ -25,9 +25,12 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   as `card_moves.py new-moves SLUG` makes one, or, with --fragment NAME, added to that fragment of the branch, which
   BASE (origin/main by default, as `card_moves.py new-moves`) and every remote's main branch must lack: `<remote>/main`
   for every remote the checkout knows, whatever BASE says (a pull request's own pushed topic branch is no
-  publication); a remote without a main branch makes adding to a fragment refuse. One fragment holds a pull request's rows (docs/BLUEPRINT.md), so a run
-  without --fragment refuses while the branch already has a fragment BASE lacks (one that a main branch or an
-  operation in progress brought in excepted); the choice is made again just before the fragment is written;
+  publication); a remote without a main branch makes adding to a fragment refuse, and so does a fragment that a line
+  of history the branch merged in has (main's, merged while origin/main lags, say: fetch origin/main first; or a
+  co-author's that `git pull` merged: rebase onto it instead). One fragment holds a pull request's rows
+  (docs/BLUEPRINT.md), so a run without --fragment refuses while the branch already has a fragment BASE lacks (one
+  that a main branch or an operation in progress brought in excepted); the choice is made again just before the
+  fragment is written;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
   G's page in the order FOLDER listed them, each item as FOLDER wrote it but for its link; an entry FOLDER does not
   list comes after them, by name, titled by its page's heading; a section of FOLDER's page that this leaves empty
@@ -109,14 +112,18 @@ for nest, a FOLDER that is a subfield or the not-yet-classified field, where the
 field, an entry that is a subfield, a G named as a topic the taxonomy places there, or a nest that would split a
 placement; for parts, a folder of at most 20 entries, or a module folder of at most 120, which generate_wiki leaves
 whole, or a folder page whose own list holds other lines among its items, which the part sections would drop; for
-by-module, a FOLDER that is no topic folder, or whose pages give no module two of them; an empty or multi-line
---title; a scripts/taxonomy.json or blueprint/links/*.jsonl that is not a regular file (a symbolic link, say), which a
-regroup would read through and rewrite whole; a BASE the branch does not contain (merge it first, or pass a --base the
-branch contains), one against which card_moves.py new-moves would refuse to start the fragment, a branch that already
-has a fragment beside it and no --fragment, a --fragment that is published or not the branch's, or a commit or tree
-of the ledger Git cannot read (an origin/main or other main branch that exists but cannot be read included); and a merge,
-cherry-pick, revert or rebase in progress in the checkout. A folder that still holds more than 24 entries once
-regrouped, or more than 120 for a folder whose navigation is `module`, is warned about.
+by-module, a FOLDER that is no topic folder, whose pages come from fewer than two modules, or whose pages give no
+module two of them; an empty or multi-line --title; a scripts/taxonomy.json or blueprint/links/*.jsonl that is not a
+regular file (a symbolic link, say), which a regroup would read through and rewrite whole, and, for a field nest, a
+scripts/taxonomy.json that mixes line endings (one written with CRLF throughout keeps them); a file or folder the
+narrowed copy would take that is a symbolic link or is reached through one (a linked folder below blueprint/), even an
+empty folder, which it never follows; a BASE the branch does not contain (merge it first, or pass a --base the branch
+contains), one against which card_moves.py new-moves would refuse to start the fragment, a branch that already has a
+fragment beside it and no --fragment, a --fragment that is published or not the branch's (one a line it merged in has
+included), or a commit or tree of the ledger Git cannot read (an origin/main or other main branch that exists but
+cannot be read included); and a merge, cherry-pick, revert or rebase in progress in the checkout. A folder that still
+holds more than 24 entries once regrouped, or more than 120 for a folder whose navigation is `module`, is warned
+about.
 """
 
 from __future__ import annotations
@@ -827,7 +834,7 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
     placement of the field that places a page it receives (by the module of the declaration the page's row credits) or
     names a topic folder it receives (by the slug of its title, as generate_wiki names a topic folder), with every
     placement of the field that shares one of their titles; refused when one of those also places a page the field
-    keeps."""
+    keeps. The text read comes first, and both are in the file's line endings, LF or CRLF."""
     subject, slug = field_path.split("/")
     spec = next(spec for spec in taxonomy["subjects"][subject]["fields"] if spec["slug"] == slug)
     subfields = {sub["slug"] for sub in spec["subfields"]}
@@ -873,7 +880,15 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
         raise Refused(f"{group.path}: the placements this nest moves to the new subfield ({', '.join(named)}) also "
                       f"place pages it leaves in the field: {', '.join(left[:8])}" + (" ..." if len(left) > 8 else "")
                       + "; nest them too, or regroup inside a topic instead")
-    text = (wiki.ROOT / "scripts" / "taxonomy.json").read_text(encoding="utf-8")
+    raw = (wiki.ROOT / "scripts" / "taxonomy.json").read_bytes().decode("utf-8")
+    # The edit works on lines ending in LF and gives back the file's own line endings, LF or CRLF throughout: reading
+    # the file as text would turn CRLF into LF, and the write, made only over the bytes read, would find them changed.
+    crlf = raw.count("\r\n")
+    if raw.count("\r") != crlf or (crlf and raw.count("\n") != crlf):
+        raise Refused("scripts/taxonomy.json: its lines do not all end alike (LF, or CRLF throughout), so the lines "
+                      "the nest adds could not match them; give them one line ending first")
+    newline = "\r\n" if crlf else "\n"
+    text = raw.replace("\r\n", "\n")
     if json.loads(text) != taxonomy:
         raise Refused("scripts/taxonomy.json changed while this planned; run again")
     edited = with_subfield(text, subject, slug, {"slug": group.slug, "title": group.title,
@@ -881,7 +896,7 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
     edited = with_places(edited, {key: {**placements[key], "to": group.path} for key in keys})
     notes.append(f"taxonomy: subfield {group.path} added; {len(keys)} placements moved there"
                  + (f" (topics: {', '.join(sorted(titles))})" if titles else ""))
-    return text, edited
+    return raw, edited.replace("\n", newline)
 
 
 def page_modules(rows: dict[str, tuple[int, dict]]) -> dict[str, tuple[str, ...]]:
@@ -1135,7 +1150,8 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
 
     def take(relative: str) -> None:
         """Copy a file of the vault, and the folder pages above it. A symbolic link, or anything else that is not a
-        regular file, is refused, never followed: the copy would write its target's bytes into the checkout."""
+        regular file, is refused, never followed: the copy would write its target's bytes into the checkout. So is a
+        file reached through a linked folder below the vault (move._linked)."""
         if relative in pages or not os.path.lexists(real / relative):
             return
         if not stat.S_ISREG(os.lstat(real / relative).st_mode):
@@ -1143,6 +1159,9 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
                 return
             raise Refused(f"{relative}: not a regular file (a symbolic link, say), which the copy will not follow and "
                           "`autoform move` cannot carry")
+        if move._linked(real, real / relative):
+            raise Refused(f"{relative}: reached through a symbolic link, a linked folder above it, which the copy will "
+                          "not follow")
         pages.add(relative)
         copy_file(real / relative, vault / relative)
         parent = PurePosixPath(relative).parent
@@ -1151,6 +1170,11 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
             parent = parent.parent
 
     def take_tree(relative: str) -> None:
+        """Copy a file of the vault, or a folder whole but for the links in it, with take. A root that is a symbolic
+        link or is reached through one (move._linked), an empty folder or a missing path behind one included, is
+        refused before anything there is read."""
+        if move._linked(real, real / relative):
+            raise Refused(f"{relative}: a symbolic link or reached through one, which the copy will not follow")
         if (real / relative).is_file():
             take(relative)
         elif (real / relative).is_dir():
@@ -1923,6 +1947,29 @@ def new_fragments(base: str, fragments: int | None) -> list[str]:
     return sorted(name for name in os.listdir(fragments) if name not in at_base)
 
 
+def merged_in(name: str, base: str) -> tuple[str, str] | None:
+    """A merge on HEAD's first-parent line since the commit *base* one of whose other parents has the fragment *name*,
+    the newest, and that parent; None when there is none. The fragment is then on another line of history, which the
+    branch merged in, whichever commit added it: a fragment main published comes in so when the branch merges a newer
+    main while origin/main lags (main itself takes in each pull request's fragment by such a merge), and so does the
+    branch's own once main has merged it and the branch merges that main back. A fragment the branch's own line adds
+    and no merged line has is none, but a co-author's that `git pull` merged, or the branch's own pushed copy merged
+    back, is one too: rebasing onto it instead (`git pull --rebase`) leaves no such merge, so the fragment can be
+    named. This reads only the local history, not what main has published since origin/main was fetched. A commit or
+    tree Git cannot read raises Unreadable."""
+    try:
+        merges = git("rev-list", "--first-parent", "--min-parents=2", "--parents", "HEAD", f"^{base}").splitlines()
+    except subprocess.CalledProcessError as error:
+        reason = (error.stderr or "").strip().splitlines()
+        raise Unreadable(f"HEAD ({base[:12]}..HEAD): its merges cannot be read from Git"
+                         + (f" ({reason[-1]})" if reason else "")) from None
+    for merge, _, *others in (line.split() for line in merges):
+        for parent in others:
+            if name in fragment_names(parent, f"a parent of the merge {merge[:12]}"):
+                return merge, parent
+    return None
+
+
 def ledger_target(base: str, published: Sources, named: str | None = None,
                   shown: str | None = None) -> tuple[str | None, str | None]:
     """Where this run's ledger rows go, and why they can go nowhere, or None. Read without writing anything.
@@ -1934,7 +1981,8 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
     fragments a main branch or an operation brought in, and never pick a fragment to write to. While a remote has no
     main branch, whether such a fragment is published cannot be told, and the refusal says so. A named fragment must
     be one of the checkout's that *base* lacks, that origin/main (which must exist) and every other published commit
-    lack, and the branch's only such fragment, with no remote lacking a main branch. A
+    lack, that no line of history the branch merged in has (merged_in: main's, merged while origin/main lags, say),
+    and the branch's only such fragment, with no remote lacking a main branch. A
     commit or tree this needs that Git cannot read refuses, naming it. *shown* names BASE in a refusal (--base as
     given)."""
     shown = shown or base
@@ -1959,7 +2007,7 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
                 return None, (f"the branch already has fragments that {shown} lacks: {listed(own)}. One fragment holds "
                               "a pull request's rows (docs/BLUEPRINT.md), and a run writes a new one only while there "
                               "is none: pass --fragment NAME to add the rows to the branch's own, or, if they came "
-                              "from main, pass a --base that has them")
+                              "from main, fetch origin/main first, or pass a --base that has them")
             return None, None
         if problem := card_moves.name_problem(named):
             return None, f"--fragment {named}: {problem}"
@@ -1973,6 +2021,10 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
                           f"({'its base has it' if named in fragment_names(base, '--base') else 'no such fragment'})")
         if holders := [label for label, commit in published.commits if named in fragment_names(commit, label)]:
             return None, f"--fragment {named}: a fragment {', '.join(holders)} has, published, which is never edited"
+        if came := merged_in(named, base):
+            return None, (f"--fragment {named}: the merge {came[0][:12]} merged in {came[1][:12]}, which has it: it "
+                          "may be a fragment main has published since origin/main was last fetched, which is never "
+                          "edited; fetch origin/main first")
         if others := [name for name in own if name != named]:
             return None, (f"--fragment {named}: the branch also has fragments that {shown} lacks ({listed(others)}); "
                           "one fragment holds a pull request's rows")
@@ -2151,7 +2203,7 @@ def describe(plan_: Plan, log) -> None:
 
         before = (wiki.ROOT / "scripts" / "taxonomy.json").read_text(encoding="utf-8").split("\n")
         log("scripts/taxonomy.json:")
-        for line in difflib.unified_diff(before, plan_.taxonomy.split("\n"), lineterm="", n=0):
+        for line in difflib.unified_diff(before, plan_.taxonomy.replace("\r\n", "\n").split("\n"), lineterm="", n=0):
             if not line.startswith(("---", "+++", "@@")):
                 log(f"  {line[:1]} {line[1:]}")
     for note in plan_.notes:
