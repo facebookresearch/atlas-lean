@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinSmallLastDi
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinDigitPrimeMinusTwo
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinRecurrence
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneralizedMotzkinDigitPrimeMinusOne
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneralizedMotzkinZeroDensityOne
 
 namespace MetaMathlibExt
 
@@ -105,18 +106,6 @@ public theorem_wanted symmetricConstantTerm_zero_density_formula
         (firstPairs.card : ℝ) / (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ)) +
         (secondPairs.card : ℝ) /
           (((p - 1 : ℕ) : ℝ) * (p : ℝ) * (p + 1 : ℝ)))
-
-/-- **Generalized Motzkin numbers vanish modulo a prime with density one.** Let $a, b$ be integers
-and let $p$ be a prime. If $p$ divides the generalized central trinomial coefficient
-$T^{(a,b)}_r$ for some $r < p$, then the set of $n \in \mathbb{N}$ such that $p$ divides the
-generalized Motzkin number $M^{(a,b)}_n$ has natural density $1$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Theorem 3. -/
-public theorem_wanted generalizedMotzkin_zero_density_one
-    (a b : ℤ) (p : ℕ) (hp : p.Prime)
-    (hzero : ∃ r < p, centralTrinomial a b r ≡ 0 [ZMOD p]) :
-    ({n | generalizedMotzkin a b n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1
 
 /-- **Zero density formula for generalized Motzkin numbers modulo a prime.** Let $a, b$ be
 integers and let $p > 2$ be a prime with $a \not\equiv 0 \pmod p$. Write $T_r = T^{(a,b)}_r$ for

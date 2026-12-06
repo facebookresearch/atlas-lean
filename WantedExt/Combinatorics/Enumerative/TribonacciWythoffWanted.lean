@@ -25,13 +25,16 @@ public import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
 public import MathlibExt.Combinatorics.InfiniteWord.Tribonacci
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.Combinatorics.Enumerative.ExtraTribFiniteInversion
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTendstoTrithoffFirstColumnDiv
 
 /-!
 # Tribonacci analogues of Wythoff-array facts (statements)
 
 Statement-only targets from Chen, Ge, Kalashnikov, Kim, Liang, Lubashev, Qian, Raghavan,
 Taycher, Wang and Khovanova, *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*. Tribonacci numbers are `MetaMathlibExt.tribonacci`
+Tribonacci Numbers*. The theorem `MetaMathlibExt.tendsto_trithoff_first_column_div` is proved
+in `MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTendstoTrithoffFirstColumnDiv`.
+Tribonacci numbers are `MetaMathlibExt.tribonacci`
 (`T₀ = T₁ = 0`, `T₂ = 1`), the Tribonacci word is `InfiniteWord.tribonacciWord`
 (0-indexed), and a Tribonacci representation is a digit list written least significant
 digit first, digit `i` carrying weight `T_{i+3}` (so the last printed digit has weight `1`).
@@ -109,24 +112,6 @@ public theorem_wanted tribonacci_succ_sub_mul_sign_changes (α : ℝ)
     (hα : α ^ 3 = α ^ 2 + α + 1) (n : ℕ) :
     ¬ (∀ i < 3, 0 < (tribonacci (n + i + 1) : ℝ) - α * tribonacci (n + i)) ∧
       ¬ (∀ i < 3, (tribonacci (n + i + 1) : ℝ) - α * tribonacci (n + i) < 0)
-
-/-- **Growth of the first column of the Trithoff array.** Let $\alpha$ be a real number with
-$\alpha^3 = \alpha^2 + \alpha + 1$, and let $a_0 < a_1 < a_2 < \cdots$ be the positive integers
-that have a Tribonacci representation with least significant digit $1$, in increasing order
-(the first column of the Trithoff array, OEIS A003265). Then $a_r / (r + 1)$ tends to
-$\alpha / (\alpha - 1)$ as $r \to \infty$.
-
-The limit equals $(\alpha^2 + 1) / 2$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Proposition 6 (`jis-2025-25.5.4-prop-6`). -/
-public theorem_wanted tendsto_trithoff_first_column_div (α : ℝ)
-    (hα : α ^ 3 = α ^ 2 + α + 1) :
-    Filter.Tendsto
-      (fun r : ℕ => (Nat.nth (fun n => 0 < n ∧ ∃ w, IsTribonacciRepr w n ∧ w.getD 0 0 = 1) r
-        : ℝ) / (r + 1))
-      Filter.atTop (nhds (α / (α - 1)))
 
 /-- **Fibternary multiples.** Every positive integer $n$ has a positive multiple $m$ that is
 Fibternary: the base-$3$ digits of $m$ are all $0$ or $1$, and no two consecutive digits
