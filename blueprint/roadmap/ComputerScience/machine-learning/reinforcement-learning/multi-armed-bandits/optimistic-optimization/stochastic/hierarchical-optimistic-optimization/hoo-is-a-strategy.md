@@ -1,16 +1,18 @@
 # HOO is a strategy
 
 Let $(P_{h,i})$ be a [tree of coverings](../trees-of-coverings/tree-of-coverings.md) of a measurable space $\mathcal X$,
-let $\nu_1$ and $\rho$ be real numbers, and fix a tie-breaking rule and point kernels $\kappa_n$ for [HOO](hoo.md). For
+let $\nu_1$ and $\rho$ be real numbers, and fix a tie-breaking rule for each round and point kernels $\kappa_n$ for
+[HOO](hoo.md). For
 $n \ge 1$ and a [history](../strategies-and-interaction/history.md) $\eta$ of length $n - 1$, let $(H_n, I_n)(\eta)$ be
 the node HOO plays in round $n$ after $\eta$, and $\pi_n(\eta) = \kappa_n(\eta, (H_n, I_n)(\eta))$. Then
 $(\pi_n)_{n \ge 1}$ is a [strategy](../strategies-and-interaction/strategy.md).
 
 ## Remarks
 
-The source's setting, with regions that are all nonempty, $\nu_1 > 0$ and $0 < \rho < 1$, is a special case; point
-kernels exist only when every region is nonempty. In the formal statement, there is a strategy whose kernel of round
-$n$ maps every history $\eta$ of length $n - 1$ to $\kappa_n(\eta, (H_n, I_n)(\eta))$, rounds being counted from $0$.
+The source's setting, with regions that are all nonempty, $\nu_1 > 0$ and $0 < \rho < 1$, is a special case, for
+tie-breaking rules given in advance; point kernels exist only when every region is nonempty. In the formal statement,
+there is a strategy whose kernel of round $n$ maps every history $\eta$ of length $n - 1$ to
+$\kappa_n(\eta, (H_n, I_n)(\eta))$, rounds being counted from $0$.
 
 ## Proof
 

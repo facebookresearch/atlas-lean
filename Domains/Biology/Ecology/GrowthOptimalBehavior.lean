@@ -40,13 +40,14 @@ information this is the constant bet-hedging optimum, and in the river–plateau
 probability matching.
 
 For generations that need not be identically distributed, with positive offspring numbers whose
-logarithms are square-integrable, the constant behaviors maximizing the time-averaged expected log
+logarithms are integrable, the constant behaviors maximizing the time-averaged expected log
 fitness over `N` generations are explicit in the same way, for the time-averaged law of the
-offspring numbers. If moreover the generations are independent and the second moments of the log
-offspring numbers are bounded by one constant, the log growth of a constant behavior follows its
-time-averaged expected log fitness, and a constant behavior whose time-averaged expected log
-fitness is, from some generation on, larger by at least `δ > 0` than that of another takes over:
-almost surely the ratio of the other lineage to its lineage tends to `0`.
+offspring numbers. If moreover the generations are independent and the logarithms of the
+offspring numbers are square-integrable with second moments bounded by one constant, the log
+growth of a constant behavior follows its time-averaged expected log fitness, and a constant
+behavior whose time-averaged expected log fitness is, from some generation on, larger by at least
+`δ > 0` than that of another takes over: almost surely the ratio of the other lineage to its
+lineage tends to `0`.
 
 ## Main definitions
 
@@ -59,7 +60,21 @@ almost surely the ratio of the other lineage to its lineage tends to `0`.
 
 ## Main results
 
-* `lo_zhang_growth_optimal_behavior`.
+* `lo_zhang_growth_optimal_behavior`: the growth rate, the selection of the behavior with the
+  largest growth rate, the conditional maximization and its explicit three cases, the reduction
+  with no information, and probability matching in the river–plateau example.
+* `constant_maximizers_eq_growthOptimalChoices`: the growth-optimal constant behaviors (the
+  source's Proposition 1, a result of Brennan and Lo (2011)).
+* `isGrowthOptimal_iff_ae_isMaxOn`, `exists_growth_optimal_behavior` and
+  `ae_growthOptimalChoices_properties`, derived here: growth optimality is conditional
+  maximization for almost every information, a measurable growth-optimal behavior exists, and the
+  explicit choices are nonempty, unique at almost every information under which the offspring
+  numbers differ with positive conditional probability, and their two ratio conditions exclude
+  each other.
+  The first clause of `ae_growthOptimalChoices_properties`, that the explicit choices are the
+  conditional maximizers, is the source's Proposition 2.
+* `time_averaged_maximizers` and `independent_generations_log_growth`, derived here: constant
+  behaviors over generations that are not identically distributed.
 
 ## Implementation notes
 
@@ -74,8 +89,8 @@ almost surely the ratio of the other lineage to its lineage tends to `0`.
   conditional distribution `ProbabilityTheory.condDistrib`.
 * The explicit choices come from the concavity of `c ↦ log (c x_a + (1 - c) x_b)`: tangent lines
   decide the maximizers, Fatou's lemma handles the endpoints, and a measurable growth-optimal
-  behavior is the supremum of the rationals `c` at which the conditional expectation of
-  `(x_a - x_b) / (c x_a + (1 - c) x_b)` is positive.
+  behavior is the supremum of the rationals `c ∈ (0, 1)` at which the conditional expectation of
+  `(x_a - x_b) / (c x_a + (1 - c) x_b)` is positive, or `0` if there is none.
 * The river–plateau example is the two-environment Kelly bet-hedging model with the diagonal
   fitness matrix `c • 1`, whose Kelly fraction is the probability of the first state
   (`Domains.Biology.Ecology.KellyBetHedging.growthRate_two_le_kellyFraction`).
@@ -88,6 +103,8 @@ almost surely the ratio of the other lineage to its lineage tends to `0`.
 
 * A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
   iScience 24(8) (2021), 102853.
+* T. J. Brennan and A. W. Lo, "The origin of behavior", Quarterly Journal of Finance 1(1) (2011),
+  55–108, doi:10.1142/S201013921100002X.
 -/
 
 @[expose] public section
@@ -1435,18 +1452,15 @@ private lemma river_plateau (hT : Ergodic T μX) {E : Set X} (hE : MeasurableSet
     filter_upwards [ae_eventually_lineage_eq_zero hT (hFm f) hzero n₀] with x hx
     exact hx
 
--- Generations with positive offspring numbers whose logarithms have finite second moments: the
--- maximizers of the time-averaged expected log fitness over `N ≥ 1` generations are the explicit
--- choices for the time-averaged law; if the generations are independent and the second moments
--- are bounded by one constant, the log growth of a constant behavior follows its time-averaged
--- expected log fitness, and the constant behavior whose time-averaged expected log fitness is
--- larger by at least `δ > 0` from some generation on takes over.
-private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+-- Generations with positive offspring numbers whose logarithms are integrable: the maximizers of
+-- the time-averaged expected log fitness over `N ≥ 1` generations are the explicit choices for the
+-- time-averaged law.
+private lemma time_averaged_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {ya yb : ℕ → Ω → ℝ} (hya : ∀ t, Measurable (ya t))
     (hyb : ∀ t, Measurable (yb t)) (hpos : ∀ t, ∀ᵐ ω ∂P, 0 < ya t ω ∧ 0 < yb t ω)
-    (hLa : ∀ t, MemLp (fun ω => Real.log (ya t ω)) 2 P)
-    (hLb : ∀ t, MemLp (fun ω => Real.log (yb t ω)) 2 P) :
-    (∀ N : ℕ, 0 < N →
+    (hLa : ∀ t, Integrable (fun ω => Real.log (ya t ω)) P)
+    (hLb : ∀ t, Integrable (fun ω => Real.log (yb t ω)) P) :
+    ∀ N : ℕ, 0 < N →
       (∀ g : ℝ × ℝ → ℝ≥0∞, Measurable g →
         ∫⁻ y, g y ∂((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω)) =
           (N : ℝ≥0∞)⁻¹ * ∑ t ∈ Finset.range N, ∫⁻ ω, g (ya t ω, yb t ω) ∂P) ∧
@@ -1455,8 +1469,79 @@ private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure
         growthOptimalChoices
           ((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω)) ∧
       (growthOptimalChoices
-        ((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω))).Nonempty) ∧
-    (iIndepFun (fun t ω => (ya t ω, yb t ω)) P → ∀ C : ℝ,
+        ((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω))).Nonempty := by
+  have hY : ∀ t, Measurable fun ω => (ya t ω, yb t ω) := fun t => (hya t).prodMk (hyb t)
+  intro N hN
+  set νbar := (N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω) with hνbar
+  have hNne : (N : ℝ≥0∞) ≠ 0 := by exact_mod_cast hN.ne'
+  have hlint : ∀ g : ℝ × ℝ → ℝ≥0∞, Measurable g →
+      ∫⁻ y, g y ∂νbar = (N : ℝ≥0∞)⁻¹ * ∑ t ∈ Finset.range N, ∫⁻ ω, g (ya t ω, yb t ω) ∂P := by
+    intro g hg
+    rw [hνbar, lintegral_smul_measure, lintegral_finsetSum_measure, smul_eq_mul]
+    congr 1
+    exact Finset.sum_congr rfl fun t _ => lintegral_map hg (hY t)
+  have : IsProbabilityMeasure νbar := by
+    constructor
+    have h := hlint (fun _ => 1) measurable_const
+    simp only [lintegral_const, measure_univ, one_mul, Finset.sum_const, Finset.card_range,
+      nsmul_eq_mul, mul_one] at h
+    rw [h, ENNReal.inv_mul_cancel hNne (ENNReal.natCast_ne_top N)]
+  have hνpos : ∀ᵐ y ∂νbar, 0 < y.1 ∧ 0 < y.2 := by
+    have hset : MeasurableSet {y : ℝ × ℝ | 0 < y.1 ∧ 0 < y.2} :=
+      (measurableSet_lt measurable_const measurable_fst).inter
+        (measurableSet_lt measurable_const measurable_snd)
+    refine Measure.ae_smul_measure (ae_finsetSum_measure_iff.2 fun t _ => ?_) _
+    exact (ae_map_iff (hY t).aemeasurable hset).2 (hpos t)
+  have hνint : ∀ g : ℝ × ℝ → ℝ, Measurable g → (∀ t, Integrable (fun ω => g (ya t ω, yb t ω)) P) →
+      Integrable g νbar := by
+    intro g hg hgi
+    refine Integrable.smul_measure (integrable_finsetSum_measure.2 fun t _ => ?_)
+      (ENNReal.inv_ne_top.2 hNne)
+    exact (integrable_map_measure hg.aestronglyMeasurable (hY t).aemeasurable).2 (hgi t)
+  have hν1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) νbar :=
+    hνint _ (by fun_prop) fun t => hLa t
+  have hν2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) νbar :=
+    hνint _ (by fun_prop) fun t => hLb t
+  have hE : ∀ c' ∈ Icc (0 : ℝ) 1, (∑ t ∈ Finset.range N,
+      ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N = logFitnessIntegral νbar c' := by
+    intro c' hc'
+    have hgi : ∀ t, Integrable (fun y : ℝ × ℝ => Real.log (c' * y.1 + (1 - c') * y.2))
+        (P.map fun ω => (ya t ω, yb t ω)) := by
+      intro t
+      refine (integrable_map_measure (by fun_prop : Measurable fun y : ℝ × ℝ =>
+        Real.log (c' * y.1 + (1 - c') * y.2)).aestronglyMeasurable (hY t).aemeasurable).2 ?_
+      refine ((hLa t).abs.add
+        (hLb t).abs).mono' (by fun_prop : Measurable fun ω =>
+          Real.log (c' * ya t ω + (1 - c') * yb t ω)).aestronglyMeasurable ?_
+      filter_upwards [hpos t] with ω hω
+      rw [Real.norm_eq_abs]
+      exact abs_log_mix_le hω.1 hω.2 hc'.1 hc'.2
+    rw [logFitnessIntegral, hνbar, integral_smul_measure, integral_finsetSum_measure
+      fun t _ => hgi t, smul_eq_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast, div_eq_inv_mul]
+    congr 1
+    exact Finset.sum_congr rfl fun t _ => (integral_map (hY t).aemeasurable
+      (by fun_prop : Measurable fun y : ℝ × ℝ =>
+        Real.log (c' * y.1 + (1 - c') * y.2)).aestronglyMeasurable).symm
+  obtain ⟨hset, hne, -, -⟩ := maximizers_eq_growthOptimalChoices hνpos hν1 hν2
+  refine ⟨hlint, ?_, hne⟩
+  rw [← hset]
+  ext c
+  simp only [mem_ofPred_eq]
+  refine and_congr_right fun hc => ?_
+  simp only [isMaxOn_iff]
+  refine forall₂_congr fun c' hc' => ?_
+  rw [hE c' hc', hE c hc]
+
+-- Independent generations with positive offspring numbers whose logarithms have second moments
+-- bounded by one constant: the log growth of a constant behavior follows its time-averaged expected
+-- log fitness, and the constant behavior whose time-averaged expected log fitness is larger by at
+-- least `δ > 0` from some generation on takes over.
+private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {ya yb : ℕ → Ω → ℝ} (hya : ∀ t, Measurable (ya t))
+    (hyb : ∀ t, Measurable (yb t)) (hpos : ∀ t, ∀ᵐ ω ∂P, 0 < ya t ω ∧ 0 < yb t ω)
+    (hLa : ∀ t, MemLp (fun ω => Real.log (ya t ω)) 2 P)
+    (hLb : ∀ t, MemLp (fun ω => Real.log (yb t ω)) 2 P) :
+    iIndepFun (fun t ω => (ya t ω, yb t ω)) P → ∀ C : ℝ,
       (∀ t, ∫ ω, Real.log (ya t ω) ^ 2 ∂P ≤ C ∧ ∫ ω, Real.log (yb t ω) ^ 2 ∂P ≤ C) →
       (∀ c ∈ Icc (0 : ℝ) 1, ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ ω ∂P,
         (∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) ∧
@@ -1472,150 +1557,105 @@ private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure
         ∀ᵐ ω ∂P, Tendsto (fun N : ℕ =>
           lineageSize n₀' (fun _ => c') (fun t => ya t ω) (fun t => yb t ω) N /
             lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) atTop
-            (𝓝 0))) := by
-  have hY : ∀ t, Measurable fun ω => (ya t ω, yb t ω) := fun t => (hya t).prodMk (hyb t)
+            (𝓝 0)) := by
   have hallpos : ∀ᵐ ω ∂P, ∀ t, 0 < ya t ω ∧ 0 < yb t ω := ae_all_iff.2 hpos
-  refine ⟨fun N hN => ?_, fun hind C hC => ?_⟩
-  · set νbar := (N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω) with hνbar
-    have hNne : (N : ℝ≥0∞) ≠ 0 := by exact_mod_cast hN.ne'
-    have hlint : ∀ g : ℝ × ℝ → ℝ≥0∞, Measurable g →
-        ∫⁻ y, g y ∂νbar = (N : ℝ≥0∞)⁻¹ * ∑ t ∈ Finset.range N, ∫⁻ ω, g (ya t ω, yb t ω) ∂P := by
-      intro g hg
-      rw [hνbar, lintegral_smul_measure, lintegral_finsetSum_measure, smul_eq_mul]
-      congr 1
-      exact Finset.sum_congr rfl fun t _ => lintegral_map hg (hY t)
-    have : IsProbabilityMeasure νbar := by
-      constructor
-      have h := hlint (fun _ => 1) measurable_const
-      simp only [lintegral_const, measure_univ, one_mul, Finset.sum_const, Finset.card_range,
-        nsmul_eq_mul, mul_one] at h
-      rw [h, ENNReal.inv_mul_cancel hNne (ENNReal.natCast_ne_top N)]
-    have hνpos : ∀ᵐ y ∂νbar, 0 < y.1 ∧ 0 < y.2 := by
-      have hset : MeasurableSet {y : ℝ × ℝ | 0 < y.1 ∧ 0 < y.2} :=
-        (measurableSet_lt measurable_const measurable_fst).inter
-          (measurableSet_lt measurable_const measurable_snd)
-      refine Measure.ae_smul_measure (ae_finsetSum_measure_iff.2 fun t _ => ?_) _
-      exact (ae_map_iff (hY t).aemeasurable hset).2 (hpos t)
-    have hνint : ∀ g : ℝ × ℝ → ℝ, Measurable g → (∀ t, Integrable (fun ω => g (ya t ω, yb t ω)) P) →
-        Integrable g νbar := by
-      intro g hg hgi
-      refine Integrable.smul_measure (integrable_finsetSum_measure.2 fun t _ => ?_)
-        (ENNReal.inv_ne_top.2 hNne)
-      exact (integrable_map_measure hg.aestronglyMeasurable (hY t).aemeasurable).2 (hgi t)
-    have hν1 : Integrable (fun y : ℝ × ℝ => Real.log y.1) νbar :=
-      hνint _ (by fun_prop) fun t => (hLa t).integrable one_le_two
-    have hν2 : Integrable (fun y : ℝ × ℝ => Real.log y.2) νbar :=
-      hνint _ (by fun_prop) fun t => (hLb t).integrable one_le_two
-    have hE : ∀ c' ∈ Icc (0 : ℝ) 1, (∑ t ∈ Finset.range N,
-        ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N = logFitnessIntegral νbar c' := by
-      intro c' hc'
-      have hgi : ∀ t, Integrable (fun y : ℝ × ℝ => Real.log (c' * y.1 + (1 - c') * y.2))
-          (P.map fun ω => (ya t ω, yb t ω)) := by
-        intro t
-        refine (integrable_map_measure (by fun_prop : Measurable fun y : ℝ × ℝ =>
-          Real.log (c' * y.1 + (1 - c') * y.2)).aestronglyMeasurable (hY t).aemeasurable).2 ?_
-        refine (((hLa t).integrable one_le_two).abs.add
-          ((hLb t).integrable one_le_two).abs).mono' (by fun_prop : Measurable fun ω =>
-            Real.log (c' * ya t ω + (1 - c') * yb t ω)).aestronglyMeasurable ?_
-        filter_upwards [hpos t] with ω hω
-        rw [Real.norm_eq_abs]
-        exact abs_log_mix_le hω.1 hω.2 hc'.1 hc'.2
-      rw [logFitnessIntegral, hνbar, integral_smul_measure, integral_finsetSum_measure
-        fun t _ => hgi t, smul_eq_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast, div_eq_inv_mul]
-      congr 1
-      exact Finset.sum_congr rfl fun t _ => (integral_map (hY t).aemeasurable
-        (by fun_prop : Measurable fun y : ℝ × ℝ =>
-          Real.log (c' * y.1 + (1 - c') * y.2)).aestronglyMeasurable).symm
-    obtain ⟨hset, hne, -, -⟩ := maximizers_eq_growthOptimalChoices hνpos hν1 hν2
-    refine ⟨hlint, ?_, hne⟩
-    rw [← hset]
-    ext c
-    simp only [mem_ofPred_eq]
-    refine and_congr_right fun hc => ?_
-    simp only [isMaxOn_iff]
-    refine forall₂_congr fun c' hc' => ?_
-    rw [hE c' hc', hE c hc]
-  · -- the log growth of a constant behavior follows its time-averaged expected log fitness
-    have hgrowth : ∀ c ∈ Icc (0 : ℝ) 1, ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ ω ∂P,
-        (∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) ∧
-        Tendsto (fun N : ℕ => Real.log (lineageSize n₀ (fun _ => c) (fun t => ya t ω)
-            (fun t => yb t ω) N) / N -
-          (∑ t ∈ Finset.range N, ∫ ω', Real.log (c * ya t ω' + (1 - c) * yb t ω') ∂P) / N)
-          atTop (𝓝 0) := by
-      intro c hc n₀ hn₀
-      set Yc : ℕ → Ω → ℝ := fun t ω => Real.log (c * ya t ω + (1 - c) * yb t ω) with hYc
-      have hYm : ∀ t, Measurable (Yc t) := fun t => by fun_prop
-      have hbnd : ∀ t, ∀ᵐ ω ∂P, |Yc t ω| ≤ |Real.log (ya t ω)| + |Real.log (yb t ω)| :=
-        fun t => (hpos t).mono fun ω hω => abs_log_mix_le hω.1 hω.2 hc.1 hc.2
-      have hL2 : ∀ t, MemLp (Yc t) 2 P := fun t =>
-        ((hLa t).norm.add (hLb t).norm).mono (hYm t).aestronglyMeasurable
-          ((hbnd t).mono fun ω hω => by
-            simp only [Real.norm_eq_abs, Pi.add_apply]
-            exact hω.trans (le_abs_self _))
-      have hgm : Measurable fun p : ℝ × ℝ => Real.log (c * p.1 + (1 - c) * p.2) := by fun_prop
-      have hindY : Pairwise fun s t => IndepFun (Yc s) (Yc t) P := fun s t hst =>
-        (hind.indepFun hst).comp hgm hgm
-      have hsq : ∀ t, ∫ ω, Yc t ω ^ 2 ∂P ≤ 4 * C := by
-        intro t
-        have hle : ∫ ω, Yc t ω ^ 2 ∂P ≤
-            ∫ ω, (2 * Real.log (ya t ω) ^ 2 + 2 * Real.log (yb t ω) ^ 2) ∂P := by
-          refine integral_mono_ae (hL2 t).integrable_sq
-            (((hLa t).integrable_sq.const_mul 2).add ((hLb t).integrable_sq.const_mul 2)) ?_
-          filter_upwards [hbnd t] with ω hω
-          have h1 : Yc t ω ^ 2 ≤ (|Real.log (ya t ω)| + |Real.log (yb t ω)|) ^ 2 := by
-            rw [← sq_abs (Yc t ω)]
-            exact pow_le_pow_left₀ (abs_nonneg _) hω 2
-          nlinarith [sq_abs (Real.log (ya t ω)), sq_abs (Real.log (yb t ω)),
-            sq_nonneg (|Real.log (ya t ω)| - |Real.log (yb t ω)|)]
-        rw [integral_add ((hLa t).integrable_sq.const_mul 2) ((hLb t).integrable_sq.const_mul 2),
-          integral_const_mul, integral_const_mul] at hle
-        linarith [(hC t).1, (hC t).2]
-      filter_upwards [ae_tendsto_sum_div_sub_sum_integral_div hL2 hindY hsq, hallpos]
-        with ω hω hωpos
-      have hfac : ∀ t, 0 < c * ya t ω + (1 - c) * yb t ω := fun t =>
-        mix_pos (hωpos t).1 (hωpos t).2 hc.1 hc.2
-      have hlin : ∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N :=
-        fun N => mul_pos hn₀ (Finset.prod_pos fun t _ => hfac t)
-      refine ⟨hlin, ?_⟩
-      have key : ∀ N : ℕ, Real.log (lineageSize n₀ (fun _ => c) (fun t => ya t ω)
-          (fun t => yb t ω) N) / N - (∑ t ∈ Finset.range N,
-            ∫ ω', Real.log (c * ya t ω' + (1 - c) * yb t ω') ∂P) / N =
-          Real.log n₀ / N + ((∑ t ∈ Finset.range N, Yc t ω) / N -
-            (∑ t ∈ Finset.range N, ∫ ω', Yc t ω' ∂P) / N) := by
-        intro N
-        rw [lineageSize, Real.log_mul hn₀.ne' (Finset.prod_ne_zero_iff.2 fun t _ => (hfac t).ne'),
-          Real.log_prod fun t _ => (hfac t).ne', add_div]
-        ring
-      simp_rw [key]
-      simpa using (tendsto_const_div_atTop_nhds_zero_nat (Real.log n₀)).add hω
-    refine ⟨hgrowth, ?_⟩
-    intro c hc c' hc' n₀ n₀' hn₀ hn₀' ⟨δ, hδ, hgap⟩
-    filter_upwards [hgrowth c hc n₀ hn₀, hgrowth c' hc' n₀' hn₀'] with ω h1 h2
-    set n := fun N => lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N
-    set n' := fun N => lineageSize n₀' (fun _ => c') (fun t => ya t ω) (fun t => yb t ω) N
-    have hlim : Tendsto (fun N : ℕ => (N : ℝ) * ((Real.log (n' N) / N -
-        (∑ t ∈ Finset.range N, ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N) -
-        (Real.log (n N) / N -
-          (∑ t ∈ Finset.range N, ∫ ω, Real.log (c * ya t ω + (1 - c) * yb t ω) ∂P) / N) - δ))
-        atTop atBot := by
-      refine Tendsto.atTop_mul_neg (neg_lt_zero.2 hδ) tendsto_natCast_atTop_atTop ?_
-      simpa using (h2.2.sub h1.2).sub_const δ
-    have hexp := Real.tendsto_exp_atBot.comp hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hexp
-      (Eventually.of_forall fun N => (div_pos (h2.1 N) (h1.1 N)).le) ?_
-    filter_upwards [hgap, eventually_ge_atTop 1] with N hN hN1
-    have hN' : (0 : ℝ) < N := by exact_mod_cast hN1
-    rw [Function.comp_apply, ← Real.exp_log (div_pos (h2.1 N) (h1.1 N))]
-    refine Real.exp_le_exp.2 ?_
-    rw [Real.log_div (h2.1 N).ne' (h1.1 N).ne']
-    have h3 : Real.log (n' N) - Real.log (n N) = (N : ℝ) * (Real.log (n' N) / N -
-        Real.log (n N) / N) := by
-      field_simp
-    rw [h3]
-    refine mul_le_mul_of_nonneg_left ?_ hN'.le
-    linarith
+  intro hind C hC
+  -- the log growth of a constant behavior follows its time-averaged expected log fitness
+  have hgrowth : ∀ c ∈ Icc (0 : ℝ) 1, ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ ω ∂P,
+      (∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) ∧
+      Tendsto (fun N : ℕ => Real.log (lineageSize n₀ (fun _ => c) (fun t => ya t ω)
+          (fun t => yb t ω) N) / N -
+        (∑ t ∈ Finset.range N, ∫ ω', Real.log (c * ya t ω' + (1 - c) * yb t ω') ∂P) / N)
+        atTop (𝓝 0) := by
+    intro c hc n₀ hn₀
+    set Yc : ℕ → Ω → ℝ := fun t ω => Real.log (c * ya t ω + (1 - c) * yb t ω) with hYc
+    have hYm : ∀ t, Measurable (Yc t) := fun t => by fun_prop
+    have hbnd : ∀ t, ∀ᵐ ω ∂P, |Yc t ω| ≤ |Real.log (ya t ω)| + |Real.log (yb t ω)| :=
+      fun t => (hpos t).mono fun ω hω => abs_log_mix_le hω.1 hω.2 hc.1 hc.2
+    have hL2 : ∀ t, MemLp (Yc t) 2 P := fun t =>
+      ((hLa t).norm.add (hLb t).norm).mono (hYm t).aestronglyMeasurable
+        ((hbnd t).mono fun ω hω => by
+          simp only [Real.norm_eq_abs, Pi.add_apply]
+          exact hω.trans (le_abs_self _))
+    have hgm : Measurable fun p : ℝ × ℝ => Real.log (c * p.1 + (1 - c) * p.2) := by fun_prop
+    have hindY : Pairwise fun s t => IndepFun (Yc s) (Yc t) P := fun s t hst =>
+      (hind.indepFun hst).comp hgm hgm
+    have hsq : ∀ t, ∫ ω, Yc t ω ^ 2 ∂P ≤ 4 * C := by
+      intro t
+      have hle : ∫ ω, Yc t ω ^ 2 ∂P ≤
+          ∫ ω, (2 * Real.log (ya t ω) ^ 2 + 2 * Real.log (yb t ω) ^ 2) ∂P := by
+        refine integral_mono_ae (hL2 t).integrable_sq
+          (((hLa t).integrable_sq.const_mul 2).add ((hLb t).integrable_sq.const_mul 2)) ?_
+        filter_upwards [hbnd t] with ω hω
+        have h1 : Yc t ω ^ 2 ≤ (|Real.log (ya t ω)| + |Real.log (yb t ω)|) ^ 2 := by
+          rw [← sq_abs (Yc t ω)]
+          exact pow_le_pow_left₀ (abs_nonneg _) hω 2
+        nlinarith [sq_abs (Real.log (ya t ω)), sq_abs (Real.log (yb t ω)),
+          sq_nonneg (|Real.log (ya t ω)| - |Real.log (yb t ω)|)]
+      rw [integral_add ((hLa t).integrable_sq.const_mul 2) ((hLb t).integrable_sq.const_mul 2),
+        integral_const_mul, integral_const_mul] at hle
+      linarith [(hC t).1, (hC t).2]
+    filter_upwards [ae_tendsto_sum_div_sub_sum_integral_div hL2 hindY hsq, hallpos]
+      with ω hω hωpos
+    have hfac : ∀ t, 0 < c * ya t ω + (1 - c) * yb t ω := fun t =>
+      mix_pos (hωpos t).1 (hωpos t).2 hc.1 hc.2
+    have hlin : ∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N :=
+      fun N => mul_pos hn₀ (Finset.prod_pos fun t _ => hfac t)
+    refine ⟨hlin, ?_⟩
+    have key : ∀ N : ℕ, Real.log (lineageSize n₀ (fun _ => c) (fun t => ya t ω)
+        (fun t => yb t ω) N) / N - (∑ t ∈ Finset.range N,
+          ∫ ω', Real.log (c * ya t ω' + (1 - c) * yb t ω') ∂P) / N =
+        Real.log n₀ / N + ((∑ t ∈ Finset.range N, Yc t ω) / N -
+          (∑ t ∈ Finset.range N, ∫ ω', Yc t ω' ∂P) / N) := by
+      intro N
+      rw [lineageSize, Real.log_mul hn₀.ne' (Finset.prod_ne_zero_iff.2 fun t _ => (hfac t).ne'),
+        Real.log_prod fun t _ => (hfac t).ne', add_div]
+      ring
+    simp_rw [key]
+    simpa using (tendsto_const_div_atTop_nhds_zero_nat (Real.log n₀)).add hω
+  refine ⟨hgrowth, ?_⟩
+  intro c hc c' hc' n₀ n₀' hn₀ hn₀' ⟨δ, hδ, hgap⟩
+  filter_upwards [hgrowth c hc n₀ hn₀, hgrowth c' hc' n₀' hn₀'] with ω h1 h2
+  set n := fun N => lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N
+  set n' := fun N => lineageSize n₀' (fun _ => c') (fun t => ya t ω) (fun t => yb t ω) N
+  have hlim : Tendsto (fun N : ℕ => (N : ℝ) * ((Real.log (n' N) / N -
+      (∑ t ∈ Finset.range N, ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N) -
+      (Real.log (n N) / N -
+        (∑ t ∈ Finset.range N, ∫ ω, Real.log (c * ya t ω + (1 - c) * yb t ω) ∂P) / N) - δ))
+      atTop atBot := by
+    refine Tendsto.atTop_mul_neg (neg_lt_zero.2 hδ) tendsto_natCast_atTop_atTop ?_
+    simpa using (h2.2.sub h1.2).sub_const δ
+  have hexp := Real.tendsto_exp_atBot.comp hlim
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hexp
+    (Eventually.of_forall fun N => (div_pos (h2.1 N) (h1.1 N)).le) ?_
+  filter_upwards [hgap, eventually_ge_atTop 1] with N hN hN1
+  have hN' : (0 : ℝ) < N := by exact_mod_cast hN1
+  rw [Function.comp_apply, ← Real.exp_log (div_pos (h2.1 N) (h1.1 N))]
+  refine Real.exp_le_exp.2 ?_
+  rw [Real.log_div (h2.1 N).ne' (h1.1 N).ne']
+  have h3 : Real.log (n' N) - Real.log (n N) = (N : ℝ) * (Real.log (n' N) / N -
+      Real.log (n N) / N) := by
+    field_simp
+  rw [h3]
+  refine mul_le_mul_of_nonneg_left ?_ hN'.le
+  linarith
 
 end Parts
+
+-- The three cases of `growthOptimalChoices`, each under its own condition, for a measure on the
+-- pairs of offspring numbers whose two ratio conditions never hold together.
+private lemma growthOptimalChoices_cases {κ : Measure (ℝ × ℝ)}
+    (hexcl : ¬ (∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1 ∧
+      ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ < 1)) :
+    (∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ < 1 → growthOptimalChoices κ = {1}) ∧
+    (1 ≤ ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ → 1 ≤ ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂κ →
+      growthOptimalChoices κ = {c ∈ Icc (0 : ℝ) 1 |
+        Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)) κ ∧
+          ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂κ = 0}) ∧
+    (∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂κ < 1 → growthOptimalChoices κ = {0}) := by
+  refine ⟨fun hA => by rw [growthOptimalChoices, ite_eq_left hA], fun hB hA => ?_, fun hB => ?_⟩
+  · rw [growthOptimalChoices, ite_eq_right (not_lt.2 hA), ite_eq_right (not_lt.2 hB)]
+  · rw [growthOptimalChoices, ite_eq_right fun hA => hexcl ⟨hA, hB⟩, ite_eq_left hB]
 
 /-! ### The theorem -/
 
@@ -1628,58 +1668,81 @@ by the whole generation, are i.i.d. over generations given the states. Let `S : 
 `xa, xb : X × A → ℝ` be measurable, with `xa` and `xb` positive `μX ⊗ ν`-almost everywhere and with
 integrable logarithms; individuals of generation `t` observe the information `S (T^[t] x)`. A
 behavior is a measurable `f : 𝒮 → ℝ` with values in `[0, 1]`; its growth rate `α(f)` is
-`growthRate` under `μX ⊗ ν`, and `n^f_N` is its `lineageSize` after `N` generations from `n₀`
-individuals. Write `κ s` for the conditional law `condDistrib` of `(xa, xb)` given the information
-`s`, under `μX ⊗ ν`. Then:
+`growthRate` under `μX ⊗ ν`, `f` is growth-optimal when `α(g) ≤ α(f)` for every behavior `g`, and
+`n^f_N` is its `lineageSize` after `N` generations from `n₀` individuals. Write `κ s` for the
+conditional law `condDistrib` of `(xa, xb)` given the information `s`, under `μX ⊗ ν`, and `M s` for
+the set of maximizers over `[0, 1]` of the conditional expected log fitness
+`logFitnessIntegral (κ s)`. Then:
 
 * **Growth rate.** For every behavior `f` and `n₀ > 0`, almost surely `n^f_N > 0` for every `N` and
   `(1 / N) log n^f_N → α(f)`.
 * **Selection.** For finitely many behaviors `F i`, with initial sizes `n₀ i > 0`, if
   `α(F i) < α(F i₀)` for every `i ≠ i₀`, then almost surely the share
   `n^{F i₀}_N / ∑ i, n^{F i}_N` of `F i₀` tends to `1`.
-* **Conditional maximization.** A behavior `f` maximizes `α` over all behaviors exactly when, for
-  `μX.map S`-almost every `s`, `f s` maximizes the conditional expected log fitness
-  `logFitnessIntegral (κ s)` over `[0, 1]`; and a behavior maximizing `α` exists.
-* **Explicit choices.** For `μX.map S`-almost every `s`, the maximizers of
-  `logFitnessIntegral (κ s)` over `[0, 1]` form the nonempty set `growthOptimalChoices (κ s)`,
-  which has at most one point when `κ s {y | y.1 ≠ y.2} ≠ 0`; and the conditions of its cases
-  `{1}` and `{0}`, `E[x_b / x_a | s] < 1` and `E[x_a / x_b | s] < 1` (lower integrals against
-  `κ s`), never hold together.
-* **No information.** The maximizers of `α` over the constant behaviors form the set
-  `growthOptimalChoices` of the law of `(xa, xb)` under `μX ⊗ ν`; and if `S` is constant, equal to
-  `s₀`, a behavior `f` maximizes `α` exactly when `f s₀` lies in this set.
+* **Conditional maximization.** A behavior `f` such that `f s` maximizes the conditional expected
+  log fitness over `[0, 1]` for every `s` is growth-optimal, and a growth-optimal behavior `f` has
+  `f s ∈ M s` for `μX.map S`-almost every `s`.
+* **Explicit choices.** For `μX.map S`-almost every `s`, with the conditional expectations
+  `E[x_b / x_a | s]` and `E[x_a / x_b | s]` taken in `[0, ∞]` (lower integrals against `κ s`):
+  `M s = {1}` if `E[x_b / x_a | s] < 1`; if `E[x_a / x_b | s] ≥ 1` and `E[x_b / x_a | s] ≥ 1`, `M s`
+  is the set of the roots `c ∈ [0, 1]` of `E[(x_a - x_b) / (c x_a + (1 - c) x_b) | s] = 0`; and
+  `M s = {0}` if `E[x_a / x_b | s] < 1`.
+* **No information.** If `S` is constant, equal to `s₀`, a behavior `f` is growth-optimal exactly
+  when `f s₀` lies in the set `growthOptimalChoices` of the law of `(xa, xb)` under `μX ⊗ ν`, the
+  set of the growth-optimal constant behaviors (`constant_maximizers_eq_growthOptimalChoices`).
 * **Probability matching.** Let `E` be a measurable set of states, `p = μX.real E` and `c > 0`, and
   let the offspring numbers in generation `t` be `x_a = c` and `x_b = 0` if `T^[t] x ∈ E`, and
   `x_a = 0` and `x_b = c` otherwise. For a constant behavior `f ∈ [0, 1]` with `0 < f` if `0 < p`
   and `f < 1` if `p < 1`, and `n₀ > 0`, almost surely `n^f_N > 0` for every `N` and
   `(1 / N) log n^f_N → p log (f c) + (1 - p) log ((1 - f) c)`; if `f = 0` and `0 < p`, or `f = 1`
-  and `p < 1`, the lineage is almost surely `0` from some generation on; and among the former
-  behaviors, `f = p` alone has the largest limit.
-* **Independent generations.** Let `ya t` and `yb t` be the offspring numbers of generation `t` on
-  a probability space, measurable and positive almost surely, with `log (ya t)` and `log (yb t)`
-  square-integrable. For `N ≥ 1`, the time-averaged law `ν_N` is the average over `t < N` of the
-  laws of `(ya t, yb t)`, and its lower integrals are the time averages of the generations' ones.
-  The constant behaviors `c ∈ [0, 1]` maximizing the time-averaged expected log fitness
-  `(1 / N) ∑_{t < N} E[log (c ya t + (1 - c) yb t)]` form the nonempty set
-  `growthOptimalChoices ν_N`. If moreover the generations are independent and the second moments
-  of `log (ya t)` and `log (yb t)` are at most one constant `C`, then for every constant behavior
-  `c` and `n₀ > 0`, almost surely `n^c_N > 0` for every `N` and `(1 / N) log n^c_N` minus the
-  time-averaged expected log fitness of `c` tends to `0`; and if from some `N` on the time-averaged
-  expected log fitness of `c'` is at least `δ > 0` below that of `c`, then almost surely
-  `n^{c'}_N / n^c_N → 0`, for any initial sizes `n₀' > 0` of `c'` and `n₀ > 0` of `c`.
+  and `p < 1`, the lineage is almost surely `0` from some generation on, the precise form of its
+  growth rate `-∞`; and among the former behaviors, `f = p` alone has the largest limit, so `p` is
+  the growth-optimal constant behavior over all of `[0, 1]`.
+
+The hypotheses, compared with the source's Assumptions 1–4 (STAR Methods, "Binary choice model"
+and "Stationary environments"):
+
+* the states `s_t = T^[t] x` are stationary and ergodic, as in Assumption 4, with values in any
+  measurable space and no moment condition, where Assumption 1 asks for finite second moments of
+  the state;
+* the offspring numbers of generation `t` are `xa (s_t, ω t)` and `xb (s_t, ω t)`, for a noise
+  `ω t` that is i.i.d. over generations and independent of the states, so that given the states
+  they are i.i.d. over generations and shared by the whole generation, as in Assumption 2;
+* the information observed in generation `t` is `S (s_t)`, for any measurable `S` with values in
+  any measurable space, and a behavior is any measurable `f` with values in `[0, 1]`, as in
+  Assumption 3;
+* the offspring numbers are positive almost surely, and `log x_a` and `log x_b` are integrable.
+  Assumption 1 asks instead for finite second moments of `(x_a, x_b)` and of
+  `log (f x_a + (1 - f) x_b)` for every `f ∈ [0, 1]`, marginally and given each state. Its cases
+  `f = 1` and `f = 0` give finite second moments of `log x_a` and `log x_b`, hence these
+  hypotheses, a finite moment of `log x_a` presupposing `x_a > 0` almost surely; no moment of
+  `x_a` or `x_b`, marginal or conditional, is assumed here. Integrable `log x_a` and `log x_b`
+  make `log (f x_a + (1 - f) x_b)` integrable for every `f ∈ [0, 1]`.
+
+The conventions: the conditional expectations `E[x_b / x_a | s]` and `E[x_a / x_b | s]` are taken
+in `[0, ∞]`, so they may be infinite; the middle case of the explicit choices is the set of all
+the roots in `[0, 1]`; and in the probability-matching example, which these hypotheses exclude
+since `x_a` or `x_b` is `0` there, the behavior `0` when `p > 0` and the behavior `1` when `p < 1`
+are described by the extinction of their lineages rather than by a value of `log 0`, and the limit
+`p log (f c) + (1 - p) log ((1 - f) c)` of the other constant behaviors reads with `0 log 0 = 0`.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853: the growth rate and the selection of the behavior with the largest
 growth rate, equation (1) and the paragraph after it, and STAR Methods, Assumptions 1–4 and
 equations (10)–(13); the conditional maximization and the explicit choices, equations (2) and (3)
-and STAR Methods, Proposition 2 and equations (17)–(20); the constant behavior, STAR Methods,
-Proposition 1 and equations (14)–(16); probability matching, the river–plateau example after
-Proposition 1; independent generations, STAR Methods, Proposition 3 and equations (23)–(28), which
-assume α-mixing states and limits of the time averages, stated here for independent generations,
-time averages over each horizon `N` and a uniform bound on the second moments. Derived here: the
-existence of a growth-optimal behavior, the nonemptiness and uniqueness of the explicit choices, the
-fact that the conditions of the cases `{1}` and `{0}` never hold together, and the extinction of the
-choices `0` and `1` in the river–plateau example. -/
+and STAR Methods, the text before Proposition 2, Proposition 2 and equations (17)–(20); the
+reduction with no information, STAR Methods, Proposition 1 and equations (14)–(16), which the
+source introduces as "the following result (Brennan and Lo, 2011)": T. J. Brennan and A. W. Lo,
+"The origin of behavior", Quarterly Journal of Finance 1(1) (2011), 55–108; probability
+matching, the river–plateau example after Proposition 1. Not stated in the cited source: the
+restriction to almost every `s` of the necessary condition (the source states the conditional
+maximization for every value of the information), and the extinction of the choices `0` and `1` in
+the river–plateau example, here the precise form of their growth rate `-∞`. The equivalence of
+growth optimality with conditional maximization for almost every `s`, the existence of a
+growth-optimal behavior, the properties of the explicit choices and the case of generations that are
+not identically distributed are `isGrowthOptimal_iff_ae_isMaxOn`, `exists_growth_optimal_behavior`,
+`ae_growthOptimalChoices_properties`, `time_averaged_maximizers` and
+`independent_generations_log_growth`. -/
 theorem lo_zhang_growth_optimal_behavior
     {X A 𝒮 : Type*} [MeasurableSpace X] [MeasurableSpace A] [MeasurableSpace 𝒮]
     {μX : Measure X} [IsProbabilityMeasure μX] {T : X → X} (hT : Ergodic T μX)
@@ -1706,38 +1769,43 @@ theorem lo_zhang_growth_optimal_behavior
             (fun t => xa (T^[t] q.1, q.2 t)) (fun t => xb (T^[t] q.1, q.2 t)) N) atTop
           (𝓝 1)) ∧
     (∀ f : 𝒮 → ℝ, Measurable f → (∀ s, f s ∈ Icc (0 : ℝ) 1) →
-      ((∀ g : 𝒮 → ℝ, Measurable g → (∀ s, g s ∈ Icc (0 : ℝ) 1) →
-          growthRate (μX.prod ν) (fun p => S p.1) xa xb g ≤
-            growthRate (μX.prod ν) (fun p => S p.1) xa xb f) ↔
-        ∀ᵐ s ∂(μX.map S), IsMaxOn (logFitnessIntegral
-          (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s)) (Icc 0 1)
-          (f s))) ∧
-    (∃ f : 𝒮 → ℝ, Measurable f ∧ (∀ s, f s ∈ Icc (0 : ℝ) 1) ∧
+      (∀ s, IsMaxOn (logFitnessIntegral
+          (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s)) (Icc 0 1) (f s)) →
       ∀ g : 𝒮 → ℝ, Measurable g → (∀ s, g s ∈ Icc (0 : ℝ) 1) →
         growthRate (μX.prod ν) (fun p => S p.1) xa xb g ≤
           growthRate (μX.prod ν) (fun p => S p.1) xa xb f) ∧
+    (∀ f : 𝒮 → ℝ, Measurable f → (∀ s, f s ∈ Icc (0 : ℝ) 1) →
+      (∀ g : 𝒮 → ℝ, Measurable g → (∀ s, g s ∈ Icc (0 : ℝ) 1) →
+          growthRate (μX.prod ν) (fun p => S p.1) xa xb g ≤
+            growthRate (μX.prod ν) (fun p => S p.1) xa xb f) →
+        ∀ᵐ s ∂(μX.map S), IsMaxOn (logFitnessIntegral
+          (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s)) (Icc 0 1)
+          (f s)) ∧
     (∀ᵐ s ∂(μX.map S),
-      {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (logFitnessIntegral (condDistrib (fun p => (xa p, xb p))
+      (∫⁻ y, ENNReal.ofReal (y.2 / y.1)
+          ∂(condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) < 1 →
+        {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (logFitnessIntegral (condDistrib (fun p => (xa p, xb p))
+          (fun p => S p.1) (μX.prod ν) s)) (Icc 0 1) c} = {1}) ∧
+      (1 ≤ ∫⁻ y, ENNReal.ofReal (y.1 / y.2)
+          ∂(condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) →
+        1 ≤ ∫⁻ y, ENNReal.ofReal (y.2 / y.1)
+          ∂(condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) →
+        {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (logFitnessIntegral (condDistrib (fun p => (xa p, xb p))
           (fun p => S p.1) (μX.prod ν) s)) (Icc 0 1) c} =
-        growthOptimalChoices
-          (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) ∧
-      (growthOptimalChoices
-        (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s)).Nonempty ∧
-      (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s {y | y.1 ≠ y.2} ≠ 0 →
-        (growthOptimalChoices
-          (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s)).Subsingleton) ∧
-      ¬ (∫⁻ y, ENNReal.ofReal (y.2 / y.1)
-            ∂(condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) < 1 ∧
-          ∫⁻ y, ENNReal.ofReal (y.1 / y.2)
-            ∂(condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) < 1)) ∧
-    ({c ∈ Icc (0 : ℝ) 1 | IsMaxOn (fun c' => growthRate (μX.prod ν) (fun p => S p.1) xa xb
-          fun _ => c') (Icc 0 1) c} =
-        growthOptimalChoices ((μX.prod ν).map fun p => (xa p, xb p)) ∧
-      ∀ s₀ : 𝒮, (∀ x, S x = s₀) → ∀ f : 𝒮 → ℝ, Measurable f → (∀ s, f s ∈ Icc (0 : ℝ) 1) →
-        ((∀ g : 𝒮 → ℝ, Measurable g → (∀ s, g s ∈ Icc (0 : ℝ) 1) →
-            growthRate (μX.prod ν) (fun p => S p.1) xa xb g ≤
-              growthRate (μX.prod ν) (fun p => S p.1) xa xb f) ↔
-          f s₀ ∈ growthOptimalChoices ((μX.prod ν).map fun p => (xa p, xb p)))) ∧
+          {c ∈ Icc (0 : ℝ) 1 |
+            Integrable (fun y : ℝ × ℝ => (y.1 - y.2) / (c * y.1 + (1 - c) * y.2))
+              (condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) ∧
+            ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2)
+              ∂(condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) = 0}) ∧
+      (∫⁻ y, ENNReal.ofReal (y.1 / y.2)
+          ∂(condDistrib (fun p => (xa p, xb p)) (fun p => S p.1) (μX.prod ν) s) < 1 →
+        {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (logFitnessIntegral (condDistrib (fun p => (xa p, xb p))
+          (fun p => S p.1) (μX.prod ν) s)) (Icc 0 1) c} = {0})) ∧
+    (∀ s₀ : 𝒮, (∀ x, S x = s₀) → ∀ f : 𝒮 → ℝ, Measurable f → (∀ s, f s ∈ Icc (0 : ℝ) 1) →
+      ((∀ g : 𝒮 → ℝ, Measurable g → (∀ s, g s ∈ Icc (0 : ℝ) 1) →
+          growthRate (μX.prod ν) (fun p => S p.1) xa xb g ≤
+            growthRate (μX.prod ν) (fun p => S p.1) xa xb f) ↔
+        f s₀ ∈ growthOptimalChoices ((μX.prod ν).map fun p => (xa p, xb p)))) ∧
     (∀ E : Set X, MeasurableSet E → ∀ c : ℝ, 0 < c →
       (∀ f ∈ Icc (0 : ℝ) 1, (0 < μX.real E → 0 < f) → (μX.real E < 1 → f < 1) →
         ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ x ∂μX,
@@ -1755,46 +1823,13 @@ theorem lo_zhang_growth_optimal_behavior
         f ≠ μX.real E →
         μX.real E * Real.log (f * c) + (1 - μX.real E) * Real.log ((1 - f) * c) <
           μX.real E * Real.log (μX.real E * c) +
-            (1 - μX.real E) * Real.log ((1 - μX.real E) * c))) ∧
-    (∀ (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-      (ya yb : ℕ → Ω → ℝ), (∀ t, Measurable (ya t)) → (∀ t, Measurable (yb t)) →
-      (∀ t, ∀ᵐ ω ∂P, 0 < ya t ω ∧ 0 < yb t ω) →
-      (∀ t, MemLp (fun ω => Real.log (ya t ω)) 2 P) →
-      (∀ t, MemLp (fun ω => Real.log (yb t ω)) 2 P) →
-      (∀ N : ℕ, 0 < N →
-        (∀ g : ℝ × ℝ → ℝ≥0∞, Measurable g →
-          ∫⁻ y, g y ∂((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω)) =
-            (N : ℝ≥0∞)⁻¹ * ∑ t ∈ Finset.range N, ∫⁻ ω, g (ya t ω, yb t ω) ∂P) ∧
-        {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (fun c' => (∑ t ∈ Finset.range N,
-            ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N) (Icc 0 1) c} =
-          growthOptimalChoices
-            ((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω)) ∧
-        (growthOptimalChoices
-          ((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω))).Nonempty) ∧
-      (iIndepFun (fun t ω => (ya t ω, yb t ω)) P → ∀ C : ℝ,
-        (∀ t, ∫ ω, Real.log (ya t ω) ^ 2 ∂P ≤ C ∧ ∫ ω, Real.log (yb t ω) ^ 2 ∂P ≤ C) →
-        (∀ c ∈ Icc (0 : ℝ) 1, ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ ω ∂P,
-          (∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) ∧
-          Tendsto (fun N : ℕ => Real.log (lineageSize n₀ (fun _ => c) (fun t => ya t ω)
-              (fun t => yb t ω) N) / N -
-            (∑ t ∈ Finset.range N, ∫ ω', Real.log (c * ya t ω' + (1 - c) * yb t ω') ∂P) / N)
-            atTop (𝓝 0)) ∧
-        (∀ c ∈ Icc (0 : ℝ) 1, ∀ c' ∈ Icc (0 : ℝ) 1, ∀ n₀ n₀' : ℝ, 0 < n₀ → 0 < n₀' →
-          (∃ δ > 0, ∀ᶠ N in atTop,
-            (∑ t ∈ Finset.range N, ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N +
-                δ ≤
-              (∑ t ∈ Finset.range N, ∫ ω, Real.log (c * ya t ω + (1 - c) * yb t ω) ∂P) / N) →
-          ∀ᵐ ω ∂P, Tendsto (fun N : ℕ =>
-            lineageSize n₀' (fun _ => c') (fun t => ya t ω) (fun t => yb t ω) N /
-              lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) atTop
-              (𝓝 0)))) := by
+            (1 - μX.real E) * Real.log ((1 - μX.real E) * c))) := by
   have hS1 : Measurable fun p : X × A => S p.1 := hS.comp measurable_fst
   have hmapS := map_info (μX := μX) (ν := ν) hS
   refine ⟨fun f hf hf01 n₀ hn₀ =>
       (ae_tendsto_log_lineageSize hT hS hxa hxb hpos hla hlb hf hf01 hn₀).mono fun q hq =>
         ⟨fun N => mul_pos hn₀ (Finset.prod_pos fun t _ => hq.1 t), hq.2⟩,
-    ?_, ?_, ?_, ?_, ?_, fun E hE c hc => river_plateau hT hE hc,
-    fun Ω _ P _ ya yb hya hyb hp hLa hLb => nonstationary_parts hya hyb hp hLa hLb⟩
+    ?_, ?_, ?_, ?_, ?_, fun E hE c hc => river_plateau hT hE hc⟩
   · -- the type with the largest growth rate takes over
     intro ι _ F n₀ i₀ hF hF01 hn₀ hlt
     have hall : ∀ᵐ q ∂(μX.prod (Measure.infinitePi fun _ : ℕ => ν)), ∀ i,
@@ -1808,40 +1843,224 @@ theorem lo_zhang_growth_optimal_behavior
     filter_upwards [hall] with q hq
     exact tendsto_share_of_log_growth (fun i N => mul_pos (hn₀ i)
       (Finset.prod_pos fun t _ => (hq i).1 t)) (fun i => (hq i).2) hlt
-  · -- growth-optimal behaviors are the conditional maximizers
-    intro f hf hf01
+  · -- a conditional maximizer for every information is growth-optimal
+    intro f hf hf01 hmax g hg hg01
+    exact growthRate_le_of_ae_isMaxOn hS1 hxa hxb hpos hla hlb hf hf01 hg hg01
+      (Eventually.of_forall hmax)
+  · -- a growth-optimal behavior is a conditional maximizer for almost every information
+    intro f hf hf01 hopt
     rw [← hmapS]
-    exact ⟨ae_isMaxOn_of_forall_growthRate_le hS1 hxa hxb hpos hla hlb hf hf01,
-      fun hmax g hg hg01 => growthRate_le_of_ae_isMaxOn hS1 hxa hxb hpos hla hlb hf hf01 hg hg01
-        hmax⟩
-  · -- a growth-optimal behavior exists
-    obtain ⟨f, hf, hf01, hmax⟩ := exists_measurable_ae_isMaxOn hS1 hxa hxb hpos hla hlb
-    exact ⟨f, hf, hf01, fun g hg hg01 =>
-      growthRate_le_of_ae_isMaxOn hS1 hxa hxb hpos hla hlb hf hf01 hg hg01 hmax⟩
+    exact ae_isMaxOn_of_forall_growthRate_le hS1 hxa hxb hpos hla hlb hf hf01 hopt
   · -- the explicit choices
     rw [← hmapS]
     filter_upwards [ae_condDistrib_good hS1 hxa hxb hpos hla hlb] with s hs
-    exact maximizers_eq_growthOptimalChoices hs.1 hs.2.1 hs.2.2
+    obtain ⟨hset, -, -, hexcl⟩ := maximizers_eq_growthOptimalChoices hs.1 hs.2.1 hs.2.2
+    obtain ⟨h1, h2, h3⟩ := growthOptimalChoices_cases hexcl
+    rw [hset]
+    exact ⟨h1, h2, h3⟩
   · -- no information: the constant growth-optimal behavior
     obtain ⟨hprob, hpos₀, h1₀, h2₀⟩ := map_offspring_good hxa hxb hpos hla hlb
     have hset := (maximizers_eq_growthOptimalChoices hpos₀ h1₀ h2₀).1
     have hconst : ∀ c, growthRate (μX.prod ν) (fun p => S p.1) xa xb (fun _ => c) =
         logFitnessIntegral ((μX.prod ν).map fun p => (xa p, xb p)) c :=
       growthRate_const hxa hxb
-    refine ⟨?_, fun s₀ hs₀ f hf hf01 => ?_⟩
-    · simp_rw [hconst]
-      exact hset
-    · have hred : ∀ g : 𝒮 → ℝ, growthRate (μX.prod ν) (fun p => S p.1) xa xb g =
-          logFitnessIntegral ((μX.prod ν).map fun p => (xa p, xb p)) (g s₀) := by
-        intro g
-        rw [← hconst]
-        simp only [growthRate, hs₀]
-      rw [← hset]
-      simp_rw [hred]
-      constructor
-      · intro hopt
-        exact ⟨hf01 s₀, isMaxOn_iff.2 fun c hc => hopt (fun _ => c) measurable_const fun _ => hc⟩
-      · rintro ⟨-, hmax⟩ g _ hg01
-        exact isMaxOn_iff.1 hmax (g s₀) (hg01 s₀)
+    intro s₀ hs₀ f hf hf01
+    have hred : ∀ g : 𝒮 → ℝ, growthRate (μX.prod ν) (fun p => S p.1) xa xb g =
+        logFitnessIntegral ((μX.prod ν).map fun p => (xa p, xb p)) (g s₀) := by
+      intro g
+      rw [← hconst]
+      simp only [growthRate, hs₀]
+    rw [← hset]
+    simp_rw [hred]
+    constructor
+    · intro hopt
+      exact ⟨hf01 s₀, isMaxOn_iff.2 fun c hc => hopt (fun _ => c) measurable_const fun _ => hc⟩
+    · rintro ⟨-, hmax⟩ g _ hg01
+      exact isMaxOn_iff.1 hmax (g s₀) (hg01 s₀)
+
+/-! ### Derived and source-attributed companions -/
+
+section Companions
+
+variable {Ω 𝒮 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒮] {μ : Measure Ω}
+  [IsProbabilityMeasure μ] {S : Ω → 𝒮} {xa xb : Ω → ℝ}
+
+/-- **Growth optimality is conditional maximization for almost every information.** Let `μ` be a
+probability measure on `Ω`, `S : Ω → 𝒮` the observed information, measurable, and
+`xa, xb : Ω → ℝ` the offspring numbers of the actions `a` and `b`, measurable, positive almost
+everywhere and with integrable logarithms. A measurable `f : 𝒮 → ℝ` with values in `[0, 1]`
+satisfies `α(g) ≤ α(f)` for every such `g` (`growthRate` under `μ`) if and only if, for
+`μ.map S`-almost every `s`, `f s` maximizes over `[0, 1]` the conditional expected log fitness
+`logFitnessIntegral (κ s)`, where `κ s` is the conditional law `condDistrib` of `(xa, xb)` given
+`S = s`.
+
+Derived here, not the source's: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian
+heuristics and finite memory", iScience 24(8) (2021), 102853, STAR Methods, the text before
+Proposition 2 and Proposition 2, state the conditional maximization for every value of the
+information; changing a behavior on a set of information values of probability `0` leaves its growth
+rate unchanged, and the equivalence holds with almost every value. -/
+theorem isGrowthOptimal_iff_ae_isMaxOn (hS : Measurable S) (hxa : Measurable xa)
+    (hxb : Measurable xb) (hpos : ∀ᵐ ω ∂μ, 0 < xa ω ∧ 0 < xb ω)
+    (h1 : Integrable (fun ω => Real.log (xa ω)) μ) (h2 : Integrable (fun ω => Real.log (xb ω)) μ)
+    {f : 𝒮 → ℝ} (hf : Measurable f) (hf01 : ∀ s, f s ∈ Icc (0 : ℝ) 1) :
+    (∀ g : 𝒮 → ℝ, Measurable g → (∀ s, g s ∈ Icc (0 : ℝ) 1) →
+        growthRate μ S xa xb g ≤ growthRate μ S xa xb f) ↔
+      ∀ᵐ s ∂(μ.map S), IsMaxOn
+        (logFitnessIntegral (condDistrib (fun ω => (xa ω, xb ω)) S μ s)) (Icc 0 1) (f s) :=
+  ⟨ae_isMaxOn_of_forall_growthRate_le hS hxa hxb hpos h1 h2 hf hf01,
+    fun hmax _ hg hg01 => growthRate_le_of_ae_isMaxOn hS hxa hxb hpos h1 h2 hf hf01 hg hg01 hmax⟩
+
+/-- **A growth-optimal behavior exists.** Let `μ` be a probability measure on `Ω`, `S : Ω → 𝒮` the
+observed information, measurable, and `xa, xb : Ω → ℝ` the offspring numbers of the actions `a`
+and `b`, measurable, positive almost everywhere and with integrable logarithms. Some measurable
+`f : 𝒮 → ℝ` with values in `[0, 1]` satisfies `α(g) ≤ α(f)` for every such `g` (`growthRate`
+under `μ`).
+
+Derived here, not the source's: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian
+heuristics and finite memory", iScience 24(8) (2021), 102853, STAR Methods, Proposition 2, describe
+the growth-optimal behavior without proving that a measurable one exists; here it is the supremum
+of the rationals `c ∈ (0, 1)` at which the conditional expectation of
+`(x_a - x_b) / (c x_a + (1 - c) x_b)` is positive, or `0` if there is none. -/
+theorem exists_growth_optimal_behavior (hS : Measurable S) (hxa : Measurable xa)
+    (hxb : Measurable xb) (hpos : ∀ᵐ ω ∂μ, 0 < xa ω ∧ 0 < xb ω)
+    (h1 : Integrable (fun ω => Real.log (xa ω)) μ) (h2 : Integrable (fun ω => Real.log (xb ω)) μ) :
+    ∃ f : 𝒮 → ℝ, Measurable f ∧ (∀ s, f s ∈ Icc (0 : ℝ) 1) ∧
+      ∀ g : 𝒮 → ℝ, Measurable g → (∀ s, g s ∈ Icc (0 : ℝ) 1) →
+        growthRate μ S xa xb g ≤ growthRate μ S xa xb f := by
+  obtain ⟨f, hf, hf01, hmax⟩ := exists_measurable_ae_isMaxOn hS hxa hxb hpos h1 h2
+  exact ⟨f, hf, hf01, fun g hg hg01 =>
+    growthRate_le_of_ae_isMaxOn hS hxa hxb hpos h1 h2 hf hf01 hg hg01 hmax⟩
+
+/-- **Properties of the explicit growth-optimal choices.** Let `μ` be a probability measure on `Ω`,
+`S : Ω → 𝒮` the observed information, measurable, and `xa, xb : Ω → ℝ` the offspring numbers of the
+actions `a` and `b`, measurable, positive almost everywhere and with integrable logarithms, and let
+`κ s` be the conditional law `condDistrib` of `(xa, xb)` given `S = s`. For `μ.map S`-almost
+every `s`, the maximizers over `[0, 1]` of `logFitnessIntegral (κ s)` form the set
+`growthOptimalChoices (κ s)`; this set is nonempty; it has at most one point when
+`κ s {y | y.1 ≠ y.2} ≠ 0`; and the conditions of its cases `{1}` and `{0}`, `E[x_b / x_a | s] < 1`
+and `E[x_a / x_b | s] < 1` (lower integrals against `κ s`), never hold together.
+
+Source of the first clause: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian
+heuristics and finite memory", iScience 24(8) (2021), 102853, equations (2) and (3) and STAR
+Methods, Proposition 2 and equations (18)–(20), with a "solution to" equation (20) in the middle
+case; here the middle case is the set of the roots. Derived here, not the source's: the other
+three clauses. The source does not state that a solution of equation (20) exists, when it is
+unique, or that the other two cases exclude each other. -/
+theorem ae_growthOptimalChoices_properties (hS : Measurable S) (hxa : Measurable xa)
+    (hxb : Measurable xb) (hpos : ∀ᵐ ω ∂μ, 0 < xa ω ∧ 0 < xb ω)
+    (h1 : Integrable (fun ω => Real.log (xa ω)) μ) (h2 : Integrable (fun ω => Real.log (xb ω)) μ) :
+    ∀ᵐ s ∂(μ.map S),
+      {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (logFitnessIntegral
+          (condDistrib (fun ω => (xa ω, xb ω)) S μ s)) (Icc 0 1) c} =
+        growthOptimalChoices (condDistrib (fun ω => (xa ω, xb ω)) S μ s) ∧
+      (growthOptimalChoices (condDistrib (fun ω => (xa ω, xb ω)) S μ s)).Nonempty ∧
+      (condDistrib (fun ω => (xa ω, xb ω)) S μ s {y | y.1 ≠ y.2} ≠ 0 →
+        (growthOptimalChoices (condDistrib (fun ω => (xa ω, xb ω)) S μ s)).Subsingleton) ∧
+      ¬ (∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂(condDistrib (fun ω => (xa ω, xb ω)) S μ s) < 1 ∧
+          ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂(condDistrib (fun ω => (xa ω, xb ω)) S μ s) < 1) := by
+  filter_upwards [ae_condDistrib_good hS hxa hxb hpos h1 h2] with s hs
+  exact maximizers_eq_growthOptimalChoices hs.1 hs.2.1 hs.2.2
+
+omit [MeasurableSpace 𝒮] in
+/-- **Growth-optimal constant behaviors.** Let `μ` be a probability measure on `Ω`, `S : Ω → 𝒮` the
+observed information and `xa, xb : Ω → ℝ` the offspring numbers of the actions `a` and `b`,
+measurable, positive almost everywhere and with integrable logarithms. The constants `c ∈ [0, 1]`
+maximizing over `[0, 1]` the growth rate `α(c)` of the constant behavior `c` (`growthRate` under
+`μ`) form the set `growthOptimalChoices` of the law of `(xa, xb)` under `μ`: `{1}` if
+`E[x_b / x_a] < 1`, otherwise `{0}` if `E[x_a / x_b] < 1`, and otherwise the roots `c ∈ [0, 1]` of
+`E[(x_a - x_b) / (c x_a + (1 - c) x_b)] = 0`.
+
+Source: T. J. Brennan and A. W. Lo, "The origin of behavior", Quarterly Journal of Finance 1(1)
+(2011), 55–108, as stated in A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian
+heuristics and finite memory", iScience 24(8) (2021), 102853, STAR Methods, Proposition 1 and
+equations (14)–(16), which introduces it as "the following result (Brennan and Lo, 2011)", for
+the stationary environments of its Assumptions 1–4 and with a "solution to" equation (16) in the
+middle case. Here the expectation is taken under one law of the offspring numbers, whose
+logarithms are integrable, and the middle case is the set of the roots. -/
+theorem constant_maximizers_eq_growthOptimalChoices (hxa : Measurable xa) (hxb : Measurable xb)
+    (hpos : ∀ᵐ ω ∂μ, 0 < xa ω ∧ 0 < xb ω) (h1 : Integrable (fun ω => Real.log (xa ω)) μ)
+    (h2 : Integrable (fun ω => Real.log (xb ω)) μ) :
+    {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (fun c' => growthRate μ S xa xb fun _ => c') (Icc 0 1) c} =
+      growthOptimalChoices (μ.map fun ω => (xa ω, xb ω)) := by
+  obtain ⟨hprob, hpos₀, h1₀, h2₀⟩ := map_offspring_good hxa hxb hpos h1 h2
+  have hset := (maximizers_eq_growthOptimalChoices hpos₀ h1₀ h2₀).1
+  simp_rw [growthRate_const (S := S) hxa hxb]
+  exact hset
+
+end Companions
+
+/-- **Constant behaviors over generations that are not identically distributed.** Let `P` be a
+probability measure on `Ω`, and let `ya t, yb t : Ω → ℝ` be the offspring numbers of the actions
+`a` and `b` in generation `t`, measurable, positive almost surely, and with `log (ya t)` and
+`log (yb t)` integrable. For `N ≥ 1`, let the time-averaged law `ν_N` be the average over
+`t < N` of the laws of `(ya t, yb t)`. Then the lower integrals against `ν_N` are the time averages
+of those against the laws of the generations, and the constant behaviors `c ∈ [0, 1]` maximizing
+the time-averaged expected log fitness `(1 / N) ∑_{t < N} E[log (c ya t + (1 - c) yb t)]` form the
+nonempty set `growthOptimalChoices ν_N`.
+
+Derived here, not the source's: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian
+heuristics and finite memory", iScience 24(8) (2021), 102853, STAR Methods, Proposition 3 and
+equations (26)–(28), state the growth-optimal constant behavior for the limits of the time averages
+of α-mixing states; here each horizon `N` has its own time averages. -/
+theorem time_averaged_maximizers {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (ya yb : ℕ → Ω → ℝ) (hya : ∀ t, Measurable (ya t))
+    (hyb : ∀ t, Measurable (yb t)) (hpos : ∀ t, ∀ᵐ ω ∂P, 0 < ya t ω ∧ 0 < yb t ω)
+    (hLa : ∀ t, Integrable (fun ω => Real.log (ya t ω)) P)
+    (hLb : ∀ t, Integrable (fun ω => Real.log (yb t ω)) P) (N : ℕ) (hN : 0 < N) :
+    (∀ g : ℝ × ℝ → ℝ≥0∞, Measurable g →
+      ∫⁻ y, g y ∂((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω)) =
+        (N : ℝ≥0∞)⁻¹ * ∑ t ∈ Finset.range N, ∫⁻ ω, g (ya t ω, yb t ω) ∂P) ∧
+    {c ∈ Icc (0 : ℝ) 1 | IsMaxOn (fun c' => (∑ t ∈ Finset.range N,
+        ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N) (Icc 0 1) c} =
+      growthOptimalChoices
+        ((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω)) ∧
+    (growthOptimalChoices
+      ((N : ℝ≥0∞)⁻¹ • ∑ t ∈ Finset.range N, P.map fun ω => (ya t ω, yb t ω))).Nonempty :=
+  time_averaged_parts hya hyb hpos hLa hLb N hN
+
+/-- **Log growth of constant behaviors over independent generations.** Let `P` be a probability
+measure on `Ω`, and let `ya t, yb t : Ω → ℝ` be the offspring numbers of the actions `a` and `b` in
+generation `t`, measurable, positive almost surely, with `log (ya t)` and `log (yb t)`
+square-integrable, independent over generations (`iIndepFun` of the pairs `(ya t, yb t)`), and with
+the second moments of `log (ya t)` and `log (yb t)` at most one constant `C` for every `t`. Then:
+
+* for every constant behavior `c ∈ [0, 1]` and `n₀ > 0`, almost surely the lineage size `n^c_N` is
+  positive for every `N`, and `(1 / N) log n^c_N` minus the time-averaged expected log fitness
+  `(1 / N) ∑_{t < N} E[log (c ya t + (1 - c) yb t)]` tends to `0`;
+* if from some `N` on the time-averaged expected log fitness of `c' ∈ [0, 1]` is at least `δ > 0`
+  below that of `c ∈ [0, 1]`, then almost surely `n^{c'}_N / n^c_N → 0`, for any initial sizes
+  `n₀' > 0` of `c'` and `n₀ > 0` of `c`.
+
+Derived here, not the source's: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian
+heuristics and finite memory", iScience 24(8) (2021), 102853, main text, "Finite memory in
+nonstationary environments", and STAR Methods, Proposition 3 and equations (23)–(28), state the
+convergence of the log growth for α-mixing states whose moments are finite in each generation
+(Assumptions 1–3 and 5), with no bound common to all generations; stated so, it fails: independent
+generations with `x_b = 1`, and `x_a = e` with probability `1 - 1 / t²` and `e^{-t³}` with
+probability `1 / t²`, satisfy those assumptions, yet the constant behavior `1` takes over while its
+time-averaged expected log fitness tends to `-∞`. -/
+theorem independent_generations_log_growth {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (ya yb : ℕ → Ω → ℝ) (hya : ∀ t, Measurable (ya t))
+    (hyb : ∀ t, Measurable (yb t)) (hpos : ∀ t, ∀ᵐ ω ∂P, 0 < ya t ω ∧ 0 < yb t ω)
+    (hLa : ∀ t, MemLp (fun ω => Real.log (ya t ω)) 2 P)
+    (hLb : ∀ t, MemLp (fun ω => Real.log (yb t ω)) 2 P)
+    (hind : iIndepFun (fun t ω => (ya t ω, yb t ω)) P) (C : ℝ)
+    (hC : ∀ t, ∫ ω, Real.log (ya t ω) ^ 2 ∂P ≤ C ∧ ∫ ω, Real.log (yb t ω) ^ 2 ∂P ≤ C) :
+    (∀ c ∈ Icc (0 : ℝ) 1, ∀ n₀ : ℝ, 0 < n₀ → ∀ᵐ ω ∂P,
+      (∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) ∧
+      Tendsto (fun N : ℕ => Real.log (lineageSize n₀ (fun _ => c) (fun t => ya t ω)
+          (fun t => yb t ω) N) / N -
+        (∑ t ∈ Finset.range N, ∫ ω', Real.log (c * ya t ω' + (1 - c) * yb t ω') ∂P) / N)
+        atTop (𝓝 0)) ∧
+    (∀ c ∈ Icc (0 : ℝ) 1, ∀ c' ∈ Icc (0 : ℝ) 1, ∀ n₀ n₀' : ℝ, 0 < n₀ → 0 < n₀' →
+      (∃ δ > 0, ∀ᶠ N in atTop,
+        (∑ t ∈ Finset.range N, ∫ ω, Real.log (c' * ya t ω + (1 - c') * yb t ω) ∂P) / N +
+            δ ≤
+          (∑ t ∈ Finset.range N, ∫ ω, Real.log (c * ya t ω + (1 - c) * yb t ω) ∂P) / N) →
+      ∀ᵐ ω ∂P, Tendsto (fun N : ℕ =>
+        lineageSize n₀' (fun _ => c') (fun t => ya t ω) (fun t => yb t ω) N /
+          lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N) atTop
+          (𝓝 0)) :=
+  nonstationary_parts hya hyb hpos hLa hLb hind C hC
 
 end Domains.Biology.Ecology.GrowthOptimalBehavior
