@@ -1,0 +1,15 @@
+# Algebraic and number-theoretic problems
+
+- [BINARY QUADRATIC DIOPHANTINE EQUATIONS](binary-quadratic-diophantine-equations/README.md)
+- [COMPARATIVE DIVISIBILITY](comparative-divisibility/README.md)
+- [EXISTENTIAL PRESBURGER ARITHMETIC](existential-presburger-arithmetic/README.md)
+- [NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS](non-divisibility-of-cyclotomic-type-products/README.md)
+- [NON-DIVISIBILITY OF A PRODUCT POLYNOMIAL](non-divisibility-of-a-product-polynomial/README.md)
+- [PERMUTATION GENERATION](permutation-generation/README.md)
+- [PERMUTATION GROUP BASE](permutation-group-base/README.md)
+- [QUADRATIC CONGRUENCES with a factored modulus](quadratic-congruences-with-a-factored-modulus/README.md)
+- [QUADRATIC CONGRUENCES](quadratic-congruences/README.md)
+- [QUADRATIC DIOPHANTINE EQUATIONS](quadratic-diophantine-equations/README.md)
+- [GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION](good-simultaneous-diophantine-approximation/README.md)
+- [SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS for every fixed number `n ≥ 5` of divisibilities](simultaneous-divisibility-of-linear-polynomials/README.md)
+- [SIMULTANEOUS INCONGRUENCES](simultaneous-incongruences/README.md)

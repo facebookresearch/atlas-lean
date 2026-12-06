@@ -19,12 +19,9 @@ class `f_nop` (flow-shop problems without preemption), Universität Osnabrück (
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.TwoProcessorUnitFlowShopChainsTardinessWanted
-public import WantedExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysWanted
+public import CSLibExt.Complexity.NPComplete.UnitFlowShopChainsWeightedCompletionDefs
 
 @[expose] public section
 
@@ -51,12 +48,12 @@ classification lists it as minimal strongly NP-hard, citing Tanaev, Sotskov and 
 (1994); the book itself was not available to this formalization.
 
 The instance, jobs, chain arcs and well-formedness are those of
-`TwoProcessorUnitFlowShopChainsTardinessWanted` (`F2|p_ij=1; chains|∑ T_i`), with the job list
+`TwoProcessorUnitFlowShopChainsTardinessDefs` (`F2|p_ij=1; chains|∑ T_i`), with the job list
 carrying weights instead of due dates: the instance type
 `TwoProcessorUnitFlowShopChainsTardinessInstance` (the `j`-th listed number is now `w_j`), `Job`,
 the immediate-predecessor arcs `Arc`, and `WellFormed` (every arc names two jobs, at most one
 immediate successor and one immediate predecessor per job, no cycle) are reused. A schedule is
-`IsUnitFlowShopSchedule` (from `UnitFlowShopTransportationDelaysWanted`) with zero delays that
+`IsUnitFlowShopSchedule` (from `UnitFlowShopTransportationDelaysDefs`) with zero delays that
 obeys the chains. Start times are natural numbers: with integer data, shifting every operation of a
 feasible schedule as early as its machine order allows gives an integral schedule with no later
 completion times, so this does not change the answer. Binary encoding of all numbers (the
@@ -66,41 +63,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The weight `w_j` of job `j`: the `j`-th listed number. -/
-def weight (i : TwoProcessorUnitFlowShopChainsTardinessInstance) (j : Job i) : ℕ :=
-  i.1.get j
+/-- **FLOW SHOP `F2|p_ij=1;chains|∑ w_i C_i` belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitFlowShopChainsWeightedCompletion_mem_NP :
+    unitFlowShopChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
 
-/-- Some unit-time two-machine flow-shop schedule obeys the chains (job `b` starts on `M₁` only
-after its immediate predecessor `a` completes on `M₂`) and has total weighted completion time
-`∑_j w_j C_j` at most `K`, where `C_j = σ 1 j + 1`. -/
-def UnitFlowShopChainsWeightedCompletionFeasible
-    (i : TwoProcessorUnitFlowShopChainsTardinessInstance) : Prop :=
-  ∃ σ : Fin 2 → Job i → ℕ, IsUnitFlowShopSchedule (fun _ => 0) σ ∧
-    (∀ a b, Arc i a b → σ 1 a + 1 ≤ σ 0 b) ∧
-    ∑ j, weight i j * (σ 1 j + 1) ≤ i.2.2
+/-- **SAT reduces to FLOW SHOP `F2|p_ij=1;chains|∑ w_i C_i`.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-open Classical in
-/-- FLOW SHOP `F2|p_ij=1;chains|∑ w_i C_i` as a decision problem over bitstrings. -/
-noncomputable def unitFlowShopChainsWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorUnitFlowShopChainsTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ UnitFlowShopChainsWeightedCompletionFeasible i)
-  | none => false
-
-/-- **FLOW SHOP `F2|p_ij=1;chains|∑ w_i C_i` is NP-complete.** Source: Tanaev, Sotskov and
-Strusevich (1994); Brucker and Knust, scheduling classification, class `f_nop`. -/
-public theorem_wanted unitFlowShopChainsWeightedCompletion_npComplete :
-    unitFlowShopChainsWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitFlowShopChainsWeightedCompletionDec
+For the underlying NP-hardness result: Tanaev, Sotskov and Strusevich (1994); Brucker and Knust,
+scheduling classification, class `f_nop`. -/
+public theorem_wanted satDec_polyManyOneRed_unitFlowShopChainsWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitFlowShopChainsWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitFlowShopChainsWeightedCompletion

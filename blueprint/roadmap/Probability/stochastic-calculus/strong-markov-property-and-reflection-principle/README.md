@@ -10,6 +10,7 @@ Stochastic Calculus*, Chapter 2).
 - [Reflection principle](reflection-principle.md)
 - [The running maximum has the law of $|B_t|$](map-i-sup-eq-map-abs.md)
 - [Law of the hitting time of a level](measure-hitting-le.md)
+- [Brownian Bridge and Barrier Crossing](brownian-bridge-barriers/README.md)
 
 ## Related topics
 
