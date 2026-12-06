@@ -6,7 +6,9 @@ Let $f=\mathrm{Enc}_d(\mathbf{m})$ be the foldable encoding of $\mathbf{m}\in\ma
 
 Each fold replaces the message $(m_0,m_1)$ by $m_0+rm_1$, which is substituting the most significant variable of $\bar{m}$ by $r$. Linearity of encoding and the block structure of $G_{i+1}$ give the coordinatewise formula; invertibility of $T_i-T'_i$ makes the $2\times 2$ system solvable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Foldable linear codes](foldable-linear-code.md)
 - [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
