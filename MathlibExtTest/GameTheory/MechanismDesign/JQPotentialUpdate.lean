@@ -22,6 +22,10 @@ import Mathlib.Tactic.Linarith
 * **A false stronger claim.** The update does not scale the value by `exp D`: `4/5 < 2 · (1/2)`.
 * **Fact (c) at concrete prices.** With `p = γ' = 2`, `γ = 3` and `D = R 2 - R 3`.
 * **No update.** With `D = 0` the closed form returns the old value.
+* **The source's form of the update.** At the price `2`, `F = 1/2` and `D = log 2`, the source's
+  `(1 - (1 - exp (-D)) (1 - (1 - 1/p) F))⁻¹ F` is also `4/5`.
+* **Equal thresholds.** Fact (c) also holds for `γ' = γ`, where `D = 0`; the source has
+  `γ' < γ`.
 -/
 
 open Real Set
@@ -82,6 +86,19 @@ example (p F : ℝ) (hp : 1 < p) (hF : 0 < F) :
     p * F / (p * Real.exp (-0) + (p - 1) * F * (1 - Real.exp (-0))) = F := by
   simp only [neg_zero, Real.exp_zero, mul_one, sub_self, mul_zero, add_zero]
   field_simp
+
+/-- **The source's form of the update.** The closed form of the diminished value in the proof of
+Lemma 38, `(1 - (1 - exp (-D)) (1 - (1 - 1/p) F))⁻¹ F`, gives `4/5` at `p = 2`, `F = 1/2`,
+`D = log 2`, the same as the form used here. -/
+example : (1 - (1 - Real.exp (-Real.log 2)) * (1 - (1 - 1 / 2) * (1 / 2 : ℝ)))⁻¹ * (1 / 2) =
+    4 / 5 := by
+  rw [Real.exp_neg, Real.exp_log (by norm_num)]; norm_num
+
+/-- **Equal thresholds.** Fact (c) with `γ' = γ = 2`, so `D = 0`. -/
+example : Real.exp (Q 2 - Q 2) * (1 / 2) ≤ 2 * (1 / 2) / (2 * Real.exp (-0) +
+    (2 - 1) * (1 / 2) * (1 - Real.exp (-0))) :=
+  exp_Q_sub_mul_le_of_diminish (by norm_num) le_rfl le_rfl (by ring) (by norm_num)
+    (by norm_num) rfl
 
 /-! ### Axioms -/
 
