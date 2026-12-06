@@ -173,7 +173,13 @@ have the same order for every `v ≥ h`. Then
 `v_K(𝔇_{L/M}) ≤ ∫_{-1}^{h} |Gal(M/K)^v|⁻¹ dv`,
 
 the integral being over `(-1, h]`, where `v_K(𝔇_{L/M})` is the exponent of `𝔪_B` in the
-different of `B` over `C` divided by the ramification index `e_{L/K}` of `B` over `A`. -/
+different of `B` over `C` divided by the ramification index `e_{L/K}` of `B` over `A`.
+
+For a totally ramified `ℤ_p`-extension `K_∞` of a `p`-adic field `K` with layers `K_n`,
+Fontaine–Ouyang apply this bound with `M = K_n` and `L = L_0 K_n`: after replacing `K` by some
+`K_n` if necessary, they write the given finite extension of `K_∞` as `L_0 K_∞` with `L_0/K`
+finite, Galois and linearly disjoint from `K_∞` over `K`, and take `h` such that
+`Gal(L_0/K)^v = 1` for `v ≥ h`. -/
 theorem toNat_emultiplicity_differentIdeal_tower_div_le_integral_Ioc {h : ℝ}
     (heq : ∀ v, h ≤ v → Nat.card (Ideal.upperRamificationGroup G (maximalIdeal B) v) =
       Nat.card (Ideal.upperRamificationGroup Q (maximalIdeal C) v)) :
