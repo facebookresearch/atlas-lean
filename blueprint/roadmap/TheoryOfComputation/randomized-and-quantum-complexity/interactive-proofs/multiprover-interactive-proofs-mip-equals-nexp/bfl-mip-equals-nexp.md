@@ -17,8 +17,8 @@ In fact, every language in $\mathrm{NEXP}$ admits a two-prover interactive proof
 Complete the Babai–Fortnow–Lund proof from its verified ingredients in four steps:
 
 1. *Oracle-model protocol for Oracle 3-SAT*: given an oracle $\pi$ purportedly encoding the multilinear extension $\tilde{A} : \mathbb{F}^m \to \mathbb{F}$ of a satisfying assignment $A$, run the Babai–Fortnow–Lund multilinearity test on $\pi$ and a Boolean-value consistency test $\tilde{A}(i)(1 - \tilde{A}(i)) = 0$.
-2. *Self-correction of near-multilinear oracles*: prove that if $\pi$ passes the multilinearity test with probability $1 - \delta$, then $\pi$ agrees on a $1 - O(\delta)$ fraction of $\mathbb{F}^m$ with a unique multilinear polynomial $g$, and random line queries recover $g(x)$ with high probability.
-3. *Sum-check verification against self-corrected oracle*: run the sum-check protocol on the arithmetized zero-sum identity for $\psi$, evaluating the three final $\tilde{A}$ calls via self-corrected queries to $\pi$.
+2. *Self-correction of near-multilinear oracles*: use the soundness theorem of the multilinearity test (with its per-direction hypotheses and dimension-dependent bound) to show that an oracle $\pi$ passing the test with high probability agrees on most of $\mathbb{F}^m$ with a unique multilinear polynomial $g$, and that random line queries recover $g(x)$ with high probability.
+3. *Sum-check verification against self-corrected oracle*: run the sum-check protocol on the arithmetized zero-sum identity for the Oracle 3-SAT formula $\psi$, evaluating the three final $\tilde{A}$ calls via self-corrected queries to $\pi$.
 4. *Two-prover compilation*: apply the Fortnow–Rompel–Sipser oracle-to-two-prover simulation to conclude $\mathrm{NEXP} \subseteq \mathrm{MIP}$, combining with $\mathrm{MIP} \subseteq \mathrm{NEXP}$.
 
 ## Depends on
