@@ -8,7 +8,9 @@ $$
 
 The measure $\mu$ is strongly Rayleigh if $g_\mu$ is real stable, that is, $g_\mu(z) \ne 0$ whenever $\mathrm{Im}(z_i) > 0$ for all $i$. It is $k$-homogeneous if $\mu$ is supported on $k$-element sets. For disjoint $A_1,\dots,A_n \subseteq [m]$ and $S \sim \mu$ we write $A_i$ also for the random count $|S \cap A_i|$ and $A_I=\sum_{i \in I}A_i$ for $I \subseteq [n]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Real stable polynomials](../../../../Algebra/zeros-of-polynomials/stable-polynomials/is-real-stable.md)
 
