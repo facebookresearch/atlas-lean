@@ -1,0 +1,25 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointOriginalMapCounit.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointOriginalMapCounitClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20859",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505",
+    "https://github.com/facebookresearch/atlas-lean/pull/19564",
+    "https://github.com/facebookresearch/atlas-lean/pull/19606",
+    "https://github.com/facebookresearch/atlas-lean/pull/19779",
+    "https://github.com/facebookresearch/atlas-lean/pull/20645",
+    "https://github.com/facebookresearch/atlas-lean/pull/20761",
+    "https://github.com/facebookresearch/atlas-lean/pull/20859"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Reads the ordinary counits through the chosen comparisons, the localized inverse of the right comparison and the original-to-derived point maps.",
+  "proof_scope": "For pointed CGWH spaces and the original Under.costar ⊣ Under.forget adjunction: at an original pointed space Y₀, the original counit word is the projection of the original map from the free pointed space on the chosen cofibrant replacement of the underlying space (free pointed image of the replacement map followed by the original counit); the actual and iterated/horn ordinary counits at π Y₀ are the free pointed spaces of the localized inverse of the right comparison followed by the projected curry of that same original map read through the respective original-to-derived comparison. No enriched invariance is asserted.",
+  "validation": "The two Lean files pass focused Lean 4.36 checks on the receiving imports. Seven axiom readbacks use only standard Lean axioms."
+}
