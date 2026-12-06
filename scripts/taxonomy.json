@@ -22976,6 +22976,7 @@
   "WantedExt/Biology/WeightedEfficiencyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/WrightFisherCriticalCurveWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/CategoryTheory/FundamentalToposWanted": {"to": "CategoryTheory/topos-theory", "title": "Elementary toposes"},
+  "WantedExt/Chemistry/PariserParrPopleModelWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Hartree–Fock theory"},
   "WantedExt/Combinatorics/AcceleratedZeckendorfGameWanted": {"to": "GameTheory/combinatorial-games", "title": "Accelerated Zeckendorf game"},
   "WantedExt/Combinatorics/AccessibleSetsWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Accessible sets and diffsequences"},
   "WantedExt/Combinatorics/Additive/AlternatingSumDifferenceDominatedWanted": {"to": "Combinatorics/additive-combinatorics/more-sums-than-differences", "title": "Alternating sum- and difference-dominated sets"},
