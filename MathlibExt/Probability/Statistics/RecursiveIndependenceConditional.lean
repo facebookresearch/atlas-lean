@@ -46,7 +46,8 @@ with respect to counting measure is read through `isPCWT_count_iff`.
 Reference: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
 without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
 Artificial Intelligence (UAI 2006), numbering of arXiv:1206.6847v1 (the version read): Section 4,
-Theorem 5, second claim, and its proof. The positivity of the conditional laws is derived here.
+p. 5, Theorem 5, second claim, and its proof. The positivity of the conditional laws is derived
+here.
 -/
 
 @[expose] public section
@@ -307,14 +308,15 @@ makes `A` and `B` independent given `C` (block independence `BlockCI`, which is 
 outright when `C` is empty) at every assignment of `T` exactly when `μ` makes the images of `A`
 and `B` among all coordinates independent given the image of `C` together with `T`. Peña et al.
 state, for a law whose conditional laws given the values `w` of a set `W` of variables all have the
-same independencies, that for every `w` an independence given `Z` holds in the conditional law
-given `W = w` iff the independence given `Z ∪ W` holds in the law. This form, for all assignments
-at once, needs no such assumption.
+same independencies, that for every `w` and all mutually disjoint sets `X`, `Y` and `Z` of the
+other variables, `X` and `Y` are independent given `Z` in the conditional law given `W = w` iff
+they are independent given `Z ∪ W` in the law. This form, for all assignments at once, needs no
+such assumption.
 
 Source: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
 without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
 Artificial Intelligence (UAI 2006), numbering of arXiv:1206.6847v1 (the version read): Section 4,
-proof of Theorem 5, its second part. -/
+p. 5, proof of Theorem 5, its second part. -/
 theorem forall_blockCI_condDistrib_iff (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
     (hpos : ∀ x, μ {x} ≠ 0) (T : Finset V) {A B C : Finset (Tᶜ : Finset V)}
     (hAB : Disjoint A B) (hAC : Disjoint A C) (hBC : Disjoint B C) :
@@ -419,7 +421,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {E : V → Type*}
   [∀ i, Fintype (E i)] [∀ i, Nonempty (E i)]
 
 -- The statement, docstring and `Fintype` binder are those of the wanted statement this theorem
--- proves; the finiteness of the coordinate spaces is used only in proofs.
+-- proves. The statement uses the `Fintype` binder only through `Finite`, for the σ-finiteness of
+-- counting measure; the binder is kept because it is the wanted statement's.
 set_option linter.unusedFintypeInType false in
 /-- Conditional clause of Peña et al., Theorem 5, for positive finite tables. Suppose the
 conditional law of the **entire complement** of `T` has the same conditional independencies
