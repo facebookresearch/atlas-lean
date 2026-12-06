@@ -18,6 +18,7 @@ public import Mathlib.Probability.Moments.Variance
 public import Mathlib.MeasureTheory.MeasurableSpace.Instances
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.Data.Nat.Choose.Basic
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
 
 @[expose] public section
 
@@ -31,10 +32,6 @@ attribute [local instance] Matrix.linftyOpNormedRing Matrix.linftyOpNormedAlgebr
 /-- A trajectory records the current state and the reward on the next transition.
 Living and dead states are indexed by the two summands, respectively. -/
 abbrev RewardPath (τ α : ℕ) := ℕ → (Fin τ ⊕ Fin α) × ℝ
-
-/-- Complexification gives the usual spectral radius of a real matrix. -/
-noncomputable def matrixRadius {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ≥0∞ :=
-  spectralRadius ℂ (A.map Complex.ofReal)
 
 /-- Finite path probabilities specify the column-oriented Markov law and independent
 transition-conditional reward draws. The reward at time `t` belongs to the transition
@@ -62,8 +59,8 @@ def collectedReward {τ α : ℕ} (ω : RewardPath τ α) (t : ℕ) : ℝ :=
   | Sum.inl _ => (ω t).2
   | Sum.inr _ => 0
 
-/-- Actual lifetime output. Almost-sure absorption makes this a finite sum almost surely.
-On trajectories with a nonsummable reward sequence, `tsum` is totalized to zero. -/
+/-- The lifetime output `∑_t collectedReward ω t` of a trajectory `ω`, the sum read as `0` when
+the reward sequence is not summable. -/
 noncomputable def lifetimeOutput {τ α : ℕ} (ω : RewardPath τ α) : ℝ :=
   ∑' t, collectedReward ω t
 
@@ -78,21 +75,15 @@ noncomputable def rewardMoments {τ α : ℕ}
     (k : ℕ) : Matrix (Fin τ ⊕ Fin α) (Fin τ ⊕ Fin α) ℝ :=
   fun i j => ∫ r, r ^ k ∂q i j
 
-/-- Moments of lifetime reproductive output for a finite absorbing Markov reward process.
-The first-moment formula and binomial recurrence include rewards on fatal transitions.
-Variance, coefficient of variation, Crow's opportunity for selection, and skewness are
-computed from actual lifetime output. The diagonal-inverse CV formula requires every
-starting-state mean to be nonzero; skewness requires positive variance at the given state.
-
-The finite reward moments implicit in the sources' moment calculations are made explicit
-as integrability of every positive integer power under each living-source reward law.
-Both the living and dead index sets are nonempty. Reward laws may be real-valued; the
-single-newborn offspring refinement additionally requires nonnegative fecundities.
-The demographic projection matrix in that refinement is `A = U + F`.
-
-The final two existential clauses express failure of a universal equality with the net
-reproductive rate: immediate-death models with two offspring stages or a different reward
-currency provide counterexamples. They do not assert that the quantities always differ.
+/-- **Moments of lifetime reproductive output.** For a finite absorbing Markov reward process,
+almost every trajectory is absorbed, every power of the lifetime output is integrable, the
+fundamental matrix `N = (1 − U)⁻¹` inverts `1 − U`, the first moment is
+`ρ₁ = Nᵀ Z (P ∘ R₁)ᵀ 1`, and the raw moments satisfy the binomial recurrence
+`ρ_m = Nᵀ [Z (P ∘ R_m)ᵀ 1 + ∑_{k=1}^{m-1} (m choose k) (U ∘ R̃_{m-k})ᵀ ρ_k]`, where `R_k` holds the
+`k`-th reward moments and `R̃_k` their living block. Rewards on fatal transitions count.
+Here the process has at least one living and at least one dead state (`0 < τ`, `0 < α`), the
+column-stochastic transition matrix `P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of
+a living state has finite moments of every positive order.
 
 Sources: H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive
 output", PLoS ONE 6(6) (2011), e20809, Analysis and Proposition 1, Eqs. (10)–(13),
@@ -104,7 +95,7 @@ theorem_wanted lifetime_reproductive_output_moments
     (τ α : ℕ) (hτ : 0 < τ) (hα : 0 < α)
     (U : Matrix (Fin τ) (Fin τ) ℝ) (M : Matrix (Fin α) (Fin τ) ℝ)
     (hP : Matrix.fromBlocks U 0 M 1 ∈ Matrix.colStochastic ℝ (Fin τ ⊕ Fin α))
-    (hU : matrixRadius U < 1)
+    (hU : spectralRadius ℂ (U.map Complex.ofReal) < 1)
     (q : Matrix (Fin τ ⊕ Fin α) (Fin τ ⊕ Fin α) (Measure ℝ))
     (μ : Fin τ → Measure (RewardPath τ α))
     (hprocess : IsRewardProcess (Matrix.fromBlocks U 0 M 1) q μ) :
@@ -117,11 +108,6 @@ theorem_wanted lifetime_reproductive_output_moments
     let livingR := fun k => Z * R k * Z.transpose
     let N := (1 - U)⁻¹
     let ρ := lifetimeMoments μ
-    let V := fun j => variance lifetimeOutput (μ j)
-    let CV := fun j => Real.sqrt (V j) / ρ 1 j
-    let I := fun j => V j / (ρ 1 j) ^ 2
-    let Sk := fun j => (∫ ω, (lifetimeOutput ω - ρ 1 j) ^ 3 ∂μ j) /
-      Real.rpow (V j) (3 / 2 : ℝ)
     (∀ j, ∀ᵐ ω ∂μ j, ∃ t a, (ω t).1 = Sum.inr a) ∧
     (∀ k : ℕ, 1 ≤ k → ∀ j, Integrable (fun ω => lifetimeOutput ω ^ k) (μ j)) ∧
     ((1 - U) * N = 1 ∧ N * (1 - U) = 1) ∧
@@ -130,39 +116,77 @@ theorem_wanted lifetime_reproductive_output_moments
       ρ m = N.transpose.mulVec
         (Z.mulVec ((P ⊙ R m).transpose.mulVec 1) +
           ∑ k ∈ Finset.Icc 1 (m - 1),
-            (m.choose k : ℝ) • ((U ⊙ livingR (m - k)).transpose.mulVec (ρ k)))) ∧
+            (m.choose k : ℝ) • ((U ⊙ livingR (m - k)).transpose.mulVec (ρ k))))
+
+/-- **Variance, coefficient of variation, Crow's index and skewness of lifetime reproductive
+output.** For the same process, the variance of lifetime output from state `j` is
+`V = ρ₂ − ρ₁²`; when every mean `ρ₁ j` is nonzero, the coefficient of variation is
+`CV = diag(ρ₁)⁻¹ √V`; at a state with nonzero mean, Crow's opportunity for selection is
+`I = CV²`; and at a state with positive variance, the skewness is
+`(ρ₃ − 3 ρ₂ ρ₁ + 2 ρ₁³) V^(−3/2)`. All are computed from the actual lifetime output.
+Here the process has at least one living and at least one dead state (`0 < τ`, `0 < α`), the
+column-stochastic transition matrix `P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of
+a living state has finite moments of every positive order.
+
+Sources: H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive
+output", PLoS ONE 6(6) (2011), e20809, Analysis and Proposition 1, Eqs. (10)–(13),
+https://doi.org/10.1371/journal.pone.0020809; S. F. van Daalen and H. Caswell,
+"Lifetime reproductive output: individual stochasticity, variance, and sensitivity analysis",
+Theoretical Ecology 10 (2017), 355–374, Theorem 1, Eqs. (2)–(4), (10)–(24),
+https://doi.org/10.1007/s12080-017-0335-2. -/
+theorem_wanted lifetime_reproductive_output_statistics
+    (τ α : ℕ) (hτ : 0 < τ) (hα : 0 < α)
+    (U : Matrix (Fin τ) (Fin τ) ℝ) (M : Matrix (Fin α) (Fin τ) ℝ)
+    (hP : Matrix.fromBlocks U 0 M 1 ∈ Matrix.colStochastic ℝ (Fin τ ⊕ Fin α))
+    (hU : spectralRadius ℂ (U.map Complex.ofReal) < 1)
+    (q : Matrix (Fin τ ⊕ Fin α) (Fin τ ⊕ Fin α) (Measure ℝ))
+    (μ : Fin τ → Measure (RewardPath τ α))
+    (hprocess : IsRewardProcess (Matrix.fromBlocks U 0 M 1) q μ) :
+    let ρ := lifetimeMoments μ
+    let V := fun j => variance lifetimeOutput (μ j)
+    let CV := fun j => Real.sqrt (V j) / ρ 1 j
+    let I := fun j => V j / (ρ 1 j) ^ 2
+    let Sk := fun j => (∫ ω, (lifetimeOutput ω - ρ 1 j) ^ 3 ∂μ j) /
+      Real.rpow (V j) (3 / 2 : ℝ)
     (V = ρ 2 - ρ 1 * ρ 1) ∧
     ((∀ j, ρ 1 j ≠ 0) →
       CV = (Matrix.diagonal (ρ 1))⁻¹.mulVec (fun j => Real.sqrt (V j))) ∧
     (∀ j, ρ 1 j ≠ 0 → I j = CV j * CV j) ∧
     (∀ j, 0 < V j →
       Sk j = (ρ 3 j - 3 * ρ 2 j * ρ 1 j + 2 * (ρ 1 j) ^ 3) *
-        Real.rpow (V j) (-3 / 2 : ℝ)) ∧
-    (∀ (newborn : Fin τ) (f : Fin τ → ℝ) (F : Matrix (Fin τ) (Fin τ) ℝ),
+        Real.rpow (V j) (-3 / 2 : ℝ))
+
+/-- **Mean lifetime reproductive output of a newborn and `R₀`.** For the same process, suppose
+all offspring are born in the single stage `newborn`, with nonnegative fecundities `f`, so that
+`F = e_newborn fᵀ`, and the mean reward of a transition out of living state `j` is `f j`. Then
+`ρ₁ = Nᵀ f`, `ρ₁(newborn) = f · N e_newborn`, and `ρ₁(newborn) = R₀ = ρ(F N)` with
+`N = (1 − U)⁻¹`, the basic reproduction number `R0 F (1 − U)` of the next-generation matrix.
+Here the process has at least one living and at least one dead state (`0 < τ`, `0 < α`), the
+column-stochastic transition matrix `P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of
+a living state has finite moments of every positive order.
+
+Sources: H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive
+output", PLoS ONE 6(6) (2011), e20809, Analysis and Proposition 1, Eqs. (10)–(13),
+https://doi.org/10.1371/journal.pone.0020809; S. F. van Daalen and H. Caswell,
+"Lifetime reproductive output: individual stochasticity, variance, and sensitivity analysis",
+Theoretical Ecology 10 (2017), 355–374, Theorem 1, Eqs. (2)–(4), (10)–(24),
+https://doi.org/10.1007/s12080-017-0335-2. -/
+theorem_wanted lifetime_reproductive_output_R0
+    (τ α : ℕ) (hτ : 0 < τ) (hα : 0 < α)
+    (U : Matrix (Fin τ) (Fin τ) ℝ) (M : Matrix (Fin α) (Fin τ) ℝ)
+    (hP : Matrix.fromBlocks U 0 M 1 ∈ Matrix.colStochastic ℝ (Fin τ ⊕ Fin α))
+    (hU : spectralRadius ℂ (U.map Complex.ofReal) < 1)
+    (q : Matrix (Fin τ ⊕ Fin α) (Fin τ ⊕ Fin α) (Measure ℝ))
+    (μ : Fin τ → Measure (RewardPath τ α))
+    (hprocess : IsRewardProcess (Matrix.fromBlocks U 0 M 1) q μ) :
+    let R := rewardMoments q
+    let N := (1 - U)⁻¹
+    let ρ := lifetimeMoments μ
+    ∀ (newborn : Fin τ) (f : Fin τ → ℝ) (F : Matrix (Fin τ) (Fin τ) ℝ),
       (∀ j, 0 ≤ f j) → F = Matrix.vecMulVec (Pi.single newborn 1) f →
       R 1 = (fun _ s => Sum.elim f (fun _ => 0) s) →
       ρ 1 = N.transpose.mulVec f ∧
       ρ 1 newborn = dotProduct f (N.mulVec (Pi.single newborn 1)) ∧
-      ENNReal.ofReal (ρ 1 newborn) = matrixRadius (F * N) ∧
-      ENNReal.ofReal (ρ 1 newborn) = matrixRadius (F * (1 - U)⁻¹)) ∧
-    (let P₂ : Matrix (Fin 2 ⊕ Fin 1) (Fin 2 ⊕ Fin 1) ℝ :=
-       Matrix.fromBlocks 0 0 (fun _ _ => 1) 1
-     let F₂ : Matrix (Fin 2) (Fin 2) ℝ :=
-       Matrix.diagonal (fun j => if j = 0 then 1 else 2)
-     ∃ (q₂ : Matrix (Fin 2 ⊕ Fin 1) (Fin 2 ⊕ Fin 1) (Measure ℝ))
-       (μ₂ : Fin 2 → Measure (RewardPath 2 1)),
-       IsRewardProcess P₂ q₂ μ₂ ∧
-       (∀ i j, rewardMoments q₂ 1 i (Sum.inl j) = ∑ a, F₂ a j) ∧
-       lifetimeMoments μ₂ 1 0 = 1 ∧ matrixRadius F₂ = 2 ∧
-       ENNReal.ofReal (lifetimeMoments μ₂ 1 0) ≠ matrixRadius F₂) ∧
-    (let P₁ : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ :=
-       Matrix.fromBlocks 0 0 (fun _ _ => 1) 1
-     let F₁ : Matrix (Fin 1) (Fin 1) ℝ := 1
-     ∃ (q₁ : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) (Measure ℝ))
-       (μ₁ : Fin 1 → Measure (RewardPath 1 1)),
-       IsRewardProcess P₁ q₁ μ₁ ∧
-       (∀ i j, rewardMoments q₁ 1 i (Sum.inl j) = 2) ∧
-       lifetimeMoments μ₁ 1 0 = 2 ∧ matrixRadius F₁ = 1 ∧
-       ENNReal.ofReal (lifetimeMoments μ₁ 1 0) ≠ matrixRadius F₁)
+      ρ 1 newborn = MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 F (1 - U)
 
 end WantedExt.Biology.LifetimeReproductiveOutputWanted
