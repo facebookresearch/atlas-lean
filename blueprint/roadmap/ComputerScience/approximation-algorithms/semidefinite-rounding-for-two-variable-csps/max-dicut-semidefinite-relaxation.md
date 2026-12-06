@@ -6,9 +6,7 @@ $$
 \beta_{GW} = \min_{0 \le \theta < \arccos(-1/3)} \frac{2}{\pi}\,\frac{2\pi - 3\theta}{1 + 3\cos\theta} > 0.79607 .
 $$
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [The Goemans–Williamson constant](../goemans-williamson-max-cut-algorithm/gw-constant.md)
 
