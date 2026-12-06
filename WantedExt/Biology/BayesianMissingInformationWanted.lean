@@ -36,19 +36,21 @@ noncomputable def missingInformation {A S : Type*} [Fintype A] [Fintype S]
   ∑ a, ∑ s, (crossEntropy (Θ a s) (Φ a s) - ENNReal.ofReal (shannonEntropy (Θ a s)))
 
 /-- For a measure `μ` on `Ω`, a random kernel `ω ↦ Θ(ω)` and a model `Φ`, the integral
-`∫ I_M(Θ(ω)‖Φ) dμ(ω) ∈ [0, ∞]`. For a probability law `μ` it is the expected missing
-information; Little and Sommer (2013, Theorem 1) use it for the posterior law of `Θ` given the
-data, `E_{Θ|d}[I_M(Θ‖Φ)]`. -/
+`∫ I_M(Θ(ω)‖Φ) dμ(ω) ∈ [0, ∞]` (the lower integral when the integrand is not measurable). For a
+probability law `μ` it is the expected missing information; Little and Sommer (2013, Theorem 1)
+use it for the posterior law of `Θ` given the data, `E_{Θ|d}[I_M(Θ‖Φ)]`. -/
 noncomputable def expectedMissingInformation {Ω A S : Type*} [MeasurableSpace Ω]
     [Fintype A] [Fintype S] (μ : Measure Ω) (Θ : Ω → A → S → PMF S)
     (Φ : A → S → PMF S) : ℝ≥0∞ :=
   ∫⁻ ω, missingInformation (Θ ω) Φ ∂μ
 
 /-- For a measure `μ` on `Ω`, a random kernel `Θ`, an action `a` and a state `s`, the measure
-`B ↦ ∫ Θ(ω)_{as·}(B) dμ(ω)` on `S` when `ω ↦ Θ(ω)_{as·}` is measurable, and the zero measure
-otherwise. For the posterior it is the posterior predictive law of the next state, whose
-singleton values `p(s' | a, s, d) = E[Θ_{ass'} | d]` Little and Sommer (2013, Section 2.3,
-Eq. 5) give as the Bayesian estimate. -/
+`B ↦ ∫ Θ(ω)_{as·}(B) dμ(ω)` on `S` when `ω ↦ Θ(ω)_{as·}` is measurable, or more generally agrees
+`μ`-almost everywhere with a measurable map; otherwise the zero measure if `μ = 0`, and, if
+`μ ≠ 0`, a fixed measure on `S` that the definition leaves unspecified. For the posterior it is
+the posterior predictive law of the next state, whose singleton values, for measurable rows and
+singletons as in the theorem, are `p(s' | a, s, d) = E[Θ_{ass'} | d]`, which Little and Sommer
+(2013, Section 2.3, Eq. 5) give as the Bayesian estimate. -/
 noncomputable def predictiveNextState {Ω A S : Type*} [MeasurableSpace Ω]
     [MeasurableSpace S] (μ : Measure Ω) (Θ : Ω → A → S → PMF S)
     (a : A) (s : S) : Measure S :=
