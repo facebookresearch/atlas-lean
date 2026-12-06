@@ -22,4 +22,4 @@ The double integral in the denominator is strictly positive for every $F \in \ma
 ## Sources
 
 - H. Risken, *The Fokker-Planck Equation: Methods of Solution and Applications*, 2nd ed., Springer (1989; 2nd printing 1996), Ch. 11, §11.2 (steady current in a tilted periodic potential). <https://doi.org/10.1007/978-3-642-61544-3>
-- P. Reimann, "Brownian motors: noisy transport far from equilibrium", *Physics Reports* 361(2–4) (2002), 57–265, Sec. 2.1 (Stratonovich tilted-potential formula). <https://doi.org/10.1016/S0370-1573(01)00081-3>
+- P. Reimann, "Brownian motors: noisy transport far from equilibrium", *Physics Reports* 361(2–4) (2002), 57–265, Sec. 2.5, Eqs. (2.36)–(2.38) (Stratonovich tilted-potential formula). <https://doi.org/10.1016/S0370-1573(01)00081-3>
