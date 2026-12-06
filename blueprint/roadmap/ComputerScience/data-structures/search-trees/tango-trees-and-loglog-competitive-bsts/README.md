@@ -1,5 +1,11 @@
 # Tango Trees and O(log log n)-Competitive BSTs
 
+- [Rooted Tree](rooted-tree.md)
+- [Is Search Tree](is-search-tree.md)
+- [Rotates](rotates.md)
+- [Primitive](primitive.md)
+- [Serves](serves.md)
+- [Specification](specification.md)
 - [Search trees on trees](search-trees-on-trees.md)
 - [Preferred children and preferred paths](preferred-paths.md)
 - [Preferred-child changes are counted by the interleave bound](preferred-child-changes-equal-interleave.md)
