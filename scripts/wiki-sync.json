@@ -139512,6 +139512,8 @@
 "Metric.setBorsukNumber_le_iff": "55c91be32cd719f9",
 "Metric.setBorsukNumber_le_of_cover": "5ffe9d68963e491f",
 "Metric.twoDistanceBorsukNumber": "f447937a22b4f83b",
+"MetricEmbedding.distortionAndDimensionReduction": "22f7d8dc0bd3324e",
+"MetricEmbedding.distortionAtMost": "a8086bb6d4cb2049",
 "MissionLedger.AdmissibleStageMasses": "9d38787d4b82f281",
 "MissionLedger.PrefixFeasible": "a867c9d50901da5c",
 "MissionLedger.PrefixFeasible.lo_le_stock": "c41b03c1f1c34890",
