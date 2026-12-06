@@ -95,28 +95,31 @@ private theorem prod_dvd_eq_radical (n : ℕ) (hn : 1 ≤ n) :
     have hle : p ≤ n := Nat.le_of_dvd (by omega) hdvd
     exact ⟨by omega, hp, hdvd⟩
 
-/-- **Factorization of a Bernoulli polynomial denominator.** For $n \ge 2$ the denominator
-of $B_{n-1}(x)$ is the coprime part $\mathbb{D}_n^\perp$ times the radical of $n$. -/
-public theorem denom_bernoulli_eq_coprime_mul_radical (n : ℕ) (hn : 2 ≤ n) :
-    polynomialDenominator (Polynomial.bernoulli (n - 1)) =
-      bernoulliDiffDenominatorCoprimePart n * radical n := by
-  have hm : 1 ≤ n - 1 := by omega
-  have h1 : n - 1 + 1 = n := by omega
-  have h2 : n - 1 + 2 = n + 1 := by omega
-  rw [polynomialDenominator_eq_lcm_support, kellner_sondow_bernoulli_denom _ hm, h1, h2,
-    ← bernoulliDiffDenominatorCoprimePart_eq_prod, mul_assoc, prod_dvd_merge,
-    prod_dvd_eq_radical n (by omega)]
-
-/-- **Coprimality of the coprime part.** For every natural number $n$, the product
-$\mathbb{D}_n^\perp$ is coprime to $n$. -/
-public theorem coprime_coprimePart (n : ℕ) :
-    Nat.Coprime (bernoulliDiffDenominatorCoprimePart n) n := by
-  exact Nat.coprime_of_dvd fun _ hp hpd =>
-    ((prime_dvd_bernoulliDiffDenominatorCoprimePart_iff hp).mp hpd).1
-
 private theorem bernoulli_coprimePart_one : bernoulliDiffDenominatorCoprimePart 1 = 1 := by
   have h := congrArg (fun xs : List ℕ => xs.headD 0) bernoulliDiffDenominatorCoprimePart_small
   simpa only [List.headD_cons] using h
+
+/-- **Factorization of a Bernoulli polynomial denominator.** For $n \ge 1$, the denominator
+of $B_{n-1}(x)$ is the coprime part $\mathbb{D}_n^\perp$ times the radical of $n$.
+See Kellner (2024), Section 2, equation (14), including $\mathfrak{D}_0 = 1$. -/
+public theorem denom_bernoulli_eq_coprime_mul_radical (n : ℕ) (hn : 1 ≤ n) :
+    polynomialDenominator (Polynomial.bernoulli (n - 1)) =
+      bernoulliDiffDenominatorCoprimePart n * radical n := by
+  obtain rfl | hn₂ := eq_or_lt_of_le hn
+  · rw [bernoulli_coprimePart_one, radical_one, mul_one, polynomialDenominator_bernoulli_zero]
+  · have hm : 1 ≤ n - 1 := by omega
+    have h1 : n - 1 + 1 = n := by omega
+    have h2 : n - 1 + 2 = n + 1 := by omega
+    rw [polynomialDenominator_eq_lcm_support, kellner_sondow_bernoulli_denom _ hm, h1, h2,
+      ← bernoulliDiffDenominatorCoprimePart_eq_prod, mul_assoc, prod_dvd_merge,
+      prod_dvd_eq_radical n hn]
+
+/-- **Coprimality of the coprime part.** For every natural number $n$, the product
+$\mathbb{D}_n^\perp$ is coprime to $n$. -/
+public theorem coprime_bernoulliDiffDenominatorCoprimePart_self (n : ℕ) :
+    Nat.Coprime (bernoulliDiffDenominatorCoprimePart n) n := by
+  exact Nat.coprime_of_dvd fun _ hp hpd =>
+    ((prime_dvd_bernoulliDiffDenominatorCoprimePart_iff hp).mp hpd).1
 
 /-- **Integrality of the derivative of a Bernoulli polynomial.** Let $n \ge 1$, let $B_m(x)$
 denote the $m$-th Bernoulli polynomial, write $s_p(n)$ for the sum of the base-$p$ digits of $n$,
@@ -143,8 +146,7 @@ public theorem bernoulli_derivative_integral_iff (n : ℕ) (hn : 1 ≤ n) :
       rw [h0, polynomialDenominator_bernoulli_zero,
         UniqueFactorizationMonoid.radical_one]
     refine ⟨iff_of_true hleft hD1, iff_of_true hD1 hD0, fun _ => Nat.prime_two⟩
-  · have hn2 : 2 ≤ n := by omega
-    have hfact := denom_bernoulli_eq_coprime_mul_radical n hn2
+  · have hfact := denom_bernoulli_eq_coprime_mul_radical n hn
     have hmem_iff : (n ∈ bernoulliIntegralDerivativeIndices 1 ↔
         polynomialDenominator (Polynomial.bernoulli (n - 1)) ∣ n) := by
       have h := succ_mem_bernoulliIntegralDerivativeIndices_one_iff (n - 1)
@@ -157,7 +159,7 @@ public theorem bernoulli_derivative_integral_iff (n : ℕ) (hn : 1 ≤ n) :
         rw [hfact] at hdvd
         have hdiv : bernoulliDiffDenominatorCoprimePart n ∣ n :=
           dvd_trans (Nat.dvd_mul_right _ _) hdvd
-        exact (coprime_coprimePart n).eq_one_of_dvd hdiv
+        exact (coprime_bernoulliDiffDenominatorCoprimePart_self n).eq_one_of_dvd hdiv
       · intro h1
         rw [hfact, h1, one_mul]
         exact UniqueFactorizationMonoid.radical_dvd_self
@@ -213,13 +215,6 @@ private theorem iterate_derivative_bernoulli (n k : ℕ) :
       derivative_bernoulli, ← mul_assoc, ← Nat.cast_mul, Nat.descFactorial_succ,
       mul_comm (n - k), Nat.sub_sub]
 
-private theorem denom_bernoulli_eq_coprime_mul_radical_of_pos (m : ℕ) (hm : 1 ≤ m) :
-    polynomialDenominator (Polynomial.bernoulli (m - 1)) =
-      bernoulliDiffDenominatorCoprimePart m * radical m := by
-  obtain rfl | hm₂ := eq_or_lt_of_le hm
-  · rw [bernoulli_coprimePart_one, radical_one, mul_one, polynomialDenominator_bernoulli_zero]
-  · exact denom_bernoulli_eq_coprime_mul_radical m hm₂
-
 private theorem bernoulli_coprimePart_div_gcd_eq_prod (m n a c : ℕ) (hmn : m ≤ n)
     (hac : a = m * c) (hc : c ≠ 0) :
     bernoulliDiffDenominatorCoprimePart m /
@@ -253,7 +248,7 @@ private theorem gcd_coprimePart_mul_radical (m c : ℕ) :
   let A := bernoulliDiffDenominatorCoprimePart m
   obtain ⟨q, hq⟩ := (radical_dvd_self (a := m))
   have hqDvd : q ∣ m := ⟨radical m, hq.trans (mul_comm _ _)⟩
-  have hqCop := ((coprime_coprimePart m).coprime_dvd_right hqDvd).symm
+  have hqCop := ((coprime_bernoulliDiffDenominatorCoprimePart_self m).coprime_dvd_right hqDvd).symm
   have hmul : m * c = (c * q) * radical m := by
     calc
       m * c = (radical m * q) * c := congrArg (· * c) hq
@@ -305,12 +300,11 @@ public theorem bernoulli_higher_derivative_denominator (k n : ℕ) (hk : 1 ≤ k
     rw [iterate_derivative_bernoulli, Nat.descFactorial_eq_zero_iff_lt.mpr h, Nat.cast_zero,
       zero_mul, polynomialDenominator_eq_one_iff]
     simp
-  have hquot (hkn : k ≤ n) :
+  have hquot :
       polynomialDenominator (derivative^[k] (Polynomial.bernoulli n)) =
         polynomialDenominator (Polynomial.bernoulli (n - k)) /
           Nat.gcd (polynomialDenominator (Polynomial.bernoulli (n - k))) (n.descFactorial k) := by
-    rw [iterate_derivative_bernoulli, polynomialDenominator_natCast_mul _ _
-      (Nat.descFactorial_pos.mpr hkn)]
+    rw [iterate_derivative_bernoulli, polynomialDenominator_natCast_mul]
   have hfac (hkn : k ≤ n) :
       n.descFactorial k = (n - k + 1) * n.descFactorial (k - 1) := by
     calc
@@ -320,9 +314,9 @@ public theorem bernoulli_higher_derivative_denominator (k n : ℕ) (hk : 1 ≤ k
       polynomialDenominator (derivative^[k] (Polynomial.bernoulli n)) =
         bernoulliDiffDenominatorCoprimePart (n - k + 1) /
           Nat.gcd (bernoulliDiffDenominatorCoprimePart (n - k + 1)) (n.descFactorial (k - 1)) := by
-    have hD := denom_bernoulli_eq_coprime_mul_radical_of_pos (n - k + 1) (by omega)
+    have hD := denom_bernoulli_eq_coprime_mul_radical (n - k + 1) (by omega)
     rw [Nat.add_sub_cancel] at hD
-    rw [hquot hkn, hfac hkn, hD, gcd_coprimePart_mul_radical]
+    rw [hquot, hfac hkn, hD, gcd_coprimePart_mul_radical]
     rw [mul_comm _ (radical (n - k + 1)),
       mul_comm (Nat.gcd _ _) (radical (n - k + 1)),
       Nat.mul_div_mul_left _ _ (Nat.radical_pos _)]
@@ -333,7 +327,7 @@ public theorem bernoulli_higher_derivative_denominator (k n : ℕ) (hk : 1 ≤ k
     rw [hcop hkn]
     exact bernoulli_coprimePart_div_gcd_eq_prod _ _ _ _ (by omega) (hfac hkn)
       (Nat.descFactorial_pos.mpr (by omega)).ne'
-  refine ⟨fun hkn => ⟨hquot hkn, hcop hkn, hprod hkn⟩, hzero, ?_, ?_⟩
+  refine ⟨fun hkn => ⟨hquot, hcop hkn, hprod hkn⟩, hzero, ?_, ?_⟩
   · intro p hp hpk
     by_cases hkn : k ≤ n
     · rw [hprod hkn, hp.prime.dvd_finsetProd_iff]
@@ -349,7 +343,7 @@ public theorem bernoulli_higher_derivative_denominator (k n : ℕ) (hk : 1 ≤ k
       Nat.div_one, Nat.sub_add_cancel hn] at hfirst
     refine ⟨hfirst.trans ?_, hfirst⟩
     exact (Nat.div_eq_of_eq_mul_left (Nat.radical_pos n)
-      (denom_bernoulli_eq_coprime_mul_radical_of_pos n hn)).symm
+      (denom_bernoulli_eq_coprime_mul_radical n hn)).symm
 
 end
 
