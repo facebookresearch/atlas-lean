@@ -10,18 +10,14 @@ $$
 
 is a bijection from $I(\alpha_1) \times \cdots \times I(\alpha_n)$ onto $I(\beta_1) \times \cdots \times I(\beta_n)$. The group $nV$ consists of all homeomorphisms $f\colon C^n \to C^n$ for which there is a partition of $C^n$ into finitely many dyadic boxes such that $f$ acts on each box of the partition as a prefix replacement.
 
-## Depends on
-
-- [Group](../../../group-basics/group.md)
-- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The images of the boxes of such a partition again partition $C^n$, so an element of $nV$ is described by a pair of numbered box partitions, which makes products, inverses and equality effectively computable; hence $nV$ has solvable word problem. The groups $nV$ are simple, as Brin proved, and finitely presented, by presentations of Brin for $2V$ and of Hennig and Matucci for all $n$ (as recalled in the introduction of Belk and Bleak); and $mV$ embeds in $nV$ for $m \le n$.
+
+Statement prerequisites:
+
+- [Group](../../../group-basics/group.md)
+- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 
 ## Sources
 
