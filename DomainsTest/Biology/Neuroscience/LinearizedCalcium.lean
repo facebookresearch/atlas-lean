@@ -18,9 +18,9 @@ open MetaMathlibExt Domains.Biology.Neuroscience.LinearizedCalcium
 
 /-- The constant `C ≡ b / a` with initial data `g ≡ b / a` solves the model for every admissible
 order and coefficients. -/
-theorem constant_isSolution {u D a b : ℝ} (hu : 0 < u) (hu1 : u ≤ 1) (hD : 0 < D) (ha : 0 < a)
-    (hb : 0 ≤ b) :
-    linearizedCalciumModel u D a b (fun _ => b / a) (fun _ _ => b / a) := by
+theorem isLinearizedCalciumSolution_const {u D a b : ℝ} (hu : 0 < u) (hu1 : u ≤ 1) (hD : 0 < D)
+    (ha : 0 < a) (hb : 0 ≤ b) :
+    IsLinearizedCalciumSolution u D a b (fun _ => b / a) (fun _ _ => b / a) := by
   refine ⟨hu, hu1, hD, ha, hb, fun _ => continuousOn_const, fun _ => rfl,
     fun x t ht => ⟨differentiableAt_const _, by simp, ?_⟩⟩
   have hv : D * deriv (deriv (fun _ : ℝ => b / a)) x - a * (b / a) + b = 0 := by
