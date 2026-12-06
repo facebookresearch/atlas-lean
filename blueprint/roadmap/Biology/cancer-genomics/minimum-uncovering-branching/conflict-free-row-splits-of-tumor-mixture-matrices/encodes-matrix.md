@@ -1,3 +1,5 @@
-# Encodes Matrix
+# Matrix encoding
 
-Row-major binary entries starting at `base`.
+The binary matrix `M` with `m` rows and `n` columns is stored row by
+row from cell `base`: entry `(i, j)` is at cell `base + i n + j`, as `1` for `true` and `0` for
+`false`.

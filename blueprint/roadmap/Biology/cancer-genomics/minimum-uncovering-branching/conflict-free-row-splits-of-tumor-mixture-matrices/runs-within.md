@@ -1,3 +1,5 @@
-# Runs Within
+# Bounded run
 
-A bounded run must actually halt and satisfy the required output relation.
+Started at instruction `0` with memory `input`, the program `code` halts
+after at most `bound` executed instructions, the final `halt` included, and its final memory
+satisfies `post`.
