@@ -10,8 +10,6 @@ $$
 \|A_\ell S_\ell^\nu\|_2 \le \eta(\nu) \|A_\ell\|_2
 $$
 
-(for example, damped Jacobi and symmetric Gauss–Seidel satisfy $\eta(\nu) = C / \nu$ or $C / (2\nu + 1)$).
-
 2. (**Approximation property**) The coarse-grid correction satisfies the approximation property if there exists a constant $C_A > 0$ independent of $\ell$ such that for all $\ell \ge 1$,
 
 $$

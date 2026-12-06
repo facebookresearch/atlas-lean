@@ -1,6 +1,6 @@
 # Spectral equivalence of SPD operators and preconditioned condition number
 
-If a symmetric positive-definite preconditioner $B$ is spectrally equivalent to an SPD matrix $A$ with constants $c_1, c_2$, then the preconditioned operator $B^{-1} A$ has condition number at most $c_2 / c_1$, making PCG convergence rate independent of mesh size.
+If a symmetric positive-definite preconditioner $B$ is spectrally equivalent to an SPD matrix $A$ with constants $c_1, c_2$, then the preconditioned operator $B^{-1} A$ has condition number at most $c_2 / c_1$; for a family of discretizations, the PCG bound is mesh independent if $c_2 / c_1$ stays bounded independently of the mesh.
 
 Let $A, B \in \mathbb{R}^{n \times n}$ be symmetric positive definite. Suppose $A$ and $B$ are spectrally equivalent with constants $0 < c_1 \le c_2$, meaning
 
