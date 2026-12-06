@@ -1,6 +1,6 @@
 # Feigenbaum's renormalization fixed point and its hyperbolicity
 
-The period-doubling renormalization operator $\mathcal{R}f(x) = -\alpha\, f(f(-x / \alpha))$ on even analytic unimodal maps with a quadratic critical point has a hyperbolic fixed point $g$ with a single unstable eigenvalue $\delta \approx 4.6692016$.
+The period-doubling renormalization operator $\mathcal{R}f(x) = -\alpha\, f(f(-x / \alpha))$ on even analytic unimodal maps with a quadratic critical point has a hyperbolic fixed point $g$ with a one-dimensional unstable manifold and a codimension-one stable manifold.
 
 ## Statement
 
@@ -10,10 +10,7 @@ $$
 (\mathcal{R}f)(x) = -\alpha(f)\, f\!\left(f\!\left(-\frac{x}{\alpha(f)}\right)\right), \qquad \alpha(f) = -\frac{1}{f(1)} > 0,
 $$
 
-on the domain of maps for which $f(1) < 0$, $f(f(1)) > -f(1)$, and $f$ maps $[-|f(1)|, |f(1)|]$ so that $\mathcal{R}f$ is again unimodal on $[-1, 1]$. Then:
-
-1. (**Existence of the Feigenbaum–Cvitanović fixed point.**) There exists an even analytic function $g$ on a complex neighborhood of $[-1, 1]$ satisfying $\mathcal{R}g = g$ with $g(0) = 1$, $g''(0) < 0$, and scaling constant $\alpha = -1/g(1) = 2.502907875\dots$.
-2. (**Hyperbolicity with codimension-one stable manifold.**) On an appropriate Banach space of even analytic functions on a complex domain containing $[-1, 1]$, the Fréchet derivative $D\mathcal{R}(g)$ is compact and has a simple real eigenvalue $\delta = 4.669201609\dots > 1$, while the remainder of its spectrum lies strictly inside the open unit disk $\{z \in \mathbb{C} : |z| < 1\}$.
+on the domain of maps for which $f(1) < 0$, $f(f(1)) > -f(1)$, and $f$ maps $[-|f(1)|, |f(1)|]$ so that $\mathcal{R}f$ is again unimodal on $[-1, 1]$. Then $\mathcal{R}$ has a fixed point $g$, an even analytic function on a complex neighborhood of $[-1, 1]$ with $g(0) = 1$ and $g''(0) < 0$, and on an appropriate Banach space of analytic maps $g$ is a hyperbolic fixed point of $\mathcal{R}$ whose unstable manifold is one-dimensional and whose stable manifold has codimension one.
 
 ## Expansion
 
@@ -34,7 +31,5 @@ This frontier umbrella result splits into the following modular analytic and dyn
 
 ## Sources
 
-- O. E. Lanford III, ["A computer-assisted proof of the Feigenbaum conjectures"](https://doi.org/10.1090/S0273-0979-1982-15008-X), *Bulletin of the American Mathematical Society* 6 (1982), no. 3, 427–434, for items 1 and 2 (computer-assisted).
-- J.-P. Eckmann and P. Wittwer, ["A complete proof of the Feigenbaum conjectures"](https://doi.org/10.1007/BF01013368), *Journal of Statistical Physics* 46 (1987), 455–475, for items 1 and 2.
-- M. Lyubich, ["Feigenbaum–Coullet–Tresser universality and Milnor's hairiness conjecture"](https://doi.org/10.2307/120968), *Annals of Mathematics* 149 (1999), no. 2, 319–420, §1.2, Hyperbolicity Theorem (item 2), in the numbering of arXiv:math/9903201v1.
+- M. Lyubich, ["Feigenbaum–Coullet–Tresser universality and Milnor's hairiness conjecture"](https://doi.org/10.2307/120968), *Annals of Mathematics* 149 (1999), no. 2, 319–420, §1.2, Hyperbolicity Theorem, in the numbering of arXiv:math/9903201v1.
 - W. de Melo and S. van Strien, [*One-Dimensional Dynamics*](https://doi.org/10.1007/978-3-642-78043-1), Springer, 1993, Chapter VI (renormalization and Feigenbaum universality).
