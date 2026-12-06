@@ -86,22 +86,24 @@ configured merge driver it would reach (see merge_run), so a runner's configurat
 needs git 2.43 or later (see GIT_MINIMUM).
 
 A batch's pull request may also trail main, its head a chain of merges of main made by hand: each such trailing merge
-has two parents, the first the batch, a refresh of it or the trailing merge before, the second a commit of main's
-first-parent history that descends from the one the first parent stands on; the first line of its message is `Merge
-main at M12 into the graph-sync batch B12`, the first 12 digits of that second parent and of the batch (trail_subject),
-a label the parents must bear out, and its message carries the batch's trailers, byte for byte (batch_claim), so that
-the batch still ends at its own `Graph-sync-through:` commit. A batch merged through such a chain counts as merged, as
-through a refresh, once each trailing merge is re-checked from git alone (check_trail): every file `git merge-tree`
-merges cleanly from its two parents is the merge's, byte for byte, and each file it cannot merge is a folder page under
+has two parents, the first the batch or the trailing merge before, never a refresh, the second a commit of main's
+first-parent history after the one the first parent stands on; the first line of its message is `Merge main at M12
+into the graph-sync batch B12`, the first 12 digits of that second parent and of the batch (trail_subject), a label the
+parents must bear out, and its message carries the batch's trailers, byte for byte (batch_claim), so that the batch
+still ends at its own `Graph-sync-through:` commit. A batch merged through such a chain counts as merged, as through a
+refresh, once each trailing merge is re-checked from git alone (check_trail): every file `git merge-tree` merges
+cleanly from its two parents is the merge's, byte for byte, and each file it cannot merge is a folder page under
 blueprint/roadmap/, a links file under blueprint/links/, scripts/taxonomy.json or scripts/wiki-sync.json, resolved as
-the exact union of the two parents' files: the key-union of their JSON, with no key whose values differ; the set of
-their rows, with no article id whose rows differ between them; the set of their non-blank lines (union_problem). base,
-make and verify stop on a merged head whose message's first line is a trailing merge's but that fails these checks, as
-on a refresh's claim, and on one whose message carries a batch trailer, a `Graph-sync-` key in its trailer block, but
-that is neither a batch, a refresh of one nor a trailing merge of either, unless scripts/graph-batch-resolved.txt names
-its merge (see trail_claim, trail_links, merged_batch). Every read of main's batches takes a pull request's head as the
-second parent of the merge that landed it: a batch's pull request lands with a merge commit, as the merge queue lands
-it, never squashed or rebased, which no read of main's batches would see.
+the exact three-way merge of the two parents' files from their merge base (merge_problem): the JSON key by key,
+recursively through objects, a value one side changes taken from it; the rows by article id and a folder page's
+entries, its non-blank lines, as the merge base's with what either side adds and without what either removes. A key or
+an article id that the two sides change differently, or that one removes while the other changes it, is a conflict no
+trailing merge resolves. base, make and verify stop on a merged head whose message's first line is a trailing merge's
+but that fails these checks, as on a refresh's claim, and on one whose message carries a batch trailer, a `Graph-sync-`
+key in its trailer block, but that is neither a batch, a refresh of one nor a trailing merge of one, unless
+scripts/graph-batch-resolved.txt names its merge (see trail_claim, trail_links, merged_batch). Every read of main's
+batches takes a pull request's head as the second parent of the merge that landed it: a batch's pull request lands with
+a merge commit, as the merge queue lands it, never squashed or rebased, which no read of main's batches would see.
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
@@ -209,8 +211,8 @@ TRAIL_SUBJECT = "Merge main at "
 # A trailing merge's whole first line, as trail_subject writes it: what makes a merged head a trailing merge's claim
 # (merged_batch).
 TRAIL_ENVELOPE = re.compile(rf"{re.escape(TRAIL_SUBJECT)}[0-9a-f]{{12}} into the graph-sync batch [0-9a-f]{{12}}")
-# The files a trailing merge may resolve when git cannot merge them, each as the union of its two parents' files
-# (check_trail): folder pages, links files, the taxonomy and the docstring baseline.
+# The files a trailing merge may resolve when git cannot merge them, each as the three-way merge of its two parents'
+# files (check_trail): folder pages, links files, the taxonomy and the docstring baseline.
 TRAIL_PATHS = re.compile(r"blueprint/roadmap/(?:[^/]+/)*README\.md|blueprint/links/[^/]+\.jsonl|"
                          rf"{re.escape(TAXONOMY_PATH)}|{re.escape(DIGESTS_PATH)}")
 REPOSITORY = "facebookresearch/atlas-lean"
@@ -526,20 +528,19 @@ def trail_claim(commit: str) -> str | None:
 def batch_claim(commit: str) -> list[str]:
     """The lines of *commit*'s trailer block, as git reads one (trailer_block), whose key starts as a batch's do,
     `Graph-sync-` in any case (TRAILER_FAMILY), each as stored: a message that carries any claims a batch, which a
-    merged head may only be as a batch, a refresh of one or a trailing merge of either (merged_batch); none otherwise.
+    merged head may only be as a batch, a refresh of one or a trailing merge of one (merged_batch); none otherwise.
     A trailing merge carries the batch's, byte for byte (check_trail)."""
     return [line for line in trailer_block(commit_message(commit)) if line.lower().startswith(TRAILER_FAMILY)]
 
 
-def trail_links(commit: str, head: str) -> tuple[str, str, str, list[tuple[str, str]], list[tuple[str, str]]] | None:
-    """(the batch, its base, the commit it was made on, its refreshes (refresh_links), and each trailing merge, the
-    oldest first, with the commit of main it merges) when *commit* is a trailing merge of a batch for the `main` whose
-    tip is *head*: a merge commit whose first line is a trailing merge's (trail_claim), whose first parent is the batch
-    (batch_of), a refresh of it (refresh_links) or a trailing merge of either, and whose second is a commit of *head*'s
-    first-parent history (mainline) that descends from the one the first parent stands on, the batch's
-    `Graph-sync-through:` commit, the commit of main its last refresh merges or the one the trailing merge before
-    merges, with the subject that names it and the batch (trail_subject); None otherwise. The trees and the messages
-    are check_trail's to compare, and the refreshes' check_refresh's."""
+def trail_links(commit: str, head: str) -> tuple[str, str, str, list[tuple[str, str]]] | None:
+    """(the batch, its base, the commit it was made on, and each trailing merge, the oldest first, with the commit of
+    main it merges) when *commit* is a trailing merge of a batch for the `main` whose tip is *head*: a merge commit of
+    two parents whose first line is a trailing merge's (trail_claim), whose first parent is the batch (batch_of) or a
+    trailing merge of it, never a refresh, and whose second is a commit of *head*'s first-parent history (mainline)
+    after the one the first parent stands on, the batch's `Graph-sync-through:` commit or the one the trailing merge
+    before merges, with the subject that names it and the batch (trail_subject); None otherwise. The trees and the
+    messages are check_trail's to compare."""
     chain: list[tuple[str, str, str]] = []
     at = commit
     while (subject := trail_claim(at)) is not None:
@@ -548,20 +549,15 @@ def trail_links(commit: str, head: str) -> tuple[str, str, str, list[tuple[str, 
             break
         chain.append((at, parents[1], subject))
         at = parents[0]
-    if not chain:
+    if not chain or (found := batch_of(at, head)) is None:
         return None
-    if found := batch_of(at, head):
-        batch, refreshes, start = at, [], found[1]
-    elif refreshed := refresh_links(at, head):
-        batch, *found, refreshes = refreshed
-        start = refreshes[-1][1]
-    else:
-        return None
+    start = found[1]
     for link, onto, subject in reversed(chain):
-        if subject != trail_subject(batch, onto) or onto not in mainline(head) or not is_ancestor(start, onto):
+        if (subject != trail_subject(at, onto) or onto not in mainline(head) or onto == start
+                or not is_ancestor(start, onto)):
             return None
         start = onto
-    return batch, *found, refreshes, [(link, onto) for link, onto, _ in reversed(chain)]
+    return at, *found, [(link, onto) for link, onto, _ in reversed(chain)]
 
 
 @functools.cache
@@ -647,30 +643,29 @@ def merged_batch(commit: str, head: str, strict: bool = True,
                  checked: str | None = None) -> tuple[str, str, str] | None:
     """(the batch, its base, the commit it brought the graph up to) when *commit*, the head of a merged pull request, is
     a batch (batch_of), a refresh of one whose trees are exactly what refresh writes (refresh_links, check_refresh),
-    which merges the batch as it is, or a trailing merge of either that, with each trailing merge below it, merges main
-    as git merges it, the files git cannot merge resolved as the union of the two sides (trail_links, check_trail);
-    None when it is none of them and its first line is not a refresh's (refresh_claim) or a trailing merge's
-    (trail_claim) and its message carries no batch trailer (batch_claim), as for an ordinary pull request. BatchError,
-    naming the merge, for a merged head whose first line is a refresh's but which is no refresh of a batch of main, or
-    a trailing merge's but which is no trailing merge of one, or whose message carries a batch trailer but which is
-    none of the three, or whose re-check fails, its message included: no batch can then tell where the last one ended,
-    so base, make and verify stop (they fail closed). None for it instead when its merge is listed as resolved
-    (resolved_merges) in the list of *checked*, the main being checked (*head* by default), whatever part of its
-    history *head* is, or when not *strict*, for a caller that only counts batches (merged_batches)."""
+    which merges the batch as it is, or a trailing merge of a batch that, with each trailing merge below it, merges
+    main as git merges it, each file git cannot merge resolved as the three-way merge of its two sides from their merge
+    base (trail_links, check_trail); None when it is none of them and its first line is not a refresh's
+    (refresh_claim) or a trailing merge's (trail_claim) and its message carries no batch trailer (batch_claim), as for
+    an ordinary pull request. BatchError, naming the merge, for a merged head whose first line is a refresh's but which
+    is no refresh of a batch of main, or a trailing merge's but which is no trailing merge of one, or whose message
+    carries a batch trailer but which is none of the three, or whose re-check fails, its message included: no batch
+    can then tell where the last one ended, so base, make and verify stop (they fail closed). None for it instead when
+    its merge is listed as resolved (resolved_merges) in the list of *checked*, the main being checked (*head* by
+    default), whatever part of its history *head* is, or when not *strict*, for a caller that only counts batches
+    (merged_batches)."""
     if found := batch_of(commit, head):
         return commit, *found
     claim = "a refresh's"
     if trail_claim(commit) is not None:
         claim = "a trailing merge's"
         if (trailed := trail_links(commit, head)) is None:
-            problem = ("it is no trailing merge of a batch of main: a merge whose first parent is the batch, a refresh "
-                       "of it or a trailing merge of either, whose second is a commit of main's first-parent history "
-                       "that descends from the one the first parent stands on, with the subject that names it and the "
-                       "batch")
+            problem = ("it is no trailing merge of a batch of main: a merge whose first parent is the batch or a "
+                       "trailing merge of it, whose second is a later commit of main's first-parent history than the "
+                       "one the first parent stands on, with the subject that names it and the batch")
         else:
-            batch, base, through, refreshes, chain = trailed
-            problem = refresh_problem(batch, through, tuple(refreshes)) if refreshes else None
-            if problem is None and (problem := trail_problem(batch, tuple(chain))) is None:
+            batch, base, through, chain = trailed
+            if (problem := trail_problem(batch, tuple(chain))) is None:
                 return batch, base, through
     elif refresh_claim(commit) is None:
         if not batch_claim(commit):
@@ -679,7 +674,7 @@ def merged_batch(commit: str, head: str, strict: bool = True,
             "it carries Graph-sync trailers, but it is neither a batch of main, one commit with make's message and its "
             f"{BASE_TRAILER} and {THROUGH_TRAILER} trailers, on the commit the second names, both commits on main's "
             "first-parent history, that changes only a batch's files, nor a refresh of one, nor a trailing merge of "
-            "either")
+            "one")
     elif (refreshed := refresh_links(commit, head)) is None:
         problem = ("it is no refresh of a batch of main: a merge whose first parent is the batch or a refresh of it, "
                    "whose second is a later commit of main's first-parent history, with the subject that names both")
@@ -730,7 +725,7 @@ def batch_heads(head: str, since: str | None = None) -> list[str]:
 
 def last_batch(head: str, checked: str | None = None) -> tuple[str, str, str] | None:
     """The newest batch merged into *head*, as (its commit, its base, the commit it brought the graph up to): the head
-    of a merged pull request (batch_heads) that is a batch, a refresh of one or a trailing merge of either
+    of a merged pull request (batch_heads) that is a batch, a refresh of one or a trailing merge of one
     (merged_batch, which fails closed on a merged refresh or trailing merge that its re-check refuses). Each batch is
     made on a main that holds the one before, and a refresh or a trailing merge is a descendant of its batch, so the
     first in topological order is the newest. Before it returns the batch, every head merged after the batch's
@@ -770,7 +765,7 @@ def merged_numbers(head: str) -> frozenset[int]:
 def merged_batches(head: str, after: str | None = None) -> tuple[tuple[int, str, str, str], ...]:
     """The batches merged into *head*'s first-parent history, oldest first, each as the number of the pull request that
     merged it, its commit, its base and the commit it brought the graph up to: the heads of merged pull requests that
-    are batches, refreshes of one or trailing merges of either (merged_batch), as last_batch finds the newest. With
+    are batches, refreshes of one or trailing merges of one (merged_batch), as last_batch finds the newest. With
     *after*, only those merged after it whose range reaches past it, as its commits say (batch_range): no older refresh
     or claim is re-checked, so the cost does not grow with every batch ever refreshed. It counts batches for a
     description, and stops on no claim: that is last_batch's and verify's to do, over the heads merged after the last
@@ -2614,8 +2609,8 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
     into its first parent as git merges them, from git alone: its message carries the batch's trailers, the lines of
     its trailer block with a batch's key, byte for byte (batch_claim); every file `git merge-tree` of its two parents
     merges cleanly (merge_tree) is the merge's, byte for byte, present or absent; and each file git cannot merge is one
-    a trailing merge may resolve (TRAIL_PATHS), resolved as the exact union of the two parents' files (union_problem).
-    BatchError otherwise, naming the trailing merge and the files."""
+    a trailing merge may resolve (TRAIL_PATHS), resolved as the exact three-way merge of the two parents' files from
+    their one merge base (merge_problem). BatchError otherwise, naming the trailing merge and the files."""
     def listed(paths: list[str]) -> str:
         return ", ".join(paths[:10]) + (", …" if len(paths) > 10 else "")
 
@@ -2632,9 +2627,15 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
                                                     link).split(b"\0") if path]
         if changed := sorted(path for path in differ if path not in conflicted):
             raise BatchError(f"{link} changes {listed(changed)}, which git merges cleanly from {ours} and {onto}")
+        if not conflicted:
+            continue
+        bases = git("merge-base", "--all", ours, onto).decode().split()
+        if len(bases) != 1:
+            raise BatchError(f"{ours} and {onto}, which {link} merges, have {len(bases)} merge bases, not one")
         for path in conflicted:
-            if problem := union_problem(path, *(blob(rev, path) for rev in (ours, onto, link))):
-                raise BatchError(f"{link} does not resolve {path} as the union of {ours} and {onto}: {problem}")
+            if problem := merge_problem(path, *(blob(rev, path) for rev in (bases[0], ours, onto, link))):
+                raise BatchError(f"{link} does not resolve {path} as the three-way merge of {ours} and {onto} from "
+                                 f"{bases[0]}: {problem}")
 
 
 def canonical(value) -> str:
@@ -2643,62 +2644,111 @@ def canonical(value) -> str:
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
-def json_union(ours, theirs, at: str = "") -> tuple[object, list[str]]:
-    """The key-union of two JSON values, recursively, and the keys whose values differ, each as the path of keys that
-    reaches it, from *at*: two objects give every key of either, one both have the union of its two values; any other
-    two values must be equal (canonical)."""
-    if isinstance(ours, dict) and isinstance(theirs, dict):
-        merged, clashes = {}, []
-        for key in sorted(ours.keys() | theirs.keys()):
-            if key in ours and key in theirs:
-                merged[key], found = json_union(ours[key], theirs[key], f"{at}/{key}")
-                clashes += found
-            else:
-                merged[key] = ours[key] if key in ours else theirs[key]
-        return merged, clashes
-    if isinstance(ours, str) and isinstance(theirs, str):
-        return ours, [] if ours == theirs else [at or "/"]
-    return ours, [] if canonical(ours) == canonical(theirs) else [at or "/"]
+# What one side of a three-way merge lacks: a key, or the whole file at the merge base (merge_json).
+ABSENT = object()
 
 
-def union_problem(path: str, ours: bytes | None, theirs: bytes | None, merged: bytes | None) -> str | None:
-    """Why *merged*, the file *path* of a trailing merge that git cannot merge, is not the exact union of *ours* and
-    *theirs*, the files of its two parents, or None when it is (check_trail): for scripts/taxonomy.json and
-    scripts/wiki-sync.json, the key-union of their JSON, recursively, with no key whose values differ (json_union); for
-    a links file, the set of their rows, each a line read as JSON (canonical), with no article id whose rows differ
-    between them; for a folder page, the set of their non-blank lines."""
+def json_alike(first, second) -> bool:
+    """Whether two JSON values of a three-way merge, either ABSENT, are the same, as JSON reads them (canonical)."""
+    if first is ABSENT or second is ABSENT:
+        return first is second
+    if isinstance(first, str) and isinstance(second, str):
+        return first == second
+    return canonical(first) == canonical(second)
+
+
+def merge_json(was, ours, theirs, at: str = "") -> tuple[object, list[str]]:
+    """The three-way merge of the JSON values *ours* and *theirs* from *was*, their merge base's, key by key and
+    recursively through objects, ABSENT for a value a side lacks; and the keys it cannot merge, each as the path of keys
+    that reaches it from *at*. A value only one side changes from *was* is that side's, one both change alike stays,
+    and one the two change differently, a removal against a change included, is a conflict (json_alike)."""
+    if ours is not ABSENT and theirs is not ABSENT and all(isinstance(value, dict) for value in (was, ours, theirs)
+                                                           if value is not ABSENT):
+        base = {} if was is ABSENT else was
+        merged, conflicts = {}, []
+        for key in [*ours, *(key for key in theirs if key not in ours),
+                    *(key for key in base if key not in ours and key not in theirs)]:
+            value, found = merge_json(base.get(key, ABSENT), ours.get(key, ABSENT), theirs.get(key, ABSENT),
+                                      f"{at}/{key}")
+            conflicts += found
+            if value is not ABSENT:
+                merged[key] = value
+        return merged, conflicts
+    if json_alike(ours, theirs) or json_alike(theirs, was):
+        return ours, []
+    if json_alike(ours, was):
+        return theirs, []
+    return ours, [at or "/"]
+
+
+def rows_by_id(text: str) -> dict[str, frozenset[str]]:
+    """The rows of the links file *text*, each a non-blank line read as JSON and written canonically, by article id, or
+    by the row itself for a row without one."""
+    rows: dict[str, set[str]] = {}
+    for line in text.split("\n"):
+        if line.strip(GIT_SPACE):
+            row = DISTINCT_JSON.decode(line)
+            written = canonical(row)
+            key = row["id"] if isinstance(row, dict) and isinstance(row.get("id"), str) else written
+            rows.setdefault(key, set()).add(written)
+    return {key: frozenset(value) for key, value in rows.items()}
+
+
+def merge_problem(path: str, was: bytes | None, ours: bytes | None, theirs: bytes | None,
+                  merged: bytes | None) -> str | None:
+    """Why *merged*, the file *path* of a trailing merge that git cannot merge, is not the exact three-way merge of
+    *ours* and *theirs*, the files of its two parents, from *was*, their merge base's (None for no file there), or
+    None when it is (check_trail). scripts/taxonomy.json and scripts/wiki-sync.json merge key by key, recursively
+    through objects (merge_json). A links file merges row by row, by article id (rows_by_id): the merge base's rows,
+    with what either side adds, changes or removes, an id the two change differently, or one removes while the other
+    changes it, a conflict. A folder page merges entry by entry, an entry a non-blank line: the merge base's, with
+    what either side adds and without what either removes."""
+    def listed(keys: list[str]) -> str:
+        return ", ".join(keys[:10]) + (", …" if len(keys) > 10 else "")
+
     if ours is None or theirs is None or merged is None:
         return "it is missing from a parent or from the merge"
     try:
-        texts = [data.decode("utf-8") for data in (ours, theirs, merged)]
+        texts = [(data or b"").decode("utf-8") for data in (was, ours, theirs, merged)]
         if path.endswith(".json"):
-            mine, other, have = (DISTINCT_JSON.decode(text) for text in texts)
-            union, clashes = json_union(mine, other)
-            if clashes:
-                return (f"the parents give {', '.join(clashes[:10])}{', …' if len(clashes) > 10 else ''} different "
-                        "values")
-            return None if canonical(have) == canonical(union) else "it is not the key-union of the parents' files"
+            values = [ABSENT if data is None else DISTINCT_JSON.decode(text)
+                      for data, text in zip((was, ours, theirs, merged), texts)]
+            want, conflicts = merge_json(*values[:3])
+            if conflicts:
+                return (f"its parents change {listed(conflicts)} differently from their merge base, or one removes "
+                        "what the other changes")
+            return (None if canonical(values[3]) == canonical(want) else
+                    "it is not the three-way merge of its parents' files, key by key")
         if path.endswith(".jsonl"):
             kind = "rows"
-            mine, other, have = ([DISTINCT_JSON.decode(line) for line in text.split("\n") if line.strip(GIT_SPACE)]
-                                 for text in texts)
-            ids: list[dict[str, set[str]]] = [{}, {}]
-            for rows, found in zip((mine, other), ids):
-                for row in rows:
-                    if isinstance(row, dict) and isinstance(row.get("id"), str):
-                        found.setdefault(row["id"], set()).add(canonical(row))
-            if clashes := sorted(key for key in ids[0].keys() & ids[1].keys() if ids[0][key] != ids[1][key]):
-                return (f"the parents give {', '.join(clashes[:10])}{', …' if len(clashes) > 10 else ''} different "
-                        "rows")
-            mine, other, have = ({canonical(row) for row in rows} for rows in (mine, other, have))
+            before, mine, other, have_rows = (rows_by_id(text) for text in texts)
+            want_rows, conflicts = {}, []
+            for key in sorted(before.keys() | mine.keys() | other.keys()):
+                was_rows, our_rows, their_rows = before.get(key), mine.get(key), other.get(key)
+                if our_rows == their_rows or their_rows == was_rows:
+                    value = our_rows
+                elif our_rows == was_rows:
+                    value = their_rows
+                else:
+                    conflicts.append(key)
+                    continue
+                if value:
+                    want_rows[key] = value
+            if conflicts:
+                return (f"its parents change the rows of {listed(conflicts)} differently from their merge base, or one "
+                        "removes a row the other changes")
+            want = set().union(*want_rows.values())
+            have = set().union(*have_rows.values())
         else:
-            kind = "non-blank lines"
-            mine, other, have = ({line for line in text.split("\n") if line.strip(GIT_SPACE)} for text in texts)
+            kind = "entries"
+            before, mine, other, have = ({line for line in text.split("\n") if line.strip(GIT_SPACE)}
+                                         for text in texts)
+            want = (before | (mine - before) | (other - before)) - (before - mine) - (before - other)
     except ValueError as error:
         return f"a file cannot be read ({error})"
-    if have != mine | other:
-        return (f"its {kind} are not the set of the parents': it drops {len((mine | other) - have)} and adds "
-                f"{len(have - (mine | other))}")
+    if have != want:
+        return (f"its {kind} are not the three-way merge of its parents' from their merge base: it lacks "
+                f"{len(want - have)} and has {len(have - want)} more")
     return None
 
 

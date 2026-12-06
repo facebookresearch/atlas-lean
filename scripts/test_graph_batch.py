@@ -1193,6 +1193,84 @@ class PlacementMerges(unittest.TestCase):
                                                 "fresh main")
 
 
+class TrailMerges(unittest.TestCase):
+    """merge_problem: a trailing merge's resolution of a file git cannot merge, against the three-way merge of its two
+    parents' files from their merge base."""
+
+    @staticmethod
+    def rows(*rows: dict) -> bytes:
+        return "".join(json.dumps(row) + "\n" for row in rows).encode()
+
+    def test_links_rows_merge_by_article_id(self) -> None:
+        path = "blueprint/links/Algebra.jsonl"
+        a, b, c = ({"subject": [{"type": "generic", "uri": f"../roadmap/{name}.md"}], "id": f"af_{name * 24}"}
+                   for name in "abc")
+        linked, other = ({**b, "object": [{"location": {"declaration": name}}]} for name in ("Ext.b", "Ext.other"))
+        # One side links b and adds c, the other removes a: the merge has c and the linked b, in any order.
+        was, ours, theirs = self.rows(a, b), self.rows(a, linked, c), self.rows(b)
+        self.assertIsNone(batch.merge_problem(path, was, ours, theirs, self.rows(c, linked)))
+        # Keeping the row one side removed, dropping one a side added, or keeping b's old row: refused.
+        for merged, lacks, more in ((self.rows(a, linked, c), 0, 1), (self.rows(linked), 1, 0),
+                                    (self.rows(b, c), 1, 1)):
+            self.assertEqual(batch.merge_problem(path, was, ours, theirs, merged),
+                             "its rows are not the three-way merge of its parents' from their merge base: it lacks "
+                             f"{lacks} and has {more} more")
+        # An id the two change differently, or that one removes while the other changes it, is a conflict.
+        conflict = (f"its parents change the rows of {b['id']} differently from their merge base, or one removes a row "
+                    "the other changes")
+        self.assertEqual(batch.merge_problem(path, was, ours, self.rows(a, other), self.rows(a, linked, c)), conflict)
+        self.assertEqual(batch.merge_problem(path, was, ours, self.rows(a), self.rows(a, linked, c)), conflict)
+        # The same change on both sides is that change.
+        self.assertIsNone(batch.merge_problem(path, was, self.rows(a, linked), self.rows(a, linked),
+                                              self.rows(linked, a)))
+
+    def test_folder_page_entries_merge_line_by_line(self) -> None:
+        path = "blueprint/roadmap/Algebra/README.md"
+        was, ours, theirs = (b"# A\n\n- [X](x.md)\n- [Y](y.md)\n", b"# A\n\n- [X](x.md)\n- [Y](y.md)\n- [Z](z.md)\n",
+                             b"# A\n\n- [Y](y.md)\n- [W](w.md)\n")
+        self.assertIsNone(batch.merge_problem(path, was, ours, theirs,
+                                              b"# A\n\n- [Y](y.md)\n- [Z](z.md)\n\n- [W](w.md)\n"))
+        # The union keeps the entry one side removed.
+        self.assertEqual(batch.merge_problem(path, was, ours, theirs, b"# A\n- [X](x.md)\n- [Y](y.md)\n- [Z](z.md)\n"
+                                             b"- [W](w.md)\n"),
+                         "its entries are not the three-way merge of its parents' from their merge base: it lacks 0 "
+                         "and has 1 more")
+
+    def test_json_merges_key_by_key(self) -> None:
+        def encoded(value) -> bytes:
+            return json.dumps(value).encode()
+
+        path = "scripts/taxonomy.json"
+        spot = {"to": "Algebra/groups", "title": "A"}
+        was = {"schema": 1, "placements": {"A": spot, "B": {**spot, "title": "B"}, "C": {**spot, "title": "C"}}}
+        # One side moves A, drops B and adds D; the other retitles A and adds E: both edits of A, recursively.
+        ours = {"schema": 1, "placements": {"A": {**spot, "to": "Algebra/rings"}, "C": was["placements"]["C"],
+                                            "D": {**spot, "title": "D"}}}
+        theirs = {"schema": 1, "placements": {**was["placements"], "A": {**spot, "title": "A again"},
+                                              "E": {**spot, "title": "E"}}}
+        merged = {"placements": {"E": theirs["placements"]["E"], "A": {"to": "Algebra/rings", "title": "A again"},
+                                 "C": was["placements"]["C"], "D": ours["placements"]["D"]}, "schema": 1}
+        self.assertIsNone(batch.merge_problem(path, *map(encoded, (was, ours, theirs, merged))))
+        # The union keeps B, which one side removed.
+        union = {**merged, "placements": {**merged["placements"], "B": was["placements"]["B"]}}
+        self.assertEqual(batch.merge_problem(path, *map(encoded, (was, ours, theirs, union))),
+                         "it is not the three-way merge of its parents' files, key by key")
+        # A removal against a change, or two different changes, is a conflict; 1 and true are different values.
+        moved = {**theirs, "placements": {**theirs["placements"], "B": {**spot, "title": "B", "to": "Algebra/rings"}}}
+        self.assertEqual(batch.merge_problem(path, *map(encoded, (was, ours, moved, merged))),
+                         "its parents change /placements/B differently from their merge base, or one removes what the "
+                         "other changes")
+        path = "scripts/wiki-sync.json"
+        for mine, other in (("1", "2"), (1, True)):
+            with self.subTest(values=(mine, other)):
+                sides = [{"docstrings": {"Ext.a": value}} for value in (0, mine, other, mine)]
+                self.assertEqual(batch.merge_problem(path, *map(encoded, sides)),
+                                 "its parents change /docstrings/Ext.a differently from their merge base, or one "
+                                 "removes what the other changes")
+        sides = [{"docstrings": {"Ext.a": value}} for value in ("0", "1", "1", "1")]
+        self.assertIsNone(batch.merge_problem(path, *map(encoded, sides)))
+
+
 class RefreshComments(unittest.TestCase):
     """The comments that name the declarations whose digests a refresh takes from main, and the description that
     points to them past its bound."""
@@ -5232,32 +5310,46 @@ class Batches(unittest.TestCase):
         self.place({"MathlibExt/Algebra/Quotients": {"to": "Algebra/groups", "title": "Group basics"}})
         self.planned("Algebra/groups/sylow-theorems/later.md", "af_" + "e1" * 12)
 
-    def union(self, ours, theirs):
-        """Two JSON values joined key by key, recursively, the first's value wherever the two differ."""
-        if isinstance(ours, dict) and isinstance(theirs, dict):
-            return {key: self.union(ours[key], theirs[key]) if key in ours and key in theirs
-                    else ours.get(key, theirs.get(key)) for key in {**ours, **theirs}}
-        return ours
+    def three_way(self, was, ours, theirs):
+        """Three JSON values merged key by key from *was*, their merge base's, recursively through objects, ours where
+        the two sides change a value differently; None for a value a side lacks."""
+        if isinstance(ours, dict) and isinstance(theirs, dict) and (was is None or isinstance(was, dict)):
+            was = was or {}
+            merged = {key: self.three_way(was.get(key), ours.get(key), theirs.get(key))
+                      for key in [*ours, *(key for key in theirs if key not in ours)]}
+            return {key: value for key, value in merged.items() if value is not None}
+        return theirs if ours == was else ours
 
     def trailing(self, head: str, onto: str, commit: str, change=None, subject: str | None = None,
                  trailers: str | None = None) -> str:
         """A trailing merge of *onto* into *head*, the batch *commit* or a trailing merge of it, made by hand as batch
-        6's pull request trails main: git's merge, each file git cannot merge resolved as the union of the two sides,
-        the JSON files key by key (union) and the others by taking git's conflict markers out, then *change*, if given,
-        run on the checkout; with the subject that names *onto* and the batch, or *subject*, and the batch's trailers,
-        or *trailers*. main is left where it was."""
+        6's pull request trails main: git's merge, each file git cannot merge resolved as the three-way merge of the two
+        sides from their merge base, the JSON files key by key (three_way) and the others by taking git's conflict
+        markers out and every line one side removed from the merge base, then *change*, if given, run on the checkout;
+        with the subject that names *onto* and the batch, or *subject*, and the batch's trailers, or *trailers*. main is
+        left where it was."""
+        def stage(number: int, path: str) -> bytes | None:
+            result = subprocess.run(["git", "-C", str(self.root), "show", f":{number}:{path}"], capture_output=True)
+            return result.stdout if result.returncode == 0 else None
+
         self.git("switch", "-q", "--detach", head)
         subprocess.run(["git", "-C", str(self.root), "-c", "merge.conflictStyle=merge", "merge", "-q", "--no-ff",
                         "--no-commit", onto], capture_output=True)
         for path in self.git("diff", "--name-only", "--diff-filter=U").split():
             target = self.root / path
+            was, ours, theirs = (stage(number, path) for number in (1, 2, 3))
             if path.endswith(".json"):
-                merged = self.union(*(json.loads(self.shown(stage, path)) for stage in (":2", ":3")))
+                merged = self.three_way(*(json.loads(data) if data is not None else None
+                                          for data in (was, ours, theirs)))
                 target.write_text(self.taxonomy_text(merged) if path == "scripts/taxonomy.json" else
                                   json.dumps(merged, indent=0, ensure_ascii=False, sort_keys=True) + "\n")
             else:
+                before, mine, other = ({line for line in (data or b"").decode().splitlines() if line.strip()}
+                                       for data in (was, ours, theirs))
+                removed = (before - mine) | (before - other)
                 target.write_text("".join(line for line in target.read_text().splitlines(keepends=True)
-                                          if not line.startswith(("<<<<<<< ", "=======", ">>>>>>> "))))
+                                          if not line.startswith(("<<<<<<< ", "=======", ">>>>>>> "))
+                                          and line.rstrip("\n") not in removed))
         if change:
             change()
         self.git("add", "-A")
@@ -5281,8 +5373,9 @@ class Batches(unittest.TestCase):
 
     def test_a_batch_merged_through_a_trailing_merge_is_the_last_batch(self) -> None:
         # Batch 6's case: main moves on beside the batch's own pages, rows, placements and digests, and the batch's pull
-        # request trails it, its head a merge of main made by hand, each file git cannot merge resolved as the union of
-        # both sides. Landed, it is the last batch, ending where the batch ends, and the next batch starts there.
+        # request trails it, its head a merge of main made by hand, each file git cannot merge resolved as the three-way
+        # merge of both sides from their merge base: the batch's own removal of a placement stays removed. Landed, it is
+        # the last batch, ending where the batch ends, and the next batch starts there.
         commit, through = self.batch_on_main()
         main = self.graph_pr(9, self.trailing_change)
         self.assertEqual(self.conflicted(main, commit), ["blueprint/links/Algebra.jsonl",
@@ -5290,6 +5383,9 @@ class Batches(unittest.TestCase):
                                                          "scripts/taxonomy.json", "scripts/wiki-sync.json"])
         head = self.trailing(commit, main, commit)
         self.assertEqual(self.git("rev-list", "--parents", "-n", "1", head).split()[1:], [commit, main])
+        wanted = "WantedExt/Algebra/SylowWanted"
+        self.assertIn(wanted, json.loads(self.shown(main, "scripts/taxonomy.json"))["placements"])
+        self.assertNotIn(wanted, json.loads(self.shown(head, "scripts/taxonomy.json"))["placements"])
         self.assertEqual(self.merged_batch(head), commit)
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", head)
         self.bodies["10"] = "Graph: batch\n"
@@ -5332,16 +5428,26 @@ class Batches(unittest.TestCase):
     def test_a_trailing_merge_its_recheck_refuses_stops_base_unless_resolved(self) -> None:
         # A merged head whose first line is a trailing merge's but that is no such merge, or whose re-check fails, stops
         # base, naming its merge, rather than let the next batch restart from the batch before; once a reviewed pull
-        # request lists that merge as resolved, base passes over it.
+        # request lists that merge as resolved, base passes over it. Among the resolutions refused: a union, which keeps
+        # what one side removed, and any for a conflict that the three-way rule leaves to no one, a removal against a
+        # change included. A trailing merge stands on the batch or on a trailing merge, never on a refresh, and each
+        # merges a later commit of main than the one before.
+        sylow = "Algebra/groups/sylow-theorems"
+        gone, later = ((f"{sylow}/{name}.md", "af_" + digits * 12)
+                       for name, digits in (("gone", "e0"), ("later", "e1")))
+        self.planned(*gone)
+        self.base = self.commit("a planned page that main removes later")
         commit, through = self.batch_on_main()
         main = self.graph_pr(9, self.trailing_change)
         topic = self.git("rev-parse", f"{main}^2")
-        readme, links, digests = ("blueprint/roadmap/Algebra/groups/sylow-theorems/README.md",
-                                  "blueprint/links/Algebra.jsonl", "scripts/wiki-sync.json")
-        page = "blueprint/roadmap/Algebra/rings/units-of-a-ring/units.md"
+        readme, links, digests, taxonomy = (f"blueprint/roadmap/{sylow}/README.md", "blueprint/links/Algebra.jsonl",
+                                            "scripts/wiki-sync.json", "scripts/taxonomy.json")
+        page, wanted = "blueprint/roadmap/Algebra/rings/units-of-a-ring/units.md", "WantedExt/Algebra/SylowWanted"
         cosets = json.loads(self.shown(main, digests))["docstrings"]["Ext.cosets"]
-        row = json.dumps({"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/sylow-theorems/stray.md"}],
+        row = json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/{sylow}/stray.md"}],
                           "id": "af_" + "f0" * 12})
+        gone_row = next(line for line in self.shown(through, links).decode().splitlines() if gone[1] in line)
+        later_row = next(line for line in self.shown(main, links).decode().splitlines() if "e1" * 12 in line)
 
         def edit(path: str, old: str, new: str) -> None:
             target = self.root / path
@@ -5352,54 +5458,102 @@ class Batches(unittest.TestCase):
             target = self.root / path
             target.write_text(target.read_text() + line + "\n")
 
+        def placed(key: str, value: dict) -> None:
+            state = json.loads((self.root / taxonomy).read_text())
+            state["placements"][key] = value
+            (self.root / taxonomy).write_text(self.taxonomy_text(state))
+
         def other_digest() -> None:
             state = self.root / digests
             values = json.loads(state.read_text())["docstrings"]
             state.write_text(json.dumps({"docstrings": dict(sorted({**values, "Ext.fields": "0" * 16}.items()))},
                                         indent=0, ensure_ascii=False) + "\n")
 
+        def remove_gone() -> None:
+            (self.root / "blueprint/roadmap" / gone[0]).unlink()
+            edit(readme, "- [Gone](gone.md)\n", "")
+            edit(links, gone_row + "\n", "")
+
         def main_with(number: int, change) -> str:
             self.git("reset", "-q", "--hard", through)
             return self.merge(number, change)
 
+        def trail(setup=None, **options):
+            def build() -> tuple[str, str]:
+                onto = setup() if setup else main
+                return self.trailing(commit, onto, commit, **options), onto
+            return build
+
+        def on_a_refresh() -> tuple[str, str]:
+            self.git("reset", "-q", "--hard", through)
+            self.graph_pr(130, self.cosets)
+            refreshed, _ = self.refresh(commit)
+            onto = self.graph_pr(131, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+            return self.trailing(refreshed, onto, commit), onto
+
+        def main_again() -> tuple[str, str]:
+            first = self.trailing(commit, main, commit)
+            return self.git("commit-tree", f"{first}^{{tree}}", "-p", first, "-p", main, "-m",
+                            self.git("log", "-1", "--format=%B", first)), main
+
         shape = lambda head, onto: (
-            "it is no trailing merge of a batch of main: a merge whose first parent is the batch, a refresh of it or a "
-            "trailing merge of either, whose second is a commit of main's first-parent history that descends from the "
-            "one the first parent stands on, with the subject that names it and the batch")
-        union = lambda path, why: lambda head, onto: (
-            f"{head} does not resolve {path} as the union of {commit} and {onto}: {why}")
+            "it is no trailing merge of a batch of main: a merge whose first parent is the batch or a trailing merge "
+            "of it, whose second is a later commit of main's first-parent history than the one the first parent "
+            "stands on, with the subject that names it and the batch")
+        three_way = lambda path, why: lambda head, onto: (
+            f"{head} does not resolve {path} as the three-way merge of {commit} and {onto} from {through}: {why}")
+        entries, rows = ("its " + kind + " are not the three-way merge of its parents' from their merge base: it "
+                         "lacks {} and has {} more" for kind in ("entries", "rows"))
+        keys = "it is not the three-way merge of its parents' files, key by key"
+        conflict = "its parents change {} differently from their merge base, or one removes what the other changes"
         cases = [
-            ("drops a folder page's line", None, {"change": lambda: edit(readme, "- [Later](later.md)\n", "")},
-             union(readme, "its non-blank lines are not the set of the parents': it drops 1 and adds 0")),
-            ("adds a row", None, {"change": lambda: append(links, row)},
-             union(links, "its rows are not the set of the parents': it drops 0 and adds 1")),
-            ("changes a JSON value", None, {"change": lambda: edit(digests, cosets, "f" * 16)},
-             union(digests, "it is not the key-union of the parents' files")),
-            ("takes one of two JSON values", lambda: main_with(120, other_digest), {},
-             union(digests, "the parents give /docstrings/Ext.fields different values")),
-            ("resolves a page", lambda: main_with(121, lambda: self.write(page, "# Units\n\nAnother page.\n")), {},
+            ("drops a folder page's entry main added",
+             trail(lambda: main_with(125, lambda: (remove_gone(), self.planned(*later))),
+                   change=lambda: edit(readme, "- [Later](later.md)\n", "")),
+             three_way(readme, entries.format(1, 0))),
+            ("keeps a folder page's entry main removed",
+             trail(lambda: main_with(122, remove_gone), change=lambda: append(readme, "- [Gone](gone.md)")),
+             three_way(readme, entries.format(0, 1))),
+            ("adds a row", trail(change=lambda: append(links, row)), three_way(links, rows.format(0, 1))),
+            ("keeps a row main removed",
+             trail(lambda: main_with(123, remove_gone), change=lambda: append(links, gone_row)),
+             three_way(links, rows.format(0, 1))),
+            ("drops a row main added", trail(change=lambda: edit(links, later_row + "\n", "")),
+             three_way(links, rows.format(1, 0))),
+            ("changes a digest", trail(change=lambda: edit(digests, cosets, "f" * 16)), three_way(digests, keys)),
+            ("keeps a placement the batch removed",
+             trail(change=lambda: placed(wanted, json.loads(self.shown(through, taxonomy))["placements"][wanted])),
+             three_way(taxonomy, keys)),
+            ("takes one of two digests both sides add", trail(lambda: main_with(120, other_digest)),
+             three_way(digests, conflict.format("/docstrings/Ext.fields"))),
+            ("resolves a placement the batch removes and main changes",
+             trail(lambda: main_with(124, lambda: self.place({wanted: {"to": "Algebra/groups",
+                                                                       "title": "Sylow, wanted"}}))),
+             three_way(taxonomy, conflict.format(f"/placements/{wanted}"))),
+            ("resolves a page", trail(lambda: main_with(121, lambda: self.write(page, "# Units\n\nAnother page.\n"))),
              lambda head, onto: f"git cannot merge {page} when {head} merges {onto} into {commit}, which a trailing "
                                 "merge may not resolve"),
-            ("changes a file git merges cleanly", None,
-             {"change": lambda: self.add("MathlibExt/Algebra/Groups.lean", "smuggled")},
+            ("changes a file git merges cleanly",
+             trail(change=lambda: self.add("MathlibExt/Algebra/Groups.lean", "smuggled")),
              lambda head, onto: f"{head} changes MathlibExt/Algebra/Groups.lean, which git merges cleanly from "
                                 f"{commit} and {onto}"),
-            ("merges a commit off main's first-parent history", lambda: topic, {}, shape),
-            ("names another batch", None,
-             {"subject": f"Merge main at {main[:12]} into the graph-sync batch {'c' * 12}"}, shape),
-            ("names another commit of main", None,
-             {"subject": f"Merge main at {through[:12]} into the graph-sync batch {commit[:12]}"}, shape),
-            ("drops a trailer", None, {"trailers": f"Graph-sync-base: {self.base}\n"},
+            ("merges a commit off main's first-parent history", trail(lambda: topic), shape),
+            ("names another batch", trail(subject=f"Merge main at {main[:12]} into the graph-sync batch {'c' * 12}"),
+             shape),
+            ("names another commit of main",
+             trail(subject=f"Merge main at {through[:12]} into the graph-sync batch {commit[:12]}"), shape),
+            ("stands on a refresh", on_a_refresh, shape),
+            ("merges the same commit of main again", main_again, shape),
+            ("drops a trailer", trail(trailers=f"Graph-sync-base: {self.base}\n"),
              lambda head, onto: f"{head} does not carry the trailers of the batch {commit}, byte for byte"),
-            ("adds a space to a trailer", None,
-             {"trailers": f"Graph-sync-base: {self.base} \nGraph-sync-through: {through}\n"},
+            ("adds a space to a trailer",
+             trail(trailers=f"Graph-sync-base: {self.base} \nGraph-sync-through: {through}\n"),
              lambda head, onto: f"{head} does not carry the trailers of the batch {commit}, byte for byte"),
         ]
-        for number, (name, setup, options, problem) in enumerate(cases, 20):
+        for number, (name, build, problem) in enumerate(cases, 20):
             with self.subTest(case=name):
                 self.git("reset", "-q", "--hard", main)
-                onto = setup() if setup else main
-                head = self.trailing(commit, onto, commit, **options)
+                head, onto = build()
                 self.assertEqual(self.merged_batch(head), "refused")
                 self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-1", head)
                 merge = self.git("rev-parse", "HEAD")
