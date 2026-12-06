@@ -30,7 +30,8 @@ inequality (E1). This module proves the inequality, not that reduction:
 The proof follows the paper's three analyses, each supplied by a proved result:
 
 * Analysis I: Abel's inequality (Fact 4, `le_intervalIntegral_mul_of_monotoneOn_of_tail_nonneg`)
-  with `d_k` nondecreasing and `d_k(1⁺) ≥ κ*` (inequality (7), `kappa_le_prod_one_sub`) and the
+  with `d_k` nondecreasing and `d_k(1⁺) ≥ κ*` (inequality (7), shown inside `lemma20_E1_curves`;
+  `kappa_le_prod_one_sub` states the same bound separately and is not used there) and the
   nonnegative tails of Lemma 21 (`integral_update_tail_nonneg`);
 * Analysis II: `∫₁^{γ_k} D_k = γ_k - 1 + q_k - v_k q_k` and the same for `D̄_k`
   (`integral_virtualLaw_real_Iio_eq`, from Main Lemmas 1.2 and 4);
@@ -68,9 +69,8 @@ open AnonymousPricingConstant RevenueCurveLaw
 
 /-- **The virtual CDF of a revenue curve.** `virtualCDF r x = Pr[Φ < x]`, where `Φ` has law
 `virtualLaw r` (the right slope `∂₊r` at a uniform quantile). The strict inequality means an atom of
-`Φ` at `x` is not counted in `virtualCDF r x`; this definition does not itself prove left continuity
-in `x`. In Jin, Lu, Qi, Tang and Xiao (arXiv:1811.00763v1, §2) this is the virtual-value CDF `D(x)`
-of the buyer with revenue curve `r`. -/
+`Φ` at `x` is not counted in `virtualCDF r x`. In Jin, Lu, Qi, Tang and Xiao (arXiv:1811.00763v1,
+§2) this is the virtual-value CDF `D(x)` of the buyer with revenue curve `r`. -/
 noncomputable def virtualCDF (r : ℝ → ℝ) (x : ℝ) : ℝ := (virtualLaw r).real (Iio x)
 
 /-- **A virtual CDF is nondecreasing.** For every `r`, `x ≤ y` implies `Pr[Φ < x] ≤ Pr[Φ < y]`,
@@ -178,8 +178,7 @@ left side of (E1). Premises taken from other parts of the paper:
   `∫₁^{γ_k} D_k = γ_k - 1 + q_k - v_k q_k` of Main Lemma 4;
 * `h22`: Lemma 22 at `p = v_k`, `LHS(E2) ≥ γ*² ∆* / κ*`.
 
-Then `L ≥ ∫_{γ̄_k}^{γ_k} (e^{-Q(x)} - e^{-Q(γ̄_k)}) dx`, which is (E1), so the objective of
-Program (P1) does not decrease in the `k`-th process. -/
+Then `L ≥ ∫_{γ̄_k}^{γ_k} (e^{-Q(x)} - e^{-Q(γ̄_k)}) dx`, which is (E1). -/
 private theorem lemma20_E1 {L A d κ γs Ds γ γ' D : ℝ} (hκ : 0 < κ) (hγ' : 1 < γ') (hγ'γ : γ' < γ)
     (hγ : γ ≤ γs) (hR : R γ' = R γ + D) (hD0 : 0 ≤ D) (hD : D ≤ Ds)
     (hAnalysis : κ * (A * Real.exp (-Q γ) - (A + d) * Real.exp (-Q γ')) ≤ L)
