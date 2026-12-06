@@ -61,8 +61,9 @@ noncomputable def waldStat {n s q : ℕ} (ν : Measure (Fin n → ℝ))
   let covariance := (informationMatrix ν density X βhat)⁻¹
   b ⬝ᵥ ((covariance.submatrix Sum.inr Sum.inr)⁻¹ *ᵥ b)
 
-/-- The score quadratic form at the restricted fit. At an interior restricted MLE the
-secondary score is zero, so this is the efficient score test for the primary coefficients. -/
+/-- The score quadratic form at the restricted fit. When the secondary score vanishes, as it
+does at an interior restricted maximum, this equals the efficient score statistic for the
+primary coefficients; that fact is not proved here. -/
 noncomputable def scoreStat {n : ℕ} {κ : Type*} [Fintype κ] [DecidableEq κ]
     (ν : Measure (Fin n → ℝ)) (density : (Fin n → ℝ) → (Fin n → ℝ) → ℝ)
     (X : Matrix (Fin n) κ ℝ) (y : Fin n → ℝ) (βnull : EuclideanSpace ℝ κ) : ℝ :=
