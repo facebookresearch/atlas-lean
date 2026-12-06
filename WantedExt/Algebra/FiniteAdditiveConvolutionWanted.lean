@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 # Finite additive convolution inequalities
 
 The definitions `finiteAdditiveConvolution`, `Phi`, `FourProp` and `fourPropTwo`, and the
-degree-2 case `fourPropTwo_holds`, are in `MathlibExt.Algebra.FiniteAdditiveConvolution`.
+degree-2 case `fourPropTwo_holds`, keep their names here but are in the module
+`MathlibExt.Algebra.FiniteAdditiveConvolution`.
 -/
 module
 
@@ -20,8 +21,6 @@ public import Batteries.Util.ProofWanted
 @[expose] public section
 
 namespace MathlibExt.Algebra.FiniteAdditiveConvolutionWanted
-
-open MathlibExt.Algebra.FiniteAdditiveConvolution
 
 /-- The inequality holds for all degrees. -/
 def fourPropAll : Prop :=
