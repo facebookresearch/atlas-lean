@@ -31,6 +31,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasOddMultipleDivisibility
 public import MathlibExt.NumberTheory.Recurrences.LucasDiscriminantCoprimality
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUCompositeOfDiscrPos
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsStrongLucasPseudoprime
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsStrongLucasPseudoprimeNatAbsLucasU
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -488,28 +489,6 @@ public theorem_wanted isSuperPseudoprime_natAbs_lucasU_two_mul_prime_div
       (lucasU ⟨12 * ε, 55, by decide⟩ 10 / (12 * ε)).natAbs = 3739 ∧
       (lucasU ⟨ε, 2, by decide⟩ 26).natAbs = 181 ∧
       Nat.Prime 11 ∧ Nat.Prime 31 ∧ Nat.Prime 3739 ∧ Nat.Prime 181
-
-/-- **Strong Lucas pseudoprimes among the terms $|U_m|$.** Let $P, Q$ be integers with
-$\gcd(P, Q) = 1$ such that the Lucas pair $(P, Q)$ is nondegenerate and $D = P^2 - 4Q > 0$, and
-let $U_n$ be the Lucas sequence of $(P, Q)$. Suppose that $P$ is odd, or $P \equiv 0 \pmod 4$ and
-$Q \equiv -1 \pmod 4$, or $P \equiv 2 \pmod 4$ and $Q \equiv -1 \pmod 8$. Let $m \ge 5$ be an
-odd prime or a Lucas pseudoprime of the second kind with parameters $P, Q$, such that
-$\gcd(m, PQD) = 1$, such that $3 \nmid m$ if $P$ and $Q$ are both odd, and such that $|U_m|$ is
-not prime if $m$ is prime. Then $|U_m|$ is a strong Lucas pseudoprime with parameters $P, Q$.
-
-The source states the result for $N_1 = U_m$, which is positive by its Lemma 6.1.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 6.2 (`integers-2025-A107-thm-6-2`). -/
-public theorem_wanted isStrongLucasPseudoprime_natAbs_lucasU
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hcop : Int.gcd L.p L.q = 1)
-    (hD : 0 < L.p ^ 2 - 4 * L.q) (m : ℕ) (hm5 : 5 ≤ m)
-    (hm : (m.Prime ∧ Odd m) ∨ IsLucasPseudoprimeSecondKind L m)
-    (hmD : Int.gcd m (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1)
-    (h3 : Odd L.p → Odd L.q → ¬ 3 ∣ m) (hcomp : m.Prime → ¬ (lucasU L m).natAbs.Prime)
-    (hPQ : Odd L.p ∨ (L.p ≡ 0 [ZMOD 4] ∧ L.q ≡ -1 [ZMOD 4]) ∨
-      (L.p ≡ 2 [ZMOD 4] ∧ L.q ≡ -1 [ZMOD 8])) :
-    IsStrongLucasPseudoprime L (lucasU L m).natAbs
 
 /-- **$|U_m|$ is a strong Lucas and Frobenius pseudoprime when $Q = \pm 1$.** Let $P$ and $Q$ be
 integers with $Q = 1$ or $Q = -1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$
