@@ -24920,6 +24920,7 @@
   "WantedExt/GraphTheory/TwoRegularMinorForcingWanted": {"to": "GraphTheory/planar-graphs-and-minors", "title": "Two-regular minors"},
   "WantedExt/GraphTheory/UniversalHighlyArcTransitiveOpenGardenProblem677Wanted": {"to": "GraphTheory/directed-graphs", "title": "Highly arc transitive digraphs"},
   "WantedExt/GraphTheory/UniversalPointSetsSubquadraticWanted": {"to": "GraphTheory/planar-graphs-and-minors", "title": "Universal point sets for planar graphs"},
+  "WantedExt/GraphTheory/WeightedCactusWanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cactus Representations and Sparse Connectivity Certificates"},
   "WantedExt/GraphTheory/ZeroDensityCycleLengthsErdosProblem72Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cycle lengths and circumference"},
   "WantedExt/GroupTheory/AbelianImagesUltraproductsKourovka20Problem13Wanted": {"to": "GroupTheory/abelian-groups", "title": "Homomorphic images of ultraproducts of groups"},
   "WantedExt/GroupTheory/AbelianLocallyQuaternionProductKourovka18Problem95Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Products of abelian and locally quaternion groups"},
