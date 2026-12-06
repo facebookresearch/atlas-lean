@@ -19,12 +19,26 @@ Two-cells are arbitrary, and the empty and singleton-identity paths remain disti
 open CategoryTheory CategoryTheory.Bicategory
 open CategoryTheory.Bicategory.StrictificationHom
 open Quiver
+open scoped CategoryTheory.Prod
 
 namespace MathlibExtTest.BicategoryStrictificationCore
 
 universe w v u
 
 variable {B : Type u} [instB : Bicategory.{w, v} B]
+
+/-- The binary horizontal map retains arbitrary two-cells in both factors. -/
+example (a b c : B) {f f' : a ⟶ b} {g g' : b ⟶ c}
+    (η : f ⟶ f') (θ : g ⟶ g') :
+    (horizontalCompFunctor a b c).map (η ×ₘ θ) =
+      (η ▷ g) ≫ (f' ◁ θ) := by
+  simp only [horizontalCompFunctor_map]
+
+/-- The forward component of the full triple-product comparison is the associator. -/
+example (a b c d : B) (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) :
+    (horizontalAssociatorNatIso a b c d).hom.app (f, (g, h)) =
+      (α_ f g h).hom := by
+  simp only [horizontalAssociatorNatIso_hom_app]
 
 example : Bicategory.{w, max u v} (Paths B) :=
   @stringBicategory B instB
