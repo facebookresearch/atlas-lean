@@ -14,3 +14,4 @@ How an automorphism and its fixed points control a group: almost regular and fix
 - [Splitting automorphisms](splitting-automorphisms/README.md)
 - [Squares of 2-automorphisms](squares-of-2-automorphisms/README.md)
 - [Twisted conjugacy classes](twisted-conjugacy-classes/README.md)
+- [Twisted conjugacy relation](twisted-conjugacy-relation/README.md)

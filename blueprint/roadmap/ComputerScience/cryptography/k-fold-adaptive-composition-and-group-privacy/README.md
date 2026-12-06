@@ -15,3 +15,4 @@
 - [Group privacy for approximate differential privacy](is-approx-dp-group-privacy.md)
 - [Add/remove differential privacy implies replace-one differential privacy](add-remove-dp-implies-replace-one-dp.md)
 - [Replace-one differential privacy implies add/remove differential privacy for databases with null records](replace-one-dp-implies-add-remove-dp-with-null.md)
+- [Add/remove neighbours with a null record](add-remove-adj.md)

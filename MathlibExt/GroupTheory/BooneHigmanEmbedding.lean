@@ -70,29 +70,6 @@ private abbrev Factor (n : ℕ) := Word n × Word n × Bool
 private def conjugateWord {n : ℕ} (c : Factor n) : Word n :=
   c.1 ++ ((cond c.2.2 c.2.1 (invRev c.2.1)) ++ invRev c.1)
 
-private theorem primrec_reduce {n : ℕ} : Primrec (reduce : Word n → Word n) := by
-  open Primrec in
-  have step : Primrec (fun p : (Fin n × Bool) × Word n =>
-      List.casesOn (motive := fun _ => Word n) p.2 [p.1] fun hd tl =>
-        if p.1.1 = hd.1 ∧ p.1.2 = !hd.2 then tl else p.1 :: hd :: tl) := by
-    refine list_casesOn (α := (Fin n × Bool) × Word n) (β := Fin n × Bool) (σ := Word n)
-      (h := fun p q => if p.1.1 = q.1.1 ∧ p.1.2 = !q.1.2 then q.2 else p.1 :: q.1 :: q.2)
-      snd (list_cons.comp fst (const ([] : Word n))) ?_
-    have hfirst : Primrec (fun p : ((Fin n × Bool) × Word n) × ((Fin n × Bool) × Word n) =>
-        p.1.1) := fst.comp fst
-    have hnext : Primrec (fun p : ((Fin n × Bool) × Word n) × ((Fin n × Bool) × Word n) =>
-        p.2.1) := fst.comp snd
-    have hgen := Primrec.eq.comp (fst.comp hfirst) (fst.comp hnext)
-    have hsign := Primrec.eq.comp (snd.comp hfirst) (Primrec.not.comp (snd.comp hnext))
-    exact (Primrec.ite (hgen.and hsign) (snd.comp snd)
-      (list_cons.comp (fst.comp fst) (list_cons.comp (fst.comp snd) (snd.comp snd)))).to₂
-  refine (Primrec.list_foldr Primrec.id (Primrec.const []) (step.comp₂ Primrec₂.right)).of_eq ?_
-  intro w
-  simp only [id_eq]
-  induction w with
-  | nil => rfl
-  | cons a w ih => rw [List.foldr_cons, ih, reduce.cons]
-
 private theorem primrec_invRev {n : ℕ} : Primrec (invRev : Word n → Word n) :=
   Primrec.list_reverse.comp
     (Primrec.list_map Primrec.id
@@ -157,14 +134,14 @@ private theorem rePred_mem_normalClosure {n : ℕ} :
       Primrec.eq.comp Primrec.fst (Primrec.fst.comp (Primrec.snd.comp Primrec.snd))
     exact heq.exists_mem_list.swap.of_eq fun c rs => by simp
   have hprod : Primrec (fun cs : List (Factor n) => reduce (cs.flatMap conjugateWord)) :=
-    primrec_reduce.comp
+    MetaMathlibExt.primrec_free_group_reduce.comp
       (Primrec.list_flatMap Primrec.id (primrec_conjugateWord.comp₂ Primrec₂.right))
   let check (p : List (Word n) × Word n) (cs : List (Factor n)) : Prop :=
     (∀ c ∈ cs, c.2.1 ∈ p.1) ∧ reduce (cs.flatMap conjugateWord) = reduce p.2
   have hcheck : PrimrecRel check :=
     (hmem.forall_mem_list.comp Primrec.snd (Primrec.fst.comp Primrec.fst)).and
       (Primrec.eq.comp (hprod.comp Primrec.snd)
-        (primrec_reduce.comp (Primrec.snd.comp Primrec.fst)))
+        (MetaMathlibExt.primrec_free_group_reduce.comp (Primrec.snd.comp Primrec.fst)))
   refine (MetaMathlibExt.REPred.exists (R := check) hcheck.computablePred.to_re).of_eq fun p => ?_
   simp only [mem_normalClosure_iff]
   exact exists_congr fun _ => and_congr_right fun _ => ⟨reduce.exact, reduce.sound⟩
