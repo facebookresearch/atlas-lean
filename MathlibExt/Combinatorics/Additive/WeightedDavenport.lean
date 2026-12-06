@@ -40,6 +40,19 @@ def IsWeightedZeroSumFree {G : Type*} [AddCommMonoid G] (A : Finset ℕ) (s : Li
   ∀ I : Finset (Fin s.length), I.Nonempty → ∀ a : Fin s.length → ℕ,
     (∀ i ∈ I, a i ∈ A) → ∑ i ∈ I, a i • s.get i ≠ 0
 
+/-- **Witness for a weighted zero-sum subsequence.** A list over an additive commutative
+monoid is not $A$-weighted zero-sum free exactly when a nonempty set of its indices admits
+weights from $A$ whose weighted sum is zero. -/
+theorem not_isWeightedZeroSumFree_iff {G : Type*} [AddCommMonoid G] {A : Finset ℕ}
+    {s : List G} :
+    (¬ IsWeightedZeroSumFree A s) ↔
+      ∃ I : Finset (Fin s.length), I.Nonempty ∧
+        ∃ a : Fin s.length → ℕ, (∀ i ∈ I, a i ∈ A) ∧ ∑ i ∈ I, a i • s.get i = 0 := by
+  classical
+  unfold IsWeightedZeroSumFree
+  push Not
+  rfl
+
 /-- **Weighted Davenport constant.** Let $G$ be an additive commutative monoid and $A$ a finite
 set of natural numbers. The $A$-weighted Davenport constant $D_A(G) \in \mathbb{N} \cup \{\infty\}$
 is the least length $\ell \in \mathbb{N}$ such that no sequence over $G$ of length $\ell$ is

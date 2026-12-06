@@ -275,4 +275,12 @@ theorem not_exists_stable_strategyProof :
   · exact hm 0 _ _ _ e
   · exact hw 0 _ _ _ e
 
+/-- No family of mechanisms, one for each balanced market size, is stable and strategy-proof for
+both sides on all complete strict profiles: at size three this would contradict Roth's theorem. -/
+theorem not_exists_all_sizes_stable_strategyproof :
+    ¬ ∃ f : (n : ℕ) → MatchingMechanism (Fin n) (Fin n),
+      ∀ n, IsStableMechanism (f n) ∧ IsStrategyProof (f n) := by
+  rintro ⟨f, h⟩
+  exact not_exists_stable_strategyProof ⟨f 3, h 3⟩
+
 end MathlibExt.GameTheory.Matching.StableMechanism

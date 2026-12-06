@@ -117,19 +117,8 @@ theorem exists_isArcWalk_sum_eq_sink_filterMap_job?_eq_nil_iff {J : Type*} [Fini
     have hsumw := sum_map_splitDuration d lw
     have h0 : (lw.map (splitDuration G d)).sum = 0 := hsumw.trans (hall0 _)
     have hsink0 : τ .sink = 0 := hdurw.symm.trans h0
-    have hwalkSS : IsArcWalk (splitTail G) (splitHead G) .source .sink [.sourceSink] := by
-      unfold IsArcWalk
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · simp
-      · intro e he
-        simp at he
-        subst he
-        rfl
-      · exact List.isChain_singleton _
-      · intro e he
-        simp at he
-        subst he
-        rfl
+    have hwalkSS : IsArcWalk (splitTail G) (splitHead G) .source .sink [.sourceSink] :=
+      walk_singleton rfl rfl
     have hsing : (([.sourceSink].map (splitDuration G d)).sum) = 0 := rfl
     have hdurSS : (([.sourceSink].map (splitDuration G d)).sum) = τ .sink := by
       rw [hsing, hsink0]

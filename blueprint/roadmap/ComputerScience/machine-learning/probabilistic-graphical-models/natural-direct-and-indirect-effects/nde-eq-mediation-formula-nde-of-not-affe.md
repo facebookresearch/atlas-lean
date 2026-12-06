@@ -13,7 +13,3 @@ mediator value `z`, (H1) `Y_{x'z} ⫫ X | W`, (H2) `Y_{x'z} ⫫ Z | X, W`, (H3) 
 `P(X = x*, Z = z, W = w) > 0` implies `P(X = x, Z = z, W = w) > 0`. Then
 
 `NDE(x, x*; Y) = ∑_{w,z} [E(g(Y) | x, z, w) - E(g(Y) | x*, z, w)] P(z | x*, w) P(w)`.
-
-Under these positivity conditions, every term with a nonzero factor `P(z | x*, w) P(w)` conditions
-only on events of positive probability, so the formula's convention for events of weight `0` does
-not enter. The conclusion follows from H1-H4 and positivity alone.

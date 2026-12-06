@@ -12,7 +12,7 @@ The generating functions for fixed $g$ follow from a symbolic-method specificati
 
 ## Expansion
 
-Each gall is specified by its sequence of pendant subtrees on the two sides of the cycle and the subtree below the reticulation, so the class is built from sequences and multisets of trees. The dominant singularity is that of the tree generating function, a square-root singularity at $\rho$ (unlabeled) or $1/2$ (labeled); each gall contributes a factor that raises the order of the pole in $(1-t/\rho)^{-1/2}$, producing the polynomial factor $n^{2g}$. Transfer theorems then give the asymptotics, and the labeled formula matches the leading behaviour $\frac{2^{k-1}\sqrt2}{k!}(2/e)^n n^{n+2k-1}$ shared by many network classes with $k$ reticulations.
+Each gall is specified by its sequence of pendant subtrees on the two sides of the cycle and the subtree below the reticulation, so the class is built from sequences and multisets of trees. The dominant singularity is that of the tree generating function, a square-root singularity at $\rho$ (unlabeled) or $1/2$ (labeled); each gall contributes a factor that raises the order of the pole in $(1-t/\rho)^{-1/2}$, producing the polynomial factor $n^{2g}$. Transfer theorems then give the asymptotics. Many network classes with $k$ reticulations share the leading behaviour $\frac{2^{k-1}\sqrt2}{k!}(2/e)^n n^{n+2k-1}$; with $k = g$, the labeled formula matches it for $g = 1$ and is smaller by the factor $(2g-1)!!$ for $g \ge 2$.
 
 ## Sources
 

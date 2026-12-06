@@ -53,3 +53,5 @@
 - [Divisor sums over $B_\kappa$-free polynomials in short intervals](b-free-divisor-sum-short-interval.md)
 - [B-free polynomials in short intervals](b-free-divisor-sum-short-interval-one.md)
 - [The B-free divisor function in short intervals](b-free-divisor-sum-short-interval-two.md)
+
+- [A monic polynomial divides its κ-power](dvd-kappa-pow.md)

@@ -28,6 +28,7 @@ states that equivalence of two subword histories is decidable (Mateescu, Salomaa
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Values of scalar multiples and powers of subword histories](extended-subword-history-eval.md)
 
 ## Expansion
 

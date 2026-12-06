@@ -19,7 +19,9 @@ A three-position arena on `Fin 3`: position `0` belongs to `odd`, who may stay a
 for `even` is `{1, 2}`: from `1` the forced move reaches `2`, while `odd` can stay at `0` forever.
 
 * `1` lies in the second attractor stage, hence in the attractor, and the attractor strategy forces
-  a visit to `{2}` from it.
+  a visit to `{2}` from it. Every play from `1`, following any strategy, visits `{2}` among its
+  first two positions, as it need follow the attractor strategy only at `1`, whose single move is
+  to `2`.
 * `{0}` is an `even`-trap disjoint from `{2}`, so `0` is outside the attractor, and no strategy of
   `even` forces a visit to `{2}` from `0`.
 * The complement of the attractor is an `even`-trap, the attractor equals its stage at
@@ -53,6 +55,23 @@ theorem one_mem_attractor : (1 : Fin 3) ∈ lineGame.attractor .even {2} :=
 /-- From `1`, the attractor strategy forces a visit to `{2}`. -/
 example : lineGame.ForcesReach (lineGame.attractorStrategy .even {2}) {2} 1 :=
   forcesReach_attractorStrategy one_mem_attractor
+
+/-- At the positions of `even` in the attractor of `{2}` outside `{2}`, that is at `1`, every move
+is the one the attractor strategy chooses, since `1` has the single move to `2`. -/
+theorem move_eq_attractorStrategy_next {v w : Fin 3} (hown : lineGame.owner v = .even)
+    (hv : v ∉ ({2} : Set (Fin 3))) (hmove : lineGame.Move v w) :
+    w = (lineGame.attractorStrategy .even {2}).next v := by
+  have hnext := (lineGame.attractorStrategy .even {2}).legal v hown
+  fin_cases v <;> fin_cases w <;> simp_all [lineGame]
+
+/-- Every play from `1`, whatever strategy it follows, visits `{2}` among its first two
+positions: the play needs to follow the attractor strategy only at the positions of `even` in the
+attractor outside `{2}`, where every move is the attractor strategy's. -/
+example {π : ωSequence (Fin 3)} (hπ : lineGame.IsPlay π) (h0 : π 0 = 1) :
+    ∃ i < 2, π i ∈ ({2} : Set (Fin 3)) :=
+  attractorStrategy_reaches_of_conformsOn 2 hπ
+    (fun i _ hT hown => move_eq_attractorStrategy_next hown hT (hπ i))
+    (h0 ▸ one_mem_attractorStage_two)
 
 /-- `{0}` is an `even`-trap: `odd` owns `0` and can stay there. -/
 theorem isTrap_zero : lineGame.IsTrap .even {0} := by
