@@ -106,7 +106,7 @@ private lemma negative_resolution (q r : ℤ) (hr : r < 0) :
     omega)
   exact h.unop
 
-/-- Every raw.{w} target coordinate uses the same native extension chart, independently of θ. -/
+/-- Every raw target coordinate uses the same native extension chart, independently of θ. -/
 private def raw (i n : ℤ) (r : ℕ) (k : ℤ) : Cochain (source i) (physicalProductTotal K) n :=
   Cochain.mk (fun p t hpt => if hp : p = i then
     (K.totalDesc (c₁₂ := ComplexShape.down ℤ) (fun q s hqs =>
@@ -372,7 +372,7 @@ private lemma delta_total_read_zero (i : ℤ) (k : ℤ) :
     simpa only [totalRead_in_degree i (1 - i) 1 (by omega), ModuleCat.hom_comp, LinearMap.comp_apply] using h
   exact hv.trans ((scalar_apply k (ULift.up 1)).trans (mul_one k))
 
-/-- The second coordinate is the actual vertical multiplication by2, with source.{w} q=0. -/
+/-- The second coordinate is the actual vertical multiplication by2, with source q=0. -/
 private lemma delta_total_read_one (i : ℤ) (k : ℤ) :
     totalRead.{w} i (1 - i) 1 (δ (-i) (1 - i) (raw.{w} i (-i) 0 k)) = 2 * k := by
   have hp := raw_component_in_degree i (-i) 0 (by omega) 0 k
