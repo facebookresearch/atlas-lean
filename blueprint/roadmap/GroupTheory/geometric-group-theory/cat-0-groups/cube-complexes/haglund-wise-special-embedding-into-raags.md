@@ -7,7 +7,7 @@ A compact locally $\mathrm{CAT}(0)$ cube complex $X$ is special if and only if $
 1. $X$ is a special cube complex.
 2. There exists a finite simple graph $\Gamma$ and a combinatorial local isometry $\varphi : X \to S_\Gamma$ into the Salvetti complex of the right-angled Artin group $A_\Gamma$.
 
-Moreover, when (1) holds, one may take $\Gamma$ to be the **crossing graph** of $X$, whose vertices are the (finitely many) hyperplanes of $X$ and whose edges join pairs of crossing hyperplanes. Because any local isometry between complete locally $\mathrm{CAT}(0)$ spaces lifts to an isometric embedding $\widetilde{\varphi}$ of universal covers $\widetilde{X} \hookrightarrow \widetilde{S}_\Gamma$ (Bridson–Haefliger, Proposition II.4.14), the induced map
+Moreover, when (1) holds, one may take $\Gamma$ to be the **crossing graph** of $X$, whose vertices are the (finitely many) hyperplanes of $X$ and whose edges join pairs of crossing hyperplanes. The proof uses that any local isometry between complete locally $\mathrm{CAT}(0)$ spaces lifts to an isometric embedding $\widetilde{\varphi}$ of universal covers $\widetilde{X} \hookrightarrow \widetilde{S}_\Gamma$ (Bridson–Haefliger, Proposition II.4.14), the induced map
 
 $$
 \varphi_* : \pi_1(X) \hookrightarrow \pi_1(S_\Gamma) = A_\Gamma
