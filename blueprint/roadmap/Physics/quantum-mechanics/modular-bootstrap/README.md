@@ -4,6 +4,7 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 
 ## Definitions
 
+- [Spinless Reduced Partition](spinless-reduced-partition.md)
 - [Admissible spectrum for spinless modular crossing](admissible-spectrum.md)
 - [Planar radial Fourier transform in the shifted-dimension variable](radial-j0-transform.md)
 - [The Cardy weight and the vacuum action](cardy-weight.md)
