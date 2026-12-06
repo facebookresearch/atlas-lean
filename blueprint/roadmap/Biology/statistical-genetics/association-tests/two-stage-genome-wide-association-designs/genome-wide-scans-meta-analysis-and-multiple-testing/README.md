@@ -10,6 +10,7 @@ Methods for running and combining genome-wide association scans: mixed-model sca
 - [Adaptive PValue](adaptive-pvalue.md)
 - [Beta Log Likelihood](beta-log-likelihood.md)
 - [Beta Adjusted PValue](beta-adjusted-pvalue.md)
+- [Cis QTL permutation beta adjustment](cis-qtl-permutation-beta-adjustment.md)
 - [Beta approximation of permutation p-values in cis-QTL mapping](beta-approximation-of-permutation-p-values-in-cis-qtl-mapping.md)
 - [Genome-wide association meta-analysis](genome-wide-association-meta-analysis/README.md)
 - [Maternal and fetal genetic effects](maternal-and-fetal-genetic-effects/README.md)
