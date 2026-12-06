@@ -2,11 +2,13 @@
 
 Let $G$ be a group that admits a left-invariant mean $m$ and let $\pi:G\to Q$ be a surjective homomorphism. Then $Q$ admits a left-invariant mean, namely $f\mapsto m(f\circ\pi)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Left-invariant mean on a group](left-invariant-mean.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Left-invariant mean on a group](left-invariant-mean.md)
 
