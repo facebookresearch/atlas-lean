@@ -818,6 +818,50 @@ private lemma adj_of_infix {π : List (Fin n)} (hch : List.IsChain b.Adj π) {v 
     (h : [v, w] <:+: π) : b.Adj v w :=
   List.isChain_pair.1 (hch.infix h)
 
+private lemma aEdge_iff_of_mem {Z : Finset (Fin n)} {π s t : List (Fin n)} {k u : Fin n}
+    (hnd : π.Nodup) (hcl : b.Clean Z π) (hπ : π = s ++ k :: t) :
+    b.AEdge Z π u k ↔ (u ∈ s.getLast? ∨ u ∈ t.head?) ∧ b.Edge u k := by
+  have hkπ : k ∈ π := by rw [hπ]; simp
+  constructor
+  · rintro (⟨huk | huk, he⟩ | ⟨hu, rfl⟩)
+    · exact ⟨Or.inl ((infix_left_iff hnd hπ).1 huk), he⟩
+    · exact ⟨Or.inr ((infix_right_iff hnd hπ).1 huk), he⟩
+    · exact absurd hkπ (b.next_notMem hcl hu)
+  · rintro ⟨hu | hu, he⟩
+    · exact Or.inl ⟨Or.inl ((infix_left_iff hnd hπ).2 hu), he⟩
+    · exact Or.inl ⟨Or.inr ((infix_right_iff hnd hπ).2 hu), he⟩
+
+/-- On a clean path `π = s ++ k :: t` without repeated nodes, an active edge enters `k` exactly
+when a path neighbour of `k` (the last node of `s` or the first node of `t`) has an edge to `k`. -/
+private lemma exists_aEdge_iff_of_mem {Z : Finset (Fin n)} {π s t : List (Fin n)} {k : Fin n}
+    (hnd : π.Nodup) (hcl : b.Clean Z π) (hπ : π = s ++ k :: t) :
+    (∃ u, b.AEdge Z π u k) ↔ (∃ v ∈ s.getLast?, b.Edge v k) ∨ ∃ w ∈ t.head?, b.Edge w k := by
+  simp only [b.aEdge_iff_of_mem hnd hcl hπ, or_and_right, exists_or]
+
+/-- The path neighbours of `k` in `π = s ++ k :: t` lie on `π`. -/
+private lemma mem_of_neighbour {π s t : List (Fin n)} {k u : Fin n} (hπ : π = s ++ k :: t)
+    (hu : u ∈ s.getLast? ∨ u ∈ t.head?) : u ∈ π := by
+  rcases hu with hu | hu
+  · simp [hπ, List.mem_of_getLast? hu]
+  · simp [hπ, List.mem_of_head? hu]
+
+/-- If `u` or `w` is off the path `π`, then `u → w` is an active edge exactly when it is a route
+edge: `u` is in the route set and `w` is its next node. -/
+private lemma aEdge_iff_of_notMem {Z : Finset (Fin n)} {π : List (Fin n)} {u w : Fin n}
+    (h : u ∉ π ∨ w ∉ π) : b.AEdge Z π u w ↔ u ∈ b.routeSet Z π ∧ w = b.next Z u := by
+  refine ⟨fun he => he.resolve_left fun ⟨hinf, _⟩ => ?_, Or.inr⟩
+  rcases h with hu | hw <;> rcases hinf with huw | hwu
+  · exact hu (huw.subset (by simp))
+  · exact hu (hwu.subset (by simp))
+  · exact hw (huw.subset (by simp))
+  · exact hw (hwu.subset (by simp))
+
+/-- The two neighbours of `u` on a path `π = s ++ u :: t` without repeated nodes are distinct. -/
+private lemma neighbour_ne {π s t : List (Fin n)} {u v w : Fin n} (hnd : π.Nodup)
+    (hπ : π = s ++ u :: t) (hv : v ∈ s.getLast?) (hw : w ∈ t.head?) : v ≠ w := by
+  rw [hπ, List.nodup_append] at hnd
+  exact hnd.2.2 v (List.mem_of_getLast? hv) w (List.mem_cons_of_mem _ (List.mem_of_head? hw))
+
 /-- **The coefficient of a node in the parity identity**, for the active edges of a clean active
 path from `x` to `y`: outside `Z` it is `1` exactly at `x` and at `y`. -/
 private lemma coef_eq {Z : Finset (Fin n)} {π : List (Fin n)} {x y : Fin n}
@@ -826,33 +870,15 @@ private lemma coef_eq {Z : Finset (Fin n)} {π : List (Fin n)} {x y : Fin n}
   obtain ⟨hnd, hch, hhd, hlast⟩ := hp
   by_cases huπ : u ∈ π
   · obtain ⟨s, t, hπ⟩ := List.mem_iff_append.1 huπ
-    have hnd' : (s ++ u :: t).Nodup := hπ ▸ hnd
-    have hin : (∃ v, b.AEdge Z π v u) ↔
-        (∃ v ∈ s.getLast?, b.Edge v u) ∨ ∃ w ∈ t.head?, b.Edge w u := by
-      constructor
-      · rintro ⟨v, ⟨hvu | hvu, he⟩ | ⟨hv, rfl⟩⟩
-        · exact Or.inl ⟨v, (infix_left_iff hnd hπ).1 hvu, he⟩
-        · exact Or.inr ⟨v, (infix_right_iff hnd hπ).1 hvu, he⟩
-        · exact absurd huπ (b.next_notMem hcl hv)
-      · rintro (⟨v, hv, he⟩ | ⟨w, hw, he⟩)
-        · exact ⟨v, Or.inl ⟨Or.inl ((infix_left_iff hnd hπ).2 hv), he⟩⟩
-        · exact ⟨w, Or.inl ⟨Or.inr ((infix_right_iff hnd hπ).2 hw), he⟩⟩
-    have hs : ∀ v ∈ s.getLast?, v ∈ π := fun v hv => by
-      rw [hπ]; exact List.mem_append_left _ (List.mem_of_getLast? hv)
-    have ht : ∀ w ∈ t.head?, w ∈ π := fun w hw => by
-      rw [hπ]; exact List.mem_append_right _ (List.mem_cons_of_mem _ (List.mem_of_head? hw))
     have hout := sum_three s.getLast? t.head? (b.Edge u ·) (b.Edge u ·)
       (u ∈ b.routeSet Z π) (b.next Z u) (b.AEdge Z π u ·)
       (fun w => by
         simp only [AEdge, infix_right_iff hnd hπ, infix_left_iff hnd hπ]
         tauto)
-      (fun v hv w hw e => by
-        rw [List.nodup_append] at hnd'
-        exact hnd'.2.2 v (List.mem_of_getLast? hv) w
-          (List.mem_cons_of_mem _ (List.mem_of_head? hw)) e)
-      (fun hR h => b.next_notMem hcl hR (hs _ h))
-      (fun hR h => b.next_notMem hcl hR (ht _ h))
-    rw [hout, ind_congr hin]
+      (fun v hv w hw => neighbour_ne hnd hπ hv hw)
+      (fun hR h => b.next_notMem hcl hR (mem_of_neighbour hπ (Or.inl h)))
+      (fun hR h => b.next_notMem hcl hR (mem_of_neighbour hπ (Or.inr h)))
+    rw [hout, ind_congr (b.exists_aEdge_iff_of_mem hnd hcl hπ)]
     refine coef_arith _ _ _ _ _ _ _ ?_ ?_ ?_ ?_ ?_
     · rw [← isCollOn_iff b hnd hπ]
       exact ⟨fun h => b.isCollOn_of_mem_routeSet hcl h huπ,
@@ -879,24 +905,13 @@ private lemma coef_eq {Z : Finset (Fin n)} {π : List (Fin n)} {x y : Fin n}
       · exact ⟨fun h' => absurd h (b.edge_asymm h'), fun h' => absurd h h'⟩
   · have hxu : u ≠ x := fun e => huπ (e ▸ List.mem_of_head? hhd)
     have hyu : u ≠ y := fun e => huπ (e ▸ List.mem_of_getLast? hlast)
-    have hin : (∃ v, b.AEdge Z π v u) ↔ ∃ v ∈ b.routeSet Z π, b.next Z v = u := by
-      constructor
-      · rintro ⟨v, ⟨hvu | hvu, -⟩ | ⟨hv, rfl⟩⟩
-        · exact absurd (hvu.subset (by simp)) huπ
-        · exact absurd (hvu.subset (by simp)) huπ
-        · exact ⟨v, hv, rfl⟩
-      · rintro ⟨v, hv, rfl⟩
-        exact ⟨v, Or.inr ⟨hv, rfl⟩⟩
+    have hin : (∃ v, b.AEdge Z π v u) ↔ ∃ v ∈ b.routeSet Z π, b.next Z v = u :=
+      exists_congr fun v => (b.aEdge_iff_of_notMem (Or.inr huπ)).trans (and_congr_right' eq_comm)
     have hout := sum_three none none (fun _ => False) (fun _ => False)
       (u ∈ b.routeSet Z π) (b.next Z u) (b.AEdge Z π u ·)
       (fun w => by
-        simp only [AEdge, Option.mem_def, reduceCtorEq, false_and, false_or]
-        constructor
-        · rintro (⟨hw | hw, -⟩ | h)
-          · exact absurd (hw.subset (by simp)) huπ
-          · exact absurd (hw.subset (by simp)) huπ
-          · exact h
-        · exact Or.inr)
+        simp only [Option.mem_def, reduceCtorEq, false_and, false_or]
+        exact b.aEdge_iff_of_notMem (Or.inl huπ))
       (by simp) (by simp) (by simp)
     rw [hout, ind_congr hin, ind_neg hxu, ind_neg hyu,
       ind_neg (by simp : ¬∃ v ∈ (none : Option (Fin n)), False)]
@@ -1006,19 +1021,6 @@ private lemma witness_joint_pos [Nonempty α] {Z : Finset (Fin n)} {π : List (F
       exact half_pos one_pos
 
 /-! ### Completeness -/
-
-private lemma aEdge_iff_of_mem {Z : Finset (Fin n)} {π s t : List (Fin n)} {k u : Fin n}
-    (hnd : π.Nodup) (hcl : b.Clean Z π) (hπ : π = s ++ k :: t) :
-    b.AEdge Z π u k ↔ (u ∈ s.getLast? ∨ u ∈ t.head?) ∧ b.Edge u k := by
-  have hkπ : k ∈ π := by rw [hπ]; simp
-  constructor
-  · rintro (⟨huk | huk, he⟩ | ⟨hu, rfl⟩)
-    · exact ⟨Or.inl ((infix_left_iff hnd hπ).1 huk), he⟩
-    · exact ⟨Or.inr ((infix_right_iff hnd hπ).1 huk), he⟩
-    · exact absurd hkπ (b.next_notMem hcl hu)
-  · rintro ⟨hu | hu, he⟩
-    · exact Or.inl ⟨Or.inl ((infix_left_iff hnd hπ).2 hu), he⟩
-    · exact Or.inl ⟨Or.inr ((infix_right_iff hnd hπ).2 hu), he⟩
 
 /-- A node of `Z` on an active path between nodes outside `Z` is a collider of the path. -/
 private lemma isCollOn_of_mem {Z : Finset (Fin n)} {π : List (Fin n)} {x y z : Fin n}
@@ -1143,31 +1145,15 @@ theorem exists_not_condIndep_of_not_dSeparated {α : Type*} [Fintype α] [Nontri
           intro u
           by_cases hu : b.AEdge Z π u k
           · obtain ⟨hnb, hek⟩ := (b.aEdge_iff_of_mem hnd hcl hπ).1 hu
-            have huπ : u ∈ π := by
-              rw [hπ]
-              rcases hnb with hnb | hnb
-              · exact List.mem_append_left _ (List.mem_of_getLast? hnb)
-              · exact List.mem_append_right _ (List.mem_cons_of_mem _ (List.mem_of_head? hnb))
             have hnc : ¬b.IsCollOn π u := fun hc => b.edge_asymm hek (b.edge_of_isCollOn hnd hc
-              (by
-                rcases hnb with hnb | hnb
-                · exact Or.inl ((infix_left_iff hnd hπ).2 hnb)
-                · exact Or.inr ((infix_right_iff hnd hπ).2 hnb)))
-            rw [ind_pos hu, ind_pos ⟨huπ, hnc⟩, one_mul, ind_pos (by tauto)]
+              (hnb.imp (infix_left_iff hnd hπ).2 (infix_right_iff hnd hπ).2))
+            rw [ind_pos hu, ind_pos ⟨mem_of_neighbour hπ hnb, hnc⟩, one_mul, ind_pos (by tauto)]
           · rw [ind_neg hu, zero_mul, ind_neg]
             rw [b.aEdge_iff_of_mem hnd hcl hπ] at hu
             tauto
         rw [Finset.sum_congr rfl fun u _ => hterm u, sum_three _ _ _ _ _ _ _ (fun _ => Iff.rfl)
-          (fun v hv w hw e => by
-            rw [hπ, List.nodup_append] at hnd
-            exact hnd.2.2 v (List.mem_of_getLast? hv) w
-              (List.mem_cons_of_mem _ (List.mem_of_head? hw)) e)
+          (fun v hv w hw => neighbour_ne hnd hπ hv hw)
           (fun h => h.elim) (fun h => h.elim), ind_neg not_false]
-        have hAB : (∃ v ∈ s.getLast?, b.Edge v k) ∨ ∃ w ∈ t.head?, b.Edge w k := by
-          obtain ⟨u, hu⟩ := hk
-          obtain ⟨hu1 | hu1, hu2⟩ := (b.aEdge_iff_of_mem hnd hcl hπ).1 hu
-          · exact Or.inl ⟨u, hu1, hu2⟩
-          · exact Or.inr ⟨u, hu1, hu2⟩
         rw [ind_congr (show k ∈ π ∧ ¬b.IsCollOn π k ↔
           ¬((∃ v ∈ s.getLast?, b.Edge v k) ∧ ∃ w ∈ t.head?, b.Edge w k) by
             rw [← isCollOn_iff b hnd hπ]; exact ⟨fun h => h.2, fun h => ⟨hkπ, h⟩⟩)]
@@ -1179,15 +1165,13 @@ theorem exists_not_condIndep_of_not_dSeparated {α : Type*} [Fintype α] [Nontri
           decide
         · rw [ind_pos fun h => hA h.1, ind_neg hA, ind_pos hB]
           decide
-        · exact absurd hAB fun h => h.elim hA hB
+        · exact absurd ((b.exists_aEdge_iff_of_mem hnd hcl hπ).1 hk) fun h => h.elim hA hB
       · rw [ind_neg fun h => hkπ h.1]
         refine (Finset.sum_eq_zero fun u _ => ?_).symm
         by_cases hu : b.AEdge Z π u k
-        · rcases hu with ⟨huk | huk, -⟩ | ⟨hu, rfl⟩
-          · exact absurd (huk.subset (by simp)) hkπ
-          · exact absurd (huk.subset (by simp)) hkπ
-          · rw [ind_neg (show ¬(u ∈ π ∧ ¬b.IsCollOn π u) from
-              fun h => h.2 (b.isCollOn_of_mem_routeSet hcl hu h.1)), mul_zero]
+        · obtain ⟨hR, rfl⟩ := (b.aEdge_iff_of_notMem (Or.inr hkπ)).1 hu
+          rw [ind_neg (show ¬(u ∈ π ∧ ¬b.IsCollOn π u) from
+            fun h => h.2 (b.isCollOn_of_mem_routeSet hcl hR h.1)), mul_zero]
         · rw [ind_neg hu, zero_mul]
     · simp only [hω₁def]
       split_ifs

@@ -6,4 +6,4 @@ This page records the statement as a proposition.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #347, https://www.erdosproblems.com/347.
+- T. F. Bloom, Erdős Problems, Problem #347, https://www.erdosproblems.com/347 (last edited 22 January 2026; accessed 2026-11-29).
