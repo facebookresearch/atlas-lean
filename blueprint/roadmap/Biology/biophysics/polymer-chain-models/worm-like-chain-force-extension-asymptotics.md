@@ -41,8 +41,6 @@ Decompose into four self-contained sub-results:
 
 $$\lambda_0(\tilde{f}) = -\tilde{f} + \sqrt{\tilde{f}} + c_0 + O(\tilde{f}^{-1/2}), \qquad 1 - \langle \cos\theta \rangle_{\psi_0} = \frac{1}{2\sqrt{\tilde{f}}} + O(\tilde{f}^{-1}).$$
 
-Derived here, not stated in the source: the remainder orders $u(\tilde{f}) = \frac{2}{3}\tilde{f} + O(\tilde{f}^3)$ and $1 - u(\tilde{f}) = \frac{1}{2\sqrt{\tilde{f}}} + O(\tilde{f}^{-1})$ in items 3 and 4, which use the parity and analyticity of the ground-state eigenvalue and the next semiclassical order.
-
 ## Sources
 
 - J. F. Marko and E. D. Siggia, "Stretching DNA", *Macromolecules* 28(26) (1995), 8759–8770, Sec. II–III, Eqs. (4)–(10), in particular Eq. (5) and the limits after Eq. (14). <https://doi.org/10.1021/ma00130a008>

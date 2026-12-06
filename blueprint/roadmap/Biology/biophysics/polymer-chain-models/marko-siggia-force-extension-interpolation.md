@@ -21,10 +21,6 @@ $$\tilde{f}_{\mathrm{MS}}(u) = u + \frac{1}{4(1 - u)^2} - \frac{1}{4}.$$
 
 - [Small-force and large-force elasticity of the worm-like chain](worm-like-chain-force-extension-asymptotics.md)
 
-## Expansion
-
-Derived here, not stated in the source: $\tilde{f}_{\mathrm{MS}}(0) = 0$, $\tilde{f}_{\mathrm{MS}}'(u) = 1 + \frac{1}{2(1-u)^3} > 0$, $\tilde{f}_{\mathrm{MS}}''(u) = \frac{3}{2(1-u)^4} > 0$ and $\lim_{u \to 1^-} \tilde{f}_{\mathrm{MS}}(u) = +\infty$, so $\tilde{f}_{\mathrm{MS}}$ is a $C^\infty$ strictly increasing, strictly convex bijection $[0, 1) \to [0, \infty)$. As $u \to 0^+$, $\tilde{f}_{\mathrm{MS}}(u) = \frac{3}{2} u + \frac{3}{4} u^2 + O(u^3)$, so the inverse satisfies $u(\tilde{f}) = \frac{2}{3}\tilde{f} + O(\tilde{f}^2)$; as $u \to 1^-$, $(1 - u)^2 \tilde{f}_{\mathrm{MS}}(u) \to 1/4$.
-
 ## Sources
 
 - J. F. Marko and E. D. Siggia, "Stretching DNA", *Macromolecules* 28(26) (1995), 8759–8770, Sec. II, Eq. (7). <https://doi.org/10.1021/ma00130a008>
