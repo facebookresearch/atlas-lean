@@ -21,15 +21,15 @@ $$
 
 which depends on the travel rates $l_{ij}$, $r$ as well as on the regional transmission rates. Without travel ($l_{ij}=r=0$, $\beta_i=\beta$) the model reduces to the SIR model with $R_0=\beta/(\gamma+\mu+\delta)$.
 
-## Depends on
+## Expansion
+
+Each column of $V$ follows one infected subpopulation: outflow by removal ($\kappa$) and by travel or return, with the travel or return flow reappearing as inflow to another subpopulation. The departures cancel in the column sum, leaving $\kappa>0$, so $V$ is column diagonally dominant with a positive diagonal and therefore a nonsingular M-matrix. $FV^{-1}$ is then nonnegative and the van den Driessche–Watmough theory applies. Parameterized with census, prevalence and mobile-phone trip data for twenty regions of Kenya, the model shows that mobility moves HIV from high- to low-prevalence regions, raising incidence slightly where prevalence is low and lowering it where prevalence is high, with a small net effect nationally.
+
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 - [Nonsingular M-matrix](../../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md)
 - [$R_0$ as a threshold for the linearized infected subsystem](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
-
-## Expansion
-
-Each column of $V$ follows one infected subpopulation: outflow by removal ($\kappa$) and by travel or return, with the travel or return flow reappearing as inflow to another subpopulation. The departures cancel in the column sum, leaving $\kappa>0$, so $V$ is column diagonally dominant with a positive diagonal and therefore a nonsingular M-matrix. $FV^{-1}$ is then nonnegative and the van den Driessche–Watmough theory applies. Parameterized with census, prevalence and mobile-phone trip data for twenty regions of Kenya, the model shows that mobility moves HIV from high- to low-prevalence regions, raising incidence slightly where prevalence is low and lowering it where prevalence is high, with a small net effect nationally.
 
 ## Sources
 
