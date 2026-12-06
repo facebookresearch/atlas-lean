@@ -24,11 +24,13 @@ where $A_p x$ is the $M \times P$ matrix with columns $(\partial A / \partial p_
 
 The point of the formula is cost: computing $x_p$ directly needs $P$ linear solves with $f_x$, one per parameter, while the adjoint formula needs a single solve with $f_x^{\mathsf T}$, of the same size and conditioning as the linearized state equation, independent of $P$. This is reverse-mode differentiation (backpropagation) of the map $p \mapsto G(p)$. When $f$ is continuously differentiable near $(x_0, p_0)$ with $f(x_0, p_0) = 0$ and $f_x(x_0, p_0)$ invertible, the implicit function theorem supplies such a state map $x$ near $p_0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Jacobian matrix](../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Chain rule for Jacobian matrices](../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md), for differentiating $f(x(p), p) = 0$ and $G(p) = g(x(p), p)$.
 
