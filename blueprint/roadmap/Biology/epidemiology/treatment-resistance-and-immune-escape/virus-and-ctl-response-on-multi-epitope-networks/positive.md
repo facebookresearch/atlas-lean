@@ -1,3 +1,3 @@
 # Positive
 
-Positive states: every component is strictly positive.
+Positive states: `x > 0`, `yᵢ > 0` for every `i` and `Zⱼ > 0` for every `j`.
