@@ -26,14 +26,6 @@ The hull entry is 2.40 kg at 4 cm, measured from the bottom of the hull. Each re
 
 Step 1 adds $0.80\times2=1.60$ kg·cm in record A and $0.80\times10=8.00$ kg·cm in record B. A zero-mass entry leaves both totals unchanged, whatever height it records. All heights here are positive because the datum is the bottom; with a datum higher up, some heights are negative and the fold is the same.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Ling, J. Sanny and W. Moebs, *University Physics Volume 1*, [§9.6, “Center of Mass”](https://openstax.org/books/university-physics-volume-1/pages/9-6-center-of-mass): Eq. (9.19) for the total mass $M=\sum_j m_j$ of a system of particles, and Eq. (9.32), $r_{\mathrm{CM},z}=\frac1M\sum_j m_jz_j$, whose sum $\sum_j m_jz_j$ is the moment that $S$ accumulates. The section's problem-solving strategy “Calculating the Center of Mass” leaves the choice of origin free. The fold computes these sums one entry at a time.
