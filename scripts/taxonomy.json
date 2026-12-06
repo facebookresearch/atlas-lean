@@ -2355,6 +2355,7 @@
   "WantedExt/Physics/SpinExchangeIdentityWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Uncertainty and exchange"},
   "WantedExt/Physics/SymmetricTwoStateDecayWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/TangentPointRotationCurveWanted": {"to": "Physics/classical-mechanics/gravitation-and-orbits", "title": "Gravitation and orbits"},
+  "WantedExt/Physics/TranslationInvariantNearestNeighbourHamiltoniansWanted": {"to": "Physics/quantum-mechanics", "title": "Undecidable problems in quantum physics"},
   "WantedExt/Physics/TwistorIncidenceWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Twistor geometry"},
   "WantedExt/Physics/TwoLevelParamagnetWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetic materials"},
   "WantedExt/Physics/TwoSpinorDiracKleinGordonWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Lorentz spinors and the celestial sphere"},
