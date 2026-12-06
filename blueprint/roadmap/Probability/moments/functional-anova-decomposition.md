@@ -21,11 +21,13 @@ The decomposition apportions the variance of $f(x)$ among the $2^d - 1$ nonempty
 
 **Proof.** Item 1 is the definition of $f_{\{1, \dots, d\}}$, which integrates over no coordinates. Item 2 follows by induction on $|u|$, integrating the defining formula in $x_j$ and using it for the subsets of $u$. For item 3, if $u \ne v$ pick $j$ in one set and not the other, say $j \in u \setminus v$; then $f_v$ does not depend on $x_j$, and integrating $f_u f_v$ first in $x_j$ gives $0$ by item 2 and Fubini's theorem, which applies because $f_u f_v$ is integrable by the Cauchy–Schwarz inequality. Item 4 expands $\int (f - \mu)^2 = \int (\sum_{u \ne \emptyset} f_u)^2$ and uses item 3. Item 5 follows because $g - f_{\mathrm{add}}$ is additive and so orthogonal to $f - f_{\mathrm{add}} = \sum_{|u| \ge 2} f_u$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 Its statement uses only the notions recalled above.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Iterated integrals](../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md), for integrating out one coordinate first.
 - [Cauchy–Schwarz inequality](../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), applied in $L^2([0,1]^d)$.
