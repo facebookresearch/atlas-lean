@@ -1,6 +1,6 @@
 # Rényi area law implies efficient matrix product state approximation
 
-If an $N$-site pure state $|\psi\rangle \in (\mathbb{C}^d)^{\otimes N}$ satisfies a Rényi entanglement area law $S_\alpha(\rho_k) \le S_{\max}$ for some $\alpha \in (0, 1)$ across every contiguous cut $k = 1, \dots, N - 1$, then $|\psi\rangle$ is approximated in Euclidean norm within $\varepsilon \in (0, 1)$ by an MPS of bond dimension $D = \operatorname{poly}(N / \varepsilon) \cdot e^{O(S_{\max})}$.
+If an $N$-site pure state $|\psi\rangle \in (\mathbb{C}^d)^{\otimes N}$ satisfies a Rényi entanglement area law $S_\alpha(\rho_k) \le S_{\max}$ for some $\alpha \in (0, 1)$ across every contiguous cut $k = 1, \dots, N - 1$, then $|\psi\rangle$ is approximated in Euclidean norm within $\varepsilon \in (0, 1)$ by an MPS of bond dimension $\operatorname{poly}(N / \varepsilon) \cdot e^{O(S_{\max})}$, the degree depending on $\alpha$.
 
 Let $|\psi\rangle \in (\mathbb{C}^d)^{\otimes N}$ ($N \ge 2, d \ge 2$) be a unit vector. For each cut $k \in \{1, \dots, N-1\}$, let $\lambda_1^{(k)} \ge \lambda_2^{(k)} \ge \cdots \ge 0$ be the eigenvalues of the reduced state $\rho_k = \operatorname{Tr}_{\{k+1,\dots,N\}}|\psi\rangle\langle\psi|$, and for $\alpha \in (0, 1)$ define the *Rényi entanglement entropy* (in nats)
 
@@ -10,19 +10,15 @@ $$
 
 (Verstraete–Cirac 2006, Lemmas 1 and 2)
 
-**(1) Single-cut Schmidt truncation tail bound.** For every integer bond dimension $D \ge 1$ and every $\alpha \in (0, 1)$, the discarded Schmidt weight $\varepsilon_k(D) = \sum_{j > D} \lambda_j^{(k)}$ obeys
+**(1) Global truncation error (Lemma 1).** Truncating all $N - 1$ bonds sequentially to bond dimension $D$ produces an MPS $|\psi_D\rangle$ with $\||\psi\rangle - |\psi_D\rangle\|_2^2 \le 2 \sum_{k=1}^{N-1} \varepsilon_k(D)$, where $\varepsilon_k(D) = \sum_{j > D} \lambda_j^{(k)}$ is the discarded Schmidt weight at cut $k$.
+
+**(2) Single-cut tail bound (Lemma 2).** For every integer $D \ge 1$ and every $\alpha \in (0, 1)$,
 
 $$
-\varepsilon_k(D) \le \exp\!\left(\frac{1 - \alpha}{\alpha}\bigl(S_\alpha(\rho_k) - \ln D\bigr)\right).
+\ln \varepsilon_k(D) \le \frac{1 - \alpha}{\alpha}\left(S_\alpha(\rho_k) - \ln \frac{D}{1 - \alpha}\right).
 $$
 
-**(2) Global MPS approximation error.** Truncating all $N - 1$ bonds sequentially to bond dimension $D$ produces an MPS $|\psi_D\rangle$ satisfying $\||\psi\rangle - |\psi_D\rangle\|_2^2 \le 2 \sum_{k=1}^{N-1} \varepsilon_k(D)$. Consequently, if $S_\alpha(\rho_k) \le S_{\max}$ for all cuts $k$, choosing
-
-$$
-D = \left\lceil \left(\frac{2(N - 1)}{\varepsilon^2}\right)^{\frac{\alpha}{1 - \alpha}} e^{S_{\max}} \right\rceil = \operatorname{poly}\!\left(\frac{N}{\varepsilon}\right)\, e^{S_{\max}}
-$$
-
-guarantees $\||\psi\rangle - |\psi_D\rangle\|_2 \le \varepsilon$. Conversely, a von Neumann ($\alpha = 1$) area law alone does not guarantee polynomial-bond-dimension MPS approximability without a Rényi ($\alpha < 1$) bound (Schuch–Wolf–Verstraete–Cirac 2008).
+Conversely, a von Neumann ($\alpha = 1$) area law alone does not guarantee polynomial-bond-dimension MPS approximability without a Rényi ($\alpha < 1$) bound (Schuch–Wolf–Verstraete–Cirac 2008).
 
 ## Proof sketch
 

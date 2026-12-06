@@ -16,11 +16,9 @@ $$
 S(\rho_A) \le 2\log_2 D.
 $$
 
-More generally, across any bipartition $A | A^c$ whose boundary crosses $b \ge 1$ bonds of the MPS chain, $\operatorname{rank}(\rho_A) \le D^b$ and $S(\rho_A) \le b\log_2 D$.
-
 ## Proof sketch
 
-Cutting a single bond $\alpha \in \{1, \dots, D\}$ in an open-boundary MPS writes $|\psi\rangle = \sum_{\alpha=1}^D |L_\alpha\rangle_A \otimes |R_\alpha\rangle_{A^c}$, exhibiting $|\psi\rangle$ as a sum of at most $D$ product terms. Hence the Schmidt rank $\operatorname{rank}(\rho_A)$ is at most $D$. By the maximum-entropy bound $S(\rho) \le \log_2 \operatorname{rank}(\rho)$, $S(\rho_A) \le \log_2 D$. Cutting $b$ bonds sums over $D^b$ boundary index tuples $(\alpha_1, \dots, \alpha_b)$, yielding $\operatorname{rank}(\rho_A) \le D^b$ and $S(\rho_A) \le b\log_2 D$ ($b = 2$ for a contiguous block on a ring).
+Cutting a single bond $\alpha \in \{1, \dots, D\}$ in an open-boundary MPS writes $|\psi\rangle = \sum_{\alpha=1}^D |L_\alpha\rangle_A \otimes |R_\alpha\rangle_{A^c}$, exhibiting $|\psi\rangle$ as a sum of at most $D$ product terms. Hence the Schmidt rank $\operatorname{rank}(\rho_A)$ is at most $D$. By the maximum-entropy bound $S(\rho) \le \log_2 \operatorname{rank}(\rho)$, $S(\rho_A) \le \log_2 D$. For a contiguous block on a ring or an interior block, cutting the two boundary bonds sums over $D^2$ index pairs.
 
 ## Depends on
 

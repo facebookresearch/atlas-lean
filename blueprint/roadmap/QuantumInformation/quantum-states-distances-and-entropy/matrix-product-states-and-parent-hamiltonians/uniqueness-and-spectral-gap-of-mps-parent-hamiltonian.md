@@ -1,12 +1,12 @@
 # Uniqueness and spectral gap of the parent Hamiltonian of an injective MPS
 
-For every injective translation-invariant MPS with injectivity length $L \ge 1$, its frustration-free $(L+1)$-local parent Hamiltonian $H_N$ has $|\psi_N\rangle$ as its unique ground state on every periodic chain of length $N \ge 2L + 1$ and admits a uniform spectral gap $\gamma > 0$ independent of $N$.
+For every injective translation-invariant MPS with injectivity length $L \ge 1$, its frustration-free $(L+1)$-local parent Hamiltonian $H_N$ has $|\psi_N\rangle$ as its unique ground state on every periodic chain of length $N \ge 2L$ and admits a uniform spectral gap $\gamma > 0$ independent of $N$.
 
 Let $\{A^{[i]}\}_{i=1}^{d} \subset M_D(\mathbb{C})$ ($d \ge 2$, $D \ge 1$) be an injective translation-invariant MPS tensor with injectivity length $L \ge 1$, and let $H_N = \sum_{k=1}^{N} \tau_k(h)$ be its $(L+1)$-local frustration-free parent Hamiltonian on the periodic chain $(\mathbb{C}^d)^{\otimes N}$.
 
 (Fannes–Nachtergaele–Werner 1992, Theorem 5.4; Nachtergaele 1996, Theorem 3; Perez-Garcia et al. 2007, Theorem 10)
 
-**(1) Intersection property and ground-state uniqueness.** For every open chain of length $M \ge L + 1$, the kernel of the open-boundary parent Hamiltonian $H_M^{\mathrm{open}} = \sum_{k=1}^{M-L} \tau_k(h)$ equals $\mathcal{S}_M = \operatorname{im}(\Gamma_M)$ (of dimension $D^2$ corresponding to the free boundary matrices $X \in M_D(\mathbb{C})$). On a periodic ring of length $N \ge 2L + 1$, closing the boundary enforces the single-trace constraint and yields
+**(1) Intersection property and ground-state uniqueness.** For every open chain of length $M \ge L + 1$, the kernel of the open-boundary parent Hamiltonian $H_M^{\mathrm{open}} = \sum_{k=1}^{M-L} \tau_k(h)$ equals $\mathcal{S}_M = \operatorname{im}(\Gamma_M)$ (of dimension $D^2$ corresponding to the free boundary matrices $X \in M_D(\mathbb{C})$). On a periodic ring of length $N \ge 2L$, closing the boundary enforces the single-trace constraint and yields
 
 $$
 \ker(H_N) = \bigcap_{k=1}^{N} \ker(\tau_k(h)) = \mathbb{C}\,|\psi_N\rangle,
@@ -22,7 +22,7 @@ $$
 
 ## Proof sketch
 
-Part 1 proves the *intersection property* $\mathcal{S}_{m} \otimes \mathbb{C}^d \cap \mathbb{C}^d \otimes \mathcal{S}_{m} = \mathcal{S}_{m+1}$ for all $m \ge L$ by blocking $L$ consecutive sites so that $\Gamma_L$ has a left inverse $\Gamma_L^{-1}$, forcing matching boundary matrices on the overlapping $L$-site block; closing the ring at $N \ge 2L + 1$ forces $X = c I_D$ in $\Gamma_N(X)$, giving uniqueness. Part 2 applies the martingale method (Nachtergaele 1996, Theorem 3): after blocking into super-sites of length $L$, let $P_{[1, n]}$ project onto $\mathcal{S}_n = \ker(H_n^{\mathrm{open}})$ and define the orthogonal increments $E_n = P_{[1, n-1]} \otimes I - P_{[1, n]}$. Because $\mathbb{E}$ has spectral gap $1 - |\lambda_2| > 0$, the overlap norm $\|P_{[1, n]} (I \otimes P_{[n-\ell, n+1]}) - P_{[1, n+1]}\|$ decays exponentially with $\ell$, dropping below $1/\sqrt{2}$ for fixed finite $\ell$; the martingale inequality then yields a system-size-independent lower bound $\gamma(H_N) \ge \gamma_0 > 0$.
+Part 1 proves the *intersection property* $\mathcal{S}_{m} \otimes \mathbb{C}^d \cap \mathbb{C}^d \otimes \mathcal{S}_{m} = \mathcal{S}_{m+1}$ for all $m \ge L + 1$, where the two blocks overlap on at least $L$ sites, by blocking $L$ consecutive sites so that $\Gamma_L$ has a left inverse $\Gamma_L^{-1}$, forcing matching boundary matrices on the overlapping $L$-site block; closing the ring at $N \ge 2L$ forces $X = c I_D$ in $\Gamma_N(X)$, giving uniqueness. Part 2 applies the martingale method (Nachtergaele 1996, Theorem 3): after blocking into super-sites of length $L$, let $P_{[1, n]}$ project onto $\mathcal{S}_n = \ker(H_n^{\mathrm{open}})$ and define the orthogonal increments $E_n = P_{[1, n-1]} \otimes I - P_{[1, n]}$. Because $\mathbb{E}$ has spectral gap $1 - |\lambda_2| > 0$, the overlap norm $\|P_{[1, n]} (I \otimes P_{[n-\ell, n+1]}) - P_{[1, n+1]}\|$ decays exponentially with $\ell$, dropping below $1/\sqrt{2}$ for fixed finite $\ell$; the martingale inequality then yields a system-size-independent lower bound $\gamma(H_N) \ge \gamma_0 > 0$.
 
 ## Depends on
 

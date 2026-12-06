@@ -1,20 +1,16 @@
 # Pauli-weight scaling of Jordan–Wigner and Bravyi–Kitaev fermion encodings
 
-Jordan–Wigner and Bravyi–Kitaev both map $N$-mode fermionic operators to $N$-qubit Pauli strings, but with exponentially different locality: Jordan–Wigner has worst-case Pauli weight $N$, whereas Bravyi–Kitaev's Fenwick-tree encoding bounds every Majorana operator weight by $\lceil \log_2 N \rceil + 1 = O(\log N)$.
+Jordan–Wigner and Bravyi–Kitaev both map each of the $2N$ Majorana operators of $N$ fermionic modes to a single $N$-qubit Pauli string, with exponentially different locality: Jordan–Wigner has worst-case Majorana weight $N$, whereas Bravyi–Kitaev's Fenwick-tree encoding gives Majorana weight $O(\log N)$.
 
 Let $N \ge 2$ be the number of fermionic spin-orbitals with creation and annihilation operators $a_j^\dagger, a_j$ ($j \in \{0, \dots, N-1\}$) obeying the canonical anticommutation relations $\{a_j, a_k^\dagger\} = \delta_{jk} I$ and $\{a_j, a_k\} = 0$, and let $c_{2j} = a_j + a_j^\dagger$ and $c_{2j+1} = -i(a_j - a_j^\dagger)$ be the $2N$ Hermitian Majorana operators ($\{c_p, c_q\} = 2\delta_{pq} I$). Define the *Pauli weight* of a Pauli string $P \in \{I, X, Y, Z\}^{\otimes N}$ to be the number of qubits on which it acts non-trivially (not $I$).
 
 (Jordan–Wigner 1928; Bravyi–Kitaev 2002, Section 3; Seeley–Richard–Love 2012, Section III)
 
-**(1) Linear worst-case weight of Jordan–Wigner.** Under the Jordan–Wigner transformation $c_{2j} = Z_0 \cdots Z_{j-1} X_j$ and $c_{2j+1} = Z_0 \cdots Z_{j-1} Y_j$, the Majorana operators on mode $j$ have exact Pauli weight $j + 1$, giving worst-case weight $N$ and average weight $(N + 1)/2 = \Theta(N)$.
+**(1) Linear worst-case weight of Jordan–Wigner.** Under the Jordan–Wigner transformation $c_{2j} = Z_0 \cdots Z_{j-1} X_j$ and $c_{2j+1} = Z_0 \cdots Z_{j-1} Y_j$, the Majorana operators on mode $j$ have exact Pauli weight $j + 1$, giving worst-case weight $N$.
 
-**(2) Logarithmic worst-case weight of Bravyi–Kitaev.** Under the Bravyi–Kitaev transformation (for $N = 2^r$, $r \ge 1$, storing partial sums of occupation numbers modulo $2$ via the $N \times N$ binary Fenwick matrix $\beta_N$ with inverse $\beta_N^{-1}$ over $\mathbb{F}_2$), each mode $j$ has an update set $U(j)$, a parity set $P(j)$, and a flip set $F(j)$ determined by the binary tree of depth $r = \log_2 N$: for $N = 2^r$, every Majorana operator $c_{2j}, c_{2j+1}$ is a single Pauli string acting nontrivially only on $\{j\} \cup U(j) \cup P(j)$ (respectively $\{j\} \cup U(j) \cup (P(j) \setminus F(j))$), whose cardinality is bounded by
+**(2) Logarithmic worst-case weight of Bravyi–Kitaev.** Under the Bravyi–Kitaev transformation (for $N = 2^r$, $r \ge 1$, storing partial sums of occupation numbers modulo $2$ via the $N \times N$ binary Fenwick matrix $\beta_N$ with inverse $\beta_N^{-1}$ over $\mathbb{F}_2$), each mode $j$ has an update set $U(j)$, a parity set $P(j)$, and a flip set $F(j)$ determined by the binary tree of depth $r = \log_2 N$: for $N = 2^r$, every Majorana operator $c_{2j}, c_{2j+1}$ is a single Pauli string acting nontrivially only on $\{j\} \cup U(j) \cup P(j)$ (respectively $\{j\} \cup U(j) \cup (P(j) \setminus F(j))$), and the update and parity sets have size $O(\log N)$, so $\operatorname{wt}(c_{2j}), \operatorname{wt}(c_{2j+1}) = O(\log N)$.
 
-$$
-\operatorname{wt}(c_{2j}),\; \operatorname{wt}(c_{2j+1}) \le r + 1 = \log_2 N + 1 \qquad (\text{and } \le \lceil \log_2 N \rceil + 1 \text{ for general } N \ge 2),
-$$
-
-an exponential reduction from $O(N)$ to $O(\log N)$ Pauli weight per fermionic operator (and hence per $2$-body chemistry term $a_p^\dagger a_q^\dagger a_r a_s$).
+The single-string statement is for Majoranas only: a general fermionic operator is a sum of Pauli strings, already $a_0 = (X_0 + iY_0)/2$ under Jordan–Wigner. A quartic chemistry term $a_p^\dagger a_q^\dagger a_r a_s$ is a sum of products of four Majoranas, so the bounds control the maximum weight of its Pauli summands, $O(N)$ under Jordan–Wigner and $O(\log N)$ under Bravyi–Kitaev in the worst case; this is a worst-case improvement, not a pointwise one for every term.
 
 ## Proof sketch
 
