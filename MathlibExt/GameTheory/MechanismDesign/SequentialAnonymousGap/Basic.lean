@@ -19,7 +19,10 @@ Single item, independent buyers with nonnegative values. A buyer with value law 
 accepts a price `p` iff its value is at least `p` (buying at equality). Jin, Lu, Tang and Xiao
 (§2.1–2.2) take independent value laws, triangular parameters `v ≥ 0`, `0 ≤ q ≤ 1` and
 nonnegative posted prices. The formulas below are defined for all measures, lists and real
-inputs; they are probabilities and expected revenues only on that domain.
+inputs; they are probabilities and expected revenues on that domain, and for unrestricted inputs
+that interpretation is not guaranteed. Some of it survives outside the source's model: for
+independent probability laws, `anonymousRevenue μ p` is the expected receipt at every real price,
+so with at least one buyer, a negative price accepted with probability one earns that price.
 
 * `acceptProb μ p = μ.real (Ici p)` and `refuseProb μ p = μ.real (Iio p)`: the real values
   (`ENNReal.toReal`) of the masses of the upper tail and of the strict lower tail; an infinite
@@ -60,8 +63,10 @@ of the mass of values strictly below `p`, not necessarily a probability (twice t
 noncomputable def refuseProb (μ : Measure ℝ) (p : ℝ) : ℝ := μ.real (Iio p)
 
 /-- The anonymous revenue formula `p (1 - ∏ᵢ μᵢ(Iio p))`. When the values are independent with
-probability laws `μ` it is the expected revenue of offering the common price `p` (a tie buys);
-for general measures it is only this formula. -/
+probability laws `μ` it is the expected revenue of offering the common price `p` (a tie buys), at
+every real `p`. With at least one buyer, a negative price that everyone accepts earns that price.
+With no buyers the receipt is `0`. Jin, Lu, Tang and Xiao (§2.2) post only nonnegative prices.
+For general measures it is only this formula. -/
 noncomputable def anonymousRevenue {ι : Type*} [Fintype ι] (μ : ι → Measure ℝ) (p : ℝ) : ℝ :=
   p * (1 - ∏ i, refuseProb (μ i) p)
 
@@ -76,7 +81,8 @@ noncomputable def seqRevenueList : List (ℝ × ℝ) → ℝ
 /-- Apply `seqRevenueList` to `order` using the prices `price` and the real values
 `acceptProb (μ i) (price i)` of the upper-tail masses, which are acceptance probabilities for
 probability laws. A repeated entry contributes again to this formula; the independent-buyer
-interpretation uses each buyer at most once. -/
+interpretation uses each buyer at most once. Jin, Lu, Tang and Xiao (§2.2) visit all buyers in a
+permutation with nonnegative prices; this formula takes any list of buyers and any real prices. -/
 noncomputable def seqRevenue {ι : Type*} (μ : ι → Measure ℝ) (order : List ι) (price : ι → ℝ) :
     ℝ :=
   seqRevenueList (order.map fun i => (price i, acceptProb (μ i) (price i)))
@@ -90,13 +96,16 @@ structure IsValueLaw (μ : Measure ℝ) : Prop where
 structure IsRegularLaw (μ : Measure ℝ) : Prop extends IsValueLaw μ where
   concave : ConcaveOn ℝ (Ioc 0 1) (revenueCurve μ)
 
-/-- The triangular refusal formula: `0` for `p ≤ 0`, `1` for `p > v`, and
-`(1-q)p / ((1-q)p + vq)` on `(0, v]`. For `v ≥ 0` and `0 ≤ q ≤ 1`, the parameters of Jin, Lu,
-Tang and Xiao (§2.1–2.2), it is the probability `Pr[b < p]` that a buyer with the triangular law
-`TRI(v, q)` refuses the price `p`. Refusal is the strict lower tail because a tie accepts, so for
-`v > 0` the value at `p = v` is `1 - q` (`triRefuse_self`); at `v = 0` the price `0` gives `0`
-for every `q`, as for the point mass at `0`. The source posts nonnegative prices; the value `0`
-at negative prices is an extension. For other parameters it need not be a probability:
+/-- The triangular refusal formula: `0` if `p ≤ 0`; otherwise `1` if `p > v`; otherwise
+`(1-q)p / ((1-q)p + vq)`. The first case takes precedence, so `triRefuse (-2) q (-1) = 0` for
+every `q` although `-1 > -2`. For `v ≥ 0` and `0 ≤ q ≤ 1`, the parameters of Jin, Lu, Tang and
+Xiao (§2.1), it is the probability `Pr[b < p]` that a buyer with the triangular law `TRI(v, q)`
+refuses the price `p`. For `v > 0` and `0 < q < 1`, the paper gives the closed CDF as
+`(1-q)p / ((1-q)p + vq)` on `[0, v)` and `1` from `v` on.
+Refusal is the strict lower tail because a tie accepts, so for `v > 0` the value at `p = v`
+is `1 - q` (`triRefuse_self`); at `v = 0` the price `0` gives `0` for every `q`, as for the point
+mass at `0`. The source posts nonnegative prices; at a negative price the value `0` is still
+`Pr[b < p]`, since the values are nonnegative. For other parameters it need not be a probability:
 `triRefuse 1 2 1` is `-1`. -/
 noncomputable def triRefuse (v q p : ℝ) : ℝ :=
   if p ≤ 0 then 0 else if v < p then 1 else (1 - q) * p / ((1 - q) * p + v * q)
@@ -135,7 +144,9 @@ end Laws
 /-- **Triangular dominance.** If `μ` is regular and `q = Pr[b ≥ v]` is its acceptance
 probability at a price `v ≥ 0`, then at every real price `p` the refusal probability
 `Pr[b < p]` is at most `triRefuse v q p`, the refusal probability of `TRI(v, q)` (here
-`0 ≤ q ≤ 1`). -/
+`0 ≤ q ≤ 1`). The proof of Lemma 2 of Jin, Lu, Tang and Xiao uses this at nonnegative prices,
+with `v` a price of an optimal sequential mechanism; here `v` is any nonnegative price, and at
+`p ≤ 0` both sides are `0`. -/
 theorem IsRegularLaw.refuseProb_le_triRefuse {μ : Measure ℝ} (h : IsRegularLaw μ) {v : ℝ}
     (hv : 0 ≤ v) (p : ℝ) : refuseProb μ p ≤ triRefuse v (acceptProb μ v) p := by
   have := h.isProb

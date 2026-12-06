@@ -14,46 +14,91 @@ public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Facts
 @[expose] public section
 
 /-!
-# The upper bound of Theorem 1
+# The upper bound of Theorem 1: the optimization part
 
-Jin, Lu, Tang and Xiao, §3.1–3.2, Lemmas 3 and 4. For independent regular buyers, the revenue
-formula of every sequential posted-price mechanism is at most `C*` times the best anonymous
-revenue formula over nonnegative prices.
+Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms", SODA 2019
+(pp. 209–228) and *SIAM J. Comput.* 49(5) (2020), pp. 927–958. The numbering below is that of
+arXiv:1804.00480v2: Section 3.2, Lemmas 3 and 4 and the display after Lemma 4.
 
-The proof of Lemmas 3–4 is organised as one forward induction: after the first `k` buyers of
-the sorted reduced instance, with `W = ∑ log(1 + vᵢqᵢ/(1 - qᵢ))` and `y = R⁻¹(W)`, the revenue
-collected so far is at most the potential `Φ(y)` and the probability that no buyer has
-bought is at most `e^{-Q(y)}`. Raising each `vₖ` to the tight value (Lemma 3) is the
-inequality `(v - 1) q ≤ (y - 1) q̄` inside `step_bound`.
+The source bounds the objective of its program (P3) for triangular buyers `TRI(vᵢ, qᵢ)` with
+`v₁ > v₂ > ⋯ > vₙ ≥ 1` under the relaxed constraint (C3.2). Here the buyers form a list
+`[(v₁, q₁), …, (vₘ, qₘ)]` with `vᵢ > 1` and `0 < qᵢ < 1`: `acc_add_mul_excess_le` assumes no
+order, and `constraintsFrom_zero` needs only a nonincreasing one. `Theorem` combines this with
+the reduction of Section 3.1.
+
+The proof is one forward induction over the list. For a prefix of length `k`, `1 ≤ k ≤ m`, it
+tracks three numbers:
+
+* `W = ∑_{i ≤ k} log(1 + vᵢqᵢ/(1 - qᵢ))`, the left side of (C3.2);
+* `acc = ∑_{i ≤ k} (vᵢ - 1) qᵢ ∏_{j < i} (1 - qⱼ)`, the excess formula in list order;
+* `P = ∏_{i ≤ k} (1 - qᵢ)`, the probability that none of the first `k` buyers accepts.
+
+Offering buyer `i` its own value `vᵢ` earns `vᵢ qᵢ ∏_{j < i} (1 - qⱼ)`, more than its term in
+`acc` by `qᵢ ∏_{j < i} (1 - qⱼ)`, so `acc` is not the revenue collected. For the source's strictly
+decreasing order the whole sum is the source's `E[(W_TRI - 1)₊]`, the expected virtual welfare
+above the deterministic unit `1`. Without an ordering hypothesis the formula need not give
+that welfare: the buyers `(2, 1/4)` and `(3, 1/4)` give `5/8` in this order and `11/16` in the
+reverse one.
+
+The invariant `GapInv W acc P` has two cases. Before any buyer it is `W = acc = 0` with `P ≤ 1`;
+the empty prefix has no finite tight value (the source sets `v₀ = ∞`), and the induction starts
+at `P = 1`. After a nonempty prefix there is `y > 1` with `R y = W`, the value at which (C3.2)
+would be tight, and `acc ≤ Φ(y)`, `P ≤ e^{-Q(y)}`. `step_bound` adds one buyer: it adds
+`(v - 1) q P` to `acc`, multiplies `P` by `1 - q`, and always ends in the second case. It is a
+comparison for that one buyer, not the source's replacement of a whole instance: it uses the
+inequality behind Lemma 3, `(v - 1) q ≤ (y' - 1) q̄` for the value `y' = R⁻¹(W + wgt (v, q))` and
+the probability `q̄` with the same weight at `y'`, and the estimates of Lemma 4, which the source
+states for instances that make (C3.2) tight (its (C3.3)). A nonempty prefix has `acc ≤ Φ(y)`.
+The final excess is at most `C* - 2` even for an empty list (`acc_add_mul_excess_le`).
+
+All statements are about real numbers and the formulas of `Basic` and `Reduction`.
 -/
 
 open MeasureTheory Set Filter Real Topology
 
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
-/-- `log(1 + vq / (1 - q))`, the weight of a triangular buyer in constraint (C3.2). -/
+/-- **The weight of a triangular buyer.** `wgt (v, q) = log(1 + vq / (1 - q))`, the term of the
+buyer `TRI(v, q)` in constraint (C3.2). It is a total function of the pair, with `x / 0 = 0` and
+`log x = log |x|` for `x ≠ 0`. On the reduced buyers it is the source's term; at `q = 1`
+the division by zero makes it `log 1 = 0`, a convention, not a weight from the source. It is
+positive for `v > 1` and `0 < q < 1` (`wgt_pos`).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Section 3.2, constraint (C3.2). -/
 noncomputable def wgt (a : ℝ × ℝ) : ℝ := log (1 + a.1 * a.2 / (1 - a.2))
 
-/-- Constraint (C3.2) along a list, started from accumulated weight `W`. -/
+/-- **Constraint (C3.2) along a list.** For a real `W` and a list `[a₁, …, aₘ]` with
+`aᵢ = (vᵢ, qᵢ)`, `ConstraintsFrom W [a₁, …, aₘ]` says `W + wgt a₁ + ⋯ + wgt aₖ ≤ Rgap vₖ` for
+every `k = 1, …, m`; it holds for the empty list. At `W = 0` with the source's reduced buyers
+in decreasing order these are (C3.2). The definition here requires no order.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Section 3.2, constraint (C3.2). -/
 def ConstraintsFrom : ℝ → List (ℝ × ℝ) → Prop
   | _, [] => True
   | W, a :: l => W + wgt a ≤ Rgap a.1 ∧ ConstraintsFrom (W + wgt a) l
 
-/-- The induction invariant: either nothing has been processed, or `R y = W`, the revenue so
-far is at most `Φ(y)` and the no-sale probability is at most `e^{-Q y}`. -/
+/-- **The induction invariant.** For real numbers `W`, `acc` and `P`, `GapInv W acc P` holds when
+either
+
+* `W = 0`, `acc = 0` and `P ≤ 1` (before any buyer; there is no finite tight value), or
+* there is `y > 1` with `Rgap y = W`, `acc ≤ Φ(y)` and `P ≤ e^{-Q(y)}`.
+
+The cases are separate: at `W = 0` the second is impossible, since `Rgap y > 0` for `y > 1`. The
+invariant bounds `P` only from above (`GapInv 0 0 (-2)` holds); `step_bound` assumes `P ≥ 0`
+separately, and the induction starts at `P = 1`. In the induction `W` is the accumulated weight,
+`acc` the excess formula `∑ (vᵢ - 1) qᵢ ∏_{j < i} (1 - qⱼ)` in list order, and `P` the
+probability that no processed buyer has accepted.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Lemma 4 (Appendix C.5), whose induction starts from `v₀ = ∞`. -/
 def GapInv (W acc P : ℝ) : Prop :=
   (W = 0 ∧ acc = 0 ∧ P ≤ 1) ∨
     ∃ y, 1 < y ∧ Rgap y = W ∧ acc ≤ potential y ∧ P ≤ exp (-Q y)
-
-/-- `∫₁^∞ (1 - e^{-Q})`, so that `C* = 2 + gapIntegral`. -/
-noncomputable def gapIntegral : ℝ := ∫ t in Ioi 1, integrand t
-
-lemma gapIntegral_nonneg : 0 ≤ gapIntegral := integral_Ioi_nonneg_of_gt le_rfl
-
-lemma sharpConstant_eq : cStar = 2 + gapIntegral := rfl
-
-lemma two_le_sharpConstant : 2 ≤ cStar := by
-  rw [sharpConstant_eq]; linarith [gapIntegral_nonneg]
 
 lemma alg_step {v q y c D E : ℝ} (hv : 1 < v) (hq0 : 0 < q) (hq1 : q < 1) (hvy : v ≤ y)
     (hc : c = v * q / (1 - q)) (hE : 0 < E) (hE' : E ≤ 1 + c / y) (hD : (1 - 1 / y) * c ≤ D) :
@@ -101,7 +146,21 @@ lemma exp_wgt {a : ℝ × ℝ} (h1 : 1 < a.1) (h2 : 0 < a.2) (h3 : a.2 < 1) :
   rw [exp_log (by linarith)]
   ring
 
-/-- One step of the forward induction (Lemmas 3 and 4 for one buyer). -/
+/-- **One buyer of the induction.** Let `GapInv W acc P` hold with `P ≥ 0` and `W ≥ 0`, and let
+`a = (v, q)` have `v > 1`, `0 < q < 1` and satisfy (C3.2) at this buyer: `W + wgt a ≤ Rgap v`.
+Then `GapInv (W + wgt a) (acc + (v - 1) q P) (P (1 - q))`, always in the case with `y > 1`.
+
+The accumulator grows by the excess `(v - 1) q P`; offering `v` earns `v q P`. The step compares
+this one buyer with the buyer of the same weight at the tight value `y' = R⁻¹(W + wgt a)`, the
+inequality behind the source's Lemma 3, and then applies the estimates of Lemma 4: from the
+initial case the limits at `y → ∞` (`fact_two_top`, `fact_three_top`, `base_le_potential`),
+otherwise Facts 2 and 3 between the old and the new tight value (`fact_two`, `fact_three`,
+`step_le_potential`). It does not build the source's modified instance, and the source states
+Lemma 4 for instances that make (C3.2) tight, its (C3.3).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Lemma 3 (Appendix C.4) and Lemma 4 (Appendix C.5). -/
 theorem step_bound {W acc P : ℝ} (hI : GapInv W acc P) (hP : 0 ≤ P) (hW : 0 ≤ W)
     {a : ℝ × ℝ} (h1 : 1 < a.1) (h2 : 0 < a.2) (h3 : a.2 < 1) (hC : W + wgt a ≤ Rgap a.1) :
     GapInv (W + wgt a) (acc + (a.1 - 1) * a.2 * P) (P * (1 - a.2)) := by
@@ -164,17 +223,26 @@ theorem step_bound {W acc P : ℝ} (hI : GapInv W acc P) (hP : 0 ≤ P) (hW : 0 
             mul_le_mul hPy hB (by linarith) (exp_pos _).le
         _ = exp (-Q y') := by rw [hsplit]; ring
 
-/-- **The optimization part of the upper bound.** -/
+/-- **The excess is at most `C* - 2`.** Let `l` be a list of pairs `(v, q)` with `v > 1` and
+`0 < q < 1`, in any order, and let `W`, `acc`, `P` be reals with `GapInv W acc P`, `P ≥ 0`,
+`W ≥ 0` and `ConstraintsFrom W l`. Then `acc + P · excess l ≤ ∫_{(1, ∞)} (1 - e^{-Q})`, which is
+`cStar - 2`. From the initial state `W = acc = 0`, `P = 1` this bounds `excess l`, the excess
+formula of `l` in list order, not a revenue.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Section 3.2, the display after Lemma 4 (Lemma 4 for every index, then
+`∫_{vₙ}^∞ ≤ ∫_1^∞`). -/
 theorem acc_add_mul_excess_le : ∀ (l : List (ℝ × ℝ)) (W acc P : ℝ), GapInv W acc P → 0 ≤ P →
     0 ≤ W → (∀ a ∈ l, 1 < a.1 ∧ 0 < a.2 ∧ a.2 < 1) → ConstraintsFrom W l →
-    acc + P * excess l ≤ gapIntegral := by
+    acc + P * excess l ≤ ∫ t in Ioi 1, integrand t := by
   intro l
   induction l with
   | nil =>
     intro W acc P hI _ _ _ _
     simp only [excess, mul_zero, add_zero]
     rcases hI with ⟨_, rfl, _⟩ | ⟨y, hy, _, hacc, _⟩
-    · exact gapIntegral_nonneg
+    · exact integral_Ioi_nonneg_of_gt le_rfl
     · exact hacc.trans (potential_le hy)
   | cons a l ih =>
     intro W acc P hI hP hW hl hC
@@ -267,8 +335,17 @@ lemma triProd_le_mem {L : List (ℝ × ℝ)} (hL : Valid L) {a : ℝ × ℝ} (ha
         mul_le_mul hs (mul_le_mul_of_nonneg_left ht hr) (by positivity) zero_le_one
     _ = triRefuse a.1 a.2 x := by ring
 
-/-- **Constraint (C3.2)** from the anonymous constraint with the limiting triangular law
-`TRI(∞)`. -/
+/-- **Constraint (C3.2) from the anonymous constraint.** Let `L` be a `Valid` list in
+nonincreasing order of value (`L.Pairwise GeFst`; the source's values decrease strictly) whose
+buyers have `v > 1` and `0 < q < 1`. If `1 - x⁻² ≤ triProd L x` for every `x > 1`, then
+`ConstraintsFrom 0 L`. The hypothesis follows when `L` together with the limiting triangular law
+`TRI(∞)` has anonymous revenue formula at most `1` at every `x > 1`
+(`one_sub_inv_sq_le_of_equalRevenue`).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Section 3.2: (C3.1) relaxed by `ln(1 + x/p) ≥ ln(1 + x)/p` and restricted to the
+prices `p = vₖ`. -/
 theorem constraintsFrom_zero {L : List (ℝ × ℝ)} (hL : Valid L) (hs : L.Pairwise GeFst)
     (hv : ∀ a ∈ L, 1 < a.1 ∧ 0 < a.2 ∧ a.2 < 1)
     (hc : ∀ x, 1 < x → 1 - (x ^ 2)⁻¹ ≤ triProd L x) : ConstraintsFrom 0 L := by

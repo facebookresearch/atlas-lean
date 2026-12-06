@@ -42,12 +42,15 @@ into detail.
 
 - [EconCS foundations: players, preferences, profiles, and utility](teaching/econcs-foundations.md): a semester on what utility numbers preserve, from finite menus to random allocations.
 - [Sequential-move and repeated games](teaching/sequential-and-repeated-games.md): a fourteen-week course on which threats and promises survive, from backward induction and Kuhn's equivalence to grim trigger and the Nash-reversion folk theorem, with an [exercise dossier](teaching/sequential-and-repeated-games-exercises.md) and [worked solutions](teaching/sequential-and-repeated-games-solutions.md).
+- [Automated mechanism design](teaching/automated-mechanism-design.md): a fourteen-week course on compiling incentive constraints, certifying optimal mechanisms and testing where the results stop applying.
 - [Simple versus optimal mechanisms](teaching/simple-versus-optimal-mechanisms/README.md): a graduate semester on the revenue lost to simpler single-item auctions, with worked bounds, counterexamples, and a two-bidder uniform capstone.
 - [Social choice and rank aggregation](teaching/social-choice-rank-aggregation.md): compare the axioms and computational cost of voting rules, from two alternatives to a certified three-way majority cycle.
 - [Fair division](teaching/fair-division/README.md): a fourteen-week course on indivisible goods, cake and rent, with worked examples and a runnable Lean capstone.
 
 - [Exchange Markets and Market Equilibrium](teaching/exchange-markets/README.md): a fourteen-week course with checked exchange and Fisher theorems, boundary exercises and a two-consumer capstone.
+- [Matching markets](teaching/matching-markets.md): a semester on blocking pairs, deferred acceptance, housing trades and contracts, with a reproducible capstone.
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
+- [Computation of equilibria in repeated-move games](teaching/repeated-move-games.md): follow empirical best responses from Robinson to Shapley, then audit the deviations ruled out by each form of regret.
 - [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
 
 - [Genes and Environment](teaching/genes-and-environment.md): an undergraduate course on four observed risks and a graduate course on how their contrasts change with the target population and exposure recording.

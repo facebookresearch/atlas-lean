@@ -44,17 +44,23 @@ open MeasureTheory Set Filter
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
 /-- The product of the formulas `triRefuse v q x` over the list. For parameters `v ≥ 0`,
-`0 ≤ q ≤ 1` (`Valid`, as in Jin, Lu, Tang and Xiao, §2.1–2.2) it is the probability that
-independent triangular buyers all refuse the price `x`. -/
+`0 ≤ q ≤ 1` (`Valid`, as in Jin, Lu, Tang and Xiao, §2.1) it is the probability that
+independent triangular buyers all refuse the price `x`; for the empty list it is `1` at every
+price. The source (§3.1) writes this product at nonnegative prices `x` over the buyers with
+`v ≥ x` only; for `x > 0` the other factors are `1`. -/
 noncomputable def triProd (L : List (ℝ × ℝ)) (x : ℝ) : ℝ :=
   (L.map fun a => triRefuse a.1 a.2 x).prod
 
 /-- The anonymous revenue formula `x (1 - triProd L x)`. For a `Valid` list it is the expected
 revenue of the common price `x` against independent triangular buyers; for general real pairs it
-need not be: `triAP [(1, 2)] 1 = 2`. -/
+need not be: `triAP [(1, 2)] 1 = 2`. Jin, Lu, Tang and Xiao (§2.2, §3.1) take independent
+triangular buyers with `v ≥ 0`, `0 ≤ q ≤ 1` and a nonnegative common price. At a negative price
+`x` a nonempty `Valid` list gives `x`, every buyer accepting, and the empty list gives `0`, since
+no buyer pays. -/
 noncomputable def triAP (L : List (ℝ × ℝ)) (x : ℝ) : ℝ := x * (1 - triProd L x)
 
-/-- Parameters `v ≥ 0` and `q ∈ [0, 1]`. -/
+/-- Parameters `v ≥ 0` and `q ∈ [0, 1]`, those of the triangular laws `TRI(v, q)` of Jin, Lu,
+Tang and Xiao (§2.1). It does not restrict prices; the source's common prices are nonnegative. -/
 def Valid (L : List (ℝ × ℝ)) : Prop := ∀ a ∈ L, 0 ≤ a.1 ∧ 0 ≤ a.2 ∧ a.2 ≤ 1
 
 /-- `∑ vᵢ qᵢ`. -/
@@ -220,7 +226,10 @@ triangular parameters is no larger than that of the environment. The client test
 the duplicate-free order and the nonnegative common price cannot be dropped: listing a buyer
 twice, or offering a negative common price, reverses the inequality. The nonnegative personal
 prices are the chosen prices at which `refuseProb_le_triRefuse` applies (it needs `v ≥ 0`);
-the test gives no counterexample without them. -/
+the test gives no counterexample without them. In Lemma 2 of Jin, Lu, Tang and Xiao the
+triangular instance comes from an optimal sequential mechanism, its full optimal permutation of
+all buyers and its prices; here the order is any duplicate-free list of buyers and the prices are
+any nonnegative reals. -/
 theorem triAP_toTri_le {μ : ι → Measure ℝ} (hμ : ∀ i, IsRegularLaw (μ i)) {order : List ι}
     (hnd : order.Nodup) {price : ι → ℝ} (hp : ∀ i, 0 ≤ price i) {x : ℝ} (hx : 0 ≤ x) :
     triAP (toTri μ order price) x ≤ anonymousRevenue μ x := by
@@ -422,7 +431,8 @@ lemma triProd_le_of_ge {x : ℝ} (hx : 0 < x) :
 either has `seqRevenueList` at most `1`, or one unit of it can be charged to the limiting
 triangular law `TRI(∞)` with CDF `x ↦ x/(1+x)` for `x ≥ 0` and `0` below: there is a sorted list
 `L'` with `seqRevenueList L ≤ 1 + seqRevenueList L'` such that `L'` together with `TRI(∞)` still
-has anonymous revenue at most `1` at every price `x > 0`.
+has anonymous revenue at most `1` at every price `x > 0`. The source states the anonymous
+constraint for prices in `(1, ∞)`; for a `Valid` list it holds at every price in `(0, 1]` anyway.
 
 This corrects two points of the proof of Lemma 11 in Appendix C.3 of Jin, Lu, Tang and Xiao.
 Its first revenue comparison is printed in the reverse direction; the argument needs the one
