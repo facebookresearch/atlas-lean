@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/HigherANumbersPeriodicSumSumHigherANumberDeltaPeriodic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e3b0ebec7b73985c72371e36788088f9015db918755b65743daecb9d4946cff6", "rationale": "Moved `deltaZeroSumCorrection` from WantedExt/NumberTheory/HigherANumbersPeriodicSumWanted.lean when `sum_higherANumberDelta_periodic` was proved, preserving their names, definitions and statements."}
+  ]
+}
