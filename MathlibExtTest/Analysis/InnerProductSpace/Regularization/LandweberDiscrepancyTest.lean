@@ -81,4 +81,45 @@ private theorem realIdentity_no_stop_at_initial_threshold (n : ℕ) :
       simp only [preconditionedLandweber_id_id_one_succ]
       norm_num [realIdentity, Real.norm_eq_abs]
 
+-- With the identity operator, halving preconditioner, step size one, initial point `2`
+-- and zero target, the residuals are `2, 1, 1 / 2, ...`. The weak current comparison
+-- accepts index `1` (residual `1 ≤ 1`) while the strict preceding comparison
+-- (`1 < 2`) is what excludes later indices.
+private theorem halving_iterates (n : ℕ) :
+    preconditionedLandweber (ContinuousLinearMap.id ℝ ℝ)
+        ((1 / 2 : ℝ) • ContinuousLinearMap.id ℝ ℝ) 1 2 0 n = 2 / 2 ^ n := by
+  induction n with
+  | zero => norm_num
+  | succ n ih =>
+    rw [preconditionedLandweber_succ, ih]
+    simp [ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
+    field_simp
+    ring
+
+private theorem halving_discrepancy_at_one :
+    IsLandweberDiscrepancy (ContinuousLinearMap.id ℝ ℝ)
+        ((1 / 2 : ℝ) • ContinuousLinearMap.id ℝ ℝ) 1 1 1 2 0 1
+    ∧ ¬ IsLandweberDiscrepancy (ContinuousLinearMap.id ℝ ℝ)
+        ((1 / 2 : ℝ) • ContinuousLinearMap.id ℝ ℝ) 1 1 1 2 0 2
+    ∧ ¬ IsLandweberDiscrepancy (ContinuousLinearMap.id ℝ ℝ)
+        ((1 / 2 : ℝ) • ContinuousLinearMap.id ℝ ℝ) 1 1 1 2 0 0 := by
+  have hres : ∀ n : ℕ,
+      ‖ContinuousLinearMap.id ℝ ℝ
+          (preconditionedLandweber (ContinuousLinearMap.id ℝ ℝ)
+            ((1 / 2 : ℝ) • ContinuousLinearMap.id ℝ ℝ) 1 2 0 n) - 0‖ = 2 / 2 ^ n := by
+    intro n
+    rw [halving_iterates]
+    simp [ContinuousLinearMap.id_apply, Real.norm_eq_abs, abs_of_pos (by positivity : (0:ℝ) < 2 / 2 ^ n)]
+  refine ⟨⟨by norm_num, ?_, ?_⟩, ?_, ?_⟩
+  · rw [hres]
+    norm_num
+  · rw [hres]
+    norm_num
+  · rw [isLandweberDiscrepancy_succ_iff]
+    intro h
+    rw [hres, hres] at h
+    norm_num at h
+  · intro h
+    exact (Nat.lt_irrefl 0) h.1
+
 end ContinuousLinearMap

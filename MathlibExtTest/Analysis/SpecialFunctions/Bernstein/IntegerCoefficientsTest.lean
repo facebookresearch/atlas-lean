@@ -92,4 +92,15 @@ private theorem negative_floor_eval :
     (integerBernstein 2 (fun _ : ℝ => -1 / 4)).eval (1 / 2) = -3 / 4 := by
   norm_num [integerBernstein, Finset.sum_range_succ, Nat.choose, Int.floor_eq_iff]
 
+-- At degree two the constant `3 / 4` function gives `X (1 - X)`; the floored middle
+-- coefficient is one, and the endpoint coefficients vanish.
+private theorem degree_two_three_quarters :
+    integerBernstein 2 (fun _ : ℝ => 3 / 4) = X * (1 - X) := by
+  norm_num [integerBernstein, Finset.sum_range_succ, Int.floor_eq_iff]
+
+-- At degree zero the constant `-1 / 2` function floors to `-1`, not to `0`.
+private theorem degree_zero_negative_half :
+    integerBernstein 0 (fun _ : ℝ => -1 / 2) = -1 := by
+  norm_num [integerBernstein, Int.floor_eq_iff]
+
 end IntegerBernsteinTest
