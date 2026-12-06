@@ -135228,6 +135228,7 @@
 "MetaMathlibExt.nonempty_leftInvariantMean_of_finite": "ad508cb0eaf04d24",
 "MetaMathlibExt.nonempty_leftInvariantMean_of_subgroup": "3b691bfaf279687d",
 "MetaMathlibExt.nonempty_leftInvariantMean_of_surjective": "79e4333f29b5f00c",
+"MetaMathlibExt.nonempty_leftInvariantMean_subgroup": "77815d1fb8fcf24d",
 "MetaMathlibExt.nonempty_mulEquiv_dihedralGroup_of_card_eq_ten_of_not_isCyclic": "0a33a2eb994344e3",
 "MetaMathlibExt.nonempty_mulEquiv_dihedralGroup_of_index_eq_two": "63bbeea1a6672f46",
 "MetaMathlibExt.nonintersectingPathWeightSum": "80856aefa926bf19",
