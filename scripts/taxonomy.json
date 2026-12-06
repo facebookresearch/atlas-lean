@@ -22885,6 +22885,7 @@
   "WantedExt/Biology/IndependentGammaRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/IntergeneIndelImbalanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
   "WantedExt/Biology/InvariantSubspaceCoarseGrainingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
+  "WantedExt/Biology/InvertedDirichletWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection drives and polygenic adaptation"},
   "WantedExt/Biology/KestenStigumMaxLikelihoodWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/LifetimeReproductiveOutputWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
