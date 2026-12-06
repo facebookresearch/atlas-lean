@@ -26,14 +26,6 @@ $$c_{\mathrm{Pad\acute{e}}}(\bar{s}) \le c_{\mathrm{tQSS}}(\bar{s}) < 2\, c_{\ma
 
 with $c_{\mathrm{tQSS}} / c_{\mathrm{Pad\acute{e}}} \to 1$ as $\eta \to 0$.
 
-## Expansion
-
-**Uniform enzyme bound.** Derived here, not stated in a source read for this page: by AM–GM on $e_0 + (K_M + s_0) \ge 2\sqrt{e_0(K_M + s_0)}$,
-
-$$\varepsilon_{\mathrm{BdBS}} \le \frac{K_c}{4(K_M + s_0)} < \frac{K_c}{4 K_M} = \frac{k_2}{4(k_{-1} + k_2)} \le \frac{1}{4},$$
-
-independent of $e_0 > 0$. Unlike the standard QSSA parameter $e_0 / (K_M + s_0)$, which diverges as $e_0 \to \infty$, $\varepsilon_{\mathrm{BdBS}} \to 0$ both as $e_0 \to 0$ and as $e_0 \to \infty$.
-
 ## Depends on
 
 - [Total-substrate reformulation of Michaelis–Menten kinetics](total-substrate-michaelis-menten-system.md)
