@@ -68,7 +68,9 @@ terminal state pays that state's rewards, otherwise it pays zero. The
 two-player zero-sum turn-based case is the mean-payoff game.
 -/
 
-/-- A concurrent game over players, states and actions. -/
+/-- A concurrent game: for each player and state a nonempty finite set of available actions, a
+deterministic next state for each joint action profile, and a rational reward for each player
+in each state. -/
 structure ConcurrentGame (Player State Act : Type*) where
   /-- Actions available to player `i` in state `s`. -/
   actions : Player → State → Finset Act
@@ -100,10 +102,11 @@ def IsPlay {Player State Act : Type*} (G : ConcurrentGame Player State Act)
   ∀ j : ℕ, IsLegal G (states j) (acts j) ∧
     G.trans (states j) (acts j) = states (j + 1)
 
-/-- Limit-average payoff of a state sequence for player `i`.
+/-- Limit-average payoff of a state sequence `s₀ s₁ …` for player `i`: the liminf over `n` of
+`(1/n) ∑_(j<n) r_i(s_j)`, the average of the first `n` rewards.
 
 Averages are in `ℝ` with rewards coerced; the `n = 0` average is `0` and the
-liminf is in `EReal`, finite for finite games with bounded rewards. -/
+liminf is in `EReal`. -/
 noncomputable def limitAveragePayoff {Player State Act : Type*}
     (G : ConcurrentGame Player State Act) (i : Player)
     (states : ℕ → State) : EReal :=
@@ -126,7 +129,9 @@ def IsTerminalReward {Player State Act : Type*}
 abbrev History (Player State Act : Type*) :=
   List (State × (Player → Act)) × State
 
-/-- A randomized strategy gives an action distribution after each history. -/
+/-- A randomized strategy of player `i` assigns to each history a probability distribution on
+actions that gives probability zero to the actions not available to `i` in the history's last
+state. -/
 structure Strategy (Player State Act : Type*) [Fintype Act]
     (G : ConcurrentGame Player State Act) (i : Player) where
   /-- Probability assigned to each action after history `h`. -/
@@ -263,8 +268,7 @@ def trajStates {Player State Act : Type u}
 
 /-- Expected limit-average payoff of player `i` from `s0` under profile `σ`:
 the integral of the limit-average payoff against the induced play measure.
-Finiteness and nonemptiness come from the source's finite nonempty players and
-states and finite actions. -/
+Players and states form finite nonempty sets and the actions a finite set. -/
 noncomputable def expectedPayoff {Player State Act : Type u}
     [Fintype Player] [Nonempty Player] [Fintype State] [Nonempty State]
     [Fintype Act] [DecidableEq Player] [DecidableEq State]
@@ -273,7 +277,7 @@ noncomputable def expectedPayoff {Player State Act : Type u}
     (s0 : State) (i : Player) : ℝ :=
   ∫ x, (limitAveragePayoff G i (trajStates x)).toReal ∂(inducedMeasure G σ s0)
 
-/-- A Nash equilibrium has no improving unilateral deviation. -/
+/-- A Nash equilibrium from the initial state `s0` has no improving unilateral deviation. -/
 def IsNashEquilibrium {Player State Act : Type u} [Fintype Player]
     [Nonempty Player] [Fintype State] [Nonempty State] [Fintype Act]
     [DecidableEq Player] [DecidableEq State]
@@ -290,7 +294,7 @@ noncomputable def thresholdToEReal (t : WithBot (WithTop ℚ)) : EReal :=
     (fun s : WithTop ℚ =>
       WithTop.recTopCoe (⊤ : EReal) (fun q : ℚ => ↑((q : ℚ) : ℝ)) s) t
 
-/-- NE: a Nash equilibrium with expected payoffs between thresholds. -/
+/-- NE: a Nash equilibrium from the initial state `s0` with expected payoffs between thresholds. -/
 def HasNEBetween {Player State Act : Type u} [Fintype Player] [Nonempty Player]
     [Fintype State] [Nonempty State] [Fintype Act] [DecidableEq Player]
     [DecidableEq State]
@@ -302,7 +306,8 @@ def HasNEBetween {Player State Act : Type u} [Fintype Player] [Nonempty Player]
         ≤ ((expectedPayoff G σ s0 i : ℝ) : EReal) ∧
         ((expectedPayoff G σ s0 i : ℝ) : EReal) ≤ thresholdToEReal (y i)
 
-/-- Pure NE: `HasNEBetween` with a pure profile. -/
+/-- Pure NE: a pure Nash equilibrium from the initial state `s0` whose expected payoffs lie between
+the thresholds. -/
 def HasPureNEBetween {Player State Act : Type u} [Fintype Player]
     [Nonempty Player] [Fintype State] [Nonempty State] [Fintype Act]
     [DecidableEq Player] [DecidableEq State]
@@ -315,12 +320,15 @@ def HasPureNEBetween {Player State Act : Type u} [Fintype Player]
           ≤ ((expectedPayoff G σ s0 i : ℝ) : EReal) ∧
           ((expectedPayoff G σ s0 i : ℝ) : EReal) ≤ thresholdToEReal (y i)
 
-/-- Every turn-based concurrent limit-average game has a Nash equilibrium from
-every initial state, for the induced expected payoffs.
+/-- Every turn-based concurrent limit-average game with finite nonempty sets of players and
+states, a finite set of actions and decidable equality on players and states has a Nash
+equilibrium from every initial state, for the induced expected payoffs.
 
 Source: M. Ummels and D. Wojtczak, "The complexity of Nash equilibria in
 limit-average games", in CONCUR 2011, LNCS 6901, pp. 482-496, Springer, 2011,
-doi:10.1007/978-3-642-23217-6_32; Sections 1 to 3 of arXiv:1109.6220v1. -/
+doi:10.1007/978-3-642-23217-6_32; Sections 1 to 3 of arXiv:1109.6220v1, which credit the
+result to F. Thuijsman and T. E. S. Raghavan, "Perfect information stochastic games and
+related classes", International Journal of Game Theory 26 (1997), 403–408. -/
 public theorem_wanted turnBased_hasNashEquilibrium {Player State Act : Type u}
     [Fintype Player] [Nonempty Player] [Fintype State] [Nonempty State]
     [Fintype Act] [DecidableEq Player] [DecidableEq State] :
