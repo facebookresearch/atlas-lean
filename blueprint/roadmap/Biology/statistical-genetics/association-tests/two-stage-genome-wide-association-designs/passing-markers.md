@@ -1,3 +1,4 @@
 # Passing Markers
 
-Markers genotyped in stage two: precisely those passing the first-stage gate.
+The markers `i` among `M` whose first-stage statistic passes the gate `|z₁ᵢ| > c₁`; exactly
+these are genotyped in stage two.

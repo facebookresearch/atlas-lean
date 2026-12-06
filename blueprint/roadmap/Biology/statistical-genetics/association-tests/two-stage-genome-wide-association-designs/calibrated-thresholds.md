@@ -1,4 +1,4 @@
 # Calibrated Thresholds
 
-Nonnegative joint thresholds solving the bivariate normal type-I error equation.
-The set may be empty for an infeasible target.
+The joint thresholds `c₂ ≥ 0` with `P(|Z₁| > c₁, |Z| > c₂) = α` when `(Z₁, Z)` is bivariate
+standard normal with correlation `√π`. The set may be empty for an infeasible target.
