@@ -30,6 +30,10 @@ example : (eqTable 2 ![(3 : ℚ), 5]).time = 8 := by
   rw [eqTable_time]
   norm_num
 
+-- The same cost, read off the computation itself.
+example : (eqTable 2 ![(3 : ℚ), 5]).time = 8 := by
+  simp [eqTable, expand]
+
 -- For `s = 3`: `14` multiplications and `3` subtractions, within `3 · 2 ^ 3 = 24`.
 example (r : Fin 3 → ℚ) : (eqTable 3 r).time = 17 := by
   rw [eqTable_time]
