@@ -24807,6 +24807,7 @@
   "WantedExt/ComputerScience/ObservationConsistencyUndecidableWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
+  "WantedExt/ComputerScience/PrivateInformationRetrievalWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Private Information Retrieval"},
   "WantedExt/ComputerScience/QuaternionAlgebraBPInfinityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "WantedExt/ComputerScience/RationalPrefixRecoveryWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
