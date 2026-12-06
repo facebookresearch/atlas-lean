@@ -77,17 +77,27 @@ private theorem card_permSupp_configFSSet_le {Atom S Q : Type*} [Infinite Atom] 
     FSSet.supports_iff_carrier.mpr (A.configLang_supported c)
   exact (Finset.card_le_card (permSupp_subset hsup)).trans c.card_atoms_le
 
-/-- **Theorem 1** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): over equality atoms, if a data
-language `L` and its complement `Lᶜ` are both recognizable by nondeterministic register automata
-(without guessing), then both `L` and `Lᶜ` are recognizable by deterministic register automata. -/
-theorem nra_and_coNra_imp_dra {Atom S : Type*} [Infinite Atom] [Finite S]
-    {L : Language (S × Atom)}
-    (hL : IsNRARecognizable (eqStructure Atom) L)
-    (hLc : IsNRARecognizable (eqStructure Atom) Lᶜ) :
-    IsDRARecognizable (eqStructure Atom) L ∧ IsDRARecognizable (eqStructure Atom) Lᶜ := by
+/-- An upper bound for the number of orbits of configurations of two input automata together. -/
+def pairOrbitBound (q₁ r₁ q₂ r₂ : ℕ) : ℕ := q₁ * (r₁ + 1) ^ r₁ + q₂ * (r₂ + 1) ^ r₂
+
+/-- Positive register budget for determinizing a complementary pair with at most `l`
+configuration orbits and at most `d` registers on either side. -/
+def detRegisterBound (l d : ℕ) : ℕ := max 1 (splitSupportBound (2 * d) l d)
+
+/-- **Quantitative determinization.** For concrete no-guessing automata with complementary
+languages, the split bounds give a positive register budget and a bound on finite control.
+The register and control bounds are numerical; the existence proof need not compute a machine. -/
+theorem exists_dra_of_complementary_nras {Atom S Q₁ Q₂ : Type*} [Infinite Atom] [Finite S]
+    [Finite Q₁] [Finite Q₂] {r₁ r₂ : ℕ} {L : Language (S × Atom)}
+    (A : RegisterAutomaton (eqStructure Atom) S Q₁ r₁)
+    (B : RegisterAutomaton (eqStructure Atom) S Q₂ r₂) (hAL : A.language = L)
+    (hBL : B.language = Lᶜ) :
+    let l := pairOrbitBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂
+    let d := max r₁ r₂
+    let r := detRegisterBound l d
+    ∃ n ≤ splitOrbitBound l d * r ^ r, ∃ D : RegisterAutomaton (eqStructure Atom) S (Fin n) r,
+      D.IsDeterministic ∧ D.language = L := by
   classical
-  obtain ⟨r₁, _, Q₁, hQ₁, A, hAL⟩ := hL
-  obtain ⟨r₂, _, Q₂, hQ₂, B, hBL⟩ := hLc
   have hL_eqv : IsEquivariantLang (Equiv.Perm Atom) L := by
     rw [← hAL]
     intro π
@@ -231,12 +241,34 @@ theorem nra_and_coNra_imp_dra {Atom S : Type*} [Infinite Atom] [Finite S]
   have hNerodeOrb : HasAtMostOrbits (Equiv.Perm Atom)
       (Set.univ : Set (DataNerodeClass L hL_eqv)) (splitOrbitBound l d) :=
     hSplitsOrb.of_injOn htoSplit_eqv htoSplit_maps htoSplit_inj (fun _ _ _ => Set.mem_univ _)
-  have hNerodeOF : OrbitFinite (Equiv.Perm Atom) Atom
-      (Set.univ : Set (DataNerodeClass L hL_eqv)) :=
-    (orbitFinite_iff_exists_hasAtMostOrbits (fun _ => Set.smul_set_univ)).mpr ⟨_, hNerodeOrb⟩
-  have hDRA : IsDRARecognizable (eqStructure Atom) L :=
-    draRecognizable_of_orbitFinite_nerodeClass hL_eqv hNerodeOF
-  exact ⟨hDRA, hDRA.compl⟩
+  have hdim (q : DataNerodeClass L hL_eqv) :
+      (permSupp (Atom := Atom) q).card ≤ detRegisterBound l d := by
+    obtain ⟨T, hT, hU, hV⟩ :=
+      splits_support_card_le hℱinv hℱorb hℱdim (htoSplit_maps (Set.mem_univ q))
+    have hs : MulAction.Supports (Equiv.Perm Atom) (T : Set Atom) q := by
+      intro π hπ
+      apply htoSplit_inj (Set.mem_univ _) (Set.mem_univ _)
+      rw [htoSplit_eqv]
+      exact Prod.ext (hU π hπ) (hV π hπ)
+    exact ((Finset.card_le_card (permSupp_subset hs)).trans hT).trans (le_max_right _ _)
+  exact exists_dra_of_nerode_bounds hL_eqv (Nat.zero_lt_one.trans_le (Nat.le_max_left _ _))
+    hNerodeOrb hdim
+
+/-- **Theorem 1** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): over equality atoms, if a data
+language `L` and its complement `Lᶜ` are both recognizable by nondeterministic register automata
+(without guessing), then both `L` and `Lᶜ` are recognizable by deterministic register automata. -/
+theorem nra_and_coNra_imp_dra {Atom S : Type*} [Infinite Atom] [Finite S]
+    {L : Language (S × Atom)}
+    (hL : IsNRARecognizable (eqStructure Atom) L)
+    (hLc : IsNRARecognizable (eqStructure Atom) Lᶜ) :
+    IsDRARecognizable (eqStructure Atom) L ∧ IsDRARecognizable (eqStructure Atom) Lᶜ := by
+  obtain ⟨r₁, _, Q₁, _, A, hAL⟩ := hL
+  obtain ⟨r₂, _, Q₂, _, B, hBL⟩ := hLc
+  obtain ⟨n, _, D, hD, hDL⟩ := exists_dra_of_complementary_nras A B hAL hBL
+  have hr : 0 < detRegisterBound (pairOrbitBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂) (max r₁ r₂) :=
+    Nat.zero_lt_one.trans_le (Nat.le_max_left _ _)
+  have h : IsDRARecognizable (eqStructure Atom) L := ⟨_, hr, Fin n, inferInstance, D, hD, hDL⟩
+  exact ⟨h, h.compl⟩
 
 /-- Equality of language classes over equality atoms (Klin, Lasota, and Toruńczyk, FoSSaCS 2021):
 `DRA = NRA ∩ co-NRA`. -/
