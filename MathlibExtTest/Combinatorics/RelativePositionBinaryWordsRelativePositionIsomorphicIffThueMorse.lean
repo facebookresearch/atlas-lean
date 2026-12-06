@@ -14,8 +14,9 @@ import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionIsomo
 # Tests for the Thue–Morse characterization among words starting with `abba`
 
 The periodic word `(abba)^ω` starts with `abba` but is not the Thue–Morse word, so no
-injective map codes its relative positions; any word the characterization applies to has fifth
-letter `b`; and the Thue–Morse word itself satisfies the characterization.
+injective map codes its relative positions; among these words, any word admitting such an
+injective coding has fifth letter `b`; and the Thue–Morse word itself satisfies the
+characterization.
 
 Statements from Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position
 in Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Corollary 71
