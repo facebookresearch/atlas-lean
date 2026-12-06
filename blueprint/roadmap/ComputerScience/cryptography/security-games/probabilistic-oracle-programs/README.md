@@ -4,6 +4,8 @@
 - [Tail bound for the centered binomial distribution](centered-binomial-tail-bound.md)
 - [Selecting the best candidate by repeated trials](selecting-the-best-candidate-by-trials.md)
 - [Plurality amplification for probabilistic computations with arbitrary outputs](plurality-amplification.md)
+- [Uniform Samples](uniform-samples.md)
+- [Prob Oracle Comp](prob-oracle-comp.md)
 - [Probabilistic oracle program and its semantics against a stateful handler](probabilistic-oracle-program.md)
 - [Probability that a random permutation extends a partial assignment](random-permutation-extends-partial-assignment.md)
 - [Sampling residues by reducing uniform bit strings](sampling-residues-from-fair-bits.md)
