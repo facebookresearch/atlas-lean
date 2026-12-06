@@ -11,17 +11,13 @@ Let $\beta\ge 2$ be the word base, let $p$ be an integer with $1<p<\beta/4$, let
 
 Then $X'\equiv X+Y\pmod p$ and $Y'\equiv W(X-Y)\pmod p$, with $0\le X'<2p$ and $0\le Y'<2p$. Every value stored in a register ($X'$, $X+2p$, $T$, $Q$, $Y'$) lies in $[0,\beta)$, so no stored word overflows or underflows; the products $W'T$, $WT$, $Qp$ are double-word products of which only the indicated word is used. In Harvey's number-theoretic transform, $p$ is a word-size prime with $p\equiv 1\pmod L$ for the transform length $L$, and $W$ is a power of a fixed primitive $L$-th root of unity; this is the decimation-in-frequency butterfly, and normalizing final outputs to $[0,p)$ costs one extra pass.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Modular multiplication by a fixed factor with a precomputed quotient](shoup-precomputed-modular-multiplication.md)
-
 ## Expansion
 
 Harvey's proof of Theorem 2: step 1 returns a representative of $X+Y$ in $[0,2p)$ without overflow because $X+Y<4p<\beta$. Step 2 gives $0<T<4p<\beta$ with $T\equiv X-Y\pmod p$. The precomputed-quotient bound $0\le WT-Qp<Tp/\beta+p$ applies to any $0\le T<\beta$, and $Tp/\beta<4p^{2}/\beta<p$, so $WT-Qp\in[0,2p)$ and equals its residue modulo $\beta$.
+
+Proof prerequisites:
+
+- [Modular multiplication by a fixed factor with a precomputed quotient](shoup-precomputed-modular-multiplication.md)
 
 ## Sources
 
