@@ -3,10 +3,12 @@
 For a finite group $G$, let $f\in C(G)$. For each $H\leq G$ write
 $W_GH=N_G(H)/H$. Then $f$ is in the image of the mark homomorphism if and
 only if, for every $H\leq G$,
+
 $$
 \sum_{\bar g\in W_GH} f([\langle H,g\rangle])\equiv 0
   \pmod{|W_GH|}.
 $$
+
 Here $g$ is any lift of $\bar g$; the subgroup is the inverse image of
 the cyclic subgroup $\langle\bar g\rangle$ in $N_G(H)$. When grouping terms
 by $N_G(H)$-conjugacy classes of such subgroups $K$, the multiplier of
@@ -38,11 +40,15 @@ procedure exhausts the subgroup classes.
 
 - [The mark homomorphism of finite group actions](finite-set-mark-homomorphism.md)
 - [Normalizer of a subset of a group](../../../conjugacy-classes/conjugation-and-the-class-equation/normalizer.md)
+- [Quotient group](../../../group-basics/quotient-group.md)
+- [Cyclic subgroup](../../../group-basics/cyclic-subgroup.md)
+- [Subgroup index](../../../group-basics/cosets-index-and-normality/subgroup-index.md)
 
 ## Proof depends on
 
 - [The mark lattice and its index](finite-group-mark-lattice-index.md)
-- [An orbit is in bijection with the cosets of the stabilizer](../orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [An orbit is in bijection with the cosets of the stabilizer](../../group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [Number of conjugates of a subgroup](../../../conjugacy-classes/conjugation-and-the-class-equation/number-of-conjugates-of-a-subgroup.md)
 
 ## Sources
 

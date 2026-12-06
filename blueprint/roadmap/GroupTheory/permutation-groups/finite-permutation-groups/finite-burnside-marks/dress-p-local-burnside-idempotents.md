@@ -60,7 +60,7 @@ individual coordinate indicators.
 
 - [The mark lattice and its index](finite-group-mark-lattice-index.md)
 - [Existence of Sylow subgroups](../../../sylow-and-hall-subgroups/sylow-existence.md)
-- [An orbit is in bijection with the cosets of the stabilizer](../orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [An orbit is in bijection with the cosets of the stabilizer](../../group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
 
 ## Sources
 
