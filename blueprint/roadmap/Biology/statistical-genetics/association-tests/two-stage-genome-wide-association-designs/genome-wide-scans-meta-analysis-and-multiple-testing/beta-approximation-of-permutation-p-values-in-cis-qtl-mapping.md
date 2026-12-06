@@ -2,8 +2,8 @@
 
 Let a molecular phenotype $P$ be measured in $N$ samples and let $G$ hold genotype dosages at the $L$ variants in its cis window. For each variant compute the nominal p-value of the Pearson correlation with $P$ (equivalently, of $\beta \ne 0$ in $P = \beta g + \varepsilon$), and let $p_n$ be the smallest. To correct for the $L$ correlated tests, repeat the scan for $R$ random permutations of $P$, keeping $G$ fixed so that LD is preserved, and record the smallest nominal p-value $p_1, \dots, p_R$ of each permutation.
 
-- **Direct permutation p-value.** If $r$ of the permutation minima are at least as extreme as the observed one, $p_d = (r + 1)/(R + 1)$, which can never fall below $1/(R+1)$.
-- **Adaptive permutation p-value.** Permute until $B$ more extreme minima are seen or $M$ permutations are done; then $p_a = (\min(r, B) + 1)/(\min(R, M) + 1)$.
+- **Direct permutation p-value.** If $r$ of the $R$ permutations give a correlation stronger than the observed one, then $p_d = \frac{r+1}{R+1}$, which cannot be smaller than $1/(R+1)$.
+- **Adaptive permutation p-value.** Permute $P$ until $B$ correlations stronger than the observed one are found, or $M$ permutations are done; with $R$ the number of permutations done and $r$ the number of them that give a correlation stronger than the observed one, $p_a = \frac{\min(r,B)+1}{\min(R,M)+1}$.
 - **Beta approximation.** If the $L$ tests were independent, the minimum of $L$ independent $\mathrm{Uniform}(0,1)$ p-values would follow $\mathrm{Beta}(1, L)$, with $\Pr(U \le p) = 1 - (1 - p)^L$ for $0 \le p \le 1$. LD makes the effective number of tests smaller than $L$, so FastQTL fits $U \sim \mathrm{Beta}(k, n)$ to the permutation minima by maximum likelihood,
 
 $$\ell(k, n) = (k - 1)\sum_{r=1}^R \ln p_r + (n - 1)\sum_{r=1}^R \ln(1 - p_r) - R \ln B(k, n), \qquad B(k,n) = \frac{\Gamma(k)\Gamma(n)}{\Gamma(k+n)},$$
@@ -13,6 +13,8 @@ and reports the adjusted p-value $p_b = \Pr(U \le p_n)$ under the fitted law.
 The fitted $n$ estimates the effective number of independent cis tests and $k$ stays near $1$, as expected for a minimum. Because $p_b$ uses the fitted tail rather than counting exceedances, it gives calibrated adjusted p-values far below $1/(R + 1)$ from a few hundred to a thousand permutations, and the per-phenotype values can then enter a genome-wide false discovery rate procedure such as Storey–Tibshirani across phenotypes.
 
 ## Remarks
+
+**The source's version.** Ongen et al. write: "More formally, if $r$ correlations in the null distribution are found to be stronger than the observed, significance of the QTL candidate is assessed by calculating the following empirical adjusted $P$-value $p_d$ of association (Phipson and Smyth, 2010):" $p_d=\frac{r+1}{R+1}$ (1). "By definition, such an adjusted $P$-value cannot be smaller than $1/(R+1)$" (Section 2.3). For the adaptive scheme: "this adaptive scheme permutes $P$ until a given number $B$ (typically 100) of null correlations stronger than the observed one are found. To prevent this strategy running too long for the most significant variant–phenotype pairs, the algorithm cannot perform more than $M$ (typically 100 000) permutations in total. Then, an adjusted $P$-value of association for a candidate QTL is derived using:" $p_a=\frac{\min(r,B)+1}{\min(R,M)+1}$ (2) (Section 2.4).
 
 The source states the law of the minimum, not its distribution function: "we propose to model the smallest nominal $P$-value coming from $L$ tests performed in a permutation pass as a beta distributed random variable with shape parameters $k = 1$ and $n = L$" (Section 2.5). It leaves the range of $p$ implicit: its $p$ is a nominal $P$-value, in $[0, 1]$, and the statement above states that range.
 
