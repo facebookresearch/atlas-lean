@@ -19,10 +19,18 @@ set_option autoImplicit false
 
 namespace Cslib.MachineLearning
 
-/-- The two-pass shifted softmax evaluation with separate relative errors for
-subtractions, exponentials, sequential additions, the denominator, and divisions.
-The order contains every index except `k` exactly once. The exponential at `k`
-is rounded too, while the denominator uses the literal `1`. -/
+/-- `IsShiftedSoftmaxEvaluation x k u gHat` holds when `gHat` is the output of the two-pass
+shifted softmax with shift index `k` under relative errors at most `u`: there exist an order
+of the indices other than `k` and errors `δsubᵢ, δexpᵢ, δaddᵢ, δdivᵢ, δden` of absolute value
+at most `u` such that, with `zᵢ = (xᵢ - xₖ)(1 + δsubᵢ)` and `wᵢ = exp(zᵢ)(1 + δexpᵢ)`,
+starting from `s = 0` and updating `s = (s + wᵢ)(1 + δaddᵢ)` along that order,
+`d = (1 + s)(1 + δden)` is computed once and `gHatᵢ = (wᵢ / d)(1 + δdivᵢ)` for every `i`.
+The exponential at `k` is rounded too, while the denominator uses the literal `1`. The
+predicate allows any `k` and any order; the theorem below requires `k` to be a maximizer.
+
+Source: P. Blanchard, D. J. Higham and N. J. Higham, MIMS EPrint 2019.16, Algorithm 4.1,
+whose line 1 selects `a = xₖ = maxᵢ xᵢ` and whose lines 3–5 loop over `i = 1:n` and add the
+weight only for `i ≠ k`; the predicate generalizes this to any `k` and any order. -/
 def IsShiftedSoftmaxEvaluation {n : ℕ} (x : Fin n → ℝ) (k : Fin n)
     (u : ℝ) (gHat : Fin n → ℝ) : Prop :=
   ∃ (order : List (Fin n)) (z w : Fin n → ℝ)
@@ -44,13 +52,15 @@ relative infinity-norm error at most
 `(n + 2 + 2 * (x_max - x_min)) * u + C * u^2` for sufficiently small positive
 unit roundoff. The constants are uniform over the maximizing and minimizing
 indices, accumulation orders, and all admissible per-operation rounding errors.
-The norm on `Fin n → ℝ` is the infinity norm. Underflowed exponentials are outside
-the multiplicative relative-error model.
+The norm on `Fin n → ℝ` is the infinity norm. For `u < 1`, an exponential that underflows
+to zero violates the model; a subnormal result may still satisfy it. This task differs from
+`Cslib.Algorithms.Lean.Numerical.ShiftedSoftmax.exists_relative_error_le`, whose evaluation
+fixes the index order and rounds `1 + s` separately for each coordinate.
 
 Source: P. Blanchard, D. J. Higham and N. J. Higham, "Accurately computing the
 log-sum-exp and softmax functions", IMA Journal of Numerical Analysis 41(4)
-(2021), MIMS EPrint 2019.16, Algorithm 4.1 and Theorem 4.3, with the relative-error
-model of Section 2, equations (2.3) and (3.1). -/
+(2021), MIMS EPrint 2019.16, Algorithm 4.1 and Theorem 4.3, with the basic arithmetic model
+(1.7) of Section 1 and the exponential error of (2.3) and (3.1). -/
 theorem_wanted softmax_shifted_rounding_error (n : ℕ) (hn : 1 ≤ n)
     (x : Fin n → ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ u₀ : ℝ, 0 < u₀ ∧
