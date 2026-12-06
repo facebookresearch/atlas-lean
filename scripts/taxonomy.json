@@ -27311,6 +27311,7 @@
   "WantedExt/GroupTheory/SolubleMinNormalUncountableKourovka5Problem60Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Minimal condition on subgroups"},
   "WantedExt/GroupTheory/SolubleProductMinimaxKourovka9Problem54Wanted": {"to": "GroupTheory/factorized-groups", "title": "Products of minimax groups"},
   "WantedExt/GroupTheory/SolubleVarietyNotFinitelyGeneratedKourovka5Problem43Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Generation of varieties of groups"},
+  "WantedExt/GroupTheory/SolvableSubnormalSeriesWanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Derived series and solvability"},
   "WantedExt/GroupTheory/SparseVarietiesKourovka6Problem16Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Lattices of varieties of groups"},
   "WantedExt/GroupTheory/SplittingAutomorphismSolubleNilpotentKourovka1Problem10Wanted": {"to": "GroupTheory/automorphisms/fixed-points-of-automorphisms", "title": "Splitting automorphisms"},
   "WantedExt/GroupTheory/StrictlyIsolatedAbelianInvariantOrderKourovka1Problem49Wanted": {"to": "GroupTheory/orderable-groups", "title": "Strictly isolated subgroups and invariant orders"},

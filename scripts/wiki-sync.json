@@ -99601,6 +99601,7 @@
 "MathlibExt.GroupTheory.SolvableLERFBaumslagSolitarKourovka16Problem2Wanted.IsSeparableSubgroup": "766828073b4ab6e3",
 "MathlibExt.GroupTheory.SolvableLERFBaumslagSolitarKourovka16Problem2Wanted.solvableLERFIffNoBaumslagSolitar": "3018afd0c96136fa",
 "MathlibExt.GroupTheory.SolvableLERFBaumslagSolitarKourovka16Problem2Wanted.solvableLERFIffNoBaumslagSolitar_refuted": "cbfc7f99ecec5917",
+"MathlibExt.GroupTheory.SolvableSubnormalSeriesWanted.isSolvable_iff_exists_abelian_subnormal_series": "51f7317e928bc33c",
 "MathlibExt.GroupTheory.SparseGroupUndecidableWordProblemKourovka7Problem24Wanted.IsSparse": "a1e7db00f11301a9",
 "MathlibExt.GroupTheory.SparseGroupUndecidableWordProblemKourovka7Problem24Wanted.lawSubgroup": "c12d7f8782cb8159",
 "MathlibExt.GroupTheory.SparseGroupUndecidableWordProblemKourovka7Problem24Wanted.sparseGroupUndecidableWordProblem": "93c30852cd865097",
