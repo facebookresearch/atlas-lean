@@ -5,7 +5,7 @@ by either fragment, and `0` when neither fragment covers any SNP.
 
 ## Remarks
 
-Mazrouee and Wang note that normalizing by the number $T_{ik}$ of SNPs covered by either fragment makes the distance range from $0$ to $1$ (Section 2.2, after Eq. (2)). That range is stated by the wanted theorem `fragDist_range_pivot_randomCut`, for fragments that each cover at least one SNP.
+The source's claims beyond the statement above. Mazrouee and Wang note that normalizing by the number $T_{ik}$ of SNPs covered by either fragment makes the distance range from $0$ to $1$ (Section 2.2, after Eq. (2)).
 
 ## Sources
 

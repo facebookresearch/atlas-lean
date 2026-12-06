@@ -5,7 +5,7 @@ equal observed alleles, `1` for a mismatch, and `1/2` when at least one side is 
 
 ## Remarks
 
-Mazrouee and Wang define, for $x, y \in \{0, 1, -\}$, $x \otimes y = 0$ if $x = y$, $1$ if $x \ne y$ and $x, y \in \{0, 1\}$, and $0.5$ otherwise (Section 2.2, Eq. (1)). Their $\otimes$ thus scores two uncovered sites $0$, where this definition gives $1/2$; such a pair never enters $\Delta$, which sums only over the SNPs covered by either fragment.
+The source's claims beyond the statement above. Mazrouee and Wang define, for $x, y \in \{0, 1, -\}$, $x \otimes y = 0$ if $x = y$, $1$ if $x \ne y$ and $x, y \in \{0, 1\}$, and $0.5$ otherwise (Section 2.2, Eq. (1)). Their $\otimes$ thus scores two uncovered sites $0$, where this definition gives $1/2$; such a pair never enters $\Delta$, which sums only over the SNPs covered by either fragment.
 
 ## Sources
 
