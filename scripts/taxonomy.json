@@ -25483,6 +25483,7 @@
   "WantedExt/NumberTheory/EvenPseudoprimesWanted": {"to": "NumberTheory/primes-primality/primality-tests-pseudoprimes", "title": "Even pseudoprimes"},
   "WantedExt/NumberTheory/EventuallyGreedyEgyptianUnderapproxErdosProblem206Wanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Best Egyptian underapproximations"},
   "WantedExt/NumberTheory/ExactAdditiveComplementsErdosProblem785Wanted": {"to": "Combinatorics/additive-combinatorics/additive-bases", "title": "Exact additive complements"},
+  "WantedExt/NumberTheory/ExactExpansionCountWanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Short Egyptian fractions"},
   "WantedExt/NumberTheory/ExactlyOneDivisorDensityErdosProblem692Wanted": {"to": "NumberTheory/arithmetic-functions/divisor-totient-functions", "title": "Divisors in short intervals"},
   "WantedExt/NumberTheory/ExponentialDiophantineWanted": {"to": "NumberTheory/diophantine-equations/exponential-diophantine", "title": "Squares as sums or differences of powers"},
   "WantedExt/NumberTheory/ExtendedContinuantWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Extended continuants and bi-infinite continued fractions"},
