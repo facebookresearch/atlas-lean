@@ -18,10 +18,10 @@ This file proves `Cslib.CounterMachineEquivalenceWanted.counter_decidable_iff_co
 a predicate on `ℕ` is counter-machine decidable (`Cslib.Decidability.CounterDecidable`) if and
 only if it is a computable predicate (`ComputablePred`).
 
-* From counter machines to computability: a counter-machine program mentions only finitely many
-  registers, so its configurations are coded by a program counter and the finite list of those
-  registers. On these codes one step is primitive recursive, and the output is found by an
-  unbounded search over the number of steps (`Partrec.rfindOpt`).
+* From counter machines to computability: for runs from a single input, we store the program counter
+  and a finite prefix containing register `0` and every register the program mentions. Registers
+  beyond the prefix start at zero and remain zero. On these codes one step is primitive recursive,
+  and the output is found by an unbounded search over the number of steps (`Partrec.rfindOpt`).
 * From computability to counter machines: the characteristic function of a computable predicate
   is in Mathlib's basis `Nat.Partrec'` (zero, successor, projections, composition, primitive
   recursion and unbounded minimization). By induction on that basis, every such function is
@@ -221,7 +221,8 @@ private theorem exec_clear (r : ℕ) : ∀ (k : ℕ) (R : ℕ → ℕ), R r = k 
     refine ⟨S, .loopStep (by omega) (.dec r R) hS, hS0, fun j hj ↦ ?_⟩
     rw [hSj j hj, Function.update_of_ne hj]
 
-/-- Add register `a` to register `b`, emptying `a`. -/
+/-- Add register `a` to register `b`, emptying `a`, for `a ≠ b` (`mv a a` with `a` nonzero
+loops). -/
 private def mv (a b : ℕ) : Cmd := .loop a (.seq (.dec a) (.inc b))
 
 private theorem exec_mv {a b : ℕ} (hab : a ≠ b) : ∀ (k : ℕ) (R : ℕ → ℕ), R a = k →
@@ -244,7 +245,8 @@ private theorem exec_mv {a b : ℕ} (hab : a ≠ b) : ∀ (k : ℕ) (R : ℕ →
     · rw [hSj j hja hjb, hR₂]
       simp [hja, hjb]
 
-/-- Add register `a` to registers `b` and `t`, emptying `a`. -/
+/-- Add register `a` to registers `b` and `t`, emptying `a`, for pairwise distinct `a`, `b` and
+`t`. -/
 private def mv₂ (a b t : ℕ) : Cmd := .loop a (.seq (.dec a) (.seq (.inc b) (.inc t)))
 
 private theorem exec_mv₂ {a b t : ℕ} (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t) :
