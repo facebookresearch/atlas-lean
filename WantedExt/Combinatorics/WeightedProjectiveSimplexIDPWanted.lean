@@ -20,17 +20,22 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexHStar
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexStabilization
 public import MathlibExt.Geometry.LatticePointEnumerator
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
 
 Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and
 Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
-simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. IDP, reflexivity, the Ehrhart function and
-the `h*`-polynomial are defined geometrically (not by the paper's number-theoretic criteria), so
-Theorems 1, 4 and 5 relate independent notions.
+simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
+`two_supported_idp_reflexive_iff_necessary` is proved in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`.
+IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
+the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
 
 namespace MetaMathlibExt
@@ -58,17 +63,6 @@ public def IsHStarUnimodal {ι : Type*} [Fintype ι] (P : Set (ι → ℝ)) : Pr
   ∃ h : Polynomial ℤ, IsHStarPolynomial P h ∧ IsUnimodal h
 
 /-! ## Weight and support notation -/
-
-/-- **IDP-necessary condition.** A vector of natural-number weights $q = (q_1, \dots, q_n)$
-satisfies the IDP-necessary condition when $1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every
-$j$, where $q_i \bmod q_j$ is the remainder of $q_i$ on division by $q_j$ (with the convention
-$q_i \bmod 0 = q_i$).
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Corollary 1. -/
-public def SatisfiesIDPNecessary {n : ℕ} (q : Fin n → ℕ) : Prop :=
-  ∀ j, 1 + ∑ i, q i % q j = q j
 
 /-! ## Theorems 1--9 -/
 
@@ -188,21 +182,6 @@ public theorem_wanted idp_reflexive_floor_characterization {n : ℕ} (q : Fin n 
           c * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
             ∑ i ∈ Finset.univ.erase j, c * q i / q j = 1
 
-/-- **A necessary condition for IDP reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$
-be natural numbers. If the weighted simplex
-$\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
-reflexive and has the integer decomposition property, then
-$1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every $j$.
-
-Here $a \bmod b$ is the remainder of $a$ on division by $b$, with the convention $a \bmod 0 = a$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Corollary 1. -/
-public theorem_wanted idp_reflexive_implies_necessary {n : ℕ} (q : Fin n → ℕ)
-    (href : IsReflexive (weightedSimplex q)) (hidp : HasIDP (weightedSimplex q)) :
-    SatisfiesIDPNecessary q
-
 /-- **The $h^*$-polynomial of a weighted projective space simplex.** Let $q = (q_1, \dots, q_n)$
 be a list of positive integers, let $\Delta_{(1,q)} \subset \mathbb{R}^n$ be the weighted
 projective space simplex, and let $L(t)$ be the number of lattice points in its $t$-th dilate
@@ -219,41 +198,6 @@ INTEGERS 24 (2024), Article A60, Theorem 5. -/
 public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) :
     IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
 
-/-- **Multiplicity bounds for IDP reflexive weighted simplices.** Let $r_1 < r_2 < \dots < r_d$
-be positive integers, let $x_1, \dots, x_d$ be positive integers, and let
-$q = (r_1^{x_1}, \dots, r_d^{x_d})$ be the weight vector in which each $r_i$ is repeated $x_i$
-times. Suppose the weighted projective space simplex $\Delta_{(1,q)}$ is reflexive and has the
-integer decomposition property. Then $x_i \le \lfloor r_{i+1} / r_i \rfloor$ for every $i < d$,
-and for every $j < d$ with $r_j \nmid r_d$ we have $x_d \le \lfloor r_j / (r_d \bmod r_j) \rfloor$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 7. -/
-public theorem_wanted idp_reflexive_multiplicity_bounds {d : ℕ} (r x : Fin d → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) (hrinc : StrictMono r)
-    (href : IsReflexive (weightedSimplexList (expandSupport r x)))
-    (hidp : HasIDP (weightedSimplexList (expandSupport r x))) :
-    (∀ i : Fin d, ∀ h : i.val + 1 < d,
-      x i ≤ r ⟨i.val + 1, h⟩ / r i) ∧
-    (∀ j : Fin d, ∀ h : j.val + 1 < d,
-      let last : Fin d := ⟨d - 1, Nat.sub_lt (Nat.zero_lt_of_lt h) (by omega)⟩
-      ¬r j ∣ r last → x last ≤ r j / (r last % r j))
-
-/-- **IDP reflexive two-supported weighted simplices.** Let $r = (r_1, r_2)$ and
-$x = (x_1, x_2)$ be pairs of positive integers with $r_1 < r_2$, and let
-$q = (r_1^{x_1}, r_2^{x_2})$ be the weight vector consisting of $r_1$ repeated $x_1$ times
-followed by $r_2$ repeated $x_2$ times. The weighted projective space simplex $\Delta_{(1,q)}$ is
-reflexive and has the integer decomposition property if and only if
-$1 + \sum_{i=1}^{2} x_i (r_i \bmod r_j) = r_j$ for $j = 1, 2$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 8. -/
-public theorem_wanted two_supported_idp_reflexive_iff_necessary (r x : Fin 2 → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) (hrinc : StrictMono r) :
-    (IsReflexive (weightedSimplexList (expandSupport r x)) ∧
-      HasIDP (weightedSimplexList (expandSupport r x))) ↔
-      SatisfiesSupportIDPNecessary r x
 
 /-- **Support triples of the three-supported classification.** For a case index $c \in \mathbb{N}$,
 natural numbers $k, s$ and a triple $x = (x_1, x_2, x_3)$ of natural numbers, the support triple
@@ -358,39 +302,6 @@ public theorem_wanted eighth_three_supported_family_is_not_idp (x : Fin 3 → �
     ¬HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 7 k s x) x))
 
 /-! ## Reflexive stabilizations and Theorems 10--13 -/
-
-/-- **Higher reflexive stabilizations.** For a list of natural-number weights
-$q = (q_1, \dots, q_n)$ and a natural number $m$, the $m$th reflexive stabilization of $q$ is the
-list $\mathrm{rs}(q, m) = (1^k, q_1, \dots, q_n)$ obtained by prepending $k$ entries equal to $1$,
-where $k = \mathrm{rsn}(q) + (m - 1) \operatorname{lcm}(q)$. Here $\mathrm{rsn}(q)$ is the
-reflexive stabilization number of $q$, $\operatorname{lcm}(q)$ is the least common multiple of
-the weights (equal to $1$ for the empty list), and the subtraction $m - 1$ is truncated at $0$,
-so $\mathrm{rs}(q, 0) = \mathrm{rs}(q, 1)$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 10. -/
-public noncomputable def reflexiveStabilizationAt (q : List ℕ) (m : ℕ) : List ℕ :=
-  List.replicate (reflexiveStabilizationNumber q + (m - 1) * weightLcm q) 1 ++ q
-
-/-- **Higher reflexive stabilizations are not IDP.** Let $q = (q_1, \dots, q_n)$ be a nonempty
-list of integers with $q_i \ge 2$ for all $i$, and let $m \ge 2$. Let $\operatorname{rsn}(q)$ be
-the least $k$ for which the weighted simplex of $(1^k, q)$, the list $q$ preceded by $k$ ones, is
-reflexive, and let
-$\operatorname{rs}(q,m) = (1^{\operatorname{rsn}(q) + (m-1)\operatorname{lcm}(q)}, q)$ be the
-$m$th reflexive stabilization. Then the weighted simplex $\Delta_{(1,\operatorname{rs}(q,m))}$,
-the convex hull of the standard basis vectors and $-\operatorname{rs}(q,m)$, does not have the
-integer decomposition property.
-
-Nonemptiness is the paper's $q \in \mathbb{Z}^n_{\ge 1}$, $n \ge 1$: for the empty list,
-$\operatorname{rs}((),2) = (1)$ gives the interval $[-1,1]$, which has IDP.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 10. -/
-public theorem_wanted higher_reflexive_stabilizations_not_idp (q : List ℕ)
-    (hne : q ≠ []) (hq : ∀ a ∈ q, 2 ≤ a) (m : ℕ) (hm : 2 ≤ m) :
-    ¬HasIDP (weightedSimplexList (reflexiveStabilizationAt q m))
 
 /-- **Large reflexive stabilizations of weights at least $2$ with lcm at least $3$ are not
 $h^\ast$-unimodal.** Let $q = (q_1, \dots, q_n)$ be a list of natural numbers with $q_i \ge 2$

@@ -11,6 +11,7 @@
 - [Positive degrees of freedom do not imply identification of a factor model](positive-degrees-of-freedom-do-not-imply-identification.md)
 - [Covariance of a correlated two-factor model](correlated-two-factor-cov.md)
 - [Identification of a correlated two-factor model](identification-of-a-correlated-two-factor-model.md)
+- [An affine change of latent coordinates preserves the observed law](gaussian-latent-affine-invariance.md)
 - [Latent mean differences are not identified without invariance constraints](nonidentification-of-latent-mean-differences.md)
 - [Reduced form and covariance of a linear structural equation model](reduced-form-covariance-of-a-linear-sem.md)
 - [A zero loading can destroy one-factor identification](one-factor-zero-loading-counterexample.md)

@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.Enumerative.LuckyCarsDecreasing
 
-/-! # Tests for the lucky-spot count in weakly decreasing parking functions -/
+/-! # Tests for lucky cars and spots in weakly decreasing parking functions -/
 
 open MetaMathlibExt MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted
 
@@ -41,3 +42,26 @@ example : (∑ i : Fin 3, (qDec 3 i 1 : ℚ)) = 3 := by
   rw [card_dec_lucky_spot_eq_sum_catalan, ← Nat.cast_sum]
   norm_cast
   decide +kernel
+
+-- Count the prescribed car/spot directly, without the ballot-path formula.
+private def directLuckyCarCount (n : ℕ) (i j : Fin n) : ℕ :=
+  (Finset.univ.filter fun f : Fin n → Fin n =>
+    IsParkingFunction n f ∧ Antitone f ∧ f i = j ∧ parkSpots f i = j).card
+
+-- Both factors in the ballot-path product are nontrivial at this interior point.
+example : (qDec 4 1 1 : ℚ) = (directLuckyCarCount 4 1 1 : ℚ) := by
+  have h : directLuckyCarCount 4 1 1 = 4 := by decide +kernel
+  rw [qDec_eq, h]
+  norm_num [Nat.choose]
+
+-- The diagonal boundary is included in the zero branch for zero-based indices.
+example : (qDec 3 2 1 : ℚ) = (directLuckyCarCount 3 2 1 : ℚ) := by
+  have h : directLuckyCarCount 3 2 1 = 0 := by decide +kernel
+  rw [qDec_eq, h]
+  norm_num
+
+-- The single parking function on one spot is counted once.
+example : (qDec 1 0 0 : ℚ) = (directLuckyCarCount 1 0 0 : ℚ) := by
+  have h : directLuckyCarCount 1 0 0 = 1 := by decide +kernel
+  rw [qDec_eq, h]
+  norm_num

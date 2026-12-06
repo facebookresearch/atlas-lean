@@ -17,6 +17,7 @@
 - [Pull-back along an equivalence preserves the number of blocks](card-parts-comap-equiv.md)
 - [Pull-back along an equivalence preserves block-size products](card-prod-comap-equiv.md)
 - [Pulling back along an equivalence and its inverse](comap-symm-comap.md)
+- [Merging a set of blocks into one](merge-parts.md)
 - [Merging two blocks of a set partition](is-pair-merge.md)
 - [Transition matrix of the uniform pair-merger walk](pair-merge-matrix.md)
 - [Probability of a given merger in the pair-merger walk](pair-merge-matrix-of-merge.md)

@@ -1,5 +1,6 @@
 # Projective Exponential Section Models
 
+- [Zeta Inclusion](zeta-inclusion.md)
 - [Projective Complex Source](projective-complex-source.md)
 - [Has Finite Pole At Infinity](has-finite-pole-at-infinity.md)
 - [Meromorphic Algebra Source](meromorphic-algebra-source.md)

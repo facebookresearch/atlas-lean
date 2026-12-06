@@ -18,11 +18,9 @@ entry's reference is [Garey and Johnson, ——], unpublished; transformation fr
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipleChoiceBranchingWanted
-public import Mathlib.Logic.Relation
+public import CSLibExt.Complexity.NPComplete.MultipleChoiceBranchingStronglyConnectedEqualWeightsDefs
 
 @[expose] public section
 
@@ -54,39 +52,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
 -/
 
-/-- `G` is strongly connected: every vertex reaches every vertex along arcs of `G`. -/
-def StronglyConnected (i : MultipleChoiceBranchingInstance) : Prop :=
-  ∀ u < i.1, ∀ v < i.1, Relation.ReflTransGen (fun x y => ∃ a ∈ i.2.1, a.1 = x ∧ a.2.1 = y) u v
+/-- **MULTIPLE CHOICE BRANCHING on strongly connected digraphs with equal weights belongs to NP.**
+A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multipleChoiceBranchingStronglyConnectedEqualWeights_mem_NP :
+    multipleChoiceBranchingStronglyConnectedEqualWeightsDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: a well-formed MULTIPLE CHOICE BRANCHING instance whose
-digraph is strongly connected and whose arcs all have the same weight. -/
-def WellFormed (i : MultipleChoiceBranchingInstance) : Prop :=
-  MultipleChoiceBranching.WellFormed i ∧ StronglyConnected i ∧
-    ∀ a ∈ i.2.1, ∀ b ∈ i.2.1, a.2.2.1 = b.2.2.1
+/-- **3SAT reduces to MULTIPLE CHOICE BRANCHING on strongly connected digraphs with equal
+weights.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- MULTIPLE CHOICE BRANCHING on strongly connected digraphs with equal weights as a decision
-problem over bitstrings. -/
-noncomputable def multipleChoiceBranchingStronglyConnectedEqualWeightsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MultipleChoiceBranchingInstance) x with
-  | some i => decide (WellFormed i ∧ MultipleChoiceBranchingFeasible i)
-  | none => false
-
-/-- **MULTIPLE CHOICE BRANCHING on strongly connected digraphs with equal weights is
-NP-complete.** Source: Garey and Johnson (1979), [ND11], comment. -/
-public theorem_wanted multipleChoiceBranchingStronglyConnectedEqualWeights_npComplete :
-    multipleChoiceBranchingStronglyConnectedEqualWeightsDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipleChoiceBranchingStronglyConnectedEqualWeightsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND11], comment. -/
+public theorem_wanted sat3Dec_polyManyOneRed_multipleChoiceBranchingStronglyConnectedEqualWeights :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec multipleChoiceBranchingStronglyConnectedEqualWeightsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipleChoiceBranchingStronglyConnectedEqualWeights

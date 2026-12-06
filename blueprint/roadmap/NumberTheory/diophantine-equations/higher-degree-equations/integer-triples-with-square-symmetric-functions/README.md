@@ -1,6 +1,7 @@
 # Integer triples with square symmetric functions
 
 - [Integer triples with square elementary symmetric functions](has-square-elementary-symmetric-function.md)
+- [Square entries reduce the symmetric-square condition to two checks](has-square-elementary-symmetric-function-2-2.md)
 - [Rationals with square elementary symmetric functions](has-square-elementary-symmetric-function-2.md)
 - [Sums of two rational squares](is-sum-two-squares.md)
 - [Sums of two integer squares](is-sum-two-squares-2.md)
