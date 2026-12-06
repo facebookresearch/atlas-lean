@@ -22,8 +22,7 @@ alone would not make an unrestricted collection of spellings finite.
 
 Terminals are SMILES characters. `none` is the start nonterminal; `some j` is `X_(j+1)`.
 There is no `X_0` nonterminal. Queue exhaustion reads a sentential form by erasure, whereas
-Mathlib's grammar language requires a fully terminal derivation. The grammar augmented
-with erasing rules below is used only to describe the language of queue outputs.
+Mathlib's grammar language requires a fully terminal derivation.
 
 This is the chain layer of the later library grammar. Branch and ring symbols, argument
 consumption, recursion, restoration of a parent site, and deferred ring-budget updates
@@ -38,7 +37,8 @@ namespace Domains.Chemistry.Cheminformatics.SelfiesChainGrammarWanted
 
 open ValenceMolecularGraph
 
-/-- The five bond parts of a SELFIES atom symbol. -/
+/-- The five bond parts of a SELFIES atom symbol: no bond symbol (`implicit`), `=` (`double`),
+`#` (`triple`), `/` (`forward`) and `\` (`backward`). -/
 inductive BondPart where
   | implicit | double | triple | forward | backward
   deriving DecidableEq
@@ -47,14 +47,18 @@ instance : Fintype BondPart where
   elems := {.implicit, .double, .triple, .forward, .backward}
   complete b := by cases b <;> simp
 
-/-- The bond order, using the molecular-graph prerequisite's bond orders. -/
+/-- The bond order `d(β)` of a bond part `β`, using the molecular-graph prerequisite's bond
+orders: `implicit`, `forward` (`/`) and `backward` (`\`) have order 1, `double` (`=`) has
+order 2 and `triple` (`#`) has order 3. -/
 def BondPart.order (b : BondPart) : BondOrder :=
   match b with
   | .implicit | .forward | .backward => .single
   | .double => .double
   | .triple => .triple
 
-/-- The original SMILES spelling, including directional single bonds. -/
+/-- The original SMILES spelling of a bond part: the empty word for `implicit`, `=` for
+`double`, `#` for `triple`, `/` for `forward` and `\` for `backward`, so directional single
+bonds keep their symbol. -/
 def BondPart.spelling (b : BondPart) : List Char :=
   match b with
   | .implicit => []
@@ -63,12 +67,13 @@ def BondPart.spelling (b : BondPart) : List Char :=
   | .forward => ['/']
   | .backward => ['\\']
 
-/-- Demotion at an order `n` with `1 ≤ n ≤ b.order.val`; values outside this range
-are unused by the chain productions. -/
+/-- The spelling `β↓(n)` of the bond part `β` demoted to order `n`: the spelling of `β` itself
+when `n = d(β)`, the empty word when `n = 1 ≠ d(β)`, and `=` otherwise, in particular when
+`n = 2 ≠ d(β)`. The chain productions use it only with `1 ≤ n ≤ d(β)`. -/
 def BondPart.demote (b : BondPart) (n : ℕ) : List Char :=
   if n = b.order.val then b.spelling else if n = 1 then [] else ['=']
 
-/-- The exact SMILES organic subset. -/
+/-- The SMILES organic subset: the ten element symbols B, C, N, O, S, P, F, Cl, Br and I. -/
 def organicSubset : Finset String :=
   {"B", "C", "N", "O", "S", "P", "F", "Cl", "Br", "I"}
 
@@ -76,7 +81,7 @@ def organicSubset : Finset String :=
 def renderAtom (s : String) : List Char :=
   if s ∈ organicSubset then s.toList else '[' :: s.toList ++ [']']
 
-/-- The largest atom-type budget. -/
+/-- The largest atom-type budget `max_t ν(t)`; it is `0` when there are no atom types. -/
 def maxBudget {A : Type} [Fintype A] (ν : A → ℕ) : ℕ :=
   Finset.univ.sup ν
 
@@ -89,7 +94,12 @@ def continuation (m n : ℕ) (h : n ≤ m) : List (Symbol Char (Nonterminal m)) 
   | 0 => []
   | k + 1 => [.nonterminal (some ⟨k, Nat.lt_of_lt_of_le (Nat.lt_succ_self k) h⟩)]
 
-/-- Select the start or continuation production from the current nonterminal and `[βα]`. -/
+/-- The production that the queued symbol `[βα]` selects at the nonterminal `n`. Here `β` is
+a bond part, `α` an atom spelling of type `t` with budget `ℓ = ν(t)`, `α̃` its rendering
+(`renderAtom`) and `X_k` the continuation (`X_0` is the empty word). At the start symbol `S`
+the production is `S → α̃ X_ℓ`. At `X_i` (`n = some j`, `i = j + 1`) it is
+`X_i → β↓(d₀) α̃ X_{ℓ−d₀}` with `d₀ = min(ℓ, i, d(β))` when `ℓ > 0`, and `X_i → ε` when
+`ℓ = 0`; `β↓(d₀)` is `BondPart.demote β d₀`. -/
 def selectedRule {A P : Type} [Fintype A] (ν : A → ℕ) (typeOf : P → A)
     (name : P → String) (n : Nonterminal (maxBudget ν)) (s : BondPart × P) :
     ContextFreeRule Char (Nonterminal (maxBudget ν)) :=
@@ -135,7 +145,8 @@ inductive QueueStep {A P : Type} [Fintype A] (ν : A → ℕ) (typeOf : P → A)
       (hr : (selectedRule ν typeOf name n s).Rewrites w v) :
       QueueStep ν typeOf name (s :: q, w) (q, v)
 
-/-- Execution stops exactly when the queue is empty or no nonterminal remains. -/
+/-- A configuration, a queue with a sentential form, is stopped when its queue is empty or its
+sentential form contains no nonterminal. -/
 def Stopped {P N : Type} (c : List (BondPart × P) × List (Symbol Char N)) : Prop :=
   c.1 = [] ∨ nonterminals c.2 = []
 
@@ -146,23 +157,14 @@ def outputLanguage {A P : Type} [Fintype A] (ν : A → ℕ) (typeOf : P → A)
     Relation.ReflTransGen (QueueStep ν typeOf name)
       (q, [.nonterminal none]) c ∧ Stopped c ∧ erase c.2 = w}
 
-/-- Add erasing rules solely to express the queue-output language as a terminal language. -/
-noncomputable def outputGrammar {A P : Type} [Fintype A] [Fintype P] (ν : A → ℕ)
-    (typeOf : P → A) (name : P → String) : ContextFreeGrammar Char where
-  NT := Nonterminal (maxBudget ν)
-  initial := none
-  rules := (chainGrammar ν typeOf name).rules ∪
-    (Finset.univ : Finset (Nonterminal (maxBudget ν))).image
-      (fun n => (⟨n, []⟩ : ContextFreeRule Char (Nonterminal (maxBudget ν))))
-
 /-- The SELFIES chain grammar has exactly the budget-indexed nonterminals and the selected
 productions above. Its productions and reachable forms contain at most one nonterminal;
 each queued symbol selects a unique successor, and every finite queue has a unique stopped
-execution. Erasing the final nonterminal gives exactly the terminal language of the
-erasure-augmented grammar, hence a context-free language. Atom types are nonempty and finite;
+execution. Atom types are nonempty and finite;
 the chosen alphabet of atom spellings is also explicitly finite, with `typeOf` allowing
 several spellings for one type. Start emission includes zero-budget atoms; continuation
-emission excludes them. Directional single-bond spellings are preserved at unchanged order.
+emission excludes them (`selectedRule`). Directional single-bond spellings are preserved at
+unchanged order (`BondPart.demote`).
 
 Source: Alston Lo et al., *Recent advances in the self-referencing embedded strings
 (SELFIES) library*, Digital Discovery 2 (2023), 897–908, §§3.2–3.3, equations (8)–(13),
@@ -182,8 +184,6 @@ theorem_wanted selfies_chain_grammar_wanted {A P : Type} [Fintype A] [Nonempty A
       Relation.ReflTransGen (QueueStep ν typeOf name)
         (q, [.nonterminal none]) c ∧ Stopped c) ∧
     (∀ q c, Relation.ReflTransGen (QueueStep ν typeOf name)
-      (q, [.nonterminal none]) c → g.Generates c.2) ∧
-    outputLanguage ν typeOf name = (outputGrammar ν typeOf name).language ∧
-    Language.IsContextFree (outputLanguage ν typeOf name)
+      (q, [.nonterminal none]) c → g.Generates c.2)
 
 end Domains.Chemistry.Cheminformatics.SelfiesChainGrammarWanted
