@@ -13,11 +13,13 @@ $$R_J^{(i)} = \frac{c_-^{(i)}}{c_+^{(i)}}, \qquad R_J = \max_i R_J^{(i)}.$$
 
 The converse of item 1 can fail, since $R_J$ reads only the factors of Descartes type, and no inequality between the values of $R_J$ and $R_F$ holds in general on either side of the threshold. For SEIR with disease compartments $(E, I)$, $\dot E = \beta S I - (\sigma+\mu)E$ and $\dot I = \sigma E - (\gamma+\mu)I$, at the DFE $S_0$, the disease factor $\lambda^2 + (\sigma+\gamma+2\mu)\lambda + (\sigma+\mu)(\gamma+\mu) - \sigma\beta S_0$ is of Descartes type and gives $R_J = \sigma\beta S_0/((\sigma+\mu)(\gamma+\mu))$. The usual decomposition gives $R_F = R_J$, while the admissible decomposition $\mathcal F = (\beta S I, \sigma E)$, $\mathcal V = ((\sigma+\mu)E, (\gamma+\mu)I)$ gives $R_{F'} = \sqrt{R_J}$, which is smaller than $R_J$ when $R_J > 1$ and larger when $R_J < 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
 
