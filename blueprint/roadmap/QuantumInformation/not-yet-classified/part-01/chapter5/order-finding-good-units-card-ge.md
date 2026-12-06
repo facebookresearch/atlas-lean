@@ -11,8 +11,8 @@ uniformly at random is good with probability at least $1 - 1/2^{m-1}$.
 
 ## Remarks
 
-**The source's version.** Nielsen and Chuang's Theorem 5.3, restated as their Theorem A4.13,
-takes $N = p_1^{\alpha_1} \cdots p_m^{\alpha_m}$, "the prime factorization of an odd composite
+**The source's version.** Nielsen and Chuang's Theorem 5.3 (p. 203), restated as their Theorem A4.13
+(p. 634), takes $N = p_1^{\alpha_1} \cdots p_m^{\alpha_m}$, "the prime factorization of an odd composite
 positive integer", an integer $x$ chosen uniformly at random among those co-prime to $N$ and its
 order $r$ modulo $N$, and bounds below, in their Eq. (5.60) and (A4.32), the probability that $r$
 is even and $x^{r/2} \not\equiv -1 \pmod N$, the event that the statement above calls a good unit.
@@ -41,5 +41,5 @@ inequality would read $2 \le 0$.
 
 ## Sources
 
-- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge University Press (2000), Theorem 5.3, Eq. (5.60), and Theorem A4.13, Eq. (A4.32).
-- M. A. Nielsen and I. L. Chuang, *Errata list for "Quantum Computation and Quantum Information"* (October 7, 2004), entries "pp 203" and "pp 634", <https://www.michaelnielsen.org/qcqi/errata/errata.pdf>.
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge University Press (2000), Theorem 5.3, Eq. (5.60) (p. 203), and Theorem A4.13, Eq. (A4.32) (p. 634), the pages as the errata list places these entries. Read in the Internet Archive's copy of this printing, item `quantumcomputati0000niel` (<https://archive.org/details/quantumcomputati0000niel>), through its full-text search snippets only: the fragment quoted in the Remarks, "the prime factorization of an odd composite positive integer", comes from those snippets, in which the printed bound of Eq. (5.60) is not legible.
+- M. A. Nielsen and I. L. Chuang, *Errata list for "Quantum Computation and Quantum Information"* (October 7, 2004), entries "pp 203" and "pp 634", formerly at `https://www.michaelnielsen.org/qcqi/errata/errata.pdf`, archived copy <https://web.archive.org/web/20260420184248/https://www.michaelnielsen.org/qcqi/errata/errata.pdf>.
