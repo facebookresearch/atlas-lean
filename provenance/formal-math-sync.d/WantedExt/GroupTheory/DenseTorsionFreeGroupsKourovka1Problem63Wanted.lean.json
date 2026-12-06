@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/DenseTorsionFreeGroupsKourovka1Problem63Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d532e610e5bb08ade3a09c92081e3db8db68cad9290c2c65d41134bf7e3f325", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: Move the proved `existsDenseTorsionFreeNotLocallyCyclic_holds` to MathlibExt/GroupTheory/DenseTorsionFreeGroupsKourovka1Problem63ExistsDenseTorsionFreeNotLocallyCyclicHolds.lean and re-export it here.", "upstream_sha256": "6e271042c205e6b78cdafca9079643c9e5489b00a3cf931eb30687a4de0195be"}
+  ]
+}
