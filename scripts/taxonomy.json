@@ -27291,6 +27291,7 @@
   "WantedExt/GroupTheory/QuasigroupIsotopeVarietyKourovka9Problem4Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Varieties of groups"},
   "WantedExt/GroupTheory/RGroupSeparableKourovka1Problem64Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Isolated subgroups of torsion-free groups"},
   "WantedExt/GroupTheory/RNTildeGroupNormalSubgroupKourovka8Problem17Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Normal systems of subgroups"},
+  "WantedExt/GroupTheory/RationalSubsetMembershipProblemWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
   "WantedExt/GroupTheory/RecursivelyPresentedSolubleEmbeddingKourovka5Problem46Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finitely presented soluble groups"},
   "WantedExt/GroupTheory/RegularSuborbitStabilizerOrderKourovka9Problem69Wanted": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Suborbits of primitive groups"},
   "WantedExt/GroupTheory/RelativelyFreeFiniteAbelianNormalKourovka5Problem41Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Finite relatively free groups"},
