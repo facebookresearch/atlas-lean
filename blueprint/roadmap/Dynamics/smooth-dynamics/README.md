@@ -6,6 +6,7 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 - [Entropy, dimension and Lyapunov exponents](entropy-dimension-and-lyapunov-exponents/README.md)
 - [Kolmogorov–Arnold–Moser theorem](kolmogorov-arnold-moser-theorem/README.md)
 - [LaSalle's invariance principle](lasalle-s-invariance-principle/README.md)
+- [Nonlinear dynamics and chaos: from equilibria to the logistic map](logistic-map-bifurcation/README.md)
 - [Period functions and limit cycles of planar systems](period-functions-and-limit-cycles-of-planar-syst/README.md)
 - [Polynomial networks and deficiency](polynomial-networks-and-deficiency/README.md)
 - [Reaction networks with real exponents](reaction-networks-with-real-exponents/README.md)

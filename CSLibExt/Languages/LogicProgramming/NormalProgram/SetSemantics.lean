@@ -146,38 +146,41 @@ theorem bodyHolds_iff_finBodyHolds_trace {P : NormalProgram α} {r : GroundRule 
       rw [mem_trace]
       exact ⟨neg_subset_atoms hr ha, hmem⟩
 
+omit [DecidableEq α] in
+/-- If, for every rule of `P`, the body holds in the set of atoms `I` exactly when it holds in the
+finite interpretation `J`, and the head lies in `I` exactly when it lies in `J`, then `I` is a model
+of `P` if and only if `J` is a model of `P` in the finite layer. -/
+private theorem isModel_iff_isFinModel_of_forall {P : NormalProgram α} {I : Set α}
+    {J : Finset α} (hb : ∀ r ∈ P, r.BodyHolds I ↔ r.FinBodyHolds J)
+    (hh : ∀ r ∈ P, r.head ∈ I ↔ r.head ∈ J) : P.IsModel I ↔ P.IsFinModel J := by
+  unfold IsModel IsFinModel GroundRule.Satisfies GroundRule.FinSatisfies
+  exact forall₂_congr fun r hr => imp_congr (hb r hr) (hh r hr)
+
 /-- **Model correspondence.** A set of atoms `I` is a model of `P` if and only if its trace is a
 model of `P` in the finite layer. -/
 theorem isModel_iff_isFinModel_trace (P : NormalProgram α) (I : Set α) :
     P.IsModel I ↔ P.IsFinModel (P.trace I) := by
-  constructor
-  · intro h r hr hb_fin
-    rw [mem_trace]
-    constructor
-    · exact head_mem_atoms hr
-    · apply h r hr
-      exact (bodyHolds_iff_finBodyHolds_trace hr I).mpr hb_fin
-  · intro h r hr hb
-    have hfin := (bodyHolds_iff_finBodyHolds_trace hr I).mp hb
-    have hmem := h r hr hfin
-    exact (mem_trace.mp hmem).2
+  refine isModel_iff_isFinModel_of_forall (fun _ hr => bodyHolds_iff_finBodyHolds_trace hr I)
+    fun _ hr => ?_
+  rw [mem_trace]
+  exact ⟨fun h => ⟨head_mem_atoms hr, h⟩, fun h => h.2⟩
+
+/-- If, for every rule of `P`, the body holds in the set of atoms `I` exactly when it holds in the
+finite interpretation `J`, then `T_P(I)` is, as a set, `T_P(J)` of the finite layer. -/
+private theorem immediateConsequence_eq_finImmediateConsequence_of_forall {P : NormalProgram α}
+    {I : Set α} {J : Finset α} (h : ∀ r ∈ P, r.BodyHolds I ↔ r.FinBodyHolds J) :
+    P.immediateConsequence I = P.finImmediateConsequence J := by
+  ext a
+  rw [mem_immediateConsequence, Finset.mem_coe, mem_finImmediateConsequence]
+  refine exists_congr fun r => and_congr_right fun hr => ?_
+  rw [h r hr, and_comm]
 
 /-- **Consequence correspondence.** `T_P(I)` is, as a set, `T_P` of the trace of `I` in the finite
 layer. -/
 theorem immediateConsequence_eq_trace (P : NormalProgram α) (I : Set α) :
-    P.immediateConsequence I = P.finImmediateConsequence (P.trace I) := by
-  ext a
-  constructor
-  · intro h
-    rw [mem_immediateConsequence] at h
-    obtain ⟨r, hr, ha, hb⟩ := h
-    rw [Finset.mem_coe, mem_finImmediateConsequence]
-    exact ⟨r, hr, (bodyHolds_iff_finBodyHolds_trace hr I).mp hb, ha⟩
-  · intro h
-    rw [Finset.mem_coe, mem_finImmediateConsequence] at h
-    obtain ⟨r, hr, hb_fin, ha⟩ := h
-    rw [mem_immediateConsequence]
-    exact ⟨r, hr, ha, (bodyHolds_iff_finBodyHolds_trace hr I).mpr hb_fin⟩
+    P.immediateConsequence I = P.finImmediateConsequence (P.trace I) :=
+  immediateConsequence_eq_finImmediateConsequence_of_forall fun _ hr =>
+    bodyHolds_iff_finBodyHolds_trace hr I
 
 omit [DecidableEq α] in
 theorem bodyHolds_coe_iff (r : GroundRule α) (J : Finset α) :
@@ -188,33 +191,14 @@ omit [DecidableEq α] in
 /-- **Finite agreement, models.** A finite interpretation is a model of `P` as a set of atoms if
 and only if it is a model of `P` in the finite layer. -/
 theorem isModel_coe_iff (P : NormalProgram α) (J : Finset α) :
-    P.IsModel (J : Set α) ↔ P.IsFinModel J := by
-  constructor
-  · intro h r hr hb_fin
-    have hb := (bodyHolds_coe_iff r J).mpr hb_fin
-    have hmem := h r hr hb
-    exact Finset.mem_coe.mp hmem
-  · intro h r hr hb
-    have hfin := (bodyHolds_coe_iff r J).mp hb
-    have hmem := h r hr hfin
-    exact Finset.mem_coe.mpr hmem
+    P.IsModel (J : Set α) ↔ P.IsFinModel J :=
+  isModel_iff_isFinModel_of_forall (fun r _ => bodyHolds_coe_iff r J) fun _ _ => Finset.mem_coe
 
 /-- **Finite agreement, consequences.** For a finite interpretation `J`, `T_P` of `J` as a set of
 atoms is `T_P(J)` of the finite layer. -/
 theorem immediateConsequence_coe (P : NormalProgram α) (J : Finset α) :
-    P.immediateConsequence (J : Set α) = P.finImmediateConsequence J := by
-  ext a
-  constructor
-  · intro h
-    rw [mem_immediateConsequence] at h
-    obtain ⟨r, hr, ha, hb⟩ := h
-    rw [Finset.mem_coe, mem_finImmediateConsequence]
-    exact ⟨r, hr, (bodyHolds_coe_iff r J).mp hb, ha⟩
-  · intro h
-    rw [Finset.mem_coe, mem_finImmediateConsequence] at h
-    obtain ⟨r, hr, hb_fin, ha⟩ := h
-    rw [mem_immediateConsequence]
-    exact ⟨r, hr, ha, (bodyHolds_coe_iff r J).mpr hb_fin⟩
+    P.immediateConsequence (J : Set α) = P.finImmediateConsequence J :=
+  immediateConsequence_eq_finImmediateConsequence_of_forall fun r _ => bodyHolds_coe_iff r J
 
 end NormalProgram
 
