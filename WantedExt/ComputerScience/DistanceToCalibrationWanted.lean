@@ -23,8 +23,9 @@ open MeasureTheory
 
 universe u
 
-/-- A measurable predictor is perfectly calibrated when its conditional label mean equals
-its prediction almost surely. Labels in `Fin 2` represent zero and one. -/
+/-- A measurable predictor `g` is perfectly calibrated for a law `D` of a feature and a binary
+label `y ∈ {0, 1}` when the label's conditional mean given the prediction equals the prediction:
+`E[y | g(x)] = g(x)` almost surely under `D`. -/
 def IsCalibrated {X : Type*} [MeasurableSpace X]
     (D : ProbabilityMeasure (X × Fin 2)) (g : X → unitInterval) : Prop :=
   Measurable g ∧
@@ -46,13 +47,15 @@ def distance {X : Type*} [MeasurableSpace X]
   sInf {r | ∃ g : X → unitInterval, IsCalibrated D g ∧
     r = ∫ z, |(f z.1 : ℝ) - (g z.1 : ℝ)| ∂(D : Measure (X × Fin 2))}
 
-/-- Upper distance: only deterministic measurable post-processings of the prediction
-are allowed. This is true distance on the feature space of prediction values. -/
+/-- The upper distance of a law `Γ` of a prediction `v ∈ [0, 1]` and a binary label `y` is the
+infimum of `E|v - κ(v)|` over measurable `κ : [0, 1] → [0, 1]` with `(κ(v), y)` perfectly
+calibrated: the true distance on the feature space of prediction values. -/
 def upperDistance (Γ : ProbabilityMeasure (unitInterval × Fin 2)) : ℝ :=
   distance Γ id measurable_id
 
-/-- Lower distance: couplings of `(u, v, y)` retain the `(v, y)` law and have a
-perfectly calibrated `(u, y)` marginal. The two predictions share the same label. -/
+/-- The lower distance of a law `Γ` of a prediction in `[0, 1]` and a binary label is the infimum
+of `E|u - v|` over couplings of `(u, v, y)` whose `(v, y)` marginal is `Γ` and whose `(u, y)`
+marginal is perfectly calibrated (Błasiok, Gopalan, Hu and Nakkiran, Definition 5.3, eq. (7)). -/
 def lowerDistance (Γ : ProbabilityMeasure (unitInterval × Fin 2)) : ℝ :=
   sInf {r | ∃ π : ProbabilityMeasure (unitInterval × (unitInterval × Fin 2)),
     π.map Prod.snd = Γ ∧
@@ -67,24 +70,22 @@ def expectedCalibrationError {X : Type*} [MeasurableSpace X]
     MeasurableSpace.comap (fun w : X × Fin 2 => f w.1) inferInstance] z - (f z.1 : ℝ)|
     ∂(D : Measure (X × Fin 2))
 
-/-- Distances for all realizations of a prediction-only law, allowing every measurable
-feature space in an arbitrary universe. -/
+/-- The true distances of all realizations of a law `Γ` of a prediction and a binary label:
+for every measurable feature space in one fixed universe of types, every law `D` and measurable
+predictor `f` whose prediction law is `Γ`. -/
 def realizationDistances (Γ : ProbabilityMeasure (unitInterval × Fin 2)) : Set ℝ :=
   {r | ∃ (X : Type u) (mX : MeasurableSpace X),
     letI := mX
     ∃ (D : ProbabilityMeasure (X × Fin 2)) (f : X → unitInterval) (hf : Measurable f),
       predictionLaw D f hf = Γ ∧ distance D f hf = r}
 
-/-- Distance to calibration and its prediction-only variants. For any joint probability
+/-- **Distance to calibration and its prediction-only variants.** For any joint probability
 law `Γ` of a prediction in `[0, 1]` and a binary label, the lower and upper distances are,
 respectively, the infimum and supremum of true distance over all realizations inducing `Γ`.
-The definitions above also specify perfect calibration and expected calibration error.
 
 Predictors and deterministic post-processings are measurable; feature spaces are arbitrary
-measurable spaces, not necessarily finite. Probability normalization, bounded binary labels,
-and measurability ensure that conditional expectation uses an integrable label and a valid
-conditioning sigma-algebra. Constant predictors at the label mean make the feasible families
-nonempty, and the absolute-change costs lie in `[0, 1]`.
+measurable spaces, not necessarily finite. Błasiok, Gopalan, Hu and Nakkiran state these
+identities (Theorem 5.5) for a discrete domain `X`.
 
 Source: J. Błasiok, P. Gopalan, L. Hu, and P. Nakkiran,
 *A Unifying Theory of Distance from Calibration*, STOC 2023, arXiv:2211.16886. -/
