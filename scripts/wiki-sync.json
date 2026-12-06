@@ -106374,6 +106374,7 @@
 "MathlibExt.Probability.MatrixConcentrationWanted.matrix_chernoff": "111a1b07a92dc87c",
 "MathlibExt.Probability.MatrixConcentrationWanted.matrix_gaussian_series": "083a9585c87404e4",
 "MathlibExt.Probability.MatrixConcentrationWanted.matrix_hoeffding": "2a0042b9edeb503e",
+"MathlibExt.Probability.MatrixExponentialApproximateEigenpairsWanted.matrix_exp_approximate_eigenpairs": "ee3e9fbaeb99a29a",
 "MathlibExt.Probability.MatrixLaplaceTransform.expect": "a31620750d71933c",
 "MathlibExt.Probability.MatrixLaplaceTransform.gaussianSeries": "9da273767cfedc20",
 "MathlibExt.Probability.MatrixLaplaceTransform.integral_lambdaMax_le": "8a6f3430b99bb139",
