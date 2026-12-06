@@ -94595,6 +94595,8 @@
 "MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.hasExpectedUtility_pure_iff": "3731fbac1fa9abf0",
 "MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.isTruthfulInExpectation_pure_iff": "e0316b76cbc95df0",
 "MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.isUniversallyTruthful_pure_iff": "eb88b8dd0d0de87f",
+"MathlibExt.GameTheory.MechanismDesign.RandomizedTruthfulnessWanted.RandomizedMechanism": "5c0ebb1a9b8d43b8",
+"MathlibExt.GameTheory.MechanismDesign.RandomizedTruthfulnessWanted.randomizedTruthfulness": "da3ffa8b9f43a630",
 "MathlibExt.GameTheory.MechanismDesign.SingleParameter.FiniteValuePrior": "985c8a5c3890bf86",
 "MathlibExt.GameTheory.MechanismDesign.SingleParameter.FiniteValuePrior.AreIronedVirtualValues": "beeccf2d13a1b410",
 "MathlibExt.GameTheory.MechanismDesign.SingleParameter.FiniteValuePrior.IsRevenueCurve": "f2aa6c6d48cc439b",
