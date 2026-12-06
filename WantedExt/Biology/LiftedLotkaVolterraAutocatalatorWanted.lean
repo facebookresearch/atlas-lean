@@ -21,7 +21,7 @@ namespace WantedExt.Biology.LiftedLotkaVolterraAutocatalatorWanted
 open Set Filter
 open scoped Topology
 
-/-- The integer lift parameter and three rate constants. Positivity is imposed in the result. -/
+/-- The integer lift parameter `d` and the three rate constants `κ₁`, `κ₂`, `κ₃`. -/
 structure Params where
   d : ℕ
   κ₁ : ℝ
@@ -67,7 +67,8 @@ noncomputable def Params.field (p : Params) (C : ℝ) (q : ℝ × ℝ) : ℝ × 
 noncomputable def Params.equilibrium (p : Params) (C : ℝ) : ℝ × ℝ :=
   (p.κ₁ / p.κ₂, p.delta / (p.κ₂ * p.κ₃ * C))
 
-/-- The Volterra function, using the existing Lotka–Volterra first integral. -/
+/-- The Volterra function of the class `C`: the Lotka–Volterra first integral with weights `κ₂` and
+`κ₃ C`, centred at the equilibrium. -/
 noncomputable def Params.volterra (p : Params) (C : ℝ) (q : ℝ × ℝ) : ℝ :=
   MathlibExt.Biology.Dynamics.LotkaVolterra.firstIntegral
     (p.κ₃ * C * (p.equilibrium C).2) (p.κ₃ * C)
@@ -158,7 +159,7 @@ structure VerticalHopfStatement (p : Params) : Prop where
   /-- The degenerate class has exactly a line of equilibria. -/
   equilibrium_line : p.delta = 0 →
     {q ∈ positiveClass 0 | p.field 0 q = 0} = {q | q.1 = p.κ₁ / p.κ₂ ∧ 0 < q.2}
-  /-- The existing Volterra function has the displayed form. -/
+  /-- The Volterra function has the displayed form. -/
   volterra_formula : ∀ C q,
     p.volterra C q = p.κ₂ * (q.1 - (p.equilibrium C).1 * Real.log q.1) +
       p.κ₃ * C * (q.2 - (p.equilibrium C).2 * Real.log q.2)
@@ -217,15 +218,16 @@ structure VerticalHopfStatement (p : Params) : Prop where
 /-- **Vertical Andronov–Hopf bifurcation in the lifted Lotka–Volterra–Autocatalator.**
 For an integer `d ≥ 1` and positive rates, the rank-two lifted LVA class dynamics have the
 coordinate transformation, equilibrium classification, convex Volterra function and orbital
-derivative, global stability/centre/repellor trichotomy, and simultaneous vertical Hopf
-transition recorded in `VerticalHopfStatement`. Periodic orbits are nonconstant, occur exactly
-at equal rates in positive classes, form a family indexed by class and energy, and are never
-isolated. The zero/zero sign case is the equilibrium line; the negative/negative case is a
-saddle. The physical positive domain also requires `z > 0`. Global attraction and repulsion
-are stated in rescaled time, with existence in the attracting time direction.
+derivative recorded in `VerticalHopfStatement`; in every class with `C > 0` and `d κ₂² > κ₁ κ₃` they
+have the global stability/centre/repellor trichotomy, and when `κ₁ < d κ₂` they have the
+simultaneous vertical Hopf transition. Periodic orbits are nonconstant, occur exactly in the classes
+with `C > 0` when `κ₂ = κ₃` and `κ₁ < d κ₂`, form a family indexed by class and energy, and are
+never isolated. The zero/zero sign case is the equilibrium line; the negative/negative case is a
+saddle. The physical positive domain also requires `z > 0`. Global attraction and repulsion are
+stated in rescaled time, with existence in the attracting time direction.
 
 Source: M. Banaji, B. Boros and J. Hofbauer, “Oscillations in three-reaction quadratic
-mass-action systems”, Studies in Applied Mathematics (2024),
+mass-action systems”, Studies in Applied Mathematics 152(1) (2024), 249–278,
 https://doi.org/10.1111/sapm.12639, §5.2, Eqs. (24)–(26), §4.2 and Lemma 6. -/
 theorem_wanted vertical_andronov_hopf (p : Params) (hd : 1 ≤ p.d)
     (hκ₁ : 0 < p.κ₁) (hκ₂ : 0 < p.κ₂) (hκ₃ : 0 < p.κ₃) : VerticalHopfStatement p
