@@ -1,6 +1,6 @@
 # Regions of small suboptimality
 
-Let $(P_{h,i})$ be a [tree of coverings](tree-of-coverings.md) of $\mathcal X$ and $\ell$ a
+Let $(P_{h,i})$ be a [tree of coverings](trees-of-coverings/tree-of-coverings.md) of $\mathcal X$ and $\ell$ a
 [dissimilarity](dissimilarity.md) such that the regions [shrink geometrically](geometrically-shrinking-regions.md) with
 constants $\nu_1$, $\rho$, $\nu_2$, and let the mean-payoff function $f$ of a Markov kernel from $\mathcal X$ to
 $[0, 1]$ (see [mean-payoff function](mean-payoff-function.md)) be [weakly Lipschitz](weakly-lipschitz-function.md) with
@@ -17,9 +17,9 @@ as real powers.
 
 ## Proof
 
-The region is nonempty. Let $\eta > 0$ and choose $x \in P_{h,i}$ with $f(x) \ge \sup_{P_{h,i}} f - \eta$, so that
-$f^* - f(x) \le \Delta_{h,i} + \eta$. For $y \in P_{h,i}$,
-$\ell(x, y) \le \operatorname{diam}(P_{h,i}) \le \nu_1 \rho^h$, and the weak Lipschitz condition gives
+The region is nonempty, as geometrically shrinking regions are. Let $\eta > 0$ and choose $x \in P_{h,i}$ with
+$f(x) \ge \sup_{P_{h,i}} f - \eta$, so that $f^* - f(x) \le \Delta_{h,i} + \eta$. For $y \in P_{h,i}$,
+$\ell(x, y) \le \nu_1 \rho^h$ by condition 1 of geometrically shrinking regions, and the weak Lipschitz condition gives
 $f^* - f(y) \le \Delta_{h,i} + \eta + \max\{\Delta_{h,i} + \eta, \nu_1\rho^h\}$, which is at most
 $c\nu_1\rho^h + \eta + \max\{c\nu_1\rho^h + \eta, \nu_1\rho^h\}$. Letting $\eta \to 0$ gives the bound.
 
@@ -30,7 +30,7 @@ $c\nu_1\rho^h + \eta + \max\{c\nu_1\rho^h + \eta, \nu_1\rho^h\}$. Letting $\eta 
 
 ## Depends on
 
-- [Tree of coverings](tree-of-coverings.md)
+- [Tree of coverings](trees-of-coverings/tree-of-coverings.md)
 - [Noisy evaluations](noisy-evaluations.md)
 - [Mean-payoff function](mean-payoff-function.md)
 - [Best mean payoff](best-mean-payoff.md)
@@ -41,4 +41,4 @@ $c\nu_1\rho^h + \eta + \max\{c\nu_1\rho^h + \eta, \nu_1\rho^h\}$. Letting $\eta 
 
 ## Proof depends on
 
-- [Diameter of a set for a dissimilarity](diameter-of-a-set.md)
+- [Geometrically shrinking regions are nonempty](geometrically-shrinking-regions-are-nonempty.md)

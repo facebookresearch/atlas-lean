@@ -427,6 +427,17 @@ private lemma identity_block (T j : ℕ) :
 
 end Algebra
 
+private lemma cppTail_antitone (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hpr : p ≠ r)
+    (hy : 0 ≤ y) : Antitone (cppTail p r y) :=
+  antitone_nat_of_succ_le fun n => cppTail_succ_le hp hp1 hr hpr hy n
+
+/-- For `0 < p < 1`, `0 ≤ r`, `p ≠ r` and `0 ≤ y`, the tail difference
+`cppTail p r y (x - 1) - cppTail p r y x` is nonnegative for every `x : ℕ` (it is `0` for
+`x = 0`). -/
+private lemma cppTail_sub_nonneg (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hpr : p ≠ r)
+    (hy : 0 ≤ y) (x : ℕ) : 0 ≤ cppTail p r y (x - 1) - cppTail p r y x :=
+  sub_nonneg.2 (cppTail_antitone hp hp1 hr hpr hy (Nat.sub_le x 1))
+
 /-! #### Series of the linear-fractional law -/
 
 /-- `∑_k P(ξ = k) e ^ k = 1 - r + r p e / (1 - (1 - p) e)`: the generating function. -/
@@ -812,10 +823,7 @@ theorem genealogy_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hr
     have hF := cppTail_pos hp hp1 hr hpr hy
     have hs0 := survival_nonneg hp hp1 hr hpr hy T
     have hs1 := survival_le_one hp hp1 hr hpr hy hr1 hy1 T
-    have hf : ∀ x, 1 ≤ x → 0 ≤ cppTail p r y (x - 1) - cppTail p r y x := fun x hx => by
-      obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hx
-      rw [show 1 + n - 1 = n by omega, add_comm]
-      linarith [cppTail_succ_le hp hp1 hr hpr hy n]
+    have hf := cppTail_sub_nonneg hp hp1 hr hpr hy
     set F := cppTail p r y with hFdef
     set sT := y * (r / p) ^ T * F T with hsT
     have hg := genealogy_support (ν := linearFractional p r) (keep := keep) T
@@ -827,7 +835,7 @@ theorem genealogy_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hr
       intro xs hxs
       rw [ih, ite_eq_right (List.cons_ne_nil _ _), cppTreeProb, ite_eq_left ⟨rfl, hxs⟩, ← mul_assoc,
         ENNReal.ofReal_mul (mul_nonneg hs0 (hF T).le),
-        ofReal_prod_map _ _ fun x hx => hf x (hxs x hx).1]
+        ofReal_prod_map _ _ fun x _ => hf x]
     rw [genealogy_succ, PMF.bind_apply]
     by_cases hv : τ = [] ∨ ∃ ys, τ = (T + 1) :: ys ∧ ∀ x ∈ ys, 1 ≤ x ∧ x ≤ T + 1
     · simp_rw [concatPow_apply hg hgw _ τ hv, he]
@@ -851,8 +859,7 @@ theorem genealogy_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hr
         have hW : W = ENNReal.ofReal ((ys.filter (· ≤ T)).map fun x => F (x - 1) - F x).prod := by
           rw [ofReal_prod_map]
           · simp [W]
-          · intro x hx
-            exact hf x (hys x (List.mem_of_mem_filter hx)).1
+          · exact fun x _ => hf x
         rw [hW, hJ]
         set j := ys.count (T + 1)
         have hDpos : 0 < 1 - (1 - p) * (1 - sT) := by nlinarith
@@ -881,6 +888,19 @@ theorem genealogy_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hr
 
 /-! ### Consequences: the number of kept tips and the conditional laws -/
 
+/-- A sum over `List ℕ` of a function `f : List ℕ → ℝ≥0∞` with `f [] = 0` is the iterated sum of
+`f (x :: xs)` over the head `x` and the tail `xs`. -/
+private lemma tsum_list_eq_tsum_cons (f : List ℕ → ℝ≥0∞) (hf : f [] = 0) :
+    ∑' τ, f τ = ∑' x : ℕ, ∑' xs : List ℕ, f (x :: xs) := by
+  have hinj : Function.Injective fun q : ℕ × List ℕ => q.1 :: q.2 := fun a b h => by
+    simp only [List.cons.injEq] at h
+    exact Prod.ext h.1 h.2
+  rw [← hinj.tsum_eq, tsum_prod (f := fun x xs => f (x :: xs))]
+  intro τ hτ
+  rcases τ with _ | ⟨x, xs⟩
+  · exact absurd hf hτ
+  · exact ⟨(x, xs), rfl⟩
+
 private lemma tsum_length_eq_pow (w : ℕ → ℝ≥0∞) (n : ℕ) :
     ∑' xs : List ℕ, (if xs.length = n then (xs.map w).prod else 0) = (∑' x, w x) ^ n := by
   induction n with
@@ -890,23 +910,15 @@ private lemma tsum_length_eq_pow (w : ℕ → ℝ≥0∞) (n : ℕ) :
     · intro xs hxs
       rw [ite_eq_right (by simpa using hxs)]
   | succ n ih =>
-    have hinj : Function.Injective fun q : ℕ × List ℕ => q.1 :: q.2 := fun a b h => by
-      simp only [List.cons.injEq] at h
-      exact Prod.ext h.1 h.2
-    rw [← hinj.tsum_eq, tsum_prod (f := fun (x : ℕ) (xs : List ℕ) =>
-      if (x :: xs).length = n + 1 then ((x :: xs).map w).prod else 0)]
-    · simp only [List.length_cons, add_left_inj, List.map_cons, List.prod_cons]
-      have : ∀ x : ℕ, ∑' xs : List ℕ, (if xs.length = n then w x * (xs.map w).prod else 0) =
-          w x * (∑' x, w x) ^ n := fun x => by
-        rw [← ih, ← ENNReal.tsum_mul_left]
-        refine tsum_congr fun xs => ?_
-        split_ifs <;> simp
-      simp_rw [this]
-      rw [ENNReal.tsum_mul_right, pow_succ']
-    · intro τ hτ
-      rcases τ with _ | ⟨x, xs⟩
-      · simp at hτ
-      · exact ⟨(x, xs), rfl⟩
+    rw [tsum_list_eq_tsum_cons _ (by simp)]
+    simp only [List.length_cons, add_left_inj, List.map_cons, List.prod_cons]
+    have : ∀ x : ℕ, ∑' xs : List ℕ, (if xs.length = n then w x * (xs.map w).prod else 0) =
+        w x * (∑' x, w x) ^ n := fun x => by
+      rw [← ih, ← ENNReal.tsum_mul_left]
+      refine tsum_congr fun xs => ?_
+      split_ifs <;> simp
+    simp_rw [this]
+    rw [ENNReal.tsum_mul_right, pow_succ']
 
 private lemma map_length_apply (G : PMF (List ℕ)) (n : ℕ) :
     G.map List.length n = ∑' τ : List ℕ, if τ.length = n then G τ else 0 := by
@@ -961,26 +973,13 @@ theorem map_length_genealogy_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0
   set F := cppTail p r y with hFdef
   have hF := cppTail_pos hp hp1 hr hpr hy
   have hs0 := survival_nonneg hp hp1 hr hpr hy T
-  have hf : ∀ x, 1 ≤ x → 0 ≤ F (x - 1) - F x := fun x hx => by
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hx
-    rw [show 1 + n - 1 = n by omega, add_comm]
-    linarith [cppTail_succ_le hp hp1 hr hpr hy n]
+  have hf : ∀ x, 0 ≤ F (x - 1) - F x := cppTail_sub_nonneg hp hp1 hr hpr hy
   rw [map_length_apply]
   rcases n with _ | k
   · rw [tsum_eq_single [], hG, ite_eq_left (by simp), ite_eq_left rfl, ite_eq_left rfl]
     intro τ hτ
     rw [ite_eq_right (by simpa using fun h => hτ (List.length_eq_zero_iff.1 h))]
-  · have hinj : Function.Injective fun q : ℕ × List ℕ => q.1 :: q.2 := fun a b h => by
-      simp only [List.cons.injEq] at h
-      exact Prod.ext h.1 h.2
-    rw [← hinj.tsum_eq, tsum_prod (f := fun (x : ℕ) (xs : List ℕ) =>
-      if (x :: xs).length = k + 1 then genealogy (linearFractional p r) keep T (x :: xs) else 0)]
-    swap
-    · intro τ hτ
-      rcases τ with _ | ⟨x, xs⟩
-      · simp at hτ
-      · exact ⟨(x, xs), rfl⟩
-    rw [tsum_eq_single T]
+  · rw [tsum_list_eq_tsum_cons _ (by simp), tsum_eq_single T]
     swap
     · intro h hh
       refine tsum_eq_zero_iff.2 fun xs => ?_
@@ -998,9 +997,9 @@ theorem map_length_genealogy_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0
           (xs.map fun x => if 1 ≤ x ∧ x ≤ T then ENNReal.ofReal (F (x - 1) - F x) else 0).prod :=
       fun xs => by
         rw [← ite_forall_prod]
-        split_ifs with h
+        split_ifs
         · rw [← mul_assoc, ENNReal.ofReal_mul (mul_nonneg hs0 (hF T).le),
-            ofReal_prod_map _ _ fun x hx => hf x (h x hx).1]
+            ofReal_prod_map _ _ fun x _ => hf x]
         · simp
     simp_rw [hw]
     have : ∀ xs : List ℕ, (if xs.length = k then ENNReal.ofReal (y * (r / p) ^ T * F T * F T) *
@@ -1014,27 +1013,21 @@ theorem map_length_genealogy_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0
       tsum_eq_sum (s := Finset.Icc 1 T) (fun x hx => by
         rw [ite_eq_right (by simpa using hx)]), ← Finset.sum_congr rfl fun x hx =>
         (ite_eq_left (Finset.mem_Icc.1 hx)).symm,
-      ← ENNReal.ofReal_sum_of_nonneg fun x hx => hf x (Finset.mem_Icc.1 hx).1, sum_Icc_sub]
+      ← ENNReal.ofReal_sum_of_nonneg fun x _ => hf x, sum_Icc_sub]
     have hF0 : F 0 = 1 := cppTail_zero hpr
     have hle : F T ≤ 1 := cppTail_le_one hp hp1 hr hpr hy T
     have hsF : 0 ≤ y * (r / p) ^ T * F T * F T := mul_nonneg hs0 (hF T).le
     rw [hF0, ← ENNReal.ofReal_pow (by linarith), ← ENNReal.ofReal_mul hsF]
-
-private lemma cppTail_antitone (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hpr : p ≠ r)
-    (hy : 0 ≤ y) : Antitone (cppTail p r y) :=
-  antitone_nat_of_succ_le fun n => cppTail_succ_le hp hp1 hr hpr hy n
 
 private lemma cppTreeProb_nonneg (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hpr : p ≠ r)
     (hy : 0 ≤ y) (T : ℕ) (τ : List ℕ) : 0 ≤ cppTreeProb (cppTail p r y) T τ := by
   rcases τ with _ | ⟨h, xs⟩
   · exact le_rfl
   · rw [cppTreeProb]
-    split_ifs with hx
+    split_ifs
     · refine mul_nonneg (cppTail_pos hp hp1 hr hpr hy T).le (List.prod_nonneg fun a ha => ?_)
-      obtain ⟨x, hx', rfl⟩ := List.mem_map.1 ha
-      obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le (hx.2 x hx').1
-      rw [hn, show 1 + n - 1 = n by omega, add_comm]
-      linarith [cppTail_succ_le hp hp1 hr hpr hy n]
+      obtain ⟨x, -, rfl⟩ := List.mem_map.1 ha
+      exact cppTail_sub_nonneg hp hp1 hr hpr hy x
     · exact le_rfl
 
 private lemma survival_pos (hp : 0 < p) (hp1 : p < 1) (hr : 0 < r) (hpr : p ≠ r) (hy : 0 < y)
@@ -1166,13 +1159,10 @@ theorem toReal_genealogy_linearFractional_div_length (hp : 0 < p) (hp1 : p < 1) 
       have hpos : 0 < y * (1 - p) * (r / p) ^ 0 * (r - p) ^ 2 /
           (p * den p r y 0 * den p r y (0 + 1)) := by
         have hc : r - p ≠ 0 := sub_ne_zero.2 hpr.symm
+        have hd0 : den p r y 0 = r - p := by simp [den]
         have hd : 0 < den p r y 0 * den p r y 1 := by
-          have := mul_pos (den_mul_pos hp hp1 hr.le hpr hy.le 0)
-            (den_mul_pos hp hp1 hr.le hpr hy.le 1)
-          have e : (r - p) * den p r y 0 * ((r - p) * den p r y 1) =
-              (r - p) ^ 2 * (den p r y 0 * den p r y 1) := by ring
-          rw [e] at this
-          exact pos_of_mul_pos_right this (sq_nonneg _)
+          rw [hd0]
+          exact den_mul_pos hp hp1 hr.le hpr hy.le 1
         have : 0 < 1 - p := by linarith
         rw [mul_assoc p, zero_add]
         positivity

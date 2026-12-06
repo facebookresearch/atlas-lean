@@ -379,8 +379,9 @@ theorem leftRSIntegrable_of_boundedVariationOn (hab : a ≤ b)
 
 /-! ### Bounds on the sums -/
 
-/-- A sum over the cells of a partition with weights `t x` bounded by `M` and increments of a
-function controlled by `V` is at most `M (V b - V a)` in absolute value. -/
+/-- For `a ≤ b`, a sum over the cells of a partition with weights `|t x| ≤ M` at the partition
+points and increments of a function controlled by `V` is at most `M (V b - V a)` in absolute
+value. -/
 theorem abs_sum_cells_mul_le (hab : a ≤ b) (hc : IsControl k V a b) (t : ℝ → ℝ) {M : ℝ}
     (s : Finset ℝ) (ht : ∀ x ∈ partitionPts a b s, |t x| ≤ M) :
     |∑ x ∈ partitionPts a b s, t x * (k x - k (prev (partitionPts a b s) x))| ≤
@@ -529,7 +530,7 @@ theorem boundedVariationOn_polynomial_eval (p : Polynomial ℝ) (hab : a ≤ b) 
       fun x hx => by
         rw [Polynomial.deriv]
         refine NNReal.coe_le_coe.1 ?_
-        rw [coe_nnnorm, Real.coe_toNNReal']
+        rw [coe_nnNorm, Real.coe_toNNReal']
         exact (hC x hx).trans (le_max_left _ _)
   have := hlip.locallyBoundedVariationOn a b ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩
   rwa [Set.inter_self] at this
