@@ -27,7 +27,9 @@ import Mathlib.Tactic.Ring
 
 For `k ≥ 2`, `n ≠ 1`, and a positive root of `α ^ k = ∑ i < k, α ^ i`, the difference
 binomial series converges to the asymptotic expression. Ramanujan's Lagrange series and
-its termwise derivative give the coefficients; boundary convergence selects the positive root.
+its termwise derivative give the coefficients. Convergence at the radius bounds the series value
+below `2`, excluding the spurious root. Thus `2` divided by the series value is greater than `1`
+and satisfies the k-Fibonacci equation; `positive_root_unique` then identifies it with `α`.
 
 ## References
 

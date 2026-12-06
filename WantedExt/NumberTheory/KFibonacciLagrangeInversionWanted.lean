@@ -38,7 +38,7 @@ The paper's binomial coefficient `binom(a, b)` (`a, b ∈ ℤ`) is the falling-f
 quotient for `b ≥ 0`, which is `Ring.choose` over `ℤ`. Negative lower indices only occur as
 `binom(a, -1)` in the first term of a sum.
 
-`hasSum_binomial_series_kFibonacci_asymptotic` is proved in
+The theorem `hasSum_binomial_series_kFibonacci_asymptotic` is proved in
 `MathlibExt.NumberTheory.KFibonacciLagrangeInversionHasSumBinomialSeriesKFibonacciAsymptotic`.
 -/
 
