@@ -94103,6 +94103,7 @@
 "MathlibExt.GameTheory.FairDivision.Indivisible.isEF_iff_sum_ite_le": "096fdeeafa823a6e",
 "MathlibExt.GameTheory.FairDivision.Indivisible.isEF_to_isEFX": "a9c2b6c653cd672c",
 "MathlibExt.GameTheory.FairDivision.Indivisible.isParetoOptimal_of_isMaxNashWelfare": "35a98353fe675ff5",
+"MathlibExt.GameTheory.FairDivision.Indivisible.localSwap_inequality_of_isMaxNashWelfare": "dbef360097d1cdf6",
 "MathlibExt.GameTheory.FairDivision.Indivisible.maximinShare": "0a4d43e157f607ff",
 "MathlibExt.GameTheory.FairDivision.Indivisible.mem_positiveAgents": "df18a61e02eb0059",
 "MathlibExt.GameTheory.FairDivision.Indivisible.nashWelfare": "ebaef60aa89face0",
