@@ -2,26 +2,17 @@
 
 The leading-order running coupling of QCD with $n_f$ quark flavors is $\alpha_s(Q^2) = 12\pi/((33 - 2n_f)\ln(Q^2/\Lambda^2))$. It solves the one-loop renormalization-group equation and, for $n_f \le 16$, decreases to $0$ as $Q \to \infty$: asymptotic freedom, discovered by Gross and Wilczek and by Politzer.
 
-**Definition.** For an integer $n_f \ge 0$, a scale $\Lambda > 0$ and $Q > \Lambda$,
+**Definition.** Fix $n_f\in\mathbb N$ and $\Lambda>0$. The fixed-flavor one-loop coupling is the real-valued function of the squared momentum $s\in(\Lambda^2,\infty)$ given by
 
 $$
-\alpha_s(Q^2) = \frac{12\pi}{(33 - 2n_f)\,\ln(Q^2/\Lambda^2)} ,
+\alpha_s(s)=\frac{1}{b_0(n_f)\ln(s/\Lambda^2)},\qquad b_0(n_f)=\frac{33-2n_f}{12\pi}.
 $$
 
-and put $b_0 = (33 - 2n_f)/(12\pi)$.
+In momentum notation $s=Q^2$ with $Q>\Lambda$. The logarithm is positive and $33-2n_f$ is nonzero for every integral flavor count. No value at the pole or below it is part of this definition.
 
-**Facts to be proved.**
+## Perturbative input and historical application
 
-1. On $Q^2 > \Lambda^2$, $\alpha_s$ is smooth and satisfies
-
-    $$
-    \frac{d\alpha_s}{d\ln Q^2} = -\,b_0\, \alpha_s^2 .
-    $$
-
-2. Use fixed momentum units and write $t=\ln Q^2$. If $n_f\le16$, every positive solution on an interval $I$ of $t$ with nonempty interior has the displayed form for a unique $\Lambda>0$, with $\ln\Lambda^2<t$ for every $t\in I$ (equivalently, $\Lambda<Q$ throughout).
-3. If $n_f \le 16$, then $b_0 > 0$, $\alpha_s > 0$, $\alpha_s$ is strictly decreasing in $Q$ and $\alpha_s(Q^2) \to 0$ as $Q \to \infty$; if $n_f \ge 17$ the formula is negative for $Q > \Lambda$ and the decreasing-to-zero behavior is lost.
-
-The equation in item 1 is a truncation: the coefficient $b_0$ is the one-loop term of the QCD beta function, a perturbative result about the renormalized coupling, and the page asserts nothing about a nonperturbative construction of QCD. As a historical application, Feynman, Field and Fox used $n_f=4$ and a process-dependent correction $\pm C$ in the logarithmic denominator (their Eq. (3.1), p. 3323). With $C=0$ they reported a range of 0.3 to 0.7 GeV/$c$ for $\Lambda$ from the scale-breaking data they considered (p. 3324). That fitted range is not a consequence of the one-loop equation. The Review of Particle Physics states the renormalization-group equation $d\alpha_s/d\ln\mu_R^2 = -(b_0\alpha_s^2 + b_1\alpha_s^3 + \cdots)$ with $b_0 = (33 - 2n_f)/(12\pi)$ (Eq. (9.3)) and, keeping only the $b_0$ term at fixed $n_f$, the solution $\alpha_s(\mu_R^2) = (b_0\ln(\mu_R^2/\Lambda^2))^{-1}$ with $\Lambda$ a constant of integration (Sec. 9.1.1).
+The coefficient $b_0$ is the one-loop term of the QCD beta function, a perturbative input about the renormalized coupling; this definition asserts nothing about a nonperturbative construction of QCD. As a historical application, Feynman, Field and Fox used $n_f=4$ and a process-dependent correction $\pm C$ in the logarithmic denominator (their Eq. (3.1), p. 3323). With $C=0$ they reported a range of 0.3 to 0.7 GeV/$c$ for $\Lambda$ from the scale-breaking data they considered (p. 3324). That fitted range is not a consequence of the one-loop equation. The Review of Particle Physics states the renormalization-group equation $d\alpha_s/d\ln\mu_R^2 = -(b_0\alpha_s^2 + b_1\alpha_s^3 + \cdots)$ with $b_0 = (33 - 2n_f)/(12\pi)$ (Eq. (9.3)) and, keeping only the $b_0$ term at fixed $n_f$, the solution $\alpha_s(\mu_R^2) = (b_0\ln(\mu_R^2/\Lambda^2))^{-1}$ with $\Lambda$ a constant of integration (Sec. 9.1.1).
 
 ## Worked comparison: one fixed-flavor theory
 
@@ -38,15 +29,12 @@ The second denominator is exactly twice the first: $10000=100^2$, hence $\ln 100
 
 ## Depends on
 
-None.
+- [One-loop beta coefficient for three colors](one-loop-beta-coefficient.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-Item 1 is differentiation. For item 2, $d(1/\alpha_s)/dt=b_0$, so $t_* = t-1/(b_0\alpha_s)$ is constant on $I$. Positivity gives $t_*<t$ at each point. Taking $\Lambda=e^{t_*/2}$ in the fixed units gives the formula and proves uniqueness. An open interval can have $t_*$ as its left endpoint. Item 3 reads off signs; $33 - 2n_f > 0$ exactly when $n_f \le 16$. Deriving $b_0$ from QCD Feynman rules (the one-loop gluon, ghost and quark vacuum-polarization graphs in a gauge-invariant regularization) is a separate, much larger node not proposed here.
 
 ## Sources
 
