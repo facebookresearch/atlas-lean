@@ -18,13 +18,13 @@ that is, posttest odds equal pretest odds times $\mathrm{LR}(X)$.
 
 The exact denominator $\Pr(h_i \mid \neg D)$ averages over the diseases other than the candidate $D$; the source approximates it by the background frequency of $h_i$ across all annotated diseases, $D$ included, and combines the phenotype likelihood ratios by multiplication, which treats the terms as conditionally independent given $D$ and given $\neg D$ although ontology terms of one patient are typically dependent. The resulting $\Pr(D \mid X)$ is therefore a model-based score for ranking candidate diagnoses, not a calibrated probability; the Bayes identity above is exact only for the true $\Pr(X \mid D)$ and $\Pr(X \mid \neg D)$. The factor $\mathrm{LR}(h_i)$ shows how much each observed abnormality contributes to the score.
 
-## Depends on
-
-- [Formula for the positive predictive value](ppv-eq.md)
-
 ## Expansion
 
 Bayes' theorem gives $\Pr(D \mid X)/\Pr(\neg D \mid X) = \{\Pr(D)/\Pr(\neg D)\} \cdot \Pr(X \mid D)/\Pr(X \mid \neg D)$, and solving for $\Pr(D \mid X)$ gives the displayed formula. For a single positive test it is the positive predictive value. Conditional independence factorizes the joint likelihood ratio. The ancestor case uses that a patient with any annotated descendant also has the ancestor, so the probability is at least the largest such frequency.
+
+Statement prerequisites:
+
+- [Formula for the positive predictive value](ppv-eq.md)
 
 ## Sources
 
