@@ -45654,6 +45654,7 @@
 "Cslib.MachineLearning.sum_plackettLuce": "96416c47938deacd",
 "Cslib.MachineLearning.sum_softmax": "e801e5b28137154b",
 "Cslib.MarkedPlaceTransitionNet": "c066b55703ca2a6b",
+"Cslib.MaxProductCKYWanted.max_product_cky_score": "d605e7044e10bade",
 "Cslib.McNaughtonWanted.mcNaughton_wanted": "8b5c26c971479337",
 "Cslib.MessageSequenceCharts.ChartData": "0ad55b35413f6fb5",
 "Cslib.MessageSequenceCharts.ChartData.Causal": "41d9b03fc0b1324a",
