@@ -49633,6 +49633,7 @@
 "Cslib.Turing.Universal.nonempty_diag_polyTime": "a52428382c777561",
 "Cslib.Turing.Universal.nonempty_diag_sq_add_one_polyTime": "6fddc7a41c3b220e",
 "Cslib.Turing.Universal.not_P_subset_codeTime_sq_add_one": "53f38c038ddf040a",
+"Cslib.TwoProverOneRoundGameWanted.two_prover_one_round_game_value": "01204806ff8e7e1d",
 "Cslib.URM.Computable.tm2Computable": "ae0b53a37378ff41",
 "Cslib.URM.Decidable": "eb5a711b54900378",
 "Cslib.URM.Decidable.computablePred": "580c9e8939eb064e",
