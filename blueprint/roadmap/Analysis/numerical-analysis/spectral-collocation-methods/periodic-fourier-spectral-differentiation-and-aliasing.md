@@ -26,7 +26,7 @@ $$
 
 ## Depends on
 
-None.
+- [Normalized discrete Fourier transform](../../harmonic-analysis/discrete-fourier-analysis/normalization-of-the-discrete-fourier-transform/normalized-dft.md)
 
 ## Proof depends on
 

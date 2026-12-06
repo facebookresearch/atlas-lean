@@ -4,20 +4,16 @@ When a conforming mixed finite-element pair satisfies both discrete kernel ellip
 
 Let $(V, Q)$ be real Hilbert spaces with bounded bilinear forms $a : V \times V \to \mathbb{R}$ (norm $\|a\|$) and $b : V \times Q \to \mathbb{R}$ (norm $\|b\|$, associated bounded linear operator $B : V \to Q'$ defined by $\langle B v, q \rangle = b(v, q)$), and let $(u, p) \in V \times Q$ solve the continuous saddle-point problem $a(u, v) + b(v, p) = \langle f, v \rangle$, $b(u, q) = \langle g, q \rangle$. Let $V_h \subset V$ and $Q_h \subset Q$ be closed subspaces, and set $K_h = \{v_h \in V_h : b(v_h, q_h) = 0 \text{ for all } q_h \in Q_h\}$. Assume:
 
-1. (**Discrete kernel coercivity**) there exists $\alpha_h > 0$ such that $a(v_h, v_h) \ge \alpha_h \|v_h\|_V^2$ for all $v_h \in K_h$ (more generally, the discrete kernel inf-sup condition with constant $\alpha_h > 0$);
+1. (**Discrete kernel coercivity**) there exists $\alpha_h > 0$ such that $a(v_h, v_h) \ge \alpha_h \|v_h\|_V^2$ for all $v_h \in K_h$;
 2. (**Discrete LBB inf-sup**) $b$ satisfies the discrete inf-sup condition on $V_h \times Q_h$ with constant $\beta_h > 0$.
 
 Then the discrete saddle-point problem has a unique solution $(u_h, p_h) \in V_h \times Q_h$, and
 
 $$
-\|u - u_h\|_V \le \Bigl( 1 + \frac{\|a\|}{\alpha_h} \Bigr) \Bigl( 1 + \frac{\|b\|}{\beta_h} \Bigr) \inf_{v_h \in V_h} \|u - v_h\|_V + \frac{\|b\|}{\alpha_h} \inf_{q_h \in Q_h} \|p - q_h\|_Q,
+\|u - u_h\|_V + \|p - p_h\|_Q \le C \Bigl( \inf_{v_h \in V_h} \|u - v_h\|_V + \inf_{q_h \in Q_h} \|p - q_h\|_Q \Bigr)
 $$
 
-$$
-\|p - p_h\|_Q \le \frac{\|a\|}{\beta_h} \|u - u_h\|_V + \Bigl( 1 + \frac{\|b\|}{\beta_h} \Bigr) \inf_{q_h \in Q_h} \|p - q_h\|_Q.
-$$
-
-If $K_h \subset K = \ker B$ (exact discrete divergence-freeness, as for Raviart–Thomas–$\mathcal{P}_k^{\mathrm{disc}}$ mixed Poisson), the pressure-approximation term decouples from the $u$-error bound.
+with $C$ depending only on $\|a\|$, $\|b\|$, $\alpha_h$ and $\beta_h$.
 
 ## Depends on
 

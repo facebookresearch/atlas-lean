@@ -2,18 +2,18 @@
 
 For every bulk-marking parameter $\theta \in (0, 1]$, the standard adaptive FEM loop contracts a weighted combination of the energy error and residual estimator geometrically at each step, and for sufficiently small $\theta$ achieves the optimal algebraic convergence rate in the number of degrees of freedom.
 
-Let $\Omega \subset \mathbb{R}^d$ ($d \ge 2$) be a bounded polyhedral domain, fix a polynomial degree $r \ge 1$, and consider the AFEM loop with newest-vertex bisection starting from a compatibly labeled initial conforming triangulation $\mathcal{T}_0$ for $-\operatorname{div}(A \nabla u) = f$ (with piecewise-smooth SPD $A$ and $f \in L^2(\Omega)$).
+Let $\Omega \subset \mathbb{R}^d$ ($d \ge 2$) be a bounded polyhedral domain, fix a polynomial degree $r \ge 1$, and consider the AFEM loop with newest-vertex bisection starting from a compatibly labeled initial conforming triangulation $\mathcal{T}_0$ for the Poisson problem $-\Delta u = f$ in $\Omega$, $u = 0$ on $\partial\Omega$, with $f \in L^2(\Omega)$, and the residual estimator $\eta_k$ of the linked reliability page.
 
-1. (**Contraction**) For every $\theta \in (0, 1]$, there exist constants $\gamma > 0$ and $\alpha \in (0, 1)$ depending only on $\mathcal{T}_0, A, r$, and $\theta$ such that for all $k \ge 0$,
+1. (**Contraction**) For every $\theta \in (0, 1]$, there exist constants $\gamma > 0$ and $\alpha \in (0, 1)$ depending only on $\mathcal{T}_0, r$, and $\theta$ such that for all $k \ge 0$,
 
 $$
 \|u - u_{k+1}\|_a^2 + \gamma \, \eta_{k+1}^2 \le \alpha^2 \bigl( \|u - u_k\|_a^2 + \gamma \, \eta_k^2 \bigr).
 $$
 
-2. (**Quasi-optimality**) If $\theta \in (0, \theta_*)$ (below a threshold determined by discrete reliability and estimator stability) and minimal-cardinality Dörfler marking is used, then whenever $(u, f, A)$ belongs to the nonlinear approximation class $\mathcal{A}_s$ of rate $s > 0$, the adaptive iterates satisfy (with the variable-coefficient oscillation $\operatorname{osc}_k(u_k)$)
+2. (**Quasi-optimality**) If $\theta \in (0, \theta_*)$ (below a threshold determined by discrete reliability and estimator stability) and minimal-cardinality Dörfler marking is used, then whenever $(u, f)$ belongs to the nonlinear approximation class $\mathcal{A}_s$ of rate $s > 0$, defined by the best total error $\|u - v\|_a + \operatorname{osc}(f)$ over conforming refinements of $\mathcal{T}_0$ with $N$ more elements decaying like $N^{-s}$, the adaptive iterates satisfy (with the data oscillation $\operatorname{osc}_k(f)$ on $\mathcal{T}_k$)
 
 $$
-\|u - u_k\|_a + \operatorname{osc}_k(u_k) \le C \, |(u, f, A)|_{\mathcal{A}_s} \bigl( \#\mathcal{T}_k - \#\mathcal{T}_0 \bigr)^{-s}
+\|u - u_k\|_a + \operatorname{osc}_k(f) \le C \, |(u, f)|_{\mathcal{A}_s} \bigl( \#\mathcal{T}_k - \#\mathcal{T}_0 \bigr)^{-s}
 $$
 
 for all $k \ge 1$, recovering optimal complexity even in the presence of corner singularities where uniform refinement degrades.

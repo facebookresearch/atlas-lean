@@ -1,6 +1,6 @@
 # Global reliability and local efficiency of the residual a posteriori estimator
 
-The residual-based a posteriori error estimator is equivalent to the true energy error up to higher-order data oscillation: it provides both a guaranteed global upper bound (reliability) and an element-patch lower bound (local efficiency).
+The residual-based a posteriori error estimator is equivalent to the true energy error up to data oscillation: it provides both a guaranteed global upper bound (reliability) and an element-patch lower bound (local efficiency).
 
 Let $\Omega \subset \mathbb{R}^d$ ($d \in \{2, 3\}$) be a bounded polyhedral domain with a shape-regular conforming simplicial triangulation $\mathcal{T}_h$ (shape constant $\sigma$), let $u \in H^1_0(\Omega)$ solve $-\Delta u = f$ ($f \in L^2(\Omega)$), and let $u_h \in V_{h,0}$ be its degree-$r$ Lagrange Galerkin approximation. Then there exist constants $C_{\mathrm{rel}}, C_{\mathrm{eff}} > 0$ depending only on $d, r$, and $\sigma$ (independent of $h, u$, and $f$) such that:
 

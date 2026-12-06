@@ -1,6 +1,6 @@
 # Higher-dimensional H¹ and L² a priori error estimates for conforming Lagrange FEM
 
-Combining Céa's lemma, Aubin–Nitsche duality, and Lagrange interpolation estimates yields optimal $O(h^r)$ energy-norm and $O(h^{r+1})$ $L^2$-norm error bounds for degree-$r$ conforming finite elements in arbitrary dimension.
+Combining Céa's lemma, Aubin–Nitsche duality, and Lagrange interpolation estimates yields optimal $O(h^r)$ energy-norm error bounds for degree-$r$ conforming finite elements whenever $H^{r+1}$ embeds in the continuous functions, and, in dimension at most three and under $H^2$-regularity of the adjoint problem, $O(h^{r+1})$ $L^2$-norm error bounds.
 
 Let $\Omega \subset \mathbb{R}^d$ ($d \ge 1$) be a bounded polyhedral domain with a shape-regular conforming simplicial triangulation $\mathcal{T}_h$ of mesh size $h$, and let $V_{h,0} \subset H^1_0(\Omega)$ be the degree-$r$ ($r \ge 1$) Lagrange finite-element space. Let $a(\cdot, \cdot)$ be a bounded (constant $M$) and coercive (constant $\alpha > 0$) bilinear form on $H^1_0(\Omega)$, let $u \in H^1_0(\Omega)$ solve $a(u, v) = (f, v)_{L^2}$ for all $v \in H^1_0(\Omega)$, and let $u_h \in V_{h,0}$ be its Galerkin approximation.
 

@@ -16,6 +16,8 @@ $$
 
 and in particular for $p = 2$, $s = r + 1 > d / 2$, $\|u - I_h u\|_{L^2(\Omega)} \le C h^{r+1} |u|_{H^{r+1}(\Omega)}$ and $|u - I_h u|_{H^1(\Omega)} \le C h^r |u|_{H^{r+1}(\Omega)}$.
 
+In two dimensions the $L^2$ estimate needs no shape regularity: on a polygon $\Omega \subset \mathbb{R}^2$ with any family of triangulations and for $2 \le s \le r + 1$, $\|u - I_h u\|_{L^2(\Omega)} \le c\, h^s |u|_{H^s(\Omega)}$ with an absolute constant, while the $H^1$ estimate $|u - I_h u|_{H^1(\Omega)} \le c'\, h^{s-1} |u|_{H^s(\Omega)}$ needs a shape-regular family, with $c'$ depending only on the bound on $h_T/\rho_T$.
+
 ## Depends on
 
 - [Unisolvence and H¹-conformity of simplicial Lagrange finite elements](simplicial-lagrange-finite-elements.md)
@@ -33,3 +35,4 @@ and in particular for $p = 2$, $s = r + 1 > d / 2$, $\|u - I_h u\|_{L^2(\Omega)}
 
 - [S. C. Brenner and L. R. Scott, *The Mathematical Theory of Finite Element Methods*, 3rd ed., Springer, 2008](https://doi.org/10.1007/978-0-387-75934-0), Chapter 4, Theorem 4.4.4 and Corollary 4.4.20, pp. 108–110.
 - [P. G. Ciarlet, *The Finite Element Method for Elliptic Problems*, SIAM Classics, 2002](https://doi.org/10.1137/1.9780898719208), Chapter 3, Theorem 3.1.6, p. 124.
+- D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*, version prepared for 2017–2018 (last modified 22 March 2018), University of Minnesota, MATH 8445–8446, Chapter 4, Section 7, Theorems 4.4–4.6 (interpolation estimates, shape constant $\sigma_T = h_T/\rho_T$). <https://www-users.cse.umn.edu/~arnold/8445-8446.17-18/notes.pdf>
