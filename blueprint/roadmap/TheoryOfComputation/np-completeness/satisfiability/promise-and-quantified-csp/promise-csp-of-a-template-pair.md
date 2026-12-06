@@ -7,9 +7,7 @@ Let $\mathbb{A},\mathbb{B}$ be finite structures over the same finite relational
 
 The decision version reduces to the search version. $\mathrm{PCSP}(\mathbb{A},\mathbb{A})=\mathrm{CSP}(\mathbb{A})$. The **approximate graph colouring** problem is $\mathrm{PCSP}(\mathbb{K}_k,\mathbb{K}_c)$ for $3\le k\le c$: distinguish $k$-colourable graphs from graphs that are not $c$-colourable (or $c$-colour a $k$-colourable graph). Brakensiek and Guruswami observed that the complexity is governed by polymorphisms in the promise sense.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Finite relational templates and the homomorphism problem CSP(A)](../finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
 - [GRAPH COLORING as a decision problem](../../graph-coloring-and-partitioning/graph-coloring/graph-coloring-dec.md)

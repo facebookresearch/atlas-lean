@@ -20,12 +20,16 @@ open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open MetaMathlibExt.Complexity.CSP
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring
 
-/-- The YES and NO cases of the decision promise; the gap has no prescribed answer.
-Malformed encodings are rejected, following the convention of `cspDec`. -/
+/-- For templates `A` and `B`, a bitstring `x` lies in the promise of `PCSP(A, B)` when the
+`CSP(A)` decision problem accepts it (it encodes a well-formed structure over the signature of
+`A` that maps homomorphically to `A`) or the `CSP(B)` decision problem rejects it (undecodable
+and malformed bitstrings included, following the convention of `cspDec`). -/
 def pcspPromise (A B : FinRelStruct) (x : List Bool) : Prop :=
   cspDec A x = true ∨ cspDec B x = false
 
-/-- A decision procedure solves the promise problem when it respects both cases. -/
+/-- A decision problem `D` solves `PCSP(A, B)` when it accepts every bitstring that the
+`CSP(A)` decision problem accepts and rejects every bitstring that the `CSP(B)` decision problem
+rejects; other bitstrings may get either answer. -/
 def pcspDecisionSolves (A B : FinRelStruct) (D : DecisionProblem) : Prop :=
   ∀ x, (cspDec A x = true → D x = true) ∧
     (cspDec B x = false → D x = false)
@@ -44,7 +48,9 @@ def pcspSearchSolves (A B : FinRelStruct)
       pcspWitness X B (S x)
 
 open Classical in
-/-- Validate the finite table returned by a search procedure against the target. -/
+/-- For a target `B`, the validator accepts a pair `(x, w)` exactly when `x` decodes to a
+well-formed structure `X` over the signature of `B` and the table `w` witnesses a homomorphism
+`X → B` (in the sense of `pcspWitness`); it rejects every other pair. -/
 noncomputable def pcspValidate (B : FinRelStruct)
     (p : List Bool × List (ℕ × ℕ)) : Bool :=
   match bitDecode (α := FinRelStruct) p.1 with
