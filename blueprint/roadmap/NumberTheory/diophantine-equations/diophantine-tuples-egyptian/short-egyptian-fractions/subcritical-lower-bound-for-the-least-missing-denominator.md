@@ -11,6 +11,10 @@ $$
 
 The endpoint $c=\log2/257$ is not asserted in this eventual lower bound.
 
+## Depends on
+
+- [The least denominator missing from exact-length expansions](least-missing-denominator.md)
+
 ## Proof depends on
 
 - [Lower limit slope](limit-slopes-of-the-least-missing-denominator.md)

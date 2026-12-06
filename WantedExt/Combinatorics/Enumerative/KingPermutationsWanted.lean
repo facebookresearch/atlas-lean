@@ -17,26 +17,14 @@ public import MathlibExt.Combinatorics.Enumerative.KingFlatPOPPositionReversal
 public import MathlibExt.Combinatorics.Enumerative.KingPermutationPatterns
 public import MathlibExt.Combinatorics.Enumerative.PermutationStatistics
 public import WantedExt.Combinatorics.Enumerative.OddFibonacciWanted
+public import MathlibExt.Combinatorics.Enumerative.KingFlatPOPAboveFourSymmetry
+public import MathlibExt.Combinatorics.Enumerative.KingPermutationsKingPermutationNotSeparable
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
-
-/-- **No king permutation of length at least $2$ is separable.** For every $n \ge 2$, every
-permutation $\sigma$ of $\{0, 1, \dots, n - 1\}$ in which adjacent entries never differ by exactly
-$1$, that is, $|\sigma(i + 1) - \sigma(i)| \ne 1$ whenever $i + 1 < n$, contains the classical
-pattern $2413$ or the classical pattern $3142$. Since the separable permutations are those
-avoiding both $2413$ and $3142$, no such permutation is separable.
-
-Source: Dan Li and Sergey Kitaev, *King Permutations and Partially Ordered Patterns*,
-INTEGERS 26 (2026), Article A59, Theorem 2 (`integers-2026-A59-thm-2`). -/
-public theorem_wanted king_permutation_not_separable (n : ℕ) (hn : 2 ≤ n)
-    (σ : Equiv.Perm (Fin n))
-    (hking : ∀ i j : Fin n, (j : ℕ) = i + 1 →
-      (σ i : ℕ) + 1 ≠ σ j ∧ (σ j : ℕ) + 1 ≠ σ i) :
-    HasPattern σ ![1, 3, 0, 2] ∨ HasPattern σ ![2, 0, 3, 1]
 
 /-- **Statistics of the permutation $123$.** The identity permutation of $\{0, 1, 2\}$, written
 $012$ in one-line notation and $123$ after shifting every value up by one, has two ascents, no
@@ -206,39 +194,6 @@ theorem_wanted kingFlatPOPBelowGF_one_eq :
         c (p ^ 3 * q ^ 2 * u ^ 2 * v + p ^ 2 * q ^ 3 * u * v ^ 2 + p ^ 3 * q ^ 2 * u ^ 2 * v ^ 2 -
           p ^ 2 * q ^ 2 * u ^ 3 * v ^ 2) * x ^ 5 +
         c (p ^ 3 * q ^ 3 * u ^ 2 * v ^ 2) * x ^ 6
-
-/-- **The generating functions for $P_4$ and $P_1$ differ by a change of variables.** For $k = 1$
-and $k = 4$ let $P_k$ be the flat partially ordered pattern of length $4$ whose $k$-th element lies
-below each of the other three, and let $A_{P_k}(x; p, q, u, v)$ be the generating function of king
-permutations avoiding $P_k$, in which $x$ marks length and $p$, $q$, $u$, $v$ mark ascents,
-descents, left-to-right maxima and right-to-left maxima. Then
-$A_{P_4}(x; p, q, u, v) = A_{P_1}(x; q, p, v, u)$: the series $A_{P_4}$ is obtained from
-$A_{P_1}$ by exchanging $p$ with $q$ and $u$ with $v$ in every coefficient.
-
-Source: Dan Li and Sergey Kitaev, *King Permutations and Partially Ordered Patterns*,
-INTEGERS 26 (2026), Article A59, Corollary 1. -/
-theorem_wanted kingFlatPOPBelowGF_three_eq_rename :
-    kingFlatPOPBelowGF 3 =
-      PowerSeries.map (MvPolynomial.rename
-          ⇑(Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4))).toRingHom
-        (kingFlatPOPBelowGF 0)
-
-/-- **The king generating function avoiding $Q_4$.** Let $A_{P_1}(x, p, q, u, v)$ be the
-generating function of king permutations avoiding the flat pattern $P_1$ (label $1$ below labels
-$2, 3, 4$), where $x, p, q, u, v$ mark length, ascents, descents, left-to-right maxima and
-right-to-left maxima, and let $\bar A_{Q_4}(x, p, q, s, t)$ be the generating function of king
-permutations avoiding the flat pattern $Q_4$ (label $4$ above labels $1, 2, 3$), where
-$x, p, q, s, t$ mark length, ascents, descents, left-to-right minima and right-to-left minima.
-Then $\bar A_{Q_4}(x, p, q, s, t) = A_{P_1}(x, p, q, t, s)$: the coefficient of each power of $x$
-in $\bar A_{Q_4}$ is obtained from the corresponding coefficient of $A_{P_1}$ by exchanging the
-last two variables.
-
-Source: Dan Li and Sergey Kitaev, *King Permutations and Partially Ordered Patterns*,
-INTEGERS 26 (2026), Article A59, Corollary 3. -/
-theorem_wanted kingFlatPOPAboveGF_three_eq_rename :
-    kingFlatPOPAboveGF 3 =
-      PowerSeries.map (MvPolynomial.rename ⇑(Equiv.swap (2 : Fin 4) 3)).toRingHom
-        (kingFlatPOPBelowGF 0)
 
 /-- **The king generating function avoiding $Q_2$.** Let $A_{P_2}(x, p, q, u, v)$ be the
 generating function of king permutations avoiding the flat pattern $P_2$ (label $2$ below labels

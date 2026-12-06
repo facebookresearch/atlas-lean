@@ -74,6 +74,24 @@ theorem isParkingFunction_iff_card_filter_ge (n : ℕ) (f : Fin n → Fin n) :
       ∀ k : Fin n, (Finset.univ.filter (fun i : Fin n ↦ k ≤ f i)).card ≤ n - k.val :=
   Iff.rfl
 
+/-- For $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ and spots $c, l$ with $l = c + 1$, the
+number of cars $i$ with $f(i) \le c$ plus the number of cars $i$ with $f(i) \ge l$ is $n$. -/
+private theorem card_filter_le_add_card_filter_ge {n : ℕ} (f : Fin n → Fin n) (c l : Fin n)
+    (hcl : l.val = c.val + 1) :
+    (Finset.univ.filter (fun i : Fin n ↦ f i ≤ c)).card +
+      (Finset.univ.filter (fun i : Fin n ↦ l ≤ f i)).card = n := by
+  have hfilter :
+      Finset.univ.filter (fun i : Fin n ↦ ¬f i ≤ c) =
+        Finset.univ.filter (fun i : Fin n ↦ l ≤ f i) := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    change (¬(f i).val ≤ c.val) ↔ l.val ≤ (f i).val
+    omega
+  rw [← hfilter]
+  simpa using
+    (Finset.card_filter_add_card_filter_not
+      (s := (Finset.univ : Finset (Fin n))) (fun i : Fin n ↦ f i ≤ c))
+
 /-- **Lower-tail characterization of parking functions.** Let $n \in \mathbb{N}$, number
 the $n$ spots $0, \dots, n-1$, and let $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ give the
 preferred spot of each of $n$ cars. Then $f$ is a parking function if and only if, for every
@@ -87,23 +105,8 @@ theorem isParkingFunction_iff_card_filter_le (n : ℕ) (f : Fin n → Fin n) :
     unfold IsParkingFunction IsPartialParkingFunction at hf
     by_cases hk : k.val + 1 < n
     · let l : Fin n := ⟨k.val + 1, hk⟩
-      have hl := hf l
-      have hpart :
-          (Finset.univ.filter (fun i : Fin n ↦ f i ≤ k)).card +
-              (Finset.univ.filter (fun i : Fin n ↦ ¬f i ≤ k)).card = n := by
-        simpa using
-          (Finset.card_filter_add_card_filter_not
-            (s := (Finset.univ : Finset (Fin n))) (fun i : Fin n ↦ f i ≤ k))
-      have hfilter :
-          Finset.univ.filter (fun i : Fin n ↦ ¬f i ≤ k) =
-            Finset.univ.filter (fun i : Fin n ↦ l ≤ f i) := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        change (¬(f i).val ≤ k.val) ↔ k.val + 1 ≤ (f i).val
-        omega
-      rw [hfilter] at hpart
-      change
-        (Finset.univ.filter (fun i : Fin n ↦ l ≤ f i)).card ≤ n - (k.val + 1) at hl
+      have hpart := card_filter_le_add_card_filter_ge f k l rfl
+      have hl : (Finset.univ.filter (fun i : Fin n ↦ l ≤ f i)).card ≤ n - (k.val + 1) := hf l
       omega
     · have hfilter :
           Finset.univ.filter (fun i : Fin n ↦ f i ≤ k) = Finset.univ := by
@@ -127,24 +130,8 @@ theorem isParkingFunction_iff_card_filter_le (n : ℕ) (f : Fin n → Fin n) :
         _ = n := Fintype.card_fin n
         _ = n - k.val := by omega
     · let p : Fin n := ⟨k.val - 1, by omega⟩
-      have hp := hf p
-      have hpart :
-          (Finset.univ.filter (fun i : Fin n ↦ f i ≤ p)).card +
-              (Finset.univ.filter (fun i : Fin n ↦ ¬f i ≤ p)).card = n := by
-        simpa using
-          (Finset.card_filter_add_card_filter_not
-            (s := (Finset.univ : Finset (Fin n))) (fun i : Fin n ↦ f i ≤ p))
-      have hfilter :
-          Finset.univ.filter (fun i : Fin n ↦ ¬f i ≤ p) =
-            Finset.univ.filter (fun i : Fin n ↦ k ≤ f i) := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        change (¬(f i).val ≤ k.val - 1) ↔ k.val ≤ (f i).val
-        omega
-      rw [hfilter] at hpart
-      change
-        k.val - 1 + 1 ≤
-          (Finset.univ.filter (fun i : Fin n ↦ f i ≤ p)).card at hp
+      have hpart := card_filter_le_add_card_filter_ge f p k (show k.val = k.val - 1 + 1 by omega)
+      have hp : k.val - 1 + 1 ≤ (Finset.univ.filter (fun i : Fin n ↦ f i ≤ p)).card := hf p
       omega
 
 end MetaMathlibExt

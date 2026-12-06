@@ -38,5 +38,5 @@ example (n : ℕ) (K : PointedSSet.{0})
         (PointedSSet.circle ◁ f ≫ (eilenbergMacLane ℤ).smashPowStructureMap n) :=
   freeStabilizationMap_comp_freeDesc n (eilenbergMacLane ℤ) f
 
-example (X : SymmetricSpectrum) : tensorLeft X ⊣ Mod.internalHom X :=
+example (X : SymmetricSpectrum) : tensorLeft X ⊣ Mod.internalHomFromSource X :=
   Mod.internalHomAdjunction X

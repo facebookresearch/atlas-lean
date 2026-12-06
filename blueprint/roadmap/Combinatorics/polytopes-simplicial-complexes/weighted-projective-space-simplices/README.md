@@ -17,6 +17,7 @@
 
 - [Expansion of support values with multiplicities](expand-support.md)
 - [Valid support data](valid-support.md)
+- [Construct valid support data](of-injective.md)
 - [Weighted projective space simplex of a list of weights](weighted-simplex-list.md)
 - [Least common multiple of a list of weights](weight-lcm.md)
 - [The integer $\ell$ of support data](setup-ell.md)
@@ -27,11 +28,15 @@
 - [The polynomial $g_r^x$](setup-g.md)
 - [IDP-necessary condition](satisfies-idpnecessary.md)
 - [Support form of the IDP necessary condition](satisfies-support-idpnecessary.md)
+- [Evaluate the support condition at a modulus](sum-mod-eq.md)
 
 ## Theorems 1–9
 
 - [Reflexivity criterion for weighted projective simplices](reflexive-iff-weight-dvd.md)
+- [Reflexivity criterion for a weight list](is-reflexive-weighted-simplex-list-iff.md)
 - [Reflexivity criterion in support form](reflexive-support-iff-lcm-dvd.md)
+- [Occurrence of a support weight](mem-expand-support.md)
+- [Sum of an expanded weight list](sum-expand-support.md)
 - [Support gcd and complementary lcm of reflexive support data](support-gcd-and-complementary-lcm.md)
 - [Affine free sum](affine-free-sum.md)
 - [Negative weight vertex](negative-weight-vertex.md)
@@ -83,3 +88,7 @@
 - [The integer $\ell$ for the weights $(1^7, 3^4, 5^5)$](setup-ell-example.md)
 - [Dilation by one](polytope-dilate-one.md)
 - [The almost-IDP weight vector for $n = 1$](almost-idpweights-one.md)
+
+## The least common multiple of a weighted simplex's weights
+
+- [Least common multiple of a weight list](weight-lcm-eq-multiset-lcm.md)

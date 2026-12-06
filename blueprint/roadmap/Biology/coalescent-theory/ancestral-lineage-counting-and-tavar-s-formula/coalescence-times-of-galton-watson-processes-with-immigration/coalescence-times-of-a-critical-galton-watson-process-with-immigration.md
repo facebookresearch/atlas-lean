@@ -20,7 +20,7 @@ and an independent Poisson random measure $W$ on $(0,\infty)$ with intensity $\f
 
 $$\phi(j,\mu)=\mathbb E\left[\frac{\sum_{i=1}^{j}\omega_i^2+\langle f^2,\mu\rangle}{\big(\sum_{i=1}^{j}\omega_i+\langle f,\mu\rangle\big)^2}\right].$$
 
-Here the expectation defining $\phi(j,\mu)$ holds $j$ and $\mu$ fixed and integrates over i.i.d. exponential variables $(\omega_i)_{i\ge1}$ of rate $2/\sigma^2$. Thus it requires no additional independence between these integration variables and the outer $N^I_u,W$. The formulas use real integrals and division, totalized to zero for a nonintegrable integral or a zero denominator; under the stated laws the family-size integrals are finite and their denominators positive almost surely.
+Here the expectation defining $\phi(j,\mu)$ holds $j$ and $\mu$ fixed and integrates over i.i.d. exponential variables $(\omega_i)_{i\ge1}$ of rate $2/\sigma^2$. Thus it requires no additional independence between these integration variables and the outer $N^I_u,W$. The formulas use real integrals and division, totalized to zero for a nonintegrable integral or a zero denominator.
 
 The second limit uses only $W$. The third and fourth limits follow directly from the GWPI model and Assumption 1, without auxiliary laws:
 

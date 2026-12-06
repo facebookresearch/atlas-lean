@@ -10,3 +10,6 @@
 - [Parallel repetition theorem (Raz, Holenstein)](parallel-repetition-theorem.md)
 - [Label Cover is NP-hard with perfect completeness and arbitrarily small soundness](label-cover-np-hard-with-small-soundness.md)
 - [Min-Rep reduction: Label Cover to CMMSA, and NP-hardness of GapCMMSA](label-cover-to-cmmsa-reduction.md)
+- [Success probability for a fixed question pair](success-prob-of-question-law-eq-pure.md)
+- [Attained deterministic maximum](is-greatest-success-prob.md)
+- [Shared randomness does not increase the value](is-greatest-shared-randomness.md)
