@@ -22815,6 +22815,7 @@
   "WantedExt/Biology/CancerGenomics/TwoTypeBirthDeathWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/TypeGraphHittingTimeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/UniversalCloneSizeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
+  "WantedExt/Biology/ChemostatWashoutStabilityWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "WantedExt/Biology/CisQTLBetaApproximationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
   "WantedExt/Biology/CoarsenedSignalEquilibriumWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Antibiotic treatment games with resistance depletion", "folder": "antibiotic-treatment-games-with-resistance-depletion"},
   "WantedExt/Biology/CompetitionConsistentDelayedLogisticWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
