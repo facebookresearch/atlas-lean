@@ -76,18 +76,23 @@ theorem card_nested (C : Type*) [Fintype C] [DecidableEq C] :
     _ = Fintype.card (C → Option Bool) := Fintype.card_congr (nestedEquiv C)
     _ = _ := by simp
 
-/-- The number of table cells at one node pair, including the empty/empty cell. -/
+/-- For child sets `C` and `D` of sizes `a` and `b`, there are `2^a · 2^b` table cells (pairs of
+subsets), including the empty/empty cell. -/
 theorem card_cells (C D : Type*) [Fintype C] [Fintype D] :
     Fintype.card (Finset C × Finset D) = 2 ^ Fintype.card C * 2 ^ Fintype.card D := by
   simp
 
-/-- The two directions of a split trial: split on one side, distinguish a child on the other. -/
+/-- The split trials at a pair of child sets `C` and `D`: either nested subsets of `C`, a subset
+of `D` and a distinguished child of `D`, or the same with the roles of `C` and `D` exchanged.
+The distinguished child need not belong to the chosen subset. -/
 abbrev SplitTrial (C D : Type*) := (Nested C × Finset D × D) ⊕ (Finset C × Nested D × C)
 
-/-- The two directional contributions for degrees `a,b`. -/
+/-- The trial count for child sets of sizes `a` and `b`:
+`branches a b = 3^a · 2^b · b + 2^a · 3^b · a`. -/
 def branches (a b : ℕ) : ℕ := 3 ^ a * 2 ^ b * b + 2 ^ a * 3 ^ b * a
 
-/-- Exact count of the trial indices, before rejecting invalid choices. -/
+/-- The number of split trials at child sets of sizes `a` and `b` is `branches a b`, before
+rejecting invalid choices. -/
 theorem card_splitTrial (C D : Type*) [Fintype C] [Fintype D] [DecidableEq C] [DecidableEq D] :
     Fintype.card (SplitTrial C D) = branches (Fintype.card C) (Fintype.card D) := by
   simp [SplitTrial, branches, Fintype.card_prod, Fintype.card_sum, card_nested, Nat.mul_assoc]
@@ -120,7 +125,8 @@ private theorem ordered_bound (b k : ℕ) :
     _ ≤ (3 ^ (b + k) * 2 ^ b) * (3 * max b 1) := Nat.mul_le_mul_left _ hc
     _ = _ := by ring
 
-/-- Uniform bound with the *smaller* degree in the linear factor, valid also at degree zero. -/
+/-- `branches a b ≤ K(a, b)`, where `K(a, b) = 3 · 3^max(a,b) · 2^min(a,b) · max(min(a,b), 1)`.
+The floor at `1` matters at degree zero: `branches 0 4 = 64`. -/
 theorem branches_le (a b : ℕ) :
     branches a b ≤ 3 * 3 ^ max a b * 2 ^ min a b * max (min a b) 1 := by
   rcases le_total b a with h | h
@@ -135,8 +141,9 @@ theorem branches_le (a b : ℕ) :
 def children {n : ℕ} (t : Shape n) (u : Fin (n + 1)) : Finset (Fin (n + 1)) :=
   Finset.univ.filter fun v ↦ parent? t v = some u
 
-/-- Sum the trial counts over *all vertex pairs* of the two trees. Taking `d₁` and `d₂` to
-be the maximum out-degrees gives the degree-dependent candidate bound. It does not count
+/-- If every vertex of the first tree has at most `d₁` children and every vertex of the second
+at most `d₂`, then the split-trial counts summed over all `(n + 1)(m + 1)` vertex pairs are at
+most `(n + 1)(m + 1) · K(d₁, d₂)`, with `K` as in `branches_le`. This counts trial indices, not
 score evaluations, table construction or the operations of a solver. -/
 theorem total_splitTrials_le {n m : ℕ} (t : Shape n) (s : Shape m) (d₁ d₂ : ℕ)
     (ht : ∀ u, (children t u).card ≤ d₁) (hs : ∀ v, (children s v).card ≤ d₂) :

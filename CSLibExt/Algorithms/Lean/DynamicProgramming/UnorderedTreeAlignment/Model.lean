@@ -24,6 +24,8 @@ contains a gap, a vertex, or two consecutive vertices on each side. Erase gaps s
 on each side, splicing their children upwards. Expand a two-vertex block into a path.
 The projected parent edges must then be exactly those of the selected connected induced
 subtree, or of the entire input for a global alignment.
+Unlike the source's projection, a projection's top may sit below gap columns at the common root
+(see `admissible`).
 
 A join here consumes two consecutive arcs against one. Its intermediate vertex belongs to
 that column alone: this model makes no assertion about variants which reuse an intermediate
@@ -43,16 +45,17 @@ namespace UnorderedTreeAlignment
 Each vertex other than `0` has one parent, and following parents strictly decreases the index. -/
 abbrev Shape (n : ℕ) := (i : Fin n) → Fin (i.val + 1)
 
-/-- The root has no parent. -/
+/-- The parent map of a shape `p`: `none` at the root `0`, and `some (p i)`, read as a vertex of
+`Fin (n + 1)`, at vertex `i + 1`. -/
 def parent? {n : ℕ} (p : Shape n) : Fin (n + 1) → Option (Fin (n + 1)) :=
   Fin.cases none fun i ↦ some ⟨(p i).val, by have h := (p i).isLt; have hi := i.isLt; omega⟩
 
 /-- A gap, a single vertex, or the ordered pair (intermediate vertex, end vertex) of a join. -/
 abbrev Block (V : Type*) := Option (Option V × V)
 
-/-- A finite code for a common tree and its two projection maps. No valid column is a double
- gap, and each input vertex occurs at most once; thus `n+m+2` columns suffice for trees with
- `n+1` and `m+1` vertices. Different numberings may code the same alignment. -/
+/-- A raw code for a common tree and its two projection maps: a number of rows between `1` and
+`n + m + 2`, a shape on those rows, and a pair of blocks for each row. A code need not be an
+admissible alignment, and different numberings may code the same alignment. -/
 abbrev Code (n m : ℕ) := Σ k : Fin (n + m + 2),
   Shape k.val × (Fin (k.val + 1) → Block (Fin (n + 1)) × Block (Fin (m + 1)))
 
@@ -72,7 +75,14 @@ def projectedParent? {V : Type*} {k : ℕ} (p : Shape k) (f : Fin (k + 1) → Bl
 /-- Test both projections of the *same* common tree. Each has a single top vertex and no
 repeated vertex. Global projections must cover all vertices; local ones need only follow
 actual parent edges below the chosen top. A joined block must face an ordinary incoming arc,
-not a gap, another join, or a projected root. -/
+not a gap, another join, or a projected root.
+
+This is a variant of the source's alignment. Hufsky et al. project by contracting the edges
+that end at gap-labelled nodes, so the common root must carry the roots of both inputs. Here
+each projection only needs a unique top of its own, so a projection's top may sit below gap
+columns at the common root (leading gaps). For example, two single-vertex inputs are aligned
+by an edge from the column `(left root, gap)` to the column `(gap, right root)`. The feasible
+set, and so its optimum, is therefore larger than the source's. -/
 def admissible {n m : ℕ} (whole : Bool) (t : Shape n) (u : Shape m) (c : Code n m) : Bool :=
   let p := c.2.1
   let l := fun i ↦ (c.2.2 i).1
@@ -104,17 +114,19 @@ def admissible {n m : ℕ} (whole : Bool) (t : Shape n) (u : Shape m) (c : Code 
       (!(jl || jr) || ((l i).isSome && (r i).isSome && !(jl && jr) &&
         (projectedParent? p l i).isSome && (projectedParent? p r i).isSome))
 
-/-- Arc similarity with separate gap arguments and a single nonpositive charge per join. -/
+/-- Arc similarity with separate gap arguments, and a join charge with `penalty ≤ 0`. -/
 structure Scoring (M : Type*) (S : Type*) [Zero S] [LE S] where
   /-- Compare incoming labels, allowing either coordinate to be absent. -/
   similarity : Option M → Option M → S
   /-- The same additive charge for a join on either side. -/
   penalty : S
-  /-- A join adds no bonus beyond the comparison of the composed label. -/
+  /-- The join charge is nonpositive: `penalty ≤ 0`. -/
   penalty_nonpos : penalty ≤ 0
 
-/-- Sum of arc comparisons. A projected root contributes no incoming arc. A two-arc block
-contributes the product in parent-to-child order and incurs the join penalty exactly once. -/
+/-- The score of a code: for each row, the similarity of its two incoming labels when at least
+one exists, plus one `penalty` when the row contains at least one joined block. A projected root
+contributes no incoming arc, and a two-arc block contributes the product of its arcs in
+parent-to-child order. -/
 def score {n m : ℕ} {M : Type*} {S : Type*} [Monoid M] [AddCommMonoid S] [LE S]
     (s : Scoring M S) (left : Fin n → M) (right : Fin m → M) (c : Code n m) : S :=
   let l := fun i ↦ (c.2.2 i).1
@@ -160,14 +172,15 @@ theorem optimum_spec {n m : ℕ} {M : Type*} {S : Type*} [Monoid M] [AddCommMono
   · intro c hc
     exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ hc)
 
-/-- A local alignment can always consist just of the two selected top vertices. -/
+/-- The local feasible set is nonempty. -/
 theorem feasible_local_nonempty {n m : ℕ} (t : Shape n) (u : Shape m) :
     (feasible false t u).Nonempty := by
   classical
   let root (d : ℕ) : Fin (d + 1) := ⟨0, Nat.zero_lt_succ d⟩
   let c : Code n m := ⟨⟨0, Nat.zero_lt_succ _⟩, fun i ↦ i.elim0,
     fun _ ↦ (some (none, root n), some (none, root m))⟩
-  -- There is just one row. Neither coverage test nor either input parent function is needed.
+  -- One row carrying the two input roots. Neither coverage test nor either input parent
+  -- function is needed.
   have hc : admissible false t u c = true := by rfl
   exact ⟨c, by simpa only [feasible, Finset.mem_filter, Finset.mem_univ, true_and] using hc⟩
 
