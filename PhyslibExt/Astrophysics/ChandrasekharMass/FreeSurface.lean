@@ -47,8 +47,9 @@ open PhyslibExt.Astrophysics.WhiteDwarf LaneEmden3
 
 namespace PhyslibExt.Astrophysics.WhiteDwarf
 
-/-- With the ultra-relativistic equation of state, pressure tending to zero forces
-the density to tend to zero from inside. No differentiability at the surface is assumed. -/
+/-- Let `K > 0` and `R > 0`, and let the density `ρ` be positive on `[0, R)` with the
+ultra-relativistic equation of state `P = K ρ^(4/3)` there. If the pressure tends to zero as
+`r → R` from inside, so does the density. No differentiability at the surface is assumed. -/
 lemma density_tendsto_zero_of_pressure {ρ P : ℝ → ℝ} {R K : ℝ} (hR : 0 < R) (hK : 0 < K)
     (hpos : ∀ r ∈ Ico 0 R, 0 < ρ r)
     (heos : ∀ r ∈ Ico 0 R, P r = K * ρ r ^ (4 / 3 : ℝ))
@@ -60,7 +61,7 @@ lemma density_tendsto_zero_of_pressure {ρ P : ℝ → ℝ} {R K : ℝ} (hR : 0 
   rw [heos r hr, mul_div_cancel_left₀ _ hK.ne', ← Real.rpow_mul (hpos r hr).le]
   norm_num
 
-/-- Changing a density only at its surface cannot change any enclosed mass.
+/-- Setting a density to `0` at its surface `R` does not change any enclosed mass.
 A singleton has measure zero, including at the upper endpoint. -/
 lemma mass_update_surface (ρ : ℝ → ℝ) (R r : ℝ) :
     mass (Function.update ρ R 0) r = mass ρ r := by
@@ -87,8 +88,9 @@ structure FreeSurfaceModel (K G R : ℝ) (ρ P : ℝ → ℝ) : Prop where
   eos : ∀ r ∈ Ico 0 R, P r = K * ρ r ^ (4 / 3 : ℝ)
   hydro : ∀ r ∈ Ioo 0 R, deriv P r = -G * mass ρ r * ρ r / r ^ 2
 
-/-- Set `ρ(R) = P(R) = 0`, leaving the central and interior values unchanged. The pressure
-limit and equation of state imply the density limit needed for a continuous extension. -/
+/-- Setting `ρ(R) = P(R) = 0`, and leaving the central and interior values unchanged, turns a
+free-surface model into an `IsHydrostaticStar K G R`. The pressure limit and equation of state
+imply the density limit needed for a continuous extension. -/
 lemma FreeSurfaceModel.close {K G R : ℝ} {ρ P : ℝ → ℝ} (h : FreeSurfaceModel K G R ρ P) :
     IsHydrostaticStar K G R (Function.update ρ R 0) (Function.update P R 0) := by
   let ρ₁ := Function.update ρ R 0

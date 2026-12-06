@@ -47,9 +47,10 @@ open PhyslibExt.Astrophysics.WhiteDwarf
 
 namespace PhyslibExt.Astrophysics.WhiteDwarf
 
-/-- Integrating the kinetic pressure of a cold ultra-relativistic electron gas with two
-spin states and eliminating its Fermi momentum gives the index-three electron equation
-of state. The mass per electron is `m`; the upper limit is `ℏ(3π²ρ/m)^(1/3)`. -/
+/-- Let `ℏ, c, m > 0` and `ρ ≥ 0`, with `m` the mass per electron. The kinetic pressure
+`8πc/(3(2πℏ)³) ∫₀^{p_F} p³ dp` of a cold ultra-relativistic electron gas with two spin states
+and Fermi momentum `p_F = ℏ(3π²ρ/m)^(1/3)` equals `electronPressureCoeff (ℏc) m * ρ^(4/3)`,
+where `electronPressureCoeff (ℏc) m = (3π²)^(1/3) ℏc / (4 m^(4/3))`. -/
 theorem ultraRelativisticPressure {ℏ c m ρ : ℝ} (hℏ : 0 < ℏ) (hc : 0 < c) (hm : 0 < m)
     (hρ : 0 ≤ ρ) :
     (8 * π * c / (3 * (2 * π * ℏ) ^ 3)) *
