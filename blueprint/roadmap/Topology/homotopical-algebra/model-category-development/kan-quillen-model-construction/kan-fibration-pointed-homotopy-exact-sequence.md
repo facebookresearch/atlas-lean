@@ -1,6 +1,6 @@
 # Pointed homotopy exact sequence of a Kan fibration
 
-For p:X→Y a Kan fibration between Kan complexes, vertex v of X, and i:F→X the fibre inclusion over p(v), the sequence …→πₙ(F,v)→πₙ(X,v)→πₙ(Y,p(v))→π_(n−1)(F,v)→…→π₀(F,v)→π₀(X,v)→π₀(Y,p(v)) is exact as pointed sets: at each position with an incoming map, its image equals the preimage of the distinguished point. No surjectivity onto π₀Y is asserted.
+For p:X→Y a Kan fibration between Kan complexes, vertex v of X, and i:F→X the fibre inclusion over p(v), the sequence …→πₙ(F,v)→πₙ(X,v)→πₙ(Y,p(v))→π_(n−1)(F,v)→…→π₀(F,v)→π₀(X,v)→π₀(Y,p(v)) is exact as pointed sets: at each term with both an incoming and an outgoing map, the image of the incoming map is the preimage of the distinguished point under the outgoing map. This includes the terms $\pi_0(F,v)$ and $\pi_0(X,v)$; it asserts no surjectivity onto $\pi_0Y$.
 
 ## Proof sketch
 
@@ -18,4 +18,4 @@ At πₙX, a class represented in F maps to the constant class in Y. Conversely,
 
 ## Sources
 
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Lemma3.4.9, p88. Full omitted exactness cases derived explicitly from Lemmas3.4.5 and3.4.8 and Theorem3.3.2; no group law or full model structure assumed.
+- Mark Hovey, *Model Categories*, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Lemma 3.4.9, p. 88, for the pointed-set sequence; Lemmas 3.4.5 and 3.4.8 and Theorem 3.3.2 for the simplex witness and the relative lifts.

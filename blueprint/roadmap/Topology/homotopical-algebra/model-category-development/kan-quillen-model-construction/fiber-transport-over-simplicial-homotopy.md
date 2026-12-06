@@ -16,4 +16,4 @@ Pull back over the base homotopy K×Δ[1]→Y. Lift the initial and final endpoi
 
 ## Sources
 
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Proposition3.5.3 and Corollary3.5.4, pp89–91, actual endpoint and relative two-horn construction; corrected face conventions recorded in minimal-fibration-prism-proof-notes-01.md.
+- Mark Hovey, *Model Categories*, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Proposition 3.5.3 and Corollary 3.5.4, pp. 89–91, for the endpoint transports and their relative two-horn homotopies.

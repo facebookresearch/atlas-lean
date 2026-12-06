@@ -8,6 +8,7 @@ Factor p=p′r by the minimal-fibration replacement, where r is boundary-injecti
 
 ## Depends on
 
+- [Connected components of a simplicial set](simplicial-connected-components.md)
 - [Based homotopy sets of a Kan complex](based-kan-homotopy-sets.md)
 
 ## Proof depends on
@@ -18,4 +19,4 @@ Factor p=p′r by the minimal-fibration replacement, where r is boundary-injecti
 
 ## Sources
 
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Definition3.5.1, Corollary3.5.2 and Corollary3.5.10, pp89 and95; minimal replacement Theorem3.5.9 read in full, prior source packet preserves its original Zorn/prism proof.
+- Mark Hovey, *Model Categories*, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Corollary 3.5.10, p. 95, using Definition 3.5.1, Corollary 3.5.2, and Theorem 3.5.9.

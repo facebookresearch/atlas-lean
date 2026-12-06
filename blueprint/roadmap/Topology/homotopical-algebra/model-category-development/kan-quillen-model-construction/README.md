@@ -10,7 +10,8 @@ Construct homotopy sets, fibre transport and boundary lifts from the horn liftin
 
 ## Components and homotopy sets
 
-- [Vertex homotopy components of a Kan complex](kan-vertex-homotopy-components.md)
+- [Connected components of a simplicial set](simplicial-connected-components.md)
+- [The single-edge relation in a Kan complex is an equivalence relation](kan-vertex-homotopy-components.md)
 - [Based homotopy sets of a Kan complex](based-kan-homotopy-sets.md)
 - [Kan vertex components agree with realized path components](kan-components-realization-comparison.md)
 

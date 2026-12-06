@@ -18,4 +18,4 @@ Choose one representative per related-simplex class, including all degenerate re
 
 ## Sources
 
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Theorem3.5.9, pp93–95, both Zorn constructions and the boundary-lift correction. Full corrected prism route is recorded in source notes.
+- Mark Hovey, *Model Categories*, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Theorem 3.5.9, pp. 93–95, for the two maximality arguments, the fibrewise deformation retract, and the boundary lifting property of the retraction.

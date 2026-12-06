@@ -8,6 +8,7 @@ The n=0 lift is a vertex. For n>0, first note that a boundary map homotopic to a
 
 ## Depends on
 
+- [Connected components of a simplicial set](simplicial-connected-components.md)
 - [Based homotopy sets of a Kan complex](based-kan-homotopy-sets.md)
 
 ## Proof depends on
@@ -17,4 +18,4 @@ The n=0 lift is a vertex. For n>0, first note that a boundary map homotopic to a
 
 ## Sources
 
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Lemma3.4.6 and Proposition3.4.7, pp86–87; the entire boundary-normalization and extension proof read.
+- Mark Hovey, *Model Categories*, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Lemma 3.4.6 and Proposition 3.4.7, pp. 86–87, for boundary normalization and extension.
