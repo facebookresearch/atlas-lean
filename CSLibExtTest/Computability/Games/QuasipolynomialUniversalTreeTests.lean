@@ -13,10 +13,11 @@ public import CSLibExt.Computability.Games.QuasipolynomialUniversalTree
 /-!
 # Tests for quasipolynomial universal trees
 
-* The recurrence gives `f(1, h) = 1`, `f(n, 1) = n` and `f(5, 2) = 11`, the size of the
-  `(5, 2)`-universal tree that Fearnley and Fijalkow draw (`Games on Graphs`, Chapter 2,
-  Figure 2.6), against `25` for the complete tree; the bound gives `11 ≤ 5 * C(3, 2) = 15`.
-* At height `1` the tree is a root with `n` leaves.
+* The recurrence gives `f(1, h) = 1`, `f(2, 2) = 3` and `f(5, 2) = 11`, the size of the
+  `(5, 2)`-universal tree that Fearnley and Fijalkow draw in Figure 2.6 (*Games on Graphs*,
+  Chapter 2, numbering of arXiv:2305.10546v2, p. 82), against `25` for the complete tree; the
+  bound gives `11 ≤ 5 * C(3, 2) = 15`.
+* At height `1` the tree for `3` is a root with `3` leaves.
 * A tree of size `5` and height `2` embeds into `quasipolyTree 5 2`, by the theorem.
 * `f(0, 1) = 0` is no size of a tree of height `1`: such a tree has a leaf.
 -/
@@ -55,7 +56,7 @@ example : quasipolyTreeSize 5 2 ≤ 15 := by
   rw [hlog] at h
   simpa [Nat.choose] using h
 
-/-- At height `1` the tree is a root with `n` leaves, as the recurrence `f(n, 1) = n` says. -/
+/-- At height `1` the tree for `3` is a root with `3` leaves. -/
 example : quasipolyTree 3 1 = .node [.leaf, .leaf, .leaf] := by
   simp [quasipolyTree_succ, quasipolyTree_zero, quasipolyChildren_succ, quasipolyChildren_zero]
 

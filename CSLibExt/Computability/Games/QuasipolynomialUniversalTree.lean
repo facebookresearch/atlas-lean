@@ -10,15 +10,16 @@ module
 public import CSLibExt.Computability.Games.UniversalTree
 public import Mathlib.Data.Nat.Choose.Bounds
 public import Mathlib.Data.Nat.Log
+import Mathlib.Data.List.Forall2
 
 /-!
 # Quasipolynomial universal trees
 
 For positive `n` and `h` there is a tree of height `h` that is `(n, h)`-universal and has size
 `f(n, h)`, where `f(n, 0) = 1`, `f(0, h) = 0` for `h ≥ 1`, and
-`f(n, h) = f(n, h - 1) + f(⌊n/2⌋, h) + f(n - 1 - ⌊n/2⌋, h)` for `n, h ≥ 1`. With
-`k = ⌊log₂ n⌋`, `f(n, h) ≤ n * C(h - 1 + k, k) ≤ n * h ^ k`, while the complete tree of
-`complete_tree_universal` has size `n ^ h`.
+`f(n, h) = f(n, h - 1) + f(⌊n/2⌋, h) + f(n - 1 - ⌊n/2⌋, h)` for `n, h ≥ 1`. For positive `n`
+and `h`, with `k = ⌊log₂ n⌋`, `f(n, h) ≤ n * C(h - 1 + k, k) ≤ n * h ^ k`, while the complete tree
+of `complete_tree_universal` has size `n ^ h`.
 
 ## Main results
 
@@ -26,15 +27,16 @@ For positive `n` and `h` there is a tree of height `h` that is `(n, h)`-universa
   `f(n, h) ≤ n * C(h - 1 + k, k)`, and the bounds `n * h ^ k` and `n ^ 2 * 2 ^ (h - 1)` on the
   latter.
 
-The tree `quasipolyTree n (h + 1)` has as children those of `quasipolyTree ⌊n/2⌋ (h + 1)`, then
-`quasipolyTree n h`, then those of `quasipolyTree (n - 1 - ⌊n/2⌋) (h + 1)`, where a tree for `0`
-leaves contributes no children. Every tree of height `h` with at most `n` leaves embeds into
-`quasipolyTree n h` (`embeds_quasipolyTree_of_size_le`), by induction on `h` and `n`: if the
-children of a node have at most `⌊n/2⌋` leaves in all, they embed into the left part; otherwise the
-first child at which the running count of leaves exceeds `⌊n/2⌋` embeds into the middle child, the
-children before it into the left part, and those after it, which have at most `n - 1 - ⌊n/2⌋`
-leaves, into the right part. The bound on `f` is proved by induction on `h` and `n`, with Pascal's
-rule.
+For `n ≥ 1`, the tree `quasipolyTree n (h + 1)` has as children those of
+`quasipolyTree ⌊n/2⌋ (h + 1)`, then `quasipolyTree n h`, then those of
+`quasipolyTree (n - 1 - ⌊n/2⌋) (h + 1)`, where a tree for `0` leaves contributes no children;
+`quasipolyTree 0 (h + 1)` is a node with no children. Every tree of height `h` with at most `n`
+leaves embeds into `quasipolyTree n h` (`embeds_quasipolyTree_of_size_le`), by induction on `h`
+and `n`: if the children of a node have at most `⌊n/2⌋` leaves in all, they embed into the left
+part; otherwise the first child at which the running count of leaves exceeds `⌊n/2⌋` embeds into
+the middle child, the children before it into the left part, and those after it, which have at
+most `n - 1 - ⌊n/2⌋` leaves, into the right part. The bound on `f` is proved by induction on `h`
+and `n`, with Pascal's rule.
 -/
 
 @[expose] public section
@@ -75,7 +77,8 @@ def quasipolyChildren (T : ℕ → Tree) : ℕ → List Tree
   | 0 => []
   | n + 1 => quasipolyChildren T ((n + 1) / 2) ++ T (n + 1) :: quasipolyChildren T (n - (n + 1) / 2)
 
--- The quasipolynomial universal tree for `n` leaves and height `h`.
+-- The quasipolynomial universal tree for `n` leaves and height `h`. For `n = 0` and positive
+-- height it is a node with no children, which has no height.
 def quasipolyTree : ℕ → ℕ → Tree
   | _, 0 => .leaf
   | n, h + 1 => .node (quasipolyChildren (fun m => quasipolyTree m h) n)
@@ -147,38 +150,35 @@ theorem size_quasipolyTree : ∀ (h n : ℕ), (quasipolyTree n h).size = quasipo
 
 /-! ### Universality -/
 
--- An embedding of the children of a node into those of another, as a subsequence.
-private inductive ListEmbeds : List Tree → List Tree → Prop
-  | nil (Ts : List Tree) : ListEmbeds [] Ts
-  | skip {ts Ts : List Tree} (T : Tree) : ListEmbeds ts Ts → ListEmbeds ts (T :: Ts)
-  | cons {t T : Tree} {ts Ts : List Tree} :
-      Embeds t T → ListEmbeds ts Ts → ListEmbeds (t :: ts) (T :: Ts)
-
-private theorem ListEmbeds.append_right {ts Ts : List Tree} (h : ListEmbeds ts Ts)
-    (Us : List Tree) : ListEmbeds ts (Ts ++ Us) := by
+-- An embedding of the children of a node into those of another, as a subsequence, is
+-- `List.SublistForall₂ Embeds`.
+private theorem sublistEmbeds_append_right {ts Ts : List Tree}
+    (h : List.SublistForall₂ Embeds ts Ts) (Us : List Tree) :
+    List.SublistForall₂ Embeds ts (Ts ++ Us) := by
   induction h with
-  | nil Ts => exact .nil _
-  | skip T _ ih => exact .skip T ih
+  | nil => exact .nil
   | cons he _ ih => exact .cons he ih
+  | cons_right _ ih => exact .cons_right ih
 
-private theorem ListEmbeds.append_left (Us : List Tree) {ts Ts : List Tree}
-    (h : ListEmbeds ts Ts) : ListEmbeds ts (Us ++ Ts) := by
+private theorem sublistEmbeds_append_left (Us : List Tree) {ts Ts : List Tree}
+    (h : List.SublistForall₂ Embeds ts Ts) : List.SublistForall₂ Embeds ts (Us ++ Ts) := by
   induction Us with
   | nil => exact h
-  | cons U Us ih => exact .skip U ih
+  | cons U Us ih => exact .cons_right ih
 
-private theorem ListEmbeds.append {ts Ts us Us : List Tree} (h : ListEmbeds ts Ts)
-    (h' : ListEmbeds us Us) : ListEmbeds (ts ++ us) (Ts ++ Us) := by
+private theorem sublistEmbeds_append {ts Ts us Us : List Tree}
+    (h : List.SublistForall₂ Embeds ts Ts) (h' : List.SublistForall₂ Embeds us Us) :
+    List.SublistForall₂ Embeds (ts ++ us) (Ts ++ Us) := by
   induction h with
-  | nil Ts => exact h'.append_left Ts
-  | skip T _ ih => exact .skip T ih
+  | nil => exact sublistEmbeds_append_left _ h'
   | cons he _ ih => exact .cons he ih
+  | cons_right _ ih => exact .cons_right ih
 
-private theorem ListEmbeds.embeds_node {ts Ts : List Tree} (h : ListEmbeds ts Ts) :
-    Embeds (.node ts) (.node Ts) := by
+private theorem embeds_node_of_sublistEmbeds {ts Ts : List Tree}
+    (h : List.SublistForall₂ Embeds ts Ts) : Embeds (.node ts) (.node Ts) := by
   induction h with
-  | nil Ts => exact .node (fun j => j.elim0) (fun a => a.elim0) (fun j => j.elim0)
-  | skip T _ ih =>
+  | nil => exact .node (fun j => j.elim0) (fun a => a.elim0) (fun j => j.elim0)
+  | cons_right _ ih =>
     cases ih with
     | node f hmono hf =>
       refine .node (fun j => (f j).succ) (fun a b hab => Fin.succ_lt_succ_iff.mpr (hmono a b hab))
@@ -226,14 +226,14 @@ theorem embeds_quasipolyTree_of_size_le :
     | node hne hall =>
       rename_i ts
       rw [quasipolyTree_succ]
-      refine ListEmbeds.embeds_node ?_
+      refine embeds_node_of_sublistEmbeds ?_
       have hsum : (ts.map Tree.size).sum ≤ n := by simpa [Tree.size] using hsize
       -- The children embed, as a subsequence, into those of the root, by induction on `n`.
       clear hne hsize
       induction n using Nat.strong_induction_on generalizing ts with
       | _ n ih =>
         cases ts with
-        | nil => exact .nil _
+        | nil => exact .nil
         | cons y ys =>
           have hy : 0 < y.size := (hall y (by simp)).size_pos
           have hn : n ≠ 0 := by
@@ -243,7 +243,7 @@ theorem embeds_quasipolyTree_of_size_le :
           rw [quasipolyChildren_succ]
           set ts := y :: ys with hts_def
           by_cases hleft : (ts.map Tree.size).sum ≤ (n + 1) / 2
-          · exact (ih ((n + 1) / 2) (by omega) (ts := ts) hall hleft).append_right _
+          · exact sublistEmbeds_append_right (ih ((n + 1) / 2) (by omega) (ts := ts) hall hleft) _
           · obtain ⟨A, x, B, hsplit, hA, hx⟩ := exists_split ts ((n + 1) / 2) (by omega)
             have hsumAB : (ts.map Tree.size).sum =
                 (A.map Tree.size).sum + x.size + (B.map Tree.size).sum := by
@@ -255,8 +255,9 @@ theorem embeds_quasipolyTree_of_size_le :
               rw [hsplit]
               simp only [List.mem_append, List.mem_cons]
               tauto
-            refine (ih ((n + 1) / 2) (by omega) (ts := A) (fun t ht => hall t (hmem t (.inl ht)))
-              hA).append (.cons ?_ (ih (n - (n + 1) / 2) (by omega) (ts := B)
+            refine sublistEmbeds_append
+              (ih ((n + 1) / 2) (by omega) (ts := A) (fun t ht => hall t (hmem t (.inl ht))) hA)
+              (.cons ?_ (ih (n - (n + 1) / 2) (by omega) (ts := B)
                 (fun t ht => hall t (hmem t (.inr (.inr ht)))) ?_))
             · exact embeds_quasipolyTree_of_size_le h (hall x (hmem x (.inr (.inl rfl))))
                 (by omega)
@@ -333,7 +334,12 @@ tree of height `h` that is `(n, h)`-universal and has size `f(n, h)`, where `f`
 everywhere except at `(0, 0)`, which the statement does not use. Moreover, with `k = ⌊log₂ n⌋` and
 `C(a, b)` the binomial coefficient, `f(n, h) ≤ n * C(h - 1 + k, k)`; that bound is at most
 `n * h ^ k`, which is quasipolynomial in `n` and `h`, and at most `n ^ 2 * 2 ^ (h - 1)`, which is
-polynomial in `n` when `h = O(log n)`.
+polynomial in `n` when `h = O(log n)`. The bounds `n * h ^ k` and `n ^ 2 * 2 ^ (h - 1)` are derived
+here.
+
+Source's version: Fearnley and Fijalkow bound `n * C(h - 1 + k, k)` by
+`n ^ (2.45 + log₂ (1 + (h - 1) / log₂ n))`, which they call quasipolynomial in `n` and `h`, and
+polynomial if `h = O(log₂ n)`.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
