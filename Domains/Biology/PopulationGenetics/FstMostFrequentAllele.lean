@@ -16,8 +16,9 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 import Domains.Biology.PopulationGenetics.HomozygosityMajorization
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import MathlibExt.Analysis.Convex.GreedyMajorization
-import Mathlib.Analysis.Convex.Mul
+import MathlibExt.Algebra.Order.BigOperators.SqSumEqCardMulSumSq
+import MathlibExt.Analysis.Convex.GreedySumSquares
+import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Tactic.FieldSimp
@@ -58,14 +59,13 @@ With `S = ∑_k ∑_i p_{k,i}²`, `σ_i = ∑_k p_{k,i}` and `Q = ∑_i σ_i²`,
 `F_ST = (K S - Q) / (K² - Q)` for `K ≥ 1`. For a frequency array with allele `a` of largest
 total, `S ≤ K`, `S ≤ Q ≤ K S` and `Q ≤ σ₁ K`, so `Q < K²` when `σ₁ < K`.
 
-* The lower bound and its equality case come from
-  `2 (K ∑_k x_k² - (∑_k x_k)²) = ∑_k ∑_l (x_k - x_l)²` for each allele.
+* The lower bound and its equality case come from `sq_sum_le_card_mul_sum_sq` and its equality
+  case `Finset.sq_sum_eq_card_mul_sum_sq_iff`, applied to the frequencies of each allele.
 * For `σ₁ < K`, `F_ST = 1` exactly when `S = K`, that is, when every row is fixed for some
   allele.
-* The greedy bound `ConvexOn.sum_le_mul_add_of_sum_eq`
-  (`MathlibExt.Analysis.Convex.GreedyMajorization`) gives `∑ x_i² ≤ c² g(t/c)` for finitely
-  many `x_i ∈ [0, c]` with sum `t ≥ 0`, where `g(x) = ⌊x⌋ + {x}²`. As `g` is monotone, the same
-  bound holds for a summable family, through its finite partial sums.
+* The greedy bounds `Finset.sum_sq_le_sq_mul_floor_add_fract_sq` and
+  `tsum_sq_le_sq_mul_floor_add_fract_sq` give `∑ x_i² ≤ c² g(t/c)` for numbers `x_i ∈ [0, c]`
+  with sum `t`, finitely many or summable, where `g(x) = ⌊x⌋ + {x}²`.
 * For `0 < σ₁ < 1`, every frequency is at most `σ_i ≤ σ₁`, so each row's squared sum is at most
   `σ₁² g(1/σ₁) = ⌊1/σ₁⌋ σ₁² + ({1/σ₁} σ₁)²`, which item 6 of
   `HomozygosityMajorization.majorization_bounds_of_most_frequent_allele` turns into `T`.
@@ -74,8 +74,8 @@ total, `S ≤ K`, `S ≤ Q ≤ K S` and `Q ≤ σ₁ K`, so `Q < K²` when `σ�
   `Q ≥ σ₁² + R`. The greedy bound with cap `1` gives `S₁ ≤ g(σ₁)`. It also gives
   `R ≤ ∑_k (1 - p_{k,a})² ≤ g(K - σ₁)`, because each row has
   `∑_{i ≠ a} p_{k,i}² ≤ (1 - p_{k,a})²`.
-* As `g(x) = x - {x} (1 - {x})`, `g` is continuous by `ContinuousOn.comp_fract''`. For `K ≥ 2`,
-  the bound is `(K - 1) T / (K - T)` with `T = s² g(1/s)` on `(0, 1]`. On `[1, K)` it is
+* `g` is continuous (`continuous_floor_add_fract_sq`). For `K ≥ 2`, the bound is
+  `(K - 1) T / (K - T)` with `T = s² g(1/s)` on `(0, 1]`. On `[1, K)` it is
   `(K g(s) + (K - 1) g(K - s) - s²) / (K² - g(K - s) - s²)`, whose numerator is smaller than its
   denominator by `2 K {s} (1 - {s})`.
 
@@ -162,15 +162,7 @@ private theorem greedySq_eq (x : ℝ) :
   unfold greedySq
   linear_combination h
 
-private theorem continuous_greedySq : Continuous greedySq := by
-  have hc : Continuous ((fun y : ℝ => y * (1 - y)) ∘ Int.fract) :=
-    ContinuousOn.comp_fract'' (by fun_prop) (by norm_num)
-  have : greedySq = fun x => x - ((fun y : ℝ => y * (1 - y)) ∘ Int.fract) x := by
-    funext x
-    rw [greedySq_eq]
-    rfl
-  rw [this]
-  exact continuous_id.sub hc
+private theorem continuous_greedySq : Continuous greedySq := continuous_floor_add_fract_sq
 
 private theorem fract_mul_one_sub_nonneg (x : ℝ) : 0 ≤ Int.fract x * (1 - Int.fract x) :=
   mul_nonneg (Int.fract_nonneg x) (sub_nonneg.2 (Int.fract_lt_one x).le)
@@ -221,64 +213,10 @@ private theorem greedySq_le_sq {y : ℝ} (hy : 0 ≤ y) : greedySq y ≤ y ^ 2 :
       have hfr : Int.fract y = y := Int.fract_eq_self.2 ⟨hy, h⟩
       simp [greedySq, hfl, hfr]
 
--- `⌊x⌋ + {x}²` is monotone.
-private theorem monotone_greedySq : Monotone greedySq := by
-  intro y y' h
-  have hf0 := Int.fract_nonneg y
-  have hf1 := Int.fract_lt_one y
-  have hf0' := Int.fract_nonneg y'
-  rcases eq_or_lt_of_le (Int.floor_mono h) with he | hl
-  · have hf : Int.fract y ≤ Int.fract y' := by
-      unfold Int.fract
-      rw [he]
-      linarith
-    unfold greedySq
-    rw [he]
-    nlinarith
-  · have h1 : (⌊y⌋ : ℝ) + 1 ≤ ⌊y'⌋ := by exact_mod_cast Int.add_one_le_iff.2 hl
-    unfold greedySq
-    nlinarith
-
--- The greedy bound with cap `c > 0`: finitely many numbers in `[0, c]` summing to `t ≥ 0` have
--- squared sum at most `c² (⌊t/c⌋ + {t/c}²)`.
-private theorem sum_sq_le_greedySq {ι : Type*} {s : Finset ι} {x : ι → ℝ} {c t : ℝ} (hc : 0 < c)
-    (hx : ∀ i ∈ s, x i ∈ Set.Icc 0 c) (hsum : ∑ i ∈ s, x i = t) (ht : 0 ≤ t) :
-    ∑ i ∈ s, x i ^ 2 ≤ c ^ 2 * greedySq (t / c) := by
-  have hconv : ConvexOn ℝ (Set.Icc 0 c) fun y : ℝ => y ^ 2 :=
-    (convexOn_pow 2).subset Set.Icc_subset_Ici_self (convex_Icc 0 c)
-  have h0 : 0 ≤ t / c := div_nonneg ht hc.le
-  have hq : ((⌊t / c⌋₊ : ℕ) : ℝ) = (⌊t / c⌋ : ℝ) := by
-    rw [← Int.natCast_floor_eq_floor h0]
-    norm_cast
-  have hq0 := Nat.floor_le h0
-  have hq1 := Nat.lt_floor_add_one (t / c)
-  have hr : t - ⌊t / c⌋₊ * c ∈ Set.Icc 0 c := by
-    rw [le_div_iff₀ hc] at hq0
-    rw [div_lt_iff₀ hc] at hq1
-    constructor <;> nlinarith
-  have h := ConvexOn.sum_le_mul_add_of_sum_eq hconv (by simp) hx hr (by rw [hsum]; ring)
-  calc ∑ i ∈ s, x i ^ 2 ≤ ⌊t / c⌋₊ * c ^ 2 + (t - ⌊t / c⌋₊ * c) ^ 2 := h
-    _ = c ^ 2 * greedySq (t / c) := by
-      rw [hq, greedySq, Int.fract]
-      field_simp
-
--- Cap `1`: numbers in `[0, 1]` summing to `t ≥ 0` have squared sum at most `⌊t⌋ + {t}²`.
-private theorem sum_sq_le_greedySq_one {ι : Type*} {s : Finset ι} {x : ι → ℝ} {t : ℝ}
-    (hx : ∀ i ∈ s, x i ∈ Set.Icc 0 1) (hsum : ∑ i ∈ s, x i = t) (ht : 0 ≤ t) :
-    ∑ i ∈ s, x i ^ 2 ≤ greedySq t := by
-  simpa using sum_sq_le_greedySq one_pos hx hsum ht
-
--- The greedy bound with cap `c > 0` for a summable family of numbers in `[0, c]`.
-private theorem tsum_sq_le_greedySq {ι : Type*} {x : ι → ℝ} {c : ℝ} (hc : 0 < c)
-    (hx : ∀ i, x i ∈ Set.Icc 0 c) (hs : Summable x) :
-    ∑' i, x i ^ 2 ≤ c ^ 2 * greedySq ((∑' i, x i) / c) := by
-  have hsq : Summable fun i => x i ^ 2 :=
-    Summable.of_nonneg_of_le (fun i => sq_nonneg _)
-      (fun i => by nlinarith [(hx i).1, (hx i).2]) (hs.mul_left c)
-  refine Summable.tsum_le_of_sum_le hsq fun s => ?_
-  refine (sum_sq_le_greedySq hc (fun i _ => hx i) rfl (sum_nonneg fun i _ => (hx i).1)).trans ?_
-  exact mul_le_mul_of_nonneg_left (monotone_greedySq (div_le_div_of_nonneg_right
-    (hs.sum_le_tsum s fun i _ => (hx i).1) hc.le)) (sq_nonneg c)
+-- Cap `1`: finitely many numbers in `[0, 1]` have squared sum at most `greedySq` of their sum.
+private theorem sum_sq_le_greedySq_one {ι : Type*} {s : Finset ι} {x : ι → ℝ}
+    (hx : ∀ i ∈ s, x i ∈ Set.Icc 0 1) : ∑ i ∈ s, x i ^ 2 ≤ greedySq (∑ i ∈ s, x i) := by
+  simpa [greedySq] using Finset.sum_sq_le_sq_mul_floor_add_fract_sq one_pos hx
 
 /-! ### The two pieces of the bound -/
 
@@ -450,45 +388,23 @@ private theorem fst_eq (hK : K ≠ 0) (p : Fin K → α → ℝ) :
     show 1 - poolSq p / (K : ℝ) ^ 2 = (K ^ 2 - poolSq p) / K ^ 2 by field_simp,
     div_div_div_cancel_right₀ (pow_ne_zero 2 hK')]
 
--- `2 (K ∑ x² - (∑ x)²) = ∑_k ∑_l (x_k - x_l)²`.
-private theorem sum_sum_sub_sq (x : Fin K → ℝ) :
-    ∑ k, ∑ l, (x k - x l) ^ 2 = 2 * (K * ∑ k, x k ^ 2 - (∑ k, x k) ^ 2) := by
-  simp only [sub_sq, sum_add_distrib, sum_sub_distrib, sum_const, card_univ, Fintype.card_fin,
-    nsmul_eq_mul, ← mul_sum, ← sum_mul]
-  ring
-
--- `K ∑ x² - (∑ x)² ≥ 0`, with equality exactly when `x` is constant.
+-- `K ∑ x² - (∑ x)² ≥ 0` (`sq_sum_le_card_mul_sum_sq`).
 private theorem card_mul_sum_sq_sub_nonneg (x : Fin K → ℝ) :
     0 ≤ K * ∑ k, x k ^ 2 - (∑ k, x k) ^ 2 := by
-  have h := sum_sum_sub_sq x
-  have : 0 ≤ ∑ k, ∑ l, (x k - x l) ^ 2 :=
-    sum_nonneg fun k _ => sum_nonneg fun l _ => sq_nonneg _
+  have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := x)
+  simp only [Finset.card_univ, Fintype.card_fin] at h
   linarith
 
+-- `K ∑ x² - (∑ x)² = 0` exactly when `x` is constant (`Finset.sq_sum_eq_card_mul_sum_sq_iff`).
 private theorem card_mul_sum_sq_sub_eq_zero_iff (x : Fin K → ℝ) :
     K * ∑ k, x k ^ 2 - (∑ k, x k) ^ 2 = 0 ↔ ∀ k l, x k = x l := by
-  have h2 := sum_sum_sub_sq x
-  constructor
-  · intro h k l
-    rw [h, mul_zero] at h2
-    have hk := (sum_eq_zero_iff_of_nonneg fun k _ => sum_nonneg fun l _ =>
-      sq_nonneg (x k - x l)).1 h2 k (Finset.mem_univ k)
-    have hkl := (sum_eq_zero_iff_of_nonneg fun l _ => sq_nonneg (x k - x l)).1 hk l
-      (Finset.mem_univ l)
-    exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 hkl)
-  · intro h
-    have h0 : ∑ k, ∑ l, (x k - x l) ^ 2 = 0 :=
-      sum_eq_zero fun k _ => sum_eq_zero fun l _ => by rw [h k l, sub_self]; ring
-    linarith
+  rw [sub_eq_zero, eq_comm]
+  simpa using Finset.sq_sum_eq_card_mul_sum_sq_iff Finset.univ x
 
 -- A nonnegative summable family has sum `0` exactly when it vanishes.
 private theorem tsum_eq_zero_iff_of_nonneg {ι : Type*} {f : ι → ℝ} (hf : Summable f)
-    (h0 : ∀ i, 0 ≤ f i) : ∑' i, f i = 0 ↔ ∀ i, f i = 0 := by
-  constructor
-  · intro h i
-    exact congrFun ((hasSum_zero_iff_of_nonneg h0).1 (h ▸ hf.hasSum)) i
-  · intro h
-    simp [h]
+    (h0 : ∀ i, 0 ≤ f i) : ∑' i, f i = 0 ↔ ∀ i, f i = 0 :=
+  (hf.hasSum_iff.symm.trans (hasSum_zero_iff_of_nonneg h0)).trans funext_iff
 
 /-! ### Frequency arrays
 
@@ -745,8 +661,9 @@ private theorem fst_le_boundLeft {a : α} (hmax : ∀ i, ∑ k, p k i ≤ ∑ k,
     intro k
     have hx : ∀ i, p k i ∈ Set.Icc 0 σ := fun i =>
       ⟨hp k i, (single_le_sum (fun l _ => hp l i) (Finset.mem_univ k)).trans (hmax i)⟩
-    have h := tsum_sq_le_greedySq hσ0 hx (summable_row hrow k)
-    rwa [hrow k] at h
+    have h := tsum_sq_le_sq_mul_floor_add_fract_sq hσ0 hx (summable_row hrow k)
+    rw [hrow k] at h
+    exact h
   have hST : sumSq p ≤ K * T := by
     calc sumSq p ≤ ∑ _k : Fin K, T := sum_le_sum fun k _ => hrowT k
       _ = K * T := by simp
@@ -768,16 +685,18 @@ private theorem fst_le_boundRight {a : α} (hmax : ∀ i, ∑ k, p k i ≤ ∑ k
   set S₁ := ∑ k, p k a ^ 2 with hS₁def
   have hQ : σ ^ 2 - S₁ ≤ poolSq p - sumSq p := sq_sub_le_poolSq_sub_sumSq hp hrow a
   have hS₁ : S₁ ≤ greedySq σ :=
-    sum_sq_le_greedySq_one (x := fun k => p k a) (fun k _ => ⟨hp k a, le_one hp hrow k a⟩) rfl
-      (by linarith)
+    sum_sq_le_greedySq_one (s := Finset.univ) (x := fun k => p k a) fun k _ =>
+      ⟨hp k a, le_one hp hrow k a⟩
   have hR1 : sumSq p - S₁ ≤ ∑ k, (1 - p k a) ^ 2 := by
     rw [sumSq, hS₁def, ← sum_sub_distrib]
     exact sum_le_sum fun k _ => by linarith [tsum_sq_row_le hp hrow k a]
   have hR2 : ∑ k, (1 - p k a) ^ 2 ≤ greedySq (K - σ) := by
-    refine sum_sq_le_greedySq_one (x := fun k => 1 - p k a)
-      (fun k _ => ⟨by linarith [le_one hp hrow k a], by linarith [hp k a]⟩) ?_ (by linarith)
-    rw [sum_sub_distrib]
-    simp [hσdef]
+    have h := sum_sq_le_greedySq_one (s := Finset.univ) (x := fun k => 1 - p k a)
+      fun k _ => ⟨by linarith [le_one hp hrow k a], by linarith [hp k a]⟩
+    have hsum : ∑ k, (1 - p k a) = K - σ := by
+      rw [sum_sub_distrib]
+      simp [hσdef]
+    rwa [hsum] at h
   have hD := boundRight_den_pos (by omega) (by linarith) hσK
   have hG1 := greedySq_eq σ
   have hG2 := greedySq_int_sub K σ
