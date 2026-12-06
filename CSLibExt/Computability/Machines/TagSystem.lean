@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Cslib.Foundations.Relation.RelatesInSteps
+public import CSLibExt.Foundations.Relation.RunSteps
 
 /-!
 # Tag systems and cyclic tag systems
@@ -16,7 +16,7 @@ A tag system consumes a fixed positive number of symbols from the front of a fin
 Only the first consumed symbol selects the word to append. A cyclic tag system consumes one
 bit and advances through a nonempty list of appendants, using the current appendant on `true`
 (Y) and skipping it on `false` (N). `Cslib.TagSystem.step` and `Cslib.CyclicTagSystem.step` give
-the two rules, and `Cslib.runSteps` replays any partial step function for a fixed number of steps.
+the two rules, and `Cslib.StepFunction.runSteps` replays either for a fixed number of steps.
 A missing transition is distinct from one producing an empty tape.
 
 Source: M. Cook, *Universality in Elementary Cellular Automata*, Complex Systems **15** (2004),
@@ -27,65 +27,7 @@ Source: M. Cook, *Universality in Elementary Cellular Automata*, Complex Systems
 
 namespace Cslib
 
-/-! ### Replay of a partial step function -/
-
-section Replay
-
-variable {σ : Type*} (f : σ → Option σ)
-
-/-- Execute exactly `n` steps of a partial step function. The result is absent if a step is
-undefined before step `n`. -/
-def runSteps (n : ℕ) (x : σ) : Option σ :=
-  (fun s : Option σ => s.bind f)^[n] (some x)
-
-/-- Extend a run by one step without restarting it from the initial configuration. -/
-theorem runSteps_succ (n : ℕ) (x : σ) :
-    runSteps f (n + 1) x = (runSteps f n x).bind f :=
-  Function.iterate_succ_apply' _ _ _
-
-/-- Splitting finite replay at time `n` neither loses a live configuration nor revives a run
-that already stopped. -/
-theorem runSteps_add (n k : ℕ) (x : σ) :
-    runSteps f (n + k) x = (runSteps f n x).bind (runSteps f k) := by
-  induction k with
-  | zero => cases runSteps f n x <;> rfl
-  | succ k ih =>
-    rw [Nat.add_succ, runSteps_succ, ih]
-    cases runSteps f n x with
-    | none => rfl
-    | some z => exact (runSteps_succ f k z).symm
-
-/-- Executable replay returns exactly the endpoints of CSLib's exact-length step relation. -/
-theorem runSteps_eq_some_iff (n : ℕ) (x y : σ) :
-    runSteps f n x = some y ↔ Relation.RelatesInSteps (fun s t => f s = some t) x y n := by
-  induction n generalizing y with
-  | zero => simp [runSteps]
-  | succ n ih =>
-    rw [Relation.RelatesInSteps.succ_iff, runSteps_succ]
-    simp only [Option.bind_eq_some_iff, ih]
-
-/-- If each successful step deletes `d` and adds `sel x` to the length `len x`, then over a
-successful finite run the final length plus total deletions equals the initial length plus the
-amounts added at the preceding configurations. -/
-theorem length_of_runSteps (len sel : σ → ℕ) (d : ℕ)
-    (hstep : ∀ {x y : σ}, f x = some y → len y + d = len x + sel x) {n : ℕ} {x y : σ}
-    (h : runSteps f n x = some y) :
-    len y + n * d = len x + ∑ i ∈ Finset.range n, (runSteps f i x).elim 0 sel := by
-  induction n generalizing y with
-  | zero =>
-    change some x = some y at h
-    obtain rfl := Option.some.inj h
-    simp
-  | succ n ih =>
-    rw [runSteps_succ, Option.bind_eq_some_iff] at h
-    obtain ⟨z, hz, hy⟩ := h
-    have hprev := ih hz
-    have hlast := hstep hy
-    rw [Nat.succ_mul, Finset.sum_range_succ, hz]
-    simp only [Option.elim_some]
-    omega
-
-end Replay
+open StepFunction
 
 /-! ### Ordinary tag systems -/
 

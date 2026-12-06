@@ -13,6 +13,8 @@ import CSLibExt.Computability.Machines.TagSystem
 
 namespace Cslib.TagSystemTest
 
+open Cslib.StepFunction
+
 private abbrev Letter := Fin 5
 
 private abbrev A : Letter := 0
