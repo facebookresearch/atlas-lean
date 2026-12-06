@@ -12,14 +12,6 @@ The fractions sum to one. A densely instrumented tongue can occupy only a small 
 
 A **conventional** balance uses geometry appropriate to the observation period. A **reference-surface** balance asks what the balance would have been on the topography of a stated reference date. It fixes elevations as well as the outline, so it requires estimates on that reference surface. Reusing an old area denominator with point balances at new elevations does not accomplish this. The distinction matters if a low tongue retreats or the surviving ice thins: both the areas assigned to elevation bands and the elevations at which balance is evaluated can change.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Cogley et al., [*Glossary of Glacier Mass Balance and Related Terms* (2011), “Area-altitude distribution,” p. 25](https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=35), and [“Hypsometry,” p. 51](https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=61). The finite-band fractions normalize the tabulated areas by their sum.
