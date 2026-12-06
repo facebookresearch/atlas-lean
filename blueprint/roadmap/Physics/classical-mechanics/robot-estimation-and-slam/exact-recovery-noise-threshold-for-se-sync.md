@@ -1,6 +1,6 @@
 # Exact recovery noise threshold for SE-Sync
 
-Whenever the measurement perturbation matrix $\Delta\tilde Q = \tilde Q - \tilde Q_{\mathrm{noiseless}}$ has operator norm strictly below a positive threshold $\beta > 0$ depending on the noiseless problem data, the Shor semidefinite relaxation of SE-Sync is tight and its unique minimizer recovers the exact global maximum-likelihood $\mathrm{SE}(d)$ pose estimate.
+Whenever the measurement perturbation matrix $\Delta\tilde Q = \tilde Q - \tilde Q_{\mathrm{noiseless}}$ has operator norm strictly below a positive threshold $\beta > 0$ depending on the noiseless problem data, the Shor semidefinite relaxation of SE-Sync is tight and its unique minimizer recovers a global maximum-likelihood $\mathrm{SE}(d)$ pose estimate.
 
 Let $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ be a connected pose graph with ground-truth rotations $\underline{R} \in \mathrm{SO}(d)^n$ ($d \in \{2, 3\}$), noiseless translationally-eliminated data matrix $\tilde Q_{\mathrm{noiseless}} \succeq 0$ (whose nullspace is the $d$-dimensional global rotation subspace $\operatorname{range}(\underline{R}^\top)$, with smallest nonzero eigenvalue $\lambda_{d+1}(\tilde Q_{\mathrm{noiseless}}) > 0$), and noisy data matrix $\tilde Q = \tilde Q_{\mathrm{noiseless}} + \Delta\tilde Q$.
 
@@ -8,9 +8,11 @@ Let $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ be a connected pose graph with gr
 
 1. **Exactness and uniqueness of the Shor SDP.** The Shor semidefinite relaxation has a unique global minimizer $Z^\star$, which has exact rank $d$ and factors as $Z^\star = (R^\star)^\top R^\star$ with $R^\star \in \mathrm{SO}(d)^n$.
 
-2. **Global maximum-likelihood recovery.** The pair $(R^\star, t^\star(R^\star))$ is the unique global minimizer (up to global $\mathrm{SE}(d)$ gauge) of the nonconvex $\mathrm{SE}(d)$ pose-graph maximum-likelihood problem.
+2. **Maximum-likelihood recovery.** $R^\star$ is a minimizer of the rotation-only problem $\min_{R \in \mathrm{SO}(d)^n} \operatorname{tr}(\tilde Q R^\top R)$, so $(t^\star(R^\star), R^\star)$ is a maximum-likelihood estimate (Rosen et al., Theorem 1).
 
 ## Expansion
+
+Derived here, not stated in the source: the maximum-likelihood estimate $(t^\star(R^\star), R^\star)$ is unique up to a global $\mathrm{SE}(d)$ gauge transformation; the source's Proposition 2 gives the uniqueness of $Z^\star$ only.
 
 A modular breakdown into self-contained concept pages requires:
 

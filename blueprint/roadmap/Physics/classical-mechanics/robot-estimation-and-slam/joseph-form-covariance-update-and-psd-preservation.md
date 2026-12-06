@@ -10,13 +10,7 @@ Let $x - \hat x^-$ be a zero-mean prior state error with covariance $P^- \in \ma
     P^+(K) = (I_n - K H) P^- (I_n - K H)^\top + K R K^\top.
     $$
 
-2. **Unconditional PSD preservation and optimality.** For every $K \in \mathbb{R}^{n \times p}$, $P^+(K)$ is symmetric positive semidefinite (and positive definite if $P^- \succ 0$ and $R \succ 0$). Moreover, when $S = H P^- H^\top + R$ is invertible and $K^\star = P^- H^\top S^{-1}$,
-
-    $$
-    P^+(K) = P^+(K^\star) + (K - K^\star) S (K - K^\star)^\top, \qquad P^+(K^\star) = (I_n - K^\star H) P^-,
-    $$
-
-    so $K^\star$ is the unique global minimizer of $P^+(K)$ in the Loewner order, and the first variation of $P^+(K)$ at $K^\star$ vanishes.
+2. **Unconditional PSD preservation and the optimal gain.** For every $K \in \mathbb{R}^{n \times p}$, $P^+(K)$ is symmetric positive semidefinite. When $S = H P^- H^\top + R$ is invertible, the first variation of $P^+(K)$ vanishes at the gain $K^\star = P^- H^\top S^{-1}$, and $P^+(K^\star) = (I_n - K^\star H) P^-$.
 
 **Proof.** Since $e^-$ and $v$ are uncorrelated, expanding $\mathbb{E}[((I_n - K H)e^- - K v)((I_n - K H)e^- - K v)^\top]$ directly gives part 1. For any $y \in \mathbb{R}^n$,
 
@@ -41,6 +35,16 @@ giving part 2.
 
 - [Kalman gain](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/gain.md)
 - [Schur form of the updated covariance](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update-cov-eq.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources: $P^+(K)$ is positive definite if $P^- \succ 0$ and $R \succ 0$; when $S$ is invertible, completing the square gives
+
+$$
+P^+(K) = P^+(K^\star) + (K - K^\star) S (K - K^\star)^\top,
+$$
+
+so $K^\star$ is the unique global minimizer of $P^+(K)$ in the Loewner order. The proof above shows both.
 
 ## Sources
 
