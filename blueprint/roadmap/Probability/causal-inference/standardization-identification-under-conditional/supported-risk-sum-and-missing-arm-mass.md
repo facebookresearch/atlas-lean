@@ -16,11 +16,13 @@ Start both accumulators at zero and visit each stratum once. If its arm mass is 
 
 On nonnegative integer counts for both outcomes and both arms, divide by the positive grand total to obtain a rational mass table. Arithmetic and zero tests can then be exact. Treating the resulting table as an example law is different from inferring a structural zero from a finite sample. Direct standardization is the full-support case; setting a missing cell's risk to zero would instead choose one counterfactual completion.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Marginal of the first coordinate of a finite joint law](../../distributions/discrete/marginals-of-a-finite-joint-probability-mass-fun/to-real-map-fst-apply.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This is a definition by finite sums.
 

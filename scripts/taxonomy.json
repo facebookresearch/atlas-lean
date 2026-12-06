@@ -25969,6 +25969,7 @@
   "WantedExt/Probability/Statistics/WilcoxonSignedRankWanted": {"to": "Probability/nonparametric-survival", "title": "Distribution-freeness of ranks"},
   "WantedExt/Probability/StirlingEdgeworthExpansionWanted": {"to": "Probability/central-limit-theorems", "title": "Edgeworth expansion for the Ewens distribution"},
   "WantedExt/Probability/StudentTNormalTotalVariationAIMProbabilityProblem25Wanted": {"to": "Probability/distributions/continuous", "title": "Distance between Student t and normal laws"},
+  "WantedExt/Probability/SupportedRiskSumWanted": {"to": "Probability/causal-inference", "title": "Standardization: identification under conditional exchangeability"},
   "WantedExt/Probability/ThinShellBoundsWanted": {"to": "Probability/high-dimensional-probability", "title": "Thin-shell conjecture"},
   "WantedExt/Probability/ThorpWeightedCompatibilityWanted": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
   "WantedExt/Probability/TracyWidomWanted": {"to": "Probability/high-dimensional-probability", "title": "Tracy–Widom limit for Wishart matrices"},
