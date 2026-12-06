@@ -1200,6 +1200,35 @@ public theorem srk_sblacken (t : Tree α (Color × ℕ)) (h : sinvh t) :
         simp only [srk, sbh.eq_2, scol.eq_2, eq_self_iff_true, ite_true]
         omega
 
+/-- If `small` has smaller black height than `big`, and `t` satisfies `sinvh`, has the black
+height of `big`, is red whenever `big` is red and satisfies `sinvc` whenever `big` is black,
+then `srk (sblacken t)` lies between `max (srk big) (srk small)` and that maximum plus one.
+This is the rank argument shared by `sblacken (sjoinR …)` and `sblacken (sjoinL …)`. -/
+private theorem srk_sblacken_join {t big small : Tree α (Color × ℕ)} (hsm : sbh small < sbh big)
+    (hinvh : sinvh t) (hbh : sbh t = sbh big) (hred : scol big = .Red → scol t = .Red)
+    (hblack : scol big = .Black → sinvc t) :
+    max (srk big) (srk small) ≤ srk (sblacken t) ∧
+    srk (sblacken t) ≤ max (srk big) (srk small) + 1 := by
+  have hsrk_t : srk t = 2 * sbh big + (if scol t = .Red then 1 else 0) := by
+    simp only [srk]
+    rw [hbh]
+  have hsrk_small : srk small ≤ 2 * sbh big := by
+    have hb2 := (srk_bounds small).2
+    omega
+  have hbl := srk_sblacken t hinvh
+  cases hc : scol big with
+  | Red =>
+    have hsrk_big : srk big = 2 * sbh big + 1 := srk_of_scol_red big hc
+    rw [hred hc] at hsrk_t
+    simp only [ite_true] at hsrk_t
+    constructor <;> omega
+  | Black =>
+    have hsrk_big : srk big = 2 * sbh big := srk_of_scol_black big hc
+    rw [sblacken_id t (hblack hc)]
+    have hif : (if scol t = .Red then (1:ℕ) else 0) ≤ 1 := by
+      split <;> omega
+    constructor <;> omega
+
 /-- Rank of `blacken (joinR …)` (AFP `rk_joinR`). -/
 public theorem srk_sjoinR (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l) (hr : srbt r)
     (hbh : sbh r < sbh l) :
@@ -1207,30 +1236,8 @@ public theorem srk_sjoinR (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l) 
     srk (sblacken (sjoinR l x r)) ≤ max (srk l) (srk r) + 1 := by
   obtain ⟨hinvc2_j, hcond_j, hinvh_j, hbh_j⟩ :=
     inv_sjoinR l x r hl.1 hr.1 hl.2 hr.2 (le_of_lt hbh)
-  have hsrk_t : srk (sjoinR l x r) =
-      2 * sbh l + (if scol (sjoinR l x r) = .Red then 1 else 0) := by
-    simp only [srk]
-    rw [hbh_j]
-  have hsrk_r : srk r ≤ 2 * sbh l := by
-    have hb2 := (srk_bounds r).2
-    omega
-  have hbl := srk_sblacken (sjoinR l x r) hinvh_j
-  cases hc : scol l with
-  | Red =>
-    have hsrk_l : srk l = 2 * sbh l + 1 := srk_of_scol_red l hc
-    have hcol_j : scol (sjoinR l x r) = .Red := col_sjoinR l x r hbh hc
-    rw [hcol_j] at hsrk_t
-    simp only [eq_self_iff_true, ite_true] at hsrk_t
-    constructor <;> omega
-  | Black =>
-    have hsrk_l : srk l = 2 * sbh l := srk_of_scol_black l hc
-    have hsinvc_j : sinvc (sjoinR l x r) :=
-      hcond_j ⟨by omega, hc⟩
-    have hid : sblacken (sjoinR l x r) = sjoinR l x r := sblacken_id _ hsinvc_j
-    rw [hid]
-    have hif : (if scol (sjoinR l x r) = .Red then (1:ℕ) else 0) ≤ 1 := by
-      split <;> omega
-    constructor <;> omega
+  exact srk_sblacken_join hbh hinvh_j hbh_j (col_sjoinR l x r hbh)
+    (fun hc => hcond_j ⟨by omega, hc⟩)
 
 /-- Rank of `blacken (joinL …)` (AFP `rk_joinL`). -/
 public theorem srk_sjoinL (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l) (hr : srbt r)
@@ -1239,30 +1246,9 @@ public theorem srk_sjoinL (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l) 
     srk (sblacken (sjoinL l x r)) ≤ max (srk l) (srk r) + 1 := by
   obtain ⟨hinvc2_j, hcond_j, hinvh_j, hbh_j⟩ :=
     inv_sjoinL l x r hl.1 hr.1 hl.2 hr.2 (le_of_lt hbh)
-  have hsrk_t : srk (sjoinL l x r) =
-      2 * sbh r + (if scol (sjoinL l x r) = .Red then 1 else 0) := by
-    simp only [srk]
-    rw [hbh_j]
-  have hsrk_l : srk l ≤ 2 * sbh r := by
-    have hb2 := (srk_bounds l).2
-    omega
-  have hbl := srk_sblacken (sjoinL l x r) hinvh_j
-  cases hc : scol r with
-  | Red =>
-    have hsrk_r : srk r = 2 * sbh r + 1 := srk_of_scol_red r hc
-    have hcol_j : scol (sjoinL l x r) = .Red := col_sjoinL l x r hbh hc
-    rw [hcol_j] at hsrk_t
-    simp only [eq_self_iff_true, ite_true] at hsrk_t
-    constructor <;> omega
-  | Black =>
-    have hsrk_r : srk r = 2 * sbh r := srk_of_scol_black r hc
-    have hsinvc_j : sinvc (sjoinL l x r) :=
-      hcond_j ⟨by omega, hc⟩
-    have hid : sblacken (sjoinL l x r) = sjoinL l x r := sblacken_id _ hsinvc_j
-    rw [hid]
-    have hif : (if scol (sjoinL l x r) = .Red then (1:ℕ) else 0) ≤ 1 := by
-      split <;> omega
-    constructor <;> omega
+  rw [max_comm (srk l) (srk r)]
+  exact srk_sblacken_join hbh hinvh_j hbh_j (col_sjoinL l x r hbh)
+    (fun hc => hcond_j ⟨by omega, hc⟩)
 
 /-- Rank of `join` (AFP `rk_join`). -/
 public theorem srk_sjoin (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l) (hr : srbt r) :

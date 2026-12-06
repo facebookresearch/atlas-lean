@@ -41,6 +41,7 @@ public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 public import MathlibExt.Algebra.Polynomial.ReciprocalEvenOddDecomposition
 public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneEvenOdd
 public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneFirstOddExponent
+public import MathlibExt.Algebra.Polynomial.ZeroOneFourthComposition
 public import MathlibExt.Algebra.Polynomial.ZeroOneSquareComposition
 
 set_option autoImplicit false
@@ -80,19 +81,6 @@ theorem_wanted not_irreducible_comp_pow_iff (f : ℤ[X]) (r : ℕ)
     ¬ Irreducible (f.comp (X ^ r)) ↔
       (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ ¬ Irreducible (f.comp (X ^ p))) ∨
         (4 ∣ r ∧ ¬ Irreducible (f.comp (X ^ 4)))
-
-/-- **Reducibility of $f(x^4)$ and $f(x^2)$ for $0,1$-polynomials.** Let
-$f \in \mathbb{Z}[x]$ be irreducible in $\mathbb{Z}[x]$ and of positive degree, with every
-coefficient equal to $0$ or $1$ and with constant term $f(0) = 1$. Then $f(x^4)$ is not
-irreducible in $\mathbb{Z}[x]$ if and only if $f(x^2)$ is not irreducible in $\mathbb{Z}[x]$.
-
-Source: Pradipto Banerjee and Amit Kundu, "On an
-Irreducibility Question Concerning Palindromic
-Non-cyclotomic 0,1-Polynomials", Theorem 1.4. -/
-theorem_wanted not_irreducible_comp_four_iff (f : ℤ[X])
-    (h01 : IsZeroOnePoly f) (hirr : Irreducible f) (hf0 : f.coeff 0 = 1)
-    (hdeg : 0 < f.natDegree) :
-    ¬ Irreducible (f.comp (X ^ 4)) ↔ ¬ Irreducible (f.comp (X ^ 2))
 
 /-- **Lemma 4**: in the setting of Section 3, let
 `f(x^2) = g(x) g(-x)` with
