@@ -1,3 +1,16 @@
 # Directional sparsity in phase field tumor control
 
+- [L2 Class](l2-class.md)
+- [Smooth Domain](smooth-domain.md)
+- [Zero Neumann](zero-neumann.md)
+- [Time H1](time-h1.md)
+- [QGraph](qgraph.md)
+- [L2 Dual](l2-dual.md)
+- [Bounded C3](bounded-c3.md)
+- [Temporal Subgradient](temporal-subgradient.md)
+- [State Equations](state-equations.md)
+- [Obstacle Selection](obstacle-selection.md)
+- [Adjoint Terms](adjoint-terms.md)
+- [Strong L2 Limit](strong-l2-limit.md)
+- [Deep Quench Limit](deep-quench-limit.md)
 - [Directional sparsity in time of optimal therapies for a double-obstacle phase-field tumor model](directional-sparsity-in-time-for-a-double-obstacle-tumor-model.md)
