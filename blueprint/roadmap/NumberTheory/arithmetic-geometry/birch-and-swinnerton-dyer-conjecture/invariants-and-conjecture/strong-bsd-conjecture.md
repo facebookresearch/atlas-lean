@@ -41,5 +41,5 @@ This is an open conjecture. Known supporting results and partial cases include:
 ## Sources
 
 - B. J. Birch and H. P. F. Swinnerton-Dyer, [*Notes on elliptic curves. II*](https://doi.org/10.1515/crll.1965.218.79), J. Reine Angew. Math. 218 (1965), 79–108, §1.
-- Andrew Wiles, [*The Birch and Swinnerton-Dyer Conjecture*](https://www.claymath.org/wp-content/uploads/2022/05/birchswin.pdf), in *The Millennium Prize Problems*, Clay Mathematics Institute / AMS, 2006, pp. 31–44,, introduction, Remark 1 (the refined conjecture).
+- Andrew Wiles, [*The Birch and Swinnerton-Dyer Conjecture*](https://www.claymath.org/wp-content/uploads/2022/05/birchswin.pdf), in *The Millennium Prize Problems*, Clay Mathematics Institute / AMS, 2006, pp. 31–44, introduction, Remark 1 (the refined conjecture).
 - Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Appendix C, Conjecture C.16.5(b), p. 452; for the pairing of the linked height page, Silverman's statement carries an extra factor $2^r$ (see his footnote 1, p. 451).
