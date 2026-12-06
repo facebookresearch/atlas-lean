@@ -33,8 +33,10 @@ namespace HomotopicalAlgebra
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [ModelCategory C]
 
-/-- Apply the one-sided pushout-product law to the chosen initial map into a cofibrant object.
-Pointwise initiality suffices for the right-whiskering comparison. -/
+/-- If the pushout-product of a trivial cofibration with a cofibration is a trivial
+cofibration and `Y ⊗ ⊥_ C` is initial for every `Y`, then `WhiskerRightTrivialCofibrationWeak C`
+holds: right tensoring by any cofibrant object sends trivial cofibrations with cofibrant
+source to weak equivalences. -/
 theorem whiskerRightTrivialCofibrationWeak_of_pushoutProduct
     (hLaw : PushoutProductLe (trivialCofibrations C) (cofibrations C) (trivialCofibrations C))
     (hInit : ∀ Y : C, IsInitial (Y ⊗ ⊥_ C)) : WhiskerRightTrivialCofibrationWeak C := by
