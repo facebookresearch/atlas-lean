@@ -46,14 +46,15 @@ namespace MathlibExt.Probability.MarkedBranching
 
 variable {E Ω : Type*} [mΩ : MeasurableSpace Ω]
 
-/-- Compensate a configuration observable by the action of the **configuration** generator
-along the path, before taking an expectation or projecting onto particle tests. -/
+/-- The compensated observable: `F (X t ω) - ∫_{(0, t]} generator (A s) (b s) (d s) F (X s ω) ds`,
+compensating by the configuration generator along the path. -/
 noncomputable def compensated (X : ℝ → Ω → Config E) (A : ℝ → (E → ℝ) → E → ℝ)
     (b d : ℝ → E → ℝ≥0) (F : Config E → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   F (X t ω) - ∫ s in Ioc 0 t, generator (A s) (b s) (d s) F (X s ω)
 
-/-- Domain and integrability conditions on the original path law for a test `F` on a horizon
-`[0,T]`. Neither field refers to a generation intensity or a projected balance. -/
+/-- The martingale domain of a test `F` on `[0, T]`: the compensated observable stopped at `T` is
+a martingale for `ℱ` under `P`, and `(ω, s) ↦ generator (A s) (b s) (d s) F (X s ω)` is integrable
+for `P ⊗ ds` on `(0, T]`. -/
 structure DynkinTest (P : Measure Ω) (ℱ : Filtration ℝ mΩ) (X : ℝ → Ω → Config E)
     (A : ℝ → (E → ℝ) → E → ℝ) (b d : ℝ → E → ℝ≥0) (T : ℝ) (F : Config E → ℝ) : Prop where
   martingale : Martingale (fun t => compensated X A b d F (min t T)) ℱ P
@@ -125,14 +126,25 @@ theorem DynkinTest.balance {F : Config E → ℝ} (h : DynkinTest P ℱ X A b d 
   rw [integral_sub ht hi, swap] at he'
   exact sub_eq_iff_eq_add.mp he'
 
-/-- The weak first-moment equation on all generation-mark pairs, for an additive test in the
-configuration martingale domain. -/
+/-- **Weak first-moment equation.** For an additive test `f` in the martingale domain
+(`DynkinTest` on `[0, T]`), with `0 ≤ T` and `P` a probability measure,
+`moment P (X T) f = moment P (X 0) f + ∫_{(0, T]} moment P (X s) (drift (A s) (b s) (d s) f) ds`.
+
+Source: Ventre et al., J. Math. Biol. 92(5) (2026), Article 68,
+doi:10.1007/s00285-026-02375-5, §3.1, Proposition 5. -/
 theorem DynkinTest.weak_balance {f : ℕ × E → ℝ} (h : DynkinTest P ℱ X A b d T (sumAtoms f))
     (hT : 0 ≤ T) : moment P (X T) f = moment P (X 0) f +
       ∫ s in Ioc 0 T, moment P (X s) (drift (A s) (b s) (d s) f) := by
   simpa only [moment, generator_sumAtoms] using h.balance hT
 
-/-- Generation zero: only spatial motion and loss, with no spurious incoming term. -/
+/-- **Generation-zero balance.** For `θ` with `atGen 0 θ` in the martingale domain
+(`DynkinTest` on `[0, T]`), with `0 ≤ T` and `P` a probability measure,
+and `A s` sending constants to `0`,
+`moment P (X T) (atGen 0 θ) = moment P (X 0) (atGen 0 θ) +`
+`∫_{(0, T]} moment P (X s) (atGen 0 (A s θ - (b s + d s) θ)) ds`.
+
+Source: Ventre et al., J. Math. Biol. 92(5) (2026), Article 68,
+doi:10.1007/s00285-026-02375-5, §3.1, Proposition 5. -/
 theorem DynkinTest.zero_balance {θ : E → ℝ}
     (h : DynkinTest P ℱ X A b d T (sumAtoms (atGen 0 θ))) (hT : 0 ≤ T)
     (hA : ∀ s, A s (fun _ => 0) = fun _ => 0) :
@@ -141,8 +153,15 @@ theorem DynkinTest.zero_balance {θ : E → ℝ}
   have e (s : ℝ) := funext (drift_zero (A s) (hA s) (b s) (d s) θ)
   simpa only [e] using h.weak_balance hT
 
-/-- Interior generation: the resident test and incoming test are integrated against their
-respective intensities. Slice integrability allows splitting the signed expectation. -/
+/-- **Interior-generation balance.** For `θ` with `atGen (m + 1) θ` in the martingale domain
+(`DynkinTest` on `[0, T]`), with `0 ≤ T` and `P` a probability measure,
+`A s` sending constants to `0`, and both slice integrands integrable for each `s ∈ (0, T]`,
+`moment P (X T) (atGen (m + 1) θ) = moment P (X 0) (atGen (m + 1) θ) +`
+`∫_{(0, T]} (moment P (X s) (atGen (m + 1) (A s θ - (b s + d s) θ)) +`
+`moment P (X s) (atGen m (2 b s θ))) ds`.
+
+Source: Ventre et al., J. Math. Biol. 92(5) (2026), Article 68,
+doi:10.1007/s00285-026-02375-5, §3.1, Proposition 5. -/
 theorem DynkinTest.succ_balance (m : ℕ) {θ : E → ℝ}
     (h : DynkinTest P ℱ X A b d T (sumAtoms (atGen (m + 1) θ))) (hT : 0 ≤ T)
     (hA : ∀ s, A s (fun _ => 0) = fun _ => 0)
@@ -161,8 +180,13 @@ theorem DynkinTest.succ_balance (m : ℕ) {θ : E → ℝ}
   have e := funext (drift_succ (A s) (hA s) (b s) (d s) m θ)
   simp only [moment, e, sumAtoms_add, integral_add (hi s hs).1 (hi s hs).2]
 
-/-- Generation-blind first moment: pairing directly with every atom yields the total equation
-without any summability assumption on a series of signed generation fluxes. -/
+/-- **Generation-blind balance.** For the test `p ↦ θ p.2` in the martingale domain
+(`DynkinTest` on `[0, T]`), with `0 ≤ T` and `P` a probability measure,
+`moment P (X T) θ = moment P (X 0) θ + ∫_{(0, T]} moment P (X s) (A s θ + (b s - d s) θ) ds`,
+with no summability assumption over generations.
+
+Source: Ventre et al., J. Math. Biol. 92(5) (2026), Article 68,
+doi:10.1007/s00285-026-02375-5, §3.1, Proposition 5. -/
 theorem DynkinTest.total_balance {θ : E → ℝ}
     (h : DynkinTest P ℱ X A b d T (sumAtoms (fun p => θ p.2))) (hT : 0 ≤ T) :
     moment P (X T) (fun p => θ p.2) = moment P (X 0) (fun p => θ p.2) + ∫ s in Ioc 0 T,
