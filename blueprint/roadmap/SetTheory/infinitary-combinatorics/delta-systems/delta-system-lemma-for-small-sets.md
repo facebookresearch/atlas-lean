@@ -6,11 +6,13 @@ For $\kappa = \aleph_0$ the hypothesis on $\lambda$ holds for every regular unco
 
 Monk's proof fixes a regular $\mu$ with $\kappa \le \mu < \lambda$ and codes $\lambda$ members of $\mathcal{A}$ as subsets $b_\alpha$ of $\lambda$. On the stationary set of $\alpha < \lambda$ of cofinality $\mu$, the map sending $\alpha$ to an ordinal between $\sup(b_\alpha \cap \alpha)$ and $\alpha$ is regressive, so by Fodor's lemma it is constant on a stationary set; the hypothesis $|[\beta]^{<\kappa}| < \lambda$ then gives $\lambda$ many $\alpha$ with the same $b_\alpha \cap \alpha$, among which a recursion picks the Δ-system.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Δ-system](../is-delta-system.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Stationary sets of ordinals of a fixed cofinality](../clubs-and-stationary-sets-in-well-orders/stationary-sets-of-fixed-cofinality.md)
 - [Fodor's pressing-down lemma](../clubs-and-stationary-sets-in-well-orders/fodor-pressing-down-lemma.md)
