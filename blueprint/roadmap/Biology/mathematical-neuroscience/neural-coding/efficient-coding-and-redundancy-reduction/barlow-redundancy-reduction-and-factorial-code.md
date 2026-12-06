@@ -20,7 +20,7 @@ A neural representation $Y$ is a *factorial code* if $R(Y) = 0$, which by nonneg
 
 ## Depends on
 
-None.
+- [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
 
 ## Proof depends on
 

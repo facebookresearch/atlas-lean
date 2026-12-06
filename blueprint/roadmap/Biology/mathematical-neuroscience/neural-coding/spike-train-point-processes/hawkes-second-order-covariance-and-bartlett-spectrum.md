@@ -1,6 +1,6 @@
 # Bartlett cross-spectral density and asymptotic overdispersion of linear Hawkes spike trains
 
-The second-order spike-train spectrum of a stationary linear Hawkes network has an exact matrix factorization in terms of the Fourier-transformed excitation kernel, proving strictly super-Poissonian asymptotic spike-count variance in univariate self-exciting neurons.
+The second-order spike-train spectrum of a stationary linear Hawkes network has an exact matrix factorization in terms of the Fourier-transformed excitation kernel, proving strictly super-Poissonian asymptotic spike-count variance in univariate self-exciting neurons with branching ratio $\alpha > 0$.
 
 **Theorem.** Let $N$ be a stationary $d$-variate linear Hawkes process with $\rho(G) < 1$, mean rate vector $r = (I_d - G)^{-1}\mu$, and diagonal rate matrix $D = \operatorname{diag}(r_1, \dots, r_d)$. Denote the kernel Fourier transform by
 

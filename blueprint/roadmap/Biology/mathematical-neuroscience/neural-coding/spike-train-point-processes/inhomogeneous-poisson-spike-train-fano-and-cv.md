@@ -24,6 +24,7 @@ Every inhomogeneous Poisson spike train has unit spike-count Fano factor on any 
 
 - [Inhomogeneous Poisson processes by a deterministic time change](../../../../Probability/point-processes/poisson-processes/inhomogeneous-poisson-processes-by-deterministic.md)
 - [Exponential interarrival times of a Poisson process](../../../../Probability/point-processes/poisson-processes/has-law-interarrival.md)
+- [Renewal processes](../../../../Probability/point-processes/renewal-processes/renewal-processes.md)
 
 ## Proof depends on
 
@@ -33,4 +34,4 @@ Every inhomogeneous Poisson spike train has unit spike-count Fano factor on any 
 ## Sources
 
 - P. Dayan and L. F. Abbott, *Theoretical Neuroscience*, MIT Press, 2001, Ch. 1, §1.4. <https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/>
-- W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Ch. 7, §7.3. <https://doi.org/10.1017/CBO9781107447615>
+- W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Ch. 7, §7.2 (item 1) and §7.3. <https://doi.org/10.1017/CBO9781107447615>

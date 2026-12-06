@@ -8,7 +8,7 @@ $$
 Y = K(S + \eta_{\mathrm{in}}) + \eta_{\mathrm{out}},
 $$
 
-where $K \in \mathbb{R}^{m \times d}$ is a linear receptive-field filter matrix and $\eta_{\mathrm{in}} \sim \mathcal{N}(0, \Sigma_{\mathrm{in}})$ ($\Sigma_{\mathrm{in}} \succeq 0$) and $\eta_{\mathrm{out}} \sim \mathcal{N}(0, \Sigma_{\mathrm{out}})$ ($\Sigma_{\mathrm{out}} \succ 0$) are independent of each other and of $S$. Write $\Sigma_Y$ for the total output covariance and $\Sigma_{Y \mid S}$ for the conditional noise covariance:
+where $K \in \mathbb{R}^{m \times d}$ is a linear receptive-field filter matrix and $\eta_{\mathrm{in}} \sim \mathcal{N}(0, \Sigma_{\mathrm{in}})$ ($\Sigma_{\mathrm{in}} \succeq 0$) and $\eta_{\mathrm{out}} \sim \mathcal{N}(0, \Sigma_{\mathrm{out}})$ ($\Sigma_{\mathrm{out}} \succ 0$), with $S$, $\eta_{\mathrm{in}}$ and $\eta_{\mathrm{out}}$ mutually independent. Write $\Sigma_Y$ for the total output covariance and $\Sigma_{Y \mid S}$ for the conditional noise covariance:
 
 $$
 \Sigma_Y = K(\Sigma_S + \Sigma_{\mathrm{in}})K^\top + \Sigma_{\mathrm{out}}, \qquad \Sigma_{Y \mid S} = K\Sigma_{\mathrm{in}}K^\top + \Sigma_{\mathrm{out}}.
