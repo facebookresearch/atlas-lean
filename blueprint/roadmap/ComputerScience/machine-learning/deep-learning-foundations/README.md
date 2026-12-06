@@ -4,9 +4,8 @@ What does a network compute, how is it trained, and what can be done with its le
 
 ## Layers and approximation
 
-Begin with [a feedforward network](../supervised-learning/backpropagation/net.md) and [its forward pass](../supervised-learning/backpropagation/forward.md). ReLU networks illustrate the difference between [interpolating finitely many observations](../supervised-learning/finite-sample-expressivity-of-relu-networks/exists-relu-net-eq.md) and [approximating a continuous function uniformly on a compact set](../../../Analysis/approximation-theory/universal-approximation.md). Neither says which weights training will find. Other ways to organize layers include [residual networks](../supervised-learning/residual-networks-as-discretised-flows/residual-network-flow-error-le.md) and [message-passing graph neural networks](../supervised-learning/message-passing-gnns-and-1-wl-color-refinement.md).
+Begin with [a feedforward network](../supervised-learning/backpropagation/net.md) and [its forward pass](../supervised-learning/backpropagation/forward.md). ReLU networks illustrate the difference between [interpolating finitely many observations](../supervised-learning/finite-sample-expressivity-of-relu-networks/exists-relu-net-eq.md) and [approximating a continuous function uniformly on a compact set](../../../Analysis/approximation-theory/universal-approximation.md). Neither says which weights training will find. Hidden layers apply a scalar activation through [the coordinatewise map](../generalization-bounds-and-concentration/rademacher-complexity/coord-map.md). Other ways to organize layers include [residual networks](../supervised-learning/residual-networks-as-discretised-flows/residual-network-flow-error-le.md) and [message-passing graph neural networks](../supervised-learning/message-passing-gnns-and-1-wl-color-refinement.md).
 
-- [Coordinatewise activation](coordinatewise-activation.md)
 - [Multilayer perceptron (MLP)](multilayer-perceptron.md)
 - [Multichannel convolutional layer](multichannel-convolutional-layer.md)
 

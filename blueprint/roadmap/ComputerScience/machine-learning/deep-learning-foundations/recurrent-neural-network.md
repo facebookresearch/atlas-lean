@@ -8,7 +8,7 @@ Here $W_x$ is $m\times d$, $W_h$ is $m\times m$, and the readout maps the hidden
 
 ## Depends on
 
-- [Coordinatewise activation](coordinatewise-activation.md)
+- [Coordinatewise map](../generalization-bounds-and-concentration/rademacher-complexity/coord-map.md), with every $\varphi_i$ the same activation
 
 ## Background
 

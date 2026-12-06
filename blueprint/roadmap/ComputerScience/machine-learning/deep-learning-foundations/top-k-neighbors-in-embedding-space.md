@@ -10,4 +10,4 @@ For nonzero embeddings normalized to unit length, $\|u-v\|_2^2=2-2u^\top v$, so 
 
 ## Sources
 
-- Johnson, Douze and Jégou, [*Billion-scale similarity search with GPUs*](https://arxiv.org/abs/1702.08734), §2, “Problem statement” and “Exact search”; the index tie-break fixes a choice among equal scores.
+- Johnson, Douze and Jégou, [*Billion-scale similarity search with GPUs*](https://arxiv.org/abs/1702.08734), §2, “Problem statement” and “Exact search” (locators from the arXiv copy read); journal version in IEEE Transactions on Big Data 7(3):535–547 (2021), [doi:10.1109/TBDATA.2019.2921572](https://doi.org/10.1109/TBDATA.2019.2921572); the index tie-break fixes a choice among equal scores.

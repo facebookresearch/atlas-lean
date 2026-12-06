@@ -15,4 +15,4 @@ On level zero use a search width $e_f\ge k$ rather than one. Keep a queue of dis
 
 ## Sources
 
-- Malkov and Yashunin, [*Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs*](https://arxiv.org/abs/1603.09320), algorithms 2 and 5 (search on one layer and $k$-NN query).
+- Malkov and Yashunin, [*Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs*](https://arxiv.org/abs/1603.09320), algorithms 2 and 5 (search on one layer and $k$-NN query; locators from the arXiv copy read); journal version in IEEE Transactions on Pattern Analysis and Machine Intelligence 42(4):824–836 (2020), [doi:10.1109/TPAMI.2018.2889473](https://doi.org/10.1109/TPAMI.2018.2889473).

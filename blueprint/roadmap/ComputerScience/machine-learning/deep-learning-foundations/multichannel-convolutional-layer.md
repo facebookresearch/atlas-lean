@@ -8,7 +8,7 @@ The same $kCF$ kernel coefficients serve every position: locality restricts the 
 
 ## Depends on
 
-- [Coordinatewise activation](coordinatewise-activation.md)
+- [Coordinatewise map](../generalization-bounds-and-concentration/rademacher-complexity/coord-map.md), with every $\varphi_i$ the same activation
 
 ## Sources
 

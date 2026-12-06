@@ -9,7 +9,7 @@ All gates have the state dimension. In this bias-free convention, $z$ weights th
 ## Depends on
 
 - [Recurrent neural network (RNN)](recurrent-neural-network.md)
-- [Coordinatewise activation](coordinatewise-activation.md)
+- [Coordinatewise map](../generalization-bounds-and-concentration/rademacher-complexity/coord-map.md), with every $\varphi_i$ the same activation
 
 ## Sources
 
