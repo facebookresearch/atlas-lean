@@ -10,15 +10,17 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Logic.PositiveRelevant.Correspondence
 public import MathlibExt.Logic.PositiveRelevant.Separation
+public import MathlibExt.Logic.PositiveRelevantBasicComplete
 
 /-!
 # Completeness for positive relevant logics
 
-These are the canonical-model results reported in S. B. Knudstorp,
+This module states canonical-model results reported in S. B. Knudstorp,
 *Undecidability in relevant logic*, [§2.2](https://arxiv.org/abs/2605.29880v2). The soundness
 inclusions go in the opposite direction and do not imply these claims. The strict inclusions
 `C⁺ ⊊ T⁺ ⊊ E⁺ ⊊ R⁺` stated in the same section are `properExtensions`, in
-`MathlibExt.Logic.PositiveRelevant.Separation`.
+`MathlibExt.Logic.PositiveRelevant.Separation`. `basic_complete` is proved in
+`MathlibExt.Logic.PositiveRelevantBasicComplete`.
 -/
 
 public section
@@ -31,10 +33,5 @@ soundness-and-completeness statement. No completeness assertion is made here for
 right-normal subclass used to prove positive E⁺ soundness. -/
 public theorem_wanted complete_of_ne_e (L : System) (hne : L ≠ .e) :
     classLogic.{0} (fun F => F.ForSystem L) ⊆ L.logic
-
-/-- For B⁺, validity on *all* Routley–Meyer frames implies derivability from the basic
-schemes and rules. No TWJ⁺ relational laws are assumed. -/
-public theorem_wanted basic_complete :
-    classLogic.{0} (fun _ => True) ⊆ {a | BasicDerives a}
 
 end MathlibExt.Logic.PositiveRelevant
