@@ -97,7 +97,8 @@ open MvPolynomial
 theorem exists_vanishing (S : Finset E3) (d : ℕ) (h : S.card < (d + 1) ^ 3) :
     ∃ P : MvPolynomial (Fin 3) ℝ, P ≠ 0 ∧ P.totalDegree ≤ 3 * d ∧ ∀ x ∈ S, ev x P = 0 := by
   classical
-  let e : (Fin 3 → Fin (d + 1)) → Fin 3 →₀ ℕ := fun m => Finsupp.equivFunOnFinite.symm (fun i => (m i : ℕ))
+  let e : (Fin 3 → Fin (d + 1)) → Fin 3 →₀ ℕ :=
+    fun m => Finsupp.equivFunOnFinite.symm (fun i => (m i : ℕ))
   have he : Function.Injective e := by
     intro a b hab
     funext i
@@ -108,15 +109,18 @@ theorem exists_vanishing (S : Finset E3) (d : ℕ) (h : S.card < (d + 1) ^ 3) :
       map_add' := by intro a b; funext x; simp [add_mul, Finset.sum_add_distrib]
       map_smul' := by intro r a; funext x; simp [Finset.mul_sum, mul_assoc] }
   have hlt : Module.finrank ℝ (S → ℝ) < Module.finrank ℝ ((Fin 3 → Fin (d + 1)) → ℝ) := by
-    simp [Module.finrank_fintype_fun_eq_card]
+    simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_coe, Fintype.card_pi,
+      Fintype.card_fin, Finset.prod_const, Finset.card_univ]
     exact h
-  obtain ⟨c, hc, hc0⟩ := (Submodule.exists_mem_ne_zero_of_ne_bot (LinearMap.ker_ne_bot_of_finrank_lt (f := T) hlt))
+  obtain ⟨c, hc, hc0⟩ :=
+    (Submodule.exists_mem_ne_zero_of_ne_bot (LinearMap.ker_ne_bot_of_finrank_lt (f := T) hlt))
   refine ⟨∑ m, monomial (e m) (c m), ?_, ?_, ?_⟩
   · intro hP
     apply hc0
     funext m
     have := congrArg (fun P : MvPolynomial (Fin 3) ℝ => P.coeff (e m)) hP
-    simp only [coeff_sum, coeff_monomial, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at this
+    simp only [coeff_sum, coeff_monomial, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero,
+      Pi.zero_apply] at this
     rw [Finset.sum_eq_single m] at this
     · simpa using this
     · intro b _ hb; simp [he.eq_iff, hb]
@@ -161,7 +165,7 @@ theorem totalDegree_pderiv_lt {P : MvPolynomial (Fin 3) ℝ} (i : Fin 3) (h : pd
     refine Finset.sup_le ?_
     intro m' hm'
     have := key m' hm'
-    show (m'.sum fun _ e => e) ≤ P.totalDegree - 1
+    change (m'.sum fun _ e => e) ≤ P.totalDegree - 1
     omega
   have h3 := key m hm
   omega
@@ -228,7 +232,8 @@ theorem natDegree_lineRestrict_le (P : MvPolynomial (Fin 3) ℝ) (a v : Fin 3 �
   refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
   have hlin : ∀ i, (Polynomial.C (a i) + Polynomial.C (v i) * Polynomial.X).natDegree ≤ 1 := by
     intro i; rw [add_comm]; exact Polynomial.natDegree_linear_le
-  have hprod : (m.prod fun i k => (Polynomial.C (a i) + Polynomial.C (v i) * Polynomial.X) ^ k).natDegree
+  have hprod : (m.prod fun i k =>
+      (Polynomial.C (a i) + Polynomial.C (v i) * Polynomial.X) ^ k).natDegree
       ≤ m.sum fun _ k => k := by
     unfold Finsupp.prod Finsupp.sum
     refine (Polynomial.natDegree_prod_le _ _).trans ?_
@@ -253,7 +258,8 @@ theorem deriv_lineRestrict (P : MvPolynomial (Fin 3) ℝ) (a v : Fin 3 → ℝ) 
     have hD : Polynomial.derivative (Polynomial.C (a j) + Polynomial.C (v j) * Polynomial.X) =
         Polynomial.C (v j) := by simp
     have e2 : ∀ i, MvPolynomial.eval a (pderiv i (p * X j)) =
-        MvPolynomial.eval a (pderiv i p) * a j + MvPolynomial.eval a p * (if i = j then 1 else 0) := by
+        MvPolynomial.eval a (pderiv i p) * a j +
+          MvPolynomial.eval a p * (if i = j then 1 else 0) := by
       intro i
       rcases eq_or_ne i j with rfl | hij
       · simp [Derivation.leibniz, pderiv_X]; ring
@@ -270,7 +276,8 @@ theorem deriv_lineRestrict (P : MvPolynomial (Fin 3) ℝ) (a v : Fin 3 → ℝ) 
       · simp
     rw [e1, Polynomial.derivative_mul, hD, Polynomial.eval_add, Polynomial.eval_mul,
       Polynomial.eval_mul, hp, e0]
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, mul_zero, add_zero]
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
+      mul_zero, add_zero]
     simp only [e2, mul_add, Finset.sum_add_distrib]
     rw [h1, h2]
 
@@ -278,13 +285,13 @@ end Core1
 
 section Core2
 open MvPolynomial
-open scoped Classical
 theorem isJoint_mono {L L' : Finset (AffineSubspace ℝ E3)} (h : L' ⊆ L) {x : E3}
     (hx : IsJoint L' x) : IsJoint L x := by
   obtain ⟨l₁, h1, l₂, h2, l₃, h3, a, b, c, e⟩ := hx
   exact ⟨l₁, h h1, l₂, h h2, l₃, h h3, a, b, c, e⟩
 
-theorem isJoint_erase {L : Finset (AffineSubspace ℝ E3)} {l : AffineSubspace ℝ E3} {x : E3}
+theorem isJoint_erase [DecidableEq (AffineSubspace ℝ E3)]
+    {L : Finset (AffineSubspace ℝ E3)} {l : AffineSubspace ℝ E3} {x : E3}
     (hx : IsJoint L x) (hxl : x ∉ l) : IsJoint (L.erase l) x := by
   classical
   obtain ⟨l₁, h1, l₂, h2, l₃, h3, a, b, c, e⟩ := hx
@@ -299,11 +306,13 @@ theorem not_isJoint_empty (x : E3) : ¬ IsJoint (∅ : Finset (AffineSubspace �
 
 /-- the key step: some line through some joint carries at most `3d` joints -/
 theorem exists_line_few_joints (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l ∈ L, IsLine l)
-    (Jf : Finset E3) (hJ : ∀ x, x ∈ Jf ↔ IsJoint L x) (hne : Jf.Nonempty) (d : ℕ)
+    (Jf : Finset E3) [∀ l : AffineSubspace ℝ E3, DecidablePred (· ∈ l)]
+    (hJ : ∀ x, x ∈ Jf ↔ IsJoint L x) (hne : Jf.Nonempty) (d : ℕ)
     (hd : Jf.card < (d + 1) ^ 3) :
     ∃ l ∈ L, (Jf.filter (· ∈ l)).card ≤ 3 * d := by
   classical
-  have hS : ∃ n, ∃ P : MvPolynomial (Fin 3) ℝ, P ≠ 0 ∧ (∀ x ∈ Jf, ev x P = 0) ∧ P.totalDegree = n := by
+  have hS : ∃ n, ∃ P : MvPolynomial (Fin 3) ℝ,
+      P ≠ 0 ∧ (∀ x ∈ Jf, ev x P = 0) ∧ P.totalDegree = n := by
     obtain ⟨P, h0, _, hv⟩ := exists_vanishing Jf d hd
     exact ⟨_, P, h0, hv, rfl⟩
   obtain ⟨P, hP0, hPv, hPdeg⟩ := Nat.find_spec hS
@@ -321,7 +330,7 @@ theorem exists_line_few_joints (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l 
     obtain ⟨x, hx⟩ := hne
     have h1 := hPv x hx
     rw [ev, h0] at h1
-    simp at h1
+    simp only [eval_C] at h1
     apply hP0
     rw [h0, h1]; simp
   have hlt := totalDegree_pderiv_lt i hi
@@ -351,7 +360,8 @@ theorem exists_line_few_joints (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l 
     rw [hsup] at hle
     have hmem : EuclideanSpace.single i (1 : ℝ) ∈ LinearMap.ker D := hle Submodule.mem_top
     rw [LinearMap.mem_ker, hD] at hmem
-    simp [PiLp.single_apply] at hmem
+    simp only [PiLp.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+      Finset.mem_univ, ↓reduceIte] at hmem
     exact hx hmem
   obtain ⟨l, hl, hxl, w, hw, hDw⟩ := hex
   refine ⟨l, hl, ?_⟩
@@ -401,7 +411,8 @@ theorem exists_line_few_joints (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l 
 
 /-- induction over sub-families -/
 theorem joints_card_le (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l ∈ L, IsLine l) (d : ℕ)
-    (hfin : ({x | IsJoint L x} : Set E3).Finite) (hd : ({x | IsJoint L x} : Set E3).ncard < (d + 1) ^ 3) :
+    (hfin : ({x | IsJoint L x} : Set E3).Finite)
+    (hd : ({x | IsJoint L x} : Set E3).ncard < (d + 1) ^ 3) :
     ∀ n : ℕ, ∀ L' ⊆ L, L'.card = n → ({x | IsJoint L' x} : Set E3).ncard ≤ 3 * d * n := by
   classical
   intro n
@@ -415,7 +426,8 @@ theorem joints_card_le (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l ∈ L, I
     simp [this]
   | succ n ih =>
     intro L' hsub hcard
-    have hfin' : ({x | IsJoint L' x} : Set E3).Finite := hfin.subset (fun x hx => isJoint_mono hsub hx)
+    have hfin' : ({x | IsJoint L' x} : Set E3).Finite :=
+      hfin.subset (fun x hx => isJoint_mono hsub hx)
     have hle : ({x | IsJoint L' x} : Set E3).ncard ≤ ({x | IsJoint L x} : Set E3).ncard :=
       Set.ncard_le_ncard (fun x hx => isJoint_mono hsub hx) hfin
     by_cases hemp : ({x | IsJoint L' x} : Set E3) = ∅
@@ -433,7 +445,8 @@ theorem joints_card_le (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l ∈ L, I
       have hfin2 : ({x | IsJoint (L'.erase l) x} : Set E3).Finite :=
         hfin.subset (fun x hx => isJoint_mono hsub2 hx)
       have hcov : ({x | IsJoint L' x} : Set E3) ⊆
-          {x | IsJoint (L'.erase l) x} ∪ ((hfin'.toFinset.filter (· ∈ l) : Finset E3) : Set E3) := by
+          {x | IsJoint (L'.erase l) x} ∪
+            ((hfin'.toFinset.filter (· ∈ l) : Finset E3) : Set E3) := by
         intro x hx
         by_cases hxl : x ∈ l
         · right
@@ -457,7 +470,9 @@ theorem joints_upper :
   refine ⟨6, fun L hL => ?_⟩
   by_cases hfin : ({x | IsJoint L x} : Set E3).Finite
   swap
-  · rw [Set.Infinite.ncard hfin]; simp; positivity
+  · rw [Set.Infinite.ncard hfin]
+    simp only [CharP.cast_eq_zero, Nat.ofNat_pos, mul_nonneg_iff_of_pos_left]
+    positivity
   set N := ({x | IsJoint L x} : Set E3).ncard with hN
   have hex : ∃ d : ℕ, N < (d + 1) ^ 3 := ⟨N, by
     have : N + 1 ≤ (N + 1) ^ 3 := Nat.le_self_pow (by norm_num) _
@@ -495,7 +510,6 @@ theorem joints_upper :
 end Core2
 
 section GridSec
-open scoped Classical
 namespace Grid
 
 /-- unit vector -/
@@ -565,22 +579,27 @@ theorem lineOf_injective {i i' : Fin 3} {a b a' b' : ℕ}
     exact AffineSubspace.self_mem_mk' _ _
   rw [mem_lineOf] at hp
   refine ⟨rfl, ?_⟩
-  fin_cases i <;> simp [pt] at hp ⊢
-  · have h1 := hp 1 (by decide)
+  fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue, ne_eq, pt] at hp ⊢
+    have h1 := hp 1 (by decide)
     have h2 := hp 2 (by decide)
-    simp at h1 h2
+    simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero, Nat.cast_inj,
+      Matrix.cons_val] at h1 h2
     exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
-  · have h1 := hp 0 (by decide)
+  · simp only [Fin.mk_one, Fin.isValue, ne_eq, pt] at hp ⊢
+    have h1 := hp 0 (by decide)
     have h2 := hp 2 (by decide)
-    simp at h1 h2
+    simp only [Fin.isValue, Matrix.cons_val_zero, Nat.cast_inj, Matrix.cons_val] at h1 h2
     exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
-  · have h1 := hp 0 (by decide)
+  · simp only [Fin.reduceFinMk, ne_eq, Fin.isValue, pt] at hp ⊢
+    have h1 := hp 0 (by decide)
     have h2 := hp 1 (by decide)
-    simp at h1 h2
+    simp only [Fin.isValue, Matrix.cons_val_zero, Nat.cast_inj, Matrix.cons_val_one] at h1 h2
     exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
 
 theorem sup_top :
-    Submodule.span ℝ {e 0} ⊔ Submodule.span ℝ {e 1} ⊔ Submodule.span ℝ {e 2} = (⊤ : Submodule ℝ E3) := by
+    Submodule.span ℝ {e 0} ⊔ Submodule.span ℝ {e 1} ⊔ Submodule.span ℝ {e 2} =
+      (⊤ : Submodule ℝ E3) := by
   rw [eq_top_iff]
   intro v _
   have hv : v = (v 0) • e 0 + (v 1) • e 1 + (v 2) • e 2 := by
@@ -594,9 +613,11 @@ theorem sup_top :
       (Submodule.smul_mem _ _ (Submodule.subset_span rfl)))
   · exact Submodule.mem_sup_right (Submodule.smul_mem _ _ (Submodule.subset_span rfl))
 
-/-- If the three directions span everything, for every coordinate `j` one of the indices differs from `j`. -/
+/-- If the three directions span everything, for every coordinate `j` one of the indices differs
+from `j`. -/
 theorem exists_ne (i₁ i₂ i₃ : Fin 3)
-    (h : Submodule.span ℝ {e i₁} ⊔ Submodule.span ℝ {e i₂} ⊔ Submodule.span ℝ {e i₃} = (⊤ : Submodule ℝ E3))
+    (h : Submodule.span ℝ {e i₁} ⊔ Submodule.span ℝ {e i₂} ⊔ Submodule.span ℝ {e i₃} =
+      (⊤ : Submodule ℝ E3))
     (j : Fin 3) : i₁ ≠ j ∨ i₂ ≠ j ∨ i₃ ≠ j := by
   by_contra hc
   simp only [not_or, not_not] at hc
@@ -622,14 +643,16 @@ theorem gpt_injective (k : ℕ) : Function.Injective (gpt (k := k)) := by
   intro g g' h
   funext j
   have := congrArg (fun v : E3 => v j) h
-  simp [gpt] at this
+  simp only [gpt, Nat.cast_inj] at this
   exact Fin.ext (by exact_mod_cast this)
 
 noncomputable def Lset (k : ℕ) : Finset (AffineSubspace ℝ E3) :=
+  haveI := Classical.decEq (AffineSubspace ℝ E3)
   (Finset.univ : Finset (Fin 3 × Fin k × Fin k)).image
     (fun t => lineOf t.1 (t.2.1 : ℕ) (t.2.2 : ℕ))
 
 theorem card_Lset (k : ℕ) : (Lset k).card = 3 * k ^ 2 := by
+  classical
   unfold Lset
   rw [Finset.card_image_of_injective]
   · simp [pow_two]
@@ -638,7 +661,9 @@ theorem card_Lset (k : ℕ) : (Lset k).card = 3 * k ^ 2 := by
     ext <;> simp_all [Fin.ext_iff]
 
 theorem gpt_joint (k : ℕ) (g : Fin 3 → Fin k) : IsJoint (Lset k) (gpt g) := by
-  refine ⟨lineOf 0 (g 1) (g 2), ?_, lineOf 1 (g 0) (g 2), ?_, lineOf 2 (g 0) (g 1), ?_, ?_, ?_, ?_, ?_⟩
+  classical
+  refine ⟨lineOf 0 (g 1) (g 2), ?_, lineOf 1 (g 0) (g 2), ?_, lineOf 2 (g 0) (g 1), ?_, ?_, ?_,
+    ?_, ?_⟩
   · exact Finset.mem_image.2 ⟨(0, g 1, g 2), Finset.mem_univ _, rfl⟩
   · exact Finset.mem_image.2 ⟨(1, g 0, g 2), Finset.mem_univ _, rfl⟩
   · exact Finset.mem_image.2 ⟨(2, g 0, g 1), Finset.mem_univ _, rfl⟩
@@ -649,6 +674,7 @@ theorem gpt_joint (k : ℕ) (g : Fin 3 → Fin k) : IsJoint (Lset k) (gpt g) := 
     exact sup_top
 
 theorem joint_finite (k : ℕ) : {x | IsJoint (Lset k) x}.Finite := by
+  classical
   apply Set.Finite.subset (Set.finite_range (gpt (k := k)))
   intro x hx
   obtain ⟨l₁, h₁, l₂, h₂, l₃, h₃, hx₁, hx₂, hx₃, hd⟩ := hx
@@ -689,6 +715,7 @@ end Grid
 theorem grid_construction (k : ℕ) :
     ∃ L : Finset (AffineSubspace ℝ E3), (∀ l ∈ L, IsLine l) ∧ L.card = 3 * k ^ 2 ∧
       k ^ 3 ≤ ({x | IsJoint L x} : Set E3).ncard := by
+  classical
   refine ⟨Grid.Lset k, ?_, Grid.card_Lset k, ?_⟩
   · intro l hl
     obtain ⟨t, -, rfl⟩ := Finset.mem_image.1 hl
