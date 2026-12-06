@@ -149692,6 +149692,7 @@
 "RightFolner.boundaryRatio_eq_two_mul": "73d7479ca796ab80",
 "RightFolner.card_translate": "78f3dfcde44f65ab",
 "RightFolner.isRightFolnerSequence_iff_sdiff": "104f69360d6216e9",
+"RightFolner.isRightFolnerSequence_iff_symmDiff": "8f8612010de92ed3",
 "RightFolner.isRightFolnerSequence_univ": "f50eade588ea2c8f",
 "RightFolner.translate": "40ba2a5001f7fc61",
 "RightLieModuleCat": "e1c9491c02b0af46",
