@@ -22838,6 +22838,7 @@
   "WantedExt/Biology/Epidemiology/HouseholdReproductionNumberWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Household reproduction number and threshold"},
   "WantedExt/Biology/Epidemiology/ICUConstrainedSIRWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "SIR epidemic control under an ICU constraint"},
   "WantedExt/Biology/Epidemiology/LogisticDelayEpidemicWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
+  "WantedExt/Biology/Epidemiology/LogisticSIRThresholdBelyakovWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIR model with logistic susceptibles and constant vaccination", "folder": "sir-model-with-logistic-susceptibles-and-constant-vaccination"},
   "WantedExt/Biology/Epidemiology/MemoryDrivenSVQIWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral quarantine and vaccination with distributed delay", "folder": "behavioral-quarantine-and-vaccination-with-distributed-delay"},
   "WantedExt/Biology/Epidemiology/MultigroupSIRGlobalStabilityWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global stability of multigroup SIR epidemics"},
   "WantedExt/Biology/Epidemiology/MultigroupSISThresholdWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Multigroup SIS epidemic threshold"},
