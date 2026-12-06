@@ -26458,6 +26458,7 @@
   "WantedExt/TheoryOfComputation/VanBenthemCharacterisationWanted": {"to": "Logic/modal-logic", "title": "Bisimulation"},
   "WantedExt/TheoryOfComputation/WLIdentificationEXPTIMEWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Weisfeiler–Leman complexity"},
   "WantedExt/TheoryOfComputation/WS1SDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of WS1S"},
+  "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "WantedExt/TheoryOfComputation/ZielonkaSolverWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
   "WantedExt/Topology/AnnulusShared": {"to": "Topology/manifolds-geometric-topology", "title": "Annulus theorem"},
   "WantedExt/Topology/AnnulusTheoremDimFourWanted": {"to": "Topology/manifolds-geometric-topology", "title": "Annulus theorem"},
