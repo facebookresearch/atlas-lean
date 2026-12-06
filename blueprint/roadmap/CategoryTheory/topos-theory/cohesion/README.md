@@ -9,3 +9,7 @@ The underlying adjunction calculus belongs in
 [well-adapted models](../../../Geometry/synthetic-differential-geometry/well-adapted-models/README.md).
 
 ## Topics
+
+- [Categories of cohesion](categories-of-cohesion/README.md)
+- [Punctual local connectedness](punctual-local-connectedness/README.md)
+- [Examples of cohesive toposes](examples-of-cohesive-toposes/README.md)

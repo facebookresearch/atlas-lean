@@ -5,6 +5,8 @@ Monoidal categories equip a category with a tensor product and unit object, with
 - [Ring object in a cartesian monoidal category](ring-object.md)
 - [Commutative ring object in a cartesian monoidal category](commutative-ring-object.md)
 - [Monoidal closed category](monoidal-closed-category.md)
+- [Cartesian closed functors](cartesian-closed-functors/README.md)
+- [Exponential ideals](exponential-ideals/README.md)
 
 - [Balanced extension of scalars](balanced-extension-of-scalars/README.md)
 - [Closed monoidal categories and internal homs](closed-monoidal-categories-and-internal-homs/README.md)
