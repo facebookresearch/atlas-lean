@@ -37,9 +37,10 @@ into the four leaf compartments (Section 2); the infected compartments for `R₀
 `δκ + (1 - δ) > 0` tacit in the source's `β₀*`. That the Jacobian at `(E⁰, β₀*)`
 has a simple zero eigenvalue with all other eigenvalues of negative real part is
 stated as hypotheses; the source derives it from the characteristic polynomial
-(3.14). The right zero-eigenvector `w` is taken nonnegative in `E`, `I`, `A`, `S`, as
-Castillo-Chavez–Song Theorem 4.1 requires; `F` and `V` are the Jacobians at `E⁰` of the
-new-infection and transition terms on `(E, I, A)`, read off the vector field. "Endemic" means all six components nonnegative and the infection and spore
+(3.14). The right zero-eigenvector `w` is taken nonnegative in `E`, `I`, `A`,
+`S`, as Castillo-Chavez–Song Theorem 4.1 requires; `F` and `V` are the Jacobians at
+`E⁰` of the new-infection and transition terms on `(E, I, A)`, read off the vector
+field. "Endemic" means all six components nonnegative and the infection and spore
 components `E`, `I`, `A`, `S` strictly positive, in the sense of Castillo-Chavez–Song
 Theorem 4.1 and its Remark 1 (positive in the infected coordinates, nonnegative in
 the others): at the boundary values `κ = 0` every equilibrium has `H = 0` and at
