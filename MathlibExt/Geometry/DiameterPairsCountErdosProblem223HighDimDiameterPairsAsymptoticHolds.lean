@@ -190,7 +190,7 @@ private lemma graph_pair_count {d n : ℕ} (A : Finset (EuclideanSpace ℝ (Fin 
     refine ⟨(i, j), ?_, rfl⟩
     simpa using (hG _ _).mpr hd
 
-open Filter MathlibExt.Combinatorics.SimpleGraph.ErdosStoneEdges in
+open MathlibExt.Combinatorics.SimpleGraph.ErdosStoneEdges in
 private theorem upper_bound (d : ℕ) (hd : 4 ≤ d) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∀ A : Finset (EuclideanSpace ℝ (Fin d)), A.card = n →
       ((A.offDiag.filter (fun p => dist p.1 p.2 = 1)).card : ℝ) ≤
@@ -333,7 +333,6 @@ private lemma residue_degree_bound (n p : ℕ) (hp : 0 < p) (G : SimpleGraph (Fi
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hG i j (fun he => h he.symm)⟩
   simp only [Finset.card_univ, Fintype.card_fin] at hcard
   omega
-open Filter in
 private theorem lower_bound (d : ℕ) (hd : 4 ≤ d) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∃ A : Finset (EuclideanSpace ℝ (Fin d)), A.card = n ∧
       Metric.diam (A : Set (EuclideanSpace ℝ (Fin d))) = 1 ∧
@@ -431,19 +430,24 @@ private theorem lower_bound (d : ℕ) (hd : 4 ≤ d) (ε : ℝ) (hε : 0 < ε) :
   have hid : n * ((n : ℝ) / p) = (1 / (p : ℝ)) * n ^ 2 := by ring
   nlinarith
 
-/--
-Resolved true: Erdős proved that for `d ≥ 4` the maximum is `((p - 1) / (2p) + o(1)) n²` with `p =
-⌊d / 2⌋` (Swanepoel, §1.2), and Swanepoel determined it exactly for large `n`. Source: T. F. Bloom,
-Erdős Problems, Problem #223, https://www.erdosproblems.com/223 (status SOLVED); resolution: H. Hopf
-and E. Pannwitz (1934) (d = 2); B. Grünbaum (1956), A. Heppes (1956) and S. Straszewicz (1957) (d =
-3); P. Erdős, On sets of distances of n points in Euclidean space, Magyar Tud. Akad. Mat. Kutató
-Int. Közl. 5 (1960), 165-169 (d ≥ 4); K. J. Swanepoel, Unit distances and diameters in Euclidean
-spaces, Discrete Comput. Geom. 41 (2009), 1-27, Swanepoel §1.2: M_2(n) = n for n ≥ 3, M_3(n) = 2n -
-2 for n ≥ 4 (Grünbaum, Heppes, Straszewicz), M_d(n) = ((p - 1)/(2p)) n² + o(n²) for d ≥ 4 (Erdős),
-with M_d(n) the largest number of diameters of n points in ℝ^d; erdosproblems.com/223: f_2(n) = n
-(Hopf-Pannwitz), f_3(n) = 2n - 2, f_d(n) = ((p - 1)/(2p) + o(1)) n² for d ≥ 4, exact for large n
-(Swanepoel), https://doi.org/10.1007/s00454-008-9082-x.
--/
+/-- **Erdős problem 223 in dimension $d \ge 4$.** This result proves the proposition stated as
+[Erdős problem 223 in dimension $d \ge 4$: asymptotic count](high-dim-diameter-pairs-asymptotic.md).
+Precisely, for every $d \ge 4$, with $p = \lfloor d/2 \rfloor$, and every $\varepsilon > 0$, there
+is $N$ such that for every $n \ge N$:
+
+- every set $A \subset \mathbb{R}^d$ of exactly $n$ points with diameter $1$ has at most
+  $\left(\frac{p - 1}{2p} + \varepsilon\right) n^2$ unordered pairs of points at distance $1$; and
+- some set $A \subset \mathbb{R}^d$ of exactly $n$ points with diameter $1$ has at least
+  $\left(\frac{p - 1}{2p} - \varepsilon\right) n^2$ such pairs.
+
+That is, the largest number of pairs at distance $1$ among $n$ points of diameter $1$ in
+$\mathbb{R}^d$ is $\left(\frac{p-1}{2p} + o(1)\right) n^2$ as $n \to \infty$.
+
+Sources:
+- T. F. Bloom, Erdős Problems, Problem #223. https://www.erdosproblems.com/223
+- K. J. Swanepoel, Unit distances and diameters in Euclidean spaces, Discrete Comput. Geom. 41 (2009), 1–27, §1.2. https://doi.org/10.1007/s00454-008-9082-x
+- P. Erdős, On sets of distances of $n$ points in Euclidean space, Magyar Tud. Akad. Mat. Kutató
+  Int. Közl. 5 (1960), 165–169. -/
 public theorem highDimDiameterPairsAsymptotic_holds : highDimDiameterPairsAsymptotic := by
   intro d hd ε hε
   filter_upwards [upper_bound d hd ε hε, lower_bound d hd ε hε] with n hu hl
