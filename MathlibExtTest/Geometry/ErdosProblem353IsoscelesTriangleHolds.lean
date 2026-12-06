@@ -17,9 +17,9 @@ The area-one existence theorem gives an isosceles triangle whose vertices all ha
 larger than 100. Cyclically relabeling its vertices makes the two equal sides consecutive.
 
 Sources:
-- T. F. Bloom, Erdős Problems, Problem #353. https://www.erdosproblems.com/353
 - J. Koizumi, Isosceles trapezoids of unit area with vertices in sets of infinite planar measure,
-  Proc. Amer. Math. Soc. 153 (2025), 4753–4758. https://arxiv.org/abs/2501.01914
+  Proc. Amer. Math. Soc. 153 (2025), 4753–4758, Theorem 1. https://arxiv.org/abs/2501.01914
+- T. F. Bloom, Erdős Problems, Problem #353. https://www.erdosproblems.com/353
 -/
 
 open EuclideanGeometry MeasureTheory Metric

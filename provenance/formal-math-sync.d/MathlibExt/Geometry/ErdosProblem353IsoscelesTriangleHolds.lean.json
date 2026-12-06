@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Geometry/ErdosProblem353IsoscelesTriangleHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9105267853dbccf88a69149b8fe7ea7176795c9a8f908ca3b7d226a46eb2e2b1", "rationale": "Moved `isoscelesTriangle` from WantedExt/Geometry/ErdosProblem353Wanted.lean when `isoscelesTriangle_holds` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/Geometry/ErdosProblem353IsoscelesTriangleHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a1f4a5d51d7dec269e3161fb9287613452253f0f6bb79b16399c8eace18dada4", "rationale": "Moved `isoscelesTriangle` from WantedExt/Geometry/ErdosProblem353Wanted.lean when `isoscelesTriangle_holds` was proved, preserving their names, definitions and statements. Also: credit the Formal Conjectures source of the adapted definition and statement, and list Koizumi's paper first with its theorem number."}
   ]
 }
