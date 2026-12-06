@@ -1,6 +1,6 @@
 # Sign shifts used by the pairing adjunctions
 
-For quadratic Q on stable C define Q[σ](x)=ΩQ(Ωx) and Q[−σ](x)=ΣQ(Σx). They are inverse two-sided adjoint operations. Their bilinear parts have underlying ΣB_Q and ΩB_Q, respectively, with the sign-twisted coherent symmetry. There are natural maps Q→Q[σ] and Q[−σ]→Q; no ordinary spectral shift is substituted for the sign symmetry.
+For quadratic Q on stable C define $Q[σ](x)=ΩQ(Ωx)$ and $Q[−σ](x)=ΣQ(Σx)$. They are inverse two-sided adjoint operations. Their bilinear parts have underlying ΣB_Q and ΩB_Q, respectively, with the sign-twisted coherent symmetry. There are natural maps Q→Q[σ] and Q[−σ]→Q; no ordinary spectral shift is substituted for the sign symmetry.
 
 ## Construction
 
