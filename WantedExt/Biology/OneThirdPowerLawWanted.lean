@@ -27,7 +27,8 @@ open Matrix
 noncomputable def planarDet (u v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Matrix.det ![![u 0, u 1], ![v 0, v 1]]
 
-/-- Equi-affine image `M x + c` of a plane trajectory. -/
+/-- Affine image `t ↦ M x(t) + c` of a plane trajectory, for a real 2×2 matrix `M` and a
+vector `c`; an equi-affine image when `det M = 1`. -/
 noncomputable def affineImage (M : Matrix (Fin 2) (Fin 2) ℝ)
     (c : EuclideanSpace ℝ (Fin 2)) (x : ℝ → EuclideanSpace ℝ (Fin 2)) :
     ℝ → EuclideanSpace ℝ (Fin 2) :=
@@ -44,12 +45,12 @@ noncomputable def accel (x : ℝ → EuclideanSpace ℝ (Fin 2)) (t₀ t₁ t : 
     EuclideanSpace ℝ (Fin 2) :=
   derivWithin (fun s => derivWithin x (Set.Icc t₀ t₁) s) (Set.Icc t₀ t₁) t
 
-/-- Unsigned Euclidean curvature `κ(t) = |det(ẋ(t), ẍ(t))| / v(t)^3`. -/
+/-- Unsigned Euclidean curvature `κ(t) = |det(ẋ(t), ẍ(t))| / v(t)^3` (taken to be 0 where
+`v(t) = 0`). -/
 noncomputable def curvature (x : ℝ → EuclideanSpace ℝ (Fin 2)) (t₀ t₁ t : ℝ) : ℝ :=
   |planarDet (derivWithin x (Set.Icc t₀ t₁) t) (accel x t₀ t₁ t)| / (speed x t₀ t₁ t) ^ 3
 
-/-- Equi-affine speed `σ̇(t) = |det(ẋ(t), ẍ(t))|^(1/3)`; with `curvature` this is
-`κ(t)^(1/3) v(t)`. -/
+/-- Equi-affine speed `σ̇(t) = |det(ẋ(t), ẍ(t))|^(1/3)`. -/
 noncomputable def equiAffineSpeed (x : ℝ → EuclideanSpace ℝ (Fin 2)) (t₀ t₁ t : ℝ) : ℝ :=
   |planarDet (derivWithin x (Set.Icc t₀ t₁) t) (accel x t₀ t₁ t)| ^ (1 / 3 : ℝ)
 
@@ -58,7 +59,7 @@ equi-affine speed over `[t₀, t]`. -/
 noncomputable def equiAffineLength (x : ℝ → EuclideanSpace ℝ (Fin 2)) (t₀ t₁ t : ℝ) : ℝ :=
   ∫ τ in t₀..t, equiAffineSpeed x t₀ t₁ τ
 
-/-- Radius of curvature `ρ(t) = 1 / κ(t)`. -/
+/-- Radius of curvature `ρ(t) = 1 / κ(t)` (taken to be 0 where `κ(t) = 0`). -/
 noncomputable def radius (x : ℝ → EuclideanSpace ℝ (Fin 2)) (t₀ t₁ t : ℝ) : ℝ :=
   (curvature x t₀ t₁ t)⁻¹
 
