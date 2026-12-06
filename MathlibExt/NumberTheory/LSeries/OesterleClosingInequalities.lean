@@ -125,7 +125,8 @@ If `d ≥ e^{λh}`, then:
 * `V ≥ e²`, `α₆ > 0`, `α₅/α₆ ≤ 1 + c₇(λ)` and
   `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`.
 
-The statement is existential; the proof gives `λ₀` and `c₇` explicitly.
+The statement is existential and does not record Oesterlé's claim that `λ₀` and `c₇` are
+effectively computable.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, `V`, `P(d)`, (3.5.1)–(3.5.6), `α₁`–`α₆`,
