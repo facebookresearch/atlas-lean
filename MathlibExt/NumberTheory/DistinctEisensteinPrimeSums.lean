@@ -10,6 +10,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Algebra.Group.Prod
+import Mathlib.Data.Fintype.Card
 import MathlibExt.NumberTheory.DistinctEisensteinPrimes
 import MathlibExt.NumberTheory.DistinctEisensteinPrimesExistsPrimeModEqFiveBetween
 
@@ -27,7 +28,7 @@ combine finite certificates with Makowski's theorem.
 ## References
 
 * Elchin Hasanalizade, *Sums of Distinct Eisenstein Primes*, INTEGERS **24** (2024), Article A57,
-  pp. 1–4, Theorem 1 and Section 3, using Lemma 1, Corollary 1 and Lemmas 2–3.
+  pp. 1–4, Theorem 1 and Section 3, using Lemma 1, Corollary 1 (p. 2) and Lemmas 2–3.
   https://math.colgate.edu/~integers/y57/y57.pdf
 * T. Kløve, *Sums of distinct Gaussian primes*, Nord. Mat. Tidskr. **23** (1975), pp. 20–22.
   Hasanalizade's Lemma 1 adapts Kløve's interval argument to Eisenstein integers.
@@ -43,11 +44,14 @@ namespace MathlibExt.NumberTheory.DistinctEisensteinPrimesWanted
 
 open Finset
 
-/-- The primes of `E` in the paper's classification,
-writing `a + bω` as `(a, b)`: type I, `b = 0` and `a` a
+/-- The paper's three types of primes of `E`, writing
+`a + bω` as `(a, b)`: type I, `b = 0` and `a` a
 rational prime `≡ 2 (mod 3)`; type II, `a = 0` and `b` a
 rational prime `≡ 2 (mod 3)`; type III, `a, b > 0` and
-the norm `a² - ab + b²` prime.
+the norm `a² - ab + b²` prime. These types do not cover
+every Eisenstein prime lying in `E`: `2 + 2ω`, an
+associate of the prime `2` (norm `4`), is of none of
+them (not proved here).
 
 Source: Elchin Hasanalizade, "Sums of Distinct
 Eisenstein Primes", INTEGERS 24 (2024), Article A57,
@@ -131,8 +135,8 @@ private lemma exists_prime_chain :
 -- reaches a + q n, and inserting q n covers through a + 2 * q n without a gap.
 private lemma extend_interval {M : Type*} [AddCommMonoid M]
     (P : M → Prop) (e : ℕ →+ M) (he : Function.Injective e) (q : ℕ → ℕ)
-    (hq : StrictMono q) (hd : ∀ n, q (n + 1) ≤ 2 * q n) (hp : ∀ n, P (e (q n)))
-    (a : ℕ) (v : M)
+    (hq : Function.Injective q) (hqpos : ∀ n, 0 < q n) (hd : ∀ n, q (n + 1) ≤ 2 * q n)
+    (hp : ∀ n, P (e (q n))) (a : ℕ) (v : M)
     (hbase : ∀ m, a < m → m ≤ a + q 0 →
       SumFrom (fun w => P w ∧ ∀ i, w ≠ e (q i)) (e m + v))
     (m : ℕ) (hm : a < m) : SumFrom P (e m + v) := by
@@ -153,13 +157,96 @@ private lemma extend_interval {M : Type*} [AddCommMonoid M]
         refine ⟨insert (e (q n)) S, ?_, ?_⟩
         · intro w hw
           rcases mem_insert.mp hw with rfl | hw
-          · exact ⟨hp n, fun i hi => fun h => (hq (by omega : n < i)).ne (he h)⟩
+          · exact ⟨hp n, fun i hi h => (show n ≠ i by omega) (hq (he h))⟩
           · exact ⟨(hS w hw).1, fun i hi => (hS w hw).2 i (by omega)⟩
         · rw [sum_insert hfresh, hsum, ← add_assoc, ← map_add,
             show q n + (k - q n) = k by omega]
-  have hm' : m ≤ a + q m := (hq.id_le m).trans (Nat.le_add_left (q m) a)
-  obtain ⟨S, hS, hsum⟩ := cover m m hm hm'
+  -- An injective sequence of positive naturals cannot stay below `m`.
+  obtain ⟨n, hn⟩ : ∃ n, m ≤ q n := by
+    by_contra! hb
+    let f (i : Fin m) : Fin (m - 1) := ⟨q i - 1, by
+      have hlo := hqpos i
+      have hhi := hb i
+      omega⟩
+    have hf : Function.Injective f := by
+      intro i j hij
+      apply Fin.ext
+      apply hq
+      have hsub : q i - 1 = q j - 1 := congrArg Fin.val hij
+      have hi := hqpos i
+      have hj := hqpos j
+      omega
+    have hc := Fintype.card_le_of_injective f hf
+    simp only [Fintype.card_fin] at hc
+    omega
+  obtain ⟨S, hS, hsum⟩ := cover n m hm (by omega)
   exact ⟨S, fun w hw => (hS w hw).1, hsum⟩
+
+/-- **Lemma 1** (analogue of Kløve's lemma): let `H ⊆ E`
+contain the distinct positive integers `x₁, x₂, …` with
+`x_{n+1} ≤ 2 x_n`. If, for fixed `b`, every `m + bω` with
+`a < m ≤ a + x₁` is a sum of distinct elements of
+`H \ X`, then every `m + bω` with `m > a` is a sum of
+distinct elements of `H`. The sequence is indexed from
+`0` (`x 0 = x₁`).
+
+Source: Elchin Hasanalizade, "Sums of Distinct
+Eisenstein Primes", INTEGERS 24 (2024), Article A57,
+Lemma 1. -/
+theorem sum_distinct_of_doubling_seq_real
+    (H : Set (ℕ × ℕ)) (x : ℕ → ℕ) (hinj : Function.Injective x)
+    (hpos : ∀ n, 0 < x n) (hdouble : ∀ n, x (n + 1) ≤ 2 * x n)
+    (hxH : ∀ n, (x n, 0) ∈ H) (a b : ℕ)
+    (hbase : ∀ m, a < m → m ≤ a + x 0 →
+      ∃ S : Finset (ℕ × ℕ), (↑S ⊆ H \ Set.range (fun n => (x n, 0))) ∧
+        ∑ z ∈ S, z = (m, b)) :
+    ∀ m, a < m → ∃ S : Finset (ℕ × ℕ), ↑S ⊆ H ∧ ∑ z ∈ S, z = (m, b) := by
+  have hseeds (k : ℕ) (hk : a < k) (hle : k ≤ a + x 0) :
+      SumFrom (fun z => z ∈ H ∧ ∀ i, z ≠ (x i, 0)) (k, b) := by
+    obtain ⟨S, hS, hsum⟩ := hbase k hk hle
+    refine ⟨S, ?_, hsum⟩
+    intro z hz
+    have hmem := hS hz
+    exact ⟨hmem.1, fun i hi => hmem.2 ⟨i, hi.symm⟩⟩
+  intro m hm
+  obtain ⟨S, hS, hsum⟩ := extend_interval (· ∈ H) (AddMonoidHom.inl ℕ ℕ)
+    (fun _ _ h => congrArg Prod.fst h) x hinj hpos hdouble hxH a (0, b)
+    (fun k hk hle => by simpa using hseeds k hk hle) m hm
+  exact ⟨S, hS, by simpa using hsum⟩
+
+/-- **Corollary 1**: the same with the roles of the
+coordinates exchanged: let `H ⊆ E` contain `y₁ω, y₂ω, …`
+(the pairs `(0, y_n)`) for distinct positive integers
+`y_n` with `y_{n+1} ≤ 2 y_n`, and let `Y` be the set of
+these `y_nω`. If, for fixed `a`, every `a + mω` with
+`b < m ≤ b + y₁` is a sum of distinct elements of
+`H \ Y`, then every `a + mω` with `m > b` is a sum of
+distinct elements of `H`. The sequence is indexed from
+`0` (`y 0 = y₁`).
+
+Source: Elchin Hasanalizade, "Sums of Distinct
+Eisenstein Primes", INTEGERS 24 (2024), Article A57,
+Corollary 1. -/
+theorem sum_distinct_of_doubling_seq_omega
+    (H : Set (ℕ × ℕ)) (y : ℕ → ℕ) (hinj : Function.Injective y)
+    (hpos : ∀ n, 0 < y n) (hdouble : ∀ n, y (n + 1) ≤ 2 * y n)
+    (hyH : ∀ n, (0, y n) ∈ H) (a b : ℕ)
+    (hbase : ∀ m, b < m → m ≤ b + y 0 →
+      ∃ S : Finset (ℕ × ℕ), (↑S ⊆ H \ Set.range (fun n => (0, y n))) ∧
+        ∑ z ∈ S, z = (a, m)) :
+    ∀ m, b < m → ∃ S : Finset (ℕ × ℕ), ↑S ⊆ H ∧ ∑ z ∈ S, z = (a, m) := by
+  have hseeds (k : ℕ) (hk : b < k) (hle : k ≤ b + y 0) :
+      SumFrom (fun z => z ∈ H ∧ ∀ i, z ≠ (0, y i)) (a, k) := by
+    obtain ⟨S, hS, hsum⟩ := hbase k hk hle
+    refine ⟨S, ?_, hsum⟩
+    intro z hz
+    have hmem := hS hz
+    exact ⟨hmem.1, fun i hi => hmem.2 ⟨i, hi.symm⟩⟩
+  intro m hm
+  obtain ⟨S, hS, hsum⟩ := extend_interval (· ∈ H) (AddMonoidHom.inr ℕ ℕ)
+    (fun _ _ h => congrArg Prod.snd h) y hinj hpos hdouble hyH b (a, 0)
+    (fun k hk hle => by simpa using hseeds k hk hle) m hm
+  exact ⟨S, hS, by simpa using hsum⟩
 
 private def rowCutoff (j : Fin 4) : ℕ := #[1, 4, 0, 2][j.val]!
 
@@ -186,8 +273,9 @@ private lemma row {q : ℕ → ℕ} (h0 : q 0 = 11) (hq : StrictMono q)
     SumFrom (fun w : ℕ × ℕ => IsEisensteinPrimeInE w ∧ 0 < w.1) (a, j.val + 1) := by
   have hcut : rowCutoff j ≤ 4 := (by decide : ∀ i : Fin 4, rowCutoff i ≤ 4) j
   simpa using extend_interval (fun w : ℕ × ℕ => IsEisensteinPrimeInE w ∧ 0 < w.1)
-    (AddMonoidHom.inl ℕ ℕ) (fun _ _ h => congrArg Prod.fst h) q hq hd
-    (fun n => ⟨Or.inl ⟨rfl, hp n⟩, (hp n).1.pos⟩) (rowCutoff j) (0, j.val + 1)
+    (AddMonoidHom.inl ℕ ℕ) (fun _ _ h => congrArg Prod.fst h) q hq.injective
+    (fun n => (hp n).1.pos) hd (fun n => ⟨Or.inl ⟨rfl, hp n⟩, (hp n).1.pos⟩)
+    (rowCutoff j) (0, j.val + 1)
     (fun m hlo hhi => by
       rw [h0] at hhi
       let k : Fin 11 := ⟨m - rowCutoff j - 1, by omega⟩
@@ -238,7 +326,8 @@ private lemma interior_right (a b : ℕ) (ha : 4 < a) (hb : 0 < b) :
       have h := congrArg (fun z : ℕ × ℕ => (a, 0) + z) hsumT
       simpa [← add_assoc, Prod.mk_add_mk, show k.val + 1 = m by dsimp [k]; omega] using h
   simpa using extend_interval IsEisensteinPrimeInE (AddMonoidHom.inr ℕ ℕ)
-    (fun _ _ h => congrArg Prod.snd h) q hq hd (fun n => Or.inr (Or.inl ⟨rfl, hp n⟩))
+    (fun _ _ h => congrArg Prod.snd h) q hq.injective (fun n => (hp n).1.pos) hd
+    (fun n => Or.inr (Or.inl ⟨rfl, hp n⟩))
     0 (a, 0) (fun m hm hle => by simpa using hseeds m hm (by simpa using hle)) b hb
 
 private lemma prime_swap (z : ℕ × ℕ) : IsEisensteinPrimeInE z.swap ↔ IsEisensteinPrimeInE z := by

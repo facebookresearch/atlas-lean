@@ -79,7 +79,7 @@ homothety is reflexive, symmetric and transitive. -/
 theorem isHomothetic_equivalence : Equivalence IsHomothetic :=
   ⟨IsHomothetic.refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
 
-/-- The period pair obtained by scaling both periods by a complex unit. -/
+/-- The period pair obtained by scaling both periods by a nonzero complex number α (a unit of ℂ). -/
 def scale (L : PeriodPair) (α : ℂˣ) : PeriodPair where
   ω₁ := (α : ℂ) * L.ω₁
   ω₂ := (α : ℂ) * L.ω₂
