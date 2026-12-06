@@ -33947,6 +33947,7 @@
 "Cslib.Crypto.Modes.NonceEncScheme": "f41093a9a448bab7",
 "Cslib.Crypto.Modes.NonceEncScheme.Correct": "daa5d54bdfd28a14",
 "Cslib.Crypto.Modes.NonceEncScheme.correct_iff": "af20d292548d0016",
+"Cslib.Crypto.Modes.Wanted.randomIVStreamMalleable": "cd936851affc717c",
 "Cslib.Crypto.Modes.card_not_ctrFresh": "57445db05aa8984c",
 "Cslib.Crypto.Modes.cbcChain": "542bf89e9edfa3d2",
 "Cslib.Crypto.Modes.cbcDecrypt": "2cffd649ccb6da65",
