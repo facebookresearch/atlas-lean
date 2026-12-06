@@ -58,8 +58,8 @@ Guth, Wang and Zahl (2027, §1; read in arXiv:2601.14411v2) write that the Kakey
 recently proved in dimension three by the second and third authors in a sequence of papers", the
 third of which is H. Wang and J. Zahl's arXiv:2502.17655v1 (24 February 2025, unrefereed); their own
 streamlined proof gives (Remark 1.2, read in arXiv:2601.14411v2) that "every Besicovitch set in ℝ³
-has Minkowski and Hausdorff dimension 3", a Besicovitch set being, in their Section 1, a compact set
-that contains a unit line segment pointing in every direction.
+has Minkowski and Hausdorff dimension 3", where, in their Section 1, "A *Besicovitch set* is a
+compact set `K ⊂ ℝⁿ` that contains a unit line segment pointing in every direction."
 
 OpenAI's manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026, released in
 the openai/math repository, unrefereed) claims that every subset of `ℝⁿ` containing a unit line

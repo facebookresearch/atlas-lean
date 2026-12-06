@@ -28,14 +28,14 @@ Keleti and Máthé proved this form of the Kakeya conjecture equivalent to its f
 conjecture "was recently proved in dimension three by the second and third authors in a sequence of
 papers", the third of which is H. Wang and J. Zahl's arXiv:2502.17655v1 (24 February 2025,
 unrefereed); their own streamlined proof gives (Remark 1.2, read in arXiv:2601.14411v2) that "every
-Besicovitch set in ℝ³ has Minkowski and Hausdorff dimension 3", a Besicovitch set being, in their
-Section 1, a compact set that contains a unit line segment pointing in every direction. Theorem 1.1
-of Keleti and Máthé with n = 3, together with Guth, Wang and Zahl's Remark 1.2 (Mathematika 2027),
-gives the statement for n = 3. Guth's Séminaire Bourbaki exposé no. 1251 (March 2026), p. 1251-02
-(also arXiv:2604.03416v1, 3 April 2026, introduction), writes of the Kakeya conjecture for Hausdorff
-dimension: "In dimension n ≥ 4, the conjecture is currently open." OpenAI's manuscript "Local
-smoothing for the Euclidean wave equation" (25 October 2026, released in the openai/math repository,
-unrefereed) claims this statement (Corollary 9.1).
+Besicovitch set in ℝ³ has Minkowski and Hausdorff dimension 3", where, in their Section 1, "A
+*Besicovitch set* is a compact set `K ⊂ ℝⁿ` that contains a unit line segment pointing in every
+direction." Theorem 1.1 of Keleti and Máthé with n = 3, together with Guth, Wang and Zahl's
+Remark 1.2 (Mathematika 2027), gives the statement for n = 3. Guth's Séminaire Bourbaki exposé
+no. 1251 (March 2026), p. 1251-02 (also arXiv:2604.03416v1, 3 April 2026, introduction), writes of
+the Kakeya conjecture for Hausdorff dimension: "In dimension n ≥ 4, the conjecture is currently
+open." OpenAI's manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026,
+released in the openai/math repository, unrefereed) claims this statement (Corollary 9.1).
 
 Source: T. Keleti and A. Máthé, Equivalences between different forms of the Kakeya conjecture and
 duality of Hausdorff and packing dimensions for additive complements, Israel J. Math., accepted
