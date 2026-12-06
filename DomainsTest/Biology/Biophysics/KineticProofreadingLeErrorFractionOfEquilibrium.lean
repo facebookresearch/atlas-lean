@@ -19,12 +19,12 @@ backward rate is `1`. The theorem bounds the error fraction `20 / 33` below by `
 
 Sources: J. J. Hopfield, "Kinetic proofreading: a new mechanism for reducing errors in
 biosynthetic processes requiring high specificity", Proc. Natl. Acad. Sci. USA 71 (1974)
-4135–4139, Eqs. [1]–[6]; Eqs. [9]–[10] for the driven scheme, which is not stated.
+4135–4139, Eqs. [4]–[6].
 -/
 
 namespace DomainsTest.Biology.Biophysics.KineticProofreadingLeErrorFractionOfEquilibrium
 
-open WantedExt.Biology.Biophysics.KineticProofreadingWanted
+open Domains.Biology.Biophysics.KineticProofreading
 
 example : (1 : ℝ) / 2 ≤ errorFraction 1 2 1 1 1 1 1 2 1 1 1 := by
   simpa using le_errorFraction_of_equilibrium 1 1 2 1 1 2 1 1

@@ -20,9 +20,10 @@ recognition site `c` with a correct substrate `C` and an incorrect substrate `D`
 * Scheme [4]: `S + c ⇌ Sc` (on `k'_S`, off `k_S`), `Sc ⇌ Sc*` (forward `m'`, backward `m`,
   nonspecific), `Sc* → S + c` (rate `l_S`) with reverse `S + c → Sc*` (rate `l'_S`), and
   `Sc* → product` (rate `W`). For the full scheme, with every rate positive, the steady-state
-  error fraction is Eq. [5]. The theorem `le_errorFraction_of_equilibrium` is proved in
-  `Domains.Biology.Biophysics.KineticProofreadingLeErrorFractionOfEquilibrium`, and the
-  definition `errorFraction` is defined there.
+  error fraction is Eq. [5]. The definition `errorFraction` and the theorem
+  `le_errorFraction_of_equilibrium` are in the namespace
+  `Domains.Biology.Biophysics.KineticProofreading` of
+  `Domains.Biology.Biophysics.KineticProofreadingLeErrorFractionOfEquilibrium`.
 
 Not stated here: the source's driven scheme [9], where the back reaction `m` and the direct
 entry `l'_S` are negligible and the error fraction is `f ≈ f₀²` (text after Eq. [9], with the
@@ -66,6 +67,7 @@ theorem_wanted oneStage_errorFraction (kOn kC kD W c xC xD : ℝ) (hkOn : 0 < kO
     (hD : OneStageSteady kOn kD W c xD) :
     W * xD / (W * xC) = (W + kC) / (W + kD)
 
+open Domains.Biology.Biophysics.KineticProofreading in
 /-- **Two-stage error fraction** (Hopfield 1974, Eqs. [4]–[5]). Let all rates
 `k'_C, k'_D, k_C, k_D, m', m, l_C, l_D, l'_C, l'_D, W > 0` and the free site concentration
 `c > 0`: the full scheme [4], with every step present. Let `(x_C, y_C)` and `(x_D, y_D)` satisfy
