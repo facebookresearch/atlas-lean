@@ -74,6 +74,17 @@ example : fits (.moves .swap) .median id₃ rows 2 = true ∧
   apply checkAnyCenter
   decide
 
+-- [2,1,3] is not an optimal swap-MEDIAN center: the rows admit a center at sum 2, but
+-- [2,1,3] does not fit at that threshold.
+example : ¬ IsOptimal (.moves .swap) .median [2, 1, 3] rows := by
+  rintro ⟨-, -, h⟩
+  have hacc : accepts (.moves .swap) .median none (rows, 2) = true := by
+    change id₃.permutations.any (fun s => fits (.moves .swap) .median s rows 2) = true
+    apply checkAnyCenter
+    decide
+  have hfit : fits (.moves .swap) .median [2, 1, 3] rows 2 = false := by decide
+  simp [h 2 hacc] at hfit
+
 -- Two nonidentity components of different degrees; the separator is an interior letter.
 example : frame (separatedUnion [2, 1] [2, 3, 1]) = [0, 2, 1, 3, 5, 6, 4, 7] := rfl
 

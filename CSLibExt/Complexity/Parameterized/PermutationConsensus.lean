@@ -20,7 +20,11 @@ one can get from the first to the second in at most `d` legal moves. This finite
 specification is not the parameterized algorithm.
 
 Source: L. Cunha, I. Sau and U. Souza, *On the complexity of the median and closest
-permutation problems*, Sections 2–4, doi:10.1186/s13015-024-00269-z.
+permutation problems*, arXiv:2311.17224 v1 (Sections 2–4), published as
+doi:10.1186/s13015-024-00269-z. The four move metrics are the source's. The breakpoint
+distance here counts the ordered consecutive pairs of the framed word `frame x` that are
+missing from `frame y`; the source (Appendix B) instead counts the unordered consecutive pairs
+of the interior, `|Adj(x) - Adj(y)|`, so the breakpoint metric is not the source's.
 -/
 
 @[expose] public section
@@ -34,7 +38,8 @@ inductive Move where
   | swap | blockInterchange | transposition | shortBlock
   deriving DecidableEq, Repr
 
-/-- Either count exchanges or count missing consecutive ordered pairs. -/
+/-- Either count exchanges or count missing consecutive ordered pairs of the framed words
+(`breakpoints`, which differs from the source's unordered interior count). -/
 inductive Metric where
   | moves (kind : Move) | breakpoint
   deriving DecidableEq, Repr
@@ -47,8 +52,9 @@ inductive Objective where
 /-- The two outer sentinels of an interior word `x` are `0` and `x.length + 1`. -/
 def frame (x : List ℕ) : List ℕ := 0 :: (x ++ [x.length + 1])
 
-/-- Missing adjacencies of `frame x` in `frame y`. On equal-length permutations
-these pairs are distinct, so the one-sided count is symmetric. -/
+/-- The number of ordered consecutive pairs of `frame x` that are not ordered consecutive pairs
+of `frame y`. This is not the breakpoint distance of Cunha, Sau and Souza (Appendix B), which
+counts the unordered consecutive pairs of the interiors, `|Adj(x) - Adj(y)|`. -/
 def breakpoints (x y : List ℕ) : ℕ :=
   let a := frame x
   let b := frame y
@@ -84,9 +90,10 @@ def within (m : Metric) (x y : List ℕ) (t : ℕ) : Bool :=
   | .breakpoint, b => decide (breakpoints x y ≤ b)
 termination_by structural t
 
-/-- Test a proposed center `s`. For MEDIAN, successively allocating `0 ≤ b ≤ t`
-to the first row and leaving `t - b` to the rest tests the sum of the least costs.
-For CLOSEST, each least cost must be at most `t`. Repeated rows count separately. -/
+/-- Test a proposed center `s`. For MEDIAN, `t` can be split into row budgets so that each row
+is within its share of `s`: some `0 ≤ b ≤ t` puts the first row within `b` of `s` and the rest
+fit with `t - b`. For CLOSEST, every row is within `t` of `s`. Repeated rows count
+separately. -/
 def fits (m : Metric) (o : Objective) (s : List ℕ) (rows : List (List ℕ)) (t : ℕ) : Bool :=
   match o, rows with
   | .median, [] => true
