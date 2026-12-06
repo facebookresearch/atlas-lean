@@ -30,7 +30,10 @@ open MathlibExt.Analysis.PDE.HeatKernel
 
 namespace ColeHopf
 
-/-- The finite-lifespan inverse profile equals heat evolution, including the terminal trace. -/
+/-- Let `T ≥ 0` and fix a constant viscosity `ν > 0`. Suppose the velocity is uniformly bounded
+and jointly continuous on `[0,T] × ℝ`, jointly `C²` on `(0,T) × ℝ`, and satisfies Burgers
+with viscosity `ν` there. For any anchor `a`, the inverse profile at `0 ≤ t ≤ T` agrees at every
+`x ∈ ℝ` with the heat evolution of `initialHeatProfile ν (u 0) a` at heat time `νt`. -/
 theorem initialInverseProfile_eq_heatSolution_finite {u : ℝ → ℝ → ℝ} {ν T : ℝ}
     (hν : 0 < ν) (hT : 0 ≤ T)
     (hc : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ))
@@ -89,7 +92,10 @@ theorem initialInverseProfile_eq_heatSolution_finite {u : ℝ → ℝ → ℝ} {
     exact he.of_subset_closure hleft hright.continuousOn
       Ioo_subset_Icc_self (by rw [closure_Ioo (ne_of_lt hT)]) ht
 
-/-- Every bounded classical competitor on a finite strip is the explicit Burgers solution. -/
+/-- Fix a constant viscosity `ν > 0`. Suppose the velocity `u` is uniformly bounded and jointly
+continuous on `[0,T] × ℝ`, jointly `C²` on `(0,T) × ℝ`, and satisfies Burgers with viscosity
+`ν` there. On the whole closed strip it agrees with the explicit solution
+`burgersSolution ν (u 0) a` for any anchor `a`. -/
 theorem eq_burgersSolution_finite {u : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 0 < ν)
     (hc : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (Ioo 0 T ×ˢ univ))
@@ -110,7 +116,10 @@ theorem eq_burgersSolution_finite {u : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 
       heatSolution (initialHeatProfile ν (u 0) a) (ν * t) x)
   rw [he]
 
-/-- Equal initial values determine the same bounded classical solution on a closed strip. -/
+/-- Fix the same constant viscosity `ν > 0` for two velocities `u` and `v`. Suppose each is
+uniformly bounded and jointly continuous on `[0,T] × ℝ`, jointly `C²` on `(0,T) × ℝ`, and
+satisfies Burgers with viscosity `ν` there. If their initial values agree at every spatial point,
+the velocities agree everywhere on the closed strip. -/
 theorem burgers_eq_finite {u v : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 0 < ν)
     (hcu : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ))
     (hcv : ContinuousOn (Function.uncurry v) (Icc 0 T ×ˢ univ))

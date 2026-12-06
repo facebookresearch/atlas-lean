@@ -58,7 +58,8 @@ private theorem finite_clamp_eq {u : ℝ → ℝ → ℝ} {T : ℝ} :
   intro p hp
   simp only [Function.uncurry_def, max_eq_left hp.1.1, min_eq_left hp.1.2]
 
-/-- Joint continuity of the inverse profile on a finite closed strip. -/
+/-- For `T ≥ 0`, if the velocity is jointly continuous on `[0,T] × ℝ`, its inverse profile is
+jointly continuous on the same closed strip for any viscosity and spatial anchor. -/
 theorem initialInverseProfile_continuousOn_finite {u : ℝ → ℝ → ℝ} {T : ℝ}
     (hT : 0 ≤ T) (hc : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ))
     (ν a : ℝ) :
@@ -92,7 +93,10 @@ private theorem rate_continuousOn_finite {u : ℝ → ℝ → ℝ} {T : ℝ}
   exact (hh.mono (fun t (ht : t ∈ Icc (0 : ℝ) T) => ht.1)).congr (fun t ht => by
     simp only [initialInverseRate, max_eq_left ht.1, min_eq_left ht.2])
 
-/-- Interior derivative of the finite-time normalization; neither endpoint needs derivatives. -/
+/-- Suppose the velocity `u` is jointly continuous on `[0,T] × ℝ` and jointly `C²` on
+`(0,T) × ℝ`. At an interior time `0 < t < T`, assume `u` satisfies Burgers with viscosity
+`ν ≠ 0` for every spatial point. The normalization `A` at anchor `a` then satisfies
+`A′(t) = r(a,t)`, where `r(x,t) = u(t,x)²/(4ν) − u_x(t,x)/2`. -/
 theorem initialInverseNormalization_hasDerivAt_finite {u : ℝ → ℝ → ℝ} {ν t T : ℝ}
     (hc : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (Ioo 0 T ×ˢ univ)) (ht : t ∈ Ioo 0 T)
@@ -115,7 +119,10 @@ theorem initialInverseNormalization_hasDerivAt_finite {u : ℝ → ℝ → ℝ} 
     field_simp
     ring
 
-/-- Time differentiation of the inverse profile at interior times `0 < t < T`. -/
+/-- Suppose the velocity `u` is jointly continuous on `[0,T] × ℝ` and jointly `C²` on
+`(0,T) × ℝ`. At an interior time `0 < t < T`, assume `u` satisfies Burgers with viscosity
+`ν ≠ 0` for every spatial point. For any spatial anchor, the inverse profile `φ` then satisfies
+`φ_t(t,x) = r(x,t) φ(t,x)` at every `x`, where `r(x,t) = u(t,x)²/(4ν) − u_x(t,x)/2`. -/
 theorem initialInverseProfile_hasDerivAt_t_finite {u : ℝ → ℝ → ℝ} {ν t T : ℝ}
     (hc : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (Ioo 0 T ×ˢ univ)) (ht : t ∈ Ioo 0 T)
@@ -141,7 +148,10 @@ theorem initialInverseProfile_hasDerivAt_t_finite {u : ℝ → ℝ → ℝ} {ν 
   rw [he] at hd
   simpa only [initialInverseProfile, Pi.sub_apply, mul_comm] using! hd
 
-/-- The finite-time profile solves heat, with an actual derivative at every interior time. -/
+/-- Suppose the velocity `u` is jointly continuous on `[0,T] × ℝ` and jointly `C²` on
+`(0,T) × ℝ`. At an interior time `0 < t < T`, assume `u` satisfies Burgers with viscosity
+`ν ≠ 0` for every spatial point. For any spatial anchor, the inverse profile `φ` is
+differentiable in time at `t` and satisfies `φ_t(t,x) = ν φ_xx(t,x)` at every `x`. -/
 theorem initialInverseProfile_hasDerivAt_heat_finite {u : ℝ → ℝ → ℝ} {ν t T : ℝ}
     (hc : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (Ioo 0 T ×ˢ univ)) (ht : t ∈ Ioo 0 T)

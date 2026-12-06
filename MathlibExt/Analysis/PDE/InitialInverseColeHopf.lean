@@ -148,7 +148,11 @@ private theorem positive_slice {u : ℝ → ℝ → ℝ}
   rw [← contDiffOn_univ]
   exact hu.comp (contDiffOn_const.prodMk contDiffOn_id) (fun _ hx => ⟨ht, hx⟩)
 
-/-- Averaged Burgers flux identity on any open time domain. -/
+/-- Let `u` be jointly `C²` on `I × ℝ` for an open time domain `I`, and suppose `u` satisfies
+Burgers with coefficient `ν` at `t ∈ I` for every spatial point. With
+`q(t,y) = νu_x(t,y) − u(t,y)²/2`, the time derivative of the weighted moment
+`∫_[a,a+1] (a + 1 − y) u(t,y) dy` at `t` equals
+`∫_[a,a+1] q(t,y) dy − q(t,a)`. -/
 theorem initialInverseMoment_hasDerivAt {u : ℝ → ℝ → ℝ} {ν t : ℝ}
     {I : Set ℝ} (hI : IsOpen I)
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (I ×ˢ univ)) (ht : t ∈ I)
