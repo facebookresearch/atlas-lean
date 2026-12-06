@@ -104,11 +104,11 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*}
 `f i : (∀ j, E j) → ℝ` is continuously differentiable, and at every joint action `x`, with
 `x j ∈ X j` for all `j`, the cost `a ↦ f i (x with x i replaced by a)` is convex on `X i`.
 
-Source: introduced here, following the page: it generalizes the action spaces of the continuous
-games of Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, Section 2 (full version
-arXiv:2204.09228v3, Appendix A), but adds nonempty compact action sets, continuously
-differentiable costs and convexity of each cost in the player's own action; the module notes give
-the source's version. -/
+Source: introduced here, generalizing the players and action spaces of the continuous games of
+Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, Section 2 (full version arXiv:2204.09228v3,
+Appendix A), to a finite type of players and real Hilbert spaces, but adding nonempty compact
+action sets, continuously differentiable costs and convexity of each cost in the player's own
+action; the module notes give the source's version. -/
 structure IsContinuousGame (X : ∀ i, Set (E i)) (f : ι → (∀ i, E i) → ℝ) : Prop where
   /-- Every action set is nonempty. -/
   nonempty : ∀ i, (X i).Nonempty
@@ -248,8 +248,7 @@ in player `1`'s action, then the game is monotone.
 
 Source's version: for closed convex sets `X 0` and `X 1` in `ℝ^n` and a smooth `f` convex in `x`
 and concave in `y`, Cai, Oikonomou and Zheng state, citing Facchinei and Pang (2007), that
-`F(x, y) = (∇_x f(x, y), -∇_y f(x, y))` is monotone and Lipschitz; the Lipschitz part is not
-proved here.
+`F(x, y) = (∇_x f(x, y), -∇_y f(x, y))` is monotone and Lipschitz.
 
 Source: Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, numbering of its full version
 arXiv:2204.09228v3 (the version read for this statement), Appendix A ("Min-Max Saddle
