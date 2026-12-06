@@ -21,18 +21,14 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.BeckFialaSigningBoundWanted
 
-/-! Source record `AIM-COMBINATORICS-0037__20000912`. -/
-
 open scoped BigOperators
 
-/-- Random Beck–Fiala signing bound (AIM-COMBINATORICS-0037__20000912;
-AIM Hereditary discrepancy, item 1.2): in the random set system on `Fin m`
-elements and `Fin n` sets where each element lies in exactly `t` uniformly
-random sets (membership `χ j i`, each element in exactly `t` sets), the
-set system itself has a signing `ε` whose row discrepancies
-`|∑ j, χ j i * ε j|` are all at most `C * √t`, with (counting) probability
-tending to `1` as `m → ∞`. Only the set system is randomized; the signing
-is existential. The constant `C` is uniform in `t`, `n`, and `m`. -/
+/-- The random Beck–Fiala signing bound (AIM problem list, Hereditary discrepancy and factorization
+norms, Problem 1.2): the statement that there is `C > 0` such that, in the random set system on
+`Fin m` elements and `Fin n` sets where each element lies in exactly `t` uniformly random sets
+(membership `χ j i`), the set system has a signing `ε` whose row discrepancies `|∑ j, χ j i * ε j|`
+are all at most `C * √t`, with (counting) probability tending to `1` as `m → ∞`. Only the set system
+is randomized; the signing is existential. The constant `C` is uniform in `t`, `n`, and `m`. -/
 def conjecture : Prop :=
   ∃ C : ℝ, 0 < C ∧
     ∀ (t n : ℕ), t ≤ n → ∀ δ : ℝ, 0 < δ →
@@ -47,14 +43,27 @@ def conjecture : Prop :=
           ≥ 1 - δ
 
 /--
-Claimed to hold (unrefereed): the Komlos conjecture, claimed to be proved in 2026 (Guo-Fang-Lu arXiv:2609.11189,
-preprint; Karingula-Lovett arXiv:2609.20979, preprint), implies the deterministic Beck-Fiala bound K sqrt t for
-every set system of maximum degree t, hence for every random t-regular system and for hereditary
-discrepancy. This records external mathematics; no external Lean proof was replayed or imported
-by this migration. Source: Guo, Fang, Lu, Vector balancing via directional total variation,
-arXiv:2609.11189, Theorem 1.1, https://arxiv.org/abs/2609.11189; Karingula, Lovett, An
-elementary proof of the Komlos conjecture, arXiv:2609.20979, https://arxiv.org/abs/2609.20979.
-Moved from `OpenConjectures/Combinatorics/BeckFialaSigningBound`.
+The random Beck--Fiala signing bound `conjecture` holds: there is `C > 0` such that for all
+`t ≤ n` and `δ > 0`, once `m` is large enough, at least a `1 - δ` fraction of the set systems on
+`m` elements and `n` sets in which each element lies in exactly `t` sets have a signing whose
+sum on every set is at most `C * √t` in absolute value.
+
+The AIM problem list (Problem 1.2) reports Ezra and Lovett's bounds for random set systems in
+which each element lies in `t` random sets: `O(√(t log t))` when there are at least as many sets
+as elements, and `O(1)` when the number of elements is at least the number of sets to the power
+`t`; it asks about the remaining range. Franks and Saks proved that a uniformly random `0/1`
+matrix with `M` rows and `N` columns, each column having `t` ones, has `ℓ∞`-discrepancy at most
+`2` with probability `1 - O(√(log N / N))` when `N = Ω(M³ log² M)`. The preprint of Guo, Fang
+and Lu (arXiv:2609.11189, September 2026, not peer reviewed) claims the bound `3√(2πt)` for
+every set system in which each element lies in at most `t` sets.
+
+Source: AIM problem list, Hereditary discrepancy and factorization norms, Problem 1.2,
+http://aimpl.org/hereddiscrep/1/; E. Ezra and S. Lovett, On the Beck-Fiala conjecture for
+random set systems, APPROX/RANDOM 2016, LIPIcs 60, 29:1–29:10,
+https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2016.29, Theorems 3 and 4; C. Franks and M. Saks,
+On the discrepancy of random matrices with many columns, Random Structures Algorithms 57
+(2020), no. 1, 64–96, https://doi.org/10.1002/rsa.20909, abstract; S. Guo, E. X. Fang and
+J. Lu, Vector balancing via directional total variation, arXiv:2609.11189 (2026), abstract.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
