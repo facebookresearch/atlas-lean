@@ -84,8 +84,7 @@ theorem abs_sumAtoms_le {f : ℕ × E → ℝ} {K : ℝ} (hf : ∀ p, |f p| ≤ 
 
 /-- The configuration generator at frozen rates: for `F` and `η`, the sum over the occurrences
 `p = (k, x)` of `η`, with `rest = η - {p}` and `child = (k + 1, x)`, of
-`A (y ↦ F ((k, y) + rest) - F rest) x + b x (F (child + child + rest) - F η) + d x (F rest - F η)`.
-The motion term matches the usual generator when `A` sends constants to `0`. -/
+`A (y ↦ F ((k, y) + rest) - F rest) x + b x (F (child + child + rest) - F η) + d x (F rest - F η)`. -/
 noncomputable def generator (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0) (F : Config E → ℝ)
     (η : Config E) : ℝ := by
   classical
