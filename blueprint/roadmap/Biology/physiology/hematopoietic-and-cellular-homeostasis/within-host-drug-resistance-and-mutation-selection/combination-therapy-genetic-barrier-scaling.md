@@ -1,8 +1,14 @@
 # Combination-therapy genetic-barrier scaling in a multi-locus cascade
 
-When simultaneous resistance to an $n$-drug combination requires accumulating mutations at $n$ independent loci each carrying additive fitness cost $s > \mu$, the lumped multi-locus mutation–selection equilibrium follows a $\operatorname{Binomial}(n, \mu/s)$ distribution, so the $n$-fold resistant frequency equals $(\mu / s)^n$ exactly.
+When resistance to a drug combination needs several point mutations and every intermediate mutant has the same selective disadvantage $\sigma$ against the wild type, the pre-treatment frequencies of the two- and three-error mutants are approximately $2(\mu/\sigma)^2$ and $6(\mu/\sigma)^3$.
 
-**Theorem.** Consider an $n$-locus unidirectional mutation–selection system ($n \ge 1$) lumped by Hamming weight $k \in \{0, 1, \dots, n\}$ (number of mutated loci), with additive replication fitness $w_k = 1 - k s$ ($s > 0$, $n s < 1$) and per-locus forward mutation rate $\mu \in (0, s)$ (so a genotype with $k$ mutations mutates forward at total rate $(n - k)\mu$ into the $(k+1)$-mutant class). Let $x_0, x_1, \dots, x_n \ge 0$ obey the mean-fitness-normalized ODE system with $\bar{\phi}(x) = \sum_{k=0}^n w_k x_k / \sum_{k=0}^n x_k$:
+**Theorem (Ribeiro, Bonhoeffer and Nowak).** In the mutation–selection balance of a virus population before therapy, with point mutation rate $\mu$ and with all (intermediate) mutants having the same selective disadvantage $\sigma$ in comparison with the wild type, the approximate frequency of the two-error mutant is $2(\mu/\sigma)^2$ and that of the three-error mutant is $6(\mu/\sigma)^3$.
+
+## Expansion
+
+Derived here for an additive-cost variant, which no cited source states: each mutated locus costs $s$, so that a genotype with $k$ mutations has fitness $1 - ks$, and the equilibrium is then exact.
+
+Consider an $n$-locus unidirectional mutation–selection system ($n \ge 1$) lumped by Hamming weight $k \in \{0, 1, \dots, n\}$ (number of mutated loci), with additive replication fitness $w_k = 1 - k s$ ($s > 0$, $n s < 1$) and per-locus forward mutation rate $\mu \in (0, s)$ (so a genotype with $k$ mutations mutates forward at total rate $(n - k)\mu$ into the $(k+1)$-mutant class). Let $x_0, x_1, \dots, x_n \ge 0$ obey the mean-fitness-normalized ODE system with $\bar{\phi}(x) = \sum_{k=0}^n w_k x_k / \sum_{k=0}^n x_k$:
 
 $$\dot{x}_0 = (1 - n\mu - \bar{\phi})\,x_0,$$
 
@@ -14,11 +20,9 @@ $$\frac{f_k^*}{f_0^*} = \binom{n}{k}\Bigl(\frac{\mu}{s - \mu}\Bigr)^k, \qquad f_
 
 In particular, the equilibrium pre-existing frequency of the $n$-fold multi-drug resistant class is exactly
 
-$$f_n^* = \Bigl(\frac{\mu}{s}\Bigr)^n,$$
+$$f_n^* = \Bigl(\frac{\mu}{s}\Bigr)^n.$$
 
-suppressing pre-existing multi-drug resistance exponentially in the genetic barrier $n$.
-
-**Proof sketch.** Setting $\dot{x}_0 = 0$ with $x_0^* > 0$ uniquely fixes $\bar{\phi}^* = 1 - n\mu$. Substituting $\bar{\phi}^* = 1 - n\mu$ into $\dot{x}_k = 0$ for each $k = 1, \dots, n$ gives
+Setting $\dot{x}_0 = 0$ with $x_0^* > 0$ uniquely fixes $\bar{\phi}^* = 1 - n\mu$. Substituting $\bar{\phi}^* = 1 - n\mu$ into $\dot{x}_k = 0$ for each $k = 1, \dots, n$ gives
 
 $$\bigl(k s - k\mu\bigr)\,x_k^* = (n - k + 1)\mu\,x_{k-1}^* \iff x_k^* = \frac{n - k + 1}{k}\,\frac{\mu}{s - \mu}\,x_{k-1}^*,$$
 
@@ -42,5 +46,7 @@ This deterministic pre-existing frequency scaling complements stochastic dual-th
 
 ## Sources
 
-- R. M. Ribeiro, S. Bonhoeffer, and M. A. Nowak, "The frequency of resistant mutant virus before antiviral therapy", *AIDS* 12(5) (1998), 461–465 (multi-point mutant pre-existence scaling $(\mu / s)^n$), <https://doi.org/10.1097/00002030-199805000-00006>.
+- R. M. Ribeiro, S. Bonhoeffer, and M. A. Nowak, "The frequency of resistant mutant virus before antiviral therapy", *AIDS* 12(5) (1998), 461–465 (approximate frequencies of multi-error mutants, as reported in the next source), <https://doi.org/10.1097/00002030-199805000-00006>.
+- S. Bonhoeffer, R. M. May, G. M. Shaw, and M. A. Nowak, "Virus dynamics and drug therapy", *Proceedings of the National Academy of Sciences USA* 94(13) (1997), 6971–6976 (the frequencies $2(\mu/\sigma)^2$ and $6(\mu/\sigma)^3$, citing Ribeiro, Bonhoeffer and Nowak), <https://doi.org/10.1073/pnas.94.13.6971>.
+- R. M. Ribeiro and S. Bonhoeffer, "Production of resistant HIV mutants during antiretroviral therapy", *Proceedings of the National Academy of Sciences USA* 97(14) (2000), 7681–7686 (equal selective disadvantage of all mutants), <https://doi.org/10.1073/pnas.97.14.7681>.
 - M. A. Nowak and R. M. May, *Virus Dynamics: Mathematical Principles of Immunology and Virology*, Oxford University Press (2000), Chapter 8 (combination therapy and multi-mutation genetic barriers), <https://www.worldcat.org/oclc/44693622>.
