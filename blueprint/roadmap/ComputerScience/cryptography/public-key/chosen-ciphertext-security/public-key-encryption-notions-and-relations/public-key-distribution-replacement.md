@@ -6,7 +6,9 @@ Let two public-key distributions $\mathcal{P}_0, \mathcal{P}_1$ (for example hon
 
 The reduction samples the challenge bit, runs the CPA experiment on the given public key, and outputs whether the adversary guessed correctly.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Public-key eavesdropping experiment](../../../security-games/generic-security-games/pub-cpa-game.md)
 
