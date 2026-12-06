@@ -18,6 +18,7 @@
 - [Four-gamete condition for binary characters](four-gametes.md)
 - [Split of a binary character](char-split.md)
 - [The four-gamete test](compatible-iff-not-four-gametes.md)
+- [Split decomposition](split-decomposition/README.md)
 
 ## Splits of unrooted binary trees
 
@@ -65,6 +66,8 @@
 - [Every ultrametric is a tree metric](is-tree-metric.md)
 - [Ultrametrics are dated tree metrics](is-ultrametric-iff-is-dated-tree-metric.md)
 - [Average linkage between clusters](avg-dist.md)
+- [Merging two clusters averages their rows](avg-dist-union-left.md)
+- [Merging two clusters averages their columns](avg-dist-union-right.md)
 - [States reachable by UPGMA](upgma-reaches.md)
 - [UPGMA is exact on ultrametrics](upgma-exact.md)
 - [UPGMA always completes](exists-upgma-reaches-univ.md)

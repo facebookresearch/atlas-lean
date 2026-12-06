@@ -11,6 +11,8 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.RingTheory.Polynomial.ScaleRoots
 import Mathlib.Tactic.ComputeDegree
@@ -28,12 +30,18 @@ quantity `A = w² - wr + r²` satisfies `(r - w) A = z` and the characteristic
 polynomial of that recursion. Lagrange interpolation at the original roots
 supplies the initial values; the three values of `A` need not be distinct.
 
+For the additional weight $n/(n-k)$, differentiating a finite polynomial sum
+with coefficients $1/j$ gives the finite geometric sum times `P'`. The
+factorization of `1 - P` into three linear factors compares that derivative
+with the power sum modulo `X^n`. This argument also covers repeated roots.
+
 ## References
 
 * Yassine Otmani, [*The 2-Pascal Triangle and a Related Riordan Array*](https://cs.uwaterloo.ca/journals/JIS/VOL28/Otmani/otmani10.pdf),
   Journal of Integer Sequences 28 (2025), Article 25.3.5, Theorem 28, Eq. (31), p. 19.
   The proof here uses coefficient extraction and a recurrence, not the paper's explicit
   Cardano root formulas.
+  For the $n/(n-k)$-weighted formula, see Corollary 36, Eq. (34), p. 22.
 -/
 
 open Polynomial Finset
@@ -281,5 +289,224 @@ public theorem sum_trinomialCoefficient_diagonal_binet (z w r₁ r₂ r₃ : ℂ
       (by linear_combination h₁) (by linear_combination h₂) (by linear_combination h₃))
     (root_relation (a := r₃) (b := r₁) (c := r₂)
       (by linear_combination h₁) (by linear_combination h₂) (by linear_combination h₃)) n
+
+-- The transformed roots are the pairwise products of the shifted roots.
+private theorem weightedDiagonal_factor (z w a b c : ℂ)
+    (h₁ : a + b + c = 2 * w) (h₂ : a * b + a * c + b * c = 2 * w ^ 2)
+    (h₃ : a * b * c = z + w ^ 3) :
+    1 - step z w = (1 - C (rootWeight w a) * X) * (1 - C (rootWeight w b) * X) *
+      (1 - C (rootWeight w c) * X) := by
+  let x := a - w
+  let y := b - w
+  let t := c - w
+  have hs : x + y + t = -w := by dsimp [x, y, t]; linear_combination h₁
+  have hp : x * y + x * t + y * t = w ^ 2 := by
+    dsimp [x, y, t]
+    linear_combination h₂ - 2 * w * h₁
+  have hq : x * y * t = z := by
+    dsimp [x, y, t]
+    linear_combination h₃ - w * h₂ + w ^ 2 * h₁
+  have ha : rootWeight w a = y * t := by
+    calc
+      _ = x ^ 2 + w * x + w ^ 2 := by dsimp [x, rootWeight]; ring
+      _ = _ := by linear_combination x * hs - hp
+  have hb : rootWeight w b = x * t := by
+    calc
+      _ = y ^ 2 + w * y + w ^ 2 := by dsimp [y, rootWeight]; ring
+      _ = _ := by linear_combination y * hs - hp
+  have hc : rootWeight w c = x * y := by
+    calc
+      _ = t ^ 2 + w * t + w ^ 2 := by dsimp [t, rootWeight]; ring
+      _ = _ := by linear_combination t * hs - hp
+  rw [ha, hb, hc]
+  have hp' : y * t + x * t + x * y = w ^ 2 := by linear_combination hp
+  have hs' : y * t * (x * t) + y * t * (x * y) + x * t * (x * y) = -(w * z) := by
+    calc
+      _ = (x + y + t) * (x * y * t) := by ring
+      _ = _ := by rw [hs, hq, neg_mul]
+  have ht' : y * t * (x * t) * (x * y) = z ^ 2 := by
+    calc
+      _ = (x * y * t) ^ 2 := by ring
+      _ = _ := by rw [hq]
+  calc
+    _ = 1 - C (y * t + x * t + x * y) * X +
+        C (y * t * (x * t) + y * t * (x * y) + x * t * (x * y)) * X ^ 2 -
+        C (y * t * (x * t) * (x * y)) * X ^ 3 := by
+          rw [hp', hs', ht', step, pow_one, map_neg]
+          ring
+    _ = _ := by simp only [map_add, map_mul]; ring
+
+private noncomputable def finiteGeom (p : Polynomial ℂ) (n : ℕ) : Polynomial ℂ :=
+  ∑ j ∈ range n, p ^ j
+
+private theorem one_sub_mul_finiteGeom (p : Polynomial ℂ) (n : ℕ) :
+    (1 - p) * finiteGeom p n = 1 - p ^ n := by
+  induction n with
+  | zero => simp [finiteGeom]
+  | succ n ih =>
+    rw [finiteGeom, sum_range_succ, ← finiteGeom, mul_add, ih, pow_succ]
+    ring
+
+private theorem finiteGeom_remainder {p : Polynomial ℂ} (hp : X ∣ p)
+    (s : Polynomial ℂ) (n : ℕ) : X ^ n ∣ (1 - p) * (s * finiteGeom p n) - s := by
+  obtain ⟨q, hq⟩ := hp
+  refine ⟨-(s * q ^ n), ?_⟩
+  calc
+    _ = s * ((1 - p) * finiteGeom p n) - s := by ring
+    _ = _ := by rw [one_sub_mul_finiteGeom, hq, mul_pow]; ring
+
+-- A polynomial with constant coefficient one does not change the order of vanishing.
+private theorem X_pow_dvd_cancel_left {d : Polynomial ℂ} (hd : d.coeff 0 = 1)
+    {n : ℕ} {f : Polynomial ℂ} (h : X ^ n ∣ d * f) : X ^ n ∣ f := by
+  induction n generalizing f with
+  | zero => simp
+  | succ n ih =>
+    have hx : X ∣ d * f := (dvd_pow_self _ (Nat.succ_ne_zero _)).trans h
+    have hf : f.coeff 0 = 0 := by
+      simpa only [X_dvd_iff, mul_coeff_zero, hd, one_mul] using hx
+    obtain ⟨g, hg⟩ := X_dvd_iff.mpr hf
+    obtain ⟨q, hq⟩ := h
+    have hg' : X ^ n ∣ d * g := by
+      refine ⟨q, mul_left_cancel₀ X_ne_zero ?_⟩
+      calc
+        X * (d * g) = d * f := by rw [hg]; ring
+        _ = X ^ (n + 1) * q := hq
+        _ = X * (X ^ n * q) := by rw [pow_succ']; ring
+    obtain ⟨v, hv⟩ := ih hg'
+    exact ⟨v, by rw [hg, hv, pow_succ']; ring⟩
+
+private noncomputable def finiteAntiderivative (p : Polynomial ℂ) (n : ℕ) : Polynomial ℂ :=
+  ∑ j ∈ range n, C ((j + 1 : ℂ)⁻¹) * p ^ (j + 1)
+
+private theorem derivative_finiteAntiderivative (p : Polynomial ℂ) (n : ℕ) :
+    derivative (finiteAntiderivative p n) = derivative p * finiteGeom p n := by
+  rw [finiteAntiderivative, derivative_sum, finiteGeom, mul_sum]
+  apply sum_congr rfl
+  intro j _
+  have h : (j + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero j
+  rw [derivative_C_mul, derivative_pow_succ]
+  calc
+    _ = C ((j + 1 : ℂ)⁻¹ * (j + 1)) * (derivative p * p ^ j) := by rw [map_mul]; ring
+    _ = _ := by rw [inv_mul_cancel₀ h, map_one, one_mul]
+
+private theorem coeff_weightedDiagonal (z w : ℂ) (n : ℕ) (hn : 0 < n) :
+    (derivative (step z w) * finiteGeom (step z w) n).coeff (n - 1) =
+      ∑ k ∈ range (2 * n / 3 + 1),
+        (trinomialCoefficient (n - k) k : ℂ) * n / (n - k : ℕ) * w ^ (2 * n - 3 * k) * z ^ k := by
+  have hncast : (↑(n - 1) : ℂ) + 1 = ↑n := by exact_mod_cast Nat.sub_add_cancel hn
+  rw [← derivative_finiteAntiderivative, coeff_derivative, Nat.sub_add_cancel hn,
+    hncast, finiteAntiderivative, finsetSum_coeff, sum_mul]
+  let f := fun j : ℕ ↦ ((C ((j + 1 : ℂ)⁻¹) * step z w ^ (j + 1)).coeff n) * (n : ℂ)
+  change ∑ j ∈ range n, f j = _
+  rw [← sum_range_reflect f n]
+  let g := fun k : ℕ ↦ (trinomialCoefficient (n - k) k : ℂ) * n / (n - k : ℕ) *
+    w ^ (2 * n - 3 * k) * z ^ k
+  calc
+    _ = ∑ k ∈ range n, g k := by
+      apply sum_congr rfl
+      intro k hk
+      have hkn := mem_range.mp hk
+      have hsub : n - 1 - k + 1 = n - k := by omega
+      have hcast : (↑(n - 1 - k) : ℂ) + 1 = ↑(n - k) := by exact_mod_cast hsub
+      dsimp only [f, g]
+      rw [coeff_C_mul, hsub, coeff_step_pow z w _ _ (Nat.sub_le _ _),
+        show n - (n - k) = k by omega, show (n - k) * 2 - k = 2 * n - 3 * k by omega,
+        hcast, div_eq_mul_inv]
+      ring
+    _ = _ := by
+      symm
+      refine sum_subset (range_mono (by omega)) ?_
+      intro k h hk
+      have hlt := mem_range.mp h
+      have hhigh : 2 * n / 3 < k := by
+        rw [mem_range] at hk
+        omega
+      rw [trinomial_eq_zero_of_lt _ _ (by omega : 2 * (n - k) < k)]
+      simp
+
+private theorem coeff_rootGeom (a : ℂ) (n : ℕ) (hn : 0 < n) :
+    (C a * finiteGeom (C a * X) n).coeff (n - 1) = a ^ n := by
+  rw [coeff_C_mul, finiteGeom, finsetSum_coeff, sum_eq_single (n - 1)]
+  · rw [mul_pow, ← map_pow, coeff_C_mul, coeff_X_pow]
+    simp only [ite_true, mul_one]
+    rw [← pow_succ', Nat.sub_add_cancel hn]
+  · intro j hj hne
+    rw [mul_pow, ← map_pow, coeff_C_mul, coeff_X_pow]
+    simp [Ne.symm hne]
+  · intro h
+    exact (h (mem_range.mpr (by omega))).elim
+
+private theorem derivative_factor_sum (p : Polynomial ℂ) (a b c : ℂ)
+    (h : 1 - p = (1 - C a * X) * (1 - C b * X) * (1 - C c * X)) :
+    derivative p = C a * (1 - C b * X) * (1 - C c * X) +
+      C b * (1 - C a * X) * (1 - C c * X) +
+      C c * (1 - C a * X) * (1 - C b * X) := by
+  have h' := congrArg derivative h
+  simp only [map_sub, derivative_one, zero_sub, derivative_mul, derivative_C, derivative_X,
+    zero_mul, zero_add, mul_one] at h'
+  linear_combination -h'
+
+private theorem coeff_weightedGeom_eq_roots (p : Polynomial ℂ) (hp : X ∣ p) (a b c : ℂ)
+    (h : 1 - p = (1 - C a * X) * (1 - C b * X) * (1 - C c * X))
+    (n : ℕ) (hn : 0 < n) :
+    (derivative p * finiteGeom p n).coeff (n - 1) = a ^ n + b ^ n + c ^ n := by
+  let S := fun x : ℂ ↦ C x * finiteGeom (C x * X) n
+  let U := fun x : ℂ ↦ (1 : Polynomial ℂ) - C x * X
+  let F := derivative p * finiteGeom p n
+  have hp' : derivative p = C a * U b * U c + C b * U a * U c + C c * U a * U b :=
+    derivative_factor_sum _ _ _ _ h
+  have hz (x : ℂ) (q : Polynomial ℂ) (hq : 1 - p = U x * q) :
+      X ^ n ∣ (1 - p) * S x - C x * q := by
+    have hx : X ∣ C x * X := ⟨C x, mul_comm _ _⟩
+    have hr := dvd_mul_of_dvd_right (finiteGeom_remainder hx (C x) n) q
+    have he : q * ((1 - C x * X) * (C x * finiteGeom (C x * X) n) - C x) =
+        (1 - p) * S x - C x * q := by
+      rw [hq]; unfold S U; ring
+    exact he ▸ hr
+  have ha : X ^ n ∣ (1 - p) * S a - C a * (U b * U c) :=
+    hz a (U b * U c) (h.trans (by unfold U; ring))
+  have hb : X ^ n ∣ (1 - p) * S b - C b * (U a * U c) :=
+    hz b (U a * U c) (h.trans (by unfold U; ring))
+  have hc : X ^ n ∣ (1 - p) * S c - C c * (U a * U b) :=
+    hz c (U a * U b) (h.trans (by unfold U; ring))
+  have hs : X ^ n ∣ (1 - p) * (S a + S b + S c) - derivative p := by
+    convert (dvd_add (dvd_add ha hb) hc) using 1
+    rw [hp']; ring
+  have hf : X ^ n ∣ (1 - p) * (F - (S a + S b + S c)) := by
+    convert dvd_sub (finiteGeom_remainder hp (derivative p) n) hs using 1
+    unfold F
+    ring
+  have h0 : (1 - p).coeff 0 = 1 := by
+    simp [X_dvd_iff.mp hp]
+  have hcoeff := X_pow_dvd_iff.mp (X_pow_dvd_cancel_left h0 hf) (n - 1) (by omega)
+  rw [coeff_sub, sub_eq_zero] at hcoeff
+  rw [hcoeff, coeff_add, coeff_add]
+  simp only [S, coeff_rootGeom _ _ hn]
+
+/-- **Power-sum formula for weighted diagonal sums of trinomial coefficients.** Write
+$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$. Let
+$z, w \in \mathbb{C}$ and let $r_1, r_2, r_3 \in \mathbb{C}$ satisfy $r_1 + r_2 + r_3 = 2w$,
+$r_1 r_2 + r_1 r_3 + r_2 r_3 = 2w^2$ and $r_1 r_2 r_3 = z + w^3$, that is, let $r_1, r_2, r_3$
+be the zeros, with multiplicity, of $t^3 - 2wt^2 + 2w^2 t - (z + w^3)$. Then for every integer
+$n > 0$
+$$\sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} w^{2n-3k} z^k =
+(w^2 - w r_1 + r_1^2)^n + (w^2 - w r_2 + r_2^2)^n + (w^2 - w r_3 + r_3^2)^n.$$
+
+The zeros (Cardano's $\alpha_{z,w}, \beta_{z,w}, \bar\beta_{z,w}$ in the paper) are given by
+Vieta's relations.
+
+Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
+Integer Sequences 28 (2025), Article 25.3.5, Corollary 36 (`jis-2025-25.3.5-cor-36`). -/
+public theorem sum_trinomialCoefficient_diagonal_weighted_power_sum (z w r₁ r₂ r₃ : ℂ)
+    (h₁ : r₁ + r₂ + r₃ = 2 * w) (h₂ : r₁ * r₂ + r₁ * r₃ + r₂ * r₃ = 2 * w ^ 2)
+    (h₃ : r₁ * r₂ * r₃ = z + w ^ 3) (n : ℕ) (hn : 0 < n) :
+    ∑ k ∈ Finset.range (2 * n / 3 + 1),
+        (trinomialCoefficient (n - k) k : ℂ) * n / (n - k : ℕ) * w ^ (2 * n - 3 * k) * z ^ k =
+      (w ^ 2 - w * r₁ + r₁ ^ 2) ^ n + (w ^ 2 - w * r₂ + r₂ ^ 2) ^ n +
+        (w ^ 2 - w * r₃ + r₃ ^ 2) ^ n := by
+  have hp : (X : Polynomial ℂ) ∣ step z w :=
+    ⟨((Q).scaleRoots w).comp (C z * X), (step_eq z w).trans (mul_comm _ _)⟩
+  rw [← coeff_weightedDiagonal z w n hn]
+  exact coeff_weightedGeom_eq_roots _ hp _ _ _ (weightedDiagonal_factor z w r₁ r₂ r₃ h₁ h₂ h₃) n hn
 
 end MetaMathlibExt

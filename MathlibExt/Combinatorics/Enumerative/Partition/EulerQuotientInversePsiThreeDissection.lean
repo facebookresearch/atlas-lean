@@ -31,13 +31,19 @@ cubic eta-quotient identity then give the reciprocal three-dissection.
 For complex $q$ with $|q| < 1$, multiplying the product three-dissections of $\psi(q)$ and
 $\varphi(-q)$ gives the three-dissection of $f_1 f_2$, where $f_k = (q^k;q^k)_\infty$.
 The $q$ cross terms combine to $-q f_9 f_{18}$ after canceling the nonzero Euler factors.
+The dissection of $\psi(-q)$ on the same unit disk follows by substituting $-q$ in the positive
+three-dissection and splitting each signed Euler product into its even and odd powers.
 
 ## References
 
 - Robson da Silva, *Extending Congruences for the Number of Smallest Parts in Overpartitions with
   Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 2, Equation (20), p. 4; the two
-  factors are given in Lemma 3, Equation (21), p. 4, and Lemma 5, p. 5.
+  factors are given in Lemma 3, Equation (21), p. 4, and Lemma 5, p. 5. Lemma 4, p. 4, gives the
+  signed psi dissection; Equation (13), p. 3, gives the product form of $\psi(-q)$.
   https://math.colgate.edu/~integers/aa62/aa62.pdf#page=4
+- Robson da Silva and James A. Sellers, *Infinitely Many Congruences for k-Regular Partitions with
+  Designated Summands*, Bulletin of the Brazilian Mathematical Society, New Series 51 (2020),
+  pp. 357–370, cited by da Silva for Lemma 4. https://doi.org/10.1007/s00574-019-00156-x
 - Michael D. Hirschhorn and James A. Sellers, *A Congruence Modulo 3 for Partitions into Distinct
   Non-Multiples of Four*, Journal of Integer Sequences 17 (2014), Article 14.9.6, p. 5, cited by
   da Silva for the product identity. https://cs.uwaterloo.ca/journals/JIS/VOL17/Sellers/sellers32.html
@@ -198,19 +204,36 @@ private lemma theta_one_two_quotient {x : ℂ} (hx : ‖x‖ < 1) :
         (P x x / P (x ^ 2) (x ^ 2)) := (eq_div_iff (div_ne_zero n₁ n₂)).2 h
     _ = _ := by field_simp
 
-private lemma psi_quotient_three_dissection {q : ℂ} (hq : ‖q‖ < 1) :
-    P (q ^ 2) (q ^ 2) ^ 2 / P q q =
-      P (q ^ 6) (q ^ 6) * P (q ^ 9) (q ^ 9) ^ 2 /
-        (P (q ^ 3) (q ^ 3) * P (q ^ 18) (q ^ 18)) +
-      q * (P (q ^ 18) (q ^ 18) ^ 2 / P (q ^ 9) (q ^ 9)) := by
+end eulerFunction_one_div_two_sq_eq
+
+open QPochhammer eulerFunction_one_div_two_sq_eq in
+/--
+**3-dissection of the product form of Ramanujan's psi function.** Let $q$ be a complex number
+with $|q| < 1$, and for $k \ge 1$ let
+$f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the raw infinite
+q-Pochhammer product. Then
+$$\frac{f_2^2}{f_1} = \frac{f_6 f_9^2}{f_3 f_{18}} + q \frac{f_{18}^2}{f_9}.$$
+
+Here $f_2^2/f_1$ is the product form of Ramanujan's theta function
+$\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$.
+
+Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
+Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 3.
+-/
+public theorem ramanujanPsi_three_dissection (q : ℂ) (hq : ‖q‖ < 1) :
+    qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 2 / qPochhammerInfRaw q q =
+      qPochhammerInfRaw (q ^ 6) (q ^ 6) *
+          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 /
+        (qPochhammerInfRaw (q ^ 3) (q ^ 3) *
+          qPochhammerInfRaw (q ^ 18) (q ^ 18)) +
+      q * qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 2 /
+        qPochhammerInfRaw (q ^ 9) (q ^ 9) := by
   have hs := psi_split hq
   have hA := theta_one_two_quotient (norm_pow_lt hq (show (3 : ℕ) ≠ 0 by decide))
   have hB := (ramanujan_psi_f_chi_eq_qPochhammer (q ^ 9) (norm_pow_lt hq (by decide))).1
   simp only [← pow_mul] at hA hB
   rw [(ramanujan_psi_f_chi_eq_qPochhammer q hq).1, hA, hB] at hs
-  exact hs
-
-end eulerFunction_one_div_two_sq_eq
+  simpa only [mul_div_assoc] using hs
 
 -- Keep the inline convergence proof in the statement, as in the wanted declaration.
 set_option backward.proofsInPublic true in
@@ -250,7 +273,8 @@ public theorem eulerFunction_one_div_two_sq_eq (q : ℂ) (hq : ‖q‖ < 1) :
   let C := E 6 ^ 8 * E 9 / (E 3 ^ 4 * E 18 ^ 2)
   have hψ : E 2 ^ 2 / E 1 = A + q * B := by
     simpa only [A, B, hE 1 (by decide), hE 2 (by decide), hE 3 (by decide), hE 6 (by decide),
-      hE 9 (by decide), hE 18 (by decide), pow_one] using psi_quotient_three_dissection hq
+      hE 9 (by decide), hE 18 (by decide), pow_one, mul_div_assoc] using
+        ramanujanPsi_three_dissection q hq
   have hC : A ^ 3 + q ^ 3 * B ^ 3 = C := by
     have hc : E 6 ^ 3 * E 9 ^ 6 / (E 3 ^ 3 * E 18 ^ 3) = C - q ^ 3 * (E 18 ^ 6 / E 9 ^ 3) :=
       eulerFunction_six_cube_nine_six_div_eq q hq
@@ -308,7 +332,7 @@ public theorem qPochhammer_three_dissection_product_one_two (q : ℂ) (hq : ‖q
   have n₉ := hn 9 (by decide)
   have n₁₈ := hn 18 (by decide)
   have hψ : f 2 ^ 2 / f 1 = f 6 * f 9 ^ 2 / (f 3 * f 18) + q * (f 18 ^ 2 / f 9) := by
-    simpa only [f, pow_one] using psi_quotient_three_dissection hq
+    simpa only [f, pow_one, mul_div_assoc] using ramanujanPsi_three_dissection q hq
   have hclear : f 1 ^ 2 * f 6 * f 9 * f 18 =
       f 2 * f 6 * f 9 ^ 3 - 2 * q * f 2 * f 3 * f 18 ^ 3 := by
     simpa only [eulerFunction_eq_tprod hq,
@@ -331,5 +355,65 @@ public theorem qPochhammer_three_dissection_product_one_two (q : ℂ) (hq : ‖q
       rw [hψ, hφ]
       field_simp
       ring
+
+open QPochhammer in
+private lemma qPochhammerInfRaw_neg_diag {q : ℂ} (hq : ‖q‖ < 1) :
+    qPochhammerInfRaw (-q) (-q) =
+      qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 3 /
+        (qPochhammerInfRaw q q * qPochhammerInfRaw (q ^ 4) (q ^ 4)) := by
+  have hneg : ‖-q‖ < 1 := by simpa only [norm_neg] using hq
+  have h := qPochhammerInfRaw_split (-q) (-q) hneg 2
+  rw [Fin.prod_univ_two] at h
+  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, mul_one, ← sq, neg_sq] at h
+  rw [h, (ramanujan_psi_f_chi_eq_qPochhammer q hq).2.2.1, div_mul_eq_mul_div, ← pow_succ]
+
+open QPochhammer eulerFunction_one_div_two_sq_eq in
+/--
+**3-dissection of the product form of Ramanujan's psi function at negated argument.** Let $q$ be
+a complex number with $|q| < 1$, and for $k \ge 1$ let
+$f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the raw infinite
+q-Pochhammer product. Then
+$$\frac{f_1 f_4}{f_2} = \frac{f_3 f_{12} f_{18}^5}{f_6^2 f_9^2 f_{36}^2} -
+q \frac{f_9 f_{36}}{f_{18}}.$$
+
+Here $f_1 f_4/f_2$ is the product form of $\psi(-q)$, where
+$\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$ is Ramanujan's theta function.
+
+Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
+Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 4.
+-/
+public theorem ramanujanPsi_neg_dissection (q : ℂ) (hq : ‖q‖ < 1) :
+    qPochhammerInfRaw q q * qPochhammerInfRaw (q ^ 4) (q ^ 4) /
+        qPochhammerInfRaw (q ^ 2) (q ^ 2) =
+      qPochhammerInfRaw (q ^ 3) (q ^ 3) *
+          qPochhammerInfRaw (q ^ 12) (q ^ 12) *
+          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 5 /
+        (qPochhammerInfRaw (q ^ 6) (q ^ 6) ^ 2 *
+          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 *
+          qPochhammerInfRaw (q ^ 36) (q ^ 36) ^ 2) -
+      q * qPochhammerInfRaw (q ^ 9) (q ^ 9) *
+          qPochhammerInfRaw (q ^ 36) (q ^ 36) /
+        qPochhammerInfRaw (q ^ 18) (q ^ 18) := by
+  have h := ramanujanPsi_three_dissection (-q) (by simpa only [norm_neg] using hq)
+  simp only [(by decide : Even (2 : ℕ)).neg_pow, (by decide : Even (6 : ℕ)).neg_pow,
+    (by decide : Even (18 : ℕ)).neg_pow, (by decide : Odd (3 : ℕ)).neg_pow,
+    (by decide : Odd (9 : ℕ)).neg_pow] at h
+  rw [qPochhammerInfRaw_neg_diag hq, qPochhammerInfRaw_neg_diag (norm_pow_lt hq (by decide)),
+    qPochhammerInfRaw_neg_diag (norm_pow_lt hq (by decide))] at h
+  simp only [← pow_mul, show 3 * 2 = 6 by decide, show 3 * 4 = 12 by decide,
+    show 9 * 2 = 18 by decide, show 9 * 4 = 36 by decide] at h
+  have hn (k : ℕ) (hk : k ≠ 0) : qPochhammerInfRaw (q ^ k) (q ^ k) ≠ 0 :=
+    diag_ne_zero (norm_pow_lt hq hk)
+  have n₁ := diag_ne_zero hq
+  have n₂ := hn 2 (by decide)
+  have n₃ := hn 3 (by decide)
+  have n₄ := hn 4 (by decide)
+  have n₆ := hn 6 (by decide)
+  have n₉ := hn 9 (by decide)
+  have n₁₂ := hn 12 (by decide)
+  have n₁₈ := hn 18 (by decide)
+  have n₃₆ := hn 36 (by decide)
+  convert h using 1 <;> field_simp
+  ring
 
 end MetaMathlibExt

@@ -221,6 +221,15 @@ theorem fourier_neg_mul_fourier_eq (n : ℤ) (x t : AddCircle T) :
   rw [toCircle_add]
   simp [Circle.coe_mul, mul_comm]
 
+/-- **Shifting a range sum to an interval sum.** For every function `f : ℤ → ℂ`, all integers
+`a, b` and every `N : ℕ` with `b = a + N`, we have `∑_{k=0}^{N} f(k + a) = ∑_{n=a}^{b} f(n)`. -/
+private lemma sum_range_add_eq_sum_Icc (f : ℤ → ℂ) (a b : ℤ) (N : ℕ) (hb : b = a + N) :
+    ∑ k ∈ range (N + 1), f ((k : ℤ) + a) = ∑ n ∈ Finset.Icc a b, f n := by
+  have hlen : (b + 1 - a).toNat = N + 1 := by omega
+  rw [Int.Icc_eq_finset_map, Finset.sum_map, hlen]
+  simp only [Function.Embedding.trans_apply, Nat.castEmbedding_apply, addLeftEmbedding_apply,
+    add_comm]
+
 set_option linter.unusedSectionVars false in
 /-- **Reindexing a sum of Fourier characters, negative range.** Let $T > 0$, let
 $e_n(t) = e^{2\pi i n t / T}$ be the $n$-th Fourier character on the circle
@@ -231,16 +240,8 @@ It is used in the proof that the iterated Dirichlet sum defining the Fejér kern
 $\left|\sum_{k=0}^{N} e_k(x)\right|^2$. -/
 lemma sum_range_fourier_shift_neg (N : ℕ) (x : AddCircle T) :
     ∑ k ∈ range (N + 1), (fourier ((↑k : ℤ) + -↑(N + 1)) x : ℂ) =
-    ∑ n ∈ Finset.Icc (-(↑(N + 1) : ℤ)) (-1 : ℤ), (fourier n x : ℂ) := by
-  apply Finset.sum_nbij (fun k : ℕ => (↑k : ℤ) + (-↑(N + 1)))
-  · intro k hk; rw [Finset.mem_range] at hk; rw [Finset.mem_Icc]
-    constructor <;> push_cast <;> omega
-  · intro k1 _ k2 _ h; exact_mod_cast show (↑k1 : ℤ) = ↑k2 from by linarith
-  · intro n hn
-    simp only [Finset.coe_Icc, Finset.coe_range, Set.mem_Icc, Set.mem_image, Set.mem_Iio] at hn ⊢
-    exact ⟨(n + ↑(N + 1)).toNat, by push_cast; omega,
-      by rw [Int.toNat_of_nonneg (by omega)]; push_cast; ring⟩
-  · intro k _; rfl
+    ∑ n ∈ Finset.Icc (-(↑(N + 1) : ℤ)) (-1 : ℤ), (fourier n x : ℂ) :=
+  sum_range_add_eq_sum_Icc (fun n => fourier n x) (-(↑(N + 1) : ℤ)) (-1) N (by push_cast; ring)
 
 set_option linter.unusedSectionVars false in
 /-- **Reindexing a sum of Fourier characters, positive range.** Let $T > 0$, let
@@ -250,15 +251,12 @@ $\sum_{k=0}^{N} e_{(N+1)-k}(x) = \sum_{n=1}^{N+1} e_n(x)$. -/
 lemma sum_range_fourier_shift_pos (N : ℕ) (x : AddCircle T) :
     ∑ k ∈ range (N + 1), (fourier ((↑(N + 1) : ℤ) + -↑k) x : ℂ) =
     ∑ n ∈ Finset.Icc (1 : ℤ) (↑(N + 1)), (fourier n x : ℂ) := by
-  apply Finset.sum_nbij (fun k : ℕ => (↑(N + 1) : ℤ) + (-↑k))
-  · intro k hk; rw [Finset.mem_range] at hk; rw [Finset.mem_Icc]
-    constructor <;> push_cast <;> omega
-  · intro k1 _ k2 _ h; exact_mod_cast show (↑k1 : ℤ) = ↑k2 from by linarith
-  · intro n hn
-    simp only [Finset.coe_Icc, Finset.coe_range, Set.mem_Icc, Set.mem_image, Set.mem_Iio] at hn ⊢
-    exact ⟨(↑(N + 1) - n).toNat, by push_cast; omega,
-      by rw [Int.toNat_of_nonneg (by omega)]; push_cast; ring⟩
-  · intro k _; rfl
+  rw [← sum_range_reflect, ← sum_range_add_eq_sum_Icc (fun n => fourier n x) 1 (↑(N + 1)) N
+    (by push_cast; ring)]
+  refine sum_congr rfl fun k hk => ?_
+  rw [mem_range] at hk
+  congr 2
+  omega
 
 /-- **The sum of Dirichlet kernels is a squared modulus.** Let $T > 0$ and, for $n \in \mathbb{Z}$,
 let $e_n(x) = e^{2\pi i n x / T}$ be the $n$-th Fourier character on the circle
@@ -307,22 +305,6 @@ theorem fejer_dirichlet_sum_eq_sq (N : ℕ) (x : AddCircle T) :
     rw [h_union, Finset.sum_union h_disj1, Finset.sum_union h_disj2, Finset.sum_singleton]
     ring
 
-/-- **Nonnegativity of the Fejér kernel.** Let $T > 0$. For every natural number $N$ and every
-$x \in \mathbb{R}/T\mathbb{Z}$, the real part of the $N$-th Fejér kernel at $x$ is nonnegative:
-$\operatorname{Re} K_N(x) \ge 0$. -/
-theorem fejerKernel_nonneg (N : ℕ) (x : AddCircle T) :
-    0 ≤ (fejerKernel N x).re := by
-  unfold fejerKernel
-  rw [fejer_dirichlet_sum_eq_sq, mul_conj]
-  simp only [smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
-  ring_nf
-  apply mul_nonneg
-  · have h : (1 + (↑N : ℂ))⁻¹ = ↑((1 + (N : ℝ))⁻¹) := by
-      rw [Complex.ofReal_inv]; congr 1; push_cast; ring
-    rw [h, Complex.ofReal_re]
-    positivity
-  · exact normSq_nonneg _
-
 /-- **The Fejér kernel as a squared modulus.** Let $T > 0$ and, for $k \in \mathbb{Z}$, let
 $e_k(x) = e^{2\pi i k x / T}$ be the $k$-th Fourier character on the circle
 $\mathbb{R}/T\mathbb{Z}$. For every natural number $N$ and every $x \in \mathbb{R}/T\mathbb{Z}$,
@@ -340,6 +322,14 @@ theorem fejerKernel_eq_ofReal (N : ℕ) (x : AddCircle T) :
       ↑(normSq (∑ k ∈ range (N + 1), (fourier (↑k : ℤ) x : ℂ))) := by
     rw [fejer_dirichlet_sum_eq_sq, mul_conj]
   rw [h_inv, h_sum, ← Complex.ofReal_mul]
+
+/-- **Nonnegativity of the Fejér kernel.** Let $T > 0$. For every natural number $N$ and every
+$x \in \mathbb{R}/T\mathbb{Z}$, the real part of the $N$-th Fejér kernel at $x$ is nonnegative:
+$\operatorname{Re} K_N(x) \ge 0$. -/
+theorem fejerKernel_nonneg (N : ℕ) (x : AddCircle T) :
+    0 ≤ (fejerKernel N x).re := by
+  rw [fejerKernel_eq_ofReal, Complex.ofReal_re, normSq_eq_norm_sq]
+  positivity
 
 /-- **Properties of the Fejér kernel.** Let $T > 0$, let $N$ be a natural number, let $K_N$ be
 the $N$-th Fejér kernel on the circle $\mathbb{R}/T\mathbb{Z}$, let $\mu$ be the normalized Haar
@@ -366,13 +356,8 @@ theorem fejer_kernel_properties (N : ℕ) :
     exact coe_add_period T t
   · exact integral_fejerKernel N
   · intro δ hδ x hx
-    unfold fejerKernel
-    rw [fejer_dirichlet_sum_eq_sq, mul_conj, norm_smul, norm_inv,
-      show ‖(↑N + 1 : ℂ)‖ = ((N : ℝ) + 1) from by norm_cast,
-      show ‖(↑(normSq (∑ k ∈ range (N + 1), (fourier (↑k : ℤ) x : ℂ))) : ℂ)‖ =
-        ‖∑ k ∈ range (N + 1), (fourier (↑k : ℤ) x : ℂ)‖ ^ 2 from by
-        simp only [Complex.norm_real, normSq_eq_norm_sq]
-        exact Real.norm_of_nonneg (sq_nonneg _)]
+    rw [fejerKernel_eq_ofReal, Complex.norm_real, normSq_eq_norm_sq,
+      Real.norm_of_nonneg (by positivity)]
     have hfne : (fourier (1 : ℤ) x : ℂ) ≠ 1 := by
       intro h; linarith [show ‖(1 : ℂ) - fourier (1 : ℤ) x‖ = 0 from by
         rw [h, sub_self, norm_zero]]

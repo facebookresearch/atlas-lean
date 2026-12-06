@@ -50,31 +50,28 @@ open StatMech.Percolation (origin)
 
 variable {ω : ConfigSpace (Sym2 (Site 2))}
 
+/-- If `g` is periodic with period `p > 0` (`g k = g (k % p)` for all `k`) and injective on
+`Set.Iio p`, then `g a = g b` implies `a % p = b % p`. -/
+private theorem mod_eq_mod_of_periodic_injOn {V : Type*} {g : ℕ → V} {p : ℕ} (hp : 0 < p)
+    (hper : ∀ k, g k = g (k % p)) (hinj : Set.InjOn g (Set.Iio p)) {a b : ℕ}
+    (h : g a = g b) : a % p = b % p := by
+  rw [hper a, hper b] at h
+  exact hinj (Set.mem_Iio.mpr (Nat.mod_lt _ hp)) (Set.mem_Iio.mpr (Nat.mod_lt _ hp)) h
+
 theorem polygon_edges_nodup {V : Type*} (g : ℕ → V) (p : ℕ) (hp : 3 ≤ p)
     (hper : ∀ k, g k = g (k % p)) (hinj : Set.InjOn g (Set.Iio p)) :
     ((List.range p).map (fun k => s(g k, g (k + 1)))).Nodup := by
   apply List.Nodup.map_on
   · intro i hi j hj h
     rw [List.mem_range] at hi hj
-    have hi1 : g (i + 1) = g ((i + 1) % p) := hper (i + 1)
-    have hj1 : g (j + 1) = g ((j + 1) % p) := hper (j + 1)
-    have hmodi : (i + 1) % p < p := Nat.mod_lt _ (by omega)
-    have hmodj : (j + 1) % p < p := Nat.mod_lt _ (by omega)
-    have vi : (i + 1) % p = if i + 1 = p then 0 else i + 1 := by
-      by_cases hc : i + 1 = p
-      · simp [hc]
-      · rw [ite_eq_right hc, Nat.mod_eq_of_lt (by omega)]
-    have vj : (j + 1) % p = if j + 1 = p then 0 else j + 1 := by
-      by_cases hc : j + 1 = p
-      · simp [hc]
-      · rw [ite_eq_right hc, Nat.mod_eq_of_lt (by omega)]
-    rw [hi1, hj1, Sym2.eq_iff] at h
+    rw [Sym2.eq_iff] at h
     rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact hinj (Set.mem_Iio.mpr hi) (Set.mem_Iio.mpr hj) h1
-    · have e1 : i = (j + 1) % p := hinj (Set.mem_Iio.mpr hi) (Set.mem_Iio.mpr hmodj) h1
-      have e2 : (i + 1) % p = j := hinj (Set.mem_Iio.mpr hmodi) (Set.mem_Iio.mpr hj) h2
-      rw [vi] at e2; rw [vj] at e1
-      split_ifs at e1 e2 <;> omega
+    · have e1 : i ≡ j + 1 [MOD p] := mod_eq_mod_of_periodic_injOn (by omega) hper hinj h1
+      have e2 : i + 1 ≡ j [MOD p] := mod_eq_mod_of_periodic_injOn (by omega) hper hinj h2
+      have hcycle : i + 2 ≡ i [MOD p] := (e2.add_right 1).trans e1.symm
+      have hp2 : p ≤ 2 := Nat.le_of_dvd (by decide) (Nat.add_modEq_left_iff.mp hcycle)
+      omega
   · exact List.nodup_range
 
 theorem polygon_support_tail_nodup {V : Type*} (g : ℕ → V) (p : ℕ) (hp : 1 ≤ p)
@@ -88,20 +85,9 @@ theorem polygon_support_tail_nodup {V : Type*} (g : ℕ → V) (p : ℕ) (hp : 1
   apply List.Nodup.map_on
   · intro a ha b hb h
     rw [List.mem_range'] at ha hb
-    have hpa : a % p < p := Nat.mod_lt _ (by omega)
-    have hpb : b % p < p := Nat.mod_lt _ (by omega)
-    rw [hper a, hper b] at h
-    have key : a % p = b % p := hinj (Set.mem_Iio.mpr hpa) (Set.mem_Iio.mpr hpb) h
-    have va : a % p = if a = p then 0 else a := by
-      by_cases hc : a = p
-      · simp [hc]
-      · rw [ite_eq_right hc, Nat.mod_eq_of_lt (by omega)]
-    have vb : b % p = if b = p then 0 else b := by
-      by_cases hc : b = p
-      · simp [hc]
-      · rw [ite_eq_right hc, Nat.mod_eq_of_lt (by omega)]
-    rw [va, vb] at key
-    split_ifs at key <;> omega
+    have key : a % p = b % p := mod_eq_mod_of_periodic_injOn (by omega) hper hinj h
+    exact Nat.mod_injOn_Ico 1 p (Finset.mem_Ico.mpr ⟨by omega, by omega⟩)
+      (Finset.mem_Ico.mpr ⟨by omega, by omega⟩) key
   · exact List.nodup_range'
 
 theorem orbitFaceWalk_edges (K : Set (Site 2)) (e : Dart) (he : IsBoundaryDart K e) (n : ℕ) :
