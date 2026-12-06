@@ -14,6 +14,7 @@ public import Mathlib.Data.Nat.ModEq
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountCongruences
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountInfiniteFamily
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPendCountTwentySevenMulAddNineteen
 
 /-!
 # Congruences for POND and PEND partitions
@@ -36,15 +37,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **Congruence modulo 3 for PEND partitions of 27n + 19.** Let $\mathrm{pend}(m)$ be the
-number of PEND partitions of $m$. For every natural number $n$,
-$\mathrm{pend}(27n + 19) \equiv 0 \pmod{3}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 2 (`jis-2024-24.4.7-thm-2`). -/
-public theorem_wanted pendCount_twentySeven_mul_add_nineteen (n : ℕ) :
-    pendCount (27 * n + 19) ≡ 0 [MOD 3]
 
 /-- **Internal congruence modulo 3 for POND partitions.** Let $\mathrm{pond}(m)$ be the number
 of POND partitions of $m$. For every natural number $n$,
