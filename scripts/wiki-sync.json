@@ -166647,6 +166647,7 @@
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.measMatrix": "d8099355cffa5a52",
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.semidefiniteRelaxation_dataConsistency": "c3f9509e30ff0219",
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.xOf": "d9ffded91aea3316",
+"WantedExt.Biology.SupervisedPCAWanted.hsic_maximization": "08d9b5bfab67fbc0",
 "WantedExt.Biology.SuprathresholdOrnsteinUhlenbeckWanted.firstPassageDensity_lower_bound": "07bf0775e079fe88",
 "WantedExt.Biology.SuprathresholdOrnsteinUhlenbeckWanted.firstPassageTime": "b15e1a6a5ae7b004",
 "WantedExt.Biology.SurvivalOfFlattestWanted.IsPlateauEigenvalue": "ab1efbc6ef5fb865",
