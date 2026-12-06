@@ -12,14 +12,6 @@ $$
 
 Read this as stacking thin horizontal slices: a slice's volume is approximated by its area times its thickness. For the upright, level rectangular toy hull of length $L>0$, beam (width) $B>0$ and height $H>0$, the formula is $V(t)=LBt$ **only for $0\le t\le H$**, from the bottom to the top. In particular $V(0)=0$ and $V(H)=LBH$. Raising the waterline farther cannot displace more than the full exterior volume; such heights are not inputs to this curve. The graph has draft on its horizontal axis and volume on its vertical axis. The waterline is a geometric input here; this curve alone does not select the draft at which the hull floats.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. Strang and E. Herman, *Calculus Volume 2*, [§2.2, “Determining Volumes by Slicing,” the slicing formula and the constant-cross-section case](https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing). Here the slices are horizontal and the upper integration limit is the waterline.
