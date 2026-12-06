@@ -1,0 +1,60 @@
+# The two core circles in a torus-knot complement
+
+Follow a parallel of a torus knot on the torus that carries it. Viewed from one side, this loop goes around a solid-torus core $p$ times; viewed from the other, it goes around the other core $q$ times. The two descriptions of **one loop** give the defining relation of the complement group. Neither generator is defined by circling the removed knot in a small normal disk.
+
+## The slope and its parallel
+
+Use the unit sphere in $\mathbb C^2$, with coordinates $(z,w)$. Its torus $T$ of equal coordinate moduli consists of the points $(u,v)/\sqrt{2}$ with $u,v\in S^1$. Choose nonzero integers $p,q$ with $\gcd(|p|,|q|)=1$. The curve $s\mapsto (s^p,s^q)/\sqrt{2}$ has image $K$. The two powers determine $s$ by Bézout's identity; the angular derivative is nonzero, so compactness makes this injective immersion an embedding. No primality of either exponent is required: $(4,9)$ is a primitive slope. Without coprimality the same formula traverses the reduced slope several times; it does not parametrize all components of a torus link.
+
+Complete the slope to an integer basis: choose $r,h$ with $ph-qr=1$. In phase coordinates the map $(s,t)\mapsto (s^pt^r,s^qt^h)$ has an inverse given by the inverse integer matrix. It sends $t=1$ onto the knot. Thus $T\setminus K$ is an open annulus. Fix $t_0\ne 1$ on the unit circle. Traversing the $s$-circle positively at $t=t_0$ gives an oriented generator in the complement, whereas the parallel at $t=1$ is not available there.
+
+## Cutting the complement
+
+Write $X=S^3\setminus K$. Let $A$ be the closed side $|z|\ge |w|$, and $B$ the other closed side. On $A$, the phase of $z$ and the disk coordinate $w$ determine the point. Shrinking $w$ to zero while retaining the phase and adjusting the modulus of $z$ to stay on the sphere retracts $A\setminus K$ to the $z$-core. For positive time this motion stays strictly on the $A$ side, including when it starts on the remaining boundary. Interchanging coordinates retracts $B\setminus K$ to the $w$-core.
+
+These sides are not open, and their retractions need not agree on the annulus. To get an open cover, write the moduli near $T$ as $(\cos\theta,\sin\theta)$; the torus is at $\theta=\pi/4$. Take the open collar $W$ with $|\theta-\pi/4|<\epsilon<\pi/4$ and with phase pair **off** the slope. Use $U=\operatorname{int}(A)\cup W$ and $V=\operatorname{int}(B)\cup W$ (interiors in the sphere). They cover $X$: only the middle torus requires a phase restriction. Their intersection is exactly $W$, a product of the annulus with an interval. In $U$ slide the collar points on the $B$ side back to the middle torus at fixed phases, leaving the $A$ side fixed; then apply the disk shrink. The opposite slide works in $V$. All three open sets are path connected.
+
+Base the loops at $s=1$ on the chosen parallel. The basepoint traces of the retractions connect it to the core basepoints. Choose $a$ around the $z$-core and $b$ around the $w$-core in the directions of increasing phase, transporting them back along these paths. On the parallel, the two phase maps are $s\mapsto s^pt_0^r$ and $s\mapsto s^qt_0^h$. Their signed winding numbers are $p$ and $q$: the two inclusion maps on fundamental groups therefore take the same generator to $a^p$ and $b^q$.
+
+The two-open-set van Kampen theorem now gives $\pi_1(X)\cong\langle a,b\mid a^p=b^q\rangle$. To see why there are no missing generators or relations here, subdivide a loop into arcs in the two open sets. Join each change of side to the basepoint inside $W$; inserting each joining path and its reverse gives a word in the two core groups. For a null-homotopy of such a word, take a sufficiently fine rectangular subdivision of the parameter square so each small face maps to one side, respecting the subdivisions of its boundary. Base the vertices in $W$ by paths in $W$, and the remaining vertices by paths in their unique side. The based boundary of each small face is trivial in its side. An edge shared by different sides, including its basing paths, lies in $W$, so either reading of it gives the same group element once the two images of the annulus generator are identified. Cancelling internal edges as the faces are joined gives the outer boundary relation. Thus the kernel is precisely the normal closure of $a^pb^{-q}$. A path from any other basepoint to this one transports the computation; the isomorphism need not be independent of the path.
+
+There are two different ambient comparisons. For a closed tubular neighbourhood $N$ of this smooth knot, push each nonzero normal radius out to the boundary of its disk, fixing the boundary and everything outside. This retracts $X$ onto the compact exterior $S^3\setminus\operatorname{int}N$. For stereographic projection, delete a point off $K$. Adjoining a small open ball about that point to the punctured complement recovers $X$; the intersection is a punctured ball, homotopy equivalent to a two-sphere. Both it and the ball are simply connected, so inclusion preserves the fundamental group. This second argument is not a homotopy equivalence assertion. In the Euclidean ring-torus formula the angle about the symmetry axis is the longitude, and the angle around the tube section is the meridian of the **solid torus**. These directions correspond respectively to the first and second phase directions here: the first survives inside and bounds a disk in the compactified outside, the second does the reverse. This identifies slope conventions, not a pointwise stereographic parametrization.
+
+## What the group detects
+
+After abelianization the exponent sums satisfy the single additive relation $(p,-q)=0$. The map $(m,n)\mapsto qm+pn$ onto $\mathbb Z$ has kernel generated by $(p,-q)$, by coprimality. Thus the two cores represent $q$ and $p$, up to a simultaneous choice of sign. By the first Hurewicz theorem these are also their classes in first integral homology. Unmarked first homology is therefore infinite cyclic for every slope here. The full fundamental group need not be cyclic: for $|p|,|q|>1$ send the cores to the respective standard generators of $C_{|p|}*C_{|q|}$, where $C_d$ is cyclic of order $d$. Both powers become trivial, and the images generate. The two products of the generators in opposite orders are distinct reduced words, so this quotient is nonabelian.
+
+For $(2,3)$ one can see noncommutativity in a finite group: $a\mapsto(12)$ and $b\mapsto(123)$ respect the relation and generate $S_3$. For $|p|=1$, the relation instead eliminates $a$. Geometrically the embeddings $s\mapsto(s^p\cos\theta,s^q\sin\theta)$, as $\theta$ decreases from $\pi/4$ to zero, isotope the knot to the great circle on the $z$-axis; the first phase still determines $s$ throughout. Isotopy extension gives an ambient isotopy. Swap the coordinates for $|q|=1$. It is the isotopy, not merely the cyclic presentation, that identifies these knots as unknotted. Conjugating the second complex coordinate reflects the ambient sphere and sends $(2,3)$ to $(2,-3)$. Its restriction to the complement gives isomorphic unmarked groups (in the presentations, invert the second generator). Different groups can obstruct ambient isotopy; this calculation neither classifies knots nor distinguishes a trefoil's handedness.
+
+## Expansion
+
+- A primitive signed slope embeds a smooth circle on the splitting torus, with open annular complement generated by an oriented parallel of that slope.
+- The compact exterior is a deformation retract of the open complement; stereographic deletion away from the knot induces an isomorphism on fundamental groups.
+- The complement has two open sets with solid-torus core retractions whose overlap retracts to the annulus; its generator has inclusion images of winding numbers $p$ and $q$.
+- At every basepoint of the complement the core loops, transported to that point, give the presentation $\langle a,b\mid a^p=b^q\rangle$.
+- The abelianized group is first integral homology, infinite cyclic with core classes $q,p$; if both absolute exponents exceed one, the full group has the nonabelian quotient $C_{|p|}*C_{|q|}$.
+- The presentation is cyclic on a geometrically unknotted unit slope and has an $S_3$ quotient for the trefoil, while reflection leaves its unmarked isomorphism type unchanged.
+
+## Depends on
+
+- [Complement of a knot](knot-complement.md)
+- [Knot group](knot-group.md)
+- [Standard torus curve in three-space](../distortion-of-knots/standard-torus-curve.md)
+- [Finite group presentations](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md)
+- [Abelianization](../../../GroupTheory/commutators-and-engel-conditions/abelianization.md)
+- [Free product](../../../GroupTheory/free-groups/free-products/free-product.md)
+- [Symmetric group](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
+
+## Proof depends on
+
+- [Fundamental group of the circle](../../algebraic-topology/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
+- [Fundamental groups under homotopy equivalence](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
+- [Fundamental groups under homeomorphism](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homeomorph-at.md)
+- [First homology and the abelianized fundamental group](../../algebraic-topology/hurewicz-theorem/hurewicz-h1-abelianization.md)
+
+## Sources
+
+- Allen Hatcher, *Algebraic Topology*, §1.2: [Theorem 1.20, p. 43](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=52) (open-cover gluing); [Example 1.24, pp. 47–49](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=56) (PDF pp. 56–58: positive coprime slopes, the two mapping cylinders, compactification and the cyclic-factor quotient). The collar calculation above keeps track of signs directly. [Theorem 2A.1, p. 166](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=175), identifies a loop with its first-homology class.
+- Frédéric Paulin, *Topologie algébrique élémentaire*, ENS M1, 2009–10: [E.33, p. 59](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=59), solution pp. 64–66, detects noncommutativity through the permutation of cubic roots; [E.47(6), p. 89](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=89), solution pp. 94–95, obtains the presentation from the two core windings. The permutation action is a comparison, not itself a presentation.
+- Frédéric Paulin, *Introduction topologique à la géométrie*, Orsay M1, 2025–26: [E.37, p. 73](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=73), solution pp. 93–95, and [E.45(6), p. 112](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=112), solution p. 121, give the corresponding root-cover and trefoil calculations. The [2022 final, I(4a–c), p. 368](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=368), solution pp. 395–396, uses the unit sphere; it is the group calculation, not a fibration proof, that is used here. The [2024 midterm, II(2–5), pp. 374–375](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=374), solution pp. 417–419, gives a parallel loop and both powers; note 203 explains the need to justify the closed-cover calculation.
+- Tau Ceti, *Geometric topology and the Kirby-list problems*, [§4.4.7](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricTopology/README.md#L3114-L3136), [§4.11](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricTopology/README.md#L5371-L5383) and [§8.5.2](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricTopology/README.md#L7442-L7471): the two-strand example, signed slope convention and context of exterior groups, respectively.
