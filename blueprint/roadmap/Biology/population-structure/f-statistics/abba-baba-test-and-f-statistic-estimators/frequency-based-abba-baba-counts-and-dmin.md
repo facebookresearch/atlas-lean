@@ -32,18 +32,6 @@ $n_{ABBA} = \sum_i [(1-\hat p_{i1})\hat p_{i2}\hat p_{i3}(1-\hat p_{iO}) + \hat 
 $n_{BABA} = \sum_i [\hat p_{i1}(1-\hat p_{i2})\hat p_{i3}(1-\hat p_{iO}) + (1-\hat p_{i1})\hat p_{i2}(1-\hat p_{i3})\hat p_{iO}]$ recovers
 Patterson's four-population $D$.
 
-## Depends on
-
-- [Polarized ABBA site-pattern indicator](abba-pol.md)
-- [Polarized BABA site-pattern indicator](baba-pol.md)
-- [Unpolarized ABBA site-pattern indicator](abba.md)
-- [Unpolarized BABA site-pattern indicator](baba.md)
-
-## Proof depends on
-
-- [Sampling expectation of a product factorizes](sample-expect-prod.md)
-- [The unpolarized D-statistic numerator vanishes on a tree](integral-sample-expect-abba-eq-baba.md)
-
 ## Expansion
 
 Drawing one allele independently from each population at site $i$, the probability of pattern ABBA is
@@ -54,6 +42,18 @@ zero in the true arrangement, so $D_{\min}$, being at most the absolute value of
 arrangements; this bounds $D_{\min}$ by a statistic whose numerator is centred, but the absolute value and the data-chosen
 arrangement keep $D_{\min}$ itself from having mean zero. (Malinsky, Matschiner and Svardal 2021, Equations 1–3 and the description
 of Dtrios.)
+
+Statement prerequisites:
+
+- [Polarized ABBA site-pattern indicator](abba-pol.md)
+- [Polarized BABA site-pattern indicator](baba-pol.md)
+- [Unpolarized ABBA site-pattern indicator](abba.md)
+- [Unpolarized BABA site-pattern indicator](baba.md)
+
+Proof prerequisites:
+
+- [Sampling expectation of a product factorizes](sample-expect-prod.md)
+- [The unpolarized D-statistic numerator vanishes on a tree](integral-sample-expect-abba-eq-baba.md)
 
 ## Sources
 
