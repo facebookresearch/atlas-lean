@@ -18,4 +18,6 @@ Structural identifiability of linear time-invariant state-space structures, as u
 - [Canonical Coefficients](canonical-coefficients.md)
 - [Transfer Invariants](transfer-invariants.md)
 - [Invariant Fiber](invariant-fiber.md)
+- [Degree bounds for LTI transfer functions](transfer-degree-bounds.md)
 - [Structural identifiability of LTI state-space structures from transfer-function invariants](structural-identifiability-of-lti-state-space-structures-from-transfer-function-invariants.md)
+- [Transfer-function criteria for structural identifiability](structural-identifiability-iff-invariant.md)
