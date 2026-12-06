@@ -36,11 +36,6 @@ noncomputable def actionPayoff {V : Type*} [Fintype V] {m : V → ℕ}
     (G : PolymatrixGame V m) (x : ∀ i, Fin (m i + 1) → ℝ) (i : V) (a : Fin (m i + 1)) : ℝ :=
   ∑ j, ∑ b, G.payoffs i j a b * x j b
 
-/-- Mean payoff `u_i(x) = ∑ a, x_i(a) u_{i,a}(x)` of player `i`. -/
-noncomputable def meanPayoff {V : Type*} [Fintype V] {m : V → ℕ}
-    (G : PolymatrixGame V m) (x : ∀ i, Fin (m i + 1) → ℝ) (i : V) : ℝ :=
-  ∑ a, x i a * actionPayoff G x i a
-
 /-- Cumulative-payoff space `∏ i, ℝ^{m i}`: one coordinate per non-reference action. -/
 abbrev CumulativePayoff (V : Type*) (m : V → ℕ) := (Σ i, Fin (m i)) → ℝ
 
@@ -49,7 +44,8 @@ noncomputable def normFactor {V : Type*} {m : V → ℕ}
     (y : CumulativePayoff V m) (i : V) : ℝ :=
   1 + ∑ k, Real.exp (y ⟨i, k⟩)
 
-/-- The inverse diffeomorphism `f⁻¹` (source Eq. 12): `x_{i,0} = 1 / S(y_i)` and
+/-- The map `f⁻¹` from cumulative-payoff space to the product of simplices (source Eq. 12):
+`x_{i,0} = 1 / S(y_i)` and
 `x_{i,k+1} = e^{y_{i,k}} / S(y_i)`. -/
 noncomputable def fromCumulative {V : Type*} {m : V → ℕ}
     (y : CumulativePayoff V m) (i : V) (a : Fin (m i + 1)) : ℝ :=
@@ -70,9 +66,7 @@ noncomputable def vectorDivergence {V : Type*} [Fintype V] {m : V → ℕ}
     (v : CumulativePayoff V m → CumulativePayoff V m) (y : CumulativePayoff V m) : ℝ :=
   LinearMap.trace ℝ (CumulativePayoff V m) ↑(fderiv ℝ v y)
 
-/-- Volume conservation at `y`: the divergence of `cumulativeVectorField G` vanishes there.
-By Liouville's formula (source Eq. 4) this is the infinitesimal form of volume preservation
-by its flow. -/
+/-- Volume conservation at `y`: the divergence of `cumulativeVectorField G` vanishes there. -/
 def VolumeConservativeAt {V : Type*} [Fintype V] {m : V → ℕ}
     (G : PolymatrixGame V m) (y : CumulativePayoff V m) : Prop :=
   vectorDivergence (cumulativeVectorField G) y = 0
@@ -107,7 +101,7 @@ column constant satisfies `c b = A b b`.
 Source: V. Boone, G. Piliouras, "From Darwin to Poincaré and von Neumann: recurrence and
 cycles in evolutionary and algorithmic game theory", in Web and Internet Economics (WINE
 2019), LNCS 11920, Springer, 2019, pp. 85–99, https://doi.org/10.1007/978-3-030-35389-6_7;
-numbering as in arXiv:1910.01334, Section 3 (Theorems 2, 3, 4) and Appendix A (divergence
+numbering as in arXiv:1910.01334, Section 4 (Theorems 2, 3, 4) and Appendix A (divergence
 formula, Lemma 7), https://doi.org/10.48550/arXiv.1910.01334. -/
 public theorem_wanted isVolumeConservative_iff_diagonal_equivZeroSum
     {V : Type*} [Fintype V] {m : V → ℕ} (G : PolymatrixGame V m) :

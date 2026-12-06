@@ -4,7 +4,6 @@ Replicator dynamics of zero-sum evolutionary games, the prototype being Rock-Pap
 
 - [Polymatrix Game](polymatrix-game.md)
 - [Action Payoff](action-payoff.md)
-- [Mean Payoff](mean-payoff.md)
 - [Cumulative Payoff](cumulative-payoff.md)
 - [Norm Factor](norm-factor.md)
 - [From Cumulative](from-cumulative.md)
