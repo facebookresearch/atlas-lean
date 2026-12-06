@@ -96190,6 +96190,7 @@
 "MathlibExt.Geometry.MixedIntegerLinearProgram.feasible_subset_relaxation": "6c0b6406d2dfcf23",
 "MathlibExt.Geometry.MixedIntegerLinearProgram.mem_feasible_iff": "56d53827b0d13685",
 "MathlibExt.Geometry.MixedIntegerLinearProgram.mem_feasible_univ_iff": "fc5d434b937486b1",
+"MathlibExt.Geometry.MixedIntegerLinearProgrammingWanted.mixedIntegerLinearProgram_specification": "7a4c25166ca717af",
 "MathlibExt.Geometry.Mobius.IsCoefficientSphere": "e709e5822a8df751",
 "MathlibExt.Geometry.Mobius.IsGeneralizedSphere": "2176ac1afd0daf6c",
 "MathlibExt.Geometry.Mobius.IsGeneralizedSphere.exists_isMobius_image_eq": "0eaa37ff771ed7b1",
