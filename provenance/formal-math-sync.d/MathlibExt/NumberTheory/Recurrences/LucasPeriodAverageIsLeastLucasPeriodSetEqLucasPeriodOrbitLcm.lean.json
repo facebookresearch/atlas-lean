@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasPeriodAverageIsLeastLucasPeriodSetEqLucasPeriodOrbitLcm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3329e4e2810e62bb2ffce42c2932f71334f66be96b8668b58f92e5c90c1d51a6", "rationale": "Moved `LucasPeriodOrbitCloses`, `lucasPeriodOrbitIndex`, `lucasPeriodOrbitLcm` from WantedExt/NumberTheory/Recurrences/LucasPeriodAverageWanted.lean when `isLeast_lucasPeriodSet_eq_lucasPeriodOrbitLcm` was proved, preserving their names, definitions and statements."}
+  ]
+}
