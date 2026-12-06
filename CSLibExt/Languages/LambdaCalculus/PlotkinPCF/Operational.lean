@@ -180,7 +180,8 @@ theorem step_cond₂_inv {σ : Ground} {L : Tm [] Ty.o} {M : Tm [] (.base σ)} {
 open Relation in
 /-- **One-step diamond property.** For closed terms, if `M → M₂` and `M → M₃`, then there is a term
 `M₄` such that each of `M₂` and `M₃` either equals `M₄` or reduces to it in one step. (Plotkin, *LCF
-considered as a programming language*, Section 4, the remark after the rules for `:⊃`.) -/
+considered as a programming language*, Section 4, the remark after the rules for `:⊃`. Plotkin
+states this for terms in general; here the terms are closed.) -/
 theorem Step.diamond {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Step t t₁) (h₂ : Step t t₂) :
     ∃ u, ReflGen Step t₁ u ∧ ReflGen Step t₂ u := by
   induction h₁ with
@@ -381,7 +382,7 @@ theorem Step.diamond {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Step t t₁) (h₂
 
 /-- **Reduction of PCF is deterministic.** On closed terms of Plotkin's PCF, without the parallel
 conditional, immediate reduction is a partial function. (Plotkin, *LCF considered as a programming
-language*, Section 2.) -/
+language*, Section 2. Plotkin states this for terms in general; here the terms are closed.) -/
 theorem Step.deterministic {A : Ty} {t t₁ t₂ : Tm [] A} (ht : t.IsSequential) (h₁ : Step t t₁)
     (h₂ : Step t t₂) : t₁ = t₂ := by
   induction h₁ with
@@ -610,8 +611,8 @@ def RenInjective {Γ Δ : List Ty} (ρ : Ren Γ Δ) : Prop :=
 number of occurrences of a hole for a term of type `A` in the context `Γ`, at any depth and under
 any binders. Each occurrence of the hole carries a renaming `ρ` from `Γ` to the context of the
 occurrence, which says which variable around the occurrence each variable of the term put into
-the hole denotes; the renaming is injective, since Plotkin's variables are names and distinct
-free variables of the term are captured by distinct binders. As terms are typed in their context,
+the hole denotes; the renaming is injective, since Plotkin's variables are names: distinct
+input variables are sent to distinct variables in scope. As terms are typed in their context,
 every variable of `Γ` is sent to some variable around each occurrence. The other constructors
 build terms around the holes: a term without holes, an abstraction, and an application.
 (Plotkin, *LCF considered as a programming language*, Section 2, contexts `C[·, …, ·]`.) -/
@@ -628,8 +629,8 @@ inductive Ctx (Γ : List Ty) (A : Ty) : List Ty → Ty → Type where
 
 /-- **Filling the holes of a context** with a term `M`, written `C[M]`: each occurrence of the hole
 becomes `M` with its variables renamed into the scope at that occurrence, as the occurrence says.
-They may refer to binders around the occurrence or remain free in the output context; only for a
-closing context, with output context `[]`, are all of them captured. -/
+They may refer to binders around the occurrence or remain free in the output context; if the output
+context is empty, no variable can remain free. -/
 def Ctx.plug {Γ : List Ty} {A : Ty} : {Δ : List Ty} → {B : Ty} → Ctx Γ A Δ B → Tm Γ A → Tm Δ B
   | _, _, .hole ρ _, t => t.rename ρ
   | _, _, .term s, _ => s
