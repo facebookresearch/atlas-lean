@@ -1,6 +1,6 @@
 # Restricted trees explain RBMG components
 
-Every connected component of an RBMG is again an RBMG: if $(G^*,\sigma^*)$ is a connected component with vertex set $L^*$ of an RBMG explained by $(T,\sigma)$, then $(G^*,\sigma^*)$ is itself an RBMG, explained by the restriction $T_{|L^*}$ of $T$ to $L^*$.
+This page concerns a single connected component of a reciprocal best match graph. Given a leaf-coloured gene tree that explains the whole graph, it asks whether the component is a reciprocal best match graph on its own, and which tree explains it.
 
 Let $(T,\sigma)$ be a rooted gene tree with leaf set $L$ and a surjective leaf colouring $\sigma : L \to S$ by species, $|S| \ge 2$ (every species of $S$ colours at least one leaf, as the source assumes throughout). A leaf $y$ is a *best match* of $x$ if $\operatorname{lca}(x,y) \preceq \operatorname{lca}(x,y')$ for every leaf $y'$ with $\sigma(y') = \sigma(y)$; $x$ and $y$ are *reciprocal best matches* if each is a best match of the other. The tree $(T,\sigma)$ *explains* the undirected coloured graph $(G,\sigma)$ on $L$ if $xy$ is an edge exactly when $\sigma(x) \ne \sigma(y)$ and $x, y$ are reciprocal best matches; $(G,\sigma)$ is a *reciprocal best match graph* (RBMG) if some leaf-coloured tree explains it.
 

@@ -1,6 +1,6 @@
-# RBMG characterization by connected components
+# RBMGs characterized by connected components
 
-RBMGs are characterized by their connected components. An undirected leaf-coloured graph $(G,\sigma)$ is an RBMG if and only if every connected component of $G$ is an RBMG and at least one connected component contains vertices of all colours of $S$.
+This page asks how being a reciprocal best match graph relates to the connected components of an undirected leaf-coloured graph. It also asks which condition on the colours that the components carry is needed for that relation.
 
 Let $(T,\sigma)$ be a rooted gene tree with leaf set $L$ and a surjective leaf colouring $\sigma : L \to S$ by species, $|S| \ge 2$ (every species of $S$ colours at least one leaf, as the source assumes throughout). A leaf $y$ is a *best match* of $x$ if $\operatorname{lca}(x,y) \preceq \operatorname{lca}(x,y')$ for every leaf $y'$ with $\sigma(y') = \sigma(y)$; $x$ and $y$ are *reciprocal best matches* if each is a best match of the other. The tree $(T,\sigma)$ *explains* the undirected coloured graph $(G,\sigma)$ on $L$ if $xy$ is an edge exactly when $\sigma(x) \ne \sigma(y)$ and $x, y$ are reciprocal best matches; $(G,\sigma)$ is a *reciprocal best match graph* (RBMG) if some leaf-coloured tree explains it.
 
