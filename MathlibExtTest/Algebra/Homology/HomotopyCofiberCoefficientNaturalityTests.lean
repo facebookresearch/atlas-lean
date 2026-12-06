@@ -97,13 +97,17 @@ private def rightReader : cone.X (-1) ⟶ Q :=
     (biprod.snd : point.X 0 ⊞ point.X 0 ⟶ point.X 0) ≫ pointZeroIso.hom
 
 private lemma leftUnit_reader : leftUnit ≫ leftReader = 𝟙 Q := by
-  simp only [leftUnit, leftReader, Category.assoc,
-    homotopyCofiber.inlX_fstX_assoc, biprod.inl_fst_assoc,
+  dsimp only [leftUnit, leftReader]
+  simp only [Category.assoc]
+  erw [homotopyCofiber.inlX_fstX_assoc mappedφ 0 (-1) edge,
+    biprod.inl_fst_assoc (X := point.X 0) (Y := point.X 0),
     Category.id_comp, Iso.inv_hom_id]
 
 private lemma rightUnit_reader : rightUnit ≫ rightReader = 𝟙 Q := by
-  simp only [rightUnit, rightReader, Category.assoc,
-    homotopyCofiber.inlX_fstX_assoc, biprod.inr_snd_assoc,
+  dsimp only [rightUnit, rightReader]
+  simp only [Category.assoc]
+  erw [homotopyCofiber.inlX_fstX_assoc mappedφ 0 (-1) edge,
+    biprod.inr_snd_assoc (X := point.X 0) (Y := point.X 0),
     Category.id_comp, Iso.inv_hom_id]
 
 private lemma leftUnit_map : leftUnit ≫ coefficientCofiberMap.f (-1) = leftUnit := by
@@ -112,7 +116,7 @@ private lemma leftUnit_map : leftUnit ≫ coefficientCofiberMap.f (-1) = leftUni
         (homotopyCofiber.mapArrowHom mappedφ mappedφ predecessor coefficientArrow).f (-1) =
     pointZeroIso.inv ≫ (biprod.inl : point.X 0 ⟶ point.X 0 ⊞ point.X 0) ≫
       homotopyCofiber.inlX mappedφ 0 (-1) edge
-  rw [homotopyCofiber.inlX_mapArrowHom_assoc]
+  erw [homotopyCofiber.inlX_mapArrowHom predecessor coefficientArrow 0 (-1) edge]
   change pointZeroIso.inv ≫ (biprod.inl : point.X 0 ⟶ point.X 0 ⊞ point.X 0) ≫
       (biprod.fst : point.X 0 ⊞ point.X 0 ⟶ point.X 0) ≫
         (biprod.inl : point.X 0 ⟶ point.X 0 ⊞ point.X 0) ≫
@@ -125,7 +129,7 @@ private lemma rightUnit_map : rightUnit ≫ coefficientCofiberMap.f (-1) = 0 := 
   change pointZeroIso.inv ≫ (biprod.inr : point.X 0 ⟶ point.X 0 ⊞ point.X 0) ≫
       homotopyCofiber.inlX mappedφ 0 (-1) edge ≫
         (homotopyCofiber.mapArrowHom mappedφ mappedφ predecessor coefficientArrow).f (-1) = 0
-  rw [homotopyCofiber.inlX_mapArrowHom_assoc]
+  erw [homotopyCofiber.inlX_mapArrowHom predecessor coefficientArrow 0 (-1) edge]
   change pointZeroIso.inv ≫ (biprod.inr : point.X 0 ⟶ point.X 0 ⊞ point.X 0) ≫
       (biprod.fst : point.X 0 ⊞ point.X 0 ⟶ point.X 0) ≫
         (biprod.inl : point.X 0 ⟶ point.X 0 ⊞ point.X 0) ≫

@@ -55,6 +55,7 @@ theorem mapHomologicalComplexExtendIso_coefficient_naturality (η : F ⟶ G) :
         G.map ((K.extendXIso e rfl).hom) =
       (((G.mapHomologicalComplex c).obj K).extendXIso e rfl).hom :=
       G.mapHomologicalComplexExtendIso_hom_app_f e K i (e.f i) rfl
+    simp only [comp_f, Category.assoc]
     change (extendMap ((η.mapHomologicalComplex c).app K) e).f (e.f i) ≫
         (((G.mapHomologicalComplexExtendIso e).hom.app K).f (e.f i) ≫
           G.map ((K.extendXIso e rfl).hom)) =
@@ -85,8 +86,9 @@ theorem mapHomologicalComplexExtendIso_identity :
   · obtain ⟨i, rfl⟩ := hn
     apply (cancel_mono ((K.extendXIso e rfl).hom)).1
     have h := mapHomologicalComplexExtendIso_hom_app_f (𝟭 C) e K i (e.f i) rfl
-    have hX : ((((𝟭 C).mapHomologicalComplex c).obj K).extendXIso e rfl).hom =
-        (K.extendXIso e rfl).hom := by rfl
+    have hX : ((((𝟭 C).mapHomologicalComplex c).obj K).extendXIso e
+        (i := i) (i' := e.f i) rfl).hom =
+        (K.extendXIso e (i := i) (i' := e.f i) rfl).hom := by rfl
     rw [hX, Functor.id_map] at h
     change ((mapHomologicalComplexExtendIso (𝟭 C) e).hom.app K).f (e.f i) ≫
       (K.extendXIso e rfl).hom = (K.extendXIso e rfl).hom
@@ -111,6 +113,7 @@ theorem mapHomologicalComplexExtendIso_comp :
     have hH := H.mapHomologicalComplexExtendIso_hom_app_f e
       ((F.mapHomologicalComplex c).obj K) i (e.f i) rfl
     have hFH := mapHomologicalComplexExtendIso_hom_app_f (F ⋙ H) e K i (e.f i) rfl
+    simp only [comp_f, Functor.mapHomologicalComplex_map_f, Category.assoc]
     change ((mapHomologicalComplexExtendIso (F ⋙ H) e).hom.app K).f (e.f i) ≫
         H.map (F.map ((K.extendXIso e rfl).hom)) =
       ((H.mapHomologicalComplexExtendIso e).hom.app ((F.mapHomologicalComplex c).obj K)).f

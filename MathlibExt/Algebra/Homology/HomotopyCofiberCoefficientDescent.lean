@@ -48,16 +48,10 @@ theorem mapHomologicalComplexObjXIso_hom_sndX (i : ι) :
         sndX ((F.mapHomologicalComplex c).map φ) i = F.map (sndX φ i) := by
   apply mapped_ext_from_X φ F i
   · intro j hij
-    calc
-      _ = 0 := by
-        rw [map_inlX_mapHomologicalComplexObjXIso_hom_assoc, inlX_sndX]
-      _ = _ := by
-        rw [← F.map_comp, inlX_sndX, F.map_zero]
-  · calc
-      _ = 𝟙 (F.obj (L.X i)) := by
-        rw [map_inrX_mapHomologicalComplexObjXIso_hom_assoc, inrX_sndX]
-      _ = _ := by
-        rw [← F.map_comp, inrX_sndX, F.map_id]
+    rw [map_inlX_mapHomologicalComplexObjXIso_hom_assoc, inlX_sndX,
+      ← F.map_comp, inlX_sndX, F.map_zero]
+  · rw [map_inrX_mapHomologicalComplexObjXIso_hom_assoc, inrX_sndX,
+      ← F.map_comp, inrX_sndX, F.map_id] <;> rfl
 
 /-- At related degrees the coefficient comparison preserves the shifted source projection. -/
 @[reassoc (attr := simp)]
@@ -68,16 +62,10 @@ theorem mapHomologicalComplexObjXIso_hom_fstX (i j : ι) (hij : c.Rel i j) :
   apply mapped_ext_from_X φ F i
   · intro j hji
     obtain rfl := c.next_eq' hji
-    calc
-      _ = 𝟙 (F.obj (K.X (c.next i))) := by
-        rw [map_inlX_mapHomologicalComplexObjXIso_hom_assoc, inlX_fstX]
-      _ = _ := by
-        rw [← F.map_comp, inlX_fstX, F.map_id]
-  · calc
-      _ = 0 := by
-        rw [map_inrX_mapHomologicalComplexObjXIso_hom_assoc, inrX_fstX]
-      _ = _ := by
-        rw [← F.map_comp, inrX_fstX, F.map_zero]
+    rw [map_inlX_mapHomologicalComplexObjXIso_hom_assoc, inlX_fstX,
+      ← F.map_comp, inlX_fstX, F.map_id] <;> rfl
+  · rw [map_inrX_mapHomologicalComplexObjXIso_hom_assoc, inrX_fstX,
+      ← F.map_comp, inrX_fstX, F.map_zero]
 
 /-- Map a supplied null-homotopy, identifying the mapped composite and zero
 with the actual composite and zero in the target category of complexes. -/
@@ -88,7 +76,7 @@ noncomputable def mappedNullHomotopy (α : L ⟶ T)
   (_root_.Homotopy.ofEq ((F.mapHomologicalComplex c).map_comp φ α).symm).trans
     ((F.mapHomotopy h).trans (_root_.Homotopy.ofEq
       (show (F.mapHomologicalComplex c).map (0 : K ⟶ T) = 0 from
-        (F.mapHomologicalComplex c).map_zero)))
+        (F.mapHomologicalComplex c).map_zero K T)))
 
 /-- Every original homotopy component is mapped with the same indices. -/
 @[simp]
@@ -117,10 +105,11 @@ theorem mapHomologicalComplexObjIso_hom_desc (α : L ⟶ T)
   · rw [desc_f _ _ _ i (c.next i) hi, desc_f _ _ _ i (c.next i) hi]
     simp only [Preadditive.comp_add, Category.assoc, mappedNullHomotopy_hom,
       mapHomologicalComplexObjXIso_hom_fstX_assoc,
-      mapHomologicalComplexObjXIso_hom_sndX_assoc, F.map_add, F.map_comp]
+      mapHomologicalComplexObjXIso_hom_sndX_assoc, F.map_add, F.map_comp,
+      Functor.mapHomologicalComplex_map_f]
   · rw [desc_f' _ _ _ i hi, desc_f' _ _ _ i hi]
     simp only [Category.assoc, mapHomologicalComplexObjXIso_hom_sndX_assoc,
-      F.map_comp]
+      F.map_comp, Functor.mapHomologicalComplex_map_f]
 
 /-- The canonical descendant of every short complex is compatible with
 the additive coefficient comparison, without a short-exactness hypothesis. -/

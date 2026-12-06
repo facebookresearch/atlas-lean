@@ -63,14 +63,14 @@ theorem mapHomologicalComplexObjIso_restriction :
         (restrictionIso φ e).hom.f i =
       inlX (HomologicalComplex.restrictionMap φ e) k i hik := by
       simpa only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv,
-        Category.id_comp] using inlX_restrictionIso_hom_f φ e k i hik
+        Category.id_comp, Category.comp_id] using! inlX_restrictionIso_hom_f φ e k i hik
     have hθF : inlX ((F.mapHomologicalComplex c').map φ)
         (e.f k) (e.f i) (e.rel hik) ≫
           (restrictionIso ((F.mapHomologicalComplex c').map φ) e).hom.f i =
       inlX (HomologicalComplex.restrictionMap ((F.mapHomologicalComplex c').map φ) e)
         k i hik := by
       simpa only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv,
-        Category.id_comp] using
+        Category.id_comp, Category.comp_id] using!
         inlX_restrictionIso_hom_f ((F.mapHomologicalComplex c').map φ) e k i hik
     change F.map (inlX φ (e.f k) (e.f i) (e.rel hik)) ≫
         F.map ((restrictionIso φ e).hom.f i) ≫
@@ -97,12 +97,12 @@ theorem mapHomologicalComplexObjIso_restriction :
   · have hθ : inrX φ (e.f i) ≫ (restrictionIso φ e).hom.f i =
         inrX (HomologicalComplex.restrictionMap φ e) i := by
       simpa only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv,
-        Category.id_comp] using inrX_restrictionIso_hom_f φ e i
+        Category.id_comp, Category.comp_id] using! inrX_restrictionIso_hom_f φ e i
     have hθF : inrX ((F.mapHomologicalComplex c').map φ) (e.f i) ≫
         (restrictionIso ((F.mapHomologicalComplex c').map φ) e).hom.f i =
       inrX (HomologicalComplex.restrictionMap ((F.mapHomologicalComplex c').map φ) e) i := by
       simpa only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv,
-        Category.id_comp] using
+        Category.id_comp, Category.comp_id] using!
         inrX_restrictionIso_hom_f ((F.mapHomologicalComplex c').map φ) e i
     change F.map (inrX φ (e.f i)) ≫ F.map ((restrictionIso φ e).hom.f i) ≫
         (mapHomologicalComplexObjXIso (HomologicalComplex.restrictionMap φ e) F i).hom =
