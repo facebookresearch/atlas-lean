@@ -25,13 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.MPTFlowShopTwoMachinesUnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespanWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MPTFlowShopTwoMachinesUnitChainsTotalTardinessDefs
 
 @[expose] public section
 
@@ -56,11 +50,11 @@ simultaneously. QUESTION: is there a feasible schedule with total tardiness `Σ_
 `T_i = max(0, C_i - d_i)` and `C_i` is the completion time of job `i` (that of its last operation)?
 
 The MPT flow shop is Brucker's (*Scheduling Algorithms*, Chapter 11), as in
-`MultiprocessorTaskFlowShopPrecedenceMakespanWanted` (`FMPT|prec;p_ij=1|C_max`): every job has the
+`MultiprocessorTaskFlowShopPrecedenceMakespanDefs` (`FMPT|prec;p_ij=1|C_max`): every job has the
 same number `r` of operations (stages), the operation of stage `j` occupies every machine of the set
 `μ_j` while it is processed, the sets `μ_j` are pairwise different, and operations needing a common
 machine cannot run at the same time. The instance and its well-formedness are those of
-`FMPT2|chains;p_ij=1|ΣU_i` (`MPTFlowShopTwoMachinesUnitChainsLateJobsWanted`): the instance shape
+`FMPT2|chains;p_ij=1|ΣU_i` (`MPTFlowShopTwoMachinesUnitChainsLateJobsDefs`): the instance shape
 `MPMOpenShopTwoMachinesUnitChainsLateJobs.MPMOpenShopTwoMachinesUnitChainsLateJobsInstance` (the
 machine sets as lists of machine indices `0, 1`, one due date per job, so `n` is the length of that
 list and all processing times are `1`, the chain arcs, and `K`) and
@@ -72,7 +66,7 @@ operation `(j, s)` is completed, two different operations whose machine sets sha
 different times, and, for an arc `(i, k)`, every operation of `k` starting no earlier than `C_i`;
 `C_j` is `MultipurposeFlowShopPrecedenceMakespan.completionTime`, the latest completion time of a
 job's operations. A machine set may be empty, as `μ_j ⊆ {M_1, M_2}` allows and as in
-`MultiprocessorTaskFlowShopPrecedenceMakespanWanted`; operations of such a stage conflict with no
+`MultiprocessorTaskFlowShopPrecedenceMakespanDefs`; operations of such a stage conflict with no
 operation. With unit operations and integer data, integer start times lose no generality.
 
 The single-machine problem `1|chains;p_i=1|ΣT_i` (`ChainsUnitTaskTardinessWanted`), strongly NP-hard
@@ -90,24 +84,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some MPT flow-shop schedule of the unit-time jobs on the two machines obeying the chain arcs has
-total tardiness `Σ_j max(0, C_j - d_j)` at most `K` (natural-number subtraction truncates at `0`).
--/
-def MPTFlowShopTwoMachinesUnitChainsTotalTardinessFeasible
-    (i : MPMOpenShopTwoMachinesUnitChainsLateJobsInstance) : Prop :=
-  ∃ σ : Fin i.2.1.length → Fin i.1.length → ℕ,
-    IsMPTPrecedenceSchedule i.1 i.2.2.1 σ ∧
-      (∑ j, (completionTime (fun _ _ => 1) σ j - i.2.1.get j)) ≤ i.2.2.2
-
-open Classical in
-/-- `FMPT2|chains;p_ij=1|ΣT_i` as a decision problem over bitstrings. -/
-noncomputable def mptFlowShopTwoMachinesUnitChainsTotalTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MPMOpenShopTwoMachinesUnitChainsLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MPTFlowShopTwoMachinesUnitChainsTotalTardinessFeasible i)
-  | none => false
 
 /-- **MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
