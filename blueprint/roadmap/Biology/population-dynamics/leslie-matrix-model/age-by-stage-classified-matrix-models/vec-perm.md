@@ -1,8 +1,7 @@
 # Vec-permutation matrix
 
 The vec-permutation matrix `K = ∑_{i,j} E_ij ⊗ E_ijᵀ`, with
-`E_ij` the `s × ω` matrix unit. It reindexes a population vector `vec N`, indexed by age × stage,
-by stage × age.
+`E_ij` the `s × ω` matrix unit.
 
 ## Sources
 
