@@ -24,6 +24,7 @@ public import MathlibExt.NumberTheory.Harmonic.HyperharmonicAsymptotic
 public import MathlibExt.NumberTheory.PowerLogSumAsymptotics
 public import MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPrimesPowMulAlternatingHyperharmonicTypeIIIIsEquivalent
 public import MathlibExt.NumberTheory.HyperharmonicPrimeSumsNthKPrimeFactorsIsEquivalent
+public import MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPrimesPowMulAlternatingHyperharmonicTypeIIsEquivalent
 
 /-!
 # Sums over primes II (statements)
@@ -36,6 +37,8 @@ asymptotics for the type I numbers, and weighted sums over primes and squarefree
 This module re-exports the asymptotics of `H_n^{(p,r)}` and `H_n^{(p,r,2)}` from
 `MathlibExt.NumberTheory.AlternatingHyperharmonic` and that of `H_n^{(p,r,3)}` from
 `MathlibExt.NumberTheory.AlternatingHyperharmonicTypeIIISquarefree`.
+`sum_primes_pow_mul_alternatingHyperharmonic_typeI_isEquivalent` is proved in
+`MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPrimesPowMulAlternatingHyperharmonicTypeIIsEquivalent`.
 `sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent` is proved in
 `MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPrimesPowMulAlternatingHyperharmonicTypeIIIIsEquivalent`.
 `nth_kPrimeFactors_isEquivalent` is proved in
@@ -286,110 +289,6 @@ public theorem_wanted sum_squarefreeKPrime_pow_mul_hyperharmonic_products_isEqui
         (((α + E + 1 : ℕ) : ℝ) * D * ((k - 1).factorial : ℝ) ^ (E + 1) *
           Real.log x ^ ((m : ℤ) * ((r₁ : ℤ) - 1) + (n : ℤ) * ((s : ℤ) - 2) +
             (β : ℤ) * ((r₂ : ℤ) - 1) + 1)))
-
-/-- **Prime-weighted power sums of type I alternating hyperharmonic numbers.** Let
-$\alpha, m, y \ge 1$ and $q \ge 2$ be integers. Let $p_\ell$ be the $\ell$-th prime ($p_1 = 2$),
-let $H_n^{(s,r,1)}$ be the signed iterated partial sum of order $r$, with alternating signs, of the
-generalized harmonic numbers $H_n^{(s)} = \sum_{j=1}^{n} j^{-s}$, let
-$\zeta(q) = \sum_{n \ge 1} n^{-q}$, and let $\bar\zeta$ be the alternating zeta function. For a
-real sequence $f$ write
-$$S_x(f) = \sum_{\ell=1}^{x} p_\ell^\alpha f(\ell)^m, \qquad
-T_x(f) = \sum_{\substack{1 \le \ell \le x \\ p_\ell \le x}} p_\ell^\alpha f(\ell)^m,$$
-put $E = my + 1$, $F = m(y-1) + 1$, $A = \alpha + E$ and $B = \alpha + F$, and let
-$f_1(\ell) = H_\ell^{(1,2y+1,1)}$, $f_2(\ell) = H_\ell^{(q,2y+1,1)}$,
-$f_3(\ell) = (-1)^{\ell-1} H_\ell^{(1,2y,1)}$, $f_4(\ell) = H_{2\ell-1}^{(1,2y,1)}$,
-$f_5(\ell) = -H_{2\ell}^{(1,2y,1)}$, $f_6(\ell) = H_{2\ell-1}^{(q,2y,1)}$ and
-$f_7(\ell) = -H_{2\ell}^{(q,2y,1)}$. Then, as the natural number $x$ tends to infinity,
-$$S_x(f_1) \sim \frac{x^A (\log x)^{\alpha+m}}{(2^y y!)^m A}, \qquad
-T_x(f_1) \sim \frac{x^A}{(2^y y!)^m A (\log x)^{m(y-1)+1}},$$
-$$S_x(f_2) \sim \frac{\zeta(q)^m x^A (\log x)^\alpha}{(2^y y!)^m A}, \qquad
-T_x(f_2) \sim \frac{\zeta(q)^m x^A}{(2^y y!)^m A (\log x)^E},$$
-$$S_x(f_3) \sim \frac{x^B (\log x)^{\alpha+m}}{(2^y (y-1)!)^m B}, \qquad
-T_x(f_3) \sim \frac{x^B}{(2^y (y-1)!)^m B (\log x)^{m(y-2)+1}},$$
-for $i = 4, 5$
-$$S_x(f_i) \sim \frac{x^B (\log x)^{\alpha+m}}{(2 (y-1)!)^m B}, \qquad
-T_x(f_i) \sim \frac{x^B}{(2 (y-1)!)^m B (\log x)^{m(y-2)+1}},$$
-and
-$$S_x(f_6) \sim \frac{(\zeta(q) + \bar\zeta(q))^m x^B (\log x)^\alpha}{(2 (y-1)!)^m B}, \qquad
-T_x(f_6) \sim \frac{(\zeta(q) + \bar\zeta(q))^m x^B}{(2 (y-1)!)^m B (\log x)^F},$$
-$$S_x(f_7) \sim \frac{(\zeta(q) - \bar\zeta(q))^m x^B (\log x)^\alpha}{(2 (y-1)!)^m B}, \qquad
-T_x(f_7) \sim \frac{(\zeta(q) - \bar\zeta(q))^m x^B}{(2 (y-1)!)^m B (\log x)^F}.$$
-
-The exponent $m(y-2)+1$ of $\log x$ may be negative; the power is then an integer power.
-
-Source: Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024),
-Article 24.4.1, Theorem 11 (`jis-2024-24.4.1-thm-11`). -/
-public theorem_wanted sum_primes_pow_mul_alternatingHyperharmonic_typeI_isEquivalent
-    {α m q y : ℕ}
-    (hα : 1 ≤ α) (hm : 1 ≤ m) (hy : 1 ≤ y) (hq : 2 ≤ q) :
-    let pr : ℕ → ℕ := fun l => Nat.nth Nat.Prime (l - 1)
-    let ζq : ℝ := ∑' i : ℕ, 1 / (i : ℝ) ^ q
-    let HI := fun (s : ℝ) (r n : ℕ) => signedIteratedPartialSum true (generalizedHarmonic s) r n
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (pr l : ℝ) ^ α * (HI 1 (2 * y + 1) l) ^ m) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (α + m * y + 1) * Real.log x ^ (α + m) /
-        (((2 ^ y * y.factorial : ℕ) : ℝ) ^ m * ((α + m * y + 1 : ℕ) : ℝ))) ∧
-    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pr l ≤ x),
-        (pr l : ℝ) ^ α * (HI 1 (2 * y + 1) l) ^ m) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (α + m * y + 1) /
-        (((2 ^ y * y.factorial : ℕ) : ℝ) ^ m * ((α + m * y + 1 : ℕ) : ℝ) *
-          Real.log x ^ (m * (y - 1) + 1))) ∧
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (pr l : ℝ) ^ α * (HI q (2 * y + 1) l) ^ m) ~[atTop]
-      fun x : ℕ => ζq ^ m * (x : ℝ) ^ (α + m * y + 1) * Real.log x ^ (α) /
-        (((2 ^ y * y.factorial : ℕ) : ℝ) ^ m * ((α + m * y + 1 : ℕ) : ℝ))) ∧
-    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pr l ≤ x),
-        (pr l : ℝ) ^ α * (HI q (2 * y + 1) l) ^ m) ~[atTop]
-      fun x : ℕ => ζq ^ m * (x : ℝ) ^ (α + m * y + 1) /
-        (((2 ^ y * y.factorial : ℕ) : ℝ) ^ m * ((α + m * y + 1 : ℕ) : ℝ) *
-          Real.log x ^ (m * y + 1))) ∧
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (pr l : ℝ) ^ α * ((-1 : ℝ) ^ (l - 1) * HI 1 (2 * y) l) ^ m) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (α + m * (y - 1) + 1) * Real.log x ^ (α + m) /
-        (((2 ^ y * (y - 1).factorial : ℕ) : ℝ) ^ m * ((α + m * (y - 1) + 1 : ℕ) : ℝ))) ∧
-    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pr l ≤ x),
-        (pr l : ℝ) ^ α * ((-1 : ℝ) ^ (l - 1) * HI 1 (2 * y) l) ^ m) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (α + m * (y - 1) + 1) /
-        (((2 ^ y * (y - 1).factorial : ℕ) : ℝ) ^ m *
-          ((α + m * (y - 1) + 1 : ℕ) : ℝ) * Real.log x ^ ((m : ℤ) * ((y : ℤ) - 2) + 1))) ∧
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (pr l : ℝ) ^ α * (HI 1 (2 * y) (2 * l - 1)) ^ m) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (α + m * (y - 1) + 1) * Real.log x ^ (α + m) /
-        (((2 * (y - 1).factorial : ℕ) : ℝ) ^ m * ((α + m * (y - 1) + 1 : ℕ) : ℝ))) ∧
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (pr l : ℝ) ^ α * (-HI 1 (2 * y) (2 * l)) ^ m) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (α + m * (y - 1) + 1) * Real.log x ^ (α + m) /
-        (((2 * (y - 1).factorial : ℕ) : ℝ) ^ m * ((α + m * (y - 1) + 1 : ℕ) : ℝ))) ∧
-    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pr l ≤ x),
-        (pr l : ℝ) ^ α * (HI 1 (2 * y) (2 * l - 1)) ^ m) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (α + m * (y - 1) + 1) /
-        (((2 * (y - 1).factorial : ℕ) : ℝ) ^ m * ((α + m * (y - 1) + 1 : ℕ) : ℝ) *
-          Real.log x ^ ((m : ℤ) * ((y : ℤ) - 2) + 1))) ∧
-    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pr l ≤ x),
-        (pr l : ℝ) ^ α * (-HI 1 (2 * y) (2 * l)) ^ m) ~[atTop]
-      fun x : ℕ => (x : ℝ) ^ (α + m * (y - 1) + 1) /
-        (((2 * (y - 1).factorial : ℕ) : ℝ) ^ m * ((α + m * (y - 1) + 1 : ℕ) : ℝ) *
-          Real.log x ^ ((m : ℤ) * ((y : ℤ) - 2) + 1))) ∧
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (pr l : ℝ) ^ α * (HI q (2 * y) (2 * l - 1)) ^ m) ~[atTop]
-      fun x : ℕ => (ζq + alternatingZeta q) ^ m * (x : ℝ) ^ (α + m * (y - 1) + 1) *
-        Real.log x ^ (α) /
-        (((2 * (y - 1).factorial : ℕ) : ℝ) ^ m * ((α + m * (y - 1) + 1 : ℕ) : ℝ))) ∧
-    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pr l ≤ x),
-        (pr l : ℝ) ^ α * (HI q (2 * y) (2 * l - 1)) ^ m) ~[atTop]
-      fun x : ℕ => (ζq + alternatingZeta q) ^ m * (x : ℝ) ^ (α + m * (y - 1) + 1) /
-        (((2 * (y - 1).factorial : ℕ) : ℝ) ^ m * ((α + m * (y - 1) + 1 : ℕ) : ℝ) *
-          Real.log x ^ (m * (y - 1) + 1))) ∧
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (pr l : ℝ) ^ α * (-HI q (2 * y) (2 * l)) ^ m) ~[atTop]
-      fun x : ℕ => (ζq - alternatingZeta q) ^ m * (x : ℝ) ^ (α + m * (y - 1) + 1) *
-        Real.log x ^ (α) /
-        (((2 * (y - 1).factorial : ℕ) : ℝ) ^ m * ((α + m * (y - 1) + 1 : ℕ) : ℝ))) ∧
-    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pr l ≤ x),
-        (pr l : ℝ) ^ α * (-HI q (2 * y) (2 * l)) ^ m) ~[atTop]
-      fun x : ℕ => (ζq - alternatingZeta q) ^ m * (x : ℝ) ^ (α + m * (y - 1) + 1) /
-        (((2 * (y - 1).factorial : ℕ) : ℝ) ^ m * ((α + m * (y - 1) + 1 : ℕ) : ℝ) *
-          Real.log x ^ (m * (y - 1) + 1)))
 
 /-- **Type I alternating hyperharmonic power sums weighted by squarefree $k$-prime numbers.** Let
 $\alpha, m, k, y \ge 1$ and $q \ge 2$ be integers. Let $p_{\ell,k}$ be the $\ell$-th squarefree
