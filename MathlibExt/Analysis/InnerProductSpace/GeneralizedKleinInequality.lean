@@ -16,10 +16,11 @@ Authors: Winston Yin, Frank Koppens
 
 The adapted portions are the statement of `generalized_klein_inequality` and its docstring, which
 AxQM states, without proof, as `generalized_klein_inequality`, and the opening of the module
-documentation. Changes made: the theorem is placed in this file's namespace; its docstring is that
-of the wanted declaration it replaces, AxQM's with a `Source:` paragraph added; the proof is new.
-The attribution notices of AxQM's NOTICE file that pertain to this statement are reproduced in
-`WantedExt/Sources/AxQM.md`.
+documentation. Changes made: the theorem is placed in this file's namespace and takes the section's
+`[FiniteDimensional ℂ E] [CompleteSpace E]` as binders, so that its statement assumes finite
+dimension, as AxQM's `theorem` does; its docstring, that of the wanted declaration it replaces, is
+restated to give its hypotheses; the proof is new. The attribution notices of AxQM's NOTICE file
+that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -45,8 +46,7 @@ and Quantum Information*, Problem 11.1) in the following form. For self-adjoint 
 set `S` that contains the spectra of `A` and `B`, and a function `f' : ℝ → ℝ` that gives the
 derivative of `f` at each point of the spectrum of `B`, `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))`,
 where `f(A)` is `cfc f A`, given by the continuous functional calculus. The Lean statement compares
-real parts of traces, with the product taken as `f'(B) (A - B)`: the operators involved are
-self-adjoint, so the three traces are real, and the trace is cyclic.
+real parts of traces, with the product taken as `f'(B) (A - B)`.
 
 The proof computes the three traces in an orthonormal basis `(vᵢ)` of eigenvectors of `B`, with
 `B vᵢ = bᵢ vᵢ`. In finite dimension the spectrum of `B` is finite, so every `g : ℝ → ℝ` agrees on
@@ -87,6 +87,8 @@ private lemma aeval_apply_of_apply_eq_smul {B : E →L[ℂ] E} {b : ℝ} {v : E}
     congr 1
     simp [Complex.real_smul]
 
+section FiniteDimensional
+
 variable [FiniteDimensional ℂ E] [CompleteSpace E]
 
 -- On a finite-dimensional space, the real spectrum of an operator is finite.
@@ -116,18 +118,28 @@ private lemma cfc_apply_of_apply_eq_smul {B : E →L[ℂ] E} (hB : IsSelfAdjoint
   rw [cfc_congr fun x hx => (hp x hx).symm, cfc_polynomial p B, aeval_apply_of_apply_eq_smul hv,
     hp b (mem_spectrum_of_apply_eq_smul hv hv0)]
 
-/-- **Generalized Klein's inequality** (Nielsen–Chuang, Problem 11.1).
+end FiniteDimensional
 
-`re tr((cfc f' B) ∘ (A - B)) ≤ re tr(cfc f A) - re tr(cfc f B)`,
+/-- **Generalized Klein's inequality.** Let $E$ be a finite-dimensional complex inner product
+space, $A$ and $B$ self-adjoint operators on $E$, $S \subseteq \mathbb R$ a convex set that
+contains the spectra of $A$ and $B$, and $f, f' : \mathbb R \to \mathbb R$ such that $f$ is convex
+on $S$ and has derivative $f'(b)$ at every point $b$ of the spectrum of $B$. Then
+$$\operatorname{Re}\operatorname{tr}\bigl(f'(B)(A-B)\bigr)
+  \le \operatorname{Re}\operatorname{tr} f(A) - \operatorname{Re}\operatorname{tr} f(B),$$
+where $f(A) = \sum_\lambda f(\lambda) P_\lambda$ for the spectral decomposition
+$A = \sum_\lambda \lambda P_\lambda$, and likewise for $f(B)$ and $f'(B)$.
 
-i.e. `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))` in N&C's notation.
+Nielsen and Chuang pose the problem for a convex function $f$ from the real numbers to the real
+numbers; convexity of $f$ only on $S$, the derivative $f'$ only on the spectrum of $B$, and the
+real parts of the traces are this statement's form.
 
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Problem 11.1;
-formalized by Axiomatic AI as `generalized_klein_inequality` in
+Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
+University Press, 2000, Problem 11.1 (p. 525 by the book's index); formalized by Axiomatic AI as
+`generalized_klein_inequality` in
 `AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean` (Axiomatic-AI/AxQM,
-branch `independent`, 2ccf167; difficulty band moderate).
+branch `independent`, 2ccf167).
 -/
-theorem generalized_klein_inequality
+theorem generalized_klein_inequality [FiniteDimensional ℂ E] [CompleteSpace E]
     {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
     {S : Set ℝ} {f f' : ℝ → ℝ} (hf : ConvexOn ℝ S f)
     (hAS : spectrum ℝ A ⊆ S) (hBS : spectrum ℝ B ⊆ S)

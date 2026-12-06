@@ -38,9 +38,8 @@ For `f x = x * log x`, convex on `[0, ∞)` with derivative `log x + 1` at every
 applies with `S = [0, ∞)` to `0 ≤ A` and to `B` with positive spectrum, although `f` has no
 derivative at `0`, which may be an eigenvalue of `A`.
 
-The wanted placeholder that the theorem replaces recorded its statement without
-`[FiniteDimensional ℂ E]`. That statement holds as well: on an infinite-dimensional space
-`LinearMap.trace` is `0`, so both sides vanish.
+Without `[FiniteDimensional ℂ E]` the statement holds as well, trivially: on an
+infinite-dimensional space `LinearMap.trace` is `0`, so both sides vanish.
 -/
 
 section General
@@ -87,8 +86,8 @@ private theorem trace_eq_zero_of_not_finiteDimensional (hF : ¬FiniteDimensional
     exact hF (Module.Finite.of_basis b)
   simp [LinearMap.trace, h]
 
-/-- The statement without `[FiniteDimensional ℂ F]`, as the wanted placeholder recorded it, also
-holds: in finite dimension it is the theorem, and otherwise both sides are `0`. -/
+/-- The statement without `[FiniteDimensional ℂ F]` also holds: in finite dimension it is the
+theorem, and otherwise both sides are `0`. -/
 example {A B : F →L[ℂ] F} (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
     {S : Set ℝ} {f f' : ℝ → ℝ} (hf : ConvexOn ℝ S f)
     (hAS : spectrum ℝ A ⊆ S) (hBS : spectrum ℝ B ⊆ S)
