@@ -90,7 +90,8 @@ example : ∃ τ : ℝ × ℝ → ℝ, ((expMeasure 1).prod (expMeasure 1)).real
   obtain ⟨σ₀, hσ₀, hσhaz⟩ := exists_measurable_hazard (hazard := fun _ => (1 - 1 / 2) * (1 : ℝ))
     (b := 0 - 1) (T := 0) (by norm_num) (fun _ _ => by norm_num) intervalIntegrable_const
   refine ⟨fun ω => τ₀ ω.1, ?_⟩
-  have h := (recent_infection_and_reinfection (μ := (expMeasure 1).prod (expMeasure 1))
+  obtain ⟨h, -, -, -, -, -, -⟩ := recent_infection_and_reinfection
+    (μ := (expMeasure 1).prod (expMeasure 1))
     (hazard := fun _ => (1 : ℝ)) (fun _ => zero_le_one) (locallyIntegrable_const 1)
     (a := 2) (w := 1) (T := 0) (ρ := 1 / 2) (κ := 1) one_pos one_le_two
     ⟨by norm_num, by norm_num⟩ (τ := fun ω => τ₀ ω.1) (σ := fun ω => σ₀ ω.2) (X := fun ω => ω.2)
@@ -98,7 +99,7 @@ example : ∃ τ : ℝ × ℝ → ℝ, ((expMeasure 1).prod (expMeasure 1)).real
     (indepFun_prod hτ₀ hσ₀) (indepFun_prod hτ₀ measurable_id')
     (hazard_comp measurePreserving_fst hτ₀ hτhaz)
     (hazard_comp measurePreserving_snd hσ₀ hσhaz)
-    (fun t ht => hazard_comp measurePreserving_snd measurable_id' expMeasure_hazard_one t ht)).1
+    (fun t ht => hazard_comp measurePreserving_snd measurable_id' expMeasure_hazard_one t ht)
   rw [h, (constant_hazard (hazard := fun _ => (1 : ℝ)) (by norm_num) fun _ _ => rfl).1,
     (constant_hazard (hazard := fun _ => (1 : ℝ)) zero_le_one fun _ _ => rfl).1]
   norm_num
