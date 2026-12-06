@@ -10,6 +10,7 @@ When do two classifications support the same count or subtype comparison? Start 
 ## Mathematical articles
 
 - [Episode support of a disease concept](episode-support.md)
+- [Coarse Histogram](coarse-histogram.md)
 - [A crosswalk on atomic categories](atomic-crosswalk.md)
 - [When an additive query descends to the histogram quotient](additive-query.md)
 
