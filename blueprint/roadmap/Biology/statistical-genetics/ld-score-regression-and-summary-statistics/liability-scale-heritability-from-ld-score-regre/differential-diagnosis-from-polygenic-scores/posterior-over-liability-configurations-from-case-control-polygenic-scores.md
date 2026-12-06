@@ -8,7 +8,11 @@ $$P\bigl(c_j \mid \overrightarrow{\mathrm{PRS}}_i\bigr) = \frac{P\bigl(\overrigh
 
 and summing the posterior over the configurations mapped to each diagnostic category gives posterior probabilities of the categories that sum to one. No tuning sample with known diagnoses is required: every density is analytical given summary statistics and a reference panel.
 
-## Depends on
+## Expansion
+
+The construction is a mixture model whose components are the truncated multivariate normal laws of the score vector within each configuration, and whose mixing weights are the configuration priors; posterior probabilities of categories are obtained by collapsing components, which is legitimate because the classification table is a function from configurations to categories. Two features matter for calibration. First, the truncation is what distinguishes the joint model from a marginal one: a simpler "marginal" procedure computes each disorder probability from its own univariate density, sets $P(\text{control}) = \prod_k (1 - P_k)$ and rescales, which ignores the correlations among liabilities induced by genetic correlation and so loses accuracy when disorders are genetically close, as schizophrenia and bipolar disorder are. Second, the covariance of the scores is estimated in an external reference panel rather than assumed, because overlapping controls across the training GWASs correlate the scores; the cross-trait LD score regression intercept quantifies exactly this correlation of error terms. The prior probabilities are a clinician-facing input, so the same genetic evidence can be combined with different pre-test probabilities.
+
+Statement prerequisites:
 
 - [Prevalence of the threshold model](../prevalence.md): each disorder threshold set by its prevalence
 - [Case indicator of the threshold model](../case-ind.md): being above or below a disorder threshold
@@ -16,10 +20,6 @@ and summing the posterior over the configurations mapped to each diagnostic cate
 - [Liability-scale LD-score regression estimator](../liability-h2-hat.md): the liability-scale SNP heritabilities
 - [Bivariate LD-score model](../../../genomic-prediction-from-summary-statistics/cross-trait-model.md): the genetic covariances behind the genetic correlations of cross-trait LD score regression
 - [Bayes' rule for densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/posterior-ae-eq-of-mul-eq.md): the configuration posterior given the score vector
-
-## Expansion
-
-The construction is a mixture model whose components are the truncated multivariate normal laws of the score vector within each configuration, and whose mixing weights are the configuration priors; posterior probabilities of categories are obtained by collapsing components, which is legitimate because the classification table is a function from configurations to categories. Two features matter for calibration. First, the truncation is what distinguishes the joint model from a marginal one: a simpler "marginal" procedure computes each disorder probability from its own univariate density, sets $P(\text{control}) = \prod_k (1 - P_k)$ and rescales, which ignores the correlations among liabilities induced by genetic correlation and so loses accuracy when disorders are genetically close, as schizophrenia and bipolar disorder are. Second, the covariance of the scores is estimated in an external reference panel rather than assumed, because overlapping controls across the training GWASs correlate the scores; the cross-trait LD score regression intercept quantifies exactly this correlation of error terms. The prior probabilities are a clinician-facing input, so the same genetic evidence can be combined with different pre-test probabilities.
 
 ## Sources
 
