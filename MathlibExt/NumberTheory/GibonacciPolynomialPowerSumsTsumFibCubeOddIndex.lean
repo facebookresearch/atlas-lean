@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.LucasSequence
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
 import MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsCubeOddIndex
+import MathlibExt.NumberTheory.LucasOddIndexCubicSums
 
 /-!
 # Cubic-denominator series for odd-index Fibonacci numbers
@@ -39,22 +40,6 @@ local notation "𝔣" => generalizedFibonacciPolynomial 0 1 X 1
 
 local notation "𝔩" => generalizedFibonacciPolynomial 2 X X 1
 
--- Fibonacci polynomials at `x = 1` are the Fibonacci numbers.
-private theorem fibPoly_aeval_one (n : ℕ) :
-    aeval (1 : ℝ) (𝔣 n) = (Nat.fib n : ℝ) := by
-  induction n using Nat.twoStepInduction with
-  | zero => simp
-  | one => simp
-  | more n ih₀ ih₁ => simp [Nat.fib_add_two, ih₀, ih₁, add_comm]
-
--- Lucas polynomials at `x = 1` are the Lucas numbers.
-private theorem lucasPoly_aeval_one (n : ℕ) :
-    aeval (1 : ℝ) (𝔩 n) = (lucasNumber n : ℝ) := by
-  induction n using Nat.twoStepInduction with
-  | zero => norm_num [lucasNumber, map_ofNat]
-  | one => simp [lucasNumber]
-  | more n ih₀ ih₁ => simp [lucasNumber, ih₀, ih₁]
-
 /-- **Cubic-denominator series for odd-index Fibonacci numbers.** Let $F_n$ be the Fibonacci
 numbers ($F_0 = 0$, $F_1 = 1$, $F_{n+2} = F_{n+1} + F_n$) and $L_n$ the Lucas numbers. Then, as
 series of real numbers,
@@ -79,6 +64,7 @@ public theorem tsum_fib_cube_odd_index :
           ((Nat.fib (2 * (n + 1) + 1) : ℝ) ^ 2 + 1) ^ 3 = 45 / 8 := by
   have h := tsum_fibPoly_cube_odd_index (x := (1 : ℝ)) one_pos
   norm_num only [] at h
-  simpa only [← fibPoly_aeval_one, ← lucasPoly_aeval_one] using h
+  simp (disch := omega) only [aeval_one_fibPoly, aeval_one_lucasPoly] at h
+  exact h
 
 end MetaMathlibExt
