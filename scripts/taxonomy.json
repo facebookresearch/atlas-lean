@@ -23273,6 +23273,7 @@
   "WantedExt/Combinatorics/PolynomialFreimanRuzsaBinaryWanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Polynomial Freiman–Ruzsa theorem"},
   "WantedExt/Combinatorics/PrimeTwoAccessibilityWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Accessible sets and diffsequences"},
   "WantedExt/Combinatorics/PseudorandomGrassmannWanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Grassmann graphs"},
+  "WantedExt/Combinatorics/PureWeightedSimplicialComplexWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Local Spectral High-Dimensional Expanders"},
   "WantedExt/Combinatorics/QTSPPWanted": {"to": "Combinatorics/symmetric-functions-q-analogues", "title": "Totally symmetric plane partitions"},
   "WantedExt/Combinatorics/RandomRegularIndependenceRatioAMR11Problem0018Wanted": {"to": "GraphTheory/random-graphs", "title": "Random regular graphs"},
   "WantedExt/Combinatorics/RandomSubsetSumsBalancedErdosProblem1179Wanted": {"to": "Combinatorics/additive-combinatorics/zero-sum-subset-sums", "title": "Balanced subset sums in finite abelian groups"},
