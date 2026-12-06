@@ -22,6 +22,7 @@ import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.StrongLaw
 import Mathlib.Tactic.FinCases
+import MathlibExt.Probability.Distributions.GammaConvolution
 import MathlibExt.Probability.Distributions.PoissonCountSplitting
 
 /-!
@@ -113,70 +114,6 @@ positive rate) `Set.ncard` returns `0`. -/
 noncomputable def count (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℕ :=
   {n : ℕ | arrivalTime T (n + 1) ω ≤ t}.ncard
 
-private lemma erlang_pdf (n : ℕ) (r x : ℝ) (hx : 0 ≤ x) :
-    gammaPDF (n + 1) r x =
-      ENNReal.ofReal (r ^ (n + 1) / (n.factorial : ℝ) * x ^ n * Real.exp (-(r * x))) := by
-  rw [gammaPDF_of_nonneg hx, Real.Gamma_nat_eq_factorial]
-  simp only [add_sub_cancel_right]
-  rw [← Nat.cast_add_one, Real.rpow_natCast, Real.rpow_natCast]
-
-private lemma erlang_conv_integrand (n : ℕ) (r x y : ℝ) (hr : 0 < r) :
-    gammaPDF (n + 1) r y * gammaPDF 1 r (-y + x) =
-      (Icc 0 x).indicator
-        (fun y ↦ ENNReal.ofReal
-          (r ^ (n + 1) / (n.factorial : ℝ) * r * Real.exp (-(r * x)) * y ^ n)) y := by
-  by_cases hy : 0 ≤ y
-  · by_cases hxy : y ≤ x
-    · rw [erlang_pdf n r y hy]
-      change ENNReal.ofReal _ * exponentialPDF r (-y + x) = _
-      rw [exponentialPDF_of_nonneg (by linarith),
-        indicator_of_mem (show y ∈ Icc 0 x from ⟨hy, hxy⟩)]
-      rw [← ENNReal.ofReal_mul (by positivity)]
-      congr 1
-      have he : Real.exp (-(r * y)) * Real.exp (-(r * (-y + x))) =
-          Real.exp (-(r * x)) := by
-        rw [← Real.exp_add]
-        congr 1
-        ring
-      calc
-        _ = r ^ (n + 1) / (n.factorial : ℝ) * r *
-            (Real.exp (-(r * y)) * Real.exp (-(r * (-y + x)))) * y ^ n := by ring
-        _ = _ := by rw [he]
-    · rw [gammaPDF_of_neg (show -y + x < 0 by linarith), mul_zero,
-        indicator_of_notMem (by simp [hxy])]
-  · rw [gammaPDF_of_neg (lt_of_not_ge hy), zero_mul,
-      indicator_of_notMem (by simp [hy])]
-
-private lemma erlang_density_conv (n : ℕ) (r x : ℝ) (hr : 0 < r) :
-    (∫⁻ y, gammaPDF (n + 1) r y * gammaPDF 1 r (-y + x)) =
-      gammaPDF (n + 2) r x := by
-  simp_rw [erlang_conv_integrand n r x _ hr]
-  rw [lintegral_indicator measurableSet_Icc]
-  by_cases hx : 0 ≤ x
-  · rw [← ofReal_integral_eq_lintegral_ofReal
-      ((by fun_prop : Continuous (fun y : ℝ ↦
-        r ^ (n + 1) / (n.factorial : ℝ) * r * Real.exp (-(r * x)) * y ^ n)).integrableOn_Icc)]
-    · rw [integral_const_mul, integral_Icc_eq_integral_Ioc,
-        ← intervalIntegral.integral_of_le hx, integral_pow]
-      rw [show (n : ℝ) + 2 = (n + 1 : ℕ) + 1 by push_cast; ring]
-      rw [erlang_pdf (n + 1) r x hx]
-      congr 1
-      simp only [zero_pow (Nat.succ_ne_zero n), sub_zero, Nat.factorial_succ,
-        Nat.cast_mul, Nat.cast_add, Nat.cast_one, pow_succ]
-      field_simp
-    · filter_upwards [ae_restrict_mem measurableSet_Icc] with y hy
-      exact mul_nonneg (by positivity) (pow_nonneg hy.1 n)
-  · rw [Icc_eq_empty_of_lt (lt_of_not_ge hx), Measure.restrict_empty, lintegral_zero_measure,
-      gammaPDF_of_neg (lt_of_not_ge hx)]
-
-private lemma erlang_conv (n : ℕ) (r : ℝ) (hr : 0 < r) :
-    gammaMeasure (n + 1) r ∗ expMeasure r = gammaMeasure (n + 2) r := by
-  unfold expMeasure gammaMeasure
-  rw [conv_withDensity_eq_lconvolution (by unfold gammaPDF; fun_prop)
-    (by unfold gammaPDF; fun_prop)]
-  apply withDensity_congr_ae
-  exact Filter.Eventually.of_forall fun x ↦ erlang_density_conv n r x hr
-
 /-- The `(n + 1)`-th arrival time of i.i.d. rate-`r` exponential interarrivals has the Gamma
 (Erlang) law with shape `n + 1` and rate `r` (Karlin–Taylor 1975, §4.2). -/
 theorem hasLaw_arrivalTime {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
@@ -198,7 +135,7 @@ theorem hasLaw_arrivalTime {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
       ext ω
       simp [arrivalTime, Finset.sum_apply]
     have h := hi.hasLaw_add ih (hT (n + 1))
-    rw [erlang_conv n (r : ℝ) hr'] at h
+    rw [gammaMeasure_natCast_add_one_conv_expMeasure n hr'] at h
     convert h using 1
     · ext ω
       simp [arrivalTime, Finset.sum_range_succ]
@@ -262,9 +199,10 @@ private lemma gamma_gap_measure (n : ℕ) (r t : ℝ) (hr : 0 < r) (ht : 0 ≤ t
   simp only [Pi.mul_apply]
   simp_rw [gamma_gap_integrand n r t _ hr]
   rw [lintegral_mul_const _ (by unfold gammaPDF; fun_prop),
-    erlang_density_conv n r t hr]
+    lintegral_gammaPDF_natCast_add_one_mul_gammaPDF_one n hr t]
   rw [show (n : ℝ) + 2 = (n + 1 : ℕ) + 1 by push_cast; ring,
-    erlang_pdf (n + 1) r t ht, ← div_eq_mul_inv, ← ENNReal.ofReal_div_of_pos hr]
+    gammaPDF_natCast_add_one_of_nonneg (n + 1) r ht, ← div_eq_mul_inv,
+    ← ENNReal.ofReal_div_of_pos hr]
   congr 1
   rw [pow_succ, mul_pow]
   field_simp

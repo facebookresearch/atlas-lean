@@ -164,6 +164,13 @@ theorem unsafeRegion_spec {p : ℝ × ℝ} (hp : p ∈ unsafeRegion b a γ ybar)
   obtain ⟨hr0, hy0ne, hψ0⟩ := hns'
   exact ⟨hx0, lt_of_le_of_ne hy0 (Ne.symm hy0ne), hxy0, hyb0, hr0, hψ0⟩
 
+/-- A state `(x, y)` with `0 ≤ x` and `R(x, y) > 1` has `0 < x`, since `R(0, y) = 0`. -/
+private theorem pos_of_one_lt_reproductionNumber {x y : ℝ} (hx : 0 ≤ x)
+    (hr : 1 < reproductionNumber b a γ x y) : 0 < x := by
+  refine lt_of_le_of_ne hx fun hx0 => ?_
+  simp only [reproductionNumber, ← hx0, zero_mul, zero_div] at hr
+  linarith
+
 namespace IsSolution
 
 variable {x y z : ℝ → ℝ}
@@ -223,12 +230,7 @@ theorem mem_safeRegion (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 < �
       · exact absurd h1 (not_le.2 hr0)
       · exact absurd h1 hy0p.ne'
       · exact h1
-    have hx0pos : 0 < x 0 := by
-      by_contra hc
-      push Not at hc
-      have : x 0 = 0 := le_antisymm hc hx0
-      simp only [reproductionNumber, this, zero_mul, zero_div] at hr0
-      linarith
+    have hx0pos : 0 < x 0 := pos_of_one_lt_reproductionNumber hx0 hr0
     obtain ⟨-, th, -, hmax, -, -, hinv, -⟩ :=
       h.peak ha hγ hb_pos hb_diff hb_mono hy0p hz0 hsum hr0
     have hpk := (h.peak_le_iff ha hγ hb_pos hb_diff hb_mono hybar hR hy0p hz0 hsum hr0).1 hψ0
@@ -244,15 +246,8 @@ theorem exists_capacity_lt (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0
     (hb_mono : MonotoneOn b (Icc 0 1)) (hybar : ybar ∈ Ioo (0 : ℝ) 1)
     (hR : 1 < reproductionNumber b a γ (1 - ybar) ybar) (hsum : x 0 + y 0 + z 0 = 1)
     (h0 : (x 0, y 0) ∈ unsafeRegion b a γ ybar) : ∃ t, 0 ≤ t ∧ ybar < y t := by
-  obtain ⟨⟨hx0, hy0, hxy0, hyb0⟩, hns⟩ := h0
-  simp only at hx0 hy0 hxy0 hyb0
-  have hns' : ¬ (reproductionNumber b a γ (x 0) (y 0) ≤ 1 ∨ y 0 = 0 ∨
-      invariant b a γ (x 0) (y 0) ≤
-        invariant b a γ (susceptibleAtThreshold b a γ ybar) ybar) :=
-    fun hd => hns ⟨⟨hx0, hy0, hxy0, hyb0⟩, hd⟩
-  push Not at hns'
-  obtain ⟨hr0, hy0ne, hψ0⟩ := hns'
-  have hy0p : 0 < y 0 := lt_of_le_of_ne hy0 (Ne.symm hy0ne)
+  obtain ⟨hx0, hy0p, hxy0, hyb0, hr0, hψ0⟩ := unsafeRegion_spec h0
+  simp only at hx0 hy0p hxy0 hyb0 hr0 hψ0
   have hz0 : 0 ≤ z 0 := by linarith
   obtain ⟨-, th, hth, -, -, -, hinv, -⟩ :=
     h.peak ha hγ hb_pos hb_diff hb_mono hy0p hz0 hsum hr0
@@ -278,12 +273,7 @@ theorem exists_first_hit (h : IsSolution b a γ x y z) (ha : 0 ≤ a) (hγ : 0 <
   have hz0 : 0 ≤ z 0 := by linarith
   obtain ⟨-, -, ⟨hxbarpos, -⟩, hxbar, -⟩ := threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
   set xbar := susceptibleAtThreshold b a γ ybar
-  have hx0pos : 0 < x 0 := by
-    by_contra hc
-    push Not at hc
-    have : x 0 = 0 := le_antisymm hc hx0
-    simp only [reproductionNumber, this, zero_mul, zero_div] at hr0
-    linarith
+  have hx0pos : 0 < x 0 := pos_of_one_lt_reproductionNumber hx0 hr0
   set S : Set ℝ := Ici 0 ∩ y ⁻¹' Ici ybar with hS
   have hSc : IsClosed S :=
     h.continuousOn_infected.preimage_isClosed_of_isClosed isClosed_Ici isClosed_Ici

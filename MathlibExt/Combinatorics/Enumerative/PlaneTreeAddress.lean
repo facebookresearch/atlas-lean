@@ -21,7 +21,8 @@ of directions (`false` for the left child, `true` for the right child). This fil
 at an address and the finite sets of addresses of the nodes, internal nodes and leaves, with their
 basic properties: the parent of a non-root node is internal, its children are nodes, a proper
 prefix of a node is an internal node, a leaf has no proper descendant, every node has a leaf below
-it, and the ancestors of an internal node are the nodes above all the leaves below it. The
+it, the ancestors of an internal node are the nodes above all the leaves below it, and a tree has
+one internal node fewer than leaves (`PlaneTree.card_internalNodes`). The
 internal nodes form a finite partial order under descent (`PlaneTree.InternalNode`), in which the
 root of a tree with at least two leaves is the greatest element.
 
@@ -184,6 +185,36 @@ theorem nil_notMem_leafNodes_node (l r : PlaneTree α) : [] ∉ leafNodes (.node
 theorem singleton_mem_nodes_node (l r : PlaneTree α) (b : Bool) : [b] ∈ nodes (.node l r) :=
   append_singleton_mem_nodes (p := []) (nil_mem_internalNodes_node l r) b
 
+-- The non-root internal nodes of `node l r` are the internal nodes of `l` and those of `r`.
+theorem cons_mem_internalNodes_node_false {l r : PlaneTree α} :
+    false :: p ∈ internalNodes (.node l r) ↔ p ∈ internalNodes l := by
+  simp [internalNodes]
+
+theorem cons_mem_internalNodes_node_true {l r : PlaneTree α} :
+    true :: p ∈ internalNodes (.node l r) ↔ p ∈ internalNodes r := by
+  simp [internalNodes]
+
+-- A tree has one internal node fewer than leaves.
+theorem card_internalNodes : ∀ t : PlaneTree α, (internalNodes t).card = t.leaves.card - 1
+  | .leaf _ => rfl
+  | .node l r => by
+    have hl := card_internalNodes l
+    have hr := card_internalNodes r
+    have hl1 := Multiset.card_pos.2 (leaves_ne_zero l)
+    have hr1 := Multiset.card_pos.2 (leaves_ne_zero r)
+    have hdisj : Disjoint ((internalNodes l).image (false :: ·))
+        ((internalNodes r).image (true :: ·)) := by
+      rw [Finset.disjoint_left]
+      intro x hx hy
+      obtain ⟨p, -, rfl⟩ := Finset.mem_image.1 hx
+      obtain ⟨q, -, h⟩ := Finset.mem_image.1 hy
+      simp at h
+    rw [internalNodes, Finset.card_insert_of_notMem (by simp), Finset.card_union_of_disjoint hdisj,
+      Finset.card_image_of_injective _ cons_injective,
+      Finset.card_image_of_injective _ cons_injective, hl, hr]
+    simp only [leaves, Multiset.card_add]
+    omega
+
 /-- **Every node has a leaf below it.** Let $t$ be a planar rooted binary tree and $p$ the address
 of a node of $t$. Then some leaf of $t$ descends from that node or is that node: its address has
 $p$ as a prefix. -/
@@ -282,6 +313,10 @@ theorem le_iff {u v : InternalNode t} : u ≤ v ↔ v.1 <+: u.1 :=
   Iff.rfl
 
 end InternalNode
+
+theorem card_internalNode (t : PlaneTree α) :
+    Fintype.card (InternalNode t) = t.leaves.card - 1 := by
+  rw [Fintype.card_congr InternalNode.equivSubtype, Fintype.card_coe, card_internalNodes]
 
 /-- **The non-root internal nodes of a tree, ordered by descent.** Let $t$ be a planar rooted
 binary tree. This is the type of its internal nodes other than the root, with $u \le v$ when $u$
