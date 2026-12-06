@@ -39,10 +39,10 @@ distinguished variable `x` over the integers.
 
 Source: T. Nipkow, *Linear quantifier elimination*, J. Automated Reasoning 45 (2010), 189–212,
 numbering of the author's manuscript at <https://www21.in.tum.de/~nipkow/pubs/jar10.pdf> (the
-version read): §6.1, p. 17, for the atoms, and §6.4, pp. 20–21, for the normalization and the
-statement of Cooper's theorem, which Nipkow attributes to D. C. Cooper, *Theorem proving in
-arithmetic without multiplication*, Machine Intelligence 7 (1972), as cited there. The proof is
-derived here.
+version read): §6.1, pp. 16–17, for the atoms; §6.3, p. 18, for the scaling of one literal; and
+§6.4, pp. 19–20, for the statement of Cooper's theorem and the normalization of a formula, both
+on p. 19. Nipkow attributes the theorem to D. C. Cooper, *Theorem proving in arithmetic without
+multiplication*, Machine Intelligence 7 (1972), as cited there. The proof is derived here.
 -/
 
 public section
