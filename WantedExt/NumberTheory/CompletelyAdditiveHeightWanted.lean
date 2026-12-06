@@ -17,6 +17,8 @@ The statement `sum_height_asymptotic` is proved in
 `MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptotic`.
 The statement `matula_isGreatest_level` is proved in
 `MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel`.
+The statement `canonicalSeq_averageOrder` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqAverageOrder`.
 
 A height function is a completely additive `H : ℕ → ℕ` (on positive integers) with `H(p) ≥ 1`
 for every prime `p` and only finitely many primes at each height `n ≥ 1`. Primes are indexed
@@ -39,6 +41,7 @@ public import MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptoti
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.ProfileSimplePole
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaMin
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqAverageOrder
 
 namespace MetaMathlibExt
 
@@ -129,33 +132,6 @@ public theorem_wanted heightProfile_identification {H : ℕ → ℕ} (hH : IsHei
       Asymptotics.IsEquivalent atTop
         (fun x : ℝ => (∑ k ∈ Finset.Icc 1 ⌊x⌋₊, {p : ℕ | p.Prime ∧ H p = k}.ncard : ℝ))
         (fun x : ℝ => A / r * x ^ r)
-
-/-- **Average order of the canonical sequential realization.** Let $(\pi_k)_{k \ge 1}$ be a
-sequence of nonnegative integers with partial sums $\Pi_k = \sum_{1 \le j \le k} \pi_j$, let
-$H_{\mathrm{seq}}$ be its canonical sequential realization, and suppose that $C > 0$ and
-$\alpha > 0$ are real numbers with $\Pi_k \sim C k^\alpha$ as $k \to \infty$. Then, as
-$x \to \infty$ over the reals, each of the three functions
-$x \sum_{p \le x} H_{\mathrm{seq}}(p)/p$, $\sum_{p \le x} H_{\mathrm{seq}}(p) \log x / \log p$
-(both sums over primes $p \le x$) and $\sum_{1 \le n \le x} H_{\mathrm{seq}}(n)$ is
-$\Theta\bigl(x^{1+1/\alpha} / (\log x)^{1+1/\alpha}\bigr)$, where $f = \Theta(g)$ means
-$f = O(g)$ and $g = O(f)$.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Corollary 2 (`integers-2026-A116-cor-2`),
-statement read from the journal PDF (the corpus record carries the prose of Section 7.6 that
-follows it). -/
-public theorem_wanted canonicalSeq_averageOrder {π : ℕ → ℕ} {C α : ℝ} (hC : 0 < C)
-    (hα : 0 < α)
-    (hcum : Asymptotics.IsEquivalent atTop (fun k : ℕ => (profilePartialSum π k : ℝ))
-      (fun k : ℕ => C * (k : ℝ) ^ α)) :
-    (fun x : ℝ => x * ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-        (canonicalSeqHeight π p : ℝ) / p) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 + 1 / α) / Real.log x ^ (1 + 1 / α)) ∧
-      (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-        (canonicalSeqHeight π p : ℝ) * (Real.log x / Real.log p)) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 + 1 / α) / Real.log x ^ (1 + 1 / α)) ∧
-      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (canonicalSeqHeight π n : ℝ)) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 + 1 / α) / Real.log x ^ (1 + 1 / α))
 
 /-- **Growth for the plane partition profile.** Let $H_{\mathrm{seq}}$ be the canonical
 sequential realization of the profile $\pi_k = k$ for $k \ge 1$, let
