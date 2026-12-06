@@ -167193,6 +167193,7 @@
 "WantedExt.Biology.StatisticalGenetics.ConditionalLogisticMatchedSetsWanted.perPairInterceptLogLik_const": "4ff0fa4dac35ef7d",
 "WantedExt.Biology.StatisticalGenetics.ConditionalLogisticMatchedSetsWanted.perPairInterceptLogLik_le": "73126d675a0ca578",
 "WantedExt.Biology.StatisticalGenetics.ConditionalLogisticMatchedSetsWanted.prod_conditionalLikelihood_eq": "5ac0a3f820c620e6",
+"WantedExt.Biology.StatisticalGenetics.FamilialRelativeRiskExplainedWanted.familialRelativeRisk_explained_logAdditive": "78b7b59db66c73de",
 "WantedExt.Biology.StatisticalGenetics.GchromVARWanted.applyBackgroundMap": "2a4beef1b0b83dab",
 "WantedExt.Biology.StatisticalGenetics.GchromVARWanted.backgroundDeviation": "914c9d4b50692947",
 "WantedExt.Biology.StatisticalGenetics.GchromVARWanted.backgroundMatched": "1fe581cadaa4d338",
