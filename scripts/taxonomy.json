@@ -22815,7 +22815,7 @@
   "WantedExt/Biology/PopulationGenetics/StructuredSweepFixationWanted": {"to": "Biology/detecting-selection", "title": "Sweeps in structured populations"},
   "WantedExt/Biology/PopulationGenetics/YuleImmigrationWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
-  "WantedExt/Biology/RedoxThresholdWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models"},
+  "WantedExt/Biology/RedoxThresholdWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/SingleCausalProfileLikelihoodWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/SpatialMultimodalPCAPosteriorWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
