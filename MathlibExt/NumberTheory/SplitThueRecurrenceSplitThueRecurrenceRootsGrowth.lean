@@ -23,8 +23,10 @@ coefficients). `γ i` is the dominant root of `G i` (real and nonnegative, as th
 assumes), and `δ (d - 1)`, `δ d` are the second dominant roots of `G (d - 1)`, `G d`.
 
 The roots `α⁽ⁱ⁾ = α n i` of `fₙ(x, 1) = ∏ (x - G k n) - 1` are labelled as in the paper,
-`α⁽ⁱ⁾` being the root close to `G i n`. This module proves that the roots grow like the
-dominant roots and that distinct labels stay exponentially separated.
+`α⁽ⁱ⁾` being the root close to `G i n`. This module defines `IsSplitThueRecurrenceFamily`
+and proves that each root is eventually at least a constant times `γ i ^ n`, and that
+distinct labels stay separated by `c * ‖δ d‖ ^ n` (critical pair) or
+`c * max (γ i) (γ j) ^ n` (other pairs).
 -/
 
 namespace MetaMathlibExt
@@ -47,37 +49,21 @@ private theorem pos_gamma_of_mem {d : ℕ} {γ : ℕ → ℝ}
     rw [hid, ← hγeq]
     exact lt_of_lt_of_le hγ₁ hle'
 
-private theorem ofReal_ne_zero_of_pos {x : ℝ} (h : 0 < x) : ((x : ℝ) : ℂ) ≠ 0 := by
-  intro hcon
-  exact ne_of_gt h (Complex.ofReal_eq_zero.mp hcon)
-
-private theorem ofReal_norm_of_pos {x : ℝ} (h : 0 < x) : ‖((x : ℝ) : ℂ)‖ = x := by
-  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (le_of_lt h)]
-
 private theorem abs_sub_le_of_offsets {a b u v : ℝ} (hu : |a - u| < 1 / 2)
     (hv : |b - v| < 1 / 2) : |u - v| - |a - b| ≤ 1 := by
-  have h := abs_abs_sub_abs_le_abs_sub (a - b) (u - v)
-  have h2 : |u - v| - |a - b| ≤ |(a - b) - (u - v)| := by
-    calc |u - v| - |a - b| = -(|a - b| - |u - v|) := by ring
-      _ ≤ |(|a - b| - |u - v|)| := neg_le_abs _
-      _ ≤ |(a - b) - (u - v)| := h
-  have h3 : |(a - b) - (u - v)| ≤ |a - u| + |b - v| := by
-    have heq : (a - b) - (u - v) = (a - u) + (-(b - v)) := by ring
-    rw [heq]
-    calc |a - u + (-(b - v))| ≤ |a - u| + |-(b - v)| := abs_add_le _ _
-      _ = |a - u| + |b - v| := by rw [abs_neg]
-  linarith [h2, h3, hu, hv]
+  have h := abs_sub_abs_le_abs_sub (u - v) (a - b)
+  have heq : (u - v) - (a - b) = (u - a) + (b - v) := by ring
+  rw [heq] at h
+  have h2 := abs_add_le (u - a) (b - v)
+  rw [abs_sub_comm u a] at h2
+  linarith [h, h2, hu, hv]
 
 private theorem abs_sub_le_of_offset {a u v : ℝ} (hu : |a - u| < 1 / 2) :
     |u - v| - |a - v| ≤ 1 / 2 := by
-  have h := abs_abs_sub_abs_le_abs_sub (a - v) (u - v)
-  have h2 : |u - v| - |a - v| ≤ |(a - v) - (u - v)| := by
-    calc |u - v| - |a - v| = -(|a - v| - |u - v|) := by ring
-      _ ≤ |(|a - v| - |u - v|)| := neg_le_abs _
-      _ ≤ |(a - v) - (u - v)| := h
-  have h3 : (a - v) - (u - v) = a - u := by ring
-  rw [h3] at h2
-  linarith [h2, hu]
+  have h := abs_sub_abs_le_abs_sub (u - v) (a - v)
+  have heq : (u - v) - (a - v) = u - a := by ring
+  rw [heq, abs_sub_comm u a] at h
+  linarith
 
 private theorem order_of_pair_eq {d i j : ℕ} (hij : i ≠ j)
     (heq : ({i, j} : Finset ℕ) = {d - 1, d}) :
@@ -174,7 +160,7 @@ private theorem tendsto_G_div_pow {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : ℕ 
       (nhds (c i (γ i))) := by
   obtain ⟨-, hGn⟩ := hG i hi
   obtain ⟨hgRi, hlt⟩ := hdom i hi
-  have hg0 : ((γ i : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero_of_pos hpos
+  have hg0 : ((γ i : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hpos.ne'
   have heq : ∀ n : ℕ, (G i n : ℂ) / (γ i : ℂ) ^ n
       = c i (γ i) + ∑ r ∈ (R i).erase (γ i), c i r * (r / (γ i : ℂ)) ^ n := by
     intro n
@@ -746,10 +732,10 @@ public theorem splitThue_recurrence_roots_growth {d : ℕ} {G : ℕ → ℕ → 
         G i n ≠ 0 ∧ (1 : ℝ) ≤ |(G i n : ℝ)|) ∧ 1 ≤ γ i := by
     intro i hi
     have htend := tendsto_G_div_pow hG hdom hi (hpos i hi)
-    have hu : ((γ i : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero_of_pos (hpos i hi)
+    have hu : ((γ i : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hpos i hi).ne'
     have hL : c i ((γ i : ℝ) : ℂ) ≠ 0 := (hG i hi).1 _ (hdom i hi).1
     obtain ⟨hex, hbase⟩ := exp_lower_of_tendsto hu hL htend
-    have huγ : ‖((γ i : ℝ) : ℂ)‖ = γ i := ofReal_norm_of_pos (hpos i hi)
+    have huγ : ‖((γ i : ℝ) : ℂ)‖ = γ i := Complex.norm_of_nonneg (hpos i hi).le
     rw [huγ] at hex hbase
     exact ⟨hex, hbase⟩
   have hA : ∀ i ∈ Finset.Icc 1 d, ∃ cc > 0, ∃ N : ℕ, ∀ n ≥ N,
@@ -777,10 +763,10 @@ public theorem splitThue_recurrence_roots_growth {d : ℕ} {G : ℕ → ℕ → 
     obtain ⟨L, hL0, htend⟩ :=
       tendsto_pair_div_pow hG hdom hi hj (hpos i hi) (hpos j hj) hγne
     have hM0 : 0 < max (γ i) (γ j) := lt_max_iff.mpr (Or.inl (hpos i hi))
-    have hu : ((max (γ i) (γ j) : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero_of_pos hM0
+    have hu : ((max (γ i) (γ j) : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hM0.ne'
     obtain ⟨hex, hMge⟩ := exp_lower_of_tendsto hu hL0 htend
     have huM : ‖((max (γ i) (γ j) : ℝ) : ℂ)‖ = max (γ i) (γ j) :=
-      ofReal_norm_of_pos hM0
+      Complex.norm_of_nonneg hM0.le
     rw [huM] at hex hMge
     have hM1 : 1 < max (γ i) (γ j) :=
       max_gt_one_of_pair_ne hmono hγeq hd3 (fun i hi => (hsingle i hi).2) hi hj hij

@@ -26,10 +26,10 @@ assumes), and `δ (d - 1)`, `δ d` are the second dominant roots of `G (d - 1)`,
 
 The roots `α⁽ⁱ⁾ = α n i` of `fₙ(x, 1) = ∏ (x - G k n) - 1` are labelled as in the paper,
 `α⁽ⁱ⁾` being the root close to `G i n`. The statements specify their root and proximity
-hypotheses for a labelling `α : ℕ → ℕ → ℝ`. In the three auxiliary estimates (one of which,
-`splitThue_recurrence_roots_growth`, is now proved in
-`MathlibExt.NumberTheory.SplitThueRecurrenceSplitThueRecurrenceRootsGrowth`), the half-unit
-bound keeps the neighbourhoods of distinct integer centres disjoint. These estimates use the
+hypotheses for a labelling `α : ℕ → ℕ → ℝ`. In the auxiliary estimates stated here, the
+half-unit bound keeps the neighbourhoods of distinct integer centres disjoint.
+`splitThue_recurrence_roots_growth` is proved in
+`MathlibExt.NumberTheory.SplitThueRecurrenceSplitThueRecurrenceRootsGrowth`. These estimates use the
 positive dominant roots assumed on page 4 of the paper; the main theorem uses `0 ≤ γ 1`.
 -/
 
