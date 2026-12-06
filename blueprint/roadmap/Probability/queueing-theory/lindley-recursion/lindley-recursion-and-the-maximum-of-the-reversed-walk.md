@@ -4,14 +4,17 @@ Let $X_1, X_2, \dots$ be real numbers and define $W_0 = 0$, $W_n = \max(0, W_{n-
 
 ## Proof depends on
 
-- [Lindley duality](../../random-walks/maximal-segment-score-of-a-random-sequence/lindley-eq-walk-max-reverse.md): the finite identity for $W_n$.
+- [Lindley duality](../../random-walks/maximal-segment-score-of-a-random-sequence/lindley-eq-walk-max-reverse.md): pathwise, $W_n$ is the maximum of the partial sums of the reversed increments.
+- [Permutation invariance of an i.i.d. product law](../../distributions/discrete/negative-binomial-and-beta-binomial-distribution/sample-rank-law/map-comp-perm-pi.md): reversal preserves the product law of the i.i.d. increment vector. Taking successive partial sums therefore gives the same law for the two finite paths.
+- [Finite-horizon reflected walk maximum law](../../random-walks/ident-distrib-endpoint-prefix-max.md): $W_n$ has the law of the forward maximum $M_n$, including the empty sum $S_0=0$.
+- [Continuity from above of a finite measure](../../correlation-inequalities/harris-fkg-bk/harris-inequality/ih-tendsto-measure-real-i-inter.md): for each real $x$, the events $\{M_n\le x\}$ decrease to $\{M_\infty\le x\}$.
+- [Properties of a real distribution function](../../distributions/distribution-functions/properties-of-distribution-functions/distribution-function-properties.md): a real probability law has distribution function tending to $1$ at $+\infty$, whereas the finite-threshold limit tends to $P(M_\infty<\infty)$.
+- [Random-walk dichotomy](../../random-walks/drift-and-oscillation-of-random-walks/random-walk-dichotomy-zero.md): the all-zero walk and a walk tending to $-\infty$ have finite supremum. In each of the other two almost-sure alternatives, drift to $+\infty$ or oscillation, the walk is unbounded above.
+- [Strong law of large numbers](../../distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md): for integrable i.i.d. increments with mean $m<0$, $S_n/n\to m$ almost surely, so $S_n\to-\infty$ almost surely.
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
-
-- Reversal of i.i.d. increments preserves the joint law of the partial sums.
-- A random walk whose i.i.d. increments are not almost surely zero either drifts to $-\infty$ almost surely or has an almost surely infinite supremum.
+Check the waiting-time indexing against Adan and Resing, §7.5, (7.10), and the scope of the reversal and limit statements against Boxma, Kella and Mandjes, §3, (15)–(16) and Remark 4. The infinite-horizon statement needs settled sources for the limit at every finite threshold, including escape to $+\infty$, and for the finiteness criterion without any moment assumption.
 
 ## Background
 
