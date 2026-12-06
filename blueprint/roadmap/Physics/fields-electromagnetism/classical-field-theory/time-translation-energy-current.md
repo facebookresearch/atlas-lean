@@ -27,14 +27,6 @@ $$
 
 This is a local symmetry of the bulk density. Time translation need not preserve a particular boundary drive. Whether energy inside a fixed interval stays constant depends on its two endpoint currents.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - David Tong, *Classical Field Theory*, [§1.3.1, Eqs. (1.36)–(1.40)](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S1.html#SS3.SSS1) (symmetry up to a divergence and its current); [§1.3.2, Eqs. (1.41)–(1.44)](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S1.html#SS3.SSS2) (translation convention and current). Here the time coordinate is $t$, not $ct$.
