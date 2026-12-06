@@ -8,4 +8,5 @@ Two-player games against nature in which the payoff of each step is a survival p
 - [Loner Cutoff](loner-cutoff.md)
 - [Optimal Switch Point](optimal-switch-point.md)
 - [Best Reply](best-reply.md)
+- [Optimal end-game defections and the loner cutoff](optimal-defections-and-loner-cutoff.md)
 - [Optimal number of end-game defections and the loner cutoff](optimal-number-of-end-game-defections-and-the-loner-cutoff.md)
