@@ -16,7 +16,7 @@ $$
 \frac{d^2\hat{v}}{dy^2} + \left(\frac{\omega^2}{c^2} - k^2 - \frac{\beta k}{\omega} - \frac{\beta^2 y^2}{c^2}\right)\hat{v} = 0.
 $$
 
-Square-integrable solutions on $\mathbb{R}$ exist if and only if $\hat{v}(y)$ is a nonzero scalar multiple of $H_n(y/L_{\mathrm{eq}}) \exp(-y^2/(2L_{\mathrm{eq}}^2))$ for a nonnegative integer $n \in \mathbb{N}$ (where $H_n$ is the $n$-th Hermite polynomial) and $\omega$ solves **Matsuno's dispersion relation**:
+Square-integrable solutions on $\mathbb{R}$ exist if and only if $\hat{v}(y)$ is a nonzero scalar multiple of $H_n(y/L_{\mathrm{eq}}) \exp(-y^2/(2L_{\mathrm{eq}}^2))$ for a nonnegative integer $n \in \mathbb{N}$ (where $H_n(\xi) = (-1)^n e^{\xi^2} \frac{d^n}{d\xi^n} e^{-\xi^2}$ is the $n$-th physicists' Hermite polynomial) and $\omega$ solves **Matsuno's dispersion relation**:
 
 $$
 \frac{\omega^2}{c^2} - k^2 - \frac{\beta k}{\omega} = \frac{(2n + 1)\beta}{c}.
@@ -45,4 +45,4 @@ $$
 
 - T. Matsuno, *Quasi-geostrophic motions in the equatorial area*, J. Meteorol. Soc. Jpn. 44(1) (1966), 25–43, Section 3, [DOI:10.2151/jmsj1965.44.1_25](https://doi.org/10.2151/jmsj1965.44.1_25).
 - G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 8.2, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
-- A. E. Gill, *Atmosphere–Ocean Dynamics*, Academic Press (1982), Section 11.6, [ScienceDirect](https://www.sciencedirect.com/bookseries/international-geophysics/vol/30).
+- A. E. Gill, *Atmosphere–Ocean Dynamics*, Academic Press (1982), Sections 11.5–11.6, [ScienceDirect](https://www.sciencedirect.com/bookseries/international-geophysics/vol/30).

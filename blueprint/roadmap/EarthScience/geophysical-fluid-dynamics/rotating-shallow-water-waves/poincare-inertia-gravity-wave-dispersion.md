@@ -46,4 +46,4 @@ has magnitude strictly less than $c$ and approaches $0$ as $K \to 0$.
 ## Sources
 
 - G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 3.8, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
-- A. E. Gill, *Atmosphere–Ocean Dynamics*, Academic Press (1982), Section 7.3, [ScienceDirect](https://www.sciencedirect.com/bookseries/international-geophysics/vol/30).
+- A. E. Gill, *Atmosphere–Ocean Dynamics*, Academic Press (1982), Sections 8.2–8.3, [ScienceDirect](https://www.sciencedirect.com/bookseries/international-geophysics/vol/30).

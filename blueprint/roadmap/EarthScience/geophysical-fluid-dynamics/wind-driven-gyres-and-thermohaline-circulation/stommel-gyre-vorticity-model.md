@@ -32,4 +32,4 @@ None.
 
 - H. Stommel, *The westward intensification of wind-driven ocean currents*, Trans. AGU 29(2) (1948), 202–206, [DOI:10.1029/TR029i002p00202](https://doi.org/10.1029/TR029i002p00202).
 - G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 19.1, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
-- J. Pedlosky, *Geophysical Fluid Dynamics*, 2nd ed., Springer (1987), Section 5.4, [DOI:10.1007/978-1-4612-4650-3](https://doi.org/10.1007/978-1-4612-4650-3).
+- J. Pedlosky, *Geophysical Fluid Dynamics*, 2nd ed., Springer (1987), Section 5.5, [DOI:10.1007/978-1-4612-4650-3](https://doi.org/10.1007/978-1-4612-4650-3).
