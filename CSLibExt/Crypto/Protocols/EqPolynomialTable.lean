@@ -14,9 +14,10 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # The table of equality-polynomial values
 
-For $r \in F^s$, the $2^s$ values $\widetilde{\mathrm{eq}}(r, b)$, $b \in \{0, 1\}^s$, of the
-equality polynomial (`MvPolynomial.eqPolynomial`) can be tabulated by doubling: the table for
-$(r_0, \dots, r_{j-1})$ lists $\prod_{i < j} \ell_{b_i}(r_i)$, where $\ell_1(t) = t$ and
+For a commutative ring $F$ and $r \in F^s$, the $2^s$ values $\widetilde{\mathrm{eq}}(r, b)$,
+$b \in \{0, 1\}^s$, of the equality polynomial (`MvPolynomial.eqPolynomial`) can be tabulated by
+doubling: the table for $(r_0, \dots, r_{j-1})$ lists the products
+$\prod_{i < j} \ell_{b_i}(r_i)$, $b \in \{0, 1\}^j$, where $\ell_1(t) = t$ and
 $\ell_0(t) = 1 - t$, and each entry $v$ gives the two entries $v (1 - r_j)$ and $v\, r_j$ of the
 table for $(r_0, \dots, r_j)$.
 
