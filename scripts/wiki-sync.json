@@ -20808,6 +20808,7 @@
 "Cslib.Algorithms.Lean.Geometry.ClarksonShor.ConfigurationSpace.dimension": "7c4ec37501d8bbd8",
 "Cslib.Algorithms.Lean.Geometry.ClarksonShor.ConfigurationSpace.dimension_le_iff": "3fd5d202e2e8485a",
 "Cslib.Algorithms.Lean.Geometry.ClarksonShor.ConfigurationSpace.mem_active_iff": "8fe129305089b6b2",
+"Cslib.Algorithms.Lean.Geometry.ClarksonShor.configurationSpace_spec": "cdb1a1fa4b6ddca3",
 "Cslib.Algorithms.Lean.Geometry.ClassifiesRightTurns": "3ae67bc73215aaf5",
 "Cslib.Algorithms.Lean.Geometry.ClassifiesRightTurns.two_le_totalDegree": "9812c8f698d31a30",
 "Cslib.Algorithms.Lean.Geometry.ClosedHalfPlane": "fb10cb5146fcefb9",
