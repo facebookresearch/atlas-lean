@@ -1,8 +1,8 @@
 # AxQM audit fragment
 
-This file records provenance for every `theorem_wanted` taken from AxQM, Axiomatic AI's
-proof-synthesis benchmark for quantum computing and quantum information
-(github.com/Axiomatic-AI/AxQM, branch `independent`, commit
+This file records provenance for every statement ported from AxQM as a `theorem_wanted`, including
+those since proved. AxQM is Axiomatic AI's proof-synthesis benchmark for quantum computing and
+quantum information (github.com/Axiomatic-AI/AxQM, branch `independent`, commit
 `2ccf167efca86eb5164f1df8cedb72b84626b479`, Apache License 2.0). AxQM states 1019 tasks covering
 479 items (exercises, problems, theorems) of M. A. Nielsen and I. L. Chuang, *Quantum
 Computation and Quantum Information* (Cambridge University Press), on a Lean v4.30.0-rc1 Mathlib
@@ -10,8 +10,10 @@ fork and its own quantum-mechanics library (`QSystem`, `State`, `Evolution`, abo
 declarations).
 
 Statements that need no AxQM definitions, and are neither proved elsewhere in this repository's
-imports nor provable in a few lines from Mathlib, are ported: 12 of them, grouped by Nielsen and
-Chuang chapter in `WantedExt/QuantumInformation/NielsenChuang/`. Another 2 are restated on
+imports nor provable in a few lines from Mathlib, are ported: 12 of them. The four of Chapter 4 are
+now proved in `MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean`; the other eight are
+wanted, grouped by Nielsen and Chuang chapter in `WantedExt/QuantumInformation/NielsenChuang/`.
+Another 2 are restated on
 `MathlibExt` definitions or on Mathlib matrices, each after a duplicate screen, a triviality
 check and a faithfulness check against its AxQM statement; they are listed under
 "Restated statements". Each ported
@@ -87,9 +89,9 @@ remain with its rights holders, and nothing granted above extends to them.
 | declaration | source file | authoritative source | Lean variant/scope |
 |---|---|---|---|
 | commute_iff_exists_orthonormalBasis_forall_apply_eq_smul | WantedExt/QuantumInformation/NielsenChuang/Chapter2Wanted.lean | Nielsen and Chuang, Theorem 2.2; AxQM `LinearMap.IsSymmetric.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul` (`AxQM/ToMathlib/Analysis/InnerProductSpace/JointEigenspace.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
-| isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul | WantedExt/QuantumInformation/NielsenChuang/Chapter4Wanted.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
-| isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul | WantedExt/QuantumInformation/NielsenChuang/Chapter4Wanted.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
-| isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie | WantedExt/QuantumInformation/NielsenChuang/Chapter4Wanted.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
+| isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
+| isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
+| isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | tendsto_pow_exp_smul_mul_exp_smul | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Theorem 4.3; AxQM `NormedSpace.tendsto_pow_exp_smul_mul_exp_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/LieTrotter.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | sum_pi_subgroup_zmod_eq_natCard_iff | MathlibExt/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean | Nielsen and Chuang, Exercise 5.26; AxQM `AddChar.sum_pi_subgroup_zmod_eq_natCard_iff` (`AxQM/ToMathlib/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted`; the source's `DecidablePred` instance on `AddSubgroup.pi` is declared file-locally |
 | not_forall_exists_convs_eq_of_abs_sub_le | WantedExt/QuantumInformation/NielsenChuang/Chapter5Wanted.lean | Nielsen and Chuang, Theorem 5.1; AxQM `Real.not_forall_exists_convs_eq_of_abs_sub_le` (`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
