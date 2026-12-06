@@ -10,7 +10,9 @@ except with probability at most $m\eta$. No independence between the estimates o
 
 On the event that all $m$ estimates are $\varepsilon$-accurate (union bound over candidates), the empirical maximizer's true value is at least its estimate minus $\varepsilon$, which is at least the best candidate's estimate minus $\varepsilon$, hence at least the best value minus $2\varepsilon$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hoeffding's inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 

@@ -17734,6 +17734,7 @@
 "Composition.Segmentation.segmentLaw": "8a11f7855def1138",
 "Composition.Segmentation.segmentLaw_apply": "774b01243f6fb769",
 "Composition.Segmentation.start": "e1ee341a1252c680",
+"ComputerScience.BestCandidateSelection.selectBestCandidate": "addf60a40f1e5886",
 "ConcavePerronFrobenius.IsConcaveHomogeneous": "89a091aa7db89dd2",
 "ConcavePerronFrobenius.IsConcaveHomogeneous.nonlinear_perron_frobenius": "22176d4a6f5332a0",
 "ConcavePerronFrobenius.IsMConnected": "5b9377b440bbe3f5",
