@@ -89349,6 +89349,7 @@
 "MathlibExt.Combinatorics.ClusterFreeErdosKoRadoOWR1386Problem011Wanted.IsKdFamily": "04c949b960542022",
 "MathlibExt.Combinatorics.ClusterFreeErdosKoRadoOWR1386Problem011Wanted.kdFamilyErdosKoRado": "1af1f86f5d52a90f",
 "MathlibExt.Combinatorics.ClusterFreeErdosKoRadoOWR1386Problem011Wanted.kdFamilyErdosKoRado_holds": "8aabe84bb33a07dd",
+"MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate.asymptotic_binary_code_rate_and_classical_rate": "b4d31ed74c33af8a",
 "MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate.binaryRate": "d6cb30b20300556c",
 "MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate.binaryRate_eq_limsup_succ": "bac40d6e2b1a42d3",
 "MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate.classicalRate": "b8657d11fe41bc4c",
