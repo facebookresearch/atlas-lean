@@ -28,10 +28,12 @@ private noncomputable def integrateComplement {α : Type*} [MeasurableSpace α] 
     ∂Measure.pi (fun j : ↥(uᶜ) => ν j)
 
 /-- Functional ANOVA for a square-integrable real function of finitely many independent inputs.
-The effects are characterized by their inclusion-recursive partial integrals, depend only on
-coordinates in their index set, reconstruct the function almost everywhere, have zero integrals
-in participating coordinates, and are square integrable and pairwise orthogonal. Their nonempty
-second moments sum to the variance. The mean plus the singleton effects minimizes squared error
+The effects are characterized by their inclusion-recursive partial integrals; when the residual
+on a fixed slice is not integrable, its integral in this recursion is taken to be zero. They
+depend only on coordinates in their index set, reconstruct the function almost everywhere, have
+zero integral in each participating coordinate for almost every choice of the other coordinates,
+and are square integrable and pairwise orthogonal. Their nonempty second moments sum to the
+variance. The mean plus the singleton effects minimizes squared error
 among all square-integrable additive functions.
 
 Independence is encoded by the product of the coordinate probability measures `ν`. Taking
