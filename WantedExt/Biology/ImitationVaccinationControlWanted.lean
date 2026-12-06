@@ -14,6 +14,25 @@ public import Mathlib.Analysis.Convex.Function
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Order.Interval.Set.ProjIcc
 
+/-!
+# Optimal public-health incentive in the imitation-dynamics vaccination model
+
+An outbreak of susceptible and infected fractions `S`, `I` is coupled with the imitation
+(replicator) dynamics of the fraction `x` of vaccinators, and a public-health effort
+`u(t) ∈ [0, uMax]` raises the payoff of vaccinating by `f (u t)`. The planner maximizes minus the
+cost of new infections and of effort over a finite horizon. The main declaration,
+`exists_optimal_control`, states that an optimal control exists and that every optimal pair
+satisfies Pontryagin's maximum principle with zero terminal adjoints, with its stationarity and
+projection consequences.
+
+## References
+
+* A. Deka, B. Pantha and S. Bhattacharyya, "Optimal Management of Public Perceptions During A Flu
+  Outbreak: A Game-Theoretic Perspective", Bulletin of Mathematical Biology 82 (2020), 139.
+* C. T. Bauch, "Imitation dynamics predict vaccinating behaviour", Proceedings of the Royal
+  Society B 272 (2005), 1669–1675.
+-/
+
 @[expose] public section
 
 namespace WantedExt.Biology.ImitationVaccinationControlWanted
@@ -110,11 +129,18 @@ For linear incentive the switching coefficient is `ξ ℓₓ k x (1-x) - η`: st
 signs select the upper and lower bounds, respectively, while a zero coefficient permits every
 admissible effort. The quadratic-incentive stationary candidate is not asserted to maximize a
 concave Hamiltonian. The linear-incentive, quadratic-effort-cost projection example uses a different
-objective from the linear-cost problem stated here.
+objective from the linear-cost problem stated here; it is the variant of Theorem 2 of the source,
+which is not stated here.
+
+Theorem 1 of the source as printed gives the terminal condition `λ(T) = 1`, gives
+`u* = min(u_k*, uMax)`, and proves existence from the convexity of the integrand in `u`. Here the
+free terminal state with no terminal reward gives zero terminal adjoints, the bound `0 ≤ u` gives
+the projection onto `[0, uMax]`, and existence for a nonlinear incentive uses the concavity and
+monotonicity of `f`.
 
 Sources: A. Deka, B. Pantha and S. Bhattacharyya, "Optimal Management of Public Perceptions During
 A Flu Outbreak: A Game-Theoretic Perspective", Bulletin of Mathematical Biology 82 (2020), 139,
-Eqs. (2)–(8), (13), Theorems 1–2 and Remark 1, https://doi.org/10.1007/s11538-020-00817-9;
+Eqs. (2)–(12), Theorem 1 and Remark 1, https://doi.org/10.1007/s11538-020-00817-9;
 C. T. Bauch, "Imitation dynamics predict vaccinating behaviour", Proceedings of the Royal Society B
 272 (2005), 1669–1675, https://doi.org/10.1098/rspb.2005.3153. -/
 theorem_wanted exists_optimal_control (p : Params) (f : ℝ → ℝ) (T : ℝ)
