@@ -8,7 +8,7 @@ haploid selection. Then one round of random mating with recombination fraction `
 `(1 - r) y(i, j) + r (∑_l y(i, l)) (∑_k y(k, j))`, gives the product
 `(p_i a_i / ∑_k p_k a_k) (q_j b_j / ∑_l q_l b_l)` of the two single-locus selected frequencies, so
 the population stays in linkage equilibrium. In terms of the named operations: one round of
-[haploid selection](../natural-selection-fisher-s-theorem-and-the-price/select.md) on `x` with
+[haploid selection](../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md) on `x` with
 fitnesses `w` followed by
 [random mating with recombination](../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 fraction `r` gives at every haplotype `(i, j)` the frequency `p'_i q'_j`, where `p'` is one round

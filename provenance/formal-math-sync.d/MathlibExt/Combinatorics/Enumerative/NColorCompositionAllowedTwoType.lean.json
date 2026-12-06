@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/NColorCompositionAllowedTwoType.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "61e235f2480a2b17f29b1afed9e04edd008653765dc626b44c55fe89327ab100", "rationale": "Prove nonempty_equiv_colorCompAllowed_two_twoTypeComp (Hopkins and Wang, Theorem 5) with its original name, statement and docstring. Move TwoTypeComp unchanged from WantedExt/Combinatorics/Enumerative/NColorCompositionsWanted.lean, which publicly re-exports both declarations. upstream_sha256 is that of the old path.", "upstream_sha256": "0d0b8be4b05286779c938389f155d447340be7aa68db4c7e180afbe5be6adac1"}
+  ]
+}
