@@ -11,12 +11,14 @@ For $k \ge 1$ such a $d$ exists and $d \le n$ by the [quantum Singleton bound](q
 brackets distinguish quantum from classical $[n, k, d]$ codes. Gottesman and Calderbank, Rains, Shor and Sloane also
 admit $k = 0$ by a separate convention (a single state, required to be nondegenerate), which is not covered here.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Distance of a quantum code (lower bound)](has-distance-at-least.md)
 - [Weight of a Pauli operator](pauli-weight.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The quantum Singleton bound](quantum-singleton-bound.md)
 
