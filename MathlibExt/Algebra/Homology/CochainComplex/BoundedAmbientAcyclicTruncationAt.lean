@@ -12,6 +12,7 @@ module
 public import MathlibExt.Algebra.Homology.CochainComplex.BoundedAmbientAcyclicTopKernel
 public import MathlibExt.CategoryTheory.ExactCategory.MorphismProperty
 public import MathlibExt.Algebra.Homology.HomotopyCofiber
+public import MathlibExt.Algebra.Homology.HomotopyCofiberQuasiIso
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 public import Mathlib.Algebra.Homology.HomologicalComplexKernels
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
@@ -48,29 +49,6 @@ universe uE vE uA vA
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ExactCategory
 open CochainComplex.HomComplex
 open scoped ZeroObject
-
-namespace HomologicalComplex.homotopyCofiber
-
-/-- The cochain cofiber descendant is the native mapping-cone descendant,
-so a short exact row gives its quasi-isomorphism with the same summand maps. -/
-private theorem quasiIso_descShortComplex_up
-    {C : Type uA} [Category.{vA} C] [Abelian C]
-    (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact) :
-    QuasiIso (descShortComplex S) := by
-  have hdesc : descShortComplex S = CochainComplex.mappingCone.descShortComplex S := by
-    ext i
-    dsimp only [descShortComplex]
-    unfold CochainComplex.mappingCone.descShortComplex
-    rw [desc_f S.f S.g (_root_.Homotopy.ofEq S.zero) i (i + 1) (by simp)]
-    rw [CochainComplex.mappingCone.desc_f S.f 0 S.g _ i (i + 1) (by simp)]
-    simp only [HomologicalComplex.homotopyCofiber_X, _root_.Homotopy.ofEq_hom, Pi.zero_apply,
-      comp_zero, zero_add, Int.reduceNeg, CochainComplex.HomComplex.Cochain.zero_v]
-    erw [CochainComplex.HomComplex.Cochain.ofHoms_v]
-    rfl
-  rw [hdesc]
-  exact CochainComplex.mappingCone.quasiIso_descShortComplex hS
-
-end HomologicalComplex.homotopyCofiber
 
 namespace CochainComplex.Bounded.TruncationAt
 
