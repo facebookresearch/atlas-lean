@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/LatinSquareCompletionDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c7ce61789f60af775ed41ad658e7d2e0c7cbd625f7efddf05294a28262efd396", "rationale": "Moved `LatinSquareCompletionInstance`, `WellFormed`, `LatinSquareCompletionFeasible`, `latinSquareCompletionDec` from WantedExt/Complexity/NPComplete/LatinSquareCompletionWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}

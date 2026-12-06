@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/AkariDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f647bc0dca6deb77f38ce7df54ac3bbcb5116653afa90ecdeddd791b62cf555f", "rationale": "Moved `AkariInstance`, `Illuminates`, `WellFormed`, `AkariFeasible`, `akariDec` from WantedExt/Complexity/NPComplete/AkariWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}

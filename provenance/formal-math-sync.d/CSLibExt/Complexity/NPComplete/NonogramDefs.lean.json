@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/NonogramDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cd0dec6d126397c9b26442f2b2f60d8645ce4dfac94c54ed209c6ef3554b0e5e", "rationale": "Moved `NonogramInstance`, `RunsStep`, `Runs`, `NonogramFeasible`, `nonogramDec` from WantedExt/Complexity/NPComplete/NonogramWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}
