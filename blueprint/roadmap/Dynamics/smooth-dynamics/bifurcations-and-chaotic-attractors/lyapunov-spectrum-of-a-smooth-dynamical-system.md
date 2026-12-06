@@ -35,4 +35,4 @@ None.
 ## Sources
 
 - V. I. Oseledets, "A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems", *Trudy Moskov. Mat. Obshch.* 19 (1968), 179–210; English translation in *Transactions of the Moscow Mathematical Society* 19 (1968), 197–231.
-- L. Barreira and Ya. Pesin, [*Nonuniform Hyperbolicity: Dynamics of Systems with Nonzero Lyapunov Exponents*](https://doi.org/10.1017/CBO9780511721267), Cambridge University Press, 2007, Chapter 3, Theorem 3.4.3.
+- L. Barreira and Ya. Pesin, [*Nonuniform Hyperbolicity: Dynamics of Systems with Nonzero Lyapunov Exponents*](https://doi.org/10.1017/CBO9781107326026), Cambridge University Press, 2007, Chapter 3, Theorem 3.4.3.

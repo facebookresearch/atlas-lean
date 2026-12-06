@@ -1,6 +1,6 @@
 # Feigenbaum renormalization and period-doubling universality
 
-The period-doubling renormalization operator $\mathcal{R}f(x) = -\alpha\, f(f(-x / \alpha))$ on even analytic unimodal maps with a quadratic critical point has a unique hyperbolic fixed point $g$ with a single unstable eigenvalue $\delta \approx 4.6692016$. Generic one-parameter unimodal families therefore share universal cascade scaling constants.
+The period-doubling renormalization operator $\mathcal{R}f(x) = -\alpha\, f(f(-x / \alpha))$ on even analytic unimodal maps with a quadratic critical point has a hyperbolic fixed point $g$ with a single unstable eigenvalue $\delta \approx 4.6692016$. Generic one-parameter unimodal families therefore share universal cascade scaling constants.
 
 ## Statement
 
@@ -40,7 +40,7 @@ This frontier umbrella result splits into the following modular analytic and dyn
 
 ## Sources
 
-- O. E. Lanford III, ["A computer-assisted proof of the Feigenbaum conjectures"](https://doi.org/10.1090/S0273-0979-1982-15008-X), *Bulletin of the American Mathematical Society* 6 (1982), no. 3, 427–434.
-- J.-P. Eckmann and P. Wittwer, ["A complete proof of the Feigenbaum conjectures"](https://doi.org/10.1007/BF01013369), *Journal of Statistical Physics* 46 (1987), 455–475.
-- M. Lyubich, ["Feigenbaum–Coullet–Tresser universality and Milnor's hairiness conjecture"](https://doi.org/10.2307/120968), *Annals of Mathematics* 149 (1999), no. 2, 319–420.
+- O. E. Lanford III, ["A computer-assisted proof of the Feigenbaum conjectures"](https://doi.org/10.1090/S0273-0979-1982-15008-X), *Bulletin of the American Mathematical Society* 6 (1982), no. 3, 427–434, for items 1 and 2 (computer-assisted).
+- J.-P. Eckmann and P. Wittwer, ["A complete proof of the Feigenbaum conjectures"](https://doi.org/10.1007/BF01013368), *Journal of Statistical Physics* 46 (1987), 455–475, for items 1 and 2.
+- M. Lyubich, ["Feigenbaum–Coullet–Tresser universality and Milnor's hairiness conjecture"](https://doi.org/10.2307/120968), *Annals of Mathematics* 149 (1999), no. 2, 319–420, §1.2, Hyperbolicity Theorem (item 2) and Universality Theorem (item 3); numbering as in arXiv:math/9903201.
 - W. de Melo and S. van Strien, [*One-Dimensional Dynamics*](https://doi.org/10.1007/978-3-642-78043-1), Springer, 1993, Chapter VI (renormalization and Feigenbaum universality).
