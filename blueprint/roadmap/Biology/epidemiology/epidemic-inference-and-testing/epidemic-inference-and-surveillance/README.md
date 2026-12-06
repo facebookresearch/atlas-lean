@@ -25,3 +25,4 @@ Estimation from epidemic data: reproduction numbers and intervention effects, of
 - [Synthetic age-structured contact matrices](synthetic-age-structured-contact-matrices/README.md)
 - [Transmission-tree inference with unsampled cases](transmission-tree-inference-with-unsampled-cases/README.md)
 - [Wallinga–Teunis case reproduction number estimation](wallinga-teunis-case-reproduction-number-estimation/README.md)
+- [Explicit solution of the generalized-growth model](generalized-growth-explicit-solution.md)

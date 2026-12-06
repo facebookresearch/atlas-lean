@@ -165806,6 +165806,7 @@
 "WantedExt.Biology.GammaGompertzMakehamWanted.individualHazard": "9741adf409a3f08a",
 "WantedExt.Biology.GammaGompertzMakehamWanted.individualSurvival": "f46683e8894f3444",
 "WantedExt.Biology.GammaGompertzMakehamWanted.marginalHazard": "17c24ca966ee7d8a",
+"WantedExt.Biology.GeneralizedGrowthModelWanted.generalizedGrowth_explicitSolution": "8752af269d20c6bf",
 "WantedExt.Biology.GreensFunctionRatiosWanted.greenRatio_eq_conditionalSamplingRatio": "e528e0d16a2ead6e",
 "WantedExt.Biology.GreensFunctionRatiosWanted.killedCoordinateEvent": "f5ce6a4f285eecf6",
 "WantedExt.Biology.GreensFunctionRatiosWanted.retainedOccupation": "7f48cd73736294f7",
