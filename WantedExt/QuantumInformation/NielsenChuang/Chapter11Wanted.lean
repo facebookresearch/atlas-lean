@@ -30,8 +30,10 @@ that pertain to this file are reproduced in `WantedExt/Sources/AxQM.md`. Changes
 `theorem … := sorry` became a Batteries `theorem_wanted`, renamed to the unqualified name shown
 and placed in namespace `MathlibExt.QuantumInformation.NielsenChuang.Chapter11Wanted` (the
 source namespace is opened instead of entered); each statement keeps its source context in its
-own section; `import`s are replaced by `public import Mathlib`. Mathematical statements are
-unchanged.
+own section; `import`s are replaced by `public import Mathlib`; the docstring of
+`generalized_klein_inequality` states the statement's hypotheses, gives the book's hypothesis on
+`f`, no longer says that the inequality is written in the book's notation, and ends with a
+`Source:` paragraph. Mathematical statements are unchanged.
 -/
 module
 
@@ -47,16 +49,25 @@ section
 open scoped InnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
     [CompleteSpace E]
-/-- **Generalized Klein's inequality** (Nielsen–Chuang, Problem 11.1).
+/-- **Generalized Klein's inequality** (Nielsen–Chuang, Problem 11.1). Let `A` and `B` be
+self-adjoint operators on a finite-dimensional complex inner product space `E`, let `f : ℝ → ℝ`
+be convex on a convex set `S ⊆ ℝ` that contains the spectra of `A` and `B`, and let
+`f' : ℝ → ℝ` be such that `f` has derivative `f' b` at each point `b` of the spectrum of `B`.
+Then
 
 `re tr((cfc f' B) ∘ (A - B)) ≤ re tr(cfc f A) - re tr(cfc f B)`,
 
-i.e. `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))` in N&C's notation.
+i.e. `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))`, where `cfc f A` is `f(A)`, the function `f` applied
+to `A` by the continuous functional calculus, and `tr` is the trace of linear maps of `E`.
 
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Problem 11.1;
-formalized by Axiomatic AI as `generalized_klein_inequality` in
+Nielsen and Chuang pose the problem for a convex function `f` from the real numbers to the real
+numbers, which induces a function on Hermitian operators as described in their Section 2.1.8.
+
+Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
+University Press, 2000, Problem 11.1, p. 525; formalized by Axiomatic AI as
+`generalized_klein_inequality` in
 `AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean` (Axiomatic-AI/AxQM,
-branch `independent`, 2ccf167; difficulty band moderate).
+branch `independent`, 2ccf167).
 -/
 public theorem_wanted generalized_klein_inequality
     {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
