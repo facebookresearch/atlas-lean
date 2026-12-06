@@ -165028,6 +165028,8 @@
 "WantedExt.Biology.BDeuPurityWanted.bdeuLocalScore": "b0b73b36a3e4cfa7",
 "WantedExt.Biology.BDeuPurityWanted.bdeuLocalScore_max_iff_pure": "d173f336cf5d5114",
 "WantedExt.Biology.BDeuPurityWanted.bdeuPureScore": "529874b85606c535",
+"WantedExt.Biology.BackdoorAdjustmentWanted.joint_backdoor_adjustment": "64bedff16efea677",
+"WantedExt.Biology.BackdoorAdjustmentWanted.taggedBayesNet": "1f4c0251a9da7836",
 "WantedExt.Biology.BayesianMissingInformationWanted.expectedMissingInformation": "30fa7053bf385c5b",
 "WantedExt.Biology.BayesianMissingInformationWanted.missingInformation": "324cec9ff69cc7ac",
 "WantedExt.Biology.BayesianMissingInformationWanted.posteriorMean_unique_minimizer": "e5dff0b43e02dd79",

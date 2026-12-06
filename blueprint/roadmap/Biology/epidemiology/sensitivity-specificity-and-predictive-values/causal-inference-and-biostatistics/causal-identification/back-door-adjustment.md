@@ -25,12 +25,14 @@ First, $Z$ has the same law after intervention: its ancestral set contains no me
 
 For the common-state-space rules, take the disjoint union of all the nodes' finite state spaces and embed each value with its node tag. At well-typed parent tuples extend each table by zero on outputs with the wrong tag; at all other tuples use a point mass on a fixed state of that node. Keep the same parent lists. Each extended table is normalized. Both in the observational law and after an intervention at the original values, configurations with a wrong tag have mass zero; on well-typed configurations the products agree with the originals. Marginalization therefore recovers precisely the same probabilities, with no full-support assumption introduced by the encoding.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The truncated factorization for a set of nodes](../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/joint-mutilate-set.md)
 - [Back-door criterion for a pair of nodes](../../../../../ComputerScience/machine-learning/causal-inference/identifiability-of-causal-quantities/backdoor-criterion.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The truncated factorization for a set of nodes](../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/joint-mutilate-set.md)
 - [Back-door criterion for a pair of nodes](../../../../../ComputerScience/machine-learning/causal-inference/identifiability-of-causal-quantities/backdoor-criterion.md)
