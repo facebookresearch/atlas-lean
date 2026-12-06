@@ -420,15 +420,36 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {E : V → Type*}
   [∀ i, MeasurableSpace (E i)] [∀ i, StandardBorelSpace (E i)]
   [∀ i, Fintype (E i)] [∀ i, Nonempty (E i)]
 
--- The statement, docstring and `Fintype` binder are those of the wanted statement this theorem
--- proves. The statement uses the `Fintype` binder only through `Finite`, for the σ-finiteness of
--- counting measure; the binder is kept because it is the wanted statement's.
+-- The statement and `Fintype` binder are those of the wanted statement this theorem proves. The
+-- statement uses the `Fintype` binder only through `Finite`, for the σ-finiteness of counting
+-- measure; the binder is kept because it is the wanted statement's.
 set_option linter.unusedFintypeInType false in
-/-- Conditional clause of Peña et al., Theorem 5, for positive finite tables. Suppose the
-conditional law of the **entire complement** of `T` has the same conditional independencies
-at all assignments of `T`. Then at each assignment the conditional law is PCWT. Each
-assignment has positive mass in this discrete setting. Further coordinates can subsequently
-be omitted by the marginal clause. Context invariance is a sufficient hypothesis. -/
+/-- **Conditional laws of a PCWT law are PCWT.** Let $V$ be a finite set and let $E_i$, $i\in V$, be
+finite nonempty sets, each with all subsets measurable. Let $\mu$ be a probability measure on
+$\prod_{i\in V}E_i$ that is PCWT with respect to counting measure on each $E_i$: every cell has
+positive mass, and $\mu$ satisfies composition and weak transitivity. Let $T\subseteq V$ and
+$K=V\setminus T$. Every assignment $t$ of the coordinates in $T$ has positive mass; let $\kappa_t$
+be the conditional law of the coordinates in $K$ given that those in $T$ equal $t$. Suppose that the
+laws $\kappa_t$ have the same conditional independencies: for all assignments $t,u$ of $T$ and all
+pairwise disjoint $A,B,C\subseteq K$, the blocks $A$ and $B$ are conditionally independent given $C$
+under $\kappa_t$ if and only if they are under $\kappa_u$. Then, for every assignment $t$ of $T$,
+$\kappa_t$ is PCWT with respect to counting measure on the coordinates in $K$.
+
+Here, writing $X \perp Y \mid Z$ when the blocks $X$ and $Y$ are conditionally independent given
+$Z$, composition means that, for pairwise disjoint blocks of coordinates $A$, $B$, $C$, $S$, if
+$A \perp B \mid S$ and $A \perp C \mid S$ then $A \perp B \cup C \mid S$; and weak transitivity
+means that, for pairwise disjoint $A$, $B$, $S$ and a single coordinate $k$ outside them, if
+$A \perp B \mid S$ and $A \perp B \mid S \cup \{k\}$ then $A \perp \{k\} \mid S$ or
+$\{k\} \perp B \mid S$.
+
+Peña, Nilsson, Björkegren and Tegnér's Theorem 5 (second claim) assumes only composition and weak
+transitivity of the joint law and concludes them for the conditional laws; the positivity of the
+joint law is assumed here and that of the conditional laws is derived here.
+
+Source: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
+without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
+Artificial Intelligence (UAI 2006), Theorem 5, second claim (arXiv:1206.6847v1, Section 4,
+p. 5). -/
 theorem isPCWT_conditional_of_invariant (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
     (h : IsPCWT μ (fun _ => Measure.count)) (T : Finset V) :
     let K := Tᶜ
