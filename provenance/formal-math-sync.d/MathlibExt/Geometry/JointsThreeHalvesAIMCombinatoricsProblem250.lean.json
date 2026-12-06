@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c7cc9e2ad115f3a3f7389408f351ceb28ca19d82c1cbb39bf62385421d11120", "rationale": "Moved `IsJoint` and `jointsOrderThreeHalves` from WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted.lean when `jointsOrderThreeHalves_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
