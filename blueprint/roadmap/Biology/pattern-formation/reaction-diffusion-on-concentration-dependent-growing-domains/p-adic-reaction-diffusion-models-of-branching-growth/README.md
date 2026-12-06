@@ -9,4 +9,5 @@
 - [React H](react-h.md)
 - [Traj](traj.md)
 - [Is Solution](is-solution.md)
+- [Local well-posedness of the discretized `p`-adic coral-calcification model](exists-unique-solution.md)
 - [p-adic reaction-diffusion model of coral calcification](p-adic-reaction-diffusion-model-of-coral-calcification.md)

@@ -28,8 +28,8 @@ noncomputable def ballDist (p m : ℕ) (i j : Fin (p ^ m)) : ℝ :=
   padicNorm p ((i.val : ℤ) - (j.val : ℤ))
 
 /-- Prefactor `(p ^ α - 1) / (1 - p ^ (-α - 1))` of the discretized diffusion matrix,
-in the page's sign convention (the matrix of `-D̄ ^ α`, with positive off-diagonal
-entries). -/
+in the sign convention of the matrix of `-D̄ ^ α`, whose off-diagonal entries are positive
+for prime `p` and `α > 0`. -/
 noncomputable def diffPrefactor (p : ℕ) (α : ℝ) : ℝ :=
   ((p : ℝ) ^ α - 1) / (1 - (p : ℝ) ^ (-α - 1))
 
@@ -81,10 +81,10 @@ For prime `p`, `α > 0`, positive `d`, `η`, `σ` and `β < 0`, the matrix `L ^ 
 and the system `u̇ = L ^ α u + F`, `v̇ = d * L ^ α v + G`, `ẇ = H` admits, for any
 initial data at any time `t₀`, a local `C ^ 1` solution on some `(t₀ - δ, t₀ + δ)`
 with `δ > 0`, unique on that interval: any two solutions on `(t₀ - δ, t₀ + δ)`
-with the same initial data agree at every time in `(t₀ - δ, t₀ + δ)`. The
-positivity of `d`, `η` and `σ` and the primality of `p` are the source's
-hypotheses. The matrix sign convention is the page's: the source's appendix uses
-the opposite one.
+with the same initial data agree at every time in `(t₀ - δ, t₀ + δ)`. Here
+`L ^ α` is the matrix of the negated restricted operator `-D̄ ^ α`. The source's
+appendix writes the discretized system (41)–(42) without the factor `d` and, in
+matrix form, with the opposite sign.
 
 Sources: Angela Fuquen-Tibatá, Yuriria Cortés-Poza, J. Rogelio Pérez-Buendía,
 "A p-adic reaction-diffusion model of branching coral growth and calcification
