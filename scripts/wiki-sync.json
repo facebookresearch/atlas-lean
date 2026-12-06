@@ -167671,6 +167671,8 @@
 "WantedExt.StatisticalMechanics.occ": "45c7d684fdc99820",
 "WantedExt.StatisticalMechanics.occBond": "df285212550642fa",
 "WantedExt.Statistics.CircleEmbedding.optimalCircle_distortion_tendsto_atTop": "91c2d867051ef45e",
+"WantedExt.Topology.SerreFibration.closedDisk": "db206047a684e041",
+"WantedExt.Topology.SerreFibration.serre_fibration": "9b6966ef71535675",
 "WantedExt.Topology.TDA.extremalFlagBettiOne_and_ripsOnePairCount": "4b6ccdb8e4189f6a",
 "WeakDual.CharacterSpace.eval_zero_at_infty": "f8c86c32653f754b",
 "WeakDual.CharacterSpace.isCompact_norm_superlevel": "2b26e9134bbc1c18",

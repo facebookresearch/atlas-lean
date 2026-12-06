@@ -26540,6 +26540,7 @@
   "WantedExt/Topology/ScottishBook187bWanted": {"to": "Topology/general-topology", "title": "Covering and inductive dimension"},
   "WantedExt/Topology/ScottishBook187cWanted": {"to": "Topology/general-topology", "title": "Dimension-raising open maps"},
   "WantedExt/Topology/SelectionPrinciplesShared": {"to": "Topology/general-topology", "title": "Selection principles"},
+  "WantedExt/Topology/SerreFibrationWanted": {"to": "Topology/algebraic-topology/homotopy-theory", "title": "Serre fibrations"},
   "WantedExt/Topology/SliceDichotomyWanted": {"to": "Topology/knot-theory", "title": "Slice knots"},
   "WantedExt/Topology/SmaleConjectureWanted": {"to": "Topology/manifolds-geometric-topology", "title": "Homeomorphism and diffeomorphism groups of spheres"},
   "WantedExt/Topology/SquareOfEqualDimensionErdosProblem909Wanted": {"to": "Topology/general-topology", "title": "Covering and inductive dimension"},
