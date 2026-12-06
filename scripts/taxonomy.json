@@ -24830,6 +24830,7 @@
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
   "WantedExt/ComputerScience/ProcessWorkingSetWanted": {"to": "ComputerScience/computer-systems", "title": "Working sets"},
+  "WantedExt/ComputerScience/ProofOutlinesWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/QuaternionAlgebraBPInfinityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "WantedExt/ComputerScience/RSAHalfPredicateInversionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
