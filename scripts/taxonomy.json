@@ -2356,6 +2356,7 @@
   "WantedExt/TheoryOfComputation/SubshiftForbiddenPatternsWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/SubwordHistoryWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
   "WantedExt/TheoryOfComputation/ThreeXorToExactThreeCNFWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "The Long Code and Håstad's Optimal Inapproximability"},
+  "WantedExt/TheoryOfComputation/TrapdoorClawFreeWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/TreeAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Automata on infinite trees"},
   "WantedExt/TheoryOfComputation/TruffetEliminationWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "Linear programming feasibility"},
   "WantedExt/Physics/HoneycombTightBindingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
