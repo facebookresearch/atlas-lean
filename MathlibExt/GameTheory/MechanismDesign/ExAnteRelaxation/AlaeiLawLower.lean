@@ -36,6 +36,8 @@ every price. It is a supremum over finite families, approached in the limit.
 namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 
 open Real Set MeasureTheory Finset
+open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
+  (R strictAntiOn_R hasDerivAt_R' tendsto_R_atTop R_pos)
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
   (TriParam triLaw acceptProb_triLaw revenueCurve_triLaw isRegular_triLaw triLaw_Iio_zero
     acceptProb revenueCurve IsRegular anonymousReceipt acceptProb_le_one acceptProb_nonneg)
@@ -73,8 +75,8 @@ theorem GridParams.base_pos {k : ℕ} (hk : k < m) : 0 < gridBase U us m k := by
   have h1 := H.one_lt_point (show k + 1 ≤ m by omega)
   have hlt : gridPoint U us m (k + 1) < gridPoint U us m k := by
     rw [GridParams.point_succ]; linarith [H.h_pos]
-  have hinc : 0 < alaeiV (gridPoint U us m (k + 1)) - alaeiV (gridPoint U us m k) :=
-    sub_pos.2 (strictAntiOn_alaeiV h1 (lt_trans h1 hlt) hlt)
+  have hinc : 0 < R (gridPoint U us m (k + 1)) - R (gridPoint U us m k) :=
+    sub_pos.2 (strictAntiOn_R h1 (lt_trans h1 hlt) hlt)
   unfold gridBase
   linarith [add_one_lt_exp hinc.ne']
 
@@ -125,7 +127,7 @@ theorem GridParams.expectedAnonymousRevenue_le_one (p : ℝ) :
 
 /-- **The ex ante revenue of the grid laws is at least `1 - δ + θ (V u* - V U)`.** -/
 theorem GridParams.exAnteRevenue_law_ge :
-    1 - δ + (1 - 2 * ζ) ^ 2 * (alaeiV us - alaeiV U) ≤
+    1 - δ + (1 - 2 * ζ) ^ 2 * (R us - R U) ≤
       exAnteRevenue (fun i => revenueCurve (H.law i : Measure ℝ)) := by
   have hbdd : BddAbove (exAnteValues fun i => revenueCurve (H.law i : Measure ℝ)) := by
     refine ⟨alaeiRho * 1, ?_⟩
@@ -144,30 +146,30 @@ end Grid
 /-- For every `ε > 0` there are grid parameters whose revenue bound is within `ε` of `ρ`. -/
 theorem exists_gridParams_ge {ε : ℝ} (hε : 0 < ε) :
     ∃ (U us δ ζ : ℝ) (m : ℕ), GridParams U us δ ζ m ∧
-      alaeiRho - ε ≤ 1 - δ + (1 - 2 * ζ) ^ 2 * (alaeiV us - alaeiV U) := by
+      alaeiRho - ε ≤ 1 - δ + (1 - 2 * ζ) ^ 2 * (R us - R U) := by
   set ps := alaeiThreshold
   have hps := one_lt_alaeiThreshold
-  have hcont : ContinuousAt alaeiV ps := (hasDerivAt_alaeiV hps).continuousAt
+  have hcont : ContinuousAt R ps := (hasDerivAt_R' hps).continuousAt
   obtain ⟨η, hη, hηV⟩ := Metric.continuousAt_iff.1 hcont (ε / 4) (by positivity)
   set us := ps + η / 2
   have hus : 1 < us := by simp only [us]; linarith
-  have hVus : alaeiV ps - ε / 4 ≤ alaeiV us := by
+  have hVus : R ps - ε / 4 ≤ R us := by
     have := hηV (x := us) (by
       simp only [us, Real.dist_eq, add_sub_cancel_left, abs_of_pos (half_pos hη)]; linarith)
     rw [Real.dist_eq] at this
-    linarith [neg_abs_le (alaeiV us - alaeiV ps)]
+    linarith [neg_abs_le (R us - R ps)]
   set κ := 1 - alaeiQ us
   have hκ : 0 < κ := by
     have := strictAntiOn_alaeiQ hps hus (show ps < us by simp only [us]; linarith)
     rw [alaeiQ_alaeiThreshold] at this
     simp only [κ]; linarith
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.1
-    (tendsto_alaeiV.eventually (Iio_mem_nhds (show (0 : ℝ) < ε / 4 by positivity)))
+    (tendsto_R_atTop.eventually (Iio_mem_nhds (show (0 : ℝ) < ε / 4 by positivity)))
   set U := max (us + 1) N
   have hU : us < U := lt_of_lt_of_le (by linarith) (le_max_left _ _)
-  have hVU : alaeiV U ≤ ε / 4 := (hN U (le_max_right _ _)).le
+  have hVU : R U ≤ ε / 4 := (hN U (le_max_right _ _)).le
   set B := us / (us ^ 2 - 1)
-  have hB : alaeiV us ≤ B := alaeiV_le hus
+  have hB : R us ≤ B := alaeiV_le hus
   have hB0 : 0 < B := div_pos (by linarith) (sq_sub_one_pos hus)
   set ζ := min (min (κ / 9) (ε / (16 * (B + 1)))) (1 / 4)
   have hζ0 : 0 < ζ := lt_min (lt_min (by positivity) (by positivity)) (by norm_num)
@@ -201,13 +203,13 @@ theorem exists_gridParams_ge {ε : ℝ} (hε : 0 < ε) :
       have : (1 + ζ) ^ 2 ≤ 1 + κ / 3 := by nlinarith
       nlinarith
   refine ⟨U, us, δ, ζ, m, H, ?_⟩
-  have hX0 : 0 ≤ alaeiV us - alaeiV U :=
-    sub_nonneg.2 (strictAntiOn_alaeiV.antitoneOn hus (lt_trans hus hU) hU.le)
+  have hX0 : 0 ≤ R us - R U :=
+    sub_nonneg.2 (strictAntiOn_R.antitoneOn hus (lt_trans hus hU) hU.le)
   have hθ : 1 - 4 * ζ ≤ (1 - 2 * ζ) ^ 2 := by nlinarith
   have hζB : 4 * ζ * B ≤ ε / 4 := by
     rw [le_div_iff₀ (by positivity)] at hζε
     nlinarith
-  have hXB : alaeiV us - alaeiV U ≤ B := by linarith [(alaeiV_pos (lt_trans hus hU)).le]
+  have hXB : R us - R U ≤ B := by linarith [(R_pos (lt_trans hus hU)).le]
   unfold alaeiRho
   nlinarith [mul_le_mul_of_nonneg_right hθ hX0, mul_le_mul_of_nonneg_left hXB hζ0.le]
 
