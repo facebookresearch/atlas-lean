@@ -2,6 +2,17 @@
 
 Description logics extended by circumscription or by abstraction and refinement, and properties of description logic ontologies such as polynomial-time query evaluation, whose reasoning problems are undecidable.
 
+- [Predicate Name](predicate-name.md)
+- [Concept Predicates](concept-predicates.md)
+- [Assertion Predicates](assertion-predicates.md)
+- [Box Predicates](box-predicates.md)
+- [Pattern](pattern.md)
+- [Higher Priority](higher-priority.md)
+- [Arguments](arguments.md)
+- [Extension](extension.md)
+- [Transported Extension](transported-extension.md)
+- [Knowledge Base](knowledge-base.md)
+- [Semantics](semantics-3.md)
 - [Circumscribed description logic knowledge bases](circumscribed-description-logic-knowledge-bases.md)
 - [Circumscription in ALC with minimized or fixed roles is undecidable](circumscription-in-alc-with-minimized-or-fixed.md)
 - [Description logics with abstraction and refinement](description-logics-with-abstraction-and.md)

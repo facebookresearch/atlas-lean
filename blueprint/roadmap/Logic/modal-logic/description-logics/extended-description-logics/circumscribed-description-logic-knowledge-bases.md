@@ -11,19 +11,15 @@ A circumscribed knowledge base keeps only those models of a TBox and an ABox in 
 
 **Circumscribed knowledge bases.** A *circumscribed knowledge base* (cKB) is an expression $\mathrm{Circ}_{CP}(\mathcal T, \mathcal A)$ with $\mathcal T$ a TBox, $\mathcal A$ an ABox and $CP = ({\prec}, M, F, V)$ a circumscription pattern such that $M$, $F$ and $V$ partition the predicates used in $\mathcal T$ and $\mathcal A$. An interpretation $\mathcal I$ is a *model* of the cKB if it is a model of $\mathcal T$ and $\mathcal A$ and no model $\mathcal I'$ of $\mathcal T$ and $\mathcal A$ satisfies $\mathcal I' <_{CP} \mathcal I$. A concept $C$ is *satisfiable* with respect to the cKB if some model $\mathcal I$ of it has $C^{\mathcal I} \neq \emptyset$, and an individual $a$ is an *instance* of $C$ if $a^{\mathcal I} \in C^{\mathcal I}$ in every model. The cKB is *role-fixing* if $M$ contains no role names, and *role-minimizing* if $F$ contains no role names; it is *concept-circumscribed* if $M \cup F$ contains only concept names.
 
-## Depends on
+## Expansion
+
+With the empty order $\prec$ this is parallel circumscription; a total order gives prioritized circumscription. Satisfiability, subsumption and instance checking with respect to cKBs reduce to one another in polynomial time.
+
+Statement prerequisites:
 
 - [Concept](../../alc-description-logic/concept.md)
 - [Interpretation](../../alc-description-logic/interpretation.md)
 - [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-With the empty order $\prec$ this is parallel circumscription; a total order gives prioritized circumscription. Satisfiability, subsumption and instance checking with respect to cKBs reduce to one another in polynomial time.
 
 ## Sources
 
