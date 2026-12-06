@@ -18,7 +18,9 @@ A cast $f : T_1 \Rightarrow^\ell T_2$ has type $T_2$ when $f : T_1$ and $T_1 \si
 
 The rule for function constants is not in the source's Figure 4, which has constants $k$ but no rule for applying a function constant (Section 4.1 gives $\mathrm{inc}$ as an example of one); without it a well-typed application such as $\mathrm{inc}\; 0$ would be stuck.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The gradually typed λ-calculus](the-gradually-typed-lambda-calculus.md)
 
