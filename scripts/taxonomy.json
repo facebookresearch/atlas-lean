@@ -14120,6 +14120,7 @@
   "Domains/Chemistry/Separations/CountercurrentBalance": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "Domains/Chemistry/Separations/CrosscurrentExtraction": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "Domains/Chemistry/Separations/OpenGasLiquidContactor": {"to": "Chemistry/solutions-and-aqueous-equilibria", "title": "Interphase mass transfer"},
+  "Domains/Chemistry/Separations/RachfordRiceBalance": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "Domains/Chemistry/Spectrometry/IsotopePatterns": {"to": "Chemistry/analytical-chemistry", "title": "Mass spectrometry and isotope patterns"},
   "Domains/Chemistry/Spectroscopy/BoltzmannSingletFraction": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Photophysics of molecular emitters"},
   "Domains/Chemistry/ThermalBalances/FreezingTime": {"to": "Chemistry/chemical-kinetics", "title": "Thermal inactivation kinetics"},

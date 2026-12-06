@@ -57748,6 +57748,7 @@
 "Domains.Chemistry.Separations.CountercurrentBalance.external_component_balance": "7cb3d4d0be7d3d71",
 "Domains.Chemistry.Separations.CrosscurrentExtraction.crosscurrent_amounts": "fd0644f7c68d36e5",
 "Domains.Chemistry.Separations.OpenGasLiquidContactor.external_balance": "f092d372f5583f3c",
+"Domains.Chemistry.Separations.RachfordRiceBalance.flash_balance_rachford_rice": "e7243cc37752986a",
 "Domains.Chemistry.Spectroscopy.BoltzmannSingletFraction.boltzmannProb_singlet": "145edffad5b34439",
 "Domains.Chemistry.Spectroscopy.BoltzmannSingletFraction.quarter_lt_singletFraction": "9dfbe0c155b86066",
 "Domains.Chemistry.Spectroscopy.BoltzmannSingletFraction.singletFraction": "de2f6e0d4e36db0c",
