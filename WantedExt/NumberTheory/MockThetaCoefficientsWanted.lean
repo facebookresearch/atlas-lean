@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 public import MathlibExt.NumberTheory.MockThetaCoefficients
 public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -20,7 +21,9 @@ public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissecti
 Statements from Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of
 Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72. The statement
 `eulerProduct_p_dissection` is proved in
-`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection`.
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection`, and the statement
+`mockThetaV_coeff_six_mul_add_five_mod_three` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree`.
 
 `f_k = (q^k; q^k)_∞` is `qEulerProduct k`, written `𝔣 k` (the paper's `ℓ_k`). Quotients of
 Euler products use `invOfUnit` (every `f_k`, `k ≥ 1`, has constant coefficient `1`);
@@ -71,15 +74,6 @@ Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients
 Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 1 (`integers-2025-A72-thm-1`). -/
 public theorem_wanted mockThetaV_odd_generatingFunction :
     𝔣 1 * 𝔣 2 * PowerSeries.mk (fun n => coeff (2 * n + 1) mockThetaV) = 𝔣 4 ^ 3
-
-/-- **The coefficients of $q^{6n+5}$ in $v(q)$ are divisible by 3.** Let $P_v(n)$ be the
-coefficient of $q^n$ in the eighth-order mock theta function $v(q)$. Then
-$P_v(6n+5) \equiv 0 \pmod 3$ for every $n \ge 0$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 2 (i) (`integers-2025-A72-thm-2`). -/
-public theorem_wanted mockThetaV_coeff_six_mul_add_five_mod_three (n : ℕ) :
-    coeff (6 * n + 5) mockThetaV ≡ 0 [ZMOD 3]
 
 /-- **Infinite family of congruences modulo 2 for $v(q)$.** Let $P_v(n)$ be the coefficient of
 $q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
