@@ -23,7 +23,6 @@
 - [Validity and attainment of Benders cuts](validity-of-benders-cuts.md)
 - [Finitely generated cones are closed](is-closed-hull-finset.md)
 - [Basic feasible solutions](basic-feasible-solutions/README.md)
-- [Optimal dual solutions are supergradients of the LP value function](lp-value-le-add-optimal-dual-dot.md)
 - [Boundary step for a violated halfspace](dot-product-eq-of-is-max-on-inter-halfsp.md)
 
 ## Related topics

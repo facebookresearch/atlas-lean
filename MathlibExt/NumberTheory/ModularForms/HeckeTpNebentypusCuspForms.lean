@@ -10,7 +10,6 @@ module
 
 public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
 public import MathlibExt.NumberTheory.ModularForms.HeckeTypeStableCoefficients
-public import MathlibExt.NumberTheory.ModularForms.EigenformWith
 
 /-!
 # The Hecke operator `T_p` on cusp forms with character
@@ -18,7 +17,9 @@ public import MathlibExt.NumberTheory.ModularForms.EigenformWith
 For a Dirichlet character `ε` modulo `N`, a prime `p ∤ N` and a cusp form `g` of weight `k` on
 `Γ₁(N)` with character `ε` (`CuspForm.HasNebentypus`), the cusp form `T_p g` (`CuspForm.heckeT`)
 again has character `ε`, and its `q`-coefficients are `a_{pn}(g) + ε(p) p^{k-1} a_{n/p}(g)`
-(`CuspForm.hasNebentypus_heckeT_and_qCoeff`). On cusp forms, `CuspForm.heckeT` is the Hecke operator
+(`CuspForm.hasNebentypus_heckeT_and_qCoeff`; its two parts separately, in the argument order of
+their modular-form counterparts: `CuspForm.HasNebentypus.heckeT` and
+`CuspForm.qCoeff_heckeT_of_hasNebentypus`). On cusp forms, `CuspForm.heckeT` is the Hecke operator
 `ModularForm.heckeTGamma1` on modular forms (`CuspForm.toModularFormₗ_heckeT`).
 -/
 
@@ -83,5 +84,23 @@ theorem hasNebentypus_heckeT_and_qCoeff [NeZero N] {ε : DirichletCharacter ℂ 
   · have := ModularForm.qCoeff_heckeTGamma1 hp hpN hg' n
     rw [← h] at this
     exact this
+
+-- `T_p` preserves the character `ε`, for a prime `p ∤ N`: the first part of
+-- `hasNebentypus_heckeT_and_qCoeff`, in the argument order of
+-- `ModularForm.HasNebentypus.heckeTGamma1`.
+theorem HasNebentypus.heckeT [NeZero N] {ε : DirichletCharacter ℂ N}
+    {g : CuspForm ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ)) k} (hp : p.Prime) (hpN : ¬ p ∣ N)
+    (hg : g.HasNebentypus ε) : (CuspForm.heckeT N le_rfl p hp.ne_zero g).HasNebentypus ε :=
+  (hasNebentypus_heckeT_and_qCoeff hg hp hpN).1
+
+-- The `q`-coefficients of `T_p g`, for a prime `p ∤ N` and `g` with character `ε`: the second part
+-- of `hasNebentypus_heckeT_and_qCoeff`, in the argument order of `ModularForm.qCoeff_heckeTGamma1`.
+theorem qCoeff_heckeT_of_hasNebentypus [NeZero N] {ε : DirichletCharacter ℂ N}
+    {g : CuspForm ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ)) k} (hp : p.Prime) (hpN : ¬ p ∣ N)
+    (hg : g.HasNebentypus ε) (n : ℕ) :
+    ModularFormClass.qCoeff ⇑(heckeT N le_rfl p hp.ne_zero g) n =
+      ModularFormClass.qCoeff ⇑g (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
+        (if p ∣ n then ModularFormClass.qCoeff ⇑g (n / p) else 0) :=
+  (hasNebentypus_heckeT_and_qCoeff hg hp hpN).2 n
 
 end CuspForm
