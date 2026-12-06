@@ -2154,6 +2154,7 @@
   "WantedExt/GraphTheory/AntiRamseyCyclesErdosProblem1105Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Anti-Ramsey numbers"},
   "WantedExt/GraphTheory/AsymptoticSpectrumGraphsConnectedOWR16633Problem008Wanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
   "WantedExt/GraphTheory/ChoosabilityScalingErdosProblem632Wanted": {"to": "GraphTheory/graph-coloring", "title": "Choosability"},
+  "WantedExt/GraphTheory/ChromaticIndexWanted": {"to": "GraphTheory/graph-coloring", "title": "Edge coloring"},
   "WantedExt/GraphTheory/ChromaticNumberCommonVertexCyclesErdosProblem641Wanted": {"to": "GraphTheory/graph-coloring", "title": "Cycle lengths in graphs of large chromatic number"},
   "WantedExt/GraphTheory/CliqueFreeEdgeRamseyErdosProblem924Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Folkman graphs"},
   "WantedExt/GraphTheory/CochromaticNumberTwelveErdosProblem758Wanted": {"to": "GraphTheory/graph-coloring", "title": "Cochromatic number"},
