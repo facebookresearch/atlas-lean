@@ -203,4 +203,152 @@ example : (cartesianBodySemidirectEquiv aug basis bound ⟨v, g⟩).val x =
   rw [← hs]
   simpa only [first, Subgroup.coe_mul, cartesianIdentityBodyInclusion_val] using first_x
 
+private abbrev SD :=
+  identityBodyAut aug 1 ⋊[(cartesianBodySplitting (d := 1) aug basis bound).conjAct] G
+private def comparison : SD ≃* H := cartesianBodySemidirectEquiv aug basis bound
+private def pairG : SD := ⟨v, g⟩
+private def pairH : SD := ⟨w, h⟩
+private def acted := splitting.conjAct g w
+
+private theorem product_body : g * h = affineBody 2 4 (by norm_num) := by
+  apply MulOpposite.unop_injective
+  apply Subtype.ext
+  apply Equiv.ext
+  intro z
+  apply WithLp.ofLp_injective 2
+  funext i
+  have hi : i = 0 := Subsingleton.elim _ _
+  subst i
+  change affine 1 3 (affine 2 1 z) 0 = affine 2 4 z 0
+  rw [affine_coord, affine_coord, affine_coord]
+  ring
+
+private theorem acted_offset : S.tensorEval W two ((classify acted).toAdd 0).val =
+    (25 / 2 : ℝ) • (ε : W) := by
+  have he := identityBodyConj_offset_val aug g.unop.val g.unop.property.1 g.unop.property.2
+    basis bound w (0 : Fin 1)
+  rw [← cartesianBodySplitting_conjAct aug basis bound g w] at he
+  change ((classify acted).toAdd 0).val = _ at he
+  have hw : (identityBodyAutOffsetEquiv aug basis bound w).toAdd = offset (coord ^ 2) := by
+    change (classify (classify.symm (Multiplicative.ofAdd (offset (coord ^ 2))))).toAdd = _
+    rw [MulEquiv.apply_symm_apply]
+    rfl
+  rw [hw, Fin.sum_univ_one] at he
+  rw [he, map_mul, Subalgebra.tensorEval_tmul]
+  have hj : (bodyJacobianEntry g.unop.property.1 g.unop.property.2 (0 : Fin 1) 0).val two =
+      (2 : ℝ)⁻¹ := by
+    rw [bodyJacobianEntry_apply]
+    have hf : (fun z ↦ g.unop.val.symm z 0) =
+        fun z ↦ ((2 : ℝ)⁻¹ • proj : E →L[ℝ] ℝ) z - (2 : ℝ)⁻¹ := by
+      funext z
+      change affine (2 : ℝ)⁻¹ (-((2 : ℝ)⁻¹ * 1)) z 0 = _
+      rw [affine_coord]
+      simp [sub_eq_add_neg]
+    rw [hf, fderiv_sub_const, ContinuousLinearMap.fderiv]
+    simp
+  have ht := AlgHom.congr_fun (S.tensorEval_comp_map (smoothPullback g.unop.val g.unop.property.1)
+    (AlgHom.id ℝ W) (fun f ↦ smoothPullback_apply g.unop.val g.unop.property.1 f two))
+    (offset (coord ^ 2) 0).val
+  simp only [AlgHom.comp_apply, AlgHom.id_apply] at ht
+  rw [hj, ht]
+  have hx : coord.val (g.unop.val two) = 5 := by
+    change (affine 2 1 two - 0) 0 = 5
+    rw [sub_zero, affine_coord]
+    norm_num [two]
+  simp only [offset, Subalgebra.tensorEval_tmul, Subalgebra.coe_pow, Pi.pow_apply,
+    hx, smul_mul_assoc, one_mul, smul_smul]
+  norm_num
+
+private theorem residual_x_eval : S.tensorEval W two ((v * acted).val x) =
+    TrivSqZeroExt.inl (2 : ℝ) + (29 / 2 : ℝ) • (ε : W) := by
+  let s := (classify acted).toAdd 0
+  have hc : acted.val x = x + s.val := by
+    have hs := (show (classify.symm (Multiplicative.ofAdd (classify acted).toAdd)).val.toAlgHom x =
+        x + s.val by
+      unfold classify
+      rw [identityBodyAutOffsetEquiv_symm_toAlgHom]
+      simp only [x, evaluateFamilyTensor_tmul, ← Algebra.TensorProduct.one_def, mul_one,
+        evaluateFamily_coordinate]
+      rfl)
+    change (classify.symm (classify acted)).val x = _ at hs
+    rwa [MulEquiv.symm_apply_apply] at hs
+  obtain ⟨hv, ha⟩ := (mem_identityBodyAut aug v.val).mp v.property
+  let φ : CoefficientFixedBodyFiber aug (id : E → E) contDiff_id :=
+    ⟨⟨v.val.toAlgHom, hv⟩, by
+      have hi : smoothPullback (id : E → E) contDiff_id = AlgHom.id ℝ S := by
+        apply AlgHom.ext
+        intro f
+        apply Subtype.ext
+        funext z
+        rw [smoothPullback_apply]
+        rfl
+      rw [hi, AlgHom.id_comp]
+      exact ha⟩
+  have hfixed : S.tensorEval W two (v.val s.val) = S.tensorEval W two s.val :=
+    tensorEval_bodyFiber_ker aug bound contDiff_id φ two s
+  have hvx : v.val x = x + coord ⊗ₜ[ℝ] (ε : W) := shift_x coord
+  have hlin : S.tensorEval W two (coord ⊗ₜ[ℝ] (ε : W)) = (2 : ℝ) • (ε : W) := by
+    rw [Subalgebra.tensorEval_tmul]
+    change (two - 0) 0 • (ε : W) = _
+    simp [two]
+  rw [Subgroup.coe_mul, AlgEquiv.mul_apply, hc, map_add, hvx, map_add, hfixed,
+    map_add, eval_x, hlin]
+  change TrivSqZeroExt.inl (2 : ℝ) + (2 : ℝ) • (ε : W) +
+    S.tensorEval W two ((classify acted).toAdd 0).val = _
+  rw [acted_offset]
+  ext <;> norm_num
+
+private theorem product_left : (pairG * pairH).left = v * acted := rfl
+private theorem product_right : (pairG * pairH).right = g * h := rfl
+
+-- Evaluate the native semidirect product through its own factors and ordinary reassembly.
+example : S.tensorEval W two ((comparison (pairG * pairH)).val x) =
+    TrivSqZeroExt.inl (8 : ℝ) + (29 : ℝ) • (ε : W) := by
+  unfold comparison
+  rw [cartesianBodySemidirectEquiv_apply_val, product_left, product_right,
+    ← cartesianBodySection_val, product_body, AlgEquiv.mul_apply, affine_section_x]
+  change S.tensorEval W two ((v * acted).val.toAlgHom ((2 : ℝ) • x + algebraMap ℝ A 4)) = _
+  have hfour : algebraMap ℝ W (4 : ℝ) = TrivSqZeroExt.inl (4 : ℝ) := rfl
+  have hr : S.tensorEval W two ((v * acted).val.toAlgHom x) = _ := residual_x_eval
+  simp only [map_add, map_smul, AlgHom.commutes, hr, hfour]
+  ext <;> norm_num
+
+private theorem comparison_pairG : comparison pairG = first := by
+  apply Subtype.ext
+  unfold comparison
+  rw [cartesianBodySemidirectEquiv_apply_val]
+  change v.val * _ = _
+  rw [← cartesianBodySection_val (W := W) aug, first, Subgroup.coe_mul,
+    cartesianIdentityBodyInclusion_val]
+  rfl
+
+private theorem comparison_pairH : comparison pairH = second := by
+  apply Subtype.ext
+  unfold comparison
+  rw [cartesianBodySemidirectEquiv_apply_val]
+  change w.val * _ = _
+  rw [← cartesianBodySection_val (W := W) aug, second, Subgroup.coe_mul,
+    cartesianIdentityBodyInclusion_val]
+  rfl
+
+-- Read the actual inverse comparison on both product orders.
+example : (comparison.symm (first * second)).right.unop.val two 0 = 8 ∧
+    (comparison.symm (second * first)).right.unop.val two 0 = 11 ∧
+    S.tensorEval W two ((classify (comparison.symm (first * second)).left).toAdd 0).val =
+      (29 / 2 : ℝ) • (ε : W) := by
+  have hg' : comparison.symm first = pairG := by rw [← comparison_pairG, MulEquiv.symm_apply_apply]
+  have hh' : comparison.symm second = pairH := by rw [← comparison_pairH, MulEquiv.symm_apply_apply]
+  rw [map_mul, map_mul, hg', hh']
+  refine ⟨?_, ?_, ?_⟩
+  · rw [product_right, product_body]
+    change affine 2 4 two 0 = _
+    norm_num [affine_coord, two]
+  · change affine 2 1 (affine 1 3 two) 0 = _
+    norm_num [affine_coord, two]
+  · rw [product_left]
+    have hr := identityBodyAutOffsetEquiv_apply_val aug basis bound (v * acted) (0 : Fin 1)
+    change ((classify (v * acted)).toAdd 0).val = (v * acted).val x - x at hr
+    rw [hr, map_sub, residual_x_eval, eval_x]
+    abel
+
 end CartesianBodySplitExtensionTest
