@@ -49,9 +49,10 @@ nonnegativity of the mutation probabilities or `q_ii > 0`, and uses `m_i ≥ 0` 
 ## References
 
 * I. Samokhin, T. Yakushkina and A. S. Bratus, "Open quasispecies systems: new approach to
-  evolutionary adaptation", *Chinese Journal of Physics* 77 (2022) 1770–1781, read in its
-  preprint arXiv:2011.11742v1 (2020): Section 1.1, Eqs. (1), (3) and (4), pp. 3–4; Section 2,
-  Eqs. (7)–(9) and (12)–(15), Theorems 2.1 and 2.2, pp. 6–9; Appendix A, p. 19.
+  evolutionary adaptation", *Chinese Journal of Physics* 77 (2022) 1770–1781, in the numbering
+  of arXiv:2011.11742v1 (2020), the version read: Section 1.1, Eqs. (1), (3) and (4),
+  pp. 3–4; Section 2, Eqs. (7)–(9) and (12)–(15), Theorems 2.1 and 2.2, pp. 6–9; Appendix A,
+  p. 19.
 -/
 
 @[expose] public section
@@ -69,8 +70,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 where `M = diag(m)`, `D = diag(d)` and `S(u) = ∑_i u_i` is the total size.
 
-Source: I. Samokhin, T. Yakushkina and A. S. Bratus, *Chinese Journal of Physics* 77 (2022),
-read in its preprint arXiv:2011.11742v1, Section 1.1, Eq. (1), p. 3. -/
+Source: I. Samokhin, T. Yakushkina and A. S. Bratus, *Chinese Journal of Physics* 77 (2022)
+1770–1781, in the numbering of arXiv:2011.11742v1, the version read: Section 1.1, Eq. (1), p. 3. -/
 noncomputable def field (Q : Matrix ι ι ℝ) (m d : ι → ℝ) (γ : ℝ) (u : ι → ℝ) : ι → ℝ :=
   Real.exp (-(γ * ∑ i, u i)) • ((Q * diagonal m) *ᵥ u) - diagonal d *ᵥ u
 
@@ -170,8 +171,9 @@ The source's version: Samokhin, Yakushkina and Bratus take `q_ij ≥ 0` and `q_i
 exists if and only if λ(τ) = η > 1", for `λ` the maximal positive eigenvalue of `A`, and their
 Theorem 2.2 states item 7 for every landscape with `∑_i m_i ≤ K` along an evolutionary time.
 
-Source: I. Samokhin, T. Yakushkina and A. S. Bratus, *Chinese Journal of Physics* 77 (2022),
-read in its preprint arXiv:2011.11742v1: Section 1.1, Eq. (4), p. 4, for item 1; Section 2,
+Source: I. Samokhin, T. Yakushkina and A. S. Bratus, *Chinese Journal of Physics* 77 (2022)
+1770–1781, in the numbering of arXiv:2011.11742v1, the version read: Section 1.1, Eq. (4), p. 4,
+for item 1; Section 2,
 Eqs. (7)–(9), pp. 6–7, for item 2; Theorem 2.1 and its proof in Appendix A, pp. 8 and 19, for
 item 4; Theorem 2.2 with Eq. (15), pp. 8–9, for item 7. Derived here: items 3, 5 and 6. -/
 theorem steady_state_perron [Nonempty ι] {Q : Matrix ι ι ℝ} {m d : ι → ℝ} {γ : ℝ}
