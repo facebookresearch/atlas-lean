@@ -2,10 +2,11 @@
 
 There is a polynomial-time many-one reduction from SAT to the VEHICLE SCHEDULING ON TREE decision problem that preserves the decision on every bit string.
 
-Karuno, Nagamochi and Ibaraki, and Nagamochi, Mochizuki and Ibaraki, prove the problem strongly NP-hard, already with symmetric travel times and zero handling times. Strong NP-hardness does not follow from a reduction from PARTITION, which is only weakly NP-hard (unless P = NP), so a proof along those lines starts from a strongly NP-hard problem such as 3-PARTITION, which needs to be NP-complete first.
+Karuno, Nagamochi and Ibaraki prove the problem NP-hard, and Nagamochi, Mochizuki and Ibaraki prove it strongly NP-hard, already with symmetric travel times and zero handling times. Strong NP-hardness does not follow from a reduction from PARTITION, which is only weakly NP-hard (unless P = NP), so a proof along those lines starts from a strongly NP-hard problem such as 3-PARTITION, which needs to be NP-complete first.
 
 ## Depends on
 
+- [Polynomial-time many-one reduction](../../../cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 - [SAT as a decision problem](../../../cook-levin/binary-encoding-of-cnf-formulas/sat-dec.md)
 - [VEHICLE SCHEDULING ON TREE as a decision problem](vehicle-scheduling-on-tree-dec.md)
 
