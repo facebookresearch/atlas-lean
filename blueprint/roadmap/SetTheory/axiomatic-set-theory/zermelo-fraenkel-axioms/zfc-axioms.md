@@ -13,6 +13,10 @@ principles a metatheory, or a proof assistant, uses when it reasons about models
 
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](zf-axioms.md)
 
+## Proof depends on
+
+None for the definition.
+
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,
