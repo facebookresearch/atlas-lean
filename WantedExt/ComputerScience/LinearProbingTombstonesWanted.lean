@@ -52,7 +52,9 @@ def probeSlots {K : Type u} {n : Nat} (hash : K → Nat) (hn : 0 < n)
     (key : K) : List (Fin n) :=
   (List.range n).map (OpenAddressing.linearProbe hash n hn key)
 
-/-- A full scan without a match or free slot returns `none`. -/
+/-- Query `key`: scan its probe sequence in circular order from `hash key`, skipping
+tombstones and slots holding other keys. Return the matching slot's index on a hit, and `none`
+at the first free slot or after scanning all `n` slots. -/
 def query {K : Type u} [DecidableEq K] {n : Nat} (hash : K → Nat) (hn : 0 < n)
     (table : Table K n) (key : K) : Option (Fin n) :=
   ((probeSlots hash hn key).find? fun j =>
@@ -65,7 +67,9 @@ def erase {K : Type u} [DecidableEq K] {n : Nat} (hash : K → Nat) (hn : 0 < n)
   | none => table
   | some j => table.set j.val .tombstone j.isLt
 
-/-- Only fresh keys are inserted; failure leaves the caller's table unchanged. -/
+/-- Insert `key`: return `none` if `key` is already live. Otherwise write it into the first
+free or tombstone slot of its probe sequence and return the updated table, or return `none` if
+no such slot exists. The caller's input table is not modified. -/
 def insert {K : Type u} [DecidableEq K] {n : Nat} (hash : K → Nat) (hn : 0 < n)
     (table : Table K n) (key : K) : Option (Table K n) :=
   if key ∈ liveKeys table then none else
@@ -73,7 +77,9 @@ def insert {K : Type u} [DecidableEq K] {n : Nat} (hash : K → Nat) (hn : 0 < n
       decide (table.get j = .free ∨ table.get j = .tombstone)).map fun j =>
         table.set j.val (.key key) j.isLt
 
-/-- Reinsert exactly the live keys, in any duplicate-free order, into a free table. -/
+/-- `after` is a rebuild of `before` when some duplicate-free order of exactly the live keys of
+`before`, inserted one by one into the empty table, produces `after`, and `after` has the same
+live keys as `before`, no tombstones, and is valid. -/
 def Rebuilt {K : Type u} [DecidableEq K] {n : Nat} (hash : K → Nat) (hn : 0 < n)
     (before after : Table K n) : Prop :=
   ∃ order : List K, order.Nodup ∧
@@ -91,7 +97,12 @@ inductive Call (K : Type u) where
   | erase (key : K)
   deriving DecidableEq
 
-/-- The counter records successful insertions since the last rebuild. -/
+/-- One transition with insertion period `R`, where the counter records successful insertions
+since the last rebuild. A state whose counter is already at least `R` is rejected. A successful
+insertion increments the counter and, on reaching `R`, rebuilds the table with `rebuild` and
+resets the counter to `0`. Deleting a present key writes a tombstone and leaves the counter
+unchanged. Rejected calls (inserting a live key, a full probe sequence, deleting an absent key)
+have no next state. -/
 def periodicStep {K : Type u} [DecidableEq K] {n : Nat} (hash : K → Nat)
     (hn : 0 < n) (R : Nat) (rebuild : Table K n → Table K n)
     (state : State K n) (call : Call K) : Option (State K n) :=
@@ -107,22 +118,28 @@ def periodicStep {K : Type u} [DecidableEq K] {n : Nat} (hash : K → Nat)
         else none
   else none
 
-/-- A periodic implementation chooses a rebuilding routine correct on every valid table. -/
+/-- `step` implements the model with period `R` when one rebuilding routine `rebuild` both
+satisfies `Rebuilt` on every valid table and yields `step = periodicStep hash hn R rebuild`. -/
 def Implements {K : Type u} [DecidableEq K] {n : Nat} (hash : K → Nat) (hn : 0 < n)
     (R : Nat) (step : State K n → Call K → Option (State K n)) : Prop :=
   ∃ rebuild : Table K n → Table K n,
     (∀ table : Table K n, Valid hash hn table → Rebuilt hash hn table (rebuild table)) ∧
     step = periodicStep hash hn R rebuild
 
-/-- Exact load factor, without rounding the live-key population. -/
+/-- A table is at load `x` when `x ≥ 1` and its number of live keys equals `(1 - 1/x) n`
+exactly, without rounding. -/
 def AtLoad {K : Type u} {n : Nat} (x : ℝ) (table : Table K n) : Prop :=
   1 ≤ x ∧ ((liveKeys table).length : ℝ) = (1 - 1 / x) * (n : ℝ)
 
-/-- The classical rebuilding period is used only when it is a positive integer. -/
+/-- `ClassicalPeriod n R x` holds when `n > 0`, `x ≥ 1`, `R > 0` and `R = n / (2x)` exactly. It
+recognizes that exact equality; it does not force an implementation to select this period. -/
 def ClassicalPeriod (n R : Nat) (x : ℝ) : Prop :=
   0 < n ∧ 1 ≤ x ∧ 0 < R ∧ (R : ℝ) = (n : ℝ) / (2 * x)
 
-/-- Both alternating phases are allowed; the baseline population is at even states. -/
+/-- A trace `states`, `calls` hovers at load `x` when `step` implements the model with period
+`R`, every state is valid with counter below `R`, every call succeeds into the next state, and
+every even state is at load `x` exactly. The calls alternate insert, erase throughout, or erase,
+insert throughout. -/
 def Hovers {K : Type u} [DecidableEq K] {n : Nat} (hash : K → Nat) (hn : 0 < n)
     (R : Nat) (step : State K n → Call K → Option (State K n)) (x : ℝ)
     (states : Nat → State K n) (calls : Nat → Call K) : Prop :=
@@ -153,10 +170,10 @@ of present keys, and an insertion counter initially zero after a rebuild. Failed
 return no next state. Validity requires unique, probe-reachable keys; no finiteness assumption
 on the key universe is needed. `ClassicalPeriod n R x` expresses `R = n / (2x)` exactly, with
 no rounding convention. `Hovers hash hn R step x states calls` permits either alternating
-phase, with exactly `(1 - 1/x)n` keys at the even states and the intervening population one
-higher or lower. These exact equalities restrict the parameters to integral populations and
+phase, with exactly `(1 - 1/x)n` keys at the even states. These exact equalities restrict the parameters to integral populations and
 periods. The model's period and hovering predicates are required to coincide with these
-definitions; existence of a hovering workload is not asserted. No expected-time bound is asserted.
+definitions; existence of a hovering workload is not asserted. No expected-time bound is
+asserted.
 
 Sources: Michael A. Bender, Bradley C. Kuszmaul, and William Kuszmaul,
 *Linear Probing Revisited: Tombstones Mark the Demise of Primary Clustering*, FOCS 2021,
