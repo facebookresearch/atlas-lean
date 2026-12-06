@@ -40,7 +40,7 @@ namespace WantedExt.Biology.StatisticalGenetics.GenotypeDependentTraitVarianceWa
 open MeasureTheory ProbabilityTheory
 
 /-- **Quantitative trait under a gene–environment interaction model** (Soave et al. 2015,
-Material and Methods, Equations 1–2). The trait `Y = β₀ + β_G G + β_E E + β_GE G E + ε`
+Material and Methods, Equation 1). The trait `Y = β₀ + β_G G + β_E E + β_GE G E + ε`
 of minor-allele count `G`, exposure `E` and noise `ε`.
 
 Source: Soave et al. (2015), Material and Methods (genetic model and notation). -/
@@ -62,7 +62,8 @@ With `E` independent of `G`, `Var(E) = 1` and `ε ~ N(0, 1)` independent of `(G,
 Hence, when `β_GE ≠ 0`, the three genotype-specific variances are not all equal — so the
 working model `Y = β₀ + β_G G + ε_G` is heteroscedastic — with no condition on `β_G`.
 The measurability, square-integrability and positive-genotype-mass hypotheses are the
-standard conditions the terse page leaves implicit.
+standard regularity conditions the informal statement leaves implicit. Soave et al. print the
+formula without these assumptions on `E`; it fails without `Var(E | G = g) = 1`.
 
 Source: Soave et al. (2015), Material and Methods (genetic model and notation),
 Equations 1–2, following Paré et al. (2010). -/
