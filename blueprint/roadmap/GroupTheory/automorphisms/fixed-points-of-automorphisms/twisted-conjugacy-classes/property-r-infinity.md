@@ -6,14 +6,12 @@ Let $G$ be a [group](../../../group-basics/group.md) and $\varphi$ an automorphi
 
 For example, $\mathbb{Z}$ does not have property $R_\infty$: for the automorphism $n \mapsto -n$ there are exactly two twisted conjugacy classes, since $x \sim_\varphi y$ iff $y = x - 2w$ for some $w$, so the classes are the even and the odd integers. Non-elementary hyperbolic groups (the Remark after Theorem 6.1.2, and Corollary 8.1.6(1)) and accessible groups with infinitely many ends (Theorem 5.1.18) have property $R_\infty$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group](../../../group-basics/group.md)
 - [Twisted conjugacy class of the identity (Kourovka 18.15)](twisted-unit-class.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
