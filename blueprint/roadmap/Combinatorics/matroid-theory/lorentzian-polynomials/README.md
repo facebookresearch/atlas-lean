@@ -35,3 +35,13 @@
   the strong Mason conjecture, the main application.
 - [Stable polynomials](../../../Algebra/zeros-of-polynomials/stable-polynomials/README.md):
   stability for polynomials with complex coefficients, in the proved library.
+
+- [Mem selections](mem-selections.md)
+
+- [Products of fibre sums](prod-fiber-sums.md)
+
+- [Selections from the fibres of a map](selections.md)
+
+- [Independent sets of size at most two](small-indep.md)
+
+- [Zero mem L](zero-mem-l.md)

@@ -46,6 +46,7 @@
 - [Frobenius error of the truncated SVD](frobenius-sub-trunc-svd-sq.md)
 - [Eckart–Young (Frobenius norm)](sum-sq-singular-values-le-frobenius-sub.md)
 - [Eckart–Young, best-approximation form](is-least-frobenius-sub-sq.md)
+- [Eckart–Young, uniqueness](eq-trunc-svd-of-frobenius-sub-sq-le.md)
 - [Best low-rank approximation in a Kronecker covariance norm](kronecker-weighted-low-rank-approximation.md)
 - [Frob Sq](frob-sq.md)
 - [Squared Frobenius norm](frob-sq-eq-norm-sq.md)
@@ -54,6 +55,30 @@
 - [Eckart–Young, attainment](exists-rank-le-frob-sq-sub-eq.md)
 - [Frob Sq eq sum sq singular Seq](frob-sq-eq-sum-sq-singular-seq.md)
 - [Whitening form](is-least-frob-sq-whitened.md)
+
+## Centralized concordance of a finite data matrix
+
+- [Sum standardized](sum-standardized.md)
+- [Energy standardized](energy-standardized.md)
+- [Frob Sq standardized](frob-sq-standardized.md)
+- [Gram eq pearson](gram-eq-pearson.md)
+- [Gram properties](gram-properties.md)
+- [Covariance standardized](covariance-standardized.md)
+- [Cci eq gram](cci-eq-gram.md)
+- [Cci eq variance Explained](cci-eq-variance-explained.md)
+- [Cci bounds](cci-bounds.md)
+- [Cci eq one iff rank](cci-eq-one-iff-rank.md)
+- [Perfect iff signed](perfect-iff-signed.md)
+- [Signed iff rank](signed-iff-rank.md)
+- [Cci eq one iff perfect](cci-eq-one-iff-perfect.md)
+- [Raw affine of perfect](raw-affine-of-perfect.md)
+- [Raw rank le two](raw-rank-le-two.md)
+- [Raw top two ratio](raw-top-two-ratio.md)
+- [Admissible affine](admissible-affine.md)
+- [Abs pearson affine](abs-pearson-affine.md)
+- [Cci affine](cci-affine.md)
+- [Centered ranks](centered-ranks.md)
+- [Perfect spectrum](perfect-spectrum.md)
 
 ## Related topics
 
