@@ -1,4 +1,5 @@
 # CSMFeasible
 
-A common superstring contains every input string contiguously and has exactly the
-specified number of occurrences of each of the two symbols.
+An instance is feasible when some string over `Bool` contains every input string
+contiguously, with as many `false` and `true` entries as the two multiplicity lists have
+entries.
