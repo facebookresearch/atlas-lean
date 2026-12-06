@@ -10,7 +10,7 @@ Define $f(G) = (B^+, B^-)$, where for $\ast \in \{+, -\}$ the bipartite network 
 
 $$S^\ast = \{v : \exists (v, x, \ast) \in E\}, \quad D^\ast = \{v : \exists (x, v, \ast) \in E\}, \quad E^\ast = \{(s, d) : (s, d, \ast) \in E\},$$
 
-with a node occurring in both $S^\ast$ and $D^\ast$ relabelled to keep the two sides apart. Conversely, a pair of bipartite networks gives the DSN $f^{-1}(B_1, B_2) = (S_1 \cup S_2 \cup D_1 \cup D_2,\ \{(s, d, +) : (s,d) \in E_1\} \cup \{(s, d, -) : (s,d) \in E_2\})$ after undoing the relabelling; on a DSN without isolated nodes it recovers $G$ from $f(G)$.
+with a node occurring in both $S^\ast$ and $D^\ast$ relabelled to keep the two sides apart. Conversely, a pair of bipartite networks gives the DSN $f^{-1}(B_1, B_2) = (S_1 \cup S_2 \cup D_1 \cup D_2,\ \{(s, d, +) : (s,d) \in E_1\} \cup \{(s, d, -) : (s,d) \in E_2\})$ after undoing the relabelling.
 
 A **rewiring** of a bipartite network keeps both node sets and every node degree and changes the edge set. The **switching algorithm** rewires $B = (S, D, E)$ by repeated switching steps: pick two edges $(a, b), (c, d) \in E$ at random and replace them by $(a, d), (c, b)$ if neither is already in $E$ (a successful step).
 

@@ -29,8 +29,10 @@ def bipartiteComponent {α : Type*} [DecidableEq α]
     (edges : Finset (α × α × Bool)) (sign : Bool) : Finset (α × α) :=
   (edges.filter fun e => e.2.2 = sign).image fun e => (e.1, e.2.1)
 
-/-- A bipartite rewiring preserves the source and target supports and each side's
-degrees, and changes the edge set. Degrees outside the respective supports are zero. -/
+/-- A bipartite rewiring of an edge set $E$ is an edge set $E' \ne E$ with the same
+source support $\{a : (a, b) \in E'\} = \{a : (a, b) \in E\}$ and the same target support
+$\{b : (a, b) \in E'\} = \{b : (a, b) \in E\}$, such that every vertex $v$ has
+$|\{(v, b) \in E'\}| = |\{(v, b) \in E\}|$ and $|\{(a, v) \in E'\}| = |\{(a, v) \in E\}|$. -/
 def IsBipartiteRewiring {α : Type*} [DecidableEq α]
     (edges rewired : Finset (α × α)) : Prop :=
   rewired.image Prod.fst = edges.image Prod.fst ∧
