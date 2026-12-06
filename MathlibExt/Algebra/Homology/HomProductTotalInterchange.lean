@@ -254,13 +254,19 @@ lemma rowHomProductTotal_d_coordinate (n : ℤ)
         (((n + 1) - r) - 1) ((n + 1) - r) +
       ((n + 1) - r).negOnePow •
         (pprev ≫ (CochainComplex.HomComplex.map (𝟙 L) (physicalRowStep K r)).f ((n + 1) - r)) := h
+  have hv : p₁.hom ((rowHomProductTotal K L).d n (n + 1) z) =
+      δ (((n + 1) - r) - 1) ((n + 1) - r) (p₀.hom z) +
+        ((n + 1) - r).negOnePow •
+          mapLinear (𝟙 L) (physicalRowStep K r) ((n + 1) - r) (pprev.hom z) := by
+    simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
+      AddCommGrpCat.hom_add, AddMonoidHom.add_apply, hom_unit_smul_apply,
+      CochainComplex.HomComplex_d_hom_apply, CochainComplex.HomComplex.map_f,
+      AddCommGrpCat.hom_ofHom] using congrArg (fun f => f.hom z) ht
   apply Cochain.ext
   intro i q hiq
-  have hx := congrArg (fun f => (f.hom z).v i q hiq) ht
-  simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, AddCommGrpCat.hom_add,
-    AddMonoidHom.add_apply, hom_unit_smul_apply, AddCommGrpCat.hom_ofHom,
-    CochainComplex.HomComplex_d_hom_apply, CochainComplex.HomComplex.map_f,
-    Cochain.add_v, Cochain.units_smul_v, mapLinear_v,
+  have hx := congrArg (fun w : Cochain L (physicalRow K r) ((n + 1) - r) =>
+    w.v i q hiq) hv
+  simp only [Cochain.add_v, Cochain.units_smul_v, mapLinear_v,
     HomologicalComplex.id_f, Category.id_comp] at hx
   rw [δ_v (((n + 1) - r) - 1) ((n + 1) - r) (by omega)
     (p₀.hom z) i q hiq (q - 1) (i + 1) rfl rfl] at hx
