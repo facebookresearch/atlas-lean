@@ -32,6 +32,16 @@ In the upper half-plane of curvature $-1$, horizontal motion $z\mapsto z+1$ has 
 
 Completeness alone does not give the limiting ray. On the real Hilbert space $\ell^2(\mathbb Z)$, let $Ue_j=e_{j+1}$ and $T x=Ux+e_0$. The orbit of zero satisfies $\|T^n0\|=\sqrt n$, so it is unbounded and $T$ has no fixed point. Its first $n$ points average to a point moved by $\|T^n0\|/n=1/\sqrt n$ (the difference telescopes by affinity). The infimum is zero. A ray's direction would have to be a unit vector fixed by $U$ to define a fixed ideal point; a shift-invariant sequence is constant and no nonzero constant is square-summable.
 
+## A compact quotient and the signed translation on the axis
+
+Suppose a group $\Gamma$ acts by isometries on a proper CAT(0) space $X$, with translates of a compact set $C$ covering $X$. Require a **proper discrete action**: only finitely many elements move a given compact set to meet itself. Then every $g\in\Gamma$ attains its translation length. Indeed, write a minimising sequence as $x_n=k_n y_n$ with $y_n\in C$. After taking a subsequence, $y_n\to y\in C$. Put $h_n=k_n^{-1}gk_n$. Both $y_n$ and $h_n y_n$ eventually lie in the compact closed $(L+1)$-neighbourhood of $C$, since $d(y_n,h_n y_n)\to L$. Properness of the action makes the list of possible $h_n$ finite. On a constant subsequence $h_n=k^{-1}gk$, continuity gives $d(ky,gky)=L$. It is the **conjugates**, not the recentering maps $k_n$, that one holds constant.
+
+Now let $X$ be a complete simply connected Riemannian manifold of strictly negative sectional curvature and let the action also be free. For $g\ne1$, the attained length $L$ is positive. In dimension at least two the bundle of tangent two-planes over $C$ is compact. The maximum of sectional curvature there is $\kappa<0$ and equivariance gives $K\le\kappa$ everywhere. Thus $X$ is CAT$(\kappa)$. The parallel axes constructed above cannot be distinct: by the flat strip lemma they would contain between them a Euclidean rectangle of positive width, whereas each nondegenerate comparison triangle in this negative model has angle sum strictly less than $\pi$. In dimension one $X$ is already a line. Orient the unique axis $c$ by $gc(t)=c(t+L)$.
+
+Every $h$ in the centraliser $C_\Gamma(g)$ preserves the minimum set, now precisely the image of $c$. A reflection on that line would conjugate the nonzero shift $L$ to $-L$, so $hc(t)=c(t+s(h))$. This is a **signed** homomorphism into $(\mathbb R,+)$, not the unsigned translation length. It is injective by freeness. If $|s(h)|\le R$, both $c(0)$ and $hc(0)$ belong to $c([-R,R])$, so only finitely many such $h$ exist. The image contains $L$ and consequently has a least positive element $a$; division with remainder gives image $a\mathbb Z$. In particular the centraliser is infinite cyclic, but $g$ need not generate it: $L$ can be a multiple of $a$.
+
+The forward ideal point $\xi=c(+\infty)$ recovers the sign even **off** the axis. With $\beta_\xi(x,y)=\lim_{t\to\infty}(d(x,c(t))-d(y,c(t)))$, one has $s(h)=\beta_\xi(x,hx)$ for every $x$. Indeed $h\xi=\xi$; the cocycle identity and simultaneous isometry invariance cancel the terms from changing $x$ to $c(0)$, and along $c$ the limit is $s(h)$. The backward endpoint gives the negative sign. Any nontrivial abelian subgroup lies in the centraliser of one of its nonidentity elements, hence is itself infinite cyclic. This does not hold for a flat torus: translations in two independent directions commute.
+
 ## Expansion
 
 - Displacement is 2-Lipschitz and convex on every affinely parametrised geodesic segment; its lowest level $M$ is closed and convex, possibly empty.
@@ -49,8 +59,16 @@ Completeness alone does not give the limiting ray. On the real Hilbert space $\e
 
 - [Local geodesics with specified speed](../geodesics-in-metric-spaces/is-geodesic-on-with-speed.md): the local condition at a join; global minimisation here uses CAT(0) comparison.
 
+## Related topics
+
+- [Centraliser of a subset of a group](../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/centralizer.md), for the centraliser of a single element.
+- [Flat triangle equality](when-a-comparison-triangle-is-flat.md): the triangle rigidity used by the cited flat-strip lemma; the triangle article alone does not state the strip theorem.
+- [Shortest geodesics in a free homotopy class](../../riemannian-geometry/geodesic-flow/shortest-geodesics-in-a-free-homotopy-class.md): compact-quotient attainment by minimising loops.
+- [Centralisers in word-hyperbolic groups](../../../GroupTheory/geometric-group-theory/hyperbolic-groups/centralizers-in-hyperbolic-groups.md): virtual cyclicity by a coarse argument, not the signed translation on an exact axis.
+
 ## Sources
 
+- F. Paulin, [*Groupes et géométries*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_georiem.pdf#page=371), pp. 336–337 (strip and axes), 346–347 (cocycle), E.71 pp. 359–360 and Schème pp. 371–372 (compact representatives, translating line and abelian subgroups). The signed shift formula at every basepoint follows by combining the cocycle with the axis action.
 - F. Paulin, [*Groupes et géométries*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_georiem.pdf), 2026–27, pp. 332–334 (distance convexity, Proposition 3.62 and Corollary 3.63), pp. 336–337 (translation length and Proposition 3.69 on axes), §3.7.1 and Exercise E.58, p. 346.
 - B. Duchesne, [*Groups and Amenability*, “Amenability and non-positive curvature”](https://www.imo.universite-paris-saclay.fr/~bruno.duchesne/enseignement/groups_and_amenability/amenability-and-non-positive-curvature.html), Proposition 4.4, Lemma 4.7, Lemma and Proposition 4.9: convex distance, the midpoint construction and the invariant end of nested sublevels.
 - K. Fujiwara, T. Shioya and S. Yamagata, [*Parabolic isometries of CAT(0) spaces and CAT(0) dimensions*](https://arxiv.org/pdf/math/0308274), §§3.1–3.2, printed pp. 868–870 (PDF pp. 8–10), especially Proposition 3.1 and the product example following it.
