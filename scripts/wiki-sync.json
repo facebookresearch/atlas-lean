@@ -64785,6 +64785,7 @@
 "InformationTheory.crossEntropy_eq_shannonEntropy_add_klDiv": "8a023b771f1d4006",
 "InformationTheory.crossEntropy_eq_shannonEntropy_iff": "e7b143f962b5a7d4",
 "InformationTheory.crossEntropy_pure": "d1a0588cf0d88516",
+"InformationTheory.discreteConvolutionBIBOStability": "36870ddf91927258",
 "InformationTheory.distortionMean": "2d914300720665f5",
 "InformationTheory.erasureChannel": "ae686b2e071792f8",
 "InformationTheory.erasureChannel_finiteMutualInformation": "04c432a33a156451",
