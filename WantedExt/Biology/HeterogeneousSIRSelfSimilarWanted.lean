@@ -68,7 +68,10 @@ structure IsSelfSimilarODE (β₀ β₁ γ N : ℝ) (μ₀ D : ℝ → ℝ)
 `μ_b(t, a) = -μ₀(t) a` and trait-independent diffusion `σ² / 2 = D(t)`: the density equation
 `∂_t S = -β(a) I S / N + μ₀ S + μ₀ a ∂_a S + D ∂_a² S` on `a > 0`, the infected equation
 with `∫ β(a) S(t, a) da` over `a > 0`, `R' = γ I`, and the Neumann boundary condition
-`∂_a S = 0` at `a = 0`, for all times `t ≥ 0`. -/
+`∂_a S = 0` at `a = 0`, for all times `t ≥ 0`. The trait derivatives `∂_a` and `∂_a²` are
+`deriv`, which is `0` at points where the profile `Sd t` is not differentiable, and the Neumann
+condition reads the two-sided `deriv (Sd t) 0`, which depends on the values of `Sd t` for
+`a < 0`; no differentiability is required. -/
 structure IsHeterogeneousSolution (β₀ β₁ γ N : ℝ) (μ₀ D : ℝ → ℝ)
     (Sd : ℝ → ℝ → ℝ) (I R : ℝ → ℝ) : Prop where
   /-- The susceptible density satisfies the Fokker–Planck equation with epidemic
@@ -86,25 +89,22 @@ structure IsHeterogeneousSolution (β₀ β₁ γ N : ℝ) (μ₀ D : ℝ → �
   /-- No-flux boundary condition at `a = 0`. -/
   boundary_neumann : ∀ t, 0 ≤ t → deriv (Sd t) 0 = 0
 
-/-- **Gaussian self-similar reduction of the heterogeneous SIR model (existence form).**
-Assume the diffusion satisfies `σ² / 2 = D(t) ≥ 0` independently of the trait `a`, the
-transmission rate is quadratic, `β(a) = β₀ + β₁ a²` with `β₀, β₁ ≥ 0`, the background drift
-is linear, `μ_b(t, a) = -μ₀(t) a`, and the susceptible profile is truncated Gaussian. Then,
-for every admissible initial state — compartment values `S0, I0, R0 ≥ 0` and a positive
-initial Gaussian scale `lam0 > 0` — there exist trajectories `(S, λ, I, R)` matching those
-values, with `λ > 0` on `[0, ∞)`, that solve the self-similar ODE system
-(`IsSelfSimilarODE`): the ansatz `S(t, a) = S(t) / λ(t) * φ(a / λ(t))` with
-`φ(A) = √(2/π) e^{-A²/2}` then satisfies the density equation, the infected equation with
-`∫ β(a) S(t, a) da = S (β₀ + β₁ λ²)`, and the Neumann boundary condition
-(`IsHeterogeneousSolution`). The population-average transmission rate
-`β̄(t) = β₀ + β₁ λ(t)²` satisfies
-`β̄' = -2I/N (β̄ - β₀)² - 2μ₀ (β̄ - β₀) + 2Dβ₁`, and with `β₁ = 0`, or `β̄(0) = β₀`
-and `D = 0`, `(S, I, R)` is a classical SIR solution (`IsSolution` with `β₀`). The
-hypotheses `D ≥ 0` (that is, `D = σ² / 2`), the continuity of `μ₀` and `D` on `[0, ∞)`
-(the minimal regularity for the ODE existence; the source works with smooth coefficients),
-and the nonnegativity of the initial compartments (the epidemiological parameter domain)
-supply the source's standing conditions that the terse page omits; the coefficient boundary
-condition `μ_b - ½ ∂_a σ² = 0` holds identically under the specializations.
+/-- **Gaussian self-similar reduction of the heterogeneous SIR model (existence form).** Assume the
+diffusion satisfies `σ² / 2 = D(t) ≥ 0` independently of the trait `a`, the transmission rate is
+quadratic, `β(a) = β₀ + β₁ a²` with `β₀, β₁ ≥ 0`, the background drift is linear,
+`μ_b(t, a) = -μ₀(t) a`, and the susceptible profile is truncated Gaussian. Then, for every
+admissible initial state — compartment values `S0, I0, R0 ≥ 0` and a positive initial Gaussian scale
+`lam0 > 0` — there exist trajectories `(S, λ, I, R)` matching those values, with `λ > 0` on
+`[0, ∞)`, that solve the self-similar ODE system (`IsSelfSimilarODE`): the ansatz
+`S(t, a) = S(t) / λ(t) * φ(a / λ(t))` with `φ(A) = √(2/π) e^{-A²/2}` then satisfies the density
+equation, the infected equation with `∫ β(a) S(t, a) da = S (β₀ + β₁ λ²)`, and the Neumann boundary
+condition (`IsHeterogeneousSolution`). The population-average transmission rate
+`β̄(t) = β₀ + β₁ λ(t)²` satisfies `β̄' = -2I/N (β̄ - β₀)² - 2μ₀ (β̄ - β₀) + 2Dβ₁`, and when
+`β₁ = 0`, or when `β̄(0) = β₀` and `D = 0`, `(S, I, R)` is a classical SIR solution (`IsSolution`
+with `β₀`). The hypotheses are `N > 0`, `γ > 0`, `D ≥ 0` (that is, `D = σ² / 2`), the continuity of
+`μ₀` and `D` on `[0, ∞)` (the source works with smooth coefficients) and the nonnegativity of the
+initial compartments; the coefficient boundary condition `μ_b - ½ ∂_a σ² = 0` holds identically
+under the specializations.
 
 Source: H. Berestycki, B. Desjardins, J. S. Weitz and J.-M. Oury, "Epidemic modeling with
 heterogeneity and social diffusion", Journal of Mathematical Biology 86 (2023), article 60,
