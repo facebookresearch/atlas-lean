@@ -22767,6 +22767,7 @@
   "WantedExt/Biology/ComputationalBiology/CherryDistributionWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Cherries and pitchforks in random trees"},
   "WantedExt/Biology/CooptimalTranscriptAbundanceWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/CrossBasisExposureLagResponseWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
+  "WantedExt/Biology/CyclicShiftPermutationTestWanted": {"to": "Biology/cancer-genomics", "title": "Phenotype-structured models of tumour evolution"},
   "WantedExt/Biology/DelayedViscoelasticWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/DepthCharacterizationWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
   "WantedExt/Biology/DriveResistanceTransmissionWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection, gene drives, and polygenic adaptation"},
