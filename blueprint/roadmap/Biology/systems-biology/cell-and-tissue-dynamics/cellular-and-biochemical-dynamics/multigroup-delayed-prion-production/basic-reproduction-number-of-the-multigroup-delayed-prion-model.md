@@ -18,7 +18,9 @@ For $n = 2$ with $\kappa_{12} = \kappa_{21} = \kappa$, $\alpha_{1\to 2} = \alpha
 
 $$\mathcal{R}_0 = \frac{R_{01} + R_{02} + \sqrt{(R_{01} - R_{02})^2 + 4\kappa^2\alpha_1\alpha_2 R_{01}R_{02}}}{2}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Basic reproduction number as a spectral radius](../../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
