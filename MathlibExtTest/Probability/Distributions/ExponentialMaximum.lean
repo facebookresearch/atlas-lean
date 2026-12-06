@@ -16,9 +16,9 @@ import Mathlib.Tactic.NormNum
 /-! # Tests for the maximum of independent exponential random variables
 
 Under the product of copies of the exponential law of rate `r`, the coordinates are independent
-with that law. The maximum of one coordinate has expectation `1 / r`, the mean of the exponential
-law; the maximum of two has expectation `3 / (2 r)`; and the probability that two coordinates are
-at most `t` is the square of the distribution function. -/
+with that law. The expected maximum of one coordinate equals the mean `∫ x ∂(expMeasure r)` of the
+exponential law; the expected maximum of two is `3 / (2 r)`; and the probability that two
+coordinates are at most `t` is the square of the distribution function. -/
 
 namespace MathlibExtTest.Probability.Distributions.ExponentialMaximum
 
@@ -44,7 +44,7 @@ example (hr : 0 < r) : ∫ ω, ⨆ i : Fin 1, ω i ∂(Measure.pi fun _ : Fin 1 
     (coords_indep hr 1), integral_id_expMeasure hr]
   simp
 
-/-- Two coordinates: `(1 + 1/2) / r = 3 / (2 r)`. -/
+/-- Two coordinates: the expected maximum is `3 / (2 r)`. -/
 example (hr : 0 < r) :
     ∫ ω, ⨆ i : Fin 2, ω i ∂(Measure.pi fun _ : Fin 2 => expMeasure r) = 3 / (2 * r) := by
   have := isProbabilityMeasure_expMeasure hr

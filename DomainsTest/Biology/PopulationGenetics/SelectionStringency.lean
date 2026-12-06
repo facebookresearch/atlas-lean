@@ -14,10 +14,10 @@ import Mathlib.Tactic.NormNum
 /-! # Regression checks for the two-parent model of selection stringency
 
 Two mutants whose fitness effects are the coordinates under `effectLaw`. At rate `1` for both,
-with no mutant of the less-fit parent the expected maximum fitness is `H_2 = 3/2`, and with one
-mutant of a parent `Δx = 1` behind it is smaller. At rates `2` and `1`, the maximum fitness is at
-most `0` with probability `F_2(1) F_1(0) = 0`. With `Δx = 0` the split does not matter, so the
-strict inequality needs `Δx > 0`. -/
+with no mutant of the less-fit parent the expected maximum fitness is `3/2`, and with one
+mutant of a parent `Δx = 1` behind it is smaller. At rates `2` and `1` with `Δx = 1`, the maximum
+fitness is at most `0` with probability `0`. With `Δx = 0`, every split gives the same maximum
+fitness. -/
 
 namespace DomainsTest.Biology.PopulationGenetics.SelectionStringency
 
@@ -28,7 +28,7 @@ private theorem harm_two : harm 2 = 3 / 2 := by
   rw [harm, Finset.sum_Icc_succ_top (by norm_num), Finset.Icc_self, Finset.sum_singleton]
   norm_num
 
-/-- No mutant of the less-fit parent, rate `1`: `E[M] = H_2 / 1 = 3/2`. -/
+/-- No mutant of the less-fit parent, rate `1`: the expected maximum fitness is `3/2`. -/
 example : ∫ ω, maxFitness 1 0 (fun i (ω : Fin 2 → ℝ) => ω i) ω ∂(effectLaw 2 0 1 1) = 3 / 2 := by
   obtain ⟨hP, hind, hlaw⟩ := effectLaw_coords 2 0 one_pos one_pos
   obtain ⟨-, hequal⟩ := maxFitness_law_and_stringency (by norm_num)
@@ -44,7 +44,7 @@ example : ∫ ω, maxFitness 1 1 (fun i (ω : Fin 2 → ℝ) => ω i) ω ∂(eff
   rw [← harm_two, ← div_one (harm 2), ← hmean]
   exact (hsplit 1).2.2.2 one_pos le_rfl
 
-/-- Rates `2` and `1` and `Δx = 1`: `P(M ≤ 0) = F_2(1) F_1(0) = 0`. -/
+/-- Rates `2` and `1`, `Δx = 1`: the maximum fitness is at most `0` with probability `0`. -/
 example : (effectLaw 2 1 2 1).real
     {ω | maxFitness 1 1 (fun i (ω : Fin 2 → ℝ) => ω i) ω ≤ 0} = 0 := by
   obtain ⟨hP, hind, hlaw⟩ := effectLaw_coords 2 1 two_pos one_pos
