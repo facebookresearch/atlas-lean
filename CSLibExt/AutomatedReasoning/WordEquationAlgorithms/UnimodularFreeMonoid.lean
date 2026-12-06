@@ -38,6 +38,12 @@ writes it as a product of $P$ and $Q$. For the Diophantine
 system, a solution of the equation gives the entries of the images of its values, and a natural
 solution of the system gives, for each unknown, the word whose image is its matrix.
 
+## Implementation notes
+
+`wordEqSystem` and the equivalence take any type of unknowns, where Diekert's report takes
+$\Omega = \{x_1, \dots, x_n\}$. An equation mentions finitely many unknowns, and an unknown that
+it does not mention occurs in the system only in its own condition $\det \alpha_x = 1$.
+
 ## References
 
 Diekert's report notes that the matrices with natural entries and determinant $1$ form a free
@@ -449,6 +455,9 @@ when its Diophantine system has a solution in natural numbers: natural numbers $
 for $x$ in $V$ and $i, j$ in `Fin 2`, such that the matrix $\alpha_x$ with these entries has
 determinant $1$ for every unknown $x$, and the two products obtained from the sides of the equation
 by replacing `0` by $P$, `1` by $Q$ and each unknown $x$ by $\alpha_x$ have equal entries.
+
+Source's version: Diekert states the encoding for a word equation over $\{a, b\}$ in unknowns
+$\Omega = \{x_1, \dots, x_n\}$.
 
 Source: V. Diekert, "Makanin's Algorithm", Chapter 12 of M. Lothaire, _Algebraic Combinatorics on
 Words_, Cambridge University Press (2002), 387–442; numbering of the Stuttgart report 1998/02 (the
