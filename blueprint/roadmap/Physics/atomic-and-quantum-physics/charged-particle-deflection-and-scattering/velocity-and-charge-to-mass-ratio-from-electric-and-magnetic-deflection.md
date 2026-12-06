@@ -18,14 +18,6 @@ This is Becquerel's idealization: sharp field edges, no medium, particles of one
 
 Observations, not part of the model: Becquerel found the deflectable rays from radium turned by an electric field toward the positive plate, and, matching electric and magnetic deflections of the same rays, estimated speeds between one half and two thirds of the speed of light and a charge-to-mass ratio of the order found for cathode rays. P. Curie and M. Curie had shown just before that these rays carry negative charge.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Part 1: $\ddot{x}_1 = 0$ and $\ddot{x}_2 = qE/m$ with $x(0) = 0$, $\dot{x}(0) = v e_1$; eliminate $t = x_1/v$. Part 2: the slope at $x_1 = \ell$ is $qE\ell/(mv^2)$ and the tangent line there meets $x_2 = 0$ at $x_1 = \ell - x_2(\ell)/\tan\theta = \ell/2$. Part 3: $\delta = \tan\theta\, (\ell + h - \ell/2)$. Part 4: the magnetic force is perpendicular to the velocity, so the speed is constant and the curvature is $|q|B/(mv)$. Part 5: eliminate $m/|q| = B\rho/v$ from part 3.
