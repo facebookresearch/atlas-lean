@@ -41,9 +41,10 @@ under heterogeneous mixing (for example a core group), although it persists for 
 of spatial contact structures.
 
 The regularity hypotheses (positivity and antitonicity of `S` on all of `ℝ`, continuity and
-integrability of `S'`, integrability of `A`, which also give measurability) are the standard
-source-backed conditions the page omits; they justify the logarithmic differentiation and
-Tonelli/Fubini steps of the derivation.
+integrability of `S'`, integrability of `A`, which also give measurability) are standard
+regularity conditions that the planned page *Final size relation with arbitrary stage durations*
+leaves implicit (Ma and Earn do not state continuity of `S'`); they justify the logarithmic
+differentiation and Tonelli/Fubini steps of the derivation.
 
 Sources: J. Ma and D. J. D. Earn, "Generality of the final size formula for an epidemic of a
 newly invading infectious disease", Bull. Math. Biol. 68 (2006) 679–702,
@@ -93,11 +94,14 @@ structure IsSolution (N : ℝ) (A S : ℝ → ℝ) : Prop where
   hasDerivAt_susceptible : ∀ t, HasDerivAt S (-forceOfInfection N A S t * S t) t
 
 /-- **Final-size relation** (Ma and Earn 2006; Brauer 2017, §5.1, final size relation):
-along a solution of the age-of-infection model with `R₀ < ∞`, positive antitone susceptibles
+along a solution of the age-of-infection model in a population of size `N > 0` with
+infectiousness `A(τ) ≥ 0` at infection ages `τ ≥ 0` and `R₀ < ∞`, positive antitone susceptibles
 of continuous integrable derivative, `S(t) → S₀ > 0` as `t → -∞` and `S(t) → S∞ > 0` as `t → ∞`,
 `ln(S₀/S∞) = R₀ (S₀ - S∞)/N`. Moreover, when `S₀ = N` the attack fraction `Z = 1 - S∞/N`
 satisfies `1 - Z = e^{-R₀ Z}`, and that equation has a unique root in `(0, 1)` if and only
-if `R₀ > 1`.
+if `R₀ > 1`. Ma and Earn prove `Z = 1 - e^{-R₀ Z}` (Eq. (5), population normalised to 1) in the
+limit of a vanishing initial number of infectives, with `R₀ = βT` (Theorem 6.1) and, for `n`
+stages, `R₀ = ∑ βᵢ Tᵢ` (Theorem 7.1, Eq. (14)).
 
 Sources: J. Ma and D. J. D. Earn, Bull. Math. Biol. 68 (2006) 679–702,
 https://doi.org/10.1007/s11538-005-9047-7; F. Brauer, Infect. Dis. Model. 2 (2017) 113–127,
