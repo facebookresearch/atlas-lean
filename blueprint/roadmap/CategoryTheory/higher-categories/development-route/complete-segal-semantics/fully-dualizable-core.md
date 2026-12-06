@@ -9,7 +9,9 @@ Full dualizability is membership in the essential image of Cᶠᵈ → C. The un
 - [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
 - [Recursive full dualizability on actual cells](recursive-full-dualizability.md)
 - [All-arity symmetric monoidal higher functor semantics](symmetric-monoidal-semantics.md)
-- [Quasicategory cores, equivalences and lifting](../../../../Topology/simplicial-homotopy-theory/development-route/quasicategory-core-equivalences.md)
+- [The maximal core of a quasi-category is Kan](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/mapping-spaces-and-cores/quasi-category-core-is-kan.md)
+- [Categorical equivalences preserve maximal Kan cores](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/mapping-spaces-and-cores/categorical-equivalence-core-invariance.md)
+- [Equivalence edges are exactly edges with inverse simplices](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/mapping-spaces-and-cores/equivalence-edge-inverse-witness-comparison.md)
 
 ## Expansion
 

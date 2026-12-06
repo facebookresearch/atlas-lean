@@ -26,3 +26,14 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Milnor exact sequence for a tower of spectra](milnor-exact-sequence-of-a-tower.md)
 - [Complex topological $K$-theory in degree zero](complex-k-theory.md)
 - [Complex Bott periodicity](bott-periodicity.md)
+
+## Further constructions and comparisons
+
+- [Duality and compactness](duality-and-compactness/README.md)
+- [Spectrum models and adjunctions](spectrum-models-and-adjunctions/README.md)
+
+## Chapters and statements
+
+- [Spectral structures and cohomology](spectral-structures-and-cohomology/README.md)
+
+- [Stable homotopy structure](stable-structure/README.md)

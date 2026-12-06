@@ -41,3 +41,9 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 - [Graded polynomiality of the Lazard ring](graded-polynomiality-of-the-lazard-ring/README.md)
 
 - [Universal formal group laws](universal-formal-group-laws/README.md)
+
+## Further constructions and comparisons
+
+- [Landweber filtration of finitely presented BP comodules](bordism-orientations-and-realization/landweber-exactness-and-realization/landweber-filtration-theorem.md)
+
+- [Bordism, orientations and realization](bordism-orientations-and-realization/README.md)

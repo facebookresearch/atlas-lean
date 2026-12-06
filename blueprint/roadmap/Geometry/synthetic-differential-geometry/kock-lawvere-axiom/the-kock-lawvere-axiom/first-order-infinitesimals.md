@@ -19,7 +19,7 @@ construction.
 
 ## Depends on
 
-- [Commutative ring object](../../../../CategoryTheory/monoidal-categories/commutative-ring-object.md)
+- [Commutative ring object](../../../../CategoryTheory/monoidal-categories/cartesian-monoidal-categories-and-algebra-objects/commutative-ring-object.md)
 - [Finite limits](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/finite-limits.md)
 
 ## Proof depends on

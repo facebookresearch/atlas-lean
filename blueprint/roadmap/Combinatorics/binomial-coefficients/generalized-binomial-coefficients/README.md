@@ -13,3 +13,5 @@ Variants of the binomial coefficient and of Pascal's triangle: $b$-ary and digit
 - [Trinomial coefficients and the 2-Pascal triangle](trinomial-coefficients-and-the-2-pascal-triangle/README.md)
 - [Central trinomial coefficients](central-trinomial-coefficients/README.md)
 - [Ward's generalized binomial coefficients](ward-s-generalized-binomial-coefficients/README.md)
+
+- [Ordinary binomial coefficients](ordinary-binomial-coefficients/README.md)

@@ -10,3 +10,8 @@ Algebraic curves and their invariants, including divisors, the genus, coherent c
 - [Shimura's construction of the abelian variety of a weight-two eigenform](shimura-construction-of-the-abelian-variety/README.md)
 - [Javanpeykar's bound for Belyi curves](javanpeykar-s-bound-for-belyi-curves/README.md)
 - [Theta functions on the Drinfeld upper half plane](theta-functions-on-the-drinfeld-upper-half-plane/README.md)
+
+## Elliptic families and relative Picard theory
+
+- [Moduli of elliptic curves](moduli-of-elliptic-curves/README.md)
+- [Relative Picard functors and elliptic Abel maps](relative-picard-and-cubicality/README.md)

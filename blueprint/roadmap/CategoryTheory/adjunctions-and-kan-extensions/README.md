@@ -18,3 +18,7 @@ Adjoint functors, units and counits, mates, reflective subcategories and adjoint
 - [Ordinary cohesive adjoint strings](ordinary-cohesive-adjoint-strings/README.md)
 - [Reflection and coreflection absorption](reflection-and-coreflection-absorption/README.md)
 - [Adjacent adjunction transposition](adjacent-hom-equiv-comp-counit.md)
+
+## Further constructions and comparisons
+
+- [Infinity kan extensions](infinity-kan-extensions/README.md)

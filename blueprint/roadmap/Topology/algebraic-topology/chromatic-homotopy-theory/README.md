@@ -15,7 +15,7 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [Morava K-theories at distinct heights are smash orthogonal](morava-k-orthogonality.md)
 - [Morava E-theory](morava-e-theory.md)
 - [Chromatic type](chromatic-type.md)
-- [Morava K-theory detection of finite spectra is monotone in height](morava-k-detection-monotone.md)
+- [Finite-spectrum Morava K-detection is monotone](chromatic-localization-and-calculation/chromatic-methods/finite-spectra-and-height-support/finite-spectrum-morava-rank-monotonicity.md)
 - [Periodic self-map at a chromatic height](vn-self-map.md)
 - [A finite type representative with a periodic self-map](vn-self-map-existence-witness.md)
 - [Finite spectra of every chromatic type](finite-spectrum-of-each-chromatic-type.md)
@@ -34,3 +34,11 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 
 - Douglas C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Annals of Mathematics Studies 128, Princeton University Press, 1992.
 - Jacob Lurie, [*Chromatic Homotopy Theory*](https://people.math.harvard.edu/~lurie/252x.html), Math 252x lecture notes, 2010.
+
+## Further constructions and comparisons
+
+## Chapters and statements
+
+- [Chromatic localization and calculation](chromatic-localization-and-calculation/README.md)
+- [Morava theories and descent](morava-theories-and-descent/README.md)
+- [Nilpotence and periodicity](nilpotence-and-periodicity/README.md)

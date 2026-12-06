@@ -25,7 +25,7 @@ from multiplication by $p$ on the $p$-local sphere.
 ## Proof depends on
 
 - [A finite type representative with a periodic self-map](vn-self-map-existence-witness.md), for the independent witnesses.
-- [Monotonicity of finite Morava K-theory detection](morava-k-detection-monotone.md), for the cofiber construction.
+- [Finite-spectrum Morava K-detection is monotone](chromatic-localization-and-calculation/chromatic-methods/finite-spectra-and-height-support/finite-spectrum-morava-rank-monotonicity.md), for the cofiber construction.
 
 ## Sources
 

@@ -12,7 +12,7 @@ No separability assumption is added to a question that does not state it. Source
 
 ## Depends on
 
-- [C*-algebra](../../cstar-foundations/cstar-algebra.md)
+- [C*-algebra](../../cstar-algebra-structure/cstar-foundations/cstar-algebra.md)
 - [Free group](../../../../GroupTheory/free-groups/free-group.md)
 - [Tracial group von Neumann algebra and ICC](../tracial-group-factor-rigidity/tracial-group-factor-and-isomorphism.md)
 
