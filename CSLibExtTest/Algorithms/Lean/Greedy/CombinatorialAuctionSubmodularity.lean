@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.Greedy.CombinatorialAuctionSubmodularity
-import CSLibExt.Algorithms.Lean.Query.BundleQuery
 import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionHierarchy
 import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionSeparations
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 namespace Cslib.Algorithms.Lean.Submodularity
@@ -40,9 +40,10 @@ example : MaxNTimesCoverage.IsSubmodular
 
 The sets `C₀ = {0, 1}`, `C₁ = {1, 2}` and `C₂ = {2}` of the elements `Fin 3`, each element of
 weight one: `cover j i = 1` when `C_j` contains `i`. The coverage function
-`S ↦ |⋃_{j ∈ S} C_j|` is submodular, and `submodular_xos_subadditive` makes it the maximum of
-nonnegative additive functions; three of them suffice, the marginal values along the orders
-`(0, 1, 2)`, `(0, 2, 1)` and `(1, 0, 2)`. At the prices `(1, 2, 0)` the only demanded bundle is
+`S ↦ |⋃_{j ∈ S} C_j|` is submodular, so part 1 of `submodular_xos_subadditive` makes it XOS. It is
+also the maximum of three explicit additive functions, the marginal values along the orders
+`(0, 1, 2)`, `(0, 2, 1)` and `(1, 0, 2)`; that maximum is XOS by `isXOS_iff_eq_sup'`, and part 2
+makes it monotone and subadditive. At the prices `(1, 2, 0)` the only demanded bundle is
 `{0, 2}`. -/
 
 private def cover : Fin 3 → Fin 3 → ℕ := ![![1, 1, 0], ![0, 1, 1], ![0, 0, 1]]
@@ -65,9 +66,8 @@ private theorem coverage_monotone : Monotone coverage :=
 private theorem coverage_empty : coverage ∅ = 0 := by
   simp [coverage_eq, coverageNat, MaxNTimesCoverage.coverCount]
 
--- The coverage function is a maximum of nonnegative additive functions.
-example : ∃ (W : Finset (Fin 3 → ℝ)) (hW : W.Nonempty), (∀ a ∈ W, ∀ x, 0 ≤ a x) ∧
-    ∀ S, coverage S = W.sup' hW fun a => ∑ x ∈ S, a x :=
+-- Part 1: the coverage function is XOS.
+example : IsXOS coverage :=
   submodular_xos_subadditive.1 coverage_empty coverage_monotone coverage_isSubmodular
 
 -- Its values: one, two or three covered elements.
@@ -79,7 +79,7 @@ example : coverage {0} = 2 ∧ coverage {2} = 1 ∧ coverage {1, 2} = 2 ∧ cove
   exact_mod_cast h
 
 -- Three explicit additive functions: `(2, 1, 0)`, `(2, 0, 1)` and `(1, 2, 0)`.
-example (S : Finset (Fin 3)) :
+private theorem coverage_eq_max (S : Finset (Fin 3)) :
     coverage S = max (∑ x ∈ S, (![2, 1, 0] x : ℝ))
       (max (∑ x ∈ S, (![2, 0, 1] x : ℝ)) (∑ x ∈ S, (![1, 2, 0] x : ℝ))) := by
   have key : ∀ S : Finset (Fin 3), coverageNat S = max (∑ x ∈ S, (![2, 1, 0] x : ℕ))
@@ -99,15 +99,18 @@ example (S : Finset (Fin 3)) :
   revert S
   decide
 
--- The same answer in the query model of bundle valuations, and a value query.
-example : Cslib.Query.BundleQuery.IsDemand coverage (fun j => ((![1, 2, 0] j : ℕ) : ℝ)) {0, 2} := by
-  have h : ({0, 2} : Finset (Fin 3)) ∈ demand coverage (fun j => ((![1, 2, 0] j : ℕ) : ℝ)) := by
-    rw [show coverage = fun T => (coverageNat T : ℝ) from funext coverage_eq,
-      mem_demand_natCast_iff]
-    decide
-  exact h
+-- The maximum of the three additive functions is XOS.
+private theorem coverage_isXOS : IsXOS coverage := by
+  refine isXOS_iff_eq_sup'.2 ⟨{![2, 1, 0], ![2, 0, 1], ![1, 2, 0]}, Finset.insert_nonempty _ _,
+    fun a ha x => ?_, fun S => ?_⟩
+  · simp only [Finset.mem_insert, Finset.mem_singleton] at ha
+    rcases ha with rfl | rfl | rfl <;> fin_cases x <;> norm_num
+  · rw [Finset.sup'_insert (H := Finset.insert_nonempty _ _),
+      Finset.sup'_insert (H := Finset.singleton_nonempty _), Finset.sup'_singleton,
+      coverage_eq_max]
 
-example (S : Finset (Fin 3)) :
-    Cslib.Query.BundleQuery.valueOracle coverage (.value S) = coverage S := rfl
+-- Part 2, applied to that maximum: it is monotone and subadditive.
+example : Monotone coverage ∧ ∀ S T, coverage (S ∪ T) ≤ coverage S + coverage T :=
+  submodular_xos_subadditive.2 coverage_isXOS
 
 end Cslib.Algorithms.Lean.Submodularity
