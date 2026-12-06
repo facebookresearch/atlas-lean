@@ -14,7 +14,7 @@ $$
 |v_h|_{H^1(\Omega)} \le C \, h^{-1} \|v_h\|_{L^2(\Omega)} \qquad \text{for all } v_h \in V_h.
 $$
 
-This implies the $O(h^{-2})$ stiffness-matrix condition-number growth for second-order elliptic FEM systems and underpins stability bounds for time-dependent and nonconforming discretizations. The proof maps to $\hat{T}$, uses equivalence of norms on the finite-dimensional space $P(\hat{T})$, and scales back to $T$.
+It underpins stability bounds for time-dependent and nonconforming discretizations. The proof maps to $\hat{T}$, uses equivalence of norms on the finite-dimensional space $P(\hat{T})$, and scales back to $T$.
 
 ## Depends on
 

@@ -10,8 +10,10 @@ $$
 
 whose dimension is $(k + 1)(k + 3)$ for $d = 2$ and $\frac{1}{2}(k + 1)(k + 2)(k + 4)$ for $d = 3$. Define the degrees of freedom $\Sigma_k^{\mathrm{RT}}(T)$ by:
 
-1. face normal moments $\int_F (\mathbf{q} \cdot \mathbf{n}_F) p\,ds$ for every $(d-1)$-face $F \subset \partial T$ and all $p \in \mathcal{P}_k(F)$;
-2. interior moments $\int_T \mathbf{q} \cdot \mathbf{r}\,dx$ for all $\mathbf{r} \in [\mathcal{P}_{k-1}(T)]^d$ (omitted when $k = 0$).
+1. face normal moments $\int_F (\mathbf{q} \cdot \mathbf{n}_F) p\,ds$ for every $(d-1)$-face $F \subset \partial T$ and each $p$ in a fixed basis of $\mathcal{P}_k(F)$;
+2. interior moments $\int_T \mathbf{q} \cdot \mathbf{r}\,dx$ for each $\mathbf{r}$ in a fixed basis of $[\mathcal{P}_{k-1}(T)]^d$ (omitted when $k = 0$).
+
+Matching these moments is the same as matching the moments against every test polynomial in those spaces.
 
 Then $(T, \mathrm{RT}_k(T), \Sigma_k^{\mathrm{RT}}(T))$ is unisolvent, normal traces across inter-element faces are determined by face degrees of freedom so the assembled space $\mathrm{RT}_k(\mathcal{T}_h)$ is $H(\operatorname{div}; \Omega)$-conforming with $\operatorname{div}(\mathrm{RT}_k(\mathcal{T}_h)) \subseteq \mathcal{P}_k^{\mathrm{disc}}(\mathcal{T}_h)$, and the canonical Raviart–Thomas interpolant $\Pi_h^{\mathrm{RT}}$ commutes with divergence and the $L^2$ orthogonal projection $P_h^k$ onto piecewise $\mathcal{P}_k$:
 

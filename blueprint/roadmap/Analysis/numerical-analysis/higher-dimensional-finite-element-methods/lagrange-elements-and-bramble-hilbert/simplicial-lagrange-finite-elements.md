@@ -17,6 +17,7 @@ and let $\Sigma_k(T) = \{v \mapsto v(x) : x \in \mathcal{L}_k(T)\}$. Then:
 
 - [Ciarlet finite element triple and unisolvence](ciarlet-finite-element-and-unisolvence.md)
 - [Sobolev space $H^1(U)$](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
+- [Sobolev space $H^1_0(U)$](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
 
 ## Proof depends on
 
