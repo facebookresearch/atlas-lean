@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.KFibonacciAlternatingBinomial
 public import MathlibExt.NumberTheory.KFibonacciBinomialTruncation
 public import MathlibExt.NumberTheory.KFibonacciTruncatedRecurrence
 public import MathlibExt.NumberTheory.GoldenRatioBinomialSeries
+public import MathlibExt.NumberTheory.KFibonacciLagrangeInversionLagrangeInversionFormulaAnalytic
 
 /-!
 # Lagrange inversion and the `k`-Fibonacci numbers
@@ -42,25 +43,6 @@ the stated hypotheses, and it is written as `0` (an `if` on the summation index)
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Lagrange inversion formula.** Let $f, g : \mathbb{C} \to \mathbb{C}$ be analytic at $z_0$.
-There are $\varepsilon > 0$ and $\delta > 0$ such that for every $\alpha \in \mathbb{C}$ with
-$|\alpha| < \delta$ the equation $w = z_0 + \alpha f(w)$ has exactly one solution $w$ with
-$|w - z_0| < \varepsilon$, and for this solution the series
-$\sum_{n \ge 1} \frac{\alpha^n}{n!} \frac{d^{n-1}}{dz^{n-1}} \bigl(f(z)^n g'(z)\bigr)\big|_{z=z_0}$
-converges absolutely to $g(w) - g(z_0)$.
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1, Theorem 1
-(`jis-2024-24.1.1-thm-1`). -/
-public theorem_wanted lagrange_inversion_formula_analytic (z₀ : ℂ) (f g : ℂ → ℂ)
-    (hf : AnalyticAt ℂ f z₀) (hg : AnalyticAt ℂ g z₀) :
-    ∃ ε > 0, ∃ δ > 0, ∀ α : ℂ, ‖α‖ < δ →
-      (∃! w, w ∈ Metric.ball z₀ ε ∧ w = z₀ + α * f w) ∧
-      ∀ w ∈ Metric.ball z₀ ε, w = z₀ + α * f w →
-        HasSum (fun m : ℕ => α ^ (m + 1) / ((m + 1).factorial : ℂ) *
-            iteratedDeriv m (fun z => f z ^ (m + 1) * deriv g z) z₀)
-          (g w - g z₀)
 
 /-- **Binomial series for the powers of the dominant $k$-Fibonacci root.** Let $k \ge 2$ and let
 $\rho_k > 0$ be a real number with $\rho_k^k = 1 + \rho_k + \dots + \rho_k^{k-1}$. For integers $a$
