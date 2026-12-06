@@ -1,6 +1,6 @@
 # Selberg trace formula for compact quotients
 
-For a unimodular locally compact group $G$, a cocompact discrete subgroup $\Gamma \subset G$, and an admissible test function $f$ whose convolution operator $R(f)$ is trace-class on $L^2(\Gamma \backslash G)$, the spectral trace equals the sum of conjugacy-class volumes times orbital integrals.
+For a unimodular locally compact group $G$, a cocompact discrete subgroup $\Gamma \subset G$, and a test function $f$ satisfying Arthur's condition (1.2), that $R(f)$ is trace-class on $L^2(\Gamma \backslash G)$ with trace given by the integral of its kernel on the diagonal, the spectral trace equals the sum of conjugacy-class volumes times orbital integrals.
 
 Let $G$ be a unimodular locally compact Hausdorff group with bi-invariant Haar measure $dg$, and let $\Gamma \subset G$ be a discrete subgroup such that the quotient $\Gamma \backslash G$ is **compact**. Let $R$ denote the right-regular unitary representation of $G$ on $L^2(\Gamma \backslash G)$, which decomposes discretely with finite multiplicities as
 

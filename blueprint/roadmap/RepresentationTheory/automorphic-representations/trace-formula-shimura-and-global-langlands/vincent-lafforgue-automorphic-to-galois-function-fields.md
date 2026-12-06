@@ -21,7 +21,7 @@ Key conceptual innovation: unlike the $\mathrm{GL}_r$ trace-formula proof, V. La
 
 ## Expansion
 
-Break into: (1) moduli stacks $\mathrm{Cht}_{G, I, N}$ of $G$-shtukas with multiple legs indexed by a finite set $I$ and bounded by a tuple $W \in \mathrm{Rep}({}^L G^I)$ via the geometric Satake equivalence; (2) partial Frobenius morphisms and Eichler–Shimura relations on $H_c^*(\mathrm{Cht}_{G, I, N}, \mathrm{IC}_W)$ via Drinfeld's lemma; (3) definition and commutativity of the excursion operators $S_{I, W, x, \xi, (\gamma_i)}$ on cuspidal automorphic forms; (4) V. Lafforgue's reconstruction theorem recovering a semisimple $\widehat{G}$-representation from its compatible system of $\widehat{G}$-invariant functions on tuples (generalizing Taylor's pseudocharacters); and (5) verification of Satake compatibility at unramified places $v \in U$.
+Break into: (1) moduli stacks $\mathrm{Cht}_{G, I, N}$ of $G$-shtukas with multiple legs indexed by a finite set $I$ and bounded by a tuple $W \in \mathrm{Rep}({}^L G^I)$ via the geometric Satake equivalence; (2) partial Frobenius morphisms and Eichler–Shimura relations on $H_c^*(\mathrm{Cht}_{G, I, N}, \mathrm{IC}_W)$ via Drinfeld's lemma; (3) definition and commutativity of the excursion operators $S_{I, W, x, \xi, (\gamma_i)}$ on cuspidal automorphic forms; (4) V. Lafforgue's reconstruction theorem recovering a semisimple $\widehat{G}$-representation from its compatible system of $\widehat{G}$-invariant functions on tuples (generalizing Taylor's pseudocharacters); and (5) verification of Satake compatibility at unramified places $v \in X - N$.
 
 ## Depends on
 
