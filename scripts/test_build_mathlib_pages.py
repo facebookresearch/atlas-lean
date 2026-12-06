@@ -2180,26 +2180,27 @@ class MoveNoticeSiteTests(unittest.TestCase):
                     self.assertNotIn(notice["to"], [n["path"] for n in self.report["moves"]["notices"]])
 
     def test_the_github_pages_copy_packs_the_notices_like_any_page(self):
-        self.assertEqual(len(self.report["moves"]["notices"]), 2)
-        with tempfile.TemporaryDirectory() as directory:
-            packed, bare = Path(directory) / "packed", Path(directory) / "bare"
-            pack_pages_site.pack(self.out, packed)
-            pack_pages_site.pack(self.bare, bare)
-            self.assertEqual(pack_pages_site.check(self.out, packed), [])
-            for notice in self.report["moves"]["notices"]:
-                served = (packed / notice["path"]).read_bytes()
-                # The served page is the generic small page: no link, no redirect; the stored page is the notice.
-                for absent in (b"<a ", b"refresh", b"canonical", b"location.replace"):
-                    self.assertNotIn(absent, served)
-                self.assertEqual(gzip.decompress((packed / (notice["path"] + ".gz")).read_bytes()),
-                                 (self.out / notice["path"]).read_bytes())
-                self.assertTrue((packed / notice["to"]).is_file() and (packed / (notice["to"] + ".gz")).is_file())
-            files = {p.relative_to(packed).as_posix(): p.stat().st_size for p in packed.rglob("*") if p.is_file()}
-            before = {p.relative_to(bare).as_posix(): p.stat().st_size for p in bare.rglob("*") if p.is_file()}
-            added = sorted(set(files) - set(before))
-            self.assertEqual(added, sorted(f"{n['path']}{gz}" for n in self.report["moves"]["notices"]
-                                           for gz in ("", ".gz")))
-            self.assertEqual(sum(files[p] for p in added), sum(files.values()) - sum(before.values()))
+        notices = self.report["moves"]["notices"]
+        self.assertEqual(len(notices), 2)
+        for limit in (pack_pages_site.BUNDLE_PAGES, 1):  # Also exercise the individually compressed fallback.
+            with self.subTest(limit=limit), tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(pack_pages_site, "BUNDLE_PAGES", limit):
+                packed, bare = Path(directory) / "packed", Path(directory) / "bare"
+                for source, copy in ((self.out, packed), (self.bare, bare)):
+                    pack_pages_site.pack(source, copy)
+                    # This verifies the bytes behind every original URL, including the notices and their targets.
+                    self.assertEqual(pack_pages_site.check(source, copy), [])
+                for notice in notices:
+                    served = (packed / notice["path"]).read_bytes()
+                    self.assertIn(b"javascripts/pages-packing.js", served)
+                    for absent in (b"<a ", b"refresh", b"canonical", b"location.replace"):
+                        self.assertNotIn(absent, served)
+                    self.assertTrue((packed / notice["to"]).is_file(), notice["to"])
+                # Notices add public HTML routes, not a fixed number of private compressed payloads.
+                routes = {p.relative_to(packed).as_posix() for p in packed.rglob("*.html")}
+                before = {p.relative_to(bare).as_posix() for p in bare.rglob("*.html")}
+                self.assertEqual(routes - before, {n["path"] for n in notices})
+                self.assertEqual(before - routes, set())
 
 
 
