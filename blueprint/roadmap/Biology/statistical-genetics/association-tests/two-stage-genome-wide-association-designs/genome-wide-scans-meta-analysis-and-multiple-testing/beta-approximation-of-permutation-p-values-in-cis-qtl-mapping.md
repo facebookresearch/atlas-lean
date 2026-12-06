@@ -24,7 +24,9 @@ The source fits both shapes rather than fixing them: "Instead of fixing the $k$ 
 
 In the Geuvadis European dataset the source finds that the fitted $n$ values "are consistently smaller than the actual number of variants being tested in cis"; that "the beta distribution is not a good fit for two genes out of the 13 703 tested", by a one-sample Kolmogorov–Smirnov test; that "the smallest adjusted $P$-value estimated using the GEUV_EUR dataset is in the order of $\sim 10^{-128}$"; and that, against an optimal 5% FDR eQTL set from 100 000 permutations, "using 500 permutations with the beta approximation, for example, has the same accuracy to recover the optimal set as the direct method using 1000 permutations" (Section 3).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Monte Carlo permutation p-value](../../../../../Probability/hypothesis-testing/permutation-tests/monte-carlo-permutation-pvalue.md)
 
