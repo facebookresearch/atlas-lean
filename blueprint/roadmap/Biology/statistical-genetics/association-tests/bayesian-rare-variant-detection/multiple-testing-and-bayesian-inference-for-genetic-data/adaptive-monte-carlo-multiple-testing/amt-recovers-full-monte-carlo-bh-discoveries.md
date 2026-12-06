@@ -30,17 +30,17 @@ $$
 
 and this holds even conditionally on any realized set of fMC p-values $\{P_i^{\mathrm{fMC}}\}=\{p_i\}$. Moreover AMT controls the false discovery rate at level $\pi_0\alpha+\delta$, where $\pi_0$ is the proportion of true nulls.
 
-## Depends on
-
-- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
-
-## Proof depends on
-
-- [Benjamini–Hochberg FDR control for super-uniform nulls](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r-2.md)
-
 ## Expansion
 
 Each hypothesis is an arm of a multi-armed bandit whose mean is its fMC p-value; only arms whose confidence interval straddles the current BH threshold estimate are sampled. Because the bounds are finite-population bounds for sampling without replacement, a hypothesis that receives all $n$ samples has zero uncertainty, so the algorithm always terminates. A union bound over the $m$ hypotheses and $L$ batches shows that, with probability at least $1-\delta$, every confidence interval contains its fMC p-value throughout; on that event the top-down estimate $\hat r$ never passes below $r^*$ and stops exactly at $r^*$, so the output equals $\mathcal R^{\mathrm{fMC}}$. The FDR bound follows because fMC-BH controls FDR at $\pi_0\alpha$ and AMT differs from it with probability at most $\delta$. In practice $\delta=1/m$ makes $\pi_0\alpha+\delta\le\alpha$.
+
+Statement prerequisites:
+
+- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
+
+Proof prerequisites:
+
+- [Benjamini–Hochberg FDR control for super-uniform nulls](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r-2.md)
 
 ## Sources
 
