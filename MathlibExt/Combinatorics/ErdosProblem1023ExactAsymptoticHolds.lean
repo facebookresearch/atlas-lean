@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`FormalConjectures/ErdosProblems/1023.lean` (the definition `F` and the statement of
-`exactAsymptotic`, there `erdos_1023`):
+`FormalConjectures/ErdosProblems/1023.lean` (the definition `F` and the statements of
+`exactAsymptotic` and `binomialForm`, there `erdos_1023` and `erdos_1023.variants.hunter`):
 Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors.
