@@ -20,6 +20,7 @@ Individual-based model of daily serial transfer in long-term bacterial evolution
 - [Rescaled Ancestral Path](rescaled-ancestral-path.md)
 - [Kingman Path Fun](kingman-path-fun.md)
 - [Kingman Path](kingman-path.md)
+- [Kingman limit of the neutral serial-transfer Cannings model](tendsto-serial-transfer-kingman.md)
 - [Kingman limit of the neutral serial-transfer Cannings model](kingman-limit-of-the-serial-transfer-cannings-model.md)
 - [Fixation probability of a beneficial mutation under serial transfer](fixation-probability-of-a-beneficial-mutation-under-serial-transfer.md)
 - [Fitness trajectory of the long-term evolution experiment](fitness-trajectory-of-the-long-term-evolution-experiment/README.md)
