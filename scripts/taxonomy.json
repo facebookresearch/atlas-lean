@@ -2387,6 +2387,7 @@
   "WantedExt/Physics/HoneycombTightBindingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/LoadingRecordMassAndMomentWanted": {"to": "Physics/fluid-mechanics", "title": "Buoyancy and flotation of a prism"},
   "WantedExt/Physics/MacroscopicDeviationTimeAverageWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Foundations of statistical mechanics"},
+  "WantedExt/Physics/MagneticDipolePotentialWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
   "WantedExt/Physics/MeanAbsorbedDoseWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation metrology"},
   "WantedExt/Physics/MinimumEffortInterceptWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Minimum-effort intercept guidance is proportional navigation"},
   "WantedExt/Physics/NegativeKillingEnergyWanted": {"to": "Physics/physical-cosmology", "title": "Rotating black holes"},
