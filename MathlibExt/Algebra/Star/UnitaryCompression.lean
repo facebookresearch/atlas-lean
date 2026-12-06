@@ -32,8 +32,9 @@ namespace IsStarProjection
 
 variable {D : Type*} [Ring D] [StarRing D] {p u : D}
 
-/-- If `u` commutes with the star projection `p`, multiplying `p * u + (1 - p)` by the
-complementary-identity block form for `v` gives the compression of `u * v`. -/
+/-- In a unital star ring, let `p` be a star projection and put
+`F(x) = p * x + (1 - p)`. If `u` commutes with `p`, then
+`F(u) * F(v) = F(u * v)` for every `v`. -/
 theorem mul_add_one_sub_mul_add_one_sub (hp : IsStarProjection p) (hu : Commute p u)
     {v : D} :
     (p * u + (1 - p)) * (p * v + (1 - p)) = p * (u * v) + (1 - p) := by
