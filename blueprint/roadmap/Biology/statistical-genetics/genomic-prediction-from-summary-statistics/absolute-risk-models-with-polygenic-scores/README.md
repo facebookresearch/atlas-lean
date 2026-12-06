@@ -6,3 +6,4 @@ Models that turn relative risks from polygenic risk scores and other risk factor
 - [Case Law](case-law.md)
 - [Population AUC](population-auc.md)
 - [Case–control shift and calibration of a log-risk polygenic score](case-control-shift-and-calibration-of-a-log-risk-polygenic-score.md)
+- [Case Control shift calibration](case-control-shift-calibration.md)
