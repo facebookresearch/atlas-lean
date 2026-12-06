@@ -36,5 +36,5 @@ Finite-state counterpart:
 
 ## Sources
 
-- S. Pueyo, F. He, T. Zillio, "The maximum entropy formalism and the idiosyncratic theory of biodiversity", Ecology Letters 10(11) (2007) 1017–1028, Eqs. (7) and (10)–(14) and the parameter equations after Eq. (14), <https://doi.org/10.1111/j.1461-0248.2007.01096.x>, PMCID PMC2121135.
+- S. Pueyo, F. He, T. Zillio, "The maximum entropy formalism and the idiosyncratic theory of biodiversity", Ecology Letters 10(11) (2007) 1017–1028, Eqs. (7) and (10)–(14) and the parameter equations after Eq. (14) for the theorem; Eqs. (6), (8)–(9) and (15)–(16) for the derivation and extensions under Expansion; Appendix B (Theorems 1–2) for the scale-invariant prior, <https://doi.org/10.1111/j.1461-0248.2007.01096.x>, PMCID PMC2121135.
 - R. A. Fisher, A. S. Corbet, C. B. Williams, "The relation between the number of species and the number of individuals in a random sample of an animal population", J. Anim. Ecol. 12 (1943) 42–58, for the log-series parametrization.

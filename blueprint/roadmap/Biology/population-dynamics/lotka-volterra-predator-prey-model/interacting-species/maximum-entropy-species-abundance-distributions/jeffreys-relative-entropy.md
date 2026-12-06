@@ -6,4 +6,4 @@ The relative entropy, in nats, of `p` with respect to the Jeffreys reference wei
 means closer to the reference. The weights are improper: their total mass is infinite. A zero
 probability contributes zero. The series converges absolutely for every abundance distribution
 with finite mean (`logSeries_maximizes_relativeEntropy`); `∑'` gives `0` for a series that
-does not converge.
+does not converge absolutely.

@@ -37,7 +37,7 @@ noncomputable def logSeriesProb (ω : ℝ) (k : ℕ) : ℝ :=
 means closer to the reference. The weights are improper: their total mass is infinite. A zero
 probability contributes zero. The series converges absolutely for every abundance distribution
 with finite mean (`logSeries_maximizes_relativeEntropy`); `∑'` gives `0` for a series that
-does not converge. -/
+does not converge absolutely. -/
 noncomputable def jeffreysRelativeEntropy (c : ℝ) (p : ℕ → ℝ) : ℝ :=
   -∑' k : ℕ, p k * Real.log (p k / (c / (k + 1 : ℝ)))
 
