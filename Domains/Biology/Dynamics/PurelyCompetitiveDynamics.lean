@@ -11,7 +11,7 @@ module
 public import MathlibExt.Dynamics.FixedPointStability
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
+import MathlibExt.GameTheory.ProperScoring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -63,8 +63,9 @@ The proof of instability does not linearize the map, as Veller and Rajpaul do. F
 fixed point `p`, the function `V(q) = ∑_i p_i log q_i` does not increase along orbits whose
 shares are positive (`lyapunov_competitiveMap_le`, from `log x ≤ x - 1` and
 `∑_i p_i (Ũ q)_i = 1/2` when `∑_i q_i = 1`), and `V(q) < V(p)` for every other state `q` with
-positive shares (the strict Gibbs inequality, `Real.sum_mul_log_lt_sum_mul_log_of_ne`). So no
-orbit from a state of `Δ³` with positive shares other than `p` converges to `p`
+positive shares (Gibbs' inequality, in the form of the strict properness of the logarithmic
+score, `MathlibExt.GameTheory.ProperScoring.logScore_lt_of_fullSupport`). So no orbit from a
+state of `Δ³` with positive shares other than `p` converges to `p`
 (`not_tendsto_of_isFixedPt_of_pos`), and `p` is not evolutionarily stable
 (`not_isLocallyAttractingOn_of_isFixedPt_of_pos`).
 
@@ -83,6 +84,7 @@ set_option autoImplicit false
 open Filter Function Finset
 open scoped Topology
 open MathlibExt.Dynamics.FixedPointStability
+open MathlibExt.GameTheory.Regret (IsSimplex isSimplex_iff)
 
 namespace Domains.Biology.Dynamics.PurelyCompetitive
 
@@ -803,9 +805,10 @@ theorem not_tendsto_of_isFixedPt_of_pos (hU : ∀ i j, 0 < U i j) {p : Euclidean
       (tendsto_iff_forall_apply.1 htend i)
   have h1 : V p ≤ V q := le_of_tendsto' hlim hdec
   have h2 : V q < V p :=
-    Real.sum_mul_log_lt_sum_mul_log_of_ne (p := fun i => p i) (q := fun i => q i)
-      (fun i => (hppos i).le) (fun i => (hqpos i).le) (fun i h => absurd h (hqpos i).ne')
-      (by rw [hp.2, hq.2]) fun h => hne (PiLp.ext fun i => (congrFun h i).symm)
+    MathlibExt.GameTheory.ProperScoring.logScore_lt_of_fullSupport (Fin 3) (fun i => p i)
+      (fun i => q i) ((isSimplex_iff _).2 ⟨fun i => (hppos i).le, hp.2⟩)
+      ((isSimplex_iff _).2 ⟨fun i => (hqpos i).le, hq.2⟩)
+      (fun h => hne (PiLp.ext fun i => congrFun h i)) hqpos
   linarith
 
 theorem exists_near_not_tendsto (hU : ∀ i j, 0 < U i j) {p : EuclideanSpace ℝ (Fin 3)}

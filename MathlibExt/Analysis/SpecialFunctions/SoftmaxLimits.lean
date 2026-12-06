@@ -61,27 +61,6 @@ theorem sum_mul_log_div_nonneg_eq_zero_iff (p q : ι → ℝ)
     exact sum_eq_zero fun i _ => by
       by_cases hz : q i = 0 <;> simp [h i, hz]
 
-/-- **Strict Gibbs inequality.** Let `p` and `q` be nonnegative weights on a finite type with
-equal total mass, `∑ i, p i = ∑ i, q i`, and with `p i = 0` wherever `q i = 0`. If `p ≠ q`, then
-`∑ i, p i * log (q i) < ∑ i, p i * log (p i)`, with `0 log 0` read as `0`. For probability
-vectors with positive entries this is the strict form of Gibbs' inequality.
-
-Source: derived here, from `Real.sum_mul_log_div_nonneg_eq_zero_iff`. -/
-theorem sum_mul_log_lt_sum_mul_log_of_ne {p q : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
-    (hs : ∀ i, q i = 0 → p i = 0) (hm : ∑ i, p i = ∑ i, q i) (hne : p ≠ q) :
-    ∑ i, p i * log (q i) < ∑ i, p i * log (p i) := by
-  obtain ⟨h0, hiff⟩ := sum_mul_log_div_nonneg_eq_zero_iff p q hp hq hs hm
-  have hpos : 0 < ∑ i, p i * log (p i / q i) :=
-    lt_of_le_of_ne h0 fun h => hne (funext (hiff.1 h.symm))
-  have hsplit : ∀ i, p i * log (p i / q i) = p i * log (p i) - p i * log (q i) := fun i => by
-    by_cases hpi : p i = 0
-    · simp [hpi]
-    · rw [log_div hpi fun h => hpi (hs i h)]
-      ring
-  simp_rw [hsplit] at hpos
-  rw [sum_sub_distrib] at hpos
-  linarith
-
 /-- For a probability vector `p`, its expected cost plus `σ` times its negative Shannon entropy
 (natural logarithms, with `0 * log 0 = 0`). The formula is defined for all real weights. -/
 def entropyRegularizedCost (σ : ℝ) (c p : ι → ℝ) : ℝ :=
