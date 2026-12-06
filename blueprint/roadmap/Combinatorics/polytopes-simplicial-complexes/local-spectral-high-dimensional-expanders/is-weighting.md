@@ -11,9 +11,11 @@ given top law.
 
 ## Remarks
 
-Dinur and Kaufman (FOCS 2017, Section 3.1) start from a pure complex with an arbitrary probability
-distribution on its top faces; they do not define a weighting as an arbitrary real function at one
-rank, as this predicate does.
+**The source's claims beyond the statement above.** Dinur and Kaufman (FOCS 2017, §3.1) take "X a
+pure simplicial complex of dimension d" and "Dd an arbitrary probability distribution on X(d)", a
+distribution on the top faces. This predicate applies instead to any real function at a single rank
+`k`; when `K` is pure of dimension `d`, a weighting at `k = d + 1` is such a top distribution, with
+full support.
 
 A consequence, not part of the definition: the sum condition forces `facesOfCard K k` to be
 nonempty.
