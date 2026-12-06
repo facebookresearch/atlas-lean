@@ -29,25 +29,13 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessStep
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
 public import MathlibExt.NumberTheory.GeneralizedMarkovPrimePowerDiscriminant
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOfCongruenceCountLeTwo
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Finset
-
-/-- **Unique maximal generalized Markov triple.** Let $k$ and $b$ be natural numbers. The number
-$b$ is the maximum of a unique $k$-generalized Markov triple up to order if there is a
-$k$-generalized Markov triple $(a, b, c)$ with $a \le b$ and $c \le b$, and every
-$k$-generalized Markov triple $(a', b, c')$ with $a' \le b$ and $c' \le b$ satisfies
-$(a', c') = (a, c)$ or $(a', c') = (c, a)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Conjecture 1.8. -/
-public def HasUniqueMaxGenMarkovTriple (k b : ℕ) : Prop :=
-  ∃ a c, IsGenMarkovTriple k a b c ∧ a ≤ b ∧ c ≤ b ∧
-    ∀ a' c', IsGenMarkovTriple k a' b c' → a' ≤ b → c' ≤ b →
-      (a' = a ∧ c' = c) ∨ (a' = c ∧ c' = a)
 
 /-- **A unique maximum is a generalized Markov number.** Let $k$ and $b$ be natural numbers.
 If $b$ is the maximum of a unique $k$-generalized Markov triple up to order, then $b$ is a
@@ -59,17 +47,6 @@ public theorem HasUniqueMaxGenMarkovTriple.isGenMarkovNumber {k b : ℕ}
     (h : HasUniqueMaxGenMarkovTriple k b) : IsGenMarkovNumber k b := by
   obtain ⟨a, c, h, -⟩ := h
   exact ⟨a, c, h⟩
-
-/-- **Uniqueness criterion via the congruence $x^2 + kx + 1 \equiv 0 \pmod{b}$.** Let $k$ be a
-natural number and let $b$ be a $k$-generalized Markov number with $b \ne 1$ and $b \ne k + 2$.
-If the congruence $x^2 + kx + 1 \equiv 0 \pmod{b}$ has at most two solutions $x$ with
-$0 \le x < b$, then $b$ is the maximum of a unique $k$-generalized Markov triple up to order.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 1.5. -/
-public theorem_wanted hasUniqueMaxGenMarkovTriple_of_congruenceCount_le_two {k b : ℕ}
-    (hb : IsGenMarkovNumber k b) (hb1 : b ≠ 1) (hbk : b ≠ k + 2)
-    (hcount : genMarkovCongruenceCount k b ≤ 2) : HasUniqueMaxGenMarkovTriple k b
 
 /-- **Generalized Markov numbers $p$ and $2p$ are unique maxima.** Let $k$ be a natural number
 and $p$ a prime. If $b$ is a $k$-generalized Markov number with $b = p$ or $b = 2p$, then $b$ is
@@ -153,22 +130,6 @@ public theorem_wanted markov_hasUniqueMaxTriple_odd_prime_pow {b p m : ℕ}
     (hb : IsGenMarkovNumber 0 b) (hp : p.Prime) (hp2 : p ≠ 2) (hm : 1 ≤ m)
     (hbp : b = p ^ m ∨ b = 2 * p ^ m) : HasUniqueMaxGenMarkovTriple 0 b
 
-/-- **Markov triples with a common characteristic number agree up to order.** Let $m \ge 5$
-and let $(m, m_2, m_3)$ and $(m, n_2, n_3)$ be Markov triples (that is, $0$-generalized Markov
-triples) with $m_2, m_3, n_2, n_3 \le m$. Suppose some integer $x$ with $0 < x < m$ satisfies
-$m_2 x \equiv \pm m_3 \pmod{m}$ and $n_2 x \equiv \pm n_3 \pmod{m}$, where the two signs are
-chosen independently. Then $(m_2, m_3) = (n_2, n_3)$ or $(m_2, m_3) = (n_3, n_2)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 1.11 (citing Aigner,
-Proposition 3.15). -/
-public theorem_wanted markov_eq_of_characteristic_number_eq {m m₂ m₃ n₂ n₃ x : ℕ}
-    (hm : 5 ≤ m) (h₁ : IsGenMarkovTriple 0 m m₂ m₃) (h₂ : IsGenMarkovTriple 0 m n₂ n₃)
-    (hm₁ : m₂ ≤ m ∧ m₃ ≤ m) (hm₂ : n₂ ≤ m ∧ n₃ ≤ m) (hx : 0 < x ∧ x < m)
-    (hu₁ : (m : ℤ) ∣ m₂ * x - m₃ ∨ (m : ℤ) ∣ m₂ * x + m₃)
-    (hu₂ : (m : ℤ) ∣ n₂ * x - n₃ ∨ (m : ℤ) ∣ n₂ * x + n₃) :
-    (m₂ = n₂ ∧ m₃ = n₃) ∨ (m₂ = n₃ ∧ m₃ = n₂)
-
 /-! ### Part 2: Markov trees, generalized Cohn trees, Farey tree and fraction labeling -/
 
 
@@ -239,77 +200,6 @@ public theorem_wanted genCohnTriple_reachable (k : ℕ) :
       (genCohnStep k d (P, Q, R)).1 0 1 = (genMarkovVieta k d (a, b, c)).1 ∧
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
         (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
-
-/-- **Distinct paths give distinct middle matrices in the wide generalized Cohn tree.** For
-every natural number $k$ and every integer $\ell$, if the vertices $(P, Q, R)$ and $(P', Q', R')$
-of the wide $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at paths $w$ and $w'$ (finite
-sequences of left and right steps) satisfy $Q = Q'$, then $w = w'$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 3.13. -/
-public theorem_wanted wideGenCohnTree_snd_injective (k : ℕ) (ℓ : ℤ) :
-    Function.Injective fun w => (wideGenCohnTree k ℓ w).2.1
-
-/-- **Vertices of the generalized Cohn tree are Cohn triples over the Markov tree.** For every
-natural number $k$, every integer $\ell$ and every path $w$ (a finite sequence of left and
-right steps), the vertex $(P, Q, R)$ of the $k$-generalized Cohn tree $\mathrm{GCT}(k, \ell)$
-at $w$ is a $k$-generalized Cohn triple associated with the vertex $(a, b, c)$ of the
-$k$-generalized Markov tree $\mathrm{MT}(k)$ at the same path $w$.
-
-The source phrases this as the canonical graph isomorphism
-$\mathrm{GCT}(k, \ell) \to \mathrm{MT}(k)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.15. -/
-public theorem_wanted genCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) (w : List Bool) :
-    IsGenCohnTriple k (genCohnTree k ℓ w).1 (genCohnTree k ℓ w).2.1 (genCohnTree k ℓ w).2.2
-      (genMarkovTree k w).1 (genMarkovTree k w).2.1 (genMarkovTree k w).2.2
-
-/-- **Farey triples.** Write a pair $(a, b)$ of natural numbers as the fraction $a/b$, so that
-$1/0$ is allowed. Three such fractions $(a/b, c/d, e/f)$ form a Farey triple if
-$\gcd(a, b) = \gcd(c, d) = \gcd(e, f) = 1$ and
-$$|ad - bc| = |cf - de| = |eb - fa| = 1,$$
-where the differences are taken in $\mathbb{Z}$.
-
-The paper's printed condition writes $d/e$ for $e/f$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
-public def IsFareyTriple (x y z : ℕ × ℕ) : Prop :=
-  Nat.Coprime x.1 x.2 ∧ Nat.Coprime y.1 y.2 ∧ Nat.Coprime z.1 z.2 ∧
-    |(x.1 : ℤ) * y.2 - x.2 * y.1| = 1 ∧ |(y.1 : ℤ) * z.2 - y.2 * z.1| = 1 ∧
-    |(z.1 : ℤ) * x.2 - z.2 * x.1| = 1
-
-/-- **The triple $(0/1, 1/1, 1/0)$ is a Farey triple.** The fractions $0/1$, $1/1$ and $1/0$,
-given as the pairs of natural numbers $(0, 1)$, $(1, 1)$ and $(1, 0)$, form a Farey triple.
-
-This triple is the root of the Farey tree.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
-public theorem isFareyTriple_root : IsFareyTriple (0, 1) (1, 1) (1, 0) := by
-  unfold IsFareyTriple
-  decide
-
-/-- **Basic properties of the Farey tree.** Write a fraction $a/b$, with $a$ and $b$ natural
-numbers, for the pair $(a, b)$, so that $1/0$ stands for $\infty$, and compare fractions by
-cross multiplication: $a/b < c/d$ means $ad < cb$. (1) If $(a/b, c/d, e/f)$ is a Farey triple,
-then so are $(a/b, (a+c)/(b+d), c/d)$ and $(c/d, (c+e)/(d+f), e/f)$; and the vertex of the
-Farey tree reached along every path is a Farey triple. (2) For all coprime positive natural
-numbers $a$ and $b$ there is exactly one path along which the vertex of the Farey tree has
-second entry $a/b$. (3) Every vertex $(a/b, c/d, e/f)$ of the Farey tree satisfies
-$a/b < c/d < e/f$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.22 (citing Aigner,
-Section 3.2). -/
-public theorem_wanted fareyTree_properties :
-    (∀ x y z, IsFareyTriple x y z →
-      IsFareyTriple x (x.1 + y.1, x.2 + y.2) y ∧ IsFareyTriple y (y.1 + z.1, y.2 + z.2) z) ∧
-    (∀ w, IsFareyTriple (fareyTree w).1 (fareyTree w).2.1 (fareyTree w).2.2) ∧
-    (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b → ∃! w, (fareyTree w).2.1 = (a, b)) ∧
-    ∀ w, (fareyTree w).1.1 * (fareyTree w).2.1.2 < (fareyTree w).2.1.1 * (fareyTree w).1.2 ∧
-      (fareyTree w).2.1.1 * (fareyTree w).2.2.2 < (fareyTree w).2.2.1 * (fareyTree w).2.1.2
 
 /-- **Fraction labels of generalized Cohn matrices.** Let $k$ be a natural number and $\ell$ an
 integer, and write a pair $(a, b)$ of natural numbers as the fraction $a/b$. An integer

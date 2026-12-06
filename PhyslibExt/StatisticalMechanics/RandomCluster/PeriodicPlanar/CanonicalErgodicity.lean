@@ -138,6 +138,18 @@ lemma PeriodicGraph.isClopen_eq_bufferedCylinder
 
 /-! ## B. Product bounds for increasing and exterior events -/
 
+omit [Countable V] in
+/-- For a periodic graph `P` on a vertex type `V` with decidable equality and levels `N ≤ m`, the
+level-`m` buffered cylinder over the pullback of a level-`N` configuration event `S` along
+`bufferedRestrictLE` equals the level-`N` buffered cylinder over `S`. -/
+private lemma PeriodicGraph.bufferedCylinder_restrictLE (P : PeriodicGraph V) {N m : ℕ}
+    (hNm : N ≤ m) (S : Set (ConfigSpace (Sym2 (P.BufferedVertex N)))) :
+    P.bufferedCylinder m (P.bufferedRestrictLE hNm ⁻¹' S) = P.bufferedCylinder N S := by
+  change (P.bufferedRestrictLE hNm ∘ P.bufferedRestrict m) ⁻¹' S = P.bufferedRestrict N ⁻¹' S
+  congr 1
+  funext omega e
+  exact congrArg omega (P.edgeIncl_bufferedVertexInclLE hNm e)
+
 lemma PeriodicGraph.freeBufferedMeasure_inner_mul_exterior_le
     (P : PeriodicGraph V) {N m : ℕ} (hNm : N ≤ m)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
@@ -194,14 +206,8 @@ lemma PeriodicGraph.freeBufferedMeasure_inner_mul_exterior_le
   have hBfull : cylinder (α := fun _ : Sym2 V => Bool) F S =
       P.bufferedCylinder m B :=
     P.fullCylinder_eq_bufferedCylinder m F S hrange
-  have hAfull : P.bufferedCylinder N A = P.bufferedCylinder m Aout := by
-    ext omega
-    simp only [PeriodicGraph.bufferedCylinder, Set.mem_preimage, Aout]
-    have hrestrict : P.bufferedRestrictLE hNm (P.bufferedRestrict m omega) =
-        P.bufferedRestrict N omega := by
-      funext e
-      exact congrArg omega (P.edgeIncl_bufferedVertexInclLE hNm e)
-    rw [hrestrict]
+  have hAfull : P.bufferedCylinder N A = P.bufferedCylinder m Aout :=
+    (P.bufferedCylinder_restrictLE hNm A).symm
   have hcross : P.bufferedCylinder N A ∩
       cylinder (α := fun _ : Sym2 V => Bool) F S =
       P.bufferedCylinder m (Aout ∩ B) := by
@@ -367,15 +373,8 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_tail_clopen_product_le
       P.bufferedRestrictLE hKN ⁻¹' T
     have hTN : IsIncreasing TN := fun omega eta home hmem =>
       hT (P.monotone_bufferedRestrictLE hKN home) hmem
-    have hevent : P.bufferedCylinder N TN = A := by
-      rw [hAT]
-      ext omega
-      simp only [PeriodicGraph.bufferedCylinder, Set.mem_preimage, TN]
-      have hrestrict : P.bufferedRestrictLE hKN (P.bufferedRestrict N omega) =
-          P.bufferedRestrict K omega := by
-        funext e
-        exact congrArg omega (P.edgeIncl_bufferedVertexInclLE hKN e)
-      rw [hrestrict]
+    have hevent : P.bufferedCylinder N TN = A :=
+      (P.bufferedCylinder_restrictLE hKN T).trans hAT.symm
     simpa only [hevent] using
       P.freeBufferedFinite_inner_mul_exterior_le N hp hp1 hq hTN (hs N)
   have hconv := P.freeBufferedMeasure_tendsto_cylinder K hp hp1 hq hT
@@ -450,11 +449,10 @@ theorem PeriodicGraph.freeBufferedInfiniteVolume_tail_trivial
   have hdecomp : mu = mu s • (mu[|s]) + mu sᶜ • (mu[|sᶜ]) :=
     fec_invariant_decomp hs.measurableSet hs0 hsc0
   have htop : mu s ≠ ⊤ := measure_ne_top mu s
-  have hsctop : mu sᶜ ≠ ⊤ := measure_ne_top mu sᶜ
   have heq := Ising.gec_min_extreme (E := Sym2 V)
     (μ := mu) (ν₁ := mu[|s]) (ν₂ := mu[|sᶜ])
     (pos_iff_ne_zero.mpr hs0) (pos_iff_ne_zero.mpr hsc0)
-    hsum htop hsctop hdecomp (by simpa only [mu] using hdom1)
+    hsum hdecomp (by simpa only [mu] using hdom1)
       (by simpa only [mu] using hdom2)
   right
   have hself : (mu[|s]) s = 1 := cond_apply_self hs0 htop

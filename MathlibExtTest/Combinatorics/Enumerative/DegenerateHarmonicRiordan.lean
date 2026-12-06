@@ -126,3 +126,62 @@ example :
         degenerateHarmonicRank 1 2 2 k =
       generalizedDegenerateHarmonic 1 2 2 - generalizedDegenerateHarmonic 1 2 1 / 2 :=
   degenerateHarmonicRank_exp_weighted_sum (by norm_num) (by norm_num) 1
+
+private theorem harmonic_two : generalizedDegenerateHarmonic 2 3 2 = 5 / 18 := by
+  have hone : generalizedDegenerateHarmonic 2 3 1 = 1 / 3 :=
+    harmonic_one (by norm_num) (by norm_num)
+  rw [generalizedDegenerateHarmonic_succ, hone]
+  rw [← Nat.cast_ofNat (R := ℝ) (n := 2)]
+  simp only [Ring.choose_natCast]
+  norm_num [Nat.choose]
+
+-- At `r = n = 1`, the one binomial term is 2 / (2 * 3), and the first harmonic term is 1/3.
+example :
+    generalizedDegenerateHyperharmonic 2 3 2 1 = 1 / 3 ∧
+      ∑ k ∈ Finset.Icc 1 1,
+          (-1 : ℝ) ^ (1 - k) * Ring.choose 2 (1 - k + 1) / (2 * 3 ^ (1 - k + 1)) *
+            (k.choose 1 : ℝ) = 1 / 3 := by
+  constructor
+  · rw [generalizedDegenerateHyperharmonic_succ_succ 2 3 1 0,
+      generalizedDegenerateHyperharmonic_succ_zero, zero_add,
+      generalizedDegenerateHyperharmonic_one,
+      harmonic_one (lam := 2) (α := 3) (by norm_num) (by norm_num)]
+  · rw [Finset.Icc_self, Finset.sum_singleton, ← Nat.cast_ofNat (R := ℝ) (n := 2)]
+    simp only [Ring.choose_natCast]
+    norm_num [Nat.choose]
+
+example :
+    ∑ k ∈ Finset.Icc 1 1,
+        (-1 : ℝ) ^ (1 - k) * Ring.choose 2 (1 - k + 1) / (2 * 3 ^ (1 - k + 1)) *
+          (k.choose 1 : ℝ) = generalizedDegenerateHyperharmonic 2 3 2 1 :=
+  degenerateHyperharmonic_eq_binomial_sum (by norm_num) (by norm_num) (n := 1) (r := 1) le_rfl
+
+-- For `n = 3` and `r = 1`, the order-one partial sums are 1/3, 5/18 and 5/18.
+-- The binomial side independently has terms 0, -2/18 and 3/3.
+example :
+    generalizedDegenerateHyperharmonic 2 3 2 3 = 8 / 9 ∧
+      ∑ k ∈ Finset.Icc 1 3,
+          (-1 : ℝ) ^ (3 - k) * Ring.choose 2 (3 - k + 1) / (2 * 3 ^ (3 - k + 1)) *
+            (k.choose 1 : ℝ) = 8 / 9 := by
+  constructor
+  · rw [generalizedDegenerateHyperharmonic_succ_succ 2 3 1 2,
+      generalizedDegenerateHyperharmonic_succ_succ 2 3 1 1,
+      generalizedDegenerateHyperharmonic_succ_succ 2 3 1 0,
+      generalizedDegenerateHyperharmonic_succ_zero]
+    simp only [generalizedDegenerateHyperharmonic_one, zero_add,
+      harmonic_one (lam := 2) (α := 3) (by norm_num) (by norm_num)]
+    rw [generalizedDegenerateHarmonic_succ 2 3 2, harmonic_two]
+    rw [← Nat.cast_ofNat (R := ℝ) (n := 2)]
+    simp only [Ring.choose_natCast]
+    norm_num [Nat.choose]
+  · rw [Finset.sum_Icc_succ_top (show 1 ≤ 3 by decide),
+      Finset.sum_Icc_succ_top (show 1 ≤ 2 by decide), Finset.Icc_self]
+    rw [← Nat.cast_ofNat (R := ℝ) (n := 2)]
+    simp only [Ring.choose_natCast]
+    norm_num [Nat.choose]
+
+example :
+    ∑ k ∈ Finset.Icc 1 3,
+        (-1 : ℝ) ^ (3 - k) * Ring.choose 2 (3 - k + 1) / (2 * 3 ^ (3 - k + 1)) *
+          (k.choose 1 : ℝ) = generalizedDegenerateHyperharmonic 2 3 2 3 :=
+  degenerateHyperharmonic_eq_binomial_sum (by norm_num) (by norm_num) (by decide)

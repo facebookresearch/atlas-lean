@@ -8,5 +8,5 @@ positive mean; in particular `E[D] ≠ E[N] / E[√V] = 0`. One such law: one do
 `π = 2 · 3 / 6 = 1`) with probability `4/7`. Here `N = 4/33` and `N = -1/11` respectively, so
 `E[N] = 0`, but the negative value of `N` is divided by the larger denominator. The law is not
 that of the neutral coalescent: the point is that `E[N] = 0`, which holds under the neutral model
-([Tajima's numerator has mean zero](../../coalescent-theory/segregating-sites-and-pairwise-differences/integral-tajima-numerator.md)),
+([Tajima's numerator has mean zero](../../coalescent-theory/site-frequency-spectrum/segregating-sites-and-pairwise-differences/integral-tajima-numerator.md)),
 does not by itself force `E[D] = 0`.
