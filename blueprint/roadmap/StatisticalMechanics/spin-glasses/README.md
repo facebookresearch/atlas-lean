@@ -17,3 +17,4 @@ established the upper bound by Gaussian interpolation.
 
 - [Poisson-diluted Ising energy and conditional cavity weights](poisson-diluted-ising-law.md)
 - [Zero-temperature SK Brownian control value](zero-temperature-sk-control-model.md)
+- [Gaussian interpolation, replica symmetry, and ultrametricity](interpolation-and-cavity-methods/README.md)
