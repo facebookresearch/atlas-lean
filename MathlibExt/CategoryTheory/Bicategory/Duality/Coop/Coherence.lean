@@ -60,8 +60,7 @@ theorem coherence_assoc {x y z w : Coop X} (p : x ⟶ y) (q : y ⟶ z) (r : z �
           ≅ (toB r ≫ toB q ≫ toB p)).hom := by
   simp only [BicategoricalCoherence.refl_iso, BicategoricalCoherence.assoc_iso,
     BicategoricalCoherence.whiskerRight_iso, whiskerRightIso_hom,
-    Bicategory.id_whiskerRight, Iso.trans_hom, Iso.refl_hom, Category.comp_id]
-  rfl
+    Bicategory.id_whiskerRight, Iso.trans_hom, Iso.refl_hom, Category.comp_id] <;> rfl
 
 /-- Transport an isomorphism of 2-cells across `Coop`: since the hom category of
 `Coop X` is the opposite of `X`'s, an iso `f ≅ g` in `a ⟶ b` is an iso
