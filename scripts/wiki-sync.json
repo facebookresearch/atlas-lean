@@ -34655,6 +34655,7 @@
 "Cslib.Crypto.PublicKey.PKEWithCoins.gammaSpread_iff_coinCount": "cf376ec251cfd905",
 "Cslib.Crypto.PublicKey.PKEWithCoins.toPKEScheme": "f3d371d297e6eb8c",
 "Cslib.Crypto.PublicKey.RSA.Eligible": "0ed377bd129dd66e",
+"Cslib.Crypto.PublicKey.RSA.FermatFactoringWanted.fermat_factoring_close_primes": "f0dc9b6d9fc4446b",
 "Cslib.Crypto.PublicKey.RSA.Key": "622e1ea2260b89ed",
 "Cslib.Crypto.PublicKey.RSA.Key.crt": "5a1ce89cf9c36acf",
 "Cslib.Crypto.PublicKey.RSA.Key.crtDecrypt": "47f836ccf61eefd0",
