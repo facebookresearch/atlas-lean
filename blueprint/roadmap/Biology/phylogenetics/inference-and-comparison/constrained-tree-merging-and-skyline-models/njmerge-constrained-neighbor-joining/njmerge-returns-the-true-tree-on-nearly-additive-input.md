@@ -8,13 +8,13 @@
 
 **Theorem 3.** Let $T^*$ be an unrooted binary tree on $S$ with positive branch lengths, let $D$ be nearly additive for $T^*$, and let every $T_i \in \mathcal T$ agree with $T^*$. Then NJMerge applied to $(\mathcal T, D)$ returns $T^*$. (The source says only "a tree on leaf set $S$"; neighbor joining always outputs a binary tree, so the theorem fails when $T^*$ has a polytomy.)
 
-## Depends on
-
-- [Atteson's theorem: neighbor joining has sup-norm radius one half](../../../distance-methods/atteson-s-theorem-on-neighbor-joining/nj-run-splits-of-abs-sub-lt.md)
-
 ## Expansion
 
 By Atteson's theorem, unconstrained neighbor joining on a nearly additive matrix for $T^*$ returns $T^*$. Every pair it proposes for joining is a cherry of the current contracted tree $T^*$; since every constraint tree agrees with $T^*$, joining such a pair never separates siblings of a constraint tree and keeps all relabeled constraint trees agreeing with $T^*$, hence pairwise compatible. So the first pair in $Q$-order, which is the pair neighbor joining would choose, is always accepted, and NJMerge reproduces the unconstrained run. The constraint trees need not appear as clades of the output: two caterpillars on $\{A,C,E,G\}$ and $\{B,D,F,H\}$ are both compatible with the caterpillar on $A, \dots, H$ in alphabetical order. Checking whether a set of relabeled trees is compatible is easy because they can be rooted at the new leaf $z$, and rooted compatibility is polynomial.
+
+Statement prerequisites:
+
+- [Atteson's theorem: neighbor joining has sup-norm radius one half](../../../distance-methods/atteson-s-theorem-on-neighbor-joining/nj-run-splits-of-abs-sub-lt.md)
 
 ## Sources
 
