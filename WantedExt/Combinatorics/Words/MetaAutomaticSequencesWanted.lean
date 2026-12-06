@@ -30,6 +30,7 @@ public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
 public import MathlibExt.Combinatorics.Words.MetaAutomaticOneDFAO
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityFormula
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticComplexityIsTheta
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticTwoComplexityTwoPow
 
 namespace MetaMathlibExt
 
@@ -151,19 +152,6 @@ public theorem_wanted thueMorseQuarto_complexity_two_pow (k : ℕ) (hk : 4 ≤ k
         wordFactorComplexity thueMorse (2 ^ k) + 2 ^ (k - 2) ∧
       (InfiniteWord.factorSet thueMorseQuarto (2 ^ k) \
         InfiniteWord.factorSet thueMorse (2 ^ k)).ncard = 2 ^ (k - 2)
-
-/-- **Factor complexity of $\mathcal{M}_2$ at powers of two.** Let $p(n)$ be the factor
-complexity of the meta-automatic sequence $\mathcal{M}_2$, and let $k \ge 3$. If $3 \mid k$, then
-$p(2^k) = 5 \cdot 2^{k-1} - 2$; if $3 \nmid k$, then $p(2^k) = 3 \cdot 2^k - 2$. Moreover,
-$p(2^{k+3}) = 8\, p(2^k) + 14$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 36 (`jis-2026-26.4.1-prop-36`). -/
-public theorem_wanted metaAutomaticTwo_complexity_two_pow (k : ℕ) (hk : 3 ≤ k) :
-    (3 ∣ k → wordFactorComplexity metaAutomaticTwo (2 ^ k) = 5 * 2 ^ (k - 1) - 2) ∧
-      (¬ 3 ∣ k → wordFactorComplexity metaAutomaticTwo (2 ^ k) = 3 * 2 ^ k - 2) ∧
-      wordFactorComplexity metaAutomaticTwo (2 ^ (k + 3)) =
-        8 * wordFactorComplexity metaAutomaticTwo (2 ^ k) + 14
 
 /-- **Factor complexity of $\mathcal{M}_2$.** Let $p(n)$ be the factor complexity of the
 meta-automatic sequence $\mathcal{M}_2$. Then $p(1) = 2$, and for every $n \ge 2$, writing
