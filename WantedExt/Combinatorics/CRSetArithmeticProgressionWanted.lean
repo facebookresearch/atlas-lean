@@ -36,12 +36,11 @@ and `q ↦ q * p` is continuous (`Ultrafilter.continuous_mul_left`), so `βS` is
 paper's compact right topological semigroup.
 
 `MetaMathlibExt.IsPiecewiseSyndetic` (WantedExt/Combinatorics/PiecewiseSyndeticWanted.lean)
-is specific to `ℕ^t` with its cube geometry; Theorem 1 needs `ℤ` and `ℤ × ℤ`
-(its `ℤ` case, `MetaMathlibExt.IsAddPiecewiseSyndetic.arithmeticProgressions_int`, is
-proved in `MathlibExt.Combinatorics.CRSetArithmeticProgressionArithmeticProgressionsInt`),
-so the general semigroup notion of the paper (`MetaMathlibExt.IsAddPiecewiseSyndetic`,
-with `MetaMathlibExt.IsAddThick`) is defined separately, in
+is specific to `ℕ^t` with its cube geometry, so the general semigroup notion of the paper
+is defined separately, in
 `MathlibExt.Combinatorics.CRSetArithmeticProgressionArithmeticProgressionsInt`.
+`MetaMathlibExt.IsAddThick` is also defined there, and
+`MetaMathlibExt.IsAddPiecewiseSyndetic.arithmeticProgressions_int` is proved there.
 -/
 
 namespace MetaMathlibExt
