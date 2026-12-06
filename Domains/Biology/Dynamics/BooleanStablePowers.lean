@@ -21,9 +21,9 @@ below distinguishes a multiple of all cycle lengths from the length of a longest
 
 public section
 
-namespace Function
+namespace Domains.Biology.Dynamics.BooleanStablePowers
 
-open Set
+open Function Set
 
 /-- **Convergence of synchronous Boolean update rules.** On the `n`-bit cube, the powers of the
 whole update first repeat at an index at most `2 ^ n`. At every subsequent phase their image is
@@ -42,4 +42,4 @@ theorem boolean_stable_powers {n : ℕ} (update : (Fin n → Bool) → (Fin n �
   simpa only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] using
     exists_stable_powers update
 
-end Function
+end Domains.Biology.Dynamics.BooleanStablePowers
