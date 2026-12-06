@@ -167539,6 +167539,7 @@
 "WantedExt.LinearAlgebra.RealJordanFormWanted.powerNullity": "f5f49feee081e82b",
 "WantedExt.LinearAlgebra.RealJordanFormWanted.real_jordan_form": "acc213f67663808c",
 "WantedExt.LinearAlgebra.RealJordanFormWanted.real_similarity_of_complex_similarity": "9f5a6417c73cb97e",
+"WantedExt.Logic.ClarkCompletionWanted.clark_completion": "de22c42287490e70",
 "WantedExt.MaxPlusElimination.finite_execution_not_optimal": "04b2d3c3e5f21f45",
 "WantedExt.NumberTheory.MaynardSmallGaps.elliottHalberstam_frequently_nth_prime_add_two_sub_le_600": "0ac7b9428cd1ca15",
 "WantedExt.NumberTheory.MaynardSmallGaps.exists_card_two_le_primeShiftCount_of_level_gt_half": "b30d8e950c67c72c",
