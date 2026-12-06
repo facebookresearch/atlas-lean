@@ -43,7 +43,8 @@ lemma threeNormH2RankOne_chart_evaluation :
         (ModuleCat.liftedRankOneCokernelChart k (threeCoefficientMap V)).hom ≫
           ((ModuleCat.liftedRankOneEvaluationIso k).app (threeCoefficientQuotient V)).hom =
       threeNormH2 V g hg := by
-  simp only [threeNormH2RankOne, Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [threeNormH2RankOne, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
+    Category.comp_id]
 
 /-- Its unit reader is the original concrete quotient of the cochain norm. -/
 lemma threeNormH2RankOne_π_unit (z : cocycles₂ (Rep.trivial k G V)) :
@@ -74,7 +75,7 @@ private lemma rankOneEvaluation_factor (q : threeCoefficientQuotient V ⟶ three
         (ModuleCat.liftedRankOneHomFunctor k).map q ≫
           ((ModuleCat.liftedRankOneEvaluationIso k).app (threeCoefficientQuotient W)).hom =
       (ModuleCat.uliftFunctor.{u, v} k).map q := by
-  rw [Category.assoc, (ModuleCat.liftedRankOneEvaluationIso k).hom.naturality q]
+  rw [(ModuleCat.liftedRankOneEvaluationIso k).hom.naturality q]
   simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
 /-- Noninvertible coefficient maps retain the actual native H2 and rank-one factor maps. -/
@@ -91,10 +92,13 @@ lemma threeNormH2RankOne_naturality (f : V ⟶ W) :
     ((ModuleCat.liftedRankOneEvaluationIso k).app (threeCoefficientQuotient W)).hom)
   apply (cancel_mono e).1
   dsimp only [e]
-  rw [Category.assoc, ← Category.assoc,
+  simp only [Category.assoc]
+  rw [← Category.assoc _ (ModuleCat.liftedRankOneCokernelChart k (threeCoefficientMap W)).hom
+      ((ModuleCat.liftedRankOneEvaluationIso k).app (threeCoefficientQuotient W)).hom,
     ModuleCat.liftedRankOneCokernelChart_naturality k
       (threeCoefficientMap V) (threeCoefficientMap W) f f (threeCoefficientMap_square f)]
-  simp only [threeNormH2RankOne, Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [threeNormH2RankOne, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
+    Category.comp_id]
   rw [rankOneEvaluation_factor, threeNormH2_naturality]
 
 end groupCohomology
