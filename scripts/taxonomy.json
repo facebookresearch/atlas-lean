@@ -22832,6 +22832,7 @@
   "WantedExt/Biology/PopulationGenetics/SplittingTreeAlleleSpectrumWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
   "WantedExt/Biology/PopulationGenetics/StructuredSweepFixationWanted": {"to": "Biology/detecting-selection", "title": "Sweeps in structured populations"},
   "WantedExt/Biology/PopulationGenetics/YuleImmigrationWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
+  "WantedExt/Biology/QuasiStationaryCopyNumberWanted": {"to": "Biology/cancer-genomics", "title": "Random segregation of extrachromosomal DNA"},
   "WantedExt/Biology/RangeRSIRCriticalProbabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
