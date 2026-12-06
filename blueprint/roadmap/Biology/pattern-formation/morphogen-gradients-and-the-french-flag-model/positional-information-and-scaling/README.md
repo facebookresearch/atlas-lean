@@ -1,6 +1,6 @@
 # Positional information, robustness and scaling
 
-Quantitative theory of developmental positional specification: linearized positional error, Shannon mutual information of morphogen readouts, self-enhanced nonlinear degradation robustness, and expansion–repression scale invariance.
+Quantitative theory of developmental positional specification: linearized positional error, Shannon mutual information of morphogen readouts, self-enhanced nonlinear degradation robustness, and the expansion–repression mechanism for approximate scaling.
 
 - [Positional error and optimal decay length of a morphogen gradient](positional-error-of-exponential-morphogen-gradient.md)
 - [Information-theoretic positional information of a morphogen readout](mutual-information-of-positional-information.md)
