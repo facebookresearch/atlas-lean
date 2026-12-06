@@ -34,18 +34,21 @@ namespace WantedExt.Physics
 open scoped InnerProductSpace lp
 open PhyslibExt.Chemistry.VariationalPerturbationHuckel
 
-/-- The Bravais lattice `Λ = ℤ a₁ + ℤ a₂` spanned by `a₁` and `a₂` in the plane. -/
+/-- The integer span `Λ = ℤ a₁ + ℤ a₂` of `a₁` and `a₂` in the plane. It is the triangular
+Bravais lattice when `a₁` and `a₂` have equal length and enclose the angle `120°`. -/
 def triangularLattice (a₁ a₂ : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ∃ m n : ℤ, x = m • a₁ + n • a₂}
 
-/-- The kagome sites `Λ ∪ (Λ + a₁ / 2) ∪ (Λ - a₂ / 2)`, three sites per unit cell of
-`Λ = triangularLattice a₁ a₂`. -/
+/-- The union `Λ ∪ (Λ + a₁ / 2) ∪ (Λ - a₂ / 2)` of the integer span `Λ = triangularLattice a₁ a₂`
+and two of its translates. When `a₁` and `a₂` have equal length and enclose the angle `120°`,
+these are the sites of the kagome lattice. -/
 noncomputable def kagomeSites (a₁ a₂ : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   triangularLattice a₁ a₂ ∪ (fun x => x + (2⁻¹ : ℝ) • a₁) '' triangularLattice a₁ a₂ ∪
     (fun x => x - (2⁻¹ : ℝ) • a₂) '' triangularLattice a₁ a₂
 
-/-- The nearest-neighbour graph on the kagome sites: two sites are adjacent when their distance
-is `ℓ`. -/
+/-- The graph on `kagomeSites a₁ a₂` joining distinct sites at distance `ℓ`. When `a₁` and `a₂`
+have length `2ℓ` and enclose the angle `120°`, it is the nearest-neighbour graph of the kagome
+lattice. -/
 def kagomeGraph (ℓ : ℝ) (a₁ a₂ : EuclideanSpace ℝ (Fin 2)) : SimpleGraph (kagomeSites a₁ a₂) :=
   SimpleGraph.fromRel fun u v => dist (u : EuclideanSpace ℝ (Fin 2)) v = ℓ
 
