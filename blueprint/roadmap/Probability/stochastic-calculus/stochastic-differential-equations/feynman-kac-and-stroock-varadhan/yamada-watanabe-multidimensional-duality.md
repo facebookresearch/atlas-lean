@@ -16,7 +16,6 @@ driven by an $m$-dimensional Brownian motion $B$ on canonical Polish path space 
 
 ## Depends on
 
-- [Yamada–Watanabe theorem: weak existence and pathwise uniqueness](../yamada-watanabe-theorem-weak-existence-pathwise.md)
 - [Gluing two weak solutions over a common initial value and Brownian motion](../gluing-two-weak-solutions-over-a-common-initial.md)
 
 ## Proof depends on

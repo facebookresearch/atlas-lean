@@ -22,11 +22,12 @@ Then the increments $\Delta B_0, \dots, \Delta B_{n-1}$ are independent $\mathca
     \operatorname{Var}(Q_n) = \mathbb{E}\bigl[(Q_n - T)^2\bigr] = \sum_{k=0}^{n-1} 2h^2 = 2n \left(\frac{T}{n}\right)^2 = \frac{2T^2}{n}.
     $$
 
-3. **Quantitative $L^2$ convergence:** $\|Q_n - T\|_{L^2(\mathbb{P})} = \sqrt{2/n}\, T \to 0$ as $n \to \infty$.
+3. **Quantitative $L^2$ convergence:** $\|Q_n - T\|_{L^2(\mathbb{P})} = \sqrt{2/n}\, T$, a rate for the limit $Q_n \to T$ of [Quadratic variation of Brownian motion](../../quadratic-variation-of-brownian-motion/tendsto-e-lp-norm-sum-sq-sub.md).
 
 ## Depends on
 
 - [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Quadratic variation of Brownian motion](../../quadratic-variation-of-brownian-motion/tendsto-e-lp-norm-sum-sq-sub.md)
 
 ## Proof depends on
 
@@ -38,3 +39,4 @@ Then the increments $\Delta B_0, \dots, \Delta B_{n-1}$ are independent $\mathca
 
 - J.-F. Le Gall, *Brownian Motion, Martingales, and Stochastic Calculus*, Graduate Texts in Mathematics 274, Springer (2016), [Springer](https://link.springer.com/book/10.1007/978-3-319-31089-3), Chapter 2, Proposition 2.9 and Chapter 4, Theorem 4.9.
 - I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer (1991), [Springer](https://link.springer.com/book/10.1007/978-1-4612-0949-2), Chapter 1, Section 1.5, Theorem 1.5.8.
+- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <https://nualart.ku.edu/Course.pdf>, proof of Proposition 3.2.

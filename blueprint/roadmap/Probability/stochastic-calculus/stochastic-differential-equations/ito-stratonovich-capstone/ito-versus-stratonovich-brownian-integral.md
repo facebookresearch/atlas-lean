@@ -1,6 +1,6 @@
 # Itô versus Stratonovich integral of Brownian motion
 
-Combining uniform-mesh Brownian quadratic variation with the discrete telescoping identities gives the exact $L^2$ limits $\int_0^T B_t\,dB_t = \frac{1}{2}B_T^2 - \frac{1}{2}T$ for the left-point Itô sum and $\int_0^T B_t \circ dB_t = \frac{1}{2}B_T^2$ for the midpoint Stratonovich sum.
+For a standard Brownian motion $B$, $\int_0^T B_t\,dB_t = \frac{1}{2}B_T^2 - \frac{1}{2}T$, the $L^2$ limit of the left-point sums, while the Fisk–Stratonovich integral is $\int_0^T B_t \circ dB_t = \frac{1}{2}B_T^2$, the limit of the trapezoidal sums.
 
 Let $(B_t)_{t \ge 0}$ be a standard real Brownian motion with $B_0 = 0$, fix $T > 0$, and for each integer $n \ge 1$ let $t_k = kT/n$ ($0 \le k \le n$) and $\Delta B_k = B_{t_{k+1}} - B_{t_k}$. Define the left-point Itô approximant and the trapezoidal Stratonovich approximant
 
@@ -8,41 +8,34 @@ $$
 I_n^{\mathrm{It\hat{o}}} = \sum_{k=0}^{n-1} B_{t_k}\, \Delta B_k, \qquad I_n^{\mathrm{Strat}} = \sum_{k=0}^{n-1} \frac{B_{t_k} + B_{t_{k+1}}}{2}\, \Delta B_k.
 $$
 
-Then:
+Then $I_n^{\mathrm{It\hat{o}}} \to \int_0^T B_t\, dB_t$ and $I_n^{\mathrm{Strat}} \to \int_0^T B_t \circ dB_t$ in $L^2(\mathbb{P})$, and
 
-1. For every $n \ge 1$, the telescoping identity gives $I_n^{\mathrm{Strat}} = \frac{1}{2}B_T^2$ identically, while
+$$
+\int_0^T B_t\, dB_t = \frac{1}{2}B_T^2 - \frac{1}{2}T, \qquad \int_0^T B_t \circ dB_t = \frac{1}{2}B_T^2,
+$$
 
-    $$
-    I_n^{\mathrm{It\hat{o}}} - \left(\frac{1}{2}B_T^2 - \frac{1}{2}T\right) = \frac{1}{2}(T - Q_n).
-    $$
-
-2. By the exact variance $\operatorname{Var}(Q_n) = 2T^2/n$,
-
-    $$
-    \mathbb{E}\left[\left(I_n^{\mathrm{It\hat{o}}} - \left(\frac{1}{2}B_T^2 - \frac{1}{2}T\right)\right)^2\right] = \frac{1}{4}\operatorname{Var}(Q_n) = \frac{T^2}{2n} \to 0 \qquad (n \to \infty).
-    $$
-
-3. Consequently, the Itô and Stratonovich integrals on $[0, T]$ exist in $L^2(\mathbb{P})$ and satisfy
-
-    $$
-    \int_0^T B_t\, dB_t = \frac{1}{2}B_T^2 - \frac{1}{2}T, \qquad \int_0^T B_t \circ dB_t = \frac{1}{2}B_T^2,
-    $$
-
-    differing by the non-zero Itô correction $\frac{1}{2}\langle B \rangle_T = \frac{1}{2}T$. The genuine midpoint sum $\sum_{k=0}^{n-1} B_{(t_k+t_{k+1})/2}\,\Delta B_k$ has the same $L^2$ limit $\frac{1}{2}B_T^2$, since its difference from $I_n^{\mathrm{Strat}}$ has mean $0$ and variance $T^2/(4n) \to 0$.
+differing by the Itô correction $\frac{1}{2}\langle B \rangle_T = \frac{1}{2}T$.
 
 ## Depends on
 
 - [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Itô integral as an element of $L^2$](../../it-integral/ito-integral-l2.md)
-- [Exact mean and variance of uniform-mesh Brownian quadratic variation](uniform-mesh-brownian-quadratic-variation-moments.md)
-- [Discrete telescoping identities for left-point and midpoint Riemann sums](discrete-ito-stratonovich-telescoping-identities.md)
+- [Fisk–Stratonovich integral of continuous semimartingales](stratonovich-integral-for-continuous-semimartingales.md)
 
 ## Proof depends on
 
 - [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Itô integral as an element of $L^2$](../../it-integral/ito-integral-l2.md)
 - [Exact mean and variance of uniform-mesh Brownian quadratic variation](uniform-mesh-brownian-quadratic-variation-moments.md)
-- [Discrete telescoping identities for left-point and midpoint Riemann sums](discrete-ito-stratonovich-telescoping-identities.md)
+- [Fisk–Stratonovich integral of continuous semimartingales](stratonovich-integral-for-continuous-semimartingales.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources:
+
+1. For every $n \ge 1$, the identities $2a(b - a) = (b^2 - a^2) - (b - a)^2$ and $2b(b - a) = (b^2 - a^2) + (b - a)^2$ telescope to $I_n^{\mathrm{Strat}} = \frac{1}{2}B_T^2$ and $I_n^{\mathrm{It\hat{o}}} - \left(\frac{1}{2}B_T^2 - \frac{1}{2}T\right) = \frac{1}{2}(T - Q_n)$, where $Q_n = \sum_{k=0}^{n-1} (\Delta B_k)^2$.
+2. By $\operatorname{Var}(Q_n) = 2T^2/n$, the mean-square error of the Itô sum is $\frac{1}{4}\operatorname{Var}(Q_n) = \frac{T^2}{2n}$.
+3. The midpoint-evaluation sum $\sum_{k=0}^{n-1} B_{(t_k+t_{k+1})/2}\,\Delta B_k$ differs from $I_n^{\mathrm{Strat}}$ by a term of mean $0$ and variance $T^2/(4n)$, so it has the same $L^2$ limit.
 
 ## Sources
 

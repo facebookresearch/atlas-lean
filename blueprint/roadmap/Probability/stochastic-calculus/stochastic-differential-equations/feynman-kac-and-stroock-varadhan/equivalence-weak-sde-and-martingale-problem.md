@@ -12,7 +12,6 @@ In particular, weak existence (respectively, uniqueness in law) for the SDE hold
 
 ## Depends on
 
-- [Weak SDE representation of one-dimensional martingale-problem solutions](../weak-sde-representation-of-one-dimensional-marti.md)
 - [Stroock–Varadhan martingale problem for multidimensional diffusions](stroock-varadhan-diffusion-martingale-problem.md)
 
 ## Proof depends on
