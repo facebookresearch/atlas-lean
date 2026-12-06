@@ -14,14 +14,6 @@ For an exact fit the measurements satisfy $b_i = A r_i$ for every $i$, and then 
 
 The weights are not normalized: multiplying all of them by the same positive number multiplies $L$ by that number and leaves its minimizers over $SO(3)$ unchanged. Choosing $a_i = \sigma_i^{-2}$ for positive measurement standard deviations $\sigma_i$ gives larger weights to more precise observations.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. Wahba, A least squares estimate of satellite attitude, *SIAM Review* 7(3) (1965), 409, where the problem is posed.
