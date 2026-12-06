@@ -12,9 +12,7 @@ where $q_S = M(S)$: the empirical value of a privately selected statistic is an 
 
 Let $S^{(i)}$ replace $z_i$ by a fresh $z_i' \sim D$. Then $(S^{(i)}, z_i)$ has the same law as $(S, z_i')$, so $\mathbb{E}[q_{S^{(i)}}(z_i)] = \mathbb{E}[q_S(z_i')] = \mathbb{E}[\mathbb{E}_D q_S]$. Since $S$ and $S^{(i)}$ are neighbours and $q(z_i) \in [0,1]$, privacy gives $\mathbb{E}[q_S(z_i)] \le e^{\varepsilon}\mathbb{E}[q_{S^{(i)}}(z_i)] + \delta$ and the symmetric inequality; averaging over $i$ gives the claim.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Differential privacy](../../differential-privacy/differentially-private.md)
 
