@@ -32,4 +32,5 @@
 - [Homologous](homologous.md)
 - [Alignment](alignment.md)
 - [True Alignment](true-alignment.md)
+- [Two-state TKF91 on a tree](tkf91-tree.md)
 - [Two-state TKF91 insertion–deletion process on a tree](two-state-tkf91-indel-process-on-a-tree.md)
