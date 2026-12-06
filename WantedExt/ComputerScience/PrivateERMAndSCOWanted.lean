@@ -30,7 +30,9 @@ open scoped BigOperators ENNReal NNReal RealInnerProductSpace
 
 namespace CSLibExt.MachineLearning.PrivateConvexOptimization
 
-/-- Expected excess empirical risk for a fixed dataset, including the mechanism's randomness.
+/-- Expected excess empirical risk for a fixed sample `S`:
+`E_{w∼A(S)}[F̂_S(w)] − inf_{v∈W} F̂_S(v)`, where `F̂_S` is the average loss over the `n` examples
+of `S` and the expectation is over the mechanism's randomness.
 Source: Bassily, Smith and Thakurta, FOCS (2014), arXiv:1405.7085. -/
 noncomputable def excessEmpiricalRisk {d n : ℕ} [NeZero n] {Z : Type*}
     [MeasurableSpace Z] {W : Set (EuclideanSpace ℝ (Fin d))}
@@ -39,8 +41,9 @@ noncomputable def excessEmpiricalRisk {d n : ℕ} [NeZero n] {Z : Type*}
   (∫ w, empiricalRisk loss S (w : EuclideanSpace ℝ (Fin d)) ∂A S) -
     ⨅ w : W, empiricalRisk loss S (w : EuclideanSpace ℝ (Fin d))
 
-/-- Expected excess population risk, averaging over independent training examples and the
-mechanism's randomness. Source: Bassily, Feldman, Talwar and Thakurta, NeurIPS (2019),
+/-- Expected excess population risk: `E_{S∼νⁿ} E_{w∼A(S)}[F(w)] − inf_{v∈W} F(v)`, where
+`F(v) = E_{z∼ν}[ℓ(v, z)]`, averaging over independent training examples and the mechanism's
+randomness. Source: Bassily, Feldman, Talwar and Thakurta, NeurIPS (2019),
 arXiv:1908.09970. -/
 noncomputable def excessPopulationRisk {d n : ℕ} {Z : Type*} [MeasurableSpace Z]
     {W : Set (EuclideanSpace ℝ (Fin d))} (loss : EuclideanSpace ℝ (Fin d) → Z → ℝ)
