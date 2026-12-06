@@ -26,9 +26,11 @@ With the normalized theta function `F_τ` of Gaudron and Rémond (`Siegel.normal
 norms differ by the constant factor `|F_τ| = 2^{g/4} ‖s‖`, and `∫ ‖s‖² = 2^{-g/2}`.
 
 The logarithm is `ENNReal.log`, with values in `EReal` and `log 0 = -∞`, as in
-`Siegel.integral_log_enorm_normalizedTheta_nonpos`: the integral of a function `ℓ` with values in
-`[-∞, +∞)` is `∫ ℓ⁺ - ∫ ℓ⁻`, with `ℓ⁺ = ℓ.toENNReal` and `ℓ⁻ = (-ℓ).toENNReal`, so `-∫ ℓ` is
-`∫ ℓ⁻ - ∫ ℓ⁺`.
+`Siegel.integral_log_enorm_normalizedTheta_nonpos`. The logarithms `ℓ` integrated here,
+`log ‖s‖(τ p + q)` and `log |F_τ(τ p + q)|` on the cube, take values in `[-∞, +∞)` and are
+bounded above, so their positive parts `ℓ⁺ = ℓ.toENNReal` have finite integral. With
+`ℓ⁻ = (-ℓ).toENNReal`, the integral of such an `ℓ` is `∫ ℓ⁺ - ∫ ℓ⁻` in `EReal`, and
+`-∫ ℓ = ∫ ℓ⁻ - ∫ ℓ⁺` even when `∫ ℓ⁻ = +∞`.
 -/
 
 open Complex Matrix MeasureTheory
@@ -38,27 +40,33 @@ namespace Siegel
 
 variable {g : ℕ}
 
-/-- **Autissier's invariant of a period matrix.** Let `τ` be a symmetric complex `g × g` matrix
-whose imaginary part `Y = Im τ` is positive definite (`τ ∈ Siegel.upperHalfSpace g`), and
+/-- **Autissier's invariant of a period matrix.** For a complex `g × g` matrix `τ`, let
+`‖s‖ = Siegel.thetaNorm τ` and `C = [0, 1)^g × [0, 1)^g`, and on `C` let
+`ℓ(p, q) = ENNReal.log ‖s‖(τ p + q)` (values in `EReal`, `log 0 = -∞`), `ℓ⁺ = ℓ.toENNReal` and
+`ℓ⁻ = (-ℓ).toENNReal`. Its value is
+
+$$I(\tau) = \int_C \ell^- - \int_C \ell^+ + \frac{1}{2} \log \int_C \lVert s \rVert^2(\tau p + q)
+\, dp \, dq$$
+
+in `EReal`, with the first two integrals lower Lebesgue integrals in `[0, +∞]` and the third the
+Bochner integral of `‖s‖²(τ p + q)`, whose logarithm is `Real.log`.
+
+**Geometric interpretation.** Let `τ ∈ Siegel.upperHalfSpace g`, that is, `τ` symmetric with
+positive definite imaginary part `Y = Im τ`. Then
 `‖s‖(z) = (det Y)^{1/4} exp(-π ᵗw Y⁻¹ w) |θ_τ(z)|`, with `w = Im z` and
-`θ_τ(z) = ∑_{n ∈ ℤ^g} exp(iπ ᵗn τ n + 2iπ ᵗn z)` (`Siegel.thetaNorm`), the metric of the cube on
-the section of `O_A(Θ)` defined by `Θ = div(θ_τ)` on `A(ℂ) = ℂ^g / (ℤ^g + τ ℤ^g)`. Autissier's
-invariant is
+`θ_τ(z) = ∑_{n ∈ ℤ^g} exp(iπ ᵗn τ n + 2iπ ᵗn z)`, is the metric of the cube on the section of
+`O_A(Θ)` defined by `Θ = div(θ_τ)` on `A(ℂ) = ℂ^g / (ℤ^g + τ ℤ^g)`, and the image of the
+Lebesgue measure on `C` under `(p, q) ↦ τ p + q` is the Haar probability measure `ν₁` on `A(ℂ)`.
+The formula above is then Autissier's invariant
 
 $$I(\tau) = -\int_{A(\mathbb{C})} \log \lVert s \rVert \, d\nu_1 + \frac{1}{2} \log
 \int_{A(\mathbb{C})} \lVert s \rVert^2 \, d\nu_1,$$
 
-with `ν₁` the Haar probability measure on `A(ℂ)`, which is the image of the Lebesgue measure on
-the cube `[0, 1)^g × [0, 1)^g` under `(p, q) ↦ τ p + q`.
-
-In Lean the first integral is taken with values in `[-∞, +∞)`: with
-`ℓ(p, q) = ENNReal.log ‖s‖(τ p + q)` (values in `EReal`, `log 0 = -∞`),
-`ℓ⁺ = ℓ.toENNReal` and `ℓ⁻ = (-ℓ).toENNReal`, the term `-∫ log ‖s‖` is
-`∫ ℓ⁻ - ∫ ℓ⁺` in `EReal`, and `∫ ℓ⁺` is finite as `ℓ` is bounded above. The second integral is
-the Bochner integral of the continuous function `‖s‖²(τ p + q)`, equal to `2^{-g/2}`
-(`Siegel.integral_thetaNorm_sq_mulVec_add`). So `I(τ)` takes values in `(-∞, +∞]`, and equals
-`-∫ log |F_τ|` for the normalized theta function `F_τ` of Gaudron and Rémond
-(`Siegel.normalizedTheta`), as the two norms differ by a constant factor.
+where `-∫ log ‖s‖ = ∫ ℓ⁻ - ∫ ℓ⁺` as `ℓ` is bounded above, so that `∫ ℓ⁺` is finite. The second
+integral equals `2^{-g/2}` (`Siegel.integral_thetaNorm_sq_mulVec_add`), so `I(τ)` takes values in
+`(-∞, +∞]`. As the two norms differ by a constant factor, `I(τ) = -∫ log |F_τ|` for the
+normalized theta function `F_τ` of Gaudron and Rémond (`Siegel.normalizedTheta`): this is
+`Siegel.autissierInvariant_eq_neg_integral_log_normalizedTheta`.
 
 Source: P. Autissier, *Un lemme matriciel effectif*, read in arXiv:1104.5644v1, §3.1, p. 4 (the
 definition of `I(A; L)`) and §3.2, p. 5 (the theta section, its metric of the cube `‖s‖` and the
@@ -94,11 +102,15 @@ private lemma toENNReal_add_coe_add (x : EReal) (a : ℝ) :
     rw [neg_add] at *
     linarith
 
--- **Autissier's invariant through the normalized theta function**: for `τ ∈ 𝔖_g`,
--- `I(τ) = -∫ log |F_τ|`, written `∫ ℓ⁻ - ∫ ℓ⁺` for `ℓ = log |F_τ(τ p + q)|` on the cube
--- `[0, 1)^g × [0, 1)^g`. From `‖s‖ = 2^{-g/4} |F_τ|`, `log ‖s‖ = log |F_τ| - (g/4) log 2`, and
+-- From `‖s‖ = 2^{-g/4} |F_τ|`, `log ‖s‖ = log |F_τ| - (g/4) log 2`, and
 -- `½ log ∫ ‖s‖² = -(g/4) log 2` (Autissier, arXiv:1104.5644v1, §3.2, p. 5; Gaudron and Rémond,
 -- Comment. Math. Helv. 89 (2014), §8, p. 395, and Lemme 8.2 (1), p. 396).
+/-- **Autissier's invariant through the normalized theta function.** For
+`τ ∈ Siegel.upperHalfSpace g`, `Siegel.autissierInvariant τ` is the negated signed integral
+`-∫ log |F_τ|` over the cube `[0, 1)^g × [0, 1)^g` of the logarithm of the norm of the normalized
+theta function `F_τ = Siegel.normalizedTheta τ`, the zeros of `F_τ` included: with
+`ℓ(p, q) = ENNReal.log |F_τ(τ p + q)|` (values in `EReal`, `log 0 = -∞`), it is `∫ ℓ⁻ - ∫ ℓ⁺`
+in `EReal`, where `ℓ⁺ = ℓ.toENNReal` and `ℓ⁻ = (-ℓ).toENNReal`. -/
 public theorem autissierInvariant_eq_neg_integral_log_normalizedTheta
     {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g) :
     autissierInvariant τ =
