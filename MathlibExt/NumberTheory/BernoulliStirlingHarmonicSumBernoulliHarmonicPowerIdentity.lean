@@ -203,37 +203,30 @@ private theorem lhs_eq_sum_descFactorial (n m : ℕ) :
 /-- Successor recurrence for descending factorials. -/
 private theorem succ_descFactorial (a k : ℕ) :
     Nat.descFactorial (a + 1) (k + 1) = (a + 1) * Nat.descFactorial a k := by
-  induction k with
-  | zero =>
-    change Nat.descFactorial (a + 1) 1 = (a + 1) * Nat.descFactorial a 0
-    rw [Nat.descFactorial_one, Nat.descFactorial_zero, mul_one]
-  | succ k ih =>
-    have h1 := Nat.descFactorial_succ (a + 1) (k + 1)
-    have h3 : (a + 1) - (k + 1) = a - k := by omega
-    rw [h1, h3, ih, Nat.descFactorial_succ]
-    ring
+  exact Nat.succ_descFactorial_succ a k
+
+/-- `succ_descFactorial` in `ℚ`:
+`(a + 1).descFactorial (k + 1) = (a + 1) * a.descFactorial k`. -/
+private theorem cast_succ_descFactorial (a k : ℕ) :
+    ((Nat.descFactorial (a + 1) (k + 1) : ℕ) : ℚ) =
+      ((a : ℚ) + 1) * ((Nat.descFactorial a k : ℕ) : ℚ) := by
+  rw [succ_descFactorial]
+  push_cast
+  ring
+
+/-- `Nat.descFactorial_succ` in `ℚ`: for `k ≤ a`,
+`a.descFactorial (k + 1) = (a - k) * a.descFactorial k`. -/
+private theorem cast_descFactorial_succ (a k : ℕ) (h : k ≤ a) :
+    ((Nat.descFactorial a (k + 1) : ℕ) : ℚ) =
+      ((a : ℚ) - (k : ℚ)) * ((Nat.descFactorial a k : ℕ) : ℚ) := by
+  rw [Nat.descFactorial_succ, Nat.cast_mul, Nat.cast_sub h]
 
 /-- Successive falling factorials differ by a multiple of the lower one. -/
 private theorem succ_descFactorial_diff (a k : ℕ) :
     ((Nat.descFactorial (a + 1) (k + 1) : ℕ) : ℚ) - ((Nat.descFactorial a (k + 1) : ℕ) : ℚ) =
       ((k : ℚ) + 1) * ((Nat.descFactorial a k : ℕ) : ℚ) := by
   by_cases hka : k ≤ a
-  · have h1 : Nat.descFactorial (a + 1) (k + 1) = (a + 1) * Nat.descFactorial a k :=
-      succ_descFactorial a k
-    have h2 : Nat.descFactorial a (k + 1) = (a - k) * Nat.descFactorial a k :=
-      Nat.descFactorial_succ a k
-    have e1 : ((Nat.descFactorial (a + 1) (k + 1) : ℕ) : ℚ) =
-        ((a : ℚ) + 1) * ((Nat.descFactorial a k : ℕ) : ℚ) := by
-      rw [h1]
-      push_cast
-      ring
-    have e2 : ((Nat.descFactorial a (k + 1) : ℕ) : ℚ) =
-        ((a : ℚ) - (k : ℚ)) * ((Nat.descFactorial a k : ℕ) : ℚ) := by
-      have hcast : ((Nat.descFactorial a (k + 1) : ℕ) : ℚ) =
-          ((((a - k) * Nat.descFactorial a k : ℕ)) : ℚ) := by
-        exact_mod_cast h2
-      rw [hcast, Nat.cast_mul, Nat.cast_sub hka]
-    rw [e1, e2]
+  · rw [cast_succ_descFactorial a k, cast_descFactorial_succ a k hka]
     ring
   · have hlt : a < k := by omega
     have hz1 : Nat.descFactorial (a + 1) (k + 1) = 0 :=
@@ -295,23 +288,7 @@ private theorem sum_descFactorial_div_eq (k : ℕ) : ∀ m : ℕ,
           rw [hsum, add_div, mul_div_assoc]
         rw [sum_congr rfl hdiff, sum_add_distrib, ← mul_sum, ihm, ih m]
         rw [harmonic_succ m, harmonic_succ k]
-        have hD1 : ((Nat.descFactorial (m + 1) (k + 1) : ℕ) : ℚ) =
-            (((m + 1 : ℕ)) : ℚ) * ((Nat.descFactorial m k : ℕ) : ℚ) := by
-          have h1 : Nat.descFactorial (m + 1) (k + 1) = (m + 1) * Nat.descFactorial m k :=
-            succ_descFactorial m k
-          have hcast : ((Nat.descFactorial (m + 1) (k + 1) : ℕ) : ℚ) =
-              ((((m + 1) * Nat.descFactorial m k : ℕ)) : ℚ) := by
-            exact_mod_cast h1
-          rw [hcast, Nat.cast_mul]
-        have hD2 : ((Nat.descFactorial m (k + 1) : ℕ) : ℚ) =
-            ((m : ℚ) - (k : ℚ)) * ((Nat.descFactorial m k : ℕ) : ℚ) := by
-          have h2 : Nat.descFactorial m (k + 1) = (m - k) * Nat.descFactorial m k :=
-            Nat.descFactorial_succ m k
-          have hcast : ((Nat.descFactorial m (k + 1) : ℕ) : ℚ) =
-              ((((m - k) * Nat.descFactorial m k : ℕ)) : ℚ) := by
-            exact_mod_cast h2
-          rw [hcast, Nat.cast_mul, Nat.cast_sub hkm']
-        rw [hD1, hD2]
+        rw [cast_succ_descFactorial m k, cast_descFactorial_succ m k hkm']
         push_cast
         have hk1 : (k : ℚ) + 1 ≠ 0 := by positivity
         have hm1 : (m : ℚ) + 1 ≠ 0 := by positivity

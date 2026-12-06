@@ -28,14 +28,6 @@ $$\eta_{\mathrm{eff}}=\eta\Big(1+\frac52\,\phi\Big).$$
 
 The closure is a modelling assumption that neglects interactions between spheres; it is not derived here. For an infinite periodic cubic array, a first-order law with an interaction-error bound is stated in [First-order effective viscosity of a cubic array of spheres](first-order-effective-viscosity-of-a-cubic-array-of-spheres.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The disturbance solution is explicit: with $r=|x|$,
