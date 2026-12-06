@@ -166296,6 +166296,7 @@
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore_spec": "732be4b8b29b2135",
 "WantedExt.Biology.IndependentGammaRatesWanted.independent_gamma_rates_laws": "81e4f849c4d88ff4",
 "WantedExt.Biology.InvariantSubspaceCoarseGrainingWanted.invariantSubspaceCoarseGraining": "b4a41a3059af54e4",
+"WantedExt.Biology.InvasionGraphWanted.invasion_graph": "044aaa70c4f6d077",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.IsMaxLikelihood": "f22a99deb08f158e",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.IsPhylogeny": "fa5dbb55ebf711c8",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.ReconMethod": "590aba952e2e7e93",
