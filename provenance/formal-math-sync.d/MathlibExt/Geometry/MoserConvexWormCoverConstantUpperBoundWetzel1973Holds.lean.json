@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/MoserConvexWormCoverConstantUpperBoundWetzel1973Holds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "008224e0b8d7b1f3bdcee7c35f71e49f5d8e585967bcb812c47406a70cf92893", "rationale": "Moved `upperBoundWetzel1973` from WantedExt/Geometry/MoserConvexWormCoverConstantWanted.lean when `upperBoundWetzel1973_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
