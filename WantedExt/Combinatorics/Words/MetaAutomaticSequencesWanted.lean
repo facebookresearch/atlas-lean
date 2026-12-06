@@ -29,6 +29,7 @@ public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDFAO
 public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
 public import MathlibExt.Combinatorics.Words.MetaAutomaticOneDFAO
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityFormula
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticComplexityIsTheta
 
 namespace MetaMathlibExt
 
@@ -150,20 +151,6 @@ public theorem_wanted thueMorseQuarto_complexity_two_pow (k : ℕ) (hk : 4 ≤ k
         wordFactorComplexity thueMorse (2 ^ k) + 2 ^ (k - 2) ∧
       (InfiniteWord.factorSet thueMorseQuarto (2 ^ k) \
         InfiniteWord.factorSet thueMorse (2 ^ k)).ncard = 2 ^ (k - 2)
-
-/-- **The meta-automatic sequences have linear factor complexity.** Let $p_{\mathcal{M}_1}$ and
-$p_{\mathcal{M}_2}$ be the factor complexities of the meta-automatic sequences $\mathcal{M}_1$
-and $\mathcal{M}_2$. Then $p_{\mathcal{M}_1}(n) = \Theta(n)$ and $p_{\mathcal{M}_2}(n) = \Theta(n)$
-as $n \to \infty$: for each $i \in \{1, 2\}$ there are real constants $c, C > 0$ with
-$c n \le p_{\mathcal{M}_i}(n) \le C n$ for all sufficiently large $n$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 34 (`jis-2026-26.4.1-prop-34`). -/
-public theorem_wanted metaAutomatic_complexity_isTheta :
-    (fun n : ℕ => (wordFactorComplexity metaAutomaticOne n : ℝ)) =Θ[atTop]
-        (fun n : ℕ => (n : ℝ)) ∧
-      (fun n : ℕ => (wordFactorComplexity metaAutomaticTwo n : ℝ)) =Θ[atTop]
-        (fun n : ℕ => (n : ℝ))
 
 /-- **Factor complexity of $\mathcal{M}_2$ at powers of two.** Let $p(n)$ be the factor
 complexity of the meta-automatic sequence $\mathcal{M}_2$, and let $k \ge 3$. If $3 \mid k$, then

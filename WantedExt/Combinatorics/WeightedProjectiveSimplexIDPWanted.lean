@@ -26,6 +26,7 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPEighthThreeSupportedFamilyIsNotIdp
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -34,7 +35,9 @@ Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan L
 Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
 simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
 `two_supported_idp_reflexive_iff_necessary` is proved in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`.
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`, and
+`idp_reflexive_floor_characterization` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization`.
 IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
 the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
@@ -150,38 +153,6 @@ public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
       (negativeWeightVertex p)) ∧
     IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
       (negativeWeightVertex p))
-
-/-- **Floor criterion for IDP of reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$ be
-positive integers such that the weighted simplex
-$\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
-reflexive, and for each $j$ write $S_j = \sum_{i \ne j} q_i$. Then $\Delta_{(1,q)}$ has the
-integer decomposition property if and only if the following holds for every $j$: for every
-integer $b$ with $1 \le b < q_j$ and
-
-$$b \lfloor (1 + S_j) / q_j \rfloor - \sum_{i \ne j} \lfloor b q_i / q_j \rfloor \ge 2$$
-
-there is an integer $c$ with $1 \le c < b$ such that
-$\lfloor b q_i / q_j \rfloor - \lfloor c q_i / q_j \rfloor = \lfloor (b - c) q_i / q_j \rfloor$
-for every $i \ne j$ and
-
-$$c \lfloor (1 + S_j) / q_j \rfloor - \sum_{i \ne j} \lfloor c q_i / q_j \rfloor = 1.$$
-
-All differences are taken in the natural numbers, truncated at $0$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 4. -/
-public theorem_wanted idp_reflexive_floor_characterization {n : ℕ} (q : Fin n → ℕ)
-    (hq : ∀ i, 1 ≤ q i) (href : IsReflexive (weightedSimplex q)) :
-    HasIDP (weightedSimplex q) ↔
-      ∀ j, ∀ b : ℕ, 1 ≤ b → b < q j →
-        2 ≤ b * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
-          ∑ i ∈ Finset.univ.erase j, b * q i / q j →
-        ∃ c : ℕ, 1 ≤ c ∧ c < b ∧
-          (∀ i ∈ Finset.univ.erase j,
-            b * q i / q j - c * q i / q j = (b - c) * q i / q j) ∧
-          c * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
-            ∑ i ∈ Finset.univ.erase j, c * q i / q j = 1
 
 /-- **The $h^*$-polynomial of a weighted projective space simplex.** Let $q = (q_1, \dots, q_n)$
 be a list of positive integers, let $\Delta_{(1,q)} \subset \mathbb{R}^n$ be the weighted
