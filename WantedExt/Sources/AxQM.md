@@ -10,9 +10,9 @@ fork and its own quantum-mechanics library (`QSystem`, `State`, `Evolution`, abo
 declarations).
 
 Statements that need no AxQM definitions, and are neither proved elsewhere in this repository's
-imports nor provable in a few lines from Mathlib, are ported: 12 of them. The four of Chapter 4 are
-now proved in `MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean`; the other eight are
-wanted, grouped by Nielsen and Chuang chapter in `WantedExt/QuantumInformation/NielsenChuang/`.
+imports nor provable in a few lines from Mathlib, are ported: 12 of them. Those proved since are in
+`MathlibExt` or `CSLibExt`, and the others are wanted, grouped by Nielsen and Chuang chapter in
+`WantedExt/QuantumInformation/NielsenChuang/`; the table below gives each one's current file.
 Another 2 are restated on
 `MathlibExt` definitions or on Mathlib matrices, each after a duplicate screen, a triviality
 check and a faithfulness check against its AxQM statement; they are listed under
@@ -95,7 +95,7 @@ remain with its rights holders, and nothing granted above extends to them.
 | tendsto_pow_exp_smul_mul_exp_smul | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Theorem 4.3; AxQM `NormedSpace.tendsto_pow_exp_smul_mul_exp_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/LieTrotter.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | sum_pi_subgroup_zmod_eq_natCard_iff | MathlibExt/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean | Nielsen and Chuang, Exercise 5.26; AxQM `AddChar.sum_pi_subgroup_zmod_eq_natCard_iff` (`AxQM/ToMathlib/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted`; the source's `DecidablePred` instance on `AddSubgroup.pi` is declared file-locally |
 | not_forall_exists_convs_eq_of_abs_sub_le | MathlibExt/NumberTheory/DiophantineApproximation/LegendreSharp.lean | Nielsen and Chuang, Theorem 5.1; AxQM `Real.not_forall_exists_convs_eq_of_abs_sub_le` (`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
-| orderFinding_good_units_card_ge | WantedExt/QuantumInformation/NielsenChuang/Chapter5Wanted.lean | Nielsen and Chuang, Theorem 5.3; AxQM `ZMod.orderFinding_good_units_card_ge` (`AxQM/ToMathlib/RingTheory/ZMod/OrderFinding.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
+| orderFinding_good_units_card_ge | CSLibExt/Algorithms/Quantum/Shor/OrderFindingGoodUnits.lean | Nielsen and Chuang, Theorem 5.3; AxQM `ZMod.orderFinding_good_units_card_ge` (`AxQM/ToMathlib/RingTheory/ZMod/OrderFinding.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved from `Cslib.Shor.card_units_good_for_factoring_ge`; first ported as a `theorem_wanted`, whose full name it keeps |
 | exists_linear_isCycle_perm_transvecCount | WantedExt/QuantumInformation/NielsenChuang/Chapter7Wanted.lean | Nielsen and Chuang, Problem 7.1; AxQM `GaloisField.exists_linear_isCycle_perm_transvecCount` (`AxQM/ToMathlib/FieldTheory/Finite/GeneratorMulPermutation.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; opens `Matrix.TransvectionStruct` as the source does |
 | exists_conjStarAlgEquiv_oneDesign | MathlibExt/Analysis/InnerProductSpace/DepolarizingTwirl.lean | Nielsen and Chuang, Exercise 11.19; AxQM `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign` (`AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | generalized_klein_inequality | WantedExt/QuantumInformation/NielsenChuang/Chapter11Wanted.lean | Nielsen and Chuang, Problem 11.1; AxQM `generalized_klein_inequality` (`AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
