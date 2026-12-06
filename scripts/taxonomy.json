@@ -2297,6 +2297,7 @@
   "WantedExt/TheoryOfComputation/ConcurrentLimitAverageWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "WantedExt/TheoryOfComputation/ConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "The Finite-Domain CSP Dichotomy"},
   "WantedExt/TheoryOfComputation/CooperTheoremWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Presburger arithmetic and real addition"},
+  "WantedExt/TheoryOfComputation/CoppersmithWinogradWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Laser Method and Tensor Barriers"},
   "WantedExt/TheoryOfComputation/ConcurrentTerminalRewardGamesWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "WantedExt/TheoryOfComputation/ContextFreeHypergrammarWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Context-free hypergrammars"},
   "WantedExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of counter machines"},

@@ -8,7 +8,9 @@ $$
 
 Partitioning each index set as $\{0\} \cup \{1, \dots, q\} \cup \{q+1\}$ (blocks $0, 1, 2$), $\mathrm{CW}_q$ is a sum of six **constituent** subtensors indexed by block triples $(I, J, K)$ with $I + J + K = 2$, each isomorphic to a matrix multiplication tensor: $\langle 1, 1, q \rangle$ (three rotations) and $\langle 1, 1, 1 \rangle$ (three rotations).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Matrix multiplication tensor](../matrix-multiplication-exponent/matrix-multiplication-tensor.md)
 - [Tensor rank](../matrix-multiplication-exponent/tensor-rank.md)

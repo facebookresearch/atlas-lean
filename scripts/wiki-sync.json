@@ -32997,6 +32997,7 @@
 "Cslib.CookLevin.undelimit_eq_some_iff": "5c276549af1db34d",
 "Cslib.CookLevin.varsOf": "d566b3e0b1ffb945",
 "Cslib.CookLevin.varsOf_length": "6fee3a7877a4ee54",
+"Cslib.CoppersmithWinogradWanted.coppersmithWinogradTensor": "3699f85cd867cc5b",
 "Cslib.CounterMachineEquivalenceWanted.counter_decidable_iff_computablePred": "34ebdc4515c79457",
 "Cslib.CounterNetsWanted.CounterNet": "6cdadcac44b23ea4",
 "Cslib.CounterNetsWanted.CounterNet.IsAccepting": "4b26f42a6d8b1d42",
