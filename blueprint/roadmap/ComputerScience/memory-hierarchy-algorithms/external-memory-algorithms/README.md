@@ -13,3 +13,4 @@
 - [Legal](legal.md)
 - [Execute legal](execute-legal.md)
 - [I/O complexity of sorting indivisible records on one disk](sorting-io-bounds.md)
+- [Blocked external-memory matrix multiplication](external-memory-matrix-multiplication.md)
