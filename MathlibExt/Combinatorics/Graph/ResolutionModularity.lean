@@ -20,6 +20,13 @@ A labeling determines the partition into its nonempty fibers. We sum over ordere
 a diagonal entry occurs once in its vertex's degree, and a symmetric off-diagonal entry
 occurs twice in the total mass. The resolution multiplies the degree-product null term,
 not the observed weight. Neither an optimizer nor a preferred partition scale is assumed.
+
+Source form: with adjacency `A`, degrees `k` and `2m = ∑ᵢⱼ Aᵢⱼ` (here `M`), the resolution
+modularity of Reichardt and Bornholdt is `Q = (1/2m) ∑ᵢⱼ (Aᵢⱼ − γ kᵢ kⱼ / 2m) δ(cᵢ, cⱼ)`, and
+`γ = 1` gives the modularity of Newman and Girvan (J. Reichardt and S. Bornholdt, Phys. Rev. E 74
+(2006) 016110; M. E. J. Newman and M. Girvan, Phys. Rev. E 69 (2004) 026113). Luecken and Theis
+(Mol. Syst. Biol. 15 (2019) e8746, Clustering) apply it to single-cell neighbourhood graphs.
+The weighted block-sum and merge identities here are consequences proved in this module.
 -/
 
 @[expose] public section
@@ -28,8 +35,9 @@ namespace ResolutionModularity
 
 open Finset
 
-/-- Finite undirected rational weights. Positive total mass excludes the all-zero graph
-from the domain of the normalized score; individual vertices can still have degree zero. -/
+/-- A finite undirected network: nonnegative rational weights `w i j = w j i ≥ 0`, diagonal
+weights allowed, with positive total mass `∑ᵢ ∑ⱼ w i j > 0` over all ordered pairs. Individual
+vertices can still have degree zero. -/
 structure Network (V : Type*) [Fintype V] where
   weight : V → V → ℚ
   symmetric : ∀ i j, weight i j = weight j i
@@ -56,11 +64,20 @@ def volume (G : Network V) (s : Finset V) : ℚ := ∑ i ∈ s, G.degree i
 /-- Ordered weight from `s` to `t`. For disjoint sets this counts just one direction. -/
 def between (G : Network V) (s t : Finset V) : ℚ := ∑ i ∈ s, ∑ j ∈ t, G.weight i j
 
-/-- Observed pair weight minus the resolution-scaled degree-product null weight. -/
+/-- The excess weight of an ordered pair at resolution `γ > 0`: `eᵢⱼ = wᵢⱼ − γ dᵢ dⱼ / M`, where
+`dᵢ` is the row sum of `i` and `M = ∑ᵢ dᵢ`. -/
 def excess (G : Network V) (γ : {q : ℚ // 0 < q}) (i j : V) : ℚ :=
   G.weight i j - γ.val / G.mass * G.degree i * G.degree j
 
-/-- Normalized sum of the excess weights of equally labeled ordered pairs. -/
+/-- **Resolution modularity.** For a labeling `c`, `Q = (∑ eᵢⱼ) / M`, the sum over the ordered
+pairs `(i, j)` with `cᵢ = cⱼ` of the excess weights `eᵢⱼ = wᵢⱼ − γ dᵢ dⱼ / M`, where `dᵢ` is the
+row sum of `i` and `M = ∑ᵢ dᵢ > 0`.
+
+Source form: with adjacency `A`, degrees `k` and `2m = ∑ᵢⱼ Aᵢⱼ` (here `M`), the resolution
+modularity of Reichardt and Bornholdt is `Q = (1/2m) ∑ᵢⱼ (Aᵢⱼ − γ kᵢ kⱼ / 2m) δ(cᵢ, cⱼ)`, and
+`γ = 1` gives the modularity of Newman and Girvan (J. Reichardt and S. Bornholdt, Phys. Rev. E 74
+(2006) 016110; M. E. J. Newman and M. Girvan, Phys. Rev. E 69 (2004) 026113). Luecken and Theis
+(Mol. Syst. Biol. 15 (2019) e8746, Clustering) apply it to single-cell neighbourhood graphs. -/
 def score [DecidableEq L] (G : Network V) (γ : {q : ℚ // 0 < q}) (c : V → L) : ℚ :=
   (∑ i, ∑ j, if c i = c j then G.excess γ i j else 0) / G.mass
 
@@ -93,8 +110,10 @@ private theorem sum_fibers [Fintype L] [DecidableEq L] (c : V → L) (f : V → 
   rw [sum_comm]
   exact sum_congr rfl fun j _ => sum_common_label (c i) (c j) (f i j)
 
-/-- Block expression for modularity: normalized internal weight minus resolution times
-squared normalized volume. An unused label contributes zero to both terms. -/
+/-- **Block expression for resolution modularity.** Summed over all labels `a` of a finite
+label type, `Q = ∑ₐ (W(Aₐ, Aₐ) / M − γ (vol(Aₐ) / M)²)`, where `Aₐ` is the fiber of `a`, `W` is
+the ordered weight between two vertex sets and `vol` is the sum of degrees. This identity is a
+consequence proved here, not a statement of the cited sources. -/
 theorem score_eq_sum_blocks [Fintype L] [DecidableEq L] (G : Network V)
     (γ : {q : ℚ // 0 < q}) (c : V → L) :
     G.score γ c = ∑ a : L, (G.between (fiber c a) (fiber c a) / G.mass -
@@ -117,7 +136,7 @@ theorem score_const [DecidableEq L] (G : Network V) (γ : {q : ℚ // 0 < q}) (a
       congrArg (fun z : ℚ => z / G.mass) (rectangle_excess G γ univ univ)
     _ = 1 - γ.val := by field_simp [hD]
 
-/-- The singleton partition retains the diagonal weights, not just the null penalty. -/
+/-- The singleton partition has score `Q = (∑ᵢ (wᵢᵢ − γ dᵢ² / M)) / M`. -/
 theorem score_singletons [DecidableEq V] (G : Network V) (γ : {q : ℚ // 0 < q}) :
     G.score γ id = (∑ i, (G.weight i i - γ.val / G.mass * G.degree i * G.degree i)) /
       G.mass := by
@@ -153,8 +172,9 @@ private theorem merge_mask [DecidableEq L] {a b : L} (hab : a ≠ b) (x y : L) (
         (if x = b ∧ y = a then z else 0) := by
   by_cases hx : x = b <;> by_cases hy : y = b <;> simp_all [eq_comm]
 
-/-- Relabeling `b` as `a` adds exactly the two cross rectangles. The `between` term
-counts one orientation; symmetry supplies the factor of two. No other block changes. -/
+/-- **Merge gain.** For distinct labels `a` and `b`, with fibers `A` and `B` and total ordered
+weight `M`, relabeling `b` as `a` changes the score by `2/M · (W(A, B) − γ vol(A) vol(B) / M)`.
+This identity is a consequence proved here, not a statement of the cited sources. -/
 theorem score_merge_sub [DecidableEq L] (G : Network V) (γ : {q : ℚ // 0 < q})
     (c : V → L) (a b : L) (hab : a ≠ b) :
     G.score γ (fun i => if c i = b then a else c i) - G.score γ c =
@@ -175,8 +195,8 @@ theorem between_eq_zero_of_volume_eq_zero (G : Network V) (s t : Finset V)
   exact sum_le_sum fun i _ => sum_le_sum_of_subset_of_nonneg (subset_univ t)
     (fun j _ _ => G.nonneg i j)
 
-/-- Merging into an empty label or a block consisting only of isolates leaves the score
-unchanged. This does not assign a score to a graph of zero total mass. -/
+/-- For distinct labels `a` and `b`, moving `b` to `a` preserves the score if the `a`-fiber has
+volume zero. -/
 theorem score_merge_zero_volume [DecidableEq L] (G : Network V) (γ : {q : ℚ // 0 < q})
     (c : V → L) (a b : L) (hab : a ≠ b) (ha : G.volume (fiber c a) = 0) :
     G.score γ (fun i => if c i = b then a else c i) = G.score γ c := by
