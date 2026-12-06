@@ -18,6 +18,10 @@ Genericity refers only to the dense sets that are elements of $M$.
 - [Compatible conditions](../proper-forcing-and-the-proper-forcing-axiom/is-compatible.md)
 - [Transitive set](../../axiomatic-set-theory/transitive-sets-and-von-neumann-ordinals/transitive-set.md)
 
+## Proof depends on
+
+None for the definition.
+
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,
