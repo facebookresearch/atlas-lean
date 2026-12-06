@@ -35,5 +35,5 @@ for all $\gamma \ge \frac{3}{2}$ in every dimension $d \ge 1$ (Laptev–Weidl 20
 
 ## Sources
 
-- E. H. Lieb and W. Thirring, "Inequalities for the moments of the eigenvalues of the Schrödinger Hamiltonian and their relation to Sobolev inequalities", in *Studies in Mathematical Physics: Essays in Honor of Valentine Bargmann*, Princeton University Press, 1976, pp. 269–303. https://doi.org/10.1515/9781400868940-014, Theorem 1 and §§2–4 (eigenvalue moment inequalities and duality with the kinetic-energy bound).
+- E. H. Lieb and W. Thirring, "Inequalities for the moments of the eigenvalues of the Schrödinger Hamiltonian and their relation to Sobolev inequalities", in *Studies in Mathematical Physics: Essays in Honor of Valentine Bargmann*, Princeton University Press, 1976, pp. 269–303. https://doi.org/10.1515/9781400868940-014.
 - R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.6 (the Lieb–Thirring inequality).

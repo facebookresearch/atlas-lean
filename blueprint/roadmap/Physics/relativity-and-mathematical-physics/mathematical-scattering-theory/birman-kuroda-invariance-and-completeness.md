@@ -33,6 +33,6 @@ More generally, the same conclusions hold if $(H - z I)^{-m} - (H_0 - z I)^{-m} 
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2), Chapter XI, §XI.3, Theorems XI.9, XI.10, and XI.11 (Kuroda–Birman theorem and Birman's invariance principle).
-- T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter X, §4.6, Theorem 4.12 (resolvent trace-class criterion and invariance principle).
-- D. R. Yafaev, *Mathematical Scattering Theory: General Theory*, Translations of Mathematical Monographs 105, AMS, 1992. https://doi.org/10.1090/mmono/105, Chapter 6, §§6.2–6.5 (Birman–Kuroda theorem and invariance principle).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2).
+- T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter X, §4.4 (wave operators for functions of operators) and §4.5 (strengthening of the existence theorems).
+- D. R. Yafaev, *Mathematical Scattering Theory: General Theory*, Translations of Mathematical Monographs 105, AMS, 1992. https://doi.org/10.1090/mmono/105.

@@ -38,5 +38,5 @@ In particular, if $A \le B$ in the form sense ($Q(B) \subseteq Q(A)$ and $q_A(\p
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9), Chapter XIII, §XIII.1, Theorems XIII.1 and XIII.2 (min–max principle for semibounded self-adjoint operators).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9).
 - G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 4, §4.4, Theorem 4.12 (max–min) and Theorem 4.14 (min–max).

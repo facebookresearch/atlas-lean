@@ -21,7 +21,7 @@ $$
 ## Depends on
 
 - [Agmon energy metric and geodesic distance](agmon-energy-metric-and-distance.md)
-- [Persson's theorem for the bottom of the essential spectrum](persson-essential-spectrum-formula.md)
+- [Weyl criterion for unbounded self-adjoint operators](weyl-criterion-for-unbounded-self-adjoint-operators.md)
 
 ## Proof depends on
 
@@ -30,5 +30,5 @@ $$
 
 ## Sources
 
-- S. Agmon, *Lectures on Exponential Decay of Solutions of Second-Order Elliptic Equations: Bounds on Eigenfunctions of N-Body Schrödinger Operators*, Mathematical Notes 29, Princeton University Press, 1982. https://doi.org/10.1515/9781400853076, Chapter 4, Theorem 4.1, and Chapter 5, Theorem 5.1 (exponential $L^2$ and pointwise decay of Schrödinger eigenfunctions).
-- P. D. Hislop and I. M. Sigal, *Introduction to Spectral Theory: With Applications to Schrödinger Operators*, Applied Mathematical Sciences 113, Springer, 1996. https://doi.org/10.1007/978-1-4612-0741-2, Chapter 3, §3.1, Theorem 3.4 (Agmon exponential decay estimate for bound states below the essential spectrum).
+- S. Agmon, *Lectures on Exponential Decay of Solutions of Second-Order Elliptic Equations: Bounds on Eigenfunctions of N-Body Schrödinger Operators*, Mathematical Notes 29, Princeton University Press, 1982. https://doi.org/10.1515/9781400853076.
+- P. D. Hislop and I. M. Sigal, *Introduction to Spectral Theory: With Applications to Schrödinger Operators*, Applied Mathematical Sciences 113, Springer, 1996. https://doi.org/10.1007/978-1-4612-0741-2, Chapter 3, Theorem 3.4, stated in §3.3 and proved in §3.4.

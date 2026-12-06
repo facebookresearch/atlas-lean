@@ -23,8 +23,9 @@ The bound is the critical $\gamma = 0$ endpoint of the Lieb–Thirring family an
 
 ## Sources
 
-- M. Cwikel, "Weak type estimates for singular values and the number of bound states of Schrödinger operators", *Annals of Mathematics* 106 (1977), 93–100. https://doi.org/10.2307/1971160, Theorem 1 (weak-type $L^p$ singular-value bound and proof of the CLR inequality).
-- E. H. Lieb, "Bounds on the eigenvalues of the Laplace and Schroedinger operators", *Bulletin of the American Mathematical Society* 82 (1976), 751–753. https://doi.org/10.1090/S0002-9904-1976-14149-3, Theorem 1 (announcement of the CLR bound and explicit three-dimensional constant).
-- E. H. Lieb, "The number of bound states of one-body Schroedinger operators and the Weyl problem", *Proceedings of Symposia in Pure Mathematics* 36 (1980), 241–252. https://doi.org/10.1090/pspum/036/573436, Theorem 1 (full path-integral proof of the CLR bound).
+- M. Cwikel, "Weak type estimates for singular values and the number of bound states of Schrödinger operators", *Annals of Mathematics* 106 (1977), 93–100. https://doi.org/10.2307/1971160.
+- E. H. Lieb, "Bounds on the eigenvalues of the Laplace and Schroedinger operators", *Bulletin of the American Mathematical Society* 82 (1976), 751–753. https://doi.org/10.1090/S0002-9904-1976-14149-3.
+- E. H. Lieb, "The number of bound states of one-body Schroedinger operators and the Weyl problem", *Proceedings of Symposia in Pure Mathematics* 36 (1980), 241–252. https://doi.org/10.1090/pspum/036/573436.
 - R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.5 (the Cwikel–Lieb–Rozenblum inequality).
-- G. V. Rozenblum, "Distribution of the discrete spectrum of singular differential operators", *Doklady Akademii Nauk SSSR* 202 (1972), 1012–1015; English translation in *Soviet Mathematics Doklady* 13 (1972), 245–249 (the first proof of the bound).
+- G. V. Rozenblum, "Distribution of the discrete spectrum of singular differential operators", *Doklady Akademii Nauk SSSR* 202 (1972), 1012–1015; English translation in *Soviet Mathematics Doklady* 13 (1972), 245–249 (the announcement).
+- G. V. Rozenblum, "Distribution of the discrete spectrum of singular differential operators", *Izvestiya Vysshikh Uchebnykh Zavedenii. Matematika* 1976, no. 1, 75–86 (the detailed paper).

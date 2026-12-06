@@ -33,5 +33,5 @@ and Cauchy completeness on $\mathcal{D}$, then extends by uniform boundedness $\
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2), Chapter XI, §XI.3, Theorem XI.4 and §XI.4 (Cook's method and short-range Schrödinger scattering).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2).
 - G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 12, §12.1, Lemma 12.3 (Cook's criterion) and Theorem 12.4 ($V \in L^2(\mathbb{R}^3)$).

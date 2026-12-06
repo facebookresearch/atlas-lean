@@ -42,6 +42,6 @@ Break this frontier umbrella node into: (1) Kato smoothness ($H$-smoothness) of 
 
 ## Sources
 
-- I. M. Sigal and A. Soffer, "The N-particle scattering problem: asymptotic completeness for short-range systems", *Annals of Mathematics* 126 (1987), 35–108. https://doi.org/10.2307/1971345, Theorem 1.1 ($N$-body short-range asymptotic completeness via Mourre and propagation estimates).
-- J. Dereziński and C. Gérard, *Scattering Theory of Classical and Quantum N-Particle Systems*, Texts and Monographs in Physics, Springer, 1997. https://doi.org/10.1007/978-3-662-03403-3, Chapter 4, §4.6 (two-body completeness) and Chapter 6, Theorem 6.6.1 ($N$-body short-range asymptotic completeness).
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2), Chapter XI, §XI.6, Theorem XI.30 (Agmon–Kato–Kuroda two-body short-range completeness).
+- I. M. Sigal and A. Soffer, "The N-particle scattering problem: asymptotic completeness for short-range systems", *Annals of Mathematics* 126 (1987), 35–108. https://doi.org/10.2307/1971345.
+- J. Dereziński and C. Gérard, *Scattering Theory of Classical and Quantum N-Particle Systems*, Texts and Monographs in Physics, Springer, 1997. https://doi.org/10.1007/978-3-662-03403-3, Chapter 4, §4.6 (two-body completeness) and Chapter 6, §6.7, p. 306 (asymptotic completeness of short-range systems).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2).

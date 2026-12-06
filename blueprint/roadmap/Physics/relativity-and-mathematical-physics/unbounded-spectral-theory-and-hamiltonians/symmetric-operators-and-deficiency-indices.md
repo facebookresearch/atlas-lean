@@ -31,5 +31,5 @@ For every $z \in \mathbb{C} \setminus \mathbb{R}$, $\|(T - z I)\phi\| \ge |\oper
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5), Chapter X, §X.1, pp. 136–138 (deficiency subspaces and constancy on upper and lower half-planes).
-- K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1, Chapter 3, §3.1, Definition 3.1 and Proposition 3.7 (symmetric operators and deficiency indices).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5).
+- K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1, Chapter 3, §3.1.

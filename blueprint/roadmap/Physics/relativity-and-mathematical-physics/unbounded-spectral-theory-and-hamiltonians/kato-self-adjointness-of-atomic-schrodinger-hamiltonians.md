@@ -39,5 +39,6 @@ and the cutoff decomposition $|x|^{-1} = |x|^{-1}\mathbf{1}_{|x|\le R} + |x|^{-1
 
 ## Sources
 
-- T. Kato, "Fundamental properties of Hamiltonian operators of Schrödinger type", *Transactions of the American Mathematical Society* 70 (1951), 195–211. https://doi.org/10.1090/S0002-9947-1951-0041010-X, Theorems 1–3 (essential self-adjointness of atomic and molecular Schrödinger Hamiltonians).
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5), Chapter X, §X.2, Theorems X.15 and X.16 (Kato's theorem for $L^2 + L^\infty$ and $N$-body Coulomb potentials).
+- T. Kato, "Fundamental properties of Hamiltonian operators of Schrödinger type", *Transactions of the American Mathematical Society* 70 (1951), 195–211. https://doi.org/10.1090/S0002-9947-1951-0041010-X.
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5).
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 11, §11.1, Theorem 11.1 (Kato).

@@ -40,5 +40,5 @@ Therefore $\ker(P^* - i I) = \operatorname{span}\{e^{-x}\}$ has dimension $n_+(P
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5), Chapter X, §X.1, Example 1, pp. 141–143 (symmetric differentiation operator on $(0, \infty)$ with deficiency indices $(1, 0)$).
-- K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1, Chapter 3, §3.1, and Chapter 13, §13.1 (momentum operator $-i\frac{d}{dx}$ on the half-line with indices $(1, 0)$).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5).
+- K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1.

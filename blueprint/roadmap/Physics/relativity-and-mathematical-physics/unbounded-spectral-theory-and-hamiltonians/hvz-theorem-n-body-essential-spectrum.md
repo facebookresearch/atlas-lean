@@ -15,12 +15,12 @@ $$
 ## Depends on
 
 - [Weyl's essential spectrum theorem for unbounded self-adjoint operators](weyl-essential-spectrum-invariance-unbounded.md)
-- [Kato's theorem on self-adjointness of atomic Schrödinger Hamiltonians](kato-self-adjointness-of-atomic-schrodinger-hamiltonians.md)
 
 ## Proof depends on
 
 - [Weyl's essential spectrum theorem for unbounded self-adjoint operators](weyl-essential-spectrum-invariance-unbounded.md)
 - [Persson's theorem for the bottom of the essential spectrum](persson-essential-spectrum-formula.md)
+- [Kato's theorem on self-adjointness of atomic Schrödinger Hamiltonians](kato-self-adjointness-of-atomic-schrodinger-hamiltonians.md)
 
 ## Expansion
 
@@ -28,4 +28,5 @@ Break this node into: (1) center-of-mass and cluster-coordinate orthogonal decom
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9), Chapter XIII, §XIII.5, Theorem XIII.17 (HVZ theorem for $N$-body Schrödinger operators).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9).
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 11, §11.2, Theorem 11.2 (HVZ), for atoms, with the Hamiltonian (11.6).

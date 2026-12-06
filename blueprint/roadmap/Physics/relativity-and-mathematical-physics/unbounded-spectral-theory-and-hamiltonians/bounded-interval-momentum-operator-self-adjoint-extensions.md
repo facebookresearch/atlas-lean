@@ -43,5 +43,6 @@ With normalized deficiency vectors $e_+(x) = c_L e^{-x}$ and $e_-(x) = c_L e^{x-
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5), Chapter X, §X.1, Example 1, pp. 141–143 (self-adjoint extensions of $-i\frac{d}{dx}$ on a bounded interval with indices $(1, 1)$).
-- K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1, Chapter 13, §13.1 (von Neumann classification of boundary conditions $\psi(L) = e^{i\theta}\psi(0)$ on a bounded interval).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5).
+- K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1.
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 2, §2.6, the example (2.109)–(2.113), for the interval $(0, 2\pi)$.

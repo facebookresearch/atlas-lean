@@ -32,5 +32,5 @@ Unlike the nonrelativistic Schrödinger Hamiltonian, $H_0$ is unbounded both abo
 
 ## Sources
 
-- B. Thaller, *The Dirac Equation*, Texts and Monographs in Physics, Springer, 1992. https://doi.org/10.1007/978-3-662-02753-0, Chapter 1, Theorem 1.1, and Chapter 4, §4.3.1, Theorem 4.4 (self-adjointness of free and Coulomb Dirac operators).
-- T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter V, §5.4, Theorem 5.10 (Hardy inequality and Kato–Rellich for the Coulomb Dirac operator).
+- B. Thaller, *The Dirac Equation*, Texts and Monographs in Physics, Springer, 1992. https://doi.org/10.1007/978-3-662-02753-0.
+- T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter V, §5.4.

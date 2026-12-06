@@ -25,5 +25,5 @@ If $K = 0$, the estimate is called a **strict Mourre estimate** on $I$. For the 
 ## Sources
 
 - E. Mourre, "Absence of singular continuous spectrum for certain self-adjoint operators", *Communications in Mathematical Physics* 78 (1981), 391–408. https://doi.org/10.1007/BF01942331, the definition of a conjugate operator in the opening section, conditions (a)–(e), of which (e) is the positive commutator estimate.
-- H. L. Cycon, R. G. Froese, W. Kirsch and B. Simon, *Schrödinger Operators with Application to Quantum Mechanics and Global Geometry*, corrected 2nd printing (orig. 1987), Springer, 2008. https://doi.org/10.1007/978-3-540-77522-5, Chapter 4, §4.2 (Mourre's conjugate operator formalism and dilation generator).
+- H. L. Cycon, R. G. Froese, W. Kirsch and B. Simon, *Schrödinger Operators with Application to Quantum Mechanics and Global Geometry*, corrected 2nd printing (orig. 1987), Springer, 2008. https://doi.org/10.1007/978-3-540-77522-5, Chapter 4, §4.1 (Putnam's theorem and the Mourre estimate).
 - W. O. Amrein, A. Boutet de Monvel and V. Georgescu, *C0-Groups, Commutator Methods and Spectral Theory of N-Body Hamiltonians*, Progress in Mathematics 135, Birkhäuser, 1996. https://doi.org/10.1007/978-3-0348-7762-6, Chapter 6, §6.2 and Chapter 7, §7.2 ($C^k(A)$ regularity classes and the Mourre estimate).

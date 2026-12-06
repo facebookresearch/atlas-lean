@@ -29,4 +29,4 @@ Moreover, $E \mapsto K_E$ is norm-continuous and nonincreasing in the operator o
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9), Chapter XIII, §XIII.3, pp. 98–100 (Birman–Schwinger kernel and bound-state counting).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9).

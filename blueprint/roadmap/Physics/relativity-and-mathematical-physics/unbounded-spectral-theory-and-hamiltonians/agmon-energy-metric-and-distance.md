@@ -16,7 +16,7 @@ Because $W$ is continuous and hence locally bounded, the distance-to-origin func
 
 ## Depends on
 
-- [Persson's theorem for the bottom of the essential spectrum](persson-essential-spectrum-formula.md)
+- [Weyl criterion for unbounded self-adjoint operators](weyl-criterion-for-unbounded-self-adjoint-operators.md)
 
 ## Proof depends on
 
@@ -24,5 +24,5 @@ None.
 
 ## Sources
 
-- S. Agmon, *Lectures on Exponential Decay of Solutions of Second-Order Elliptic Equations: Bounds on Eigenfunctions of N-Body Schrödinger Operators*, Mathematical Notes 29, Princeton University Press, 1982. https://doi.org/10.1515/9781400853076, Chapters 1–2, Theorem 1.5 (Agmon metric, distance function, and eikonal inequality).
-- P. D. Hislop and I. M. Sigal, *Introduction to Spectral Theory: With Applications to Schrödinger Operators*, Applied Mathematical Sciences 113, Springer, 1996. https://doi.org/10.1007/978-1-4612-0741-2, Chapter 3, §3.1 (Agmon metric and geodesic tunneling distance).
+- S. Agmon, *Lectures on Exponential Decay of Solutions of Second-Order Elliptic Equations: Bounds on Eigenfunctions of N-Body Schrödinger Operators*, Mathematical Notes 29, Princeton University Press, 1982. https://doi.org/10.1515/9781400853076.
+- P. D. Hislop and I. M. Sigal, *Introduction to Spectral Theory: With Applications to Schrödinger Operators*, Applied Mathematical Sciences 113, Springer, 1996. https://doi.org/10.1007/978-1-4612-0741-2, Chapter 3, §3.2 (the Agmon metric).
