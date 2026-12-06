@@ -16,6 +16,7 @@ public import MathlibExt.NumberTheory.Digits.BergmanWordFib
 public import MathlibExt.NumberTheory.Digits.FibMemLucasIntervals
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentationsBergmanLowestPositionLucasInterval
+public import MathlibExt.NumberTheory.Digits.BasePhiRepresentationsKnottExpansionCountLucasNumber
 
 /-!
 # Counting base phi representations
@@ -64,16 +65,6 @@ Fibonacci Quarterly 62 (2024), Article 62-2/dekking11102023, Theorem 3.2
 (`fq-2024-dekking11102023-thm-3.2`). -/
 public theorem_wanted knottExpansionCount_fib (n : ℕ) (hn : 1 ≤ n) :
     knottExpansionCount (Nat.fib n) = Nat.fib n
-
-/-- **Knott expansions of Lucas numbers.** For every $n \ge 1$, each of the Lucas numbers $L_{2n}$
-and $L_{2n+1}$ (with $L_0 = 2$, $L_1 = 1$) has exactly $2n + 1$ Knott expansions.
-
-Source: Michel Dekking and Ad van Loon, *Counting Base Phi Representations*,
-Fibonacci Quarterly 62 (2024), Article 62-2/dekking11102023, Theorem 3.3
-(`fq-2024-dekking11102023-thm-3.3`). -/
-public theorem_wanted knottExpansionCount_lucasNumber (n : ℕ) (hn : 1 ≤ n) :
-    knottExpansionCount (lucasNumber (2 * n)) = 2 * n + 1 ∧
-      knottExpansionCount (lucasNumber (2 * n + 1)) = 2 * n + 1
 
 /-- **Natural expansions are counted by Fibonacci representations.** Write $F_k$ for the $k$-th
 Fibonacci number. Let $N > 3$ be a natural number, let $S$ be a Bergman expansion of $N$ and let
