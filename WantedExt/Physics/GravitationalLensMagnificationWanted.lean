@@ -28,8 +28,10 @@ lens map `β θ = θ - ∇ψ θ` sends image-plane angles to source-plane angles
 `ψᵢⱼ θ = D²ψ θ (eᵢ, eⱼ)` for the second partial derivatives (coordinates `0, 1` play the roles
 of `1, 2`), and define the convergence `κ = (ψ₁₁ + ψ₂₂) / 2`, the shear `γ₁ = (ψ₁₁ - ψ₂₂) / 2`,
 `γ₂ = ψ₁₂`, `|γ| = √(γ₁² + γ₂²)`, the matrix
-`A = !![1 - κ - γ₁, -γ₂; -γ₂, 1 - κ + γ₁]` and the magnification `μ = 1 / ((1 - κ)² - |γ|²)`.
-Then, at every point of `U`:
+`A = !![1 - κ - γ₁, -γ₂; -γ₂, 1 - κ + γ₁]` and `μ = 1 / ((1 - κ)² - |γ|²)`, taken to be `0`
+where the denominator vanishes. At a regular image (`det A ≠ 0`), `μ = 1 / det A` is the signed
+magnification of Narayan and Bartelmann, Eq. (60); at a critical point (`det A = 0`) the value
+`μ = 0` is an auxiliary convention, not a finite magnification. Then, at every point of `U`:
 
 1. `A` is the Jacobian matrix of `β`: its `(i, j)` entry is `∂βᵢ / ∂θⱼ`;
 2. the eigenvalues of `A` are `1 - κ - |γ|` and `1 - κ + |γ|` (its characteristic polynomial
@@ -40,10 +42,14 @@ Then, at every point of `U`:
 5. weak lensing: if `|κ| + |γ| ≤ ε < 1 / 2`, then `μ = 1 + 2κ + O(ε²)`; the error term is
    stated with the explicit lens-independent constant `|μ - (1 + 2κ)| ≤ 16 ε²`.
 
-The sign of `μ`, that of `det A`, is the parity of the image; this is a name, not a claim.
+At a regular image, the sign of `μ`, that of `det A`, is the parity of the image; this is a
+name, not a claim.
 
 Source: R. Narayan and M. Bartelmann, *Lectures on Gravitational Lensing*,
-arXiv:astro-ph/9606001v2 (1997), Section 3.2, Eqs. (51)–(60). -/
+arXiv:astro-ph/9606001v2 (1997), Section 3.2, Eqs. (51)–(60), which give the Jacobian matrix,
+its determinant and the signed magnification. The ball-area limit (item 4) and the explicit
+weak-lensing estimate (item 5) are consequences in this formulation, not statements printed in
+Eqs. (51)–(60). -/
 public theorem_wanted thinLens_magnification (U : Set (EuclideanSpace ℝ (Fin 2))) (hU : IsOpen U)
     (ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (hψ : ContDiffOn ℝ 2 ψ U) :
     let e : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun i => EuclideanSpace.single i 1
