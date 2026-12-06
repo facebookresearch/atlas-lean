@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/KeyTheorems/OWFImpliesPNeNPWanted.lean", "disposition": "retired", "line_fingerprint": ["071224675600", "118612272e9d", "127975752898", "148ae89cdbf6", "19d096e791c6", "1afeb4aa61a3", "21f29224bb65", "28730e634acf", "35852eb4ddb1", "37485032282d", "38ef1f9abecf", "3dff840b8298", "425042d3826e", "4d86fca019a4", "5b8c3024a601", "5bf9604ba0f9", "65f363e814c4", "6db1e68a575f", "7f6c1ccc66fd", "9581a0c740fa", "a0e364b0b619", "b2be74d8bc8e", "b606f4e523a0", "b994b038c7a2", "c0f477fabd0e", "ce3639137a9f", "d04ea1909e3b", "d4d67c055c29", "d81305e525f8", "dd7d29dbc1a8", "e262c00298c6", "e507f1559e4e", "ea9b0e6574e7", "f261f4c20e8a", "f28184b95557", "f8e33f16e310", "fffb81d52439"], "published_sha256": "37f1f82454e5ffaf4bbf1723408fedddc045b3ee6702e5c529dcf5eb2631c241", "upstream_sha256": "a5c290895e9760d2684eb8e89317a64e8e0e24ef1119da52f2accf83232d46b4"}
+  ]
+}
