@@ -4,7 +4,6 @@ Axiom systems for plane geometry, exact construction procedures, and the limits 
 
 ## Construction procedures
 
-- [Is Straightedge And Compass Closed](is-straightedge-and-compass-closed.md)
 - [Straightedge-and-compass point constructions](straightedge-and-compass-closure.md)
 - [Compass-only point constructions](compass-only-point-constructions.md)
 - [Coordinates of constructible points](coordinates-of-constructible-points.md)
