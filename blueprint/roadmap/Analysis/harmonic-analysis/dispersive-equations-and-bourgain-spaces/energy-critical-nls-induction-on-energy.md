@@ -26,7 +26,7 @@ Because the $\dot{H}^1$ norm is invariant under the equation's scaling $u_\lambd
 
 - [Gagliardo–Nirenberg–Sobolev inequality](../../function-spaces/gagliardo-nirenberg-inequality/gagliardo-nirenberg-sobolev-inequality.md)
 - [Low-regularity well-posedness for nonlinear Schrödinger equations](low-regularity-nls-well-posedness.md)
-- [Strichartz estimates for Schrödinger, wave, and Airy equations](schrodinger-wave-airy-strichartz-estimates.md)
+- [Strichartz estimates for Schrödinger and wave equations](schrodinger-wave-airy-strichartz-estimates.md)
 - [Littlewood–Paley square function equivalence in $L^p$](../oscillatory-integrals-and-restriction/littlewood-paley-square-function-equivalence.md)
 
 ## Expansion

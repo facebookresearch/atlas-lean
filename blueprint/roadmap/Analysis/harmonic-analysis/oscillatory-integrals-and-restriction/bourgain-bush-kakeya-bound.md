@@ -24,7 +24,7 @@ The proof balances the average multiplicity $M = |\mathcal{T}| \delta^{d-1} / |\
 
 ## Remarks
 
-This bush estimate is an elementary method bound; stronger Euclidean Kakeya bounds in the graph include [Logarithmic lower bound for the union of separated unit tubes](../fourier-transform/kakeya-sets/logarithmic-volume-bound-for-separated-tubes.md), [Kakeya conjecture: full Hausdorff dimension in every dimension?](../fourier-transform/kakeya-sets/full-hausdorff-dimension-every-euclidean-kakeya-set.md), and [Wang–Zahl theorem: the Kakeya conjecture in three dimensions](../fourier-transform/kakeya-sets/wang-zahl-kakeya-dim-h.md). As a related Fourier-analytic consequence of Besicovitch sets, see [Fefferman's ball multiplier theorem](../fourier-transform/kakeya-sets/not-exists-e-lp-norm-ball-multiplier-le.md).
+This bush estimate is an elementary method bound; related Euclidean Kakeya bounds and conjectures in the graph include [Logarithmic lower bound for the union of separated unit tubes](../fourier-transform/kakeya-sets/logarithmic-volume-bound-for-separated-tubes.md), [Kakeya conjecture: full Hausdorff dimension in every dimension?](../fourier-transform/kakeya-sets/full-hausdorff-dimension-every-euclidean-kakeya-set.md), and [Wang–Zahl theorem: the Kakeya conjecture in three dimensions](../fourier-transform/kakeya-sets/wang-zahl-kakeya-dim-h.md). As a related Fourier-analytic consequence of Besicovitch sets, see [Fefferman's ball multiplier theorem](../fourier-transform/kakeya-sets/not-exists-e-lp-norm-ball-multiplier-le.md).
 
 ## Sources
 

@@ -29,7 +29,7 @@ Decompose the Bourgain–Demeter–Guth proof into: (1) affine rescaling invaria
 
 ## Remarks
 
-Applying moment-curve decoupling at scale $\delta = X^{-k}$ with $p = 2s$ to the Weyl sum $\sum_{n=1}^X e^{2\pi i (n \alpha_1 + \dots + n^k \alpha_k)}$ directly proves [Vinogradov's mean value theorem](../../../NumberTheory/exponential-sums/vinogradov-s-mean-value-theorem/vinogradov-mean-value.md) for [The Vinogradov mean value count](../../../NumberTheory/exponential-sums/vinogradov-s-mean-value-theorem/j.md).
+Bourgain, Demeter and Guth apply this decoupling with intervals of length $1/X$ and balls of radius $X^k$ to the Weyl sum $\sum_{n=1}^X e^{2\pi i (n \alpha_1 + \dots + n^k \alpha_k)}$ (their Theorem 4.1 and Corollary 4.2), the other exponents following by Hölder's inequality and the trivial bound; this proves [Vinogradov's mean value theorem](../../../NumberTheory/exponential-sums/vinogradov-s-mean-value-theorem/vinogradov-mean-value.md) for [The Vinogradov mean value count](../../../NumberTheory/exponential-sums/vinogradov-s-mean-value-theorem/j.md).
 
 ## Sources
 

@@ -1,22 +1,22 @@
 # Bourgain–Demeter $\ell^2$ decoupling theorem for the paraboloid
 
-The Bourgain–Demeter theorem resolves the $\ell^2$ decoupling conjecture for the compact paraboloid $\mathbb{P}^{d-1} \subset \mathbb{R}^d$, proving subpolynomial decoupling constants $\delta^{-\varepsilon}$ up to the critical exponent $2(d+1)/(d-1)$.
+The Bourgain–Demeter theorem resolves the $\ell^2$ decoupling conjecture for the compact paraboloid $\mathbb{P}^{d-1} \subset \mathbb{R}^d$, proving $\ell^2(L^p)$ decoupling with subpolynomial loss $\delta^{-\varepsilon}$ up to the critical exponent $2(d+1)/(d-1)$.
 
 Let $d \ge 2$, let $\mathbb{P}^{d-1} \subset \mathbb{R}^d$ be the compact truncated paraboloid
 
 $$\mathbb{P}^{d-1} = \{(\xi', |\xi'|^2) : \xi' \in [-1, 1]^{d-1}\},$$
 
-and for $\delta \in (0, 1/2]$ let $\Theta_\delta$ be the partition of its $\delta$-neighborhood $\mathcal{N}_\delta(\mathbb{P}^{d-1})$ into $\delta^{1/2}$-caps $\theta$ lying over axis-parallel cubes of side length $\delta^{1/2}$ in $[-1, 1]^{d-1}$.
+and for $\delta \in (0, 1/2]$ let $\Theta_\delta$ be a finitely overlapping cover of its $\delta$-neighborhood $\mathcal{N}_\delta(\mathbb{P}^{d-1})$ by caps $\theta$ lying over axis-parallel cubes of side length $\delta^{1/2}$ in $[-1, 1]^{d-1}$. For $f \in \mathcal{S}(\mathbb{R}^d)$ with $\mathrm{supp}(\widehat{f}) \subseteq \mathcal{N}_\delta(\mathbb{P}^{d-1})$, write $f_\theta = \mathcal{F}^{-1}(\mathbf{1}_\theta \widehat{f})$.
 
-Then for every $p \in [2, \infty]$ and every $\varepsilon > 0$ there exists a constant $C_{\varepsilon, p, d} > 0$ independent of $\delta$ such that
+Then for every $p \in [2, \infty]$ and every $\varepsilon > 0$ there exists a constant $C_{\varepsilon, p, d} > 0$ independent of $\delta$ such that every such $f$ satisfies
 
-$$D_p(\mathcal{N}_\delta(\mathbb{P}^{d-1}), \Theta_\delta) \le C_{\varepsilon, p, d} \delta^{-\varepsilon} \qquad \text{for } 2 \le p \le \frac{2(d+1)}{d-1},$$
+$$\|f\|_{L^p(\mathbb{R}^d)} \le C_{\varepsilon, p, d} \delta^{-\varepsilon} \Bigl( \sum_{\theta \in \Theta_\delta} \|f_\theta\|_{L^p(\mathbb{R}^d)}^2 \Bigr)^{1/2} \qquad \text{for } 2 \le p \le \frac{2(d+1)}{d-1},$$
 
 and in the supercritical range $p > \frac{2(d+1)}{d-1}$,
 
-$$D_p(\mathcal{N}_\delta(\mathbb{P}^{d-1}), \Theta_\delta) \le C_{\varepsilon, p, d} \delta^{-\frac{d-1}{4} + \frac{d+1}{2p} - \varepsilon}.$$
+$$\|f\|_{L^p(\mathbb{R}^d)} \le C_{\varepsilon, p, d} \delta^{-\frac{d-1}{4} + \frac{d+1}{2p} - \varepsilon} \Bigl( \sum_{\theta \in \Theta_\delta} \|f_\theta\|_{L^p(\mathbb{R}^d)}^2 \Bigr)^{1/2}.$$
 
-The same bounds hold for every compact smooth hypersurface in $\mathbb{R}^d$ with strictly positive definite second fundamental form (in particular the sphere $\mathbb{S}^{d-1}$).
+The same inequalities hold for every compact smooth hypersurface in $\mathbb{R}^d$ with strictly positive definite second fundamental form (in particular the sphere $\mathbb{S}^{d-1}$), with $\Theta_\delta$ a finitely overlapping cover of its $\delta$-neighborhood by caps of diameter about $\delta^{1/2}$.
 
 ## Depends on
 
