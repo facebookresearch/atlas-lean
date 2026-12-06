@@ -1,6 +1,6 @@
 # Cyclic
 
-- [Rotation Index period](rotation-index-period.md)
+- [Rotation Index period](../../../GroupTheory/permutation-groups/fin-rotate-pow-succ.md)
 
 ## Unsigned
 
