@@ -15,6 +15,7 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 import Mathlib.CategoryTheory.Adjunction.Mates
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 import MathlibExt.CategoryTheory.Monoidal.Closed.CoefficientShuffle
+import MathlibExt.CategoryTheory.Monoidal.Closed.UnitEvaluation
 
 /-!
 # Canonical unit internal-Hom action comparison
@@ -32,30 +33,13 @@ open CategoryTheory MonoidalCategory
 open scoped MonoidalClosed
 namespace CategoryTheory.MonoidalClosed.UnitCotensorAction
 variable {V : Type u} [Category.{v} V] [MonoidalCategory V] [MonoidalClosed V]
-/-- The canonical whole unit internal-Hom comparison is the original closed unit transpose. -/
-theorem unitNatIso_hom (X : V) :
- (MonoidalClosed.unitNatIso (C := V)).hom.app X = MonoidalClosed.curry (λ_ X).hom := by
- apply MonoidalClosed.uncurry_injective
- rw [MonoidalClosed.uncurry_curry, MonoidalClosed.uncurry_eq]
- have h := conjugateEquiv_counit (Adjunction.id (C := V)) (ihom.adjunction (𝟙_ V))
-  (leftUnitorNatIso V).hom X
- change (tensorLeft (𝟙_ V)).map
-   (((conjugateEquiv (Adjunction.id (C := V)) (ihom.adjunction (𝟙_ V))) (leftUnitorNatIso V).hom).app X) ≫
-   (ihom.adjunction (𝟙_ V)).counit.app X = (λ_ X).hom
- change (tensorLeft (𝟙_ V)).map
-   (((conjugateEquiv (Adjunction.id (C := V)) (ihom.adjunction (𝟙_ V))) (leftUnitorNatIso V).hom).app X) ≫
-   (ihom.adjunction (𝟙_ V)).counit.app X = (λ_ X).hom ≫ 𝟙 X at h
- simpa only [Category.comp_id] using h
+/-- Compatibility name for the canonical closed-unit inverse characteristic. -/
+alias unitNatIso_hom := CategoryTheory.MonoidalClosed.UnitEvaluation.inverse
 /-- Every actual unit-cotensor transpose returns the whole original parameter arrow. -/
 theorem curry_post_unitIso {X Y : V} (f : (𝟙_ V) ⊗ X ⟶ Y) :
  MonoidalClosed.curry f ≫ (MonoidalClosed.unitNatIso (C := V)).inv.app Y = (λ_ X).inv ≫ f := by
- let g := (λ_ X).inv ≫ f
- have h : (MonoidalClosed.unitNatIso (C := V)).hom.app X ≫ (ihom (𝟙_ V)).map g = MonoidalClosed.curry f := by
-  rw [unitNatIso_hom, ← MonoidalClosed.curry_natural_right]
-  simp only [g, Iso.hom_inv_id_assoc]
- rw [← h, ← (MonoidalClosed.unitNatIso (C := V)).hom.naturality g]
- simp only [Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
- rfl
+ simpa only [MonoidalClosed.uncurry_curry] using
+  (CategoryTheory.MonoidalClosed.UnitEvaluation.map (MonoidalClosed.curry f))
 variable [BraidedCategory V]
 /-- The original unit-cotensor action transports to the original parameter action through its full unitor. -/
 theorem unitAction_post (A X Y : V) (g : A ⊗ X ⟶ Y) :

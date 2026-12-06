@@ -16,15 +16,16 @@ module
 
 public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+public import MathlibExt.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 @[expose] public section
 
 /-!
 # Full natural internal currying, coordinate interchange, and point evaluation
 
-The complete original reusable closed-category namespaces live here.
-Their actual functions, proofs, declared universes and public Names are
-retained. Simplicial-set specializations import this general Source.
+The original closed-category contracts and declared universes live here.
+Currying uses the canonical API through compatibility names; the remaining
+coordinate, interchange, and evaluation constructions retain their source data.
 -/
 
 set_option autoImplicit false
@@ -39,39 +40,25 @@ namespace CategoryTheory.MonoidalClosed.OriginalLoopInterchangeGeometry
 
 variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C] [MonoidalClosed C]
 
-/-- The full original internal currying map commutes with every original target map. -/
-theorem originalIhomCurry_naturality (I J : C) {X Y : C} (f : X ⟶ Y) :
-    (ihom (I ⊗ J)).map f ≫ ihomCurry I J Y =
-      ihomCurry I J X ≫ (ihom J).map ((ihom I).map f) := by
-  apply uncurry_injective
-  apply uncurry_injective
-  rw [uncurry_natural_right, uncurry_natural_right]
-  simp only [uncurry_natural_left, uncurry_uncurry_ihomCurry]
-  rw [associator_inv_naturality_right_assoc]
-  exact (congrArg (fun h => (α_ I J ((ihom (I ⊗ J)).obj X)).inv ≫ h)
-    ((ihom.ev (I ⊗ J)).naturality f)).trans
-      (Category.assoc (α_ I J ((ihom (I ⊗ J)).obj X)).inv
-        ((ihom.ev (I ⊗ J)).app X) f).symm
+/-- Compatibility name for the canonical naturality of internal currying. -/
+alias originalIhomCurry_naturality := CategoryTheory.MonoidalClosed.ihomCurry_naturality
 
-/-- Both original currying and uncurrying maps form the full original internal natural Iso. -/
-def originalIhomCurryingNatIso (I J : C) :
+/-- Compatibility name for the canonical internal currying natural isomorphism. -/
+abbrev originalIhomCurryingNatIso (I J : C) :
     ihom (I ⊗ J) ≅ ihom I ⋙ ihom J :=
-  NatIso.ofComponents (fun X => ihomCurryIso I J X)
-    (fun f => originalIhomCurry_naturality I J f)
+  CategoryTheory.MonoidalClosed.ihomCurryNatIso I J
 
-/-- The entire forward natural component is the SAME original internal currying function. -/
-theorem originalIhomCurryingNatIso_hom_app (I J X : C) :
-    (originalIhomCurryingNatIso I J).hom.app X = ihomCurry I J X := rfl
+/-- Compatibility name for the canonical forward currying component. -/
+alias originalIhomCurryingNatIso_hom_app := CategoryTheory.MonoidalClosed.ihomCurryNatIso_hom_app
 
-/-- The entire inverse natural component is the SAME original internal uncurrying function. -/
-theorem originalIhomCurryingNatIso_inv_app (I J X : C) :
-    (originalIhomCurryingNatIso I J).inv.app X = ihomUncurry I J X := rfl
+/-- Compatibility name for the canonical inverse currying component. -/
+alias originalIhomCurryingNatIso_inv_app := CategoryTheory.MonoidalClosed.ihomCurryNatIso_inv_app
 
-/-- Every entire inverse original internal map retains the full target-map naturality. -/
-theorem originalIhomCurryingNatIso_inv_naturality (I J : C) {X Y : C} (f : X ⟶ Y) :
-    (ihom J).map ((ihom I).map f) ≫ (originalIhomCurryingNatIso I J).inv.app Y =
-      (originalIhomCurryingNatIso I J).inv.app X ≫ (ihom (I ⊗ J)).map f :=
-  (originalIhomCurryingNatIso I J).inv.naturality f
+/-- Compatibility name for the inverse naturality field of canonical currying. -/
+abbrev originalIhomCurryingNatIso_inv_naturality (I J : C) {X Y : C} (f : X ⟶ Y) :
+    (ihom J).map ((ihom I).map f) ≫ (ihomCurryNatIso I J).inv.app Y =
+      (ihomCurryNatIso I J).inv.app X ≫ (ihom (I ⊗ J)).map f :=
+  (ihomCurryNatIso I J).inv.naturality f
 
 private theorem originalDoubleUncurryPostCurrying (K M : C) {A X : C}
     (f : A ⟶ (ihom (K ⊗ M)).obj X) :
@@ -87,9 +74,9 @@ variable [BraidedCategory C]
 
 /-- The complete original two-coordinate swap is built from the SAME whole original closed maps. -/
 def originalSelfInterchangeNatIso (K : C) : ihom K ⋙ ihom K ≅ ihom K ⋙ ihom K :=
-  (originalIhomCurryingNatIso K K).symm ≪≫
+  (ihomCurryNatIso K K).symm ≪≫
     (MonoidalClosed.internalHom (C := C)).mapIso (β_ K K).symm.op ≪≫
-      originalIhomCurryingNatIso K K
+      ihomCurryNatIso K K
 
 /-- The full forward coordinate map keeps both original internal maps and original inverse
 braiding. -/
@@ -220,7 +207,7 @@ theorem originalWholeSquareTwist_uncurry (K X : C) (r : K ⊗ K ⟶ K ⊗ K)
   let b := (pre r).app X
   let c := ihomCurry K K X
   have hc : a ≫ c = 𝟙 _ :=
-    congr_app (originalIhomCurryingNatIso K K).inv_hom_id X
+    congr_app (ihomCurryNatIso K K).inv_hom_id X
   have hG : g = (g ≫ a) ≫ c := by
     exact (show (g ≫ a) ≫ c = g by rw [Category.assoc, hc, Category.comp_id]).symm
   have hD : uncurry (uncurry g) = (α_ K K A).inv ≫ uncurry (g ≫ a) :=
@@ -297,9 +284,9 @@ variable {C : Type uC} [Category.{vC} C] [MonoidalCategory C] [BraidedCategory C
 original currying maps and the actual inverse braiding of their coefficients. -/
 def scalarOperatorInterchangeNatIso (M K : C) :
     ihom K ⋙ ihom M ≅ ihom M ⋙ ihom K :=
-  (MonoidalClosed.OriginalLoopInterchangeGeometry.originalIhomCurryingNatIso K M).symm ≪≫
+  (MonoidalClosed.ihomCurryNatIso K M).symm ≪≫
     (MonoidalClosed.internalHom (C := C)).mapIso (β_ K M).symm.op ≪≫
-      MonoidalClosed.OriginalLoopInterchangeGeometry.originalIhomCurryingNatIso M K
+      MonoidalClosed.ihomCurryNatIso M K
 
 /-- The scalar/operator interchange retains the full original closed maps. -/
 theorem scalarOperatorInterchangeNatIso_hom_app (M K X : C) :
@@ -345,7 +332,7 @@ theorem scalarOperatorInterchange_uncurry (M K X : C) {A : C}
   let c := MonoidalClosed.ihomCurry K M X
   have hc : a ≫ c = 𝟙 _ :=
     congr_app
-      (MonoidalClosed.OriginalLoopInterchangeGeometry.originalIhomCurryingNatIso K M).inv_hom_id X
+      (MonoidalClosed.ihomCurryNatIso K M).inv_hom_id X
   have hG : g = (g ≫ a) ≫ c := by
     exact (show (g ≫ a) ≫ c = g by rw [Category.assoc, hc, Category.comp_id]).symm
   have hD : MonoidalClosed.uncurry (A := K) (MonoidalClosed.uncurry (A := M) g) =

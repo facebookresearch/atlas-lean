@@ -37,14 +37,14 @@ open MonoidalClosed.OriginalLoopInterchangeGeometry OriginalLoopedEndpointCohere
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [MonoidalClosed C]
 
 example (I J X : C) :
-    (originalIhomCurryingNatIso I J).hom.app X ≫
-        (originalIhomCurryingNatIso I J).inv.app X = 𝟙 ((ihom (I ⊗ J)).obj X) :=
-  (originalIhomCurryingNatIso I J).hom_inv_id_app X
+    (ihomCurryNatIso I J).hom.app X ≫
+        (ihomCurryNatIso I J).inv.app X = 𝟙 ((ihom (I ⊗ J)).obj X) :=
+  (ihomCurryNatIso I J).hom_inv_id_app X
 
 example (I J X : C) :
-    (originalIhomCurryingNatIso I J).inv.app X ≫
-        (originalIhomCurryingNatIso I J).hom.app X = 𝟙 ((ihom J).obj ((ihom I).obj X)) :=
-  (originalIhomCurryingNatIso I J).inv_hom_id_app X
+    (ihomCurryNatIso I J).inv.app X ≫
+        (ihomCurryNatIso I J).hom.app X = 𝟙 ((ihom J).obj ((ihom I).obj X)) :=
+  (ihomCurryNatIso I J).inv_hom_id_app X
 
 example [SymmetricCategory C] (K : C) {X Y : C} (f : X ⟶ Y) :
     ((ihom K).map ((ihom K).map f) ≫ (originalSelfInterchangeNatIso K).hom.app Y) ≫
