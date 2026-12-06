@@ -42,6 +42,12 @@ Sources:
 
 namespace MathlibExt.GraphTheory.CliqueFreeEdgeRamseyErdosProblem924Wanted
 
+/-!
+Finite graphs, on `Fin N`. A `k`-colouring of the edges is a function `Sym2 (Fin N) → Fin k` (its
+values off the edge set are irrelevant), and a monochromatic `K_l` is an `l`-clique of `G` all of
+whose edges have one colour. formal-conjectures has no statement of this problem.
+-/
+
 /-- Erdős Problem 924: for all `k ≥ 2` and `l ≥ 3` there is a finite graph with no `K_{l+1}` such
 that every colouring of its edges with `k` colours has a monochromatic `K_l` (colourings are
 functions on `Sym2 V`; their values off the edge set are irrelevant). -/
