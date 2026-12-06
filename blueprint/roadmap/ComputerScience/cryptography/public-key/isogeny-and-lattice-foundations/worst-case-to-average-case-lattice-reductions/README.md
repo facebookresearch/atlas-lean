@@ -10,3 +10,6 @@
 - [Regev's quantum worst-case to average-case reduction for LWE](regev-worst-case-reduction.md)
 - [Hardness of Ring-LWE from worst-case problems on ideal lattices](ring-lwe-hardness.md)
 - [Worst-case hardness of Module-LWE](module-lwe-hardness.md)
+- [Ajtai–Micciancio–Regev worst-case to average-case reduction for SIS](ajtai-micciancio-regev-sis-reduction.md)
+- [Collision resistance of Ajtai's hash family from worst-case SIVP](ajtai-collision-resistant-hash-from-worst-case.md)
+- [Worst-case to average-case reduction for Module-SIS](module-sis-worst-case-reduction.md)
