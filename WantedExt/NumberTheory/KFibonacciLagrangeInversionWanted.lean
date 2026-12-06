@@ -27,8 +27,7 @@ public import MathlibExt.NumberTheory.KFibonacciLagrangeInversionHasSumBinomialS
 
 Statements from Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
 k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1
-(arXiv `2307.14763`). The theorem `hasSum_binomial_series_kFibonacci_asymptotic` is proved in
-`MathlibExt.NumberTheory.KFibonacciLagrangeInversionHasSumBinomialSeriesKFibonacciAsymptotic`.
+(arXiv `2307.14763`).
 
 For `k ≥ 2` the `k`-Fibonacci sequence `F` has `F 0 = ⋯ = F (k - 2) = 0`, `F (k - 1) = 1`
 and `F (n + k) = F n + ⋯ + F (n + k - 1)`.
@@ -38,6 +37,9 @@ of that equation; it is characterized here by `0 < α` and `α ^ k = ∑ i < k, 
 The paper's binomial coefficient `binom(a, b)` (`a, b ∈ ℤ`) is the falling-factorial
 quotient for `b ≥ 0`, which is `Ring.choose` over `ℤ`. Negative lower indices only occur as
 `binom(a, -1)` in the first term of a sum.
+
+`hasSum_binomial_series_kFibonacci_asymptotic` is proved in
+`MathlibExt.NumberTheory.KFibonacciLagrangeInversionHasSumBinomialSeriesKFibonacciAsymptotic`.
 -/
 
 namespace MetaMathlibExt
