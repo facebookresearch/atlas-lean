@@ -27,6 +27,7 @@ public import MathlibExt.NumberTheory.RoundedQuotientThresholdCounts
 public import MathlibExt.NumberTheory.ShiftedFloorThresholdCounts
 public import MathlibExt.Geometry.LatticePointAsymptotics
 public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesFloorQuotientOddCountAsymptotic
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountOneAsymptoticSeries
 
 namespace MetaMathlibExt
 
@@ -91,33 +92,6 @@ public theorem_wanted shiftedFloorResidueCount_asymptotic_series (r m : ℕ)
     ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
       |(shiftedFloorResidueCount n α ν r m : ℝ) -
           n * ∑' i : ℕ, (1 / ((r : ℝ) + i * m - α) - 1 / ((r : ℝ) + 1 + i * m - α))|
-        ≤ C * Real.sqrt n
-
-/-- **Series asymptotics for the shifted floor residue count with $r = 1$.** Let $m \ge 2$ be a
-natural number and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$ and
-$0 \le \nu < 1$. For a natural number $n$ let $\mathcal N_{n,\alpha,\nu,1,m}$ be the number of
-integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv 1 \pmod m$, and put
-
-$$S = \sum_{i \ge 0} \Bigl( \frac{1}{1 + im - \alpha} - \frac{1}{2 + im - \alpha} \Bigr).$$
-
-Then there is a constant $C$ such that
-
-$$\Bigl| \mathcal N_{n,\alpha,\nu,1,m} - \Bigl( -\frac{\alpha n}{1 - \alpha} + nS \Bigr) \Bigr| \le
-C \sqrt n$$
-
-for every natural number $n \ge 1$ with $\nu \le n\alpha$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 35 (`jis-2024-24.2.5-cor-35`). -/
-public theorem_wanted shiftedFloorResidueCount_one_asymptotic_series (m : ℕ)
-    (hm : 2 ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
-    (hν₁ : ν < 1) :
-    ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-      |(shiftedFloorResidueCount n α ν 1 m : ℝ) -
-          (-α * n / (1 - α) +
-            n * ∑' i : ℕ, (1 / (1 + (i : ℝ) * m - α) - 1 / (2 + (i : ℝ) * m - α)))|
         ≤ C * Real.sqrt n
 
 /-- **Integral asymptotics for the shifted floor residue counts.** Let $m \ge 1$ be a natural
