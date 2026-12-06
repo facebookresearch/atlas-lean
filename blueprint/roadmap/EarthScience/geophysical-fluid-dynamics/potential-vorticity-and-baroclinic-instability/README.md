@@ -1,6 +1,6 @@
 # Potential vorticity and baroclinic instability
 
-Ertel potential vorticity conservation, continuous and two-layer quasi-geostrophic potential vorticity and invertibility, the Charney–Stern–Pedlosky necessary condition, Eady and Phillips baroclinic instability models, and the Eliassen–Palm non-acceleration theorem.
+Ertel potential vorticity conservation, continuous and two-layer quasi-geostrophic potential vorticity, the Charney–Stern–Pedlosky necessary condition, Eady and Phillips baroclinic instability models, and the Eliassen–Palm non-acceleration theorem.
 
 - [Ertel's potential vorticity theorem](ertel-potential-vorticity-conservation.md)
 - [Continuous three-dimensional quasi-geostrophic potential vorticity equation](quasi-geostrophic-potential-vorticity-equation.md)
