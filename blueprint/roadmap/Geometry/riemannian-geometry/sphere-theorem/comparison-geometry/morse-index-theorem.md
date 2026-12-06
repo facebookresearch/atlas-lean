@@ -4,7 +4,7 @@ Along a geodesic segment $\gamma : [a, b] \to M$ in a Riemannian manifold, the M
 
 Let $(M, g)$ be a smooth finite-dimensional Riemannian manifold without boundary and let $\gamma : [a, b] \to M$ ($a < b$) be a nonconstant geodesic. Let $\mathcal{V}_0(\gamma)$ be the real vector space of piecewise-smooth normal vector fields $V \perp \dot\gamma$ along $\gamma$ with $V(a) = 0$ and $V(b) = 0$ (tangential components contribute nonnegative energy with no curvature term, so the index and nullity on all proper fields agree).
 
-Define the **index** $\operatorname{ind}(\gamma)$ as the maximum dimension of a subspace of $\mathcal{V}_0(\gamma)$ on which the index form $I$ is negative definite, and define the **multiplicity** $\mu(t)$ of $t \in (a, b)$ as the dimension of the space of Jacobi fields along $\gamma$ vanishing at both $a$ and $t$. Then there are only finitely many conjugate times $t \in (a, b)$ along $\gamma$, the index is finite, and
+Define the **index** $\operatorname{ind}(\gamma)$ as the maximum dimension of a subspace of $\mathcal{V}_0(\gamma)$ on which the index form $I$ is negative definite, and define the **multiplicity** $\mu(t)$ of $t \in (a, b]$ as the dimension of the space of Jacobi fields along $\gamma$ vanishing at both $a$ and $t$. Then there are only finitely many conjugate times $t \in (a, b)$ along $\gamma$, the index is finite, and
 
 $$\operatorname{ind}(\gamma) = \sum_{t \in (a, b)} \mu(t).$$
 
