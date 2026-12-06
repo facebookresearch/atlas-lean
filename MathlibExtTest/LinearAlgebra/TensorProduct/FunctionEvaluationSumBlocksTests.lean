@@ -72,22 +72,56 @@ private theorem combined_readback :
   rw [LinearEquiv.apply_symm_apply]
   rfl
 
+private def leftOnly (s : S) : S.sumBlocks T :=
+  ⟨Sum.elim s.val 0, ⟨s.property, T.zero_mem⟩⟩
+
+private def rightOnly (t : T) : S.sumBlocks T :=
+  ⟨Sum.elim 0 t.val, ⟨S.zero_mem, t.property⟩⟩
+
+private theorem assemble_left (s : S) (b : B) :
+    (S.sumBlocksTensorEquiv T B).symm (s ⊗ₜ[ℚ] b, 0) = leftOnly s ⊗ₜ[ℚ] b := by
+  rw [show (0 : T ⊗[ℚ] B) = (0 : T) ⊗ₜ[ℚ] b from (TensorProduct.zero_tmul _ _).symm]
+  change ((S.sumBlocksEquiv T).toLinearEquiv.rTensor B).symm
+    ((TensorProduct.prodLeft ℚ ℚ S T B).symm (s ⊗ₜ[ℚ] b, (0 : T) ⊗ₜ[ℚ] b)) = _
+  rw [TensorProduct.prodLeft_symm_tmul]
+  rfl
+
+private theorem assemble_right (t : T) (b : B) :
+    (S.sumBlocksTensorEquiv T B).symm (0, t ⊗ₜ[ℚ] b) = rightOnly t ⊗ₜ[ℚ] b := by
+  rw [show (0 : S ⊗[ℚ] B) = (0 : S) ⊗ₜ[ℚ] b from (TensorProduct.zero_tmul _ _).symm]
+  change ((S.sumBlocksEquiv T).toLinearEquiv.rTensor B).symm
+    ((TensorProduct.prodLeft ℚ ℚ S T B).symm ((0 : S) ⊗ₜ[ℚ] b, t ⊗ₜ[ℚ] b)) = _
+  rw [TensorProduct.prodLeft_symm_tmul]
+  rfl
+
+private theorem combined_literal : combined =
+    (leftOnly (indicator Prod.fst false) ⊗ₜ[ℚ] (2 : B) +
+      leftOnly (indicator Prod.fst true) ⊗ₜ[ℚ] (ε : B)) +
+    (rightOnly (indicator Prod.snd false) ⊗ₜ[ℚ] (1 : B) +
+      rightOnly (indicator Prod.snd true) ⊗ₜ[ℚ] ((3 : B) + ε)) := by
+  have hsplit : (leftTensor, rightTensor) =
+      ((indicator Prod.fst false ⊗ₜ[ℚ] (2 : B), 0) +
+        (indicator Prod.fst true ⊗ₜ[ℚ] (ε : B), 0)) +
+      ((0, indicator Prod.snd false ⊗ₜ[ℚ] (1 : B)) +
+        (0, indicator Prod.snd true ⊗ₜ[ℚ] ((3 : B) + ε))) := by
+    apply Prod.ext <;> simp [leftTensor, rightTensor]
+  rw [combined, hsplit]
+  simp only [map_add, assemble_left, assemble_right]
+
 example : ((S.sumBlocks T).tensorEvalPi B combined (.inl (false, true))).fst = 2 ∧
     ((S.sumBlocks T).tensorEvalPi B combined (.inl (true, false))).snd = 1 ∧
     ((S.sumBlocks T).tensorEvalPi B combined (.inr (false, true))).fst = 3 ∧
     ((S.sumBlocks T).tensorEvalPi B combined (.inr (false, true))).snd = 1 := by
-  rw [combined_readback]
-  have hleft₀ : S.tensorEvalPi B leftTensor (false, true) = (2 : B) := by
-    simp [leftTensor, indicator]
-  have hleft₁ : S.tensorEvalPi B leftTensor (true, false) = (ε : B) := by
-    simp [leftTensor, indicator]
-  have hright : T.tensorEvalPi B rightTensor (false, true) = (3 : B) + ε := by
-    simp [rightTensor, indicator]
-  change (S.tensorEvalPi B leftTensor (false, true)).fst = 2 ∧
-    (S.tensorEvalPi B leftTensor (true, false)).snd = 1 ∧
-    (T.tensorEvalPi B rightTensor (false, true)).fst = 3 ∧
-    (T.tensorEvalPi B rightTensor (false, true)).snd = 1
-  rw [hleft₀, hleft₁, hright]
+  have hl₀ : (S.sumBlocks T).tensorEvalPi B combined (.inl (false, true)) = (2 : B) := by
+    rw [combined_literal]
+    simp [leftOnly, rightOnly, indicator]
+  have hl₁ : (S.sumBlocks T).tensorEvalPi B combined (.inl (true, false)) = (ε : B) := by
+    rw [combined_literal]
+    simp [leftOnly, rightOnly, indicator]
+  have hr : (S.sumBlocks T).tensorEvalPi B combined (.inr (false, true)) = (3 : B) + ε := by
+    rw [combined_literal]
+    simp [leftOnly, rightOnly, indicator]
+  rw [hl₀, hl₁, hr]
   refine ⟨rfl, rfl, ?_, ?_⟩
   · rw [TrivSqZeroExt.fst_add]
     change (3 : ℚ) + 0 = 3
