@@ -26,7 +26,9 @@ result is written $\mathrm{Chase}(S, \Sigma)$; $h_{S, \Sigma}$ denotes the chase
 sequence, and the statements that use it hold for every such choice, since all of them have the same image
 $h_{S, \Sigma}(S) = \mathrm{Chase}(S, \Sigma)$; a use of $h_{S, \Sigma}$ on individual terms refers to that fixed choice.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Functional dependency](../../functional-dependencies/fd.md)
 
