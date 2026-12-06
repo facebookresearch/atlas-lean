@@ -4,7 +4,9 @@ An interactive machine receives a positive security parameter $\lambda$, starts 
 
 The machine is efficient if there are a polynomial bound $t$ and a negligible function $\epsilon$ such that, for every $\lambda$ and every environment, even a computationally unbounded one, the probability that this total exceeds $t(\lambda)$ is at most $\epsilon(\lambda)$. The same bound and error must work for every environment. Almost-sure halting in every environment is a separate standing assumption (footnote 3); it does not follow from a negligible probability of exceeding a deadline. This is not a worst-case time bound on every random tape for a single input.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Negligible advantage](negligible-adv.md) (negligibility of the overrun probability)
 
