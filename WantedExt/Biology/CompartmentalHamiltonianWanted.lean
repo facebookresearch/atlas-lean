@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Algebra.BigOperators.Fin
+public import MathlibExt.Analysis.Calculus.HigherPartials
 
 @[expose] public section
 
@@ -19,15 +20,12 @@ open scoped ContDiff
 
 namespace WantedExt.Biology.CompartmentalHamiltonianWanted
 
+open MetaMathlibExt (partialDeriv)
+
 /-- The restriction `(x^1, …, x^n)` of a full state `x = (x^1, …, x^{n+1})` of `n + 1`
 compartments to its first `n` coordinates. -/
 def toFirst (n : ℕ) (x : Fin (n + 1) → ℝ) : Fin n → ℝ :=
   fun i => x (Fin.castSucc i)
-
-/-- The partial derivative `∂_j g(x) = d/dt g(x + t e_j)` at `t = 0`, along the coordinate line
-through `x` in direction `j`, taken to be `0` where that derivative does not exist. -/
-noncomputable def pderiv (M : ℕ) (g : (Fin M → ℝ) → ℝ) (x : Fin M → ℝ) (j : Fin M) : ℝ :=
-  deriv (fun t : ℝ => g (Function.update x j (x j + t))) 0
 
 /-- Fundamental brackets: zero between nondistinguished compartments, `{x^μ, x^M} = f^μ`,
 extended by skew-symmetry. -/
@@ -40,17 +38,18 @@ def poissonMatrix (n : ℕ) (f : (Fin n → ℝ) → (Fin (n + 1) → ℝ))
 
 /-- A bracket matrix `Π` is Poisson: `Π^{μν}(x) = -Π^{νμ}(x)` and, for all `x`, `μ`, `ν`, `ρ`, the
 coordinate Jacobi identity
-`∑_κ (Π^{μκ} ∂_κ Π^{νρ} + Π^{νκ} ∂_κ Π^{ρμ} + Π^{ρκ} ∂_κ Π^{μν})(x) = 0`. -/
+`∑_κ (Π^{μκ} ∂_κ Π^{νρ} + Π^{νκ} ∂_κ Π^{ρμ} + Π^{ρκ} ∂_κ Π^{μν})(x) = 0`, where `∂_κ` is the
+partial derivative in coordinate `κ`, taken to be `0` where it does not exist. -/
 def IsPoisson (M : ℕ) (brack : (Fin M → ℝ) → Fin M → Fin M → ℝ) : Prop :=
   (∀ x μ ν, brack x μ ν = -brack x ν μ) ∧
-    ∀ x μ ν ρ, ∑ κ : Fin M, (brack x μ κ * pderiv M (fun y => brack y ν ρ) x κ +
-      brack x ν κ * pderiv M (fun y => brack y ρ μ) x κ +
-      brack x ρ κ * pderiv M (fun y => brack y μ ν) x κ) = 0
+    ∀ x μ ν ρ, ∑ κ : Fin M, (brack x μ κ * partialDeriv (fun y => brack y ν ρ) κ x +
+      brack x ν κ * partialDeriv (fun y => brack y ρ μ) κ x +
+      brack x ρ κ * partialDeriv (fun y => brack y μ ν) κ x) = 0
 
 /-- The induced bracket of observables, `∑_{μν} ∂_μ g · Π^{μν} · ∂_ν h`. -/
 noncomputable def poissonBracket (M : ℕ) (brack : (Fin M → ℝ) → Fin M → Fin M → ℝ)
     (g h : (Fin M → ℝ) → ℝ) (x : Fin M → ℝ) : ℝ :=
-  ∑ μ : Fin M, ∑ ν : Fin M, pderiv M g x μ * brack x μ ν * pderiv M h x ν
+  ∑ μ : Fin M, ∑ ν : Fin M, partialDeriv g μ x * brack x μ ν * partialDeriv h ν x
 
 /-- The total population `H(x) = ∑_μ x^μ`. -/
 def hamiltonian (M : ℕ) (x : Fin M → ℝ) : ℝ :=

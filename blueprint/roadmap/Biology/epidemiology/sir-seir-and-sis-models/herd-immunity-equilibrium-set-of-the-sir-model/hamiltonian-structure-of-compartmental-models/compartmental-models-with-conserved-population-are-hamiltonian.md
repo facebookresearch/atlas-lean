@@ -20,7 +20,7 @@ For the generalized SIR model $\dot S = -\beta S I + \varphi_1(S, I)$, $\dot I =
 
 ## Expansion
 
-Hamilton's equations read $\dot x^\mu = \{x^\mu, H\} = \sum_\nu \{x^\mu, x^\nu\} = \{x^\mu, x^M\} = f^\mu$ for $\mu \le M-1$, and $\dot x^M = \sum_{\nu < M} \{x^M, x^\nu\} = -\sum_{\nu < M} f^\nu$, recovering the system. Every bracket is a function of $x^1, \dots, x^{M-1}$ only, and these coordinates Poisson-commute, so $\{g(x^1, \dots, x^{M-1}), x^\nu\} = 0$ for $\nu < M$; in each Jacobi expression every double bracket then vanishes.
+Hamilton's equations read $\dot x^\mu = \{x^\mu, H\} = \sum_\nu \{x^\mu, x^\nu\} = \{x^\mu, x^M\} = f^\mu$ for $\mu \le M-1$, and $\dot x^M = \sum_{\nu < M} \{x^M, x^\nu\} = -\sum_{\nu < M} f^\nu$, recovering the system. Every bracket is a function of $x^1, \dots, x^{M-1}$ only, and these coordinates Poisson-commute, so $\{g(x^1, \dots, x^{M-1}), x^\nu\} = 0$ for $\nu < M$; in each Jacobi expression the double brackets then vanish, or, when two of the indices equal $M$, cancel by skew-symmetry.
 
 ## Sources
 
