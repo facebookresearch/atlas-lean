@@ -95131,6 +95131,7 @@
 "MathlibExt.GameTheory.ShapleyValue.shapleyWeight": "78245cfce1ab78ea",
 "MathlibExt.GameTheory.ShapleyValue.shapleyWeight_telescope": "14bc1df3816f282c",
 "MathlibExt.GameTheory.ShapleyValue.shapley_characterization": "9c51300a13c30cf3",
+"MathlibExt.GameTheory.SmoothnessClosureWanted.isSmooth_closure": "a65aca104f7f483d",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.IsAVCommittee": "4185975d9ad8104d",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.IsGreedyAVRun": "2ea0ffc66878b083",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.IsGreedyAVRun.card_eq": "f9415180509ddd5f",
