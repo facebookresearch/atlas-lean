@@ -24,11 +24,11 @@ This is the sum $\mathcal{R}_{0E} + \mathcal{R}_{0I} + \mathcal{R}_{0Q} + \mathc
 
 $\mathcal{R}_0$ is the dominant eigenvalue of $FV^{-1}$, where $F$ has a single nonzero row (new infections enter only $E$). It therefore equals that row applied to the expected residence times $V^{-1}$. The coupled block $(H, C, F)$, with returns $C\to H$ and $F\to H$, produces the common denominator $\Delta$. For global stability, let $w$ be the vector of infectiousness weights $(\alpha_1, 1, \alpha_2, \alpha_3, \beta_1, \beta_2, \beta_3)$, so that $f = \varphi\,(w\cdot x)\,S/N$ for the infected vector $x$, and take the linear function $L = \Phi^\top x$ with $\Phi^\top = \varphi\,w^\top V^{-1}$. Since $S/N \le 1$, $x' \le (\varphi\,e_1 w^\top - V)x$, so $L' \le \varphi(w^\top V^{-1}e_1\,\varphi - 1)\,w\cdot x = \varphi(\mathcal{R}_0 - 1)\,w\cdot x \le 0$ when $\mathcal{R}_0 < 1$. LaSalle's invariance principle then gives convergence to the disease-free state. Fitted to Ghana's March–August 2020 data, the paper estimates $\mathcal{R}_0 \approx 3.1$. The testing rate is among the six parameters to which $\mathcal{R}_0$ is most sensitive.
 
-## Depends on
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [LaSalle's invariance principle](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lasalle-s-invariance-principle/lasalle-invariant.md)
 - [Threshold theorem, instability half, spectral form](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-jacobian-of-one-lt-r0.md)

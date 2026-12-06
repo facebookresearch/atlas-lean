@@ -22851,6 +22851,7 @@
   "WantedExt/Biology/EnzymeConstraintsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},
   "WantedExt/Biology/Epidemiology/AirTravelTransportOperatorWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Epidemiology/AwarenessSISThresholdWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/Epidemiology/CoVCom9DiseaseFreeStabilityWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Epidemics with hospitalization and disease severity"},
   "WantedExt/Biology/Epidemiology/ConfigurationModelSIRWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "SIR epidemics on configuration-model graphs"},
   "WantedExt/Biology/Epidemiology/CooperativeParasiteInvasionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Epidemiology/DiffusiveContactProcessDualityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
