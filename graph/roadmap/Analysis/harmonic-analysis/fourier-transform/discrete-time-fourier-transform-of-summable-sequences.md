@@ -17,12 +17,14 @@ In angular frequency $\omega = 2\pi\nu$ this is the source's $X(e^{i\omega}) = \
 
 Part 1 follows from $|x_n e^{-2\pi i \nu n}| = |x_n|$, so the partial sums converge uniformly. Part 2 integrates the uniformly convergent series term by term, using $\int_0^1 e^{2\pi i \nu (n - k)}\, d\nu = \delta_{nk}$. Part 3 interchanges the two absolutely convergent sums in $\sum_n \sum_k h_k x_{n-k} e^{-2\pi i \nu n}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Wiener algebra on the circle](../fourier-series/absolutely-convergent-fourier-series/in-wiener-algebra.md): the class of continuous periodic functions with absolutely summable Fourier coefficients
 - [Convolution of sequences on the integers](../../banach-spaces/sequence-spaces/convolution-on-p/int-conv.md): the convolution $h * x$ of part 3
 
-## Proof depends on
+Proof prerequisites:
 
 - [Summability of convolution terms for $\ell^1$ and $\ell^p$ sequences](../../banach-spaces/sequence-spaces/convolution-on-p/summable-int-conv-term.md): the convolution series converges for $\ell^1$ sequences
 - [Young's inequality with one $\ell^1$ factor](../../banach-spaces/sequence-spaces/convolution-on-p/norm-l1-conv-le.md): $h * x$ is again in $\ell^1$, with $\|h * x\|_1 \le \|h\|_1 \|x\|_1$
