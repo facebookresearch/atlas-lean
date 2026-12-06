@@ -1,12 +1,12 @@
 # Approach to random-mating equilibrium in an autotetraploid population
 
 Consider a large autotetraploid population with two allelomorphs $A$ and $a$ at one locus that mates at random, in
-which the gametes of all plants are pooled in each generation and each zygote contributes gametes to the pool in
-proportion to its frequency; the last condition is added here, and Haldane's calculation (p. 365) assumes it. Each
-zygote forms gametes of two of its four factors by Haldane's Table I for tetraploids: $A^3a$ gives
-$1A^2 : 1Aa$, $A^2a^2$ gives $1A^2 : 4Aa : 1a^2$ and $Aa^3$ gives $1Aa : 1a^2$, while the homozygotes $A^4$ and
-$a^4$ give only $A^2$ and only $a^2$ gametes. Let the $n$th generation produce gametes in the proportions
-$x_nAA : 2y_nAa : z_naa$, where $x_n + 2y_n + z_n = 1$. Then the $(n+1)$th generation consists of the zygotes
+which the gametes of all plants are pooled in each generation. The page assumes that each zygote contributes
+gametes to the pool in proportion to its frequency. Each zygote forms gametes of two of its four factors by
+Haldane's Table I for tetraploids: $A^3a$ gives $1A^2 : 1Aa$, $A^2a^2$ gives $1A^2 : 4Aa : 1a^2$ and $Aa^3$ gives
+$1Aa : 1a^2$, while the homozygotes $A^4$ and $a^4$ give only $A^2$ and only $a^2$ gametes. Let the $n$th
+generation produce gametes in the proportions $x_nAA : 2y_nAa : z_naa$, where $x_n + 2y_n + z_n = 1$. Then the
+$(n+1)$th generation consists of the zygotes
 
 $$x_n^2A^4 : 4x_ny_nA^3a : (4y_n^2 + 2x_nz_n)A^2a^2 : 4y_nz_nAa^3 : z_n^2a^4,$$
 
@@ -37,11 +37,16 @@ produces only $A^5$ gametes (p. 359). Compare
 and
 [Marked items in a uniform random sample](../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md).
 
-Under any system of mating the ratio $u$ of $A$ to $a$ stays the same, and the gametes of all plants may be
-regarded as pooled in each generation, as this does not change the numbers of pairings of each type of gamete
-(p. 363). Haldane states that when equilibrium is reached under random mating of a $2m$-ploid, the gametes are
-produced in the proportions of the expansion of $(uA + 1a)^m$ and the zygotes in those of $(uA + 1a)^{2m}$, and
-proves that a population in these proportions is in equilibrium (pp. 363–364). For a tetraploid these are the
+Haldane writes, of random mating in a large population: "Under any system of mating the ratio of dominant to
+recessive allelomorphs remains constant. This ratio will be called $u$. It is legitimate to regard the gametes of
+all plants as pooled in each generation, as this will obviously not affect the numbers of pairings of each type of
+gamete." (p. 363). His calculation of the rate of approach begins: "Consider a tetraploid population in which the
+$n$th generation produces (pooled) gametes in the proportions $x_nAA : 2y_nAa : z_naa$, where
+$x_n + 2y_n + z_n = 1$." (p. 365). Haldane does not state that each zygote contributes gametes to the pool in
+proportion to its frequency; the page adds that hypothesis. He states the theorem: "When equilibrium is reached
+under random mating of a $2m$-ploid the gametes are produced in proportions given by the expansion of
+$(uA + 1a)^m$, the proportions of zygotic types being given by the expansion of $(uA + 1a)^{2m}$." (p. 363), and
+ends its proof with "Hence the population is in equilibrium." (p. 364). For a tetraploid these are the
 gametes $u^2AA : 2uAa : 1aa$ and the zygotes $u^4A^4 : 4u^3A^3a : 6u^2A^2a^2 : 4uAa^3 : 1a^4$ (p. 363). A diploid
 population reaches equilibrium for an autosomal factor after one generation, but an autosomal factor in a
 polyploid does not (p. 364); compare [Hardy–Weinberg proportions](offspring-apply.md). From the formulas above
@@ -57,14 +62,15 @@ $(5u^2 + u)AA : 8uAa : (u + 5)aa$ (pp. 369–370).
 
 ## Proof sketch
 
-This is Haldane's argument (p. 365). He lists the zygotes of generation $n + 1$ formed from the pooled gametes of
-generation $n$, as in the statement, and collects the gametes of each zygote by Table I, which gives
-$x_{n+1} = x_n^2 + 2x_ny_n + \frac23y_n^2 + \frac13x_nz_n$,
-$y_{n+1} = x_ny_n + \frac43y_n^2 + \frac23x_nz_n + y_nz_n$ and
-$z_{n+1} = \frac23y_n^2 + \frac13x_nz_n + 2y_nz_n + z_n^2$, which equal the expressions in the statement. Then
-$t_{n+1} = (y_n - \frac23t_n)^2 - (x_n + \frac23t_n)(z_n + \frac23t_n) = \frac13t_n$. Substituting
-$x_n = \frac{u}{u+1} - y_n$ and $z_n = \frac{1}{u+1} - y_n$ into $t_n$ gives $t_n = y_n - \frac{u}{(u+1)^2}$, and the
-three formulas follow.
+This is Haldane's printed argument (p. 365). After the zygotes of generation $n + 1$, as in the statement, he writes
+$x_{n+1} = x_n^2 + 2x_ny_n + \frac23y_n^2 + \frac13x_nz_n = x_n + \frac23(y_n^2 - x_nz_n)$,
+$y_{n+1} = x_ny_n + \frac43y_n^2 + \frac23x_nz_n + y_nz_n = y_n - \frac23(y_n^2 - x_nz_n)$ and
+$z_{n+1} = \frac23y_n^2 + \frac13x_nz_n + 2y_nz_n + z_n^2 = z_n + \frac23(y_n^2 - x_nz_n)$. With
+$t_n = y_n^2 - x_nz_n$ he writes $t_{n+1} = (y_n - \frac23t_n)^2 - (x_n + \frac23t_n)(z_n + \frac23t_n) = \frac13t_n$,
+so $t_n = 3^{-n}t_0$. With $u$ the ratio of $A$ to $a$ he writes $x_n + y_n = \frac{u}{u+1}$,
+$y_n + z_n = \frac{1}{u+1}$ and
+$t_n = y_n^2 - \bigl(\frac{u}{u+1} - y_n\bigr)\bigl(\frac{1}{u+1} - y_n\bigr) = y_n - \frac{u}{(u+1)^2}$, from which
+the three formulas for $x_n$, $y_n$ and $z_n$ follow.
 
 ## Sources
 
