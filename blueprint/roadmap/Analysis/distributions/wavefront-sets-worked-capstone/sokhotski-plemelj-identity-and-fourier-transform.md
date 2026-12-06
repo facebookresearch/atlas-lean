@@ -4,29 +4,29 @@ Let $u_+ = (x + i0)^{-1}$ and $u_- = (x - i0)^{-1}$ denote the tempered-distribu
 
 1. **Sokhotski–Plemelj identity.** For every $\varphi \in \mathcal{S}(\mathbb{R})$,
 
-$$
-\langle u_\pm, \varphi \rangle = \lim_{\varepsilon \to 0^+} \int_{\mathbb{R}} \frac{\varphi(x)}{x \pm i\varepsilon}\,dx = \lim_{\varepsilon \to 0^+} \int_{|x| \ge \varepsilon} \frac{\varphi(x)}{x}\,dx \mp i\pi \varphi(0),
-$$
+    $$
+    \langle u_\pm, \varphi \rangle = \lim_{\varepsilon \to 0^+} \int_{\mathbb{R}} \frac{\varphi(x)}{x \pm i\varepsilon}\,dx = \lim_{\varepsilon \to 0^+} \int_{|x| \ge \varepsilon} \frac{\varphi(x)}{x}\,dx \mp i\pi \varphi(0),
+    $$
 
-written $u_\pm = \operatorname{p.v.}\frac{1}{x} \mp i\pi \delta_0$ in $\mathcal{S}'(\mathbb{R})$. In particular, $u_+ - u_- = -2\pi i \delta_0$.
+    written $u_\pm = \operatorname{p.v.}\frac{1}{x} \mp i\pi \delta_0$ in $\mathcal{S}'(\mathbb{R})$. In particular, $u_+ - u_- = -2\pi i \delta_0$.
 
 2. **One-sided Fourier transforms.** Let $H(\xi) = \mathbf{1}_{(0, \infty)}(\xi)$ be the Heaviside step function. With $\langle \hat{u}, \psi \rangle = \langle u, \hat{\psi} \rangle$ for $\psi \in \mathcal{S}(\mathbb{R})$, contour integration for $\varepsilon > 0$ gives
 
-$$
-\widehat{(x + i\varepsilon)^{-1}}(\xi) = -2\pi i e^{-\varepsilon \xi} H(\xi), \qquad \widehat{(x - i\varepsilon)^{-1}}(\xi) = 2\pi i e^{\varepsilon \xi} H(-\xi).
-$$
+    $$
+    \widehat{(x + i\varepsilon)^{-1}}(\xi) = -2\pi i e^{-\varepsilon \xi} H(\xi), \qquad \widehat{(x - i\varepsilon)^{-1}}(\xi) = 2\pi i e^{\varepsilon \xi} H(-\xi).
+    $$
 
-Passing to $\varepsilon \to 0^+$ yields
+    Passing to $\varepsilon \to 0^+$ yields
 
-$$
-\widehat{u_+}(\xi) = -2\pi i H(\xi), \qquad \widehat{u_-}(\xi) = 2\pi i H(-\xi)
-$$
+    $$
+    \widehat{u_+}(\xi) = -2\pi i H(\xi), \qquad \widehat{u_-}(\xi) = 2\pi i H(-\xi)
+    $$
 
-in $\mathcal{S}'(\mathbb{R})$, so $\operatorname{supp}(\widehat{u_+}) = [0, \infty)$ and $\operatorname{supp}(\widehat{u_-}) = (-\infty, 0]$. Correspondingly, the principal value satisfies
+    in $\mathcal{S}'(\mathbb{R})$, so $\operatorname{supp}(\widehat{u_+}) = [0, \infty)$ and $\operatorname{supp}(\widehat{u_-}) = (-\infty, 0]$. Correspondingly, the principal value satisfies
 
-$$
-\widehat{\operatorname{p.v.} (1/x)}(\xi) = -i\pi \operatorname{sgn}(\xi).
-$$
+    $$
+    \widehat{\operatorname{p.v.} (1/x)}(\xi) = -i\pi \operatorname{sgn}(\xi).
+    $$
 
 ## Depends on
 

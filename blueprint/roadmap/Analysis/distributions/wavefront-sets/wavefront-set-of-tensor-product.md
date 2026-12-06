@@ -18,6 +18,7 @@ $$
 
 ## Depends on
 
+- [Tensor product of distributions](../oscillatory-integrals-and-kernels/tensor-product-of-distributions.md)
 - [Hörmander's wavefront set](hormander-wavefront-set.md)
 - [Projection, conic closedness, and microlocal localization of wavefront sets](wavefront-set-projection-and-localization.md)
 

@@ -5,15 +5,17 @@ For every distribution $u \in \mathcal{D}'(U)$ on an open set $U \subseteq \math
 Let $\pi \colon U \times (\mathbb{R}^n \setminus \{0\}) \to U$ be the canonical projection $\pi(x, \xi) = x$. For all $u, v \in \mathcal{D}'(U)$, all $\psi \in C^\infty(U)$, and every multi-index $\alpha \in \mathbb{N}^n$:
 
 1. **Conic closedness.** $\mathrm{WF}(u)$ is closed in $U \times (\mathbb{R}^n \setminus \{0\})$ and invariant under positive dilation $(x, \xi) \mapsto (x, t\xi)$ for $t > 0$.
+
 2. **Projection onto singular support.**
 
-$$
-\pi(\mathrm{WF}(u)) = \operatorname{sing\,supp}(u).
-$$
+    $$
+    \pi(\mathrm{WF}(u)) = \operatorname{sing\,supp}(u).
+    $$
 
-In particular, $\mathrm{WF}(u) = \emptyset$ if and only if $u \in C^\infty(U)$.
+    In particular, $\mathrm{WF}(u) = \emptyset$ if and only if $u \in C^\infty(U)$.
 
 3. **Shrinking lemma and microlocal cutoff.** For every $w \in \mathcal{E}'(\mathbb{R}^n)$ and $\psi \in C_c^\infty(\mathbb{R}^n)$, $\Sigma(\psi w) \subseteq \Sigma(w)$; consequently, $\mathrm{WF}(\psi u) \subseteq \mathrm{WF}(u)$ for all $\psi \in C^\infty(U)$.
+
 4. **Subadditivity and differentiation.** $\mathrm{WF}(u + v) \subseteq \mathrm{WF}(u) \cup \mathrm{WF}(v)$ and $\mathrm{WF}(\partial^\alpha u) \subseteq \mathrm{WF}(u)$.
 
 ## Depends on
