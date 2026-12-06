@@ -25613,6 +25613,7 @@
   "WantedExt/NumberTheory/ModInverseSwitchingWanted": {"to": "NumberTheory/congruences/congruences-modular-arithmetic", "title": "Modular inverses from the Euclidean algorithm"},
   "WantedExt/NumberTheory/ModifiedDegenerateBernoulliWanted": {"to": "NumberTheory/special-numbers/euler-genocchi-poly-bernoulli", "title": "Degenerate Bernoulli polynomials"},
   "WantedExt/NumberTheory/ModularForms/KroneckerFirstLimitWanted": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Kronecker's first limit formula"},
+  "WantedExt/NumberTheory/ModularFormsTypeWanted": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "Deligne–Serre theorem on weight one forms"},
   "WantedExt/NumberTheory/ModularInverseProductMeanWanted": {"to": "NumberTheory/exponential-sums", "title": "Mean values of products of modular inverses"},
   "WantedExt/NumberTheory/MonochromaticCoveringSystemErdosProblem8Wanted": {"to": "NumberTheory/congruences/covering-systems", "title": "Covering systems"},
   "WantedExt/NumberTheory/MonochromaticDivisorUnitFractionsErdosProblem45Wanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Monochromatic unit fraction sums"},

@@ -31,3 +31,5 @@ two characters (§8.1).
 - [Bounded order of semisimple subgroups of GL₂(F_ℓ) with few characteristic polynomials](bounded-semisimple-subgroups-of-gl2-with-few-characteristic-polynomials.md)
 - [Representations modulo ℓ attached to a weight-one cuspidal eigenform](representations-mod-l-of-a-weight-one-cuspidal-eigenform.md)
 - [Uniform bound on the images of the representations modulo ℓ](uniform-bound-on-the-images-of-the-representations-mod-l.md)
+- [Has Type KEpsilon](has-type-kepsilon.md)
+- [Hecke Type Coefficient](hecke-type-coefficient.md)

@@ -38,16 +38,14 @@ zero form satisfies $0|T_p = a \cdot 0$ for every $a \in \mathbb{C}$.
 These are the definitions of §§1.1–1.6 of Deligne–Serre, with $T_p$ given by their formula (1.6.1); the eigenvectors of
 their Théorème 4.1 and Proposition 5.1 are forms that are not identically zero.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md), for the group under which a modular form of weight $k$ is invariant
 - [Congruence subgroup $\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for the transformation law with the character $\varepsilon$
 - [Cusp form](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the cusp forms of weight $k$ for $\Gamma_1(N)$
 - [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md), for eigenvectors, which are nonzero
-
-## Proof depends on
-
-This node has no prerequisites.
 
 ## Sources
 
