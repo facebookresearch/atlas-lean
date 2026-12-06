@@ -41,4 +41,30 @@ example : (⟨_, projectorStructure ℝ (EuclideanSpace ℝ (Fin 1))⟩ :
     Σ A : Type, PartialBooleanStructure A) ∈ projectorClassFinDim ℝ :=
   ⟨1, le_rfl, rfl⟩
 
+/-- The two-element structure on `Bool` in which every pair is commeasurable. -/
+private def boolStructure : PartialBooleanStructure Bool where
+  zero := false
+  one := true
+  commeas _ _ := True
+  neg := not
+  join a b _ := a || b
+  meet a b _ := a && b
+
+/-- Non-vacuity: the two-element total structure is a partial Boolean algebra, with `Bool`
+itself as the Boolean algebra extending every set of elements. -/
+example : boolStructure.IsPartialBooleanAlgebra := by
+  refine ⟨fun _ => trivial, fun _ _ _ => trivial, fun S _ =>
+    ⟨Set.univ, Set.subset_univ S, trivial, trivial, fun _ _ _ _ _ => trivial, ?_⟩⟩
+  refine ⟨(Equiv.Set.univ Bool).booleanAlgebra, rfl, rfl, fun _ => rfl, fun _ _ _ => rfl,
+    fun _ _ _ => rfl⟩
+
+/-- The identity is a morphism of every partial Boolean structure. -/
+example {A : Type} (P : PartialBooleanStructure A) : P.IsHom P id where
+  map_commeas h := h
+  map_zero := rfl
+  map_one := rfl
+  map_neg _ := rfl
+  map_join _ _ _ := rfl
+  map_meet _ _ _ := rfl
+
 end MathlibExt.QuantumInformation.PartialBooleanAlgebra
