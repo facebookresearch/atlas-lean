@@ -2325,6 +2325,7 @@
   "WantedExt/TheoryOfComputation/LR1ParsingWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "LR(1) grammars"},
   "WantedExt/TheoryOfComputation/LTLSafetyAutomatonWanted": {"to": "Logic/temporal-logic", "title": "Büchi automata for a fragment of linear temporal logic"},
   "WantedExt/TheoryOfComputation/LambdaCalculusEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Untyped lambda calculus"},
+  "WantedExt/TheoryOfComputation/LengthMinimalSolutionWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "WantedExt/TheoryOfComputation/LockSharingDeadlockAvoidanceWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/LongChoiceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance", "folder": "tfnp-hierarchies-and-avoidance"},
   "WantedExt/TheoryOfComputation/McNaughtonWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Rabin and Streett automata"},
