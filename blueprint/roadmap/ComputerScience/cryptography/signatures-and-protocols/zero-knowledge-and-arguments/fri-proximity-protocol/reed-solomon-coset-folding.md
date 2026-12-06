@@ -8,7 +8,9 @@ $$
 
 where $f_0, \dots, f_{a-1}$ are the inverse-DFT components of $f$ on each fiber, i.e. the unique polynomials with $f(X) = \sum_r X^r f_r(X^a)$ on $D$. If $f$ is a Reed–Solomon codeword of dimension $ak$ on $D$, then $\mathrm{Fold}(f, z)$ is a Reed–Solomon codeword of dimension $k$ on $D^a$, for every $z$; and $f$ is recovered fiberwise from its $a$ components.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Reed-Solomon code](../../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/code.md)
 
