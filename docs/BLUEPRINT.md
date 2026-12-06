@@ -67,6 +67,24 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   unsatisfiable, mis-specified or private, the page states the source's
   mathematics and holds the declaration back, as
   [Maintaining articles](#maintaining-articles) describes.
+- **Keep a linked page to its declaration.** A linked page's statement states
+  exactly what its declaration states, and a page links a declaration only when
+  the declaration states the page's main result: never move a main result into
+  the Remarks to fit a link; leave the page planned, or unlink it
+  ([Maintaining articles](#maintaining-articles)). What the page's sources claim
+  beyond it stays on the page, in a paragraph under `## Remarks` that opens
+  "The source's claims beyond the statement above." The paragraph only quotes:
+  each claim verbatim and credited to its source with a locator, and, when no
+  source that makes it settles it (Rest on settled sources, below), followed by
+  a note saying so, such as "The source is an unrefereed preprint."; it states
+  nothing of the page's own and is no `## Expansion`. Where another page states
+  a claim through its own declaration, link that page rather than quoting the
+  claim. Any other clause, one that the declaration does not state and no source
+  claims, such as a derivation or a counterexample, goes in the issue or pull
+  request description, not on the page. This holds for a statement a pull
+  request writes or changes; it does not sweep pages already on `main`. A Lean
+  pull request that restates a linked declaration fixes its page so
+  ([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)).
 - **Be unambiguous.** A planned page, one with no Lean link (a held page
   included), states its result precisely enough that a reader knows exactly
   which statement is meant, and cites the source it follows. It is reviewed
@@ -516,11 +534,12 @@ A Lean pull request runs no sync: the next
 [graph-sync batch](#graph-sync-batches) runs it over all the Lean merged since
 the last batch, and so writes what each Lean pull request's own run would
 ([Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
-It makes only the edits the errors below ask for. A graph pull request that
-changes the Lean, such as an expansion that adds wanted statements, runs the
-sync scoped to its own changes, from the commit its branch starts at on the
-branch it targets (here `main`, with `origin` this repository), and commits
-what it writes:
+It makes only the edits the errors below ask for, and fixes by hand each linked
+page whose declaration it restates ([Writing pages](#writing-pages)). A graph
+pull request that changes the Lean, such as an expansion that adds wanted
+statements, runs the sync scoped to its own changes, from the commit its branch
+starts at on the branch it targets (here `main`, with `origin` this repository),
+and commits what it writes:
 
 ```sh
 python scripts/sync_wiki.py declarations --base "$(git merge-base origin/main HEAD)"
@@ -572,11 +591,11 @@ first, since a commit may take either. `--report FILE` also writes the findings
 as JSON. The `graph
 sync` check runs it on every pull request and merge group, and only reports for
 now ([GitHub Actions and publication](#github-actions-and-publication)). Of a
-Lean pull request, whose wiki changes are at most edits to links files, and of
-a merge group, it asks only for what the errors above name: their missing
-pages, digests and part lists are the next batch's. It still lists the pages
-whose declaration's docstring changed, for the pull request's reviewer to
-check.
+Lean pull request, whose wiki changes are at most edits to links files and to
+existing pages, and of a merge group, it asks only for what the errors above
+name: their missing pages, digests and part lists are the next batch's. It still
+lists the pages whose declaration's docstring changed, for the pull request's
+reviewer to check.
 
 After an upstream merge, a maintainer runs the sync over the whole project:
 
@@ -1354,11 +1373,11 @@ sources only, with no Lean build, and takes a few minutes. It only reports for
 now: the check's step cannot fail the job, which is not a required check. The
 verdict, the command that fixes it and whether the PR's wiki changes are only
 the sync's go to the job summary and the `graph-sync` artifact. A PR that
-changes Lean and no graph file but links files, and a merge group, are held only to the
-check's errors: the links and markers their Lean leaves behind, which the
-summary lists alone. With none, the job says that the next graph-sync batch
-writes their pages, asks for no sync, and lists the pages whose declaration's
-docstring changed, to check.
+changes Lean and, of the graph files, only links files and existing pages, and a
+merge group, are held only to the check's errors: the links and markers their
+Lean leaves behind, which the summary lists alone. With none, the job says that
+the next graph-sync batch writes their pages, asks for no sync, and lists the
+pages whose declaration's docstring changed, to check.
 
 Publication is disabled until a repository maintainer:
 

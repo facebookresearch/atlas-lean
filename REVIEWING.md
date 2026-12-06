@@ -157,33 +157,36 @@ only warns about, what `autoform audit` reports, and what only a reader can:
 | **Cards** | Is each card one idea a reader would look for? | Its main statement is that idea stated exactly, its opening states it faithfully, its `## Idea` helps a learner, and its importance and level are right. A stronger, weaker or special form of the main statement belongs in the card only with a reason in its `## Statements` item. Links to other cards are teaching links under `## Background` ([Cards](docs/BLUEPRINT.md#cards)); a card never carries dependency sections. |
 | **Held pages** | Is the hold still justified? | Don't ask to relink a page whose annotation records a `held` declaration; check that the reason holds and, unless the declaration is private by design, that its issue is linked. |
 
-A Lean pull request leaves its new declarations' pages and annotation rows,
-placements, folder lists and docstring digests to the next graph-sync batch:
-don't ask it for them
+A Lean pull request leaves its new declarations' pages, annotation rows and
+folder-list items, placements and docstring digests to the next graph-sync
+batch: don't ask it for them
 ([Lean pull requests and graph pull requests](CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
 It carries what the batch cannot write, so check:
 
-- that each docstring it adds or changes opens with exactly what its
-  declaration states, every hypothesis and convention included, and says where
-  anything else it states comes from: the batch makes pages from docstrings,
-  and no later review compares those pages with the Lean;
-- that its `Graph:` line names every planned page that one of its declarations
-  states, and that each new module that
+- that each docstring it adds or changes opens with exactly what its declaration
+  states, every hypothesis and convention that changes the meaning, and says
+  where anything else it states comes from: the batch makes pages from
+  docstrings, and no later review compares those pages with the Lean;
+- that its `Graph:` line names every planned page it proves, fixes or extends,
+  compound ones included, and, when it brings in work of unmerged pull requests,
+  their article ids and lines, and none of a pull request that has merged into
+  `main`, and that each new module that
   [Say how a pull request touches the graph](CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
-  asks a `Place:` line of has one, naming a field that fits it;
+  asks a `Place:` line of has one, naming a field that fits it, new being
+  counted against `main`;
 - that for each page linked to a declaration whose statement it changes, or
   whose link it points at a successor that states something else, it fixes the
-  page: the page then states exactly what the declaration states, keeps what
-  its sources claim beyond that under its `## Remarks`, verbatim and credited,
-  and holds no other clause that neither the declaration states nor a source
-  claims. A declaration that would no longer state its page's main result
-  changes only in a graph pull request that unlinks the page
+  page as [Writing pages](docs/BLUEPRINT.md#writing-pages) says for a linked
+  page, and its item on its folder page if the fix changes its title. A
+  declaration that would no longer state its page's main result changes only in
+  a graph pull request that unlinks the page
   ([Say how a pull request touches the graph](CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph));
-- that its other wiki changes are only for the declarations it renames, moves
-  or removes: links pointed at their successors, keeping their article ids, or
-  reference links removed, and the `held` markers and `duplicates` entries that
-  name them updated as well, which `check the graph` does not check. Removing a
-  page's own declaration with no successor is a graph change;
+- that its other wiki changes are only for the declarations it renames, moves or
+  removes, beyond those page fixes: links pointed at their successors, keeping
+  their article ids, or reference links removed, and the `held` markers and
+  `duplicates` entries that name them updated as well, which `check the graph`
+  does not check. Removing a page's own declaration with no successor is a graph
+  change;
 - for each other page `graph sync` lists as its declaration's docstring
   changed, the declaration's statement unchanged, that the page still says what
   the declaration states, or that a page-problem issue or graph pull request
