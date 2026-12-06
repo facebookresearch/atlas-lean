@@ -235,9 +235,10 @@ A pull request changes the Lean or the graph:
   request** changes these, and in the graph only what keeps `main`'s links
   whole and its linked pages true to the Lean (below). It runs no sync: the next
   [graph-sync batch](docs/BLUEPRINT.md#graph-sync-batches) gives its new
-  documented declarations their pages, annotation rows and folder lists,
-  writes their docstring digests, and places the new modules that a `Place:`
-  line names or that take a placed module's declarations.
+  documented declarations their pages, annotation rows and folder lists, writes
+  their docstring digests, and places the new modules that a `Place:` line names
+  or that take declarations only of modules `scripts/taxonomy.json` already
+  places, all in one place.
 - **Graph side:** everything under `blueprint/`, and `scripts/taxonomy.json`,
   `scripts/wiki-sync.json`, the card move ledger (`scripts/card-moves.jsonl`
   and `scripts/card-moves.d/`) and
@@ -253,18 +254,20 @@ A pull request changes the Lean or the graph:
   `duplicates` entries that name it; one that changes what a linked page says,
   by changing the statement of the page's declaration or by pointing the
   page's link at a successor that states something else, fixes that page by
-  hand in the same pull request; and a bump updates the rows of the
+  hand in the same pull request, with its folder-page item if the fix changes
+  its title; and a bump updates the rows of the
   Mathlib-credited pages whose declarations it moves
   ([the next section](#say-how-a-pull-request-touches-the-graph)). Removing a
   page's own declaration with no successor stays a graph change. Provenance
   rows stay with the Lean they describe.
 - **Placement:** a new module says where it goes on a `Place:` line, unless a
-  placement already covers it, its own or its folder's, or it takes older
-  modules' declarations, all from modules that share one place, which the
-  batch then gives it. Otherwise the batch leaves it in its subject's
-  `not-yet-classified/` folder for an editor to place. A module in a folder
-  that is no subject gets pages from a `Place:` line in its own pull request;
-  placed later, it needs a sync over the whole project to get them.
+  placement already covers it, its own or its folder's, or it takes declarations
+  only of modules that `scripts/taxonomy.json` on `main` already places, by
+  their own entry or their folder's, all in one place, which the batch then
+  gives it. Otherwise the batch leaves it in its subject's `not-yet-classified/`
+  folder for an editor to place. A module in a folder that is no subject gets
+  pages from a `Place:` line in its own pull request; placed later, it needs a
+  sync over the whole project to get them.
 
 A **graph-sync batch** is the pull request `scripts/graph_batch.py` makes on
 a fresh `main`, one at a time, every one or two hours: a maintainer,
@@ -306,21 +309,30 @@ Linked pages stay with the Lean: the batch never changes what an existing
 statement page states, so a linked page whose declaration a Lean pull request
 restates would keep the old statement until someone fixed it by hand. That pull
 request's author and reviewers know best what changed, and a statement page is
-not one of the shared files above, so the fix goes in the same pull request.
+not one of the shared files above, so the fix goes in the same pull request,
+with the page's item on its folder page when the fix changes its title.
 
 ### Say how a pull request touches the graph
 
-Each pull request description has one `Graph:` line, which ties its Lean to
-the [graph](docs/BLUEPRINT.md#graph-rules). It lists the article ids (`af_…`)
-of the pages the pull request proves, fixes or extends, such as the ready tasks
-it takes, and adds `new` when it adds documented declarations, which get pages
+Each pull request description has one `Graph:` line, which ties its Lean to the
+[graph](docs/BLUEPRINT.md#graph-rules). It lists the article ids (`af_…`) of the
+pages the pull request proves, fixes or extends, such as the ready tasks it
+takes, and adds `new` when it adds documented declarations, which get pages
 under [Maintaining articles](docs/BLUEPRINT.md#maintaining-articles). It is
 `Graph: none` only when the pull request changes nothing the graph shows, and
-`Graph: batch` on a graph-sync batch. Name every planned page that one of the
-pull request's declarations states: the batch links a planned page only when a
-merged pull request's `Graph:` line names it, and otherwise gives the
-declaration a page of its own where its module's pages go, so that one result
-has two pages.
+`Graph: batch` on a graph-sync batch. Name every planned page it proves, fixes
+or extends, compound ones included, which only several of its declarations state
+together: the batch links a planned page only when a merged pull request's
+`Graph:` line names it, and otherwise gives a declaration that states it a page
+of its own where its module's pages go, so that one result has two pages; a
+compound page it leaves to an editor, holding back those declarations' pages
+([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)). The batch reads
+only the description of the pull request whose merge into `main` brings a
+declaration or module in, so that description carries its article ids and
+`Place:` lines. In a stack, the pull request whose merge into `main` brings in
+the work of others carries their lines; drop the article ids of any that merged
+into `main` before it, as the batch links no planned page that two merged pull
+requests name.
 
 - **Each new module says where it goes.** Add a line for it after the `Graph:`
   line, `Place: <module> -> <field>`, or `Place: <module> -> <field> | <topic>`
@@ -341,9 +353,11 @@ has two pages.
   to each new module of the libraries the explorer shows (`MathlibExt`,
   `CSLibExt`, `PhyslibExt`, `Domains` and `WantedExt`, not their test
   libraries) that no placement covers yet, neither its own nor its folder's,
-  unless it takes older modules' declarations, all from modules that share one
-  place: the batch gives it that place, and a line naming another place would
-  leave it unplaced, as its moved pages already sit there. Without a line, the
+  unless it takes declarations only of modules that `scripts/taxonomy.json` on
+  `main` already places, by their own entry or their folder's, all in one place:
+  the batch gives it that place, and a line naming another place would leave it
+  unplaced, as its moved pages already sit there. Without a
+  line, the
   batch places a module only as the Placement item of
   [Lean pull requests and graph pull requests](#lean-pull-requests-and-graph-pull-requests)
   says, often in its subject's `not-yet-classified/` folder, and a module in a
@@ -359,9 +373,9 @@ has two pages.
   `scripts/taxonomy.json` as it is.
 - **A docstring states what its declaration states.** Open the docstring of
   each documented declaration the pull request adds or changes with exactly
-  what the declaration states, every hypothesis and convention included
-  ([Writing pages](docs/BLUEPRINT.md#writing-pages)), and say where anything
-  else it states comes from: a credit to its source, or a limit such as
+  what the declaration states, every hypothesis and convention that changes the
+  meaning ([Writing pages](docs/BLUEPRINT.md#writing-pages)), and say where
+  anything else it states comes from: a credit to its source, or a limit such as
   "derived here" for a clause the Lean proves; a wanted statement, whose Lean
   proves nothing yet, says "The source does not prove …" instead. The batch
   makes the declaration's page from its docstring, and no later review compares
@@ -380,19 +394,16 @@ has two pages.
 - **A restated declaration keeps its page true.** When the pull request changes
   what a declaration that a page links states, or points a page's link at a
   successor that states something else, fix the page by hand in the same pull
-  request. Its statement then states exactly what the declaration states
-  ([Writing pages](docs/BLUEPRINT.md#writing-pages)). What its sources claim
-  beyond that stays on the page, under its `## Remarks`, verbatim and credited
-  with a locator, in a paragraph that opens "The source's claims beyond the
-  statement above." Any other clause, one that neither the declaration states
-  nor a source claims, goes in the pull request's description, not on the
-  page. This edit keeps a Lean pull request a Lean pull request; like every
-  change under `blueprint/`, it needs a code owner's approval. Leave the
-  declaration's docstring digest to the batch; if the fix changes the page's
-  title, change its item on its folder page too. If the declaration would no
-  longer state the page's main result, change it in a graph pull request that
-  unlinks the page and writes its prerequisites, as for a declaration removed
-  with no successor (below).
+  request, as [Writing pages](docs/BLUEPRINT.md#writing-pages) says for a linked
+  page: its statement then states exactly what the declaration states, and what
+  its sources claim beyond that moves to its `## Remarks`. If the fix changes
+  the page's title, change the page's item on its folder page to match. These
+  edits keep a Lean pull request a Lean pull request; like every change under
+  `blueprint/`, they need a code owner's approval. Leave the declaration's
+  docstring digest to the batch. If the declaration would no longer state the
+  page's main result, change it in a graph pull request that unlinks the page
+  and writes its prerequisites, as for a declaration removed with no successor
+  (below).
 - **A page's own declaration removed with no successor** leaves a planned page
   ([Writing pages](docs/BLUEPRINT.md#writing-pages)), which needs its own
   prerequisites: remove the declaration in a graph pull request that unlinks
@@ -582,7 +593,8 @@ A graph PR changes the ATLAS wiki; its content follows the
 make a pull request one: a Lean pull request's edits for the declarations it
 renames, moves, removes or restates (links, `held` markers, `duplicates`
 entries and Mathlib-credited rows, and its fixes of the linked pages of the
-declarations it restates; see [Say how a pull request touches the
+declarations it restates, with the folder-page item of a page whose title a fix
+changes; see [Say how a pull request touches the
 graph](#say-how-a-pull-request-touches-the-graph)),
 whose links `check the graph` checks and whose markers and entries
 `graph sync` reports, and a graph-sync batch, which
