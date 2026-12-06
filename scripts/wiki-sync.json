@@ -100883,6 +100883,7 @@
 "MathlibExt.Logic.SelfComplementaryGraphsNotBorelAMR150Problem0049Wanted.selfComplementaryGraphs": "9b57caeb8310de17",
 "MathlibExt.Logic.SelfComplementaryGraphsNotBorelAMR150Problem0049Wanted.selfComplementaryGraphsBorel": "fa07e9d5ed069731",
 "MathlibExt.Logic.SelfComplementaryGraphsNotBorelAMR150Problem0049Wanted.selfComplementaryGraphsBorel_refuted": "c758291688ea0a5a",
+"MathlibExt.Logic.WeakRankPrincipleWanted.weak_rank_principle": "3bbc236538023f75",
 "MathlibExt.MeasureTheory.AbsContLusinNPropertyWanted.volume_image_eq_zero_of_absolutelyContinuous": "abd9e2f363fecd57",
 "MathlibExt.MeasureTheory.AeNullSequenceUnboundedMultipliersWanted.exists_tendsto_abs_atTop_and_ae_tendsto_mul_zero": "7d9c04509f9b885c",
 "MathlibExt.MeasureTheory.BrenierWanted.brenier": "0d3f5c1284d75459",
