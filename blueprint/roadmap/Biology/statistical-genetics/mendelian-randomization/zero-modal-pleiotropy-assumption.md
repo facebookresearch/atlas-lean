@@ -14,15 +14,15 @@ $$n_0 > \max(n_1, \dots, n_k),$$
 
 that is, the most frequent value of $b_j$ is $0$. For weights $w_j$ attached to the variants, the weighted version requires the total weight of the valid variants to exceed the total weight of every group of variants sharing a nonzero bias.
 
-Under ZEMPA the mode of the ratio estimands $\{\beta_{Rj}\}$ is the causal effect $\beta$, even when most variants are invalid.
-
-## Depends on
-
-- [Ratio estimate of a single SNP](ratio-estimate.md)
+Under ZEMPA the mode of the ratio estimands $\{\beta_{Rj}\}$ is the causal effect $\beta$, even when most variants are invalid; under the weighted version the weighted mode of the ratio estimands is $\beta$.
 
 ## Expansion
 
 The mode of the multiset $\{\beta + b_j\}$ is $\beta + b^\dagger$ where $b^\dagger$ is the most frequent bias; ZEMPA says $b^\dagger = 0$. ZEMPA is weaker than the majority-valid condition behind the median estimators: if $n_0 > L/2$, every other group has $n_l \le L - n_0 < n_0$ (and likewise for total weights), so the majority condition implies ZEMPA, but not conversely. With eight variants, two valid and six invalid with distinct biases satisfy ZEMPA but not the majority condition, and ZEMPA fails when three of those six share a bias (Figure 1 of the source).
+
+Statement prerequisites:
+
+- [Ratio estimate of a single SNP](ratio-estimate.md)
 
 ## Sources
 
