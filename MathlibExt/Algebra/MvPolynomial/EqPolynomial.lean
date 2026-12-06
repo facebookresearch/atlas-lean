@@ -15,7 +15,9 @@ import Mathlib.Algebra.MvPolynomial.CommRing
 # The multilinear equality polynomial
 
 For a commutative ring $R$ and a finite type $\sigma$, the equality polynomial is
+
 $$\widetilde{\mathrm{eq}}(x, y) = \prod_{i \in \sigma} \bigl(x_i y_i + (1 - x_i)(1 - y_i)\bigr)$$
+
 in the variables $x_i$ (`X (Sum.inl i)`) and $y_i$ (`X (Sum.inr i)`), $i \in \sigma$. It has
 degree at most one in each variable, and at points $x, y \in R^\sigma$ whose coordinates lie in
 $\{0, 1\}$ it is $1$ if $x = y$ and $0$ otherwise. Read the Boolean values true and false as $1$
