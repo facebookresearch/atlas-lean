@@ -14,12 +14,6 @@ $$Z_4(i\omega) = \frac{i\omega L Z_c}{Z_c + i\omega L} + \frac{R}{1 + i\omega R 
 
 **Proof sketch.** Substituting harmonic phasors $P = \hat{P} e^{i\omega t}$, $P_c = \hat{P}_c e^{i\omega t}$, $Q_L = \hat{Q}_L e^{i\omega t}$, and $Q = \hat{Q} e^{i\omega t}$ into each linear state-space system solves algebraically for $\hat{P}_c = \frac{R}{1 + i\omega R C}\hat{Q}$ and $\hat{Q} - \hat{Q}_L = \frac{i\omega L}{Z_c + i\omega L}\hat{Q}$ (with nonzero denominators for real $\omega$), yielding $Z_2$, $Z_3$, and $Z_4$. Setting $\omega = 0$ gives (1). Dividing numerator and denominator of $i\omega L Z_c / (Z_c + i\omega L)$ by $i\omega$ yields $L Z_c / (L + Z_c/(i\omega)) \to Z_c$ while $R / (1 + i\omega R C) \to 0$, proving (2).
 
-## Expansion
-
-Derived from the displayed impedance formulas, and stated by neither cited source: for every $\omega \ge 0$ and every $k \in \{2, 3, 4\}$, $\operatorname{Re} Z_k(i\omega) > 0$ (strict passivity), since
-
-$$\operatorname{Re}\Bigl(\frac{R}{1 + i\omega R C}\Bigr) = \frac{R}{1 + \omega^2 R^2 C^2} > 0, \qquad \operatorname{Re}\Bigl(\frac{i\omega L Z_c}{Z_c + i\omega L}\Bigr) = \frac{\omega^2 L^2 Z_c}{Z_c^2 + \omega^2 L^2} \ge 0.$$
-
 ## Depends on
 
 - [Two- and three-element Windkessel models](two-and-three-element-windkessel-models.md)
