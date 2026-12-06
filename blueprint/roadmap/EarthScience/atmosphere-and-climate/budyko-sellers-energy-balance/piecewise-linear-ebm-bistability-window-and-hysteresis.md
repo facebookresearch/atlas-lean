@@ -16,10 +16,6 @@ $$
 
 **Degenerate boundary ($Q_{\mathrm{high}} = Q_{\mathrm{low}} = Q^*$).** If $Q_{\mathrm{high}} = Q_{\mathrm{low}} = Q^*$, then $Q^* s = B$; every $Q \neq Q^*$ has a unique globally stable equilibrium (snowball for $Q < Q^*$, warm for $Q > Q^*$), whereas at $Q = Q^*$ the flux vanishes identically on $[T_i, T_f]$, yielding a continuum of equilibria.
 
-## Expansion
-
-**Benchmark values, derived here.** For $A = 200$, $B = 2$, $T_i = -10$, $T_f = 10$, $\alpha_i = 0.6$ and $\alpha_f = 0.3$, the thresholds are $Q_{\mathrm{low}} = 2200/7 \approx 314.29\,\mathrm{W\,m^{-2}}$ and $Q_{\mathrm{high}} = 450\,\mathrm{W\,m^{-2}}$, which strictly contain $Q = 340\,\mathrm{W\,m^{-2}}$ (the worked benchmark under [the zero-dimensional model](zero-dimensional-budyko-sellers-model.md)). The cited sources do not state these values.
-
 ## Depends on
 
 - [Piecewise-linear ice-albedo parameterization](piecewise-linear-ice-albedo-profile.md)
