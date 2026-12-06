@@ -1,6 +1,6 @@
 # Ji–Telgarsky decomposition of gradient descent on nonseparable data
 
-For any finite binary dataset under logistic loss, $\mathbb{R}^d$ splits orthogonally into a strictly overlapping subspace where gradient descent converges to a finite minimizer and a separable complement where, when that complement is nonempty, it diverges along the max-margin ray.
+For any finite binary dataset under logistic loss, $\mathbb{R}^d$ splits orthogonally into a strictly overlapping subspace where gradient descent converges to a finite minimizer and a separable complement where, when some example lies outside the overlapping index set ($S_c \ne \{1, \dots, n\}$), it diverges along the max-margin ray.
 
 Let $S = \{(x_i, y_i)\}_{i=1}^n \subset \mathbb{R}^d \times \{-1, +1\}$ be any finite dataset (not necessarily separable) normalized so that $\|y_i x_i\|_2 \le 1$ for all $i$, let $\ell(z) = \log(1 + e^{-z})$ be the logistic loss, and let
 

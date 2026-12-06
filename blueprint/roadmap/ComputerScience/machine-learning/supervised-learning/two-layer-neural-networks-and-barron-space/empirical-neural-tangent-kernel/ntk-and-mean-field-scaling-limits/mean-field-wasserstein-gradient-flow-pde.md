@@ -2,7 +2,7 @@
 
 In mean-field scaling, rescaled gradient flow on neuron parameters induces a Wasserstein-2 gradient flow of the population risk governed by the nonlinear continuity PDE $\partial_t \mu_t = \nabla \cdot (\mu_t \nabla \Psi(\cdot; \mu_t))$.
 
-Let $R(\mu)$ be the mean-field population risk functional on $\mathcal{P}_2(\Theta)$ with potential $V$ and symmetric interaction kernel $U$, and assume that $V$ is differentiable and $U$ is differentiable in its first argument, with $\nabla V$ and $\nabla_1 U$ bounded and Lipschitz continuous. Then $\Psi(\cdot; \mu)$ below is differentiable for every $\mu$, with $\nabla_\theta \Psi(\theta; \mu) = \nabla V(\theta) + \int_\Theta \nabla_1 U(\theta, \theta')\, d\mu(\theta')$.
+Let $R(\mu)$ be the mean-field population risk functional on $\mathcal{P}_2(\Theta)$ with potential $V$ and symmetric interaction kernel $U$, and assume that $V$ is differentiable and $U$ is differentiable in its first argument, with $\nabla V$ and $\nabla_1 U$ bounded and Lipschitz continuous.
 
 The **first variation** (effective potential) of $R$ at $\mu \in \mathcal{P}_2(\Theta)$ is the function $\Psi(\cdot; \mu) : \Theta \to \mathbb{R}$ given by
 

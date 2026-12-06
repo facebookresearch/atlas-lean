@@ -10,8 +10,8 @@ $$
 
 Define the empirical tangent kernel $K(w) = DF(w) DF(w)^\top \in \mathbb{R}^{n \times n}$. Let $w_0 \in \mathbb{R}^m$ and $R > 0$, and suppose that:
 
-1. the loss $\mathcal{L}$ has $\beta$-Lipschitz gradient on all of $\mathbb{R}^m$ ($\beta > 0$), so that $\|\nabla \mathcal{L}(w)\|_2^2 \le 2 \beta \mathcal{L}(w)$ for every $w$;
-2. the tangent kernel is uniformly well-conditioned on the closed ball $B(w_0, R)$: $\lambda_{\min}(K(w)) \ge \mu > 0$ for every $w \in B(w_0, R)$ (with the first condition this forces $\mu \le \beta$);
+1. the loss $\mathcal{L}$ has $\beta$-Lipschitz gradient on all of $\mathbb{R}^m$ ($\beta > 0$);
+2. the tangent kernel is uniformly well-conditioned on the closed ball $B(w_0, R)$: $\lambda_{\min}(K(w)) \ge \mu > 0$ for every $w \in B(w_0, R)$;
 3. the radius satisfies $R \ge \frac{2 \sqrt{2 \beta \mathcal{L}(w_0)}}{\mu}$.
 
 Then:
@@ -22,12 +22,6 @@ Then:
 
 $$
 \mathcal{L}(w_t) \le (1 - \eta \mu)^t \mathcal{L}(w_0).
-$$
-
-The PL inequality follows directly from
-
-$$
-\|\nabla \mathcal{L}(w)\|_2^2 = (F(w) - y)^\top K(w) (F(w) - y) \ge \mu \|F(w) - y\|_2^2 = 2 \mu \mathcal{L}(w).
 $$
 
 ## Depends on

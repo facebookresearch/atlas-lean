@@ -2,7 +2,7 @@
 
 On any fixed horizon $[0, T]$, the empirical parameter measure of width-$m$ online SGD with step size $\varepsilon \le 1$ concentrates around the deterministic mean-field PDE solution at rate $C e^{CT} \sqrt{1/m \vee \varepsilon} \sqrt{d + \log(m/\varepsilon)}$.
 
-Assume, with constants $K_1, K_2, K_3$: the step-size schedule $\xi$ is bounded and Lipschitz, $\|\xi\|_\infty, \|\xi\|_{\mathrm{Lip}} \le K_1$, with $\int_0^\infty \xi(t)\, dt = \infty$; the activation $\sigma_*(x; \theta)$ is bounded, $\|\sigma_*\|_\infty \le K_2$, with sub-Gaussian gradient $\|\nabla_\theta \sigma_*(x; \theta)\|_{\psi_2} \le K_2$, and the labels are bounded, $|y| \le K_2$; and $\nabla V$ and $\nabla_1 U$ are bounded by $K_3$ and $K_3$-Lipschitz. Let $\mu_0 \in \mathcal{P}(\Theta)$, $\Theta = \mathbb{R}^d$, and let $(\mu_t)_{t \ge 0}$ be the solution of the mean-field PDE from $\mu_0$.
+Assume, with constants $K_1, K_2, K_3$: the step-size schedule $\xi : [0, \infty) \to [0, \infty)$ is bounded and Lipschitz, $\|\xi\|_\infty, \|\xi\|_{\mathrm{Lip}} \le K_1$, with $\int_0^\infty \xi(t)\, dt = \infty$; the activation $\sigma_*(x; \theta)$ is bounded, $\|\sigma_*\|_\infty \le K_2$, with sub-Gaussian gradient $\|\nabla_\theta \sigma_*(x; \theta)\|_{\psi_2} \le K_2$, and the labels are bounded, $|y| \le K_2$; and $\nabla V$ and $\nabla_1 U$ are bounded by $K_3$ and $K_3$-Lipschitz. Let $\mu_0 \in \mathcal{P}(\Theta)$, $\Theta = \mathbb{R}^d$, and let $(\mu_t)_{t \ge 0}$ be the solution of the mean-field PDE from $\mu_0$.
 
 Draw i.i.d. initial neurons $\theta_1^{(0)}, \dots, \theta_m^{(0)} \sim \mu_0$ for a width-$m$ two-layer network in $1/m$ scaling, and run online stochastic gradient descent with step size $s_k = \varepsilon \xi(k \varepsilon)$. Let $\hat{\mu}_k^{(m)} = \frac{1}{m} \sum_{j=1}^m \delta_{\theta_j^{(k)}}$ be the empirical parameter measure and $R_m(\theta^{(k)})$ the population risk of the width-$m$ network. Then:
 
@@ -14,8 +14,6 @@ $$
 $$
 
 where $\operatorname{err}_{m,d}(z) = \sqrt{1/m \vee \varepsilon}\, \bigl(\sqrt{d + \log(m/\varepsilon)} + z\bigr)$.
-
-In particular, as $m \to \infty$ and $\varepsilon \to 0$ with $(1/m \vee \varepsilon)(d + \log(m/\varepsilon)) \to 0$, the finite-width SGD trajectory concentrates uniformly on $[0, T]$ around the deterministic mean-field PDE.
 
 ## Depends on
 
@@ -40,3 +38,4 @@ A complete expansion formalizes the Sznitman synchronous coupling of Mei, Montan
 ## Sources
 
 - S. Mei, A. Montanari, and P.-M. Nguyen, *A mean field view of the landscape of two-layer neural networks*, Proceedings of the National Academy of Sciences 115(33) (2018), E7665–E7671, Theorem 3 (Equations (18)–(19)). <https://doi.org/10.1073/pnas.1806579115>
+- S. Mei, A. Montanari, and P.-M. Nguyen, *A mean field view of the landscape of two-layer neural networks*, arXiv:1804.06561v2 (2018), Theorem 3, which states the almost-sure weak limit of item 1 for a fixed time $t$. <https://arxiv.org/abs/1804.06561v2>
