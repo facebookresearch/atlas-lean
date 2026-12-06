@@ -8,14 +8,6 @@ An affine betweenness structure is a subset T of a Euclidean space with the tern
 
 For example $\mathbb R^2$, $\mathbb Q^2$, the plane of real algebraic numbers and the unit cube $[0, 1]^3$ extend linearly in 2D.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Tarski's axiomatization of plane geometry uses betweenness and equidistance; the first-order theory of $(\mathbb R^2, \beta, \equiv)$ is decidable. Betweenness alone defines collinearity and lines, which the undecidability proofs use to interpret grids: a unary predicate marks discretely spaced sequences of points along lines, and grid points are recovered as intersections of lines.

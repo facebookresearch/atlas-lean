@@ -6,6 +6,8 @@ Ziegler's theorem on finite subtheories of the theory of the real field and its 
 - [Metric Wu planes and ordered origami planes](metric-wu-planes-and-ordered-origami-planes.md)
 - [Finite extensions of metric Wu plane geometry true in the real plane are undecidable](finite-extensions-of-metric-wu-plane-geometry.md)
 - [The theory of ordered origami planes is undecidable](theory-of-ordered-origami-planes-is-undecidable.md)
+- [Point](point.md)
+- [Affine Betweenness Data](affine-betweenness-data.md)
 - [Affine betweenness structures](affine-betweenness-structures.md)
 - [Affine, Pappian, Hilbert and Euclidean planes have undecidable theories](affine-pappian-hilbert-and-euclidean-planes.md)
 - [Betweenness with a finite unary predicate has a Π⁰₁-hard theory](betweenness-with-a-finite-unary-predicate-is.md)
