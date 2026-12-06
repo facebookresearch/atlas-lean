@@ -14,7 +14,7 @@ The lexicographic comparison in 2(c) is not needed for this conclusion.
 
 ## Remarks
 
-Inclusion concerns sets of variables, not their multiplicities. With $f\succ g$, the LPO clauses allow $f(x)\succ_{\mathrm{lpo}} g(x,x)$ because $f(x)$ dominates each occurrence of $x$.
+Inclusion concerns sets of variables, not their multiplicities.
 
 ## Depends on
 

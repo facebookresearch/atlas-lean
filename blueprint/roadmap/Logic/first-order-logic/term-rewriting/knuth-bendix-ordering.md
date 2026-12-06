@@ -20,7 +20,7 @@ The variable condition compares numbers of occurrences, not only sets of variabl
 
 ## Remarks
 
-In the equal-root case, the first unequal argument determines the left-to-right comparison, so recursive comparisons use two proper subterms. The condition on the number of occurrences is essential. With distinct unary $f$ and binary $g$, the pair $f(x),g(x,x)$ fails that condition regardless of their weights. The analogous LPO variable-set condition would not forbid the pair.
+In the equal-root case, the first unequal argument determines the left-to-right comparison, so recursive comparisons use two proper subterms. The condition on the number of occurrences is essential.
 
 ## Depends on
 

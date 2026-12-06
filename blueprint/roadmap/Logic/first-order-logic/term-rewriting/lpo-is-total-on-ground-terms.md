@@ -10,10 +10,6 @@ Proceed by strong induction on the total number of nodes $|s|+|t|$. Ground terms
 - Otherwise, for each $i$, $s_i \ne t$ and not $s_i \succ_{\mathrm{lpo}} t$, so the induction hypothesis for the pair $(s_i, t)$ gives $t \succ_{\mathrm{lpo}} s_i$. Symmetrically, $s \succ_{\mathrm{lpo}} t_j$ for every $j$. Because $\succ$ is total, $f \succ g$, $g \succ f$ or $f = g$. If $f \succ g$, then $s \succ_{\mathrm{lpo}} t$ by clause 2(b); if $g \succ f$, then $t \succ_{\mathrm{lpo}} s$ by clause 2(b).
 - If $f = g$, then $m = n$. If $s_i = t_i$ for all $i$, then $s = t$. Otherwise let $k$ be the first index with $s_k \ne t_k$. The induction hypothesis gives $s_k \succ_{\mathrm{lpo}} t_k$ or $t_k \succ_{\mathrm{lpo}} s_k$, so the argument lists are lexicographically ordered one way or the other, and clause 2(c) gives $s \succ_{\mathrm{lpo}} t$ or $t \succ_{\mathrm{lpo}} s$.
 
-## Remarks
-
-Distinct variables $x,y$ need not be comparable because neither occurs in the other. Distinct ground constants with incomparable root symbols need not be comparable either. These cases explain the two restrictions in the statement.
-
 ## Depends on
 
 - [Lexicographic path ordering](lexicographic-path-ordering.md)
