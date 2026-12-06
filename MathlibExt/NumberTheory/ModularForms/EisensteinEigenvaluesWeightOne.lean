@@ -19,8 +19,8 @@ public import MathlibExt.NumberTheory.ModularForms.EisensteinWeightOneRep
   `χ₂` mod `N` with `χ₁ χ₂ = ε`; that is, `EisensteinEigenvaluesWeightOne` holds. It is the case
   `k = 1` of `ModularForm.exists_dirichletCharacters_of_not_cuspForm`, proved through the constant
   terms at the cusps.
-* `MetaMathlibExt.DeligneSerre41.exists_galoisRep_of_not_cuspForm'`: Théorème 4.1 of
-  Deligne–Serre for a weight-one eigenform that is not a cusp form, with no hypothesis on the
+* `MetaMathlibExt.DeligneSerre41.exists_galoisRep_of_not_cuspForm_unconditional`: Théorème 4.1
+  of Deligne–Serre for a weight-one eigenform that is not a cusp form, with no hypothesis on the
   eigenvalues: `exists_galoisRep_of_not_cuspForm` with its hypothesis discharged by
   `eisensteinEigenvaluesWeightOne`.
 -/
@@ -41,8 +41,11 @@ holds. This is the case `k = 1` of `ModularForm.exists_dirichletCharacters_of_no
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §8.1, p. 525 ("Si f est une série d'Eisenstein, il existe des caractères χ₁ et
-χ₂ de (Z/NZ)* tels que χ₁.χ₂ = ε et que a_p = χ₁(p) + χ₂(p) pour p ∤ N"), for the statement; the
-proof is worked out here, through the constant terms at the cusps. -/
+χ₂ de (Z/NZ)* tels que χ₁.χ₂ = ε et que a_p = χ₁(p)+χ₂(p) pour p ∤ N (cf. [9], p. 690)"), for
+the statement. Deligne–Serre attribute the result to Hecke: their [9] is E. Hecke, *Mathematische
+Werke* (2nd ed.), Vandenhoeck und Ruprecht, Göttingen, 1970, which was not read; p. 690 is cited
+through Deligne–Serre. The proof is given by `exists_dirichletCharacters_of_not_cuspForm`,
+through the constant terms at the cusps. -/
 theorem eisensteinEigenvaluesWeightOne : EisensteinEigenvaluesWeightOne := by
   intro N _ ε f _ hfε a ha hnc
   obtain ⟨ψ, χ, hψχ, hval⟩ := ModularForm.exists_dirichletCharacters_of_not_cuspForm hfε
@@ -61,9 +64,9 @@ finite image, trivial on the inertia groups at the primes `p ∤ N`, with `Tr ρ
 description of the eigenvalues) discharged by `eisensteinEigenvaluesWeightOne`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.1, p. 525, for the statement; the proof is worked out here, through the
-constant terms at the cusps. -/
-theorem exists_galoisRep_of_not_cuspForm' (ε : DirichletCharacter ℂ N)
+7 (1974), 507–530, §8.1, p. 525, for the statement. The proof is given by
+`exists_dirichletCharacters_of_not_cuspForm`, through the constant terms at the cusps. -/
+theorem exists_galoisRep_of_not_cuspForm_unconditional (ε : DirichletCharacter ℂ N)
     (f : ModularForm (Gamma1 N) 1) (hf : f ≠ 0) (hfε : ModularForm.HasNebentypus ε f) (a : ℕ → ℂ)
     (ha : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n, qCoeff f (p * n) + ε (p : ZMod N) *
       (if p ∣ n then qCoeff f (n / p) else 0) = a p * qCoeff f n)
