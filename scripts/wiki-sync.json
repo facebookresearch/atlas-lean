@@ -96851,6 +96851,7 @@
 "MathlibExt.GraphTheory.LargestPositiveCurvatureGraphOpenGardenProblem157Wanted.largestPlanarPCCGraphHas208Vertices_holds": "ae13efdca76128a5",
 "MathlibExt.GraphTheory.LargestPositiveCurvatureGraphOpenGardenProblem157Wanted.numFaces": "b958ddb50f6a6cd7",
 "MathlibExt.GraphTheory.LargestPositiveCurvatureGraphOpenGardenProblem157Wanted.numFacesOfSize": "9f104969fb421048",
+"MathlibExt.GraphTheory.ListChromaticIndexWanted.exists_listChromaticIndex": "3f025e124431091e",
 "MathlibExt.GraphTheory.LocalIndependenceErdosProblem804Wanted.HasLocalIndependence": "03fa10d065a6c878",
 "MathlibExt.GraphTheory.LocalIndependenceErdosProblem804Wanted.localIndependenceCubeLog": "4132bff1d8a29ce8",
 "MathlibExt.GraphTheory.LocalIndependenceErdosProblem804Wanted.localIndependenceCubeLog_refuted": "1731b84f6b70fc28",

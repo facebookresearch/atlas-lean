@@ -24870,6 +24870,7 @@
   "WantedExt/GraphTheory/HypercubeHexagonFreeErdosProblem666Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán problems in the hypercube"},
   "WantedExt/GraphTheory/LargeSquareFreeSubgraphErdosProblem1008Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Four-cycle-free graphs"},
   "WantedExt/GraphTheory/LargestPositiveCurvatureGraphOpenGardenProblem157Wanted": {"to": "GraphTheory/planar-graphs-and-minors", "title": "Planar graphs of positive combinatorial curvature"},
+  "WantedExt/GraphTheory/ListChromaticIndexWanted": {"to": "GraphTheory/graph-coloring", "title": "Edge coloring"},
   "WantedExt/GraphTheory/LocalIndependenceErdosProblem804Wanted": {"to": "GraphTheory/independence-and-domination", "title": "Local and global independence"},
   "WantedExt/GraphTheory/LongDirectedCyclesErdosPosaOpenGardenProblem52200Wanted": {"to": "GraphTheory/directed-graphs", "title": "Erdős–Pósa property for directed cycles"},
   "WantedExt/GraphTheory/LowIndependenceDenseSubsetErdosProblem801Wanted": {"to": "GraphTheory/independence-and-domination", "title": "Local and global independence"},
