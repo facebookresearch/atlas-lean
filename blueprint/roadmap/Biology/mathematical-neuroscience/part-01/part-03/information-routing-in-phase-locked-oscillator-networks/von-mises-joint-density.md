@@ -1,4 +1,5 @@
 # Von Mises Joint Density
 
-The lagged von Mises joint density with uniform common phase, concentration
-`κ ≥ 0`, and locked offset `μ`, relative to angle-length measure.
+The lagged von Mises joint density relative to angle-length measure,
+`vonMisesJointDensity κ μ x y = exp(κ cos(y - x - μ)) / ((2π)² I₀(κ))`, where `I₀` is the
+modified Bessel function of the first kind of order `0`.

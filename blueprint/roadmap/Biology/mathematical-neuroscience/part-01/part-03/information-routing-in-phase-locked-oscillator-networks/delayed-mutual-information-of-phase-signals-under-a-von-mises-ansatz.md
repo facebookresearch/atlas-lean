@@ -10,7 +10,7 @@ where $p_i$ is the law of $\varphi_i(t)$ and $p^{(d)}_{i,j}$ the joint law of $(
 
 $$p^{(d)}_{i,j}(x, y) = \frac{1}{2\pi} \cdot \frac{\exp\big(\kappa \cos(y - x - \mu)\big)}{2\pi I_0(\kappa)}, \qquad \kappa = \kappa_{i,j}(d) \ge 0 ,$$
 
-with $I_n$ the modified Bessel function of the first kind of order $n$ and $\mu$ the locked phase offset. Then
+with $I_n$ the modified Bessel function of the first kind of order $n$ and $\mu = \mu_{i,j}(d)$ the locked phase offset at lag $d$. Then
 
 $$\mathrm{dMI}_{i,j}(d) = \kappa \, \frac{I_1(\kappa)}{I_0(\kappa)} - \ln I_0(\kappa), \qquad \kappa = \kappa_{i,j}(d).$$
 

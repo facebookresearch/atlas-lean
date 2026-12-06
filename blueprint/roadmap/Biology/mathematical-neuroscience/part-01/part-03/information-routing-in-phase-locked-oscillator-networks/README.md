@@ -1,7 +1,6 @@
 # Information routing in phase-locked oscillator networks
 
 - [Phase Pair Measure](phase-pair-measure.md)
-- [Delayed Mutual Information](delayed-mutual-information.md)
 - [Von Mises Joint Density](von-mises-joint-density.md)
 - [Concentration Information](concentration-information.md)
 - [Delayed mutual information of phase signals under a von Mises ansatz](delayed-mutual-information-of-phase-signals-under-a-von-mises-ansatz.md)
