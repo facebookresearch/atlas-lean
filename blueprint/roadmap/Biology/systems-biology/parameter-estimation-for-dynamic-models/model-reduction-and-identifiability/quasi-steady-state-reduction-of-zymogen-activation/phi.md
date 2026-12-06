@@ -1,10 +1,10 @@
 # Phi
 
 The nullcline separation bound $\varphi = \sqrt{K_M (K_M + 2 E_T)}$ if $e_0 \le z_0$ and
-$\varphi = \sqrt{(K_M + E_T)^2 - 4 e_0 z_0}$ if $z_0 < e_0$, where $K_M$ is the Michaelis
-constant and $E_T = z_0 + e_0$. The square root of a negative number is taken to be $0$.
-Eilertsen, Tyczynska and Schnell (2021), eq. (50), define $\varphi$ for positive rate constants
-and $z_0, e_0 \ge 0$.
+$\varphi = \sqrt{(K_M + E_T)^2 - 4 e_0 z_0}$ if $z_0 < e_0$, where $K_M$ is a parameter, in the
+paper the Michaelis constant $(k_{-1} + k_2)/k_1$, and $E_T = z_0 + e_0$. The square root of a
+negative number is taken to be $0$. Eilertsen, Tyczynska and Schnell (2021), eq. (50), define
+$\varphi$ for positive rate constants and $z_0, e_0 \ge 0$.
 
 ## Sources
 
