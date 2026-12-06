@@ -18,3 +18,9 @@ model or representation universe is needed.
 - [Rational primitive idempotents of a Burnside ring](rational-burnside-primitive-idempotents.md)
 - [Restriction of rational Burnside idempotents](restriction-of-rational-burnside-idempotents.md)
 - [Induction of rational Burnside idempotents](induction-of-rational-burnside-idempotents.md)
+
+## $p$-local idempotents
+
+- [The largest $p$-perfect subgroup](p-residual-largest-p-perfect-subgroup.md)
+- [Dress’s $p$-local Burnside idempotents](dress-p-local-burnside-idempotents.md)
+- [Mark coordinates of the $p$-local Burnside factors](p-local-burnside-idempotent-factors.md)
