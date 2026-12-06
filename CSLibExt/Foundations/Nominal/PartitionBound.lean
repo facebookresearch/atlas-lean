@@ -47,8 +47,8 @@ open scoped Pointwise
 /-- Explicit computable upper bound on the size of a finite partition from an equivariant,
 orbit-finite family of finitely supported subsets (Lemma 4). -/
 def partitionSizeBound (l d : ℕ) : ℕ :=
-  2 * splitOrbitBound l d * (2 * splitSupportBound (2 * d) l d * (d + 1)) ^
-    splitSupportBound (2 * d) l d
+  let k := splitSupportBound (2 * d) l d
+  2 * (l * (k + 1) ^ d + 2 * k * (d + 1) * k)
 
 private theorem succ_le_two_pow (q : ℕ) : q + 1 ≤ 2 ^ q := by
   induction q with
@@ -60,13 +60,13 @@ private theorem succ_le_two_pow (q : ℕ) : q + 1 ≤ 2 ^ q := by
       _ = 2 ^ (q + 1) := by rw [pow_succ']
 
 /-- Elementary exponential-vs-polynomial bound used in Lemma 4. -/
-private theorem nat_le_of_two_pow_le_mul_pow {L d k n : ℕ}
-    (h : 2 ^ n ≤ L * (d * n + 1) ^ k) :
-    n ≤ 2 * L * (2 * k * (d + 1)) ^ k := by
+private theorem nat_le_of_two_pow_le_mul_pow {a d k n : ℕ}
+    (h : 2 ^ n ≤ 2 ^ a * (d * n + 1) ^ k) :
+    n ≤ 2 * (a + 2 * k * (d + 1) * k) := by
   by_cases hk : k = 0
-  · subst hk
-    simp only [pow_zero, mul_one] at h ⊢
-    have hlt : n < 2 ^ n := Nat.lt_two_pow_self
+  · subst k
+    simp only [pow_zero, mul_one] at h
+    have hle := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp h
     omega
   · have hkpos : 0 < k := Nat.pos_of_ne_zero hk
     let q : ℕ := n / (2 * k)
@@ -87,24 +87,18 @@ private theorem nat_le_of_two_pow_le_mul_pow {L d k n : ℕ}
       calc (d * n + 1) ^ k ≤ ((2 * k * (d + 1)) * 2 ^ q) ^ k := Nat.pow_le_pow_left hbase k
         _ = (2 * k * (d + 1)) ^ k * (2 ^ q) ^ k := mul_pow _ _ _
         _ = (2 * k * (d + 1)) ^ k * 2 ^ (k * q) := by rw [← pow_mul, mul_comm q k]
-    let C : ℕ := L * (2 * k * (d + 1)) ^ k
-    have hle : 2 ^ n ≤ C * 2 ^ (k * q) := by
-      calc 2 ^ n ≤ L * (d * n + 1) ^ k := h
-        _ ≤ L * ((2 * k * (d + 1)) ^ k * 2 ^ (k * q)) := Nat.mul_le_mul_left L hpow
-        _ = C * 2 ^ (k * q) := by dsimp [C]; ring
-    have h2kq : 2 * k * q = 2 * (k * q) := by ring
-    have hkq_le_n : k * q ≤ n := by omega
-    have hsplit_pow : 2 ^ n = 2 ^ (n - k * q) * 2 ^ (k * q) := by
-      rw [← pow_add, Nat.sub_add_cancel hkq_le_n]
-    rw [hsplit_pow] at hle
-    have hrem_pow : 2 ^ (n - k * q) ≤ C :=
-      Nat.le_of_mul_le_mul_right hle (pow_pos (by decide : 0 < 2) (k * q))
-    have hrem : n - k * q ≤ C := (Nat.lt_two_pow_self.le).trans hrem_pow
-    have hkq_le_rem : k * q ≤ n - k * q := by omega
-    calc n = k * q + (n - k * q) := (Nat.add_sub_of_le hkq_le_n).symm
-      _ ≤ C + C := Nat.add_le_add (hkq_le_rem.trans hrem) hrem
-      _ = 2 * C := by omega
-      _ = 2 * L * (2 * k * (d + 1)) ^ k := by dsimp [C]; ring
+    let b := 2 * k * (d + 1)
+    have hb : b ≤ 2 ^ b := Nat.lt_two_pow_self.le
+    have hle : 2 ^ n ≤ 2 ^ (a + b * k + k * q) := by
+      calc 2 ^ n ≤ 2 ^ a * (d * n + 1) ^ k := h
+        _ ≤ 2 ^ a * (b ^ k * 2 ^ (k * q)) := Nat.mul_le_mul_left _ hpow
+        _ ≤ 2 ^ a * ((2 ^ b) ^ k * 2 ^ (k * q)) :=
+            Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hb _))
+        _ = _ := by rw [← pow_mul, ← mul_assoc, ← pow_add, ← pow_add]
+    have hexp := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hle
+    have h2 : 2 * (k * q) ≤ n := by simpa only [Nat.mul_assoc] using h2kq_le
+    change n ≤ 2 * (a + b * k)
+    omega
 
 /-- **Lemma 4** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): for an equivariant, orbit-finite
 family `ℱ` of finitely supported subsets of `X` over equality atoms (with at most `l` orbits and
