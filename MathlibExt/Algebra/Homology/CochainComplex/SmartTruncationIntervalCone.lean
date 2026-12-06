@@ -103,8 +103,8 @@ def smartTruncLEIntervalConeMap (f : K ⟶ L) {a b : ℤ} (hab : a ≤ b) :
 theorem smartTruncLEIntervalConeMap_id (K : CochainComplex C ℤ)
     {a b : ℤ} (hab : a ≤ b) :
     smartTruncLEIntervalConeMap (𝟙 K) hab = 𝟙 (smartTruncLEIntervalCone K hab) := by
-  let H := HomologicalComplex.homotopyCofiberFunctor
-    (C := C) (c := ComplexShape.up ℤ) smartIntervalPredecessor
+  let H : Arrow (CochainComplex C ℤ) ⥤ CochainComplex C ℤ :=
+    HomologicalComplex.homotopyCofiberFunctor smartIntervalPredecessor
   change H.map (smartTruncLEIntervalArrowMap (𝟙 K) hab) =
     𝟙 (H.obj (smartTruncLEIntervalArrow K hab))
   rw [smartTruncLEIntervalArrowMap_id, Functor.map_id]
@@ -115,8 +115,8 @@ theorem smartTruncLEIntervalConeMap_comp (f : K ⟶ L) (g : L ⟶ M)
     {a b : ℤ} (hab : a ≤ b) :
     smartTruncLEIntervalConeMap (f ≫ g) hab =
       smartTruncLEIntervalConeMap f hab ≫ smartTruncLEIntervalConeMap g hab := by
-  let H := HomologicalComplex.homotopyCofiberFunctor
-    (C := C) (c := ComplexShape.up ℤ) smartIntervalPredecessor
+  let H : Arrow (CochainComplex C ℤ) ⥤ CochainComplex C ℤ :=
+    HomologicalComplex.homotopyCofiberFunctor smartIntervalPredecessor
   change H.map (smartTruncLEIntervalArrowMap (f ≫ g) hab) =
     H.map (smartTruncLEIntervalArrowMap f hab) ≫ H.map (smartTruncLEIntervalArrowMap g hab)
   rw [smartTruncLEIntervalArrowMap_comp, Functor.map_comp]

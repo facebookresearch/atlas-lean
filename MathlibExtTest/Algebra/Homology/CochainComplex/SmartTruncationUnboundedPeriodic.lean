@@ -63,7 +63,8 @@ theorem periodic_d_prev (n : ℤ) : periodic.d (n - 1) n = differential (n - 1) 
 def reverseHom (n m : ℤ) : periodic.X n ⟶ periodic.X m :=
   if m + 1 = n ∧ n % 2 ≠ 0 then 𝟙 Q else 0
 
-theorem reverseHom_zero (n m : ℤ) (hrel : ¬ c.Rel m n) : reverseHom n m = 0 := by
+theorem reverseHom_zero (n m : ℤ) (hrel : ¬ (ComplexShape.up ℤ).Rel m n) :
+    reverseHom n m = 0 := by
   change ¬ m + 1 = n at hrel
   simp only [reverseHom, hrel, false_and, if_false]
 
@@ -71,21 +72,17 @@ def contraction : _root_.Homotopy (𝟙 periodic) (0 : periodic ⟶ periodic) wh
   hom := reverseHom
   zero := reverseHom_zero
   comm n := by
-    rw [dNext_eq _ (show c.Rel n (n + 1) from rfl),
-      prevD_eq _ (show c.Rel (n - 1) n from by change n - 1 + 1 = n; omega),
+    rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl),
+      prevD_eq _ (show (ComplexShape.up ℤ).Rel (n - 1) n from
+        by change n - 1 + 1 = n; omega),
       periodic_d_next, periodic_d_prev]
     have hprev : n - 1 + 1 = n := by omega
     by_cases hn : n % 2 = 0
     · have hn' : (n + 1) % 2 ≠ 0 := by omega
-      simp only [HomologicalComplex.id_f, HomologicalComplex.zero_f,
-        differential, if_pos hn, reverseHom, true_and, if_pos hn',
-        hprev, not_true_eq_false, if_false, comp_zero, Category.id_comp, add_zero]
+      simp [differential, reverseHom, hn, hn', hprev]
     · have hn' : (n - 1) % 2 = 0 := by omega
       have hnext : (n + 1) % 2 = 0 := by omega
-      simp only [HomologicalComplex.id_f, HomologicalComplex.zero_f,
-        differential, if_neg hn, if_pos hn', reverseHom, true_and,
-        hprev, if_pos hn, hnext, not_true_eq_false, if_false,
-        zero_comp, Category.comp_id, zero_add, add_zero]
+      simp [differential, reverseHom, hn, hn', hnext, hprev]
 
 theorem Q_not_isZero : ¬ IsZero Q := by
   intro hQ
@@ -107,12 +104,13 @@ theorem periodic_no_upper_term_bound :
 
 theorem periodic_id_ne_zero : (𝟙 periodic : periodic ⟶ periodic) ≠ 0 := by
   intro hh
-  have hcomponent := congr_hom hh 0
-  have hvalue := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hcomponent
-  norm_num at hvalue
+  have hz : IsZero periodic := (IsZero.iff_id_eq_zero _).2 hh
+  exact periodic_X_not_isZero 0
+    ((HomologicalComplex.eval (ModuleCat ℚ) c 0).map_isZero hz)
 
 def upperChart (cut n : ℤ) (hn : n < cut) : (periodic.truncLE cut).X n ≅ Q := by
-  letI := CochainComplex.isIso_iotaTruncLE_f_of_lt periodic cut n hn
+  letI : IsIso ((periodic.ιTruncLE cut).f n) :=
+    CochainComplex.isIso_iotaTruncLE_f_of_lt periodic cut n hn
   exact asIso ((periodic.ιTruncLE cut).f n)
 
 def lowerChart (cut n : ℤ) (hn : cut < n) : (periodic.truncGE cut).X n ≅ Q := by
@@ -138,27 +136,46 @@ theorem lower_stage_nonzero (cut n : ℤ) (hn : cut < n) :
 theorem upper_hom_coordinate (cut : ℤ) (hcut : 1 < cut) :
     (upperChart cut 1 hcut).inv ≫ (contraction.smartTruncLE cut).hom 1 0 ≫
         (upperChart cut 0 (by omega)).hom = 𝟙 Q := by
-  rw [upperChart_hom, Homotopy.smartTruncLE_hom_iota]
-  change (upperChart cut 1 hcut).inv ≫
-    (upperChart cut 1 hcut).hom ≫ reverseHom 1 0 = 𝟙 Q
-  rw [Iso.inv_hom_id_assoc]
-  norm_num [reverseHom]
+  have hfac : (contraction.smartTruncLE cut).hom 1 0 ≫
+      (upperChart cut 0 (by omega)).hom =
+        (upperChart cut 1 hcut).hom ≫ reverseHom 1 0 :=
+    Homotopy.smartTruncLE_hom_iota contraction cut 1 0
+  calc
+    _ = (upperChart cut 1 hcut).inv ≫
+        (upperChart cut 1 hcut).hom ≫ reverseHom 1 0 :=
+      congrArg (fun z : (periodic.truncLE cut).X 1 ⟶ Q =>
+        (upperChart cut 1 hcut).inv ≫ z) hfac
+    _ = reverseHom 1 0 := Iso.inv_hom_id_assoc _ _
+    _ = 𝟙 Q := by norm_num [reverseHom]
 
 theorem lower_hom_coordinate (cut : ℤ) (hcut : cut < 0) :
     (lowerChart cut 1 (by omega)).inv ≫ (contraction.smartTruncGE cut).hom 1 0 ≫
         (lowerChart cut 0 hcut).hom = 𝟙 Q := by
-  rw [lowerChart_inv, Homotopy.pi_smartTruncGE_hom_assoc]
-  change reverseHom 1 0 ≫ (lowerChart cut 0 hcut).inv ≫
-    (lowerChart cut 0 hcut).hom = 𝟙 Q
-  rw [Iso.inv_hom_id, Category.comp_id]
-  norm_num [reverseHom]
+  have hfac : (lowerChart cut 1 (by omega)).inv ≫
+      (contraction.smartTruncGE cut).hom 1 0 ≫ (lowerChart cut 0 hcut).hom =
+        reverseHom 1 0 ≫ (lowerChart cut 0 hcut).inv ≫
+          (lowerChart cut 0 hcut).hom :=
+    Homotopy.pi_smartTruncGE_hom_assoc contraction cut 1 0 _
+  calc
+    _ = reverseHom 1 0 ≫ (lowerChart cut 0 hcut).inv ≫
+        (lowerChart cut 0 hcut).hom := hfac
+    _ = reverseHom 1 0 ≫ 𝟙 Q :=
+      congrArg (fun z : Q ⟶ Q => reverseHom 1 0 ≫ z)
+        (Iso.inv_hom_id (lowerChart cut 0 hcut))
+    _ = reverseHom 1 0 := Category.comp_id _
+    _ = 𝟙 Q := by norm_num [reverseHom]
 
 theorem transition_coordinate {a b : ℤ} (hab : a ≤ b) (n : ℤ) (hna : n < a) :
     (upperChart a n hna).inv ≫ (periodic.smartTruncLETransition hab).f n ≫
         (upperChart b n (by omega)).hom = 𝟙 Q := by
-  rw [upperChart_hom, CochainComplex.smartTruncLETransition_f_iota]
-  change (upperChart a n hna).inv ≫ (upperChart a n hna).hom = 𝟙 Q
-  exact Iso.inv_hom_id _
+  have hfac : (periodic.smartTruncLETransition hab).f n ≫
+      (upperChart b n (by omega)).hom = (upperChart a n hna).hom :=
+    CochainComplex.smartTruncLETransition_f_iota (K := periodic) hab n
+  calc
+    _ = (upperChart a n hna).inv ≫ (upperChart a n hna).hom :=
+      congrArg (fun z : (periodic.truncLE a).X n ⟶ Q =>
+        (upperChart a n hna).inv ≫ z) hfac
+    _ = 𝟙 Q := Iso.inv_hom_id _
 
 theorem transition_two_four_not_isIso :
     ¬ IsIso (periodic.smartTruncLETransition (show (2 : ℤ) ≤ 4 by omega)) := by
@@ -181,22 +198,41 @@ theorem filtration_maps_distinct :
     CochainComplex.smartTruncLEFiltrationMap (𝟙 periodic) ≠
       CochainComplex.smartTruncLEFiltrationMap (0 : periodic ⟶ periodic) := by
   intro hh
-  have hcut := congrArg (fun f => f.app 2) hh
+  have hcut : CochainComplex.truncLEMap (𝟙 periodic) 2 =
+      CochainComplex.truncLEMap (0 : periodic ⟶ periodic) 2 :=
+    congrArg (fun f => f.app 2) hh
   have hcomponent := congr_hom hcut 0
-  have hnat := congr_hom (CochainComplex.ιTruncLE_naturality
-    (0 : periodic ⟶ periodic) 2) 0
-  simp only [HomologicalComplex.comp_f, HomologicalComplex.zero_f, comp_zero] at hnat
-  have hz : (periodic.ιTruncLE 2).f 0 = 0 := by
-    have hid := congr_hom (HomologicalComplex.truncLEMap_id periodic
+  have hid : (CochainComplex.truncLEMap (𝟙 periodic) 2).f 0 =
+      𝟙 ((periodic.truncLE 2).X 0) :=
+    congr_hom (HomologicalComplex.truncLEMap_id periodic
       (ComplexShape.embeddingUpIntLE 2)) 0
-    rw [hid, HomologicalComplex.id_f] at hcomponent
-    rw [← hcomponent, Category.id_comp] at hnat
-    exact hnat
+  have hsame : (CochainComplex.truncLEMap (0 : periodic ⟶ periodic) 2).f 0 =
+      𝟙 ((periodic.truncLE 2).X 0) := hcomponent.symm.trans hid
+  have hnat : (CochainComplex.truncLEMap (0 : periodic ⟶ periodic) 2).f 0 ≫
+      (periodic.ιTruncLE 2).f 0 = 0 := by
+    simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f, comp_zero] using
+      congr_hom (CochainComplex.ιTruncLE_naturality
+        (0 : periodic ⟶ periodic) 2) 0
+  have hz : (periodic.ιTruncLE 2).f 0 = 0 := by
+    calc
+      _ = 𝟙 ((periodic.truncLE 2).X 0) ≫ (periodic.ιTruncLE 2).f 0 :=
+        (Category.id_comp _).symm
+      _ = (CochainComplex.truncLEMap (0 : periodic ⟶ periodic) 2).f 0 ≫
+          (periodic.ιTruncLE 2).f 0 :=
+        congrArg (fun z : (periodic.truncLE 2).X 0 ⟶ (periodic.truncLE 2).X 0 =>
+          z ≫ (periodic.ιTruncLE 2).f 0) hsame.symm
+      _ = 0 := hnat
+  have hchart : (upperChart 2 0 (by omega)).hom =
+      (0 : (periodic.truncLE 2).X 0 ⟶ Q) := hz
   have hQ : (𝟙 Q : Q ⟶ Q) = 0 := by
     calc
       𝟙 Q = (upperChart 2 0 (by omega)).inv ≫
           (upperChart 2 0 (by omega)).hom := (Iso.inv_hom_id _).symm
-      _ = 0 := by rw [upperChart_hom, hz, comp_zero]
+      _ = (upperChart 2 0 (by omega)).inv ≫
+          (0 : (periodic.truncLE 2).X 0 ⟶ Q) :=
+        congrArg (fun z : (periodic.truncLE 2).X 0 ⟶ Q =>
+          (upperChart 2 0 (by omega)).inv ≫ z) hchart
+      _ = 0 := comp_zero
   have hvalue := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hQ
   norm_num at hvalue
 
@@ -262,9 +298,9 @@ example :
   filtration_maps_distinct
 
 example :
-    whiskerRight (CochainComplex.smartTruncLEFiltrationMap (𝟙 periodic))
+    Functor.whiskerRight (CochainComplex.smartTruncLEFiltrationMap (𝟙 periodic))
         (HomotopyCategory.quotient (ModuleCat ℚ) c) =
-      whiskerRight (CochainComplex.smartTruncLEFiltrationMap (0 : periodic ⟶ periodic))
+      Functor.whiskerRight (CochainComplex.smartTruncLEFiltrationMap (0 : periodic ⟶ periodic))
         (HomotopyCategory.quotient (ModuleCat ℚ) c) :=
   CochainComplex.smartTruncLEFiltrationMap_quotient_eq contraction
 
