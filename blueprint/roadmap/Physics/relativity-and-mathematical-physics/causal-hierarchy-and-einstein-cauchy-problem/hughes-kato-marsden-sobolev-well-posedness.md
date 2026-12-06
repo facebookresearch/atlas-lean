@@ -1,10 +1,10 @@
 # Local well-posedness of the vacuum Einstein equations for Sobolev data
 
-The local existence and local geometric uniqueness of globally hyperbolic vacuum developments hold for initial data of Sobolev regularity $H^s_{\mathrm{loc}} \times H^{s-1}_{\mathrm{loc}}$ with $s > \frac{n}{2} + 1$.
+Globally hyperbolic vacuum developments exist for initial data of Sobolev regularity $H^s_{\mathrm{loc}} \times H^{s-1}_{\mathrm{loc}}$ with $s > \frac{n}{2} + 1$.
 
 ## Statement
 
-Let $n \ge 3$, let $\Sigma$ be a connected smooth $n$-manifold, and let $s > \frac{n}{2} + 1$. Let $(\bar g, k) \in H^s_{\mathrm{loc}} \times H^{s-1}_{\mathrm{loc}}$ be a vacuum Einstein initial data set on $\Sigma$ satisfying the Hamiltonian and momentum constraint equations. Then $(\Sigma, \bar g, k)$ admits a globally hyperbolic vacuum development whose metric has regularity $H^s_{\mathrm{loc}}$, and any two such developments contain a common globally hyperbolic development, as in the [smooth case](choquet-bruhat-local-well-posedness.md).
+Let $n \ge 3$, let $\Sigma$ be a connected smooth $n$-manifold, and let $s > \frac{n}{2} + 1$. Let $(\bar g, k) \in H^s_{\mathrm{loc}} \times H^{s-1}_{\mathrm{loc}}$ be a vacuum Einstein initial data set on $\Sigma$ satisfying the Hamiltonian and momentum constraint equations. Then $(\Sigma, \bar g, k)$ admits a globally hyperbolic vacuum development whose metric has regularity $H^s_{\mathrm{loc}}$.md).
 
 ## Depends on
 
