@@ -10,13 +10,13 @@ $$P(j\mid D_i)=\frac{\Pi_j\,\mathrm{RBF}_i(j)}{\Pi_0+\sum_{k=1}^4\Pi_k\,\mathrm{
 
 The priors are fitted genome-wide (penalised, i.e. maximum a posteriori), and $\hat\Pi_3$ estimates the proportion of blocks that detectably influence both traits.
 
-## Depends on
-
-- [The five colocalization hypotheses](../../../bayesian-fine-mapping-and-colocalization/coloc-hypothesis.md)
-
 ## Expansion
 
 Blocks are independent, so the likelihood is a product over blocks of a five-component mixture whose component likelihoods, divided by the null likelihood, are the regional Bayes factors. Estimating the mixing weights across the whole genome replaces the fixed per-locus priors of single-locus colocalization by empirical-Bayes priors specific to each trait pair. $\hat\Pi_3$ depends on power, so it is the share of detectable shared loci, not a genetic correlation, and models 3 and 4 are hard to separate when the two causal variants are in strong linkage disequilibrium.
+
+Statement prerequisites:
+
+- [The five colocalization hypotheses](../../../bayesian-fine-mapping-and-colocalization/coloc-hypothesis.md)
 
 ## Sources
 
