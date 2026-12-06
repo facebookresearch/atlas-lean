@@ -43,8 +43,7 @@ sets of mutations and a probability measure `μ`, the dissociation constants `K_
 errors `ε_s` follow the interaction model of order `n`: almost surely, for every variant `s`,
 `-log₁₀ K_D(s) = ∑_{S ⊆ s, |S| ≤ n} β_S + ε_s`, that is
 `β_∅ + ∑_i β_i x_i(s) + ∑_{i < j} β_{ij} x_i(s) x_j(s) + ⋯` up to order `n`, with independent,
-identically distributed errors `ε_s` (no Gaussian or moment assumption). For `n = 1` this is the
-additive model.
+identically distributed errors `ε_s`.
 
 Source: A. M. Phillips et al., "Binding affinity landscapes constrain the evolution of
 broadly neutralizing anti-influenza antibodies", eLife 10 (2021), e71393, Materials and
