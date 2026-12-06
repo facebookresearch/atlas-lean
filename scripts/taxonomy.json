@@ -2272,6 +2272,7 @@
   "WantedExt/QuantumInformation/ProjectorSatisfiabilityWanted": {"to": "QuantumInformation/quantum-foundations", "title": "Quantum logic"},
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/TheoryOfComputation/AaronsonAmbainisWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
+  "WantedExt/TheoryOfComputation/AbelianSandpileWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "WantedExt/TheoryOfComputation/AlternatingQuantumFiniteAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/ApproximateRankWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
   "WantedExt/TheoryOfComputation/BalancedSeparatorTreewidthWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space, tree evaluation and treewidth"},

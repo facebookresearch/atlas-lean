@@ -12,14 +12,6 @@ A configuration $S$ is *periodic* if there are integers $n_x, n_y, n_z \ge 1$ su
 
 For a periodic configuration alone, the odometer equals that of the same configuration on the finite torus $\mathbb{Z}/n_x \times \mathbb{Z}/n_y \times \mathbb{Z}/n_z$, so all three questions are decidable, and a configuration with finitely many chips on $\mathbb{Z}^3$ always halts; it is the combination that makes them hard.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. Cairns, "Some Halting Problems for Abelian Sandpiles Are Undecidable in Dimension Three", *SIAM Journal on Discrete Mathematics* 32(4):2636–2666, 2018, doi:[10.1137/16M1091964](https://doi.org/10.1137/16M1091964); numbering of arXiv:1508.00161v2: Section 1 (the sandpile process, legal and complete toppling sequences and the abelian property, Lemmas 1–3), the subsections on periodic and on periodic+finite sandpiles in Section 1 with the definitions of the three problems, and the appendix (torus lemma and halting of finite sandpiles).
