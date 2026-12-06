@@ -23,12 +23,12 @@ public import MathlibExt.NumberTheory.GeneralizedHarmonicGamma
 public import MathlibExt.NumberTheory.Harmonic.HyperharmonicAsymptotic
 public import MathlibExt.NumberTheory.PowerLogSumAsymptotics
 public import MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPrimesPowMulAlternatingHyperharmonicTypeIIIIsEquivalent
+public import MathlibExt.NumberTheory.HyperharmonicPrimeSumsNthKPrimeFactorsIsEquivalent
 
 /-!
 # Sums over primes II (statements)
 
-Statement-only targets from Rusen Li, *Sums over Primes II*: the asymptotics of the `n`-th
-(squarefree) number with exactly `k` prime factors, two power-log summation asymptotics,
+Statement-only targets from Rusen Li, *Sums over Primes II*: two power-log summation asymptotics,
 explicit formulas for the type I and III generalized alternating hyperharmonic numbers,
 asymptotics for the type I numbers, and weighted sums over primes and squarefree numbers with
 `k` prime factors.
@@ -38,6 +38,8 @@ This module re-exports the asymptotics of `H_n^{(p,r)}` and `H_n^{(p,r,2)}` from
 `MathlibExt.NumberTheory.AlternatingHyperharmonicTypeIIISquarefree`.
 `sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent` is proved in
 `MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPrimesPowMulAlternatingHyperharmonicTypeIIIIsEquivalent`.
+`nth_kPrimeFactors_isEquivalent` is proved in
+`MathlibExt.NumberTheory.HyperharmonicPrimeSumsNthKPrimeFactorsIsEquivalent`.
 -/
 
 namespace MetaMathlibExt
@@ -57,31 +59,6 @@ Article 24.4.1, Lemma 1 (hyperharmonic numbers `h_n^{(r)}`, after Mező). -/
 public theorem hyperharmonic_two_two : hyperharmonic 2 2 = 5 / 2 := by
   simp [hyperharmonic, Finset.sum_Icc_succ_top]
   norm_num
-
-/-- **Asymptotics of the $n$-th number with $k$ prime factors.** Let $k \ge 1$. For $n \ge 1$ let
-$p_{n,k}$ be the $n$-th squarefree natural number with exactly $k$ distinct prime factors, and let
-$q_{n,k}$ be the $n$-th natural number with exactly $k$ prime factors counted with multiplicity
-(that is, $\Omega(q_{n,k}) = k$). Then, as $n \to \infty$,
-$p_{n,k} \sim q_{n,k} \sim (k-1)!\, n \log n / (\log \log n)^{k-1}$ and
-$p_{n,k} (\log \log p_{n,k})^{k-1} \sim q_{n,k} (\log \log q_{n,k})^{k-1} \sim (k-1)!\, n \log n$.
-Moreover the $n$-th prime $p_n$ satisfies $p_n \sim n \log n$.
-
-Source: Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024),
-Article 24.4.1, Lemma 8 (`jis-2024-24.4.1-lem-8`). -/
-public theorem_wanted nth_kPrimeFactors_isEquivalent (k : ℕ) (hk : 1 ≤ k) :
-    let p : ℕ → ℝ := fun n =>
-      (Nat.nth (fun m => Squarefree m ∧ m.primeFactors.card = k) (n - 1) : ℝ)
-    let q : ℕ → ℝ := fun n =>
-      (Nat.nth (fun m => ArithmeticFunction.cardFactors m = k) (n - 1) : ℝ)
-    (p ~[atTop] q) ∧
-      (q ~[atTop] fun n : ℕ =>
-        (k - 1).factorial * n * Real.log n / Real.log (Real.log n) ^ (k - 1)) ∧
-      ((fun n => p n * Real.log (Real.log (p n)) ^ (k - 1)) ~[atTop]
-        fun n => q n * Real.log (Real.log (q n)) ^ (k - 1)) ∧
-      ((fun n => q n * Real.log (Real.log (q n)) ^ (k - 1)) ~[atTop]
-        fun n : ℕ => (k - 1).factorial * n * Real.log n) ∧
-      ((fun n : ℕ => (Nat.nth Nat.Prime (n - 1) : ℝ)) ~[atTop]
-        fun n : ℕ => n * Real.log n)
 
 /-- **Li's coefficient $c(0, 0)$.** Li's coefficient $c(0, 0)$ equals $\frac{1}{2}$ (this is the
 Bernoulli number $B_1$ in the convention $B_1 = +\frac{1}{2}$).
