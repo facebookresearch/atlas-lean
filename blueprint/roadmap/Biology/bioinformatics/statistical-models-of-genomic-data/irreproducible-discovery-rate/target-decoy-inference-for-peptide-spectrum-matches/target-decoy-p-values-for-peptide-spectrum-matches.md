@@ -10,11 +10,9 @@ satisfies
 
 $$\sup_{u\in[0,1]} \big|\Pr(p_g \le u \mid H_g = 0) - u\big| = O(q^{-1}).$$
 
-McKennan, Sang and Shi conclude: "If Assumptions (i) and (ii) hold, this suggests we can determine a p-value for the null hypothesis $H_g = 0$ and use the method proposed in Storey [21] to estimate DI-fdr$_g$", where $\text{DI-fdr}_g = \Pr(H_g = 0 \mid S_g, t_g)$ is the database incompleteness error rate (3.2); the authors "only use the decoy database to control database incompleteness errors via DI-fdr$_g$" (Section 3.2).
-
 ## Remarks
 
-**The source's version.** Of the assumptions the source writes: "Assumption (i) is technical and (ii) requires decoy scores mirror target scores for spectra with generators not in $\mathcal{T}$, which we show appears to hold in Section S3.3 of the Supplement" (Section 3.1).
+**The source's version.** McKennan, Sang and Shi conclude: "If Assumptions (i) and (ii) hold, this suggests we can determine a p-value for the null hypothesis $H_g = 0$ and use the method proposed in Storey [21] to estimate DI-fdr$_g$" (Section 3.1, after Proposition 3.1), where $\text{DI-fdr}_g = \Pr(H_g = 0 \mid S_g, t_g)$ is the database incompleteness error rate (3.2); the authors "only use the decoy database to control database incompleteness errors via DI-fdr$_g$" (Section 3.2). Of the assumptions the source writes: "Assumption (i) is technical and (ii) requires decoy scores mirror target scores for spectra with generators not in $\mathcal{T}$, which we show appears to hold in Section S3.3 of the Supplement" (Section 3.1).
 
 ## Sources
 
