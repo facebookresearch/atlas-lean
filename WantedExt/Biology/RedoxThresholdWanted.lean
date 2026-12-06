@@ -77,7 +77,7 @@ noncomputable def threshold (p : Params) : ℝ := p.r₂ / p.r₁
 `ż₂ = a x₂ - b z₂` at cyanobacterial density `x₂`. -/
 noncomputable def oxygen (p : Params) (x₂ : ℝ) : ℝ := p.a * x₂ / p.b
 
-/-- **Steady-state iron availability.** `z₁ = 1 / (1 + α z₂)`: oxygen depletes iron. -/
+/-- **Steady-state iron availability.** `z₁ = 1 / (1 + α z₂)`. -/
 noncomputable def iron (p : Params) (z₂ : ℝ) : ℝ := 1 / (1 + p.α * z₂)
 
 /-- **GOE competition dynamics.** `(x₁, x₂)` solves the model for `t ≥ 0` with iron
