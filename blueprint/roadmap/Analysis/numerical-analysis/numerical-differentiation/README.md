@@ -8,6 +8,8 @@ Difference quotients approximate derivatives from function values at nearby poin
 - [Error of the second difference quotient](second-difference-quotient-error.md)
 - [Differentiation of the interpolating polynomial](differentiation-of-the-interpolating-polynomial.md)
 - [Richardson extrapolation of the centered difference quotient](richardson-extrapolation-of-the-centered-difference.md)
+- [Centered Difference](centered-difference.md)
+- [Richardson Difference](richardson-difference.md)
 
 ## Related topics
 

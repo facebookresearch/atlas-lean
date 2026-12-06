@@ -9,3 +9,8 @@
 - [The PPZ algorithm on the randomized word RAM](ppz-amplified-algorithm.md)
 - [The PPSZ algorithm on the randomized word RAM](ppsz-amplified-algorithm.md)
 - [Schöning's algorithm on the randomized word RAM](schoening-amplified-algorithm.md)
+- [Round Distribution eq uniform](round-distribution-eq-uniform.md)
+- [First False Clause eq none iff](first-false-clause-eq-none-iff.md)
+- [Satisfies of mem walk support](satisfies-of-mem-walk-support.md)
+- [Satisfies of mem trial support](satisfies-of-mem-trial-support.md)
+- [Cnf Sat of mem trial support](cnf-sat-of-mem-trial-support.md)

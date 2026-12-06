@@ -21,10 +21,9 @@ System Sciences 17 (1978), 270-279, doi:10.1016/0022-0000(78)90009-0.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Databases.FunctionalDependencies
+public import CSLibExt.Complexity.NPComplete.PrimeAttributeNameDefs
 
 @[expose] public section
 
@@ -56,50 +55,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `n` of attribute names (`A = Fin n`), the functional
-dependencies `F` as pairs of lists of names, and the name `x`. -/
-abbrev PrimeAttributeNameInstance := ℕ × List (List ℕ × List ℕ) × ℕ
+/-- **PRIME ATTRIBUTE NAME belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted primeAttributeName_mem_NP :
+    primeAttributeNameDec ∈ Cslib.Complexity.NP
 
-/-- The set of attribute names of `Fin n` listed in `l`. -/
-def attrs (n : ℕ) (l : List ℕ) : Finset (Fin n) :=
-  Finset.univ.filter fun a => (a : ℕ) ∈ l
+/-- **SAT reduces to PRIME ATTRIBUTE NAME.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- The functional dependencies of the instance, as CSLibExt dependencies on `Fin n`. -/
-def deps (n : ℕ) (F : List (List ℕ × List ℕ)) : Finset (Cslib.Databases.FD (Fin n)) :=
-  (F.map fun p => (⟨attrs n p.1, attrs n p.2⟩ : Cslib.Databases.FD (Fin n))).toFinset
-
-/-- Well-formedness of an instance: every dependency is a pair of subsets of `A`, and
-`x ∈ A`. -/
-def WellFormed (i : PrimeAttributeNameInstance) : Prop :=
-  (∀ p ∈ i.2.1, (∀ a ∈ p.1, a < i.1) ∧ ∀ a ∈ p.2, a < i.1) ∧ i.2.2 < i.1
-
-/-- Some key for `⟨A, F⟩` contains `x`. -/
-def PrimeAttributeNameFeasible (i : PrimeAttributeNameInstance) : Prop :=
-  ∃ K : Finset (Fin i.1), Cslib.Databases.IsCandidateKey (deps i.1 i.2.1) K ∧
-    ∃ a ∈ K, (a : ℕ) = i.2.2
-
-open Classical in
-/-- PRIME ATTRIBUTE NAME as a decision problem over bitstrings. -/
-noncomputable def primeAttributeNameDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PrimeAttributeNameInstance) x with
-  | some i => decide (WellFormed i ∧ PrimeAttributeNameFeasible i)
-  | none => false
-
-/-- **PRIME ATTRIBUTE NAME is NP-complete.** Source: Garey and Johnson (1979), [SR28];
-Lucchesi and Osborn (1978). -/
-public theorem_wanted primeAttributeName_npComplete :
-    primeAttributeNameDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L primeAttributeNameDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR28]; Lucchesi and Osborn
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_primeAttributeName :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec primeAttributeNameDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrimeAttributeName

@@ -20,10 +20,9 @@ phylogenetic trees correspond to their cluster systems, the hierarchies).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import CSLibExt.Complexity.NPComplete.MaximumAgreementSubtreeThreeTreesDefs
 
 @[expose] public section
 
@@ -54,59 +53,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `n` of leaves, the cluster lists of the three trees, and the bound
-`K`. -/
-abbrev MaximumAgreementSubtreeThreeTreesInstance :=
-  ℕ × List (List ℕ) × List (List ℕ) × List (List ℕ) × ℕ
+/-- **MAXIMUM AGREEMENT SUBTREE for three trees belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumAgreementSubtreeThreeTrees_mem_NP :
+    maximumAgreementSubtreeThreeTreesDec ∈ Cslib.Complexity.NP
 
-/-- The cluster system of a tree on the leaves `Fin n`, from its cluster lists. -/
-def clusters (n : ℕ) (T : List (List ℕ)) : Finset (Finset (Fin n)) :=
-  (T.map fun c => Finset.univ.filter fun x : Fin n => (x : ℕ) ∈ c).toFinset
+/-- **SAT reduces to MAXIMUM AGREEMENT SUBTREE for three trees.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- The cluster system of the homeomorphic subtree `T|Y`: the nonempty sets `C ∩ Y` for the
-clusters `C` of `T`. -/
-def restrict {n : ℕ} (H : Finset (Finset (Fin n))) (Y : Finset (Fin n)) :
-    Finset (Finset (Fin n)) :=
-  (H.image fun C => C ∩ Y).filter fun C => C.Nonempty
-
-/-- Well-formedness of an instance: every listed leaf is in `X = Fin n`, and each tree's clusters
-form a hierarchy on `X`. -/
-def WellFormed (i : MaximumAgreementSubtreeThreeTreesInstance) : Prop :=
-  (∀ T ∈ [i.2.1, i.2.2.1, i.2.2.2.1], ∀ c ∈ T, ∀ x ∈ c, x < i.1) ∧
-    IsHierarchy Finset.univ (clusters i.1 i.2.1) ∧
-    IsHierarchy Finset.univ (clusters i.1 i.2.2.1) ∧
-    IsHierarchy Finset.univ (clusters i.1 i.2.2.2.1)
-
-/-- Some set `Y` of at least `K` leaves on which the three trees agree: `T₁|Y`, `T₂|Y` and
-`T₃|Y` have the same cluster system. -/
-def MaximumAgreementSubtreeThreeTreesFeasible
-    (i : MaximumAgreementSubtreeThreeTreesInstance) : Prop :=
-  ∃ Y : Finset (Fin i.1), i.2.2.2.2 ≤ Y.card ∧
-    restrict (clusters i.1 i.2.1) Y = restrict (clusters i.1 i.2.2.1) Y ∧
-    restrict (clusters i.1 i.2.2.1) Y = restrict (clusters i.1 i.2.2.2.1) Y
-
-open Classical in
-/-- MAXIMUM AGREEMENT SUBTREE for three trees as a decision problem over bitstrings. -/
-noncomputable def maximumAgreementSubtreeThreeTreesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaximumAgreementSubtreeThreeTreesInstance) x with
-  | some i => decide (WellFormed i ∧ MaximumAgreementSubtreeThreeTreesFeasible i)
-  | none => false
-
-/-- **MAXIMUM AGREEMENT SUBTREE for three trees is NP-complete.** Source: Amir and Keselman
-(1997). -/
-public theorem_wanted maximumAgreementSubtreeThreeTrees_npComplete :
-    maximumAgreementSubtreeThreeTreesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumAgreementSubtreeThreeTreesDec
+For the underlying NP-hardness result: Amir and Keselman (1997). -/
+public theorem_wanted satDec_polyManyOneRed_maximumAgreementSubtreeThreeTrees :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumAgreementSubtreeThreeTreesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumAgreementSubtreeThreeTrees
