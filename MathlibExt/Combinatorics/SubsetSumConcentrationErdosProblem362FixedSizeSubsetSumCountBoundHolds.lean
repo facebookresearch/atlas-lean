@@ -36,6 +36,11 @@ https://www.erdosproblems.com/362 (status PROVED (LEAN)); resolution: A. Sárkö
 concentration function of combinatorial number theory and probability, Period. Math. Hungar. (1977),
 197-211, erdosproblems.com/362: the first question answered by Sárközy and Szemerédi, the second by
 Halász as a consequence of a multi-dimensional result.
+
+The implied constant is absolute (uniform in `A`, `t` and `l`); `A` is nonempty so that the powers
+of `N` are positive. `A` may contain `0`, which at most doubles the counts. The fixed-size bound is
+equivalent to the corresponding formal-conjectures statement `ErdosProblems/362.lean`
+(no code imported).
 -/
 
 @[expose] public section
