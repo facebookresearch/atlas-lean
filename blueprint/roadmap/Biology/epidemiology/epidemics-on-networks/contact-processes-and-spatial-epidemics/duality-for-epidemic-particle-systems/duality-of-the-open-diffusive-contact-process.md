@@ -24,10 +24,6 @@ with $\mathcal{L}^{\mathrm{dual}}_- f(\xi) = (\alpha + \gamma)\xi_1[f(\xi^{1,0})
 
 So the open DCP is ergodic but no longer absorbing (the reservoirs reinfect it), while its dual is absorbing but not ergodic. Stationary correlations of the open DCP are therefore expressed through absorption probabilities of the dual: since the bulk of the dual empties almost surely, for $A \subseteq \Lambda_N$ the stationary probability that all sites of $A$ are healthy is $\mathbb{E}\bigl[(\gamma/(\alpha+\gamma))^{\xi_0(\infty)}(\beta/(\beta+\delta))^{\xi_{N+1}(\infty)}\bigr]$ for the dual started from one particle on each site of $A$ and empty sinks.
 
-## Expansion
-
-In the bulk the contact process and the exclusion process are both self-dual with the factorized function $H(\eta,\xi) = \prod_x(1 - \eta_x)^{\xi_x}$, and so is their sum. At an edge, applying the reservoir generator to $1 - \eta_1$ gives $\alpha(1-\eta_1)\cdot(-1) + \gamma\eta_1 = \gamma - (\alpha + \gamma)(1 - \eta_1)$, which is $(\alpha + \gamma)\bigl[\frac{\gamma}{\alpha+\gamma} - (1 - \eta_1)\bigr]$: the action of a dual particle that jumps at rate $\alpha + \gamma$ into a sink where it contributes the constant factor $\gamma/(\alpha+\gamma)$. Since dual particles are created by the contact dynamics and destroyed by recovery or absorption, the dual eventually has an empty bulk, and letting $t \to \infty$ in the duality relation gives the stationary correlations.
-
 ## Sources
 
 - Chiara Franceschini, Ellen Saada, Gunter M. Schütz and Sonia Velasco, "Duality for some models of epidemic spreading", Stochastic Processes and their Applications 191 (2026), 104773, <https://doi.org/10.1016/j.spa.2025.104773>; numbering as in arXiv:2408.15613: Section 2, Theorem 1.
