@@ -165712,7 +165712,7 @@
 "WantedExt.Biology.Epidemiology.HouseholdReproductionNumberWanted.tendsto_expectedCases_rpow_of_zero": "c4b2569dad92b27f",
 "WantedExt.Biology.Epidemiology.ICUConstrainedSIRWanted.exists_isSolution": "5301a6f03192edbd",
 "WantedExt.Biology.Epidemiology.LogisticDelayEpidemicWanted.positivity_boundedness_and_characteristic_roots": "2f6118c8bac89a39",
-"WantedExt.Biology.Epidemiology.LogisticSIRThresholdBelyakovWanted.Params": "080ba25125ddbf5f",
+"WantedExt.Biology.Epidemiology.LogisticSIRThresholdBelyakovWanted.Params": "a3fc54969efb019a",
 "WantedExt.Biology.Epidemiology.LogisticSIRThresholdBelyakovWanted.Params.R₀": "2e9bee49f4640c6b",
 "WantedExt.Biology.Epidemiology.LogisticSIRThresholdBelyakovWanted.Params.diseaseFreeEq": "9f974ea7b3afb18e",
 "WantedExt.Biology.Epidemiology.LogisticSIRThresholdBelyakovWanted.Params.endemicEq": "5acc6ee00169ca3c",
