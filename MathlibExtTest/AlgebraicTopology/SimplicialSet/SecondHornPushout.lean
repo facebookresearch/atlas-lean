@@ -65,6 +65,13 @@ private theorem attachAt_vertex (vertex : Δ[0] ⟶ X₁) :
 /-- The actual horn attaching map at the first batch's new endpoint `y`. -/
 def attachAtY : Horn ⟶ X₁ := attachAt y
 
+/-- The attaching map is the horn collapse followed by the named endpoint `y`. -/
+theorem attachAtY_eq :
+    attachAtY = hornInclusion ≫
+      (SSet.const (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 1)) : Δ[1] ⟶ Δ[0]) ≫ y := by
+  unfold attachAtY attachAt collapse
+  rfl
+
 /-- The chosen pushout for the second attachment. -/
 abbrev X₂ := pushout attachAtY hornInclusion
 
@@ -77,6 +84,10 @@ def lateCell : Δ[1] ⟶ X₂ := pushout.inr attachAtY hornInclusion
 private theorem secondPushout_condition :
     attachAtY ≫ advance = hornInclusion ≫ lateCell :=
   pushout.condition (f := attachAtY) (g := hornInclusion)
+
+/-- The attaching map and characteristic edge satisfy the actual pushout square. -/
+theorem attachAtY_pushout : attachAtY ≫ advance = hornInclusion ≫ lateCell :=
+  secondPushout_condition
 
 /-- The included endpoint of the new edge is the image of the actual `y`. -/
 theorem lateCell_atY : q₀ ≫ lateCell = y ≫ advance := by
