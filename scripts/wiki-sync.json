@@ -91802,6 +91802,7 @@
 "MathlibExt.ComputerScience.GraphIsomorphismQuasipolynomialWanted.natToBits": "8e7e99bb8b5a5b2d",
 "MathlibExt.ComputerScience.GraphIsomorphismQuasipolynomialWanted.qpTime": "811a9fe99212d464",
 "MathlibExt.ComputerScience.LinearNonGaussianIdentifiabilityWanted.gaussian_of_indepFun_backward": "0658fb2804069f49",
+"MathlibExt.ComputerScience.ScoreBinMixture.event_probability_eq_sum_site_weight_mul_rate": "63dad06194ad3e1d",
 "MathlibExt.ComputerScience.UnrelatedMachinesRoundingWanted.exists_assignment_load_le": "054bb3511ae39127",
 "MathlibExt.ComputerScience.UnsplittableFlowConversionWanted.IsCapacityFeasible": "0b8f7f46e31c62c4",
 "MathlibExt.ComputerScience.UnsplittableFlowConversionWanted.IsFlow": "d6c745666267c0ba",

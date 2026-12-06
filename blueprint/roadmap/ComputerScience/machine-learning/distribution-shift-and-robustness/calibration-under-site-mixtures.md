@@ -22,11 +22,9 @@ To transport the calculation from a source law $P$, use source rates only if eve
 
 At score $3/4$ the rates $3/5$ and $9/10$ average to $3/4$ under equal weights. With weights $3/4$ and $1/4$ they give $27/40$. The [site reliability table](site-reliability-table.md) is the special case that puts equal mass on each observed row. The population identity does not require a table or independent observations.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Total expectation over a finite-valued variable](../../../Probability/moments/law-of-total-expectation-for-a-finite-partition/integral-eq-sum-measure-real-mul-integra.md), for the event indicator in the conditional law of the bin.
 

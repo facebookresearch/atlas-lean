@@ -24824,6 +24824,7 @@
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "WantedExt/ComputerScience/RationalPrefixRecoveryWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
   "WantedExt/ComputerScience/RegularGraphConstraintsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Metatheory of separation logic", "folder": "separation-logic-metatheory"},
+  "WantedExt/ComputerScience/ScoreBinMixtureWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Event probability within a score bin as a mixture over sites"},
   "WantedExt/ComputerScience/SemilinearInvariantProblemWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/ShamirTrickWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
