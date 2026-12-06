@@ -4,7 +4,9 @@ A **label-cover game** $\mathcal{G} = (U, V, E, [L], [R], \{\Phi_e\}_{e \in E})$
 
 The game is **$d$-to-$d$** if $L = R$ and every $\Phi_e$ has all left and right degrees at most $d$. A **$2$-to-$2$ constraint** on $[2m] \times [2m]$ is a relation obtained from a perfect matching between a partition of the left labels into pairs and a partition of the right labels into pairs, connecting each left pair completely to its matched right pair (a disjoint union of $m$ copies of $K_{2,2}$). **Unique games** are the $1$-to-$1$ case in which every $\Phi_e$ is a permutation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Unique Games Conjecture](../pcp-constructions/the-unique-games-conjecture.md)
 
