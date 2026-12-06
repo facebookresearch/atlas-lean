@@ -22,15 +22,15 @@ $$\operatorname{Var}\bigl(\varepsilon_{ic}-\bar\varepsilon_{i\cdot}\bigr)=\sigma
 
 so the noise in the specific component falls as the cross-context noise correlation $\rho$ rises.
 
-## Depends on
-
-- [Group mean of observations](../../../../../../../Probability/linear-models-multivariate/cochran-s-theorem/group-mean.md): the individual mean $\bar E_{i\cdot}$, with individuals as groups
-
 ## Expansion
 
 Items 1 and 2 are the one-way analysis-of-variance identity with individuals as groups: the specific deviations sum to zero within each individual, which kills the cross term. Item 3 is linearity of the context average. For item 4, $\operatorname{Var}\bar\varepsilon_{i\cdot}=\operatorname{Cov}(\varepsilon_{ic},\bar\varepsilon_{i\cdot})=\sigma^2[1+(C-1)\rho]/C$, so $\operatorname{Var}(\varepsilon_{ic}-\bar\varepsilon_{i\cdot})=\sigma^2-\sigma^2[1+(C-1)\rho]/C$. This is the mechanism behind the source's remark that the power to detect context specificity increases with the correlation of intra-individual noise. Items 2 to 4 are derived here from the stated definitions. With missing contexts the same construction, averaging over the contexts observed for each individual, keeps the within-individual zero-sum property but the scaling constants change.
 
 The source contrasts this with a per-gene linear mixed model (orthogonal tissue decomposition), whose posterior-mean random intercept plays the role of the shared component; the source states that the two decompositions coincide in the infinite-sample limit.
+
+Statement prerequisites:
+
+- [Group mean of observations](../../../../../../../Probability/linear-models-multivariate/cochran-s-theorem/group-mean.md): the individual mean $\bar E_{i\cdot}$, with individuals as groups
 
 ## Sources
 
