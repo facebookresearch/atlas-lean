@@ -78,15 +78,18 @@ private theorem mulVec_mem {S : Type*} [CommRing S] {n : ℕ} {J : Ideal S}
   rw [Matrix.mulVec_apply_eq_sum]
   exact J.sum_mem fun i _ ↦ J.mul_mem_left (M j i) (hz i)
 
-private def linearForm {S : Type*} [CommRing S] {n : ℕ}
+/-- The polynomial associated to row `j` of `M`: the sum of `C (M j i) * X i` over `i`. -/
+def linearForm {S : Type*} [CommRing S] {n : ℕ}
     (M : Matrix (Fin n) (Fin n) S) (j : Fin n) : MvPolynomial (Fin n) S :=
   ∑ i, C (M j i) * X i
 
-private theorem linearForm_homogeneous {S : Type*} [CommRing S] {n : ℕ}
+/-- Each matrix-row polynomial is homogeneous of degree one. -/
+theorem linearForm_homogeneous {S : Type*} [CommRing S] {n : ℕ}
     (M : Matrix (Fin n) (Fin n) S) (j : Fin n) : (linearForm M j).IsHomogeneous 1 :=
   IsHomogeneous.sum _ _ _ (fun i _ ↦ isHomogeneous_C_mul_X (M j i) i)
 
-private theorem eval_linearForm {S : Type*} [CommRing S] {n : ℕ}
+/-- Evaluating the polynomial for row `j` on `z` gives the `j`th entry of `M *ᵥ z`. -/
+theorem eval_linearForm {S : Type*} [CommRing S] {n : ℕ}
     (M : Matrix (Fin n) (Fin n) S) (z : Fin n → S) (j : Fin n) :
     aeval z (linearForm M j) = (M *ᵥ z) j := by
   simp [linearForm, Matrix.mulVec, dotProduct]
