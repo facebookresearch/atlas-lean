@@ -40,6 +40,11 @@ strict for `k ≥ 2`; the test file checks a strict instance).
 * `mayContain_insertAll_empty_iff`: after inserting a list into an empty filter, `y` is reported
   present iff every bit `y` selects is selected by some stored element: the event analysed
   below.
+* `insert_insert_comm`: two insertions commute, so `insert` is right-commutative.
+* `storeSet_eq_insertAll` and `mayContain_storeSet_iff`: the filter `storeSet hashes S` that
+  stores a finite set `S` is the empty filter after inserting the elements of `S` once each, in
+  any order, and it reports `y` present iff every bit `y` selects is selected by some element of
+  `S`; it reports every element of `S` present (`mayContain_storeSet_of_mem`).
 * `card_unset`: exactly `(m - 1) ^ (n * k)` outcomes leave a given bit unset, so a bit is unset
   with probability `(1 - 1/m) ^ (n * k)` (`prob_unset`).
 * `expected_fraction_set`: the expected fraction of set bits is `1 - (1 - 1/m) ^ (n * k)`.
@@ -60,6 +65,8 @@ Not covered: the exact closed form of the rate via Stirling numbers of the secon
   (1970), 422–426.
 * P. Bose, H. Guo, E. Kranakis, A. Maheshwari, P. Morin, J. Morrison, M. Smid and Y. Tang,
   *On the false-positive rate of Bloom filters*, Inform. Process. Lett. 108 (2008), 210–213.
+* K. Salikhov, G. Sacomoto and G. Kucherov, *Using cascading Bloom filters to improve the memory
+  usage for de Brujin graphs*, Algorithms Mol. Biol. 9 (2014), 2.
 -/
 
 @[expose] public section
@@ -111,6 +118,76 @@ theorem mayContain_insertAll_empty_iff (hashes : List (α → Fin m)) (xs : List
   refine forall₂_congr fun h _ => ?_
   rw [bit_insertAll_iff]
   simp [empty]
+
+-- Insertion keeps the hash functions.
+private theorem hashes_insert (F : BloomFilter α m) (x : α) : (F.insert x).hashes = F.hashes :=
+  rfl
+
+-- Two Bloom filters with the same hash functions and the same bits are equal.
+private theorem bloomFilter_ext {F G : BloomFilter α m} (hh : F.hashes = G.hashes)
+    (hb : F.bits = G.bits) : F = G := by
+  cases F
+  cases G
+  cases hh
+  cases hb
+  rfl
+
+/-- **Bloom filter insertions commute.** For a Bloom filter `F` and elements `x` and `y`,
+inserting `x` and then `y` gives the same filter as inserting `y` and then `x`. -/
+theorem insert_insert_comm (F : BloomFilter α m) (x y : α) :
+    (F.insert x).insert y = (F.insert y).insert x := by
+  refine bloomFilter_ext rfl (Vector.ext fun i hi => Bool.eq_iff_iff.mpr ?_)
+  have h1 := BloomFilter.bit_insert_iff (F.insert x) y ⟨i, hi⟩
+  have h2 := BloomFilter.bit_insert_iff (F.insert y) x ⟨i, hi⟩
+  have h3 := BloomFilter.bit_insert_iff F x ⟨i, hi⟩
+  have h4 := BloomFilter.bit_insert_iff F y ⟨i, hi⟩
+  simp only [Fin.getElem_fin, hashes_insert] at h1 h2 h3 h4
+  rw [h1, h2, h3, h4]
+  exact or_right_comm
+
+instance : RightCommutative (BloomFilter.insert (α := α) (m := m)) := ⟨insert_insert_comm⟩
+
+/-- **Bloom filter storing a finite set.** For a list `hashes` of hash functions
+`α → {0, …, m - 1}` and a finite set `S ⊆ α`, `storeSet hashes S` is the Bloom filter with these
+hash functions obtained from the empty filter by inserting every element of `S`. Insertions
+commute (`insert_insert_comm`), so the order of the insertions does not matter.
+
+Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
+memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
+"Preliminaries".
+https://doi.org/10.1186/1748-7188-9-2 -/
+def storeSet (hashes : List (α → Fin m)) (S : Finset α) : BloomFilter α m :=
+  S.val.foldl BloomFilter.insert (BloomFilter.empty hashes)
+
+/-- **A stored set is inserted element by element.** For every list `l` whose elements are exactly
+those of a finite set `S`, each once, in any order, the Bloom filter with hash functions `hashes`
+that stores `S` is the empty filter with the same hash functions after inserting the elements of
+`l` one after another. -/
+theorem storeSet_eq_insertAll (hashes : List (α → Fin m)) {S : Finset α} {l : List α}
+    (hl : (l : Multiset α) = S.val) :
+    storeSet hashes S = (BloomFilter.empty hashes).insertAll l := by
+  rw [storeSet, ← hl, Multiset.coe_foldl]
+  rfl
+
+/-- **Membership query of a stored set.** The Bloom filter with hash functions `hashes` that
+stores `S` accepts `y` if and only if, for every hash function `h`, some element `x ∈ S` and some
+hash function `h'` satisfy `h' x = h y`. -/
+theorem mayContain_storeSet_iff (hashes : List (α → Fin m)) (S : Finset α) (y : α) :
+    (storeSet hashes S).mayContain y = true ↔ ∀ h ∈ hashes, ∃ x ∈ S, ∃ h' ∈ hashes, h' x = h y := by
+  rw [storeSet_eq_insertAll hashes (Finset.coe_toList S),
+    BloomFilter.mayContain_insertAll_empty_iff]
+  simp only [Finset.mem_toList]
+
+/-- **A Bloom filter has no false negatives.** The Bloom filter that stores a finite set `S`
+accepts every element of `S`.
+
+Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
+memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
+"Preliminaries".
+https://doi.org/10.1186/1748-7188-9-2 -/
+theorem mayContain_storeSet_of_mem (hashes : List (α → Fin m)) {S : Finset α} {x : α}
+    (hx : x ∈ S) : (storeSet hashes S).mayContain x = true :=
+  (mayContain_storeSet_iff hashes S x).2 fun h hh => ⟨x, hx, h, hh, rfl⟩
 
 end Insert
 

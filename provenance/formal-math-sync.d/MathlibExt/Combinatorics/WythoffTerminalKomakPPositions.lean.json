@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/WythoffTerminalKomakPPositions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a93e8cad9feef37262a6e09a3122c5fb8858e898aa212f661829608d18459319", "rationale": "Move Komak's description of the P-positions of K² (`komak_pPositions`, Renard and Rigo, Theorem 2) from WantedExt/Combinatorics/WythoffTerminalPositionsWanted.lean with its name, statement, and docstring intact, and prove it by identifying the set with the P-positions of `wythoffTerminal_two_pPositions`."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecialFunctions/LogSumExp.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "275e47643b54aa807b57a8f9fd512017d458925961c0851b8cc5ad3afff43282", "rationale": "Reuses Atlas's existing Real.softplus API from MathlibExt.Analysis.SpecialFunctions.Softplus: the duplicate softplus, hasDerivAt_softplus and convexOn_softplus declarations are removed and the module imports the shared kernel; body otherwise identical to upstream at the pin. Also: Add Real.hasDerivAt_dotProduct_softmax and Real.exists_lipschitz_softmax (the derivative of a softmax mean and a local Lipschitz bound for the softmax along a line of scores), used by the epidemic population game modules, and wrap a long line of the module docstring.", "upstream_sha256": "f4b2f53b9e3dea7e73517f0d09779c799c586ac5946429e81cfc74840f067e59"}
+  ]
+}

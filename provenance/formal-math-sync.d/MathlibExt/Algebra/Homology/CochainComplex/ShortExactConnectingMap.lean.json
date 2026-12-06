@@ -1,0 +1,3 @@
+{"rows": [
+  {"path": "MathlibExt/Algebra/Homology/CochainComplex/ShortExactConnectingMap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "995a3cb3a033cce7951c7e51cc1776cbb0101c39f4f6d12a95e3c66e72f9f082", "rationale": "The generic connecting-map and mapping-cone comparisons retain their original statements, worlds, proof bodies and source credits. Place the degreewise-split connecting theorem in ShortComplex.ShortExact under its canonical δ name, use δ in the mapping-cone theorem name, remove only a reported unused simp argument, and state the exact transported triangle-boundary square in its docstring."}
+]}

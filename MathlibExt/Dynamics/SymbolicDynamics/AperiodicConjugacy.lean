@@ -172,14 +172,21 @@ private theorem eventually_agrees_on_interval {N : ℕ} {f : ℕ → FullShiftSp
   filter_upwards [hw] with n hn i hi hj
   exact hn i (Finset.mem_Ico.mpr ⟨hi, hj⟩)
 
+/-- If `f n → p` and `g n → q` in the full shift, and a relation `R` holds between the
+coordinates `f n i` and `g n j` for all large `n`, then it holds between `p i` and `q j`. -/
+private theorem relation_of_tendsto_coordinates {N : ℕ} {f g : ℕ → FullShiftSpace N}
+    {p q : FullShiftSpace N} (R : Fin N → Fin N → Prop) (hf : Tendsto f atTop (𝓝 p))
+    (hg : Tendsto g atTop (𝓝 q)) (i j : ℤ) (h : ∀ᶠ n in atTop, R (f n i) (g n j)) :
+    R (p i) (q j) := by
+  obtain ⟨n, hn₁, hn₂, hn⟩ := ((tendsto_iff_eventually_coordinate.mp hf i).and
+    ((tendsto_iff_eventually_coordinate.mp hg j).and h)).exists
+  rw [← hn₁, ← hn₂]
+  exact hn
+
 private theorem limit_mem_Y {f : ℕ → YAmb} {p : YAmb} (h : Tendsto f atTop (𝓝 p))
     (hf : ∀ n, f n ∈ Y) : p ∈ Y := by
   intro i
-  have h₀ := tendsto_iff_eventually_coordinate.mp h i
-  have h₁ := tendsto_iff_eventually_coordinate.mp h (i + 1)
-  obtain ⟨n, hn₀, hn₁⟩ := (h₀.and h₁).exists
-  rw [← hn₀, ← hn₁]
-  exact hf n i
+  exact relation_of_tendsto_coordinates (· ≠ ·) h h i (i + 1) (Eventually.of_forall (hf · i))
 
 private theorem periodic_of_zero_limit (e : ↥AperiodicX ≃ₜ ↥AperiodicY)
     (f : ℕ → ↥AperiodicX) {p : YAmb}
@@ -224,23 +231,14 @@ private theorem exists_continuation_radius (e : ↥AperiodicX ≃ₜ ↥Aperiodi
   have hpd : Function.IsPeriodicPt (unitShift 3) d p := by
     apply periodic_iff_coordinates.mpr
     intro i
-    have h₁ := tendsto_iff_eventually_coordinate.mp hp ((d : ℤ) + i)
-    have h₂ := tendsto_iff_eventually_coordinate.mp hp i
-    obtain ⟨n, hn₁, hn₂⟩ := (h₁.and h₂).exists
-    rw [← hn₁, ← hn₂]
-    exact periodic_iff_coordinates.mp (hq (φ n)) i
+    exact relation_of_tendsto_coordinates (· = ·) hp hp ((d : ℤ) + i) i
+      (Eventually.of_forall fun n ↦ periodic_iff_coordinates.mp (hq (φ n)) i)
   have hleft (i : ℤ) (hi : i < 0) : y i = p i := by
-    have h₁ := tendsto_iff_eventually_coordinate.mp hy i
-    have h₂ := tendsto_iff_eventually_coordinate.mp hp i
-    obtain ⟨n, hn₁, hn₂, hn⟩ :=
-      (h₁.and (h₂.and (hφ.tendsto_atTop.eventually_ge_atTop i.natAbs))).exists
-    rw [← hn₁, ← hn₂]
+    apply relation_of_tendsto_coordinates (· = ·) hy hp i i
+    filter_upwards [hφ.tendsto_atTop.eventually_ge_atTop i.natAbs] with n hn
     exact hagree (φ n) i (by omega) hi
-  have hne : y 0 ≠ p 0 := by
-    obtain ⟨n, hn₁, hn₂⟩ := ((tendsto_iff_eventually_coordinate.mp hy 0).and
-      (tendsto_iff_eventually_coordinate.mp hp 0)).exists
-    rw [← hn₁, ← hn₂]
-    exact hdiff (φ n)
+  have hne : y 0 ≠ p 0 :=
+    relation_of_tendsto_coordinates (· ≠ ·) hy hp 0 0 (Eventually.of_forall fun n ↦ hdiff (φ n))
   -- Two periodic configurations agreeing on a left half-line agree at the origin.
   let i : ℤ := -((m * d : ℕ) : ℤ)
   have hi : i < 0 := by
