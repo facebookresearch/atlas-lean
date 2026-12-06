@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/CounterMachineEquivalence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "21b19d3ea426d135be3ee2cb3e04c2f4634421fbdd9ed1bd2f6d19a705249fe8", "rationale": "Also: Move the proved `counter_decidable_iff_computablePred` to CSLibExt/TheoryOfComputation/CounterMachineEquivalence.lean and re-export it here.", "upstream_sha256": "14088504bd6536f14797811239537830d65cdc4d49fc5004246812eb91919a77"}
+  ]
+}
