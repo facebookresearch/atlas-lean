@@ -33,9 +33,9 @@ $n/(n/\tau)^2$ by the [variance of the gamma distribution](../../../Probability/
 [Chebyshev's inequality](../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md) for this variance, together with the trivial bound $1$ on a
 probability. The change of unit is the [scaling of a gamma random variable](../../../Probability/distributions/continuous/gamma-distribution/gamma-scaling/gamma-measure-map-const-mul.md).
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Bolus response of equal stirred tanks in series](tanks-in-series-bolus-response.md), identifying the density as the residence-time distribution
 - [Mean of the gamma distribution](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
