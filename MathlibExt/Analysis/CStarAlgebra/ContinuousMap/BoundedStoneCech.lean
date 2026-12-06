@@ -98,14 +98,11 @@ Extend a bounded scalar function via its compact norm-bounded ball. -/
 noncomputable def stoneCechExtension (g : X →ᵇ ℂ) : C(StoneCech X, ℂ) :=
   let gK : C(X, Metric.closedBall (0 : ℂ) ‖g‖) :=
     { toFun x := ⟨g x, mem_closedBall_zero_iff.2 (g.norm_coe_le_norm x)⟩
-      continuous_toFun := g.continuous.subtype_mk
-        (fun x => mem_closedBall_zero_iff.2 (g.norm_coe_le_norm x)) }
+      continuous_toFun := g.continuous.subtype_mk _ }
   let eK : StoneCech X → Metric.closedBall (0 : ℂ) ‖g‖ :=
     stoneCechExtend (g := (gK : X → Metric.closedBall (0 : ℂ) ‖g‖)) gK.continuous
   { toFun y := (eK y).val
-    continuous_toFun := continuous_subtype_val.comp
-      (continuous_stoneCechExtend
-        (g := (gK : X → Metric.closedBall (0 : ℂ) ‖g‖)) gK.continuous) }
+    continuous_toFun := continuous_subtype_val.comp (continuous_stoneCechExtend gK.continuous) }
 
 /-- Let `X` be an arbitrary topological space. The scalar function spaces are the bounded continuous
 complex functions on `X` and the continuous complex functions on its Stone–Čech
@@ -115,15 +112,7 @@ The compact-ball extension has exactly the given value on the unit image. -/
 @[simp]
 theorem stoneCechExtension_stoneCechUnit (g : X →ᵇ ℂ) (x : X) :
     stoneCechExtension g (stoneCechUnit x) = g x := by
-  let gK : C(X, Metric.closedBall (0 : ℂ) ‖g‖) :=
-    { toFun y := ⟨g y, mem_closedBall_zero_iff.2 (g.norm_coe_le_norm y)⟩
-      continuous_toFun := g.continuous.subtype_mk
-        (fun y => mem_closedBall_zero_iff.2 (g.norm_coe_le_norm y)) }
-  change (stoneCechExtend
-    (g := (gK : X → Metric.closedBall (0 : ℂ) ‖g‖))
-      gK.continuous (stoneCechUnit x)).val = g x
-  rw [stoneCechExtend_stoneCechUnit]
-  rfl
+  simp [stoneCechExtension, stoneCechExtend_stoneCechUnit]
 
 /-- Let `X` be an arbitrary topological space. The scalar function spaces are the bounded continuous
 complex functions on `X` and the continuous complex functions on its Stone–Čech

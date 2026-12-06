@@ -13,13 +13,20 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsS
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSquareSum
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaTwiceSquareSum
+public import MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsModEqTriangularEqNonnegCrank
+public import MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsMultAtLeastTriangularEqNonnegCrank
 
 /-!
 # Merca's identities for sums of different parts (statements)
 
 Statement-only targets from Cristina Ballantine, *Combinatorial Proofs of Merca's Identities
 Involving the Sum of Different Parts Congruent to r Modulo m in All Partitions of n*,
-INTEGERS 24 (2024), Article A15. `a_{r,m}(n)` is `sumDistinctPartsModEq m r n` and `s_m(n)` is
+INTEGERS 24 (2024), Article A15. The identity `sumDistinctPartsModEq_triangular_eq_nonnegCrank`
+is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsModEqTriangularEqNonnegCrank`.
+The identity `sumDistinctPartsMultAtLeast_triangular_eq_nonnegCrank` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsMultAtLeastTriangularEqNonnegCrank`.
+`a_{r,m}(n)` is `sumDistinctPartsModEq m r n` and `s_m(n)` is
 `sumDistinctPartsMultAtLeast m n`; `p(k)` is `Fintype.card (Nat.Partition k)`. The paper's
 infinite sums (all terms vanish at negative arguments) become finite sums over the indices
 whose shifted argument is nonnegative. `q_odd(k)` is `(Nat.Partition.oddDistincts k).card`,
@@ -30,45 +37,6 @@ whose shifted argument is nonnegative. `q_odd(k)` is `(Nat.Partition.oddDistinct
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Different parts in a residue class and partitions of nonnegative rank.** Let $m$, $r$ and
-$n$ be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all
-partitions of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per
-partition whatever its multiplicity. Let $N(k)$ be the number of partitions of $k$ whose Dyson
-rank (largest part minus number of parts) is nonnegative. Then
-$$\sum_{j \ge 0,\ j(3j+1)/2 \le n} (-1)^j a_{r,m}(n - j(3j+1)/2)
-= \sum_{j \ge 0,\ mj + r \le n} (mj + r)\, N(n - mj - r).$$
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 8 (i) (`integers-2024-A15-thm-8`). -/
-public theorem_wanted sumDistinctPartsModEq_pentagonal_eq_nonnegRank (m r n : ℕ)
-    (hrm : r < m) :
-    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (3 * j + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ j * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
-          ((m * j + r : ℕ) : ℤ) *
-            ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
-              0 ≤ dysonRank μ).card : ℤ)
-
-/-- **Different parts in a residue class and partitions of positive rank.** Let $m$, $r$ and $n$
-be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all
-partitions of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per
-partition whatever its multiplicity. Let $R(k)$ be the number of partitions of $k$ whose Dyson
-rank (largest part minus number of parts) is positive. Then
-$$\sum_{j \ge 1,\ j(3j+1)/2 \le n} (-1)^{j+1} a_{r,m}(n - j(3j+1)/2)
-= \sum_{j \ge 0,\ mj + r \le n} (mj + r)\, R(n - mj - r).$$
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 8 (ii) (`integers-2024-A15-thm-8`). -/
-public theorem_wanted sumDistinctPartsModEq_pentagonal_eq_posRank (m r n : ℕ) (hrm : r < m) :
-    ∑ j ∈ (Finset.Icc 1 n).filter (fun j => j * (3 * j + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ (j + 1) * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
-          ((m * j + r : ℕ) : ℤ) *
-            ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
-              0 < dysonRank μ).card : ℤ)
 
 /-- **Pentagonal sum of $s_m$ and nonnegative rank.** Let $m \ge 1$ and $n$ be natural numbers.
 Write $s_m(k)$ for the sum of the different parts that appear at least $m$ times in partitions
@@ -113,56 +81,6 @@ public theorem_wanted sumDistinctPartsMultAtLeast_pentagonal_eq_posRank (m n : �
       = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
           (j : ℤ) *
             ((Finset.univ.filter fun μ : Nat.Partition (n - m * j) => 0 < dysonRank μ).card : ℤ)
-
-/-- **Different parts in a residue class and partitions of nonnegative crank.** Let $m$, $r$ and
-$n$ be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all
-partitions of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per
-partition whatever its multiplicity. Let $C(k)$ be the number of partitions of $k$ whose crank is
-nonnegative. Then
-$$\sum_{j \ge 0,\ j(j+1)/2 \le n} (-1)^j a_{r,m}(n - j(j+1)/2)
-= \sum_{j \ge 0,\ mj + r \le n} (mj + r)\, C(n - mj - r).$$
-
-The companion identity of the source with the number $D(k)$ of partitions of $k$ with positive
-crank is not stated: it fails for this crank, since $D(1) = 0$ while $p(1) - C(1) = 1$, where
-$p(k)$ is the number of partitions of $k$ (for $m = 2$, $r = 1$, $n = 2$ its left side is $1$ and
-its right side is $0$).
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 11 (i) (`integers-2024-A15-thm-11`). -/
-public theorem_wanted sumDistinctPartsModEq_triangular_eq_nonnegCrank (m r n : ℕ)
-    (hrm : r < m) :
-    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ j * (sumDistinctPartsModEq m r (n - j * (j + 1) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
-          ((m * j + r : ℕ) : ℤ) *
-            ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
-              0 ≤ partitionCrank μ).card : ℤ)
-
-/-- **Signed triangular sum of $s_m$ and nonnegative crank.** Let $m \ge 1$ and $n$ be natural
-numbers. Write $s_m(k)$ for the sum of the different parts that appear at least $m$ times in
-partitions of $k$, and $C(k)$ for the number of partitions of $k$ with nonnegative crank. Then
-$$
-\sum_{j \ge 0,\ j(j+1)/2 \le n} (-1)^j s_m\bigl(n - j(j+1)/2\bigr)
-= \sum_{j \ge 0,\ mj \le n} j\, C(n - mj).
-$$
-
-The paper says $m \ge 0$; the theorem assumes $m \ge 1$, since for $m = 0$ the condition
-$mj \le n$ no longer bounds $j$ in the paper's sum. Part (ii) (with $D(k)$, positive crank) is
-omitted: it is false for this crank ($m = 1$, $n = 2$: left side $s_1(1) = 1$, right
-side $D(1) + 2 D(0) = 0$).
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 12 (i) (`integers-2024-A15-thm-12`). -/
-public theorem_wanted sumDistinctPartsMultAtLeast_triangular_eq_nonnegCrank (m n : ℕ)
-    (hm : 0 < m) :
-    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ j * (sumDistinctPartsMultAtLeast m (n - j * (j + 1) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
-          (j : ℤ) *
-            ((Finset.univ.filter fun μ : Nat.Partition (n - m * j) =>
-              0 ≤ partitionCrank μ).card : ℤ)
 
 end
 

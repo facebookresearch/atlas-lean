@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/CycleClassTransport.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "309e1a35e24adc001b51248d466949bcc809013de8ea8e5cb67e112e48a3a7b3",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Use the existing symmetric rightDerivedCompIso and its proved chosen-resolution component in the original lifted cycle-class decoder formulas; all supplied cycle data and independent coefficient universes remain. Name the component, naturality and cycle-class results after the existing native rightDerivedCompIso. Use its direct hom and inv projections in their original mathematical directions. Preserve all category worlds, hypotheses, resolution and cycle data, native units, signs, WarningAsError options, assertion statements, credits and Source history.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "2fe1de9a0750a690f1837d83cbfeb68610fe418ebebd99c06a6d0072113c6065"
+    }
+  ]
+}

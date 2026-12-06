@@ -52,6 +52,21 @@ section Group
 
 variable {G : Type*} [AddCommGroup G] [DecidableEq G]
 
+omit [DecidableEq G] in
+/-- Let `D` be a finite subset of an abelian group `G` such that every nonzero `x : G` is `a - b`
+for exactly one ordered pair `(a, b)` of elements of `D`. Then for `d ≠ 0` there is exactly one
+`s : G` with `s ∈ D` and `s - d ∈ D`. -/
+private theorem existsUnique_mem_and_sub_mem {D : Finset G}
+    (hD : ∀ x : G, x ≠ 0 → ∃! ab : D × D, (ab.1 : G) - (ab.2 : G) = x) {d : G} (hd : d ≠ 0) :
+    ∃! s : G, s ∈ D ∧ s - d ∈ D := by
+  obtain ⟨⟨a, b⟩, hab, huniq⟩ := hD d hd
+  have hb : (a : G) - d = b := by
+    rw [← hab]
+    abel
+  refine ⟨a, ⟨a.2, hb ▸ b.2⟩, ?_⟩
+  rintro s ⟨hs, hs'⟩
+  exact congrArg (fun p : D × D => (p.1 : G)) (huniq (⟨s, hs⟩, ⟨s - d, hs'⟩) (by simp))
+
 /-- **Two translates of a difference set with unique differences meet in exactly one point.**
 Let `D` be a finite subset of an abelian group `G` such that every nonzero `x : G` is `a - b` for
 exactly one ordered pair `(a, b)` of elements of `D`. Then for `ℓ ≠ ℓ'` the translates `ℓ +ᵥ D`
@@ -64,28 +79,11 @@ property (P3) of the projective plane that the translates of a perfect differenc
 public theorem card_vadd_finset_inter_vadd_finset_eq_one {D : Finset G}
     (hD : ∀ x : G, x ≠ 0 → ∃! ab : D × D, (ab.1 : G) - (ab.2 : G) = x) {ℓ ℓ' : G} (h : ℓ ≠ ℓ') :
     ((ℓ +ᵥ D) ∩ (ℓ' +ᵥ D)).card = 1 := by
-  obtain ⟨⟨a, b⟩, hab, huniq⟩ := hD (ℓ' - ℓ) (sub_ne_zero.mpr h.symm)
-  rw [Finset.card_eq_one]
-  refine ⟨ℓ + a, ?_⟩
-  ext w
+  rw [Finset.card_eq_one_iff_existsUnique]
+  refine ((Equiv.subRight ℓ).existsUnique_congr fun w => ?_).mpr
+    (existsUnique_mem_and_sub_mem hD (d := ℓ' - ℓ) (sub_ne_zero.mpr h.symm))
   simp only [Finset.mem_inter, ← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub,
-    Finset.mem_singleton]
-  constructor
-  · rintro ⟨hw, hw'⟩
-    have hpair := huniq (⟨w - ℓ, hw⟩, ⟨w - ℓ', hw'⟩) (by simp)
-    have ha : w - ℓ = a := congrArg (fun p : D × D => (p.1 : G)) hpair
-    rw [← ha]
-    abel
-  · rintro rfl
-    refine ⟨by simp, ?_⟩
-    have hb : (ℓ + a : G) - ℓ' = b := by
-      have : (a : G) - b = ℓ' - ℓ := hab
-      rw [← sub_eq_zero]
-      rw [← sub_eq_zero] at this
-      rw [← this]
-      abel
-    rw [hb]
-    exact b.2
+    Equiv.subRight_apply, sub_sub_sub_cancel_right]
 
 /-- **Two distinct points lie on exactly one common translate of a difference set.** Let `D` be a
 finite subset of an abelian group `G` such that every nonzero `x : G` is `a - b` for exactly one
@@ -99,22 +97,10 @@ property (P4) of the projective plane that the translates of a perfect differenc
 public theorem existsUnique_mem_vadd_finset_and_mem {D : Finset G}
     (hD : ∀ x : G, x ≠ 0 → ∃! ab : D × D, (ab.1 : G) - (ab.2 : G) = x) {x y : G} (h : x ≠ y) :
     ∃! ℓ : G, x ∈ ℓ +ᵥ D ∧ y ∈ ℓ +ᵥ D := by
-  obtain ⟨⟨a, b⟩, hab, huniq⟩ := hD (x - y) (sub_ne_zero.mpr h)
-  have hab' : (a : G) - b = x - y := hab
-  refine ⟨x - a, ⟨?_, ?_⟩, ?_⟩
-  · rw [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub]
-    simp
-  · rw [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub]
-    have : y - (x - a) = b := by
-      rw [show y - (x - a) = (a : G) - (x - y) by abel, ← hab', sub_sub_cancel]
-    rw [this]
-    exact b.2
-  · rintro ℓ ⟨hx, hy⟩
-    rw [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub] at hx hy
-    have hpair := huniq (⟨x - ℓ, hx⟩, ⟨y - ℓ, hy⟩) (by simp)
-    have ha : x - ℓ = a := congrArg (fun p : D × D => (p.1 : G)) hpair
-    rw [← ha]
-    abel
+  refine ((Equiv.subLeft x).existsUnique_congr fun ℓ => ?_).mpr
+    (existsUnique_mem_and_sub_mem hD (d := x - y) (sub_ne_zero.mpr h))
+  simp only [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub, Equiv.subLeft_apply,
+    sub_sub_sub_cancel_left]
 
 /-- **Exactly `|D|` shifts put a given point on a translate of a finite set.** In a finite abelian
 group `G`, for every finite set `D` and every point `x`, exactly `|D|` shifts `ℓ : G` satisfy
