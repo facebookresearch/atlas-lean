@@ -45,8 +45,9 @@ an equilibrium, and `u_R ≥ 0`, `G = 0` and the condition `∂_v G = 0` is equi
 `Ξ(u_R) = 0` for an explicit function `Ξ`, which has the sign of `u_R* - u` at every `u ≥ 0`,
 where `u_R*` is the singular resistance level. An interior equilibrium has `u_R = u_R*` and
 `c_S = r_max - d - m / k > 0`, whatever the sign of `D = α_SS α_RR - α_SR α_RS`; when `D ≠ 0`
-it has explicit population sizes, and it is locally exponentially (so asymptotically) stable
-if `D > 0` and a saddle if `D < 0`.
+it has explicit population sizes. If `D > 0`, it is locally stable in the source's sense: all
+eigenvalues of its Jacobian have negative real part; it is then moreover locally exponentially,
+so asymptotically, stable. If `D < 0`, it is a saddle.
 
 ## Main definitions and results
 
@@ -58,9 +59,13 @@ if `D > 0` and a saddle if `D < 0`.
   `m ≥ 0`, the equivalence of `∂_v G = 0` and `Ξ(u_R) = 0` where `ẋ_R = 0`, `x_R > 0` and
   `u_R ≥ 0`, Lemma 1 of the source on `[0, ∞)`, the criterion for `u_R* > 0`, the bound
   `k + b u_R* < 2 b / g`, the strategy `u_R*`, the positivity of `c_S` and, for `D ≠ 0`, the
-  population sizes at an interior equilibrium, and Theorem 1 of the source there: the
-  eigenvalues of the Jacobian, the negative third eigenvalue, local exponential stability for
-  `D > 0` and a saddle for `D < 0`.
+  population sizes at an interior equilibrium, and there the source's equations (11)–(16), the
+  eigenvalues of the Jacobian, and Theorem 1 with its proof: the negative third eigenvalue, a
+  Hurwitz Jacobian (local stability in the source's sense) for `D > 0` and, from the proof, a
+  positive eigenvalue (instability in the source's sense) for `D < 0`.
+* `Model.interior_equilibrium_exponentially_stable`: for `D > 0`, every interior equilibrium is
+  locally exponentially stable, with solutions from nearby states for all `t ≥ 0`.
+* `Model.interior_equilibrium_saddle`: for `D < 0`, every interior equilibrium is a saddle.
 
 ## Conventions
 
@@ -72,9 +77,13 @@ if `D > 0` and a saddle if `D < 0`.
 * `∂_v G` is `deriv` of `G` in `v`. All functions are defined for real arguments; the results are
   stated where the source's model lives, at `u_R ≥ 0` with `k ≥ 1` and `b > 0`, so that
   `k + b u_R > 0`.
-* Local asymptotic stability is shown in the strong form of exponential stability: solutions
-  starting close enough to the equilibrium exist for all `t ≥ 0`, and every such solution
-  approaches the equilibrium exponentially fast.
+* The source calls an equilibrium locally stable when all eigenvalues of the Jacobian there
+  have negative real part, and unstable when at least one has positive real part, by
+  Lyapunov's indirect method; `interior_equilibrium_spec` states these as a Hurwitz Jacobian
+  and a positive eigenvalue. `interior_equilibrium_exponentially_stable` shows local asymptotic
+  stability in the strong form of exponential stability: solutions starting close enough to
+  the equilibrium exist for all `t ≥ 0`, and every such solution approaches the equilibrium
+  exponentially fast.
 
 ## References
 
@@ -500,36 +509,9 @@ private theorem local_exponential_stability {ι : Type*} [Fintype ι] [Decidable
 
 /-! ### The interior equilibrium -/
 
-/-- **Interior equilibrium of sensitive–resistant Darwinian dynamics** (Satouri, Rezaei and
-Staňková 2025, equations (8)–(18), Lemma 1 and Theorem 1). Let `r_max, K, d, g, b, σ > 0`,
-`k ≥ 1`, `m ≥ 0` and `α_SS, α_SR, α_RS, α_RR > 0`, and write
-`Ξ(u) = -g d - g m / (k + b u) + b m / (k + b u)²`, `u* = singularLevel`,
-`c_S = r_max - d - m / k`, `c_R(u) = r_max e^{-g u} - d - m / (k + b u)`, `c_SS = r_max / K`,
-`c_RR(u) = r_max e^{-g u} / K` and `D = α_SS α_RR - α_SR α_RS`. Then:
-
-1. at every state `x = (x_S, x_R, u_R)` with `ẋ_R = 0`, `x_R > 0` and `u_R ≥ 0`, such as an
-   equilibrium of `field` with `x_R > 0` and `u_R ≥ 0`, `G(u_R, x) = 0`, and the condition
-   `∂_v G(u_R, x) = 0` holds if and only if `Ξ(u_R) = 0`;
-2. (Lemma 1) for every `u ≥ 0`, `Ξ(u) (k + b u)² = -g b (u - u*) (d (2 k + b u + b u*) + m)`,
-   so `Ξ(u) > 0` if `u < u*` and `Ξ(u) < 0` if `u > u*`;
-3. `u* > 0` if and only if `k² d g + k m g < m b`;
-4. `k + b u* < 2 b / g`;
-5. every interior equilibrium `x`, an equilibrium with `x_S > 0`, `x_R > 0` and `u_R ≥ 0`, has
-   `u_R = u*` and, whatever the sign of `D`, `c_S > 0`; if `D ≠ 0`, it has
-   `x_R = (α_SS c_R(u*) / c_RR(u*) - α_RS c_S / c_SS) / D` and
-   `x_S = (α_RR c_S / c_SS - α_SR c_R(u*) / c_RR(u*)) / D`;
-6. (Theorem 1) at such an `x`, let `T = c_RR(u*) α_RR x_R + c_SS α_SS x_S`,
-   `P = c_SS c_RR(u*) x_S x_R D` and `μ₃ = σ b m (g (k + b u*) - 2 b) / (k + b u*)³`; the field
-   has a Fréchet derivative at `x` given by a Jacobian matrix `J`, whose complex eigenvalues
-   are exactly `(-T + s) / 2`, `(-T - s) / 2` and `μ₃` for either complex square root `s` of
-   `T² - 4 P`, and `μ₃ < 0`;
-7. if moreover `D > 0`, then `J` is Hurwitz and `x` is locally exponentially, so
-   asymptotically, stable in the maximum norm: there are `δ, C, α > 0` such that from every
-   state `y₀` with `‖y₀ - x‖ < δ` a solution of `ẏ = field y` exists for all `t ≥ 0`, and every
-   such solution satisfies `‖y(t) - x‖ ≤ C e^{-α t} ‖y₀ - x‖` for all `t ≥ 0`;
-8. if instead `D < 0`, then `x` is a saddle: `T² - 4 P > 0`, and the eigenvalues of `J` are the
-   real numbers `(-T - √(T² - 4 P)) / 2 < 0`, `(-T + √(T² - 4 P)) / 2 > 0` and `μ₃ < 0`. -/
-theorem interior_equilibrium_spec (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d)
+-- Everything the public theorems below state about an interior equilibrium: items 1-6 of
+-- `interior_equilibrium_spec`, a Hurwitz Jacobian for `D > 0`, and the saddle for `D < 0`.
+private theorem interior_equilibrium_core (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d)
     (hg : 0 < M.g) (hb : 0 < M.b) (hk : 1 ≤ M.k) (hm : 0 ≤ M.m) (hσ : 0 < M.σ)
     (hSS : 0 < M.αSS) (hSR : 0 < M.αSR) (hRS : 0 < M.αRS) (hRR : 0 < M.αRR) :
     let Ξ : ℝ → ℝ := fun u ↦
@@ -562,11 +544,7 @@ theorem interior_equilibrium_spec (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d
           z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔
             z = (-(T : ℂ) + s) / 2 ∨ z = (-(T : ℂ) - s) / 2 ∨ z = (μ₃ : ℂ)) ∧
         μ₃ < 0 ∧
-        (0 < D → J.IsHurwitz ∧ ∃ δ C α : ℝ, 0 < δ ∧ 0 < C ∧ 0 < α ∧
-          ∀ y₀ : Fin 3 → ℝ, ‖y₀ - x‖ < δ →
-            (∃ y : ℝ → Fin 3 → ℝ, y 0 = y₀ ∧ ∀ t, 0 ≤ t → HasDerivAt y (M.field (y t)) t) ∧
-            ∀ y : ℝ → Fin 3 → ℝ, y 0 = y₀ → (∀ t, 0 ≤ t → HasDerivAt y (M.field (y t)) t) →
-              ∀ t, 0 ≤ t → ‖y t - x‖ ≤ C * exp (-(α * t)) * ‖y₀ - x‖) ∧
+        (0 < D → J.IsHurwitz) ∧
         (D < 0 → 0 < T ^ 2 - 4 * P ∧
           (∀ z : ℂ, z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔
             z = ↑((-T + √(T ^ 2 - 4 * P)) / 2) ∨ z = ↑((-T - √(T ^ 2 - 4 * P)) / 2) ∨
@@ -643,7 +621,6 @@ theorem interior_equilibrium_spec (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d
   intro T P μ₃
   -- The Jacobian and its spectrum.
   have hFA := (M.hasFDerivAt_fieldExplicit hy.ne').congr_of_eventuallyEq (M.field_eventuallyEq hy)
-  have hC1 := (M.contDiffAt_fieldExplicit hy.ne').congr_of_eventuallyEq (M.field_eventuallyEq hy)
   have j02 : M.jac x 0 2 = 0 := rfl
   have j12 : M.jac x 1 2 = 0 := by
     change x 1 * M.fitnessDeriv (x 2) (x 0) (x 1) = 0
@@ -714,19 +691,17 @@ theorem interior_equilibrium_spec (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d
     rw [hspec, hfac, mul_eq_zero, mul_eq_zero, sub_eq_zero, sub_eq_zero, sub_eq_zero]
     tauto
   refine ⟨M.jac x, hFA, hroots, hμ₃, fun hD ↦ ?_, fun hD ↦ ?_⟩
-  · -- `D > 0`: the Jacobian is Hurwitz, and the equilibrium is locally exponentially stable.
+  · -- `D > 0`: the Jacobian is Hurwitz.
     have hP : 0 < P := mul_pos hP₀ hD
-    have hH : (M.jac x).IsHurwitz := by
-      intro μ hμ
-      rcases mul_eq_zero.1 ((hspec μ).1 hμ) with h | h
-      · rw [sub_eq_zero.1 h, Complex.ofReal_re]
-        exact hμ₃
-      · refine MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot.re_neg (τ := -T) (Δ := P)
-          ?_ (by linarith) hP
-        rw [MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot]
-        push_cast
-        linear_combination h
-    exact ⟨hH, local_exponential_stability hx hFA hC1 hH⟩
+    intro μ hμ
+    rcases mul_eq_zero.1 ((hspec μ).1 hμ) with h | h
+    · rw [sub_eq_zero.1 h, Complex.ofReal_re]
+      exact hμ₃
+    · refine MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot.re_neg (τ := -T) (Δ := P)
+        ?_ (by linarith) hP
+      rw [MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot]
+      push_cast
+      linear_combination h
   · -- `D < 0`: two real eigenvalues of opposite signs.
     have hP : P < 0 := mul_neg_of_pos_of_neg hP₀ hD
     have hΔ : 0 < T ^ 2 - 4 * P := by linarith [sq_nonneg T]
@@ -738,6 +713,156 @@ theorem interior_equilibrium_spec (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d
       exact this
     · linarith [Real.sqrt_nonneg (T ^ 2 - 4 * P)]
     · linarith
+
+/-- **Interior equilibrium of sensitive–resistant Darwinian dynamics** (Satouri, Rezaei and
+Staňková 2025, equations (8)–(18), Lemma 1 and Theorem 1). Let `r_max, K, d, g, b, σ > 0`,
+`k ≥ 1`, `m ≥ 0` and `α_SS, α_SR, α_RS, α_RR > 0`, and write
+`Ξ(u) = -g d - g m / (k + b u) + b m / (k + b u)²`, `u* = singularLevel`,
+`c_S = r_max - d - m / k`, `c_R(u) = r_max e^{-g u} - d - m / (k + b u)`, `c_SS = r_max / K`,
+`c_RR(u) = r_max e^{-g u} / K` and `D = α_SS α_RR - α_SR α_RS`. Then:
+
+1. at every state `x = (x_S, x_R, u_R)` with `ẋ_R = 0`, `x_R > 0` and `u_R ≥ 0`, such as an
+   equilibrium of `field` with `x_R > 0` and `u_R ≥ 0`, `G(u_R, x) = 0`, and the condition
+   `∂_v G(u_R, x) = 0` holds if and only if `Ξ(u_R) = 0`;
+2. (Lemma 1) for every `u ≥ 0`, `Ξ(u) (k + b u)² = -g b (u - u*) (d (2 k + b u + b u*) + m)`,
+   so `Ξ(u) > 0` if `u < u*` and `Ξ(u) < 0` if `u > u*`;
+3. `u* > 0` if and only if `k² d g + k m g < m b`;
+4. `k + b u* < 2 b / g`;
+5. every interior equilibrium `x`, an equilibrium with `x_S > 0`, `x_R > 0` and `u_R ≥ 0`, has
+   `u_R = u*` and, whatever the sign of `D`, `c_S > 0`; if `D ≠ 0`, it has
+   `x_R = (α_SS c_R(u*) / c_RR(u*) - α_RS c_S / c_SS) / D` and
+   `x_S = (α_RR c_S / c_SS - α_SR c_R(u*) / c_RR(u*)) / D`;
+6. (the Jacobian (7) and equations (11)–(16), with `μ₃ < 0` from the proof of Theorem 1) at such
+   an `x`, let `T = c_RR(u*) α_RR x_R + c_SS α_SS x_S`, `P = c_SS c_RR(u*) x_S x_R D` and
+   `μ₃ = σ b m (g (k + b u*) - 2 b) / (k + b u*)³`; the field has a Fréchet derivative at `x` given
+   by a Jacobian matrix `J`, whose complex eigenvalues are exactly `(-T + s) / 2`, `(-T - s) / 2`
+   and `μ₃` for either complex square root `s` of `T² - 4 P`, and `μ₃ < 0`;
+7. if moreover `D > 0`, then `x` is locally stable: `J` is Hurwitz, all its eigenvalues having
+   negative real part;
+8. (proof of Theorem 1) if instead `D < 0`, then one of the eigenvalues of `J` is positive, so `x`
+   is unstable in the source's sense.
+
+The source calls an equilibrium locally stable when all eigenvalues of the Jacobian there have
+negative real part, and unstable when at least one has positive real part (Section 3, by
+Lyapunov's indirect method), which are items 7 and 8. For `D > 0` the
+equilibrium is moreover locally exponentially stable, with solutions from nearby states for all
+`t ≥ 0` (`interior_equilibrium_exponentially_stable`); for `D < 0` it is a saddle, with two real
+eigenvalues of opposite signs and the negative `μ₃` (`interior_equilibrium_saddle`). -/
+theorem interior_equilibrium_spec (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d)
+    (hg : 0 < M.g) (hb : 0 < M.b) (hk : 1 ≤ M.k) (hm : 0 ≤ M.m) (hσ : 0 < M.σ)
+    (hSS : 0 < M.αSS) (hSR : 0 < M.αSR) (hRS : 0 < M.αRS) (hRR : 0 < M.αRR) :
+    let Ξ : ℝ → ℝ := fun u ↦
+      -(M.g * M.d) - M.g * M.m / (M.k + M.b * u) + M.b * M.m / (M.k + M.b * u) ^ 2
+    let uStar := M.singularLevel
+    let cS := M.rmax - M.d - M.m / M.k
+    let cR : ℝ → ℝ := fun u ↦ M.rmax * exp (-(M.g * u)) - M.d - M.m / (M.k + M.b * u)
+    let cSS := M.rmax / M.K
+    let cRR : ℝ → ℝ := fun u ↦ M.rmax * exp (-(M.g * u)) / M.K
+    let D := M.αSS * M.αRR - M.αSR * M.αRS
+    (∀ x : Fin 3 → ℝ, M.field x 1 = 0 → 0 < x 1 → 0 ≤ x 2 →
+      M.fitness (x 2) (x 0) (x 1) = 0 ∧
+        (deriv (fun v ↦ M.fitness v (x 0) (x 1)) (x 2) = 0 ↔ Ξ (x 2) = 0)) ∧
+    (∀ u, 0 ≤ u → Ξ u * (M.k + M.b * u) ^ 2 =
+        -(M.g * M.b * (u - uStar) * (M.d * (2 * M.k + M.b * u + M.b * uStar) + M.m)) ∧
+      (u < uStar → 0 < Ξ u) ∧ (uStar < u → Ξ u < 0)) ∧
+    (0 < uStar ↔ M.k ^ 2 * M.d * M.g + M.k * M.m * M.g < M.m * M.b) ∧
+    M.k + M.b * uStar < 2 * M.b / M.g ∧
+    ∀ x : Fin 3 → ℝ, M.field x = 0 → 0 < x 0 → 0 < x 1 → 0 ≤ x 2 →
+      x 2 = uStar ∧ 0 < cS ∧
+      (D ≠ 0 → x 1 = (M.αSS * cR uStar / cRR uStar - M.αRS * cS / cSS) / D ∧
+        x 0 = (M.αRR * cS / cSS - M.αSR * cR uStar / cRR uStar) / D) ∧
+      let T := cRR uStar * M.αRR * x 1 + cSS * M.αSS * x 0
+      let P := cSS * cRR uStar * x 0 * x 1 * D
+      let μ₃ : ℝ := M.σ * M.b * M.m * (M.g * (M.k + M.b * uStar) - 2 * M.b) /
+        (M.k + M.b * uStar) ^ 3
+      ∃ J : Matrix (Fin 3) (Fin 3) ℝ,
+        HasFDerivAt M.field (Matrix.toLin' J).toContinuousLinearMap x ∧
+        (∀ s : ℂ, s ^ 2 = ((T ^ 2 - 4 * P : ℝ) : ℂ) → ∀ z : ℂ,
+          z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔
+            z = (-(T : ℂ) + s) / 2 ∨ z = (-(T : ℂ) - s) / 2 ∨ z = (μ₃ : ℂ)) ∧
+        μ₃ < 0 ∧
+        (0 < D → J.IsHurwitz) ∧
+        (D < 0 → ∃ r : ℝ, 0 < r ∧ (r : ℂ) ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ))) := by
+  intro Ξ uStar cS cR cSS cRR D
+  obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ :=
+    M.interior_equilibrium_core hr hK hd hg hb hk hm hσ hSS hSR hRS hRR
+  refine ⟨h₁, h₂, h₃, h₄, fun x hx hx₀ hx₁ hx₂ ↦ ?_⟩
+  obtain ⟨hu, hcS, hpop, h⟩ := h₅ x hx hx₀ hx₁ hx₂
+  refine ⟨hu, hcS, hpop, ?_⟩
+  intro T P μ₃
+  obtain ⟨J, hJ, hspec, hμ₃, hH, hsad⟩ := h
+  refine ⟨J, hJ, hspec, hμ₃, hH, fun hD ↦ ?_⟩
+  obtain ⟨-, hsp, -, hpos⟩ := hsad hD
+  exact ⟨_, hpos, (hsp _).2 (Or.inl rfl)⟩
+
+/-- **The interior equilibrium of sensitive–resistant Darwinian dynamics is a saddle when
+`D < 0`.** Let `r_max, K, d, g, b, σ > 0`, `k ≥ 1`, `m ≥ 0` and `α_SS, α_SR, α_RS, α_RR > 0`, with
+`D = α_SS α_RR - α_SR α_RS < 0`, and let `x` be an interior equilibrium of `field`, one with
+`x_S > 0`, `x_R > 0` and `u_R ≥ 0`. With `u* = singularLevel`, `c_SS = r_max / K`,
+`c_RR(u) = r_max e^{-g u} / K`, `T = c_RR(u*) α_RR x_R + c_SS α_SS x_S`,
+`P = c_SS c_RR(u*) x_S x_R D` and `μ₃ = σ b m (g (k + b u*) - 2 b) / (k + b u*)³`, the field has a
+Fréchet derivative at `x` given by a Jacobian matrix `J` with `T² - 4 P > 0`, whose eigenvalues
+are the real numbers `(-T - √(T² - 4 P)) / 2 < 0`, `(-T + √(T² - 4 P)) / 2 > 0` and `μ₃ < 0`.
+
+Derived here, beyond the source: M. Satouri, J. Rezaei and K. Staňková, "Stability of the
+Darwinian Dynamics: Effect of Intraspecific Competition and Human Intervention", Dynamic Games
+and Applications 15(4) (2025), 1467–1493, state in their proof of Theorem 1 that for `D < 0` one
+of the eigenvalues (11) becomes positive (item 8 of `interior_equilibrium_spec`), and that the
+third eigenvalue is always negative; that the eigenvalues (11) are then real, the other one
+negative, is derived here. -/
+theorem interior_equilibrium_saddle (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d)
+    (hg : 0 < M.g) (hb : 0 < M.b) (hk : 1 ≤ M.k) (hm : 0 ≤ M.m) (hσ : 0 < M.σ)
+    (hSS : 0 < M.αSS) (hSR : 0 < M.αSR) (hRS : 0 < M.αRS) (hRR : 0 < M.αRR)
+    (hD : M.αSS * M.αRR - M.αSR * M.αRS < 0) (x : Fin 3 → ℝ) (hx : M.field x = 0)
+    (h₀ : 0 < x 0) (h₁ : 0 < x 1) (h₂ : 0 ≤ x 2) :
+    let T := M.rmax * exp (-(M.g * M.singularLevel)) / M.K * M.αRR * x 1 +
+      M.rmax / M.K * M.αSS * x 0
+    let P := M.rmax / M.K * (M.rmax * exp (-(M.g * M.singularLevel)) / M.K) * x 0 * x 1 *
+      (M.αSS * M.αRR - M.αSR * M.αRS)
+    let μ₃ : ℝ := M.σ * M.b * M.m * (M.g * (M.k + M.b * M.singularLevel) - 2 * M.b) /
+      (M.k + M.b * M.singularLevel) ^ 3
+    ∃ J : Matrix (Fin 3) (Fin 3) ℝ,
+      HasFDerivAt M.field (Matrix.toLin' J).toContinuousLinearMap x ∧ 0 < T ^ 2 - 4 * P ∧
+      (∀ z : ℂ, z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔
+        z = ↑((-T + √(T ^ 2 - 4 * P)) / 2) ∨ z = ↑((-T - √(T ^ 2 - 4 * P)) / 2) ∨
+          z = (μ₃ : ℂ)) ∧
+      (-T - √(T ^ 2 - 4 * P)) / 2 < 0 ∧ 0 < (-T + √(T ^ 2 - 4 * P)) / 2 ∧ μ₃ < 0 := by
+  intro T P μ₃
+  obtain ⟨-, -, -, -, h₅⟩ :=
+    M.interior_equilibrium_core hr hK hd hg hb hk hm hσ hSS hSR hRS hRR
+  obtain ⟨-, -, -, J, hJ, -, hμ₃, -, hsad⟩ := h₅ x hx h₀ h₁ h₂
+  obtain ⟨hΔ, hsp, hneg, hpos⟩ := hsad hD
+  exact ⟨J, hJ, hΔ, hsp, hneg, hpos, hμ₃⟩
+
+/-- **Local exponential stability of the interior equilibrium of sensitive–resistant Darwinian
+dynamics.** Let `r_max, K, d, g, b, σ > 0`, `k ≥ 1`, `m ≥ 0` and `α_SS, α_SR, α_RS, α_RR > 0`,
+with `D = α_SS α_RR - α_SR α_RS > 0`. Every interior equilibrium `x` of `field`, an equilibrium
+with `x_S > 0`, `x_R > 0` and `u_R ≥ 0`, is locally exponentially, so asymptotically, stable in
+the maximum norm: there are `δ, C, α > 0` such that from every state `y₀` with `‖y₀ - x‖ < δ` a
+solution of `ẏ = field y` exists for all `t ≥ 0`, and every such solution satisfies
+`‖y(t) - x‖ ≤ C e^{-α t} ‖y₀ - x‖` for all `t ≥ 0`.
+
+Derived here, not stated in the source: M. Satouri, J. Rezaei and K. Staňková, "Stability of the
+Darwinian Dynamics: Effect of Intraspecific Competition and Human Intervention", Dynamic Games
+and Applications 15(4) (2025), 1467–1493, Theorem 1, state that the interior equilibrium is
+locally stable if `D > 0`, in their sense that all eigenvalues of its Jacobian have negative real
+part (item 7 of `interior_equilibrium_spec`); the exponential bound and the existence of the
+solutions come here from that Hurwitz Jacobian by Lyapunov's indirect method. -/
+theorem interior_equilibrium_exponentially_stable (hr : 0 < M.rmax) (hK : 0 < M.K)
+    (hd : 0 < M.d) (hg : 0 < M.g) (hb : 0 < M.b) (hk : 1 ≤ M.k) (hm : 0 ≤ M.m) (hσ : 0 < M.σ)
+    (hSS : 0 < M.αSS) (hSR : 0 < M.αSR) (hRS : 0 < M.αRS) (hRR : 0 < M.αRR)
+    (hD : 0 < M.αSS * M.αRR - M.αSR * M.αRS) (x : Fin 3 → ℝ) (hx : M.field x = 0)
+    (h₀ : 0 < x 0) (h₁ : 0 < x 1) (h₂ : 0 ≤ x 2) :
+    ∃ δ C α : ℝ, 0 < δ ∧ 0 < C ∧ 0 < α ∧ ∀ y₀ : Fin 3 → ℝ, ‖y₀ - x‖ < δ →
+      (∃ y : ℝ → Fin 3 → ℝ, y 0 = y₀ ∧ ∀ t, 0 ≤ t → HasDerivAt y (M.field (y t)) t) ∧
+      ∀ y : ℝ → Fin 3 → ℝ, y 0 = y₀ → (∀ t, 0 ≤ t → HasDerivAt y (M.field (y t)) t) →
+        ∀ t, 0 ≤ t → ‖y t - x‖ ≤ C * exp (-(α * t)) * ‖y₀ - x‖ := by
+  obtain ⟨-, -, -, -, hint⟩ :=
+    M.interior_equilibrium_core hr hK hd hg hb hk hm hσ hSS hSR hRS hRR
+  obtain ⟨-, -, -, J, hJ, -, -, hH, -⟩ := hint x hx h₀ h₁ h₂
+  have hy : 0 < M.k + M.b * x 2 := by linarith [mul_nonneg hb.le h₂]
+  have hC1 := (M.contDiffAt_fieldExplicit hy.ne').congr_of_eventuallyEq (M.field_eventuallyEq hy)
+  exact local_exponential_stability hx hJ hC1 (hH hD)
 
 end Model
 
