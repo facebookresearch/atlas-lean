@@ -11,7 +11,6 @@ module
 public import MathlibExt.Probability.Distributions.BinomialTail
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Probability.Distributions.Binomial
-import MathlibExt.Data.Finset.PowersetCardOverlap
 import MathlibExt.Probability.Distributions.BinomialExpectation
 import MathlibExt.Probability.Statistics.ExactTests.BinomialTest
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -96,13 +95,7 @@ theorem sum_layer_containing {D U : Finset α} (hDU : D ⊆ U) (r : ℕ) (a : �
   suffices ((U.powersetCard r).filter fun S => D ⊆ S).card = extensions U.card r D.card by
     rw [this]
   by_cases h : D.card ≤ r
-  · have hf : ((U.powersetCard r).filter fun S => D ⊆ S) =
-        ((U.powersetCard r).filter fun S => (S ∩ D).card = D.card) := by
-      ext S
-      simp only [mem_filter]
-      refine and_congr_right fun _ => ⟨fun hs => by rw [inter_eq_right.mpr hs], fun hs => ?_⟩
-      exact inter_eq_right.mp (eq_of_subset_of_card_le inter_subset_right hs.ge)
-    rw [hf, card_filter_powersetCard_inter_eq_choose hDU h]
+  · rw [card_filter_powersetCard_subset D U r hDU h]
     simp [extensions, h]
   · have hf : ((U.powersetCard r).filter fun S => D ⊆ S) = ∅ := by
       apply eq_empty_iff_forall_notMem.mpr

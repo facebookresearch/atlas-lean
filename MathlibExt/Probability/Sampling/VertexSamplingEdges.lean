@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Sampling.VertexSampling
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -26,8 +27,11 @@ union of size 2, 3, or 4. Mixing the fixed-size layers, with the **square** of
 their expansion factor, gives three different coefficients. In particular even
 vertex-disjoint edges share the estimator's random denominator.
 
-Reference: Tran, Choi and Zhang, Nature Communications 4, 2241 (2013), Theorem 2
-(finite graph variance), https://doi.org/10.1038/ncomms3241.
+Reference: Tran, Choi and Zhang, Nature Communications 4, 2241 (2013),
+https://doi.org/10.1038/ncomms3241. The exact variance is the decomposition in the proof of
+Theorem 2 of its Supplementary Methods, just before (S11). The mean-square bounds are a
+non-asymptotic counterpart of the variance expansion displayed before the paper's Theorem 2,
+not that theorem, which concerns random-graph models.
 -/
 
 @[expose] public section
@@ -181,10 +185,9 @@ private lemma choose_flags (n r d : ℕ) (h : d ≤ r) :
     n.choose r * r.choose d = n.choose d * (n - d).choose (r - d))
 
 private lemma choose_two (j : ℕ) : ((j + 2).choose 2 : ℝ) = (j + 2 : ℝ) * (j + 1) / 2 := by
-  have h : (j + 2) * (j + 1) = (j + 2).choose 2 * 2 := by
-    simpa only [Nat.choose_one_right] using Nat.add_one_mul_choose_eq (j + 1) 1
-  have hh : ((j : ℝ) + 2) * (j + 1) = ((j + 2).choose 2 : ℝ) * 2 := by exact_mod_cast h
-  linarith
+  rw [Nat.cast_choose_two]
+  push_cast
+  ring
 
 private lemma two_shift {r : ℕ} (hr : 2 ≤ r) :
     (r.choose 2 : ℝ) ≤ (r + 2).choose 2 ∧ ((r + 2).choose 2 : ℝ) ≤ 6 * r.choose 2 := by
@@ -351,14 +354,14 @@ private lemma expand_mse {α : Type*} (U : Finset α) (p : ℝ) (X : Finset α �
             mul_sum, mul_one]
     _ = _ := by rw [expectation_one]
 
-/-- **Finite relative mean-square error for the ratio edge estimator.** On `n ≥ 2` vertices,
-let `L > 0` be the number of edges and `W` the number of ordered pairs sharing one endpoint.
+/-- **Finite relative mean-square error for the ratio edge estimator.** Let `L > 0` be the
+number of edges and `W` the number of ordered pairs sharing one endpoint.
 For independent retention with fixed probability `0 < p ≤ 1`, the mean squared difference
 between the estimated edge fraction and one is at most
 `(6 / p²) (1/L + W/L²) + 8 (1-p/2)^n`. The estimator is zero on samples smaller than two.
 The bound includes the census `p = 1`; no relative error is asserted for the edgeless graph. -/
 theorem relative_edge_mse_le {α : Type*} [DecidableEq α] {U : Finset α} {E : Finset (Finset α)}
-    (hE : E ⊆ U.powersetCard 2) (hn : 2 ≤ U.card) (hL : 0 < E.card)
+    (hE : E ⊆ U.powersetCard 2) (hL : 0 < E.card)
     {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) :
     expectation U p (fun S => (estimate U.card 2 (edgeWeight E) S / E.card - 1) ^ 2) ≤
       6 / p ^ 2 * ((1 : ℝ) / E.card + (orderedWedges E : ℝ) / (E.card : ℝ) ^ 2) +
@@ -371,6 +374,10 @@ theorem relative_edge_mse_le {α : Type*} [DecidableEq α] {U : Finset α} {E : 
     change 0 < (E.card : ℝ)
     exact_mod_cast hL
   have hw : 0 ≤ W := Nat.cast_nonneg _
+  have hn : 2 ≤ U.card := by
+    obtain ⟨e, he⟩ := Finset.card_pos.mp hL
+    obtain ⟨heU, he2⟩ := Finset.mem_powersetCard.mp (hE he)
+    exact he2 ▸ Finset.card_le_card heU
   obtain ⟨h₂, h₃, h₄₀, h₄⟩ := kernel_bounds hp hp' hn
   have hm : expectation U p X = L * t := by
     change expectation U p (estimate U.card 2 (edgeWeight E)) = _
@@ -401,19 +408,26 @@ theorem relative_edge_mse_le {α : Type*} [DecidableEq α] {U : Finset α} {E : 
     _ ≤ _ := by linarith only [htail]
 
 /-- **Relative mean-square consistency of vertex-sampled edge totals.** Consider a deterministic
-sequence of finite simple graphs with vertex counts tending to infinity and edge counts `L`
-tending to infinity. If the number of ordered wedges is `o(L²)`, then at any fixed retention
-probability `0 < p ≤ 1`, the normalized estimator `X/L` satisfies `E[(X/L - 1)²] → 0`.
-No distribution on graphs is assumed. Since `L → ∞`, initial edgeless graphs do not affect the
-limit; the estimator still uses zero on each deficient sample. -/
+sequence of finite simple graphs with edge counts `L` tending to infinity. If the number of
+ordered wedges is `o(L²)`, then at any fixed retention probability `0 < p ≤ 1`, the normalized
+estimator `X/L` satisfies `E[(X/L - 1)²] → 0`. No distribution on graphs is assumed. Since
+`L → ∞`, initial edgeless graphs do not affect the limit; the estimator still uses zero on each
+deficient sample. -/
 theorem tendsto_relative_edge_mse {α : ℕ → Type*} [∀ i, DecidableEq (α i)]
     (U : (i : ℕ) → Finset (α i)) (E : (i : ℕ) → Finset (Finset (α i)))
     (hE : ∀ i, E i ⊆ (U i).powersetCard 2) {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1)
-    (hn : Tendsto (fun i => (U i).card) atTop atTop)
     (hL : Tendsto (fun i => (E i).card) atTop atTop)
     (hW : Tendsto (fun i => (orderedWedges (E i) : ℝ) / ((E i).card : ℝ) ^ 2) atTop (𝓝 0)) :
     Tendsto (fun i => expectation (U i) p (fun S =>
       (estimate (U i).card 2 (edgeWeight (E i)) S / (E i).card - 1) ^ 2)) atTop (𝓝 0) := by
+  have hn : Tendsto (fun i => (U i).card) atTop atTop := by
+    refine Filter.tendsto_atTop.2 fun b => ?_
+    filter_upwards [Filter.tendsto_atTop.1 hL (b ^ 2)] with i hi
+    have hEU : (E i).card ≤ (U i).card ^ 2 := by
+      have h := Finset.card_le_card (hE i)
+      rw [Finset.card_powersetCard] at h
+      exact h.trans (Nat.choose_le_pow _ _)
+    exact (Nat.pow_le_pow_iff_left (by norm_num : (2 : ℕ) ≠ 0)).1 (hi.trans hEU)
   have hi : Tendsto (fun i => (1 : ℝ) / (E i).card) atTop (𝓝 0) := by
     have h := tendsto_inv_atTop_zero.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hL)
     refine h.congr' (Filter.Eventually.of_forall fun i => ?_)
@@ -430,8 +444,7 @@ theorem tendsto_relative_edge_mse {α : ℕ → Type*} [∀ i, DecidableEq (α i
     intro i
     rw [expectation_eq_sum_powerset]
     exact sum_nonneg fun S _ => mul_nonneg (atom_nonneg hp.le hp' (U i).card S.card) (sq_nonneg _)
-  · filter_upwards [hn.eventually (eventually_ge_atTop 2), hL.eventually (eventually_ge_atTop 1)]
-      with i hni hLi
-    exact relative_edge_mse_le (hE i) hni hLi hp hp'
+  · filter_upwards [hL.eventually (eventually_ge_atTop 1)] with i hLi
+    exact relative_edge_mse_le (hE i) hLi hp hp'
 
 end MathlibExt.Probability.Sampling.VertexSampling

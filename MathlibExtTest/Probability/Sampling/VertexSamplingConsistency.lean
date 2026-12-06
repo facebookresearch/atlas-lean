@@ -50,12 +50,11 @@ private theorem no_wedges {U : Finset ℕ} {E : Finset (Finset ℕ)} (hE : E ⊆
 
 example (U : ℕ → Finset ℕ) (E : ℕ → Finset (Finset ℕ)) (hE : ∀ i, E i ⊆ (U i).powersetCard 2)
     (hm : ∀ i, ∀ e ∈ E i, ∀ f ∈ E i, e ≠ f → Disjoint e f)
-    (hn : Tendsto (fun i => (U i).card) atTop atTop)
     (hL : Tendsto (fun i => (E i).card) atTop atTop)
     {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) :
     Tendsto (fun i => expectation (U i) p (fun S =>
       (estimate (U i).card 2 (edgeWeight (E i)) S / (E i).card - 1) ^ 2)) atTop (𝓝 0) := by
-  apply tendsto_relative_edge_mse (α := fun _ => ℕ) U E hE hp hp' hn hL
+  apply tendsto_relative_edge_mse (α := fun _ => ℕ) U E hE hp hp' hL
   have hw (i : ℕ) := no_wedges (hE i) (hm i)
   simpa only [hw, Nat.cast_zero, zero_div] using
     (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
