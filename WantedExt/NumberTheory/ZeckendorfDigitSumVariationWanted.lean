@@ -57,8 +57,8 @@ either: it is proved in
 The result `zeckAdicVariation_count_le` is not stated here either: it is proved in
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe`.
 The result `zeckMarkovPath_law` is not stated here either: it is proved in
-`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckMarkovPathLaw`, where `zeckMarkovPath`
-is defined.
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckMarkovPathLaw`, and `zeckMarkovPath` is
+defined there.
 -/
 
 namespace MetaMathlibExt
