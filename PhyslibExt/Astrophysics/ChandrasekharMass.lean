@@ -176,7 +176,8 @@ public lemma IsRegularProfile.massIntegral {θ : ℝ → ℝ} {z : ℝ} (h : IsR
   simpa using intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hb.1
     (h.flux_continuousOn.mono hs) (fun x hx => h.equation x ⟨hx.1, hx.2.trans_le hb.2⟩) hi
 
-/-- A profile truncated before its first zero contains strictly less mass. Positivity
+/-- For a regular profile `θ` with first zero `z`, a length scale `a > 0`, a central density
+`ρc > 0` and `b ∈ [0, z)`, the mass enclosed at `b` is strictly less than at `z`. Positivity
 of the missing shell, rather than an imposed surface-mass ordering, gives the inequality. -/
 public lemma IsRegularProfile.enclosedMass_lt_surface {θ : ℝ → ℝ} {z a ρc b : ℝ}
     (h : IsRegularProfile θ z) (ha : 0 < a) (hρ : 0 < ρc) (hb : b ∈ Ico 0 z) :
@@ -214,7 +215,8 @@ public lemma lengthScale_pos {K G ρc : ℝ} (hK : 0 < K) (hG : 0 < G) (hc : 0 <
     0 < lengthScale K G ρc :=
   mul_pos (Real.sqrt_pos.mpr (div_pos hK (mul_pos pi_pos hG))) (rpow_pos_of_pos hc _)
 
-/-- For index three, the volume factor exactly cancels the central density. -/
+/-- For `K, G, ρc > 0` and `a = lengthScale K G ρc`, `a³ ρc = (K/(πG))^(3/2)`: for index
+three, the volume factor exactly cancels the central density. -/
 public lemma lengthScale_cubed_mul_density {K G ρc : ℝ} (hK : 0 < K) (hG : 0 < G)
     (hρ : 0 < ρc) : lengthScale K G ρc ^ 3 * ρc = (K / (π * G)) ^ (3 / 2 : ℝ) := by
   unfold lengthScale

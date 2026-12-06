@@ -468,9 +468,9 @@ private lemma restrict_sol {θ : ℝ → ℝ} {b c : ℝ} (h : IsSol b θ) (hcb 
     IsSol c θ :=
   ⟨h.1.mono (Icc_subset_Icc_right hcb), fun _ hx => h.2 _ (Icc_subset_Icc_right hcb hx)⟩
 
-/-- **The first zero is unique.** If `θ` solves on `[0, b]`, `η` solves on `[0, c]`, both
-are positive before and vanish at the right endpoint, then `b = c` and `θ = η` on
-`[0, b]`. Values beyond the first zero are not compared. -/
+/-- **The first zero is unique.** Let `b, c > 0`. If `θ` solves on `[0, b]`, `η` solves on
+`[0, c]`, both are positive before and vanish at the right endpoint, then `b = c` and `θ = η`
+on `[0, b]`. Values beyond the first zero are not compared. -/
 theorem first_zero_unique {θ η : ℝ → ℝ} {b c : ℝ} (hb : 0 < b) (hc : 0 < c)
     (hθ : IsSol b θ) (hη : IsSol c η)
     (hp : ∀ x ∈ Ico 0 b, 0 < θ x) (hq : ∀ x ∈ Ico 0 c, 0 < η x)

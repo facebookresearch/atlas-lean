@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import PhyslibExt.Astrophysics.ChandrasekharMass
+import PhyslibExt.Astrophysics.ChandrasekharMass.ElectronGas
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 open PhyslibExt.Astrophysics.WhiteDwarf Real Set
@@ -36,3 +37,34 @@ example {θ : ℝ → ℝ} {z hc G m ρ₁ ρ₂ : ℝ} (h : IsRegularProfile θ
       enclosedMass θ (lengthScale (electronPressureCoeff hc m) G ρ₂) ρ₂ z :=
   (chandrasekharMass_of_regularProfile h hh hG hm h₁).trans
     (chandrasekharMass_of_regularProfile h hh hG hm h₂).symm
+
+-- The pressure coefficient, computed from its formula at `ℏc = m = 1` and `ρ = 1/(3π²)`,
+-- gives the pressure `1/(12π²)`.
+example : electronPressureCoeff 1 1 * (1 / (3 * π ^ 2)) ^ (4 / 3 : ℝ) = 1 / (12 * π ^ 2) := by
+  have hx : 0 < 3 * π ^ 2 := by positivity
+  have h : (3 * π ^ 2) ^ (4 / 3 : ℝ) = (3 * π ^ 2) ^ (1 / 3 : ℝ) * (3 * π ^ 2) := by
+    rw [← Real.rpow_add_one hx.ne']
+    norm_num
+  have h3 : 0 < (3 * π ^ 2) ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hx _
+  unfold electronPressureCoeff
+  rw [Real.one_rpow, one_div (3 * π ^ 2), Real.inv_rpow hx.le, h]
+  field_simp
+  ring
+
+-- With `ℏ = c = m = 1` and `ρ = 1/(3π²)`, the Fermi momentum is `1` and the kinetic pressure
+-- integral is `8π/(3(2π)³) · 1/4 = 1/(12π²)`, matching the coefficient above.
+example : (8 * π * 1 / (3 * (2 * π * 1) ^ 3)) *
+      (∫ p in (0 : ℝ)..1 * (3 * π ^ 2 * (1 / (3 * π ^ 2) / 1)) ^ (1 / 3 : ℝ), p ^ 3) =
+      1 / (12 * π ^ 2) := by
+  have hu : (1 : ℝ) * (3 * π ^ 2 * (1 / (3 * π ^ 2) / 1)) ^ (1 / 3 : ℝ) = 1 := by
+    rw [div_one, mul_one_div_cancel (by positivity), Real.one_rpow, one_mul]
+  rw [hu, integral_pow]
+  field_simp
+  ring
+
+-- The kinetic pressure identity at those values: the coefficient times `ρ^(4/3)` is the
+-- integral.
+example : electronPressureCoeff (1 * 1) 1 * (1 / (3 * π ^ 2)) ^ (4 / 3 : ℝ) =
+    (8 * π * 1 / (3 * (2 * π * 1) ^ 3)) *
+      (∫ p in (0 : ℝ)..1 * (3 * π ^ 2 * (1 / (3 * π ^ 2) / 1)) ^ (1 / 3 : ℝ), p ^ 3) :=
+  (ultraRelativisticPressure one_pos one_pos one_pos (by positivity)).symm

@@ -103,8 +103,10 @@ lemma electron_number_density {ℏ : ℝ} (hℏ : 0 < ℏ) (pF : ℝ) :
   field_simp
   ring
 
-/-- Charge neutrality and the two electron spin states determine the Fermi momentum;
-substitution gives the electron polytropic coefficient for the kinetic pressure integral. -/
+/-- Let `ℏ, c, m > 0`, `ρ ≥ 0` and `p_F ≥ 0`. If the number density
+`8π/(2πℏ)³ ∫₀^{p_F} p² dp` of electrons with two spin states equals `ρ/m` (charge neutrality),
+then the kinetic pressure `8πc/(3(2πℏ)³) ∫₀^{p_F} p³ dp` equals
+`electronPressureCoeff (ℏc) m * ρ^(4/3)`. -/
 theorem electron_pressure_of_neutrality {ℏ c m ρ pF : ℝ} (hh : 0 < ℏ) (hc : 0 < c)
     (hm : 0 < m) (hρ : 0 ≤ ρ) (hp : 0 ≤ pF)
     (hN : (8 * π / (2 * π * ℏ) ^ 3) * (∫ p in (0 : ℝ)..pF, p ^ 2) = ρ / m) :
