@@ -64801,6 +64801,7 @@
 "InformationTheory.gaussianRowKL_messageRefinement": "bd88aaaed2fe7cb4",
 "InformationTheory.generalConditionalEntropy": "90861914c3be4b7a",
 "InformationTheory.generalRecoveryEntropy": "9bc064bff9e71bc9",
+"InformationTheory.hadamardLocalDecoding": "5cb3b7258f599c2b",
 "InformationTheory.inputAuxiliaryConditioning": "787d07929511379d",
 "InformationTheory.jensenShannonBits": "c1e5dd95eb85be58",
 "InformationTheory.jensenShannonBits_pure": "170c982a6fbeed2d",
