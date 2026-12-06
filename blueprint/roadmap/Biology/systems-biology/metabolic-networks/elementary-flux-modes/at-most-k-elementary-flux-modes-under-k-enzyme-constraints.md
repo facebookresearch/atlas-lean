@@ -33,10 +33,6 @@ $(\tfrac12, \tfrac12)$, the weights $(\tfrac12, \tfrac12, 1)$ are optimal).
 fail away from vertices: for $K = 2$ and cost vectors $(1, 0)$, $(1, \tfrac12)$, the weights
 $(\tfrac12, \tfrac12)$ are optimal and use two non-equivalent EFMs with only one constraint active.)
 
-## Depends on
-
-- [Elementary modes are the extreme rays of the split flux cone](elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
-
 ## Expansion
 
 Writing $v = \sum_{i=1}^{M} \lambda_i \mathrm{EFM}_i$ with $\lambda_i \ge 0$ (possible because EFMs
@@ -53,6 +49,10 @@ also at the optimal internal concentrations, independently of network size, topo
 With a single constraint ($K = 1$, e.g. total protein) it recovers the earlier result that maximal
 specific flux is attained in a single EFM; with two constraints it explains the switch from pure
 respiration to respiration plus overflow metabolism at a critical growth rate.
+
+Statement prerequisites:
+
+- [Elementary modes are the extreme rays of the split flux cone](elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
 
 ## Sources
 
