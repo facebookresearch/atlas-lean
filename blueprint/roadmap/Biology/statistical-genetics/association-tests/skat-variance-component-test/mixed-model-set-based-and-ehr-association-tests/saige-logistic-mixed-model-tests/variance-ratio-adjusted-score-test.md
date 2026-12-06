@@ -14,13 +14,13 @@ $$T_{\mathrm{adj}} = \frac{\tilde G^\top (Y - \hat\mu)}{\sqrt{\hat r\, \tilde G^
 
 which has mean $0$ and variance approximately $1$ under $H_0$ and costs $O(N)$ per variant.
 
-## Depends on
-
-- [Mixed-model association chi-squared statistic](../../../../mixed-models-and-correction-for-confounding/proximal-contamination-in-mixed-model-associatio/mm-chi-sq.md)
-
 ## Expansion
 
 Computing $\tilde G^\top \hat P \tilde G$ exactly needs a linear solve with $\hat\Sigma$ for every variant, whereas $\tilde G^\top \hat W \tilde G$ is a weighted sum of squares. The near-constancy of $r$ across variants is shown empirically in the paper's supplement (the same device is used by BOLT-LMM and GRAMMAR-Gamma). The null fit itself uses preconditioned conjugate gradients instead of inverting $\hat\Sigma$.
+
+Statement prerequisites:
+
+- [Mixed-model association chi-squared statistic](../../../../mixed-models-and-correction-for-confounding/proximal-contamination-in-mixed-model-associatio/mm-chi-sq.md)
 
 ## Sources
 
