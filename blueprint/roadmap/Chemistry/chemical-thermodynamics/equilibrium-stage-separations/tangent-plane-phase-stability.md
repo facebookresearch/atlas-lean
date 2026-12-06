@@ -18,11 +18,13 @@ $$
 
 for all sufficiently small positive $\varepsilon$. Merely finding $D_z(z)=0$ says nothing about the sign elsewhere. A competing phase with a different energy model must be tested separately; the equivalence above quantifies only over the specified model.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mole fraction of a component](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md), for the phase compositions and their material balance.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Supporting gradient](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/supporting-gradient/is-supporting-gradient.md): the nonnegative tangent-plane condition is the affine support inequality on the composition simplex. The reverse implication uses the first-order expansion at the feed, not convexity of the phase model.
 
