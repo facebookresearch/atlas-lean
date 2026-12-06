@@ -31,4 +31,13 @@ example (n : ℕ) (f : (Fin n → ℝ) → (Fin (n + 1) → ℝ)) (x : Fin (n + 
 example : hamiltonian 2 ![1, 2] = 3 := by
   norm_num [hamiltonian, Fin.sum_univ_two]
 
+/-- The zero bracket matrix is Poisson. -/
+example (M : ℕ) : IsPoisson M (fun _ _ _ => 0) := by
+  simp [IsPoisson]
+
+/-- The zero bracket matrix induces the zero bracket of observables. -/
+example (M : ℕ) (g h : (Fin M → ℝ) → ℝ) (x : Fin M → ℝ) :
+    poissonBracket M (fun _ _ _ => 0) g h x = 0 := by
+  simp [poissonBracket]
+
 end DomainsTest.Biology.Epidemiology.CompartmentalHamiltonian

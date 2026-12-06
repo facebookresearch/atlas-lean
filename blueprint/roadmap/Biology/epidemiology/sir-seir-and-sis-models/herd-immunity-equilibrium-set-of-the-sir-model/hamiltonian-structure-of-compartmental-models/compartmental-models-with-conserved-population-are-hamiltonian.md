@@ -18,10 +18,6 @@ That is, $\dot x^\mu = \{x^\mu, H\}$ for every $\mu$.
 
 For the generalized SIR model $\dot S = -\beta S I + \varphi_1(S, I)$, $\dot I = \beta S I - \alpha I + \varphi_2(S, I)$, $\dot R = \alpha I - \varphi_1 - \varphi_2$, this gives $H = S + I + R$ with $\{S, I\} = 0$, $\{S, R\} = -\beta S I + \varphi_1$, $\{I, R\} = -\alpha I + \beta S I + \varphi_2$ (Proposition 1 of the source).
 
-## Expansion
-
-Hamilton's equations read $\dot x^\mu = \{x^\mu, H\} = \sum_\nu \{x^\mu, x^\nu\} = \{x^\mu, x^M\} = f^\mu$ for $\mu \le M-1$, and $\dot x^M = \sum_{\nu < M} \{x^M, x^\nu\} = -\sum_{\nu < M} f^\nu$, recovering the system. Every bracket is a function of $x^1, \dots, x^{M-1}$ only, and these coordinates Poisson-commute, so $\{g(x^1, \dots, x^{M-1}), x^\nu\} = 0$ for $\nu < M$; in each Jacobi expression the double brackets then vanish, or, when two of the indices equal $M$, cancel by skew-symmetry.
-
 ## Sources
 
 - A. Ballesteros, A. Blasco and I. Gutierrez-Sagredo, *Hamiltonian structure of compartmental epidemiological models*, Physica D 413 (2020), 132656. DOI: <https://doi.org/10.1016/j.physd.2020.132656>. PMCID: PMC7375975.
