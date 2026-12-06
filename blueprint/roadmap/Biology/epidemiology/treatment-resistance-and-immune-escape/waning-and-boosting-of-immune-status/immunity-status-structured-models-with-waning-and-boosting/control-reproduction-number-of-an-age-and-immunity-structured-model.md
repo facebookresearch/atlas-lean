@@ -24,13 +24,13 @@ $$\mathcal R_v=\sum_{j=1}^{4}\sum_{k=1}^{N}\sum_{m=k}^{N}\alpha_{jk}A_k\,\tilde 
 
 Here $\tilde c_{jm}/\tilde T_{jm}$ stands for $A_m/\sum_rA_r\tilde P_r$, so the terms of a class that is empty at the disease-free equilibrium ($\tilde T_{jk}=0$) vanish. Without vaccination ($\rho_{in}\equiv0$) only the naive class is populated at the disease-free equilibrium, and $\mathcal R_v$ reduces to the basic reproduction number $\mathcal R_0$, the same sum restricted to $j=1$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 An individual infected in class $(j,k)$ stays infectious in age group $m\ge k$ for mean time $d_{jm}$ and survives, still infectious, from group $s$ to $s+1$ with probability $\pi_{js}$. While in $(j,m)$ it infects members of $(j,k)$ at rate $\alpha_{jk}A_k\beta_{jm}\tilde c_{jm}/\tilde T_{jm}$ per susceptible, and there are $\tilde T_{jk}$ of them; summing over ages $m\ge k$, entry classes $(j,k)$ and immune classes gives $\mathcal R_v$. Formally, solving $I_{jm}=d_{jm}(\Lambda_{jm}S_{jm}+\tau_{m-1}I_{j,m-1})$ recursively gives $I_{jm}=Q_{jm}\lambda$, and substituting into the definition of $\lambda$ and dividing by $\lambda$ gives the endemic threshold $1=\sum_{j,m}A_m\beta_{jm}Q_{jm}/\sum_rA_rP_r$; evaluating at the disease-free equilibrium gives the formula, which is confirmed as the dominant eigenvalue of the next-generation matrix.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 
