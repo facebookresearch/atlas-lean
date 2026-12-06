@@ -12,14 +12,16 @@ public import PhyslibExt.EarthScience.BernoulliStreamline
 /-!
 # Pressure difference across a narrowing for an ideal fluid
 
+The pressure difference across a narrowing of a steady ideal flow, from continuity and equal heads.
+
+## i. Overview
+
 Blood, like any incompressible fluid in steady flow, speeds up where its tube narrows, and, for
 nonzero flow at equal potential in the ideal model, its pressure drops there. For two sections of
 areas `A₁` and `A₂` with uniform axial speeds `v₁` and `v₂`, continuity of the volume flow,
 `A₁ v₁ = A₂ v₂`, and the equality of the Bernoulli heads at equal potential give
 `p₁ - p₂ = (ρ v₁² / 2) (A₁² / A₂² - 1)`, at two points of a streamline of a steady inviscid flow of
 constant density `ρ > 0` in particular.
-
-## i. Overview
 
 For a density `ρ > 0`, continuity `A₁ v₁ = A₂ v₂` with `A₂ > 0` and the equality of the two
 heads, `p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2`, give the pressure difference: substituting
