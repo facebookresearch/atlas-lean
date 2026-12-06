@@ -20,7 +20,7 @@ $$a \approx \log \tilde\lambda - \frac{1}{2 \tilde\lambda^2} \Big( \frac{\partia
 
 Growth is multiplicative, so the long-run rate is a time average of logarithms of one-step growth factors and, by concavity of $\log$, lies below the logarithm of the mean growth factor: the matrix form of the geometric-mean principle. Expanding $\log \lambda$ to second order around $\tilde{\mathbf A}$ along the stochastic sequence, first-order terms average to zero and the second-order term gives the variance of $\lambda$ under the perturbation, $\sum (\partial \lambda/\partial A_{ij})(\partial\lambda/\partial A_{kl}) \operatorname{Cov}(A_{ij}, A_{kl})$, divided by $2\tilde\lambda^2$. The eigenvalue sensitivity $\tilde\nu_i\tilde\omega_j/\tilde\nu^{\mathsf T}\tilde\omega$ turns this into the Kronecker quadratic form. The full approximation also contains a serial autocorrelation term, omitted here. A severe shortfall in one period cannot be offset by good periods because survival multiplies across periods, which is why near-zero outcomes dominate the penalty.
 
-Statement prerequisites:
+## Depends on
 
 - [Leslie matrix](../../../leslie-matrix-model/leslie-matrix.md)
 - [Sensitivity of the population growth rate to matrix entries](../../../matrix-population-models/eigenvalue-sensitivity.md)
