@@ -16,10 +16,10 @@ public import Mathlib.RingTheory.TensorProduct.Maps
 # Evaluation of tensors of scalar functions with algebra coefficients
 
 For a subalgebra `S` of `R`-valued functions and an `R`-algebra `B`, evaluation at a point
-extends to an algebra homomorphism `S ⊗[R] B →ₐ[R] B`. If `B` has a finite `R`-basis,
-each tensor has a unique family of scalar function coefficients in `S`, obtained using the
-base-changed basis. Evaluating the functions gives the coordinates of the evaluated tensor,
-so the evaluations jointly separate tensors.
+extends to an algebra homomorphism `S ⊗[R] B →ₐ[R] B`. Given any `R`-basis of `B`, evaluation
+of the scalar functions in the base-changed basis coordinates gives the coordinates of the
+value of the tensor. Consequently the point evaluations jointly separate tensors when `B`
+is free as an `R`-module, without any finiteness assumptions.
 -/
 
 @[expose] public section
@@ -70,11 +70,9 @@ No basis, finiteness, or injectivity hypotheses are needed. -/
 theorem tensorEval_comp_map {T : Subalgebra R (Y → R)} {x : X} {y : Y}
     (f : S →ₐ[R] T) (φ : B →ₐ[R] C) (h : ∀ s : S, (f s).val y = s.val x) :
     (T.tensorEval C y).comp (Algebra.TensorProduct.map f φ) = φ.comp (S.tensorEval B x) := by
-  apply AlgHom.toLinearMap_injective
-  apply TensorProduct.ext'
+  apply Algebra.TensorProduct.ext'
   intro s b
-  simp only [AlgHom.toLinearMap_apply, AlgHom.comp_apply, Algebra.TensorProduct.map_tmul,
-    tensorEval_tmul, h, map_smul]
+  simp only [AlgHom.comp_apply, Algebra.TensorProduct.map_tmul, tensorEval_tmul, h, map_smul]
 
 /-- Applying a coefficient-algebra map before evaluating a tensor is the same as applying it
 to the value of the original tensor. -/
@@ -91,58 +89,33 @@ theorem tensorEval_comp_map_precomp (T : Subalgebra R (Y → R)) (g : Y → X)
       φ.comp (S.tensorEval B (g y)) :=
   S.tensorEval_comp_map (S.functionPrecomp T g h) φ fun _ ↦ rfl
 
-variable {ι : Type*} [Finite ι]
+variable {ι : Type*}
 
-/-- The base change of a finite `R`-basis of `B` gives an `S`-linear equivalence from
-`S ⊗[R] B` to the families of functions in `S` indexed by the coefficient basis. -/
-def tensorFunctionCoords (basis : Module.Basis ι R B) : S ⊗[R] B ≃ₗ[S] (ι → S) :=
-  (basis.baseChange S).equivFun
-
-@[simp]
-theorem tensorFunctionCoords_tmul (basis : Module.Basis ι R B) (f : S) (b : B) (i : ι) :
-    S.tensorFunctionCoords basis (f ⊗ₜ[R] b) i = basis.repr b i • f := by
-  simp [tensorFunctionCoords]
-
-/-- The inverse coordinate equivalence tensors each function with its coefficient basis vector,
-then sums the resulting tensors. -/
-theorem tensorFunctionCoords_symm_apply [Fintype ι] (basis : Module.Basis ι R B) (c : ι → S) :
-    (S.tensorFunctionCoords basis).symm c = ∑ i, c i ⊗ₜ[R] basis i := by
-  simp only [tensorFunctionCoords, Module.Basis.equivFun_symm_apply, Module.Basis.baseChange_apply,
-    TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-
-/-- Reconstruct a tensor by summing its function coefficients tensored with their basis vectors. -/
-theorem sum_tensorFunctionCoords [Fintype ι] (basis : Module.Basis ι R B) (z : S ⊗[R] B) :
-    (∑ i, S.tensorFunctionCoords basis z i ⊗ₜ[R] basis i) = z := by
-  rw [← tensorFunctionCoords_symm_apply, LinearEquiv.symm_apply_apply]
-
-/-- The value of an arbitrary tensor is the linear combination of the coefficient basis vectors
-with scalars given by evaluating the tensor's function coefficients. -/
-theorem tensorEval_eq_sum [Fintype ι] (basis : Module.Basis ι R B) (z : S ⊗[R] B) (x : X) :
-    S.tensorEval B x z = ∑ i, (S.tensorFunctionCoords basis z i).val x • basis i := by
-  conv_lhs => rw [← S.sum_tensorFunctionCoords basis z]
-  simp only [map_sum, tensorEval_tmul]
-
-/-- Evaluating a tensor's `i`-th function coefficient at `x` yields the `i`-th basis coordinate
-of the value of the tensor at `x`. -/
-theorem tensorFunctionCoords_apply_eval (basis : Module.Basis ι R B) (z : S ⊗[R] B)
+/-- For any basis of the coefficient algebra, evaluating the `i`th function coordinate
+of a tensor gives the `i`th coordinate of the tensor evaluated at the same point. -/
+theorem baseChange_repr_apply_eval (basis : Module.Basis ι R B) (z : S ⊗[R] B)
     (x : X) (i : ι) :
-    (S.tensorFunctionCoords basis z i).val x = basis.repr (S.tensorEval B x z) i := by
-  let := Fintype.ofFinite ι
-  rw [S.tensorEval_eq_sum basis z x]
-  exact (congrFun (basis.repr_sum_self fun j ↦ (S.tensorFunctionCoords basis z j).val x) i).symm
+    ((basis.baseChange S).repr z i).val x = basis.repr (S.tensorEval B x z) i := by
+  induction z using TensorProduct.inductionOn with
+  | tmul f b =>
+    rw [Module.Basis.baseChange_repr_tmul, tensorEval_tmul, map_smul, Finsupp.smul_apply]
+    exact mul_comm _ _
+  | add z w hz hw =>
+    simp only [map_add, Finsupp.add_apply, Subalgebra.coe_add, Pi.add_apply, hz, hw]
 
-/-- If the coefficient algebra `B` has a finite `R`-basis, two elements of `S ⊗[R] B`
+/-- If the coefficient algebra `B` has an `R`-basis, two elements of `S ⊗[R] B`
 that evaluate equally at every point of `X` are equal. -/
 theorem tensorEval_ext (basis : Module.Basis ι R B) {z w : S ⊗[R] B}
     (h : ∀ x : X, S.tensorEval B x z = S.tensorEval B x w) : z = w := by
-  apply (S.tensorFunctionCoords basis).injective
-  funext i
+  apply (basis.baseChange S).repr.injective
+  apply Finsupp.ext
+  intro i
   apply Subtype.ext
   funext x
-  rw [tensorFunctionCoords_apply_eval, tensorFunctionCoords_apply_eval, h x]
+  rw [baseChange_repr_apply_eval, baseChange_repr_apply_eval, h x]
 
 /-- Simultaneous evaluation into the algebra of `B`-valued functions is injective when `B`
-has a finite `R`-basis. No finiteness assumption on the point type `X` is needed. -/
+has an `R`-basis. Neither the basis nor the point type `X` need be finite. -/
 theorem tensorEvalPi_injective (basis : Module.Basis ι R B) :
     Function.Injective (S.tensorEvalPi B) :=
   fun _ _ h ↦ S.tensorEval_ext basis (congrFun h)
