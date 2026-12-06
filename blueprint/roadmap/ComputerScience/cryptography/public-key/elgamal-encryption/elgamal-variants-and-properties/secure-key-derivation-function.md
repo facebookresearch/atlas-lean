@@ -2,9 +2,7 @@
 
 A (possibly keyed, with a public seed) function $H$ from group elements to $\ell$-bit strings is a *secure KDF* for a prime-order group family if $(\mathrm{seed}, H(\mathrm{seed}, g^{\gamma}))$ for uniform $\gamma$ is computationally indistinguishable from $(\mathrm{seed}, U_\ell)$. More generally, a KDF is secure for a source distribution of secrets $s$ with side information $z$ if $(z, H(s))$ is indistinguishable from $(z, U_\ell)$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Uniform key-derivation function](../../security-of-diffie-hellman-key-exchange/is-uniform-kdf.md)
 
