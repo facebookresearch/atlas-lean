@@ -22,3 +22,4 @@ Matchings and factors in graphs, stable matchings, and flows in networks, includ
 - [Edges in maximum matchings](edges-in-maximum-matchings/README.md)
 - [Tutte–Berge structure, Edmonds' blossom algorithm, and b-matchings](tutte-berge-blossom-and-b-matchings/README.md)
 - [T-joins, dijoins, arborescences, and multicommodity flows](t-joins-dijoins-and-network-flows/README.md)
+- [Gallai-Edmonds Structure and Blossoms](gallai-edmonds-structure-and-blossoms/README.md)

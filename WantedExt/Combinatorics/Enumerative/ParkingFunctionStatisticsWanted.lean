@@ -29,6 +29,7 @@ public import MathlibExt.Combinatorics.FineNumber
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionDescentGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatisticsCardPeaklessParkingFunctionTiesEqSubTwo
 public import MathlibExt.Combinatorics.Enumerative.DyckWordYoungTableau
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatisticsCardValleylessTielessParkingFunction
 
 /-!
 # Discrete statistics of parking functions: wishlist
@@ -128,23 +129,6 @@ public theorem_wanted parkingFunction_descentSet_initial_card (n k : ℕ) (hn : 
     (hk : k ≤ n - 1) :
     ((((pfSet n).filter (fun f => desSet f = Finset.Icc 1 k)).card : ℕ) : ℚ) =
       1 / n * (n.choose k : ℚ) * ((2 * n - k).choose (n - k - 1) : ℚ)
-
-/-- **Valleyless-tieless parking functions are counted by the Fine numbers.** Write a parking
-function $f$ of length $n$ as the sequence $(a_1, \dots, a_n)$ with $a_j = f(j-1) + 1$. It is
-valleyless-tieless if there is no $j$ with $a_{j-1} > a_j < a_{j+1}$ (a valley) and no $j$ with
-$a_j = a_{j+1}$ (a tie). For every $n \ge 1$, the number of valleyless-tieless parking functions
-of length $n$ is the Fine number $F(n+1)$, where the Fine numbers are indexed from $0$ with
-$F(0) = 1$; for $n = 1, \dots, 5$ these counts are $1, 2, 6, 18, 57$.
-
-In the offset-0 indexing of OEIS A000957 ($0, 1, 0, 1, 2, 6, 18, \dots$), $F(n+1)$ is the term
-of index $n + 2$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 33
-(`jis-2024-24.8.6-thm-33`). -/
-public theorem_wanted card_valleyless_tieless_parkingFunction (n : ℕ) (hn : 1 ≤ n) :
-    (((vtpfSet n).card : ℕ) : ℚ) = fineNumber (n + 1)
 
 set_option quotPrecheck false in
 /-- Number of `α ∈ PTPF_m` whose first and last entries satisfy `r`. -/
