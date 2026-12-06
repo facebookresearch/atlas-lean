@@ -1,5 +1,7 @@
 # Is Solution
 
-A global solution with history `φ`, continuous on `[-τ, ∞)`, with the prescribed
-right derivative at every nonnegative time. Continuity makes every recruitment integral
-integrable when `τ > 0`.
+A global solution with history `φ`: a function `x`, continuous on `[-τ, ∞)`, with
+`x = φ` on `[-τ, 0]` and, as a right derivative at every `t ≥ 0`,
+
+$$x'(t) = \gamma\, x(t-\tau)\exp\Big(-\mu\tau - \kappa\int_{t-\tau}^{t} x(v)\,dv\Big)
+- \mu x(t) - \kappa x(t)^2.$$

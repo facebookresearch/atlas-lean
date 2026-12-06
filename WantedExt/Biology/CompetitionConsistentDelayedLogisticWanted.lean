@@ -34,8 +34,7 @@ open scoped Topology
 noncomputable def reproductionNumber (γ μ τ : ℝ) : ℝ :=
   γ * Real.exp (-μ * τ) / μ
 
-/-- The extinction delay `log (γ / μ) / μ`; it is positive precisely when `γ > μ`
-for positive birth and death rates. -/
+/-- The extinction delay `log (γ / μ) / μ`. -/
 noncomputable def extinctionDelay (γ μ : ℝ) : ℝ :=
   Real.log (γ / μ) / μ
 
@@ -47,9 +46,10 @@ def NonnegativeHistory (τ : ℝ) (φ : ℝ → ℝ) : Prop :=
 def PositiveHistory (τ : ℝ) (φ : ℝ → ℝ) : Prop :=
   ContinuousOn φ (Icc (-τ) 0) ∧ ∀ s ∈ Icc (-τ) 0, 0 < φ s
 
-/-- A global solution with history `φ`, continuous on `[-τ, ∞)`, with the prescribed
-right derivative at every nonnegative time. Continuity makes every recruitment integral
-integrable when `τ > 0`. -/
+/-- A global solution with history `φ`: a function `x`, continuous on `[-τ, ∞)`, with
+`x = φ` on `[-τ, 0]` and, as a right derivative at every `t ≥ 0`,
+$$x'(t) = \gamma\, x(t-\tau)\exp\Big(-\mu\tau - \kappa\int_{t-\tau}^{t} x(v)\,dv\Big)
+- \mu x(t) - \kappa x(t)^2.$$ -/
 structure IsSolution (γ μ κ τ : ℝ) (φ x : ℝ → ℝ) : Prop where
   eqOn_history : EqOn x φ (Icc (-τ) 0)
   continuousOn : ContinuousOn x (Ici (-τ))
@@ -58,7 +58,8 @@ structure IsSolution (γ μ κ τ : ℝ) (φ x : ℝ → ℝ) : Prop where
       (γ * x (t - τ) * Real.exp (-μ * τ - κ * ∫ v in (t - τ)..t, x v) -
         μ * x t - κ * (x t) ^ 2) (Ici t) t
 
-/-- A positive constant equilibrium, characterized by the recruitment-balance equation. -/
+/-- A positive constant equilibrium: a number `c > 0` with
+$\gamma \exp(-\mu\tau - \kappa\tau c) = \mu + \kappa c$, the recruitment-balance equation. -/
 def IsPositiveEquilibrium (γ μ κ τ c : ℝ) : Prop :=
   0 < c ∧ γ * Real.exp (-μ * τ - κ * τ * c) = μ + κ * c
 
@@ -74,15 +75,15 @@ def GloballyAsymptoticallyStable (γ μ κ τ c : ℝ)
     Tendsto x atTop (𝓝 c))
 
 /-- **Global threshold dynamics.** Positive birth, mortality, competition and maturation
-parameters give global nonnegative solutions for continuous nonnegative histories. A positive
+parameters give global positive solutions for continuous positive histories. A positive
 equilibrium exists exactly when `R₀ > 1`; then it is unique and globally asymptotically stable
 for strictly positive histories. At `R₀ ≤ 1`, every solution from a nonnegative history tends
-to zero, including the critical case; at `R₀ < 1`, zero is globally asymptotically stable.
+to zero, including the critical case; at `R₀ < 1`, zero is globally asymptotically stable
+for nonnegative histories.
 
 Every solution from a strictly positive history converges to a constant, excluding sustained
 oscillations without asserting monotonicity. Increasing the delay strictly decreases `R₀`;
-`τ ≥ log (γ / μ) / μ` is exactly the extinction regime. This threshold is positive exactly
-when `γ > μ`; no such additional hypothesis is imposed on the dynamics.
+`τ ≥ log (γ / μ) / μ` is exactly the extinction regime.
 
 Source: Lin, Hsu and Wolkowicz (2021), "Population Growth and Competition Models with Decay
 and Competition Consistent Delay", Sections 2–3 (Lemma 1, Theorems 1–2, Corollary 1),
@@ -91,8 +92,8 @@ in the extinction claim; stability uses the complete continuous history, and the
 predicate uses a right derivative at zero. -/
 theorem_wanted global_threshold_dynamics (γ μ κ τ : ℝ)
     (hγ : 0 < γ) (hμ : 0 < μ) (hκ : 0 < κ) (hτ : 0 < τ) :
-    (∀ φ : ℝ → ℝ, NonnegativeHistory τ φ →
-      ∃ x : ℝ → ℝ, IsSolution γ μ κ τ φ x ∧ ∀ t, -τ ≤ t → 0 ≤ x t) ∧
+    (∀ φ : ℝ → ℝ, PositiveHistory τ φ →
+      ∃ x : ℝ → ℝ, IsSolution γ μ κ τ φ x ∧ ∀ t, -τ ≤ t → 0 < x t) ∧
     ((∃ c : ℝ, IsPositiveEquilibrium γ μ κ τ c) ↔
       1 < reproductionNumber γ μ τ) ∧
     (reproductionNumber γ μ τ ≤ 1 → ∀ φ x : ℝ → ℝ,
@@ -107,8 +108,6 @@ theorem_wanted global_threshold_dynamics (γ μ κ τ : ℝ)
       ∃ c : ℝ, 0 ≤ c ∧ Tendsto x atTop (𝓝 c)) ∧
     (∀ τ₁ τ₂ : ℝ, 0 < τ₁ → τ₁ < τ₂ →
       reproductionNumber γ μ τ₂ < reproductionNumber γ μ τ₁) ∧
-    (reproductionNumber γ μ τ ≤ 1 ↔ extinctionDelay γ μ ≤ τ) ∧
-    (reproductionNumber γ μ τ < 1 ↔ extinctionDelay γ μ < τ) ∧
-    (0 < extinctionDelay γ μ ↔ μ < γ)
+    (reproductionNumber γ μ τ ≤ 1 ↔ extinctionDelay γ μ ≤ τ)
 
 end WantedExt.Biology.CompetitionConsistentDelayedLogisticWanted
