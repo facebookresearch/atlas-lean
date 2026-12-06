@@ -6,7 +6,9 @@ In a group of prime order $q$ with generator $g$, fix $u = g^{\alpha}$ and map $
 
 Writing $v = g^\beta$, $w = g^\gamma$, we get $v^* = g^{\sigma + \tau\beta}$ and $w^* = g^{\alpha\sigma + \tau\gamma}$. The linear map $(\sigma, \tau) \mapsto (\sigma + \tau\beta, \alpha\sigma + \tau\gamma)$ has determinant $\gamma - \alpha\beta$, which is nonzero exactly in case (b).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Real DDH experiment](../../elgamal-encryption/ddh-real.md)
 - [Random DDH experiment](../../elgamal-encryption/ddh-rand.md)
