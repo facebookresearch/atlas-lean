@@ -12,13 +12,15 @@ Compared with the Euclidean-ball bound $BR/\sqrt{m}$, the constraint on $w$ is s
 
 For a fixed sign vector, Hölder's inequality bounds the correlation of $w$ with the signs by $B\max_j |c_j|$, where $c_j$ is the correlation of the $j$-th feature coordinate with the signs; this maximum is attained at one of the $2n$ vertices $\pm B e_j$ of the $\ell_1$ ball. Massart's lemma for these $2n$ vectors, whose entries are bounded by $BR$, gives the bound.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Empirical Rademacher complexity](../rademacher-complexity/rademacher-complexity.md)
 - [Massart's finite-class lemma](../rademacher-complexity/rademacher-complexity-le-of-finite.md)
 - [Rademacher average of a ball of linear predictors](../rademacher-average-linear-ball-le.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Massart's finite-class lemma](../rademacher-complexity/rademacher-complexity-le-of-finite.md)
 
