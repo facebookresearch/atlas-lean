@@ -79,14 +79,17 @@ def comp {α β : F ⟶ G} {γ δ : G ⟶ H}
     (h : NaturalDiagramHomotopy α β) (k : NaturalDiagramHomotopy γ δ) :
     NaturalDiagramHomotopy (α ≫ γ) (β ≫ δ) where
   app i := (h.app i).comp (k.app i)
-  naturality f n m := by
+  naturality := by
+    intro i j f n m
     have hβ := congr_hom (β.naturality f) n
     have hγ := congr_hom (γ.naturality f) m
     simp only [HomologicalComplex.comp_f] at hβ hγ
+    have hh := congrArg (fun z => z ≫ (γ.app j).f m) (h.naturality f n m)
+    have hβk := congrArg (fun z => z ≫ (k.app j).hom n m) hβ
+    simp only [Category.assoc] at hh hβk
     simp only [Homotopy.comp, Homotopy.trans_hom, Homotopy.compRight_hom,
       Homotopy.compLeft_hom, Preadditive.comp_add, Preadditive.add_comp, Category.assoc]
-    rw [← Category.assoc, h.naturality f n m, Category.assoc, hγ,
-      ← Category.assoc, hβ, Category.assoc, k.naturality f n m]
+    rw [hh, hγ, hβk, k.naturality f n m]
 
 /-- The horizontal witness retains the native sum of the two component paths. -/
 theorem comp_hom {α β : F ⟶ G} {γ δ : G ⟶ H}
@@ -99,8 +102,8 @@ theorem comp_hom {α β : F ⟶ G} {γ δ : G ⟶ H}
 homotopy squares, with a separate indexing-category universe. -/
 def whiskerLeft {J : Type uJ} [Category.{vJ} J] (P : J ⥤ I)
     (h : NaturalDiagramHomotopy α β) :
-    NaturalDiagramHomotopy (CategoryTheory.whiskerLeft P α)
-      (CategoryTheory.whiskerLeft P β) where
+    NaturalDiagramHomotopy (Functor.whiskerLeft P α)
+      (Functor.whiskerLeft P β) where
   app j := h.app (P.obj j)
   naturality f n m := h.naturality (P.map f) n m
 
@@ -112,18 +115,20 @@ theorem whiskerLeft_app {J : Type uJ} [Category.{vJ} J] (P : J ⥤ I)
 
 /-- Native homotopy-category maps agree stage by stage for a natural homotopy. -/
 theorem quotient_eq (h : NaturalDiagramHomotopy α β) :
-    CategoryTheory.whiskerRight α (HomotopyCategory.quotient C c) =
-      CategoryTheory.whiskerRight β (HomotopyCategory.quotient C c) := by
-  ext i
+    Functor.whiskerRight α (HomotopyCategory.quotient C c) =
+      Functor.whiskerRight β (HomotopyCategory.quotient C c) := by
+  apply NatTrans.ext
+  funext i
   exact HomotopyCategory.eq_of_homotopy _ _ (h.app i)
 
 variable [CategoryWithHomology C]
 
 /-- Fixed-degree homology maps agree stage by stage for a natural homotopy. -/
 theorem homology_eq (h : NaturalDiagramHomotopy α β) (n : A) :
-    CategoryTheory.whiskerRight α (HomologicalComplex.homologyFunctor C c n) =
-      CategoryTheory.whiskerRight β (HomologicalComplex.homologyFunctor C c n) := by
-  ext i
+    Functor.whiskerRight α (HomologicalComplex.homologyFunctor C c n) =
+      Functor.whiskerRight β (HomologicalComplex.homologyFunctor C c n) := by
+  apply NatTrans.ext
+  funext i
   exact (h.app i).homologyMap_eq n
 
 variable {D : Type uD} [Category.{vD} D] [Preadditive D]
@@ -132,8 +137,8 @@ variable {D : Type uD} [Category.{vD} D] [Preadditive D]
 strict squares. No preservation of kernels, cokernels or products is needed. -/
 def map (P : C ⥤ D) [P.Additive] (h : NaturalDiagramHomotopy α β) :
     NaturalDiagramHomotopy
-      (CategoryTheory.whiskerRight α (P.mapHomologicalComplex c))
-      (CategoryTheory.whiskerRight β (P.mapHomologicalComplex c)) where
+      (Functor.whiskerRight α (P.mapHomologicalComplex c))
+      (Functor.whiskerRight β (P.mapHomologicalComplex c)) where
   app i := P.mapHomotopy (h.app i)
   naturality f n m := by
     simpa only [Functor.map_comp] using P.congr_map (h.naturality f n m)
@@ -159,8 +164,8 @@ strict diagram homotopy squares of an unbounded complex-valued diagram. -/
 def _root_.HomologicalComplex.NaturalDiagramHomotopy.smartTruncLE
     (h : HomologicalComplex.NaturalDiagramHomotopy α β) (cut : ℤ) :
     HomologicalComplex.NaturalDiagramHomotopy
-      (whiskerRight α ((ComplexShape.embeddingUpIntLE cut).truncLEFunctor C))
-      (whiskerRight β ((ComplexShape.embeddingUpIntLE cut).truncLEFunctor C)) where
+      (Functor.whiskerRight α ((ComplexShape.embeddingUpIntLE cut).truncLEFunctor C))
+      (Functor.whiskerRight β ((ComplexShape.embeddingUpIntLE cut).truncLEFunctor C)) where
   app i := (h.app i).smartTruncLE cut
   naturality f n m :=
     smartTruncLE_hom_naturality (h.app _) (h.app _) (F.map f) (G.map f)
@@ -171,8 +176,8 @@ of an unbounded complex-valued diagram. -/
 def _root_.HomologicalComplex.NaturalDiagramHomotopy.smartTruncGE
     (h : HomologicalComplex.NaturalDiagramHomotopy α β) (cut : ℤ) :
     HomologicalComplex.NaturalDiagramHomotopy
-      (whiskerRight α ((ComplexShape.embeddingUpIntGE cut).truncGEFunctor C))
-      (whiskerRight β ((ComplexShape.embeddingUpIntGE cut).truncGEFunctor C)) where
+      (Functor.whiskerRight α ((ComplexShape.embeddingUpIntGE cut).truncGEFunctor C))
+      (Functor.whiskerRight β ((ComplexShape.embeddingUpIntGE cut).truncGEFunctor C)) where
   app i := (h.app i).smartTruncGE cut
   naturality f n m :=
     smartTruncGE_hom_naturality (h.app _) (h.app _) (F.map f) (G.map f)
@@ -197,8 +202,8 @@ theorem smartTruncLEFiltrationNaturalHomotopy_app
 def smartTruncLEFiltrationNaturalHomotopy_reindex
     {J : Type uJ} [Category.{vJ} J] (P : J ⥤ ℤ) (h : _root_.Homotopy f g) :
     HomologicalComplex.NaturalDiagramHomotopy
-      (whiskerLeft P (smartTruncLEFiltrationMap f))
-      (whiskerLeft P (smartTruncLEFiltrationMap g)) :=
+      (Functor.whiskerLeft P (smartTruncLEFiltrationMap f))
+      (Functor.whiskerLeft P (smartTruncLEFiltrationMap g)) :=
   (smartTruncLEFiltrationNaturalHomotopy h).whiskerLeft P
 
 end CochainComplex

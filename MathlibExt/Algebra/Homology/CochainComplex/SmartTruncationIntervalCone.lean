@@ -42,7 +42,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 local notation "c" => ComplexShape.up ℤ
 
 /-- The predecessor witness used by the native homotopy-cofiber arrow functor. -/
-def smartIntervalPredecessor : ∀ j : ℤ, ∃ i : ℤ, c.Rel i j :=
+def smartIntervalPredecessor : ∀ j : ℤ, ∃ i : ℤ, (ComplexShape.up ℤ).Rel i j :=
   fun j => ⟨j - 1, by change j - 1 + 1 = j; omega⟩
 
 /-- The native arrow corresponding to an actual smart-truncation interval. -/
@@ -71,7 +71,7 @@ theorem smartTruncLEIntervalArrowMap_right (f : K ⟶ L) {a b : ℤ} (hab : a �
 theorem smartTruncLEIntervalArrowMap_id (K : CochainComplex C ℤ)
     {a b : ℤ} (hab : a ≤ b) :
     smartTruncLEIntervalArrowMap (𝟙 K) hab = 𝟙 (smartTruncLEIntervalArrow K hab) := by
-  ext
+  apply Arrow.hom_ext _ _
   · exact HomologicalComplex.truncLEMap_id K (ComplexShape.embeddingUpIntLE a)
   · exact HomologicalComplex.truncLEMap_id K (ComplexShape.embeddingUpIntLE b)
 
@@ -81,7 +81,7 @@ theorem smartTruncLEIntervalArrowMap_comp (f : K ⟶ L) (g : L ⟶ M)
     {a b : ℤ} (hab : a ≤ b) :
     smartTruncLEIntervalArrowMap (f ≫ g) hab =
       smartTruncLEIntervalArrowMap f hab ≫ smartTruncLEIntervalArrowMap g hab := by
-  ext
+  apply Arrow.hom_ext _ _
   · exact HomologicalComplex.truncLEMap_comp f g (ComplexShape.embeddingUpIntLE a)
   · exact HomologicalComplex.truncLEMap_comp f g (ComplexShape.embeddingUpIntLE b)
 
