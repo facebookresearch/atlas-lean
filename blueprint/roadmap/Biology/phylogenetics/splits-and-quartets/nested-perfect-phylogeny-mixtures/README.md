@@ -7,7 +7,6 @@ Bulk or single-cell sequencing measures, for each sample or cell, the fraction o
 - [Counting solutions of the perfect phylogeny mixture problem](counting-solutions-of-the-perfect-phylogeny-mixture-problem.md)
 - [Ext Freq](ext-freq.md)
 - [Ancestry Graph](ancestry-graph.md)
-- [Is Arborescence](is-arborescence.md)
 - [Children](children.md)
 - [Sum Condition](sum-condition.md)
 - [Is Mixture Matrix](is-mixture-matrix.md)
