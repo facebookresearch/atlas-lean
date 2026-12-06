@@ -22864,6 +22864,7 @@
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/GammaGompertzMakehamWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/GeneralizedMatrixDecompositionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Generalized matrix decomposition biplot"},
+  "WantedExt/Biology/GramProfileCountWanted": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "ℓ-gram profile vectors for DNA storage"},
   "WantedExt/Biology/GravityInvasionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/GreensFunctionRatiosWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/GrindrodFitnessGradientWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},

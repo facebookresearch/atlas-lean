@@ -1,5 +1,9 @@
 # $\ell$-gram profile vectors for DNA storage
 
+- [Is Cycle](is-cycle.md)
+- [Incidence](incidence-2.md)
+- [Quasipolynomial](quasipolynomial.md)
+- [Theta Prime](theta-prime.md)
 - [Number of $\ell$-gram profile vectors via restricted de Bruijn graphs](number-of-gram-profile-vectors-via-restricted-de-bruijn-graphs.md)
 - [ℓ-gram of a word at a position](gram.md)
 - [First node of a word](first-node.md)
