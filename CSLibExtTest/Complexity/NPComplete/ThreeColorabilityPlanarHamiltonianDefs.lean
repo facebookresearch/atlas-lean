@@ -98,6 +98,46 @@ example : (Graph ((1, [], 3) : GraphColoringInstance)).IsHamiltonian ∧
 example : ¬ WellFormed ((3, [(0, 1), (1, 2), (0, 2)], 4) : GraphColoringInstance) := fun h =>
   absurd h.2.1 (by decide)
 
+/-- The edges of `K₃,₃`: the vertices `0, 1, 2` are each joined to `3, 4, 5`. -/
+private abbrev k33E : List (ℕ × ℕ) :=
+  [(0, 3), (0, 4), (0, 5), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5)]
+
+/-- `K₃,₃` with three colors. -/
+private abbrev k33 : GraphColoringInstance := (6, k33E, 3)
+
+private theorem k33_adj (u v : Fin 6) : (Graph k33).Adj u v ↔ u ≠ v ∧
+    (((u : ℕ), (v : ℕ)) ∈ k33E ∨ ((v : ℕ), (u : ℕ)) ∈ k33E) :=
+  SimpleGraph.fromRel_adj _ _ _
+
+/-- The cycle `0, 3, 1, 4, 2, 5, 0` visits every vertex of `K₃,₃` once. -/
+private theorem k33_isHamiltonian : (Graph k33).IsHamiltonian := by
+  have e : ∀ u v : Fin 6, (u, v) ∈ ([(0, 3), (3, 1), (1, 4), (4, 2), (2, 5), (5, 0)] :
+      List (Fin 6 × Fin 6)) → (Graph k33).Adj u v := by
+    intro u v h
+    rw [k33_adj]
+    revert u v
+    decide
+  let w : (Graph k33).Walk 0 0 :=
+    .cons (e 0 3 (by decide)) (.cons (e 3 1 (by decide)) (.cons (e 1 4 (by decide))
+      (.cons (e 4 2 (by decide)) (.cons (e 2 5 (by decide)) (.cons (e 5 0 (by decide)) .nil)))))
+  refine fun _ => ⟨0, w, SimpleGraph.Walk.isHamiltonianCycle_iff_isCycle_and_length_eq.mpr
+    ⟨?_, by simp [w]⟩⟩
+  simp [w, SimpleGraph.Walk.cons_isCycle_iff, SimpleGraph.Walk.cons_isPath_iff]
+
+/-- `K₃,₃` is Hamiltonian and 2-colorable (by side), and its edge list is simple: it meets every
+clause of `WellFormed` except planarity, so for this instance `WellFormed` gives planarity only
+through its planarity conjunct. -/
+example : GraphColoring.WellFormed k33 ∧ k33.2.2 = 3 ∧ 3 ≤ k33.1 ∧
+    (Graph k33).IsHamiltonian ∧ GraphColoringFeasible k33 ∧
+    (WellFormed k33 → (Graph k33).IsPlanar) := by
+  refine ⟨by unfold GraphColoring.WellFormed; decide, rfl, by decide, k33_isHamiltonian,
+    ⟨SimpleGraph.Coloring.mk (fun v => if (v : ℕ) < 3 then 0 else 1) fun {u v} h => ?_⟩,
+    fun h => h.2.2.1⟩
+  rw [k33_adj] at h
+  revert h
+  revert u v
+  decide
+
 /-- A lone continuation bit decodes to no instance and is rejected. -/
 example : threeColorabilityPlanarHamiltonianDec [true] = false := by
   have h : bitDecode (α := GraphColoringInstance) [true] = none := rfl
