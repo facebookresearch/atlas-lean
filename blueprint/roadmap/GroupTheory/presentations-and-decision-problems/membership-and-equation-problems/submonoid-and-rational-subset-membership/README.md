@@ -2,6 +2,10 @@
 
 Membership problems for finitely generated submonoids, rational subsets and prefix monoids of finitely generated groups, and groups in which they are undecidable.
 
+- [Membership Problem](membership-problem.md)
+- [Membership Problem Decidable](membership-problem-decidable.md)
+- [Membership Problem Undecidable](membership-problem-undecidable.md)
+- [Membership Problem Decidable singleton one](membership-problem-decidable-singleton-o.md)
 - [Membership problem for a subset of a finitely generated group](membership-problem-for-a-subset.md)
 - [Submonoid membership problem](submonoid-membership-problem.md)
 - [Rational subset membership problem](rational-subset-membership-problem.md)

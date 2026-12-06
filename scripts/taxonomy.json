@@ -25162,6 +25162,7 @@
   "MathlibExt/GroupTheory/MetabelianizationDecisionProblemsKourovka12Problem98": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Decision problems in free abelianized extensions"},
   "MathlibExt/GroupTheory/MinimalIntersectionsFittingKourovka20Problem122": {"to": "GroupTheory/subgroup-embedding", "title": "Intersections of conjugate nilpotent subgroups"},
   "WantedExt/GroupTheory/McKayConjectureWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "McKay conjecture"},
+  "WantedExt/GroupTheory/MembershipProblemForSubsetWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
   "WantedExt/GroupTheory/MetabelianHomologyFiniteRankKourovka10Problem37Wanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Homology of finitely generated metabelian groups"},
   "WantedExt/GroupTheory/MetabelianizationDecisionProblemsKourovka12Problem98Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Decision problems in free abelianized extensions"},
   "WantedExt/GroupTheory/MinCentralizerHypercentralKourovka13Problem16Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Locally nilpotent groups"},
