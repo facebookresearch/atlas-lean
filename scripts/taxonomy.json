@@ -24819,6 +24819,7 @@
   "WantedExt/ComputerScience/LaterProcessedNeighborsWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
   "WantedExt/ComputerScience/LeftoverHashLemmaWanted": {"to": "ComputerScience/cryptography", "title": "Randomness extraction"},
   "WantedExt/ComputerScience/LinkCutTreeAmortizedWanted": {"to": "ComputerScience/data-structures/disjoint-sets-and-dynamic-trees", "title": "Link-cut tree"},
+  "WantedExt/ComputerScience/LocalTruncationWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
   "WantedExt/ComputerScience/MSCGraphsWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/ComputerScience/MachineLearning/CalibratedHallucinationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibrated language models"},
   "WantedExt/ComputerScience/MarkedFibonacciHeapWanted": {"to": "ComputerScience/data-structures/heaps", "title": "Fibonacci heap"},

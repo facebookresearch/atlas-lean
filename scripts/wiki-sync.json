@@ -34413,6 +34413,8 @@
 "Cslib.Crypto.Protocols.SecretSharing.MonotoneSpanProgram.toScheme_share": "72b3d763e66a2b15",
 "Cslib.Crypto.Protocols.SecretSharing.Scheme.coalition_recognition": "19c95fd3edf0ef3f",
 "Cslib.Crypto.Protocols.SecretSharing.additive_sharing_spec": "921261220b83960b",
+"Cslib.Crypto.Protocols.SecretSharing.localTruncation": "6ca73ef8ed98dce5",
+"Cslib.Crypto.Protocols.SecretSharing.localTruncationShares": "40c2f5effdf584c5",
 "Cslib.Crypto.Protocols.VOLE.Correlation": "264e8e25388a151d",
 "Cslib.Crypto.Protocols.VOLE.Correlation.isAuthenticated_correctedKey": "3d492e9a69d51d31",
 "Cslib.Crypto.Protocols.VOLE.Correlation.ofCoins": "0bcea9d0b7f3f1e1",

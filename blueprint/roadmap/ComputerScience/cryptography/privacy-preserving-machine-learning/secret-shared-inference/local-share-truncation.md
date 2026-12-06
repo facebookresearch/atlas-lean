@@ -16,17 +16,13 @@ $$
 
 the statement holds whenever $2^{\ell_x}\le r<2^\ell-2^{\ell_x}$.
 
-## Depends on
-
-- [Additive $n$-out-of-$n$ secret sharing](../../signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/additive-secret-sharing.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Write $r=r_12^{\ell_D}+r_2$ and $x=x_12^{\ell_D}+x_2$ (or $x=2^\ell-x_12^{\ell_D}-x_2$ in the negative case) with $0\le r_2,x_2<2^{\ell_D}$. For $r$ in the stated interval, $x+r$ does not wrap (positive case) or wraps exactly once (negative case), and the reconstruction differs from the target only by the carry between the low parts. The interval's complement has $2^{\ell_x+1}$ values of $r$, which bounds the failure probability; the actual failure event is contained in it. For example $\ell=4$, $\ell_x=2$, $\ell_D=1$, $x=15$, $r=5$ gives $\tilde x_0=2$, $\tilde x_1=14$ and target $0$, all modulo $16$.
+
+Statement prerequisites:
+
+- [Additive $n$-out-of-$n$ secret sharing](../../signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/additive-secret-sharing.md)
 
 ## Sources
 
