@@ -129,10 +129,14 @@ noncomputable def Params.orbit (p : Params) (C h : ℝ) : Set (ℝ × ℝ × ℝ
 /-- Vary `κ₂/κ₃` while keeping `d`, `κ₁` and `κ₂` fixed. -/
 noncomputable def Params.atRatio (p : Params) (r : ℝ) : Params := {p with κ₃ := p.κ₂ / r}
 
-/-- Trace of the equilibrium linearization in the ratio parameter. -/
+/-- The function `r ↦ κ₁ (1 - 1/r)` of the ratio `r = κ₂/κ₃`, with `1/0 = 0`. At the
+equilibrium of `p.atRatio r` it equals the trace of the linearization; that is a computation,
+not part of this definition. -/
 noncomputable def Params.traceAtRatio (p : Params) (r : ℝ) : ℝ := p.κ₁ * (1 - 1 / r)
 
-/-- Determinant of the equilibrium linearization in the ratio parameter. -/
+/-- The function `r ↦ κ₁ (d κ₂ - κ₁/r)` of the ratio `r = κ₂/κ₃`, with `1/0 = 0`. At the
+equilibrium of `p.atRatio r` it equals the determinant of the linearization; that is a
+computation, not part of this definition. -/
 noncomputable def Params.detAtRatio (p : Params) (r : ℝ) : ℝ :=
   p.κ₁ * (p.d * p.κ₂ - p.κ₁ / r)
 
