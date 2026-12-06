@@ -13,7 +13,7 @@ Adding random long-range shortcuts to a one-dimensional ring reduces typical gra
     with probability tending to $1$ as $n \to \infty$. More precisely, there exists an absolute constant $c > 0$ such that with probability tending to $1$,
 
     $$
-    \operatorname{diam}(G_n) \le \log_2 n + \log_2\log_2 n + c.
+    \log_2 n - c < \operatorname{diam}(G_n) \le \log_2 n + \log_2\log_2 n + c.
     $$
 
 2. (**Barbour–Reinert small-world typical distance.**) Consider a continuous circle of circumference $L > 0$ on which random chord shortcuts of length $0$ are placed between independent uniformly random pairs of points as a Poisson process of total mean $\frac{1}{2} \rho L$ (fixed density $\rho > 0$). Let $D_L$ be the shortest-path distance between two independent uniformly chosen points on the circle. Then as $\rho L \to \infty$,
@@ -35,10 +35,6 @@ In both models, growing metric balls of radius $r$ simultaneously from two targe
 ## Proof depends on
 
 - [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
-
-## Expansion
-
-Derived here, not stated by the cited sources: deterministically, $\operatorname{diam}(G_n) \ge \log_2 n - \log_2 3$.
 
 ## Sources
 

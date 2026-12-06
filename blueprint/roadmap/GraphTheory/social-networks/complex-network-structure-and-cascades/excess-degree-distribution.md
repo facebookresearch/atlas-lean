@@ -36,16 +36,6 @@ Let $(p_k)_{k \ge 0}$ satisfy $p_k \ge 0$, $\sum_{k=0}^\infty p_k = 1$, and $0 <
 
 None.
 
-## Expansion
-
-Derived here, not stated by the cited sources: when the second moment $\langle k^2 \rangle = \sum_{k=0}^\infty k^2 p_k$ is finite, the mean excess degree equals
-
-$$
-\sum_{k=0}^\infty k q_k = G_1'(1^-) = \frac{\langle k^2 \rangle - \langle k \rangle}{\langle k \rangle} = \frac{\langle k(k - 1) \rangle}{\langle k \rangle},
-$$
-
-and when $\langle k^2 \rangle = \infty$ this sum diverges to $+\infty$.
-
 ## Sources
 
 - M. E. J. Newman, S. H. Strogatz, and D. J. Watts, ["Random graphs with arbitrary degree distributions and their applications"](https://doi.org/10.1103/PhysRevE.64.026118), *Physical Review E* 64 (2001), 026118, Section II, Equations (1)–(6).

@@ -26,10 +26,6 @@ Under the uncorrelated-network approximation, $\Theta(\rho)$ represents the prob
 
 None.
 
-## Expansion
-
-Derived here, not stated by the cited sources: the state space $[0, 1]^D$ is forward invariant (at $\rho_k = 0$, $\dot\rho_k \ge 0$; at $\rho_k = 1$, $\dot\rho_k = -\mu < 0$).
-
 ## Sources
 
 - R. Pastor-Satorras and A. Vespignani, ["Epidemic spreading in scale-free networks"](https://doi.org/10.1103/PhysRevLett.86.3200), *Physical Review Letters* 86 (2001), no. 14, 3200–3203, Equations (1)–(3).
