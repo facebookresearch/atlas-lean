@@ -33,10 +33,19 @@ example : ¬ alaeiRho ≤ 2.7183864 ∧ alaeiRho ≠ 2.7183 ∧ alaeiRho ≠ 2.7
   obtain ⟨h1, -⟩ := alaeiRho_mem
   refine ⟨not_le.mpr h1, ?_, ?_⟩ <;> intro h <;> rw [h] at h1 <;> norm_num at h1
 
-/-- The threshold `p*` is pinned to `2 · 10⁻⁹`. -/
-example : alaeiThreshold - 1131566658 / 10 ^ 9 < 2 / 10 ^ 9 := by
+/-- The threshold lies less than `10⁻⁹` from the midpoint of the two rational endpoints. -/
+example : |alaeiThreshold - 1.131566659| < 1 / 10 ^ 9 := by
   obtain ⟨h1, h2⟩ := alaeiThreshold_mem
-  linarith
+  rw [abs_lt]
+  constructor <;> linarith
+
+/-- Uniqueness is restricted to prices above one: the reflected root is a different real root. -/
+example : -alaeiThreshold ≠ alaeiThreshold ∧
+    MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant.Q (-alaeiThreshold) = 1 := by
+  constructor
+  · linarith [one_lt_alaeiThreshold]
+  · simpa only [MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant.Q, neg_sq]
+      using Q_alaeiThreshold
 
 /--
 info: 'MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.alaeiRho_mem' depends on axioms: [propext,

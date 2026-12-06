@@ -19,16 +19,16 @@ import Mathlib.Tactic.Positivity
 
 /-! # A rational certificate for the constant `ρ`
 
-The constant `alaeiRho = 1 + R p*`, where `p* = alaeiThreshold > 1` is the unique solution of
-`Q p = 1` (`Q_alaeiThreshold`), and
+The constant is `alaeiRho = 1 + R p*`. Here `p* = alaeiThreshold` solves `Q p = 1`
+(`Q_alaeiThreshold`) and is the unique solution in `(1, ∞)` (`eq_alaeiThreshold_of_Q`).
 
-* `Q p = -log(1 - z) - Li₂(z) / 2` and `R p = -p log(1 - z)`, with `z = p⁻²`.
+For `p > 1`, write `z = p⁻²`; then `Q p = -log(1 - z) - Li₂(z) / 2` and `R p = -p log(1 - z)`.
 
 This file proves `2.7183864 < alaeiRho < 2.7183866` (`alaeiRho_mem`) and
-`exp 1 < 2.7182819 < alaeiRho` (`exp_one_lt_alaeiRho`), so `ρ ≠ e`.
+`exp 1 < alaeiRho` (`exp_one_lt_alaeiRho`), so `ρ ≠ e`.
 
-**Method.** Both series have nonnegative terms, so a partial sum of `70` terms is a lower bound,
-and the tail after `N` terms is at most `z^(N+1) / ((N+1)^m (1 - z))` (`m = 1` for the logarithm,
+**Method.** For `0 ≤ z < 1` both series have nonnegative terms. We use `70` terms for the lower
+bound; the tail after `N` terms is at most `z^(N+1) / ((N+1)^m (1 - z))` (`m = 1` for the logarithm,
 `m = 2` for `Li₂`), by comparison with a geometric series. At the two rational points
 `p₋ = 1.131566658` and `p₊ = 1.131566660` this gives `Q p₊ < 1 < Q p₋`, every inequality
 checked by `norm_num` in exact rational arithmetic. As `Q` is strictly antitone on `(1, ∞)`,
@@ -47,8 +47,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 
 open AnonymousPricingConstant
 
-/-- Tail bound by a geometric series: if `f k ≤ c * z^(k+1)` for `k ≥ N`, then the sum of `f`
-is at most its first `N` terms plus `c * z^(N+1) / (1 - z)`. -/
+/-- If `f` has sum `s`, `0 ≤ z < 1`, and `f k ≤ c * z^(k+1)` for all `k ≥ N`, then `s` is at
+most the sum of the first `N` terms of `f` plus `c * z^(N+1) / (1 - z)`. -/
 private theorem hasSum_le_sum_range_add {f : ℕ → ℝ} {s z c : ℝ} (hf : HasSum f s) (N : ℕ)
     (hz0 : 0 ≤ z) (hz1 : z < 1) (hc : ∀ k, N ≤ k → f k ≤ c * z ^ (k + 1)) :
     s ≤ ∑ k ∈ range N, f k + c * z ^ (N + 1) / (1 - z) := by
@@ -118,7 +118,7 @@ private theorem one_lt_lo : (1 : ℝ) < 1131566658 / 10 ^ 9 := by norm_num
 private theorem one_lt_hi : (1 : ℝ) < 1131566660 / 10 ^ 9 := by norm_num
 
 set_option maxRecDepth 100000 in
-/-- `Q p₊ < 1`. -/
+/-- At the upper rational endpoint, `Q(1.131566660) < 1`. -/
 theorem Q_hi_lt_one : Q (1131566660 / 10 ^ 9) < 1 := by
   obtain ⟨hz0, hz1⟩ := inv_sq_mem one_lt_hi
   have hL := neg_log_le_sum_range_add hz0.le hz1 70
@@ -134,7 +134,7 @@ theorem Q_hi_lt_one : Q (1131566660 / 10 ^ 9) < 1 := by
   linarith
 
 set_option maxRecDepth 100000 in
-/-- `1 < Q p₋`. -/
+/-- At the lower rational endpoint, `1 < Q(1.131566658)`. -/
 theorem one_lt_Q_lo : 1 < Q (1131566658 / 10 ^ 9) := by
   obtain ⟨hz0, hz1⟩ := inv_sq_mem one_lt_lo
   have hL := sum_range_le_neg_log hz0.le hz1 70
@@ -208,7 +208,8 @@ theorem alaeiRho_mem : (2.7183864 : ℝ) < alaeiRho ∧ alaeiRho < 2.7183866 := 
 theorem exp_one_lt : Real.exp 1 < 2.7182819 :=
   Real.exp_one_lt_d9.trans (by norm_num)
 
-/-- **`e < ρ`**, so the constant is not Euler's number: `e < 2.7182819 < 2.7183864 < ρ`. -/
+/-- **`e < ρ`.** The proof combines `exp_one_lt` and the lower bound in `alaeiRho_mem`:
+`e < 2.7182819 < 2.7183864 < ρ`. -/
 theorem exp_one_lt_alaeiRho : Real.exp 1 < alaeiRho :=
   exp_one_lt.trans (lt_trans (by norm_num) alaeiRho_mem.1)
 
