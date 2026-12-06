@@ -27,6 +27,7 @@ For $x \in P \cap \{0, 1\}^n$, the rank-one matrix $Y = (1, x)^\top (1, x)$ is p
 
 - [Lovász–Schrijver matrix lift-and-project operators](lovasz-schrijver-matrix-lift-operators.md)
 - [Theta body](../../../GraphTheory/graph-invariants-and-labelings/theta-function-of-a-graph/th.md)
+- [Stable set polytope](../../../GraphTheory/graph-invariants-and-labelings/theta-function-of-a-graph/stab.md)
 
 ## Proof depends on
 

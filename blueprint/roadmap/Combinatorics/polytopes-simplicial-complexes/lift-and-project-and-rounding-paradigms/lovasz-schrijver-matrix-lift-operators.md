@@ -2,7 +2,7 @@
 
 The Lovász–Schrijver lift-and-project operators $N$ and $N_+$ lift a homogenized $0/1$ polytope cone into symmetric $(n+1) \times (n+1)$ matrices whose columns lie in the cone (with $N_+$ additionally requiring positive semidefiniteness) and project onto the diagonal.
 
-Let $n \ge 1$ and let $P \subseteq [0, 1]^n$ be a convex set (in particular a polytope). Define its homogenization cone $K(P) \subseteq \mathbb{R}_{\ge 0}^{n+1}$ (indexed by $0, 1, \dots, n$) as the closure of $\{ (\lambda, \lambda x) : \lambda > 0,\; x \in P \}$, so that $x \in P$ if and only if $(1, x) \in K(P)$.
+Let $n \ge 1$ and let $P \subseteq [0, 1]^n$ be a compact convex set (in particular a polytope). Define its homogenization cone $K(P) \subseteq \mathbb{R}_{\ge 0}^{n+1}$ (indexed by $0, 1, \dots, n$) as the closure of $\{ (\lambda, \lambda x) : \lambda > 0,\; x \in P \}$, so that $x \in P$ if and only if $(1, x) \in K(P)$.
 
 1. Let $M(K)$ be the set of all symmetric matrices $Y \in \mathbb{R}^{(n+1) \times (n+1)}$ such that:
    - $Y_{00} = 1$ and $Y_{0i} = Y_{ii}$ for every $i = 1, \dots, n$ (equivalently $Y e_0 = \operatorname{diag}(Y)$),
