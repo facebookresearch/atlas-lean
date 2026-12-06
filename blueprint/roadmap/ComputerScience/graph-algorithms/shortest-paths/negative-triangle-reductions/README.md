@@ -11,3 +11,6 @@
 - [Negative triangle by its weight](is-negative-triangle-iff.md)
 - [Membership in the all-pairs output](mem-negative-triangle-pairs.md)
 - [Detection via the all-pairs output](has-negative-triangle-iff.md)
+- [Triangle Weight](triangle-weight.md)
+- [Negative triangle in a weighted tripartite graph](is-negative-triangle-2.md)
+- [Negative triangle detection](has-negative-triangle-2.md)
