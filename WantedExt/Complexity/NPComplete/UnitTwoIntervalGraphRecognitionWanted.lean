@@ -12,8 +12,9 @@ LICENSE file in the root directory of this source tree.
 Source:
 V. Ardévol Martínez, R. Rizzi, F. Sikora and S. Vialette, "Recognizing unit multiple interval
 graphs is hard", Discrete Applied Mathematics 360 (2025), 258-274,
-doi:10.1016/j.dam.2024.09.011 (conference version: ISAAC 2023, arXiv:2309.11908), Theorem 17
-("Unit 2-Interval Recognition is NP-complete, even for graphs of degree at most 7");
+doi:10.1016/j.dam.2024.09.011 (conference version: ISAAC 2023, arXiv:2309.11908), Theorem 18
+(Theorem 17 in arXiv:2309.11908) ("Unit 2-Interval Recognition is NP-complete, even for graphs
+of degree at most 7");
 ISGCI, *Information System on Graph Classes and their Inclusions*, class `gc_877`
 (unit 2-interval), problem Recognition: NP-complete.
 -/
@@ -47,8 +48,8 @@ common length is 1." A family of `d`-intervals represents the graph whose vertic
 members, "two `d`-intervals [being] adjacent if and only if their intersection is not empty";
 "each vertex is associated with a `d`-interval" (Section 1). They note that, unlike for
 unrestricted lengths, requiring the intervals of a `d`-interval to be disjoint changes the class
-of unit `d`-interval graphs, and they study the disjoint case. Their Theorem 17 states that
-UNIT 2-INTERVAL RECOGNITION is NP-complete ("the problem is clearly in NP").
+of unit `d`-interval graphs, and they study the disjoint case. Their Theorem 18 (Theorem 17 in
+arXiv:2309.11908) states that UNIT 2-INTERVAL RECOGNITION is NP-complete ("the problem is clearly in NP").
 
 `IsUnitTwoIntervalGraph H` assigns each vertex `v` the left endpoints `l v 0`, `l v 1` of two
 closed unit intervals `[l v j, l v j + 1]` with empty intersection, and two distinct vertices are
@@ -103,7 +104,7 @@ public theorem_wanted unitTwoIntervalGraphRecognition_mem_NP :
 preserves the decision on every bit string.
 
 For the underlying NP-hardness result: Ardévol Martínez, Rizzi, Sikora and Vialette (2025),
-Theorem 17. -/
+Theorem 18 (Theorem 17 in arXiv:2309.11908). -/
 public theorem_wanted satDec_polyManyOneRed_unitTwoIntervalGraphRecognition :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec unitTwoIntervalGraphRecognitionDec
