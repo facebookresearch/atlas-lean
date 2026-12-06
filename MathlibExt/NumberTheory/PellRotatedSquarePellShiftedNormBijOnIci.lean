@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.PellInverseClosedForm
 public import MathlibExt.NumberTheory.PellShiftedIntercepts
 public import MathlibExt.NumberTheory.PellShiftedQuadrants
+public import Mathlib.Data.Set.Card
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Topology.Order.IntermediateValue
 
@@ -20,8 +21,16 @@ import Mathlib.Topology.Order.IntermediateValue
 The shifted Pell norm is strictly increasing beyond its last crossing of the bound and maps
 that closed ray bijectively onto the closed ray starting at the bound.
 
-Statements from Kun Yi Ong and Eddie Shahril Bin Ismail, *Integer Solutions of Pell Equation in
-a Closed Rotated Square Region*, INTEGERS 25 (2025), Article A112.
+For a fundamental Pell solution, the unshifted square contains no solutions below radius one.
+At radius `lam ≥ 1`, if `u(t) + v(t) = lam` with `t ≥ 0`, the inverse-floor formula identifies
+`⌊t⌋₊` as the cutoff for signed powers. The zeroth power gives two pairs and each later power gives
+four.
+
+## References
+
+* Kun Yi Ong and Eddie Shahril Bin Ismail, *Integer Solutions of Pell Equation in a Closed
+  Rotated Square Region*, INTEGERS 25 (2025), Article A112, Theorem 2.1 (pp. 3–4) and
+  Lemma 3.7, https://math.colgate.edu/~integers/z112/z112.pdf.
 -/
 
 namespace MetaMathlibExt
@@ -264,6 +273,41 @@ public theorem pellShiftedNorm_bijOn_Ici {D : ℤ} {w : Pell.Solution₁ D}
   have hf' : pellShiftedNorm D w.x w.y a b i j =
       (fun x => |u x + A| + |v x + B|) := funext hf
   simpa only [hf'] using norm_tail u v A B K hmu hmv hbase hsurj hstart
+
+/-- **Pell solutions in a closed rotated square.** Let $D$ be an integer and let $(\alpha, \beta)$
+be a fundamental solution of $x^2 - Dy^2 = 1$, that is, an integer solution with $\alpha > 1$
+and $\beta > 0$ such that $\alpha \le x$ for every integer solution $(x, y)$ with $x > 1$ (one
+exists only when $D$ is positive and not a square). For $n \ge 0$ let $u_n, v_n$ be the
+integers with $u_n + v_n\sqrt D = (\alpha + \beta\sqrt D)^n$, and for real $t$ let
+$u(t) = ((\alpha + \beta\sqrt D)^t + (\alpha - \beta\sqrt D)^t)/2$ and
+$v(t) = ((\alpha + \beta\sqrt D)^t - (\alpha - \beta\sqrt D)^t)/(2\sqrt D)$. For real $\lambda$
+let $Q(\lambda)$ be the set of integer pairs $(x, y)$ with $x^2 - Dy^2 = 1$ and
+$|x| + |y| \le \lambda$. If $\lambda < 1$, then $Q(\lambda)$ is empty. If $\lambda \ge 1$, then
+for every real $t \ge 0$ with $u(t) + v(t) = \lambda$, the set $Q(\lambda)$ consists of the pairs
+$(i\,u_n, j\,v_n)$ with $i, j \in \{1, -1\}$ and integers $0 \le n \le t$, and it has exactly
+$2 + 4\lfloor t \rfloor$ elements.
+
+Source: Kun Yi Ong and Eddie Shahril Bin Ismail, *Integer Solutions of Pell Equation in a Closed
+Rotated Square Region*, INTEGERS 25 (2025), Article A112, Theorem 2.1
+(`integers-2025-A112-thm-2-1`). -/
+public theorem pell_solutions_in_rotated_square {D : ℤ} {a : Pell.Solution₁ D}
+    (ha : Pell.IsFundamental a) (lam : ℝ) :
+    let Q : Set (ℤ × ℤ) := {p | p.1 ^ 2 - D * p.2 ^ 2 = 1 ∧ ((|p.1| + |p.2| : ℤ) : ℝ) ≤ lam}
+    (lam < 1 → Q = ∅) ∧
+    ∀ t : ℝ, 1 ≤ lam → 0 ≤ t → pellU D a.x a.y t + pellV D a.x a.y t = lam →
+      Q = {p | ∃ n : ℕ, (n : ℝ) ≤ t ∧ ∃ i j : ℤ, (i = 1 ∨ i = -1) ∧ (j = 1 ∨ j = -1) ∧
+        p = (i * (a ^ n).x, j * (a ^ n).y)} ∧
+      Q.ncard = 2 + 4 * ⌊t⌋₊ := by
+  intro Q
+  have hexplicit := pell_solutions_in_rotated_square_explicit ha lam
+  refine ⟨hexplicit.1, fun t hlam ht hsum => ?_⟩
+  obtain ⟨hset, hcard⟩ := hexplicit.2 hlam
+  rw [← pell_inverse_floor ha hlam ht hsum] at hset hcard
+  have hcut (n : ℕ) : (n : ℤ) ≤ ⌊t⌋ ↔ (n : ℝ) ≤ t := by
+    simpa only [Int.cast_natCast] using (Int.le_floor (z := (n : ℤ)) (a := t))
+  simp_rw [hcut] at hset
+  refine ⟨hset, Int.ofNat_inj.mp ?_⟩
+  rwa [Nat.cast_add, Nat.cast_mul, Int.natCast_floor_eq_floor ht]
 
 end
 

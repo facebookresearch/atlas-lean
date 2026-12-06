@@ -8,6 +8,7 @@
 - [Importance sampling is unbiased](integral-is-estimate.md)
 - [Importance sampling is consistent](tendsto-is-estimate.md)
 - [Consistency of self-normalized importance sampling and the range of the effective sample size](self-normalized-importance-sampling-ratio-consis.md)
+- [Variance of importance sampling and the optimal proposal](variance-of-importance-sampling-and-the-optimal-proposal.md)
 
 - [Exact posterior marginal of a pseudo-marginal Metropolis–Hastings chain](pseudo-marginal-mh-exactness-with-unbiased-nonne.md)
 - [ABC-MCMC is reversible for the tolerance posterior](abc-mcmc-invariance-marjoram-et-al.md)

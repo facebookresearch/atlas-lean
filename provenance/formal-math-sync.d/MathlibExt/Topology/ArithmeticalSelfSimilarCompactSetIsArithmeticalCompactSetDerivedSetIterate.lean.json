@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Topology/ArithmeticalSelfSimilarCompactSetIsArithmeticalCompactSetDerivedSetIterate.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ba0c9847ea2b25ce03b4583bfbca6236707dfb655e6ba371a6691917ecf3e45", "rationale": "Move the Formal-Math-derived `isArithmeticalCompactSet_derivedSet_iterate` from `WantedExt/Topology/ArithmeticalSelfSimilarCompactSetWanted.lean` and prove it without changing its name or statement. Also: Restore the existing `IsSelfSimilarCompactSet.layer_image_mul_pow` as public layer-scaling API used by the last-layer limit. Also: Make the existing layer-shift identity public so the higher-layer enumeration can reuse it."}
+  ]
+}

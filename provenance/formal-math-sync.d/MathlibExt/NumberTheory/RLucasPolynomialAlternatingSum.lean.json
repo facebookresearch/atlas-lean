@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RLucasPolynomialAlternatingSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a4a33da418979098d9d7fa6d673dfd82a94fbb4cdba65f294e70f85e2ed1e673", "rationale": "Moved from WantedExt/NumberTheory/RFibonacciPolynomialWanted.lean, which keeps its other wanted statements, when its theorem_wanted sum_neg_one_pow_mul_rLucasPolynomial was proved: same namespace, declaration name, statement and docstring. Also: Move and prove sum_pow_mul_rLucasPolynomial using the existing scaling lemma and partial sum. Also: Document the source range for the companion parameter and the natural-number generalization of the weighted sum."}
+  ]
+}
