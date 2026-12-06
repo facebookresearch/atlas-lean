@@ -14,7 +14,7 @@ the mechanism, not an identity between the two curves.
 
 ## Depends on
 
-- [Cardiac output](cardiac-output.md), for stroke volume and end-diastolic volume
+- [Stroke volume](stroke-volume.md), for the volume ejected in one beat and the end-diastolic volume.
 
 ## Proof depends on
 

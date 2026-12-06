@@ -25,10 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopThreeJobsDefs
 
 @[expose] public section
 
@@ -57,14 +54,14 @@ any order but no two of them at the same time, and each machine processes at mos
 at a time.
 
 The instance type, the jobs, the stages, the processing times and the well-formedness of
-`FMPM|n = 3|C_max` (`WantedExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsWanted`: the stage
+`FMPM|n = 3|C_max` (`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsDefs`: the stage
 machine sets name machines `< m`, there is at least one stage, and the sets are pairwise different;
 exactly three jobs; every job lists one processing time per stage) are reused, and `WellFormed` adds
 that every stage machine set is nonempty, as `MultipurposeFlowShopPrecedenceMakespan.WellFormed`
 does. The completion time (the latest end `σ i s + p i s` of a job's operations) is
 `MultipurposeFlowShopPrecedenceMakespan.completionTime`. A schedule is the MPM open-shop schedule
 `MultipurposeOpenShopPrecedenceMakespan.IsMPMOpenShopSchedule` of `OMPM|prec; p_ij = 1|C_max`
-(`MultipurposeOpenShopPrecedenceMakespanWanted`), which takes arbitrary processing times: each
+(`MultipurposeOpenShopPrecedenceMakespanDefs`), which takes arbitrary processing times: each
 operation `(i, s)` gets a start time `σ i s` and a machine `a i s ∈ μ_s`; two different operations
 of the same job, and two different operations on the same machine, occupy disjoint time intervals
 `[σ i s, σ i s + p i s)`. Classical open shops are the case `μ_s = {M_s}` (`r = m`); with three jobs
@@ -82,27 +79,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: that of `FMPM|n = 3|C_max` (the machine environment is well
-formed, exactly three jobs, one processing time per stage) and every stage machine set is
-nonempty. -/
-def WellFormed (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  MultipurposeFlowShopThreeJobs.WellFormed i ∧ ∀ M ∈ i.2.1, M ≠ []
-
-/-- Some MPM open-shop schedule of the jobs has makespan at most `K`. -/
-def MultipurposeOpenShopThreeJobsFeasible (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, ∃ a : Job i → Stage i → Fin i.1,
-    IsMPMOpenShopSchedule i.1 i.2.1 (processingTime i) σ a ∧
-      ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2
-
-open Classical in
-/-- `OMPM|n = 3|C_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeOpenShopThreeJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopThreeJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeOpenShopThreeJobsFeasible i)
-  | none => false
 
 /-- **`OMPM|n = 3|C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
