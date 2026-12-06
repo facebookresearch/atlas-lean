@@ -31,3 +31,4 @@
 - [Graph Cost](graph-cost.md)
 - [Complete Edge Weight](complete-edge-weight.md)
 - [Is Minimum Steiner Tree](is-minimum-steiner-tree.md)
+- [Maximum-Entropy Rounding for Metric TSP](max-entropy-metric-tsp/README.md)

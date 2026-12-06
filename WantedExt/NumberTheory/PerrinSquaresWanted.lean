@@ -16,21 +16,12 @@ public import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.NumberTheory.ContinuedFractions.BestApproximation
 public import MathlibExt.NumberTheory.ContinuedFractions.BoundedPartialQuotients
+public import MathlibExt.NumberTheory.PerrinSquares
 public import MathlibExt.NumberTheory.PerrinZeroUnique
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Perrin numbers that are squares of Perrin numbers.** Let $R_n$ denote the $n$-th term of
-the Perrin sequence. For positive integers $n$ and $m$, $R_n = R_m^2$ holds if and only if
-$n = m = 1$ (where $R_1 = 0 = R_1^2$).
-
-Source: Karen J. Sacanamboy, Eric F. Bravo, and Jhon J. Bravo, *Perrin Squares
-Which Are Again Perrin*, INTEGERS 25 (2025), Article A70, Theorem 1
-(`integers-2025-A70-thm-1`). -/
-public theorem_wanted perrinSequence_eq_sq_iff {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
-    perrinSequence n = perrinSequence m ^ 2 ↔ n = 1 ∧ m = 1
 
 /-- **Negative-index Perrin numbers equal to plus or minus a Perrin square.** Let $R_k$ denote the
 Perrin sequence, extended to negative indices. The pairs of positive integers $(n, m)$ with
