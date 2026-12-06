@@ -45,7 +45,9 @@ private theorem sum_sum_sub_sq (s : Finset ι) (f : ι → ℝ) :
 
 /-- **Equality case of the bound on a squared finite sum.** For a finite set $s$ and real numbers
 $f(i)$, $i \in s$,
+
 $$\Big(\sum_{i \in s} f(i)\Big)^2 = |s| \sum_{i \in s} f(i)^2$$
+
 exactly when $f(i) = f(j)$ for all $i, j \in s$.
 
 Source: derived here: $\sum_{i, j \in s} (f(i) - f(j))^2 = 2\big(|s| \sum_{i \in s} f(i)^2 -
