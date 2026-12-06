@@ -2,7 +2,6 @@
 
 The twisted conjugacy problem and orbit decidability, and how they control the conjugacy problem of extensions of groups; groups built as extensions with unsolvable conjugacy problem.
 
-- [Word](word.md)
 - [Word Value](word-value.md)
 - [Twisted Conjugacy iff](twisted-conjugacy-iff.md)
 - [Twisted conjugacy problem](twisted-conjugacy-problem.md)

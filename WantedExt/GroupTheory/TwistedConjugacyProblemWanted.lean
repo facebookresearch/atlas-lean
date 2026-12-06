@@ -12,21 +12,22 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.RE
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import MathlibExt.GroupTheory.TwistedConjugacy
+public import MathlibExt.GroupTheory.WordProblemSolvableShared
 
 @[expose] public section
 
 namespace MathlibExt.GroupTheory.TwistedConjugacyProblemWanted
 
 open MathlibExt.GroupTheory.TwistedConjugacy
+open MathlibExt.GroupTheory.WordProblemSolvableShared (Word)
 
-/-- Signed words on `n` generators; `true` denotes a generator and `false` its inverse. -/
-abbrev Word (n : ℕ) := List (Fin n × Bool)
-
-/-- Interpret a signed word in the generating family `s`. -/
+/-- For a family `s` of elements of a group, the value of a signed word is the ordered product of
+the indicated elements or their inverses. -/
 def wordValue {G : Type*} [Group G] {n : ℕ} (s : Fin n → G) (w : Word n) : G :=
   FreeGroup.lift s (FreeGroup.mk w)
 
-/-- The existing twisted conjugacy relation in the right-action convention `xφ = φ x`. -/
+/-- For an automorphism `φ` of a group `G` and `u, v` in `G`, `u` and `v` are `φ`-twisted
+conjugate if and only if `v = φ(x)⁻¹ u x` for some `x` in `G`. -/
 theorem twistedConjugacy_iff {G : Type*} [Group G] (φ : MulAut G) (u v : G) :
     (twistedConjugacySetoid φ).r u v ↔ ∃ x : G, v = (φ x)⁻¹ * u * x := by
   rw [← Quotient.eq, mk_eq_mk_iff]
@@ -43,13 +44,15 @@ record the solvability propositions for `TCP(G)` (the first component) and `TCP�
 
 The uniform problem admits one computable Boolean function taking the generator-image
 words `a` and the two words `u, v`. Its correctness is required whenever `a` represents
-an automorphism `φ`; no recognition of invalid automorphism codes is required.
+an automorphism `φ`. This is a stronger variant of the source's uniform problem: the
+function must halt on every tuple of words, including tuples that represent no automorphism,
+whereas Bogopolski, Martino and Ventura give the algorithm only automorphisms.
 The fixed problem has only the pair of words as input. These are definitions of
 solvability, with no assertion that either problem is solvable for every group.
 
 Source: O. Bogopolski, A. Martino and E. Ventura, "Orbit decidability and the conjugacy
 problem for some extensions of groups", Transactions of the American Mathematical Society
-362 (2010), no. 4, 2003–2036, Section 1 of arXiv:0712.3104v1.
+362 (2010), no. 4, 2003–2036, Sections 1–2 of arXiv:0712.3104v1.
 https://doi.org/10.1090/S0002-9947-09-04817-X
 -/
 def_wanted twistedConjugacyProblem (G : Type*) [Group G] (n : ℕ) (s : Fin n → G)
