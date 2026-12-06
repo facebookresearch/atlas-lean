@@ -1,5 +1,6 @@
 # Mutation Kernel
 
-Independent bit flips with per-site mutation probability `q ∈ [0, 1]`.
-`hammingDist_le_card_fintype` bounds the Hamming distance by `ℓ`, so the natural-number
-subtraction in the exponent counts unchanged sites.
+The mutation kernel `M(u, v) = q^{d(u, v)} (1 - q)^{ℓ - d(u, v)}` of independent bit flips
+with per-site probability `q`, for binary words `u`, `v` of length `ℓ`, where `d` is the Hamming
+distance (so `d ≤ ℓ`). The definition accepts every real `q`; `q ∈ [0, 1]` is the probabilistic
+reading. Berger–Cerf (1.3) take `q ∈ ]0, 1[`.

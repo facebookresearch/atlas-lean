@@ -1,3 +1,4 @@
 # Plateau Series Term
 
-The `k`th term of the inner plateau series at positive integer time `n`.
+For real `a` and natural `n`, `k`, the `k`-th term `(a n)^{2k} / (2^{2k} (k!)^2)` of the
+inner series in Berger–Cerf (1.27).
