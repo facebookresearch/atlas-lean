@@ -52,15 +52,22 @@ def basicDelivery {P M : Type*} (A : Multiset (P × Message M)) : Multiset (P ×
     | .basic value => some (p, value)
     | .ack => none
 
-/-- Acknowledgement-only events leave the underlying computation unchanged. -/
+/-- The underlying step of process `i` on input `A`: on a computation event (`A = 0`) or an event
+delivering a basic message, the underlying transition runs on the delivered basic messages with
+their senders; an event delivering only acknowledgements leaves the underlying state unchanged and
+sends nothing. -/
 noncomputable def basicStep {P Q M : Type*} {G : Digraph P} (π : Protocol G Q M)
     (i : P) (s : State P Q) (A : Multiset (P × Message M)) : Q × Multiset (P × M) := by
   classical
   exact if A = 0 ∨ basicDelivery A ≠ 0 then π.trans i s.localState (basicDelivery A)
     else (s.localState, 0)
 
-/-- Engage through one basic message, acknowledge the others immediately, update the outgoing
-deficit, and acknowledge and release the parent when passive with zero deficit. -/
+/-- One overlay step of process `i`. The underlying step runs and its basic messages are sent. A
+disengaged process other than the root engages through the first delivered basic message, taking
+its sender as parent; every other delivered basic message is acknowledged at once (the root and
+an engaged process acknowledge all of them). The deficit decreases by the acknowledgements
+received and increases by the basic messages sent. When the process is then passive with zero
+deficit, it acknowledges its parent and releases it. -/
 noncomputable def step {P Q M : Type*} [DecidableEq P] {G : Digraph P}
     (π : Protocol G Q M) (active : Q → Prop) (root i : P) (s : State P Q)
     (A : Multiset (P × Message M)) : State P Q × Multiset (P × Message M) := by
@@ -82,8 +89,11 @@ noncomputable def step {P Q M : Type*} [DecidableEq P] {G : Digraph P}
 def network {P : Type*} (G : Digraph P) : Digraph P :=
   ⟨fun i j => G.Adj i j ∨ G.Adj j i⟩
 
-/-- The overlay protocol. The outgoing filter totalizes the transition on arbitrary local states
-and inputs; it discards no message in a reachable execution. -/
+/-- The overlay protocol on the network with reverse edges: each process starts in an initial
+underlying state with zero deficit and no parent, and its transition is `step`, keeping only the
+messages addressed to network neighbours. The filter totalizes the transition on arbitrary local
+states and inputs; `terminationDetection_guarantee` states that on reachable configurations it
+discards nothing. -/
 noncomputable def overlay {P Q M : Type*} [DecidableEq P] {G : Digraph P}
     (π : Protocol G Q M) (active : Q → Prop) (root : P) :
     Protocol (network G) (State P Q) (Message M) := by
@@ -95,15 +105,18 @@ noncomputable def overlay {P Q M : Type*} [DecidableEq P] {G : Digraph P}
       (result.1, result.2.filter (fun x => (network G).Adj i x.1))
     adj_of_mem_trans := fun _ _ _ _ h => (Multiset.mem_filter.mp h).2 }
 
-/-- Outstanding basic messages, acknowledgements in transit, and retained parent obligations. -/
+/-- Deficit accounting: the deficit of each process `i` equals the number of basic messages in
+transit from `i`, plus the acknowledgements in transit to `i`, plus the processes whose parent is
+`i`. -/
 def Accounting {P Q M : Type*} [Fintype P] [DecidableEq P] [DecidableEq M]
     (C : Config P (State P Q) (Message M)) : Prop :=
   ∀ i, (C.state i).deficit = ∑ j,
     ((basicMessages (C.chan i j)).card + (C.chan j i).count .ack +
       if (C.state j).parent = some i then 1 else 0)
 
-/-- Parent pointers give unique paths to the root; disengaged nonroot processes are passive and
-have zero outgoing deficit. The root anchors the tree and retains no parent obligation. -/
+/-- The parent tree: the root has no parent; whenever `j` is the parent of `i`, `j` is an
+in-neighbour of `i` in `G` (`G.Adj j i`) and the parent chain from `i` reaches the root; and every
+disengaged process other than the root is passive with zero deficit. -/
 def ParentTree {P Q M : Type*} (G : Digraph P) (active : Q → Prop) (root : P)
     (C : Config P (State P Q) (Message M)) : Prop :=
   (C.state root).parent = none ∧
@@ -112,7 +125,7 @@ def ParentTree {P Q M : Type*} (G : Digraph P) (active : Q → Prop) (root : P)
   ∀ i, i ≠ root → (C.state i).parent = none →
     ¬active (C.state i).localState ∧ (C.state i).deficit = 0
 
-/-- The root's local termination test. -/
+/-- The root's local termination test: the root is passive and its deficit is zero. -/
 def Detected {P Q M : Type*} (active : Q → Prop) (root : P)
     (C : Config P (State P Q) (Message M)) : Prop :=
   ¬active (C.state root).localState ∧ (C.state root).deficit = 0
