@@ -6,14 +6,6 @@ A one-counter automaton is a nondeterministic finite automaton with a counter ov
 
 Acceptance by a final configuration can simulate the other usual acceptance conditions, such as reaching a final state with any counter value.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - W. Czerwiński and S. Lasota, "Regular separability of one counter automata", *Logical Methods in Computer Science* 15(2):20, 2019, doi:10.23638/LMCS-15(2:20)2019, <https://lmcs.episciences.org/4417>; numbering of arXiv:1701.02808v5: the definitions of nondeterministic finite automata, one counter automata and one counter nets in Section 2.
