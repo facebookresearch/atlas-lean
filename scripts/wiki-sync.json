@@ -165547,6 +165547,8 @@
 "WantedExt.Biology.CisQTLBetaApproximationWanted.extremeCount": "fd7537882d254265",
 "WantedExt.Biology.CisQTLBetaApproximationWanted.minimumPValue": "f93311d3b333bb2c",
 "WantedExt.Biology.CisQTLBetaApproximationWanted.scanMinimum": "857977dfc1058fd4",
+"WantedExt.Biology.CisTransIBDHeritabilityWanted.IBDHeritabilityAnalysis": "0659e432f61bcbed",
+"WantedExt.Biology.CisTransIBDHeritabilityWanted.cisTransIBDAnalysis": "db1bd2d60628e1f4",
 "WantedExt.Biology.CoarsenedSignalEquilibriumWanted.DichotomousGame": "83f31eb052a6fa5a",
 "WantedExt.Biology.CoarsenedSignalEquilibriumWanted.IsMarkovPerfect": "541c219ab7f1d591",
 "WantedExt.Biology.CoarsenedSignalEquilibriumWanted.TreatRule": "19114e046f360447",

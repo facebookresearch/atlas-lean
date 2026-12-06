@@ -18,13 +18,13 @@ $$\pi_{\mathrm{cis}} = \frac{h_{\mathrm{cis}}^2}{h_{\mathrm{cis}}^2 + h_{\mathrm
 
 The two components are separable because, among relatives, local IBD at a given locus varies around the genome-wide value: for example, sibling pairs share $0$, $1$ or $2$ haplotypes at a locus with probabilities $\tfrac14, \tfrac12, \tfrac14$ while their genome-wide IBD is close to $\tfrac12$.
 
-## Depends on
-
-- [GREML covariance matrix $\sigma_g^2 K + \sigma_e^2 I$](../greml-cov.md)
-
 ## Expansion
 
 Under an additive model with genetic value split into a part from variants inside the gene's block and a part from the rest of the genome, the covariance of two relatives' genetic values in each part is the corresponding variance times the probability that a random allele is shared IBD in that part; for the local part this is $\gamma_{g,st}$ and for the genome-wide part it is approximately $\theta_{st}$, because a single block contributes negligibly to the genome-wide average. Local IBD is called on long-range phased haplotypes in 2 cM blocks (match at more than 95% of alleles counts as IBD, less than 85% as non-IBD); the calls reproduce the expected 0:1:2 proportions for parent–child and sibling pairs. Significance of $h_g^2 > 0$ is assessed against fits with permuted sample labels, which also give standard errors. In Icelandic family cohorts, about 37% of heritable expression variation in blood and about 24% in adipose tissue was attributed to cis regulation, with the remainder in trans.
+
+Statement prerequisites:
+
+- [GREML covariance matrix $\sigma_g^2 K + \sigma_e^2 I$](../greml-cov.md)
 
 ## Sources
 
