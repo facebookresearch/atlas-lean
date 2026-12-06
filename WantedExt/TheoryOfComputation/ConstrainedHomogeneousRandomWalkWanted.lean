@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Data.Int.Interval
+public import CSLibExt.Computability.Decidability.OrthantRandomWalk
 public import Mathlib.Probability.Kernel.CondDistrib
 
 @[expose] public section
@@ -17,41 +17,23 @@ public import Mathlib.Probability.Kernel.CondDistrib
 set_option autoImplicit false
 
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators ENNReal
+open scoped ENNReal
 
 namespace ConstrainedHomogeneousRandomWalkWanted
 
 abbrev State (d : ℕ) := Fin d → ℕ
 
-abbrev Increment (d : ℕ) := Fin d → Set.Icc (-1 : ℤ) 1
-
-def faceOf (d : ℕ) (z : State d) : Finset (Fin d) :=
-  Finset.univ.filter fun i => 0 < z i
-
-def face (d : ℕ) (Λ : Finset (Fin d)) : Set (State d) :=
-  {z | faceOf d z = Λ}
-
+/-- The first `t + 1` states `ω 0, …, ω t` of a trajectory `ω`. -/
 def history (d t : ℕ) (ω : ℕ → State d) : Fin (t + 1) → State d :=
   fun s => ω s
 
-/-- Integer addition keeps forbidden boundary moves outside the state space. -/
-def nextStates (d : ℕ) (z : State d) (δ : Increment d) : Set (State d) :=
-  {y | ∀ i, (y i : ℤ) = (z i : ℤ) + (δ i : ℤ)}
-
-abbrev WalkPredicate (d : ℕ) :=
-  (Finset (Fin d) → Increment d → ℚ) → Measure (ℕ → State d) → Prop
-
-/-- **Constrained homogeneous random walks in the nonnegative orthant**:
-the pair of predicates classifying walks and their deterministic refinement,
-with their meanings specified by the two equivalences below. The first
-predicate holds exactly for rational, nonnegative transition data normalized
-on every face, satisfying the boundary rule, and a probability law whose
-conditional next-state distribution given the entire finite history uses
-that data on the current face. The second holds exactly for such walks whose
-probabilities on every face are zero or one. All natural dimensions,
-including zero, are allowed; the initial distribution is unrestricted.
-Conditional transitions are specified almost everywhere under the history
-law, so histories of probability zero impose no additional condition.
+/-- **Path laws of a constrained homogeneous random walk in the nonnegative orthant.** For a
+constrained homogeneous random walk `W` (`Cslib.Decidability.OrthantRandomWalk`), the predicate
+holds exactly for the probability laws on trajectories `ℕ → (Fin d → ℕ)` whose conditional
+distribution of the next state, given the entire finite history, is `W`'s one-step transition
+from the current state (`W.toDTMC`), almost everywhere under the history law. The initial
+distribution is unrestricted, and histories of probability zero impose no condition. A
+deterministic walk is one with `W.Deterministic`.
 
 Sources: David Gamarnik, "On the Undecidability of Computing Stationary
 Distributions and Large Deviation Rates for Constrained Random Walks",
@@ -60,20 +42,13 @@ doi:10.1287/moor.1060.0247, arXiv:math/0204268v1, Section 3;
 Bjorn Poonen, "Undecidable problems: a sampler", in *Interpreting Gödel:
 Critical Essays* (2014), 211–241, doi:10.1017/CBO9780511756306.015,
 arXiv:1204.0299v2, Section 11. -/
-def_wanted constrained_homogeneous_random_walk_wanted (d : ℕ) :
-  { predicates : WalkPredicate d × WalkPredicate d //
-    ∀ (p : Finset (Fin d) → Increment d → ℚ) (law : Measure (ℕ → State d)),
-      (predicates.1 p law ↔
-        (∀ Λ δ, 0 ≤ p Λ δ) ∧
-        (∀ Λ, ∑ δ : Increment d, p Λ δ = 1) ∧
-        (∀ Λ δ, (∃ i, i ∉ Λ ∧ (δ i : ℤ) = -1) → p Λ δ = 0) ∧
-        (∃ probability_law : IsProbabilityMeasure law,
-          letI : IsProbabilityMeasure law := probability_law
-          ∀ t : ℕ, ∀ᵐ h ∂law.map (history d t), ∀ δ : Increment d,
-            condDistrib (fun ω : ℕ → State d => ω (t + 1)) (history d t) law h
-              (nextStates d (h ⟨t, Nat.lt_succ_self t⟩) δ) =
-                ENNReal.ofReal (p (faceOf d (h ⟨t, Nat.lt_succ_self t⟩)) δ : ℝ))) ∧
-      (predicates.2 p law ↔
-        predicates.1 p law ∧ ∀ Λ δ, p Λ δ = 0 ∨ p Λ δ = 1) }
+def_wanted orthantRandomWalk_pathLaw_wanted {d : ℕ} (W : Cslib.Decidability.OrthantRandomWalk d) :
+  { isPathLaw : Measure (ℕ → State d) → Prop //
+    ∀ law : Measure (ℕ → State d), isPathLaw law ↔
+      ∃ probability_law : IsProbabilityMeasure law,
+        letI : IsProbabilityMeasure law := probability_law
+        ∀ t : ℕ, ∀ᵐ h ∂law.map (history d t),
+          condDistrib (fun ω : ℕ → State d => ω (t + 1)) (history d t) law h =
+            ((W.toDTMC (h 0)).transition (h ⟨t, Nat.lt_succ_self t⟩)).toMeasure }
 
 end ConstrainedHomogeneousRandomWalkWanted
