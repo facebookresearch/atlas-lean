@@ -69,6 +69,10 @@ Brouwer's fixed-point theorem for products of simplices, by Nash's 1951 argument
 
 - [Matching pennies](matching-pennies.md)
 
+## Wanted: strict, weak and ε-strict dominance by mixed strategies
+
+- [Pure domination is mixed domination by a point mass](is-dominated-by-mixed-single-iff.md)
+
 ## Related topics
 
 - [Von Neumann's minimax theorem](../von-neumann-s-minimax-theorem/README.md): the two-player zero-sum case.
