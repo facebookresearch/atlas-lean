@@ -49,9 +49,8 @@ noncomputable def bestEffortRate (N γ β θ : ℝ) (x : SIDURState) : ℝ :=
 
 /-- A closed, nonnegative SIDUR trajectory on `J`, with positive testable population.
 The four transfer flows are integrable on every closed subinterval, and all five
-balance equations hold in integral form. Thus trajectories are locally absolutely
-continuous and obey the ODE almost everywhere; piecewise-constant coefficients and
-switches are permitted. -/
+balance equations hold in integral form. Piecewise-constant coefficients and switches are
+permitted. -/
 def IsSIDUR (N γ ρ : ℝ) (β θ u : ℝ → ℝ) (x : ℝ → SIDURState) (J : Set ℝ) : Prop :=
   let infection := fun t => β t * (x t).susceptible * (x t).undetected / N
   let detection := fun t => u t * (x t).undetected / testablePopulation (θ t) (x t)
