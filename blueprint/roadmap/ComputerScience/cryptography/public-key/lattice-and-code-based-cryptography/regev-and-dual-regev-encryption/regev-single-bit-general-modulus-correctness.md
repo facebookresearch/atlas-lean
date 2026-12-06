@@ -16,7 +16,7 @@ $$
 
 Decryption computes the residual $r = (v - \langle u, s \rangle) \bmod q$, outputs $0$ if $d_q(r, 0) < d_q(r, h)$, outputs $1$ if $d_q(r, h) < d_q(r, 0)$, and outputs $\bot$ on an exact tie $d_q(r, 0) = d_q(r, h)$.
 
-**Theorem.** The decryption residual satisfies $r \equiv e + m h \pmod q$. If the integer error satisfies $|e| < h / 2$ (equivalently $4|e| < q$ when $q$ is even, and $|e| \le \lfloor (q - 2)/4 \rfloor$ when $q$ is odd), then nearest-codeword decoding uniquely recovers $m$ for both $m = 0$ and $m = 1$, with strict margin $d_q(r, mh) = |e| < h - |e| \le d_q(r, (1 - m)h)$.
+**Theorem.** The decryption residual satisfies $r \equiv e + m h \pmod q$. If the integer error satisfies $|e| < h / 2$, then nearest-codeword decoding uniquely recovers $m$ for both $m = 0$ and $m = 1$.
 
 **Worked instantiation ($q = 17$, $n = 2$).** Take $q = 17$ (so $h = \lfloor 17/2 \rfloor = 8$), $s = (3, 5)$, $a = (4, 7)$, and $e = 1$. Then $\langle a, s \rangle = 4 \cdot 3 + 7 \cdot 5 = 47$ and $b = 47 + 1 = 48 \equiv 14 \pmod{17}$. The ciphertext is $(u, v) = ((4, 7), (14 + 8m) \bmod 17)$, giving $v = 14$ for $m = 0$ and $v = 5$ for $m = 1$. Decryption computes $r = (v - 47) \bmod 17 \equiv 1 + 8m \pmod{17}$:
 
@@ -34,6 +34,10 @@ d_q(r, (1 - m)h) \ge d_q(0, h) - d_q(r, m h) = h - |e| > h/2 > |e| = d_q(r, m h)
 $$
 
 Thus $m$ is strictly closer than $1 - m$ for both message bits. For multi-sample public-key encryption with $r \in \{0, 1\}^m$, the same bound applies to the accumulated error $e = \langle r, e_{\mathrm{pk}} \rangle$.
+
+## Expansion
+
+Derived here, not stated in the cited sources: the condition $|e| < h / 2$ is equivalent to $4|e| < q$ when $q$ is even and to $|e| \le \lfloor (q - 2)/4 \rfloor$ when $q$ is odd, and decoding has the strict margin $d_q(r, mh) = |e| < h - |e| \le d_q(r, (1 - m)h)$.
 
 ## Depends on
 

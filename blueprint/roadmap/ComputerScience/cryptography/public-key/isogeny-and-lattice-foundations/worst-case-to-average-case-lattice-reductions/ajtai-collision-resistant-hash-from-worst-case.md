@@ -2,17 +2,17 @@
 
 Composing Ajtai's hash collision reduction to SIS with the Micciancio–Regev worst-case reduction proves that Ajtai's lattice hash family is collision resistant under worst-case $\mathrm{SIVP}_\gamma$.
 
-Let $n \ge 1$, let $m = m(n) = \mathrm{poly}(n)$ satisfy $m > n \log_2 q$ (so the hash family compresses), and let $q = q(n) \ge \sqrt{m n} \cdot \omega(\sqrt{\log n})$ be a prime modulus. Consider Ajtai's hash family $h_A : \{0, 1\}^m \to \mathbb{Z}_q^n$, $h_A(x) = A x \bmod q$, indexed by a uniformly random $A \in \mathbb{Z}_q^{n \times m}$. If worst-case $\mathrm{SIVP}_\gamma$ on $n$-dimensional lattices is infeasible in probabilistic polynomial time for
+Let $n \ge 1$, let $m = m(n) = \mathrm{poly}(n)$ satisfy $m > n \log_2 q$ (so the hash family compresses), and let $q = q(n) \ge \sqrt{m n} \cdot \omega(\sqrt{\log n})$ be a prime modulus. Consider Ajtai's hash family $h_A : \{0, 1\}^m \to \mathbb{Z}_q^n$, $h_A(x) = A x \bmod q$, indexed by a uniformly random $A \in \mathbb{Z}_q^{n \times m}$. If worst-case $\mathrm{SIVP}_\gamma$ on $n$-dimensional lattices is infeasible in probabilistic polynomial time for a certain
 
 $$
-\gamma(n) = \sqrt{m n} \cdot \omega(\sqrt{\log n}),
+\gamma(n) = \sqrt{m} \cdot \widetilde{O}(\sqrt{n}),
 $$
 
 then the family $\{h_A\}$ is collision resistant: every probabilistic polynomial-time adversary finds distinct $x, x' \in \{0, 1\}^m$ with $h_A(x) = h_A(x')$ with probability negligible in $n$.
 
 ## Proof sketch
 
-Any distinct $x, x' \in \{0, 1\}^m$ with $A x \equiv A x' \pmod q$ yield a nonzero vector $z = x - x' \in \{-1, 0, 1\}^m$ with $A z \equiv 0 \pmod q$ and $\|z\|_2 \le \sqrt{m}$. Thus a collision finder solves average-case $\ell_2\text{-}\mathrm{SIS}_{n, m, q, \sqrt{m}}$, which by the Ajtai–Micciancio–Regev / GPV reduction solves worst-case $\mathrm{SIVP}_\gamma$ with $\gamma = \sqrt{m n} \cdot \omega(\sqrt{\log n})$.
+Any distinct $x, x' \in \{0, 1\}^m$ with $A x \equiv A x' \pmod q$ yield a nonzero vector $z = x - x' \in \{-1, 0, 1\}^m$ with $A z \equiv 0 \pmod q$ and $\|z\|_2 \le \sqrt{m}$. Thus a collision finder solves average-case $\ell_2\text{-}\mathrm{SIS}_{n, m, q, \sqrt{m}}$, which by the Ajtai–Micciancio–Regev / GPV reduction solves worst-case $\mathrm{SIVP}_\gamma$ for a certain $\gamma = \sqrt{m} \cdot \widetilde{O}(\sqrt{n})$ (GPV's form with $\beta = \sqrt{m}$).
 
 ## Depends on
 
