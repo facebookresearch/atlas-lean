@@ -12,20 +12,16 @@ Let $U = V$ be a word equation over letters $\Gamma$ and variables $\mathcal{X}$
 Pair compression of letters $a \neq b$, replacing every explicit occurrence of $ab$ by a fresh letter, is the case $w = ab$ of item 2. Consequently every nondeterministic procedure composed of these operations is sound: whatever its guesses, it never turns an unsatisfiable equation into a satisfiable one.
 
 
-## Depends on
-
-- [Ordinary word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
-- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 In the first case, from a solution $\sigma'$ of $U' = V'$ define $\sigma(X) = w\, \sigma'(X)\, v$ and $\sigma(Y) = \sigma'(Y)$ for $Y \neq X$. In the second, let $h$ be the morphism that maps $c$ to $w$ and fixes every other letter and variable; then $h(U') = U$ and $h(V') = V$, and $\sigma(Y) = h(\sigma'(Y))$ takes values in $\Gamma^*$ with $\sigma(U) = h(\sigma'(U')) = h(\sigma'(V')) = \sigma(V)$. In the third, set $\sigma(X) = w$ and keep the other values. In the fourth, the morphism $h$ that maps each $a_\ell$ to $a^\ell$ and fixes everything else again satisfies $h(U') = U$ and $h(V') = V$, and the same argument applies. Jeż states the soundness of block compression in his Lemma 4 and obtains it from Lemma 3; the argument here spells out that step.
 
 The second operation is the source's "replacing all occurrences of a word"; the disjointness assumption makes "all occurrences" well defined, as it fails for $w = aa$ in $aaa$. The argument above uses only that substituting $w$ for $c$ gives back $U$ and $V$. So, as an elementary consequence not stated in the source, replacing an arbitrary chosen set of pairwise disjoint occurrences of $w$ by $c$ is sound as well; for $w = ab$ in $abab$, choosing only the first occurrence gives $cab$, while item 2 gives $cc$. In the [recompression algorithm](recompression.md), popping and cutting prefixes and suffixes are instances of the first operation, removing a variable with empty value of the third, and compressing explicit pairs and blocks of the second and fourth.
+
+Statement prerequisites:
+
+- [Ordinary word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
+- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Sources
 
