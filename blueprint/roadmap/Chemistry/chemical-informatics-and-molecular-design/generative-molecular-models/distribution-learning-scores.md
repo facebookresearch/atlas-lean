@@ -12,17 +12,13 @@ Each score lies in $[0,1]$, and each is defined only when its own run completes;
 
 Completion is probabilistic. For independent draws from a fixed law, a positive probability of a valid molecule makes the uniqueness run finish almost surely, and at least $N$ molecules of positive probability make the novelty run finish almost surely; dependent draws can repeat one molecule forever. A high score is not guaranteed by matching the reference law either: drawing independently and uniformly from a valid reference set of $M \ge N \ge 2$ molecules repeats the previous molecule with probability $1/M$ at each draw, so with probability at least $1/M$ uniqueness falls below $1$ on such a run, while novelty, if its run completes, is $0$ because every molecule drawn lies in the reference set.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Second Borel–Cantelli lemma for independent measurable sets](../../../Probability/foundations/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
-
 ## Expansion
 
 A formal development models the generator as a probability measure on strings, validity as a decidable predicate and canonical form as a map from valid strings to molecules; the three scores are ratios of cardinalities of finite samples, each defined on a completed run of its own protocol. Almost-sure completion follows from the second Borel–Cantelli lemma applied to the independent events that the $n$-th draw is valid, whose probabilities sum to infinity under the positivity hypothesis, and likewise for the $N$ distinct molecules of positive probability in the novelty run; an explicit geometric-tail estimate gives the same conclusion.
+
+Proof prerequisites:
+
+- [Second Borel–Cantelli lemma for independent measurable sets](../../../Probability/foundations/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
 
 ## Context
 

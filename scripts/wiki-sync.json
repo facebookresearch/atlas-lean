@@ -57298,6 +57298,7 @@
 "Domains.Chemistry.Cheminformatics.DistributionLearningScores.validityScore_endpoints": "6469fc9ca6817eef",
 "Domains.Chemistry.Cheminformatics.DistributionLearningScores.validity_mul_uniqueness": "9d2a9f696a4364fb",
 "Domains.Chemistry.Cheminformatics.DistributionLearningScores.validity_mul_uniqueness_mul_novelty": "1eda954526a71913",
+"Domains.Chemistry.Cheminformatics.DistributionLearningScoresWanted.distributionLearningScores_spec": "a9fd91281e6a7e05",
 "Domains.Chemistry.Cheminformatics.JointReferenceSimilarity.IsMedianMolecule": "7749693834d0142d",
 "Domains.Chemistry.Cheminformatics.JointReferenceSimilarity.exists_isMedianMolecule": "5002e8014fe7ea41",
 "Domains.Chemistry.Cheminformatics.JointReferenceSimilarity.exists_jointSimilarity_eq_lowerBound": "541ea03bfabb3255",
