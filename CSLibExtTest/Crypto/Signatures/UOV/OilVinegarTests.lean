@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Crypto.Signatures.UOV.OilVinegar
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.ReduceModChar
@@ -38,6 +39,29 @@ example : ¬ IsOilVinegar (X (Sum.inr 0) ^ 2 : MvPolynomial (Fin 1 ⊕ Fin 1) �
   have := eval_eq_zero_of_mem_oilSubspace h (x := Sum.elim 0 fun _ => 1)
     (mem_oilSubspace.mpr fun _ => rfl)
   simp at this
+
+-- Key generation: every secret key `sk` is drawn with the same probability, `1 / #keys`,
+-- together with its public map.
+example {F : Type*} [Field F] [Fintype F] [DecidableEq F] {v o : ℕ}
+    (sk : (Fin o → {f : MvPolynomial (Fin v ⊕ Fin o) F // IsOilVinegar f}) ×
+      GL (Fin v ⊕ Fin o) F) :
+    keyGen (publicMap (fun k => (sk.1 k).1) sk.2, sk) =
+      (Nat.card ((Fin o → {f : MvPolynomial (Fin v ⊕ Fin o) F // IsOilVinegar f}) ×
+        GL (Fin v ⊕ Fin o) F) : ENNReal)⁻¹ := by
+  let := Fintype.ofFinite {f : MvPolynomial (Fin v ⊕ Fin o) F // IsOilVinegar f}
+  rw [keyGen, PMF.map_apply, tsum_eq_single sk]
+  · simp only [↓reduceIte]
+    rw [Cslib.Probability.PMF.uniformOfFintype_apply, Fintype.card_eq_nat_card]
+  · intro a ha
+    simp only [ite_eq_right_iff]
+    intro h
+    exact absurd (congrArg Prod.snd h).symm ha
+
+-- Over `𝔽₂` with one vinegar and one oil variable, every key pair that it outputs has a public map
+-- vanishing on its secret subspace.
+example (k) (hk : k ∈ (keyGen (F := ZMod 2) (v := 1) (o := 1)).support) :
+    ∀ x ∈ secretSubspace k.2.2, k.1 x = 0 :=
+  eq_zero_of_mem_support_keyGen k hk
 
 end Maps
 

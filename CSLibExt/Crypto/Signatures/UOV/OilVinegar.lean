@@ -129,26 +129,26 @@ def IsOilVinegar (f : MvPolynomial (Fin v ⊕ Fin o) F) : Prop :=
   f.IsHomogeneous 2 ∧ ∀ m ∈ f.support, ∃ i : Fin v, m (Sum.inl i) ≠ 0
 
 -- The products `x_i x_w` of a vinegar variable `x_i` and any variable `x_w`.
-noncomputable def ovGen (p : Fin v × (Fin v ⊕ Fin o)) : MvPolynomial (Fin v ⊕ Fin o) F :=
+private noncomputable def ovGen (p : Fin v × (Fin v ⊕ Fin o)) : MvPolynomial (Fin v ⊕ Fin o) F :=
   X (Sum.inl p.1) * X p.2
 
 -- The oil-and-vinegar polynomials, as a submodule.
-noncomputable def ovSubmodule (v o : ℕ) (F : Type*) [Field F] :
+private noncomputable def ovSubmodule (v o : ℕ) (F : Type*) [Field F] :
     Submodule F (MvPolynomial (Fin v ⊕ Fin o) F) :=
   homogeneousSubmodule (Fin v ⊕ Fin o) F 2 ⊓
     restrictSupport F {m : Fin v ⊕ Fin o →₀ ℕ | ∃ i : Fin v, m (Sum.inl i) ≠ 0}
 
-theorem mem_ovSubmodule {f : MvPolynomial (Fin v ⊕ Fin o) F} :
+private theorem mem_ovSubmodule {f : MvPolynomial (Fin v ⊕ Fin o) F} :
     f ∈ ovSubmodule v o F ↔ IsOilVinegar f := by
   simp only [ovSubmodule, Submodule.mem_inf, mem_homogeneousSubmodule, mem_restrictSupport_iff,
     IsOilVinegar, Set.subset_def, Finset.mem_coe, Set.mem_ofPred_eq]
 
-theorem X_mul_X_eq_monomial (a b : Fin v ⊕ Fin o) :
+private theorem X_mul_X_eq_monomial (a b : Fin v ⊕ Fin o) :
     (X a * X b : MvPolynomial (Fin v ⊕ Fin o) F) =
       monomial (Finsupp.single a 1 + Finsupp.single b 1) 1 := by
   simp [X]
 
-theorem span_ovGen_le :
+private theorem span_ovGen_le :
     Submodule.span F (Set.range (ovGen (F := F) (v := v) (o := o))) ≤ ovSubmodule v o F := by
   rw [Submodule.span_le]
   rintro _ ⟨⟨i, w⟩, rfl⟩
@@ -160,7 +160,7 @@ theorem span_ovGen_le :
   exact ⟨i, by simp⟩
 
 -- Oil-and-vinegar polynomials are the linear combinations of the products `x_i x_w`, `i < v`.
-theorem isOilVinegar_iff_mem_span (f : MvPolynomial (Fin v ⊕ Fin o) F) :
+private theorem isOilVinegar_iff_mem_span (f : MvPolynomial (Fin v ⊕ Fin o) F) :
     IsOilVinegar f ↔ f ∈ Submodule.span F (Set.range (ovGen (F := F) (v := v) (o := o))) := by
   refine ⟨fun hf => ?_, fun hf => mem_ovSubmodule.mp (span_ovGen_le hf)⟩
   obtain ⟨hh, hs⟩ := hf
@@ -219,7 +219,7 @@ theorem isOilVinegar_iff (f : MvPolynomial (Fin v ⊕ Fin o) F) :
     simp only [Fintype.sum_prod_type, Fintype.sum_sum_type, ovGen, smul_eq_C_mul, mul_assoc,
       Finset.sum_add_distrib, Sum.elim_inl, Sum.elim_inr]
 
-theorem isOilVinegar_zero : IsOilVinegar (0 : MvPolynomial (Fin v ⊕ Fin o) F) :=
+private theorem isOilVinegar_zero : IsOilVinegar (0 : MvPolynomial (Fin v ⊕ Fin o) F) :=
   ⟨isHomogeneous_zero _ _ _, by simp⟩
 
 instance : Nonempty {f : MvPolynomial (Fin v ⊕ Fin o) F // IsOilVinegar f} :=
@@ -248,7 +248,7 @@ theorem mem_oilSubspace {x : Fin v ⊕ Fin o → F} :
     x ∈ oilSubspace v o F ↔ ∀ i, x (Sum.inl i) = 0 := by
   simp [oilSubspace, funext_iff, LinearMap.funLeft]
 
-theorem finrank_oilSubspace : Module.finrank F (oilSubspace v o F) = o := by
+private theorem finrank_oilSubspace : Module.finrank F (oilSubspace v o F) = o := by
   have hs : Function.Surjective (LinearMap.funLeft F F (Sum.inl : Fin v → Fin v ⊕ Fin o)) :=
     LinearMap.funLeft_surjective_of_injective _ _ _ Sum.inl_injective
   have h := LinearMap.finrank_range_add_finrank_ker
@@ -307,7 +307,7 @@ Supporting Documentation*, Version 3.0, 2026, Section 3.1, p. 11. -/
 def secretSubspace (T : GL (Fin v ⊕ Fin o) F) : Submodule F (Fin v ⊕ Fin o → F) :=
   (oilSubspace v o F).comap (Matrix.toLin' (T : Matrix (Fin v ⊕ Fin o) (Fin v ⊕ Fin o) F))
 
-theorem finrank_secretSubspace (T : GL (Fin v ⊕ Fin o) F) :
+private theorem finrank_secretSubspace (T : GL (Fin v ⊕ Fin o) F) :
     Module.finrank F (secretSubspace T) = o := by
   let e : (Fin v ⊕ Fin o → F) ≃ₗ[F] (Fin v ⊕ Fin o → F) :=
     Matrix.toLinearEquiv' (T : Matrix (Fin v ⊕ Fin o) (Fin v ⊕ Fin o) F) (Units.invertible T)
@@ -338,7 +338,8 @@ draws $o$ oil-and-vinegar polynomials $f_1, \dots, f_o$ over $F$, in the variabl
 `Fin v ⊕ Fin o`, independently and uniformly (a uniform family among the $o$-tuples of
 oil-and-vinegar polynomials), and, independently of them, an invertible matrix $T$ over $F$ with
 rows and columns indexed by `Fin v ⊕ Fin o` uniformly. It outputs the public map
-$\mathcal{P} = \mathcal{F} \circ T$ together with the secret key $((f_1, \dots, f_o), T)$.
+$\mathcal{P} = \mathcal{F} \circ T$, where $\mathcal{F}$ is the central map of
+$f_1, \dots, f_o$, together with the secret key $((f_1, \dots, f_o), T)$.
 
 Source: W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
 Supporting Documentation*, Version 3.0, 2026, Section 2.3, p. 9 (Figure 1, KeyGen). -/
@@ -383,7 +384,7 @@ def oilTransform (O : Matrix (Fin v) (Fin o) F) : GL (Fin v ⊕ Fin o) F :=
   ⟨Matrix.fromBlocks 1 (-O) 0 1, Matrix.fromBlocks 1 O 0 1,
     by simp [Matrix.fromBlocks_multiply], by simp [Matrix.fromBlocks_multiply]⟩
 
-theorem coe_oilTransform (O : Matrix (Fin v) (Fin o) F) :
+private theorem coe_oilTransform (O : Matrix (Fin v) (Fin o) F) :
     (oilTransform O : Matrix (Fin v ⊕ Fin o) (Fin v ⊕ Fin o) F) = Matrix.fromBlocks 1 (-O) 0 1 :=
   rfl
 
@@ -417,7 +418,7 @@ theorem oilSpace_eq_secretSubspace_and_finrank (O : Matrix (Fin v) (Fin o) F) :
   exact ⟨h, h ▸ finrank_secretSubspace _⟩
 
 -- `xᵀ P x` at the point `(O y, y)` of the oil space, for a block matrix `P`.
-theorem dotProduct_fromBlocks_mulVec_oil (O : Matrix (Fin v) (Fin o) F)
+private theorem dotProduct_fromBlocks_mulVec_oil (O : Matrix (Fin v) (Fin o) F)
     (P₁ : Matrix (Fin v) (Fin v) F) (P₂ : Matrix (Fin v) (Fin o) F)
     (P₃ : Matrix (Fin o) (Fin o) F) (y : Fin o → F) :
     Sum.elim (O *ᵥ y) y ⬝ᵥ (Matrix.fromBlocks P₁ P₂ 0 P₃ *ᵥ Sum.elim (O *ᵥ y) y) =
@@ -432,12 +433,13 @@ theorem dotProduct_fromBlocks_mulVec_oil (O : Matrix (Fin v) (Fin o) F)
 def upper (M : Matrix (Fin o) (Fin o) F) : Matrix (Fin o) (Fin o) F :=
   Matrix.of fun i j => if i < j then M i j + M j i else if i = j then M i i else 0
 
-theorem upper_blockTriangular (M : Matrix (Fin o) (Fin o) F) : (upper M).BlockTriangular id := by
+private theorem upper_blockTriangular (M : Matrix (Fin o) (Fin o) F) :
+    (upper M).BlockTriangular id := by
   intro i j hij
   simp only [id] at hij
   simp [upper, not_lt.mpr hij.le, hij.ne']
 
-theorem dotProduct_upper_mulVec (M : Matrix (Fin o) (Fin o) F) (y : Fin o → F) :
+private theorem dotProduct_upper_mulVec (M : Matrix (Fin o) (Fin o) F) (y : Fin o → F) :
     y ⬝ᵥ (upper M *ᵥ y) = y ⬝ᵥ (M *ᵥ y) := by
   let L : Matrix (Fin o) (Fin o) F := Matrix.of fun i j => if i < j then M i j else 0
   let S : Matrix (Fin o) (Fin o) F := Matrix.of fun i j => if j < i then M i j else 0
@@ -464,8 +466,9 @@ theorem dotProduct_upper_mulVec (M : Matrix (Fin o) (Fin o) F) (y : Fin o → F)
   abel
 
 -- An upper-triangular matrix whose quadratic form vanishes is zero.
-theorem eq_zero_of_blockTriangular_of_dotProduct_mulVec_eq_zero (D : Matrix (Fin o) (Fin o) F)
-    (hD : D.BlockTriangular id) (h : ∀ y : Fin o → F, y ⬝ᵥ (D *ᵥ y) = 0) : D = 0 := by
+private theorem eq_zero_of_blockTriangular_of_dotProduct_mulVec_eq_zero
+    (D : Matrix (Fin o) (Fin o) F) (hD : D.BlockTriangular id)
+    (h : ∀ y : Fin o → F, y ⬝ᵥ (D *ᵥ y) = 0) : D = 0 := by
   have hs : ∀ i j, Pi.single i (1 : F) ⬝ᵥ (D *ᵥ Pi.single j 1) = D i j := by
     intro i j
     simp [Matrix.mulVec, dotProduct, Pi.single_apply]
@@ -491,7 +494,8 @@ Source: W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specific
 Supporting Documentation*, Version 3.0, 2026, Section 3.1, p. 12, which states that $p$ vanishes on
 the oil space if and only if $O^T P^{(1)} O + O^T P^{(2)} + P^{(3)}$ is alternating, sets
 $P^{(3)} := \mathrm{Upper}(-O^T P^{(1)} O - O^T P^{(2)})$, and defines $\mathrm{Upper}(M)$ as the
-unique upper-triangular $M'$ with $M' - M$ alternating, over $\mathbb{F}_q$. -/
+unique upper-triangular $M'$ with $M' - M$ alternating, over $\mathbb{F}_q$, for upper-triangular
+$P^{(1)}$ and $P^{(3)}$. -/
 theorem eq_zero_on_oilSpace_iff_eq_upper (O : Matrix (Fin v) (Fin o) F)
     (P₁ : Matrix (Fin v) (Fin v) F) (P₂ : Matrix (Fin v) (Fin o) F)
     {P₃ : Matrix (Fin o) (Fin o) F} (hP₃ : P₃.BlockTriangular id) :
