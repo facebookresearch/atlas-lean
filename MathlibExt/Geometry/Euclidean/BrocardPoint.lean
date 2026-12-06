@@ -221,10 +221,8 @@ private lemma corner_cotangent [Fact (Module.finrank ℝ V = 2)]
     (harea : o.areaForm (B -ᵥ A) (C -ᵥ A) ≠ 0) :
     cot (∠ C A B) * |o.areaForm (B -ᵥ A) (C -ᵥ A)| =
       (dist C A ^ 2 + dist B A ^ 2 - dist C B ^ 2) / 2 := by
-  have hrev := o.areaForm_swap (C -ᵥ A) (B -ᵥ A)
-  obtain ⟨_, h⟩ := sin_pos_and_cot_mul_area o (hrev ▸ neg_ne_zero.mpr harea)
-  change cot (∠ C A B) * |o.areaForm (C -ᵥ A) (B -ᵥ A)| = _ at h
-  rwa [hrev, abs_neg, vertex_dot] at h
+  obtain ⟨_, h⟩ := vertex_cotangent o (X := C) (r := 0) (s := 1) one_pos harea (by simp)
+  rwa [zero_div, mul_zero, zero_add, vertex_dot] at h
 
 private lemma angle_eq_of_cot_eq (X A B Y C D : P) (hX : 0 < Real.sin (∠ X A B))
     (hY : 0 < Real.sin (∠ Y C D)) (h : cot (∠ X A B) = cot (∠ Y C D)) :

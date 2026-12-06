@@ -46,20 +46,40 @@ largest average that the rule to break ties chooses; the final tree is required 
 follows from $k + 1 \le n$, as the root, the only leaf until it is expanded, is evaluated at most $k$ times before its
 expansion. Depths and indices are counted from $0$, as in the hierarchical partition.
 
-This is the algorithm of the monograph's Figure 4.8 with the constant depth function $h_{\max}(t) = H$, the parameter
-$\eta = n\delta/k$, for which its b-values (4.3), $\hat\mu + (\log(n^2/\eta)/(2T))^{1/2}$, are those above, and a
-budget in the range above; the range of depths of a sweep is the bound of its loop, fixed when the sweep starts.
-Algorithm 1 of the 2013 paper, which introduced StoSOO, uses b-values of the same form,
-$\hat\mu_{h,i} + (\log(nk/\delta)/(2T_{h,i}))^{1/2}$, with $T_{h,i}$ the number of times the node $(h, i)$ has been
-sampled, where the count here is the number of evaluations at its center $x_{h,i}$. Algorithm 1 also starts from
-$t = 0$ and runs while $t \le n$, starts each sweep with $b_{\max} = -\infty$, updates $b_{\max}$ only when it
-expands a node, and returns the node of largest average among the expanded nodes of largest depth.
+## Remarks
+
+*Figure 4.8 of the monograph.* The definition above is a reading of the monograph's Figure 4.8 (p. 77), not a
+transcription of it, with the constant depth function $h_{\max}(t) = H$ and $\eta = n\delta/k$, for which
+$n^2/\eta = nk/\delta$ and the b-values (4.3) (p. 78), $\hat\mu_{h,j}(t) + (\log(n^2/\eta)/(2T_{h,j}(t)))^{1/2}$,
+are those above.
+
+- The conditions on the parameters are the page's. Figure 4.8 takes "$\eta > 0$, the max number of samples per node
+  $k > 0$, and the maximum depth function $t \mapsto h_{\max}(t)$" (p. 77).
+- Figure 4.8 computes the b-values at the start of each sweep, before its loop over the depths: "For each leaf
+  $(h, j) \in \mathcal L_t$, compute the b-values $b_{h,j}(t)$ according to (4.3)" (p. 77). It does not say whether
+  they are computed again after an evaluation within the sweep, which b-values the new leaves get, or how ties are
+  broken. Here every b-value is that of the evaluations made so far, a fixed rule breaks the ties, and the range of
+  depths of a sweep is the bound of its loop, "$\min(\operatorname{depth}(\mathcal T_t), h_{\max}(t))$", fixed when the
+  sweep starts.
+- As in Figure 4.8, $T_{h,j}(t)$ is "the number of times the state $x_{h,j}$ has been selected up to time $t$"
+  (p. 78), so that the evaluations are counted at each point; each sweep starts with "Set $v_{\max} = 0$" and sets
+  "$v_{\max} = b_{h,i}(t)$" before it samples or expands; and the returned point is "the state with highest empirical
+  mean whose node has been expanded" (p. 77), among all the expanded nodes.
+
+*Algorithm 1 of the 2013 paper*, which introduced StoSOO, takes "maximum number of evaluations per node $k > 0$,
+maximum depth $h_{\max}$, and $\delta > 0$" (p. 21) and uses b-values of the same form (4),
+$\hat\mu_{h,i}(t) + (\log(nk/\delta)/(2T_{h,i}(t)))^{1/2}$, where $T_{h,i}(t)$ "is the number of times that
+$\circ[h, i]$ has been sampled up to time $t$" (p. 21), while the count here is the number of evaluations at the center
+$x_{h,i}$. It also starts from "$t \leftarrow 0$", starts each sweep with "$b_{\max} \leftarrow -\infty$", sets
+"$b_{\max} \leftarrow b_{h,i}(t)$" only when it expands a node, and returns "the representative point with the highest
+$\hat\mu_{h,j}(n)$ among the deepest expanded nodes" (p. 21).
 
 ## Sources
 
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
-  <https://hal.science/hal-00747575v5>), Section 4.2, equation (4.3) and Figure 4.8, the algorithm stated above.
+  <https://hal.science/hal-00747575v5>), Section 4.2, Figure 4.8 (p. 77) and equation (4.3) (p. 78), of which the
+  algorithm above is a reading.
 - M. Valko, A. Carpentier and R. Munos, *Stochastic simultaneous optimistic optimization*, Proceedings of the 30th
   International Conference on Machine Learning (ICML 2013), PMLR 28, <https://proceedings.mlr.press/v28/valko13.html>,
-  Section 3.2, equation (4) and Algorithm 1, where StoSOO was introduced.
+  Section 3.2, equation (4) and Algorithm 1 (p. 21), where StoSOO was introduced.
