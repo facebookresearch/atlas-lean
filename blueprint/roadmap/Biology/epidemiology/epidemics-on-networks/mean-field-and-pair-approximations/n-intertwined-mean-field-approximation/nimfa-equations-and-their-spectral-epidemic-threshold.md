@@ -12,12 +12,6 @@ whose solutions are defined for all $t \ge 0$. Let $\lambda_1$ be the spectral r
 
 The source's claims beyond the statement above. Prasse and Van Mieghem write: "For NIMFA (1), the basic reproduction number $R_0$ follows (Van den Driessche and Watmough 2002) as $R_0 = \rho(S^{-1}B)$, where $\rho(M)$ denotes the spectral radius of a square matrix $M$." and "Lajmanovich and Yorke (1976) showed that there is a phase transition at the epidemic threshold criterion $R_0 = 1$: If $R_0 \le 1$, then the only equilibrium of NIMFA (1) is the origin, which is globally asymptotically stable." (Section 1, p. 1301).
 
-## Informally uses
-
-- [NIMFA equations and their steady states](nimfa-equations.md)
-- [Lajmanovich–Yorke die-out theorem](../../../sir-seir-and-sis-models/multigroup-sis-epidemic-threshold/tendsto-zero-of-persistence-number-le-on.md)
-- [Lajmanovich–Yorke endemic theorem](../../../sir-seir-and-sis-models/multigroup-sis-epidemic-threshold/exists-endemic-of-one-lt-persistence-num.md)
-
 ## Sources
 
 - B. Prasse and P. Van Mieghem, "Time-dependent solution of the NIMFA equations around the epidemic threshold", Journal of Mathematical Biology 81 (2020) 1299–1355, Section 1 (NIMFA (1) and (4), Definitions 1 and 2, and $R_0 = \rho(S^{-1}B)$), <https://doi.org/10.1007/s00285-020-01542-6> (PMC7716943).
