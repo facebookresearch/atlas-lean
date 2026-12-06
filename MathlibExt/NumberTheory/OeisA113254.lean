@@ -29,8 +29,10 @@ Defines the fourth-order integer recurrence `a` and proves `a_odd_is_square_hold
 every odd-indexed term is a square. An auxiliary second-order recurrence has squares
 satisfying the same third-order recurrence as the odd-indexed terms of `a`.
 
-Source: OEIS A113254, https://oeis.org/A113254; formal proof linked from
-formal-conjectures OEIS/113254.lean; see also arXiv:2605.22763,
+Source: OEIS A113254, https://oeis.org/A113254, which defines the sequence as the case m = 8 of a
+family of recurrences and records the conjecture that the odd-indexed terms of every member of the
+family are squares (see A113249). The auxiliary sequence and recurrence proof are adapted from a
+Lean proof in FormalConjectures/OEIS/113254.wip.lean of a fork of formal-conjectures,
 https://github.com/mo271/formal-conjectures/blob/a32396489dcb8f86c3549b93aa358ac6a10a3a1f/FormalConjectures/OEIS/113254.wip.lean#L130.
 -/
 
@@ -86,7 +88,16 @@ private theorem aEqRootSeqSq (n : ℕ) :
     rw [ih.1, ih.2.1, ih.2.2] at ha
     exact ha.trans (rootSeqSqRec n).symm
 
-/-- **A odd is square holds.** -/
+/--
+With $m = 8$, let $a(0) = -1$, $a(1) = 4$, $a(2) = -13 + 6(m-1) + 3(m-1)^2 = 176$,
+$a(3) = (m^2-8)^2 = 3136$ and
+$a(n) = m^4 a(n-4) + (2m)^2 a(n-3) - 4a(n-1) = 4096\,a(n-4) + 256\,a(n-3) - 4a(n-1)$ ($n \ge 4$).
+Then $a(2n+1)$ is a perfect square for every $n \ge 0$.
+
+Source: OEIS A113254, https://oeis.org/A113254, which defines the sequence as the case $m = 8$ of a
+family of recurrences and records the conjecture that $a(2n+1)$ is a perfect square for every member
+of the family (see A113249).
+-/
 public theorem a_odd_is_square_holds : a_odd_is_square := by
   intro n
   rw [(aEqRootSeqSq n).1]
