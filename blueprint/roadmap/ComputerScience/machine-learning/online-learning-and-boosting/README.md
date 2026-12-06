@@ -3,10 +3,13 @@
 Mistake and regret bounds for sequential prediction: perceptron, weighted majority, Hedge (multiplicative weights) and AdaBoost.
 
 - [Hedge algorithm](hedge-algorithm/README.md)
+- [No-regret dynamics give approximate saddle points of matrix games](no-regret-dynamics-give-approximate-saddle-point/README.md)
 - [Perceptron](perceptron/README.md)
 - [AdaBoost](adaboost/README.md)
 - [Boosting and the minimax theorem](boosting-and-the-minimax-theorem/README.md)
 - [Weighted majority algorithm](weighted-majority-algorithm/README.md)
+- [The halving algorithm: mistake bound](the-halving-algorithm-mistake-bound/README.md)
+- [Hedge: the Hoeffding regret bound](hedge-the-hoeffding-regret-bound/README.md)
 
 - [Agnostic online learning with Littlestone dimension](agnostic-online-learning-with-littlestone-dimension.md)
 - [The Littlestone dimension is the optimal mistake bound](the-littlestone-dimension-is-the-optimal-mistake-bound.md)
@@ -20,8 +23,11 @@ Mistake and regret bounds for sequential prediction: perceptron, weighted majori
 - [Games, approachability and calibration](games-approachability-and-calibration/README.md)
 - [Mistake bounds and the Littlestone dimension](mistake-bounds-and-littlestone-dimension/README.md)
 - [Online convex optimization algorithms](online-convex-optimization-algorithms/README.md)
+- [Online learning](online-learning/README.md)
 - [Regret in the experts setting](regret-in-the-experts-setting/README.md)
 - [Swap and internal regret](swap-and-internal-regret/README.md)
+- [Anytime online gradient descent](anytime-online-gradient-descent/README.md)
+- [Lower bound for online convex optimization](lower-bound-for-online-convex-optimization/README.md)
 
 ## Related topics
 

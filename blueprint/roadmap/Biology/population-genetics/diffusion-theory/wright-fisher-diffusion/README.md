@@ -39,7 +39,9 @@
 - [Integrability of Wright's density on the unit interval](interval-integrable-wright-density.md)
 - [Heterozygosity decay in one Wright–Fisher generation](integral-binomial-heterozygosity.md)
 
-- [The mean-time-to-monomorphism equation for neutral K-allele drift](neutral-k-allele-fixation-probabilities-and-mean.md)
+- [The mean time to monomorphism solves the neutral K-allele backward equation](k-allele-monomorphism-time-equation.md)
+- [Fixation probabilities in the neutral K-allele diffusion](k-allele-fixation-probabilities.md)
+- [Mean time to monomorphism in the neutral K-allele diffusion](k-allele-mean-time-to-monomorphism.md)
 
 - [Convergence and PDEs of the neutral Gegenbauer series](kimura-1955-eigen-series-convergence-and-pde-for.md)
 - [Spatial and time integrals of the neutral spectral series](distribution-of-absorption-time-from-the-spectra.md)
@@ -50,3 +52,13 @@
 
 - [Loss of alleles and invariance of faces in the K-allele diffusion](loss-of-alleles-and-face-invariance-in-the-k-allele-diffusion.md)
 - [Laplace transform of the absorption time of the neutral Wright–Fisher diffusion](laplace-transform-of-the-absorption-time.md)
+- [Replicator dynamics in Aitchison geometry](replicator-dynamics-in-aitchison-geometry/README.md)
+- [Gradient-flow structure of evolutionary models](gradient-flow-structure-of-evolutionary-models/README.md)
+- [Generalized Kimura diffusion operators](generalized-kimura-diffusion-operators/README.md)
+- [Generalized Kimura diffusions on manifolds with corners](generalized-kimura-diffusions-on-manifolds-with-corners/README.md)
+- [Excursion theory of the Wright–Fisher diffusion](excursion-theory-of-the-wright-fisher-diffusion/README.md)
+- [Jacobi flows](jacobi-flows/README.md)
+- [Two-size Wright–Fisher model](two-size-wright-fisher-model/README.md)
+- [Diffusion hidden Markov models and filtering](diffusion-hidden-markov-models/README.md)
+- [Substitutions and frequency-spectrum dynamics](substitutions-and-frequency-spectrum-dynamics/README.md)
+- [Weak frequency-dependent selection in diffusions](weak-frequency-dependent-selection-in-diffusions/README.md)

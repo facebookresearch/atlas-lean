@@ -2,7 +2,9 @@
 
 Classes of matrices defined by their structure or entries: Toeplitz, Hankel and circulant matrices, Hadamard and sign matrices, combinatorial matrices, nonnegative, row-stochastic, doubly stochastic and totally positive matrices.
 
+- [Centering matrix](centering-matrix/README.md)
 - [Circulant matrices](circulant-matrices/README.md)
+- [Double centering of squared Euclidean distances](double-centering-of-squared-euclidean-distances/README.md)
 - [Hadamard matrices](hadamard-matrices/README.md)
 - [Hankel matrices](hankel-matrices/README.md)
 - [Hurwitz transform of sequences](hurwitz-transform-of-sequences/README.md)
@@ -14,6 +16,7 @@ Classes of matrices defined by their structure or entries: Toeplitz, Hankel and 
 - [Toeplitz matrices](toeplitz-matrices/README.md)
 - [Trudi's formula for Toeplitz–Hessenberg determinants](toeplitz-hessenberg-determinants/README.md)
 - [Total positivity](total-positivity/README.md)
+- [Weighted permutation averages and four-row power means](weighted-permutation-averages-and-four-row-power/README.md)
 - [Zagier's matrix conjecture](zagier-s-matrix-and-bernoulli-numbers/README.md)
 - [Hadamard bound for zero-one determinants](hadamard-bound-for-zero-one-determinants/README.md)
 - [Van der Waerden permanent bound](van-der-waerden-permanent-bound/README.md)
@@ -21,3 +24,19 @@ Classes of matrices defined by their structure or entries: Toeplitz, Hankel and 
 - [Generalized Householder matrices](generalized-householder-matrices/README.md)
 - [Real planar rotation matrices](rotation-matrices/README.md)
 - [Row-stochastic matrices](row-stochastic-matrices/README.md)
+- [Sum eq zero filter cube of two values](sum-eq-zero-filter-cube-of-two-values.md)
+- [Cube-fiber cancellation for order-six complex Hadamard matrices](sum-row-ratio-eq-zero-of-two-cube-values.md)
+
+- [Fourier vanishing for order-six complex Hadamard matrices outside the Tao class](order-six-hadamard-fourier-vanishing.md)
+- [A robust four-row permanent inequality](robust-four-row-permanent.md)
+- [Weighted permutation average](weighted-four-row-permutation-average.md)
+- [The empty Toeplitz–Hessenberg determinant](toeplitz-hessenberg-det-zero.md)
+- [Homogeneous concave self-map of the nonnegative cone](is-concave-homogeneous.md)
+- [Condition C2](satisfies-c2.md)
+- [M-connectivity of a two-layer network](is-mconnected.md)
+- [Shifted normalized power iteration](shifted-power-iter.md)
+- [Nonlinear Perron–Frobenius theorem for homogeneous concave maps](nonlinear-perron-frobenius.md)
+- [Irreducibility of a block anti-diagonal nonnegative matrix](is-irreducible-from-blocks-zero-zero-iff.md)
+- [Spectral radius of a block anti-diagonal matrix](spectral-radius-from-blocks-zero-zero-sq.md)
+- [Spectral radius from a Perron–Frobenius eigenpair](spectral-radius-eq-of-perron.md)
+- [Positive eigenvectors of the block products of a block anti-diagonal matrix](exists-pos-eigenvector-mul-of-is-irreduc.md)

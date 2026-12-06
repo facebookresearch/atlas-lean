@@ -1,5 +1,8 @@
 # Frames in Hilbert spaces
 
+- [Real two-row matrix of equally spaced half-circle directions](regular-two-frame.md)
+- [Half-identity Gram matrix of the regular real two-frame](regular-two-frame-gram.md)
+- [Reciprocal column squared norm of the regular real two-row matrix](regular-two-frame-row-norm.md)
 - [Finite frame](is-frame.md)
 - [The lower frame bound is positive](pos-left.md)
 - [The upper frame bound is positive](pos-right.md)

@@ -15,11 +15,15 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.RingTheory.PowerSeries.Expand
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
+public import MathlibExt.NumberTheory.GlaisherOverpartitionDivisors
+public import MathlibExt.NumberTheory.GlaisherPartitionSigmaConvolutionModFive
+public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorCalculus
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorInverseConvolution
 public import MathlibExt.RingTheory.PowerSeries.PowerRecursion
 public import MathlibExt.RingTheory.PowerSeries.PowerRecursionZPow
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorProduct
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorPowRecursion
+public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences
 
 /-!
 # Glaisher's divisors and infinite products: wishlist
@@ -35,6 +39,9 @@ hypothesis. Glaisher's divisor functions `d_A, …, d_G` and `σ̄₃`, `σ̃₃
 sums displayed in the paper's introduction; they are written inline below (local
 notation), with the paper's convention `σ(r) = 0` unless `r` is a positive integer.
 Infinite sums over `j` are truncated at a bound past which every term vanishes.
+
+The theorem `MetaMathlibExt.glaisher_partition_recurrences` is proved in
+`MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences`.
 -/
 
 open PowerSeries
@@ -86,33 +93,6 @@ set_option quotPrecheck false in
 local notation "ttri" k:max m:max =>
   ((Set.ncard {x : Fin k → ℕ | ∑ i, x i * (x i + 1) / 2 = m} : ℕ) : ℤ)
 
-/-- **Calculus of series-divisors.** Let $R$ be a commutative ring, let $A$ be a formal power
-series over $R$, write $[q^k]F$ for the coefficient of $q^k$ in a power series $F$, and let
-$s : \mathbb{N} \to R$ satisfy $n\,[q^n]A = \sum_{i=1}^{n} s(i)\,[q^{n-i}]A$ for every $n \ge 0$
-(that is, $s$ is a series-divisor of $A$). Then the following hold for every $n \ge 0$:
-(a) for every power series $B$ over $R$ with $AB = 1$,
-$n\,[q^n]B = \sum_{i=1}^{n} \bigl(-s(i)\bigr)\,[q^{n-i}]B$;
-(b) $n\,[q^n]A(-q) = \sum_{i=1}^{n} (-1)^i s(i)\,[q^{n-i}]A(-q)$;
-(c) for every integer $m \ge 1$, $n\,[q^n]A(q^m) = \sum_{i=1}^{n} t_m(i)\,[q^{n-i}]A(q^m)$,
-where $t_m(i) = m\,s(i/m)$ if $m \mid i$ and $t_m(i) = 0$ otherwise;
-(d) for every integer $m \ge 0$, $n\,[q^n]A^m = \sum_{i=1}^{n} m\,s(i)\,[q^{n-i}]A^m$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Proposition 3
-(`jis-2024-24.1.6-prop-3`). -/
-public theorem_wanted series_divisor_calculus {R : Type*} [CommRing R]
-    (A : PowerSeries R) (s : ℕ → R)
-    (hA : ∀ n : ℕ, (n : R) * coeff n A = ∑ i ∈ Finset.Icc 1 n, s i * coeff (n - i) A) :
-    (∀ B : PowerSeries R, A * B = 1 → ∀ n : ℕ,
-      (n : R) * coeff n B = ∑ i ∈ Finset.Icc 1 n, -s i * coeff (n - i) B) ∧
-    (∀ n : ℕ, (n : R) * coeff n (rescale (-1) A) =
-      ∑ i ∈ Finset.Icc 1 n, (-1) ^ i * s i * coeff (n - i) (rescale (-1) A)) ∧
-    (∀ (m : ℕ) (hm : m ≠ 0) (n : ℕ), (n : R) * coeff n (expand m hm A) =
-      ∑ i ∈ Finset.Icc 1 n,
-        (if m ∣ i then (m : R) * s (i / m) else 0) * coeff (n - i) (expand m hm A)) ∧
-    (∀ m n : ℕ, (n : R) * coeff n (A ^ m) =
-      ∑ i ∈ Finset.Icc 1 n, (m : R) * s i * coeff (n - i) (A ^ m))
-
 /-- **Glaisher's divisor functions as series-divisors.** Let $n$ be a natural number. For a
 positive integer $m$, write $\sigma(m)$ for the sum of the divisors of $m$, $d_B(m)$ and
 $d_C(m)$ for the sums of the odd and of the even divisors of $m$, $d_D(m)$ and $d_E(m)$ for the
@@ -148,34 +128,6 @@ public theorem_wanted glaisher_divisors_series_divisor_recurrences (n : ℕ) :
     (n : ℤ) * ((Set.ncard {k : ℕ | k * (k + 1) / 2 = n} : ℕ) : ℤ) =
       ∑ i ∈ Finset.Icc 1 n, (dF i) * ((Set.ncard {k : ℕ | k * (k + 1) / 2 = n - i} : ℕ) : ℤ) ∧
     (n : ℤ) * pd n = ∑ i ∈ Finset.Icc 1 n, (dG i) * pd (n - i)
-
-/-- **Recurrences for partitions into even or distinct parts and for overpartitions.** Let $n$
-be a natural number. Let $p_e(m)$, $p_o(m)$ and $p_d(m)$ be the numbers of partitions of $m$
-into even parts, into odd parts and into distinct parts, and let $\bar p(m)$ be the number of
-overpartitions of $m$. For a positive integer $m$, write $\sigma(m)$ for the sum of the divisors
-of $m$, $\sigma(m/2)$ for $\sigma$ evaluated at $m/2$ when $m$ is even and for $0$ when $m$ is
-odd, $d_B(m)$ and $d_C(m)$ for the sums of the odd and of the even divisors of $m$, $d_D(m)$ for
-the sum of the divisors $d$ of $m$ with $m/d$ odd, and $d_G(m) = \sum_{d \mid m} (-1)^{m/d-1} d$.
-Then, with every sum running over $1 \le i \le n$,
-$n\,p_e(n) = \sum_i d_C(i)\,p_e(n-i) = 2\sum_i \sigma(i/2)\,p_e(n-i)$,
-$n\,p_d(n) = \sum_i d_B(i)\,p_o(n-i) = \sum_i d_G(i)\,p_d(n-i) =
-\sum_i (\sigma(i) - 2\sigma(i/2))\,p_d(n-i)$, and
-$n\,\bar p(n) = 2\sum_i d_D(i)\,\bar p(n-i) = 2\sum_i (\sigma(i) - \sigma(i/2))\,\bar p(n-i)$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 10
-(`jis-2024-24.1.6-thm-10`). -/
-public theorem_wanted glaisher_partition_recurrences (n : ℕ) :
-    ((n : ℤ) * pe n = ∑ i ∈ Finset.Icc 1 n, (dC i) * pe (n - i) ∧
-      ∑ i ∈ Finset.Icc 1 n, (dC i) * pe (n - i) =
-        2 * ∑ i ∈ Finset.Icc 1 n, (σdiv 2 i) * pe (n - i)) ∧
-    ((n : ℤ) * pd n = ∑ i ∈ Finset.Icc 1 n, (dB i) * po (n - i) ∧
-      ∑ i ∈ Finset.Icc 1 n, (dB i) * po (n - i) = ∑ i ∈ Finset.Icc 1 n, (dG i) * pd (n - i) ∧
-      ∑ i ∈ Finset.Icc 1 n, (dG i) * pd (n - i) =
-        ∑ i ∈ Finset.Icc 1 n, ((σ₁ i) - 2 * σdiv 2 i) * pd (n - i)) ∧
-    ((n : ℤ) * pbar n = 2 * ∑ i ∈ Finset.Icc 1 n, (dD i) * pbar (n - i) ∧
-      2 * ∑ i ∈ Finset.Icc 1 n, (dD i) * pbar (n - i) =
-        2 * ∑ i ∈ Finset.Icc 1 n, ((σ₁ i) - σdiv 2 i) * pbar (n - i))
 
 /-- **Recurrences for sums of squares and sums of triangular numbers.** Let $m \ge 1$ be an
 integer. For $n \ge 0$, let $r_m(n)$ be the number of $x \in \mathbb{Z}^m$ with
@@ -297,50 +249,6 @@ public theorem_wanted sigma_triangular_shift_sum_mod_five (n : ℕ) (hn : 0 < n)
     ∑ j ∈ Finset.range (n + 1), σ₁ (2 * n + 1 - j * (j + 1)) ≡
       (if ∃ k : ℕ, 5 * k * (k + 1) / 2 = n then 1 else 0) [ZMOD 5]
 
-/-- **Overpartition formulas for a divisor sum with odd cofactors.** Let $n$ be a natural number.
-Write $\sigma(m)$ for the sum of the positive divisors of $m$, $\sigma(m/2)$ for $\sigma$
-evaluated at $m/2$ when $m$ is even and for $0$ when $m$ is odd, and $d_D(m)$ for the sum of the
-divisors $d$ of $m$ with $m/d$ odd, with $\sigma(0) = d_D(0) = 0$; let $\bar p(m)$ be the number
-of overpartitions of $m$. Then $2 d_D(n) = 2(\sigma(n) - \sigma(n/2)) = n\,\bar p(n) +
-2\sum_{i \ge 1,\ i^2 \le n} (-1)^i (n - i^2)\,\bar p(n - i^2)$ and
-$2\sum_{i=1}^{n} d_D(n-i)\,d_D(i) =
-\sum_{i \ge 1,\ i^2 \le n} (-1)^{i+1} i^2 (n - i^2)\,\bar p(n - i^2)$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 26
-(`jis-2024-24.1.6-thm-26`). -/
-public theorem_wanted overpartition_glaisher_dD_formulas (n : ℕ) :
-    (2 * (dD n) = 2 * ((σ₁ n) - σdiv 2 n) ∧
-      2 * ((σ₁ n) - σdiv 2 n) = (n : ℤ) * pbar n +
-        2 * ∑ i ∈ Finset.Icc 1 n with i ^ 2 ≤ n,
-          (-1) ^ i * ((n : ℤ) - (i : ℤ) ^ 2) * pbar (n - i ^ 2)) ∧
-    2 * ∑ i ∈ Finset.Icc 1 n, (dD (n - i)) * dD i =
-      ∑ i ∈ Finset.Icc 1 n with i ^ 2 ≤ n,
-        (-1) ^ (i + 1) * (i : ℤ) ^ 2 * ((n : ℤ) - (i : ℤ) ^ 2) * pbar (n - i ^ 2)
-
-/-- **Ramanujan's congruence modulo $5$ and a convolution of divisor sums.** Let $p(k)$ be the
-number of partitions of $k$ and $\sigma(k)$ the sum of the positive divisors of $k$. Then
-$p(5m+4) \equiv 0 \pmod 5$ for every natural number $m$ if and only if
-$\sum_{i=1}^{5m} \sigma(i)\,\sigma(5m+1-i) \equiv 0 \pmod 5$ for every natural number $m$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 28
-(`jis-2024-24.1.6-thm-28`). -/
-public theorem_wanted partition_mod_five_iff_sigma_convolution :
-    (∀ m : ℕ, Fintype.card (Nat.Partition (5 * m + 4)) ≡ 0 [MOD 5]) ↔
-      ∀ m : ℕ, ∑ i ∈ Finset.Icc 1 (5 * m), σ 1 i * σ 1 (5 * m + 1 - i) ≡ 0 [MOD 5]
-
-/-- **Overpartitions modulo $8$ and a convolution of divisor sums.** Let $\bar p(k)$ be the
-number of overpartitions of $k$, and let $d_D(k)$ be the sum of the divisors $d$ of $k$ for which
-$k/d$ is odd. Then $\bar p(4m+3) \equiv 0 \pmod 8$ for every natural number $m$ if and only if
-$\sum_{i=1}^{4m-1} d_D(i)\,d_D(4m-i) \equiv 0 \pmod 4$ for every natural number $m$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 30
-(`jis-2024-24.1.6-thm-30`). -/
-public theorem_wanted overpartition_mod_eight_iff_dD_convolution :
-    (∀ m : ℕ, Nat.card (Nat.Overpartition (4 * m + 3)) ≡ 0 [MOD 8]) ↔
-      ∀ m : ℕ, ∑ i ∈ Finset.Ioo 0 (4 * m), (dD i) * dD (4 * m - i) ≡ 0 [ZMOD 4]
 
 end
 

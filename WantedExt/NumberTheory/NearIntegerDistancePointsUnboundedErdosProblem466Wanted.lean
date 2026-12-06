@@ -25,15 +25,15 @@ namespace MathlibExt.NumberTheory.NearIntegerDistancePointsUnboundedErdosProblem
 Source: T. F. Bloom, Erdős Problems, Problem #466, https://www.erdosproblems.com/466 (status
 PROVED). UnsolvedMath record UM-30006885 (`EP-466`), dataset ulamai/UnsolvedMath v1.8.0.
 
-`‖x‖ = |x - round x|`. `N(X, δ) → ∞` is unfolded: for every `M`, every disc of large radius `X`
-contains an admissible configuration of at least `M` points. Compared with the formal-conjectures
-statement `ErdosProblems/466.lean` (equivalent; no code imported).
+`‖x‖ = |x - round x|`. `N(X, δ) → ∞` is unfolded: for every `M` and every large `X`, some closed
+disc of radius `X` contains an admissible configuration of at least `M` points. Compared with the
+formal-conjectures statement `ErdosProblems/466.lean` (equivalent; no code imported).
 -/
 
 open MathlibExt.NumberTheory.NearIntegerDistancePointsShared
 
-/-- Erdős Problem 466: there is `δ > 0` with `N(X, δ) → ∞` as `X → ∞`. For every `M`, every disc
-of large radius `X` contains an admissible configuration of at least `M` points. -/
+/-- Erdős Problem 466: there is `δ > 0` with `N(X, δ) → ∞` as `X → ∞`. For every `M` and every large
+`X`, some closed disc of radius `X` contains an admissible configuration of at least `M` points. -/
 def nearIntegerDistancePointsUnbounded : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ M : ℕ, ∃ X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X →
     ∃ P : Finset (EuclideanSpace ℝ (Fin 2)), IsNearIntegerAvoiding X δ P ∧ M ≤ P.card

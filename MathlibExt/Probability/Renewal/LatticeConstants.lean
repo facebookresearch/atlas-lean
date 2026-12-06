@@ -494,7 +494,7 @@ private lemma integrableOn_tilted_tail (hθ : ∫ y, exp (θ * y) ∂G = 1) (hG 
     _ < ∞ := by
         refine lt_of_le_of_lt (lintegral_mono fun y => ?_) hidP.2
         simp only
-        rw [Real.enorm_eq_ofReal_abs]
+        rw [Real.eNorm_eq_ofReal_abs]
         exact ENNReal.ofReal_le_ofReal (le_abs_self y)
 
 /-- **The Cramér–Lundberg pair is admissible.** Let `G` be a finite measure on
@@ -562,8 +562,9 @@ ladder-height measure on `[0, ∞)` with Cramér root `θ > 0`,
 measurable, bounded, zero on `(-∞, 0)`, and solve
 `Z t = 1_{t ≥ 0} G(t, ∞) + ∫ Z (t - y) dG(y)` for all real `t` (Feller's
 convention: for the maximum `M` of the ladder process, `Z t = P(M > t)` for
-`t ≥ 0`). The vanishing and boundedness conditions pin `Z` down: without
-them, `Z + k e^{-θ t}` solves the same equation on all of `ℝ`. Given the key
+`t ≥ 0`). For a defective `G` (`G(ℝ) < 1`) the vanishing and boundedness
+conditions pin `Z` down: without them, `Z + k e^{-θ t}` solves the same
+equation on all of `ℝ`. Given the key
 renewal theorem for the tilted law (hypothesis `hKRT`, as in
 `tendsto_scaled_of_keyRenewal`),
 `e^{θ t} Z t → (1 - G(ℝ)) / (θ ∫ y e^{θ y} dG(y))`. -/

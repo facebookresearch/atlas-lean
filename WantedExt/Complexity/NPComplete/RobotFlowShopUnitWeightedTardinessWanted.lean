@@ -23,11 +23,9 @@ doi:10.1016/S0166-218X(00)00316-4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysWanted
+public import CSLibExt.Complexity.NPComplete.RobotFlowShopUnitWeightedTardinessDefs
 
 @[expose] public section
 
@@ -71,71 +69,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- A schedule of the two-machine flow shop with unit-time operations and a single transport
-robot: `σ 0 j` and `σ 1 j` are the start times of job `j`'s operations on `M₁` and `M₂`, and
-`ρ j` is the start time of its transport, which takes `t j`. The machines run a schedule of the
-unit-time flow shop with delays `t`; each transport starts once the job's operation on `M₁`
-completes and ends by the start of its operation on `M₂`; and the robot carries one job at a
-time: the transports of distinct jobs do not overlap. -/
-def IsUnitRobotFlowShopSchedule {n : ℕ} (t : Fin n → ℕ) (σ : Fin 2 → Fin n → ℕ)
-    (ρ : Fin n → ℕ) : Prop :=
-  IsUnitFlowShopSchedule t σ ∧
-    (∀ j, σ 0 j + 1 ≤ ρ j ∧ ρ j + t j ≤ σ 1 j) ∧
-    ∀ j k, j ≠ k → ρ j + t j ≤ ρ k ∨ ρ k + t k ≤ ρ j
+/-- **F2;R1|p_ij=1;t_i|Σw_iT_i belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted robotFlowShopUnitWeightedTardiness_mem_NP :
+    robotFlowShopUnitWeightedTardinessDec ∈ Cslib.Complexity.NP
 
-/-- An instance: the jobs, job `j` being the `j`-th triple `(tⱼ, dⱼ, wⱼ)` of its transport
-time, due date and weight, and the bound `K`. -/
-abbrev RobotFlowShopUnitWeightedTardinessInstance := List (ℕ × ℕ × ℕ) × ℕ
+/-- **SAT reduces to F2;R1|p_ij=1;t_i|Σw_iT_i.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- The jobs of the instance, `Fin n` for `n` listed triples. -/
-abbrev Job (i : RobotFlowShopUnitWeightedTardinessInstance) : Type := Fin i.1.length
-
-/-- The transport time `tⱼ` of job `j`. -/
-def transportTime (i : RobotFlowShopUnitWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).1
-
-/-- The due date `dⱼ` of job `j`. -/
-def dueDate (i : RobotFlowShopUnitWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).2.1
-
-/-- The weight `wⱼ` of job `j`. -/
-def weight (i : RobotFlowShopUnitWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).2.2
-
-/-- Well-formedness: every instance (all data are non-negative integers). -/
-def WellFormed (_ : RobotFlowShopUnitWeightedTardinessInstance) : Prop := True
-
-/-- Some single-robot schedule has total weighted tardiness `Σⱼ wⱼ · max(0, Cⱼ - dⱼ)` at most
-`K`, where `Cⱼ = σ 1 j + 1`. -/
-def RobotFlowShopUnitWeightedTardinessFeasible
-    (i : RobotFlowShopUnitWeightedTardinessInstance) : Prop :=
-  ∃ σ : Fin 2 → Job i → ℕ, ∃ ρ : Job i → ℕ,
-    IsUnitRobotFlowShopSchedule (transportTime i) σ ρ ∧
-      ∑ j, weight i j * (σ 1 j + 1 - dueDate i j) ≤ i.2
-
-open Classical in
-/-- F2;R1|p_ij=1;t_i|Σw_iT_i as a decision problem over bitstrings. -/
-noncomputable def robotFlowShopUnitWeightedTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := RobotFlowShopUnitWeightedTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ RobotFlowShopUnitWeightedTardinessFeasible i)
-  | none => false
-
-/-- **F2;R1|p_ij=1;t_i|Σw_iT_i is NP-complete.**
-Source: Brucker and Knust's classification, class `f_1ro`, citing Knust (1999); robot model of
-Hurink and Knust (2001). -/
-public theorem_wanted robotFlowShopUnitWeightedTardiness_npComplete :
-    robotFlowShopUnitWeightedTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L robotFlowShopUnitWeightedTardinessDec
+For the underlying NP-hardness result: Brucker and Knust's classification, class `f_1ro`, citing
+Knust (1999); robot model of Hurink and Knust (2001). -/
+public theorem_wanted satDec_polyManyOneRed_robotFlowShopUnitWeightedTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec robotFlowShopUnitWeightedTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopUnitWeightedTardiness

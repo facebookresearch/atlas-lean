@@ -93,8 +93,9 @@ theorem load_update_le (s : ∀ i, S i) (i : ι) (a : S i) (e : R) :
   split_ifs <;> omega
 
 /-- **Affine congestion games are `(5/3, 1/3)`-smooth** (Roughgarden 2015, Example 2.5): if
-every delay is `dₑ(n) = aₑ n + bₑ` with `aₑ, bₑ ≥ 0`, then
-`∑ᵢ costᵢ(tᵢ, s₋ᵢ) ≤ 5/3 C(t) + 1/3 C(s)` for all profiles `s` and `t`. -/
+there are finitely many players and finitely many resources and every delay is
+`dₑ(n) = aₑ n + bₑ` with `aₑ, bₑ ≥ 0`, then `∑ᵢ costᵢ(tᵢ, s₋ᵢ) ≤ 5/3 C(t) + 1/3 C(s)` for all
+profiles `s` and `t`. -/
 theorem isSmooth_of_affine [Finite R] {a b : R → ℝ} (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e)
     (hdelay : ∀ e n, G.delay e n = a e * n + b e) :
     IsSmooth G.cost (5 / 3) (1 / 3) := by
@@ -126,8 +127,9 @@ theorem isSmooth_of_affine [Finite R] {a b : R → ℝ} (ha : ∀ e, 0 ≤ a e) 
   nlinarith [mul_le_mul_of_nonneg_left key (ha e), mul_nonneg (hb e) hx, mul_nonneg (hb e) hy]
 
 /-- **Price of anarchy `5/2` for affine congestion games** (Christodoulou–Koutsoupias 2005,
-Theorem 1; Awerbuch–Azar–Epstein 2005): with delays `aₑ n + bₑ`, `aₑ, bₑ ≥ 0`, every pure
-Nash equilibrium `s` has social cost at most `5/2` times that of every profile `t`. -/
+Theorem 1; Awerbuch–Azar–Epstein 2005): with finitely many players, finitely many resources and
+delays `aₑ n + bₑ`, `aₑ, bₑ ≥ 0`, every pure Nash equilibrium `s` has social cost at most `5/2`
+times that of every profile `t`. -/
 theorem socialCost_le_of_isPureNash_of_affine [Finite R] {a b : R → ℝ} (ha : ∀ e, 0 ≤ a e)
     (hb : ∀ e, 0 ≤ b e) (hdelay : ∀ e n, G.delay e n = a e * n + b e) {s : ∀ i, S i}
     (hs : IsPureNash G.cost s) (t : ∀ i, S i) :
@@ -138,9 +140,11 @@ theorem socialCost_le_of_isPureNash_of_affine [Finite R] {a b : R → ℝ} (ha :
   linarith
 
 /-- **Robust price of anarchy `5/2` for no-regret play in affine congestion games**
-(Roughgarden 2015, Example 2.5 with Theorem 3.3): if after `T ≥ 1` rounds every player's
-regret against every fixed strategy is at most `T ε`, the time-averaged social cost is at most
-`5/2 C(t) + 3/2 |ι| ε` for every profile `t`. -/
+(Roughgarden 2015, Example 2.5 with Theorem 3.3): with a finite set `ι` of players, finitely many
+resources, finitely many strategies for each player and delays `dₑ(n) = aₑ n + bₑ` with
+`aₑ, bₑ ≥ 0`, if after `T ≥ 1` rounds every player's regret against every fixed strategy is at
+most `T ε`, the time-averaged social cost is at most `5/2 C(t) + 3/2 |ι| ε` for every profile
+`t`. -/
 theorem average_socialCost_le_of_affine [Finite R] [∀ i, Finite (S i)] {a b : R → ℝ}
     (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e) (hdelay : ∀ e n, G.delay e n = a e * n + b e)
     {T : ℕ} (hT : 0 < T) {play : Fin T → ∀ i, S i} {ε : ℝ}

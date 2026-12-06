@@ -40,8 +40,14 @@ public import Mathlib.RingTheory.MvPowerSeries.PiTopology
 public import Mathlib.RingTheory.MvPowerSeries.Substitution
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
+public import MathlibExt.Combinatorics.Enumerative.ArndtRestrictedPairs
 public import MathlibExt.Combinatorics.Enumerative.ArndtSmallPartCounts
+public import MathlibExt.Combinatorics.Enumerative.ArndtSumProd
+public import MathlibExt.Combinatorics.Enumerative.ArndtUnrestrictedGF
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndt
+public import MathlibExt.Combinatorics.Enumerative.ColoredArndtFixedLength
+public import MathlibExt.Combinatorics.Enumerative.ColoredArndtFixedLengthGrowth
+public import MathlibExt.Combinatorics.Enumerative.ColoredArndtTotal
 public import MathlibExt.Combinatorics.Enumerative.NarayanaSequence
 public import MathlibExt.NumberTheory.PadovanSequence
 
@@ -50,112 +56,6 @@ open scoped MvPowerSeries.WithPiTopology
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Generating function of Arndt compositions with parts in a set.** An Arndt composition is a
-finite sequence $(\sigma_1, \dots, \sigma_k)$ of positive integers such that
-$\sigma_{2i-1} > \sigma_{2i}$ for every $i$ with $2i \le k$. For a set $S$ of natural numbers, let
-$a_S(n, k)$ be the number of Arndt compositions of $n$ with $k$ parts, all in $S$. The bivariate
-generating function of these compositions, by weight ($x$) and number of parts ($y$), is the power
-series $A_S(x, y) = \sum_{n \ge 0} \left(\sum_{k=0}^{n} a_S(n, k)\, y^k\right) x^n$ in
-$\mathbb{Z}[y][[x]]$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Section 2. -/
-noncomputable def arndtGF (S : ℕ → Prop) [DecidablePred S] : PowerSeries (Polynomial ℤ) :=
-  PowerSeries.mk fun n =>
-    ∑ k ∈ Finset.range (n + 1), (arndtCompositionCount S n k : Polynomial ℤ) * Polynomial.X ^ k
-
-/-- **Coefficients of the generating function of Arndt compositions.** For a set $S$ of natural
-numbers and every $n \ge 0$, the coefficient of $x^n$ in the generating function $A_S(x, y)$ of
-Arndt compositions with parts in $S$ is the polynomial $\sum_{k=0}^{n} a_S(n, k)\, y^k$ in
-$\mathbb{Z}[y]$, where $a_S(n, k)$ is the number of Arndt compositions of $n$ with $k$ parts, all
-in $S$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Section 2. -/
-theorem coeff_arndtGF (S : ℕ → Prop) [DecidablePred S] (n : ℕ) :
-    PowerSeries.coeff n (arndtGF S) =
-      ∑ k ∈ Finset.range (n + 1),
-        (arndtCompositionCount S n k : Polynomial ℤ) * Polynomial.X ^ k := by
-  simp [arndtGF]
-
-/-- **Pair decomposition of the Arndt generating function.** Let $S$ be a set of positive
-integers and let $A_S(x, y)$ be the generating function of Arndt compositions with parts in $S$:
-the formal power series in $x$ over $\mathbb{Z}[y]$ whose coefficient of $x^n y^k$ is the number
-of Arndt compositions of $n$ with $k$ parts, all in $S$. Put $P_S(x) = \sum_{i \in S} x^i$ and
-$Q_S(x) = \sum_{i, j \in S,\ j < i} x^{i+j}$. Then
-$$A_S(x, y) \, (1 - y^2 Q_S(x)) = 1 + y P_S(x).$$
-
-Equivalently, $A_S(x, y) = (1 + y P_S(x)) \sum_{m \ge 0} Q_S(x)^m y^{2m}$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Theorem 1 (`jis-2025-25.3.6-thm-1`). -/
-public theorem_wanted arndtGF_mul_one_sub_pairs (S : ℕ → Prop) [DecidablePred S]
-    (hS : ¬ S 0) :
-    arndtGF S *
-        (1 - PowerSeries.C (Polynomial.X ^ 2) *
-          PowerSeries.mk fun n =>
-            ((((Finset.range n) ×ˢ (Finset.range n)).filter fun ij =>
-              ij.2 < ij.1 ∧ S ij.1 ∧ S ij.2 ∧ ij.1 + ij.2 = n).card : Polynomial ℤ)) =
-      1 + PowerSeries.C Polynomial.X *
-        PowerSeries.mk fun i => if S i then (1 : Polynomial ℤ) else 0
-
-/-- **Generating function of all Arndt compositions.** Let $A(x, y)$ be the formal power series
-in $x$ over $\mathbb{Z}[y]$ whose coefficient of $x^n y^k$ is the number of Arndt compositions of
-$n$ with $k$ parts. Then
-$$A(x, y) \left((1 - x)(1 - x^2) - y^2 x^3\right) = (1 - x + xy)(1 - x^2).$$
-
-Equivalently, $A(x, y) = (1 + xy/(1 - x)) \sum_{m \ge 0} y^{2m} x^{3m} / (x; x)_2^m$ with
-$(x; x)_2 = (1 - x)(1 - x^2)$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Theorem 9 (`jis-2025-25.3.6-thm-9`). -/
-public theorem_wanted arndtGF_univ_mul :
-    arndtGF (fun _ => True) *
-        ((1 - PowerSeries.X) * (1 - PowerSeries.X ^ 2) -
-          PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ 3) =
-      (1 - PowerSeries.X + PowerSeries.C Polynomial.X * PowerSeries.X) *
-        (1 - PowerSeries.X ^ 2)
-
-/-- **Arndt compositions with a given number of parts as a sum of products.** For all natural
-numbers $n$ and $\ell$, the number of Arndt compositions of $n$ with $2\ell$ parts is
-$$\sum_{(a_1, \dots, a_\ell)} \prod_{i=1}^{\ell} \left\lfloor \frac{a_i - 1}{2} \right\rfloor,$$
-the sum running over the $\ell$-tuples of natural numbers with $a_1 + \dots + a_\ell = n$ and
-every $a_i \ge 3$; and the number of Arndt compositions of $n$ with $2\ell + 1$ parts is the same
-sum of products $\prod_{i=1}^{\ell} \lfloor (a_i - 1)/2 \rfloor$, now running over the
-$(\ell + 1)$-tuples $(a_1, \dots, a_{\ell+1})$ of natural numbers with
-$a_1 + \dots + a_{\ell+1} = n$, $a_1, \dots, a_\ell \ge 3$ and $a_{\ell+1} \ge 1$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Theorem 10 (`jis-2025-25.3.6-thm-10`). -/
-public theorem_wanted arndtCompositionCount_eq_sum_prod (n ℓ : ℕ) :
-    arndtCompositionCount (fun _ => True) n (2 * ℓ) =
-        (∑ a ∈ (Finset.Nat.antidiagonalTuple ℓ n).filter (fun a => ∀ i, 3 ≤ a i),
-          ∏ i, (a i - 1) / 2) ∧
-      arndtCompositionCount (fun _ => True) n (2 * ℓ + 1) =
-        (∑ a ∈ (Finset.Nat.antidiagonalTuple (ℓ + 1) n).filter
-            (fun a => (∀ i : Fin ℓ, 3 ≤ a i.castSucc) ∧ 1 ≤ a (Fin.last ℓ)),
-          ∏ i : Fin ℓ, (a i.castSucc - 1) / 2)
-
-
-/-- **Arndt compositions with parts at most 3 and the Padovan numbers.** For every $n \ge 0$, the
-number of Arndt compositions of $n$ (compositions $(\sigma_1, \dots, \sigma_k)$ with
-$\sigma_{2i-1} > \sigma_{2i}$ whenever $2i \le k$) with all parts in $\{1, 2, 3\}$, counting the
-empty composition when $n = 0$, equals the shifted Padovan number $s_{n+2}$, where $s_0 = 1$,
-$s_1 = 0$, $s_2 = 1$ and $s_{m+3} = s_{m+1} + s_m$. Equivalently, it is the Padovan number $P(n)$
-given by $P(0) = P(1) = P(2) = 1$ and $P(n) = P(n-2) + P(n-3)$ for $n \ge 3$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Theorem 2 (`jis-2025-25.3.6-thm-2`). -/
-public theorem_wanted sum_arndtCompositionCount_le_three (n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1), arndtCompositionCount (fun i => i ≤ 3) n k =
-      shiftedPadovanSequence (n + 2)
 
 /-- **Generating function of Arndt compositions with bounded largest part.** For a natural number
 $\ell$, let $A(x, y; \ell)$ be the formal power series in $x$ over $\mathbb{Z}[y]$ whose
@@ -178,45 +78,6 @@ public theorem_wanted arndtGF_le_mul (ℓ : ℕ) :
             PowerSeries.X ^ 2 * (-1 + PowerSeries.C (Polynomial.X ^ 2)))) =
       (1 - PowerSeries.X ^ 2) *
         (1 - PowerSeries.X + PowerSeries.X * (1 - PowerSeries.X ^ ℓ) * PowerSeries.C Polynomial.X)
-
-/-- **Generating function of Arndt compositions with bounded smallest part.** For a natural
-number $\ell \ge 1$, let $B(x, y; \ell)$ be the formal power series in $x$ over $\mathbb{Z}[y]$
-whose coefficient of $x^n y^k$ is the number of Arndt compositions of $n$ with $k$ parts, all at
-least $\ell$. Then
-$$B(x, y; \ell) \left(1 - x - x^2 + x^3 - x^{2\ell+1} y^2\right) = (1 - x^2)(1 - x + x^\ell y).$$
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Corollary 6 (`jis-2025-25.3.6-cor-6`). -/
-public theorem_wanted arndtGF_ge_mul (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
-    arndtGF (fun i => ℓ ≤ i) *
-        (1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 -
-          PowerSeries.X ^ (2 * ℓ + 1) * PowerSeries.C (Polynomial.X ^ 2)) =
-      (1 - PowerSeries.X ^ 2) *
-        (1 - PowerSeries.X + PowerSeries.X ^ ℓ * PowerSeries.C Polynomial.X)
-
-/-- **Generating functions of Arndt compositions with even parts and with odd parts.** Let
-$A_E(x, y)$ and $A_O(x, y)$ be the formal power series in $x$ over $\mathbb{Z}[y]$ whose
-coefficient of $x^n y^k$ is the number of Arndt compositions of $n$ with $k$ parts, all even,
-respectively all odd. Then
-$$A_E(x, y) \left(1 - x^2 - x^4 + x^6 (1 - y^2)\right) = (1 - x^4)\left(1 - x^2 (1 - y)\right)$$
-and
-$$A_O(x, y) \left(1 - x^2 + x^6 - x^4 (1 + y^2)\right) = (1 - x^4)(1 - x^2 + x y).$$
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Corollary 7 (`jis-2025-25.3.6-cor-7`). -/
-public theorem_wanted arndtGF_even_odd_mul :
-    arndtGF (fun i => i % 2 = 0) *
-          (1 - PowerSeries.X ^ 2 - PowerSeries.X ^ 4 +
-            PowerSeries.X ^ 6 * (1 - PowerSeries.C (Polynomial.X ^ 2))) =
-        (1 - PowerSeries.X ^ 4) *
-          (1 - PowerSeries.X ^ 2 * (1 - PowerSeries.C Polynomial.X)) ∧
-      arndtGF (fun i => i % 2 = 1) *
-          (1 - PowerSeries.X ^ 2 + PowerSeries.X ^ 6 -
-            PowerSeries.X ^ 4 * (1 + PowerSeries.C (Polynomial.X ^ 2))) =
-        (1 - PowerSeries.X ^ 4) *
-          (1 - PowerSeries.X ^ 2 + PowerSeries.X * PowerSeries.C Polynomial.X)
 
 /-! ### Palindromic Arndt compositions (Section 3) -/
 
@@ -429,53 +290,6 @@ public theorem_wanted palindromicArndtGF_eq :
             MvPowerSeries.X 0 ^ 3 * MvPowerSeries.X 2] downUpEvenGF
 
 /-! ### Colored Arndt compositions (Section 4) -/
-
-/-- **Generating function for the total number of colored Arndt compositions.** For $n \ge 0$ let
-$c(n, k)$ be the number of colored Arndt compositions of $n$ with $k$ parts, and let
-$c(n) = \sum_{k=0}^{n} c(n, k)$ be the total number of colored Arndt compositions of $n$ (so
-$c(0) = 1$, counting the empty composition). Then, in the ring $\mathbb{Z}[[x]]$ of formal power
-series,
-$$\Big(\sum_{n \ge 0} c(n) x^n\Big) (1 - x - 3x^2 + x^3 + 2x^4 - 4x^5 - x^6 + x^7) =
-(1 - x)^2 (1 + x)^3 (1 - x + x^2).$$
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Corollary 18 (`jis-2025-25.3.6-cor-18`). -/
-public theorem_wanted coloredArndt_total_mul :
-    (PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1), (coloredArndtCount n k : ℤ)) *
-        (1 - PowerSeries.X - 3 * PowerSeries.X ^ 2 + PowerSeries.X ^ 3 + 2 * PowerSeries.X ^ 4 -
-          4 * PowerSeries.X ^ 5 - PowerSeries.X ^ 6 + PowerSeries.X ^ 7) =
-      (1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X) ^ 3 *
-        (1 - PowerSeries.X + PowerSeries.X ^ 2)
-
-/-- **Generating function of colored Arndt compositions with $k$ parts.** For every $k \ge 0$,
-let $C_k(x) = \sum_{n \ge 0} c(n, k)\, x^n$ in $\mathbb{Z}[[x]]$, where $c(n, k)$ is the number of
-colored Arndt compositions of $n$ with $k$ parts. Then
-$C_k(x)\, (1 - x)^{2k} (1 + x)^{3\lfloor k/2 \rfloor} =
-x^{k + \lfloor k/2 \rfloor} (x^2 + x + 2)^{\lfloor k/2 \rfloor}$.
-
-Equivalently, since $(1 - x)^{2k} (1 + x)^{3\lfloor k/2 \rfloor}$ has constant term $1$,
-$C_k(x) = \frac{x^{k + \lfloor k/2 \rfloor} (x^2 + x + 2)^{\lfloor k/2 \rfloor}}
-{(1 - x)^{2k} (1 + x)^{3\lfloor k/2 \rfloor}}$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Theorem 19 (`jis-2025-25.3.6-thm-19`). -/
-public theorem_wanted coloredArndt_parts_mul (k : ℕ) :
-    (PowerSeries.mk fun n => (coloredArndtCount n k : ℤ)) *
-        ((1 - PowerSeries.X) ^ (2 * k) * (1 + PowerSeries.X) ^ (3 * (k / 2))) =
-      PowerSeries.X ^ (k + k / 2) * (PowerSeries.X ^ 2 + PowerSeries.X + 2) ^ (k / 2)
-
-/-- **Asymptotics of colored Arndt compositions with $k$ parts.** For every fixed $k \ge 1$, the
-number $c(n, k)$ of colored Arndt compositions of $n$ with $k$ parts satisfies
-$c(n, k) \sim \frac{n^{2k-1}}{2^{\lfloor k/2 \rfloor} (2k - 1)!}$ as $n \to \infty$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Corollary 20 (`jis-2025-25.3.6-cor-20`). -/
-public theorem_wanted coloredArndtCount_isEquivalent (k : ℕ) (hk : 0 < k) :
-    Asymptotics.IsEquivalent Filter.atTop (fun n => (coloredArndtCount n k : ℝ))
-      fun n => (n : ℝ) ^ (2 * k - 1) / (2 ^ (k / 2) * (Nat.factorial (2 * k - 1) : ℝ))
 
 end
 
