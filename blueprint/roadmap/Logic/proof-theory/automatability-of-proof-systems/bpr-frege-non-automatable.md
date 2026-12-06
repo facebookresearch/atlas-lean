@@ -16,7 +16,8 @@ An interpolation function computes that bit of the secret key from the public da
 
 ## Expansion
 
-- *Automatability (a corollary).* In §6, p. 1951, Bonet, Pitassi and Raz give the consequence for threshold Frege and for any system that polynomially simulates threshold Frege, not merely one that simulates a particular family of refutations. Their Theorem 1.1 uses [closure under restrictions](automatability-implies-interpolation.md): under the same factoring assumption, an automatable system with that closure cannot polynomially simulate threshold Frege. Here automatability concerns deterministic algorithms on the system’s own input language.
+- *Automatability (a corollary).* Under the same factoring assumption, Bonet, Pitassi and Raz conclude in §6 (p. 1951) that “$\mathrm{TC}^0$-Frege as well as any system that can polynomially simulate $\mathrm{TC}^0$-Frege is not automatizable.”
+- *Proof of the implication.* The step from failure of feasible interpolation to nonautomatizability is Theorem 1.1 (p. 1941). Its statement does not list a closure hypothesis. In the proof, a satisfying assignment for the right-hand part is substituted into the joint refutation to obtain a short refutation of the left-hand part. That step needs [closure under restrictions](automatability-implies-interpolation.md); it is not a further hypothesis in the quoted corollary.
 - *Uniformity.*
   - The hypothesis concerns circuits, so it is nonuniform. The conclusion about automatability concerns deterministic algorithms.
   - The formulas $DH_n$ are themselves nonuniform: they hardwire, for each length, small primes and constants used for iterated products. The source leaves the uniform setting open.
