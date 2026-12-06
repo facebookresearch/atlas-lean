@@ -24152,6 +24152,7 @@
 "Cslib.Algorithms.Lean.SegmentationEntropy.scan_cost": "2f4e0d42b79a5948",
 "Cslib.Algorithms.Lean.SegmentationEntropy.scan_gaps": "8065677460087773",
 "Cslib.Algorithms.Lean.SegmentationEntropy.weightedPass": "c11d2fb4f077c65c",
+"Cslib.Algorithms.Lean.ShoupMultiplication.lazy_butterfly": "4e295437990a8e41",
 "Cslib.Algorithms.Lean.ShoupMultiplication.quotient_estimate": "255c0299ed15b1a7",
 "Cslib.Algorithms.Lean.SiftDownReady": "b5f7a350355cb87a",
 "Cslib.Algorithms.Lean.SiftUpReady": "c5f211f24ba8190b",
