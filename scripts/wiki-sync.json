@@ -95613,6 +95613,7 @@
 "MathlibExt.Geometry.CenteredSimplex.mem_solidSimplex_iff": "1d9167bd07a6cb8d",
 "MathlibExt.Geometry.CenteredSimplex.solidSimplex": "eb2f6555cc8f3860",
 "MathlibExt.Geometry.CenteredSimplex.zero_mem_interior_centeredSimplex": "a584d22bf8dbdb4e",
+"MathlibExt.Geometry.CenteredSimplexWanted.mem_centeredSimplex_iff": "5097563a2e32c956",
 "MathlibExt.Geometry.CircleSquaringErdosProblem1124Wanted.discSquareEquidecomposable": "9dbb07a53c6c569b",
 "MathlibExt.Geometry.CircleSquaringErdosProblem1124Wanted.discSquareEquidecomposable_holds": "0c3550c53142f2d7",
 "MathlibExt.Geometry.CircumscribingPolygonAMR131Problem0014Wanted.IsCircumscribing": "278e8c22902837d7",
