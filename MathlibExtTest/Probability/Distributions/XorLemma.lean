@@ -32,23 +32,23 @@ private theorem totalVariationDist_pure_false_uniform :
 example (n : ℕ) :
     totalVariationDist (xorLaw (PMF.pure false) (PMF.pure true) n false).toMeasure
       (xorLaw (PMF.pure false) (PMF.pure true) n true).toMeasure = 1 := by
-  rw [(totalVariationDist_xorLaw _ _ n).2, totalVariationDist_pure_false_pure_true, one_pow]
+  rw [totalVariationDist_xorLaw _ _ n, totalVariationDist_pure_false_pure_true, one_pow]
 
 -- A distance strictly between zero and one decays geometrically with the number of coordinates.
 example (n : ℕ) :
     totalVariationDist (xorLaw (PMF.pure false) (PMF.uniformFintype Bool) n false).toMeasure
       (xorLaw (PMF.pure false) (PMF.uniformFintype Bool) n true).toMeasure =
       (1 / 2) ^ (n + 1) := by
-  rw [(totalVariationDist_xorLaw _ _ n).2, totalVariationDist_pure_false_uniform]
+  rw [totalVariationDist_xorLaw _ _ n, totalVariationDist_pure_false_uniform]
 
 -- Equal input laws give XOR laws at distance zero.
 example (p : PMF Bool) (n : ℕ) :
     totalVariationDist (xorLaw p p n false).toMeasure (xorLaw p p n true).toMeasure = 0 := by
-  rw [(totalVariationDist_xorLaw p p n).2, totalVariationDist_self, zero_pow n.succ_ne_zero]
+  rw [totalVariationDist_xorLaw p p n, totalVariationDist_self, zero_pow n.succ_ne_zero]
 
 -- At arity two the masses of the all-false sample differ by `2⁻¹ * 1 * 1 = 1/2`.
 example :
     (xorLaw (PMF.pure false) (PMF.pure true) 1 false (fun _ ↦ false)).toReal -
       (xorLaw (PMF.pure false) (PMF.pure true) 1 true (fun _ ↦ false)).toReal = 1 / 2 := by
-  rw [(totalVariationDist_xorLaw (PMF.pure false) (PMF.pure true) 1).1]
+  rw [toReal_xorLaw_false_sub_toReal_xorLaw_true]
   simp [PMF.pure_apply]
