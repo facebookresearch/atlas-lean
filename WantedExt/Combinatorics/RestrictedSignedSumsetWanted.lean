@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetTwoExcepti
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourEqualOuterSumEq
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFibonacciGrowth
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourUnequalOuterGaps
+public import MathlibExt.Combinatorics.RestrictedSignedSumsetCardRestrictedSignedSumsetFourFiveGe
 
 /-!
 # Restricted signed sumsets (statements)
@@ -40,24 +41,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 -- `orderedFinset`, `initialSegment`, and the extension bound are re-exported above.
-
-/-- **Dilation of a finite set of integers.** For an integer $d$ and a finite set $B$ of
-integers, the dilation $d \cdot B$ is the set $\{db : b \in B\}$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, dilation
-notation. -/
-public def scaleFinset (d : ℤ) (B : Finset ℤ) : Finset ℤ :=
-  B.image (fun b => d * b)
-
-/-- **The first $k$ odd positive integers.** For a natural number $k$, this is the set of integers
-$\{1, 3, \dots, 2k - 1\} = \{2i + 1 : 0 \le i < k\}$; it is empty when $k = 0$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, odd-progression
-notation. -/
-public def oddProgression (k : ℕ) : Finset ℤ :=
-  (Finset.range k).image (fun i : ℕ => 2 * (i : ℤ) + 1)
 
 /-- **Values of a finite integer sequence after its first term.** For a sequence
 $a_0, \dots, a_{k-1}$ of integers, this is the set $\{a_i : 1 \le i < k\}$. When the sequence is
@@ -250,23 +233,6 @@ public theorem_wanted card_restrictedSignedSumset_four_ge
     ((restrictedSignedSumset 4 A).card : ℤ) ≥ 8 * (k : ℤ) - 15 ∧
     (((restrictedSignedSumset 4 A).card : ℤ) = 8 * (k : ℤ) - 15 ↔
       ∃ m ∈ A, (∀ a ∈ A, m ≤ a) ∧ A = scaleFinset m (oddProgression k))
-
-/-- **Restricted signed fourfold sumsets of five positive integers.** Let $A$ be a set of five
-positive integers and let $4^{\wedge}_{\pm} A$ be the restricted signed sumset of $A$. For an
-integer $m$ and a set $B$ of integers write $m \cdot B = \{mb : b \in B\}$. Then
-$|4^{\wedge}_{\pm} A| \ge 25$, and $|4^{\wedge}_{\pm} A| = 25$ if and only if
-$A = m \cdot \{1, 3, 5, 7, 9\}$ for $m = \min A$.
-
-The source states the equality case only in the direction that equality forces this form; the
-converse is included here.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 10. -/
-public theorem_wanted card_restrictedSignedSumset_four_five_ge
-    (A : Finset ℤ) (hcard : A.card = 5) (hpos : ∀ a ∈ A, 0 < a) :
-    ((restrictedSignedSumset 4 A).card : ℤ) ≥ 25 ∧
-    (((restrictedSignedSumset 4 A).card : ℤ) = 25 ↔
-      ∃ m ∈ A, (∀ a ∈ A, m ≤ a) ∧ A = scaleFinset m (oddProgression 5))
 
 /-- **Restricted signed 4-fold sumsets when exactly one gap differs from twice the minimum.**
 Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \dots, a_5\}$,
