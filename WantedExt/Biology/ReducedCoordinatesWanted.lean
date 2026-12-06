@@ -19,8 +19,9 @@ namespace WantedExt.Biology.ReducedCoordinatesWanted
 
 open Matrix MeasureTheory
 
-/-- The columns of `B` are a basis of the stoichiometric subspace of `N`, and the rows
-of `L` are a basis of its left kernel. -/
+/-- `(B, L)` is a conserved-pool presentation of the real matrix `N` (finite index types `M`,
+`R`): the columns of `B` form a basis of the stoichiometric subspace `im N`, and the rows of
+`L` form a basis of the left kernel of `N`. -/
 def IsConservedPoolPresentation {M R : Type*} [Fintype M] [Fintype R]
     {q p : ℕ} (N : Matrix M R ℝ) (B : Matrix M (Fin q) ℝ)
     (L : Matrix (Fin p) M ℝ) : Prop :=
@@ -42,7 +43,10 @@ map with no pools when `p = 0`.
 
 The dynamic clause is stated on every closed interval `[a, b]`, with `a ≤ b` and the ODE
 holding almost everywhere with respect to Lebesgue measure. Concentrations range over
-all of `ℝ^M`; no positivity or nonempty-index assumption is imposed.
+all of `ℝ^M`; no positivity or nonempty-index assumption is imposed. Smallbone et al. build
+the link matrix from the linearly independent rows of `N ε'` and report Reder's stoichiometric
+version `N = L' N_r'`, with `N_r'` the linearly independent rows of `N`; here `B` is any basis
+of `im N` and `L` any basis of the left kernel.
 
 Source: K. Smallbone, E. Simeonidis, N. Swainston and P. Mendes,
 "Towards a genome-scale kinetic model of cellular metabolism", BMC Systems Biology 4
