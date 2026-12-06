@@ -24,7 +24,8 @@ open Domains.Biology.Ecology.MultiResourceChemostat
 /-- With `d = 1`, `η = 1`, `g = 2`, the state `(1, 1)` is an equilibrium. -/
 example : vectorField (E := Unit) (n := 1) (r := 1) (fun _ => 1) (fun _ _ => 1) (fun _ => 2)
     (fun _ => ()) (fun _ => 1, fun _ => 1) = 0 := by
-  ext i <;> simp [vectorField] <;> norm_num
+  ext i <;> simp [vectorField]
+  norm_num
 
 /-- The equilibrium resource for `u = 1` is `2 / (1 + 1) = 1`. -/
 example : equilibriumResources (E := Unit) (n := 1) (r := 1) (fun _ _ => 1) (fun _ => 2)
