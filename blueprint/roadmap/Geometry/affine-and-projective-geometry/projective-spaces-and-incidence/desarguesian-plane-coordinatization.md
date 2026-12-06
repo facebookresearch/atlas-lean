@@ -4,8 +4,6 @@ Every Desarguesian synthetic projective plane is isomorphic to the projective pl
 
 Let $\Pi = (\mathcal{P}, \mathcal{L}, I)$ be a Desarguesian synthetic projective plane. Then there exists a division ring $D$ such that $\Pi$ is isomorphic as an incidence structure to $\mathbb{P}(D^3)$. Moreover, if $\mathbb{P}(D_1^3) \cong \mathbb{P}(D_2^3)$ for two division rings $D_1, D_2$, then $D_1$ and $D_2$ are isomorphic as rings.
 
-More generally, every Veblen–Young projective space of projective dimension at least $3$ is isomorphic to $\mathbb{P}(V)$ for a left vector space $V$ over a division ring $D$.
-
 ## Depends on
 
 - [Projective space of a vector space over a division ring](projective-space-of-a-vector-space.md)

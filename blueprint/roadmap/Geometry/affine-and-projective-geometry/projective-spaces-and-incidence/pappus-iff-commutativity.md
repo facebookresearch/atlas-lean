@@ -1,9 +1,8 @@
-# Pappus's theorem characterizes commutativity and implies Desargues's theorem
+# Pappus's theorem characterizes commutativity
 
-A Desarguesian projective plane $\mathbb{P}(D^3)$ satisfies Pappus's hexagon theorem if and only if its coordinate division ring $D$ is commutative. Moreover, by Hessenberg's theorem, every synthetic projective plane satisfying Pappus's theorem automatically satisfies Desargues's theorem.
+A Desarguesian projective plane $\mathbb{P}(D^3)$ satisfies Pappus's hexagon theorem if and only if its coordinate division ring $D$ is commutative.
 
-1. Let $D$ be a division ring. The projective plane $\mathbb{P}(D^3)$ is Pappian if and only if $ab = ba$ for all $a, b \in D$ (so $D$ is a commutative field).
-2. (**Hessenberg's theorem.**) Every Pappian synthetic projective plane $\Pi$ is Desarguesian, and hence isomorphic to $\mathbb{P}(K^3)$ for a commutative field $K$.
+Let $D$ be a division ring. The projective plane $\mathbb{P}(D^3)$ is Pappian if and only if $ab = ba$ for all $a, b \in D$ (so $D$ is a commutative field).
 
 ## Depends on
 

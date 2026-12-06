@@ -8,15 +8,15 @@ Let $\mathcal{P}$ be a set of points and $\mathcal{L}$ a collection of subsets o
 2. (**Veblen–Young / Pasch axiom.**) If $A, B, C, D \in \mathcal{P}$ are four pairwise distinct points such that lines $AB$ and $CD$ intersect in a point, then lines $AC$ and $BD$ also intersect in a point.
 3. Every line $\ell \in \mathcal{L}$ contains at least three distinct points.
 
-A subset $S \subseteq \mathcal{P}$ is a **projective subspace** if for all distinct $P, Q \in S$ the line $PQ$ is contained in $S$. The projective subspaces form a modular, atomistic algebraic lattice under inclusion; the **projective dimension** $\dim(S)$ is one less than the cardinality of a minimal generating (independent) subset of $S$ (with $\dim(\varnothing) = -1$ and $\dim(\{P\}) = 0$). A projective space of projective dimension $2$ is precisely a synthetic projective plane.
+A subset $S \subseteq \mathcal{P}$ is a **projective subspace** if for all distinct $P, Q \in S$ the line $PQ$ is contained in $S$. The **projective dimension** $\dim(S)$ is one less than the cardinality of a minimal generating subset of $S$ (with $\dim(\varnothing) = -1$ and $\dim(\{P\}) = 0$).
 
 ## Depends on
 
-- [Synthetic projective plane](synthetic-projective-plane.md)
+None.
 
 ## Proof depends on
 
-- [Synthetic projective plane](synthetic-projective-plane.md)
+None.
 
 ## Sources
 

@@ -11,12 +11,10 @@ The nondegeneracy of $B$ defines a bijection (the **polarity** of $C$) sending e
 ## Depends on
 
 - [Projective space of a vector space over a division ring](../projective-spaces-and-incidence/projective-space-of-a-vector-space.md)
-- [Principle of projective duality](../projective-spaces-and-incidence/principle-of-projective-duality.md)
 
 ## Proof depends on
 
 - [Projective space of a vector space over a division ring](../projective-spaces-and-incidence/projective-space-of-a-vector-space.md)
-- [Principle of projective duality](../projective-spaces-and-incidence/principle-of-projective-duality.md)
 
 ## Sources
 
