@@ -241,6 +241,8 @@ private lemma boundary_component : i12 ≫ total.d 3 2 = i02 - i11 := by
   have h2 : ComplexShape.ε₂ (.down ℕ) (.down ℕ) (.down ℕ) (1, 2) = (-1 : ℤˣ) := rfl
   simp only [h1, h2, chain_d, simplicial_d, Category.id_comp, one_smul,
     Units.neg_smul, sub_eq_add_neg]
+  change (𝟙 V ≫ i02) + ((-𝟙 V) ≫ i11) = i02 + (-i11)
+  rw [Category.id_comp, Preadditive.neg_comp, Category.id_comp]
 
 private def first : total.X 2 ⟶ V :=
   bicomplex.totalDesc (fun q _ _ => if h : q = 0 then eqToHom (by subst q; rfl) else 0)
@@ -335,24 +337,11 @@ private lemma normalization_inclusion : E.hom.f 0 ≫ j =
       (inclusionOfMooreComplexMap (Native ⋙ F)).f 0 =
         F.map ((inclusionOfMooreComplexMap Native).f 0) ≫ 𝟙 _ at h
     exact h.trans (Category.comp_id _)
-  calc
-    E.hom.f 0 ≫ j =
-        ((((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
-          ((normalizedMooreComplex C).map t).f 0) ≫ j := by
-      exact congrArg (fun q => q ≫ j)
-        (Category.id_comp
-          ((((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
-            ((normalizedMooreComplex C).map t).f 0))
-    _ = (((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
-        (((normalizedMooreComplex C).map t).f 0 ≫ j) := Category.assoc _ _ _
-    _ = (((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
-        ((inclusionOfMooreComplexMap (Native ⋙ F)).f 0 ≫ t.app (op ⦋0⦌)) :=
-      congrArg (fun q => (((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫ q) hn
-    _ = ((((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
-        (inclusionOfMooreComplexMap (Native ⋙ F)).f 0) ≫ t.app (op ⦋0⦌) :=
-      (Category.assoc _ _ _).symm
-    _ = F.map ((inclusionOfMooreComplexMap Native).f 0) ≫ t.app (op ⦋0⦌) :=
-      congrArg (fun q => q ≫ t.app (op ⦋0⦌)) hm
+  change (𝟙 (G.X 0) ≫
+      ((((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
+        ((normalizedMooreComplex C).map t).f 0)) ≫ j =
+    F.map ((inclusionOfMooreComplexMap Native).f 0) ≫ t.app (op ⦋0⦌)
+  rw [Category.id_comp, Category.assoc, hn, ← Category.assoc, hm]
 
 private lemma normalization_value : j.hom ((E.hom.f 0).hom groundPoint) = targetPoint := by
   have hp : F.map p ≫ F.map ((inclusionOfMooreComplexMap Native).f 0) = 𝟙 _ := by
