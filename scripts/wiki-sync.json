@@ -143294,6 +143294,7 @@
 "PMF.toOuterMeasure_uniformFintype_apply": "32b215c00ad9793f",
 "PMF.toOuterMeasure_uniformFintype_embedding_eq_descFactorial": "9f7c034fa0ef398a",
 "PMF.toOuterMeasure_uniformFintype_embedding_le_pow": "866eb4122e3a78fc",
+"PMF.toOuterMeasure_uniformFintype_equiv_extremes": "eb230a3c728ac62f",
 "PMF.toReal_bind_apply_of_fintype": "1c2a576afdfe564c",
 "PMF.toReal_map_apply_of_fintype": "d9facc546e631a3b",
 "PMF.toReal_map_fst_apply": "2783aaeabf0b71c1",
