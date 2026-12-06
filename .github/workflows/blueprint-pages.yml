@@ -988,14 +988,17 @@ jobs:
           v2-dependencies.jsonl.gz build/lean-dependencies.json
           --registry build/mathlib-registry.json --names build/mathlib-names.txt
 
-      # One Lean process over the modules of the dump above, so it needs no
-      # more memory than that dump; the timeout, well above its few minutes,
-      # keeps a hang from holding this job until its own timeout.
+      # Two workers share the full imported .olean pages; each keeps its own
+      # metadata state. Balance whole modules by counts in the completed dump
+      # above, keeping structures and parent projections together. Both workers
+      # still import every module, and the merged counts must match that dump.
+      # Keep concurrency at two on this 16 GB runner with its existing swap;
+      # the step's timeout and all declaration/signature coverage stay unchanged.
       - name: Dump the v2 declarations with their Mathlib uses
         timeout-minutes: 30
         run: >-
-          python scripts/extract_mathlib_graph.py dump --jobs 1 --shards 1
-          --modules v2-modules.txt
+          python scripts/extract_mathlib_graph.py dump --jobs 2 --shards 2
+          --module-weights v2-dependencies.jsonl.gz --modules v2-modules.txt
           --keep Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt
           mathlib-graph/v2-mathlib-dump.jsonl.gz
 

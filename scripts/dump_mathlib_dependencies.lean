@@ -18,11 +18,13 @@ its value use. The uses follow `scripts/dump_v2_dependencies.lean`: an inductive
 so its constructors' types stand in for one. One JSON object per line;
 `scripts/extract_mathlib_graph.py` runs the shards and collapses the rows onto graph nodes.
 
-    lake env lean --run scripts/dump_mathlib_dependencies.lean MODULE_LIST KEEP SHARD SHARDS > OUT.jsonl
+    lake env lean --run scripts/dump_mathlib_dependencies.lean MODULE_LIST KEEP SHARD SHARDS [ASSIGNED_MODULES] > OUT.jsonl
 
 * `MODULE_LIST` names one module per line. Every listed module is imported (with its private
   part), and the constants of the listed modules whose line index is `SHARD` modulo `SHARDS` get
-  a row.
+  a row. With `ASSIGNED_MODULES`, those modules get the rows instead; the complete
+  `MODULE_LIST` is still imported in the same order. The driver checks a disjoint,
+  exhaustive whole-module partition and compares all output counts with its input.
 * `KEEP` is a comma-separated list of module roots: a used constant is recorded when the module
   declaring it starts with one of them (`Mathlib` for the Mathlib graph,
   `Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt` for ATLAS's bridge edges).
@@ -71,14 +73,26 @@ def dedupSorted (ns : Array Name) : Array Name :=
   ((unique.map fun n => (n, n.toString)).qsort (·.2 < ·.2)).map (·.1)
 
 def main (args : List String) : IO UInt32 := do
-  let [listFile, keepArg, shardArg, shardsArg] := args
-    | IO.eprintln "usage: dump_mathlib_dependencies.lean MODULE_LIST KEEP SHARD SHARDS"; return 2
+  let some (listFile, keepArg, shardArg, shardsArg, assignmentFile) := (match args with
+    | [listFile, keepArg, shardArg, shardsArg] =>
+      some (listFile, keepArg, shardArg, shardsArg, none)
+    | [listFile, keepArg, shardArg, shardsArg, assignmentFile] =>
+      some (listFile, keepArg, shardArg, shardsArg, some assignmentFile)
+    | _ => none)
+    | IO.eprintln "usage: dump_mathlib_dependencies.lean MODULE_LIST KEEP SHARD SHARDS [ASSIGNED_MODULES]"; return 2
   let (some shard, some shards) := (shardArg.toNat?, shardsArg.toNat?)
     | IO.eprintln "SHARD and SHARDS must be natural numbers"; return 2
+  if shards == 0 || shard ≥ shards then
+    IO.eprintln "SHARD must be less than positive SHARDS"; return 2
   let modules := ((← IO.FS.lines listFile).filter (· ≠ "")).map String.toName
   let keepRoots : NameSet := ((keepArg.splitOn ",").filter (· ≠ "")).foldl (·.insert ·.toName) {}
-  let mine : NameSet := (modules.zipIdx.filter fun (_, i) => i % shards == shard).foldl
-    (fun s (m, _) => s.insert m) {}
+  let assigned ← match assignmentFile with
+    | none => pure ((modules.zipIdx.filter fun (_, i) => i % shards == shard).map (·.1))
+    | some file => pure (((← IO.FS.lines file).filter (· ≠ "")).map String.toName)
+  let allModules : NameSet := modules.foldl (·.insert ·) {}
+  unless assigned.all allModules.contains do
+    IO.eprintln "ASSIGNED_MODULES contains a module outside MODULE_LIST"; return 2
+  let mine : NameSet := assigned.foldl (·.insert ·) {}
   initSearchPath (← findSysroot)
   let importStarted ← IO.monoMsNow
   IO.eprintln s!"[mathlib-dump {shard}/{shards}] importing {modules.size} modules"
