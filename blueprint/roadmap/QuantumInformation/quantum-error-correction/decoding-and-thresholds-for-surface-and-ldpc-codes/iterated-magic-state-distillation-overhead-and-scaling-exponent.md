@@ -2,7 +2,7 @@
 
 Concatenating $r$ rounds of an $n$-to-$k$ distillation protocol with $\varepsilon_{\mathrm{out}} \le C \varepsilon^d$ ($d \ge 2$) suppresses input error $\varepsilon_0 \le \varepsilon_{\mathrm{th}}$ below $\varepsilon > 0$ using $O(\log^\gamma(1/\varepsilon))$ raw states per output, with $\gamma = \log_d(n/k)$ ($\log_3 15 \approx 2.465$ for $15$-to-$1$).
 
-Let a single-round magic-state distillation subroutine take $n$ independent noisy magic states of error rate $\varepsilon_0 \in (0, 1)$, succeed with probability $p_{\mathrm{acc}}(\varepsilon_0) \ge p_{\min} > 0$ (approaching $1$ as $\varepsilon_0 \to 0$), and on acceptance output $k \ge 1$ magic states ($n > k$) each having error rate $\varepsilon_1 \le C \varepsilon_0^d$ for integer order $d \ge 2$ and constant $C > 0$. Define the threshold $\varepsilon_{\mathrm{th}} = \frac{1}{2} C^{-1/(d-1)}$.
+Let a single-round magic-state distillation subroutine take $n$ independent noisy magic states of error rate $\varepsilon_0 \in (0, 1)$, succeed with probability $p_{\mathrm{acc}}(\varepsilon_0) \ge p_{\min} > 0$ with $1 - p_{\mathrm{acc}}(\varepsilon_0) = O(\varepsilon_0)$, and on acceptance output $k \ge 1$ magic states ($n > k$) each having error rate $\varepsilon_1 \le C \varepsilon_0^d$ for integer order $d \ge 2$ and constant $C > 0$. Define the threshold $\varepsilon_{\mathrm{th}} = \frac{1}{2} C^{-1/(d-1)}$.
 
 (Bravyi–Kitaev 2005, Section IV; Bravyi–Haah 2012, Section II) Suppose the initial raw error satisfies $0 < \varepsilon_0 \le \varepsilon_{\mathrm{th}}$, and let $\varepsilon \in (0, \varepsilon_0)$ be a target final error rate.
 

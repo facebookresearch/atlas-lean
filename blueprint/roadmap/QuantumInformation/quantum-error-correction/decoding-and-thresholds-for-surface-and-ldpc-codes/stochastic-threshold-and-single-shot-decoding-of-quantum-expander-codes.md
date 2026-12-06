@@ -2,9 +2,9 @@
 
 Under local stochastic Pauli noise below a positive constant threshold $p_0 > 0$, small-set-flip decodes constant-rate quantum expander codes with logical failure probability decaying exponentially in $\sqrt{n}$—far above the adversarial weight bound—and remains robust to noisy syndrome measurements, achieving single-shot error correction.
 
-Let $\{\mathcal{C}_n\}$ be a family of quantum expander codes built from $(d_V, d_C)$-regular two-sided $(\gamma, \delta)$-expander factor graphs with $\delta < 1/6$, blocklength $n$, constant rate $k/n = \Omega(1)$, and distance $d = \Theta(\sqrt{n})$.
+Let $\{\mathcal{C}_n\}$ be a family of quantum expander codes built from $(d_V, d_C)$-regular two-sided $(\gamma, \delta)$-expander factor graphs with $\delta < 1/8$, blocklength $n$, constant rate $k/n = \Omega(1)$, and distance $d = \Theta(\sqrt{n})$.
 
-**(1)** (Stochastic decoding threshold, Fawzi–Grospellier–Leverrier 2018, Theorem 1) There exists a constant threshold $p_0 > 0$ (depending only on $\gamma, \delta, d_V, d_C$) such that under any local stochastic Pauli noise model with parameter $p < p_0$ (meaning $\Pr[S \subseteq E] \le p^{|S|}$ for every qubit subset $S$), small-set-flip decoding fails with probability at most
+**(1)** (Stochastic decoding threshold, Fawzi–Grospellier–Leverrier 2018, Theorems 8 and 12, with perfect syndromes) There exists a constant threshold $p_0 > 0$ (depending only on $\gamma, \delta, d_V, d_C$) such that under any local stochastic Pauli noise model with parameter $p < p_0$ (meaning $\Pr[S \subseteq E] \le p^{|S|}$ for every qubit subset $S$), small-set-flip decoding fails with probability at most
 
 $$
 P_{\mathrm{fail}} \le \exp\bigl(-\Omega(\sqrt{n})\bigr),
@@ -12,7 +12,7 @@ $$
 
 even though typical random errors have linear weight $\Theta(n) \gg d = \Theta(\sqrt{n})$.
 
-**(2)** (Single-shot robustness to syndrome noise, Theorem 2) If in addition the syndrome bits suffer local stochastic measurement error $D$ with parameter $q < q_0$, then a single round of small-set-flip decoding leaves a residual Pauli error $E_{\mathrm{res}}$ that is itself local-stochastically bounded (with high probability $|E_{\mathrm{res}}|_{\mathrm{red}} = O(|D|)$) without requiring $O(d)$ repeated rounds of syndrome extraction.
+**(2)** (Single-shot robustness to syndrome noise, Theorem 13) If $\delta < 1/16$ and the syndrome bits suffer local stochastic measurement error with parameter $p_{\mathrm{synd}}$ below a constant threshold, then one round of the small-set-flip decoder with parameter $\beta < \beta_1$ outputs a correction $\hat{E}$ such that $E \oplus \hat{E}$ is equivalent, up to stabilizers, to an error that is local stochastic with parameter $K p_{\mathrm{synd}}^{1/c_0}$ for constants $K, c_0$, without $O(d)$ repeated rounds of syndrome extraction.
 
 ## Proof sketch
 

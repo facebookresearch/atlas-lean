@@ -1,8 +1,8 @@
 # Odd-dimension discrete Wigner negativity and the mana magic monotone
 
-For odd prime-power dimension $d$, the discrete Wigner function $W_\rho(\mathbf{u}) = d^{-n}\operatorname{Tr}(A_{\mathbf{u}}\rho)$ is nonnegative on stabilizer states, and its logarithmic negativity—the mana $\mathcal{M}(\rho) = \ln\sum_{\mathbf{u}} |W_\rho(\mathbf{u})|$—is an additive stabilizer monotone vanishing on stabilizer mixtures.
+For odd dimension $d$, the discrete Wigner function $W_\rho(\mathbf{u}) = d^{-n}\operatorname{Tr}(A_{\mathbf{u}}\rho)$ is nonnegative on stabilizer states, and, for odd prime $d$, its logarithmic negativity, the mana $\mathcal{M}(\rho) = \ln\sum_{\mathbf{u}} |W_\rho(\mathbf{u})|$, is additive, vanishes on stabilizer mixtures and does not increase on average under stabilizer operations.
 
-Let $d \ge 3$ be an odd prime (or odd prime power) and let $n \ge 1$. For each phase-space point $\mathbf{u} = (\mathbf{q}, \mathbf{p}) \in \mathbb{Z}_d^{2n}$, let $T_{\mathbf{u}}$ be the discrete Heisenberg–Weyl displacement operator and let $A_{\mathbf{u}} = T_{\mathbf{u}} A_{\mathbf{0}} T_{\mathbf{u}}^\dagger$ ($A_{\mathbf{0}} = \frac{1}{d^n} \sum_{\mathbf{v}} T_{\mathbf{v}}$) be the phase-point operator. The *discrete Wigner function* of a density operator $\rho$ on $(\mathbb{C}^d)^{\otimes n}$ is
+Let $d \ge 3$ be odd (an odd prime in clause (2)) and let $n \ge 1$. For each phase-space point $\mathbf{u} = (\mathbf{q}, \mathbf{p}) \in \mathbb{Z}_d^{2n}$, let $T_{\mathbf{u}}$ be the discrete Heisenberg–Weyl displacement operator and let $A_{\mathbf{u}} = T_{\mathbf{u}} A_{\mathbf{0}} T_{\mathbf{u}}^\dagger$ ($A_{\mathbf{0}} = \frac{1}{d^n} \sum_{\mathbf{v}} T_{\mathbf{v}}$) be the phase-point operator. The *discrete Wigner function* of a density operator $\rho$ on $(\mathbb{C}^d)^{\otimes n}$ is
 
 $$
 W_\rho(\mathbf{u}) = \frac{1}{d^n} \operatorname{Tr}\bigl(A_{\mathbf{u}} \rho\bigr) \in \mathbb{R}, \qquad \sum_{\mathbf{u} \in \mathbb{Z}_d^{2n}} W_\rho(\mathbf{u}) = 1,
@@ -18,7 +18,7 @@ $$
 
 **(1) Discrete Hudson theorem and nonnegativity.** A pure state $|\psi\rangle \in (\mathbb{C}^d)^{\otimes n}$ has nonnegative discrete Wigner function ($W_{|\psi\rangle\langle\psi|}(\mathbf{u}) \ge 0$ for all $\mathbf{u}$) if and only if $|\psi\rangle$ is a stabilizer state (Gross 2006); consequently $\mathcal{M}(\rho) = 0$ for every mixture of stabilizer states.
 
-**(2) Additivity and monotonicity under stabilizer operations.** Mana is strictly additive on tensor products, $\mathcal{M}(\rho \otimes \sigma) = \mathcal{M}(\rho) + \mathcal{M}(\sigma)$, invariant under Clifford unitaries, and nonincreasing under stabilizer operations (Clifford gates, stabilizer ancillas, Pauli measurements, and partial trace). In particular, magic-state distillation of an output state $\tau$ from $m$ copies of $\rho$ via stabilizer operations requires $m \ge \mathcal{M}(\tau) / \mathcal{M}(\rho)$ whenever $\mathcal{M}(\rho) > 0$, and states with $\mathcal{M}(\rho) = 0$ cannot be distilled into magic states.
+**(2) Additivity and monotonicity under stabilizer operations.** For odd prime $d$, mana is strictly additive on tensor products, $\mathcal{M}(\rho \otimes \sigma) = \mathcal{M}(\rho) + \mathcal{M}(\sigma)$, invariant under Clifford unitaries, and does not increase on average under stabilizer operations: if a stabilizer protocol applied to $\rho$ yields the state $\sigma_i$ with probability $p_i$, then $\mathcal{M}(\rho) \ge \sum_i p_i \mathcal{M}(\sigma_i)$ (a post-selected outcome may have larger mana). In particular, a stabilizer protocol that outputs $m$ copies of a state $\sigma$ from copies of $\rho$ with $\mathcal{M}(\rho) > 0$ consumes on average $\mathbb{E}[n] \ge m\, \mathcal{M}(\sigma)/\mathcal{M}(\rho)$ copies of $\rho$ (Veitch et al. 2014, Theorem 5), and states with $\mathcal{M}(\rho) = 0$ cannot be distilled into states with positive mana.
 
 ## Proof sketch
 
