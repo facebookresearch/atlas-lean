@@ -14,12 +14,13 @@ public import Mathlib.RingTheory.IntegralClosure.IntegralRestrict
 /-!
 # The trace of a power of the maximal ideal of a DVR extension
 
-Let `A → B` be an extension of discrete valuation rings with ramification index `e`, whose
-extension of fraction fields is finite separable, and suppose that the different ideal of `B`
-over `A` is `𝔪_B ^ m`. This file proves that the trace sends `𝔪_B ^ n` into
-`𝔪_A ^ ⌊(m + n) / e⌋` for every natural number `n`, with the floor written as the natural-number
-division `(m + n) / e`, for the trace `Tr_{L/K}` of the fraction fields, for the integral trace
-`Algebra.intTrace A B`, and for `Algebra.trace A B` when `B` is free over `A`.
+Let `A → B` be an extension of discrete valuation rings with ramification index `e`, and suppose
+that the different ideal of `B` over `A` is `𝔪_B ^ m`. This file proves that the trace sends
+`𝔪_B ^ n` into `𝔪_A ^ ⌊(m + n) / e⌋` for every natural number `n`, with the floor written as the
+natural-number division `(m + n) / e`: for the trace `Tr_{L/K}` of the fraction fields, when
+`L/K` is finite separable and `B` is the integral closure of `A` in `L`; for the integral trace
+`Algebra.intTrace A B`, when `B` is finite and torsion-free over `A` with separable extension of
+fraction fields; and for `Algebra.trace A B`, when `B` is moreover free over `A`.
 
 It is the integral form of `IsDiscreteValuationRing.map_trace_maximalIdeal_zpow`
 (J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft,
@@ -99,9 +100,11 @@ different ideal of $B$ over $A$ is $\mathfrak{m}_B^m$. Then for every natural nu
 $x \in \mathfrak{m}_B^n$, the integral trace of $x$ lies in $\mathfrak{m}_A^r$, where
 $r = \lfloor (m + n)/e \rfloor$, written as the natural-number division `(m + n) / e`.
 
-This is the inclusion $\operatorname{Tr}(\mathfrak{m}_{n+1}^i) \subseteq \mathfrak{m}_n^j$,
-$j = \lfloor (i + d)/p \rfloor$, of Fontaine–Ouyang's proof of Corollary 1.99, for a layer of a
-totally ramified $\mathbb{Z}_p$-extension, where $e = p$. -/
+Specialising to a totally ramified layer with $e = p$ gives the inclusion used in the proof of
+Corollary 1.99 of Fontaine–Ouyang: for a layer $K_{n+1}/K_n$ of a totally ramified
+$\mathbb{Z}_p$-extension with different $\mathfrak{m}_{n+1}^d$,
+$\operatorname{Tr}(\mathfrak{m}_{n+1}^i) \subseteq \mathfrak{m}_n^j$ with
+$j = \lfloor (i + d)/p \rfloor$. -/
 theorem intTrace_mem_maximalIdeal_pow (m : ℕ)
     (hm : differentIdeal A B = maximalIdeal B ^ m) {n : ℕ} {x : B}
     (hx : x ∈ maximalIdeal B ^ n) :
