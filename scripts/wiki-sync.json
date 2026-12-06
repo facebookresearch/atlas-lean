@@ -134374,6 +134374,7 @@
 "MetaMathlibExt.maximumNim_not_dvd_mul_sub_of_lt": "948776e6a4b6d6ed",
 "MetaMathlibExt.maximumNim_not_dvd_mul_sub_of_ne": "d98af33ab5dd6a85",
 "MetaMathlibExt.maximumNim_sub_div_sub_one_eq": "28f4f16192cc543d",
+"MetaMathlibExt.may_majority_iff": "461e3b6ca3973fc7",
 "MetaMathlibExt.maynard_tao_admissible_tuples": "6f073cf6ad3ce72b",
 "MetaMathlibExt.mazur_torsion_ncard_le": "9611a59d88510430",
 "MetaMathlibExt.mckay_irr_equicardinal": "718cf33a0dc9f448",
