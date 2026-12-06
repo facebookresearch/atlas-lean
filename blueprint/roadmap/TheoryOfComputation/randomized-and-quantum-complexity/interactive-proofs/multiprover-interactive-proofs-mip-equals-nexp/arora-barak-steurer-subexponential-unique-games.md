@@ -7,7 +7,7 @@ There is an absolute constant $\alpha > 0$ such that a $(1 - \varepsilon)$-satis
 1. *Unique Games* (Theorem 1.1): there is an absolute constant $\alpha > 0$ and an algorithm running in time $\exp(k\, n^{\varepsilon^{\alpha}})$ that, given $\varepsilon > 0$ and an $n$-variable Unique Games instance with alphabet size $k$ in which a $1 - \varepsilon$ fraction of the constraints can be satisfied, outputs an assignment satisfying at least a $1 - \varepsilon^{\alpha}$ fraction of the constraints. In particular it satisfies at least half of them whenever $\varepsilon^{\alpha} \le 1/2$.
 2. *Small-Set Expansion* (Theorem 2.1): for every $\beta \in (0, 1)$, $\varepsilon > 0$ and $\delta > 0$ there is an algorithm running in time $\exp\bigl(n^{O(\varepsilon^{1 - \beta})}\bigr)\, \mathrm{poly}(n)$ that, given a regular $n$-vertex graph $G$ containing a set $S$ of at most $\delta n$ vertices with edge expansion $\Phi(S) \le \varepsilon$, finds a set $S'$ of at most $\delta n$ vertices with $\Phi(S') \le O(\varepsilon^{\beta/3})$.
 
-Consequently, if 3-SAT on $N$ variables requires time $2^{\Omega(N)}$, a reduction from 3-SAT to $(1 - \varepsilon)$-satisfiable Unique Games instances (with the soundness needed for the Unique Games Conjecture) of size $N^{c(\varepsilon)}$ must have $c(\varepsilon)$ growing without bound as $\varepsilon \to 0$, at least of order $\varepsilon^{-\alpha}$; for each fixed $\varepsilon$ the reduction may still be polynomial.
+Consequently (Section 1 of the author version), if 3-SAT has fully exponential complexity, a reduction from 3-SAT to Unique Games with completeness parameter $1 - \varepsilon$ would have to run in time $n^{1/\varepsilon^{0.01}}$.
 
 ## Expansion
 
@@ -16,7 +16,7 @@ Decompose the Arora–Barak–Steurer algorithm into four modular components:
 1. *Threshold-rank graph decomposition*: prove that any $n$-vertex regular graph can be partitioned by removing at most an $\varepsilon$-fraction of edges into components each having $(1 - \eta)$-threshold rank at most $n^{O(\varepsilon / \eta)}$.
 2. *Subspace enumeration for low threshold-rank Unique Games*: given a Unique Games instance whose label-extended graph has $(1 - \eta)$-threshold rank $r$, solve the instance by enumerating over an $\varepsilon$-net of the $r$-dimensional top eigenspace in time $\exp(O(r))$.
 3. *Cheeger-type bound for high-rank graphs*: prove that graphs with many eigenvalues near $1$ contain a small sparse cut (via random-walk return probabilities and local spectral sweep), driving the iterative decomposition of step 1.
-4. *ETH blow-up corollary*: deduce that under ETH, no reduction from 3-SAT whose size exponent is bounded independently of $\varepsilon$ can produce $(1 - \varepsilon)$-satisfiable Unique Games instances with the required soundness for arbitrarily small $\varepsilon$.
+4. *Reduction running-time corollary*: deduce that if 3-SAT has fully exponential complexity, a reduction from 3-SAT to Unique Games with completeness $1 - \varepsilon$ must run in time $n^{1/\varepsilon^{0.01}}$.
 
 ## Depends on
 
