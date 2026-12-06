@@ -22,23 +22,31 @@ open scoped NNReal ENNReal
 
 namespace WantedExt.Biology.TwoBoundaryWienerDiffusionWanted
 
-/-- Free evidence at nonnegative time, with constant drift and diffusion coefficient. -/
+/-- The free evidence `X_t = z + v t + s W_t` at time `t ≥ 0`, with start `z`, constant drift
+`v`, diffusion coefficient `s` and driver `W`. -/
 noncomputable def freeEvidence {Ω : Type*} (v z s : ℝ) (W : ℝ → Ω → ℝ) :
     ℝ≥0 → Ω → ℝ :=
   fun t ω => z + v * (t : ℝ) + s * W t ω
 
-/-- First exit from the open interval, including time zero; `⊤` means no exit. -/
+/-- The decision time: the first time `t ≥ 0`, time zero included, at which the free evidence
+lies outside the open interval `(0, a)`, and `⊤` if there is no such time. -/
 noncomputable def decisionTime {Ω : Type*} (v a z s : ℝ) (W : ℝ → Ω → ℝ) :
     Ω → ℝ≥0∞ :=
   hittingAfter (freeEvidence v z s W) (Set.Ioo 0 a)ᶜ 0
 
-/-- Evidence stopped at the decision time, so an attained boundary is absorbing. -/
+/-- The free evidence stopped at the decision time, so an attained boundary is absorbing. -/
 noncomputable def absorbedEvidence {Ω : Type*} (v a z s : ℝ) (W : ℝ → Ω → ℝ) :
     ℝ≥0 → Ω → ℝ :=
   stoppedProcess (freeEvidence v z s W) (decisionTime v a z s W)
 
-/-- Specification of the random pair `(C,T)`: `Sum.inl true` is upper, `Sum.inl false` is lower,
-and `Sum.inr ()` denotes an undefined choice at infinite time. Path assertions are almost sure. -/
+/-- Specification of the random pair `D = (C, T)` of boundary choice and decision time, with
+`Sum.inl true` for the upper boundary, `Sum.inl false` for the lower one and `Sum.inr ()` for an
+undefined choice. `D` is almost everywhere measurable, and `T` is the decision time at every
+outcome. Almost surely: `X_0 = z`; the choice is undefined exactly when `T = ⊤`; at a finite `T`
+the choice is upper if and only if `X_T = a` and lower if and only if `X_T = 0`; from time `T`
+on, the stopped evidence stays at the chosen boundary; and `D = (lower, 0)` if `z = 0` and
+`D = (upper, 0)` if `z = a`. For all `t, h ≥ 0`, `X_{t + h} - X_t` is Gaussian with mean `v h`
+and variance `s² h`. -/
 structure IsDecisionProcess {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (v a z s : ℝ) (W : ℝ → Ω → ℝ) (D : Ω → (Bool ⊕ Unit) × ℝ≥0∞) : Prop where
   measurable : AEMeasurable D P
