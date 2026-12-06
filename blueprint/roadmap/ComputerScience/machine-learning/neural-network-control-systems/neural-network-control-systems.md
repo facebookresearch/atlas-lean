@@ -6,17 +6,13 @@ A neural-network control system iterates a feedback loop in discrete time: a ReL
 
 **Definition (Schilling and Zimmermann).** A *neural-network control system* (NNCS) is a pair $(f, N)$ of a plant $f : \mathbb{R}^{n + p} \to \mathbb{R}^n$ and a DNN $N : \mathbb{R}^n \to \mathbb{R}^p$. From a state $\vec{x}_0 \in \mathbb{R}^n$ it produces $\vec{u}_k = N(\vec{x}_{k-1})$ and $\vec{x}_k = f(\vec{x}_{k-1}, \vec{u}_k)$ for $k \ge 1$; write $\Phi(\vec{x}) = f(\vec{x}, N(\vec{x}))$ for one iteration. A polyhedron is a finite intersection of half-spaces $\{\vec{x} : \langle a, \vec{x} \rangle \le b\}$ with $a \in \mathbb{Q}^n$, $b \in \mathbb{Q}$. The *reachability problem for NNCS* asks, given $N$, $f$, a polyhedron $X_0$ of initial states and a polyhedron $T$ of target states, whether there are $\vec{x}_0 \in X_0$ and $k \in \mathbb{N}$ with $\Phi^k(\vec{x}_0) \in T$. Here $k = 0$ is allowed, so an instance with $X_0 \cap T \ne \emptyset$ is a yes-instance. The source's problem allows any plant; as an input to an algorithm the plant must be given finitely, and the undecidability results use the plant $f(\vec{x}, \vec{u}) = \vec{u}$. The network is given by its rational weights and biases and its activations, and each polyhedron by finitely many rational constraints.
 
-## Depends on
-
-- [Feedforward network](../supervised-learning/backpropagation/net.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Time is discrete and only the plant's output after each iteration matters; the plant is left abstract as a function, and the undecidability result already holds when the plant simply returns the control input, $f(\vec{x}, \vec{u}) = \vec{u}$.
+
+Statement prerequisites:
+
+- [Feedforward network](../supervised-learning/backpropagation/net.md)
 
 ## Sources
 
