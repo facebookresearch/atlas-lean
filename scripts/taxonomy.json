@@ -22796,6 +22796,7 @@
   "WantedExt/Biology/Epidemiology/ThresholdDelayEpidemicWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/CriticalBirthDeathSampleWanted": {"to": "Biology/coalescent-theory", "title": "Kingman's coalescent and Watterson's estimator"},
   "WantedExt/Biology/EqualDiffusionStabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
+  "WantedExt/Biology/FitnessScorePruningWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Branch-and-bound global alignment"},
   "WantedExt/Biology/FuzzyKnnSpikeGraphWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/GammaGompertzMakehamWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},

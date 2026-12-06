@@ -13,13 +13,13 @@ Then, for a node with interval $[T_{\max}, T_{\min}]$:
 
 Expanding nodes best-first by $T_{\max}$ and pruning a branch when (a) another node with the same $(P_1, P_2)$ has a strictly larger present score, or (b) its $T_{\max}$ does not exceed the best complete alignment score found so far, never discards every optimal alignment, so the search returns an optimal alignment (one with the Needleman–Wunsch optimum score).
 
-## Depends on
-
-- [The table computes the optimal global alignment score](../pairwise-sequence-alignment/nw-tab-eq-nw-score.md)
-
 ## Expansion
 
 Any completion of a node aligns some $a \le x$ residue pairs, each scoring at most $M$, and places $x_1 + x_2 - 2a = 2x + y - 2a$ gaps, so its future score is at most $aM + (2x+y-2a)G = F_{\max} - (x-a)(M-2G) \le F_{\max}$; thus $T_{\max}$ is an upper bound on every completion's score (an admissible bound in the sense of best-first search). This step and item 4 use $M \ge 2G$, which follows from $M > 0 > G$ (the source assumes $M > 0$, $M_s < 0$, $G < 0$); without it they fail, e.g. for $M = -3$, $M_s = -4$, $G = -1$ and $S_1 = S_2 = \mathtt A$ the two-gap alignment scores $-2 > T_{\max} = -3$. The child formulas follow by updating $\mathrm{PrS}$ by $M$, $M_s$ or $G$ and recomputing $x$ and $y$. Rule (a) is the dynamic-programming principle that only the best prefix alignment ending at a cell matters; rule (b) discards nodes whose upper bound cannot beat a known solution. The method is exact; its speed-up over the quadratic table comes from pruning when the sequences are similar.
+
+Statement prerequisites:
+
+- [The table computes the optimal global alignment score](../pairwise-sequence-alignment/nw-tab-eq-nw-score.md)
 
 ## Sources
 
