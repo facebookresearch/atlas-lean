@@ -6,7 +6,9 @@ Let $N$ be composite with a prime factor $p$, and iterate $x_{i+1} = f(x_i) \bmo
 
 Floyd's lemma: the sequences $x_i$ and $x_{2i}$ meet modulo $p$ at the least $i \ge \mu$ divisible by $\lambda$, which is at most $\mu + \lambda$. At that point $p$ divides the gcd; it is a proper factor unless the sequence also cycles modulo $N/p$ simultaneously.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Factoring experiment](../../hardness-assumptions/factor-game.md)
 
