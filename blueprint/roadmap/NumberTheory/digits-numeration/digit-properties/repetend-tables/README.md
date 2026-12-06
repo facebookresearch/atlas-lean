@@ -18,6 +18,7 @@
 - [The last column pairs a base with its inverse](repetend-last-column-inv-eq.md)
 - [Class B matched columns of repetend tables](repetend-columns-match-iff-triple-sum-eq.md)
 - [Differences of repetend digits](repetend-digit-sub-eq.md)
+- [Quadratic identity for an element of order six modulo a prime power](sub-sq-eq-one-of-order-of-eq-six.md)
 - [The $p$-adic valuation of $B^2 - B + 1$ for a base of order $6p^j$](padic-val-nat-sq-sub-add-one-of-order-of.md)
 - [A power of $B$ equal to $B - 1$ modulo $p^i$](pow-mod-eq-sub-one-of-order-of-eq.md)
 - [Powers of a base of order $6p^j$ modulo $p^j$ depend only on the exponent modulo $6$](pow-mod-eq-pow-of-mod-eq-six.md)

@@ -141,6 +141,37 @@ private lemma aronsonHist_Q_iff (n₀ : ℕ) (β : ℕ → ℕ) (i : ℕ) :
     have h := aronsonHist_get n₀ β (i + 1) j (by omega)
     exact ⟨j, hj, by rw [h, heq]⟩
 
+/-- For every `i`, the set of candidates that `aronsonChoose` applies `sInf` to for the history
+`aronsonHist n₀ β (i + 1)` equals the set of `m > aronsonSeq n₀ β i` such that
+`n₀ + i + 1 ∈ {aronsonSeq n₀ β 0, …, aronsonSeq n₀ β i, m}` holds exactly when `m ∈ Set.range β`. -/
+private lemma aronsonHist_succ_set_eq (n₀ : ℕ) (β : ℕ → ℕ) (i : ℕ) :
+    {m : ℕ | (aronsonHist n₀ β (i + 1)).getLastD n₀ < m ∧
+      ((((∃ j, j ≤ (aronsonHist n₀ β (i + 1)).length - 1 ∧
+        (aronsonHist n₀ β (i + 1))[j]? = some (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ∨
+        m = (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ↔ m ∈ Set.range β))} =
+      {m | aronsonSeq n₀ β i < m ∧
+        ((((∃ j, j ≤ i ∧ aronsonSeq n₀ β j = n₀ + i + 1) ∨ m = n₀ + i + 1) ↔
+          m ∈ Set.range β))} := by
+  have hlen_sub : (aronsonHist n₀ β (i + 1)).length - 1 = i := by
+    rw [aronsonHist_length, Nat.add_sub_cancel]
+  ext m
+  simp only [Set.mem_ofPred_eq]
+  rw [aronsonHist_lastD, hlen_sub, aronsonHist_Q_iff]
+
+/-- For every `i`, `aronsonSeq n₀ β (i + 1)` equals `sInf` applied to the set of
+`m > aronsonSeq n₀ β i` such that `n₀ + i + 1 ∈ {aronsonSeq n₀ β 0, …, aronsonSeq n₀ β i, m}`
+holds exactly when `m ∈ Set.range β`. -/
+private lemma aronsonSeq_succ_eq (n₀ : ℕ) (β : ℕ → ℕ) (i : ℕ) :
+    aronsonSeq n₀ β (i + 1) =
+      sInf {m | aronsonSeq n₀ β i < m ∧
+        ((((∃ j, j ≤ i ∧ aronsonSeq n₀ β j = n₀ + i + 1) ∨ m = n₀ + i + 1) ↔
+          m ∈ Set.range β))} := by
+  have hne_hist : aronsonHist n₀ β (i + 1) ≠ [] := by
+    rw [← List.length_pos_iff, aronsonHist_length]
+    omega
+  change aronsonChoose n₀ β (aronsonHist n₀ β (i + 1)) = _
+  rw [aronsonChoose_ne n₀ β (aronsonHist n₀ β (i + 1)) hne_hist, aronsonHist_succ_set_eq]
+
 private lemma aronsonSeq_succ_mem (n₀ : ℕ) (β : ℕ → ℕ) (i : ℕ)
     (hβ_strictMono : StrictMono β)
     (hβ_complement : Set.Infinite {m : ℕ | n₀ ≤ m ∧ m ∉ Set.range β}) :
@@ -148,46 +179,9 @@ private lemma aronsonSeq_succ_mem (n₀ : ℕ) (β : ℕ → ℕ) (i : ℕ)
       {m | aronsonSeq n₀ β i < m ∧
         ((((∃ j, j ≤ i ∧ aronsonSeq n₀ β j = n₀ + i + 1) ∨ m = n₀ + i + 1) ↔
           m ∈ Set.range β))} := by
-  have hlen : (aronsonHist n₀ β (i + 1)).length = i + 1 := aronsonHist_length n₀ β (i + 1)
-  have hne_hist : aronsonHist n₀ β (i + 1) ≠ [] := by
-    intro hcon
-    rw [hcon] at hlen
-    simp at hlen
-  have hchoose := aronsonChoose_ne n₀ β (aronsonHist n₀ β (i + 1)) hne_hist
-  have hnonempty :=
-    aronson_step_nonempty n₀ β (aronsonHist n₀ β (i + 1)) hβ_strictMono hβ_complement
-  have hmem0 : sInf {m : ℕ | (aronsonHist n₀ β (i + 1)).getLastD n₀ < m ∧
-      ((((∃ j, j ≤ (aronsonHist n₀ β (i + 1)).length - 1 ∧
-        (aronsonHist n₀ β (i + 1))[j]? = some (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ∨
-        m = (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ↔ m ∈ Set.range β))} ∈
-      {m : ℕ | (aronsonHist n₀ β (i + 1)).getLastD n₀ < m ∧
-      ((((∃ j, j ≤ (aronsonHist n₀ β (i + 1)).length - 1 ∧
-        (aronsonHist n₀ β (i + 1))[j]? = some (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ∨
-        m = (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ↔ m ∈ Set.range β))} :=
-    Nat.sInf_mem hnonempty
-  have hQ := aronsonHist_Q_iff n₀ β i
-  have hbound := aronsonHist_lastD n₀ β i
-  have hlen_sub : (aronsonHist n₀ β (i + 1)).length - 1 = i := by
-    rw [hlen, Nat.add_sub_cancel]
-  have hset_eq : {m : ℕ | (aronsonHist n₀ β (i + 1)).getLastD n₀ < m ∧
-      ((((∃ j, j ≤ (aronsonHist n₀ β (i + 1)).length - 1 ∧
-        (aronsonHist n₀ β (i + 1))[j]? = some (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ∨
-        m = (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ↔ m ∈ Set.range β))} =
-      {m | aronsonSeq n₀ β i < m ∧
-        ((((∃ j, j ≤ i ∧ aronsonSeq n₀ β j = n₀ + i + 1) ∨ m = n₀ + i + 1) ↔
-          m ∈ Set.range β))} := by
-    ext m
-    simp only [Set.mem_ofPred_eq]
-    rw [hbound, hlen_sub, hQ]
-  rw [hset_eq] at hmem0
-  have hseq : aronsonSeq n₀ β (i + 1) =
-      sInf {m | aronsonSeq n₀ β i < m ∧
-        ((((∃ j, j ≤ i ∧ aronsonSeq n₀ β j = n₀ + i + 1) ∨ m = n₀ + i + 1) ↔
-          m ∈ Set.range β))} := by
-    change aronsonChoose n₀ β (aronsonHist n₀ β (i + 1)) = _
-    rw [hchoose, hset_eq]
-  rw [hseq]
-  exact hmem0
+  rw [aronsonSeq_succ_eq, ← aronsonHist_succ_set_eq]
+  exact Nat.sInf_mem
+    (aronson_step_nonempty n₀ β (aronsonHist n₀ β (i + 1)) hβ_strictMono hβ_complement)
 
 
 
@@ -209,36 +203,8 @@ private lemma aronsonSeq_succ_le (n₀ : ℕ) (β : ℕ → ℕ) (i m : ℕ)
     (hm2 : ((((∃ j, j ≤ i ∧ aronsonSeq n₀ β j = n₀ + i + 1) ∨ m = n₀ + i + 1) ↔
       m ∈ Set.range β))) :
     aronsonSeq n₀ β (i + 1) ≤ m := by
-  have hlen : (aronsonHist n₀ β (i + 1)).length = i + 1 := aronsonHist_length n₀ β (i + 1)
-  have hne_hist : aronsonHist n₀ β (i + 1) ≠ [] := by
-    intro hcon
-    rw [hcon] at hlen
-    simp at hlen
-  have hchoose := aronsonChoose_ne n₀ β (aronsonHist n₀ β (i + 1)) hne_hist
-  have hQ := aronsonHist_Q_iff n₀ β i
-  have hbound := aronsonHist_lastD n₀ β i
-  have hlen_sub : (aronsonHist n₀ β (i + 1)).length - 1 = i := by
-    rw [hlen, Nat.add_sub_cancel]
-  have hm_old : m ∈ {m : ℕ | (aronsonHist n₀ β (i + 1)).getLastD n₀ < m ∧
-      ((((∃ j, j ≤ (aronsonHist n₀ β (i + 1)).length - 1 ∧
-        (aronsonHist n₀ β (i + 1))[j]? = some (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ∨
-        m = (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ↔ m ∈ Set.range β))} := by
-    refine ⟨?_, ?_⟩
-    · rw [hbound]
-      exact hm1
-    · rw [hlen_sub, hQ]
-      exact hm2
-  have hle := Nat.sInf_le hm_old
-  have heq : aronsonSeq n₀ β (i + 1) =
-      sInf {m : ℕ | (aronsonHist n₀ β (i + 1)).getLastD n₀ < m ∧
-        ((((∃ j, j ≤ (aronsonHist n₀ β (i + 1)).length - 1 ∧
-          (aronsonHist n₀ β (i + 1))[j]? =
-            some (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ∨
-          m = (n₀ + ((aronsonHist n₀ β (i + 1)).length - 1) + 1)) ↔ m ∈ Set.range β))} := by
-    change aronsonChoose n₀ β (aronsonHist n₀ β (i + 1)) = _
-    exact hchoose
-  rw [heq]
-  exact hle
+  rw [aronsonSeq_succ_eq]
+  exact Nat.sInf_le ⟨hm1, hm2⟩
 
 
 /-! # Existence and uniqueness of the Aronson transform
@@ -344,7 +310,6 @@ theorem aronsonTransform_existsUnique_general
     exact funext fun i => hall i i (le_refl i)
 
 
-set_option linter.unusedVariables false in
 /--
 **Existence and uniqueness of the Aronson transform.** Let $n_0$ be a natural number and let
 $\beta : \mathbb{N} \to \mathbb{N}$ be strictly increasing with $\beta_i \ge n_0$ for every $i$,
@@ -386,6 +351,7 @@ theorem aronsonTransform_existsUnique
           ∀ m, α i < m →
             (((∃ j, j ≤ i ∧ α j = n) ∨ m = n) ↔ m ∈ Set.range β) →
             α (i + 1) ≤ m) := by
+  have _hβ_lower := hβ_lower
   exact aronsonTransform_existsUnique_general n₀ β hβ_strictMono hβ_complement
 
 end MetaMathlibExt

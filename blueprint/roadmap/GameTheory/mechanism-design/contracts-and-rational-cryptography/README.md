@@ -1,4 +1,4 @@
-# Combinatorial Agency and Rational Cryptography
+# Contracts and Rational Cryptography
 
 - [Combinatorial agency and the price of unaccountability](combinatorial-agency-and-the-price-of-unaccountability.md)
 - [Rational secret sharing game](rational-secret-sharing-game.md)

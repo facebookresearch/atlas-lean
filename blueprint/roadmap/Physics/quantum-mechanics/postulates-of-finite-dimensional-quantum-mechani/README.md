@@ -20,6 +20,10 @@
 
 - [Simultaneous diagonalization](simultaneous-orthonormal-eigenbasis.md)
 
+## Two-path interference with which-path markers
+
+- [Which-path markers](which-path-markers/README.md)
+
 ## Finite-dimensional quantum states and operators with domains
 
 - [Finite-dimensional quantum states](finite-state/README.md)
@@ -45,3 +49,12 @@
 - [Constants lie in the Hamiltonian domain](const-one-mem-differential-hamiltonian-d.md)
 - [Variational lower bound from a diagonalization](inf-le-expectation-value.md)
 - [Variational principle for the smallest eigenvalue](inf-eigenvalues-le-expectation-value.md)
+
+## Quantum dynamics and matter
+
+- [Quantum dynamics and matter](quantum-dynamics-and-matter/README.md)
+
+## Tight-binding chain with a single impurity site
+
+- [Tight-binding chain Hamiltonian with a single impurity site](tight-binding-hamiltonian.md)
+- [Tight-binding chain with a single impurity site: bounded self-adjointness and free dispersion](tight-binding-impurity-chain.md)

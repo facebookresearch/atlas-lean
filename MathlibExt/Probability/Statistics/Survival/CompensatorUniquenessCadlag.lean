@@ -281,13 +281,13 @@ theorem ae_stopped_of_martingale (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X �
 
 /-- **Uniqueness of càdlàg compensators for a single-jump history.**
 
-Let `ℱ` be a filtration on `ℝ` and `X` a random time such that `{X > s} ∈ ℱ s`, every `ℱ s`-event
-contains `{X > s}` or misses it (nothing is learned before exit), and `B ∩ {X ≤ s} ∈ ℱ s` for
-every `ℱ t`-event `B`, `s ≤ t` (nothing is learned after exit). Let `A` and `A'` be two
-compensators of the same process `N`: both are predictable (`A t` is `ℱ_{t-}`-measurable), every
-path is right-continuous, almost every path is of finite variation on compact intervals and tends
-to `0` at `-∞`, and `N - A`, `N - A'` are martingales. Then `A` and `A'` are indistinguishable.
-No stopping at exit is assumed. -/
+On a finite measure space, let `ℱ` be a filtration on `ℝ` and `X` a random time such that
+`{X > s} ∈ ℱ s`, every `ℱ s`-event contains `{X > s}` or misses it (nothing is learned before
+exit), and `B ∩ {X ≤ s} ∈ ℱ s` for every `ℱ t`-event `B`, `s ≤ t` (nothing is learned after
+exit). Let `A` and `A'` be two compensators of the same process `N`: both are predictable (`A t`
+is `ℱ_{t-}`-measurable), every path is right-continuous, almost every path is of finite variation
+on compact intervals and tends to `0` at `-∞`, and `N - A`, `N - A'` are martingales. Then `A`
+and `A'` are indistinguishable. No stopping at exit is assumed. -/
 theorem ae_forall_eq_of_isCompensator_cadlag {N A A' : ℝ → Ω → ℝ}
     (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω})
     (hpast : ∀ s (B : Set Ω), MeasurableSet[ℱ s] B →

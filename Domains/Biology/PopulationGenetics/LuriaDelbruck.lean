@@ -145,17 +145,20 @@ private theorem hasSum_convPow (p : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i) {t : �
       simpa only [convPow, ht.tsum_eq, ih.tsum_eq, pow_succ'] using
         hasSum_sum_range_mul_of_summable_norm hp' hn
 
+private theorem convPow_coeff (p : ℕ → ℝ) (k n : ℕ) :
+    PowerSeries.coeff n ((PowerSeries.mk p) ^ k) = convPow p k n := by
+  induction k generalizing n with
+  | zero => simp only [pow_zero, PowerSeries.coeff_one, convPow]
+  | succ k ih =>
+      rw [pow_succ', PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+      simp only [PowerSeries.coeff_mk, ih, convPow]
+
 private theorem convPow_mul_pow (p : ℕ → ℝ) (z : ℝ) (k n : ℕ) :
     convPow (fun i => p i * z ^ i) k n = convPow p k n * z ^ n := by
-  induction k generalizing n with
-  | zero => simp only [convPow]; split_ifs <;> simp_all
-  | succ k ih =>
-      simp only [convPow, ih, sum_mul]
-      apply sum_congr rfl
-      intro i hi
-      have h : i + (n - i) = n := by simp only [Finset.mem_range] at hi; omega
-      rw [show z ^ n = z ^ i * z ^ (n - i) by rw [← pow_add, h]]
-      ring
+  have h : PowerSeries.mk (fun i => p i * z ^ i) = PowerSeries.rescale z (PowerSeries.mk p) := by
+    simp_rw [PowerSeries.rescale_mk, mul_comm (z ^ _)]
+  rw [← convPow_coeff, ← convPow_coeff, h, ← map_pow, PowerSeries.coeff_rescale,
+    mul_comm (z ^ n)]
 
 private theorem hasSum_compound (p : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i) (hp0 : p 0 = 0)
     {t m : ℝ} (ht : HasSum p t) (hm : 0 ≤ m) :
@@ -319,14 +322,6 @@ theorem exp_leaCoulson_eq_rpow (m : ℝ) {z : ℝ} (hz0 : z ≠ 0) (hz1 : z < 1)
   rw [rpow_def_of_pos (by linarith)]
   congr 1
   field_simp
-
-private theorem convPow_coeff (p : ℕ → ℝ) (k n : ℕ) :
-    PowerSeries.coeff n ((PowerSeries.mk p) ^ k) = convPow p k n := by
-  induction k generalizing n with
-  | zero => simp only [pow_zero, PowerSeries.coeff_one, convPow]
-  | succ k ih =>
-      rw [pow_succ', PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-      simp only [PowerSeries.coeff_mk, ih, convPow]
 
 private theorem cloneProb_weight (j : ℕ) :
     cloneProb (j + 1) * (j + 1 : ℝ) = 1 / (j + 2 : ℝ) := by

@@ -4,7 +4,7 @@ Consider a diploid, panmictic Wright–Fisher population of constant size $N$ wi
 
 $$W(\vec r)=\exp\!\Big(-\frac{\|\vec r\|^2}{2w^2}\Big),$$
 
-with the optimum at the origin. Assume at most two alleles per site ($\theta=4Nu\ll1$), a per-gamete mutation rate $U=Lu$ with $1\gg U\gg 1/(2N)$, and mutation sizes $a=\|\vec a\|$ with $a^2\ll w^2$. Then at equilibrium the phenotype distribution is approximately $\mathcal N(0,\sigma^2 I_n)$ with $\sigma^2\ll w^2$, and an allele of effect $\vec a$ at frequency $q=1-p$ changes in one generation with
+with the optimum at the origin. Assume at most two alleles per site ($\theta=4Nu\ll1$), a per-gamete mutation rate $U=Lu$ with $1\gg U\gg 1/(2N)$, mutation sizes $a=\|\vec a\|$ with $a^2\ll w^2$, and an isotropic distribution of mutational effects $\vec a$ in $\mathbb R^n$ (invariant under rotations, as in the source's "The model" section). Then at equilibrium the phenotype distribution is approximately $\mathcal N(0,\sigma^2 I_n)$ with $\sigma^2\ll w^2$, and an allele of effect $\vec a$ at frequency $q=1-p$ changes in one generation with
 
 $$\mathbb E(\Delta q)\approx\frac{a^2}{w^2}\,pq\Big(q-\frac12\Big),\qquad \operatorname{Var}(\Delta q)\approx\frac{pq}{2N}.$$
 
@@ -20,4 +20,4 @@ The background contribution $\vec R$ from all other sites is Gaussian, centred a
 
 ## Sources
 
-- Y. B. Simons, K. Bullaughey, R. R. Hudson, G. Sella, "A population genetic interpretation of GWAS findings for human quantitative traits", PLoS Biol. 16 (2018) e2002985, sections "The model", "The phenotypic distribution" and "Allelic dynamic", Equations (1)–(7), <https://doi.org/10.1371/journal.pbio.2002985>, PMCID PMC5871013.
+- Y. B. Simons, K. Bullaughey, R. R. Hudson, G. Sella, "A population genetic interpretation of GWAS findings for human quantitative traits", PLoS Biol. 16 (2018) e2002985, sections "The model", "The phenotypic distribution" and "Allelic dynamic", Equations (1)–(6) and Equation (7) (from the subsequent section), <https://doi.org/10.1371/journal.pbio.2002985>, PMCID PMC5871013.

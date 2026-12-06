@@ -52,6 +52,10 @@ $K$ is a linearly ordered field, the cross product is $p \times q = x_p y_q - x_
 equation (33.1)). -/
 def cross (p q : 𝕜 × 𝕜) : 𝕜 := p.1 * q.2 - q.1 * p.2
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
+/- The coordinate formula for clients that do not unfold `cross`. -/
+theorem cross_apply (p q : 𝕜 × 𝕜) : cross p q = p.1 * q.2 - q.1 * p.2 := rfl
+
 /-- **Direction of three points.** For points $p_i, p_j, p_k \in K^2$, where $K$ is a linearly
 ordered field, CLRS's DIRECTION$(p_i, p_j, p_k)$ is the cross product
 $(p_k - p_i) \times (p_j - p_i)$.

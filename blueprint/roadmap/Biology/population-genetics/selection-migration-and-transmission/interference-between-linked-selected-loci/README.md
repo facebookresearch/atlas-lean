@@ -13,3 +13,7 @@
 - [Coarse-grained prediction of neutral diversity under interference selection](coarse-grained-prediction-of-diversity-under-interference-selection.md)
 - [Infinitesimal limit of linked selection](infinitesimal-limit-of-linked-selection.md)
 - [Speed of adaptation from a marked lineage trajectory](speed-of-adaptation-from-a-marked-lineage-trajectory.md)
+- [Brunet–Derrida free boundary problem](brunet-derrida-free-boundary-problem/README.md)
+- [Recombination and the speed of adaptation](recombination-and-the-speed-of-adaptation/README.md)
+- [Airy profile of the fitness wave in the moderate-selection regime](airy-profile-of-the-fitness-wave-in-the-moderate-selection-regime.md)
+- [Traveling-wave self-consistency for fixation probabilities](traveling-wave-self-consistency-for-fixation-probabilities.md)

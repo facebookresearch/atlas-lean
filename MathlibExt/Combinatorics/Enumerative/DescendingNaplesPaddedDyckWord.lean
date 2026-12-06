@@ -18,16 +18,24 @@ import Mathlib.Data.List.OfFn
 
 Adding `k` Up steps and `k` Down steps raises a bounded walk to a Dyck word.
 The extra Down step in the required suffix is the last step of the original walk.
+For $n \ge 1$ and $k \ge 1$, a $k$-Dyck path of semilength $n$ that reaches the floor $-k$
+corresponds to a padded word with a return to height zero strictly between its endpoints.
+These words count weakly decreasing strictly $k$-Naples parking functions of length $n$.
+With zero padding, the correspondence sends weakly decreasing ordinary parking functions of
+length `n` that contain preference `j : Fin n` to Dyck words with an Up step in column `j`.
 
 ## References
 
 * J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny, and A. R. Vindas Meléndez,
   *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-  Article A44, pp. 1–18, Proposition 3 (using Proposition 2).
+  Article A44, pp. 1–18, Propositions 3 and 4 (pp. 11–12, using Proposition 2).
 * A. Christensen, P. E. Harris, Z. Jones, M. Loving, A. Ramos Rodríguez, J. Rennie,
   and G. Rojas Kirby, *A Generalization of Parking Functions Allowing Backward Movement*,
   Electronic Journal of Combinatorics 27(1) (2020), Article P1.33, pp. 1–20, Theorem 1.3
   (the bounded-path correspondence cited in Proposition 2).
+* Steve Butler, Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marshall Moats,
+  *Lucky Cars and Lucky Spots in Parking Functions*, Journal of Integer Sequences 29 (2026),
+  Article 26.1.1, pp. 1–18, Section 4, for the ordinary parking correspondence.
 -/
 
 namespace MetaMathlibExt
@@ -46,27 +54,89 @@ private def steps {m : ℕ} (p : Fin m → Bool) : List DyckStep :=
 @[simp] private theorem length_steps {m : ℕ} (p : Fin m → Bool) : (steps p).length = m :=
   List.length_ofFn
 
-private def stepHeight (l : List DyckStep) : ℤ := (l.count U : ℤ) - (l.count D : ℤ)
+/-- **Height of a sequence of Dyck steps.** For a finite sequence $l$ of Up steps $U$ and Down
+steps $D$ and a natural number $j$, the height of $l$ after $j$ steps is the integer obtained as
+the number of $U$ minus the number of $D$ among the first $j$ steps of $l$ (among all of $l$
+when $j$ exceeds its length).
 
-@[simp] private theorem stepHeight_append (l r : List DyckStep) :
-    stepHeight (l ++ r) = stepHeight l + stepHeight r := by
-  simp only [stepHeight, List.count_append, Int.natCast_add]
+Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
+*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
+Article A44, Section 3. -/
+@[expose] public def dyckStepHeight (l : List DyckStep) (j : ℕ) : ℤ :=
+  ((l.take j).count DyckStep.U : ℤ) - ((l.take j).count DyckStep.D : ℤ)
+
+/-- **Prefix height as a difference of counts.** The height after $j$ steps is the number of
+Up steps minus the number of Down steps in the first $j$ steps of the word. -/
+public theorem dyckStepHeight_eq (l : List DyckStep) (j : ℕ) :
+    dyckStepHeight l j = ((l.take j).count U : ℤ) - ((l.take j).count D : ℤ) := rfl
+
+/-- **Height before the first step.** Every word of Dyck steps has height $0$ after zero steps. -/
+@[simp] public theorem dyckStepHeight_zero (l : List DyckStep) : dyckStepHeight l 0 = 0 := by
+  simp [dyckStepHeight]
+
+/-- **Prefix height after an initial Up step.** Prepending an Up step to a word increases the
+height after $j + 1$ steps by $1$ relative to the original height after $j$ steps. -/
+@[simp] public theorem dyckStepHeight_cons_U (l : List DyckStep) (j : ℕ) :
+    dyckStepHeight (U :: l) (j + 1) = dyckStepHeight l j + 1 := by
+  simp [dyckStepHeight]
   omega
 
-private theorem stepHeight_steps {m : ℕ} (p : Fin m → Bool) (j : ℕ) :
-    stepHeight ((steps p).take j) = latticeHeight p j := by
+/-- **Prefix height of a concatenation.** The height of the concatenation of words $l$ and $r$
+after $j$ steps is the sum of the height of $l$ after $j$ steps and the height of $r$ after
+$\max(0,j-|l|)$ steps. -/
+@[simp] public theorem dyckStepHeight_append (l r : List DyckStep) (j : ℕ) :
+    dyckStepHeight (l ++ r) j = dyckStepHeight l j + dyckStepHeight r (j - l.length) := by
+  simp only [dyckStepHeight_eq, List.take_append, List.count_append, Int.natCast_add]
+  omega
+
+/-- **Final height as a difference of counts.** The final height of a word is its number of Up
+steps minus its number of Down steps, as integers. -/
+public theorem dyckStepHeight_full_eq (l : List DyckStep) :
+    dyckStepHeight l l.length = (l.count U : ℤ) - (l.count D : ℤ) := by
+  simp [dyckStepHeight]
+
+/-- **Height of the empty word.** At every index $j$, the empty word has height $0$. -/
+public theorem dyckStepHeight_nil (j : ℕ) : dyckStepHeight [] j = 0 := by
+  simp [dyckStepHeight]
+
+/-- **Final height after prepending an Up step.** Prepending an Up step increases the final
+height of a word by $1$. -/
+public theorem dyckStepHeight_full_cons_U (l : List DyckStep) :
+    dyckStepHeight (U :: l) (U :: l).length = dyckStepHeight l l.length + 1 := by
+  rw [dyckStepHeight_full_eq, dyckStepHeight_full_eq]
+  simp
+  omega
+
+/-- **Final height of a concatenation.** For words $l$ and $r$, the final height of their
+concatenation is the sum of the final heights of $l$ and $r$. -/
+public theorem dyckStepHeight_full_append (l r : List DyckStep) :
+    dyckStepHeight (l ++ r) (l ++ r).length =
+      dyckStepHeight l l.length + dyckStepHeight r r.length := by
+  simp only [dyckStepHeight_full_eq, List.count_append, Int.natCast_add]
+  omega
+
+private theorem dyckStepHeight_steps {m : ℕ} (p : Fin m → Bool) (j : ℕ) :
+    dyckStepHeight (steps p) j = latticeHeight p j := by
   induction m generalizing j with
-  | zero => simp [steps, stepHeight, latticeHeight]
+  | zero => simp [steps, dyckStepHeight_nil, latticeHeight]
   | succ m ih =>
     cases j with
-    | zero => simp [stepHeight, latticeHeight]
+    | zero => simp [latticeHeight]
     | succ j =>
-      simp only [steps, List.ofFn_succ, List.take_succ_cons]
-      change stepHeight ([stepEquiv (p 0)] ++ (steps fun i => p i.succ).take j) = _
-      rw [stepHeight_append, ih]
+      have hs : steps p = [stepEquiv (p 0)] ++ steps (fun i => p i.succ) := by
+        simp [steps, List.ofFn_succ]
+      rw [hs, dyckStepHeight_append, show j + 1 - [stepEquiv (p 0)].length = j by simp, ih]
       simp only [latticeHeight, Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
         Nat.zero_lt_succ, ite_true, Nat.succ_lt_succ_iff]
-      cases p 0 <;> simp [stepHeight, stepEquiv]
+      cases p 0 <;> simp [dyckStepHeight, stepEquiv]
+
+/-- If the walk `p` with `2 * n` steps ends at height `0`, then its step word has height `0`
+after every `j ≥ 2 * n` steps. -/
+private theorem dyckStepHeight_steps_eq_zero_of_le {n : ℕ} {p : Fin (2 * n) → Bool}
+    (h0 : latticeHeight p (2 * n) = 0) {j : ℕ} (hj : 2 * n ≤ j) :
+    dyckStepHeight (steps p) j = 0 := by
+  rw [dyckStepHeight_eq, List.take_of_length_le (by rw [length_steps]; exact hj),
+    ← dyckStepHeight_full_eq, length_steps, dyckStepHeight_steps, h0]
 
 private theorem getLast?_steps {m : ℕ} (p : Fin m → Bool) (i : Fin m) (hi : i.val + 1 = m) :
     (steps p).getLast? = some (stepEquiv (p i)) := by
@@ -79,39 +149,39 @@ private def pad (k : ℕ) (l : List DyckStep) : List DyckStep :=
 @[simp] private theorem length_pad (k : ℕ) (l : List DyckStep) :
     (pad k l).length = k + (l.length + k) := by simp [pad]
 
-@[simp] private theorem stepHeight_pad (k : ℕ) (l : List DyckStep) :
-    stepHeight (pad k l) = stepHeight l := by
-  simp [pad, stepHeight, List.count_replicate]
+private theorem dyckStepHeight_pad (k : ℕ) (l : List DyckStep) :
+    dyckStepHeight (pad k l) (pad k l).length = dyckStepHeight l l.length := by
+  simp only [dyckStepHeight_full_eq]
+  simp [pad, List.count_replicate]
   omega
 
 /-- A prefix height is the contribution of each of the three blocks. -/
-private theorem stepHeight_take_pad (k : ℕ) (l : List DyckStep) (j : ℕ) :
-    stepHeight ((pad k l).take j) =
-      (min j k : ℕ) + stepHeight (l.take (j - k)) - (min (j - k - l.length) k : ℕ) := by
-  simp [pad, List.take_append, stepHeight, List.count_replicate]
+private theorem dyckStepHeight_take_pad (k : ℕ) (l : List DyckStep) (j : ℕ) :
+    dyckStepHeight (pad k l) j =
+      (min j k : ℕ) + dyckStepHeight l (j - k) - (min (j - k - l.length) k : ℕ) := by
+  simp only [dyckStepHeight_eq]
+  simp [pad, List.take_append, List.count_replicate]
   omega
 
 private def toPaddedWord {n k : ℕ} {p : Fin (2 * n) → Bool} (hp : IsKDyckPath n k p) :
     {w : DyckWord // w.semilength = n + k} := by
-  have hbal : stepHeight (steps p) = 0 := by
-    have htake : (steps p).take (2 * n) = steps p := List.take_of_length_le (by simp)
-    simpa only [htake] using (stepHeight_steps p (2 * n)).trans hp.1
-  have hprefix (j : ℕ) : 0 ≤ stepHeight ((pad k (steps p)).take j) := by
-    rw [stepHeight_take_pad, length_steps]
+  have hprefix (j : ℕ) : 0 ≤ dyckStepHeight (pad k (steps p)) j := by
+    rw [dyckStepHeight_take_pad, length_steps]
     by_cases hj : j ≤ k
-    · simp [Nat.sub_eq_zero_of_le hj, stepHeight]
+    · simp [Nat.sub_eq_zero_of_le hj]
     by_cases hj' : j - k ≤ 2 * n
-    · rw [stepHeight_steps]
+    · rw [dyckStepHeight_steps]
       have := hp.2.1 (j - k) hj'
       omega
-    · rw [List.take_of_length_le (by rw [length_steps]; omega), hbal]
+    · have hh := dyckStepHeight_steps_eq_zero_of_le hp.1 (j := j - k) (by omega)
       omega
   let w : DyckWord := ⟨pad k (steps p), by
-    have h := (stepHeight_pad k (steps p)).trans hbal
-    unfold stepHeight at h
+    have h := (dyckStepHeight_pad k (steps p)).trans
+      (dyckStepHeight_steps_eq_zero_of_le hp.1 (by simp))
+    rw [dyckStepHeight_full_eq] at h
     omega, fun j => by
     have h := hprefix j
-    unfold stepHeight at h
+    rw [dyckStepHeight_eq] at h
     omega⟩
   refine ⟨w, ?_⟩
   have h := w.two_mul_semilength_eq_length
@@ -160,20 +230,42 @@ private theorem exists_walk {n k : ℕ} (w : DyckWord) {l : List DyckStep}
     · intro i hi _
       simp [steps, p, List.getElem_ofFn]
   refine ⟨p, ⟨?_, ?_, ?_⟩, hsteps⟩
-  · rw [← stepHeight_steps, hsteps, List.take_of_length_le hlen.le, ← stepHeight_pad k l, ← h]
-    simp [stepHeight, w.count_U_eq_count_D]
+  · rw [← dyckStepHeight_steps, hsteps, ← hlen, ← dyckStepHeight_pad k l, ← h]
+    simp [dyckStepHeight_full_eq, w.count_U_eq_count_D]
   · intro j hj
-    have hnonneg : 0 ≤ stepHeight (w.toList.take (k + j)) := by
-      unfold stepHeight
+    have hnonneg : 0 ≤ dyckStepHeight w.toList (k + j) := by
+      rw [dyckStepHeight_eq]
       have := w.count_D_le_count_U (k + j)
       omega
-    rw [h, stepHeight_take_pad, hlen, Nat.add_sub_cancel_left, ← hsteps,
-      stepHeight_steps] at hnonneg
+    rw [h, dyckStepHeight_take_pad, hlen, Nat.add_sub_cancel_left, ← hsteps,
+      dyckStepHeight_steps] at hnonneg
     omega
   · intro i hi
     have hstep := getLast?_steps p i hi
     rw [hsteps, hlast, Option.some.injEq] at hstep
     exact stepEquiv.injective hstep.symm
+
+private noncomputable def paddedPathEquiv {n k : ℕ} (hn : 1 ≤ n) :
+    {p : Fin (2 * n) → Bool // IsKDyckPath n k p} ≃
+      {w : {w : DyckWord // w.semilength = n + k} //
+        List.replicate k U <+: w.1.toList ∧ List.replicate (k + 1) D <:+ w.1.toList} := by
+  refine Equiv.ofBijective (fun p =>
+    ⟨toPaddedWord p.2, List.prefix_append .., padded_suffix hn p.2⟩) ⟨?_, ?_⟩
+  · intro p q he
+    have heq := congrArg (fun w => w.1.1.toList) he
+    change pad k (steps p.1) = pad k (steps q.1) at heq
+    have hs := List.append_cancel_right (List.append_cancel_left heq)
+    have hs' := List.ofFn_injective hs
+    exact Subtype.ext (funext fun i => stepEquiv.injective (congrFun hs' i))
+  · rintro ⟨w, hpre, hsuf⟩
+    obtain ⟨l, hlen, hl, hpad⟩ := exists_middle hn w hpre hsuf
+    obtain ⟨p, hp, he⟩ := exists_walk w.1 hpad hlen hl
+    refine ⟨⟨p, hp⟩, ?_⟩
+    apply Subtype.ext
+    apply Subtype.ext
+    apply DyckWord.ext
+    change pad k (steps p) = w.1.toList
+    rw [he, hpad]
 
 open Classical in
 /-- **Descending $k$-Naples parking functions and Dyck paths.** For all natural numbers $n \ge 1$
@@ -190,27 +282,139 @@ public theorem descendingNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n)
       fun p : {p : DyckWord // p.semilength = n + k} =>
         List.replicate k DyckStep.U <+: p.1.toList ∧
           List.replicate (k + 1) DyckStep.D <:+ p.1.toList).card := by
-  rw [descendingNaplesCount_eq_card_kDyckPath hn hk, ← Fintype.card_coe, ← Fintype.card_coe]
-  apply Fintype.card_congr
-  refine Equiv.ofBijective (fun p => ?_) ⟨?_, ?_⟩
-  · have hp := (Finset.mem_filter.mp p.2).2
-    exact ⟨toPaddedWord hp, Finset.mem_filter.mpr
-      ⟨Finset.mem_univ _, List.prefix_append .., padded_suffix hn hp⟩⟩
-  · intro p q he
-    have heq := congrArg (fun w => w.1.1.toList) he
-    change pad k (steps p.1) = pad k (steps q.1) at heq
-    have hs := List.append_cancel_right (List.append_cancel_left heq)
-    have hs' := List.ofFn_injective hs
-    exact Subtype.ext (funext fun i => stepEquiv.injective (congrFun hs' i))
-  · intro w
-    obtain ⟨hpre, hsuf⟩ := (Finset.mem_filter.mp w.2).2
-    obtain ⟨l, hlen, hl, hpad⟩ := exists_middle hn w.1 hpre hsuf
-    obtain ⟨p, hp, he⟩ := exists_walk w.1.1 hpad hlen hl
-    refine ⟨⟨p, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp⟩⟩, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    apply DyckWord.ext
-    change pad k (steps p) = w.1.1.toList
-    rw [he, hpad]
+  rw [descendingNaplesCount_eq_card_kDyckPath hn hk, ← Fintype.card_subtype, ← Fintype.card_subtype]
+  exact Fintype.card_congr (paddedPathEquiv hn)
+
+-- No interior return lies in either padding block; in the middle the height is raised by k.
+private theorem pad_returns_iff {n k : ℕ} (hk : 1 ≤ k) {p : Fin (2 * n) → Bool}
+    (hp : IsKDyckPath n k p) :
+    (∃ j ≤ 2 * n, latticeHeight p j = -(k : ℤ)) ↔
+      ∃ j < 2 * (n + k), 0 < j ∧ dyckStepHeight (pad k (steps p)) j = 0 := by
+  constructor
+  · rintro ⟨j, hj, hh⟩
+    refine ⟨k + j, by omega, by omega, ?_⟩
+    rw [dyckStepHeight_take_pad, length_steps, Nat.add_sub_cancel_left, dyckStepHeight_steps, hh]
+    omega
+  · rintro ⟨j, hj, hj0, hh⟩
+    rw [dyckStepHeight_take_pad, length_steps] at hh
+    have hstart : k ≤ j := by
+      by_contra! hjk
+      rw [Nat.sub_eq_zero_of_le hjk.le, dyckStepHeight_zero] at hh
+      omega
+    have hend : j - k ≤ 2 * n := by
+      by_contra! hlate
+      have hfull := dyckStepHeight_steps_eq_zero_of_le hp.1 (j := j - k) (by omega)
+      omega
+    refine ⟨j - k, hend, ?_⟩
+    rw [← dyckStepHeight_steps]
+    omega
+
+open Classical in
+/-- **Descending strictly $k$-Naples parking functions and Dyck paths with an early return.**
+For $n \ge 1$ and $k \ge 1$, the number of descending strictly $k$-Naples parking functions of
+length $n$ (descending preferences that are $k$-Naples but not $(k - 1)$-Naples) equals the
+number of Dyck paths of semilength $n + k$, that is, with $2(n + k)$ Up and Down steps, whose
+first $k$ steps are Up, whose last $k + 1$ steps are Down, and whose height after $j$ steps is
+$0$ for some $j$ with $0 < j < 2(n + k)$.
+
+Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
+*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
+Article A44, Proposition 4. -/
+public theorem descendingStrictNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n)
+    (hk : 1 ≤ k) :
+    descendingStrictNaplesCount n k = (Finset.univ.filter
+      fun p : {p : DyckWord // p.semilength = n + k} =>
+        List.replicate k DyckStep.U <+: p.1.toList ∧
+          List.replicate (k + 1) DyckStep.D <:+ p.1.toList ∧
+          ∃ j < 2 * (n + k), 0 < j ∧ dyckStepHeight p.1.toList j = 0).card := by
+  rw [descendingStrictNaplesCount_eq_card_floor_touching hn hk, ← Fintype.card_subtype,
+    ← Fintype.card_subtype]
+  simp only [← and_assoc]
+  refine Fintype.card_congr ((Equiv.subtypeSubtypeEquivSubtypeInter _ _).symm.trans
+    (((paddedPathEquiv hn).subtypeEquiv ?_).trans (Equiv.subtypeSubtypeEquivSubtypeInter _ _)))
+  intro p
+  change (∃ j ≤ 2 * n, latticeHeight p.1 j = -(k : ℤ)) ↔
+    ∃ j, (j < 2 * (n + k) ∧ 0 < j) ∧ dyckStepHeight (pad k (steps p.1)) j = 0
+  simpa only [and_assoc] using pad_returns_iff hk p.2
+
+private lemma classical_toPaddedWord_list {n : ℕ} {p : Fin (2 * n) → Bool}
+    (hp : IsKDyckPath n 0 p) : (toPaddedWord hp).1.toList = steps p := by
+  simp [toPaddedWord, pad]
+
+private noncomputable def classicalPathEquivDyck {n : ℕ} (hn : 1 ≤ n) :
+    {p : Fin (2 * n) → Bool // IsKDyckPath n 0 p} ≃ {p : DyckWord // p.semilength = n} := by
+  refine Equiv.ofBijective (fun p => toPaddedWord p.2) ⟨?_, ?_⟩
+  · intro p q h
+    have hl := congrArg (fun w : {p : DyckWord // p.semilength = n} => w.1.toList) h
+    rw [classical_toPaddedWord_list, classical_toPaddedWord_list] at hl
+    have hw := List.ofFn_injective hl
+    exact Subtype.ext (funext fun i => stepEquiv.injective (congrFun hw i))
+  · rintro ⟨p, hp⟩
+    have hlen := p.two_mul_semilength_eq_length
+    rw [hp] at hlen
+    have hne : p.toList ≠ [] := by intro h; rw [h] at hlen; simp at hlen; omega
+    have hlast : p.toList.getLast? = some D := by
+      rw [List.getLast?_eq_some_getLast hne, p.getLast_eq_D]
+    obtain ⟨w, hw, hsteps⟩ := exists_walk (k := 0) p (by simp [pad]) hlen.symm hlast
+    exact ⟨⟨w, hw⟩, Subtype.ext (DyckWord.ext ((classical_toPaddedWord_list hw).trans hsteps))⟩
+
+private lemma twice_count_D_before {n : ℕ} (p : Fin (2 * n) → Bool) (t : Fin (2 * n)) :
+    (t.val : ℤ) - latticeHeight p t.val = 2 * (((steps p).take t.val).count D : ℤ) := by
+  rw [← dyckStepHeight_steps, dyckStepHeight_eq]
+  let l := (steps p).take t.val
+  have hlen : l.length = t.val := by simp [l]
+  have hc : l.length = l.count D + l.count U := by
+    have hcompl : (fun s : DyckStep => decide ((s == D) ≠ true)) = (· == U) := by
+      funext s
+      cases s <;> rfl
+    simpa only [List.count, hcompl] using l.length_eq_countP_add_countP (· == D)
+  change (t.val : ℤ) - ((l.count U : ℤ) - (l.count D : ℤ)) = 2 * (l.count D : ℤ)
+  omega
+
+private lemma steps_column_iff {n : ℕ} (p : Fin (2 * n) → Bool) (j : ℕ) :
+    (∃ a t, steps p = a ++ U :: t ∧ a.count D = j) ↔
+      ∃ t : Fin (2 * n), p t = true ∧ (t.val : ℤ) - latticeHeight p t.val = 2 * (j : ℤ) := by
+  constructor
+  · rintro ⟨a, t, he, hj⟩
+    have hlen : a.length < 2 * n := by
+      have := congrArg List.length he
+      simp only [length_steps, List.length_append, List.length_cons] at this
+      omega
+    let k : Fin (2 * n) := ⟨a.length, hlen⟩
+    have hget : (steps p)[a.length]'(by simpa using hlen) = U := by
+      simp [he, List.getElem_append_right]
+    have hk : p k = true := by simpa [steps, stepEquiv, k, apply_dite, apply_ite] using hget
+    refine ⟨k, hk, ?_⟩
+    rw [twice_count_D_before, he]
+    simp [k, hj]
+  · rintro ⟨t, hu, hd⟩
+    let l := steps p
+    have hlt : t.val < l.length := by simp [l]
+    have hu' : l[t.val] = U := by simp [l, steps, stepEquiv, hu]
+    refine ⟨l.take t.val, l.drop (t.val + 1), ?_, ?_⟩
+    · calc
+        l = l.take t.val ++ l.drop t.val := (List.take_append_drop ..).symm
+        _ = _ := by rw [List.drop_eq_getElem_cons hlt, hu']
+    · rw [twice_count_D_before] at hd
+      change 2 * ((l.take t.val).count D : ℤ) = 2 * (j : ℤ) at hd
+      omega
+
+/-- **Dyck words of decreasing parking functions with a prescribed preference.** For every
+spot $0 \le j < n$, weakly decreasing parking functions of length $n$ that contain preference $j$
+are in bijection with Dyck words of semilength $n$ having an Up step preceded by exactly $j$
+Down steps.
+
+Source: Steve Butler et al., *Lucky Cars and Lucky Spots in Parking Functions*,
+Journal of Integer Sequences 29 (2026), Article 26.1.1, Section 4. -/
+public noncomputable def decreasingParkingPreferenceEquivDyckWord {n : ℕ} (j : Fin n) :
+    {f : {f : Fin n → Fin n // IsParkingFunction n f ∧ Antitone f} // ∃ i, f.1 i = j} ≃
+      {w : {w : DyckWord // w.semilength = n} //
+        ∃ a t, w.1.toList = a ++ U :: t ∧ a.count D = j.val} := by
+  refine (decreasingParkingPreferenceEquivPath j).trans
+    ((classicalPathEquivDyck (Nat.one_le_of_lt j.isLt)).subtypeEquiv ?_)
+  intro p
+  change _ ↔ ∃ a t, (toPaddedWord p.2).1.toList = a ++ U :: t ∧ a.count D = j.val
+  rw [classical_toPaddedWord_list]
+  exact (steps_column_iff p.1 j.val).symm
 
 end MetaMathlibExt
