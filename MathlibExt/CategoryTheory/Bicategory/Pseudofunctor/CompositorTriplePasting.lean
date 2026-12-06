@@ -47,7 +47,8 @@ def tripleComparisonRight {a b c d : D} (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d
   P.mapComp' f (g ≫ h) t hs ≪≫ whiskerLeftIso (P.map f) (P.mapComp g h) ≪≫
     (α_ (P.map f) (P.map g) (P.map h)).symm
 
-/-- Both complete three-arrow comparisons follow from the original full PF associativity law. -/
+/-- For a strict source bicategory, `tripleComparisonLeft` equals
+`tripleComparisonRight` at the same prescribed three-arrow composite. -/
 theorem tripleComparison_eq {a b c d : D} (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d)
     (t : a ⟶ d) (hsL : (f ≫ g) ≫ h = t) (hsR : f ≫ (g ≫ h) = t) :
     P.tripleComparisonLeft f g h t hsL = P.tripleComparisonRight f g h t hsR := by
@@ -72,7 +73,9 @@ universe w₁ v₁ u₁ w₂ v₂ u₂
 variable {D : Type u₁} [Bicategory.{w₁, v₁} D]
   {E : Type u₂} [Bicategory.{w₂, v₂} E] (P : Pseudofunctor D E)
 
-/-- The complete left comparison with the first source pair fixed before splitting its image. -/
+/-- If `hm : f ≫ g = m` and `ht : m ≫ h = t`, then
+`P.mapComp' m h t ht ≪≫ whiskerRightIso (P.mapComp' f g m hm) (P.map h)`
+equals `P.tripleComparisonLeft f g h t ((congrArg (fun k => k ≫ h) hm).trans ht)`. -/
 theorem adjustedTripleComparisonLeft_eq {a b c d : D}
     (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d)
     (m : a ⟶ c) (t : a ⟶ d) (hm : f ≫ g = m) (ht : m ≫ h = t) :
@@ -81,7 +84,10 @@ theorem adjustedTripleComparisonLeft_eq {a b c d : D}
   cases hm
   simp only [tripleComparisonLeft, Pseudofunctor.mapComp'_eq_mapComp]
 
-/-- The complete right comparison with its last source pair explicitly fixed. -/
+/-- If `hm : g ≫ h = m` and `ht : f ≫ m = t`, then
+`P.mapComp' f m t ht ≪≫ whiskerLeftIso (P.map f) (P.mapComp' g h m hm) ≪≫
+(α_ (P.map f) (P.map g) (P.map h)).symm`
+equals `P.tripleComparisonRight f g h t ((congrArg (fun k => f ≫ k) hm).trans ht)`. -/
 theorem adjustedTripleComparisonRight_eq {a b c d : D}
     (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d)
     (m : b ⟶ d) (t : a ⟶ d) (hm : g ≫ h = m) (ht : f ≫ m = t) :
@@ -93,7 +99,8 @@ theorem adjustedTripleComparisonRight_eq {a b c d : D}
 
 variable [Bicategory.Strict D]
 
-/-- Ordinary PF associativity at both original explicitly chosen pair composites. -/
+/-- For a strict source bicategory, the left and right comparisons built from
+both prescribed pair composites are equal, retaining the target associator. -/
 theorem adjustedTripleComparison_eq {a b c d : D}
     (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d)
     (mL : a ⟶ c) (mR : b ⟶ d) (t : a ⟶ d)

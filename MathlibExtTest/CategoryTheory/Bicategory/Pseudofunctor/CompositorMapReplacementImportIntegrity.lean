@@ -59,14 +59,14 @@ example {a b : A} {f g : a ⟶ b} (η : f ⟶ g) :
 
 example (a : A) :
     ((replaceMapViaIso F m I).mapId a).inv = (F.mapId a).inv ≫ (I (𝟙 a)).hom := by
-  simp only [replaceMapViaIso_mapId, Iso.trans_inv, Iso.symm_inv]
+  simp only [replaceMapViaIso_mapId, Iso.trans_inv, Iso.symm_inv] <;> rfl
 
 example {a b c : A} (f : a ⟶ b) (g : b ⟶ c) :
     ((replaceMapViaIso F m I).mapComp f g).inv =
       (whiskerLeftIso (m f) (I g)).inv ≫
         (whiskerRightIso (I f) (F.map g)).inv ≫
           (F.mapComp f g).inv ≫ (I (f ≫ g)).hom := by
-  simp only [replaceMapViaIso_mapComp, Iso.trans_inv, Iso.symm_inv, Category.assoc]
+  simp only [replaceMapViaIso_mapComp, Iso.trans_inv, Iso.symm_inv, Category.assoc] <;> rfl
 
 example (n : ∀ {a b : A}, (a ⟶ b) → (F.obj a ⟶ F.obj b))
     (J : ∀ {a b : A} (f : a ⟶ b), m f ≅ n f)
