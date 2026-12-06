@@ -10,13 +10,13 @@ $$s = 1 - \frac{d}{b} \in (0, 1), \qquad s' = 1 - \frac{d'}{b'} < 0 .$$
 
 Here $s$ is the probability that the lineage of a single cell growing at rates $(b, d)$ never dies out. The lesion is eradicated if and only if no type-$11$ lineage survives. With $k$ drugs the type space is $\{0,1\}^k$ and the construction is the same.
 
-## Depends on
-
-- [Limiting extinction probability in the supercritical case](../../../../../Probability/branching-processes/linear-birth-death-process/tendsto-extinction-prob-of-lt.md)
-
 ## Expansion
 
 For a linear birth–death process with rates $b > d$ started from one cell, the extinction probability $q$ solves $q = \frac{d}{b+d} + \frac{b}{b+d} q^2$, whose smaller root is $q = d/b$; hence the survival probability is $s = 1 - d/b$. Under treatment, sensitive lineages are subcritical ($b' < d'$) and die out almost surely, so failure requires a surviving fully resistant lineage, generated either before treatment (pre-existing resistance) or by mutation of the declining sensitive population during treatment. A fitness cost $c$ per resistance mutation can be added by letting a cell with $j$ resistance mutations divide at rate $(b - d)(1 - c)^j + d$.
+
+Statement prerequisites:
+
+- [Limiting extinction probability in the supercritical case](../../../../../Probability/branching-processes/linear-birth-death-process/tendsto-extinction-prob-of-lt.md)
 
 ## Sources
 
