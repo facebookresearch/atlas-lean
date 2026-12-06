@@ -3534,6 +3534,7 @@
   "CSLibExt/Computability/Distributed/LubyMISRounds": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Local distributed algorithms"},
   "CSLibExt/Computability/Distributed/MaxPropagation": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Synchronous maximum propagation"},
   "CSLibExt/Computability/Distributed/MonotonicSemilattice": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Replication and consistency"},
+  "CSLibExt/Computability/Distributed/OverwriteNewestRegister": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Sampled registers and polling drivers"},
   "CSLibExt/Computability/Distributed/Paxos/Algorithm": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Paxos consensus"},
   "CSLibExt/Computability/Distributed/Paxos/Voting": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Paxos consensus"},
   "CSLibExt/Computability/Distributed/PaxosSafety": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Paxos consensus"},
