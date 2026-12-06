@@ -250,6 +250,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 /-- The actual second-coordinate stupid truncation to resolution degrees at
 least `a`, using the native shifted integer embedding. -/
+@[implicit_reducible]
 def resolutionTail (K : HomologicalComplex₂ C (ComplexShape.down ℤ)
     (ComplexShape.down ℤ)) (a : ℤ) :
     HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
