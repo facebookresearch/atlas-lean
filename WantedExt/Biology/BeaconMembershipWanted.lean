@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.CDF
 public import MathlibExt.Probability.DeMoivreLaplace
 public import MathlibExt.Probability.DeMoivreLaplaceZeroOne
+public import MathlibExt.Probability.Quantile
 
 @[expose] public section
 
@@ -18,11 +19,6 @@ open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
 
 namespace WantedExt.Biology.BeaconMembershipWanted
-
-/-- The quantile `inf {t | u ≤ F_μ(t)}` of `μ` at level `u`: the generalized inverse of the
-cumulative distribution function `F_μ` of `μ`. -/
-noncomputable def quantile (μ : Measure ℝ) (u : ℝ) : ℝ :=
-  sInf {t : ℝ | u ≤ cdf μ t}
 
 /-- **Beacon likelihood-ratio test reduces to counting yes answers.** The measurable binary
 answers `X i` are independent under both hypotheses, with common no probabilities `D N` under
@@ -72,8 +68,8 @@ public theorem_wanted likelihoodRatioTest_reduces_to_yes_count
     TendstoInDistribution (fun n ω => deMoivreLaplaceStandardized X (1 - D N) n ω)
       atTop (id : ℝ → ℝ) (fun _ => P₀) (gaussianReal 0 1) ∧
     (∀ α : ℝ, 0 < α → α < 1 →
-      let z := quantile (gaussianReal 0 1) (1 - α)
-      let t' : ℕ → ℝ := fun n => quantile (P₀.map (S n)) (1 - α)
+      let z := cdfQuantile (gaussianReal 0 1) (1 - α)
+      let t' : ℕ → ℝ := fun n => cdfQuantile (P₀.map (S n)) (1 - α)
       (∀ n : ℕ, P₀.real {ω | t' n < S n ω} ≤ α ∧
         ∀ t < t' n, α < P₀.real {ω | t < S n ω}) ∧
       Tendsto (fun n : ℕ =>
@@ -81,7 +77,7 @@ public theorem_wanted likelihoodRatioTest_reduces_to_yes_count
       Tendsto (fun n : ℕ =>
         P₀.real {ω | n * (1 - D N) + z * Real.sqrt (n * D N * (1 - D N)) < S n ω})
         atTop (𝓝 α)) ∧
-    ((1.64 : ℝ) < quantile (gaussianReal 0 1) 0.95 ∧
-      quantile (gaussianReal 0 1) 0.95 < 1.65)
+    ((1.64 : ℝ) < cdfQuantile (gaussianReal 0 1) 0.95 ∧
+      cdfQuantile (gaussianReal 0 1) 0.95 < 1.65)
 
 end WantedExt.Biology.BeaconMembershipWanted
