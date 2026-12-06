@@ -36,3 +36,4 @@ Designs that genotype all markers on part of the sample and only promising marke
 - [Design Cost](design-cost.md)
 - [Minimum Cost Designs](minimum-cost-designs.md)
 - [Maximum Power Designs](maximum-power-designs.md)
+- [Joint analysis for two-stage case–control association designs](joint-analysis-two-stage.md)
