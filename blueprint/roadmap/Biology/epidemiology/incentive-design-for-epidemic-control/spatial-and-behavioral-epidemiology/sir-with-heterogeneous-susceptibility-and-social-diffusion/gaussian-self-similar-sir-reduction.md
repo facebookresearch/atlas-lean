@@ -24,9 +24,6 @@ so $(S, \bar\beta, I, R)$ is an SIR model whose transmission rate is depleted by
 
 Substituting the ansatz into the PDE and using $\varphi'(A) = -A\varphi(A)$ and $\varphi''(A) = (A^2 - 1)\varphi(A)$, every term becomes $\varphi(A)$ times a polynomial in $A$ with only constant and $A^2$ terms. Setting both coefficients to zero gives the equations for $\lambda$ and $S$; the equation for $I$ follows from $\int\beta(a)\,S(t,a)\,da = S(\beta_0 + \beta_1\lambda^2)$ for the half-normal profile. Differentiating $\bar\beta = \beta_0 + \beta_1\lambda^2$ gives $\dot{\bar\beta} = 2\beta_1\lambda\dot\lambda = -2I\beta_1^2\lambda^4/N - 2\mu_0\beta_1\lambda^2 + 2D\beta_1$.
 
-Statement prerequisites:
-
-- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 

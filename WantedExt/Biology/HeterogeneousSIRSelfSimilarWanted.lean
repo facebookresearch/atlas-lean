@@ -29,13 +29,11 @@ namespace WantedExt.Biology.HeterogeneousSIRSelfSimilarWanted
 
 open MeasureTheory
 
-/-- The self-similar profile `φ(A) = √(2/π) e^{-A²/2}`, the standard half-normal density
-on `A ≥ 0`. -/
+/-- The self-similar profile `φ(A) = √(2/π) e^{-A²/2}`. -/
 noncomputable def gaussProfile (A : ℝ) : ℝ :=
   Real.sqrt (2 / Real.pi) * Real.exp (-(A ^ 2 / 2))
 
-/-- The self-similar ansatz `S(t, a) = S(t) / λ(t) * φ(a / λ(t))`: at each time the
-susceptible density over the risk trait is truncated Gaussian with scale `λ(t)`. -/
+/-- The self-similar ansatz `S(t, a) = S(t) / λ(t) * φ(a / λ(t))`. -/
 noncomputable def selfSimilarDensity (S lam : ℝ → ℝ) (t a : ℝ) : ℝ :=
   S t / lam t * gaussProfile (a / lam t)
 
@@ -92,7 +90,7 @@ structure IsHeterogeneousSolution (β₀ β₁ γ N : ℝ) (μ₀ D : ℝ → �
 /-- **Gaussian self-similar reduction of the heterogeneous SIR model (existence form).** Assume the
 diffusion satisfies `σ² / 2 = D(t) ≥ 0` independently of the trait `a`, the transmission rate is
 quadratic, `β(a) = β₀ + β₁ a²` with `β₀, β₁ ≥ 0`, the background drift is linear,
-`μ_b(t, a) = -μ₀(t) a`, and the susceptible profile is truncated Gaussian. Then, for every
+`μ_b(t, a) = -μ₀(t) a`. Then, for every
 admissible initial state — compartment values `S0, I0, R0 ≥ 0` and a positive initial Gaussian scale
 `lam0 > 0` — there exist trajectories `(S, λ, I, R)` matching those values, with `λ > 0` on
 `[0, ∞)`, that solve the self-similar ODE system (`IsSelfSimilarODE`): the ansatz
