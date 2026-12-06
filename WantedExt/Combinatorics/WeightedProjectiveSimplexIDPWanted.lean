@@ -30,14 +30,12 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilb
 
 Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and
 Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
-simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The Hilbert basis theorem
-`almostIDP_hilbertBasis` is proved in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`, and
-`IsConeLatticePoint`,
-`IsHilbertBasisElement`, `hilbertBasis`, `homogenizedWeightedVertices` and
-`exceptionalHilbertColumn` are defined there. IDP, reflexivity, the Ehrhart function and
+simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. IDP, reflexivity, the Ehrhart function and
 the `h*`-polynomial are defined geometrically (not by the paper's number-theoretic criteria), so
-Theorems 1, 4 and 5 relate independent notions.
+Theorems 1, 4 and 5 relate independent notions. The theorem `almostIDP_hilbertBasis` is proved,
+and `IsConeLatticePoint`, `IsHilbertBasisElement`, `hilbertBasis`, `homogenizedWeightedVertices`
+and `exceptionalHilbertColumn` are defined, in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`.
 -/
 
 namespace MetaMathlibExt
