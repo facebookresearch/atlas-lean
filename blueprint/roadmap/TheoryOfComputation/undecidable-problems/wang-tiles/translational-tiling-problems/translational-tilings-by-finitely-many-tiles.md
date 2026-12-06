@@ -25,23 +25,19 @@ times, whose interiors are pairwise disjoint. For a fixed $k$, the *$k$-polyomin
 polyominoes, whether it tiles the plane by translations. Only translations are allowed (no rotations or reflections), and
 tiles match by shape only.
 
-## Depends on
-
-- [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
-- [Periodic tiling set](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/is-periodic-tiling-set.md)
-- [Polycube](../../../../Combinatorics/tilings-board-placements/fixed-polycubes/is-polycube-cells.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A monotiling of $G$ itself is the case $E = G$ of [tilings of an abelian group by translates](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/is-tiling.md).
 Golomb's encoding turns a set of Wang tiles into a set of the same number of polyominoes by bumps and dents on the sides of
 large squares, so tiling problems for polyominoes with an unbounded number of tiles inherit the undecidability of the
 domino problem; the results in this folder fix the number of tiles.
+
+Statement prerequisites:
+
+- [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
+- [Periodic tiling set](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/is-periodic-tiling-set.md)
+- [Polycube](../../../../Combinatorics/tilings-board-placements/fixed-polycubes/is-polycube-cells.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Sources
 
