@@ -127,6 +127,52 @@ example : frobeniusOfSqZero 2 bot_sq (quotientAugmentation q) = augmentation (de
   (RingHom.congr_fun
     (frobeniusOfSqZero_natural 2 ideal_sq bot_sq augmentation augmentation_preserves_ideal) q).symm
 
+private def diagonal : A →+* A × A := (RingHom.id A).prod (RingHom.id A)
+
+local instance : CharP (A × A) 2 :=
+  charP_of_injective_ringHom (f := diagonal) (fun _ _ h ↦ congrArg Prod.fst h) 2
+
+private abbrev J : Ideal (A × A) := Ideal.span {((t ^ 2, t ^ 2) : A × A)}
+
+private theorem diagonalIdeal_sq : J ^ 2 = ⊥ := by
+  rw [Ideal.span_singleton_pow]
+  have hs : (t ^ 2) ^ 2 = 0 := by rw [← pow_mul]; exact t_four
+  have hz : ((t ^ 2, t ^ 2) : A × A) ^ 2 = 0 := by
+    change ((t ^ 2) ^ 2, (t ^ 2) ^ 2) = (0, 0)
+    rw [hs]
+  rw [hz, Ideal.span_singleton_zero]
+
+private theorem diagonal_preserves_ideal : I ≤ J.comap diagonal := by
+  apply Ideal.span_le.mpr
+  rintro a (rfl : a = t ^ 2)
+  exact Ideal.mem_span_singleton_self _
+
+private abbrev quotientDiagonal : A ⧸ I →+* (A × A) ⧸ J :=
+  Ideal.quotientMap J diagonal diagonal_preserves_ideal
+
+private theorem diagonal_left : (diagonal.comp descent) q = (t ^ 2, t ^ 2) :=
+  congrArg diagonal descent_root
+
+private theorem diagonal_right :
+    ((frobeniusOfSqZero 2 diagonalIdeal_sq).comp quotientDiagonal) q = (t ^ 2, t ^ 2) := by
+  have hq : quotientDiagonal q = mk J (t, t) := Ideal.quotientMap_mk
+  change frobeniusOfSqZero 2 diagonalIdeal_sq (quotientDiagonal q) = _
+  rw [hq]
+  exact frobeniusOfSqZero_mk 2 diagonalIdeal_sq (t, t)
+
+example : ((diagonal.comp descent) q).1 ≠ 0 ∧ ((diagonal.comp descent) q).2 ≠ 0 := by
+  rw [diagonal_left]
+  exact ⟨t_sq_ne_zero, t_sq_ne_zero⟩
+
+example : ((frobeniusOfSqZero 2 diagonalIdeal_sq).comp quotientDiagonal) q ≠ 0 := by
+  rw [diagonal_right]
+  exact fun h ↦ t_sq_ne_zero (congrArg Prod.fst h)
+
+example : (diagonal.comp descent) q =
+    ((frobeniusOfSqZero 2 diagonalIdeal_sq).comp quotientDiagonal) q :=
+  RingHom.congr_fun
+    (frobeniusOfSqZero_natural 2 ideal_sq diagonalIdeal_sq diagonal diagonal_preserves_ideal) q
+
 end
 
 end FrobeniusOfSqZeroTest
