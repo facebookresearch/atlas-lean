@@ -2,6 +2,13 @@
 
 Polynomial models and networks evaluated under homomorphic encryption and packed linear algebra for their layers.
 
+- [Poly Layer](poly-layer.md)
+- [Eval](eval.md)
+- [Squares](squares.md)
+- [Poly Net](poly-net.md)
+- [Eval](eval-2.md)
+- [Append](append.md)
+- [Squares](squares-2.md)
 - [Polynomial neural networks for homomorphic inference](he-compatible-polynomial-networks.md)
 - [Packed additively homomorphic encryption](packed-additively-homomorphic-encryption.md)
 - [The diagonal method for a plaintext matrix times an encrypted vector](diagonal-matrix-vector-product.md)
