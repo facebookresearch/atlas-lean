@@ -81367,6 +81367,7 @@
 "MathlibExt.Analysis.RisingSunWanted.Analysis.RisingSun.HasRisingSunProperty": "5a8e67d94f3c4a52",
 "MathlibExt.Analysis.RisingSunWanted.Analysis.RisingSun.risingSunSet": "9f4597eaa261c201",
 "MathlibExt.Analysis.RisingSunWanted.Analysis.RisingSun.rising_sun_lemma": "d194952033c8646d",
+"MathlibExt.Analysis.RootsContinuityWanted.exists_pos_delta_roots_disc_card": "9db2b6568535fae4",
 "MathlibExt.Analysis.RoucheWanted.ComplexAnalysis.rouche_zero_count_eq": "fe1cf94b0d10eae8",
 "MathlibExt.Analysis.RubelHInfinityCoherenceWanted.Disc": "0d4e33383ee2208c",
 "MathlibExt.Analysis.RubelHInfinityCoherenceWanted.HInfinity": "1e648daa29715684",
