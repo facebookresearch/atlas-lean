@@ -12,7 +12,9 @@ and for every candidate $c \notin W$, $\mathrm{PAV}(W \cup \{c\}) - \mathrm{PAV}
 
 Removing $w$ lowers voter $i$'s term by $1/\lvert A_i \cap W\rvert$ exactly when $w \in A_i$. Summing over $w \in W$, voter $i$ contributes $\lvert A_i \cap W\rvert \cdot 1/\lvert A_i \cap W\rvert = 1$ if $A_i \cap W \ne \emptyset$ and $0$ otherwise. The formula for adding $c$ is the same computation for one candidate.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Approval-based committee elections](../../computational-social-choice/approval-based-committee-elections.md)
 
