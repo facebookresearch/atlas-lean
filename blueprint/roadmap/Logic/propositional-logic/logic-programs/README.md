@@ -20,5 +20,6 @@ Finite ground normal logic programs under the stable model semantics: models and
 - [Splitting set theorem](splitting-set-theorem.md)
 - [Mutual default negation has exactly two stable models](two-stable-models-for-mutual-default-negation.md)
 - [Tightness is equivalent to acyclicity of positive dependencies](tightness-and-acyclic-positive-dependencies.md)
+- [Splitting Set Spec](splitting-set-spec.md)
 - [Splitting sets of a finite ground normal program](splitting-set-of-a-ground-normal-program.md)
 - [The residual top program at a bottom interpretation](residual-program-above-a-splitting-set.md)
