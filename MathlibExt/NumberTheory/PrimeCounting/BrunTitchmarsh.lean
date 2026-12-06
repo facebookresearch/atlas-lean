@@ -182,6 +182,30 @@ private theorem btSieveDerivNumerator_mono {α β x y : ℝ}
     exact hfirst.trans hsecond
   linarith
 
+/-- For `0 < a`, `btSieveFunction α β` is monotone on `[a, b]` when the derivative numerator
+`α * x + β * (1 - log x)` is nonnegative on `[a, b]`. -/
+private theorem btSieveFunction_monotoneOn {α β a b : ℝ} (ha : 0 < a)
+    (hnum : ∀ x ∈ Set.Icc a b, 0 ≤ α * x + β * (1 - Real.log x)) :
+    MonotoneOn (btSieveFunction α β) (Set.Icc a b) := by
+  have hderiv (x : ℝ) (hx : x ∈ Set.Icc a b) :=
+    btSieveFunction_hasDerivAt α β x (ha.trans_le hx.1).ne'
+  exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc a b)
+    (HasDerivAt.continuousOn hderiv)
+    (fun x hx => (hderiv x (interior_subset hx)).hasDerivWithinAt)
+    (fun x hx => div_nonneg (hnum x (interior_subset hx)) (sq_nonneg x))
+
+/-- For `0 < a`, `btSieveFunction α β` is antitone on `[a, b]` when the derivative numerator
+`α * x + β * (1 - log x)` is nonpositive on `[a, b]`. -/
+private theorem btSieveFunction_antitoneOn {α β a b : ℝ} (ha : 0 < a)
+    (hnum : ∀ x ∈ Set.Icc a b, α * x + β * (1 - Real.log x) ≤ 0) :
+    AntitoneOn (btSieveFunction α β) (Set.Icc a b) := by
+  have hderiv (x : ℝ) (hx : x ∈ Set.Icc a b) :=
+    btSieveFunction_hasDerivAt α β x (ha.trans_le hx.1).ne'
+  exact antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc a b)
+    (HasDerivAt.continuousOn hderiv)
+    (fun x hx => (hderiv x (interior_subset hx)).hasDerivWithinAt)
+    (fun x hx => div_nonpos_of_nonpos_of_nonneg (hnum x (interior_subset hx)) (sq_nonneg x))
+
 private theorem btSieveFunction_le_max_endpoints {α β L U v : ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hturn : β / α ≤ L)
     (hLv : L ≤ v) (hvU : v ≤ U) :
@@ -190,40 +214,14 @@ private theorem btSieveFunction_le_max_endpoints {α β L U v : ℝ}
   have hLpos : 0 < L := lt_of_lt_of_le (div_pos hβ hα) hturn
   have hvpos : 0 < v := hLpos.trans_le hLv
   by_cases hsign : α * v + β * (1 - Real.log v) ≤ 0
-  · have hanti : AntitoneOn (btSieveFunction α β) (Set.Icc L v) := by
-      apply antitoneOn_of_deriv_nonpos (convex_Icc L v)
-      · intro x hx
-        exact (btSieveFunction_hasDerivAt α β x
-          (ne_of_gt (hLpos.trans_le hx.1))).continuousAt.continuousWithinAt
-      · intro x hx
-        have hx' := interior_subset hx
-        exact (btSieveFunction_hasDerivAt α β x
-          (ne_of_gt (hLpos.trans_le hx'.1))).differentiableAt.differentiableWithinAt
-      · intro x hx
-        have hx' := interior_subset hx
-        have hnum := btSieveDerivNumerator_mono hα hβ (hturn.trans hx'.1) hx'.2
-        have hderiv := (btSieveFunction_hasDerivAt α β x
-          (ne_of_gt (hLpos.trans_le hx'.1))).deriv
-        rw [hderiv]
-        exact div_nonpos_of_nonpos_of_nonneg (hnum.trans hsign) (sq_nonneg x)
+  · have hanti : AntitoneOn (btSieveFunction α β) (Set.Icc L v) :=
+      btSieveFunction_antitoneOn hLpos fun x hx =>
+        (btSieveDerivNumerator_mono hα hβ (hturn.trans hx.1) hx.2).trans hsign
     exact (hanti ⟨le_rfl, hLv⟩ ⟨hLv, le_rfl⟩ hLv).trans (le_max_left _ _)
   · have hsign' : 0 ≤ α * v + β * (1 - Real.log v) := le_of_not_ge hsign
-    have hmono : MonotoneOn (btSieveFunction α β) (Set.Icc v U) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Icc v U)
-      · intro x hx
-        exact (btSieveFunction_hasDerivAt α β x
-          (ne_of_gt (hvpos.trans_le hx.1))).continuousAt.continuousWithinAt
-      · intro x hx
-        have hx' := interior_subset hx
-        exact (btSieveFunction_hasDerivAt α β x
-          (ne_of_gt (hvpos.trans_le hx'.1))).differentiableAt.differentiableWithinAt
-      · intro x hx
-        have hx' := interior_subset hx
-        have hnum := btSieveDerivNumerator_mono hα hβ (hturn.trans hLv) hx'.1
-        have hderiv := (btSieveFunction_hasDerivAt α β x
-          (ne_of_gt (hvpos.trans_le hx'.1))).deriv
-        rw [hderiv]
-        exact div_nonneg (hsign'.trans hnum) (sq_nonneg x)
+    have hmono : MonotoneOn (btSieveFunction α β) (Set.Icc v U) :=
+      btSieveFunction_monotoneOn hvpos fun x hx =>
+        hsign'.trans (btSieveDerivNumerator_mono hα hβ (hturn.trans hLv) hx.1)
     exact (hmono ⟨le_rfl, hvU⟩ ⟨hvU, le_rfl⟩ hvU).trans (le_max_right _ _)
 
 private theorem btFirstDerivNumerator_pos {v : ℝ} (hv : 0 < v) :
@@ -243,23 +241,10 @@ private theorem btFirstDerivNumerator_pos {v : ℝ} (hv : 0 < v) :
 
 private theorem btSieveFunction_firstRange {v : ℝ} (hv : 1 < v) (hv20 : v ≤ 20) :
     btSieveFunction (1 / 4) (3 / 2) v < 1 := by
-  have hmono : MonotoneOn (btSieveFunction (1 / 4) (3 / 2)) (Set.Ici 1) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Ici 1)
-    · intro x hx
-      exact (btSieveFunction_hasDerivAt (1 / 4) (3 / 2) x
-        (ne_of_gt (zero_lt_one.trans_le hx))).continuousAt.continuousWithinAt
-    · intro x hx
-      have hx' := interior_subset hx
-      exact (btSieveFunction_hasDerivAt (1 / 4) (3 / 2) x
-        (ne_of_gt (zero_lt_one.trans_le hx'))).differentiableAt.differentiableWithinAt
-    · intro x hx
-      have hx' := interior_subset hx
-      have hxpos : 0 < x := zero_lt_one.trans_le hx'
-      have hderiv :=
-        (btSieveFunction_hasDerivAt (1 / 4) (3 / 2) x hxpos.ne').deriv
-      rw [hderiv]
-      exact div_nonneg (btFirstDerivNumerator_pos hxpos).le (sq_nonneg x)
-  exact (hmono hv.le (by norm_num) hv20).trans_lt btSieveFunction_twenty
+  have hmono : MonotoneOn (btSieveFunction (1 / 4) (3 / 2)) (Set.Icc 1 20) :=
+    btSieveFunction_monotoneOn zero_lt_one fun x hx =>
+      (btFirstDerivNumerator_pos (zero_lt_one.trans_le hx.1)).le
+  exact (hmono ⟨hv.le, hv20⟩ ⟨by norm_num, le_rfl⟩ hv20).trans_lt btSieveFunction_twenty
 
 private theorem btSieveFunction_secondRange {v : ℝ} (h18v : 18 ≤ v) (hv270 : v ≤ 270) :
     btSieveFunction (1 / 6) 3 v < 1 := by
