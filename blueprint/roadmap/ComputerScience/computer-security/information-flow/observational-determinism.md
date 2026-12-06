@@ -11,7 +11,9 @@ $$m \approx_\zeta m' \wedge m \Downarrow T \wedge m' \Downarrow T' \implies T \a
 for all initial configurations: every execution looks the same to the low observer, however the scheduler resolves nondeterminism. Unlike possibilistic definitions, the
 condition is preserved by refinement of the scheduler. The relation $\approx_\zeta$ on traces is not transitive.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Security levels, policies and low equivalence](security-levels-policies-and-low-equivalence.md)
 
