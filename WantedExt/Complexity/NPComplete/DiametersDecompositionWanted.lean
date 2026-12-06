@@ -20,10 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
-public import Mathlib.Combinatorics.SimpleGraph.Diam
+public import CSLibExt.Complexity.NPComplete.DiametersDecompositionDefs
 
 @[expose] public section
 
@@ -69,25 +66,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: well-formed for GRAPH COLORING (the edge list describes a
-simple graph on `Fin n`), `n ≥ 1`, and `0 < K`. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ 0 < i.1 ∧ 0 < i.2.2
-
-/-- The graph decomposes into two edge-disjoint factors `F₁`, `F₂` with equal diameters, the
-diameter of `F₁` being at most `K`. -/
-def DiametersDecompositionFeasible (i : GraphColoringInstance) : Prop :=
-  ∃ F₁ F₂ : SimpleGraph (Fin i.1), F₁ ⊔ F₂ = Graph i ∧ Disjoint F₁ F₂ ∧
-    F₁.ediam = F₂.ediam ∧ F₁.ediam ≤ (i.2.2 : ℕ∞)
-
-open Classical in
-/-- DIAMETERS DECOMPOSITION as a decision problem over bitstrings. -/
-noncomputable def diametersDecompositionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ DiametersDecompositionFeasible i)
-  | none => false
 
 /-- **DIAMETERS DECOMPOSITION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

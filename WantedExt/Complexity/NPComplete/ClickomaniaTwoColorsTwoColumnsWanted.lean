@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ClickomaniaWanted
+public import CSLibExt.Complexity.NPComplete.ClickomaniaTwoColorsTwoColumnsDefs
 
 @[expose] public section
 
@@ -55,19 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed CLICKOMANIA board (a full rectangle with at
-least one block) with at most two columns and at most two colors. -/
-def WellFormed (B : Board) : Prop :=
-  Clickomania.WellFormed B ∧ B.length ≤ 2 ∧ ∃ a b : ℕ, ∀ col ∈ B, ∀ x ∈ col, x = a ∨ x = b
-
-open Classical in
-/-- CLICKOMANIA with two colors and two columns as a decision problem over bitstrings. -/
-noncomputable def clickomaniaTwoColorsTwoColumnsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := Board) x with
-  | some i => decide (WellFormed i ∧ ClickomaniaFeasible i)
-  | none => false
 
 /-- **CLICKOMANIA with two colors and two columns belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

@@ -23,12 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Orientation
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Data.Finset.Card
-public import WantedExt.Complexity.NPComplete.DirectedBandwidthWanted
+public import CSLibExt.Complexity.NPComplete.DirectedBandwidthRootedTreesDefs
 
 @[expose] public section
 
@@ -75,27 +70,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The digraph of the instance on `Fin n`: an arc `u → v` when `(u, v)` is listed. -/
-def Graph (i : DirectedBandwidthInstance) : Digraph (Fin i.1) where
-  Adj u v := ((u : ℕ), (v : ℕ)) ∈ i.2.1
-
-/-- Well-formedness of an instance: a well-formed DIRECTED BANDWIDTH instance whose underlying
-undirected graph is a tree, in which every vertex has at most 1 distinct in-neighbour and at most
-2 distinct out-neighbours. -/
-def WellFormed (i : DirectedBandwidthInstance) : Prop :=
-  DirectedBandwidth.WellFormed i ∧ (Graph i).toSimpleGraphInclusive.IsTree ∧
-    ∀ v, ((Finset.range i.1).filter fun u => (u, v) ∈ i.2.1).card ≤ 1 ∧
-      ((Finset.range i.1).filter fun w => (v, w) ∈ i.2.1).card ≤ 2
-
-open Classical in
-/-- DIRECTED BANDWIDTH for rooted directed trees with out-degree at most 2, as a decision
-problem over bitstrings. -/
-noncomputable def directedBandwidthRootedTreesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := DirectedBandwidthInstance) x with
-  | some i => decide (WellFormed i ∧ DirectedBandwidth.DirectedBandwidthFeasible i)
-  | none => false
 
 /-- **DIRECTED BANDWIDTH belongs to NP for rooted directed trees with maximum in-degree 1 and
 maximum out-degree at most 2.** A yes-instance has a polynomially bounded certificate checkable in

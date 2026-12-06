@@ -20,11 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ThreeColorabilityMonopolarWanted
+public import CSLibExt.Complexity.NPComplete.MonopolarityTriangleFreeDefs
 
 @[expose] public section
 
@@ -56,31 +52,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count and edge list. -/
-abbrev MonopolarityTriangleFreeInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : MonopolarityTriangleFreeInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`, and the
-graph has no triangle. -/
-def WellFormed (i : MonopolarityTriangleFreeInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).CliqueFree 3
-
-/-- The graph is monopolar. -/
-def MonopolarityTriangleFreeFeasible (i : MonopolarityTriangleFreeInstance) : Prop :=
-  ThreeColorabilityMonopolar.IsMonopolar (Graph i)
-
-open Classical in
-/-- MONOPOLARITY OF TRIANGLE-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def monopolarityTriangleFreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MonopolarityTriangleFreeInstance) x with
-  | some i => decide (WellFormed i ∧ MonopolarityTriangleFreeFeasible i)
-  | none => false
 
 /-- **MONOPOLARITY OF TRIANGLE-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

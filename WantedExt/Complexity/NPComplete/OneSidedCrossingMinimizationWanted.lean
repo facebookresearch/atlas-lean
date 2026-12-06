@@ -20,8 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.OneSidedCrossingMinimizationDefs
 
 @[expose] public section
 
@@ -53,35 +52,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the vertices of `U` in their fixed order, the vertices of `W`, the edges
-`(u, w)`, and the bound `K`. -/
-abbrev OneSidedCrossingMinimizationInstance := List ℕ × List ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The number of crossings of the two-layer drawing with `U` in the order `U` and `W` in the
-order `order`: ordered pairs of edges `((u₁, w₁), (u₂, w₂))` with `u₁` before `u₂` and `w₂` before
-`w₁`. -/
-def crossings (U order : List ℕ) (E : List (ℕ × ℕ)) : ℕ :=
-  (E.product E).countP fun p =>
-    U.idxOf p.1.1 < U.idxOf p.2.1 ∧ order.idxOf p.2.2 < order.idxOf p.1.2
-
-/-- Well-formedness of an instance: `U` and `W` are listed without repetition, and the edges are
-listed without repetition and join a vertex of `U` to a vertex of `W`. -/
-def WellFormed (i : OneSidedCrossingMinimizationInstance) : Prop :=
-  i.1.Nodup ∧ i.2.1.Nodup ∧ i.2.2.1.Nodup ∧ ∀ e ∈ i.2.2.1, e.1 ∈ i.1 ∧ e.2 ∈ i.2.1
-
-/-- Some linear order of `W` gives a two-layer drawing with at most `K` crossings. -/
-def OneSidedCrossingMinimizationFeasible (i : OneSidedCrossingMinimizationInstance) : Prop :=
-  ∃ order : List ℕ, order.Perm i.2.1 ∧ crossings i.1 order i.2.2.1 ≤ i.2.2.2
-
-open Classical in
-/-- ONE-SIDED CROSSING MINIMIZATION as a decision problem over bitstrings. -/
-noncomputable def oneSidedCrossingMinimizationDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := OneSidedCrossingMinimizationInstance) x with
-  | some i => decide (WellFormed i ∧ OneSidedCrossingMinimizationFeasible i)
-  | none => false
 
 /-- **ONE-SIDED CROSSING MINIMIZATION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

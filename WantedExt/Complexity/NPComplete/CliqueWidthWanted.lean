@@ -21,11 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import Mathlib.Combinatorics.SimpleGraph.Sum
+public import CSLibExt.Complexity.NPComplete.CliqueWidthDefs
 
 @[expose] public section
 
@@ -35,8 +31,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.CliqueWidth
 # CLIQUE-WIDTH is NP-complete
 
 INSTANCE: a graph `G = (V, E)` (finite, simple, undirected, with at least one vertex) and an
-integer `K`. QUESTION: is the clique-width of `G` at most `K`? Fellows, Rosamond, Rotics and Szeider (2009): "given a graph
-`G` and an integer `k`, deciding whether the clique-width of `G` is at most `k` is NP-complete."
+integer `K`. QUESTION: is the clique-width of `G` at most `K`? Fellows, Rosamond, Rotics and
+Szeider (2009): "given a graph `G` and an integer `k`, deciding whether the clique-width of `G`
+is at most `k` is NP-complete."
 
 The clique-width of `G` (Courcelle and Olariu, 2000) is the least `k` such that `G` is the
 graph of a `k`-expression: a term built from `k` vertex labels by the operations
@@ -64,51 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`), edge list, and the bound `K`. -/
-abbrev CliqueWidthInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : CliqueWidthInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- `Generated k V H l`: the graph `H` on `V` with vertex labels `l : V → Fin k` is the value of
-a `k`-expression. -/
-inductive Generated (k : ℕ) : (V : Type) → SimpleGraph V → (V → Fin k) → Prop
-  /-- `i(v)`: a single vertex with label `i`. -/
-  | vertex (i : Fin k) : Generated k Unit ⊥ fun _ => i
-  /-- `G ⊕ H`: the disjoint union of two labelled graphs. -/
-  | union {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} {l : V → Fin k}
-      {m : W → Fin k} :
-      Generated k V G l → Generated k W H m → Generated k (V ⊕ W) (G ⊕g H) (Sum.elim l m)
-  /-- `η_{i,j}`, `i ≠ j`: join every vertex labelled `i` to every vertex labelled `j`. -/
-  | join {V : Type} {G : SimpleGraph V} {l : V → Fin k} (i j : Fin k) (hij : i ≠ j) :
-      Generated k V G l →
-        Generated k V (G ⊔ SimpleGraph.fromRel fun u v => l u = i ∧ l v = j) l
-  /-- `ρ_{i→j}`: relabel every vertex labelled `i` to `j`. -/
-  | relabel {V : Type} {G : SimpleGraph V} {l : V → Fin k} (i j : Fin k) :
-      Generated k V G l → Generated k V G fun v => if l v = i then j else l v
-
-/-- Well-formedness of an instance: the graph has at least one vertex (clique-width is defined
-for such graphs), and the edge list describes a simple graph (no duplicate edges in either
-orientation, no self-loops, endpoints in range). -/
-def WellFormed (i : CliqueWidthInstance) : Prop :=
-  0 < i.1 ∧ i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1
-
-/-- The clique-width of the graph is at most `K`: the graph is isomorphic to the graph of some
-`K`-expression. -/
-def CliqueWidthFeasible (i : CliqueWidthInstance) : Prop :=
-  ∃ (V : Type) (H : SimpleGraph V) (l : V → Fin i.2.2), Generated i.2.2 V H l ∧
-    Nonempty (Graph i ≃g H)
-
-open Classical in
-/-- CLIQUE-WIDTH as a decision problem over bitstrings. -/
-noncomputable def cliqueWidthDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CliqueWidthInstance) x with
-  | some i => decide (WellFormed i ∧ CliqueWidthFeasible i)
-  | none => false
 
 /-- **CLIQUE-WIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

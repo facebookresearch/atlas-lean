@@ -21,12 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import WantedExt.Complexity.NPComplete.BandwidthWanted
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.BandwidthTreesMaxDegreeThreeDefs
 
 @[expose] public section
 
@@ -58,26 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : Bandwidth.BandwidthInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-open Classical in
-/-- Well-formedness of an instance: the parent's (a simple edge list on `Fin n`), the graph is a
-tree with every vertex of degree at most `3`, and `0 < K ≤ n`. -/
-def WellFormed (i : Bandwidth.BandwidthInstance) : Prop :=
-  Bandwidth.WellFormed i ∧ (Graph i).IsTree ∧ (∀ v, (Graph i).degree v ≤ 3) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- BANDWIDTH for trees of maximum degree 3 as a decision problem over bitstrings. -/
-noncomputable def bandwidthTreesMaxDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := Bandwidth.BandwidthInstance) x with
-  | some i => decide (WellFormed i ∧ Bandwidth.BandwidthFeasible i)
-  | none => false
 
 /-- **BANDWIDTH for trees of maximum degree 3 belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

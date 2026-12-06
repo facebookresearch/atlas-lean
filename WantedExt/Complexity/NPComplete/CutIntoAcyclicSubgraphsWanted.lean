@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CutIntoAcyclicSubgraphsDefs
 
 @[expose] public section
 
@@ -66,36 +64,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and the arc list (an entry `(u, v)`
-is the arc `u → v`). -/
-abbrev CutIntoAcyclicSubgraphsInstance := ℕ × List (ℕ × ℕ)
-
-/-- The arc relation of the digraph on `Fin n`: `Arc i u v` when `(u, v)` is a listed arc. -/
-def Arc (i : CutIntoAcyclicSubgraphsInstance) (u v : Fin i.1) : Prop :=
-  ((u : ℕ), (v : ℕ)) ∈ i.2
-
-/-- Well-formedness of an instance: the arc list describes a digraph on `0, …, n - 1` without
-loops or repeated arcs (no arc listed twice, both endpoints below `n`, no arc from a vertex to
-itself). -/
-def WellFormed (i : CutIntoAcyclicSubgraphsInstance) : Prop :=
-  i.2.Nodup ∧ ∀ a ∈ i.2, a.1 < i.1 ∧ a.2 < i.1 ∧ a.1 ≠ a.2
-
-/-- Some partition of the vertices into two classes (a colouring `c : Fin n → Fin 2`) leaves no
-directed cycle (closed directed walk of positive length, `SimpleGraph.IsDirectedCycle`) inside
-one class, so both classes induce acyclic subgraphs. -/
-def CutIntoAcyclicSubgraphsFeasible (i : CutIntoAcyclicSubgraphsInstance) : Prop :=
-  ∃ c : Fin i.1 → Fin 2, ∀ (m : ℕ) (f : Fin (m + 2) → Fin i.1),
-    SimpleGraph.IsDirectedCycle (Arc i) m f → ¬ ∃ col, ∀ j, c (f j) = col
-
-open Classical in
-/-- CUT INTO ACYCLIC SUBGRAPHS as a decision problem over bitstrings. -/
-noncomputable def cutIntoAcyclicSubgraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CutIntoAcyclicSubgraphsInstance) x with
-  | some i => decide (WellFormed i ∧ CutIntoAcyclicSubgraphsFeasible i)
-  | none => false
 
 /-- **CUT INTO ACYCLIC SUBGRAPHS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
