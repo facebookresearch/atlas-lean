@@ -57,7 +57,7 @@ theorem coop_comp_naturality (η : F ⟶ G) (θ : G ⟶ H) {a b : Coop A} (f : a
             ≫ η.app (Coop.unob b) ◁ (θ.naturality (Coop.toB f)).hom)
             ≫ (α_ (η.app (Coop.unob b)) (θ.app (Coop.unob b)) (H.map (Coop.toB f))).inv := rfl
   rw [h1, h2]
-  simp only [Category.assoc]
+  simp only [Category.assoc] <;> rfl
 
 -- `coop` reverses vertical composition of strong transformations.
 -- Not `rfl`, unlike `co_comp`; components agree and naturality differs only by re-bracketing.
