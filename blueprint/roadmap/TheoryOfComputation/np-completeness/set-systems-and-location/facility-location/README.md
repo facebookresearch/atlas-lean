@@ -19,3 +19,8 @@
 - [K-FACILITY DISPERSION](k-facility-dispersion/README.md)
 - [K-FACILITY LOCATION](k-facility-location/README.md)
 - [METRIC FACILITY LOCATION](metric-facility-location/README.md)
+- [Facility location cost](cost.md)
+- [Relaxed facility location feasibility](relaxed-feasible.md)
+- [Facility location with binary openings](mixed-feasible.md)
+- [Integral facility location feasibility](integral-feasible.md)
+- [Optimal facility location cost](opt.md)

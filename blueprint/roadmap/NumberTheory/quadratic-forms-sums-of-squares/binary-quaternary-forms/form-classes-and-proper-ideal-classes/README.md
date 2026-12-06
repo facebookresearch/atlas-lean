@@ -1,6 +1,14 @@
 # Form classes and proper ideal classes
 
+- [The class number of the order $\mathbb{Z} + f\mathcal{O}_K$ is the Gauss class number $h(f^2D)$](nat-card-class-group-order-of-conductor.md)
+- [The class number of an imaginary quadratic field is the Gauss class number $h(D)$](nat-card-class-group-integral-closure-eq.md)
 - [Form classes and proper ideal classes of an imaginary quadratic order](form-classes-equiv-proper-ideal-classes.md)
+- [The root of a positive definite form](coe-eq-of-root.md)
+- [The lattice of the root is $a^{-1}\mathfrak{a}_f$](lattice-of-tau-eq-inv-smul.md)
+- [The lattice of the root is a proper ideal of $\mathcal{O}$](is-proper-ideal-of-tau-of-root.md)
+- [$j(\tau_f) = j(\mathfrak{a}_f)$](j-invariant-eq-j-function-of-root.md)
+- [The $j$-function at the root of a form and the $j$-invariant of its ideal](j-function-root-eq-j-invariant.md)
+- [The $j$-invariants of the proper ideal classes are the values $j(\tau_f)$ at reduced forms](exists-unique-reduced-of-is-proper-ideal.md)
 - [A lattice $\mathbb{Z} + \mathbb{Z}\omega$ determines $\omega$ up to sign and translation](lattice-of-tau-eq-iff.md)
 - [The discriminant of an order does not depend on the basis](sq-sub-conj-eq-of-lattice-of-tau-eq.md)
 - [The discriminant of an order is a negative integer](exists-sq-sub-conj-eq-int-cast.md)
