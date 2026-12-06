@@ -116,6 +116,7 @@
 - [lassosum: the LASSO from summary statistics with a shrunk reference LD matrix](lassosum-summary-statistic-lasso.md)
 - [Posterior mean marker effect under a point-normal prior without linkage disequilibrium](ldpred-point-normal-posterior-mean-without-ld.md)
 - [PRS-CSx: coupled continuous shrinkage prior for cross-population polygenic prediction](prs-csx-coupled-continuous-shrinkage-prior.md)
+- [Marginal Estimates](marginal-estimates-2.md)
 - [Sampling law of marginal effect estimates in a linkage-disequilibrium region](sampling-law-of-regional-marginal-effect-estimates.md)
 - [Transfer-learning update of a polygenic score](transfer-learning-polygenic-score-update.md)
 - [Haplotype phasing and imputation](haplotype-phasing-and-imputation/README.md)
