@@ -1,0 +1,8 @@
+# `ϑ_τ` through the Riemann theta function
+
+For `τ ∈ 𝔖_g`,
+`ϑ_τ(z) = det(2y)^{1/4} exp(π/2 ᵗz y⁻¹ z) θ(τ, z)`.
+
+## Sources
+
+- É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, Comment. Math. Helv. 89 (2014), 343–403, proof of Lemme 8.2, p. 397.

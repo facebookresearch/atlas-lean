@@ -10,10 +10,12 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences
+public import MathlibExt.Combinatorics.Enumerative.Partition.VnArrangementCount
 public import MathlibExt.Combinatorics.Enumerative.Partition.VnArrangementCountConsecutive
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Data.Int.Interval
 public import MathlibExt.Combinatorics.Enumerative.Partition.DiagonalMaxPartitionSpec
+public import MathlibExt.Combinatorics.Enumerative.Partition.DiagonalSequencesCardDiagonalClassOfTruncate
 
 /-!
 # Diagonal sequences of integer partitions
@@ -53,43 +55,6 @@ public theorem_wanted exists_unique_diagonalNormalForm {n : ℕ} (hn : 0 < n)
         diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q' s') →
         q' = q ∧ ∀ k ∈ Finset.Icc 1 q, s' k = s k
 
-/-- **The diagonal class lies between the maximal and minimal partitions in majorization.** Let
-$p$ be a partition of $n$, let $q$ be a natural number and $s = (s_k)$ a sequence of natural
-numbers, and suppose that the diagonal sequence of $p$ is $(1, 2, \dots, q, q^{(s_q)},
-(q-1)^{(s_{q-1})}, \dots, 1^{(s_1)})$ followed by zeros, where $v^{(m)}$ denotes $m$ copies of
-$v$. Let $\alpha$ be the parts of $p$ in decreasing order, let
-$\bar\alpha = (\bar\alpha_1, \dots, \bar\alpha_q)$ with
-$\bar\alpha_i = q - i + 1 + \sum_{k=i}^{q} s_k$, and let
-$\underline\alpha = (q^{(s_q + 1)}, (q-1)^{(s_{q-1} + 1)}, \dots, 1^{(s_1 + 1)})$. Then
-$\bar\alpha \succ \alpha$ and $\alpha \succ \underline\alpha$, where for lists $a$ and $b$,
-$a \succ b$ means $b_1 + \dots + b_k \le a_1 + \dots + a_k$ for every $k$ up to the length of
-the shorter list.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Proposition 5. -/
-public theorem_wanted diagonalMaxPartition_majorizes_majorizes_min {n : ℕ}
-    (p : Nat.Partition n) (q : ℕ) (s : ℕ → ℕ)
-    (hd : diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q s)) :
-    PartitionMajorizes (diagonalMaxPartition q s) (p.parts.sort (· ≥ ·)) ∧
-      PartitionMajorizes (p.parts.sort (· ≥ ·)) (diagonalMinPartition q s)
-
-/-- **Counting $k$-vn-arrangements of a multiset.** Let $k \le t$ be natural numbers, let
-$b_0, b_1, \dots$ be natural numbers, and let $M$ be the multiset of integers containing $b_i$
-copies of $i$ for each $0 \le i \le t$, so that $M$ has $m = b_0 + \dots + b_t$ elements. Then
-the number of $k$-vn-arrangements of $M$, that is, orderings $(v_1, \dots, v_m)$ of $M$ with
-$v_{j+1} - v_j \le k$ for all $j$, is
-$$
-\binom{b_0 + \dots + b_k}{b_0, \dots, b_k} \prod_{i=1}^{t-k} \binom{b_i + \dots + b_{i+k}}{b_{i+k}}
-$$
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Proposition 7. -/
-public theorem_wanted vnArrangementCount_eq_multinomial_mul_prod (t k : ℕ) (hk : k ≤ t)
-    (b : ℕ → ℕ) :
-    vnArrangementCount k (∑ i ∈ Finset.range (t + 1), Multiset.replicate (b i) (i : ℤ)) =
-      Nat.multinomial (Finset.range (k + 1)) b *
-        ∏ i ∈ Finset.Icc 1 (t - k), (∑ j ∈ Finset.Icc i (i + k), b j).choose (b (i + k))
-
 /-- **Partitions in a diagonal class with more parts than the initial staircase.** Let $\alpha$
 be a partition of $n$ with diagonal sequence $\delta(\alpha) = (d_j)_{j \ge 1}$, set $d_0 = 0$,
 and let $q, L \ge 0$ be integers with $d_j = j$ for all $1 \le j \le q$, $d_{q+1} \ne q + 1$,
@@ -120,23 +85,6 @@ public theorem_wanted card_diagonalClass_filter_card_parts_eq_of_lt {n : ℕ}
           ((diagonalSequence p.parts i - diagonalSequence p.parts (i + 1)) +
               (diagonalSequence p.parts (i + 1) - diagonalSequence p.parts (i + 2))).choose
             (diagonalSequence p.parts i - diagonalSequence p.parts (i + 1))
-
-/-- **Truncating the staircase of a diagonal sequence.** For $m \ge 0$ and a sequence
-$s = (s_1, s_2, \dots)$ of natural numbers, let $d(m, s)$ be the sequence
-$(1, 2, \dots, m, m^{(s_m)}, (m-1)^{(s_{m-1})}, \dots, 1^{(s_1)})$ followed by zeros, where
-$v^{(r)}$ means $r$ copies of $v$, and let $n(m, s) = m(m+1)/2 + \sum_{j=1}^{m} j s_j$. Let
-$1 \le k < q$ with $s_k \ge 2$ and $s_j = 0$ for all $k < j \le q$. Then the number of partitions
-of $n(q, s)$ with diagonal sequence $d(q, s)$ equals the number of partitions of $n(k, s)$ with
-diagonal sequence $d(k, s)$.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Corollary 6 (4). -/
-public theorem_wanted card_diagonalClassOf_truncate (q k : ℕ) (s : ℕ → ℕ) (hk : 1 ≤ k)
-    (hkq : k < q) (hsk : 2 ≤ s k) (hs : ∀ j ∈ Finset.Ioc k q, s j = 0) :
-    (diagonalClassOf (q * (q + 1) / 2 + ∑ j ∈ Finset.Icc 1 q, j * s j)
-        (diagonalOfList (diagonalNormalForm q s))).card =
-      (diagonalClassOf (k * (k + 1) / 2 + ∑ j ∈ Finset.Icc 1 k, j * s j)
-        (diagonalOfList (diagonalNormalForm k s))).card
 
 /-- **Diagonal classes of size at most three.** Let $\alpha$ be a partition of $n \ge 1$, let
 $d = \delta(\alpha)$ be its diagonal sequence, written without its trailing zeros, and let

@@ -350,35 +350,7 @@ private theorem inorder_balance {α : Type u} (color : Color) (left : Tree α)
     (key : α) (right : Tree α) :
     inorder (balance color left key right) =
       inorder (Tree.node color left key right) := by
-  cases color with
-  | red => simp [balance_red]
-  | black =>
-    cases left with
-    | empty =>
-      cases right with
-      | empty => simp [balance]
-      | node cr a yy b =>
-        cases cr <;> cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp [balance, List.append_assoc]
-    | node cl a yy b =>
-      cases cl with
-      | black =>
-        cases right with
-        | empty => simp [balance]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp [balance, List.append_assoc]
-      | red =>
-        cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          cases right with
-          | empty => simp [balance, List.append_assoc]
-          | node cr e z f =>
-            cases cr <;> cases e <;> cases f <;>
-              (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-              simp [balance, List.append_assoc]
+  fun_cases balance color left key right <;> simp [List.append_assoc]
 
 private theorem mem_balance {α : Type u} {y : α} (color : Color) (left : Tree α)
     (key : α) (right : Tree α) :
@@ -395,131 +367,47 @@ private theorem blackHeight_balance {α : Type u} (color : Color) (left : Tree �
     (key : α) (right : Tree α) :
     blackHeight (balance color left key right) =
       blackHeight (Tree.node color left key right) := by
-  cases color with
-  | red => simp [balance_red]
-  | black =>
-    cases left with
-    | empty =>
-      cases right with
-      | empty => simp [balance]
-      | node cr a yy b =>
-        cases cr <;> cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp [balance, blackHeight]
-    | node cl a yy b =>
-      cases cl with
-      | black =>
-        cases right with
-        | empty => simp [balance]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp [balance, blackHeight]
-      | red =>
-        cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          cases right with
-          | empty => simp [balance, blackHeight]
-          | node cr e z f =>
-            cases cr <;> cases e <;> cases f <;>
-              (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-              simp [balance, blackHeight]
+  fun_cases balance color left key right <;> simp [blackHeight]
 
 private theorem balanced_balance {α : Type u} {color : Color} {left right : Tree α}
     {key : α} (hLeft : Balanced left) (hRight : Balanced right)
     (hEq : blackHeight left = blackHeight right) :
     Balanced (balance color left key right) := by
-  cases color with
-  | red =>
-    rw [balance_red]
-    exact ⟨hLeft, hRight, hEq⟩
-  | black =>
-    cases left with
-    | empty =>
-      cases right with
-      | empty => simp [balance, Balanced]
-      | node cr a yy b =>
-        cases cr <;> cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp_all [balance, Balanced, blackHeight] <;> omega
-    | node cl a yy b =>
-      cases cl with
-      | black =>
-        cases right with
-        | empty => simp_all [balance, Balanced, blackHeight]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp_all [balance, Balanced, blackHeight] <;> omega
-      | red =>
-        cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          cases right with
-          | empty => simp_all [balance, Balanced, blackHeight] <;> omega
-          | node cr e z f =>
-            cases cr <;> cases e <;> cases f <;>
-              (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-              simp_all [balance, Balanced, blackHeight] <;> omega
+  fun_cases balance color left key right <;> grind [Balanced, blackHeight]
 
 private theorem redOk_balance_black_left {α : Type u} {left right : Tree α} {key : α}
     (hLeft : AlmostRedOk left) (hRight : RedOk right) :
     RedOk (balance .black left key right) := by
-  cases left with
-  | empty =>
-    cases right with
-    | empty => simp [balance, RedOk]
-    | node cr a yy b =>
-      cases cr <;> cases a <;> cases b <;>
-        (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-        simp_all [balance, RedOk, AlmostRedOk, colorOf]
-  | node cl a yy b =>
-    cases cl with
-    | black =>
-      cases right with
-      | empty => simp_all [balance, RedOk, AlmostRedOk]
-      | node cr e z f =>
-        cases cr <;> cases e <;> cases f <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp_all [balance, RedOk, AlmostRedOk, colorOf]
-    | red =>
-      cases a <;> cases b <;>
-        (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-        cases right with
-        | empty => simp_all [balance, RedOk, AlmostRedOk, colorOf]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp_all [balance, RedOk, AlmostRedOk, colorOf]
+  generalize hColor : Color.black = color
+  fun_cases balance color left key right
+  case case5 =>
+    -- no rotation applies, so `left` has no red-red redex and is `RedOk`
+    subst hColor
+    cases left with
+    | empty => grind [RedOk, AlmostRedOk, colorOf]
+    | node rootColor leftChild rootKey rightChild =>
+      cases rootColor <;>
+        rcases leftChild with _ | ⟨_ | _, _, _, _⟩ <;>
+        rcases rightChild with _ | ⟨_ | _, _, _, _⟩ <;>
+        grind [RedOk, AlmostRedOk, colorOf]
+  all_goals simp_all [RedOk, AlmostRedOk, colorOf]
 
 private theorem redOk_balance_black_right {α : Type u} {left right : Tree α} {key : α}
     (hLeft : RedOk left) (hRight : AlmostRedOk right) :
     RedOk (balance .black left key right) := by
-  cases left with
-  | empty =>
+  generalize hColor : Color.black = color
+  fun_cases balance color left key right
+  case case5 =>
+    -- no rotation applies, so `right` has no red-red redex and is `RedOk`
+    subst hColor
     cases right with
-    | empty => simp [balance, RedOk]
-    | node cr a yy b =>
-      cases cr <;> cases a <;> cases b <;>
-        (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-        simp_all [balance, RedOk, AlmostRedOk, colorOf]
-  | node cl a yy b =>
-    cases cl with
-    | black =>
-      cases right with
-      | empty => simp_all [balance, RedOk, AlmostRedOk]
-      | node cr e z f =>
-        cases cr <;> cases e <;> cases f <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp_all [balance, RedOk, AlmostRedOk, colorOf]
-    | red =>
-      cases a <;> cases b <;>
-        (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-        cases right with
-        | empty => simp_all [balance, RedOk, AlmostRedOk, colorOf]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp_all [balance, RedOk, AlmostRedOk, colorOf]
+    | empty => grind [RedOk, AlmostRedOk, colorOf]
+    | node rootColor leftChild rootKey rightChild =>
+      cases rootColor <;>
+        rcases leftChild with _ | ⟨_ | _, _, _, _⟩ <;>
+        rcases rightChild with _ | ⟨_ | _, _, _, _⟩ <;>
+        grind [RedOk, AlmostRedOk, colorOf]
+  all_goals simp_all [RedOk, AlmostRedOk, colorOf]
 
 private theorem all_mono {α : Type u} {p q : α → Prop} (h : ∀ y, p y → q y)
     {tree : Tree α} (hAll : All p tree) : All q tree :=
