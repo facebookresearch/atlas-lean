@@ -16,7 +16,7 @@ $$
 C_{\mathrm{event}}=\sum_{i:V_i>0}\frac{V_i}{V}\,c_i.
 $$
 
-Zero-volume intervals have no weight; if the whole event has zero volume, its concentration is undefined, not zero. If only part of an event was measured, the ratio for that part is not by itself the EMC for the whole event.
+The concentration map is defined on positive-volume events only; a zero extension of the quotient is not an observed concentration. In a piecewise interface, return no value when $V=0$, even though the load then equals zero. Dry subintervals have no weight. If only part of an event was measured, the ratio for that part is not by itself the EMC for the whole event.
 
 ## A time average that gives the wrong load
 

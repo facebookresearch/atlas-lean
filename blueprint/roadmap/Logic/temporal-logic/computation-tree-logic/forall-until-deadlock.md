@@ -1,4 +1,4 @@
-# $\mathsf{A}(\varphi\,\mathsf{U}\,\psi)$ at a deadlocked state
+# $\mathsf{A}\lbrack \varphi\,\mathsf{U}\,\psi\rbrack$ at a deadlocked state
 
 Let $s$ be a state of a
 labelled transition system with an atom valuation, and suppose that $s$ is deadlocked: there is
