@@ -20,10 +20,10 @@ A subword history over an alphabet is a formal expression built from words
 word `u` by the number of occurrences of `u` as a scattered subword and
 evaluates the arithmetic over the integers.
 
-The scattered count `scatteredCount` is defined in
-`MathlibExt.TheoryOfComputation.SubwordHistory`. `SubwordHistory` and `eval`
-are defined there too. `scalarMul` and `powSH` are defined there, and
-`extended_subwordHistory_eval` is proved there. `Equivalent` is agreement of
+`scatteredCount`, `SubwordHistory`, `eval`, `scalarMul` and `powSH` are
+defined in `MathlibExt.TheoryOfComputation.SubwordHistory`, and
+`extended_subwordHistory_eval` is proved in
+`MathlibExt.TheoryOfComputation.SubwordHistory`. `Equivalent` is agreement of
 values on every word (for instance, for distinct letters `a ≠ b`, `a × b` and
 `ab + ba` are equivalent), and `IsLetterRestricted` says every monomial is a
 single letter or `λ`.
