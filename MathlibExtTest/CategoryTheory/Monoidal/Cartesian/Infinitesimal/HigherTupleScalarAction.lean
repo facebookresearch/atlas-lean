@@ -134,4 +134,56 @@ example : (read (scaledThenRepeat ≫ reduceTuple) 1) ^ 2 ≠ 0 := by
   rw [readReduce, readRepeat, readAct, readPoint]
   decide
 
+private abbrev unitScaled : T ⟶ D Source :=
+  CartesianMonoidalCategory.lift (𝟙 T) point ≫ η[Source] ▷ D Source ≫ scale Source 2 2
+
+example : unitScaled = point := by
+  unfold unitScaled
+  rw [higherInfinitesimalsTuple.scale_unit, CartesianMonoidalCategory.leftUnitor_hom,
+    CartesianMonoidalCategory.lift_snd]
+
+example : (read unitScaled 0, read unitScaled 1) = (6, 0) := by
+  have h : unitScaled = act η[Source] point := by
+    unfold unitScaled act
+    rw [CartesianMonoidalCategory.lift_whiskerRight_assoc, Category.id_comp]
+  rw [h, readAct, readAct, readPoint, readPoint]
+  decide
+
+private abbrev scalarPair : T ⟶ (Source ⊗ Source) ⊗ D Source :=
+  CartesianMonoidalCategory.lift (CartesianMonoidalCategory.lift three three) point
+
+private abbrev multiplyThenScale : T ⟶ D Source :=
+  scalarPair ≫ μ[Source] ▷ D Source ≫ scale Source 2 2
+
+private abbrev scaleTwice : T ⟶ D Source :=
+  scalarPair ≫ (α_ (Source : Type) Source (D Source)).hom ≫
+    (Source : Type) ◁ scale Source 2 2 ≫ scale Source 2 2
+
+example : multiplyThenScale = scaleTwice := by
+  unfold multiplyThenScale scaleTwice
+  rw [higherInfinitesimalsTuple.scale_assoc Source 2 2]
+
+example : (read multiplyThenScale 0, read multiplyThenScale 1) = (6, 0) := by
+  have h : multiplyThenScale = act (three * three) point := by
+    unfold multiplyThenScale scalarPair act
+    rw [CartesianMonoidalCategory.lift_whiskerRight_assoc, ← Hom.mul_def]
+  rw [h, readAct, readAct, readPoint, readPoint]
+  decide
+
+example : (read scaleTwice 0, read scaleTwice 1) = (6, 0) := by
+  have hPair : scalarPair ≫ (α_ (Source : Type) Source (D Source)).hom =
+      CartesianMonoidalCategory.lift three (CartesianMonoidalCategory.lift three point) := by
+    apply ConcreteCategory.hom_ext
+    intro stage
+    rfl
+  have h : scaleTwice = act three (act three point) := by
+    unfold scaleTwice act
+    rw [← Category.assoc scalarPair, hPair, CartesianMonoidalCategory.lift_whiskerLeft_assoc]
+  rw [h, readAct, readAct, readAct, readAct, readPoint, readPoint]
+  decide
+
+example : (read scaled 0, read scaled 1) = (18, 0) := by
+  rw [readAct, readAct, readPoint, readPoint]
+  decide
+
 end HigherTupleScalarActionTest
