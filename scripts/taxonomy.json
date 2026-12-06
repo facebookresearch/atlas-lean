@@ -14102,6 +14102,7 @@
   "Domains/Chemistry/ParticleBalances/AggregationBreakage": {"to": "Chemistry/chemical-kinetics", "title": "Particle population balances"},
   "Domains/Chemistry/ParticleBalances/ExplicitEuler": {"to": "Chemistry/chemical-kinetics", "title": "Particle population balances"},
   "Domains/Chemistry/ParticleBalances/SizeIndependentGrowth": {"to": "Chemistry/chemical-kinetics", "title": "Particle population balances"},
+  "Domains/Chemistry/ParticleBalances/TwoPivot": {"to": "Chemistry/chemical-kinetics", "title": "Particle population balances"},
   "Domains/Chemistry/Physisorption/BetIsotherm": {"to": "Chemistry/analytical-chemistry", "title": "Physisorption surface area and porosity"},
   "Domains/Chemistry/Physisorption/CriticalPoreDiameter": {"to": "Chemistry/analytical-chemistry", "title": "Capillary condensation in nanoporous materials"},
   "Domains/Chemistry/Physisorption/GurvichRule": {"to": "Chemistry/analytical-chemistry", "title": "Physisorption surface area and porosity"},

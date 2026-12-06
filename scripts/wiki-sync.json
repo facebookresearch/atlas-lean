@@ -57648,6 +57648,7 @@
 "Domains.Chemistry.Kinetics.PseudoSecondOrderSorption.tendsto_psoUptake": "01044d86df4dbf90",
 "Domains.Chemistry.MineralProcessing.BondEnergy.bond_energy_identities": "6a324fe10f41f784",
 "Domains.Chemistry.MineralProcessing.TwoProductFormula.two_product_formula": "c003b7f41d1d6115",
+"Domains.Chemistry.ParticleBalances.TwoPivot.two_pivot_moments": "294b0d75e09c45ec",
 "Domains.Chemistry.Physisorption.BetIsotherm.betConstant": "4e9046c01db11221",
 "Domains.Chemistry.Physisorption.BetIsotherm.betLinearTerm": "411068b3cb0b58cf",
 "Domains.Chemistry.Physisorption.BetIsotherm.betLinearTerm_betUptake": "4c36b6e4b2977493",
