@@ -13,7 +13,9 @@ implicit flows.
 Two values are *$H$-equivalent*, $v_1 \sim_H v_2$, if they are equal, if both have label at least $H$, or if they are closures $(\lambda x.e, \theta_1)^k$ and $(\lambda x.e, \theta_2)^k$ with the same
 code, the same label and $\theta_1 \sim_H \theta_2$, where two environments are $H$-equivalent when they have the same domain and are pointwise $H$-equivalent; stores are *$H$-compatible*, $\sigma_1 \approx_H \sigma_2$, if they agree up to $\sim_H$ on their common addresses.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Security levels, policies and low equivalence](../information-flow/security-levels-policies-and-low-equivalence.md)
 
