@@ -22691,6 +22691,7 @@
   "WantedExt/Analysis/PDE/LaplaceMeanValueWanted": {"to": "Analysis/potential-theory", "title": "Maximum principle for harmonic functions"},
   "WantedExt/Analysis/ParabolicLiouvilleCriticalExponentOWR1050Problem012Wanted": {"to": "Analysis/partial-differential-equations", "title": "Heat equation"},
   "WantedExt/Analysis/PathSignature/TreeLikeWanted": {"to": "Analysis/rough-paths-and-path-signatures", "title": "Tree-like paths and uniqueness of the signature"},
+  "WantedExt/Analysis/PeriodicUpwindDiffusionWanted": {"to": "Analysis/numerical-analysis", "title": "Upwind scheme"},
   "WantedExt/Analysis/PolyaSchoenbergConvolutionAMR22Problem6009Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
   "WantedExt/Analysis/ProductQuasiconformalMapsWanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Product structure of quasiconformal maps"},
   "WantedExt/Analysis/PseudoconvexDomainHomotopySphereAMR119Problem0036Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Pseudoconvex domains"},

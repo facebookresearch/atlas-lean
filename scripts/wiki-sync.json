@@ -80498,6 +80498,7 @@
 "MathlibExt.Analysis.Numerical.periodicUpwindDiffusionStep": "bcffc28da609cffe",
 "MathlibExt.Analysis.Numerical.periodicUpwindDiffusionStep_mem_Icc": "a13401eb66d4f79d",
 "MathlibExt.Analysis.Numerical.periodic_upwind_diffusion_scheme": "c46e9ce3c4e0aae5",
+"MathlibExt.Analysis.Numerical.periodic_upwind_diffusion_scheme_properties": "318517eb9e633027",
 "MathlibExt.Analysis.Numerical.staggeredLeapfrog": "0230ef4e75e67cf8",
 "MathlibExt.Analysis.Numerical.staggeredLeapfrog_eq_stormerVerlet": "cb180c713f427bf0",
 "MathlibExt.Analysis.Numerical.stormerVerlet": "92765f5ec71bf8ab",
