@@ -43,7 +43,7 @@ loci in three major immune-cell types", Nature Genetics (2017), Online Methods,
 
 @[expose] public section
 
-namespace WantedExt.Biology.SingleCausalProfileLikelihoodWanted
+namespace Domains.Biology.StatisticalGenetics.SingleCausalProfileLikelihood
 
 open Matrix WithLp MetaMathlibExt
 
@@ -184,4 +184,4 @@ public theorem causalLogLik_profile {M : ℕ} (S : Matrix (Fin M) (Fin M) ℝ)
     ring
   exact ⟨hPart1, hPart2, hPart3⟩
 
-end WantedExt.Biology.SingleCausalProfileLikelihoodWanted
+end Domains.Biology.StatisticalGenetics.SingleCausalProfileLikelihood
