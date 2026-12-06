@@ -9,6 +9,5 @@ Correcting base-level errors in long-read genome assemblies with aligned short r
 - [Pileup](pileup.md)
 - [Depth Contribution](depth-contribution.md)
 - [Fractional Depth](fractional-depth.md)
-- [Default Parameters](default-parameters.md)
 - [Uniquely Aligned At](uniquely-aligned-at.md)
 - [Fractional-depth pileup polishing rule](fractional-depth-pileup-polishing-rule.md)

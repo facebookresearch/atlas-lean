@@ -1,3 +1,4 @@
 # Uniquely Aligned At
 
-Every read with a surviving observation at `x` has exactly one reported alignment.
+Every read with an alignment that keeps an observation at position `x` after trimming has
+exactly one reported alignment.

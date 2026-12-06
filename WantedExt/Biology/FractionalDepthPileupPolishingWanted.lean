@@ -22,24 +22,28 @@ inductive Base where
   | a | c | g | t
   deriving DecidableEq
 
-/-- An empty deletion observation, a single base, or an insertion string. -/
+/-- An observation at one assembly position: a word over the alphabet {A, C, G, T} that is
+empty for a deletion, one base, or longer for an insertion. -/
 abbrev Token := List Base
 
-/-- Aligned read bases in assembly orientation, with the half-open read-coordinate span
-attributed to each assembly position. Unaligned clipping is excluded from `bases`.
-`none` means no coverage; equal span endpoints represent a covering deletion. -/
+/-- An alignment of a read: its aligned bases in assembly orientation, without unaligned
+clipping, and for each assembly position either no coverage or the half-open span of read
+coordinates attributed to that position; equal span endpoints represent a covering deletion. -/
 structure Alignment where
   bases : List Base
   spanAt : ℕ → Option (ℕ × ℕ)
 
-/-- The initial run of identical bases and one additional base. -/
+/-- The end-trimming count of a list of bases: the number of bases in its initial run of
+identical bases, plus one, and `0` for the empty list. -/
 def endTrim (bases : List Base) : ℕ :=
   match bases with
   | [] => 0
   | b :: _ => (bases.takeWhile (· == b)).length + 1
 
-/-- Retain an observation when its entire span survives trimming both ends.
-Equal endpoints yield `some []`, a deletion; insertion tokens contain all bases in the span. -/
+/-- The trimmed observation of an alignment at position `x`: when the position is covered and
+its whole span survives trimming the end-trimming count from each end of the alignment, the
+bases in the span (empty for a deletion, all bases of the span for an insertion); otherwise no
+observation. -/
 def trimmedToken (alignment : Alignment) (x : ℕ) : Option Token :=
   match alignment.spanAt x with
   | none => none
@@ -49,29 +53,29 @@ def trimmedToken (alignment : Alignment) (x : ℕ) : Option Token :=
         some ((alignment.bases.drop first).take (last - first))
       else none
 
-/-- Each inner list is the complete reported alignment collection of one read.
-Lists retain alignment multiplicity even when observed tokens coincide. -/
+/-- The pileup at assembly position `x`: the trimmed observations at `x` of all reported
+alignments of all reads, listed with multiplicity, where each inner list of `reads` is the
+complete alignment collection of one read. -/
 def pileup (reads : List (List Alignment)) (x : ℕ) : List Token :=
   reads.flatMap fun alignments => alignments.filterMap (trimmedToken · x)
 
 def count (reads : List (List Alignment)) (x : ℕ) (ν : Token) : ℕ :=
   (pileup reads x).count ν
 
-/-- One alignment's depth contribution, with `alignmentCount` the read's full reported
-alignment count. A surviving deletion contributes the same weight as a base or insertion. -/
+/-- One alignment's contribution to the depth at `x`: `1 / n` if it keeps an observation at `x`
+after trimming (a deletion counts), and `0` otherwise, where `n` is the read's number of
+reported alignments. -/
 noncomputable def depthContribution (alignmentCount : ℕ) (alignment : Alignment)
     (x : ℕ) : ℝ :=
   if (trimmedToken alignment x).isSome then (1 : ℝ) / alignmentCount else 0
 
-/-- Every surviving covering alignment has weight `1 / alignments.length`, using all
-reported alignments of its read, including those not covering `x`. Depth and counts use
-the same trimmed coverage convention, including empty deletion observations. -/
+/-- The fractional depth at `x`: the sum, over all reads and their reported alignments, of the
+alignments' depth contributions, so each alignment that keeps an observation at `x` after
+trimming contributes `1 / n`, where `n` counts all reported alignments of its read, including
+those not covering `x`. -/
 noncomputable def fractionalDepth (reads : List (List Alignment)) (x : ℕ) : ℝ :=
   (reads.map fun alignments =>
     (alignments.map fun alignment => depthContribution alignments.length alignment x).sum).sum
-
-/-- The default valid fraction, invalid fraction and minimum alignment count. -/
-noncomputable def defaultParameters : ℝ × ℝ × ℕ := (1 / 2, 1 / 5, 5)
 
 def Valid (reads : List (List Alignment)) (x : ℕ) (φVal : ℝ) (nMin : ℕ)
     (ν : Token) : Prop :=
@@ -92,7 +96,8 @@ noncomputable def polishedCall (reads : List (List Alignment)) (x : ℕ)
   classical
   exact if h : ∃ ν, CanReplace reads x φInv φVal nMin current ν then h.choose else current
 
-/-- Every read with a surviving observation at `x` has exactly one reported alignment. -/
+/-- Every read with an alignment that keeps an observation at position `x` after trimming has
+exactly one reported alignment. -/
 def UniquelyAlignedAt (reads : List (List Alignment)) (x : ℕ) : Prop :=
   ∀ alignments ∈ reads,
     (∃ alignment ∈ alignments, (trimmedToken alignment x).isSome = true) →
@@ -109,9 +114,12 @@ For `0 < φInv < φVal` and `nMin ≥ 1`, a token is valid strictly above
 `max (φVal * depth) nMin`, and invalid strictly below `φInv * depth`. Replace the current call
 exactly when the replacement is the unique valid token, differs from the current call, and all
 other tokens present in the pileup are invalid. Otherwise retain the current call.
-The default parameters are `(φVal, φInv, nMin) = (1/2, 1/5, 5)`.
+The default parameters `(φVal, φInv, nMin) = (1/2, 1/5, 5)` are
+`Cslib.Bioinformatics.Assembly.PileupPolishing.Params.default`.
 
-With unique alignment, total counts equal fractional depth; if `φVal ≥ 1/2`, validity is unique.
+With unique alignment at `x`, total counts equal fractional depth, and if also `φVal ≥ 1/2`, at
+most one token is valid. These counting properties follow from the rule; the source states the
+rule and the depth weighting.
 A present token between the thresholds, including equality, is neither valid nor invalid and
 blocks an edit. Select one surviving covered position for each reported alignment of a read:
 the `depthContribution` terms used by `fractionalDepth` sum to one over those placements.

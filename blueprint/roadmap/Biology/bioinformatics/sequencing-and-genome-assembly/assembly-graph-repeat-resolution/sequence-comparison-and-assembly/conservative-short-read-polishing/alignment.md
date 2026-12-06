@@ -1,5 +1,5 @@
 # Alignment
 
-Aligned read bases in assembly orientation, with the half-open read-coordinate span
-attributed to each assembly position. Unaligned clipping is excluded from `bases`.
-`none` means no coverage; equal span endpoints represent a covering deletion.
+An alignment of a read: its aligned bases in assembly orientation, without unaligned
+clipping, and for each assembly position either no coverage or the half-open span of read
+coordinates attributed to that position; equal span endpoints represent a covering deletion.

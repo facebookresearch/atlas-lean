@@ -1,4 +1,5 @@
 # Depth Contribution
 
-One alignment's depth contribution, with `alignmentCount` the read's full reported
-alignment count. A surviving deletion contributes the same weight as a base or insertion.
+One alignment's contribution to the depth at `x`: `1 / n` if it keeps an observation at `x`
+after trimming (a deletion counts), and `0` otherwise, where `n` is the read's number of
+reported alignments.
