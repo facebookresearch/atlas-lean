@@ -43,8 +43,8 @@ theorem isXOS_of_union_inter_le {M : Type*} [DecidableEq M] {v : Finset M → �
     (hs : ∀ S T : Finset M, v (S ∪ T) + v (S ∩ T) ≤ v S + v T) : IsXOS v :=
   isXOS_of_diminishing_marginal he hm ((isSubmodular_iff_union_inter_le_and_marginal_sum v).1.2 hs)
 
-/-- **Normalized monotone submodular set functions are XOS; XOS set functions are monotone and
-subadditive.** Let `f` be a real function on the finite subsets of a type `A`.
+/-- **Normalized monotone submodular functions are XOS; XOS functions are monotone, subadditive.**
+Let `f` be a real function on the finite subsets of a type `A`.
 
 1. If `f ∅ = 0` and `f` is monotone and submodular, `f (insert x T) - f T ≤ f (insert x S) - f S`
    whenever `S ⊆ T` and `x ∉ T` (`MaxNTimesCoverage.IsSubmodular`), then `f` is XOS (`IsXOS f`):
