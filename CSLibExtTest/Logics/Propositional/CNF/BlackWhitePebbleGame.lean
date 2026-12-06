@@ -139,7 +139,7 @@ private theorem three_le_space (P : BlackWhitePebbling G 2) : 3 ≤ P.space := b
 -- Both prices of the fork are 3.
 example : bwPebblingPrice G 2 = 3 ∧ blackPebblingPrice G 2 = 3 := by
   obtain ⟨hbw, hb⟩ := isLeast_bwPebblingPrice_and_blackPebblingPrice
-    fork.wellFounded_toDigraph_adj (2 : Fin 3)
+    fork.isAcyclic_toDigraph (2 : Fin 3)
   obtain ⟨P, hP⟩ := hbw.1
   obtain ⟨Q, -, hQ⟩ := hb.1
   refine ⟨le_antisymm ?_ ?_, le_antisymm ?_ ?_⟩
