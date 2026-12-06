@@ -36,6 +36,7 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.Probability.Statistics.Measurement.Scales
+public import MathlibExt.Probability.Statistics.WilcoxonGaussianNull
 public import MathlibExt.Probability.Statistics.WilcoxonSignedRank
 public import MathlibExt.Probability.Statistics.WilcoxonSignOrbit
 public import MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
@@ -61,19 +62,6 @@ def subsetSumCount := MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
   (since := "2026-12-02")]
 alias subsetSum_moments_symm :=
   MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments.subsetSum_moments_symm
-
-/-- **Wilcoxon's normal null.** Let `μ` be a probability measure, `σ² > 0`, and
-`D_1, …, D_n : Ω → ℝ` independent measurable random variables, each Gaussian with mean `0` and
-variance `σ²`. Then for every `t`, `P(W⁺ = t) = c_n(t) / 2ⁿ`.
-
-Sources: F. Wilcoxon, "Individual comparisons by ranking methods", Biometrics Bull. 1 (1945) 80–83.
--/
-public theorem_wanted measureReal_signedRankStatistic_eq_of_gaussian {Ω : Type*}
-    [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] {n : ℕ} (D : Fin n → Ω → ℝ)
-    (hD : ∀ i, Measurable (D i)) (hind : iIndepFun D μ) (σsq : NNReal) (hσ : 0 < σsq)
-    (hlaw : ∀ i, μ.map (D i) = gaussianReal 0 σsq) (t : ℕ) :
-    μ.real {ω | signedRankStatistic (fun i => D i ω) = t} =
-      WilcoxonSubsetSumMoments.subsetSumCount n t / (2 : ℝ) ^ n
 
 /-- The signed-rank statistic, now defined in the Wilcoxon sign-orbit library. -/
 @[deprecated MathlibExt.Probability.Statistics.WilcoxonSignOrbit.signedRankStatistic
