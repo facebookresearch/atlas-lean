@@ -29,7 +29,7 @@ Coherence only on initial/final sides and two adjacent layers, never full chain.
 ## Scope
 * Inverse recognition narrow: `Iso.hom` vs `inv` of defeq isos, defeq identities,
   `map₂`-lifted pairs, composite reversals. No `IsIso` instances or hypotheses.
-* Geodesic normal form via deleting inverse pairs whose interval commutes (Wrathall).
+* Bounded reduction deletes recognized inverse pairs after commuting their intervals together.
 * No other generator equations; fails explicitly on different lengths, no path,
   overlapping transposition, or failed bridge.
 
