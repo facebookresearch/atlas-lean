@@ -27,8 +27,9 @@ Integrating the equation twice against the regular centre gives the Volterra equ
 
 written here as `θ = T θ` with kernel `K x s = s (1 - s/x)`. A function is a solution on
 `[0, b]` (`LaneEmden3.IsSol b θ`) when it is continuous there and a fixed point of `T`.
-Because `0 ≤ K x s ≤ s` and `∫₀ˣ K x s ds = x²/6`, the operator is a contraction near the
-centre, and an iterated Grönwall estimate gives uniqueness on every `[0, b]`.
+Because `0 ≤ K x s ≤ s` and `∫₀ˣ K x s ds = x²/6`, on `C([0, 1/2])` the operator maps the closed
+ball of radius `2` into itself and is a contraction with constant `1/2` there, and an iterated
+Grönwall estimate gives uniqueness on every `[0, b]`.
 
 ## ii. Key results
 
