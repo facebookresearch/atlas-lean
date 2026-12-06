@@ -24,12 +24,9 @@ graphs are trees, citing P. D. Seymour and P. W. Shor, private communications (1
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import WantedExt.Complexity.NPComplete.GraphMinorTestingWanted
+public import CSLibExt.Complexity.NPComplete.TreeMinorContainmentDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -74,20 +71,6 @@ in `Cslib.Complexity.NP` (`treeMinorContainment_mem_NP`) and a polynomial-time m
 to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
 `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
-
-/-- Well-formedness of an instance: a well-formed GRAPH MINOR TESTING instance (two simple edge
-lists) in which both `G` and `H` are trees. -/
-def WellFormed (i : GraphMinorTestingInstance) : Prop :=
-  GraphMinorTesting.WellFormed i ∧ (hostGraph i).G.IsTree ∧ (patternGraph i).G.IsTree
-
-open Classical in
-/-- TREE MINOR CONTAINMENT as a decision problem over bitstrings. -/
-noncomputable def treeMinorContainmentDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphMinorTestingInstance) x with
-  | some i => decide (WellFormed i ∧ GraphMinorTestingFeasible i)
-  | none => false
 
 /-- **TREE MINOR CONTAINMENT belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

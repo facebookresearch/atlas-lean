@@ -24,10 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.TriangleFreeKColorabilityDefs
 
 @[expose] public section
 
@@ -65,21 +62,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance for the fixed number of colors `k`: a well-formed GRAPH
-K-COLORABILITY instance whose number of colors is `k` and whose graph is triangle-free (has no
-3-clique). -/
-def WellFormed (k : ℕ) (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ i.2.2 = k ∧ (Graph i).CliqueFree 3
-
-open Classical in
-/-- K-COLORABILITY OF TRIANGLE-FREE GRAPHS, for the fixed number of colors `k`, as a decision
-problem over bitstrings. -/
-noncomputable def triangleFreeKColorabilityDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed k i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 /-- **K-COLORABILITY OF TRIANGLE-FREE GRAPHS belongs to NP for every fixed `K ≥ 3`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
