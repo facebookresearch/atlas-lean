@@ -18,7 +18,7 @@ Since $y_2 \le y_1$ componentwise, $y_1$ is dominated by $y_2$ in the source's s
 
 ## Remarks
 
-The source's claims beyond the statement above. The [Shinar–Feinberg theorem](../../chemical-reaction-network-theory/absolute-concentration-robustness-shinar-feinberg.md) gives ACR in $X_i$ under the hypotheses of the corollary (Section 3, Theorem 3.1). Since the network is conservative, the chain moves on a finite set, so the extinction event is the same as absorption, with probability one, in a set of states at which every non-terminal complex is turned off: the reactions that sustain robustness can no longer fire (Section 3.1, the absorption statement after Theorem 3.2).
+The source's claims beyond the statement above. Theorem 3.1 (Section 3), due to Shinar and Feinberg (the [Shinar–Feinberg theorem](../../chemical-reaction-network-theory/absolute-concentration-robustness-shinar-feinberg.md)): "Consider a deterministic mass-action system that admits a positive steady state and suppose that the deficiency of the underlying reaction network is one. If, in the network, there are two non-terminal complexes that differ only in species S, then the system has ACR in S." After Theorem 3.2 (Section 3.1): "Hence, a trajectory of the stochastically modelled system will, with a probability of one, be absorbed by a set of states for which all of the non-terminal complexes are turned off. In particular, the propensity of reactions out of the complexes y1 and y2 will be zero."
 
 ## Sources
 

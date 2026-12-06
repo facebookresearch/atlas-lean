@@ -20,8 +20,7 @@ equilibrium of its deterministic mass-action model for some rate constants, and 
 non-terminal complexes `y₁`, `y₂` that differ only in `Xᵢ`, say `y₁ - y₂ = k eᵢ` with `k > 0`.
 Then, for every choice of stoichiometrically admissible kinetics, the stochastic model
 undergoes an extinction event: with probability one the chain is absorbed in a set of states
-at which every non-terminal complex is turned off, so the reactions that sustain robustness
-can no longer fire.
+at which every non-terminal complex is turned off.
 
 Since `y₂ ≤ y₁` componentwise, the cited theorem (Theorem 3.2 of Anderson, Enciso and Johnston,
 stated in `WantedExt.Biology.Biophysics.StochasticAbsoluteConcentrationRobustnessWanted`)
