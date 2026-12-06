@@ -27,9 +27,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 The one-dimensional Wright–Fisher stochastic heat equation for an allele frequency field
 `uₜ(x) ∈ [0, 1]`: the drift is a power series with a possible jump at `1`, and the noise
-is space-time white noise scaled by `√(u (1 - u))`. Under a radius condition on the drift
-coefficients, a `[0, 1]`-valued continuous weak (mild) solution exists and its law on path
-space is unique.
+is space-time white noise scaled by `√(u (1 - u))`. For `f ∈ C(ℝ, [0, 1])` and a drift with
+`b(0) ≥ 0 ≥ b(1)` satisfying a radius condition on its coefficients, a `[0, 1]`-valued
+continuous weak (mild) solution exists and its law on path space is unique.
 -/
 
 @[expose] public section
@@ -39,19 +39,21 @@ namespace WantedExt.Biology.WrightFisherSPDEWanted
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
-/-- The one-dimensional heat kernel `p_t(x) = exp(-x ^ 2 / (2t)) / √(2πt)`, with junk value
-`0` at `t = 0` where the kernel is singular. The mild equation only sees it for `s < t`,
-where it agrees with the paper's formula (at and beyond the diagonal the totalized value
-is `0`, so the integrands vanish there). -/
+/-- The one-dimensional heat kernel `p_t(x) = exp(-x ^ 2 / (2t)) / √(2πt)`, with junk value `0` at
+`t = 0` where the kernel is singular. The mild equation only sees it for `s < t`, where it agrees
+with the paper's formula (at and beyond the diagonal the totalized value is `0`, so the integrands
+vanish there). Barnes, Mytnik and Sun (Probab. Theory Related Fields 194, 2026, eq. (1.6)) define
+`p_t(x) = e^{-x²/(2t)} / √(2πt)` for `t > 0`. -/
 noncomputable def heatKernel (t x : ℝ) : ℝ :=
   if t = 0 then 0 else Real.exp (-x ^ 2 / (2 * t)) / Real.sqrt (2 * Real.pi * t)
 
 /-- The Wright–Fisher noise coefficient `σ(z) = √(z (1 - z))`. -/
 noncomputable def wfNoise (z : ℝ) : ℝ := Real.sqrt (z * (1 - z))
 
-/-- The power-series part `∑ k, b k * z ^ k` of the drift. The sum is totalized to `0`
-when it does not converge; the theorem assumes `Summable b`, under which this is the
-paper's series on `[0, 1]`. -/
+/-- The power-series part `∑ k, b k * z ^ k` of the drift. The sum is totalized to `0` when it does
+not converge; the theorem assumes `Summable b`, under which this is the paper's series on `[0, 1]`.
+Barnes, Mytnik and Sun (Probab. Theory Related Fields 194, 2026, eq. (1.2)) use it for `z ∈ [0, 1]`.
+-/
 noncomputable def driftSeries (b : ℕ → ℝ) (z : ℝ) : ℝ := ∑' k, b k * z ^ k
 
 /-- The drift `b(z) = ∑ k, b k * z ^ k + binf * 𝟙_{1}(z)` on `[0, 1]`, where `binf` is
@@ -72,19 +74,20 @@ noncomputable def clzSum (b : ℕ → ℝ) (binf R : ℝ) : ℝ≥0∞ :=
   (∑' k : { k : ℕ // k ≠ 1 }, ENNReal.ofReal |b ↑k| * clzWeightFin R ↑k)
     + ENNReal.ofReal |binf| * (if R = 1 then 1 else ⊤)
 
-/-- The paper's radius condition: the sum `clzSum` converges in `[0, ∞]` and
-`b 1 ≤ -(its value)`. Finiteness is stated explicitly since `ENNReal.toReal ⊤ = 0`. -/
+/-- The paper's radius condition: the sum `clzSum` converges in `[0, ∞]` and `b 1 ≤ -(its value)`.
+Finiteness is stated explicitly since `ENNReal.toReal ⊤ = 0`. Barnes, Mytnik and Sun (Probab. Theory
+Related Fields 194, 2026, eq. (1.3)) ask for it for some `R ≥ 1`. -/
 def satisfiesRadiusCondition (b : ℕ → ℝ) (binf R : ℝ) : Prop :=
   clzSum b binf R ≠ ⊤ ∧ b 1 ≤ -(clzSum b binf R).toReal
 
 /-- A space-time set is admissible if it is Borel with finite volume. -/
 def IsAdmissible (A : Set (ℝ × ℝ)) : Prop := MeasurableSet A ∧ volume A < ⊤
 
-/-- Space-time white noise on `[0, ∞) × ℝ`, adapted to a filtration: a centered Gaussian
-family indexed by admissible sets with covariance `E[W(A) W(B)] = |A ∩ B|`, where each
-`W(A)` with `A ⊆ [0, t] × ℝ` is `Fₜ`-measurable, and each `W(A)` with
+/-- Space-time white noise on `ℝ × ℝ` (all times), adapted to a filtration: a centered
+Gaussian family indexed by admissible sets with covariance `E[W(A) W(B)] = |A ∩ B|`, where each
+`W(A)` with `A ⊆ (-∞, t] × ℝ` is `Fₜ`-measurable, and each `W(A)` with
 `A ⊆ (t, ∞) × ℝ` is independent of `Fₜ` (Walsh's martingale-measure property, so that
-elementary integrands cannot anticipate the noise and the Itô isometry holds). The
+elementary integrands cannot anticipate the noise; the Itô isometry follows, deferred). The
 joint Gaussian law together with the covariance pins every finite-dimensional
 distribution (independence over disjoint sets follows; deferred). -/
 def IsWhiteNoise {Ω : Type*} [mΩ : MeasurableSpace Ω] (F : Filtration ℝ≥0 mΩ)
@@ -129,7 +132,8 @@ structure WalshElementary {Ω : Type*} [mΩ : MeasurableSpace Ω]
   /-- Each coefficient is bounded. -/
   coeffBdd : ∀ j, ∃ C, ∀ ω, |coeff j ω| ≤ C
 
-/-- The integrand as a function of `(time, space)` and `ω`. -/
+/-- For an elementary integrand `E = ∑ j, a j 1_{(s j, t j] × B j}`, the function
+`(s, y, ω) ↦ ∑ j, a j(ω) 1_{(s j, t j] × B j}(s, y)`. -/
 noncomputable def WalshElementary.toProcess {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {F : Filtration ℝ≥0 mΩ} (E : WalshElementary F) : ℝ × ℝ → Ω → ℝ := fun p ω =>
   ∑ j : Fin E.n, E.coeff j ω *
@@ -224,8 +228,8 @@ noncomputable def solutionLaw {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measu
 /-- A mild solution of the Wright–Fisher SPDE: a filtered probability space carrying an
 adapted `[0, 1]`-valued continuous random field `u` with `u₀ = f` and an adapted
 space-time white noise `W`, satisfying the mild equation almost surely for every
-`(t, x) ∈ (0, ∞) × ℝ`. The path-measurability conjunct is automatic for adapted
-continuous processes; it is included so the law on path space is well-defined. -/
+`(t, x) ∈ (0, ∞) × ℝ`. The path-measurability conjunct, automatic for adapted continuous
+processes (deferred), is included so the law on path space is well-defined. -/
 def IsMildSolution (b : ℕ → ℝ) (binf : ℝ) (f : ℝ → ℝ) (S : WFSPDESolution) : Prop :=
   letI := S.mΩ
   IsProbabilityMeasure S.P ∧

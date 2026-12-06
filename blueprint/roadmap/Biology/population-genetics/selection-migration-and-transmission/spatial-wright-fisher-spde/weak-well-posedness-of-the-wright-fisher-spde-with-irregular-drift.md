@@ -16,11 +16,13 @@ $$b_1 \le -\sum_{k \in \bar{\mathbb N} \setminus \{1\}} |b_k|\, R^{k-1},$$
 
 then the equation is weakly well posed: a $[0, 1]$-valued continuous weak solution exists and its law is unique.
 
-The class contains drifts that are non-Lipschitz or discontinuous exactly where the noise coefficient degenerates, for example $b(u) = u^q(1 - u)$ for every $q \in (0, 1)$ (Hölder drift near $0$) and $b(u) = \mathbf 1_{(0,1]}(u) - u$ (discontinuous at $u = 0$), where pathwise uniqueness arguments fail.
-
 ## Expansion
 
 Uniqueness in law comes from a moment duality. For products $\prod_i u_t(x_i)$ the dual is a branching–coalescing Brownian particle system: particles move as Brownian motions, pairs coalesce at rate given by their intersection local time (the dual of the Wright–Fisher noise), and each particle branches at rate $\mu$ into a random number of offspring in $\bar{\mathbb N} = \mathbb N \cup \{\infty\}$ with an offspring law built from the coefficients $b_k$, and the remaining drift contributes an exponential weight to the duality formula. The coefficient condition with radius $R$ makes the exponential weight in the duality formula integrable, using that coalescence keeps the expected number of particles bounded on finite time intervals (a $C N_0/\sqrt{s}$ bound). Existence follows by approximation with smooth drifts and tightness.
+
+## Remarks
+
+Through $w = 1 - u$, Theorem 1.1 gives weak well-posedness for the drifts $w^q(1 - w)$, $q \in (0, 1)$, and $\mathbf 1_{(0,1]}(w) - w$ (Barnes, Mytnik and Sun, Sections 1.3.1–1.3.2), which are non-Lipschitz or discontinuous where the noise coefficient degenerates; pathwise uniqueness for these equations is open, even for zero drift.
 
 ## Sources
 
