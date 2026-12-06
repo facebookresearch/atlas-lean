@@ -4,7 +4,7 @@ In the continuum ($N \to \infty$) Kuramoto model with an even probability densit
 
 ## Definition
 
-Let $g : \mathbb{R} \to [0, \infty)$ be an even continuous probability density ($\int_{-\infty}^{\infty} g(\omega)\, d\omega = 1$, $g(-\omega) = g(\omega)$) and let $K > 0$. In the continuum mean-field Kuramoto continuity equation in the frame rotating at the mean frequency $0$, oscillators with $|\omega| \le K r$ lock at the stable phase $\theta^*(\omega) = \arcsin(\omega / (K r)) \in [-\pi/2, \pi/2]$, while drifting oscillators with $|\omega| > K r$ distribute with stationary density proportional to $|\omega - K r \sin\theta|^{-1}$ and contribute $0$ to the order parameter by symmetry of $g$.
+Let $g : \mathbb{R} \to [0, \infty)$ be an even continuous probability density ($\int_{-\infty}^{\infty} g(\omega)\, d\omega = 1$, $g(-\omega) = g(\omega)$) and let $K > 0$. In the continuum mean-field Kuramoto continuity equation in the frame rotating at the mean frequency $0$, oscillators with $|\omega| \le K r$ lock at the stable phase $\theta^*(\omega) = \arcsin(\omega / (K r)) \in [-\pi/2, \pi/2]$.
 
 The **Kuramoto self-consistency map** $\Phi_K : [0, 1] \to [0, \infty)$ is defined by
 
@@ -17,6 +17,8 @@ A constant $r \in [0, 1]$ solves the **mean-field Kuramoto self-consistency equa
 $$
 1 = K \int_{-\pi/2}^{\pi/2} \cos^2\theta\, g(K r \sin\theta)\, d\theta.
 $$
+
+*Remark (background, not stated by the cited sources).* In the same setting, drifting oscillators with $|\omega| > K r$ distribute with stationary density proportional to $|\omega - K r \sin\theta|^{-1}$ and contribute $0$ to the order parameter by symmetry of $g$.
 
 ## Depends on
 

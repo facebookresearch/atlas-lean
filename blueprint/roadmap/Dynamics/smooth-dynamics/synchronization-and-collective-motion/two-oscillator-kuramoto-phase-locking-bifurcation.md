@@ -13,15 +13,9 @@ Let $\Delta\omega = \omega_1 - \omega_2 > 0$ and $K \ge 0$, and consider the cir
     \phi_-^*(K) = \arcsin\!\left(\frac{\Delta\omega}{K}\right) \in \left(0, \frac{\pi}{2}\right), \qquad \phi_+^*(K) = \pi - \arcsin\!\left(\frac{\Delta\omega}{K}\right) \in \left(\frac{\pi}{2}, \pi\right).
     $$
 
-    Their derivatives satisfy
+    The equilibrium $\phi_-^*(K)$ is asymptotically stable (attracting all initial phases in $\mathbb{R}/2\pi\mathbb{Z} \setminus \{\phi_+^*(K)\}$) and $\phi_+^*(K)$ is unstable. At both equilibria, the two oscillators lock to the common frequency $\bar{\omega} = \frac{1}{2}(\omega_1 + \omega_2)$.
 
-    $$
-    f_\phi\bigl(\phi_-^*(K), K\bigr) = -\sqrt{K^2 - (\Delta\omega)^2} < 0, \qquad f_\phi\bigl(\phi_+^*(K), K\bigr) = +\sqrt{K^2 - (\Delta\omega)^2} > 0,
-    $$
-
-    so $\phi_-^*(K)$ is asymptotically stable (attracting all initial phases in $\mathbb{R}/2\pi\mathbb{Z} \setminus \{\phi_+^*(K)\}$) and $\phi_+^*(K)$ is unstable. At both equilibria, the two oscillators lock to the common frequency $\bar{\omega} = \frac{1}{2}(\omega_1 + \omega_2)$.
-
-3. (**Saddle-node bifurcation at $K = K_c = \Delta\omega$.**) As $K \downarrow \Delta\omega$, $\phi_-^*(K)$ and $\phi_+^*(K)$ coalesce at $\phi^* = \pi/2$, where $f(\pi/2, \Delta\omega) = 0$, $f_\phi(\pi/2, \Delta\omega) = 0$, $f_{\phi\phi}(\pi/2, \Delta\omega) = \Delta\omega > 0$, and $f_K(\pi/2, \Delta\omega) = -1 \ne 0$, satisfying all nondegeneracy conditions of a saddle-node bifurcation on the circle.
+3. (**Saddle-node bifurcation at $K = K_c = \Delta\omega$.**) As $K \downarrow \Delta\omega$, $\phi_-^*(K)$ and $\phi_+^*(K)$ coalesce at $\phi^* = \pi/2$ in a saddle-node bifurcation of the circle vector field.
 
 ## Hypothesis-removal check ($\Delta\omega = 0$)
 
@@ -35,7 +29,7 @@ $$
 f_\phi(\phi_\pm^*, K) = -K\cos(\phi_\pm^*) = \pm\sqrt{K^2 - (\Delta\omega)^2}.
 $$
 
-On the circle, $f(\phi, K) > 0$ on $(\phi_+^* - 2\pi, \phi_-^*)$ and $f(\phi, K) < 0$ on $(\phi_-^*, \phi_+^*)$, so monotone scalar flow criteria yield global convergence to $\phi_-^*$ from every $\phi(0) \not\equiv \phi_+^* \pmod{2\pi}$. At $K = \Delta\omega$, direct differentiation at $\phi = \pi/2$ verifies $f = f_\phi = 0$, $f_{\phi\phi} = \Delta\omega > 0$, and $f_K = -1 \ne 0$.
+On the circle, $f(\phi, K) > 0$ on $(\phi_+^* - 2\pi, \phi_-^*)$ and $f(\phi, K) < 0$ on $(\phi_-^*, \phi_+^*)$, so monotone scalar flow criteria yield global convergence to $\phi_-^*$ from every $\phi(0) \not\equiv \phi_+^* \pmod{2\pi}$. At $K = \Delta\omega$, direct differentiation at $\phi = \pi/2$ verifies $f = f_\phi = 0$, $f_{\phi\phi} = \Delta\omega > 0$, and $f_K = -1 \ne 0$, the nondegeneracy conditions of a saddle-node bifurcation on the circle.
 
 ## Depends on
 

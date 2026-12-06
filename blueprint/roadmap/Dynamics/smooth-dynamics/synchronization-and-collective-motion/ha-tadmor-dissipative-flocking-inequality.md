@@ -1,6 +1,6 @@
 # Ha–Tadmor dissipative flocking inequality
 
-Along any global solution of the Cucker–Smale system with positive nonincreasing weight $\psi$ and coupling $\lambda > 0$, the $L^2$ fluctuation norms $(X(t), V(t))$ satisfy coupled dissipative inequalities making $\mathcal{E}(t) = V(t) + \lambda \int_0^{X(t)} \psi(\sqrt{2} s)\, ds$ nonincreasing.
+Along any global solution of the Cucker–Smale system with positive nonincreasing weight $\psi$ and coupling $\lambda > 0$, the $L^2$ fluctuation norms $(X(t), V(t))$ satisfy coupled dissipative inequalities making $\mathcal{E}(t) = V(t) + \lambda \int_0^{X(t)} \psi(2 s)\, ds$ nonincreasing.
 
 ## Statement
 
@@ -9,21 +9,21 @@ Let $(x(t), v(t))$ be a global $C^1$ solution of the $N$-agent Cucker–Smale sy
 1. (**Exact energy dissipation and norm bounds.**) For all $t \ge 0$,
 
     $$
-    \frac{d}{dt} X(t)^2 \le 2\, X(t) V(t), \qquad \frac{d}{dt} V(t)^2 \le -2\lambda\, \psi\bigl(\sqrt{2}\, X(t)\bigr)\, V(t)^2.
+    \frac{d}{dt} X(t)^2 \le 2\, X(t) V(t), \qquad \frac{d}{dt} V(t)^2 \le -2\lambda\, \psi\bigl(2\, X(t)\bigr)\, V(t)^2.
     $$
 
-    In particular, $V(t)$ is nonincreasing on $[0, \infty)$, and at every $t \ge 0$ where $X(t) > 0$ (respectively $V(t) > 0$), $\dot{X}(t) \le V(t)$ (respectively $\dot{V}(t) \le -\lambda \psi(\sqrt{2} X(t)) V(t)$).
+    In particular, $V(t)$ is nonincreasing on $[0, \infty)$, and at every $t \ge 0$ where $X(t) > 0$ (respectively $V(t) > 0$), $\dot{X}(t) \le V(t)$ (respectively $\dot{V}(t) \le -\lambda \psi(2 X(t)) V(t)$).
 
 2. (**Ha–Liu Lyapunov monotonicity.**) The continuous functional
 
     $$
-    \mathcal{E}(t) = V(t) + \lambda \int_0^{X(t)} \psi(\sqrt{2}\, s)\, ds
+    \mathcal{E}(t) = V(t) + \lambda \int_0^{X(t)} \psi(2\, s)\, ds
     $$
 
     is nonincreasing on $[0, \infty)$: for all $t \ge 0$, $\mathcal{E}(t) \le \mathcal{E}(0)$, i.e.,
 
     $$
-    V(t) + \lambda \int_{X(0)}^{X(t)} \psi(\sqrt{2}\, s)\, ds \le V(0).
+    V(t) + \lambda \int_{X(0)}^{X(t)} \psi(2\, s)\, ds \le V(0).
     $$
 
 ## Proof idea
@@ -34,10 +34,10 @@ $$
 \|x_i - x_j\|_2^2 \le 2\bigl(\|x_i - \bar{x}\|_2^2 + \|x_j - \bar{x}\|_2^2\bigr) \le 2 X(t)^2
 $$
 
-(for $i \ne j$, both terms appear in the sum $X(t)^2$; for $i = j$, the left side is $0$). Since $\psi$ is nonincreasing, $\psi(\|x_j - x_i\|_2) \ge \psi(\sqrt{2} X(t))$. Differentiating $V(t)^2 = \sum_i \|v_i - \bar{v}\|_2^2$, symmetrizing in $(i, j)$, and applying $\sum_{i,j} \|v_j - v_i\|_2^2 = 2 N V(t)^2$ gives
+(for $i \ne j$, both terms appear in the sum $X(t)^2$; for $i = j$, the left side is $0$). Since $\psi$ is nonincreasing, $\psi(\|x_j - x_i\|_2) \ge \psi(2 X(t))$. Differentiating $V(t)^2 = \sum_i \|v_i - \bar{v}\|_2^2$, symmetrizing in $(i, j)$, and applying $\sum_{i,j} \|v_j - v_i\|_2^2 = 2 N V(t)^2$ gives
 
 $$
-\frac{d}{dt} V(t)^2 = -\frac{\lambda}{N} \sum_{i,j=1}^N \psi(\|x_j - x_i\|_2) \|v_j - v_i\|_2^2 \le -2\lambda\, \psi(\sqrt{2} X(t))\, V(t)^2.
+\frac{d}{dt} V(t)^2 = -\frac{\lambda}{N} \sum_{i,j=1}^N \psi(\|x_j - x_i\|_2) \|v_j - v_i\|_2^2 \le -2\lambda\, \psi(2 X(t))\, V(t)^2.
 $$
 
 Similarly, Cauchy–Schwarz yields $\frac{d}{dt} X(t)^2 \le 2 X(t) V(t)$. Combining the two inequalities (via the regularized norms $\sqrt{X^2 + \varepsilon^2}$ and $\sqrt{V^2 + \varepsilon^2}$, then letting $\varepsilon \downarrow 0$) yields $\mathcal{E}(t) \le \mathcal{E}(0)$.

@@ -22,7 +22,7 @@ $$
 v_a(t) = \frac{1}{N} \left|\sum_{j=1}^N e^{\mathrm{i}\theta_j(t)}\right| \in [0, 1],
 $$
 
-which equals $1$ at complete alignment and has expectation $O(N^{-1/2})$ in an isotropic disordered state.
+which equals $1$ at complete alignment and is approximately $0$ when the directions are random.
 
 ## Depends on
 
