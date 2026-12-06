@@ -17,10 +17,11 @@ namespace WantedExt.Biology.RibosomeFlowWanted
 open Filter Set Topology
 open scoped BigOperators
 
-/-- The ribosome flow vector field. Coordinate `i : Fin n` represents site `i.val + 1`;
-`rates 0` is initiation and `rates (Fin.last n)` is exit. The boundary occupancies are
-`x₀ = 1` and `xₙ₊₁ = 0`, so incoming flow at the first site is `λ₀ (1 - x₁)`
-and outgoing flow at the last site is `λₙ xₙ`. -/
+/-- The ribosome flow vector field: for occupancies `x₁, …, xₙ` and rates `λ₀, …, λₙ` (`λ₀`
+the initiation rate, `λₙ` the exit rate), its component at site `k` is
+`λ_{k-1} x_{k-1} (1 - x_k) - λ_k x_k (1 - x_{k+1})`, with boundary occupancies `x₀ = 1` and
+`x_{n+1} = 0`, so the first site receives `λ₀ (1 - x₁)` and the last site loses `λₙ xₙ`.
+Coordinate `i` of the vector is site `i + 1`. -/
 noncomputable def vectorField (n : ℕ) (rates : Fin (n + 1) → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i =>
     rates i.castSucc *
@@ -29,7 +30,9 @@ noncomputable def vectorField (n : ℕ) (rates : Fin (n + 1) → ℝ) (x : Fin n
       rates i.succ * x i *
         (if hi : i.val + 1 < n then 1 - x ⟨i.val + 1, hi⟩ else 1)
 
-/-- Protein production rate `R = λₙ xₙ` for a nonempty chain. -/
+/-- Protein production rate of a nonempty chain: for rates `λ₀, …, λₙ` (`λₙ` the exit rate)
+and site occupancies `x₁, …, xₙ` (coordinate `i` is site `i + 1`), the protein production rate
+is `R = λₙ xₙ`. -/
 noncomputable def translationRate (n : ℕ) (hn : 0 < n) (rates : Fin (n + 1) → ℝ)
     (x : Fin n → ℝ) : ℝ :=
   rates (Fin.last n) * x ⟨n - 1, Nat.sub_lt hn (by decide)⟩
