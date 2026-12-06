@@ -13,7 +13,6 @@ Pump–leak equations describe how a cell regulates its ion concentrations and v
 - [Physical](physical.md)
 - [Two Positive](two-positive.md)
 - [Passive](passive.md)
-- [Nernst](nernst.md)
 - [Ion Flux](ion-flux.md)
 - [Amount Rate](amount-rate.md)
 - [Volume Rate](volume-rate.md)
