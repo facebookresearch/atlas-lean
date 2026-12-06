@@ -20,17 +20,22 @@ import Mathlib.Tactic.Linarith
 
 The witnesses of `AlaeiLower` are realized as actual probability laws: every bidder is the
 triangular law `triLaw` (`TriangularValueLaw`, the Stieltjes measure with an atom of mass `q̄` at
-its top value `v̄`, accepting at equality), with `v̄ > 1` and `0 < q̄ < 1` (`GridParams.value_pos`,
+its top value `v̄`, accepting at equality), with `v̄ > 0` and `0 < q̄ < 1` (`GridParams.value_pos`,
 `GridParams.cap_pos`, `GridParams.cap_lt_one`), so no degenerate parameter occurs. For these laws
 
 * the actual expected receipt `∫ anonymousReceipt p d(∏ μ)` is at most `1` at every real price
-  `p` (`gridLaw_expectedAnonymousRevenue_le_one`), and
+  `p` (`GridParams.expectedAnonymousRevenue_le_one`), and
 * the ex ante relaxation of their raw revenue curves is at least `ρ - ε`.
 
 With `exAnteRevenue_revenueCurve_le_alaeiRho_mul` this gives `isLUB_normalizedExAnteRevenue`:
 `ρ = 1 + V(Q⁻¹(1))` is the least upper bound of the ex ante revenue over all finite families of
 independent regular laws on `[0, ∞)` whose actual anonymous-pricing revenue is at most `1` at
-every price. It is a supremum over finite families, approached in the limit.
+every price. The construction gives a witness above `ρ - ε` in the weak sense `ρ - ε ≤ e` for
+each `ε > 0`; the upper bound separately gives `e ≤ ρ`. No maximizer is asserted.
+
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, “Optimal auctions vs.
+anonymous pricing,” arXiv:1507.02615v1, Theorem 1.1 (p. 2); published in *Games and Economic
+Behavior* 118 (2019), 494–510. The constant here uses the author version's formula.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
@@ -44,7 +49,8 @@ open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 /-! ### Triangular laws accept like `triSale` -/
 
-/-- The triangular law with top value `v > 0` and atom `q ∈ (0, 1)`. -/
+/-- Parameters for a triangular law with top value `v > 0` and atom mass `0 < q < 1`: the
+revenue parameter is `v q / (1 - q)`. The probability measure is `triLaw` of these parameters. -/
 noncomputable def triParamOf {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) : TriParam :=
   ⟨v, v * q / (1 - q), hv, div_pos (mul_pos hv hq0) (sub_pos.2 hq1)⟩
 
@@ -97,7 +103,9 @@ theorem GridParams.value_pos (i : Fin (m + 1)) : 0 < gridValue U us δ m i := by
   · simp only [gridValue, Fin.cons_succ]
     linarith [H.one_lt_point (show k.val + 1 ≤ m by omega)]
 
-/-- The grid instance as actual triangular laws. -/
+/-- For parameters satisfying `GridParams`, bidder `i` has the triangular probability law
+with positive top value `gridValue U us δ m i` and atom mass `gridCap U us δ ζ m i ∈ (0, 1)`.
+The grid has `m + 1` bidders. -/
 noncomputable def GridParams.law (i : Fin (m + 1)) : ProbabilityMeasure ℝ :=
   ⟨triLaw (triParamOf (H.value_pos i) (H.cap_pos i) (H.cap_lt_one i)), inferInstance⟩
 
@@ -107,7 +115,9 @@ theorem GridParams.law_Iio_zero (i : Fin (m + 1)) : (H.law i : Measure ℝ) (Iio
 theorem GridParams.law_isRegular (i : Fin (m + 1)) : IsRegular (H.law i : Measure ℝ) :=
   isRegular_triLaw _
 
-/-- **The actual anonymous-pricing revenue of the grid laws is at most `1` at every price.** -/
+/-- **The grid respects the unit receipt bound.** For any `GridParams` instance and every real
+common price `p`, the expected anonymous receipt under the product of its `m + 1` triangular
+laws is at most `1`. A buyer accepts when its value equals the price. -/
 theorem GridParams.expectedAnonymousRevenue_le_one (p : ℝ) :
     ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => (H.law i : Measure ℝ)) ≤ 1 := by
   rw [expectedAnonymousRevenue_eq_priceRev]
@@ -125,7 +135,10 @@ theorem GridParams.expectedAnonymousRevenue_le_one (p : ℝ) :
     rw [heq]
     exact H.feasible p hp
 
-/-- **The ex ante revenue of the grid laws is at least `1 - δ + θ (V u* - V U)`.** -/
+/-- **Lower bound for the ex ante revenue of the grid.** For a `GridParams U us δ ζ m`
+instance, the ex ante relaxation of the raw revenue curves of its `m + 1` triangular laws is
+at least `1 - δ + (1 - 2 ζ)² (R(us) - R(U))`. The grid capacities witness a feasible objective;
+the conclusion bounds the supremum, not just that one objective. -/
 theorem GridParams.exAnteRevenue_law_ge :
     1 - δ + (1 - 2 * ζ) ^ 2 * (R us - R U) ≤
       exAnteRevenue (fun i => revenueCurve (H.law i : Measure ℝ)) := by
@@ -143,7 +156,9 @@ end Grid
 
 /-! ### Choosing the parameters -/
 
-/-- For every `ε > 0` there are grid parameters whose revenue bound is within `ε` of `ρ`. -/
+/-- For every `ε > 0`, there are parameters `U, us, δ, ζ` and a finite grid size `m`
+satisfying `GridParams` for which `ρ - ε ≤ 1 - δ + (1 - 2 ζ)² (R(us) - R(U))`. This is a
+lower estimate for the explicitly constructed objective. -/
 theorem exists_gridParams_ge {ε : ℝ} (hε : 0 < ε) :
     ∃ (U us δ ζ : ℝ) (m : ℕ), GridParams U us δ ζ m ∧
       alaeiRho - ε ≤ 1 - δ + (1 - 2 * ζ) ^ 2 * (R us - R U) := by
@@ -215,24 +230,34 @@ theorem exists_gridParams_ge {ε : ℝ} (hε : 0 < ε) :
 
 /-! ### The supremum over actual laws -/
 
-/-- The ex ante revenues of finite families of independent regular laws on `[0, ∞)` whose actual
-anonymous-pricing revenue is at most `1` at every price. -/
+/-- The set of ex ante revenues of the raw curves of finite families of independent probability
+laws on `[0, ∞)` with concave raw revenue curves on `(0,1]`. For each family the actual expected
+anonymous receipt is at most `1` at every real price. Normalization is by an upper bound, not by
+an assertion that any price earns `1`. -/
 def normalizedExAnteRevenues : Set ℝ :=
   {e | ∃ (n : ℕ) (ν : Fin n → ProbabilityMeasure ℝ),
     (∀ i, (ν i : Measure ℝ) (Iio 0) = 0) ∧ (∀ i, IsRegular (ν i : Measure ℝ)) ∧
     (∀ p, ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => (ν i : Measure ℝ)) ≤ 1) ∧
     e = exAnteRevenue fun i => revenueCurve (ν i : Measure ℝ)}
 
-/-- **Actual laws within `ε` of `ρ`.** -/
+/-- **Actual laws give an ex ante revenue at least `ρ - ε`.** For each `ε > 0` some finite
+family of independent nonnegative regular laws has expected anonymous receipt at most `1` at
+every real price and ex ante revenue `e ≥ ρ - ε`. No attaining family is asserted. -/
 theorem exists_laws_ge {ε : ℝ} (hε : 0 < ε) :
     ∃ e ∈ normalizedExAnteRevenues, alaeiRho - ε ≤ e := by
   obtain ⟨U, us, δ, ζ, m, H, hge⟩ := exists_gridParams_ge hε
   exact ⟨_, ⟨m + 1, H.law, H.law_Iio_zero, H.law_isRegular, H.expectedAnonymousRevenue_le_one,
     rfl⟩, hge.trans H.exAnteRevenue_law_ge⟩
 
-/-- **Sharpness of `ρ` for actual independent regular laws (Alaei et al., Theorem 1.1).**
-`ρ = 1 + V(Q⁻¹(1))` is the least upper bound of the ex ante revenue of independent regular
-laws on `[0, ∞)` normalized so that anonymous pricing earns at most `1` at every price. -/
+/-- **Sharpness for actual independent regular laws.** The supremum of ex ante revenues over
+finite families of independent probability laws on `[0, ∞)` with concave raw revenue curves on
+`(0,1]` and expected anonymous receipt at most `1` at every real common price is
+`ρ = 1 + V(Q⁻¹(1))`. This is a least upper bound for a relaxation; no actual mechanism or finite
+family is asserted to attain it.
+
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, “Optimal auctions vs.
+anonymous pricing,” arXiv:1507.02615v1, Theorem 1.1 (p. 2); published in *Games and Economic
+Behavior* 118 (2019), 494–510. The constant here uses the author version's formula. -/
 theorem isLUB_normalizedExAnteRevenue : IsLUB normalizedExAnteRevenues alaeiRho := by
   constructor
   · rintro _ ⟨n, ν, h0, hreg, hM, rfl⟩
