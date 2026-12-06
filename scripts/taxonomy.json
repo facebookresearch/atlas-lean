@@ -22689,6 +22689,7 @@
   "MathlibExt/Analysis/Fourier/AddCircleMulti/Derivative": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Fourier coefficients of derivatives on the torus"},
   "WantedExt/Analysis/WignerSemicircleWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Analysis/WirsingConstantWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Gauss–Kuzmin–Wirsing operator"},
+  "WantedExt/Biology/AlleeTwoPatchAttractorsWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/AttractorsReachabilityWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Time-delay Boolean networks"},
   "WantedExt/Biology/Biophysics/AntitheticIntegralFeedbackWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Antithetic integral feedback"},
   "WantedExt/Biology/Biophysics/ComplexBalancedNonExplosionWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
