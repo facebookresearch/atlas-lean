@@ -57,10 +57,12 @@ noncomputable def stateLaw (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : State →
       (alleleLaw p hp0 hp1).bind fun b =>
         (alleleLaw p hp0 hp1).map fun c => (phasedPair i a b, phasedPair j a c)
 
-/-- A Bernoulli posterior factor for an already-given haploid dosage. -/
+/-- A Bernoulli posterior factor for an already-given haploid dosage `x`: `x` when the allele
+is the alternative allele (`true`), and `1 - x` otherwise. -/
 def dosageFactor (x : ℝ) (a : Bool) : ℝ := if a then x else 1 - x
 
-/-- The product-posterior approximation for the four latent alleles. -/
+/-- The product-posterior approximation for the four latent alleles: the product over the four
+haplotypes `h` of `x_h` if `g_h` is the alternative allele and `1 - x_h` otherwise. -/
 def productPosterior (x : Dosages) (g : Genotype) : ℝ :=
   dosageFactor x.1.1 g.1.1 * dosageFactor x.1.2 g.1.2 *
     dosageFactor x.2.1 g.2.1 * dosageFactor x.2.2 g.2.2
@@ -72,7 +74,9 @@ noncomputable def likelihood (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (K : Genotype → PMF Bool) (s : State) : ℝ :=
   ∑ g, (K g true).toReal * (stateLaw p hp0 hp1 s g).toReal
 
-/-- The finite Bayes marginalization score after removing the observation factor. -/
+/-- The finite Bayes marginalization score after removing the observation factor: the sum over
+the 16 genotypes `g` of `P(g | D) / P(g) * P(g | s)`, where `P(g | D)` is the product posterior,
+`P(g)` the reference prior and `P(g | s)` the state's latent-allele law. -/
 noncomputable def bayesScore (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (x : Dosages) (s : State) : ℝ :=
   ∑ g, productPosterior x g / (referencePrior p hp0 hp1 g).toReal *
