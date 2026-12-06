@@ -24,6 +24,10 @@ semantics below works without those cardinality assumptions. Only each tuple's s
 Dominik D. Freydenberger and Mario Holldack, *Document Spanners: From Expressive Power to
 Decision Problems*, Theory of Computing Systems 62 (2018), 854–898,
 <https://doi.org/10.1007/s00224-017-9770-0>, §§2.1–2.2, Definitions 2.6–2.15, and §4.2.
+
+Document spanners, the parse trees of regex formulas, and regular and core spanners are due to
+R. Fagin, B. Kimelfeld, F. Reiss and S. Vansummeren, *Document Spanners: A Formal Approach to
+Information Extraction*, J. ACM 62(2) (2015), Article 12, <https://doi.org/10.1145/2699442>.
 -/
 
 @[expose] public section
@@ -32,8 +36,9 @@ namespace Cslib.Databases.DocumentSpanner
 
 variable {α X : Type*}
 
-/-- Half-open interval of boundary positions in a word of length `n`. Subtracting one from
-both of the paper's endpoints gives this zero-based convention, including the final boundary. -/
+/-- Half-open interval of boundary positions in a word of length `n`. Subtracting one from both of
+Freydenberger and Holldack's endpoints gives this zero-based convention, including the final
+boundary. -/
 abbrev Span (n : ℕ) := {p : Fin (n + 1) × Fin (n + 1) // p.1 ≤ p.2}
 
 /-- The entire word as a span, including the empty word. -/
@@ -49,7 +54,10 @@ abbrev Spanner (α X : Type*) (V : Finset X) := (w : List α) → Set (V → Spa
 
 /-- Capture-free subexpressions use Mathlib regexes, including all stars. The remaining
 constructors are the operations that may enclose captures. This syntax therefore excludes
-references and binding inside a star (Definition 2.8). -/
+references and binding inside a star.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, Definition 2.8. -/
 inductive Formula (α X : Type*) where
   | plain (r : RegularExpression α)
   | alt (left right : Formula α X)
@@ -64,7 +72,10 @@ def Formula.vars : Formula α X → Finset X
   | .alt p q | .seq p q => p.vars ∪ q.vars
   | .bind x p => insert x p.vars
 
-/-- A binding of `x` must not enclose another binding of `x` (Definition 2.1). -/
+/-- A binding of `x` must not enclose another binding of `x`.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, Definition 2.1. -/
 def Formula.WellFormed : Formula α X → Prop
   | .plain _ => True
   | .alt p q | .seq p q => p.WellFormed ∧ q.WellFormed
@@ -87,7 +98,10 @@ def Formula.Functional (p : Formula α X) : Prop :=
   ∀ (w : List α) (cs : List (X × Span w.length)), p.Parses w (.whole w.length) cs →
     ∀ x ∈ p.vars, (cs.map Prod.fst).count x = 1
 
-/-- A well-formed functional regex formula (RGX, Definitions 2.8–2.9). -/
+/-- A well-formed functional regex formula (RGX).
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, Definitions 2.8–2.9. -/
 structure RGX (α X : Type*) [DecidableEq X] where
   /-- Underlying capture formula. -/
   formula : Formula α X
@@ -96,7 +110,10 @@ structure RGX (α X : Type*) [DecidableEq X] where
   /-- Every successful parse binds each syntactic variable once. -/
   functional : formula.Functional
 
-/-- All tuples extracted by successful parses, not just one preferred parse (Definition 2.11). -/
+/-- All tuples extracted by successful parses, not just one preferred parse.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, Definition 2.11. -/
 def RGX.denote (r : RGX α X) : Spanner α X r.formula.vars := fun w =>
   {t | ∃ cs, r.formula.Parses w (.whole w.length) cs ∧ ∀ x : r.formula.vars, (x.val, t x) ∈ cs}
 
@@ -114,7 +131,10 @@ inductive Representation (α X : Type*) [DecidableEq X] (withSelection : Bool) :
       (p : Representation α X withSelection V) : Representation α X withSelection V
 
 /-- Interpret the representation on each document. Join compares *positions* on common columns,
-whereas a selection compares the *contents* of its named spans (Definition 2.13). -/
+whereas a selection compares the *contents* of its named spans.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, Definition 2.13. -/
 def Representation.denote {b : Bool} {V : Finset X} : Representation α X b V → Spanner α X V
   | .atom r => r.denote
   | .union p q => fun w => p.denote w ∪ q.denote w
@@ -126,7 +146,10 @@ def Representation.denote {b : Bool} {V : Finset X} : Representation α X b V �
       ∀ x ∈ names, ∀ y ∈ names, (t x).text w = (t y).text w}
 
 /-- The semantic class of core spanners. Membership means denotability, not that an
-arbitrary word-to-relation function is itself an expression (Definition 2.15, pp. 862–863). -/
+arbitrary word-to-relation function is itself an expression.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, Definition 2.15, pp. 862–863. -/
 def IsCoreSpanner {V : Finset X} (P : Spanner α X V) : Prop :=
   ∃ r : Representation α X true V, r.denote = P
 
@@ -155,26 +178,41 @@ def Spanner.namedRows {V : Finset X} (P : Spanner α X V) (w : List α) :
   namedTuple '' P w
 
 /-- The universal spanner returns every tuple on its schema, including the unique empty tuple
-when there are no columns (Definition 2.7). -/
+when there are no columns.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, Definition 2.7. -/
 def universal (α : Type*) (V : Finset X) : Spanner α X V := fun _ => Set.univ
 
 namespace Representation
 
 variable {U V : Finset X}
 
-/-- Universality is equality to the all-tuples spanner on every word (§4.2, question 3). -/
+/-- Universality is equality to the all-tuples spanner on every word.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, §4.2, question 3. -/
 def IsUniversal (p : Representation α X true V) : Prop := p.denote = universal α V
 
-/-- Equivalence is equality of output relations on every word (§4.2, question 4). -/
+/-- Equivalence is equality of output relations on every word.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, §4.2, question 4. -/
 def Equivalent (p : Representation α X true U) (q : Representation α X true V) : Prop :=
   ∀ w, p.denote.namedRows w = q.denote.namedRows w
 
-/-- Containment is inclusion of output relations on every word (§4.2, question 5). -/
+/-- Containment is inclusion of output relations on every word.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, §4.2, question 5. -/
 def ContainedIn (p : Representation α X true U) (q : Representation α X true V) : Prop :=
   ∀ w, p.denote.namedRows w ⊆ q.denote.namedRows w
 
 /-- Regularity is *definability* by some representation without selections, not the absence
-of a selection symbol in the given representation (§4.2, question 6). -/
+of a selection symbol in the given representation.
+
+Source: D. D. Freydenberger and M. Holldack, *Document Spanners: From Expressive Power to Decision
+Problems*, Theory Comput. Syst. 62 (2018), 854–898, §4.2, question 6. -/
 def IsRegular (p : Representation α X true V) : Prop :=
   ∃ q : Representation α X false V, q.denote = p.denote
 
