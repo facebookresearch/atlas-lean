@@ -11,7 +11,8 @@ ZF proves each of the biconditionals between them. The statement is about deriva
 
 ## Depends on
 
-- First-order set language, the ZF axioms with the separation and replacement schemata and their deductive system; the four sentences AC, WO, CC and ZL, with functions, well-orderings, partial orders, chains and maximal elements defined inside ZF.
+- [Zermelo–Fraenkel set theory ZF as a first-order theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zf-axioms.md)
+- The four sentences AC, WO, CC and ZL of the language of set theory, with functions, well-orderings, partial orders, chains and maximal elements defined inside ZF.
 
 ## Proof depends on
 
