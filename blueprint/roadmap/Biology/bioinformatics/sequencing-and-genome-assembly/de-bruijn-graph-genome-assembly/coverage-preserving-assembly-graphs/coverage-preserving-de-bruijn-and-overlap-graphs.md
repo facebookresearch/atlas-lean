@@ -4,13 +4,17 @@ Model a genome as a set of circular strings over $\{A,C,G,T\}$, each of length a
 
 Let $B_k(R)$ be the node-centric de Bruijn graph on the $k$-mers of $R$, and $O_k(R)$ the overlap multigraph whose vertices are reads and whose arcs are all suffix-prefix overlaps of length at least $k$.
 
-**Theorem 1.** $B_k(R)$ is coverage-preserving for every $k \le l_2 + 1$.
+**Theorem 1.** $B_k(R)$ is coverage-preserving for every $k$ with $1 \le k \le l_2 + 1$.
 
 **Theorem 2.** $O_k(R)$ is coverage-preserving for every $k \le l_2$.
 
+## Remarks
+
+The source's assembly graphs label vertices with nonempty strings, "Function $\sigma:V\to\Sigma^+$ assigns a string label to each vertex", and its $B_k(R)$ has the $k$-mers of the reads as vertices and an edge of weight one from $v_1$ to $v_2$ "if and only if $\sigma(v_1)[2:k]=\sigma(v_2)[1:k-1]$" (Section 2.2), which presuppose $k \ge 1$; its Theorem 1 states "for all $k \le l_2+1$" (Section 3).
+
 ## Depends on
 
-- [De Bruijn multigraph of a string](../de-bruijn-edges.md)
+- [Compacted de Bruijn graph and unitigs](../compacted-de-bruijn-graph-and-unitigs.md)
 
 ## Expansion
 

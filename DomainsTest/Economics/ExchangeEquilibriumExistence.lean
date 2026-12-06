@@ -10,10 +10,23 @@ module
 
 public import Domains.Economics.ExchangeEquilibriumExistence
 
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
+
 /-! One consumer, two goods, endowment `(1, 1)`. `E1` has continuous, budget-exhausting demand
 that is desirable at zero prices, so a strictly positive price clears both markets (it is
 `(1/2, 1/2)`). `E2` has a free-disposal equilibrium at `(1, 0)` but no market-clearing price.
-`E3` has budget-exhausting but discontinuous demand and no equilibrium. -/
+`E3` has budget-exhausting but discontinuous demand and no equilibrium.
+
+The two-consumer `symmetricEconomy` has the same aggregate excess demand as `E1` on the simplex.
+It tests uniqueness and rejects an incorrect price; both existence theorems apply with their
+hypotheses discharged. For `E2`, only the free-disposal theorem applies. At its unique equilibrium
+price `(1, 0)`, good 1 is free and in excess supply, so desirability for exact clearing fails. -/
 
 @[expose] public section
 
@@ -196,5 +209,195 @@ example : ∃ p ∈ priceSimplex (Fin 2), (∀ l, 0 < p l) ∧ E1.excessDemand p
 -- Unconditional free-disposal equilibrium for `E1` via `exists_isFreeDisposalEquilibrium`.
 example : ∃ p, E1.IsFreeDisposalEquilibrium p := by
   exact ExchangeEconomy.exists_isFreeDisposalEquilibrium E1 E1_hcont E1_hbudget
+
+/-- Value-neutral trade direction at prices `p`: `p 1` units of good 0 against `p 0` units of
+good 1. -/
+def tradeDirection (p : Fin 2 → ℝ) : Fin 2 → ℝ := ![p 1, -p 0]
+
+theorem price_dot_tradeDirection (p : Fin 2 → ℝ) : ∑ l, p l * tradeDirection p l = 0 := by
+  simp only [Fin.sum_univ_two, tradeDirection, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  ring
+
+theorem continuous_tradeDirection_apply (l : Fin 2) :
+    Continuous fun p : Fin 2 → ℝ => tradeDirection p l := by
+  fin_cases l
+  · exact continuous_apply 1
+  · exact (continuous_apply 0).neg
+
+theorem mem_priceSimplex_two {p : Fin 2 → ℝ} (hp : p ∈ priceSimplex (Fin 2)) :
+    0 ≤ p 0 ∧ 0 ≤ p 1 ∧ p 0 + p 1 = 1 := by
+  obtain ⟨hnn, hsum⟩ := hp
+  rw [Fin.sum_univ_two] at hsum
+  exact ⟨hnn 0, hnn 1, hsum⟩
+
+theorem mem_priceSimplex_two_iff (p : Fin 2 → ℝ) :
+    p ∈ priceSimplex (Fin 2) ↔ 0 ≤ p 0 ∧ 0 ≤ p 1 ∧ p 0 + p 1 = 1 := by
+  refine ⟨mem_priceSimplex_two, fun ⟨h0, h1, hs⟩ =>
+    ⟨fun l => ?_, by rw [Fin.sum_univ_two]; exact hs⟩⟩
+  fin_cases l
+  · exact h0
+  · exact h1
+
+/-! ### An economy with an interior equilibrium -/
+
+/-- Two consumers, each owning one unit of each good; at prices `p` each buys `1/2 - p 0` units
+of the trade direction. -/
+noncomputable def symmetricEconomy : ExchangeEconomy (Fin 2) (Fin 2) where
+  endowment _ _ := 1
+  demand _ p l := 1 + (1 / 2 - p 0) * tradeDirection p l
+
+theorem symmetricEconomy_continuous :
+    ∀ i, ContinuousOn (symmetricEconomy.demand i) (priceSimplex (Fin 2)) := fun _ =>
+  (continuous_pi fun l => continuous_const.add
+    ((continuous_const.sub (continuous_apply 0)).mul
+      (continuous_tradeDirection_apply l))).continuousOn
+
+theorem symmetricEconomy_budget : ∀ i, ∀ p ∈ priceSimplex (Fin 2),
+    ∑ l, p l * symmetricEconomy.demand i p l = ∑ l, p l * symmetricEconomy.endowment i l := by
+  intro _ p _
+  have h := price_dot_tradeDirection p
+  simp only [Fin.sum_univ_two, tradeDirection, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one] at h ⊢
+  simp only [symmetricEconomy, tradeDirection, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  linear_combination (1 / 2 - p 0) * h
+
+theorem symmetricEconomy_demand_nonneg : ∀ i, ∀ p ∈ priceSimplex (Fin 2), ∀ l,
+    0 ≤ symmetricEconomy.demand i p l := by
+  intro _ p hp l
+  obtain ⟨h0, h1, hs⟩ := mem_priceSimplex_two hp
+  fin_cases l <;>
+    simp only [symmetricEconomy, tradeDirection, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, Fin.zero_eta, Fin.mk_one] <;> nlinarith
+
+theorem symmetricEconomy_excessDemand (p : Fin 2 → ℝ) (l : Fin 2) :
+    symmetricEconomy.excessDemand p l = (1 - 2 * p 0) * tradeDirection p l := by
+  simp only [ExchangeEconomy.excessDemand, Finset.sum_apply, Pi.sub_apply, Fin.sum_univ_two,
+    symmetricEconomy]
+  ring
+
+/-- Independent computation: the only free-disposal equilibrium of `symmetricEconomy` is
+`p = (1/2, 1/2)`. -/
+theorem symmetricEconomy_isFreeDisposalEquilibrium_iff (p : Fin 2 → ℝ) :
+    symmetricEconomy.IsFreeDisposalEquilibrium p ↔ p = ![1 / 2, 1 / 2] := by
+  constructor
+  · rintro ⟨hp, hle, _⟩
+    obtain ⟨h0, h1, hs⟩ := mem_priceSimplex_two hp
+    have hz0 := hle 0
+    have hz1 := hle 1
+    rw [symmetricEconomy_excessDemand] at hz0 hz1
+    simp only [tradeDirection, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one] at hz0 hz1
+    have hhalf : p 0 = 1 / 2 := by
+      rcases lt_trichotomy (p 0) (1 / 2) with hlt | heq | hgt
+      · nlinarith
+      · exact heq
+      · nlinarith
+    funext l
+    fin_cases l
+    · simpa using hhalf
+    · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+      linarith
+  · rintro rfl
+    have hz : ∀ l, symmetricEconomy.excessDemand ![1 / 2, 1 / 2] l = 0 := by
+      intro l
+      rw [symmetricEconomy_excessDemand]
+      norm_num
+    refine ⟨(mem_priceSimplex_two_iff _).mpr ⟨by norm_num, by norm_num, by norm_num⟩,
+      fun l => (hz l).le, fun l hl => absurd hl (by rw [hz l]; exact lt_irrefl 0)⟩
+
+/-- Client of the full free-disposal existence theorem, with every hypothesis discharged. -/
+theorem symmetricEconomy_exists_isFreeDisposalEquilibrium :
+    ∃ p, symmetricEconomy.IsFreeDisposalEquilibrium p :=
+  ExchangeEconomy.exists_isFreeDisposalEquilibrium symmetricEconomy symmetricEconomy_continuous
+    symmetricEconomy_budget
+
+/-- The equilibrium produced by the existence theorem is the independently computed price
+`(1/2, 1/2)`. -/
+theorem symmetricEconomy_equilibrium_price :
+    ∃ p, symmetricEconomy.IsFreeDisposalEquilibrium p ∧ p = ![1 / 2, 1 / 2] := by
+  obtain ⟨p, hp⟩ := symmetricEconomy_exists_isFreeDisposalEquilibrium
+  exact ⟨p, hp, (symmetricEconomy_isFreeDisposalEquilibrium_iff p).mp hp⟩
+
+/-- A false price is rejected: `(1/3, 2/3)` is not a free-disposal equilibrium of
+`symmetricEconomy` (good 0 is in excess demand there). -/
+theorem symmetricEconomy_not_equilibrium_third :
+    ¬ symmetricEconomy.IsFreeDisposalEquilibrium ![1 / 3, 2 / 3] := by
+  intro h
+  have h0 := congrFun ((symmetricEconomy_isFreeDisposalEquilibrium_iff _).mp h) 0
+  norm_num at h0
+
+theorem symmetricEconomy_desirability : ∀ p ∈ priceSimplex (Fin 2), ∀ l, p l = 0 →
+    0 < symmetricEconomy.excessDemand p l := by
+  intro p hp l hl
+  obtain ⟨h0, h1, hs⟩ := mem_priceSimplex_two hp
+  rw [symmetricEconomy_excessDemand]
+  fin_cases l
+  · simp only [Fin.zero_eta] at hl
+    simp only [Fin.zero_eta, tradeDirection, Matrix.cons_val_zero]
+    rw [hl]
+    linarith
+  · simp only [Fin.mk_one] at hl
+    simp only [Fin.mk_one, tradeDirection, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    have : p 0 = 1 := by linarith
+    rw [this]
+    norm_num
+
+/-- Client of the full positive-price market-clearing theorem, with every hypothesis
+discharged. -/
+theorem symmetricEconomy_exists_clearing :
+    ∃ p ∈ priceSimplex (Fin 2), (∀ l, 0 < p l) ∧ symmetricEconomy.excessDemand p = 0 :=
+  ExchangeEconomy.exists_excessDemand_eq_zero symmetricEconomy symmetricEconomy_continuous
+    symmetricEconomy_budget symmetricEconomy_desirability
+
+/-! ### Free disposal in the existing one-consumer economy `E2` -/
+
+theorem E2_hcont : ∀ i, ContinuousOn (E2.demand i) (priceSimplex (Fin 2)) := by
+  intro i
+  rw [continuousOn_pi]
+  intro l
+  fin_cases l <;> simp [E2] <;> fun_prop
+
+theorem E2_hbudget : ∀ i, ∀ p ∈ priceSimplex (Fin 2),
+    ∑ l, p l * E2.demand i p l = ∑ l, p l * E2.endowment i l := by
+  intro i p _
+  simp [E2, Fin.sum_univ_two]
+  ring
+
+theorem E2_demand_nonneg : ∀ i, ∀ p ∈ priceSimplex (Fin 2), ∀ l, 0 ≤ E2.demand i p l := by
+  intro i p hp l
+  obtain ⟨h0, h1, hs⟩ := mem_priceSimplex_two hp
+  fin_cases l <;> simp [E2] <;> linarith
+
+/-- The free-disposal equilibrium already exhibited by `E2_equil` is unique. -/
+theorem E2_isFreeDisposalEquilibrium_iff (p : Fin 2 → ℝ) :
+    E2.IsFreeDisposalEquilibrium p ↔ p = ![1, 0] := by
+  constructor
+  · rintro ⟨hp, hle, _⟩
+    obtain ⟨h0, h1, hs⟩ := mem_priceSimplex_two hp
+    have hz := hle 0
+    have hzero : p 1 = 0 := le_antisymm (by simpa [E2, ExchangeEconomy.excessDemand] using hz) h1
+    funext l
+    fin_cases l <;> simp <;> linarith
+  · rintro rfl
+    exact E2_equil
+
+/-- The full free-disposal existence theorem returns the independently determined price. -/
+theorem E2_equilibrium_price : ∃ p, E2.IsFreeDisposalEquilibrium p ∧ p = ![1, 0] := by
+  obtain ⟨p, hp⟩ := ExchangeEconomy.exists_isFreeDisposalEquilibrium E2 E2_hcont E2_hbudget
+  exact ⟨p, hp, (E2_isFreeDisposalEquilibrium_iff p).mp hp⟩
+
+/-- Good 1 has excess demand `-1` and costs zero at the unique equilibrium. -/
+theorem E2_excess_supply : E2.excessDemand ![1, 0] 1 = -1 ∧ (![1, 0] : Fin 2 → ℝ) 1 = 0 := by
+  simp [E2, ExchangeEconomy.excessDemand]
+
+/-- Desirability fails for the free good, so the exact-clearing theorem does not apply. -/
+theorem E2_not_desirability :
+    ¬ ∀ p ∈ priceSimplex (Fin 2), ∀ l, p l = 0 → 0 < E2.excessDemand p l := by
+  intro h
+  have hpos := h ![1, 0] E2_equil.1 1 rfl
+  rw [E2_excess_supply.1] at hpos
+  norm_num at hpos
 
 end MathlibExtTest.Economics.ExchangeEquilibriumExistence
