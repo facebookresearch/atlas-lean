@@ -14,7 +14,7 @@ import Domains.Biology.Dynamics.BooleanStablePowers
 
 namespace BooleanStablePowersTest
 
-open Function
+open Function Domains.Biology.Dynamics.BooleanStablePowers
 
 -- On the one-bit cube every update first repeats by its second power.
 private theorem oneBit (update : (Fin 1 → Bool) → (Fin 1 → Bool)) :
