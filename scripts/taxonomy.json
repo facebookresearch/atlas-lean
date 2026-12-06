@@ -12651,7 +12651,7 @@
   "MathlibExt/Analysis/Complex/SeveralVariables/ZeroSet": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Zero sets of holomorphic functions"},
   "MathlibExt/Analysis/Complex/SiegelFirstMinimum": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular group and congruence subgroups"},
   "MathlibExt/Analysis/Complex/SiegelFundamentalDomainBounds": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular group and congruence subgroups"},
-  "MathlibExt/Analysis/Complex/SiegelInjectivityDiameter": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular group and congruence subgroups"},
+  "MathlibExt/Analysis/Complex/SiegelInjectivityDiameter": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Gaudron–Rémond isogeny estimate"},
   "MathlibExt/Analysis/Complex/SiegelInjectivityDiameterDef": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular group and congruence subgroups"},
   "MathlibExt/Analysis/Complex/SiegelLattice": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Period lattices in complex vector spaces"},
   "MathlibExt/Analysis/Complex/SiegelRiemannForm": {"to": "Geometry/complex-and-symplectic-geometry", "title": "Riemann forms of complex tori"},
