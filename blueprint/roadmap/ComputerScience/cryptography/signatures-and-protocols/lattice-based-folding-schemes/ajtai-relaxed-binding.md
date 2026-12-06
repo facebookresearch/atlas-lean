@@ -6,7 +6,9 @@ Let $A\in R_q^{\kappa\times m}$ be uniform and $\mathsf{Com}(w)=Aw$ for $w\in R_
 
 Multiply $Aw=cC$ by $c'$ and $Aw'=c'C$ by $c$ and subtract. The norm bound follows from the triangle inequality and the definition of operator norm.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strong sampling sets of short challenges in power-of-two cyclotomic rings](short-challenge-sets.md)
 
