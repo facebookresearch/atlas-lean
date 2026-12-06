@@ -1,10 +1,10 @@
 # Continuous greedy algorithm for monotone submodular maximization
 
-Integrating the linear-optimization gradient flow $\frac{dy}{dt} = \arg\max_{v \in P} v^\top \nabla F(y)$ over $t \in [0, 1]$ inside any solvable down-monotone polytope $P \subseteq [0, 1]^E$ produces a fractional point $y(1) \in P$ whose multilinear extension value is at least $(1 - 1/e)$ times the discrete optimum.
+Integrating the linear-optimization gradient flow $\frac{dy}{dt} = \arg\max_{v \in P} v^\top \nabla F(y)$ over $t \in [0, 1]$ inside any solvable down-monotone polytope $P \subseteq [0, 1]^E$ produces a fractional point $y(1) \in P$ whose multilinear extension value is at least $(1 - 1/e)$ times $\max_{y \in P} F(y)$.
 
 Let $E$ be a finite set of size $n \ge 1$, let $f : 2^E \to \mathbb{R}_{\ge 0}$ be a nonnegative monotone submodular function with multilinear extension $F : [0, 1]^E \to \mathbb{R}_{\ge 0}$, and let $P \subseteq [0, 1]^E$ be a nonempty down-monotone (solvable) polytope ($0 \in P$ and $0 \le y \le x \in P \implies y \in P$), in particular a matroid independence polytope $P(M)$. Let $\mathrm{OPT} = \max \{ f(S) : S \subseteq E,\; \chi^S \in P \}$.
 
-1. (**Exact continuous greedy process**) Let $y : [0, 1] \to P$ satisfy $y(0) = 0$ and the differential inclusion (or Euler discretization with step $\delta = 1/T$)
+1. (**Exact continuous greedy process**) Let $y : [0, 1] \to P$ satisfy $y(0) = 0$ and the differential inclusion
 
 $$
 \frac{dy}{dt} = v(y(t)), \qquad v(y) \in \arg\max_{v \in P} v^\top \nabla F(y).
@@ -13,7 +13,7 @@ $$
 Then $y(1) = \int_0^1 v(y(t))\, dt \in P$ (by convexity of $P$) and
 
 $$
-F(y(1)) \ge \Bigl(1 - \frac{1}{e}\Bigr) \mathrm{OPT}.
+F(y(1)) \ge \Bigl(1 - \frac{1}{e}\Bigr) \max_{y \in P} F(y).
 $$
 
 2. (**Polynomial-time discretized implementation**) Assume in addition that every element $e \in E$ satisfies $\chi^{\{e\}} \in P$ (so $\max_{e \in E} f(\{e\}) \le \mathrm{OPT}$; for a matroid $M$, achieved by discarding loops). Discretizing time into $T = O(n^2 / \varepsilon)$ steps and estimating $\nabla F(y)$ via $O((n^2 / \varepsilon^2) \log(n/\varepsilon))$ independent random samples per step computes, in polynomial time with high probability given a linear optimization oracle for $P$ and a value oracle for $f$, a point $y \in P$ satisfying $F(y) \ge (1 - 1/e - \varepsilon)\mathrm{OPT}$.
