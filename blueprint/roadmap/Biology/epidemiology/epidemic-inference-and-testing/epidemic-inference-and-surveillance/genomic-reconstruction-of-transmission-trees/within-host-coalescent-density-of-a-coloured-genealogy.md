@@ -18,13 +18,13 @@ $$p\bigl(G_i \mid \cdot\bigr) \;=\; \prod_{j=2}^{n_i} \frac{\dfrac{1}{N_e g}\, e
 
 The joint posterior is $p(T, \beta, \gamma, N_e g \mid G) \propto p(G \mid T, N_e g)\, p(T \mid \beta, \gamma)\, p(\beta)\,p(\gamma)\,p(N_e g)$, and transmission events coincide with coalescent nodes of $G$ only in the limit $N_e g \to 0$.
 
-## Depends on
-
-- [Kingman coalescent times](../../../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
-
 ## Expansion
 
 Conditional on $T$, the within-host genealogical processes are independent, and each $G_i$ is determined by the coalescent in host $i$ alone; pasting the leaf of $G_i$ at a transmission time to the root of the infectee's subtree reconstructs $G$, which gives the product. Within a host, a newly added lineage travelling back in time merges with the existing partial genealogy at rate $1/(N_e g)$ per unit of existing branch length present, so the time to merge is exponential in accumulated branch length, with density $(N_e g)^{-1} e^{-A_j/(N_e g)}$; truncating it to merge before the root time $r_i$ divides by $1 - e^{-B_j/(N_e g)}$. The epidemic term $p(T \mid \beta, \gamma)$ is the Markov-chain path density of the SIR process, with gamma priors conjugate for $\beta$ and $\gamma$. Inference proceeds by Markov chain Monte Carlo over infection times and infectors. Because the colouring places transmissions anywhere on branches, the posterior over who infected whom remains diffuse when within-host diversity is large, even with a perfectly known phylogeny.
+
+Statement prerequisites:
+
+- [Kingman coalescent times](../../../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 
 ## Sources
 
