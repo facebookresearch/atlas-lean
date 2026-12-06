@@ -72,6 +72,13 @@ In the namespace `MathlibExt.GameTheory.MechanismDesign.FlowVirtualWelfare`:
   convex and whose entries are probabilities. With finitely many types and feasible outcomes it is
   a polytope, the image of a simplex under a linear map. The theorem allows any polytope that
   contains `0` and lies in `[0, 1]`.
+* Compare the modules `MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram` and
+  `MathlibExt.GameTheory.MechanismDesign.FiniteRevenueCertificate`, which also cite Figures 1
+  and 2 of Cai, Devanur and Weinberg. They build the revenue program over lotteries of explicit
+  ex-post outcomes, for any joint prior, with dual upper certificates, and `FiniteRevenueProgram`
+  constructs the primal rows, not the partial dual of Figure 2. This module works with interim
+  allocations and payments and dualizes the incentive constraints as Figure 2 does: the flows are
+  the multipliers, and the flow virtual values the coefficients of the resulting objective.
 * For one item, Cai, Devanur and Weinberg build the ironed flow by adding cycles one adjacent pair
   at a time (Lemma 17 and Corollary 18), with ironed virtual values given by their ironing
   procedure (Definition 8). Here the ironed virtual values are the slopes of the least concave
@@ -332,11 +339,6 @@ private theorem sum_sigma_ite_eq (F : (Σ i, T i) → ℝ) (a : Σ i, T i) :
   rw [← Fintype.sum_sigma (fun b : Σ i, T i => if a = b then F b else 0)]
   simp
 
-omit [DecidableEq ι] [∀ i, DecidableEq (T i)] [Fintype K] in
-private theorem sum_ite_irrel' {α : Type*} [Fintype α] (c : Prop) [Decidable c] (g : α → ℝ) :
-    ∑ a, (if c then g a else 0) = if c then ∑ a, g a else 0 := by
-  split_ifs <;> simp
-
 omit [Fintype K] in
 private theorem lpMatrix_mulVec_inl (v : ∀ i, T i → κ → ℝ) (G : K → ∀ i, T i → κ → ℝ)
     (x : ((Σ i, T i) × κ) ⊕ ((Σ i, T i) ⊕ (Σ i, T i)) → ℝ) (i : ι) (t : T i) (r : Option (T i)) :
@@ -409,12 +411,14 @@ private theorem lpMatrix_transpose_mulVec_payPos (v : ∀ i, T i → κ → ℝ)
   simp only [Fintype.sum_prod_type, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero]
   congr 1
   · exact Eq.trans
-      (Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun t _ => sum_ite_irrel' _ _)
+      (Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun t _ =>
+        (Finset.sum_ite_irrel _ _ _ _).trans (if_congr Iff.rfl rfl Finset.sum_const_zero))
       (sum_sigma_ite_eq (fun a => ∑ r, lpFlow y a.1 a.2 r) ⟨i, s⟩)
   · simp only [repInd, Fintype.sum_option, Option.elim, mul_zero, zero_add, mul_ite, mul_one]
     rw [Finset.sum_congr rfl fun i' _ => Finset.sum_comm]
     exact Eq.trans
-      (Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun t _ => sum_ite_irrel' _ _)
+      (Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun t _ =>
+        (Finset.sum_ite_irrel _ _ _ _).trans (if_congr Iff.rfl rfl Finset.sum_const_zero))
       (sum_sigma_ite_eq (fun a => ∑ t, lpFlow y a.1 t (some a.2)) ⟨i, s⟩)
 
 omit [Fintype κ] in
@@ -446,12 +450,10 @@ private theorem lpMatrix_transpose_mulVec_alloc (v : ∀ i, T i → κ → ℝ)
       rw [Finset.sum_congr rfl fun i' _ => Finset.sum_comm]
       refine Eq.trans (Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun t _ => ?_)
         (sum_sigma_ite_eq (fun a => ∑ t, lpFlow y a.1 t (some a.2) * v a.1 t j) ⟨i, s⟩)
-      rw [← sum_ite_irrel']
-      exact Finset.sum_congr rfl fun _ _ => by split_ifs <;> simp [lpFlow]
+      simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero, lpFlow]
     · refine Eq.trans (Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun t _ => ?_)
         (sum_sigma_ite_eq (fun a => ∑ r, lpFlow y a.1 a.2 r * v a.1 a.2 j) ⟨i, s⟩)
-      rw [← sum_ite_irrel']
-      exact Finset.sum_congr rfl fun _ _ => by split_ifs <;> simp [lpFlow]
+      simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero, lpFlow]
   · exact Finset.sum_congr rfl fun k _ => mul_comm _ _
 
 omit [DecidableEq ι] [∀ i, DecidableEq (T i)] [Fintype K] in
