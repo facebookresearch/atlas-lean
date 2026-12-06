@@ -37860,6 +37860,7 @@
 "Cslib.InformationRetrieval.bm25TermScore_lt_of_docLen_lt": "80537f9b73bfd23e",
 "Cslib.InformationRetrieval.bm25TermScore_mono_tf": "f37aabb4b3958b00",
 "Cslib.InformationRetrieval.bm25TermScore_nonneg_le_saturation": "3340bb685a59283f",
+"Cslib.InformationRetrieval.bm25TermScore_strict_saturation_and_tendsto": "307e403105a2fd71",
 "Cslib.InformationRetrieval.bm25TermScore_sub_eq": "2442d5c4bf4e52c6",
 "Cslib.InformationRetrieval.bm25TermScore_zero_tf": "3c6abeaf93923232",
 "Cslib.InformationRetrieval.buildIndex": "f3791394a8177c97",
