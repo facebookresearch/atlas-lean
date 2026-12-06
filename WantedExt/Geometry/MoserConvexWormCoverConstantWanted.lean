@@ -14,6 +14,7 @@ public import MathlibExt.Geometry.MoserWormCover.HalfDisk
 public import MathlibExt.Geometry.MoserWormCover.HalfSemidisk
 public import MathlibExt.Geometry.MoserWormCover.MinimalConvexCover
 public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour
+public import MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundWetzel1973Holds
 
 /-!
 # Moser's convex worm cover constant: literature requests
@@ -32,6 +33,9 @@ The covering results for the disk and half-disk of diameter one are in the impor
 `MathlibExt.Geometry.MoserWormCover.HalfDisk` and `MathlibExt.Geometry.MoserWormCover.HalfSemidisk`.
 The upper bound `upperBoundPiOverFour` and its proof (`upperBoundPiOverFour_holds`) are in
 `MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour`, which this module imports.
+The upper bound `upperBoundWetzel1973` and its proof (`upperBoundWetzel1973_holds`) are in
+`MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundWetzel1973Holds`, which this module
+imports.
 -/
 
 @[expose] public section
@@ -40,17 +44,6 @@ open MeasureTheory Set
 
 namespace MoserConvexWormCoverConstant
 
-
-/-- **Proposition: the convex worm cover constant is at most 0.34501.** A unit arc is a
-continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover
-constant is the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$
-that contain, for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by
-a translation. This proposition states that the convex worm cover constant is at most $0.34501$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def upperBoundWetzel1973 : Prop := convexWormCoverConstant ≤ (34501 : ℝ) / 100000
 
 /-- **Statement of Gerriets' upper bound $0.3214$ for convex worm covers.** The proposition that
 Moser's convex worm cover constant, the infimum of the areas of convex planar sets containing a
@@ -237,16 +230,6 @@ theorem nonconvexUpperBoundPloymaklamWichiramala2018_of_cover
     nonconvexUpperBoundPloymaklamWichiramala2018 :=
   nonconvexUpperBound_of_cover (by norm_num) h
 
-
-/-- **The convex worm cover constant is at most 0.34501.** A unit arc is a continuous
-curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover constant,
-the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$ that contain,
-for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by a translation,
-is at most $0.34501$.
-
-Source: Optimization Problems, constant 13a, closed claim `upperBoundWetzel1973`.
--/
-theorem_wanted upperBoundWetzel1973_holds : upperBoundWetzel1973
 
 /-- **Gerriets' upper bound for the convex worm cover constant.** Moser's convex worm cover
 constant, the infimum of the areas of convex planar sets containing a rotated and translated copy

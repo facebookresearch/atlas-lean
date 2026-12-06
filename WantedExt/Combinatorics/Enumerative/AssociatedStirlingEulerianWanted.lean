@@ -17,33 +17,14 @@ public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 public import MathlibExt.Combinatorics.FixedPointFreeInvolutionWeights
 public import MathlibExt.Combinatorics.UniformCycleLengthSeries
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularEulerianEqEulerian
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Polynomial
-
-/-- **Recurrence for permutations with cycle lengths at most r, by excedances.** Let $r \ge 2$.
-An excedance of a permutation $\sigma$ is an $i$ with $\sigma(i) > i$. Let $A^{r-}_{n,m}$ be the
-number of permutations of $\{1, \dots, n\}$ all of whose cycles have length at most $r$ and which
-have exactly $m$ excedances, and let $C_{\ell,i}$ be the number of circular permutations of
-$\ell$ objects (permutations with a single cycle through all points) with exactly $i$
-excedances. Then for all natural numbers $m \le n$,
-$$A^{r-}_{n+1,m} = \sum_{j=1}^{r-1} \binom{n}{j} \sum_{i=0}^{m} C_{j+1,i}\, A^{r-}_{n-j,m-i} +
-A^{r-}_{n,m}.$$
-A term with $j > n$ vanishes because $\binom{n}{j} = 0$; there $n - j$ is read as $0$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 10 (`jis-2025-25.5.7-thm-10`). -/
-public theorem_wanted rMinusAssociatedStirlingEulerian_succ (r n m : ℕ)
-    (hr : 2 ≤ r) (hm : m ≤ n) :
-    rMinusAssociatedStirlingEulerian r (n + 1) m =
-      ∑ j ∈ Finset.Icc 1 (r - 1), n.choose j *
-          ∑ i ∈ Finset.range (m + 1),
-            circularEulerian (j + 1) i * rMinusAssociatedStirlingEulerian r (n - j) (m - i) +
-        rMinusAssociatedStirlingEulerian r n m
 
 /-- **Recurrence for the $r$-associated Stirling Eulerian numbers.** For natural numbers $r$, $n$,
 $m$ let $A^r_{n,m}$ be the number of permutations $\sigma$ of $\{0, \dots, n-1\}$ with exactly
@@ -116,26 +97,6 @@ public theorem_wanted exp_circularPermEGF_eq_permEGF {R : Type*} [CommRing R] [A
         (permExcedanceCycleEGF (fun n σ => 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1)
         (PowerSeries.exp R) =
       permExcedanceCycleEGF (fun _ _ => True) x 1
-
-/-- **Excedance generating function of circular permutations of at most $r$ objects.** Let
-$R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 1$. For a permutation $\sigma$
-let $e(\sigma)$ be its number of excedances (indices $i$ with $\sigma(i) > i$), and for
-$j \ge 0$ let $A_j(x) = \sum_{\sigma} x^{e(\sigma)}$, summed over all permutations $\sigma$ of
-$j$ objects. Then in $R[[u]]$
-$\sum_{n=1}^{r} \sum_{\sigma} x^{e(\sigma)} u^n/n! =
-u + x \sum_{j=1}^{r-1} A_j(x)\,u^{j+1}/(j+1)!$, where the inner sum on the left runs over the
-circular permutations $\sigma$ of $n$ objects (those with a single cycle through all $n$
-points).
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 7 (`jis-2025-25.5.7-thm-7`). -/
-public theorem_wanted circularRMinusPermEGF_eq {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) (r : ℕ) (hr : 1 ≤ r) :
-    permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1 =
-      PowerSeries.X + ∑ j ∈ Finset.Icc 1 (r - 1),
-        PowerSeries.C ((((j + 1).factorial : ℚ)⁻¹) •
-          (x * ∑ σ : Equiv.Perm (Fin j), x ^ excedanceCount j σ)) * PowerSeries.X ^ (j + 1)
 
 /-- **Excedance generating function of circular permutations of $r$ objects.** Let $R$ be a
 commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$. For a permutation $\sigma$ let

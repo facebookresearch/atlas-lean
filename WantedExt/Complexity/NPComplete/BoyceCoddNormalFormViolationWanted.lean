@@ -23,10 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Databases.NormalForms
-public import WantedExt.Complexity.NPComplete.PrimeAttributeNameWanted
+public import CSLibExt.Complexity.NPComplete.BoyceCoddNormalFormViolationDefs
 
 @[expose] public section
 
@@ -62,28 +59,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the number `n` of attribute names (`A = Fin n`), the functional dependencies
-`F` as pairs of lists of names, and the names of `A'`. -/
-abbrev BoyceCoddNormalFormViolationInstance := ℕ × List (List ℕ × List ℕ) × List ℕ
-
-/-- Well-formedness of an instance: every dependency is a pair of subsets of `A`, and
-`A' ⊆ A`. -/
-def WellFormed (i : BoyceCoddNormalFormViolationInstance) : Prop :=
-  (∀ p ∈ i.2.1, (∀ a ∈ p.1, a < i.1) ∧ ∀ a ∈ p.2, a < i.1) ∧ ∀ a ∈ i.2.2, a < i.1
-
-/-- `A'` is not in Boyce-Codd normal form for `⟨A, F⟩`. -/
-def BoyceCoddNormalFormViolationFeasible (i : BoyceCoddNormalFormViolationInstance) : Prop :=
-  ¬ Cslib.Databases.IsBCNF (deps i.1 i.2.1) (attrs i.1 i.2.2)
-
-open Classical in
-/-- BOYCE-CODD NORMAL FORM VIOLATION as a decision problem over bitstrings. -/
-noncomputable def boyceCoddNormalFormViolationDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BoyceCoddNormalFormViolationInstance) x with
-  | some i => decide (WellFormed i ∧ BoyceCoddNormalFormViolationFeasible i)
-  | none => false
 
 /-- **BOYCE-CODD NORMAL FORM VIOLATION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
