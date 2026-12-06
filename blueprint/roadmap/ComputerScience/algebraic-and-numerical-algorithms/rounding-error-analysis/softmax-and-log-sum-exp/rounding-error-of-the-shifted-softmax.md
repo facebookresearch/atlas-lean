@@ -8,11 +8,13 @@ $$\frac{\|g - \hat g\|_\infty}{\|g\|_\infty} \le \bigl(n + 2 + 2(x_{\max} - x_{\
 
 That is, the bound holds up to a remainder that is $O(u^2)$ as $u \to 0$ with $n$ and $x$ fixed, uniformly over all rounding errors allowed by the model. An exponential that underflows violates the model, so such evaluations are outside the statement. The statement gives no explicit value of $C$, and it concerns this two-pass evaluation, not the one-pass online recurrence.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Softmax](../../../machine-learning/attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Softmax](../../../machine-learning/attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 
