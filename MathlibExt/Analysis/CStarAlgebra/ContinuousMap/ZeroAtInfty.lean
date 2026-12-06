@@ -490,14 +490,7 @@ def zeroAtInftyStarAlgEquiv :
         intro i j
         change (∑ k, M i k * N k j) omega =
           ∑ k, M i k omega * N k j omega
-        let ev : C₀(Omega, A) →+ A :=
-          { toFun := fun f ↦ f omega
-            map_zero' := rfl
-            map_add' := fun _ _ ↦ rfl }
-        have h := map_sum ev (fun k ↦ M i k * N k j) Finset.univ
-        change (∑ k, M i k * N k j) omega =
-          ∑ k, M i k omega * N k j omega at h
-        exact h
+        exact sum_apply Finset.univ (fun k ↦ M i k * N k j) omega
       map_star' := by
         intro M
         apply ZeroAtInftyContinuousMap.ext
@@ -542,14 +535,7 @@ def zeroAtInftyStarAlgEquiv :
         intro omega
         change (∑ k, F omega i k * G omega k j) =
           (∑ k, entry F i k * entry G k j) omega
-        let ev : C₀(Omega, A) →+ A :=
-          { toFun := fun f ↦ f omega
-            map_zero' := rfl
-            map_add' := fun _ _ ↦ rfl }
-        have h := map_sum ev (fun k ↦ entry F i k * entry G k j) Finset.univ
-        change (∑ k, entry F i k * entry G k j) omega =
-          ∑ k, F omega i k * G omega k j at h
-        exact h.symm
+        exact (sum_apply Finset.univ (fun k ↦ entry F i k * entry G k j) omega).symm
       map_star' := by
         intro F
         apply CStarMatrix.ext
