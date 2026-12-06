@@ -29,11 +29,11 @@ partition into `k` independent sets of the complement of `G`, so the problem for
 GRAPH K-COLORABILITY of the complement, which is NP-complete for every fixed `K ≥ 3` ([GT4],
 comment).
 
-`K` is fixed, not part of the input: the decision problem is `partitionIntoCliquesFixedKDec k`,
-and the theorem holds for every `k ≥ 3`. The instance, the graph and the question are those of
-`PartitionIntoCliquesDefs`, reused unchanged; the restriction adds to the parent's
-well-formedness (simple edge list, `0 < K ≤ |V|`) that the bound in the instance is the fixed `k`,
-as in `FixedKColorabilityDefs`.
+`K` is fixed, not part of the input: the decision problem is `partitionIntoCliquesFixedKDec k`, and
+the statements of `PartitionIntoCliquesFixedKWanted` hold for every `k ≥ 3`. The instance, the graph
+and the question are those of `PartitionIntoCliquesDefs`, reused unchanged; the restriction adds to
+the parent's well-formedness (simple edge list, `0 < K ≤ |V|`) that the bound in the instance is the
+fixed `k`, as in `FixedKColorabilityDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

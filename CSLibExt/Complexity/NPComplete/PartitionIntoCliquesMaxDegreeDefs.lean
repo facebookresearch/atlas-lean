@@ -25,14 +25,14 @@ integer `K ≤ |V|`.
 QUESTION: can `V` be partitioned into `k' ≤ K` disjoint sets `V₁, …, V_k'` such that each `Vᵢ`
 induces a complete subgraph of `G`?
 
-This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) restricted to the
-degree-`k` graphs of Johnson's Table 1 (1985), "graphs in which no vertex has degree exceeding
-`k`", for a fixed `k`. Johnson lists the problem as NP-complete there; de Figueiredo, de Melo,
-Sasaki and Silva (2022) note that the reduction cited for that entry does not bound degrees and
-cite Cerioli, Faria, Ferreira, Martinhon, Protti and Reed (2008) instead, who prove PARTITION
-INTO CLIQUES NP-complete for planar cubic graphs. A cubic graph has maximum degree `3 ≤ k`, so
-their instances are instances of this problem for every fixed `k ≥ 3`, the range the theorem
-below states. Membership in NP: the certificate is the partition.
+This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) restricted to the degree-`k`
+graphs of Johnson's Table 1 (1985), "graphs in which no vertex has degree exceeding `k`", for a
+fixed `k`. Johnson lists the problem as NP-complete there; de Figueiredo, de Melo, Sasaki and Silva
+(2022) note that the reduction cited for that entry does not bound degrees and cite Cerioli, Faria,
+Ferreira, Martinhon, Protti and Reed (2008) instead, who prove PARTITION INTO CLIQUES NP-complete
+for planar cubic graphs. A cubic graph has maximum degree `3 ≤ k`, so their instances are instances
+of this problem for every fixed `k ≥ 3`, the range the statements of
+`PartitionIntoCliquesMaxDegreeWanted` state. Membership in NP: the certificate is the partition.
 
 The instance, the graph, the well-formedness `0 < K ≤ |V|` and the question are those of
 `PartitionIntoCliquesDefs`; the restriction adds to the well-formedness that every vertex has

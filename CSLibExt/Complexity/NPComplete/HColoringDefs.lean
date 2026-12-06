@@ -25,11 +25,12 @@ For a fixed simple graph `H`: INSTANCE: a graph `G = (V, E)`. QUESTION: is there
 (when `H` is bipartite it is solvable in polynomial time).
 
 `H` is not part of the instance: it is the pattern `(m, hs)` (vertices `Fin m`, simple edge list
-`hs`), a parameter of the decision problem `hColoringDec m hs`, and the theorem is stated for
-every pattern satisfying `ValidPattern`: `hs` is a simple edge list and `H` is not bipartite
-(Mathlib's `SimpleGraph.IsBipartite`, that is, not 2-colorable). The question and the
-well-formedness condition are those of `CSLibExt.Complexity.NPComplete.GraphHomomorphismDefs`
-applied to the instance with that fixed target (`withPattern`).
+`hs`), a parameter of the decision problem `hColoringDec m hs`, and the statements of
+`HColoringWanted` are stated for every pattern satisfying `ValidPattern`: `hs` is a simple edge list
+and `H` is not bipartite (Mathlib's `SimpleGraph.IsBipartite`, that is, not 2-colorable). The
+question and the well-formedness condition are those of
+`CSLibExt.Complexity.NPComplete.GraphHomomorphismDefs` applied to the instance with that fixed
+target (`withPattern`).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

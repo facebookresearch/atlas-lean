@@ -30,11 +30,12 @@ there, the partition is given by the subgraph `G₁ ≤ G` with edge set `E₁`,
 edge set `E₂ = E \ E₁`; "contains no `K_k`" is Mathlib's `CliqueFree k`.
 
 `k` is fixed, not part of the input: the decision problem is `monochromaticCliqueFixedKDec k`, and
-the theorem holds for every `k ≥ 4` (the case `k = 3` is [GT6] itself). For fixed `k`, checking
-that a 2-coloring of the edges has no monochromatic `K_k` takes polynomial time, so the problem
-is in NP. Hardness is Burr's: deciding `F → (G, H)` (every red-blue coloring of the edges of `F`
-has a red `G` or a blue `H`) is coNP-complete for fixed 3-connected `G` and `H`, and `K_k` is
-3-connected for `k ≥ 4`; this problem is the complement of `F → (K_k, K_k)`.
+the statements of `MonochromaticCliqueFixedKWanted` hold for every `k ≥ 4` (the case `k = 3` is
+[GT6] itself). For fixed `k`, checking that a 2-coloring of the edges has no monochromatic `K_k`
+takes polynomial time, so the problem is in NP. Hardness is Burr's: deciding `F → (G, H)` (every
+red-blue coloring of the edges of `F` has a red `G` or a blue `H`) is coNP-complete for fixed
+3-connected `G` and `H`, and `K_k` is 3-connected for `k ≥ 4`; this problem is the complement of
+`F → (K_k, K_k)`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
