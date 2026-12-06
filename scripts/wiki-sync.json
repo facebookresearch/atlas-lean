@@ -164951,6 +164951,7 @@
 "WantedExt.Analysis.Convex.FirstOrderLowerBoundWanted.exists_lower_bound_strongly_convex": "e5771acf939efaa1",
 "WantedExt.Analysis.Convex.SelfConcordantWanted.bounds_of_dikin_lt_one": "cc94f0071e3b4dda",
 "WantedExt.Analysis.Convex.SelfConcordantWanted.deriv_le_of_isSelfConcordantBarrier": "5e16cefb380e82a9",
+"WantedExt.Analysis.DavisKahanWanted.davis_kahan_sin_theta_population_gap": "5c975bd054546f25",
 "WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted.exponential_polynomial_integrability_criteria": "cf67f1079d4a9e50",
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.chainEnergy": "0a769a0dc2e40e73",
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.chainZ": "371d68a112335dea",

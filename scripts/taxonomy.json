@@ -22610,6 +22610,7 @@
   "WantedExt/Analysis/Convex/GradientDescentExponentBoundsWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Gradient descent"},
   "WantedExt/Analysis/Convex/SelfConcordantWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Self-concordant functions and barriers"},
   "WantedExt/Analysis/Convex/SparseMomentWanted": {"to": "Geometry/convex-geometry", "title": "Sparse moment cones"},
+  "WantedExt/Analysis/DavisKahanWanted": {"to": "Analysis/numerical-analysis", "title": "Eigenvalue error bounds"},
   "WantedExt/Analysis/DeficiencySumTwoNevanlinnaAMR22Problem1003Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Nevanlinna theory"},
   "WantedExt/Analysis/DeterminantalTrilinearFormBoundAIMAnalysisProblem65Wanted": {"to": "Analysis/harmonic-analysis/real-variable-methods", "title": "Multilinear singular integral forms"},
   "WantedExt/Analysis/DilatedMultiplesPositiveMeasureErdosProblem1197Wanted": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Uniform distribution and dilates of sets"},
