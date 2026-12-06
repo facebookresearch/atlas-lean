@@ -6,31 +6,25 @@ Let $(M, g)$ be a complete smooth asymptotically flat Riemannian $3$-manifold wi
 
 **Theorem (Riemannian Penrose inequality: Huisken–Ilmanen 2001; Bray 2001).**
 
-1. **Connected-horizon bound (Huisken–Ilmanen 2001):** If $\Sigma_0$ is any single connected component of the outermost minimal boundary $\Sigma$ with area $A_0 = \operatorname{Area}_g(\Sigma_0)$, then
-
-$$
-m_{\mathrm{ADM}}(g) \ge \sqrt{\frac{A_0}{16\pi}}.
-$$
-
-2. **Full multi-component bound (Bray 2001):** Without assuming $\Sigma$ is connected, the total area $A = \operatorname{Area}_g(\Sigma)$ satisfies
+1. **Bound (Bray 2001; Huisken–Ilmanen 2001 for connected $\Sigma$):** Without assuming $\Sigma$ is connected, the total area $A = \operatorname{Area}_g(\Sigma)$ satisfies
 
 $$
 m_{\mathrm{ADM}}(g) \ge \sqrt{\frac{A}{16\pi}}.
 $$
 
-3. **Rigidity:** Equality $m_{\mathrm{ADM}}(g) = \sqrt{A/(16\pi)}$ holds if and only if $(M, g)$ is globally isometric to the exterior spatial Schwarzschild manifold on $\mathbb{R}^3 \setminus B_{m/2}(0)$ with metric $(1 + \frac{m}{2r})^4 \delta$ of mass $m = m_{\mathrm{ADM}}(g) > 0$.
+2. **Rigidity:** Equality $m_{\mathrm{ADM}}(g) = \sqrt{A/(16\pi)}$ holds if and only if $(M, g)$ is globally isometric to the exterior spatial Schwarzschild manifold on $\mathbb{R}^3 \setminus B_{m/2}(0)$ with metric $(1 + \frac{m}{2r})^4 \delta$ of mass $m = m_{\mathrm{ADM}}(g) > 0$.
 
-Huisken and Ilmanen proved (1) using weak (level-set) inverse mean curvature flow and monotonicity of the Hawking mass; Bray proved (2) using a conformal flow of metrics coupled to the Riemannian positive mass theorem.
+Huisken and Ilmanen proved (1) for connected $\Sigma$ using weak (level-set) inverse mean curvature flow and monotonicity of the Hawking mass; Bray proved it in general using a conformal flow of metrics coupled to the Riemannian positive mass theorem.
 
 ## Depends on
 
+- [Asymptotically flat manifolds and ADM mass](asymptotically-flat-initial-data-and-adm-mass.md)
 - [Riemannian positive mass theorem (Schoen–Yau)](riemannian-positive-mass-theorem.md)
 - [Schwarzschild metric](../../physical-cosmology/black-holes/schwarzschild-metric.md)
 
 ## Proof depends on
 
 - [Riemannian positive mass theorem (Schoen–Yau)](riemannian-positive-mass-theorem.md)
-- [Schwarzschild equality examples at every positive mass](../../../Geometry/riemannian-geometry/hyperboloidal-end-replacement/schwarzschild-equality-examples.md)
 
 ## Sources
 

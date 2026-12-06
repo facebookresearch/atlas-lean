@@ -15,6 +15,8 @@ Let $(M_0, a_0)$ be subextremal Kerr black-hole parameters with $M_0 > 0$ and su
 - [Global nonlinear stability of Minkowski spacetime](christodoulou-klainerman-minkowski-stability.md)
 - [Choquet-Bruhat–Geroch maximal globally hyperbolic development](../causal-hierarchy-and-einstein-cauchy-problem/choquet-bruhat-geroch-maximal-globally-hyperbolic-development.md)
 - [Kerr horizons and extremality](../../physical-cosmology/rotating-black-holes/kerr-horizons-and-extremality.md)
+- [Kerr metric in Boyer–Lindquist coordinates](../../physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md)
+- [Vacuum Einstein constraint equations on a spacelike slice](../causal-hierarchy-and-einstein-cauchy-problem/einstein-constraint-equations.md)
 
 ## Proof depends on
 

@@ -16,12 +16,14 @@ $$
 
 ## Depends on
 
-- [Boundedness and decay for linear waves on subextremal Kerr exteriors](linear-wave-decay-on-schwarzschild-and-kerr.md)
+- [Schwarzschild metric](../../physical-cosmology/black-holes/schwarzschild-metric.md)
+- [Kerr metric in Boyer–Lindquist coordinates](../../physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md)
 - [Einstein field equation with matter and cosmological constant](../../physical-cosmology/general-relativity-foundations/einstein-equation-with-matter.md)
 
 ## Proof depends on
 
-- [Boundedness and decay for linear waves on subextremal Kerr exteriors](linear-wave-decay-on-schwarzschild-and-kerr.md)
+- [Schwarzschild metric](../../physical-cosmology/black-holes/schwarzschild-metric.md)
+- [Kerr metric in Boyer–Lindquist coordinates](../../physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md)
 
 ## Expansion
 

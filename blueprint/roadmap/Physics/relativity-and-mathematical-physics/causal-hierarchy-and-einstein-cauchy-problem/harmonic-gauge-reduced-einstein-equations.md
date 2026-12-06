@@ -1,6 +1,8 @@
-# Harmonic (wave) gauge reduction of the vacuum Einstein equations
+# Harmonic-gauge decomposition of the Ricci tensor
 
-In wave coordinates satisfying $\Box_g x^\mu = 0$, the vacuum Einstein equations become a diagonal quasilinear hyperbolic wave system whose gauge condition propagates automatically from constraint-satisfying initial data.
+In any coordinates, the Ricci tensor is a diagonal quasilinear wave operator on the metric plus symmetrized derivatives of the wave-coordinate functions $\Gamma^\lambda = -\Box_g x^\lambda$, so in wave coordinates the vacuum Einstein equations are a hyperbolic system.
+
+## Statement
 
 Let $U \subseteq \mathbb{R}^{n+1}$ ($n \ge 3$) carry coordinates $(x^0, x^1, \dots, x^n)$ and a smooth Lorentzian metric $g$ of signature $(-, +, \dots, +)$ with Christoffel symbols $\Gamma^\lambda_{\mu\nu}$. Define the **wave-coordinate (harmonic-gauge) functions**
 
@@ -8,9 +10,7 @@ $$
 \Gamma^\lambda = g^{\alpha\beta} \Gamma^\lambda_{\alpha\beta} = -\Box_g x^\lambda \qquad (\lambda = 0, \dots, n).
 $$
 
-**Theorem (Choquet-Bruhat 1952: harmonic-gauge reduction and propagation).**
-
-1. **Ricci decomposition:** In any coordinate chart, the Ricci tensor splits identically as
+In any coordinate chart, the Ricci tensor splits identically as
 
 $$
 \operatorname{Ric}_{\mu\nu}(g) = \operatorname{Ric}^{(h)}_{\mu\nu}(g) + \frac{1}{2}\!\left( g_{\mu\lambda}\partial_\nu \Gamma^\lambda + g_{\nu\lambda}\partial_\mu \Gamma^\lambda \right),
@@ -23,23 +23,14 @@ $$
 $$
 
 with quadratic first-derivative lower-order terms $Q_{\mu\nu}(g, \partial g)$.
-2. **Propagation of the wave gauge:** Suppose $g$ is a smooth globally hyperbolic solution on $U$ of the **reduced Einstein equations** $\operatorname{Ric}^{(h)}_{\mu\nu}(g) = 0$ whose $x^0 = 0$ slice $\Sigma_0$ is a Cauchy hypersurface on which (a) the initial data satisfy the vacuum Einstein constraints and (b) $\Gamma^\lambda|_{\Sigma_0} = 0$. Then $\partial_0 \Gamma^\lambda|_{\Sigma_0} = 0$ follows from the constraints, and the contracted Bianchi identity $\nabla^\mu G_{\mu\nu} = 0$ implies that $\Gamma^\lambda$ solves a homogeneous linear wave system
-
-$$
-g^{\alpha\beta}\partial_\alpha \partial_\beta \Gamma^\lambda + B^{\lambda\alpha}_\sigma \partial_\alpha \Gamma^\sigma + C^\lambda_\sigma \Gamma^\sigma = 0.
-$$
-
-By energy uniqueness for linear wave equations, $\Gamma^\lambda \equiv 0$ throughout the domain of dependence of $\Sigma_0$, so $\operatorname{Ric}(g) = 0$ there.
 
 ## Depends on
 
-- [Vacuum Einstein constraint equations on a spacelike slice](einstein-constraint-equations.md)
-- [Contracted Bianchi identity and local stress-energy conservation](../../physical-cosmology/general-relativity-foundations/contracted-bianchi-conservation.md)
+- [Ricci curvature of a spacetime](../lorentzian-geometry-and-causal-structure/ricci.md)
 
 ## Proof depends on
 
-- [Vacuum Einstein constraint equations on a spacelike slice](einstein-constraint-equations.md)
-- [Contracted Bianchi identity and local stress-energy conservation](../../physical-cosmology/general-relativity-foundations/contracted-bianchi-conservation.md)
+None.
 
 ## Sources
 

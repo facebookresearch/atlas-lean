@@ -2,9 +2,9 @@
 
 Without assuming global hyperbolicity, a chronological spacetime obeying the timelike and null convergence conditions and the generic condition cannot be causally geodesically complete if it contains a trapped surface or trapped point.
 
-Let $(M, g)$ be a connected smooth time-oriented Lorentzian manifold of dimension $n \ge 3$ and signature $(-, +, \dots, +)$. A spacetime satisfies the **generic condition** if every inextendible timelike or null geodesic $\gamma$ with tangent $V$ contains at least one point where the tidal curvature operator $X \mapsto R(X, V)V$ (restricted to $V^\perp$, or quotiented by $\operatorname{span}\{V\}$ in the null case) is nonzero: $V_{[a} R_{b]cd[e} V_{f]} V^c V^d \ne 0$.
+Let $(M, g)$ be a connected smooth time-oriented Lorentzian manifold of dimension $4$ and signature $(-, +, \dots, +)$. A spacetime satisfies the **generic condition** if every inextendible timelike or null geodesic $\gamma$ with tangent $V$ contains at least one point where the tidal curvature operator $X \mapsto R(X, V)V$ (restricted to $V^\perp$, or quotiented by $\operatorname{span}\{V\}$ in the null case) is nonzero: $V_{[a} R_{b]cd[e} V_{f]} V^c V^d \ne 0$.
 
-**Theorem (Hawking–Penrose 1970).** No smooth spacetime $(M, g)$ of dimension $n \ge 3$ can be causally geodesically complete while simultaneously satisfying all four of the following conditions:
+**Theorem (Hawking–Penrose 1970).** No smooth $4$-dimensional spacetime $(M, g)$ can be causally geodesically complete while simultaneously satisfying all four of the following conditions:
 
 1. **Chronology:** $(M, g)$ contains no closed timelike curves.
 2. **Convergence:** $\operatorname{Ric}(v, v) \ge 0$ for every causal (timelike or null) tangent vector $v$.

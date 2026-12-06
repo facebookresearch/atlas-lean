@@ -15,12 +15,12 @@ Christodoulou and Klainerman (1993) proved stability in maximal time-foliation a
 
 - [Choquet-Bruhat–Geroch maximal globally hyperbolic development](../causal-hierarchy-and-einstein-cauchy-problem/choquet-bruhat-geroch-maximal-globally-hyperbolic-development.md)
 - [Asymptotically flat manifolds and ADM mass](asymptotically-flat-initial-data-and-adm-mass.md)
-- [Harmonic (wave) gauge reduction of the vacuum Einstein equations](../causal-hierarchy-and-einstein-cauchy-problem/harmonic-gauge-reduced-einstein-equations.md)
+- [Harmonic-gauge decomposition of the Ricci tensor](../causal-hierarchy-and-einstein-cauchy-problem/harmonic-gauge-reduced-einstein-equations.md)
 
 ## Proof depends on
 
 - [Choquet-Bruhat–Geroch maximal globally hyperbolic development](../causal-hierarchy-and-einstein-cauchy-problem/choquet-bruhat-geroch-maximal-globally-hyperbolic-development.md)
-- [Harmonic (wave) gauge reduction of the vacuum Einstein equations](../causal-hierarchy-and-einstein-cauchy-problem/harmonic-gauge-reduced-einstein-equations.md)
+- [Harmonic-gauge decomposition of the Ricci tensor](../causal-hierarchy-and-einstein-cauchy-problem/harmonic-gauge-reduced-einstein-equations.md)
 
 ## Expansion
 

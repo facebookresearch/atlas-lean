@@ -6,6 +6,7 @@ Asymptotically flat initial data and ADM energy-momentum, Bartnik's coordinate i
 - [Bartnik's coordinate invariance of the ADM mass](bartnik-coordinate-invariance-of-adm-mass.md)
 - [Riemannian positive mass theorem (Schoen–Yau)](riemannian-positive-mass-theorem.md)
 - [Spacetime positive mass theorem via Witten's Dirac spinors](witten-spinor-proof-of-positive-mass.md)
+- [Rigidity of the spacetime positive mass theorem](rigidity-of-the-spacetime-positive-mass-theorem.md)
 - [Riemannian Penrose inequality](riemannian-penrose-inequality.md)
 - [Global nonlinear stability of Minkowski spacetime](christodoulou-klainerman-minkowski-stability.md)
 - [Boundedness and decay for linear waves on subextremal Kerr exteriors](linear-wave-decay-on-schwarzschild-and-kerr.md)

@@ -16,6 +16,9 @@ The original proof applies Zorn's lemma to a set-theoretically bounded family of
 ## Depends on
 
 - [Choquet-Bruhat local well-posedness of the vacuum Einstein equations](choquet-bruhat-local-well-posedness.md)
+- [Vacuum Einstein constraint equations on a spacelike slice](einstein-constraint-equations.md)
+- [Lorentzian causal hierarchy of spacetimes](lorentzian-causal-hierarchy.md)
+- [Cauchy hypersurfaces](../lorentzian-geometry-and-causal-structure/is-cauchy-hypersurface.md)
 
 ## Proof depends on
 
@@ -25,4 +28,4 @@ The original proof applies Zorn's lemma to a set-theoretically bounded family of
 
 - Y. Choquet-Bruhat and R. Geroch, "Global aspects of the Cauchy problem in general relativity", *Communications in Mathematical Physics* 14 (1969), 329–335. https://doi.org/10.1007/BF01645389, Theorem (existence and uniqueness of the maximal globally hyperbolic development).
 - H. Ringström, *The Cauchy Problem in General Relativity*, ESI Lectures in Mathematics and Physics, European Mathematical Society, 2009. https://doi.org/10.4171/053, Chapter 16, Theorem 16.4 (complete proof of the Choquet-Bruhat–Geroch theorem).
-- J. Sbierski, "On the existence of a maximal Cauchy development for the Einstein equations: a dezornification", *Annales Henri Poincaré* 17 (2016), 301–329. https://doi.org/10.1007/s00023-015-0401-5, Theorem 1.1 (constructive proof without Zorn's lemma).
+- J. Sbierski, "On the existence of a maximal Cauchy development for the Einstein equations: a dezornification", *Annales Henri Poincaré* 17 (2016), 301–329. https://doi.org/10.1007/s00023-015-0401-5, Theorem 2.8 in the numbering of arXiv:1309.7591 (constructive proof without Zorn's lemma).
