@@ -6,14 +6,16 @@ For an infinite set of voters and at least three alternatives, every ultrafilter
 
 Ultrafilter properties make the induced relation complete and transitive (intersections of decisive sets are decisive) and Pareto (the whole electorate is in $\mathcal U$); IIA holds by construction. A dictator $i$ means $\{i\} \in \mathcal U$, i.e. principality.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Social welfare function](../arrow-s-impossibility-theorem/social-welfare-function.md)
 - [Pareto condition](../arrow-s-impossibility-theorem/is-pareto.md)
 - [Independence of irrelevant alternatives](../arrow-s-impossibility-theorem/is-iia.md)
 - [Dictator of a social welfare function](../arrow-s-impossibility-theorem/is-dictator.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Arrow's impossibility theorem for weak preferences](../arrow-s-impossibility-theorem/arrow-impossibility-2.md)
 
