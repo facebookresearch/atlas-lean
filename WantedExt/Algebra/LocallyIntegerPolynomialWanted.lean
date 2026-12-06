@@ -25,6 +25,7 @@ public import MathlibExt.Data.Nat.ProgressionIntersection
 public import MathlibExt.Algebra.LocallyIntegerPolynomialCircuitCoeffDen
 public import MathlibExt.Algebra.LocallyIntegerPolynomialDensityOne
 public import MathlibExt.Algebra.LocallyIntegerPolynomialLipIUnionIff
+public import MathlibExt.Algebra.LocallyIntegerPolynomialLipSheafCofiniteNat
 
 /-!
 # Locally integer polynomial functions
@@ -86,25 +87,6 @@ public theorem_wanted lip_continuation_two_points (X : Finset ℤ) (a b : ℤ) (
         lipSubring (insert a ((X : Set ℤ) ∪ {x | Int.gcd (x - a) (a - b) = 1})) ∧
       (insert b ((X : Set ℤ) ∪ {x | Int.gcd (x - a) (a - b) = 1})).domRestrict g ∈
         lipSubring (insert b ((X : Set ℤ) ∪ {x | Int.gcd (x - a) (a - b) = 1}))
-
-/-- **Locally integer polynomial functions on cofinite sets of positive integers.** Let
-$\mathbb{N}^+ = \{n \in \mathbb{Z} : n > 0\}$, let $U \subseteq \mathbb{N}^+$ with
-$\mathbb{N}^+ \setminus U$ finite, let $f : \mathbb{Z} \to \mathbb{Z}$, and for
-$S \subseteq \mathbb{Z}$ write $\mathrm{LIP}(S)$ for the ring of locally integer polynomial (LIP)
-functions $S \to \mathbb{Z}$. Then the restriction of $f$ to $U$ lies in $\mathrm{LIP}(U)$ if and
-only if every $a \in U$ lies in some $W \subseteq U$ with $\mathbb{N}^+ \setminus W$ finite such
-that the restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$.
-
-In the cofinite topology on $\mathbb{N}^+$ the nonempty open sets are the subsets with finite
-complement, so this says that a function which is LIP on an open neighbourhood of each point of
-a nonempty open set $U$ is LIP on $U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 4 (`integers-2025-A41-cor-4`). -/
-public theorem_wanted lip_sheaf_cofinite_nat (U : Set ℤ) (hUS : U ⊆ {n | 0 < n})
-    (hU : ({n : ℤ | 0 < n} \ U).Finite) (f : ℤ → ℤ) :
-    (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧ ({n : ℤ | 0 < n} \ W).Finite ∧
-      W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
 
 /-- **Locally integer polynomial functions on density one sets of positive integers.** Say that
 a set $S$ of positive integers has natural density one if $\#(S \cap [1, x]) / x \to 1$ as the
