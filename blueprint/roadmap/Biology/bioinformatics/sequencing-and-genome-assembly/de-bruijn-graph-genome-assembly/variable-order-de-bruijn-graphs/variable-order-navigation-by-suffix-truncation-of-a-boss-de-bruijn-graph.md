@@ -20,7 +20,7 @@ where queries are applied elementwise to lists. Thus the $K$-th order primitives
 
 For $\mathsf{backward}$: if $v$ has label $\alpha a$, then $\mathsf{longer}(v,k_v+1)$ lists the $d\le\sigma$ nodes $b\alpha a$; $\mathsf{maxlen}$ lifts each to a $K$-th order node $\beta_i b_i\alpha a$; $\mathsf{backward}$ there returns nodes $c\beta_ib_i\alpha$, of which one per list entry suffices; and $\mathsf{shorter}(\cdot,k_v)$ maps them to exactly the in-neighbours $b_i\alpha$ of $v$. The $\mathsf{forward}$ identity holds because appending $a$ and then truncating to the last $k_v$ characters commutes with first extending the label on the left. The order-changing queries are symmetric: if $x\in\mathsf{longer}(v,k_x)$ then $\mathsf{shorter}(x,k_v)=v$.
 
-## Depends on
+Statement prerequisites:
 
 - [De Bruijn multigraph of a string](../de-bruijn-edges.md)
 
