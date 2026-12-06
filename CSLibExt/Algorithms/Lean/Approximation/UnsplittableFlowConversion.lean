@@ -32,6 +32,20 @@ capacities have an unsplittable counterpart `y` with `y e ≤ x e + dmax` on eve
 a splittable flow `x` within its capacities such that every unsplittable flow `y` with
 `y e ≤ x e + dmax` on every edge costs more than `x`.
 
+`conjecture` is a form of Goemans' conjecture on single-source unsplittable flows with costs.
+Skutella reports the conjecture (§7, p. 21, of the manuscript in the references): Dinitz, Garg and
+Goemans turn a splittable flow into an unsplittable one while increasing the flow on any edge by
+less than `dmax`, and Goemans conjectured that this result generalizes to the problem with costs.
+Skutella's Theorem 2 (p. 6) proves it when the demands divide one another, with the cost bounded by
+that of the initial flow. Morell and Skutella (§5, p. 491), whose digraphs are acyclic (§1.1,
+p. 478), give it as their Conjecture 2 without its lower bounds: given costs on the arcs and a flow
+`x`, there is an unsplittable flow `y` with `c(y) ≤ c(x)` and `y_a ≤ x_a + d_max` on every arc `a`.
+Their Conjecture 2 also asks for `x_a − d_max ≤ y_a`, and is, in their words, "a strengthening of a
+famous, yet still unresolved conjecture of Goemans", which "does not take the lower bounds on y into
+account". Neither statement has capacities or the no-bottleneck condition. The network below is
+acyclic, its costs are nonnegative, and it meets the hypotheses that `conjecture` adds, so it is
+also a counterexample to both statements.
+
 ## The counterexample
 
 The network is the seven-vertex instance of the Archive of Formal Proofs entry
@@ -52,8 +66,9 @@ with the flow given on the two paths of each demand (`10` and `5`, `6` and `4`, 
 Eight of those capacities are below the largest demand, `15`, so that instance does not meet the
 no-bottleneck condition of `conjecture`. Here each edge has capacity `max (x e) 15`: `24` on
 `s → u` and `15` on every other edge. Capacities enter `conjecture` only through its hypotheses,
-so the entry's bound applies unchanged. The entry's abstract attributes the counterexample to
-Dmitry Rybin (July 2026).
+so the entry's bound applies unchanged. The entry's abstract attributes the counterexample to Dmitry
+Rybin, whose announcement on X (on 22 July 2026, by the entry's bibliography) is unrefereed; the
+entry verifies it in Isabelle.
 
 ## Main declarations
 
@@ -74,12 +89,28 @@ kernel then checks the eight choices of routes, with exact rational arithmetic.
 
 ## References
 
+* M. Skutella, Approximating the single source unsplittable min-cost flow problem, Math. Program.
+  91 (2002) 493–514; read in the author's manuscript, Preprint 685 (2000) of the Institut für
+  Mathematik, Technische Universität Berlin, as revised on 25 April 2001,
+  https://depositonce.tu-berlin.de/handle/11303/15957: §7 (p. 21) and Theorem 2 (p. 6).
+* S. Morell and M. Skutella, Single source unsplittable flows with arc-wise lower and upper bounds,
+  Math. Program. 192 (2022) 477–496, read in the open-access published version: §1.1 (p. 478) and
+  §5, Conjecture 2 and the sentences after it (p. 491).
+* Y. Dinitz, N. Garg and M. X. Goemans, On the single-source unsplittable flow problem,
+  Combinatorica 19 (1999) 17–41.
+* D. Rybin, Counterexample to the Dinitz-Garg-Goemans Cost Conjecture, post on X, 22 July 2026, as
+  the bibliography of the entry below gives it; an unrefereed announcement.
 * Arthur Freitas Ramos, David Barros Hulak and Ruy Jose Guerra Barretto de Queiroz, A Formal
   Counterexample to the Cost-Preserving Single-Source Unsplittable Flow Conjecture, Archive of
   Formal Proofs, 22 July 2026, https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html;
   release of 26 October 2026, theory `Dinitz_Garg_Goemans_Counterexample`: `demand_amount`,
   `arc_capacity`, `arc_cost`, `split_flow`, `all_source_terminal_paths`, `split_flow_cost`,
-  `bounded_unsplittable_cost` and `no_weak_dgg_rounding`.
+  `bounded_unsplittable_cost` and `no_weak_dgg_rounding`. It is the formal proof of the
+  counterexample.
+* J. Ge, N. Xie, L. Li and J. Li, Goemans's Unsplittable-Flow Conjecture: The Anatomy of
+  AI-Assisted Counterexample Discovery, arXiv:2611.23244v1, unrefereed: an analysis of the example,
+  whose abstract describes a construction that selects its topology and characterizes all
+  counterexamples on it.
 -/
 
 @[expose] public section
