@@ -43,6 +43,21 @@ See [Henderson's mixed-model equations](../../../Probability/linear-models-multi
 - [IBD relationship matrix of an autopolyploid full-sib family](ibd-relationship-matrix.md)
 - [Genotype classes and IBD relationship matrix of an autopolyploid full-sib family](genotype-classes-and-ibd-relationship-ma.md)
 
+## Pseudo Expectation Gauss Seidel
+
+- [State](state.md)
+- [Residual](residual.md)
+- [Objective](objective.md)
+- [Marker Step](marker-step.md)
+- [Intercept Step](intercept-step.md)
+- [Sweep](sweep.md)
+- [Iterates](iterates.md)
+- [Absorption](absorption.md)
+- [Pseudo Variances](pseudo-variances.md)
+- [Pseudo Sweep](pseudo-sweep.md)
+- [Environment Design](environment-design.md)
+- [Block Marker Step](block-marker-step.md)
+
 ## Related topics
 
 - [Random-intercept models and the design effect](../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/README.md): random-intercept and crossed random-intercept designs of a linear mixed model, the intraclass correlation and the design effect.
