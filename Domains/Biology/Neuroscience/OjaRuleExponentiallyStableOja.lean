@@ -47,7 +47,7 @@ starting within `δ` of `c` (or of `-c`) stays within `K e^{-κ t}` times its in
 ## References
 
 * E. Oja, "A simplified neuron model as a principal component analyzer", J. Math. Biol. 15
-  (1982) 267–273, read in a scan of the journal article: the Theorem on p. 270 and Eq. (8).
+  (1982) 267–273.
 -/
 
 @[expose] public section
