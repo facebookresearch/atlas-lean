@@ -79,9 +79,9 @@ structure Admissible {m n : ℕ} (P : Params m n) : Prop where
   sigma_pos : ∀ j, 0 < P.σ j
   rho_pos : ∀ j, 0 < P.ρ j
 
-/-- The vector field of the rescaled model on `(x, y, Z)` (Browne and Smith 2018,
-system (2), numbered as in arXiv:1705.01188v2): `ẋ = 1 - x - x ∑ᵢ Rᵢ yᵢ`, `ẏᵢ = γᵢ yᵢ (Rᵢ x - 1 - ∑ⱼ aᵢⱼ Zⱼ)` and
-`Żⱼ = (σⱼ / ρⱼ) Zⱼ (∑ᵢ aᵢⱼ yᵢ - ρⱼ)`. -/
+/-- The vector field of the rescaled model on `(x, y, Z)` (Browne and Smith 2018, system (2),
+numbered as in arXiv:1705.01188v2): `ẋ = 1 - x - x ∑ᵢ Rᵢ yᵢ`, `ẏᵢ = γᵢ yᵢ (Rᵢ x - 1 - ∑ⱼ aᵢⱼ Zⱼ)`
+and `Żⱼ = (σⱼ / ρⱼ) Zⱼ (∑ᵢ aᵢⱼ yᵢ - ρⱼ)`. -/
 noncomputable def field {m n : ℕ} (P : Params m n) (s : State m n) :
     State m n :=
   (1 - s.1 - s.1 * ∑ i, P.R i * s.2.1 i,
