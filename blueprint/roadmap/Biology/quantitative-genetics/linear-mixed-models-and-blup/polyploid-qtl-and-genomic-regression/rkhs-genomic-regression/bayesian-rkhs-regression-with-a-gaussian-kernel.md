@@ -14,13 +14,13 @@ $$K(x_i, x_{i'}) = \exp\Bigl\{-h\, \frac{1}{p}\sum_{k=1}^p (x_{ik} - x_{i'k})^2\
 
 with bandwidth $h > 0$ controlling how fast genetic covariance decays with average squared genotype distance. Too small an $h$ makes $\mathbf K$ nearly the all-ones matrix, confounded with the intercept; too large an $h$ makes $\mathbf K$ nearly the identity, confounded with the residual. A practical grid is $h \in \{\tfrac15, 1, 5\} \times 1/M$, with $M$ the median off-diagonal squared distance, giving median kernel entries $e^{-1/5}$, $e^{-1}$, $e^{-5}$.
 
-## Depends on
-
-- [BLUP as a conditional law](../../cond-distrib-mixed-model.md)
-
 ## Expansion
 
 By the representer theorem the posterior mean of $u$ lies in the span of the kernel sections $K(\cdot, x_i)$, so the regression function is a linear combination of $n$ basis functions and the effective dimension is $n$ even when $p \gg n$. Given the variance components, the posterior mean of $u$ is the BLUP $\sigma_u^2 \mathbf K(\sigma_u^2\mathbf K + \sigma_\varepsilon^2 I)^{-1}(y - \mathbf 1\mu)$. The Gaussian kernel can capture non-additive genetic signal that a linear kernel misses. BGLR samples the model by Gibbs sampling, working with the eigendecomposition of $\mathbf K$.
+
+Statement prerequisites:
+
+- [BLUP as a conditional law](../../cond-distrib-mixed-model.md)
 
 ## Sources
 
