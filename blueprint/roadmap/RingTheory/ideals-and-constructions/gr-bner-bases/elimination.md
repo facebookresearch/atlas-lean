@@ -23,5 +23,10 @@ ideal](span-eq.md), carried out in $k[S]$.
 
 ## Sources
 
-- B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lecture 9, Definition 9.12, Example 9.13 and Theorem 9.14 (https://www.math.brown.edu/bhassett/teaching/465spring02/).
+- B. Hassett, *Math 465 Lecture Notes*, spring 2002, Lecture 9 (4 February 2002), Definition 9.12, Example 9.13 and
+  Theorem 9.14, over an infinite field (Remark 9.1) (<https://www.math.brown.edu/bhassett/teaching/465spring02/465lec9.pdf>).
+- H. Sterk, *Algebra 3: algorithms in algebra*, lecture notes, 2003–2004, over a field $k$ (Section 1.2): Theorem 2.1.1, p. 13,
+  for the lexicographic order $X_1 > \cdots > X_n$ and the final segments $\{X_{j+1}, \ldots, X_n\}$ (<https://sterk.win.tue.nl/algebra3/hoofd.pdf>).
+- Both sources take finitely many variables and a finite $G$; Hassett's Theorem 9.14 states that $G \cap k[S]$
+  generates $I \cap k[S]$, and Sterk's Theorem 2.1.1 that it is a Gröbner basis of it.
 - D. Cox, J. Little, D. O'Shea, *Ideals, Varieties, and Algorithms*, Ch. 3 §1 (section only).

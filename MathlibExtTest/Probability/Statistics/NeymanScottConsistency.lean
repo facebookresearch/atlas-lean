@@ -31,6 +31,14 @@ example : Tendsto (fun n : ℕ => conditionalVariance (fun (i : Fin n) (j : Fin 
   · intro i
     norm_num
 
+-- Unbiasedness only uses independence within each pair, not across the sample.
+example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (y : Fin 2 → Fin 2 → Ω → ℝ) (hind : ∀ i, IndepFun (y i 0) (y i 1) μ)
+    (hlaw : ∀ i t, μ.map (y i t) = gaussianReal (i.val : ℝ) 6) :
+    (∫ ω, conditionalVariance (fun i t => y i t ω) ∂μ) = 6 := by
+  simpa using integral_conditionalVariance μ (by decide) (fun i => (i.val : ℝ)) 6
+    (by norm_num) y hind hlaw
+
 -- A client of the almost-sure result at variance 1 with nonconstant incidental means.
 example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (y : ℕ → Fin 2 → Ω → ℝ) (hind : iIndepFun (fun p : ℕ × Fin 2 => y p.1 p.2) μ)

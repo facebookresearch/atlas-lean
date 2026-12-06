@@ -9,11 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Combinatorics.Enumerative.Partition.Basic
-public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
-public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendPartitions
 public import Mathlib.Data.Nat.ModEq
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountCongruences
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountInfiniteFamily
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPendCountTwentySevenMulAddNineteen
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
 
 /-!
 # Congruences for POND and PEND partitions
@@ -35,95 +37,7 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **The POND condition.** A multiset $s$ of natural numbers (the parts of a partition)
-satisfies the POND condition when no odd number occurs in $s$ exactly once; equivalently,
-every odd part that occurs in $s$ has multiplicity at least $2$, so the odd parts are not
-distinct.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 1. -/
-def IsPondParts (s : Multiset ℕ) : Prop :=
-  ∀ i ∈ s, Odd i → s.count i ≠ 1
-
-/-- **The PEND condition.** A multiset $s$ of natural numbers (the parts of a partition)
-satisfies the PEND condition when no even number occurs in $s$ exactly once; equivalently,
-every even part that occurs in $s$ has multiplicity at least $2$, so the even parts are not
-distinct.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 1. -/
-def IsPendParts (s : Multiset ℕ) : Prop :=
-  ∀ i ∈ s, Even i → s.count i ≠ 1
-
-instance : DecidablePred IsPondParts := fun s => by unfold IsPondParts; infer_instance
-
-instance : DecidablePred IsPendParts := fun s => by unfold IsPendParts; infer_instance
-
-/-- **Number of POND partitions.** For a natural number $n$, $\mathrm{pond}(n)$ is the number of
-partitions of $n$ that are POND, that is, in which every odd part that occurs has multiplicity
-at least $2$ (OEIS A265256).
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 1. -/
-def pondCount (n : ℕ) : ℕ :=
-  ((Finset.univ : Finset n.Partition).filter fun p => IsPondParts p.parts).card
-
-/-- **The PEND partition function.** For a natural number $n$, $\mathrm{pend}(n)$ is the number
-of PEND partitions of $n$: partitions of $n$ in which every even part that occurs appears at
-least twice (OEIS A265254).
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 1. -/
-def pendCount (n : ℕ) : ℕ :=
-  ((Finset.univ : Finset n.Partition).filter fun p => IsPendParts p.parts).card
-
 local notation "𝔣" => qEulerProduct
-
-/-- **The number of POND partitions of zero.** The number $\mathrm{pond}(0)$ of POND
-partitions of $0$ equals $1$: the only partition of $0$ is the empty partition, and it is POND.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 1 (OEIS A265256). -/
-theorem pondCount_zero : pondCount 0 = 1 := by
-  decide
-
-/-- **PEND partitions of zero.** The number of PEND partitions of $0$ is $1$, that is,
-$\mathrm{pend}(0) = 1$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 1 (OEIS A265254). -/
-theorem pendCount_zero : pendCount 0 = 1 := by
-  decide
-
-/-- **Examples of POND and PEND parts.** The multisets of parts $\{1, 1\}$ and $\{2\}$ satisfy
-the POND condition, while $\{1\}$ and $\{2, 1\}$ do not; the multisets $\{1\}$ and $\{2, 2\}$
-satisfy the PEND condition, while $\{2\}$ and $\{2, 4\}$ do not.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 1. -/
-theorem isPondParts_isPendParts_examples :
-    IsPondParts {1, 1} ∧ ¬ IsPondParts {1} ∧ ¬ IsPondParts {2, 1} ∧ IsPondParts {2} ∧
-      IsPendParts {1} ∧ IsPendParts {2, 2} ∧ ¬ IsPendParts {2} ∧ ¬ IsPendParts {2, 4} := by
-  decide
-
-/-- **Congruences modulo 2, 3 and 4 for POND partitions.** Let $\mathrm{pond}(m)$ be the number
-of POND partitions of $m$. For every natural number $n$, $\mathrm{pond}(3n + 2) \equiv 0 \pmod{2}$,
-$\mathrm{pond}(27n + 26) \equiv 0 \pmod{3}$ and $\mathrm{pond}(3n + 1) \equiv 0 \pmod{4}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 1 (`jis-2024-24.4.7-thm-1`). -/
-public theorem_wanted pondCount_congruences (n : ℕ) :
-    pondCount (3 * n + 2) ≡ 0 [MOD 2] ∧ pondCount (27 * n + 26) ≡ 0 [MOD 3] ∧
-      pondCount (3 * n + 1) ≡ 0 [MOD 4]
-
-/-- **Congruence modulo 3 for PEND partitions of 27n + 19.** Let $\mathrm{pend}(m)$ be the
-number of PEND partitions of $m$. For every natural number $n$,
-$\mathrm{pend}(27n + 19) \equiv 0 \pmod{3}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 2 (`jis-2024-24.4.7-thm-2`). -/
-public theorem_wanted pendCount_twentySeven_mul_add_nineteen (n : ℕ) :
-    pendCount (27 * n + 19) ≡ 0 [MOD 3]
 
 /-- **Internal congruence modulo 3 for POND partitions.** Let $\mathrm{pond}(m)$ be the number
 of POND partitions of $m$. For every natural number $n$,
@@ -142,17 +56,6 @@ Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Pa
 Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 4 (`jis-2024-24.4.7-thm-4`). -/
 public theorem_wanted pendCount_internal_congruence (n : ℕ) :
     pendCount (27 * n + 10) ≡ pendCount (3 * n + 1) [MOD 3]
-
-/-- **Infinite family of congruences modulo 3 for POND partitions.** Let $\mathrm{pond}(m)$ be
-the number of POND partitions of $m$. For all natural numbers $\alpha \ge 1$ and $n$,
-$\mathrm{pond}\left(3^{2\alpha+1} n + (23 \cdot 3^{2\alpha} + 1)/8\right) \equiv 0 \pmod{3}$.
-
-The division by $8$ is exact, since $3^{2\alpha} \equiv 1 \pmod{8}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 5 (`jis-2024-24.4.7-thm-5`). -/
-public theorem_wanted pondCount_infinite_family (α n : ℕ) (hα : 1 ≤ α) :
-    pondCount (3 ^ (2 * α + 1) * n + (23 * 3 ^ (2 * α) + 1) / 8) ≡ 0 [MOD 3]
 
 /-- **Infinite family of congruences modulo 3 for PEND partitions.** Let $\mathrm{pend}(m)$ be
 the number of PEND partitions of $m$. For all natural numbers $\alpha \ge 1$ and $n$,
@@ -222,21 +125,6 @@ public theorem_wanted one_div_f1_f2_dissection :
       - 2 * X ^ 3 * 𝔣 1 * 𝔣 2 * 𝔣 3 ^ 3 * 𝔣 6 * 𝔣 9 ^ 3 * 𝔣 18 ^ 9
       + 4 * X ^ 4 * 𝔣 1 * 𝔣 2 * 𝔣 3 ^ 4 * 𝔣 18 ^ 12
 
-/-- **3-dissection of $f_2^2 / f_1$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
-Euler products in $\mathbb{Z}[[q]]$. Then
-$f_2^2 f_3 f_9 f_{18} = f_1 f_6 f_9^3 + q f_1 f_3 f_{18}^3$.
-
-Since each $f_k$ with $k \ge 1$ has constant term $1$, dividing both sides by
-$f_1 f_3 f_9 f_{18}$ shows that this is equivalent to
-$f_2^2 / f_1 = f_6 f_9^2 / (f_3 f_{18}) + q f_{18}^2 / f_9$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Lemma 10 (`jis-2024-24.4.7-lem-10`). -/
-public theorem_wanted f2_sq_div_f1_dissection :
-    𝔣 2 ^ 2 * 𝔣 3 * 𝔣 9 * 𝔣 18 =
-      𝔣 1 * 𝔣 6 * 𝔣 9 ^ 3
-      + X * 𝔣 1 * 𝔣 3 * 𝔣 18 ^ 3
-
 /-- **3-dissection of $f_2 / f_1^2$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
 Euler products in $\mathbb{Z}[[q]]$. Then
 $f_2 f_3^8 f_{18}^3 = f_1^2 f_6^4 f_9^6 + 2 q f_1^2 f_3 f_6^3 f_9^3 f_{18}^3 +
@@ -300,18 +188,6 @@ Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 17
 public theorem_wanted pondCount_generatingFunction :
     𝔣 2 ^ 2 * 𝔣 3 * 𝔣 12 * (PowerSeries.mk fun n => (pondCount n : ℤ)) =
       𝔣 4 * 𝔣 6 ^ 2
-
-/-- **Generating function for PEND partitions.** Let $\mathrm{pend}(n)$ be the number of PEND
-partitions of $n$, and let $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series
-in $q$, $f_1 f_4 f_6 \sum_{n \ge 0} \mathrm{pend}(n) q^n = f_2 f_{12}$. This is the identity
-$\sum_{n \ge 0} \mathrm{pend}(n) q^n = f_2 f_{12} / (f_1 f_4 f_6)$ with the denominator cleared.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 18
-(`jis-2024-24.4.7-thm-18`). -/
-public theorem_wanted pendCount_generatingFunction :
-    𝔣 1 * 𝔣 4 * 𝔣 6 * (PowerSeries.mk fun n => (pendCount n : ℤ)) =
-      𝔣 2 * 𝔣 12
 
 end
 

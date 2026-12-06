@@ -27,6 +27,8 @@ module
 
 public import MathlibExt.NumberTheory.FermatPrime
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.FieldTheory.IntermediateField.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
 import MathlibExt.NumberTheory.Cyclotomic.TwoCosAlgebraicDegree
 import Mathlib.GroupTheory.Sylow
 import Mathlib.LinearAlgebra.Charpoly.Basic
@@ -47,6 +49,12 @@ from §174 of the Knill survey.
 
 The proof uses the degree of the real cyclotomic field and the Galois correspondence
 to relate constructibility to Euler's totient being a power of two.
+
+## References
+
+* Joseph Lipman, *Notes and Exercises on Constructibility*, Purdue MA 553, Fall 2009,
+  p. 2, Theorem 2, for the quadratic-tower argument.
+  <https://www.math.purdue.edu/~jlipman/553-F09/constructibility-notes.pdf>
 -/
 
 namespace MathlibExt.NumberTheory.GaussWantzelWanted
@@ -97,9 +105,16 @@ private theorem finrank_adjoin_eq_pow_two {F E : Type*} [Field F] [Field E]
   · exact ⟨0, h⟩
   · exact ⟨1, by simpa using h⟩
 
--- Build a tower over an arbitrary base so that the two operands of a binary operation
--- can be adjoined successively.
-private theorem exists_pow_two_extension {x : ℝ} (hx : IsConstructible x) :
+set_option linter.dupNamespace false in
+/-- **A power-of-two extension containing a constructible real.** If `x : ℝ` satisfies
+`IsConstructible`, then over any field `F : Type` with an algebra structure on `ℝ`, some
+intermediate field `K` contains `x` and has finite degree `2 ^ k` over `F` for a natural `k`.
+The case `k = 0` allows `K` to be the image of the base field. The constructibility operations
+use the total real inverse and square root.
+
+See Joseph Lipman, *Notes and Exercises on Constructibility*, p. 2, Theorem 2, for the
+quadratic-tower argument. -/
+public theorem IsConstructible.exists_pow_two_extension {x : ℝ} (hx : IsConstructible x) :
     ∀ (F : Type) [Field F] [Algebra F ℝ],
       ∃ (K : IntermediateField F ℝ) (k : ℕ), x ∈ K ∧ finrank F K = 2 ^ k := by
   let InTower (a : ℝ) : Prop := ∀ (F : Type) [Field F] [Algebra F ℝ],
@@ -341,7 +356,7 @@ public theorem gauss_wantzel_constructible_polygon (n : ℕ) (hn : 3 ≤ n) :
   change finrank ℚ ℚ⟮x⟯ * 2 = n.totient at hdegree
   constructor
   · intro hx
-    obtain ⟨K, k, hxK, hk⟩ := exists_pow_two_extension hx ℚ
+    obtain ⟨K, k, hxK, hk⟩ := hx.exists_pow_two_extension ℚ
     have hle : ℚ⟮x⟯ ≤ K := adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr hxK)
     have hd : finrank ℚ ℚ⟮x⟯ ∣ 2 ^ k := hk ▸ finrank_dvd_of_le_right hle
     obtain ⟨l, -, hl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd

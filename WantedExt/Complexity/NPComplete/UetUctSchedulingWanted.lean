@@ -22,6 +22,7 @@ SCHEDULING (the problem without communication delays).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -58,11 +59,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number `m` of processors, the processing times `[p_1, …, p_n]` of the
@@ -101,12 +100,18 @@ noncomputable def uetUctSchedulingDec :
   | some i => decide (WellFormed i ∧ UetUctSchedulingFeasible i)
   | none => false
 
-/-- **UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS) is NP-complete.** Source: Rayward-Smith
-(1987); Hoogeveen, Lenstra, and Veltman (1994), Theorem 2. -/
-public theorem_wanted uetUctScheduling_npComplete :
-    uetUctSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L uetUctSchedulingDec
+/-- **UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted uetUctScheduling_mem_NP :
+    uetUctSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Rayward-Smith (1987); Hoogeveen, Lenstra, and Veltman
+(1994), Theorem 2. -/
+public theorem_wanted satDec_polyManyOneRed_uetUctScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec uetUctSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.UetUctScheduling

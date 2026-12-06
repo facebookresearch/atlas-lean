@@ -16,3 +16,6 @@
 - [Proper edge colouring of a multigraph](is-proper-edge-coloring-2.md)
 - [Seymour's $r$-graph conjecture](r-graph-chromatic-index-le-succ.md)
 - [Every $r$-graph has chromatic index at most $r + 1$](r-graph-chromatic-index-le-succ-holds.md)
+- [Chromatic index of a loopless multigraph](multigraph-chromatic-index.md)
+- [List chromatic index of a loopless multigraph](multigraph-list-chromatic-index.md)
+- [List-edge-colouring conjecture for loopless multigraphs](list-edge-coloring-conjecture.md)

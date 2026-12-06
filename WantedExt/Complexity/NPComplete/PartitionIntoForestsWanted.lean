@@ -20,6 +20,7 @@ doi:10.1137/0402007 (NP-complete for `K = 2` already on planar graphs).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -46,11 +47,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
@@ -82,12 +81,18 @@ noncomputable def partitionIntoForestsDec :
   | some i => decide (WellFormed i ∧ PartitionIntoForestsFeasible i)
   | none => false
 
-/-- **PARTITION INTO FORESTS is NP-complete.** Source: Garey and Johnson (1979), [GT14];
-Hakimi and Schmeichel (1989). -/
-public theorem_wanted partitionIntoForests_npComplete :
-    partitionIntoForestsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoForestsDec
+/-- **PARTITION INTO FORESTS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoForests_mem_NP :
+    partitionIntoForestsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO FORESTS.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT14]; Hakimi and Schmeichel
+(1989). -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoForests :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoForestsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoForests

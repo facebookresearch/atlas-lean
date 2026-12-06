@@ -4,3 +4,6 @@ Gene regulatory networks whose nodes take $m+1$ ordered expression levels $X_m=\
 
 - [Łukasiewicz normal form of multivalued network functions](lukasiewicz-normal-form-of-multivalued-network-functions.md)
 - [Fixed points of truncated-product multivalued networks](fixed-points-of-truncated-product-multivalued-networks.md)
+- [Glass networks](glass-networks/README.md)
+- [Limit cycles of piecewise affine gene networks](limit-cycles-of-piecewise-affine-gene-networks/README.md)
+- [Steady states of sigmoidal ODEs and multistate networks](steady-states-of-sigmoidal-odes-and-multistate-networks/README.md)
