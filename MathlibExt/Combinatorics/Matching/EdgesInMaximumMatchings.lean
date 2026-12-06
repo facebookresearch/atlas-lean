@@ -540,4 +540,30 @@ public theorem mem_some_but_not_all_maximum_matchings_iff {V : Type*} [Finite V]
     · exact ⟨⟨M, hM, heM⟩, ⟨N, hN, fun heN => hflip.mp heN heM⟩⟩
     · exact ⟨⟨N, hN, hflip.mpr heM⟩, ⟨M, hM, heM⟩⟩
 
+/-- An edge belongs to a maximum matching exactly when it belongs to the chosen maximum
+matching or lies on a positive even alternating path from a free vertex or an even alternating
+cycle. This follows from the characterization of edges in some but not every maximum matching. -/
+public theorem mem_some_maximum_matching_iff {V : Type*} [Finite V]
+    (G : SimpleGraph V) (M : G.Subgraph) (hM : IsMaximumMatching G M)
+    (e : Sym2 V) (he : e ∈ G.edgeSet) :
+    (∃ N : G.Subgraph, IsMaximumMatching G N ∧ e ∈ N.edgeSet) ↔
+      e ∈ M.edgeSet ∨
+        (∃ (u v : V) (p : G.Walk u v),
+          p.IsPath ∧ 0 < p.length ∧ Even p.length ∧ u ∉ M.verts ∧ e ∈ p.edges ∧
+            p.edges.IsChain (fun a b => (a ∈ M.edgeSet) ≠ (b ∈ M.edgeSet))) ∨
+        (∃ (u : V) (c : G.Walk u u),
+          c.IsCycle ∧ Even c.length ∧ e ∈ c.edges ∧
+            (c.edges ++ c.edges.take 1).IsChain
+              (fun a b => (a ∈ M.edgeSet) ≠ (b ∈ M.edgeSet))) := by
+  classical
+  have h := mem_some_but_not_all_maximum_matchings_iff G M hM e he
+  constructor
+  · intro hex
+    by_cases heM : e ∈ M.edgeSet
+    · exact Or.inl heM
+    · exact Or.inr (h.mp ⟨hex, ⟨M, hM, heM⟩⟩)
+  · rintro (heM | hw)
+    · exact ⟨M, hM, heM⟩
+    · exact (h.mpr hw).1
+
 end MathlibExt.Combinatorics.Matching
