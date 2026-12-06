@@ -5,3 +5,5 @@
 - [Refutation of the Heilbronn upper bound with half the explicit saving](almost-quadratic-upper-bound-refuted.md)
 
 - [Power-law bounds along unbounded sizes](power-law-bounds-along-unbounded-sizes.md)
+
+- [Triangle area after projective normalization](triangle-area-after-projective-normalization.md)

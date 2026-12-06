@@ -59,20 +59,18 @@ theorem bodyLaw_eq_withDensity {n : ℕ} (K : FullDimensionalBody n) :
   ThinShell.cond_eq_withDensity_indicator volume K.body.isCompact.measurableSet
     (bodyVolume_pos K).ne'
 
+/-- Every continuous real function on $\mathbb{R}^n$ is integrable under the uniform law of a
+full-dimensional convex body $K$, since $K$ is compact. -/
+private theorem bodyLaw_integrable_of_continuous {n : ℕ} (K : FullDimensionalBody n)
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} (hf : Continuous f) : Integrable f (bodyLaw K) := by
+  simpa only [bodyLaw, ProbabilityTheory.cond, Measure.restrict_apply_univ] using
+    Integrable.to_average (hf.continuousOn.integrableOn_compact (μ := volume) K.body.isCompact)
+
 theorem bodyLaw_integrable_coord {n : ℕ} (K : FullDimensionalBody n) (i : Fin n) :
-    Integrable (fun x => x i) (bodyLaw K) := by
-  apply (integrable_smul_measure (ENNReal.inv_ne_zero.mpr (bodyVolume_ne_top K))
-    (ENNReal.inv_ne_top.mpr (bodyVolume_pos K).ne')).mpr
-  exact ContinuousOn.integrableOn_compact K.body.isCompact
-    (PiLp.continuous_apply 2 (fun _ : Fin n => ℝ) i).continuousOn
+    Integrable (fun x => x i) (bodyLaw K) := bodyLaw_integrable_of_continuous K (by fun_prop)
 
 theorem bodyLaw_integrable_coord_mul {n : ℕ} (K : FullDimensionalBody n) (i j : Fin n) :
-    Integrable (fun x => x i * x j) (bodyLaw K) := by
-  apply (integrable_smul_measure (ENNReal.inv_ne_zero.mpr (bodyVolume_ne_top K))
-    (ENNReal.inv_ne_top.mpr (bodyVolume_pos K).ne')).mpr
-  exact ContinuousOn.integrableOn_compact K.body.isCompact
-    ((PiLp.continuous_apply 2 (fun _ : Fin n => ℝ) i).mul
-      (PiLp.continuous_apply 2 (fun _ : Fin n => ℝ) j)).continuousOn
+    Integrable (fun x => x i * x j) (bodyLaw K) := bodyLaw_integrable_of_continuous K (by fun_prop)
 
 theorem bodyDensity_mul_log {n : ℕ} (K : FullDimensionalBody n) :
     (fun x => bodyDensity K x * Real.log (bodyDensity K x)) =

@@ -29,6 +29,7 @@ The set of mixed profiles $K = \prod_i \Delta(A_i)$, viewed inside $\prod_i \mat
 ### Nash's gain map
 
 For a mixed profile $\sigma$, player $i$ and action $a$, define the **gain** $g_{i,a}(\sigma) = \max\big(0,\ U_i(a, \sigma_{-i}) - U_i(\sigma)\big)$, and
+
 $$f(\sigma)_i(a) = \frac{\sigma_i(a) + g_{i,a}(\sigma)}{1 + \sum_{b \in A_i} g_{i,b}(\sigma)}.$$
 
 - $f(\sigma)_i$ is a probability vector: entries are nonnegative and the numerators sum to the denominator.

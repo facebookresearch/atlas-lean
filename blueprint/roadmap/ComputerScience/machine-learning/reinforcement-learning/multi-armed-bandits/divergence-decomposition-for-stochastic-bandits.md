@@ -1,23 +1,54 @@
 # Divergence decomposition for stochastic bandits
 
-Let $k \ge 1$ and $n \ge 0$ be integers, let $\nu = (P_1, \dots, P_k)$ and $\nu' = (P'_1, \dots, P'_k)$ be two
-[stochastic $k$-armed bandits](canonical-bandit-model/stochastic-bandit.md), whose reward distributions $P_i$ and
-$P'_i$ are [probability measures](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-on $\mathbb{R}$ with its [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md), and let $\pi$ be a
+Let $k$ and $n$ be natural numbers, let $\nu = (P_1, \dots, P_k)$ and $\nu' = (P'_1, \dots, P'_k)$ be two
+[stochastic $k$-armed bandits](canonical-bandit-model/stochastic-bandit.md), whose reward laws $P_i$ and $P'_i$ are
+[probability measures](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on
+$\mathbb{R}$ with its [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md), and let $\pi$ be a
 [policy](canonical-bandit-model/policy.md). Let $\mathbb{P}_{\nu,\pi}$ and $\mathbb{P}_{\nu',\pi}$ be the
 [canonical bandit models](stochastic-k-armed-bandits-canonical-history-law-and-regret.md) of $\pi$ with $\nu$ and
 with $\nu'$: the laws of the [history](canonical-bandit-model/history.md) $(A_1, X_1, \dots, A_n, X_n)$ of $n$
-rounds, probability measures on $(\{1, \dots, k\} \times \mathbb{R})^n$ with the product σ-algebra built from the discrete
-[σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md) on the arms and the Borel σ-algebra on $\mathbb{R}$. For each arm $i$, write
+rounds, probability measures on $(\{1, \dots, k\} \times \mathbb{R})^n$ with the product
+[σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md). For each arm $i$, write
 $\mathbb{E}_{\nu,\pi}[T_i(n)] = \sum_{t=1}^{n} \mathbb{P}_{\nu,\pi}(A_t = i)$ for the expected number of rounds
-in which arm $i$ is chosen, that is, of its [pull count](canonical-bandit-model/pull-count.md) $T_i(n)$. Then
+in which arm $i$ is chosen. Then
 
 $$
 D(\mathbb{P}_{\nu,\pi} \,\|\, \mathbb{P}_{\nu',\pi}) = \sum_{i=1}^{k} \mathbb{E}_{\nu,\pi}[T_i(n)] \, D(P_i \,\|\, P'_i),
 $$
 
 an equality in $[0, \infty]$, where $D$ is the [relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md) and
-$0 \cdot \infty = 0$.
+$0 \cdot \infty = 0$; and, for each arm $i$, $\mathbb{E}_{\nu,\pi}[T_i(n)]$ is the expectation
+$\int T_i(n) \, d\mathbb{P}_{\nu,\pi}$ of the [pull count](canonical-bandit-model/pull-count.md) $T_i(n)$, an
+[integral in $[0, \infty]$](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md).
+
+## Remarks
+
+In the formal statement, arms and rounds are counted from $0$: the arm $i$ is stored as $i - 1$, and the coordinate
+$t$ of a history holds round $t + 1$.
+
+*The textbook statement.* Lattimore and Szepesvári open Chapter 15 (p. 198) with "In what follows, we fix the horizon
+$n > 0$ and the number of actions $k > 1$." In that setting, their Lemma 15.1 (p. 198) states: "Let
+$\nu = (P_1, \dots, P_k)$ be the reward distributions associated with one $k$-armed bandit, and let
+$\nu' = (P'_1, \dots, P'_k)$ be the reward distributions associated with another $k$-armed bandit. Fix some policy
+$\pi$ and let $\mathbb{P}_\nu = \mathbb{P}_{\nu\pi}$ and $\mathbb{P}_{\nu'} = \mathbb{P}_{\nu'\pi}$ be the
+probability measures on the canonical bandit model (Section 4.6) induced by the $n$-round interconnection of $\pi$ and
+$\nu$ (respectively, $\pi$ and $\nu'$). Then," followed by its display (15.1):
+
+$$
+D(\mathbb{P}_\nu, \mathbb{P}_{\nu'}) = \sum_{i=1}^{k} \mathbb{E}_\nu[T_i(n)] \, D(P_i, P'_i) . \qquad (15.1)
+$$
+
+Here $\mathbb{E}_\nu[T_i(n)]$ is the expected number of rounds in which arm $i$ is chosen under $\mathbb{P}_\nu$
+(Section 4.5).
+
+*The extension.* The statement above holds for every $n$ and $k$, including one arm and the empty horizon $n = 0$, at
+which both sides are $0$; for $n > 0$ and $k > 1$ it is Lemma 15.1, with the same values. For $k = 0$ there is no
+policy, since there is no probability measure on the empty set of arms.
+
+*The expected pull counts.* The first equality writes the expected pull count of arm $i$ as
+$\sum_{t=1}^{n} \mathbb{P}_{\nu,\pi}(A_t = i)$. The second part of the statement, that this sum is the integral
+$\int T_i(n) \, d\mathbb{P}_{\nu,\pi}$ of the pull count, identifies it with the expectation that the lemma's
+$\mathbb{E}_\nu[T_i(n)]$ denotes; Lemma 15.1 itself states only (15.1).
 
 ## Proof
 
@@ -40,44 +71,20 @@ $D(\rho \otimes R \,\|\, \rho' \otimes R') = D(\rho \,\|\, \rho') + D(\rho \otim
 applied to $\rho$ and $\rho'$, which use the same kernel,
 $D(\rho \,\|\, \rho') = D(\mathbb{P}^{(n)} \,\|\, \mathbb{P}'^{(n)}) + D(\rho \,\|\, \rho) = D(\mathbb{P}^{(n)} \,\|\, \mathbb{P}'^{(n)})$.
 
-For the last term, let $\rho_i$ be the restriction of $\rho$ to the pairs $(h, a)$ with $a = i$, so that
-$\rho = \sum_i \rho_i$ and $\rho_i$ has total mass $\mathbb{P}^{(n+1)}(A_{n+1} = i)$. As the reward kernels depend on
-the arm only, $\rho \otimes R = \sum_i \rho_i \times P_i$ and $\rho \otimes R' = \sum_i \rho_i \times P'_i$, products
-of measures, whose $i$-th terms are both concentrated on the set $\{((h, a), x) : a = i\}$; these sets are
-disjoint. On each of them the Radon–Nikodym derivative of the sum is that of its $i$-th term, so the relative
-entropy is the sum of those of the terms (for each term $D(\mu \,\|\, \mu')$ with $\mu \ll \mu'$ and an integrable
-log-likelihood ratio, the real number $\int \log \frac{d\mu}{d\mu'} \, d\mu + \mu'(\Omega) - \mu(\Omega)$ inside the
-maximum of the definition is nonnegative, so the maxima with $0$ add up), infinite when one of them is:
-$D(\rho \otimes R \,\|\, \rho \otimes R') = \sum_i D(\rho_i \times P_i \,\|\, \rho_i \times P'_i)$. A term with
-$\rho_i = 0$ is $0$. Otherwise write $\rho_i = c_i \bar\rho_i$ with $c_i > 0$ and $\bar\rho_i$ a probability
-measure. Exchanging the two factors, a measurable bijection with a measurable inverse as above, and the chain rule
-for the constant kernel $\bar\rho_i$ give $D(P_i \times \bar\rho_i \,\|\, P'_i \times \bar\rho_i) = D(P_i \,\|\, P'_i)$,
-and multiplying both measures by $c_i$ multiplies their relative entropy by $c_i$. So
-$D(\rho \otimes R \,\|\, \rho \otimes R') = \sum_i \mathbb{P}^{(n+1)}(A_{n+1} = i) \, D(P_i \,\|\, P'_i)$, with
-$0 \cdot \infty = 0$.
+For the last term, the conditional relative entropy $D(\rho \otimes R \,\|\, \rho \otimes R')$ of two kernels into
+$\mathbb{R}$, whose σ-algebra is countably generated, is the $\rho$-average
+$\int D(R(h, a) \,\|\, R'(h, a)) \, d\rho(h, a)$ of the relative entropies of their values, in $[0, \infty]$. As the
+reward kernels depend on the arm only, this is $\int D(P_a \,\|\, P'_a) \, d\rho(h, a)$, an integral of a function
+of the arm, which takes finitely many values: it is
+$\sum_i \rho(\{(h, a) : a = i\}) \, D(P_i \,\|\, P'_i) = \sum_i \mathbb{P}^{(n+1)}(A_{n+1} = i) \, D(P_i \,\|\, P'_i)$,
+with $0 \cdot \infty = 0$, as $\rho$ is the law of the history of the first $n$ rounds and the arm of round $n + 1$.
 
 Finally, the image of $\mathbb{P}^{(n+1)}$ under dropping the last round is $\mathbb{P}^{(n)}$, so
 $\mathbb{P}^{(n)}(A_t = i) = \mathbb{P}^{(n+1)}(A_t = i)$ for $t \le n$. Adding the last term to the induction
 hypothesis for $D(\mathbb{P}^{(n)} \,\|\, \mathbb{P}'^{(n)})$ gives the formula for $n + 1$ rounds.
 
-## Depends on
-
-- [Stochastic k-armed bandits: canonical history law](stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
-- [Stochastic k-armed bandit](canonical-bandit-model/stochastic-bandit.md)
-- [Policy for a stochastic bandit](canonical-bandit-model/policy.md)
-- [History of a bandit interaction](canonical-bandit-model/history.md)
-- [Pull count of an arm](canonical-bandit-model/pull-count.md)
-- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-- [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
-- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
-- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-
-## Proof depends on
-
-- [Chain rule for the relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div-comp-prod-eq-add.md)
-- [Data-processing inequality for the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/data-processing-inequality/kl-div-map-le.md)
-- [Reward kernel of a round](canonical-bandit-model/reward-kernel.md)
+For the expectation of the pull count, $T_i(n) = \sum_{t=1}^{n} \mathbf{1}_{\{A_t = i\}}$, so its integral is
+$\sum_t \mathbb{P}_{\nu,\pi}(A_t = i)$, by additivity of the integral and the integral of an indicator.
 
 ## Related topics
 
@@ -87,4 +94,6 @@ hypothesis for $D(\mathbb{P}^{(n)} \,\|\, \mathbb{P}'^{(n)})$ gives the formula 
 
 - T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 (author copy), Lemma 15.1
   (divergence decomposition), p. 198, on the canonical bandit model of Section 4.6, with $\mathbb{E}_\nu[T_i(n)]$
-  the expected number of pulls of arm $i$ (Section 4.5). <https://tor-lattimore.com/downloads/book/book.pdf>
+  the expected number of pulls of arm $i$ (Section 4.5), for a horizon $n > 0$ and $k > 1$ arms, fixed at the start
+  of Chapter 15 (p. 198). The statement above extends it to every $n$ and $k$, with the same values for $n > 0$ and
+  $k > 1$. <https://tor-lattimore.com/downloads/book/book.pdf>

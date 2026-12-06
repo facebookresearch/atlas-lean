@@ -73,6 +73,12 @@ private lemma integral_extend {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     integral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,
     inter_eq_left.mpr hsub]
 
+/-- If `0 < T` and `2 * B * T ≤ 1`, the band `Ioc (-B) B` lies in `Ioc (-(T⁻¹ / 2)) (T⁻¹ / 2)`. -/
+private lemma Ioc_subset_centered {B T : ℝ} (hT : 0 < T) (hBT : 2 * B * T ≤ 1) :
+    Ioc (-B) B ⊆ Ioc (-(T⁻¹ / 2)) (T⁻¹ / 2) := by
+  have hw : 2 * B ≤ T⁻¹ := by simpa only [one_div] using (le_div_iff₀ hT).2 hBT
+  exact fun ξ hξ => ⟨by linarith [hξ.1], by linarith [hξ.2]⟩
+
 /-- In the Fourier expansion of the zero-extended spectrum on an interval of length `T⁻¹`,
 coefficient `-n` is `T` times the time sample at `nT`. The condition `2BT ≤ 1` ensures the band
 lies in the centered interval; equality is allowed. -/
@@ -80,11 +86,8 @@ lemma fourierCoeffOn_extendSpectrum {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B)
     (hT : 0 < T) (hBT : 2 * B * T ≤ 1) (n : ℤ) :
     fourierCoeffOn (neg_lt_self (half_pos (inv_pos.mpr hT))) (extendSpectrum B g) (-n) =
       (T : ℂ) * bandLimitedSignal B g ((n : ℝ) * T) := by
-  have hw : 2 * B ≤ T⁻¹ := by simpa only [one_div] using (le_div_iff₀ hT).2 hBT
   have hP : -(T⁻¹ / 2) ≤ T⁻¹ / 2 := (neg_lt_self (half_pos (inv_pos.mpr hT))).le
-  have hsub : Ioc (-B) B ⊆ Ioc (-(T⁻¹ / 2)) (T⁻¹ / 2) := by
-    intro ξ hξ
-    exact ⟨by linarith [hξ.1], by linarith [hξ.2]⟩
+  have hsub := Ioc_subset_centered hT hBT
   have hd : T⁻¹ / 2 - -(T⁻¹ / 2) = T⁻¹ := by ring
   rw [fourierCoeffOn_eq_integral]
   simp only [hd, one_div, inv_inv, smul_eq_mul, neg_neg]
@@ -92,14 +95,12 @@ lemma fourierCoeffOn_extendSpectrum {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B)
   rw [bandLimitedSignal, ← integral_extend hB hP hsub]
   apply intervalIntegral.integral_congr
   intro ξ _
-  by_cases hξ : ξ ∈ Ioc (-B) B
-  · simp only [extendSpectrum, indicator_of_mem hξ, fourier_coe_apply]
-    rw [mul_comm (g ξ)]
-    congr 2
-    simp only [hd, Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_intCast,
-      Complex.ofReal_inv, div_inv_eq_mul]
-    ring
-  · simp only [extendSpectrum, indicator_of_notMem hξ, mul_zero]
+  simp only [extendSpectrum, indicator_mul_left, fourier_coe_apply]
+  rw [mul_comm ((Ioc (-B) B).indicator g ξ)]
+  congr 2
+  simp only [hd, Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_intCast,
+    Complex.ofReal_inv, div_inv_eq_mul]
+  ring
 
 /-- Parseval at spacing `T` for the square-integrable spectrum on `[-B,B]`. The finite sums of
 squared samples, weighted by `T`, converge to the integral of the squared norm of the spectrum.
@@ -109,10 +110,7 @@ lemma hasSum_sq_samples {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B) (hT : 0 < T
     HasSum (fun n : ℤ => T * ‖bandLimitedSignal B g ((n : ℝ) * T)‖ ^ 2)
       (∫ ξ in -B..B, ‖g ξ‖ ^ 2) := by
   have hP : -(T⁻¹ / 2) < T⁻¹ / 2 := neg_lt_self (half_pos (inv_pos.mpr hT))
-  have hw : 2 * B ≤ T⁻¹ := by simpa only [one_div] using (le_div_iff₀ hT).2 hBT
-  have hsub : Ioc (-B) B ⊆ Ioc (-(T⁻¹ / 2)) (T⁻¹ / 2) := by
-    intro ξ hξ
-    exact ⟨by linarith [hξ.1], by linarith [hξ.2]⟩
+  have hsub := Ioc_subset_centered hT hBT
   have hd : T⁻¹ / 2 - -(T⁻¹ / 2) = T⁻¹ := by ring
   have hext := (memLp_extendSpectrum hg).mono_measure
     (Measure.restrict_le_self (s := Ioc (-(T⁻¹ / 2)) (T⁻¹ / 2)))
@@ -159,6 +157,14 @@ private lemma bandLimitedSignal_sub {B : ℝ} {g₁ g₂ : ℝ → ℂ} (hB : 0 
   simpa only [bandLimitedSignal, Pi.sub_apply, sub_mul, k] using
     (intervalIntegral.integral_sub h₁' h₂')
 
+/-- For `0 ≤ B`, `bandLimitedSignal B g` depends only on `g` almost everywhere on `Ioc (-B) B`. -/
+private lemma bandLimitedSignal_congr_ae {B : ℝ} (hB : 0 ≤ B) {g₁ g₂ : ℝ → ℂ}
+    (h : g₁ =ᵐ[volume.restrict (Ioc (-B) B)] g₂) :
+    bandLimitedSignal B g₁ = bandLimitedSignal B g₂ := by
+  funext t
+  simp only [bandLimitedSignal, intervalIntegral.integral_of_le (by linarith : -B ≤ B)]
+  exact integral_congr_ae (h.mono fun ξ hξ => by simp only [hξ])
+
 /-- At or above the critical rate, equal samples determine the spectrum almost everywhere on
 the band and determine the continuous signal everywhere. -/
 lemma bandLimitedSignal_eq_of_samples {B T : ℝ} {g₁ g₂ : ℝ → ℂ} (hB : 0 ≤ B)
@@ -183,10 +189,7 @@ lemma bandLimitedSignal_eq_of_samples {B T : ℝ} {g₁ g₂ : ℝ → ℂ} (hB 
     apply norm_eq_zero.mp
     have hx : ‖g₁ ξ - g₂ ξ‖ ^ 2 = 0 := hξ
     nlinarith
-  refine ⟨hae, funext fun t => ?_⟩
-  simp only [bandLimitedSignal, intervalIntegral.integral_of_le hb]
-  exact integral_congr_ae (hae.mono fun ξ hξ =>
-    congrArg (fun z : ℂ => z * Complex.exp (((2 * Real.pi * ξ * t : ℝ) : ℂ) * Complex.I)) hξ)
+  exact ⟨hae, bandLimitedSignal_congr_ae hB hae⟩
 
 private lemma centeredIntegral_sinc (P t : ℝ) :
     (∫ ξ in -(P / 2)..P / 2, Complex.exp (((2 * Real.pi * ξ * t : ℝ) : ℂ) * Complex.I)) =
@@ -331,10 +334,8 @@ private lemma eval_centeredSpectrum {B : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B) (
   rw [bandLimitedSignal, ← integral_extend hB (neg_le_self (half_pos hP.out).le) hsub]
   apply intervalIntegral.integral_congr
   intro ξ _
-  by_cases hξ : ξ ∈ Ioc (-B) B
-  · simp only [extendSpectrum, indicator_of_mem hξ, conj_pointPhase]
-    rw [mul_comm]
-  · simp only [extendSpectrum, indicator_of_notMem hξ, mul_zero]
+  simp only [extendSpectrum, indicator_mul_left, conj_pointPhase]
+  exact mul_comm _ _
 
 end Reconstruction
 
@@ -374,10 +375,7 @@ lemma sinc_reconstruction {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B) (hT : 0 <
   have hp : 0 < P := inv_pos.mpr hT
   let factP : Fact (0 < P) := ⟨hp⟩
   have hend : -(P / 2) + P = P / 2 := by ring
-  have hw : 2 * B ≤ P := by simpa only [P, one_div] using (le_div_iff₀ hT).2 hBT
-  have hsub : Ioc (-B) B ⊆ Ioc (-(P / 2)) (P / 2) := by
-    intro ξ hξ
-    exact ⟨by linarith [hξ.1], by linarith [hξ.2]⟩
+  have hsub : Ioc (-B) B ⊆ Ioc (-(P / 2)) (P / 2) := Ioc_subset_centered hT hBT
   have hext := (memLp_extendSpectrum hg).mono_measure
     (Measure.restrict_le_self (s := Ioc (-(P / 2)) (-(P / 2) + P)))
   let G : CenteredL2 P := centeredLp (extendSpectrum B g) hext
@@ -444,11 +442,8 @@ private lemma inverseFourier_eq_bandLimitedSignal {B : ℝ} (hB : 0 ≤ B) (g : 
     rw [real_inner_comm t ξ]
     rfl
   change Complex.exp (↑(2 * π * inner ℝ ξ t) * Complex.I) • extendSpectrum B g ξ = _
-  rw [hin, ← mul_assoc, smul_eq_mul]
-  by_cases hξ : ξ ∈ Ioc (-B) B
-  · simp only [extendSpectrum, indicator_of_mem hξ]
-    exact mul_comm _ _
-  · simp only [extendSpectrum, indicator_of_notMem hξ, mul_zero]
+  rw [hin, ← mul_assoc, smul_eq_mul, extendSpectrum, indicator_mul_left]
+  exact mul_comm _ _
 
 private lemma integral_mul_fourierInv_swap {f g : ℝ → ℂ} (hf : Integrable f)
     (hg : Integrable g) : (∫ t, g t * 𝓕⁻ f t) = ∫ ξ, 𝓕⁻ g ξ * f ξ := by
@@ -524,12 +519,8 @@ lemma inverseFourier_extendSpectrum_ae_eq {B : ℝ} {g : ℝ → ℂ} (hB : 0 �
   have hrep := ae_eq_bandLimitedSignal hB x hsupport
   rw [hG] at hrep
   have hband : bandLimitedSignal B (G : ℝ → ℂ) = bandLimitedSignal B g := by
-    funext t
-    have hb : -B ≤ B := by linarith
-    simp only [bandLimitedSignal, intervalIntegral.integral_of_le hb]
-    apply integral_congr_ae
-    have he := ae_restrict_of_ae (s := Ioc (-B) B) hcoe
-    filter_upwards [he, ae_restrict_mem measurableSet_Ioc] with ξ hξ hm
+    apply bandLimitedSignal_congr_ae hB
+    filter_upwards [ae_restrict_of_ae hcoe, ae_restrict_mem measurableSet_Ioc] with ξ hξ hm
     rw [show G ξ = extendSpectrum B g ξ from hξ, extendSpectrum, indicator_of_mem hm]
   rwa [hband] at hrep
 

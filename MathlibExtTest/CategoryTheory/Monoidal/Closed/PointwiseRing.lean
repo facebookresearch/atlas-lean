@@ -114,6 +114,11 @@ example (p : 𝟙_ C ⟶ X) {T : C} (f g : T ⟶ (ihom X).obj R) :
       (lift (toUnit T ≫ p) (𝟙 T) ≫ uncurry f) * (lift (toUnit T ≫ p) (𝟙 T) ≫ uncurry g) := by
   rw [MonObj.mul_comp, comp_evalAt, comp_evalAt]
 
+/-- Evaluation is natural in the values: `(ihom X).map g ≫ evalAt p Z = evalAt p Y ≫ g`. -/
+example {Y Z : C} (p : 𝟙_ C ⟶ X) (g : Y ⟶ Z) :
+    (ihom X).map g ≫ evalAt p Z = evalAt p Y ≫ g :=
+  map_comp_evalAt p g
+
 example (p : 𝟙_ C ⟶ X) {T : C} (r : T ⟶ R) : (r ≫ const X R) ≫ evalAt p R = r := by
   rw [comp_evalAt, uncurry_comp_const, CartesianMonoidalCategory.lift_snd_assoc, Category.id_comp]
 
