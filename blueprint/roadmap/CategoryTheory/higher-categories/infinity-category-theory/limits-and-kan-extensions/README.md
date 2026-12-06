@@ -17,3 +17,5 @@ The statements below develop limits and kan extensions.
 ## Chapters and statements
 
 - [Relative colimit for an inner fibration](relative-infinity-colimit.md)
+
+- [Cartesian sections compute limits](cartesian-sections-compute-limits.md)

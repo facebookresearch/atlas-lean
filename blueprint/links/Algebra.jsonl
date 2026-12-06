@@ -4239,3 +4239,5 @@
 {"id": "af_2db3394e79958b1b9059db60", "subject": [{"type": "generic", "uri": "../roadmap/Algebra/associative-algebras/hopf-and-monoid-algebras/monoid-algebra.md"}], "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "MonoidAlgebra", "module": "Mathlib.Algebra.MonoidAlgebra.Defs"}}], "extensions": {"org.autoform": {"mathlib": true}}}
 {"id": "af_ef6977109b1385f19eb1993d", "subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-modules/README.md"}]}
 {"id": "af_0d48350ecfd14b82bc63d01f", "subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-modules/graded-module.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_4e66d39af5667874488e1db2", "subject": [{"type": "generic", "uri": "../roadmap/Algebra/associative-algebras/hopf-and-monoid-algebras/tensor-algebras/README.md"}]}
+{"id": "af_7700d68a67be79e652993c43", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}, "subject": [{"type": "generic", "uri": "../roadmap/Algebra/associative-algebras/hopf-and-monoid-algebras/tensor-algebras/positive-tensor-algebra-characterization.md"}]}

@@ -13972,3 +13972,5 @@
 {"id": "af_b5af715a3436917c0c77b1d0", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/relative-k-connective-topological-comparison.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"id": "af_3a4578d61dfed513dc4a140b", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/syntomic-etale-regulator-compatibility.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_75e1d5d87a953a49c02bff45", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/arithmetic-k-theory/weak-deligne-regulator-complex.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_69824679eccdee7541eb4c6c", "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/congruences/elementary-power-congruences/README.md"}]}
+{"id": "af_2390718f97afa93ae62ad2bf", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}, "subject": [{"type": "generic", "uri": "../roadmap/NumberTheory/congruences/elementary-power-congruences/adams-power-divisibility.md"}]}

@@ -10,17 +10,23 @@ where $j_*$ is induced by the quotient chain map $C_\bullet(X) \to C_\bullet(X)/
 
 The chain map induced by the inclusion is injective, and the quotient map is surjective with kernel $C_\bullet(A)$, so $0 \to C_\bullet(A) \to C_\bullet(X) \to C_\bullet(X)/C_\bullet(A) \to 0$ is a short exact sequence of chain complexes. The long exact homology sequence of a short exact sequence of chain complexes gives the stated exact sequence, its connecting homomorphism being described by the same diagram chase as stated. The sequence ends with $H_0(X, A) \to 0$ because all groups in negative degree vanish.
 
-## Expansion
-
-A good expansion identifies $C_\bullet(X)/C_\bullet(A)$ with the cokernel of the chain map induced by the inclusion $\operatorname{Sing}(A) \to \operatorname{Sing}(X)$, as for relative homology, and transports $i_*$, $j_*$ and the connecting homomorphism of the short exact sequence of chain complexes along this identification. It checks that the connecting homomorphism is given by the lift-and-boundary formula of the statement: lift a relative cycle to $x \in C_n(X)$ and take the class of $\partial x \in C_{n-1}(A)$. It then splices the exactness at $H_n(A)$, $H_n(X)$ and $H_n(X, A)$ into the displayed sequence, ending with the surjection $j_*\colon H_0(X) \to H_0(X, A)$. A good expansion also links each prerequisite of its statement and proof: the long exact homology sequence of a short exact sequence of chain complexes; short exact sequences of chain complexes; exact sequences of groups; the maps induced on singular chains and homology by a continuous map.
-
 ## Depends on
 
-- [Integral singular homology](../hurewicz-theorem/integral-homology.md)
-- [Topological space](../../../topological-spaces/topological-space.md)
 - [Relative singular homology of a pair of spaces](relative-homology.md)
-- [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
+- [Integral singular homology](../hurewicz-theorem/integral-homology.md)
+- [Exactness for pointed sets](../../../../CategoryTheory/examples-of-categories/pointed-sets/exact-sequence-of-pointed-sets.md)
+- [Singular homology functor](../singular-homology-functor.md)
+
+## Proof depends on
+
+- [The short exact singular chain sequence of a pair](singular-chains-and-homology/singular-chain-pair-short-exact.md)
+- [Exactness of the six-term segments of the long exact homology sequence](../../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md)
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Section 2.1, Theorem 2.16 and the long exact sequence of a pair that follows it.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Theorem 2.16 and pair sequence, §2.1.
+
+## Expansion
+
+- Establish the short exact sequence $0\to C_\bullet(A)\to C_\bullet(X)\to C_\bullet(X,A)\to0$ as a sequence of chain complexes, including injectivity and degreewise quotient surjectivity.
+- Identify its general long exact homology sequence with the exact sequence of groups in the statement: verify the inclusion map, quotient map, connecting representative $[x]\mapsto[\partial x]$, and the degree-zero termination.

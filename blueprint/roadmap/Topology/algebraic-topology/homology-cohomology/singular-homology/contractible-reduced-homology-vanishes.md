@@ -6,14 +6,18 @@ Let $X$ be a contractible topological space, that is, a space homotopy equivalen
 
 For $n > 0$ the reduced group $\tilde H_n(X)$ equals $H_n(X)$. A homotopy equivalence induces isomorphisms on singular homology, so $H_n(X) \cong H_n(\mathrm{pt})$, and this is $0$ by the singular homology of a point. For $n = 0$, a contractible space is path-connected. For a path-connected space the augmentation induces an isomorphism $H_0(X) \to \mathbb{Z}$, so its kernel $\tilde H_0(X)$ is $0$. In degree $-1$ the augmented chain complex is $\mathbb{Z}$, and the augmentation $C_0(X) \to \mathbb{Z}$ is surjective because $X$ is nonempty, so $\tilde H_{-1}(X) = 0$. Below degree $-1$ the augmented chain complex is zero.
 
-## Expansion
-
-A good expansion of this node links each prerequisite of its statement and proof: the path-connectedness of contractible spaces; the zeroth homology of a path-connected space; the homology of a point; the isomorphisms induced on homology by homotopy equivalences; reduced singular homology.
-
 ## Depends on
 
 - [Contractible space](../../homotopy-theory/contractibility-and-local-contractibility/contractible-space.md)
+- [Reduced singular homology](singular-chains-and-homology/reduced-singular-homology.md)
+
+## Proof depends on
+
+- [A contractible space is path connected](../../homotopy-theory/based-spaces-and-maps/homotopy-products-and-retracts/contractible-space-path-connected.md)
+- [Zeroth singular homology and path components](../cohomology-and-products/h0-path-components.md)
+- [Singular homology of a point](../cohomology-and-products/homology-of-point.md)
+- [Homotopy equivalences induce homology isomorphisms](../cohomology-and-products/homotopy-equivalence-homology-isomorphism.md)
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Section 2.1, the remark after Corollary 2.11.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1, remark after Corollary 2.11.

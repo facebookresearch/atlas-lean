@@ -9,3 +9,5 @@ The statements below develop smash products and localizations.
 - [Local Tate vanishing is equivalent to a split transfer](localized-tate-unit-transfer-criterion.md)
 - [Margolis Q_i vanishing detects finite K(i)-acyclicity](margolis-vanishing-detects-k-acyclicity.md)
 - [The sequential infinite smash of a sphere class](infinite-smash-of-a-class.md)
+
+- [Vanishing of the sequential infinite smash in ring homology](infinite-smash-homology-vanishing-criterion.md)
