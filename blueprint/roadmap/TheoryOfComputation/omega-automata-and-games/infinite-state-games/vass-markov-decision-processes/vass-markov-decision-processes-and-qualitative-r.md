@@ -21,14 +21,6 @@ $\Box\Diamond q_F$ the set of infinite plays visiting one infinitely often. The 
 $\mathrm{Out}(M, c_0, \sigma) \subseteq \Diamond q_F$, whether some $\sigma$ has $\mathbb{P}(M, c_0, \sigma, \Diamond q_F) = 1$, and whether $\sup_\sigma \mathbb{P}(M, c_0, \sigma, \Diamond q_F) = 1$; the
 *repeated reachability* versions replace $\Diamond q_F$ by $\Box\Diamond q_F$. Every sure instance is an almost-sure instance, every almost-sure instance is a limit-sure instance, and neither inclusion is an equality.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. A. Abdulla, R. Ciobanu, R. Mayr, A. Sangnier and J. Sproston, "Qualitative analysis of VASS-induced MDPs", in *Foundations of Software Science and Computation Structures (FoSSaCS 2016)*, Lecture Notes in Computer Science 9634, pp. 319–334, Springer, 2016, doi:10.1007/978-3-662-49630-5_19; read in arXiv:1512.08824v2: Section 2 (Definitions 1–3 of MDPs, VASS and VASS-MDPs, the subclasses P-VASS-MDPs and 1-VASS-MDPs, and the six qualitative problems of Section 2.3), with the numbering of that version.
