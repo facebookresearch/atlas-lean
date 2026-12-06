@@ -106,23 +106,27 @@ theorem smaller_half_chain_le_log {σ : Type*} [Fintype σ] {f : ℕ → Finset 
 variable {α σ : Type*} [Fintype α] [FinEnum α] [Fintype σ] [DecidableEq σ]
 
 omit [Fintype α] [Fintype σ] in
+/-- An entry `(X, b)` of `newSplitters W pre D` is one of the two halves of `D` split by `pre`
+if `(D, b) ∈ W`, and the smaller of these two halves if `(D, b) ∉ W`. -/
+private theorem mem_newSplitters_cases {W : List (Finset σ × α)} {pre D X : Finset σ} {b : α}
+    (h : (X, b) ∈ newSplitters W pre D) :
+    ((D, b) ∈ W ∧ (X = D.filter (· ∈ pre) ∨ X = D.filter (· ∉ pre))) ∨
+      ((D, b) ∉ W ∧ X = smaller (D.filter (· ∈ pre)) (D.filter (· ∉ pre))) := by
+  rw [newSplitters, List.mem_flatMap] at h
+  obtain ⟨b', -, h⟩ := h
+  split_ifs at h with hDb <;> aesop
+
+omit [Fintype α] [Fintype σ] in
 /-- Every entry `newSplitters` adds for a block `D` is a half of `D` (one of the two sides
 of the split by `pre`), or the smaller half. -/
 theorem mem_newSplitters {W : List (Finset σ × α)} {pre D : Finset σ} {X : Finset σ}
     {b : α} (h : (X, b) ∈ newSplitters W pre D) :
     X ⊆ D ∧ (X = D.filter (· ∈ pre) ∨ X = D.filter (· ∉ pre) ∨
       X = smaller (D.filter (· ∈ pre)) (D.filter (· ∉ pre))) := by
-  rw [newSplitters, List.mem_flatMap] at h
-  obtain ⟨b', -, h⟩ := h
-  split_ifs at h with hDb
-  · simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · refine ⟨Finset.filter_subset _ _, Or.inl rfl⟩
-    · refine ⟨Finset.filter_subset _ _, Or.inr (Or.inl rfl)⟩
-  · simp only [List.mem_singleton, Prod.mk.injEq] at h
-    obtain ⟨hX, hb⟩ := h
-    subst hb
-    exact ⟨by rw [hX]; unfold smaller; split_ifs <;> exact Finset.filter_subset _ _,
+  rcases mem_newSplitters_cases h with ⟨-, hX | hX⟩ | ⟨-, hX⟩
+  · exact ⟨hX ▸ Finset.filter_subset _ _, Or.inl hX⟩
+  · exact ⟨hX ▸ Finset.filter_subset _ _, Or.inr (Or.inl hX)⟩
+  · exact ⟨by rw [hX]; unfold smaller; split_ifs <;> exact Finset.filter_subset _ _,
       Or.inr (Or.inr hX)⟩
 
 omit [Fintype α] [Fintype σ] in
@@ -133,15 +137,9 @@ theorem two_mul_card_le_of_mem_newSplitters_smaller {W : List (Finset σ × α)}
     {pre D : Finset σ} {X : Finset σ} {b : α} (h : (X, b) ∈ newSplitters W pre D)
     (hDb : (D, b) ∉ W) :
     2 * X.card ≤ D.card := by
-  rw [newSplitters, List.mem_flatMap] at h
-  obtain ⟨b', -, h⟩ := h
-  split_ifs at h with hDb'
-  · simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
-    rcases h with ⟨-, hEq⟩ | ⟨-, hEq⟩ <;>
-      exact absurd (hEq.symm ▸ hDb') hDb
-  · simp only [List.mem_singleton, Prod.mk.injEq] at h
-    obtain ⟨hX, -⟩ := h
-    rw [hX]
+  rcases mem_newSplitters_cases h with ⟨hDb', -⟩ | ⟨-, hX⟩
+  · exact absurd hDb' hDb
+  · rw [hX]
     refine two_mul_smaller_card_le_of_split ?hun ?hdis
     · exact Finset.filter_union_filter_not_eq (· ∈ pre) D
     · exact Finset.disjoint_filter_filter_not D D _

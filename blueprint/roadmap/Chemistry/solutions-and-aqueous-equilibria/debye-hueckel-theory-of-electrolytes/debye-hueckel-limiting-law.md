@@ -24,8 +24,8 @@ None.
 
 ## Expansion
 
-Write $A=A_{\mathrm{DH}}|z_+z_-|$, $B=B_{\mathrm{DH}}$ and $s=\sqrt{I_m}\ge0$, with $A_{\mathrm{DH}},B_{\mathrm{DH}},a$ fixed. Then $\ln\gamma_\pm=-As/(1+Bas)$ and $-As/(1+Bas)+As=ABas^2/(1+Bas)\in[0,ABas^2]$. Dividing by $s>0$ and letting $s\to0^+$ gives the limit. The explicit constant $A_{\mathrm{DH}}B_{\mathrm{DH}}a|z_+z_-|$ in the bound is this algebra on DeVoe's Eq. 10.4.7; DeVoe states the limiting law (Eq. 10.4.8) and shows the approach in Fig. 10.4.
+Write $A=A_{\mathrm{DH}}|z_+z_-|$, $B=B_{\mathrm{DH}}$ and $s=\sqrt{I_m}\ge0$, with $A_{\mathrm{DH}},B_{\mathrm{DH}},a$ fixed. Then $\ln\gamma_\pm=-As/(1+Bas)$ and $-As/(1+Bas)+As=ABas^2/(1+Bas)\in[0,ABas^2]$. Dividing by $s>0$ and letting $s\to0^+$ gives the limit. The explicit constant $A_{\mathrm{DH}}B_{\mathrm{DH}}a|z_+z_-|$ in the bound is this algebra on DeVoe's Eq. 10.4.7; DeVoe names the limiting law (Eq. 10.4.8) and says that the measured curves of Fig. 10.4 have its limiting slopes.
 
 ## Sources
 
-- H. DeVoe, *Thermodynamics and Chemistry*, 2nd edition, Chemistry LibreTexts edition, Section 10.4, Eq. 10.4.7 and the discussion of the limiting law (Eq. 10.4.8) and Fig. 10.4. [Section 10.4](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/10%3A_Electrolyte_Solutions/10.04%3A_The_Debye-Huckel_Theory)
+- H. DeVoe, *Thermodynamics and Chemistry*, 2nd edition, Chemistry LibreTexts edition, Section 10.4, Eq. 10.4.7 and the paragraph on Fig. 10.4, which names the Debye–Hückel limiting law (Eq. 10.4.8) and says the measured curves have the limiting slopes it predicts; this edition cites Eq. 10.4.8 and Fig. 10.4 but displays neither. [Section 10.4](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/10%3A_Electrolyte_Solutions/10.04%3A_The_Debye-Huckel_Theory)

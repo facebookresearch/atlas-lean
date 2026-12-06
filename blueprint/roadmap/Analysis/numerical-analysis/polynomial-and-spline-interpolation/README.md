@@ -35,7 +35,6 @@ Error analysis of interpolation: divided differences and Newton's form of the in
 
 ## Natural cubic splines
 
-- [Natural cubic spline](is-natural-cubic-spline.md)
 - [Piecewise criterion for a natural cubic spline](is-natural-cubic-spline-iff.md)
 
 ## Related topics

@@ -103,11 +103,8 @@ theorem _root_.WittVector.map_peval {k : ℕ} {A B : Type*} [CommRing A] [CommRi
       (MvPolynomial.aeval (Function.uncurry x)).toRingHom
   let ψ₂ : MvPolynomial (Fin k × ℕ) ℤ →+* B :=
     (MvPolynomial.aeval (Function.uncurry fun i m => φ (x i m))).toRingHom
-  have hψ : ψ₁ = ψ₂ := by
-    refine MvPolynomial.ringHom_ext (fun r => ?_) (fun im => ?_)
-    · exact RingHom.congr_fun (RingHom.ext_int (ψ₁.comp MvPolynomial.C) (ψ₂.comp MvPolynomial.C)) r
-    · rcases im with ⟨i, m⟩
-      simp [ψ₁, ψ₂, φ', Function.uncurry]
+  have hψ : ψ₁ = ψ₂ := MvPolynomial.ringHom_ext' (RingHom.ext_int _ _) fun ⟨i, m⟩ => by
+    simp [ψ₁, ψ₂, φ', Function.uncurry]
   exact RingHom.congr_fun hψ Q
 
 theorem _root_.WittVector.peval_X {k : ℕ} (R : Type*) [CommRing R]
@@ -118,12 +115,8 @@ theorem _root_.WittVector.peval_X {k : ℕ} (R : Type*) [CommRing R]
   let ψ₁ : MvPolynomial (Fin k × ℕ) ℤ →+* MvPolynomial (Fin k × ℕ) R :=
     (MvPolynomial.aeval (Function.uncurry fun i m =>
       (MvPolynomial.X (i, m) : MvPolynomial (Fin k × ℕ) R))).toRingHom
-  have hψ : ψ₁ = MvPolynomial.map (Int.castRingHom R) := by
-    refine MvPolynomial.ringHom_ext (fun r => ?_) (fun im => ?_)
-    · exact RingHom.congr_fun (RingHom.ext_int (ψ₁.comp MvPolynomial.C)
-        ((MvPolynomial.map (Int.castRingHom R)).comp MvPolynomial.C)) r
-    · rcases im with ⟨i, m⟩
-      simp [ψ₁, Function.uncurry]
+  have hψ : ψ₁ = MvPolynomial.map (Int.castRingHom R) :=
+    MvPolynomial.ringHom_ext' (RingHom.ext_int _ _) fun ⟨i, m⟩ => by simp [ψ₁, Function.uncurry]
   exact RingHom.congr_fun hψ Q
 
 namespace WittLaw
@@ -171,11 +164,8 @@ theorem coe_peval {k : ℕ} {τ : Type*} (Q : MvPolynomial (Fin k × ℕ) ℤ)
   let ψ₂ : MvPolynomial (Fin k × ℕ) ℤ →+* MvPowerSeries τ R :=
     (MvPolynomial.coeToMvPowerSeries.ringHom (σ := τ) (R := R)).comp
       (MvPolynomial.aeval (Function.uncurry x)).toRingHom
-  have hψ : ψ₁ = ψ₂ := by
-    refine MvPolynomial.ringHom_ext (fun r => ?_) (fun im => ?_)
-    · exact RingHom.congr_fun (RingHom.ext_int (ψ₁.comp MvPolynomial.C) (ψ₂.comp MvPolynomial.C)) r
-    · rcases im with ⟨i, m⟩
-      simp [ψ₁, ψ₂, Function.uncurry]
+  have hψ : ψ₁ = ψ₂ := MvPolynomial.ringHom_ext' (RingHom.ext_int _ _) fun ⟨i, m⟩ => by
+    simp [ψ₁, ψ₂, Function.uncurry]
   exact RingHom.congr_fun hψ Q
 
 @[simp] theorem cVec_coeff {τ : Type*} (w : WittVector p R) (m : ℕ) :
@@ -326,13 +316,29 @@ theorem weight_eq_of_coeff_mulFam_ne_zero (w : WittVector p R) {n : ℕ} {e : �
   rw [mulFam_apply, MvPolynomial.coeff_coe] at h
   exact isWeightedHomogeneous_mulPoly w n h
 
-theorem constantCoeff_mulFam (w : WittVector p R) (n : ℕ) : (mulFam p w n).constantCoeff = 0 := by
-  by_contra h
-  have h' : coeff (0 : ℕ →₀ ℕ) (mulFam p w n) ≠ 0 := by
-    rwa [coeff_zero_eq_constantCoeff_apply]
-  have hw := weight_eq_of_coeff_mulFam_ne_zero w h'
-  rw [map_zero] at hw
-  exact absurd hw.symm (pow_ne_zero n hp.out.ne_zero)
+/-- Let `p` be prime and `u` be a family of multivariate power series over a commutative ring,
+with both the family and the variables indexed by `ℕ`. If every monomial with nonzero
+coefficient in `u n` has weight `p ^ n` under `m ↦ p ^ m`, then every `u n` has zero constant
+coefficient and `HasSubst u` holds. -/
+private theorem hasSubst_of_weight_eq_pow {u : ℕ → MvPowerSeries ℕ R}
+    (hu : ∀ n (e : ℕ →₀ ℕ), coeff e (u n) ≠ 0 → Finsupp.weight (fun m => p ^ m) e = p ^ n) :
+    (∀ n, (u n).constantCoeff = 0) ∧ HasSubst u := by
+  have hu0 : ∀ n, (u n).constantCoeff = 0 := by
+    intro n
+    by_contra h
+    have h' : coeff (0 : ℕ →₀ ℕ) (u n) ≠ 0 := by rwa [coeff_zero_eq_constantCoeff_apply]
+    have hw := hu n 0 h'
+    rw [map_zero] at hw
+    exact absurd hw.symm (pow_ne_zero n hp.out.ne_zero)
+  refine ⟨hu0, fun n => by rw [hu0]; exact IsNilpotent.zero, fun e => ?_⟩
+  refine (Set.finite_lt_nat (Finsupp.weight (fun m => p ^ m) e)).subset fun n hn => ?_
+  have hw := hu n e hn
+  change n < Finsupp.weight (fun m => p ^ m) e
+  rw [hw]
+  exact Nat.lt_pow_self hp.out.one_lt
+
+theorem constantCoeff_mulFam (w : WittVector p R) (n : ℕ) : (mulFam p w n).constantCoeff = 0 :=
+  (hasSubst_of_weight_eq_pow fun _ _ h => weight_eq_of_coeff_mulFam_ne_zero w h).1 n
 
 theorem constantCoeff_mulPoly (w : WittVector p R) (n : ℕ) :
     MvPolynomial.constantCoeff (mulPoly p w n) = 0 := by
@@ -340,13 +346,8 @@ theorem constantCoeff_mulPoly (w : WittVector p R) (n : ℕ) :
   rwa [mulFam_apply, ← coeff_zero_eq_constantCoeff_apply, MvPolynomial.coeff_coe,
     ← MvPolynomial.constantCoeff_eq] at h
 
-theorem hasSubst_mulFam (w : WittVector p R) : HasSubst (mulFam p w) := by
-  refine ⟨fun n => by rw [constantCoeff_mulFam]; exact IsNilpotent.zero, fun e => ?_⟩
-  refine (Set.finite_lt_nat (Finsupp.weight (fun m => p ^ m) e)).subset fun n hn => ?_
-  have hw := weight_eq_of_coeff_mulFam_ne_zero w hn
-  change n < Finsupp.weight (fun m => p ^ m) e
-  rw [hw]
-  exact Nat.lt_pow_self hp.out.one_lt
+theorem hasSubst_mulFam (w : WittVector p R) : HasSubst (mulFam p w) :=
+  (hasSubst_of_weight_eq_pow fun _ _ h => weight_eq_of_coeff_mulFam_ne_zero w h).2
 
 def xVec (R : Type u) [CommRing R] (i : Fin 2) : WittVector p (MvPolynomial (Fin 2 × ℕ) R) :=
   WittVector.mk p fun m => MvPolynomial.X (i, m)
@@ -613,20 +614,7 @@ theorem coeff_single_zero_subst_of_weight {u : ℕ → MvPowerSeries ℕ R}
     coeff (Finsupp.single 0 1) (subst u g) =
       coeff (Finsupp.single 0 1) g * coeff (Finsupp.single 0 1) (u 0) := by
   classical
-  have hu0 : ∀ n, (u n).constantCoeff = 0 := by
-    intro n
-    by_contra h
-    have h' : coeff (0 : ℕ →₀ ℕ) (u n) ≠ 0 := by rwa [coeff_zero_eq_constantCoeff_apply]
-    have hw := hu n 0 h'
-    rw [map_zero] at hw
-    exact absurd hw.symm (pow_ne_zero n hp.out.ne_zero)
-  have hus : HasSubst u := by
-    refine ⟨fun n => by rw [hu0]; exact IsNilpotent.zero, fun e => ?_⟩
-    refine (Set.finite_lt_nat (Finsupp.weight (fun m => p ^ m) e)).subset fun n hn => ?_
-    have hw := hu n e hn
-    change n < Finsupp.weight (fun m => p ^ m) e
-    rw [hw]
-    exact Nat.lt_pow_self hp.out.one_lt
+  have hus : HasSubst u := (WittLaw.hasSubst_of_weight_eq_pow hu).2
   have hord : ∀ n, ((p ^ n : ℕ) : ℕ∞) ≤ (u n).weightedOrder (fun m => p ^ m) := by
     intro n
     refine nat_le_weightedOrder (fun m => p ^ m) fun e he => ?_

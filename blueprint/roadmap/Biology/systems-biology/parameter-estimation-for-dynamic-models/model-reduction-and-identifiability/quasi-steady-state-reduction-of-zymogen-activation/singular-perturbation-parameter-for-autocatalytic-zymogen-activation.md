@@ -31,7 +31,9 @@ $$
 
 So trajectories reach an $O(\varepsilon\lambda_Z)$ neighbourhood of the QSS manifold on the fast time scale $1/(k_1\varphi)$, and $\varepsilon\ll1$ is the condition under which QSS-based estimation of kinetic constants from progress curves is valid. When $z_0>e_0$, normal hyperbolicity of the critical manifold is lost at $w_T=(z_0-e_0)/2$, where attracting and repelling branches of $\{c=z_0-w\}$ and $\{c=e_0+w\}$ exchange stability.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Michaelis constant](../../../enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/michaelis-constant.md)
 

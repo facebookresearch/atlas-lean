@@ -111,25 +111,17 @@ private theorem blockValue_add_period {n p : ℕ} [NeZero p] (w : Fin p → ZMod
       blockProd (repeatWord w) i p * blockProd (repeatWord w) i b =
         blockProd (repeatWord w) i b) (s l : ℕ) (hl : b ≤ l) :
     blockValue (repeatWord w) s (l + p) = blockValue (repeatWord w) s l := by
-  have hsum' : blockSum (repeatWord w) s p = 0 := by
-    have h := hsum (Fin.ofNat p s)
-    change blockSum (repeatWord w) (s % p) p = 0 at h
-    simpa only [blockSum, repeatWord_add w s] using h
-  have hprod' : blockProd (repeatWord w) s p * blockProd (repeatWord w) s b =
-      blockProd (repeatWord w) s b := by
-    have h := hprod (Fin.ofNat p s)
-    change blockProd (repeatWord w) (s % p) p * blockProd (repeatWord w) (s % p) b =
-      blockProd (repeatWord w) (s % p) b at h
-    simpa only [blockProd, repeatWord_add w s] using h
-  rw [Nat.add_comm l p]
-  simp only [blockValue, blockSum_add _ _ p l, blockProd_add _ _ p l, hsum', zero_add]
-  have hS : blockSum (repeatWord w) (s + p) l = blockSum (repeatWord w) s l := by
+  -- Move the start to `i : Fin p`, where `hsum` and `hprod` apply directly.
+  obtain ⟨i, hi⟩ : ∃ i : Fin p, (i : ℕ) = s % p := ⟨Fin.ofNat p s, Fin.val_ofNat p s⟩
+  rw [blockValue_mod_start w s, blockValue_mod_start w s, ← hi, Nat.add_comm l p]
+  simp only [blockValue, blockSum_add _ _ p l, blockProd_add _ _ p l, hsum i, zero_add]
+  have hS : blockSum (repeatWord w) (i + p) l = blockSum (repeatWord w) i l := by
     simp only [blockSum, repeatWord_add_period]
-  have hP : blockProd (repeatWord w) (s + p) l = blockProd (repeatWord w) s l := by
+  have hP : blockProd (repeatWord w) (i + p) l = blockProd (repeatWord w) i l := by
     simp only [blockProd, repeatWord_add_period]
   rw [hS, hP]
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hl
-  rw [blockProd_add, ← mul_assoc, hprod']
+  rw [blockProd_add, ← mul_assoc, hprod i]
 
 private theorem reduce_block_length {n p b : ℕ} [NeZero p] (a : ℕ → ZMod n)
     (h : ∀ s l, b ≤ l → blockValue a s (l + p) = blockValue a s l) {s l : ℕ} (hl : b ≤ l) :
@@ -197,12 +189,20 @@ private theorem sixWord_no_adjacent_zeros (s l : ℕ) (hl : 2 ≤ l)
     exact h1
   exact htable (Fin.ofNat 4 s) (Fin.ofNat 4 (l - 2)) h0 (by simpa [Nat.add_assoc] using h1')
 
-private theorem not_two_six : ¬ IsMVanishingFamily 2 (sumAddMulProdFamily (1 : ZMod 6)) := by
+/-- If `sumAddMulProdFamily c` over `ZMod 6` equals `blockValue` on every block of length at
+least two of the repeated word `sixWord`, then it is not 2-vanishing. -/
+private theorem not_two_of_sixWord {c : ZMod 6}
+    (hc : ∀ s l, 2 ≤ l → sumAddMulProdFamily c l (fun i => repeatWord sixWord (s + i)) =
+      blockValue (repeatWord sixWord) s l) :
+    ¬ IsMVanishingFamily 2 (sumAddMulProdFamily c) := by
   intro h
   obtain ⟨l, hl, s, hs⟩ := h (repeatWord sixWord)
   exact sixWord_no_adjacent_zeros s l hl
-    (by simpa only [zero_mul, add_zero, family_eq_blockValue] using hs 0 (by decide))
-    (by simpa only [one_mul, family_eq_blockValue] using hs 1 (by decide))
+    (by simpa only [zero_mul, add_zero, hc s l hl] using hs 0 (by decide))
+    (by simpa only [one_mul, hc (s + l) l hl] using hs 1 (by decide))
+
+private theorem not_two_six : ¬ IsMVanishingFamily 2 (sumAddMulProdFamily (1 : ZMod 6)) :=
+  not_two_of_sixWord fun s l _ => family_eq_blockValue (repeatWord sixWord) s l
 
 -- The first two entries of any block multiply to 3, and each later entry fixes 3.
 private theorem sixWord_prod (s l : ℕ) (hl : 2 ≤ l) :
@@ -534,10 +534,6 @@ public theorem not_isMVanishingFamily_sumAddMulProd_six {m : ℕ} (hm : 1 < m) :
     ¬ IsMVanishingFamily m (sumAddMulProdFamily (-1 : ZMod 6)) ∧
       ¬ IsMVanishingFamily m (sumAddMulProdFamily (1 : ZMod 6)) := by
   refine ⟨?_, ((sumAddMulProd_one_classification (n := 6) (by decide)).2.2 rfl).2 m hm⟩
-  intro h
-  obtain ⟨l, hl, s, hs⟩ := (h.mono (show 2 ≤ m from hm)) (repeatWord sixWord)
-  exact sixWord_no_adjacent_zeros s l hl
-    (by simpa only [zero_mul, add_zero, sixWord_neg_eq_blockValue _ _ hl] using hs 0 (by decide))
-    (by simpa only [one_mul, sixWord_neg_eq_blockValue _ _ hl] using hs 1 (by decide))
+  exact fun h => not_two_of_sixWord sixWord_neg_eq_blockValue (h.mono (show 2 ≤ m from hm))
 
 end MetaMathlibExt
