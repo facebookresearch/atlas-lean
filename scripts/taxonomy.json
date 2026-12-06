@@ -13757,6 +13757,7 @@
   "Domains/Biology/Neuroscience/ThreeStateAutomaton/StripBump": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Coarse bumps in a three-state neural automaton"},
   "Domains/Biology/Neuroscience/ThresholdLinear/AcyclicStability": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Acyclic threshold-linear networks"},
   "Domains/Biology/Neuroscience/ThresholdLinear/Field": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Acyclic threshold-linear networks"},
+  "Domains/Biology/Neuroscience/TimeVaryingDynamicNetwork": {"to": "Biology/mathematical-neuroscience", "title": "Time-varying dynamic network model"},
   "Domains/Biology/Neuroscience/TwoDelayNeocortex": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Z2-symmetric two-delay neocortex model"},
   "Domains/Biology/Phylogenetics/BalancedMinimumEvolution": {"to": "Biology/phylogenetics/distance-methods", "title": "Pauplin's formula and balanced minimum evolution"},
   "Domains/Biology/Phylogenetics/CodonOmega": {"to": "Biology/phylogenetics/substitution-models", "title": "Codon substitution models and dN/dS"},
