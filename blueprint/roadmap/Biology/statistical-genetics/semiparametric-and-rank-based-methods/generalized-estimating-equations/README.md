@@ -3,3 +3,4 @@
 ## Marginal models for clustered and longitudinal data
 
 - [Generalized estimating equations for clustered data](gee-estimator.md)
+- [Pearson Residuals](pearson-residuals.md)
