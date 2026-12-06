@@ -64825,6 +64825,7 @@
 "InformationTheory.finiteRateDistortion": "efa61540f2b9254b",
 "InformationTheory.finiteRateDistortion_antitone": "af0517e03f96b576",
 "InformationTheory.finiteRateDistortion_eq_top_of_infeasible": "1f501e9b6e4706a3",
+"InformationTheory.firstOrderFilterFrequencyResponse": "c41ca07ef4d6da02",
 "InformationTheory.gaussEntropy": "d2cb48db552f2d58",
 "InformationTheory.gaussEntropy_eq": "01eb169b59009d8c",
 "InformationTheory.gaussianRowKL_messageRefinement": "bd88aaaed2fe7cb4",
