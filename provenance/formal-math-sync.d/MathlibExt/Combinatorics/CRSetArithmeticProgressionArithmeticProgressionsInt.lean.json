@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/CRSetArithmeticProgressionArithmeticProgressionsInt.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aca7c271839b3ea22b7f38a2883d455bec339481081e26bc30cd1cd7ce1ec906", "rationale": "Moved `IsAddThick`, `IsAddPiecewiseSyndetic` from WantedExt/Combinatorics/CRSetArithmeticProgressionWanted.lean when `arithmeticProgressions_int` was proved, preserving their names, definitions and statements."}
+  ]
+}
