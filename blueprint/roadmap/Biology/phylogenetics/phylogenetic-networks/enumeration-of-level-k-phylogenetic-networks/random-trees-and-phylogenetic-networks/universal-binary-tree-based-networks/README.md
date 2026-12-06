@@ -6,4 +6,5 @@
 - [Tree Child](tree-child.md)
 - [Tree Based With](tree-based-with.md)
 - [Universal](universal.md)
+- [Infinitely many universal tree-based networks, parallel arcs allowed](infinite-universal-tree-based-networks.md)
 - [Infinitely many universal binary tree-based networks](infinitely-many-universal-binary-tree-based-networks.md)
