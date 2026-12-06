@@ -24,6 +24,10 @@ import Mathlib.Tactic.NormNum
 * Wrong constants are refuted: the sequential benchmark is not `5 / 12`, and `5 / 12` is not the
   revenue of any sequential posted price with nonnegative prices.
 * The real anonymous-reserve benchmark of the product law is also `5 / 12`, through the bridge.
+* The uniform law on `[0, 1]` matters: for two buyers with independent values uniform on `[1, 2]`,
+  the offers `(5 / 8, 1 / 2)` earn `5 / 8`, not `25 / 64` (the first offer is always accepted), and
+  the common price `1` earns `1`, so the sequential posted-price benchmark of those laws is at
+  least `1`.
 -/
 
 open MeasureTheory Set
@@ -134,6 +138,60 @@ example (σ : Equiv.Perm (Fin 2)) (p : Fin 2 → ℝ) (hp : ∀ i, 0 ≤ p i) :
   have := uniformTwo_sequentialPostedPriceRevenue_le σ hp
   rw [h] at this
   norm_num at this
+
+/-! ### A different law: two independent buyers uniform on `[1, 2]` -/
+
+local notation "νS" => fun _ : Fin 2 => volume.restrict (Icc (1 : ℝ) 2)
+
+private instance : IsProbabilityMeasure (volume.restrict (Icc (1 : ℝ) 2)) :=
+  ⟨by simp [Real.volume_Icc]; norm_num⟩
+
+private theorem shifted_real_Ici {p : ℝ} (hp : p ≤ 1) :
+    (volume.restrict (Icc (1 : ℝ) 2)).real (Ici p) = 1 := by
+  rw [measureReal_restrict_apply measurableSet_Ici,
+    inter_eq_right.mpr (fun x (hx : x ∈ Icc (1 : ℝ) 2) => le_trans hp hx.1),
+    Real.volume_real_Icc_of_le (by norm_num)]
+  norm_num
+
+private theorem shifted_real_Iio {p : ℝ} (hp : p ≤ 1) :
+    (volume.restrict (Icc (1 : ℝ) 2)).real (Iio p) = 0 := by
+  rw [measureReal_restrict_apply measurableSet_Iio]
+  have : Iio p ∩ Icc (1 : ℝ) 2 = ∅ := by
+    ext x
+    simp only [mem_inter_iff, mem_Iio, mem_Icc, mem_empty_iff_false, iff_false, not_and]
+    intro h1 h2
+    linarith
+  rw [this, measureReal_empty]
+
+/-- With values uniform on `[1, 2]` the first offer `5 / 8` is always accepted, so the offers
+`(5 / 8, 1 / 2)` earn `5 / 8`, not `25 / 64`. -/
+example : sequentialPostedPriceRevenue νS 1 ![5 / 8, 1 / 2] = 5 / 8 := by
+  rw [sequentialPostedPriceRevenue_eq, Fin.sum_univ_two]
+  have h0 : Finset.univ.filter (fun k : Fin 2 => (1 : Equiv.Perm (Fin 2)).symm k <
+      (1 : Equiv.Perm (Fin 2)).symm 0) = ∅ := by decide
+  have h1 : Finset.univ.filter (fun k : Fin 2 => (1 : Equiv.Perm (Fin 2)).symm k <
+      (1 : Equiv.Perm (Fin 2)).symm 1) = {0} := by decide
+  rw [h0, h1, Finset.prod_empty, Finset.prod_singleton]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [shifted_real_Ici (by norm_num), shifted_real_Ici (by norm_num),
+    shifted_real_Iio (by norm_num)]
+  norm_num
+
+/-- With values uniform on `[1, 2]` the common price `1` earns `1`, so the sequential posted-price
+benchmark of these laws is at least `1`, above `25 / 64`. -/
+example : sequentialPostedPriceRevenue νS 1 (fun _ => 1) = 1 ∧
+    ENNReal.ofReal 1 ≤ sequentialPostedPriceBenchmark νS ∧
+    sequentialPostedPriceBenchmark νS ≠ ENNReal.ofReal (25 / 64) := by
+  have hrev : sequentialPostedPriceRevenue νS 1 (fun _ => 1) = 1 := by
+    rw [sequentialPostedPriceRevenue_const_eq, Fin.prod_univ_two, shifted_real_Iio le_rfl]
+    norm_num
+  have hb : ENNReal.ofReal 1 ≤ sequentialPostedPriceBenchmark νS := by
+    have h := (ofReal_sequentialPostedPriceRevenue_le_benchmarkAt νS 1 fun _ => zero_le_one).trans
+      (sequentialPostedPriceBenchmarkAt_le νS 1)
+    rwa [hrev] at h
+  refine ⟨hrev, hb, fun h => ?_⟩
+  rw [h, ENNReal.ofReal_le_ofReal_iff (by norm_num)] at hb
+  norm_num at hb
 
 /-! ### Axiom guards -/
 
