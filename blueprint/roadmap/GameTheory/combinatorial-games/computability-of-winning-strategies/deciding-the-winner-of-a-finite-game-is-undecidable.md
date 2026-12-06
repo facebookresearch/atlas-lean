@@ -6,20 +6,20 @@ No algorithm decides, given the number of moves and a program for the winning fu
 
 Exactly one of the players has a winning strategy (Kalmár), so the question "which player has a winning strategy?" is the same problem.
 
-## Depends on
+## Expansion
+
+Given a program $p$, consider the one-move game in which A chooses a positive integer $x_1$ and wins exactly when $p$ halts within the first $x_1$ steps. This $W$ is computable from $p$, by running $p$ for $x_1$ steps, and A has a winning strategy exactly when $p$ halts. A decision procedure for the winner would therefore decide the halting problem.
+
+Statement prerequisites:
 
 - [Finite games with a computable winning function](finite-games-with-a-computable-winning-function.md)
 - [First Wins](first-wins.md)
 - [Player I wins a game](../../../SetTheory/determinacy/gale-stewart-games/iwins.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-Given a program $p$, consider the one-move game in which A chooses a positive integer $x_1$ and wins exactly when $p$ halts within the first $x_1$ steps. This $W$ is computable from $p$, by running $p$ for $x_1$ steps, and A has a winning strategy exactly when $p$ halts. A decision procedure for the winner would therefore decide the halting problem.
 
 ## Sources
 
