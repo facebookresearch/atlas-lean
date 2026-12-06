@@ -1,5 +1,8 @@
 # Saturated two-by-two regression
 
+- [Design and analysis of experiments: from assignment to estimability](design-and-analysis-of-experiments.md)
+- [Worked experiment: can treatment be separated from day?](treatment-and-day.md)
+
 - [Saturated two-by-two regression design](two-by-two-design.md)
 - [Cell-mean coefficients of a two-by-two design](cell-mean-coefficients.md)
 - [Fitted values of the saturated two-by-two design](two-by-two-design-mul-vec.md)
