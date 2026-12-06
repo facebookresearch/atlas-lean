@@ -44436,6 +44436,7 @@
 "Cslib.MachineLearning.KMeans.exists_nearest": "da15fe20d84c75f2",
 "Cslib.MachineLearning.KMeans.exists_run": "e60296f5d5a4afb7",
 "Cslib.MachineLearning.KMeans.sum_sq_eq": "1fcab95740627e83",
+"Cslib.MachineLearning.LSVIUCB.lsviUCB_spec": "c5784f713e0971ec",
 "Cslib.MachineLearning.LatentVariable.BernoulliMixture.Params": "94e1b59d34f2026e",
 "Cslib.MachineLearning.LatentVariable.BernoulliMixture.Params.Valid": "684a998ed58c04a1",
 "Cslib.MachineLearning.LatentVariable.BernoulliMixture.Rich": "8f2db7a6e9678cf7",
