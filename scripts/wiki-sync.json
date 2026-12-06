@@ -166059,6 +166059,7 @@
 "WantedExt.Biology.ProjectedElementaryModesWanted.exists_elementaryMode_of_projected_extremeRay": "daff6d7f58a8e5f6",
 "WantedExt.Biology.ProjectedElementaryModesWanted.fluxCone": "3f291a10604b19f8",
 "WantedExt.Biology.ProjectedElementaryModesWanted.projectedFluxCone": "40dd973b03826b96",
+"WantedExt.Biology.RaceModelInequalityWanted.race_model_inequality": "c0eac212b2c7e339",
 "WantedExt.Biology.RangeRSIRCriticalProbabilityWanted.collisionConstant": "dc4a8fe0f4e9c120",
 "WantedExt.Biology.RangeRSIRCriticalProbabilityWanted.collisionTerm": "65a6e7358e6449e5",
 "WantedExt.Biology.RangeRSIRCriticalProbabilityWanted.criticalCorrection": "6ff1d3cc260eef51",
