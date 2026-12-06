@@ -164920,6 +164920,7 @@
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.magnetization": "946ac198f542ba7b",
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.reducedCoupling": "a379f1f042194933",
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.transferMatrix": "fec67cbab9c2b18d",
+"WantedExt.Analysis.LieStrangSplittingErrorWanted.matrix_lie_strang_splitting_errors": "861f41f496f2bb04",
 "WantedExt.Analysis.LinearQuadraticInfiniteHorizonWanted.continuous_lqr_infinite_horizon": "17e7a87ade6e671c",
 "WantedExt.Analysis.Optimization.BarzilaiBorweinWanted.raydan_tendsto_gradient": "081f545d362c63c5",
 "WantedExt.Analysis.Optimization.FletcherReevesWanted.fletcherReeves_liminf_norm_gradient": "cf58a7d1cfa41a88",

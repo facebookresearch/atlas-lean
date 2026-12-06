@@ -17,10 +17,6 @@ is not the same as $AB=BA$. This fixed-matrix estimate does not assert a bound u
 or an error theorem for unbounded differential operators, nonlinear reactions or incompatible boundary domains. Those require
 separate domain, regularity and stability hypotheses.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - D. Lanser and J. G. Verwer, Analysis of operator splitting for advection–diffusion–reaction problems from air pollution modelling, *Journal of Computational and Applied Mathematics* 111 (1999) 201–216, Section 2: Strang splitting, Equation (3), and the Baker–Campbell–Hausdorff expansion, Equation (10), <https://ir.cwi.nl/pub/1206/1206D.pdf>.
