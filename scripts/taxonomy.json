@@ -2175,6 +2175,7 @@
   "WantedExt/GraphTheory/HedetniemiTensorProductOpenGardenProblem806Wanted": {"to": "GraphTheory/graph-coloring", "title": "Hedetniemi's conjecture"},
   "WantedExt/GraphTheory/ImplicitGraphConjectureUnsolvedMathGRAPH052Wanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Implicit representations of graph families"},
   "WantedExt/GraphTheory/IndependentSetsChromaticBoundErdosProblem922Wanted": {"to": "GraphTheory/graph-coloring", "title": "Nearly bipartite graphs"},
+  "WantedExt/GraphTheory/KhandekarRaoVaziraniCutMatchingGameWanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Expander Decomposition and Pruning"},
   "WantedExt/GraphTheory/MinimalNonRamseySizeLinearErdosProblem79Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Ramsey numbers of sparse graphs and trees"},
   "WantedExt/GraphTheory/MonochromaticPathCoverErdosProblem518Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Monochromatic covers in two-colourings"},
   "WantedExt/GraphTheory/MonochromaticTrianglePackingErdosProblem76Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Monochromatic clique packings"},
