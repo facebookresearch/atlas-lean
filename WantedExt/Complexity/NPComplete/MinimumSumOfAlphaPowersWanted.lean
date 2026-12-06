@@ -18,10 +18,9 @@ comment: NP-completeness is preserved if the exponent `2` is replaced by any fix
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.MinimumSumOfAlphaPowersDefs
 
 @[expose] public section
 
@@ -51,42 +50,22 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. Numbers use the canonical binary
 encoding.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the sizes `s(a)` of the elements of `A` as a list, the number `K` of sets, and
-the bound `J`. -/
-abbrev MinimumSumOfAlphaPowersInstance := List ℕ × ℕ × ℕ
+/-- **MINIMUM SUM OF `α`-TH POWERS belongs to NP for every fixed integer `α ≥ 2`.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumSumOfAlphaPowers_mem_NP (α : ℕ) (hα : 2 ≤ α) :
+    minimumSumOfAlphaPowersDec α ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every size is positive, `0 < K ≤ |A|`, and `0 < J`. -/
-def WellFormed (i : MinimumSumOfAlphaPowersInstance) : Prop :=
-  (∀ a ∈ i.1, 0 < a) ∧ 0 < i.2.1 ∧ i.2.1 ≤ i.1.length ∧ 0 < i.2.2
+/-- **SAT reduces to MINIMUM SUM OF `α`-TH POWERS for every fixed integer `α ≥ 2`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
 
-/-- Some partition `f : A → Fin K` of `A` into `K` sets has `∑ⱼ (∑_{f a = j} s(a))^α ≤ J`. -/
-def MinimumSumOfAlphaPowersFeasible (α : ℕ) (i : MinimumSumOfAlphaPowersInstance) : Prop :=
-  ∃ f : Fin i.1.length → Fin i.2.1,
-    ∑ j : Fin i.2.1, ((Finset.univ.filter fun a => f a = j).sum fun a => i.1.get a) ^ α ≤
-      i.2.2
-
-open Classical in
-/-- MINIMUM SUM OF `α`-TH POWERS as a decision problem over bitstrings. -/
-noncomputable def minimumSumOfAlphaPowersDec (α : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumSumOfAlphaPowersInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumSumOfAlphaPowersFeasible α i)
-  | none => false
-
-/-- **MINIMUM SUM OF `α`-TH POWERS is NP-complete for every fixed integer `α ≥ 2`.** Source:
-Garey and Johnson (1979), [SP19], comment. -/
-public theorem_wanted minimumSumOfAlphaPowers_npComplete (α : ℕ) (hα : 2 ≤ α) :
-    minimumSumOfAlphaPowersDec α ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (minimumSumOfAlphaPowersDec α)
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP19], comment. -/
+public theorem_wanted satDec_polyManyOneRed_minimumSumOfAlphaPowers (α : ℕ) (hα : 2 ≤ α) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (minimumSumOfAlphaPowersDec α)
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumSumOfAlphaPowers
