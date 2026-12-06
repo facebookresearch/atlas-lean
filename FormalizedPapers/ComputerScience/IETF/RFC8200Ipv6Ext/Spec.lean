@@ -336,7 +336,7 @@ theorem classify_upper_iff (nh : UInt8) :
   simpa [UInt8.ofNat_toNat] using classify_upper_iff_octet nh.toNat nh.toNat_lt_size
 
 /-- The extension-header values, enumerated: exactly the IANA IPv6 Extension
-Header list this development formalises (README.md). -/
+Header list this development formalises. -/
 theorem isExtHdr_octet : ∀ n, n < 256 →
     (isExtHdr (UInt8.ofNat n) = true ↔
       n = 0 ∨ n = 43 ∨ n = 44 ∨ n = 50 ∨ n = 51 ∨ n = 60 ∨ n = 135 ∨ n = 139 ∨

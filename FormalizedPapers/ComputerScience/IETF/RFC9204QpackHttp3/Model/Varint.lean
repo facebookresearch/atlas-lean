@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 /- Adapted code in this file is derived from the following source code:
 
-- `quic/codec/QuicInteger.cpp` and `quic/folly_utils/Utils.cpp`, which have the same git blobs at both commits from mvfst (https://github.com/meta/mvfst), commit ``89cc37426bbabfbd47aebc0d79e58f2f5399ca75` and `a53d98a904db82930a35cb0832313aec15e414e0``, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+- `quic/codec/QuicInteger.cpp` and `quic/folly_utils/Utils.cpp`, which have the same git blobs at both commits from mvfst (https://github.com/meta/mvfst), commit `89cc37426bbabfbd47aebc0d79e58f2f5399ca75` and `a53d98a904db82930a35cb0832313aec15e414e0``, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
 
 This notice records the external source code adapted in this file. -/
 

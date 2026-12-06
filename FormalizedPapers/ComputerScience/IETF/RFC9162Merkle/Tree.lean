@@ -6,6 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+import CSLibExt.Crypto.Hash.MerkleTree.TopDown
+
 /-!
 # RFC 9162 §2.1: Merkle Tree Hash, inclusion and consistency proofs
 
@@ -27,20 +29,6 @@ reading here keeps the published text; both versions behave the same
 
 namespace Rfc9162Merkle.Spec
 
-/-- The largest power of two smaller than `n`, for `n > 1` (§2.1.1:
-"k < n <= 2k"). -/
-def splitPoint (n : Nat) : Nat := 2 ^ Nat.log2 (n - 1)
-
-theorem splitPoint_lt (n : Nat) (h : 1 < n) : splitPoint n < n := by
-  have := Nat.log2_self_le (n := n - 1) (by omega)
-  unfold splitPoint; omega
-
-theorem le_two_mul_splitPoint (n : Nat) (h : 1 < n) : n ≤ 2 * splitPoint n := by
-  have := Nat.lt_log2_self (n := n - 1)
-  unfold splitPoint; rw [Nat.pow_succ] at this; omega
-
-theorem splitPoint_pos (n : Nat) : 0 < splitPoint n := Nat.two_pow_pos _
-
 section Tree
 
 variable {β : Type} (nodeH : β → β → β) (emptyH : β)
@@ -48,9 +36,9 @@ variable {β : Type} (nodeH : β → β → β) (emptyH : β)
 /-- MTH over the list of leaf hashes (§2.1.1). -/
 def mth (l : List β) : β :=
   if h1 : 1 < l.length then
-    have _hk := splitPoint_lt l.length h1
-    have _hk0 := splitPoint_pos l.length
-    nodeH (mth (l.take (splitPoint l.length))) (mth (l.drop (splitPoint l.length)))
+    have _hk := Cslib.Crypto.MerkleTree.splitPoint_lt l.length h1
+    have _hk0 := Cslib.Crypto.MerkleTree.splitPoint_pos l.length
+    nodeH (mth (l.take (Cslib.Crypto.MerkleTree.splitPoint l.length))) (mth (l.drop (Cslib.Crypto.MerkleTree.splitPoint l.length)))
   else
     match l with
     | [a] => a
@@ -65,9 +53,9 @@ decreasing_by
 empty tree). -/
 def path (m : Nat) (l : List β) : List β :=
   if h1 : 1 < l.length then
-    have _hk := splitPoint_lt l.length h1
-    have _hk0 := splitPoint_pos l.length
-    let k := splitPoint l.length
+    have _hk := Cslib.Crypto.MerkleTree.splitPoint_lt l.length h1
+    have _hk0 := Cslib.Crypto.MerkleTree.splitPoint_pos l.length
+    let k := Cslib.Crypto.MerkleTree.splitPoint l.length
     if m < k then path m (l.take k) ++ [mth nodeH emptyH (l.drop k)]
     else path (m - k) (l.drop k) ++ [mth nodeH emptyH (l.take k)]
   else []
@@ -82,9 +70,9 @@ def subproof : Nat → List β → Bool → List β
   | m, l, b =>
     if m = l.length then (if b then [] else [mth nodeH emptyH l])
     else if h1 : 1 < l.length then
-      have _hk := splitPoint_lt l.length h1
-      have _hk0 := splitPoint_pos l.length
-      let k := splitPoint l.length
+      have _hk := Cslib.Crypto.MerkleTree.splitPoint_lt l.length h1
+      have _hk0 := Cslib.Crypto.MerkleTree.splitPoint_pos l.length
+      let k := Cslib.Crypto.MerkleTree.splitPoint l.length
       if m ≤ k then subproof m (l.take k) b ++ [mth nodeH emptyH (l.drop k)]
       else subproof (m - k) (l.drop k) false ++ [mth nodeH emptyH (l.take k)]
     else []

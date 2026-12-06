@@ -142,7 +142,7 @@ theorem pathIdField_encPathId {addPath : Bool} {pid : Option Nat} (h : pid.isSom
   | some v => subst h; simp [encPathId, enc32, pathIdField, be32_enc (hv v rfl)]
 
 /-- `nlri` reads one encoded route off the front of the field and continues with the rest,
-for an encodable route: canonical prefix, `24 + length ≤ 255`, path-ID presence agreeing
+for an encodable route: canonical prefix, `length ≤ 255`, path-ID presence agreeing
 with ADD-PATH, path IDs below 2^32, and no labels. -/
 theorem nlri_encRoute_append {width : Nat} {addPath : Bool} {r : Route}
     (h : Encodable width addPath r) (fuel : Nat) (rest : Bytes) :

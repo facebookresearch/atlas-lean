@@ -17,8 +17,7 @@ The frame layouts of Figures 28-43 for the frames this package models, read fiel
 field with Appendix A.1 `readVarint`, together with the value rules §19 states for
 them. A payload is a sequence of complete frames (§12.4), so a field that runs past
 the end of the packet payload is a badly formatted frame: FRAME_ENCODING_ERROR
-(§20.1). No requirement keyword states that code for a truncated field, so COVERAGE.md
-marks it Policy. Where the RFC lets the receiver choose between two codes, the verdict
+(§20.1). No requirement keyword states that code for a truncated field, so it is marked Policy. Where the RFC lets the receiver choose between two codes, the verdict
 lists both.
 -/
 
@@ -228,18 +227,6 @@ theorem split?_eq_some_iff {n : Nat} {bs taken rest : List UInt8} :
     constructor
     · intro h; contradiction
     · rintro ⟨hn, -, -⟩; exact absurd hn hc
-
-theorem split?_none_iff {n : Nat} {bs : List UInt8} :
-    EdenNfs.split? n bs = none ↔ bs.length < n := by
-  constructor
-  · intro h
-    unfold EdenNfs.split? at h
-    by_cases hc : n ≤ bs.length
-    · rw [if_pos hc] at h; contradiction
-    · omega_nc
-  · intro h
-    unfold EdenNfs.split?
-    rw [if_neg (by omega_nc : ¬ n ≤ bs.length)]
 
 /-- An accepted STREAM frame delivers nothing past 2^62 - 1. -/
 theorem parseStream_ok_bound {type : Nat} {bs rest : List UInt8} {sid off : Nat}

@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 import Std
+import CSLibExt.Encoding.PercentEncoding
 
 /-!
 # RFC 9309 octets
@@ -87,11 +88,6 @@ def hexValue (b : UInt8) : Option Nat :=
   else if 0x61 ≤ b && b ≤ 0x66 then some (b.toNat - 0x61 + 10)
   else none
 
-/-- Uppercase percent encoding of exactly one octet. -/
-def percentEncode (b : UInt8) : List UInt8 :=
-  let digit := fun n => UInt8.ofNat (if n < 10 then 0x30 + n else 0x41 + n - 10)
-  [0x25, digit (b.toNat / 16), digit (b.toNat % 16)]
-
 /-- An escaped reserved octet must not be confused with URI or pattern syntax. -/
 inductive Lexeme where
   | raw (byte : UInt8)
@@ -112,7 +108,7 @@ termination_by bs => bs.length
 
 /-- Encode a data component, before inserting URI syntax delimiters (RFC 3986 section 2). -/
 def encodeData (bs : List UInt8) : List UInt8 :=
-  bs.flatMap fun b => if isUnreserved b then [b] else percentEncode b
+  bs.flatMap fun b => if isUnreserved b then [b] else Cslib.Encoding.PercentEncoding.triplet b
 
 /-- URI-only decoding follows the explicit wording; canonical mode also normalizes rule escapes. -/
 inductive PercentPolicy where
@@ -124,17 +120,17 @@ inductive PercentPolicy where
 def normalizeLexeme (policy : PercentPolicy) (isRule : Bool) : Lexeme → List UInt8
   | .escaped b h l =>
     if isUnreserved b && (!isRule || policy == .canonical) then [b]
-    else if policy == .canonical then percentEncode b else [0x25, h, l]
+    else if policy == .canonical then Cslib.Encoding.PercentEncoding.triplet b else [0x25, h, l]
   | .raw b =>
     if b ≥ 0x80 ∨ b ≤ 0x20 ∨ b = 0x7f ∨ b = 0x2a ∨
-        b = 0x24 ∨ b = 0x23 ∨ b = 0x25 then percentEncode b else [b]
+        b = 0x24 ∨ b = 0x23 ∨ b = 0x25 then Cslib.Encoding.PercentEncoding.triplet b else [b]
 
 /-- Comparison form of an already serialized URI path plus query, without a fragment. -/
 def normalizeUri (policy : PercentPolicy) (bs : List UInt8) : List UInt8 :=
   (lexOctets bs).flatMap (normalizeLexeme policy false)
 
 /-- Percent encoding always emits three ASCII octets. -/
-theorem percentEncode_length (b : UInt8) : (percentEncode b).length = 3 := by
+theorem triplet_length (b : UInt8) : (Cslib.Encoding.PercentEncoding.triplet b).length = 3 := by
   rfl
 
 /-- The URI side must decode an unreserved escape under either supported policy. -/
@@ -144,7 +140,7 @@ theorem normalizeLexeme_uri_unreserved (policy : PercentPolicy) (b h l : UInt8)
 
 /-- An octet outside the unreserved set is encoded when it is data, not a delimiter. -/
 theorem encodeData_single_reserved (b : UInt8) (hb : isUnreserved b = false) :
-    encodeData [b] = percentEncode b := by
+    encodeData [b] = Cslib.Encoding.PercentEncoding.triplet b := by
   simp [encodeData, hb]
 
 end Robots

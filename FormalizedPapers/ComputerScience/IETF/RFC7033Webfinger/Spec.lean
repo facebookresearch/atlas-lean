@@ -43,7 +43,7 @@ def isUserpart (s : List UInt8) : Bool :=
   | c :: rest =>
     (Rfc3986Uri.isUnreserved c || Rfc3986Uri.isSubDelim c) &&
       rest.all (fun b => Rfc3986Uri.isUnreserved b || Rfc3986Uri.isSubDelim b || b == 0x25) &&
-      (Rfc3986Uri.Pct.decode rest).isSome
+      (Cslib.Encoding.PercentEncoding.decode rest).isSome
 
 /-- Whether a resource names the `acct` scheme, whose grammar this development formalizes, so a
 parse failure under it is a malformed resource rather than an unsupported target. The scheme is

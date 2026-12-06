@@ -13,29 +13,25 @@ import FormalizedPapers.ComputerScience.IETF.RFC9162Merkle.Tree
 
 Roots can be computed bottom-up: at each level adjacent nodes are paired and an
 unpaired last node is carried up unchanged. This module defines
-that reading (`up`, `upN`, `levelPath`) and proves that it is the RFC 9162
+that reading (one `level` step, `upN`, `levelPath`) and proves that it is the RFC 9162
 tree: `upN j l = [mth l]` once `2^j` covers the leaves (`upN_eq_mth`), and the
 siblings met on the way up are exactly `PATH(m, D_n)` (`levelPath_eq_path`).
-`Bridge.lean` identifies `up` with `Cslib.Crypto.MerkleTree.level`.
+`Bridge.lean` identifies this reading with `Cslib.Crypto.MerkleTree`.
 -/
 
 namespace Rfc9162Merkle.Levels
 
 open Rfc9162Merkle.Spec
+open Cslib.Crypto.MerkleTree
 
 section
 
 variable {β : Type} (nodeH : β → β → β)
 
-/-- One level up: pair adjacent nodes, carry an unpaired last node. -/
-def up : List β → List β
-  | a :: b :: rest => nodeH a b :: up rest
-  | l => l
-
 /-- `j` levels up. -/
 def upN : Nat → List β → List β
   | 0, l => l
-  | j + 1, l => upN j (up nodeH l)
+  | j + 1, l => upN j (level nodeH l)
 
 /-- The sibling met at index `idx` on one level, if any. -/
 def sib (idx : Nat) (l : List β) : List β :=
@@ -46,20 +42,13 @@ def sib (idx : Nat) (l : List β) : List β :=
 /-- The siblings met going up `f` levels from index `idx`. -/
 def levelPath : Nat → Nat → List β → List β
   | 0, _, _ => []
-  | f + 1, idx, l => if l.length ≤ 1 then [] else sib idx l ++ levelPath f (idx / 2) (up nodeH l)
+  | f + 1, idx, l => if l.length ≤ 1 then [] else sib idx l ++ levelPath f (idx / 2) (level nodeH l)
 
 end
 
 variable {β : Type} {nodeH : β → β → β}
 
-theorem length_up : ∀ (l : List β), (up nodeH l).length = (l.length + 1) / 2
-  | [] => by simp [up]
-  | [_] => by simp [up]
-  | a :: b :: rest => by
-    simp only [up, List.length_cons, length_up rest]
-    omega
-
-theorem up_short : ∀ (l : List β), l.length ≤ 1 → up nodeH l = l
+theorem level_short : ∀ (l : List β), l.length ≤ 1 → level nodeH l = l
   | [], _ => rfl
   | [_], _ => rfl
   | _ :: _ :: _, h => by simp at h
@@ -67,37 +56,37 @@ theorem up_short : ∀ (l : List β), l.length ≤ 1 → up nodeH l = l
 theorem upN_short (j : Nat) (l : List β) (h : l.length ≤ 1) : upN nodeH j l = l := by
   induction j with
   | zero => rfl
-  | succ j ih => simp only [upN, up_short l h, ih]
+  | succ j ih => simp only [upN, level_short l h, ih]
 
 theorem upN_add (a b : Nat) (l : List β) : upN nodeH (a + b) l = upN nodeH a (upN nodeH b l) := by
   induction b generalizing l with
   | zero => rfl
   | succ b ih =>
-    show upN nodeH (a + b) (up nodeH l) = upN nodeH a (upN nodeH b (up nodeH l))
+    show upN nodeH (a + b) (level nodeH l) = upN nodeH a (upN nodeH b (level nodeH l))
     exact ih _
 
-theorem up_append : ∀ (xs ys : List β), xs.length % 2 = 0 →
-    up nodeH (xs ++ ys) = up nodeH xs ++ up nodeH ys
+theorem level_append : ∀ (xs ys : List β), xs.length % 2 = 0 →
+    level nodeH (xs ++ ys) = level nodeH xs ++ level nodeH ys
   | [], _, _ => rfl
   | [_], _, h => by simp at h
   | a :: b :: rest, ys, h => by
-    simp only [List.cons_append, up]
-    rw [up_append rest ys (by simp at h; omega)]
+    simp only [List.cons_append, level]
+    rw [level_append rest ys (by simp at h; omega)]
 
 /-- A paired position one level up. -/
-theorem up_pair : ∀ (l : List β) (i : Nat) (h : 2 * i + 1 < l.length),
-    (up nodeH l)[i]? = some (nodeH l[2 * i] l[2 * i + 1])
+theorem level_pair : ∀ (l : List β) (i : Nat) (h : 2 * i + 1 < l.length),
+    (level nodeH l)[i]? = some (nodeH l[2 * i] l[2 * i + 1])
   | [], _, h => by simp at h
   | [_], _, h => by simp at h
   | a :: b :: rest, 0, _ => rfl
   | a :: b :: rest, i + 1, h => by
-    simp only [up, List.getElem?_cons_succ]
-    rw [up_pair rest i (by simp at h; omega)]
+    simp only [level, List.getElem?_cons_succ]
+    rw [level_pair rest i (by simp at h; omega)]
     simp only [show 2 * (i + 1) = 2 * i + 2 by omega, show 2 * i + 2 + 1 = (2 * i + 1) + 2 by omega,
       List.getElem_cons_succ]
 
 /-- An unpaired last position, carried up. -/
-theorem up_carry : ∀ (l : List β) (i : Nat), 2 * i + 1 = l.length → (up nodeH l)[i]? = l[2 * i]?
+theorem level_carry : ∀ (l : List β) (i : Nat), 2 * i + 1 = l.length → (level nodeH l)[i]? = l[2 * i]?
   | [], _, h => absurd h (Nat.succ_ne_zero _)
   | [_], i, h => by
     cases i with
@@ -108,36 +97,27 @@ theorem up_carry : ∀ (l : List β) (i : Nat), 2 * i + 1 = l.length → (up nod
     cases i with
     | zero => exfalso; omega
     | succ i =>
-      simp only [up, List.getElem?_cons_succ]
-      rw [up_carry rest i (by omega)]
+      simp only [level, List.getElem?_cons_succ]
+      rw [level_carry rest i (by omega)]
       simp only [show 2 * (i + 1) = 2 * i + 2 by omega, List.getElem?_cons_succ]
 
-/-- `up` of an odd index: the node over the left sibling and this one. -/
-theorem up_odd (l : List β) (idx : Nat) (h : idx < l.length) (ho : idx % 2 = 1) :
-    (up nodeH l)[idx / 2]? = some (nodeH l[idx - 1] l[idx]) := by
-  rw [up_pair l (idx / 2) (by omega)]
+/-- `level` of an odd index: the node over the left sibling and this one. -/
+theorem level_odd (l : List β) (idx : Nat) (h : idx < l.length) (ho : idx % 2 = 1) :
+    (level nodeH l)[idx / 2]? = some (nodeH l[idx - 1] l[idx]) := by
+  rw [level_pair l (idx / 2) (by omega)]
   congr 2 <;> congr 1 <;> omega
 
-/-- `up` of an even index with a right sibling. -/
-theorem up_even (l : List β) (idx : Nat) (h : idx + 1 < l.length) (he : idx % 2 = 0) :
-    (up nodeH l)[idx / 2]? = some (nodeH l[idx] l[idx + 1]) := by
-  rw [up_pair l (idx / 2) (by omega)]
+/-- `level` of an even index with a right sibling. -/
+theorem level_even (l : List β) (idx : Nat) (h : idx + 1 < l.length) (he : idx % 2 = 0) :
+    (level nodeH l)[idx / 2]? = some (nodeH l[idx] l[idx + 1]) := by
+  rw [level_pair l (idx / 2) (by omega)]
   congr 2 <;> congr 1 <;> omega
 
-/-- `up` of the last index when it is even: carried up. -/
-theorem up_last (l : List β) (idx : Nat) (h : idx < l.length) (h' : ¬ idx + 1 < l.length)
-    (he : idx % 2 = 0) : (up nodeH l)[idx / 2]? = l[idx]? := by
-  rw [up_carry l (idx / 2) (by omega)]
+/-- `level` of the last index when it is even: carried up. -/
+theorem level_last (l : List β) (idx : Nat) (h : idx < l.length) (h' : ¬ idx + 1 < l.length)
+    (he : idx % 2 = 0) : (level nodeH l)[idx / 2]? = l[idx]? := by
+  rw [level_carry l (idx / 2) (by omega)]
   congr 1; omega
-
-theorem length_upN (j : Nat) : ∀ (l : List β), l.length ≤ 2 ^ j → (upN nodeH j l).length ≤ 1 := by
-  induction j with
-  | zero => intro l h; simpa [upN] using h
-  | succ j ih =>
-    intro l h
-    apply ih
-    rw [length_up, Nat.pow_succ] at *
-    omega
 
 /-- `t` levels of `xs ++ ys` with `|xs| = 2^i`, `t ≤ i`, stay split. -/
 theorem upN_append (t : Nat) : ∀ (i : Nat) (xs ys : List β), xs.length = 2 ^ i → t ≤ i →
@@ -147,18 +127,18 @@ theorem upN_append (t : Nat) : ∀ (i : Nat) (xs ys : List β), xs.length = 2 ^ 
   | succ t ih =>
     intro i xs ys hx ht
     obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
-    show upN nodeH t (up nodeH (xs ++ ys)) = upN nodeH t (up nodeH xs) ++ upN nodeH t (up nodeH ys)
-    rw [up_append xs ys (by rw [hx, Nat.pow_succ]; omega)]
+    show upN nodeH t (level nodeH (xs ++ ys)) = upN nodeH t (level nodeH xs) ++ upN nodeH t (level nodeH ys)
+    rw [level_append xs ys (by rw [hx, Nat.pow_succ]; omega)]
     apply ih i'
-    · rw [length_up, hx, Nat.pow_succ]; omega
+    · rw [length_level, hx, Nat.pow_succ]; omega
     · omega
 
 theorem lt_of_two_pow_lt {a b : Nat} (h : 2 ^ a < 2 ^ b) : a < b :=
   Nat.lt_of_not_le fun hba => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by decide) hba))
 
 theorem mth_split (l : List β) (emptyH : β) (h : 1 < l.length) :
-    mth nodeH emptyH l = nodeH (mth nodeH emptyH (l.take (splitPoint l.length)))
-      (mth nodeH emptyH (l.drop (splitPoint l.length))) := by
+    mth nodeH emptyH l = nodeH (mth nodeH emptyH (l.take (Cslib.Crypto.MerkleTree.splitPoint l.length)))
+      (mth nodeH emptyH (l.drop (Cslib.Crypto.MerkleTree.splitPoint l.length))) := by
   rw [mth, dite_eq_left h]
 
 theorem mth_single (a emptyH : β) : mth nodeH emptyH [a] = a := by
@@ -177,16 +157,16 @@ theorem upN_eq_mth (emptyH : β) : ∀ (n : Nat) (j : Nat) (l : List β), l.leng
       match l, hl with
       | [a], _ => rw [upN_short j [a] (by simp), mth_single]
     · have h2 : 1 < l.length := by omega
-      have hk := splitPoint_lt l.length h2
-      have hk2 := le_two_mul_splitPoint l.length h2
+      have hk := Cslib.Crypto.MerkleTree.splitPoint_lt l.length h2
+      have hk2 := Cslib.Crypto.MerkleTree.le_two_mul_splitPoint l.length h2
       let i := Nat.log2 (l.length - 1)
-      have hki : splitPoint l.length = 2 ^ i := rfl
+      have hki : Cslib.Crypto.MerkleTree.splitPoint l.length = 2 ^ i := rfl
       -- i < j
       have hij : i < j := by
         have : 2 ^ i < 2 ^ j := by omega
         exact lt_of_two_pow_lt this
-      let xs := l.take (splitPoint l.length)
-      let ys := l.drop (splitPoint l.length)
+      let xs := l.take (Cslib.Crypto.MerkleTree.splitPoint l.length)
+      let ys := l.drop (Cslib.Crypto.MerkleTree.splitPoint l.length)
       have hxs : xs.length = 2 ^ i := by
         simp only [xs, List.length_take]; omega
       have hys1 : 1 ≤ ys.length := by simp only [ys, List.length_drop]; omega
@@ -220,7 +200,7 @@ theorem levelPath_add (a : Nat) : ∀ (b idx : Nat) (l : List β),
         | succ b => simp [levelPath, hl]
       simp [levelPath, hl, hb]
     · simp only [levelPath, hl, ite_false, List.append_assoc]
-      rw [ih b (idx / 2) (up nodeH l)]
+      rw [ih b (idx / 2) (level nodeH l)]
       rw [Nat.div_div_eq_div_mul, ← Nat.pow_succ']
       rfl
 
@@ -249,9 +229,9 @@ theorem levelPath_left (t : Nat) : ∀ (i idx : Nat) (xs ys : List β), xs.lengt
         have hlt' : idx + 1 < (xs ++ ys).length := by simp; omega
         simp only [ho, hlt, hlt', ite_true, ite_false]
         rw [List.getElem?_append_left hlt]
-    · rw [up_append xs ys (by rw [hx, Nat.pow_succ]; omega)]
+    · rw [level_append xs ys (by rw [hx, Nat.pow_succ]; omega)]
       apply ih i'
-      · rw [length_up, hx, Nat.pow_succ]; omega
+      · rw [length_level, hx, Nat.pow_succ]; omega
       · omega
       · rw [Nat.pow_succ] at hidx; omega
 
@@ -267,22 +247,22 @@ theorem levelPath_right (t : Nat) : ∀ (i idx : Nat) (xs ys : List β), xs.leng
     have hp := Nat.two_pow_pos i'
     have hx2 : 2 ≤ xs.length := by rw [hx, Nat.pow_succ]; omega
     have h1 : ¬ (xs ++ ys).length ≤ 1 := by simp; omega
-    have hrec : levelPath nodeH t ((2 ^ (i' + 1) + idx) / 2) (up nodeH (xs ++ ys)) =
-        levelPath nodeH t (idx / 2) (up nodeH ys) := by
-      rw [up_append xs ys (by rw [hx, Nat.pow_succ]; omega)]
+    have hrec : levelPath nodeH t ((2 ^ (i' + 1) + idx) / 2) (level nodeH (xs ++ ys)) =
+        levelPath nodeH t (idx / 2) (level nodeH ys) := by
+      rw [level_append xs ys (by rw [hx, Nat.pow_succ]; omega)]
       rw [show (2 ^ (i' + 1) + idx) / 2 = 2 ^ i' + idx / 2 by rw [Nat.pow_succ]; omega]
       apply ih i'
-      · rw [length_up, hx, Nat.pow_succ]; omega
+      · rw [length_level, hx, Nat.pow_succ]; omega
       · omega
-      · rw [length_up]; omega
-      · rw [length_up]; rw [Nat.pow_succ] at hys; omega
+      · rw [length_level]; omega
+      · rw [length_level]; rw [Nat.pow_succ] at hys; omega
     by_cases hy : ys.length ≤ 1
     · -- ys is one leaf: idx = 0 and no sibling is added on the way up
       have hi0 : idx = 0 := by omega
       subst hi0
       rw [levelPath_short _ _ _ hy]
       simp only [levelPath, h1, ite_false]
-      rw [hrec, up_short ys hy, levelPath_short _ _ _ hy]
+      rw [hrec, level_short ys hy, levelPath_short _ _ _ hy]
       have hpar : ¬ ((2 ^ (i' + 1) + 0) % 2 = 1) := by rw [Nat.pow_succ]; omega
       have hlen : ¬ (2 ^ (i' + 1) + 0 + 1 < (xs ++ ys).length) := by
         simp only [List.length_append]; omega
@@ -309,12 +289,12 @@ theorem levelPath_right (t : Nat) : ∀ (i idx : Nat) (xs ys : List β), xs.leng
 
 theorem levelPath_two_zero (g : Nat) (a b : β) : levelPath nodeH (g + 1) 0 [a, b] = [b] := by
   simp only [levelPath, List.length_cons, List.length_nil, sib]
-  rw [levelPath_short _ _ _ (by simp [up])]
+  rw [levelPath_short _ _ _ (by simp [level])]
   simp
 
 theorem levelPath_two_one (g : Nat) (a b : β) : levelPath nodeH (g + 1) 1 [a, b] = [a] := by
   simp only [levelPath, List.length_cons, List.length_nil, sib]
-  rw [levelPath_short _ _ _ (by simp [up])]
+  rw [levelPath_short _ _ _ (by simp [level])]
   simp
 
 /-- The siblings met going up are PATH(m, D_n) (§2.1.3.1). -/
@@ -328,15 +308,15 @@ theorem levelPath_eq_path (emptyH : β) : ∀ (n : Nat) (f idx : Nat) (l : List 
     · rw [levelPath_short _ _ _ (by omega)]
       rw [path, dite_eq_right (by omega)]
     · have h2 : 1 < l.length := by omega
-      have hk := splitPoint_lt l.length h2
-      have hk2 := le_two_mul_splitPoint l.length h2
+      have hk := Cslib.Crypto.MerkleTree.splitPoint_lt l.length h2
+      have hk2 := Cslib.Crypto.MerkleTree.le_two_mul_splitPoint l.length h2
       let i := Nat.log2 (l.length - 1)
-      have hki : splitPoint l.length = 2 ^ i := rfl
+      have hki : Cslib.Crypto.MerkleTree.splitPoint l.length = 2 ^ i := rfl
       have hif : i < f := by
         have : 2 ^ i < 2 ^ f := by omega
         exact lt_of_two_pow_lt this
-      let xs := l.take (splitPoint l.length)
-      let ys := l.drop (splitPoint l.length)
+      let xs := l.take (Cslib.Crypto.MerkleTree.splitPoint l.length)
+      let ys := l.drop (Cslib.Crypto.MerkleTree.splitPoint l.length)
       have hxs : xs.length = 2 ^ i := by simp only [xs, List.length_take]; omega
       have hys1 : 1 ≤ ys.length := by simp only [ys, List.length_drop]; omega
       have hys2 : ys.length ≤ 2 ^ i := by simp only [ys, List.length_drop]; omega
@@ -351,7 +331,7 @@ theorem levelPath_eq_path (emptyH : β) : ∀ (n : Nat) (f idx : Nat) (l : List 
       rw [hfs, levelPath_add, uxy]
       obtain ⟨g, hg⟩ : ∃ g, f - i = g + 1 := ⟨f - i - 1, by omega⟩
       rw [hg]
-      by_cases hm : idx < splitPoint l.length
+      by_cases hm : idx < Cslib.Crypto.MerkleTree.splitPoint l.length
       · rw [ite_eq_left hm]
         have hd : idx / 2 ^ i = 0 := Nat.div_eq_of_lt (by omega)
         rw [hd, levelPath_two_zero]
@@ -365,10 +345,10 @@ theorem levelPath_eq_path (emptyH : β) : ∀ (n : Nat) (f idx : Nat) (l : List 
           apply Nat.div_eq_of_lt_le <;> omega
         rw [hd, levelPath_two_one]
         congr 1
-        have e : levelPath nodeH i idx l = levelPath nodeH i (idx - splitPoint l.length) ys := by
-          have e0 : idx = 2 ^ i + (idx - splitPoint l.length) := by omega
+        have e : levelPath nodeH i idx l = levelPath nodeH i (idx - Cslib.Crypto.MerkleTree.splitPoint l.length) ys := by
+          have e0 : idx = 2 ^ i + (idx - Cslib.Crypto.MerkleTree.splitPoint l.length) := by omega
           conv => lhs; rw [hl', e0]
-          exact levelPath_right i i (idx - splitPoint l.length) xs ys hxs (Nat.le_refl _)
+          exact levelPath_right i i (idx - Cslib.Crypto.MerkleTree.splitPoint l.length) xs ys hxs (Nat.le_refl _)
             (by simp only [ys, List.length_drop]; omega) hys2
         rw [e]
         exact ih ys.length (by omega) i _ ys rfl (by simp only [ys, List.length_drop]; omega) hys2

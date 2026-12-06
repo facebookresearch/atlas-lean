@@ -298,12 +298,12 @@ def Authority.render (a : Authority) : Bytes :=
 /-- §3.2.1 `userinfo = *( unreserved / pct-encoded / sub-delims / ":" )`. -/
 def isUserinfoByte (c : UInt8) : Bool := isUnreserved c || isSubDelim c || c == 58 || c == 37
 /-- A valid §3.2.1 userinfo: userinfo bytes whose triplets are well formed. -/
-def validUserinfo (u : Bytes) : Bool := u.all isUserinfoByte && (Pct.decode u).isSome
+def validUserinfo (u : Bytes) : Bool := u.all isUserinfoByte && (Cslib.Encoding.PercentEncoding.decode u).isSome
 
 /-- §3.2.2 `reg-name = *( unreserved / pct-encoded / sub-delims )`. -/
 def isRegNameByte (c : UInt8) : Bool := isUnreserved c || isSubDelim c || c == 37
 /-- A valid §3.2.2 `reg-name`: reg-name bytes whose triplets are well formed. -/
-def validRegName (h : Bytes) : Bool := h.all isRegNameByte && (Pct.decode h).isSome
+def validRegName (h : Bytes) : Bool := h.all isRegNameByte && (Cslib.Encoding.PercentEncoding.decode h).isSome
 
 /-- §3.2.2 `dec-octet`: 0-255 without leading zeros. -/
 def isDecOctet : Bytes → Bool
@@ -473,13 +473,13 @@ def isPathByte (c : UInt8) : Bool := isPcharLit c || c == 47 || c == 37
 /-- A valid §3.3 `path-abempty`: empty or starting with `/`, of path bytes whose triplets
 are well formed. -/
 def validPathAbempty (p : Bytes) : Bool :=
-  (p.isEmpty || p.head? == some 47) && p.all isPathByte && (Pct.decode p).isSome
+  (p.isEmpty || p.head? == some 47) && p.all isPathByte && (Cslib.Encoding.PercentEncoding.decode p).isSome
 
 /-- §3.4 `query = *( pchar / "/" / "?" )`; §3.5 gives `fragment` the same
 grammar. -/
 def isQueryByte (c : UInt8) : Bool := isPcharLit c || c == 47 || c == 63 || c == 37
 /-- A valid §3.4 query, or §3.5 fragment: query bytes whose triplets are well formed. -/
-def validQuery (q : Bytes) : Bool := q.all isQueryByte && (Pct.decode q).isSome
+def validQuery (q : Bytes) : Bool := q.all isQueryByte && (Cslib.Encoding.PercentEncoding.decode q).isSome
 
 /-- Every component of the URI is valid. -/
 def HierUri.valid (u : HierUri) : Bool :=
@@ -495,12 +495,12 @@ the grammar itself on that decomposition. -/
 /-- §3.3 `path-absolute = "/" [ segment-nz *( "/" segment ) ]`: begins with `/`
 but not with `//`. -/
 def validPathAbsolute (p : Bytes) : Bool :=
-  p.head? == some 47 && (p.drop 1).head? != some 47 && p.all isPathByte && (Pct.decode p).isSome
+  p.head? == some 47 && (p.drop 1).head? != some 47 && p.all isPathByte && (Cslib.Encoding.PercentEncoding.decode p).isSome
 
 /-- §3.3 `path-rootless = segment-nz *( "/" segment )`: nonempty, not beginning
 with `/`. -/
 def validPathRootless (p : Bytes) : Bool :=
-  !p.isEmpty && p.head? != some 47 && p.all isPathByte && (Pct.decode p).isSome
+  !p.isEmpty && p.head? != some 47 && p.all isPathByte && (Cslib.Encoding.PercentEncoding.decode p).isSome
 
 /-- §3.3 `path-noscheme = segment-nz-nc *( "/" segment )`: a rootless path whose
 first segment holds no `:`. -/

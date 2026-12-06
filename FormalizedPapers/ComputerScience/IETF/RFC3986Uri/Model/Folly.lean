@@ -183,7 +183,7 @@ returns `false`; the partial output that overload leaves is not modeled. -/
 def tryUriUnescape (mode : EscapeMode) : Bytes → Option Bytes
   | [] => some []
   | 37 :: h1 :: h2 :: rest =>
-    match Pct.hexVal h1, Pct.hexVal h2 with
+    match Cslib.Encoding.PercentEncoding.hexVal h1, Cslib.Encoding.PercentEncoding.hexVal h2 with
     | some x, some y => (fun r => (x * 16 + y) :: r) <$> tryUriUnescape mode rest
     | _, _ => none
   | 37 :: _ => none

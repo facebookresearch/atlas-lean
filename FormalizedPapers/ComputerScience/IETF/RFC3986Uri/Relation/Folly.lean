@@ -202,10 +202,10 @@ theorem escapeClass_le_two (m : EscapeMode) (c : UInt8) (h : escapeClass c ≤ m
 theorem escapeClass_pct (c : UInt8) (h : escapeClass c ≤ 2) : c ≠ 37 ∧ c ≠ 43 := by
   revert c h; apply forall_uint8; decide +kernel
 
-theorem hexVal_hexDigit_hi (b : UInt8) : Pct.hexVal (hexDigit (b >>> 4)) = some (b >>> 4) := by
+theorem hexVal_hexDigit_hi (b : UInt8) : Cslib.Encoding.PercentEncoding.hexVal (hexDigit (b >>> 4)) = some (b >>> 4) := by
   revert b; apply forall_uint8; decide +kernel
 
-theorem hexVal_hexDigit_lo (b : UInt8) : Pct.hexVal (hexDigit (b &&& 15)) = some (b &&& 15) := by
+theorem hexVal_hexDigit_lo (b : UInt8) : Cslib.Encoding.PercentEncoding.hexVal (hexDigit (b &&& 15)) = some (b &&& 15) := by
   revert b; apply forall_uint8; decide +kernel
 
 theorem tryUriUnescape_cons_of_ne (m : EscapeMode) {c : UInt8} (h1 : c ≠ 37) (h2 : c ≠ 43)

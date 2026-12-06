@@ -27,23 +27,23 @@ octet allowed. -/
 def validUtf8 (s : Bytes) : Bool := Robots.validUtf8With (fun _ => true) s
 
 /-- RFC 3987 §3.1 step 2: percent-encode every octet `≥ 0x80`, uppercase. -/
-def iriToUri (s : Bytes) : Bytes := Pct.encode (fun b => b < 0x80) s
+def iriToUri (s : Bytes) : Bytes := Cslib.Encoding.PercentEncoding.encode (fun b => b < 0x80) s
 
 theorem encode_congr (k1 k2 : UInt8 → Bool) (s : Bytes) (h : ∀ b ∈ s, k1 b = k2 b) :
-    Pct.encode k1 s = Pct.encode k2 s := by
+    Cslib.Encoding.PercentEncoding.encode k1 s = Cslib.Encoding.PercentEncoding.encode k2 s := by
   induction s with
   | nil => rfl
   | cons b rest ih =>
-    simp only [Pct.encode, h b (by simp)]
+    simp only [Cslib.Encoding.PercentEncoding.encode, h b (by simp)]
     rw [ih (fun x hx => h x (by simp [hx]))]
 
-theorem isUpperHex_lt (b : UInt8) : Pct.isUpperHex b = true → b < 0x80 := by
+theorem isUpperHex_lt (b : UInt8) : Cslib.Encoding.PercentEncoding.isUpperHex b = true → b < 0x80 := by
   revert b; apply forall_uint8; decide +kernel
 
 /-- The mapping yields US-ASCII only, as a URI must. -/
 theorem iriToUri_ascii (s : Bytes) : ∀ b ∈ iriToUri s, b < 0x80 := by
   intro b hb
-  rcases Pct.encode_safe _ s b hb with h | h | h
+  rcases Cslib.Encoding.PercentEncoding.encode_safe _ s b hb with h | h | h
   · simpa using h
   · subst h; decide
   · exact isUpperHex_lt b h
@@ -53,17 +53,17 @@ theorem iriToUri_of_ascii (s : Bytes) (h : ∀ b ∈ s, b < 0x80) : iriToUri s =
   induction s with
   | nil => rfl
   | cons b rest ih =>
-    simp only [iriToUri, Pct.encode] at ih ⊢
+    simp only [iriToUri, Cslib.Encoding.PercentEncoding.encode] at ih ⊢
     rw [ite_eq_left (by simpa using h b (by simp)), ih (fun x hx => h x (by simp [hx]))]
 
 /-- Strict percent-decoding inverts the mapping on IRIs without a literal `%`. -/
-theorem decode_iriToUri (s : Bytes) (h : 37 ∉ s) : Pct.decode (iriToUri s) = some s := by
-  have : iriToUri s = Pct.encode (fun b => b < 0x80 && b != 37) s := by
+theorem decode_iriToUri (s : Bytes) (h : 37 ∉ s) : Cslib.Encoding.PercentEncoding.decode (iriToUri s) = some s := by
+  have : iriToUri s = Cslib.Encoding.PercentEncoding.encode (fun b => b < 0x80 && b != 37) s := by
     apply encode_congr
     intro b hb
     have : b ≠ 37 := fun e => h (e ▸ hb)
     simp [this]
-  rw [this, Pct.decode_encode _ (by decide)]
+  rw [this, Cslib.Encoding.PercentEncoding.decode_encode _ (by decide)]
 
 /-! ## IRI references (RFC 3987 §2.2) -/
 

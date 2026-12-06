@@ -177,7 +177,7 @@ theorem decodeNewTokenFrame_agrees_or (c : List UInt8) :
     simp only [hn]
     by_cases hshort : c1.length < n
     · left
-      have : EdenNfs.split? n c1 = none := split?_none_iff.2 hshort
+      have : EdenNfs.split? n c1 = none := EdenNfs.split?_none.2 hshort
       simp only [hshort, ite_true, this]; agree_leaf
     · have ht : EdenNfs.split? n c1 = some (c1.take n, c1.drop n) := split?_eq_some_iff.2 ⟨by omega_nc, rfl, rfl⟩
       simp only [hshort, ite_false, ht]
@@ -209,7 +209,7 @@ theorem decodeCryptoFrame_agrees_or (c : List UInt8) :
       simp only [hn]
       by_cases hshort : c2.length < n
       · left
-        have : EdenNfs.split? n c2 = none := split?_none_iff.2 hshort
+        have : EdenNfs.split? n c2 = none := EdenNfs.split?_none.2 hshort
         simp only [hshort, ite_true, this]; agree_leaf
       · have ht : EdenNfs.split? n c2 = some (c2.take n, c2.drop n) := split?_eq_some_iff.2 ⟨by omega_nc, rfl, rfl⟩
         have hlen : (c2.take n).length = n := List.length_take_of_le (by omega_nc)
@@ -288,7 +288,7 @@ theorem decodeStreamFrame_agrees_or (t : Fin 8) (c : List UInt8) :
           simp only [Option.map_some, hn]
           by_cases hshort : c3.length < n
           · left
-            have : EdenNfs.split? n c3 = none := split?_none_iff.2 hshort
+            have : EdenNfs.split? n c3 = none := EdenNfs.split?_none.2 hshort
             simp only [hshort, ite_true, this]; agree_leaf
           · have ht : EdenNfs.split? n c3 = some (c3.take n, c3.drop n) := split?_eq_some_iff.2 ⟨by omega_nc, rfl, rfl⟩
             have hlen : (c3.take n).length = n := List.length_take_of_le (by omega_nc)

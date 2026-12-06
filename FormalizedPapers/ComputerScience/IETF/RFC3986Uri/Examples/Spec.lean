@@ -71,9 +71,9 @@ example : validHost (ascii "a@b") = false ∧ validHost (ascii "a%2") = false �
 -- §2.1, §6.2.2.1, §6.2.2.2 percent-encoding normalization
 example : Pct.normalize (ascii "%7euser") = ascii "~user" := by decide +kernel
 example : Pct.normalize (ascii "a%3ab") = ascii "a%3Ab" := by decide +kernel
-example : Pct.encode (fun b => isUnreserved b) (ascii "a b/c") = ascii "a%20b%2Fc" := by decide +kernel
-example : Pct.decode (ascii "%E2%82%AC") = some [0xE2, 0x82, 0xAC] := by decide +kernel
-example : Pct.decode (ascii "%G1") = none ∧ Pct.decode (ascii "%4") = none := by decide +kernel
+example : Cslib.Encoding.PercentEncoding.encode (fun b => isUnreserved b) (ascii "a b/c") = ascii "a%20b%2Fc" := by decide +kernel
+example : Cslib.Encoding.PercentEncoding.decode (ascii "%E2%82%AC") = some [0xE2, 0x82, 0xAC] := by decide +kernel
+example : Cslib.Encoding.PercentEncoding.decode (ascii "%G1") = none ∧ Cslib.Encoding.PercentEncoding.decode (ascii "%4") = none := by decide +kernel
 
 -- §6.2.2: the three normalizations make these equivalent
 example : lowerAscii (ascii "eXAMPLE") = ascii "example" ∧

@@ -38,7 +38,7 @@ theorem readVarint_rest_lt {s rest : Bytes} {n : Nat} (h : readVarint s = some (
     rw [encodeVarint, length_bigEndian]; exact Nat.pow_pos (by decide)
   simp only [List.length_append]; omega
 
-/-- The minimal encoding of a length (RFC 9000 §16, Table 4). -/
+/-- The minimal encoding of a length below 2^62 (RFC 9000 §16, Table 4). -/
 def encodeLength (n : Nat) : Bytes := encodeVarint (minimalTwoMsb n) n
 
 /-- Non-final chunks, each its length then its bytes. -/
@@ -112,7 +112,8 @@ theorem parseGo_encodeStream {cs : List Bytes} (h : ChunksOk cs) (fin : Bytes) {
       List.drop_left' rfl, ih hcs (by simp at hf; omega)]
     simp
 
-/-- The encoding a sender writes reads back as its chunks. -/
+/-- The encoding a sender writes reads back as its chunks, for non-final chunks that are
+nonempty and shorter than 2^62 octets (`ChunksOk`). -/
 theorem parse_encodeStream {cs : List Bytes} (h : ChunksOk cs) (fin : Bytes) :
     parse (encodeStream cs fin) = some (cs, fin) := by
   have hlen : cs.length < (encodeStream cs fin).length + 1 := by
