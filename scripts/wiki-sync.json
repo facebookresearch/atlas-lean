@@ -95169,6 +95169,7 @@
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.avTieProfile": "684c4edd2c30d4ab",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.checkJR": "bf51a5a71ee58f86",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.checkJR_eq_true_iff": "87153869473c6e9f",
+"MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.cohesiveGroup": "89b708f487ca649f",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.exists_isAVCommittee_two_providesJR": "20135a26e38b1ebb",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.exists_isApprovalCommitteeWinner": "752c68239ae8d47d",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.exists_isGreedyAVRun": "564d89e19900438f",

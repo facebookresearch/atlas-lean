@@ -24870,6 +24870,7 @@
   "WantedExt/Dynamics/UnipotentFlowsWanted": {"to": "Dynamics/homogeneous-dynamics", "title": "Unipotent flows"},
   "WantedExt/Dynamics/WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted": {"to": "Dynamics/complex-dynamics", "title": "Holomorphic dynamics on projective space"},
   "WantedExt/GameTheory/ChocolateBarNSPropertyWanted": {"to": "GameTheory/combinatorial-games", "title": "Chocolate bar games"},
+  "WantedExt/GameTheory/CohesiveGroupWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "WantedExt/GameTheory/EuclidGameCalkinWilfWanted": {"to": "GameTheory/combinatorial-games", "title": "Game of Euclid"},
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
   "WantedExt/GameTheory/MarginalVectorsCoreConvexWanted": {"to": "GameTheory/cooperative-games", "title": "Shapley value"},

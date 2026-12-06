@@ -8,7 +8,9 @@ $$
 
 A $1$-cohesive group is a group of at least $n/k$ voters sharing an approved candidate, which is the hypothesis of justified representation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Approval-based committee elections](../../computational-social-choice/approval-based-committee-elections.md)
 
