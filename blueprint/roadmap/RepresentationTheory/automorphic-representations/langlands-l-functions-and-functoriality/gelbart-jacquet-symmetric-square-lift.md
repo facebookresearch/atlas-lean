@@ -8,7 +8,7 @@ Recall that $\pi$ is **dihedral** (monomial) if there exists a nontrivial quadra
 
 **Theorem (Gelbart–Jacquet symmetric-square lift).** There exists a unique automorphic representation $\Pi = \mathrm{Sym}^2(\pi) = \bigotimes'_v \Pi_v$ of $\mathrm{GL}_3(\mathbb{A}_K)$ (or $\mathrm{Ad}(\pi) = \mathrm{Sym}^2(\pi) \otimes \omega_\pi^{-1}$, which is self-dual) such that:
 
-1. **Local–global matching.** At every place $v$ of $K$, $\Pi_v$ is the local symmetric-square lift of $\pi_v$ (compatibly with local Langlands parameters); in particular, at every unramified finite place $v$ with Satake parameter $A_{\pi_v} = \mathrm{diag}(\alpha_v, \beta_v)$, $\Pi_v$ is unramified with Satake parameter
+1. **Local–global matching.** At every place $v$ of $K$, $\Pi_v$ is the local symmetric-square lift of $\pi_v$; in particular, at every unramified finite place $v$ with Satake parameter $A_{\pi_v} = \mathrm{diag}(\alpha_v, \beta_v)$, $\Pi_v$ is unramified with Satake parameter
 
     $$A_{\Pi_v} = \mathrm{diag}(\alpha_v^2,\; \alpha_v\beta_v,\; \beta_v^2) \in \mathrm{GL}_3(\mathbb{C}),$$
 
@@ -16,6 +16,8 @@ Recall that $\pi$ is **dihedral** (monomial) if there exists a nontrivial quadra
 2. **Cuspidality criterion.** $\mathrm{Sym}^2(\pi)$ is a **cuspidal** automorphic representation of $\mathrm{GL}_3(\mathbb{A}_K)$ if and only if $\pi$ is **not dihedral**. If $\pi \cong \pi \otimes \eta$ for a nontrivial quadratic character $\eta$, then $\mathrm{Ad}(\pi)$ is an isobaric sum containing $\eta$ as a one-dimensional constituent.
 
 ## Expansion
+
+That the local lift at every place is compatible with local Langlands parameters is not settled by a source checked at review, so it is kept out of the statement.
 
 Break into: (1) local symmetric-square lifting at every archimedean and non-archimedean place $v$ and matching of local $L$- and $\varepsilon$-factors with Shimura / Rankin–Selberg twists; (2) analytic continuation, boundedness in vertical strips, and functional equation of the twisted symmetric-square $L$-functions $L(s, \pi, \mathrm{Sym}^2 \otimes \chi)$ via factoring $L(s, \pi \times \tilde{\pi} \otimes \chi)$ into $L(s, \chi)$ and $L(s, \mathrm{Ad}(\pi) \otimes \chi)$; (3) pole analysis characterizing dihedral $\pi$ by a pole of $L(s, \mathrm{Ad}(\pi) \otimes \eta)$ at $s = 1$; and (4) application of the $\mathrm{GL}_3$ Jacquet–Piatetski-Shapiro–Shalika converse theorem.
 

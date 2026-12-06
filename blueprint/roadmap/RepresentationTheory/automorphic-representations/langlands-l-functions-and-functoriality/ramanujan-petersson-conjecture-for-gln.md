@@ -2,19 +2,21 @@
 
 The generalized Ramanujan–Petersson conjecture asserts that every local component $\pi_v$ of a unitary cuspidal automorphic representation $\pi$ of $\mathrm{GL}_n(\mathbb{A}_K)$ is tempered, so that at every unramified finite place $v$ all Satake parameters satisfy $\lvert \alpha_{v,i} \rvert = 1$.
 
-Let $K$ be a global field (a number field or a global function field) and let $\pi = \bigotimes'_v \pi_v$ be a **unitary cuspidal automorphic representation** of $\mathrm{GL}_n(\mathbb{A}_K)$ ($n \ge 1$).
+Let $K$ be a number field and let $\pi = \bigotimes'_v \pi_v$ be a **unitary cuspidal automorphic representation** of $\mathrm{GL}_n(\mathbb{A}_K)$ ($n \ge 1$).
 
-**Conjecture (Generalized Ramanujan–Petersson conjecture for $\mathrm{GL}_n$).** For every place $v$ of $K$ (archimedean and non-archimedean), the local component $\pi_v$ is **tempered** (equivalently, its matrix coefficients lie in $L^{2 + \varepsilon}(Z(K_v) \backslash \mathrm{GL}_n(K_v))$ for every $\varepsilon > 0$). In particular:
+**Conjecture (Generalized Ramanujan–Petersson conjecture for $\mathrm{GL}_n$).** For every place $v$ of $K$ (archimedean and non-archimedean), the local component $\pi_v$ is **tempered** (equivalently, its $K_v$-finite matrix coefficients lie in $L^{2 + \varepsilon}(Z(K_v) \backslash \mathrm{GL}_n(K_v))$ for every $\varepsilon > 0$). In particular:
 
 1. At every finite place $v$ where $\pi_v$ is unramified with Satake parameter $A_{\pi_v} = \mathrm{diag}(\alpha_{v,1}, \dots, \alpha_{v,n})$ in $\mathrm{GL}_n(\mathbb{C})$,
 
     $$\lvert \alpha_{v,i} \rvert = 1 \qquad \text{for all } 1 \le i \le n.$$
 
-2. For a classical holomorphic Hecke cusp newform $f \in S_k(\Gamma_0(N), \chi)$ of weight $k \ge 1$, this predicts $\lvert a_p \rvert \le 2 p^{(k-1)/2}$ for every prime $p \nmid N$ (proved by Deligne for $k \ge 2$ via the Weil conjectures and by Deligne–Serre for $k = 1$).
+2. For a classical holomorphic Hecke cusp newform $f \in S_k(\Gamma_0(N), \chi)$ of even weight $k$, this predicts $\lvert a_p \rvert \le 2 p^{(k-1)/2}$ for every prime $p \nmid N$.
 
 Scope and warning for general reductive groups: the naive statement that every cuspidal automorphic representation is locally tempered is **false** for general reductive groups $G \ne \mathrm{GL}_n$ (Howe–Piatetski-Shapiro constructed non-tempered cuspidal representations of $\mathrm{Sp}_4$, accounted for by non-generic Arthur parameters). For $\mathrm{GL}_n$ every cuspidal representation is generic, and the conjecture is proved in full over global function fields (Drinfeld for $n = 2$, L. Lafforgue for all $n \ge 1$) and for regular algebraic conjugate self-dual cuspidal representations of $\mathrm{GL}_n$ over CM fields (Caraiani, Shin, Clozel). Over number fields, unconditional bounds for general $\pi$ follow from Jacquet–Shalika ($\lvert \alpha_{v,i} \rvert < q_v^{1/2}$), Luo–Rudnick–Sarnak ($q_v^{1/2 - 1/(n^2 + 1)}$), and Kim–Sarnak ($q_v^{7/64}$ for $n = 2$ over $\mathbb{Q}$, extended to all number fields by Blomer–Brumley).
 
 ## Expansion
+
+The following are stated in Deligne (1974), Deligne–Serre (1974) and Lafforgue (2002) but are not settled by a source checked at review, so they are kept out of the statement: the same conjecture over global function fields, where it is a theorem; and the bound of item 2 for every weight $k \ge 1$, proved by Deligne for $k \ge 2$ and by Deligne–Serre for $k = 1$.
 
 Break into: (1) local temperedness characterization for unramified representations of $\mathrm{GL}_n(K_v)$ ($\lvert \alpha_{v,i} \rvert = 1$) and archimedean places (Langlands parameters with bounded image); (2) equivalence with Deligne's bound $\lvert a_p \rvert \le 2 p^{(k-1)/2}$ for holomorphic cusp forms via adelization; (3) reduction of the conjecture for $\mathrm{GL}_n$ to Langlands functoriality of all symmetric powers $\mathrm{Sym}^m$ (Langlands 1970); and (4) distinction from general reductive groups via Arthur parameters and the Howe–Piatetski-Shapiro counterexample on $\mathrm{Sp}_4$.
 
