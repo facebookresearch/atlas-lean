@@ -413,14 +413,21 @@ private theorem vObj_mono {n : ℕ} {r : Fin n → ℝ → ℝ} (hr : ∀ i, Con
 
 /-! ## Statements on the virtual law -/
 
-/-- **Threshold identity.** For a continuous concave curve `r` on `[0, 1]`, a threshold `y` and a
-maximizer `q ∈ [0, 1]` of `x ↦ r(x) - y x` on `[0, 1]`,
-`r(0) + ∫_{(y,∞)} Pr[Φ ≥ x] dx = r(q) - y q` for `Φ` with law `virtualLaw r`. For `y < 0` this is
-a derived extension of the source's statement.
+/-- **Threshold identity.** For a continuous concave curve `r` on `[0, 1]`, a real threshold `y` and
+any maximizer `q ∈ [0, 1]` of `x ↦ r(x) - y x` on `[0, 1]`,
+`r(0) + ∫_{(y,∞)} Pr[Φ ≥ x] dx = r(q) - y q` for `Φ` with law `virtualLaw r`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Main Lemma 4 (Appendix A). The paper
-uses a regular distribution and a nonnegative threshold. This identity for continuous concave
-curves and real thresholds is derived using the tilted curve `r - y·id`. -/
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1. Main Lemma 4 (Appendix A) states, for a
+regular distribution `Fᵢ` and every `p ≥ 0`,
+`rᵢ(0) + ∫_p^∞ (1 - Dᵢ(x)) dx = (Φᵢ⁻¹(p⁺) - p) · (1 - Dᵢ(p⁺))`, where
+`Φᵢ⁻¹(p) = max {x ∈ (0, ∞] : Φᵢ(x) ≤ p}`, `Dᵢ(p) = Fᵢ(Φᵢ⁻¹(p))` and `g(p⁺)` is the right limit of
+`g` at `p`. Its proof writes the right side as `rᵢ(t) - p t` at `t = 1 - Dᵢ(p⁺)`.
+On a nontrivial maximal interval of quantiles of slope `p`, `t` is the left end of that plateau.
+
+Derived here through the tilted curve `r - y·id`: the threshold may be negative, the curve is any
+continuous concave curve, and the right side is evaluated at any maximizer of `r(x) - y x`. Every
+point of such an interval of slope `y` is a maximizer and gives the same value, so at a plateau the
+choice of maximizer does not matter. -/
 theorem add_setIntegral_virtualLaw_real_Ici_eq_sub (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hc : ContinuousOn r (Icc 0 1)) {y q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1)
     (hmax : ∀ x ∈ Icc (0 : ℝ) 1, r x - y * x ≤ r q - y * q) :
@@ -428,11 +435,17 @@ theorem add_setIntegral_virtualLaw_real_Ici_eq_sub (hr : ConcaveOn ℝ (Icc 0 1)
   threshold_identity hr hc hq hmax
 
 /-- **Monotonicity at a threshold.** For continuous concave curves `r ≤ s` on `[0, 1]` and every
-`y`, `r(0) + ∫_{(y,∞)} Pr[Φ_r ≥ x] dx ≤ s(0) + ∫_{(y,∞)} Pr[Φ_s ≥ x] dx`.
+real `y`, `r(0) + ∫_{(y,∞)} Pr[Φ_r ≥ x] dx ≤ s(0) + ∫_{(y,∞)} Pr[Φ_s ≥ x] dx`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Main Lemma 4 gives a tail identity
-for a regular law. The comparison between two curves at every real threshold is a consequence
-of the tilted-curve identity, not a separate statement of the paper. -/
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1. Main Lemma 4 (Appendix A) states, for a
+regular distribution `Fᵢ` and every `p ≥ 0`,
+`rᵢ(0) + ∫_p^∞ (1 - Dᵢ(x)) dx = (Φᵢ⁻¹(p⁺) - p) · (1 - Dᵢ(p⁺))`, where
+`Φᵢ⁻¹(p) = max {x ∈ (0, ∞] : Φᵢ(x) ≤ p}`, `Dᵢ(p) = Fᵢ(Φᵢ⁻¹(p))` and `g(p⁺)` is the right limit of
+`g` at `p`. It compares no two curves.
+
+Derived here from the threshold identity: each side is the maximum of `x ↦ r(x) - y x`, resp.
+`x ↦ s(x) - y x`, on `[0, 1]`, and that maximum grows with the curve. The threshold may be negative.
+-/
 theorem add_setIntegral_virtualLaw_real_Ici_mono {s : ℝ → ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hc : ContinuousOn r (Icc 0 1)) (hs : ConcaveOn ℝ (Icc 0 1) s)
     (hsc : ContinuousOn s (Icc 0 1)) (hle : ∀ q ∈ Icc (0 : ℝ) 1, r q ≤ s q) (y : ℝ) :
@@ -440,12 +453,20 @@ theorem add_setIntegral_virtualLaw_real_Ici_mono {s : ℝ → ℝ} (hr : Concave
       s 0 + ∫ x in Ioi y, (virtualLaw s).real (Ici x) :=
   threshold_mono hr hc hs hsc hle y
 
-/-- **Monotonicity of a weighted tail integral.** For continuous concave curves `r ≤ s` on
-`[0, 1]` and a monotone weight `P` with values in `[0, 1]`,
+/-- **Monotonicity of a weighted tail integral.** For continuous concave curves `r ≤ s` on `[0, 1]`
+and a nondecreasing weight `P` with values in `[0, 1]`,
 `r(0) + ∫_{(0,∞)} P(x) Pr[Φ_r ≥ x] dx ≤ s(0) + ∫_{(0,∞)} P(x) Pr[Φ_s ≥ x] dx`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Main Lemma 4 and §4.3, Case I.1.
-The general monotone-weight comparison here follows by integration over weight levels. -/
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Case I.1, raises one buyer's revenue
+curve pointwise and uses that the new value distribution stochastically dominates the old one, so
+the optimal revenue cannot decrease; it states no weighted inequality. Main Lemma 4 (Appendix A)
+states, for a regular distribution `Fᵢ` and every `p ≥ 0`,
+`rᵢ(0) + ∫_p^∞ (1 - Dᵢ(x)) dx = (Φᵢ⁻¹(p⁺) - p) · (1 - Dᵢ(p⁺))`, where
+`Φᵢ⁻¹(p) = max {x ∈ (0, ∞] : Φᵢ(x) ≤ p}`, `Dᵢ(p) = Fᵢ(Φᵢ⁻¹(p))` and `g(p⁺)` is the right limit of
+`g` at `p`.
+
+Derived here: the inequality for an arbitrary nondecreasing weight with values in `[0, 1]` follows
+by integrating the threshold comparison over the levels of `P`. -/
 theorem add_integral_mul_virtualLaw_real_Ici_mono {s : ℝ → ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hc : ContinuousOn r (Icc 0 1)) (hs : ConcaveOn ℝ (Icc 0 1) s)
     (hsc : ContinuousOn s (Icc 0 1)) (hle : ∀ q ∈ Icc (0 : ℝ) 1, r q ≤ s q) {P : ℝ → ℝ}

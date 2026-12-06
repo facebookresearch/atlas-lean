@@ -24,6 +24,9 @@ Curves `r = min (2q) (1 - q)` and `s = min (2q) ((3/2)(1 - q))`, with `r ≤ s` 
 * Monotonicity of the two-buyer virtual objective when buyer `0`'s curve `r` is raised to `s`.
 * A negative threshold `y = -1` (a derived extension of the source's statement):
   `∫_{(-1,∞)} Pr[Φ_r ≥ x] dx = 1`, and the part over `(-1, 0]` is `1/3`.
+* The weighted comparison with the nonconstant nondecreasing weight `P = 0` on `(-∞, 1]` and
+  `P = 1/2` on `(1, ∞)`: the weighted integrals are `1/6` and `3/14`, the public theorem applies,
+  and with the roles of `r` and `s` exchanged the inequality fails.
 -/
 
 open MeasureTheory Set Filter
@@ -133,6 +136,57 @@ example : (∫ x in Ioi (-1 : ℝ), (virtualLaw (t 2 1)).real (Ici x)) -
   have h1 := int_r_neg
   have h2 := int_r_zero
   linarith
+
+/-! ### The weighted comparison with a nonconstant weight -/
+
+/-- The weight `0` up to `1` and `1/2` above it. -/
+private noncomputable def P (x : ℝ) : ℝ := if x ≤ 1 then 0 else 1 / 2
+
+private lemma P_mono : Monotone P := by
+  intro a b hab
+  unfold P
+  split_ifs with ha hb hb <;> norm_num
+  exact absurd (hab.trans hb) ha
+
+private lemma P_mem (x : ℝ) : P x ∈ Icc (0 : ℝ) 1 := by
+  unfold P; split_ifs <;> norm_num
+
+/-- On `(0, ∞)` the weighted integral is half the integral over `(1, ∞)`. -/
+private lemma int_P (f : ℝ → ℝ) :
+    ∫ x in Ioi (0 : ℝ), P x * f x = 1 / 2 * ∫ x in Ioi (1 : ℝ), f x := by
+  have h : ∀ x, P x * f x = (Ioi (1 : ℝ)).indicator (fun x => 1 / 2 * f x) x := by
+    intro x
+    by_cases hx : x ≤ 1
+    · simp [P, hx]
+    · simp [P, hx, indicator_of_mem (show x ∈ Ioi (1 : ℝ) from lt_of_not_ge hx)]
+  simp_rw [h]
+  rw [setIntegral_indicator measurableSet_Ioi,
+    show Ioi (0 : ℝ) ∩ Ioi 1 = Ioi 1 from Ioi_inter_Ioi.trans (by rw [max_eq_right zero_le_one]),
+    integral_const_mul]
+
+private lemma wint_r : ∫ x in Ioi (0 : ℝ), P x * (virtualLaw (t 2 1)).real (Ici x) = 1 / 6 := by
+  rw [int_P, int_r]; norm_num
+
+private lemma wint_s :
+    ∫ x in Ioi (0 : ℝ), P x * (virtualLaw (t 2 (3 / 2))).real (Ici x) = 3 / 14 := by
+  rw [int_P, int_s]; norm_num
+
+/-- The public weighted theorem with the nonconstant weight `P`, on the tents: `1/6 ≤ 3/14`. -/
+example : t 2 1 0 + ∫ x in Ioi (0 : ℝ), P x * (virtualLaw (t 2 1)).real (Ici x) ≤
+    t 2 (3 / 2) 0 + ∫ x in Ioi (0 : ℝ), P x * (virtualLaw (t 2 (3 / 2))).real (Ici x) :=
+  add_integral_mul_virtualLaw_real_Ici_mono (t_concave _ _) (t_cont _ _) (t_concave _ _)
+    (t_cont _ _) r_le_s P_mono P_mem
+
+/-- The two weighted values, `1/6` and `3/14`. -/
+example : t 2 1 0 + ∫ x in Ioi (0 : ℝ), P x * (virtualLaw (t 2 1)).real (Ici x) = 1 / 6 ∧
+    t 2 (3 / 2) 0 + ∫ x in Ioi (0 : ℝ), P x * (virtualLaw (t 2 (3 / 2))).real (Ici x) =
+      3 / 14 := by
+  rw [wint_r, wint_s]; norm_num [t]
+
+/-- Control: with the roles of `r` and `s` exchanged, the weighted inequality fails. -/
+example : ¬ (t 2 (3 / 2) 0 + ∫ x in Ioi (0 : ℝ), P x * (virtualLaw (t 2 (3 / 2))).real (Ici x) ≤
+    t 2 1 0 + ∫ x in Ioi (0 : ℝ), P x * (virtualLaw (t 2 1)).real (Ici x)) := by
+  rw [wint_r, wint_s]; norm_num [t]
 
 #print axioms add_setIntegral_virtualLaw_real_Ici_eq_sub
 #print axioms add_setIntegral_virtualLaw_real_Ici_mono
