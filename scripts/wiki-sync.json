@@ -34147,6 +34147,7 @@
 "Cslib.Crypto.PRF.prfRand_macReduction_le": "d6185b9ffb8f36f9",
 "Cslib.Crypto.PRF.prfReal": "e03b5c653487d649",
 "Cslib.Crypto.PRF.pseudorandom_coins_from_prf": "aa593cfed4849511",
+"Cslib.Crypto.PRF.puncturablePRF_iff": "8572d85feaa9f535",
 "Cslib.Crypto.PRF.punctureGame": "9c6352cf0124ba31",
 "Cslib.Crypto.PRF.punctureGame_map_uniform": "d53dc77537941618",
 "Cslib.Crypto.PRF.punctureGame_pure": "d9997fc7640a8afd",

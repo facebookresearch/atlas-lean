@@ -2,7 +2,9 @@
 
 A *puncturable PRF* is a PRF $F:\mathcal{K}\times\{0,1\}^{n}\to\{0,1\}^{m}$ with algorithms $\mathsf{Puncture}(K,x^{*})\to K\{x^{*}\}$ and $\mathsf{Eval}(K\{x^{*}\},x)$ such that (functionality preservation) $\mathsf{Eval}(K\{x^{*}\},x)=F(K,x)$ for all $x\ne x^{*}$, and (selective pseudorandomness at the punctured point) for every efficient adversary that chooses $x^{*}$ before seeing anything, $(K\{x^{*}\},F(K,x^{*}))\approx_c(K\{x^{*}\},U_m)$. Puncturing at sets $S$ is defined analogously.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Asymptotic PRF security relative to a class of distinguishers](../../../symmetric-key/pseudorandom-functions/prfsecure.md)
 
