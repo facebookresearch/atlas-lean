@@ -167210,6 +167210,7 @@
 "WantedExt.Biology.StatisticalGenetics.RischRecurrenceWanted.prod_sub_one_ge_two_mul": "1b15e7fd4b48050f",
 "WantedExt.Biology.StatisticalGenetics.RischRecurrenceWanted.recurrenceRatio": "879f91b14f1027dd",
 "WantedExt.Biology.StatisticalGenetics.RischRecurrenceWanted.recurrenceRatio_pi": "42344edf958ffccc",
+"WantedExt.Biology.StatisticalGenetics.SelectedCovarianceBlocksWanted.covariance_response_selected": "4c61449820c242ce",
 "WantedExt.Biology.StatisticalGenetics.SibTransmissionDisequilibriumWanted.affectedAlleleCount": "084d32ad93327c65",
 "WantedExt.Biology.StatisticalGenetics.SibTransmissionDisequilibriumWanted.randExp_affectedAlleleCount": "e5a03e3d4244083b",
 "WantedExt.Biology.StatisticalGenetics.SibTransmissionDisequilibriumWanted.randExp_sq_sub_mean": "96a5533e21a3659d",
