@@ -2,7 +2,7 @@
 
 For a lattice in a connected semisimple Lie group with no compact factors, every subspace of a finite-dimensional representation that the lattice preserves is preserved by the whole group.
 
-Let $G$ be a connected semisimple real Lie group with no nontrivial compact normal subgroups (no compact factors), and let $\Gamma \le G$ be a lattice.
+Let $G$ be a connected linear semisimple real Lie group (a closed subgroup of some $\mathrm{SL}_\ell(\mathbb{R})$) with no nontrivial compact normal subgroups (no compact factors), and let $\Gamma \le G$ be a lattice.
 
 **Theorem (Borel).** Let $V$ be a finite-dimensional real or complex vector space and $\rho : G \to \mathrm{GL}(V)$ a continuous homomorphism. Then every $\rho(\Gamma)$-invariant vector in $V$ is $\rho(G)$-invariant, and every $\rho(\Gamma)$-invariant subspace of $V$ is $\rho(G)$-invariant.
 
