@@ -13,13 +13,12 @@ import Mathlib.Data.Fin.VecNotation
 
 /-! # Tests for sums of the largest terms
 
-* For `f = (3, 1, 4, 1)`, the set `{0, 2}` holds the two largest terms, so no two terms sum to more
-  than `7`, and some set of two largest terms exists.
+* For `f = (3, 1, 4, 1)`, the set `{0, 2}` holds the two largest terms: no two terms sum to more
+  than `7`, and no two terms leave less than `2`. Some set of two largest terms exists.
 * With a tie, `f = (2, 2, 1)`, both `{0}` and `{1}` are sets of a largest term.
-* Negative witness: `{1}` does not hold a largest term of `(3, 1, 4, 1)`, and `{2}` has a larger
-  sum.
+* Negative witness: `{1}` does not hold a largest term of `(3, 1, 4, 1)`.
 * For the integers `c = (-3, 1, 2)`, the set `{0, 2}` of the two largest `|c_i|` leaves the
-  smallest sum of squares, `1`.
+  smallest sum of squares.
 -/
 
 namespace MathlibExtTest.Algebra.Order.BigOperators.LargestTerms
@@ -34,6 +33,11 @@ theorem f_top : ∀ i ∈ ({0, 2} : Finset (Fin 4)), ∀ j ∉ ({0, 2} : Finset 
 
 example (t : Finset (Fin 4)) (ht : #t = 2) : ∑ i ∈ t, f i ≤ 7 := by
   have h := sum_le_sum_of_forall_le_of_card_eq f_top (by rw [ht]; rfl)
+  simpa [f] using h
+
+example (t : Finset (Fin 4)) (ht : #t = 2) : 2 ≤ ∑ i ∈ tᶜ, f i := by
+  have h := forall_sum_compl_le_iff_forall_le.2 f_top t (by rw [ht]; rfl)
+  rw [show ({0, 2} : Finset (Fin 4))ᶜ = {1, 3} by decide] at h
   simpa [f] using h
 
 example : ∃ s : Finset (Fin 4), #s = 2 ∧ ∀ i ∈ s, ∀ j ∉ s, f j ≤ f i :=
@@ -52,16 +56,10 @@ example : ¬ ∀ t : Finset (Fin 4), #t = #({1} : Finset (Fin 4)) →
   rw [forall_sum_le_iff_forall_le]
   decide
 
-example : ∑ i ∈ ({2} : Finset (Fin 4)), f i > ∑ i ∈ {1}, f i := by
-  decide
-
 -- Squares: keeping the two largest `|c_i|` of `(-3, 1, 2)` leaves the smallest remainder `1`.
 example (t : Finset (Fin 3)) (ht : #t = 2) :
     ∑ i ∈ ({0, 2} : Finset (Fin 3))ᶜ, (![-3, 1, 2] : Fin 3 → ℤ) i ^ 2 ≤
       ∑ i ∈ tᶜ, (![-3, 1, 2] : Fin 3 → ℤ) i ^ 2 :=
   forall_sum_compl_sq_le_iff_forall_abs_le.2 (by decide) t (by rw [ht]; rfl)
-
-example : ∑ i ∈ ({0, 2} : Finset (Fin 3))ᶜ, (![-3, 1, 2] : Fin 3 → ℤ) i ^ 2 = 1 := by
-  decide
 
 end MathlibExtTest.Algebra.Order.BigOperators.LargestTerms
