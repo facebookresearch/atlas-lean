@@ -123,7 +123,7 @@ def IsComputableDirection (v : Plane) : Prop :=
 
 Source: E. Miranda and I. Ramos, "Two-dimensional billiards are Turing complete", Proceedings of
 the National Academy of Sciences 123 (2026), no. 37, e2614500123,
-https://doi.org/10.1073/pnas.2614500123; arXiv:2512.19156v5, §§2.1 and 2.3. -/
+https://doi.org/10.1073/pnas.2614500123; arXiv:2512.19156v5, §2.1. -/
 public theorem_wanted billiard_flow (B : Set Plane) (_hB : IsBilliardTable B) :
     Nonempty (BilliardFlow B)
 
