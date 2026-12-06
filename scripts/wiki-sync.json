@@ -33739,6 +33739,7 @@
 "Cslib.Crypto.Homomorphic.ValidAcyclicKeyChain": "add36f44d7ece70e",
 "Cslib.Crypto.Homomorphic.acyclicKeyChain": "2a8ef2b0ea51ea81",
 "Cslib.Crypto.Homomorphic.acyclicKeyChain_apply": "ab4adb0dae1a0ad0",
+"Cslib.Crypto.Homomorphic.acyclicKeyChain_spec": "f737fd041114bcc3",
 "Cslib.Crypto.Homomorphic.answer": "7d8e3323385e5023",
 "Cslib.Crypto.Homomorphic.circuitCode": "b9022ddc31046893",
 "Cslib.Crypto.Homomorphic.mem_support_acyclicKeyChain_iff": "21cf9915b6e4a363",
