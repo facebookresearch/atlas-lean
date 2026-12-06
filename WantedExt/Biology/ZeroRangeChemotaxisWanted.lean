@@ -37,8 +37,7 @@ open scoped ENNReal
 /-- The continuous torus `𝕋^d`, as a product of circles of circumference `1`. -/
 abbrev Torus (d : ℕ) := Fin d → AddCircle (1 : ℝ)
 
-/-- Normalized volume measure on the torus: the product of the circle volumes,
-each of total mass `1` by `AddCircle.measure_univ`. -/
+/-- Volume measure on the torus: the product of the circle volumes. -/
 noncomputable def torusVolume (d : ℕ) : Measure (Torus d) :=
   Measure.pi (fun _ : Fin d => (volume : Measure (AddCircle (1 : ℝ))))
 
@@ -159,8 +158,7 @@ noncomputable def secondPartial {d : ℕ} (F : (Fin d → ℝ) → ℝ) (x : Fin
   deriv (fun t : ℝ => deriv (fun s : ℝ => F (x + s • Pi.single i (1 : ℝ))) t) 0
 
 /-- Laplacian on the torus: the sum of second partials of the periodic lift,
-evaluated at the fundamental-domain representative. Applied below only to `C²`
-test functions, where the iterated derivatives are genuine. -/
+evaluated at the fundamental-domain representative. -/
 noncomputable def torusLaplacian {d : ℕ} (f : Torus d → ℝ) (u : Torus d) : ℝ :=
   ∑ i : Fin d, secondPartial (torusLift f) (torusRep u) i
 
@@ -175,8 +173,13 @@ noncomputable def macroMean {d : ℕ} (G : C(Torus d, ℝ)) (ρ : Torus d → �
 /-- **Hydrodynamic limit of a zero-range process in a slowly varying random chemical
 environment.** Cells on the discrete torus `𝕋^d_N` perform symmetric nearest-neighbour
 jumps at rate `N² g (η x) p^N_x` with `p^N_x = v (x / N) + q_x`, where `v` is the
-slowly varying mean and `q` is a stationary ergodic mean-zero field of law `m`. For
-initial laws with profile `ρ₀`, entropy bound and second-moment bound, the empirical
+slowly varying mean and `q` is a stationary ergodic mean-zero field of law `m`. Assume
+that `v` is `C¹` on the torus and nonnegative; that `0 < a < b` and `a ≤ p^N_x ≤ b` for
+every `N` and `x`, for `m`-almost every `q`; that `q` is uniformly bounded, `m`-almost
+surely; and that `g ≥ 0` with `g n = 0 ↔ n = 0`, `|g (n + 1) - g n| ≤ g*` for some `g*`,
+and `g n ≥ g₀ n` for `n ≥ 1` with some `g₀ > 0`. For initial laws `μ^N_0` with profile
+`ρ₀ ∈ L^∞` such that, for `m`-almost every `q`, for some `φ > 0` and `C`, the relative
+entropy `H(μ^N_0 | ν^{N,p}_φ) ≤ C N^d` and `E Σ_x η(x)² ≤ C N^d` for every `N`, the empirical
 mean converges in probability to `∫ G ρ_t` for `m`-almost every environment, where
 `ρ_t` is the weak solution of `∂_t ρ_t (u) = Δ Φ (u, ρ_t (u))` with `Φ` inverse to `R`:
 for every `C²` test function `H` and `t ≥ 0`,
