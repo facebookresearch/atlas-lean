@@ -26,6 +26,8 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPEighthThreeSupportedFamilyIsNotIdp
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -34,7 +36,11 @@ Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan L
 Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
 simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
 `two_supported_idp_reflexive_iff_necessary` is proved in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`.
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`,
+`idp_reflexive_floor_characterization` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization`, and
+`almostIDP_hilbertBasis` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`.
 IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
 the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
@@ -151,38 +157,6 @@ public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
     IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
       (negativeWeightVertex p))
 
-/-- **Floor criterion for IDP of reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$ be
-positive integers such that the weighted simplex
-$\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
-reflexive, and for each $j$ write $S_j = \sum_{i \ne j} q_i$. Then $\Delta_{(1,q)}$ has the
-integer decomposition property if and only if the following holds for every $j$: for every
-integer $b$ with $1 \le b < q_j$ and
-
-$$b \lfloor (1 + S_j) / q_j \rfloor - \sum_{i \ne j} \lfloor b q_i / q_j \rfloor \ge 2$$
-
-there is an integer $c$ with $1 \le c < b$ such that
-$\lfloor b q_i / q_j \rfloor - \lfloor c q_i / q_j \rfloor = \lfloor (b - c) q_i / q_j \rfloor$
-for every $i \ne j$ and
-
-$$c \lfloor (1 + S_j) / q_j \rfloor - \sum_{i \ne j} \lfloor c q_i / q_j \rfloor = 1.$$
-
-All differences are taken in the natural numbers, truncated at $0$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 4. -/
-public theorem_wanted idp_reflexive_floor_characterization {n : ℕ} (q : Fin n → ℕ)
-    (hq : ∀ i, 1 ≤ q i) (href : IsReflexive (weightedSimplex q)) :
-    HasIDP (weightedSimplex q) ↔
-      ∀ j, ∀ b : ℕ, 1 ≤ b → b < q j →
-        2 ≤ b * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
-          ∑ i ∈ Finset.univ.erase j, b * q i / q j →
-        ∃ c : ℕ, 1 ≤ c ∧ c < b ∧
-          (∀ i ∈ Finset.univ.erase j,
-            b * q i / q j - c * q i / q j = (b - c) * q i / q j) ∧
-          c * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
-            ∑ i ∈ Finset.univ.erase j, c * q i / q j = 1
-
 /-- **The $h^*$-polynomial of a weighted projective space simplex.** Let $q = (q_1, \dots, q_n)$
 be a list of positive integers, let $\Delta_{(1,q)} \subset \mathbb{R}^n$ be the weighted
 projective space simplex, and let $L(t)$ be the number of lattice points in its $t$-th dilate
@@ -262,110 +236,6 @@ public theorem_wanted stabilization_eventually_not_unimodal_coefficients_one_or_
       ∀ k : ℕ, k ≤ (hStarFormula (reflexiveStabilizationAt q m)).natDegree →
         (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 1 ∨
           (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 2
-
-/-- **Lattice points of the cone over a polytope.** For a set $P \subseteq \mathbb{R}^n$, a pair
-$(t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a lattice point of the cone over $P$
-when $w$ is a lattice point of the dilate $tP = \{t y : y \in P\}$.
-
-For a convex polytope $P$ the slice of the cone over $P$ at height $t$ is $tP$, so this describes
-the lattice points of the cone height by height, as in the definition of the integer
-decomposition property.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def IsConeLatticePoint {n : ℕ} (P : Set (Fin n → ℝ))
-    (a : ℕ × (Fin n → ℤ)) : Prop := IsLatticePoint (polytopeDilate a.1 P) a.2
-
-/-- **Hilbert basis elements of the cone over a polytope.** Let $P \subseteq \mathbb{R}^n$. A pair
-$a = (t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a Hilbert basis element of the
-cone over $P$ when $a$ is a lattice point of that cone (that is, $w$ is a lattice point of
-$tP = \{t y : y \in P\}$), $a \ne 0$, and $a$ is irreducible: whenever $a = b + c$ with $b$ and
-$c$ lattice points of the cone over $P$, we have $b = 0$ or $c = 0$.
-
-For a lattice polytope the cone is pointed, and its irreducible lattice points are exactly the
-minimal generating set, the Hilbert basis, of the monoid of lattice points of the cone.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def IsHilbertBasisElement {n : ℕ} (P : Set (Fin n → ℝ))
-    (a : ℕ × (Fin n → ℤ)) : Prop :=
-  IsConeLatticePoint P a ∧ a ≠ 0 ∧
-    ∀ b c : ℕ × (Fin n → ℤ), IsConeLatticePoint P b → IsConeLatticePoint P c →
-      a = b + c → b = 0 ∨ c = 0
-
-/-- **Hilbert basis of the cone over a polytope.** For $P \subseteq \mathbb{R}^n$, call a pair
-$(t, w) \in \mathbb{N} \times \mathbb{Z}^n$ a cone lattice point of $P$ when $w$ is a lattice point
-of the dilate $tP = \{t y : y \in P\}$. The Hilbert basis of $P$ is the set of nonzero cone
-lattice points $a$ of $P$ that are irreducible: whenever $a = b + c$ with $b$ and $c$ cone
-lattice points of $P$, one of $b$ and $c$ is zero.
-
-For a nonempty lattice polytope $P$ the cone lattice points form a positive monoid, whose
-irreducible nonzero elements are exactly its minimal generating set, so this is then an equivalent
-formulation of the usual Hilbert basis.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def hilbertBasis {n : ℕ} (P : Set (Fin n → ℝ)) : Set (ℕ × (Fin n → ℤ)) :=
-  {a | IsHilbertBasisElement P a}
-
-/-- **Homogenized vertices of a weighted simplex.** For weights $q = (q_1, \dots, q_n)$, the
-homogenized vertex set is the subset of $\mathbb{N} \times \mathbb{Z}^n$ consisting of the
-point $(1, -q) = (1, (-q_1, \dots, -q_n))$ and the points $(1, e_i)$ for $i = 1, \dots, n$, where
-$e_i$ is the $i$th standard basis vector.
-
-For the weights $q(n)$ of Theorem 13 this is the set $V(n)$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def homogenizedWeightedVertices {n : ℕ} (q : Fin n → ℕ) :
-    Set (ℕ × (Fin n → ℤ)) :=
-  {(1, fun i => -(q i : ℤ))} ∪ Set.range (fun i : Fin n => (1, Pi.single i (1 : ℤ)))
-
-/-- **Exceptional Hilbert basis columns.** Let $n \ge 1$. Write $t_0, \dots, t_8$ for the
-integer triples $(0,0,0)$, $(0,0,-1)$, $(0,-1,-1)$, $(0,-1,-2)$, $(0,-2,-3)$, $(-1,-3,-5)$,
-$(-1,-4,-6)$, $(-2,-7,-10)$ and $(-3,-10,-15)$. For $j = 0, \dots, 8$ the $j$th exceptional
-column is the pair $(h_j, v_j)$, where the height $h_j$ is $1$ for $j \le 6$ and $2$ for
-$j = 7, 8$, and $v_j \in \mathbb{Z}^{2n+2}$ has its first $2n-1$ coordinates equal to $0$ and
-its last three coordinates equal to $t_j$.
-
-The source prints $t_5$ as $(0, -3, -5)$, a point outside the cone; it is $(-1, -3, -5)$ here.
-For $n = 0$ the vector $v_j \in \mathbb{Z}^2$ consists of the first and third entries of $t_j$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def exceptionalHilbertColumn (n : ℕ) (j : Fin 9) :
-    ℕ × (Fin (2 * n + 2) → ℤ) :=
-  let triples : Fin 9 → Fin 3 → ℤ := ![
-    ![0, 0, 0], ![0, 0, -1], ![0, -1, -1], ![0, -1, -2], ![0, -2, -3],
-    ![-1, -3, -5], ![-1, -4, -6], ![-2, -7, -10], ![-3, -10, -15]]
-  (if j.val < 7 then 1 else 2, fun i =>
-    if i.val < 2 * n - 1 then 0
-    else if _h0 : i.val = 2 * n - 1 then triples j 0
-    else if _h1 : i.val = 2 * n then triples j 1
-    else triples j 2)
-
-/-- **Hilbert basis of $\Delta_{(1,q(n))}$.** Let $n \ge 2$ and let
-$q(n) = (1^{2n-1}, 3n, 10n, 15n)$, that is, $2n - 1$ ones followed by $3n$, $10n$, $15n$. Write
-lattice points of the cone over the weighted projective simplex
-$\Delta_{(1,q(n))} \subseteq \mathbb{R}^{2n+2}$ as pairs $(k, w)$ with height $k \in \mathbb{N}$
-and $w \in \mathbb{Z}^{2n+2}$. The Hilbert basis of this cone is exactly the set of homogenized
-vertices, namely $(1, e_i)$ for each standard basis vector $e_i$ and $(1, -q(n))$, together with
-nine further points $(k, w)$ in which $w$ vanishes outside its last three coordinates. Their last
-three coordinates are $(0,0,0)$, $(0,0,-1)$, $(0,-1,-1)$, $(0,-1,-2)$, $(0,-2,-3)$, $(-1,-3,-5)$
-and $(-1,-4,-6)$ at height $k = 1$, and $(-2,-7,-10)$ and $(-3,-10,-15)$ at height $k = 2$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public theorem_wanted almostIDP_hilbertBasis (n : ℕ) (hn : 2 ≤ n) :
-    hilbertBasis (weightedSimplex (almostIDPWeights n)) =
-      homogenizedWeightedVertices (almostIDPWeights n) ∪
-        Set.range (exceptionalHilbertColumn n)
 
 /-- **Exactly two Hilbert basis elements of height two.** Let $n \ge 2$ and let
 $q(n) = (1^{2n-1}, 3n, 10n, 15n)$, that is, $2n - 1$ ones followed by $3n$, $10n$, $15n$. Write the
