@@ -8,13 +8,13 @@ $$
 U_{N_A, N_B}(x, y) = \begin{cases} 0 & \text{if } \|x_i - y_j\|_2 \ge R \text{ for all } 1 \le i \le N_A,\; 1 \le j \le N_B, \\ +\infty & \text{otherwise.} \end{cases}
 $$
 
-The finite-volume grand-canonical partition function (with free or monochromatic species boundary conditions outside $\Lambda$) is
+The finite-volume grand-canonical partition function with free boundary conditions (no particles outside $\Lambda$) is
 
 $$
 \Xi_\Lambda^{\mathrm{WR}}(z) = \sum_{N_A=0}^{\infty} \sum_{N_B=0}^{\infty} \frac{z^{N_A + N_B}}{N_A!\, N_B!} \int_{\Lambda^{N_A} \times \Lambda^{N_B}} e^{-U_{N_A, N_B}(x, y)}\, dx\, dy.
 $$
 
-Integrating out the $B$-particles yields the equivalent one-component *area-interaction* (penetrable-sphere) model for species $A$ alone with effective weight $\exp(z |\Lambda \setminus \bigcup_{i=1}^{N_A} B(x_i, R)|)$.
+With free boundary conditions, integrating out the $B$-particles yields the equivalent one-component *area-interaction* (penetrable-sphere) model for species $A$ alone with effective weight $\exp(z |\Lambda \setminus \bigcup_{i=1}^{N_A} B(x_i, R)|)$.
 
 **Theorem (Ruelle, 1971).** For every dimension $d \ge 2$ and exclusion radius $R > 0$, there exists a critical activity threshold $z_0 = z_0(d, R) < \infty$ such that for all $z > z_0$, the symmetric Widom–Rowlinson model admits at least two distinct translation-invariant infinite-volume Gibbs measures $\mu_z^A \neq \mu_z^B$ exchanged by species swap $A \leftrightarrow B$, with strictly unequal species densities:
 

@@ -12,7 +12,7 @@ $$
 \int_{(\mathbb{R}^d)^{n-1}} |\varphi_n^T(0, x_2, \dots, x_n)|\, dx_2 \cdots dx_n \le e^{2\beta B (n - 1)}\, n^{n-2}\, C(\beta)^{n-1}.
 $$
 
-2. (Analyticity and convergent cluster expansion.) Define the convergence radius $R(\beta) = \big(e^{2\beta B + 1} C(\beta)\big)^{-1}$ (interpreted as $+\infty$ if $C(\beta) = 0$). For every bounded measurable $\Lambda \subset \mathbb{R}^d$ and every complex activity $z \in \mathbb{C}$ with $|z| < R(\beta)$, $\Xi_\Lambda(\beta, z) \neq 0$ and
+2. (Analyticity and convergent cluster expansion.) Define the convergence radius $R(\beta) = \big(e^{2\beta B + 1} C(\beta)\big)^{-1}$ (interpreted as $+\infty$ if $C(\beta) = 0$). For every bounded measurable $\Lambda \subset \mathbb{R}^d$ of positive Lebesgue volume $|\Lambda| > 0$ and every complex activity $z \in \mathbb{C}$ with $|z| < R(\beta)$, $\Xi_\Lambda(\beta, z) \neq 0$ and, with $\log \Xi_\Lambda(\beta, \cdot)$ the branch of the logarithm on the disk that vanishes at $z = 0$,
 
 $$
 \frac{1}{|\Lambda|} \log \Xi_\Lambda(\beta, z) = \sum_{n=1}^{\infty} \frac{z^n}{n!\, |\Lambda|} \int_{\Lambda^n} \varphi_n^T(x_1, \dots, x_n)\, dx_1 \cdots dx_n

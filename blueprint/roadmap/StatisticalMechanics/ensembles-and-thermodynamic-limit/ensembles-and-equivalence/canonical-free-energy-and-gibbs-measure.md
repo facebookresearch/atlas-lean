@@ -1,6 +1,6 @@
 # Infinite-volume canonical free-energy function and Gibbs law
 
-For a sequence of Hamiltonians $H_n$ on $(\Omega_n, \nu_n)$ at scale $V_n \to \infty$, the canonical partition function $Z_n(\beta)$ defines the finite-volume Gibbs law and the limiting scaled cumulant generating function $\varphi(\beta)$.
+For a sequence of Hamiltonians $H_n$ on $(\Omega_n, \nu_n)$ at scale $V_n \to \infty$, the canonical partition function $Z_n(\beta)$ defines the finite-volume Gibbs law and the limiting scaled free energy $\varphi(\beta)$.
 
 Let $(\Omega_n, \mathcal{F}_n, \nu_n)$, scales $V_n > 0$ ($V_n \to \infty$), and measurable Hamiltonians $H_n : \Omega_n \to \mathbb{R}$ be as in the microcanonical setup, with $k_B = 1$. For inverse temperature $\beta \in \mathbb{R}$, the finite-volume canonical partition function is
 
@@ -14,13 +14,13 @@ $$
 d\mu_{n,\beta}(\omega) = \frac{e^{-\beta H_n(\omega)}}{Z_n(\beta)}\, d\nu_n(\omega).
 $$
 
-Whenever the limit exists in $[-\infty, +\infty]$, the infinite-volume scaled free-energy function $\varphi(\beta)$ (negative scaled cumulant generating function of $-H_n$) is
+Whenever the limit exists in $[-\infty, +\infty]$, the infinite-volume scaled free energy $\varphi(\beta)$ is
 
 $$
 \varphi(\beta) = -\lim_{n \to \infty} \frac{1}{V_n} \log Z_n(\beta).
 $$
 
-For $\beta > 0$, the Helmholtz free-energy density is $f(\beta) = \beta^{-1} \varphi(\beta)$, while the thermodynamic pressure (for spin systems with $\nu_n$ the counting or normalized product measure) is $\psi(\beta) = -\varphi(\beta)$. By Hölder's inequality, each finite-volume function $\beta \mapsto V_n^{-1} \log Z_n(\beta)$ is convex on the interval where $0 < Z_n(\beta) < \infty$, so $\varphi(\beta)$ is concave wherever it exists and is finite.
+When $\nu_n$ is a probability measure, $-\varphi$ is the scaled cumulant generating function of $-H_n$ at scale $V_n$; for a non-normalised reference measure such as counting measure it differs by the offset $\lim_n V_n^{-1} \log \nu_n(\Omega_n)$ when that limit exists. For $\beta > 0$, the Helmholtz free-energy density is $f(\beta) = \beta^{-1} \varphi(\beta)$, while the thermodynamic pressure (for spin systems with $\nu_n$ the counting or normalized product measure) is $\psi(\beta) = -\varphi(\beta)$. By Hölder's inequality, each finite-volume function $\beta \mapsto V_n^{-1} \log Z_n(\beta)$ is convex on the interval where $0 < Z_n(\beta) < \infty$, so $\varphi(\beta)$ is concave wherever it exists and is finite.
 
 ## Depends on
 

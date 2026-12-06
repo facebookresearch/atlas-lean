@@ -28,7 +28,7 @@ $$
 Z_\Lambda^{\mathrm{V}}(\beta) = Z_\Lambda^{\mathrm{SW}}(\beta) \sum_{q : \Lambda^* \to \mathbb{Z}} \exp\Big(-2\pi^2 \beta \sum_{p, p' \in \Lambda^*} q_p\, G_{\Lambda^*}(p, p')\, q_{p'}\Big),
 $$
 
-where $G_{\Lambda^*}$ is the Dirichlet Green's function of the discrete 2D Laplacian on $\Lambda^*$ (with $G_{\Lambda^*} = 0$ at $p_{\mathrm{ext}}$). (Equivalently, on a periodic torus $\mathbb{T}_L^2$, quotienting $h$ by constant shifts restricts the dual sum to neutral charge configurations $\sum_{p} q_p = 0$ interacting via the zero-mode-projected Laplacian pseudo-inverse.) Because $G_{\Lambda^*}(p, p')$ grows logarithmically as $(2\pi)^{-1}\log(L / (1 + \|p - p'\|_2))$, an isolated unit vortex costs energy $\pi \beta \log L$ and binds vortex–antivortex pairs at large $\beta$.
+where $G_{\Lambda^*}$ is the Dirichlet Green's function of the discrete 2D Laplacian on $\Lambda^*$ (with $G_{\Lambda^*} = 0$ at $p_{\mathrm{ext}}$). For bulk plaquettes $p, p'$, at distance of order $L$ from the boundary of a box of side $L$, $G_{\Lambda^*}(p, p') = (2\pi)^{-1}\log(L / (1 + \|p - p'\|_2)) + O(1)$, so an isolated unit vortex in the bulk costs energy $\pi \beta \log L + O(\beta)$, which binds vortex–antivortex pairs at large $\beta$.
 
 ## Depends on
 
