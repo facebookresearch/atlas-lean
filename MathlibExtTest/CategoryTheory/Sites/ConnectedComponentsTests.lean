@@ -112,13 +112,15 @@ example [HasSheafify trivialNat (Type 0)] :
     Nonempty (Sheaf.π₀ trivialNat ⊣ constantSheaf trivialNat (Type 0)) :=
   ⟨Sheaf.π₀ConstantSheafAdj trivialNat⟩
 
--- In the opposite site, zero is terminal, hence the indexing category is sifted.
-example : Nonempty ((Sheaf.π₀ trivialNat).obj (F ⨯ F) ≅
-    (Sheaf.π₀ trivialNat).obj F ⨯ (Sheaf.π₀ trivialNat).obj F) := by
+-- In the opposite site, zero is terminal, hence the indexing category is sifted. The
+-- underlying-presheaf colimit preserves products for any choice of topology on this site.
+example (J : GrothendieckTopology ℕ) (G H : Sheaf J (Type 0)) :
+    Nonempty ((Sheaf.colimUnderlyingPresheaf J).obj (G ⨯ H) ≅
+      (Sheaf.colimUnderlyingPresheaf J).obj G ⨯ (Sheaf.colimUnderlyingPresheaf J).obj H) := by
   let : HasTerminal ℕᵒᵖ := (IsTerminal.ofUniqueHom (X := op (0 : ℕ))
     (fun X ↦ (homOfLE (Nat.zero_le X.unop)).op)
     (fun _ _ ↦ Subsingleton.elim _ _)).hasTerminal
   let : IsSifted ℕᵒᵖ := IsFiltered.isSifted
-  exact ⟨PreservesLimitPair.iso (Sheaf.π₀ trivialNat) F F⟩
+  exact ⟨PreservesLimitPair.iso (Sheaf.colimUnderlyingPresheaf J) G H⟩
 
 end CategoryTheory.ConnectedComponentsTests
