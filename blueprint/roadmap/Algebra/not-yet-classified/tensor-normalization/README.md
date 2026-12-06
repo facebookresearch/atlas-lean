@@ -1,0 +1,16 @@
+# Tensor Normalization
+
+- [Tensor Word](tensor-word.md)
+- [Tensor Word nil](tensor-word-nil.md)
+- [Tensor Word cons](tensor-word-cons.md)
+- [Tensor Word append](tensor-word-append.md)
+- [Tensor Basis of List](tensor-basis-of-list.md)
+- [Tensor Basis apply](tensor-basis-apply.md)
+- [Tensor Normalizer](tensor-normalizer.md)
+- [Tensor Normalizer tensor Word](tensor-normalizer-tensor-word.md)
+- [Tensor Insertion](tensor-insertion.md)
+- [Tensor Insertion apply](tensor-insertion-apply.md)
+- [Tensor Normalizer tensor Insertion](tensor-normalizer-tensor-insertion.md)
+- [Tensor Normalizer tensor Pair](tensor-normalizer-tensor-pair.md)
+- [Tensor Normalizer word relation Error](tensor-normalizer-word-relation-error.md)
+- [Tensor Normalizer relation Error](tensor-normalizer-relation-error.md)

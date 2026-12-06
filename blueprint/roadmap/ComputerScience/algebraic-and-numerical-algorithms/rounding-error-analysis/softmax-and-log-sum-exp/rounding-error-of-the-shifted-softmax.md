@@ -6,15 +6,19 @@ Then there are constants $C \ge 0$ and $u_0 > 0$, depending only on $n$ and $x$,
 
 $$\frac{\|g - \hat g\|_\infty}{\|g\|_\infty} \le \bigl(n + 2 + 2(x_{\max} - x_{\min})\bigr)u + C u^2 .$$
 
-That is, the bound holds up to a remainder that is $O(u^2)$ as $u \to 0$ with $n$ and $x$ fixed, uniformly over all rounding errors allowed by the model. An exponential that underflows violates the model, so such evaluations are outside the statement. The statement gives no explicit value of $C$, and it concerns this two-pass evaluation, not the one-pass online recurrence.
+That is, the bound holds up to a remainder that is $O(u^2)$ as $u \to 0$ with $n$ and $x$ fixed, uniformly over all rounding errors allowed by the model. The statement gives no explicit value of $C$, and it concerns this two-pass evaluation, not the one-pass online recurrence.
+
+## Remarks
+
+**The source's version.** Blanchard, Higham and Higham state: "THEOREM 4.3 (Shifted softmax algorithm) The computed $\hat g$ from Algorithm 4.1 satisfies $\frac{\|g-\hat g\|_\infty}{\|g\|_\infty}\le\bigl(n+2+2(x_{\max}-x_{\min})\bigr)u+O(u^2)$." (Section 4, (4.11)), under "the standard model of floating-point arithmetic" (Section 1, (1.7)), with the exponential's relative error bounded by $u$ (Section 2, (2.3); Section 3, (3.1)). On underflow they write: "Throughout this section, we assume that there is no overflow or underflow." (Section 3), and, for the shifted evaluation, "Algorithm 4.1 avoids overflow. If underflow occurs in the exponential then it is in a term in the sum added to 1 in (4.1), so that term is negligible and the underflow is harmless." (Section 4).
 
 ## Depends on
 
-- [Softmax](../../../not-yet-classified/basic/part-06/softmax.md)
+- [Softmax](../../../machine-learning/attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 
 ## Proof depends on
 
-- [Softmax](../../../not-yet-classified/basic/part-06/softmax.md)
+- [Softmax](../../../machine-learning/attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 
 The proof is a direct perturbation analysis of the displayed evaluation under its per-operation error model.
 

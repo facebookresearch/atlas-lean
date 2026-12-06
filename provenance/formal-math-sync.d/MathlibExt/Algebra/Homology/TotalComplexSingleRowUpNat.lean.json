@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/TotalComplexSingleRowUpNat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6341760bdf311631b0aeb08fdb8509138c173e52e0571a340071ca28c7129ec8", "rationale": "The general outer-degree-zero implementation is relocated to TotalComplexSingleColumnUpNat.lean with canonical singleColumn public names and original @junekim623/Muse attribution. This historical path is an import forwarder only; it defines no parallel proof or alias family. The recorded original same-path upstream origin is retained for the forwarding divergence; no same-path origin for the new filename is invented.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "cba5fed052385fbf06cdad41d295cedc7f27e42801f00b2673ace9cfaa82e3ef"}
+  ]
+}

@@ -3,6 +3,8 @@
 Quantum foundations studies what quantum mechanics rules out and allows at the level of measurement outcomes, including contextuality, Bell nonlocality and bounds on quantum correlations.
 
 - [Gleason's theorem](gleason-s-theorem/README.md)
+- [The CHSH game](the-chsh-game/README.md)
+- [The Einstein–Podolsky–Rosen argument](the-einstein-podolsky-rosen-argument/README.md)
 - [Kochen–Specker theorem in $\mathbb{R}^3$](kochen-specker-finite-real-three.md)
 - [Tsirelson's bound is attained](tsirelson-bound-tight.md)
 - [Bell basis and maximally entangled states](bell-basis-and-maximally-entangled-states.md)
@@ -15,7 +17,6 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 - [Two-player nonlocal games: classical and entangled values](two-player-nonlocal-games-classical-and-entangled-values.md)
 - [Purification and unitary equivalence of purifications](purification-and-unitary-equivalence-of-purifications.md)
 - [Superdense coding](superdense-coding.md)
-- [Classical and entangled values of the CHSH game](classical-and-entangled-values-of-the-chsh-game.md)
 - [Exact universality of CNOT and single-qubit gates](exact-universality-of-cnot-and-single-qubit-gates.md)
 
 - [At most five mutually unbiased bases in dimension six](mutually-unbiased-bases-dimension-six-upper-five.md)
