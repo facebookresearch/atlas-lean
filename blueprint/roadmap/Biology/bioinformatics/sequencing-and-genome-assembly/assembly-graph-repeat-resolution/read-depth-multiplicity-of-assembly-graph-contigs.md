@@ -8,7 +8,9 @@
 
 **Caveat (copy number).** If a replicon is present at $n$ copies per cell, all its contigs have depth near $n k_x D$, so depth alone identifies only the product $n k_x$; a contig of depth $2D$ may be a two-copy chromosomal repeat or a single-copy contig on a two-copy plasmid.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Depth of coverage of a base](../../coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/depth.md)
 
