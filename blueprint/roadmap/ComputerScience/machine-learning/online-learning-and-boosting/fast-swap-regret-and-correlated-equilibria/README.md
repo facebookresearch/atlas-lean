@@ -17,6 +17,7 @@
 - [Fin Nonempty](fin-nonempty.md)
 - [The block size is positive](block-size-pos.md)
 - [The thread learning rates are positive](rate-pos.md)
+- [Multi-scale multiplicative weights](multiscale-play.md)
 - [Multi-scale multiplicative weights for swap regret](multiscale-multiplicative-weights.md)
 - [Swap regret of the path mixture is controlled by external regret of the levels](treeswap-path-mixture-lemma.md)
 - [Swap regret under bandit feedback with nearly linear rounds](bandit-swap-regret.md)
