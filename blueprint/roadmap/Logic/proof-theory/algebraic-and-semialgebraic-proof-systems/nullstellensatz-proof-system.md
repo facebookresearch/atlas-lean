@@ -26,13 +26,11 @@ in which every product is replaced by its multilinearization, so the Boolean axi
 
 Other sources measure size differently, for example as the bit size of the encodings of the polynomials $r_i p_i$ and $s_j (x_j^2 - x_j)$; a statement that depends on the measure names it.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [CNF formula](../../propositional-logic/conjunctive-normal-form/cnf.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
