@@ -39,24 +39,4 @@ target is `erdos_121`, the second is `erdos_121.variants.odd` with `k ≥ 2`, th
 
 open Filter Asymptotics
 
-/-- Tao's answer for every odd size `2k + 1 ≥ 5`: some `c > 0` has `F_{2k+1}(N) ≤ (1 - c) N` for
-all large `N`. This is stronger than the negations of both questions above. -/
-def oddProductFreeBoundedAwayFromFull : Prop :=
-  ∀ k : ℕ, 2 ≤ k → ∃ c : ℝ, 0 < c ∧
-    ∀ᶠ N : ℕ in atTop, (maxSquareProductFree (2 * k + 1) N : ℝ) ≤ (1 - c) * N
-
-/--
-Resolved true (Tao's answer, stronger than the source's questions): for every `k ≥ 2` there is
-`c > 0` with `F_{2k+1}(N) ≤ (1 - c) N` for all large `N`, a statement about the odd sizes
-`2k + 1 ≥ 5` only. Tao's Theorem 1.2 gives `c_k > 0` with `F_k(N) ≤ (1 - c_k + o(1)) N` for every
-`k ≥ 4`, even sizes included; at the odd size `2k + 1` take `c = c_{2k+1} / 2`. Each odd size fails,
-whereas refuting either question needs only one. Source: T. F. Bloom, Erdős Problems, Problem #121,
-https://www.erdosproblems.com/121 (status DISPROVED (LEAN)); resolution: T. Tao, On product
-representations of squares, arXiv:2405.11610 (2024); published in Acta Math. Hungar. 175 (2025),
-142-157, doi 10.1007/s10474-025-01505-7, Theorem 1.2: for every k ≥ 4 there is c_k > 0 with
-F_k(N) ≤ (1 - c_k + o(1)) N (erdosproblems.com/121); formal proof plby/lean-proofs
-src/latest/ErdosProblems/Erdos121.lean, https://arxiv.org/abs/2405.11610.
--/
-public theorem_wanted oddProductFreeBoundedAwayFromFull_holds : oddProductFreeBoundedAwayFromFull
-
 end MathlibExt.NumberTheory.SquareProductFreeDensityErdosProblem121Wanted
