@@ -25,3 +25,4 @@ Macroevolutionary tree models in which the waiting time of a lineage to its next
 - [Tree Likelihood Counted Tips](tree-likelihood-counted-tips.md)
 - [Forest Likelihood](forest-likelihood.md)
 - [Forest Likelihood From Measure](forest-likelihood-from-measure.md)
+- [Branch-length likelihood under phase-type waiting times to speciation](phase-type-branch-length-likelihood.md)
