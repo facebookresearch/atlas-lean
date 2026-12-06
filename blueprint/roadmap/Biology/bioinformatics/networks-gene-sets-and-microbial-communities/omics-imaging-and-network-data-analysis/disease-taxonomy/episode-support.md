@@ -14,13 +14,11 @@ An episode belongs once even when two labels normalize to the same concept or se
 
 Let $R$ parent $A,B$ and let both parent $X$. With one episode directly annotated at $X$, there are two paths from $R$ to $X$ but only one witness episode in $S_J(R)$. What if an episode is annotated only at $R$? Its root membership has a zero-length path; it need not belong to either child's support. Thus child coverage, not merely the existence of a root, is needed to reconstruct the root from the children.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Binary relation as a set of ordered pairs](../../../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/binary-relation.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
