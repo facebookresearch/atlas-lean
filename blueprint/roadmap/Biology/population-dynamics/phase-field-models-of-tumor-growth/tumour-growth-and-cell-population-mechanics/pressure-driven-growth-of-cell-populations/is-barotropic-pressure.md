@@ -1,5 +1,6 @@
 # Is Barotropic Pressure
 
-Standing hypotheses on the barotropic pressure law (assumption (3) of the source): `press` is
-a smooth function of the density with `press 0 = 0` and `press' > 0` on positive densities
-(e.g. `press ρ = K * ρ ^ n` for `K > 0` and a natural `n > 1`).
+Standing hypotheses on the barotropic pressure law `Π`, the pressure as a function of the
+cell density `ρ`: `Π` is smooth, `Π(0) = 0` and `Π'(ρ) > 0` for every `ρ > 0` (for example
+`Π(ρ) = K ρⁿ` with `K > 0` and a natural number `n ≥ 2`), as in assumption (3) of Chaplain,
+Lorenzi and Macfarlane (2018).

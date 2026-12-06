@@ -56,8 +56,8 @@ structure IsBarotropicPressure (press : ℝ → ℝ) : Prop where
   deriv_pos : ∀ ρ, 0 < ρ → 0 < deriv press ρ
 
 /-- The product `ρ(z) p'(z)` for a profile `ρ` and the pressure `p(z) = Π(ρ(z))`, where `p'` is
-the derivative of `p` (taken to be `0` where `p` is not differentiable). The cell flux of the
-source's equation (1) is `-μ ρ p'`. -/
+the derivative of `p` (taken to be `0` where `p` is not differentiable). The cell flux in
+equation (1) of Chaplain, Lorenzi and Macfarlane (2018) is `-μ ρ p'`. -/
 noncomputable def pressureFlux (press ρ : ℝ → ℝ) : ℝ → ℝ :=
   fun z => ρ z * deriv (fun y => press (ρ y)) z
 
