@@ -5,6 +5,7 @@
 - [Toehold lemma](toehold-lemma.md)
 - [Varphi](varphi.md)
 - [Varphi Inverse](varphi-inverse.md)
+- [The function φ on text positions](varphi-spec.md)
 - [The function $\varphi$ on text positions](phi-function.md)
 - [$\varphi$ is determined by $O(r)$ samples](phi-from-run-samples.md)
 - [The r-index locates in BWT-runs bounded space](r-index-locate.md)
