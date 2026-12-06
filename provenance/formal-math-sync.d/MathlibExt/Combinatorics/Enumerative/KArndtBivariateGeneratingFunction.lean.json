@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/KArndtBivariateGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a2a658471f0fecc759a0aec74e60516ce5912d8ca9da4a813b0d9835870b7824", "rationale": "Move the two Checa–Ramírez Theorem 11 statements and their docstrings from Formal-Math-tracked WantedExt/Combinatorics/Enumerative/ArndtCompositionsGeneratingFunctionsWanted.lean. Prove them using the existing first-pair convolution and pair series identity, and preserve the legacy re-export."}
+  ]
+}
