@@ -16,11 +16,13 @@ where $x'$ ranges over the finitely many possible worlds. Since every summand of
 
 Markov logic networks are a modelling formalism. Their weights are parameters fitted to data, not consequences of the logic.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Gibbs factorization](../markov-random-fields-gibbs-factorization-and-the/gibbs-factorization.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
