@@ -18,13 +18,13 @@ $$\pi(x) = \sum_{d=0}^{L-1} \lambda_d\, \pi_{X\mid d}(x),$$
 
 where the weights $\lambda = (\lambda_0, \dots, \lambda_{L-1})$ form the stationary distribution of the reduced $L$-state Markov chain whose generator $\Lambda_r$ is $\hat\Lambda$ averaged against the conditional stationary laws. Concretely, a binding reaction $TF + D^i_{d_i} \xrightarrow{\ \alpha\ } D^i_{d_i'}$ becomes the promoter transition $D^i_{d_i} \to D^i_{d_i'}$ at rate $\alpha\, \mathbb{E}[TF \mid D = d]$, with the conditional mean multimer count above.
 
-## Depends on
-
-- [Non-explosivity of complex-balanced stochastic reaction networks](../../../stochastic-reaction-networks/non-explosivity-of-complex-balanced-stochastic-reaction-networks.md)
-
 ## Expansion
 
 At $\varepsilon = 0$ the generator is block diagonal, so the kernel is spanned by the extended conditional laws $\bar\pi_{X\mid d}$, each supported on configuration $d$. Inserting the assumed expansion $\bar\pi^\varepsilon = \bar\pi^{(0)} + \varepsilon\,\bar\pi^{(1)} + o(\varepsilon)$ into $(\tilde\Lambda + \varepsilon\hat\Lambda)\bar\pi^\varepsilon = 0$ gives $\tilde\Lambda\bar\pi^{(0)} = 0$, hence $\bar\pi^{(0)} = \sum_d \lambda_d \bar\pi_{X\mid d}$, and at first order $\tilde\Lambda\bar\pi^{(1)} + \hat\Lambda\bar\pi^{(0)} = 0$. Summing within each block annihilates $\tilde\Lambda$ (its blocks are conservative generators), leaving $\Lambda_r\lambda = 0$ with $\Lambda_r = \operatorname{diag}(\mathbf 1^\top, \dots, \mathbf 1^\top)\,\hat\Lambda\,[\bar\pi_{X\mid 0} \cdots \bar\pi_{X\mid L-1}]$, which is the reduced chain. Each promoter configuration thus contributes one Poisson "mode" centred at its production-to-decay ratios, so a network can have as many modes as promoter configurations, more than the stable equilibria of the corresponding deterministic model (for example a noncooperative self-activating gene or toggle switch can be multimodal); cooperativity enters only through the weights, via $\mathbb{E}[TF \mid d] \propto (k_{id}/k_{-i})^{n_i}$. Distinct mixture components need not produce distinct local maxima when their means are close.
+
+Statement prerequisites:
+
+- [Non-explosivity of complex-balanced stochastic reaction networks](../../../stochastic-reaction-networks/non-explosivity-of-complex-balanced-stochastic-reaction-networks.md)
 
 ## Sources
 
