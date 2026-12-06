@@ -28,7 +28,7 @@ Evaluate the second moment layer by layer using the local $2$-design Weingarten 
 
 ## Proof depends on
 
-- [Unitary t-designs and the 2-design Weingarten integration formula](unitary-t-designs-and-weingarten-integration.md)
+- [Second-moment Weingarten formula for unitary 2-designs](second-moment-weingarten-formula-for-unitary-2-designs.md)
 - [Barren-plateau exponential gradient concentration on unitary 2-design circuits](barren-plateau-variance-concentration-for-2-design-circuits.md)
 
 ## Sources
