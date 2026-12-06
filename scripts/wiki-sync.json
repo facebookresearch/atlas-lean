@@ -57744,6 +57744,7 @@
 "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.primitive_translate": "6e13bcebbf520168",
 "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.spherical_schwartz_of_isHomogeneous": "5dedd00d8aa6c8cd",
 "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.spherical_two_s_not_differentiable": "6f79f68c34972aad",
+"Domains.Chemistry.Separations.CountercurrentBalance.external_component_balance": "7cb3d4d0be7d3d71",
 "Domains.Chemistry.Separations.CrosscurrentExtraction.crosscurrent_amounts": "fd0644f7c68d36e5",
 "Domains.Chemistry.Separations.OpenGasLiquidContactor.external_balance": "f092d372f5583f3c",
 "Domains.Chemistry.Spectroscopy.BoltzmannSingletFraction.boltzmannProb_singlet": "145edffad5b34439",
