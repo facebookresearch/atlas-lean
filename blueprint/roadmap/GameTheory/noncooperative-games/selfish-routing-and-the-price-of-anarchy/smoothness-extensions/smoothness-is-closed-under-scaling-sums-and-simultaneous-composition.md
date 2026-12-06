@@ -6,7 +6,9 @@ Consider cost games with nonnegative costs on a fixed finite set of players who 
 
 The smoothness inequality is linear in the cost functions and additive over independent components; enlarging $\lambda$ and $\mu$ only enlarges its right-hand side because costs are nonnegative, so both composed games satisfy it with the larger constants, and restricting the strategies only removes instances of the inequality.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Smooth game](../../no-regret-dynamics/is-smooth.md)
 
