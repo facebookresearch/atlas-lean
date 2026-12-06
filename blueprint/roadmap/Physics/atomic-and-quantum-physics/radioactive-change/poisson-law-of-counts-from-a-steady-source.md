@@ -15,18 +15,14 @@ The equations say that in each short interval $dt$ a count occurs with probabili
 
 Observations, not part of the model: Rutherford and Geiger recorded 10,097 scintillations in 2608 intervals of one eighth of a minute, an average of 3.87 per interval, and the numbers of intervals with each count agreed with part 4; for three counts the observed and calculated numbers were both 525.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Relaxation with zero input is exponential decay](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/amount-bolus.md): the equation for $W_0$
-- [Variation-of-constants solution of a linear relaxation equation](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/relaxation.md): each $W_n$ with $n \ge 1$ solves a relaxation equation with input $\lambda W_{n-1}$
-
 ## Expansion
 
 By induction on $n$: $W_0 = e^{-\lambda t}$, and $W_n(t) = \int_0^t e^{-\lambda(t - s)} \lambda W_{n-1}(s)\, ds = e^{-\lambda t} \int_0^t \lambda^n s^{n-1}/(n-1)!\, ds$. Uniqueness holds equation by equation. Part 2 is the exponential series and its first two derivatives. Part 3 compares consecutive terms. Part 4 is linearity of expectation over the $K$ intervals.
+
+Proof prerequisites:
+
+- [Relaxation with zero input is exponential decay](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/amount-bolus.md): the equation for $W_0$
+- [Variation-of-constants solution of a linear relaxation equation](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/relaxation.md): each $W_n$ with $n \ge 1$ solves a relaxation equation with input $\lambda W_{n-1}$
 
 ## Sources
 

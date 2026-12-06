@@ -4,4 +4,6 @@ The exponential law of radioactive change read as a statement about independent 
 
 - [Binomial survival of independently decaying atoms](binomial-survival-of-independently-decaying-atoms.md)
 - [Decay and recovery of a product supplied at a constant rate](decay-and-recovery-under-constant-supply.md)
+- [Steady Source Counts](steady-source-counts.md)
+- [Steady Source Counts zero](steady-source-counts-zero.md)
 - [Poisson law of counts from a steady source](poisson-law-of-counts-from-a-steady-source.md)
