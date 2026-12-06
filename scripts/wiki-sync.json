@@ -114629,6 +114629,7 @@
 "MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.permFun": "7ac1f5b94efdd0f2",
 "MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.permanent_sharpP_complete": "c40686319c2c2e83",
 "MetaMathlibExt.Complexity.KeyTheorems.PneqEXP.p_ne_exp": "90b9305642189334",
+"MetaMathlibExt.Complexity.KeyTheorems.PrimesInP.prime_iff_polynomial_fermat_congruence": "9676162d3369b2a2",
 "MetaMathlibExt.Complexity.KeyTheorems.PrimesInP.primesDec": "bce230a64bb2ed6e",
 "MetaMathlibExt.Complexity.KeyTheorems.PrimesInP.primes_in_P": "bee09b03e946e1ed",
 "MetaMathlibExt.Complexity.KeyTheorems.QSATKComplete.EvalQBFK": "437907061b0b537b",
