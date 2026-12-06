@@ -8,7 +8,9 @@ $$
 
 Every $T$-join $J$ satisfies $\mathbf{1}_J \in P_T^{\uparrow}(G)$, because a $T$-odd cut contains an odd number of edges of $J$. When $T$ is the set of odd-degree vertices of a spanning tree (an even set by the handshake lemma), a $T$-join is called a parity correction of the tree.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Handshake lemma for edge-indexed multigraphs](../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/even-sum-degree.md)
 - [Edges of a cut](../../primal-dual-method-for-constrained-forests/cut-edges.md)
