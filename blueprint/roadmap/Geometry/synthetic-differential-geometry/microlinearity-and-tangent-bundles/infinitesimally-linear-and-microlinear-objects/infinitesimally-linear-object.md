@@ -23,7 +23,7 @@ replace the displayed maps by $S\times D\to M$ and $S\times D(n)\to M$.
 ## Depends on
 
 - [The objects D_k, D(n) and D_k(n)](../../kock-lawvere-axiom/higher-order-infinitesimals-and-taylor-formulae/higher-order-infinitesimals.md)
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
+- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/closed-monoidal-categories-and-internal-homs/monoidal-closed-category.md)
 - [Categories with finite limits](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/finite-limits.md)
 
 ## Proof depends on

@@ -21,7 +21,7 @@ isomorphisms $(M^N)^X\cong(M^X)^N$ and the limit-preserving functor $(-)^N$.
 ## Depends on
 
 - [Microlinear object](microlinear-object.md)
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
+- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/closed-monoidal-categories-and-internal-homs/monoidal-closed-category.md)
 
 ## Proof depends on
 

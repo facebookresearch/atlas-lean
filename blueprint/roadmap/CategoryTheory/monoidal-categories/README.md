@@ -2,9 +2,7 @@
 
 Monoidal categories equip a category with a tensor product and unit object, with braided and symmetric variants governing how tensor factors may be exchanged.
 
-- [Ring object in a cartesian monoidal category](ring-object.md)
-- [Commutative ring object in a cartesian monoidal category](commutative-ring-object.md)
-- [Monoidal closed category](monoidal-closed-category.md)
+- [Ring objects](ring-objects/README.md)
 
 - [Balanced extension of scalars](balanced-extension-of-scalars/README.md)
 - [Closed monoidal categories and internal homs](closed-monoidal-categories-and-internal-homs/README.md)
