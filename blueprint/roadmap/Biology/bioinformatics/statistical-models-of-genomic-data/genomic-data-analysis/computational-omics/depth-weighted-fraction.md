@@ -18,11 +18,11 @@ $$
 
 Cancel $t_i$ on the right. Its [weights](../../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md) sum to one. Choosing a counted item uniformly weights cells this way; choosing a cell uniformly does not. With rows $(9,1),(1,1)$, the mean of the two cell fractions is $(9/10+1/2)/2=7/10$, whereas pooling gives $(9+1)/(10+2)=5/6$. Replace the second row with $(0,0)$: the pooled fraction still exists, but the second cell fraction is undefined. Dropping that row changes the population of cells.
 
-## Depends on
+Statement prerequisites:
 
 - [Weighted mean](../../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None (pooled-estimate definition).
 
