@@ -18,12 +18,12 @@ By Euler's theorem for connected multigraphs, doubling each edge in a $T$-join $
 
 ## Depends on
 
-- [T-joins and T-cuts](t-join-and-t-cut.md)
+- [T-joins and the T-join dominant polyhedron](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/t-join-dominant.md)
 - [Euler circuits in connected even graphs](../../paths-cycles-connectivity/eulerian-circuits/exists-is-eulerian.md)
 
 ## Proof depends on
 
-- [T-joins and T-cuts](t-join-and-t-cut.md)
+- [T-joins and the T-join dominant polyhedron](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/t-join-dominant.md)
 - [Euler circuits in connected even graphs](../../paths-cycles-connectivity/eulerian-circuits/exists-is-eulerian.md)
 - [Cunningham–Marsh total dual integrality of the matching system](../tutte-berge-blossom-and-b-matchings/cunningham-marsh-tdi-matching-system.md)
 

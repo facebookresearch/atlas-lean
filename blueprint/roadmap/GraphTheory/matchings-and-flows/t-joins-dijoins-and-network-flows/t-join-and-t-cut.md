@@ -1,22 +1,21 @@
-# T-joins and T-cuts
+# Every T-join meets every T-cut in an odd number of edges
 
-For a finite undirected graph $G = (V, E)$ and a vertex subset $T \subseteq V$ of even size in each connected component, a $T$-join is an edge set whose odd-degree vertices are exactly $T$, and a $T$-cut is an edge cut separating an odd subset of $T$ from its complement.
+Let $G = (V, E)$ be a finite undirected graph and $T \subseteq V$, with $T$-joins (multisets of edges) and $T$-odd sets as on the linked page. A **$T$-cut** is an edge cut $\delta(U) = \{ e \in E : |e \cap U| = 1 \}$ of a $T$-odd set $U \subseteq V$, that is, one with $|U \cap T|$ odd.
 
-Let $G = (V, E)$ be a finite undirected graph and let $T \subseteq V$.
+1. For every $T$-join $J$ and every $T$-cut $\delta(U)$, the number of edges of $J$ in $\delta(U)$, counted with multiplicity, is odd; in particular it is at least $1$.
+2. A $T$-join exists if and only if $|T \cap V(K)|$ is even for every connected component $K$ of $G$.
 
-1. A **$T$-join** is an edge subset $J \subseteq E$ such that for every vertex $v \in V$, the degree $|J \cap \delta(v)|$ is odd if and only if $v \in T$. By the handshaking lemma applied to each connected component, a $T$-join exists if and only if $|T \cap V(K)|$ is even for every connected component $K$ of $G$.
-2. A **$T$-cut** is an edge cut $\delta(U) = \{ e \in E : |e \cap U| = 1 \}$ defined by a vertex subset $U \subseteq V$ such that $|U \cap T|$ is odd.
-3. For every $T$-join $J$ and every $T$-cut $\delta(U)$, summing $|J \cap \delta(v)| \pmod{2}$ over $v \in U$ gives $|J \cap \delta(U)| \equiv |U \cap T| \equiv 1 \pmod{2}$, so every $T$-join intersects every $T$-cut in an odd number of edges (in particular, $|J \cap \delta(U)| \ge 1$).
+## Proof idea
 
-Special cases include $s$–$t$ paths (the inclusion-minimal $\{s, t\}$-joins for distinct $s \ne t$), perfect matchings (taking $T = V$ and $J$ of size $|V|/2$), and the duplicated edges of an Eulerian augmentation in the Chinese postman problem (taking $T$ to be the set of odd-degree vertices of $G$).
+For (1), summing the degrees $\deg_J(v)$ over $v \in U$ counts each edge of $J$ inside $U$ twice and each edge of $J$ in $\delta(U)$ once, and the sum is congruent to $|U \cap T| \equiv 1 \pmod 2$. For (2), a component $K$ with $|T \cap V(K)|$ odd is a $T$-odd set with $\delta(V(K)) = \emptyset$, so by (1) there is no $T$-join; conversely, pairing up the vertices of $T$ within each component and taking the symmetric difference of paths joining the pairs gives a $T$-join.
 
 ## Depends on
 
-- [Incidence vector of a subgraph's edges](../matching-polytope/edge-incidence.md)
+- [T-joins and the T-join dominant polyhedron](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/t-join-dominant.md)
 
 ## Proof depends on
 
-None.
+- [Handshake lemma for edge-indexed multigraphs](../../paths-cycles-connectivity/eulerian-circuits/even-sum-degree.md)
 
 ## Sources
 

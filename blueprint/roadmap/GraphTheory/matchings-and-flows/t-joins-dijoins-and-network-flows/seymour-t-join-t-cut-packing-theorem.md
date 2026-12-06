@@ -18,16 +18,16 @@ The even-cycle-weight hypothesis in (1) is necessary even on bipartite graphs: s
 
 ## Proof idea
 
-Part (2) follows immediately from (1) by replacing each edge $e$ of weight $w(e)$ with a two-edge path whose halves both have weight $w(e)$ (making every cycle weight even, in fact a multiple of $2$); pulling back the resulting integral $T$-cut packing covers each original edge at most $2 w(e)$ times. Part (1) is proved by induction on $|V| + w(E)$ (Seymour 1981): by the Edmonds–Johnson $T$-join polytope theorem and LP duality, the LP optimum equals the minimum $T$-join weight; uncrossing laminarizes a fractional optimal $T$-cut packing, and the even-cycle-weight parity invariant ensures that contracting zero-weight edges or peeling off an integer cut preserves the even-cycle-weight property until an integral packing is obtained.
+Part (2) follows immediately from (1) by replacing each edge $e$ of weight $w(e)$ with a two-edge path whose halves both have weight $w(e)$ (making every cycle weight even, in fact a multiple of $2$); pulling back the resulting integral $T$-cut packing covers each original edge at most $2 w(e)$ times. Part (1) is proved by induction on $|V| + w(E)$ (Seymour 1981): by the Edmonds–Johnson theorem on the $T$-join dominant and LP duality, the LP optimum equals the minimum $T$-join weight; uncrossing laminarizes a fractional optimal $T$-cut packing, and the even-cycle-weight parity invariant ensures that contracting zero-weight edges or peeling off an integer cut preserves the even-cycle-weight property until an integral packing is obtained.
 
 ## Depends on
 
-- [T-joins and T-cuts](t-join-and-t-cut.md)
-- [Edmonds–Johnson T-join polytope theorem](edmonds-johnson-t-join-polytope.md)
+- [T-joins and the T-join dominant polyhedron](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/t-join-dominant.md)
+- [Every T-join meets every T-cut in an odd number of edges](t-join-and-t-cut.md)
 
 ## Proof depends on
 
-- [Edmonds–Johnson T-join polytope theorem](edmonds-johnson-t-join-polytope.md)
+- [Edmonds-Johnson theorem: a minimum T-join costs the minimum of the T-join dominant](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/edmonds-johnson-t-join-dominant.md)
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources

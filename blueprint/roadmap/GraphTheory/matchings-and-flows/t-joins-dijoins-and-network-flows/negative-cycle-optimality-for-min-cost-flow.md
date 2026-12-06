@@ -14,7 +14,7 @@ $$
 
 ## Proof idea
 
-For (1) $\Rightarrow$ (2), if $N_f$ had a negative-cost directed cycle $C$ with bottleneck residual capacity $\varepsilon > 0$, pushing $\varepsilon$ units around $C$ would produce a feasible flow $g$ with $c^\top g = c^\top f + \varepsilon c_f(C) < c^\top f$, contradicting optimality. For (2) $\Rightarrow$ (3), add a super-source $s_0$ with zero-cost arcs to every $v \in V$ and let $\pi(v)$ be the shortest-path distance from $s_0$ to $v$ in $N_f$ (well-defined because $N_f$ has no negative cycle); the triangle inequality gives $\pi(y) \le \pi(x) + c_f(x, y)$ on every residual arc. For (3) $\Rightarrow$ (1), any feasible flow $g$ satisfies $g - f$ is a circulation decomposable into nonnegative flows on cycles of $N_f$, and the potential-certificate identity gives $c^\top g - c^\top f \ge 0$.
+For (1) $\Rightarrow$ (2), if $N_f$ had a negative-cost directed cycle $C$ with bottleneck residual capacity $\varepsilon > 0$, pushing $\varepsilon$ units around $C$ would produce a feasible flow $g$ with $c^\top g = c^\top f + \varepsilon c_f(C) < c^\top f$, contradicting optimality. The implications (2) $\Rightarrow$ (3) and (3) $\Rightarrow$ (1) are the linked reduced-cost optimality certificate; what this page adds is (1) $\Rightarrow$ (2).
 
 ## Depends on
 

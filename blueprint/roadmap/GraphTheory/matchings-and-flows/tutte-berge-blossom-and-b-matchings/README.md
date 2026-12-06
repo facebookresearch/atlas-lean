@@ -1,13 +1,7 @@
-# Tutte–Berge structure, Edmonds' blossom algorithm, and b-matchings
+# Matching total dual integrality, b-matchings, and odd-cut separation
 
-Nonbipartite matching theory beyond Kőnig's theorem: the Tutte–Berge formula, Gallai–Edmonds decomposition, Edmonds' blossom contraction and matching algorithm, Cunningham–Marsh total dual integrality, $b$-matchings and the Edmonds–Johnson polytope, and Padberg–Rao odd-cut separation.
+Polyhedral matching theory beyond the Gallai–Edmonds structure and Edmonds' blossom algorithm: Cunningham–Marsh total dual integrality, $b$-matchings and the Edmonds–Johnson polytope, and Padberg–Rao odd-cut separation.
 
-- [Tutte–Berge maximum matching formula](tutte-berge-formula.md)
-- [Factor-critical graphs and the Gallai–Edmonds partition](factor-critical-graph.md)
-- [Gallai–Edmonds structure theorem](gallai-edmonds-structure-theorem.md)
-- [Alternating forests and blossoms](alternating-forest-and-blossom.md)
-- [Edmonds' blossom contraction theorem](edmonds-blossom-contraction-theorem.md)
-- [Correctness and complexity of Edmonds' blossom algorithm](edmonds-blossom-algorithm-correctness.md)
 - [Cunningham–Marsh total dual integrality of the matching system](cunningham-marsh-tdi-matching-system.md)
 - [b-matchings and capacitated b-matchings](b-matching-and-capacitated-b-matching.md)
 - [Edmonds–Johnson b-matching polytope theorem](edmonds-johnson-b-matching-polytope.md)
@@ -15,6 +9,7 @@ Nonbipartite matching theory beyond Kőnig's theorem: the Tutte–Berge formula,
 
 ## Related topics
 
+- [Gallai-Edmonds Structure and Blossoms](../gallai-edmonds-structure-and-blossoms/README.md): the Tutte–Berge formula, factor-critical graphs, the Gallai–Edmonds structure theorem, blossom shrinking and Edmonds' cardinality matching algorithm.
 - [Matching polytope](../matching-polytope/README.md): Edmonds' odd-set descriptions of the matching and perfect matching polytopes.
 - [Berge's lemma](../berge-s-lemma/README.md): augmenting-path optimality characterization for matchings.
 - [Kőnig's theorem](../k-nig-s-theorem/README.md): bipartite matching–cover duality.
