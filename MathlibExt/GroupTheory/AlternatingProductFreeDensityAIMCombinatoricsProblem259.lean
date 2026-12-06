@@ -21,6 +21,9 @@ AIM workshop Recent trends in additive combinatorics, Problem 4.3 (V. Sós): let
 product-free subset of a group `G` with `|G| = n` (the list prints 'an abelian group', then turns to
 `G = Aₙ`). How large can `P` be? Green conjectures that for `G = Aₙ` one has `|P| = o(|Aₙ|)`.
 
+Green's conjecture is the formalized part; the open-ended 'how large can `P` be' for general groups
+is not formalized.
+
 ## Main declarations
 
 * `productFreeAlternatingDensityTendsToZero`: Green's conjecture, stated with MathlibExt's
