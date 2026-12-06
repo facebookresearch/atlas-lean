@@ -39,14 +39,15 @@ namespace WantedExt.Biology.Neuroscience.BalancedStateBreakdownWanted
 
 open Matrix
 
-/-- **Dale's law**: each column of `W` is entrywise nonnegative (excitatory) or
-entrywise nonpositive (inhibitory). -/
+/-- **Dale's law**: each column of a real square matrix `W` is entrywise nonnegative
+(excitatory) or entrywise nonpositive (inhibitory). -/
 def DalesLaw {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∀ b, (∀ a, 0 ≤ W a b) ∨ (∀ a, W a b ≤ 0)
 
 /-- **Breakdown of the classical balanced state** (Baker, Zhu and Rosenbaum 2020,
-Methods, Theorem 1). Let `W` be a real nonsingular `n × n` matrix satisfying
-Dale's law, with every column nonzero and at least one positive entry. Then the
+Methods, Theorem 1 and the remark after its proof). Let `W` be a real nonsingular
+`n × n` matrix satisfying Dale's law, with every column nonzero and at least one
+positive entry. Then the
 set of purely excitatory stimuli `X` (all entries strictly positive) for which
 the balanced rate vector `r = -W⁻¹ X` has a negative entry is infinite (hence
 nonempty).
@@ -57,8 +58,8 @@ each constructed `X` strictly positive.
 
 Sources: C. Baker, V. Zhu, R. Rosenbaum, "Nonlinear stimulus representations
 in neural circuits with approximate excitatory-inhibitory balance", PLoS
-Computational Biology 16 (2020) e1008192, Methods (Theorem 1 with proof),
-https://doi.org/10.1371/journal.pcbi.1008192. -/
+Computational Biology 16 (2020) e1008192, Methods (Theorem 1 and the remark after its
+proof), https://doi.org/10.1371/journal.pcbi.1008192. -/
 public theorem_wanted infinite_pos_stimulus_neg_rate
     (n : ℕ) (W : Matrix (Fin n) (Fin n) ℝ)
     (hdet : W.det ≠ 0)
