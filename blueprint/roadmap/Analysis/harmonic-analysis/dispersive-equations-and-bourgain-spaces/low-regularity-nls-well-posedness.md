@@ -27,10 +27,6 @@ with sign $\sigma \in \{-1, +1\}$ and odd integer $p \ge 3$ (or general $p > 1$ 
 
 ## Expansion
 
-Derived proof route for clause 2, not stated in the sources (it follows from Tao's Proposition 2.13 and Lemma 2.11): the periodic $L^4_{t,x}$ Strichartz estimate gives, for $b > 1/2$ sufficiently close to $1/2$ and some $\delta > 0$,
-
-$$\||u|^2 u\|_{X^{0, b-1}([-T, T])} \lesssim T^\delta \|u\|_{X^{0, b}([-T, T])}^3,$$
-
 closing contraction on a time interval depending only on $\|u_0\|_{L^2(\mathbb{T})}$, and $L^2$-mass conservation iterates the solution to all $t \in \mathbb{R}$.
 
 ## Sources

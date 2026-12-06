@@ -25,8 +25,6 @@ For $k = 2$, $\gamma_2(t) = (t, t^2)$ is the parabola in $\mathbb{R}^2$ and the 
 
 ## Expansion
 
-Derived here, not stated in the source (Bourgain, Demeter and Guth prove only $p = k(k+1)$, in the extension-operator form above, and do not pursue other $p$): in Fourier-support form, with $\Theta_\delta$ the anisotropic cap decomposition of the $\delta$-neighborhood $\mathcal{N}_\delta(\gamma_k)$ over intervals of length $\delta^{1/k}$ (each cap $\theta$ having thickness $\delta^{j/k}$ along $\gamma_k^{(j)}$), the [decoupling constant](l2-decoupling-constant.md) satisfies $D_p(\mathcal{N}_\delta(\gamma_k), \Theta_\delta) \le C_{\varepsilon, k, p}\, \delta^{-\varepsilon}$ for every $2 \le p \le k(k+1)$.
-
 Decompose the Bourgain–Demeter–Guth proof into: (1) affine rescaling invariance of $\gamma_k$ on subintervals of $[0, 1]$, (2) multilinear Kakeya and Brascamp–Lieb inequalities for transversal $k$-tuples of arcs of $\gamma_k$, (3) induction on dimension $k$ handling narrow tuples via lower-degree moment curves, and (4) multiscale ball inflation closing at $p = k(k+1)$.
 
 ## Remarks
