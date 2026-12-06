@@ -7,12 +7,14 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [BIN PACKING belongs to NP](bin-packing-mem-np.md), and [PARTITION reduces to BIN PACKING](partition-dec-poly-many-one-red-bin-pack.md), a reduction in the direction from PARTITION to this problem. Since PARTITION is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The bin packing decision problem](bin-packing-dec.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [BIN PACKING belongs to NP](bin-packing-mem-np.md)
 - [PARTITION reduces to BIN PACKING](partition-dec-poly-many-one-red-bin-pack.md)
