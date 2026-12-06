@@ -13,6 +13,10 @@ First lift the arrow as a raw Verdier fraction. Write the quadratic value at $Y$
 - [Filtered continuity of the infinite-loop-space functor](../stable-completions/omega-infinity-filtered-colimits.md)
 - [Poincare objects](../poincare-object.md)
 
+## Proof depends on
+
+- [Kan extension by raw Verdier fractions](../hermitian-localization-and-boundary-lifts/raw-verdier-fraction-kan-formulas.md)
+
 ## Expansion
 
 1. Lift the arrow using the raw Verdier fraction formula. Compute the quadratic value of its source in the quotient as a filtered colimit over modifications by kernel objects, then factor the compact parameter map and its specified homotopy at one stage.

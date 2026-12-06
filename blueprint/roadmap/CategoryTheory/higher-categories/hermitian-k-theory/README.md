@@ -41,6 +41,7 @@ The statements below develop hermitian k theory.
 - [Pairing duality and categorical Thom constructions](categorical-thom-and-pairing-duality/README.md)
 - [Algebraic surgery and Null diagrams](algebraic-surgery-and-null-diagrams/README.md)
 - [Surgery slices and relative lifting](surgery-segal-and-relative-lifting/README.md)
+- [Hermitian localization and boundary lifts](hermitian-localization-and-boundary-lifts/README.md)
 
 ## Spectra, norms and classical comparisons
 
