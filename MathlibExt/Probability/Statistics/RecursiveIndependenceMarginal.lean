@@ -160,7 +160,7 @@ blocks need not be disjoint; Peña et al. state this for mutually disjoint block
 Source: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
 without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
 Artificial Intelligence (UAI 2006), numbering of arXiv:1206.6847v1 (the version read): Section 4,
-proof of Theorem 5, first sentence. -/
+first step of the proof of Theorem 5. -/
 theorem blockCI_map_restrict_iff (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
     (K : Finset V) (A B S : Finset K) :
     BlockCI (μ.map K.restrict) A B S ↔ BlockCI μ (A.map (.subtype (· ∈ K)))
@@ -190,7 +190,7 @@ transitivity over disjoint blocks of `K`. No positivity assumption is needed.
 Source: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
 without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
 Artificial Intelligence (UAI 2006), numbering of arXiv:1206.6847v1 (the version read): Section 4,
-Theorem 5, first sentence, and its proof. -/
+Theorem 5, first claim, and its proof. -/
 theorem IsCWT.map_restrict {μ : Measure (∀ i, E i)} [IsProbabilityMeasure μ] (h : IsCWT μ)
     (K : Finset V) : IsCWT (μ.map K.restrict) where
   composition A B C S hAB hAC hAS hBC hBS hCS h₁ h₂ := by
@@ -247,8 +247,8 @@ Counting measure on each coordinate makes positivity a requirement on every join
 Source: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
 without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
 Artificial Intelligence (UAI 2006), numbering of arXiv:1206.6847v1 (the version read): Section 4,
-Theorem 5, first sentence (composition and weak transitivity of the marginal); the positivity of
-the marginal is derived here. -/
+Theorem 5, first claim (composition and weak transitivity of the marginal); the positivity of the
+marginal is derived here. -/
 theorem isPCWT_marginal (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
     (h : IsPCWT μ (fun _ => Measure.count)) (K : Finset V) :
     IsPCWT (μ.map K.restrict) (fun _ => Measure.count) := by
