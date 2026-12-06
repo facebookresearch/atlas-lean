@@ -14,13 +14,13 @@ where gaps are treated as missing data (summed over all states). The supremum ne
 
 **Consequence.** For any model of sequence evolution with indels under which monotypic alignments have positive probability, maximum likelihood with gaps as missing data can fail to be statistically consistent, even when given the true alignment.
 
-## Depends on
-
-- [Jukes–Cantor transition probability](../../../substitution-models/jukes-cantor-model/jc-prob.md)
-
 ## Expansion
 
 At any site of a monotypic alignment, the observed characters all agree, so letting every $p(e) \to 0$ makes the likelihood of the site equal to the root probability $1/4$ of that nucleotide; no setting can do better since the site likelihood is at most the probability of the root state matching the observed nucleotide. Multiplying over $R$ independent sites gives $(1/4)^R$ for every topology, so the likelihood carries no information about $T$. If a process with insertions and deletions can produce, with probability bounded away from zero, alignments that are monotypic after removing gaps (for example when substitution rates are very low but indels frequent), ML returns all trees with that probability, and so cannot converge to the true tree.
+
+Statement prerequisites:
+
+- [Jukes–Cantor transition probability](../../../substitution-models/jukes-cantor-model/jc-prob.md)
 
 ## Sources
 
