@@ -12,19 +12,15 @@ public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
-# Source Ext actions on the additive cokernel of an exact functor
+# Yoneda actions on Ext-image cokernels
 
-For an additive exact functor `F : C ⥤ D`, quotient `Ext(FX,FY,n)` by the image of
-`Ext(X,Y,n)`. Source Ext classes act on this additive quotient by Yoneda composition.
-Composition with their images preserves the image subgroup because `F` preserves Yoneda
-products. These are actions by source classes; no ideal condition on the target image is
-needed, and no product of two quotient classes is defined.
+For an additive exact functor `F : C ⥤ D`, the additive cokernel of
+`Ext(X,Y,n) → Ext(FX,FY,n)` carries left and right actions of source Yoneda
+classes. Their images preserve the image subgroup because `F` preserves
+Yoneda composition.
 
-An exact additive functor on the target induces a map of these cokernels and commutes
-with both source actions. All category and Ext universes are independent.
-
-Place: CategoryTheory/homological-algebra/resolutions-and-derived-functors |
-  Ext groups in abelian categories
+An exact additive functor on the target induces a map of these cokernels
+that commutes with both actions. The category and Ext universes are independent.
 -/
 
 @[expose] public noncomputable section
