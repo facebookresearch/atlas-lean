@@ -38370,6 +38370,8 @@
 "Cslib.LTS.τSTr.rootedWeakStep_trans": "471bfb7c2b9778b7",
 "Cslib.LTS.τSTr.trans_sTr": "22cef6d7c37c9927",
 "Cslib.LTS.τSTr_iff_exists_mtr": "b097db4c1592c621",
+"Cslib.LabellingMapInversionWanted.inversionEventProbability": "14d5f16fa9c3eb0f",
+"Cslib.LabellingMapInversionWanted.labelling_map_inverter_learns_wanted": "189523b195ab7961",
 "Cslib.LambdaCalculus.DeBruijn.Untyped.LocallyNamelessBridge.equivLocallyNameless": "3027ed3c2c300036",
 "Cslib.LambdaCalculus.DeBruijn.Untyped.LocallyNamelessBridge.equivLocallyNamelessClosed": "276c9bdcbd87634e",
 "Cslib.LambdaCalculus.DeBruijn.Untyped.LocallyNamelessBridge.instantiate": "90501b2e30801145",

@@ -12,11 +12,13 @@ and if $\ln|\kappa| + \ln(1/\delta) \le \varepsilon m$ the last term may be repl
 
 A returned key consistent with the sample is a consistent hypothesis from the finite class $\{F_k\}$. By the union bound over keys, the probability that some key with error above $\varepsilon$ is consistent with $m$ independent uniform examples is at most $|\kappa|(1-\varepsilon)^m$. Otherwise the inverter failed to be consistent.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Learning from uniform random examples](../../circuit-complexity/learning-under-the-uniform-distribution/learning-from-uniform-random-examples.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Union bound over a finite class (the Occam bound)](../../../ComputerScience/machine-learning/pac-learning/occam-bound-for-consistent-learners/pi-exists-bad-consistent-le.md)
 
