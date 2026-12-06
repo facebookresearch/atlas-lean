@@ -6,7 +6,9 @@ Johnson's algorithm (the method of conditional expectations applied to a uniform
 
 A uniformly random assignment satisfies a clause with $k$ distinct literals with probability $1 - 2^{-k}$. Fixing the variables one by one, always choosing the value that does not decrease the conditional expectation of the number of satisfied clauses, ends at an assignment at least as good as the expectation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The MAX-3SAT objective](../approximability-of-max-3sat/max3-satval.md)
 - [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
