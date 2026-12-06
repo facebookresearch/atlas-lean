@@ -83,15 +83,15 @@ noncomputable def portfolio : Fin 3 → ClaimRecord := ![classA, classB, classC]
   simp
 
 private theorem exposure_portfolio : (pooled portfolio).exposure = 200 := by
-  rw [exposure_pooled, Fin.sum_univ_three]
+  rw [(pooled_frequency_severity_lossCost portfolio).1.1, Fin.sum_univ_three]
   norm_num [portfolio]
 
 private theorem count_portfolio : (pooled portfolio).count = 5 := by
-  rw [count_pooled, Fin.sum_univ_three]
+  rw [(pooled_frequency_severity_lossCost portfolio).1.2.1, Fin.sum_univ_three]
   rfl
 
 private theorem totalLoss_portfolio : (pooled portfolio).totalLoss = 15000 := by
-  rw [totalLoss_pooled, Fin.sum_univ_three]
+  rw [(pooled_frequency_severity_lossCost portfolio).1.2.2, Fin.sum_univ_three]
   norm_num [portfolio]
 
 -- The class ratios of the table: A has frequency `0.04`, loss cost `80` and mean severity `2,000`,
@@ -138,8 +138,9 @@ example : (pooled portfolio).lossCost = 1 / 2 * 80 + 1 / 4 * 140 + 1 / 4 * 0 := 
 
 -- The claim-weighted average over the classes with claims: `0.8 · 2,000 + 0.2 · 7,000 = 3,000`.
 example : (pooled portfolio).severity = some (4 / 5 * 2000 + 1 / 5 * 7000) := by
-  obtain ⟨-, -, -, hsev, -, -⟩ := pooled_frequency_severity_lossCost portfolio
-  rw [hsev (by rw [← count_pooled, count_portfolio]; norm_num) ![2000, 7000, 0] (fun j hj => by
+  obtain ⟨⟨-, hc, -⟩, -, -, hsev, -, -⟩ := pooled_frequency_severity_lossCost portfolio
+  have hN : 0 < ∑ j, (portfolio j).count := by rw [← hc, count_portfolio]; norm_num
+  rw [hsev hN ![2000, 7000, 0] (fun j hj => by
     fin_cases j
     · rw [severity_of_pos _ hj]
       norm_num [portfolio]
@@ -175,7 +176,8 @@ example : (pooled portfolio).frequency * ((2000 + 7000) / 2) = 112.5 ∧
 -- Negative witness: dropping class C from the portfolio gives the loss cost
 -- `15,000 / 150 = 100`, not `75`.
 example : (pooled ![classA, classB]).lossCost = 100 := by
-  rw [lossCost, totalLoss_pooled, exposure_pooled, Fin.sum_univ_two, Fin.sum_univ_two]
+  obtain ⟨⟨he, -, hL⟩, -⟩ := pooled_frequency_severity_lossCost ![classA, classB]
+  rw [lossCost, hL, he, Fin.sum_univ_two, Fin.sum_univ_two]
   norm_num
 
 -- A portfolio of claim-free classes has frequency and loss cost `0` and no mean severity.
