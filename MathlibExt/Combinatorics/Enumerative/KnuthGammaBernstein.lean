@@ -28,6 +28,7 @@ $(1-Y^2)^{(v-1)/2}$, without needing endpoint regularity. The same moments trans
 polynomial identity (Equation (61)), derived by shifted Legendre reflection, to Proposition 7.
 For natural `n` and real `v > -1`, evaluating the Bernstein form at two gives
 Theorem 17's first weighted alternating sum.
+Applying the moments to $(1-(1+X))^n=(-X)^n$ gives Corollary 1.
 The alternating expansion of Equation (43) gives Theorem 13 by the same moment transform.
 The even-index sum of Corollary 2 follows by evaluating the Bernstein form at zero.
 For the odd-index sum, set the second index of equation (14) to one and scale by $2^n$.
@@ -45,6 +46,7 @@ have the parity of their indices on the summation interval and `-1 < v.re`.
   https://math.colgate.edu/~integers/aa19/aa19.pdf.
   For real $v > -1$, the alternating identity of Corollary 3 (p. 15) is the case
   `p = q = id` of equation (38).
+  Corollary 1 is equation (15) (p. 7).
 * I. Gradshteyn and I. Ryzhik, *Table of Integrals, Series, and Products*, 7th edition,
   Elsevier, 2007, entry 3.621.5 (the beta integral credited in Adegoke's Lemma 1).
 * Adegoke, Theorem 17, second identity (p. 19): evaluating equation (44) at $x = 2$
@@ -289,6 +291,62 @@ private lemma moment_binomial (t a b : ℂ) (p : ℂ[X]) (n : ℕ) :
     moment t ((C a * p + C b) ^ n) =
       ∑ k ∈ range (n + 1), (n.choose k : ℂ) * a ^ k * b ^ (n - k) * moment t (p ^ k) := by
   simpa only [mul_one] using moment_binomial_mul t a b p 1 n
+
+/-- **One-parameter generalization of Knuth's old sum.** For every natural number $n$ and every
+real number $v > -1$,
+$$
+\sum_{k=0}^{n} \frac{(-1)^k \binom{n}{k}}{2^k} \binom{2k+v}{(2k+v)/2} \binom{k+v}{v/2}^{-1}
+$$
+equals $\binom{n}{n/2} 2^{-n} \binom{(n+v)/2}{v/2}^{-1}$ if $n$ is even and $0$ if $n$ is odd.
+Here $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ is the generalized binomial
+coefficient of complex arguments, which at natural arguments is the ordinary binomial coefficient.
+
+This is equation (15) of the source.
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Corollary 1 (`integers-2026-A19-cor-1`). -/
+public theorem knuth_old_sum_gammaBinom (n : ℕ) (v : ℝ) (hv : -1 < v) :
+    ∑ k ∈ range (n + 1),
+        (-1 : ℂ) ^ k * (n.choose k : ℂ) / 2 ^ k *
+          gammaBinom (2 * k + v) ((2 * k + v) / 2) * (gammaBinom (k + v) (v / 2))⁻¹ =
+      if Even n then
+        (n.choose (n / 2) : ℂ) / 2 ^ n * (gammaBinom ((n + v) / 2) (v / 2))⁻¹
+      else 0 := by
+  let t : ℂ := (v : ℂ) / 2
+  have ht : -(1 / 2 : ℝ) < t.re := by
+    dsimp [t]
+    rw [Complex.div_ofNat_re, Complex.ofReal_re]
+    linarith
+  have hv' : (v : ℂ) = 2 * t := by dsimp [t]; ring
+  -- The alternating binomial expansion of (1 - (1 + X))^n is just (-X)^n.
+  have hpoly : C (-1) * (1 + X : ℂ[X]) + C 1 = C (-1) * X := by
+    simp only [map_neg, map_one]
+    ring
+  have h := congrArg (fun p : ℂ[X] ↦ moment t (p ^ n)) hpoly
+  simp only [moment_binomial, moment_one_add_X_pow t ht, one_pow, mul_one] at h
+  rw [mul_pow, ← map_pow, moment_C_mul, moment_X_pow] at h
+  rw [hv']
+  refine Eq.trans ?_ (h.trans ?_)
+  · refine sum_congr rfl fun k _ ↦ ?_
+    rw [show (2 * t) / 2 = t by ring, ← shiftedMoment_eq t ht k]
+    simp only [div_eq_mul_inv, one_mul]
+    ac_rfl
+  · by_cases hn : Even n
+    · rw [ite_eq_left hn]
+      obtain ⟨j, hj⟩ := hn
+      rw [show n = 2 * j by omega, show 2 * j / 2 = j by omega,
+        monomialMoment_even, pow_mul, neg_one_sq, one_pow, one_mul]
+      have hcomp : gammaBinom ((2 * (j : ℂ) + 2 * t) / 2) j =
+          gammaBinom (((2 * j : ℕ) + 2 * t) / 2) (2 * t / 2) := by
+        rw [show ((2 * (j : ℂ) + 2 * t) / 2) = j + t by ring,
+          show (((2 * j : ℕ) + 2 * t) / 2 : ℂ) = j + t by push_cast; ring,
+          show 2 * t / 2 = t by ring, gammaBinom, gammaBinom,
+          show (j : ℂ) + t - j = t by ring, show (j : ℂ) + t - t = j by ring, mul_comm]
+      rw [← evenMoment_eq t ht j, hcomp]
+      ring
+    · rw [ite_eq_right hn]
+      have hmod : n % 2 ≠ 0 := fun hm ↦ hn (Nat.even_iff.mpr hm)
+      rw [show n = 2 * (n / 2) + 1 by omega, monomialMoment_odd, mul_zero]
 
 /-- **Two-parameter generalization of Knuth's old sum.** For all natural numbers $m$ and $n$ and
 every real number $v > -1$,

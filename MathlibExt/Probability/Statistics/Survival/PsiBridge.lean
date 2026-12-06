@@ -123,6 +123,12 @@ theorem isControl_pureJumpFun (T : Finset ι) (s a : ι → ℝ) (lo hi : ℝ) :
   rw [pureJumpFun_sub T s a hyx, pureJumpFun_sub T s _ hyx]
   exact Finset.abs_sum_le_sum_abs _ _
 
+/-- A pure-jump integrator takes the same value at `y ≤ x` if no jump time `s j`, `j ∈ T`,
+lies in `(y, x]`. -/
+private theorem pureJumpFun_eq_of_no_jump (T : Finset ι) (s a : ι → ℝ) {x y : ℝ} (hyx : y ≤ x)
+    (h : ∀ j ∈ T, ¬ (y < s j ∧ s j ≤ x)) : pureJumpFun T s a x = pureJumpFun T s a y := by
+  simpa [Finset.filter_eq_empty_iff.2 h, sub_eq_zero] using pureJumpFun_sub T s a hyx
+
 /-- **Product integral of a pure-jump integrator with finitely many jumps**: if the jump times
 `s j`, `j ∈ T`, are distinct, then `∏_{(lo, hi]} (1 + dA) = ∏_{lo < s j ≤ hi} (1 + a j)`.
 The proof splits `[lo, hi]` at the first jump in `(lo, hi]` by multiplicativity
@@ -145,15 +151,10 @@ theorem productIntegral_pureJumpFun (T : Finset ι) (s a : ι → ℝ) (hs : Set
     have hcongr : ∀ x ∈ Set.Icc lo hi,
         pureJumpFun T s a x = (fun _ => pureJumpFun T s a lo) x := by
       intro x hx
-      have hempty : (T.filter fun j => lo < s j ∧ s j ≤ x) = ∅ := by
-        refine Finset.filter_eq_empty_iff.2 fun j hjT hj => ?_
-        have hjF : j ∈ F := Finset.mem_filter.2 ⟨hjT, hj.1, hj.2.trans hx.2⟩
-        rw [hFe] at hjF
-        exact Finset.notMem_empty j hjF
-      have := pureJumpFun_sub T s a hx.1
-      rw [hempty, sum_empty] at this
-      simp only
-      linarith
+      refine pureJumpFun_eq_of_no_jump T s a hx.1 fun j hjT hj => ?_
+      have hjF : j ∈ F := Finset.mem_filter.2 ⟨hjT, hj.1, hj.2.trans hx.2⟩
+      rw [hFe] at hjF
+      exact Finset.notMem_empty j hjF
     rw [productIntegral_congr hlh hcongr, productIntegral_const, hFe, prod_empty]
   · obtain ⟨j₀, hj₀F, hmin⟩ := F.exists_min_image s hFne
     have hj₀ := Finset.mem_filter.1 hj₀F
@@ -191,13 +192,9 @@ theorem productIntegral_pureJumpFun (T : Finset ι) (s a : ι → ℝ) (hs : Set
       · subst hxc
         simp only [le_refl, ite_true]
       · simp only [not_le.2 hxc, ite_false]
-        have hempty : (T.filter fun j => lo < s j ∧ s j ≤ x) = ∅ := by
-          refine Finset.filter_eq_empty_iff.2 fun j hjT hj => ?_
-          have := hmin j (Finset.mem_filter.2 ⟨hjT, hj.1, hj.2.trans (hxc.le.trans hchi)⟩)
-          linarith [hj.2]
-        have := pureJumpFun_sub T s a hx.1
-        rw [hempty, sum_empty] at this
-        linarith
+        refine pureJumpFun_eq_of_no_jump T s a hx.1 fun j hjT hj => ?_
+        have := hmin j (Finset.mem_filter.2 ⟨hjT, hj.1, hj.2.trans (hxc.le.trans hchi)⟩)
+        linarith [hj.2]
     have hstep : productIntegral (pureJumpFun T s a) lo (s j₀) = 1 + a j₀ := by
       rw [productIntegral_congr hloc.le hconst, productIntegral_step hloc le_rfl,
         pureJumpFun_sub T s a hloc.le, hleft, sum_singleton]
