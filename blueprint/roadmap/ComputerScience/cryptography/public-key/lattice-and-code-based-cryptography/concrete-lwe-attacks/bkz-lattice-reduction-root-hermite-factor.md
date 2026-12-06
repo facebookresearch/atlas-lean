@@ -1,10 +1,10 @@
 # Aborted BKZ lattice reduction and the root Hermite factor bound
 
-Hanrot–Pujol–Stehlé's modified BKZ algorithm BKZ'-$\beta$, aborted after polynomially many SVP-oracle calls, outputs on a $d$-dimensional full-rank lattice a basis whose first vector has norm at most $2 \nu_\beta^{(d - 1)/(2(\beta - 1)) + 3/2} (\det \Lambda)^{1/d}$, where $\nu_\beta = \max_{k \le \beta} \gamma_k$.
+Hanrot–Pujol–Stehlé's modified BKZ algorithm BKZ'-$\beta$, aborted after polynomially many calls to a $\beta$-dimensional HKZ-reduction algorithm, outputs on a $d$-dimensional full-rank lattice a basis whose first vector has norm at most $2 \nu_\beta^{(d - 1)/(2(\beta - 1)) + 3/2} (\det \Lambda)^{1/d}$, where $\nu_\beta = \max_{k \le \beta} \gamma_k$.
 
-Let $\Lambda \subset \mathbb{R}^d$ be a full-rank lattice of dimension $d \ge 2$ with covolume $\det(\Lambda) > 0$ and initial basis $(b_1^{(0)}, \dots, b_d^{(0)})$, let $\beta$ be an integer block size with $2 \le \beta \le d$, let $\gamma_k$ denote Hermite's constant in dimension $k$, and set $\nu_\beta = \max_{k \le \beta} \gamma_k$. Consider Hanrot–Pujol–Stehlé's modified algorithm BKZ'-$\beta$ (Section 3, Algorithm 2): each tour HKZ-reduces each projected block of rank at most $\beta$, using a $\beta$-dimensional SVP oracle, and then size-reduces the basis; the algorithm is stopped at the end of a tour.
+Let $\Lambda \subset \mathbb{R}^d$ be a full-rank lattice of dimension $d \ge 2$ with covolume $\det(\Lambda) > 0$ and initial basis $(b_1^{(0)}, \dots, b_d^{(0)})$, let $\beta$ be an integer block size with $2 \le \beta \le d$, let $\gamma_k$ denote Hermite's constant in dimension $k$, and set $\nu_\beta = \max_{k \le \beta} \gamma_k$. Consider Hanrot–Pujol–Stehlé's modified algorithm BKZ'-$\beta$ (Section 3, Algorithm 2): each tour HKZ-reduces the projected blocks $b_k, \dots, b_{k+\beta-1}$ for $k = 1, \dots, d - \beta + 1$, each of rank exactly $\beta$, and then size-reduces the basis; the algorithm is stopped at the end of a tour.
 
-**Theorem (Hanrot–Pujol–Stehlé, Theorem 1).** After $O\bigl((d^3 / \beta^2)\bigl(\log d + \log\log(\max_i \|b_i^{(0)}\|_2 / (\det \Lambda)^{1/d})\bigr)\bigr)$ calls to the SVP oracle, the first basis vector $b_1 \in \Lambda \setminus \{0\}$ satisfies
+**Theorem (Hanrot–Pujol–Stehlé, Theorem 1).** After $O\bigl((d^3 / \beta^2)\bigl(\log d + \log\log(\max_i \|b_i^{(0)}\|_2 / (\det \Lambda)^{1/d})\bigr)\bigr)$ calls to a $\beta$-dimensional HKZ-reduction algorithm, the first basis vector $b_1 \in \Lambda \setminus \{0\}$ satisfies
 
 $$
 \|b_1\|_2 \le 2 \nu_\beta^{\frac{d - 1}{2(\beta - 1)} + \frac{3}{2}} (\det \Lambda)^{1/d}.
@@ -16,14 +16,6 @@ Model the log-norms of the Gram–Schmidt vectors $\log \|\widetilde{b}_i\|_2$ a
 
 $$
 \left(\frac{d - 1}{2(\beta - 1)} + \frac{3}{2}\right) \log \nu_\beta + \log 2.
-$$
-
-## Expansion
-
-Derived here, not stated in Theorem 1: writing $\delta'_\beta = \nu_\beta^{1/(2(\beta - 1))}$ for the BKZ'-$\beta$ root factor, the bound reads
-
-$$
-\|b_1\|_2 \le \mathrm{poly}(\beta) \cdot (\delta'_\beta)^d (\det \Lambda)^{1/d}.
 $$
 
 ## Remarks

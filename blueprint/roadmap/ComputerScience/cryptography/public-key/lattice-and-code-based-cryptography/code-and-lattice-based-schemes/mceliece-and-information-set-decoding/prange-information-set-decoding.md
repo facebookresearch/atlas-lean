@@ -11,21 +11,10 @@ p_{\mathrm{Prange}}(n, k, t) = \frac{\binom{n - t}{k}}{\binom{n}{k}} = \frac{\bi
 $$
 
 2. Whenever $H_J$ is invertible and $e_I = 0$, the vector $e_J = H_J^{-1} s$ equals the exact restriction of $e$ to $J$ and the iteration recovers $e$.
+
 ## Proof sketch
 
-There are $\binom{n}{k}$ equally likely $k$-element subsets $I \subseteq \{1, \dots, n\}$, and exactly $\binom{n - t}{k}$ of them are disjoint from the $t$-element support $\mathrm{supp}(e)$. Expanding factorials gives $\binom{n-t}{k}/\binom{n}{k} = \binom{n-k}{t}/\binom{n}{t}$. When $e_I = 0$, $s = H e^{\mathsf T} = H_J e_J^{\mathsf T}$, so invertibility of $H_J$ yields $H_J^{-1} s = e_J$ uniquely with Hamming weight $t$. For uniformly random $H \in \mathbb{F}_2^{r \times n}$, invertibility of $H_J$ occurs with probability $\prod_{i=1}^r (1 - 2^{-i}) > 0.288$ independently of $J$ and $e$, yielding the average per-iteration success probability below.
-
-## Expansion
-
-Derived here, not stated in the cited sources: one iteration costs $O(r^2 n)$ bit operations, and
-
-averaged jointly over a uniformly random matrix $H \in \mathbb{F}_2^{r \times n}$ and a uniformly random $k$-subset $I$, the single-iteration recovery probability equals
-
-$$
-p_{\mathrm{Prange}}(n, k, t) \cdot \prod_{i=1}^r (1 - 2^{-i}) > 0.288 \cdot p_{\mathrm{Prange}}(n, k, t),
-$$
-
-whereas for a fixed matrix $H$ the iteration succeeds with probability equal to the fraction of $k$-subsets $I$ avoiding $\mathrm{supp}(e)$ for which $H_{I^c}$ is invertible.
+There are $\binom{n}{k}$ equally likely $k$-element subsets $I \subseteq \{1, \dots, n\}$, and exactly $\binom{n - t}{k}$ of them are disjoint from the $t$-element support $\mathrm{supp}(e)$. Expanding factorials gives $\binom{n-t}{k}/\binom{n}{k} = \binom{n-k}{t}/\binom{n}{t}$. When $e_I = 0$, $s = H e^{\mathsf T} = H_J e_J^{\mathsf T}$, so invertibility of $H_J$ yields $H_J^{-1} s = e_J$ uniquely with Hamming weight $t$.
 
 ## Depends on
 
