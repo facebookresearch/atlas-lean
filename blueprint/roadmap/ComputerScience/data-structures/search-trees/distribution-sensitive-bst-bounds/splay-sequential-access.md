@@ -2,7 +2,9 @@
 
 For every initial splay tree on $n$ keys, accessing all keys in increasing order $1, 2, \dots, n$ by splaying costs $O(n)$ rotations in total.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Splay operation](../splay-tree/splay.md)
 
