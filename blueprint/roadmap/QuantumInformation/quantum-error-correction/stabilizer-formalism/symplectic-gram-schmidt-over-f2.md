@@ -13,11 +13,13 @@ $x_j \in V^{\perp}$ pairing with $z_j$ only, and replacing $x_2, \dots, x_k$ in 
 with the $x_i$ already replaced, makes them isotropic while keeping $\omega(z_i, x_j) = \delta_{ij}$, as in Gram–Schmidt
 orthogonalization.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md): nondegeneracy of the symplectic form
 
