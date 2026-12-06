@@ -20,19 +20,15 @@ A policy that is greedy for $Q_h^\star$ at every stage attains $V_h^\star(x)$ fo
 
 The stationary special case has $P_1 = \dots = P_H = P$ and $r_1 = \dots = r_H = r$.
 
-## Depends on
-
-- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The two models are not interchangeable in bounds. A stage-dependent model with $S$ states is a stationary model on the $SH$ states $(x, h)$, so a guarantee proved for stationary models transfers to stage-dependent ones only with $S$ replaced by $SH$; Jin, Allen-Zhu, Bubeck and Jordan note that this costs a factor $\sqrt{H}$ in the leading regret term of Azar, Osband and Munos, whose analysis assumes $P_1 = \dots = P_H$. Lower bounds reflect the same gap: Domingues, Ménard, Kaufmann and Valko prove a minimax regret lower bound for stage-dependent transitions that is a factor $\sqrt{H}$ larger than the one their construction gives with stage-independent transitions.
 
 Sources also differ in normalization. Per-step deterministic rewards in $[0, 1]$, as above, give returns in $[0, H]$. Zhang, Chen, Lee and Du allow random rewards and assume only that every episode's total reward lies in $[0, H]$; Li, Wang and Yang assume per-step rewards in $[0, 1]$ with total reward at most $1$, so that their accuracy $\varepsilon$ corresponds to $H\varepsilon$ in the per-step normalization. Some sources index stages $0, \dots, H-1$. Randomized and history-dependent policies do not exceed $V^\star$, so restricting to deterministic Markov policies loses nothing in the definition of $V^\star$. The recursion is the finite-horizon dynamic programming algorithm; the [optimality of the dynamic programming algorithm](../../../heuristic-search-and-planning/optimality-of-stationary-policies/is-greatest-n-stage-value.md) treats its stationary, discounted form.
+
+Statement prerequisites:
+
+- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
 
 ## Sources
 
