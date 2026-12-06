@@ -4,7 +4,7 @@ Draw an i.i.d. sample of size $N \ge 1$ from a distribution $(p_s)$ on a countab
 
 $$0 \le E\Bigl[\frac{n_1(N)}{N}\Bigr] - E[M_0(N)] = \sum_s p_s^2 (1 - p_s)^{N-1} \le \frac1N$$
 
-(Rajaraman, Thangaraj and Suresh 2017, equation (2), citing McAllester and Schapire). Indeed $E[M_0(N)] = \sum_s p_s(1 - p_s)^N$ and $E[n_1(N)] = N\sum_s p_s(1 - p_s)^{N-1}$, so the difference is $\sum_s p_s \cdot p_s(1 - p_s)^{N-1} \le \max_{0 \le p \le 1} p(1 - p)^{N-1} \le 1/N$. The exact identities $E[M_0(N)] = E[n_1(N + 1)]/(N + 1)$ and their analogues for species seen $r$ times are [the Good–Turing identity for the missing mass](../../../Biology/not-yet-classified/good-turing/expect-missing-mass.md) and [the Good–Turing identity for species seen $r$ times](../../../Biology/not-yet-classified/good-turing/expect-mass-seen.md).
+(Rajaraman, Thangaraj and Suresh 2017, equation (2), citing McAllester and Schapire). Indeed $E[M_0(N)] = \sum_s p_s(1 - p_s)^N$ and $E[n_1(N)] = N\sum_s p_s(1 - p_s)^{N-1}$, so the difference is $\sum_s p_s \cdot p_s(1 - p_s)^{N-1} \le \max_{0 \le p \le 1} p(1 - p)^{N-1} \le 1/N$. The exact identities $E[M_0(N)] = E[n_1(N + 1)]/(N + 1)$ and their analogues for species seen $r$ times are [the Good–Turing identity for the missing mass](good-turing/expect-missing-mass.md) and [the Good–Turing identity for species seen $r$ times](good-turing/expect-mass-seen.md).
 
 ## Expansion
 

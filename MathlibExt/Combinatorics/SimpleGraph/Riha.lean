@@ -196,6 +196,13 @@ private theorem Walk.mem_componentVerts_of_adj_of_unique_attachment
     exact False.elim (hwa (hunique w hatt))
   · exact c.mem_componentVerts_of_adj K hv hvw hw
 
+/-- A walk that starts in a set $S$ of vertices ends in $S$, provided every neighbor of a vertex
+of $S$ lies in $S$. -/
+private theorem Walk.mem_of_forall_adj_mem {V : Type*} {H : SimpleGraph V} {S : Set V} {u v : V}
+    (hS : ∀ ⦃y z⦄, y ∈ S → H.Adj y z → z ∈ S) (p : H.Walk u v) (hu : u ∈ S) : v ∈ S := by
+  exact p.reachable.mem_subgraphVerts (H := (⊤ : H.Subgraph).induce S)
+    (fun y hy z hyz ↦ ⟨hy, hS hy hyz, Subgraph.top_adj.mpr hyz⟩) hu
+
 private theorem Walk.end_mem_componentVerts_of_unique_attachment
     {V : Type*} {G : SimpleGraph V} {x a : V} (c : G.Walk x x)
     (K : (G.induce c.outside).ConnectedComponent)
@@ -203,12 +210,9 @@ private theorem Walk.end_mem_componentVerts_of_unique_attachment
     {d t : {v : V // v ∈ (↑({a} : Finset V) : Set V)ᶜ}}
     (p : (G.induce (↑({a} : Finset V) : Set V)ᶜ).Walk d t)
     (hd : (d : V) ∈ c.componentVerts K) : (t : V) ∈ c.componentVerts K := by
-  induction p with
-  | nil => exact hd
-  | @cons _ z _ h p ih =>
-      have hza : (z : V) ≠ a := by simpa using z.property
-      exact ih (c.mem_componentVerts_of_adj_of_unique_attachment K hunique hd
-        (induce_adj.mp h) hza)
+  refine p.mem_of_forall_adj_mem (S := Subtype.val ⁻¹' c.componentVerts K) (fun _ z hv h ↦ ?_) hd
+  exact c.mem_componentVerts_of_adj_of_unique_attachment K hunique hv (induce_adj.mp h)
+    (by simpa using z.property)
 
 private theorem Walk.mem_componentVerts_of_adj_of_no_attachment
     {V : Type*} {G : SimpleGraph V} {x v w : V} (c : G.Walk x x)
@@ -223,11 +227,8 @@ private theorem Walk.end_mem_componentVerts_of_no_attachment
     {V : Type*} {G : SimpleGraph V} {x d t : V} (c : G.Walk x x)
     (K : (G.induce c.outside).ConnectedComponent)
     (hno : ∀ b, ¬c.IsAttachment K b) (p : G.Walk d t)
-    (hd : d ∈ c.componentVerts K) : t ∈ c.componentVerts K := by
-  induction p with
-  | nil => exact hd
-  | @cons _ z _ h p ih =>
-      exact ih (c.mem_componentVerts_of_adj_of_no_attachment K hno hd h)
+    (hd : d ∈ c.componentVerts K) : t ∈ c.componentVerts K :=
+  p.mem_of_forall_adj_mem (fun _ _ ↦ c.mem_componentVerts_of_adj_of_no_attachment K hno) hd
 
 private theorem Connected.exists_cycle_attachment
     {V : Type*} {G : SimpleGraph V} {x : V} (hG : G.Connected) (c : G.Walk x x)
@@ -265,6 +266,23 @@ private theorem IsVertexConnected.exists_two_cycle_attachments
   obtain ⟨p⟩ := (hG.connected_compl_singleton (by omega) a) d' t'
   have htD := c.end_mem_componentVerts_of_unique_attachment K hunique p hd
   exact (c.componentVerts_subset_outside K htD) ht
+
+/-- Assume decidable equality on vertices. If the support of the walk `w` is `pre ++ a :: post`
+with `a ∉ pre`, and `ha : a ∈ w.support`, then `w.takeUntil a ha` has support `pre ++ [a]` and
+`w.dropUntil a ha` has support `a :: post`. -/
+private theorem Walk.support_takeUntil_dropUntil_of_support_eq
+    {V : Type*} {G : SimpleGraph V} [DecidableEq V] {u v a : V} (w : G.Walk u v)
+    {pre post : List V} (hsplit : w.support = pre ++ a :: post) (hapre : a ∉ pre)
+    (ha : a ∈ w.support) :
+    (w.takeUntil a ha).support = pre ++ [a] ∧ (w.dropUntil a ha).support = a :: post := by
+  have hidx : w.support.idxOf a ≤ w.length := by
+    simpa only [Walk.length_takeUntil] using w.length_takeUntil_le_length ha
+  constructor
+  · simp only [Walk.takeUntil_eq_take, Walk.support_copy, Walk.support_take]
+    exact List.take_idxOf_add_one_of_eq_append_cons hsplit hapre
+  · simp only [Walk.dropUntil_eq_drop, Walk.support_copy,
+      Walk.drop_support_eq_support_drop_min, Nat.min_eq_left hidx]
+    exact List.drop_idxOf_of_eq_append_cons hsplit hapre
 
 private theorem Walk.IsCycle.exists_consecutive_arc
     {V : Type*} {G : SimpleGraph V} {x : V} {c : G.Walk x x} (hc : c.IsCycle)
@@ -317,21 +335,9 @@ private theorem Walk.IsCycle.exists_consecutive_arc
     rw [heq, List.nodup_append] at hn
     have hd := hn.2.2 a ha' a (by simp)
     exact hd rfl
-  have haidx : c.tail.support.idxOf a ≤ c.tail.length := by
-    have := List.idxOf_lt_length_of_mem ha
-    rw [c.tail.length_support] at this
-    omega
-  have husupport : u.support = pre ++ [a] := by
-    simp only [u, Walk.takeUntil_eq_take, Walk.support_copy, Walk.support_take]
-    apply List.take_idxOf_add_one_of_eq_append_cons
-      (post := mid ++ b :: post) (ha := hapre)
-    simpa [List.append_assoc] using hsplit
-  have hrsupport : r.support = a :: mid ++ b :: post := by
-    simp only [r, Walk.dropUntil_eq_drop, Walk.support_copy,
-      Walk.drop_support_eq_support_drop_min, Nat.min_eq_left haidx]
-    apply List.drop_idxOf_of_eq_append_cons
-      (post := mid ++ b :: post) (ha := hapre)
-    simpa [List.append_assoc] using hsplit
+  have ⟨husupport, hrsupport⟩ : u.support = pre ++ [a] ∧ r.support = a :: mid ++ b :: post :=
+    c.tail.support_takeUntil_dropUntil_of_support_eq (post := mid ++ b :: post)
+      (by simpa [List.append_assoc] using hsplit) hapre ha
   have hb : b ∈ r.support := by
     rw [hrsupport]
     simp
@@ -342,17 +348,8 @@ private theorem Walk.IsCycle.exists_consecutive_arc
     rcases List.mem_cons.mp hb' with hba | hbmid
     · exact hab hba.symm
     · exact hmid b hbmid hPb
-  have hbidx : r.support.idxOf b ≤ r.length := by
-    have := List.idxOf_lt_length_of_mem hb
-    rw [r.length_support] at this
-    omega
-  have hpsupport : p.support = (a :: mid) ++ [b] := by
-    simp only [p, Walk.takeUntil_eq_take, Walk.support_copy, Walk.support_take]
-    exact List.take_idxOf_add_one_of_eq_append_cons hrsupport hbprefix
-  have hvsupport : v.support = b :: post := by
-    simp only [v, Walk.dropUntil_eq_drop, Walk.support_copy,
-      Walk.drop_support_eq_support_drop_min, Nat.min_eq_left hbidx]
-    exact List.drop_idxOf_of_eq_append_cons hrsupport hbprefix
+  have ⟨hpsupport, hvsupport⟩ : p.support = (a :: mid) ++ [b] ∧ v.support = b :: post :=
+    r.support_takeUntil_dropUntil_of_support_eq hrsupport hbprefix hb
   have hupath : u.IsPath := htpath.takeUntil ha
   have hrpath : r.IsPath := htpath.dropUntil ha
   have hppath : p.IsPath := hrpath.takeUntil hb
@@ -550,17 +547,12 @@ private theorem IsVertexConnected.exists_bound_or_smaller_component
     have hzK : z ∈ c.componentVerts K := hclosed hdK hdz hzout
     let z' : c'.outside := ⟨z, hzout⟩
     let L := (G.induce c'.outside).connectedComponentMk z'
-    have hwalk {u v : c'.outside} (walk : (G.induce c'.outside).Walk u v)
-        (hu : (u : V) ∈ c.componentVerts K) : (v : V) ∈ c.componentVerts K := by
-      induction walk with
-      | nil => exact hu
-      | @cons _ t _ hadj walk ih =>
-          exact ih (hclosed hu (induce_adj.mp hadj) t.property)
     have hsubset : c'.componentVerts L ⊆ c.componentVerts K := by
       rintro w ⟨w', hwL, rfl⟩
       have hzL : z' ∈ L.supp := ConnectedComponent.connectedComponentMk_mem
       obtain ⟨walk⟩ := L.reachable_of_mem_supp hzL hwL
-      exact hwalk walk hzK
+      exact walk.mem_of_forall_adj_mem (S := Subtype.val ⁻¹' c.componentVerts K)
+        (fun _ t hu hadj ↦ hclosed hu (induce_adj.mp hadj) t.property) hzK
     refine ⟨L, (Set.ssubset_iff_of_subset hsubset).mpr ⟨d, hdK, ?_⟩⟩
     intro hdL
     exact (c'.componentVerts_subset_outside L hdL) hdc'

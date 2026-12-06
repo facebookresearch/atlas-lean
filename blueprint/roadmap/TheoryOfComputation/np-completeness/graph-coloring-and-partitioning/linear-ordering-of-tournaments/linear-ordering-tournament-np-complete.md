@@ -4,6 +4,22 @@ The decision problem LINEAR ORDERING
 (TOURNAMENTS) on bitstrings lies in NP, and every decision problem in NP reduces to it by a
 polynomial-time many-one reduction.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [LINEAR ORDERING (TOURNAMENTS) belongs to NP](linear-ordering-tournament-mem-np.md), and [SAT reduces to LINEAR ORDERING (TOURNAMENTS)](sat-dec-poly-many-one-red-linear-orderin.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [LINEAR ORDERING (TOURNAMENTS) as a decision problem](linear-ordering-tournament-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [LINEAR ORDERING (TOURNAMENTS) belongs to NP](linear-ordering-tournament-mem-np.md)
+- [SAT reduces to LINEAR ORDERING (TOURNAMENTS)](sat-dec-poly-many-one-red-linear-orderin.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - Michael R. Garey and David S. Johnson, *Computers and Intractability* (1979), LINEAR ORDERING; Noga Alon, "Ranking tournaments" (2006) and the feedback arc set literature.

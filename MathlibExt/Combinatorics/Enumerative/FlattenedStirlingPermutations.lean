@@ -12,12 +12,15 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Partition.Finpartition
 public import MathlibExt.Combinatorics.Enumerative.StirlingPermutation
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.List.Sort
 import Mathlib.Order.Fin.Basic
+import Mathlib.Tactic.NormNum
 
 /-!
 # Flattened Stirling permutations
@@ -538,5 +541,395 @@ theorem ofFn_typeBFlattenedWord_of_length_eq {n : ℕ}
     List.getElem?_eq_getElem hi', Option.getD_some]
 
 end
+
+
+namespace FlattenedStirlingMaximumRuns
+
+private theorem fin_lt_iff_val_lt {l : ℕ} {i j : Fin l} : i < j ↔ i.val < j.val := Iff.rfl
+
+-- A position carrying a letter has a different position with the same letter.
+private theorem has_other_occurrence {n : ℕ} {w : Fin (2 * n) → ℕ}
+    (hw : IsStirlingPermutation n w) (i : Fin (2 * n)) :
+    ∃ j, j ≠ i ∧ w j = w i := by
+  let s : Finset (Fin (2 * n)) := Finset.univ.filter (fun j => w j = w i)
+  have hs : s.card = 2 := hw.2.1 _ (hw.1 i)
+  obtain ⟨a, b, hab, he⟩ := Finset.card_eq_two.mp hs
+  have hi : i ∈ s := by simp [s]
+  rw [he, Finset.mem_insert, Finset.mem_singleton] at hi
+  rcases hi with rfl | rfl
+  · refine ⟨b, hab.symm, ?_⟩
+    have h : b ∈ s := by rw [he]; simp
+    exact (Finset.mem_filter.mp h).2
+  · refine ⟨a, hab, ?_⟩
+    have h : a ∈ s := by rw [he]; simp
+    exact (Finset.mem_filter.mp h).2
+
+-- A lone peak with two strictly smaller immediate neighbors cannot have its required mate.
+private theorem no_isolated_peak {n : ℕ} {w : Fin (2 * n) → ℕ}
+    (hw : IsStirlingPermutation n w) {i p j : Fin (2 * n)}
+    (hip : i.val + 1 = p.val) (hpj : p.val + 1 = j.val)
+    (hleft : w i < w p) (hright : w j < w p) : False := by
+  obtain ⟨q, hqp, hq⟩ := has_other_occurrence hw p
+  have hqi : q ≠ i := fun e => hleft.ne (e ▸ hq)
+  have hqj : q ≠ j := fun e => hright.ne (e ▸ hq)
+  rcases lt_or_gt_of_ne hqp with hlt | hgt
+  · have hqiv : q.val ≠ i.val := fun e => hqi (Fin.ext e)
+    have hqi' : q < i := fin_lt_iff_val_lt.mpr (by
+      have := fin_lt_iff_val_lt.mp hlt
+      omega)
+    have hbad := hw.lt_of_eq_of_between hqi'
+      (show i < p from fin_lt_iff_val_lt.mpr (by omega)) hq
+    exact hleft.not_gt (by simpa only [hq] using hbad)
+  · have hqjv : q.val ≠ j.val := fun e => hqj (Fin.ext e)
+    have hjq : j < q := fin_lt_iff_val_lt.mpr (by
+      have := fin_lt_iff_val_lt.mp hgt
+      omega)
+    exact hright.not_gt (hw.lt_of_eq_of_between
+      (fin_lt_iff_val_lt.mpr (by omega)) hjq hq.symm)
+
+private theorem not_adjacent_run_starts {n : ℕ} {w : Fin (2 * n) → ℕ}
+    (hf : IsFlattenedWord w) {i j : Fin (2 * n)}
+    (hi : wordRunStart w i) (hj : wordRunStart w j) (hij : i.val + 1 = j.val) : False := by
+  have hle := hf i j (fin_lt_iff_val_lt.mpr (by omega)) hi hj
+  rcases hj with hj | ⟨p, hp, hpw⟩
+  · omega
+  · have hpi : p = i := Fin.ext (by omega)
+    exact hpw.not_ge (hpi ▸ hle)
+
+private theorem run_starts_separated {n : ℕ} {w : Fin (2 * n) → ℕ}
+    (hw : IsStirlingPermutation n w) (hf : IsFlattenedWord w) {i j : Fin (2 * n)}
+    (hi : wordRunStart w i) (hj : wordRunStart w j) (hij : i < j) : i.val + 3 ≤ j.val := by
+  have hlt := fin_lt_iff_val_lt.mp hij
+  by_contra h
+  by_cases h1 : i.val + 1 = j.val
+  · exact not_adjacent_run_starts hf hi hj h1
+  have h2 : i.val + 2 = j.val := by omega
+  have hle := hf i j hij hi hj
+  rcases hj with hz | ⟨p, hp, hwp⟩
+  · omega
+  · have hip : i.val + 1 = p.val := by omega
+    exact no_isolated_peak hw hip hp (hle.trans_lt hwp) hwp
+
+private theorem ceil_two_mul_div_three (n : ℕ) (hn : 1 ≤ n) :
+    ⌈(2 * n : ℚ) / 3⌉₊ = (2 * n - 1) / 3 + 1 := by
+  apply (Nat.ceil_eq_iff (by omega)).2
+  have hl : (2 * n - 1) / 3 * 3 < 2 * n := by omega
+  have hu : 2 * n ≤ ((2 * n - 1) / 3 + 1) * 3 := by omega
+  have hlq : (((2 * n - 1) / 3 : ℕ) : ℚ) * 3 < 2 * n := by exact_mod_cast hl
+  have huq : (2 * n : ℚ) ≤ ((((2 * n - 1) / 3 + 1 : ℕ)) : ℚ) * 3 := by exact_mod_cast hu
+  refine ⟨(lt_div_iff₀ (by norm_num)).2 ?_, (div_le_iff₀ (by norm_num)).2 huq⟩
+  simpa only [Nat.add_sub_cancel] using hlq
+
+private theorem run_count_upper {n : ℕ} {w : Fin (2 * n) → ℕ} (hn : 1 ≤ n)
+    (hw : IsStirlingPermutation n w) (hf : IsFlattenedWord w) :
+    wordRunCount w ≤ ⌈(2 * n : ℚ) / 3⌉₊ := by
+  rw [ceil_two_mul_div_three n hn, wordRunCount, ← Finset.card_range ((2 * n - 1) / 3 + 1)]
+  refine Finset.card_le_card_of_injOn (fun i : Fin (2 * n) => i.val / 3) ?_ ?_
+  · intro i _
+    apply Finset.mem_range.mpr
+    change i.val / 3 < (2 * n - 1) / 3 + 1
+    have := i.isLt
+    omega
+  · intro i hi j hj he
+    have hi' : wordRunStart w i := (Finset.mem_filter.mp hi).2
+    have hj' : wordRunStart w j := (Finset.mem_filter.mp hj).2
+    change i.val / 3 = j.val / 3 at he
+    rcases lt_trichotomy i j with h | h | h
+    · have := run_starts_separated hw hf hi' hj' h
+      omega
+    · exact h
+    · have := run_starts_separated hw hf hj' hi' h
+      omega
+
+-- Put the right alphabet strictly above the left alphabet.
+private def joinWords {m k : ℕ} (u : Fin (2 * m) → ℕ) (v : Fin (2 * k) → ℕ) :
+    Fin (2 * (m + k)) → ℕ :=
+  fun i => Fin.append u (fun j => m + v j) (Fin.cast (by omega) i)
+
+private def leftPos {m k : ℕ} (i : Fin (2 * m)) : Fin (2 * (m + k)) :=
+  (Fin.castAdd (2 * k) i).cast (by omega)
+
+private def rightPos {m k : ℕ} (i : Fin (2 * k)) : Fin (2 * (m + k)) :=
+  (Fin.natAdd (2 * m) i).cast (by omega)
+
+@[simp] private theorem val_leftPos {m k : ℕ} (i : Fin (2 * m)) :
+    (leftPos (k := k) i).val = i.val := rfl
+
+@[simp] private theorem val_rightPos {m k : ℕ} (i : Fin (2 * k)) :
+    (rightPos (m := m) i).val = 2 * m + i.val := rfl
+
+@[simp] private theorem joinWords_left {m k : ℕ}
+    (u : Fin (2 * m) → ℕ) (v : Fin (2 * k) → ℕ) (i : Fin (2 * m)) :
+    joinWords u v (leftPos i) = u i := by
+  simp [joinWords, leftPos]
+
+@[simp] private theorem joinWords_right {m k : ℕ}
+    (u : Fin (2 * m) → ℕ) (v : Fin (2 * k) → ℕ) (i : Fin (2 * k)) :
+    joinWords u v (rightPos i) = m + v i := by
+  simp [joinWords, rightPos]
+
+private theorem join_cases {m k : ℕ} (motive : Fin (2 * (m + k)) → Prop)
+    (left : ∀ i, motive (leftPos i)) (right : ∀ i, motive (rightPos i))
+    (i : Fin (2 * (m + k))) : motive i := by
+  have h : 2 * (m + k) = 2 * m + 2 * k := Nat.mul_add 2 m k
+  have hi : (i.cast h).cast h.symm = i := Fin.ext rfl
+  simpa only [hi] using
+    (@Fin.addCases (2 * m) (2 * k) (fun j => motive (j.cast h.symm)) left right (i.cast h))
+
+private theorem sum_join_domain {m k : ℕ} {α : Type*} [AddCommMonoid α]
+    (f : Fin (2 * (m + k)) → α) :
+    (∑ i, f i) = (∑ i, f (leftPos i)) + ∑ i, f (rightPos i) := by
+  let e : Fin (2 * (m + k)) ≃ Fin (2 * m + 2 * k) := finCongr (by omega)
+  calc
+    (∑ i, f i) = ∑ j, f (e.symm j) := Fintype.sum_equiv e _ _ (by simp)
+    _ = _ := Fin.sum_univ_add _
+
+private theorem left_alphabet_lt_right {m k : ℕ}
+    {u : Fin (2 * m) → ℕ} {v : Fin (2 * k) → ℕ}
+    (hu : IsStirlingPermutation m u) (hv : IsStirlingPermutation k v) (i) (j) :
+    u i < m + v j := by
+  have hi := (Finset.mem_Icc.mp (hu.1 i)).2
+  have hj := (Finset.mem_Icc.mp (hv.1 j)).1
+  omega
+
+private theorem join_stirling {m k : ℕ} {u : Fin (2 * m) → ℕ} {v : Fin (2 * k) → ℕ}
+    (hu : IsStirlingPermutation m u) (hv : IsStirlingPermutation k v) :
+    IsStirlingPermutation (m + k) (joinWords u v) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro i
+    induction i using join_cases with
+    | left i =>
+      have h := Finset.mem_Icc.mp (hu.1 i)
+      rw [joinWords_left, Finset.mem_Icc]
+      omega
+    | right i =>
+      have h := Finset.mem_Icc.mp (hv.1 i)
+      rw [joinWords_right, Finset.mem_Icc]
+      omega
+  · intro x hx
+    have hxx := Finset.mem_Icc.mp hx
+    simp only [Finset.card_filter, sum_join_domain, joinWords_left, joinWords_right]
+    by_cases hxm : x ≤ m
+    · have hcard : (∑ i : Fin (2 * m), if u i = x then (1 : ℕ) else 0) = 2 := by
+        simpa only [Finset.card_filter] using hu.2.1 x (Finset.mem_Icc.mpr ⟨hxx.1, hxm⟩)
+      rw [hcard]
+      have hz : (∑ i : Fin (2 * k), if m + v i = x then (1 : ℕ) else 0) = 0 := by
+        refine Finset.sum_eq_zero fun i _ => ite_eq_right ?_
+        have hi := (Finset.mem_Icc.mp (hv.1 i)).1
+        omega
+      rw [hz, add_zero]
+    · have hy : x - m ∈ Finset.Icc 1 k := Finset.mem_Icc.mpr (by omega)
+      have hz : (∑ i : Fin (2 * m), if u i = x then (1 : ℕ) else 0) = 0 := by
+        refine Finset.sum_eq_zero fun i _ => ite_eq_right ?_
+        have hi := (Finset.mem_Icc.mp (hu.1 i)).2
+        omega
+      rw [hz, zero_add]
+      have hcard : (∑ i : Fin (2 * k), if v i = x - m then (1 : ℕ) else 0) = 2 := by
+        simpa only [Finset.card_filter] using hv.2.1 (x - m) hy
+      calc
+        (∑ i : Fin (2 * k), if m + v i = x then (1 : ℕ) else 0) =
+            ∑ i : Fin (2 * k), if v i = x - m then (1 : ℕ) else 0 := by
+          refine Finset.sum_congr rfl fun i _ => ?_
+          have hi : m + v i = x ↔ v i = x - m := by omega
+          simp only [hi]
+        _ = 2 := hcard
+  · intro x _ i j l hij hjl hi hl
+    induction i using join_cases with
+    | left i =>
+      induction l using join_cases with
+      | left l =>
+        induction j using join_cases with
+        | left j =>
+          simp only [fin_lt_iff_val_lt, val_leftPos] at hij hjl
+          simp only [joinWords_left] at hi hl ⊢
+          simpa only [hi] using hu.lt_of_eq_of_between hij hjl (hi.trans hl.symm)
+        | right j =>
+          simp only [fin_lt_iff_val_lt, val_rightPos, val_leftPos] at hjl
+          have := l.isLt
+          omega
+      | right l =>
+        have h := left_alphabet_lt_right hu hv i l
+        simp only [joinWords_left, joinWords_right] at hi hl
+        omega
+    | right i =>
+      induction l using join_cases with
+      | left l =>
+        simp only [fin_lt_iff_val_lt, val_rightPos, val_leftPos] at hij hjl
+        have := l.isLt
+        omega
+      | right l =>
+        induction j using join_cases with
+        | left j =>
+          simp only [fin_lt_iff_val_lt, val_rightPos, val_leftPos] at hij
+          have := j.isLt
+          omega
+        | right j =>
+          simp only [fin_lt_iff_val_lt, val_rightPos] at hij hjl
+          simp only [joinWords_right] at hi hl ⊢
+          have heq : v i = v l := by omega
+          have h := hv.lt_of_eq_of_between (show i < j by omega) (show j < l by omega) heq
+          omega
+
+-- Translating indices within either block preserves the local descent test.
+private theorem join_start_left {m k : ℕ} {u : Fin (2 * m) → ℕ} {v : Fin (2 * k) → ℕ}
+    (i : Fin (2 * m)) : wordRunStart (joinWords u v) (leftPos i) ↔ wordRunStart u i := by
+  constructor
+  · rintro (h | ⟨j, hj, hd⟩)
+    · exact Or.inl h
+    · induction j using join_cases with
+      | left j => exact Or.inr ⟨j, hj, by simpa only [joinWords_left] using hd⟩
+      | right j =>
+        simp only [val_leftPos, val_rightPos] at hj
+        have := i.isLt
+        omega
+  · rintro (h | ⟨j, hj, hd⟩)
+    · exact Or.inl h
+    · exact Or.inr ⟨leftPos j, hj, by simpa only [joinWords_left] using hd⟩
+
+private theorem join_start_right {m k : ℕ} {u : Fin (2 * m) → ℕ} {v : Fin (2 * k) → ℕ}
+    (hm : 1 ≤ m) (hu : IsStirlingPermutation m u) (hv : IsStirlingPermutation k v)
+    (i : Fin (2 * k)) :
+    wordRunStart (joinWords u v) (rightPos i) ↔ i.val ≠ 0 ∧ wordRunStart v i := by
+  constructor
+  · rintro (h | ⟨j, hj, hd⟩)
+    · simp only [val_rightPos] at h
+      omega
+    · induction j using join_cases with
+      | left j =>
+        have h := left_alphabet_lt_right hu hv j i
+        simp only [joinWords_left, joinWords_right] at hd
+        omega
+      | right j =>
+        simp only [val_rightPos] at hj
+        simp only [joinWords_right] at hd
+        have hji : j.val + 1 = i.val := by omega
+        exact ⟨by omega, Or.inr ⟨j, hji, by omega⟩⟩
+  · rintro ⟨hi, h0 | ⟨j, hj, hd⟩⟩
+    · exact (hi h0).elim
+    · refine Or.inr ⟨rightPos j, ?_, ?_⟩
+      · simp only [val_rightPos]
+        omega
+      · simp only [joinWords_right]
+        omega
+
+private def NoninitialStartsIncreasing {l : ℕ} (v : Fin l → ℕ) : Prop :=
+  ∀ i j, i < j → i.val ≠ 0 → wordRunStart v i → wordRunStart v j → v i ≤ v j
+
+private theorem join_flat {m k : ℕ} {u : Fin (2 * m) → ℕ} {v : Fin (2 * k) → ℕ}
+    (hm : 1 ≤ m) (hu : IsStirlingPermutation m u) (hv : IsStirlingPermutation k v)
+    (hfu : IsFlattenedWord u) (hfv : NoninitialStartsIncreasing v) :
+    IsFlattenedWord (joinWords u v) := by
+  intro i j hij hi hj
+  induction i using join_cases <;> induction j using join_cases
+  · simp only [fin_lt_iff_val_lt, val_leftPos] at hij
+    simpa only [joinWords_left] using
+      hfu _ _ hij ((join_start_left _).1 hi) ((join_start_left _).1 hj)
+  · simpa only [joinWords_left, joinWords_right] using (left_alphabet_lt_right hu hv _ _).le
+  · rename_i j
+    simp only [fin_lt_iff_val_lt, val_rightPos, val_leftPos] at hij
+    have := j.isLt
+    omega
+  · simp only [fin_lt_iff_val_lt, val_rightPos] at hij
+    obtain ⟨hne, hi'⟩ := (join_start_right hm hu hv _).1 hi
+    have hj' := ((join_start_right hm hu hv _).1 hj).2
+    simp only [joinWords_right]
+    exact Nat.add_le_add_left (hfv _ _ (by omega) hne hi' hj') _
+
+private theorem join_runs {m k : ℕ} {u : Fin (2 * m) → ℕ} {v : Fin (2 * k) → ℕ}
+    (hm : 1 ≤ m) (hk : 1 ≤ k) (hu : IsStirlingPermutation m u)
+    (hv : IsStirlingPermutation k v) :
+    wordRunCount (joinWords u v) = wordRunCount u + (wordRunCount v - 1) := by
+  let z : Fin (2 * k) := ⟨0, by omega⟩
+  let s := Finset.univ.filter (wordRunStart v)
+  have hz : z ∈ s := Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inl rfl⟩
+  have heq : s.erase z = Finset.univ.filter (fun i => i.val ≠ 0 ∧ wordRunStart v i) := by
+    ext i
+    simp [s, z, Fin.ext_iff]
+  simp only [wordRunCount, Finset.card_filter, sum_join_domain, join_start_left,
+    join_start_right hm hu hv]
+  rw [← Finset.card_filter (p := fun i => i.val ≠ 0 ∧ wordRunStart v i), ← heq,
+    Finset.card_erase_of_mem hz]
+  simp only [s, Finset.card_filter]
+
+-- These shapes are the initial wrapped pair, and the three possible appended groups.
+private def wrappedPair : Fin (2 * 2) → ℕ := ![1, 2, 2, 1]
+private def runTriple : Fin (2 * 3) → ℕ := ![2, 2, 1, 3, 3, 1]
+private def pairedOne : Fin (2 * 1) → ℕ := ![1, 1]
+
+private theorem wrappedPair_stirling : IsStirlingPermutation 2 wrappedPair := by decide +kernel
+private theorem wrappedPair_flat : IsFlattenedWord wrappedPair := by decide +kernel
+private theorem wrappedPair_tail : NoninitialStartsIncreasing wrappedPair := by
+  unfold NoninitialStartsIncreasing
+  decide +kernel
+private theorem wrappedPair_runs : wordRunCount wrappedPair = 2 := by decide +kernel
+private theorem runTriple_stirling : IsStirlingPermutation 3 runTriple := by decide +kernel
+private theorem runTriple_tail : NoninitialStartsIncreasing runTriple := by
+  unfold NoninitialStartsIncreasing
+  decide +kernel
+private theorem runTriple_runs : wordRunCount runTriple = 3 := by decide +kernel
+private theorem pairedOne_stirling : IsStirlingPermutation 1 pairedOne := by decide +kernel
+private theorem pairedOne_flat : IsFlattenedWord pairedOne := by decide +kernel
+private theorem pairedOne_tail : NoninitialStartsIncreasing pairedOne := by
+  unfold NoninitialStartsIncreasing
+  decide +kernel
+private theorem pairedOne_runs : wordRunCount pairedOne = 1 := by decide +kernel
+
+-- Every triple supplies two new runs: neither the initial join nor the internal rise is a descent.
+private theorem exists_base_and_triples (q : ℕ) :
+    ∃ w : Fin (2 * (2 + 3 * q)) → ℕ,
+      IsStirlingPermutation (2 + 3 * q) w ∧ IsFlattenedWord w ∧ wordRunCount w = 2 + 2 * q := by
+  induction q with
+  | zero => exact ⟨wrappedPair, wrappedPair_stirling, wrappedPair_flat, wrappedPair_runs⟩
+  | succ q ih =>
+    obtain ⟨u, hu, hfu, hru⟩ := ih
+    have hpos : 1 ≤ 2 + 3 * q := by omega
+    have heq : 2 + 3 * (q + 1) = 2 + 3 * q + 3 := by omega
+    rw [heq]
+    refine ⟨joinWords u runTriple, join_stirling hu runTriple_stirling,
+      join_flat hpos hu runTriple_stirling hfu runTriple_tail, ?_⟩
+    rw [join_runs hpos (by decide) hu runTriple_stirling, hru, runTriple_runs]
+    omega
+
+private theorem exists_maximal_runs (n : ℕ) (hn : 1 ≤ n) :
+    ∃ w : Fin (2 * n) → ℕ,
+      IsStirlingPermutation n w ∧ IsFlattenedWord w ∧ wordRunCount w = (2 * n - 1) / 3 + 1 := by
+  by_cases h : n = 1
+  · subst n
+    exact ⟨pairedOne, pairedOne_stirling, pairedOne_flat, pairedOne_runs⟩
+  obtain ⟨q, r, hr, rfl⟩ : ∃ q r, r < 3 ∧ n = 2 + 3 * q + r :=
+    ⟨(n - 2) / 3, (n - 2) % 3, by omega, by omega⟩
+  obtain ⟨u, hu, hfu, hru⟩ := exists_base_and_triples q
+  have hpos : 1 ≤ 2 + 3 * q := by omega
+  have hcases : r = 0 ∨ r = 1 ∨ r = 2 := by omega
+  rcases hcases with rfl | rfl | rfl
+  · refine ⟨u, hu, hfu, hru.trans ?_⟩
+    omega
+  · refine ⟨joinWords u pairedOne, join_stirling hu pairedOne_stirling,
+      join_flat hpos hu pairedOne_stirling hfu pairedOne_tail, ?_⟩
+    rw [join_runs hpos (by decide) hu pairedOne_stirling, hru, pairedOne_runs]
+    omega
+  · refine ⟨joinWords u wrappedPair, join_stirling hu wrappedPair_stirling,
+      join_flat hpos hu wrappedPair_stirling hfu wrappedPair_tail, ?_⟩
+    rw [join_runs hpos (by decide) hu wrappedPair_stirling, hru, wrappedPair_runs]
+    omega
+
+end FlattenedStirlingMaximumRuns
+
+open FlattenedStirlingMaximumRuns in
+/-- **Maximum number of runs of a flattened Stirling permutation.** For every natural number
+$n \ge 1$, some flattened Stirling permutation of order $n$ has exactly
+$\lceil 2n/3 \rceil$ runs, and no flattened Stirling permutation of order $n$ has more.
+
+Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
+Permutations*, INTEGERS 24 (2024), Article A104, Lemma 5. -/
+public theorem isGreatest_flattenedStirling_runCount (n : ℕ) (hn : 1 ≤ n) :
+    IsGreatest {r : ℕ | ∃ w : Fin (2 * n) → ℕ,
+        IsStirlingPermutation n w ∧ IsFlattenedWord w ∧ wordRunCount w = r}
+      ⌈(2 * n : ℚ) / 3⌉₊ := by
+  constructor
+  · obtain ⟨w, hw, hf, hr⟩ := exists_maximal_runs n hn
+    exact ⟨w, hw, hf, hr.trans (ceil_two_mul_div_three n hn).symm⟩
+  · rintro r ⟨w, hw, hf, rfl⟩
+    exact run_count_upper hn hw hf
 
 end MetaMathlibExt
