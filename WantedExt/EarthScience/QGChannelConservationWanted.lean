@@ -28,9 +28,9 @@ through order three, and vanishes on the southern wall (`y = 0`) and the norther
 If its full beta-plane potential vorticity is advected by `(-ψ_y, ψ_x)`, its total energy and
 total potential enstrophy have the same values at any two times in the interval.
 
-Source: MIT OpenCourseWare 12.820, *Turbulence in the Ocean and Atmosphere*, spring 2007,
-chapter 7, “Conserved properties”; G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*,
-2nd ed., §§5.3 and 5.6. -/
+Source: G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., §§5.3 and 5.6; MIT
+OpenCourseWare 12.820, *Turbulence in the Ocean and Atmosphere*, spring 2007, chapter 7,
+“Conserved properties”. -/
 theorem_wanted energy_enstrophy_conservation {I : Set ℝ} (hopen : IsOpen I)
     (hinterval : I.OrdConnected) {Lx Ly Ld β : ℝ} (hx : 0 < Lx) (hy : 0 < Ly) (hd : 0 < Ld)
     (ψ : Field) (hs : SmoothNear I Lx Ly ψ) (hp : PeriodicSeam I Lx Ly ψ)
