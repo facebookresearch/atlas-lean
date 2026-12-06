@@ -9,11 +9,12 @@ Let $s>0$. For a finite set $P\subset\mathbb R^2$ and distinct $x,y\in P$, let $
 
 ## Proof depends on
 
+- [Counting ordered pairs in large pinned-distance fibers](large-pinned-fibers-weighted-count.md)
 - Uniform avoidance of a positive-density family of large fibers in the planar distance profiles.
 
 ## Expansion
 
-Extend the existing distance-count model by fiber at a single pin, not by global distance multiplicity. Prove the boundedness of the normalized supremum and decompose the source’s compactness and overlap argument.
+Use the finite counting lemma to write the numerator as a sum of the sizes of fibers meeting the threshold, taken at each pin. Bound the normalized supremum and decompose the source’s compactness and overlap argument separately.
 
 ## Sources
 

@@ -4,3 +4,4 @@
 - [Fixed-size subsets with a prescribed overlap](card-filter-powerset-card-inter-eq-choos.md)
 - [Labelings with equal fiber sizes differ by a permutation](exists-perm-of-fiber.md)
 - [Density bounds transfer through equal-fiber maps](card-filter-le-of-fibers.md)
+- [Counting predicates that agree on a prefix](count-congr.md)

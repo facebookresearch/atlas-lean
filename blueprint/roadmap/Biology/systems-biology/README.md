@@ -8,6 +8,7 @@ Dynamics of biochemical reaction networks and gene regulatory circuits: mass-act
 - [Gene regulatory network dynamics](gene-regulatory-network-dynamics/README.md)
 - [Stochastic reaction networks](stochastic-reaction-networks/README.md)
 - [Chemical reaction network theory](chemical-reaction-network-theory/README.md)
+- [Chemical reaction networks: Gillespie direct method (abstract)](chemical-reaction-networks-gillespie-direct-meth/README.md)
 
 - [Reaction network structure and dynamics](reaction-network-structure/README.md)
 - [Molecular computation](molecular-computation/README.md)
