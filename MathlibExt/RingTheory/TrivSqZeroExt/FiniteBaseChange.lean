@@ -209,7 +209,8 @@ namespace DualNumber
 
 variable (K A : Type*) [CommRing K] [CommRing A] [Algebra K A]
 
-/-- A dual number is a trivial square-zero extension on one coefficient, indexed by `Unit`. -/
+/-- The `S`-algebra equivalence from `DualNumber S` to `TrivSqZeroExt S (Unit → S)`
+sending `(c, d)` to `(c, fun _ ↦ d)`. -/
 def asUnitExtension (S : Type*) [CommRing S] :
     DualNumber S ≃ₐ[S] TrivSqZeroExt S (Unit → S) :=
   let e := LinearEquiv.funUnique Unit S S

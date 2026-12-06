@@ -55,3 +55,19 @@ example (x : ℤ ⊗[ℤ] W) :
       (Algebra.TensorProduct.map (Algebra.ofId ℤ (ZMod 2)) (AlgHom.id ℤ W) x) 1 =
       algebraMap ℤ (ZMod 2) ((basis.baseChange ℤ).equivFun x 1) :=
   basis.baseChange_equivFun_map ℤ (Algebra.ofId ℤ (ZMod 2)) x 1
+
+section ArbitraryAugmentation
+
+variable {K W A : Type*} [CommRing K] [CommRing W] [Algebra K W] [CommRing A] [Algebra K A]
+  (ε : W →ₐ[K] K)
+
+example : RingHom.ker (ε.baseChangeAugmentation A).toRingHom =
+    Ideal.map (Algebra.TensorProduct.includeRight : W →ₐ[K] A ⊗[K] W).toRingHom
+      (RingHom.ker ε.toRingHom) :=
+  ε.ker_baseChangeAugmentation A
+
+example (n : ℕ) (h : RingHom.ker ε.toRingHom ^ n = ⊥) :
+    RingHom.ker (ε.baseChangeAugmentation A).toRingHom ^ n = ⊥ :=
+  ε.ker_baseChangeAugmentation_pow_eq_bot A n h
+
+end ArbitraryAugmentation
