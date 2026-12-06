@@ -6,9 +6,9 @@ taken in $\mathbb{N} \cup \{\infty\}$.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** D. H. J. Polymath (*Res. Math. Sci.* 1 (2014), Paper 12, Theorem 4(i), p. 3) prove that $p_{n+1} - p_n \le 246$ for infinitely many $n$.
+**The source's claims beyond the statement above.** D. H. J. Polymath (*Res. Math. Sci.* 1 (2014), Paper 12): "Unconditionally, we have the following bounds: (i) $H_1\le 246$" (Theorem 4(i), p. 3), with $H_1=\liminf_{n\to\infty}(p_{n+1}-p_n)$.
 
-OpenAI (2026, unrefereed) claims a proof that $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 186$ ("Improved short gaps between primes", 30 August 2026, Abstract and Corollary 1.2).
+OpenAI's preprint (unrefereed): "We prove that $\liminf_{n\to\infty}(p_{n+1}-p_n)\le 186$" (Abstract) and "We have $H_1\le 186$." (Corollary 1.2).
 
 ## Sources
 
