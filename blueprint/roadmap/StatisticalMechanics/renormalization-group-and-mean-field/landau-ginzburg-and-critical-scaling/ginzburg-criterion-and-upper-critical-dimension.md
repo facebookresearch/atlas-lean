@@ -20,7 +20,11 @@ Consequently:
 
 1. For $d > 4$, $Q_G(t) \to 0$ as $t \uparrow 0$, so fluctuations are negligible asymptotically and mean-field critical exponents are self-consistent.
 2. For $d < 4$, $Q_G(t) \to +\infty$ as $t \uparrow 0$, so the Gaussian approximation breaks down inside the Ginzburg window $|t| \lesssim t_G \sim (u / (c^{d/2} a^{2 - d/2}))^{2/(4-d)}$.
-3. $d_u = 4$ is the *upper critical dimension* of the $\phi^4$ universality class, where $Q_G(t)$ is independent of $t$ (marginal) and logarithmic corrections arise beyond the Gaussian approximation.
+3. At $d = 4$, $Q_G(t)$ is independent of $t$ (marginal).
+
+## Remarks
+
+- *Heuristic prediction (attributed to the renormalization group).* $d_u = 4$ is the upper critical dimension of the $\phi^4$ universality class, and logarithmic corrections to mean-field behaviour arise there beyond the Gaussian approximation. This is a renormalization-group prediction for the interacting theory, not a consequence of the Gaussian computation above.
 
 ## Depends on
 
