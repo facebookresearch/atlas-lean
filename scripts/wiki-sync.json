@@ -127268,6 +127268,7 @@
 "MetaMathlibExt.Matrix.isMinOn_quadratic_sub_linear_iff": "519679ca1c2580eb",
 "MetaMathlibExt.Matrix.isSemiseparable_of_sss": "2d2dc88ed88fe7b9",
 "MetaMathlibExt.Matrix.isSupportIrreducible_iff_cut": "468f98d21b8e05d3",
+"MetaMathlibExt.Matrix.isSupportIrreducible_iff_no_permuted_zero_lower_block": "1df8ab370121ad90",
 "MetaMathlibExt.Matrix.isSupportIrreducible_iff_no_zero_lower_block": "e7bc1649b3d98469",
 "MetaMathlibExt.Matrix.isUnit_det_of_dotProduct_pos": "830f5951f7d15062",
 "MetaMathlibExt.Matrix.isUnit_one_add_mul_comm": "13cdede565079aa2",
