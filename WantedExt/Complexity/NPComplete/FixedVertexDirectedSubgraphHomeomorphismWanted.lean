@@ -49,7 +49,7 @@ the hypotheses say that no `r` is the tail of every arc and no `r` is the head o
 `r : ℕ`, so the empty pattern counts as a star and is excluded). The case where `H` is two
 disjoint arcs is `DirectedTwoDisjointConnectingPathsWanted`, whose directed-path predicate
 `IsDirectedPath` (distinct vertices, first `s`, last `t`, an arc from each vertex to the next) is
-reused here.
+reused in `FixedVertexDirectedSubgraphHomeomorphismDefs`.
 
 The vertices of `G` are `0, ..., n - 1`, its arcs a list of ordered pairs without repetitions or
 loops (as in `DirectedTwoDisjointConnectingPathsWanted`), and `m` is the list
