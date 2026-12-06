@@ -11,11 +11,15 @@ Notation is that of [twistor space and the incidence relation](twistor-space-and
 ## Depends on
 
 - [Twistor space and the incidence relation](twistor-space-and-incidence.md)
+- [The sign of the twistor form on projective twistor space](mem-proj-twistor-iff-twistor-form.md)
+- [Hermitian parametrisation of real Minkowski space](minkowski-hermitian-parametrisation.md)
 - [Klein correspondence for complexified Minkowski space](klein-correspondence.md)
 
 ## Proof depends on
 
 - [Twistor space and the incidence relation](twistor-space-and-incidence.md)
+- [The sign of the twistor form on projective twistor space](mem-proj-twistor-iff-twistor-form.md)
+- [Hermitian parametrisation of real Minkowski space](minkowski-hermitian-parametrisation.md)
 - [Klein correspondence for complexified Minkowski space](klein-correspondence.md)
 
 ## Expansion
