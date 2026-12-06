@@ -7,3 +7,4 @@ Without a restriction on the target dimension, every metric space has a closed i
 
 - [Compact doubling subsets of infinite-dimensional real Banach spaces](compact-banach-subsets-no-finite-dimensional-embedding.md)
 - [L1 distortion of a metric space](c1.md): the least bi-Lipschitz distortion of an embedding into $L^1$.
+- [Synthetic Ricci curvature bounds CD(K, N) and Lott–Sturm–Villani theory](synthetic-ricci-curvature-cd-k-n/README.md)
