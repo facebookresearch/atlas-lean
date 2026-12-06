@@ -2288,6 +2288,7 @@
   "WantedExt/TheoryOfComputation/BuchiComplementationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Boolean closure of Büchi automata"},
   "WantedExt/TheoryOfComputation/CSGToLBA": {"to": "TheoryOfComputation/context-sensitive-languages", "title": "From context-sensitive grammars to linear bounded automata"},
   "WantedExt/TheoryOfComputation/CellularAutomatonWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
+  "WantedExt/TheoryOfComputation/CheckingStackCountersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/ChomskySchutzenbergerWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Chomsky–Schützenberger theorem"},
   "WantedExt/TheoryOfComputation/ChurchUndecidabilityWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Church's theorem"},
   "WantedExt/TheoryOfComputation/ConcurrentLimitAverageWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
