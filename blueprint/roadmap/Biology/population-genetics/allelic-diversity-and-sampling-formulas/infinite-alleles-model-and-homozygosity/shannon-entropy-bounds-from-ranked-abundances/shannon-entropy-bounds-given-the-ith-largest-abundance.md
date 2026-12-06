@@ -16,13 +16,13 @@ $$H_{\min}(p_i, n) = h\bigl(1 - (i-1)p_i\bigr) + (i-1)\, h(p_i).$$
 
 As $p_i \to 1/i$ both bounds approach $\log i$. For $i = 2$ and $p_2 \to 1/2$ the entropy is forced to $\log 2$.
 
-## Depends on
-
-- [Shannon entropy bounds given the largest abundance](shannon-entropy-bounds-given-the-largest-abundance.md)
-
 ## Expansion
 
 As for the largest abundance, the proof combines Schur-concavity of $H$ with majorization. Among ordered vectors with $i$-th entry $p_i$, $\mathbf p'$ (all entries as equal as the ordering and the unit sum allow) is majorized by every other vector, and $\mathbf p''$ (entries $2, \dots, i$ equal to $p_i$ and all remaining mass on the first entry) majorizes every other vector. The case split at $p_i = 1/n$ records whether the entries after the $i$-th or before it absorb the leftover mass. For $n = 3$ the bounds for fixed $p_1$ and fixed $p_2$ coincide where they share a single free variable, a consistency check given in the source.
+
+Statement prerequisites:
+
+- [Shannon entropy bounds given the largest abundance](shannon-entropy-bounds-given-the-largest-abundance.md)
 
 ## Sources
 
