@@ -2,7 +2,7 @@
 
 For an ergodic reversible Markov chain with eigenvalue gap $\delta$ and marked fraction at least $\varepsilon$, the MNRS walk finds a marked element at cost $O(\mathsf{S} + \varepsilon^{-1/2}(\delta^{-1/2}\mathsf{U} + \mathsf{C}))$.
 
-Let $P$ be an ergodic reversible Markov chain on a finite state space $X$ with stationary distribution $\pi$ ($\pi(x) P_{xy} = \pi(y) P_{yx}$), let $M \subsetneq X$ be a subset of marked states promised to be either empty or to satisfy $\pi(M) \ge \varepsilon > 0$ (with $M \neq \emptyset$ in (2)), and let $P'$ be the absorbing chain obtained by replacing rows $x \in M$ with $P'_{xy} = \delta_{xy}$. Let $\mathrm{HT}(P, M)$ denote the expected classical hitting time to reach $M$ starting from $\pi$.
+Let $P$ be an ergodic reversible Markov chain on a finite state space $X$ with stationary distribution $\pi$ ($\pi(x) P_{xy} = \pi(y) P_{yx}$), let $M \subsetneq X$ be a subset of marked states promised to be either empty or to satisfy $\pi(M) \ge \varepsilon > 0$.
 
 (Magniez–Nayak–Roland–Santha 2011, Theorem 3, numbered as in arXiv:quant-ph/0608026) If the unmarked ergodic reversible chain $P$ has absolute spectral gap $\delta = 1 - \max_{j \ge 2} |\lambda_j(P)| > 0$ and setup, update, and checking costs $\mathsf{S}, \mathsf{U}, \mathsf{C}$, the MNRS quantum walk algorithm finds a marked vertex $x \in M$ with high probability at total cost
 
@@ -18,7 +18,7 @@ The spectral mapping of $W_P$ guarantees eigenphase gap $\Delta(W_P) = 2\arccos(
 
 ## Depends on
 
-- [Quantum walk marked-element detection and quadratic hitting-time speedup](quantum-walk-detection-and-hitting-time-speedup.md)
+- [Quantum walk detection of a marked state within the quantum hitting time](quantum-walk-detection-and-hitting-time-speedup.md)
 - [Phase gap of the Szegedy walk](szegedy-walk-phase-gap.md)
 
 ## Proof depends on

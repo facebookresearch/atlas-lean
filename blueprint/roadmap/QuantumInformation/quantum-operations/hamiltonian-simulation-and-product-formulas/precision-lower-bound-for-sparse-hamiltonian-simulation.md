@@ -2,7 +2,7 @@
 
 Simulating $2$-sparse Hamiltonians with $\|H\|_{\max} < 1$ for constant time to accuracy $\varepsilon$ requires $\Omega(\log(1/\varepsilon)/\log\log(1/\varepsilon))$ queries.
 
-Let $H$ be a $2$-sparse Hermitian matrix of dimension $N \ge 2$ with $\|H\| \le 1$, accessed via standard sparse-matrix entry and location oracles, and let $t > 0$ and $\varepsilon \in (0, 1/4)$.
+Consider $2$-sparse Hermitian matrices accessed via the standard sparse-matrix entry and location oracles.
 
 (Berry–Childs–Cleve–Kothari–Somma 2014, Theorem 1.2) For every sufficiently small $\varepsilon \in (0, 1/4)$, there exists a $2$-sparse Hamiltonian $H$ with $\|H\|_{\max} < 1$ such that simulating $e^{-itH}$ for constant time $t = \Theta(1)$ to accuracy $\varepsilon$ requires
 
@@ -18,7 +18,11 @@ The lower bound follows from a reduction to computing the parity of $m = \Theta(
 
 ## Depends on
 
-- [No-fast-forwarding theorem for sparse Hamiltonian simulation](no-fast-forwarding-theorem-for-hamiltonian-simulation.md)
+- [Finite-dimensional Hamiltonian simulation problem and query models](hamiltonian-simulation-problem.md)
+
+## Proof depends on
+
+- [Query lower bounds from polynomial degree: parity and symmetric functions](../../../ComputerScience/quantum-algorithms/quantum-query-lower-bounds/remaining-clauses-of-degree-consequences-parity-and-symmetri.md)
 
 ## Sources
 
