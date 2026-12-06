@@ -148,11 +148,11 @@ private theorem pair_classes {U : Finset α} {E : Finset (Finset α)}
   simp only [orderedWedges, Nat.cast_sum]
   ring
 
-/-- **Design variance of the ratio edge-total estimator**, as second moment minus squared mean.
-For `0 ≤ p ≤ 1`, write `L` for the number of edges and `W` for the number of ordered
-three-vertex paths. The coefficients of the second moment multiply `L` diagonal, `W`
-shared-endpoint and `L² - L - W` disjoint ordered pairs. The last term subtracts the square
-of the actual mean, not `L²`. No division by `L`, `n-2` or `n-3` is involved. -/
+/-- **Design variance of the ratio edge-total estimator**, as second moment minus squared mean. For
+`0 ≤ p ≤ 1`, write `n` for the number of vertices, `L` for the number of edges and `W` for the
+number of ordered three-vertex paths. The coefficients of the second moment multiply `L` diagonal,
+`W` shared-endpoint and `L² - L - W` disjoint ordered pairs. The last term subtracts the square of
+the actual mean, not `L²`. No division by `L`, `n-2` or `n-3` is involved. -/
 theorem edge_variance {U : Finset α} {E : Finset (Finset α)} (hE : E ⊆ U.powersetCard 2)
     (p : ℝ) :
     let X := estimate U.card 2 (edgeWeight E)
@@ -354,8 +354,8 @@ private lemma expand_mse {α : Type*} (U : Finset α) (p : ℝ) (X : Finset α �
             mul_sum, mul_one]
     _ = _ := by rw [expectation_one]
 
-/-- **Finite relative mean-square error for the ratio edge estimator.** Let `L > 0` be the
-number of edges and `W` the number of ordered pairs sharing one endpoint.
+/-- **Finite relative mean-square error for the ratio edge estimator.** On `n` vertices, let
+`L > 0` be the number of edges and `W` the number of ordered pairs sharing one endpoint.
 For independent retention with fixed probability `0 < p ≤ 1`, the mean squared difference
 between the estimated edge fraction and one is at most
 `(6 / p²) (1/L + W/L²) + 8 (1-p/2)^n`. The estimator is zero on samples smaller than two.
