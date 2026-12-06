@@ -145928,6 +145928,7 @@
 "PhyslibExt.ValidationConfidenceInterval.validationInterval_coverage_normal": "f12b039e3deb35bf",
 "PhyslibExt.ValidationConfidenceInterval.validationInterval_coverage_tendsto": "c1bb7e974162ae81",
 "PhyslibExt.ValidationConfidenceInterval.validationInterval_eq_image": "589a14d77f5ed5e5",
+"PhyslibExt.ValidationConfidenceInterval.validationInterval_metric_spec": "59329d22b8361c03",
 "PiFieldQuotient.exists_algEquiv": "9e39fe30928d2bdb",
 "PiFieldQuotient.exists_algEquiv_restrict": "d04c89f1ff5fd763",
 "PiFieldQuotient.exists_indexEquiv_algEquiv": "98f3bb5e5ee7b10a",

@@ -9,7 +9,9 @@ The interval is the image of the [t-interval](../../../Chemistry/analytical-chem
 
 The source uses a 90 per cent level, $\alpha = 0.1$. The metric measures error relative to the mean of the experiments, which is the uncertain referent: an undetected bias in the experiment enters $E$ unnoticed. The model value $y_m$ is treated as exact, so its numerical error must already have been estimated and shown small against the interval, as solution verification does ([Verification, validation and uncertainty workflow](verification-validation-and-uncertainty-workflow.md)). The interval is symmetric about $\tilde E$ and shrinks like $s/\sqrt n$. The metric quantifies agreement at one condition; whether the model is adequate for an intended use is a separate judgment against an accuracy requirement.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Student t-interval for a mean](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval.md)
 - [Sample standard deviation](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/sample-std-dev.md)
