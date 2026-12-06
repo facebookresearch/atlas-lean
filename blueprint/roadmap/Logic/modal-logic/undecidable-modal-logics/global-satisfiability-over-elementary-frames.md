@@ -6,21 +6,17 @@ For a first-order sentence Φ about a binary relation, the elementary modal logi
 
 Global satisfiability of $\varphi$ over $\mathcal K_\Phi$ amounts to first-order satisfiability of $\Phi \wedge \forall x\,\mathrm{st}_x(\varphi)$, where $\mathrm{st}$ is the standard translation, so both problems are decidable when $\Phi$ is a two-variable sentence: $\Phi \wedge \forall x\,\mathrm{st}_x(\varphi)$ is then a two-variable sentence, and that fragment is decidable and has the finite model property (both by Mortimer's theorem on the two-variable fragment; the source cites Mortimer for decidability, while the finite model property, needed for the finite-frame problem, is not stated in the source). Membership of $\Phi$ alone in a decidable fragment does not suffice, since the conjunction can leave it: every universal sentence lies in the decidable Bernays–Schönfinkel–Ramsey class, yet some universal $\Phi$ give undecidable problems (Theorem 5 of the source). For frame classes defined by universal Horn sentences, such as the reflexive, transitive, symmetric or Euclidean frames, local satisfiability of modal formulas is decidable, in PSPACE, by results the source cites.
 
-## Depends on
+## Expansion
+
+Abbreviations such as $\deg_{\ge m}(x)$, "$x$ has at least $m$ distinct $R$-successors", can be used inside universal sentences when they occur negatively, by introducing universally quantified fresh variables; a world is *ramified* in the source's constructions if its out-degree is at least $7$. A modal formula may have only infinite models over $\mathcal K_\Phi$: if $\Phi$ forces irreflexivity and transitivity, $\lozenge p \wedge \square\lozenge p$ has no finite model.
+
+Statement prerequisites:
 
 - [Kripke model](../kripke-semantics/kripke-model.md)
 - [Modal formulas](../kripke-semantics/formula.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [First-order language of Kripke frames](../standard-translation-of-modal-logic/frame-language.md)
 - [A frame as a first-order structure](../standard-translation-of-modal-logic/frame-structure.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Abbreviations such as $\deg_{\ge m}(x)$, "$x$ has at least $m$ distinct $R$-successors", can be used inside universal sentences when they occur negatively, by introducing universally quantified fresh variables; a world is *ramified* in the source's constructions if its out-degree is at least $7$. A modal formula may have only infinite models over $\mathcal K_\Phi$: if $\Phi$ forces irreflexivity and transitivity, $\lozenge p \wedge \square\lozenge p$ has no finite model.
 
 ## Sources
 
