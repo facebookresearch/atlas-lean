@@ -89,11 +89,9 @@ The strict latitude bounds make the map a well-defined bijection on a regular sp
 
 These formulas are exact for a sphere and a map expressed in the same length unit, at nominal scale one. A further uniform map reduction by a factor $q>0$ multiplies planar areas by $q^2$ and must be undone before comparison. The formula is not an ellipsoidal result or terrain-slope area; ellipsoidal geodesy remains a graduate signpost.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Spherical coordinate norm identity](../spherical-point-norm-sq.md)
 - [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
