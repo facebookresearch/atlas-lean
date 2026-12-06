@@ -166349,6 +166349,7 @@
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.identifiable_of_generic": "9c457a4ae2ff855e",
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.krylovMatrix": "13b6379d00d53e1a",
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.nodeCDF": "11c29d41e871afa4",
+"WantedExt.Biology.MyersBitVectorWanted.myersMatches_eq": "1748c2d7579c7ddc",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.IsKernel": "c55c2a57d9e691dd",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.bump_condition_and_profile": "7475043b27041fe1",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.fieldInput": "b714f293086fc1ac",

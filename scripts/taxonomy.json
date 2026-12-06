@@ -22851,6 +22851,7 @@
   "WantedExt/Biology/MinimalSelectiveConcentrationWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/MixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
   "WantedExt/Biology/MoietyVectorsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Conserved moieties from atom transitions"},
+  "WantedExt/Biology/MyersBitVectorWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Approximate string matching"},
   "WantedExt/Biology/NodeStemCorrespondenceWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/MoranBetaApproximationWanted": {"to": "Biology/population-genetics", "title": "Moran model"},
   "WantedExt/Biology/MotifCumulantResummingWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
