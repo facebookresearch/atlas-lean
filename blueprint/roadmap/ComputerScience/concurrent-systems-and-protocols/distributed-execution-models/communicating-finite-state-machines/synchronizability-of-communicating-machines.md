@@ -8,14 +8,6 @@ A system of communicating finite-state machines is synchronizable if its observa
 
 **Synchronizability.** For a trace $\tau$ let $\tau{\upharpoonright}!$ be its sequence of sent messages. Let $\mathit{sTr}^{w}_k(\mathcal{S}) = \{\tau{\upharpoonright}! \mid \tau \in \mathit{Tr}_k(\mathcal{S})\}$ and $\mathit{sTr}_k(\mathcal{S}) = \mathit{sTr}^{w}_k(\mathcal{S}) \cup \{(\tau{\upharpoonright}!, \gamma) \mid \tau \in \mathit{Tr}_k(\mathcal{S})$ leads to the stable configuration $\gamma\}$, and define $\mathit{sTr}$ and $\mathit{sTr}^{w}$ likewise from $\mathit{Tr}(\mathcal{S})$. $\mathcal{S}$ is synchronizable if $\mathit{sTr}_0(\mathcal{S}) = \mathit{sTr}(\mathcal{S})$, and language synchronizable if $\mathit{sTr}^{w}_0(\mathcal{S}) = \mathit{sTr}^{w}(\mathcal{S})$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Synchronizability was introduced by Basu and Bultan, as the source recalls (Section 1), as a sufficient condition for reducing the verification of asynchronously communicating peers to synchronous ones; for the peer-to-peer semantics it had been claimed decidable. The source refutes that claim with a counterexample, proves undecidability, and recovers decidability for systems whose communication topology is an oriented ring, where synchronizability coincides with $1$-synchronizability ($\mathit{sTr}_0 = \mathit{sTr}_1$).
