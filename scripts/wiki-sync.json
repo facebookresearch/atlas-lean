@@ -147919,6 +147919,7 @@
 "ProbabilityTheory.mgf_id_map_sq_stdGaussian": "ef30c8c0803e6153",
 "ProbabilityTheory.mgf_le_of_abs_le": "9423c4d4cbb84f5a",
 "ProbabilityTheory.mgf_sq_stdGaussian": "210e350cf412af47",
+"ProbabilityTheory.mixedMomentGrowth_tail_le": "967643f44d83e5e4",
 "ProbabilityTheory.mlr_threshold_np_clauses": "c5b717816a6391c2",
 "ProbabilityTheory.mmsDeathRate": "c35adf59c3573f93",
 "ProbabilityTheory.mms_balance_distribution": "3b691a54df55c777",
