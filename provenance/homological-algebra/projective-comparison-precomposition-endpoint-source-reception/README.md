@@ -1,3 +1,5 @@
 # General projective and derived comparisons
 
-The original provider records, authors, notices and source snapshots are retained. The current actual public head's primitive source repairs preserve every mathematical statement, block formula, boundary sign and independent universe. The new real receiving ancestor records all twelve Source files. Native compilation, compiled policy and axioms remain unperformed for this repair.
+The chosen injective-resolution self-comparison is the identity in the homotopy category by the native identity-descent homotopy. Its mapped homology comparison reduces through the native factor identities. The original comparison formulas, endpoint maps, signs, universes and client statements are retained.
+
+All original source records, actual snapshots and author and license notices remain retained. This source repair has no Native or axiom acceptance claim.
