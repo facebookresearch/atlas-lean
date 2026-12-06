@@ -33,5 +33,5 @@ for all $A, B$ forces $e^{\beta H} \rho$ to commute with all of $M_n(\mathbb{C})
 
 ## Sources
 
-- O. Bratteli and D. W. Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*, 2nd ed., Springer, 1997, Example 5.3.3, [doi:10.1007/978-3-662-03444-6](https://doi.org/10.1007/978-3-662-03444-6).
-- R. Haag, N. M. Hugenholtz, and M. Winnink, "On the equilibrium states in quantum statistical mechanics", *Communications in Mathematical Physics* 5 (1967), 215–236, §2, [doi:10.1007/BF01646342](https://doi.org/10.1007/BF01646342).
+- O. Bratteli and D. W. Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*, 2nd ed., Springer, 1997, §5.3.1 (The KMS Condition), [doi:10.1007/978-3-662-03444-6](https://doi.org/10.1007/978-3-662-03444-6).
+- R. Haag, N. M. Hugenholtz, and M. Winnink, "On the equilibrium states in quantum statistical mechanics", *Communications in Mathematical Physics* 5 (1967), 215–236, §III, eqs. (3.26)–(3.32), [doi:10.1007/BF01646342](https://doi.org/10.1007/BF01646342).

@@ -6,7 +6,7 @@ Let $K \ge 1$, fix $\gamma > 0$, nuclear charges $Z_1, \dots, Z_K > 0$, and pair
 
 **Theorem (Teller, 1962; Lieb–Simon, 1977).**
 
-1. (Atomic scaling.) Under the mass-and-length rescaling $\rho_{\gamma, Z}(x) = \gamma^{-3} Z^2 \rho_{1,1}(Z^{1/3} x / \gamma)$ (which scales total electron mass $\int \rho_{\gamma, Z} = Z \int \rho_{1,1}$), there is a universal constant $c_0 > 0$ ($c_0 \approx 2.21$) independent of $\gamma$ and $Z_j$ such that
+1. (Atomic scaling.) Under the mass-and-length rescaling $\rho_{\gamma, Z}(x) = \gamma^{-3} Z^2 \rho_{1,1}(Z^{1/3} x / \gamma)$ (which scales total electron number $\int \rho_{\gamma, Z} = Z \int \rho_{1,1}$), there is a universal constant $c_0 > 0$ ($c_0 \approx 2.21$) independent of $\gamma$ and $Z_j$ such that
 
 $$
 E_\gamma^{\mathrm{atom}}(Z_j) = -\frac{c_0}{\gamma}\, Z_j^{7/3}.
@@ -33,5 +33,5 @@ By strict convexity of $\mathcal{E}_\gamma^{\mathrm{TF}}$, a unique neutral mini
 ## Sources
 
 - E. Teller, "On the stability of molecules in the Thomas–Fermi theory", *Reviews of Modern Physics* 34 (1962), 627–631, [doi:10.1103/RevModPhys.34.627](https://doi.org/10.1103/RevModPhys.34.627).
-- E. H. Lieb and B. Simon, "The Thomas–Fermi theory of atoms, molecules and solids", *Advances in Mathematics* 23 (1977), 22–116, Theorem III.5, [doi:10.1016/0001-8708(77)90108-6](https://doi.org/10.1016/0001-8708%2877%2990108-6).
-- E. H. Lieb and R. Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2010, Chapter 7, §7.2, [doi:10.1017/CBO9780511819681](https://doi.org/10.1017/CBO9780511819681).
+- E. H. Lieb and B. Simon, "The Thomas–Fermi theory of atoms, molecules and solids", *Advances in Mathematics* 23 (1977), 22–116, §V, Theorem V.1, [doi:10.1016/0001-8708(77)90108-6](https://doi.org/10.1016/0001-8708%2877%2990108-6).
+- E. H. Lieb and R. Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2010, Chapter 7, §7.3 (Stability of Matter via Thomas–Fermi Theory), [doi:10.1017/CBO9780511819681](https://doi.org/10.1017/CBO9780511819681).

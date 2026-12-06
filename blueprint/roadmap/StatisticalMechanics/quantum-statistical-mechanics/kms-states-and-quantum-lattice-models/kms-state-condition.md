@@ -31,5 +31,5 @@ At $\beta = 0$, a $(\tau, 0)$-KMS state is defined to be a $\tau$-invariant trac
 
 ## Sources
 
-- R. Haag, N. M. Hugenholtz, and M. Winnink, "On the equilibrium states in quantum statistical mechanics", *Communications in Mathematical Physics* 5 (1967), 215–236, §2, [doi:10.1007/BF01646342](https://doi.org/10.1007/BF01646342).
+- R. Haag, N. M. Hugenholtz, and M. Winnink, "On the equilibrium states in quantum statistical mechanics", *Communications in Mathematical Physics* 5 (1967), 215–236, §III, eqs. (3.26)–(3.32), and §IV, [doi:10.1007/BF01646342](https://doi.org/10.1007/BF01646342).
 - O. Bratteli and D. W. Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*, 2nd ed., Springer, 1997, Definition 5.3.1 and Proposition 5.3.7, [doi:10.1007/978-3-662-03444-6](https://doi.org/10.1007/978-3-662-03444-6).

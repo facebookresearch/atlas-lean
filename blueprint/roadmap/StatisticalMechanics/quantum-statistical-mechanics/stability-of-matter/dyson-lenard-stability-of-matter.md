@@ -15,10 +15,6 @@ In the Lieb–Thirring (1975) proof, the kinetic-energy inequality $T_\psi \ge K
 ## Depends on
 
 - [Stability of matter of the first and second kind](stability-of-first-and-second-kind.md): definition of stability of the second kind
-- [Teller's no-binding theorem for Thomas–Fermi theory](teller-no-binding-theorem.md): Teller's no-binding theorem bounding $\mathcal{E}_\gamma^{\mathrm{TF}}$ below by atomic sums
-- [Lieb–Yau electrostatic cell inequality](electrostatic-cell-screening-inequality.md): Lieb–Yau electrostatic cell screening inequality
-- [Lieb–Oxford inequality](../../../Chemistry/quantum-chemistry-and-spectroscopy/density-functional-theory/lieb-oxford-inequality.md): Lieb–Oxford lower bound on indirect Coulomb energy
-- [Lieb–Thirring kinetic energy inequality](../../../Analysis/function-spaces/lieb-thirring-kinetic.md): Lieb–Thirring kinetic energy inequality $\sum \int |\nabla u_n|^2 \ge K_3 \int \rho^{5/3}$
 
 ## Proof depends on
 
@@ -33,6 +29,6 @@ Expand the Lieb–Thirring proof into: (1) extending the Lieb–Thirring kinetic
 
 ## Sources
 
-- F. J. Dyson and A. Lenard, "Stability of matter. I", *Journal of Mathematical Physics* 8 (1967), 423–434, [doi:10.1063/1.1705209](https://doi.org/10.1063/1.1705209); "Stability of matter. II", 9 (1968), 698–711, [doi:10.1063/1.1664631](https://doi.org/10.1063/1.1664631).
+- F. J. Dyson and A. Lenard, "Stability of matter. I", *Journal of Mathematical Physics* 8 (1967), 423–434, [doi:10.1063/1.1705209](https://doi.org/10.1063/1.1705209); A. Lenard and F. J. Dyson, "Stability of matter. II", 9 (1968), 698–711, [doi:10.1063/1.1664631](https://doi.org/10.1063/1.1664631).
 - E. H. Lieb and W. E. Thirring, "Bound for the kinetic energy of fermions which proves the stability of matter", *Physical Review Letters* 35 (1975), 687–689, [doi:10.1103/PhysRevLett.35.687](https://doi.org/10.1103/PhysRevLett.35.687).
 - E. H. Lieb and R. Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2010, Chapter 7, Theorem 7.1, [doi:10.1017/CBO9780511819681](https://doi.org/10.1017/CBO9780511819681).

@@ -24,15 +24,11 @@ $$
 
 Its unconstrained infimum over $\rho \in \mathcal{I}$ is the Thomas–Fermi ground-state energy $E_\gamma^{\mathrm{TF}}(R, Z)$.
 
-## Depends on
+## Background
 
-- [Many-body non-relativistic Coulomb Hamiltonian](many-body-coulomb-hamiltonian.md): nuclear positions $R_j$, charges $Z_j$, and Coulomb interaction
-
-## Proof depends on
-
-- [Many-body non-relativistic Coulomb Hamiltonian](many-body-coulomb-hamiltonian.md): Coulomb interaction parameters
+- [Many-body non-relativistic Coulomb Hamiltonian](many-body-coulomb-hamiltonian.md): the many-body Coulomb Hamiltonian in which these nuclear positions and charges appear
 
 ## Sources
 
 - E. H. Lieb and B. Simon, "The Thomas–Fermi theory of atoms, molecules and solids", *Advances in Mathematics* 23 (1977), 22–116, §II, [doi:10.1016/0001-8708(77)90108-6](https://doi.org/10.1016/0001-8708%2877%2990108-6).
-- E. H. Lieb and R. Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2010, Chapter 7, §7.2, [doi:10.1017/CBO9780511819681](https://doi.org/10.1017/CBO9780511819681).
+- E. H. Lieb and R. Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2010, Chapter 7, §7.3 (Stability of Matter via Thomas–Fermi Theory), [doi:10.1017/CBO9780511819681](https://doi.org/10.1017/CBO9780511819681).

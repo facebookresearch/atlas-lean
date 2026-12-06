@@ -8,7 +8,7 @@ $$
 T_c(\rho) = \frac{2\pi \hbar^2}{m} \Big(\frac{\rho}{g\,\zeta(3/2)}\Big)^{2/3}.
 $$
 
-**Theorem (Einstein, 1925; Bratteli–Robinson).** Extending the spinless 3D condensation law (recovered at $g = 1$ by replacing $\rho$ with $\rho / g$):
+**Theorem (Einstein, 1925; Bratteli–Robinson).** Extending the spinless 3D condensation law (the law for $g$-fold degeneracy is the spinless law at density $\rho / g$):
 
 1. (Finite-size chemical-potential scaling and condensate fraction in $d = 3$.) For $\rho > \rho_c(\beta)$ ($0 < T < T_c(\rho)$), as $L \to \infty$ the chemical potential vanishes as
 
@@ -16,7 +16,7 @@ $$
 -\beta \mu_L(\rho) = \frac{g}{L^3\big(\rho - \rho_c(\beta)\big)} + o(L^{-3}),
 $$
 
-while the macroscopic condensate fraction satisfies
+while the macroscopic condensate fraction, which is the [condensation theorem for the ideal Bose gas](../../../Chemistry/chemical-thermodynamics/quantum-statistics-and-fluctuations/condensation-of-the-ideal-bose-gas.md) at density $\rho / g$, satisfies
 
 $$
 \lim_{L \to \infty} \frac{\rho_{0,L}}{\rho} = 1 - \frac{\rho_c(\beta)}{\rho} = 1 - \Big(\frac{T}{T_c(\rho)}\Big)^{3/2} > 0.

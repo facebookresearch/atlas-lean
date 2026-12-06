@@ -39,6 +39,6 @@ Expand into: (1) sublattice $\pi$-rotation transforming the antiferromagnet into
 
 ## Sources
 
-- F. J. Dyson, E. H. Lieb, and B. Simon, "Phase transitions in quantum spin systems with isotropic and nonisotropic interactions", *Journal of Statistical Physics* 18 (1978), 335–383, Theorem 5.1, [doi:10.1007/BF01106729](https://doi.org/10.1007/BF01106729).
+- F. J. Dyson, E. H. Lieb, and B. Simon, "Phase transitions in quantum spin systems with isotropic and nonisotropic interactions", *Journal of Statistical Physics* 18 (1978), 335–383, Theorem 6.1 (infrared bound) and the end of §6 (Néel order), [doi:10.1007/BF01106729](https://doi.org/10.1007/BF01106729).
 - T. Kennedy, E. H. Lieb, and B. S. Shastry, "Existence of Néel order in some spin-$1/2$ Heisenberg antiferromagnets", *Journal of Statistical Physics* 53 (1988), 1019–1030, [doi:10.1007/BF01023854](https://doi.org/10.1007/BF01023854).
-- H. Tasaki, *Physics and Mathematics of Quantum Many-Body Systems*, Springer, 2020, Chapter 6, [doi:10.1007/978-3-030-41265-4](https://doi.org/10.1007/978-3-030-41265-4).
+- H. Tasaki, *Physics and Mathematics of Quantum Many-Body Systems*, Springer, 2020, Chapter 4 (Long-Range Order and Spontaneous Symmetry Breaking in the Antiferromagnetic Heisenberg Model), [doi:10.1007/978-3-030-41265-4](https://doi.org/10.1007/978-3-030-41265-4).

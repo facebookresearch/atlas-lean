@@ -2,7 +2,7 @@
 
 Using reflection positivity in spin space, Lieb proved that the attractive Hubbard model has a unique spin-singlet ground state at every even filling, and the repulsive half-filled Hubbard model on a connected bipartite lattice has unique total spin $S = \frac{1}{2}||A| - |B||$.
 
-Let $G = (V, E)$ be a finite connected graph with real symmetric hopping amplitudes $t_{xy} = t_{yx} \in \mathbb{R}$ ($t_{xy} \neq 0$ for $\{x, y\} \in E$), and let $H_V^{\mathrm{Hub}}$ be the Fermi–Hubbard Hamiltonian with uniform on-site coupling $U \in \mathbb{R}$ and total spin operator $\mathbf{S}_{\mathrm{tot}} = \sum_{x \in V} \mathbf{S}_x$ (with total spin quantum number $S$ defined by $\mathbf{S}_{\mathrm{tot}}^2 = S(S+1)$).
+Let $G = (V, E)$ be a finite connected graph with real symmetric hopping amplitudes $t_{xy} = t_{yx} \in \mathbb{R}$ ($t_{xy} \neq 0$ for $\{x, y\} \in E$), and let $H_V^{\mathrm{Hub}}$ be the Fermi–Hubbard Hamiltonian with uniform on-site coupling $U \in \mathbb{R}$ and total spin operator $\mathbf{S}_{\mathrm{tot}} = \sum_{x \in V} \mathbf{S}_x$, where $\mathbf{S}_x = \tfrac12 \sum_{\sigma, \sigma'} c^\dagger_{x\sigma} \boldsymbol{\sigma}_{\sigma\sigma'} c_{x\sigma'}$ is the fermionic spin at $x$ ($\boldsymbol\sigma$ the vector of Pauli matrices) (with total spin quantum number $S$ defined by $\mathbf{S}_{\mathrm{tot}}^2 = S(S+1)$).
 
 **Theorem (Lieb, 1989).**
 
@@ -19,7 +19,6 @@ In particular, on a balanced bipartite lattice ($|A| = |B|$) the half-filled gro
 ## Depends on
 
 - [Quantum Heisenberg and Fermi–Hubbard lattice Hamiltonians](quantum-spin-and-hubbard-lattice-hamiltonians.md): Fermi–Hubbard lattice Hamiltonian $H_V^{\mathrm{Hub}}$
-- [Quantum reflection positivity and Gaussian domination](quantum-reflection-positivity-and-gaussian-domination.md): quantum reflection positivity framework
 
 ## Proof depends on
 

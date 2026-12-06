@@ -18,19 +18,13 @@ $$
 \operatorname{tr}\Big((B \otimes \vartheta(B))\, e^{-\beta H}\Big) \ge 0.
 $$
 
-2. (Duhamel two-point reflection positivity and Gaussian domination.) Define the Duhamel inner product
-
-$$
-(X, Y)_\beta = \frac{1}{Z} \int_0^1 \operatorname{tr}\big(e^{-s\beta H} X^* e^{-(1-s)\beta H} Y\big)\, ds.
-$$
-
-Then $(B^*, \vartheta(B))_\beta \ge 0$ for every $B \in \mathcal{B}(\mathcal{H}_+)$ (in particular $(B, \vartheta(B))_\beta \ge 0$ for every Hermitian $B = B^* \in \mathcal{B}(\mathcal{H}_+)$). Moreover, for the rotated quantum Heisenberg antiferromagnet on the even periodic torus $\mathbb{T}_L^d$ (whose $\vartheta$-real spin components are $S_x^1$ and $S_x^3$, while $S_x^2$ is $\vartheta$-odd and enters with opposite sign), coupling a real scalar field $h : \mathbb{T}_L^d \to \mathbb{R}$ to a $\vartheta$-real component $S_x^a$ ($a \in \{1, 3\}$) via
+2. (Gaussian domination.) For the rotated quantum Heisenberg antiferromagnet on the even periodic torus $\mathbb{T}_L^d$ (whose $\vartheta$-real spin components are $S_x^1$ and $S_x^3$, while $S_x^2$ is $\vartheta$-odd and enters with opposite sign), coupling a real scalar field $h : \mathbb{T}_L^d \to \mathbb{R}$ to a $\vartheta$-real component $S_x^a$ ($a \in \{1, 3\}$) via
 
 $$
 H(h) = H(0) + \frac{1}{2} \sum_{\{x, y\}} \big((S_x^a - S_y^a - (h_x - h_y))^2 - (S_x^a - S_y^a)^2\big)
 $$
 
-yields *Gaussian domination* across all bond-bisecting reflection planes:
+where the sum runs over the nearest-neighbour bonds $\{x, y\}$ of $\mathbb{T}_L^d$, yields *Gaussian domination* across all bond-bisecting reflection planes:
 
 $$
 \operatorname{tr}\big(e^{-\beta H(h)}\big) \le \operatorname{tr}\big(e^{-\beta H(0)}\big)
@@ -47,5 +41,5 @@ $$
 
 ## Sources
 
-- F. J. Dyson, E. H. Lieb, and B. Simon, "Phase transitions in quantum spin systems with isotropic and nonisotropic interactions", *Journal of Statistical Physics* 18 (1978), 335–383, Theorem 2.2 and Theorem 3.1, [doi:10.1007/BF01106729](https://doi.org/10.1007/BF01106729).
-- J. Fröhlich, R. Israel, E. H. Lieb, and B. Simon, "Phase transitions and reflection positivity. I. General theory and long range lattice models", *Communications in Mathematical Physics* 62 (1978), 1–34, Theorem 2.1, [doi:10.1007/BF01940327](https://doi.org/10.1007/BF01940327).
+- F. J. Dyson, E. H. Lieb, and B. Simon, "Phase transitions in quantum spin systems with isotropic and nonisotropic interactions", *Journal of Statistical Physics* 18 (1978), 335–383, Lemma 4.1 and Theorem 4.2, with Lemma 6.1 and the proof of Theorem 6.1 for the rotated antiferromagnet (Gaussian domination, clause 2), [doi:10.1007/BF01106729](https://doi.org/10.1007/BF01106729).
+- J. Fröhlich, R. Israel, E. H. Lieb, and B. Simon, "Phase transitions and reflection positivity. I. General theory and long range lattice models", *Communications in Mathematical Physics* 62 (1978), 1–34, Theorem 2.1 (reflection positivity, clause 1), [doi:10.1007/BF01940327](https://doi.org/10.1007/BF01940327).
