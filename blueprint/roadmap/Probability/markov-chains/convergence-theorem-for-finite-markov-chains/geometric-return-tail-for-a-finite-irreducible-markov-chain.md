@@ -6,12 +6,14 @@ $$\mathbb P_\nu(H_y>kL)\leq\mathbb P_\nu(R_y>kL)\leq(1-\varepsilon)^k.$$
 
 In particular both times are almost surely finite and have finite second moment. Under $\mathbb P_y$ the positive-time convention makes $R_y$ the first return to $y$, even though $H_y=0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite-state Markov chain with a given transition matrix](../finite-markov-chains/is-finite-markov-chain.md)
 - [Irreducible stochastic matrix](../kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Finite Markov chains satisfy the general Markov property](../finite-markov-chains/to-is-markov-chain.md)
 - [Chapman–Kolmogorov equations, conditional form](../chapman-kolmogorov-equations/cond-exp-indicator-eq.md)
