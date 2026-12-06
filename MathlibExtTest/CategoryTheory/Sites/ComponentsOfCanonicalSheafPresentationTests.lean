@@ -90,6 +90,31 @@ example : comparison.hom (colimit.ι points (op overOne) PUnit.unit) ≠
   exact Nat.zero_ne_one
     ((readLabel_ι overOne).symm.trans (hlabel.trans (readLabel_ι otherAtZero)))
 
+-- In the inverse direction, the section over one lands at the zero-labelled point over zero
+-- by the same nonidentity restriction in the category of elements.
+example : comparison.inv (colimit.ι F.obj overOne.obj overOne.val) =
+    colimit.ι points (op overZero) PUnit.unit := by
+  have h := ConcreteCategory.congr_hom (colimit.w points restriction.op) PUnit.unit
+  change colimit.ι points (op overOne) PUnit.unit =
+    colimit.ι points (op overZero) PUnit.unit at h
+  apply comparison.toEquiv.injective
+  calc
+    _ = colimit.ι F.obj overOne.obj overOne.val :=
+      ConcreteCategory.congr_hom comparison.inv_hom_id _
+    _ = comparison.hom (colimit.ι points (op overOne) PUnit.unit) :=
+      (Sheaf.componentsElementsColimitIso_hom_ι_apply.{0, 0, 0} trivialNat F (op overOne)).symm
+    _ = _ := congrArg comparison.hom h
+
+-- The one-labelled section over zero lands at the other point class.
+example : comparison.inv (colimit.ι F.obj otherAtZero.obj otherAtZero.val) =
+    colimit.ι points (op otherAtZero) PUnit.unit := by
+  apply comparison.toEquiv.injective
+  calc
+    _ = colimit.ι F.obj otherAtZero.obj otherAtZero.val :=
+      ConcreteCategory.congr_hom comparison.inv_hom_id _
+    _ = _ :=
+      (Sheaf.componentsElementsColimitIso_hom_ι_apply.{0, 0, 0} trivialNat F (op otherAtZero)).symm
+
 -- The chosen colimit cocone is natural for the actual label morphism of sheaves.
 example : (Sheaf.π₀ trivialNat).map labels
       ((Sheaf.componentsElementsColimitCocone.{0, 0, 0} trivialNat F).cocone.ι.app
