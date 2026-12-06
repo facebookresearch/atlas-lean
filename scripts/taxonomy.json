@@ -2439,6 +2439,7 @@
   "CSLibExt/Algorithms/CCS/FiniteState": {"to": "ComputerScience/process-calculi", "title": "Finite-state CCS agents"},
   "CSLibExt/Algorithms/CCS/GoBackN": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Go-back-N protocol"},
   "CSLibExt/Algorithms/Concurrency/Bakery": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Two-process bakery algorithm"},
+  "CSLibExt/Algorithms/Concurrency/BakeryLiveness": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Two-process bakery algorithm"},
   "CSLibExt/Algorithms/Concurrency/BakeryNProcesses": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Bakery algorithm"},
   "CSLibExt/Algorithms/Concurrency/Banker": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Banker's algorithm"},
   "CSLibExt/Algorithms/Concurrency/Deadlock": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Deadlock and circular wait"},
