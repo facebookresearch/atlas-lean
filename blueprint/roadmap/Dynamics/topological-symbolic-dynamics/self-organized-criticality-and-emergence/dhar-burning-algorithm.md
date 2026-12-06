@@ -31,6 +31,8 @@ equals $c$ iff $B_\infty = V$ (using nonsingularity of $\Delta_s$). Third, $(1) 
 
 ## Depends on
 
+- [Abelian sandpile model on a finite graph with sink](abelian-sandpile-model-on-a-finite-graph.md)
+- [Abelian confluence and odometer invariance of sandpile stabilization](sandpile-abelian-confluence-and-odometer.md)
 - [Recurrent sandpile configurations and critical group](recurrent-sandpile-configurations-and-critical-group.md)
 
 ## Proof depends on
@@ -43,4 +45,4 @@ equals $c$ iff $B_\infty = V$ (using nonsingularity of $\Delta_s$). Third, $(1) 
 
 - D. Dhar, ["Self-organized critical state of sandpile automaton models"](https://doi.org/10.1103/PhysRevLett.64.1613), *Physical Review Letters* 64 (1990), no. 14, 1613–1616 (burning test).
 - S. N. Majumdar and D. Dhar, ["Equivalence between the Abelian sandpile model and the $q \to 0$ limit of the Potts model"](https://doi.org/10.1016/0378-4371(92)90447-X), *Physica A* 185 (1992), no. 1–4, 129–145, Section 2.
-- C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315152080), CRC Press, 2018, Chapter 2, Theorem 2.6.24 (Dhar's burning algorithm).
+- C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315206899), CRC Press, 2018, Chapter 2, Theorem 2.6.24 (Dhar's burning algorithm).

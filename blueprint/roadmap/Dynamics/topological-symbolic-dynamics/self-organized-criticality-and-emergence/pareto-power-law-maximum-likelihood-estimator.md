@@ -32,11 +32,11 @@ Differentiating $\ell(\alpha)$ twice on $(1, \infty)$ gives $\ell'(\alpha) = \fr
 
 ## Depends on
 
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+None.
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+None.
 
 ## Sources
 
