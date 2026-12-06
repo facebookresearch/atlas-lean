@@ -1,6 +1,6 @@
 # Survival of the flattest: plateau versus sharp peak in the long-chain quasispecies limit
 
-**Model.** Genotypes are binary sequences $u \in E = \{0,1\}^\ell$ ($\ell$ even). Each site mutates independently with probability $q$ per replication, giving the mutation kernel $M(u,v) = q^{d(u,v)}(1-q)^{\ell-d(u,v)}$ with $d$ the Hamming distance. For a fitness function $f \ge 1$, the quasispecies distribution $x$ (Moran–Kingman model) solves
+**Model.** Genotypes are binary sequences $u \in E = \{0,1\}^\ell$ ($\ell$ even). Each site mutates independently with probability $q \in (0,1)$ per replication, giving the mutation kernel $M(u,v) = q^{d(u,v)}(1-q)^{\ell-d(u,v)}$ with $d$ the Hamming distance. For a fitness function $f \ge 1$, the quasispecies distribution $x$ (Moran–Kingman model) solves
 
 $$\lambda\, x(v) = \sum_{u\in E} x(u) f(u) M(u,v), \qquad \sum_v x(v) = 1,$$
 
@@ -17,6 +17,8 @@ $$\frac{1}{\sigma-1} = \sum_{n\ge1}\frac{e^{-an}}{\lambda^n}\sum_{k\ge0}\frac{(a
 In the long-chain regime, $\lambda_{\mathrm{SP/PL}} \to \max\big(\delta e^{-a}, \lambda(a,\sigma)\big)$. Writing $y(0)$ for the equilibrium frequency of $0\cdots0$ and $y(\ell/2)$ for the total equilibrium frequency of the plateau class:
 - if $\lambda(a,\sigma) > \delta e^{-a}$, then $y(0) \to 0$ and $y(\ell/2) \to \dfrac{\lambda(a,\sigma)-1}{\sigma-1}$;
 - if $\delta e^{-a} > \lambda(a,\sigma)$, then $y(\ell/2) \to 0$ and $y(0) \to \dfrac{\delta e^{-a}-1}{\delta-1}$.
+
+## Remarks
 
 Since $\lambda(a,\sigma)$ decreases more slowly in $a$ than $\delta e^{-a}$, for $\delta > \sigma$ there is a range of mutation rates where the lower but flatter plateau wins: *survival of the flattest*.
 
