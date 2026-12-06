@@ -7,9 +7,13 @@ A function
 
 If `K` is pure of dimension `d`, a weighting at `k = d + 1` is a top weighting. At lower ranks
 the predicate describes any full-support law on that rank, not necessarily the one induced from a
-given top law. Dinur and Kaufman (FOCS 2017, Section 3.1) start from a pure complex with a
-probability distribution on its top faces; here the predicate applies to any real function at a
-single rank.
+given top law.
 
-Remark (a consequence, not part of the definition): the sum condition forces `facesOfCard K k`
-to be nonempty.
+## Remarks
+
+Dinur and Kaufman (FOCS 2017, Section 3.1) start from a pure complex with an arbitrary probability
+distribution on its top faces; they do not define a weighting as an arbitrary real function at one
+rank, as this predicate does.
+
+A consequence, not part of the definition: the sum condition forces `facesOfCard K k` to be
+nonempty.

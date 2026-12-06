@@ -5,8 +5,10 @@ pure of dimension `d` when it is a simplicial complex (`IsSimplicialComplex`: `�
 imply `τ ∈ K`) and every face `σ ∈ K` is contained in some member of `facesOfCard K (d + 1)`, a face
 with `d + 1` vertices.
 
+## Remarks
+
 Lubotzky (ICM 2018, Section 2.1) fixes `d` as the largest dimension of a face; here `d` is a
 parameter, so the empty family is pure of every dimension.
 
-Remark (a consequence, not part of the definition): downward closure puts `∅` in every nonempty
-`K`, so `facesOfCard K 0 = {∅}`, the sources' convention `X(-1) = {∅}`.
+A consequence, not part of the definition: downward closure puts `∅` in every nonempty `K`, so
+`facesOfCard K 0 = {∅}`, the sources' convention `X(-1) = {∅}`.

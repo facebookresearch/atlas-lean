@@ -6,5 +6,7 @@ distribution on that face set (`IsWeighting K (d + 1)`): each face gets mass `1`
 number of faces, and the masses sum to `1`. This discharges the top-distribution hypothesis of
 `faceDistribution_isWeighting` for the page's default `Π_d` (uniform on `X(d)`).
 
-Lubotzky (ICM 2018, Section 3.2) states this weighting for a finite pure complex of dimension
-`d`; here only a nonempty top rank is needed.
+## Remarks
+
+Lubotzky (ICM 2018, Section 3.2) states this weighting for a finite pure complex of dimension `d`;
+here only a nonempty top rank is needed.
