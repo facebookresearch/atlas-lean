@@ -22878,6 +22878,7 @@
   "WantedExt/Biology/GeneralizedMatrixDecompositionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Generalized matrix decomposition biplot"},
   "WantedExt/Biology/GravityInvasionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/GreensFunctionRatiosWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
+  "WantedExt/Biology/GridInterpolatedCovarianceWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
   "WantedExt/Biology/GrindrodFitnessGradientWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/HierarchicalMethylationIdentifiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/HierarchicalPoissonContactsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
