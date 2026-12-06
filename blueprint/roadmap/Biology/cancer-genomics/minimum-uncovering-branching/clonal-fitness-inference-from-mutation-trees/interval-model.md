@@ -1,5 +1,6 @@
 # Interval Model
 
-Constant-fitness interval solutions with mutation resets. Each `z k` extends its
-interval as an auxiliary solution; different intervals are not glued differentiably.
-Likelihoods use the parent's abundance immediately before the mutation.
+Constant-fitness interval solutions with mutation resets: each `z k` solves the replicator
+equation with fitnesses `f`, and at each birth a fraction `ε` of the parent's abundance just before
+it becomes the child, the parent keeping `1 - ε`. Different intervals are not glued
+differentiably.

@@ -1,4 +1,5 @@
 # Before Birth
 
-State just before a birth, starting from an entirely normal population.
-`z k` is the trajectory after chronological birth `k`, in local time.
+The state just before the birth of mutation `i`: the all-normal state before the first
+birth, otherwise the trajectory after the previous birth at local time `1/θ`, where `z k` is the
+trajectory after the `k`-th birth in local time.
