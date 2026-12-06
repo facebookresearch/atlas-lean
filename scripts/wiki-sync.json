@@ -166597,6 +166597,7 @@
 "WantedExt.Biology.GenotypeCovarianceEigenstructureWanted.sqrtPopSize": "a426648123693812",
 "WantedExt.Biology.GenotypeCovarianceEigenstructureWanted.structMat": "f8de8facd6a0d77f",
 "WantedExt.Biology.GenotypeCovarianceEigenstructureWanted.uncenteredForm": "7da68d1d9e1fed92",
+"WantedExt.Biology.GlobalDeterminantCriterionWanted.existsUnique_equilibrium_in_every_class": "ee4219fd5698862e",
 "WantedExt.Biology.GravityInvasionWanted.IsEstimate": "51c1b5166b4095af",
 "WantedExt.Biology.GravityInvasionWanted.Parameters": "da7f8df7d0f7fc6e",
 "WantedExt.Biology.GravityInvasionWanted.baselineFreeLogLikelihood": "53bfad5fd5e046ae",

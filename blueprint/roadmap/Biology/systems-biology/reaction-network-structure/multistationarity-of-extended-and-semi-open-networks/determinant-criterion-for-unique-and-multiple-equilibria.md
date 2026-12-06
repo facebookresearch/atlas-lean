@@ -19,14 +19,6 @@ all $x \in \mathbb{R}^n_{>0}$ (for instance, for injective networks), then every
 $P_c^+ \ne \emptyset$ contains exactly one positive equilibrium, and it is
 [nondegenerate](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/nondegenerate.md).
 
-## Depends on
-
-- [Uniqueness criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/exists-unique-equilibrium.md)
-- [Multistationarity criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/multiple-equilibria.md)
-- [M](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/m.md)
-- [Dissipative](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/dissipative.md)
-- [Nondegenerate](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/nondegenerate.md)
-
 ## Expansion
 
 The hypothesis on $\det M$ holds at every positive point, so in particular at every positive
@@ -37,6 +29,14 @@ the absence of boundary equilibria force the degree to be $(-1)^s$, and the degr
 $\operatorname{sign}\det M(x^*)$ over the nondegenerate zeros. A sign that holds on all of
 $\mathbb{R}^n_{>0}$ needs no knowledge of where the equilibria are, which is what makes the
 corollary checkable from the rate functions alone; injective networks are the classical case.
+
+Statement prerequisites:
+
+- [Uniqueness criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/exists-unique-equilibrium.md)
+- [Multistationarity criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/multiple-equilibria.md)
+- [M](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/m.md)
+- [Dissipative](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/dissipative.md)
+- [Nondegenerate](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/nondegenerate.md)
 
 ## Sources
 
