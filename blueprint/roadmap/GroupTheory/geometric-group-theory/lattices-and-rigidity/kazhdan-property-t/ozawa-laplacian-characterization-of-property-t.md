@@ -12,12 +12,12 @@ $$
 
 ## Depends on
 
-- [Kazhdan's property (T)](../../property-t-for-automorphism-groups-of-free-group/property-t.md)
+- [Property (T)](../../property-t-for-automorphism-groups-of-free-group/property-t.md)
 - [Finitely generated group](../../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
 
 ## Proof depends on
 
-- [Kazhdan's property (T)](../../property-t-for-automorphism-groups-of-free-group/property-t.md)
+- [Property (T)](../../property-t-for-automorphism-groups-of-free-group/property-t.md)
 
 ## Sources
 

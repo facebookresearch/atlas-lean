@@ -7,12 +7,12 @@ If $\Gamma_1 \le G_1$ and $\Gamma_2 \le G_2$ are irreducible lattices in connect
 ## Depends on
 
 - [Lattices in locally compact and Lie groups](lattices-in-locally-compact-and-lie-groups.md)
-- [Group isomorphism](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
+- [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Proof depends on
 
 - [Borel density theorem](borel-density-theorem.md)
-- [Mostow Rigidity Theorem](../../../../Geometry/riemannian-geometry/mostow-rigidity-theorem/mostow-rigidity.md)
+- [Mostow rigidity, algebraic form](../../../../Geometry/riemannian-geometry/mostow-rigidity-theorem/mostow-rigidity.md)
 
 ## Expansion
 

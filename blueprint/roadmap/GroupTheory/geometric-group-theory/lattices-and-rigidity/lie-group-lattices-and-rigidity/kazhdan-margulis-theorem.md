@@ -13,11 +13,11 @@ $$
 ## Depends on
 
 - [Lattices in locally compact and Lie groups](lattices-in-locally-compact-and-lie-groups.md)
-- [Small-displacement set of a group action](../small-displacement-subgroups-compactness-step-of/small-displacement.md)
+- [Small Displacement](../small-displacement-subgroups-compactness-step-of/small-displacement.md)
 
 ## Proof depends on
 
-- [Small-displacement set of a group action](../small-displacement-subgroups-compactness-step-of/small-displacement.md)
+- [Small Displacement](../small-displacement-subgroups-compactness-step-of/small-displacement.md)
 
 ## Sources
 

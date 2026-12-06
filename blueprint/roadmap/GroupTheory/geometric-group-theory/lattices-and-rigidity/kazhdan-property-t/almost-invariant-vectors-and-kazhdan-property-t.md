@@ -26,7 +26,7 @@ For a finitely generated discrete group, this topological definition agrees with
 
 ## Depends on
 
-- [Group action](../../../permutation-groups/group-actions/group-action.md)
+- [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 - [Subgroup](../../../group-basics/subgroup.md)
 
 ## Proof depends on

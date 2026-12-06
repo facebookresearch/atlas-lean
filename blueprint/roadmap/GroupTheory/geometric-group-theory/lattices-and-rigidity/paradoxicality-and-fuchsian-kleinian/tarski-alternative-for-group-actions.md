@@ -18,7 +18,7 @@ Conversely, if $X$ is not $G$-paradoxical, then in Tarski's equidecomposability 
 ## Depends on
 
 - [Paradoxical decomposition of a group action](paradoxical-decomposition-of-a-group-action.md)
-- [Group action](../../../permutation-groups/group-actions/group-action.md)
+- [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 
 ## Proof depends on
 
