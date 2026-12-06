@@ -95,58 +95,37 @@ theorem height_Qc_le (t0 t1 t2 t3 : QTree Bool) :
     simp only [Qc] <;>
       first | (split <;> simp only [height] <;> omega) | (simp only [height]; omega)
 
+/-- `Qc` either collapses four leaves equal to `.L x` into `.L x`, or returns
+the plain branch, and then its children are not four identical leaves. -/
+private theorem Qc_eq_L_or_eq_Q (t0 t1 t2 t3 : QTree Bool) :
+    (∃ x, t0 = .L x ∧ t1 = .L x ∧ t2 = .L x ∧ t3 = .L x ∧
+        Qc t0 t1 t2 t3 = .L x) ∨
+      (Qc t0 t1 t2 t3 = .Q t0 t1 t2 t3 ∧
+        ¬ ∃ x, t0 = .L x ∧ t1 = t0 ∧ t2 = t0 ∧ t3 = t0) := by
+  cases t0 <;> cases t1 <;> cases t2 <;> cases t3 <;> simp [Qc]
+  grind
+
 /-- Four compressed children produce a compressed result. -/
 theorem compressed_Qc (t0 t1 t2 t3 : QTree Bool)
     (h0 : compressed t0) (h1 : compressed t1)
     (h2 : compressed t2) (h3 : compressed t3) :
     compressed (Qc t0 t1 t2 t3) := by
-  by_cases hAll : ∃ x0 x1 x2 x3, t0 = QTree.L x0 ∧
-      t1 = QTree.L x1 ∧ t2 = QTree.L x2 ∧ t3 = QTree.L x3
-  · obtain ⟨x0, x1, x2, x3, r0, r1, r2, r3⟩ := hAll
-    subst r0; subst r1; subst r2; subst r3
-    rw [Qc.eq_1]
-    split
-    · trivial
-    · rename_i hne
-      simp only [compressed]
-      refine ⟨trivial, trivial, trivial, trivial, ?_⟩
-      rintro ⟨x, h0eq, h1eq, h2eq, h3eq⟩
-      have hx1 : x1 = x0 := QTree.L.inj h1eq
-      have hx2 : x2 = x0 := QTree.L.inj h2eq
-      have hx3 : x3 = x0 := QTree.L.inj h3eq
-      exact hne ⟨hx1.symm, hx1.trans hx2.symm, hx2.trans hx3.symm⟩
-  · have hQc : Qc t0 t1 t2 t3 = QTree.Q t0 t1 t2 t3 := by
-      apply Qc.eq_2
-      intro x0 x1 x2 x3 e0 e1 e2 e3
-      exact hAll ⟨x0, x1, x2, x3, e0, e1, e2, e3⟩
-    rw [hQc]
-    refine ⟨h0, h1, h2, h3, ?_⟩
-    rintro ⟨x, hx0, hx1, hx2, hx3⟩
-    exact hAll ⟨x, x, x, x, hx0, hx1.trans hx0,
-      hx2.trans hx0, hx3.trans hx0⟩
+  rcases Qc_eq_L_or_eq_Q t0 t1 t2 t3 with ⟨x, -, -, -, -, hL⟩ | ⟨hQ, hne⟩
+  · rw [hL]
+    trivial
+  · rw [hQ]
+    exact ⟨h0, h1, h2, h3, hne⟩
 
 /-- Compression preserves positive-scale lookup. Scale zero is excluded:
 collapsing four `true` leaves changes a branch's zero-scale default. -/
 theorem get_Qc_succ (n : Nat) (t0 t1 t2 t3 : QTree Bool) (i j : Nat) :
     get (n + 1) (Qc t0 t1 t2 t3) i j =
       get (n + 1) (QTree.Q t0 t1 t2 t3) i j := by
-  by_cases hAll : ∃ x0 x1 x2 x3, t0 = QTree.L x0 ∧
-      t1 = QTree.L x1 ∧ t2 = QTree.L x2 ∧ t3 = QTree.L x3
-  · obtain ⟨x0, x1, x2, x3, r0, r1, r2, r3⟩ := hAll
-    subst r0; subst r1; subst r2; subst r3
-    rw [Qc.eq_1]
-    split
-    · rename_i heq
-      obtain ⟨h01, h12, h23⟩ := heq
-      subst x1; subst x2; subst x3
-      cases hi : decide (i < 2 ^ n) <;>
-        cases hj : decide (j < 2 ^ n) <;> simp [get, selectTree, hi, hj]
-    · rfl
-  · have hQc : Qc t0 t1 t2 t3 = QTree.Q t0 t1 t2 t3 := by
-      apply Qc.eq_2
-      intro x0 x1 x2 x3 e0 e1 e2 e3
-      exact hAll ⟨x0, x1, x2, x3, e0, e1, e2, e3⟩
-    rw [hQc]
+  rcases Qc_eq_L_or_eq_Q t0 t1 t2 t3 with ⟨x, rfl, rfl, rfl, rfl, hL⟩ | ⟨hQ, -⟩
+  · rw [hL]
+    cases hi : decide (i < 2 ^ n) <;>
+      cases hj : decide (j < 2 ^ n) <;> simp [get, selectTree, hi, hj]
+  · rw [hQ]
 
 /-- Complementation does not increase height. -/
 theorem height_neg_le (t : QTree Bool) : height (neg t) ≤ height t := by
