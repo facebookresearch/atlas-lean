@@ -4,6 +4,7 @@
 - [Conservation of the SIS population](total-eq.md)
 - [Threshold theorem for the SIS model](deriv-infected-pos-iff.md)
 - [Reduction of the SIS model to the logistic equation](has-deriv-at-infected-logistic.md)
+- [Global phase portrait of the SIS model on the Poincaré disc](global-phase-portrait-of-the-sis-model-on-the-poincare-disc.md)
 
 ## The explicit solution
 
@@ -73,3 +74,4 @@
 
 - [Extinction time of the stochastic logistic SIS epidemic](extinction-time-of-the-stochastic-logistic-epidemic.md)
 - [Genetic variation in susceptibility in the SIS model and liability-scale heritability](genetic-variation-in-susceptibility-in-the-sis-model.md)
+- [Markov chain approximation of optimal treatment in the switching stochastic SIS model](markov-chain-approximation-of-optimal-treatment-in-the-switching-stochastic-sis-model.md)

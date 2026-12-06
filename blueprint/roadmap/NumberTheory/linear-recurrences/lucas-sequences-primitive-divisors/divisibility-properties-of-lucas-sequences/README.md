@@ -3,7 +3,9 @@
 - [Doubling formula $U_{2n} = U_n V_n$ for Lucas sequences](lucas-u-two-mul-eq-lucas-u-mul-lucas-v.md)
 - [Divisibility of Lucas sequences at divisible indices](lucas-u-dvd-and-lucas-v-dvd-of-dvd.md)
 - [$P$ divides $U_{2n}$, and $V_n$ for odd $n$](p-dvd-lucas-u-two-mul-and-lucas-v-of-odd.md)
+- [Second Lucas term](lucas-u-two.md)
 - [Lucas sequences under negation of the first parameter](lucas-u-lucas-v-neg-p.md)
+- [Third Lucas term](lucas-u-three.md)
 - [Shift congruence for the Lucas recurrence](lucas-recurrence-add-mod-eq-of-dvd-lucas.md)
 - [When $p^{i+1}$ divides $U_{2n}$, for a prime power $p^i$ exactly dividing $P$](prime-pow-succ-dvd-lucas-u-two-mul-iff.md)
 - [Coprimality of $U_{2n}/P$ and $P$](gcd-lucas-u-two-mul-div-p-eq-one.md)
@@ -31,6 +33,8 @@
 - [Frobenius pseudoprime for Lucas parameters](is-lucas-frobenius-pseudoprime.md)
 - [Euler pseudoprime](is-euler-pseudoprime.md)
 - [Euler–Lucas pseudoprime](is-euler-lucas-pseudoprime.md)
+- [Addition formula for the companion Lucas sequence](two-mul-lucas-v-add.md)
+- [Doubling a companion Lucas index](lucas-v-two-mul.md)
 - [Strong Lucas pseudoprimes](is-strong-lucas-pseudoprime.md)
 - [Super pseudoprime](is-super-pseudoprime.md)
 - [$9$ is a Lucas pseudoprime for $(P, Q) = (1, 5)$](is-lucas-pseudoprime-one-five-nine.md)
@@ -66,3 +70,7 @@
 - [Frobenius criterion for Lucas pseudoprimes that are not strong](is-lucas-frobenius-pseudoprime-iff-of-no.md)
 - [When $|U_{2m}/P|$ is a Frobenius pseudoprime, for $Q = \pm 1$](lucas-u-two-mul-div-is-lucas-frobenius-p.md)
 - [Frobenius and non-Frobenius pseudoprimes of the form $U_{2m}/P$](infinite-lucas-u-two-mul-div-frobenius-a.md)
+
+## Certificates for the odd-index branch of the strong Lucas test
+
+- [An odd-index divisibility certificate for Lucas pseudoprimes](is-lucas-pseudoprime-and-is-strong-lucas.md)

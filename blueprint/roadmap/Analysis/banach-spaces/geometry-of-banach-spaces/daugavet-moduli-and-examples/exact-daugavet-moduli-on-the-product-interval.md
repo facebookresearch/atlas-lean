@@ -5,6 +5,7 @@ There exists a subspace $E$ of real $L^1$ on the countable product of uniform $[
 ## Depends on
 
 - [Definitions of the two cofinite moduli](exact-asymptotic-moduli-for-measure-precompact-daugavet-spaces.md).
+- [A measure-precompact Daugavet space on the product unit interval](kadets-werner-measure-precompact-daugavet-space.md)
 
 ## Proof depends on
 

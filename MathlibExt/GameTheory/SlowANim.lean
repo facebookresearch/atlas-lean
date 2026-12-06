@@ -27,7 +27,8 @@ new residue and the number of odd stacks.
 
 - Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
   Slow A-Nim*, INTEGERS 26 (2026), Article G3, pp. 1–25, Section 1 for the move rules and
-  Lemma 5 for the parity calculation.
+  Lemma 5 for the parity calculation, and Lemma 1 for the bound on unplayable tokens.
+  The latter proof was moved from `MathlibExt.GameTheory.SlowANimReductionOutcome`.
 - Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
   INTEGERS 26 (2026), Article G4, pp. 1–40, Section 2.1 for the one- or two-stack game.
 -/
@@ -109,18 +110,13 @@ public def slowANimGame (n : ℕ) (A : Finset ℕ) : SpragueGrundy.ImpartialGame
   rank_lt := sum_lt_of_mem_slowANimMoves A
   start := fun _ => 0
 
-/-- **Options in Slow$\{1, 2\}$-Nim.** In Slow$A$-Nim with $A = \{1, 2\}$ on $k$ labelled
-stacks (the Princess and the Roses game), a position $q$ is an option of $p$ if and only if
-$q_i \le p_i \le q_i + 1$ for every stack $i$ and
-$\sum_i q_i < \sum_i p_i \le \sum_i q_i + 2$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Section 2.1 (the move rules). -/
-public theorem mem_slowANimGame_moves_one_two_iff {k : ℕ} {p q : Fin k → ℕ} :
-    q ∈ (slowANimGame k {1, 2}).moves p ↔
+/-- **Membership in the Slow$\{1,2\}$-Nim move set.** For positions `p` and `q` on `k` labelled
+piles, `q` belongs to the finite move set of `p` exactly when each pile decreases by at most one,
+and the total number of objects decreases by one or two. -/
+public theorem mem_slowANimMoves_one_two_iff {k : ℕ} {p q : Fin k → ℕ} :
+    q ∈ slowANimMoves {1, 2} p ↔
       (∀ i, q i ≤ p i ∧ p i ≤ q i + 1) ∧
         (∑ i, q i) < (∑ i, p i) ∧ (∑ i, p i) ≤ (∑ i, q i) + 2 := by
-  change q ∈ slowANimMoves {1, 2} p ↔ _
   simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
     Finset.mem_insert, Finset.mem_singleton]
   constructor
@@ -145,6 +141,19 @@ public theorem mem_slowANimGame_moves_one_two_iff {k : ℕ} {p q : Fin k → ℕ
     have hsum := sum_slowANimAfter_add_card p S hpos
     simp only [heq] at hsum
     exact ⟨S, ⟨Finset.card_pos.mp (by omega), by omega, hpos⟩, heq⟩
+
+/-- **Options in Slow$\{1, 2\}$-Nim.** In Slow$A$-Nim with $A = \{1, 2\}$ on $k$ labelled
+stacks (the Princess and the Roses game), a position $q$ is an option of $p$ if and only if
+$q_i \le p_i \le q_i + 1$ for every stack $i$ and
+$\sum_i q_i < \sum_i p_i \le \sum_i q_i + 2$.
+
+Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
+INTEGERS 26 (2026), Article G4, Section 2.1 (the move rules). -/
+public theorem mem_slowANimGame_moves_one_two_iff {k : ℕ} {p q : Fin k → ℕ} :
+    q ∈ (slowANimGame k {1, 2}).moves p ↔
+      (∀ i, q i ≤ p i ∧ p i ≤ q i + 1) ∧
+        (∑ i, q i) < (∑ i, p i) ∧ (∑ i, p i) ≤ (∑ i, q i) + 2 :=
+  mem_slowANimMoves_one_two_iff
 
 /-- **The empty position has no options.** For every finite set $A$ of natural numbers, the
 position of Slow$A$-Nim on $n$ stacks in which every stack is empty has no options.
@@ -175,6 +184,29 @@ public theorem slowANim_isP_zero (n : ℕ) (A : Finset ℕ) :
   have h0 : (slowANimGame n A).moves (fun _ => 0) = ∅ := slowANimMoves_zero A
   rw [h0] at hq
   simp at hq
+
+/-- **P-positions of Slow $A$-Nim as vectors of stack heights.** The vector $p$ of $n$ labelled
+stack heights is losing for the next player when it is a P-position of the normal-play game
+with allowed move sizes $A$. -/
+public noncomputable def SlowANimIsP {n : ℕ} (A : Finset ℕ) (p : Fin n → ℕ) : Prop :=
+  SpragueGrundy.IsP (slowANimGame n A) p
+
+/-- **Vector and game outcomes agree.** The P-position predicate on labelled height vectors
+agrees with the Sprague–Grundy outcome of the corresponding Slow $A$-Nim game. -/
+public theorem slowANimIsP_iff {n : ℕ} {A : Finset ℕ} {p : Fin n → ℕ} :
+    SlowANimIsP A p ↔ SpragueGrundy.IsP (slowANimGame n A) p := Iff.rfl
+
+/-- **P-positions via stack inequalities in Slow $\{1,2\}$-Nim.** A height vector $p$ is a
+P-position if and only if every vector $q$ obtained by decreasing one or two positive heights
+by one is not a P-position. The coordinate and total inequalities express these legal moves. -/
+public theorem slowANimIsP_one_two_iff {n : ℕ} (p : Fin n → ℕ) :
+    SlowANimIsP {1, 2} p ↔ ∀ q : Fin n → ℕ,
+      ((∀ i, q i ≤ p i ∧ p i ≤ q i + 1) ∧
+        (∑ i, q i) < (∑ i, p i) ∧ (∑ i, p i) ≤ (∑ i, q i) + 2) →
+      ¬ SlowANimIsP {1, 2} q := by
+  refine (slowANimIsP_iff.trans (SpragueGrundy.isP_iff (slowANimGame n {1, 2}) p)).trans ?_
+  exact forall_congr' fun q => imp_congr mem_slowANimGame_moves_one_two_iff
+    (not_congr (slowANimIsP_iff (p := q)).symm)
 
 /-- **Reduced positions of Slow $A$-Nim.** A position $p$ of Slow $A$-Nim on $n$ stacks is
 reduced when for every stack $i$ there is a terminal position $t$ (one with no options) that is
@@ -224,6 +256,31 @@ public theorem slowANimReduction_le {n : ℕ} (A : Finset ℕ) (p : Fin n → �
     slowANimReduction A p i ≤ p i :=
   Nat.sub_le _ _
 
+/-- **Unplayable tokens remain at every reachable position.** In Slow $A$-Nim on labelled
+stacks, if `q` is reachable from `p` by zero or more legal moves, then each stack of `q`
+still has at least as many tokens as the reduction removes from that stack of `p`. -/
+public theorem sub_slowANimReduction_le_of_reflTransGen {n : ℕ} {A : Finset ℕ} {p q : Fin n → ℕ}
+    (hpq : Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) p q) (i : Fin n) :
+    p i - slowANimReduction A p i ≤ q i := by
+  have hwf : WellFounded (fun x y : Fin n → ℕ => x ∈ slowANimMoves A y) :=
+    SpragueGrundy.wfRel (slowANimGame n A)
+  obtain ⟨t, hqt, ht⟩ := hwf.has_min
+    {t | Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) q t} ⟨q, .refl⟩
+  have hterminal : slowANimMoves A t = ∅ := by
+    refine Finset.eq_empty_iff_forall_notMem.mpr fun r hr => ?_
+    exact ht r (hqt.tail hr) hr
+  have hle : t ≤ q := by
+    apply Relation.reflTransGen_le_of_le (r := (· ≥ ·)) _ _ _ hqt
+    intro x y hxy j
+    obtain ⟨S, -, rfl⟩ := Finset.mem_image.mp hxy
+    by_cases hj : j ∈ S <;> simp [slowANimAfter, hj]
+  let T : Set (Fin n → ℕ) := {r | Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) p r ∧
+    slowANimMoves A r = ∅}
+  have hmem : t i ∈ (fun r => r i) '' T := ⟨t, ⟨hpq.trans hqt, hterminal⟩, rfl⟩
+  have hmin : sInf ((fun r => r i) '' T) ≤ q i := (Nat.sInf_le hmem).trans (hle i)
+  change p i - (p i - sInf ((fun r => r i) '' T)) ≤ q i
+  omega
+
 /-- **Legal move sequences in Slow A-Nim.** Let $A$ be a finite set of natural numbers and $p$ a
 position of Slow$A$-Nim on $n$ stacks. A finite sequence $S_1, \dots, S_m$ of sets of stacks is
 legal from $p$ when it is empty, or when $S_1$ is nonempty, $|S_1| \in A$, every stack in $S_1$
@@ -246,6 +303,56 @@ public theorem slowANimLegalSeq_nil {n : ℕ} (A : Finset ℕ) (p : Fin n → �
     SlowANimLegalSeq A p [] :=
   trivial
 
+/-- **Stack budgets for legal Slow A-Nim sequences.** If zero is not an allowed move size, a
+finite list of stack sets is legal from `p` exactly when each set has an allowed size and
+no stack is selected more times than its initial height. -/
+public theorem slowANimLegalSeq_iff_countP_le {n : ℕ} {A : Finset ℕ} (hA : 0 ∉ A)
+    (p : Fin n → ℕ) (ss : List (Finset (Fin n))) :
+    SlowANimLegalSeq A p ss ↔ (∀ S ∈ ss, S.card ∈ A) ∧ (∀ i : Fin n,
+      ss.countP (fun S => decide (i ∈ S)) ≤ p i) := by
+  induction ss generalizing p with
+  | nil => simp [SlowANimLegalSeq]
+  | cons S ss ih =>
+    rw [SlowANimLegalSeq, ih, List.forall_mem_cons]
+    have budget (i : Fin n) : (S :: ss).countP (fun T => decide (i ∈ T)) ≤ p i ↔
+        (i ∈ S → 1 ≤ p i) ∧ ss.countP (fun T => decide (i ∈ T)) ≤ slowANimAfter p S i := by
+      by_cases hi : i ∈ S
+      · simp [slowANimAfter, hi]
+        omega
+      · simp [slowANimAfter, hi]
+    constructor
+    · rintro ⟨_, hcard, hpos, hsizes, htail⟩
+      exact ⟨⟨hcard, hsizes⟩, fun i => (budget i).mpr ⟨hpos i, htail i⟩⟩
+    · rintro ⟨⟨hcard, hsizes⟩, hcount⟩
+      have hne := Finset.card_pos.mp (Nat.pos_of_ne_zero fun h => hA (h ▸ hcard))
+      exact ⟨hne, hcard, fun i => ((budget i).mp (hcount i)).1, hsizes,
+        fun i => ((budget i).mp (hcount i)).2⟩
+
+/-- **A legal Slow A-Nim sequence accounts for the tokens used.** If a list of stack sets is
+legal from `p`, it reaches a position `q` such that on each stack, the final height plus the
+number of selections of that stack equals its initial height. -/
+public theorem SlowANimLegalSeq.exists_reachable {n : ℕ} {A : Finset ℕ} {p : Fin n → ℕ}
+    {ss : List (Finset (Fin n))} (h : SlowANimLegalSeq A p ss) :
+    ∃ q, Relation.ReflTransGen (fun x y => y ∈ slowANimMoves A x) p q ∧
+      ∀ i : Fin n, q i + ss.countP (fun S => decide (i ∈ S)) = p i := by
+  induction ss generalizing p with
+  | nil => exact ⟨p, .refl, by simp⟩
+  | cons S ss ih =>
+    rw [SlowANimLegalSeq] at h
+    obtain ⟨hne, hcard, hpos, htail⟩ := h
+    have step : slowANimAfter p S ∈ slowANimMoves A p := by
+      simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter]
+      exact ⟨S, ⟨Finset.mem_univ _, hne, hcard, hpos⟩, rfl⟩
+    obtain ⟨q, hq, hcount⟩ := ih htail
+    refine ⟨q, hq.head step, fun i => ?_⟩
+    have hi' := hcount i
+    by_cases hi : i ∈ S
+    · have hp := hpos i hi
+      simp [slowANimAfter, hi] at hi'
+      simp [hi]
+      omega
+    · simpa [slowANimAfter, hi] using hi'
+
 /-- **Set of P-positions.** Let $R$ be a move relation on a type of positions, where $R\,x\,y$
 means that $y$ is an option of $x$. A set $P$ of positions is a set of P-positions for $R$ when
 no position of $P$ has an option in $P$, and every position outside $P$ has an option in $P$.
@@ -256,6 +363,20 @@ Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infin
 Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Section 1 (characterization of P-positions). -/
 public def IsPPositionSet {α : Type*} (R : α → α → Prop) (P : Set α) : Prop :=
   (∀ x y, x ∈ P → R x y → y ∉ P) ∧ ∀ x, x ∉ P → ∃ y, R x y ∧ y ∈ P
+
+/-- **The outcome kernel of Slow $\{1,2\}$-Nim.** Among height vectors of length $n$, no legal
+move joins two P-positions, and every non-P-position has a move to a P-position. -/
+public theorem slowANimIsP_one_two_isPPositionSet (n : ℕ) :
+    IsPPositionSet (fun (p q : Fin n → ℕ) => q ∈ (slowANimGame n {1, 2}).moves p)
+      {p | SlowANimIsP {1, 2} p} := by
+  refine ⟨fun p q hp hq => (slowANimIsP_one_two_iff p).mp hp q
+    (mem_slowANimGame_moves_one_two_iff.mp hq), ?_⟩
+  intro p hp
+  change ¬ SlowANimIsP {1, 2} p at hp
+  rw [slowANimIsP_one_two_iff] at hp
+  push Not at hp
+  obtain ⟨q, hq, hqp⟩ := hp
+  exact ⟨q, mem_slowANimGame_moves_one_two_iff.mpr hq, hqp⟩
 
 /-- **Uniqueness of the set of P-positions.** Let $R$ be a move relation on a type of positions,
 where $R\,x\,y$ means that $y$ is an option of $x$, and suppose that there is no infinite
@@ -268,6 +389,21 @@ public theorem IsPPositionSet.eq {α : Type*} {R : α → α → Prop}
     (hR : WellFounded fun y x => R x y) {P Q : Set α} (hP : IsPPositionSet R P)
     (hQ : IsPPositionSet R Q) : P = Q :=
   pPositions_unique R hR P Q hP.1 hP.2 hQ.1 hQ.2
+
+/-- **Sets of P-positions pull back along surjections.** Let $R$ be a move relation on a type
+$\beta$ of positions, where $R\,x\,y$ means that $y$ is an option of $x$, let $P$ be a set of
+P-positions for $R$, and let $f : \alpha \to \beta$ be surjective. Then $f^{-1}(P)$ is a set of
+P-positions for the move relation on $\alpha$ in which $y$ is an option of $x$ when $f(y)$ is an
+option of $f(x)$ for $R$.
+
+Source: derived here. -/
+public theorem IsPPositionSet.preimage {α β : Type*} {R : β → β → Prop} {P : Set β}
+    (hP : IsPPositionSet R P) {f : α → β} (hf : Function.Surjective f) :
+    IsPPositionSet (fun x y => R (f x) (f y)) (f ⁻¹' P) := by
+  refine ⟨fun x y hx hxy hy => hP.1 _ _ hx hxy hy, fun x hx => ?_⟩
+  obtain ⟨z, hz, hzP⟩ := hP.2 (f x) hx
+  obtain ⟨y, rfl⟩ := hf z
+  exact ⟨y, hz, hzP⟩
 
 /-- **Moves of the playable game graph of Slow $A$-Nim.** The playable (reduced) game graph of
 Slow $A$-Nim on $n$ stacks has the reduced positions as its positions. For reduced positions
