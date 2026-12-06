@@ -13,6 +13,7 @@
 - [Symbolic execution leaves cover every initial state](symbolic-execution-leaves-cover-every-state.md)
 - [Cut-off symbolic paths have full cost](cut-off-paths-have-full-cost.md)
 - [Budget exhaustion without a terminated path](budget-exhaustion-without-a-terminated-path.md)
+- [W Method Test Suite](w-method-test-suite.md)
 - [The W-method gives complete test suites](the-w-method-gives-complete-test-suites.md)
 - [Three-valued semantics of LTL on finite prefixes](three-valued-semantics-of-ltl-on-finite-prefixes.md)
 - [Conformance of finite-state machines and fault domains](conformance-of-finite-state-machines-and-fault.md)

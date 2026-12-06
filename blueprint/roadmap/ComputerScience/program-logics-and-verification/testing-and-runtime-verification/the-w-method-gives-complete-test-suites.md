@@ -14,7 +14,9 @@ $$T = P \cdot I^{\le m - n + 1} \cdot W,$$
 
 where $I^{\le k}$ is the set of input words of length at most $k$, is $m$-complete for $M$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Characterization sets of finite-state machines](characterization-sets-of-minimal-finite-state.md)
 

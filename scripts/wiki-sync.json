@@ -26087,6 +26087,8 @@
 "Cslib.Automata.MealyMachine.transduce": "aa19b83a2db9be08",
 "Cslib.Automata.MealyMachine.translates_iff": "24c8fa29523528c6",
 "Cslib.Automata.MealyMachine.translates_toSequential_iff": "04139ccc6c6906f0",
+"Cslib.Automata.MealyMachine.wMethodTestSuite": "fb4944802601c4e5",
+"Cslib.Automata.MealyMachine.wMethod_is_complete": "19e3108aca0bc4c3",
 "Cslib.Automata.MonitorCounters.Automaton": "28144d658be8494a",
 "Cslib.Automata.MonitorCounters.Automaton.Deterministic": "7ac7d1fdecff2606",
 "Cslib.Automata.MonitorCounters.Automaton.ThresholdNonempty": "fb820e7025465eeb",
