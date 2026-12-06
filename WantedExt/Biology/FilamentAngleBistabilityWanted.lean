@@ -19,33 +19,42 @@ namespace WantedExt.Biology.FilamentAngleBistabilityWanted
 
 open MathlibExt.Dynamics.EquilibriumStability
 
-/-- Physical filament angles; the crossing angle is `Real.pi - 2 * ω`. -/
+/-- The closed interval `[0, π/2]` of physical filament angles `ω`; the crossing angle of the
+two filament families is `π - 2ω`. -/
 noncomputable def angleDomain : Set ℝ := Set.Icc 0 (Real.pi / 2)
 
-/-- Cross-link torque minus the angle-selective myosin torque. -/
+/-- The twisting torque `h(ω) = μ_T (π - 2ω - φ₀) - 2ω μ̄_TM (π - 2ω - φ̄)₊`: the cross-link
+torque minus the angle-selective myosin torque, where `x₊ = max(x, 0)`. -/
 noncomputable def twistingTorque (μT μTM φ₀ φBar ω : ℝ) : ℝ :=
   μT * (Real.pi - 2 * ω - φ₀) -
     2 * ω * μTM * max (Real.pi - 2 * ω - φBar) 0
 
-/-- Angular vector field with the positive autonomous multiplier `m`. -/
+/-- The angular vector field `F(ω) = m(ω) cos ω ((f_stress - f_mem)/4 + h(ω))`, where `h` is
+`twistingTorque` and `m` is any multiplier; positivity of `m` is a hypothesis of the theorem,
+not part of the definition. -/
 noncomputable def angleField (m : ℝ → ℝ) (μT μTM φ₀ φBar fStress fMem ω : ℝ) : ℝ :=
   m ω * Real.cos ω * ((fStress - fMem) / 4 + twistingTorque μT μTM φ₀ φBar ω)
 
-/-- A forward solution confined to the physical interval, including the right derivative at zero. -/
+/-- `p` is a forward solution of `ω' = F(ω)` in the physical interval: for every `t ≥ 0`,
+`p(t) ∈ [0, π/2]` and `p'(t) = F(p(t))`, the derivative at `t = 0` taken from the right. -/
 def IsAngleSolution (F : ℝ → ℝ) (p : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t → p t ∈ angleDomain ∧ HasDerivWithinAt p (F (p t)) (Set.Ici 0) t
 
-/-- Lyapunov stability on the physical interval and attraction from a relative neighborhood. -/
+/-- Asymptotic stability of the angle `a` relative to `[0, π/2]`: `a` is Lyapunov stable for the
+solutions of `ω' = F(ω)` that stay in `[0, π/2]` (`IsAngleSolution F`), and for some `r > 0`
+every such solution starting in `[0, π/2] ∩ (a - r, a + r)` converges to `a`. -/
 def IsAsymptoticallyStable (F : ℝ → ℝ) (a : ℝ) : Prop :=
   IsLyapunovStable (IsAngleSolution F) a angleDomain ∧
     ∃ r : ℝ, 0 < r ∧ IsGloballyAttracting (IsAngleSolution F) a
       (angleDomain ∩ Set.Ioo (a - r) (a + r))
 
-/-- Normal edge velocity in the planar reduction. -/
+/-- The normal edge velocity `v sin ω - (f_stress + f_mem) / (μ_A L)` in the planar reduction. -/
 noncomputable def edgeVelocity (v μA L fStress fMem ω : ℝ) : ℝ :=
   v * Real.sin ω - (fStress + fMem) / (μA * L)
 
-/-- The edge equation along an angular trajectory, in the same physical time. -/
+/-- `y` follows the edge equation along the angular trajectory `p`: for every `t ≥ 0`,
+`y'(t) = v sin p(t) - (f_stress + f_mem) / (μ_A L)`, the derivative at `t = 0` taken from the
+right. -/
 def IsEdgeSolution (v μA L fStress fMem : ℝ) (p y : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t →
     HasDerivWithinAt y (edgeVelocity v μA L fStress fMem (p t)) (Set.Ici 0) t
