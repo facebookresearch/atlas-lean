@@ -31,7 +31,6 @@ Classical atomic-spectroscopy result explaining anomalous multi-line Zeeman patt
 ## Depends on
 
 - [Degenerate first-order Rayleigh–Schrödinger perturbation theory](degenerate-first-order-perturbation-theory.md)
-- [Representation dimensions 2l + 1 for l = 0, 1/2, 1](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/angular-momentum-rep-dimensions.md)
 
 ## Proof depends on
 

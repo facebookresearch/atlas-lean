@@ -42,4 +42,4 @@ For $\operatorname{Im}\omega > 0$, $|e^{i\omega t}| = e^{-(\operatorname{Im}\ome
 
 - E. C. Titchmarsh, *Introduction to the Theory of Fourier Integrals*, 2nd ed. (Oxford University Press, 1948), Theorem 95, pp. 128–131.
 - J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (Wiley, 1999), Section 7.10, Eqs. (7.108)–(7.115), pp. 330–333.
-- H. M. Nussenzveig, *Causality and Dispersion Relations* (Academic Press, 1972), Chapter 1, [ScienceDirect](https://doi.org/10.1016/S0076-5392(08)62849-0).
+- H. M. Nussenzveig, *Causality and Dispersion Relations* (Academic Press, 1972), Chapter 1, [ScienceDirect](https://doi.org/10.1016/S0076-5392(08)63161-6).

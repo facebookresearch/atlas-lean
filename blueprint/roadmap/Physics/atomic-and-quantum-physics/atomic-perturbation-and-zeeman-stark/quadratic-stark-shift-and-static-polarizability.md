@@ -51,5 +51,5 @@ Parity invariance gives $\langle 0|z|0\rangle = -\langle 0|z|0\rangle = 0$. Sinc
 ## Sources
 
 - A. Dalgarno and J. T. Lewis, "The exact calculation of long-range forces between atoms by perturbation theory", *Proceedings of the Royal Society of London A* 233, 70–74 (1955), [doi.org](https://doi.org/10.1098/rspa.1955.0246).
-- J. J. Sakurai and J. Napolitano, *Modern Quantum Mechanics*, 3rd ed. (Cambridge University Press, 2020), Section 5.1, pp. 301–304, [doi.org](https://doi.org/10.1017/9781108587280).
+- J. J. Sakurai and J. Napolitano, *Modern Quantum Mechanics*, 3rd ed. (Cambridge University Press, 2020), Section 5.1.5, pp. 296–300, [doi.org](https://doi.org/10.1017/9781108587280).
 - L. D. Landau and E. M. Lifshitz, *Quantum Mechanics (Non-Relativistic Theory)*, 3rd ed. (Pergamon, 1977), Section 76, p. 284.

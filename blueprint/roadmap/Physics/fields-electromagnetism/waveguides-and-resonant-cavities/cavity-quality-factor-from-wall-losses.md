@@ -30,13 +30,10 @@ Standard perturbative estimate of resonator sharpness and bandwidth $\Delta\omeg
 
 ## Depends on
 
-- [Eigenmodes and eigenfrequencies of a rectangular PEC resonant cavity](rectangular-pec-resonant-cavity-modes.md)
-- [The attenuation constant is nonnegative for ε, μ, ω > 0 and σ ≥ 0](../electromagnetic-fields-and-waves/plane-waves-in-conductors-and-the-skin-depth/attenuation-constant-nonneg.md)
 - [Poynting's theorem](../electrodynamics/poynting-theorem.md)
 
 ## Proof depends on
 
-- [Eigenmodes and eigenfrequencies of a rectangular PEC resonant cavity](rectangular-pec-resonant-cavity-modes.md)
 - [Poynting's theorem](../electrodynamics/poynting-theorem.md)
 
 ## Expansion
@@ -53,4 +50,4 @@ Integrating over $\partial V$ and forming $\omega_0 U / P_{\mathrm{loss}}$ yield
 
 - J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (Wiley, 1999), Section 8.8, Eqs. (8.83)–(8.92), pp. 371–374.
 - D. M. Pozar, *Microwave Engineering*, 4th ed. (Wiley, 2012), Section 6.3, pp. 285–288.
-- L. D. Landau, E. M. Lifshitz and L. P. Pitaevskii, *Electrodynamics of Continuous Media*, 2nd ed. (Pergamon, 1984), Section 90, [ScienceDirect](https://doi.org/10.1016/B978-0-08-030275-1.X5001-4).
+- L. D. Landau, E. M. Lifshitz and L. P. Pitaevskii, *Electrodynamics of Continuous Media*, 2nd ed. (Pergamon, 1984), Section 90.
