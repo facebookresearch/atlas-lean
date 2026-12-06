@@ -109,9 +109,11 @@ not identically distributed, and compute $\Pr(\max(v_1, v_2) \ge p)$ for every $
 **1.4 (proof).** Prove Proposition 1.1, and show by example that the integrability hypothesis on
 payment slices cannot be dropped without changing the meaning of $T_i$: give a DSIC mechanism and
 a prior for which some payment slice is not integrable.
+([Lean: `CourseUnit1Incentives`, Problem 1.4](../../../MathlibExtTest/GameTheory/MechanismDesign/CourseUnit1Incentives.lean))
 
 **1.5 (higher level).** Two bidders, independent values uniform on $\{0, 1\}$. Construct an ex post
 feasible mechanism that is BIC and interim IR but not DSIC.
+([Lean: `CourseUnit1Incentives`, Problem 1.5](../../../MathlibExtTest/GameTheory/MechanismDesign/CourseUnit1Incentives.lean))
 
 ## Worked solutions
 
@@ -135,10 +137,14 @@ $1 < p \le 2$ the factors are $1$ and $0$, for $p > 2$ both are $1$.
 **1.4.** The proof is in §1.2. For the example take two bidders, never allocate
 ($x \equiv 0$), and let bidder 1 receive a transfer equal to bidder 2's report:
 $t_1(s, v_2) = -v_2$, $t_2 \equiv 0$. Bidder 1's utility $v_2$ does not depend on his own report,
-so the mechanism is DSIC and ex post IR. With $\mu_2$ the law with density $1/v^2$ on
-$[1,\infty)$, $\int t_1(s,\cdot)\, d\mu_2 = -\int_1^\infty v^{-1}\, dv = -\infty$: the slice is
-not integrable, a Bochner integral would report $0$, and "$T_1$" no longer describes an expected
-payment. The integrability hypothesis is what makes $T_i$ an expectation.
+so the mechanism is DSIC. It is ex post IR on nonnegative report profiles: bidder 1's truthful
+utility is $v_2 \ge 0$ there. Ex post IR, as in §1.1, quantifies only over nonnegative values and
+reports; at a negative report $v_2 = -1$ of bidder 2 the utility would be $-1$. With $\mu_2$ the
+law with density $1/v^2$ on $[1,\infty)$, the extended expectation of the slice is
+$\int t_1(s,\cdot)\, d\mu_2 = -\int_1^\infty v^{-1}\, dv = -\infty$ at every report $s$. So the
+slice is not integrable (nor is $t_1$ jointly). The Bochner integral totalizes a non-integrable
+function to $0$, so it reports $T_1(s) = 0$, and "$T_1$" no longer describes an expected payment.
+The integrability hypothesis is what makes $T_i$ an expectation.
 
 **1.5.** Let bidder 2 never receive the item and never pay. For bidder 1 set
 
@@ -153,6 +159,14 @@ Feasible since $x_1 + x_2 \le 1$. Interim: $X_1(0) = 1/4$, $T_1(0) = 0$, $X_1(1)
 BIC for type 1: $1 \cdot 1/2 - 1/4 = 1/4 \ge 1 \cdot 1/4 - 0 = 1/4$. Type 0: $0 - 0 = 0 \ge 0 \cdot 1/2 - 1/4$.
 Interim IR: utilities $0$ and $1/4$. Not DSIC: at $b_2 = 1$, type 1 reporting 1 gets $0$, reporting
 0 gets $1/2$.
+
+These checks are on the support $\{0, 1\}$. To compare all nonnegative types and reports, read a
+report $b_i \ge 1$ as $1$ and $b_i < 1$ as $0$. A report $s$ then gives
+$(X_1, T_1) = (1/2, 1/4)$ for $s \ge 1$ and $(1/4, 0)$ for $s < 1$. A type $v \ge 0$ gets
+$v/2 - 1/4$ or $v/4$, and truthful reporting is optimal: $v/2 - 1/4 \ge v/4$ exactly when
+$v \ge 1$. So the table is BIC and interim IR for every nonnegative type against every nonnegative
+report. The threshold matters: with reports $b_i \ge 1/4$ read as $1$, the table is still BIC on
+$\{0, 1\}$, but type $1/2$ gets $0$ by reporting truthfully and $1/8$ by reporting $0$.
 
 ## Lean cross-references (ATLAS at `94ece870`)
 
