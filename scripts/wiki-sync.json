@@ -95039,6 +95039,7 @@
 "MathlibExt.GameTheory.Regret.pureCost_nonneg": "4540c4351622f444",
 "MathlibExt.GameTheory.Regret.scaledLoss": "cbedea94faca826c",
 "MathlibExt.GameTheory.Regret.swapRegret": "8bc58004c9639189",
+"MathlibExt.GameTheory.Regret.swapRegret_bestResponse_le_two_mul_calibrationError": "96641b4071dc862e",
 "MathlibExt.GameTheory.Regret.swapRegret_div_le_card_mul_of_averageRegret_le": "1519bf4042bbf3f7",
 "MathlibExt.GameTheory.Regret.swapRegret_le_card_mul_of_externalRegret_le": "ffc8778fadf58eda",
 "MathlibExt.GameTheory.Regret.swapRegret_le_sum_externalRegret_scaled": "cf0ef6b0010a4668",
