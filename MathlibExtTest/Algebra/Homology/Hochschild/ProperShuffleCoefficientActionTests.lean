@@ -64,7 +64,7 @@ private theorem projected_nonzero (a : R) (ha : a ≠ 0) : projection (x a) ≠ 
     (p := ModuleCat.Algebra.Hochschild.Symmetric.algebraPositiveRelations R R U 1)).1 h
   rw [ModuleCat.Algebra.Hochschild.Symmetric.algebraPositiveRelations_low R R U 1
     (by decide)] at hm
-  have hz : x a = 0 := (Submodule.mem_bot).1 hm
+  have hz : x a = 0 := (Submodule.mem_bot R).1 hm
   have e := congrArg readRaw hz
   rw [read_x, map_zero] at e
   exact ha e
@@ -78,13 +78,18 @@ example :
     ((ModuleCat.Algebra.Hochschild.Symmetric.scalarChainMap R R U (2 : R) ≫
       ModuleCat.Algebra.Hochschild.Symmetric.scalarChainMap R R U (3 : R)).f 1).hom
         (x 1) = 0 := by
-  unfold x
-  rw [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
-  rw [ModuleCat.Algebra.Hochschild.Symmetric.scalarChainMap_f_tprod,
-    ModuleCat.Algebra.Hochschild.Symmetric.scalarChainMap_f_tprod]
-  have hz : (3 : R) * (2 : R) = 0 := by
-    change (3 : ZMod 6) * (2 : ZMod 6) = 0
+  let s (a : R) : T →ₗ[R] T :=
+    ((ModuleCat.Algebra.Hochschild.Symmetric.scalarChainMap R R U a).f 1).hom
+  have hs (a b : R) : s a (x b) = x (a * b) :=
+    (ModuleCat.Algebra.Hochschild.Symmetric.scalarChainMap_f_tprod R R U a 1
+      (ULift.up b : U) (fun _ : Fin 1 => (1 : R))).trans (by rfl)
+  change s 3 (s 2 (x 1)) = 0
+  rw [hs, hs]
+  have hz : (3 : R) * (2 * 1) = 0 := by
+    change (3 : ZMod 6) * (2 * 1) = 0
     decide
-  rw [smul_smul, hz, zero_smul, TensorProduct.zero_tmul]
+  rw [hz]
+  change (0 : U) ⊗ₜ[R] PiTensorProduct.tprod R (fun _ : Fin 1 => (1 : R)) = 0
+  simp only [TensorProduct.zero_tmul]
 
 end ProperShuffleCoefficientActionTests
