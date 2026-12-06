@@ -43,6 +43,14 @@ See [Henderson's mixed-model equations](../../../Probability/linear-models-multi
 - [IBD relationship matrix of an autopolyploid full-sib family](ibd-relationship-matrix.md)
 - [Genotype classes and IBD relationship matrix of an autopolyploid full-sib family](genotype-classes-and-ibd-relationship-ma.md)
 
+## Cross Population BLUP
+
+- [Effect Covariance](effect-covariance.md)
+- [Genotype Design](genotype-design.md)
+- [Population Blocks](population-blocks.md)
+- [Residual Covariance](residual-covariance.md)
+- [Target Design](target-design.md)
+
 ## Related topics
 
 - [Random-intercept models and the design effect](../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/README.md): random-intercept and crossed random-intercept designs of a linear mixed model, the intraclass correlation and the design effect.
