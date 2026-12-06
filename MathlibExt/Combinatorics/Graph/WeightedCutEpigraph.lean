@@ -26,6 +26,10 @@ one-hot rows. Thus continuous edge variables suffice, although the rows must rem
 The threshold equivalence allows arbitrary additional conditions on the rows; `Quotas`
 specializes these to two-sided linear bounds. Contraction preserves both charges and cost
 on pullbacks of block labelings, not on arbitrary vertex labelings.
+
+The edge constraints are those of the DataSAIL integer program: R. Joeres, D. B. Blumenthal and
+O. V. Kalinina, *Data splitting to avoid information leakage with DataSAIL*, Nature Communications
+16 (2025), Eqs. (12)–(18).
 -/
 
 @[expose] public section
@@ -38,7 +42,7 @@ open Finset
 
 variable {V K E : Type*}
 
-/-- The indicator row of each vertex label. -/
+/-- The indicator row of a labeling `f`: `row f v k = 1` if `k = f v`, and `0` otherwise. -/
 def row [DecidableEq K] (f : V → K) (v : V) (k : K) : ℝ := if k = f v then 1 else 0
 
 /-- All entries are binary, and each row sums to one. -/
@@ -89,8 +93,8 @@ theorem separation_relabel [DecidableEq K] {L : Type*} [DecidableEq L] {g : K �
     (hg : Function.Injective g) (a b : K) : separation (g a) (g b) = separation a b := by
   simp only [separation, hg.eq_iff]
 
-/-- One linear inequality per edge and label coordinate; no reverse inequality, integrality,
-or upper bound on the edge variable is part of the definition. -/
+/-- The epigraph condition: `x (l e) k - x (r e) k ≤ z e` for every edge `e` and label `k`. No
+reverse inequality, integrality, or upper bound on the edge variable is part of the definition. -/
 def Epigraph (l r : E → V) (x : V → K → ℝ) (z : E → ℝ) : Prop :=
   ∀ e k, x (l e) k - x (r e) k ≤ z e
 
@@ -120,7 +124,8 @@ theorem epigraph_swap_iff [Fintype K] (l r : E → V) {x : V → K → ℝ}
   intro e
   rw [separation_comm (f (l e)) (f (r e))]
 
-/-- Sum the weight of each separated edge index once. -/
+/-- The cut cost of a labeling `f`: `∑ₑ w e · separation (f (l e)) (f (r e))`, where the separation
+is `0` for equal labels and `1` otherwise. -/
 def cost [Fintype E] [DecidableEq K] (l r : E → V) (w : E → ℝ) (f : V → K) : ℝ :=
   ∑ e, w e * separation (f (l e)) (f (r e))
 
@@ -145,8 +150,9 @@ theorem threshold_iff [Fintype E] [Fintype K] [DecidableEq K] (l r : E → V) {w
     obtain ⟨f, rfl⟩ := (oneHot_iff x).mp hx
     exact ⟨f, hP, (cost_le l r hw f hz).trans ht⟩
 
-/-- A nonempty feasible family on finite vertices and labels attains its minimum. Lifting
-that labeling at its separation vector attains the same minimum in the epigraph formulation. -/
+/-- For nonnegative weights `w`, finite vertices and labels, and a condition `P` met by the rows
+of some labeling, there is a labeling `f` with `P (row f)` whose cost is at most `∑ₑ w e · z e` for
+every one-hot `x` with `P x` and every `z` with `Epigraph l r x z`. -/
 theorem exists_minimum [Fintype E] [Finite V] [Fintype K] [DecidableEq K]
     (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 ≤ w e) (P : (V → K → ℝ) → Prop)
     (hne : ∃ f, P (row f)) : ∃ f, P (row f) ∧ ∀ x z, OneHot x → P x →
@@ -166,8 +172,9 @@ theorem exists_minimum [Fintype E] [Finite V] [Fintype K] [DecidableEq K]
   rw [hval]
   exact min'_le _ _ (mem_image.mpr ⟨g, (hm g).mpr hP, rfl⟩)
 
-/-- Every minimizing edge vector is tight on every positive-weight edge. It suffices that
-it minimize among vectors above the *same* rows, as any joint optimum does. -/
+/-- For nonnegative weights `w`, an edge vector `z` in the epigraph of `row f` that minimizes
+`∑ₑ w e · z e` among the edge vectors in that epigraph equals the separation
+`separation (f (l i)) (f (r i))` on every edge `i` with `0 < w i`. -/
 theorem tight_of_minimizes [Fintype E] [DecidableEq K] (l r : E → V) {w : E → ℝ}
     (hw : ∀ e, 0 ≤ w e) (f : V → K) {z : E → ℝ} (hz : Epigraph l r (row f) z)
     (hmin : ∀ y, Epigraph l r (row f) y → ∑ e, w e * z e ≤ ∑ e, w e * y e)
@@ -201,8 +208,8 @@ theorem sum_fiberWeight_mul [Fintype A] [Fintype B] [DecidableEq B] (q : A → B
   rw [sum_comm]
   simp
 
-/-- Two-sided additive quota inequalities for each charge and label. Use nonnegative charges
-for masses; the identities also hold for signed linear coefficients. -/
+/-- The quota condition: `lo t k ≤ ∑ᵥ charge t v · x v k ≤ hi t k` for every charge `t` and
+label `k`. -/
 def Quotas [Fintype V] (charge : T → V → ℝ) (lo hi : T → K → ℝ) (x : V → K → ℝ) : Prop :=
   ∀ t k, (∑ v, charge t v * x v k) ∈ Set.Icc (lo t k) (hi t k)
 
@@ -226,7 +233,7 @@ theorem factors_iff (q : V → B) (hq : Function.Surjective q) (f : V → K) :
     have hs (b : B) : q (s b) = b := (hq b).choose_spec
     exact ⟨fun b => f (s b), funext fun v => hf v (s (q v)) (hs (q v)).symm⟩
 
-/-- Canonical block-pair key. The order chooses a representative, not a direction. -/
+/-- The canonical key of a block pair: `blockPair a b = (min a b, max a b)`. -/
 def blockPair [LinearOrder B] (a b : B) : B × B := (min a b, max a b)
 
 /-- Contraction preserves the cut cost of each block labeling pulled back to vertices.
