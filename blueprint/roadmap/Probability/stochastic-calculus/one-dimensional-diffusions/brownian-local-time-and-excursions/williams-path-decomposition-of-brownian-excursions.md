@@ -11,13 +11,11 @@ Let $n_+$ denote Itô's Brownian excursion measure restricted to positive excurs
 ## Depends on
 
 - [Itô's theorem on the Poisson point process of Brownian excursions](ito-excursion-theorem-poisson-point-process.md)
-- [First Ray–Knight theorem for Brownian local time at a hitting time](ray-knight-first-theorem.md)
 
 ## Proof depends on
 
 - [Strong Markov property of Brownian motion](../../strong-markov-property-and-reflection-principle/strong-markov.md)
 - [Itô's theorem on the Poisson point process of Brownian excursions](ito-excursion-theorem-poisson-point-process.md)
-- [First Ray–Knight theorem for Brownian local time at a hitting time](ray-knight-first-theorem.md)
 
 ## Expansion
 

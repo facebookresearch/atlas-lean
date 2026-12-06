@@ -16,17 +16,15 @@ for Borel sets $B \subset E$. Then:
 
 ## Depends on
 
-- [Counting measure of a finite tuple of points](../../point-processes/poisson-point-processes/counting-measure.md)
-- [Point counts of a Poisson point process are Poisson](../../point-processes/poisson-point-processes/map-apply-eq-poisson-measure.md)
 - [Lévy process and characteristic exponent](levy-process-definition.md)
 - [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-khintchine-uniqueness-and-multivariate.md)
+- [Poisson random measure with σ-finite intensity](poisson-random-measure-with-sigma-finite-intensity.md)
 
 ## Proof depends on
 
-- [Counting measure of a finite tuple of points](../../point-processes/poisson-point-processes/counting-measure.md)
-- [Point counts of a Poisson point process are Poisson](../../point-processes/poisson-point-processes/map-apply-eq-poisson-measure.md)
 - [Lévy process and characteristic exponent](levy-process-definition.md)
 - [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-khintchine-uniqueness-and-multivariate.md)
+- [Poisson random measure with σ-finite intensity](poisson-random-measure-with-sigma-finite-intensity.md)
 
 ## Sources
 

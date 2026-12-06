@@ -8,8 +8,6 @@ $$
 dZ_x = 2\sqrt{Z_x}\, d\beta_x + 2\, dx, \qquad Z_0 = 0.
 $$
 
-Furthermore, conditionally on $L_{T_a}^0$, the process $(L_{T_a}^{-x})_{x \ge 0}$ is a squared Bessel process of dimension $0$ ($\mathrm{BESQ}^0$) started at $L_{T_a}^0$ and independent of $(L_{T_a}^{a - x})_{0 \le x \le a}$.
-
 ## Depends on
 
 - [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
