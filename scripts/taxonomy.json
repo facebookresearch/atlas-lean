@@ -451,7 +451,7 @@
     {"slug": "computational-geometry", "title": "Computational geometry", "description": "Algorithms on points and segments in the plane: orientation and segment intersection, sweep-line intersection detection, convex hulls and closest pair; geometric search structures stay in Data structures.", "msc": ["68U05"], "subfields": []},
     {"slug": "string-algorithms", "title": "String algorithms", "description": "Exact pattern matching (naive, finite automaton, Knuth-Morris-Pratt, Boyer-Moore, Rabin-Karp, Z algorithm) and edit distance with edit scripts; biological sequence alignment belongs to Biology.", "msc": ["68W32"], "subfields": []},
     {"slug": "heuristic-search-and-planning", "title": "Heuristic search and planning", "description": "Search and decision procedures from artificial intelligence: A* search, game-tree search with alpha-beta pruning, arc consistency and global constraint propagation for finite-domain constraint satisfaction, and dynamic programming for Markov decision processes (value and policy iteration, optimality of stationary policies, stochastic shortest path problems).", "msc": ["68T20", "90C40"], "subfields": [
-     {"slug": "robot-motion-planning", "title": "Robot motion planning", "description": "Planning collision-free motions of a robot among obstacles: bounded polygonal workspaces and configuration spaces, the C-obstacle of a translating robot as a Minkowski sum, trapezoidal decompositions of planar free space and the connectivity of their incidence graphs, visibility-graph shortest paths, path shortening, completeness notions for planners, combinatorial and sampling-based planners, feedback plans and navigation functions, and time scaling of trajectories."}
+     {"slug": "robot-motion-planning", "title": "Robot motion planning", "description": "Planning collision-free motions of a robot among obstacles: bounded polygonal workspaces and configuration spaces, the C-obstacle of a translating robot as a Minkowski sum, trapezoidal decompositions of planar free space and the connectivity of their incidence graphs, visibility-graph shortest paths, path shortening, completeness notions for planners, combinatorial and sampling-based planners, feedback plans and navigation functions, time scaling of trajectories, topological complexity, kinodynamic and flatness planning, and trajectory optimization."}
     ]},
     {"slug": "cryptography", "title": "Cryptography", "description": "Cryptographic schemes and their correctness and security reductions: the game-based framework of security proofs, symmetric-key encryption and authentication, hash functions and Merkle trees, public-key encryption and key agreement, signatures, identification protocols and commitments; and differential privacy, the definition of privacy for statistical data analysis, with its composition theorems and the Laplace and exponential mechanisms.", "msc": ["94A60", "68P25", "68P27"], "subfields": [
      {"slug": "security-games", "title": "Security games and proof techniques", "description": "The framework of game-based security proofs: adaptive oracle algorithms and their probabilistic semantics, games and advantages, generic security experiments for encryption, MACs and signatures, asymptotic security, the hybrid argument and the difference lemma, and lazy sampling with the PRP/PRF switching lemma."},
@@ -22946,6 +22946,7 @@
   "WantedExt/Biology/PopulationGenetics/YuleImmigrationWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
   "WantedExt/Biology/PrincipalMinorTuringWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/ProportionExpressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
+  "WantedExt/Biology/QSSAContractPremisesWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
   "WantedExt/Biology/QuarantineEfficacyWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/QuinticHopfWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/RangeRSIRCriticalProbabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
@@ -23068,6 +23069,7 @@
   "WantedExt/Biology/ComputationalBiology/ProfileVectorsDeBruijnWanted": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "ℓ-gram profile vectors for DNA storage"},
   "WantedExt/Biology/TumourBurdenRadiationWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
   "WantedExt/Biology/UniformizationStabilityWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
+  "WantedExt/Biology/VirusReproductionNumberWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Cell and tumour populations"},
   "WantedExt/Biology/WaveInstabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/WeightedEfficiencyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/WicksellKibbleBetaValueWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
@@ -24838,6 +24840,7 @@
   "WantedExt/ComputerScience/ShamirTrickWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
+  "WantedExt/ComputerScience/StrongRSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/TangentsFromExternalPointWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
@@ -25208,6 +25211,7 @@
   "WantedExt/GroupTheory/SchmidtSubgroupsSigmaSubnormalKourovka19Problem85Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Schmidt subgroups"},
   "WantedExt/GroupTheory/SchurWeylWanted": {"to": "RepresentationTheory/lie-and-topological-representations", "title": "Schur–Weyl duality"},
   "WantedExt/GroupTheory/ScottishBook90Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Dense two-generated subgroups of Lie groups"},
+  "WantedExt/GroupTheory/SemidirectProductCentralExtensionWanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Semidirect products and split extensions"},
   "WantedExt/GroupTheory/SeparableMetrizableGroupSymEmbeddingKourovka18Problem36Wanted": {"to": "GroupTheory/permutation-groups/infinite-permutation-groups", "title": "Subgroups of the infinite symmetric group"},
   "WantedExt/GroupTheory/SharplyTwoTransitiveAbelianNormalKourovka11Problem52Wanted": {"to": "GroupTheory/permutation-groups/infinite-permutation-groups", "title": "Sharply 2-transitive groups"},
   "WantedExt/GroupTheory/SimpleFinitelyGeneratedRightOrderableKourovka16Problem50Wanted": {"to": "GroupTheory/orderable-groups", "title": "Simple right-orderable groups"},
@@ -25901,6 +25905,7 @@
   "WantedExt/Physics/HelicalMotionWanted": {"to": "Physics/fields-electromagnetism", "title": "Charged particle motion"},
   "WantedExt/Physics/IsotropicElasticModuliWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
   "WantedExt/Physics/JosephsonPhaseEquationsWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
+  "WantedExt/Physics/KelvinCirculationWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/KerrMetricWanted": {"to": "Physics/physical-cosmology", "title": "Rotating black holes"},
   "WantedExt/Physics/LaneEmdenWanted": {"to": "Physics/astrophysics", "title": "Stellar structure"},
   "WantedExt/Physics/LangevinOrientationPolarizationWanted": {"to": "Physics/fields-electromagnetism", "title": "Dielectrics"},
