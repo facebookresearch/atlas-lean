@@ -71,6 +71,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Upwind advection of a traveling wave and its nodal error](upwind-advection-of-a-traveling-wave-and-its-nod/README.md)
 - [Output data for a $k$-step method](linear-multistep-data.md)
 - [Certified interval results](real-arithmetic-result.md)
+- [Adjoint formula for an implicitly defined output](adjoint-gradient-eq.md)
 
 ## Related topics
 
