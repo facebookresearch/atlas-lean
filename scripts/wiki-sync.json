@@ -143301,6 +143301,7 @@
 "PMF.iidRepeatProbability": "4fbdd58364f76b6e",
 "PMF.iidRepeatProbability_eq_one_sub": "5be38809eb68ca4f",
 "PMF.iidRepeatProbability_uniform_minimizes": "61be5a7668ab0aa3",
+"PMF.iidRepeatProbability_uniform_minimizes_holds": "ada8bff35fcf06d0",
 "PMF.iidTuple": "a210858362155d96",
 "PMF.iidTuple_apply": "6c843e5df78a53c5",
 "PMF.iidTuple_uniformFintype": "2d6d4c8ecf7c8606",
