@@ -6,11 +6,13 @@ $$f[x_0, \dots, x_n] = \sum_{j=0}^{n} \frac{f(x_j)}{\prod_{k \ne j} (x_j - x_k)}
 
 In particular it is a symmetric function of $x_0, \dots, x_n$: it does not depend on the order of the points. It is the [coefficient formula of Lagrange interpolation](coefficient-of-a-polynomial-from-its-values.md), proved in Mathlib for every field, applied to the interpolating polynomial $Q$ of $f$ at the nodes: by definition the divided difference is the coefficient of $x^n$ in $Q$, $\deg Q \le n$, and $Q(x_j) = f(x_j)$, also when $\deg Q < n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Divided differences](divided-differences.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lagrange interpolant](../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
 - [Coefficient of index m − 1 of a polynomial of degree below m from its values at m distinct nodes](coefficient-of-a-polynomial-from-its-values.md)
