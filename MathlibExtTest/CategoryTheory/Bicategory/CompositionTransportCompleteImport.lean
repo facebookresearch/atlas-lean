@@ -66,7 +66,7 @@ variable {A : Type u} [Category.{v} A] {B : Type u₁} [Category.{v₁} B]
 
 example {F F1 : A ⥤ B} {G G1 : B ⥤ C}
     (a : F ≅ F1) (b : G ≅ G1) (x : A) :
-    (CompositionChoicePasting.paste a b).hom.app x =
+    (NatIso.hcomp a b).hom.app x =
       G.map (a.hom.app x) ≫ b.hom.app (F1.obj x) :=
   CompositionChoicePasting.paste_hom_app a b x
 end NaturalComparisons
