@@ -5,3 +5,4 @@ Structural (generic) controllability of a linear network $\dot{\mathbf x} = \hat
 - [Single-input structural controllability of networks with nodal time constants](single-input-structural-controllability-with-nodal-time-constants.md)
 - [Single-input structural controllability through a minimal upstream node set](single-input-structural-controllability-through-a-minimal-upstream-node-set.md)
 - [Has Controllable Realization](has-controllable-realization.md)
+- [One input suffices](single-input-structural-controllability.md)
