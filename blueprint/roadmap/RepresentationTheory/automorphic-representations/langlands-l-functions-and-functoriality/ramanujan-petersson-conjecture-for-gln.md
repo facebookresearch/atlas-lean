@@ -16,8 +16,6 @@ Scope and warning for general reductive groups: the naive statement that every c
 
 ## Expansion
 
-The following are stated in Deligne (1974), Deligne–Serre (1974) and Lafforgue (2002) but are not settled by a source checked at review, so they are kept out of the statement: the same conjecture over global function fields, where it is a theorem; and the bound of item 2 for every weight $k \ge 1$, proved by Deligne for $k \ge 2$ and by Deligne–Serre for $k = 1$.
-
 Break into: (1) local temperedness characterization for unramified representations of $\mathrm{GL}_n(K_v)$ ($\lvert \alpha_{v,i} \rvert = 1$) and archimedean places (Langlands parameters with bounded image); (2) equivalence with Deligne's bound $\lvert a_p \rvert \le 2 p^{(k-1)/2}$ for holomorphic cusp forms via adelization; (3) reduction of the conjecture for $\mathrm{GL}_n$ to Langlands functoriality of all symmetric powers $\mathrm{Sym}^m$ (Langlands 1970); and (4) distinction from general reductive groups via Arthur parameters and the Howe–Piatetski-Shapiro counterexample on $\mathrm{Sp}_4$.
 
 ## Depends on

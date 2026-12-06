@@ -6,20 +6,7 @@ Let $K$ be a number field with adele ring $\mathbb{A}_K$, and let $\pi = \bigoti
 
 **Theorem (Godement–Jacquet global theorem).** The Euler product $L(s, \pi) = \prod_v L(s, \pi_v)$, convergent in a right half-plane, extends to an entire function on $\mathbb{C}$ and satisfies a functional equation relating $L(s, \pi)$ and $L(1 - s, \tilde{\pi})$.
 
-## Expansion
-
-The following refinements are stated in Godement–Jacquet (LNM 260, Theorem 13.8) and Jacquet (PSPUM 33) but are not settled by a source checked at review, so they are kept out of the statement:
-
-1. For a factorizable Schwartz–Bruhat function $\Phi = \prod_v \Phi_v \in \mathcal{S}(M_n(\mathbb{A}_K))$ and a factorizable global matrix coefficient $f(g) = \prod_v f_v(g_v)$ of $\pi$ (built from cusp forms $\varphi \in \pi$ and $\tilde{\varphi} \in \tilde{\pi}$ by integrating $\varphi(hg)\tilde{\varphi}(h)$ over the quotient of $\mathrm{GL}_n(\mathbb{A}_K)$ by $Z(\mathbb{A}_K)\mathrm{GL}_n(K)$), form the global zeta integral
-
-    $$Z(\Phi, s, f) = \int_{\mathrm{GL}_n(\mathbb{A}_K)} \Phi(g)\,f(g)\,\lvert \det g \rvert_{\mathbb{A}}^{s+(n-1)/2}\,dg.$$
-
-    For $\mathrm{Re}(s)$ large the global zeta integral and the Euler product converge absolutely and $Z(\Phi, s, f) = \prod_v Z_v(\Phi_v, s, f_v)$.
-2. $L(s, \pi)$ is bounded in vertical strips of finite width.
-3. For $n = 1$, $L(s, \pi)$ is entire unless $\pi = \lvert \cdot \rvert_{\mathbb{A}}^{s_0}$, in which case it has simple poles at $s = -s_0$ and $s = 1 - s_0$.
-4. The functional equation reads $L(s, \pi) = \varepsilon(s, \pi)\,L(1 - s, \tilde{\pi})$ with $\varepsilon(s, \pi) = \prod_v \varepsilon(s, \pi_v, \psi_v)$, a finite product independent of $\psi$.
-
-Key mechanism: cuspidality of $\varphi$ eliminates all degenerate (singular-matrix, including the zero-matrix $X = 0$) terms in Poisson summation on $M_n(\mathbb{A}_K)$ whenever $n \ge 2$: every nonzero singular matrix in $M_n(K)$ integrates against a unipotent radical of a proper parabolic subgroup and vanishes by cuspidality, while the $X = 0$ term vanishes because cusp forms on $\mathrm{GL}_n$ ($n \ge 2$) have zero integral over the quotient of $\mathrm{GL}_n(\mathbb{A}_K)$ by $Z(\mathbb{A}_K)\mathrm{GL}_n(K)$.
+Key mechanism: cuspidality of $\pi$ eliminates all degenerate (singular-matrix, including the zero-matrix $X = 0$) terms in Poisson summation on $M_n(\mathbb{A}_K)$ whenever $n \ge 2$: every nonzero singular matrix in $M_n(K)$ integrates against a unipotent radical of a proper parabolic subgroup and vanishes by cuspidality, while the $X = 0$ term vanishes because cusp forms on $\mathrm{GL}_n$ ($n \ge 2$) have zero integral over the quotient of $\mathrm{GL}_n(\mathbb{A}_K)$ by $Z(\mathbb{A}_K)\mathrm{GL}_n(K)$.
 
 ## Depends on
 

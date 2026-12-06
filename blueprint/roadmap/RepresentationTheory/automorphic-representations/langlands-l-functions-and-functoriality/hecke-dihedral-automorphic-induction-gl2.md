@@ -9,18 +9,6 @@ Let $E/K$ be a quadratic extension of number fields with nontrivial Galois autom
 1. **Existence.** There exists an automorphic representation $\pi = \mathrm{AI}_{E/K}(\theta)$ of $\mathrm{GL}_2(\mathbb{A}_K)$ with $L(s, \pi) = L(s, \theta)$ (Langlands, *Problems*, the example after Question 5).
 2. **Characterization of dihedral representations.** A cuspidal automorphic representation $\pi$ of $\mathrm{GL}_2(\mathbb{A}_K)$ satisfies $\pi \cong \pi \otimes \eta_{E/K}$ if and only if $\pi \cong \mathrm{AI}_{E/K}(\theta)$ for some idele class character $\theta$ of $E$ with $\theta \ne \theta^\sigma$ (Gelbart–Jacquet, Remark 9.9).
 
-## Expansion
-
-The following refinements are stated in Jacquet–Langlands (LNM 114) and Labesse–Langlands (1979) but are not settled by a source checked at review, so they are kept out of the statement:
-
-1. **Uniqueness, central character, twisted $L$- and $\varepsilon$-identities and unramified parameters.** There exists a unique automorphic representation $\pi = \mathrm{AI}_{E/K}(\theta) = \bigotimes'_v \pi_v$ of $\mathrm{GL}_2(\mathbb{A}_K)$ with central character $\omega_\pi = \eta_{E/K} \cdot (\theta|_{\mathbb{A}_K^\times})$ such that for every continuous idele class character $\chi$ of $K$, the completed Godement–Jacquet $L$-function and root number satisfy
-
-    $$L(s, \pi \otimes \chi) = L\bigl(s,\; \theta \cdot (\chi \circ \mathrm{Nm}_{E/K})\bigr), \qquad \varepsilon(s, \pi \otimes \chi) = \varepsilon\bigl(s,\; \theta \cdot (\chi \circ \mathrm{Nm}_{E/K})\bigr).$$
-
-    At every finite place $v$ of $K$ unramified in $E$ where $\theta$ is unramified, if $v$ splits as $w_1 w_2$ in $E$ then $A_{\pi_v}$ has eigenvalues $\theta_{w_1}(\varpi_{w_1})$ and $\theta_{w_2}(\varpi_{w_2})$, while if $v$ is inert with unique place $w$ above $v$ then $A_{\pi_v}$ has characteristic polynomial $X^2 - \theta_w(\varpi_v)$.
-2. **Cuspidality criterion.** $\mathrm{AI}_{E/K}(\theta)$ is **cuspidal** if and only if $\theta \ne \theta^\sigma$ (equivalently, $\theta$ does not factor through $\mathrm{Nm}_{E/K}$).
-3. Classical realization: for $K = \mathbb{Q}$ and finite-order $\theta \ne \theta^\sigma$, $\mathrm{AI}_{E/\mathbb{Q}}(\theta)$ corresponds to a classical holomorphic weight-$1$ cusp form whenever $E$ is imaginary quadratic or when $E$ is real quadratic and $\theta$ has opposite signs at the two real places of $E$; when $E$ is real quadratic and the two archimedean components of $\theta$ agree, it corresponds to a Maass cusp form of Laplace eigenvalue $\lambda = 1/4$.
-
 ## Depends on
 
 - [Jacquet–Langlands converse theorem for GL₂](jacquet-langlands-converse-theorem-gl2.md), for proving automorphy of $\mathrm{AI}_{E/K}(\theta)$ from Hecke $L$-function twists

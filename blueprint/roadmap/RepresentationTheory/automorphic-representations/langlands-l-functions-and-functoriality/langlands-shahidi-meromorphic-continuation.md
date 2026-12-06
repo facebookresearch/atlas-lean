@@ -18,16 +18,6 @@ ordered by the eigenvalue $i \in \{1, \dots, m\}$ of the fundamental weight atta
 
 ## Expansion
 
-The general Langlands–Shahidi method below is stated in Shahidi (1981, 1990, 2010) but is not settled by a source checked at review, so it is kept out of the statement:
-
-1. **Setting.** $K$ a number field, $G$ quasi-split connected reductive over $K$, $P = MN$ a maximal $K$-parabolic subgroup, and $\pi = \bigotimes'_v \pi_v$ a **globally generic** cuspidal automorphic representation of $M(\mathbb{A}_K)$ (i.e. admitting a non-vanishing global Whittaker functional for a non-degenerate character $\psi$ of a maximal unipotent subgroup).
-2. **Continuation of every factor.** Each partial $L$-function $L^S(s, \pi, r_i)$, $1 \le i \le m$, extends meromorphically to $\mathbb{C}$ (Langlands proves the case $r_2$ under an additional hypothesis).
-3. **Local coefficients and functional equations (Shahidi).** Via the Casselman–Shalika formula for Whittaker coefficients of Eisenstein series and the multiplicativity of Shahidi local coefficients $C_\psi(s, \pi_v)$, there exist local factors $L(s, \pi_v, r_i)$ and $\varepsilon(s, \pi_v, r_i, \psi_v)$ at every place $v$ such that the completed $L$-functions $L(s, \pi, r_i) = \prod_v L(s, \pi_v, r_i)$ satisfy the global functional equations
-
-    $$L(s, \pi, r_i) = \varepsilon(s, \pi, r_i)\,L(1 - s, \pi, r_i^\vee), \qquad 1 \le i \le m,$$
-
-    with non-vanishing on $\mathrm{Re}(s) = 1$ established for $L(s, \pi, r_1)$ in the generic case (in particular for Rankin–Selberg $L$-functions $L(s, \pi_1 \times \pi_2)$ on $\mathrm{GL}_n \times \mathrm{GL}_m$) by Shahidi (1981, §5, Theorem 5.2).
-
 Break into: (1) decomposition of the adjoint action of ${}^L M$ on ${}^L \mathfrak{n}$ into irreducible constituents $r_1, \dots, r_m$ for maximal parabolic subgroups; (2) the Gindikin–Karpelevich formula for unramified intertwining operators; (3) the Casselman–Shalika formula for unramified Whittaker functions; (4) Shahidi's local coefficients $C_\psi(s, \pi_v)$ and their multiplicativity; (5) induction on $m$ to separate the individual factors $L(s, \pi, r_i)$ and prove their meromorphic continuation and functional equations (plus non-vanishing on $\mathrm{Re}(s) = 1$ for generic $r_1$ factors via Shahidi 1981, §5).
 
 ## Depends on

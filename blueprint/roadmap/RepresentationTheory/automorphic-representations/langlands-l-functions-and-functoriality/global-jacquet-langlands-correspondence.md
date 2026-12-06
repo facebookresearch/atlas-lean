@@ -8,15 +8,6 @@ Let $K$ be a number field and let $D$ be a central division algebra of degree $n
 
 ## Expansion
 
-The precise form of the correspondence below is stated in Jacquet–Langlands (LNM 114, Theorem 16.1) and Badulescu (2008, Theorem 5.1) but is not settled by a source checked at review, so it is kept out of the statement:
-
-1. **Case $n = 2$ (quaternion division algebra $D$ over $K$).** There is an injective map $\mathbf{JL}$ from the set of isomorphism classes of infinite-dimensional (i.e. non-one-dimensional) irreducible automorphic representations $\pi' = \bigotimes'_v \pi'_v$ occurring in $L^2(D^\times(K) \backslash D^\times(\mathbb{A}_K), \omega)$ (varying over unitary idele class central characters $\omega$) onto the set of isomorphism classes of unitary cuspidal automorphic representations $\pi = \bigotimes'_v \pi_v$ of $\mathrm{GL}_2(\mathbb{A}_K)$ such that $\pi_v$ is essentially square-integrable for every place $v \in S_D$, uniquely determined by:
-   - $\pi_v \cong \pi'_v$ for every $v \notin S_D$;
-   - $\pi_v \cong \mathrm{JL}_v(\pi'_v)$ for every $v \in S_D$.
-
-   Moreover, multiplicity one holds for $D^\times(\mathbb{A}_K)$, and $L(s, \mathbf{JL}(\pi')) = L(s, \pi')$.
-2. **General degree $n \ge 2$ (Badulescu).** There is an injective map $\mathbf{JL}$ from the discrete automorphic spectrum of $D^\times(\mathbb{A}_K)$ into the discrete automorphic spectrum of $\mathrm{GL}_n(\mathbb{A}_K)$ whose image consists of all discrete automorphic representations $\pi$ of $\mathrm{GL}_n(\mathbb{A}_K)$ compatible with $D$ at every $v \in S_D$ (in particular, all cuspidal representations $\pi$ whose local component $\pi_v$ is essentially square-integrable at every place $v \in S_D$), matching local components at all $v \notin S_D$ and via the extended local transfer $|\mathrm{LJ}_v|$ at $v \in S_D$.
-
 Break into: (1) matching of test functions $f \in C_c^\infty(\mathrm{GL}_n(K_v))$ and $f' \in C_c^\infty(D_v^\times)$ with equal regular elliptic orbital integrals and vanishing non-elliptic orbital integrals; (2) comparison of the simple Selberg / Arthur–Selberg trace formulas for $D^\times(\mathbb{A}_K)$ (compact modulo center) and $\mathrm{GL}_n(\mathbb{A}_K)$; (3) isolation of individual global representations via strong multiplicity one for $\mathrm{GL}_n$; (4) deduction of the local–global compatibility $\pi_v = \mathrm{JL}_v(\pi'_v)$ at $v \in S_D$ and multiplicity one for $D^\times$; and (5) Badulescu's extension to residual (Speh) representations.
 
 ## Depends on

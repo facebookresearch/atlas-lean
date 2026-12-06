@@ -16,8 +16,6 @@ Role of the quasi-split hypothesis: without assuming $G$ is quasi-split, transfe
 
 ## Expansion
 
-The same statement with Weil-form $L$-groups ${}^L H = \widehat{H}(\mathbb{C}) \rtimes W_K$ and $L$-homomorphisms over $W_K$ is not settled by a source checked at review (Arthur and Langlands use the Galois form), so it is kept out of the statement.
-
 Decompose into: (1) formal definition of $L$-homomorphisms $\rho \colon {}^L H \to {}^L G$ and the local unramified transfer $\rho^*$ from $\mathcal{H}(G(K_v), K_{G,v})$ to $\mathcal{H}(H(K_v), K_{H,v})$ via the Satake isomorphism; (2) weak vs. strong functoriality predicates and compatibility of partial $L$-functions; (3) local functoriality at archimedean places (Langlands classification) and unramified non-archimedean places; and (4) linkage to established proved instances (cyclic base change, automorphic induction, $\mathrm{Sym}^2/\mathrm{Sym}^3/\mathrm{Sym}^4$, and endoscopy).
 
 ## Depends on

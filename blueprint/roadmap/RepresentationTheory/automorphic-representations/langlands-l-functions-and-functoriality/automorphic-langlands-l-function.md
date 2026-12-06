@@ -16,10 +16,6 @@ where $q_v$ is the cardinality of the residue field of $K_v$.
 
 Langlands's meromorphic continuation conjecture predicts that $L^S(s, \pi, r)$ admits a meromorphic continuation to all of $\mathbb{C}$ and, upon supplying local factors at $v \in S$, a functional equation $L(s, \pi, r) = \varepsilon(s, \pi, r) L(1 - s, \pi, r^\vee)$.
 
-## Expansion
-
-The following are stated in Borel (PSPUM 33, §13) but are not settled by a source checked at review, so they are kept out of the statement: the same construction with Weil-form $L$-groups ${}^L G = \widehat{G}(\mathbb{C}) \rtimes W_K$; and the convergence property for every automorphic $\pi$, not only those occurring in $L^2$.
-
 ## Depends on
 
 - [Tensor product theorem for automorphic representations](../automorphic-forms-on-reductive-groups/tensor-product-theorem.md), for the restricted tensor product $\pi = \bigotimes'_v \pi_v$ with almost all $\pi_v$ unramified
