@@ -136,4 +136,18 @@ example : (S.tensorEval W two ((linearShift⁻¹ : Aut).val x)).snd = -2 := by
   rw [hcoord, map_sub, eval_linear, x, Subalgebra.tensorEval_tmul]
   norm_num
 
+-- The proposed inverse coordinate maps to the ordinary coordinate under the forward shift.
+private theorem linearShift_sub_offset : linearShift.val (x - (linearOffset 0).val) = x := by
+  have hforward : linearShift.val x = x + (linearOffset 0).val := shift_x linearOffset
+  rw [map_sub, hforward, fixes_kernel, add_sub_cancel_right]
+
+-- Injectivity of the forward equivalence identifies the actual inverse coordinate.
+example : (S.tensorEval W two ((linearShift⁻¹ : Aut).val x)).snd = -2 := by
+  have hcoord : (linearShift⁻¹ : Aut).val x = x - (linearOffset 0).val := by
+    apply linearShift.val.injective
+    change linearShift.val (linearShift.val.symm x) = linearShift.val (x - (linearOffset 0).val)
+    rw [AlgEquiv.apply_symm_apply, linearShift_sub_offset]
+  rw [hcoord, map_sub, eval_linear, x, Subalgebra.tensorEval_tmul]
+  norm_num
+
 end CartesianFirstOrderIdentityBodyAutomorphismsTest
