@@ -6,7 +6,9 @@ $$\frac{f(x + h) - 2f(x) + f(x - h)}{h^2} = f''(x) + \frac{h^2}{12} f^{(4)}(\xi)
 
 so the second difference quotient is a second-order approximation of $f''(x)$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 - [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
