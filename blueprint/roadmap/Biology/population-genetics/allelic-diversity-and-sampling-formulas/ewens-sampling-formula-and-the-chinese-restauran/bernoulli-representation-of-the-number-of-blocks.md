@@ -13,17 +13,6 @@ and the random variables $I_1, I_2, \dots$ are independent, with
 
 $$\mathbb P(I_i = 1) = \frac{\theta}{\theta + i - 1}.$$
 
-## Proof sketch
-
-Derived here; the sources state the representation without proof. Since $\Pi_1 = \{\{1\}\}$, $I_1 = 1$, in agreement
-with $\theta/(\theta + 0) = 1$; and $K_{n+1} = K_n + I_{n+1}$, since $\Pi_{n+1}$ restricts to $\Pi_n$ and $n + 1$
-either opens one new block or joins an existing one. For independence, $\Pi_n$ determines $\Pi_1, \dots, \Pi_{n-1}$
-by restriction, hence $I_1, \dots, I_n$, and given $\Pi_n$ the event $I_{n+1} = 1$ has probability
-$\theta/(n + \theta)$, which does not depend on $\Pi_n$. So
-$\mathbb P(I_1 = e_1, \dots, I_{n+1} = e_{n+1}) = \mathbb P(I_1 = e_1, \dots, I_n = e_n)\,\mathbb P(I_{n+1} = e_{n+1})$
-for all $e_1, \dots, e_{n+1} \in \{0, 1\}$, and induction on $n$ gives the product formula for every finite family
-of the $I_i$.
-
 ## Remarks
 
 Berestycki defines the process by the rule (8), for $\theta > 0$; the partitions $\Pi_n$ are consistent and define a
@@ -51,28 +40,9 @@ $P_\theta(K_n = k) = \frac{\theta^k}{\theta_{(n)}} \cdot |S_n^k|$, where $\theta
 (\theta + n - 1)$ and $|S_n^k|$, a Stirling number of the first kind, is the number of permutations of
 $\{1, \dots, n\}$ with exactly $k$ cycles.
 
-## Expansion
+## Background
 
-The following are derived here, not stated in the sources.
-
-- Summing, over the $m$ persons at a table of Durrett's restaurant, the probabilities $1/(\theta + n - 1)$ of sitting
-  to the left of each of them gives probability $m/(\theta + n - 1)$ that the $n$th person joins that table. So the
-  partition of the first $n$ persons, or balls, into tables, or colors, is built by the rule of the statement, and
-  Durrett's $\eta_i$ and $K_n$ have the joint law of the $I_i$ and the $K_n$ here.
-- With the customers relabelled $0, \dots, n - 1$, each step of the process is
-  [one step of the Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp-step.md),
-  so $\Pi_n$ has the law $\mathrm{CRP}_n$ of the
-  [Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp.md). Hence the
-  number of blocks of a partition with law $\mathrm{CRP}_n$ has the law of $\sum_{i=1}^n I_i$; its mean
-  $\sum_{i=1}^n \theta/(\theta + i - 1)$ is the sum $\sum_{i=0}^{n-1} \theta/(\theta + i)$ of the
-  [expected number of tables](sum-crp-to-real-mul-card-parts.md), and the block sizes of such a partition follow the
-  Ewens sampling formula by
-  [the Ewens sampling formula for the Chinese restaurant process](crp-map-block-sizes.md).
-- The generating-function route to Durrett's (1.13): $\mathbb E\, x^{K_n} = \prod_{i=1}^n
-  \frac{\theta x + i - 1}{\theta + i - 1} = \frac{\theta x (\theta x + 1) \cdots (\theta x + n - 1)}{\theta
-  (\theta + 1) \cdots (\theta + n - 1)}$, and expanding the rising factorial in the unsigned Stirling numbers of the
-  first kind $|s(n, k)| = |S_n^k|$ gives $\mathbb P(K_n = k) = |s(n, k)|\, \theta^k / (\theta (\theta + 1) \cdots
-  (\theta + n - 1))$, the [law of the number of alleles](../../../detecting-selection/ewens-watterson-test/num-alleles-prob-eq.md).
+- [Law of the number of alleles](../../../detecting-selection/ewens-watterson-test/num-alleles-prob-eq.md)
 
 ## Sources
 

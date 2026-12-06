@@ -24,12 +24,13 @@ $$\mathbb P\left(\frac{K_n - \mathbb E K_n}{\sqrt{\operatorname{Var} K_n}} \le x
 - [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 - [Lindeberg–Feller central limit theorem](../../../../Probability/central-limit-theorems/lindeberg-feller-central-limit-theorem/lindeberg-feller-clt-triangular.md)
-- [Slutsky's theorem (product form)](../../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/mul-of-tendsto-in-measure-const.md)
 
 ## Proof sketch
 
-The sources' proofs both start from the representation $K_n = \sum_{i=1}^n I_i$ with independent $I_i$ and
-$\mathbb P(I_i = 1) = \theta/(\theta + i - 1)$. Durrett obtains $\mathbb E K_n = \sum_{i=1}^n \theta/(\theta + i - 1)$,
+The sources' own proofs. Both start from the
+[Bernoulli representation](bernoulli-representation-of-the-number-of-blocks.md) of $K_n$ as a sum of independent
+indicators with success probabilities $\theta/(\theta + i - 1)$. Durrett obtains
+$\mathbb E K_n = \sum_{i=1}^n \theta/(\theta + i - 1)$,
 (1.9), and, viewing the sum as a Riemann sum, $\sum_{i=1}^n 1/(\theta + i - 1) \sim \int_\theta^{n+\theta} dx/x
 = \log(n + \theta) - \log\theta \sim \log n$, (1.10). Then
 $\operatorname{Var} K_n = \sum_{i=2}^n \theta (i - 1)/(\theta + i - 1)^2$, (1.11), and since
@@ -58,36 +59,6 @@ $K_n = \eta_1 + \dots + \eta_n$, where $\eta_i = 1$ if the $i$th ball added to H
 and he identifies that urn, with its balls numbered in the order in which they enter it, with the Chinese
 restaurant process, in which the $n$th person sits at a new table with probability $\theta/(\theta + n - 1)$
 (Section 1.3.2, p. 21).
-
-## Expansion
-
-The following are derived here, not stated in the sources.
-
-- The normalized quantities are defined for $n \ge 2$: $\log n > 0$, and $\operatorname{Var} K_n \ge
-  \operatorname{Var} I_2 = \theta/(\theta + 1)^2 > 0$, while $K_1 = 1$.
-- Both asymptotics hold with a bounded error: $\mathbb E K_n = \theta \log n + O(1)$ and
-  $\operatorname{Var} K_n = \theta \log n + O(1)$. For $i \ge 2$,
-  $\int_{\theta + i - 1}^{\theta + i} dx/x \le 1/(\theta + i - 1) \le \int_{\theta + i - 2}^{\theta + i - 1} dx/x$, so
-  $\log\frac{\theta + n}{\theta + 1} \le \sum_{i=1}^n \frac{1}{\theta + i - 1} - \frac1\theta
-  \le \log\frac{\theta + n - 1}{\theta}$, and $\mathbb E K_n - \theta\log n$ is bounded. Since
-  $\operatorname{Var} I_i = p_i - p_i^2$ with $p_i = \theta/(\theta + i - 1)$,
-  $\mathbb E K_n - \operatorname{Var} K_n = \sum_{i=1}^n p_i^2 \le 1 + \sum_{i \ge 2} \theta^2/(i - 1)^2
-  = 1 + \theta^2\pi^2/6$.
-- The two normalizations give the same limit:
-  $\frac{K_n - \theta\log n}{\sqrt{\theta\log n}} = \frac{K_n - \mathbb E K_n}{\sqrt{\operatorname{Var} K_n}}
-  \sqrt{\frac{\operatorname{Var} K_n}{\theta\log n}} + \frac{\mathbb E K_n - \theta\log n}{\sqrt{\theta\log n}}$,
-  where the square root tends to $1$ and, by the previous item, the last term tends to $0$; Slutsky's theorem
-  then carries either convergence in distribution to the other.
-- The Lindeberg condition holds trivially: for $n \ge 2$ put $s_n^2 = \operatorname{Var} K_n$ and
-  $X_{n,k} = (I_{k+1} - \mathbb E I_{k+1})/s_n$ for $0 \le k < n$, and $X_{1,0} = 0$. Each row consists of
-  independent centered variables, its variances sum to $1$ for $n \ge 2$, and $|X_{n,k}| \le 1/s_n \to 0$, so for
-  every $\varepsilon > 0$ the truncated second moments $\mathbb E[X_{n,k}^2; |X_{n,k}| > \varepsilon]$ all vanish
-  once $s_n > 1/\varepsilon$.
-- Summing over the persons at each table of Durrett's restaurant, as in the expansion of the
-  [Bernoulli representation](bernoulli-representation-of-the-number-of-blocks.md), his $K_n$ has the law of the
-  $K_n$ here, so his statements, which concern laws only, apply to it.
-- The almost sure limit concerns the joint law of the nested partitions $(\Pi_n)$, not only their laws
-  $\mathrm{CRP}_n$.
 
 ## Sources
 
