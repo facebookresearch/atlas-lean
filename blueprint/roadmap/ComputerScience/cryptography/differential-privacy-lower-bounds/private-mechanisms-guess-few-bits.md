@@ -12,7 +12,9 @@ Consequently, for $\varepsilon$ small and $\delta = o(1)$, any private mechanism
 
 For each coordinate $i$, pair each database with its neighbour obtained by flipping bit $i$; privacy bounds the probability of guessing bit $i$ correctly on one by $e^\varepsilon$ times the probability of guessing it incorrectly on the other plus $\delta$; summing over the pairs and coordinates gives the bound.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Differential privacy](../differential-privacy/differentially-private.md)
 - [Neighbouring row databases](../differential-privacy/hamming-adj.md)
