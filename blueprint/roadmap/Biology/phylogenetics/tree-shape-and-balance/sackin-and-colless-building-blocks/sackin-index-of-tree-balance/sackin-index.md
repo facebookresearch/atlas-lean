@@ -8,14 +8,6 @@ $$
 \mathcal S(T)=\sum_{x\text{ a leaf of }T}\delta_x .
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Each leaf $x$ lies below exactly $\delta_x$ inner vertices, its proper ancestors, so $\mathcal S(T)$ is also the sum, over the inner vertices $u$, of the number $n_u$ of leaves below $u$. If $T$ has $n\ge2$ leaves and $T_1,\ldots,T_r$ are the subtrees rooted at the children of the root, with $n_1,\ldots,n_r$ leaves, then $\mathcal S(T)=\sum_i\bigl(\mathcal S(T_i)+n_i\bigr)=\sum_i\mathcal S(T_i)+n$. The one-vertex tree has $\mathcal S=0$.
