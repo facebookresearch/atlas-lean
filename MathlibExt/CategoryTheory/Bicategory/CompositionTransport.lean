@@ -123,7 +123,8 @@ theorem map_naturality {a b c : Obj d} {f f' : a ⟶ b} {g g' : b ⟶ c}
 theorem whiskerLeft_eq {a b c : Obj d} (f : a ⟶ b) {g h : b ⟶ c} (η : g ⟶ h) :
     whiskerLeft d f η = (comparison d f g).inv ≫ f ◁ η ≫ (comparison d f h).hom := by
   have hn := map_naturality d (𝟙 f) η
-  simp only [original, Bicategory.id_whiskerRight, Category.id_comp] at hn
+  dsimp only [original, Functor.uncurry, Bicategory.precomposing, Bicategory.precomp] at hn
+  simp only [Bicategory.id_whiskerRight, Category.id_comp] at hn
   apply (cancel_epi (comparison d f g).hom).mp
   rw [← Category.assoc (comparison d f g).hom (comparison d f g).inv,
     Iso.hom_inv_id, Category.id_comp]
@@ -133,7 +134,8 @@ theorem whiskerLeft_eq {a b c : Obj d} (f : a ⟶ b) {g h : b ⟶ c} (η : g ⟶
 theorem whiskerRight_eq {a b c : Obj d} {f g : a ⟶ b} (η : f ⟶ g) (h : b ⟶ c) :
     whiskerRight d η h = (comparison d f h).inv ≫ η ▷ h ≫ (comparison d g h).hom := by
   have hn := map_naturality d η (𝟙 h)
-  simp only [original, Bicategory.whiskerLeft_id, Category.comp_id] at hn
+  dsimp only [original, Functor.uncurry, Bicategory.precomposing, Bicategory.precomp] at hn
+  simp only [Bicategory.whiskerLeft_id, Category.comp_id] at hn
   apply (cancel_epi (comparison d f h).hom).mp
   rw [← Category.assoc (comparison d f h).hom (comparison d f h).inv,
     Iso.hom_inv_id, Category.id_comp]
