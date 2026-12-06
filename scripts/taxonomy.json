@@ -27178,6 +27178,7 @@
   "WantedExt/GroupTheory/MonsterSecondKindExistenceKourovka6Problem64Wanted": {"to": "GroupTheory/generation", "title": "Monsters of the second kind"},
   "WantedExt/GroupTheory/NZeroGroupNTildeGroupKourovka1Problem38Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Normal systems of subgroups"},
   "WantedExt/GroupTheory/NilElementsLocallyNilpotentRadicalKourovka2Problem64Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Locally nilpotent groups"},
+  "WantedExt/GroupTheory/NilpotencyClassIteratedCommutatorsWanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Criteria for nilpotency"},
   "WantedExt/GroupTheory/NilpotentAutomorphismGroupIsomorphismKourovka4Problem49Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Automorphism groups of nilpotent groups"},
   "WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Lattices of varieties of groups"},
   "WantedExt/GroupTheory/NilpotentGroupStableSeriesActionKourovka2Problem59Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Stable actions of nilpotent groups"},
