@@ -31,9 +31,9 @@ $$
 
 ## Related topics
 
-- [Equality in the Kaplan–Yorke bound (planar case)](kaplan-yorke-dimension-equality-planar.md)
-- [Ledrappier's Lyapunov dimension upper bound](ledrappier-lyapunov-dimension-upper-bound.md): the bound in every dimension.
+- [Equality in the Kaplan–Yorke bound when the entropy equals the positive exponent (planar case)](kaplan-yorke-dimension-equality-planar.md)
 
 ## Sources
 
-- L.-S. Young, ["Dimension, entropy and Lyapunov exponents"](https://doi.org/10.1017/S0143385700009615), *Ergodic Theory and Dynamical Systems* 2 (1982), no. 1, 109–124, Theorem 4.4 and Corollary 4.4.1, stated for a $C^2$ diffeomorphism of a compact surface; this is its form for a compact invariant set of the plane, as on the planar pages of [Entropy, dimension and Lyapunov exponents](../entropy-dimension-and-lyapunov-exponents/README.md).
+- L.-S. Young, ["Dimension, entropy and Lyapunov exponents"](https://doi.org/10.1017/S0143385700009615), *Ergodic Theory and Dynamical Systems* 2 (1982), no. 1, 109–124, Main Theorem (p. 110, proved as Theorem 3.1) and Corollary 4.5 (p. 122) (the formula $\dim(\mu) = h_\mu(T)(1/\lambda_1 + 1/|\lambda_2|)$), stated for a $C^2$ diffeomorphism of a compact surface.
+- D. Ruelle, ["An inequality for the entropy of differentiable maps"](https://doi.org/10.1007/BF02584795), *Boletim da Sociedade Brasileira de Matemática* 9 (1978), 83–87 (the inequality $h_\mu(T) \le \lambda_1$).

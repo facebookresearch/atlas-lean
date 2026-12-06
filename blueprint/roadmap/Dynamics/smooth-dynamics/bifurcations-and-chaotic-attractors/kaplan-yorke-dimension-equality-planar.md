@@ -1,6 +1,6 @@
-# Equality in the Kaplan–Yorke bound (planar case)
+# Equality in the Kaplan–Yorke bound when the entropy equals the positive exponent (planar case)
 
-For an ergodic measure of a dissipative planar diffeomorphism with one positive Lyapunov exponent, the Hausdorff dimension equals the Kaplan–Yorke dimension exactly when the entropy equals the positive exponent.
+For an ergodic measure of a dissipative planar diffeomorphism with one positive Lyapunov exponent, the Hausdorff dimension equals the Kaplan–Yorke dimension when the entropy equals the positive exponent.
 
 ## Statement
 
@@ -9,12 +9,12 @@ Let $T$ be a $C^2$ diffeomorphism of the [Euclidean plane](../entropy-dimension-
 Then
 
 $$
-\dim(\mu) = 1 + \frac{\lambda_1}{|\lambda_2|} \quad\Longleftrightarrow\quad h_\mu(T) = \lambda_1.
+h_\mu(T) = \lambda_1 \quad\Longrightarrow\quad \dim(\mu) = 1 + \frac{\lambda_1}{|\lambda_2|}.
 $$
 
 ## Proof idea
 
-By [Young's entropy–dimension–Lyapunov formula](../entropy-dimension-and-lyapunov-exponents/entropy-dimension-lyapunov.md), $\dim(\mu) = \frac{h_\mu(T)}{\lambda_1}\left(1 + \frac{\lambda_1}{|\lambda_2|}\right)$, and $1 + \lambda_1 / |\lambda_2| > 0$.
+By [Young's entropy–dimension–Lyapunov formula](../entropy-dimension-and-lyapunov-exponents/entropy-dimension-lyapunov.md), $\dim(\mu) = \frac{h_\mu(T)}{\lambda_1}\left(1 + \frac{\lambda_1}{|\lambda_2|}\right)$, which is $1 + \lambda_1 / |\lambda_2|$ when $h_\mu(T) = \lambda_1$.
 
 ## Depends on
 
@@ -31,4 +31,4 @@ By [Young's entropy–dimension–Lyapunov formula](../entropy-dimension-and-lya
 
 ## Sources
 
-- L.-S. Young, ["Dimension, entropy and Lyapunov exponents"](https://doi.org/10.1017/S0143385700009615), *Ergodic Theory and Dynamical Systems* 2 (1982), no. 1, 109–124, Theorem 4.4 and Corollary 4.4.1, stated for a $C^2$ diffeomorphism of a compact surface; this is its form for a compact invariant set of the plane, as on the planar pages of [Entropy, dimension and Lyapunov exponents](../entropy-dimension-and-lyapunov-exponents/README.md).
+- L.-S. Young, ["Dimension, entropy and Lyapunov exponents"](https://doi.org/10.1017/S0143385700009615), *Ergodic Theory and Dynamical Systems* 2 (1982), no. 1, 109–124, Corollary 5.4 (p. 123), stated for a $C^2$ diffeomorphism of a compact surface.

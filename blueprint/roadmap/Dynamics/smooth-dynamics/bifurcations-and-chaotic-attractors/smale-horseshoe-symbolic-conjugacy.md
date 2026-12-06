@@ -23,6 +23,7 @@ For each symbol sequence $s \in \Sigma_2$ and $N \ge 0$, the finite cylinder int
 ## Depends on
 
 - [Smale horseshoe map and maximal invariant set](smale-horseshoe-map.md)
+- [Hyperbolic invariant set](../shadowing-lemma/is-hyperbolic.md)
 - [Full shift space](../../topological-symbolic-dynamics/full-shift-and-cellular-automata/full-shift-space.md)
 - [Unit shift](../../topological-symbolic-dynamics/full-shift-and-cellular-automata/unit-shift.md)
 - [Topological entropy of a self-map of a compact space](../../topological-symbolic-dynamics/topological-entropy/topological-entropy.md)
