@@ -2,7 +2,9 @@
 
 Let $N = pq$ be a product of distinct odd primes of the same bit length. An element of $\mathbb{Z}_{N^2}^*$ is an *$N$-th residue* if it equals $r^{N}$ for some unit $r$. The *DCR assumption* relative to a modulus distribution states that every efficient distinguisher, given $N$, has negligible advantage in distinguishing a uniform $N$-th residue modulo $N^2$ from a uniform unit modulo $N^2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The residuosity experiment](../../goldwasser-micali-encryption/qr-exp.md)
 - [Factoring experiment](../../hardness-assumptions/factor-game.md)
