@@ -21,10 +21,6 @@ $$
 
 - [Quorum system](../../paxos-consensus/quorum-system.md)
 
-## Expansion
-
-Derived here, not stated by the cited sources: by inclusion–exclusion, $|Q_1 \cap Q_2| \ge 2q - n$, and two disjoint $q$-subsets exist when $2q \le n$, so pairwise intersection is equivalent to $2q - n \ge 1$; for $f \le n$, availability is equivalent to $q \le n - f$. When Byzantine equivocation is permitted, stronger intersection conditions apply, such as $2q - n \ge f + 1$ for dissemination quorums; see [cardinality conditions for threshold Byzantine quorum systems](cardinality-conditions-for-threshold-byzantine-quorum-systems-and-masking-regist.md).
-
 ## Sources
 
 - D. Malkhi and M. Reiter, "Byzantine Quorum Systems", *Distributed Computing* 11(4):203–213, 1998, [doi:10.1007/s004460050050](https://doi.org/10.1007/s004460050050), Section 5.1.

@@ -7,7 +7,7 @@ Let $U = \{1, \dots, n\}$ with $n \ge 1$ and let $f \ge 0$ be an integer fault b
 **1. Byzantine quorum size at $n = 3f + 1$.** At the threshold $n = 3f + 1$ of [cardinality conditions for threshold Byzantine quorum systems](cardinality-conditions-for-threshold-byzantine-quorum-systems-and-masking-regist.md), the dissemination quorum size $\lceil (n + f + 1)/2 \rceil$ of Malkhi and Reiter's Example 5.6 is
 
 $$
-q = 2f + 1, \qquad 2q - n = f + 1.
+q = 2f + 1.
 $$
 
 **2. Failure witness at $f = 1$, $n = 3$, $q = 2$.** With $U = \{1, 2, 3\}$ and $f = 1$, asynchronous availability against one silent replica requires $q \le n - f = 2$. For $q = 1$, the disjoint quorums $\{1\}$ and $\{3\}$ have empty intersection. For $q = 2$, the quorums $Q_1 = \{1, 2\}$ and $Q_2 = \{2, 3\}$ satisfy
@@ -33,10 +33,6 @@ For (1), substituting $n = 3f + 1$ gives $\lceil (4f + 2)/2 \rceil = 2f + 1$ and
 
 - [Uniform threshold quorum family and crash-fault quorum axioms](uniform-threshold-quorum-family.md)
 - [Cardinality conditions for threshold Byzantine quorum systems and masking-register safety](cardinality-conditions-for-threshold-byzantine-quorum-systems-and-masking-regist.md)
-
-## Expansion
-
-Derived here, not stated by Malkhi and Reiter, who give Corollary 5.5 ($n > 3f$) and the size of Example 5.6: a uniform $q$-quorum family is an $f$-dissemination quorum system ($2q - n \ge f + 1$ and $q \le n - f$) if and only if $n \ge 3f + 1$ and $\lceil (n + f + 1)/2 \rceil \le q \le n - f$, so at $n = 3f + 1$ the size $q = 2f + 1$ is the unique admissible one.
 
 ## Sources
 
