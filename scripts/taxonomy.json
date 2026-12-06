@@ -22865,6 +22865,7 @@
   "WantedExt/Biology/Neuroscience/PulseCoupledSynchronyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
   "WantedExt/Biology/Neuroscience/SiegertFormulaWanted": {"to": "Biology/mathematical-neuroscience", "title": "Siegert mean first-passage formula"},
   "WantedExt/Biology/Neuroscience/SpikeTriggeredAverageWanted": {"to": "Biology/mathematical-neuroscience", "title": "Consistency of the spike-triggered average"},
+  "WantedExt/Biology/Neuroscience/TwoPhotonCorrelationsWanted": {"to": "Biology/mathematical-neuroscience", "title": "Latent Gaussian model of signal and noise correlations"},
   "WantedExt/Biology/Omics/ConfoundedGLMErrorBoundsWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Confounded exponential-family GLMs"},
   "WantedExt/Biology/ComputationalBiology/DCJDistanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Double-cut-and-join distance"},
   "WantedExt/Biology/ComputationalBiology/DCJIndelDistanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
