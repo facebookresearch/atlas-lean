@@ -10,15 +10,9 @@ $$x^1_i = \frac{\sigma_i}{e^{\alpha_i} - 1}\ (\alpha_i \neq 0), \qquad x^2 = x^1
 
 with arbitrary positive $x^1_i = x^2_i$ where $\alpha_i = 0$, and a rate vector $k = \operatorname{diag}(\phi(x^1))^{-1} M \lambda$, where $\phi(x)$ is the vector of reactant monomials, $M$ is a matrix whose columns generate the flux cone, and $\lambda$ is any nonnegative vector with $M\lambda$ strictly positive (one exists by the coordinate-hyperplane assumption). These witnesses satisfy $x^2 - x^1 = \sigma$. Conversely, every multistationarity witness $(k, x^1, x^2)$ arises in this way, from $\alpha = \ln x^2 - \ln x^1$, $\sigma = x^2 - x^1$ and some nonnegative $\lambda$ with $M\lambda$ strictly positive.
 
-## Expansion
+## Proof sketch
 
-Two positive steady states on the same toric variety differ by $\ln x^2 - \ln x^1 = \alpha \in \operatorname{im}(A^t)$, and they are stoichiometrically compatible iff $\sigma = x^2 - x^1 \in \ker Z^t$. Since $x^2_i - x^1_i = x^1_i(e^{\alpha_i} - 1)$ has the sign of $\alpha_i$, the two vectors must share a sign pattern; conversely, any sign-compatible pair can be solved for positive $x^1$. A positive point is a steady state for some rate constants iff the vector of reaction fluxes lies in the relative interior of the flux cone, which the coordinate-hyperplane assumption guarantees, so rate constants realizing both steady states exist. The criterion reduces multistationarity to a finite sign-pattern check on two linear subspaces.
-
-Statement prerequisites:
-
-- [Existence of positive toric steady states](binomial-steady-state-ideals-and-toric-parametrization.md)
-- [Monomial parametrization of the positive steady states](pos-solutions-eq-monomial-image.md)
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+Two positive steady states on the same toric variety differ by $\ln x^2 - \ln x^1 = \alpha \in \operatorname{im}(A^t)$, and they are stoichiometrically compatible iff $\sigma = x^2 - x^1 \in \ker Z^t$. Since $x^2_i - x^1_i = x^1_i(e^{\alpha_i} - 1)$ has the sign of $\alpha_i$, the two vectors must share a sign pattern; conversely, any sign-compatible pair can be solved for positive $x^1$. A positive point is a steady state for some rate constants iff the vector of reaction fluxes lies in the relative interior of the flux cone, which the coordinate-hyperplane assumption guarantees, so rate constants realizing both steady states exist.
 
 ## Sources
 
