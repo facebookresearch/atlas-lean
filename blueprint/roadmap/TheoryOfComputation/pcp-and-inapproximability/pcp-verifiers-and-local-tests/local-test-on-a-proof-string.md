@@ -6,7 +6,9 @@ $$\mathrm{acc}_T(\pi) = \Pr_{r \in R}\big[T \text{ passes on } r\big],$$
 
 with $r$ uniform. The test makes $|Q|$ queries and uses $\log_2 |R|$ random bits. A PCP verifier on a fixed input is a local test; the BLR linearity test is the case $\Gamma = \{0,1\}$, $|Q| = 3$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Blum–Luby–Rubinfeld linearity test](../blum-luby-rubinfeld-linearity-test/blr-test.md)
 
