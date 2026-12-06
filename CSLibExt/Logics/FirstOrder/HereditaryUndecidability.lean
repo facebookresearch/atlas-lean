@@ -47,7 +47,8 @@ theorem RecursivelyInseparable.map {P N P' N' : Set ℕ} (h : RecursivelyInsepar
     (fun _ hx ↦ hP (hp hx))
   exact Set.disjoint_left.mpr fun _ hx hr ↦ Set.disjoint_left.mp hN (hn hx) hr
 
-/-- For a set and its complement the only possible separator is the set itself. -/
+/-- A set `P` of numbers and its complement are recursively inseparable if and only if membership
+in `P` is undecidable. -/
 theorem inseparable_compl_iff (P : Set ℕ) :
     RecursivelyInseparable P Pᶜ ↔ ¬ TM2Decidable (· ∈ P) := by
   constructor
@@ -68,8 +69,10 @@ under logical consequence and no restriction on its values outside the sentence 
 def DecidesSentenceSet (X : L.Theory) : Prop :=
   ∃ R : Set ℕ, TM2Decidable (· ∈ R) ∧ ∀ φ, A.codeSentence φ ∈ R ↔ φ ∈ X
 
-/-- Hereditary undecidability in the sense of Nies. The lower endpoint intersects `U`
-with semantic validity in all nonempty structures; it is not the set of all valid sentences. -/
+/-- In Nies's sense (§1, p. 10), a set `U` of sentences is hereditarily undecidable if every
+sentence set `X` with `Valid ∩ U ⊆ X ⊆ U` is undecidable. Here `Valid` means validity in all
+nonempty structures, and decidability is with respect to the fixed finite-alphabet sentence
+coding. -/
 def HereditarilyUndecidable (U : L.Theory) : Prop :=
   ∀ X : L.Theory, (∅ : L.Theory).consequences ∩ U ⊆ X → X ⊆ U → ¬ DecidesSentenceSet A X
 
@@ -96,7 +99,8 @@ theorem hereditary_iff_inseparable (U : L.Theory) : HereditarilyUndecidable A U 
     · rintro _ ⟨φ, hφ, rfl⟩ hr
       exact hφ (hup ((hRX φ).mp hr))
 
-/-- The fragment itself is an admissible intermediate set, so its membership is undecidable. -/
+/-- A **hereditarily undecidable** fragment `U` is itself undecidable: take `X = U` in the
+definition. -/
 theorem HereditarilyUndecidable.undecidable {U : L.Theory} (h : HereditarilyUndecidable A U) :
     ¬ DecidesSentenceSet A U := h U Set.inter_subset_right Set.Subset.rfl
 
