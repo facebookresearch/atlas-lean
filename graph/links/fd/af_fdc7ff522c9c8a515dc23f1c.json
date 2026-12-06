@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-systems-for-the-integers/canonical-system.md"}], "id": "af_fdc7ff522c9c8a515dc23f1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.CanonicalCollectionsWanted.canonicalSystem"}}]}

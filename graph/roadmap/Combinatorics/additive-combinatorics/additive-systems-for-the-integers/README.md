@@ -17,6 +17,13 @@ An additive system represents each integer uniquely by a finite sum of digits fr
 - [Mem sumset iff](mem-sumset-iff.md)
 - [Is Additive System iff](is-additive-system-iff.md)
 - [Is Additive System collection iff](is-additive-system-collection-iff.md)
+- [Place Weight](place-weight.md)
+- [Canonical Collection](canonical-collection.md)
+- [Canonical Sum](canonical-sum.md)
+- [Canonical Sumset](canonical-sumset.md)
+- [Canonical Digit](canonical-digit.md)
+- [Canonical System](canonical-system.md)
+- [Canonical Trajectory](canonical-trajectory.md)
 
 ## From Fractran halting to completeness
 
