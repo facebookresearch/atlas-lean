@@ -21,10 +21,9 @@ the ordinary sense and solvable in pseudo-polynomial time for any fixed K".
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ExpectedRetrievalCostWanted
+public import CSLibExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsDefs
 
 @[expose] public section
 
@@ -68,47 +67,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance (for a fixed number `m` of sectors): the records' probabilities `p(r)` as pairs
-`(a, b)` meaning `a / b`, and the bound `K` as a pair `(a, b)` meaning `a / b`. -/
-abbrev ExpectedRetrievalCostFixedSectorsInstance := List (ℕ × ℕ) × (ℕ × ℕ)
+/-- **EXPECTED RETRIEVAL COST with a fixed number `m ≥ 2` of sectors belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted expectedRetrievalCostFixedSectors_mem_NP (m : ℕ) (_hm : 2 ≤ m) :
+    expectedRetrievalCostFixedSectorsDec m ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every probability is a fraction `a / b` with `0 < b` and
-`a ≤ b` (so it lies in `[0, 1]`), the probabilities sum to `1`, and the bound `K = a / b` has
-`0 < b` and `0 < a` (so `K` is a positive rational). -/
-def WellFormed (i : ExpectedRetrievalCostFixedSectorsInstance) : Prop :=
-  (∀ q ∈ i.1, 0 < q.2 ∧ q.1 ≤ q.2) ∧ (i.1.map toRat).sum = 1 ∧ 0 < i.2.2 ∧ 0 < i.2.1
+/-- **SAT reduces to EXPECTED RETRIEVAL COST with a fixed number `m ≥ 2` of sectors.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- Some allocation of the records to the `m` sectors, with every sector nonempty, has expected
-retrieval cost at most `K` (the parent's `retrievalCost` of the records with `m` sectors; it
-does not read the third component, the parent's integer bound, set to `0` here). -/
-def ExpectedRetrievalCostFixedSectorsFeasible (m : ℕ)
-    (i : ExpectedRetrievalCostFixedSectorsInstance) : Prop :=
-  ∃ f : Fin i.1.length → Fin m, Function.Surjective f ∧
-    retrievalCost (i.1, m, 0) f ≤ toRat i.2
-
-open Classical in
-/-- EXPECTED RETRIEVAL COST with `m` sectors as a decision problem over bitstrings. -/
-noncomputable def expectedRetrievalCostFixedSectorsDec (m : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ExpectedRetrievalCostFixedSectorsInstance) x with
-  | some i => decide (WellFormed i ∧ ExpectedRetrievalCostFixedSectorsFeasible m i)
-  | none => false
-
-/-- **EXPECTED RETRIEVAL COST with a fixed number `m ≥ 2` of sectors is NP-complete.** Source:
-Garey and Johnson (1979), [SR4], comment; Cody and Coffman (1976); for the rational bound, Garey
-and Johnson (1979), [SP19], comment, through the identity in the module docstring. -/
-public theorem_wanted expectedRetrievalCostFixedSectors_npComplete (m : ℕ) (_hm : 2 ≤ m) :
-    expectedRetrievalCostFixedSectorsDec m ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (expectedRetrievalCostFixedSectorsDec m)
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR4], comment; Cody and Coffman
+(1976); for the rational bound, Garey and Johnson (1979), [SP19], comment, through the identity in
+the module docstring. -/
+public theorem_wanted satDec_polyManyOneRed_expectedRetrievalCostFixedSectors (m : ℕ)
+    (_hm : 2 ≤ m) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (expectedRetrievalCostFixedSectorsDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectors

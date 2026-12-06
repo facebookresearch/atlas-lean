@@ -49,13 +49,9 @@ private theorem integrable_mul_continuous_on_support {α : Type*} [MeasurableSpa
     [TopologicalSpace α] [T2Space α] [BorelSpace α] {μ : Measure α}
     {u w : α → ℝ} {s : Set α} (hu : Integrable u μ) (hs : IsCompact s)
     (hz : ∀ x ∉ s, u x = 0) (hw : Continuous w) :
-    Integrable (fun x ↦ u x * w x) μ := by
-  obtain ⟨b, hb⟩ := (hs.image hw.norm).bddAbove
-  apply IntegrableOn.integrable_of_forall_notMem_eq_zero (s := s) ?_
+    Integrable (fun x ↦ u x * w x) μ :=
+  (hu.integrableOn.mul_continuousOn hw.continuousOn hs).integrable_of_forall_notMem_eq_zero
     (fun x hx ↦ by simp [hz x hx])
-  apply hu.integrableOn.mul_bdd (c := b) hw.aestronglyMeasurable
-  filter_upwards [ae_restrict_mem (μ := μ) hs.isClosed.measurableSet] with x hx
-  exact hb ⟨x, hx, rfl⟩
 
 variable {f g : ℝ → ℝ} (h : ContinuousAdmissible f g)
 
@@ -114,14 +110,21 @@ private theorem overlap_weight {w : ℝ → ℝ} (hw : Continuous w) :
 private theorem integrable_overlap : Integrable (continuousOverlap f g) := by
   simpa using (overlap_weight h (continuous_const (y := (1 : ℝ)))).1
 
+/-- For a continuous admissible pair `(f, g)` and continuous `w`, `f * w` is integrable. -/
+private theorem integrable_f_mul {w : ℝ → ℝ} (hw : Continuous w) :
+    Integrable (fun x ↦ f x * w x) :=
+  integrable_mul_continuous_on_support h.integrable_f isCompact_Icc h.zero_outside_f hw
+
+/-- For a continuous admissible pair `(f, g)` and continuous `w`, `g * w` is integrable. -/
+private theorem integrable_g_mul {w : ℝ → ℝ} (hw : Continuous w) :
+    Integrable (fun x ↦ g x * w x) :=
+  integrable_mul_continuous_on_support h.integrable_g isCompact_Icc h.zero_outside_g hw
+
 -- Complementarity identifies the sum of the weighted masses with an interval integral.
 private theorem integral_weight_sum {w : ℝ → ℝ} (hw : Continuous w) :
     (∫ x, f x * w x) + (∫ x, g x * w x) = ∫ x in (-1 : ℝ)..1, w x := by
-  have hf := integrable_mul_continuous_on_support h.integrable_f isCompact_Icc
-    h.zero_outside_f hw
-  have hg := integrable_mul_continuous_on_support h.integrable_g isCompact_Icc
-    h.zero_outside_g hw
-  rw [← integral_add hf hg, intervalIntegral.integral_of_le (by norm_num),
+  rw [← integral_add (integrable_f_mul h hw) (integrable_g_mul h hw),
+    intervalIntegral.integral_of_le (by norm_num),
     ← integral_Icc_eq_integral_Ioc,
     ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := continuousSupportInterval)]
   · apply setIntegral_congr_fun measurableSet_Icc
@@ -145,16 +148,12 @@ private theorem overlap_quadratic (c : ℝ) :
     (∫ x, continuousOverlap f g x * (x - c) ^ 2) =
       2 / 3 + ((∫ x, g x * x) - (∫ x, f x * x)) ^ 2 / 2
         - 2 * c * ((∫ x, g x * x) - (∫ x, f x * x)) + c ^ 2 := by
-  have hf {w : ℝ → ℝ} (hw : Continuous w) : Integrable (fun x ↦ f x * w x) :=
-    integrable_mul_continuous_on_support h.integrable_f isCompact_Icc h.zero_outside_f hw
-  have hg {w : ℝ → ℝ} (hw : Continuous w) : Integrable (fun x ↦ g x * w x) :=
-    integrable_mul_continuous_on_support h.integrable_g isCompact_Icc h.zero_outside_g hw
-  have hf₁ := hf (w := fun x ↦ x) continuous_id
-  have hg₁' := hg (w := fun x ↦ x) continuous_id
-  have hf₂ := hf (w := fun x ↦ x ^ 2) (by fun_prop)
-  have hg₂' := hg (w := fun x ↦ x ^ 2) (by fun_prop)
-  have hg₁c := hg (w := fun x ↦ x - c) (by fun_prop)
-  have hg₂c := hg (w := fun x ↦ (x - c) ^ 2) (by fun_prop)
+  have hf₁ := integrable_f_mul h (w := fun x ↦ x) continuous_id
+  have hg₁' := integrable_g_mul h (w := fun x ↦ x) continuous_id
+  have hf₂ := integrable_f_mul h (w := fun x ↦ x ^ 2) (by fun_prop)
+  have hg₂' := integrable_g_mul h (w := fun x ↦ x ^ 2) (by fun_prop)
+  have hg₁c := integrable_g_mul h (w := fun x ↦ x - c) (by fun_prop)
+  have hg₂c := integrable_g_mul h (w := fun x ↦ (x - c) ^ 2) (by fun_prop)
   have hm₁ : (∫ x, f x * x) + (∫ x, g x * x) = 0 := by
     simpa [integral_id] using integral_weight_sum h continuous_id
   have hm₂ : (∫ x, f x * x ^ 2) + (∫ x, g x * x ^ 2) = 2 / 3 := by
@@ -224,10 +223,6 @@ private theorem overlap_cosine_nonpos : (∫ x, continuousOverlap f g x * cosine
   have hsin : (∫ x, f x * sine x) + (∫ x, g x * sine x) = 0 := by
     rw [integral_weight_sum h hs, integral_sine]
     simp [cosine, mul_neg]
-  have hf {w : ℝ → ℝ} (hw : Continuous w) : Integrable (fun x ↦ f x * w x) :=
-    integrable_mul_continuous_on_support h.integrable_f isCompact_Icc h.zero_outside_f hw
-  have hg {w : ℝ → ℝ} (hw : Continuous w) : Integrable (fun x ↦ g x * w x) :=
-    integrable_mul_continuous_on_support h.integrable_g isCompact_Icc h.zero_outside_g hw
   rw [(overlap_weight h hc).2]
   have htrig : (fun p : ℝ × ℝ ↦ f p.1 * g p.2 * cosine (p.2 - p.1)) =
       fun p ↦ (f p.1 * cosine p.1) * (g p.2 * cosine p.2) +
@@ -235,7 +230,8 @@ private theorem overlap_cosine_nonpos : (∫ x, continuousOverlap f g x * cosine
     funext p
     simp only [cosine, sine, mul_sub, Real.cos_sub]
     ring
-  rw [htrig, integral_add ((hf hc).mul_prod (hg hc)) ((hf hs).mul_prod (hg hs)),
+  rw [htrig, integral_add ((integrable_f_mul h hc).mul_prod (integrable_g_mul h hc))
+    ((integrable_f_mul h hs).mul_prod (integrable_g_mul h hs)),
     integral_prod_mul (fun x ↦ f x * cosine x) (fun x ↦ g x * cosine x),
     integral_prod_mul (fun x ↦ f x * sine x) (fun x ↦ g x * sine x)]
   rw [eq_neg_of_add_eq_zero_right hcos, eq_neg_of_add_eq_zero_right hsin]

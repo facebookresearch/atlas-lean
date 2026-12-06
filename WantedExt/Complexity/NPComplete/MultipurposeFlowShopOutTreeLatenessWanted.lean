@@ -24,10 +24,9 @@ to Brucker, Garey and Johnson (1977).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLatenessDefs
 
 @[expose] public section
 
@@ -48,7 +47,7 @@ lateness `max_i (C_i - d_i)` is at most `K`?
 
 The MPM flow-shop model, its schedules and precedence constraints are those of
 `FMPM|prec; p_ij = 1|C_max`
-(`WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted`, which states
+(`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs`, which states
 Brucker's model: `StagesWellFormed`, `Prec`, `PrecedenceWellFormed`, `IsPrecedenceSchedule`,
 `completionTime`, reused here). Out-trees follow Brucker (Section 5.2): "intrees (outtrees) which
 are precedence constraints with the property that each `IS(i)` (`IP(i)`) contains at the most
@@ -66,70 +65,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number of machines `m`, the stage machine sets `[μ_1, …, μ_r]`, the due
-dates `[d_1, …, d_n]` (one per job) as `(positive part, negative part)` pairs, the pairs
-`(i, k)` with `i → k`, and the bound `K` as a `(positive part, negative part)` pair. -/
-abbrev MultipurposeFlowShopOutTreeLatenessInstance :=
-  ℕ × List (List ℕ) × List (ℕ × ℕ) × List (ℕ × ℕ) × (ℕ × ℕ)
+/-- **`FMPM|outtree; p_ij = 1|L_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeFlowShopOutTreeLateness_mem_NP :
+    multipurposeFlowShopOutTreeLatenessDec ∈ Cslib.Complexity.NP
 
-/-- The jobs of the instance, `Fin n` for `n` due dates. -/
-abbrev Job (i : MultipurposeFlowShopOutTreeLatenessInstance) : Type := Fin i.2.2.1.length
+/-- **SAT reduces to `FMPM|outtree; p_ij = 1|L_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- The stages of the instance, `Fin r` for `r` machine sets. -/
-abbrev Stage (i : MultipurposeFlowShopOutTreeLatenessInstance) : Type := Fin i.2.1.length
-
-/-- The due date `d_j ∈ ℤ` of job `j`. -/
-def dueDate (i : MultipurposeFlowShopOutTreeLatenessInstance) (j : Job i) : ℤ :=
-  ((i.2.2.1.get j).1 : ℤ) - ((i.2.2.1.get j).2 : ℤ)
-
-/-- The bound `K ∈ ℤ` on the maximum lateness. -/
-def bound (i : MultipurposeFlowShopOutTreeLatenessInstance) : ℤ :=
-  (i.2.2.2.2.1 : ℤ) - (i.2.2.2.2.2 : ℤ)
-
-/-- `j` is an immediate predecessor of `k` (and `k` an immediate successor of `j`): `j → k`, and
-no job `c` has `j → c → k`. -/
-def ImmediatePredecessor (i : MultipurposeFlowShopOutTreeLatenessInstance) (j k : Job i) :
-    Prop :=
-  Prec i.2.2.2.1 j k ∧ ∀ c, ¬ (Prec i.2.2.2.1 j c ∧ Prec i.2.2.2.1 c k)
-
-/-- Well-formedness of an instance: the machine environment is well formed, there is at least
-one job (so that `L_max = max_i (C_i - d_i)` is defined), the listed pairs describe a precedence
-relation on the jobs, and it is an out-tree (every job has at most one immediate predecessor). -/
-def WellFormed (i : MultipurposeFlowShopOutTreeLatenessInstance) : Prop :=
-  StagesWellFormed i.1 i.2.1 ∧ i.2.2.1 ≠ [] ∧ PrecedenceWellFormed i.2.2.1.length i.2.2.2.1 ∧
-    ∀ k a b, ImmediatePredecessor i a k → ImmediatePredecessor i b k → a = b
-
-/-- Some MPM flow-shop schedule of the unit-time jobs obeys the precedence constraints and has
-maximum lateness at most `K`: `C_j - d_j ≤ K` for every job `j`. -/
-def MultipurposeFlowShopOutTreeLatenessFeasible
-    (i : MultipurposeFlowShopOutTreeLatenessInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, ∃ a : Job i → Stage i → Fin i.1,
-    IsPrecedenceSchedule i.1 i.2.1 i.2.2.2.1 σ a ∧
-      ∀ j, (completionTime (fun _ _ => 1) σ j : ℤ) - dueDate i j ≤ bound i
-
-open Classical in
-/-- `FMPM|outtree; p_ij = 1|L_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeFlowShopOutTreeLatenessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopOutTreeLatenessInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeFlowShopOutTreeLatenessFeasible i)
-  | none => false
-
-/-- **`FMPM|outtree; p_ij = 1|L_max` is NP-complete.** Source: Brucker (2007), Chapter 10 and
-Table 5.3; Brucker, Garey and Johnson (1977); Brucker and Knust, *Complexity results for
-scheduling problems*. -/
-public theorem_wanted multipurposeFlowShopOutTreeLateness_npComplete :
-    multipurposeFlowShopOutTreeLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeFlowShopOutTreeLatenessDec
+For the underlying NP-hardness result: Brucker (2007), Chapter 10 and Table 5.3; Brucker, Garey
+and Johnson (1977); Brucker and Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeFlowShopOutTreeLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeFlowShopOutTreeLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLateness

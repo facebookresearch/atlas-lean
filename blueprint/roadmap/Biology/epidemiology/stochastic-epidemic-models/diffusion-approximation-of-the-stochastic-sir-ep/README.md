@@ -67,3 +67,4 @@
 - [Moments of a driving functional of Gaussian driving data](integral-mul-driving-functional.md)
 - [The limit fluctuation is Gaussian with the limit covariance](has-gaussian-law-is-fluctuation-path.md)
 - [The limit covariance is the covariance of the Gaussian limit](covariance-is-fluctuation-path.md)
+- [Multiscale limits of stochastic vector-borne epidemics](multiscale-limits-of-stochastic-vector-borne-epidemics/README.md)

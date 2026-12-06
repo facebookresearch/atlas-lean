@@ -852,7 +852,7 @@ theorem leftCoaction_epsilon_zero (n : ℕ) (a : A) :
 
 /-- Naturality of comultiplication insertion along a left coaction.
 
-Applying a power of the left coaction commutes with the insertion maps at `L(a)` and
+Applying a power of `G` to the left coaction commutes with the insertion maps at `L(a)` and
 `G(L(a))`. -/
 theorem leftCoaction_delta_naturality (n : ℕ) (k : Fin n) (a : A) :
     (comonadPow G n).map (L.coaction.app a) ≫
@@ -863,8 +863,8 @@ theorem leftCoaction_delta_naturality (n : ℕ) (k : Fin n) (a : A) :
 
 /-- Naturality of counit insertion along a left coaction.
 
-Applying a power of the left coaction commutes with the counit contraction maps at `L(a)` and
-`G(L(a))`. -/
+Applying a power of `G` to the left coaction commutes with the counit contraction maps at
+`L(a)` and `G(L(a))`. -/
 theorem leftCoaction_epsilon_naturality (n : ℕ) (i : Fin (n + 1)) (a : A) :
     (comonadPow G (n + 1)).map (L.coaction.app a) ≫
       epsilonAtPos G n i (G.toFunctor.obj (L.functor.obj a)) =
@@ -1548,6 +1548,20 @@ section CofaceCodegSelf
 
 variable {G : Comonad C} {R : RightComodule G D} {L : LeftComodule A G}
 
+/-- An interior coface followed by a codegeneracy, in left-end insertion coordinates.
+
+For `i : Fin (n+2)` of value `k+1` with `k : Fin n`, and any `j : Fin (n+1)`, coface `i`
+followed by codegeneracy `j` at `a` is `R` applied to comultiplication insertion at `k.rev`
+followed by counit contraction at `j.rev`. -/
+private lemma cobarCofaceApp_codegeneracy_of_middle {n : ℕ} {i : Fin (n + 2)} {k : Fin n}
+    (hk : i.val = k.val + 1) (j : Fin (n + 1)) (a : A) :
+    cobarCofaceApp (G := G) (R := R) (L := L) n i a ≫
+      (cobarCodegeneracy (G := G) (R := R) (L := L) n j).app a =
+    R.functor.map (deltaAtPos G n k.rev (L.functor.obj a) ≫
+      epsilonAtPos G n j.rev (L.functor.obj a)) := by
+  rw [cobarCofaceApp_of_middle (G := G) (R := R) (L := L) hk, R.functor.map_comp]
+  rfl
+
 /-- The componentwise matching coface–codegeneracy identity.
 
 For `i : Fin (n+1)`, coface `i` followed by codegeneracy `i` is the identity at every carrier
@@ -1575,26 +1589,10 @@ theorem cobarCofaceApp_codegeneracy_self (n : ℕ) (i : Fin (n + 1)) (a : A) :
     have hi_eq : i.val = k.val + 1 := by have hk : k.val = i.val - 1 := rfl; omega
     have hi_cast_eq : (Fin.castSucc i : Fin (n + 2)).val = k.val + 1 := by
       simp [Fin.castSucc, hi_eq]
-    have h_face : cobarCofaceApp (G := G) (R := R) (L := L) n
-        (Fin.castSucc i) a = R.functor.map (cobarDeltaAtPos G n k X) :=
-      cobarCofaceApp_of_middle (G := G) (R := R) (L := L) (k := k) hi_cast_eq
-    have h_rev_eq : i.rev = (k.rev).castSucc := by
-      apply Fin.ext; simp [Fin.rev, k]; omega
-    have h_deg : (cobarCodegeneracy (G := G) (R := R) (L := L) n i).app a =
-        R.functor.map (epsilonAtPos G n (k.rev).castSucc X) := by
-      simp only [cobarCodegeneracy_app, cobarEpsilonAtPos_rev]
-      rw [h_rev_eq]
-    have h_δ : cobarDeltaAtPos G n k X = deltaAtPos G n k.rev X := rfl
-    rw [h_face, h_deg, h_δ]
-    calc R.functor.map (deltaAtPos G n k.rev X) ≫
-            R.functor.map (epsilonAtPos G n (k.rev).castSucc X)
-        = R.functor.map (deltaAtPos G n k.rev X ≫
-            epsilonAtPos G n (k.rev).castSucc X) := by
-          rw [← R.functor.map_comp]
-      _ = R.functor.map (𝟙 _) := by
-          rw [deltaAtPos_epsilonAtPos_castSucc]
-      _ = 𝟙 _ := by
-          rw [R.functor.map_id]
+    have hi_succ : i = k.succ := Fin.ext hi_eq
+    rw [cobarCofaceApp_codegeneracy_of_middle hi_cast_eq i a, hi_succ, Fin.rev_succ,
+      deltaAtPos_epsilonAtPos_castSucc]
+    exact R.functor.map_id _
 
 /-- The matching coface–codegeneracy identity of cobar functors.
 
@@ -1637,26 +1635,10 @@ theorem cobarCofaceApp_codegeneracy_succ (n : ℕ) (i : Fin (n + 1)) (a : A) :
     let k : Fin n := ⟨i.val, by omega⟩
     have hi_succ_eq : (Fin.succ i : Fin (n + 2)).val = k.val + 1 := by
       simp [Fin.succ, k]
-    have h_face : cobarCofaceApp (G := G) (R := R) (L := L) n
-        (Fin.succ i) a = R.functor.map (cobarDeltaAtPos G n k X) :=
-      cobarCofaceApp_of_middle (G := G) (R := R) (L := L) (k := k) hi_succ_eq
-    have h_rev_eq : i.rev = (k.rev).succ := by
-      apply Fin.ext; simp [Fin.rev, k]; omega
-    have h_deg : (cobarCodegeneracy (G := G) (R := R) (L := L) n i).app a =
-        R.functor.map (epsilonAtPos G n (k.rev).succ X) := by
-      simp only [cobarCodegeneracy_app, cobarEpsilonAtPos_rev]
-      rw [h_rev_eq]
-    have h_δ : cobarDeltaAtPos G n k X = deltaAtPos G n k.rev X := rfl
-    rw [h_face, h_deg, h_δ]
-    calc R.functor.map (deltaAtPos G n k.rev X) ≫
-            R.functor.map (epsilonAtPos G n (k.rev).succ X)
-        = R.functor.map (deltaAtPos G n k.rev X ≫
-            epsilonAtPos G n (k.rev).succ X) := by
-          rw [← R.functor.map_comp]
-      _ = R.functor.map (𝟙 _) := by
-          rw [deltaAtPos_epsilonAtPos_succ]
-      _ = 𝟙 _ := by
-          rw [R.functor.map_id]
+    have hi_cast : i = k.castSucc := rfl
+    rw [cobarCofaceApp_codegeneracy_of_middle hi_succ_eq i a, hi_cast, Fin.rev_castSucc,
+      deltaAtPos_epsilonAtPos_succ]
+    exact R.functor.map_id _
 
 /-- The successor coface–codegeneracy identity of cobar functors.
 
@@ -1728,66 +1710,16 @@ theorem cobarCofaceApp_codegeneracy_of_le {n : ℕ} {i : Fin (n + 2)}
     have hk_n : i.val - 1 < n := by omega
     let i0 : Fin n := ⟨i.val - 1, hk_n⟩
     have hi_eq : i.val = i0.val + 1 := by have : i0.val = i.val - 1 := rfl; omega
-    have h_face_n : cobarCofaceApp (G := G) (R := R) (L := L) n i a =
-        R.functor.map (cobarDeltaAtPos G n i0 X) :=
-      cobarCofaceApp_of_middle (G := G) (R := R) (L := L) (k := i0) hi_eq
-    have hk_Sn : i.val - 1 < n + 1 := by omega
-    let i0c : Fin (n + 1) := ⟨i.val - 1, hk_Sn⟩
-    have hi0c_eq : i0c = i0.castSucc := by apply Fin.ext; rfl
-    have hi0c_val : i0c.val = i0.val := rfl
-    have h_cast_eq : (Fin.castSucc i : Fin (n + 3)).val = i0c.val + 1 := by
-      have h1 : (Fin.castSucc i).val = i.val := rfl
-      have h2 : i.val = i0.val + 1 := hi_eq
-      have h3 : i0.val = i0c.val := by rw [hi0c_val]
-      omega
-    have h_face_Sn : cobarCofaceApp (G := G) (R := R) (L := L) (n + 1)
-        i.castSucc a = R.functor.map (cobarDeltaAtPos G (n + 1) i0c X) :=
-      cobarCofaceApp_of_middle (G := G) (R := R) (L := L) (k := i0c) h_cast_eq
-    have h_rev_succ : (j.succ : Fin (n + 2)).rev = j.rev.castSucc :=
-      Fin.rev_succ j
-    have h_ε_Sn : cobarEpsilonAtPos G (n + 1) j.succ X =
-        epsilonAtPos G (n + 1) j.rev.castSucc X := by
-      simp only [cobarEpsilonAtPos_rev, h_rev_succ]
-    have h_ε_n : cobarEpsilonAtPos G n j X = epsilonAtPos G n j.rev X := rfl
-    have h_δ_n : cobarDeltaAtPos G n i0 X = deltaAtPos G n i0.rev X := rfl
-    have h_rev_cast : i0c.rev = i0.rev.succ := by
-      rw [hi0c_eq]; exact Fin.rev_castSucc i0
-    have h_δ_Sn : cobarDeltaAtPos G (n + 1) i0c X =
-        deltaAtPos G (n + 1) i0.rev.succ X := by
-      calc cobarDeltaAtPos G (n + 1) i0c X = deltaAtPos G (n + 1) i0c.rev X :=
-            rfl
-        _ = deltaAtPos G (n + 1) i0.rev.succ X := by rw [h_rev_cast]
+    have h_cast_eq : (Fin.castSucc i : Fin (n + 3)).val = i0.castSucc.val + 1 := hi_eq
     have h_le_rev : j.rev.val ≤ i0.rev.val := by
       have hj_rev : j.rev.val = n - j.val := by simp [Fin.rev]
       have hi_rev : i0.rev.val = (n - 1) - i0.val := by simp [Fin.rev, i0]; omega
       omega
-    have h_inter := deltaAtPos_epsilonAtPos_succ_castSucc_of_le
-      (G := G) n i0.rev j.rev h_le_rev X
-    calc cobarCofaceApp (G := G) (R := R) (L := L) (n + 1) i.castSucc a ≫
-            (cobarCodegeneracy (G := G) (R := R) (L := L) (n + 1) j.succ).app a
-        = R.functor.map (cobarDeltaAtPos G (n + 1) i0c X) ≫
-            R.functor.map (cobarEpsilonAtPos G (n + 1) j.succ X) := by
-          rw [h_face_Sn]
-          rfl
-      _ = R.functor.map (deltaAtPos G (n + 1) i0.rev.succ X) ≫
-            R.functor.map (epsilonAtPos G (n + 1) j.rev.castSucc X) := by
-          rw [h_δ_Sn, h_ε_Sn]
-      _ = R.functor.map (deltaAtPos G (n + 1) i0.rev.succ X ≫
-            epsilonAtPos G (n + 1) j.rev.castSucc X) := by
-          rw [← R.functor.map_comp]
-      _ = R.functor.map (epsilonAtPos G n j.rev X ≫
-            deltaAtPos G n i0.rev X) := by
-          rw [h_inter]
-      _ = R.functor.map (epsilonAtPos G n j.rev X) ≫
-            R.functor.map (deltaAtPos G n i0.rev X) := by
-          rw [R.functor.map_comp]
-      _ = R.functor.map (cobarEpsilonAtPos G n j X) ≫
-            R.functor.map (cobarDeltaAtPos G n i0 X) := by
-          rw [h_ε_n, h_δ_n]
-      _ = (cobarCodegeneracy (G := G) (R := R) (L := L) n j).app a ≫
-            cobarCofaceApp (G := G) (R := R) (L := L) n i a := by
-          rw [h_face_n]
-          rfl
+    rw [cobarCofaceApp_codegeneracy_of_middle h_cast_eq j.succ a, Fin.rev_castSucc,
+      Fin.rev_succ, deltaAtPos_epsilonAtPos_succ_castSucc_of_le (G := G) n i0.rev j.rev
+        h_le_rev (L.functor.obj a), cobarCofaceApp_of_middle (G := G) (R := R) (L := L) hi_eq]
+    simp only [cobarCodegeneracy_app, cobarEpsilonAtPos_rev, cobarDeltaAtPos_rev,
+      Functor.map_comp]
 
 /-- The mixed cobar identity for a preceding coface.
 
@@ -1869,69 +1801,19 @@ theorem cobarCofaceApp_codegeneracy_of_gt {n : ℕ} {i : Fin (n + 2)}
     have hi_eq : i.val = i0.val + 1 := by
       have : i0.val = i.val - 1 := rfl
       omega
-    have h_face_n : cobarCofaceApp (G := G) (R := R) (L := L) n i a =
-        R.functor.map (cobarDeltaAtPos G n i0 X) :=
-      cobarCofaceApp_of_middle (G := G) (R := R) (L := L) (k := i0) hi_eq
-    have hk_Sn1 : i.val < n + 1 := by omega
-    let i0s : Fin (n + 1) := ⟨i.val, hk_Sn1⟩
-    have hi0s_eq : i0s = i0.succ := by
-      apply Fin.ext; have : i0s.val = i.val := rfl
-      have : (i0.succ).val = i0.val + 1 := rfl; omega
-    have h_succ_eq : (Fin.succ i : Fin (n + 3)).val = i0s.val + 1 := by
-      have : (Fin.succ i).val = i.val + 1 := rfl
-      have : i0s.val = i.val := rfl; omega
-    have h_face_Sn : cobarCofaceApp (G := G) (R := R) (L := L) (n + 1)
-        i.succ a = R.functor.map (cobarDeltaAtPos G (n + 1) i0s X) :=
-      cobarCofaceApp_of_middle (G := G) (R := R) (L := L) (k := i0s) h_succ_eq
-    have h_rev_cast : (Fin.castSucc j : Fin (n + 2)).rev = j.rev.succ :=
-      Fin.rev_castSucc j
-    have h_ε_Sn : cobarEpsilonAtPos G (n + 1) j.castSucc X =
-        epsilonAtPos G (n + 1) j.rev.succ X := by
-      simp only [cobarEpsilonAtPos_rev, h_rev_cast]
-    have h_ε_n : cobarEpsilonAtPos G n j X = epsilonAtPos G n j.rev X := rfl
-    have h_δ_n : cobarDeltaAtPos G n i0 X = deltaAtPos G n i0.rev X := rfl
-    have h_rev_succ : i0s.rev = i0.rev.castSucc := by
-      rw [hi0s_eq]
-      exact Fin.rev_succ i0
-    have h_δ_Sn : cobarDeltaAtPos G (n + 1) i0s X =
-        deltaAtPos G (n + 1) i0.rev.castSucc X := by
-      calc cobarDeltaAtPos G (n + 1) i0s X = deltaAtPos G (n + 1) i0s.rev X :=
-            rfl
-        _ = deltaAtPos G (n + 1) i0.rev.castSucc X := by rw [h_rev_succ]
+    have h_succ_eq : (Fin.succ i : Fin (n + 3)).val = i0.succ.val + 1 := by
+      simp [hi_eq]
     have h_lt_rev : i0.rev.val < j.rev.val := by
       have hj_rev : j.rev.val = (n + 1) - (j.val + 1) := rfl
       have hi_rev : i0.rev.val = (n - 1) - i0.val := by
         simp [Fin.rev, i0]
         omega
       omega
-    have h_inter := deltaAtPos_epsilonAtPos_castSucc_succ_of_lt
-      (G := G) n i0.rev j.rev h_lt_rev X
-    calc cobarCofaceApp (G := G) (R := R) (L := L) (n + 1) i.succ a ≫
-            (cobarCodegeneracy (G := G) (R := R) (L := L) (n + 1)
-              j.castSucc).app a
-        = R.functor.map (cobarDeltaAtPos G (n + 1) i0s X) ≫
-            R.functor.map (cobarEpsilonAtPos G (n + 1) j.castSucc X) := by
-          rw [h_face_Sn]
-          rfl
-      _ = R.functor.map (deltaAtPos G (n + 1) i0.rev.castSucc X) ≫
-            R.functor.map (epsilonAtPos G (n + 1) j.rev.succ X) := by
-          rw [h_δ_Sn, h_ε_Sn]
-      _ = R.functor.map (deltaAtPos G (n + 1) i0.rev.castSucc X ≫
-            epsilonAtPos G (n + 1) j.rev.succ X) := by
-          rw [← R.functor.map_comp]
-      _ = R.functor.map (epsilonAtPos G n j.rev X ≫
-            deltaAtPos G n i0.rev X) := by
-          rw [h_inter]
-      _ = R.functor.map (epsilonAtPos G n j.rev X) ≫
-            R.functor.map (deltaAtPos G n i0.rev X) := by
-          rw [R.functor.map_comp]
-      _ = R.functor.map (cobarEpsilonAtPos G n j X) ≫
-            R.functor.map (cobarDeltaAtPos G n i0 X) := by
-          rw [h_ε_n, h_δ_n]
-      _ = (cobarCodegeneracy (G := G) (R := R) (L := L) n j).app a ≫
-            cobarCofaceApp (G := G) (R := R) (L := L) n i a := by
-          rw [h_face_n]
-          rfl
+    rw [cobarCofaceApp_codegeneracy_of_middle h_succ_eq j.castSucc a, Fin.rev_succ,
+      Fin.rev_castSucc, deltaAtPos_epsilonAtPos_castSucc_succ_of_lt (G := G) n i0.rev j.rev
+        h_lt_rev (L.functor.obj a), cobarCofaceApp_of_middle (G := G) (R := R) (L := L) hi_eq]
+    simp only [cobarCodegeneracy_app, cobarEpsilonAtPos_rev, cobarDeltaAtPos_rev,
+      Functor.map_comp]
 
 /-- The mixed cobar identity for a following coface.
 

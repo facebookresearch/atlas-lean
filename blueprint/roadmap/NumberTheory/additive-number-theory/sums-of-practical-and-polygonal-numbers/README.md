@@ -8,6 +8,7 @@
 - [Sums of two polygonal numbers modulo an odd prime](exists-polygonal-add-polygonal-mod-eq-pr.md)
 - [Parity of sums of two polygonal numbers](exists-polygonal-add-polygonal-mod-eq-tw.md)
 - [Sums of two squares modulo prime powers](exists-sq-add-sq-mod-eq-prime-pow.md)
+- [Le sigma one](le-sigma-one.md)
 - [Sums of two polygonal numbers modulo prime powers](exists-prime-polygonal-add-polygonal-mod.md)
 - [Quadratic upper bound for polygonal numbers](exists-two-polygonal-two-mul-le-mul-sq.md)
 - [Practical numbers divisible by neither 3 nor 4](is-practical-number-eq-one-or-two.md)
