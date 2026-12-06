@@ -18,6 +18,7 @@ $$
 
 ## Depends on
 
+- [Tensor product of distributions](../oscillatory-integrals-and-kernels/tensor-product-of-distributions.md)
 - [Hörmander's wavefront set](hormander-wavefront-set.md)
 - [Hörmander topology on distributions with prescribed wavefront cone](hormander-topology-on-distributions-with-wavefront-bound.md)
 - [Pullback of distributions and wavefront set bound](pullback-of-distributions-and-wavefront-set.md)

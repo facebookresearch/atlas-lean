@@ -5,11 +5,12 @@ Let $U \subseteq \mathbb{R}^n$ ($n \ge 1$) be open and let $\Gamma \subseteq U \
 A sequence $(u_j)_{j \ge 1}$ in $\mathcal{D}'_\Gamma(U)$ converges to $u \in \mathcal{D}'_\Gamma(U)$ in $\mathcal{D}'_\Gamma(U)$ if:
 
 1. $u_j \to u$ weakly in $\mathcal{D}'(U)$ (that is, $\langle u_j, \psi \rangle \to \langle u, \psi \rangle$ for every $\psi \in C_c^\infty(U)$); and
+
 2. for every $\varphi \in C_c^\infty(U)$, every closed cone $V \subseteq \mathbb{R}^n \setminus \{0\}$ satisfying $(\operatorname{supp}(\varphi) \times V) \cap \Gamma = \emptyset$, and every integer $N \ge 0$,
 
-$$
-\sup_{\xi \in V} (1 + |\xi|)^N |\widehat{\varphi u_j}(\xi) - \widehat{\varphi u}(\xi)| \longrightarrow 0 \qquad \text{as } j \to \infty.
-$$
+    $$
+    \sup_{\xi \in V} (1 + |\xi|)^N |\widehat{\varphi u_j}(\xi) - \widehat{\varphi u}(\xi)| \longrightarrow 0 \qquad \text{as } j \to \infty.
+    $$
 
 Equivalently, condition (2) may be stated with uniform boundedness of $(1 + |\xi|)^N |\widehat{\varphi u_j}(\xi)|$ on $V$ together with weak convergence in $\mathcal{D}'(U)$. Every $u \in \mathcal{D}'_\Gamma(U)$ is the limit in $\mathcal{D}'_\Gamma(U)$ of a sequence in $C_c^\infty(U)$.
 

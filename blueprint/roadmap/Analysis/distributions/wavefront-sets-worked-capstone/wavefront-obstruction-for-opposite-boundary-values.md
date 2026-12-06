@@ -8,7 +8,7 @@ $$
 (0, \xi) + (0, -\xi) = (0, 0) \in (\mathrm{WF}(u_+) + \mathrm{WF}(u_-)) \cap (\mathbb{R} \times \{0\}).
 $$
 
-Equivalently, the formal Fourier convolution diverges for every $\xi \in \mathbb{R}$:
+Correspondingly, the formal Fourier convolution diverges for every $\xi \in \mathbb{R}$:
 
 $$
 \frac{1}{2\pi} \int_{\mathbb{R}} \widehat{u_+}(\eta) \widehat{u_-}(\xi - \eta)\,d\eta = 2\pi \int_{\max(0, \xi)}^\infty d\eta = +\infty.
