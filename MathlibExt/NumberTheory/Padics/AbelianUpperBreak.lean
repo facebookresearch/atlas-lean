@@ -19,7 +19,7 @@ Let `F : ℝ → Subgroup G` be a decreasing family of subgroups of a commutativ
 subgroup `H`, `AbelianUpperBreak.upperBreak F H` is `inf {v ≥ 0 | F v ≤ H}`. For the upper
 ramification groups `F v = G^v` of a totally ramified finite Galois extension `L / K` with group
 `G`, `upperBreak F ⊥` is the largest upper break `v_G = inf {v ≥ 0 | G^v = 1}` of (1.56) in
-Fontaine–Ouyang, and, since the upper numbering passes to quotients,
+Fontaine–Ouyang (2022 version), and, since the upper numbering passes to quotients,
 `(G / H)^v = G^v H / H` (Fontaine–Ouyang, Proposition 1.73), `(G / H)^v = 1` exactly when
 `G^v ≤ H`, so `upperBreak F H` is `v_{G / H}`.
 
@@ -57,8 +57,11 @@ ramification groups, under the hypotheses of Herbrand's theorem.
 
 ## References
 
-* J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft: §1.4.1,
-  (1.56), p. 32; Proposition 1.85, (1.59), p. 33; Corollary 1.87, pp. 33–34, with its proof.
+* J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, 2022 version (preface
+  dated May 24, 2022),
+  <https://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
+  §1.4.1, (1.56), p. 32; Proposition 1.85, (1.59), p. 33; Corollary 1.87, pp. 33–34, with its
+  proof.
 -/
 
 @[expose] public section
@@ -69,10 +72,10 @@ section Group
 
 variable {G : Type*} [Group G]
 
-/-- The **upper break of a filtration relative to a subgroup** (Fontaine–Ouyang, (1.56)). For a
-family `F : ℝ → Subgroup G` and a subgroup `H`, `upperBreak F H` is the infimum of the real
-numbers `v ≥ 0` with `F v ≤ H`; it is `0` when there is none. For the upper ramification groups,
-`upperBreak F ⊥` is `v_G` and `upperBreak F H` is `v_{G / H}`. -/
+/-- The **upper break of a filtration relative to a subgroup** (Fontaine–Ouyang, 2022 version,
+(1.56)). For a family `F : ℝ → Subgroup G` and a subgroup `H`, `upperBreak F H` is the infimum of
+the real numbers `v ≥ 0` with `F v ≤ H`; it is `0` when there is none. For the upper ramification
+groups, `upperBreak F ⊥` is `v_G` and `upperBreak F H` is `v_{G / H}`. -/
 noncomputable def upperBreak (F : ℝ → Subgroup G) (H : Subgroup G) : ℝ :=
   sInf {v : ℝ | 0 ≤ v ∧ F v ≤ H}
 
@@ -94,10 +97,10 @@ theorem le_of_upperBreak_lt {F : ℝ → Subgroup G} (hF : Antitone F) {H : Subg
 
 /-- **Breaks of a quotient filtration.** Let `π : G →* Q` be a group homomorphism and let
 `F : ℝ → Subgroup G` and `F' : ℝ → Subgroup Q` satisfy `π (F v) = F' v` for every `v`, as the
-upper ramification groups of `G` and of a quotient `Q = G / H` do by Fontaine–Ouyang,
-Proposition 1.73 (`IsDiscreteValuationRing.map_upperRamificationGroup_eq`). Then the largest
-break of `F'` is the break of `F` relative to `ker π`: `upperBreak F' ⊥ = upperBreak F (ker π)`,
-that is `v_{G / H} = upperBreak F H`. -/
+upper ramification groups of `G` and of a quotient `Q = G / H` do by Fontaine–Ouyang (2022
+version), Proposition 1.73 (`IsDiscreteValuationRing.map_upperRamificationGroup_eq`). Then the
+largest break of `F'` is the break of `F` relative to `ker π`:
+`upperBreak F' ⊥ = upperBreak F (ker π)`, that is `v_{G / H} = upperBreak F H`. -/
 theorem upperBreak_bot_eq_upperBreak_ker_of_map {Q : Type*} [Group Q] (π : G →* Q)
     {F : ℝ → Subgroup G} {F' : ℝ → Subgroup Q} (hF' : ∀ v, (F v).map π = F' v) :
     upperBreak F' ⊥ = upperBreak F π.ker := by
@@ -168,10 +171,10 @@ private theorem pow_pow_eq_one (hF : Antitone F) (hp : 1 < p)
     rw [pow_succ', pow_mul]
     exact ih _ (div_pow_lt_min hp k hV hV0 hx) _ (pow_mem_min hF h59a h59b hx0 hs)
 
-/-- **First clause of Fontaine–Ouyang, Corollary 1.87, for a filtration.** Let `F` be a
-decreasing family of subgroups of a commutative group `G` with `F v = 1` for some `v ≥ 0`, let
-`p > 1` be an integer and `e` a real number, and assume (1.59): `s ^ p ∈ F (p v)` for `s ∈ F v`
-and `0 ≤ v ≤ e / (p - 1)`, and `(F v) ^ p = F (v + e)` for `v > e / (p - 1)`. If
+/-- **First clause of Fontaine–Ouyang (2022 version), Corollary 1.87, for a filtration.** Let `F`
+be a decreasing family of subgroups of a commutative group `G` with `F v = 1` for some `v ≥ 0`,
+let `p > 1` be an integer and `e` a real number, and assume (1.59): `s ^ p ∈ F (p v)` for
+`s ∈ F v` and `0 ≤ v ≤ e / (p - 1)`, and `(F v) ^ p = F (v + e)` for `v > e / (p - 1)`. If
 `v_G = upperBreak F ⊥ ≤ p / (p - 1) e`, then `p ^ m v_{G / G[p ^ m]} ≤ v_G` for every `m`, where
 `v_{G / G[p ^ m]} = upperBreak F G[p ^ m]` and `G[p ^ m]` is the kernel of `s ↦ s ^ (p ^ m)`. -/
 theorem pow_mul_upperBreak_ker_le (hF : Antitone F) (hp : 1 < p)
@@ -191,9 +194,9 @@ theorem pow_mul_upperBreak_ker_le (hF : Antitone F) (hp : 1 < p)
   · rw [MonoidHom.mem_ker, powMonoidHom_apply]
     exact pow_pow_eq_one hF hp h59a h59b hne hV m _ (lt_add_of_pos_right _ hε) s hs
 
-/-- **Second clause of Fontaine–Ouyang, Corollary 1.87, for a filtration.** Let `F` be a
-decreasing family of subgroups of a commutative group `G` with `F v = 1` for some `v ≥ 0`, let
-`p > 1` be an integer and `e ≥ 0` a real number, and assume the second case of (1.59):
+/-- **Second clause of Fontaine–Ouyang (2022 version), Corollary 1.87, for a filtration.** Let `F`
+be a decreasing family of subgroups of a commutative group `G` with `F v = 1` for some `v ≥ 0`,
+let `p > 1` be an integer and `e ≥ 0` a real number, and assume the second case of (1.59):
 `(F v) ^ p = F (v + e)` for `v > e / (p - 1)`. If `v_G = upperBreak F ⊥ > p / (p - 1) e`, then
 `v_G = v_{G / G[p]} + e`, where `v_{G / G[p]} = upperBreak F G[p]` and `G[p]` is the kernel of
 `s ↦ s ^ p`. -/
@@ -237,7 +240,7 @@ theorem upperBreak_bot_eq_upperBreak_ker_add (hF : Antitone F) (hp : 1 < p) (he 
   linarith
 
 open IsLocalRing Ideal in
-/-- **The largest upper break of a finite abelian `p`-extension** (Fontaine–Ouyang,
+/-- **The largest upper break of a finite abelian `p`-extension** (Fontaine–Ouyang, 2022 version,
 Corollary 1.87), with (1.59) as a hypothesis. Let a finite commutative group `G` act faithfully
 by ring automorphisms on a discrete valuation ring `B`, let `G^v = upperRamificationGroup G 𝔪_B v`
 be its upper ramification groups, `v_G = upperBreak G^• ⊥ = inf {v ≥ 0 | G^v = 1}` and, for a
