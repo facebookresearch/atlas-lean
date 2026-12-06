@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
@@ -23,14 +22,15 @@ open scoped BigOperators
 /-- The allele copies of individuals with possibly different ploidies. -/
 abbrev Copy {n : ℕ} (m : Fin n → ℕ) := Σ k : Fin n, Fin (m k)
 
-/-- Copies with the same class label carry the same allele type. -/
+/-- The observed allele type of copy `c` is the type of its class label, `types (classes c)`;
+copies with the same label therefore carry the same type. -/
 def observedTypes {I n : ℕ} (m : Fin n → ℕ)
     (classes : Copy m → Copy m) (types : Copy m → Fin I) : Copy m → Fin I :=
   types ∘ classes
 
-/-- The class assignment has law `q`; conditional on that assignment, class types are
-independent draws with frequencies `p`. Labels unused by the assignment are harmless
-auxiliary draws. Every partition of the finite set of copies admits such labels. -/
+/-- The class assignment has law `q`; conditional on that assignment, class types are independent
+draws with frequencies `p`, for a probability vector `p`. Labels unused by the assignment are
+harmless auxiliary draws. Every partition of the finite set of copies admits such labels. -/
 def IBDClassModel {I n : ℕ} (m : Fin n → ℕ) (p : Fin I → ℝ)
     (q : PMF (Copy m → Copy m))
     (μ : PMF ((Copy m → Copy m) × (Copy m → Fin I))) : Prop :=
@@ -47,11 +47,12 @@ def alleleFraction {I n : ℕ} (m : Fin n → ℕ) (a : Copy m → Fin I)
     (k : Fin n) (i : Fin I) : ℝ :=
   (1 / (m k : ℝ)) * ∑ t : Fin (m k), alleleIndicator m a ⟨k, t⟩ i
 
-/-- Population gene diversity at a locus. -/
+/-- Gene diversity at a locus with allele frequencies `p`: `1 - ∑ i, p i ^ 2`. -/
 def populationGeneDiversity {I : ℕ} (p : Fin I → ℝ) : ℝ :=
   1 - ∑ i, p i ^ 2
 
-/-- The linear allele-frequency estimator with fixed individual weights. -/
+/-- The weighted sum `∑ k, w k * X_k(i)` of the individuals' allele fractions
+`X_k(i) = alleleFraction m a k i`, with weights fixed in advance. -/
 def linearAlleleFrequency {I n : ℕ} (m : Fin n → ℕ) (w : Fin n → ℝ)
     (a : Copy m → Fin I) (i : Fin I) : ℝ :=
   ∑ k, w k * alleleFraction m a k i
@@ -72,7 +73,7 @@ def kinshipMatrix {n : ℕ} (m : Fin n → ℕ) (q : PMF (Copy m → Copy m)) :
 def weightedMeanKinship {n : ℕ} (w : Fin n → ℝ) (K : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   dotProduct w (K.mulVec w)
 
-/-- The quadratic form includes all ordered pairs of individuals. -/
+/-- `wᵀ K w = ∑ j, ∑ k, w j * w k * K j k`, a sum over all ordered pairs, `j = k` included. -/
 theorem weightedMeanKinship_eq_sum {n : ℕ} (w : Fin n → ℝ)
     (K : Matrix (Fin n) (Fin n) ℝ) :
     weightedMeanKinship w K = ∑ j, ∑ k, w j * w k * K j k := by
@@ -91,27 +92,27 @@ class law, including its diagonal. With `breve p_i = ∑_k w_k X_k(i)` and
 `rho₂ = ∑_j ∑_k w_j w_k K_jk = wᵀ K w`, the estimator is
 `(1 / (1 - rho₂)) * (1 - ∑_i breve p_i²)` when `rho₂ < 1`.
 Its value is `none` otherwise, in particular at `rho₂ = 1`.
-The requested data are a statistic on all observed copy-type assignments with this exact
-partial-value specification; no unbiasedness or optimality assertion is included.
+The estimator is a statistic on all observed copy-type assignments; no unbiasedness or
+optimality assertion is included.
 
 Source: A. M. Harris and M. DeGiorgio, "An unbiased estimator of gene diversity with improved
 variance for samples containing related and inbred individuals of any ploidy",
 G3: Genes, Genomes, Genetics 7(2) (2017), 671–691, Introduction Eq. (1), Methods Eq. (5),
 Proposition 1 Eq. (6) and Corollary 2 Eq. (7), https://doi.org/10.1534/g3.116.037168,
 PMCID PMC5295611. -/
-public def_wanted kinshipCorrectedGeneDiversity (I n : ℕ) (hI : 0 < I) (hn : 0 < n)
-    (p : Fin I → ℝ) (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) (hp_sum : ∑ i, p i = 1)
-    (m : Fin n → ℕ) (hm : ∀ k, 0 < m k)
+public def kinshipCorrectedGeneDiversity (I n : ℕ) (_hI : 0 < I) (_hn : 0 < n)
+    (p : Fin I → ℝ) (_hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) (_hp_sum : ∑ i, p i = 1)
+    (m : Fin n → ℕ) (_hm : ∀ k, 0 < m k)
     (q : PMF (Copy m → Copy m))
-    (μ : PMF ((Copy m → Copy m) × (Copy m → Fin I))) (hIBD : IBDClassModel m p q μ)
-    (K : Matrix (Fin n) (Fin n) ℝ) (hK : K = kinshipMatrix m q)
-    (hK_symm : ∀ j k, K j k = K k j) (hK_bounds : ∀ j k, 0 ≤ K j k ∧ K j k ≤ 1)
-    (w : Fin n → ℝ) (hw : ∀ k, 0 ≤ w k ∧ w k ≤ 1) (hw_sum : ∑ k, w k = 1) :
-    {statistic : (Copy m → Fin I) → Option ℝ //
-      ∀ a, statistic a =
-        if weightedMeanKinship w K < 1 then
-          some ((1 / (1 - weightedMeanKinship w K)) *
-            (1 - ∑ i, linearAlleleFrequency m w a i ^ 2))
-        else none}
+    (μ : PMF ((Copy m → Copy m) × (Copy m → Fin I))) (_hIBD : IBDClassModel m p q μ)
+    (K : Matrix (Fin n) (Fin n) ℝ) (_hK : K = kinshipMatrix m q)
+    (_hK_symm : ∀ j k, K j k = K k j) (_hK_bounds : ∀ j k, 0 ≤ K j k ∧ K j k ≤ 1)
+    (w : Fin n → ℝ) (_hw : ∀ k, 0 ≤ w k ∧ w k ≤ 1) (_hw_sum : ∑ k, w k = 1) :
+    (Copy m → Fin I) → Option ℝ :=
+  fun a =>
+    if weightedMeanKinship w K < 1 then
+      some ((1 / (1 - weightedMeanKinship w K)) *
+        (1 - ∑ i, linearAlleleFrequency m w a i ^ 2))
+    else none
 
 end WantedExt.Biology.KinshipCorrectedGeneDiversityWanted
