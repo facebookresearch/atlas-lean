@@ -27,7 +27,6 @@ Deterministic search problems with finite branching, the generic best-first tree
 - [Fuel-bounded iteration from a frontier](run.md)
 - [Search iteration at zero fuel](run-zero.md)
 - [Search iteration at positive fuel](run-succ.md)
-- [Generic best-first tree/graph search](best-first.md)
 - [Best-first search starts at the initial frontier](best-first-eq-run.md)
 - [Plan](plan.md)
 - [End State](end-state.md)

@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+public import MathlibExt.Combinatorics.Enumerative.SchreierParentDBinomial
 public import MathlibExt.Combinatorics.Enumerative.SchreierSparseCount
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Group.ForwardDiff
@@ -37,9 +38,11 @@ alternating sum of the strata of `|D_{u,n-i}|` into the strata of `|D_{u,n-2u+1}
   [Article A53](https://math.colgate.edu/~integers/aa53/aa53.pdf), pp. 1–24,
   Theorem 3 (statement p. 5, proof pp. 18–19).
 
-The proof here is independent of the paper's Proposition 3: it counts the sets by size directly
-and takes the `u`-th difference of the binomial strata, rather than passing through the parent
-sequence `schreierParentD`.
+The proof of Theorem 3 here is independent of the paper's Proposition 3: it counts the sets by
+size directly, then differences the binomial strata. For Proposition 3 (p. 15), we instead use
+that independently proved recurrence and its Fibonacci initial values. The parent subsequence
+has the same initial values, and its alternating recurrence follows by iterating the shift
+identity for its forward difference.
 -/
 
 namespace MetaMathlibExt
@@ -462,5 +465,135 @@ public theorem schreierAvoidingMultiplesCount_fib_and_recurrence {u : ℕ} (hu :
       ring
     rw [hsign, ← sub_eq_add_neg] at hmain
     exact (sub_eq_iff_eq_add.mp hmain).trans (add_comm _ _)
+
+
+namespace schreierAvoidingMultiplesCount_eq_schreierParentD
+
+open Finset
+
+-- Before the residue reaches `u`, the two steps lower the quotient by one and two.
+private theorem parent_fib {u : ℕ} (hu : 2 ≤ u) (a r : ℕ)
+    (hr : 1 ≤ r) (hru : r ≤ u) (ha : a ≤ 2 * (u - r)) :
+    schreierParentD u (u * a + r) = Nat.fib (a + 1) := by
+  induction a using Nat.strong_induction_on generalizing r with
+  | ind a ih =>
+    obtain _ | _ | a := a
+    · simpa using schreierParentD_of_lt (u := u) (n := r) (by omega)
+    · rw [Nat.mul_one, schreierParentD_of_lt (by omega)]
+      decide
+    · have hr' : r + 1 ≤ u := by omega
+      rw [show u * (a + 1 + 1) + r = u * a + u + u + r by simp only [Nat.mul_succ],
+        schreierParentD_rec (by omega : 1 ≤ u) (by omega),
+        show u * a + u + u + r - u = u * (a + 1) + r by rw [Nat.mul_succ]; omega,
+        show u * a + u + u + r - 2 * u + 1 = u * a + (r + 1) by omega,
+        ih (a + 1) (by omega) r hr hru (by omega),
+        ih a (by omega) (r + 1) (by omega) hr' (by omega)]
+      calc
+        _ = Nat.fib (a + 1) + Nat.fib (a + 1 + 1) := Nat.add_comm ..
+        _ = _ := Nat.fib_add_two.symm
+
+private def subseq (u n : ℕ) : ℕ := schreierParentD u (u * (n - 1) + 1)
+
+-- Taking a forward difference with step `u` shifts the parent sequence back by `u - 1`.
+private theorem parent_diff {u x : ℕ} (hu : 2 ≤ u) (hx : u ≤ x) :
+    (schreierParentD u (x + u) : ℤ) - (schreierParentD u x : ℤ) =
+      (schreierParentD u (x - (u - 1)) : ℤ) := by
+  rw [schreierParentD_rec (by omega : 1 ≤ u) (by omega), Nat.add_sub_cancel,
+    show x + u - 2 * u + 1 = x - (u - 1) by omega, Nat.cast_add]
+  omega
+
+private theorem parent_diff_iter {u : ℕ} (hu : 2 ≤ u) (k x : ℕ)
+    (hx : k * (u - 1) + 1 ≤ x) :
+    (fwdDiff u)^[k] (fun j : ℕ => (schreierParentD u j : ℤ)) x =
+      (schreierParentD u (x - k * (u - 1)) : ℤ) := by
+  induction k generalizing x with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.succ_mul] at hx
+    rw [Function.iterate_succ_apply', fwdDiff, ih (x + u) (by omega), ih x (by omega),
+      show x + u - k * (u - 1) = (x - k * (u - 1)) + u by omega,
+      parent_diff hu (by omega : u ≤ x - k * (u - 1)), Nat.succ_mul]
+    rw [Nat.sub_sub]
+
+private theorem parent_alt_sum {u n : ℕ} (hu : 2 ≤ u) (hn : 2 * u ≤ n) :
+    ∑ i ∈ range (u + 1), (-1 : ℤ) ^ i * (u.choose i : ℤ) * (subseq u (n - i) : ℤ) =
+      (subseq u (n - 2 * u + 1) : ℤ) := by
+  let a := u * (n - u - 1) + 1
+  have ha : u * (u - 1) + 1 ≤ a := by
+    dsimp [a]
+    exact Nat.add_le_add_right (Nat.mul_le_mul_left u (by omega)) 1
+  have hw : u * (n - u - 1) = u * (n - 2 * u) + u * (u - 1) := by
+    rw [← Nat.mul_add]
+    congr 1
+    omega
+  have hd := parent_diff_iter hu u a ha
+  have hright : a - u * (u - 1) = u * (n - 2 * u + 1 - 1) + 1 := by
+    dsimp [a]
+    rw [hw]
+    omega
+  rw [hright, fwdDiff_iter_eq_sum_shift,
+    ← sum_range_reflect (fun i => ((-1 : ℤ) ^ (u - i) * (u.choose i : ℤ)) •
+      (schreierParentD u (a + i • u) : ℤ)) (u + 1)] at hd
+  change _ = (schreierParentD u (u * (n - 2 * u + 1 - 1) + 1) : ℤ)
+  rw [← hd]
+  refine sum_congr rfl fun i hi => ?_
+  have hiu : i ≤ u := by have := mem_range.mp hi; omega
+  simp only [Nat.add_sub_cancel, smul_eq_mul]
+  rw [Nat.choose_symm hiu, show u - (u - i) = i by omega]
+  have harg : a + (u - i) * u = u * (n - i - 1) + 1 := by
+    dsimp [a]
+    rw [Nat.mul_comm (u - i) u, add_right_comm, ← Nat.mul_add]
+    congr 2
+    omega
+  rw [harg]
+  rfl
+
+private theorem count_eq_subseq {u : ℕ} (hu : 2 ≤ u) (n : ℕ) (hn : 1 ≤ n) :
+    schreierAvoidingMultiplesCount u n = subseq u n := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    by_cases hlt : n < 2 * u
+    · rw [(schreierAvoidingMultiplesCount_fib_and_recurrence hu).1 n hn (by omega), subseq,
+        parent_fib hu (n - 1) 1 (by decide) (by omega) (by omega),
+        show n - 1 + 1 = n by omega]
+    · have hlarge : 2 * u ≤ n := by omega
+      have hcount := alt_sum_count hu hlarge
+      have hparent := parent_alt_sum hu hlarge
+      have hsplit : range (u + 1) = insert 0 (Icc 1 u) := by
+        ext i
+        simp only [mem_range, mem_insert, mem_Icc]
+        omega
+      rw [hsplit, sum_insert (by simp)] at hcount hparent
+      simp only [pow_zero, Nat.choose_zero_right, Nat.cast_one, one_mul,
+        Nat.sub_zero] at hcount hparent
+      have htail :
+          ∑ i ∈ Icc 1 u, (-1 : ℤ) ^ i * (u.choose i : ℤ) *
+            (schreierAvoidingMultiplesCount u (n - i) : ℤ) =
+          ∑ i ∈ Icc 1 u, (-1 : ℤ) ^ i * (u.choose i : ℤ) * (subseq u (n - i) : ℤ) := by
+        refine sum_congr rfl fun i hi => ?_
+        have hi' := mem_Icc.mp hi
+        rw [ih (n - i) (by omega) (by omega)]
+      rw [htail, ih (n - 2 * u + 1) (by omega) (by omega)] at hcount
+      exact_mod_cast (show (schreierAvoidingMultiplesCount u n : ℤ) =
+        (subseq u n : ℤ) by omega)
+
+end schreierAvoidingMultiplesCount_eq_schreierParentD
+
+/-- **Schreier sets avoiding multiples are counted by a subsequence of the parent sequence.**
+For every integer $u \ge 2$ and every integer $n \ge 1$, the number $|D_{u,n}|$ of Schreier-type
+sets avoiding multiples of $u$ equals the term $d_{u,un-(u-1)}$ of the parent sequence $d_{u,m}$.
+
+Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
+Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
+Article A53, Proposition 3 (`integers-2026-A53-prop-3`). -/
+public theorem schreierAvoidingMultiplesCount_eq_schreierParentD {u n : ℕ} (hu : 2 ≤ u)
+    (hn : 1 ≤ n) :
+    schreierAvoidingMultiplesCount u n = schreierParentD u (u * n - (u - 1)) := by
+  have hindex : u * (n - 1) + 1 = u * n - (u - 1) := by
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    rw [Nat.add_sub_cancel, Nat.mul_succ]
+    omega
+  rw [← hindex]
+  exact schreierAvoidingMultiplesCount_eq_schreierParentD.count_eq_subseq hu n hn
 
 end MetaMathlibExt

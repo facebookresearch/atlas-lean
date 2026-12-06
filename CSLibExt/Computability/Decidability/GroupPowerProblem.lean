@@ -31,13 +31,12 @@ public section
 
 namespace Cslib.Decidability.GroupPowerProblem
 
-open MathlibExt.GroupTheory.WordProblemSolvableShared (WordProblemSolvable)
+open MathlibExt.GroupTheory.WordProblemSolvableShared (WordProblemSolvable
+  exists_computable_word_translation)
+
+export MathlibExt.GroupTheory.WordProblemSolvableShared (Word)
 
 variable {G : Type*} [Group G] {m n : ℕ}
-
-/-- A finite signed word in `n` generator symbols. The sign `true` denotes a generator and
-`false` denotes its inverse, as in `FreeGroup.mk`. -/
-abbrev Word (n : ℕ) := List (Fin n × Bool)
 
 /-- The **power problem** asks whether the first word's value is an integer power of the second
 word's value. The homomorphism `φ` evaluates words; when it is surjective this concerns all
@@ -56,17 +55,6 @@ solvability for the given finite generators of the group. -/
     powerProblem φ (x, []) ↔ φ (FreeGroup.mk x) = 1 := by
   simp [powerProblem, ← FreeGroup.one_eq_mk, Subgroup.zpowers_one_eq_bot]
 
-private def replaceLetter (images : Fin m → Word n) (a : Fin m × Bool) : Word n :=
-  if a.2 then images a.1 else FreeGroup.invRev (images a.1)
-
-private def replaceWord (images : Fin m → Word n) (xs : Word m) : Word n :=
-  xs.flatMap (replaceLetter images)
-
-private theorem computable_replaceWord (images : Fin m → Word n) :
-    Computable (replaceWord images) :=
-  (Primrec.list_flatMap Primrec.id
-    ((Primrec.dom_finite (replaceLetter images)).comp₂ Primrec₂.right)).to_comp
-
 /-- Solvability of the power problem implies solvability of the word problem for the same
 word evaluation map. -/
 theorem PowerProblemSolvable.wordProblemSolvable {φ : FreeGroup (Fin n) →* G}
@@ -76,36 +64,15 @@ theorem PowerProblemSolvable.wordProblemSolvable {φ : FreeGroup (Fin n) →* G}
       fun x ↦ (powerProblem_nil_right φ x).symm⟩
     (tm2Decidable_iff_computablePred.mp h)
 
-private theorem eval_replaceWord {φ : FreeGroup (Fin m) →* G} {ψ : FreeGroup (Fin n) →* G}
-    (images : Fin m → Word n) (h : ∀ i, ψ (FreeGroup.mk (images i)) = φ (FreeGroup.of i))
-    (w : Word m) : ψ (FreeGroup.mk (replaceWord images w)) = φ (FreeGroup.mk w) := by
-  have letter (a : Fin m × Bool) : ψ (FreeGroup.mk (replaceLetter images a)) =
-      φ (FreeGroup.mk [a]) := by
-    rcases a with ⟨i, b⟩
-    cases b
-    · simp [replaceLetter, FreeGroup.mk_eq_inv_of, ← FreeGroup.inv_mk, h]
-    · simp [replaceLetter, FreeGroup.mk_eq_of, h]
-  induction w with
-  | nil => simp [replaceWord, ← FreeGroup.one_eq_mk]
-  | cons a w ih =>
-    change ψ (FreeGroup.mk (replaceLetter images a ++ replaceWord images w)) =
-      φ (FreeGroup.mk ([a] ++ w))
-    rw [← FreeGroup.mul_mk, ← FreeGroup.mul_mk, map_mul, map_mul, letter, ih]
-
 /-- Transfer a solution from a surjective evaluation `ψ` to any finite signed-word evaluation
 `φ` in the same group. A decider can translate both words before invoking the solution for `ψ`. -/
 theorem PowerProblemSolvable.of_surjective {φ : FreeGroup (Fin m) →* G}
     {ψ : FreeGroup (Fin n) →* G} (h : PowerProblemSolvable ψ)
     (hψ : Function.Surjective ψ) : PowerProblemSolvable φ := by
-  have reps (g : G) : ∃ w : Word n, ψ (FreeGroup.mk w) = g := by
-    obtain ⟨y, hy⟩ := hψ g
-    exact ⟨y.toWord, by rw [FreeGroup.mk_toWord, hy]⟩
-  choose images hi using fun i : Fin m ↦ reps (φ (FreeGroup.of i))
-  have hc := computable_replaceWord images
+  obtain ⟨f, hf, he⟩ := exists_computable_word_translation φ hψ
   exact tm2Decidable_of_manyOneReducible
-    ⟨fun xy ↦ (replaceWord images xy.1, replaceWord images xy.2),
-      (hc.comp Computable.fst).pair (hc.comp Computable.snd),
-      fun xy ↦ by simp only [powerProblem, eval_replaceWord images hi]⟩ h
+    ⟨fun xy ↦ (f xy.1, f xy.2), (hf.comp Computable.fst).pair (hf.comp Computable.snd),
+      fun xy ↦ by simp only [powerProblem, he]⟩ h
 
 /-- For two finite generating alphabets of the same group, the power problem is solvable over
 one alphabet if and only if it is solvable over the other. One can hard-code a representative
