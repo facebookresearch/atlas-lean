@@ -14,10 +14,6 @@ Examples are the implicit Euler method ($s = 1$, $A = (1)$, $b = (1)$, $c = (1)$
 
 The source states the definition for $E = \mathbb{R}^d$, with the stage derivatives $k_i = f(t_0 + c_i h, g_i)$ as unknowns; the two formulations have the same solutions, and the formulas are unchanged in a normed space.
 
-## Depends on
-
-## Proof depends on
-
 ## Related topics
 
 - [Explicit Runge–Kutta method](../runge-kutta-methods/explicit-rk.md): the strictly lower-triangular case, where the nodes are taken to be the row sums of the tableau.

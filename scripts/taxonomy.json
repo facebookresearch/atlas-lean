@@ -1735,6 +1735,7 @@
   "WantedExt/Analysis/NaturalCubicSplineWanted": {"to": "Analysis/numerical-analysis", "title": "Polynomial and spline interpolation"},
   "WantedExt/Analysis/RootsContinuityWanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Roots of a polynomial depend continuously on its coefficients"},
   "WantedExt/Analysis/RudinHInfinityArcLimitsWanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Limits of bounded analytic functions along rotated arcs"},
+  "WantedExt/Analysis/RungeKuttaMethodWanted": {"to": "Analysis/numerical-analysis", "title": "Implicit Runge–Kutta methods"},
   "WantedExt/Analysis/ScalarAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
   "MathlibExt/RingTheory/DedekindDomain/PrimeAvoidingGenerator": {"to": "RingTheory/dedekind-domains", "title": "Fractional ideals"},
   "MathlibExt/RingTheory/DedekindDomain/UnramifiedIdealDescent": {"to": "RingTheory/ramification", "title": "Galois-invariant ideals in unramified extensions"},
