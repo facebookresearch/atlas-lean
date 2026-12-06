@@ -29,7 +29,8 @@ open Domains.Biology.PopulationGenetics.Coalescent.AncestralHazards (Channel bac
 def forwardFlow {K : Type*} (ν : K → ℝ → ℝ) (m : K → K → ℝ → ℝ)
     (k j : K) (t : ℝ) : ℝ := m k j t * ν k t
 
-/-- For a rate `h` and start `τ`, the waiting-time density `h (τ + w) * exp (-∫ s in τ..τ + w, h s)`. -/
+/-- For a rate `h` and start `τ`, the waiting-time density
+`h (τ + w) * exp (-∫ s in τ..τ + w, h s)`. -/
 noncomputable def waitingDensity (h : ℝ → ℝ) (τ w : ℝ) : ℝ :=
   h (τ + w) * Real.exp (-(∫ s in τ..τ + w, h s))
 
