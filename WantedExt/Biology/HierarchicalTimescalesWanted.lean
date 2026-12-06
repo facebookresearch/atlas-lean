@@ -49,22 +49,35 @@ namespace WantedExt.Biology.HierarchicalTimescalesWanted
 
 open Filter Topology Asymptotics
 
-/-- The disconnected-areas coupling matrix `D = ⟦D_EE, D_EI; D_IE, D_II⟧`, built from the
-diagonals `dEE`, `dEI`, `dIE`, `dII` of its diagonal `n × n` blocks (Eqs. 1–5). -/
+/-- **Local coupling matrix.** The disconnected-areas coupling matrix
+`D = ⟦D_EE, D_EI; D_IE, D_II⟧`, built from the diagonals `dEE`, `dEI`, `dIE`, `dII` of its
+diagonal `n × n` blocks.
+
+Source: S. Li and X.-J. Wang, *Hierarchical timescales in the neocortex: Mathematical mechanism
+and biological insights*, Proc. Natl. Acad. Sci. USA 119 (2022), e2110274119, Eqs. 1–5,
+https://doi.org/10.1073/pnas.2110274119. -/
 def localMatrix (n : ℕ) (dEE dEI dIE dII : Fin n → ℝ) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks (Matrix.diagonal dEE) (Matrix.diagonal dEI)
     (Matrix.diagonal dIE) (Matrix.diagonal dII)
 
-/-- The similarity transform `P = ⟦I + AB, -A; -B, I⟧` of Proposition 1, built from the
-diagonals `A`, `B` of its diagonal `n × n` blocks. -/
+/-- **Similarity transform matrix.** The similarity transform `P = ⟦I + AB, -A; -B, I⟧`, built
+from the diagonals `A`, `B` of its diagonal `n × n` blocks.
+
+Source: S. Li and X.-J. Wang, *Hierarchical timescales in the neocortex: Mathematical mechanism
+and biological insights*, Proc. Natl. Acad. Sci. USA 119 (2022), e2110274119, Proposition 1,
+https://doi.org/10.1073/pnas.2110274119. -/
 def simMatrix (n : ℕ) (A B : Fin n → ℝ) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks (1 + Matrix.diagonal A * Matrix.diagonal B)
     (-Matrix.diagonal A) (-Matrix.diagonal B) 1
 
-/-- The block-diagonal matrix `Λ = ⟦Λ_U, 0; 0, Λ_L⟧` of Proposition 1, built from the
-diagonals `lamU`, `lamL` of its diagonal `n × n` blocks. -/
+/-- **Scale-separated block matrix.** The block-diagonal matrix `Λ = ⟦Λ_U, 0; 0, Λ_L⟧`, built
+from the diagonals `lamU`, `lamL` of its diagonal `n × n` blocks.
+
+Source: S. Li and X.-J. Wang, *Hierarchical timescales in the neocortex: Mathematical mechanism
+and biological insights*, Proc. Natl. Acad. Sci. USA 119 (2022), e2110274119, Proposition 1,
+https://doi.org/10.1073/pnas.2110274119. -/
 def sepMatrix (n : ℕ) (lamU lamL : Fin n → ℝ) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks (Matrix.diagonal lamU) 0 0 (Matrix.diagonal lamL)

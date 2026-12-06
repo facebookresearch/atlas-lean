@@ -22,14 +22,6 @@ where $A = -D_{EI}D_{II}^{-1} + O(\epsilon^2)$, $B = D_{IE}D_{II}^{-1} + O(\epsi
 
 $$\Lambda_U = D_{EE} - D_{EI}D_{II}^{-1}D_{IE} + O(\epsilon^2) = O(\epsilon),\qquad \Lambda_L = D_{II} + D_{EI}D_{II}^{-1}D_{IE} + O(\epsilon^2) = O(1).$$
 
-## Expansion
-
-Because all four blocks are diagonal, the problem decouples into $n$ independent $2\times 2$ matrices. $A$ solves the diagonal quadratic $-(D_{EE} + AD_{IE})A + D_{EI} + AD_{II} = 0$; choosing the root
-
-$$A = \tfrac12 D_{IE}^{-1}\Big[D_{II} - D_{EE} + \sqrt{(D_{II}-D_{EE})^2 + 4D_{IE}D_{EI}}\Big]$$
-
-and expanding in $\epsilon$ gives the stated orders; this root is the $O(\epsilon)$ one because $D_{II} - D_{EE} < 0$ for small $\epsilon$ (for $D_{II} > 0$ it would be the $O(1)$ root and $\Lambda_U$, $\Lambda_L$ would swap orders). $\Lambda_U$ is a Schur complement: the slow mode is excitation with inhibition slaved to it.
-
 ## Sources
 
 - S. Li, X.-J. Wang, *Hierarchical timescales in the neocortex: Mathematical mechanism and biological insights*, Proc. Natl. Acad. Sci. USA 119 (2022), e2110274119, Eqs. 1–5 and Proposition 1. <https://doi.org/10.1073/pnas.2110274119> (PMCID: PMC8832993)
