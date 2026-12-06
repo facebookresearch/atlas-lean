@@ -18,11 +18,13 @@ $$
 
 For a singleton shell this is zero. A shell of $g_u>1$ states has positive entropy even though its energy is certain. Choosing this uniform law for an isolated equilibrium preparation is a physical postulate; the normalization and entropy calculation follow from the specified law.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The definition uses only a finite energy map, the cardinality of one nonempty fiber and real arithmetic.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Shannon entropy of a finite distribution](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/shannon-entropy.md): multiply the entropy in nats by $k_B$.
 
