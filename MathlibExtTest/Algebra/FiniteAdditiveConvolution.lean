@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.FiniteAdditiveConvolution
+import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Basic.ENNReal.Inv
 import Mathlib.Tactic.NormNum
@@ -23,6 +24,11 @@ example : finiteAdditiveConvolution 2 (X ^ 2 + C (2 : ℚ) * X + C 3) (X ^ 2 + C
   rw [finiteAdditiveConvolution_two]
   simp only [coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C]
   norm_num
+
+-- Coefficients above `X ^ n` are not used: in degree 1, `x²` acts as `0`.
+example : finiteAdditiveConvolution 1 (X ^ 2 : ℚ[X]) (X ^ 2 + C 3) = 0 := by
+  simp [finiteAdditiveConvolution, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.sum_range_succ, coeff_X_pow, coeff_C]
 
 -- The definition agrees with `Polynomial.finiteFreeAdditiveConvolution`, in any degree.
 example (p q : ℚ[X]) :
@@ -53,6 +59,10 @@ private theorem not_nodup_roots_X_sq : ¬ (X ^ 2 : ℝ[X]).roots.Nodup := by
 example : 1 / Phi (X ^ 2 - C 1) = 2 := by
   rw [one_div_Phi_eq_of_roots_eq (roots_X_sq_sub_C 1 zero_le_one)]
   norm_num
+
+-- The zero polynomial counts as having no roots, so `Φ(0) = 0`.
+example : Phi 0 = 0 := by
+  simp [Phi]
 
 -- A double root gives `Φ = ∞`.
 private theorem Phi_X_sq : Phi (X ^ 2) = ⊤ := by

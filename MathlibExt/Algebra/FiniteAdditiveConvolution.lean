@@ -58,8 +58,9 @@ $1 / \Phi$ of a monic quadratic with real roots $a, b$ is $(a - b)^2 / 2$
 * M. Abouzaid, A. J. Blumberg, M. Hairer, J. Kileel, T. G. Kolda, P. D. Nelson, D. Spielman,
   N. Srivastava, R. Ward, S. Weinberger and L. Williams, *First Proof*,
   [arXiv:2602.05192v2](https://arxiv.org/abs/2602.05192v2) (2026, unrefereed): Section 2,
-  Question 4, which defines $p \boxplus_n q$ and $\Phi_n$; and Appendix B.4, J. Garza Vargas,
-  N. Srivastava and Z. Stier, *The finite free Stam inequality*, Theorem B.1.
+  Question 4 (p. 5), which defines $p \boxplus_n q$ and $\Phi_n$; and Appendix B.4,
+  J. Garza Vargas, N. Srivastava and Z. Stier, *The finite free Stam inequality*, Theorem B.1
+  (p. 33).
 -/
 
 namespace MathlibExt.Algebra.FiniteAdditiveConvolution
@@ -77,8 +78,9 @@ $$p \boxplus_n q = \sum_{k=0}^{n} c_k X^{n-k}, \qquad
 c_k = \sum_{i + j = k} \frac{(n-i)!\,(n-j)!}{n!\,(n-k)!}\, a_i b_j.$$
 The inputs need not be monic, and their coefficients of $X^m$ for $m > n$ are not used.
 
-Source: M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026), Section 2, Question 4,
-which defines $p \boxplus_n q$ by this formula for monic polynomials $p$ and $q$ of degree $n$. -/
+Source: M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026), Section 2, Question 4
+(p. 5), which defines $p \boxplus_n q$ by this formula for monic polynomials $p$ and $q$ of
+degree $n$. -/
 @[nolint unusedArguments]
 noncomputable def finiteAdditiveConvolution [CharZero F]
     (n : ℕ) (p q : Polynomial F) : Polynomial F :=
@@ -97,11 +99,11 @@ a nonnegative real number, read as an extended nonnegative real; if some real ro
 repeated, then $\Phi(p) = \infty$. Roots that are not real play no part, and the zero
 polynomial counts as having no roots, so $\Phi(0) = 0$.
 
-Source: M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026), Section 2, Question 4,
-which defines $\Phi_n(p)$ for a monic polynomial $p(x) = \prod_{i \le n} (x - \lambda_i)$ as
-$\sum_{i \le n} \bigl(\sum_{j \ne i} 1 / (\lambda_i - \lambda_j)\bigr)^2$, and as $\infty$ when
-$p$ has a multiple root; Appendix B.4 calls $\Phi_n(p)$ the finite free Fisher information of a
-real-rooted $p$. -/
+Source: M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026), Section 2, Question 4
+(p. 5), which defines $\Phi_n(p)$ for a monic polynomial $p(x) = \prod_{i \le n} (x - \lambda_i)$
+as $\sum_{i \le n} \bigl(\sum_{j \ne i} 1 / (\lambda_i - \lambda_j)\bigr)^2$, and as $\infty$
+when $p$ has a multiple root; Appendix B.4 (p. 34) calls $\Phi_n(p)$ the finite free Fisher
+information of a real-rooted $p$. -/
 noncomputable def Phi (p : Polynomial ℝ) : ENNReal :=
   if p.roots.Nodup then
     let roots := p.roots.toFinset
@@ -115,9 +117,9 @@ each has $n$ real roots counted with multiplicity, then
 $$\frac{1}{\Phi(p)} + \frac{1}{\Phi(q)} \le \frac{1}{\Phi(p \boxplus_n q)},$$
 read in the extended nonnegative reals, where $1/0 = \infty$ and $1/\infty = 0$.
 
-Source: M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026), Section 2, Question 4,
-which asks whether this inequality holds for all monic real-rooted polynomials $p$ and $q$ of
-degree $n$. -/
+Source: M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026), Section 2, Question 4
+(p. 5), which asks whether this inequality holds for all monic real-rooted polynomials $p$ and
+$q$ of degree $n$. -/
 def FourProp (p q : Polynomial ℝ) (n : ℕ) : Prop :=
   p.degree = n → p.roots.card = n → q.degree = n → q.roots.card = n →
     p.Monic → q.Monic → 1 / Phi p + 1 / Phi q ≤ 1 / Phi (p (⊞_n) q)
@@ -128,8 +130,8 @@ real roots counted with multiplicity,
 $1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_2 q)$, read in the extended nonnegative
 reals, where $1/0 = \infty$ and $1/\infty = 0$.
 
-Source: M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026), Section 2, Question 4,
-the case $n = 2$. -/
+Source: M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026), Section 2, Question 4
+(p. 5), the case $n = 2$. -/
 def fourPropTwo : Prop :=
   ∀ (p q : Polynomial ℝ), FourProp p q 2
 
@@ -241,8 +243,8 @@ has $\Phi = \infty$ and contributes $0$.
 
 Source: J. Garza Vargas, N. Srivastava and Z. Stier, *The finite free Stam inequality*,
 Appendix B.4 of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed),
-Theorem B.1, which states the inequality for monic real-rooted $p$ and $q$ of every degree $n$;
-the proof here, for $n = 2$, is direct. -/
+Theorem B.1 (p. 33), which states the inequality for monic real-rooted $p$ and $q$ of every
+degree $n$; the proof here, for $n = 2$, is direct. -/
 public theorem fourPropTwo_holds : fourPropTwo := by
   intro p q hpd hpr hqd hqr hp hq
   exact (one_div_Phi_finiteAdditiveConvolution_two hp (natDegree_eq_of_degree_eq_some hpd) hpr hq
