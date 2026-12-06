@@ -4,7 +4,7 @@ For the nearest-neighbor two-dimensional $O(2)$ (XY) model at any $\beta > 0$, c
 
 Consider the nearest-neighbor classical $O(2)$ (XY) model on $\mathbb{Z}^2$ with zero external field and inverse temperature $\beta > 0$, where $S_x = (\cos\theta_x, \sin\theta_x) \in \mathbb{S}^1$ and $H_\Lambda(\theta) = -\sum_{\{x,y\}} \cos(\theta_x - \theta_y)$.
 
-**Theorem (McBryan–Spencer, 1977).** For every $\beta > 0$ and every $\varepsilon \in (0, 1)$, there exists a constant $C = C(\beta, \varepsilon) > 0$ such that for every finite box $\Lambda \Subset \mathbb{Z}^2$ with free or periodic boundary conditions (and hence for every infinite-volume limit thereof) and every $x, y \in \Lambda$,
+**Theorem (McBryan–Spencer, 1977).** For every $\beta > 0$ and every $\varepsilon \in (0, 1)$, there exists a constant $C = C(\beta, \varepsilon) > 0$ such that for every finite box $\Lambda \Subset \mathbb{Z}^2$ with free boundary conditions (and hence for every infinite-volume limit of such boxes) and every $x, y \in \Lambda$,
 
 $$
 0 \le \langle \cos(\theta_x - \theta_y) \rangle_{\Lambda;\beta} \le C\, (1 + \|x - y\|_2)^{-(1 - \varepsilon)/(2\pi \beta)}.

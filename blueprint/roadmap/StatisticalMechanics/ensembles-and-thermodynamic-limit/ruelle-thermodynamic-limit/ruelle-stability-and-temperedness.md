@@ -24,7 +24,7 @@ $$
 \Phi(x) \le C |x|^{-\lambda} \qquad \text{for all } x \in \mathbb{R}^d \text{ with } |x| \ge R_0.
 $$
 
-Temperedness limits long-range repulsion so separated boxes can be combined with controlled energy cost; Ruelle's *lower regularity* condition imposes a corresponding power-law lower bound on the attractive tail for constructing infinite-volume Gibbs measures.
+Temperedness limits long-range repulsion so separated boxes can be combined with controlled energy cost; Ruelle's *lower regularity* condition (Ruelle 1970, §1 (LR) and Proposition 1.3), used to construct infinite-volume Gibbs measures, asks for summable control of the attraction between unit cells and allows the negative part of $\Phi$ to be bounded by any decreasing integrable radial function; a power-law bound $\lvert \Phi(x) \rvert \le C \lvert x \rvert^{-\lambda}$ with $\lambda > d$ on the attractive tail is one sufficient example.
 
 3. **Superstability.** Partition $\mathbb{R}^d$ into unit cubes $\Delta_r = r + [0, 1)^d$ ($r \in \mathbb{Z}^d$), and let $n_r(x)$ be the number of particles of $x$ in $\Delta_r$. The potential $\Phi$ is *superstable* if there exist constants $A > 0$ and $B \ge 0$ such that for every $N \ge 1$ and $x \in (\mathbb{R}^d)^N$,
 

@@ -5,10 +5,10 @@ For a lattice Gibbs specification $\gamma$, the Dobrushin interdependence entry 
 Let $\gamma = (\gamma_\Lambda)_{\Lambda \Subset \mathbb{Z}^d}$ be a Gibbs specification on $\Omega = E^{\mathbb{Z}^d}$ (with standard Borel single-spin space $E$). For any two sites $i, j \in \mathbb{Z}^d$, the $(i, j)$ entry of the *Dobrushin interdependence matrix* $C(\gamma)$ is
 
 $$
-C_{ij}(\gamma) = \sup\big\{ d_{\mathrm{TV}}\big(\gamma_{\{i\}}(\cdot \mid \eta),\, \gamma_{\{i\}}(\cdot \mid \zeta)\big) : \eta, \zeta \in \Omega,\; \eta_k = \zeta_k \text{ for all } k \neq j \big\},
+C_{ij}(\gamma) = \sup\big\{ d_{\mathrm{TV}}\big(\gamma^{i}_{\{i\}}(\cdot \mid \eta),\, \gamma^{i}_{\{i\}}(\cdot \mid \zeta)\big) : \eta, \zeta \in \Omega,\; \eta_k = \zeta_k \text{ for all } k \neq j \big\},
 $$
 
-where $d_{\mathrm{TV}}(\mu, \nu) = \sup_A |\mu(A) - \nu(A)|$ is the total-variation distance in $[0, 1]$. Notice that $C_{ii}(\gamma) = 0$ because $\gamma_{\{i\}}(\cdot \mid \eta)$ depends only on $\eta_{\{i\}^c}$.
+where $\gamma^{i}_{\{i\}}(\cdot \mid \eta)$ is the law on $E$ of the spin at $i$ under $\gamma_{\{i\}}(\cdot \mid \eta)$ (the projection of the kernel to the coordinate $i$, as in Georgii §8.2), and $d_{\mathrm{TV}}(\mu, \nu) = \sup_A |\mu(A) - \nu(A)|$ is the total-variation distance in $[0, 1]$. Notice that $C_{ii}(\gamma) = 0$ because $\gamma_{\{i\}}(\cdot \mid \eta)$ depends only on $\eta_{\{i\}^c}$.
 
 *Dobrushin's contraction constant* is
 
@@ -22,7 +22,7 @@ $$
 C_{ij}(\gamma) \le \frac{\beta}{2} \sum_{A \ni i, j} \operatorname{osc}(\Phi_A)
 $$
 
-shows that Dobrushin's condition always holds at sufficiently high temperature ($\beta$ small).
+holds. Summing it over $j$ gives $\sum_j C_{ij}(\gamma) \le \frac{\beta}{2} \sum_{A \ni i} (\lvert A \rvert - 1) \operatorname{osc}(\Phi_A)$, so Dobrushin's condition holds at sufficiently high temperature ($\beta$ small) whenever $\sup_i \sum_{A \ni i} (\lvert A \rvert - 1) \operatorname{osc}(\Phi_A) < \infty$.
 
 ## Depends on
 

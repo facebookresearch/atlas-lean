@@ -2,7 +2,7 @@
 
 When the mean energy satisfies a large deviation principle with rate function $-s(u)$, the canonical free energy $\varphi(\beta)$ is the Legendre–Fenchel transform of $s$, and $s(u)$ is recovered from $\varphi$ if and only if $s$ equals its concave envelope at $u$.
 
-Let $(\Omega_n, \mathcal{F}_n, \nu_n)$ be probability spaces with scale $V_n \to \infty$ and measurable energy densities $h_n = H_n / V_n : \Omega_n \to \mathbb{R}$. Assume that the laws of $h_n$ under $\nu_n$ satisfy a large deviation principle at speed $V_n$ with a good rate function $I : \mathbb{R} \to [0, +\infty]$, and write $s(u) = -I(u) \in [-\infty, 0]$ for the microcanonical entropy density. Assume further the exponential moment tail condition (for a given $\beta \in \mathbb{R}$):
+Let $(\Omega_n, \mathcal{F}_n, \nu_n)$ be probability spaces with scale $V_n \to \infty$ and measurable energy densities $h_n = H_n / V_n : \Omega_n \to \mathbb{R}$. Assume that the laws of $h_n$ under $\nu_n$ satisfy a large deviation principle at speed $V_n$ with a good rate function $I : \mathbb{R} \to [0, +\infty]$, and write $s(u) = -I(u) \in [-\infty, 0]$ for the microcanonical entropy density. Assume further the exponential moment tail condition for every $\beta \in \mathbb{R}$:
 
 $$
 \lim_{M \to \infty} \limsup_{n \to \infty} \frac{1}{V_n} \log \int_{\{-\beta h_n \ge M\}} e^{-\beta V_n h_n}\, d\nu_n = -\infty.
@@ -10,7 +10,7 @@ $$
 
 **Theorem.**
 
-1. (Varadhan / Laplace–Legendre formula.) For every $\beta \in \mathbb{R}$ satisfying the tail condition above, the canonical free-energy function
+1. (Varadhan / Laplace–Legendre formula.) For every $\beta \in \mathbb{R}$, the canonical free-energy function
 
 $$
 \varphi(\beta) = -\lim_{n \to \infty} \frac{1}{V_n} \log \int_{\Omega_n} e^{-\beta V_n h_n}\, d\nu_n

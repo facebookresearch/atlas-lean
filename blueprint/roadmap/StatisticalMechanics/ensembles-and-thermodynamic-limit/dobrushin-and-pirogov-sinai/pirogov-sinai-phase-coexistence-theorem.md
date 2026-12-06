@@ -4,7 +4,7 @@ For a finite-spin lattice model in $d \ge 2$ with finitely many periodic ground 
 
 Let $d \ge 2$ and let $E$ be a finite single-spin space. Let $\Phi^{(0)}$ be a translation-invariant finite-range interaction on $\Omega = E^{\mathbb{Z}^d}$ having a finite set of periodic ground states $\mathcal{G}_0 = \{\omega^{(1)}, \dots, \omega^{(r)}\}$ ($r \ge 2$) of equal specific energy $e_0$, and suppose $\Phi^{(0)}$ satisfies the *Peierls condition* with constant $\tau > 0$: for every configuration $\omega$ agreeing with $\omega^{(q)}$ outside a finite set, its relative energy above $\omega^{(q)}$ is at least $\tau$ times the number of incorrect cubes (sites whose neighborhood fails to match any ground state $\omega^{(m)}$, whose connected components form the contours).
 
-Let $\Phi(\lambda) = \Phi^{(0)} + \sum_{a=1}^{r-1} \lambda_a \Phi^{(a)}$ be a smooth finite-range $(r - 1)$-parameter perturbation removing the ground-state degeneracy linearly (the matrix of ground-state energy densities $e_q(\lambda) - e_r(\lambda)$ has nonvanishing Jacobian at $\lambda = 0$).
+Let $\Phi(\lambda) = \Phi^{(0)} + \sum_{a=1}^{r-1} \lambda_a \Phi^{(a)}$ be a smooth finite-range $(r - 1)$-parameter perturbation, with every $\Phi^{(a)}$ periodic under a common sublattice of translations (in particular, translation-invariant perturbations), removing the ground-state degeneracy linearly (the matrix of ground-state energy densities $e_q(\lambda) - e_r(\lambda)$ has nonvanishing Jacobian at $\lambda = 0$).
 
 **Theorem (Pirogov–Sinai, 1975–1976).** There exists $\beta_0 < \infty$ and a neighborhood $U \subset \mathbb{R}^{r-1}$ of $0$ such that for every $\beta \ge \beta_0$:
 

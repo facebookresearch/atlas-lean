@@ -12,7 +12,7 @@ and define the seminorm $\||f\|| = \sum_{i \in \mathbb{Z}^d} \delta_i(f)$.
 
 **Theorem (Dobrushin, 1968).**
 
-1. (Comparison inequality.) Define the nonnegative matrix $D = \sum_{n=0}^{\infty} C^n$ (which has finite row sums bounded by $(1 - \alpha(\gamma))^{-1}$). For any two probability measures $\mu, \nu$ on $(\Omega, \mathcal{F})$ such that $\mu \in \mathcal{G}(\gamma)$, and every measurable $f$ with $\||f\|| < \infty$,
+1. (Comparison inequality.) Define the nonnegative matrix $D = \sum_{n=0}^{\infty} C^n$ (which has finite row sums bounded by $(1 - \alpha(\gamma))^{-1}$). For any two probability measures $\mu, \nu$ on $(\Omega, \mathcal{F})$ such that $\mu \in \mathcal{G}(\gamma)$, and every bounded local function $f$ (one depending on finitely many coordinates),
 
 $$
 \Big|\int f\,d\mu - \int f\,d\nu\Big| \le \sum_{i, j \in \mathbb{Z}^d} \delta_i(f)\, D_{ij}\, b_j(\nu),

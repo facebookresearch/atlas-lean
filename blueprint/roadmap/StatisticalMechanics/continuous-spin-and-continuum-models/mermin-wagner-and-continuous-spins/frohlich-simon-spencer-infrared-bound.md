@@ -24,7 +24,7 @@ $$
 \liminf_{L \to \infty} \frac{1}{|\mathbb{T}_L^d|} \sum_{x \in \mathbb{T}_L^d} \langle S_0 \cdot S_x \rangle_{\mathbb{T}_L^d; \beta} \ge 1 - \frac{N I_d}{\beta}.
 $$
 
-Therefore, for every $\beta > N I_d$, the classical $O(N)$ model on $\mathbb{Z}^d$ ($d \ge 3$) exhibits long-range order and non-unique symmetry-breaking infinite-volume Gibbs states (breaking continuous $O(N)$ rotational symmetry whenever $N \ge 2$) with strictly positive spontaneous magnetization
+Therefore, for every $\beta > N I_d$, the classical $O(N)$ model on $\mathbb{Z}^d$ ($d \ge 3$) exhibits long-range order and non-unique symmetry-breaking infinite-volume Gibbs states (breaking continuous $O(N)$ rotational symmetry whenever $N \ge 2$). Where a Lee–Yang theorem is available, which Fröhlich, Simon and Spencer name for $N = 1, 2, 3$ in the paragraph after their Theorem 3.1, the bound transfers to the field-selected spontaneous magnetization
 
 $$
 m^*(\beta) := \lim_{h \downarrow 0} \langle S_0 \cdot \hat{e} \rangle_{\beta, h\hat{e}} \ge \sqrt{1 - \frac{N I_d}{\beta}} > 0.

@@ -1,6 +1,6 @@
 # Mermin–Wagner theorem in dimensions d <= 2
 
-For a classical $O(N)$ spin model ($N \ge 2$) on $\mathbb{Z}^d$ with $d \in \{1, 2\}$ and second-moment summable couplings, every infinite-volume zero-field Gibbs state at every $\beta > 0$ is $O(N)$-invariant, ruling out continuous symmetry breaking.
+For a classical $O(N)$ spin model ($N \ge 2$) on $\mathbb{Z}^d$ with $d \in \{1, 2\}$ and second-moment summable couplings, every infinite-volume zero-field Gibbs state at every $\beta > 0$ is $SO(N)$-invariant, ruling out continuous symmetry breaking.
 
 Let $d \in \{1, 2\}$, $N \ge 2$, and $\beta > 0$. Consider the zero-field classical $O(N)$ model on $\mathbb{Z}^d$ with symmetric ferromagnetic coupling $J : \mathbb{Z}^d \to [0, \infty)$ having finite second moment:
 
