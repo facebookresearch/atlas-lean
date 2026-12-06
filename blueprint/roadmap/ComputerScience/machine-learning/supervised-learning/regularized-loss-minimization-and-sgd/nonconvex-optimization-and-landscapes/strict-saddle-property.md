@@ -32,4 +32,4 @@ None.
 ## Sources
 
 - R. Ge, F. Huang, C. Jin, and Y. Yuan, *Escaping from saddle points — online stochastic gradient for tensor decomposition*, Proceedings of the 28th Conference on Learning Theory (COLT 2015), PMLR 40, 797–842, Definition 5. <https://proceedings.mlr.press/v40/Ge15.html>
-- C. Jin, R. Ge, P. Netrapalli, S. M. Kakade, and M. I. Jordan, *How to escape saddle points efficiently*, Proceedings of the 34th International Conference on Machine Learning (ICML 2017), PMLR 70, 1724–1732, Definitions 3 and 4. <https://proceedings.mlr.press/v70/jin17a.html>
+- C. Jin, R. Ge, P. Netrapalli, S. M. Kakade, and M. I. Jordan, *How to escape saddle points efficiently*, Proceedings of the 34th International Conference on Machine Learning (ICML 2017), PMLR 70, 1724–1732, Definitions 3, 4 and 6. <https://proceedings.mlr.press/v70/jin17a.html>

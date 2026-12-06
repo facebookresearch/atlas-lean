@@ -29,9 +29,9 @@ Suppose there exists a time $t_0 \ge 0$ such that $\mathcal{L}(\theta(t_0)) < \e
 
 A complete expansion formalizes three key steps of Lyu and Li (2020):
 
-1. **Euler's homogeneous function theorem for Clarke subdifferentials.** Establish $\langle \theta, g \rangle = L \Phi(\theta; x)$ for every $g \in \partial^\circ_\theta \Phi(\theta; x)$ and deduce the radial gradient lower bound $\langle \theta, -\dot{\theta} \rangle \ge L \sum_i (-\ell'(z_i)) z_i$.
+1. **Euler's homogeneous function theorem for Clarke subdifferentials.** Establish $\langle \theta, g \rangle = L \Phi(\theta; x)$ for every $g \in \partial^\circ_\theta \Phi(\theta; x)$ and deduce, with the margins $z_i = y_i \Phi(\theta; x_i)$, the radial identity $\langle \theta, \dot{\theta} \rangle = L \sum_i (-\ell'(z_i)) z_i$ for almost every $t$.
 2. **Monotonicity of the smoothed normalized margin.** Define the smoothed margin $\tilde{\gamma} = \ell^{-1}(\mathcal{L}(\theta)) / \|\theta\|^L$ and prove $\frac{d}{dt} \log \tilde{\gamma}(\theta(t)) \ge 0$ for $t \ge t_0$ via the Cauchy–Schwarz inequality on radial versus tangential velocity.
-3. **Approximate KKT convergence.** Show that along any subsequence where the alignment between $\theta(t)$ and $-\dot{\theta}(t)$ approaches $1$, the normalized loss weights form valid dual multipliers certifying a KKT point of the minimum-norm margin problem.
+3. **Approximate KKT convergence.** Show that along any subsequence where the alignment between $\theta(t)$ and $\dot{\theta}(t)$ approaches $1$, the normalized loss weights form valid dual multipliers certifying a KKT point of the minimum-norm margin problem.
 
 ## Sources
 

@@ -2,13 +2,13 @@
 
 In the wide two-layer ReLU NTK regime on square loss, the empirical Gram matrix stays close to its initialization along gradient flow, yielding exponential convergence to zero training loss when $\lambda_{\min}(H^\infty) > 0$.
 
-Consider a two-layer ReLU network in NTK scaling with fixed i.i.d. uniform signs $a_r \in \{\pm 1\}$ and Gaussian weights $w_r(0) \sim \mathcal{N}(0, I_d)$:
+Consider a two-layer ReLU network in NTK scaling with fixed i.i.d. uniform signs $a_r \in \{\pm 1\}$ and i.i.d. Gaussian hidden weights $w_1(0), \dots, w_m(0) \sim \mathcal{N}(0, I_d)$, independent of the signs:
 
 $$
 f_\theta(x) = \frac{1}{\sqrt{m}} \sum_{r=1}^{m} a_r \sigma(\langle w_r, x \rangle), \qquad \mathcal{L}(\theta) = \frac{1}{2} \sum_{i=1}^{n} \bigl(f_\theta(x_i) - y_i\bigr)^2,
 $$
 
-trained by gradient flow on $n \ge 1$ pairs $(x_i, y_i)$ with $\|x_i\|_2 = 1$, bounded labels $|y_i| \le C$ (for a constant $C > 0$), and no two inputs parallel ($x_i \nparallel x_j$ for $i \ne j$).
+trained by gradient flow on $n \ge 1$ pairs $(x_i, y_i)$ with $\|x_i\|_2 = 1$, and bounded labels $|y_i| \le C$ (for a constant $C > 0$).
 
 Let $H^\infty \in \mathbb{R}^{n \times n}$ denote the limiting Gram matrix
 
@@ -16,7 +16,7 @@ $$
 H^\infty_{ij} = \mathbb{E}_{w \sim \mathcal{N}(0, I_d)}\Bigl[\langle x_i, x_j \rangle \, \mathbf{1}\{\langle w, x_i \rangle \ge 0,\, \langle w, x_j \rangle \ge 0\}\Bigr],
 $$
 
-with strictly positive minimum eigenvalue $\lambda_0 = \lambda_{\min}(H^\infty) > 0$.
+with strictly positive minimum eigenvalue $\lambda_0 = \lambda_{\min}(H^\infty) > 0$. This holds, for instance, when no two inputs are parallel.
 
 For every $\delta \in (0, 1)$, if the width satisfies $m = \Omega\bigl(n^6 / (\lambda_0^4 \delta^3)\bigr)$ (with implied constant depending on $C$), then with probability at least $1 - \delta$ over initialization:
 
@@ -48,7 +48,7 @@ For every $\delta \in (0, 1)$, if the width satisfies $m = \Omega\bigl(n^6 / (\l
 A complete expansion formalizes the bootstrap stability loop of Du et al. (2019):
 
 1. **Initialization concentration.** Apply Hoeffding's inequality and a union bound over $n^2$ pairs to show $\|H(0) - H^\infty\|_F \le \lambda_0 / 4$ with probability $1 - \delta/2$ when $m = \Omega(n^2 \lambda_0^{-2} \log(n/\delta))$.
-2. **Weight-perturbation sensitivity of the ReLU Gram matrix.** Show that if every hidden weight satisfies $\|w_r(t) - w_r(0)\|_2 \le R$, then the fraction of neurons whose sign $\mathbf{1}\{\langle w_r, x_i\rangle \ge 0\}$ flips is controlled by $O(R)$, giving $\|H(t) - H(0)\|_2 \le \lambda_0 / 4$ for $R = O(\lambda_0 / n)$.
+2. **Weight-perturbation sensitivity of the ReLU Gram matrix.** Show that if every hidden weight satisfies $\|w_r(t) - w_r(0)\|_2 \le R$, with $R \le c \delta \lambda_0 / n^2$ for a small absolute constant $c$, then with probability at least $1 - \delta$ the Gram perturbation is at most a constant times $n^2 R / \delta$, giving $\|H(t) - H(0)\|_2 < \lambda_0 / 4$ and $\lambda_{\min}(H(t)) > \lambda_0 / 2$.
 3. **Closed bootstrap via exponential residual decay.** Combine the empirical NTK residual decay $\frac{d}{dt} \|r(t)\|_2^2 \le -\lambda_0 \|r(t)\|_2^2$ (for $r(t) = f(\theta(t)) - y$) with the per-neuron displacement bound $\|w_r(t) - w_r(0)\|_2 < R$ (of order $\sqrt{n/m}/\lambda_0$) to prove the ball is never exited.
 
 ## Sources

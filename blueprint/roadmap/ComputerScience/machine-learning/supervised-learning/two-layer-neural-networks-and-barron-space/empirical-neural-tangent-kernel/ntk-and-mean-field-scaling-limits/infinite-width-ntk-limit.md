@@ -2,7 +2,7 @@
 
 For an $L$-hidden-layer feedforward network ($L \ge 1$) in NTK parameterization with i.i.d. standard Gaussian weights, as hidden widths tend to infinity sequentially, the empirical NTK at initialization converges in probability to a deterministic kernel.
 
-Let $L \ge 1$ be the number of hidden layers, let $n_0 = d \ge 1$ and $n_{L+1} = 1$, and let $\sigma : \mathbb{R} \to \mathbb{R}$ be a Lipschitz-continuous non-polynomial activation function with polynomially bounded derivative. Consider an $L$-hidden-layer network in **NTK parameterization**, with hidden widths $n_1, \dots, n_L \ge 1$, bias scale $\beta \ge 0$, and i.i.d. $\mathcal{N}(0, 1)$ parameters $\theta = (W^{(0)}, b^{(0)}, \dots, W^{(L)}, b^{(L)})$:
+Let $L \ge 1$ be the number of hidden layers, let $n_0 = d \ge 1$ and $n_{L+1} = 1$, and let $\sigma : \mathbb{R} \to \mathbb{R}$ be a Lipschitz-continuous activation function. Consider an $L$-hidden-layer network in **NTK parameterization**, with hidden widths $n_1, \dots, n_L \ge 1$, bias scale $\beta > 0$, and i.i.d. $\mathcal{N}(0, 1)$ parameters $\theta = (W^{(0)}, b^{(0)}, \dots, W^{(L)}, b^{(L)})$:
 
 $$
 \alpha^{(0)}(x) = x, \qquad \tilde{\alpha}^{(\ell+1)}(x) = \frac{1}{\sqrt{n_\ell}} W^{(\ell)} \alpha^{(\ell)}(x) + \beta b^{(\ell)}, \qquad \alpha^{(\ell)}(x) = \sigma\bigl(\tilde{\alpha}^{(\ell)}(x)\bigr),

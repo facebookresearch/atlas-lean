@@ -8,10 +8,10 @@ $$
 \mathcal{L}(w) = \frac{1}{2} \|F(w) - y\|_2^2.
 $$
 
-Define the empirical tangent kernel $K(w) = DF(w) DF(w)^\top \in \mathbb{R}^{n \times n}$. Let $w_0 \in \mathbb{R}^m$ and $R > 0$, and suppose that on the closed ball $B(w_0, R)$:
+Define the empirical tangent kernel $K(w) = DF(w) DF(w)^\top \in \mathbb{R}^{n \times n}$. Let $w_0 \in \mathbb{R}^m$ and $R > 0$, and suppose that:
 
-1. the loss $\mathcal{L}$ has $\beta$-Lipschitz gradient ($\beta > 0$);
-2. the tangent kernel is uniformly well-conditioned: $\lambda_{\min}(K(w)) \ge \mu > 0$ for every $w \in B(w_0, R)$ (note $\mu \le \beta$);
+1. the loss $\mathcal{L}$ has $\beta$-Lipschitz gradient on all of $\mathbb{R}^m$ ($\beta > 0$), so that $\|\nabla \mathcal{L}(w)\|_2^2 \le 2 \beta \mathcal{L}(w)$ for every $w$;
+2. the tangent kernel is uniformly well-conditioned on the closed ball $B(w_0, R)$: $\lambda_{\min}(K(w)) \ge \mu > 0$ for every $w \in B(w_0, R)$ (with the first condition this forces $\mu \le \beta$);
 3. the radius satisfies $R \ge \frac{2 \sqrt{2 \beta \mathcal{L}(w_0)}}{\mu}$.
 
 Then:
