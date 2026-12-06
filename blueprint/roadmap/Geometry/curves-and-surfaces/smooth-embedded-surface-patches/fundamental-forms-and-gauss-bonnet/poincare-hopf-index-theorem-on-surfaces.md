@@ -6,7 +6,7 @@ Let $S$ be a compact, connected, oriented smooth $2$-manifold without boundary, 
 
 $$\sum_{i=1}^m \operatorname{ind}_{p_i}(V) = \chi(S).$$
 
-In particular, $S$ admits a nowhere-vanishing smooth tangent vector field if and only if $\chi(S) = 0$ (a torus), recovering the $2$-dimensional hairy ball theorem on $S^2$ where $\chi(S^2) = 2$.
+In particular, if $S$ admits a nowhere-vanishing smooth tangent vector field, then $\chi(S) = 0$; hence $S^2$ ($\chi = 2$) admits none (the $2$-dimensional hairy ball theorem).
 
 ## Depends on
 
