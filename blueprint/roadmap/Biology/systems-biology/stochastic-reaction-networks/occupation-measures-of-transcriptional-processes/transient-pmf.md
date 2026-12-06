@@ -1,6 +1,5 @@
 # Transient PMF
 
 Transient law: the Poisson mass at count `x` with mean `meanTraj α β y₀ t`,
-via Mathlib's `ProbabilityTheory.poissonMeasure`. For `t ≥ 0` under the source
-parameters this is `exp(-y(t)) * y(t)^x / x! `; for negative means
-`Real.toNNReal` totalizes to `0`.
+via Mathlib's `ProbabilityTheory.poissonMeasure`. The source uses it for `t ≥ 0` under its
+parameters; `Real.toNNReal` clamps a negative mean to `0` (point mass at `0`).
