@@ -1,5 +1,8 @@
 # Universal Learning Curves and Littlestone Trees
 
+- [Is Littlestone Tree](is-littlestone-tree.md)
+- [Has Littlestone Tree](has-littlestone-tree.md)
+- [Littlestone Dimension](littlestone-dimension.md)
 - [Infinite Littlestone trees](infinite-littlestone-tree.md)
 - [Realizable distributions, learning curves and universal rates](universal-rate.md)
 - [Gale–Stewart games for learning](gale-stewart-games.md)
