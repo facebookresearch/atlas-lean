@@ -16,3 +16,6 @@ Continuous-time Markov models of sequence evolution: the Jukes–Cantor, Kimura 
 - [Symmetry classification of Lie Markov models](symmetry-classification-of-lie-markov-models/README.md)
 
 - [First-order matrix exponential derivative approximation](first-order-matrix-exponential-derivative-approximation/README.md)
+- [Markov embedding problem for group-based models](markov-embedding-problem-for-group-based-models/README.md)
+- [Models, alignment and identifiability](models-alignment-and-identifiability/README.md)
+- [Root identifiability under strand-symmetric models](root-identifiability-under-strand-symmetric-models/README.md)

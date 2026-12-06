@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/TripathiPseudoFrobenius.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3621b1222c51372627c12c57ea3510e883eac588d1f4f48741c239108fbb988", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "1f2eea1c7984934dc28f9b3642b7ead1a530a2aba3324b6d2507a83e654d2ad1"}
+  ]
+}

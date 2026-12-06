@@ -85,7 +85,7 @@ example (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M))) {p : M} {
     (hstay : ∀ t ∈ maximalMIntegralCurveDomain v p, 0 ≤ t → maximalMIntegralCurve v p t ∈ K) :
     ¬ BddAbove (maximalMIntegralCurveDomain v p) := fun hbdd ↦ by
   obtain ⟨t, ht, ht0, htK⟩ := exists_ge_maximalMIntegralCurve_notMem_of_bddAbove hv hK hbdd
-    (zero_mem_maximalMIntegralCurveDomain (hv p))
+    (zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt (hv p))
   exact htK (hstay t ht ht0)
 
 -- The same backward in time.
@@ -94,7 +94,7 @@ example (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M))) {p : M} {
     (hstay : ∀ t ∈ maximalMIntegralCurveDomain v p, t ≤ 0 → maximalMIntegralCurve v p t ∈ K) :
     ¬ BddBelow (maximalMIntegralCurveDomain v p) := fun hbdd ↦ by
   obtain ⟨t, ht, ht0, htK⟩ := exists_le_maximalMIntegralCurve_notMem_of_bddBelow hv hK hbdd
-    (zero_mem_maximalMIntegralCurveDomain (hv p))
+    (zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt (hv p))
   exact htK (hstay t ht ht0)
 
 -- On a compact manifold the flow is defined on all of `ℝ × M`.

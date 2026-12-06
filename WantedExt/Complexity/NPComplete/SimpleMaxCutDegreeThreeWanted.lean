@@ -20,6 +20,7 @@ Symposium on Theory of Computing (1978), 253-264, doi:10.1145/800133.804355.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -50,11 +51,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the vertex count `n`, the edge list, and the bound `K`; this is the MAXIMUM
@@ -82,12 +81,18 @@ noncomputable def simpleMaxCutDegreeThreeDec :
   | some i => decide (WellFormed i ∧ SimpleMaxCutDegreeThreeFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT on graphs of maximum degree 3 is NP-complete.** Source: Garey and Johnson
-(1979), [ND16], comment; Yannakakis (1978). -/
-public theorem_wanted simpleMaxCutDegreeThree_npComplete :
-    simpleMaxCutDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutDegreeThreeDec
+/-- **SIMPLE MAX CUT on graphs of maximum degree 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutDegreeThree_mem_NP :
+    simpleMaxCutDegreeThreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT on graphs of maximum degree 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND16], comment; Yannakakis
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree

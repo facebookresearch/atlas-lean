@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/BooneHigmanEmbedding.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0d58cacc256467de980c09c250e946795d51f523bd8b2da92f7f476d323491e7", "rationale": "Moved from WantedExt/GroupTheory/BooneHigmanEmbeddingWanted.lean when the wanted statement was proved. The declaration name and statement are unchanged. Also: Move the ATLAS-authored primitive-recursiveness proof for free-group word reduction to a shared module and use it here without changing the public embedding theorem. Also: Import the reduction proof through the existing WordProblemSolvableShared module instead of a standalone module."}
+  ]
+}

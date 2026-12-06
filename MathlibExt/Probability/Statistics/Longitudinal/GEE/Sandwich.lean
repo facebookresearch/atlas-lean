@@ -425,7 +425,8 @@ noncomputable def symmetrizedMeat (B : E →L[ℝ] E) : E →L[ℝ] E :=
   (1 / 2 : ℝ) • (B + ContinuousLinearMap.adjoint B)
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- The quadratic form of the symmetrized meat is the quadratic form of `B`. -/
+/-- On a finite-dimensional real inner product space, the quadratic form of the symmetrized
+meat is the quadratic form of `B`. -/
 theorem inner_symmetrizedMeat_apply (B : E →L[ℝ] E) (t : E) :
     ⟪symmetrizedMeat B t, t⟫ = ⟪B t, t⟫ := by
   have h : ⟪ContinuousLinearMap.adjoint B t, t⟫ = ⟪B t, t⟫ := by
@@ -486,7 +487,8 @@ theorem sandwichCovariance_symmetrizedMeat (A B : E →L[ℝ] E) :
   simp only [sandwichCovariance, symmetrizedMeat_idempotent]
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- The quadratic form of the sandwich is the meat evaluated at `A⁻ᵀ t`. -/
+/-- On a finite-dimensional real inner product space, the quadratic form of the sandwich is the
+meat evaluated at `A⁻ᵀ t`. -/
 theorem inner_sandwichCovariance_apply (A B : E →L[ℝ] E) (t : E) :
     ⟪sandwichCovariance A B t, t⟫ =
       ⟪B (ContinuousLinearMap.adjoint (Ring.inverse A) t),
@@ -496,21 +498,21 @@ theorem inner_sandwichCovariance_apply (A B : E →L[ℝ] E) (t : E) :
   rw [← ContinuousLinearMap.adjoint_inner_right, inner_symmetrizedMeat_apply]
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- The sandwich of a singular bread vanishes: `Ring.inverse 0 = 0`. -/
+/-- The sandwich of the zero bread vanishes: `Ring.inverse 0 = 0`. -/
 theorem sandwichCovariance_zero_left (B : E →L[ℝ] E) : sandwichCovariance 0 B = 0 := by
   rw [sandwichCovariance, Ring.inverse_zero, zero_mul, zero_mul]
 
-/-- **Cluster CLT for the transformed scores with sandwich covariance.**
+/-- **Cluster CLT for the transformed scores with sandwich covariance.** Let `E` be a
+finite-dimensional real inner product space.
 
-Under the cluster hypotheses of `tendstoInDistribution_sqrt_smul_sub_sandwich` at `β₀`
+Under the cluster hypotheses at `β₀`
 (measurable, independent, unbiased, square-integrable scores whose averaged projected variances
 converge to `⟪B t, t⟫`, and the projected cluster Lindeberg condition), the normalized cluster
-sums of the transformed scores `-A⁻¹ U k β₀` converge in distribution to every `W` whose
-projections `⟪W, t⟫` are centered Gaussians with variance `⟪A⁻¹ B A⁻ᵀ t, t⟫`, i.e.
+sums of the transformed scores `-A⁻¹ U k β₀` converge in distribution to every almost everywhere
+measurable `W` whose projections `⟪W, t⟫` are centered Gaussians with variance
+`⟪A⁻¹ B A⁻ᵀ t, t⟫`, i.e.
 `W ∼ N(0, sandwichCovariance A B)`. Here `A⁻¹` is `Ring.inverse A`; invertibility of `A` is not
-needed (for a singular `A` the sums vanish and `W = 0` almost surely). The projection of
-`-A⁻¹ U k β₀` on `t` is the projection of `U k β₀` on `-A⁻ᵀ t`, so this is
-`tendstoInDistribution_inv_sqrt_smul_sum_of_lindeberg` applied to the transformed scores. -/
+needed. -/
 theorem tendstoInDistribution_inv_sqrt_smul_sum_sandwich {U : ℕ → E → Ω → E} {β₀ : E}
     {A B : E →L[ℝ] E}
     (hmeas : ∀ k, Measurable (U k β₀)) (hindep : iIndepFun (fun k ↦ U k β₀) P)
@@ -550,19 +552,20 @@ theorem tendstoInDistribution_inv_sqrt_smul_sum_sandwich {U : ℕ → E → Ω �
 
 /-- **Asymptotic normality of a GEE estimator with sandwich covariance.**
 
-Let `U k β ω` be independent cluster scores. At the true parameter `β₀` assume the cluster
-scores are measurable, independent, unbiased (`E[U k β₀] = 0`), and square integrable, that the
-averaged projected variances converge to the meat quadratic form `⟪B t, t⟫` (the hypotheses
+Let `E` be a finite-dimensional real inner product space and `U k β ω` cluster scores in `E`. At
+the true parameter `β₀` assume the cluster
+scores are measurable, independent, unbiased (`∫ ω, U k β₀ ω ∂P = 0`), and square integrable, that
+the averaged projected variances converge to the meat quadratic form `⟪B t, t⟫` (the hypotheses
 identify `B` only through this quadratic form; `B` need not be self-adjoint, and
 `B` is not assumed positive definite), and that every projection satisfies the cluster
-Lindeberg condition. Let the sensitivity matrix `A` be invertible, and let `βhat n` be a root
-of the estimating equation with probability tending to one that linearizes with derivative
-`A` (as in `tendstoInDistribution_sqrt_smul_sub_of_linearization`). Then
-`√n • (βhat n - β₀)` converges in distribution to every `W` whose projections `⟪W, t⟫` are
-centered Gaussians with variance `⟪A⁻¹ B A⁻ᵀ t, t⟫`, i.e. `W ∼ N(0, sandwichCovariance A B)`,
-where the sandwich is the self-adjoint symmetrized covariance above.
-
-The CLT is applied to the cluster sums of the transformed scores `-A⁻¹ U k β₀`. -/
+Lindeberg condition. Let the sensitivity matrix `A` be invertible, and let `βhat n` be an almost
+everywhere measurable root of the estimating equation `∑_{i<n} U i (βhat n) = 0` with probability
+tending to one that linearizes with derivative `A`:
+`‖n⁻¹ • (∑ U i (βhat n) - ∑ U i β₀) - A (βhat n - β₀)‖ ≤ ε ‖βhat n - β₀‖` with probability tending
+to one, for every `ε > 0`. Then `√n • (βhat n - β₀)` converges in distribution to every almost
+everywhere measurable `W` whose projections `⟪W, t⟫` are centered Gaussians with variance
+`⟪A⁻¹ B A⁻ᵀ t, t⟫`, i.e. `W ∼ N(0, sandwichCovariance A B)`, where
+`sandwichCovariance A B = A⁻¹ ((B + B†) / 2) A⁻ᵀ`. -/
 theorem tendstoInDistribution_sqrt_smul_sub_sandwich {U : ℕ → E → Ω → E} {β₀ : E}
     {A B : E →L[ℝ] E} (hA : IsUnit A)
     (hmeas : ∀ k, Measurable (U k β₀)) (hindep : iIndepFun (fun k ↦ U k β₀) P)
@@ -679,10 +682,14 @@ theorem linearization_of_hasFDerivAt {U : ℕ → E → Ω → E} {DU : ℕ → 
   exact hω.not_ge hmv
 
 omit [MeasurableSpace E] [BorelSpace E] [IsProbabilityMeasure P] in
-/-- **Consistency of the sandwich estimator.** If the bread estimators `Ahat n` converge in
-probability to an invertible `A` and the meat estimators `Bhat n` converge in probability to
-`B`, then the sandwich `Ahat⁻¹ Bhat Ahat⁻ᵀ` converges in probability to `A⁻¹ B A⁻ᵀ`, the
-asymptotic covariance of `tendstoInDistribution_sqrt_smul_sub_sandwich`. -/
+/-- **Consistency of the sandwich estimator.**
+Let `E` be a finite-dimensional real inner product space, `P` a measure on `Ω`, and
+`Ahat n, Bhat n : Ω → (E →L[ℝ] E)` random continuous linear operators on `E`. If the bread
+estimators `Ahat n` converge in measure `P` to an invertible continuous linear operator `A` on `E`
+and the meat estimators `Bhat n` converge in measure `P` to a continuous linear operator `B` on
+`E`, then the sandwich `Ahat n⁻¹ ((Bhat n + Bhat n†) / 2) Ahat n⁻ᵀ` converges in measure `P` to
+`A⁻¹ ((B + B†) / 2) A⁻ᵀ`, where `†` is the adjoint. Here `T⁻¹` is `Ring.inverse T`, which is `0`
+when `T` is not invertible, and `T⁻ᵀ` is the adjoint of `T⁻¹`; no `Ahat n ω` need be invertible. -/
 theorem tendstoInMeasure_sandwichCovariance {Ahat Bhat : ℕ → Ω → E →L[ℝ] E}
     {A B : E →L[ℝ] E} (hA : IsUnit A)
     (hAhat : TendstoInMeasure P Ahat atTop (fun _ ↦ A))
@@ -786,13 +793,18 @@ theorem tendstoInMeasure_empirical_sandwichCovariance_of_eq {U : ℕ → E → �
       (fun _ ↦ sandwichCovariance (Abar β₀) B) :=
   hBB ▸ tendstoInMeasure_empirical_sandwichCovariance hδ hAbar hBbar hA hAunif hBunif hcons
 
-/-- **GEE asymptotic normality from differentiable cluster scores.** The combination of
-`linearization_of_hasFDerivAt` and `tendstoInDistribution_sqrt_smul_sub_sandwich`: if the cluster
+/-- **GEE asymptotic normality from differentiable cluster scores.** Let `E` be a
+finite-dimensional real inner product space. If the cluster
 scores are differentiable near `β₀`, their averaged Jacobian converges uniformly near `β₀` in
 probability to a sensitivity function `Abar` continuous at `β₀` with `Abar β₀` invertible, the
-estimator is a consistent root of the estimating equation with probability tending to one, and
-the Lindeberg and meat hypotheses hold at `β₀`, then
-`√n • (βhat n - β₀) → N(0, sandwichCovariance (Abar β₀) B)` in distribution. -/
+estimator is an almost everywhere measurable, consistent root of the estimating equation with
+probability tending to one, and
+the cluster hypotheses hold at `β₀` (measurable,
+independent, unbiased, square-integrable scores whose averaged projected variances converge to
+`⟪B t, t⟫`, and the projected cluster Lindeberg condition), then
+`√n • (βhat n - β₀) → N(0, sandwichCovariance (Abar β₀) B)` in distribution, to every almost
+everywhere measurable `W` whose projections `⟪W, t⟫` are centered Gaussians with variance
+`⟪sandwichCovariance (Abar β₀) B t, t⟫`. -/
 theorem tendstoInDistribution_sqrt_smul_sub_sandwich_of_hasFDerivAt {U : ℕ → E → Ω → E}
     {DU : ℕ → E → Ω → E →L[ℝ] E} {β₀ : E} {δ : ℝ} (hδ : 0 < δ)
     (hdiff : ∀ i ω, ∀ β ∈ Metric.ball β₀ δ, HasFDerivAt (fun b ↦ U i b ω) (DU i β ω) β)

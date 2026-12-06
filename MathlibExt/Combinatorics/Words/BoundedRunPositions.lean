@@ -42,10 +42,7 @@ public theorem letterPosition_le_of_run_le {w : ℕ → Bool} (hw : BothLettersI
       (letterPosition w false n : ℤ) ≤ (c + 1) * n - 1 ∧
       (c : ℤ) * (1 - n) + 1 ≤ relativePosition w n ∧ relativePosition w n ≤ c * n := by
   let pos (α : Bool) := Nat.nth (fun i => w i = α)
-  have inf (α : Bool) : {i | w i = α}.Infinite := by
-    cases α
-    · exact hw.2
-    · exact hw.1
+  have inf (α : Bool) : {i | w i = α}.Infinite := bothLettersInfinite_iff.mp hw α
   -- A block of length c + 1 cannot consist solely of the opposite letter.
   have window (i : ℕ) (α : Bool) : ∃ j ≤ c, w (i + j) = α := by
     by_contra! h

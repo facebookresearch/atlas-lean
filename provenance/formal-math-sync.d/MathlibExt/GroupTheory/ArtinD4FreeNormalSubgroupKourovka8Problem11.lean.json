@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ArtinD4FreeNormalSubgroupKourovka8Problem11.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "cad6e83b7cb8103af6362f3ba59cc8c601184d7cf2c70730c277b22e7580620f", "rationale": "Moves the Formal-Math-derived statement and definitions from WantedExt/GroupTheory/ArtinD4FreeNormalSubgroupKourovka8Problem11Wanted.lean and proves the refutation in ATLAS."}
+  ]
+}
