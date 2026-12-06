@@ -11,7 +11,7 @@ module
 import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsKPermFixedPointCountUnimodal
 import Mathlib.GroupTheory.Perm.Centralizer
 import Mathlib.Tactic.NormNum
-import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.Probability.CDF
 
 /-!
 # Concrete peaks of fixed-point counts
