@@ -6,4 +6,5 @@ The Kermack–McKendrick final size relation links the basic reproduction number
 - [Incidence](incidence.md)
 - [Force Of Infection](force-of-infection.md)
 - [Is Solution](is-solution.md)
+- [Final-size relation](final-size-relation.md)
 - [Final size relation with arbitrary stage durations](final-size-relation-with-arbitrary-stage-durations.md)
