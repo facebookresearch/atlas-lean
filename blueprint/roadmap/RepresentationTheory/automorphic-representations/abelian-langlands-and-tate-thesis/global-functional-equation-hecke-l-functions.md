@@ -15,7 +15,7 @@ Let $K$ be a number field, $\psi = \prod_v \psi_v$ a nontrivial continuous addit
 
     $$Z(f, \chi, s) = Z(\hat{f}, \chi^{-1}, 1 - s).$$
 
-3. Consequently, the completed Hecke $L$-function $\Lambda(s, \chi) = \prod_v L_v(s, \chi_v)$ extends meromorphically to $\mathbb{C}$; it is entire whenever $\chi|_{\mathbb{A}_K^1} \ne 1$, and when $\chi = |\cdot|_{\mathbb{A}}^{s_\chi}$ ($s_\chi \in \mathbb{C}$) it is holomorphic on $\mathbb{C} \setminus \{-s_\chi, 1 - s_\chi\}$ with simple poles at $s = -s_\chi$ and $s = 1 - s_\chi$. It satisfies the global functional equation
+3. Consequently, the completed Hecke $L$-function $\Lambda(s, \chi) = \prod_v L_v(s, \chi_v)$, whose archimedean factors $L_v$ are those of the [completed Hecke $L$-function](../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md), extends meromorphically to $\mathbb{C}$; it is entire whenever $\chi|_{\mathbb{A}_K^1} \ne 1$, and when $\chi = |\cdot|_{\mathbb{A}}^{s_\chi}$ ($s_\chi \in \mathbb{C}$) it is holomorphic on $\mathbb{C} \setminus \{-s_\chi, 1 - s_\chi\}$ with simple poles at $s = -s_\chi$ and $s = 1 - s_\chi$. It satisfies the global functional equation
 
     $$\Lambda(s, \chi) = \varepsilon(s, \chi)\,\Lambda(1 - s, \chi^{-1}), \qquad \varepsilon(s, \chi) = \prod_v \varepsilon(s, \chi_v, \psi_v),$$
 
@@ -29,6 +29,7 @@ Boundary conditions: the compactness of $K^\times \backslash \mathbb{A}_K^1$ gua
 - [Local functional equation of Tate's thesis](local-functional-equation-tate-thesis.md), for the local $L$- and $\varepsilon$-factors
 - [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/additive-duality-of-adeles.md), for additive duality of $\mathbb{A}_K$ and normalization $\mathrm{vol}(\mathbb{A}_K/K) = 1$
 - [Poisson summation formula for adeles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-poisson-summation.md), for the adelic Poisson summation formula
+- [Meromorphic continuation of Hecke L-functions](../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md), for the archimedean factors $L_\infty$ (built from $\Gamma_{\mathbb{R}}$ and $\Gamma_{\mathbb{C}}$) of the completed Hecke $L$-function
 
 ## Proof depends on
 
@@ -40,6 +41,6 @@ Boundary conditions: the compactness of $K^\times \backslash \mathbb{A}_K^1$ gua
 
 ## Sources
 
-- J. T. Tate, "Fourier analysis in number fields, and Hecke's zeta-functions", in *Algebraic Number Theory*, ed. J. W. S. Cassels and A. Fröhlich, Academic Press, 1967, §4.4, Theorem 4.4.1 and Corollary ([WorldCat](https://search.worldcat.org/title/524720)).
+- J. T. Tate, "Fourier analysis in number fields, and Hecke's zeta-functions", in *Algebraic Number Theory*, ed. J. W. S. Cassels and A. Fröhlich, Academic Press, 1967, §4.4, Theorem 4.4.1 and Corollary.
 - D. Ramakrishnan and R. J. Valenza, *Fourier Analysis on Number Fields*, Graduate Texts in Mathematics 186, Springer, 1999, §7.2, Theorem 7-11 and Corollary 7-12 ([DOI](https://doi.org/10.1007/978-1-4757-3085-2)).
 - D. Bump, *Automorphic Forms and Representations*, Cambridge University Press, 1997, §3.1 (Tate's thesis, global functional equation) ([DOI](https://doi.org/10.1017/CBO9780511609572)).

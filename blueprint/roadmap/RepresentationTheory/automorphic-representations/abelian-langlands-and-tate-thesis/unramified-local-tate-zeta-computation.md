@@ -33,6 +33,6 @@ Denominator condition: the geometric series converges absolutely precisely when 
 
 ## Sources
 
-- J. T. Tate, "Fourier analysis in number fields, and Hecke's zeta-functions", in *Algebraic Number Theory*, ed. J. W. S. Cassels and A. Fröhlich, Academic Press, 1967, §2.5, pp. 319–321 ([WorldCat](https://search.worldcat.org/title/524720)).
+- J. T. Tate, "Fourier analysis in number fields, and Hecke's zeta-functions", in *Algebraic Number Theory*, ed. J. W. S. Cassels and A. Fröhlich, Academic Press, 1967, §2.5, pp. 319–321.
 - D. Ramakrishnan and R. J. Valenza, *Fourier Analysis on Number Fields*, Graduate Texts in Mathematics 186, Springer, 1999, §7.1, pp. 255–260 ([DOI](https://doi.org/10.1007/978-1-4757-3085-2)).
 - J. Tate, "Number theoretic background", in *Automorphic Forms, Representations and L-Functions*, Proc. Sympos. Pure Math. 33, Part 2, AMS, 1979, pp. 3–26, §3.2 ([AMS](https://www.ams.org/books/pspum/033.2/)).

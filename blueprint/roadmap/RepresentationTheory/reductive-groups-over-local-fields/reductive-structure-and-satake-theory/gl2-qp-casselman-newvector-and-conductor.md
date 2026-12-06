@@ -23,6 +23,7 @@ Boundary and hypothesis check: $c(\pi) = 0$ holds if and only if $\pi$ is unrami
 - [Borel–Casselman theorem on Iwahori-fixed vectors](../representations-of-p-adic-reductive-groups/borel-casselman-theorem.md), for the criterion characterizing when $V^K \ne 0$
 - [Whittaker models and the Gelfand–Kazhdan theorems for GLₙ](../representations-of-p-adic-gl-n/whittaker-models-for-gl-n.md), for genericity and Whittaker/Kirillov models of infinite-dimensional representations of $\mathrm{GL}_2(F)$
 - [Smooth and admissible representations of p-adic groups](../representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for smooth admissible representations and fixed-vector subspaces
+- [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md), for the local $\varepsilon$-factor of $\pi$
 
 ## Proof depends on
 
