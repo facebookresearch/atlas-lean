@@ -47,11 +47,13 @@ namespace MetaMathlibExt
 open MathlibExt.NumberTheory.RamanujanExponent
 open scoped LSeries.notation
 
--- The coefficients of `∑_m c(m) m (m²)^{-s}`: `m c(m)` at `n = m²` and `0` elsewhere.
+/-- The coefficients of the Dirichlet series `∑_m c(m) m (m²)^{-s}`: `sqCoeff c n` is `m c(m)` when
+`n = m²` is a square, and `0` when `n` is not a square. -/
 noncomputable def sqCoeff (c : ℕ → ℂ) (n : ℕ) : ℂ :=
   if IsSquare n then (Nat.sqrt n : ℂ) * c (Nat.sqrt n) else 0
 
--- The coefficients of `ζ(2s - 1) = ∑_m m (m²)^{-s}`.
+/-- The coefficients of the Dirichlet series `∑_m m (m²)^{-s}`, which is `ζ(2s - 1)` for
+`Re s > 1`: `sqWeight n` is `m` when `n = m²` is a square, and `0` when `n` is not a square. -/
 noncomputable def sqWeight (n : ℕ) : ℝ :=
   if IsSquare n then (Nat.sqrt n : ℝ) else 0
 
@@ -128,16 +130,20 @@ theorem norm_coeff_le_zeta_two_mul_sub_one_sq_of_isSatakePair {α β : ℕ → �
     (fun p hp => (show ‖c' p‖ = 1 by
       rw [hc' p hp, norm_pow, (hαβ p hp).2.2, neg_zero, Real.rpow_zero, one_pow]).le) n
 
--- The Dirichlet convolution of `|μ(n)| γ(n) √n` and `χ(n) γ(n) √n`; its Dirichlet series is
--- formally `∏_p (1 + γ(p) p^{1/2-s}) / (1 - χ(p) γ(p) p^{1/2-s})`, an Euler product not proved
--- here.
+/-- The Dirichlet convolution of `n ↦ |μ(n)| γ(n) √n` and `n ↦ χ_D(n) γ(n) √n`, where
+`χ_D(n) = (D/n)` is the Kronecker symbol, for any integer `D` and any `γ : ℕ →*₀ ℂ`: the
+coefficients of the product of the Dirichlet series `∑_n |μ(n)| γ(n) √n n^{-s}` and
+`∑_n χ_D(n) γ(n) √n n^{-s}`. Formally this product is the Euler product
+`∏_p (1 + γ(p) p^{1/2-s}) / (1 - χ_D(p) γ(p) p^{1/2-s})`, which is not proved here. -/
 noncomputable def twistedFactorCoeff (D : ℤ) (γ : ℕ →*₀ ℂ) : ℕ → ℂ :=
   (fun n => ((|ArithmeticFunction.moebius n| : ℤ) : ℂ) * γ n * (Real.sqrt n : ℂ)) ⍟
     (fun n => (kroneckerSym D n : ℂ) * γ n * (Real.sqrt n : ℂ))
 
--- The coefficients `√n ν_D(n)` of `∑_n √n ν_D(n) n^{-s}`, `ν_D = |μ| ⋆ χ_D` with `χ_D = (D/·)`,
--- for any integer `D`. For a fundamental discriminant `D ≠ 1` and `K = ℚ(√D)` this series is
--- `ζ_K(s - 1/2)/ζ(2s - 1)`, an identification not proved here.
+/-- The coefficients `√n ν_D(n)` of the Dirichlet series `∑_n √n ν_D(n) n^{-s}`, where
+`ν_D = |μ| ⋆ χ_D` (`MetaMathlibExt.AbsMoebiusKronecker.nu`) and `χ_D(n) = (D/n)` is the Kronecker
+symbol, for any integer `D`. For a fundamental discriminant `D ≠ 1` and `K = ℚ(√D)` this series is
+`ζ_K(s - 1/2)/ζ(2s - 1)` (Oesterlé §1.1 and (1.3.2), stated there for imaginary `K`), an
+identification not proved here. -/
 noncomputable def dedekindZetaQuotientCoeff (D : ℤ) (n : ℕ) : ℝ :=
   Real.sqrt n * (AbsMoebiusKronecker.nu D n : ℝ)
 

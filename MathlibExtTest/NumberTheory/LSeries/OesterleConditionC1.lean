@@ -19,7 +19,7 @@ namespace MathlibExtTest.NumberTheory.LSeries.OesterleConditionC1
 
 open scoped LSeries.notation
 
-/-- With `α = β = 1`, the series `Ψ` is `ζ(2s - 1)²` itself, and the bound holds. -/
+/-- The Satake-pair corollary at `α = β = 1`, so `c = c' = 1`. -/
 example (n : ℕ) :
     ‖(MetaMathlibExt.sqCoeff ⇑(1 : ℕ →*₀ ℂ) ⍟ MetaMathlibExt.sqCoeff ⇑(1 : ℕ →*₀ ℂ)) n‖ ≤
       (MetaMathlibExt.sqWeight ⍟ MetaMathlibExt.sqWeight) n :=
@@ -36,12 +36,15 @@ example (n : ℕ) :
     (fun p hp => by simp [MonoidWithZeroHom.one_apply_of_ne_zero hp.ne_zero])
     (fun p hp => by simp [MonoidWithZeroHom.one_apply_of_ne_zero hp.ne_zero]) n
 
-/-- The bound for `G`, for a fundamental discriminant and characters bounded by `1`. -/
-example {D : ℤ} (hD : MetaMathlibExt.IsFundamentalDiscriminant D) (γ η : ℕ →*₀ ℂ)
-    (hγ : ∀ p, p.Prime → ‖γ p‖ ≤ 1) (hη : ∀ p, p.Prime → ‖η p‖ ≤ 1) (n : ℕ) :
-    ‖(MetaMathlibExt.twistedFactorCoeff D γ ⍟ MetaMathlibExt.twistedFactorCoeff D η) n‖ ≤
-      (MetaMathlibExt.dedekindZetaQuotientCoeff D ⍟ MetaMathlibExt.dedekindZetaQuotientCoeff D) n :=
-  MetaMathlibExt.norm_coeff_le_dedekindZeta_div_zeta_sq hD γ η hγ hη n
+/-- The bound for `G` with `D = -4` and `γ = η = 1`. -/
+example (n : ℕ) :
+    ‖(MetaMathlibExt.twistedFactorCoeff (-4) 1 ⍟ MetaMathlibExt.twistedFactorCoeff (-4) 1) n‖ ≤
+      (MetaMathlibExt.dedekindZetaQuotientCoeff (-4) ⍟
+        MetaMathlibExt.dedekindZetaQuotientCoeff (-4)) n :=
+  MetaMathlibExt.norm_coeff_le_dedekindZeta_div_zeta_sq
+    (Or.inr ⟨-1, by norm_num, by simp, by decide⟩) 1 1
+    (fun p hp => by simp [MonoidWithZeroHom.one_apply_of_ne_zero hp.ne_zero])
+    (fun p hp => by simp [MonoidWithZeroHom.one_apply_of_ne_zero hp.ne_zero]) n
 
 /-- `sqWeight` is `√n` on squares: its value at `4` is `2`. -/
 example : MetaMathlibExt.sqWeight 4 = 2 := by
@@ -69,5 +72,19 @@ example (D : ℤ) : MetaMathlibExt.dedekindZetaQuotientCoeff D 1 = 1 := by
 example (D : ℤ) (γ : ℕ →*₀ ℂ) : MetaMathlibExt.twistedFactorCoeff D γ 1 = 1 := by
   simp [MetaMathlibExt.twistedFactorCoeff, LSeries.convolution_def,
     MetaMathlibExt.kroneckerSym_one]
+
+/-- At a prime `p`, `twistedFactorCoeff D γ p = γ(p) √p (1 + χ_D(p))`: the first coefficient of
+the local factor `(1 + γ(p) u)/(1 - χ_D(p) γ(p) u)`. -/
+example (D : ℤ) (γ : ℕ →*₀ ℂ) {p : ℕ} (hp : p.Prime) :
+    MetaMathlibExt.twistedFactorCoeff D γ p =
+      γ p * (Real.sqrt p : ℂ) * (1 + (MetaMathlibExt.kroneckerSym D p : ℂ)) := by
+  rw [MetaMathlibExt.twistedFactorCoeff, LSeries.convolution_def]
+  beta_reduce
+  rw [Nat.sum_divisorsAntidiagonal (fun a b => ((|ArithmeticFunction.moebius a| : ℤ) : ℂ) * γ a *
+      (Real.sqrt a : ℂ) * ((MetaMathlibExt.kroneckerSym D b : ℂ) * γ b * (Real.sqrt b : ℂ))),
+    Nat.Prime.sum_divisors hp]
+  simp [ArithmeticFunction.moebius_apply_prime hp, MetaMathlibExt.kroneckerSym_one,
+    Nat.div_self hp.pos]
+  ring
 
 end MathlibExtTest.NumberTheory.LSeries.OesterleConditionC1
