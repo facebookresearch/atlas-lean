@@ -16,36 +16,71 @@ $$
 
 ## Remarks
 
-- *The assumptions.* The source states the lemma "Under Assumptions A1 and A2" (Lemma 17, p. 1681), which read:
-  "Given the parameters of HOO, that is, the real numbers $\nu_1 > 0$ and $\rho \in (0, 1)$ and the tree of coverings
-  $(\mathcal P_{h,i})$, there exists a dissimilarity function $\ell$ such that the following two assumptions are
-  satisfied. A1. There exists $\nu_2 > 0$ such that for all integers $h \ge 0$, (a) $\mathrm{diam}(\mathcal P_{h,i}) \le
-  \nu_1 \rho^h$ for all $i = 1, \dots, 2^h$; (b) for all $i = 1, \dots, 2^h$, there exists $x^\circ_{h,i} \in
-  \mathcal P_{h,i}$ such that $\mathcal B_{h,i} \stackrel{\mathrm{def}}{=} \mathcal B(x^\circ_{h,i}, \nu_2 \rho^h)
-  \subset \mathcal P_{h,i}$; (c) $\mathcal B_{h,i} \cap \mathcal B_{h,j} = \emptyset$ for all
-  $1 \le i < j \le 2^h$. A2. The mean-payoff function $f$ satisfies that for all $x, y \in \mathcal X$,
-  $f^* - f(y) \le f^* - f(x) + \max\{f^* - f(x), \ell(x, y)\}$. (4)" (Section 4.1, pp. 1665–1666). A1 is the
-  geometric shrinking of the regions and A2 the weak Lipschitz property of $f$.
+- *The source.* Bubeck, Munos, Stoltz and Szepesvári state: "Lemma 17 Under Assumptions A1 and A2, for all
+  suboptimal nodes $(h, i)$ with $\Delta_{h,i} > \nu_1 \rho^h$, we have, for all $n \ge 1$,
+  $\mathbb E[T_{h,i}(n)] \le \frac{8 \ln n}{(\Delta_{h,i} - \nu_1 \rho^h)^2} + 4$." (p. 1681).
+- *The assumptions.* Assumptions A1 and A2 read: "Given the parameters of HOO, that is, the real numbers $\nu_1 > 0$ and
+  $\rho \in (0, 1)$ and the tree of coverings $(\mathcal P_{h,i})$, there exists a dissimilarity function $\ell$ such
+  that the following two assumptions are satisfied. A1. There exists $\nu_2 > 0$ such that for all integers $h \ge 0$,
+  (a) $\mathrm{diam}(\mathcal P_{h,i}) \le \nu_1 \rho^h$ for all $i = 1, \dots, 2^h$; (b) for all $i = 1, \dots, 2^h$,
+  there exists $x^\circ_{h,i} \in \mathcal P_{h,i}$ such that
+  $\mathcal B_{h,i} \stackrel{\mathrm{def}}{=} \mathcal B(x^\circ_{h,i}, \nu_2 \rho^h) \subset \mathcal P_{h,i}$; (c)
+  $\mathcal B_{h,i} \cap \mathcal B_{h,j} = \emptyset$ for all $1 \le i < j \le 2^h$. A2. The mean-payoff function $f$
+  satisfies that for all $x, y \in \mathcal X$, $f^* - f(y) \le f^* - f(x) + \max\{f^* - f(x), \ell(x, y)\}$. (4)"
+  (Section 4.1, pp. 1665–1666). A1 is the geometric shrinking of the regions and A2 the weak Lipschitz property of $f$.
+- *The run.* The run is the source's, with random tie-breaking: Algorithm 1 draws "$Z \sim \mathrm{Ber}(0.5)$" at each
+  tie ("e.g., choose a child at random") and moves to $(h + 1, 2i - Z)$ (lines 10–11, p. 1662). It is the run of HOO
+  with random tie-breaking, with the parameters $\nu_1$ and $\rho$, any point kernels and the noisy evaluations given by
+  the Markov kernel: fair coins are drawn in advance, one for each round $t \le n$ and each node of depth less than $n$,
+  and, given the coins, the history follows the interaction of the noisy evaluations with HOO with the tie-breaking
+  rules given by the coins. $T_{h,i}(n)$ is the number of plays below $(h, i)$ among the nodes that HOO plays in the
+  first $n$ rounds with the coins and the history.
+- *Given tie-breaking rules.* The bound also holds, for all real constants $\nu_1$, $\rho$ and $\nu_2$, for the run of
+  HOO with any tie-breaking rules given in advance, one for each round; the statement follows by averaging that bound
+  over the coins. A run with given tie-breaking rules has, in general, another law than the run with random
+  tie-breaking: in round 1, it plays each child of the root surely or never.
+- *The proof and the source.* The source proves the lemma from its Lemmas 14, 15 and 16 (pp. 1678–1681). The proof
+  below fixes the coins first, so that the node played in each round is determined by the earlier rewards; with random
+  tie-breaking, the node of round 1 is not determined by the empty history. The B- and U-values that choose the node of
+  round $t$ are those at the end of round $t - 1$; the source writes them at time $t$, and this is corrected below. The
+  source's Lemma 16 bounds the probability that $U_{h,i}(t) > f^*$ and $T_{h,i}(t) > u$, with a union bound over the
+  values $u + 1, \dots, t$ of $T_{h,i}(t)$. The values at the end of round $t$ need the larger event with
+  $T_{h,i}(t) \ge u$; the proof below bounds it, a strengthening of the source's Lemma 16, with a union bound over
+  $u, \dots, t$, which has at most $t$ terms as $u \ge 1$, so the bound $t n^{-4}$ is unchanged. For $n = 1$, the
+  source's $u = \lceil 8 \ln n / (\Delta_{h,i} - \nu_1 \rho^h)^2 \rceil$ is $0$, outside its Lemma 16, which asks
+  $u \ge 1$; the bound holds there as there is at most one play, and this case is treated apart. For the concentration
+  of the rewards, the source uses optional skipping and the Hoeffding–Azuma inequality, and the proof below a direct
+  exponential bound.
+- *Conventions.* $\rho^h$ is a real power and $\log$ is the natural logarithm.
 
 ## Proof
 
+Fix the coins. Then the tie-breaking rule of each round is fixed, and, given the coins, the history follows the
+interaction of the noisy evaluations with HOO with these rules; the node played in each round is determined by the
+earlier rewards. The proof below bounds $\mathbb E[T_{h,i}(n)]$ for this run, with fixed tie-breaking rules; as the
+bound does not depend on the rules, it holds for every outcome of the coins, and averaging over the coins gives the
+statement. The proof does not use $\nu_1 > 0$, $\rho \in (0, 1)$ or $\nu_2 > 0$.
+
 If $n = 1$ the bound holds as $T_{h,i}(1) \le 1$. Let $n \ge 2$. Fix a path $(0, 1) = (0, i^*_0), (1, i^*_1), \dots$ of
 nodes with $\Delta_{s, i^*_s} = 0$, each a child of the previous one; it exists, since the region of a node is the union
-of those of its children. Let $k < h$ be the largest depth with $(k, i^*_k)$ an ancestor of $(h, i)$; then
-$(h, i)$ is not on the path.
+of those of its children. As the regions are
+[nonempty](geometrically-shrinking-regions-are-nonempty.md), $\nu_1 \rho^h \ge \ell(x, x) = 0$ for a point
+$x \in P_{h,i}$, so $\Delta_{h,i} > 0$ and $(h, i)$ is not on the path. Let $k < h$ be the largest depth with
+$(k, i^*_k)$ an ancestor of $(h, i)$.
 
 *Concentration below a node.* For a node $(g, j)$ and $u \ge 1$, let $\tau_1 < \tau_2 < \dots$ be the rounds in which
 HOO plays a descendant of $(g, j)$ ($\tau_m = \infty$ if there are fewer than $m$). Whether round $s$ is one of them is
 determined by the past, as the node played is. Let $c_s$ be the indicator that round $s$ is one of
-$\tau_1, \dots, \tau_u$ and $D_s = c_s (Y_s - f(X_s))$. Hoeffding's lemma in centred exponential form, applied to the
-probability measure $\nu_{X_s}$, the conditional law of $Y_s$ given the past and $X_s$, and the reward $y \in [0, 1]$
-(so $C = 1$ and $\int y \, d\nu_{X_s}(y) = f(X_s)$), with its real parameter equal to $-\lambda$, gives
-$\mathbb E[e^{\lambda D_s} \mid H_{s-1}, X_s] \le e^{\lambda^2 c_s/8}$ for every real $\lambda$. By induction on the
-rounds, $\mathbb E[\exp(\sum_{s \le t} (\lambda D_s - \lambda^2 c_s/8))] \le 1$; as $\sum_s c_s \le u$, Markov's
-inequality with $\lambda = 4a/u$ gives, for $a \ge 0$ and $t \le n$,
+$\tau_1, \dots, \tau_u$ and $D_s = c_s (Y_s - f(X_s))$. In the construction of the interaction, $Y_s$ is drawn from
+the probability measure $\nu_{X_s}$ given the past and $X_s$, and $c_s$ is determined by the past. Hoeffding's lemma in
+centred exponential form, applied to $\nu_{X_s}$ and the reward $y \in [0, 1]$ (so $C = 1$ and
+$\int y \, d\nu_{X_s}(y) = f(X_s)$), with its real parameter equal to $-\lambda$, gives
+$\int e^{\lambda c_s (y - f(X_s)) - \lambda^2 c_s/8} \, d\nu_{X_s}(y) \le 1$ for every real $\lambda$. Integrating
+the reward of each round first, by induction on the rounds,
+$\mathbb E[\exp(\sum_{s \le t} (\lambda D_s - \lambda^2 c_s/8))] \le 1$; as $\sum_s c_s \le u$, Markov's inequality
+with $\lambda = 4a/u$ gives, for $a \ge 0$ and $t \le n$,
 $\mathbb P\big(\tau_u \le t, \ \sum_{m \le u} (Y_{\tau_m} - f(X_{\tau_m})) \ge a\big) \le e^{-2a^2/u}$, and the same
-with $f(X_{\tau_m}) - Y_{\tau_m}$; this is the argument of the source (optional skipping and the Hoeffding–Azuma
-inequality).
+with $f(X_{\tau_m}) - Y_{\tau_m}$.
 
 1. *Optimal nodes are rarely underestimated.* For $s \ge 0$ and $1 \le t \le n$,
    $\mathbb P(U_{s, i^*_s}(t) \le f^*) \le t^{-3}$. Indeed, $f(x) \ge f^* - \nu_1\rho^s$ on $P_{s, i^*_s}$ by the bound
@@ -63,14 +98,15 @@ inequality).
    $\exp(-u'(\Delta_{h,i} - \nu_1\rho^h)^2/2) \le n^{-4}$, as $u' \ge u$, and summing over $u \le u' \le t$ gives at
    most $t n^{-4}$.
 3. *A play below $(h, i)$ needs one of these two events.* If round $t$ plays a descendant of $(h, i)$ and
-   $T_{h,i}(t - 1) \ge 1$, the path of round $t$ passes through the child $(k + 1, i')$ of $(k, i^*_k)$ above $(h, i)$
-   instead of $(k + 1, i^*_{k+1})$, and the B-values do not decrease along the path, so
-   $B_{k+1, i^*_{k+1}}(t - 1) \le B_{h,i}(t - 1) \le U_{h,i}(t - 1)$. As $B_{s, i^*_s}(t-1) \le f^*$ implies
-   $U_{s, i^*_s}(t - 1) \le f^*$ or $B_{s+1, i^*_{s+1}}(t - 1) \le f^*$, and the node $(t, i^*_t)$ is outside
-   $\mathcal T_{t-1}$ (a node of depth $t$ in $\mathcal T_{t-1}$ would come with its $t$ ancestors, by
-   [the parents lemma](hierarchical-optimistic-optimization/parents-of-the-nodes-played-by-hoo.md), while
-   $\mathcal T_{t-1}$ has at most $t$ nodes), either $U_{h,i}(t-1) > f^*$ or $U_{s, i^*_s}(t - 1) \le f^*$ for some
-   $k + 1 \le s \le t - 1$.
+   $T_{h,i}(t - 1) \ge 1$, then $(h, i) \in \mathcal T_{t-1}$, as an ancestor of a node played, by
+   [the parents lemma](hierarchical-optimistic-optimization/parents-of-the-nodes-played-by-hoo.md). The path of round
+   $t$ passes through the child $(k + 1, i')$ of $(k, i^*_k)$ above $(h, i)$ instead of $(k + 1, i^*_{k+1})$, and the
+   B-values do not decrease along the path, so $B_{k+1, i^*_{k+1}}(t - 1) \le B_{h,i}(t - 1) \le U_{h,i}(t - 1)$.
+   Suppose $U_{h,i}(t-1) \le f^*$. As $B_{s, i^*_s}(t-1) \le f^*$ implies $U_{s, i^*_s}(t - 1) \le f^*$ or
+   $B_{s+1, i^*_{s+1}}(t - 1) \le f^*$, and the B-values are $+\infty$ outside the finite set $\mathcal T_{t-1}$,
+   some $s \ge k + 1$ has $U_{s, i^*_s}(t - 1) \le f^*$. This U-value is finite, so some round $r \le t - 1$ played a
+   descendant of $(s, i^*_s)$; as the node played in round $r$ has depth at most $r$, $s \le t - 1$. So either
+   $U_{h,i}(t-1) > f^*$ or $U_{s, i^*_s}(t - 1) \le f^*$ for some $k + 1 \le s \le t - 1$.
 
 Let $u$ be the least integer with $u \ge 8\log n/(\Delta_{h,i} - \nu_1\rho^h)^2$; then $u \ge 1$ and
 $u \le 8\log n/(\Delta_{h,i} - \nu_1\rho^h)^2 + 1$. At most $u$ of the rounds playing below $(h, i)$
@@ -88,46 +124,4 @@ most the stated bound. The powers $1/2$ and $\rho^h$ are read as real powers.
 
 - S. Bubeck, R. Munos, G. Stoltz and Cs. Szepesvári, *X-armed bandits*, Journal of Machine Learning Research 12
   (2011), 1655–1695, <https://jmlr.org/papers/v12/bubeck11a.html>, Section 4.1, Assumptions A1 and A2
-  (pp. 1665–1666), and Appendix A.1, Lemmas 14–17 (pp. 1678–1681). The B- and U-values
-  used to choose the node of round $t$ are those at the end of round $t - 1$; the lemmas write them at time $t$.
-
-## Depends on
-
-- [Tree of coverings](trees-of-coverings/tree-of-coverings.md)
-- [Descendants of a node in a tree of coverings](trees-of-coverings/descendants-of-a-node.md)
-- [Dissimilarity](dissimilarity.md)
-- [Geometrically shrinking regions](geometrically-shrinking-regions.md)
-- [Geometrically shrinking regions are nonempty](geometrically-shrinking-regions-are-nonempty.md)
-- [Weakly Lipschitz function](weakly-lipschitz-function.md)
-- [Noisy evaluations](noisy-evaluations.md)
-- [Mean-payoff function](mean-payoff-function.md)
-- [Best mean payoff](best-mean-payoff.md)
-- [Interaction of a strategy with noisy evaluations](strategies-and-interaction/interaction.md)
-- [Hierarchical optimistic optimization (HOO)](hierarchical-optimistic-optimization/hoo.md)
-- [Number of plays below a node](hierarchical-optimistic-optimization/number-of-plays-below-a-node.md)
-- [HOO is a strategy](hierarchical-optimistic-optimization/hoo-is-a-strategy.md)
-- [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
-- [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-
-## Proof depends on
-
-- [Regions of small suboptimality](regions-of-small-suboptimality.md)
-- [U-value of a node](hierarchical-optimistic-optimization/u-value-of-a-node.md)
-- [Average reward below a node](hierarchical-optimistic-optimization/average-reward-below-a-node.md)
-- [B-value of a node](hierarchical-optimistic-optimization/b-value-of-a-node.md)
-- [The B-values do not decrease along the path of HOO](hierarchical-optimistic-optimization/b-values-along-the-path-of-hoo.md)
-- [The tree of HOO contains the parent of each of its nodes](hierarchical-optimistic-optimization/parents-of-the-nodes-played-by-hoo.md)
-- [The region of a descendant lies in the region of the node](trees-of-coverings/regions-of-descendants.md)
-- [Descendants of a node through its children](trees-of-coverings/descendants-through-children.md)
-- [Conditional law of a reward in the interaction](strategies-and-interaction/conditional-law-of-a-reward.md)
-- [The mean-payoff function is measurable with values in the unit interval](mean-payoff-function-is-measurable.md)
-- [Hoeffding's lemma in centred exponential form](../../../../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/pac-bayes-bounds/integral-exp-mul-sub-le.md)
-- [Markov's inequality](../../../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
-- [Additivity of the integral of integrable functions](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
-- [Monotonicity of the integral of integrable functions](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
-- [Countable subadditivity of a measure](../../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-- [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-- [Sum over the empty range](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-zero.md)
-- [Last term of a sum over a range](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-succ.md)
-- [Termwise comparison of finite sums](../../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
-- [Every nonempty set of natural numbers has a least element](../../../../../../Order/ordered-sets/well-ordering-naturals.md)
+  (pp. 1665–1666), Section 3, Algorithm 1 (p. 1662), and Appendix A.1, Lemmas 14–17 (pp. 1678–1681).

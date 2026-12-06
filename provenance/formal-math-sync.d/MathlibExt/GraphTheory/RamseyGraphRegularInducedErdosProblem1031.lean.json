@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/RamseyGraphRegularInducedErdosProblem1031.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6abe7b7df0718db318580220183eca7494eb5049ee9bcc9db48287962cea8c5a", "rationale": "Moved `ramseyGraphLargeRegularInduced` from WantedExt/GraphTheory/RamseyGraphRegularInducedErdosProblem1031Wanted.lean when `ramseyGraphLargeRegularInduced_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
