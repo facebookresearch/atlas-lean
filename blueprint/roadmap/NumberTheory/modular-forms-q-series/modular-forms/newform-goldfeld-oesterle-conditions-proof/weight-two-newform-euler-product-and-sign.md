@@ -24,6 +24,8 @@ theory also gives the values of $a_p$ for $p \mid N$ in 2 and the formula of 3. 
 $p \nmid N$ is the [self-adjointness argument](weight-two-newform-euler-product-and-sign-proof/reality-of-newform-hecke-eigenvalues.md), and the bound $|a_p| \le 2\sqrt p$ is the
 [Ramanujan–Petersson bound in weight two](weight-two-newform-euler-product-and-sign-proof/ramanujan-petersson-bound-weight-two.md).
 
+Oesterlé's §2.1 (pp. 312–313) does not state that the $a_p$ are real. His $\varepsilon$ is $-1$ times the one here: he writes $f(-1/(N\tau)) = -\varepsilon N \tau^2 f(\tau)$ and, for squarefree $N$, $\varepsilon = -\prod_{p \mid N} (-a_p)$ (p. 313).
+
 ## Depends on
 
 - [Is Gamma0 Newform](../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
