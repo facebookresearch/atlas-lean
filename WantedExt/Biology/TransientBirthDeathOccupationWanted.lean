@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SpecialFunctions.ExponentialIntegral.Ei
+public import MathlibExt.Probability.Distributions.NegativeBinomial
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -31,22 +32,13 @@ open scoped ENNReal NNReal
 
 /-- Mean molecule count at process time `t` for transcription rate `α` and efflux
 rate `β`, starting from mean `y₀`: `y(t) = (y₀ - α/β) * exp(-β*t) + α/β`.
-For `α, β > 0`, `y₀ ≥ 0` and `t ≥ 0` this is nonnegative; otherwise the
-definition is a totalized formula. -/
+The source uses it for `α, β > 0`, `y₀ ≥ 0` and `t ≥ 0`. -/
 noncomputable def meanTraj (α β y₀ t : ℝ) : ℝ :=
   (y₀ - α / β) * Real.exp (-β * t) + α / β
 
-/-- Right-hand side of the chemical master equation at count `x` for a law
-`p : ℕ → ℝ`: `α * (p(x-1) - p(x)) + β * ((x+1) * p(x+1) - x * p(x))`,
-with `p(-1) = 0` via the `x = 0` branch. -/
-noncomputable def masterRHS (α β : ℝ) (p : ℕ → ℝ) (x : ℕ) : ℝ :=
-  α * ((if x = 0 then 0 else p (x - 1)) - p x) +
-    β * ((((x + 1 : ℕ) : ℝ) * p (x + 1)) - (x : ℝ) * p x)
-
 /-- Transient law: the Poisson mass at count `x` with mean `meanTraj α β y₀ t`,
-via Mathlib's `ProbabilityTheory.poissonMeasure`. For `t ≥ 0` under the source
-parameters this is `exp(-y(t)) * y(t)^x / x! `; for negative means
-`Real.toNNReal` totalizes to `0`. -/
+via Mathlib's `ProbabilityTheory.poissonMeasure`. The source uses it for `t ≥ 0` under its
+parameters; `Real.toNNReal` clamps a negative mean to `0` (point mass at `0`). -/
 noncomputable def transientPMF (α β y₀ t : ℝ) (x : ℕ) : ℝ :=
   (ProbabilityTheory.poissonMeasure (Real.toNNReal (meanTraj α β y₀ t))).real {x}
 
@@ -66,7 +58,8 @@ noncomputable def occupationPMF (α β y₀ T : ℝ) (x : ℕ) : ℝ :=
 
 /-- General occupation measure at count `x` for a sampling law `μ` on process
 times: `P_μ(x) = ∫ P(x; t) dμ(t)`. For probability `μ` supported on `t ≥ 0`
-this is the `f`-mixture of the transient Poisson laws. -/
+this is the `μ`-mixture of the transient Poisson laws; compare
+`ProbabilityTheory.poissonMixtureReal`. -/
 noncomputable def mixturePMF (α β y₀ : ℝ) (μ : Measure ℝ) (x : ℕ) : ℝ :=
   ∫ t, transientPMF α β y₀ t x ∂μ
 
@@ -81,7 +74,7 @@ initial mean `y₀ ≥ 0` and horizon `T > 0`, let `y(t) = c * exp(-β*t) + α/�
 with `c = y₀ - α/β`, and `u = z - 1`. Then: the mean solves `y' = α - β*y`
 with `y(0) = y₀`; the Poisson curve `Poisson(y(t))` satisfies the chemical
 master equation at every count and time `t ≥ 0`, one-sidedly on `Set.Ici 0`;
-it is the unique nonnegative summable solution with initial law `Poisson(y₀)`;
+it is the unique nonnegative solution of total mass 1 with initial law `Poisson(y₀)`;
 its generating function is `G(z; t) = exp(u * y(t))` with convergence to
 `Poisson(α/β)` as `t → ∞`; the uniform time average has generating function
 `H(z) = e^{u*α/β} / (β*T) * (Ei(u*c) - Ei(u*c*e^{-β*T}))` when `u*c ≠ 0`
@@ -93,7 +86,7 @@ uniform average satisfies `HasSum` with `H(z)`; and the time-averaged counts
 converge to the stationary Poisson law as `T → ∞` (ergodic theorem).
 The hypotheses `y₀ ≥ 0` and `T > 0` supply the source's implicit
 nonnegativity of the Poisson mean and positivity of the sampling horizon;
-nonnegativity, summability and one-sided differentiability supply the
+nonnegativity, total mass 1 and one-sided differentiability supply the
 uniqueness class, and the sampling law is supported on `t ≥ 0`.
 
 Source: G. Gorin, M. Fang, T. Chari and L. Pachter, "RNA velocity unraveled",
@@ -106,13 +99,15 @@ public theorem_wanted occupation_generating_function
       ∀ t : ℝ, HasDerivAt (meanTraj α β y₀) (α - β * meanTraj α β y₀ t) t) ∧
     (∀ x : ℕ, ∀ t : ℝ, 0 ≤ t →
       HasDerivWithinAt (fun t => transientPMF α β y₀ t x)
-        (masterRHS α β (fun x => transientPMF α β y₀ t x) x) (Set.Ici 0) t) ∧
+        (ProbabilityTheory.immigrationDeathFlow α β (fun x => transientPMF α β y₀ t x) x)
+        (Set.Ici 0) t) ∧
     (∀ p : ℝ → ℕ → ℝ,
       (∀ x : ℕ, p 0 x = (ProbabilityTheory.poissonMeasure (Real.toNNReal y₀)).real {x}) →
       (∀ t : ℝ, 0 ≤ t → ∀ x : ℕ, 0 ≤ p t x) →
       (∀ t : ℝ, 0 ≤ t → HasSum (p t) 1) →
       (∀ x : ℕ, ∀ t : ℝ, 0 ≤ t →
-        HasDerivWithinAt (fun u => p u x) (masterRHS α β (p t) x) (Set.Ici 0) t) →
+        HasDerivWithinAt (fun u => p u x) (ProbabilityTheory.immigrationDeathFlow α β (p t) x)
+          (Set.Ici 0) t) →
       ∀ t : ℝ, 0 ≤ t → ∀ x : ℕ, p t x = transientPMF α β y₀ t x) ∧
     (∀ t : ℝ, 0 ≤ t →
       HasSum (fun x : ℕ => transientPMF α β y₀ t x * z ^ x)
