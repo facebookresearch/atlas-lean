@@ -1,10 +1,3 @@
-# Projective comparison and precomposition Source reception
+# General projective and derived comparisons
 
-The ten records bind verbatim provider Source to the actual receiving snapshot.
-Original source records, upstream fingerprints, authors, license headers and
-original public snapshot identities are retained as lineage records. The original
-donor histories remain on their original public branches and in local custody;
-they are not asserted to be ancestors of this receiving contribution.
-
-The receiving snapshot is a real ancestor of this contribution. Source records
-do not certify Lean elaboration, symbol compatibility, transitive axioms or Native.
+The original provider records, authors, notices and source snapshots are retained. The current actual public head's primitive source repairs preserve every mathematical statement, block formula, boundary sign and independent universe. The new real receiving ancestor records all twelve Source files. Native compilation, compiled policy and axioms remain unperformed for this repair.
