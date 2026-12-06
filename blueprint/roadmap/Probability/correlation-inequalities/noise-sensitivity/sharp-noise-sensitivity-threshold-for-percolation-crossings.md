@@ -8,7 +8,7 @@ $$
 \lim_{R \to \infty} \mathbb{E}[f_R(x) f_R(y)] - \mathbb{E}[f_R(x)]\, \mathbb{E}[f_R(y)] = 0,
 $$
 
-while if $\lim_{R \to \infty} \mathbb{E}|S_{f_R}|\, \varepsilon_R = 0$, then $\lim_{R \to \infty} \mathbb{E}[f_R(x) f_R(y)] - \mathbb{E}[f_R(x)^2] = 0$. For the triangular lattice, $\mathbb{E}|S_{f_R}| / \mathbb{E}|S_{f_r}| \asymp (R/r)^{3/4 + o(1)}$ as $R/r \to \infty$ while $r \ge 1$.
+while if $\lim_{R \to \infty} \mathbb{E}|S_{f_R}|\, \varepsilon_R = 0$, then $\lim_{R \to \infty} \mathbb{E}[f_R(x) f_R(y)] - \mathbb{E}[f_R(x)^2] = 0$.
 
 ## Depends on
 
@@ -23,4 +23,4 @@ while if $\lim_{R \to \infty} \mathbb{E}|S_{f_R}|\, \varepsilon_R = 0$, then $\l
 
 ## Sources
 
-- C. Garban, G. Pete, and O. Schramm, *The Fourier spectrum of critical percolation*, Acta Math. 205 (2010), 19–104, arXiv:0803.3750, Section 1.3, Corollary 1.2, the definition of $f_R$ before Theorem 1.1, and (1.6), [Springer](https://doi.org/10.1007/s11511-010-0051-x).
+- C. Garban, G. Pete, and O. Schramm, *The Fourier spectrum of critical percolation*, Acta Math. 205 (2010), 19–104, arXiv:0803.3750, Section 1.3, Corollary 1.2, and the definition of $f_R$ before Theorem 1.1, [Springer](https://doi.org/10.1007/s11511-010-0051-x).

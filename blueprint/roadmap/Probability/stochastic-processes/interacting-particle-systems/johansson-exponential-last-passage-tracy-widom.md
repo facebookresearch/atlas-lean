@@ -10,6 +10,14 @@ $$
 
 where $F(s) = \exp\bigl(-\int_s^\infty (x - s) q(x)^2\, dx\bigr)$ is the Tracy–Widom distribution and $q$ is the Hastings–McLeod solution of Painlevé II.
 
+## Depends on
+
+- [Airy kernel and the GUE Tracy–Widom distribution $F_2$](../../point-processes/determinantal-spectral-processes/airy-kernel-and-tracy-widom-f2-distribution.md)
+
+## Proof depends on
+
+- [Airy kernel and the GUE Tracy–Widom distribution $F_2$](../../point-processes/determinantal-spectral-processes/airy-kernel-and-tracy-widom-f2-distribution.md)
+
 ## Expansion
 
 Decompose Johansson's theorem into two integrable-probability stages:
