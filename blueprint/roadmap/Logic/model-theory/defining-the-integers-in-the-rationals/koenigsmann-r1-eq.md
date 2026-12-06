@@ -1,4 +1,4 @@
-# $R^{(1)}_{p,q}$ is a semilocal ring
+# $R^{\lbrack 1\rbrack}_{p,q}$ is a semilocal ring
 
 For $p, q \in \mathbb{Q}^\times$,
 $R^{[1]}_{p,q} = \bigcap_{\ell \in \Delta_{-2p,q} \cap \Delta_{2p,q}} \mathbb{Z}_{(\ell)}$: one of
