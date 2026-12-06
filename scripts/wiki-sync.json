@@ -167558,6 +167558,8 @@
 "WantedExt.Probability.BranchingProcess.GeneralizedLogisticCoalescentWanted.tendsto_sampleTreeProb_limitTreeProb": "138d1356e64e3ff7",
 "WantedExt.Probability.BranchingProcess.LogisticTwoTypeWanted.tendstoInDistribution_frequencyPath": "aeab908d18201ad8",
 "WantedExt.Probability.FunctionalANOVA.functionalANOVA": "11e880c0de89a074",
+"WantedExt.Probability.LowDegreeLikelihoodRatio.lowDegreeLikelihoodRatioAndAdvantage": "8d932af88b938e5a",
+"WantedExt.Probability.LowDegreeLikelihoodRatio.lowDegreeSubspace": "9dab90835b6d7f9c",
 "WantedExt.Probability.QueueingTransformMomentsWanted.queueing_transform_moment_limits": "560499beb1b9d977",
 "WantedExt.Probability.ReducedSplitting.reducedSplittingTree_isCPP": "24c39a5379e83efd",
 "WantedExt.Probability.Statistics.BalkePearlBoundsWanted.width_le_noncompliance": "fe11976fddf930c6",
