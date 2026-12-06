@@ -52,7 +52,7 @@ macro "series_decide" : tactic => `(tactic| (
     Finset.sum_range_succ, Finset.sum_range_zero, IsProper, support, Set.mem_ofPred_eq,
     toList_ofList, List.length_cons, List.length_nil, zero_add, ne_eq] <;> decide))
 
-/-- The letter monomials are those of the form `single (ofList [a]) 1`. -/
+/-- `x` is the letter monomial on `a` with coefficient 1. -/
 example : x = single (FreeMonoid.of a) 1 := rfl
 
 /-- The series with value 1 on every word. -/
@@ -70,7 +70,7 @@ example : x * y ≠ y * x := fun h => by
   revert this
   series_decide
 
-/-- `(1 · 1, w)` counts the `|w| + 1` factorizations of `w`, the empty ones included. -/
+/-- `(ones * ones, w)` counts the `|w| + 1` factorizations of `w`, the empty ones included. -/
 example : (ones * ones).coeff (ofList [a, b, a]) = 4 := by series_decide
 
 example : (ones * ones).coeff 1 = 1 := by series_decide
