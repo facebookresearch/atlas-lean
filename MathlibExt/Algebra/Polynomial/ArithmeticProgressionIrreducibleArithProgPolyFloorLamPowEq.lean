@@ -18,14 +18,6 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryRoot
 import MathlibExt.Analysis.SpecialFunctions.RpowRationalLowerBound
-import Mathlib.Algebra.Polynomial.Monic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.ZMod.Basic
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.Data.Nat.PrimeFin
-import Mathlib.Data.Set.Card
-import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryFloorUpper
-import MathlibExt.Algebra.Polynomial.ArithmeticProgressionPrimitiveRoot
 
 /-!
 # Exact floor at a power of the arithmetic-progression auxiliary root
