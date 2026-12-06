@@ -103,11 +103,11 @@ def IsZPPRefuter (f A : DecisionProblem) (q : Polynomial ℕ)
 bitstrings to lists of bitstrings is a $\mathsf{P}$-list-refuter for $f$ against $A$ when $R$ is
 computable in deterministic polynomial time, every string in the list $R(1^n)$ has length $n$,
 and for infinitely many $n$ at least one string $x$ in the list $R(1^n)$ satisfies
-$A(x) \ne f(x)$. The source introduces list-refuters in its results on $\mathsf{AC}^0$ and
-$\mathsf{MCSP}$; this is the corresponding notion for $\mathsf{P}$.
+$A(x) \ne f(x)$.
 
 Source: L. Chen, C. Jin, R. Santhanam and R. Williams, "Constructive Separations and Their
-Consequences", TheoretiCS 3 (2024), arXiv:2203.14379v5, Section 1.2, before Theorem 1.7. -/
+Consequences", TheoretiCS 3 (2024), arXiv:2203.14379v5, Section 1.2 (p. 8); not the
+constant-size list-refuters of Definition 5.1. -/
 def IsPListRefuter (f A : DecisionProblem) (R : List Bool → List (List Bool)) : Prop :=
   IsPolyTime R ∧
   (∀ n, ∀ x ∈ R (unary n), x.length = n) ∧
@@ -118,10 +118,11 @@ in which a refuter may be computable. -/
 inductive RefuterClass where
   /-- Deterministic polynomial-time refuters. -/
   | P
-  /-- Randomized polynomial-time refuters that succeed with probability at least `2/3`. -/
+  /-- Randomized polynomial-time refuters that succeed with probability at least `2/3`, for
+  infinitely many `n`. -/
   | BPP
-  /-- Randomized polynomial-time refuters that never print a wrong string and print a string
-  other than `⊥` with probability at least `2/3`. -/
+  /-- Randomized polynomial-time refuters that, for infinitely many `n`, never print a wrong
+  string and print a string other than `⊥` with probability at least `2/3`. -/
   | ZPP
 
 /-- **Existence of a refuter computable in a class.** For
