@@ -137553,6 +137553,7 @@
 "MetaMathlibExt.smoothWords_zero_capacity_count": "6172a662d95909b0",
 "MetaMathlibExt.smooth_diagonal_solution_count_asymp": "078d36de05e56b90",
 "MetaMathlibExt.smooth_eq_sq": "d077e3ea26a183a7",
+"MetaMathlibExt.smoothness_bounds_approxCorrelatedEq_cost": "33bde55b50913155",
 "MetaMathlibExt.smul_apply": "a6d59c8ba7299d37",
 "MetaMathlibExt.smul_spectrum_subset_nSpectrum": "5d916d5ff68505f6",
 "MetaMathlibExt.snortFirstPlayerWins_kingGraph": "3ec4bbcdbd8f3a78",

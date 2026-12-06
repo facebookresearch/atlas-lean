@@ -12,12 +12,14 @@ In particular mixed Nash equilibria and exact correlated equilibria cost at most
 
 Apply the approximate equilibrium condition with the constant switching function $a \mapsto s^*_i$, sum over players and use smoothness inside the expectation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Smooth game](../../no-regret-dynamics/is-smooth.md)
 - [Correlated equilibrium](../../correlated-equilibria/is-correlated-eq.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Extension theorem for coarse correlated equilibria](../../no-regret-dynamics/expected-social-cost-le.md)
 
