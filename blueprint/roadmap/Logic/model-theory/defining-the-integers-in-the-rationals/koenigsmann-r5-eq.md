@@ -1,4 +1,4 @@
-# $R^{(5)}_p$ is a semilocal ring
+# $R^{\lbrack 5\rbrack}_p$ is a semilocal ring
 
 For $p \in \mathbb{Q}^\times$,
 $R^{[5]}_p = \bigcap_{\ell \in \Delta_{-2,-p} \cap \Delta_{2,-p}} \mathbb{Z}_{(\ell)}$.
