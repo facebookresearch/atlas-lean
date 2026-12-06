@@ -63,16 +63,10 @@ def IsLaplacianFlow (end₁ end₂ : E → V) (w : E → ℝ) (x : ℝ → Eucli
 
 private theorem eq_initial_of_hasDerivWithinAt_zero {f : ℝ → ℝ}
     (hf : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt f 0 (Ici 0) t) {t : ℝ} (ht : 0 ≤ t) :
-    f t = f 0 := by
-  have hc : ContinuousOn f (Ici (0 : ℝ)) := fun u hu ↦ (hf u hu).continuousWithinAt
-  have hd (u : ℝ) (hu : u ∈ interior (Ici (0 : ℝ))) :
-      HasDerivWithinAt f 0 (interior (Ici (0 : ℝ))) u :=
-    (hf u (interior_subset hu)).mono interior_subset
-  have h₁ := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici (0 : ℝ)) hc hd
-    (fun _ _ ↦ le_rfl)
-  have h₂ := antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici (0 : ℝ)) hc hd
-    (fun _ _ ↦ le_rfl)
-  exact le_antisymm (h₂ le_rfl ht ht) (h₁ le_rfl ht ht)
+    f t = f 0 :=
+  constant_of_has_deriv_right_zero
+    (fun u hu ↦ (hf u hu.1).continuousWithinAt.mono Icc_subset_Ici_self)
+    (fun u hu ↦ (hf u hu.1).mono (Ici_subset_Ici.2 hu.1)) t ⟨ht, le_rfl⟩
 
 /-- **Conservation against the Laplacian kernel.** If `x` solves the weighted Laplacian
 flow on `[0, ∞)` and `Lz = 0`, then the Euclidean inner product of `z` and `x t` equals
@@ -90,20 +84,25 @@ theorem IsLaplacianFlow.inner_eq_initial {end₁ end₂ : E → V} {w : E → �
     (hasDerivAt_const u z).hasDerivWithinAt
   simpa [hz'] using (HasDerivWithinAt.inner ℝ hconst (hx u hu))
 
+/-- **Conservation of a coordinate pairing.** If `x` solves the weighted Laplacian flow on
+`[0, ∞)` and `c` is a coordinate vector with `L *ᵥ c = 0`, then the dot product of the
+coordinates of `x t` with `c` equals its initial value for every `t ≥ 0`. -/
+private theorem IsLaplacianFlow.dotProduct_eq_initial {end₁ end₂ : E → V} {w : E → ℝ}
+    {x : ℝ → EuclideanSpace ℝ V} (hx : IsLaplacianFlow end₁ end₂ w x)
+    (c : V → ℝ) (hc : laplacian end₁ end₂ w *ᵥ c = 0) {t : ℝ} (ht : 0 ≤ t) :
+    WithLp.ofLp (x t) ⬝ᵥ c = WithLp.ofLp (x 0) ⬝ᵥ c := by
+  have hz : toEuclideanLin (laplacian end₁ end₂ w) (WithLp.toLp 2 c) = 0 := by
+    simp [Matrix.toLpLin_toLp, hc]
+  simpa [EuclideanSpace.inner_eq_star_dotProduct] using
+    hx.inner_eq_initial (WithLp.toLp 2 c) hz ht
+
 /-- **Conservation of the vertex average.** The average of any weighted Laplacian trajectory
 at time `t ≥ 0` equals the average of the initial state. -/
 theorem IsLaplacianFlow.vertexAverage_eq_initial {end₁ end₂ : E → V} {w : E → ℝ}
     {x : ℝ → EuclideanSpace ℝ V} (hx : IsLaplacianFlow end₁ end₂ w x)
     {t : ℝ} (ht : 0 ≤ t) : vertexAverage (x t) = vertexAverage (x 0) := by
-  let one : EuclideanSpace ℝ V := WithLp.toLp 2 (1 : V → ℝ)
-  have hL : toEuclideanLin (laplacian end₁ end₂ w) one = 0 := by
-    simp [one, Matrix.toLpLin_toLp, laplacian_mulVec_one]
-  have hsum (u : ℝ) : ⟪one, x u⟫_ℝ = ∑ i, x u i := by
-    simpa [one, dotProduct] using
-      (EuclideanSpace.inner_toLp_toLp (1 : V → ℝ) (WithLp.ofLp (x u)))
-  have h := hx.inner_eq_initial one hL ht
-  simp only [hsum] at h
-  simp only [vertexAverage, h]
+  have h := hx.dotProduct_eq_initial 1 (laplacian_mulVec_one end₁ end₂ w) ht
+  simp only [vertexAverage, ← dotProduct_one, h]
 
 /-- **Connected-component average.** Average the coordinates on the component of `a` in
 the undirected graph given by the endpoint maps. -/
@@ -123,19 +122,15 @@ theorem IsLaplacianFlow.componentAverage_eq_initial {end₁ end₂ : E → V} {w
   let G := underlyingGraph end₁ end₂
   let C := Finset.univ.filter fun i ↦ G.Reachable a i
   let c : V → ℝ := fun i ↦ if G.Reachable a i then 1 else 0
-  let z : EuclideanSpace ℝ V := WithLp.toLp 2 c
   have hc : laplacian end₁ end₂ w *ᵥ c = 0 := by
     apply (laplacian_mulVec_eq_zero_iff end₁ end₂ hw hloop c).2
     intro i j hij
     have heq : G.Reachable a i ↔ G.Reachable a j :=
       ⟨fun h ↦ h.trans hij, fun h ↦ h.trans hij.symm⟩
     simp only [c, heq]
-  have hz : toEuclideanLin (laplacian end₁ end₂ w) z = 0 := by
-    simp [z, Matrix.toLpLin_toLp, hc]
-  have hp (u : ℝ) : ⟪z, x u⟫_ℝ = ∑ i ∈ C, x u i := by
-    simpa [z, c, C, dotProduct, Finset.sum_filter, mul_ite] using
-      (EuclideanSpace.inner_toLp_toLp c (WithLp.ofLp (x u)))
-  have hp' := congrArg (fun y : ℝ ↦ y / (C.card : ℝ)) (hx.inner_eq_initial z hz ht)
+  have hp (u : ℝ) : WithLp.ofLp (x u) ⬝ᵥ c = ∑ i ∈ C, x u i := by
+    simp [c, C, dotProduct, Finset.sum_filter, mul_ite]
+  have hp' := congrArg (fun y : ℝ ↦ y / (C.card : ℝ)) (hx.dotProduct_eq_initial c hc ht)
   simpa only [componentAverage, hp] using hp'
 
 /-- **Constant state at the vertex average.** Every coordinate equals the average of `x`. -/
