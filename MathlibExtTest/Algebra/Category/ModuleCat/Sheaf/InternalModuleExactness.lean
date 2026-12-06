@@ -106,4 +106,75 @@ example : ¬ (ordinary.map E.inverse).Exact := by
   change (t x).1 + (t x).1 = (1 : ℤ) at he
   omega
 
+/-- The native kernel-to-cokernel composite detects the odd section independently of the
+local-lifting criterion for exactness. -/
+example : ¬ (ordinary.map E.inverse).Exact := by
+  intro h
+  have ho : ordinary.Exact := (ordinary.exact_map_iff_of_faithful E.inverse).1 h
+  have hn := ordinary.exact_iff_kernel_ι_comp_cokernel_π_zero.1 ho
+  let k := kernel.ι ordinary.g
+  let p := ModuleObj.internalSheafifiedCokernelπ site ringSheaf ordinary.f
+  let t : (kernel ordinary.g).val.obj onePoint :=
+    (kernel.lift ordinary.g (keep true) killed).val.app onePoint oddSection
+  have hk : k.val.app onePoint t = oddSection :=
+    congrArg (fun q : pairs ⟶ pairs ↦ q.val.app onePoint oddSection)
+      (kernel.lift_ι ordinary.g (keep true) killed)
+  have hp : E.inverse.map k ≫ p = 0 := by
+    dsimp only [p, k]
+    rw [← ModuleObj.internalSheafifiedCokernelIso_π, ← Category.assoc, ← Functor.map_comp,
+      hn, Functor.map_zero, zero_comp]
+  have he := congrArg (fun q : E.inverse.obj (kernel ordinary.g) ⟶
+      ModuleObj.internalSheafifiedCokernel site ringSheaf ordinary.f ↦ q.hom.hom.app onePoint t)
+    hp
+  have hz := (congrArg (fun s : pairs.val.obj onePoint ↦ p.hom.hom.app onePoint s) hk).symm.trans he
+  obtain ⟨D, hD, hlift⟩ := (ModuleObj.internalSheafifiedCokernelπ_eq_zero_iff_exists_cover
+    site ringSheaf ordinary.f singleton oddSection).1 hz
+  let a : space := (0 : Fin 2)
+  have ha : a ∈ singleton := rfl
+  obtain ⟨W, i, hi, hW⟩ := (Opens.mem_grothendieckTopology space).mp hD a ha
+  obtain ⟨s, hs⟩ := hlift i hi
+  let x : W := ⟨a, hW⟩
+  have hv := congrArg (fun z : pairs.val.obj (op W) ↦ (z x).1) hs
+  change (s x).1 + (s x).1 = (1 : ℤ) at hv
+  omega
+
+private def split : ShortComplex (SheafOfModules.{0} coefficients) :=
+  ShortComplex.mk (keep true) (keep false) killed
+
+/-- The undoubled first projection lifts every section killed by the same second projection:
+on every arrow in the maximal sieve, the restricted section itself serves as a preimage. -/
+example : (split.map E.inverse).Exact := by
+  apply (ModuleObj.internalShortComplex_exact_iff_local_lifts site ringSheaf
+    (split.map E.inverse)).2
+  intro U s hs
+  refine ⟨⊤, site.top_mem U, ?_⟩
+  intro V i _
+  refine ⟨pairs.val.map i.op s, ?_⟩
+  funext x
+  let y : U := ⟨x.1, i.le x.2⟩
+  have hsecond : (s y).2 = 0 :=
+    congrArg (fun q : pairs.val.obj (op U) ↦ (q y).2) hs
+  exact Prod.ext rfl hsecond.symm
+
+private abbrev secondSection : pairs.val.obj onePoint := fun _ ↦ ((0 : ℤ), 1)
+
+/-- The literal section `(0,1)` is excluded from the kernel and cannot locally lift along the
+first projection, even after passing to a covering sieve of the singleton. -/
+example : split.g.val.app onePoint secondSection ≠ (0 : pairs.val.obj onePoint) ∧
+    ¬ ∃ D : Sieve singleton, D ∈ site singleton ∧
+      ∀ ⦃V : Opens space⦄ (i : V ⟶ singleton), D i →
+        ∃ t : pairs.val.obj (op V), split.f.val.app (op V) t =
+          pairs.val.map i.op secondSection := by
+  let a : space := (0 : Fin 2)
+  have ha : a ∈ singleton := rfl
+  constructor
+  · intro h
+    exact (by decide : (1 : ℤ) ≠ 0)
+      (congrArg (fun z : pairs.val.obj onePoint ↦ (z ⟨a, ha⟩).2) h)
+  · rintro ⟨D, hD, hlift⟩
+    obtain ⟨W, i, hi, hW⟩ := (Opens.mem_grothendieckTopology space).mp hD a ha
+    obtain ⟨t, ht⟩ := hlift i hi
+    exact (by decide : (0 : ℤ) ≠ 1)
+      (congrArg (fun z : pairs.val.obj (op W) ↦ (z ⟨a, hW⟩).2) ht)
+
 end InternalModuleExactnessTests
