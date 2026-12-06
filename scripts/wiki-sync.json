@@ -34683,6 +34683,7 @@
 "Cslib.Crypto.PublicKey.RSA.attackMsgs": "242cac50e203ee73",
 "Cslib.Crypto.PublicKey.RSA.attackMsgs_isUnit": "824a7f1ba597c895",
 "Cslib.Crypto.PublicKey.RSA.encrypt_attackMsgs_ne": "5aff5b66490b6f9f",
+"Cslib.Crypto.PublicKey.RSA.exists_polyTime_shamir_trick": "65da2009b4da111c",
 "Cslib.Crypto.PublicKey.RSA.exists_rsa_eavAdvantage_eq_half": "7c59a4db75aa73f6",
 "Cslib.Crypto.PublicKey.RSA.fermat_factoring_close_primes": "d88c57c3c26619aa",
 "Cslib.Crypto.PublicKey.RSA.halfBit_oracle_inverts_rsa": "0c53ae9101ea1d55",
