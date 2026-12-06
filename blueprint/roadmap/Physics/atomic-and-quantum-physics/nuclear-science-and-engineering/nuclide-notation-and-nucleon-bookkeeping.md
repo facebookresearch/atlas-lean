@@ -6,14 +6,6 @@ Write $Z$ for the positive integer proton count of a chemical element and $N$ fo
 
 For carbon-12 and carbon-13, $Z=6$ in both cases, but $N$ is respectively 6 and 7. The integer $A$ is a count, not the measured mass in atomic mass units.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. J. Ling, J. Sanny and W. Moebs, [*University Physics*, volume 3, §10.1](https://openstax.org/books/university-physics-volume-3/pages/10-1-properties-of-nuclei), OpenStax (2016), equations (10.1) and (10.2).
