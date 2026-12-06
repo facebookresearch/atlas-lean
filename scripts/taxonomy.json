@@ -22915,6 +22915,7 @@
   "WantedExt/Biology/NNLIFBlowUpWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/Biology/NestedSubclassAccuracyWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Neurons, channels and neural coding"},
   "WantedExt/Biology/NondimensionalTuringWanted": {"to": "Biology/pattern-formation", "title": "Bespoke Turing systems"},
+  "WantedExt/Biology/NonlinearSubunitTemplatingWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
   "WantedExt/Biology/OLAMeasureBoundWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Order-dependent tree dissimilarities"},
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/PassiveDonnanEquilibriumWanted": {"to": "Biology/systems-biology", "title": "Two-compartment pump–leak model"},
