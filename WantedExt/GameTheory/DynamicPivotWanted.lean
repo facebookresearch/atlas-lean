@@ -55,7 +55,10 @@ theorem measurable_nextHistory {S A : Type*} [MeasurableSpace S] [MeasurableSpac
   · simp only [Fin.snoc_castSucc]
     fun_prop
 
-/-- A transition reads the actual current state and the chosen allocation. -/
+/-- One period of play under the policy `π`: from the history and the actual current state, draw
+a report profile and an allocation from `π`, draw the next actual state from `K` at the current
+actual state and the chosen allocation, and append (actual state, report profile, allocation) to
+the history. -/
 noncomputable def nextKernel {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (K : Kernel (S × A) S) (π : AllocationPolicy S A) (t : ℕ) :
     Kernel (History S A t × S) (History S A (t + 1) × S) :=
@@ -106,7 +109,10 @@ noncomputable def initialLaw {S A : Type*} [MeasurableSpace S] [MeasurableSpace 
     Measure (S × S × A) :=
   (μ.map (fun s => ((Fin.elim0 : History S A 0), s))).bind (periodLaw K π n 0)
 
-/-- Bounds concern expectations under stochastic evolution, not pointwise bounds on all states. -/
+/-- Value flows have uniformly bounded expected absolute values: one constant `C ≥ 0` bounds
+`E|v_i|` (and `v_i` is integrable) for every agent `i`, every period `n` and every allocation
+policy, when the initial actual state is drawn from `μ`. The bound concerns expectations, not
+values at each state. -/
 def BoundedExpectedFlows {ι S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (K : Kernel (S × A) S) (v : ι → S → A → ℝ) (μ : Measure S) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ (π : AllocationPolicy S A) n i,
@@ -141,7 +147,9 @@ def privateView {ι A : Type*} {Θ : ι → Type*} (i : ι) (t : ℕ)
     (Fin t → State Θ × A) × (Fin t → Θ i) × Θ i :=
   ((fun k => ((x.1 k).2.1, (x.1 k).2.2)), (fun k => (x.1 k).1 i), x.2 i)
 
-/-- Only agent `i` deviates; other reports equal their actual current states. -/
+/-- The allocation policy when agent `i` reports by the strategy `σ` from its own information,
+every other agent reports its actual current state, and the allocation rule `α` is applied to
+the report profile. -/
 noncomputable def reportingPolicy {ι A : Type*} {Θ : ι → Type*} [DecidableEq ι]
     [∀ i, MeasurableSpace (Θ i)] [MeasurableSpace A]
     (α : State Θ → A) (hα : Measurable α) (i : ι)
