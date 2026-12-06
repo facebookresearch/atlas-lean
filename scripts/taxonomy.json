@@ -22944,6 +22944,7 @@
   "WantedExt/Biology/MotifCumulantResummingWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/MultitypePureBirthIdentifiabilityWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Multitype pure-birth tree model"},
   "WantedExt/Biology/MutantImmuneTravellingWavesWanted": {"to": "Biology/systems-biology", "title": "Travelling waves of mutant epithelial cells in inflammatory bowel disease"},
+  "WantedExt/Biology/NIMFASpectralThresholdWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/NNLIFBlowUpWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/Biology/NestedSubclassAccuracyWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Neurons, channels and neural coding"},
   "WantedExt/Biology/NondimensionalTuringWanted": {"to": "Biology/pattern-formation", "title": "Bespoke Turing systems"},
