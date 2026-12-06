@@ -21,8 +21,11 @@ of the control loops and the loops `cnt_loop`, `rst_loop` and `cp_loop`; and
 `initList_stk_self`, `update_initList_stk`, `initList_iterTM` and `haltList_iterTM`. They adapt
 `CK`, `CΓ`, `CΛ`, `Cσ`, `lift₁`, `prog`, `compTM`, `mkStk` and its update lemmas, `lab₁`,
 `stepAux_lift₁`, `emb₁`, `step_emb₁`, the copy-loop step lemmas, `copy₁`, `copy₂`,
-`haltList_stk_self`, `update_haltList_stk`, `initList_compTM` and `haltList_compTM`. The iteration
-argument, from `run_loop` on, is new.
+`haltList_stk_self`, `update_haltList_stk`, `initList_compTM` and `haltList_compTM`. Further,
+`inp`, `out`, `out_map_glue`, `start` and `fin`, the way `run_loop` and `iter_run` join each run
+of `M` to the copy loops and count its steps, and the assembly of `iterComputable` follow
+`compOutputs` and `compComputable`. The induction over the counter in `run_loop`, `lenPoly`,
+`iterTime` and `length_iterate_le` are new.
 -/
 
 module
