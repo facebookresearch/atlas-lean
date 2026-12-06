@@ -1,22 +1,31 @@
-# Mean-interaction rank-one shift and uniform-mode instability
+# Outlier eigenvalue of random community matrices with nonzero mean interaction
 
-When off-diagonal entries of a random community matrix $M_S = -d I_S + A_S$ have nonzero mean $\mu \ne 0$, the expected community matrix $\bar{M}_S = -(d + \mu) I_S + \mu \mathbf{1}\mathbf{1}^\top$ splits into a simple uniform-mode eigenvalue $-d + (S - 1)\mu$ and an $(S - 1)$-fold bulk center $-(d + \mu)$, causing mutualistic mean stability to fail at $O(1/S)$.
+When all interactions of a large random community matrix are mutualistic, or all competitive, the mean interaction is nonzero: one extreme real eigenvalue, equal to the expected row sum, separates from a circle containing the other eigenvalues, and a mutualistic matrix is stable only when that row sum is negative.
 
-**Setting.** Let $M_S = -d I_S + A_S \in \mathbb{R}^{S \times S}$ ($S \ge 2$, $d > 0$) have $A_{ii} = 0$ and strictly nonzero off-diagonal mean $\mathbb{E}[A_{ij}] = \mu \in \mathbb{R} \setminus \{0\}$ for all $i \ne j$. Write the exact decomposition
+**Setting.** Let $M$ be an $S \times S$ community matrix with diagonal entries $-d$ ($d > 0$), in which each pair of species interacts with probability $C$, and let $\overline{M_{ij}}$ be the mean of the nonzero off-diagonal entries. In a *mutualistic* matrix every interacting pair has both entries positive, and in a *competitive* matrix both negative. Write $R = (S - 1) C \overline{M_{ij}} - d$ for the expected row sum.
+
+**Theorem (Allesina and Tang).** For large $S$:
+
+1. For a mutualistic matrix, there is an extreme real eigenvalue $\lambda^P = R$, the remaining eigenvalues lie in a circle centred at $(-d - C \overline{M_{ij}}, 0)$, and the matrix is stable exactly when $R < 0$.
+2. For a competitive matrix, there is an extreme negative real eigenvalue, and the remaining eigenvalues lie in a circle centred at $(-d + C \overline{M_{ij}}, 0)$.
+
+## Expansion
+
+Derived here, and stated by no cited source: for the model with a common off-diagonal mean $\mathbb{E}[A_{ij}] = \mu \ne 0$, the expected matrix has the following spectrum, Hurwitz region and Rayleigh-quotient bound.
+
+Let $M_S = -d I_S + A_S \in \mathbb{R}^{S \times S}$ ($S \ge 2$, $d > 0$) have $A_{ii} = 0$ and strictly nonzero off-diagonal mean $\mathbb{E}[A_{ij}] = \mu \in \mathbb{R} \setminus \{0\}$ for all $i \ne j$. Write the exact decomposition
 
 $$M_S = -(d + \mu) I_S + \mu\, \mathbf{1}\mathbf{1}^\top + \tilde{A}_S,$$
 
 where $\mathbf{1} = (1, \dots, 1)^\top \in \mathbb{R}^S$ and $\tilde{A}_S = A_S - \mathbb{E}[A_S]$ has zero mean on every entry.
 
-**Theorem (Mean-matrix spectrum and Rayleigh-quotient bound).** For every $S \ge 2$, $d > 0$, and $\mu \ne 0$:
-
 1. **Exact spectrum of the expected community matrix:** The matrix $\bar{M}_S = \mathbb{E}[M_S]$, namely
 
-$$\bar{M}_S = -(d + \mu) I_S + \mu\, \mathbf{1}\mathbf{1}^\top,$$
+    $$\bar{M}_S = -(d + \mu) I_S + \mu\, \mathbf{1}\mathbf{1}^\top,$$
 
-has exactly two distinct eigenvalues:
-   - the simple **uniform-mode eigenvalue** $\lambda_{\mathrm{row}} = -d + (S - 1)\mu$ with eigenspace $\operatorname{span}(\mathbf{1})$;
-   - the $(S - 1)$-fold **bulk center** $\lambda_{\mathrm{bulk}} = -(d + \mu)$ on the orthogonal complement $\mathbf{1}^\perp$.
+    has exactly two distinct eigenvalues:
+    - the simple **uniform-mode eigenvalue** $\lambda_{\mathrm{row}} = -d + (S - 1)\mu$ with eigenspace $\operatorname{span}(\mathbf{1})$;
+    - the $(S - 1)$-fold **bulk center** $\lambda_{\mathrm{bulk}} = -(d + \mu)$ on the orthogonal complement $\mathbf{1}^\perp$.
 
 2. **Hurwitz region of the mean matrix:** $\bar{M}_S$ is Hurwitz if and only if $-d < \mu < d / (S - 1)$. In particular, positive mean interaction (mutualism, $\mu > 0$) violates stability of $\bar{M}_S$ once $(S - 1)\mu \ge d$ (scaling as $O(1/S)$), whereas negative mean interaction (competition, $\mu < 0$) pushes $\lambda_{\mathrm{row}}$ left while shifting the bulk center right to $-d + |\mu|$.
 
@@ -32,4 +41,4 @@ has exactly two distinct eigenvalues:
 
 ## Sources
 
-- S. Allesina and S. Tang, "Stability criteria for complex ecosystems", *Nature* 483 (2012), 205–208, Sec. "Mutualism and competition" and Supplementary Information §3. <https://doi.org/10.1038/nature10832>
+- S. Allesina and S. Tang, "Stability criteria for complex ecosystems", *Nature* 483 (2012), 205–208, main text, after the discussion of Table 1 (mutualistic and competitive matrices). <https://doi.org/10.1038/nature10832>

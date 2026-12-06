@@ -1,6 +1,6 @@
 # Average Lyapunov function permanence criterion
 
-A dissipative $n$-species Lotka–Volterra system is permanent whenever there exists a positive weight vector $p \in \mathbb{R}_{>0}^n$ such that the weighted invasion rate $\sum_i p_i (r_i + (Ax)_i)$ is strictly positive at every boundary equilibrium (and more generally against every invariant probability measure on the extinction boundary).
+A dissipative $n$-species Lotka–Volterra system is permanent whenever there exists a positive weight vector $p \in \mathbb{R}_{>0}^n$ whose weighted invasion rate $\sum_i p_i (r_i + (Ax)_i)$ has positive average against every ergodic invariant probability measure on the extinction boundary; when every boundary $\omega$-limit set consists of boundary equilibria, it suffices that this rate is strictly positive at every boundary equilibrium.
 
 **Setting.** Let $\dot{x}_i = x_i(r_i + (A x)_i)$ be a generalized $n$-species Lotka–Volterra system on $\mathbb{R}_{\ge 0}^n$ that is **dissipative** (all solutions exist globally and eventually enter a fixed compact absorbing ball $\{x \in \mathbb{R}_{\ge 0}^n : \|x\| \le M\}$). For positive exponents $p = (p_1, \dots, p_n) \in \mathbb{R}_{>0}^n$, define the **average Lyapunov function** $P(x) = \prod_{i=1}^n x_i^{p_i}$ on $\mathbb{R}_{\ge 0}^n$, whose logarithmic orbital derivative on $\mathbb{R}_{>0}^n$ is
 
