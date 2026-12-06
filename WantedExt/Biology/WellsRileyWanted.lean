@@ -57,7 +57,7 @@ as `0`. -/
 noncomputable def inhaledDose (I q p t Q : ℝ) : ℝ := I * q * p * t / Q
 
 /-- **Wells–Riley infection probability.** The value `1 - exp(-Iqpt/Q)` for the inhaled dose
-`Iqpt/Q`; for `I ≥ 0` and `q, p, t, Q > 0` it lies in `[0, 1)`. -/
+`Iqpt/Q`. It has its probabilistic meaning for `I ≥ 0` and `q, p, t, Q > 0`. -/
 noncomputable def infectionProb (I q p t Q : ℝ) : ℝ :=
   1 - Real.exp (-inhaledDose I q p t Q)
 

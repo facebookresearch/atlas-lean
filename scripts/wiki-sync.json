@@ -166557,7 +166557,7 @@
 "WantedExt.Biology.TumourBurdenRadiationWanted.rate": "8ae16c50a98ead85",
 "WantedExt.Biology.TumourBurdenRadiationWanted.tStar": "7199cc06d4cde188",
 "WantedExt.Biology.TumourBurdenRadiationWanted.tumour_burden_exponential_kill": "8ee674df0f592000",
-"WantedExt.Biology.WellsRileyWanted.infectionProb": "d82f9adcd236e134",
+"WantedExt.Biology.WellsRileyWanted.infectionProb": "a242694f7302e69c",
 "WantedExt.Biology.WellsRileyWanted.inhaledDose": "6239b70fc7da19ed",
 "WantedExt.Biology.WellsRileyWanted.inhaledDose_nonneg": "21600022908a3beb",
 "WantedExt.Biology.WellsRileyWanted.requiredVentilation": "bb9a14d37c4f655e",
