@@ -2,6 +2,8 @@
 
 Length-minimal solutions of word equations, their exponent of periodicity and the bounds on both.
 
+- [Is Nonerasing Solution](is-nonerasing-solution.md)
+- [Is Length Minimal Solution](is-length-minimal-solution.md)
 - [Length-minimal solution of a word equation](length-minimal-solution.md)
 - [Exponent of periodicity](exponent-of-periodicity.md)
 - [p-stable normal form of a word](p-stable-normal-form.md)
