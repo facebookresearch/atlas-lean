@@ -13787,7 +13787,7 @@
   "Domains/Biology/Neuroscience/TwoPhotonCorrelations": {"to": "Biology/mathematical-neuroscience", "title": "Latent Gaussian signal and noise correlations"},
   "Domains/Biology/Phylogenetics/BalancedMinimumEvolution": {"to": "Biology/phylogenetics/distance-methods", "title": "Pauplin's formula and balanced minimum evolution"},
   "Domains/Biology/Phylogenetics/CodonOmega": {"to": "Biology/phylogenetics/substitution-models", "title": "Codon substitution models and dN/dS"},
-  "Domains/Biology/Phylogenetics/FordAlphaModel": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Cherries and pitchforks under the Ford model"},
+  "Domains/Biology/Phylogenetics/FordAlphaModel": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Ford's alpha model"},
   "Domains/Biology/Phylogenetics/GTRIdentifiability": {"to": "Biology/phylogenetics/gtr-identifiability-and-estimation", "title": "Identifiability of the GTR model"},
   "Domains/Biology/Phylogenetics/GTRInference": {"to": "Biology/phylogenetics/gtr-identifiability-and-estimation", "title": "Consistency of minimum-distance GTR estimators"},
   "Domains/Biology/Phylogenetics/GTRLogDetRecovery": {"to": "Biology/phylogenetics/gtr-identifiability-and-estimation", "title": "Log-det estimation of the GTR rate matrix"},
