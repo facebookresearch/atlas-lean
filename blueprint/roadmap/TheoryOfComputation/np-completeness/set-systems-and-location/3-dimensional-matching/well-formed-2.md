@@ -1,3 +1,3 @@
-# Well-formed instances of PLANAR 3-DIMENSIONAL MATCHING
+# Well-formed instances of 3-DIMENSIONAL MATCHING for pairwise consistent triples
 
-Well-formedness of an instance of PLANAR 3-DIMENSIONAL MATCHING: a well-formed 3DM instance with distinct triples whose incidence graph is planar.
+An instance of 3-DIMENSIONAL MATCHING for pairwise consistent triples is well formed when it is a well-formed 3-DIMENSIONAL MATCHING instance whose triples are pairwise consistent.

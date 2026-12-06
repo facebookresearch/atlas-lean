@@ -1,7 +1,7 @@
 # Moduli of principally polarized abelian varieties and their compactifications
 
 This node is still to be broken down. It covers the moduli of polarized
-[abelian schemes](../abelian-scheme.md) with level structure and, in the principally polarized case,
+[abelian schemes](../abelian-schemes/abelian-scheme.md) with level structure and, in the principally polarized case,
 the toroidal and minimal compactifications of the moduli spaces that Faltings and Chai construct from
 the degenerations of polarized abelian varieties into semi-abelian schemes.
 
@@ -49,7 +49,7 @@ unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieti
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md)
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md)
 - [Polarization](../polarization.md)
 
 ## Proof depends on

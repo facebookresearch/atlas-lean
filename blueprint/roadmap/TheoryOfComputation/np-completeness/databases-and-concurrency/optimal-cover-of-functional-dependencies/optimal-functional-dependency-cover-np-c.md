@@ -7,6 +7,11 @@ Whether every problem in NP has a polynomial-time many-one reduction to this dec
 ## Depends on
 
 - [OPTIMAL COVER OF FUNCTIONAL DEPENDENCIES as a decision problem](optimal-functional-dependency-cover-dec.md)
+- [NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
+
+## Proof depends on
+
+- [MINIMUM CARDINALITY KEY is NP-complete](../minimum-cardinality-key/minimum-cardinality-key-np-complete.md)
 
 ## Sources
 

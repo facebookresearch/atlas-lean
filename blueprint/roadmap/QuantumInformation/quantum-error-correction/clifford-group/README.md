@@ -14,13 +14,53 @@ a universal set.
 - [Clifford hierarchy](clifford-hierarchy.md)
 - [The $T$ gate is in the third level of the Clifford hierarchy](t-gate-is-in-the-third-level-of-the-clifford-hierarchy.md)
 - [Clifford gates are not universal](clifford-gates-are-not-universal.md)
+- [One- and two-qubit Clifford gates are products of $H$, $S$ and CNOT](one-and-two-qubit-clifford-gates-from-h-s-and-cnot.md)
+- [A symmetric binary matrix plus a diagonal is a Gram matrix](symmetric-binary-matrix-plus-a-diagonal-is-a-gram-matrix.md)
+- [Canonical form of Clifford circuits](canonical-form-of-clifford-circuits.md)
+- [Tableau simulation of Clifford circuits](tableau-simulation-of-clifford-circuits.md)
+- [Characterizations of stabilizer states](characterizations-of-stabilizer-states.md)
+- [The Pauli twirl of a channel is a Pauli channel](pauli-twirl-of-a-channel-is-a-pauli-channel.md)
 
 ## Related topics
 
-- [Pauli group, Clifford group and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/pauli-group-clifford-group-and-stabilizer-states.md): the definition of the Clifford group and of stabilizer states.
+- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md): the definition of the Clifford group.
 - [Gottesman–Knill theorem](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/gottesmanknill-theorem.md): classical simulation of Clifford circuits.
 
 ## Sources
 
 - D. Gottesman, *Stabilizer codes and quantum error correction*, PhD thesis, California Institute of Technology (1997), arXiv:quant-ph/9705052, Sections 5.3–5.8.
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Sections 3.5 and 4.5.
+
+- [Controlled NOT with control `c` and target `t`](cnot-at.md)
+
+- [CNOT is unitary](cnot-at-mem-unitary-group.md)
+
+- [Hadamard gate on qubit `j`](hadamard-at.md)
+
+- [`H` is unitary](hadamard-at-mem-unitary-group.md)
+
+- [Phase gate on qubit `j`](phase-at.md)
+
+- [`S` is unitary](phase-at-mem-unitary-group.md)
+
+- [Conjugation by `CNOT_{c,t}` in binary coordinates](conj-cnot.md)
+
+- [Conjugation by `H_j` in binary coordinates](conj-hadamard.md)
+
+- [Conjugation by `S_j` in binary coordinates](conj-phase.md)
+
+- [Conjugation rule for CNOT](to-matrix-conj-cnot.md)
+
+- [Conjugation rule for `H`](to-matrix-conj-hadamard.md)
+
+- [Conjugation rule for `S`](to-matrix-conj-phase.md)
+
+- [Updating a tableau](map.md)
+
+- [Gates act on stabilizer states through their tableaux](state-space-map.md)
+
+- [Tableau update for CNOT](state-space-map-conj-cnot.md)
+
+- [Tableau update for `H`](state-space-map-conj-hadamard.md)
+
+- [Tableau update for `S`](state-space-map-conj-phase.md)

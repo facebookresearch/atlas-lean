@@ -4,7 +4,7 @@ PERFECTLY ORDERABLE GRAPH RECOGNITION is NP-complete: the decision problem over 
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [PERFECTLY ORDERABLE GRAPH RECOGNITION belongs to NP](../part-03/perfectly-orderable-graph-mem-np.md), and [SAT reduces to PERFECTLY ORDERABLE GRAPH RECOGNITION](../part-03/sat-dec-poly-many-one-red-perfectly-orde.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [PERFECTLY ORDERABLE GRAPH RECOGNITION belongs to NP](../part-04/perfectly-orderable-graph-mem-np.md), and [SAT reduces to PERFECTLY ORDERABLE GRAPH RECOGNITION](../part-04/sat-dec-poly-many-one-red-perfectly-orde.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,7 +13,7 @@ The proof has two independent parts: [PERFECTLY ORDERABLE GRAPH RECOGNITION belo
 
 ## Proof depends on
 
-- [PERFECTLY ORDERABLE GRAPH RECOGNITION belongs to NP](../part-03/perfectly-orderable-graph-mem-np.md)
-- [SAT reduces to PERFECTLY ORDERABLE GRAPH RECOGNITION](../part-03/sat-dec-poly-many-one-red-perfectly-orde.md)
+- [PERFECTLY ORDERABLE GRAPH RECOGNITION belongs to NP](../part-04/perfectly-orderable-graph-mem-np.md)
+- [SAT reduces to PERFECTLY ORDERABLE GRAPH RECOGNITION](../part-04/sat-dec-poly-many-one-red-perfectly-orde.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

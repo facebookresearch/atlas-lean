@@ -19,13 +19,9 @@ even when every variable occurs exactly three times.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import WantedExt.Complexity.NPComplete.PlanarThreeSatWanted
-public import WantedExt.Complexity.NPComplete.PositiveOneInThreeSatWanted
+public import CSLibExt.Complexity.NPComplete.PlanarPositiveOneInThreeSatDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -62,21 +58,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- Well-formedness of an instance: it is well-formed for POSITIVE ONE-IN-THREE 3SAT (three
-literals per clause, variables `< n`, no negated literal), and the variable-clause graph is
-planar. -/
-def WellFormed (i : OneInThreeSatInstance) : Prop :=
-  PositiveOneInThreeSat.WellFormed i ∧ (PlanarThreeSat.IncidenceGraph i).IsPlanar
-
-open Classical in
-/-- PLANAR POSITIVE ONE-IN-THREE 3SAT as a decision problem over bitstrings. -/
-noncomputable def planarPositiveOneInThreeSatDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := OneInThreeSatInstance) x with
-  | some i => decide (WellFormed i ∧ OneInThreeSatFeasible i)
-  | none => false
 
 /-- **PLANAR POSITIVE ONE-IN-THREE 3SAT belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

@@ -2,6 +2,11 @@
 
 - [CLIQUE in ray intersection graphs belongs to NP](ray-intersection-clique-mem-np.md)
 - [SAT reduces to CLIQUE in ray intersection graphs](sat-dec-poly-many-one-red-ray-intersecti.md)
+- [CLIQUE of linear size belongs to NP for every fixed fraction `r = p / q`, `0 < r < 1`](clique-fixed-fraction-mem-np.md)
+- [SAT reduces to CLIQUE of linear size for every fixed fraction `r = p / q`, `0 < r < 1`](sat-dec-poly-many-one-red-clique-fixed-f.md)
+- [COVERING BY CLIQUES belongs to NP](covering-by-cliques-mem-np.md)
+- [SAT reduces to COVERING BY CLIQUES](sat-dec-poly-many-one-red-covering-by-cl.md)
+- [CLIQUE on Hamiltonian graphs belongs to NP to SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4](part-09/README.md)
 
 ## [Vertex pairs in encoding order to The vertex pairs are listed without repetition](part-01/README.md)
 
@@ -141,7 +146,7 @@
 - [Test for the moved bit true](part-06/is-v.md)
 - [Pair-bit transform of each mode](part-06/fb.md)
 
-## [Label after the move phase of the CLIQUE/VERTEX-COVER reduction machine to SAT ≤ CLIQUE is polynomial-time](part-07/README.md)
+## [Label after the move phase of the CLIQUE/VERTEX-COVER reduction machine to Instances of planar max-degree-3 VERTEX COVER](part-07/README.md)
 
 - [Label after the move phase of the CLIQUE/VERTEX-COVER reduction machine](part-07/next.md)
 - [Counter of the first output number of the CLIQUE/VERTEX-COVER reduction machine](part-07/ctr.md)
@@ -163,6 +168,9 @@
 - [INDEPENDENT-SET ≤ VERTEX-COVER is polynomial-time](part-07/is-poly-time-is-to-vc.md)
 - [The CLIQUE emitter](part-07/emit-clique.md)
 - [SAT ≤ CLIQUE is polynomial-time](part-07/is-poly-time-reduce-clique.md)
+- [Feasible instances of CLIQUE on Hamiltonian graphs](part-07/clique-hamiltonian-feasible.md)
+- [Instances of CONNECTED VERTEX COVER on planar graphs of maximum degree 4](part-07/connected-vertex-cover-planar-max-degree-4.md)
+- [Instances of planar max-degree-3 VERTEX COVER](part-07/vertex-cover-planar-max-degree-three-ins.md)
 
 ## [CLIQUE is NP-hard to VERTEX-COVER (exact size $k$) is NP-complete](part-08/README.md)
 
@@ -187,6 +195,8 @@
 - [Well-formed instances of VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3](part-08/well-formed-3.md)
 - [Feasible instances of VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3](part-08/vertex-cover-planar-max-degree-three-fea.md)
 - [VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 as a decision problem](part-08/vertex-cover-planar-max-degree-three-dec.md)
+- [VERTEX COVER on planar graphs of maximum degree 3 belongs to NP](part-08/vertex-cover-planar-max-degree-three-mem.md)
+- [VERTEX COVER reduces to VERTEX COVER on planar graphs of maximum degree 3](part-08/vertex-cover-dec-poly-many-one-red-verte.md)
 - [VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 is NP-complete](part-08/vertex-cover-planar-max-degree-three-np.md)
 
 ## Related topics

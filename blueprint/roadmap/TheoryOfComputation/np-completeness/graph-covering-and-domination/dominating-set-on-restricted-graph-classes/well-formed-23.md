@@ -1,3 +1,3 @@
-# Well-formed instances of DOMINATING SET IN PENNY GRAPHS
+# Well-formed instances of DOMINATING SET IN UNIT DISK GRAPHS
 
-Well-formedness of an instance of DOMINATING SET IN PENNY GRAPHS: a well-formed DOMINATING SET IN UNIT DISK GRAPHS instance whose points are pairwise at distance at least `1`.
+An instance of DOMINATING SET IN UNIT DISK GRAPHS is well formed when all denominators are positive, the points are distinct (as points of the plane), and `1 ≤ K ≤ |P|`.

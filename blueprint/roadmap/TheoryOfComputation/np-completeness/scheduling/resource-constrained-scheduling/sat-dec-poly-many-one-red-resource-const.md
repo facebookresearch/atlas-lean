@@ -1,7 +1,7 @@
-# SAT reduces to RESOURCE CONSTRAINED SCHEDULING with `r = 1`, `m = 2` and a forest partial order
+# SAT reduces to RESOURCE CONSTRAINED SCHEDULING with two processors, chains and a unit resource
 
-**SAT reduces to RESOURCE CONSTRAINED SCHEDULING with `r = 1`, `m = 2` and a forest partial
-order.** The reduction is polynomial-time and preserves the decision on every bit string.
+**SAT reduces to RESOURCE CONSTRAINED SCHEDULING with two processors, chains and a unit
+resource.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS10], comment; Garey and
-Johnson (1975).
+For the underlying NP-hardness result: Błażewicz, Lenstra and Rinnooy Kan (1983), Theorem 7; Garey
+and Johnson (1979), [SS10].

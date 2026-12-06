@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Languages/RightQuotient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb3f6aed753078fec9f4c606bbe6a6696e3a5c09df1e7500ff2345b9c9a74555", "rationale": "Extract the existing generic definition and membership lemma from CSLibExt/Computability/Languages/ContextFree/RightQuotient.lean without changing them, and add the specialization to prefixes. This lets language-level clients use the quotient without importing the context-free closure proof."}
+  ]
+}
