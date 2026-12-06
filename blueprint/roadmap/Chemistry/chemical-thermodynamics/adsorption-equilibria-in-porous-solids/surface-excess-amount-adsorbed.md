@@ -29,14 +29,6 @@ to gas being packed less efficiently in the pores than in the free volume.
 
 Graduate level. Excess versus total (absolute) uptake is the bookkeeping behind high-pressure H2 and CH4 capacities reported for metal–organic frameworks.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The decomposition is a definition; whether the excess has a maximum depends on how $n^a$ and $c^gV^a$ grow with
