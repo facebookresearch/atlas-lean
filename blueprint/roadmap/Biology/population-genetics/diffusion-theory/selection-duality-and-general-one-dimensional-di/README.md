@@ -15,7 +15,12 @@
 - [Neutral stationary weights sum to one](has-sum-asg-stationary-zero.md)
 - [Loss probability in Kimura's fixation formula](one-sub-kimura-fixation.md)
 - [Loss probability from the stationary ancestral selection graph](has-sum-asg-stationary-mul-one-sub-pow.md)
-- [Construction of the ancestral selection graph](ancestral-selection-graph-construction.md)
+- [Graphical representation of the two-type Moran model with selection and mutation](two-type-moran-model-graphical-representation.md)
+- [Ancestral selection graph of a sample](ancestral-selection-graph-of-a-sample.md)
+- [Time to the ultimate ancestor of the ancestral selection graph](time-to-the-ultimate-ancestor-of-the-asg.md)
+- [Typed ancestral selection graph and the true genealogy of a sample](typed-asg-and-the-true-genealogy-of-a-sample.md)
+- [Killed ancestral selection graph](killed-ancestral-selection-graph.md)
+- [Duality of the Wright–Fisher diffusion with the killed ancestral selection graph](killed-asg-duality-with-the-wright-fisher-diff.md)
 
 ## General one-dimensional diffusions
 

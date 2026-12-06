@@ -5,6 +5,7 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Behavior driven mosquito control](behavior-driven-mosquito-control/README.md)
 - [Behavior-structured COVID-19 model](behavior-structured-covid-19-model/README.md)
 - [Behavioral-feedback epidemic models](behavioral-feedback-epidemic-models/README.md)
+- [Control reproduction number under protective behavior and alternative hosts](control-reproduction-number-under-protective-beh/README.md)
 - [Behavioral responses and awareness](behavioral-responses-and-awareness/README.md)
 - [Behavioral response with distributed memory](behavioral-response-with-distributed-memory/README.md)
 - [Compliance as a social contagion](compliance-as-a-social-contagion/README.md)
@@ -25,3 +26,5 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
 - [Number needed to vaccinate](number-needed-to-vaccinate/README.md)
+- [SIR epidemic control under an ICU constraint](sir-epidemic-control-under-an-icu-constraint/README.md)
+- [Vaccination priority in multi-group epidemics](vaccination-priority-in-multi-group-epidemics/README.md)

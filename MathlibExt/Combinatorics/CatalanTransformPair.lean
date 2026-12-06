@@ -84,48 +84,37 @@ private lemma alt_vandermonde (j N m : ℕ) :
   rw [hadd] at hvand
   rw [hvand, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
 
-private lemma S1_eval (n j : ℕ) (hn : 0 < n) (hj : j ≤ n) :
-    (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (k - j) *
-      (Nat.choose (2 * n) (n - k) : ℚ) * (Nat.choose k j : ℚ))
-    = ((Nat.choose (2 * n - j - 1) (n - j) : ℕ) : ℚ) := by
-  have hsub1 : n + 1 - j = n - j + 1 := by omega
-  have hstep : (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (k - j) *
-      (Nat.choose (2 * n) (n - k) : ℚ) * (Nat.choose k j : ℚ))
-      = ∑ r ∈ Finset.range (n - j + 1), (-1 : ℚ) ^ r *
-        (Nat.choose (j + r) j : ℚ) * (Nat.choose (2 * n) (n - j - r) : ℚ) := by
-    have hvan : ∀ k ∈ Finset.range (n + 1), k ∉ Finset.Ico j (n + 1) →
-        (-1 : ℚ) ^ (k - j) * (Nat.choose (2 * n) (n - k) : ℚ) *
-          (Nat.choose k j : ℚ) = 0 := by
-      intro k hk hnk
-      simp only [Finset.mem_range] at hk
-      simp only [Finset.mem_Ico] at hnk
-      have hkj : k < j := by omega
-      have h0 : Nat.choose k j = 0 := Nat.choose_eq_zero_of_lt hkj
-      simp [h0]
-    have hsub : Finset.Ico j (n + 1) ⊆ Finset.range (n + 1) := by
-      intro x hx
-      simp only [Finset.mem_Ico, Finset.mem_range] at hx ⊢
-      omega
-    have hrestr : (∑ k ∈ Finset.Ico j (n + 1), (-1 : ℚ) ^ (k - j) *
-        (Nat.choose (2 * n) (n - k) : ℚ) * (Nat.choose k j : ℚ))
-        = ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (k - j) *
-          (Nat.choose (2 * n) (n - k) : ℚ) * (Nat.choose k j : ℚ) :=
-      Finset.sum_subset hsub hvan
-    rw [← hrestr]
-    have hre := Finset.sum_Ico_eq_sum_range (fun k => (-1 : ℚ) ^ (k - j) *
-      (Nat.choose (2 * n) (n - k) : ℚ) * (Nat.choose k j : ℚ)) j (n + 1)
-    rw [hsub1] at hre
-    rw [hre]
+/-- For `j < 2 * n` and any `m`, the alternating sum
+`∑ k ∈ range (j + m + 1), (-1) ^ (k - j) * C(2n, j + m - k) * C(k, j)` equals `C(2n - j - 1, m)`.
+The terms with `k < j` vanish; after the shift `k = j + r` this is `alt_vandermonde`. -/
+private lemma alt_sum_choose_two_mul (n j m : ℕ) (hj : j < 2 * n) :
+    (∑ k ∈ Finset.range (j + m + 1), (-1 : ℚ) ^ (k - j) *
+      (Nat.choose (2 * n) (j + m - k) : ℚ) * (Nat.choose k j : ℚ))
+    = ((Nat.choose (2 * n - j - 1) m : ℕ) : ℚ) := by
+  have hvan : ∀ k ∈ Finset.range (j + m + 1), k ∉ Finset.Ico j (j + m + 1) →
+      (-1 : ℚ) ^ (k - j) * (Nat.choose (2 * n) (j + m - k) : ℚ) *
+        (Nat.choose k j : ℚ) = 0 := by
+    intro k hk hnk
+    simp only [Finset.mem_range] at hk
+    simp only [Finset.mem_Ico] at hnk
+    have hkj : k < j := by omega
+    have h0 : Nat.choose k j = 0 := Nat.choose_eq_zero_of_lt hkj
+    simp [h0]
+  have hsub : Finset.Ico j (j + m + 1) ⊆ Finset.range (j + m + 1) := by
+    intro x hx
+    simp only [Finset.mem_Ico, Finset.mem_range] at hx ⊢
+    omega
+  have hlen : j + m + 1 - j = m + 1 := by omega
+  rw [← Finset.sum_subset hsub hvan, Finset.sum_Ico_eq_sum_range, hlen]
+  have hstep : (∑ r ∈ Finset.range (m + 1), (-1 : ℚ) ^ (j + r - j) *
+      (Nat.choose (2 * n) (j + m - (j + r)) : ℚ) * (Nat.choose (j + r) j : ℚ))
+      = ∑ r ∈ Finset.range (m + 1), (-1 : ℚ) ^ r *
+        (Nat.choose (j + r) j : ℚ) * (Nat.choose (2 * n) (m - r) : ℚ) := by
     apply Finset.sum_congr rfl
     intro r hr
-    simp only [Finset.mem_range] at hr
-    have hr1 : j + r - j = r := by omega
-    have hr2 : n - (j + r) = n - j - r := by omega
-    rw [hr1, hr2]
+    rw [Nat.add_sub_cancel_left, Nat.add_sub_add_left]
     ring
-  rw [hstep]
-  have hv := alt_vandermonde j (2 * n) (n - j)
-  rw [hv]
+  rw [hstep, alt_vandermonde j (2 * n) m]
   have hcast : ((2 * n : ℕ) : ℚ) - (j : ℚ) - 1 = (((2 * n - j - 1 : ℕ)) : ℚ) := by
     have h1 : j ≤ 2 * n := by omega
     have h2 : 1 ≤ 2 * n - j := by omega
@@ -133,6 +122,13 @@ private lemma S1_eval (n j : ℕ) (hn : 0 < n) (hj : j ≤ n) :
     push_cast
     ring
   rw [hcast, Ring.choose_natCast]
+
+private lemma S1_eval (n j : ℕ) (hn : 0 < n) (hj : j ≤ n) :
+    (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (k - j) *
+      (Nat.choose (2 * n) (n - k) : ℚ) * (Nat.choose k j : ℚ))
+    = ((Nat.choose (2 * n - j - 1) (n - j) : ℕ) : ℚ) := by
+  have h := alt_sum_choose_two_mul n j (n - j) (by omega)
+  rwa [Nat.add_sub_cancel' hj] at h
 
 -- S2, diagonal case: sum is 0 when j = n
 private lemma S2_eq (n : ℕ) :
@@ -167,71 +163,29 @@ private lemma S2_lt (n j : ℕ) (hn : 0 < n) (hj : j < n) :
         (Nat.choose (2 * n) (n + k + 1) : ℚ) * (Nat.choose k j : ℚ) := by
     rw [Finset.sum_range_succ, htop, add_zero]
   rw [hrestr]
-  -- step 2: symmetry C(2n, n+k+1) = C(2n, n-k-1) for k < n
+  -- step 2: symmetry C(2n, n+k+1) = C(2n, n-1-k) for k < n
   have hsymm : ∀ k ∈ Finset.range n,
       (Nat.choose (2 * n) (n + k + 1) : ℚ)
-      = ((Nat.choose (2 * n) (n - k - 1) : ℕ) : ℚ) := by
+      = ((Nat.choose (2 * n) (n - 1 - k) : ℕ) : ℚ) := by
     intro k hk
     simp only [Finset.mem_range] at hk
     have hle : n + k + 1 ≤ 2 * n := by omega
     have h := Nat.choose_symm hle
-    have hsub : 2 * n - (n + k + 1) = n - k - 1 := by omega
+    have hsub : 2 * n - (n + k + 1) = n - 1 - k := by omega
     rw [hsub] at h
     exact_mod_cast h.symm
   have hstep0 : (∑ k ∈ Finset.range n, (-1 : ℚ) ^ (k - j) *
       (Nat.choose (2 * n) (n + k + 1) : ℚ) * (Nat.choose k j : ℚ))
       = ∑ k ∈ Finset.range n, (-1 : ℚ) ^ (k - j) *
-        (Nat.choose (2 * n) (n - k - 1) : ℚ) * (Nat.choose k j : ℚ) := by
+        (Nat.choose (2 * n) (n - 1 - k) : ℚ) * (Nat.choose k j : ℚ) := by
     apply Finset.sum_congr rfl
     intro k hk
     rw [hsymm k hk]
   rw [hstep0]
-  -- step 3: reindex k = j + r, r in range (n - j)
-  have hsub1 : n - j = (n - j - 1) + 1 := by omega
-  have hstep : (∑ k ∈ Finset.range n, (-1 : ℚ) ^ (k - j) *
-      (Nat.choose (2 * n) (n - k - 1) : ℚ) * (Nat.choose k j : ℚ))
-      = ∑ r ∈ Finset.range (n - j), (-1 : ℚ) ^ r *
-        (Nat.choose (j + r) j : ℚ) * (Nat.choose (2 * n) (n - j - 1 - r) : ℚ) := by
-    have hvan : ∀ k ∈ Finset.range n, k ∉ Finset.Ico j n →
-        (-1 : ℚ) ^ (k - j) * (Nat.choose (2 * n) (n - k - 1) : ℚ) *
-          (Nat.choose k j : ℚ) = 0 := by
-      intro k hk hnk
-      simp only [Finset.mem_range] at hk
-      simp only [Finset.mem_Ico] at hnk
-      have hkj : k < j := by omega
-      have h0 : Nat.choose k j = 0 := Nat.choose_eq_zero_of_lt hkj
-      simp [h0]
-    have hsub : Finset.Ico j n ⊆ Finset.range n := by
-      intro x hx
-      simp only [Finset.mem_Ico, Finset.mem_range] at hx ⊢
-      omega
-    have hrestr2 : (∑ k ∈ Finset.Ico j n, (-1 : ℚ) ^ (k - j) *
-        (Nat.choose (2 * n) (n - k - 1) : ℚ) * (Nat.choose k j : ℚ))
-        = ∑ k ∈ Finset.range n, (-1 : ℚ) ^ (k - j) *
-          (Nat.choose (2 * n) (n - k - 1) : ℚ) * (Nat.choose k j : ℚ) :=
-      Finset.sum_subset hsub hvan
-    rw [← hrestr2]
-    have hre := Finset.sum_Ico_eq_sum_range (fun k => (-1 : ℚ) ^ (k - j) *
-      (Nat.choose (2 * n) (n - k - 1) : ℚ) * (Nat.choose k j : ℚ)) j n
-    rw [hre]
-    apply Finset.sum_congr rfl
-    intro r hr
-    simp only [Finset.mem_range] at hr
-    have hr1 : j + r - j = r := by omega
-    have hr2 : n - (j + r) - 1 = n - j - 1 - r := by omega
-    rw [hr1, hr2]
-    ring
-  rw [hstep]
-  have hv := alt_vandermonde j (2 * n) (n - j - 1)
-  rw [← hsub1] at hv
-  rw [hv]
-  have hcast : ((2 * n : ℕ) : ℚ) - (j : ℚ) - 1 = (((2 * n - j - 1 : ℕ)) : ℚ) := by
-    have h1 : j ≤ 2 * n := by omega
-    have h2 : 1 ≤ 2 * n - j := by omega
-    rw [Nat.cast_sub h2, Nat.cast_sub h1]
-    push_cast
-    ring
-  rw [hcast, Ring.choose_natCast]
+  -- step 3: `alt_sum_choose_two_mul` with m = n - j - 1, where j + m = n - 1
+  have h := alt_sum_choose_two_mul n j (n - j - 1) (by omega)
+  have hm : j + (n - j - 1) = n - 1 := by omega
+  rwa [hm, Nat.sub_add_cancel hn] at h
 
 private lemma recomb_lt (n j : ℕ) (hn : 0 < n) (hj : j < n) :
     ((Nat.choose (2 * n - j - 1) (n - j) : ℕ) : ℚ)
@@ -604,6 +558,27 @@ private lemma Gpow_coeff (d n : ℕ) (hdn : d ≤ n) :
     have h0 : Nat.choose d (n - d) = 0 := Nat.choose_eq_zero_of_lt (by omega)
     rw [h0, Nat.cast_zero, zero_mul]
 
+/-- If `F = X * U` and `F` can be substituted, then the `n`-th coefficient of
+`subst F (mk a)` is the finite sum `∑ d ∈ range (n + 1), a d * coeff n (F ^ d)`:
+the terms with `d > n` vanish because `X ^ d` divides `F ^ d`. -/
+private lemma coeff_subst_X_mul_eq_sum (F U : PowerSeries ℚ)
+    (hF : F = PowerSeries.X * U) (hs : PowerSeries.HasSubst F) (a : ℕ → ℚ) (n : ℕ) :
+    PowerSeries.coeff n (PowerSeries.subst F (PowerSeries.mk a))
+    = ∑ d ∈ Finset.range (n + 1), a d * PowerSeries.coeff n (F ^ d) := by
+  rw [PowerSeries.coeff_subst' hs]
+  simp only [PowerSeries.coeff_mk]
+  have hzero : ∀ d, n < d → a d • PowerSeries.coeff n (F ^ d) = 0 := by
+    intro d hnd
+    rw [hF, mul_pow, PowerSeries.coeff_X_pow_mul', ite_eq_right (by omega : ¬ d ≤ n), smul_zero]
+  have hsupp : Function.support (fun d => a d • PowerSeries.coeff n (F ^ d))
+      ⊆ ↑(Finset.range (n + 1)) := by
+    intro d hd
+    simp only [Finset.mem_coe, Finset.mem_range]
+    by_contra hc
+    exact Function.mem_support.mp hd (hzero d (by omega))
+  rw [finsum_eq_sum_of_support_subset _ hsupp]
+  simp only [smul_eq_mul]
+
 private lemma B_eq_subst (a b : ℕ → ℚ)
     (h : ∀ n, b n = ∑ j ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (n + 1),
       ((2 * (k : ℚ) + 1) / ((n : ℚ) + (k : ℚ) + 1)) * (-1 : ℚ) ^ (k - j) *
@@ -611,29 +586,11 @@ private lemma B_eq_subst (a b : ℕ → ℚ)
     PowerSeries.mk b = PowerSeries.subst CatF (PowerSeries.mk a) := by
   apply PowerSeries.ext
   intro n
-  rw [PowerSeries.coeff_mk]
-  have hsub : PowerSeries.coeff n (PowerSeries.subst CatF (PowerSeries.mk a))
-      = ∑ᶠ d, a d • PowerSeries.coeff n (CatF ^ d) := by
-    rw [PowerSeries.coeff_subst' CatF_subst]
-    simp only [PowerSeries.coeff_mk]
-  rw [hsub]
+  rw [PowerSeries.coeff_mk, coeff_subst_X_mul_eq_sum CatF CatQ rfl CatF_subst a n]
   have hFd : ∀ d, CatF ^ d = PowerSeries.X ^ d * CatQ ^ d := by
     intro d
     change (PowerSeries.X * CatQ) ^ d = _
     rw [mul_pow]
-  have hzero : ∀ d, n < d → a d • PowerSeries.coeff n (CatF ^ d) = 0 := by
-    intro d hnd
-    have h0 : PowerSeries.coeff n (CatF ^ d) = 0 := by
-      rw [hFd, PowerSeries.coeff_X_pow_mul']
-      rw [ite_eq_right (by omega : ¬ d ≤ n)]
-    rw [h0, smul_zero]
-  have hsupp : Function.support (fun d => a d • PowerSeries.coeff n (CatF ^ d))
-      ⊆ ↑(Finset.range (n + 1)) := by
-    intro d hd
-    simp only [Finset.mem_coe, Finset.mem_range]
-    by_contra hc
-    exact Function.mem_support.mp hd (hzero d (by omega))
-  rw [finsum_eq_sum_of_support_subset _ hsupp]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have hb0 : b 0 = a 0 := by
       have h0 := h 0
@@ -641,7 +598,7 @@ private lemma B_eq_subst (a b : ℕ → ℚ)
       simpa using h0
     rw [hb0]
     simp only [zero_add, Finset.sum_range_one]
-    rw [pow_zero, PowerSeries.coeff_one, ite_eq_left rfl, smul_eq_mul, mul_one]
+    rw [pow_zero, PowerSeries.coeff_one, ite_eq_left rfl, mul_one]
   · have h1 := first_form a b h n hn
     rw [h1]
     apply Finset.sum_congr rfl
@@ -650,7 +607,7 @@ private lemma B_eq_subst (a b : ℕ → ℚ)
     have hdn : d ≤ n := by omega
     rcases Nat.eq_zero_or_pos d with rfl | hdpos
     · simp only [Nat.cast_zero, zero_div, zero_mul, pow_zero, PowerSeries.coeff_one,
-        ite_eq_right (show n ≠ 0 by omega), smul_zero]
+        ite_eq_right (show n ≠ 0 by omega), mul_zero]
     · have hcc : PowerSeries.coeff n (CatF ^ d)
           = PowerSeries.coeff (n - d) (CatQ ^ d) := by
         rw [hFd]
@@ -661,7 +618,7 @@ private lemma B_eq_subst (a b : ℕ → ℚ)
       have eN : d + 2 * (n - d) = 2 * n - d := by omega
       have ec : (((2 * n - d : ℕ)) : ℚ) = 2 * (n : ℚ) - (d : ℚ) := by
         rw [Nat.cast_sub (by omega : d ≤ 2 * n), Nat.cast_mul, Nat.cast_ofNat]
-      rw [hcc, hcp, eN, ec, smul_eq_mul]
+      rw [hcc, hcp, eN, ec]
       ring
 
 private lemma subst_X_coeff (a : ℕ → ℚ) (n : ℕ) :
@@ -700,28 +657,12 @@ private lemma short_inv (a b : ℕ → ℚ)
   have hA : a n = PowerSeries.coeff n (PowerSeries.subst CatG (PowerSeries.mk b)) := by
     rw [hcomp]
     exact (subst_X_coeff a n).symm
-  rw [hA, PowerSeries.coeff_subst' CatG_subst]
-  simp only [PowerSeries.coeff_mk]
   have hG : CatG = PowerSeries.X * (1 - PowerSeries.X) := by unfold CatG; ring
-  have hzero : ∀ d, n < d → b d • PowerSeries.coeff n (CatG ^ d) = 0 := by
-    intro d hnd
-    have h0 : PowerSeries.coeff n (CatG ^ d) = 0 := by
-      have hGd : CatG ^ d = PowerSeries.X ^ d * (1 - PowerSeries.X) ^ d := by
-        rw [hG, mul_pow]
-      rw [hGd, PowerSeries.coeff_X_pow_mul']
-      rw [ite_eq_right (by omega : ¬ d ≤ n)]
-    rw [h0, smul_zero]
-  have hsupp : Function.support (fun d => b d • PowerSeries.coeff n (CatG ^ d))
-      ⊆ ↑(Finset.range (n + 1)) := by
-    intro d hd
-    simp only [Finset.mem_coe, Finset.mem_range]
-    by_contra hc
-    exact Function.mem_support.mp hd (hzero d (by omega))
-  rw [finsum_eq_sum_of_support_subset _ hsupp]
+  rw [hA, coeff_subst_X_mul_eq_sum CatG (1 - PowerSeries.X) hG CatG_subst b n]
   apply Finset.sum_congr rfl
   intro d hd
   simp only [Finset.mem_range] at hd
-  rw [Gpow_coeff d n (by omega), smul_eq_mul]
+  rw [Gpow_coeff d n (by omega)]
   ring
 
 private lemma long_inv (a b : ℕ → ℚ)

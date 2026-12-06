@@ -127,22 +127,23 @@ private theorem hasSum_mul_of_abs_summable (F G : PowerSeries ℤ) (q : ℂ)
     rwa [← htsum] at h2
   exact ⟨hHas, hHas.summable.norm⟩
 
-/-- The square of the Euler function as the evaluation of `E ^ 2`. -/
-private theorem hasSum_pentSeries_sq (q : ℂ) (hq : ‖q‖ < 1) :
+/-- For `‖q‖ < 1` and every `k : ℕ`, the evaluation of `E ^ (k + 1)` at `q`, where
+`E = PowerSeries.pentagonalSeries ℤ`, sums to `eulerFunction q ^ (k + 1)` and is
+absolutely summable. -/
+private theorem hasSum_pentSeries_pow (q : ℂ) (hq : ‖q‖ < 1) (k : ℕ) :
     HasSum (fun n : ℕ =>
-      (((((PowerSeries.pentagonalSeries ℤ ^ 2).coeff n : ℤ)) : ℂ)) * q ^ n)
-      (eulerFunction q * eulerFunction q)
+      (((((PowerSeries.pentagonalSeries ℤ ^ (k + 1)).coeff n : ℤ)) : ℂ)) * q ^ n)
+      (eulerFunction q ^ (k + 1))
     ∧ Summable fun n : ℕ =>
-      ‖(((((PowerSeries.pentagonalSeries ℤ ^ 2).coeff n : ℤ)) : ℂ)) * q ^ n‖ := by
+      ‖(((((PowerSeries.pentagonalSeries ℤ ^ (k + 1)).coeff n : ℤ)) : ℂ)) * q ^ n‖ := by
   have hE := hasSum_pentSeries q hq
   have hN := summable_norm_pentSeries q hq
-  have h := hasSum_mul_of_abs_summable _ _ q hN hN
-  rw [hE.tsum_eq] at h
-  have hsq : PowerSeries.pentagonalSeries ℤ * PowerSeries.pentagonalSeries ℤ
-      = PowerSeries.pentagonalSeries ℤ ^ 2 := by
-    ring
-  rw [hsq] at h
-  exact h
+  induction k with
+  | zero => simpa only [zero_add, pow_one] using And.intro hE hN
+  | succ k ih =>
+    have h := hasSum_mul_of_abs_summable _ _ q ih.2 hN
+    rw [ih.1.tsum_eq, hE.tsum_eq, ← pow_succ, ← pow_succ] at h
+    exact h
 
 /-- The cube of the Euler function as the evaluation of `E ^ 3`. -/
 private theorem hasSum_pentSeries_cube (q : ℂ) (hq : ‖q‖ < 1) :
@@ -150,25 +151,8 @@ private theorem hasSum_pentSeries_cube (q : ℂ) (hq : ‖q‖ < 1) :
       (((((PowerSeries.pentagonalSeries ℤ ^ 3).coeff n : ℤ)) : ℂ)) * q ^ n)
       (eulerFunction q ^ 3)
     ∧ Summable fun n : ℕ =>
-      ‖(((((PowerSeries.pentagonalSeries ℤ ^ 3).coeff n : ℤ)) : ℂ)) * q ^ n‖ := by
-  have hE := hasSum_pentSeries q hq
-  have hN := summable_norm_pentSeries q hq
-  obtain ⟨hEE, hEEnorm⟩ := hasSum_pentSeries_sq q hq
-  obtain ⟨hEEE, hEEEnorm⟩ := hasSum_mul_of_abs_summable _ _ q hEEnorm hN
-  rw [hEE.tsum_eq, hE.tsum_eq] at hEEE
-  have hcube : PowerSeries.pentagonalSeries ℤ ^ 2 * PowerSeries.pentagonalSeries ℤ
-      = PowerSeries.pentagonalSeries ℤ ^ 3 := by
-    ring
-  rw [hcube] at hEEE
-  have hsum : eulerFunction q * eulerFunction q * eulerFunction q
-      = eulerFunction q ^ 3 := by
-    ring
-  rw [hsum] at hEEE
-  have hnorm : Summable fun n : ℕ =>
-      ‖(((((PowerSeries.pentagonalSeries ℤ ^ 3).coeff n : ℤ)) : ℂ)) * q ^ n‖ := by
-    rw [← hcube]
-    exact hEEEnorm
-  exact ⟨hEEE, hnorm⟩
+      ‖(((((PowerSeries.pentagonalSeries ℤ ^ 3).coeff n : ℤ)) : ℂ)) * q ^ n‖ :=
+  hasSum_pentSeries_pow q hq 2
 
 /-- The cube series as the evaluation of `jacobiCubeSeries`. -/
 private theorem hasSum_jacobiSeries (q : ℂ) (hq : ‖q‖ < 1) :

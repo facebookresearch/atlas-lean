@@ -9,17 +9,32 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.IterateRpow
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 
 /-!
-# Tetrations as iterated Gamma values
+# Power towers: iterated Gamma values and iterated logarithms
 
 Every power tower whose base lies above the nontrivial fixed point of the Gamma
 function is an iterate of the Gamma function applied to a convergent, eventually
 strictly decreasing sequence of starting points
 (`MetaMathlibExt.exists_tetration_eq_iterate_Gamma`).
+
+For $e^{1/e}<a<b$, applying $n$ base-$a$ logarithms to the height-$n$ power tower with base $b$
+produces a strictly increasing sequence with a finite limit
+(`MetaMathlibExt.iterate_logb_tetration_strictMono_and_converges`). An affine comparison between
+exponential functions with bases $a$ and $b$ gives a uniform bound on the sequence.
+
+## References
+
+* Karol Gryszka, *Exponential versus Factorial Revisited*, Journal of Integer Sequences 28 (2025),
+  Article 25.2.8, pp. 1–14, Lemma 2 (p. 3) and Theorem 12 (p. 13).
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Gryszka/gryszka23.pdf
+* Karol Gryszka, *How to compare power towers?*, Lithuanian Mathematical Journal 62 (2022),
+  pp. 192–206, Section 4, the source of the iterated-logarithm convergence lemma. The proof
+  here uses an affine bound in place of the derivative estimates for convergence.
 -/
 
 namespace MetaMathlibExt
@@ -292,5 +307,106 @@ public theorem exists_tetration_eq_iterate_Gamma {z b : ℝ} (hz : 1 < z)
   refine ⟨x, ?_, hconv, 2, hanti⟩
   intro n hn
   exact (hx_eq n hn).symm
+
+/-- **Iterated logarithms of power towers increase to a limit.** Let $a, b$ be real numbers
+with $e^{1/e} < a < b$. For $n \ge 0$ let $b \uparrow\uparrow n$ be the $n$-fold iterate of
+$x \mapsto b^x$ starting at $1$ (so $b \uparrow\uparrow 0 = 1$ and $b \uparrow\uparrow 1 = b$),
+and let $a_n = \log_a^{(n)}(b \uparrow\uparrow n)$ be its $n$-fold iterated base-$a$
+logarithm, so that $a_0 = 1$. Then the sequence $(a_n)_{n \ge 0}$ is strictly increasing and
+converges to a real number.
+
+The paper's "increasing" is read as strictly increasing, and its finite limit as convergence
+to a real number.
+
+Source: Karol Gryszka, *Exponential versus Factorial Revisited*, Journal of
+Integer Sequences 28 (2025), Article 25.2.8, Lemma 2 (`jis-2025-25.2.8-lem-2`). -/
+public theorem iterate_logb_tetration_strictMono_and_converges {a b : ℝ}
+    (ha : Real.exp (1 / Real.exp 1) < a) (hab : a < b) :
+    StrictMono (fun n : ℕ => (Real.logb a)^[n] ((fun x : ℝ => b ^ x)^[n] 1)) ∧
+      ∃ L : ℝ, Tendsto (fun n : ℕ => (Real.logb a)^[n] ((fun x : ℝ => b ^ x)^[n] 1))
+        atTop (𝓝 L) := by
+  have ha1 : 1 < a := (Real.one_lt_exp_iff.mpr (by positivity)).trans ha
+  have ha₀ : 0 < a := zero_lt_one.trans ha1
+  have hb1 : 1 < b := ha1.trans hab
+  have hb₀ : 0 < b := zero_lt_one.trans hb1
+  let A (x : ℝ) := a ^ x
+  let B (x : ℝ) := b ^ x
+  let r := Real.logb a b
+  have hA : Monotone A := (Real.strictMono_rpow_of_base_gt_one ha1).monotone
+  have hB (n : ℕ) : 1 ≤ B^[n] 1 := exists_tetration_eq_iterate_Gamma.one_le_tetration hb1 n
+  have hInv : Function.LeftInverse (Real.logb a) A := fun _ ↦ Real.logb_rpow ha₀ ha1.ne'
+  have hr : 1 < r := by
+    have h := Real.logb_lt_logb ha1 ha₀ hab
+    simpa [r, Real.logb_self_eq_one ha1] using h
+  have hcompare (n : ℕ) : A^[n] 1 ≤ B^[n] 1 := by
+    induction n with
+    | zero => exact le_rfl
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      exact (hA ih).trans (Real.rpow_le_rpow ha₀.le hab.le (zero_le_one.trans (hB n)))
+  -- The lower endpoint keeps every intermediate logarithm in its increasing region.
+  have hL (n : ℕ) : StrictMonoOn ((Real.logb a)^[n]) (Set.Ici (A^[n] 1)) := by
+    induction n with
+    | zero => exact strictMonoOn_id
+    | succ n ih =>
+      intro x hx y hy hxy
+      rw [Function.iterate_succ_apply, Function.iterate_succ_apply]
+      have hpos : 0 < A^[n + 1] 1 := by
+        rw [Function.iterate_succ_apply']
+        exact Real.rpow_pos_of_pos ha₀ _
+      have hmin {t : ℝ} (ht : A^[n + 1] 1 ≤ t) : A^[n] 1 ≤ Real.logb a t := by
+        have h := (Real.strictMonoOn_logb ha1).monotoneOn hpos (hpos.trans_le ht) ht
+        rw [Function.iterate_succ_apply', hInv] at h
+        exact h
+      exact ih (hmin hx) (hmin hy) (Real.logb_lt_logb ha1 (hpos.trans_le hx) hxy)
+  let u (n : ℕ) := (Real.logb a)^[n] (B^[n] 1)
+  have hmono : StrictMono u := strictMono_nat_of_lt_succ fun n ↦ by
+    have hn : B^[n] 1 < Real.logb a (B^[n + 1] 1) := by
+      rw [Function.iterate_succ_apply']
+      change B^[n] 1 < Real.logb a (b ^ (B^[n] 1))
+      rw [Real.logb_rpow_eq_mul_logb_of_pos hb₀]
+      exact lt_mul_of_one_lt_right (zero_lt_one.trans_le (hB n)) hr
+    change u n < (Real.logb a)^[n + 1] (B^[n + 1] 1)
+    rw [Function.iterate_succ_apply]
+    exact hL n (hcompare n) ((hcompare n).trans hn.le) hn
+  -- For a sufficiently large C, T(x) = r*x + C satisfies T(b^x) ≤ a^(T(x)).
+  have hloga : 0 < Real.log a := Real.log_pos ha1
+  let C := max r (4 / (Real.log a) ^ 2)
+  have hCr : r ≤ C := le_max_left _ _
+  have hC : 0 ≤ C := (zero_lt_one.trans hr).le.trans hCr
+  have hscale : 4 ≤ C * (Real.log a) ^ 2 :=
+    (div_le_iff₀ (sq_pos_of_pos hloga)).mp (le_max_right _ _)
+  have hCpow : r + C ≤ a ^ C := by
+    rw [Real.rpow_def_of_pos ha₀]
+    have hsq : 4 * C ≤ (Real.log a * C) ^ 2 := calc
+      _ ≤ (C * (Real.log a) ^ 2) * C := mul_le_mul_of_nonneg_right hscale hC
+      _ = _ := by ring
+    have h := Real.quadratic_le_exp_of_nonneg (mul_nonneg hloga.le hC)
+    linarith [mul_nonneg hloga.le hC]
+  let T (x : ℝ) := r * x + C
+  have hstep {x : ℝ} (hx : 0 ≤ x) : T (B x) ≤ A (T x) := calc
+    _ = r * B x + C := rfl
+    _ ≤ r * B x + C * B x := by
+      exact add_le_add_right (le_mul_of_one_le_right hC (Real.one_le_rpow hb1.le hx)) _
+    _ = B x * (r + C) := by ring
+    _ ≤ B x * a ^ C := mul_le_mul_of_nonneg_left hCpow (Real.rpow_nonneg hb₀.le _)
+    _ = _ := by
+      change b ^ x * a ^ C = a ^ (Real.logb a b * x + C)
+      rw [Real.rpow_add ha₀, Real.rpow_mul ha₀.le, Real.rpow_logb ha₀ ha1.ne' hb₀]
+  have hbound (n : ℕ) : T (B^[n] 1) ≤ A^[n] (T 1) := by
+    induction n with
+    | zero => exact le_rfl
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      exact (hstep (zero_le_one.trans (hB n))).trans (hA ih)
+  refine ⟨hmono, ⨆ n, u n, tendsto_atTop_ciSup hmono.monotone ?_⟩
+  refine ⟨T 1, ?_⟩
+  rintro _ ⟨n, rfl⟩
+  have hT {x : ℝ} (hx : 0 ≤ x) : x ≤ T x :=
+    (le_mul_of_one_le_left hx hr.le).trans (le_add_of_nonneg_right hC)
+  have hle := (hT (zero_le_one.trans (hB n))).trans (hbound n)
+  have h := (hL n).monotoneOn (hcompare n) ((hcompare n).trans hle) hle
+  rw [hInv.iterate n (T 1)] at h
+  exact h
 
 end MetaMathlibExt

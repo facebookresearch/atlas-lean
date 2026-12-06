@@ -6,7 +6,7 @@ For a class $\mathcal{C}$ of multi-output circuits, **$\mathcal{C}$-Avoid** rest
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [Search relations](../../total-search-problems/search-rel.md)
 
 ## Sources
 
