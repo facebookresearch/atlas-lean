@@ -34,10 +34,16 @@ variable {n : ℕ} (F : FiniteFan n)
 
 local instance : Fintype F.Face := inferInstance
 
-/-- A lift of the positive primitive generator of $N_\sigma/N_\tau$. Its class is taken in
-$\mathbb{Z}^n/N_\tau$, but generates only the image of $N_\sigma$, not necessarily the whole
-quotient. The sign is fixed by the image of $\sigma$. See Fulton–Sturmfels, *Intersection Theory
-on Toric Varieties*, §1, formula (1.1). -/
+/-- For cones $\sigma$ and $\tau$ of the fan, a vector of $N_\sigma$ whose class in
+$\mathbb{Z}^n/N_\tau$ is nonzero, generates the image of $N_\sigma$ in that quotient, and lies on
+the side given by $\sigma$: the vector is a point of $\sigma$ plus a point of the real span of
+$\tau$. The image is identified with $N_\sigma/N_\tau$ only when $\tau$ is a face of $\sigma$, as in
+`NormalData`.
+
+Fulton–Sturmfels, *Intersection Theory on Toric Varieties*, §1, formula (1.1), take "a lattice
+point in σ whose image generates the 1-dimensional lattice Nσ/Nτ"; this structure fixes the same
+class, but its representative need only lie in $\sigma + \operatorname{span}_{\mathbb{R}} \tau$, not
+in $\sigma$ itself. -/
 structure FaceNormal (σ τ : F.Face) where
   vector : Lattice n
   in_lattice : vector ∈ coneLattice σ.val
