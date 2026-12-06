@@ -22,17 +22,13 @@ $$
 
 Neither calculus has a cut rule. Removing the additive connectives and their rules gives the fragments ${!}^{2015}_{\mathbf b}\mathbf{L}^{*}\mathbf{b}(\mathrm{st})$ and ${!}^{2018}_{\mathbf b}\mathbf{L}^{*}\mathbf{b}(\mathrm{st})$. The *derivability problem* asks whether a given sequent is derivable.
 
-## Depends on
-
-- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Morrill's full systems have up to 45 connectives; since they have no cut rule, these fragments are conservative in them. Cut is not admissible in the original systems, and the source also studies modified versions with cut elimination. In the 2018 calculus contraction instantiates a parasitic copy of a stoup formula inside a double-bracketed (strong) island, which then becomes single-bracketed, so that islands are not reused.
+
+Statement prerequisites:
+
+- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
 
 ## Sources
 
