@@ -18,11 +18,11 @@ The second form needs only an $(n_1 + n_2)$-dimensional solve. The target-popula
 
 With $D = \operatorname{diag}(\sigma_\varepsilon^2, \sigma_\xi^2) \otimes I_p$ one has $\Lambda = D^{-1}(X^\top X + \Delta \otimes I_p)$ and the Gaussian posterior mean $\Lambda^{-1} D^{-1} X^\top (y - Z\omega)$, giving the first form. The second is the push-through identity $(X^\top X + M)^{-1} X^\top = M^{-1} X^\top (I + X M^{-1} X^\top)^{-1}$ with $M = \Delta \otimes I_p$.
 
-## Depends on
+Statement prerequisites:
 
 - [BLUP is the conditional expectation](cond-exp-mixed-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the Gaussian posterior of a linear model with a Gaussian prior and the push-through identity, as the Expansion describes.
 

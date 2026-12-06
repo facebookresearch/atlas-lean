@@ -22828,6 +22828,7 @@
   "WantedExt/Biology/CorrelatedCumulativeIncidenceWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CorrelatedUnaffectedTraitPowerWanted": {"to": "Biology/quantitative-genetics", "title": "Informative trait selection for multitrait QTL mapping"},
   "WantedExt/Biology/CrossBasisExposureLagResponseWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
+  "WantedExt/Biology/CrossPopulationBLUPWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/DelayedViscoelasticWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/DepthCharacterizationWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
   "WantedExt/Biology/DescribingFunctionErrorWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Describing function approximation of biomolecular systems", "folder": "describing-function-approximation-of-biomolecular-systems"},
