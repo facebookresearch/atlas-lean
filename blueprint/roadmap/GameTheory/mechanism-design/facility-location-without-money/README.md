@@ -1,5 +1,11 @@
 # Facility Location without Money
 
+- [Mechanism](mechanism-3.md)
+- [Agent Cost](agent-cost-2.md)
+- [Social Cost](social-cost-3.md)
+- [Max Cost](max-cost-3.md)
+- [Is Strong Group Strategyproof](is-strong-group-strategyproof.md)
+- [Is Group Strategyproof of is Strong Group Strategyproof](is-group-strategyproof-of-is-strong-grou.md)
 - [Facility-location mechanism on a metric space](facility-location-mechanism-on-a-metric-space.md)
 - [Generalized median voter scheme on an interval](generalized-median-voter-scheme-on-an-interval.md)
 - [Order-statistic mechanisms on the line](order-statistic-mechanisms-on-the-line.md)
