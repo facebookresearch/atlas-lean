@@ -26,3 +26,7 @@ complement is invariant because $\pi(a)^*=\pi(a^*)$.
 - Bruce Blackadar, Operator Algebras, Encyclopaedia of Mathematical Sciences 122, Springer, 2006; corrected author copy — [source edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), II.6.1.1, II.6.1.4–II.6.1.5, printed pp.107–108.
 
 - Gerard J. Murphy, C*-Algebras and Operator Theory, Academic Press, 1990.
+
+## Related statements
+
+- [Irreducible representations of a unital algebra are unital](irreducible-representation-unital.md)

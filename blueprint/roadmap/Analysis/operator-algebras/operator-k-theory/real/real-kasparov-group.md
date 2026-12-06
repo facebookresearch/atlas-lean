@@ -1,9 +1,6 @@
-# Zero-degree real Kasparov groups
+# Zero-degree Kasparov groups over graded real C*-algebras
 
-For separable real C*-algebras A,B, KKO_0(A,B) is the group of homotopy classes of real
-Kasparov cycles, with addition induced by direct sum. Homotopies are cycles over
-C([0,1],B), evaluated at the two endpoints through the completed module base change;
-degenerate cycles, whose compact defects vanish, represent zero.
+For separable graded real C*-algebras A,B, KKO_0(A,B) is the group of homotopy classes of real Kasparov cycles, with addition induced by direct sum. Homotopies are cycles over C([0,1],B), evaluated at the two endpoints through the completed module base change; degenerate cycles, whose compact defects vanish, represent zero.
 
 ## Construction
 
@@ -13,7 +10,7 @@ abelian group; degenerate cycles are trivial by Definition 2.1(v).
 
 ## Depends on
 
-- [Zero-degree real Kasparov cycles](real-kasparov-cycle.md)
+- [Zero-degree Kasparov cycles over graded real C*-algebras](real-kasparov-cycle.md)
 - [Interior tensor products of real Hilbert modules](real-interior-tensor-product.md)
 
 ## Sources

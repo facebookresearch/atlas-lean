@@ -23,4 +23,6 @@ Each sublevel is convex and norm closed, hence weakly closed.
 
 ## Sources
 
+- Haim Brézis, Functional Analysis, Sobolev Spaces and Partial Differential Equations, Universitext, Springer, 2011, DOI 10.1007/978-0-387-70914-7 — [source edition](https://www.math.utoronto.ca/almut/Brezis.pdf), Theorem 3.7 and Corollary 3.9, printed pp. 61–62.
+
 - Haim Brézis, Functional Analysis, Sobolev Spaces and Partial Differential Equations, Universitext, Springer, 2011, DOI 10.1007/978-0-387-70914-7 — [checked edition](https://www.math.utoronto.ca/almut/Brezis.pdf), Theorem 3.7 and Corollary 3.9, printed pp. 61–62.

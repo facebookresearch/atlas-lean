@@ -1,19 +1,10 @@
 # Exact-space coefficient transfer through a QWEP model
 
-Let E,F be exact operator spaces, D1,D2 unital complex C*-algebras, at least one QWEP,
-and u:E×F→B(H) jointly completely bounded. For finite families
-a_i∈E,b_j∈F,x_i∈D1,y_j∈D2,
-||sum_(i,j)u(a_i,b_j)⊗x_i⊗y_j||_(B(H)⊗min(D1⊗maxD2))≤ex(E)ex(F)||u||jcb ||sum_i
-a_i⊗x_i||min ||sum_j b_j⊗y_j||min.
+Let E,F be exact operator spaces, D1,D2 unital complex C*-algebras, at least one QWEP, and u:E×F→B(H) jointly completely bounded. For finite families a_i∈E,b_j∈F,x_i∈D1,y_j∈D2, ||sum_(i,j)u(a_i,b_j)⊗x_i⊗y_j||_(B(H)⊗min(D1⊗maxD2))≤ex(E)ex(F)||u||jcb ||sum_i a_i⊗x_i||min ||sum_j b_j⊗y_j||min.
 
 ## Proof sketch
 
-Reduce to finite-dimensional coefficient subspaces. Cover the QWEP factor by a WEP
-algebra and the other unital factor by a suitably large full free-group algebra. Lift
-the two coefficient tensors algebraically with the exactness costs; the WEP/free-group
-comparison gives a contractive quotient into the maximal coefficient tensor. The jcb
-minimum-tensor amplification estimate on the covers and the quotient map give the norm
-bound, then let the lifting errors tend to zero.
+Reduce to finite-dimensional coefficient subspaces. Cover the QWEP factor by a WEP algebra and the other unital factor by a suitably large full free-group algebra. Lift the two coefficient tensors algebraically with the exactness costs; the WEP/free-group comparison gives a contractive quotient into the maximal coefficient tensor. The jcb minimum-tensor amplification estimate on the covers and the quotient map give the norm bound, then let the lifting errors tend to zero.
 
 ## Depends on
 
@@ -25,12 +16,8 @@ bound, then let the lifting errors tend to zero.
 ## Proof depends on
 
 - [Quotient lifting controlled by operator-space exactness](../../../operator-algebras/similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/operator-spaces/duals-and-tensor-products/exact-finite-dimensional-quotient-lifting.md)
-- [The WEP free-group tensor comparison](../../../operator-algebras/cstar-algebra-structure/weak-expectation-properties/wep-free-group-tensor-comparison.md)
+- [The WEP free-group tensor comparison](../../../operator-algebras/cstar-algebra-structure/weak-expectation-properties/wep-free-group-forward-comparison.md)
 - [Functoriality of the minimal operator-space tensor](../../../operator-algebras/similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/operator-spaces/duals-and-tensor-products/minimal-tensor-functoriality.md)
-
-## Expansion
-
-- The displayed(2.1) omits the factor ||u||jcb while the proof explicitly includes it; the normalized theorem or the homogeneous version here has that factor. Unital coefficient models suffice for the chosen generalized-circular route.
 
 ## Sources
 

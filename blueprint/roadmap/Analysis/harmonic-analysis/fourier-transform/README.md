@@ -27,3 +27,7 @@ The Fourier transform on R^n and Schwartz functions: convolution, Bochner, Hausd
 - [Convolution with an integrable kernel acts on L² as a Fourier multiplier](convolution-with-an-integrable-kernel-acts-on-l2-as-a-fourier-multiplier.md)
 
 - [Restriction and smoothing](restriction-and-smoothing/README.md)
+
+## Further constructions and comparisons
+
+- [L2 and tempered fourier analysis](l2-and-tempered-fourier-analysis/README.md)
