@@ -26,7 +26,9 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Sinai–Ruelle–Bowen theorem for Axiom A attractors](sinai-ruelle-bowen-theorem-for-axiom-a-attractors.md)
 - [Lyapunov spectrum of a smooth dynamical system](lyapunov-spectrum-of-a-smooth-dynamical-system.md)
 - [Kaplan–Yorke (Lyapunov) dimension](kaplan-yorke-lyapunov-dimension.md)
-- [Ledrappier's Kaplan–Yorke dimension upper bound](kaplan-yorke-dimension-upper-bound.md)
+- [Kaplan–Yorke dimension upper bound (planar case)](kaplan-yorke-dimension-upper-bound.md)
+- [Equality in the Kaplan–Yorke bound (planar case)](kaplan-yorke-dimension-equality-planar.md)
+- [Ledrappier's Lyapunov dimension upper bound](ledrappier-lyapunov-dimension-upper-bound.md)
 
 ## Related topics
 
