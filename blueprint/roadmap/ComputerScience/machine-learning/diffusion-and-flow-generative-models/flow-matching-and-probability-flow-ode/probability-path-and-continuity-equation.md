@@ -20,10 +20,6 @@ Let $d \ge 1$ be an integer, and let $u : [0, 1] \times \mathbb{R}^d \to \mathbb
 
     the density formulation Lipman et al. use to check that a vector field generates a probability path.
 
-## Expansion
-
-Weak formulations for arbitrary curves of measures, with the identity holding in the sense of distributions in time, are not stated here; they need a source that fixes the time convention.
-
 ## Depends on
 
 - [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/picard-iteration/picard-iterates-converge.md)
