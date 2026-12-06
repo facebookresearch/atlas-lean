@@ -39,6 +39,7 @@ Information Processing Systems 24 (2011).
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.StatisticalGenetics.PolygenicRiskScore
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.MeasureTheory.Measure.Map
@@ -54,11 +55,6 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 namespace WantedExt.Biology.StatisticalGenetics.PrsCsShrinkageTpbWanted
 
 open MeasureTheory ProbabilityTheory Matrix
-
-/-- The LD matrix `D = ZᵀZ / N` of the genotype matrix `Z`. -/
-noncomputable def ldMatrix {N M : ℕ} (Z : Matrix (Fin N) (Fin M) ℝ) :
-    Matrix (Fin M) (Fin M) ℝ :=
-  (N : ℝ)⁻¹ • (Zᵀ * Z)
 
 /-- The prior scale matrix `T = diag(φψ₁, …, φψ_M)` of the local scales `ψ`. -/
 noncomputable def priorScale {M : ℕ} (φ : ℝ) (ψ : Fin M → ℝ) :
@@ -99,9 +95,10 @@ marginal estimates `β̂ = Zᵀy / N` is `E[β | β̂] = (D + T⁻¹)⁻¹ β̂`
 `ψ | δ ~ Gamma(a, rate δ)` and `δ ~ Gamma(b, rate 1)`, marginally over `δ` the
 shrinkage factor `τ = 1 / (1 + φ ψ)` has the three-parameter beta law
 `tpbMeasure a b φ`, which for `φ = 1` is `Beta(b, a)`. The TPB statement is for
-one marker; the page's independence over `j` is vacuous for the marginal law,
+one marker; the independence over `j` in the hierarchy is vacuous for the marginal law,
 while for the posterior mean it is carried by the diagonal prior covariance and
-the independence of `β` and `ε`.
+the independence of `β` and `ε`. Ge et al. state the hierarchy with `G(α, β)` of
+scale `β`; the TPB law needs the rate reading, as in Armagan–Dunson–Clyde, Proposition 1.
 
 Sources: Ge et al., "Polygenic prediction via Bayesian regression and
 continuous shrinkage priors", Nature Communications 10 (2019), 1776, Methods
@@ -122,10 +119,12 @@ public theorem_wanted posteriorMean_shrinkage_tpb
     (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     (condExp (MeasurableSpace.comap
         (fun ω => marginalEstimates Z (toEuclideanLin Z (β ω) + ε ω)) inferInstance) μ β
-      =ᵐ[μ] fun ω => toEuclideanLin ((ldMatrix Z + (priorScale φ ψ)⁻¹)⁻¹)
+      =ᵐ[μ] fun ω => toEuclideanLin
+        ((MathlibExt.Biology.StatisticalGenetics.PolygenicRiskScore.ldMatrix Z +
+          (priorScale φ ψ)⁻¹)⁻¹)
         (marginalEstimates Z (toEuclideanLin Z (β ω) + ε ω)))
     ∧ (∀ j, 0 < shrinkageFactor φ (ψ j) ∧ shrinkageFactor φ (ψ j) < 1)
-    ∧ (ldMatrix Z = 1 →
+    ∧ (MathlibExt.Biology.StatisticalGenetics.PolygenicRiskScore.ldMatrix Z = 1 →
         ∀ j, condExp (MeasurableSpace.comap
             (fun ω => (marginalEstimates Z (toEuclideanLin Z (β ω) + ε ω)) j) inferInstance)
             μ (fun ω => (β ω) j)

@@ -126,7 +126,6 @@
 - [SumHer: expected association statistics under an annotation-based heritability model](sumher-expected-association-statistics-under-a-heritability-model.md)
 - [Absolute risk models with polygenic scores](absolute-risk-models-with-polygenic-scores/README.md)
 - [Cross-population genetic correlation of causal effects](cross-population-genetic-correlation-of-causal-effects/README.md)
-- [Ld Matrix](ld-matrix-2.md)
 - [Prior Scale](prior-scale.md)
 - [Marginal Estimates](marginal-estimates.md)
 - [Shrinkage Factor](shrinkage-factor.md)
