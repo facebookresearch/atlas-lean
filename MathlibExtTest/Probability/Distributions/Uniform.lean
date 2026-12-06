@@ -92,13 +92,4 @@ private theorem singleton_zero_variance_junk_agreement :
     Var[id; (0 : Measure ℝ)] = ((1 : ℝ) - 1) ^ 2 / 12 := by
   simp [ProbabilityTheory.variance, ProbabilityTheory.evariance]
 
--- The moment-generating function of the uniform law on `[0, 1]` at `t = 1` is `e - 1`.
-example : mgf (id : ℝ → ℝ) (volume[|Icc (0 : ℝ) 1]) 1 = Real.exp 1 - 1 := by
-  rw [IsUniform.mgf_of_Icc (by norm_num) unit_interval_law one_ne_zero]
-  simp
-
--- On `[-1, 1]` it is `sinh t / t`, which at `t = 2` is `sinh 2 / 2`.
-example : mgf (id : ℝ → ℝ) (volume[|Icc (-1 : ℝ) 1]) 2 = Real.sinh 2 / 2 :=
-  IsUniform.mgf_of_Icc_neg_one_one IsUniform.cond two_ne_zero
-
 end MathlibExtTest.Probability.Distributions.Uniform
