@@ -77573,6 +77573,7 @@
 "MathlibExt.Analysis.Convex.LagrangeDuality.lagrangian": "0788910ed43c2a3f",
 "MathlibExt.Analysis.Convex.LagrangeDuality.lagrangian_le_of_feasible": "2fcd4ae2df03e100",
 "MathlibExt.Analysis.Convex.LagrangeDuality.lagrangian_saddle_iff_optimal_and_value_eq": "84959dcc45edfcd8",
+"MathlibExt.Analysis.Convex.LagrangeDuality.lagrangian_saddle_iff_primal_dual_optimal_and_value_eq": "e1fba11882b297f3",
 "MathlibExt.Analysis.Convex.LagrangeDuality.lagrangian_single": "6538117008eafd5e",
 "MathlibExt.Analysis.Convex.LagrangeDuality.le_dualFunction_iff": "704ac79bfdda7ef7",
 "MathlibExt.Analysis.Convex.LagrangeDuality.le_dualValue": "61f0f06392ca6469",
