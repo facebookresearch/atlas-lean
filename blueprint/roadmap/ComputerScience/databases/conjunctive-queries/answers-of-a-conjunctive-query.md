@@ -15,7 +15,9 @@ where $k$ is the arity of $q$; for Boolean $q$, $D \models q$ means that $q(D)$ 
 $q(D)$ is the set of tuples $h(\bar x)$ over all maps $h$ from the variables and constants of $q$ to $\mathrm{Dom}(D)$
 that are the identity on constants and send every body atom to a fact of $D$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [CQ](conjunctive-queries-and-the-chandra-merlin-theor/cq.md)
 - [Satisfaction of a conjunctive-query body](conjunctive-queries-and-the-chandra-merlin-theor/satisfies.md)
