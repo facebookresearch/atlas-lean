@@ -20,11 +20,11 @@ profile `U(x) = W(x) - W(x - a) + s`. For a solution whose excited region is a m
 ends; hence a bump of width `a*` attracts nearby widths when `w(a*) < 0` and repels them when
 `w(a*) > 0`.
 
-Recorded here: the interface equation and the stability criterion it yields. The necessary
-condition and profile is proved in `Domains.Biology.Neuroscience.AmariBumpBumpConditionAndProfile`.
-The sufficiency direction of existence needs shape conditions on the
-lateral-inhibition kernel that the statement used for this module does not fix, so it is not
-stated.
+Recorded here: the interface equation and the stability criterion it yields.
+`bump_condition_and_profile` is proved in
+`Domains.Biology.Neuroscience.AmariBumpBumpConditionAndProfile`. The sufficiency direction of
+existence needs shape conditions on the lateral-inhibition kernel that the statement used for
+this module does not fix, so it is not stated.
 
 Sources: S. Amari, "Dynamics of pattern formation in lateral-inhibition type neural fields",
 Biol. Cybern. 27 (1977) 77–87.
