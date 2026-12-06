@@ -49,7 +49,7 @@ private def loop (a : ℕ) : _root_.Homotopy (0 : F ⟶ F) (0 : F ⟶ F) where
     change ¬ (m + 1 = n) at hrel
     simp only [loopComponent, ite_eq_right hrel]
   comm n := by
-    simp [dNext, prevD, differential_zero, HomologicalComplex.zero_f]
+    simp [dNext, prevD, differential_zero, CochainComplex.of.d, HomologicalComplex.zero_f]
 
 private lemma compatible (a : ℕ) (n m : ℤ) :
     u.f n ≫ (loop a).hom n m = (loop a).hom n m ≫ u.f m := by
@@ -101,27 +101,27 @@ private def lowerCoordinate : cone.X (-2) ⟶ Q :=
 
 private lemma upper_component :
     (upperInput ≫ H.hom 0 (-1)) ≫ upperCoordinate = (2 : ℕ) • 𝟙 Q := by
-  dsimp only [upperInput, H, upperCoordinate]
-  rw [CochainComplex.mappingCone.mapCompatibleHomotopyHom_inr,
+  dsimp only [upperInput, H, upperCoordinate, CochainComplex.mappingCone.mapHomotopyOfCompatible]
+  erw [CochainComplex.mappingCone.mapCompatibleHomotopyHom_inr,
     Category.assoc, CochainComplex.mappingCone.inr_f_snd_v, Category.comp_id]
-  exact component_adjacent 2 0
+  all_goals exact component_adjacent 2 0
 
 private lemma lower_component :
     (lowerInput ≫ H.hom (-1) (-2)) ≫ lowerCoordinate = -((2 : ℕ) • 𝟙 Q) := by
-  dsimp only [lowerInput, H, lowerCoordinate]
-  rw [CochainComplex.mappingCone.mapCompatibleHomotopyHom_inl,
+  dsimp only [lowerInput, H, lowerCoordinate, CochainComplex.mappingCone.mapHomotopyOfCompatible]
+  erw [CochainComplex.mappingCone.mapCompatibleHomotopyHom_inl,
     Preadditive.neg_comp, Category.assoc,
     CochainComplex.mappingCone.inl_v_fst_v, Category.comp_id]
-  rw [component_adjacent 2 0]
+  all_goals rw [component_adjacent 2 0]
 
 example : upperCoordinate.hom ((H.hom 0 (-1)).hom (upperInput.hom (1 : ℚ))) = 2 := by
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) upper_component
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, scalar_two_one] using h
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using h.trans scalar_two_one
 
 example : lowerCoordinate.hom ((H.hom (-1) (-2)).hom (lowerInput.hom (1 : ℚ))) = -2 := by
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) lower_component
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
-    LinearMap.neg_apply, scalar_two_one] using h
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using h.trans
+    (by simpa only [ModuleCat.hom_neg, LinearMap.neg_apply] using congrArg Neg.neg scalar_two_one)
 
 example : H.hom (-1) (-2) ≠ 0 := by
   intro hzero

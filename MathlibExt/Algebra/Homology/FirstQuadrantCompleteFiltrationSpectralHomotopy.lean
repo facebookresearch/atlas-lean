@@ -89,7 +89,7 @@ def horizontalCompleteFiltrationTriangulatedSpectralObjectFunctor :
     ext I
     change (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
         ((horizontalCompleteFiltrationMappingConeNatTrans (𝟙 K)).app I) = 𝟙 _
-    rw [horizontalCompleteFiltrationMappingConeNatTrans_id, CategoryTheory.Functor.map_id]
+    erw [horizontalCompleteFiltrationMappingConeNatTrans_id, CategoryTheory.Functor.map_id]
   map_comp f g := by
     apply CategoryTheory.Triangulated.SpectralObject.hom_ext
     ext I
@@ -99,7 +99,7 @@ def horizontalCompleteFiltrationTriangulatedSpectralObjectFunctor :
           ((horizontalCompleteFiltrationMappingConeNatTrans f).app I) ≫
         (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
           ((horizontalCompleteFiltrationMappingConeNatTrans g).app I)
-    rw [horizontalCompleteFiltrationMappingConeNatTrans_comp, CategoryTheory.Functor.map_comp]
+    erw [horizontalCompleteFiltrationMappingConeNatTrans_comp, CategoryTheory.Functor.map_comp]
 
 /-- For a nonnegative homological bicomplex K in a preadditive
 category with a zero object and finite coproducts, the complete
