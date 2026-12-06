@@ -6,7 +6,9 @@ Let a (possibly randomized) cipher with an arbitrary key distribution be perfect
 
 The adversary's view in the experiment with bit $b$ is its state together with a sample of $E(K, m_b)$; these laws are equal for $b = 0, 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Semantic security with error $\varepsilon$](../../security-games/semantic-security-and-indistinguishability/semantically-secure.md)
 - [The group one-time pad is perfectly secret](../one-time-pad-over-a-finite-group/group-otp-perfectly-secret.md)
