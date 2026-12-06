@@ -14,7 +14,9 @@ $$
 
 The minimization runs over all efficient vectors, not only over imputations, and neither the empty coalition nor $N$ enters $\mu_v$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cooperative game with transferable utility](../shapley-value/coop-game.md)
 - [Proper nonempty coalitions](mem-proper-coalitions.md)
