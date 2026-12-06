@@ -1,6 +1,6 @@
 # Flat-output spline reduction of kinodynamic planning
 
-For a differentially flat system with reconstruction order $r + 1$, every smooth flat-output curve $y : [0, T] \to \mathbb{R}^m$ of class $C^{r+1}$ whose jet stays in the regular domain maps directly to an exact dynamically feasible state–control trajectory $(x(t), u(t))$, reducing two-point kinodynamic boundary-value planning to unconstrained flat-space interpolation.
+For a differentially flat system with reconstruction order $r + 1$, every smooth flat-output curve $y : [0, T] \to \mathbb{R}^m$ of class $C^{r+1}$ whose jet stays in the regular domain maps directly to an exact dynamically feasible state–control trajectory $(x(t), u(t))$, reducing two-point kinodynamic boundary-value planning to interpolation in flat-output space subject to the regular-domain condition.
 
 Let $\dot x = f(x, u)$ be a differentially flat system on an open jet domain $\mathcal{O}_\Psi$ with flat output $y \in \mathbb{R}^m$ and smooth algebraic recovery maps $x = \Psi_x(y, \dots, y^{(r)})$ and $u = \Psi_u(y, \dots, y^{(r+1)})$. Fix a horizon $T > 0$ and endpoint flat jets $J_0 = (y_0, \dots, y_0^{(r)})$ and $J_T = (y_T, \dots, y_T^{(r)})$ whose images define boundary states $x_0 = \Psi_x(J_0)$ and $x_T = \Psi_x(J_T)$.
 

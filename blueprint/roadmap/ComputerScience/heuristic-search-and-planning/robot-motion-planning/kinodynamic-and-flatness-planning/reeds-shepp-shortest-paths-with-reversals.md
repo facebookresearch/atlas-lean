@@ -1,6 +1,6 @@
 # Reeds–Shepp shortest paths with reversals
 
-Allowing both forward and reverse motion ($v \in \{-1, +1\}$) on a planar car with minimum turning radius $\rho > 0$ yields a symmetric shortest-path family in which every pair of poses in $\mathrm{SE}(2)$ is joined by a minimum-length trajectory from a finite sufficient list of 48 canonical word patterns.
+Allowing both forward and reverse motion ($v \in [-1, 1]$) on a planar car with minimum turning radius $\rho > 0$ yields a symmetric shortest-path family in which every pair of poses in $\mathrm{SE}(2)$ is joined by a minimum-length trajectory from a finite sufficient list of 48 canonical word patterns.
 
 Consider the **Reeds–Shepp car** on $\mathrm{SE}(2)$ with minimum turning radius $\rho > 0$, bidirectional velocity $v \in [-1, 1]$, and steering curvature $u \in [-1/\rho, 1/\rho]$:
 
@@ -10,7 +10,9 @@ $$
 
 minimizing total path length $\int_0^{T_f} |v(t)|\,dt$ between prescribed poses $q_0, q_1 \in \mathrm{SE}(2)$. Denote left/right circular arcs by $L, R$ (collectively $C$), straight segments by $S$, direction cusps (reversals where $v$ flips sign) by $|$, and equal-length or $\pi/2$-constrained arcs by subscripts.
 
-**Theorem (Reeds–Shepp, 1990).** For every pair of poses $q_0, q_1 \in \mathrm{SE}(2)$, a minimum-length Reeds–Shepp trajectory exists and belongs to a finite sufficient set of **48 canonical motion words** organized into nine base families (covering at most five elementary segments and at most two reversals, such as $C|C|C$, $CC|C$, $C|CC$, $CSC$, $CC_\beta|C_\beta C$, $C|C_\beta C_\beta|C$, $C|C_{\pi/2}SC$, $CSC_{\pi/2}|C$, and $C|C_{\pi/2}SC_{\pi/2}|C$; later geometric refinement reduces the minimal sufficient list to 46 words).
+**Theorem (Reeds–Shepp, 1990).** For every pair of poses $q_0, q_1 \in \mathrm{SE}(2)$, a minimum-length Reeds–Shepp trajectory exists and belongs to a finite sufficient set of **48 canonical motion words** organized into nine base families (covering at most five elementary segments and at most two reversals, such as $C|C|C$, $CC|C$, $C|CC$, $CSC$, $CC_\beta|C_\beta C$, $C|C_\beta C_\beta|C$, $C|C_{\pi/2}SC$, $CSC_{\pi/2}|C$, and $C|C_{\pi/2}SC_{\pi/2}|C$).
+
+Sussmann and Tang (1991) later reduced the sufficient list to 46 words (LaValle 2006, Section 15.3.2).
 
 ## Proof route
 
@@ -24,13 +26,15 @@ so $|v| = 1$ with direction reversals where the full switching function $\lambda
 
 ## Depends on
 
-- [Dubins shortest bounded-curvature paths](dubins-shortest-bounded-curvature-paths.md)
 - [Car-like robot with steering is globally controllable](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
 
 ## Proof depends on
 
-- [Dubins shortest bounded-curvature paths](dubins-shortest-bounded-curvature-paths.md)
 - [Car-like robot with steering is globally controllable](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
+
+## Background
+
+- [Dubins shortest bounded-curvature paths](dubins-shortest-bounded-curvature-paths.md)
 
 ## Sources
 

@@ -20,9 +20,13 @@ Such a map $y$ is called a **flat output** of the system.
 
 ## Depends on
 
-- [The forward dynamics of a robot as a control-affine state-space system](../../../../Physics/classical-mechanics/robot-dynamics-and-control/the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
+None.
 
 ## Proof depends on
+
+None.
+
+## Background
 
 - [The forward dynamics of a robot as a control-affine state-space system](../../../../Physics/classical-mechanics/robot-dynamics-and-control/the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
 
