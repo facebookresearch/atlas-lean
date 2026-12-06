@@ -47,7 +47,6 @@ public import MathlibExt.Combinatorics.Enumerative.SquareTorusDiagonalReflection
 public import MathlibExt.Combinatorics.Enumerative.CylinderBurnside
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusQuarterTurnEven
 public import MathlibExt.Combinatorics.Enumerative.TilingOrbitProduct
-public import MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilingsSquareTorusR2fEven
 
 namespace MetaMathlibExt
 
