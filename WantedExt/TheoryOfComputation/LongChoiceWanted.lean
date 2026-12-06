@@ -89,7 +89,8 @@ def PLC : Set SearchRel :=
   { R | R ∈ TFNP ∧ ∃ p : Polynomial ℕ, SearchRed R (longChoice p) }
 
 /-- The circuit `Pᵢ` of the instance as a function of exactly `i + 2` elements of `{0,1}ⁿ`;
-it is constantly `false` when `i ≥ n - 1`. -/
+it is constantly `false` when `i` is at least the number of circuits of the instance (so when
+`i ≥ n - 1` on a valid instance). -/
 def predicate (I : LongChoiceInstance) (i : ℕ)
     (a : Fin (i + 2) → { x : List Bool // x.length = I.1.length }) : Bool :=
   evalPredicate I i (List.ofFn fun k => (a k).val)
