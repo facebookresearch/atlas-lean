@@ -4,9 +4,9 @@ The cost of one costed `step` of command `c` in state `σ` with
 continuation stack `pending`, plus the continuation cost `f`, resolved demonically: the
 immediate cost plus the supremum, over the alternatives the step offers the scheduler, of the
 expected value of `f` under each alternative. Here `f` sends abort (`none`) and each normal
-successor (`some (σ', todo)`) to its run-time. Taking the supremum is the source's worst-case
-convention for `□`: of the two branches, the scheduler executes the one with the greatest
-run-time.
+successor (`some (σ', todo)`) to its run-time. For `□` the source states: "we take a demonic
+view where we assume that out of C₁ and C₂ we execute the program with the greatest run–time"
+(Section 2, p. 5 of the author copy).
 
 ## Sources
 
