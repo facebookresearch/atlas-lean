@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Dynamics.StochasticMatrixModel
+public import MathlibExt.Analysis.Matrix.Conorm
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
@@ -29,21 +31,20 @@ feedback), some power of every matrix at a strictly positive state is strictly p
 low-density growth rate `r₀` and the high-density growth rate `rInfty` are the almost sure
 limits of `(1/t) log ‖A(0,ξ_t) ⋯ A(0,ξ_1)‖` and of `lim_{c→∞} (1/t) log ‖A(c1,ξ_t) ⋯ A(c1,ξ_1)‖`
 (deterministic by the subadditive ergodic theorem; the finite-density rates are nondecreasing
-in `c`). Then: if `r₀ > 0` every strictly positive trajectory is unbounded almost surely; if
+in `c`). Then: if `r₀ > 0` every strictly positive trajectory has `‖X_t‖ → ∞` almost surely; if
 `rInfty < 0` every trajectory tends to `0` almost surely; if `r₀ < 0 < rInfty` then trajectories
 started small go extinct with probability arbitrarily close to `1` and trajectories started
 large grow unboundedly with probability arbitrarily close to `1`.
 
 ## Main definitions
 
-* `matProduct`: the matrix product `A(x,ξ_t) ⋯ A(x,ξ_1)` at fixed density `x`.
-* `logNormMatProduct`: `log ‖A(x,ξ_t) ⋯ A(x,ξ_1)‖` in `EReal`.
-* `conorm`: the co-norm `co(M) = min_{‖x‖=1} ‖Mx‖` of a matrix.
-* `traj`: the trajectory `X_{t+1} = A(X_t, ξ_{t+1}) X_t` from an initial state.
+The model's matrix products, their log-norms and its trajectories are
+`Domains.Biology.Dynamics.StochasticMatrixModel.matProduct`, `logNormMatProduct` and `traj`,
+and the co-norm `co(M) = inf_{‖x‖=1} ‖Mx‖` is `MathlibExt.Matrix.conorm`.
 
 ## Main statements
 
-* `positiveDensity_trichotomy`: **Theorem 3.1 of Schreiber** (arXiv:1701.08443): the
+* `positiveDensity_trichotomy`: **Theorem 3.1 of Schreiber** (arXiv:1701.08443v1): the
   unconditional-persistence, unconditional-extinction, and conditional
   persistence-and-extinction trichotomy for the growth rates `r₀` and `rInfty`.
 
@@ -51,7 +52,7 @@ large grow unboundedly with probability arbitrarily close to `1`.
 
 * S. J. Schreiber, *A dynamical trichotomy for structured populations experiencing positive
   density-dependence in stochastic environments*, Springer Proceedings in Mathematics &
-  Statistics (2017), 55–66, https://doi.org/10.1007/978-981-10-6409-8_3; arXiv:1701.08443,
+  Statistics (2017), 55–66, https://doi.org/10.1007/978-981-10-6409-8_3; arXiv:1701.08443v1,
   Section 2 (assumptions A1–A5) and Section 3, Theorem 3.1,
   https://doi.org/10.48550/arXiv.1701.08443.
 -/
@@ -62,34 +63,9 @@ namespace WantedExt.Biology.PositiveDensityTrichotomyWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped Matrix ENNReal
+open MathlibExt.Matrix Domains.Biology.Dynamics.StochasticMatrixModel
 
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup
-
-/-- The fixed-density matrix product `A(x,ξ_t) ⋯ A(x,ξ_1)` (the identity for `t = 0`). -/
-def matProduct {n : ℕ} {E Ω : Type*}
-    (A : (Fin n → ℝ) → E → Matrix (Fin n) (Fin n) ℝ)
-    (ξ : ℕ → Ω → E) (x : Fin n → ℝ) : ℕ → Ω → Matrix (Fin n) (Fin n) ℝ
-  | 0, _ => 1
-  | t + 1, ω => A x (ξ (t + 1) ω) * matProduct A ξ x t ω
-
-/-- `log ‖A(x,ξ_t) ⋯ A(x,ξ_1)‖` in `EReal` (equal to `-∞` when the product is zero), for the
-`ℓ∞` operator norm. -/
-noncomputable def logNormMatProduct {n : ℕ} {E Ω : Type*}
-    (A : (Fin n → ℝ) → E → Matrix (Fin n) (Fin n) ℝ)
-    (ξ : ℕ → Ω → E) (x : Fin n → ℝ) (t : ℕ) (ω : Ω) : EReal :=
-  ENNReal.log (‖matProduct A ξ x t ω‖₊ : ℝ≥0∞)
-
-/-- The co-norm `co(M) = min_{‖x‖=1} ‖Mx‖` of a matrix: the least amount by which `M`
-stretches a unit vector (an infimum over the unit sphere, for the sup norm). -/
-noncomputable def conorm {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
-  sInf {y : ℝ | ∃ x : Fin n → ℝ, ‖x‖ = 1 ∧ ‖M *ᵥ x‖ = y}
-
-/-- The trajectory `X_{t+1} = A(X_t, ξ_{t+1}) X_t` from the initial state `x` (`X_0 = x`). -/
-def traj {n : ℕ} {E Ω : Type*}
-    (A : (Fin n → ℝ) → E → Matrix (Fin n) (Fin n) ℝ)
-    (ξ : ℕ → Ω → E) (x : Fin n → ℝ) : ℕ → Ω → (Fin n → ℝ)
-  | 0, _ => x
-  | t + 1, ω => (A (traj A ξ x t ω) (ξ (t + 1) ω)) *ᵥ (traj A ξ x t ω)
 
 /-- **Dynamical trichotomy for positively density-dependent stochastic matrix models**
 (Schreiber 2017, Theorem 3.1). For the model `X_{t+1} = A(X_t, ξ_{t+1}) X_t` on `[0,∞)^n`
@@ -111,7 +87,7 @@ expectation) are supplied as made explicit here.
 
 Sources: S. J. Schreiber, "A Dynamical Trichotomy for Structured Populations Experiencing
 Positive Density-Dependence in Stochastic Environments", Springer Proceedings in Mathematics
-& Statistics (2017), 55–66, https://doi.org/10.1007/978-981-10-6409-8_3; arXiv:1701.08443,
+& Statistics (2017), 55–66, https://doi.org/10.1007/978-981-10-6409-8_3; arXiv:1701.08443v1,
 Section 2 (A1–A5) and Section 3, Theorem 3.1, https://doi.org/10.48550/arXiv.1701.08443. -/
 public theorem_wanted positiveDensity_trichotomy {n : ℕ} (hn : 0 < n)
     {E : Type*} [MetricSpace E] [TopologicalSpace.SeparableSpace E] [MeasurableSpace E]
