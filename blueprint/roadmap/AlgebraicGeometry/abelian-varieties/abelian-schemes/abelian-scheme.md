@@ -24,6 +24,10 @@ This node has no prerequisites.
 
 This node has no prerequisites.
 
+## Remarks
+
+[Abelian Scheme](abelian-schemes-and-relative-poincare-families/abelian-scheme.md) states the definition with the group scheme also required to be commutative. Conrad defines an abelian scheme over $S$ as "a smooth proper $S$-group with connected (geometric) fibers" and adds: "The commutativity is automatic, but non-trivial; it rests on deformation-theoretic arguments given early in Chapter 6 of Mumford's GIT book" (Section 1, p. 1).
+
 ## Sources
 
 - D. Mumford, *Geometric Invariant Theory*, Ergebnisse der Mathematik 34, Springer, 1965:
@@ -41,3 +45,4 @@ This node has no prerequisites.
   geometrically reduced and separated); Chapter I, §1, pp. 7–8 (group varieties are
   nonsingular; connected group varieties are geometrically connected; an abelian variety is a complete
   connected group variety) and §16, p. 67 (families of abelian varieties).
+- B. Conrad, *Néron models, Tamagawa factors, and Tate-Shafarevich groups*, notes (14 October 2015), <https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf>: Section 1, p. 1 (abelian schemes; their commutativity).
