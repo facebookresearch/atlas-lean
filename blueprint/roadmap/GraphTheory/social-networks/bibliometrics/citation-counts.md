@@ -18,13 +18,11 @@ An invented citing work U contains two mentions of A. One index records `U → p
 
 Use [set projection](../../../ComputerScience/databases/relational-algebra/project.md) on the resolved rows to keep only source and target keys. Start the count from the target list, not just the resulting pairs, or uncited works will disappear. Compare [document frequency](../../../ComputerScience/databases/information-retrieval/df.md): it counts *documents containing a term*, not the number of times the term occurs. Here the distinct objects are *works citing a target*, not search results.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond finite sets and cardinality.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

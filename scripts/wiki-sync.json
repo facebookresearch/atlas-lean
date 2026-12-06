@@ -97209,6 +97209,8 @@
 "MathlibExt.GraphTheory.RandomGraphSpanningHypercubeErdosProblem578Wanted.randomGraphContainsHypercube": "73db26de0f2ca29b",
 "MathlibExt.GraphTheory.RandomGraphSpanningHypercubeErdosProblem578Wanted.randomGraphContainsHypercube_holds": "785fa8dd73da1c80",
 "MathlibExt.GraphTheory.RazborovTriangleDensityWanted.razborov_minimum_triangle_density": "ae85388acb46ed6e",
+"MathlibExt.GraphTheory.ReferenceRowsCitationCountsWanted.citationPairs": "6b13b20ccd2edf72",
+"MathlibExt.GraphTheory.ReferenceRowsCitationCountsWanted.observedCitationCount": "bdb5eefb3c2f04fb",
 "MathlibExt.GraphTheory.RegularDiracCyclicSubsetsErdosProblem622Wanted.cyclicSubsetCount": "8681bee7b00d7dc0",
 "MathlibExt.GraphTheory.RegularDiracCyclicSubsetsErdosProblem622Wanted.regularDiracManyCyclicSubsets": "b23fd3a4c7e1c484",
 "MathlibExt.GraphTheory.RegularDiracCyclicSubsetsErdosProblem622Wanted.regularDiracManyCyclicSubsets_holds": "1ddcc5fb4392b22d",
