@@ -1,3 +1,5 @@
 # Is Poisson
 
-Skew-symmetry and the coordinate Jacobi identity for a bracket matrix.
+A bracket matrix `Π` is Poisson: `Π^{μν}(x) = -Π^{νμ}(x)` and, for all `x`, `μ`, `ν`, `ρ`, the
+coordinate Jacobi identity
+`∑_κ (Π^{μκ} ∂_κ Π^{νρ} + Π^{νκ} ∂_κ Π^{ρμ} + Π^{ρκ} ∂_κ Π^{μν})(x) = 0`.

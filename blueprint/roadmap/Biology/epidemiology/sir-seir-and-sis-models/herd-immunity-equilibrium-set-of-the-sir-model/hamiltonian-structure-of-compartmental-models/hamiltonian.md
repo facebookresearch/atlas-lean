@@ -1,3 +1,3 @@
 # Hamiltonian
 
-The Hamiltonian is the total population.
+The total population `H(x) = ∑_μ x^μ`.
