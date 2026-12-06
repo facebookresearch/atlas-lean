@@ -17,33 +17,42 @@ open scoped BigOperators
 
 namespace WantedExt.Biology.ProteinFamilyPottsWanted
 
-/-- The independent-site probability of a sequence with column frequencies `f`. -/
+/-- The independent-site probability `∏ i, f_i(a_i)` of a sequence `a` with column
+frequencies `f`. Figliuzzi et al. define `P_IND(a) = ∏ i, f_i(a_i)` for the regularized column
+frequencies `f_i` of the alignment (Eq. 8). -/
 noncomputable def profileProbability {L q : ℕ} (f : Fin L → Fin q → ℝ)
     (a : Fin L → Fin q) : ℝ :=
   ∏ i, f i (a i)
 
-/-- The profile score, with single-site fields equal to log frequencies. -/
+/-- The profile score `∑ i, log f_i(a_i)` of a sequence `a`: single-site fields equal to log
+frequencies, with the logarithm's value at nonpositive entries a convention. Figliuzzi et al.
+take `φ_i(a) = log f_i(a)` for the regularized column frequencies (Eq. 9). -/
 noncomputable def profileScore {L q : ℕ} (f : Fin L → Fin q → ℝ)
     (a : Fin L → Fin q) : ℝ :=
   ∑ i, Real.log (f i (a i))
 
-/-- Symmetric extension of the upper-triangular coupling table; diagonal entries are unused. -/
+/-- Symmetric extension of the upper-triangular coupling table: the coupling of sites `i`, `j`
+with residues `x`, `y` is `J_ij(x, y)` for `i < j`, `J_ji(y, x)` for `i > j`, and `0` for
+`i = j`. -/
 noncomputable def coupling {L q : ℕ} (J : Fin L → Fin L → Fin q → Fin q → ℝ)
     (i j : Fin L) (x y : Fin q) : ℝ :=
   if i < j then J i j x y else if j < i then J j i y x else 0
 
-/-- The pairwise Potts score, counting each distinct pair of sites once. -/
+/-- The pairwise Potts score `∑ i, h_i(a_i) + ∑ i < j, J_ij(a_i, a_j)` of a sequence `a`,
+counting each distinct pair of sites once. The source sums couplings over `1 ≤ i ≤ j ≤ L`
+(Figliuzzi et al., Eqs. 3 and 11); here diagonal terms are absorbed into the fields. -/
 noncomputable def pottsScore {L q : ℕ} (h : Fin L → Fin q → ℝ)
     (J : Fin L → Fin L → Fin q → Fin q → ℝ) (a : Fin L → Fin q) : ℝ :=
   (∑ i, h i (a i)) +
     ∑ i, ∑ j ∈ Finset.univ.filter (fun j => i < j), J i j (a i) (a j)
 
-/-- The partition function sums Potts weights over every sequence. -/
+/-- The partition function `Z(h, J) = ∑ a, exp(pottsScore h J a)`, summed over every
+sequence `a`. -/
 noncomputable def partitionFunction {L q : ℕ} (h : Fin L → Fin q → ℝ)
     (J : Fin L → Fin L → Fin q → Fin q → ℝ) : ℝ :=
   ∑ a : Fin L → Fin q, Real.exp (pottsScore h J a)
 
-/-- The normalized exponential probability of a sequence in the Potts model. -/
+/-- The Potts probability `exp(pottsScore h J a) / Z(h, J)` of a sequence `a`. -/
 noncomputable def pottsProbability {L q : ℕ} (h : Fin L → Fin q → ℝ)
     (J : Fin L → Fin L → Fin q → Fin q → ℝ) (a : Fin L → Fin q) : ℝ :=
   Real.exp (pottsScore h J a) / partitionFunction h J
@@ -61,9 +70,10 @@ other sites. Thus background residues enter through the coupling sum; this does 
 that every background change alters the effect. The profile effect depends only on the old
 and new residue at the substituted site, so it agrees between backgrounds sharing that residue.
 Strict positivity of regularized frequencies permits real logarithms; their column sums are
-one, and `[NeZero q]` makes the alphabet nonempty. Only distinct-site interactions are counted;
-a diagonal interaction can be absorbed into a single-site field. The motivating alphabet has
-20 amino acids and a gap, represented by the instance `q = 21`.
+one, and the alphabet of `q` symbols is nonempty. Only distinct-site interactions are counted.
+As background, not part of the statement: the source sums couplings over `i ≤ j` (Eqs. 3 and
+11) and its Eq. 4 over all `j`, and a diagonal interaction can be absorbed into a single-site
+field. The source's alphabet has 20 amino acids and a gap, so `q = 21`.
 
 Source: M. Figliuzzi, H. Jacquier, A. Schug, O. Tenaillon and M. Weigt,
 "Coevolutionary landscape inference and the context-dependence of mutations in beta-lactamase
