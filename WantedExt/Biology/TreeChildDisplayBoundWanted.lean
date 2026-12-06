@@ -93,10 +93,7 @@ def HasUnderlying3Cycle {n : ℕ} {V : Type*} [Finite V] [DecidableEq V]
   ∃ u v w : V, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧
     N.UAdj u v ∧ N.UAdj v w ∧ N.UAdj u w
 
-/-- A choice of one incoming arc at each reticulation. In a tree-child network,
-embeddings of displayed trees are exactly the arc sets consisting of all tree
-arcs together with one chosen incoming arc per reticulation (source,
-Section 2). -/
+/-- A choice of one incoming arc at each reticulation. -/
 abbrev RetChoice {n : ℕ} {V : Type*} [Finite V] [DecidableEq V]
     (N : PhyloNetwork n V) :=
   (r : {v : V // N.IsReticulation v}) → {u : V // N.Adj u r.val}
@@ -117,8 +114,7 @@ noncomputable def descLeaves {n : ℕ} {V : Type*} [Finite V] [DecidableEq V]
     Relation.ReflTransGen (N.keptAdj c) w (N.leaf x))
 
 /-- The cluster set of the tree displayed via `c`: the descendant leaf sets of
-all vertices. Suppressing in-degree-one out-degree-one vertices does not change
-these sets, so this is the cluster hierarchy of the displayed binary `X`-tree. -/
+all vertices. -/
 noncomputable def clustersOf {n : ℕ} {V : Type*} [Finite V] [DecidableEq V]
     (N : PhyloNetwork n V) (c : N.RetChoice) : Finset (Finset (Fin n)) := by
   classical
@@ -126,10 +122,9 @@ noncomputable def clustersOf {n : ℕ} {V : Type*} [Finite V] [DecidableEq V]
     letI := Fintype.ofFinite V
     Finset.univ.image (fun w : V => N.descLeaves c w)
 
-/-- The set `T(N)` of displayed trees, identified with their cluster
-hierarchies: rooted `X`-trees up to leaf-preserving isomorphism are in
-bijection with their cluster sets, so the number of distinct displayed trees is
-the number of distinct cluster sets arising from reticulation-arc choices. -/
+/-- The set `T(N)` of displayed trees, each identified with its cluster
+hierarchy: the distinct cluster sets `clustersOf c` over all choices `c` of
+reticulation arcs. -/
 noncomputable def displayedTrees {n : ℕ} {V : Type*} [Finite V] [DecidableEq V]
     (N : PhyloNetwork n V) : Finset (Finset (Finset (Fin n))) := by
   classical
@@ -146,8 +141,7 @@ def ConnSet {n : ℕ} {V : Type*} [Finite V] [DecidableEq V]
 
 /-- A **non-trivial 2-connected component**: a maximal vertex set with at least
 three vertices that is connected and stays connected after deleting any single
-vertex. A 2-connected component on fewer than three vertices is a single edge,
-which the source calls trivial. -/
+vertex. -/
 def IsNontrivial2CC {n : ℕ} {V : Type*} [Finite V] [DecidableEq V]
     (N : PhyloNetwork n V) (S : Finset V) : Prop :=
   3 ≤ S.card ∧ N.ConnSet S ∧ (∀ x ∈ S, N.ConnSet (S.erase x)) ∧
@@ -155,7 +149,7 @@ def IsNontrivial2CC {n : ℕ} {V : Type*} [Finite V] [DecidableEq V]
       (∀ x ∈ T, N.ConnSet (T.erase x)) → T = S
 
 /-- The arc set of the **core** (non-pendant arcs) of a 2-tight caterpillar
-ladder (source, Section 2 and Lemma 4.1): vertices `0, 1, 2, 3` are the tree
+ladder (source, Section 2): vertices `0, 1, 2, 3` are the tree
 vertices `u₁, u₂, u'₁, u'₂` and `4, 5` the reticulations `v₁, v₂`; the arcs are
 the spine `(u'₂, u'₁), (u'₁, u₂), (u₂, u₁)` and the rungs
 `(u'₁, v₁), (u₁, v₁), (u'₂, v₂), (u₂, v₂)`. -/
@@ -220,7 +214,15 @@ equality holds if and only if `N` is an octopus.
 
 Displayed trees up to leaf-preserving isomorphism are identified with their
 cluster hierarchies, and the single-vertex network on one leaf is allowed, as
-in the source.
+in the source. In a tree-child network, embeddings of displayed trees are exactly
+the arc sets consisting of all tree arcs together with one chosen incoming arc per
+reticulation (source, Section 2). Suppressing in-degree-one out-degree-one
+vertices does not change the descendant leaf sets, so `clustersOf c` is the cluster
+hierarchy of the displayed binary `X`-tree; rooted `X`-trees up to leaf-preserving
+isomorphism are in bijection with their cluster sets, so the number of distinct
+displayed trees is the number of distinct cluster sets arising from
+reticulation-arc choices. A 2-connected component on fewer than three vertices is
+a single edge, which the source calls trivial.
 
 Source: C. Semple, K. Wicke, "A sharp lower bound for the number of
 phylogenetic trees displayed by a tree-child network", Annals of Combinatorics

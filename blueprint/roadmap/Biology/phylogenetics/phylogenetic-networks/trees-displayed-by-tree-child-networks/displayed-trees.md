@@ -1,6 +1,5 @@
 # Displayed Trees
 
-The set `T(N)` of displayed trees, identified with their cluster
-hierarchies: rooted `X`-trees up to leaf-preserving isomorphism are in
-bijection with their cluster sets, so the number of distinct displayed trees is
-the number of distinct cluster sets arising from reticulation-arc choices.
+The set `T(N)` of displayed trees, each identified with its cluster
+hierarchy: the distinct cluster sets `clustersOf c` over all choices `c` of
+reticulation arcs.
