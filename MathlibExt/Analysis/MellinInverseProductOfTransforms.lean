@@ -160,10 +160,15 @@ theorem mellinInv_prod_transform_inv_sub_pow {r m : ℕ} (hm : 2 ≤ m) {a σ : 
     rw [hprod, hF, smul_eq_mul]
     simp only
     rw [integral_mul_const, integral_const_mul, mul_assoc]
-  have hcpow : ∀ x : ℝ, 0 < x → ∀ t : Fin r → ℝ, (∀ j, 0 < t j) → ∀ y : ℝ,
-      F x (y, t) = ((x * ∏ j, t j : ℝ) : ℂ) ^ (-((σ : ℂ) + y * I)) •
-        (((σ : ℂ) + y * I - a) ^ m)⁻¹ := by
-    intro x hx t ht y
+  -- For `x > 0` and `t j > 0` for every `j`, the line integral of the `t`-section of
+  -- `F x`, scaled by `1 / (2 * Real.pi)`, equals `Iv (x * ∏ j, t j)`.
+  have hsec : ∀ x : ℝ, 0 < x → ∀ t : Fin r → ℝ, (∀ j, 0 < t j) →
+      (1 / (2 * Real.pi) : ℝ) • ∫ y, F x (y, t) = Iv (x * ∏ j, t j) := by
+    intro x hx t ht
+    simp only [hIv, mellinInv]
+    congr 1
+    refine integral_congr_ae (ae_of_all _ fun y => ?_)
+    beta_reduce
     rw [hF, smul_eq_mul, ofReal_mul,
       mul_cpow_ofReal_nonneg hx.le (Finset.prod_nonneg fun j _ => (ht j).le),
       ofReal_prod_cpow _ t (fun j => (ht j).le)]
@@ -172,18 +177,12 @@ theorem mellinInv_prod_transform_inv_sub_pow {r m : ℕ} (hm : 2 ≤ m) {a σ : 
     have hswap := integral_integral_swap (f := fun y t => F x (y, t)) (hFint x hx)
     simp only [hJ, mellinInv, hline x]
     rw [hswap, ← integral_smul]
-    refine integral_congr_ae (hposP.mono fun t ht => ?_)
-    simp only [hIv, mellinInv]
-    congr 1
-    exact integral_congr_ae (ae_of_all _ fun y => hcpow x hx t ht y)
+    exact integral_congr_ae (hposP.mono fun t ht => hsec x hx t ht)
   -- Integrability of `t ↦ I(x ∏ t_j)`.
   have hKint : ∀ x : ℝ, 0 < x → Integrable (fun t => Iv (x * ∏ j, t j)) P := by
     intro x hx
     have h := ((hFint x hx).swap.integral_prod_left).smul (1 / (2 * Real.pi) : ℝ)
-    refine h.congr (hposP.mono fun t ht => ?_)
-    simp only [Pi.smul_apply, Function.comp_apply, Prod.swap_prod_mk, hIv, mellinInv]
-    congr 1
-    exact integral_congr_ae (ae_of_all _ fun y => hcpow x hx t ht y)
+    exact h.congr (hposP.mono fun t ht => hsec x hx t ht)
   -- Lemme 1 for `I`.
   obtain ⟨hInn, hIac⟩ := mellinInv_inv_sub_pow_nonneg_antitoneOn_convexOn hm ha
   have hIreal : ∀ z : ℝ, 0 < z → Iv z = ((Iv z).re : ℂ) := fun z hz =>
