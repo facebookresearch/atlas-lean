@@ -22,7 +22,6 @@ Pure **stripes (rolls)** have one nonzero amplitude ($|A_1| > 0, A_2 = A_3 = 0$)
 
 - [Turing instability](../../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
 - [Critical wavenumber squared](../../turing-patterns-and-diffusion-driven-instability/critical-wavenumber-sq.md)
-- [Turing pattern branch](../../../../Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/turing-pattern-branch.md)
 
 ## Proof depends on
 

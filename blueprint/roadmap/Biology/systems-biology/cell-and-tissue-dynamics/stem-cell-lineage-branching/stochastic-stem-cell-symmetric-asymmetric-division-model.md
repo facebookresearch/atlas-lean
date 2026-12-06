@@ -15,7 +15,8 @@ Equivalently, $N(t)$ is a linear continuous-time birth–death process on $\math
 
 ## Depends on
 
-- [Finite birth–death chain generator](../../../../Probability/markov-chains/finite-birth-death-chains-and-moment-closure/birth-death-generator.md)
+- [Kendall's law of the linear birth–death process](../../../../Probability/branching-processes/linear-birth-death-process/prob.md)
+- [Mean population size of the linear birth–death process](../../../../Probability/branching-processes/linear-birth-death-process/has-sum-mul-prob.md)
 
 ## Proof depends on
 
