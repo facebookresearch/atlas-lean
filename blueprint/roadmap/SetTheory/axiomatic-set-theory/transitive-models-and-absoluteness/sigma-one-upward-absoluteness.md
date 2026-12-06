@@ -20,6 +20,10 @@ and $\Pi_1$, are absolute for transitive models of ZF.
 - [Δ₀ formulas are absolute for transitive classes](delta-zero-absoluteness.md)
 - [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
 
+## Proof depends on
+
+- [Relativizing derivations to a nonempty class](relativizing-derivations.md)
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,
