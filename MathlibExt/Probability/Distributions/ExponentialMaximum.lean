@@ -20,10 +20,10 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # The maximum of independent exponential random variables
 
-For finitely many independent real random variables `X i`, the maximum `⨆ i, X i` has the
-distribution function `t ↦ ∏ i, P(X i ≤ t)`. For `m ≥ 1` independent exponential random variables
-with a common rate `r > 0`, the maximum has expectation `(1 + 1/2 + ⋯ + 1/m) / r`, so the `i`-th
-of them adds `1 / (i r)` to the expected maximum.
+For finitely many, and at least one, independent real random variables `X i`, the maximum
+`⨆ i, X i` has the distribution function `t ↦ ∏ i, P(X i ≤ t)`. For `m ≥ 1` independent
+exponential random variables with a common rate `r > 0`, the maximum has expectation
+`(1 + 1/2 + ⋯ + 1/m) / r`, so the `i`-th of them adds `1 / (i r)` to the expected maximum.
 
 ## Main results
 
@@ -38,6 +38,12 @@ The expectation is computed with the layer-cake formula
 `Integrable.integral_eq_integral_meas_lt`: for `t > 0` the maximum exceeds `t` with probability
 `1 - (1 - e^{-r t})^m`, and `t ↦ r⁻¹ ∑_{j < m} (1 - e^{-r t})^{j+1} / (j + 1)` is an
 antiderivative of that function, by the geometric sum `geom_sum_mul`.
+
+`Reliability.parallel_survival_eq_finset` (`MathlibExt/Probability/Reliability/SystemSurvival.lean`)
+is related: it states the complementary survival form,
+`P(∃ i ∈ s, x < T i) = 1 - ∏_{i ∈ s} (1 - P(x < T i))`, for independent measurable `T i` on a
+probability space. `iIndepFun.measureReal_iSup_le` takes no measurability hypothesis and no
+probability-measure instance, and is stated for the event `⨆ i, X i ≤ t`.
 -/
 
 @[expose] public section
