@@ -18,6 +18,12 @@ import Mathlib.Tactic
 This module proves that the prefix-restricted reciprocal terms of a positive
 integer sum to the integral of $1/(n + x)$ over $[0, 1)$ against the Irwin
 measure.
+
+## References
+
+* Jean-François Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26 (2026),
+  Article A11, Proposition 4 (p. 8) and Theorem 3 (pp. 16–17).
+  https://math.colgate.edu/~integers/aa11/aa11.pdf
 -/
 
 namespace MetaMathlibExt
@@ -829,6 +835,19 @@ public theorem integral_eq_leadingReciprocal_hasSum
         digitCount b d m = digitCount b d n + k) := hP
     exact hne (by simp [leadingReciprocalTerm, hP'])
   exact (hasSum_subtype_iff_of_support_subset hsup).mp hsub
+
+/-- **A prefix forces a minimum digit count.** In a base $b > 1$, the prefix-restricted
+reciprocal term for a positive prefix $n$ is zero at every $m$ if the prescribed count $k$ of
+digit $d$ is smaller than its count in $n$. -/
+public theorem leadingReciprocalTerm_eq_zero_of_lt_digitCount {b d k n m : ℕ}
+    (hb : 1 < b) (hn : 0 < n) (hk : k < digitCount b d n) :
+    leadingReciprocalTerm b d k n m = 0 := by
+  by_contra hne
+  obtain ⟨_, _, hlead, hcount⟩ := leadingReciprocalTerm_ne_zero_iff.mp hne
+  have hdigits :=
+    integral_eq_leadingReciprocal_hasSum.digits_eq_paddedDigits_append b n m hb hn hlead
+  have hsplit := digitCount_eq_count_add_of_digits_eq_append (d := d) hdigits
+  omega
 
 end
 

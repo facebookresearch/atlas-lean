@@ -15,15 +15,12 @@ inequality and Parseval's formula.
 - [Bost's lower bound for the height by Autissier's invariant](bost-lower-bound-by-the-invariant-i.md)
 - [Lower bound for Autissier's invariant](lower-bound-for-the-invariant-i.md)
 - [Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md)
-- [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md)
 - [Inhomogeneous minimum and the first minimum of the inverse matrix](inhomogeneous-minimum-and-first-minimum-of-the-inverse.md)
 - [Mean square distance to the integer lattice](mean-square-distance-to-the-integer-lattice.md)
-- [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
 - [Monotonicity and mean logarithm of the periodized Gaussian](periodized-gaussian-monotonicity-and-mean-logarithm.md)
 - [Bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
 - [First minimum of the imaginary part on Siegel's fundamental domain](first-minimum-on-siegel-s-fundamental-domain.md)
 - [Jensen's inequality and Parseval's formula for the norm of the theta function](jensen-and-parseval-for-the-theta-norm.md)
-- [The injectivity diameter of a reduced period matrix](injectivity-diameter-in-coordinates.md)
 - [The real inequality behind the simplified matrix lemma](real-inequality-for-the-matrix-lemma.md)
 - [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
 - [Bost's bound by integrals of theta functions](bost-theta-integral-bound.md)
@@ -37,7 +34,7 @@ get dependency links once the pages of these declarations are written.
 ## Sources
 
 - P. Autissier, *Un lemme matriciel effectif*, Math. Z. 273 (2013), 355–361,
-  <https://doi.org/10.1007/s00209-012-1008-x> (the published version was not read); read in the
+  [Un lemme matriciel effectif](https://doi.org/10.1007/s00209-012-1008-x) (the published version was not read); read in the
   version arXiv:1104.5644 (version 1), <https://arxiv.org/abs/1104.5644v1>, pp. 1–6.
 - É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, Comment. Math.
   Helv. 89 (2014), 343–403, <https://doi.org/10.4171/CMH/322> (the published version was not

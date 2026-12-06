@@ -94,6 +94,35 @@ def ParabolicTest (t0 t1 : ℝ) (φ : ℝ → ℝ → ℝ) : Prop :=
   ContDiff ℝ (((⊤ : ℕ∞)) : WithTop ℕ∞) (fun p : ℝ × ℝ => φ p.1 p.2)
     ∧ tsupport (fun p : ℝ × ℝ => φ p.1 p.2) ⊆ Set.Ioo t0 t1 ×ˢ Set.Ioo 0 1
 
+/-- The partial derivative of a smooth function `f` of two variables along slices `g p` through
+`p`, all with the same constant derivative, is continuous in `p`. -/
+private lemma continuous_deriv_slice {f : ℝ × ℝ → ℝ}
+    (hf : ContDiff ℝ (((⊤ : ℕ∞)) : WithTop ℕ∞) f) (L : ℝ →L[ℝ] ℝ × ℝ) (g : ℝ × ℝ → ℝ → ℝ × ℝ)
+    (e : ℝ × ℝ → ℝ) (hg : ∀ p s, HasFDerivAt (g p) L s) (hge : ∀ p, g p (e p) = p) :
+    Continuous (fun p => deriv (fun s => f (g p s)) (e p)) := by
+  have hn0 : (((⊤ : ℕ∞)) : WithTop ℕ∞) ≠ 0 := by simp
+  have hfun : (fun p => deriv (fun s => f (g p s)) (e p)) = fun p => fderiv ℝ f p (L 1) := by
+    funext p
+    have hder :=
+      ((hf.differentiable hn0 (g p (e p))).hasFDerivAt.comp (e p) (hg p (e p))).hasDerivAt.deriv
+    rw [hge p, ContinuousLinearMap.comp_apply] at hder
+    exact hder
+  rw [hfun]
+  exact (hf.continuous_fderiv_apply hn0).comp (continuous_id.prodMk continuous_const)
+
+/-- Volume restricted to the compact rectangle `[t0, t1] × [0, 1]` is a finite measure. -/
+private lemma isFiniteMeasure_rect (t0 t1 : ℝ) :
+    IsFiniteMeasure (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) :=
+  isFiniteMeasure_restrict.mpr (isCompact_Icc.prod isCompact_Icc).measure_ne_top
+
+/-- A continuous function is in `L^q`, for every `q`, on the rectangle `[t0, t1] × [0, 1]`. -/
+private lemma memLp_rect_of_continuous {t0 t1 : ℝ} {f : ℝ × ℝ → ℝ} (hf : Continuous f)
+    (q : ℝ≥0∞) : MemLp f q (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) := by
+  have := isFiniteMeasure_rect t0 t1
+  obtain ⟨C, hC⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn hf.continuousOn
+  exact MemLp.of_bound hf.aestronglyMeasurable C
+    ((ae_restrict_iff' (measurableSet_Icc.prod measurableSet_Icc)).mpr (Eventually.of_forall hC))
+
 lemma parabolicTest_deriv_memLp
     {t0 t1 : ℝ}
     (φ : ℝ → ℝ → ℝ) (hφ : ParabolicTest t0 t1 φ) :
@@ -104,112 +133,13 @@ lemma parabolicTest_deriv_memLp
       ∧ MemLp (Function.uncurry (fun t x => deriv (fun y => φ t y) x)) 2
           (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc 0 1)) := by
   obtain ⟨h_smooth, -⟩ := hφ
-  have hn0 : (((⊤ : ℕ∞)) : WithTop ℕ∞) ≠ 0 := by simp
-  have hdiff : Differentiable ℝ (fun p : ℝ × ℝ => φ p.1 p.2) :=
-    h_smooth.differentiable hn0
-  have hderiv1 : ∀ t x : ℝ, deriv (fun s => φ s x) t
-      = fderiv ℝ (fun p : ℝ × ℝ => φ p.1 p.2) (t, x) (1, 0) := by
-    intro t x
-    have hF_at : HasFDerivAt (fun p : ℝ × ℝ => φ p.1 p.2)
-        (fderiv ℝ (fun p : ℝ × ℝ => φ p.1 p.2) (t, x)) (t, x) :=
-      (hdiff (t, x)).hasFDerivAt
-    have hid : HasFDerivAt (fun s : ℝ => s) (ContinuousLinearMap.id ℝ ℝ) t :=
-      hasFDerivAt_id t
-    have hconst : HasFDerivAt (fun _ : ℝ => x) (0 : ℝ →L[ℝ] ℝ) t :=
-      hasFDerivAt_const x t
-    have hprod := hid.prodMk hconst
-    have hcomp := hF_at.comp t hprod
-    have hder := hcomp.hasDerivAt.deriv
-    have hM1 : (((ContinuousLinearMap.id ℝ ℝ).prod (0 : ℝ →L[ℝ] ℝ)) (1 : ℝ))
-        = (1, 0) := by
-      simp [ContinuousLinearMap.prod_apply]
-    calc deriv (fun s => φ s x) t
-        = deriv ((fun p : ℝ × ℝ => φ p.1 p.2) ∘ (fun s : ℝ => (s, x))) t := rfl
-      _ = fderiv ℝ (fun p : ℝ × ℝ => φ p.1 p.2) (t, x) (1, 0) := by
-          have h2 := hder
-          rw [ContinuousLinearMap.comp_apply, hM1] at h2
-          exact h2
-  have hfun_eq1 : (fun p : ℝ × ℝ => deriv (fun s => φ s p.2) p.1)
-      = (fun p : ℝ × ℝ => fderiv ℝ (fun p : ℝ × ℝ => φ p.1 p.2) p (1, 0)) := by
-    funext p
-    obtain ⟨t, x⟩ := p
-    exact hderiv1 t x
-  have hcont1 : Continuous (fun p : ℝ × ℝ => deriv (fun s => φ s p.2) p.1) := by
-    rw [hfun_eq1]
-    have hcf : Continuous (fun p : ℝ × ℝ => (p, ((1, 0) : ℝ × ℝ))) :=
-      continuous_id.prodMk continuous_const
-    exact (h_smooth.continuous_fderiv_apply hn0).comp hcf
-  have hderiv2 : ∀ t x : ℝ, deriv (fun y => φ t y) x
-      = fderiv ℝ (fun p : ℝ × ℝ => φ p.1 p.2) (t, x) (0, 1) := by
-    intro t x
-    have hF_at : HasFDerivAt (fun p : ℝ × ℝ => φ p.1 p.2)
-        (fderiv ℝ (fun p : ℝ × ℝ => φ p.1 p.2) (t, x)) (t, x) :=
-      (hdiff (t, x)).hasFDerivAt
-    have hid : HasFDerivAt (fun y : ℝ => y) (ContinuousLinearMap.id ℝ ℝ) x :=
-      hasFDerivAt_id x
-    have hconst : HasFDerivAt (fun _ : ℝ => t) (0 : ℝ →L[ℝ] ℝ) x :=
-      hasFDerivAt_const t x
-    have hprod := hconst.prodMk hid
-    have hcomp := hF_at.comp x hprod
-    have hder := hcomp.hasDerivAt.deriv
-    have hM1 : (((0 : ℝ →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ ℝ)) (1 : ℝ))
-        = (0, 1) := by
-      simp [ContinuousLinearMap.prod_apply]
-    calc deriv (fun y => φ t y) x
-        = deriv ((fun p : ℝ × ℝ => φ p.1 p.2) ∘ (fun y : ℝ => (t, y))) x := rfl
-      _ = fderiv ℝ (fun p : ℝ × ℝ => φ p.1 p.2) (t, x) (0, 1) := by
-          have h2 := hder
-          rw [ContinuousLinearMap.comp_apply, hM1] at h2
-          exact h2
-  have hfun_eq2 : (fun p : ℝ × ℝ => deriv (fun y => φ p.1 y) p.2)
-      = (fun p : ℝ × ℝ => fderiv ℝ (fun p : ℝ × ℝ => φ p.1 p.2) p (0, 1)) := by
-    funext p
-    obtain ⟨t, x⟩ := p
-    exact hderiv2 t x
-  have hcont2 : Continuous (fun p : ℝ × ℝ => deriv (fun y => φ p.1 y) p.2) := by
-    rw [hfun_eq2]
-    have hcf : Continuous (fun p : ℝ × ℝ => (p, ((0, 1) : ℝ × ℝ))) :=
-      continuous_id.prodMk continuous_const
-    exact (h_smooth.continuous_fderiv_apply hn0).comp hcf
-  have hfin : IsFiniteMeasure (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) := ⟨by
-    rw [Measure.restrict_apply_univ, Measure.volume_eq_prod, Measure.prod_prod,
-      Real.volume_Icc, Real.volume_Icc]
-    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top⟩
-  have hmeasR : MeasurableSet (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1) :=
-    MeasurableSet.prod measurableSet_Icc measurableSet_Icc
-  have hcompR : IsCompact (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1) :=
-    isCompact_Icc.prod isCompact_Icc
-  have hmem1 : MemLp (fun p : ℝ × ℝ => deriv (fun s => φ s p.2) p.1) 2
-      (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) := by
-    have himg : IsCompact ((fun p : ℝ × ℝ => deriv (fun s => φ s p.2) p.1)
-        '' (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) := hcompR.image hcont1
-    obtain ⟨C₁, hC₁⟩ := himg.bddAbove
-    obtain ⟨C₂, hC₂⟩ := himg.bddBelow
-    have hbdd : ∀ᵐ p ∂(volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)),
-        deriv (fun s => φ s p.2) p.1 ∈ Set.Icc C₂ C₁ := by
-      refine (ae_restrict_mem hmeasR).mono (fun p hp => ?_)
-      rw [Set.mem_Icc]
-      exact ⟨(mem_lowerBounds.mp hC₂) _ (Set.mem_image_of_mem _ hp),
-        (mem_upperBounds.mp hC₁) _ (Set.mem_image_of_mem _ hp)⟩
-    exact memLp_of_bounded hbdd hcont1.aestronglyMeasurable 2
-  have hmem2 : MemLp (fun p : ℝ × ℝ => deriv (fun y => φ p.1 y) p.2) 2
-      (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) := by
-    have himg : IsCompact ((fun p : ℝ × ℝ => deriv (fun y => φ p.1 y) p.2)
-        '' (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) := hcompR.image hcont2
-    obtain ⟨C₁, hC₁⟩ := himg.bddAbove
-    obtain ⟨C₂, hC₂⟩ := himg.bddBelow
-    have hbdd : ∀ᵐ p ∂(volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)),
-        deriv (fun y => φ p.1 y) p.2 ∈ Set.Icc C₂ C₁ := by
-      refine (ae_restrict_mem hmeasR).mono (fun p hp => ?_)
-      rw [Set.mem_Icc]
-      exact ⟨(mem_lowerBounds.mp hC₂) _ (Set.mem_image_of_mem _ hp),
-        (mem_upperBounds.mp hC₁) _ (Set.mem_image_of_mem _ hp)⟩
-    exact memLp_of_bounded hbdd hcont2.aestronglyMeasurable 2
-  have hunc1 : MemLp (Function.uncurry (fun t x => deriv (fun s => φ s x) t)) 2
-      (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc 0 1)) := hmem1
-  have hunc2 : MemLp (Function.uncurry (fun t x => deriv (fun y => φ t y) x)) 2
-      (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc 0 1)) := hmem2
-  exact ⟨hcont1, hcont2, hunc1, hunc2⟩
+  have hcont1 : Continuous (fun p : ℝ × ℝ => deriv (fun s => φ s p.2) p.1) :=
+    continuous_deriv_slice h_smooth _ (fun p s => (s, p.2)) (fun p => p.1)
+      (fun _ s => (hasFDerivAt_id s).prodMk (hasFDerivAt_const _ s)) (fun _ => rfl)
+  have hcont2 : Continuous (fun p : ℝ × ℝ => deriv (fun y => φ p.1 y) p.2) :=
+    continuous_deriv_slice h_smooth _ (fun p y => (p.1, y)) (fun p => p.2)
+      (fun _ y => (hasFDerivAt_const _ y).prodMk (hasFDerivAt_id y)) (fun _ => rfl)
+  exact ⟨hcont1, hcont2, memLp_rect_of_continuous hcont1 2, memLp_rect_of_continuous hcont2 2⟩
 
 /-- **Weak parabolic solutions.** These are the weak solutions of `∂ₜu = ∂ₓ(κ ∂ₓu) + F` on
 `(t0, t1) × (0, 1)` with zero boundary values that are continuous in time with values in
@@ -330,17 +260,7 @@ lemma weak_parabolic_integrand_integrable
         + κ p.1 p.2 * ux p.1 p.2 * deriv (fun y => φ p.1 y) p.2)
       (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc 0 1)) := by
   obtain ⟨hc1, hc2, -, -⟩ := parabolicTest_deriv_memLp φ hφ
-  have hRm : MeasurableSet (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1) :=
-    measurableSet_Icc.prod measurableSet_Icc
-  have hRc : IsCompact (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1) := isCompact_Icc.prod isCompact_Icc
-  have : IsFiniteMeasure (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) :=
-    ⟨by rw [Measure.restrict_apply_univ]; exact hRc.measure_lt_top⟩
-  have hbd : ∀ {f : ℝ × ℝ → ℝ}, Continuous f →
-      MemLp f ∞ (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) := by
-    intro f hf
-    obtain ⟨C, hC⟩ := hRc.exists_bound_of_continuousOn hf.continuousOn
-    exact memLp_top_of_bound hf.aestronglyMeasurable C
-      ((ae_restrict_iff' hRm).mpr (Eventually.of_forall hC))
+  have := isFiniteMeasure_rect t0 t1
   have hκ_top : MemLp (Function.uncurry κ) ∞
       (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) :=
     memLp_top_of_bound hκ_meas (max |kmin| |kmax|) (hκ.mono fun p hp => by
@@ -348,13 +268,13 @@ lemma weak_parabolic_integrand_integrable
       exact abs_le_max_abs_abs hp.1 hp.2)
   have h1 : MemLp (fun p : ℝ × ℝ => -u p.1 p.2 * deriv (fun s => φ s p.2) p.1) 2
       (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) :=
-    hu.neg.fun_mul (hbd hc1)
+    hu.neg.fun_mul (memLp_rect_of_continuous hc1 ∞)
   have h2' : MemLp (fun p : ℝ × ℝ => κ p.1 p.2 * ux p.1 p.2) 2
       (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) :=
     hκ_top.fun_mul hux
   have h2 : MemLp (fun p : ℝ × ℝ => κ p.1 p.2 * ux p.1 p.2 * deriv (fun y => φ p.1 y) p.2) 2
       (volume.restrict (Set.Icc t0 t1 ×ˢ Set.Icc (0 : ℝ) 1)) :=
-    h2'.fun_mul (hbd hc2)
+    h2'.fun_mul (memLp_rect_of_continuous hc2 ∞)
   exact (h1.add h2).integrable one_le_two
 
 /-- **Differences of weak solutions.** Two solutions of the weak equation with the same forcing

@@ -65,7 +65,10 @@ set_option quotPrecheck false in
 local notation "unitSqSet" n:max => {x : ZMod n | ∃ y : ZMod n, IsUnit y ∧ y ^ 2 = x}
 
 open Polynomial in
-private lemma exists_scaled_squares_add_eq {p : ℕ} (hp : p.Prime) [Fact p.Prime] (hp2 : p ≠ 2)
+/-- **Sum of two scaled squares over an odd prime field.** For a prime `p ≠ 2`, nonzero
+`x y : ZMod p`, and any `z : ZMod p`, some `u v : ZMod p` satisfy `u² * x + v² * y = z`.
+The roots `u` and `v` need not be nonzero. -/
+public lemma exists_scaled_squares_add_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {x y : ZMod p} (hx : x ≠ 0) (hy : y ≠ 0) (z : ZMod p) :
     ∃ u v : ZMod p, u ^ 2 * x + v ^ 2 * y = z := by
   have hf : (C x * X ^ 2).degree = 2 := degree_C_mul_X_pow 2 hx
@@ -76,7 +79,7 @@ private lemma exists_scaled_squares_add_eq {p : ℕ} (hp : p.Prime) [Fact p.Prim
   have hg : (C y * X ^ 2 - C z).degree = 2 := (degree_sub_eq_left_of_degree_lt hlt).trans hy2
   have hodd : Fintype.card (ZMod p) % 2 = 1 := by
     rw [ZMod.card]
-    obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
+    obtain ⟨k, hk⟩ := (Fact.out : p.Prime).odd_of_ne_two hp2
     omega
   obtain ⟨u, v, huv⟩ := FiniteField.exists_root_sum_quadratic hf hg hodd
   simp only [eval_mul, eval_C, eval_pow, eval_X, eval_sub] at huv
@@ -92,7 +95,7 @@ private lemma three_mem_consecutiveSet {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     refine ⟨i, i, le_rfl, fun _ => 1, fun _ _ => ⟨1, isUnit_one, one_pow _⟩, ?_⟩
     simp [hi]
   push Not at hz
-  obtain ⟨u, v, huv⟩ := exists_scaled_squares_add_eq hp hp2 (hz 0) (hz 2) (-x 1)
+  obtain ⟨u, v, huv⟩ := exists_scaled_squares_add_eq hp2 (hz 0) (hz 2) (-x 1)
   let a : Fin 3 → ZMod p := ![u ^ 2, 1, v ^ 2]
   let s : Fin 3 := if u = 0 then 1 else 0
   let t : Fin 3 := if v = 0 then 1 else 2

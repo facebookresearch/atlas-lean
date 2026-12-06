@@ -20,10 +20,9 @@ doi:10.1016/0004-3702(94)90084-1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
+public import CSLibExt.Complexity.NPComplete.MinFeaturesDefs
 
 @[expose] public section
 
@@ -45,42 +44,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
 -/
 
-/-- An instance: the number `f` of input features, the examples (input values, target value),
-and the cardinality `n`. -/
-abbrev MinFeaturesInstance := ℕ × List (List Bool × Bool) × ℕ
+/-- **MIN-FEATURES belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted minFeatures_mem_NP :
+    minFeaturesDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every example gives a value for each of the `f` input
-features. -/
-def WellFormed (i : MinFeaturesInstance) : Prop :=
-  ∀ x ∈ i.2.1, x.1.length = i.1
+/-- **VERTEX COVER reduces to MIN-FEATURES.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- Some set `S` of exactly `n` input features is sufficient: two examples that agree on every
-feature in `S` have the same target value. -/
-def MinFeaturesFeasible (i : MinFeaturesInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), S.card = i.2.2 ∧
-    ∀ x ∈ i.2.1, ∀ y ∈ i.2.1, (∀ j ∈ S, x.1.getD j false = y.1.getD j false) → x.2 = y.2
-
-open Classical in
-/-- MIN-FEATURES as a decision problem over bitstrings. -/
-noncomputable def minFeaturesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinFeaturesInstance) x with
-  | some i => decide (WellFormed i ∧ MinFeaturesFeasible i)
-  | none => false
-
-/-- **MIN-FEATURES is NP-complete.** Source: Davies and Russell (1994). -/
-public theorem_wanted minFeatures_npComplete :
-    minFeaturesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minFeaturesDec
+For the underlying NP-hardness result: Davies and Russell (1994). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_minFeatures :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec minFeaturesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinFeatures

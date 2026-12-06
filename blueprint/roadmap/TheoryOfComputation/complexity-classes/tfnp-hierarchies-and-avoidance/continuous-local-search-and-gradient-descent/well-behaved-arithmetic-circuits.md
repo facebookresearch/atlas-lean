@@ -8,7 +8,9 @@ Facts: well-behavedness is checkable in polynomial time, and for every rational 
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [The class FNP](../../total-search-problems/fnp.md)
+- [The class TFNP](../../total-search-problems/tfnp.md)
+- [Search reductions](../../total-search-problems/search-red.md)
 
 ## Sources
 
