@@ -6,6 +6,8 @@ is nonempty (`uniformWeighting_isWeighting`).
 
 ## Remarks
 
-Lubotzky (ICM 2018, Section 3.2) uses a finite pure complex of dimension `d`, with mass `1/|X(d)|`
-on each top face; here the formula applies to any family and is identically `0` when `K` has no face
-with `d + 1` vertices.
+**The source's claims beyond the statement above.** Lubotzky (ICM 2018, §3.2) gives a finite pure
+simplicial complex of dimension `d` the weight
+`w(F) = |{G ∈ X(d) : G ⊇ F}| / (|X(d)| · C(d + 1, i + 1))` for `F ∈ X(i)`, which at the top rank is
+`1/|X(d)|`. Here the top-rank formula is applied to any family and is identically `0` when `K` has
+no face with `d + 1` vertices.

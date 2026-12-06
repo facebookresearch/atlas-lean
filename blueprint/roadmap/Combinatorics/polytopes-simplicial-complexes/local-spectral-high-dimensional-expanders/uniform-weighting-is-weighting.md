@@ -8,5 +8,6 @@ number of faces, and the masses sum to `1`. This discharges the top-distribution
 
 ## Remarks
 
-Lubotzky (ICM 2018, Section 3.2) states this weighting for a finite pure complex of dimension `d`;
-here only a nonempty top rank is needed.
+**The source's claims beyond the statement above.** Lubotzky (ICM 2018, §3.2) notes that his weight
+"is a probability measure on X(i)"; at the top rank of a finite pure complex of dimension `d` this
+is the statement above. Here only a nonempty top rank is needed.
