@@ -31,12 +31,11 @@ Hence $|\operatorname{Sel}^{(2)}(E_1/\mathbb{Q})| = 4$, forcing $|E_1(\mathbb{Q}
 
 ## Depends on
 
-- [Torsion subgroup of the congruent-number elliptic curve](congruent-number-curve-torsion.md), for $E_1(\mathbb{Q})_{\mathrm{tors}}$
-- [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), linking non-congruence of $1$ to absence of points with $y \ne 0$
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for $\operatorname{rk} E_1(\mathbb{Q})$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for $L(E_1, s)$ at $s = 1$
 - [Local Tamagawa number of an elliptic curve](../invariants-and-conjecture/local-tamagawa-number.md), for $c_2(E_1)$
 - [Elliptic regulator of an elliptic curve over a number field](../mordell-weil-and-descent/elliptic-regulator.md), for $R_{E_1/\mathbb{Q}} = 1$
+- [Congruent number: a positive integer that is the area of a right triangle with rational sides](../../../../AlgebraicGeometry/elliptic-curves/congruent-number.md), for the notion of a congruent number
 
 ## Proof depends on
 

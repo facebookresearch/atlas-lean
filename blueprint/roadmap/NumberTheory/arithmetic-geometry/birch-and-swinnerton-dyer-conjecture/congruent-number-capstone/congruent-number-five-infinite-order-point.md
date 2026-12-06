@@ -34,10 +34,9 @@ Since $\gcd(1681, 144) = \gcd(41^2, 12^2) = 1$, $x(2P)$ is not an integer. By Na
 
 ## Depends on
 
-- [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), for the congruent-number elliptic curve $E_5$ and its right-triangle correspondence
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for $\operatorname{rk} E_5(\mathbb{Q}) \ge 1$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the root number $w(E_5) = -1$ and vanishing of $L(E_5, 1)$
-- [Gross–Zagier–Kolyvagin, rank-one implication](../../rank-eq-one-of-simple-zero-l-series.md), for the analytic-rank-one conclusion when $L'(E_5, 1) \ne 0$
+- [Congruent number: a positive integer that is the area of a right triangle with rational sides](../../../../AlgebraicGeometry/elliptic-curves/congruent-number.md), for the notion of a congruent number
 
 ## Proof depends on
 
