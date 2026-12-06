@@ -12,11 +12,13 @@ satisfies $x(t_0) = x_0$ and is differentiable with $x'(t) = A(t) x(t) + B(t) u(
 
 The formula is checked by differentiating under the integral sign; for uniqueness, the difference $d$ of two solutions satisfies $d' = A(t) d$ and $d(t_0) = 0$, so $d = 0$ by uniqueness for the homogeneous equation. For constant $A$, $\Phi(t, s) = e^{(t - s)A}$ and the formula is [Duhamel's formula](../duhamel-variation-of-constants.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fundamental matrix of a linear system](fundamental-matrix-linear-system.md): the fundamental matrix $X$ defining $\Phi$.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Fundamental matrix of a linear system](fundamental-matrix-linear-system.md): uniqueness of solutions of the homogeneous equation.
 
