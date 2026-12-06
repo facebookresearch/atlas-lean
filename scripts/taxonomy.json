@@ -25949,6 +25949,7 @@
   "MathlibExt/Probability/TranslationInvariantCharacteristicKernel": {"to": "Probability/convergence-of-measures", "title": "Kernel mean embeddings and maximum mean discrepancy"},
   "WantedExt/Probability/WignerMatrixMomentsWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Probability/WignerOperatorNormWanted": {"to": "Probability/high-dimensional-probability", "title": "Operator norm of random matrices"},
+  "WantedExt/Probability/XorLemmaWanted": {"to": "Probability/foundations", "title": "Statistical Distance and Couplings"},
   "CSLibExt/Coding/StabilizerCode": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer codes"},
   "CSLibExt/Coding/ToricCode": {"to": "QuantumInformation/quantum-error-correction", "title": "Topological codes"},
   "CSLibExt/Coding/UnivariateMultiplicityCode": {"to": "InformationTheory/error-correcting-codes", "title": "Folded Reed-Solomon and Multiplicity Codes"},
