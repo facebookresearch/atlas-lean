@@ -1,4 +1,4 @@
 # Order Statistic
 
-One-based order statistic of a coordinate, preserving repeated observations.
-The default is used only outside ranks `1, ..., n`.
+The `r`-th smallest value of a coordinate (one-based), counting repeated observations. Ranks
+above `n` give `0`, and rank `0` gives the smallest value (truncated subtraction).
