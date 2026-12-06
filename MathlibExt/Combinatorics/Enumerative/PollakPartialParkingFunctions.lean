@@ -397,8 +397,8 @@ noncomputable def linTake (s t : ℕ) (f : Fin s → Fin t) (n : ℕ) (h : n < s
   | none => none
   | some occ => linFirstFree t occ.val (f ⟨n, h⟩).val
 
-/-- If the first `n` items occupy `occ`, item `n` takes the first free cell at or after its
-address. -/
+/-- If the first `n` items occupy `occ`, the result for item `n` is the first free cell at or after
+its address, or no cell if there is none. -/
 theorem linTake_eq (s t : ℕ) (f : Fin s → Fin t) (n : ℕ) (h : n < s)
     (occ : { occ : Finset (Fin t) // occ.card ≤ n })
     (hm : linOccAux s t f n = some occ) :
