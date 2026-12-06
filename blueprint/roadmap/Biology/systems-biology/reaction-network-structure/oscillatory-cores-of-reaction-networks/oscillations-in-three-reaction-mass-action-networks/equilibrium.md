@@ -1,3 +1,3 @@
 # Equilibrium
 
-The unique equilibrium when `C ≠ 0` and the two signs agree.
+The point `(κ₁ / κ₂, (d κ₂² - κ₁ κ₃) / (κ₂ κ₃ C))`, with `x / 0 = 0`.
