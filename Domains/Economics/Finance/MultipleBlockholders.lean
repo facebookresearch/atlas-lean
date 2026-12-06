@@ -44,8 +44,11 @@ actions `b` but not on the manager's private action `a`.
   given `ỹ` when `ṽ` has the law the conjectures give it.
   `BlockholderModel.IsLinearTradingEquilibrium` adds that the orders and the pricing rule are
   affine.
-* `BlockholderModel.managerObjective`, `BlockholderModel.blockholderObjective`: the expected
-  payoffs `E[α p̃ - a]` and `E[xᵢ (ṽ - p̃) + (β / I) ṽ - bᵢ]`.
+* `BlockholderModel.managerObjective`, `BlockholderModel.blockholderObjective`: the payoffs
+  `α E[p̃] - a` and `E[xᵢ (ṽ - p̃)] + E[(β / I) ṽ] - bᵢ`, each expectation read as `0` when it
+  does not exist. When the price, respectively the trading profit `xᵢ (ṽ - p̃)`, is integrable,
+  as at the linear trading equilibrium, they are the expected payoffs `E[α p̃ - a]` and
+  `E[xᵢ (ṽ - p̃) + (β / I) ṽ - bᵢ]`.
 * `BlockholderModel.priceInformativeness`: `E[dp̃ / dṽ]`, the expectation of the derivative of
   the price `P (∑ᵢ xᵢ (v) + ε̃)` in `v` at `v = ṽ`.
 
@@ -248,10 +251,11 @@ $\tilde\eta \sim N(0, \sigma_\eta^2)$ and $\tilde\varepsilon \sim N(0, \sigma_\v
 independent, firm value
 $\tilde v = \varphi_a \log(1 + a) + \varphi_b \log(1 + \sum_i b_i) + \tilde\eta$ and price
 $\tilde p = P^b(\sum_i x_i^b(\tilde v) + \tilde\varepsilon)$, the manager who takes the action
-$a \ge 0$ obtains $E[\alpha \tilde p - a] = \alpha E[\tilde p] - a$, with $E[\tilde p]$ read as
-$0$ when it does not exist.
+$a \ge 0$ obtains $\alpha E[\tilde p] - a$, with $E[\tilde p]$ read as $0$ when it does not
+exist. When $\tilde p$ is integrable, this is the expected payoff $E[\alpha \tilde p - a]$.
 
-Edmans and Manso evaluate this objective at the linear trading equilibrium.
+Edmans and Manso write the manager's objective as $E[\alpha \tilde p - a]$ (their equation (10))
+and evaluate it at the linear trading equilibrium.
 
 Source: A. Edmans and G. Manso, *Rev. Financ. Stud.* 24(7) (2011) 2395–2428, numbering of the
 authors' manuscript marked as forthcoming in the journal (the version read): Section 2 and
@@ -271,7 +275,9 @@ $\tilde p = P^b(\sum_j x_j^b(\tilde v) + \tilde\varepsilon)$, blockholder $i$ ob
 profit plus the fundamental value of her $\beta / I$ shares less her cost,
 $$E\bigl[x_i^b(\tilde v)(\tilde v - \tilde p)\bigr] + E\left[\frac{\beta}{I} \tilde v\right]
   - b_i,$$
-with the expected trading profit read as $0$ when it does not exist.
+with the expected trading profit read as $0$ when it does not exist. When the trading profit
+$x_i^b(\tilde v)(\tilde v - \tilde p)$ is integrable, this is the expected payoff
+$E[x_i^b(\tilde v)(\tilde v - \tilde p) + (\beta / I) \tilde v - b_i]$.
 
 Edmans and Manso evaluate this objective at the linear trading equilibrium.
 
