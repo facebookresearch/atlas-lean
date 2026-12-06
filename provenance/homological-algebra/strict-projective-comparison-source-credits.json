@@ -97,7 +97,7 @@
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/ChainComplex/StrictProjectiveShortComplexComparisonTests.lean",
-      "published_sha256": "4076c65381ad048e4f7064433e7e695b12e0e4799a897acd42b164a13a44c095",
+      "published_sha256": "99dd516bab2726bc24e65673ce57094cbd99618800fe890b03f6535f5fb3ba69",
       "classification": "authored concrete strict/relative comparison client; adapted augmentation QI portions retain the authentic Mathlib notice",
       "has_imported_legacy_origin_row": false
     },
