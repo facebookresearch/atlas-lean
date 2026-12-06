@@ -6,7 +6,7 @@ Then there are constants $C \ge 0$ and $u_0 > 0$, depending only on $n$ and $x$,
 
 $$\frac{\|g - \hat g\|_\infty}{\|g\|_\infty} \le \bigl(n + 2 + 2(x_{\max} - x_{\min})\bigr)u + C u^2 .$$
 
-That is, the bound holds up to a remainder that is $O(u^2)$ as $u \to 0$ with $n$ and $x$ fixed, uniformly over all rounding errors allowed by the model. For $u < 1$, an exponential that underflows to zero violates the model; a subnormal result may still satisfy it. The statement gives no explicit value of $C$, and it concerns this two-pass evaluation, not the one-pass online recurrence.
+That is, the bound holds up to a remainder that is $O(u^2)$ as $u \to 0$ with $n$ and $x$ fixed, uniformly over all rounding errors allowed by the model. The statement gives no explicit value of $C$, and it concerns this two-pass evaluation, not the one-pass online recurrence.
 
 ## Expansion
 
@@ -22,7 +22,7 @@ The proof is a direct perturbation analysis of the displayed evaluation under it
 
 ## Remarks
 
-- The source's own statement, Theorem 4.3: "The computed $\hat g$ from Algorithm 4.1 satisfies" the inequality (4.11) displayed above. Algorithm 4.1 adds the weights in index order (`for i = 1:n`, skipping $i = k$); that order is the source's computation, not a restriction of the statement.
+**The source's version.** Blanchard, Higham and Higham state: "THEOREM 4.3 (Shifted softmax algorithm) The computed $\hat g$ from Algorithm 4.1 satisfies $\frac{\|g-\hat g\|_\infty}{\|g\|_\infty}\le\bigl(n+2+2(x_{\max}-x_{\min})\bigr)u+O(u^2)$." (Section 4, (4.11)), under "the standard model of floating-point arithmetic" (Section 1, (1.7)), with the exponential's relative error bounded by $u$ (Section 2, (2.3); Section 3, (3.1)). On underflow they write: "Throughout this section, we assume that there is no overflow or underflow." (Section 3), and, for the shifted evaluation, "Algorithm 4.1 avoids overflow. If underflow occurs in the exponential then it is in a term in the sum added to 1 in (4.1), so that term is negligible and the underflow is harmless." (Section 4). Algorithm 4.1 adds the weights in index order (`for i = 1:n`, skipping $i = k$); that order is the source's computation, not a restriction of the statement.
 
 ## Sources
 
