@@ -34772,6 +34772,7 @@
 "Cslib.Crypto.Signatures.MLDSA.power2RoundCoeffs_mk_apply": "e54ae14c22031ee0",
 "Cslib.Crypto.Signatures.MLDSA.power2RoundVector": "9dcae0bb1a39a4cb",
 "Cslib.Crypto.Signatures.MLDSA.power2RoundVector_mk_apply": "9b4899d3f91f234c",
+"Cslib.Crypto.Signatures.MLDSA.power2Round_decompose_spec": "e88c0a66850df485",
 "Cslib.Crypto.Signatures.MLDSA.power2Round_eq_iff": "d6f924d843234762",
 "Cslib.Crypto.Signatures.MerkleSig.Collides": "5e197ddb41924802",
 "Cslib.Crypto.Signatures.MerkleSig.Forger": "65a6e26b452172b7",
