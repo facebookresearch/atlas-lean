@@ -18,6 +18,7 @@
 - [Upper Bound](upper-bound.md)
 - [Stationary Avg](stationary-avg.md)
 - [Rational Moment Vec](rational-moment-vec.md)
+- [Moment equations and outer SDP approximation for stationary solutions of the chemical master equation](rational-moment-vec-mem-spectrahedron.md)
 - [Semidefinite-programming bounds on stationary moments of the chemical master equation](sdp-moment-bounds-for-rational-propensity-cmes.md)
 - [Exit time finite state projection](exit-time-finite-state-projection/README.md)
 - [Slack reactant truncation of the chemical master equation](slack-reactant-truncation-of-the-chemical-master-equation/README.md)
