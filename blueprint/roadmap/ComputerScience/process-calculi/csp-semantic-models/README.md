@@ -23,3 +23,7 @@ The semantic models of Hoare's Communicating Sequential Processes in Roscoe's pr
 - [Divergence membership](mem-csp-divergences-iff.md)
 - [Flooded trace membership](mem-csp-flooded-traces-iff.md)
 - [Flooded failure membership](mem-csp-flooded-failures-iff.md)
+- [Csp Observation Words](csp-observation-words.md)
+- [Csp Failure Traces](csp-failure-traces.md)
+- [CSPFailures Divergences](cspfailures-divergences.md)
+- [CSPFailures Divergences Model](cspfailures-divergences-model.md)
