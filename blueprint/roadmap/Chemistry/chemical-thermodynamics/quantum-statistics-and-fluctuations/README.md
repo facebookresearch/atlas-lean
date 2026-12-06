@@ -22,3 +22,4 @@ Heat capacities of quantum oscillators, zero-point energy, fluctuations of radia
 - [Oscillator Partition](oscillator-partition.md)
 - [Planck Oscillator Energy](planck-oscillator-energy.md)
 - [Zero Point Oscillator Energy](zero-point-oscillator-energy.md)
+- [Planck Spectral Energy Density](planck-spectral-energy-density.md)

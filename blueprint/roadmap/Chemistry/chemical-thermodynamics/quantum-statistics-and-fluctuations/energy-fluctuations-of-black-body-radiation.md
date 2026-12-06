@@ -16,14 +16,6 @@ $$\langle E_B\rangle=V\int_a^b\rho(f,T)\,df,\qquad \operatorname{Var}(E_B)=V\int
 
 For $B=[\nu,\nu+\delta]$ the mean and variance per $V\delta$ tend to the two respective integrands at $\nu$ as $\delta\downarrow0$. Multiplying an integrand at the left endpoint by the bandwidth is a narrow-band approximation, not an identity at positive bandwidth. A finite cavity has discrete modes; the continuum expressions are not exact counts or sums over its spectrum.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Informally uses
 
 - [Heat capacity as energy variance over kT²](../canonical-ensemble-of-a-finite-system/heat-capacity-eq-energy-variance-div.md), which rewrites the variance definition of canonical heat capacity in terms of $T$. Identifying it with $\partial_T\langle E\rangle$ uses the canonical fluctuation formula.
