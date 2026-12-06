@@ -16,14 +16,6 @@ with $x, y \in V$, $f \in \mathcal{F}$ and $\vec{z}$ a tuple of variables.
 
 **Coherence.** Write $\cong_\sigma$ for the congruence closure of $\alpha(\sigma)$ on terms. An execution $\rho$ is memoizing if for every prefix $\sigma \cdot (x := f(\vec{z}))$ of $\rho$ computing a term $t$ such that $t \cong_\sigma t'$ for some $t' \in \mathrm{Terms}(\sigma)$, there is $y \in V$ with $\mathrm{comp}(\sigma, y) \cong_\sigma t$. It has early assumes if for every prefix $\sigma \cdot \mathtt{assume}(x = y)$ and every $t' \in \mathrm{Terms}(\sigma)$ that is a superterm, modulo $\cong_\sigma$, of $\mathrm{comp}(\sigma, x)$ or of $\mathrm{comp}(\sigma, y)$, there is $z \in V$ with $\mathrm{comp}(\sigma, z) \cong_\sigma t'$. An execution is coherent if it is memoizing and has early assumes; a program is coherent (memoizing, with early assumes) if all its executions are.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 Verifying an uninterpreted program means verifying it under every interpretation of its functions, which covers abstractions of heap updates and data-structure operations. For coherent programs the verification problem is decidable and PSPACE-complete: feasible coherent executions are recognized by a finite automaton that tracks a congruence on the current variables only. Whether a program is coherent is itself decidable.
