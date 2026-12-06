@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/ReedyCofreeMatchingLifting.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "78271903b81d850666dcb0e828db03fdd7dc30c667a74524df721d422e73cf77", "rationale": "Uses the Lean module system (`module`, `public import` and `@[expose] public section`), so that module files can import it. Wraps lines longer than 100 characters, which the Mathlib style linters that ATLAS enables report as warnings, so that the file builds with warnings as errors; only line breaks and indentation change. Assumes finite limits instead of `HasLimitsOfSize.{0, 0}`: the hom-sets of `SimplexCategoryᵒᵖ` are finite, so the products defining the cofree simplicial objects are finite. The statements and proofs are otherwise unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "0e7cc9b5def91299d0b27c10ea46833f802fa354576e5e206185dee9a6688592"}
+  ]
+}
