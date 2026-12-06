@@ -8,6 +8,7 @@ Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fo
 - [Randomized and DAG-like Lifting](randomized-and-dag-like-lifting/README.md)
 - [Equality Lower Bounds and Randomized Separation](equality-lower-bounds-and-randomized-separation/README.md)
 - [Streaming, Sketching, and Sublinear Complexity](streaming-sketching-and-sublinear-complexity/README.md)
+- [Asymmetric Communication and Static Data-Structure Lower Bounds](asymmetric-communication-and-static-data-structures/README.md)
 
 ## Related topics
 

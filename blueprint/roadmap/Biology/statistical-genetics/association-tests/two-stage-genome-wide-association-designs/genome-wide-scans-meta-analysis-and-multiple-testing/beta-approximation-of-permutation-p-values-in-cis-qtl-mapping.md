@@ -4,7 +4,7 @@ Let a molecular phenotype $P$ be measured in $N$ samples and let $G$ hold genoty
 
 - **Direct permutation p-value.** If $r$ of the permutation minima are at least as extreme as the observed one, $p_d = (r + 1)/(R + 1)$, which can never fall below $1/(R+1)$.
 - **Adaptive permutation p-value.** Permute until $B$ more extreme minima are seen or $M$ permutations are done; then $p_a = (\min(r, B) + 1)/(\min(R, M) + 1)$.
-- **Beta approximation.** If the $L$ tests were independent, the minimum of $L$ independent $\mathrm{Uniform}(0,1)$ p-values would follow $\mathrm{Beta}(1, L)$, with $\Pr(U \le p) = 1 - (1 - p)^L$. LD makes the effective number of tests smaller than $L$, so FastQTL fits $U \sim \mathrm{Beta}(k, n)$ to the permutation minima by maximum likelihood,
+- **Beta approximation.** If the $L$ tests were independent, the minimum of $L$ independent $\mathrm{Uniform}(0,1)$ p-values would follow $\mathrm{Beta}(1, L)$, with $\Pr(U \le p) = 1 - (1 - p)^L$ for $0 \le p \le 1$. LD makes the effective number of tests smaller than $L$, so FastQTL fits $U \sim \mathrm{Beta}(k, n)$ to the permutation minima by maximum likelihood,
 
 $$\ell(k, n) = (k - 1)\sum_{r=1}^R \ln p_r + (n - 1)\sum_{r=1}^R \ln(1 - p_r) - R \ln B(k, n), \qquad B(k,n) = \frac{\Gamma(k)\Gamma(n)}{\Gamma(k+n)},$$
 
@@ -14,7 +14,11 @@ The fitted $n$ estimates the effective number of independent cis tests and $k$ s
 
 ## Remarks
 
-For $U_1, \dots, U_L$ independent uniforms, $\Pr(\min_i U_i > p) = (1-p)^L$, so the minimum has density $L(1-p)^{L-1}$, the $\mathrm{Beta}(1, L)$ law; more generally the $j$-th order statistic of $L$ uniforms is $\mathrm{Beta}(j, L - j + 1)$. Treating $k$ and $n$ as free parameters lets the family absorb the dependence among tests caused by LD and the discreteness of genotypes. The log-likelihood is that of $R$ independent $\mathrm{Beta}(k, n)$ observations. In the Geuvadis European data the fitted $n$ was consistently smaller than the number of cis variants, a one-sample Kolmogorov–Smirnov test rejected the beta fit for only 2 of 13,703 genes, and the beta approximation with 500 permutations recovered the reference 5% FDR eQTL set as accurately as direct permutation with 1,000; the smallest adjusted p-value estimated was of order $10^{-128}$.
+The source states the law of the minimum, not its distribution function: "we propose to model the smallest nominal $P$-value coming from $L$ tests performed in a permutation pass as a beta distributed random variable with shape parameters $k = 1$ and $n = L$" (Section 2.5). It leaves the range of $p$ implicit: its $p$ is a nominal $P$-value, in $[0, 1]$, and the statement above states that range.
+
+The source fits both shapes rather than fixing them: "Instead of fixing the $k$ and $n$ parameters a priori, we use a more flexible approach in which the parameters are estimated by maximum likelihood" (Section 2.5), and it finds "the beta distribution captures well the redundancies between variants, a consequence of LD" (Section 3). The log-likelihood is that of $R$ independent $\mathrm{Beta}(k, n)$ observations.
+
+In the Geuvadis European dataset the source finds that the fitted $n$ values "are consistently smaller than the actual number of variants being tested in cis"; that "the beta distribution is not a good fit for two genes out of the 13 703 tested", by a one-sample Kolmogorov–Smirnov test; that "the smallest adjusted $P$-value estimated using the GEUV_EUR dataset is in the order of $\sim 10^{-128}$"; and that, against an optimal 5% FDR eQTL set from 100 000 permutations, "using 500 permutations with the beta approximation, for example, has the same accuracy to recover the optimal set as the direct method using 1000 permutations" (Section 3).
 
 ## Depends on
 
@@ -22,4 +26,4 @@ For $U_1, \dots, U_L$ independent uniforms, $\Pr(\min_i U_i > p) = (1-p)^L$, so 
 
 ## Sources
 
-- H. Ongen, A. Buil, A. A. Brown et al., "Fast and efficient QTL mapper for thousands of molecular phenotypes", Bioinformatics (2015), Sections 2.2–2.6 (Equations 1–5) and Section 3, <https://doi.org/10.1093/bioinformatics/btv722> (PMC4866519).
+- H. Ongen, A. Buil, A. A. Brown et al., "Fast and efficient QTL mapper for thousands of molecular phenotypes", Bioinformatics 32(10) (2016), 1479–1485 (published online 26 December 2015), Sections 2.2–2.6 (Equations 1–5) and Section 3, <https://doi.org/10.1093/bioinformatics/btv722> (PMC4866519).
