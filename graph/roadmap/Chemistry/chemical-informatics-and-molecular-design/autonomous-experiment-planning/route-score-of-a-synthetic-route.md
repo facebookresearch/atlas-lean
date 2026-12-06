@@ -20,19 +20,15 @@ $$
 
 Smaller is better. The quantity carries units: time $\times$ money $\times$ mass per amount of substance, for instance hours $\times$ currency $\times$ gram per mole in the source's reporting.
 
-Conventions and limits. The step convention and the zero purchase cost of an intermediate are part of the definition: splitting a one-pot sequence into several steps, or charging an intermediate again, changes the score of the same route. The cost ratios need both hourly costs positive, and the normalization needs a route that produces a positive amount, so a failed route is left unscored. The source reports a purely manual step as $\mathrm{TTC} = t_{\mathrm{H}}$, which is a separate reporting convention and not the general formula at $t_{\mathrm{M}} = 0$. Yields enter the score through the amounts, and where no better estimate exists the source assumes unit yield.
-
-## Depends on
-
-- [Molar mass of a sample](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/molar-mass.md)
-
-## Proof depends on
-
-None.
+Conventions and limits. The step convention and the zero purchase cost of an intermediate are part of the definition: splitting a one-pot sequence into several steps, or charging an intermediate again, can change the score of the same route. The cost ratios need both hourly costs positive, and the normalization needs a route that produces a positive amount, so a failed route is left unscored. The source reports a purely manual step as $\mathrm{TTC} = t_{\mathrm{H}}$, which is a separate reporting convention and not the general formula at $t_{\mathrm{M}} = 0$. Yields enter the score through the amounts, and where no better estimate exists the source assumes unit yield.
 
 ## Expansion
 
-A formal development takes positive hourly costs, nonnegative times and amounts, a positive target amount, and defines the three quantities by the displays. Worth recording are the degenerate cases: zero machine time gives $\mathrm{TTC} = (C_{\mathrm{H}}/C_{\mathrm{M}})t_{\mathrm{H}}$ from the formula, and equal hourly costs give the Euclidean norm of the time pair.
+The linked definition uses reference samples for the molar masses. For the cost interpretation, take positive hourly costs, nonnegative times and amounts, and a positive target amount. In particular, zero machine time gives $\mathrm{TTC} = (C_{\mathrm{H}}/C_{\mathrm{M}})t_{\mathrm{H}}$ from the formula, and equal hourly costs give the Euclidean norm of the time pair.
+
+Statement prerequisites:
+
+- [Molar mass of a sample](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/molar-mass.md)
 
 ## Context
 
