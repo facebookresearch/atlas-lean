@@ -10,7 +10,9 @@ as $R$-modules, where $R/(a_i)$ is the [quotient module](quotient-module.md) of 
 
 The proof presents $M$ as a quotient $R^n/N$ of a finitely generated free module, chooses [aligned bases](../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md) $e_1, \dots, e_n$ of $R^n$ and $d_1 e_1, \dots, d_m e_m$ of $N$ with $d_1 \mid \cdots \mid d_m$, and reads off $R^n/N \cong R/(d_1) \oplus \cdots \oplus R/(d_m) \oplus R^{n-m}$ from the [first isomorphism theorem](first-isomorphism-theorem-modules.md); the summands with $d_i$ a unit are zero and are dropped. Over $\mathbb{Z}$ this is the invariant factor form of the [fundamental theorem of finitely generated abelian groups](../../GroupTheory/abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-free-prod-direct-sum-invariant-fac.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Principal ideal ring and principal ideal domain](../../RingTheory/factorization-domains/principal-ideal-ring.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../rings-and-fields/domain.md)
@@ -18,7 +20,7 @@ The proof presents $M$ as a quotient $R^n/N$ of a finitely generated free module
 - [Ideal of a ring](../../RingTheory/commutative-rings/ideal.md)
 - [Quotient module](quotient-module.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Smith normal form with a divisibility chain](../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
 - [First isomorphism theorem for modules](first-isomorphism-theorem-modules.md)
