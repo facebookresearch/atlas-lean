@@ -14,10 +14,6 @@ independently of the starting density and of $t_{\mathrm{lag}}$: for all $t, t' 
 
 From the log-linear law, $P(t + t_{1/2})/P(t) = e^{-k t_{1/2}} = 1/2$ gives $t_{1/2} = \log 2/k$, the same relation as for first-order drug elimination. If $\log t_{1/2}$ has mean $\mu$, then $\exp \int \log t_{1/2}\, d\nu = e^{\mu}$ by definition of the mean.
 
-Statement prerequisites:
-
-- [Half-life in terms of clearance and volume](../../../../pharmacokinetics/one-compartment-linear-pharmacokinetics/half-life-elim-rate.md)
-
 ## Sources
 
 - A. P. Phyo, S. Nkhoma, K. Stepniewska, E. A. Ashley, S. Nair, R. McGready, et al., "Emergence of artemisinin-resistant malaria on the western border of Thailand: a longitudinal study", *The Lancet* 379(9830) (2012) 1960–1966, Methods, "Statistical analysis", <https://doi.org/10.1016/S0140-6736(12)60484-X> (PMC3525980).
