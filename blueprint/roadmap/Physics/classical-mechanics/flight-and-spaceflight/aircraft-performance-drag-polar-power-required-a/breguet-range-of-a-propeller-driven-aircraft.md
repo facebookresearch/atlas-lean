@@ -10,7 +10,9 @@ $$R = \frac{\eta_p}{c}\,\frac{L}{D}\,\ln\frac{W_0}{W_1}.$$
 **Proof.** Since $D = W/\Lambda$, the power balance gives $-\,dW/dt = c\,D V/\eta_p = c_W\,W/\Lambda$ with $c_W = cV/\eta_p > 0$, the fuel law
 of the constant-speed cruise. Its range is $V\,(\Lambda/c_W)\ln(W_0/W_1) = (\eta_p/c)\,\Lambda\,\ln(W_0/W_1)$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Range of a cruise at constant air speed](cruise-range-eq.md): the range of the constant-speed cruise under the fuel law $W' = -c_W W/\Lambda$
 
