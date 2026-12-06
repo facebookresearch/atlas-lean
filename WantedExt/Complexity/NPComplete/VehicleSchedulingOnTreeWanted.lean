@@ -70,17 +70,20 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states membership in `Cslib.Complexity.NP`, one of the two halves of NP-completeness
-described in `WantedExt/README.md`. The other half, a polynomial-time many-one reduction
-(`Cslib.Complexity.PolyManyOneRed`) from a proved NP-complete language, is a planned page until
-the problem that the cited hardness proof reduces from is proved NP-complete here;
-`Cslib.Complexity.NPHard.of_polyManyOneRed` and `Cslib.Complexity.NPComplete.mk` then combine the
-two.
+NP-completeness is stated in the same form as the proved results in
+`CSLibExt.Computability.Complexity.Karp`: membership in
+`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
+reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **VEHICLE SCHEDULING ON TREE belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted vehicleSchedulingOnTree_mem_NP :
-    vehicleSchedulingOnTreeDec ∈ Cslib.Complexity.NP
+/-- **VEHICLE SCHEDULING ON TREE is NP-complete.** Source: Crescenzi and Kann, MINIMUM VEHICLE
+SCHEDULING ON TREE, citing Karuno, Nagamochi and Ibaraki (1993); strongly NP-hard already with
+symmetric travel times and zero handling times, Nagamochi, Mochizuki and Ibaraki (1997). -/
+public theorem_wanted vehicleSchedulingOnTree_npComplete :
+    vehicleSchedulingOnTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L vehicleSchedulingOnTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree
