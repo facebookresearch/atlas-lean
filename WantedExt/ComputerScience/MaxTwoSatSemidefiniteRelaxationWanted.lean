@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Algorithms.Lean.Approximation.MaxTwoSatRelaxation
 public import CSLibExt.Complexity.NPComplete.MaxTwoSatDefs
 public import MathlibExt.Combinatorics.Optimization.GoemansWilliamsonConstant
 public import Mathlib.Analysis.InnerProductSpace.GramMatrix
@@ -20,15 +21,16 @@ public import Mathlib.Order.ConditionallyCompleteLattice.Finset
 namespace MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation
 
 open scoped BigOperators NNReal
+open Cslib.Algorithms.SAT.MaxSAT.GoemansWilliamson (polarity)
 
 /-- Variables use `some`; `none` is the reference. Out-of-range indices use the reference. -/
 def literalIndex (n x : ℕ) : Option (Fin n) :=
   if h : x < n then some ⟨x, h⟩ else none
 
-/-- Positive literals have sign `1`, and negative literals have sign `-1`. -/
-def polarity (b : Bool) : ℝ := if b then 1 else -1
-
-/-- The signed-pair clause score, with the reference indexed by `none`. -/
+/-- The signed-pair clause score, with the reference indexed by `none` and `s = polarity`:
+`(1 + s b * Y none x) / 2` for a unary clause `[(x, b)]`;
+`(1 + s b * Y none x) / 4 + (1 + s c * Y none z) / 4 + (1 - s b * s c * Y x z) / 4` for a
+binary clause `[(x, b), (z, c)]`; and `0` for an empty clause or one longer than two. -/
 noncomputable def clauseScore (n : ℕ)
     (Y : Matrix (Option (Fin n)) (Option (Fin n)) ℝ)
     (C : Cslib.Logic.LegacyPL.CNFClause) : ℝ :=
@@ -42,7 +44,8 @@ noncomputable def clauseScore (n : ℕ)
   | _ => 0
 
 open Classical in
-/-- The satisfied weight, assigning `false` outside the instance's finite variable set. -/
+/-- The sum of the weights of the satisfied clause occurrences, assigning `false` outside the
+instance's finite variable set. -/
 noncomputable def satisfiedWeight (F : MaxTwoSatInstance)
     (w : Fin F.2.1.length → ℝ≥0) (a : Fin F.1 → Bool) : ℝ :=
   ∑ k : Fin F.2.1.length,
@@ -61,7 +64,8 @@ noncomputable def signAssignment (F : MaxTwoSatInstance)
     (y : Option (Fin F.1) → ℝ) : Fin F.1 → Bool :=
   fun x => decide (y (some x) = y none)
 
-/-- The weighted signed-pair objective, counting clause occurrences with multiplicity. -/
+/-- The sum, over clause occurrences, of each occurrence's weight times its clause score at
+`Y`. -/
 noncomputable def sdpObjective (F : MaxTwoSatInstance)
     (w : Fin F.2.1.length → ℝ≥0)
     (Y : Matrix (Option (Fin F.1)) (Option (Fin F.1)) ℝ) : ℝ :=
@@ -79,7 +83,7 @@ noncomputable def relaxationValues (F : MaxTwoSatInstance)
   {z | ∃ v : Option (Fin F.1) → EuclideanSpace ℝ (Fin (F.1 + 1)),
     (∀ i, ‖v i‖ = 1) ∧ vectorObjective F w v = z}
 
-/-- The semidefinite relaxation optimum `Z_SDP`. -/
+/-- The semidefinite relaxation optimum `Z_SDP`: the supremum of `relaxationValues F w`. -/
 noncomputable def relaxationValue (F : MaxTwoSatInstance)
     (w : Fin F.2.1.length → ℝ≥0) : ℝ :=
   sSup (relaxationValues F w)
