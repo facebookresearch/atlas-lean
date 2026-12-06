@@ -8,11 +8,13 @@ Let $\tilde\mu$ be a finite measure on a measurable space $E$, let $\rho : E \to
 
 This is the *thinning* method of Lewis and Shedler for simulating a nonhomogeneous Poisson process: to sample one with intensity function $\lambda \le \tilde\lambda$ on a region $T \subseteq \mathbb{R}^d$ with $\int_T \tilde\lambda < \infty$, sample the process with the simpler intensity $\tilde\lambda$ (for example a constant bound, by drawing a Poisson number of independent uniform points), and keep each point $t$ with probability $\lambda(t)/\tilde\lambda(t)$, taking this ratio to be $0$ where $\tilde\lambda(t)=0$. It is the analogue of acceptance–rejection sampling for point processes. Constant $\rho \equiv p$, restricted to a bounded window of the line, recovers the [thinning of a Poisson process](../poisson-processes/thinning-2.md) of rate $r$ to rate $pr$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Poisson point process with finite intensity](poisson-point-process.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Mixed binomial process is a Poisson process](map-apply-pi.md), applied on $E \times \{0, 1\}$ to the disjoint sets $A_k \times \{1\}$.
 - [Poisson point process with finite intensity](poisson-point-process.md)
