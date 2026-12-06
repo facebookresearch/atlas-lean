@@ -147293,6 +147293,7 @@
 "ProbabilityTheory.dml_power_factor_tendsto_one": "3a362a4e2909b6f2",
 "ProbabilityTheory.dropout_lt_zinbMeasure_real_zero": "bb1606d55b86a26f",
 "ProbabilityTheory.eLpNorm_one_le_sqrt_integral_sq": "5af3b68555c09601",
+"ProbabilityTheory.eLpNorm_sub_integral_le_of_bounded_differences": "094f5a9f76666b35",
 "ProbabilityTheory.elem_symm_poly_tendsto_poisson": "3fd4b8dae6ac1920",
 "ProbabilityTheory.empCDF": "9d49d633c3b60915",
 "ProbabilityTheory.empCDF_rightContinuous": "aa3e5f4779a6f831",
