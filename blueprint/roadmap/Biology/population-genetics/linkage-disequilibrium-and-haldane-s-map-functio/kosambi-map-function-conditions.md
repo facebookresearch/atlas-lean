@@ -22,18 +22,6 @@ stationary renewal chiasma process whose map function is $M$ and whose renewal d
 Kosambi's map function they give the interevent density
 $16(e^{2d} - e^{-2d})/(e^{2d} + e^{-2d})^3$ of that process (p. 1372).
 
-## Expansion
-
-The following are derived here, not stated in the sources.
-
-- For $d \ge 0$, $0 \le r_K(d) < \frac12$, since $0 \le \tanh(2d) < 1$.
-- $r_K'(d) = \operatorname{sech}^2(2d) = 4(e^{2d} + e^{-2d})^{-2} > 0$, and
-  $r_K''(d) = -4\operatorname{sech}^2(2d)\tanh(2d)$, which vanishes at $d = 0$.
-- As $d \to 0^+$, $\tanh y = y - y^3/3 + O(y^5)$ gives $r_K(d) = d - \frac43d^3 + O(d^5)$, so
-  $(r_K(d) - d)/d^3 \to -\frac43$, while [Haldane's map function](haldane.md) $r_H(d) = (1 - e^{-2d})/2$ satisfies
-  $r_H(d) = d - d^2 + O(d^3)$, so $(r_H(d) - d)/d^2 \to -1$. The two agree to first order; at second order Haldane's
-  has the term $-d^2$ and Kosambi's none.
-
 ## Sources
 
 - H. Zhao and T. P. Speed, "On genetic map functions", *Genetics* 142 (1996), 1369–1377,

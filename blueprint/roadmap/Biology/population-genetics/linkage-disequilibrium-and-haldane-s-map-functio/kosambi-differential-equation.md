@@ -23,25 +23,6 @@ $C(d, h) = \{M(d) + M(h) - M(d + h)\}/(2M(d)M(h))$ for a map function $r = M(d)$
 $\lim_{h \to 0} M(h)/h = 1$, obtain $M'(d) = 1 - 2C(d)M(d)$ (1), and note that different choices of $C(d)$ lead to
 different map functions (p. 1369).
 
-## Proof sketch
-
-Derived here. Since $\tanh$ is differentiable on $\mathbb R$ with $\tanh' = 1 - \tanh^2$,
-$r_K'(d) = \frac12 \cdot 2\bigl(1 - \tanh^2(2d)\bigr) = 1 - 4r_K(d)^2$ for every $d$, and at $d = 0$ the derivative
-from the right is this derivative.
-
-## Expansion
-
-The following are derived here, not stated in the sources.
-
-- With $r_K(0) = \frac12\tanh 0 = 0$, $r_K$ is the only solution of the initial value problem: if $r$ is continuous
-  on $[0, D)$, differentiable on $(0, D)$, with $r(0) = 0$ and $r'(d) = 1 - 4r(d)^2$ for $0 < d < D$, then
-  $r = r_K$ on $[0, D)$. Indeed $e = r - r_K$ satisfies $e' = -4(r + r_K)e$ on $(0, D)$; with
-  $g(d) = 4\int_0^d (r + r_K)$, the derivative of $e\,e^{g}$ vanishes on $(0, D)$, so $e\,e^{g}$ is constant there,
-  and by continuity at $0$ the constant is $e(0) = 0$.
-- Zhao and Speed's (1) becomes Kosambi's (5) for $C(d) = 2M(d)$, so Kosambi's $p$ in (3) plays the role of $2C$.
-  With constant $p = 2$, that is $C = 1$, the equation $r' = 1 - 2r$ with $r(0) = 0$ is solved by
-  [Haldane's map function](haldane.md), $r(d) = (1 - e^{-2d})/2$, whose derivative is $e^{-2d} = 1 - 2r(d)$.
-
 ## Sources
 
 - D. D. Kosambi, "The estimation of map distances from recombination values", *Annals of Eugenics* 12 (1944),
