@@ -26,7 +26,7 @@ while $R_T^2$ converges in distribution to a random variable on $(0, 1)$, and $T
 ## Proof depends on
 
 - [Integrated vector processes and Engle–Granger cointegration](integrated-processes-and-cointegration.md)
-- [Functional CLT for martingale difference arrays in D([0,1])](../../../Probability/central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/tendsto-in-distribution-array-step-proce.md)
+- [Functional CLT for martingale difference arrays in D(\[0,1\])](../../../Probability/central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/tendsto-in-distribution-array-step-proce.md)
 
 ## Expansion
 
