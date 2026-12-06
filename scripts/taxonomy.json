@@ -2314,6 +2314,7 @@
   "WantedExt/TheoryOfComputation/MultiTapeRecognizableBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "R.e. predicates are recognizable by multi-tape machines"},
   "WantedExt/TheoryOfComputation/MyhillCreativeWanted": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
   "WantedExt/TheoryOfComputation/NisanWigdersonDesignWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Derandomization"},
+  "WantedExt/TheoryOfComputation/PD0LWordWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
   "WantedExt/TheoryOfComputation/ParityDeterminacyWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity games"},
   "WantedExt/TheoryOfComputation/PartialObservationStochasticGamesWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "WantedExt/TheoryOfComputation/PartrecToURM": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Partial recursive functions are URM-computable"},
