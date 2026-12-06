@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSumman
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddFourteen
 
 /-!
 # Congruences modulo powers of 2 for 2-regular partitions with designated summands
@@ -42,6 +43,8 @@ Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection`.
 `oddDesignatedSummandsCount_sixteen_mul_add_twelve` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve`.
+`oddDesignatedSummandsCount_sixteen_mul_add_fourteen` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddFourteen`.
 -/
 
 open PowerSeries
@@ -185,16 +188,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 9
 (`integers-2024-A16-thm-9`). -/
 public theorem_wanted oddDesignatedSummandsCount_eight_mul_add_seven (n : ℕ) :
     oddDesignatedSummandsCount (8 * n + 7) ≡ 0 [ZMOD 8]
-
-/-- **$\mathrm{PD}_2(16n + 14)$ is divisible by 8.** Write $\mathrm{PD}_2(m)$ for the number of
-partitions of $m$ with designated summands in which every part is odd. For every natural number $n$,
-$\mathrm{PD}_2(16n + 14) \equiv 0 \pmod 8$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 10
-(`integers-2024-A16-thm-10`). -/
-public theorem_wanted oddDesignatedSummandsCount_sixteen_mul_add_fourteen (n : ℕ) :
-    oddDesignatedSummandsCount (16 * n + 14) ≡ 0 [ZMOD 8]
 
 /-- **$\mathrm{PD}_2(32n + 28)$ is divisible by 8.** Write $\mathrm{PD}_2(m)$ for the number of
 partitions of $m$ with designated summands in which every part is odd. For every natural number $n$,
