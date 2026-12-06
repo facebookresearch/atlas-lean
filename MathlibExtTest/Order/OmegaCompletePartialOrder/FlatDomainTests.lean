@@ -35,6 +35,6 @@ example : flat₁ (Part.map Nat.succ) succ_monotone Part.none = Part.none := by
   simp
 
 example (h₁ h₂ h₃) :
-    flat₃ (fun (x y z : Part ℕ) => x) h₁ h₂ h₃ (Part.some 1) Part.none (Part.some 2) =
+    flat₃ (fun (x _ _ : Part ℕ) => x) h₁ h₂ h₃ (Part.some 1) Part.none (Part.some 2) =
       Part.some 1 :=
   flat₃_apply _ h₁ h₂ h₃ _ _ _
