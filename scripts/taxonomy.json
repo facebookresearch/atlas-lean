@@ -25838,6 +25838,7 @@
   "WantedExt/Physics/ComptonScatteringWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
   "WantedExt/Physics/CoupledInductorEnergyWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
   "WantedExt/Physics/DarcyLawHydraulicHeadWanted": {"to": "Physics/fluid-mechanics", "title": "Flow in porous media"},
+  "WantedExt/Physics/DecayRecoveryConstantSupplyWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Radioactive change and counting statistics"},
   "WantedExt/Physics/DiracQuantumPoissonBracketWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Canonical quantization"},
   "WantedExt/Physics/DistanceModulusWanted": {"to": "Physics/astrophysics", "title": "Stellar observables"},
   "WantedExt/Physics/DopplerBroadenedLineWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},

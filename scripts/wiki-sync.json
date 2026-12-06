@@ -167326,6 +167326,7 @@
 "WantedExt.Physics.coupledInductors_energy": "78a5fd744df2f52c",
 "WantedExt.Physics.dalambertian": "4536ce94d7f4e808",
 "WantedExt.Physics.darcy_law_hydraulic_head": "4291e930f55128b8",
+"WantedExt.Physics.decayRecovery_constantSupply": "5384e34f35068253",
 "WantedExt.Physics.diracDown": "96c4c654b8216a3a",
 "WantedExt.Physics.diracUp": "7e49bfc61fd354df",
 "WantedExt.Physics.dirac_quantum_poissonBracket_identity": "8e1f4ec1b73e8ddb",
