@@ -23,14 +23,14 @@ undergoes an extinction event: with probability one the chain is absorbed in a s
 at which every non-terminal complex is turned off, so the reactions that sustain robustness
 can no longer fire.
 
-Since `y₂ ≤ y₁` componentwise, the cited theorem (Theorem 2 of Anderson, Enciso and Johnston,
+Since `y₂ ≤ y₁` componentwise, the cited theorem (Theorem 3.2 of Anderson, Enciso and Johnston,
 stated in `WantedExt.Biology.Biophysics.StochasticAbsoluteConcentrationRobustnessWanted`)
 applies: every non-terminal complex is turned off at every positive recurrent state. The
 network is conservative, so the chain lives on a finite set and is eventually absorbed in a
 closed communication class, all of whose states are positive recurrent. That absorption is
 stated combinatorially here: from every state `x`, the chain reaches a state `x'` such that
 every non-terminal complex is turned off at every state reachable from `x'`. The absorbing
-states need not lie on the boundary of the orthant; following the source's Theorem 2, only
+states need not lie on the boundary of the orthant; following the source's Theorem 3.2, only
 the turned-off conclusion is stated. The deficiency, complexes and linkage classes are those
 of `MathlibExt.Dynamics.PolynomialNetworks.Deficiency`; conservativity, non-terminal
 complexes, turned-off complexes and chain steps are those of
@@ -38,7 +38,7 @@ complexes, turned-off complexes and chain steps are those of
 
 Sources: D. F. Anderson, G. A. Enciso, M. D. Johnston, "Stochastic analysis of biochemical
 reaction networks with absolute concentration robustness", J. R. Soc. Interface 11 (2014)
-20130943, the extinction corollary to Theorem 2 (arXiv:1310.3761).
+20130943, Section 3.1, the extinction corollary to Theorem 3.2 (Theorem 2 in arXiv:1310.3761).
 https://doi.org/10.1098/rsif.2013.0943, https://doi.org/10.48550/arXiv.1310.3761.
 -/
 module
@@ -61,7 +61,7 @@ def DifferOnlyIn {S : Type*} (y₁ y₂ : S → ℕ) (i : S) : Prop :=
   ∃ k : ℕ, 0 < k ∧ y₁ i = y₂ i + k ∧ ∀ s, s ≠ i → y₁ s = y₂ s
 
 /-- **Extinction of ACR networks** (Anderson–Enciso–Johnston 2014, extinction corollary to
-Theorem 2). Let `N` have finitely many species and reactions, be conservative, have deficiency
+Theorem 3.2). Let `N` have finitely many species and reactions, be conservative, have deficiency
 one, and have a positive equilibrium of the deterministic mass-action system for some positive
 rate constants `k`. Suppose two non-terminal complexes `y₁` and `y₂` differ only in species
 `i`, with `y₁ - y₂ = k eᵢ` for some `k > 0`. Then, for the stochastic model with
@@ -71,7 +71,7 @@ conservative, the chain moves on a finite set, so this is the same as absorption
 probability one, in a set of states at which no non-terminal complex can react.
 
 Source: D. F. Anderson, G. A. Enciso, M. D. Johnston, J. R. Soc. Interface 11 (2014) 20130943,
-extinction corollary to Theorem 2. -/
+Section 3.1, extinction corollary to Theorem 3.2 (Theorem 2 in arXiv:1310.3761). -/
 theorem_wanted exists_reachable_forall_isTurnedOff {S ρ : Type*} (N : ReactionNetwork S ρ)
     [Fintype S] [Fintype ρ] (hcons : IsConservative N)
     (hδ : N.deficiency = 1)
