@@ -1,12 +1,12 @@
 # Geanakoplos–Polemarchakis generic constrained suboptimality of incomplete markets
 
-When the asset market is incomplete, the number of households lies between twice the number of non-numeraire goods and the number of states times it ($0 < 2L \le H < SL$), there are at least two assets, and the regularity assumptions hold, then for a generic set of economies every competitive equilibrium is constrained suboptimal.
+When the asset market is incomplete, there are $H + 1$ households, $S + 1$ states and $L$ non-numeraire goods with $0 < 2L \le H < SL$, there are at least two assets, and the regularity assumptions hold, then for a generic set of economies every competitive equilibrium is constrained suboptimal.
 
 Let the states, goods, households, assets, return matrix $R$, competitive equilibria, constrained suboptimality, space of economies $E$ and generic sets be those of the [Geanakoplos–Polemarchakis economy with numeraire assets](geanakoplos-polemarchakis-numeraire-asset-economy.md). The assumptions are:
 
 | Label | Assumption |
 | --- | --- |
-| A1 | each $W^h$ is continuous and quasi-concave on $\mathbb{R}_+^{(S+1)(L+1)}$ |
+| A1 | each $W^h$ is continuous and quasi-concave on $\mathbb{R}_+^{(S+1)(L+1)}$; the range of $W^h$ can be extended to $\mathbb{R} \cup \{-\infty\}$ |
 | A2 | $e^h \gg 0$ |
 | A3 | each $W^h$ is monotonic in the numeraire $0(s)$ of every state $s$ |
 | A4 | when assets are free there is arbitrage: $R \bar{y} > 0$ for some $\bar{y} \in \mathbb{R}^{A+1}$ |
