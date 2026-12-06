@@ -37,7 +37,9 @@ into the four leaf compartments (Section 2); the infected compartments for `R₀
 `δκ + (1 - δ) > 0` tacit in the source's `β₀*`. That the Jacobian at `(E⁰, β₀*)`
 has a simple zero eigenvalue with all other eigenvalues of negative real part is
 stated as hypotheses; the source derives it from the characteristic polynomial
-(3.14). "Endemic" means all six components nonnegative and the infection and spore
+(3.14). The right zero-eigenvector `w` is taken nonnegative in `E`, `I`, `A`, `S`, as
+Castillo-Chavez–Song Theorem 4.1 requires; `F` and `V` are the Jacobians at `E⁰` of the
+new-infection and transition terms on `(E, I, A)`, read off the vector field. "Endemic" means all six components nonnegative and the infection and spore
 components `E`, `I`, `A`, `S` strictly positive, in the sense of Castillo-Chavez–Song
 Theorem 4.1 and its Remark 1 (positive in the infected coordinates, nonnegative in
 the others): at the boundary values `κ = 0` every equilibrium has `H = 0` and at
@@ -66,6 +68,7 @@ public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
 
 @[expose] public section
 
@@ -144,7 +147,9 @@ noncomputable def mateFun (P : Params) (I : ℝ) : ℝ :=
   P.lam * I / (1 + P.lam * I)
 
 /-- The vector field `f(x, β₀)` of the system (2.4)–(2.5) on
-`x = (H, R, E, I, A, S)`. -/
+`x = (H, R, E, I, A, S)`, with `β = β₀Π`, `N = H + R + E + I` and `Θ = θS + ψA/N`:
+`Ḣ = κΛ − βΘH − μH`, `Ṙ = (1 − κ)Λ − (1 − δ)βΘR − μR`, `Ė = βΘ(H + (1 − δ)R) − (γ + μ)E`,
+`İ = γE − (μ + ρ)I`, `Ȧ = ηI − (μP + ρ)A` and `Ṡ = α g(I) I − (μP + ρ)S`. -/
 noncomputable def field (P : Params) (x : Fin 6 → ℝ) (b₀ : ℝ) : Fin 6 → ℝ :=
   let β := transRate P b₀
   let Θ := P.θ * x 5 + P.ψ * x 4 / totalBio x
@@ -159,33 +164,53 @@ noncomputable def field (P : Params) (x : Fin 6 → ℝ) (b₀ : ℝ) : Fin 6 �
 noncomputable def dfe (P : Params) : Fin 6 → ℝ :=
   ![P.κ * P.Λ / P.μ, (1 - P.κ) * P.Λ / P.μ, 0, 0, 0, 0]
 
-/-- New-infection Jacobian `ℱ(E⁰)` on `(E, I, A)` (source Section 3.2). Only the
-`E` row is nonzero: ascospore production is quadratic near the disease-free state,
-so only conidia enter. -/
-noncomputable def nextGenF (P : Params) (β : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
-  !![0, 0, β * P.ψ * (P.κ * P.δ + (1 - P.δ)); 0, 0, 0; 0, 0, 0]
+/-- The infected coordinates `(E, I, A)` of `x = (H, R, E, I, A, S)`, at indices `2`, `3`
+and `4` (source Section 3.2). -/
+def infIdx : Fin 3 → Fin 6 := ![2, 3, 4]
 
-/-- Transition Jacobian `𝒱(E⁰)` on `(E, I, A)` (source Section 3.2). -/
-noncomputable def nextGenV (P : Params) : Matrix (Fin 3) (Fin 3) ℝ :=
-  !![P.γ + P.μ, 0, 0; -P.γ, P.μ + P.ρ, 0; 0, -P.η, P.μP + P.ρ]
+/-- The new-infection terms `ℱ(x, β₀) = (βΘ(H + (1 − δ)R), 0, 0)` on the infected coordinates
+`(E, I, A)`, with `β = β₀Π`, `N = H + R + E + I` and `Θ = θS + ψA/N` (source Section 3.2). -/
+noncomputable def newInfections (P : Params) (x : Fin 6 → ℝ) (b₀ : ℝ) : Fin 3 → ℝ :=
+  ![transRate P b₀ * (P.θ * x 5 + P.ψ * x 4 / totalBio x) * (x 0 + (1 - P.δ) * x 1), 0, 0]
 
-/-- Basic reproduction number `R₀ = σ(ℱ𝒱⁻¹)`, the spectral radius of the
-next-generation matrix (source Section 3.2); this instantiates
-`MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0` on `(E, I, A)`. -/
-noncomputable def r0Spec (P : Params) (β : ℝ) : ℝ :=
-  (spectralRadius ℂ ((nextGenF P β * (nextGenV P)⁻¹).map (algebraMap ℝ ℂ))).toReal
+/-- The transition terms `𝒱ₖ(x, β₀) = ℱₖ(x, β₀) − f_{infIdx k}(x, β₀)` on the infected
+coordinates `(E, I, A)`, so that `f = ℱ − 𝒱` there (source Section 3.2). -/
+noncomputable def transitions (P : Params) (x : Fin 6 → ℝ) (b₀ : ℝ) : Fin 3 → ℝ :=
+  fun k => newInfections P x b₀ k - field P x b₀ (infIdx k)
 
-/-- Closed form of `R₀`, Eq. (3.3). -/
+/-- `F = (∂ℱₖ/∂x_{infIdx i})(E⁰, β₀)`, the Jacobian of the new-infection terms in the infected
+coordinates at the disease-free equilibrium (source Section 3.2). -/
+noncomputable def nextGenF (P : Params) (b₀ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  Matrix.of fun k i =>
+    deriv (fun t : ℝ => newInfections P (Function.update (dfe P) (infIdx i) t) b₀ k)
+      (dfe P (infIdx i))
+
+/-- `V = (∂𝒱ₖ/∂x_{infIdx i})(E⁰, β₀)`, the Jacobian of the transition terms in the infected
+coordinates at the disease-free equilibrium (source Section 3.2). -/
+noncomputable def nextGenV (P : Params) (b₀ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  Matrix.of fun k i =>
+    deriv (fun t : ℝ => transitions P (Function.update (dfe P) (infIdx i) t) b₀ k)
+      (dfe P (infIdx i))
+
+/-- The basic reproduction number `R₀ = ρ(F V⁻¹)` at base transmission rate `β₀`:
+`MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0` of `nextGenF` and `nextGenV`. -/
+noncomputable def r0Spec (P : Params) (b₀ : ℝ) : ℝ :=
+  MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 (nextGenF P b₀) (nextGenV P b₀)
+
+/-- Closed form of `R₀`, Eq. (3.3):
+`βψηγ(δκ + (1 − δ)) / ((γ + μ)(μP + ρ)(μ + ρ))` at effective transmission rate `β`. -/
 noncomputable def r0Closed (P : Params) (β : ℝ) : ℝ :=
   β * P.ψ * P.η * P.γ * (P.δ * P.κ + (1 - P.δ)) /
     ((P.γ + P.μ) * (P.μP + P.ρ) * (P.μ + P.ρ))
 
-/-- Critical base transmission rate `β₀*` at which `R₀ = 1`, Eq. (3.11). -/
+/-- Critical base transmission rate, Eq. (3.11):
+`β₀* = (γ + μ)(μP + ρ)(μ + ρ) / (Πψηγ(δκ + (1 − δ)))`. -/
 noncomputable def betaStar (P : Params) : ℝ :=
   (P.γ + P.μ) * (P.μP + P.ρ) * (P.μ + P.ρ) /
     (climatePi P * P.ψ * P.η * P.γ * (P.δ * P.κ + (1 - P.δ)))
 
-/-- Critical mating rate `λ^crit`, Eq. (3.10). -/
+/-- Critical mating rate, Eq. (3.10):
+`λ^crit = β₀*Πμψ²η²((1 − δ) + δκ(2 + δ)) / (αθΛ²(μP + ρ)(δκ + (1 − δ)))`. -/
 noncomputable def lambdaCrit (P : Params) : ℝ :=
   betaStar P * climatePi P * P.μ * P.ψ ^ 2 * P.η ^ 2 *
       ((1 - P.δ) + P.δ * P.κ * (2 + P.δ)) /
@@ -212,26 +237,28 @@ noncomputable def jacobian (P : Params) (x : Fin 6 → ℝ) (b₀ : ℝ) :
     Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.of fun k i => partialDeriv (fun y => field P y b₀ k) i x
 
-/-- Center-manifold bifurcation coefficient `a` (source Theorem 1). -/
+/-- Center-manifold bifurcation coefficient (source Theorem 1):
+`a = ∑_{k,i,j} v_k w_i w_j ∂²f_k/∂x_i∂x_j (x, β₀)`. -/
 noncomputable def bifurcA (P : Params) (v w : Fin 6 → ℝ) (x : Fin 6 → ℝ)
     (b₀ : ℝ) : ℝ :=
   ∑ k, ∑ i, ∑ j, v k * w i * w j * secondPartial (fun y => field P y b₀ k) i j x
 
-/-- Center-manifold bifurcation coefficient `b` (source Theorem 1). -/
+/-- Center-manifold bifurcation coefficient (source Theorem 1):
+`b = ∑_{k,i} v_k w_i ∂²f_k/∂x_i∂β₀ (x, β₀)`. -/
 noncomputable def bifurcB (P : Params) (v w : Fin 6 → ℝ) (x : Fin 6 → ℝ)
     (b₀ : ℝ) : ℝ :=
   ∑ k, ∑ i, v k * w i * mixedPartialBeta P k i x b₀
 
-/-- Lyapunov stability of `e` for `x' = F x` on `[0, ∞)`: solutions starting near
-`e` stay near `e`. Integral curves are `IsIntegralCurveOn` curves on `Set.Ici 0`,
-as in `WantedExt.Biology.Epidemiology.NonlinearIncidenceGlobalStabilityWanted`. -/
+/-- Lyapunov stability of `e` for `x' = F x` on `[0, ∞)`: for every `ε > 0` there is `δ > 0`
+such that every integral curve `x` of `F` on `[0, ∞)` (an `IsIntegralCurveOn` curve on
+`Set.Ici 0`) with `dist (x 0) e < δ` has `dist (x t) e < ε` for every `t ≥ 0`. -/
 def IsLyapunovStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (F : V → V) (e : V) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
     dist (x 0) e < δ → ∀ t, 0 ≤ t → dist (x t) e < ε
 
-/-- Local attractivity of `e` for `x' = F x`: solutions starting near `e` tend
-to `e`. -/
+/-- Local attractivity of `e` for `x' = F x`: there is `δ > 0` such that every integral curve
+`x` of `F` on `[0, ∞)` with `dist (x 0) e < δ` tends to `e` as `t → ∞`. -/
 def IsLocallyAttractive {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (F : V → V) (e : V) : Prop :=
   ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
@@ -244,10 +271,11 @@ def IsLocallyAsymptoticallyStable {V : Type*} [NormedAddCommGroup V]
 
 /-- **Backward bifurcation in the Black Sigatoka model** (Afful–Gordillo 2026,
 Theorem 1, via Castillo-Chavez–Song Theorem 4.1(i)). (1) The basic reproduction
-number, the spectral radius of the next-generation matrix on `(E, I, A)`, equals
-the closed form (3.3); at `β₀*` it equals `1`. The disease-free equilibrium `E⁰`
-is an equilibrium for every `β₀`. (2) For normalized zero-eigenvectors `w`, `v`
-of the Jacobian at `(E⁰, β₀*)`, when the zero eigenvalue is simple, all other
+number `ρ(F V⁻¹)`, with `F` and `V` the Jacobians at `E⁰` of the new-infection and
+transition terms on `(E, I, A)`, equals the closed form (3.3); at `β₀*` the closed form
+equals `1`. The disease-free equilibrium `E⁰` is an equilibrium for every `β₀`. (2) For
+zero-eigenvectors `w ≠ 0` (right) and `v` (left) of the Jacobian at `(E⁰, β₀*)` with
+`v · w = 1` and `w_E, w_I, w_A, w_S ≥ 0`, when the zero eigenvalue is simple, all other
 eigenvalues have negative real part, `a > 0`, `b > 0` and `λ > λ^crit`: for
 `β₀ < β₀*` close to `β₀*`, `R₀ < 1` and `E⁰` is locally asymptotically stable,
 and an unstable endemic equilibrium bifurcates from `E⁰` (nonnegative in all
@@ -255,14 +283,17 @@ compartments, strictly positive in `E`, `I`, `A`, `S`, so an unrecruited host
 compartment may vanish); for `β₀ > β₀*` close to `β₀*`, `R₀ > 1` and `E⁰` is
 unstable. No stable endemic equilibrium is claimed.
 
-Source: Afful and Gordillo (2026), Theorem 1. -/
+Source: B. A. Afful, L. F. Gordillo, "The Curse of Black Sigatoka: A Backward Bifurcation
+Perspective", Bulletin of Mathematical Biology 88(11) (2026), 202, Theorem 1,
+https://doi.org/10.1007/s11538-026-01769-2. -/
 theorem_wanted r0_and_backwardBifurcation (P : Params) (hP : ParamHyps P) :
-    r0Spec P (transRate P P.β₀) = r0Closed P (transRate P P.β₀)
+    r0Spec P P.β₀ = r0Closed P (transRate P P.β₀)
     ∧ r0Closed P (transRate P (betaStar P)) = 1
     ∧ (∀ b₀ : ℝ, field P (dfe P) b₀ = 0)
     ∧ ∀ w v : Fin 6 → ℝ,
       jacobian P (dfe P) (betaStar P) *ᵥ w = 0 →
       w ≠ 0 →
+      0 ≤ w 2 → 0 ≤ w 3 → 0 ≤ w 4 → 0 ≤ w 5 →
       v ᵥ* jacobian P (dfe P) (betaStar P) = 0 →
       v ⬝ᵥ w = 1 →
       (∃ q : Polynomial ℝ,
