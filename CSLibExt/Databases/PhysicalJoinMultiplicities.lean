@@ -287,6 +287,18 @@ theorem coe_blockNestedLoopJoin {A D : Type*} [Fintype A] [DecidableEq D]
       rw [hhead, ← Multiset.coe_add, ih, List.flatten_cons, ← Multiset.coe_add,
         occurrenceJoin_add_left, coe_blockNestedLoopJoin_single]
 
+/-- **The occurrence join vanishes when keys separate the inputs.** If `key` is a join key for
+the lists `r` and `s` (compatible tuples of `r` and `s` have equal keys), every tuple of the list
+`r'` is in `r`, every tuple of the list `s'` is in `s`, and no tuple of `r'` has the same key as
+a tuple of `s'`, then the occurrence join of `r'` and `s'` is empty. Needs `[Fintype A]` and
+`[DecidableEq D]`. -/
+private theorem occurrenceJoin_eq_zero_of_key_ne {A D κ : Type*} [Fintype A] [DecidableEq D]
+    {key : Tuple A D → κ} {r s r' s' : List (Tuple A D)}
+    (hkey : ∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) (hr : r' ⊆ r) (hs : s' ⊆ s)
+    (hne : ∀ t ∈ r', ∀ u ∈ s', key t ≠ key u) :
+    occurrenceJoin (r' : Multiset (Tuple A D)) (s' : Multiset (Tuple A D)) = 0 :=
+  occurrenceJoin_eq_zero fun t ht u hu hcomp => hne t ht u hu (hkey t (hr ht) u (hs hu) hcomp)
+
 /-- The merge-join auxiliary function computes the occurrence join when the fuel covers both
 inputs, both inputs are sorted by `key`, and `key` is a join key for them. Needs
 `[Fintype A]`, `[DecidableEq D]` and a linear order on the key type `κ`. -/
@@ -327,16 +339,11 @@ private theorem coe_mergeJoinAux {A D κ : Type*} [Fintype A] [DecidableEq D]
           have hsplit : (↑(t :: r) : Multiset (Tuple A D)) = ↑[t] + ↑r := by
             simp
           have hvan : occurrenceJoin (↑[t] : Multiset (Tuple A D)) ↑(u :: s) = 0 := by
-            apply occurrenceJoin_eq_zero
-            intro t' ht' u' hu' hcomp
-            simp only [Multiset.mem_coe, List.mem_singleton] at ht'
-            rw [ht'] at hcomp
-            rw [Multiset.mem_coe] at hu'
-            have hkeq := hkey t (List.mem_cons.mpr (Or.inl rfl)) u' hu' hcomp
-            have hle : key u ≤ key u' := pairwise_head_le hs hu'
-            have hlt' : key t < key u' := lt_of_lt_of_le hlt hle
-            rw [hkeq] at hlt'
-            exact lt_irrefl _ hlt'
+            refine occurrenceJoin_eq_zero_of_key_ne hkey
+              (List.cons_subset_cons t (List.nil_subset r)) (List.Subset.refl _) ?_
+            intro t' ht' u' hu'
+            rw [List.mem_singleton.mp ht']
+            exact ne_of_lt (lt_of_lt_of_le hlt (pairwise_head_le hs hu'))
           rw [hsplit, occurrenceJoin_add_left, hvan, Multiset.zero_add]
         · by_cases hgt : key u < key t
           · simp only [ite_eq_right hlt, ite_eq_left hgt]
@@ -350,16 +357,11 @@ private theorem coe_mergeJoinAux {A D κ : Type*} [Fintype A] [DecidableEq D]
             have hsplit : (↑(u :: s) : Multiset (Tuple A D)) = ↑[u] + ↑s := by
               simp
             have hvan : occurrenceJoin (↑(t :: r) : Multiset (Tuple A D)) ↑[u] = 0 := by
-              apply occurrenceJoin_eq_zero
-              intro t' ht' u' hu' hcomp
-              simp only [Multiset.mem_coe, List.mem_singleton] at hu'
-              rw [hu'] at hcomp
-              rw [Multiset.mem_coe] at ht'
-              have hkeq := hkey t' ht' u (List.mem_cons.mpr (Or.inl rfl)) hcomp
-              have hle : key t ≤ key t' := pairwise_head_le hr ht'
-              have hlt' : key u < key t' := lt_of_lt_of_le hgt hle
-              rw [← hkeq] at hlt'
-              exact lt_irrefl _ hlt'
+              refine occurrenceJoin_eq_zero_of_key_ne hkey (List.Subset.refl _)
+                (List.cons_subset_cons u (List.nil_subset s)) ?_
+              intro t' ht' u' hu'
+              rw [List.mem_singleton.mp hu']
+              exact ne_of_gt (lt_of_lt_of_le hgt (pairwise_head_le hr ht'))
             rw [hsplit, occurrenceJoin_add_right, hvan, Multiset.zero_add]
           · simp only [ite_eq_right hlt, ite_eq_right hgt]
             have hke : key t = key u := le_antisymm (le_of_not_gt hgt) (le_of_not_gt hlt)
@@ -428,24 +430,18 @@ private theorem coe_mergeJoinAux {A D κ : Type*} [Fintype A] [DecidableEq D]
                 (↑((t :: r).takeWhile fun x => decide (key x = key t)) :
                   Multiset (Tuple A D))
                 ↑((u :: s).dropWhile fun y => decide (key y = key t)) = 0 := by
-              apply occurrenceJoin_eq_zero
-              intro t' ht' u' hu' hcomp
-              rw [Multiset.mem_coe] at ht' hu'
+              refine occurrenceJoin_eq_zero_of_key_ne hkey hsubg1 hsubd2 fun t' ht' u' hu' e3 => ?_
               have e1 : key t' = key t := key_eq_of_mem_takeWhile ht'
               have e2 : key u' ≠ key t := key_ne_of_mem_dropWhile hs hge2 hu'
-              have e3 : key t' = key u' := hkey t' (hsubg1 ht') u' (hsubd2 hu') hcomp
               rw [e3] at e1
               exact e2 e1
             have hvan2 : occurrenceJoin
                 (↑((t :: r).dropWhile fun x => decide (key x = key t)) :
                   Multiset (Tuple A D))
                 ↑((u :: s).takeWhile fun y => decide (key y = key t)) = 0 := by
-              apply occurrenceJoin_eq_zero
-              intro t' ht' u' hu' hcomp
-              rw [Multiset.mem_coe] at ht' hu'
+              refine occurrenceJoin_eq_zero_of_key_ne hkey hsubd1 hsubg2 fun t' ht' u' hu' e3 => ?_
               have e1 : key t' ≠ key t := key_ne_of_mem_dropWhile hr hge1 ht'
               have e2 : key u' = key t := key_eq_of_mem_takeWhile hu'
-              have e3 : key t' = key u' := hkey t' (hsubd1 ht') u' (hsubg2 hu') hcomp
               rw [← e3] at e2
               exact e1 e2
             rw [hvan1, hvan2, Multiset.add_zero, Multiset.zero_add]
@@ -489,6 +485,19 @@ theorem coe_sortMergeJoin {A D κ : Type*} [Fintype A] [DecidableEq D] [LinearOr
   have hmain := coe_mergeJoin (pairwise_mergeSort_key r) (pairwise_mergeSort_key s) hkey'
   rw [hmain, hcoe1, hcoe2]
 
+/-- **The restriction to the common attributes is a join key.** If every tuple of the list `r`
+is over the schema `S` and every tuple of the list `s` is over the schema `S'`, then for every
+map `enc`, compatible tuples `t ∈ r` and `u ∈ s` have equal keys `enc (t.restrict (S ∩ S'))`
+and `enc (u.restrict (S ∩ S'))`. Needs `[Fintype A]`, `[DecidableEq A]` and
+`[DecidableEq D]`. -/
+private theorem restrict_inter_key_eq_of_compatible {A D κ : Type*} [Fintype A]
+    [DecidableEq A] [DecidableEq D] {S S' : Finset A} (enc : Tuple A D → κ)
+    {r s : List (Tuple A D)} (hr : IsOver S r.toFinset) (hs : IsOver S' s.toFinset) :
+    ∀ t ∈ r, ∀ u ∈ s, Compatible t u →
+      enc (t.restrict (S ∩ S')) = enc (u.restrict (S ∩ S')) :=
+  fun t ht u hu hcomp => congrArg enc (Tuple.restrict_inter_eq_of_compatible
+    (hr t (List.mem_toFinset.mpr ht)) (hs u (List.mem_toFinset.mpr hu)) hcomp)
+
 /-- **Sort-merge join of relations on their common attributes (bag semantics).** If every
 tuple of the list `r` is over the schema `S` and every tuple of the list `s` is over the schema
 `S'`, then sort-merge join with the key `enc (t.restrict (S ∩ S'))`, for any map `enc` into a
@@ -499,11 +508,7 @@ theorem coe_sortMergeJoin_of_isOver {A D κ : Type*} [Fintype A] [DecidableEq A]
     {r s : List (Tuple A D)} (hr : IsOver S r.toFinset) (hs : IsOver S' s.toFinset) :
     (sortMergeJoin (fun t => enc (t.restrict (S ∩ S'))) r s : Multiset (Tuple A D)) =
       occurrenceJoin r s := by
-  apply coe_sortMergeJoin
-  intro t ht u hu hcomp
-  have h := Tuple.restrict_inter_eq_of_compatible (hr t (List.mem_toFinset.mpr ht))
-    (hs u (List.mem_toFinset.mpr hu)) hcomp
-  simp only [h]
+  exact coe_sortMergeJoin (restrict_inter_key_eq_of_compatible enc hr hs)
 
 /-- **The occurrence join with an empty left input is empty.** For every multiset `s` of
 tuples, joining the empty multiset with `s` gives the empty multiset. Needs `[Fintype A]` and
@@ -609,14 +614,11 @@ private theorem hashJoin_accum {A D κ : Type*} [Fintype A] [DecidableEq D] {m :
         have hvan : occurrenceJoin
             (r.filter fun t => decide (h (key t) = i) : Multiset (Tuple A D))
             (Multiset.filter (fun u => ¬(h (key u) = i)) (↑s)) = 0 := by
-          apply occurrenceJoin_eq_zero
-          intro t ht u hu hcomp
-          simp only [Multiset.mem_coe, List.mem_filter] at ht
-          simp only [Multiset.mem_filter, Multiset.mem_coe] at hu
-          obtain ⟨htr, hti⟩ := ht
-          obtain ⟨hus, hui⟩ := hu
-          have hti' : h (key t) = i := of_decide_eq_true hti
-          have hkeq := hkey t htr u hus hcomp
+          rw [Multiset.filter_coe]
+          refine occurrenceJoin_eq_zero_of_key_ne hkey (List.filter_subset_self r)
+            (List.filter_subset_self s) fun t ht u hu hkeq => ?_
+          have hti' : h (key t) = i := of_decide_eq_true (List.mem_filter.mp ht).2
+          have hui : ¬ h (key u) = i := of_decide_eq_true (List.mem_filter.mp hu).2
           rw [hkeq] at hti'
           exact hui hti'
         rw [hvan, Multiset.add_zero, Multiset.filter_coe, ← coe_nestedLoopJoin]
@@ -652,11 +654,7 @@ theorem coe_hashJoin_of_isOver {A D κ : Type*} [Fintype A] [DecidableEq A] [Dec
     (hr : IsOver S r.toFinset) (hs : IsOver S' s.toFinset) :
     (hashJoin (fun t => enc (t.restrict (S ∩ S'))) h r s : Multiset (Tuple A D)) =
       occurrenceJoin r s := by
-  apply coe_hashJoin
-  intro t ht u hu hcomp
-  have hrr := Tuple.restrict_inter_eq_of_compatible (hr t (List.mem_toFinset.mpr ht))
-    (hs u (List.mem_toFinset.mpr hu)) hcomp
-  simp only [hrr]
+  exact coe_hashJoin h (restrict_inter_key_eq_of_compatible enc hr hs)
 
 /-! ### Output multiplicities on exact-schema inputs -/
 
@@ -685,11 +683,8 @@ theorem count_blockNestedLoopJoin_of_isOver {A D : Type*} [Fintype A] [Decidable
     (hw : w.IsOver (S ∪ S')) :
     (blockNestedLoopJoin rs ss).count w =
       rs.flatten.count (w.restrict S) * ss.flatten.count (w.restrict S') := by
-  simp only [← Multiset.coe_count]
-  rw [coe_blockNestedLoopJoin]
-  exact count_occurrenceJoin_of_isOver
-    (fun t ht => hr t (List.mem_toFinset.mpr (Multiset.mem_coe.mp ht)))
-    (fun u hu => hs u (List.mem_toFinset.mpr (Multiset.mem_coe.mp hu))) hw
+  rw [← Multiset.coe_count, coe_blockNestedLoopJoin, ← coe_nestedLoopJoin, Multiset.coe_count]
+  exact count_nestedLoopJoin_of_isOver hr hs hw
 
 /-- **Multiplicities of sort-merge join on the common attributes.** If the tuples of `r` are
 over `S`, those of `s` over `S'`, and `w` is over `S ∪ S'`, then with the key
@@ -702,11 +697,9 @@ theorem count_sortMergeJoin_of_isOver {A D κ : Type*} [Fintype A] [DecidableEq 
     {w : Tuple A D} (hw : w.IsOver (S ∪ S')) :
     (sortMergeJoin (fun t => enc (t.restrict (S ∩ S'))) r s).count w =
       r.count (w.restrict S) * s.count (w.restrict S') := by
-  simp only [← Multiset.coe_count]
-  rw [coe_sortMergeJoin_of_isOver enc hr hs]
-  exact count_occurrenceJoin_of_isOver
-    (fun t ht => hr t (List.mem_toFinset.mpr (Multiset.mem_coe.mp ht)))
-    (fun u hu => hs u (List.mem_toFinset.mpr (Multiset.mem_coe.mp hu))) hw
+  rw [← Multiset.coe_count, coe_sortMergeJoin_of_isOver enc hr hs, ← coe_nestedLoopJoin,
+    Multiset.coe_count]
+  exact count_nestedLoopJoin_of_isOver hr hs hw
 
 /-- **Multiplicities of hash join on the common attributes.** If the tuples of `r` are over
 `S`, those of `s` over `S'`, and `w` is over `S ∪ S'`, then with the key
@@ -719,10 +712,8 @@ theorem count_hashJoin_of_isOver {A D κ : Type*} [Fintype A] [DecidableEq A] [D
     (hw : w.IsOver (S ∪ S')) :
     (hashJoin (fun t => enc (t.restrict (S ∩ S'))) h r s).count w =
       r.count (w.restrict S) * s.count (w.restrict S') := by
-  simp only [← Multiset.coe_count]
-  rw [coe_hashJoin_of_isOver enc h hr hs]
-  exact count_occurrenceJoin_of_isOver
-    (fun t ht => hr t (List.mem_toFinset.mpr (Multiset.mem_coe.mp ht)))
-    (fun u hu => hs u (List.mem_toFinset.mpr (Multiset.mem_coe.mp hu))) hw
+  rw [← Multiset.coe_count, coe_hashJoin_of_isOver enc h hr hs, ← coe_nestedLoopJoin,
+    Multiset.coe_count]
+  exact count_nestedLoopJoin_of_isOver hr hs hw
 
 end Cslib.Databases

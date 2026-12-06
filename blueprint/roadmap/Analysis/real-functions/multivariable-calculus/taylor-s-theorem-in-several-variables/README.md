@@ -14,3 +14,12 @@
 
 - [For the square law the remainder at 0 is a²](small-signal-quadratic-attains-factor.md)
 - [The square law attains the remainder bound with M = 2](small-signal-quadratic-attains-bound.md)
+
+## Hadamard's lemma
+
+- [Segment Average FDeriv](segment-average-fderiv.md)
+- [Segment Average FDeriv self](segment-average-fderiv-self.md)
+- [Hadamard's lemma](eq-add-segment-average-fderiv-apply-sub.md)
+- [Segment Average FDeriv](segment-average-fderiv-2.md)
+- [Hadamard's lemma](exists-cont-diff-on-eq-add-apply-sub.md)
+- [Hadamard's lemma](exists-cont-diff-on-eq-add-sum-basis.md)

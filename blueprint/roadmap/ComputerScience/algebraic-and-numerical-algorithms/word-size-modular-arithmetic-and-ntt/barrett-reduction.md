@@ -10,14 +10,6 @@ $$
 
 Then $Q-2\le q_3\le Q$. Hence $0\le x-q_3m=(Q-q_3)m+R<3m<b^{k+1}$, so $x-q_3m$ is determined by $x\bmod b^{k+1}$ and $q_3m\bmod b^{k+1}$, and $x\bmod m$ follows from it by at most two subtractions of $m$ (Barrett's algorithm, HAC Algorithm 14.42).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 HAC justifies the estimate by writing $Q=\lfloor (x/b^{k-1})(b^{2k}/m)(1/b^{k+1})\rfloor$ and approximating each factor from below by its floor: $q_3$ never exceeds the true quotient and is at most $2$ smaller (Fact 14.43, Note 14.44(i)). Note 14.44(ii) then uses $3m<b^{k+1}$, which holds since $m<b^{k}$ and $b>3$, to recover $x-q_3m$ from residues modulo $b^{k+1}$ and to bound the final loop by two subtractions. The trivial input $x=0$ gives $q_3=Q=0$.

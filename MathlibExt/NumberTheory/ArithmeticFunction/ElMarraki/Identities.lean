@@ -91,6 +91,15 @@ private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) :=
 
 /-! ### Part 1: Dirichlet convolution identity `μ * Λ = -(μ · log)` and Hyperbola Lemma 3 -/
 
+/-- The divisor sum of the Möbius function: `∑_{d ∣ n} μ(d)` is `1` for `n = 1` and `0`
+otherwise (including `n = 0`, whose divisor set is empty). -/
+private lemma sum_moebius_divisors_real (n : ℕ) :
+    ∑ d ∈ n.divisors, (μ d : ℝ) = if n = 1 then 1 else 0 := by
+  have h := congrArg (fun f : ArithmeticFunction ℝ => f n)
+    (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℝ))
+  simpa only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.intCoe_apply,
+    ArithmeticFunction.one_apply] using h
+
 private lemma sum_moebius_mul_vonMangoldt (n : ℕ) :
     ∑ d ∈ n.divisors, (μ d : ℝ) * Λ (n / d) = -(μ n : ℝ) * Real.log n := by
   rcases eq_or_ne n 0 with rfl | hn0
@@ -121,23 +130,10 @@ private lemma sum_moebius_mul_vonMangoldt (n : ℕ) :
       have hmul : (d : ℝ) * ((k / d : ℕ) : ℝ) = (k : ℝ) := by
         exact_mod_cast Nat.mul_div_cancel' hdvd
       rw [← mul_add, ← Real.log_mul (by exact_mod_cast hd0) (by exact_mod_cast hdiv0), hmul]
-    rw [Finset.sum_congr rfl hterm, ← Finset.sum_mul]
-    by_cases hk1 : k = 1
+    rw [Finset.sum_congr rfl hterm, ← Finset.sum_mul, sum_moebius_divisors_real k]
+    split_ifs with hk1
     · subst hk1; simp
-    · have hZ : ∑ d ∈ k.divisors, (μ d : ℤ) = 0 := by
-        have h := congr_arg (fun g : ArithmeticFunction ℤ => g k)
-          ArithmeticFunction.moebius_mul_coe_zeta
-        simp only [ArithmeticFunction.mul_apply, ArithmeticFunction.one_apply, hk1, ↓reduceIte,
-          ArithmeticFunction.natCoe_apply] at h
-        rw [← h, Nat.sum_divisorsAntidiagonal
-          (fun d e => (μ d : ℤ) * ((ArithmeticFunction.zeta e : ℕ) : ℤ))]
-        refine Finset.sum_congr rfl fun d hd => ?_
-        have hdiv0 : k / d ≠ 0 :=
-          Nat.div_ne_zero_iff.mpr ⟨ne_zero_of_dvd_ne_zero hk0 (Nat.dvd_of_mem_divisors hd),
-            Nat.le_of_dvd (Nat.pos_of_ne_zero hk0) (Nat.dvd_of_mem_divisors hd)⟩
-        simp [ArithmeticFunction.zeta_apply, hdiv0]
-      have hR : ∑ d ∈ k.divisors, (μ d : ℝ) = 0 := by exact_mod_cast hZ
-      rw [hR, zero_mul]
+    · rw [zero_mul]
   have hmul_mu := congr_arg (fun g : ArithmeticFunction ℝ => g * (μ : ArithmeticFunction ℝ)) hconv
   simp only [zero_mul, add_mul, mul_assoc] at hmul_mu
   have hzm : (ArithmeticFunction.zeta : ArithmeticFunction ℝ) * (μ : ArithmeticFunction ℝ) = 1 := by
@@ -337,31 +333,12 @@ public theorem el_marraki_lemma3 {x y : ℝ} (hx : 1 ≤ x) (hy : 0 < y) :
     have hinner : ∀ n ∈ Finset.Icc 1 ⌊x⌋₊,
         ∑ d ∈ n.divisors, (μ d : ℝ) * (Λ (n / d) - 1) =
           -(μ n : ℝ) * Real.log n - (if n = 1 then 1 else 0) := by
-      intro n hn
-      have hn0 : n ≠ 0 := Nat.ne_zero_of_lt (Finset.mem_Icc.mp hn).1
+      intro n _
       have hsplit : ∑ d ∈ n.divisors, (μ d : ℝ) * (Λ (n / d) - 1) =
           (∑ d ∈ n.divisors, (μ d : ℝ) * Λ (n / d)) - ∑ d ∈ n.divisors, (μ d : ℝ) := by
         rw [← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun d _ => by ring
-      rw [hsplit, sum_moebius_mul_vonMangoldt n]
-      have hdiv : ∑ d ∈ n.divisors, (μ d : ℝ) = if n = 1 then 1 else 0 := by
-        by_cases hn1 : n = 1
-        · subst hn1; simp
-        · simp only [hn1, ↓reduceIte]
-          have hZ : ∑ d ∈ n.divisors, (μ d : ℤ) = 0 := by
-            have h := congr_arg (fun g : ArithmeticFunction ℤ => g n)
-              ArithmeticFunction.moebius_mul_coe_zeta
-            simp only [ArithmeticFunction.mul_apply, ArithmeticFunction.one_apply, hn1, ↓reduceIte,
-              ArithmeticFunction.natCoe_apply] at h
-            rw [← h, Nat.sum_divisorsAntidiagonal
-              (fun d e => (μ d : ℤ) * ((ArithmeticFunction.zeta e : ℕ) : ℤ))]
-            refine Finset.sum_congr rfl fun d hd => ?_
-            have hdiv0 : n / d ≠ 0 :=
-              Nat.div_ne_zero_iff.mpr ⟨ne_zero_of_dvd_ne_zero hn0 (Nat.dvd_of_mem_divisors hd),
-                Nat.le_of_dvd (Nat.pos_of_ne_zero hn0) (Nat.dvd_of_mem_divisors hd)⟩
-            simp [ArithmeticFunction.zeta_apply, hdiv0]
-          exact_mod_cast hZ
-      rw [hdiv]
+      rw [hsplit, sum_moebius_mul_vonMangoldt n, sum_moebius_divisors_real n]
     rw [Finset.sum_congr rfl hinner, Finset.sum_sub_distrib]
     have h1mem : (1 : ℕ) ∈ Finset.Icc 1 ⌊x⌋₊ :=
       Finset.mem_Icc.mpr ⟨le_rfl, (Nat.le_floor_iff (by linarith)).mpr (by exact_mod_cast hx)⟩
@@ -619,25 +596,7 @@ private lemma abs_moebius_eq_sum_sq_dvd {n : ℕ} (hn : 1 ≤ n) :
     · rintro ⟨hdk, _⟩
       have hd1 : 1 ≤ d := Nat.pos_of_dvd_of_pos hdk hk_pos
       exact ⟨⟨hd1, (Nat.le_of_dvd hk_pos hdk).trans hk_le_n⟩, (hdvd_iff d hd1).mpr hdk⟩
-  rw [hsum_eq]
-  have hdiv_sum : ∑ d ∈ k.divisors, (μ d : ℝ) = if k = 1 then 1 else 0 := by
-    by_cases hk1 : k = 1
-    · rw [hk1]; simp
-    · simp only [hk1, ↓reduceIte]
-      have hZ : ∑ d ∈ k.divisors, (μ d : ℤ) = 0 := by
-        have h := congr_arg (fun g : ArithmeticFunction ℤ => g k)
-          ArithmeticFunction.moebius_mul_coe_zeta
-        simp only [ArithmeticFunction.mul_apply, ArithmeticFunction.one_apply, hk1, ↓reduceIte,
-          ArithmeticFunction.natCoe_apply] at h
-        rw [← h, Nat.sum_divisorsAntidiagonal
-          (fun d e => (μ d : ℤ) * ((ArithmeticFunction.zeta e : ℕ) : ℤ))]
-        refine Finset.sum_congr rfl fun d hd => ?_
-        have hdiv0 : k / d ≠ 0 :=
-          Nat.div_ne_zero_iff.mpr ⟨ne_zero_of_dvd_ne_zero hk0 (Nat.dvd_of_mem_divisors hd),
-            Nat.le_of_dvd hk_pos (Nat.dvd_of_mem_divisors hd)⟩
-        simp [ArithmeticFunction.zeta_apply, hdiv0]
-      exact_mod_cast hZ
-  rw [hdiv_sum]
+  rw [hsum_eq, sum_moebius_divisors_real k]
   have hsqf_iff : Squarefree n ↔ k = 1 := by
     rw [Nat.squarefree_iff_factorization_le_one hn0]
     constructor
@@ -649,14 +608,9 @@ private lemma abs_moebius_eq_sum_sq_dvd {n : ℕ} (hn : 1 ≤ n) :
       have h0 : n.factorization p / 2 = 0 := by
         rw [← hk_fact p, hk1, Nat.factorization_one, Finsupp.zero_apply]
       omega
-  by_cases hsqf : Squarefree n
-  · simp only [hsqf_iff.mp hsqf, ↓reduceIte]
-    rw [ArithmeticFunction.moebius_apply_of_squarefree hsqf]
-    push_cast
-    rw [abs_pow, abs_neg, abs_one, one_pow]
-  · simp only [mt hsqf_iff.mpr hsqf, ↓reduceIte]
-    have hμ0 : μ n = 0 := by unfold ArithmeticFunction.moebius; simp [hsqf]
-    simp [hμ0]
+  rw [← Int.cast_abs, ArithmeticFunction.abs_moebius]
+  simp only [hsqf_iff]
+  split_ifs <;> simp
 
 private lemma Q_eq_sum_floor_div_sq {x : ℝ} (hx : 1 ≤ x) :
     Q x = ∑ d ∈ Finset.Icc 1 ⌊Real.sqrt x⌋₊, (μ d : ℝ) * (⌊x / (d : ℝ) ^ 2⌋₊ : ℝ) := by
@@ -971,14 +925,9 @@ private lemma Q_1600_eq : Q 1600 = 977 := by
     · intro i hi
       simp only [Finset.mem_range] at hi
       have hiff := isSqfFast_iff (by omega : 1 ≤ i + 1) (by omega : i + 1 ≤ 1600)
-      by_cases hf : isSqfFast (i + 1) = true
-      · simp only [hf, ↓reduceIte]
-        rw [ArithmeticFunction.moebius_apply_of_squarefree (hiff.mp hf)]
-        push_cast; rw [abs_pow, abs_neg, abs_one, one_pow]
-      · simp only [hf]
-        have hnsq : ¬ Squarefree (i + 1) := mt hiff.mpr hf
-        have hμ0 : μ (i + 1) = 0 := by unfold ArithmeticFunction.moebius; simp [hnsq]
-        simp [hμ0]
+      rw [← Int.cast_abs, ArithmeticFunction.abs_moebius]
+      simp only [hiff]
+      split_ifs <;> simp
   rw [hsum, ← countSqf_eq_sum 1600, countSqf_1600]
   norm_num
 
@@ -995,14 +944,9 @@ private lemma sum_abs_moebius_div_1600_le :
     · intro i hi
       simp only [Finset.mem_range] at hi
       have hiff := isSqfFast_iff (by omega : 1 ≤ i + 1) (by omega : i + 1 ≤ 1600)
-      by_cases hf : isSqfFast (i + 1) = true
-      · simp only [hf, ↓reduceIte]
-        rw [ArithmeticFunction.moebius_apply_of_squarefree (hiff.mp hf)]
-        push_cast; rw [abs_pow, abs_neg, abs_one, one_pow]
-      · simp only [hf]
-        have hnsq : ¬ Squarefree (i + 1) := mt hiff.mpr hf
-        have hμ0 : μ (i + 1) = 0 := by unfold ArithmeticFunction.moebius; simp [hnsq]
-        simp [hμ0]
+      rw [← Int.cast_abs, ArithmeticFunction.abs_moebius]
+      simp only [hiff]
+      split_ifs <;> simp
   rw [h1]
   have hle : ∑ i ∈ Finset.range 1600,
         (if isSqfFast (i + 1) then (1 : ℝ) / ((i + 1 : ℕ) : ℝ) else 0) ≤

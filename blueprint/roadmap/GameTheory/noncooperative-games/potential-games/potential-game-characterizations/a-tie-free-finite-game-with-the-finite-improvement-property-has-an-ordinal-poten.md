@@ -8,7 +8,7 @@ Let $\Phi(s)$ be the number of profiles reachable from $s$ by improvement paths;
 
 ## Depends on
 
-- [Ordinal, generalized ordinal and weighted potentials](ordinal-generalized-ordinal-and-weighted-potentials.md)
+- [Ordinal potential](../is-ordinal-potential.md)
 - [Finite improvement property](../well-founded-improving-move.md)
 
 ## Proof depends on

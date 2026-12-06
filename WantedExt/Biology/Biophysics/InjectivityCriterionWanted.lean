@@ -33,9 +33,11 @@ nonnegative.
 
 The source's networks (Definition 2.1) have no reaction from a complex to itself and at most one
 reaction between two complexes; these are hypotheses here. The source allows complexes with
-nonnegative real coefficients, where `p_N` is a generalized polynomial; this record states both
-theorems for complexes with natural-number coefficients, where the polynomial expansion is
-literal. The network structure is that of `MathlibExt.Dynamics.PolynomialNetworks.Deficiency`.
+nonnegative real coefficients, where `p_N` is a generalized polynomial; this record states
+Theorem 3.3 for complexes with natural-number coefficients, where the polynomial expansion is
+literal, and Theorem 3.1 for such complexes is proved in
+`Domains.Biology.Biophysics.InjectivityCriterionIsInjectiveIffJacobianDetNeZero`. The network
+structure is that of `MathlibExt.Dynamics.PolynomialNetworks.Deficiency`.
 
 Sources: G. Craciun, M. Feinberg, "Multiple equilibria in complex chemical reaction networks:
 I. The injectivity property", SIAM J. Appl. Math. 65 (2005) 1526–1546, Definitions 2.1–2.8,
@@ -47,6 +49,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Domains.Biology.Biophysics.InjectivityCriterionIsInjectiveIffJacobianDetNeZero
 
 @[expose] public section
 
@@ -55,52 +58,6 @@ namespace WantedExt.Biology.Biophysics.InjectivityCriterionWanted
 open MathlibExt.Biology.Dynamics.ComplexBalanced MvPolynomial
 
 variable {S ρ : Type*} (N : ReactionNetwork S ρ)
-
-/-- For finite species `S` (`[Fintype S]`) and finite reactions `ρ` (`[Fintype ρ]`), the
-species-formation function of the network in a stirred-tank reactor, with rate constants
-`k (Sum.inl r)` for the true reactions `r` and `k (Sum.inr s)` for the outflow reactions
-`s → 0`: `p_N(c, k)_s = ∑_{r : ρ} k_r c^{src r} (src r s - prod r s) + k_{s→0} c_s`, where
-`c^{src r} = ∏_{s' : S} c_{s'} ^ (src r s')`. -/
-noncomputable def formationRate [Fintype S] [Fintype ρ] (k : ρ ⊕ S → ℝ) (c : S → ℝ) :
-    S → ℝ :=
-  fun s => (∑ r, k (.inl r) * (∏ s', c s' ^ N.src r s') * ((N.src r s : ℝ) - N.prod r s)) +
-    k (.inr s) * c s
-
-/-- The network is injective: for every choice of positive rate constants on the true and outflow
-reactions, the species-formation function is injective on positive concentrations. -/
-def IsInjective [Fintype S] [Fintype ρ] : Prop :=
-  ∀ k : ρ ⊕ S → ℝ, (∀ i, 0 < k i) → Set.InjOn (formationRate N k) {c | ∀ s, 0 < c s}
-
-/-- For finite species (`[Fintype S]`) and finite reactions (`[Fintype ρ]`), the
-species-formation function as an integer polynomial in the concentrations `X (inl s)` and the
-rate constants `X (inr i)`. -/
-noncomputable def formationPoly [Fintype S] [Fintype ρ] (s : S) :
-    MvPolynomial (S ⊕ (ρ ⊕ S)) ℤ :=
-  (∑ r, X (.inr (.inl r)) * (∏ s', X (.inl s') ^ N.src r s') *
-      C ((N.src r s : ℤ) - N.prod r s)) +
-    X (.inr (.inr s)) * X (.inl s)
-
-/-- For finite species (`[Fintype S]`) and finite reactions (`[Fintype ρ]`), the determinant of
-the Jacobian matrix `∂p_N/∂c`, as an integer polynomial in the concentrations and the rate
-constants. -/
-noncomputable def jacobianDetPoly [Fintype S] [DecidableEq S] [Fintype ρ] :
-    MvPolynomial (S ⊕ (ρ ⊕ S)) ℤ :=
-  (Matrix.of fun s s' => pderiv (.inl s') (formationPoly N s)).det
-
-/-- **Injectivity criterion for natural-number coefficients** (the case of natural-number
-coefficients of Craciun–Feinberg 2005, Theorem 3.1). Let `N` be a network whose complexes have
-natural-number coefficients, with finitely many species and reactions, with no reaction from a
-complex to itself and at most one reaction between two complexes, operated with an outflow
-reaction for every species. Then `N` is injective if and only if the Jacobian determinant
-`det (∂p_N/∂c (c, k))` is nonzero for all positive concentrations `c` and all positive rate
-constants `k`.
-
-Source: G. Craciun, M. Feinberg, SIAM J. Appl. Math. 65 (2005) 1526–1546, Theorem 3.1. -/
-theorem_wanted isInjective_iff_jacobianDet_ne_zero [Fintype S] [DecidableEq S] [Fintype ρ]
-    (hloop : ∀ r, N.src r ≠ N.prod r)
-    (hsimple : Function.Injective fun r => (N.src r, N.prod r)) :
-    IsInjective N ↔ ∀ (c : S → ℝ) (k : ρ ⊕ S → ℝ), (∀ s, 0 < c s) → (∀ i, 0 < k i) →
-      aeval (Sum.elim c k) (jacobianDetPoly N) ≠ 0
 
 /-- **Coefficient criterion for natural-number coefficients** (the case of natural-number
 coefficients of Craciun–Feinberg 2005, Theorem 3.3). Let `N` be a network whose complexes have

@@ -19,6 +19,7 @@ For Theorem 3.10, start from a labeled tree explaining the cograph $G - Y$ and a
 ## Depends on
 
 - [Near-cograph characterization of level-1 explainable graphs](near-cograph-characterization-of-level-1-explainable-graphs.md)
+- [Perfect graph](../../../../GraphTheory/graph-coloring/part-01/perfect-graphs/is-perfect.md)
 
 ## Sources
 
