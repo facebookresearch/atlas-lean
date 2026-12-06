@@ -10,10 +10,10 @@ fork and its own quantum-mechanics library (`QSystem`, `State`, `Evolution`, abo
 declarations).
 
 Statements that need no AxQM definitions, and are neither proved elsewhere in this repository's
-imports nor provable in a few lines from Mathlib, are ported: 12 of them. Nine are now proved in
+imports nor provable in a few lines from Mathlib, are ported: 12 of them. Ten are now proved in
 `MathlibExt`: the four of Chapter 4 in
-`MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean`, the other five in the source files
-their rows below name. The other three are wanted, grouped by Nielsen and Chuang chapter in
+`MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean`, the other six in the source files
+their rows below name. The other two are wanted, grouped by Nielsen and Chuang chapter in
 `WantedExt/QuantumInformation/NielsenChuang/`.
 Another 2 are restated on
 `MathlibExt` definitions or on Mathlib matrices, each after a duplicate screen, a triviality
@@ -21,7 +21,9 @@ check and a faithfulness check against its AxQM statement; they are listed under
 "Restated statements". Each ported
 statement keeps its AxQM docstring and source context (`open`s, section variables), with
 `theorem … := sorry` converted to `theorem_wanted` under an unqualified name; one hypothesis is
-replaced (Exercise 12.27, documented in its docstring). A stratified audit of 40 AxQM tasks
+replaced (Exercise 12.27, documented in its docstring), and `generalized_klein_inequality`
+(Problem 11.1) takes its section's finite dimension as a binder, as AxQM's `theorem` assumes it,
+with its docstring restated to give its hypotheses. A stratified audit of 40 AxQM tasks
 found 36 faithful to their book items, 3 with minor issues, 1 vacuous (Exercise 12.38, not
 ported), and none false. Each ported statement was also read against its cited item and checked
 for a short Mathlib proof; statements with one are listed under "Not ported" below.
@@ -98,9 +100,9 @@ remain with its rights holders, and nothing granted above extends to them.
 | sum_pi_subgroup_zmod_eq_natCard_iff | MathlibExt/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean | Nielsen and Chuang, Exercise 5.26; AxQM `AddChar.sum_pi_subgroup_zmod_eq_natCard_iff` (`AxQM/ToMathlib/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted`; the source's `DecidablePred` instance on `AddSubgroup.pi` is declared file-locally |
 | not_forall_exists_convs_eq_of_abs_sub_le | MathlibExt/NumberTheory/DiophantineApproximation/LegendreSharp.lean | Nielsen and Chuang, Theorem 5.1; AxQM `Real.not_forall_exists_convs_eq_of_abs_sub_le` (`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | orderFinding_good_units_card_ge | WantedExt/QuantumInformation/NielsenChuang/Chapter5Wanted.lean | Nielsen and Chuang, Theorem 5.3; AxQM `ZMod.orderFinding_good_units_card_ge` (`AxQM/ToMathlib/RingTheory/ZMod/OrderFinding.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
-| exists_linear_isCycle_perm_transvecCount | WantedExt/QuantumInformation/NielsenChuang/Chapter7Wanted.lean | Nielsen and Chuang, Problem 7.1; AxQM `GaloisField.exists_linear_isCycle_perm_transvecCount` (`AxQM/ToMathlib/FieldTheory/Finite/GeneratorMulPermutation.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; opens `Matrix.TransvectionStruct` as the source does |
+| exists_linear_isCycle_perm_transvecCount | MathlibExt/FieldTheory/Finite/GeneratorMulPermutation.lean | Nielsen and Chuang, Problem 7.1; AxQM `GaloisField.exists_linear_isCycle_perm_transvecCount` (`AxQM/ToMathlib/FieldTheory/Finite/GeneratorMulPermutation.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted`; opens `Matrix.TransvectionStruct` as the source does |
 | exists_conjStarAlgEquiv_oneDesign | MathlibExt/Analysis/InnerProductSpace/DepolarizingTwirl.lean | Nielsen and Chuang, Exercise 11.19; AxQM `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign` (`AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
-| generalized_klein_inequality | MathlibExt/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean | Nielsen and Chuang, Problem 11.1; AxQM `generalized_klein_inequality` (`AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
+| generalized_klein_inequality | MathlibExt/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean | Nielsen and Chuang, Problem 11.1; AxQM `generalized_klein_inequality` (`AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted`, with the section's `[FiniteDimensional ℂ E] [CompleteSpace E]` as binders so that finite dimension is assumed, as in AxQM's `theorem`; docstring restated to give its hypotheses |
 | card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow | MathlibExt/Probability/Sampling/RandomSamplingErrorBound.lean | Nielsen and Chuang, Exercise 12.27; AxQM `Finset.card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow` (`AxQM/ToMathlib/InformationTheory/RandomSamplingErrorBound.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | hypothesis replaced: AxQM's `ε n ≤ |E| − 2(s − 1)` by the separation `s + ε n ≤ t` between the two thresholds; proved; first ported as a `theorem_wanted` |
 
 ## Not ported: duplicates, trivial statements, and filler
