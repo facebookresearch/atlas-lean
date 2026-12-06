@@ -34189,6 +34189,7 @@
 "Cslib.Crypto.Privacy.differentiallyPrivate_histogram_to_hamming": "3a53586c26085ce5",
 "Cslib.Crypto.Privacy.differentiallyPrivate_pi": "e9ac795302ccaf51",
 "Cslib.Crypto.Privacy.differentiallyPrivate_pi_advanced": "7ca3b215d8dd5e6f",
+"Cslib.Crypto.Privacy.differentiallyPrivate_selection_generalizes_in_expectation": "ede17d9a27b65cc2",
 "Cslib.Crypto.Privacy.differentiallyPrivate_transfer": "dbd1ee7f13a3858e",
 "Cslib.Crypto.Privacy.differentiallyPrivate_zero_iff_le_smul": "59f50ae8f53619de",
 "Cslib.Crypto.Privacy.expMechProb": "77a0f8ee9b52f19d",
