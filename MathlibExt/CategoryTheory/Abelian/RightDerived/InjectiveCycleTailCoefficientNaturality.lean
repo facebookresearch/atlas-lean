@@ -82,28 +82,55 @@ private lemma tailCoefficientComparisonIso_naturality (α : F ⟶ G)
     ComplexShape.embeddingUpNat k (k + 1) (k + 2) (by simp) (by simp)
     (i' := (k : ℤ)) (j' := ((k + 1 : ℕ) : ℤ)) (k' := ((k + 2 : ℕ) : ℤ))
     rfl rfl rfl (by simp) (by simp [add_assoc])
-  have h₃ := congrArg (fun f =>
-      (HomologicalComplex.homologyFunctor D (.up ℤ) ((k + 1 : ℕ) : ℤ)).map f)
-    (NatTrans.shift_app_comm (α.mapHomologicalComplex (.up ℤ)) b J).symm
+  have hShift : (α.mapHomologicalComplex (.up ℤ)).app (J⟦b⟧) ≫
+      (G.mapCochainComplexShiftIso b).hom.app J =
+    (F.mapCochainComplexShiftIso b).hom.app J ≫
+      ((α.mapHomologicalComplex (.up ℤ)).app J)⟦b⟧' := by
+    apply HomologicalComplex.hom_ext
+    intro n
+    change α.app (J.X (n + b)) ≫ 𝟙 _ = 𝟙 _ ≫ α.app (J.X (n + b))
+    exact (Category.comp_id _).trans (Category.id_comp _).symm
+  have h₃ := congrArg
+    (HomologicalComplex.homologyFunctor D (.up ℤ) ((k + 1 : ℕ) : ℤ)).map hShift
   have h₄ := (CochainComplex.ShiftSequence.shiftIso D b ((k + 1 : ℕ) : ℤ)
     (b + ((k + 1 : ℕ) : ℤ)) rfl).hom.naturality
       ((α.mapHomologicalComplex (.up ℤ)).app J)
   simp only [Functor.comp_map] at h₄
-  have hcomp (L : C ⥤ D) [L.Additive] : (tailCoefficientComparisonIso L J b k).hom =
-      Hn.map ((HomologicalComplex.restrictionFunctorCompMapIso
-        ComplexShape.embeddingUpNat L).hom.app (J⟦b⟧)) ≫
-      (((L.mapHomologicalComplex (.up ℤ)).obj (J⟦b⟧)).restrictionHomologyIso
-        ComplexShape.embeddingUpNat k (k + 1) (k + 2) (by simp) (by simp)
-        (i' := (k : ℤ)) (j' := ((k + 1 : ℕ) : ℤ)) (k' := ((k + 2 : ℕ) : ℤ))
-        rfl rfl rfl (by simp) (by simp [add_assoc])).hom ≫
-      (HomologicalComplex.homologyFunctor D (.up ℤ) ((k + 1 : ℕ) : ℤ)).map
-        ((L.mapCochainComplexShiftIso b).hom.app J) ≫
-      ((CochainComplex.ShiftSequence.shiftIso D b ((k + 1 : ℕ) : ℤ)
-        (b + ((k + 1 : ℕ) : ℤ)) rfl).hom.app
-          ((L.mapHomologicalComplex (.up ℤ)).obj J)) := rfl
-  rw [hcomp G, hcomp F]
-  simp only [Category.assoc]
-  rw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃, h₄]
+  simp only [Functor.map_comp, Functor.comp_map] at h₃
+  let Hz := HomologicalComplex.homologyFunctor D (.up ℤ) ((k + 1 : ℕ) : ℤ)
+  let Ht := HomologicalComplex.homologyFunctor D (.up ℤ) (b + ((k + 1 : ℕ) : ℤ))
+  let a₁ := Hn.map ((HomologicalComplex.restrictionFunctorCompMapIso
+    ComplexShape.embeddingUpNat F).hom.app (J⟦b⟧))
+  let b₁ := Hn.map ((HomologicalComplex.restrictionFunctorCompMapIso
+    ComplexShape.embeddingUpNat G).hom.app (J⟦b⟧))
+  let a₂ := (((F.mapHomologicalComplex (.up ℤ)).obj (J⟦b⟧)).restrictionHomologyIso
+    ComplexShape.embeddingUpNat k (k + 1) (k + 2) (by simp) (by simp)
+    (i' := (k : ℤ)) (j' := ((k + 1 : ℕ) : ℤ)) (k' := ((k + 2 : ℕ) : ℤ))
+    rfl rfl rfl (by simp) (by simp [add_assoc])).hom
+  let b₂ := (((G.mapHomologicalComplex (.up ℤ)).obj (J⟦b⟧)).restrictionHomologyIso
+    ComplexShape.embeddingUpNat k (k + 1) (k + 2) (by simp) (by simp)
+    (i' := (k : ℤ)) (j' := ((k + 1 : ℕ) : ℤ)) (k' := ((k + 2 : ℕ) : ℤ))
+    rfl rfl rfl (by simp) (by simp [add_assoc])).hom
+  let a₃ := Hz.map ((F.mapCochainComplexShiftIso b).hom.app J)
+  let b₃ := Hz.map ((G.mapCochainComplexShiftIso b).hom.app J)
+  let a₄ := (CochainComplex.ShiftSequence.shiftIso D b ((k + 1 : ℕ) : ℤ)
+    (b + ((k + 1 : ℕ) : ℤ)) rfl).hom.app ((F.mapHomologicalComplex (.up ℤ)).obj J)
+  let b₄ := (CochainComplex.ShiftSequence.shiftIso D b ((k + 1 : ℕ) : ℤ)
+    (b + ((k + 1 : ℕ) : ℤ)) rfl).hom.app ((G.mapHomologicalComplex (.up ℤ)).obj J)
+  let v₀ := Hn.map ((α.mapHomologicalComplex (.up ℕ)).app
+    ((J⟦b⟧).restriction ComplexShape.embeddingUpNat))
+  let v₁ := Hn.map (HomologicalComplex.restrictionMap
+    ((α.mapHomologicalComplex (.up ℤ)).app (J⟦b⟧)) ComplexShape.embeddingUpNat)
+  let v₂ := Hz.map ((α.mapHomologicalComplex (.up ℤ)).app (J⟦b⟧))
+  let v₃ := Hz.map (((α.mapHomologicalComplex (.up ℤ)).app J)⟦b⟧')
+  let v₄ := Ht.map ((α.mapHomologicalComplex (.up ℤ)).app J)
+  have sq₁ : CommSq v₀ a₁ b₁ v₁ := ⟨h₁⟩
+  have sq₂ : CommSq v₁ a₂ b₂ v₂ := ⟨h₂⟩
+  have sq₃ : CommSq v₂ a₃ b₃ v₃ := ⟨h₃⟩
+  have sq₄ : CommSq v₃ a₄ b₄ v₄ := ⟨h₄⟩
+  change v₀ ≫ (b₁ ≫ b₂ ≫ b₃ ≫ b₄) = (a₁ ≫ a₂ ≫ a₃ ≫ a₄) ≫ v₄
+  simpa only [Category.assoc] using
+    (((sq₁.vert_comp sq₂).vert_comp sq₃).vert_comp sq₄).w
 
 variable [HasInjectiveResolutions C]
 
@@ -177,7 +204,8 @@ lemma mapHomologyIsoRightDerivedCyclesOfExactTail_coefficient_naturality
               (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
                 ((α.mapHomologicalComplex (.up ℕ)).app I.cocomplex)) ≫
               (tailCoefficientComparisonIso G J b k).hom := (Category.assoc _ _ _).symm
-      dsimp only [mapHomologyIsoRightDerivedCyclesOfExactTail, Iso.trans_hom, Iso.symm_hom]
+      dsimp only [mapHomologyIsoRightDerivedCyclesOfExactTail, Nat.casesAuxOn,
+        Iso.trans_hom, Iso.symm_hom]
       change (HomologicalComplex.homologyFunctor D (.up ℤ)
         (b + ((k + 1 : ℕ) : ℤ))).map
           ((α.mapHomologicalComplex (.up ℤ)).app J) ≫
@@ -186,6 +214,15 @@ lemma mapHomologyIsoRightDerivedCyclesOfExactTail_coefficient_naturality
         (tailCoefficientComparisonIso F J b k).inv ≫
           (I.isoRightDerivedObj F (k + 1)).inv ≫
             (NatTrans.rightDerived α (k + 1)).app (J.cycles b)
-      rw [reassoc_of% htinv, hI]
+      let M := (HomologicalComplex.homologyFunctor D (.up ℤ)
+        (b + ((k + 1 : ℕ) : ℤ))).map ((α.mapHomologicalComplex (.up ℤ)).app J)
+      let N := (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
+        ((α.mapHomologicalComplex (.up ℕ)).app I.cocomplex)
+      exact (Category.assoc M (tailCoefficientComparisonIso G J b k).inv
+        (I.isoRightDerivedObj G (k + 1)).inv).symm.trans
+          ((congrArg (fun a ↦ a ≫ (I.isoRightDerivedObj G (k + 1)).inv) htinv).trans
+            ((Category.assoc (tailCoefficientComparisonIso F J b k).inv N
+              (I.isoRightDerivedObj G (k + 1)).inv).trans
+                (congrArg (fun a ↦ (tailCoefficientComparisonIso F J b k).inv ≫ a) hI.symm)))
 
 end CategoryTheory.Functor

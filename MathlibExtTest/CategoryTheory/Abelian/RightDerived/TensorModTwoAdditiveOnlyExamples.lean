@@ -140,7 +140,7 @@ private lemma tensor_map_twoZ_not_mono : ¬Mono (T.map twoZ) := by
   have hid : (𝟙 (T.obj Z) : T.obj Z ⟶ T.obj Z) = 0 := by
     apply (cancel_mono (T.map twoZ)).1
     rw [tensor_map_twoZ_zero]
-    simp only [CategoryTheory.comp_zero]
+    simp only [comp_zero]
   exact tensor_Z_not_isZero ((IsZero.iff_id_eq_zero _).2 hid)
 
 private lemma tensor_not_preservesFiniteLimits : ¬PreservesFiniteLimits T := by
@@ -153,6 +153,7 @@ private lemma all_rightDerived_tensor_zero (X : C) (r : ℕ) :
     IsZero ((T.rightDerived r).obj X) := by
   let I := injectiveResolution X
   refine IsZero.of_iso ?_ (I.isoRightDerivedObj T r)
+  change IsZero (((T.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homology r)
   rw [← HomologicalComplex.exactAt_iff_isZero_homology]
   exact ShortComplex.exact_of_isZero_X₂ _ (tensor_isZero_injective (I.cocomplex.X r))
 
