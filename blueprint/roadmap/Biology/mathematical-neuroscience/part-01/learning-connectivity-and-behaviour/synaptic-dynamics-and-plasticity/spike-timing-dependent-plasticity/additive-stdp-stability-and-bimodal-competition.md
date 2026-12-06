@@ -8,7 +8,7 @@ $$
 \lambda_{\mathrm{post}}(t) = \nu_0 + \sum_{j=1}^N w_j \int_0^\infty \epsilon(s)\, S_j(t - s)\, ds,
 $$
 
-where $\nu_0 \ge 0$, $\epsilon \ge 0$ is a causal EPSP kernel with $\int_0^\infty \epsilon(s)\, ds = 1$, and $S_1, \dots, S_N$ are independent stationary Poisson spike trains of common rate $\nu > 0$. Define the causal overlap $k_0 = \int_0^\infty W(s)\epsilon(s)\, ds > 0$ and $\bar{W} = A_+\tau_+ - A_-\tau_-$, and retain a non-Hebbian presynaptic drift $w^{\mathrm{in}} \in \mathbb{R}$ with $w^{\mathrm{out}} = 0$. Then the unclipped averaged additive STDP dynamics obeys
+where $\nu_0 \ge 0$, $\epsilon \ge 0$ is a bounded causal EPSP kernel with $\int_0^\infty \epsilon(s)\, ds = 1$, and $S_1, \dots, S_N$ are independent stationary Poisson spike trains of common rate $\nu > 0$. The couplings are excitatory, $w_j \ge 0$ for every $j$, so that $\lambda_{\mathrm{post}}$ is a valid intensity. Define the causal overlap $k_0 = \int_0^\infty W(s)\epsilon(s)\, ds > 0$ and $\bar{W} = A_+\tau_+ - A_-\tau_-$, and retain a non-Hebbian presynaptic drift $w^{\mathrm{in}} \in \mathbb{R}$ with $w^{\mathrm{out}} = 0$. Then the unclipped averaged additive STDP dynamics obeys
 
 $$
 \frac{1}{\eta}\dot{w}_j = \nu\Bigl[w^{\mathrm{in}} + \bar{W}\Bigl(\nu_0 + \nu\sum_{m=1}^N w_m\Bigr) + k_0\, w_j\Bigr].

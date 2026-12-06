@@ -2,7 +2,7 @@
 
 Under symmetric $n$-input Hebbian learning with positive cross-input correlation ($n \ge 2$), multiplicative normalization preserves the uniform equal-weight state whereas subtractive normalization exponentially amplifies any asymmetry orthogonal to the uniform vector.
 
-**Theorem.** Let $n \ge 2$ and let $Q = a I_n + b \mathbf{1}\mathbf{1}^\top$ be a symmetric positive definite input correlation matrix with $a > 0$ and $b > 0$ (so the uniform vector $\mathbf{1}$ is the unique leading eigenvector with eigenvalue $a + n b$, while the orthogonal complement $\mathbf{1}^\perp$ has eigenvalue $a < a + n b$). Compare the two constrained Hebbian flows on the positive orthant with $\tau_w > 0$:
+**Theorem.** Let $n \ge 2$ and let $Q = a I_n + b \mathbf{1}\mathbf{1}^\top$ be a symmetric positive definite input correlation matrix with $a > 0$ and $b > 0$ (so the uniform vector $\mathbf{1}$ is the unique leading eigenvector with eigenvalue $a + n b$, while the orthogonal complement $\mathbf{1}^\perp$ has eigenvalue $a < a + n b$). Compare the two constrained Hebbian flows on $\mathbb{R}^n$ with $\tau_w > 0$:
 
 1. *Multiplicative normalization* (Oja flow $\tau_w \dot{w} = Q w - (w^\top Q w) w$): every solution with $\mathbf{1}^\top w(0) > 0$ converges to the uniform unit vector $n^{-1/2}\mathbf{1}$, so all inputs retain equal synaptic weight and no input selectivity develops.
 2. *Subtractive normalization* on the invariant hyperplane $\{w \in \mathbb{R}^n : \mathbf{1}^\top w = S\}$ ($S > 0$):
@@ -17,12 +17,10 @@ Under symmetric $n$-input Hebbian learning with positive cross-input correlation
 
 ## Depends on
 
-- [Linear Hebbian correlation plasticity and unbounded norm growth](hebbian-correlation-plasticity-and-unbounded-growth.md)
 - [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
 
 ## Proof depends on
 
-- [Linear Hebbian correlation plasticity and unbounded norm growth](hebbian-correlation-plasticity-and-unbounded-growth.md)
 - [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
 - [Convergence of the averaged Oja rule](../../../../convergence-of-oja-s-principal-component-rule/tendsto-oja.md)
 

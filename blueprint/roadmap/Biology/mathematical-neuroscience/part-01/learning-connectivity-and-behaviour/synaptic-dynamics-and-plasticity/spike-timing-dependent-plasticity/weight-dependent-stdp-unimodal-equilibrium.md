@@ -26,7 +26,7 @@ $$
 \left.\frac{\partial \dot{w}}{\partial w}\right|_{w=w^*} = -\eta\, A_+\tau_+\,\nu_{\mathrm{pre}}\nu_{\mathrm{post}}\, \frac{\mu\,\alpha^{1 - 1/\mu}(1 + \alpha^{1/\mu})^{2 - \mu}}{w_{\max}} < 0.
 $$
 
-**Derivation.** Because $u \mapsto (1 - u)^\mu - \alpha u^\mu$ is strictly decreasing on $(0, 1)$, positive as $u \to 0^+$, and negative as $u \to 1^-$, it has the unique zero $u^* = (1 + \alpha^{1/\mu})^{-1}$ with negative derivative everywhere on $(0, 1)$. Evaluating $-\mu[(1 - u^*)^{\mu - 1} + \alpha (u^*)^{\mu - 1}] / w_{\max}$ using $1 - u^* = \alpha^{1/\mu} u^*$ gives the exact restoring rate. In the additive limit $\mu \to 0^+$, $w^*$ collapses to $0$ for $\alpha > 1$ and $w_{\max}$ for $\alpha < 1$, recovering bimodal hard-bound competition.
+**Derivation.** Because $u \mapsto (1 - u)^\mu - \alpha u^\mu$ is strictly decreasing on $(0, 1)$, positive as $u \to 0^+$, and negative as $u \to 1^-$, it has the unique zero $u^* = (1 + \alpha^{1/\mu})^{-1}$ with negative derivative everywhere on $(0, 1)$. Evaluating $-\mu[(1 - u^*)^{\mu - 1} + \alpha (u^*)^{\mu - 1}] / w_{\max}$ using $1 - u^* = \alpha^{1/\mu} u^*$ gives the exact restoring rate. In the additive limit $\mu \to 0^+$, $w^*$ collapses to $0$ for $\alpha > 1$ and $w_{\max}$ for $\alpha < 1$. With uncorrelated inputs every weight then goes to the same bound; bimodality under additive STDP comes from input–output correlation, which this page sets to zero.
 
 ## Depends on
 
@@ -40,5 +40,5 @@ $$
 
 ## Sources
 
-- R. Gütig, R. Aharonov, S. Rotter, and H. Sompolinsky, "Learning input correlations through nonlinear temporally asymmetric Hebbian plasticity," *Journal of Neuroscience* 23(9) (2003), 3697–3714, Eqs. (2)–(5). <https://doi.org/10.1523/JNEUROSCI.23-09-03697.2003>
+- R. Gütig, R. Aharonov, S. Rotter, and H. Sompolinsky, "Learning input correlations through nonlinear temporally asymmetric Hebbian plasticity," *Journal of Neuroscience* 23(9) (2003), 3697–3714, the homogeneous steady state $\alpha(w^\star/(1 - w^\star))^\mu = 1 + C_0$ of their weight-dependent rule with $C_0 = 0$ (their uncorrelated value $C_0 = 1/(\tau r N)$ vanishes as $N \to \infty$); the page's $\alpha = A_-\tau_-/(A_+\tau_+)$ reparametrizes their single-$\tau$ window. <https://doi.org/10.1523/JNEUROSCI.23-09-03697.2003>
 - M. C. W. van Rossum, G. Q. Bi, and G. G. Turrigiano, "Stable Hebbian learning from spike timing-dependent plasticity," *Journal of Neuroscience* 20(23) (2000), 8812–8821. <https://doi.org/10.1523/JNEUROSCI.20-23-08812.2000>

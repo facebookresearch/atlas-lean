@@ -26,10 +26,6 @@ None.
 
 None.
 
-## Informally uses
-
-- [Conductance-based synaptic current and effective membrane time constant](../conductance-based-synapses/synaptic-conductance-current.md)
-
 ## Sources
 
 - M. V. Tsodyks and H. Markram, "The neural code between neocortical pyramidal neurons depends on neurotransmitter release probability," *Proceedings of the National Academy of Sciences* 94(2) (1997), 719–723. <https://doi.org/10.1073/pnas.94.2.719>

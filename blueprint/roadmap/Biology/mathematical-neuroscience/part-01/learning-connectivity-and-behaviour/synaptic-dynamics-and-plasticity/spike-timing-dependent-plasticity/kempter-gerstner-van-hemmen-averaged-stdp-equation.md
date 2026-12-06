@@ -2,7 +2,7 @@
 
 In the slow-learning adiabatic regime on jointly stationary spike trains, all-to-all pair-based STDP averages to a deterministic ODE decomposing weight drift into firing-rate products weighted by the window integral and a temporal convolution of the window with pre–post spike covariance.
 
-**Theorem.** Suppose synapse $j$ ($j = 1, \dots, N$) updates by unclipped all-to-all pair-based STDP (equivalently, strictly inside the interior $(0, w_{\max})$) with integrable kernel $W \in L^1(\mathbb{R})$, optional non-Hebbian spike-triggered drifts $w^{\mathrm{in}}, w^{\mathrm{out}} \in \mathbb{R}$, and small learning rate $\eta > 0$. Let the presynaptic spike train $S_j(t) = \sum_m \delta(t - t_j^{(m)})$ and postsynaptic spike train $S_{\mathrm{post}}(t) = \sum_k \delta(t - t_{\mathrm{post}}^{(k)})$ be jointly stationary point processes with finite mean rates $\nu_j, \nu_{\mathrm{post}} \ge 0$ and bounded cross-covariance density
+**Theorem.** Suppose synapse $j$ ($j = 1, \dots, N$) updates by unclipped all-to-all pair-based STDP (clipped and unclipped updates agree while every weight stays inside $(0, w_{\max})$) with integrable kernel $W \in L^1(\mathbb{R})$, optional non-Hebbian spike-triggered drifts $w^{\mathrm{in}}, w^{\mathrm{out}} \in \mathbb{R}$, and small learning rate $\eta > 0$. Let the presynaptic spike train $S_j(t) = \sum_m \delta(t - t_j^{(m)})$ and postsynaptic spike train $S_{\mathrm{post}}(t) = \sum_k \delta(t - t_{\mathrm{post}}^{(k)})$ be jointly stationary point processes with finite mean rates $\nu_j, \nu_{\mathrm{post}} \ge 0$ and bounded cross-covariance density
 
 $$
 C_j(s) = \mathbb{E}\bigl[S_{\mathrm{post}}(t)\, S_j(t - s)\bigr] - \nu_{\mathrm{post}} \nu_j.
@@ -34,5 +34,5 @@ Taking expectations under stationarity and decomposing the second-order product 
 
 ## Sources
 
-- R. Kempter, W. Gerstner, and J. L. van Hemmen, "Hebbian learning and spiking neurons," *Physical Review E* 59(4) (1999), 4498–4514, Eqs. (7)–(13). <https://doi.org/10.1103/PhysRevE.59.4498>
+- R. Kempter, W. Gerstner, and J. L. van Hemmen, "Hebbian learning and spiking neurons," *Physical Review E* 59(4) (1999), 4498–4514, Eq. (4), with the correlation function of Eq. (3). <https://doi.org/10.1103/PhysRevE.59.4498>
 - W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Ch. 19, §19.3. <https://doi.org/10.1017/CBO9781107447615>

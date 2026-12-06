@@ -14,7 +14,7 @@ $$
 \theta_M = \frac{A_2^-\tau_- - A_2^+\tau_+}{A_3^+\tau_+\tau_y} > 0.
 $$
 
-Moreover, when $A_2^+ = 0$ and the depression amplitude adapts homeostatically in proportion to a power of the running mean postsynaptic rate $\bar{\rho}_{\mathrm{post}}^p / \rho_0^p$ ($p > 1$, canonically $p = 2$), the crossover threshold $\theta_M$ slides superlinearly with average postsynaptic activity as in the BCM model.
+Moreover, when $A_2^+ = 0$ and the depression amplitude adapts homeostatically as $A_2^- \to A_2^- \langle \rho_{\mathrm{post}}^p \rangle / \rho_0^p$, where $\langle \rho_{\mathrm{post}}^p \rangle$ is the running mean of $\rho_{\mathrm{post}}^p$ ($p > 1$, canonically $p = 2$), the crossover threshold becomes $\theta_M = \langle \rho_{\mathrm{post}}^p \rangle A_2^- \tau_- / (\rho_0^p A_3^+ \tau_+ \tau_y)$ and slides with the running mean of $\rho_{\mathrm{post}}^p$, as in the BCM model.
 
 ## Depends on
 
@@ -35,5 +35,5 @@ Moreover, when $A_2^+ = 0$ and the depression amplitude adapts homeostatically i
 
 ## Sources
 
-- J.-P. Pfister and W. Gerstner, "Triplets of spikes in a model of spike timing-dependent plasticity," *Journal of Neuroscience* 26(38) (2006), 9673–9682, Eqs. (3)–(14). <https://doi.org/10.1523/JNEUROSCI.1425-06.2006>
-- W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Ch. 19, §19.3.3. <https://doi.org/10.1017/CBO9781107447615>
+- J.-P. Pfister and W. Gerstner, "Triplets of spikes in a model of spike timing-dependent plasticity," *Journal of Neuroscience* 26(38) (2006), 9673–9682, Eq. (6) and the section "Triplet learning rule can be mapped to the BCM learning rule". <https://doi.org/10.1523/JNEUROSCI.1425-06.2006>
+- W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics*, Cambridge University Press, 2014, Ch. 19, §19.2.3. <https://doi.org/10.1017/CBO9781107447615>

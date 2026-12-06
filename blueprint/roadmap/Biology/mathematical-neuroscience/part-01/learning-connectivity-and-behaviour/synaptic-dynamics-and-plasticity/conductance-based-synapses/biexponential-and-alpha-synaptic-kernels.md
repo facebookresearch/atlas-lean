@@ -28,20 +28,25 @@ $$
 
     which satisfies $\int_0^\infty g_\alpha(t)\, dt = A$ and attains its unique maximum $g_\alpha(\tau) = A / (e\tau)$ at $t_{\mathrm{peak}} = \tau$.
 
+The filter is the depot-to-central cascade of first-order oral absorption with bioavailability $F = 1$, dose $D = A/\tau_d$, absorption rate $k_a = 1/\tau_r$ and elimination rate $k = 1/\tau_d$: $g$ is the distinct-rate central amount when $\tau_r \ne \tau_d$ and the equal-rate central amount when $\tau_r = \tau_d$. The closed forms, their uniqueness from $g(0) = 0$ and the integrals $\int_0^\infty g = \int_0^\infty g_\alpha = A$ are those proved results; strict positivity, the peak times and their uniqueness, the peak value and the confluent limit are this page's own.
+
 **Derivation.** Solving $\tau_r \dot{u} = -u$ gives $u(t) = (A/\tau_r)e^{-t/\tau_r}$, and integrating with the integrating factor $e^{t/\tau_d}$ yields $g(t)$ directly for $\tau_r \ne \tau_d$ and $g_\alpha(t)$ for $\tau_r = \tau_d$. Differentiating $g$ shows $g'(t) = 0$ if and only if $(1/\tau_r)e^{-t/\tau_r} = (1/\tau_d)e^{-t/\tau_d}$, which has the unique positive root $t_{\mathrm{peak}}$ with $g'(t) > 0$ for $t < t_{\mathrm{peak}}$ and $g'(t) < 0$ for $t > t_{\mathrm{peak}}$. Note that $t_{\mathrm{peak}}$ is symmetric in $(\tau_r, \tau_d)$ and strictly positive because $\tau_d - \tau_r$ and $\ln(\tau_d/\tau_r)$ always share the same sign.
 
 ## Depends on
 
-None.
+- [Central amount at distinct absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount.md)
+- [Central amount at equal absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount-equal.md)
 
 ## Proof depends on
 
-None.
-
-## Informally uses
-
-- [Conductance-based synaptic current and effective membrane time constant](synaptic-conductance-current.md)
-- [Two-state kinetic synaptic gating model](kinetic-synaptic-gating-model.md)
+- [Central amount at distinct absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount.md)
+- [Distinct-rate central equation](../../../../../pharmacokinetics/first-order-oral-absorption/central-deriv-distinct.md)
+- [A solution of the central equation from zero is the canonical amount](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount-canonical-eq-of-forall-ha.md)
+- [At distinct rates the canonical central amount is the closed form](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount-canonical-eq-distinct.md)
+- [Absorption AUC, distinct rates](../../../../../pharmacokinetics/first-order-oral-absorption/auc-distinct-amount.md)
+- [Central amount at equal absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount-equal.md)
+- [Equal-rate central equation](../../../../../pharmacokinetics/first-order-oral-absorption/central-deriv-equal.md)
+- [Absorption AUC, equal rates](../../../../../pharmacokinetics/first-order-oral-absorption/auc-equal-amount.md)
 
 ## Sources
 
