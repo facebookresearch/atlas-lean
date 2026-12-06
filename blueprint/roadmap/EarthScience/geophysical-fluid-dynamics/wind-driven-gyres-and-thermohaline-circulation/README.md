@@ -1,6 +1,6 @@
 # Wind-driven gyres and thermohaline circulation
 
-Stommel and Munk theories of western boundary intensification in wind-driven ocean gyres, and thermohaline bistability, saddle-node collapse, and hysteresis in the Stommel two-box and Rooth three-box overturning models.
+Stommel and Munk theories of western boundary intensification in wind-driven ocean gyres, thermohaline bistability, saddle-node collapse, and hysteresis in the Stommel two-box model, and pole-to-pole steady states and saddle-node collapse in the Rooth three-box model.
 
 - [Stommel barotropic wind-driven gyre equation](stommel-gyre-vorticity-model.md)
 - [Stommel's theorem on westward intensification of wind-driven gyres](stommel-westward-intensification.md)
@@ -8,7 +8,7 @@ Stommel and Munk theories of western boundary intensification in wind-driven oce
 - [Nondimensional reduced dynamics of Stommel's two-box thermohaline model](stommel-thermohaline-reduced-dynamics.md)
 - [Bistability, saddle-node bifurcation, and hysteresis in Stommel's two-box model](stommel-two-box-bistability-and-hysteresis.md)
 - [Rooth three-box interhemispheric thermohaline model](rooth-three-box-interhemispheric-model.md)
-- [Interhemispheric bistability and saddle-node collapse in Rooth's three-box model](rooth-three-box-bistability-and-collapse.md)
+- [Pole-to-pole steady states and saddle-node collapse in Rooth's three-box model](rooth-three-box-bistability-and-collapse.md)
 - [Pycnocline overturning scaling and AMOC bistability in stratified ocean models](amoc-collapse-and-eddy-resolving-overturning-frontier.md)
 
 ## Related topics

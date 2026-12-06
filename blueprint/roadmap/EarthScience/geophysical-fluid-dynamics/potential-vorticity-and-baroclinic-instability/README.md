@@ -4,7 +4,6 @@ Ertel potential vorticity conservation, continuous and two-layer quasi-geostroph
 
 - [Ertel's potential vorticity theorem](ertel-potential-vorticity-conservation.md)
 - [Continuous three-dimensional quasi-geostrophic potential vorticity equation](quasi-geostrophic-potential-vorticity-equation.md)
-- [Elliptic invertibility of three-dimensional quasi-geostrophic potential vorticity](qgpv-elliptic-invertibility.md)
 - [Charney–Stern–Pedlosky necessary condition for baroclinic instability](charney-stern-pedlosky-instability-criterion.md)
 - [Eady model of baroclinic instability and short-wave cutoff](eady-baroclinic-instability-dispersion.md)
 - [Phillips two-layer quasi-geostrophic model](phillips-two-layer-qg-model.md)

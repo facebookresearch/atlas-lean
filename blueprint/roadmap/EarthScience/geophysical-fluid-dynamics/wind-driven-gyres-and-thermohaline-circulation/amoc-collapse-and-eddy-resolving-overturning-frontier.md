@@ -7,11 +7,11 @@ This frontier node covers the continuous three-dimensional extension of box-mode
 ## Depends on
 
 - [Munk western boundary layer and recirculation overshoot](munk-western-boundary-layer.md)
-- [Interhemispheric bistability and saddle-node collapse in Rooth's three-box model](rooth-three-box-bistability-and-collapse.md)
+- [Pole-to-pole steady states and saddle-node collapse in Rooth's three-box model](rooth-three-box-bistability-and-collapse.md)
 
 ## Proof depends on
 
-- [Interhemispheric bistability and saddle-node collapse in Rooth's three-box model](rooth-three-box-bistability-and-collapse.md)
+- [Pole-to-pole steady states and saddle-node collapse in Rooth's three-box model](rooth-three-box-bistability-and-collapse.md)
 
 ## Expansion
 
