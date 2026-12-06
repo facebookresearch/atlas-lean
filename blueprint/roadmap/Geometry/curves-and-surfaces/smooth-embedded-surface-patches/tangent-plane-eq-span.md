@@ -1,10 +1,10 @@
 # Tangent plane of a smooth embedded surface
 
-Let `S` be a smooth embedded
-surface in Euclidean 3-space and `p ∈ S`. The set of tangent vectors of `S` at
-`p` is the span of the chart partial derivatives: in any smooth regular chart
-`s` with `s (u₀, v₀) = p`, it equals the span of `s_u(u₀, v₀)` and
-`s_v(u₀, v₀)`, a two-dimensional vector space.
+Let `S` be a subset of Euclidean 3-space,
+`p ∈ S`, `s` a smooth regular chart of `S` on `U`, and `q ∈ U` with `s q = p`. Then the set of
+tangent vectors of `S` at `p` is the span of the chart partial derivatives `s_u(q)` and `s_v(q)`,
+and that span is two-dimensional. Nothing is required of `S` away from the patch. Petrunin and
+Zamora Barrera state this for a smooth surface `S` (v7, Proposition–Definition 9.2, pp. 82–83).
 
 ## Sources
 
