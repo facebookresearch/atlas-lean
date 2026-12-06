@@ -15,3 +15,4 @@ Behavioural responses to an epidemic can be modelled as a reduction of each susc
 - [Locally Asymptotically Stable](locally-asymptotically-stable.md)
 - [Unstable](unstable.md)
 - [Epidemic threshold of SIS with contact, local and global awareness](epidemic-threshold-with-contact-local-and-global-awareness.md)
+- [Determinant of a rank-one perturbation of a diagonal matrix](rank-one-perturbation-of-a-diagonal-determinant.md)

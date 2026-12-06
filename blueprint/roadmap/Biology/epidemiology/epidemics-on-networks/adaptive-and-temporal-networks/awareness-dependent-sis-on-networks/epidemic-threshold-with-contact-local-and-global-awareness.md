@@ -10,15 +10,15 @@ $$\frac{d\rho_k}{dt} = -\rho_k + \lambda k\, \psi(k)(1-\rho_k)\,\Theta(1 - \alph
 
 with $\rho = \sum_k P(k)\rho_k$.
 
-**Theorem.** Assume $\langle k^2\psi(k)\rangle > \alpha\langle k\psi(k)\rangle$. The infection-free equilibrium $\rho_k \equiv 0$ is locally asymptotically stable if $\lambda < \lambda_c$ and unstable if $\lambda > \lambda_c$, where
+**Theorem.** Assume $\lambda \ge 0$ and $\langle k^2\psi(k)\rangle > \alpha\langle k\psi(k)\rangle$. For the solutions that stay in $[0,1]^n$, the infection-free equilibrium $\rho_k \equiv 0$ is locally asymptotically stable if $\lambda < \lambda_c$ and unstable if $\lambda > \lambda_c$, where
 
 $$\lambda_c = \frac{\langle k \rangle}{\langle k^2 \psi(k) \rangle - \alpha\,\langle k\, \psi(k) \rangle}.$$
 
 In particular $\lambda_c$ does not depend on the global awareness $\beta$, is increasing in the local awareness $\alpha$, and for $\alpha = 0$, $\psi \equiv 1$ reduces to the classical threshold $\lambda_c = \langle k\rangle / \langle k^2 \rangle$.
 
-**Lemma (rank-one perturbation of a diagonal matrix).** If $a_{ij} = \delta_{ij}\upsilon_i + \sigma_i l_j$ then
+## Proof depends on
 
-$$\det[a_{ij}] = \prod_{i=1}^n \upsilon_i + \sum_{i=1}^n \sigma_i l_i \prod_{m \ne i} \upsilon_m .$$
+- [Determinant of a rank-one perturbation of a diagonal matrix](rank-one-perturbation-of-a-diagonal-determinant.md)
 
 ## Expansion
 
@@ -26,7 +26,7 @@ The binomial number $s$ of infected neighbours of a degree-$k$ node has $\mathbb
 
 $$\det(J_0 - \mu I) = (-1-\mu)^{n-1}\Big(-1-\mu+\sum_k \sigma_k l_k\Big),$$
 
-so $n-1$ eigenvalues equal $-1$ and the dominant one is $\mu_n = \sum_k \sigma_k l_k - 1 = \lambda\big(\langle k^2\psi\rangle - \alpha\langle k\psi\rangle\big)/\langle k\rangle - 1$, whose sign change gives $\lambda_c$. The global factor $(1-\beta\rho)$ equals $1$ at the infection-free state and so drops out of the linearisation, although it reduces the endemic prevalence. With $\psi(k) = k^{-b}$ on scale-free networks, a stronger contact awareness ($b$ larger) shrinks $\langle k^{2-b}\rangle$ and raises the threshold.
+so $n-1$ eigenvalues equal $-1$ and the dominant one is $\mu_n = \sum_k \sigma_k l_k - 1 = \lambda\big(\langle k^2\psi\rangle - \alpha\langle k\psi\rangle\big)/\langle k\rangle - 1$, whose sign change gives $\lambda_c$. The global factor $(1-\beta\rho)$ equals $1$ at the infection-free state and so drops out of the linearisation.
 
 ## Sources
 

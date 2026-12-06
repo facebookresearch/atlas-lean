@@ -1,3 +1,4 @@
 # Mean Degree
 
-Mean degree `⟨k⟩ = ∑ k, P k * k` over the degrees `1, …, n`.
+Mean degree `⟨k⟩ = ∑_k k P(k)` over the degrees `k = 1, …, n` (the degree class
+`k : Fin n` has degree `k + 1`).
