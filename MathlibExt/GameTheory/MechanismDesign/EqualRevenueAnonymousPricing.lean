@@ -17,7 +17,8 @@ public import MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
 * `strictMonoOn_mul_one_sub_prod_div`: for scales `cᵢ ≥ 0`, some `cᵢ > 0`, the function
   `p ↦ p (1 - ∏ᵢ p/(p + cᵢ))` is strictly increasing on `(0, ∞)`;
-* `strictMonoOn_integral_anonymousReceipt_of_real_Iio`: if every buyer's left CDF equals
+* `strictMonoOn_integral_anonymousReceipt_of_real_Iio`: if the buyers are independent and each
+left CDF equals
   `p / (p + cᵢ)` at the prices `p ∈ (0, V]`, with some `cᵢ > 0`, the expected receipt of the
   common posted price is strictly increasing on `(0, V]`;
 * `sellQuantile_of_linearTail`, `real_Iio_valueLaw_of_linearTail`: a revenue curve continuous and
@@ -34,8 +35,9 @@ public import MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
   is an ordinary buyer.
 
 In the source the curves have the Lemma 2 shape, `aᵢ` is the monopoly quantile of buyer `i` and
-`Rᵢ/aᵢ` its monopoly price, and the special buyer is equal-revenue; Lemma 9 is the last result for
-the smallest monopoly price `V`. No maximizer property is used or implied here. For `V ≤ 0` the
+`Rᵢ/aᵢ` its monopoly price. With its special equal-revenue buyer and ordinary monopoly prices `vᵢ`,
+Lemma 9 states strict increase for `1 < p < minᵢ vᵢ`. The results here use `0 < p ≤ V`, including
+the cutoff, without assuming that the ordinary knots are maximizers. For `V ≤ 0` the
 interval `(0, V]` is empty and the monotonicity statements say nothing.
 
 At scale `0`, the CDF identity gives probability `1` below every price in the specified range
@@ -165,8 +167,10 @@ whose left CDFs are `(μ i).real (Iio p) = p / (p + cᵢ)` at every price `p ∈
 `cᵢ ≥ 0`, some `cᵢ > 0`. Then the expected receipt of the common posted price `p`,
 `∫ anonymousReceipt p ∂(Measure.pi μ)`, is strictly increasing in `p ∈ (0, V]`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Lemma 9 (Appendix C.2), where `V` is the
-smallest monopoly price of the Lemma-2-shaped buyers and the special buyer is equal-revenue. -/
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Lemma 9 (proof in Appendix C.2).
+With its special equal-revenue buyer and ordinary monopoly prices `vᵢ`, the paper states strict
+increase for `1 < p < minᵢ vᵢ`. Here the price range is `0 < p ≤ V`, including `V`, under the stated
+local strict-refusal probabilities. -/
 theorem strictMonoOn_integral_anonymousReceipt_of_real_Iio {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] {c : Fin n → ℝ} (hc : ∀ i, 0 ≤ c i) (hpos : ∃ i, 0 < c i)
     {V : ℝ} (hF : ∀ i, ∀ p ∈ Ioc 0 V, (μ i).real (Iio p) = p / (p + c i)) :
@@ -228,9 +232,11 @@ every cutoff price `r i (a i) / a i`, the expected receipt of the common posted 
 increasing on `(0, V]`. Nothing is assumed about where `r i` is largest; for `V ≤ 0` the interval
 is empty.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Lemma 9 (Appendix C.2). The source also
-adds its special equal-revenue buyer (`strictMonoOn_integral_anonymousReceipt_cons_of_linearTail`)
-and takes `a i` to be the monopoly quantile. -/
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Lemma 9 (proof in Appendix C.2).
+With its special equal-revenue buyer and ordinary monopoly prices `vᵢ`, the paper states strict
+increase for `1 < p < minᵢ vᵢ`. The ordinary buyers here have linear curve tails; for them the
+comparison
+holds on `0 < p ≤ V`, with no maximizing-knot hypothesis. -/
 theorem strictMonoOn_integral_anonymousReceipt_of_linearTail {n : ℕ} (hn : 0 < n)
     {r : Fin n → ℝ → ℝ} {a : Fin n → ℝ} (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i))
     (hc : ∀ i, ContinuousOn (r i) (Icc 0 1)) (h0 : ∀ i, 0 ≤ r i 0) (ha0 : ∀ i, 0 < a i)
@@ -254,9 +260,12 @@ on `(0, V]` for every `V` at most every cutoff price `r i (a i) / a i`. For `r�
 on `μ₀` gives probability `1` below each price in that interval. If `V ≤ 0`, the condition and
 the strict monotonicity assertion are both vacuous.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Lemma 9 (Appendix C.2): the special buyer
-is equal-revenue of scale `r₀`, the other curves have the Lemma 2 shape with monopoly quantiles
-`a i`, and `V` is the smallest monopoly price. -/
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Lemma 9 (proof in Appendix C.2).
+With its special equal-revenue buyer and ordinary monopoly prices `vᵢ`, the paper states strict
+increase for `1 < p < minᵢ vᵢ`. The paper takes the ordinary knots to be monopoly quantiles.
+Here the
+mixed-family comparison holds for `0 < p ≤ V`, including the cutoff, under the stated local CDF
+and linear-tail hypotheses. -/
 theorem strictMonoOn_integral_anonymousReceipt_cons_of_linearTail {n : ℕ} (μ₀ : Measure ℝ)
     [IsProbabilityMeasure μ₀] {r₀ : ℝ} (hr₀ : 0 ≤ r₀) {r : Fin n → ℝ → ℝ} {a : Fin n → ℝ}
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i)) (hc : ∀ i, ContinuousOn (r i) (Icc 0 1))
