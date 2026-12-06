@@ -78,6 +78,8 @@
 - [Single-tape halting many-one reduces to the word problem of a fixed Thue system](many-one-reducible-tm0-halts-on-eqv-gen.md)
 - [Some finite Thue system has an undecidable word problem](exists-not-tm2-decidable-eqv-gen.md)
 - [The uniform word problem for Thue systems is undecidable](exists-not-tm2-decidable-thue-wp.md)
+- [Dominoes](dominoes.md)
+- [Specification](specification.md)
 - [Image of a PCP instance under a word map](map-instance.md)
 - [An injective word homomorphism preserves and reflects PCP solvability](pcp-map-iff.md)
 - [Unary code of a letter](unary-code.md)
