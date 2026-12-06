@@ -28,8 +28,8 @@ convergence; occurrence-position bounds handle zero and infinite limits.
 ## References
 
 * Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
-  Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5
-  (arXiv:2410.12173), Proposition 33 (`jis-2025-25.1.5-prop-33`).
+  Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Proposition 33
+  (p. 15) (`jis-2025-25.1.5-prop-33`); Proposition 3.9 of the preprint arXiv:2410.12173v1.
 -/
 
 open Filter Topology
