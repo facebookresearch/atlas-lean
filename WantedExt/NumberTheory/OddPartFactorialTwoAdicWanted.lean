@@ -15,12 +15,20 @@ public import MathlibExt.NumberTheory.OddPartFactorialTwoAdicExistsTwoAdicOddDou
 public import MathlibExt.NumberTheory.OddPartFactorialTwoAdicBitOffset
 public import MathlibExt.NumberTheory.OddErasedProductSquareCongruence
 public import MathlibExt.NumberTheory.ShiftedOddProductPowers
+public import MathlibExt.NumberTheory.OddProductBlockInitialSegment
 
 /-!
 # Statements on the odd part of dyadic factorials
 
+These statements accompany Donald M. Davis, [*Some 2-adic Integers Related to the Odd Part of
+2^e!*](https://cs.uwaterloo.ca/journals/JIS/VOL29/Davis/davis9.pdf), Journal of Integer
+Sequences 29 (2026), Article 26.3.1.
+
 Congruences in `ℤ` and `ℕ` are represented by divisibility of an integer difference, while
 congruences in `ℤ_[2]` are represented by divisibility by a power of `2`.
+
+The initial-segment congruence for `oddProductBlock` is proved in
+`MathlibExt.NumberTheory.OddProductBlockInitialSegment`.
 -/
 
 namespace MetaMathlibExt
@@ -41,30 +49,6 @@ Sequences 29 (2026), Article 26.3.1, Proposition 3.
 public theorem_wanted oddPart_factorial_eq_prod_h (e : ℕ) (he : 1 ≤ e) :
     oddPart (Nat.factorial (2 ^ e)) =
       ∏ m ∈ Finset.Icc 2 e, oddProductBlock m ^ (e + 1 - m)
-
-/--
-**Initial-segment congruence for the odd product block.** For natural numbers $l$ and $u$ write
-$\operatorname{odpr}(l, u)$ for the product of the odd integers $j$ with $l \le j \le u$, and let
-$h(m) = \operatorname{odpr}(2^{m-1}+1, 2^m-1)$. Let $m \ge 4$ and $B$ be natural numbers with
-$m - 1 \le B \le 3m - 7$, and put $d = \lfloor (B + 4 - m)/2 \rfloor$, that is,
-$d = 2 + \lfloor (B - m)/2 \rfloor$ (so $d = 1$ when $B = m - 1$). Then
-$$
-h(m) \equiv \operatorname{odpr}\bigl(2^{m-1}+1,\ 2^{m-1}+2^d-1\bigr)^{2^{m-1-d}} \pmod{2^B}.
-$$
-
-The paper prints the hypotheses $2 \le m - 1 \le B \le 3m - 7$, which also allow $(m, B) = (3, 2)$.
-There $d = 1$, $h(3) = 35$ and the right-hand side is $5^2 = 25$, but $35 - 25 = 10$ is not
-divisible by $4$. Requiring $m \ge 4$ removes exactly that case and keeps every other printed case.
-
-Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-Sequences 29 (2026), Article 26.3.1, Theorem 4.
--/
-public theorem_wanted oddProductBlock_congr_initial_segment
-    (m B : ℕ) (hm : 4 ≤ m) (hmB : m - 1 ≤ B) (hB : B ≤ 3 * m - 7) :
-    let d := (B + 4 - m) / 2
-    (2 : ℤ) ^ B ∣ (oddProductBlock m : ℤ) -
-      (oddRangeProduct (2 ^ (m - 1) + 1) (2 ^ (m - 1) + 2 ^ d - 1) : ℤ) ^
-        (2 ^ (m - 1 - d))
 
 /--
 **$\hat\sigma_1$ of the odd numbers below $2^e$.** Let $e \ge 2$ and let $S_e$ be the set of odd

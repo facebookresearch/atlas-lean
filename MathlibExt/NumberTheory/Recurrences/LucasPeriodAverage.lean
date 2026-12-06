@@ -16,6 +16,7 @@ public import Mathlib.Dynamics.PeriodicPts.Lemmas
 public import Mathlib.RingTheory.Coprime.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Ring.Periodic
+import MathlibExt.Data.Finset.PeriodicCount
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -43,6 +44,10 @@ is not integral if $\gcd(n,d)>1$.
 * Theorem 2.13 (p. 22) from the same article gives the nonintegral-average result.
 * The proof for $P=Q+1$ uses `lucasUPeriod_isPeriod_of_secondOrder` and `lucasUPeriod_dvd_iff`
   from this module.
+* Theorem 2.7 (p. 15) of the same article combines the full-block divisibility in Theorem 2.5
+  with divisibility obtained by summing a recurrence that repeats modulo $n$ from index $1$.
+  The block-sum identity is `ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic`,
+  in `MathlibExt.Data.Finset.PeriodicCount`.
 -/
 
 namespace MetaMathlibExt
@@ -522,6 +527,23 @@ public theorem lucasAllAveragesIntegral_iff_dvd_lucas_sums (params : LucasSequen
     rw [heq]
     exact dvd_add (dvd_mul_of_dvd_right hshift _) (dvd_mul_of_dvd_right hbase _)
 
+private theorem dvd_sum_Icc_of_periodic {m r : ℕ} (w : ℕ → ℤ) (hmr : m ∣ r)
+    (hper : Function.Periodic (fun i : ℕ => (w (i + 1) : ZMod m)) m)
+    (hsum : (m : ℤ) ∣ ∑ i ∈ Finset.Icc 1 m, w i) :
+    (m : ℤ) ∣ ∑ i ∈ Finset.Icc 1 r, w i := by
+  let v (i : ℕ) : ZMod m := w (i + 1)
+  have hcast (s : ℕ) : (↑(∑ i ∈ Finset.Icc 1 s, w i) : ZMod m) =
+      ∑ i ∈ Finset.range s, v i := by
+    rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
+    simp [v, Nat.add_comm, Int.cast_sum]
+  have hzero : ∑ i ∈ Finset.range m, v i = 0 := by
+    rw [← hcast, ZMod.intCast_zmod_eq_zero_iff_dvd]
+    exact hsum
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, hcast]
+  obtain ⟨t, rfl⟩ := hmr
+  rw [ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic v m hper t, hzero,
+    nsmul_zero]
+
 private theorem dvd_sum_Icc_of_mem_lucasAverageSet (params : LucasSequenceParams) {m r : ℕ}
     (hm : m ∈ lucasAverageSet params) (hmr : m ∣ r) (w : ℕ → ℤ)
     (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
@@ -532,7 +554,7 @@ private theorem dvd_sum_Icc_of_mem_lucasAverageSet (params : LucasSequenceParams
     rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
     simp [B, Nat.add_comm]
   let u := lucasU params
-  have hu₁ : u 1 = 1 := rfl
+  have hu₁ : u 1 = 1 := lucasU_one params
   have hbase : (m : ℤ) ∣ B u m := by rwa [hB]
   -- Shifting a full Lucas block only changes its two endpoint terms.
   have hshift : (m : ℤ) ∣ B (fun k => u (k + 1)) m := by
@@ -547,31 +569,18 @@ private theorem dvd_sum_Icc_of_mem_lucasAverageSet (params : LucasSequenceParams
     exact dvd_add hbase hreturn
   have hIntegral := (lucasAllAveragesIntegral_iff_dvd_lucas_sums params m).mpr
     ⟨hsum, (hB (fun k => u (k + 1)) m) ▸ hshift⟩
-  have hwbase : (m : ℤ) ∣ B w m := by rw [hB]; exact hIntegral w hw
   let v (k : ℕ) : ZMod m := w k
   have hvPeriod : Function.Periodic v (lucasUPeriod params m) := fun k =>
     (ZMod.intCast_eq_intCast_iff _ _ m).mpr
       ((lucasUPeriod_isPeriod_of_secondOrder params m hmpos hcop w hw).2.2.1 k)
-  obtain ⟨s, rfl⟩ := hmr
-  have hvBlock {j : ℕ} (hj : m ∣ j) : Function.Periodic v j := by
-    obtain ⟨a, rfl⟩ := hperiod.trans hj
-    rw [Nat.mul_comm]
-    exact hvPeriod.nat_mul a
-  rw [← hB]
-  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mp
-  change (↑(∑ i ∈ Finset.range (m * s), w (i + 1)) : ZMod m) = 0
-  push_cast
-  have hzero : ∑ i ∈ Finset.range m, v (i + 1) = 0 := by
-    simpa only [B, Int.cast_sum] using (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mpr hwbase
-  change ∑ i ∈ Finset.range (m * s), v (i + 1) = 0
-  induction s with
-  | zero => simp
-  | succ s ih =>
-    rw [Nat.mul_succ, Finset.sum_range_add, ih, zero_add]
-    convert hzero using 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simpa only [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using
-      hvBlock (dvd_mul_right m s) (i + 1)
+  have hperiod' : Function.Periodic v m := by
+    obtain ⟨a, ha⟩ := hperiod
+    have ha' : a * lucasUPeriod params m = m := by rw [Nat.mul_comm, ← ha]
+    have hv := hvPeriod.nat_mul a
+    change Function.Periodic v (a * lucasUPeriod params m) at hv
+    rwa [ha'] at hv
+  refine dvd_sum_Icc_of_periodic w hmr (fun i => ?_) (hIntegral w hw)
+  simpa only [Nat.add_right_comm i m 1] using hperiod' (i + 1)
 
 
 /-- **The average set is closed under lcm.** Let $P$ and $Q \ne 0$ be integers and $U$ the Lucas
@@ -653,5 +662,38 @@ public theorem not_dvd_lucasU_sum_of_gcd (params : LucasSequenceParams)
   exact one_ne_zero (hsum.symm.trans hzero)
 
 end
+
+/-- **Integral averages extend to least common multiples.** Let $U$ be the Lucas sequence with
+parameters $P$ and $Q \ne 0$, given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$, and
+let $S'(U)$ be the set of positive integers $n$ coprime to $Q$ such that the period $\pi_U(n)$ of
+$U$ modulo $n$ divides $n$ and $n \mid U_1 + \dots + U_n$. Call an integer sequence
+$(w_k)_{k \ge 0}$ a recurrence if $w_{k+2} = P w_{k+1} - Q w_k$ for all $k$, and say that a
+natural number $x$ has integral averages if $x \mid w_1 + \dots + w_x$ for every recurrence $w$.
+Let $n > 0$ be such that every recurrence $w$ satisfies $w_{k+n} \equiv w_k \pmod n$ for all
+$k \ge 1$, and suppose $n$ has integral averages. Then $\operatorname{lcm}(m, n)$ has integral
+averages for every $m \in S'(U)$.
+
+In the paper's notation $a = P$ and $b = -Q$, and the recurrences are the sequences $W(a, b)$.
+
+Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.7
+(`integers-2024-A36-thm-2-7`). -/
+public theorem lucasAllAveragesIntegral_lcm (params : LucasSequenceParams) (m n : ℕ)
+    (hn : 0 < n)
+    (hper : ∀ w : ℕ → ℤ, (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
+      ∀ k, 1 ≤ k → w (k + n) ≡ w k [ZMOD n])
+    (havg : lucasAllAveragesIntegral params n) (hm : m ∈ lucasAverageSet params) :
+    lucasAllAveragesIntegral params (Nat.lcm m n) := by
+  have _ := hn
+  intro w hw
+  let l := Nat.lcm m n
+  have hmSum := (lcm_mem_lucasAverageSet params m m l hm hm (Nat.dvd_lcm_left m n)).2.2.2.2.2
+    w hw
+  have hnSum : (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 l, w i :=
+    dvd_sum_Icc_of_periodic w (Nat.dvd_lcm_right m n)
+      (fun i => (ZMod.intCast_eq_intCast_iff _ _ n).mpr
+        (by simpa only [Nat.add_right_comm i n 1] using hper w hw (i + 1) (Nat.succ_pos i)))
+      (havg w hw)
+  exact Int.natCast_dvd.mpr (Nat.lcm_dvd (Int.natCast_dvd.mp hmSum) (Int.natCast_dvd.mp hnSum))
 
 end MetaMathlibExt

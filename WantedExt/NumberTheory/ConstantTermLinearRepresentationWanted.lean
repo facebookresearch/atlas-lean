@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.MonoidAlgebra.MapDomain
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Matrix.Basis
@@ -30,16 +29,6 @@ constant term `ct[f]` is `f.coeff 0`. Kohen's array `a^n_k = coef_{-k}[P^n]` is
 `(P ^ n).coeff (-k)`. The paper's index box `T = [-m, m]^r` is
 `Fintype.piFinset fun _ => Finset.Icc (-m) m`. Definitions follow Kohen's arXiv
 version (arXiv:2503.21988v1, Sections 1, 2 and 5), which matches the journal records. -/
-
-/-- **Recurrent sequence.** A sequence $s : \mathbb{N} \to \alpha$ is recurrent if every
-occurrence of a factor is followed by a later occurrence: for all $i, \ell \in \mathbb{N}$ there
-is $j > 0$ such that $s(i + j + t) = s(i + t)$ for every $t < \ell$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-definition before Proposition 19. -/
-public def IsRecurrentSeq {α : Type*} (s : ℕ → α) : Prop :=
-  ∀ i ℓ : ℕ, ∃ j, 0 < j ∧ SeqFactorOccursAt s i ℓ (i + j)
 
 /-- **Linearly recurrent sequence.** A sequence $s = (s_n)_{n \in \mathbb{N}}$ with values in a
 set $\alpha$ is linearly recurrent if there is $K \in \mathbb{N}$ such that for all
@@ -68,19 +57,6 @@ public theorem IsLinearlyRecurrentSeq.isUniformlyRecurrentSeq {α : Type*} {s : 
   rcases Nat.eq_zero_or_pos ℓ with rfl | hℓ
   · exact ⟨1, fun _ _ => ⟨1, one_pos, le_rfl, fun t ht => absurd ht (Nat.not_lt_zero t)⟩⟩
   · exact ⟨K * ℓ, fun i' hi' => hK i ℓ hℓ i' hi'⟩
-
-/-- **Uniformly recurrent sequences are recurrent.** Every uniformly recurrent sequence
-$s : \mathbb{N} \to \alpha$, with values in any type $\alpha$, is recurrent.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Definition 1. -/
-public theorem IsUniformlyRecurrentSeq.isRecurrentSeq {α : Type*} {s : ℕ → α}
-    (h : IsUniformlyRecurrentSeq s) : IsRecurrentSeq s := by
-  intro i ℓ
-  obtain ⟨C, hC⟩ := h i ℓ
-  obtain ⟨j, hj, -, hocc⟩ := hC i fun _ _ => rfl
-  exact ⟨j, hj, hocc⟩
 
 /-- **Constant sequences are linearly recurrent.** For every set $\alpha$ and every $c \in \alpha$,
 the constant sequence $n \mapsto c$ on $\mathbb{N}$ is linearly recurrent.
@@ -137,45 +113,8 @@ public theorem_wanted isLinearlyRecurrentSeq_combination_mod_prime_iff {r p ℓ 
         ({n : ℕ | F (fun i => ((P ^ (n + k i) * Q i).coeff 0 : ZMod p)) = F 0} :
           Set ℕ).HasDensity 1)
 
-/-- **Recurrence of constant-term sequences modulo a prime.** Let $p$ be a prime and let $P$ and
-$Q$ be Laurent polynomials in $r$ variables with integer coefficients; write $\mathrm{ct}[F]$ for
-the constant term of a Laurent polynomial $F$. If $p \nmid \mathrm{ct}[P^{n_0}]$ for some
-$n_0 > 0$, then the sequence of residues $(\mathrm{ct}[P^n Q] \bmod p)_{n \ge 0}$ in
-$\mathbb{Z}/p\mathbb{Z}$ is recurrent.
+/-! ### Section 5: prime powers -/
 
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 19 (`jis-2026-26.4.2-prop-19`). -/
-public theorem_wanted isRecurrentSeq_constantTerm_mod_prime {r p : ℕ} (hp : p.Prime)
-    (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hP : ∃ n₀, 0 < n₀ ∧ ¬ (p : ℤ) ∣ (P ^ n₀).coeff 0) :
-    IsRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod p)
-
-/-! ### Section 5: prime powers
-
-`P̃` is any integer Laurent polynomial with `P^{p^{a-1}}(x) ≡ P̃(x^{p^ℓ}) (mod p^a)`
-coefficientwise; the substitution `x ↦ x^q` is `AddMonoidAlgebra.mapDomain (q • ·)`. The paper
-takes `ℓ` as large as possible; the statements below hold for every such pair `(ℓ, P̃)`. -/
-
-
-/-- **Density-one zeros of constant terms modulo $p^a$.** Let $p$ be a prime, let $a$ be a natural
-number, and let $\tilde P$ be a Laurent polynomial in $r$ variables with integer coefficients such
-that $\tilde P^p \equiv \tilde P(x^p) \pmod{p^a}$ coefficientwise, where $\tilde P(x^p)$ is
-obtained from $\tilde P$ by replacing each monomial $x^e$ with $x^{pe}$. Write
-$\operatorname{ct}[F]$ for the constant term of a Laurent polynomial $F$, and suppose that $p$
-divides $\operatorname{ct}[\tilde P^{n_0}]$ for some natural number $n_0$. Then for every
-Laurent polynomial $Q$ in $r$ variables with integer coefficients, the set of natural numbers $n$
-such that $p^a$ divides $\operatorname{ct}[\tilde P^n Q]$ has natural density $1$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 31 (`jis-2026-26.4.2-lem-31`). -/
-public theorem_wanted constantTerm_tilde_zero_density {r p a : ℕ} (hp : p.Prime)
-    (Pt : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hPt : ∀ j, (Pt ^ p).coeff j ≡
-      (AddMonoidAlgebra.mapDomain (fun j => p • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
-    (h : ∃ n₀, (p : ℤ) ∣ (Pt ^ n₀).coeff 0) (Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) :
-    ({n : ℕ | (p : ℤ) ^ a ∣ (Pt ^ n * Q).coeff 0} : Set ℕ).HasDensity 1
 
 /-- **Linear recurrence of constant terms modulo $p^a$.** Let $p$ be a prime, let $a \ge 1$, and
 let $P, Q$ be Laurent polynomials with integer coefficients in $r$ variables; write
@@ -224,20 +163,6 @@ public theorem_wanted isLinearlyRecurrentSeq_combination_mod_primePow_iff {r p a
       ((∃ n, (p : ℤ) ∣ (P ^ n).coeff 0) →
         ({n : ℕ | F (fun i => ((P ^ (n + k i) * Q i).coeff 0 : ZMod (p ^ a))) = F 0} :
           Set ℕ).HasDensity 1)
-
-/-- **Recurrence of constant-term sequences modulo a prime power.** Let $p$ be a prime, let
-$a \ge 1$, and let $P$ and $Q$ be Laurent polynomials in $r$ variables with integer coefficients;
-write $\mathrm{ct}[F]$ for the constant term of a Laurent polynomial $F$. If
-$p \nmid \mathrm{ct}[P^{n_0}]$ for some $n_0 > 0$, then the sequence of residues
-$(\mathrm{ct}[P^n Q] \bmod p^a)_{n \ge 0}$ in $\mathbb{Z}/p^a\mathbb{Z}$ is recurrent.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 35 (`jis-2026-26.4.2-prop-35`). -/
-public theorem_wanted isRecurrentSeq_constantTerm_mod_primePow {r p a : ℕ} (hp : p.Prime)
-    (ha : 0 < a) (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hP : ∃ n₀, 0 < n₀ ∧ ¬ (p : ℤ) ∣ (P ^ n₀).coeff 0) :
-    IsRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod (p ^ a))
 
 end
 

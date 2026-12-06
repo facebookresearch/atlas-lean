@@ -12,9 +12,11 @@ public import MathlibExt.Combinatorics.ContinuousTuran
 import MathlibExt.Algebra.Order.Floor.DivStep
 import MathlibExt.Combinatorics.ContinuousTuranAvoidance
 import Mathlib.Topology.MetricSpace.Infsep
+import Mathlib.MeasureTheory.Group.Measure
+import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 
 /-!
-# Discrete lower bound for continuous Turán numbers
+# Comparing discrete and continuous Turán numbers
 
 For a finite planar pattern $P$, its matrix extremal function is $O(\operatorname{opx}(n,P))$
 as $n$ tends to infinity through the natural numbers. Replace each occupied cell of a discrete
@@ -24,10 +26,14 @@ then give an order-preserving discrete copy. The argument also covers patterns w
 coordinate gap: the empty and singleton patterns have zero extremal functions by convention
 and by the containment of a singleton in every nonempty competitor, respectively.
 
+For finite $P$, the reverse upper bound uses a grid whose spacing exceeds one and is at
+least every coordinate gap of $P$. Any discrete copy sampled at one common offset would give
+a continuous copy. Averaging over offsets recovers the area of the avoiding set.
+
 ## References
 
 * Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, pp. 1–37,
-  Theorem 3.2, p. 11 (proof pp. 11–12). <https://math.colgate.edu/~integers/y1/y1.pdf>
+  Theorems 3.2–3.3, pp. 11–13. <https://math.colgate.edu/~integers/y1/y1.pdf>
 * The cell construction follows the same geometry as `le_opxD_of_cells` in
   `MathlibExt.Combinatorics.ContinuousTuran` and `cells_lower` in
   `MathlibExt.Combinatorics.ContinuousTuranGrid`. It reuses `Nat.floor_div_lt_floor_div_of_add_le`
@@ -232,6 +238,173 @@ public theorem patternEx_isBigO_opx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
       · exact hgap ((min_le_right _ _).trans (min_le_left _ _)) hsepY
           ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩ hpq
     _ ≤ (δ ^ 2)⁻¹ * opx n P := Nat.floor_le hnonneg
+
+section ContinuousUpperBound
+
+private def gridCorner (L : ℝ) (i : ℕ × ℕ) : ℝ × ℝ := (i.1 * L, i.2 * L)
+
+-- One common translation ensures that points sharing a row or column keep sharing it.
+open scoped Classical in
+private lemma card_sample_le_patternEx {P S : Set (ℝ × ℝ)} {L : ℝ} {n : ℕ}
+    (hL : 0 ≤ L)
+    (hx : ∀ x ∈ Prod.fst '' P, ∀ y ∈ Prod.fst '' P, y - x ≤ L)
+    (hy : ∀ x ∈ Prod.snd '' P, ∀ y ∈ Prod.snd '' P, y - x ≤ L)
+    (hfree : ¬ PointSetContainsPattern S P) (t : ℝ × ℝ) :
+    ((Finset.range n ×ˢ Finset.range n).filter (fun i => gridCorner L i + t ∈ S)).card ≤
+      patternEx n P := by
+  classical
+  let G := Finset.range n ×ˢ Finset.range n
+  let A := G.filter (fun i => gridCorner L i + t ∈ S)
+  have hmono {Q : Set ℝ} (hgap : ∀ x ∈ Q, ∀ y ∈ Q, y - x ≤ L) {f : ℝ → ℕ}
+      (hf : StrictMonoOn f Q) (b : ℝ) : MonotoneOn (fun x => (f x : ℝ) * L + b - x) Q := by
+    intro x hx y hy hxy
+    rcases hxy.lt_or_eq with hlt | rfl
+    · have hstep : (f x : ℝ) + 1 ≤ f y := by exact_mod_cast Nat.succ_le_of_lt (hf hx hy hlt)
+      have hmul := mul_le_mul_of_nonneg_right hstep hL
+      linarith only [hmul, hgap x hx y hy]
+    · rfl
+  have havoid : ¬ CellsContainPattern (A : Set (ℕ × ℕ)) P := by
+    rintro ⟨f, g, hf, hg, hmem⟩
+    apply hfree
+    refine pointSetContainsPattern_iff_monotoneOn.mpr
+      ⟨fun x => (f x : ℝ) * L + t.1, fun y => (g y : ℝ) * L + t.2,
+        hmono hx hf _, hmono hy hg _, ?_⟩
+    intro p hp
+    exact (Finset.mem_filter.mp (hmem p hp)).2
+  refine le_csSup ⟨n ^ 2, ?_⟩ ⟨A, Finset.filter_subset _ _, rfl, havoid⟩
+  rintro k ⟨B, hB, rfl, _⟩
+  simpa [sq] using Finset.card_le_card hB
+
+-- The offset counts integrate to the area: each term is the area of a translated tile section.
+private lemma volume_le_patternEx_mul_sq {P S : Set (ℝ × ℝ)} {L : ℝ} {n : ℕ}
+    (hL : 2 ≤ L) (hn : 0 < n)
+    (hx : ∀ x ∈ Prod.fst '' P, ∀ y ∈ Prod.fst '' P, y - x ≤ L)
+    (hy : ∀ x ∈ Prod.snd '' P, ∀ y ∈ Prod.snd '' P, y - x ≤ L)
+    (hS : MeasurableSet S) (hSn : S ⊆ Icc 0 (n : ℝ) ×ˢ Icc 0 (n : ℝ))
+    (hfree : ¬ PointSetContainsPattern S P) :
+    volume.real S ≤ L ^ 2 * (patternEx n P : ℝ) := by
+  classical
+  have hL₀ : 0 < L := by linarith
+  let G := Finset.range n ×ˢ Finset.range n
+  let W := Ico (0 : ℝ) L ×ˢ Ico (0 : ℝ) L
+  let I (i : ℕ) := Ico ((i : ℝ) * L) (((i : ℝ) + 1) * L)
+  let tile (i : ℕ × ℕ) := I i.1 ×ˢ I i.2
+  let sample (i : ℕ × ℕ) := (gridCorner L i + ·) ⁻¹' S
+  let μ := (volume : Measure (ℝ × ℝ)).restrict W
+  have hI {i : ℕ} {x : ℝ} (h : x ∈ I i) : ⌊x / L⌋₊ = i :=
+    Nat.floor_eq_on_Ico i _ ⟨(le_div_iff₀ hL₀).mpr h.1, (div_lt_iff₀ hL₀).mpr h.2⟩
+  have hcover (x : ℝ) (hx₁ : x ∈ Icc 0 (n : ℝ)) :
+      ∃ i ∈ Finset.range n, x ∈ I i := by
+    have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    have hxL : x < (n : ℝ) * L := hx₁.2.trans_lt (by nlinarith)
+    have hq₀ := div_nonneg hx₁.1 hL₀.le
+    refine ⟨⌊x / L⌋₊, Finset.mem_range.mpr ((Nat.floor_lt hq₀).mpr
+      ((div_lt_iff₀ hL₀).mpr hxL)), ?_⟩
+    exact ⟨(le_div_iff₀ hL₀).mp (Nat.floor_le hq₀),
+      (div_lt_iff₀ hL₀).mp (Nat.lt_floor_add_one (x / L))⟩
+  have hparts : (⋃ i ∈ G, S ∩ tile i) = S := by
+    ext z
+    constructor
+    · intro hz
+      obtain ⟨i, hi, hzi⟩ := mem_iUnion₂.mp hz
+      exact hzi.1
+    · intro hz
+      obtain ⟨i, hi, hzi⟩ := hcover z.1 (hSn hz).1
+      obtain ⟨j, hj, hzj⟩ := hcover z.2 (hSn hz).2
+      exact mem_iUnion₂.mpr ⟨(i, j), Finset.mem_product.mpr ⟨hi, hj⟩, hz, hzi, hzj⟩
+  have hdisj : (G : Set (ℕ × ℕ)).PairwiseDisjoint (fun i => S ∩ tile i) := by
+    intro i _ j _ hij
+    exact disjoint_left.mpr fun z hzi hzj => hij
+      (Prod.ext ((hI hzi.2.1).symm.trans (hI hzj.2.1))
+        ((hI hzi.2.2).symm.trans (hI hzj.2.2)))
+  have htile (i : ℕ × ℕ) : MeasurableSet (tile i) := measurableSet_Ico.prod measurableSet_Ico
+  have hpres (i : ℕ × ℕ) : MeasurePreserving (gridCorner L i + ·) volume volume := by
+    rw [Measure.volume_eq_prod]
+    exact measurePreserving_add_left _ _
+  have hsample (i : ℕ × ℕ) : MeasurableSet (sample i) := (hpres i).measurable hS
+  have hpre (i : ℕ × ℕ) : (gridCorner L i + ·) ⁻¹' tile i = W := by
+    ext z
+    change ((i.1 : ℝ) * L ≤ (i.1 : ℝ) * L + z.1 ∧
+      (i.1 : ℝ) * L + z.1 < ((i.1 : ℝ) + 1) * L) ∧
+      ((i.2 : ℝ) * L ≤ (i.2 : ℝ) * L + z.2 ∧
+        (i.2 : ℝ) * L + z.2 < ((i.2 : ℝ) + 1) * L) ↔
+      (0 ≤ z.1 ∧ z.1 < L) ∧ (0 ≤ z.2 ∧ z.2 < L)
+    simp only [add_mul, one_mul]
+    constructor <;> intro h <;> exact ⟨⟨by linarith [h.1.1], by linarith [h.1.2]⟩,
+      ⟨by linarith [h.2.1], by linarith [h.2.2]⟩⟩
+  have hsum : volume S = ∑ i ∈ G, μ (sample i) := by
+    rw [← hparts, measure_biUnion_finset hdisj (fun i _ => hS.inter (htile i))]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Measure.restrict_apply (hsample i), ← hpre i, ← preimage_inter]
+    exact ((hpres i).measure_preimage (hS.inter (htile i)).nullMeasurableSet).symm
+  let f (i : ℕ × ℕ) := (sample i).indicator (fun _ => (1 : ℝ≥0∞))
+  have hf (i : ℕ × ℕ) : Measurable (f i) := measurable_const.indicator (hsample i)
+  have havg : volume S ≤ (patternEx n P : ℝ≥0∞) * volume W := by
+    calc
+      volume S = ∫⁻ t, (∑ i ∈ G, f i t) ∂μ := by
+        rw [hsum, lintegral_finsetSum _ (fun i _ => hf i)]
+        exact Finset.sum_congr rfl fun i _ => (lintegral_indicator_one (hsample i)).symm
+      _ ≤ ∫⁻ _ : ℝ × ℝ, (patternEx n P : ℝ≥0∞) ∂μ := by
+        apply lintegral_mono
+        intro t
+        have hcard : ∑ i ∈ G, f i t =
+            ((G.filter fun i => gridCorner L i + t ∈ S).card : ℝ≥0∞) := by
+          rw [← Finset.sum_boole]
+          exact Finset.sum_congr rfl fun i _ => by simp [f, sample, indicator_apply]
+        change (∑ i ∈ G, f i t) ≤ _
+        rw [hcard]
+        change ((G.filter fun i => gridCorner L i + t ∈ S).card : ℝ≥0∞) ≤ (patternEx n P : ℝ≥0∞)
+        exact_mod_cast card_sample_le_patternEx (n := n) hL₀.le hx hy hfree t
+      _ = _ := by simp [μ]
+  have hW : volume W = ENNReal.ofReal L ^ 2 := by
+    rw [show W = Ico 0 L ×ˢ Ico 0 L from rfl, Measure.volume_eq_prod, Measure.prod_prod,
+      Real.volume_Ico, sub_zero, sq]
+  rw [hW] at havg
+  have hfinite : (patternEx n P : ℝ≥0∞) * ENNReal.ofReal L ^ 2 ≠ ∞ := by finiteness
+  simpa only [measureReal_def, ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_natCast,
+    ENNReal.toReal_ofReal hL₀.le, mul_comm] using ENNReal.toReal_mono hfinite havg
+
+/-- **Upper bound for continuous Turán numbers of finite patterns.** Let $P$ be a finite subset of
+$\mathbb{R}^2$. Then the continuous Turán number $\mathrm{opx}(n, P)$ and the 0-1 matrix extremal
+function $\mathrm{ex}(n, M_P)$ of $P$ on the $n \times n$ grid satisfy
+$\mathrm{opx}(n, P) = O(\mathrm{ex}(n, M_P))$ as $n \to \infty$ through the natural numbers.
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.3
+(`integers-2024-A1-thm-3-3`). -/
+public theorem opx_isBigO_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
+    (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ)) := by
+  obtain ⟨ux, hux⟩ := (hP.image Prod.fst).bddAbove
+  obtain ⟨lx, hlx⟩ := (hP.image Prod.fst).bddBelow
+  obtain ⟨uy, huy⟩ := (hP.image Prod.snd).bddAbove
+  obtain ⟨ly, hly⟩ := (hP.image Prod.snd).bddBelow
+  let L := max 2 (max (ux - lx) (uy - ly))
+  have hL : 2 ≤ L := le_max_left _ _
+  have hx (x : ℝ) (hx : x ∈ Prod.fst '' P) (y : ℝ) (hy : y ∈ Prod.fst '' P) :
+      y - x ≤ L :=
+    (sub_le_sub (hux hy) (hlx hx)).trans ((le_max_left _ _).trans (le_max_right _ _))
+  have hy (x : ℝ) (hx : x ∈ Prod.snd '' P) (y : ℝ) (hy : y ∈ Prod.snd '' P) :
+      y - x ≤ L :=
+    (sub_le_sub (huy hy) (hly hx)).trans ((le_max_right _ _).trans (le_max_right _ _))
+  apply Asymptotics.IsBigO.of_bound (L ^ 2)
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n hn
+  simp only [Real.norm_of_nonneg (opx_nonneg _ _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
+  apply (opx_le_iff (by positivity)).mpr
+  intro S hS hSn hfree
+  exact volume_le_patternEx_mul_sq hL hn hx hy hS.measurableSet hSn hfree
+
+end ContinuousUpperBound
+
+/-- **Continuous Turán numbers versus 0-1 matrix extremal functions.** Let $P$ be a finite subset
+of $\mathbb{R}^2$. Then the continuous Turán number $\mathrm{opx}(n, P)$ and the 0-1 matrix
+extremal function $\mathrm{ex}(n, M_P)$ of $P$ on the $n \times n$ grid satisfy
+$\mathrm{opx}(n, P) = \Theta(\mathrm{ex}(n, M_P))$ as $n \to \infty$ through the natural numbers,
+with constants depending on $P$.
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.1
+(`integers-2024-A1-thm-3-1`). -/
+public theorem opx_isTheta_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
+    (fun n : ℕ => opx n P) =Θ[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ)) :=
+  ⟨opx_isBigO_patternEx hP, patternEx_isBigO_opx hP⟩
 
 end
 

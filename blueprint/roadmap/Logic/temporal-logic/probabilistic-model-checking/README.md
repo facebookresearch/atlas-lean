@@ -24,7 +24,6 @@ Model checking of discrete-time Markov chains and Markov decision processes: rea
 - [PCTL model checking of MDPs is polynomial](pctl-model-checking-of-mdps-is-polynomial.md)
 - [Satisfiability and synthesis for probabilistic logics](satisfiability-and-synthesis-for-probabilistic-logics/README.md)
 - [Probabilistic higher-order fixpoint logic](probabilistic-higher-order-fixpoint-logic/README.md)
-- [Discrete-time Markov chain](dtmc.md)
 - [Finite path from a state](finite-path.md)
 - [Infinite path from a state](infinite-path.md)
 - [Finite-path probability](probability.md)

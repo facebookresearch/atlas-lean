@@ -1,4 +1,4 @@
-# Minimum-weight outgoing edges by endpoints
+# Minimum-weight outgoing edges, characterized by their endpoints
 
 For a finite simple graph `G` and real edge
 weights `w`, an edge with adjacent endpoints `u` and `v` is a minimum-weight outgoing edge of `S`

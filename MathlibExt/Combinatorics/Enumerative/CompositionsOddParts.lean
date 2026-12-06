@@ -10,11 +10,11 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Combinatorics.Enumerative.Composition
 public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Combinatorics.Enumerative.Composition
 import Mathlib.Data.Finset.Powerset
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
@@ -60,6 +60,8 @@ self-contained. Both composition identities follow Bowman's bijective proof of L
 For the linear formula of Theorem 10, pp. 15–17, we group cuts by cardinality, apply the finite
 roots-of-unity filter, and pair conjugate frequencies. This requires `q < m` and either `n ≥ 2`
 or `n = 1` with `m` odd: for even `m`, the midpoint term vanishes only if `n ≥ 2`.
+For the circular formula of Theorem 10, p. 15, with `q < m` and `n ≥ 1`, apply the second
+identity of Lemma 9 in reverse at size `n + 1`. For `m = 1`, count all nonempty cut sets.
 See *Compositions with an Odd Number of Parts, and Other Congruences*, Journal of Integer
 Sequences 27 (2024), Article 24.3.6,
 https://cs.uwaterloo.ca/journals/JIS/VOL27/Bowman/bowman4.pdf.
@@ -247,12 +249,27 @@ private theorem circularCompositionCountMod_univ_eq_card (m q n : ℕ) :
       (circularCutSets m q n).card := by
   simp [circularCompositionCountMod, circularCutSets, setMultiplicity]
 
+/-- **Unrestricted circular compositions modulo one.** For every `n`, the number
+`c(ℕ, 1, 0; n)` of circular compositions of `n` with unrestricted parts, that is, of nonempty
+sets of removed edges of the cycle graph `C_n`, is `2 ^ n - 1`; both sides are `0` for `n = 0`. -/
+public theorem circularCompositionCountMod_univ_one (n : ℕ) :
+    circularCompositionCountMod (setMultiplicity Set.univ) 1 0 n = 2 ^ n - 1 := by
+  rw [circularCompositionCountMod_univ_eq_card]
+  simp only [circularCutSets, Nat.mod_one, and_true, Finset.nonempty_iff_ne_empty,
+    Finset.filter_ne']
+  rw [Finset.card_erase_of_mem (Finset.mem_powerset.mpr (Finset.empty_subset _)),
+    Finset.card_powerset, Finset.card_range]
+
 -- Mathlib encodes the internal boundaries, shifted down by one, as a subset of `Fin n`.
 private def compositionCuts (n : ℕ) : Composition (n + 1) ≃ Finset (Fin n) :=
   (compositionEquiv (n + 1)).trans (compositionAsSetEquiv (n + 1))
 
-private theorem compositionCuts_length (n : ℕ) (s : Finset (Fin n)) :
-    ((compositionCuts n).symm s).length = s.card + 1 := by
+/-- **Length from internal composition cuts.** Under Mathlib's cut-set equivalence, a set `s`
+of shifted internal cuts of a composition of `n + 1` gives a composition of length `s.card + 1`.
+-/
+public theorem compositionCuts_length (n : ℕ) (s : Finset (Fin n)) :
+    (((compositionEquiv (n + 1)).trans (compositionAsSetEquiv (n + 1))).symm s).length =
+      s.card + 1 := by
   let e : Fin n ↪ Fin (n + 2) := (Fin.succEmb n).trans Fin.castSuccEmb
   let c := (compositionAsSetEquiv (n + 1)).symm s
   change c.toComposition.length = _
@@ -294,8 +311,9 @@ private theorem card_circularCutSets_with_last (m q n : ℕ) :
     exact (Nat.ne_of_lt i.isLt) hi
   have hcard (c : Composition (n + 1)) : (toCuts c).card = c.length := by
     change (insert n ((e c).map Fin.valEmbedding)).card = _
-    rw [Finset.card_insert_of_notMem (notLast (e c)), Finset.card_map,
-      ← compositionCuts_length n (e c), e.symm_apply_apply]
+    have hlen : (e.symm (e c)).length = (e c).card + 1 := compositionCuts_length n (e c)
+    rw [e.symm_apply_apply] at hlen
+    rw [Finset.card_insert_of_notMem (notLast (e c)), Finset.card_map, hlen]
   symm
   refine Finset.card_bij (fun c _ => toCuts c) ?_ ?_ ?_
   · intro c hc
@@ -492,7 +510,8 @@ public theorem compositionCountMod_univ_succ_eq_sum_choose {m q : ℕ} (hq : q <
       refine card_bijective (compositionCuts r).symm (compositionCuts r).symm.bijective ?_
       intro s
       have hs : s.card ≤ r := by simpa using card_le_univ s
-      simp [cuts, sizes, hs, compositionCuts_length]
+      have hlen : ((compositionCuts r).symm s).length = s.card + 1 := compositionCuts_length r s
+      simp [cuts, sizes, hs, hlen]
     _ = ∑ j ∈ sizes, (cuts.filter (fun s => s.card = j)).card :=
       (sum_card_fiberwise_eq_card_filter cuts sizes card).symm
     _ = _ := by
@@ -682,6 +701,69 @@ public theorem compositionCountMod_univ_eq_cos_sum {m q n : ℕ} (hq : q < m)
   simp only [Nat.succ_sub_one, hzero, hterm] at hcount ⊢
   rw [div_mul_eq_mul_div, ← add_div, eq_div_iff hmR]
   exact (mul_comm _ _).trans hcount
+
+/-- Theorem 10 (circular compositions): for `0 ≤ q < m` and `n ≥ 1`,
+`c(ℕ, m, q; n) = -[q = 0] + 2ⁿ/m + (2/m)∑_{k=1}^{⌊(m-1)/2⌋} (2 cos(πk/m))ⁿ cos(πk(n-2q)/m)`.
+
+Source: Bowman, *Compositions with an Odd Number of Parts, and Other
+Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
+Theorem 10 (`jis-2024-24.3.6-thm-10`). -/
+public theorem circularCompositionCountMod_univ_eq_cos_sum {m q n : ℕ} (hq : q < m)
+    (hn : 0 < n) :
+    (circularCompositionCountMod (setMultiplicity Set.univ) m q n : ℝ)
+      = (if q = 0 then -1 else 0) + 2 ^ n / m + 2 / m * ∑ k ∈ Finset.Icc 1 ((m - 1) / 2),
+          (2 * Real.cos (Real.pi * k / m)) ^ n
+            * Real.cos (Real.pi * k * ((n : ℝ) - 2 * q) / m) := by
+  by_cases hm : 1 < m
+  · let r := (q + 1) % m
+    have hr : r < m := Nat.mod_lt _ (by omega)
+    have hshift : compositionCountMod (setMultiplicity Set.univ) m r (n + 1) =
+        circularCompositionCountMod (setMultiplicity Set.univ) m q n +
+          (if q = 0 then 1 else 0) := by
+      rw [compositionCountMod_univ_eq_circular_pred hm hr (by omega), Nat.add_sub_cancel]
+      by_cases hlt : q + 1 < m
+      · simp only [r, Nat.mod_eq_of_lt hlt, Nat.add_sub_cancel]
+        by_cases hq0 : q = 0 <;> simp [hq0]
+      · have hwrap : q + 1 = m := by omega
+        have hr0 : r = 0 := by simp [r, hwrap]
+        have hq0 : q ≠ 0 := by omega
+        have hpred : m - 1 = q := by omega
+        simp [hr0, hq0, hpred]
+    have hphase (k : ℕ) :
+        Real.cos (Real.pi * k * (((n + 1 : ℕ) : ℝ) + 1 - 2 * r) / m) =
+          Real.cos (Real.pi * k * ((n : ℝ) - 2 * q) / m) := by
+      by_cases hlt : q + 1 < m
+      · rw [show r = q + 1 from Nat.mod_eq_of_lt hlt]
+        congr 1
+        push_cast
+        ring
+      · have hwrap : q + 1 = m := by omega
+        have hr0 : r = 0 := by simp [r, hwrap]
+        have hwrapR : (q : ℝ) + 1 = m := by exact_mod_cast hwrap
+        have hmR : (m : ℝ) ≠ 0 := by positivity
+        rw [hr0]
+        calc
+          _ = Real.cos (Real.pi * k * ((n : ℝ) - 2 * q) / m + k * (2 * Real.pi)) := by
+            congr 1
+            push_cast
+            field_simp
+            rw [← hwrapR]
+            ring
+          _ = _ := Real.cos_add_nat_mul_two_pi _ k
+    have hcount := congrArg (fun a : ℕ => (a : ℝ)) hshift
+    rw [compositionCountMod_univ_eq_cos_sum hr (Or.inl (by omega))] at hcount
+    simp only [Nat.cast_add, Nat.cast_one] at hphase
+    simp only [Nat.add_sub_cancel, Nat.cast_add, apply_ite (Nat.cast : ℕ → ℝ),
+      Nat.cast_one, Nat.cast_zero, hphase] at hcount
+    by_cases hq0 : q = 0 <;> simp only [hq0, ite_true, ite_false] at hcount ⊢ <;>
+      linarith only [hcount]
+  · have hm1 : m = 1 := by omega
+    subst m
+    have hq0 : q = 0 := by omega
+    subst q
+    have hpow : 0 < (2 : ℕ) ^ n := by positivity
+    norm_num [circularCompositionCountMod_univ_one, Nat.cast_sub hpow]
+    ring
 
 end
 

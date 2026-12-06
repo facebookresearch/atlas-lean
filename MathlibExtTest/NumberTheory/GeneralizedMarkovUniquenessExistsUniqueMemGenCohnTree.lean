@@ -178,4 +178,20 @@ example (w : List Bool) (h : (wideGenCohnTree 1 0 w).2.1 = (wideGenCohnTree 1 0 
     w = [] :=
   wideGenCohnTree_snd_injective 1 0 h
 
+-- Exhaust the endpoint pairs up to the first nontrivial maximum. This uses the Markov
+-- equation, not the characteristic-number theorem or a Cohn-tree calculation.
+example : ∀ a c : Fin 6, IsGenMarkovTriple 0 5 a.val c.val ↔
+    (a.val = 1 ∧ c.val = 2) ∨ (a.val = 2 ∧ c.val = 1) := by
+  simp only [isGenMarkovTriple_iff]
+  decide
+
+-- At x = 2, the two orders use opposite signs, and neither order satisfies the other sign.
+example : ((5 : ℤ) ∣ 1 * 2 - 2) ∧ ¬ ((5 : ℤ) ∣ 1 * 2 + 2) ∧
+    ¬ ((5 : ℤ) ∣ 2 * 2 - 1) ∧ ((5 : ℤ) ∣ 2 * 2 + 1) := by decide
+
+example : (1 = (2 : ℕ) ∧ 2 = 1) ∨ (1 = 1 ∧ 2 = 2) :=
+  markov_eq_of_characteristic_number_eq (m := 5) (x := 2) (by decide)
+    (by norm_num [isGenMarkovTriple_iff]) (by norm_num [isGenMarkovTriple_iff])
+    (by decide) (by decide) (by decide) (Or.inl (by decide)) (Or.inr (by decide))
+
 end MathlibExtTest.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree

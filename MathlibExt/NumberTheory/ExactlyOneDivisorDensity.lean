@@ -382,9 +382,9 @@ namespace MathlibExt.NumberTheory.ExactlyOneDivisorDensityErdosProblem692Wanted
 For every natural number `m ≥ 3`, `δ₁(1, m + 1) ≤ δ₁(1, m)`. This proves Cambie's `n = 1` case of
 the first question in Erdős Problem 692.
 
-Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692 (status
-DISPROVED (LEAN)); resolution: S. Cambie, Resolution of Erdős' problems about unimodularity,
-arXiv:2501.10333 (2025), Theorem 1, https://arxiv.org/abs/2501.10333.
+Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692;
+resolution: S. Cambie, Resolution of Erdős' problems about unimodularity, arXiv:2501.10333 (2025),
+Theorem 1, https://arxiv.org/abs/2501.10333.
 -/
 public theorem exactlyOneDivisorDensityAntitoneAtOne_holds :
     exactlyOneDivisorDensityAntitoneAtOne := by

@@ -605,6 +605,20 @@ private lemma rkSuffix_replicate (a m n c : Nat) (suffix : List Nat) (hmn : m �
     simpa only [List.length_take_of_le hm] using hoffset
   refine ⟨n - offset, by omega, ?_⟩
   simp [List.drop_replicate]
+
+/-- For `m ≤ n` and `c ≤ n - m + 1`, if `f (List.replicate k a) = v` for every `k ≥ m`, then the
+sum of `f` over the first `c` suffixes of `List.replicate n a` is `c * v`. -/
+private lemma rkReplicate_sum_tails (a m n c v : Nat) (f : List Nat → Nat) (hmn : m ≤ n)
+    (hc : c ≤ n - m + 1) (hf : ∀ k, m ≤ k → f (List.replicate k a) = v) :
+    (((List.replicate n a).tails.take c).map f).sum = c * v := by
+  have he := List.sum_eq_length_nsmul (((List.replicate n a).tails.take c).map f) v (by
+    intro value hv
+    obtain ⟨suffix, hs, rfl⟩ := List.mem_map.mp hv
+    obtain ⟨k, hk, rfl⟩ := rkSuffix_replicate a m n c suffix hmn hc hs
+    exact hf k hk)
+  have hcn : c ≤ n + 1 := by omega
+  simpa [Nat.min_eq_left hcn] using he
+
 private lemma rkPrefix_replicate (a m n : Nat) (hlen : m ≤ n) :
     rkPrefix (List.replicate m a) (List.replicate n a) = ⟨true, m⟩ := by
   induction m generalizing n with
@@ -624,20 +638,12 @@ private lemma rkReplicate_verification (d q a m n : Nat) (hlen : m ≤ n) :
           Nat.ofDigits d (suffix.take m).reverse % q then
         min m (((List.replicate m a).zip suffix).findIdx
           (fun pair => !(pair.1 == pair.2)) + 1) else 0).sum = m * (n - m + 1) := by
-  have he := List.sum_eq_length_nsmul
-    (((List.replicate n a).tails.take (n - m + 1)).map fun suffix =>
-      if Nat.ofDigits d (List.replicate m a).reverse % q =
-          Nat.ofDigits d (suffix.take m).reverse % q then
-        min m (((List.replicate m a).zip suffix).findIdx
-          (fun pair => !(pair.1 == pair.2)) + 1) else 0) m (by
-      intro value hv
-      obtain ⟨suffix, hs, rfl⟩ := List.mem_map.mp hv
-      obtain ⟨k, hk, rfl⟩ := rkSuffix_replicate a m n (n - m + 1) suffix hlen (by omega) hs
-      simp only [List.take_replicate, Nat.min_eq_left hk, ↓reduceIte]
-      have hp := rkPrefix_time (List.replicate m a) (List.replicate k a) (by simpa using hk)
-      rw [rkPrefix_replicate a m k hk] at hp
-      simpa using hp.symm)
-  simpa [Nat.mul_comm] using he
+  rw [rkReplicate_sum_tails a m n (n - m + 1) m _ hlen le_rfl, Nat.mul_comm (n - m + 1) m]
+  intro k hk
+  simp only [List.take_replicate, Nat.min_eq_left hk, ↓reduceIte]
+  have hp := rkPrefix_time (List.replicate m a) (List.replicate k a) (by simpa using hk)
+  rw [rkPrefix_replicate a m k hk] at hp
+  simpa using hp.symm
 
 private lemma rkReplicate_borrows (d q a m n : Nat) (hpos : 0 < m) (hlen : m ≤ n) :
     (((List.replicate n a).tails.take (n - m)).map fun suffix =>
@@ -645,22 +651,12 @@ private lemma rkReplicate_borrows (d q a m n : Nat) (hpos : 0 < m) (hlen : m ≤
           suffix.head! * (d ^ (m - 1) % q) % q then 1 else 0).sum =
       (n - m) * if Nat.ofDigits d (List.replicate m a).reverse % q <
         a * (d ^ (m - 1) % q) % q then 1 else 0 := by
-  have he := List.sum_eq_length_nsmul
-    (((List.replicate n a).tails.take (n - m)).map fun suffix =>
-      if Nat.ofDigits d (suffix.take m).reverse % q <
-          suffix.head! * (d ^ (m - 1) % q) % q then 1 else 0)
-    (if Nat.ofDigits d (List.replicate m a).reverse % q <
-      a * (d ^ (m - 1) % q) % q then 1 else 0) (by
-        intro value hv
-        obtain ⟨suffix, hs, rfl⟩ := List.mem_map.mp hv
-        obtain ⟨k, hk, rfl⟩ := rkSuffix_replicate a m n (n - m) suffix hlen (by omega) hs
-        have hh : (List.replicate k a).head! = a := by
-          cases k with
-          | zero => omega
-          | succ k => simp [List.replicate_succ]
-        simp only [List.take_replicate, Nat.min_eq_left hk, hh])
-  have hc : n - m ≤ n + 1 := by omega
-  simpa [Nat.min_eq_left hc] using he
+  refine rkReplicate_sum_tails a m n (n - m) _ _ hlen (by omega) fun k hk => ?_
+  have hh : (List.replicate k a).head! = a := by
+    cases k with
+    | zero => omega
+    | succ k => simp [List.replicate_succ]
+  simp only [List.take_replicate, Nat.min_eq_left hk, hh]
 
 /-- **Exact cost of Rabin–Karp matching on repeated-symbol words.** Let $d$ be a base, $q > 0$ a
 modulus, $a$ a natural number and $m$, $n$ natural numbers with $0 < m \le n$. Put

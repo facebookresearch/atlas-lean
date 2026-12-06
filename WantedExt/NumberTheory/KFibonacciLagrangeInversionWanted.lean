@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.FibonacciBinomialSum
 public import MathlibExt.NumberTheory.KFibonacciAlternatingBinomial
 public import MathlibExt.NumberTheory.KFibonacciBinomialTruncation
 public import MathlibExt.NumberTheory.KFibonacciTruncatedRecurrence
+public import MathlibExt.NumberTheory.GoldenRatioBinomialSeries
 
 /-!
 # Lagrange inversion and the `k`-Fibonacci numbers
@@ -77,24 +78,6 @@ public theorem_wanted kFibonacci_root_pow_eq_binomial_series (k n : ℕ) (hk : 2
     ∃ S : ℝ, HasSum (fun ℓ : ℕ => 1 / ((ℓ : ℝ) + 1) *
         ((Ring.choose ((k * (ℓ + 1) + ℓ : ℕ) - (n : ℤ)) ℓ : ℤ) : ℝ) / 2 ^ ((k + 1) * ℓ)) S ∧
       α ^ n = 2 ^ n - n * (2 : ℝ) ^ ((n : ℤ) - k - 1) * S
-
-/-- **Binomial series for the powers of the golden ratio.** Let $\varphi = (1 + \sqrt{5})/2$ be
-the golden ratio, and for an integer $x$ and a natural number $j$ let
-$\binom{x}{j} = x(x-1)\cdots(x-j+1)/j!$. For every natural number $n \ge 1$ the series
-$S_n = \sum_{\ell \ge 0} \frac{1}{\ell + 1} \binom{3\ell + 2 - n}{\ell} 2^{-3\ell}$ converges
-absolutely and $\varphi^n = 2^n - n \, 2^{n-3} S_n$. Moreover, the series
-$\sum_{\ell \ge 0} \frac{1}{\ell + 1} \binom{3\ell + 1}{\ell} 2^{-(3\ell + 2)}$ converges
-absolutely to $2 - \varphi$.
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1, Corollary 5
-(`jis-2024-24.1.1-cor-5`). -/
-public theorem_wanted goldenRatio_pow_eq_binomial_series :
-    (∀ n : ℕ, 1 ≤ n → ∃ S : ℝ, HasSum (fun ℓ : ℕ => 1 / ((ℓ : ℝ) + 1) *
-        ((Ring.choose ((3 * ℓ + 2 : ℕ) - (n : ℤ)) ℓ : ℤ) : ℝ) / 2 ^ (3 * ℓ)) S ∧
-      Real.goldenRatio ^ n = 2 ^ n - n * (2 : ℝ) ^ ((n : ℤ) - 3) * S) ∧
-    HasSum (fun ℓ : ℕ => 1 / ((ℓ : ℝ) + 1) * ((3 * ℓ + 1).choose ℓ : ℝ) / 2 ^ (3 * ℓ + 2))
-      (2 - Real.goldenRatio)
 
 /-- **Binomial series summed at the $k$-Fibonacci root.** Let $k \ge 2$ be a natural number and
 $\rho > 0$ a real number with $\rho^k = 1 + \rho + \cdots + \rho^{k-1}$, and for an integer $x$

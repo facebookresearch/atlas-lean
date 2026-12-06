@@ -13,6 +13,7 @@ public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetDerived
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetLayerEnumTendsto
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetIsArithmeticalCompactSetDerivedSetIterate
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetUnionLayers
+public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetIsSelfSimilarCompactSetEnumeration
 
 namespace MetaMathlibExt
 
@@ -20,41 +21,6 @@ namespace MetaMathlibExt
 
 open Ordinal Filter Topology
 open scoped Pointwise
-
-/-- **Order type of a self-similar compact set.** Let $K$ be a self-similar compact set of module
-$\mu \ge 1$ and ratio $\rho$. Then there is a strictly decreasing map $\alpha \mapsto K[\alpha]$
-from the ordinals $\alpha \le \omega^\omega$ onto $K$ (so $K$ has order type $\omega^\omega + 1$
-under the reverse order) with $K[\omega^\omega] = 0$, $K[0] > 0$ and $K \subseteq [0, K[0]]$.
-
-The hypothesis $\mu \ge 1$ is the paper's convention that $\mu$ is a natural number; for
-$\mu = 0$ the set $\{0\}$ would satisfy the definition.
-
-Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
-(2024), Article A21, Proposition 1. -/
-public theorem_wanted isSelfSimilarCompactSet_enumeration {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hμ : 0 < μ) (hK : IsSelfSimilarCompactSet K μ ρ) :
-    ∃ f : Ordinal.{0} → ℝ, StrictAntiOn f (Set.Iic (ω ^ ω)) ∧ f '' Set.Iic (ω ^ ω) = K ∧
-      f (ω ^ ω) = 0 ∧ 0 < f 0 ∧ K ⊆ Set.Icc 0 (f 0)
-
-/-- **Enumerating the higher layers of a self-similar compact set.** Let $K$ be a self-similar
-compact set of module $\mu$ and ratio $\rho$, let $u \ge 1$, and let
-$T_u = K^{(u)} \setminus K^{(u+1)}$, where $K^{(u)}$ is the $u$-th derived set of $K$. Let
-$\alpha \mapsto K[\alpha]$ be a strictly decreasing map from the ordinals $\alpha \le \omega^\omega$
-onto $K$, and $\alpha \mapsto T_u[\alpha]$ a strictly decreasing map from the ordinals
-$\alpha < \omega^\omega$ onto $T_u$. Then $T_u[\alpha] = K[\omega^u (\alpha + 1)]$ (ordinal
-arithmetic) for every ordinal $\alpha < \omega^\omega$.
-
-The paper writes $0 \le \alpha \le \omega^\omega$; the layer has order type $\omega^\omega$, so the
-range here is $\alpha < \omega^\omega$.
-
-Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
-(2024), Article A21, Proposition 3. -/
-public theorem_wanted isSelfSimilarCompactSet_layer_enum {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) {u : ℕ} (hu : 1 ≤ u) {f t : Ordinal.{0} → ℝ}
-    (hf : StrictAntiOn f (Set.Iic (ω ^ ω))) (hfK : f '' Set.Iic (ω ^ ω) = K)
-    (ht : StrictAntiOn t (Set.Iio (ω ^ ω))) (htK : t '' Set.Iio (ω ^ ω) = selfSimilarLayer K u)
-    {α : Ordinal.{0}} (hα : α < ω ^ ω) :
-    t α = f (ω ^ (u : Ordinal) * (α + 1))
 
 /-- **The closure of $T_0$ is an arithmetical compact set (Theorem 2).** Let $T_0$ be the set of
 reals $n / 3^k$, where $n$ and $k$ are natural numbers, $n$ is stable and
