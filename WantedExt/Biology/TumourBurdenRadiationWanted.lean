@@ -54,18 +54,21 @@ growth at `p₁` minus radiation kill with exponentially decaying dose rate. -/
 noncomputable def rate (p1 s1 lam : ℝ) (t : ℝ) : ℝ :=
   p1 - s1 * Real.exp (-lam * t)
 
-/-- Log-burden `p₁ t - s₁/lam (1 - e^{-lam t})`: the exponent of the explicit
-solution, so `log x(t) = log x₀ + logBurden` on `[0, ∞)`. -/
+/-- Log-burden `p₁ t - s₁/lam (1 - e^{-lam t})`, with `s₁/0 = 0`: the exponent of the
+explicit burden. -/
 noncomputable def logBurden (p1 s1 lam : ℝ) (t : ℝ) : ℝ :=
   p1 * t - s1 / lam * (1 - Real.exp (-lam * t))
 
-/-- Explicit tumour burden `x₀ exp(logBurden)`: the unique solution of the
-radiation-kill equation on `[0, ∞)` with `x(0) = x₀`. -/
+/-- Explicit tumour burden `x₀ exp(p₁ t - s₁/lam (1 - e^{-lam t}))`, that is,
+`x₀ exp(logBurden)`. For `p₁ > 0`, `lam > 0`, `s₁ ≥ 0` and `x₀ > 0`,
+`tumour_burden_exponential_kill` states (not proved here) that it is the unique solution of
+the radiation-kill equation on `[0, ∞)` with `x(0) = x₀`. -/
 noncomputable def burden (p1 s1 lam x0 : ℝ) (t : ℝ) : ℝ :=
   x0 * Real.exp (logBurden p1 s1 lam t)
 
-/-- Nadir time `log(s₁/p₁)/lam`: the unique zero of the net growth rate when
-`p₁ < s₁`, where the tumour attains its minimum. -/
+/-- Nadir time `log(s₁/p₁)/lam`, with `x/0 = 0` and `log` extended by `log 0 = 0` and
+`log x = log |x|`. For `p₁ > 0`, `lam > 0` and `p₁ < s₁`, `tumour_burden_exponential_kill`
+states (not proved here) that the tumour attains its minimum there. -/
 noncomputable def tStar (p1 s1 lam : ℝ) : ℝ :=
   Real.log (s1 / p1) / lam
 
