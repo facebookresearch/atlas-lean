@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.KFibonacciAlternatingBinomial
 public import MathlibExt.NumberTheory.KFibonacciBinomialTruncation
 public import MathlibExt.NumberTheory.KFibonacciTruncatedRecurrence
 public import MathlibExt.NumberTheory.GoldenRatioBinomialSeries
+public import MathlibExt.NumberTheory.KFibonacciLagrangeInversionHasSumChooseDivTwoPowKFibonacciRoot
 
 /-!
 # Lagrange inversion and the `k`-Fibonacci numbers
@@ -78,24 +79,6 @@ public theorem_wanted kFibonacci_root_pow_eq_binomial_series (k n : ℕ) (hk : 2
     ∃ S : ℝ, HasSum (fun ℓ : ℕ => 1 / ((ℓ : ℝ) + 1) *
         ((Ring.choose ((k * (ℓ + 1) + ℓ : ℕ) - (n : ℤ)) ℓ : ℤ) : ℝ) / 2 ^ ((k + 1) * ℓ)) S ∧
       α ^ n = 2 ^ n - n * (2 : ℝ) ^ ((n : ℤ) - k - 1) * S
-
-/-- **Binomial series summed at the $k$-Fibonacci root.** Let $k \ge 2$ be a natural number and
-$\rho > 0$ a real number with $\rho^k = 1 + \rho + \cdots + \rho^{k-1}$, and for an integer $x$
-and a natural number $j$ let $\binom{x}{j} = x(x-1)\cdots(x-j+1)/j!$. Then for every integer
-$a$ the series below converges absolutely and
-$$
-\sum_{\ell \ge 0} \binom{(k+1)\ell + a}{\ell} 2^{-(k+1)\ell} =
-\frac{2^{a+1} \rho^{-a}}{(k+1)\rho - 2k}.
-$$
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1, Theorem 6
-(`jis-2024-24.1.1-thm-6`). -/
-public theorem_wanted hasSum_choose_div_two_pow_kFibonacci_root (k : ℕ) (hk : 2 ≤ k) (a : ℤ)
-    (α : ℝ) (hα : 0 < α) (hroot : α ^ k = ∑ i ∈ Finset.range k, α ^ i) :
-    HasSum (fun ℓ : ℕ => ((Ring.choose (((k + 1) * ℓ : ℕ) + a) ℓ : ℤ) : ℝ) /
-        2 ^ ((k + 1) * ℓ))
-      ((2 : ℝ) ^ (a + 1) * α ^ (-a) / ((k + 1) * α - 2 * k))
 
 /-- **Difference binomial series at the $k$-Fibonacci root.** Let $k \ge 2$ be a natural number
 and $\rho > 0$ a real number with $\rho^k = 1 + \rho + \cdots + \rho^{k-1}$, and for an integer
