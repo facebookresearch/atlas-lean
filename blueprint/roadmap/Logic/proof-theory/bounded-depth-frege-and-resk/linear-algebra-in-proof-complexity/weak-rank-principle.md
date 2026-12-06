@@ -19,14 +19,6 @@ The two CNF encodings take $\mathbb F=\mathbb F_2$ and $A\in\{0,1\}^{m\times m}$
 
 Read the matrix product as the map $g(X,Y)=XY$ from $\mathbb F_2^{2mn}$ to $\mathbb F_2^{m^2}$. The equations of $\mathrm{Rank}^m_n(A)$ assert that $A$ has a preimage under $g$, so their unsatisfiability asserts that $A$ is outside the range of $g$; lower bounds for every $A$ therefore make WRank a *proof complexity generator*, which stretches its input when $m>2n$. WRank subsumes the weak pigeonhole principle and systems of linear equations, which is why it admits lower bounds where those fail. For the strong rank principle ($m=n+1$, and up to $m\le n^2$) size lower bounds for polynomial calculus resolution follow from the pigeonhole principle, but for arbitrary $m$ only degree lower bounds were known; for resolution, weak pigeonhole lower bounds with any number of pigeons are known ([Raz-Razborov](../../resolution-separations-and-supercritical-tradeoffs/weak-php-resolution.md)). The best known upper bound for WRank is a polynomial-size NC$^2$-Frege proof: in strong enough systems WRank follows from the case $A=I$, which follows from the inversion principle, which has [polynomial-size NC$^2$-Frege proofs](nc2-frege-determinant-and-inversion.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Michal Garlík, Svyatoslav Gryaznov, Hanlin Ren and Iddo Tzameret, "The Weak Rank Principle: Lower Bounds and Applications", *58th Annual ACM Symposium on Theory of Computing (STOC 2026)*, 2026, https://doi.org/10.1145/3798129.3800735; numbering as in arXiv:2608.08760v1 (Section 1, the weak rank principle; Section 2.1, expressed and ground fields; Section 4.8, the rank principle over a field; Section 5, the rank generator and its stretch; Definition 5.8, $\mathrm{PMRank}^m_n(A)$; Definition 5.19, $\mathrm{BTRank}^m_n(A)$).
