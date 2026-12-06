@@ -54,13 +54,14 @@ lemma map_coeff_smul (E : Equiv σ L₁ L₂) (a : A₁) (x : L₁) : E (a • x
 lemma map_anchor (E : Equiv σ L₁ L₂) (x : L₁) (a : A₁) : σ ⁅x, a⁆ = ⁅E x, σ a⁆ :=
   E.map_anchor' x a
 
-/-- The forward native Lie–Rinehart morphism. -/
+/-- The Mathlib `LieRinehartAlgebra.Hom` over `σ.toAlgHom` whose carrier map is the
+forward Lie algebra equivalence of `E`. -/
 def toHom (E : Equiv σ L₁ L₂) : Hom σ.toAlgHom L₁ L₂ where
   toLieHom := E.toLieEquiv.toLieHom
   map_smul_apply' := E.map_coeff_smul
   apply_lie' a x := E.map_anchor x a
 
-/-- The native Lie–Rinehart morphism acts by the underlying forward equivalence on Lie inputs. -/
+/-- The bundled Lie–Rinehart morphism `E.toHom` sends `x` to the forward value `E x`. -/
 @[simp] lemma toHom_apply (E : Equiv σ L₁ L₂) (x : L₁) : E.toHom x = E x := by rfl
 
 /-- The inverse Lie–Rinehart equivalence over the inverse coefficient equivalence. -/
