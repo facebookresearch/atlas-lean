@@ -2,6 +2,22 @@
 
 The decision problem VERTEX K-CUT belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [VERTEX K-CUT belongs to NP](vertex-kcut-mem-np.md), and [SAT reduces to VERTEX K-CUT](sat-dec-poly-many-one-red-vertex-kcut.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [VERTEX K-CUT as a decision problem](vertex-kcut-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [VERTEX K-CUT belongs to NP](vertex-kcut-mem-np.md)
+- [SAT reduces to VERTEX K-CUT](sat-dec-poly-many-one-red-vertex-kcut.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MINIMUM VERTEX K-CUT, citing N. Garg, V. V. Vazirani and M. Yannakakis, "Multiway cuts in directed and node weighted graphs", Proc. 21st ICALP, Lecture Notes in Computer Science 820 (1994), 487-498, doi:10.1007/3-540-58201-0_92; journal version: "Multiway cuts in node weighted graphs", Journal of Algorithms 50 (2004), 49-61, doi:10.1016/S0196-6774(03)00111-1.

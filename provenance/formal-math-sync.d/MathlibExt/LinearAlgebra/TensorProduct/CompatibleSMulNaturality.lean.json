@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/LinearAlgebra/TensorProduct/CompatibleSMulNaturality.lean", "published_sha256": "b28b9c25fc4d9f8852fe1debfcb351878302ce33aa19dfc85a83a6d74630d7fc", "rationale": "Generalize the scalar-specific tensor naturality square to the native compatible-action equivalence over arbitrary commutative semirings and an algebra, with independent factor/carrier universes and the existing native scalar-tower and balancing premises. Replace the residue-specific tensor constructors by equivOfCompatibleSMul and prove the square on pure tensors and sums; integer/residue and lifted-residue naturality follow from this same map.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0e567d4a778d87885ea545d7bdbd29213493d32d52979f7ac6baa1e27f2d52d3"}
+  ]
+}

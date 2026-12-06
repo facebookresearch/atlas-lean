@@ -53,11 +53,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from 3-COLOR (`Cslib.Complexity.Karp.col3Dec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), edge list, and the colors
@@ -95,12 +93,17 @@ noncomputable def anotherThreeColoringDec :
   | some i => decide (WellFormed i ∧ AnotherThreeColoringFeasible i)
   | none => false
 
-/-- **ANOTHER 3-COLORING is NP-complete.** Source: Dailey (1980), as recorded by Shalu and
-Antony (2024). -/
-public theorem_wanted anotherThreeColoring_npComplete :
-    anotherThreeColoringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L anotherThreeColoringDec
+/-- **ANOTHER 3-COLORING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted anotherThreeColoring_mem_NP :
+    anotherThreeColoringDec ∈ Cslib.Complexity.NP
+
+/-- **3-COLOR reduces to ANOTHER 3-COLORING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Dailey (1980), as recorded by Shalu and Antony (2024). -/
+public theorem_wanted col3Dec_polyManyOneRed_anotherThreeColoring :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.col3Dec anotherThreeColoringDec
 
 end MetaMathlibExt.Complexity.NPComplete.AnotherThreeColoring

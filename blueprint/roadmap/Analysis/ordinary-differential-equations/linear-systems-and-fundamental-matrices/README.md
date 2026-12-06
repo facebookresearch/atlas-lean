@@ -8,6 +8,7 @@
 - [Variation of constants for time-varying linear systems](variation-of-parameters-time-varying.md)
 - [The state-transition matrix of a time-varying system is not the exponential of the integral](state-transition-matrix-of-a-time-varying-system-is-not-the-exponential-of-the-integral.md)
 - [Carathéodory solutions of linear systems with locally integrable inputs](caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md)
+- [Index-one linear differential-algebraic systems](index-one-linear-differential-algebraic-systems/README.md)
 
 ## Scalar linear relaxation
 
@@ -53,6 +54,8 @@
 
 ## Constant-input scalar relaxation
 
+- [Integral of a decaying exponential kernel](integral-exp-neg-mul-sub.md)
+- [Decaying exponential tends to zero](tendsto-exp-neg-mul.md)
 - [Solution of the constant-input relaxation equation](amount.md)
 - [Equilibrium of the constant-input relaxation equation](steady-amount.md)
 - [Half-life of exponential decay](half-life.md)
@@ -69,3 +72,20 @@
 - [Relaxation from above stays above the steady state](steady-amount-le-amount.md)
 - [Duhamel's formula](duhamel-s-formula/README.md)
 - [Power bound near zero for solutions of a Whittaker-type equation](exists-rpow-bound-near-zero-of-whittaker.md)
+
+## Exponential formulas for time-varying transition matrices
+
+- [Upper Shear Generator](upper-shear-generator.md)
+- [Lower Shear Generator](lower-shear-generator.md)
+- [Triangular Generator](triangular-generator.md)
+- [Triangular Fundamental](triangular-fundamental.md)
+
+## Carathéodory solutions of linear systems
+
+- [Is Solution](is-solution-2.md)
+- [Variation Of Constants](variation-of-constants.md)
+- [Matrix Operator](matrix-operator.md)
+
+## Variation of constants for time-varying linear systems
+
+- [Transition formula with forcing](variation-of-constants-2.md)

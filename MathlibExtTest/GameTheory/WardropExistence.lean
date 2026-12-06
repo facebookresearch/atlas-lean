@@ -23,6 +23,69 @@ example (t : ℝ) (ht : 0 ≤ t) : ∃ f, pigou.IsFeasible (fun _ => t) f ∧ pi
       · exact continuousOn_id)
     (fun _ => ht) (fun _ => ⟨0, rfl⟩)
 
+private theorem pigou_continuous (e : Fin 2) : ContinuousOn (pigou.latency e) (Set.Ici 0) := by
+  fin_cases e
+  · exact continuousOn_const
+  · exact continuousOn_id
+
+private theorem pigou_monotone (e : Fin 2) : MonotoneOn (pigou.latency e) (Set.Ici 0) := by
+  fin_cases e <;> intro a _ b _ hab
+  · exact le_rfl
+  · exact hab
+
+/-- A constant latency of three contributes six units of potential at edge load two. -/
+example :
+    let N : RoutingInstance Unit Unit Unit := ⟨fun _ => (), fun _ => {()}, fun _ _ => 3⟩
+    N.beckmannPotential (fun _ => 2) = 6 := by
+  norm_num [RoutingInstance.beckmannPotential, RoutingInstance.edgeFlow]
+
+/-- The boundary equilibrium minimizes the potential, even against feasible redistributions. -/
+example : IsMinOn pigou.beckmannPotential {f | pigou.IsFeasible (fun _ => 1) f} pigouWardrop :=
+  (pigou.isWardrop_iff_isMinOn_beckmannPotential pigou_continuous pigou_monotone
+    pigou_isFeasible_wardrop).mp pigou_isWardrop
+
+/-- The social-cost optimum is not a Beckmann minimizer: its constant edge is used despite
+having greater latency than the variable edge. -/
+example : ¬ IsMinOn pigou.beckmannPotential {f | pigou.IsFeasible (fun _ => 1) f} pigouOptimal := by
+  intro hmin
+  have he := (pigou.isWardrop_iff_isMinOn_beckmannPotential pigou_continuous pigou_monotone
+    pigou_isFeasible_optimal).mpr hmin
+  have h := he 0 1 rfl (by norm_num [pigouOptimal])
+  simp only [RoutingInstance.pathLatency, pigou_edgeFlow] at h
+  norm_num [pigou, pigouOptimal] at h
+
+private def sharedLink : RoutingInstance Unit Unit Bool where
+  commodity _ := ()
+  edges _ := {()}
+  latency _ x := x
+
+private def onePath (p : Bool) (q : Bool) : ℝ := if p = q then 1 else 0
+
+private theorem onePath_feasible (p : Bool) : sharedLink.IsFeasible (fun _ => 1) (onePath p) := by
+  constructor
+  · intro q
+    simp [onePath, apply_ite]
+  · intro i
+    cases i
+    cases p <;> simp [sharedLink, onePath]
+
+private theorem onePath_isWardrop (p : Bool) : sharedLink.IsWardrop (onePath p) := by
+  intro a b _ _
+  simp [sharedLink, RoutingInstance.pathLatency]
+
+/-- Strictly increasing latencies force equal edge loads, not equal flow on labelled paths. -/
+example : sharedLink.edgeFlow (onePath false) = sharedLink.edgeFlow (onePath true) ∧
+    onePath false ≠ onePath true := by
+  have hlat : ∀ e, StrictMonoOn (sharedLink.latency e) (Set.Ici 0) := by
+    intro e a _ b _ hab
+    exact hab
+  refine ⟨sharedLink.edgeFlow_eq_of_isWardrop_of_strictMonoOn hlat
+    (onePath_feasible false) (onePath_feasible true) (onePath_isWardrop false)
+    (onePath_isWardrop true), ?_⟩
+  intro h
+  have hz := congrFun h false
+  norm_num [onePath] at hz
+
 /-- Without a path, a commodity with positive demand has no feasible flow, so the path
 hypothesis of `exists_isWardrop` cannot be dropped outright; it weakens to zero demand on
 pathless commodities (`exists_isWardrop_iff`). -/
