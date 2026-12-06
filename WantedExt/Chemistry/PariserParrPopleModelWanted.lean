@@ -28,8 +28,11 @@ The relation uses a real orthogonal coefficient matrix `C`, the diagonal energy 
 `Matrix.diagonal ε`, and a set `occupied` of `m` doubly occupied columns. We explicitly adopt
 the standard restricted closed-shell density and aufbau convention, which the first source
 does not spell out: occupied energies are at most all unoccupied energies, allowing ties.
-Empirical parameter formulas are left unspecified. This defines the equations without asserting
-existence, uniqueness, or convergence of their solutions.
+Empirical parameter formulas are left unspecified. Jorner et al. take `γ` to be one- and
+two-centre electron-repulsion integrals and `β` two-centre resonance integrals; the equations
+here allow arbitrary real site potentials and core charges, any symmetric real `γ`, and any real
+`β` symmetric off the diagonal, including values with no such physical interpretation. This
+defines the equations without asserting existence, uniqueness, or convergence of their solutions.
 
 Sources: K. Jorner, R. Pollice, C. Lavigne and A. Aspuru-Guzik,
 *Ultrafast Computational Screening of Molecules with Inverted Singlet–Triplet Energy Gaps
