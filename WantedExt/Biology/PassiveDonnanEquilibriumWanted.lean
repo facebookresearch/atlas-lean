@@ -120,7 +120,8 @@ noncomputable def volumeRate (p : Parameters) (s : State) (j : Fin 2) : ℝ :=
         p.ν 1 * (osmolarity p s 1 - osmolarity p s 0))
 
 /-- An equilibrium: a physical state `s` at which the volume rate and every ion-amount rate
-vanish, `volumeRate p s j = 0` and `amountRate p s j i = 0` for every compartment `j` and ion `i`. -/
+vanish, `volumeRate p s j = 0` and `amountRate p s j i = 0` for every compartment `j` and
+ion `i`. -/
 def IsEquilibrium (p : Parameters) (s : State) : Prop :=
   Physical p s ∧ (∀ j, volumeRate p s j = 0) ∧ ∀ j i, amountRate p s j i = 0
 
