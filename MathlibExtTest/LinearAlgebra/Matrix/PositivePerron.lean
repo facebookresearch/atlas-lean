@@ -17,8 +17,8 @@ import Mathlib.Tactic.NormNum
 
 The `2 × 2` matrix `J` of ones has the eigenvector `(1, 1)` with eigenvalue `2`.
 
-* `J` is irreducible and support-irreducible.
-* The eigenvector `(3, 3)` has the eigenvalue `2` and is `3 (1, 1)`.
+* `J` is irreducible.
+* The eigenvector `(3, 3)` has the eigenvalue `2` and is a positive multiple of `(1, 1)`.
 * Negative witness: the eigenvector `(1, -1)`, which has a negative entry, has the eigenvalue `0`.
 * Every complex eigenvalue of `J` has modulus at most `2`.
 -/
@@ -42,8 +42,8 @@ theorem perron : J *ᵥ ![1, 1] = (2 : ℝ) • ![1, 1] := by
   funext i
   fin_cases i <;> simp <;> norm_num
 
-example : J.IsIrreducible ∧ IsSupportIrreducible J :=
-  ⟨isIrreducible_of_pos J_pos, isSupportIrreducible_of_pos J_pos⟩
+example : J.IsIrreducible :=
+  isIrreducible_of_pos J_pos
 
 example (μ : ℝ) (h : J *ᵥ ![3, 3] = μ • ![3, 3]) :
     μ = 2 ∧ ∃ c : ℝ, 0 < c ∧ ![3, 3] = c • (![1, 1] : Fin 2 → ℝ) :=

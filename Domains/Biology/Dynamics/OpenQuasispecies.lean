@@ -17,7 +17,7 @@ import Mathlib.Tactic.FieldSimp
 
 An open quasispecies system follows the numbers `u = (u_i)` of `n` types replicating at rates
 `m_i`, dying at rates `d_i > 0` and mutating by a column-stochastic matrix `Q`, under the resource
-saturation `e^{-γ S(u)}` of the total size `S(u) = ∑_i u_i`:
+saturation `e^{-γ S(u)}`, `γ > 0`, of the total size `S(u) = ∑_i u_i`:
 
 `u' = e^{-γ S(u)} Q M u - D u`, where `M = diag(m)` and `D = diag(d)`.
 
@@ -25,12 +25,13 @@ Its steady states, the zeros `ū ≥ 0` of the right-hand side, are the solution
 `D⁻¹ Q M ū = e^{γ S(ū)} ū`, and a nontrivial one has `e^{γ S(ū)} = ∑_i m_i ū_i / ∑_i d_i ū_i`, its
 mean fitness. When `D⁻¹ Q M` has positive entries and a positive eigenvector `w` with eigenvalue
 `r`, its Perron root, a nontrivial steady state exists exactly when `r > 1`; it is then a positive
-multiple of `w` with total size `γ⁻¹ ln r` and mean fitness `r`. A bound `∑_i m_i ≤ K` on the
-replication rates bounds the total size of every steady state by `γ⁻¹ ln (K / min_i d_i)`.
+multiple of `w` with total size `γ⁻¹ ln r` and mean fitness `r`. If moreover `r > 1` and
+`∑_i m_i ≤ K`, every steady state has total size at most `γ⁻¹ ln (K / min_i d_i)`.
 
 ## Main definitions
 
-* `Domains.Biology.Dynamics.OpenQuasispecies.field`: the right-hand side of the system.
+* `Domains.Biology.Dynamics.OpenQuasispecies.openQuasispeciesField`: the right-hand side of the
+  system.
 
 ## Main results
 
@@ -43,8 +44,9 @@ The types form a nonempty finite type `ι`, and `D⁻¹` is the diagonal matrix 
 hypothesis that `r` is the Perron eigenvalue of `D⁻¹ Q M` is that `r` has an eigenvector with
 positive entries; item 3 of the theorem records that `r` is then the Perron root, positive and of
 largest modulus among the complex eigenvalues, from `Matrix.IsIrreducible.perron_frobenius`
-(`MetaMathlibExt.Matrix.pos_and_norm_le_of_mem_spectrum_of_pos`). The theorem does not use the
-nonnegativity of the mutation probabilities or `q_ii > 0`, and uses `m_i ≥ 0` only in item 7.
+(`MetaMathlibExt.Matrix.pos_and_norm_le_of_mem_spectrum_of_pos`). The theorem uses neither the
+nonnegativity of the mutation probabilities, nor `q_ii > 0`, nor `m_i ≥ 0`: in its second part, the
+positive entries of `D⁻¹ Q M` and the column sums of `Q` force `m_i > 0`.
 
 ## References
 
@@ -63,16 +65,17 @@ namespace Domains.Biology.Dynamics.OpenQuasispecies
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Vector field of the open quasispecies system.** For a mutation matrix `Q`, replication rates
-`m`, death rates `d` and a saturation constant `γ`, the map
+/-- **Vector field of the open quasispecies system.** For a real square matrix `Q`, real vectors `m`
+and `d` and a real number `γ`, the map
 
 `F(u) = e^{-γ S(u)} Q M u - D u`,
 
-where `M = diag(m)`, `D = diag(d)` and `S(u) = ∑_i u_i` is the total size.
+where `M = diag(m)`, `D = diag(d)` and `S(u) = ∑_i u_i`.
 
 Source: I. Samokhin, T. Yakushkina and A. S. Bratus, *Chinese Journal of Physics* 77 (2022)
 1770–1781, in the numbering of arXiv:2011.11742v1, the version read: Section 1.1, Eq. (1), p. 3. -/
-noncomputable def field (Q : Matrix ι ι ℝ) (m d : ι → ℝ) (γ : ℝ) (u : ι → ℝ) : ι → ℝ :=
+noncomputable def openQuasispeciesField (Q : Matrix ι ι ℝ) (m d : ι → ℝ) (γ : ℝ) (u : ι → ℝ) :
+    ι → ℝ :=
   Real.exp (-(γ * ∑ i, u i)) • ((Q * diagonal m) *ᵥ u) - diagonal d *ᵥ u
 
 -- The entries of `D⁻¹ Q M u`.
@@ -82,11 +85,12 @@ private theorem mulVec_apply (Q : Matrix ι ι ℝ) (m d u : ι → ℝ) (i : ι
 
 -- A zero of the field solves the nonlinear eigenproblem, and conversely.
 private theorem field_eq_zero_iff {Q : Matrix ι ι ℝ} {m d : ι → ℝ} {γ : ℝ} (hd : ∀ i, 0 < d i)
-    (u : ι → ℝ) : field Q m d γ u = 0 ↔
+    (u : ι → ℝ) : openQuasispeciesField Q m d γ u = 0 ↔
       (diagonal d⁻¹ * (Q * diagonal m)) *ᵥ u = Real.exp (γ * ∑ i, u i) • u := by
   rw [funext_iff, funext_iff]
   refine forall_congr' fun i => ?_
-  simp only [field, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mulVec_apply,
+  simp only [openQuasispeciesField, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+    mulVec_apply,
     mulVec_diagonal, Real.exp_neg]
   have hdi := (hd i).ne'
   have he := (Real.exp_pos (γ * ∑ i, u i)).ne'
@@ -108,10 +112,11 @@ private theorem sum_mulVec {Q : Matrix ι ι ℝ} (hQ : ∀ j, ∑ i, Q i j = 1)
 
 -- At a zero of the field, `e^{-γ S} ∑ m_i u_i = ∑ d_i u_i`.
 private theorem exp_neg_mul_sum {Q : Matrix ι ι ℝ} {m d : ι → ℝ} {γ : ℝ}
-    (hQ : ∀ j, ∑ i, Q i j = 1) {u : ι → ℝ} (hu : field Q m d γ u = 0) :
+    (hQ : ∀ j, ∑ i, Q i j = 1) {u : ι → ℝ} (hu : openQuasispeciesField Q m d γ u = 0) :
     Real.exp (-(γ * ∑ i, u i)) * ∑ i, m i * u i = ∑ i, d i * u i := by
   have h := congrArg (fun v => ∑ i, v i) hu
-  simp only [field, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mulVec_diagonal,
+  simp only [openQuasispeciesField, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+    mulVec_diagonal,
     Finset.sum_sub_distrib, ← Finset.mul_sum, sum_mulVec hQ, Finset.sum_const_zero] at h
   linarith
 
@@ -122,6 +127,17 @@ private theorem sum_mul_pos {d u : ι → ℝ} (hd : ∀ i, 0 < d i) (hu : ∀ i
   obtain ⟨k, hk⟩ := Function.ne_iff.1 hu0
   exact Finset.sum_pos' (fun i _ => mul_nonneg (hd i).le (hu i))
     ⟨k, Finset.mem_univ k, mul_pos (hd k) (lt_of_le_of_ne (hu k) (Ne.symm hk))⟩
+
+-- Positive entries of `D⁻¹ Q M` and column sums `1` force positive replication rates.
+private theorem pos_of_pos [Nonempty ι] {Q : Matrix ι ι ℝ} (hQ : ∀ j, ∑ i, Q i j = 1)
+    {m d : ι → ℝ} (hd : ∀ i, 0 < d i) (hpos : ∀ i j, 0 < (diagonal d⁻¹ * (Q * diagonal m)) i j)
+    (j : ι) : 0 < m j := by
+  have h : ∀ i, 0 < Q i j * m j := fun i => by
+    have hij := hpos i j
+    rw [diagonal_mul, mul_diagonal, Pi.inv_apply] at hij
+    exact pos_of_mul_pos_right hij (inv_pos.2 (hd i)).le
+  rw [← one_mul (m j), ← hQ j, Finset.sum_mul]
+  exact Finset.sum_pos (fun i _ => h i) Finset.univ_nonempty
 
 omit [DecidableEq ι] in
 -- With `m ≥ 0` and `∑ m_i ≤ K`, `∑ m_i u_i / ∑ d_i u_i ≤ K / min_i d_i`.
@@ -163,8 +179,8 @@ then:
 5. there is a nonzero `u ≥ 0` with `F(u) = 0` if and only if `r > 1`;
 6. every nonzero `u ≥ 0` with `F(u) = 0` is `c w` for some `c > 0`, with `S(u) = γ⁻¹ ln r` and
    `∑_i m_i u_i / ∑_i d_i u_i = r`;
-7. if `m_i ≥ 0` for every `i`, `∑_i m_i ≤ K` and `r > 1`, every `u ≥ 0` with `F(u) = 0` has
-   `S(u) ≤ γ⁻¹ ln (K / ď)`, where `ď = min_i d_i`.
+7. if `∑_i m_i ≤ K` and `r > 1`, every `u ≥ 0` with `F(u) = 0` has `S(u) ≤ γ⁻¹ ln (K / ď)`,
+   where `ď = min_i d_i`.
 
 The source's version: Samokhin, Yakushkina and Bratus take `q_ij ≥ 0` and `q_ii > 0`, and
 `m_i ≥ 0` throughout. Their Theorem 2.1 states item 4 with "a unique non-trivial solution …
@@ -173,29 +189,30 @@ Theorem 2.2 states item 7 for every landscape with `∑_i m_i ≤ K` along an ev
 
 Source: I. Samokhin, T. Yakushkina and A. S. Bratus, *Chinese Journal of Physics* 77 (2022)
 1770–1781, in the numbering of arXiv:2011.11742v1, the version read: Section 1.1, Eq. (4), p. 4,
-for item 1; Section 2,
-Eqs. (7)–(9), pp. 6–7, for item 2; Theorem 2.1 and its proof in Appendix A, pp. 8 and 19, for
-item 4; Theorem 2.2 with Eq. (15), pp. 8–9, for item 7. Derived here: items 3, 5 and 6. -/
+for item 1; Section 2, Eqs. (7)–(9), pp. 6–7, for item 2; Theorem 2.1 and its proof in
+Appendix A, pp. 8 and 19, for item 4; Theorem 2.2 with Eq. (15), pp. 8–9, for item 7. Derived
+here: items 3, 5 and 6. -/
 theorem steady_state_perron [Nonempty ι] {Q : Matrix ι ι ℝ} {m d : ι → ℝ} {γ : ℝ}
     (hQ : ∀ j, ∑ i, Q i j = 1) (hd : ∀ i, 0 < d i) (hγ : 0 < γ) :
-    (∀ u, field Q m d γ u = 0 ↔
+    (∀ u, openQuasispeciesField Q m d γ u = 0 ↔
       (diagonal d⁻¹ * (Q * diagonal m)) *ᵥ u = Real.exp (γ * ∑ i, u i) • u) ∧
-    (∀ u, (∀ i, 0 ≤ u i) → u ≠ 0 → field Q m d γ u = 0 →
+    (∀ u, (∀ i, 0 ≤ u i) → u ≠ 0 → openQuasispeciesField Q m d γ u = 0 →
       Real.exp (γ * ∑ i, u i) = (∑ i, m i * u i) / ∑ i, d i * u i) ∧
     ((∀ i j, 0 < (diagonal d⁻¹ * (Q * diagonal m)) i j) → ∀ (r : ℝ) (w : ι → ℝ),
       (∀ i, 0 < w i) → (diagonal d⁻¹ * (Q * diagonal m)) *ᵥ w = r • w →
       (0 < r ∧ ∀ μ ∈ spectrum ℂ ((diagonal d⁻¹ * (Q * diagonal m)).map (algebraMap ℝ ℂ)),
         ‖μ‖ ≤ r) ∧
-      (∀ η, 1 < η → ((∃! u, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧ field Q m d γ u = 0 ∧
+      (∀ η, 1 < η → ((∃! u, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧ openQuasispeciesField Q m d γ u = 0 ∧
           ∑ i, u i = γ⁻¹ * Real.log η) ↔ r = η)) ∧
-      ((∃ u, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧ field Q m d γ u = 0) ↔ 1 < r) ∧
-      (∀ u, (∀ i, 0 ≤ u i) → u ≠ 0 → field Q m d γ u = 0 →
+      ((∃ u, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧ openQuasispeciesField Q m d γ u = 0) ↔ 1 < r) ∧
+      (∀ u, (∀ i, 0 ≤ u i) → u ≠ 0 → openQuasispeciesField Q m d γ u = 0 →
         (∃ c : ℝ, 0 < c ∧ u = c • w) ∧ ∑ i, u i = γ⁻¹ * Real.log r ∧
           (∑ i, m i * u i) / ∑ i, d i * u i = r) ∧
-      (∀ K, (∀ i, 0 ≤ m i) → ∑ i, m i ≤ K → 1 < r → ∀ u, (∀ i, 0 ≤ u i) →
-        field Q m d γ u = 0 → ∑ i, u i ≤ γ⁻¹ * Real.log (K / univ.inf' univ_nonempty d))) := by
+      (∀ K, ∑ i, m i ≤ K → 1 < r → ∀ u, (∀ i, 0 ≤ u i) →
+        openQuasispeciesField Q m d γ u = 0 →
+          ∑ i, u i ≤ γ⁻¹ * Real.log (K / univ.inf' univ_nonempty d))) := by
   -- item 2, at every nonzero nonnegative steady state
-  have hmean : ∀ u, (∀ i, 0 ≤ u i) → u ≠ 0 → field Q m d γ u = 0 →
+  have hmean : ∀ u, (∀ i, 0 ≤ u i) → u ≠ 0 → openQuasispeciesField Q m d γ u = 0 →
       Real.exp (γ * ∑ i, u i) = (∑ i, m i * u i) / ∑ i, d i * u i := fun u hu hu0 hF => by
     have h := exp_neg_mul_sum hQ hF
     have hpos := sum_mul_pos hd hu hu0
@@ -206,7 +223,7 @@ theorem steady_state_perron [Nonempty ι] {Q : Matrix ι ι ℝ} {m d : ι → �
     linarith
   refine ⟨field_eq_zero_iff hd, hmean, fun hpos r w hw hAw => ?_⟩
   -- the nonzero nonnegative steady states are the positive multiples of `w` with `e^{γ S} = r`
-  have key : ∀ u, (∀ i, 0 ≤ u i) → u ≠ 0 → field Q m d γ u = 0 →
+  have key : ∀ u, (∀ i, 0 ≤ u i) → u ≠ 0 → openQuasispeciesField Q m d γ u = 0 →
       Real.exp (γ * ∑ i, u i) = r ∧ ∃ c : ℝ, 0 < c ∧ u = c • w := fun u hu hu0 hF =>
     eigenvalue_eq_and_exists_pos_smul_of_pos hpos hw hAw hu hu0 ((field_eq_zero_iff hd u).1 hF)
   have hsum_pos : ∀ u : ι → ℝ, (∀ i, 0 ≤ u i) → u ≠ 0 → 0 < ∑ i, u i := fun u hu hu0 => by
@@ -215,7 +232,8 @@ theorem steady_state_perron [Nonempty ι] {Q : Matrix ι ι ℝ} {m d : ι → �
   -- the multiple of `w` with total size `t > 0`
   have hbuild : ∀ t, 0 < t → Real.exp (γ * t) = r →
       (∀ i, 0 ≤ ((t / ∑ i, w i) • w) i) ∧ (t / ∑ i, w i) • w ≠ 0 ∧
-        field Q m d γ ((t / ∑ i, w i) • w) = 0 ∧ ∑ i, ((t / ∑ i, w i) • w) i = t := by
+        openQuasispeciesField Q m d γ ((t / ∑ i, w i) • w) = 0 ∧
+          ∑ i, ((t / ∑ i, w i) • w) i = t := by
     intro t ht hr
     have hS : ∑ i, ((t / ∑ i, w i) • w) i = t := by
       simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
@@ -258,7 +276,8 @@ theorem steady_state_perron [Nonempty ι] {Q : Matrix ι ι ℝ} {m d : ι → �
     refine ⟨hc, ?_, (hmean u hu hu0 hF).symm.trans hr⟩
     rw [← hr, Real.log_exp, ← mul_assoc, inv_mul_cancel₀ hγ.ne', one_mul]
   · -- item 7
-    intro K hm hK hr u hu hF
+    intro K hK hr u hu hF
+    have hm : ∀ i, 0 ≤ m i := fun i => (pos_of_pos hQ hd hpos i).le
     have hwne : w ≠ 0 := fun h0 => (hw (Classical.arbitrary ι)).ne' (congrFun h0 _)
     have hrK : r ≤ K / univ.inf' univ_nonempty d := by
       have hratio : (∑ i, m i * w i) / ∑ i, d i * w i = r := by
