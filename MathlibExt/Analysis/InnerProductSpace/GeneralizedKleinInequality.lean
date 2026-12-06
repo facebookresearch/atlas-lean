@@ -16,10 +16,9 @@ Authors: Winston Yin, Frank Koppens
 
 The adapted portions are the statement of `generalized_klein_inequality` and its docstring, which
 AxQM states, without proof, as `generalized_klein_inequality`, and the opening of the module
-documentation. Changes made: the theorem is placed in this file's namespace; its docstring now
-states the hypotheses, says what `cfc f A` is and why the real parts lose nothing, gives the
-source's own hypotheses and ends with a `Source:` paragraph; the proof is new. The attribution
-notices of AxQM's NOTICE file that pertain to this statement are reproduced in
+documentation. Changes made: the theorem is placed in this file's namespace; its docstring is that
+of the wanted declaration it replaces, AxQM's with a `Source:` paragraph added; the proof is new.
+The attribution notices of AxQM's NOTICE file that pertain to this statement are reproduced in
 `WantedExt/Sources/AxQM.md`.
 -/
 module
@@ -40,14 +39,14 @@ import MathlibExt.Analysis.InnerProductSpace.PeierlsKlein
 /-!
 # Generalized Klein's inequality
 
-For self-adjoint operators `A` and `B` on a finite-dimensional complex inner product space, a
-function `f : ℝ → ℝ` convex on a convex set `S` that contains the spectra of `A` and `B`, and a
-function `f' : ℝ → ℝ` that gives the derivative of `f` at each point of the spectrum of `B`,
-`tr(f(A) - f(B)) ≥ tr((A - B) f'(B))`, where `f(A)` is `cfc f A`, given by the continuous
-functional calculus: the **generalized Klein inequality** of Nielsen and Chuang, *Quantum
-Computation and Quantum Information* (Cambridge University Press, 2000), Problem 11.1, which they
-pose for a convex function `f` from the real numbers to the real numbers. The Lean statement
-compares real parts of traces, with the product taken as `f'(B) (A - B)`.
+This module proves the **generalized Klein inequality** (Nielsen and Chuang, *Quantum Computation
+and Quantum Information*, Problem 11.1) in the following form. For self-adjoint operators `A` and
+`B` on a finite-dimensional complex inner product space, a function `f : ℝ → ℝ` convex on a convex
+set `S` that contains the spectra of `A` and `B`, and a function `f' : ℝ → ℝ` that gives the
+derivative of `f` at each point of the spectrum of `B`, `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))`,
+where `f(A)` is `cfc f A`, given by the continuous functional calculus. The Lean statement compares
+real parts of traces, with the product taken as `f'(B) (A - B)`: the operators involved are
+self-adjoint, so the three traces are real, and the trace is cyclic.
 
 The proof computes the three traces in an orthonormal basis `(vᵢ)` of eigenvectors of `B`, with
 `B vᵢ = bᵢ vᵢ`. In finite dimension the spectrum of `B` is finite, so every `g : ℝ → ℝ` agrees on
@@ -117,27 +116,16 @@ private lemma cfc_apply_of_apply_eq_smul {B : E →L[ℂ] E} (hB : IsSelfAdjoint
   rw [cfc_congr fun x hx => (hp x hx).symm, cfc_polynomial p B, aeval_apply_of_apply_eq_smul hv,
     hp b (mem_spectrum_of_apply_eq_smul hv hv0)]
 
-/-- **Generalized Klein's inequality** (Nielsen–Chuang, Problem 11.1). Let `A` and `B` be
-self-adjoint operators on a finite-dimensional complex inner product space `E`, let `f : ℝ → ℝ`
-be convex on a convex set `S` that contains the spectra of `A` and `B`, and let `f' : ℝ → ℝ` give
-the derivative of `f` at each point `b` of the spectrum of `B`, `HasDerivAt f (f' b) b`. Then
+/-- **Generalized Klein's inequality** (Nielsen–Chuang, Problem 11.1).
 
 `re tr((cfc f' B) ∘ (A - B)) ≤ re tr(cfc f A) - re tr(cfc f B)`,
 
-i.e. `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))`. Here `cfc f A` is `f(A)`: the spectrum of `A` is
-finite, and `f(A)` multiplies each eigenvector of `A` by `f` of its eigenvalue. The operators `A`,
-`B`, `f(A)`, `f(B)` and `f'(B)` are self-adjoint, so the three traces are real, and
-`tr(f'(B) (A - B)) = tr((A - B) f'(B))`.
+i.e. `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))` in N&C's notation.
 
-Nielsen and Chuang pose the problem for a convex function `f` from the real numbers to the real
-numbers, which induces a function on Hermitian operators as in their Section 2.1.8, and number the
-inequality (11.130); the theorem asks for convexity only on a set that contains both spectra.
-
-Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, 2000, Problem 11.1, p. 525; formalized by Axiomatic AI as
-`generalized_klein_inequality` in
+Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Problem 11.1;
+formalized by Axiomatic AI as `generalized_klein_inequality` in
 `AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean` (Axiomatic-AI/AxQM,
-branch `independent`, 2ccf167).
+branch `independent`, 2ccf167; difficulty band moderate).
 -/
 theorem generalized_klein_inequality
     {A B : E →L[ℂ] E} (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
