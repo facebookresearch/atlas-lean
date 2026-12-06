@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothWordCount
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
+public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacitySmoothWordsCapacityNatDegree
 
 namespace MetaMathlibExt
 
@@ -282,19 +283,6 @@ public theorem_wanted restrictedSmoothMaxEndCapacityDist_genFun (i : ℕ) (hi : 
       PowerSeries.X ^ i * ∏ j ∈ Finset.Icc 1 (i - 1),
         PowerSeries.invOfUnit (1 - PowerSeries.X - PowerSeries.X * PowerSeries.mk fun m =>
           T (((j + 1) * m : ℕ) : ℤ) * invert (toLaurent (restrictedSmoothPlateauAreaDist m j))) 1
-
-/-- **Maximum capacity of smooth words.** A smooth word is a word of positive integers with first
-letter $1$ whose consecutive letters differ by at most $1$. Let
-$r(n; q) = \sum_w q^{\mathrm{cap}(w)}$, summed over the smooth words $w$ of length $n$, where
-$\mathrm{cap}(w)$ is the capacity of $w$. For all $m \ge 1$ and $0 \le p \le 3$, the degree of
-$r(4m + p; q)$ in $q$ is $m(2m + p - 1)$. Since $r(n; q)$ is a nonzero polynomial with
-nonnegative coefficients, this degree is the maximum capacity of a smooth word of length
-$4m + p$ (Mansour and Shattuck's Theorem 5).
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 5 (`integers-2025-A5-thm-5`). -/
-public theorem_wanted smoothWords_capacity_natDegree (m p : ℕ) (hm : 1 ≤ m) (hp : p ≤ 3) :
-    (capacityDist (smoothWords (4 * m + p))).natDegree = m * (2 * m + p - 1)
 
 /-- **Maximum capacity of restricted smooth words.** Let $m \ge 0$ and $0 \le p \le 7$ with
 $n = 8m + p \ge 1$. The degree of the capacity distribution of the restricted smooth words of
