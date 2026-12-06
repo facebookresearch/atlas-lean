@@ -103,11 +103,53 @@ example : ((B.map (E'.functor.map internalDouble)).val.app onePoint (two onePoin
 example : ((sheafRestrictScalarsIdIso site ringSheaf).hom.app regular).val.app whole
     (two whole) = two whole := rfl
 
-example : ((sheafRestrictScalarsCompIso site diagonal projection).hom.app regular).val.app
-    whole (two whole) = two whole := rfl
+example : (moduleSheafEquivalence_restrictScalars site (𝟙 ringSheaf)).hom.app M ≫
+      (sheafRestrictScalarsIdIso site ringSheaf).hom.app (E'.functor.obj M) =
+    E'.functor.map ((restrictScalarsOfSheafHomIdIso site ringSheaf).hom.app M) :=
+  moduleSheafEquivalence_restrictScalars_id site ringSheaf M
 
-example := moduleSheafEquivalence_restrictScalars_id site ringSheaf M
-example := moduleSheafEquivalence_restrictScalars_comp site diagonal projection M
+private abbrev pairRing := underlyingRingSheaf site pairSheaf
+private abbrev pairRegular : SheafOfModules.{0} pairRing := SheafOfModules.unit pairRing
+private abbrev pairModule := E.inverse.obj pairRegular
+private abbrev composite : pairSheaf ⟶ pairSheaf := projection ≫ diagonal
+private abbrev Bdiag :=
+  SheafOfModules.restrictScalars.{0} ((underlyingRingSheafFunctor site).map diagonal)
+
+private abbrev compSource : SheafOfModules.{0} pairRing :=
+  E.functor.obj ((restrictScalarsOfSheafHom site composite).obj pairModule)
+
+private abbrev compTarget : SheafOfModules.{0} pairRing :=
+  (Bdiag ⋙ B).obj (E.functor.obj pairModule)
+
+private def directPath : compSource ⟶ compTarget :=
+  (moduleSheafEquivalence_restrictScalars site composite).hom.app pairModule ≫
+    (sheafRestrictScalarsCompIso site projection diagonal).hom.app (E.functor.obj pairModule)
+
+private def stepwisePath : compSource ⟶ compTarget :=
+  E.functor.map ((restrictScalarsOfSheafHomCompIso site projection diagonal).hom.app pairModule) ≫
+    comparison.hom.app ((restrictScalarsOfSheafHom site diagonal).obj pairModule) ≫
+    B.map ((moduleSheafEquivalence_restrictScalars site diagonal).hom.app pairModule)
+
+example : directPath = stepwisePath :=
+  moduleSheafEquivalence_restrictScalars_comp site projection diagonal pairModule
+
+example : (composite.hom.app onePoint (pairSheaf.obj.map restriction (scalars whole))) origin =
+    ((5, 5) : ℤ × ℤ) := rfl
+
+private def actedAtWhole : compSource.val.obj whole :=
+  @SMul.smul (pairRing.obj.obj whole) (compSource.val.obj whole)
+    (compSource.val.obj whole).isModule.toSMul (scalars whole) (fun _ ↦ (2, 3))
+
+example : (directPath.val.app onePoint (compSource.val.map restriction actedAtWhole)) origin =
+    ((10, 15) : ℤ × ℤ) := rfl
+
+example : (stepwisePath.val.app onePoint (compSource.val.map restriction actedAtWhole)) origin =
+    ((10, 15) : ℤ × ℤ) := rfl
+
+example : (stepwisePath.val.app onePoint (compSource.val.map restriction actedAtWhole)) origin ≠
+    ((10, 33) : ℤ × ℤ) := by
+  change ((10, 15) : ℤ × ℤ) ≠ (10, 33)
+  decide
 
 #print axioms CategoryTheory.ModuleObj.restrictScalarsOfSheafHom_smul_app
 #print axioms CategoryTheory.ModuleObj.moduleSheafEquivalence_restrictScalars
