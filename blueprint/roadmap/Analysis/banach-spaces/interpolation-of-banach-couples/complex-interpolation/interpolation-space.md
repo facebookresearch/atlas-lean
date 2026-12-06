@@ -1,13 +1,17 @@
 # Complex interpolation spaces
 
-For 0<theta<1, [A0,A1]_theta is the range of evaluation f↦f(theta) from F(A), with
-quotient norm $\|a\|_\theta=\inf\{\|f\|_F:f(\theta)=a\}$. Equivalently it is
-F(A)/ker(ev_theta) with its quotient norm.
+For a compatible complex Banach couple $(A_0,A_1)$ and real $0<\theta<1$, let
+$E_\theta:\mathcal F(A)\to A_0+A_1$ be the complex-linear evaluation map
+$f\mapsto f(\theta)$. The interpolation space $[A_0,A_1]_\theta$ is its range with norm
+$\|a\|_\theta=\inf_{E_\theta f=a}\|f\|_{\mathcal F(A)}$. The map
+$[f]\mapsto E_\theta f$ identifies $\mathcal F(A)/\ker E_\theta$ linearly and isometrically
+with that range equipped with the quotient norm.
 
 ## Construction
 
-Definition of the evaluation quotient; evaluation is bounded into the Banach sum by
-three-lines.
+Three-lines, using the contractive inclusions $A_j\to A_0+A_1$, gives
+$\|E_\theta f\|_{A_0+A_1}\le\|f\|_{\mathcal F(A)}$. Thus the kernel is closed, and the
+quotient norm and the norm displayed on the range are the same infimum.
 
 ## Depends on
 
