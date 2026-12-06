@@ -22,7 +22,10 @@ open normal subgroups `U` of `G`, induce a bijection
 * `ContinuousCohomology.inflationCochainsTransition`: for normal subgroups `V ≤ U`, the cochain
   map `C•(G ⧸ U, A^U) ⟶ C•(G ⧸ V, A^V)`, with
   `ContinuousCohomology.inflationCochainsTransition_comp_inflationCochains`.
-* `ContinuousCohomology.bijective_directLimitInflation`: the page, with the direct system, the
+* `ContinuousCohomology.directLimitInflation_of`: the map on the image of a class of `G ⧸ U` is
+  the inflation map of `U`.
+* `ContinuousCohomology.bijective_directLimitInflation`: the bijection in degree `n`.
+* `ContinuousCohomology.directLimitInflation_properties`: the page, with the direct system, the
   bijection in every degree, and the cochain-level statement in elementwise form.
 
 ## References
@@ -172,7 +175,9 @@ private lemma nonempty_openNormalSubgroup : Nonempty (OpenNormalSubgroup G)ᵒ�
   ⟨OrderDual.toDual ⟨⊤, ⟨fun _ _ _ ↦ trivial⟩⟩⟩
 
 open scoped Classical in
-private lemma directLimitInflation_of (A : TopRep k G) (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵈ)
+-- On the image of a class of `G ⧸ U`, the map is the inflation map of `U`.
+@[simp]
+lemma directLimitInflation_of (A : TopRep k G) (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵈ)
     (x : continuousCohomology n (A.quotientToInvariants (OrderDual.ofDual U).toSubgroup)) :
     directLimitInflation A n (Module.DirectLimit.of k _ _ _ U x) =
       (inflation (OrderDual.ofDual U).toSubgroup A n).hom x :=
@@ -254,6 +259,14 @@ private lemma directLimitInflation_injective [CompactSpace G] [ZeroDimensionalSp
     (inf_le_left : W ≤ OrderDual.ofDual U))).symm.trans ((congrArg _ hinner).trans (map_zero _))
 
 open scoped Classical in
+-- For `G` compact and zero-dimensional and `A` discrete with open stabilizers, the map
+-- `lim→_U Hⁿ(G ⧸ U, A^U) → Hⁿ(G, A)` induced by the inflation maps is bijective in degree `n`.
+theorem bijective_directLimitInflation [CompactSpace G] [ZeroDimensionalSpace G]
+    (A : TopRep k G) [DiscreteTopology A] (hA : ∀ a : A, IsOpen {g : G | A.ρ g a = a}) (n : ℕ) :
+    Function.Bijective (directLimitInflation A n) :=
+  ⟨directLimitInflation_injective A hA n, directLimitInflation_surjective A hA n⟩
+
+open scoped Classical in
 /-- **Cohomology as a direct limit over finite quotients.** Let `G` be a compact, zero-dimensional
 (for example profinite) topological group and `A` a discrete `G`-module over a commutative
 topological ring `k`, that is, a topological representation with the discrete topology whose
@@ -267,7 +280,7 @@ stabilizers are open. Over the open normal subgroups `U` of `G`, ordered by reve
    the cochain maps `C•(G ⧸ U, A^U) ⟶ C•(G ⧸ V, A^V) ⟶ C•(G, A)` compose to the inflation cochain
    map of `U`, every inflation cochain map is injective in each degree, and every homogeneous
    cochain of `A` is the image of a cochain of some `G ⧸ U` with values in `A^U`. -/
-theorem bijective_directLimitInflation [CompactSpace G] [ZeroDimensionalSpace G]
+theorem directLimitInflation_properties [CompactSpace G] [ZeroDimensionalSpace G]
     (A : TopRep k G) [DiscreteTopology A] (hA : ∀ a : A, IsOpen {g : G | A.ρ g a = a}) :
     (∀ n : ℕ, DirectedSystem
       (fun U : (OpenNormalSubgroup G)ᵒᵈ ↦
@@ -283,7 +296,7 @@ theorem bijective_directLimitInflation [CompactSpace G] [ZeroDimensionalSpace G]
       ∀ (n : ℕ) (x : A.homogeneousCochains.X n),
         ∃ U : OpenNormalSubgroup G, ∃ y, ((inflationCochains U.toSubgroup A).f n).hom y = x) :=
   ⟨directedSystem_inflationTransition A,
-    fun n ↦ ⟨directLimitInflation_injective A hA n, directLimitInflation_surjective A hA n⟩,
+    bijective_directLimitInflation A hA,
     fun h ↦ inflationCochainsTransition_comp_inflationCochains A h,
     fun U _ n ↦ inflationCochains_injective U A n,
     exists_inflationCochains_eq A hA⟩
