@@ -164697,6 +164697,8 @@
 "WantedExt.AlgebraicGeometry.PeriodGroupPositions.weightSplitting": "4c9ae84bf3d004a3",
 "WantedExt.AlgebraicGeometry.PixtonWeightingPolynomiality.pixton_polynomiality": "b6237d37e332a6ab",
 "WantedExt.AlgebraicGeometry.PlurigenusFamilies.deformationInvarianceOfPlurigenera": "52a9181101c6b199",
+"WantedExt.AlgebraicGeometry.PolynomialBranchPoints.branchValueComplement": "39e7e327a45fb5c7",
+"WantedExt.AlgebraicGeometry.PolynomialBranchPoints.polynomial_branch_points": "0437191b7c011adb",
 "WantedExt.AlgebraicGeometry.PositiveCurveDeterminantsWanted.affineSources": "745cc91e5c57247c",
 "WantedExt.AlgebraicGeometry.PrimeToEllAlterations.gabber_primeToEllAlteration": "a26523d88eb5aa55",
 "WantedExt.AlgebraicGeometry.PrismaticAlgebraModels.algebraHypermodel": "c2fdb1e0bab99c3a",

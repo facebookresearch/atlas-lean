@@ -22564,6 +22564,7 @@
   "WantedExt/AlgebraicGeometry/OrdinaryFamilyCoefficientWanted": {"to": "AlgebraicGeometry/derived-algebraic-geometry", "title": "DG enhancements of quasi-coherent sheaves and perfect complexes on schemes"},
   "WantedExt/AlgebraicGeometry/OrdinarySchemeDiagramWanted": {"to": "AlgebraicGeometry/derived-algebraic-geometry", "title": "DG enhancements of quasi-coherent sheaves and perfect complexes on schemes"},
   "WantedExt/AlgebraicGeometry/PerverseSheavesWanted": {"to": "AlgebraicGeometry/constructible-sheaves-and-d-modules", "title": "Constructible complexes and rational perverse sheaves"},
+  "WantedExt/AlgebraicGeometry/PolynomialBranchPointsWanted": {"to": "AlgebraicGeometry/algebraic-curves", "title": "Javanpeykar's bound for Belyi curves"},
   "WantedExt/AlgebraicGeometry/RelativeCalabiYauFoundationsWanted": {"to": "AlgebraicGeometry/derived-algebraic-geometry", "title": "Calabi–Yau structures and cyclic homology of dg categories"},
   "WantedExt/AlgebraicGeometry/SeshadriConstantWanted": {"to": "AlgebraicGeometry/birational-geometry", "title": "Seshadri constants of points in the plane"},
   "WantedExt/AlgebraicGeometry/TopologicalReconstructionWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Topological reconstruction of varieties"},
