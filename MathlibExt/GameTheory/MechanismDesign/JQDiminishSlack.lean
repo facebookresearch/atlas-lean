@@ -41,8 +41,9 @@ canonical functions. Correspondence with the source:
   Lemmas 13 and 34;
 * `F̄ = p F / (p e^{-∆} + (p - 1) F (1 - e^{-∆}))` with `0 < F ≤ 1`: Eq. (3) is the equality of
   potentials `Ψ(p, F̄) = Ψ(p, F) - ∆_k` (Algorithm 3, lines 4 and 8), and this price-value form
-  follows by rearranging it, as in the proof of Lemma 33 (Appendix H); for prices `p > 1` and
-  values in `(0, 1]` the two are equivalent (`pricingPotential_sub_iff`);
+  follows by rearranging it, as in the proof of Lemma 33 (Appendix H). For `p > 1`, a nonnegative
+  decrement and both values in `(0, 1]`, `pricingPotential_sub_iff` gives the equivalence. The
+  slack bound below instead assumes the displayed formula at `p`, without a range premise on `F̄`;
 * `R(γ) + Ψ(p, F) ≤ R(p) - δ*`: in the proof of Lemma 36 the source derives this single-buyer
   form, `R(γ_k) - R(p̂) ≤ -δ*` with `R(p̂) = R(p) - Ψ(p, {F_k})`, from the induction hypothesis
   `R(γ) + Ψ(p, {F_i}_{i=1}^n) ≤ R(p) - δ*`; here it is a hypothesis.
@@ -307,7 +308,7 @@ private theorem mul_sub_div_exp_sub_le {γs Ds γ γ' D p F F' : ℝ} (hp : 1 < 
   linarith
 
 /-- **Lemma 35.** If `R(p̂) = R(p) - ln(1 + p (1 - F) / F)` with
-`p > 1` and `F ∈ (0, 1]`, then `1 / p̂ ≤ 1 / (F + p (1 - F)) - (1 - 1 / p) F`. -/
+`p > 1`, `p̂ > 1` and `0 < F ≤ 1`, then `1 / p̂ ≤ 1 / (F + p (1 - F)) - (1 - 1 / p) F`. -/
 private theorem one_div_le_of_R_eq_sub {p pHat F : ℝ} (hp : 1 < p) (hpHat : 1 < pHat) (hF0 : 0 < F)
     (hF1 : F ≤ 1)
     (hRp : R pHat = R p - Real.log (1 + p * (1 - F) / F)) :
@@ -483,11 +484,13 @@ private theorem le_slack_aux {γs Ds δs κ vs γ γ' D p F F' : ℝ}
 /-- **Lower bound on the slack after a potential decrease at one price.** Let
 `1 < v* ≤ p ≤ γ*`, `1 < γ̄ < γ ≤ γ*`, `R(γ̄) = R(γ) + ∆` with
 `∆ ≤ ∆* = (v* - 1) / (3 γ*²) κ* δ*`, `0 < κ* ≤ 1`, `0 < δ* ≤ 1/2` and `0 < F(p) ≤ 1`, and let
-`F̄(p) = p F(p) / (p e^{-∆} + (p - 1) F(p) (1 - e^{-∆}))` be the value whose potential is
-`Ψ(p, F) - ∆`. If the one-buyer slack `R(γ) + Ψ(p, F) ≤ R(p) - δ*` holds, then
+`F̄(p) = p F(p) / (p e^{-∆} + (p - 1) F(p) (1 - e^{-∆}))`.
+If the one-buyer slack `R(γ) + Ψ(p, F) ≤ R(p) - δ*` holds, then
 `γ*² ∆* / κ* ≤ γ - (F(p) + p (1 - F(p))) - (p - 1) (F̄(p) - F(p)) / (e^{Q(γ̄) - Q(γ)} - 1)`.
 
-The one-buyer slack is assumed here; the paper derives it from its global induction hypothesis
+In DIMINISH the authors use old and new CDF values in the update interval `0 < p ≤ ū`. Here the
+new value at `p` is specified by the displayed formula; it need not be in `(0, 1]`. The one-buyer
+slack is assumed here; the paper derives it from its global induction hypothesis
 `R(γ) + Ψ(p, {F_i}) ≤ R(p) - δ*`.
 
 Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §5.5, Lemma 22, Eq. (8), proved in

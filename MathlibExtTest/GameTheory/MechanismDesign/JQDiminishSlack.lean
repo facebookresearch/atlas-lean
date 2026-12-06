@@ -108,6 +108,24 @@ example : ¬ ((3 : ℝ) ^ 2 * (1 / 540) / 1 ≤
 the source assumes `∆ > 0`, so `γ̄ < γ`. -/
 example (p F F' γ : ℝ) : (p - 1) * (F' - F) / (Real.exp (Q γ - Q γ) - 1) = 0 := by simp
 
+/-! ### Two domain checks -/
+
+-- Outside the CDF range, specifying the real logarithmic potential need not determine a value.
+example : pricingPotential (fun _ => (4 : ℝ) / 3) 2 = pricingPotential (fun _ => (4 : ℝ)) 2 ∧
+    (4 : ℝ) / 3 ≠ 4 := by
+  constructor <;> norm_num [pricingPotential]
+
+-- At p̂ = 1 the budget equation can hold while the conclusion of Lemma 35 fails.
+example : R 1 = R 2 - Real.log (1 + 2 * (1 - (18 : ℝ) / 25) / (18 / 25)) ∧
+    ¬ (1 / (1 : ℝ) ≤ 1 / (18 / 25 + 2 * (1 - 18 / 25)) - (1 - 1 / 2) * (18 / 25)) := by
+  constructor
+  · have e : ((4 : ℝ) / 3) ^ 2 = 16 / 9 := by norm_num
+    have h : R 2 = 2 * Real.log (4 / 3) := by norm_num [R]
+    have j : 1 + 2 * (1 - (18 : ℝ) / 25) / (18 / 25) = 16 / 9 := by norm_num
+    rw [h, j, ← e, Real.log_pow]
+    norm_num [R]
+  · norm_num
+
 /-! ### Axioms -/
 
 /--
