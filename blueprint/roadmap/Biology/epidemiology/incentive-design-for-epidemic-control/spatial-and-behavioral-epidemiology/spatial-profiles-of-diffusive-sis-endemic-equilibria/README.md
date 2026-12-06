@@ -2,6 +2,11 @@
 
 ## Small movement rate of infected individuals
 
+- [Risk Fun](risk-fun.md)
+- [Risk Min](risk-min.md)
+- [Highest Risk Set](highest-risk-set.md)
+- [Is Endemic Equilibrium](is-endemic-equilibrium-2.md)
+- [Is Limit Profile](is-limit-profile.md)
 - [Infection concentrates at the highest-risk points of the diffusive SIS model with conserved population](infection-concentrates-at-highest-risk-points-in-the-conserved-sis-model.md)
 - [Risk Function](risk-function.md)
 - [High Risk Set](high-risk-set.md)
