@@ -8,17 +8,13 @@ Let $\mathcal D$ be a countably infinite set of data with a distinguished value 
 
 **Specifications and implementations.** For finite alphabets $\Sigma_i,\Sigma_o$, a *specification* is a set $S$ of relational data words in $((\Sigma_i\times\mathcal D)(\Sigma_o\times\mathcal D))^\omega$, here given by a register automaton whose states alternate between reading an input and an output letter. A *register transducer* $(\Sigma_i,\Sigma_o,Q,q_0,\delta,R)$ has a complete transition function $\delta:Q\times\Sigma_i\times\mathrm{Tests}_R\to 2^R\times\Sigma_o\times R\times Q$: reading $(\sigma,d)$ it tests $d$ against its registers, stores $d$ in some registers, and outputs a letter together with the content of one register. It defines a function from input to output data words and the set of interleavings of inputs with their outputs. A transducer *realizes* $S$ when this set is included in $S$. $\mathrm{RT}[k]$ denotes transducers with at most $k$ registers and $\mathrm{RT}=\bigcup_k\mathrm{RT}[k]$. For a class $\mathcal S$ of specification automata and a class $\mathcal I$ of implementations, $\mathrm{Real}(\mathcal S,\mathcal I)$ asks whether a given specification in $\mathcal S$ is realized by some implementation in $\mathcal I$.
 
-## Depends on
-
-- [Even max-parity condition](../parity-condition-on-infinite-sequences/parity-even.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A server granting the requests of unboundedly many clients, each request to be eventually granted with the client's identifier, is specified by a one-register URA and realized by a transducer that copies each request's identifier into its grant. For data-free specifications this is Church's synthesis problem, as in [realizability of specifications over infinite words](realizability-of-specifications-over-infinite.md).
+
+Statement prerequisites:
+
+- [Even max-parity condition](../parity-condition-on-infinite-sequences/parity-even.md)
 
 ## Sources
 
