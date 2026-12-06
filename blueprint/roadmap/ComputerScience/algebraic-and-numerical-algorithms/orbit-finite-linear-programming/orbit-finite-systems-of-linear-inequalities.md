@@ -17,6 +17,7 @@ It is a $\mathbb{Z}$-solution if it is an integer vector. A system is given fini
 ## Depends on
 
 - [Nominal set](../../programming-language-semantics/nominal-sets/nominal-set.md)
+- [Orbit-finite set](../../programming-language-semantics/nominal-sets/orbit-finite.md)
 
 ## Proof depends on
 
