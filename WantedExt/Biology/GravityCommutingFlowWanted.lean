@@ -49,14 +49,20 @@ namespace WantedExt.Biology.GravityCommutingFlowWanted
 /-- **Gravity commuting flow.** The expected commuting flow `Tᵢⱼ = θ Nᵢ^τf Nⱼ^τt / dᵢⱼ^ρ`
 from spatial unit `i` to spatial unit `j`, with resident populations `N`, pairwise distances
 `d`, proportionality constant `θ`, donor and recipient size exponents `τf`, `τt`, and distance
-exponent `ρ`. Real powers are `Real.rpow`. -/
+exponent `ρ`. Defined for all real inputs: `xʸ` is the real power (`exp(y log x)` for `x > 0`,
+`0ʸ = 0` for `y ≠ 0` and `0⁰ = 1`, `exp(y log |x|) cos(πy)` for `x < 0`), and a quotient by `0`
+is `0`. Ajelli et al. (2010), Eq. (1), use this form for two municipalities `i ≠ j` with `Nᵢ`,
+`Nⱼ` residents at distance `dᵢⱼ`, a proportionality constant `θ` and fitted `τf = 0.28`,
+`τt = 0.66`, `ρ = 2.95`. -/
 noncomputable def gravityFlow {ι : Type*} (N : ι → ℝ) (d : ι → ι → ℝ) (θ τf τt ρ : ℝ)
     (i j : ι) : ℝ :=
   θ * (N i ^ τf) * (N j ^ τt) / ((d i j) ^ ρ)
 
-/-- **Destination-choice probability.** The probability `Tᵢⱼ / ∑_{l ≠ i} Tᵢₗ` that a commuter
-resident in `i` works or studies in `j`: the gravity flow from `i` to `j` normalized by the
-total outflow from `i` over all other units. -/
+/-- **Destination-choice probability.** The quotient `Tᵢⱼ / ∑_{l ≠ i} Tᵢₗ` of the gravity flow
+from `i` to `j` by the total outflow from `i` over all other units of a finite set of units. It
+is read as the probability that a commuter resident in `i` works or studies in `j` for distinct
+units with positive populations and distances (the setting of Ajelli et al. (2010), Eq. (1));
+for `j = i`, other inputs, or a zero total outflow it is only the quotient, with `x / 0 = 0`. -/
 noncomputable def destChoiceProb {ι : Type*} [Fintype ι] [DecidableEq ι] (N : ι → ℝ)
     (d : ι → ι → ℝ) (θ τf τt ρ : ℝ) (i j : ι) : ℝ :=
   gravityFlow N d θ τf τt ρ i j /
@@ -65,9 +71,10 @@ noncomputable def destChoiceProb {ι : Type*} [Fintype ι] [DecidableEq ι] (N :
 /-- **Gravity model of commuting flows.** Let spatial units have resident populations `Nᵢ > 0`
 and pairwise distances `dᵢⱼ > 0` for `j ≠ i`, with `θ > 0`, `τf, τt ≥ 0` and `ρ > 0`. Then the
 gravity flows `Tᵢⱼ = θ Nᵢ^τf Nⱼ^τt / dᵢⱼ^ρ` satisfy: (1) the log-linear form
-`log Tᵢⱼ = log θ + τf log Nᵢ + τt log Nⱼ - ρ log dᵢⱼ` for `j ≠ i`, so parameters can be
-estimated by regression of log flows on log populations and log distances; (2) the
-destination-choice probabilities `Tᵢⱼ / ∑_{l ≠ i} Tᵢₗ` equal the `θ`- and `τf`-free ratio
+`log Tᵢⱼ = log θ + τf log Nᵢ + τt log Nⱼ - ρ log dᵢⱼ` for `j ≠ i` (as background, not part of
+the statement: this lets the parameters be estimated by regression of log flows on log
+populations and log distances); (2) for `j ≠ i`, the destination-choice probabilities
+`Tᵢⱼ / ∑_{l ≠ i} Tᵢₗ` equal the `θ`- and `τf`-free ratio
 `(Nⱼ^τt dᵢⱼ^{-ρ}) / ∑_{l ≠ i} Nₗ^τt dᵢₗ^{-ρ}`, while the total outflow from `i` is
 `θ Nᵢ^τf ∑_{l ≠ i} Nₗ^τt dᵢₗ^{-ρ}`; (3) flows are symmetric (`Tᵢⱼ = Tⱼᵢ` for all pairs
 `i ≠ j`) if and only if `τf = τt`, under the additional premises, scoped to this conclusion
