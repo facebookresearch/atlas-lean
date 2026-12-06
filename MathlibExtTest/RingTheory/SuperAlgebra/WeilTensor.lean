@@ -75,9 +75,10 @@ example (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) {x : A}
     (hx : x ∈ δ.augmentationIdealFiltration n) : p x ∈ δ.augmentationIdealFiltration n :=
   AlgHom.augmentationIdealFiltration_parity_mem p δ hδ n hx
 
-example [Invertible (2 : R)] (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) :
+example (δ : A →ₐ[R] R) (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) :
     (δ.augmentationIdealFiltration n).IsHomogeneous p.parityPiece :=
-  δ.augmentationIdealFiltration_isHomogeneous p hδ n
+  δ.augmentationIdealFiltration_isHomogeneous p.parityPiece
+    (fun _ hx ↦ δ.apply_eq_zero_of_mem_parityPiece_one p hδ hx) n
 
 example (a b : A) :
     GradedTensorProduct.parity p.parityPiece p.parityPiece (a ᵍ⊗ₜ[R] b) =

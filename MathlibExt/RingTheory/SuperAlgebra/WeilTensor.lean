@@ -18,10 +18,16 @@ The tensor statements use arbitrary native `ZMod 2` factor gradings. Tensor
 submodule images multiply using the actual Koszul rule and an explicit
 homogeneity hypothesis, rather than identifying native pieces with eigenspaces.
 
+An augmentation that vanishes on the odd piece of an arbitrary grading has
+homogeneous augmentation-ideal filtration steps, in every characteristic. For a
+supplied eigenspace grading, a parity-invariant augmentation vanishes on the odd
+piece.
+
 Scalar tensor augmentation uses the trivial scalar grading (all scalars even,
 zero odd piece), not the coincident identity-parity eigenspaces. Its inputs are
 actual graded maps, so odd-piece vanishing is retained in characteristic two.
-The total uniform tensor augmentation-kernel nilpotence bound is not stated here.
+The total filtration and the uniform tensor augmentation-kernel nilpotence bound
+are in `MathlibExt.RingTheory.SuperAlgebra.TensorFiltration`.
 -/
 
 @[expose] public section
@@ -63,22 +69,91 @@ theorem augmentationIdealFiltration_parity_mem (p : A →ₐ[R] A)
             exact Submodule.mul_mem_mul hpa ih
       exact hpow (n + 1) hx
 
-/-- With two invertible in `R`, projections of an element of a parity-invariant
-augmentation filtration remain in that filtration step. This is the eigenspace
-specialization; a supplied eigenspace grading forces two-torsion-freeness of `A`. -/
-theorem augmentationIdealFiltration_isHomogeneous (δ : A →ₐ[R] R) (p : A →ₐ[R] A)
-    [GradedAlgebra p.parityPiece] [Invertible (2 : R)]
-    (hδ : ∀ x, δ (p x) = δ x) (n : ℕ) :
-    (δ.augmentationIdealFiltration n).IsHomogeneous p.parityPiece := by
-  intro i x hx
-  change GradedAlgebra.proj p.parityPiece i x ∈ δ.augmentationIdealFiltration n
-  have hp : p x ∈ δ.augmentationIdealFiltration n :=
-    augmentationIdealFiltration_parity_mem p δ hδ n hx
-  rcases ZMod.eq_zero_or_one i with rfl | rfl
-  · rw [p.parity_proj_zero_formula]
-    exact Submodule.smul_mem _ _ (Submodule.add_mem _ hx hp)
-  · rw [p.parity_proj_one_formula]
-    exact Submodule.smul_mem _ _ (Submodule.sub_mem _ hx hp)
+/-- Let `p` be an `R`-algebra endomorphism, over a commutative ring `R`, whose `+1` and `-1`
+eigenspaces carry a supplied direct-sum grading. An `R`-algebra map `δ : A →ₐ[R] R` with
+`δ (p x) = δ x` for all `x` vanishes on every element negated by `p`, the odd piece of that
+grading. Neither an inverse of two nor cancellation of two is assumed; the supplied grading itself
+forces `A` to be two-torsion-free. -/
+theorem apply_eq_zero_of_mem_parityPiece_one (δ : A →ₐ[R] R) (p : A →ₐ[R] A)
+    [GradedAlgebra p.parityPiece] (hδ : ∀ x, δ (p x) = δ x) {x : A}
+    (hx : x ∈ p.parityPiece 1) : δ x = 0 := by
+  have hneg : -δ x = δ x := by
+    rw [← map_neg, ← (p.mem_parityPiece_one x).mp hx, hδ]
+  have h0 : algebraMap R A (δ x) ∈ p.parityPiece 0 := by
+    rw [mem_parityPiece_zero, p.commutes]
+  have h1 : algebraMap R A (δ x) ∈ p.parityPiece 1 := by
+    rw [mem_parityPiece_one, p.commutes, ← map_neg, hneg]
+  have hzero : algebraMap R A (δ x) = 0 := by
+    rw [← DirectSum.decompose_of_mem_same p.parityPiece h0,
+      DirectSum.decompose_of_mem_ne p.parityPiece h1 (by decide)]
+  simpa [hzero] using (δ.commutes (δ x)).symm
+
+/-- Let `𝒜` be an arbitrary `ZMod 2` grading of an associative algebra `A` over a
+commutative ring `R`, and let `δ : A →ₐ[R] R` vanish on the odd piece `𝒜 1`. Every step of the
+augmentation-ideal filtration of `δ` is homogeneous for `𝒜`: it contains both projections
+of each of its elements. Neither an inverse of two nor cancellation of two is assumed, so this
+holds in characteristic two. -/
+theorem augmentationIdealFiltration_isHomogeneous (δ : A →ₐ[R] R)
+    (𝒜 : ZMod 2 → Submodule R A) [GradedAlgebra 𝒜] (hodd : ∀ x ∈ 𝒜 1, δ x = 0) (n : ℕ) :
+    (δ.augmentationIdealFiltration n).IsHomogeneous 𝒜 := by
+  let K := LinearMap.ker δ.toLinearMap
+  have hK (i : ZMod 2) {x : A} (hx : x ∈ K) :
+      (DirectSum.decompose 𝒜 x i : A) ∈ K := by
+    have h1 : δ (DirectSum.decompose 𝒜 x 1 : A) = 0 :=
+      hodd _ (DirectSum.decompose 𝒜 x 1).2
+    rcases ZMod.eq_zero_or_one i with rfl | rfl
+    · have hsum := GradedAlgebra.proj_zero_add_proj_one 𝒜 x
+      simp only [GradedAlgebra.proj_apply] at hsum
+      have hx' : δ x = 0 := hx
+      rw [← hsum, map_add, h1, add_zero] at hx'
+      exact hx'
+    · exact h1
+  have hpow (m : ℕ) {x : A} (hx : x ∈ K ^ m) (i : ZMod 2) :
+      (DirectSum.decompose 𝒜 x i : A) ∈ K ^ m := by
+    induction hx using Submodule.pow_induction_on_left' generalizing i with
+    | algebraMap r =>
+        have hr : algebraMap R A r ∈ 𝒜 0 := SetLike.algebraMap_mem_graded 𝒜 r
+        rcases ZMod.eq_zero_or_one i with rfl | rfl
+        · rw [DirectSum.decompose_of_mem_same 𝒜 hr]
+          exact Submodule.algebraMap_mem r
+        · rw [DirectSum.decompose_of_mem_ne 𝒜 hr (by decide)]
+          exact Submodule.zero_mem _
+    | add x y m hx hy ihx ihy =>
+        rw [DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add]
+        exact Submodule.add_mem _ (ihx i) (ihy i)
+    | mem_mul a ha m x hx ih =>
+        have ha0 := hK 0 ha
+        have ha1 := hK 1 ha
+        have hsum := GradedAlgebra.proj_zero_add_proj_one 𝒜 a
+        simp only [GradedAlgebra.proj_apply] at hsum
+        have hmem0 := (DirectSum.decompose 𝒜 a 0).2
+        have hmem1 := (DirectSum.decompose 𝒜 a 1).2
+        rw [← hsum, add_mul, DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add,
+          _root_.pow_succ']
+        rcases ZMod.eq_zero_or_one i with rfl | rfl
+        · have e0 := DirectSum.coe_decompose_mul_add_of_left_mem 𝒜 (b := x) (j := 0) hmem0
+          have e1 := DirectSum.coe_decompose_mul_add_of_left_mem 𝒜 (b := x) (j := 1) hmem1
+          rw [show (0 + 0 : ZMod 2) = 0 from rfl] at e0
+          rw [show (1 + 1 : ZMod 2) = 0 from rfl] at e1
+          rw [e0, e1]
+          exact Submodule.add_mem _ (Submodule.mul_mem_mul ha0 (ih 0))
+            (Submodule.mul_mem_mul ha1 (ih 1))
+        · have e0 := DirectSum.coe_decompose_mul_add_of_left_mem 𝒜 (b := x) (j := 1) hmem0
+          have e1 := DirectSum.coe_decompose_mul_add_of_left_mem 𝒜 (b := x) (j := 0) hmem1
+          rw [show (0 + 1 : ZMod 2) = 1 from rfl] at e0
+          rw [show (1 + 0 : ZMod 2) = 1 from rfl] at e1
+          rw [e0, e1]
+          exact Submodule.add_mem _ (Submodule.mul_mem_mul ha0 (ih 1))
+            (Submodule.mul_mem_mul ha1 (ih 0))
+  cases n with
+  | zero =>
+      intro i x _
+      rw [augmentationIdealFiltration_zero]
+      exact Submodule.mem_top
+  | succ n =>
+      rw [δ.augmentationIdealFiltration_eq_kernel_pow (Nat.succ_ne_zero n)]
+      intro i x hx
+      exact hpow (n + 1) hx i
 
 end AlgHom
 
