@@ -46,6 +46,7 @@ public import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
 public import MathlibExt.Combinatorics.Words.RelativePositionReflection
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsPrimitiveFixedPointMeanValues
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionIsomorphicIffThueMorse
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsFrequencyOfTendstoRelativePositionDiv
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -88,27 +89,6 @@ public theorem_wanted isEquilibriousWord_iff_deletion_iterate_prepend (u : List 
     (hu : u.length = 2 * k) :
     IsEquilibriousWord (u.map fun x => if x then 0 else 1) ↔
       ∀ w, BothLettersInfinite w → deletion^[k] (u ++ₛ w) = w
-
-open Filter Topology in
-/-- **The frequency of $b$ from the growth of the relative position.** Let $w$ be an infinite
-binary word in which both letters $a$ and $b$ occur infinitely often, let $r$ be its relative
-position function, and suppose that $r(n)/n$ converges to $L$ in the extended real line
-$[-\infty, \infty]$. Let $\#_b(m)$ be the number of letters $b$ among the first $m$ letters of
-$w$. Then $\#_b(m)/m$ converges, and its limit, the frequency of $b$ in $w$, is $0$ if
-$L = \infty$, $1$ if $L = -\infty$, $1/2$ if $L = 0$, and
-$(2 + L - \sqrt{4 + L^2})/(2L)$ if $L$ is a nonzero real number.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Proposition 33
-(`jis-2025-25.1.5-prop-33`). -/
-public theorem_wanted frequency_of_tendsto_relativePosition_div {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) {L : EReal}
-    (hL : Tendsto (fun n : ℕ => (((relativePosition w n : ℝ) / n : ℝ) : EReal)) atTop (𝓝 L)) :
-    let freqB := fun m : ℕ => (letterCount w false m : ℝ) / m
-    (L = ⊤ → Tendsto freqB atTop (𝓝 0)) ∧ (L = ⊥ → Tendsto freqB atTop (𝓝 1)) ∧
-      (L = 0 → Tendsto freqB atTop (𝓝 (1 / 2))) ∧
-      ∀ x : ℝ, L = x → x ≠ 0 →
-        Tendsto freqB atTop (𝓝 ((2 + x - Real.sqrt (4 + x ^ 2)) / (2 * x)))
 
 open Filter Topology in
 /-- **Mean values of the position functions.** Let $w$ be an infinite word over $\{a, b\}$ in
