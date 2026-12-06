@@ -59877,6 +59877,7 @@
 "EuclideanGeometry.maximalDistinctDistancesFrom": "a50ad6aad7dab47e",
 "EuclideanGeometry.mem_ellipseDirectrix_iff": "29e18cac5beaecf9",
 "EuclideanGeometry.orientedTriangleArea": "c40332fbe8b2ed1d",
+"EuclideanGeometry.simplePolygon_verticalRayParity_components": "2908016a349f5f52",
 "EuclideanGeometry.simplePolygon_verticalRayParity_separation": "94537c261a8e3d7d",
 "EuclideanGeometry.symmedian_point": "01fccf14bad02b11",
 "EuclideanGeometry.verticalRayParity": "d62a23dbfb5f2ad1",
