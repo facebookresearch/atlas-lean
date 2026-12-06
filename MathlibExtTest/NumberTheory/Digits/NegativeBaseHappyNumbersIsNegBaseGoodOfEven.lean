@@ -14,12 +14,12 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for good sets in even negative bases
 
-Concrete good sets in the bases $-4$, $-6$, $-8$, $-10$, $-12$ and $-20$, common shifts of a set of
-consecutive integers onto the nontrivial cycles $(6, 14)$ of $S_{2,-4}$ and
-$(2, 4, 16, 33, 11, 51, 29, 30)$ of $S_{2,-6}$, and a common shift of ten consecutive integers
-onto the fixed point $1$ of $S_{2,-14}$, for Theorem 3.2 of Helen G. Grundman, *Closing an Open
-Problem on Negative Base Happy Numbers*, The Fibonacci Quarterly 62 (2024),
-Article 62-2/grundman11162023.
+Concrete good sets in the bases $-4$, $-6$, $-8$, $-10$, $-12$ and $-20$, common shifts of three
+consecutive integers onto the nontrivial cycle $(6, 14)$ of $S_{2,-4}$ and of the pair $5$ and $77$
+onto the cycle $(2, 4, 16, 33, 11, 51, 29, 30)$ of $S_{2,-6}$, and a common shift of ten consecutive
+integers onto the fixed point $1$ of $S_{2,-14}$, for Theorem 3.2 of Helen G. Grundman, *Closing an
+Open Problem on Negative Base Happy Numbers*, The Fibonacci Quarterly 62 (2024), Article
+62-2/grundman11162023.
 -/
 
 namespace MathlibExtTest.NumberTheory.Digits.NegativeBaseHappyNumbersIsNegBaseGoodOfEven
