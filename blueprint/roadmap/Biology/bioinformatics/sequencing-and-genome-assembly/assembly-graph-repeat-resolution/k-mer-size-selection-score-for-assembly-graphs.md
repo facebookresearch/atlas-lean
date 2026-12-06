@@ -10,7 +10,9 @@ and the selected graph is $G_{k^\ast}$ with $k^\ast \in \operatorname*{arg\,max}
 
 **Proposition.** The score is strictly decreasing in $c_k$ for fixed $d_k$ and in $d_k$ for fixed $c_k$. One additional dead end, from $d$ to $d + 1$, is offset only by reducing the contig count by the factor $\big((d+1)/(d+2)\big)^2$; in particular, a graph with $c$ contigs and no dead ends scores strictly higher than a graph with $c'$ contigs and one dead end when $c' > c/4$, scores the same when $c' = c/4$ (for example $c = 4$, $c' = 1$, both scoring $1/4$), and scores strictly lower when $c' < c/4$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [De Bruijn multigraph of a string](../de-bruijn-graph-genome-assembly/de-bruijn-edges.md)
 
