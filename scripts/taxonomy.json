@@ -22881,6 +22881,7 @@
   "WantedExt/Biology/Ecology/SmithFretwellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/Ecology/ZeroDeterminantStrategyWanted": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
+  "WantedExt/Biology/Epidemiology/AgentSEIRMeanFieldWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Ecology/BevertonHoltCushingHensonWanted": {"to": "Biology/population-dynamics", "title": "Logistic growth equation"},
   "WantedExt/Biology/Ecology/ColeParadoxWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/Ecology/EigenvalueSensitivityWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
