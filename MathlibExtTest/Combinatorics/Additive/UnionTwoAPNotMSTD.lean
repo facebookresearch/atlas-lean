@@ -129,4 +129,30 @@ example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (8 / 3) 2 (1 / 3)) := by
     omega
   · exact ⟨1, by decide, by decide, 3, by norm_num⟩
 
+-- At m = q = 2 and qd = 1 ≤ 2, scaling by 2 gives the set {0, 2, 4, 5, 6, 7}.
+example :
+    let A := realIntervalSet 3 ∪ realAPSet (5 / 2) 2 (1 / 2)
+    (A + A).card = 13 ∧ (A - A).card = 15 := by
+  intro A
+  let T : Finset ℤ := {0, 2, 4, 5, 6, 7}
+  have hA : A = T.image (fun i : ℤ => (i : ℝ) / 2) := by
+    ext y
+    simp only [A, T, Finset.mem_union, mem_realIntervalSet, mem_realAPSet_iff,
+      show ∀ i : ℕ, i < 3 ↔ i ≤ 2 from fun _ => Nat.lt_succ_iff, exists_le_two_iff,
+      Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
+    norm_num [or_and_right, exists_or, or_assoc]
+  rw [hA]
+  obtain ⟨hs, hd⟩ := counts_image_div 2 (by norm_num) T
+  rw [hs, hd]
+  decide
+
+example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (5 / 2) 2 (1 / 2)) := by
+  refine not_isMSTDSet_intervalAP_real_rat_diff_of_le 3 2 (5 / 2) (1 / 2)
+    (by decide) ?_ 0 1 2 (by decide) (by decide) (by decide) (by norm_num)
+    (by norm_num) (by norm_num) (by decide)
+  rintro ⟨k, hk⟩
+  have h : (k : ℝ) * 2 = 5 := by linarith
+  have h' : k * 2 = 5 := by exact_mod_cast h
+  omega
+
 end MathlibExtTest.Combinatorics.Additive.UnionTwoAPNotMSTD

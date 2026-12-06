@@ -1,6 +1,6 @@
 # Consistency of maximum likelihood for the general Markov model on trees
 
-Identifiability alone does not give consistency; Chang (1996, Theorem 5.1) proves it under stronger hypotheses than those of [full identifiability of the general Markov model](../../../not-yet-classified/general-markov-identifiability/identifiable-of-reconstructible-from-row.md) (Theorem 4.1).
+Identifiability alone does not give consistency; Chang (1996, Theorem 5.1) proves it under stronger hypotheses than those of [full identifiability of the general Markov model](../../phylogenetic-invariants/general-markov-identifiability/identifiable-of-reconstructible-from-row.md) (Theorem 4.1).
 
 Call a set $\mathcal{A}$ of $C \times C$ matrices strongly reconstructible from rows if for every $M \in \mathcal{A}$ and every permutation matrix $R \ne I$ the row-permuted matrix $RM$ does not lie in the closure $\overline{\mathcal{A}}$ of $\mathcal{A}$ in $\mathbb{R}^{C \times C}$. (Reconstructibility from rows, used in Theorem 4.1, only asks $RM \notin \mathcal{A}$.) Consider a class $\{P_\theta : \theta \in \Theta\}$ of Markov models on trees with a fixed set $T$ of terminal nodes, where $\theta$ consists of the topology, the marginal distribution at a specified node and the edge transition matrices, such that
 
@@ -12,7 +12,7 @@ Let $X^1, X^2, \ldots$ be i.i.d. copies of the vector of states at all nodes und
 
 ## Depends on
 
-- [Full identifiability of the general Markov model](../../../not-yet-classified/general-markov-identifiability/identifiable-of-reconstructible-from-row.md)
+- [Full identifiability of the general Markov model](../../phylogenetic-invariants/general-markov-identifiability/identifiable-of-reconstructible-from-row.md)
 
 ## Expansion
 
