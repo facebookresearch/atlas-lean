@@ -4,7 +4,9 @@
 
 For a class $\mathcal{C}$ of multi-output circuits, **$\mathcal{C}$-Avoid** restricts the input to circuits in which every output bit is computed by a $\mathcal{C}$ circuit. In particular, for a constant $k$, **$\mathrm{NC}^0_k$-Avoid** restricts to circuits in which each output bit depends on at most $k$ input bits.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Search relations](../../total-search-problems/search-rel.md)
 
