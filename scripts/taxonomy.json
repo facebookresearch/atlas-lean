@@ -25843,6 +25843,7 @@
   "WantedExt/Physics/BareSlabCriticalityWanted": {"to": "Physics/nuclear-reactor-physics", "title": "One-group criticality of a bare slab reactor"},
   "WantedExt/Physics/BetatronConditionWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
   "WantedExt/Physics/CentralPressureLowerBoundWanted": {"to": "Physics/astrophysics", "title": "Stellar structure"},
+  "WantedExt/Physics/ChirpMassWanted": {"to": "Physics/physical-cosmology", "title": "Binary black-hole coalescence"},
   "WantedExt/Physics/ClausiusMossottiWanted": {"to": "Physics/fields-electromagnetism", "title": "Dielectrics"},
   "WantedExt/Physics/ComptonScatteringWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
   "WantedExt/Physics/CoupledInductorEnergyWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
