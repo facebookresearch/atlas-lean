@@ -47,6 +47,8 @@ $\ell = (\nu\sigma^2/2\mu)^{1/2}$ (p. 167, proof pp. 168–169).
 
 For the correlation of gene frequencies in the same geometry, see the
 [equilibrium correlation in the one-dimensional stepping-stone model](one-dimensional-stepping-stone-correlation.md);
+for a finite ring of colonies, see
+[stationary identity by descent in the circular stepping-stone model](../../allelic-diversity-and-sampling-formulas/infinite-alleles-model-and-homozygosity/circular-stepping-stone-model-exact-stationary-i.md);
 for the general formulation by the motion of ancestral lineages, see
 [isolation by distance](../../../coalescent-theory/structured-coalescent/isolation-by-distance.md).
 
