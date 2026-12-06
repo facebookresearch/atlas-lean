@@ -12,11 +12,13 @@ with $p, s \ge 0$ and $p + s > 0$. Call a **bounce** a strict local minimum of $
 
 This precise statement and its proof below are derived on this page; the source does not print them and argues the no-bounce claim only intuitively (see the last paragraph).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Tumour burden under exponentially decaying radiation kill](tumour-burden-under-exponentially-decaying-radiation-kill.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Convexity of log-sum-exp with nonnegative nonzero weights](../../../../../StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/ivp2-kcgf-convex-on.md)
 
