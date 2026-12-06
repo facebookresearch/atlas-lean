@@ -33609,6 +33609,7 @@
 "Cslib.Crypto.Framework.pubCcaExp": "38b51d7346d00579",
 "Cslib.Crypto.Framework.pubCcaGame": "2da107ce157bddf5",
 "Cslib.Crypto.Framework.pubCpaAdvantage": "229d476b81a97ba0",
+"Cslib.Crypto.Framework.pubCpaAdvantage_key_distribution_replacement": "a26cedc32c520a70",
 "Cslib.Crypto.Framework.pubCpaAdvantage_key_replacement": "086cb8299c8bdd34",
 "Cslib.Crypto.Framework.pubCpaAdvantage_toEav": "cd997a75f4a60f30",
 "Cslib.Crypto.Framework.pubCpaExp": "b4b1b28efcebad45",
