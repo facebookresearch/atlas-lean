@@ -12,7 +12,9 @@ If $\Theta$ is countable with every subset measurable, taking point-mass posteri
 
 For a binary loss, $mL_S(\theta)$ is binomial, so the exponential moment satisfies $\mathbb{E}_S\, e^{m\,\mathrm{kl}(L_S(\theta)\|L_D(\theta))} \le m+1$ for each $\theta$. Tonelli (by joint measurability) and Markov's inequality over the prior give $\mathbb{E}_{\theta \sim P}\, e^{m\,\mathrm{kl}} \le (m+1)/\delta$ with probability $1-\delta$; the Donsker-Varadhan change of measure and joint convexity of $\mathrm{kl}$ (Jensen) move the expectation over $Q$ inside.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Donsker–Varadhan variational formula](../../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/kl-div-eq-i-sup.md)
 
