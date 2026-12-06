@@ -105684,6 +105684,8 @@
 "MathlibExt.Probability.GenericChaining.tsum_entropyNumber_lt_top": "720da19aed239f08",
 "MathlibExt.Probability.GenericChaining.two_rpow_mul_entropyNumber_le_gammaTwo": "72dbaf46721ac8ec",
 "MathlibExt.Probability.GirsanovWanted.IsBrownianReal.hasLaw_sub_drift_withDensity": "cf05c310489d599b",
+"MathlibExt.Probability.GlauberFrozenBoundaryWanted.glauberFrozenBoundary": "f646c0c55d52f052",
+"MathlibExt.Probability.GlauberFrozenBoundaryWanted.heatBathProbability": "3724b2f458d81163",
 "MathlibExt.Probability.HalfMassHittingTimeMixingAIMConvexGeometryProblem28Wanted.expectedHittingTime": "95911d150081bc6d",
 "MathlibExt.Probability.HalfMassHittingTimeMixingAIMConvexGeometryProblem28Wanted.halfMassHittingTime": "899ae75c2a839079",
 "MathlibExt.Probability.HalfMassHittingTimeMixingAIMConvexGeometryProblem28Wanted.killedOn": "4d03017dee71f6e1",
