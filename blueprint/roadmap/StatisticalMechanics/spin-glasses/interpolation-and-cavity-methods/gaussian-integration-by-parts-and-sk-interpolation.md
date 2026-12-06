@@ -14,7 +14,7 @@ and let $\langle \cdot \rangle_t$ denote the Gibbs average with respect to $H_t$
 
 **Lemma (Gaussian integration by parts and smart-path derivative).**
 
-1. (Multivariate Stein / Gaussian integration by parts.) For any centered Gaussian vector $G = (G_1, \dots, G_M)$ and $C^1$ function $F : \mathbb{R}^M \to \mathbb{R}$ of at most moderate (polynomial/exponential-controlled) growth,
+1. (Multivariate Stein / Gaussian integration by parts.) For any centered Gaussian vector $G = (G_1, \dots, G_M)$ and $C^1$ function $F : \mathbb{R}^M \to \mathbb{R}$ such that $F$ and every $\partial_j F$ have moderate growth, that is $\lim_{|x| \to \infty} |u(x)|\, e^{-a |x|^2} = 0$ for every $a > 0$ and every $u \in \{F, \partial_1 F, \dots, \partial_M F\}$,
 
 $$
 \mathbb{E}[G_i\, F(G)] = \sum_{j=1}^{M} \mathbb{E}[G_i G_j]\, \mathbb{E}[\partial_j F(G)].
@@ -30,13 +30,12 @@ In particular, when $C_X(\sigma, \sigma) = C_Y(\sigma, \sigma)$ is constant on t
 
 ## Depends on
 
-- [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): finite-state partition function $\sum_{\sigma \in \Sigma} e^{H_t(\sigma)}$
-- [The Gaussian integral equals √π](../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/gaussian-moment-zero.md): one-dimensional Gaussian integration baseline
+None.
 
 ## Proof depends on
 
-- [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): differentiation of $\log \sum_\sigma e^{H_t(\sigma)}$
-- [The Gaussian integral equals √π](../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/gaussian-moment-zero.md): Gaussian integration by parts
+- [Stein's lemma](../../../Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/integrable-and-integral-sub-mul-gaussian.md): Gaussian integration by parts (Stein's lemma)
+- [Stein's lemma, coordinate form](../../../Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/integral-sub-mul-pi-gaussian-real.md): its coordinate form
 
 ## Background
 

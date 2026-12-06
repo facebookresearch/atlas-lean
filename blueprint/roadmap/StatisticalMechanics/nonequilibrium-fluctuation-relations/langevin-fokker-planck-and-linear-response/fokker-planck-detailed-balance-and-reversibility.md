@@ -17,9 +17,9 @@ equivalently the stationary path law on $[0, T]$ is invariant under time reversa
 
 2. (*Zero equilibrium probability flux*.) $J_{\mathrm{eq}}(x) = 0$ for all $x \in \mathbb{R}^d$.
 
-3. (*Gradient drift / Gibbs form*.) There exists a potential $U \in C^2(\mathbb{R}^d)$ such that $b = -D \beta \nabla U$ and $\rho_{\mathrm{eq}} = Z^{-1} e^{-\beta U}$ (i.e. $b = D \nabla \log \rho_{\mathrm{eq}}$).
+3. (*Gradient drift / Gibbs form*.) There exist $\beta > 0$ and a potential $U \in C^2(\mathbb{R}^d)$ such that $b = -D \beta \nabla U$ and $\rho_{\mathrm{eq}} = Z^{-1} e^{-\beta U}$ (i.e. $b = D \nabla \log \rho_{\mathrm{eq}}$).
 
-When detailed balance holds, the relative free energy $F(\rho) = \int \rho \log(\rho / \rho_{\mathrm{eq}})\, dx$ decays monotonically along Fokker–Planck solutions at rate $-D \int \rho |\nabla \log(\rho / \rho_{\mathrm{eq}})|^2\, dx \le 0$. By contrast, adding a rotational drift $b_{\mathrm{rot}}$ satisfying $\nabla \cdot (b_{\mathrm{rot}} \rho_{\mathrm{eq}}) = 0$ (so the weighted flux $b_{\mathrm{rot}} \rho_{\mathrm{eq}}$ is divergence-free) preserves $\rho_{\mathrm{eq}}$ as a *nonequilibrium steady state* with nonzero circulating current $J_{\mathrm{eq}} = b_{\mathrm{rot}} \rho_{\mathrm{eq}} \neq 0$.
+When detailed balance holds, the relative free energy $F(\rho) = \int \rho \log(\rho / \rho_{\mathrm{eq}})\, dx$ decays monotonically along Fokker–Planck solutions at rate $-D \int \rho |\nabla \log(\rho / \rho_{\mathrm{eq}})|^2\, dx \le 0$. By contrast, adding a rotational drift $b_{\mathrm{rot}}$ satisfying $\nabla \cdot (b_{\mathrm{rot}} \rho_{\mathrm{eq}}) = 0$ (so the weighted flux $b_{\mathrm{rot}} \rho_{\mathrm{eq}}$ is divergence-free) preserves $\rho_{\mathrm{eq}}$ ([rotational drifts share the Gibbs stationary density](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence-flux-rotational-gibbs.md)) as a *nonequilibrium steady state* with nonzero circulating current $J_{\mathrm{eq}} = b_{\mathrm{rot}} \rho_{\mathrm{eq}} \neq 0$ ([an explicit rotational drift with nonzero flux](../../../Probability/stochastic-calculus/fokker-planck-equation/exists-rotational-flux-ne-zero.md)).
 
 ## Depends on
 
@@ -27,7 +27,10 @@ When detailed balance holds, the relative free energy $F(\rho) = \int \rho \log(
 - [The Gibbs density is stationary](../../../Probability/stochastic-calculus/fokker-planck-equation/fokker-planck-op-gibbs-eq-zero.md): stationarity of the Gibbs density under gradient-drift Fokker–Planck
 - [The Gibbs density has zero flux](../../../Probability/stochastic-calculus/fokker-planck-equation/flux-gibbs-eq-zero.md): vanishing probability flux of the Gibbs density
 - [Free-energy decay](../../../Probability/stochastic-calculus/fokker-planck-equation/antitone-on-free-energy.md): free-energy decay along no-flux Fokker–Planck solutions
-- [Detailed balance](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance.md): discrete Markov detailed-balance counterpart
+- [Probability flux of a diffusion](../../../Probability/stochastic-calculus/fokker-planck-equation/flux.md)
+- [Fokker–Planck operator](../../../Probability/stochastic-calculus/fokker-planck-equation/fokker-planck-op.md)
+- [Rotational drifts share the Gibbs stationary density](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence-flux-rotational-gibbs.md)
+- [An explicit rotational drift with nonzero flux](../../../Probability/stochastic-calculus/fokker-planck-equation/exists-rotational-flux-ne-zero.md)
 
 ## Proof depends on
 

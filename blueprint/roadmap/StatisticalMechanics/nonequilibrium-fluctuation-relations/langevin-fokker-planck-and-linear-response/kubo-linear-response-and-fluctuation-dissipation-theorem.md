@@ -2,7 +2,7 @@
 
 When a thermal equilibrium state at inverse temperature $\beta > 0$ is perturbed by $-h(t) B$, the linear response of an observable $A$ is governed by the causal response function $R_{AB}(t) = -\beta\,\partial_t \langle A(t) B(0) \rangle$ for $t > 0$.
 
-Consider a classical Hamiltonian system (with Liouville operator $\mathcal{L}_0 = \{H_0, \cdot\}$) or an overdamped reversible Langevin diffusion (with potential $U$, friction $\gamma > 0$, diffusivity $D = (\beta\gamma)^{-1}$, and generator $\mathcal{L}_0 f = -\gamma^{-1} \nabla U \cdot \nabla f + D \Delta f$) at inverse temperature $\beta > 0$, with unperturbed stationary Gibbs distribution $\rho_{\mathrm{eq}} \propto e^{-\beta H_0}$ (respectively $e^{-\beta U}$) and equilibrium expectation $\langle \cdot \rangle_{\mathrm{eq}}$. For a small time-dependent external protocol $h \in C_c^1([0, \infty); \mathbb{R})$ coupling to a smooth bounded observable $B$ via the perturbed Hamiltonian $H(t) = H_0 - h(t) B$ (respectively perturbed potential $U(t) = U - h(t) B$), let $\langle A \rangle_{h}(t)$ be the perturbed expectation of a smooth observable $A$ started from $\rho_{\mathrm{eq}}$ at $t = 0$.
+Consider a classical Hamiltonian system (with Liouville operator $\mathcal{L}_0 = \{H_0, \cdot\}$) or an overdamped reversible Langevin diffusion (with potential $U$, friction $\gamma > 0$, diffusivity $D = (\beta\gamma)^{-1}$, and generator $\mathcal{L}_0 f = -\gamma^{-1} \nabla U \cdot \nabla f + D \Delta f$) at inverse temperature $\beta > 0$, with unperturbed stationary Gibbs distribution $\rho_{\mathrm{eq}} \propto e^{-\beta H_0}$ (respectively $e^{-\beta U}$) and equilibrium expectation $\langle \cdot \rangle_{\mathrm{eq}}$. For a small time-dependent external protocol $h : [0, \infty) \to \mathbb{R}$, bounded and piecewise continuous (so steps are allowed), coupling to a smooth bounded observable $B$ via the perturbed Hamiltonian $H(t) = H_0 - h(t) B$ (respectively perturbed potential $U(t) = U - h(t) B$), let $\langle A \rangle_{h}(t)$ be the perturbed expectation of a smooth observable $A$ started from $\rho_{\mathrm{eq}}$ at $t = 0$.
 
 **Theorem (Kubo, 1957; classical and quantum fluctuation–dissipation theorem).**
 
@@ -27,15 +27,15 @@ $$
 R_{AB}(t) = \frac{i}{\hbar}\, \langle [A(t), B(0)] \rangle_{\mathrm{eq}} \qquad (t > 0).
 $$
 
-With the one-sided Fourier susceptibility and unsymmetrized power spectrum defined by
+For finite-dimensional $H_0$ the correlation $\langle A(t) A(0) \rangle_{\mathrm{eq}}$ does not decay, so the one-sided Fourier susceptibility and the unsymmetrized power spectrum are tempered distributions in $\omega$, defined by the Abel limit and the distributional Fourier transform
 
 $$
-\hat{\chi}_{AA}(\omega) = \int_0^{\infty} e^{i\omega t}\, R_{AA}(t)\, dt,
+\hat{\chi}_{AA}(\omega) = \lim_{\eta \downarrow 0} \int_0^{\infty} e^{i\omega t - \eta t}\, R_{AA}(t)\, dt,
 \qquad
-S_{AA}(\omega) = \int_{-\infty}^{\infty} e^{i\omega t}\, \langle A(t) A(0) \rangle_{\mathrm{eq}}\, dt,
+S_{AA}(\omega) = \int_{-\infty}^{\infty} e^{i\omega t}\, \langle A(t) A(0) \rangle_{\mathrm{eq}}\, dt
 $$
 
-the KMS symmetry $S_{AA}(-\omega) = e^{-\beta \hbar \omega} S_{AA}(\omega)$ yields the Callen–Welton relation:
+(the limit taken in the sense of tempered distributions; $S_{AA}$ is a finite sum of point masses at the Bohr frequencies). The KMS symmetry $S_{AA}(-\omega) = e^{-\beta \hbar \omega} S_{AA}(\omega)$ yields the Callen–Welton relation, as an identity of tempered distributions on $\mathbb{R}$:
 
 $$
 \operatorname{Im} \hat{\chi}_{AA}(\omega) = \frac{1 - e^{-\beta \hbar \omega}}{2\hbar}\, S_{AA}(\omega).
@@ -44,7 +44,6 @@ $$
 ## Depends on
 
 - [Fokker–Planck detailed balance, zero probability flux, and reversibility](fokker-planck-detailed-balance-and-reversibility.md): equilibrium Gibbs stationarity and detailed balance
-- [Fluctuation–dissipation: kB β² Var E = −kB β² dU/dβ](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/heat-capacity-eq-neg-mul-deriv-mean-ener.md): static equilibrium fluctuation–response identity $C_V = k_B \beta^2 \operatorname{Var}(E)$
 
 ## Proof depends on
 

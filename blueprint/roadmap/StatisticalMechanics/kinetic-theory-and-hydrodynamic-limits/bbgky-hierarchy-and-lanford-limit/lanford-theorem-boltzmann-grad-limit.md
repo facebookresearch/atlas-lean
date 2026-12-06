@@ -15,14 +15,16 @@ $$
 f_{0,N}(Z_N) = \frac{1}{\mathcal{Z}_N}\, \mathbf{1}_{\mathcal{D}_N^\varepsilon}(Z_N) \prod_{i=1}^{N} f_0(x_i, v_i).
 $$
 
-**Theorem (Lanford, 1975; Gallagher–Saint-Raymond–Texier, 2013).** There exists an explicit positive time $T^* = T^*(\beta_0, \mu_0) > 0$ (of the order of a universal fraction of the mean free time $C_d e^{\mu_0} \beta_0^{(d+1)/2}$) such that:
+**Theorem (Lanford, 1975; Gallagher–Saint-Raymond–Texier, 2013).** There exists an explicit positive time $T^* = T^*(\beta_0, \mu_0) > 0$ (for large $\beta_0$ of the order of $e^{\mu_0} \beta_0^{d/2}$; Gallagher–Saint-Raymond–Texier, Remark 5.1.5) such that:
 
-1. The inhomogeneous hard-sphere Boltzmann equation $\partial_t f + v \cdot \nabla_x f = Q_{\mathrm{HS}}(f, f)$ with initial datum $f_0$ has a unique mild solution $f$ on $[0, T^*]$ in the Maxwellian-weighted $L^\infty$ space.
-2. In the Boltzmann–Grad limit $N \to \infty$, $N \varepsilon^{d-1} = 1$, for every fixed $s \ge 1$ and every $t \in [0, T^*]$, the $s$-particle marginal $f_N^{(s)}(t)$ of the deterministic hard-sphere Liouville flow converges almost everywhere (and uniformly on compact sets outside the collision/recollision diagonal) to $f(t)^{\otimes s}$:
+1. The inhomogeneous hard-sphere Boltzmann equation $\partial_t f + v \cdot \nabla_x f = Q_{\mathrm{HS}}(f, f)$, with the hard-sphere collision operator $Q_{\mathrm{HS}}$ of [the Boltzmann–Grad page](boltzmann-grad-scaling-and-molecular-chaos.md), with initial datum $f_0$ has a unique mild solution $f$ on $[0, T^*]$ in the Maxwellian-weighted $L^\infty$ space.
+2. In the Boltzmann–Grad limit $N \to \infty$, $N \varepsilon^{d-1} = 1$, for every fixed $s \ge 1$ and every $t \in [0, T^*]$, the $s$-particle marginal $f_N^{(s)}(t)$ of the deterministic hard-sphere Liouville flow converges to $f(t)^{\otimes s}$ in the sense of observables (Gallagher–Saint-Raymond–Texier, Definition 6.2.1): for every $\varphi_s \in C_c(\mathbb{R}^{ds})$,
 
 $$
-\lim_{\substack{N \to \infty \\ N \varepsilon^{d-1} = 1}} f_N^{(s)}(t, Z_s) = \prod_{i=1}^{s} f(t, x_i, v_i).
+\lim_{\substack{N \to \infty \\ N \varepsilon^{d-1} = 1}} \int \varphi_s(V_s)\, f_N^{(s)}(t, X_s, V_s)\, dV_s = \int \varphi_s(V_s) \prod_{i=1}^{s} f(t, x_i, v_i)\, dV_s,
 $$
+
+locally uniformly in $X_s = (x_1, \dots, x_s)$ outside the diagonals $\{x_i = x_j\}$.
 
 Lanford's theorem rigorously resolves the emergence of irreversible Boltzmann dynamics from time-reversible Newtonian hard-sphere collisions on $[0, T^*]$ without assuming molecular chaos at positive times.
 
@@ -43,5 +45,5 @@ Decompose Lanford's proof into: (1) functional spaces with Maxwellian weights $e
 ## Sources
 
 - O. E. Lanford III, "Time evolution of large classical systems", in *Dynamical Systems, Theory and Applications*, Lecture Notes in Physics 38, Springer, 1975, pp. 1–111, [doi:10.1007/3-540-07171-7_1](https://doi.org/10.1007/3-540-07171-7_1).
-- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, EMS, 2013, Theorem 1 and Chapters 5–6, [doi:10.4171/129](https://doi.org/10.4171/129).
+- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, EMS, 2013, Theorem 1 and Chapters 5–6 (Theorem 8, Definition 6.2.1 and Remark 5.1.5 in the numbering of arXiv:1208.5753), [doi:10.4171/129](https://doi.org/10.4171/129).
 - C. Cercignani, R. Illner, and M. Pulvirenti, *The Mathematical Theory of Dilute Gases*, Springer, 1994, Chapter 4, [doi:10.1007/978-1-4419-8524-8](https://doi.org/10.1007/978-1-4419-8524-8).

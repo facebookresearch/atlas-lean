@@ -16,13 +16,19 @@ $$
 
 In this scaling, the total volume fraction occupied by spheres vanishes ($N \varepsilon_N^d \sim \alpha \varepsilon_N \to 0$, dilute gas), while the prefactor $(N - s) \varepsilon_N^{d-1}$ in the BBGKY hierarchy converges to $\alpha$ for every fixed $s \ge 1$, giving an $O(1)$ collision rate per particle per unit time.
 
-2. **Molecular chaos (Kac's chaoticity) and propagation of chaos.** A sequence of symmetric probability laws $(f_N)_{N \ge 1}$ is *$f$-chaotic* (satisfies *molecular chaos* with respect to a one-particle probability density $f$ on $\mathbb{R}^d \times \mathbb{R}^d$) if for every fixed integer $s \ge 1$, the $s$-particle marginal $f_N^{(s)}$ converges weakly (or locally uniformly outside the diagonal) to the $s$-fold tensor product $f^{\otimes s}$:
+2. **Molecular chaos (Kac's chaoticity) and propagation of chaos.** A sequence of symmetric probability laws $(f_N)_{N \ge 1}$ is *$f$-chaotic* (satisfies *molecular chaos* with respect to a one-particle probability density $f$ on $\mathbb{R}^d \times \mathbb{R}^d$) if for every fixed integer $s \ge 1$, the $s$-particle marginal $f_N^{(s)}$ converges weakly, as probability measures (against every bounded continuous test function on $(\mathbb{R}^d \times \mathbb{R}^d)^s$), to the $s$-fold tensor product $f^{\otimes s}$:
 
 $$
 f_N^{(s)} \longrightarrow f^{\otimes s} \qquad \text{as } N \to \infty.
 $$
 
-*Propagation of chaos* on a time interval $[0, t_{\max}]$ means that if the initial data $(f_{0,N})$ are $f_0$-chaotic, then for every $t \in [0, t_{\max}]$ the time-evolved marginals $(f_N^{(s)}(t))$ remain $f(t)$-chaotic, where $f(t)$ solves the inhomogeneous hard-sphere Boltzmann equation $\partial_t f + v \cdot \nabla_x f = \alpha\, Q_{\mathrm{HS}}(f, f)$ (with hard-sphere collision kernel $B_{\mathrm{HS}}(|v - v_*|, \cos\theta) = ((v - v_*) \cdot \omega)_+$ in $d = 3$, and its $d$-dimensional $\mathbb{S}^{d-1}$ analogue for $d \ge 2$).
+*Propagation of chaos* on a time interval $[0, t_{\max}]$ means that if the initial data $(f_{0,N})$ are $f_0$-chaotic, then for every $t \in [0, t_{\max}]$ the time-evolved marginals $(f_N^{(s)}(t))$ remain $f(t)$-chaotic, where $f(t)$ solves the inhomogeneous hard-sphere Boltzmann equation $\partial_t f + v \cdot \nabla_x f = \alpha\, Q_{\mathrm{HS}}(f, f)$ with the hard-sphere collision operator in the $\omega$-representation of Gallagher, Saint-Raymond and Texier,
+
+$$
+Q_{\mathrm{HS}}(f, f)(v) = \int_{\mathbb{R}^d} \int_{\mathbb{S}^{d-1}} \bigl(f(v')\, f(v_*') - f(v)\, f(v_*)\bigr)\, \bigl(\omega \cdot (v_* - v)\bigr)_+\, d\omega\, dv_*,
+$$
+
+with post-collisional velocities $v' = v + \omega \cdot (v_* - v)\, \omega$ and $v_*' = v_* - \omega \cdot (v_* - v)\, \omega$ (the dependence on $(t, x)$ suppressed).
 
 ## Depends on
 

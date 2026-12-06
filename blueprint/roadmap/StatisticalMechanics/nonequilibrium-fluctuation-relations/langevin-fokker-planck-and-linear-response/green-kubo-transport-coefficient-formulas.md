@@ -2,7 +2,7 @@
 
 Under integrable decay of equilibrium current autocorrelations, the Green–Kubo formulas express linear transport coefficients $L_{ij}$ (diffusivity, mobility, viscosity, conductivity) as time integrals $\beta \int_0^\infty \langle J_i(t) J_j(0) \rangle_{\mathrm{eq}}\,dt$.
 
-Consider a classical equilibrium system at inverse temperature $\beta > 0$ driven weakly by constant thermodynamic forces $F = (F_1, \dots, F_m) \in \mathbb{R}^m$ conjugate to centered microscopic fluxes (currents) $J = (J_1, \dots, J_m)$ with $J_i = \mathcal{L}_0 A_i$ (or microscopic phase-space currents $J_i = \dot{A}_i$, $\langle J_i \rangle_{\mathrm{eq}} = 0$). Assume the equilibrium current cross-correlation functions are absolutely integrable on $[0, \infty)$:
+Consider a classical Hamiltonian system with Hamiltonian $H_0$, in equilibrium at inverse temperature $\beta > 0$ with canonical distribution $\rho_{\mathrm{eq}} \propto e^{-\beta H_0}$, driven weakly by constant thermodynamic forces $F = (F_1, \dots, F_m) \in \mathbb{R}^m$ switched on at $t = 0$ through the perturbed Hamiltonian $H_F = H_0 - \sum_{j=1}^m F_j A_j$, with smooth bounded observables $A_j$ (Kubo's mechanical case). The conjugate microscopic currents are $J_i = \dot{A}_i$, the time derivatives along the unperturbed Hamiltonian flow, and they are centered, $\langle J_i \rangle_{\mathrm{eq}} = 0$. Assume the equilibrium current cross-correlation functions are absolutely integrable on $[0, \infty)$:
 
 $$
 \int_0^{\infty} \big|\langle J_i(t)\, J_j(0) \rangle_{\mathrm{eq}}\big|\, dt < \infty
@@ -11,7 +11,7 @@ $$
 
 **Theorem (Green, 1954; Kubo, 1957).**
 
-1. (General Green–Kubo matrix.) The linear-response transport matrix $L_{ij} = \lim_{t\to\infty} \partial_{F_j} \langle J_i(t)\rangle|_{0}$ relating the asymptotic linear-response currents $\sum_j L_{ij} F_j$ to small constant driving forces switched on at $t = 0$ is given by
+1. (General Green–Kubo matrix.) The linear-response transport matrix $L_{ij} = \lim_{t\to\infty} \partial_{F_j} \langle J_i(t)\rangle_F|_{F = 0}$, where $\langle J_i(t)\rangle_F$ is the expectation at time $t$ under the dynamics of $H_F$ started from $\rho_{\mathrm{eq}}$, relating the asymptotic linear-response currents $\sum_j L_{ij} F_j$ to small constant driving forces switched on at $t = 0$ is given by
 
 $$
 L_{ij} = \beta \int_0^{\infty} \langle J_i(t)\, J_j(0) \rangle_{\mathrm{eq}}\, dt

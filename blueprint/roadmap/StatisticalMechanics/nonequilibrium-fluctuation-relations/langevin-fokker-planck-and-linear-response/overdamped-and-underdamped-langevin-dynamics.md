@@ -24,6 +24,8 @@ Its law $\rho(t, q, p)$ evolves by the Kramers–Fokker–Planck equation $\part
 
 ## Depends on
 
+- [Existence of Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md): the driving Brownian motion
+- [Strong solutions of SDEs with Lipschitz coefficients](../../../Probability/stochastic-calculus/sde-lipschitz-exists-unique.md): the notion of a strong solution of an Itô SDE
 - [Pathwise solution of the Langevin equation](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/ou-path-solution.md): pathwise Ornstein–Uhlenbeck Langevin equation for quadratic potential
 - [Einstein relation](../../../Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/einstein-relation.md): Einstein fluctuation–dissipation relation $D = (\beta\gamma)^{-1}$
 

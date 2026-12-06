@@ -43,4 +43,4 @@ Expand into: (1) construction of truncated approximate collision operators $Q_n$
 ## Sources
 
 - R. J. DiPerna and P.-L. Lions, "On the Cauchy problem for Boltzmann equations: Global existence and weak stability", *Annals of Mathematics* 130 (1989), 321–366, Theorem I.1, [doi:10.2307/1971423](https://doi.org/10.2307/1971423).
-- C. Villani, "A review of mathematical topics in collisional kinetic theory", in *Handbook of Mathematical Fluid Dynamics*, Vol. I, North-Holland, 2002, Chapter 2, §2, [doi:10.1016/S1874-5792(02)80004-0](https://doi.org/10.1016/S1874-5792(02)80004-0).
+- C. Villani, "A review of mathematical topics in collisional kinetic theory", in *Handbook of Mathematical Fluid Dynamics*, Vol. I, North-Holland, 2002, Chapter 2, §3 (Theorem 5 and Corollary 5.1) and Chapter 1, §5.6, [doi:10.1016/S1874-5792(02)80004-0](https://doi.org/10.1016/S1874-5792(02)80004-0).
