@@ -25,7 +25,9 @@ deduce that $\mathbb E_T r_n = \mathbb E_T[f^* - f(x_T)] = \frac 1n \sum_{t=1}^n
 (Section 3.4.2, p. 53).
 
 *The setting.* The statement above is the source's definition, for the interaction of a strategy with a Markov kernel,
-the model of the source's arms on these pages.
+the model of the source's arms on these pages. The cumulative pseudo-regret is a function of the history
+$(X_1, Y_1, \dots, X_n, Y_n)$ of the interaction, and the strategy enters only through the law of that history. The
+supremum $f^*$ is taken in the real numbers.
 
 ## Sources
 
@@ -34,12 +36,3 @@ the model of the source's arms on these pages.
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
   <https://hal.science/hal-00747575v5>), Section 3.4.2, equations (3.13) and (3.14).
-
-## Depends on
-
-- [Noisy evaluations](noisy-evaluations.md)
-- [Mean-payoff function](mean-payoff-function.md)
-- [Best mean payoff](best-mean-payoff.md)
-- [The mean-payoff function is measurable with values in the unit interval](mean-payoff-function-is-measurable.md)
-- [Interaction of a strategy with noisy evaluations](strategies-and-interaction/interaction.md)
-- [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
