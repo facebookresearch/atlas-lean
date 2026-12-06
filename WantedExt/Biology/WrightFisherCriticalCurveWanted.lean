@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.Quasispecies
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.DiracProba
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -93,22 +94,15 @@ noncomputable def classProportionLaw {ℓ m : ℕ} (μ : ProbabilityMeasure (Occ
     (k : ℕ) : ProbabilityMeasure (Fin (k + 1) → ℝ) :=
   μ.map (classProportions k)
 
-/-- The stationary mean `E_μ[O(k) / m]` of the proportion of class `k` under the invariant law
-`μ`. For the irreducible, aperiodic occupancy chain on its finite state space this equals the
-long-time limit `lim_n E[O_n(k) / m]`, whatever the initial law. -/
+/-- The stationary mean `E_μ[O(k) / m]` of the proportion of class `k` under the law `μ`. -/
 noncomputable def stationaryMeanProportion {ℓ m : ℕ} (μ : ProbabilityMeasure (Occupancy ℓ m))
     (k : ℕ) : ℝ :=
   ∫ o, classProportion k o ∂(μ : Measure (Occupancy ℓ m))
 
-/-- The stationary variance `Var_μ(O(k) / m)` of the proportion of class `k` under the invariant
-law `μ`; it equals the long-time limit `lim_n Var(O_n(k) / m)` of the occupancy chain. -/
+/-- The stationary variance `Var_μ(O(k) / m)` of the proportion of class `k` under the law `μ`. -/
 noncomputable def stationaryVarianceProportion {ℓ m : ℕ}
     (μ : ProbabilityMeasure (Occupancy ℓ m)) (k : ℕ) : ℝ :=
   ProbabilityTheory.variance (classProportion k) (μ : Measure (Occupancy ℓ m))
-
-/-- The Dirac probability measure at `x`. -/
-noncomputable def diracProb {E : Type*} [MeasurableSpace E] (x : E) : ProbabilityMeasure E :=
-  ⟨Measure.dirac x, inferInstance⟩
 
 /-- The mean fitness `φ(r) = 1 + ∑_{h ≤ K} r_h (A h - 1)` of the class proportions `r`. -/
 noncomputable def meanFitness (A : ℕ → ℝ) (K : ℕ) (r : ℕ → ℝ) : ℝ :=
@@ -121,9 +115,8 @@ noncomputable def limitMap (A : ℕ → ℝ) (K : ℕ) (a : ℝ) (r : ℕ → �
     ∑ h ∈ Finset.range (i + 1), r h * A h * (Real.exp (-a) * a ^ (i - h) / (i - h).factorial)
 
 open scoped Classical in
-/-- `ρ⁰`: the fixed point of `limitMap` with positive master proportion (it exists and is unique
-when `A 0 * exp (-a) > 1`; junk value `0` otherwise). For the sharp peak `K = 0` its master
-coordinate is `(A 0 * exp (-a) - 1) / (A 0 - 1)`. -/
+/-- `ρ⁰`: a fixed point of `limitMap` with positive master proportion, chosen when one exists, and
+`0` otherwise. -/
 noncomputable def mainFixedPoint (A : ℕ → ℝ) (K : ℕ) (a : ℝ) : ℕ → ℝ :=
   if h : ∃ ρ : ℕ → ℝ, (∀ i, limitMap A K a ρ i = ρ i) ∧ 0 < ρ 0 then h.choose else 0
 
@@ -206,13 +199,13 @@ theorem_wanted tendsto_classProportionLaw_critical_curve
     (hμ : ∀ n, IsInvariantOccupancyLaw A κ (ℓ n) (m n) (q n) (μ n)) :
     ((α : EReal) * criticalExponent A K a < (Real.log κ : EReal) →
       ∀ k : ℕ,
-        Tendsto (fun n ↦ classProportionLaw (μ n) k) atTop (𝓝 (diracProb 0)) ∧
+        Tendsto (fun n ↦ classProportionLaw (μ n) k) atTop (𝓝 (diracProba 0)) ∧
         Tendsto (fun n ↦ stationaryMeanProportion (μ n) k) atTop (𝓝 0) ∧
         Tendsto (fun n ↦ stationaryVarianceProportion (μ n) k) atTop (𝓝 0)) ∧
     ((Real.log κ : EReal) < (α : EReal) * criticalExponent A K a →
       ∀ k : ℕ,
         Tendsto (fun n ↦ classProportionLaw (μ n) k) atTop
-          (𝓝 (diracProb fun i : Fin (k + 1) ↦ mainFixedPoint A K a i)) ∧
+          (𝓝 (diracProba fun i : Fin (k + 1) ↦ mainFixedPoint A K a i)) ∧
         Tendsto (fun n ↦ stationaryMeanProportion (μ n) k) atTop
           (𝓝 (mainFixedPoint A K a k)) ∧
         Tendsto (fun n ↦ stationaryVarianceProportion (μ n) k) atTop (𝓝 0))

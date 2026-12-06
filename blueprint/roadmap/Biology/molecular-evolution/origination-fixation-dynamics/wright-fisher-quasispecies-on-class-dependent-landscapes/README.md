@@ -10,7 +10,6 @@
 - [Class Proportion Law](class-proportion-law.md)
 - [Stationary Mean Proportion](stationary-mean-proportion.md)
 - [Stationary Variance Proportion](stationary-variance-proportion.md)
-- [Dirac Prob](dirac-prob.md)
 - [Mean Fitness](mean-fitness.md)
 - [Limit Map](limit-map.md)
 - [Main Fixed Point](main-fixed-point.md)
