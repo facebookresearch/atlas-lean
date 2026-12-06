@@ -15,8 +15,8 @@ public import MathlibExt.GameTheory.MechanismDesign.AnonymousPostedPrice
 
 /-! # Anonymous-pricing revenue at high prices (Lemma 10 of Jin, Lu, Qi, Tang and Xiao)
 
-For independent buyers with laws `μ i` on `[0, ∞)` whose raw revenue curves are concave on
-`(0, 1]`, the expected receipt of the common posted price `p`,
+For finitely many independent buyers with laws `μ i` on `[0, ∞)` whose raw revenue curves are
+concave on `(0, 1]`, the expected receipt of the common posted price `p`,
 the integral of `anonymousReceipt p` against `Measure.pi μ`, tends to
 `∑ᵢ limitAtZero (revenueCurve (μ i))` as `p → ∞` (`tendsto_integral_anonymousReceipt_atTop`).
 This is a limit: no finite price need earn the sum. For one equal-revenue buyer of curve `1 - q`
@@ -31,7 +31,8 @@ open MeasureTheory Set Filter Topology
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- **High-price limit of one minus a product.** If `p (1 - fᵢ(p)) → cᵢ` for each `i`, then
+/-- **High-price limit of one minus a product.** For a finite family of real functions `fᵢ`, if
+`p (1 - fᵢ(p)) → cᵢ` for each `i`, then
 `p (1 - ∏ᵢ fᵢ(p)) → ∑ᵢ cᵢ` as `p → ∞`. -/
 theorem tendsto_mul_one_sub_prod : ∀ {n : ℕ} (f : Fin n → ℝ → ℝ) (c : Fin n → ℝ),
     (∀ i, Tendsto (fun p => p * (1 - f i p)) atTop (𝓝 (c i))) →
@@ -55,9 +56,10 @@ theorem tendsto_mul_one_sub_prod : ∀ {n : ℕ} (f : Fin n → ℝ → ℝ) (c 
     refine key.congr fun p => ?_
     rw [Fin.prod_univ_succ]; ring
 
-/-- **Lemma 10 for value laws.** For independent buyers with probability laws `μ i` on `[0, ∞)`
-whose raw revenue curves are concave on `(0, 1]`, the expected receipt of the common posted price
-`p` tends to `∑ᵢ limitAtZero (revenueCurve (μ i))` as `p → ∞`. This is the sum of the right
+/-- **Lemma 10 for value laws.** For finitely many independent buyers with probability laws `μ i`
+on `[0, ∞)` whose raw revenue curves are concave on `(0, 1]`, the expected receipt of the common
+posted price `p` tends to `∑ᵢ limitAtZero (revenueCurve (μ i))` as `p → ∞`. This is the sum
+of the right
 limits of the raw curves at zero, not the sum
 of their values at zero or a claim that a finite price attains it.
 
