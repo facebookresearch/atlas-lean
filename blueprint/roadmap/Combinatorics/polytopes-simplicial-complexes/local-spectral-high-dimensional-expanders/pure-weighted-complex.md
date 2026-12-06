@@ -10,9 +10,7 @@ $$
 
 When unspecified, $\Pi_d$ is uniform on $X(d)$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Finite abstract simplicial complex](../rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
 
