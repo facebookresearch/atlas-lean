@@ -13,6 +13,7 @@ public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.InformationTheory.Hamming
 
 @[expose] public section
 
@@ -46,11 +47,8 @@ noncomputable def mutationMeasure (κ ℓ : ℕ) (q : ℝ) (u : Genotype κ ℓ)
     Measure (Genotype κ ℓ) :=
   Measure.sum fun v => ENNReal.ofReal (mutationKernel κ ℓ q u v) • Measure.dirac v
 
-/-- Hamming distance: the number of loci where two genotypes differ. -/
-def hammingDist {κ ℓ : ℕ} (u v : Genotype κ ℓ) : ℕ :=
-  (Finset.univ.filter (fun i => u i ≠ v i)).card
-
-/-- The `k`-th Hamming class `C_k`: genotypes at distance `k` from the master. -/
+/-- The `k`-th Hamming class `C_k`: genotypes at Hamming distance `k` (Mathlib's
+`hammingDist`, the number of loci where they differ) from the master. -/
 def hammingClass (κ ℓ : ℕ) (wstar : Genotype κ ℓ) (k : ℕ) :
     Finset (Genotype κ ℓ) :=
   Finset.univ.filter (fun u => hammingDist u wstar = k)
@@ -75,8 +73,7 @@ noncomputable def quasispeciesLimit (σ a : ℝ) (k : ℕ) : ℝ :=
 starting from a single individual; each `u` individual has an independent
 Poisson(`A(u)`) number of children recorded in `ξ`, and each child mutates
 independently with law `M(u, ·)` recorded in `μ`. All offspring counts and
-mutant types are jointly independent (via a sum codomain). The null population
-is absorbing by the recursion. -/
+mutant types are jointly independent (via a sum codomain). -/
 def IsSharpPeakProcess {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (κ ℓ : ℕ) (σ q : ℝ) (wstar : Genotype κ ℓ)
     (X : ℕ → Ω → (Genotype κ ℓ → ℕ))
@@ -114,10 +111,9 @@ the almost-sure inner limits follow its appeal to the multitype Galton–Watson
 limit theory; frequencies and the series are totalized as above.
 
 Source: J. Dalmau, "The distribution of the quasispecies for a Galton–Watson
-process on the sharp peak landscape", arXiv:1411.4488, Section 2 (model) and
-Section 3 (Theorem 1), https://doi.org/10.48550/arXiv.1411.4488. Published
-version: Journal of Applied Probability 53(2) (2016), 606–613,
-https://doi.org/10.1017/jpr.2016.25. -/
+process on the sharp peak landscape", Journal of Applied Probability 53(2) (2016),
+606–613, https://doi.org/10.1017/jpr.2016.25; arXiv:1411.4488v4, §2 pp. 4–5 (model)
+and Theorem 1, §3 p. 6, https://doi.org/10.48550/arXiv.1411.4488. -/
 public theorem_wanted quasispecies_sharp_peak
     (κ : ℕ) (hκ : 2 ≤ κ)
     (σ a : ℝ) (hσ : 1 < σ) (ha : 0 < a)

@@ -7,7 +7,6 @@ Branching-process versions of Eigen's quasispecies model: genotypes reproduce in
 - [Mutation Prob](mutation-prob.md)
 - [Mutation Kernel](mutation-kernel.md)
 - [Mutation Measure](mutation-measure.md)
-- [Hamming Dist](hamming-dist.md)
 - [Hamming Class](hamming-class.md)
 - [Total Pop](total-pop.md)
 - [Class Freq](class-freq.md)
