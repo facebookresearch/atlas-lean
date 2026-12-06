@@ -10,13 +10,11 @@ For a polynomial $f(\bar{u})$ in $n$ variables, a size $s$ and a degree bound $\
 
 The proof reduces the negation of the iterated weak rank principle, that an $m \times m$ matrix of rank greater than $n$ cannot be written as a product of an $m \times n$ and an $n \times m$ matrix, to $\mathrm{lb}(f, s, \ell)$: under a substitution, every axiom of $\mathrm{lb}(f, s, \ell)$ has a short $\mathsf{PCR}$ derivation from the iterated rank axioms, so a short refutation of $\mathrm{lb}$ would give a short refutation of the rank system, which is known to be hard for $\mathsf{PCR}$ over $\mathbb{F}_2$. This is the first unconditional hardness result for proving an algebraic circuit lower bound and a weak algebraic analogue of the Krajíček–Razborov conjecture; in contrast, the rank-based constant-depth lower bounds for the Permanent are provable in $\mathsf{VNC}^2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Arithmetic circuits](../../../algebraic-complexity/arithmetic-circuits/arithmetic-circuit.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
