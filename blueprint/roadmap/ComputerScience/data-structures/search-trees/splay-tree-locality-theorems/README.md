@@ -6,3 +6,5 @@
 - [Working-set theorem for splay trees](working-set-theorem.md)
 - [Finger distance on consecutive natural keys](finger-dist-icc.md)
 - [Splaying preserves finger distance](finger-dist-inorder-splay.md)
+- [Access Finger Distance](access-finger-distance.md)
+- [Access Working Set Number](access-working-set-number.md)
