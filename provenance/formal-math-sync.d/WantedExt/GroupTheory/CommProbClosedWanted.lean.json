@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/CommProbClosedWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3c9191508ad60bc0cc776f3f7f3e48870ae86518f4ab0fcb88ab950e1b2d84a4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: Move the proved `commProb_closed` to MathlibExt/GroupTheory/CommProbClosed.lean and re-export it here.", "upstream_commit": "45bd666548d71d073bce5c6c649f98011ade5da6", "upstream_sha256": "8a4a226a83fbfad3ccff5c353724c44eb000a671f1786f422779e74820676783"}
+    {"path": "WantedExt/GroupTheory/CommProbClosedWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e9138cb047bfc154d57d7f26bed6f074b377013d17436250b48de069f5a55a0a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: Move the proved `commProb_closed` to MathlibExt/GroupTheory/CommProbClosed.lean and re-export it here.", "upstream_commit": "45bd666548d71d073bce5c6c649f98011ade5da6", "upstream_sha256": "8a4a226a83fbfad3ccff5c353724c44eb000a671f1786f422779e74820676783"}
   ]
 }
