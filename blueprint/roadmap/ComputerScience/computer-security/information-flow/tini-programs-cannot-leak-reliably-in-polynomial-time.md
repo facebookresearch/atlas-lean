@@ -11,7 +11,9 @@ observation that no further output follows.
 
 The proof labels the tree of observations of length at most $t_N$ by knowledge sets and shows that under TINI it has at most $t_N + 1$ leaves.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Termination-insensitive noninterference for programs with output](termination-insensitive-noninterference-for-programs-with-output.md)
 
