@@ -1,36 +1,27 @@
-# Product vertices in a block of a 2S-partition of matrix multiplication
+# The S-combination number of matrix multiplication
 
-Each block of a $2S$-partition of a classical matrix-multiplication DAG contains $O(S^{3/2})$ elementary products.
+For classical matrix multiplication, Hong and Kung's $S$-combination number $H(S)$ is $O(S^{3/2})$.
 
-Let $G_{\mathrm{MM}}(n)$ be any computation DAG for multiplying two $n \times n$ matrices $A$ and $B$ via the $n^3$ distinct elementary products $A_{ik} B_{kj}$ ($1 \le i, j, k \le n$) summed into $C_{ij} = \sum_{k=1}^n A_{ik} B_{kj}$ with disjoint summation trees (Hong and Kung's independent evaluation of multivariate expressions, Section 6). Let $S \ge 3$ be the number of red pebbles.
+Consider the problem of evaluating multivariate polynomial expressions $y_1, \dots, y_m$ in indeterminates $x_1, \dots, x_n$, each a sum of distinct terms. For a set $X$ of $x_i$'s or products of $x_i$'s and an output $y$, let $h(y, X)$ be the number of terms of $y$ that can be obtained from $X$ directly or by multiplying elements of $X$, and for a set $Y$ of outputs let $h(Y, X) = \sum_{y \in Y} h(y, X)$. The **$S$-combination number** is
 
-**Theorem (derived in the proof of Hong–Kung's Theorem 6.1).** There is a constant $c$, independent of $n$ and $S$, such that in every valid [$2S$-partition](s-partition-of-a-computation-dag.md) $\{V_1, \dots, V_h\}$ of $G_{\mathrm{MM}}(n)$ each subset $V_r$ contains at most $c\, S^{3/2}$ elementary product vertices $A_{ik} B_{kj}$.
+$$
+H(S) = \max \{ h(Y, X) : |Y| \le S,\ |X| \le S \}.
+$$
 
-## Remarks
-
-Hong and Kung's Lemma 6.1 states $H(S) = O(S^{3/2})$ for the $S$-combination number $H$ of the matrix-multiplication computation; the per-block form above is the step of the proof of their Theorem 6.1 that uses it.
-
-With the three-dimensional Loomis–Whitney inequality, as in Irony, Toledo and Tiskin (Lemma 2.2), one may take $c = 2\sqrt{2}$, that is, at most $(2S)^{3/2}$ products per subset; this constant is derived here and is not stated by Hong and Kung.
+**Theorem (Hong–Kung, Lemma 6.1).** For matrix-matrix multiplication, with outputs the entries $C_{ij} = \sum_{k} A_{ik} B_{kj}$ of $C = AB$ and indeterminates the entries of $A$ and $B$, $H(S) = O(S^{3/2})$.
 
 ## Proof sketch
 
-Fix any subset $V_r$ of a $2S$-partition, with dominator set $D_r$ ($|D_r| \le 2S$) and minimum set $M_r$ ($|M_r| \le 2S$). Let $\Sigma_r \subseteq \{1,\dots,n\}^3$ be the set of triples $(i, j, k)$ whose product vertex $A_{ik} B_{kj}$ lies in $V_r$. Each $(i, k)$ appearing in $\Sigma_r$ requires an input path from $A_{ik}$ into $V_r$ to pass through $D_r$, so the projection $\pi_{ik}(\Sigma_r)$ has size at most $|D_r| \le 2S$; symmetrically $|\pi_{jk}(\Sigma_r)| \le 2S$. Every $(i, j)$ appearing in $\Sigma_r$ contributes to the summation tree for $C_{ij}$, whose disjointness implies that the highest vertex of $V_r$ in $C_{ij}$'s summation tree belongs to $M_r$, so $|\pi_{ij}(\Sigma_r)| \le |M_r| \le 2S$. By the [three-dimensional discrete Loomis–Whitney inequality](../../../Combinatorics/extremal-set-theory/loomis-whitney-and-brascamp-lieb-inequalities/card-sq-le-card-mul-card-mul-card.md),
-
-$$
-|\Sigma_r|^2 \le |\pi_{ik}(\Sigma_r)| \cdot |\pi_{jk}(\Sigma_r)| \cdot |\pi_{ij}(\Sigma_r)| \le (2S)^3,
-$$
-
-whence $|\Sigma_r| \le (2S)^{3/2}$.
+In the proof of Lemma 6.1, Hong and Kung fix a set $W$ of at most $S$ entries of $A$ and $B$ and split the entries of $A$ in $W$ into two classes, then count, for each class, the products $A_{ik} B_{kj}$ that $W$ allows.
 
 ## Depends on
 
-- [S-partition, dominator set, and minimum set of a computation DAG](s-partition-of-a-computation-dag.md)
+None.
 
 ## Proof depends on
 
-- [Discrete Loomis–Whitney inequality (three dimensions)](../../../Combinatorics/extremal-set-theory/loomis-whitney-and-brascamp-lieb-inequalities/card-sq-le-card-mul-card-mul-card.md)
+None.
 
 ## Sources
 
-- J.-W. Hong and H. T. Kung, "I/O Complexity: The Red-Blue Pebble Game", *Proceedings of the 13th Annual ACM Symposium on Theory of Computing (STOC '81)*, 1981, pp. 326–333, [doi:10.1145/800076.802486](https://doi.org/10.1145/800076.802486), Section 6, Lemma 6.1 and the proof of Theorem 6.1.
-- D. Irony, S. Toledo and A. Tiskin, "Communication Lower Bounds for Distributed-Memory Matrix Multiplication", *Journal of Parallel and Distributed Computing* 64(9):1017–1026, 2004, [doi:10.1016/j.jpdc.2004.03.021](https://doi.org/10.1016/j.jpdc.2004.03.021), Lemma 2.1 and Lemma 2.2.
+- J.-W. Hong and H. T. Kung, "I/O Complexity: The Red-Blue Pebble Game", *Proceedings of the 13th Annual ACM Symposium on Theory of Computing (STOC '81)*, 1981, pp. 326–333, [doi:10.1145/800076.802486](https://doi.org/10.1145/800076.802486), Section 6, the definition of the $S$-combination number and Lemma 6.1.

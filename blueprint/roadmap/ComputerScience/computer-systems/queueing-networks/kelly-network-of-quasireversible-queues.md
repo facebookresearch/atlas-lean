@@ -29,7 +29,6 @@ The [Jackson network](../../../Probability/queueing-theory/product-form-networks
 ## Proof depends on
 
 - [Quasireversible Markovian queue](quasireversible-queue.md)
-- [Rate criterion for quasireversibility](quasireversibility-rate-criterion.md)
 
 ## Sources
 

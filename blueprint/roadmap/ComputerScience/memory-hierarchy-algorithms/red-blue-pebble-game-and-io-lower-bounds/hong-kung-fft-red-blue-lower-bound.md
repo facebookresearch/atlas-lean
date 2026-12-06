@@ -10,10 +10,6 @@ $$
 Q\bigl(G_{\mathrm{FFT}}(n), S\bigr) \cdot \log S = \Omega(n \log n).
 $$
 
-## Remarks
-
-Derived here, and not stated by Hong and Kung: with the [dominator-set bound](fft-dominator-set-size-bound.md) $|U| \le 2 d \log_2 d$, every $2S$-dominator partition has $P_D(2S) \ge n(\log_2 n + 1)/(4 S \log_2(2S))$, and for $k \ge 5$ and $3 \le S \le n/8$ this gives $Q \ge n(\log_2 n + 1)/(8 \log_2(2S))$.
-
 ## Proof sketch
 
 By the [dominator-set bound](fft-dominator-set-size-bound.md) from the proof of Theorem 4.1, each subset of a $2S$-dominator partition has $O(S \log S)$ of the $n(\log_2 n + 1)$ vertices, and the [$S$-partition theorem](hong-kung-s-partition-io-lower-bound.md) gives $Q \ge S(P_D(2S) - 1)$.

@@ -8,4 +8,4 @@ Hong–Kung red–blue pebble game, $S$-partitions of computation DAGs, and I/O 
 - [Hong–Kung FFT I/O lower bound in the red–blue pebble game](hong-kung-fft-red-blue-lower-bound.md)
 - [Dominated vertex sets of the FFT butterfly DAG](fft-dominator-set-size-bound.md)
 - [Hong–Kung red–blue I/O lower bound for classical matrix multiplication](hong-kung-matrix-multiplication-red-blue-lower-bound.md)
-- [Product vertices in a block of a 2S-partition of matrix multiplication](matrix-multiplication-partition-block-bound.md)
+- [The S-combination number of matrix multiplication](matrix-multiplication-partition-block-bound.md)

@@ -10,13 +10,9 @@ $$
 Q\bigl(G_{\mathrm{MM}}(n), S\bigr) = \Omega\!\left(\frac{n^3}{\sqrt{S}}\right).
 $$
 
-## Remarks
-
-With the constant $(2S)^{3/2}$ of the linked block bound, the same argument gives $Q \ge n^3/(2\sqrt{2}\sqrt{S}) - S$ for $n^3 > 2\sqrt{2}\, S^{3/2}$; this explicit form is derived here and is not stated by Hong and Kung.
-
 ## Proof sketch
 
-By the [block bound](matrix-multiplication-partition-block-bound.md), every $2S$-partition has at least $n^3/(c\, S^{3/2})$ subsets, and [Hong–Kung's $S$-partition theorem](hong-kung-s-partition-io-lower-bound.md) gives $Q \ge S(P(2S) - 1)$.
+By [Lemma 6.1](matrix-multiplication-partition-block-bound.md), $H(S) = O(S^{3/2})$, so in the proof of Theorem 6.1 every $2S$-partition has $\Omega(n^3 / S^{3/2})$ subsets, and [Hong–Kung's $S$-partition theorem](hong-kung-s-partition-io-lower-bound.md) gives $Q \ge S(P(2S) - 1)$.
 
 ## Depends on
 
@@ -27,7 +23,7 @@ By the [block bound](matrix-multiplication-partition-block-bound.md), every $2S$
 ## Proof depends on
 
 - [Hong–Kung S-partition I/O lower bound theorem](hong-kung-s-partition-io-lower-bound.md)
-- [Product vertices in a block of a 2S-partition of matrix multiplication](matrix-multiplication-partition-block-bound.md)
+- [The S-combination number of matrix multiplication](matrix-multiplication-partition-block-bound.md)
 
 ## Sources
 
