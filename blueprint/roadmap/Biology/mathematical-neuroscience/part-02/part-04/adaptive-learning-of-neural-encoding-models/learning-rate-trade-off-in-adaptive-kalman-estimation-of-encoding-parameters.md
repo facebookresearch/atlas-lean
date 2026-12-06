@@ -30,13 +30,13 @@ $$s = \frac{4h_1}{V^{-2} - h_1^2}, \qquad \text{valid when } V^{-2} > h_1^2 .$$
 
 (ii) To reach relative error $E$ within time $C$ at sampling interval $\Delta$, choose the smallest $s$ with $\big(\kappa_1/(\kappa_1 + s)\big)^{C/\Delta} \le E$, which has a closed-form solution.
 
-## Depends on
-
-- [Kalman filter step](../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/step.md)
-
 ## Expansion
 
 With a constant information rate $H$ in place of $\tilde v_t \tilde v_t' Z^{-1}$, the covariance recursion becomes the scalar Riccati recursion $\sigma \mapsto \big((\sigma + s)^{-1} + h\big)^{-1}$ in each eigendirection of $H$. Its fixed point, the filter's steady-state posterior variance, solves $h\kappa^2 + hs\kappa - s = 0$, whose positive root is $\kappa_m$ (the steady-state prior variance is $\kappa_m + s$). Because the true parameter is fixed, the actual error obeys $g_t = (1 - \kappa_m h_m)\, g_{t-1} - (\text{gain})\, z_t$ in each eigendirection, where $1 - \kappa_m h_m = \kappa_m/(\kappa_m + s)$ is the mean-error contraction factor; the stationary variance of this recursion is $(\kappa_m^2 + s\kappa_m)/(2\kappa_m + s) = 1/\sqrt{h_m^2 + 4h_m/s}$, smaller than the filter's own variance $\kappa_m$. A larger $s$ means less averaging: faster tracking of parameter changes, larger steady-state jitter. The same analysis extends to point-process filters for spiking encoding models, where the information matrix is replaced by its expected Fisher-information counterpart. In use, $V$ or $C$ is set from performance requirements and only the average of $\tilde v_t\tilde v_t'$ over training trajectories is needed.
+
+Statement prerequisites:
+
+- [Kalman filter step](../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/step.md)
 
 ## Sources
 
