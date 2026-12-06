@@ -23,3 +23,4 @@
 - [One le sq add sq](one-le-sq-add-sq.md)
 - [Decay of $\Theta_z - 1$](binary-theta-sub-one-is-big-o.md)
 - [$\Theta_z$ as a functional-equation pair](binary-theta-fepair.md)
+- [A uniform bound for `Θ_z - 1`](exists-norm-binary-theta-sub-one-le.md)

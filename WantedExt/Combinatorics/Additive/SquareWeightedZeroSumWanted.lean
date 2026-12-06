@@ -30,6 +30,7 @@ public import MathlibExt.NumberTheory.UnitSquareThreeSumset
 public import MathlibExt.Combinatorics.Additive.SquareWeightedOddTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedFourTermPattern
 public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoPower
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsEvenSquare
 
 namespace MetaMathlibExt
 
@@ -82,44 +83,6 @@ public theorem zeroSingleton_hasWeightedZeroSum (n : ℕ) (hn : 2 ≤ n) :
     omega
   · simp
 
-
-/-- **Square-weighted constants of even squares.** Let $n \ge 2$ be an even perfect square and let
-$S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$. Then the $S(n)$-weighted Davenport
-constant of $\mathbb{Z}_n$, with weights the representatives in $\{0, \dots, n - 1\}$ of the
-elements of $S(n)$, equals $4$. Moreover, some positive length $k$ forces every sequence of
-length $k$ in $\mathbb{Z}_n$ to have a non-empty consecutive $S(n)$-weighted zero-sum
-subsequence, and the least such length, the consecutive constant $C_{S(n)}$, equals $4$.
-
-Since the infimum of the empty set of natural numbers is $0$, the existence clause makes the
-equality $C_{S(n)} = 4$ nonvacuous.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 16. -/
-public theorem_wanted squareSet_constants_evenSquare (n : ℕ) (hn : 2 ≤ n)
-    (heven : Even n) (hsquare : IsSquare n) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 4 ∧
-      weightedConsecutiveConstant n (squareSet n) = 4
-
-/-- **Square-weighted zero-sum free unit pairs lift to odd prime powers.** Let $p$ be an odd
-prime, let $r \ge 1$, and let $x_1, x_2$ be units of $\mathbb{Z}_{p^r}$. Write $S(m)$ for the set
-of nonzero squares in $\mathbb{Z}_m$, and say that a sequence $(y_i)$ in $\mathbb{Z}_m$ has an
-$A$-weighted zero-sum subsequence when there are a non-empty set $J$ of indices and weights
-$a_j \in A$ for $j \in J$ with $\sum_{j \in J} a_j y_j = 0$. If the reduction
-$(\bar x_1, \bar x_2)$ of $(x_1, x_2)$ modulo $p$ has no $S(p)$-weighted zero-sum subsequence,
-then $(x_1, x_2)$ has no $S(p^r)$-weighted zero-sum subsequence.
-
-The paper states the hypothesis with $Q_p$, the set of nonzero quadratic residues modulo $p$,
-which equals $S(p)$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 18. -/
-public theorem_wanted no_squareWeightedSubseq_pair_of_reduction (p r : ℕ)
-    (hp : p.Prime) (hpOdd : Odd p) (hr : 0 < r) (S : Fin 2 → ZMod (p ^ r))
-    (hunit : ∀ i, IsUnit (S i))
-    (hred : ¬HasWeightedZeroSumSubseq (squareSet p)
-      (fun i => (ZMod.cast (S i) : ZMod p))) :
-    ¬HasWeightedZeroSumSubseq (squareSet (p ^ r)) S
 
 /-- **Square-weighted Davenport constant for an even 2-adic valuation of at least two.** Let
 $n \ge 2$ be a natural number whose exponent $v_2(n)$ of $2$ is even and at least $2$. Write
