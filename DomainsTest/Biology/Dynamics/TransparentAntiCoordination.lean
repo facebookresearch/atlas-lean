@@ -34,8 +34,8 @@ namespace DomainsTest.Biology.Dynamics.TransparentAntiCoordination
 open MathlibExt.GameTheory Domains.Biology.Dynamics.TransparentGame
   Domains.Biology.Dynamics.TransparentAntiCoordination
 
-/- The equilibrium statements of `nash_equilibria_and_dominance` for the Hawk–Dove payoffs
-`(S, P, T, R) = (4, 2, 1, 0)` at `p₁₂ = p₂₁ = 1/10`. -/
+/- The equilibrium statements of `nash_equilibria_and_dominance` and `isNash_insist_insist_iff`
+for the Hawk–Dove payoffs `(S, P, T, R) = (4, 2, 1, 0)` at `p₁₂ = p₂₁ = 1/10`. -/
 theorem hawkDove_isNash_tenth :
     (game 0 4 1 2 (1 / 10) (1 / 10)).IsNash ![⟨0, 0, 1⟩, ⟨1, 0, 1⟩] ∧
       (game 0 4 1 2 (1 / 10) (1 / 10)).IsNash ![⟨1, 0, 1⟩, ⟨0, 0, 1⟩] ∧
@@ -44,7 +44,8 @@ theorem hawkDove_isNash_tenth :
     (by norm_num) (by norm_num)).2.1 (1 / 10) (1 / 10) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)
   refine ⟨h.1.mpr (by norm_num), h.2.1.mpr (by norm_num), fun h11 => ?_⟩
-  have := h.2.2.1.mp h11
+  have := (isNash_insist_insist_iff (R := 0) (S := 4) (T := 1) (P := 2) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl).mp h11
   norm_num at this
 
 /- The Leader payoffs `(S, T, P, R) = (4, 3, 2, 1)` at `p₁₂ = 0`, `p₂₁ = 1/2`. -/
@@ -74,9 +75,8 @@ condition (6) holds strictly. -/
 theorem not_isNash_insist_insist_quarter :
     ¬ (game 2 4 3 1 (1 / 4) (1 / 4)).IsNash ![⟨1, 0, 1⟩, ⟨1, 0, 1⟩] := by
   intro h
-  have := ((nash_equilibria_and_dominance (R := 2) (S := 4) (T := 3) (P := 1) (by norm_num)
-    (by norm_num) (by norm_num)).2.1 (1 / 4) (1 / 4) (by norm_num) (by norm_num) (by norm_num)
-    le_rfl).2.2.1.mp h
+  have := (isNash_insist_insist_iff (R := 2) (S := 4) (T := 3) (P := 1) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl).mp h
   norm_num at this
 
 /- At the endpoint `p₁₂ = 0`, `p₂₁ = 1`, for `(S, T, R, P) = (4, 3, 2, 1)`: player 1 accommodating
@@ -108,9 +108,9 @@ theorem has both players insisting blindly with probability `3/4`. -/
 theorem exists_isNash_mixed_simultaneous :
     ∃ x y : unitInterval, (x : ℝ) = 3 / 4 ∧ (y : ℝ) = 3 / 4 ∧
       (game 2 4 3 1 0 0).IsNash ![⟨x, 0, 1⟩, ⟨y, 0, 1⟩] := by
-  obtain ⟨x, y, hx, hy, h, -⟩ := ((nash_equilibria_and_dominance (R := 2) (S := 4) (T := 3) (P := 1)
+  obtain ⟨x, y, hx, hy, h⟩ := ((nash_equilibria_and_dominance (R := 2) (S := 4) (T := 3) (P := 1)
     (by norm_num) (by norm_num) (by norm_num)).2.1 0 0 le_rfl le_rfl (by norm_num)
-    le_rfl).2.2.2.2.2.2.2.1 (by norm_num)
+    le_rfl).2.2.2.2 (by norm_num)
   exact ⟨x, y, by rw [hx]; norm_num, by rw [hy]; norm_num, h⟩
 
 end DomainsTest.Biology.Dynamics.TransparentAntiCoordination

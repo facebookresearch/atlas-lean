@@ -6,10 +6,12 @@ There is one real $C$ with these two properties for all integers $d,N\geq1$ and 
 Finite indexed vector sequences, Euclidean norm, and prefixes including the empty prefix and the whole family.
 
 ## Proof depends on
-A simultaneous signed-prefix selection bound and a transference argument from sign control to reordering zero-sum families.
+
+- A simultaneous signed-prefix selection bound.
+- [Signed prefixes imply bounded orderings](signed-prefixes-imply-bounded-orderings.md).
 
 ## Expansion
-State the Gaussian section and adaptive linear-equation estimate for the signing step; then separate the signed-prefix estimate from the transference to permutations. Account for the constant in both conclusions with a common absolute choice.
+State the Gaussian section and adaptive linear-equation estimate for the prescribed-order signing step. Separate the signed-prefix estimate from the rearrangement bound and use the transference for the second result. Account for the constant in both conclusions with a common absolute choice.
 
 ## Sources
 

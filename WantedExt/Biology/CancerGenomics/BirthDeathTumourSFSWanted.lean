@@ -21,8 +21,8 @@ Stein and Werner's identities for the cell tree of
 whose cells divide at rate `b ≥ 0` and die at rate `d ≥ 0` (`b + d > 0`), each daughter cell
 receiving an independent `Poisson(m)` number of new mutations. At a fixed time `t ≥ 0`:
 
-* the population size `Z(t)` has the law `p(N₀ → ·, t)` and mean `N(t) = N₀ e^{(b-d)t}`
-  (`popSize_law`, `integral_popSize`);
+* the population size `Z(t)` has the law `p(N₀ → ·, t)` (`popSize_law`); its mean
+  `N(t) = N₀ e^{(b-d)t}` is `Domains.Biology.CancerGenomics.BirthDeathTumourTree.integral_popSize`;
 * the spectrum `S_k^{(new)}` and burden `B^{(new)}` of new mutations are compound Poisson sums
   over the branches of width `k` and the living nodes of the tree, with the means and variances
   of Eqs. (5)–(6) and (15)–(16) (`sfsNewCount_compoundPoisson`, `burdenNewCount_compoundPoisson`);
@@ -75,16 +75,6 @@ public theorem_wanted popSize_law (m : ℝ≥0) {b d t : ℝ} (N₀ : ℕ) (hb :
     (hbd : 0 < b + d) (ht : 0 ≤ t) :
     (∀ y : ℕ, (noiseLaw m).real {ω | popSize N₀ b d t ω = y} = transitionProb b d t N₀ y) ∧
       (noiseLaw m).real (Survives N₀ b d t) = 1 - transitionProb b d t N₀ 0
-
-/-- **The expected population size.** Under the hypotheses of `popSize_law`, the population size
-`Z(t)` is integrable with mean `E[Z(t)] = N(t) = N₀ e^{(b-d)t}` (`expectedSize`).
-
-Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, after Eq. (2)
-(`N(t) = a e^{(b-d)t}`); D. G. Kendall (1948). -/
-public theorem_wanted integral_popSize (m : ℝ≥0) {b d t : ℝ} (N₀ : ℕ) (hb : 0 ≤ b) (hd : 0 ≤ d)
-    (hbd : 0 < b + d) (ht : 0 ≤ t) :
-    Integrable (fun ω ↦ (popSize N₀ b d t ω : ℝ)) (noiseLaw m) ∧
-      ∫ ω, (popSize N₀ b d t ω : ℝ) ∂(noiseLaw m) = expectedSize N₀ b d t
 
 /-- **The site frequency spectrum is a compound Poisson sum (Eqs. (4)–(6)).** For a tumour with
 `N₀ ≥ 1` cells at time `0`, rates `b ≥ 0`, `d ≥ 0` with `b + d > 0`, `Poisson(m)` new mutations on
