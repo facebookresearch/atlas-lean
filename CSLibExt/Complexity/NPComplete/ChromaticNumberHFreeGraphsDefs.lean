@@ -26,17 +26,16 @@ INSTANCE: a graph `G = (V, E)` (finite, simple, undirected) with no induced subg
 isomorphic to `H`, and a positive integer `K`.
 QUESTION: is `G` properly `K`-colorable?
 
-This is GRAPH COLORING (`CSLibExt.Complexity.NPComplete.GraphColoringDefs`) restricted to
-`H`-free graphs. Král', Kratochvíl, Tuza and Woeginger show that for a fixed graph `H` it is
-polynomial-time solvable if `H` is an induced subgraph of `P₄` or of `P₁ + P₃`, and
-NP-complete otherwise; the theorem below states the NP-complete side, for every such `H`. The
-instance type, the graph, the parent well-formedness condition and the question are those of
-the parent module (`GraphColoring.GraphColoringInstance`, `GraphColoring.Graph`,
-`GraphColoring.WellFormed`, `GraphColoring.GraphColoringFeasible`); `WellFormed` adds `0 < K`
-and the `H`-freeness of the graph. `H` is any graph on
-`Fin h`; induced subgraphs are Mathlib's `SimpleGraph.IsIndContained` (an embedding that
-preserves adjacency and non-adjacency), `Pₘ` is `SimpleGraph.pathGraph m`, and `P₁ + P₃` is the
-disjoint union `SimpleGraph.pathGraph 1 ⊕g SimpleGraph.pathGraph 3`.
+This is GRAPH COLORING (`CSLibExt.Complexity.NPComplete.GraphColoringDefs`) restricted to `H`-free
+graphs. Král', Kratochvíl, Tuza and Woeginger show that for a fixed graph `H` it is polynomial-time
+solvable if `H` is an induced subgraph of `P₄` or of `P₁ + P₃`, and NP-complete otherwise;
+`ChromaticNumberHFreeGraphsWanted` states the NP-complete side, for every such `H`. The instance
+type, the graph, the parent well-formedness condition and the question are those of the parent
+module (`GraphColoring.GraphColoringInstance`, `GraphColoring.Graph`, `GraphColoring.WellFormed`,
+`GraphColoring.GraphColoringFeasible`); `WellFormed` adds `0 < K` and the `H`-freeness of the graph.
+`H` is any graph on `Fin h`; induced subgraphs are Mathlib's `SimpleGraph.IsIndContained` (an
+embedding that preserves adjacency and non-adjacency), `Pₘ` is `SimpleGraph.pathGraph m`, and
+`P₁ + P₃` is the disjoint union `SimpleGraph.pathGraph 1 ⊕g SimpleGraph.pathGraph 3`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
