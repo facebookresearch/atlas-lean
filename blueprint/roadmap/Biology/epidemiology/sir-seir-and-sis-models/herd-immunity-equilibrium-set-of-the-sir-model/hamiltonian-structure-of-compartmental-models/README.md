@@ -2,7 +2,6 @@
 
 Poisson structures for epidemiological compartmental models with constant population, bi-Hamiltonian generalizations of the SIR model, and exact solutions from Casimir functions.
 
-- [To First](to-first.md)
 - [Poisson Matrix](poisson-matrix.md)
 - [Is Poisson](is-poisson.md)
 - [Poisson Bracket](poisson-bracket.md)
