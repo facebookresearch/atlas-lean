@@ -263,53 +263,29 @@ lemma cut_py_pos_open (k : ℤ) (hk : 1 ≤ k) :
     · intro h; have : (0 : ℤ) = k + 1 := py_inj h; omega
   rw [removeSite_apply_of_notMem hx]; exact py_ray_open k (by omega)
 
+/-- If `f k` is connected to `f (k + 1)` in `ω` for every `k ≥ 1`, then `f 1` is connected to
+`f m` in `ω` for every `m ≥ 1`. -/
+private lemma connected_chain {ω : ConfigSpace (Sym2 (Site d))} (f : ℤ → Site d)
+    (hstep : ∀ k : ℤ, 1 ≤ k → Connected d ω (f k) (f (k + 1))) (m : ℤ) (hm : 1 ≤ m) :
+    Connected d ω (f 1) (f m) :=
+  Int.leInduction (motive := fun n _ => Connected d ω (f 1) (f n)) (connected_refl ω (f 1))
+    (fun k hk ih => ih.trans (hstep k hk)) m hm
+
 lemma cut_connected_px_pos (m : ℤ) (hm : 1 ≤ m) :
-    Connected 2 (removeSite (px 0) threeRayConfig) (px 1) (px m) := by
-  obtain ⟨j, rfl⟩ : ∃ j : ℕ, m = 1 + j := ⟨(m - 1).toNat, by omega⟩
-  clear hm
-  induction j with
-  | zero => simpa using connected_refl _ (px 1)
-  | succ i ih =>
-    have hi : (1 : ℤ) ≤ 1 + i := by omega
-    have step : Connected 2 (removeSite (px 0) threeRayConfig) (px (1 + i)) (px (1 + (i : ℤ) +
-        1)) :=
-      IsOpenEdge.connected ⟨px_adj (1 + i), cut_px_pos_open (1 + i) hi⟩
-    have hcast : (1 : ℤ) + (i + 1 : ℕ) = (1 + (i : ℤ)) + 1 := by push_cast; ring
-    rw [hcast]; exact ih.trans step
+    Connected 2 (removeSite (px 0) threeRayConfig) (px 1) (px m) :=
+  connected_chain px (fun k hk => IsOpenEdge.connected ⟨px_adj k, cut_px_pos_open k hk⟩) m hm
 
 lemma cut_connected_px_neg (m : ℤ) (hm : 1 ≤ m) :
     Connected 2 (removeSite (px 0) threeRayConfig) (px (-1)) (px (-m)) := by
-  obtain ⟨j, rfl⟩ : ∃ j : ℕ, m = 1 + j := ⟨(m - 1).toNat, by omega⟩
-  clear hm
-  induction j with
-  | zero => simpa using connected_refl _ (px (-1))
-  | succ i ih =>
-    have hi : (-(1 + (i : ℤ)) - 1) ≤ -2 := by omega
-    have step : Connected 2 (removeSite (px 0) threeRayConfig)
-        (px (-(1 + (i : ℤ)) - 1)) (px (-(1 + (i : ℤ)))) := by
-      have hadj := px_adj (-(1 + (i : ℤ)) - 1)
-      rw [show (-(1 + (i : ℤ)) - 1) + 1 = -(1 + (i : ℤ)) by ring] at hadj
-      exact IsOpenEdge.connected ⟨hadj, by
-        have := cut_px_neg_open (-(1 + (i : ℤ)) - 1) hi
-        rwa [show (-(1 + (i : ℤ)) - 1) + 1 = -(1 + (i : ℤ)) by ring] at this⟩
-    rw [show -((1 : ℤ) + (i + 1 : ℕ)) = -(1 + (i : ℤ)) - 1 by push_cast; ring]
-    refine ih.trans ?_
-    rw [show -((1 : ℤ) + (i : ℕ)) = -(1 + (i : ℤ)) by ring]
-    exact step.symm
+  refine connected_chain (fun k => px (-k)) (fun k hk => ?_) m hm
+  have hopen : IsOpenEdge 2 (removeSite (px 0) threeRayConfig) (px (-(k + 1)))
+      (px (-(k + 1) + 1)) := ⟨px_adj (-(k + 1)), cut_px_neg_open (-(k + 1)) (by omega)⟩
+  rw [show -(k + 1) + 1 = -k by ring] at hopen
+  exact hopen.connected.symm
 
 lemma cut_connected_py_pos (m : ℤ) (hm : 1 ≤ m) :
-    Connected 2 (removeSite (px 0) threeRayConfig) (py 1) (py m) := by
-  obtain ⟨j, rfl⟩ : ∃ j : ℕ, m = 1 + j := ⟨(m - 1).toNat, by omega⟩
-  clear hm
-  induction j with
-  | zero => simpa using connected_refl _ (py 1)
-  | succ i ih =>
-    have hi : (1 : ℤ) ≤ 1 + i := by omega
-    have step : Connected 2 (removeSite (px 0) threeRayConfig) (py (1 + i)) (py (1 + (i : ℤ) +
-        1)) :=
-      IsOpenEdge.connected ⟨py_adj (1 + i), cut_py_pos_open (1 + i) hi⟩
-    have hcast : (1 : ℤ) + (i + 1 : ℕ) = (1 + (i : ℤ)) + 1 := by push_cast; ring
-    rw [hcast]; exact ih.trans step
+    Connected 2 (removeSite (px 0) threeRayConfig) (py 1) (py m) :=
+  connected_chain py (fun k hk => IsOpenEdge.connected ⟨py_adj k, cut_py_pos_open k hk⟩) m hm
 
 lemma px_pos_outside_box (n : ℕ) : px (n + 1) ∉ box 2 n := by
   rw [mem_box]; simp only [not_forall, not_le]; refine ⟨0, ?_⟩
@@ -397,13 +373,19 @@ lemma cut_px_pos_step {u v : Site 2} (hu : 1 ≤ u 0 ∧ u 1 = 0)
   · obtain ⟨h0, _, _⟩ := px_edge_coords he; omega
   · obtain ⟨hu0, _, _⟩ := py_edge_coords he; omega
 
+/-- If `P` holds at `u` and passes from `v` to `w` along every open edge `{v, w}` of `ω`, then `P`
+holds at every site connected to `u` in `ω`. -/
+private lemma connected_invariant {ω : ConfigSpace (Sym2 (Site d))} (P : Site d → Prop)
+    (hstep : ∀ v w, P v → (openSubgraph d ω).Adj v w → P w) {u y : Site d} (hu : P u)
+    (h : Connected d ω u y) : P y :=
+  SimpleGraph.Reachable.mem_subgraphVerts (G := openSubgraph d ω) h
+    (H := (⊤ : (openSubgraph d ω).Subgraph).induce {v | P v})
+    (fun v hv w hadj => ⟨hv, hstep v w hv hadj, hadj⟩) hu
+
 lemma cut_px_pos_invariant {u y : Site 2} (hu : 1 ≤ u 0 ∧ u 1 = 0)
     (h : Connected 2 (removeSite (px 0) threeRayConfig) u y) :
-    1 ≤ y 0 ∧ y 1 = 0 := by
-  obtain ⟨w⟩ := h
-  induction w with
-  | nil => exact hu
-  | @cons a b c hab w' ih => exact ih (cut_px_pos_step hu hab)
+    1 ≤ y 0 ∧ y 1 = 0 :=
+  connected_invariant (fun v => 1 ≤ v 0 ∧ v 1 = 0) (fun _ _ => cut_px_pos_step) hu h
 
 lemma cut_px_neg_step {u v : Site 2} (hu : u 0 ≤ -1 ∧ u 1 = 0)
     (hadj : (openSubgraph 2 (removeSite (px 0) threeRayConfig)).Adj u v) :
@@ -417,11 +399,8 @@ lemma cut_px_neg_step {u v : Site 2} (hu : u 0 ≤ -1 ∧ u 1 = 0)
 
 lemma cut_px_neg_invariant {u y : Site 2} (hu : u 0 ≤ -1 ∧ u 1 = 0)
     (h : Connected 2 (removeSite (px 0) threeRayConfig) u y) :
-    y 0 ≤ -1 ∧ y 1 = 0 := by
-  obtain ⟨w⟩ := h
-  induction w with
-  | nil => exact hu
-  | @cons a b c hab w' ih => exact ih (cut_px_neg_step hu hab)
+    y 0 ≤ -1 ∧ y 1 = 0 :=
+  connected_invariant (fun v => v 0 ≤ -1 ∧ v 1 = 0) (fun _ _ => cut_px_neg_step) hu h
 
 lemma cut_py_pos_step {u v : Site 2} (hu : u 0 = 0 ∧ 1 ≤ u 1)
     (hadj : (openSubgraph 2 (removeSite (px 0) threeRayConfig)).Adj u v) :
@@ -435,11 +414,8 @@ lemma cut_py_pos_step {u v : Site 2} (hu : u 0 = 0 ∧ 1 ≤ u 1)
 
 lemma cut_py_pos_invariant {u y : Site 2} (hu : u 0 = 0 ∧ 1 ≤ u 1)
     (h : Connected 2 (removeSite (px 0) threeRayConfig) u y) :
-    y 0 = 0 ∧ 1 ≤ y 1 := by
-  obtain ⟨w⟩ := h
-  induction w with
-  | nil => exact hu
-  | @cons a b c hab w' ih => exact ih (cut_py_pos_step hu hab)
+    y 0 = 0 ∧ 1 ≤ y 1 :=
+  connected_invariant (fun v => v 0 = 0 ∧ 1 ≤ v 1) (fun _ _ => cut_py_pos_step) hu h
 
 lemma cut_disconnect_pos_neg :
     ¬ Connected 2 (removeSite (px 0) threeRayConfig) (px 1) (px (-1)) := by

@@ -43,9 +43,9 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Fintype.Pi
+public import MathlibExt.Combinatorics.SimpleGraph.CartesianGridOpposability
 public import MathlibExt.Combinatorics.SimpleGraph.CartesianOppositionProducts
 public import MathlibExt.Combinatorics.SimpleGraph.CompatibleOppositionProducts
 public import MathlibExt.Combinatorics.SimpleGraph.RookGraph
@@ -53,6 +53,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.SnortOppositions
 public import MathlibExt.Combinatorics.SimpleGraph.StrongGridOpposability
 public import MathlibExt.GameTheory.SnortAlmostOppositionStrategy
 public import MathlibExt.GameTheory.SnortBishopGraph
+public import MathlibExt.GameTheory.SnortFirework
 public import MathlibExt.GameTheory.SnortKnightGraph
 public import MathlibExt.GameTheory.SnortOppositionStrategy
 public import MathlibExt.GraphTheory.SnortOppositionsExistsLargeTreeSnortSecondPlayerWins
@@ -62,36 +63,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 variable {V W : Type*}
-
-/-- **Snort response pairs.** In Snort on a finite graph $G$, a pair $(u, v)$ of vertices is a
-response pair if $u \neq v$, $u$ and $v$ are not adjacent (so the first player colouring $u$ and
-the second answering $v$ is legal), and the first player, now to move, loses from the position
-in which the first player has coloured $u$ and the second player has coloured $v$.
-
-The outcome is computed with a bound of $|V(G)| - 2$ further moves, the number of uncoloured
-vertices, so the bound never cuts the game short.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Section 3 (response
-pair). -/
-def IsSnortResponsePair [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (u v : V) : Prop :=
-  u ≠ v ∧ ¬ G.Adj u v ∧ snortMoverWins G (Fintype.card V - 2) {u} {v} = false
-
-/-- **Cartesian grid.** For $k \in \mathbb{N}$ and side lengths $n_1, \dots, n_k \in \mathbb{N}$,
-the $k$-dimensional Cartesian grid has as vertices the tuples $(x_1, \dots, x_k)$ of integers
-with $0 \le x_i < n_i$ for each $i$, and two tuples are adjacent when they differ in exactly one
-coordinate, and there by exactly one. It is the Cartesian product
-$P_{n_1} \square \cdots \square P_{n_k}$ of the paths $P_{n_i}$ on $n_i$ vertices.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Corollary 4 (Cartesian
-grids). -/
-def cartesianGrid {k : ℕ} (n : Fin k → ℕ) : SimpleGraph ((i : Fin k) → Fin (n i)) :=
-  SimpleGraph.fromRel fun x y => ∃ i, (x i : ℕ) + 1 = y i ∧ ∀ j, j ≠ i → x j = y j
-
-instance {k : ℕ} (n : Fin k → ℕ) : DecidableRel (cartesianGrid n).Adj := fun x y =>
-  inferInstanceAs (Decidable (x ≠ y ∧ _))
 
 /-- **King's graph.** For natural numbers $n$ and $m$, the king's graph of the $n \times m$
 board is the simple graph whose vertices are the pairs $(i, j)$ with $0 \le i < n$ and
@@ -141,32 +112,6 @@ check of `queenGraph` and `SimpleGraph.rookGraph`. -/
 theorem snort_two_by_two :
     SnortFirstPlayerWins (queenGraph 2 2) ∧ SnortSecondPlayerWins (SimpleGraph.rookGraph 2 2) := by
   unfold SnortFirstPlayerWins SnortSecondPlayerWins; decide
-
-/-- **Fireworks preserve second-player wins in Snort.** Let $G$ be a finite simple graph and let
-$(u, v)$ be a response pair of $G$ whose distance in $G$ is at least $3$ (infinite distance,
-when $u$ and $v$ lie in different components, is allowed). If the second player wins Snort on
-$G$, then for every natural number $n$ at least the number $|V(G)|$ of vertices of $G$, the
-second player wins Snort on the $n$-firework of $G$ at $(u, v)$.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Theorem 4. -/
-public theorem_wanted snortSecondPlayerWins_firework [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) (hG : SnortSecondPlayerWins G)
-    (huv : IsSnortResponsePair G u v) (hdist : 3 ≤ G.edist u v) (n : ℕ)
-    (hn : Fintype.card V ≤ n) [DecidableRel (firework G u v n).Adj] :
-    SnortSecondPlayerWins (firework G u v n)
-
-/-- **Opposability of Cartesian grids.** Let $k \ge 1$ and $n_1, \dots, n_k \ge 1$, and let
-$G = P_{n_1} \square \cdots \square P_{n_k}$ be the $k$-dimensional Cartesian grid, the Cartesian
-product of the paths $P_{n_i}$ on $n_i$ vertices. Then $G$ is almost opposable if and only if at
-most one of $n_1, \dots, n_k$ is even, and $G$ is opposable if more than one of them is even.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Corollary 4. -/
-public theorem_wanted cartesianGrid_opposability {k : ℕ} (hk : 1 ≤ k) (n : Fin k → ℕ)
-    (hn : ∀ i, 1 ≤ n i) :
-    (IsAlmostOpposable (cartesianGrid n) ↔ (Finset.univ.filter fun i => Even (n i)).card ≤ 1) ∧
-      (1 < (Finset.univ.filter fun i => Even (n i)).card → IsOpposable (cartesianGrid n))
 
 /-- **First player wins Peaceable Kings.** For all natural numbers $n \ge 1$ and $m \ge 1$, the
 first player wins Snort on the king's graph of the $n \times m$ board (the Peaceable Kings game).

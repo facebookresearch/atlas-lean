@@ -18,26 +18,13 @@ public import MathlibExt.Combinatorics.Enumerative.KingPermutationPatterns
 public import MathlibExt.Combinatorics.Enumerative.PermutationStatistics
 public import WantedExt.Combinatorics.Enumerative.OddFibonacciWanted
 public import MathlibExt.Combinatorics.Enumerative.KingFlatPOPAboveFourSymmetry
+public import MathlibExt.Combinatorics.Enumerative.KingPermutationsKingPermutationNotSeparable
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
-
-/-- **No king permutation of length at least $2$ is separable.** For every $n \ge 2$, every
-permutation $\sigma$ of $\{0, 1, \dots, n - 1\}$ in which adjacent entries never differ by exactly
-$1$, that is, $|\sigma(i + 1) - \sigma(i)| \ne 1$ whenever $i + 1 < n$, contains the classical
-pattern $2413$ or the classical pattern $3142$. Since the separable permutations are those
-avoiding both $2413$ and $3142$, no such permutation is separable.
-
-Source: Dan Li and Sergey Kitaev, *King Permutations and Partially Ordered Patterns*,
-INTEGERS 26 (2026), Article A59, Theorem 2 (`integers-2026-A59-thm-2`). -/
-public theorem_wanted king_permutation_not_separable (n : ℕ) (hn : 2 ≤ n)
-    (σ : Equiv.Perm (Fin n))
-    (hking : ∀ i j : Fin n, (j : ℕ) = i + 1 →
-      (σ i : ℕ) + 1 ≠ σ j ∧ (σ j : ℕ) + 1 ≠ σ i) :
-    HasPattern σ ![1, 3, 0, 2] ∨ HasPattern σ ![2, 0, 3, 1]
 
 /-- **Statistics of the permutation $123$.** The identity permutation of $\{0, 1, 2\}$, written
 $012$ in one-line notation and $123$ after shifting every value up by one, has two ascents, no

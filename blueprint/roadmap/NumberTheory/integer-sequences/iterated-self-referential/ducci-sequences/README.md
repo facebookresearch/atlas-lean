@@ -10,6 +10,7 @@
 - [Ducci predecessor criterion for even length](ducci-pred-iff.md)
 - [Length $L_m(n)$ of the basic Ducci sequence](ducci-max-length.md)
 - [Any return time bounds the length $L_m(n)$](ducci-max-length-le.md)
+- [Ducci length from a first return](ducci-max-length-eq-of-first-return.md)
 - [One Ducci step from the basic tuple in $\mathbb{Z}_5^4$](ducci-map-basic-five-four.md)
 - [The length $L_5(4)$ is at most $1$](ducci-max-length-five-four-le.md)
 - [Length one when the modulus is coprime to the even length](ducci-max-length-eq-one-of-coprime.md)

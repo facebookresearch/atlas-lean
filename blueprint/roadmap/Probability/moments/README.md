@@ -8,6 +8,7 @@ Means, variances and covariances, among them the variance of a sum and Chebyshev
 - [Proportionality of log amounts](proportionality-of-log-amounts/README.md)
 - [Variance of a finite sum](variance-of-a-finite-sum/README.md)
 - [Chebyshev's inequality](chebyshev-s-inequality/README.md)
+- [Centering and variance of finite sums](centering-and-variance-of-finite-sums/README.md)
 - [Covariance matrices](covariance-matrices/README.md)
 - [Covariance of random variables](covariance-of-random-variables/README.md)
 - [Conditioning does not increase variance](variance-cond-exp-le.md)

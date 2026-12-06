@@ -254,6 +254,19 @@ theorem readIds_pairwise_lt {α : Type u} (μs : List (Label α)) (s : Slot α)
     (readIds μs).Pairwise (· < ·) := by
   exact List.Pairwise.sublist (readIds_sublist_publishIds μs s h) hinc
 
+/-- Isolate the step at index `i` of a run: if `μs[i]? = some μ` and `s₀` reaches `s` along
+`μs`, then `s₀` reaches some `s_pre` along the first `i` labels, `s_pre` steps by `μ` to some
+`s_mid`, and `s_mid` reaches `s` along the labels after index `i`. -/
+private theorem mtr_step_at {α : Type u} {s₀ s : Slot α} {μs : List (Label α)} {i : ℕ}
+    {μ : Label α} (h : (registerLTS α).MTr s₀ μs s) (hi : μs[i]? = some μ) :
+    ∃ s_pre s_mid, (registerLTS α).MTr s₀ (μs.take i) s_pre ∧
+      (registerLTS α).Tr s_pre μ s_mid ∧ (registerLTS α).MTr s_mid (μs.drop (i + 1)) s := by
+  rw [← List.take_append_drop (i + 1) μs] at h
+  obtain ⟨s_mid, hpre, hsuf⟩ := mtr_split _ _ h
+  rw [List.take_add_one, hi, Option.toList_some] at hpre
+  obtain ⟨s_pre, hpre', hsingle⟩ := mtr_split _ _ hpre
+  exact ⟨s_pre, s_mid, hpre', mtr_singleton hsingle, hsuf⟩
+
 /-- Every publication whose ID is never returned by a read is still pending in the final
 slot, or was overwritten by a later publication with no read in between. -/
 theorem unreturned_pending_or_overwritten {α : Type u} (μs : List (Label α)) (s : Slot α)
@@ -262,18 +275,8 @@ theorem unreturned_pending_or_overwritten {α : Type u} (μs : List (Label α)) 
     s = some (n, v) ∨
       ∃ j, i < j ∧ (∃ m w, μs[j]? = some (.publish m w)) ∧
         ∀ k r, i < k → k < j → μs[k]? ≠ some (.read r) := by
-  have hsplit :
-      (registerLTS α).MTr none (List.take (i + 1) μs ++ List.drop (i + 1) μs) s := by
-    rw [List.take_append_drop]
-    exact h
-  obtain ⟨s_mid, hpre, hsuf⟩ := mtr_split _ _ hsplit
-  have htake : List.take (i + 1) μs = List.take i μs ++ [Label.publish n v] := by
-    rw [List.take_add_one, hi, Option.toList_some]
-  have hmid : s_mid = some (n, v) := by
-    rw [htake] at hpre
-    obtain ⟨s_pre, _, hsingle⟩ := mtr_split _ _ hpre
-    have htr := mtr_singleton hsingle
-    exact (registerLTS_tr_publish_iff _ _ _ _).mp htr
+  obtain ⟨_, s_mid, _, htr, hsuf⟩ := mtr_step_at h hi
+  have hmid : s_mid = some (n, v) := (registerLTS_tr_publish_iff _ _ _ _).mp htr
   revert hsuf
   cases hdrop : List.drop (i + 1) μs with
   | nil =>
@@ -282,31 +285,23 @@ theorem unreturned_pending_or_overwritten {α : Type u} (μs : List (Label α)) 
       cases hsuf
       exact hmid
   | cons hd tl =>
-      revert hdrop
+      intro hsuf
+      have e : μs[i + 1]? = some hd := by
+        rw [← List.head?_drop, hdrop, List.head?_cons]
       cases hd with
       | publish m w =>
-          intro hdrop hsuf
           right
-          refine ⟨i + 1, by omega, ⟨m, w, ?_⟩, ?_⟩
-          · have e := List.getElem?_drop (xs := μs) (i := i + 1) (j := 0)
-            rw [hdrop, List.getElem?_cons_zero] at e
-            have h10 : i + 1 + 0 = i + 1 := by omega
-            rw [h10] at e
-            exact e.symm
-          · intro k r hik hkj _
-            omega
+          refine ⟨i + 1, by omega, ⟨m, w, e⟩, ?_⟩
+          intro k r hik hkj _
+          omega
       | read r =>
-          intro hdrop hsuf
           cases hsuf with
           | stepL htr _ =>
               have hr := (registerLTS_tr_read_iff _ _ _).mp htr
               rw [hmid] at hr
               have hrr : r = some (n, v) := hr.1
-              have e := List.getElem?_drop (xs := μs) (i := i + 1) (j := 0)
-              rw [hdrop, List.getElem?_cons_zero] at e
-              have h10 : i + 1 + 0 = i + 1 := by omega
-              rw [h10, hrr] at e
-              have hmem : Label.read (some (n, v)) ∈ μs := List.mem_of_getElem? e.symm
+              rw [hrr] at e
+              have hmem : Label.read (some (n, v)) ∈ μs := List.mem_of_getElem? e
               have hcon : n ∈ readIds μs := by
                 simp only [readIds, List.mem_filterMap]
                 exact ⟨Label.read (some (n, v)), hmem, rfl⟩
@@ -362,17 +357,8 @@ theorem publish_pred_of_read {α : Type u} (μs : List (Label α)) (s : Slot α)
     (i : ℕ) (n : ℕ) (v : α) (hi : μs[i]? = some (.read (some (n, v)))) :
     0 < i ∧ μs[i - 1]? = some (.publish n v) := by
   have hil : i < μs.length := (List.getElem?_eq_some_iff.mp hi).1
-  have hsplit :
-      (registerLTS α).MTr none (List.take (i + 1) μs ++ List.drop (i + 1) μs) s := by
-    rw [List.take_append_drop]
-    exact h
-  obtain ⟨s_mid, hpre, _⟩ := mtr_split _ _ hsplit
-  have htake : List.take (i + 1) μs = List.take i μs ++ [Label.read (some (n, v))] := by
-    rw [List.take_add_one, hi, Option.toList_some]
-  rw [htake] at hpre
-  obtain ⟨s_pre, hpre', hsingle⟩ := mtr_split _ _ hpre
-  have hsp : s_pre = some (n, v) :=
-    ((registerLTS_tr_read_iff _ _ _).mp (mtr_singleton hsingle)).1.symm
+  obtain ⟨s_pre, _, hpre', htr, _⟩ := mtr_step_at h hi
+  have hsp : s_pre = some (n, v) := ((registerLTS_tr_read_iff _ _ _).mp htr).1.symm
   rcases getLast_publish_of_slot_some (List.take i μs) none hpre' hsp with
     ⟨_, hcon⟩ | hlast
   · cases hcon
