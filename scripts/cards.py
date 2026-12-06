@@ -2,9 +2,11 @@
 """Cards: the wiki's reading level, above its statement pages.
 
     python scripts/cards.py check [--dependencies FILE [--registry FILE]]
-           [--base-ledger DIR --base-links DIR --renames FILE]      validate the cards and the move ledger
+           [--base-ledger DIR --base-links DIR --renames FILE [--base-commit SHA]]
+                                                                    validate the cards and the move ledger
     python scripts/cards.py rollup OUTPUT.json --dependencies FILE [--registry FILE]
-           [--base-ledger DIR --base-links DIR --renames FILE]      check, then write the derived card data
+           [--base-ledger DIR --base-links DIR --renames FILE [--base-commit SHA]]
+                                                                    check, then write the derived card data
     python scripts/cards.py moves OUTPUT.json [--base REVISION]      check the move ledger alone, then write its receipt
 
 A card is one idea a reader navigates by: a concept card (a definition that a textbook would give its own
@@ -35,8 +37,11 @@ exactly when its type is a proposition; so every derived edge is `compiled`, `br
 page, `planned`. With --base-ledger (a folder holding the base commit's card-moves.jsonl and card-moves.d/, as
 scripts/ does), --base-links (the base commit's blueprint/links/) and --renames (`git diff --name-status -M BASE HEAD
 -- blueprint/roadmap`), the ledger is held to the base's (base_problems, guard) and every change since the base commit
-is checked against the rows of the fragments the base does not have. Run with a Python that has Autoform and the
-site's Markdown extensions installed (see blueprint-pages.yml).
+is checked against the rows of the fragments the base does not have; --base-commit (the base commit, which the
+repository holds; by default, in a GitHub Actions run of a pull request, the event's base commit, the one the card job
+fetches and reads the others from) lets the check read the base's blueprint, to tell whether the change leaves out of
+the site, by `published: false`, what the base served, and what. Run with a Python that has Autoform and the site's
+Markdown extensions installed (see blueprint-pages.yml).
 
 The wiki job runs rollup the same way before render, for the card data the site shows (hooks/card_pages.py):
 rollup removes its output first and writes it, whole, only once the check passed, so an error leaves no card data.
@@ -66,6 +71,7 @@ own row links no Lean declaration; they are data only, and nothing else here rea
 from __future__ import annotations
 
 import hashlib
+import html
 import importlib.util
 import json
 import os
@@ -73,6 +79,7 @@ import re
 import stat
 import subprocess
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from urllib.parse import unquote, urlsplit
@@ -731,14 +738,14 @@ def check_record(card: Card, by_id: dict[str, Path], annotations: dict[Path, dic
 def check(annotations: dict[Path, dict] | None = None, graph=None, committed: dict[Path, dict] | None = None,
           dependencies: dict | None = None, base_ledger: card_moves.BaseLedger | None = None,
           base_annotations: dict[Path, dict] | None = None, renames: list[tuple[str, str]] | None = None,
-          registry: dict | None = None) -> tuple[list[str], list[str]]:
+          registry: dict | None = None, base_tree: BaseTree | None = None) -> tuple[list[str], list[str]]:
     """The errors and the warnings about every card and the move ledger. ``graph`` is Autoform's graph of the
     checkout (loaded here when None and there are cards or ``dependencies``); ``committed`` the committed
     annotations (the checkout's when None); ``dependencies`` an extraction every credited page's dependencies must
     come from (the strict check, which also needs the ledger); ``base_ledger`` the base commit's move ledger
     (BaseLedger), whose files stay as they are; ``base_annotations`` the base commit's rows, against which every
-    changed address needs its row in a fragment the base does not have (check_moves); ``registry`` the build's
-    Mathlib registry."""
+    changed address needs its row in a fragment the base does not have (check_moves), ``base_tree`` its blueprint
+    (BaseTree); ``registry`` the build's Mathlib registry."""
     # A registry is read only once its form is the extractor's: a table of another type would otherwise stop the
     # check with a traceback rather than an error.
     if registry is not None and (problems := sync.registry_form_problems(registry)):
@@ -919,7 +926,7 @@ def check(annotations: dict[Path, dict] | None = None, graph=None, committed: di
     for cycle in cycles(teaching):
         warnings.append("`## Background` links go round: " + " -> ".join(node_id(path / "README.md") for path in cycle))
     errors += check_moves(annotations, cards, base_ledger, dependencies is not None, base_annotations, renames,
-                          notes=warnings, graph=graph)
+                          notes=warnings, graph=graph, base_tree=base_tree)
     pin = mathlib_pin()
     for folder, card in cards.items():
         readme = folder / "README.md"
@@ -1033,7 +1040,7 @@ class LiveFolders:
 def check_moves(annotations: dict[Path, dict], cards: dict[Path, Card], base: card_moves.BaseLedger | None = None,
                 required: bool = False, base_annotations: dict[Path, dict] | None = None,
                 renames: list[tuple[str, str]] | None = None, files: card_moves.Files | None = None,
-                notes: list[str] | None = None, graph=None) -> list[str]:
+                notes: list[str] | None = None, graph=None, base_tree: BaseTree | None = None) -> list[str]:
     """The errors of the move ledger: the frozen scripts/card-moves.jsonl and the fragments of scripts/card-moves.d/,
     read as one logical ledger (scripts/card_moves.py), each row named by its file and line. First the rules among
     the rows that need no other file, card_moves.check's, which the required check of every change runs on its own
@@ -1050,10 +1057,11 @@ def check_moves(annotations: dict[Path, dict], cards: dict[Path, Card], base: ca
     exist. With ``base_annotations``, the base commit's rows, and ``renames``, the roadmap files Git finds renamed
     since (old and new path below roadmap/), the rows of the fragments the base does not have, in the ledger's order,
     account for every change since the base (reconcile), the base's rows being published history; reconcile's
-    advisory notes go to ``notes``, which check reports as warnings, and the site hook's routes it asks about are found
-    on ``graph``, Autoform's graph of the checkout, loaded when first needed if not given (site_routes). ``files``:
-    the ledger's files as the caller read them (the moves command reads them once, to check and hash the same bytes),
-    instead of the checkout's."""
+    advisory notes go to ``notes``, which check reports as warnings, and it reads Autoform's graph of the checkout,
+    ``graph``, or loads it when None; and a folder whose addresses the ledger leads to that the change unpublishes
+    is an error naming the addresses the site would stop serving (unpublished_since_base, which reads the base's
+    blueprint from ``base_tree``). ``files``: the ledger's files as the caller read them (the moves command reads
+    them once, to check and hash the same bytes), instead of the checkout's."""
     errors: list[str] = []
     if files is None:
         try:
@@ -1175,19 +1183,39 @@ def check_moves(annotations: dict[Path, dict], cards: dict[Path, Card], base: ca
             data = base.data.get(path, current.get(path))
             if data is not None:
                 published_rows += [row for row in parse_ledger_rows(data) if isinstance(row, dict)]
-        cache: list[tuple[dict | None, str | None]] = []
+        cache: list[tuple[object, dict | None, str | None]] = []
 
-        def route_of(folder: str) -> tuple[str | None, str | None]:
-            """Where the site hook leads the old address of ``folder`` on the checkout (site_routes, once), and None;
-            or None and why that cannot be told."""
+        def site() -> tuple[object, dict | None, str | None]:
+            """Autoform's graph of the checkout (``graph``, or loaded here, once), and the routes the site hook keeps
+            for the ledger on render's index of it (site_routes), and None; or None, None and why they cannot be
+            told."""
             if not cache:
-                cache.append(site_routes(files, annotations, graph))
-            found, problem = cache[0]
-            return (None, problem) if found is None else (found.get(("folder", folder)), None)
+                loaded, found, problem = graph, None, None
+                if loaded is None:
+                    try:
+                        loaded = load_graph()
+                    except Exception as error:  # noqa: BLE001 - said: Autoform refuses the wiki
+                        problem = f"Autoform cannot load the wiki: {error}"
+                if problem is None:
+                    found, problem = site_routes(files, annotations, loaded)
+                cache.append((None, None, problem) if problem is not None else (loaded, found, None))
+            return cache[0]
 
         errors += reconcile(base_annotations, annotations, cards,
                             [row for row in rows if ledger.fresh is None or row.path in ledger.fresh], published_rows,
-                            retired, finals, renames or [], statements, successors, ledger.hint, rows, notes, route_of)
+                            retired, finals, renames or [], statements, successors, ledger.hint, rows, notes, site)
+        base_files = [(path, data) for path in (base.blobs if base is not None else ())
+                      if (data := base.data.get(path, current.get(path))) is not None]
+        # Where each row leads, in the ledger's order: a move's new address, a retirement's final replacement.
+        ends: list[tuple[card_moves.LedgerRow, str]] = []
+        for row in rows:
+            if row.kind in ("page", "folder"):
+                ends.append((row, row.fields["to"]))
+            else:
+                final = (finals if row.kind == "card" else successors).get(row.fields[row.kind])
+                if final is not None and final in by_id:
+                    ends.append((row, node_id(by_id[final])))
+        errors += unpublished_since_base(rows, files, base_files, annotations, base_annotations, site, base_tree, ends)
     return errors
 
 
@@ -1248,90 +1276,415 @@ def site_hook():
     return _HOOK[0]
 
 
-def roadmap_markdown(top: Path | None = None):
-    """The roadmap's Markdown files below ``top`` (the whole roadmap by default) that pinned Autoform reads, as it
-    finds them (graph.py, _discover_nodes): every regular `*.md` file, with hidden directories and hidden files, whose
-    names start with a dot, left out at any depth; as pairs of the directory, relative to the roadmap (`.` for the
-    roadmap itself), and the file's name."""
-    for directory, folders, names in os.walk(top or wiki.ROADMAP):
-        folders[:] = [name for name in folders if not name.startswith(".")]
-        here = Path(directory).relative_to(wiki.ROADMAP).as_posix()
-        for name in names:
-            if (name.endswith(".md") and not name.startswith(".")
-                    and stat.S_ISREG(os.lstat(Path(directory) / name).st_mode)):
-                yield here, name
-
-
-def withheld(graph, path: Path) -> bool:
-    """Whether the roadmap file ``path`` lies in a folder whose folder page says `published: false` (Autoform's
-    Graph.unpublished), which render leaves out of the site, with all it holds."""
-    found = Path(os.path.realpath(path))
-    return any(Path(folder) in found.parents for folder in graph.unpublished)
-
-
-def render_index(root: str = "roadmap", graph=None) -> dict[str, dict]:
-    """Render's search index of the checkout's roadmap as pinned Autoform writes it, by id, with each entry's kind and
-    a folder page's document, the entries hooks/card_pages.py's Pages reads, built from Autoform's own graph of the
-    checkout (``graph``, or load_graph) as render builds its index from it: the articles in a folder whose folder page
-    says `published: false`, that folder's own page included, are left out (withheld), as render leaves them out of
-    the site; of the others, a folder page is a scope when another of them has it as its parent, or else a node whose
-    document is the folder's own page, plain or transparent alike, and every other article is a node; and the roadmap's
-    own page (``root``) is a scope. Directories without a folder page, and hidden ones with all they hold, which
-    Autoform does not read, have no entry."""
+def render_index(graph=None, root: str = "roadmap") -> dict[str, dict]:
+    """Render's search index of the checkout's roadmap, by id, from Autoform's own graph of it (``graph``, or
+    load_graph's when None), with each entry's kind, document and fragment, the entries hooks/card_pages.py's Pages
+    reads. Its entries are the nodes render publishes: every node of the graph but those within a folder whose folder
+    page says `published: false` (Graph.unpublished), which render leaves out of the site with all they hold. Among
+    them, a folder page is a scope when another published node has it as its parent, and else a node; every other
+    published node is a node; and the roadmap's own folder page (``root``) is a scope. Each is published where the
+    pinned renderer publishes it (render_routes): a page of its own, or a box on the page of the folder that holds it,
+    with its fragment there. What Autoform's discovery of the roadmap leaves out, such as hidden files and
+    directories, is no node of the graph, and so no entry."""
     graph = load_graph() if graph is None else graph
-    published = {node: article for node, article in graph.nodes.items()
-                 if node != root and not withheld(graph, article.path)}
-    parents = {article.parent for article in published.values() if article.parent is not None}
+    published = {node_id: node for node_id, node in graph.nodes.items()
+                 if not any(folder in node.path.parents for folder in graph.unpublished)}
+    parents = {node.parent for node in published.values() if node.parent is not None}
+    targets = render_routes(graph)[0]
     entries = {root: {"kind": "scope", "path": f"{root}/index.html", "fragment": "", "title": root}}
-    for node, article in sorted(published.items()):
-        folder = Path(article.path).name == "README.md"
-        entries[node] = {"kind": "scope" if node in parents else "node",
-                         "path": f"{root}/{node}/index.html" if folder else f"{root}/{node}.html", "fragment": "",
-                         "title": node}
+    for node_id, node in published.items():
+        if node_id == root:
+            continue
+        document, fragment = targets[node_id]
+        entries[node_id] = {"kind": "scope" if node.path.name == "README.md" and node_id in parents else "node",
+                            "path": document, "fragment": fragment, "title": node_id}
     return entries
 
 
-def site_routes(files: card_moves.Files, annotations: dict[Path, dict], graph=None) -> tuple[dict | None, str | None]:
+def site_routes(files: card_moves.Files, annotations: dict[Path, dict], graph) -> tuple[dict | None, str | None]:
     """The routes the site hook keeps for the ledger ``files`` once the checkout is built: hooks/card_pages.py's own
-    routes (history()), with render's index as render_index gives it from Autoform's graph of the checkout (``graph``,
-    or load_graph), the site source being the roadmap but for the folders render leaves out (withheld), and each
-    retirement's final replacement where the annotations put it; by kind and old address, the page or folder each
-    leads to, and None; or None and why they cannot be told."""
+    routes (history()), with render's index as render_index gives it from Autoform's graph of the checkout
+    (``graph``), and each retirement's final replacement where the annotations put it; by kind and old address, the
+    page or folder each leads to, and None; or None and why they cannot be told. The site source has a folder page for
+    exactly the folders render publishes, as that index has them, and for none it leaves out, such as an unpublished
+    one: no folder is one the site serves though render does not index it. The folders render leaves out are the
+    hook's own reading of `published: false` (unpublished_folders), which takes no fallback route for them."""
     hook = site_hook()
     if hook is None:
         return None, "the site hook, hooks/card_pages.py, cannot be loaded"
-    try:
-        graph = load_graph() if graph is None else graph
-    except Exception as error:  # noqa: BLE001 - said, not raised: Autoform refuses the wiki, as check() says too
-        return None, f"Autoform cannot load the wiki: {error}"
     replacements = {annotation["id"]: ("folder" if page.name == "README.md" else "page", node_id(page))
                     for page, annotation in annotations.items()
                     if isinstance(annotation.get("id"), str) and page.is_file()}
-
-    def served(folder: str) -> bool:
-        readme = wiki.ROADMAP / folder / "README.md"
-        return readme.is_file() and not withheld(graph, readme)
-
     try:
+        entries = render_index(graph, hook.ROOT)
+        folders = frozenset(node for node, entry in entries.items()
+                            if entry["path"] == f"{hook.ROOT}/{node}/index.html")
         ledger = hook.read_ledger([(path, data.decode("utf-8")) for path, data in files])
-        found, _ = hook.routes(ledger, hook.Pages(render_index(hook.ROOT, graph)), replacements, served)
+        found, _ = hook.routes(ledger, hook.Pages(entries), replacements, lambda folder: folder in folders,
+                               hook.unpublished_folders(wiki.ROADMAP))
     except Exception as error:  # noqa: BLE001 - said, not raised: the ledger's own errors are reported apart
         return None, str(error) if isinstance(error, hook.CardDataError) else f"{type(error).__name__}: {error}"
     return found, None
 
 
-def emptied(address: str) -> bool:
-    """Whether the folder ``address`` holds no page at any depth in the checkout: no file a page row can name (a
-    `<address>.md` other than a folder page, `README.md`, that pinned Autoform reads, roadmap_markdown), whatever folder
-    pages are left below it. A hidden file or a file in a hidden directory is no page. A folder that is not there holds
-    none; a folder that holds only folders, each holding pages, holds pages."""
-    folder = wiki.ROADMAP / address
+class BaseTree:
+    """The blueprint of the base commit a change is checked against, read when the publication rule needs it
+    (unpublished_since_base): from Git, ``commit``, which the checkout's repository holds (the card job fetches it), or
+    from a folder holding it, ``folder``. What cannot be read raises OSError."""
+
+    def __init__(self, commit: str | None = None, folder: Path | None = None):
+        self.commit, self.folder = commit, folder
+        self.extracted: tempfile.TemporaryDirectory | None = None
+
+    def git(self, *arguments: str) -> bytes:
+        result = subprocess.run(["git", "-C", str(wiki.ROOT), *arguments], capture_output=True)
+        if result.returncode != 0:
+            raise OSError(f"git {' '.join(arguments)}: {result.stderr.decode(errors='replace').strip()}")
+        return result.stdout
+
+    def mismatches(self, ledger: card_moves.BaseLedger, links: Path, renames: Path) -> list[str]:
+        """Whether the base ledger ``ledger`` and the base links folder ``links`` the check was given are this base
+        commit's, file for file by Git blob id, and the renames file ``renames`` Git's comparison of this commit with
+        the commit checked out (`git diff --name-status -M BASE HEAD -- blueprint/roadmap`, line for line): the inputs
+        it names that are not, so that every input of the check against a base comes from that one base. A folder's
+        tree is not compared: it is no commit."""
+        if self.commit is None:
+            return []
+        found: dict[str, str] = {}
+        links_path = links_dir().relative_to(wiki.ROOT).as_posix()
+        listing = self.git("ls-tree", "-r", "-z", self.commit, "--", card_moves.FROZEN, card_moves.FRAGMENTS,
+                           links_path)
+        for entry in filter(None, listing.split(b"\0")):
+            head, _, path = entry.partition(b"\t")
+            found[os.fsdecode(path)] = head.decode().split()[2]
+        problems = []
+        if {path: oid for path, oid in found.items() if path == card_moves.FROZEN
+                or path.startswith(f"{card_moves.FRAGMENTS}/")} != ledger.blobs:
+            problems.append(f"the base move ledger given (--base-ledger) is not the base commit {self.commit}'s")
+        given = {f"{links_path}/{path.name}": card_moves.blob_id(path.read_bytes())
+                 for path in sorted(links.glob("*.jsonl"))}
+        if {path: oid for path, oid in found.items()
+                if path.endswith(".jsonl") and path.rpartition("/")[0] == links_path} != given:
+            problems.append(f"the base annotations given (--base-links) are not the base commit {self.commit}'s")
+        roadmap = wiki.ROADMAP.relative_to(wiki.ROOT).as_posix()
+        compared = self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", self.commit, "HEAD", "--",
+                            roadmap).decode("utf-8", errors="replace")
+        if ([line for line in compared.splitlines() if line.strip()]
+                != [line for line in renames.read_text().splitlines() if line.strip()]):
+            problems.append(f"the renames given (--renames) are not Git's comparison of the base commit {self.commit} "
+                            "with the commit checked out")
+        return problems
+
+    def folder_pages(self, folders: set[str]) -> dict[str, str | None]:
+        """The text of the folder page of each of ``folders`` (addresses below the roadmap) at the base, a regular file;
+        "" for one that is no UTF-8; None where there is none. From Git, in two commands, whatever their number."""
+        def text(data: bytes | None) -> str | None:
+            if data is None:
+                return None
+            try:
+                return data.decode("utf-8")
+            except UnicodeError:
+                return ""
+
+        if self.folder is not None:
+            found = {}
+            for folder in folders:
+                path = self.folder / "roadmap" / folder / "README.md"
+                try:
+                    found[folder] = text(path.read_bytes() if stat.S_ISREG(os.lstat(path).st_mode) else None)
+                except OSError:
+                    found[folder] = None
+            return found
+        roadmap = wiki.ROADMAP.relative_to(wiki.ROOT).as_posix()
+        paths = {f"{roadmap}/{folder}/README.md": folder for folder in folders}
+        regular: dict[str, str] = {}
+        if paths:
+            for entry in filter(None, self.git("ls-tree", "-z", self.commit, "--", *sorted(paths)).split(b"\0")):
+                head, _, path = entry.partition(b"\t")
+                mode, _, oid = head.decode().split()
+                if mode in ("100644", "100755"):
+                    regular[os.fsdecode(path)] = oid
+        blobs: dict[str, bytes] = {}
+        if regular:
+            batch = subprocess.run(["git", "-C", str(wiki.ROOT), "cat-file", "--batch"], capture_output=True,
+                                   input="".join(f"{oid}\n" for oid in regular.values()).encode())
+            if batch.returncode != 0:
+                raise OSError(f"git cat-file --batch: {batch.stderr.decode(errors='replace').strip()}")
+            data, position = batch.stdout, 0
+            for oid in regular.values():
+                end = data.index(b"\n", position)
+                size = int(data[position:end].split()[2])
+                blobs[oid] = data[end + 1:end + 1 + size]
+                position = end + 1 + size + 1
+        return {folder: text(blobs[regular[path]]) if path in regular else None for path, folder in paths.items()}
+
+    def blueprint(self) -> Path:
+        """The base's whole blueprint/ as a folder: from Git, extracted once into a temporary folder."""
+        if self.folder is not None:
+            return self.folder
+        if self.extracted is None:
+            extracted = tempfile.TemporaryDirectory(prefix="atlas-base-blueprint-")
+            archive = subprocess.Popen(["git", "-C", str(wiki.ROOT), "archive", self.commit, "blueprint"],
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            unpacked = subprocess.run(["tar", "-x", "-C", extracted.name], stdin=archive.stdout, capture_output=True)
+            archive.stdout.close()
+            failed = archive.wait() != 0 or unpacked.returncode != 0
+            if failed:
+                extracted.cleanup()
+                raise OSError(f"git archive {self.commit} blueprint: {archive.stderr.read().decode(errors='replace')}"
+                              f"{unpacked.stderr.decode(errors='replace')}".strip())
+            self.extracted = extracted
+        return Path(self.extracted.name) / "blueprint"
+
+
+def site_url(path: str) -> str:
+    """The address in the built site of a site source file: a folder page's `README.md` is its folder's `index.html`,
+    any other page `<name>.md` is `<name>.html`."""
+    if path.endswith("README.md"):
+        return path[:-len("README.md")] + "index.html"
+    return path[:-len(".md")] + ".html" if path.endswith(".md") else path
+
+
+def render_routes(graph) -> tuple[dict[str, tuple[str, str]], dict[str, str]]:
+    """Where render publishes each article of Autoform's graph ``graph`` it publishes, by id, as the pinned renderer
+    decides it (autoform_cli/ui/render.py, _publication): its document, an address in the site, and its fragment
+    there, empty for an article published as a page of its own. A statement or module catalog that contains no
+    article is shown in a box on the page of the folder that holds it (site_files._group_nodes, _group_page), its
+    fragment its id below that folder's with `-` for `/` (site_files._anchor); every other article is a page of its own.
+    And the explorer page render writes for each article that another published article has as its parent
+    (graph_pages._pages), by id. The articles within a folder whose folder page says `published: false` are left out,
+    as render leaves them out."""
+    from dataclasses import replace
+
+    from autoform_cli._fs import relative
+    from autoform_cli.graph import _containers
+    from autoform_cli.ui import graph_pages, graph_views, site_files
+
+    published = replace(graph, nodes={node_id: node for node_id, node in graph.nodes.items()
+                                      if not any(folder in node.path.parents for folder in graph.unpublished)})
+    containers = _containers(published)
+    targets = {node_id: (site_url(site_files._group_page(group).as_posix()), site_files._anchor(node_id, group))
+               for group, node_ids in site_files._group_nodes(published).items() for node_id in node_ids}
+    targets.update({node_id: (site_url(relative(node.path, published.blueprint_dir).as_posix()), "")
+                    for node_id, node in published.nodes.items()
+                    if node_id in containers or (not node.formalizable and node.catalog is None)})
+    scope_pages = graph_pages._pages(published, Path(), graph_views.group_nodes(published))[3]
+    return targets, {node_id: site_url(path.as_posix()) for node_id, path in scope_pages.items()}
+
+
+@dataclass
+class Served:
+    """What a built site serves of the move ledger's concern: its documents, the fragments in them (`<document>#<id>`),
+    the explorer page of each article that has one, by id, the ids of the articles its search index lists, which the
+    explorer selects, and the explorer's rewrite table, by old address; and whose each fragment is (``owners``): the
+    article whose box it is, or the old address the site hook's element there stands for, wherever its document is."""
+
+    documents: set[str]
+    fragments: set[str]
+    explorer: dict[str, str]
+    ids: set[str]
+    rewrites: dict[str, str]
+    owners: dict[str, str | None] = field(default_factory=dict)
+
+    def selects(self, address: str) -> str | None:
+        """The article an explorer link `#node=<address>` selects: the address itself when the search index lists it,
+        else where the rewrite table leads it when the index lists that; or None."""
+        if address in self.ids:
+            return address
+        target = self.rewrites.get(address)
+        return target if target in self.ids else None
+
+
+def served_site(hook, graph, files: card_moves.Files, annotations: dict[Path, dict], roadmap: Path,
+                unpublished: Callable[[str], bool]) -> Served:
+    """What a build of a tree serves (Served): render's documents, boxes, explorer pages and search index as the pinned
+    renderer publishes Autoform's graph of the tree, ``graph`` (render_routes), and the site hook's additions for the
+    move ledger ``files`` (redirects, on render's index as render_index gives it): its notices and the elements in them,
+    the old anchors it adds to pages, its old explorer pages and its rewrite table; each retirement's final replacement
+    where the annotations put it in the roadmap ``roadmap``, and the folders render leaves out ``unpublished``. The
+    hook's refusal of the ledger raises, as the build would keep no moved address."""
+    targets, explorer = render_routes(graph)
+    replacements = {annotation["id"]: ("folder" if page.name == "README.md" else "page", node_id(page))
+                    for page, annotation in annotations.items()
+                    if isinstance(annotation.get("id"), str) and (roadmap / page.relative_to(wiki.ROADMAP)).is_file()}
+    site = hook.Site()
+    with tempfile.TemporaryDirectory() as docs:
+        hook.redirects(site, hook.read_ledger([(path, data.decode("utf-8")) for path, data in files]),
+                       hook.Pages(render_index(graph, hook.ROOT)), replacements, Path(docs), unpublished)
+    documents = {document for document, _ in targets.values()} | set(explorer.values())
+    # A box is its article's, wherever render puts it; an element of the hook stands for the old address it is named
+    # after, an address of the folder its document is for (the hook puts an old box's anchor on its folder's page).
+    owners = {f"{document}#{fragment}": node for node, (document, fragment) in targets.items() if fragment}
+
+    def old_address(document: str, slug: str) -> str | None:
+        folder = document_address(document)
+        return None if folder is None else slug if folder == hook.ROOT else f"{folder}/{slug}"
+
+    for path, text in site.files.items():
+        if path.endswith(".md"):
+            documents.add(site_url(path))
+            for slug in re.findall(r'<p class="atlas-moved" id="([^"]+)"', text):
+                owners.setdefault(f"{site_url(path)}#{html.unescape(slug)}",
+                                  old_address(site_url(path), html.unescape(slug)))
+    for document, anchors in site.anchors.items():
+        for slug, _ in anchors:
+            owners.setdefault(f"{document}#{slug}", old_address(document, slug))
+    script = site.files.get(hook.SCRIPT, "")
+    rewrites = json.loads(script.split("var moves = ", 1)[1].split(", own = ", 1)[0]) if script else {}
+    return Served(documents, set(owners), explorer, set(targets), rewrites, owners)
+
+
+def document_address(document: str) -> str | None:
+    """The roadmap address a document of the site is for: a folder's page `roadmap/<address>/index.html`, a page of its
+    own `roadmap/<address>.html`, an explorer page `dependencies/scopes/<address>.html` or
+    `dependencies/chapters/<address>.html`, the roadmap's own page or the project's explorer page; or None."""
+    if document in ("roadmap/index.html", "dependencies.html"):
+        return "roadmap"
+    for prefix, suffix in (("roadmap/", "/index.html"), ("roadmap/", ".html"), ("dependencies/scopes/", ".html"),
+                           ("dependencies/chapters/", ".html")):
+        if document.startswith(prefix) and document.endswith(suffix) and len(document) > len(prefix) + len(suffix):
+            return document[len(prefix):-len(suffix)]
+    return None
+
+
+def left_out_roots(hook, roadmap: Path) -> list[str]:
+    """The folders of the roadmap ``roadmap`` render leaves out of the site with no folder above them left out: each
+    whose folder page says `published: false`, as the site hook reads the setting (published_setting), as Autoform does:
+    a regular folder page below the roadmap, never the roadmap's own, in no hidden directory."""
+    roots = []
+    for directory, folders, _ in os.walk(roadmap):
+        folders[:] = sorted(name for name in folders if not name.startswith("."))
+        here = Path(directory)
+        if here == roadmap:
+            continue
+        page = here / "README.md"
+        try:
+            text = page.read_text(encoding="utf-8") if stat.S_ISREG(os.lstat(page).st_mode) else ""
+        except (OSError, UnicodeError):
+            text = ""
+        if hook.published_setting(text) in hook.UNPUBLISHED:
+            roots.append(here.relative_to(roadmap).as_posix())
+            folders[:] = []
+    return sorted(roots)
+
+
+def lost_selections(before: Served, after: Served, concern: Callable[[str], bool]) -> list[str]:
+    """The addresses ``concern`` names whose explorer link `#node=<address>` selects an article at the base (``before``)
+    and none at the change (``after``): directly or through a working rewrite on either side, so that a rewrite that
+    gives way to the address itself, or another that leads to the same article, is no loss, and an address the base's
+    explorer could not select either is none."""
+    return sorted(address for address in before.ids | set(before.rewrites)
+                  if concern(address) and before.selects(address) is not None and after.selects(address) is None)
+
+
+def unpublished_since_base(rows: list[card_moves.LedgerRow], files: card_moves.Files, base_files: card_moves.Files,
+                           annotations: dict[Path, dict], base_annotations: dict[Path, dict],
+                           site: Callable[[], tuple[object, dict | None, str | None]],
+                           base_tree: BaseTree | None, ends: list[tuple[card_moves.LedgerRow, str]]) -> list[str]:
+    """The errors of a change about folders render leaves out of the site, as a folder page says `published: false`
+    (the site hook's published_setting and unpublished_folders).
+
+    Where a row of the ledger ``rows`` leads, ``ends`` (a move's new address, a retirement's final replacement), is a
+    published article, or the site hook keeps no moved address: an end render leaves out, that no later row moves on,
+    is an error naming the row.
+
+    And a change that leaves out of the site a folder the base did not leave out, whether or not a row touches it, is an
+    error when it drops what the base served there: the routes of that folder and all it holds, and the explorer pages
+    of the folders above it, which may stop being scopes without it. The site hook's replay of the ledger on the change
+    (``site``) must succeed, or what the site would serve cannot be told. Then the base's site and the change's are both
+    built (served_site: the base's from its own blueprint, read from ``base_tree``, ledger ``base_files`` and
+    annotations), by render's own routes, boxes, explorer pages and search index, and the hook's own output, whatever
+    folder pages the base had; and the error names each document there the base served and the change's does not, each
+    such fragment of a document there or of what it holds, wherever its document is (Served.owners: the box of an
+    article there on a page above, the hook's element for an old address there), and each explorer selection
+    `#node=<address>` there that selected an article at the base and selects none now (lost_selections). Its remedy is
+    to preserve them, or a maintainer names which of them are intentionally retired. A folder that drops nothing the
+    base served is no error. Without the base's tree, or when either site cannot be built, what the site would stop
+    serving cannot be told, and that is an error too: a comparison skipped or unavailable is no pass."""
+    hook = site_hook()
+    if hook is None:
+        return [f"{MOVES}: whether the change leaves out of the site what the site served cannot be told: the site "
+                "hook, hooks/card_pages.py, cannot be loaded"]
+    now = hook.unpublished_folders(wiki.ROADMAP)
+    errors: list[str] = []
+    pages = ("page", "statement")
+    for number, (row, end) in enumerate(ends):
+        moved_on = any(later.left == end and (later.kind in pages) == (row.kind in pages)
+                       for later, _ in ends[number + 1:])
+        if now(end) and not moved_on:
+            what = (f"{row.left} moves to {end}" if row.kind in ("page", "folder")
+                    else f"the {row.kind} retired at {row.left} is replaced by {end}")
+            errors.append(f"{row.where}: {what}, which render leaves out of the site, its folder page or one above it "
+                          "saying `published: false`: the site hook would keep no moved address; keep it published, or "
+                          "move it on with a row of its own to an address the site publishes")
+    roots = left_out_roots(hook, wiki.ROADMAP)
+    if not roots:
+        return errors
+    if base_tree is None:
+        return errors + [f"{MOVES}: render leaves {' and '.join(roots)} out of the site, its folder page saying "
+                         "`published: false`; whether the base published it, and what the site would stop serving, "
+                         "cannot be told without the base commit (--base-commit)"]
     try:
-        if not stat.S_ISDIR(os.lstat(folder).st_mode):
-            return True
-    except OSError:
-        return True
-    return not any(name != "README.md" for _, name in roadmap_markdown(folder))
+        texts = base_tree.folder_pages({above for root in roots for above in (root, *hook.ancestors(root))
+                                        if above != hook.ROOT})
+    except OSError as error:
+        return errors + [f"{MOVES}: whether the base published {' and '.join(roots)}, which render leaves out of the "
+                         f"site now, cannot be told: {error}"]
+    # The folders the change leaves out that the base did not: none of the folder pages on the way said it there.
+    roots = [root for root in roots
+             if not any(hook.published_setting(texts.get(above) or "") in hook.UNPUBLISHED
+                        for above in (root, *hook.ancestors(root)) if above != hook.ROOT)]
+    if not roots:
+        return errors
+    named = " and ".join(roots)
+    graph, _, problem = site()
+    if problem is not None:
+        return errors + [f"{MOVES}: the site hook would keep no moved address once the change is built ({problem}), so "
+                         f"what the site would stop serving of {named}, which the change leaves out of the site, "
+                         "cannot be told"]
+    try:
+        from autoform_cli.graph import load_graph as autoform_graph
+
+        blueprint = base_tree.blueprint()
+        before = served_site(hook, autoform_graph(blueprint), base_files, base_annotations, blueprint / "roadmap",
+                             hook.unpublished_folders(blueprint / "roadmap"))
+        after = served_site(hook, graph, files, annotations, wiki.ROADMAP, now)
+    except Exception as error:  # noqa: BLE001 - said: a comparison that cannot be made is no pass
+        return errors + [f"{MOVES}: what the site would stop serving of {named}, which the change leaves out of the "
+                         f"site, cannot be told: a site cannot be built: {type(error).__name__}: {error}"]
+    above = {folder for root in roots for folder in hook.ancestors(root)}
+
+    def within(address: str | None) -> bool:
+        return address is not None and any(address == root or address.startswith(f"{root}/") for root in roots)
+
+    def concern(address: str | None) -> bool:
+        return within(address) or address in above
+
+    lost = sorted(document for document in before.documents - after.documents if concern(document_address(document)))
+    # A fragment there, or one of what is there wherever its document is: the box of an article there on the page of a
+    # published folder above it, through a directory with no folder page, or an element the hook served for an old
+    # address there. Another fragment of a page above, such as a heading of its own, is not the folder's.
+    lost += sorted(fragment for fragment in before.fragments - after.fragments
+                   if within(before.owners.get(fragment)) or within(document_address(fragment.split("#", 1)[0])))
+    selections = lost_selections(before, after, concern)
+    if lost or selections:
+        chosen = ", ".join(f"#node={address}" for address in selections)
+        dropped = [part for part in (f"the addresses {', '.join(lost)}" if lost else "",
+                                     f"the explorer selections {chosen}" if selections else "") if part]
+        errors.append(f"{MOVES}: the change leaves out of the site {named}, whose folder page or one above it says "
+                      f"`published: false`, and so drops what the base served: {'; '.join(dropped)}; preserve them, "
+                      "keeping it published, or a maintainer names which of them are intentionally retired before the "
+                      "change lands")
+    return errors
+
+
+def emptied(address: str, graph) -> bool:
+    """Whether the folder ``address`` holds no page at any depth in the checkout, by Autoform's graph of it
+    (``graph``): no article below it but folder pages, published or not, whatever folder pages are left below it. A
+    folder that holds only folders, each holding pages, holds pages; what Autoform's discovery of the roadmap leaves
+    out, such as hidden files and directories, holds none."""
+    return not any(node.path.name != "README.md" and node_id.startswith(f"{address}/")
+                   for node_id, node in graph.nodes.items())
 
 
 def reconcile(base_annotations: dict[Path, dict], annotations: dict[Path, dict], cards: dict[Path, Card],
@@ -1341,7 +1694,7 @@ def reconcile(base_annotations: dict[Path, dict], annotations: dict[Path, dict],
               successors: dict[str, str | None] | None = None,
               hint: Callable[[card_moves.LedgerRow], str] = lambda row: "",
               rows: list[card_moves.LedgerRow] | None = None, notes: list[str] | None = None,
-              route_of: Callable[[str], tuple[str | None, str | None]] | None = None) -> list[str]:
+              site: Callable[[], tuple[object, dict | None, str | None]] | None = None) -> list[str]:
     """Every change of address or identity since the base commit, against the rows added since (``fresh``: the rows
     of the fragments the base does not have, in the ledger's order; ``published_rows``, the base's), with one map of
     who owns what. An article of the base is found in the checkout by its `id`; one without an `id` by its
@@ -1359,12 +1712,14 @@ def reconcile(base_annotations: dict[Path, dict], annotations: dict[Path, dict],
 
     A plain folder of the base (no card) that is gone with no row of its own is no error when its folder page is
     removed, the file itself, not its annotation row alone; no other article, page or folder, holds its address, nor
-    any file there; the folder is emptied, holding no page at any depth (emptied); a row of the whole ledger ``rows``
-    (the frozen file's and every fragment's, published or new) leaves an address below it; and the site hook keeps a
-    route for its old address, as ``route_of`` replays the ledger on the checkout with the hook's own history()
-    (site_routes). An advisory note in ``notes`` then says where that route leads, as a row says it or as the hook
-    infers it, in the ledger's order. Otherwise it stays an error: another article holding its address is said; with
-    no row below it, its old address leads nowhere only when the hook has no route for it either."""
+    any file there; the folder is emptied, holding no page at any depth by Autoform's graph of the checkout
+    (emptied); a row of the whole ledger ``rows`` (the frozen file's and every fragment's, published or new) leaves an
+    address below it; and the site hook keeps a route for its old address. ``site`` gives that graph and the hook's
+    routes, the ledger replayed with the hook's own history() on render's index as the graph gives it (site_routes).
+    An advisory note in ``notes`` then says where that route leads, as a row says it or as the hook infers it, in the
+    ledger's order. Otherwise it stays an error: another article holding its address is said; with no row below it,
+    its old address leads nowhere only when the hook has no route for it either; and when the graph or the routes
+    cannot be had, the removal cannot be told safe."""
     statements, successors = statements or {}, successors or {}
     errors: list[str] = []
     base, head = articles(base_annotations, live=False), articles(annotations, live=True)
@@ -1507,13 +1862,14 @@ def reconcile(base_annotations: dict[Path, dict], annotations: dict[Path, dict],
                       else f"another article's {occupant.kind}")
             return (f"{MOVES}: {address} ({known}) is gone, and no row moves it; {holder} now holds its address, which "
                     "changes hands only by a retirement, to its final replacement")
-        if not emptied(address):
+        graph, found, problem = site() if site is not None else (None, None, "the site hook's routes are not given")
+        if problem is not None:
+            return (f"{MOVES}: {address} ({known}) is gone, and no row moves it; whether its folder page may go cannot "
+                    f"be told: {problem}")
+        if not emptied(address, graph):
             return generic
         below = [row for row in every_row if row.left.startswith(f"{address}/")]
-        route, problem = route_of(address) if route_of is not None else (None, "the site hook's routes are not given")
-        if problem is not None:
-            return (f"{MOVES}: {address} ({known}) is emptied and its folder page is gone, but where the site hook "
-                    f"would lead its old address cannot be told: {problem}")
+        route = found.get(("folder", address))
         if not below:
             if route is not None:
                 return generic
@@ -2262,6 +2618,40 @@ def ledger_inputs() -> dict[str, Path]:
     return {"the move ledger": moves_file(), **{f"the fragment {path.name}": path for path in entries}}
 
 
+def event_commit(side: str) -> str | None:
+    """A commit of the pull request a GitHub Actions run checks, from its event (GITHUB_EVENT_PATH): its base
+    (``side`` "base"), the one the card job fetches and reads the base's ledger and annotations from
+    (blueprint-pages.yml), or its head ("head"); None outside such a run."""
+    path = os.environ.get("GITHUB_EVENT_PATH")
+    try:
+        event = json.loads(Path(path).read_text()) if path else None
+    except (OSError, ValueError):
+        return None
+    pull = event.get("pull_request") if isinstance(event, dict) else None
+    found = pull.get(side) if isinstance(pull, dict) else None
+    commit = found.get("sha") if isinstance(found, dict) else None
+    return commit if isinstance(commit, str) and COMMIT.fullmatch(commit) else None
+
+
+def event_base_commit() -> str | None:
+    """The base commit of the pull request a GitHub Actions run checks (event_commit)."""
+    return event_commit("base")
+
+
+def compared(base_commit: str | None, given: bool) -> str:
+    """What a check against a base says it compared: the base commit, and where it was named, the commit checked out,
+    which in a run of a pull request is its test merge, and the pull request's head."""
+    checkout = subprocess.run(["git", "-C", str(wiki.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True)
+    head = checkout.stdout.strip() if checkout.returncode == 0 else "unknown"
+    pull = event_commit("head")
+    if base_commit is None:
+        return (f"checked against a base whose commit was not given (--base-commit) and no pull request event names, "
+                f"on the checkout {head}: what the site served at the base cannot be compared")
+    named = "--base-commit" if given else "the pull request event"
+    return (f"checked against the base commit {base_commit} ({named}), on the checkout {head}"
+            + (f", the pull request's head being {pull}" if pull else ""))
+
+
 def run(argv: list[str]) -> int:
     if argv[:1] == ["moves"]:
         argv, base = option(argv, "--base")
@@ -2285,6 +2675,7 @@ def run(argv: list[str]) -> int:
     argv, base_file = option(argv, "--base-ledger")
     argv, base_links = option(argv, "--base-links")
     argv, renames_file = option(argv, "--renames")
+    argv, base_commit = option(argv, "--base-commit")
     argv, registry_file = option(argv, "--registry")
     output = Path(argv[1]) if len(argv) == 2 and argv[0] == "rollup" else None
     if output is not None:
@@ -2316,6 +2707,12 @@ def run(argv: list[str]) -> int:
         # Half a history would check the ledger's prefix and skip the moves since the base commit.
         print("error: --base-ledger, --base-links and --renames go together", file=sys.stderr)
         return 2
+    if base_commit is not None and base_file is None:
+        print("error: --base-commit goes with --base-ledger, --base-links and --renames", file=sys.stderr)
+        return 2
+    base_commit_given = base_commit is not None
+    if base_commit is None and base_file is not None:
+        base_commit = event_base_commit()
     loaded = {}
     for flag, given in (("--dependencies", dependency_file), ("--registry", registry_file)):
         if given is None:
@@ -2348,6 +2745,17 @@ def run(argv: list[str]) -> int:
             return 1
     base_annotations = None if base_links is None else read_links(Path(base_links))
     renames = None if renames_file is None else read_renames(Path(renames_file))
+    base_tree = None if base_commit is None else BaseTree(commit=base_commit)
+    if base_tree is not None:
+        # Every input of the check against a base comes from that one base commit.
+        try:
+            problems = base_tree.mismatches(base, Path(base_links), Path(renames_file))
+        except OSError as error:
+            problems = [f"the base commit {base_commit} cannot be read: {error}"]
+        if problems:
+            for problem in problems:
+                print(f"error: {problem}", file=sys.stderr)
+            return 1
     # Rows Autoform would read otherwise, or not at all, which rows by page cannot show, are refused first, as
     # extraction and the sync refuse them.
     rows = {path: parse_rows(path.read_text()) for path in sorted(links_dir().glob("*.jsonl"))}
@@ -2360,11 +2768,14 @@ def run(argv: list[str]) -> int:
     committed = committed_annotations()
     cards = card_folders(annotations)
     graph = load_graph() if cards or dependencies is not None else None
-    errors, warnings = check(annotations, graph, committed, dependencies, base, base_annotations, renames, registry)
+    errors, warnings = check(annotations, graph, committed, dependencies, base, base_annotations, renames, registry,
+                             base_tree)
     for warning in warnings:
         print(f"warning: {warning}", file=sys.stderr)
     for error in errors:
         print(f"error: {error}", file=sys.stderr)
+    if base is not None:
+        print(compared(base_commit, base_commit_given))
     print(f"{len(cards)} cards, {sum(len(leaves(folder)) for folder in cards)} statement pages in them; "
           f"{len(errors)} errors, {len(warnings)} warnings")
     if errors or argv[0] == "check":
