@@ -80,8 +80,12 @@ example : ¬constantCoding.RoundTrip constantCoding (fun _ => true) := by
   rintro ⟨_, _, h⟩
   exact Bool.noConfusion h
 
-private abbrev oneElement : MembershipStructure :=
+private def oneElement : MembershipStructure :=
   ⟨Unit, membershipStructure (fun _ _ => False)⟩
+
+/-- The carrier of the one-element structure is a subsingleton (its `Unit` carrier,
+seen through the bundled coercion). -/
+private instance : Subsingleton (↑oneElement) := inferInstanceAs (Subsingleton Unit)
 
 private abbrev singletonCoding : ModelCoding oneElement oneElement where
   arity := 0
