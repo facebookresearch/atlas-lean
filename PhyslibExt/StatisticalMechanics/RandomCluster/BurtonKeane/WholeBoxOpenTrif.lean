@@ -166,37 +166,30 @@ lemma bc58_origin_notMem_edge {a b c e : ℤ}
   · exact h1 ((bc58_p_eq_origin_iff).mp h.symm)
   · exact h2 ((bc58_p_eq_origin_iff).mp h.symm)
 
+/-- For integer `a, b ∈ {1, -1}`, `1 ≤ k`, and any configuration `ω`, opening `B_k` in `ω` and
+removing the origin connects `(0, b)` to `(a, 0)`. The proof uses the corner `(a, b)`. -/
+private lemma bc58_corner_connected {k : ℕ} (hk : 1 ≤ k) (ω : ConfigSpace (Sym2 (Site 2)))
+    (a b : ℤ) (ha : a.natAbs = 1) (hb : b.natAbs = 1) :
+    Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 0 b) (bc58_p a 0) := by
+  have ha0 : a ≠ 0 := by rintro rfl; simp at ha
+  have hb0 : b ≠ 0 := by rintro rfl; simp at hb
+  have h0b : bc58_p 0 b ∈ box 2 k := bc58_p_mem_box (by simp) (hb ▸ hk)
+  have hab : bc58_p a b ∈ box 2 k := bc58_p_mem_box (ha ▸ hk) (hb ▸ hk)
+  have ha0' : bc58_p a 0 ∈ box 2 k := bc58_p_mem_box (ha ▸ hk) (by simp)
+  have e1 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 0 b) (bc58_p a b) :=
+    bc58_boxOpen_removeSite_adj_connected h0b hab
+      (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p, ha])
+      (bc58_origin_notMem_edge (by simp [hb0]) (by simp [hb0])) ω
+  have e2 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p a b) (bc58_p a 0) :=
+    bc58_boxOpen_removeSite_adj_connected hab ha0'
+      (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p, hb])
+      (bc58_origin_notMem_edge (by simp [ha0]) (by simp [ha0])) ω
+  exact e1.trans e2
+
 lemma bc58_reconnect_around_origin {k : ℕ} (hk : 1 ≤ k) (ω : ConfigSpace (Sym2 (Site 2))) :
-    Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 1 0) (bc58_p (-1) 0) := by
-  have hk1 : (1 : ℤ).natAbs ≤ k := by simpa using hk
-  have hkm1 : ((-1 : ℤ)).natAbs ≤ k := by simpa using hk
-  have hk0 : (0 : ℤ).natAbs ≤ k := by simp
-  have m10 : bc58_p 1 0 ∈ box 2 k := bc58_p_mem_box hk1 hk0
-  have m11 : bc58_p 1 1 ∈ box 2 k := bc58_p_mem_box hk1 hk1
-  have m01 : bc58_p 0 1 ∈ box 2 k := bc58_p_mem_box hk0 hk1
-  have mm11 : bc58_p (-1) 1 ∈ box 2 k := bc58_p_mem_box hkm1 hk1
-  have mm10 : bc58_p (-1) 0 ∈ box 2 k := bc58_p_mem_box hkm1 hk0
-  have s1 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 1 0) (bc58_p 1 1) := by
-    have hadj : (hypercubicLattice 2).Adj (bc58_p 1 0) (bc58_p 1 1) := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p]
-    exact bc58_boxOpen_removeSite_adj_connected m10 m11 hadj
-      (bc58_origin_notMem_edge (by decide) (by decide)) ω
-  have s2 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 1 1) (bc58_p 0 1) := by
-    have hadj : (hypercubicLattice 2).Adj (bc58_p 0 1) (bc58_p 1 1) := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p]
-    exact (bc58_boxOpen_removeSite_adj_connected m01 m11 hadj
-      (bc58_origin_notMem_edge (by decide) (by decide)) ω).symm
-  have s3 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 0 1) (bc58_p (-1) 1) := by
-    have hadj : (hypercubicLattice 2).Adj (bc58_p (-1) 1) (bc58_p 0 1) := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p]
-    exact (bc58_boxOpen_removeSite_adj_connected mm11 m01 hadj
-      (bc58_origin_notMem_edge (by decide) (by decide)) ω).symm
-  have s4 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p (-1) 1) (bc58_p (-1) 0) := by
-    have hadj : (hypercubicLattice 2).Adj (bc58_p (-1) 0) (bc58_p (-1) 1) := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p]
-    exact (bc58_boxOpen_removeSite_adj_connected mm10 mm11 hadj
-      (bc58_origin_notMem_edge (by decide) (by decide)) ω).symm
-  exact (s1.trans s2).trans (s3.trans s4)
+    Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 1 0) (bc58_p (-1) 0) :=
+  (bc58_corner_connected hk ω 1 1 rfl rfl).symm.trans
+    (bc58_corner_connected hk ω (-1) 1 rfl rfl)
 
 /-- Every configuration with three distinct infinite clusters meeting `B_n` has a finite
 modification with a classical trifurcation at the origin. -/
@@ -235,41 +228,11 @@ lemma bc58_origin_nbr_cases {a : Site 2} (hadj : (hypercubicLattice 2).Adj 0 a) 
 lemma bc58_origin_nbr_connected_to_e {k : ℕ} (hk : 1 ≤ k) (ω : ConfigSpace (Sym2 (Site 2)))
     {a : Site 2} (hadj : (hypercubicLattice 2).Adj 0 a) :
     Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) a (bc58_p 1 0) := by
-  have hk1 : (1 : ℤ).natAbs ≤ k := by simpa using hk
-  have hkm1 : ((-1 : ℤ)).natAbs ≤ k := by simpa using hk
-  have hk0 : (0 : ℤ).natAbs ≤ k := by simp
-  have m10 : bc58_p 1 0 ∈ box 2 k := bc58_p_mem_box hk1 hk0
-  have m11 : bc58_p 1 1 ∈ box 2 k := bc58_p_mem_box hk1 hk1
-  have m01 : bc58_p 0 1 ∈ box 2 k := bc58_p_mem_box hk0 hk1
-  have m1m1 : bc58_p 1 (-1) ∈ box 2 k := bc58_p_mem_box hk1 hkm1
-  have m0m1 : bc58_p 0 (-1) ∈ box 2 k := bc58_p_mem_box hk0 hkm1
   rcases bc58_origin_nbr_cases hadj with h | h | h | h
   · rw [h]
   · rw [h]; exact (bc58_reconnect_around_origin hk ω).symm
-  · rw [h]
-    have e1 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 0 1) (bc58_p 1 1) := by
-      have hadj' : (hypercubicLattice 2).Adj (bc58_p 0 1) (bc58_p 1 1) := by
-        rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p]
-      exact bc58_boxOpen_removeSite_adj_connected m01 m11 hadj'
-        (bc58_origin_notMem_edge (by decide) (by decide)) ω
-    have e2 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 1 1) (bc58_p 1 0) := by
-      have hadj' : (hypercubicLattice 2).Adj (bc58_p 1 0) (bc58_p 1 1) := by
-        rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p]
-      exact (bc58_boxOpen_removeSite_adj_connected m10 m11 hadj'
-        (bc58_origin_notMem_edge (by decide) (by decide)) ω).symm
-    exact e1.trans e2
-  · rw [h]
-    have e1 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 0 (-1)) (bc58_p 1 (-1)) := by
-      have hadj' : (hypercubicLattice 2).Adj (bc58_p 0 (-1)) (bc58_p 1 (-1)) := by
-        rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p]
-      exact bc58_boxOpen_removeSite_adj_connected m0m1 m1m1 hadj'
-        (bc58_origin_notMem_edge (by decide) (by decide)) ω
-    have e2 : Connected 2 (removeSite 0 (bc58_boxOpen 2 k ω)) (bc58_p 1 (-1)) (bc58_p 1 0) := by
-      have hadj' : (hypercubicLattice 2).Adj (bc58_p 1 0) (bc58_p 1 (-1)) := by
-        rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp [bc58_p]
-      exact (bc58_boxOpen_removeSite_adj_connected m10 m1m1 hadj'
-        (bc58_origin_notMem_edge (by decide) (by decide)) ω).symm
-    exact e1.trans e2
+  · rw [h]; exact bc58_corner_connected hk ω 1 1 rfl rfl
+  · rw [h]; exact bc58_corner_connected hk ω 1 (-1) rfl rfl
 
 lemma bc58_origin_nbrs_connected {k : ℕ} (hk : 1 ≤ k) (ω : ConfigSpace (Sym2 (Site 2)))
     {a b : Site 2} (ha : (hypercubicLattice 2).Adj 0 a) (hb : (hypercubicLattice 2).Adj 0 b) :

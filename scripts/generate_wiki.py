@@ -181,6 +181,8 @@ class Container:
     navigation: str | None = None
     # One section title per child, for a module page whose source has sections.
     groups: list[str] | None = None
+    # Whether a placement names its folder (topic_folders): assign_paths numbers a sibling, never it.
+    named: bool = False
 
 
 # MkDocs serves a folder's README.md as its index.md, and a case-insensitive disk
@@ -813,6 +815,78 @@ def load_taxonomy() -> dict:
     return taxonomy
 
 
+# A topic folder's name a placement may give (topic_folders): a slug, as slugify writes one, of any length a folder name
+# can have.
+FOLDER_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[str, str], str]:
+    """The folder each topic's pages go in that a placement names with its optional `folder` key, by the topic's field
+    and title: a topic with no such key takes its title's slug (slugify), as before. A topic whose title is longer than
+    slugify's limit can so keep the folder an editor made for its whole title; the folder must exist right in the field
+    (missing_folders, which the sync and the batch check before they write). The run stops on a name that is no
+    slug, a part's or a folder page's, or longer than a folder name can be; on placements of one topic that name
+    different folders; on a name that another topic of the field has or would be numbered to (its title's slug, or
+    that slug and a number), as two topics would then share or swap a folder; on a folder in a subject's
+    `not-yet-classified/` field, whose topics the wiki makes for modules no placement covers, by their titles; and,
+    with the taxonomy's *subjects*, on a name one of the field's subfields has, or a topic named as its field, whose
+    pages go on the field's own page."""
+    where = TAXONOMY.relative_to(ROOT) if TAXONOMY.is_relative_to(ROOT) else TAXONOMY
+    found: dict[tuple[str, str], str] = {}
+    for key, spot in sorted(placements.items()):
+        if not isinstance(spot, dict) or "folder" not in spot:
+            continue
+        folder = spot["folder"]
+        topic = (spot["to"], spot["title"])
+        if (not isinstance(folder, str) or not FOLDER_NAME.fullmatch(folder) or re.fullmatch(r"part-\d+", folder)
+                or folder in RESERVED_SLUGS or len(folder.encode()) > 255):
+            raise SystemExit(f"{where}: the placement of {key} names the folder {folder!r}, which is no folder name a "
+                             "topic can take")
+        if found.setdefault(topic, folder) != folder:
+            raise SystemExit(f"{where}: the placements of topic {topic[1]!r} in {topic[0]} name the folders "
+                             f"{found[topic]!r} and {folder!r}")
+        if topic[0].split("/")[1:] == [UNPLACED["slug"]]:
+            raise SystemExit(f"{where}: the placement of {key} names the folder {folder!r} in {topic[0]}, where the "
+                             "wiki makes a topic for each module no placement covers: name a folder only in a field "
+                             "of the taxonomy")
+    topics = {(spot["to"], spot["title"]) for spot in placements.values() if isinstance(spot, dict) and "to" in spot}
+    fields: dict[str, tuple[str, set[str]]] = {}
+    for subject, entry in ((subjects or {}).items()):
+        for spec in entry.get("fields", []) if isinstance(entry, dict) else []:
+            fields[f"{subject}/{spec['slug']}"] = (spec["title"], {sub["slug"] for sub in spec.get("subfields", [])})
+            for sub in spec.get("subfields", []):
+                fields[f"{subject}/{spec['slug']}/{sub['slug']}"] = (sub["title"], set())
+    for (to, title), folder in sorted(found.items()):
+        for other in sorted(topics):
+            if other[0] != to or other == (to, title):
+                continue
+            theirs = found.get(other) or slugify(other[1])
+            if folder == theirs or re.fullmatch(re.escape(slugify(other[1])) + r"-\d+", folder):
+                raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which topic "
+                                 f"{other[1]!r} of the field has or would be numbered to")
+        if to in fields and (folder in fields[to][1] or same_title(title, fields[to][0])):
+            raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which "
+                             + ("a subfield of the field has" if folder in fields[to][1] else
+                                "it cannot have: a topic named as its field has its pages on the field's own page"))
+    return found
+
+
+def missing_folders(folders: dict[tuple[str, str], str], has_folder_page, is_card=lambda folder: False) -> list[str]:
+    """The folders the placements name (*folders*, topic_folders) that are no existing folder right in their field: a
+    placement names only a folder an editor made, `<to>/<folder>/` with its folder page, never one within a part
+    (*has_folder_page* telling whether a folder, by path from the roadmap, has its README.md, tracked), nor a card
+    (*is_card*), which holds only the statements its editors place in it (docs/cards.md)."""
+    problems = []
+    for (to, title), folder in sorted(folders.items()):
+        if not has_folder_page(f"{to}/{folder}"):
+            problems.append(f"topic {title!r} in {to} names the folder {folder!r}, which is no folder right in {to} "
+                            "with its folder page: a placement names only a folder that exists there")
+        elif is_card(f"{to}/{folder}"):
+            problems.append(f"topic {title!r} in {to} names the folder {folder!r}, which is a card: a card holds only "
+                            "the statements its editors place in it, so a placement names no card")
+    return problems
+
+
 def placement(module: tuple[str, ...], placements: dict) -> tuple[str, dict] | None:
     """The taxonomy entry for a module: its own, else that of its nearest placed directory."""
     for end in range(len(module), 0, -1):
@@ -1294,12 +1368,27 @@ def module_page(title: str, items: list[Target], groups: list[str] | None) -> Co
     return page
 
 
-def topic_node(title: str, members: dict[str, list[Target]]) -> Container | Target:
-    """A topic: the declarations of its modules, or the pages of a placed directory.
+def topic_node(title: str, members: dict[str, list[Target]], folder: str | None = None) -> Container | Target:
+    """A topic: the declarations of its modules, or the pages of a placed directory, in the folder a placement names
+    (*folder*, topic_folders), a topic of one page too, else in one named for its title, or right in the field for a
+    topic of one page.
 
     Placements that share a field and a title arrive here together; that is how
     a WantedExt statement file joins the development it belongs to.
     """
+    slug = folder or slugify(title)
+    node = _topic_node(title, members, slug)
+    if folder and isinstance(node, Target):
+        # A topic whose placements name a folder has its pages there, one page too: the folder exists.
+        node = module_page(title, [node], None)
+        node.slug = folder
+    if folder:
+        node.named = True
+    return node
+
+
+def _topic_node(title: str, members: dict[str, list[Target]], slug: str) -> Container | Target:
+    """topic_node, in the folder *slug*."""
     order = list(LIBRARIES)
     keys = sorted(members, key=lambda key: (order.index(key.split("/")[0]), key))
     if all(len(key.split("/")) == len(target.module) for key in keys for target in members[key]):
@@ -1308,12 +1397,14 @@ def topic_node(title: str, members: dict[str, list[Target]]) -> Container | Targ
         items = [target for key in keys for target in members[key]]
         if len(items) == 1:
             return items[0]
-        return module_page(title, items, module_groups(items) if len(keys) == 1 else None)
+        page = module_page(title, items, module_groups(items) if len(keys) == 1 else None)
+        page.slug = slug
+        return page
     children = dependency_order([page for key in keys for page in directory_pages(members[key], len(key.split("/")))])
     if len(children) == 1 and isinstance(children[0], Container):
-        children[0].title, children[0].slug = title, slugify(title)
+        children[0].title, children[0].slug = title, slug
         return children[0]
-    return chunk(title, slugify(title), namesake_first(title, children), ranges=False)
+    return chunk(title, slug, namesake_first(title, children), ranges=False)
 
 
 def same_title(a: str, b: str) -> bool:
@@ -1358,8 +1449,9 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
             key = "/".join(target.module)
             topics[(f"{subject}/{UNPLACED['slug']}", topic_title(target.module[-1]))][key].append(target)
     at: dict[str, list] = defaultdict(list)
+    folders = topic_folders(taxonomy["placements"], taxonomy.get("subjects"))
     for (to, title), members in topics.items():
-        at[to.split("/", 1)[1]].append(topic_node(title, members))
+        at[to.split("/", 1)[1]].append(topic_node(title, members, folders.get((to, title))))
 
     def page(spec: dict, children: list) -> Container:
         node = chunk(spec["title"], spec["slug"], namesake_first(spec["title"], children), ranges=False)
@@ -1405,7 +1497,8 @@ def link_v2(targets: list[Target], dependencies: dict) -> None:
 def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None) -> None:
     """Paths for a page's children. Siblings that share a slug are numbered, but a
     declaration that stays in its folder keeps its file name (``kept``, by Lean
-    name), so reordering siblings never hands its URL to another."""
+    name), so reordering siblings never hands its URL to another, and a folder a
+    placement names keeps its name (Container.named)."""
     node.path = directory / "README.md"
     taken: set[str] = set(RESERVED_SLUGS)
     staying: set[int] = set()
@@ -1413,6 +1506,11 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
         before = (kept or {}).get(page_key(child)) if isinstance(child, Target) else None
         if before and before.parent == directory and before.stem not in taken and re.fullmatch(re.escape(child.slug) + r"(?:-\d+)?", before.stem):
             child.slug = before.stem
+            taken.add(child.slug)
+            staying.add(id(child))
+    # A folder a placement names keeps its name (topic_folders): a sibling sharing it is numbered instead.
+    for child in node.children:
+        if isinstance(child, Container) and child.named and child.slug not in taken:
             taken.add(child.slug)
             staying.add(id(child))
     for child in node.children:

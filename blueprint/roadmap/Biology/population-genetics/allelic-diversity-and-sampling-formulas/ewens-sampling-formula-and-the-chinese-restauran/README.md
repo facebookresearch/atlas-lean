@@ -39,3 +39,35 @@
 - [Yule process with immigration](yule-process-with-immigration/README.md)
 - [Occupancy sampling from Gibbs–Poisson abundance models](occupancy-sampling-from-gibbs-poisson-abundance-models/README.md)
 - [Expected allelic partition of splitting trees](expected-allelic-partition-of-splitting-trees/README.md)
+
+## Splitting trees with neutral Poissonian mutations
+
+- [Data](data.md)
+- [Sample](sample.md)
+- [Individual Law](individual-law.md)
+- [Measure](measure.md)
+- [Life](life.md)
+- [Birth Age](birth-age.md)
+- [Mut Count](mut-count.md)
+- [Is Born](is-born.md)
+- [Birth Time](birth-time.md)
+- [Is Alive](is-alive.md)
+- [Pop Size](pop-size.md)
+- [Allele](allele.md)
+- [Carried Allele](carried-allele.md)
+- [Ancestral Count](ancestral-count.md)
+- [Carrier Count](carrier-count.md)
+- [Derived Allele Count](derived-allele-count.md)
+- [Laplace Exponent](laplace-exponent.md)
+- [Is Scale Function](is-scale-function.md)
+- [Clonal Scale](clonal-scale.md)
+
+## The Yule process with immigration
+
+- [The Yule process with immigration](is-yule-immigration.md)
+- [Birth Time](birth-time-2.md)
+- [Family Size](family-size.md)
+- [Size Count](size-count.md)
+- [Is Observable](is-observable.md)
+- [Observable Count](observable-count.md)
+- [Fisher's sampling times](fisher-time.md)

@@ -8,6 +8,7 @@ Observation and analysis of geophysical data: coordinates and grids on the spher
 - [GNSS pseudorange positioning](gnss-pseudorange-positioning/README.md)
 - [Normalized difference indices](normalized-difference-indices/README.md)
 - [Null space in travel-time tomography](null-space-in-travel-time-tomography/README.md)
+- [Seismology and inverse geophysics](seismology-and-inverse-geophysics/README.md)
 - [Spatial interpolation weights](spatial-interpolation-weights/README.md)
 - [A point at latitude φ, longitude λ and radius R has squared norm R²](spherical-point-norm-sq.md)
 - [A finite filter scales a complex exponential by its frequency response](fir-frequency-response.md)
