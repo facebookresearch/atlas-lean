@@ -2,6 +2,15 @@
 
 Freeze LTL and related temporal logics over words whose positions carry data values, and their undecidable satisfiability problems.
 
+- [Formula](formula-2.md)
+- [Of LTL?](of-ltl-2.md)
+- [Is Sentence](is-sentence-2.md)
+- [Data Word](data-word.md)
+- [Partial Valuation](partial-valuation-2.md)
+- [Of Total](of-total.md)
+- [Restrict](restrict.md)
+- [Equivalent](equivalent-2.md)
+- [Specification](specification.md)
 - [Freeze LTL with quasi-ordered attributes](freeze-ltl-with-quasi-ordered-attributes.md)
 - [Freeze LTL over attributes that are not a tree-quasi-ordering is undecidable](freeze-ltl-over-non-tree-attribute-orders-is.md)
 - [Freeze LTL with past or a second register is Σ¹₁-complete on data words](freeze-ltl-with-past-or-two-registers.md)

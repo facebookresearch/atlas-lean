@@ -14,13 +14,11 @@ For sentences, in which every check lies under a freeze quantifier, $w \models \
 
 **Tree-quasi-orderings.** $(A, \sqsubseteq)$ is a *tree-quasi-ordering* if for every $x \in A$ the downward closure $\mathrm{cl}(x)$ is totally quasi-ordered; equivalently, there are no $x, y, z$ with $x \sqsubseteq z$, $y \sqsubseteq z$ and $x$, $y$ incomparable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
-
-## Proof depends on
-
-None.
 
 ## Remarks
 
