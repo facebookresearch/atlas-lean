@@ -9,6 +9,7 @@ module
 
 import Mathlib.Tactic.NormNum
 
+import PhyslibExt.Circuits.PassiveLoadReflection
 import PhyslibExt.ClassicalMechanics.Acoustics.InterfaceReflectance
 
 /-!
@@ -17,7 +18,9 @@ import PhyslibExt.ClassicalMechanics.Acoustics.InterfaceReflectance
 Focused checks for `PhyslibExt.ClassicalMechanics.Acoustics.InterfaceReflectance`: the fat and
 muscle impedances `1.34 × 10⁶` and `1.70 × 10⁶` give a reflectance between `0.0140` and `0.0141`;
 densities `1000` and `1500` with speeds `1500` and `1000` give matched impedances and no
-reflection; and the impedances `1` and `3` give a nonzero reflectance, `1 / 4`.
+reflection; the impedances `1` and `3` give a nonzero reflectance, `1 / 4`; and for real impedances
+the reflectance is the square of the resistive-load reflection coefficient of
+`PhyslibExt.Circuits.PassiveLoadReflection`.
 
 These are elaboration and non-vacuity checks, not new results.
 -/
@@ -43,3 +46,10 @@ example : intensityReflectance 1 3 ≠ 0 ∧ intensityReflectance 1 3 = 1 / 4 :=
   refine ⟨fun h => ?_, by norm_num [intensityReflectance]⟩
   have := (intensityReflectance_eq_zero_iff (by norm_num : (0 : ℝ) < 1 + 3)).1 h
   norm_num at this
+
+/-- For real impedances, `intensityReflectance Z₁ Z₂` is the square of
+`resistiveReflection Z₂ Z₁`. -/
+example (Z₁ Z₂ : ℝ) :
+    intensityReflectance Z₁ Z₂ =
+      PhyslibExt.Circuits.PassiveLoadReflection.resistiveReflection Z₂ Z₁ ^ 2 := by
+  simp [intensityReflectance, PhyslibExt.Circuits.PassiveLoadReflection.resistiveReflection]
