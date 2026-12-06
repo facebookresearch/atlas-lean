@@ -23,7 +23,7 @@ With a variable in a rule, rigidity matters. Take constants $a$, $b$, $c$, a bin
 
 ## Depends on
 
-- First-order terms over a ranked signature, positions, grounding substitutions, and finite sequences of contextual replacements. A general equational congruence does not replace this directed reduction.
+- [First-order terms and substitutions](../../first-order-logic/equational-unification/equational-unification-problems.md), term positions and finite sequences of contextual replacements. A general equational congruence does not replace this directed reduction.
 
 ## Proof depends on
 

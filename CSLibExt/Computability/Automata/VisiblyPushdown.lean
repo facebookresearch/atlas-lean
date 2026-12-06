@@ -599,6 +599,14 @@ private inductive MatchedPrefix : List Bool → VPA.Config (Fin 4) Bool → Prop
         (2, List.replicate j false ++ [true])
   | done (n : ℕ) : MatchedPrefix (List.replicate n false ++ List.replicate n true) (3, [])
 
+/-- If the marked stack `List.replicate j false ++ [true]` equals `g :: t`, then either `j = 0`,
+`g = true` and `t = []`, or there exists `i` such that `j = i + 1`, `g = false`, and
+`t = List.replicate i false ++ [true]`. -/
+private theorem marked_stack_eq_cons {j : ℕ} {g : Bool} {t : List Bool}
+    (h : List.replicate j false ++ [true] = g :: t) : (j = 0 ∧ g = true ∧ t = []) ∨
+      ∃ i, j = i + 1 ∧ g = false ∧ t = List.replicate i false ++ [true] := by
+  cases j <;> obtain ⟨rfl, rfl⟩ := List.cons.inj h <;> simp
+
 private theorem matched_prefix_step {w : List Bool} {c d : VPA.Config (Fin 4) Bool} {a : Bool}
     (hp : MatchedPrefix w c) (hs : matchedBlockVPA.Step c a d) : MatchedPrefix (w ++ [a]) d := by
   cases hp with
@@ -620,15 +628,9 @@ private theorem matched_prefix_step {w : List Bool} {c d : VPA.Config (Fin 4) Bo
         exact .calls (j + 1)
     | true =>
       obtain ⟨g, t, h, _, rfl⟩ := matched_step_true.mp hs
-      cases j with
-      | zero =>
-        change [true] = g :: t at h
-        obtain ⟨rfl, rfl⟩ := List.cons.inj h
-        exact .done 1
-      | succ j =>
-        change false :: (List.replicate j false ++ [true]) = g :: t at h
-        obtain ⟨rfl, rfl⟩ := List.cons.inj h
-        exact .returns j 1
+      rcases marked_stack_eq_cons h with ⟨rfl, rfl, rfl⟩ | ⟨j, rfl, rfl, rfl⟩
+      · exact .done 1
+      · exact .returns j 1
   | returns j n =>
     cases a with
     | false =>
@@ -638,15 +640,9 @@ private theorem matched_prefix_step {w : List Bool} {c d : VPA.Config (Fin 4) Bo
     | true =>
       obtain ⟨g, t, h, _, rfl⟩ := matched_step_true.mp hs
       rw [List.append_assoc, ← List.replicate_succ']
-      cases j with
-      | zero =>
-        change [true] = g :: t at h
-        obtain ⟨rfl, rfl⟩ := List.cons.inj h
-        simpa only [Nat.zero_add, ite_true] using MatchedPrefix.done (n + 1)
-      | succ j =>
-        change false :: (List.replicate j false ++ [true]) = g :: t at h
-        obtain ⟨rfl, rfl⟩ := List.cons.inj h
-        have hn : j + 1 + n + 1 = j + (n + 1) + 1 := by omega
+      rcases marked_stack_eq_cons h with ⟨rfl, rfl, rfl⟩ | ⟨j, rfl, rfl, rfl⟩
+      · simpa only [Nat.zero_add, ite_true] using MatchedPrefix.done (n + 1)
+      · have hn : j + 1 + n + 1 = j + (n + 1) + 1 := by omega
         rw [hn]
         exact .returns j (n + 1)
   | done n =>
