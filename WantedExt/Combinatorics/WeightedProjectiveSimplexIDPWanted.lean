@@ -20,18 +20,29 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexHStar
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexStabilization
 public import MathlibExt.Geometry.LatticePointEnumerator
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPEighthThreeSupportedFamilyIsNotIdp
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
 
 Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and
 Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
-simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. IDP, reflexivity, the Ehrhart function and
-the `h*`-polynomial are defined geometrically (not by the paper's number-theoretic criteria), so
-Theorems 1, 4 and 5 relate independent notions.
+simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
+`two_supported_idp_reflexive_iff_necessary` is proved in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`,
+`idp_reflexive_floor_characterization` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization`, and
+`almostIDP_hilbertBasis` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`.
+IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
+the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
 
 namespace MetaMathlibExt
@@ -59,17 +70,6 @@ public def IsHStarUnimodal {ι : Type*} [Fintype ι] (P : Set (ι → ℝ)) : Pr
   ∃ h : Polynomial ℤ, IsHStarPolynomial P h ∧ IsUnimodal h
 
 /-! ## Weight and support notation -/
-
-/-- **IDP-necessary condition.** A vector of natural-number weights $q = (q_1, \dots, q_n)$
-satisfies the IDP-necessary condition when $1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every
-$j$, where $q_i \bmod q_j$ is the remainder of $q_i$ on division by $q_j$ (with the convention
-$q_i \bmod 0 = q_i$).
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Corollary 1. -/
-public def SatisfiesIDPNecessary {n : ℕ} (q : Fin n → ℕ) : Prop :=
-  ∀ j, 1 + ∑ i, q i % q j = q j
 
 /-! ## Theorems 1--9 -/
 
@@ -157,53 +157,6 @@ public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
     IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
       (negativeWeightVertex p))
 
-/-- **Floor criterion for IDP of reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$ be
-positive integers such that the weighted simplex
-$\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
-reflexive, and for each $j$ write $S_j = \sum_{i \ne j} q_i$. Then $\Delta_{(1,q)}$ has the
-integer decomposition property if and only if the following holds for every $j$: for every
-integer $b$ with $1 \le b < q_j$ and
-
-$$b \lfloor (1 + S_j) / q_j \rfloor - \sum_{i \ne j} \lfloor b q_i / q_j \rfloor \ge 2$$
-
-there is an integer $c$ with $1 \le c < b$ such that
-$\lfloor b q_i / q_j \rfloor - \lfloor c q_i / q_j \rfloor = \lfloor (b - c) q_i / q_j \rfloor$
-for every $i \ne j$ and
-
-$$c \lfloor (1 + S_j) / q_j \rfloor - \sum_{i \ne j} \lfloor c q_i / q_j \rfloor = 1.$$
-
-All differences are taken in the natural numbers, truncated at $0$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 4. -/
-public theorem_wanted idp_reflexive_floor_characterization {n : ℕ} (q : Fin n → ℕ)
-    (hq : ∀ i, 1 ≤ q i) (href : IsReflexive (weightedSimplex q)) :
-    HasIDP (weightedSimplex q) ↔
-      ∀ j, ∀ b : ℕ, 1 ≤ b → b < q j →
-        2 ≤ b * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
-          ∑ i ∈ Finset.univ.erase j, b * q i / q j →
-        ∃ c : ℕ, 1 ≤ c ∧ c < b ∧
-          (∀ i ∈ Finset.univ.erase j,
-            b * q i / q j - c * q i / q j = (b - c) * q i / q j) ∧
-          c * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
-            ∑ i ∈ Finset.univ.erase j, c * q i / q j = 1
-
-/-- **A necessary condition for IDP reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$
-be natural numbers. If the weighted simplex
-$\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
-reflexive and has the integer decomposition property, then
-$1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every $j$.
-
-Here $a \bmod b$ is the remainder of $a$ on division by $b$, with the convention $a \bmod 0 = a$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Corollary 1. -/
-public theorem_wanted idp_reflexive_implies_necessary {n : ℕ} (q : Fin n → ℕ)
-    (href : IsReflexive (weightedSimplex q)) (hidp : HasIDP (weightedSimplex q)) :
-    SatisfiesIDPNecessary q
-
 /-- **The $h^*$-polynomial of a weighted projective space simplex.** Let $q = (q_1, \dots, q_n)$
 be a list of positive integers, let $\Delta_{(1,q)} \subset \mathbb{R}^n$ be the weighted
 projective space simplex, and let $L(t)$ be the number of lattice points in its $t$-th dilate
@@ -220,66 +173,6 @@ INTEGERS 24 (2024), Article A60, Theorem 5. -/
 public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) :
     IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
 
-
-/-- **IDP reflexive two-supported weighted simplices.** Let $r = (r_1, r_2)$ and
-$x = (x_1, x_2)$ be pairs of positive integers with $r_1 < r_2$, and let
-$q = (r_1^{x_1}, r_2^{x_2})$ be the weight vector consisting of $r_1$ repeated $x_1$ times
-followed by $r_2$ repeated $x_2$ times. The weighted projective space simplex $\Delta_{(1,q)}$ is
-reflexive and has the integer decomposition property if and only if
-$1 + \sum_{i=1}^{2} x_i (r_i \bmod r_j) = r_j$ for $j = 1, 2$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 8. -/
-public theorem_wanted two_supported_idp_reflexive_iff_necessary (r x : Fin 2 → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) (hrinc : StrictMono r) :
-    (IsReflexive (weightedSimplexList (expandSupport r x)) ∧
-      HasIDP (weightedSimplexList (expandSupport r x))) ↔
-      SatisfiesSupportIDPNecessary r x
-
-/-- **Support triples of the three-supported classification.** For a case index $c \in \mathbb{N}$,
-natural numbers $k, s$ and a triple $x = (x_1, x_2, x_3)$ of natural numbers, the support triple
-$F_c(k, s; x) \in \mathbb{N}^3$ is defined case by case, and $k, s$ enter only when $c \ge 7$.
-For $c = 0$ it is $(1, 1 + x_1, (1 + x_1)(1 + x_2))$. For $c = 1$ it is
-$(1 + x_2, 1 + x_1(1 + x_2), (1 + x_1(1 + x_2))(1 + x_2))$. For $c = 2$ it is
-$((1 + x_2)(1 + x_3), 1 + x_1(1 + x_2)(1 + x_3), (1 + x_1(1 + x_2)(1 + x_3))(1 + x_2))$.
-For $c = 3$ it is $(1, (1 + x_1)(1 + x_3), (1 + x_1)(1 + x_2(1 + x_3)))$. For $c = 4$ it is
-$(1 + (1 + x_3)x_2, (1 + x_3)(1 + x_1(1 + (1 + x_3)x_2)),
-(1 + (1 + (1 + x_3)x_2)x_1)(1 + (1 + x_3)x_2))$. For $c = 5$ it is
-$((1 + x_3)(1 + (1 + x_3)x_2), (1 + x_3)(1 + x_1(1 + x_3)(1 + (1 + x_3)x_2)),
-(1 + (1 + x_3)(1 + (1 + x_3)x_2)x_1)(1 + (1 + x_3)x_2))$. For $c = 6$ it is
-$(1 + x_3, (1 + x_3)(1 + x_1(1 + x_3)), (1 + (1 + x_3)x_1)(1 + (1 + x_3)x_2))$. For every
-$c \ge 7$ it is
-$(1 + kx_2, (skx_2 + s + k)(1 + x_1(1 + kx_2)), (1 + x_1(1 + kx_2))(1 + x_2(skx_2 + s + k)))$.
-
-The cases $c = 0, \dots, 6$ are forms (i)–(vii) of the source's Theorem 9 and $c \ge 7$ is form
-(viii).
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 9. -/
-public def threeSupportFamily (case k s : ℕ) (x : Fin 3 → ℕ) : Fin 3 → ℕ :=
-  match case with
-  | 0 => ![1, 1 + x 0, (1 + x 0) * (1 + x 1)]
-  | 1 => ![1 + x 1, 1 + x 0 * (1 + x 1),
-      (1 + x 0 * (1 + x 1)) * (1 + x 1)]
-  | 2 => ![(1 + x 1) * (1 + x 2),
-      1 + x 0 * (1 + x 1) * (1 + x 2),
-      (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1)]
-  | 3 => ![1, (1 + x 0) * (1 + x 2),
-      (1 + x 0) * (1 + x 1 * (1 + x 2))]
-  | 4 => ![1 + (1 + x 2) * x 1,
-      (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)]
-  | 5 => ![(1 + x 2) * (1 + (1 + x 2) * x 1),
-      (1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) *
-        (1 + (1 + x 2) * x 1)]
-  | 6 => ![1 + x 2, (1 + x 2) * (1 + x 0 * (1 + x 2)),
-      (1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1)]
-  | _ => ![1 + k * x 1,
-      (s * k * x 1 + s + k) * (1 + x 0 * (1 + k * x 1)),
-      (1 + x 0 * (1 + k * x 1)) * (1 + x 1 * (s * k * x 1 + s + k))]
 
 /-- **Classification of three-supported vectors satisfying the necessary condition.** For
 $c, k, s \in \mathbb{N}$ and $x \in \mathbb{N}^3$, write $F_c(k, s; x)$ for the support triple of
@@ -317,62 +210,7 @@ public theorem_wanted first_seven_three_supported_families_are_idp (x : Fin 3 �
     IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x)) ∧
     HasIDP (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x))
 
-/-- **Case (viii) of the three-supported classification is reflexive but not IDP.** Let
-$x_1, x_2, x_3$ and $k, s$ be positive integers with $x_3 = skx_2 + s - k + 1$, and put
-$r_1 = 1 + kx_2$, $r_2 = (skx_2 + s + k)(1 + x_1(1 + kx_2))$ and
-$r_3 = (1 + x_1(1 + kx_2))(1 + x_2(skx_2 + s + k))$. Suppose that
-$1 + \sum_{i=1}^{3} x_i (r_i \bmod r_j) = r_j$ for $j = 1, 2, 3$. Let $q$ be the weight vector
-$(r_1^{x_1}, r_2^{x_2}, r_3^{x_3})$, consisting of $x_1$ copies of $r_1$, then $x_2$ copies of
-$r_2$, then $x_3$ copies of $r_3$. Then the weighted projective simplex $\Delta_{(1,q)}$ is
-reflexive and does not have the integer decomposition property.
-
-The hypothesis $1 + \sum_i x_i (r_i \bmod r_j) = r_j$ is kept because the equation for $x_3$
-alone need not imply it.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 9. -/
-public theorem_wanted eighth_three_supported_family_is_not_idp (x : Fin 3 → ℕ) (k s : ℕ)
-    (hxpos : ∀ i, 1 ≤ x i) (hk : 1 ≤ k) (hs : 1 ≤ s)
-    (hx3 : x 2 = s * k * x 1 + s - k + 1)
-    (hnecessary : SatisfiesSupportIDPNecessary (threeSupportFamily 7 k s x) x) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 7 k s x) x)) ∧
-    ¬HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 7 k s x) x))
-
 /-! ## Reflexive stabilizations and Theorems 10--13 -/
-
-/-- **Higher reflexive stabilizations.** For a list of natural-number weights
-$q = (q_1, \dots, q_n)$ and a natural number $m$, the $m$th reflexive stabilization of $q$ is the
-list $\mathrm{rs}(q, m) = (1^k, q_1, \dots, q_n)$ obtained by prepending $k$ entries equal to $1$,
-where $k = \mathrm{rsn}(q) + (m - 1) \operatorname{lcm}(q)$. Here $\mathrm{rsn}(q)$ is the
-reflexive stabilization number of $q$, $\operatorname{lcm}(q)$ is the least common multiple of
-the weights (equal to $1$ for the empty list), and the subtraction $m - 1$ is truncated at $0$,
-so $\mathrm{rs}(q, 0) = \mathrm{rs}(q, 1)$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 10. -/
-public noncomputable def reflexiveStabilizationAt (q : List ℕ) (m : ℕ) : List ℕ :=
-  List.replicate (reflexiveStabilizationNumber q + (m - 1) * weightLcm q) 1 ++ q
-
-/-- **Higher reflexive stabilizations are not IDP.** Let $q = (q_1, \dots, q_n)$ be a nonempty
-list of integers with $q_i \ge 2$ for all $i$, and let $m \ge 2$. Let $\operatorname{rsn}(q)$ be
-the least $k$ for which the weighted simplex of $(1^k, q)$, the list $q$ preceded by $k$ ones, is
-reflexive, and let
-$\operatorname{rs}(q,m) = (1^{\operatorname{rsn}(q) + (m-1)\operatorname{lcm}(q)}, q)$ be the
-$m$th reflexive stabilization. Then the weighted simplex $\Delta_{(1,\operatorname{rs}(q,m))}$,
-the convex hull of the standard basis vectors and $-\operatorname{rs}(q,m)$, does not have the
-integer decomposition property.
-
-Nonemptiness is the paper's $q \in \mathbb{Z}^n_{\ge 1}$, $n \ge 1$: for the empty list,
-$\operatorname{rs}((),2) = (1)$ gives the interval $[-1,1]$, which has IDP.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 10. -/
-public theorem_wanted higher_reflexive_stabilizations_not_idp (q : List ℕ)
-    (hne : q ≠ []) (hq : ∀ a ∈ q, 2 ≤ a) (m : ℕ) (hm : 2 ≤ m) :
-    ¬HasIDP (weightedSimplexList (reflexiveStabilizationAt q m))
 
 /-- **Large reflexive stabilizations of weights at least $2$ with lcm at least $3$ are not
 $h^\ast$-unimodal.** Let $q = (q_1, \dots, q_n)$ be a list of natural numbers with $q_i \ge 2$
@@ -398,110 +236,6 @@ public theorem_wanted stabilization_eventually_not_unimodal_coefficients_one_or_
       ∀ k : ℕ, k ≤ (hStarFormula (reflexiveStabilizationAt q m)).natDegree →
         (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 1 ∨
           (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 2
-
-/-- **Lattice points of the cone over a polytope.** For a set $P \subseteq \mathbb{R}^n$, a pair
-$(t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a lattice point of the cone over $P$
-when $w$ is a lattice point of the dilate $tP = \{t y : y \in P\}$.
-
-For a convex polytope $P$ the slice of the cone over $P$ at height $t$ is $tP$, so this describes
-the lattice points of the cone height by height, as in the definition of the integer
-decomposition property.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def IsConeLatticePoint {n : ℕ} (P : Set (Fin n → ℝ))
-    (a : ℕ × (Fin n → ℤ)) : Prop := IsLatticePoint (polytopeDilate a.1 P) a.2
-
-/-- **Hilbert basis elements of the cone over a polytope.** Let $P \subseteq \mathbb{R}^n$. A pair
-$a = (t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a Hilbert basis element of the
-cone over $P$ when $a$ is a lattice point of that cone (that is, $w$ is a lattice point of
-$tP = \{t y : y \in P\}$), $a \ne 0$, and $a$ is irreducible: whenever $a = b + c$ with $b$ and
-$c$ lattice points of the cone over $P$, we have $b = 0$ or $c = 0$.
-
-For a lattice polytope the cone is pointed, and its irreducible lattice points are exactly the
-minimal generating set, the Hilbert basis, of the monoid of lattice points of the cone.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def IsHilbertBasisElement {n : ℕ} (P : Set (Fin n → ℝ))
-    (a : ℕ × (Fin n → ℤ)) : Prop :=
-  IsConeLatticePoint P a ∧ a ≠ 0 ∧
-    ∀ b c : ℕ × (Fin n → ℤ), IsConeLatticePoint P b → IsConeLatticePoint P c →
-      a = b + c → b = 0 ∨ c = 0
-
-/-- **Hilbert basis of the cone over a polytope.** For $P \subseteq \mathbb{R}^n$, call a pair
-$(t, w) \in \mathbb{N} \times \mathbb{Z}^n$ a cone lattice point of $P$ when $w$ is a lattice point
-of the dilate $tP = \{t y : y \in P\}$. The Hilbert basis of $P$ is the set of nonzero cone
-lattice points $a$ of $P$ that are irreducible: whenever $a = b + c$ with $b$ and $c$ cone
-lattice points of $P$, one of $b$ and $c$ is zero.
-
-For a nonempty lattice polytope $P$ the cone lattice points form a positive monoid, whose
-irreducible nonzero elements are exactly its minimal generating set, so this is then an equivalent
-formulation of the usual Hilbert basis.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def hilbertBasis {n : ℕ} (P : Set (Fin n → ℝ)) : Set (ℕ × (Fin n → ℤ)) :=
-  {a | IsHilbertBasisElement P a}
-
-/-- **Homogenized vertices of a weighted simplex.** For weights $q = (q_1, \dots, q_n)$, the
-homogenized vertex set is the subset of $\mathbb{N} \times \mathbb{Z}^n$ consisting of the
-point $(1, -q) = (1, (-q_1, \dots, -q_n))$ and the points $(1, e_i)$ for $i = 1, \dots, n$, where
-$e_i$ is the $i$th standard basis vector.
-
-For the weights $q(n)$ of Theorem 13 this is the set $V(n)$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def homogenizedWeightedVertices {n : ℕ} (q : Fin n → ℕ) :
-    Set (ℕ × (Fin n → ℤ)) :=
-  {(1, fun i => -(q i : ℤ))} ∪ Set.range (fun i : Fin n => (1, Pi.single i (1 : ℤ)))
-
-/-- **Exceptional Hilbert basis columns.** Let $n \ge 1$. Write $t_0, \dots, t_8$ for the
-integer triples $(0,0,0)$, $(0,0,-1)$, $(0,-1,-1)$, $(0,-1,-2)$, $(0,-2,-3)$, $(-1,-3,-5)$,
-$(-1,-4,-6)$, $(-2,-7,-10)$ and $(-3,-10,-15)$. For $j = 0, \dots, 8$ the $j$th exceptional
-column is the pair $(h_j, v_j)$, where the height $h_j$ is $1$ for $j \le 6$ and $2$ for
-$j = 7, 8$, and $v_j \in \mathbb{Z}^{2n+2}$ has its first $2n-1$ coordinates equal to $0$ and
-its last three coordinates equal to $t_j$.
-
-The source prints $t_5$ as $(0, -3, -5)$, a point outside the cone; it is $(-1, -3, -5)$ here.
-For $n = 0$ the vector $v_j \in \mathbb{Z}^2$ consists of the first and third entries of $t_j$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def exceptionalHilbertColumn (n : ℕ) (j : Fin 9) :
-    ℕ × (Fin (2 * n + 2) → ℤ) :=
-  let triples : Fin 9 → Fin 3 → ℤ := ![
-    ![0, 0, 0], ![0, 0, -1], ![0, -1, -1], ![0, -1, -2], ![0, -2, -3],
-    ![-1, -3, -5], ![-1, -4, -6], ![-2, -7, -10], ![-3, -10, -15]]
-  (if j.val < 7 then 1 else 2, fun i =>
-    if i.val < 2 * n - 1 then 0
-    else if _h0 : i.val = 2 * n - 1 then triples j 0
-    else if _h1 : i.val = 2 * n then triples j 1
-    else triples j 2)
-
-/-- **Hilbert basis of $\Delta_{(1,q(n))}$.** Let $n \ge 2$ and let
-$q(n) = (1^{2n-1}, 3n, 10n, 15n)$, that is, $2n - 1$ ones followed by $3n$, $10n$, $15n$. Write
-lattice points of the cone over the weighted projective simplex
-$\Delta_{(1,q(n))} \subseteq \mathbb{R}^{2n+2}$ as pairs $(k, w)$ with height $k \in \mathbb{N}$
-and $w \in \mathbb{Z}^{2n+2}$. The Hilbert basis of this cone is exactly the set of homogenized
-vertices, namely $(1, e_i)$ for each standard basis vector $e_i$ and $(1, -q(n))$, together with
-nine further points $(k, w)$ in which $w$ vanishes outside its last three coordinates. Their last
-three coordinates are $(0,0,0)$, $(0,0,-1)$, $(0,-1,-1)$, $(0,-1,-2)$, $(0,-2,-3)$, $(-1,-3,-5)$
-and $(-1,-4,-6)$ at height $k = 1$, and $(-2,-7,-10)$ and $(-3,-10,-15)$ at height $k = 2$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public theorem_wanted almostIDP_hilbertBasis (n : ℕ) (hn : 2 ≤ n) :
-    hilbertBasis (weightedSimplex (almostIDPWeights n)) =
-      homogenizedWeightedVertices (almostIDPWeights n) ∪
-        Set.range (exceptionalHilbertColumn n)
 
 /-- **Exactly two Hilbert basis elements of height two.** Let $n \ge 2$ and let
 $q(n) = (1^{2n-1}, 3n, 10n, 15n)$, that is, $2n - 1$ ones followed by $3n$, $10n$, $15n$. Write the

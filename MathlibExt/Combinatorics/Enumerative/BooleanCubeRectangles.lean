@@ -282,8 +282,7 @@ private theorem four_per_mark (A : Finset (Finset ι)) (hA : ∀ a ∈ A, a.None
     · rintro ⟨ht, rfl, rfl⟩; exact ⟨⟨ha, hb, hd⟩, reroot ht, rfl⟩
   rw [eqn, card_product, card_singleton, mul_one, card_corners s (hA _ ha) hb hd]
 
-/-- Every rectangle has exactly two possible markings, one for each of its two disjoint
-nonempty side masks, irrespective of any weights assigned to the vertices. -/
+/-- There are twice as many markings as rectangles. -/
 theorem card_markings : (markings ι).card = (rectangles ι).card * 2 := by
   rw [card_eq_sum_card_fiberwise (f := Prod.fst) (t := rectangles ι) (by
     rintro ⟨V, a⟩ hm

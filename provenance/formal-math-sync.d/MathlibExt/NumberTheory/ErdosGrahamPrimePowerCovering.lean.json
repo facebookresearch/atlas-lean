@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosGrahamPrimePowerCovering.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f63270c7956cb1c49121c57f37af2de98e0cfebca91c440634c10c80b32a7b1c", "rationale": "Move and prove Adenwalla Proposition 4.1 from WantedExt/NumberTheory/ErdosGrahamCoveringWanted.lean, keeping its original qualified name, statement and docstring. Also: Use the gcd characterization and Mathlib’s geometric sum at the reciprocal ratio. Also: Use the prime-power non-intersection theorem from the module that owns the predicates."}
+  ]
+}

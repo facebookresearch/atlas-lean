@@ -20,6 +20,7 @@ Algorithms and Applications 28 (2024), 389-402, doi:10.7155/jgaa.v28i1.2991.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -60,11 +61,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the chords, one per vertex, each given by its endpoints `(a, b)`; the number
@@ -90,12 +89,17 @@ noncomputable def circleGraphFixedKColoringDec (K : ℕ) :
   | some i => decide (WellFormed i ∧ CircleGraphFixedKColoringFeasible K i)
   | none => false
 
-/-- **GRAPH K-COLORABILITY of circle graphs is NP-complete for every fixed `K ≥ 4`.** Source:
-Garey and Johnson (1979), [GT4]; Unger (1988). -/
-public theorem_wanted circleGraphFixedKColoring_npComplete (K : ℕ) (hK : 4 ≤ K) :
-    circleGraphFixedKColoringDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (circleGraphFixedKColoringDec K)
+/-- **GRAPH K-COLORABILITY of circle graphs belongs to NP for every fixed `K ≥ 4`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted circleGraphFixedKColoring_mem_NP (K : ℕ) (hK : 4 ≤ K) :
+    circleGraphFixedKColoringDec K ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH K-COLORABILITY of circle graphs for every fixed `K ≥ 4`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Unger (1988). -/
+public theorem_wanted satDec_polyManyOneRed_circleGraphFixedKColoring (K : ℕ) (hK : 4 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (circleGraphFixedKColoringDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.CircleGraphFixedKColoring
