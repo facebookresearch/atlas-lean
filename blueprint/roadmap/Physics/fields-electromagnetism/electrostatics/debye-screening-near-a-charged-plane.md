@@ -16,17 +16,17 @@ $$\phi(x) = \frac{\sigma D}{\epsilon}\, e^{-x/D}, \qquad E_x(x) = \frac{\sigma}{
 
 This is the small-potential linearization of the problem whose exact decaying solution, for a [prescribed surface charge](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/exists-unique-charge.md), is the Gouy–Chapman profile; the linearization is accurate where $|q_e \phi| \ll kT$.
 
-## Depends on
-
-- [Debye length](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/debye.md)
-
-## Proof depends on
-
-- [Debye length](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/debye.md)
-
 ## Expansion
 
 The Taylor series of $\sinh$ is odd, which gives the cubic remainder, and its linear coefficient gives $2 q_e^2 n_0/(\epsilon k T) = 1/\lambda_D^2$. The linear equation has constant coefficients; its characteristic roots are $\pm 1/D$. The boundary condition fixes $A = \sigma D/\epsilon$. The same screened equation in three dimensions, $(\Delta - D^{-2})\phi = -\rho/\epsilon$, has the Yukawa kernel $e^{-r/D}/(4\pi\epsilon r)$ as its point-source solution; the source meets it again for the nuclear force field.
+
+Statement prerequisites:
+
+- [Debye length](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/debye.md)
+
+Proof prerequisites:
+
+- [Debye length](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/debye.md)
 
 ## Sources
 
