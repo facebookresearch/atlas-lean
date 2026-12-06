@@ -45449,6 +45449,8 @@
 "Cslib.MachineLearning.bradleyTerryLoss": "2f801d4ec3cb1a89",
 "Cslib.MachineLearning.bradleyTerryPopulationLoss": "be7a90a48c7a74e5",
 "Cslib.MachineLearning.bradleyTerry_eq_sigmoid": "e1ed3cee25688adc",
+"Cslib.MachineLearning.groupRelativeAdvantage": "5396dfcb729b2d9e",
+"Cslib.MachineLearning.outcomeTokenAdvantage": "2293ad17ca702f4d",
 "Cslib.MachineLearning.plackettLuce": "8fe321149a047135",
 "Cslib.MachineLearning.plackettLuce_two": "f317bccf53a02b10",
 "Cslib.MachineLearning.randomReshuffling": "768971e0236ae865",
