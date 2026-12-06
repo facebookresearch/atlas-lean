@@ -25,7 +25,10 @@ namespace WantedExt.Biology.GoodwinOperonWanted
 
 open MeasureTheory Set
 
-/-- Free-operator fractions for repressible or inducible operons, with real Hill exponent. -/
+/-- `f` is a free-operator fraction with real Hill exponent `n > 1` and binding constant
+`K₁ ≥ 0`: for every `x ≥ 0`, either `f x = (1 + K₁ xⁿ) / (1 + K xⁿ)` with `K₁ < K` (a repressible
+operon) or `f x = (1 + K₁ xⁿ) / (K + K₁ xⁿ)` with `K > 1` (an inducible operon). The values of
+`f` at negative arguments are not constrained. -/
 def IsFeedback (f : ℝ → ℝ) (K K₁ n : ℝ) : Prop :=
   0 ≤ K₁ ∧ 1 < n ∧
     ((K₁ < K ∧ ∀ x : ℝ, 0 ≤ x →
@@ -33,7 +36,9 @@ def IsFeedback (f : ℝ → ℝ) (K K₁ n : ℝ) : Prop :=
     (1 < K ∧ ∀ x : ℝ, 0 ≤ x →
       f x = (1 + K₁ * Real.rpow x n) / (K + K₁ * Real.rpow x n)))
 
-/-- The implicit transcription and translation thresholds, including interval integrability. -/
+/-- The delays `τM` and `τI` meet the transcription and translation thresholds: for every
+`t ≥ 0`, `aM = ∫_{t - τM(t)}^{t} vM(E(s)) ds` and `aI = ∫_{t - τI(t)}^{t} vI(M(s)) ds`, with
+both integrands interval integrable on these intervals. -/
 def HasThresholdDelays (aM aI : ℝ) (vM vI M E τM τI : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t →
     IntervalIntegrable (fun s => vM (E s)) volume (t - τM t) t ∧
@@ -41,7 +46,11 @@ def HasThresholdDelays (aM aI : ℝ) (vM vI M E τM τI : ℝ → ℝ) : Prop :=
     IntervalIntegrable (fun s => vI (M s)) volume (t - τI t) t ∧
     aI = ∫ s in (t - τI t)..t, vI (M s)
 
-/-- State-dependent Goodwin dynamics, with dilution and right derivatives for nonnegative time. -/
+/-- The operon equations with state-dependent delays and growth rate `μ`, as right derivatives
+at every `t ≥ 0`:
+`M'(t) = βM e^{-μ τM(t)} (vM(E(t)) / vM(E(t - τM(t)))) f(E(t - τM(t))) - (γM + μ) M(t)`,
+`I'(t) = βI e^{-μ τI(t)} (vI(M(t)) / vI(M(t - τI(t)))) M(t - τI(t)) - (γI + μ) I(t)` and
+`E'(t) = βE I(t) - (γE + μ) E(t)`. -/
 def HasDynamics (μ βM βI βE γM γI γE : ℝ)
     (vM vI f M I E τM τI : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t →
@@ -53,7 +62,9 @@ def HasDynamics (μ βM βI βE γM γI γE : ℝ)
         M (t - τI t) - (γI + μ) * I t) (Ici t) t ∧
     HasDerivWithinAt E (βE * I t - (γE + μ) * E t) (Ici t) t
 
-/-- Goodwin dynamics without growth dilution, retaining the two input delays. -/
+/-- The Goodwin equations with delays `τM`, `τI` and no growth dilution, as right derivatives
+at every `t ≥ 0`: `M'(t) = βM f(E(t - τM(t))) - γM M(t)`, `I'(t) = βI M(t - τI(t)) - γI I(t)` and
+`E'(t) = βE I(t) - γE E(t)`. -/
 def HasGoodwinDynamics (βM βI βE γM γI γE : ℝ)
     (f M I E τM τI : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t →
@@ -62,20 +73,17 @@ def HasGoodwinDynamics (βM βI βE γM γI γE : ℝ)
     HasDerivWithinAt E (βE * I t - γE * E t) (Ici t) t
 
 /-- **Goodwin operon model with state-dependent transcription and translation delays.**
-`HasThresholdDelays` and `HasDynamics` specify the threshold integrals and all three ODEs;
-`IsFeedback` supplies either free-operator fraction with real exponent `n > 1`.
-Nonnegative histories are defined on all real times, including the delayed inputs.
-The binding parameter `K₁` is nonnegative, as appropriate for the operator fractions;
-interval integrability makes the threshold integrals meaningful, and delays are causal.
-Production and degradation parameters are unrestricted because the stated reductions and
-bounds require no additional sign assumptions on them.
-
-Positive lower and upper velocity bounds give both delay bounds. Constant positive
-velocities give positive constant delays `aM / cM`, `aI / cI` and velocity ratios one.
-With zero growth the dynamics are exactly the constant-delay Goodwin equations, with
-`γX + μ = γX`. Independently, setting the delays in `HasGoodwinDynamics` to zero gives
-the instantaneous model with `F = βM * f`; this last specialization uses no zero-length
-threshold condition.
+Let `aM, aI > 0` and `μ ≥ 0`, let the concentrations `M`, `I`, `E` be nonnegative at all real
+times, let `f` be a free-operator fraction (`IsFeedback`), let the velocities `vM`, `vI` be
+positive at nonnegative arguments, and let the delays `τM`, `τI` be nonnegative for `t ≥ 0` and
+meet the transcription and translation thresholds (`HasThresholdDelays`). Then:
+* positive lower and upper velocity bounds give the delay bounds
+  `aM / vMmax ≤ τM(t) ≤ aM / vMmin` and `aI / vImax ≤ τI(t) ≤ aI / vImin` for every `t ≥ 0`;
+* constant positive velocities `cM`, `cI` give the positive constant delays `aM / cM`, `aI / cI`
+  and velocity ratios one; with these constant velocities and zero growth `μ = 0`, the operon
+  equations (`HasDynamics`) hold exactly when the constant-delay Goodwin equations
+  (`HasGoodwinDynamics`) hold;
+* the Goodwin equations with zero delays are the instantaneous model with `F = βM f`.
 
 Source: T. Gedeon, A. R. Humphries, M. C. Mackey, H.-O. Walther and Z. Wang,
 "Operon dynamics with state dependent transcription and/or translation delays",
