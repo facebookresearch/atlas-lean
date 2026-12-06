@@ -30,13 +30,13 @@ Observe that $\mathcal{F}_\nu^{(t)} = \operatorname{Tr}\bigl((M_\nu^{(t)})^\dagg
 
 ## Depends on
 
-- [Unitary t-designs and the 2-design Weingarten integration formula](unitary-t-designs-and-weingarten-integration.md)
+- [Unitary t-designs](unitary-t-designs-and-weingarten-integration.md)
 
 ## Proof depends on
 
-- [Unitary t-designs and the 2-design Weingarten integration formula](unitary-t-designs-and-weingarten-integration.md)
+- [Second-moment Weingarten formula for unitary 2-designs](second-moment-weingarten-formula-for-unitary-2-designs.md)
 
 ## Sources
 
 - D. Gross, K. Audenaert and J. Eisert, *Evenly distributed unitaries: on the structure of unitary designs*, J. Math. Phys. 48 (2007), 052104, Section III, Theorem 2. <https://doi.org/10.1063/1.2716992>
-- D. A. Roberts and B. Yoshida, *Chaos and complexity by design*, J. High Energy Phys. 2017 (2017), 121, Section 2, Theorem 1. <https://doi.org/10.1007/JHEP04(2017)121>
+- D. A. Roberts and B. Yoshida, *Chaos and complexity by design*, J. High Energy Phys. 2017 (2017), 121, Theorem 3. <https://doi.org/10.1007/JHEP04(2017)121>
