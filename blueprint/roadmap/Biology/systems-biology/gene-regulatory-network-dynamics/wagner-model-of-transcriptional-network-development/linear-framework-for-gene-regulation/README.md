@@ -2,13 +2,11 @@
 
 The states of a regulatory DNA region (which transcription factors are bound, nucleosome and chromatin marks, polymerase status) form a labelled directed graph whose edge labels are transition rates. The master equation for microstate probabilities is linear in the graph Laplacian; its steady states are given by equilibrium path products under detailed balance and by rooted-spanning-tree sums away from equilibrium, and independent regulatory modules combine by Kronecker products.
 
+- [Rate Matrix](rate-matrix.md)
 - [Laplacian](laplacian.md)
+- [Laplacian eq transpose rate Matrix](laplacian-eq-transpose-rate-matrix.md)
 - [Is Master Solution](is-master-solution.md)
-- [Reachable](reachable.md)
-- [Strongly Connected](strongly-connected.md)
 - [Reversible](reversible.md)
-- [Is Tree](is-tree.md)
-- [Tree Weight](tree-weight.md)
 - [Is Path](is-path.md)
 - [Path Weight](path-weight.md)
 - [Is Edge Reversal](is-edge-reversal.md)
@@ -18,7 +16,6 @@ The states of a regulatory DNA region (which transcription factors are bound, nu
 - [Same SCC](same-scc.md)
 - [Is SCC](is-scc.md)
 - [Is Terminal](is-terminal.md)
-- [Is Tree On](is-tree-on.md)
 - [Tree Weight On](tree-weight-on.md)
 - [Terminal Basis](terminal-basis.md)
 - [Laplacian dynamics and matrix-tree steady states of regulatory microstates](laplacian-dynamics-and-matrix-tree-steady-states-of-regulatory-microstates.md)

@@ -18,6 +18,7 @@ public import Mathlib.Logic.Relation
 public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Domains.Biology.Dynamics.SystemsBiology
 
 /-!
 # Laplacian dynamics and matrix-tree steady states of regulatory microstates
@@ -28,13 +29,30 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 namespace WantedExt.Biology.LaplacianDynamicsMatrixTreeWanted
 
 open Matrix Finset
+open MathlibExt.Biology.Dynamics.SystemsBiology
 open scoped BigOperators
 
-/-- The Laplacian `𝓛(G)` of a rate matrix `W`: `𝓛 j i = W i j` for `j ≠ i` and
+/-- The rate matrix of the summed transition rates `W`: `Q i j = W i j` for `i ≠ j` and
+`Q i i = -∑_{k ≠ i} W i k`. -/
+noncomputable def rateMatrix {V : Type*} [Fintype V] [DecidableEq V]
+    (W : V → V → ℝ) : Matrix V V ℝ :=
+  fun i j => if i = j then -∑ k ∈ Finset.univ.erase i, W i k else W i j
+
+/-- The Laplacian `𝓛(G)` of the summed transition rates `W`: `𝓛 j i = W i j` for `j ≠ i` and
 `𝓛 i i = -∑_{k ≠ i} W i k`. Parallel edges are summed in `W`. -/
 noncomputable def laplacian {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) : Matrix V V ℝ :=
   fun j i => if j = i then -∑ k ∈ Finset.univ.erase i, W i k else W i j
+
+/-- The Laplacian is the transpose of the rate matrix: `𝓛(G) = Qᵀ`, so `𝓛(G) u = 0` is
+`u Q = 0`. -/
+theorem laplacian_eq_transpose_rateMatrix {V : Type*} [Fintype V] [DecidableEq V]
+    (W : V → V → ℝ) : laplacian W = (rateMatrix W)ᵀ := by
+  ext j i
+  by_cases h : j = i
+  · subst h
+    simp [laplacian, rateMatrix]
+  · simp [laplacian, rateMatrix, h, Ne.symm h]
 
 /-- `u` is a trajectory of the master equation `du/dt = 𝓛(G) u`: each coordinate has
 derivative given by the Laplacian applied to the current distribution. -/
@@ -42,30 +60,9 @@ def IsMasterSolution {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (u : ℝ → V → ℝ) : Prop :=
   ∀ t j, HasDerivAt (fun s => u s j) ((laplacian W *ᵥ (u t)) j) t
 
-/-- `j` is reachable from `i` by a path of positive-rate edges. -/
-def Reachable {V : Type*} (W : V → V → ℝ) (i j : V) : Prop :=
-  Relation.ReflTransGen (fun a b => 0 < W a b) i j
-
-/-- `G` is strongly connected: every vertex reaches every other vertex. -/
-def StronglyConnected {V : Type*} (W : V → V → ℝ) : Prop :=
-  ∀ i j, Reachable W i j
-
 /-- Every positive-rate edge has a positive-rate reverse edge. -/
 def Reversible {V : Type*} (W : V → V → ℝ) : Prop :=
   ∀ i j, 0 < W i j → 0 < W j i
-
-/-- `t` encodes a spanning tree rooted at `r`: `r` is fixed, every other vertex has a
-positive-rate tree edge `i → t i`, and iterating `t` reaches `r` from every vertex. -/
-def IsTree {V : Type*} (W : V → V → ℝ) (r : V) (t : V → V) : Prop :=
-  t r = r ∧ (∀ i, i ≠ r → 0 < W i (t i)) ∧ ∀ i, ∃ m, t^[m] i = r
-
-/-- The matrix-tree weight `ρ_r = ∑_{T ∈ Θ_r} ∏_{(k → l) ∈ T} W k l`: the sum over
-spanning trees rooted at `r` of the products of their edge rates. -/
-noncomputable def treeWeight {V : Type*} [Fintype V] [DecidableEq V]
-    (W : V → V → ℝ) (r : V) : ℝ := by
-  classical
-  exact ∑ t ∈ Finset.univ.filter (IsTree W r),
-    ∏ i ∈ Finset.univ.erase r, W i (t i)
 
 /-- A path of `n` positive-rate edges from `r` to `j`, as vertices `v 0, …, v n`. -/
 def IsPath {V : Type*} (W : V → V → ℝ) (r j : V) (n : ℕ) (v : Fin (n + 1) → V) : Prop :=
@@ -97,9 +94,11 @@ noncomputable def edgePathWeight {E : Type*} (rate : E → ℝ) (rev : E → E)
     (n : ℕ) (e : Fin n → E) : ℝ :=
   ∏ k : Fin n, rate (e k) / rate (rev (e k))
 
-/-- `i` and `j` reach each other: they lie in the same strongly connected component. -/
+/-- `i` and `j` reach each other through positive-rate edges: they lie in the same strongly
+connected component. -/
 def SameSCC {V : Type*} (W : V → V → ℝ) (i j : V) : Prop :=
-  Reachable W i j ∧ Reachable W j i
+  Relation.ReflTransGen (fun a b => 0 < W a b) i j ∧
+    Relation.ReflTransGen (fun a b => 0 < W a b) j i
 
 /-- `C` is a strongly connected component: nonempty, pairwise mutually reachable, maximal. -/
 def IsSCC {V : Type*} (W : V → V → ℝ) (C : Set V) : Prop :=
@@ -110,22 +109,18 @@ def IsSCC {V : Type*} (W : V → V → ℝ) (C : Set V) : Prop :=
 def IsTerminal {V : Type*} (W : V → V → ℝ) (C : Set V) : Prop :=
   IsSCC W C ∧ ∀ i ∈ C, ∀ k, 0 < W i k → k ∈ C
 
-/-- `t` encodes a spanning tree of `C` rooted at `r`: as `IsTree` within `C`, fixing vertices
-outside `C`. -/
-def IsTreeOn {V : Type*} (W : V → V → ℝ) (C : Set V) (r : V) (t : V → V) : Prop :=
-  r ∈ C ∧ t r = r ∧ (∀ i, i ∉ C → t i = i) ∧
-    (∀ i, i ∈ C → i ≠ r → 0 < W i (t i) ∧ t i ∈ C) ∧
-    ∀ i, i ∈ C → ∃ m, t^[m] i = r
-
-/-- The matrix-tree weight within `C`, summing only trees of the induced subgraph on `C`. -/
+/-- The matrix-tree weight within `C` at `r`: for `r ∈ C`, the tree weight `treeWeight` at `r` of
+the rate matrix `Q` restricted to `C` (its submatrix on the rows and columns of `C`), that is,
+the sum over spanning in-trees `t` of `C` rooted at `r` of `∏_{i ∈ C, i ≠ r} Q i (t i)`; `0` for
+`r ∉ C`. -/
 noncomputable def treeWeightOn {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (C : Set V) (r : V) : ℝ := by
   classical
-  exact ∑ t ∈ Finset.univ.filter (IsTreeOn W C r),
-    ∏ i ∈ Finset.univ.filter (fun i => i ∈ C ∧ i ≠ r), W i (t i)
+  exact if h : r ∈ C then
+    treeWeight ((rateMatrix W).submatrix (Subtype.val : C → V) Subtype.val) ⟨r, h⟩ else 0
 
-/-- The steady-state basis vector of a terminal component `C`: the within-`C` tree weights on `C`
-and `0` elsewhere. -/
+/-- The vector of a set `C` of microstates: the within-`C` tree weights `treeWeightOn` on `C` and
+`0` elsewhere. -/
 noncomputable def terminalBasis {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (C : Set V) : V → ℝ := by
   classical
@@ -135,16 +130,19 @@ noncomputable def terminalBasis {V : Type*} [Fintype V] [DecidableEq V]
 
 Microstates are a finite nonempty type `V` (`[Fintype V]`, `[Nonempty V]`) with reference `r`
 (the source's microstate `1`); `W i j ≥ 0` with `W i i = 0` is the summed transition rate from
-`i` to `j` (an edge exactly when positive). The Laplacian is `laplacian`, steady states are
+`i` to `j` (an edge exactly when positive). The Laplacian is `laplacian`, the transpose of the rate
+matrix `Q = rateMatrix W` (`laplacian_eq_transpose_rateMatrix`); steady states are
 `laplacian W *ᵥ u = 0`, and `∑ j, 𝓛 j i = 0` is `𝟙ᵀ 𝓛 = 0`. Trajectories `IsMasterSolution`
 satisfy `du/dt = 𝓛(G) u` coordinatewise via `HasDerivAt` and conserve total probability between
-any two times. When strongly connected, the kernel is spanned by the positive matrix-tree
-weights `treeWeight`; the normalized weights are the unique steady-state probabilities. At
+any two times. When the graph is strongly connected (`IsIrreducible Q`), the kernel is spanned by
+the positive matrix-tree weights `treeWeight Q`; the normalized weights are the unique
+steady-state probabilities. At
 equilibrium, individual edges `E` with endpoints `src`, `tgt`, positive rates `rate` and reverse
 pairing `rev` (`IsEdgeReversal`, summing to `W` via `IsSummedRates`) are pairwise balanced
 (`rho (src e) * rate e = rho (tgt e) * rate (rev e)`); the weights with `ρ r = 1` equal the
 reversible edge-path products `edgePathWeight`, hence are path-independent. A graph is strongly
-connected iff every vertex has a rooted spanning tree. Each terminal component contributes the
+connected iff every vertex is the root of a spanning in-tree (`IsInTree`) of positive-rate
+edges. Each terminal component contributes the
 basis vector `terminalBasis` (tree formula within, zero elsewhere); every steady state vanishes
 outside terminal components and is a per-component multiple of these. Finiteness and nonemptiness
 supply the source's `1, …, n` vertices.
@@ -161,14 +159,15 @@ theorem_wanted laplacian_dynamics_matrix_tree_steady_states
     (hW_nonneg : ∀ i j, 0 ≤ W i j) :
     (∀ i, ∑ j, laplacian W j i = 0) ∧
     (∀ u : ℝ → V → ℝ, IsMasterSolution W u → ∀ t₁ t₂ : ℝ, ∑ j, u t₁ j = ∑ j, u t₂ j) ∧
-    (StronglyConnected W →
-      (∀ j, 0 < treeWeight W j) ∧
-      laplacian W *ᵥ treeWeight W = 0 ∧
-      (∀ u, laplacian W *ᵥ u = 0 → ∃ c, ∀ j, u j = c * treeWeight W j) ∧
+    (IsIrreducible (rateMatrix W) →
+      (∀ j, 0 < treeWeight (rateMatrix W) j) ∧
+      laplacian W *ᵥ treeWeight (rateMatrix W) = 0 ∧
+      (∀ u, laplacian W *ᵥ u = 0 → ∃ c, ∀ j, u j = c * treeWeight (rateMatrix W) j) ∧
       ∃! u : V → ℝ, (∀ j, 0 < u j) ∧ ∑ j, u j = 1 ∧ laplacian W *ᵥ u = 0 ∧
-        ∀ j, u j = treeWeight W j / ∑ k, treeWeight W k) ∧
-    (StronglyConnected W ↔ ∀ j, ∃ t, IsTree W j t) ∧
-    (StronglyConnected W →
+        ∀ j, u j = treeWeight (rateMatrix W) j / ∑ k, treeWeight (rateMatrix W) k) ∧
+    (IsIrreducible (rateMatrix W) ↔
+      ∀ j, ∃ t, IsInTree j t ∧ ∀ i, i ≠ j → 0 < rateMatrix W i (t i)) ∧
+    (IsIrreducible (rateMatrix W) →
       ∀ (E : Type*) [Fintype E] [DecidableEq E] (src tgt : E → V) (rate : E → ℝ) (rev : E → E),
         (∀ e, 0 < rate e) →
         (∀ e, src e ≠ tgt e) →

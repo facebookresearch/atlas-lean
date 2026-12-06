@@ -1,4 +1,4 @@
 # Terminal Basis
 
-The steady-state basis vector of a terminal component `C`: the within-`C` tree weights on `C`
-and `0` elsewhere.
+The vector of a set `C` of microstates: the within-`C` tree weights `treeWeightOn` on `C` and
+`0` elsewhere.
