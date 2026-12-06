@@ -14723,6 +14723,7 @@
   "MathlibExt/Combinatorics/EndpointMapMultigraph/Conductance": {"to": "GraphTheory/algebraic-graph-theory", "title": "Conductance and Cheeger's inequality"},
   "MathlibExt/Combinatorics/EndpointMapMultigraph/DartLaplacian": {"to": "GraphTheory/algebraic-graph-theory", "title": "Graph Laplacians and Cheeger's inequality"},
   "MathlibExt/Combinatorics/EndpointMapMultigraph/EffectiveResistance": {"to": "GraphTheory/algebraic-graph-theory", "title": "Effective resistance and electrical networks"},
+  "MathlibExt/Combinatorics/EndpointMapMultigraph/FiniteMultigraph": {"to": "GraphTheory/graph-families-and-operations", "title": "Expander Decomposition and Pruning"},
   "MathlibExt/Combinatorics/EndpointMapMultigraph/NashWilliams": {"to": "GraphTheory/algebraic-graph-theory", "title": "Effective resistance and electrical networks"},
   "MathlibExt/Combinatorics/EndpointMapMultigraph/OrientedIncidence": {"to": "GraphTheory/algebraic-graph-theory", "title": "Oriented incidence matrices"},
   "MathlibExt/Combinatorics/EndpointMapMultigraph/SpectralApproximation": {"to": "GraphTheory/algebraic-graph-theory", "title": "Spectral sparsification"},
