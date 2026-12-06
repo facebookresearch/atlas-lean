@@ -6,13 +6,13 @@ $$\mathrm{PRS\text{-}PC1}_i = \sum_{k=1}^K w_k \frac{\mathrm{PRS}_{ik} - \mu_k}{
 
 so it is itself a polygenic score with SNP weights $\sum_k w_k\beta_{jk}/\sigma_k$. The weights are chosen without using the target phenotype. One association test of the phenotype on PRS-PC1 therefore needs no multiple-testing correction over the $K$ settings, unlike choosing the best-fitting setting, which inflates type I error unless corrected by permutation.
 
-## Depends on
-
-- [Squared accuracy of a polygenic score](accuracy-sq.md)
-
 ## Expansion
 
 The first principal component maximizes the variance of a unit-norm combination of the standardized scores, that is, the top eigenvector of their correlation matrix. When the scores are highly correlated across thresholds, it is close to an equal-weight average. Substituting the definition of $\mathrm{PRS}_{ik}$ and exchanging the sums over $k$ and $j$ gives the per-SNP weights. Because $w$ depends only on the genotypes and the source GWAS, PRS-PC1 is fixed before the phenotype is examined, so the usual null distribution of the association test applies.
+
+Statement prerequisites:
+
+- [Squared accuracy of a polygenic score](accuracy-sq.md)
 
 ## Sources
 
