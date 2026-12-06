@@ -45,3 +45,4 @@ Valence-constrained molecular graphs and molecular string encodings, including b
 - [Queue Step](queue-step.md)
 - [Stopped](stopped.md)
 - [Output Language](output-language.md)
+- [Selfies chain grammar wanted](selfies-chain-grammar-wanted.md)
