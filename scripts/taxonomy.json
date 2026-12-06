@@ -25141,6 +25141,7 @@
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
   "WantedExt/InformationTheory/ListDecodingSingletonWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/RandomBinaryGeneratorDistanceWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Asymptotic bounds and linear code existence"},
+  "WantedExt/InformationTheory/VoiceOnsetTimeWanted": {"to": "InformationTheory/quantitative-linguistics", "title": "Speech sounds and contrasts"},
   "WantedExt/LinearAlgebra/Matrix/PolarPolynomialIterationWanted": {"to": "LinearAlgebra/matrix-decompositions", "title": "Polar decomposition"},
   "WantedExt/LinearAlgebra/Matrix/PrescribedMarginScalingTriangularWanted": {"to": "LinearAlgebra/special-matrices", "title": "Row-stochastic matrices"},
   "WantedExt/LinearAlgebra/Matrix/PrescribedMarginScalingWanted": {"to": "LinearAlgebra/special-matrices", "title": "Matrix scaling to doubly stochastic form"},
