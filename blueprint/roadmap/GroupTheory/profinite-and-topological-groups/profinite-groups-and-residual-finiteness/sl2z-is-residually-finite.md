@@ -6,11 +6,13 @@ Proof hint: it suffices to take $n$ larger than the absolute values of all entri
 
 Not part of the statement: since $\mathrm{SL}(2,\mathbb{Z})$ contains a free subgroup of rank $2$, this gives one proof that free groups of rank $2$, and then all free groups, are residually finite.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Residually finite group](residually-finite-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Residually finite group](residually-finite-group.md)
 
