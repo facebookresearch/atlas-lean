@@ -1,3 +1,4 @@
 # Optimal
 
-Global maximization of the susceptible limit over every admissible competitor.
+An admissible intervention, with or without the hospital constraint, whose final
+susceptible fraction is at least that of every admissible intervention.

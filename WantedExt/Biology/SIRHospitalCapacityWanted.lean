@@ -24,7 +24,10 @@ open scoped Topology
 
 namespace WantedExt.Biology.SIRHospitalCapacity
 
-/-- Parameters of a normalized SIR intervention, with recovery rate `γ` per unit time. -/
+/-- Parameters of a normalized SIR intervention: the tuple `(γ, σs, σf, T, τ, K, x₀, y₀)` of
+the recovery rate `γ` per unit time, the strict and free reproduction numbers `σs` and `σf`,
+the horizon `T`, the strict-measure allowance `τ`, the hospital capacity `K`, and the initial
+susceptible and infected fractions `x₀` and `y₀`. -/
 structure Parameters where
   γ : ℝ
   σs : ℝ
@@ -43,8 +46,11 @@ structure Intervention where
   y : ℝ → ℝ
   finalSusceptible : ℝ
 
-/-- Integral formulation of the controlled normalized SIR equations. Integrable right-hand
-sides allow switching controls and determine absolutely continuous state trajectories. -/
+/-- Integral formulation of the controlled normalized SIR equations: `x` and `y` are
+continuous on `[0, T]`, `-γ σ x y` and `γ σ x y - γ y` are integrable on `[0, T]`, and for
+`t ∈ [0, T]`, `x(t) = x₀ - ∫₀ᵗ γ σ x y` and `y(t) = y₀ + ∫₀ᵗ (γ σ x y - γ y)`. Integrable
+right-hand sides allow switching controls and determine absolutely continuous state
+trajectories. -/
 def ControlledTrajectory (p : Parameters) (σ x y : ℝ → ℝ) : Prop :=
   ContinuousOn x (Icc 0 p.T) ∧ ContinuousOn y (Icc 0 p.T) ∧
     IntervalIntegrable (fun t => -p.γ * σ t * x t * y t) volume 0 p.T ∧
@@ -53,16 +59,20 @@ def ControlledTrajectory (p : Parameters) (σ x y : ℝ → ℝ) : Prop :=
       x t = p.x₀ + ∫ r in (0 : ℝ)..t, -p.γ * σ r * x r * y r ∧
       y t = p.y₀ + ∫ r in (0 : ℝ)..t, p.γ * σ r * x r * y r - p.γ * y r
 
-/-- The final susceptible fraction is the limit of a free continuation from `(x, y)`,
-using the existing SIR model with `N = 1` and transmission rate `γ * σf`. -/
+/-- `z` is the free final size from `(x, y)`: the limit of `S(t)` as `t → ∞` for a solution
+of `S' = -γ σf S I`, `I' = γ σf S I - γ I`, `R' = γ I` on `[0, ∞)` with `S(0) = x`,
+`I(0) = y` and `R(0) = 1 - x - y`. -/
 def FreeFinalSize (p : Parameters) (x y z : ℝ) : Prop :=
   ∃ S I R : ℝ → ℝ,
     MathlibExt.Biology.Epidemiology.SIR.IsSolution (p.γ * p.σf) p.γ 1 S I R ∧
       S 0 = x ∧ I 0 = y ∧ R 0 = 1 - x - y ∧ Tendsto S atTop (𝓝 z)
 
-/-- Admissible controls are integrable, obey the contact-rate bounds almost everywhere,
-solve the controlled equations, and meet the intervention budget. The Boolean selects
-whether the hospital-capacity constraint is imposed. -/
+/-- An intervention is admissible, with or without the constraint `y ≤ K` on `[0, T]`, when
+its control `σ` is integrable on `[0, T]` with `σs ≤ σ ≤ σf` almost everywhere there,
+`(σ, x, y)` solves the controlled SIR equations on `[0, T]` in integral form, `0 < x(t)`,
+`0 < y(t)` and `x(t) + y(t) ≤ 1` for `t ∈ [0, T]`, the budget
+`∫₀ᵀ σ ≥ σs τ + σf (T - τ)` holds, `y ≤ K` on `[0, T]` when the constraint is imposed, and
+its final susceptible fraction is the free final size from `(x(T), y(T))`. -/
 def Admissible (p : Parameters) (hospital : Bool) (a : Intervention) : Prop :=
   IntervalIntegrable a.σ volume 0 p.T ∧
     (∀ᵐ t ∂volume.restrict (Icc 0 p.T), p.σs ≤ a.σ t ∧ a.σ t ≤ p.σf) ∧
@@ -72,7 +82,8 @@ def Admissible (p : Parameters) (hospital : Bool) (a : Intervention) : Prop :=
     (hospital = true → ∀ t ∈ Icc 0 p.T, a.y t ≤ p.K) ∧
     FreeFinalSize p (a.x p.T) (a.y p.T) a.finalSusceptible
 
-/-- Global maximization of the susceptible limit over every admissible competitor. -/
+/-- An admissible intervention, with or without the hospital constraint, whose final
+susceptible fraction is at least that of every admissible intervention. -/
 def Optimal (p : Parameters) (hospital : Bool) (a : Intervention) : Prop :=
   Admissible p hospital a ∧
     ∀ b : Intervention, Admissible p hospital b → b.finalSusceptible ≤ a.finalSusceptible
@@ -81,25 +92,34 @@ def Optimal (p : Parameters) (hospital : Bool) (a : Intervention) : Prop :=
 def SameControl (p : Parameters) (a b : Intervention) : Prop :=
   a.σ =ᵐ[volume.restrict (Icc 0 p.T)] b.σ
 
-/-- Contact, entry, and exit times are the boundary points of the capacity-contact set.
-Inactive endpoints keep this boundary inside the intervention horizon. -/
+/-- A contact or exit point of `y` at the capacity `K`: a time `s ∈ (0, T)` with
+`y(s) = K` that is either an isolated point of the contact set `{t ∈ [0, T] : y(t) = K}` or
+the right end of an interval `[a, s]`, `0 ≤ a < s`, on which `y = K`. -/
 def ContactOrExit (p : Parameters) (y : ℝ → ℝ) (s : ℝ) : Prop :=
-  s ∈ Ioo 0 p.T ∧ s ∈ frontier {t : ℝ | t ∈ Icc 0 p.T ∧ y t = p.K}
+  s ∈ Ioo 0 p.T ∧ y s = p.K ∧
+    ((∃ ε > 0, ∀ t ∈ Icc 0 p.T, |t - s| < ε → y t = p.K → t = s) ∨
+      ∃ a ∈ Ico 0 s, ∀ t ∈ Icc a s, y t = p.K)
 
-/-- The prescribed representative of a free–boundary–strict–free control. -/
+/-- The free–boundary–strict–free control: `σf` for `t ≤ t₁`, `1 / x(t)` for
+`t₁ < t ≤ t₂`, `σs` for `t₂ < t ≤ t₂ + μ`, and `σf` afterwards. -/
 noncomputable def fourPhaseControl (p : Parameters) (x : ℝ → ℝ) (t₁ t₂ μ : ℝ) (t : ℝ) : ℝ :=
   if t ≤ t₁ then p.σf
   else if t ≤ t₂ then 1 / x t
   else if t ≤ t₂ + μ then p.σs
   else p.σf
 
-/-- The strict-intervention length allowed by the budget after a boundary arc. -/
+/-- The strict-intervention length allowed by the budget after a boundary arc that starts at
+`t₁` with susceptible fraction `x_b`:
+`F(t) = τ + σf (t - t₁) / (σs - σf) + ln(1 - γ K (t - t₁) / x_b) / (γ K (σs - σf))`,
+the source's (29). -/
 noncomputable def boundaryBudget (p : Parameters) (t₁ xb t : ℝ) : ℝ :=
   p.τ + p.σf * (t - t₁) / (p.σs - p.σf) +
     Real.log (1 - p.γ * p.K * (t - t₁) / xb) / (p.γ * p.K * (p.σs - p.σf))
 
-/-- A crossing of the increasing function `t + F(t)` with the terminal time, including
-the conventions when the crossing lies beyond either endpoint. -/
+/-- A crossing time `t_c` of `t + F(t)` with the terminal time `T` on `[t₁, t_f]`:
+`t_c ∈ [t₁, t_f]`, `t + F(t) < T` on `[t₁, t_c)` and `t + F(t) > T` on `(t_c, t_f]`,
+`t_c + F(t_c) = T` when `t₁ < t_c < t_f`, `t_c = t₁` when `t + F(t) > T` on all of
+`(t₁, t_f]`, and `t_c = t_f` when `t + F(t) < T` on all of `[t₁, t_f)`. -/
 def BudgetCrossing (T t₁ tf tc : ℝ) (F : ℝ → ℝ) : Prop :=
   tc ∈ Icc t₁ tf ∧
     (∀ t ∈ Ico t₁ tc, t + F t < T) ∧
