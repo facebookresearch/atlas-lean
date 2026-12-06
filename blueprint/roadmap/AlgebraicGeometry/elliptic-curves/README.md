@@ -25,7 +25,6 @@ Elliptic curves given by Weierstrass equations, their points over finite fields 
 - [Normalizing a prime-exponent Fermat solution](exists-of-fermat-counterexample.md)
 - [Hasse bound](hasse-bound/README.md)
 - [Hasse invariant and the Legendre curve](hasse-invariant-and-the-legendre-curve/README.md)
-- [The one-third elliptic family and supersingularity](one-third-family-and-supersingularity/README.md)
 - [Invariant differential at infinity proof](invariant-differential-at-infinity-proof/README.md)
 - [The points near the origin form a subgroup](near-origin-add-subgroup.md)
 - [Some mem near Origin Add Subgroup](some-mem-near-origin-add-subgroup.md)

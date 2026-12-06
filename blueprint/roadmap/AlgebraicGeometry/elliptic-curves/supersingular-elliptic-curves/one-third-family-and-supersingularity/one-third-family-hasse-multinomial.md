@@ -14,10 +14,6 @@ Choose the four displayed monomials respectively $a,b,c,d$ times. The powers of 
 
 - [The smooth locus and j-invariant of the one-third family](smooth-one-third-elliptic-family.md)
 
-## Proof depends on
-
-- [The homogeneous Hasse coefficient of a smooth plane cubic](plane-cubic-hasse-coefficient-criterion.md)
-
 ## Sources
 
 - Keenan Monks, *On supersingular elliptic curves and hypergeometric functions*, Involve **5** (2012), no. 1, 99–113, [published article](https://msp.org/involve/2012/5-1/involve-v5-n1-p11-p.pdf), proof of Theorem 1.1, pp. 104–105, through the reduction of the three binomial factors.
