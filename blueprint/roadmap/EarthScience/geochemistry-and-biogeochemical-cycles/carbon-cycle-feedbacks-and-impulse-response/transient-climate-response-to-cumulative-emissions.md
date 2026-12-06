@@ -1,8 +1,22 @@
 # Transient climate response to cumulative carbon emissions (TCRE) factorization
 
-The ratio of transient warming to cumulative carbon emissions factorizes into the product of warming per unit atmospheric carbon and the cumulative airborne fraction, and under logarithmic radiative forcing its marginal value is constant on an interval if and only if marginal airborne retention is proportional to atmospheric carbon.
+The transient climate response to cumulative carbon emissions (TCRE) is the ratio of transient warming to cumulative carbon emissions.
 
 Let $I > 0$ be cumulative anthropogenic carbon emissions producing atmospheric carbon anomaly $\Delta C_A = C_A - C_0 > 0$ ($C_0 > 0$) and transient global-mean temperature anomaly $\Delta T$. Define the **Transient Climate Response to Cumulative Carbon Emissions (TCRE)** by $\mathrm{TCRE} = \Delta T / I$.
+
+## Depends on
+
+- [Bounds and asymptotic airborne fraction under multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
+- [Carbonate-alkalinity Revelle approximation and ocean carbon-uptake saturation](revelle-factor-carbonate-approximation-and-saturation.md)
+- [Friedlingstein linear climate–carbon feedback decomposition and gain](friedlingstein-climate-carbon-feedback-gain.md)
+
+## Proof depends on
+
+- [Bounds and asymptotic airborne fraction under multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources:
 
 **Exact Matthews factorization.** Whenever $\Delta C_A > 0$ and $I > 0$,
 
@@ -21,16 +35,6 @@ $$
 Consequently, the marginal TCRE $d(\Delta T)/dI$ is constant on $J$ (equal to a constant $k > 0$) if and only if the marginal airborne fraction satisfies $\frac{dC_A}{dI} = \frac{k\,\rho_{\mathrm{eff}}}{\alpha_F}\,C_A(I)$ on $J$.
 
 Physically, weakening oceanic buffering via the [increasing Revelle factor](revelle-factor-carbonate-approximation-and-saturation.md) and positive [climate–carbon feedback gain](friedlingstein-climate-carbon-feedback-gain.md) increases $dC_A/dI$ as $C_A$ grows, partially compensating the $1/C_A$ radiative saturation.
-
-## Depends on
-
-- [Bounds and asymptotic airborne fraction under multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
-- [Carbonate-alkalinity Revelle approximation and ocean carbon-uptake saturation](revelle-factor-carbonate-approximation-and-saturation.md)
-- [Friedlingstein linear climate–carbon feedback decomposition and gain](friedlingstein-climate-carbon-feedback-gain.md)
-
-## Proof depends on
-
-- [Bounds and asymptotic airborne fraction under multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
 
 ## Sources
 

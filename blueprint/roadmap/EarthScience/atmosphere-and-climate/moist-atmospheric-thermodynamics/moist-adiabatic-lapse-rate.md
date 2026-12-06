@@ -1,6 +1,6 @@
 # Saturated (moist) adiabatic lapse rate and comparison with the dry adiabat
 
-A rising saturated air parcel cools more slowly with altitude than a dry adiabatic parcel whenever $c_p T < \varepsilon L_v$, because latent heat released by condensation partially offsets expansional cooling.
+A rising saturated air parcel cools at the saturated adiabatic lapse rate $\Gamma_m$, in which latent heat released by condensation offsets part of the expansional cooling.
 
 Let $c_p, R_d, R_v, L_v, g > 0$ with $\varepsilon = R_d/R_v \in (0, 1)$, and set the dry adiabatic lapse rate $\Gamma_d = g/c_p > 0$. Consider a hydrostatic saturated air parcel ($T(z) > 0$, $p(z) > e_s(T(z))$) in the dilute-vapor limit ($r_s \approx \varepsilon e_s/p \ll 1$, $q_s \approx r_s$) obeying [moist static energy conservation](moist-static-energy-conservation.md) $c_p\,dT/dz + g + L_v\,dr_s/dz = 0$, the hydrostatic relation $dp/dz = -g p/(R_d T)$, and the [Clausius–Clapeyron equation](../saturation-vapour-pressure/has-deriv-at-saturation-pressure.md) $de_s/dT = L_v e_s/(R_v T^2)$ (cf. [differential Clausius–Clapeyron](../../not-yet-classified/integrated-clausius-clapeyron/clausius-clapeyron-differential.md)).
 
@@ -16,8 +16,6 @@ $$
 \Gamma_m = \Gamma_d\,\frac{1 + \dfrac{L_v r_s}{R_d T}}{1 + \dfrac{\varepsilon L_v^2 r_s}{c_p R_d T^2}} > 0.
 $$
 
-**Comparison with the dry adiabat.** For $r_s > 0$, the strict inequality $\Gamma_m < \Gamma_d$ holds if and only if $c_p T < \varepsilon L_v$ (equivalently $T < R_d L_v / (R_v c_p)$, approximately $1548\,\mathrm{K}$ for water vapor in dry air, satisfied throughout Earth's atmosphere). As $r_s \to 0^+$ (cold upper troposphere), $\Gamma_m \to \Gamma_d$.
-
 ## Depends on
 
 - [Saturation mixing ratio, specific humidity, and virtual temperature](saturation-mixing-ratio-and-specific-humidity.md)
@@ -30,6 +28,12 @@ $$
 - [Moist static energy conservation along hydrostatic adiabatic ascent](moist-static-energy-conservation.md)
 - [Clausius–Clapeyron derivative of saturation vapour pressure](../saturation-vapour-pressure/has-deriv-at-saturation-pressure.md)
 - [Density from the ideal-gas law](../potential-temperature-and-poisson-s-relation/ideal-gas-density.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources:
+
+**Comparison with the dry adiabat.** For $r_s > 0$, the strict inequality $\Gamma_m < \Gamma_d$ holds if and only if $c_p T < \varepsilon L_v$ (equivalently $T < R_d L_v / (R_v c_p)$, approximately $1548\,\mathrm{K}$ for water vapor in dry air, satisfied throughout Earth's atmosphere). As $r_s \to 0^+$ (cold upper troposphere), $\Gamma_m \to \Gamma_d$.
 
 ## Sources
 
