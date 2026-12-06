@@ -37111,6 +37111,7 @@
 "Cslib.Games.OmegaFiniteStateRealizable": "465bc138a04361c2",
 "Cslib.Games.OmegaFiniteStateRealizable.of_mealy": "a3850237a90d4906",
 "Cslib.Games.OmegaFiniteStateRealizable.omegaRealizable": "b1b96bbe90d57aa6",
+"Cslib.Games.OmegaRealizabilityWanted.omega_realizability_iff": "c32604d8df92976f",
 "Cslib.Games.OmegaRealizable": "db251153220981b5",
 "Cslib.Games.OmegaRealizable.of_strategy": "6208a5d887b82ded",
 "Cslib.Games.ParityGame": "bc9356f4c6a9921e",
