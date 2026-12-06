@@ -53,3 +53,13 @@ threshold error rate below which decoding succeeds with probability tending to o
 - [Toric-code membership](mem-toric-code-iff.md)
 
 - [Four edges per check](toric-check-support-card.md)
+
+- [Edge](edge-2.md)
+
+- [Face Check](face-check-2.md)
+
+- [Plaquette](plaquette-2.md)
+
+- [Star](star-2.md)
+
+- [Vertex Check](vertex-check-2.md)
