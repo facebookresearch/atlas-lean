@@ -8,14 +8,6 @@ The *freeness problem over $S$*, $\mathrm{Free}[S]$, asks, given a finite subset
 
 Relevant semigroups include the free monoid $\mathbb W=\{0,1\}^*$ under concatenation, the direct product $\mathbb W\times\mathbb W$ with componentwise concatenation, and the multiplicative semigroups $\mathbb N^{d\times d}$, $\mathbb Z^{d\times d}$ and $\mathbb Q^{d\times d}$ of square matrices.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 Over a free monoid $\Sigma^*$ the freeness problem is decidable (Sardinas and Patterson), and over $\mathbb W\times\mathbb W$ it is decidable for two-element sets, since $\{x,y\}$ is not a code iff its two elements commute. For a single matrix the problem is decidable in polynomial time over $\mathbb Q^{d\times d}$. Over $\mathbb N^{3\times3}$ it is undecidable (Klarner, Birget and Satterfield, 1991).
