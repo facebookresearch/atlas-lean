@@ -21,7 +21,7 @@ y(T) = e^{(b q^{m} - a)T} - e^{(b q^{m+n} - a)T}.$$
 
 ## Expansion
 
-Proof prerequisites:
+Statement prerequisites:
 
 - [Global existence and uniqueness for homogeneous linear ODEs](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 
