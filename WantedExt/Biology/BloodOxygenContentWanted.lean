@@ -23,7 +23,9 @@ open Set
 /-- The oxygen content of blood (mL O₂ per dL of blood) for hemoglobin concentration `Hb`
 (g/dL), oxygen saturation `S` and oxygen partial pressure `P` (mmHg), with oxygen-binding
 capacity `K` (mL O₂ per g hemoglobin) and solubility coefficient `α` (mL/dL/mmHg): the sum of
-the oxygen bound to hemoglobin, `K * Hb * S`, and the oxygen dissolved in plasma, `α * P`. -/
+the oxygen bound to hemoglobin, `K * Hb * S`, and the oxygen dissolved in plasma, `α * P`.
+Arora and Tantia (Indian J. Crit. Care Med. 23 (2019), section "Oxygen Binds to Hemoglobin") use
+Hüfner's constant `K = 1.39` mL O₂ per g hemoglobin and `α = 0.00314` mL/dL/mmHg at 37 °C. -/
 def bloodOxygenContent (K Hb S α P : ℝ) : ℝ :=
   K * Hb * S + α * P
 
@@ -46,7 +48,10 @@ and the dissolved term is `0.314` mL/dL (about `0.3`).
 
 Sources: S. Arora and P. Tantia, "Physiology of oxygen transport and its determinants in
 intensive care unit", Indian Journal of Critical Care Medicine 23(Suppl 3) (2019), S172–S177,
-https://doi.org/10.5005/jp-journals-10071-23246, section "Arterial oxygen content"; J. G. Betts
+https://doi.org/10.5005/jp-journals-10071-23246, section "Oxygen Binds to Hemoglobin" under
+"Transport of Oxygen in Blood — From Alveoli to the Tissues" (content equation and constants),
+with Henry's law for oxygen in blood in "Oxygen Dissolves in Blood" and partial pressure in
+"Oxygen in the Atmosphere"; J. G. Betts
 et al., Anatomy and Physiology 2e, OpenStax, 2022, Section 22.4, Gas Exchange,
 https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange. -/
 public theorem_wanted blood_oxygen_content
