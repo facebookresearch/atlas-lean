@@ -69,24 +69,10 @@ theorem MvPowerSeries.mem_span_C_sup_ofList_take_iff {R : Type*} [CommRing R]
           ∀ m : Fin n →₀ ℕ, coeff m G = if m a = 0 then coeff m F else 0 := by
     intro a F
     let G : MvPowerSeries (Fin n) R := fun m => if m a = 0 then coeff m F else 0
-    let H : MvPowerSeries (Fin n) R := fun m => coeff (m + Finsupp.single a 1) F
-    refine ⟨G, H, ?_, fun m => rfl⟩
-    ext m
-    rw [map_add, X_def, coeff_monomial_mul]
-    by_cases hma : m a = 0
-    · have hnle : ¬ Finsupp.single a 1 ≤ m := by
-        rw [Finsupp.single_le_iff]
-        omega
-      rw [ite_eq_right hnle, add_zero]
-      change coeff m F = if m a = 0 then coeff m F else 0
-      rw [ite_eq_left hma]
-    · have hle : Finsupp.single a 1 ≤ m := by
-        rw [Finsupp.single_le_iff]
-        omega
-      rw [ite_eq_left hle, one_mul]
-      change coeff m F = (if m a = 0 then coeff m F else 0) +
-        coeff ((m - Finsupp.single a 1) + Finsupp.single a 1) F
-      rw [ite_eq_right hma, tsub_add_cancel_of_le hle, zero_add]
+    have hG : ∀ m, coeff m G = if m a = 0 then coeff m F else 0 := fun m => rfl
+    obtain ⟨H, hH⟩ : (X a : MvPowerSeries (Fin n) R) ∣ F - G :=
+      X_dvd_iff.mpr fun m hm => by rw [map_sub, hG, ite_eq_left hm, sub_self]
+    exact ⟨G, H, by rw [← hH, add_comm, sub_add_cancel], hG⟩
   induction k generalizing F with
   | zero =>
     simp only [List.take_zero, Ideal.ofList_nil, sup_bot_eq]
@@ -111,12 +97,9 @@ theorem MvPowerSeries.mem_span_C_sup_ofList_take_iff {R : Type*} [CommRing R]
         obtain ⟨F₁, hF₁, F₂, hF₂, rfl⟩ := Submodule.mem_sup.mp hF
         rw [map_add]
         refine dvd_add ((ih F₁).mp hF₁ m (fun j hj => hm j (Nat.lt_succ_of_lt hj))) ?_
-        obtain ⟨H, rfl⟩ := Ideal.mem_span_singleton.mp hF₂
         have hmk : m ⟨k, hk⟩ = 0 := hm ⟨k, hk⟩ (Nat.lt_succ_self k)
-        rw [X_def, coeff_monomial_mul, ite_eq_right]
-        · exact dvd_zero _
-        · rw [Finsupp.single_le_iff]
-          omega
+        rw [X_dvd_iff.mp (Ideal.mem_span_singleton.mp hF₂) m hmk]
+        exact dvd_zero _
       · intro hF
         obtain ⟨G, H, hFGH, hG⟩ := exists_eq_add_X_mul (⟨k, hk⟩ : Fin n) F
         have hGmem : G ∈ Ideal.span {(C ϖ : MvPowerSeries (Fin n) R)} ⊔
