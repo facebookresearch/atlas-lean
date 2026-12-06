@@ -14,6 +14,8 @@ public import Mathlib.Algebra.Polynomial.FieldDivision
 public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsFrobenius
 public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsLaurentSubConvergentOrder
 public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsLaurentMobiusOrderIdentities
+public import MathlibExt.NumberTheory.LaurentSeriesCloseApproximations
+public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsLasjauniasPartialQuotientBound
 
 namespace MetaMathlibExt
 
@@ -67,71 +69,6 @@ public theorem_wanted baumSweet_exists_root_continuedFraction (n : ℕ)
         laurentPartialQuotient f 0 = polyToLaurentInv Q ∧
         ∀ k, 1 ≤ k → laurentPartialQuotient f k =
           polyToLaurentInv (P ^ (2 ^ ((k - 1) * n)) + Q ^ (2 ^ (k * n)))
-
-/-- **Close rational approximations and convergents.** Let $K$ be a field and let
-$\alpha \in K((x^{-1}))$ be irrational, with partial quotients $b_0, b_1, \dots$ and convergents
-$P_n / Q_n$, where $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$,
-$P_{n+1} = b_{n+1} P_n + P_{n-1}$ and $Q_{n+1} = b_{n+1} Q_n + Q_{n-1}$. For a Laurent series
-$y = \sum_m c_m x^{-m}$ let $v(y)$ be its order, the least $m$ with $c_m \ne 0$, and let
-$v(0) = 0$. Let $P, Q \in K[x]$ be coprime with $Q \ne 0$.
-(i) If $v(Q \alpha - P) = s + \deg Q$ for some integer $s \ge 1$, then there are $n \ge 0$ and
-$c \in K \setminus \{0\}$ with $P = c P_n$, $Q = c Q_n$ and $v(b_{n+1}) = -s$.
-(ii) If $v(Q \alpha - P) = \deg Q$, then there are $n \ge 0$ and $c, d \in K \setminus \{0\}$
-with $P = c P_n + d P_{n-1}$ and $Q = c Q_n + d Q_{n-1}$.
-
-With $|y| = |x|^{-v(y)}$, the hypothesis of (i) reads $|Q \alpha - P| = |x|^{-s} |Q|^{-1}$ and
-its conclusion $|b_{n+1}| = |x|^s$; the hypothesis of (ii) reads $|Q \alpha - P| = |Q|^{-1}$.
-
-Source: Tuangrat Chaichana, Natthaphong Chitmung, and Vichian Laohakosol, *Certain Algebraic
-Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Article A57,
-Lemma 3 (generalizing Baum and Sweet, Lemma 1) (`integers-2026-A57-lem-3`). -/
-public theorem_wanted laurent_eq_convergent_of_order (α : LaurentSeries K)
-    (hα : LaurentIsIrrational α) (P Q : Polynomial K) (hPQ : IsCoprime P Q) (hQ : Q ≠ 0) :
-    (∀ s : ℕ, 1 ≤ s →
-        (polyToLaurentInv Q * α - polyToLaurentInv P).order = s + Q.natDegree →
-        ∃ (n : ℕ) (c : K), c ≠ 0 ∧
-          polyToLaurentInv P = HahnSeries.C c * laurentConvNum α (n + 1) ∧
-          polyToLaurentInv Q = HahnSeries.C c * laurentConvDen α (n + 1) ∧
-          (laurentPartialQuotient α (n + 1)).order = -(s : ℤ)) ∧
-      ((polyToLaurentInv Q * α - polyToLaurentInv P).order = Q.natDegree →
-        ∃ (n : ℕ) (c d : K), c ≠ 0 ∧ d ≠ 0 ∧
-          polyToLaurentInv P =
-            HahnSeries.C c * laurentConvNum α (n + 1) + HahnSeries.C d * laurentConvNum α n ∧
-          polyToLaurentInv Q =
-            HahnSeries.C c * laurentConvDen α (n + 1) + HahnSeries.C d * laurentConvDen α n)
-
-/-- **Lasjaunias's bound on the next partial quotient.** Let $\mathbb{F}_q$ be a finite field, let
-$A, B, C, D \in \mathbb{F}_q[x]$ with $\Delta = AD - BC \ne 0$ and $C \ne 0$, and let
-$\alpha \in \mathbb{F}_q((x^{-1}))$ be irrational with $\alpha = (A\alpha^q + B)/(C\alpha^q + D)$.
-Write $|y| = |x|^{\deg y}$ for the absolute value on $\mathbb{F}_q((x^{-1}))$, where $\deg y$ is
-the largest exponent of $x$ occurring in $y \ne 0$, and write $P_n/Q_n$ for the convergents and
-$b_n$ for the partial quotients of $\alpha$. Let $n \ge 0$, let $P, Q \in \mathbb{F}_q[x]$ be
-coprime with $Q \ne 0$ and $P/Q = P_n/Q_n$, and suppose $|\alpha - P/Q| < |\alpha - A/C|$. Put
-$R_1 = DP - BQ$, $S_1 = -CP + AQ$ and $\delta_1 = \gcd(R_1, S_1)$. If $R_1/\delta_1$ or
-$S_1/\delta_1$ is not a $q$-th power in $\mathbb{F}_q[x]$, then
-$|b_{n+1}| < |\Delta|\,|\delta_1|^{-2}$.
-
-The hypothesis $C \ne 0$, which makes $A/C$ meaningful, is implicit in the paper.
-
-Source: Tuangrat Chaichana, Natthaphong Chitmung, and Vichian Laohakosol, *Certain Algebraic
-Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Article A57,
-Lemma 5 (quoting Lasjaunias, Lemma 1) (`integers-2026-A57-lem-5`). -/
-public theorem_wanted lasjaunias_partialQuotient_bound [Fintype K] [DecidableEq K]
-    (A B C D : Polynomial K)
-    (hΔ : A * D - B * C ≠ 0) (hC : C ≠ 0) (α : LaurentSeries K) (hα : LaurentIsIrrational α)
-    (hfix : α = (polyToLaurentInv A * α ^ Fintype.card K + polyToLaurentInv B) /
-      (polyToLaurentInv C * α ^ Fintype.card K + polyToLaurentInv D))
-    (n : ℕ) (P Q : Polynomial K) (hPQ : IsCoprime P Q) (hQ : Q ≠ 0)
-    (hconv : polyToLaurentInv P * laurentConvDen α (n + 1) =
-      polyToLaurentInv Q * laurentConvNum α (n + 1))
-    (hclose : (α - polyToLaurentInv A / polyToLaurentInv C).order <
-      (α - polyToLaurentInv P / polyToLaurentInv Q).order)
-    (hpow : (¬ ∃ T : Polynomial K,
-        (D * P - B * Q) / gcd (D * P - B * Q) (-C * P + A * Q) = T ^ Fintype.card K) ∨
-      ¬ ∃ T : Polynomial K,
-        (-C * P + A * Q) / gcd (D * P - B * Q) (-C * P + A * Q) = T ^ Fintype.card K) :
-    -(laurentPartialQuotient α (n + 1)).order <
-      ((A * D - B * C).natDegree : ℤ) - 2 * (gcd (D * P - B * Q) (-C * P + A * Q)).natDegree
 
 /-- **Lasjaunias's criterion for unbounded partial quotients.** Let $\mathbb{F}_q$ be a finite
 field, let $A, B, C, D \in \mathbb{F}_q[x]$ with $\Delta = AD - BC \ne 0$ and $C \ne 0$, and let

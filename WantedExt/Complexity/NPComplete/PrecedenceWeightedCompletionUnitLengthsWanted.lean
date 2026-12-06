@@ -20,16 +20,13 @@ constraints", Operations Research 26 (1978), 22-35, doi:10.1287/opre.26.1.22.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PrecedenceWeightedCompletionWanted
+public import CSLibExt.Complexity.NPComplete.PrecedenceWeightedCompletionUnitLengthsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.PrecedenceWeightedCompletionUnitLengths
-
-open MetaMathlibExt.Complexity.NPComplete.PrecedenceWeightedCompletion
 
 /-!
 # SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME with unit task lengths is NP-complete
@@ -40,7 +37,7 @@ one-processor schedule `σ` for `T` that obeys the precedence constraints and fo
 over all `t ∈ T`, of `(σ(t) + l(t)) · w(t)` is `K` or less?
 
 This is the restriction of SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME, stated in
-`WantedExt.Complexity.NPComplete.PrecedenceWeightedCompletionWanted` as an ordering of the
+`CSLibExt.Complexity.NPComplete.PrecedenceWeightedCompletionDefs` as an ordering of the
 jobs whose weighted sum of completion times is at most `K`, to instances in which every task
 has length `1`. The instance type, its `WellFormed` and `PrecedenceWeightedCompletionFeasible`
 are reused unchanged. The restricted well-formedness adds unit lengths and the source's
@@ -52,36 +49,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance of the restriction: the instance is well-formed for
-`PrecedenceWeightedCompletion`, every job has processing time `1` and a positive weight, and
-the bound `K` is positive. -/
-def RestrictedWellFormed (i : PrecedenceWeightedCompletionInstance) : Prop :=
-  WellFormed i ∧ (∀ j ∈ i.1, j.1 = 1 ∧ 0 < j.2) ∧ 0 < i.2.2
+/-- **SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP when all task lengths are
+`1`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted precedenceWeightedCompletionUnitLengths_mem_NP :
+    precedenceWeightedCompletionUnitLengthsDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME with unit task lengths, as a decision
-problem over bitstrings. -/
-noncomputable def precedenceWeightedCompletionUnitLengthsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PrecedenceWeightedCompletionInstance) x with
-  | some i => decide (RestrictedWellFormed i ∧ PrecedenceWeightedCompletionFeasible i)
-  | none => false
+/-- **SAT reduces to SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME when all task lengths are
+`1`.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME remains NP-complete when all task
-lengths are `1`.** Source: Garey and Johnson (1979), [SS4], comment; Lenstra and Rinnooy Kan
-(1978). -/
-public theorem_wanted precedenceWeightedCompletionUnitLengths_npComplete :
-    precedenceWeightedCompletionUnitLengthsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L precedenceWeightedCompletionUnitLengthsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS4], comment; Lenstra and
+Rinnooy Kan (1978). -/
+public theorem_wanted satDec_polyManyOneRed_precedenceWeightedCompletionUnitLengths :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec precedenceWeightedCompletionUnitLengthsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceWeightedCompletionUnitLengths
