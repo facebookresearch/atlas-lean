@@ -8,17 +8,13 @@ The first-order logic of subwords $\mathrm{FO}(A^*, \sqsubseteq)$ speaks about t
 
 **Truth problem.** Given $A$ and a sentence $\phi$, decide whether $A^* \models \phi$. Unless the alphabet is fixed, $A$ is part of the input.
 
-## Depends on
-
-- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The truth of a pure-logic sentence may depend on $A$, but only through its size. Kuske showed, for the pure logic, that the $\Sigma_3$ theory is undecidable already for two letters and that the $\Sigma_1$ theory is decidable; the pure $\Sigma_1$ fragment is NP-complete. Theorem 2.1 of the source states this for the basic logic, where it fails: with constants the $\Sigma_1$ theory is [undecidable](sigma-1-theory-of-the-subword-ordering-is.md) (Section 1 of arXiv:1701.07470v2, which notes that Kuske's decidability result applies only to the pure fragment). In both logics the two-variable fragment $\mathrm{FO}^2$ is decidable (Theorem 5.5); in the basic logic it is PSPACE-hard, already for sentences whose only constants are letters (Theorem 5.6).
+
+Statement prerequisites:
+
+- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 
 ## Sources
 
