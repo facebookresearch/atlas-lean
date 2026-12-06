@@ -110783,7 +110783,7 @@
 "MathlibExt.QuantumInformation.MutuallyUnbiasedBasesSixWanted.conjecture": "5167b26ce51a2836",
 "MathlibExt.QuantumInformation.MutuallyUnbiasedBasesSixWanted.conjecture_holds": "0f0a22408a357d3b",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter11Wanted.exists_conjStarAlgEquiv_oneDesign": "667eade0091f25b8",
-"MathlibExt.QuantumInformation.NielsenChuang.Chapter11Wanted.generalized_klein_inequality": "f2601265f1b49089",
+"MathlibExt.QuantumInformation.NielsenChuang.Chapter11Wanted.generalized_klein_inequality": "6b46af01d29bf1f6",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter12Wanted.card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow": "1be426bc2fc3eb86",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter2Wanted.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul": "fbc012c30151ad90",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter4Wanted.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul": "ecde361cf4917758",
