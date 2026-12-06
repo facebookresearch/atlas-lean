@@ -1,0 +1,28 @@
+# Algebraic semantics of associative modal logics
+
+Syntactic normality, algebraic semantics by Boolean semigroups, and effective translations between formulas and equations for associative normal modal logics with one binary diamond.
+
+- [Propositional evaluation](propositional-eval.md)
+- [Uniform substitution](substitute-2.md)
+- [Normal binary-diamond logics](is-normal-2.md)
+- [Associativity axiom](associativity-axiom.md)
+- [Term evaluation in a Boolean semigroup](algebra-eval.md)
+- [Validity in a Boolean semigroup](algebra-valid.md)
+- [The variety of a logic](in-variety.md)
+- [Validity in the variety of a logic](variety-valid.md)
+- [Equations](equation.md)
+- [Equational theory of the variety of a logic](equational-theory.md)
+- [Formula to equation](formula-to-equation.md)
+- [Equation to formula](equation-to-formula.md)
+- [Formula codes](formula-code.md)
+- [Equation codes](equation-code.md)
+- [Decidable logic](logic-decidable.md)
+- [Decidable equational theory](equational-theory-decidable.md)
+- [Effective equivalence of a logic and its equational theory](effective-equivalence.md)
+- [The powerset-union frame](powerset-union-frame.md)
+- [The logic of the powerset-union frame](powerset-union-logic.md)
+- [`AK₂` is the least associative normal modal logic](ak2-is-least.md)
+- [Associative logics are the normal extensions of `AK₂`](is-associative-normal-iff.md)
+- [Algebraic completeness of associative normal modal logics](mem-iff-variety-valid.md)
+- [Effective translation between a logic and its equational theory](effective-equivalence-of-is-associative.md)
+- [Decidability of an associative logic and of its equational theory](logic-decidable-iff.md)
