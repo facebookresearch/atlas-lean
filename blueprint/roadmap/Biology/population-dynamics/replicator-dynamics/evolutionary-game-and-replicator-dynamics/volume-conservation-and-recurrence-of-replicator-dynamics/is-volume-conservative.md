@@ -1,3 +1,4 @@
 # Is Volume Conservative
 
-The flow `ψ` preserves Lebesgue volume: vanishing divergence everywhere.
+Volume conservation everywhere: the divergence of `cumulativeVectorField G` vanishes at
+every point.
