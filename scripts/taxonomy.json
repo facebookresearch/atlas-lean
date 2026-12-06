@@ -2085,6 +2085,7 @@
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "WantedExt/ComputerScience/GrammarConstraintWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Global constraint propagation"},
   "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
+  "WantedExt/ComputerScience/InclusionDependencyProjectionPermutationWanted": {"to": "ComputerScience/databases", "title": "Dependencies and the chase"},
   "WantedExt/ComputerScience/IndexPairsWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},
   "WantedExt/ComputerScience/MachineLearning/SimulatedAnnealingHajekWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Simulated annealing"},
   "WantedExt/ComputerScience/MailboxSynchronizabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
