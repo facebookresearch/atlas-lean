@@ -9,9 +9,12 @@ measurements of `{P, 1 - P}` and `{D, 1 - D}` give these outcomes.
 
 Marriott and Watrous start from a unit message state with the work space in its all-zero
 state and perform the two projective measurements in turn, renormalising the state after each
-outcome: their post-measurement state is this branch vector divided by its norm. The
-definition here extends their physical case to arbitrary matrices `P` and `D` and arbitrary
-starting vectors.
+outcome. Their verifier `A_x` acts before `Π_b` is measured, while `P = altMeasProjAcc` is the
+acceptance projector pulled back through it. So for a nonzero branch, the branch vector
+divided by its norm is the pulled-back state on odd steps, and applying `A_x` to it recovers
+their post-measurement state; on even steps the two coincide. The squared norms agree in
+either frame. The definition here extends their physical case to arbitrary matrices `P` and
+`D` and arbitrary starting vectors.
 
 ## Sources
 
