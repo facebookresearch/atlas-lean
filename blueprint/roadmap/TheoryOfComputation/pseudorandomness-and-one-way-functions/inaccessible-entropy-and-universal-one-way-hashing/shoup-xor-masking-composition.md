@@ -10,7 +10,9 @@ where $\nu_2(i)$ is the 2-adic valuation of $i$. Then the cascade is a target co
 
 A cascade collision on the committed target produces a collision at some step $i$. The reduction guesses $i$, receives a key, and reprograms the mask $\kappa_{\nu_2(i)}$ so that the target's chaining value at step $i$ matches its committed step target; the valuation pattern ensures that every other mask used before step $i$ can be chosen independently of the key.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Target collision resistance](../../../ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 
