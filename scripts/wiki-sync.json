@@ -34731,6 +34731,7 @@
 "Cslib.Crypto.PublicKey.Trapdoor.Family.transcriptGame": "464396b87ba8ec3a",
 "Cslib.Crypto.PublicKey.Trapdoor.index": "a83ce3f44662396b",
 "Cslib.Crypto.PublicKey.bitwiseScheme": "d2d7f6297ba932f1",
+"Cslib.Crypto.PublicKey.ddhRerandomization": "48af0a2546fed80b",
 "Cslib.Crypto.PublicKey.dh_agree": "8b63e506c4c33ed2",
 "Cslib.Crypto.PublicKey.dh_key_eq": "eb7f9b1f046462bf",
 "Cslib.Crypto.PublicKey.eavAdvantage": "07bb7b70be5cd699",
