@@ -10,7 +10,7 @@ The *almost-quadratic Heilbronn conjecture* asserts that for every $\varepsilon>
 
 **Heilbronn's original conjecture and its disproof.** "Heilbronn conjectured that a much stronger bound ought to hold: among any $N$ points in the unit square there exists a triangle of area at most $CN^{-2}$ for some absolute constant $C$ (that is, that $\Delta(N)\leqslant CN^{-2}$ holds)" (Zakharov, Section 1). Komlós, Pintz and Szemerédi disproved it; in Zakharov's words, they "showed that there exists a collection of $N$ points in $[0,1]^2$ with all triangles having area at least $\Delta(N)\geqslant\frac{c\log N}{N^2}$" (Section 2).
 
-**Known bounds.** Below, the bound of Komlós, Pintz and Szemerédi above. Above, Cohen, Pohoata and Zakharov prove: "For any $\varepsilon>0$, every set of $n$ points in the unit square contains a triangle of area $\lesssim_\varepsilon n^{-7/6+\varepsilon}$." (Theorem 1.8).
+**Known bounds.** Below, the bound of Komlós, Pintz and Szemerédi above. Above, Cohen, Pohoata and Zakharov prove: "For any $\varepsilon>0$, every set of $n$ points in the unit square contains a triangle of area $\Delta\lesssim_\varepsilon n^{-7/6+\varepsilon}$." (Theorem 1.8).
 
 **An unrefereed claim.** An unrefereed preprint by OpenAI claims the opposite of the conjecture: "There are absolute constants $\eta, c_1>0$ such that, for every sufficiently large integer $n$, one can choose $n$ points in the unit square so that every triangle they determine has area at least $c_1n^{-2+\eta}$. Thus the almost $n^{-2}$ upper-bound formulation of Heilbronn's triangle problem is false." (Abstract).
 
