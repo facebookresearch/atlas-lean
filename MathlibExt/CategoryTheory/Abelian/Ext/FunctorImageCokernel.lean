@@ -98,8 +98,9 @@ theorem preFromSource_mk {W X Y : C} {d n m : ℕ}
 /-- The right source action is additive in its acting class. -/
 theorem postFromSource_add {X Y Z : C} {n d m : ℕ}
     (γ δ : Ext.{eC} Y Z d) (h : n + d = m) :
-    postFromSource F (γ + δ) h = postFromSource F γ h + postFromSource F δ h := by
-  ext q
+    postFromSource F (X := X) (γ + δ) h =
+      postFromSource F (X := X) γ h + postFromSource F (X := X) δ h := by
+  apply DFunLike.ext; intro q
   refine QuotientAddGroup.induction_on q (fun a => ?_)
   change (a.comp ((γ + δ).mapExactFunctor F) h : Cokernel F X Z m) = _
   rw [Ext.mapExactFunctor_add, Ext.comp_add]
@@ -108,8 +109,9 @@ theorem postFromSource_add {X Y Z : C} {n d m : ℕ}
 /-- The left source action is additive in its acting class. -/
 theorem preFromSource_add {W X Y : C} {d n m : ℕ}
     (φ ψ : Ext.{eC} W X d) (h : d + n = m) :
-    preFromSource F (φ + ψ) h = preFromSource F φ h + preFromSource F ψ h := by
-  ext q
+    preFromSource F (Y := Y) (φ + ψ) h =
+      preFromSource F (Y := Y) φ h + preFromSource F (Y := Y) ψ h := by
+  apply DFunLike.ext; intro q
   refine QuotientAddGroup.induction_on q (fun a => ?_)
   change (((φ + ψ).mapExactFunctor F).comp a h : Cokernel F W Y m) = _
   rw [Ext.mapExactFunctor_add, Ext.add_comp]
@@ -120,7 +122,7 @@ theorem preFromSource_add {W X Y : C} {d n m : ℕ}
 theorem postFromSource_id (X Y : C) (n : ℕ) :
     postFromSource F (Ext.mk₀ (𝟙 Y)) (add_zero n) =
       AddMonoidHom.id (Cokernel F X Y n) := by
-  ext q
+  apply DFunLike.ext; intro q
   refine QuotientAddGroup.induction_on q (fun a => ?_)
   change (a.comp ((Ext.mk₀ (𝟙 Y)).mapExactFunctor F) (add_zero n) :
     Cokernel F X Y n) = (a : Cokernel F X Y n)
@@ -131,7 +133,7 @@ theorem postFromSource_id (X Y : C) (n : ℕ) :
 theorem preFromSource_id (X Y : C) (n : ℕ) :
     preFromSource F (Ext.mk₀ (𝟙 X)) (zero_add n) =
       AddMonoidHom.id (Cokernel F X Y n) := by
-  ext q
+  apply DFunLike.ext; intro q
   refine QuotientAddGroup.induction_on q (fun a => ?_)
   change (((Ext.mk₀ (𝟙 X)).mapExactFunctor F).comp a (zero_add n) :
     Cokernel F X Y n) = (a : Cokernel F X Y n)
@@ -140,9 +142,10 @@ theorem preFromSource_id (X Y : C) (n : ℕ) :
 /-- Successive right source actions compose by the source Yoneda product. -/
 theorem postFromSource_comp {X Y Z T : C} {n d e : ℕ}
     (γ : Ext.{eC} Y Z d) (δ : Ext.{eC} Z T e) :
-    (postFromSource F δ (n := n + d) rfl).comp (postFromSource F γ (n := n) rfl) =
-      postFromSource F (γ.comp δ rfl) (Nat.add_assoc n d e).symm := by
-  ext q
+    (postFromSource F (X := X) δ (n := n + d) rfl).comp
+      (postFromSource F (X := X) γ (n := n) rfl) =
+        postFromSource F (X := X) (γ.comp δ rfl) (Nat.add_assoc n d e).symm := by
+  apply DFunLike.ext; intro q
   refine QuotientAddGroup.induction_on q (fun a => ?_)
   change ((a.comp (γ.mapExactFunctor F) rfl).comp (δ.mapExactFunctor F) rfl :
       Cokernel F X T ((n + d) + e)) = _
@@ -153,9 +156,10 @@ theorem postFromSource_comp {X Y Z T : C} {n d e : ℕ}
 /-- Successive left source actions compose in their contravariant endpoint order. -/
 theorem preFromSource_comp {V W X Y : C} {n d e : ℕ}
     (φ : Ext.{eC} W X d) (ψ : Ext.{eC} V W e) :
-    (preFromSource F ψ (n := d + n) rfl).comp (preFromSource F φ (n := n) rfl) =
-      preFromSource F (ψ.comp φ rfl) (Nat.add_assoc e d n) := by
-  ext q
+    (preFromSource F (Y := Y) ψ (n := d + n) rfl).comp
+      (preFromSource F (Y := Y) φ (n := n) rfl) =
+        preFromSource F (Y := Y) (ψ.comp φ rfl) (Nat.add_assoc e d n) := by
+  apply DFunLike.ext; intro q
   refine QuotientAddGroup.induction_on q (fun a => ?_)
   change ((ψ.mapExactFunctor F).comp ((φ.mapExactFunctor F).comp a rfl) rfl :
       Cokernel F V Y (e + (d + n))) = _
@@ -170,7 +174,7 @@ theorem pre_postFromSource {W X Y Z : C} {d n e : ℕ}
     (postFromSource F γ (n := d + n) rfl).comp (preFromSource F φ (n := n) rfl) =
       (preFromSource F φ (Nat.add_assoc d n e).symm).comp
         (postFromSource F γ (n := n) rfl) := by
-  ext q
+  apply DFunLike.ext; intro q
   refine QuotientAddGroup.induction_on q (fun a => ?_)
   change (((φ.mapExactFunctor F).comp a rfl).comp (γ.mapExactFunctor F) rfl :
       Cokernel F W Z ((d + n) + e)) = _
@@ -204,7 +208,7 @@ theorem mapTarget_postFromSource {X Y Z : C} {n d m : ℕ}
     (γ : Ext.{eC} Y Z d) (h : n + d = m) :
     (mapTarget F H X Z m).comp (postFromSource F γ h) =
       (postFromSource (F ⋙ H) γ h).comp (mapTarget F H X Y n) := by
-  ext q
+  apply DFunLike.ext; intro q
   refine QuotientAddGroup.induction_on q (fun a => ?_)
   change ((a.comp (γ.mapExactFunctor F) h).mapExactFunctor H :
       Cokernel (F ⋙ H) X Z m) = _
@@ -215,7 +219,7 @@ theorem mapTarget_preFromSource {W X Y : C} {d n m : ℕ}
     (φ : Ext.{eC} W X d) (h : d + n = m) :
     (mapTarget F H W Y m).comp (preFromSource F φ h) =
       (preFromSource (F ⋙ H) φ h).comp (mapTarget F H X Y n) := by
-  ext q
+  apply DFunLike.ext; intro q
   refine QuotientAddGroup.induction_on q (fun a => ?_)
   change (((φ.mapExactFunctor F).comp a h).mapExactFunctor H :
       Cokernel (F ⋙ H) W Y m) = _
