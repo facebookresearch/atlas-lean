@@ -22825,6 +22825,7 @@
   "WantedExt/Biology/DescribingFunctionErrorWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Describing function approximation of biomolecular systems", "folder": "describing-function-approximation-of-biomolecular-systems"},
   "WantedExt/Biology/DiffusiveSISConcentrationWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/DirichletCanningsHaldaneWanted": {"to": "Biology/population-genetics", "title": "Haldane's survival probability of a beneficial mutation"},
+  "WantedExt/Biology/DominanceInteractionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/DriveResistanceTransmissionWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection, gene drives, and polygenic adaptation"},
   "WantedExt/Biology/ElementaryFluxPatternsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/ElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},
