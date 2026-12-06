@@ -10,7 +10,6 @@ Two-spinors, the action of the Lorentz group on the sphere of light rays, the st
 - [Dalambertian](dalambertian.md)
 - [Pauli Matrix4](pauli-matrix4.md)
 - [Sigma Symbol](sigma-symbol.md)
-- [Spinor Epsilon](spinor-epsilon.md)
 - [Nabla Down](nabla-down.md)
 - [Nabla Up](nabla-up.md)
 - [Dirac Up](dirac-up.md)

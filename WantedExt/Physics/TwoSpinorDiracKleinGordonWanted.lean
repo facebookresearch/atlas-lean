@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Physlib.Relativity.Fermions.Weyl.Metric
 
 /-! # Two-spinor form of the Dirac equation -/
 
@@ -43,15 +44,9 @@ public noncomputable def dalambertian (φ : (Fin 4 → ℝ) → ℂ) : (Fin 4 �
 public noncomputable def pauliMatrix4 : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
   ![1, !![0, 1; 1, 0], !![0, -Complex.I; Complex.I, 0], !![1, 0; 0, -1]]
 
-/-- The normalized Infeld–van der Waerden symbols `σₐ/√2`, so that the spinor derivatives
-built from them satisfy `∇_{AA'} ∇^{BA'} = ½ δ_A{}^B □` and
-`∇^{AB'} ∇_{AA'} = ½ δ_{A'}{}^{B'} □`. -/
+/-- The normalized Infeld–van der Waerden symbols `σₐ/√2`. -/
 public noncomputable def sigmaSymbol (a : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
   (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) • pauliMatrix4 a
-
-/-- The spinor metric `ε^{AB} = ε^{A'B'}`, used to raise spinor indices. -/
-public noncomputable def spinorEpsilon : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![0, 1; -1, 0]
 
 /-- The lowered spinor coordinate derivative `∇_{AA'} = σ_{AA'}^a ∂ₐ` applied to a scalar
 field, with the normalized symbols `sigmaSymbol`. -/
@@ -59,10 +54,11 @@ public noncomputable def nablaDown (A A' : Fin 2) (φ : (Fin 4 → ℝ) → ℂ)
   fun x => ∑ a : Fin 4, sigmaSymbol a A A' * firstPartial a φ x
 
 /-- The raised spinor coordinate derivative `∇^{AA'} = ε^{AB} ε^{A'B'} ∇_{BB'}` applied to a
-scalar field. -/
+scalar field, where the spinor metric `ε^{AB} = ε^{A'B'}` has `ε^{01} = -ε^{10} = 1` and
+`ε^{00} = ε^{11} = 0`. -/
 public noncomputable def nablaUp (A A' : Fin 2) (φ : (Fin 4 → ℝ) → ℂ) : (Fin 4 → ℝ) → ℂ :=
   fun x => ∑ B : Fin 2, ∑ B' : Fin 2,
-    spinorEpsilon A B * spinorEpsilon A' B' * nablaDown B B' φ x
+    Fermion.metricRaw A B * Fermion.metricRaw A' B' * nablaDown B B' φ x
 
 /-- The Dirac operator `∇^{AA'} α_A` contracting the unprimed index of a two-component
 spinor field. -/
@@ -74,7 +70,7 @@ spinor field. -/
 public noncomputable def diracDown (β : Fin 2 → (Fin 4 → ℝ) → ℂ) : Fin 2 → (Fin 4 → ℝ) → ℂ :=
   fun A x => ∑ A' : Fin 2, nablaDown A A' (β A') x
 
-/-- If two-component spinor fields satisfy the Dirac equations
+/-- Let `μ > 0`. If two-component spinor fields satisfy the Dirac equations
 `∇^{AA'} α_A = μ β^{A'}` and `∇_{AA'} β^{A'} = -μ α_A` in flat spacetime, then each
 component satisfies the Klein–Gordon equation with mass `m = √2 μ`.
 
