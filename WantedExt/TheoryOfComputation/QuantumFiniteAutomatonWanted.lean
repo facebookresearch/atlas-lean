@@ -12,22 +12,24 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
+public import WantedExt.TheoryOfComputation.RealtimeA1CAWanted
 
 @[expose] public section
 
 namespace TheoryOfComputation.QuantumFiniteAutomatonWanted
 
 open scoped BigOperators ComplexOrder
+open Cslib.RealtimeA1CAWanted (ExtSym extendInput)
 
-/-- The disjoint summand supplies the left (`false`) and right (`true`) end-markers. -/
-def markedInput (Alphabet : Type*) (w : List Alphabet) : List (Alphabet ⊕ Bool) :=
-  Sum.inr false :: (w.map Sum.inl ++ [Sum.inr true])
-
-/-- Finite register, Kraus operators, and final two-outcome projective measurement. -/
+/-- A realtime quantum finite automaton over a finite alphabet `Alphabet`, with a finite basis
+`Q` of its register: a chosen initial basis state; for each extended symbol (each letter and
+each end-marker) a finite family of Kraus operators `E` with `∑ E†E = I`; and two
+complementary orthogonal projections, the accepting and the rejecting outcome of the final
+measurement. -/
 structure RealtimeQFA (Alphabet Q : Type*) [Fintype Alphabet] [Fintype Q] [DecidableEq Q] where
   initialBasis : Q
-  krausCount : Alphabet ⊕ Bool → ℕ
-  kraus : (σ : Alphabet ⊕ Bool) → Fin (krausCount σ) → Matrix Q Q ℂ
+  krausCount : ExtSym Alphabet → ℕ
+  kraus : (σ : ExtSym Alphabet) → Fin (krausCount σ) → Matrix Q Q ℂ
   kraus_complete : ∀ σ, ∑ k, (kraus σ k).conjTranspose * kraus σ k = 1
   accepting : Matrix Q Q ℂ
   rejecting : Matrix Q Q ℂ
@@ -38,19 +40,24 @@ structure RealtimeQFA (Alphabet Q : Type*) [Fintype Alphabet] [Fintype Q] [Decid
   measurement_orthogonal : accepting * rejecting = 0
   measurement_complete : accepting + rejecting = 1
 
-/-- Density evolution and exact acceptance semantics for a realtime QFA. -/
+/-- The semantics of a realtime QFA `M`: a density for each list of extended symbols read so
+far, starting from the initial basis projector and updated by `ρ ↦ ∑ E ρ E†` over the Kraus
+family of each symbol read, each positive semidefinite with trace one; the acceptance
+probability `p(w)`, a real number in `[0, 1]` equal to the trace of the accepting projection
+times the density after reading `⊢w⊣` (`extendInput`); the nondeterministic language
+`{w | 0 < p(w)}`; and the universal language `{w | p(w) = 1}`. -/
 structure RealtimeQFASemantics {Alphabet Q : Type*} [Fintype Alphabet] [Fintype Q] [DecidableEq Q]
     (M : RealtimeQFA Alphabet Q) where
-  density : List (Alphabet ⊕ Bool) → Matrix Q Q ℂ
+  density : List (ExtSym Alphabet) → Matrix Q Q ℂ
   density_initial : density [] = Matrix.single M.initialBasis M.initialBasis 1
-  density_step : ∀ (xs : List (Alphabet ⊕ Bool)) (σ : Alphabet ⊕ Bool),
+  density_step : ∀ (xs : List (ExtSym Alphabet)) (σ : ExtSym Alphabet),
     density (xs ++ [σ]) =
       ∑ k, M.kraus σ k * density xs * (M.kraus σ k).conjTranspose
   density_positive : ∀ xs, (density xs).PosSemidef
   density_trace : ∀ xs, (density xs).trace = 1
   acceptanceProbability : List Alphabet → ℝ
   acceptance_eq : ∀ w, (acceptanceProbability w : ℂ) =
-    (M.accepting * density (markedInput Alphabet w)).trace
+    (M.accepting * density (extendInput w)).trace
   acceptance_bounds : ∀ w, 0 ≤ acceptanceProbability w ∧ acceptanceProbability w ≤ 1
   nondeterministicLanguage : Set (List Alphabet)
   nondeterministic_eq : nondeterministicLanguage = {w | 0 < acceptanceProbability w}
