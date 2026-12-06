@@ -25,10 +25,18 @@ public import MathlibExt.NumberTheory.RepetendTable.InverseColumns
 public import MathlibExt.NumberTheory.RepetendTable.InversePairs
 public import MathlibExt.NumberTheory.RepetendTable.LastDigit
 public import MathlibExt.NumberTheory.RepetendTable.OrderCount
+public import MathlibExt.NumberTheory.RepetendTable.OrderTwoCount
 public import MathlibExt.NumberTheory.RepetendTable.OrderSix
 public import MathlibExt.NumberTheory.RepetendTable.PrimePowerValuation
 public import MathlibExt.Analysis.Series.InversePowerTail
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfThreePowOfSix
 public import MathlibExt.NumberTheory.RepetendTableSmallBaseConstraint
+public import MathlibExt.NumberTheory.PrimeOrderRepetendRemainders
+public import MathlibExt.NumberTheory.RepetendTable.ShiftedSignBalance
+public import MathlibExt.NumberTheory.RepetendTable.UnitSquares
+public import MathlibExt.NumberTheory.RepetendTableRepetendDigitDiffsOfOrderOfEqSix
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToThreeNeZeroFive
 
 /-!
 # Repetend tables
@@ -58,8 +66,14 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 `MetaMathlibExt.repetend_last_digit_ne_zero` is proved in
 `MathlibExt.NumberTheory.RepetendTable.LastDigit`.
 
+`MetaMathlibExt.card_coprime_not_sq_modEq_one` is proved in
+`MathlibExt.NumberTheory.RepetendTable.UnitSquares`.
+
 `MetaMathlibExt.totient_dvd_card_orderOf_eq` is proved in
 `MathlibExt.NumberTheory.RepetendTable.OrderCount`.
+
+`MetaMathlibExt.card_orderOf_eq_two_eq_two_pow_sub_one` is proved in
+`MathlibExt.NumberTheory.RepetendTable.OrderTwoCount`.
 
 `MetaMathlibExt.orderOf_eq_six_ne_small_residues` is proved in
 `MathlibExt.NumberTheory.RepetendTable.OrderSix`.
@@ -69,6 +83,21 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.tsum_inv_pow_succ_lt` is proved in
 `MathlibExt.Analysis.Series.InversePowerTail`.
+
+`MetaMathlibExt.repetend_columns_ne_of_three_pow_of_six` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfThreePowOfSix`.
+
+`MetaMathlibExt.long_division_remainders_erase_one_eq_small_bases` is proved in
+`MathlibExt.NumberTheory.PrimeOrderRepetendRemainders`.
+
+`MetaMathlibExt.repetend_digit_diffs_of_orderOf_eq_six` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendDigitDiffsOfOrderOfEqSix`.
+
+`MetaMathlibExt.repetend_columns_eq_of_crt_sq` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq`.
+
+`MetaMathlibExt.repetend_columns_one_to_three_ne_zero_five` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToThreeNeZeroFive`.
 -/
 
 namespace MetaMathlibExt
@@ -86,89 +115,6 @@ public theorem_wanted card_orderOf_eq_totient_classification (L n : ℕ) [NeZero
     (hE : (Finset.univ.filter fun u : (ZMod n)ˣ => orderOf u = L).card = L.totient) (hL : 2 ∣ L) :
     (n = 4 ∧ L = 2) ∨
       ∃ t q : ℕ, (t = 1 ∨ t = 2) ∧ n = t * q ∧ Odd q ∧ IsPrimePow q ∧ L ∣ q.totient
-
-/-- **Elements of order two modulo $n$.** For every $n \ge 1$, the number of elements of
-multiplicative order $2$ in $(\mathbb{Z}/n\mathbb{Z})^\times$ is $2^k - 1$ for some natural
-number $k$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Corollary 6 (`integers-2025-A26-cor-6`). -/
-public theorem_wanted card_orderOf_eq_two_eq_two_pow_sub_one (n : ℕ) [NeZero n] :
-    ∃ k : ℕ, (Finset.univ.filter fun u : (ZMod n)ˣ => orderOf u = 2).card = 2 ^ k - 1
-
-/-- **Sign balance for differences of shifted linear residues.** Let $p$ be prime, $j \ge 1$ and
-$Q = p^j$. Let $g_1, g_2, f_1, f_2$ be natural numbers with $g_1, g_2 < Q$ and $f_1 \le f_2 < Q$
-such that $p$ divides none of $g_1$, $g_2$, $g_2 - g_1$, and let $e_1, e_2$ be reals with
-$0 < e_1 < e_2 < 1$. For natural $z$ put $c_i(z) = ((g_i z + f_i) \bmod Q) + e_i$ and
-$d(z) = c_2(z) - c_1(z)$. Then (a) among $1 \le z \le Q - 1$, the number of $z$ with $d(z) > 0$
-equals the number with $d(z) < 0$; and (b) if $f_1 \equiv 0 \pmod p$ or
-$f_1 \equiv f_2 \pmod p$, the same holds among the $z$ with $1 \le z \le Q - 1$ and $p \nmid z$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 7 (`integers-2025-A26-thm-7`). -/
-public theorem_wanted sign_balance_shifted_linear_residues (p j : ℕ) (hp : p.Prime) (hj : 0 < j)
-    (g₁ g₂ f₁ f₂ : ℕ) (hg₁ : g₁ < p ^ j)
-    (hg₂ : g₂ < p ^ j) (hf : f₁ ≤ f₂) (hf₂ : f₂ < p ^ j) (hcop₁ : ¬ p ∣ g₁)
-    (hcop₂ : ¬ p ∣ g₂) (hcop : ¬ (p : ℤ) ∣ (g₂ : ℤ) - g₁) (e₁ e₂ : ℝ) (he₁ : 0 < e₁)
-    (he : e₁ < e₂) (he₂ : e₂ < 1) :
-    let d : ℕ → ℝ := fun z =>
-      ((((g₂ * z + f₂) % p ^ j : ℕ) : ℝ) + e₂) - ((((g₁ * z + f₁) % p ^ j : ℕ) : ℝ) + e₁)
-    ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => 0 < d z)).card =
-        ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => d z < 0)).card ∧
-      (f₁ % p = 0 ∨ f₁ % p = f₂ % p →
-        ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => ¬ p ∣ z ∧ 0 < d z)).card =
-          ((Finset.Icc 1 (p ^ j - 1)).filter (fun z => ¬ p ∣ z ∧ d z < 0)).card)
-
-
-/-- **Long-division remainders and small bases of prime order.** Let $n$ and $L$ be primes and
-let $b$ be a natural number of multiplicative order $L$ modulo $n$. Suppose $m = 1$, or
-$2 \le m \le n - 1$ and $m$ has multiplicative order $L$ modulo $n$. Then removing $1$ from the
-set of remainders $\{m b^j \bmod n : 0 \le j < L\}$ leaves exactly the set of integers $a$ with
-$2 \le a \le n - 1$ whose multiplicative order modulo $n$ is $L$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Corollary 2 (`integers-2025-A26-cor-2`). -/
-public theorem_wanted long_division_remainders_erase_one_eq_small_bases (n L b m : ℕ)
-    (hn : n.Prime) (hL : L.Prime) (hb : orderOf (b : ZMod n) = L)
-    (hm : m = 1 ∨ (m ∈ Finset.Icc 2 (n - 1) ∧ orderOf (m : ZMod n) = L)) :
-    ((Finset.range L).image fun j => m * b ^ j % n).erase 1 =
-      (Finset.Icc 2 (n - 1)).filter fun a : ℕ => orderOf (a : ZMod n) = L
-
-/-- **Repetend digits are symmetric under inverse indices.** Let $n, b, x, j, j'$ be natural
-numbers and $L \ge 1$, and suppose $b$ has multiplicative order $L$ modulo $n$. For $y, c \ge 0$
-put $b_y = b^y \bmod n$ and $r_{y,c} = \lfloor b_y^{c+1}/n \rfloor \bmod b_y$, the $c$-th digit
-of $1/n$ in base $b_y$. If $\gcd(j, L) = 1$ and $j j' \equiv 1 \pmod L$, then
-$r_{xj, j'} = r_{x, j}$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 6 (`integers-2025-A26-lem-6`). -/
-public theorem_wanted repetend_digit_pow_mul_eq_of_mul_modEq_one (n b L x j j' : ℕ) (hL : 0 < L)
-    (hb : orderOf (b : ZMod n) = L) (hj : Nat.Coprime j L) (hjj : j * j' ≡ 1 [MOD L]) :
-    (b ^ (x * j) % n) ^ (j' + 1) / n % (b ^ (x * j) % n) = (b ^ x % n) ^ (j + 1) / n % (b ^ x % n)
-
-/-- **Units modulo $L$ whose square is not $1$.** Let $L \ge 1$, let $e$ be the exponent of $2$
-in $L$ and let $f$ be the number of distinct odd prime factors of $L$. Then the number of
-integers $0 \le j < L$ with $\gcd(j, L) = 1$ and $j^2 \not\equiv 1 \pmod{L}$ is
-$\varphi(L) - 2^{f + g(e)}$, where $g(e) = \max(0, \min(2, e - 1))$.
-
-In the paper these $j$ index the Class A columns of a repetend table.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 2 (`integers-2025-A26-thm-2`). -/
-public theorem_wanted card_coprime_not_sq_modEq_one (L : ℕ) (hL : 0 < L) :
-    ((Finset.range L).filter fun j => Nat.Coprime j L ∧ ¬ j ^ 2 ≡ 1 [MOD L]).card =
-      L.totient - 2 ^ ((L.primeFactors.filter Odd).card + min 2 (L.factorization 2 - 1))
-
-/-- **The last column pairs a base with its inverse.** Let $n$ and $L \ge 1$ be natural numbers
-and let $b < n$ have multiplicative order $L$ modulo $n$. Put $b' = b^{L-1} \bmod n$, the inverse
-of $b$ modulo $n$. Then $b$ and $b'$ have the same digit in column $L - 1$:
-$\lfloor b'^{L}/n \rfloor \bmod b' = \lfloor b^{L}/n \rfloor \bmod b$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 2 (`integers-2025-A26-thm-2`). -/
-public theorem_wanted repetend_last_column_inv_eq (n L b : ℕ) (hL : 0 < L) (hbn : b < n)
-    (hb : orderOf (b : ZMod n) = L) :
-    (b ^ (L - 1) % n) ^ (L - 1 + 1) / n % (b ^ (L - 1) % n) = b ^ (L - 1 + 1) / n % b
 
 /-- **Class B matched columns of repetend tables.** Let $a \ge 1$ and $L = 12a + 6$, let $p$ be a
 prime with $p \equiv 1 \pmod L$, let $k \ge 1$ and $n = p^k$, and let $b$ be a natural number of
@@ -193,22 +139,6 @@ public theorem_wanted repetend_columns_match_iff_triple_sum_eq (p k a b : ℕ) (
     (∀ i < L, Nat.Coprime i L →
         (b ^ i % n + b ^ (i + L / 3) % n + b ^ (i + 2 * L / 3) % n) / n = 1) ↔
       (C (2 * a + 1) = C (4 * a + 2) ∧ C (8 * a + 4) = C (10 * a + 5))
-
-/-- **A power of $B$ equal to $B - 1$ modulo $p^i$.** Let $p$ be a prime with $p \equiv 1 \pmod 6$,
-let $i$ and $j$ be natural numbers with $j \ge 1$ and $i \ge 2j$, put $n = p^i$ and $Q = p^j$, and
-let $B < n$ be a natural number whose multiplicative order modulo $n$ is $6Q$. Let $z < 6Q$ be a
-natural number with $z \equiv 2 \pmod 6$ such that $zB \equiv 1 \pmod Q$ or
-$z \equiv 1 - B \pmod Q$. Then $B^z \bmod n = B - 1$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 9 (`integers-2025-A26-lem-9`). -/
-public theorem_wanted pow_mod_eq_sub_one_of_orderOf_eq (p i j B z : ℕ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hj : 0 < j)
-    (hij : 2 * j ≤ i) (hBn : B < p ^ i) (hB : orderOf (B : ZMod (p ^ i)) = 6 * p ^ j)
-    (hzL : z < 6 * p ^ j) (hz6 : z ≡ 2 [MOD 6])
-    (hzQ : z * B ≡ 1 [MOD p ^ j] ∨ (z : ℤ) ≡ 1 - B [ZMOD p ^ j]) :
-    B ^ z % p ^ i = B - 1
-
 
 /-- **Powers of $b^y \bmod p^i$ that differ by one.** Let $p$ be a prime with $p \equiv 1 \pmod 6$,
 let $i$ and $j$ be natural numbers with $j \ge 1$ and $i \ge 2j$, put $n = p^i$ and $Q = p^j$, and
@@ -249,74 +179,6 @@ public theorem_wanted pow_mod_relations_of_orderOf_eq_six_mul (p i j B : ℕ) (h
     B ^ (2 * Q) % n = B ^ Q % n - 1 ∧ B ^ (4 * Q) % n = B ^ (5 * Q) % n - 1 ∧
       B ^ Q % n + B ^ (5 * Q) % n = n + 1 ∧ B ^ (3 * Q) % n = n - 1 ∧ Q ^ 2 ≡ Q [MOD 6 * Q]
 
-/-- **Digit differences for a base of order $6p^j$ modulo $p^i$.** Let $p$ be a prime with
-$p \equiv 1 \pmod 6$, let $i$ and $j$ be natural numbers, and put $n = p^i$ and $Q = p^j$. Let
-$B < n$ be a natural number whose multiplicative order modulo $n$ is $6Q$, let $f \in \{1, -1\}$,
-and let $d$ and $e$ be natural numbers with $d \equiv 2fQ \pmod{6Q}$ and $e \equiv fQ \pmod{6Q}$.
-For natural $s$ write $r_s = \lfloor B^{s+1}/n \rfloor \bmod B$ for the $s$-th base-$B$ digit of
-$1/n$, and put $D = n(r_e - r_d)$. Then $D = B + (B^{d+1} \bmod n) - (B^{e+1} \bmod n)$, and
-$D = 0$ or $D = n$.
-
-The statement is made for all natural numbers $i$ and $j$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 14 (`integers-2025-A26-lem-14`). -/
-public theorem_wanted repetend_digit_sub_mem_zero_n (p i j B d e : ℕ) (f : ℤ) (hp : p.Prime)
-    (hp6 : p % 6 = 1)
-    (hBn : B < p ^ i) (hB : orderOf (B : ZMod (p ^ i)) = 6 * p ^ j) (hf : f = 1 ∨ f = -1)
-    (hd : (d : ℤ) ≡ 2 * f * p ^ j [ZMOD 6 * p ^ j]) (he : (e : ℤ) ≡ f * p ^ j [ZMOD 6 * p ^ j]) :
-    let n := p ^ i
-    let D : ℤ := (n : ℤ) * (((B ^ (e + 1) / n % B : ℕ) : ℤ) - (B ^ (d + 1) / n % B : ℕ))
-    D = B + (B ^ (d + 1) % n : ℕ) - (B ^ (e + 1) % n : ℕ) ∧ (D = 0 ∨ D = n)
-
-/-- **Class C matched columns of repetend tables.** Let $p$ be a prime with $p \equiv 1 \pmod 6$,
-let $j \ge 1$ and $i \ge 2j$, and put $n = p^i$, $Q = p^j$ and $L = 6Q$. Let $b$ be a natural
-number of multiplicative order $L$ modulo $n$, and let $d, e < L$ be natural numbers with
-$d \equiv b^2 \pmod Q$, $e \equiv b^4 \pmod Q$ and $d \equiv e \equiv 4 \pmod 6$. Let the rows be
-the integers $c$ with $1 \le c < n$, $\gcd(c, n) = 1$ and multiplicative order $L$ modulo $n$, and
-let column $s$ be the multiset of the digits $\lfloor c^{s+1}/n \rfloor \bmod c$ over these rows.
-Then columns $d$ and $e$ are equal.
-
-Theorem 6 of the source also says when the digit difference between these columns is $0$; that
-clause is not stated here.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 6 (`integers-2025-A26-thm-6`). -/
-public theorem_wanted repetend_columns_eq_of_crt_sq (p i j b d e : ℕ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hj : 0 < j)
-    (hij : 2 * j ≤ i) (hb : orderOf (b : ZMod (p ^ i)) = 6 * p ^ j) (hdL : d < 6 * p ^ j)
-    (heL : e < 6 * p ^ j) (hdQ : d ≡ b ^ 2 [MOD p ^ j]) (heQ : e ≡ b ^ 4 [MOD p ^ j])
-    (hd6 : d ≡ 4 [MOD 6]) (he6 : e ≡ 4 [MOD 6]) :
-    let n := p ^ i
-    let B := (Finset.Ico 1 n).filter fun c => Nat.Coprime c n ∧ orderOf (c : ZMod n) = 6 * p ^ j
-    (B.val.map fun c => c ^ (d + 1) / n % c) = B.val.map fun c => c ^ (e + 1) / n % c
-
-/-- **Repetend tables of length at most $2$ have no matched columns.** Let $n$ and $L \le 2$ be
-natural numbers, let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and
-multiplicative order $L$ modulo $n$, and let column $j$ be the multiset of the digits
-$\lfloor b^{j+1}/n \rfloor \bmod b$ over these rows. If there is at least one row, then for all
-distinct $i, j < L$ columns $i$ and $j$ are different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 26 (`integers-2025-A26-lem-26`). -/
-public theorem_wanted repetend_columns_ne_of_le_two (n L : ℕ) (hL : L ≤ 2) :
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = L
-    B.Nonempty → ∀ i < L, ∀ j < L, i ≠ j →
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
-
-/-- **Repetend tables with one or three rows have no matched columns.** For natural numbers $n$
-and $L$, let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative
-order $L$ modulo $n$, and let column $j$ be the multiset of the digits
-$\lfloor b^{j+1}/n \rfloor \bmod b$ over these rows. If there are exactly one or exactly three
-rows, then for all distinct $i, j < L$ columns $i$ and $j$ are different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 27 (`integers-2025-A26-lem-27`). -/
-public theorem_wanted repetend_columns_ne_of_card_eq_one_or_three (n L : ℕ) :
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = L
-    (B.card = 1 ∨ B.card = 3) → ∀ i < L, ∀ j < L, i ≠ j →
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
-
 /-- **Half-period symmetry of the repetend of $1/n$.** Let $n$ be a natural number whose unit
 group $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic, let $L > 0$ be even, and let $b < n$ be a
 natural number whose multiplicative order modulo $n$ is $L$. For natural numbers $m$ write
@@ -331,31 +193,6 @@ public theorem_wanted pow_add_half_mod_eq_and_digit_add (n L b j : ℕ) [IsCycli
     b ^ (j + L / 2) % n = n - b ^ j % n ∧
       b ^ (j + 1) / n % b + b ^ (j + L / 2 + 1) / n % b = b ^ (L / 2 + 1) / n % b
 
-/-- **Two-row repetend tables of length $3$ have no matched columns.** For a natural number $n$,
-let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $3$
-modulo $n$, and let column $j$ be the multiset of the digits $\lfloor b^{j+1}/n \rfloor \bmod b$
-over these rows. If there are exactly two rows, then for all distinct $i, j < 3$ columns $i$ and
-$j$ are different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 30 (`integers-2025-A26-lem-30`). -/
-public theorem_wanted repetend_columns_ne_of_card_two_of_three (n : ℕ) :
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 3
-    B.card = 2 → ∀ i < 3, ∀ j < 3, i ≠ j →
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
-
-/-- **Two-row repetend tables of length $4$ have no matched columns.** For a natural number $n$,
-let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $4$
-modulo $n$, and let column $j$ be the multiset of the digits $\lfloor b^{j+1}/n \rfloor \bmod b$
-over these rows. If there are exactly two rows, then for all distinct $i, j < 4$ columns $i$ and
-$j$ are different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 32 (`integers-2025-A26-lem-32`). -/
-public theorem_wanted repetend_columns_ne_of_card_two_of_four (n : ℕ) :
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 4
-    B.card = 2 → ∀ i < 4, ∀ j < 4, i ≠ j →
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
 
 /-- **Moduli with exactly two small bases of order six.** Let $n$ be a natural number. If exactly
 two integers $b$ with $1 \le b < n$ and $\gcd(b, n) = 1$ have multiplicative order $6$ modulo $n$,
@@ -369,90 +206,6 @@ public theorem_wanted eq_of_card_small_bases_orderOf_six_eq_two (n : ℕ)
     (∃ k t : ℕ, (t = 1 ∨ t = 2) ∧ n = 3 ^ k * t ∧ 9 ≤ n) ∨
       ∃ p k t : ℕ, p.Prime ∧ p % 6 = 1 ∧ 0 < k ∧ (t = 1 ∨ t = 2) ∧ n = p ^ k * t
 
-/-- **Order-$6$ repetend tables of $3^k t$ have no matched columns.** Let $k \ge 2$ and
-$t \in \{1, 2\}$, and put $n = 3^k t$. Let the rows be the integers $b$ with $1 \le b < n$,
-$\gcd(b, n) = 1$ and multiplicative order $6$ modulo $n$, and let column $j$ be the multiset of
-the digits $\lfloor b^{j+1}/n \rfloor \bmod b$ over these rows. Then for all distinct $i, j < 6$
-columns $i$ and $j$ are different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 34 (`integers-2025-A26-lem-34`). -/
-public theorem_wanted repetend_columns_ne_of_three_pow_of_six (k t : ℕ) (hk : 2 ≤ k)
-    (ht : t = 1 ∨ t = 2) :
-    let n := 3 ^ k * t
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6
-    ∀ i < 6, ∀ j < 6, i ≠ j →
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
-
-/-- **Powers of a base of order $6$ modulo $tp^k$.** Let $p$ be a prime with $p \equiv 1 \pmod 6$,
-let $k \ge 1$ and $t \in \{1, 2\}$ be natural numbers, and put $n = tp^k$. Let $b_1 < n$ be a
-natural number whose multiplicative order modulo $n$ is $6$, write $b_m = b_1^m \bmod n$, and put
-$H = 0$ if $t = 1$, $H = p^k$ if $t = 2$ and $b_1 < p^k$, and $H = -p^k$ if $t = 2$ and
-$b_1 \ge p^k$. Then $b_2 = b_1 - 1 + H$, $b_3 = n - 1$, $b_4 = n - b_1$ and
-$b_5 = n - b_1 + 1 - H$, and there is an integer $u$ with $b_1^2 = un + b_1 - 1 + H$,
-$b_2^2 = un - b_1 + (H + 2b_1 - 1)H$ and $b_1 b_2 = un - 1 + (b_1 + 1)H$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 35 (`integers-2025-A26-lem-35`). -/
-public theorem_wanted pow_mod_eqs_of_orderOf_eq_six (p k t b₁ : ℕ) (hp : p.Prime) (hp6 : p % 6 = 1)
-    (hk : 0 < k) (ht : t = 1 ∨ t = 2) (hb₁ : b₁ < t * p ^ k)
-    (hb : orderOf (b₁ : ZMod (t * p ^ k)) = 6) :
-    let n := t * p ^ k
-    let H : ℤ := if t = 1 then 0 else if b₁ < p ^ k then (p ^ k : ℕ) else -((p ^ k : ℕ) : ℤ)
-    let c : ℕ → ℤ := fun j => ((b₁ ^ j % n : ℕ) : ℤ)
-    ∃ u : ℤ, c 2 = b₁ - 1 + H ∧ c 3 = n - 1 ∧ c 4 = n - b₁ ∧ c 5 = n - b₁ + 1 - H ∧
-      (b₁ : ℤ) ^ 2 = u * n + b₁ - 1 + H ∧ c 2 ^ 2 = u * n - b₁ + (H + 2 * b₁ - 1) * H ∧
-      b₁ * c 2 = u * n - 1 + (b₁ + 1) * H
-
-/-- **Digit differences between the rows $b_1$ and $b_1^5$ of the order-$6$ table.** Let
-$p \equiv 1 \pmod 6$ be prime, $k \ge 1$, $t \in \{1, 2\}$ and $n = t p^k$, and let $b_1 < n$
-have multiplicative order $6$ modulo $n$. Put $H = 0$ if $t = 1$, $H = p^k$ if $t = 2$ and
-$b_1 < p^k$, and $H = -p^k$ if $t = 2$ and $b_1 \ge p^k$. Let $b_5 = b_1^5 \bmod n$ and, for
-$i \ge 0$, $D_i = r_i(b_5) - r_i(b_1)$, where $r_i(c) = \lfloor c^{i+1}/n \rfloor \bmod c$. Then
-$D_0 = D_5 = 0$, $D_2 = n - b_1 - (b_1^2 \bmod n) = 1 - 2 b_1 + n - H$,
-$n D_1 = (n - H) D_2$, $D_3 = D_2$ and $n D_4 = H D_2$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 36 (`integers-2025-A26-lem-36`). -/
-public theorem_wanted repetend_digit_diffs_of_orderOf_eq_six (p k t b₁ : ℕ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hk : 0 < k) (ht : t = 1 ∨ t = 2) (hb₁ : b₁ < t * p ^ k)
-    (hb : orderOf (b₁ : ZMod (t * p ^ k)) = 6) :
-    let n := t * p ^ k
-    let H : ℤ := if t = 1 then 0 else if b₁ < p ^ k then (p ^ k : ℕ) else -((p ^ k : ℕ) : ℤ)
-    let b₅ := b₁ ^ 5 % n
-    let D : ℕ → ℤ := fun i => ((b₅ ^ (i + 1) / n % b₅ : ℕ) : ℤ) - (b₁ ^ (i + 1) / n % b₁ : ℕ)
-    D 0 = 0 ∧ D 5 = 0 ∧ D 2 = n - b₁ - (b₁ ^ 2 % n : ℕ) ∧ D 2 = 1 - 2 * b₁ + n - H ∧
-      n * D 1 = (n - H) * D 2 ∧ D 3 = D 2 ∧ n * D 4 = H * D 2
-
-/-- **Columns $0$ and $5$ of the order-$6$ repetend table of $t p^k$ differ.** Let $p$ be a prime
-with $p \equiv 1 \pmod 6$, let $k \ge 1$ and $t \in \{1, 2\}$, and put $n = t p^k$. Let the rows be
-the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $6$ modulo $n$, and
-let column $j$ be the multiset of the digits $\lfloor b^{j+1}/n \rfloor \bmod b$ over these rows.
-Then columns $0$ and $5$ are different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 37 (`integers-2025-A26-lem-37`). -/
-public theorem_wanted repetend_column_zero_ne_five (p k t : ℕ) (hp : p.Prime) (hp6 : p % 6 = 1)
-    (hk : 0 < k) (ht : t = 1 ∨ t = 2) :
-    let n := t * p ^ k
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6
-    (B.val.map fun b => b ^ (0 + 1) / n % b) ≠ B.val.map fun b => b ^ (5 + 1) / n % b
-
-/-- **Columns $1$, $2$, $3$ of the order-$6$ repetend table differ from columns $0$ and $5$.** Let
-$p \equiv 1 \pmod 6$ be prime, $k \ge 1$, $t \in \{1, 2\}$ and $n = t p^k$, and let $B$ be the set
-of integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $6$ modulo $n$. For
-$c \ge 0$ let column $c$ be the multiset of the digits $\lfloor b^{c+1}/n \rfloor \bmod b$ over
-$b \in B$. Then for every $i \in \{1, 2, 3\}$ and $j \in \{0, 5\}$, columns $i$ and $j$ are
-different multisets.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 38 (`integers-2025-A26-lem-38`). -/
-public theorem_wanted repetend_columns_one_to_three_ne_zero_five (p k t : ℕ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hk : 0 < k) (ht : t = 1 ∨ t = 2) :
-    let n := t * p ^ k
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6
-    ∀ i ∈ ({1, 2, 3} : Finset ℕ), ∀ j ∈ ({0, 5} : Finset ℕ),
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
 
 /-- **Column $4$ of the order-$6$ repetend table of $t p^k$ differs from columns $0$ and $5$.**
 Let $p$ be a prime with $p \equiv 1 \pmod 6$, let $k \ge 1$ and $t \in \{1, 2\}$, and put

@@ -9,13 +9,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Totient
+import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
-Verified Edgar-Spivey JIS source:
-https://cs.uwaterloo.ca/journals/JIS/VOL19/Edgar/edgar3.tex
+# Generalized factorials and binomial coefficients
 
-Generalized f-factorial and f-binomial coefficient, plus the
-totienomial specialization to Euler's phi function.
+This module defines generalized factorials and binomial coefficients of natural-valued sequences,
+including the totienomial specialization to Euler's phi function. For the sequence of powers of a
+nonzero natural base, the coefficient is a power whose exponent is a difference of prefix sums.
+
+## References
+
+* Tom Edgar and Michael Z. Spivey, *Multiplicative Functions, Generalized Binomial Coefficients,
+  and Generalized Catalan Numbers*, Journal of Integer Sequences 19 (2016).
+  https://cs.uwaterloo.ca/journals/JIS/VOL19/Edgar/edgar3.tex
+* Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite
+  Binomid Index*, INTEGERS 24 (2024), Article A53, p. 10, before Corollary 2.
 -/
 
 namespace MetaMathlibExt
@@ -29,6 +38,13 @@ the values $f(i)$ for $1 \le i \le n$; for $n = 0$ it is the empty product $1$.
 Source: https://cs.uwaterloo.ca/journals/JIS/VOL19/Edgar/edgar3.tex -/
 def generalizedFactorial (f : ℕ → ℕ) (n : ℕ) : ℕ :=
   Finset.prod (Finset.Icc 1 n) f
+
+/-- **Zero-based product for generalized factorials.** For any sequence `f` and length `n`, the
+product of its entries at indices `1` through `n` is the product of `f (i + 1)` over `i < n`. -/
+theorem generalizedFactorial_eq_prod_range (f : ℕ → ℕ) (n : ℕ) :
+    generalizedFactorial f n = ∏ i ∈ Finset.range n, f (i + 1) := by
+  rw [generalizedFactorial, ← Finset.Ico_add_one_right_eq_Icc, Finset.prod_Ico_eq_prod_range]
+  simp only [Nat.add_sub_cancel, add_comm 1]
 
 /-- **Positive sequence.** A sequence $f \colon \mathbb{N} \to \mathbb{N}$ is positive when
 $f(i) > 0$ for every $i > 0$; the value $f(0)$ is unrestricted.
@@ -75,6 +91,23 @@ theorem generalizedBinomialCoefficient_mul_denominator {f : ℕ → ℕ}
   exact mul_ne_zero
     (Nat.cast_ne_zero.mpr (Nat.ne_of_gt (generalizedFactorial_pos hf n)))
     (Nat.cast_ne_zero.mpr (Nat.ne_of_gt (generalizedFactorial_pos hf m)))
+
+private theorem factorial_pow (η : ℕ → ℕ) (p n : ℕ) :
+    generalizedFactorial (fun i => p ^ η (i - 1)) n = p ^ (∑ i ∈ Finset.range n, η i) := by
+  rw [generalizedFactorial_eq_prod_range]
+  simp only [Nat.add_sub_cancel, Finset.prod_pow_eq_pow_sum]
+
+/-- **Binomial coefficients for sequences of powers.** Let `p` be a nonzero natural number
+and let `η` be any natural-valued sequence with prefix sums `s`. If `f i = p ^ η (i - 1)`,
+then the generalized binomial coefficient at `(n, m)` is `p` to the integer exponent
+`s (n + m) - s n - s m`. The exponent may be negative; `p` need not be prime. -/
+theorem generalizedBinomialCoefficient_prime_pow {p : ℕ} (hp : p ≠ 0) (η : ℕ → ℕ) (n m : ℕ) :
+    generalizedBinomialCoefficient (fun i => p ^ η (i - 1)) n m =
+      (p : ℚ) ^ (((∑ i ∈ Finset.range (n + m), η i : ℕ) : ℤ) -
+        (∑ i ∈ Finset.range n, η i : ℕ) - (∑ i ∈ Finset.range m, η i : ℕ)) := by
+  have hpq : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp
+  rw [generalizedBinomialCoefficient]
+  simp only [factorial_pow, Nat.cast_pow, zpow_sub₀ hpq, zpow_natCast, div_mul_eq_div_div]
 
 /-- **Totienomial coefficient.** Let $\varphi$ be Euler's totient function and write
 $k!_\varphi = \varphi(1) \varphi(2) \cdots \varphi(k)$. For natural numbers $n$ and $m$, the

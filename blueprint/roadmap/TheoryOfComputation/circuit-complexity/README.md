@@ -27,3 +27,7 @@ Boolean circuits as a model of computation, including arithmetic circuits built 
 - [Learning under the uniform distribution](learning-under-the-uniform-distribution/README.md)
 - [Monotone circuits for bipartite perfect matching](monotone-perfect-matching-lower-bound/README.md)
 - [Meta-Complexity and Circuit Minimization](meta-complexity-and-circuit-minimization/README.md)
+
+- [Circuit lower bounds by failure frequency](circuit-lower-bounds-by-failure-frequency/README.md)
+
+- [Non-trivial circuit analysis](non-trivial-circuit-analysis/README.md)

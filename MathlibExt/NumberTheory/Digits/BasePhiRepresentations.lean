@@ -23,7 +23,9 @@ Bounds on the value of a Bergman expansion in terms of its occupied positions gi
 To count natural expansions, we first show that their possible positions form a finite interval
 determined by the Bergman expansion. The count of equal-valued words on that interval uses three
 carry values. For Fibonacci numbers the Bergman words grow by a block of four digits, which
-advances the counts by two steps of the Fibonacci recurrence.
+advances the counts by two steps of the Fibonacci recurrence. For general Bergman words
+representing a natural number, adding a digit one after a gap gives the recurrence for
+natural expansion counts in terms of the parity of that gap.
 
 For every natural number `N ≥ 1` and every nonempty binary digit word `u` (a natural-number
 letter other than `1` denotes `0`) for which `u1` has no adjacent ones, the end block `u1 · 0`
@@ -33,7 +35,8 @@ by one and leaves the other digits fixed.
 ## References
 
 * Michel Dekking and Ad van Loon, *Counting Base Phi Representations*, Fibonacci Quarterly 62
-  (2024), no. 2, pp. 112–124, Sections 1–2 and 4, for the expansion counts and flips.
+  (2024), no. 2, pp. 112–124, Sections 1–2 and 4, for the expansion counts and flips;
+  specifically Theorem 4.1 (p. 120), with the gap recursion of Theorem 2.3 (p. 117).
 * F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24 (2024), A24, pp. 1–28,
   Sections 1, 6 and 7 for expansions and digit blocks, and Lemma 7 (p. 18) for the end-block
   equivalence: https://math.colgate.edu/~integers/y24/y24.pdf. The proof here toggles the units
@@ -468,7 +471,31 @@ public lemma bergman_eq_of_value_eq {S T : Finset ℤ}
 
 end BasePhiRepresentations
 
+/-- **Identify a base phi expansion from a candidate.** If a finite Bergman support `T`
+has value `N`, then a finite support `S` is a base phi expansion of `N` exactly when `S = T`. -/
+public theorem IsBasePhiExpansion.iff_eq_of_bergman_value {N : ℕ} {S T : Finset ℤ}
+    (hT : IsBergmanExpansion T) (hval : basePhiValue T = (N : ℝ)) :
+    IsBasePhiExpansion N S ↔ S = T := by
+  constructor
+  · rintro ⟨hS, hSval⟩
+    exact BasePhiRepresentations.bergman_eq_of_value_eq hS hT (hSval.trans hval.symm)
+  · rintro rfl
+    exact ⟨hT, hval⟩
+
 open BasePhiRepresentations
+
+/-- **Natural expansions from a fixed Bergman support.** If `T` is a Bergman expansion of `N`,
+then `S` is a natural expansion of `N` exactly when it is a Knott expansion of `N` and has the
+same minimum as `T` (with equal minima also for two empty supports). -/
+public theorem mem_naturalExpansions_iff_of_bergman {N : ℕ} {S T : Finset ℤ}
+    (hT : IsBergmanExpansion T) (hval : basePhiValue T = N) :
+    S ∈ naturalExpansions N ↔ S ∈ knottExpansions N ∧ S.min = T.min := by
+  constructor
+  · rintro ⟨hS, U, hU, hUval, hmin⟩
+    have heq := bergman_eq_of_value_eq hU hT (hUval.trans hval.symm)
+    exact ⟨hS, heq ▸ hmin.symm⟩
+  · rintro ⟨hS, hmin⟩
+    exact ⟨hS, T, hT, hval, hmin.symm⟩
 
 namespace naturalExpansionCount_fib
 
@@ -726,11 +753,10 @@ private theorem naturalExpansionCount_eq_count (R : ℤ) (w : List Bool) (N : �
   ext S
   change S ∈ naturalExpansions N ↔ S ∈ slice R w.length N
   have hmin := min_eq_of_mem_of_le hR (fun i hi => (positions_bounds R w i hi).1)
+  rw [mem_naturalExpansions_iff_of_bergman hB hv]
   constructor
-  · rintro ⟨⟨hval, _⟩, T, hT, hTV, hTS⟩
-    have hTm := bergman_eq_of_value_eq hT hB (hTV.trans hv.symm)
-    have hSmin : S.min = (R : WithTop ℤ) := hTS.symm.trans (hTm.symm ▸ hmin)
-    refine mem_slice.mpr ⟨fun i hi => ⟨Finset.min_le_of_eq hi hSmin, ?_⟩, hval⟩
+  · rintro ⟨⟨hval, _⟩, hSmin⟩
+    refine mem_slice.mpr ⟨fun i hi => ⟨Finset.min_le_of_eq hi (hSmin.trans hmin), ?_⟩, hval⟩
     have hSP := value_pow_le_of_mem hi
     have hlt := bergman_value_lt hB (fun i hi => (positions_bounds R w i hi).2)
     rw [hval, ← hv] at hSP
@@ -740,8 +766,8 @@ private theorem naturalExpansionCount_eq_count (R : ℤ) (w : List Bool) (N : �
     have habove : ∀ i ∈ S, R ≤ i := fun i hi => (hb i hi).1
     have hval' := hval.trans hv.symm
     have hSR := min_mem_of_bergman hB hR hval' habove
-    exact ⟨⟨hval, knott_of_bergman hB hR hval' habove⟩, positions R w, hB, hv,
-      hmin.trans (min_eq_of_mem_of_le hSR habove).symm⟩
+    exact ⟨⟨hval, knott_of_bergman hB hR hval' habove⟩,
+      (min_eq_of_mem_of_le hSR habove).trans hmin.symm⟩
 
 private def block (w : List Bool) : List Bool := true :: false :: false :: false :: w
 
@@ -887,7 +913,188 @@ private theorem value_fibWord (R : ℤ) (odd : Bool) (n : ℕ) :
       rw [← zpow_add₀ Real.goldenRatio_ne_zero, show e + 2 + -2 = e by omega]
     rw [← mul_assoc, hc]
 
+-- Leading zeros do not change the set of occupied positions.
+private theorem positions_replicate_false (R : ℤ) (w : List Bool) (m : ℕ) :
+    positions R (List.replicate m false ++ w) = positions R w := by
+  induction m with
+  | zero => rfl
+  | succ m ih => simpa only [List.replicate_succ, List.cons_append, positions, Bool.false_eq_true,
+      ↓reduceIte] using ih
+
+-- Two leading zeros leave the zero carry unchanged and add it to each nonzero carry.
+private theorem count_even_zeros (R : ℤ) (w : List Bool)
+    (hB : IsBergmanExpansion (positions R w)) (m : ℕ) :
+    count R (List.replicate (2 * m) false ++ w) 0 = count R w 0 ∧
+      count R (List.replicate (2 * m) false ++ w) 1 = count R w 1 + m * count R w 0 ∧
+      count R (List.replicate (2 * m) false ++ w) (φ - 1) =
+        count R w (φ - 1) + m * count R w 0 := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    let v := List.replicate (2 * m) false ++ w
+    have hv : IsBergmanExpansion (positions R v) := by
+      simpa only [v, positions_replicate_false] using hB
+    obtain ⟨z₀, z₁, z₂⟩ := count_zero R v hv
+    obtain ⟨zz₀, zz₁, zz₂⟩ := count_zero R (false :: v) (by simpa only [positions,
+      Bool.false_eq_true, ↓reduceIte] using hv)
+    rw [show 2 * (m + 1) = (2 * m + 1) + 1 by omega, List.replicate_succ,
+      List.replicate_succ, List.cons_append, List.cons_append]
+    change count R (false :: false :: v) 0 = _ ∧
+      count R (false :: false :: v) 1 = _ ∧ count R (false :: false :: v) (φ - 1) = _
+    rw [zz₀, z₀, zz₁, z₂, zz₂, z₁, z₀, ih.1, ih.2.1, ih.2.2, Nat.succ_mul]
+    omega
+
+-- After a new one, its zero carry is the previous zero carry plus its new third carry.
+-- The contribution of the third carry of the old word depends on the parity of the gap.
+private theorem count_prepend_gap (R : ℤ) (w : List Bool) (m : ℕ)
+    (hB : IsBergmanExpansion (positions R w)) (h₁ : count R w 1 = 0) :
+    let v := List.replicate m false ++ w
+    count R (true :: v) 0 = count R w 0 + count R (true :: v) (φ - 1) ∧
+      (Even m → count R (true :: v) 0 = (m / 2 + 1) * count R w 0) ∧
+      (Odd m → count R (true :: v) 0 = (m / 2 + 1) * count R w 0 + count R w (φ - 1)) := by
+  dsimp only
+  let u := List.replicate (2 * (m / 2)) false ++ w
+  have hu : IsBergmanExpansion (positions R u) := by
+    simpa only [u, positions_replicate_false] using hB
+  obtain ⟨e₀, e₁, e₂⟩ := count_even_zeros R w hB (m / 2)
+  change count R u 0 = _ at e₀
+  change count R u 1 = _ at e₁
+  change count R u (φ - 1) = _ at e₂
+  have hz : count R (List.replicate m false ++ w) 0 = count R w 0 := by
+    rcases Nat.even_or_odd m with he | ho
+    · rw [show m = 2 * (m / 2) by obtain ⟨a, ha⟩ := he; omega]
+      exact e₀
+    · rw [show m = 2 * (m / 2) + 1 by obtain ⟨a, ha⟩ := ho; omega,
+        List.replicate_succ, List.cons_append]
+      exact (count_zero R u hu).1.trans e₀
+  obtain ⟨o₀, _, o₂⟩ := count_one R (List.replicate m false ++ w)
+  refine ⟨by rw [o₀, o₂, hz], ?_, ?_⟩
+  · intro he
+    have hm : m = 2 * (m / 2) := by obtain ⟨a, ha⟩ := he; omega
+    rw [o₀, hz]
+    nth_rw 1 [hm]
+    change count R w 0 + count R u 1 = _
+    rw [e₁, h₁, zero_add, Nat.succ_mul, add_comm]
+  · intro ho
+    have hm : m = 2 * (m / 2) + 1 := by obtain ⟨a, ha⟩ := ho; omega
+    rw [o₀, hz]
+    nth_rw 1 [hm]
+    rw [List.replicate_succ, List.cons_append]
+    change count R w 0 + count R (false :: u) 1 = _
+    rw [(count_zero R u hu).2.1, e₂, Nat.succ_mul]
+    ac_rfl
+
 end naturalExpansionCount_fib
+
+/-- **Recursion for the number of natural expansions.** Let $N$ and $n$ be natural numbers and
+let $p_0, \dots, p_n$ be integers with $p_k + 2 \le p_{k+1}$ for $k < n$ such that the base phi
+expansion with digits $1$ at positions $p_0, \dots, p_n$ represents $N$. Put
+$s_k = p_k - p_{k-1} - 1$ for $1 \le k \le n$. Let $r_0, r_1, \dots$ be integers with
+$r_0 = 1$ such that, if $n \ge 1$, $2 r_1 = s_1 + 2$ when $s_1$ is even and $2 r_1 = s_1 + 1$
+when $s_1$ is odd, and for $2 \le k \le n$, $2 r_k = (s_k + 2) r_{k-1}$ when $s_k$ is even and
+$2 r_k = (s_k + 3) r_{k-1} - 2 r_{k-2}$ when $s_k$ is odd. Then the number
+$\mathrm{Tot}_\nu(N)$ of natural base phi expansions of $N$ equals $r_n$.
+
+Compared with the recursion for the number of Knott expansions, only the value of $r_1$ for odd
+$s_1$ differs, and $N \ge 2$ is not assumed.
+
+Source: Michel Dekking and Ad van Loon, *Counting Base Phi Representations*,
+Fibonacci Quarterly 62 (2024), Article 62-2/dekking11102023, Theorem 4.1
+(`fq-2024-dekking11102023-thm-4.1`). -/
+public theorem naturalExpansionCount_eq_of_recursion (N : ℕ) (n : ℕ)
+    (p : ℕ → ℤ) (hgap : ∀ k < n, p k + 2 ≤ p (k + 1))
+    (hval : basePhiValue ((Finset.range (n + 1)).image p) = N)
+    (s : ℕ → ℤ) (hs : ∀ k, 1 ≤ k → k ≤ n → s k = p k - p (k - 1) - 1)
+    (r : ℕ → ℤ) (hr0 : r 0 = 1)
+    (hr1 : 1 ≤ n → (Even (s 1) → 2 * r 1 = s 1 + 2) ∧ (Odd (s 1) → 2 * r 1 = s 1 + 1))
+    (hr : ∀ k, 2 ≤ k → k ≤ n →
+      (Even (s k) → 2 * r k = (s k + 2) * r (k - 1)) ∧
+      (Odd (s k) → 2 * r k = (s k + 3) * r (k - 1) - 2 * r (k - 2))) :
+    (naturalExpansionCount N : ℤ) = r n := by
+  open naturalExpansionCount_fib in
+  have recurrence (k : ℕ) (hk : k < n) :
+      (Even (s (k + 1)) → 2 * r (k + 1) = (s (k + 1) + 2) * r k) ∧
+      (Odd (s (k + 1)) → 2 * r (k + 1) = (s (k + 1) + 3) * r k - 2 * r (k - 1)) := by
+    cases k with
+    | zero =>
+      obtain ⟨he, ho⟩ := hr1 (by omega)
+      simp only [Nat.zero_add, Nat.zero_sub, hr0, mul_one]
+      exact ⟨he, fun h => by linarith only [ho h]⟩
+    | succ k =>
+      simpa only [Nat.add_sub_cancel, show k + 1 + 1 - 2 = k + 1 - 1 by omega] using
+        hr (k + 1 + 1) (by omega) (by omega)
+  let R := p 0
+  have hprefix (k : ℕ) (hk : k ≤ n) : ∃ w : List Bool,
+      R + w.length = p k + 1 ∧ positions R w = (Finset.range (k + 1)).image p ∧
+      IsBergmanExpansion (positions R w) ∧ R ∈ positions R w ∧ count R w 1 = 0 ∧
+      (count R w 0 : ℤ) = r k ∧ (count R w (φ - 1) : ℤ) + r (k - 1) = r k := by
+    induction k with
+    | zero =>
+      obtain ⟨o₀, o₁, o₂⟩ := count_one R []
+      have h0 : count R [] 0 = 1 := by simp [count_nil]
+      have h1 : count R [] 1 = 0 := by simp [count_nil]
+      exact ⟨[true], by simp [R], by simp [positions, R], by simp [positions, IsBergmanExpansion],
+        by simp [positions], o₁, by simp [o₀, h0, h1, hr0], by simp [o₂, h1]⟩
+    | succ k ih =>
+      obtain ⟨w, hwlen, hwpos, hB, hR, h₁, hA, hC⟩ := ih (by omega)
+      have hk' : k < n := by omega
+      have hgap' := hgap k hk'
+      have hs' : s (k + 1) = p (k + 1) - p k - 1 := by
+        simpa using hs (k + 1) (by omega) hk
+      let m := (s (k + 1)).toNat
+      have hm : (m : ℤ) = s (k + 1) := Int.toNat_of_nonneg (by omega)
+      let u := List.replicate m false ++ w
+      have hu : positions R u = positions R w := positions_replicate_false R w m
+      have htop : R + u.length = p (k + 1) := by
+        simp only [u, List.length_append, List.length_replicate, Nat.cast_add]
+        omega
+      have hvpos : positions R (true :: u) = insert (p (k + 1)) (positions R w) := by
+        simp only [positions, ↓reduceIte, htop, hu]
+      obtain ⟨hcarry, hEven, hOdd⟩ := count_prepend_gap R w m hB h₁
+      have hcast : (count R (true :: u) 0 : ℤ) = r (k + 1) := by
+        obtain ⟨re, ro⟩ := recurrence k hk'
+        rcases Nat.even_or_odd m with he | ho
+        · obtain ⟨a, ha⟩ := he
+          have hdiv : m / 2 = a := by omega
+          have hsa : s (k + 1) = 2 * (a : ℤ) := by omega
+          have hc := congrArg (fun i : ℕ => (i : ℤ)) (hEven ⟨a, ha⟩)
+          rw [hdiv] at hc
+          push_cast at hc
+          rw [hA] at hc
+          change (count R (true :: u) 0 : ℤ) = _ at hc
+          have hrec := re ⟨(a : ℤ), by omega⟩
+          rw [hsa] at hrec
+          nlinarith only [hc, hrec]
+        · obtain ⟨a, ha⟩ := ho
+          have hdiv : m / 2 = a := by omega
+          have hsa : s (k + 1) = 2 * (a : ℤ) + 1 := by omega
+          have hc := congrArg (fun i : ℕ => (i : ℤ)) (hOdd ⟨a, ha⟩)
+          rw [hdiv] at hc
+          push_cast at hc
+          rw [hA] at hc
+          change (count R (true :: u) 0 : ℤ) = _ at hc
+          have hrec := ro ⟨(a : ℤ), by omega⟩
+          rw [hsa] at hrec
+          nlinarith only [hc, hrec, hC]
+      refine ⟨true :: u, ?_, ?_, ?_, ?_, (count_one R u).2.1, hcast, ?_⟩
+      · simp only [List.length_cons, Nat.cast_add, Nat.cast_one, ← add_assoc, htop]
+      · rw [hvpos, hwpos, Finset.range_add_one (n := k + 1), Finset.image_insert]
+      · rw [hvpos]
+        refine bergman_insert_above hB fun i hi => ?_
+        have hi' := (positions_bounds R w i hi).2
+        omega
+      · rw [hvpos]
+        exact Finset.mem_insert_of_mem hR
+      · change count R (true :: u) 0 = _ + count R (true :: u) (φ - 1) at hcarry
+        have hc := congrArg (fun i : ℕ => (i : ℤ)) hcarry
+        push_cast at hc
+        rw [hA, hcast] at hc
+        rw [Nat.add_sub_cancel]
+        omega
+  obtain ⟨w, _, hw, hB, hR, _, hcount, _⟩ := hprefix n le_rfl
+  have hv : basePhiValue (positions R w) = N := hw ▸ hval
+  rw [naturalExpansionCount_eq_count R w N hB hR hv]
+  exact hcount
 
 /-- **Golden mean flips connect all expansions to the Bergman expansion.** Let $N$ be a natural
 number, let $S$ be a Bergman expansion of $N$ and let $T$ be any finite base phi expansion of
