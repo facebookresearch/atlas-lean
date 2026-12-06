@@ -72,23 +72,11 @@ theorem jcr_regionGraph_adj_eq_lattice_of_bot {P : PlanarZ2Subgraph} (hG : P.G =
 
 theorem jcr_regionComponents_card_one_of_bot {P : PlanarZ2Subgraph} (hG : P.G = ⊥) :
     Nat.card (regionGraph (imageGraph P)).ConnectedComponent = 1 := by
-  classical
-  set RG := regionGraph (imageGraph P) with hRG
-  have hreach : ∀ x y : Site 2, RG.Reachable x y := by
-    intro x y
-    obtain ⟨w⟩ := hypercubicLattice_two_reachable x y
-    refine ⟨w.transfer RG ?_⟩
-    intro e he
-    obtain ⟨a, b⟩ := e
-    exact (jcr_regionGraph_adj_eq_lattice_of_bot hG a b).mpr (w.adj_of_mem_edges he)
-  have hsub : Subsingleton RG.ConnectedComponent := by
-    refine ⟨?_⟩
-    refine ConnectedComponent.ind₂ ?_
-    intro a b
-    exact ConnectedComponent.sound (hreach a b)
-  have : Nonempty RG.ConnectedComponent := ⟨RG.connectedComponentMk ![0, 0]⟩
-  rw [Nat.card_eq_one_iff_unique]
-  exact ⟨hsub, inferInstance⟩
+  have hRG : regionGraph (imageGraph P) = hypercubicLattice 2 := by
+    ext f g
+    exact jcr_regionGraph_adj_eq_lattice_of_bot hG f g
+  rw [hRG]
+  exact card_connectedComponent_eq_one_iff.mpr ⟨hypercubicLattice_two_reachable⟩
 
 end Lattice
 

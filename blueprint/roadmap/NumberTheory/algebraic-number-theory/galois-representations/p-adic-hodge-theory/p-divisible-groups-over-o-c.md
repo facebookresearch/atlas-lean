@@ -52,7 +52,7 @@ A good expansion has pages for:
 
 ## Proof depends on
 
-- [Structure of the rings of periods](structure-of-the-period-rings.md), for the Dieudonné–Manin classification of isocrystals by their slopes (its item 5), for the slopes of the isocrystals over $\bar{\mathbb{F}}_p$ in items 2 and 3
+- [Dieudonné–Manin classification of φ-modules over K_0](period-rings/dieudonne-manin-classification.md), for the Dieudonné–Manin classification of isocrystals by their slopes, for the slopes of the isocrystals over $\bar{\mathbb{F}}_p$ in items 2 and 3
 - [Grothendieck–Messing deformation theorem](../../../../AlgebraicGeometry/abelian-varieties/deformations-and-p-divisible-groups/grothendieck-messing-theorem.md), for the value of the Dieudonné crystal on nilpotent divided power extensions (its item 1)
 
 ## Expansion

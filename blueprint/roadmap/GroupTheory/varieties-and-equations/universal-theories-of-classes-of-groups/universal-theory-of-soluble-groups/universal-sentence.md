@@ -5,5 +5,3 @@ A universal sentence of the language of groups in conjunctive normal form is cod
 $$\forall x_0 \cdots \forall x_{N-1} \ \bigwedge_{j=1}^{m} \ \bigvee_{(b, w) \in c_j} \bigl(w = 1 \text{ if } b = \mathrm{true};\ w \ne 1 \text{ if } b = \mathrm{false}\bigr),$$
 
 with no quantifiers when $N = 0$.
-
-Every universal sentence of the language of groups is effectively equivalent to such a code.

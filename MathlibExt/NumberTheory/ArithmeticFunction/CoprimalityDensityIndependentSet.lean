@@ -18,6 +18,12 @@ import Mathlib.Data.Fintype.Powerset
 
 The independent-set and edge-subset formulas agree prime by prime by weighted
 inclusion–exclusion.
+
+## References
+
+* László Tóth, *On the Asymptotic Density of k-tuples of Positive Integers with Pairwise
+  Non-Coprime Components*, Journal of Integer Sequences 27 (2024), Article 24.8.5, pp. 1–23,
+  Theorem 1 and Theorem 7. <https://cs.uwaterloo.ca/journals/JIS/VOL27/Toth/toth27.pdf>
 -/
 
 open Finset
@@ -26,36 +32,47 @@ namespace MetaMathlibExt
 
 namespace CoprimalityDensityIndependentSet
 
--- The total weight of configurations containing U is the weight of requiring U.
-private lemma sum_weight_supersets {k : ℕ} (U : Finset (Fin k)) (x : ℝ) :
-    ∑ S ∈ univ.filter (U ⊆ ·), x ^ S.card * (1 - x) ^ (k - S.card) = x ^ U.card := by
+-- Sum the subset weights with `A` included and `B` excluded, where `A` and `B` are disjoint.
+public lemma sum_weight_with_prescribed_vertices {ι R : Type*} [Fintype ι] [DecidableEq ι]
+    [CommRing R] (A B : Finset ι) (hAB : Disjoint A B) (z : ι → R) :
+    (∑ S ∈ univ.filter (fun S : Finset ι => A ⊆ S ∧ Disjoint S B),
+        (∏ i ∈ S, z i) * ∏ i ∈ univ \ S, (1 - z i)) =
+      (∏ i ∈ A, z i) * ∏ i ∈ B, (1 - z i) := by
   classical
-  let b (i : Fin k) := if i ∉ U then 1 - x else 0
-  have hprod : (∏ i : Fin k, (x + b i)) = x ^ U.card := by
-    calc
-      _ = ∏ i : Fin k, if i ∈ U then x else 1 := by
-        apply prod_congr rfl
-        intro i _
-        by_cases hi : i ∈ U <;> simp [b, hi]
-      _ = _ := by
-        rw [Fintype.prod_ite_mem, prod_const]
-  rw [← hprod, prod_add, powerset_univ, sum_filter]
+  let a (i : ι) := if i ∉ B then z i else 0
+  let b (i : ι) := if i ∉ A then 1 - z i else 0
+  have hprod : (∏ i, (a i + b i)) = (∏ i ∈ A, z i) * ∏ i ∈ B, (1 - z i) := by
+    rw [← Fintype.prod_ite_mem A z, ← Fintype.prod_ite_mem B (fun i => 1 - z i),
+      ← Finset.prod_mul_distrib]
+    apply prod_congr rfl
+    intro i _
+    by_cases ha : i ∈ A
+    · have hb : i ∉ B := fun hb => Finset.disjoint_left.mp hAB ha hb
+      simp [a, b, ha, hb]
+    · by_cases hb : i ∈ B <;> simp [a, b, ha, hb]
+  rw [← hprod, Finset.prod_add, powerset_univ, sum_filter]
   apply sum_congr rfl
   intro S _
-  have h : (∀ i ∈ univ \ S, i ∉ U) ↔ U ⊆ S := by
+  have hsub : (∀ i ∈ univ \ S, i ∉ A) ↔ A ⊆ S := by
     simp only [mem_sdiff, mem_univ, true_and, subset_iff]
     exact forall_congr' fun _ => not_imp_not
-  simp only [b, prod_ite_zero, h, mul_ite, mul_zero, prod_const,
-    card_sdiff_of_subset (subset_univ S), card_univ, Fintype.card_fin]
+  have hdisj : (∀ i ∈ S, i ∉ B) ↔ Disjoint S B := by
+    simp only [Finset.disjoint_left]
+  simp only [a, b, Finset.prod_ite_zero, hsub, hdisj]
+  by_cases hA : A ⊆ S <;> by_cases hB : Disjoint S B <;> simp [hA, hB]
 
-private lemma sum_edges_eq_sum_independent {k : ℕ} (E : Finset (Fin k × Fin k)) (x : ℝ) :
-    (∑ F ∈ E.powerset,
-      (-1 : ℝ) ^ F.card * x ^ (univ.filter fun i => ∃ e ∈ F, e.1 = i ∨ e.2 = i).card) =
+/-- **Weighted edge inclusion–exclusion.** The sum over edge subsets with sign `(-1)^|F|`
+and weight the product of `z i` over endpoints of `F` equals the independent-set sum,
+weighted by `z i` inside each set and `1 - z i` outside. -/
+public lemma sum_edges_eq_sum_independent_weighted {k : ℕ} {R : Type*} [CommRing R]
+    (E : Finset (Fin k × Fin k)) (z : Fin k → R) :
+    (∑ F ∈ E.powerset, (-1 : R) ^ F.card *
+      ∏ i ∈ univ.filter (fun i => ∃ e ∈ F, e.1 = i ∨ e.2 = i), z i) =
       ∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
-        x ^ S.card * (1 - x) ^ (k - S.card) := by
+        (∏ i ∈ S, z i) * ∏ i ∈ univ \ S, (1 - z i) := by
   classical
   let bad (e : Fin k × Fin k) := univ.filter fun S : Finset (Fin k) => e.1 ∈ S ∧ e.2 ∈ S
-  let weight (S : Finset (Fin k)) := x ^ S.card * (1 - x) ^ (k - S.card)
+  let weight (S : Finset (Fin k)) := (∏ i ∈ S, z i) * ∏ i ∈ univ \ S, (1 - z i)
   have mem_inf (F : Finset (Fin k × Fin k)) (A : Fin k × Fin k → Finset (Finset (Fin k)))
       (S : Finset (Fin k)) : S ∈ F.inf A ↔ ∀ e ∈ F, S ∈ A e := by
     rw [← compl_compl (F.inf A), Finset.compl_inf]
@@ -81,7 +98,19 @@ private lemma sum_edges_eq_sum_independent {k : ℕ} (E : Finset (Fin k × Fin k
   apply sum_congr rfl
   intro F _
   rw [allBad]
-  simp only [weight, sum_weight_supersets, zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
+  simp only [zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
+  have h := sum_weight_with_prescribed_vertices
+    (univ.filter (fun i => ∃ e ∈ F, e.1 = i ∨ e.2 = i)) ∅ (by simp) z
+  simp only [Finset.disjoint_empty_right, and_true, prod_empty, mul_one] at h
+  rw [show (∑ S ∈ univ.filter _, weight S) = _ from h]
+
+private lemma sum_edges_eq_sum_independent {k : ℕ} (E : Finset (Fin k × Fin k)) (x : ℝ) :
+    (∑ F ∈ E.powerset,
+      (-1 : ℝ) ^ F.card * x ^ (univ.filter fun i => ∃ e ∈ F, e.1 = i ∨ e.2 = i).card) =
+      ∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
+        x ^ S.card * (1 - x) ^ (k - S.card) := by
+  simpa only [prod_const, card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin] using
+    sum_edges_eq_sum_independent_weighted E (fun _ => x)
 
 private lemma sum_independent_by_card {k : ℕ} (E : Finset (Fin k × Fin k)) (x : ℝ) :
     (∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
@@ -101,6 +130,19 @@ private lemma sum_independent_by_card {k : ℕ} (E : Finset (Fin k × Fin k)) (x
   simp only [independent, filter_filter, and_comm (b := _ = _), sum_const, nsmul_eq_mul, mul_assoc]
 
 end CoprimalityDensityIndependentSet
+
+-- Hu's formula before collecting independent subsets of the same size.
+public theorem coprimalityDensity_eq_independent_subset_product {k : ℕ}
+    (E : Finset (Fin k × Fin k)) :
+    coprimalityDensity E =
+      ∏' p : Nat.Primes,
+        ∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
+          (1 / ((p : ℕ) : ℝ)) ^ S.card * (1 - 1 / ((p : ℕ) : ℝ)) ^ (k - S.card) := by
+  rw [coprimalityDensity_eq_edge_subset_product]
+  apply tprod_congr
+  intro p
+  simpa only [one_div_pow, mul_one_div] using
+    CoprimalityDensityIndependentSet.sum_edges_eq_sum_independent E (1 / ((p : ℕ) : ℝ))
 
 -- The factor identity holds for every finite set of ordered pairs.
 set_option linter.unusedVariables false in
@@ -122,12 +164,10 @@ public theorem coprimalityDensity_eq_independent_set_product {k : ℕ}
         ((univ.filter fun S : Finset (Fin k) =>
             S.card = m ∧ ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)).card : ℝ) /
           ((p : ℕ) : ℝ) ^ m * (1 - 1 / ((p : ℕ) : ℝ)) ^ (k - m) := by
-  unfold coprimalityDensity
+  rw [coprimalityDensity_eq_independent_subset_product E]
   apply tprod_congr
   intro p
-  have h := (CoprimalityDensityIndependentSet.sum_edges_eq_sum_independent E
-    (1 / ((p : ℕ) : ℝ))).trans
-    (CoprimalityDensityIndependentSet.sum_independent_by_card E (1 / ((p : ℕ) : ℝ)))
-  simpa only [one_div_pow, mul_one_div] using h
+  simpa only [one_div_pow, mul_one_div] using
+    CoprimalityDensityIndependentSet.sum_independent_by_card E (1 / ((p : ℕ) : ℝ))
 
 end MetaMathlibExt

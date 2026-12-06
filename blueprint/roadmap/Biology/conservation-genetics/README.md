@@ -1,5 +1,7 @@
 # Conservation genetics
 
+- [Kinship and spatial abundance estimation](kinship-and-spatial-abundance/README.md)
+
 - [Optimal contributions under independent parental sampling](minimum-kinship-mating-or-contribution-allocatio.md)
 - [Heterozygosity, allelic richness and rare-allele retention are distinct summaries](diversity-summaries-are-not-interchangeable.md)
 - [A heterozygosity-retention threshold depends on loss tolerance and horizon](model-dependent-population-size-requirements.md)
@@ -8,3 +10,14 @@
 - [Heterosis from among-population allele-frequency variance](heterosis-between-populations-equals-s-1-2h-time.md)
 - [Extinction versus genetic loss](extinction-versus-genetic-loss.md)
 - [Allele loss and extinction in a neutral clonal Galton–Watson population](allele-loss-versus-extinction-in-a-neutral-two-t.md)
+
+## Mathematical results
+
+- [Haplotype-count estimator of the squared linkage disequilibrium](haplotype-count-estimator-of-squared-linkage-disequilibrium.md)
+- [Unbiasedness of the haplotype-count estimator of the squared linkage disequilibrium](unbiasedness-of-the-haplotype-count-estimator-of-squared-linkage-disequilibrium.md)
+- [Unbiased estimation of squared linkage disequilibrium from unphased genotypes](unbiased-squared-linkage-disequilibrium-from-unphased-genotypes.md)
+
+## Further mathematical reading
+
+- [Census size, effective size and what kin-pair and temporal estimators count](conservation-genetics-reading-guide.md)
+- [Estimating squared linkage disequilibrium](estimating-squared-linkage-disequilibrium/README.md)

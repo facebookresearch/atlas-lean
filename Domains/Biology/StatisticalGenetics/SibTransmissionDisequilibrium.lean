@@ -32,6 +32,43 @@ open MathlibExt.Probability.Causality (randExp)
 def affectedAlleleCount {t : ℕ} (x : Fin t → ℝ) (S : Finset (Fin t)) : ℝ :=
   ∑ j ∈ S, x j
 
+end WantedExt.Biology.StatisticalGenetics.SibTransmissionDisequilibriumWanted
+
+namespace Domains.Biology.StatisticalGenetics.SibTransmissionDisequilibrium
+
+open MathlibExt.Probability.Causality (randExp diffInMeans sampleMean)
+open WantedExt.Biology.StatisticalGenetics.SibTransmissionDisequilibriumWanted (affectedAlleleCount)
+
+/-- When all `t` sibs are affected, the only `t`-element subset is the whole sibship, so
+`randExp t f = f univ`. -/
+private lemma randExp_self {t : ℕ} (f : Finset (Fin t) → ℝ) : randExp t f = f Finset.univ := by
+  have h := Finset.powersetCard_self (Finset.univ : Finset (Fin t))
+  rw [Finset.card_univ, Fintype.card_fin] at h
+  simp [randExp, h]
+
+/-- For `a ≠ 0` and every `g : ℝ → ℝ`, `randExp a` takes the same value on `g` of the count
+`affectedAlleleCount x` and on `g` of the difference in means
+`diffInMeans (fun _ => 0) (fun j => a * x j)` (the two statistics agree on every `a`-element
+set, as the proof shows). -/
+private lemma randExp_comp_affectedAlleleCount {t a : ℕ} (ha : a ≠ 0) (x : Fin t → ℝ)
+    (g : ℝ → ℝ) :
+    randExp a (fun S => g (affectedAlleleCount x S)) =
+      randExp a (fun S => g (diffInMeans (fun _ => 0) (fun j => a * x j) S)) := by
+  have ha0 : (a : ℝ) ≠ 0 := by exact_mod_cast ha
+  unfold randExp
+  congr 1
+  refine Finset.sum_congr rfl fun S hS => ?_
+  simp only [diffInMeans, sampleMean, Finset.sum_const_zero, zero_div, sub_zero,
+    ← Finset.mul_sum, (Finset.mem_powersetCard.mp hS).2, affectedAlleleCount]
+  rw [mul_div_cancel_left₀ _ ha0]
+
+end Domains.Biology.StatisticalGenetics.SibTransmissionDisequilibrium
+
+namespace WantedExt.Biology.StatisticalGenetics.SibTransmissionDisequilibriumWanted
+
+open MathlibExt.Probability.Causality (randExp ate diffInMeans popMean popVar sampleMean)
+open Domains.Biology.StatisticalGenetics.SibTransmissionDisequilibrium
+
 /-- **Null mean of the S-TDT count** (Spielman and Ewens 1998). Let a sibship have `t ≥ 1`
 sibs, `a ≤ t` of them affected, and let `x_j ∈ ℝ` be the number of tested alleles of sib `j`.
 If the set of affected sibs is uniformly distributed over the `a`-element subsets of the
@@ -42,31 +79,18 @@ Source: Spielman and Ewens (1998). -/
 public theorem randExp_affectedAlleleCount {t a : ℕ} (ht : 0 < t) (hat : a ≤ t)
     (x : Fin t → ℝ) :
     randExp a (affectedAlleleCount x) = a * (∑ j, x j) / t := by
-  classical
   have ht' : (t : ℝ) ≠ 0 := by exact_mod_cast ht.ne'
-  have hC : (t.choose a : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hat).ne'
-  -- Each sib lies in `t.choose a * a / t` of the `a`-subsets.
-  have hcount (j : Fin t) :
-      ∑ S ∈ Finset.univ.powersetCard a, (if j ∈ S then (1 : ℝ) else 0) = t.choose a * a / t := by
-    rw [eq_div_iff ht']
-    simpa only [Fintype.card_fin] using
-      MathlibExt.Probability.Causality.sum_powersetCard_ite_mem (ι := Fin t) a j
-  have hsum : ∑ S ∈ Finset.univ.powersetCard a, affectedAlleleCount x S =
-      ∑ j, x j * ∑ S ∈ Finset.univ.powersetCard a, (if j ∈ S then (1 : ℝ) else 0) := by
-    calc ∑ S ∈ Finset.univ.powersetCard a, affectedAlleleCount x S
-        = ∑ S ∈ Finset.univ.powersetCard a, ∑ j, (if j ∈ S then x j else 0) :=
-          Finset.sum_congr rfl fun S _ => by
-            rw [affectedAlleleCount, Finset.sum_ite_mem, Finset.univ_inter]
-      _ = ∑ j, ∑ S ∈ Finset.univ.powersetCard a, (if j ∈ S then x j else 0) := Finset.sum_comm
-      _ = _ := Finset.sum_congr rfl fun j _ => by
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun S _ => by split_ifs <;> simp
-  rw [randExp, hsum, Fintype.card_fin]
-  simp_rw [hcount]
-  rw [← Finset.sum_mul, div_eq_iff hC]
-  field_simp
-
-open MathlibExt.Probability.Causality (ate diffInMeans popMean popVar sampleMean)
+  by_cases ha : a = 0
+  · subst a
+    simp [randExp, affectedAlleleCount]
+  rcases hat.eq_or_lt with rfl | hlt
+  · rw [randExp_self, affectedAlleleCount, mul_div_cancel_left₀ _ ht']
+  calc randExp a (affectedAlleleCount x)
+      = randExp a (diffInMeans (fun _ => 0) (fun j => a * x j)) :=
+        randExp_comp_affectedAlleleCount ha x id
+    _ = ate (fun _ => 0) (fun j => a * x j) :=
+        MathlibExt.Probability.Causality.randExp_diffInMeans _ _ (by omega) (by simpa using hlt)
+    _ = _ := by simp only [ate, popMean, sub_zero, ← Finset.mul_sum, Fintype.card_fin]
 
 /-- **Null variance of the S-TDT count** (Spielman and Ewens 1998). Let a sibship have `t ≥ 2`
 sibs, `a ≤ t` of them affected and `u = t - a` unaffected, and let `x_j ∈ ℝ` be the number of
@@ -89,26 +113,11 @@ public theorem randExp_sq_sub_mean {t a : ℕ} (ht : 2 ≤ t) (hat : a ≤ t)
     simp [randExp, affectedAlleleCount]
   by_cases hfull : a = t
   · subst a
-    simp only [Nat.sub_self, Nat.cast_zero, mul_zero, zero_mul, zero_div, randExp]
-    suffices hzero : ∑ S ∈ (Finset.univ : Finset (Fin t)).powersetCard t,
-        (affectedAlleleCount x S - t * (∑ j, x j) / t) ^ 2 = 0 by
-      rw [hzero, zero_div]
-    refine Finset.sum_eq_zero fun S hS => ?_
-    have hcard := (Finset.mem_powersetCard.mp hS).2
-    have hUniv : S = Finset.univ := Finset.eq_of_subset_of_card_le (Finset.subset_univ _) (by
-      simp [hcard])
-    rw [hUniv, affectedAlleleCount, mul_comm (t : ℝ), mul_div_cancel_right₀ _ ht0, sub_self]
-    norm_num
+    rw [randExp_self, affectedAlleleCount, mul_div_cancel_left₀ _ ht0]
+    simp
   have ha0 : (a : ℝ) ≠ 0 := by exact_mod_cast ha
   have ht1 : (t : ℝ) - 1 ≠ 0 := by linarith
   let y : Fin t → ℝ := fun j => a * x j
-  -- On the support of the randomization, the treated mean of `a * x` is the affected sum.
-  have hdiff (S : Finset (Fin t)) (hS : S ∈ Finset.univ.powersetCard a) :
-      diffInMeans (fun _ => 0) y S = affectedAlleleCount x S := by
-    have hcard := (Finset.mem_powersetCard.mp hS).2
-    simp only [diffInMeans, sampleMean, Finset.sum_const_zero, zero_div, sub_zero, y,
-      ← Finset.mul_sum, hcard, affectedAlleleCount]
-    rw [mul_comm (a : ℝ), mul_div_cancel_right₀ _ ha0]
   have hmean : ate (fun _ => 0) y = a * (∑ j, x j) / t := by
     simp only [ate, popMean, sub_zero, y, ← Finset.mul_sum, Fintype.card_fin]
   have hvar := MathlibExt.Probability.Causality.randExp_sq_diffInMeans_sub_ate
@@ -116,10 +125,8 @@ public theorem randExp_sq_sub_mean {t a : ℕ} (ht : 2 ≤ t) (hat : a ≤ t)
       (show a + 1 ≤ t by omega))
   simp only [sub_zero, Fintype.card_fin, hmean] at hvar
   calc
-    _ = randExp a (fun S => (diffInMeans (fun _ => 0) y S - a * (∑ j, x j) / t) ^ 2) := by
-      unfold randExp
-      congr 1
-      exact Finset.sum_congr rfl fun S hS => by simp only [hdiff S hS]
+    _ = randExp a (fun S => (diffInMeans (fun _ => 0) y S - a * (∑ j, x j) / t) ^ 2) :=
+      randExp_comp_affectedAlleleCount ha x fun m => (m - a * (∑ j, x j) / t) ^ 2
     _ = _ := by
       rw [hvar]
       have hzero : popVar (fun _ : Fin t => (0 : ℝ)) = 0 := by

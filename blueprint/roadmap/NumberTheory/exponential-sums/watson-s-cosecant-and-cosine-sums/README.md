@@ -6,6 +6,7 @@
 - [Watson's alternating cosecant sum at $n = 2$](watson-alternating-cosecant-sum-two.md)
 - [Odd cotangent derivatives](watson-odd-cotangent-deriv.md)
 - [Digamma evaluation of a hyperbolic Laplace integral](watson-cosh-integral-digamma.md)
+- [Derivative of the cotangent](has-deriv-at-cot.md)
 - [Watson expansion terms](watson-expansion-term.md)
 - [Almost-asymptotic expansion of Watson's cosine sum](watson-cos-sum-almost-asymptotic.md)
 - [The odd cotangent derivatives in Watson's expansion are negative](watson-odd-cotangent-deriv-neg.md)

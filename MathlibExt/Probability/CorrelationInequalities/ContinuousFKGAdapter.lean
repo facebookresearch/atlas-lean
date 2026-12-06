@@ -70,11 +70,12 @@ theorem restrictCoords_mono {n : ℕ} (S : Finset (Fin n)) :
     Monotone (restrictCoords S) := fun _ _ h _ => h _
 
 theorem measurable_restrictCoords {n : ℕ} (S : Finset (Fin n)) :
-    Measurable (restrictCoords S) := by
-  apply Measurable.of_eval
-  intro i; exact measurable_pi_apply _
+    Measurable (restrictCoords S) :=
+  Finset.measurable_restrict S
 
-/-- Harris–FKG for monotone functions of a subset of the coordinates. -/
+/-- Harris–FKG on `[0, 1]ⁿ` with the uniform measure: for a set `S` of coordinates and
+measurable monotone functions `f₀`, `g₀` of the coordinates in `S`, bounded in absolute value by
+constants `Cf` and `Cg`, `E[f₀] E[g₀] ≤ E[f₀ g₀]`. -/
 theorem fkg_of_subset_coords {n : ℕ} (S : Finset (Fin n))
     {f₀ g₀ : ({i // i ∈ S} → ℝ) → ℝ} (hf₀m : Measurable f₀) (hg₀m : Measurable g₀)
     {Cf Cg : ℝ} (hf₀C : ∀ a, |f₀ a| ≤ Cf) (hg₀C : ∀ a, |g₀ a| ≤ Cg)
@@ -84,7 +85,9 @@ theorem fkg_of_subset_coords {n : ℕ} (S : Finset (Fin n))
   fkg_of_factor n (restrictCoords S) (measurable_restrictCoords S)
     (restrictCoords_mono S) hf₀m hg₀m hf₀C hg₀C hf₀ hg₀
 
-/-- Harris–FKG in the second block of `[0, 1]ᵐ × [0, 1]ⁿ` for each fixed first block `U`. -/
+/-- Harris–FKG in the second block of `[0, 1]ᵐ × [0, 1]ⁿ` for each fixed first block `U`, for
+jointly measurable `f` and `g`, bounded in absolute value by constants `Cf` and `Cg`, whose
+slices `V ↦ f (U, V)` and `V ↦ g (U, V)` are monotone for every `U`. -/
 theorem fkg_second_block_fiber {m n : ℕ}
     {f g : (Fin m → ℝ) × (Fin n → ℝ) → ℝ}
     (hfm : Measurable f) (hgm : Measurable g)
@@ -100,7 +103,8 @@ theorem fkg_second_block_fiber {m n : ℕ}
     (fun V => hfC _) (fun V => hgC _) (hf U) (hg U)
 
 /-- Integrating the fibrewise inequality: `∫ E_V[f] E_V[g] dU ≤ E[f g]` on `[0, 1]ᵐ × [0, 1]ⁿ` for
-functions monotone in the second block. -/
+jointly measurable functions, bounded in absolute value by constants, that are monotone in the
+second block. -/
 theorem fkg_second_block {m n : ℕ}
     {f g : (Fin m → ℝ) × (Fin n → ℝ) → ℝ}
     (hfm : Measurable f) (hgm : Measurable g)

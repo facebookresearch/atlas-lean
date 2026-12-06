@@ -26,6 +26,13 @@ namespace MathlibExt.Algebra.CommutativeAlgebra.EakinNagataWanted
 
 open Submodule
 
+/-- If both `N ⊔ P` and `N ⊓ P` are finitely generated, then so is `N`. -/
+private theorem fg_of_sup_of_inf_fg {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    {N P : Submodule R M} (h1 : (N ⊔ P).FG) (h2 : (N ⊓ P).FG) : N.FG := by
+  apply Submodule.fg_of_fg_map_of_fg_inf_ker P.mkQ
+  · simpa [Submodule.map_sup] using h1.map P.mkQ
+  · rwa [Submodule.ker_mkQ]
+
 /-- If `N` becomes finitely generated after adjoining `a • M` (as the range of the scalar
 multiplication `lsmul a`) and the submodule `{x | a • x ∈ N}` is finitely generated, then `N`
 itself is finitely generated. -/
@@ -33,15 +40,9 @@ private theorem fg_of_sup_range_comap {R M : Type*} [CommRing R] [AddCommGroup M
     {N : Submodule R M} {a : R}
     (h1 : (N ⊔ LinearMap.range (LinearMap.lsmul R M a)).FG)
     (h2 : (N.comap (LinearMap.lsmul R M a)).FG) : N.FG := by
-  apply Submodule.fg_of_fg_map_of_fg_inf_ker (LinearMap.range (LinearMap.lsmul R M a)).mkQ
-  · have hmap : N.map (LinearMap.range (LinearMap.lsmul R M a)).mkQ
-        = (N ⊔ LinearMap.range (LinearMap.lsmul R M a)).map
-            (LinearMap.range (LinearMap.lsmul R M a)).mkQ := by
-      rw [Submodule.map_sup, Submodule.mkQ_map_self, sup_bot_eq]
-    rw [hmap]
-    exact h1.map _
-  · rw [Submodule.ker_mkQ, inf_comm, ← Submodule.map_comap_eq]
-    exact h2.map _
+  apply fg_of_sup_of_inf_fg h1
+  rw [inf_comm, ← Submodule.map_comap_eq]
+  exact h2.map _
 
 /-- Cohen-type criterion for a finite module (the `S = {1}` case of the Parkash–Kour theorem):
 a finitely generated module `M` is Noetherian as soon as `p • M` is finitely generated for every
@@ -165,15 +166,9 @@ private theorem isNoetherian_of_prime_smul_top_fg {R M : Type*} [CommRing R] [Ad
   set K : Submodule R M := 𝔭 • (⊤ : Submodule R M) with hKdef
   have hNfg : N.FG := by
     apply Submodule.fg_of_fg_map_of_fg_inf_ker K.mkQ
-    · apply Submodule.fg_of_fg_map_of_fg_inf_ker (span R {K.mkQ m₀}).mkQ
-      · have h1 : ((N ⊔ span R {m₀}).map K.mkQ).map (span R {K.mkQ m₀}).mkQ
-            = (N.map K.mkQ).map (span R {K.mkQ m₀}).mkQ := by
-          rw [Submodule.map_sup, Submodule.map_span, Set.image_singleton,
-              Submodule.map_sup, Submodule.mkQ_map_self, sup_bot_eq]
-        rw [← h1]
-        exact (hQfg.map K.mkQ).map _
-      · rw [Submodule.ker_mkQ]
-        have hbot : (N.map K.mkQ) ⊓ span R {K.mkQ m₀} = ⊥ := by
+    · apply fg_of_sup_of_inf_fg (P := span R {K.mkQ m₀})
+      · simpa [Submodule.map_sup, Submodule.map_span] using hQfg.map K.mkQ
+      · have hbot : (N.map K.mkQ) ⊓ span R {K.mkQ m₀} = ⊥ := by
           rw [eq_bot_iff]
           intro v hv
           rw [Submodule.mem_inf] at hv
