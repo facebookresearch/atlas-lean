@@ -2284,6 +2284,7 @@
   "WantedExt/TheoryOfComputation/ApproximateRankWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
   "WantedExt/TheoryOfComputation/BalancedSeparatorTreewidthWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space, tree evaluation and treewidth"},
   "WantedExt/TheoryOfComputation/BellantoniCookWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},
+  "WantedExt/TheoryOfComputation/BinPackingApproximationWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/BinaryGrammarTerminationWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Probabilistic context-free grammars"},
   "WantedExt/TheoryOfComputation/BlindAlternatingFiniteAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/BlumUnion": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "The McCreight–Meyer union theorem"},

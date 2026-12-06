@@ -26817,6 +26817,7 @@
 "Cslib.BernsteinVazirani.signOfBit": "332d91f9fa259604",
 "Cslib.BernsteinVazirani.sum_signOfBit_bitDot": "1a048895ff2d4d84",
 "Cslib.BernsteinVazirani.sylvesterSignMatrix": "e8e43844115e4973",
+"Cslib.BinPackingApproximationWanted.p_eq_np_of_bin_packing_approximation_lt_three_halves": "6145e95b987fe039",
 "Cslib.BinaryGrammarTerminationWanted.binary_grammar_termination_probability": "f2ac9506bb0cdae9",
 "Cslib.Bioinformatics.Alignment.CopMEM.copMEM_sampling_finds_long_mems": "eb51d194543f4035",
 "Cslib.Bioinformatics.Alignment.FOGSAA.Move": "d6eb3b2642ec33cb",
