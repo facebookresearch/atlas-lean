@@ -7,7 +7,7 @@ $$
 $$
 
 where $T(x)=\chi\,s(x)\otimes s(x)+l(x)\otimes l(x)$, $\chi\in[0,1]$, is a stress tensor field built from orthonormal vector fields $s$ (smallest stress) and $l$ (largest stress). Two force families are considered:
-- *Kücken–Champod type*: $F(d,T)=f_R(|d|)\,d+f_A(|d|)\,T\,d$, with short-range repulsion $f_R(\rho)=(\alpha\rho^2+\beta)e^{-e_R\rho}$ and attraction $f_A(\rho)=-\gamma\rho e^{-e_A\rho}$, so that the force coefficient is $f_R+f_A$ along $l$ and $f_R+\chi f_A$ along $s$;
+- *Kücken–Champod type*: $F(d,T)=f_R(|d|)\,d+f_A(|d|)\,T\,d$ for coefficient functions $f_R$, $f_A$ (repulsion $f_R(|d|)\,d$ and attraction $f_A(|d|)\,T\,d$), so that the force coefficient is $f_R+f_A$ along $l$ and $f_R+\chi f_A$ along $s$. Kücken and Champod's own coefficients, $f_R(\rho)=(\alpha\rho^2+\beta)e^{-e_R\rho}$ and $f_A(\rho)=-\gamma\rho e^{-e_A\rho}$ cut off at $1/2$, are one instance;
 - *Directional type*: $F(d,T)=f_s(|d|)(s\cdot d)\,s+f_l(|d|)(l\cdot d)\,l$, with separate radial coefficients along $s$ and $l$ (for instance exponentially damped oscillatory profiles).
 
 Forces have finite range on the torus, $F(x-x',T(x))=0$ for $|x-x'|\ge 1/2$. The model is the overdamped limit of Newtonian particles with friction, and for $\chi=1$ the Kücken–Champod force reduces to an isotropic gradient flow.
@@ -22,4 +22,4 @@ Both force families are odd in $d$, $F(-d,T)=-F(d,T)$ (Newton's third law). Take
 
 ## Sources
 
-- B. Düring, C. Gottschlich, S. Huckemann, L. M. Kreusser, "An Anisotropic Interaction Model for Simulating Fingerprints", arXiv:1711.07417 (2017), Section 1 (particle model and forces), Section 2 (Kücken–Champod and bio-inspired force coefficients, general setting), Section 3.1 (Proposition 3.1), <https://doi.org/10.48550/arXiv.1711.07417>.
+- B. Düring, C. Gottschlich, S. Huckemann, L. M. Kreusser, C.-B. Schönlieb, "An Anisotropic Interaction Model for Simulating Fingerprints", arXiv:1711.07417 (2017), Section 1 (particle model and forces), Section 2 (Kücken–Champod and bio-inspired force coefficients, general setting), Section 3.1 (Proposition 3.1), <https://doi.org/10.48550/arXiv.1711.07417>.

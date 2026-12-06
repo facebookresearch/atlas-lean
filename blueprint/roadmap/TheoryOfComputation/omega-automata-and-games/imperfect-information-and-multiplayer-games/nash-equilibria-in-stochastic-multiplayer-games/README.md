@@ -6,6 +6,8 @@ Deciding whether a multiplayer game on a finite graph, stochastic or concurrent,
 - [Constrained Nash equilibria in simple stochastic multiplayer games are not recursively enumerable](constrained-nash-equilibria-in-simple-stochastic.md)
 - [Finite-state Nash equilibria with constrained payoff are undecidable](finite-state-nash-equilibria-with-constrained-pa.md)
 - [Concurrent limit-average games and their Nash equilibria](concurrent-limit-average-games-and-their-nash-eq.md)
+- [Concurrent limit-average game model](concurrent-limit-average-game-model/README.md)
+- [Turn-based limit-average games have Nash equilibria](turn-based-has-nash-equilibrium.md)
 - [Constrained Nash equilibria in limit-average games are not recursively enumerable](constrained-nash-equilibria-in-limit-average-gam.md)
 - [Existence of Nash equilibria in concurrent terminal-reward games is not recursively enumerable](existence-of-nash-equilibria-in-concurrent-termi.md)
 - [Concurrent terminal-reward games with state-based strategies](concurrent-terminal-reward-games-with-state-based.md)
