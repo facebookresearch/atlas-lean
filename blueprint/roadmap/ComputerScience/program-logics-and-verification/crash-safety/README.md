@@ -1,5 +1,7 @@
 # Crash safety
 
+- [Asynchronous Disk](asynchronous-disk.md)
+- [Asynchronous Disk Model](asynchronous-disk-model.md)
 - [The asynchronous disk model of Crash Hoare logic](the-asynchronous-disk-model-of-crash-hoare-logic.md)
 - [Crash Hoare Logic](crash-hoare-logic.md)
 - [Persistence properties of file systems](persistence-properties-of-file-systems.md)
