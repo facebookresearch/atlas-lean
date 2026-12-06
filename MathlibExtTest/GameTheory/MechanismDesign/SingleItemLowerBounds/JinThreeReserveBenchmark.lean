@@ -84,6 +84,16 @@ example : anonymousReserveRevenue jinThreeLaws 3 = ENNReal.ofReal (3 / 4) ∧
   rw [jinThree_anonymousReserveRevenue_of_gt_top (by norm_num)]
   norm_num
 
+-- The two finite tops come from the actual laws, `v₂ < v₁`, and both are nonnegative.
+example : reserveTops jinThreeKinds = {15699 / 10000, jinThreeV₂} ∧ jinThreeV₂ < 15699 / 10000 ∧
+    ∀ v ∈ reserveTops jinThreeKinds, 0 ≤ v := by
+  refine ⟨jinThree_reserveTops, jinThreeV₂_lt_top, fun v hv => ?_⟩
+  rw [jinThree_reserveTops] at hv
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hv
+  rcases hv with rfl | rfl
+  · norm_num
+  · exact jinThreeV₂_nonneg
+
 /-! ## Axioms -/
 
 /-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.jinThree_anonymousReserveBenchmark_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
