@@ -16,14 +16,18 @@ with $P \in AP$, CCTL formulas $\varphi_i$, $\alpha_i, k \in \mathbb N$ and ${\s
 
 and their combinations, such as CCTL$_{\pm 1}$ (coefficients in $\{-1, 1\}$) and CCTL$_{\wedge\pm 1}$. The *model-checking problem* asks, given $S$, a state $q$ and a formula $\Phi$, whether $q \models \Phi$; the *satisfiability problem* asks whether some (finite) Kripke structure has a state satisfying $\Phi$.
 
-## Expansion
-
-CCTL contains CTL: $\mathsf E\varphi\,\mathsf U\,\psi$ is $\mathsf E\varphi\,\mathsf U_{[\sharp\top \ge 0]}\,\psi$. The derived modalities are $\mathsf{EF}_{[C]}\varphi = \mathsf E\top\,\mathsf U_{[C]}\,\varphi$, $\mathsf{AF}_{[C]}$, and their duals $\mathsf{AG}_{[C]}$, $\mathsf{EG}_{[C]}$. For example, $\mathsf{EF}_{[\sharp P + \sharp P' = 10]}P''$ is in CCTL$_1$. Model checking is P-complete for CCTL$_{\pm 1}$, which has diagonal constraints but no Boolean combinations inside a constraint (Theorem 4.4), and $\Delta^P_2$-complete for CCTL, CCTL$_{\wedge 1}$ and CCTL$_\wedge$ (Corollary 4.11), and satisfiability from CCTL$_1$ to CCTL$_\wedge$ is 2EXPTIME-complete (Theorem 5.2).
-
-Statement prerequisites:
+## Depends on
 
 - [CTL formulas](../computation-tree-logic/formula.md)
 - [Kripke structures with initial states](../temporal-specification/kripke-structures-with-initial-states.md)
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+CCTL contains CTL: $\mathsf E\varphi\,\mathsf U\,\psi$ is $\mathsf E\varphi\,\mathsf U_{[\sharp\top \ge 0]}\,\psi$. The derived modalities are $\mathsf{EF}_{[C]}\varphi = \mathsf E\top\,\mathsf U_{[C]}\,\varphi$, $\mathsf{AF}_{[C]}$, and their duals $\mathsf{AG}_{[C]}$, $\mathsf{EG}_{[C]}$. For example, $\mathsf{EF}_{[\sharp P + \sharp P' = 10]}P''$ is in CCTL$_1$. Model checking is P-complete for CCTL$_{\pm 1}$, which has diagonal constraints but no Boolean combinations inside a constraint (Theorem 4.4), and $\Delta^P_2$-complete for CCTL, CCTL$_{\wedge 1}$ and CCTL$_\wedge$ (Corollary 4.11), and satisfiability from CCTL$_1$ to CCTL$_\wedge$ is 2EXPTIME-complete (Theorem 5.2).
 
 ## Sources
 
