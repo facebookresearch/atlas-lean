@@ -25,8 +25,6 @@ None.
 
 ## Remarks
 
-Immediate from the definition, and not stated by the cited source: the trigonometric polynomial $m_N^P$ satisfies $|m_N^P(\theta)| \le 1$ everywhere and $m_N^P(0) = 1$, as an average of $N$ unimodular terms that all equal $1$ at $\theta = 0$.
-
 For nonnegative polynomial sequences $P(\mathbb{N}) \subseteq \mathbb{N}$, this operator specializes [Polynomial ergodic averages](../polynomial-ergodic-average.md) to the shift on $\mathbb{Z}$.
 
 ## Sources

@@ -12,10 +12,6 @@ $$V^r(a_n : n \ge 1) = \sup \left\{ \left( \sum_{j=1}^J |a_{n_j} - a_{n_{j-1}}|^
 
 Elementary inequalities connect the two notions: $\lambda N_\lambda(a_n)^{1/r} \le V^r(a_n)$ for all $\lambda > 0$ and $r \ge 1$. If $V^r(a_n : n \ge 1) < \infty$ for some $r < \infty$, then $(a_n)_{n \ge 1}$ converges.
 
-## Remarks
-
-Derived here, and not stated by the cited sources: if $N_\lambda(a_n : n \ge 1) < \infty$ for every $\lambda > 0$, then $(a_n)_{n \ge 1}$ is a Cauchy sequence, since a sequence that is not Cauchy has, for some $\lambda > 0$, infinitely many disjoint pairs of indices whose values differ by more than $\lambda$.
-
 ## Depends on
 
 None.

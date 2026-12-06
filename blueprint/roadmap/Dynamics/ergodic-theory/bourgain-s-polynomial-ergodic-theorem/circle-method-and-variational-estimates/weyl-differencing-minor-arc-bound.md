@@ -10,10 +10,6 @@ $$|m_N^P(\theta)| \le C_{d, \varepsilon} N^\varepsilon \left( q^{-1} + N^{-1} + 
 
 The proof applies Cauchy–Schwarz $d - 1$ times (Weyl differencing) to reduce the degree-$d$ phase to a linear geometric sum, followed by the divisor bound on integer representations.
 
-## Remarks
-
-Derived from the displayed bound, and stated by neither cited source: for $\delta \in (0, 1/2)$ and $0 < \sigma < \delta / 2^{d-1}$, if $N^\delta \le q \le N^{d - \delta}$ then each of $q^{-1}$, $N^{-1}$ and $q N^{-d}$ is at most $N^{-\delta}$, and taking $\varepsilon = \delta 2^{1-d} - \sigma$ gives the power-saving decay $|m_N^P(\theta)| \le C'_{d, \delta, \sigma} N^{-\sigma}$.
-
 ## Depends on
 
 - [Fourier multiplier of a discrete polynomial ergodic average](polynomial-ergodic-fourier-multiplier.md)
