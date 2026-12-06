@@ -35,7 +35,7 @@ variable (N : Subgroup G) [N.Normal]
 def compositeInvariantsLinearEquiv (M : Rep.{uv} k G) :
     (M.ρ.quotientToInvariants N).invariants ≃ₗ[k] M.ρ.invariants where
   toFun x := ⟨x.val.val, fun g => by
-    exact congrArg (fun v : (M.ρ.comp N.subtype).invariants => v.val)
+    exact congrArg (fun v : Representation.invariants (M.ρ.comp N.subtype) => v.val)
       (x.property ((QuotientGroup.mk' N) g))⟩
   invFun x := ⟨⟨x.val, fun n => x.property n.val⟩, fun q =>
     QuotientGroup.induction_on q (fun g => Subtype.ext (x.property g))⟩

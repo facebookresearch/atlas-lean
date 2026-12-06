@@ -34,7 +34,10 @@ variable (M : Rep.{u} k G) (N : Subgroup G) [N.Normal]
 def subgroupConjugation (g : G) : N →* N where
   toFun n := ⟨g⁻¹ * n.val * g, Subgroup.Normal.conj_mem' inferInstance n.val n.property g⟩
   map_one' := by ext; simp
-  map_mul' a b := by ext; simp [mul_comm, mul_left_comm, mul_assoc]
+  map_mul' a b := by
+    apply Subtype.ext
+    change g⁻¹ * (a.val * b.val) * g = (g⁻¹ * a.val * g) * (g⁻¹ * b.val * g)
+    simp only [mul_assoc, mul_inv_cancel_left]
 
 /-- The actual coefficient action intertwines the conjugated subgroup action. -/
 def subgroupConjugationCoefficient (g : G) :
@@ -104,10 +107,11 @@ instance subgroupH1ConjugationRepresentation_isTrivial :
 
 /-- The quotient action is obtained from the proven conjugation action through native descent. -/
 def quotientSubgroupH1 : Rep k (G ⧸ N) := by
-  letI : ((subgroupH1ConjugationRepresentation M N).comp N.subtype).IsTrivial where
-    out n := by
+  letI : Representation.IsTrivial
+      ((subgroupH1ConjugationRepresentation M N).comp N.subtype) := {
+    out := fun n => by
       change (subgroupH1ConjugationRepresentation M N) n.val = LinearMap.id
-      exact Representation.isTrivial_def (subgroupH1ConjugationRepresentation M N) n.val
+      exact Representation.isTrivial_def (subgroupH1ConjugationRepresentation M N) n.val }
   exact (Rep.of (subgroupH1ConjugationRepresentation M N)).ofQuotient N
 
 /-- The quotient action at an actual representative is the computed conjugation map. -/

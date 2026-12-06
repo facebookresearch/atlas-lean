@@ -46,8 +46,15 @@ lemma rightDerivedCompIsoOfPreservesInjectiveObjects_naturality
   let J := injectiveResolution Y
   let φ := InjectiveResolution.descHom f I J
   let φF := F.mapInjectiveResolutionHom φ
-  have hφ := φ.ι_f_zero_comp_hom_f_zero
-  have hφF := φF.ι_f_zero_comp_hom_f_zero
+  have hφ : I.ι.f 0 ≫ φ.hom.f 0 = f ≫ J.ι.f 0 :=
+    φ.ι_f_zero_comp_hom_f_zero.trans
+      (congrArg (fun k : X ⟶ Y => k ≫ J.ι.f 0)
+        (CochainComplex.single₀_map_f_zero f))
+  have hφF : (F.mapInjectiveResolution I).ι.f 0 ≫ φF.hom.f 0 =
+      F.map f ≫ (F.mapInjectiveResolution J).ι.f 0 :=
+    φF.ι_f_zero_comp_hom_f_zero.trans
+      (congrArg (fun k : F.obj X ⟶ F.obj Y => k ≫ (F.mapInjectiveResolution J).ι.f 0)
+        (CochainComplex.single₀_map_f_zero (F.map f)))
   have h₁ := InjectiveResolution.isoRightDerivedObj_hom_naturality
     f I J φ.hom hφ (F ⋙ H) n
   have h₂ := InjectiveResolution.isoRightDerivedObj_hom_naturality
@@ -62,7 +69,12 @@ lemma rightDerivedCompIsoOfPreservesInjectiveObjects_naturality
     (CommSq.horiz_inv
       (f := (F.mapInjectiveResolution I).isoRightDerivedObj H n)
       (i := (F.mapInjectiveResolution J).isoRightDerivedObj H n) ⟨h₂.symm⟩).w
-  simp only [Functor.mapInjectiveResolutionHom_hom] at h₂inv
+  change ((F.mapInjectiveResolution I).isoRightDerivedObj H n).inv ≫
+      (H.rightDerived n).map (F.map f) =
+    HomologicalComplex.homologyMap
+      ((H.mapHomologicalComplex (.up ℕ)).map
+        ((F.mapHomologicalComplex (.up ℕ)).map φ.hom)) n ≫
+      ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv at h₂inv
   let c := Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ H)) (.up ℕ)
   have hc := congrArg (fun g => HomologicalComplex.homologyMap g n)
     (c.hom.naturality φ.hom)

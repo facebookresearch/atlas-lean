@@ -51,9 +51,9 @@ def rightDerivedLinearCoyonedaForgetIso :
         forget₂ (ModuleCat.{v} R) AddCommGrpCat ≅
       (preadditiveCoyoneda.obj (op X)).rightDerived n := by
   let U : ModuleCat.{v} R ⥤ AddCommGrpCat.{v} := forget₂ _ _
-  letI : U.PreservesHomology where
-    preservesKernels f := by infer_instance
-    preservesCokernels f := by infer_instance
+  letI : Functor.PreservesHomology U := {
+    preservesKernels := fun f => by infer_instance
+    preservesCokernels := fun f => by infer_instance }
   exact (Functor.rightDerivedCompIso ((linearCoyoneda R C).obj (op X)) U n).symm ≪≫
     Functor.rightDerivedIsoOfNatIso (linearCoyonedaForgetIso R X) n
 

@@ -57,7 +57,8 @@ def invariantsHomLinearEquiv (M : Rep.{uk} k G) :
     apply LinearMap.ext
     intro a
     change a • f.hom (1 : k) = f.hom a
-    simpa only [RingHom.id_apply, smul_eq_mul, mul_one] using
+    simpa only [Representation.IntertwiningMap.toLinearMap_apply,
+      RingHom.id_apply, smul_eq_mul, mul_one] using
       (f.hom.map_smul a (1 : k)).symm
   map_add' v w := by
     apply Rep.hom_ext

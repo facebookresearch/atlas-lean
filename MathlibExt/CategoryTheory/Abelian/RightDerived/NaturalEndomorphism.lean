@@ -111,7 +111,8 @@ lemma rightDerived_whiskerLeft_id_app (ζ : 𝟭 D ⟶ 𝟭 D) (X : C)
   have h : (I.isoRightDerivedObj F n).hom ≫
       ζ.app (((F.mapHomologicalComplex (.up ℕ)).obj I.cocomplex).homology n) =
         ζ.app ((F.rightDerived n).obj X) ≫ (I.isoRightDerivedObj F n).hom := by
-    simpa only [Functor.id_map] using ζ.naturality (I.isoRightDerivedObj F n).hom
+    simpa only [Functor.id_obj, Functor.id_map, HomologicalComplex.homologyFunctor_obj] using
+      ζ.naturality (I.isoRightDerivedObj F n).hom
   simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using
     congrArg (fun f : (F.rightDerived n).obj X ⟶
       (((F.mapHomologicalComplex (.up ℕ)).obj I.cocomplex).homology n) =>

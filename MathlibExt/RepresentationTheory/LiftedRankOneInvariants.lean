@@ -58,7 +58,8 @@ def invariantsLiftedHomLinearEquiv (M : Rep.{max uk uv} k G) :
       apply ULift.ext
       exact mul_one a.down
     change a.down • f.hom (ULift.up 1) = f.hom a
-    simpa only [RingHom.id_apply, ha] using (f.hom.map_smul a.down (ULift.up (1 : k))).symm
+    simpa only [Representation.IntertwiningMap.toLinearMap_apply, RingHom.id_apply, ha] using
+      (f.hom.map_smul a.down (ULift.up (1 : k))).symm
   map_add' v w := by
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.ext
