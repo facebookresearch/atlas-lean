@@ -18,11 +18,13 @@ A substitution $\sigma$ on ranked terms is encoded pointwise, by $\ulcorner \sig
 
 Arity is respected automatically: encoded terms with the same head but different numbers of arguments have spines of different lengths, so they never unify.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Terms for unification](term.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Unification returns a most general unifier](is-mgu-unify.md)
 
