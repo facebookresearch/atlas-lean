@@ -24,10 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespanWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopThreeJobsDefs
 
 @[expose] public section
 
@@ -53,7 +50,7 @@ The MPT flow shop is Brucker's (*Scheduling Algorithms*, Chapter 11): each job h
 operations, the `j`-th operation of every job requires all machines of the same set `μ_j`, the
 machine sets are different, and the operations of a job are processed in the order of the stages.
 The instance, its base well-formedness and the processing times are those of the MPM flow shop
-with three jobs `FMPM|n = 3|C_max` (`MultipurposeFlowShopThreeJobsWanted`:
+with three jobs `FMPM|n = 3|C_max` (`MultipurposeFlowShopThreeJobsDefs`:
 `MultipurposeFlowShopThreeJobs.MultipurposeFlowShopThreeJobsInstance`, the number `m` of machines,
 the stage machine sets `[μ_1, …, μ_r]` as lists of machine indices, one list `[p_i1, …, p_ir]` of
 processing times per job, and `K`; `MultipurposeFlowShopThreeJobs.WellFormed`, at least one stage,
@@ -81,27 +78,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed `FMPM|n = 3|C_max` instance (at least one stage,
-machine indices below `m`, pairwise different sets, exactly three jobs, one processing time per
-stage) whose machine sets are all nonempty. -/
-def WellFormed (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  MultipurposeFlowShopThreeJobs.WellFormed i ∧ ∀ M ∈ i.2.1, M ≠ []
-
-/-- Some MPT flow-shop schedule of the three jobs has makespan at most `K`. -/
-def MultiprocessorTaskFlowShopThreeJobsFeasible (i : MultipurposeFlowShopThreeJobsInstance) :
-    Prop :=
-  ∃ σ : Job i → Stage i → ℕ, IsMPTFlowShopSchedule i.2.1 (processingTime i) σ ∧
-    ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2
-
-open Classical in
-/-- `FMPT|n = 3|C_max` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskFlowShopThreeJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopThreeJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskFlowShopThreeJobsFeasible i)
-  | none => false
 
 /-- **MPT FLOW SHOP WITH THREE JOBS (`FMPT|n = 3|C_max`) belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
