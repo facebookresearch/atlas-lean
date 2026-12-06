@@ -25206,6 +25206,7 @@
   "WantedExt/GroupTheory/RightEngelPowerUpperCentralKourovka17Problem12Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Engel elements"},
   "WantedExt/GroupTheory/SQUniversalShared": {"to": "GroupTheory/presentations-and-decision-problems", "title": "SQ-universal groups"},
   "WantedExt/GroupTheory/SameSpectrumIncomparableGroupsKourovka16Problem106Wanted": {"to": "GroupTheory/orders-and-spectra", "title": "Finite groups with the same spectrum"},
+  "WantedExt/GroupTheory/ScalarReachabilityWanted": {"to": "GroupTheory/semigroups-and-monoids", "title": "Decision problems for matrix semigroups"},
   "WantedExt/GroupTheory/SchmidtSubgroupsPrimeSubnormalKourovka18Problem30Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Schmidt subgroups"},
   "WantedExt/GroupTheory/SchmidtSubgroupsSigmaSubnormalKourovka19Problem85Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Schmidt subgroups"},
   "WantedExt/GroupTheory/SchurWeylWanted": {"to": "RepresentationTheory/lie-and-topological-representations", "title": "Schur–Weyl duality"},
