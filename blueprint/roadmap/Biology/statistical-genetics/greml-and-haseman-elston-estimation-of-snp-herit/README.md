@@ -118,3 +118,7 @@
 - [Poisson crossover law of full-sib inheritance](haldane-sib-measure.md)
 
 - [Poisson crossover model of full-sib inheritance](haldane-sib-model.md)
+
+- [Discarding Bias](discarding-bias.md)
+
+- [Truncation Bias](truncation-bias.md)
