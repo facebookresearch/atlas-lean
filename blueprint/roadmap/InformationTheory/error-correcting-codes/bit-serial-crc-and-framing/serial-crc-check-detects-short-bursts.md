@@ -11,14 +11,16 @@ and $(c + e) \bmod g = e \bmod g \ne 0$ otherwise, because $g$ is not divisible 
 [burst of length at most $\deg g$](../cyclic-redundancy-checks/not-dvd-of-is-burst-le.md). For example, the zero-initialized,
 unreflected 16-bit check with $g = X^{16} + X^{12} + X^5 + 1$ detects every burst of length at most $16$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [A bit-serial CRC register computes the remainder](serial-crc-register-computes-the-remainder.md)
 - [CRC encoder](../cyclic-redundancy-checks/encode.md)
 - [CRC codewords are multiples of the generator](../cyclic-redundancy-checks/dvd-encode.md)
 - [Burst errors](../cyclic-redundancy-checks/is-burst-le.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Short bursts are detected](../cyclic-redundancy-checks/not-dvd-of-is-burst-le.md)
 
