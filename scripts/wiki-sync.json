@@ -168670,6 +168670,7 @@
 "arithFrobConjClass": "83c3f86267d59c1a",
 "arithFrobConjClass_eq_of_under_eq": "a8dfb1a3196368e9",
 "arithFrobConjClass_mem_carrier": "ae6080a597e6bdba",
+"assignment_cost_le_of_dual_certificate": "a4fab9d4c67d2ad3",
 "assignment_optimal_of_dual": "93fb60c0deb82801",
 "basicLogCurve": "5195428a5ad025c0",
 "bb84BobResult": "76c349a119c98712",
