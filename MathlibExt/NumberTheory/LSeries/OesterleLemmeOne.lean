@@ -27,6 +27,7 @@ coefficients of `ζ_K(s)/ζ(2s)` (`MetaMathlibExt.reducedFormsCoeffs_eq_nu`).
 ## Main results
 
 * `MetaMathlibExt.OesterleFundamentalIdentity.oesterle_lemme_one`.
+* `MetaMathlibExt.OesterleFundamentalIdentity.oesterle_lemme_one_part_one`.
 -/
 
 @[expose] public section
@@ -67,6 +68,25 @@ theorem oesterle_lemme_one {D : ℤ}
       (ImaginaryQuadraticDiscriminant.isFundamentalImaginaryQuadraticDiscriminant_isImaginary hD).2
       hp hχ,
     oesterleU_le_sup_primeFactors hD hd⟩
+
+/-- **Split primes below Oesterlé's parameter $U$.** Let `D = -d` be a fundamental imaginary
+quadratic discriminant with `d > 4`, let `χ(n) = (D/n)` be the Kronecker symbol, `h = h(D)` the
+Gauss class number and `U = (√d/2)^{1/m}` Oesterlé's parameter (`oesterleU d h`), with
+`m = oesterleM h` (the least integer `m ≥ 1` with `m² + m ≥ h/2` when `h ≠ 4`, and `m = 3/2` when
+`h = 4`). Then there is at most one prime `p ≤ U` with `χ(p) = 1`, that is, split in
+`K = ℚ(√D)`.
+
+This is part 1 of `oesterle_lemme_one`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, Lemme 1, first assertion, and its proof
+(p. 318). -/
+theorem oesterle_lemme_one_part_one {D : ℤ}
+    (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
+    (hd : 4 < D.natAbs) :
+    {p : ℕ | p.Prime ∧ (p : ℝ) ≤ oesterleU D.natAbs (gaussClassNumber D) ∧
+      kroneckerSym D p = 1}.Subsingleton :=
+  fun p hp q hq => (oesterle_lemme_one hD hd).1 p q hp.1 hq.1 hp.2.1 hq.2.1 hp.2.2 hq.2.2
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt
