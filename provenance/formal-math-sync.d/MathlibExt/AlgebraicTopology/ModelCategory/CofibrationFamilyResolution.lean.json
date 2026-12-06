@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrationFamilyResolution.lean",
+      "disposition": "diverged",
+      "published_sha256": "6a144eb6499b99ebe9eba08137ca30c0bf0f02772143f9a6fdbbee3cae132d38",
+      "upstream_sha256": "209866f51998ce3875360ab0444799d53850690ee2c2007ec97fb072cca838bb",
+      "upstream_commit": "290ce6981c6a215c5892666d549a63ed130bd178",
+      "backport": "pending",
+      "rationale": "State the existing local-presentability and small-index hypotheses explicitly in the overview and theorem docstring for the common endpoint-rank and resolved-family small-object construction. All declarations, proofs, imports, options, and comparison maps are unchanged."
+    }
+  ]
+}
