@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Analysis.Calculus.ContDiffTaylorAlgebra.Quotient
 
+import all MathlibExt.Analysis.Calculus.ContDiffTaylorAlgebra.Remainder
+
 /-!
 # Smooth Taylor evaluation in an augmented algebra
 
@@ -31,7 +33,6 @@ variable {n : ℕ} {A B : Type*} [CommRing A] [Algebra ℝ A] [CommRing B] [Alge
 
 local notation "E" => EuclideanSpace ℝ (Fin n)
 local notation "S" => smoothFunctions E
-local notation "J(" x ")" => Ideal.span (Set.range (increment x))
 
 private theorem varIdeal_pow_le_ker_aeval (k : ℕ) (I : Ideal A) (d : Fin n → A)
     (hd : ∀ i, d i ∈ I) (hI : I ^ (k + 1) = ⊥) :
@@ -58,9 +59,9 @@ private theorem sub_scalar_mem_ker (ε : A →ₐ[ℝ] ℝ) (a : A) :
   change ε (a - algebraMap ℝ A (ε a)) = 0
   simp
 
-/-- The unital real algebra homomorphism evaluating smooth functions at `coords` in an
-augmented commutative real algebra. If the `(k+1)`st power of its augmentation ideal is zero,
-this is the order-`k` Taylor map at the tuple of augmentations followed by polynomial
+/-- Given a commutative real algebra with augmentation `ε` whose augmentation ideal has
+vanishing `(k+1)`st power, the unital real algebra homomorphism evaluating smooth functions
+at `coords` is the order-`k` Taylor map at the tuple of augmentations followed by polynomial
 evaluation on the differences from those scalar coordinates. -/
 def evaluateAugmented (ε : A →ₐ[ℝ] ℝ) (k : ℕ) (coords : Fin n → A)
     (hε : RingHom.ker ε.toRingHom ^ (k + 1) = ⊥) : S →ₐ[ℝ] A :=
@@ -110,13 +111,13 @@ theorem evaluateAugmented_unique (ε : A →ₐ[ℝ] ℝ) (k : ℕ) (coords : Fi
   let x : E := WithLp.toLp 2 fun i ↦ ε (coords i)
   have hd (i : Fin n) : φ (increment x i) = coords i - algebraMap ℝ A (ε (coords i)) := by
     rw [increment_eq_sub, map_sub, AlgHom.commutes, hφ]
-  have h : (J(x)).map φ.toRingHom ≤ RingHom.ker ε.toRingHom := by
-    rw [Ideal.map_le_iff_le_comap, Ideal.span_le]
+  have h : (coordinateIdeal x).map φ.toRingHom ≤ RingHom.ker ε.toRingHom := by
+    rw [Ideal.map_le_iff_le_comap, coordinateIdeal, Ideal.span_le]
     rintro _ ⟨i, rfl⟩
     change φ (increment x i) ∈ RingHom.ker ε.toRingHom
     rw [hd]
     exact sub_scalar_mem_ker ε (coords i)
-  have hpow : J(x) ^ (k + 1) ≤ RingHom.ker φ.toRingHom := by
+  have hpow : coordinateIdeal x ^ (k + 1) ≤ RingHom.ker φ.toRingHom := by
     apply (Ideal.map_eq_bot_iff_le_ker φ).mp
     rw [Ideal.map_pow]
     exact le_bot_iff.mp ((Ideal.pow_right_mono h _).trans hε.le)

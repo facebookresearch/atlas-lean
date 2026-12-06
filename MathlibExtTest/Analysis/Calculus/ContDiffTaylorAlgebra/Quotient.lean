@@ -42,7 +42,7 @@ example (x : E₂) : taylorAlgHom x 2 (increment x 0 * increment x 1) =
 
 /-- The inverse sends the literal mixed class back to the product of the two smooth increments. -/
 example (x : E₂) : (smoothQuotientAlgEquiv x 2).symm (Ideal.Quotient.mk _ mixed) =
-    Ideal.Quotient.mk _ (increment x 0 * increment x 1) := by
+    Ideal.Quotient.mk (coordinateIdeal x ^ 3) (increment x 0 * increment x 1) := by
   rw [smoothQuotientAlgEquiv_symm_mk]
   simp
 

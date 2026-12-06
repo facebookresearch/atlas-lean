@@ -112,4 +112,26 @@ example (coords : Fin 1 → TaylorQuotient 1 2) :
         exact Ideal.pow_le_pow_right (by decide))) :=
   evaluateAugmented_eq_of_orders (augmentation 2) coords _ _
 
+private theorem real_augmentation_order_zero :
+    RingHom.ker (AlgHom.id ℝ ℝ).toRingHom ^ (0 + 1) = ⊥ := by
+  rw [zero_add, pow_one]
+  exact (RingHom.injective_iff_ker_eq_bot _).mp Function.injective_id
+
+/-- At order zero the evaluator gives the ordinary value of the square function at the
+nonzero real body, not the value at the origin. -/
+example : evaluateAugmented (AlgHom.id ℝ ℝ) 0 (fun _ : Fin 1 ↦ (3 : ℝ))
+    real_augmentation_order_zero (generator ^ 2) = 9 := by
+  rw [evaluateAugmented_apply, aeval_eq_eval]
+  let increments : E₁ := WithLp.toLp 2
+    (fun _ : Fin 1 ↦ (3 : ℝ) - algebraMap ℝ ℝ 3)
+  let body : E₁ := WithLp.toLp 2 (fun _ : Fin 1 ↦ (3 : ℝ))
+  change eval (fun i ↦ increments i) (polynomial 0 (generator ^ 2 : smoothFunctions E₁) body) = 9
+  rw [eval_polynomial]
+  simp only [Nat.zero_add, Finset.range_one, Finset.sum_singleton, Nat.factorial_zero,
+    Nat.cast_one, inv_one, one_mul, iteratedFDeriv_zero_apply]
+  change (body - 0) 0 ^ 2 = 9
+  rw [sub_zero]
+  change (3 : ℝ) ^ 2 = 9
+  norm_num
+
 end ContDiffTaylorEvaluationTest
