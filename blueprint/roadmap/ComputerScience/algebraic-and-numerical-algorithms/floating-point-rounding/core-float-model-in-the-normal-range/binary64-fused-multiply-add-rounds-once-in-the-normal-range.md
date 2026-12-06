@@ -6,11 +6,13 @@ The bounds are the smallest normal and the largest finite binary64 numbers. Subn
 
 Here the fused operation is `Float.Model.fma` in Lean's core bit model; this is not a hardware-conformance claim.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Round to nearest, ties to even](../fl.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Round to nearest, ties to even](../fl.md)
 
