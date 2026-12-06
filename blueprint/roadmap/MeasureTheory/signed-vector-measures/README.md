@@ -5,3 +5,7 @@ Signed, complex and vector-valued measures: construction, Hahn and Jordan decomp
 - [Hahn decomposition of signed measures](hahn-decomposition-of-signed-measures/README.md)
 - [Jordan decomposition of a finite signed measure](jordan-decomposition-of-signed-measures/README.md)
 - [Absolute continuity and decomposition of vector measures](absolute-continuity-and-decomposition-of-vector/README.md)
+- [Bounded measurable integration against complex measures](bounded-measurable-integration-against-complex-m/README.md)
+- [Complex measures](complex-measures/README.md)
+- [Regular signed-measure subspace and continuous integration](regular-signed-measure-subspace-and-continuous-i/README.md)
+- [Regular total variation of vector, signed and complex measures](regular-total-variation-of-vector-signed-and-com/README.md)

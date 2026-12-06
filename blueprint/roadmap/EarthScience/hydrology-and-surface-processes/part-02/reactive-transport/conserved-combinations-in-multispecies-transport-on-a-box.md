@@ -11,10 +11,6 @@ for all times in $I$, the total $\int_\Omega \ell^{\mathsf T} c$ is constant on 
 With molar concentrations, element-count rows of a balanced stoichiometric matrix give the particular interpretation as conserved
 element amounts; an arbitrary left-null row need not be an element-count row. Other domains are not covered.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - OpenStax, *Calculus Volume 3*, Section 6.8, the divergence theorem (Theorem 6.20), <https://openstax.org/books/calculus-volume-3/pages/6-8-the-divergence-theorem>.

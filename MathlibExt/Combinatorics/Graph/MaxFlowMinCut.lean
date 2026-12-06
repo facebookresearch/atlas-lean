@@ -391,74 +391,6 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
       by_cases h2 : (vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))
       · simp only [ite_eq_left h2, zero_sub]
       · simp only [ite_eq_right h2, sub_zero]
-  have hout1 : ∀ i c, (∑ b : V, (if vv i = c ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-      (vv (i + 1)) then δ else (0 : ℝ))) =
-      (if vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0) := by
-    intro i c
-    by_cases h : vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · rw [ite_eq_left h, Finset.sum_eq_single (vv (i + 1))]
-      · rw [ite_eq_left ⟨h.1, rfl, h.2⟩]
-      · intro b _ hb
-        rw [ite_eq_right]
-        exact fun hcon => hb hcon.2.1.symm
-      · intro hcon
-        exact absurd (Finset.mem_univ _) hcon
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro b _
-      rw [ite_eq_right]
-      exact fun hcon => h ⟨hcon.1, hcon.2.2⟩
-  have hout2 : ∀ i c, (∑ b : V, (if vv i = b ∧ vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-      (vv (i + 1)) then δ else (0 : ℝ))) =
-      (if vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0) := by
-    intro i c
-    by_cases h : vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · rw [ite_eq_left h, Finset.sum_eq_single (vv i)]
-      · rw [ite_eq_left ⟨rfl, h.1, h.2⟩]
-      · intro b _ hb
-        rw [ite_eq_right]
-        exact fun hcon => hb hcon.1.symm
-      · intro hcon
-        exact absurd (Finset.mem_univ _) hcon
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro b _
-      rw [ite_eq_right]
-      exact fun hcon => h ⟨hcon.2.1, hcon.2.2⟩
-  have hin1 : ∀ i c, (∑ u : V, (if vv i = u ∧ vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-      (vv (i + 1)) then δ else (0 : ℝ))) =
-      (if vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0) := by
-    intro i c
-    by_cases h : vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · rw [ite_eq_left h, Finset.sum_eq_single (vv i)]
-      · rw [ite_eq_left ⟨rfl, h.1, h.2⟩]
-      · intro b _ hb
-        rw [ite_eq_right]
-        exact fun hcon => hb hcon.1.symm
-      · intro hcon
-        exact absurd (Finset.mem_univ _) hcon
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro b _
-      rw [ite_eq_right]
-      exact fun hcon => h ⟨hcon.2.1, hcon.2.2⟩
-  have hin2 : ∀ i c, (∑ u : V, (if vv i = c ∧ vv (i + 1) = u ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-      (vv (i + 1)) then δ else (0 : ℝ))) =
-      (if vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0) := by
-    intro i c
-    by_cases h : vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · rw [ite_eq_left h, Finset.sum_eq_single (vv (i + 1))]
-      · rw [ite_eq_left ⟨h.1, rfl, h.2⟩]
-      · intro b _ hb
-        rw [ite_eq_right]
-        exact fun hcon => hb hcon.2.1.symm
-      · intro hcon
-        exact absurd (Finset.mem_univ _) hcon
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro b _
-      rw [ite_eq_right]
-      exact fun hcon => h ⟨hcon.1, hcon.2.2⟩
   have hper : ∀ i c,
       (((if (vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) then δ else (0 : ℝ)) -
       (if (vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) then δ else 0)) -
@@ -557,8 +489,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i _
-    simp only [hd_ind]
-    rw [Finset.sum_sub_distrib, hout1 i c, hout2 i c]
+    simp [hd_ind, Finset.sum_sub_distrib, ite_and]
   have hin : ∀ c, (∑ u, Δ u c) =
       ∑ i ∈ Finset.range n, ((if vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
           then δ else (0 : ℝ)) -
@@ -568,8 +499,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i _
-    simp only [hd_ind]
-    rw [Finset.sum_sub_distrib, hin1 i c, hin2 i c]
+    simp [hd_ind, Finset.sum_sub_distrib, ite_and]
   have hbal : ∀ c, (∑ b, Δ c b) - (∑ u, Δ u c) =
       (if vv 0 = c then δ else (0 : ℝ)) - (if vv n = c then δ else 0) := by
     intro c
@@ -592,20 +522,11 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
           apply Finset.sum_le_sum
           intro i _
           rw [hd_ind i a b]
-          have hY : (0 : ℝ) ≤ (if vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)) then δ else 0) := by
-            by_cases hC : (vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-                (vv (i + 1)))
-            · rw [ite_eq_left hC]; exact le_of_lt hδ_pos
-            · rw [ite_eq_right hC]
-          linarith
+          split_ifs <;> linarith
       _ ≤ ∑ _ ∈ Finset.range n, δ := by
           apply Finset.sum_le_sum
           intro i _
-          by_cases hC : (vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)))
-          · rw [ite_eq_left hC]
-          · rw [ite_eq_right hC]; exact le_of_lt hδ_pos
+          split_ifs <;> linarith
       _ = (n : ℝ) * δ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   have hΔ_ge : ∀ a b, -((n : ℝ) * δ) ≤ Δ a b := by
     intro a b
@@ -616,19 +537,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
           apply Finset.sum_le_sum
           intro i _
           rw [hd_ind i a b]
-          have hX0 : (0 : ℝ) ≤ (if vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)) then δ else 0) := by
-            by_cases hC : (vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-                (vv (i + 1)))
-            · rw [ite_eq_left hC]; exact le_of_lt hδ_pos
-            · rw [ite_eq_right hC]
-          have hY1 : (if vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)) then δ else 0) ≤ δ := by
-            by_cases hC : (vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-                (vv (i + 1)))
-            · rw [ite_eq_left hC]
-            · rw [ite_eq_right hC]; exact le_of_lt hδ_pos
-          linarith
+          split_ifs <;> linarith
   have hle' : ∀ a b, f' a b ≤ cap a b := by
     intro a b
     by_cases hF : ∃ i, i ∈ Finset.range n ∧ vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap
@@ -638,10 +547,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
         simp only [hgap]
         rw [ite_eq_left hlt, ha, hb]
       have hmi : m ≤ cap a b - f a b := by
-        have h1 : m ≤ gap i := by
-          rw [hm]; exact Finset.min'_le _ _ (Finset.mem_image_of_mem gap hi)
-        rw [hgi] at h1
-        exact h1
+        rw [← hgi]; exact hm_le i hi
       have h2 : Δ a b ≤ cap a b - f a b := le_trans (hΔ_le a b) (by linarith [hnnδ, hmi])
       simp only [hf']
       linarith [h2]
@@ -652,13 +558,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
       have h1 : ∀ i ∈ Finset.range n, d i a b ≤ 0 := by
         intro i hi
         rw [hd_ind i a b, ite_eq_right (hni i hi), zero_sub]
-        have hY : (0 : ℝ) ≤ (if vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-            (vv (i + 1)) then δ else 0) := by
-          by_cases hC : (vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)))
-          · rw [ite_eq_left hC]; exact le_of_lt hδ_pos
-          · rw [ite_eq_right hC]
-        exact neg_nonpos.mpr hY
+        split_ifs <;> linarith
       have h2 : Δ a b ≤ 0 := by
         simp only [hΔ]
         calc ∑ i ∈ Finset.range n, d i a b ≤ ∑ _ ∈ Finset.range n, (0 : ℝ) := Finset.sum_le_sum h1
@@ -675,10 +575,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
         simp only [hgap]
         rw [ite_eq_right hnge, ha, hb]
       have hmi : m ≤ f a b := by
-        have h1 : m ≤ gap i := by
-          rw [hm]; exact Finset.min'_le _ _ (Finset.mem_image_of_mem gap hi)
-        rw [hgi] at h1
-        exact h1
+        rw [← hgi]; exact hm_le i hi
       have h2 : -(f a b) ≤ Δ a b := by
         have h3 := hΔ_ge a b
         linarith [hnnδ, hmi]
@@ -692,13 +589,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
       have h1 : ∀ i ∈ Finset.range n, 0 ≤ d i a b := by
         intro i hi
         rw [hd_ind i a b, ite_eq_right (hni i hi), sub_zero]
-        have hX : (0 : ℝ) ≤ (if vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-            (vv (i + 1)) then δ else 0) := by
-          by_cases hC : (vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)))
-          · rw [ite_eq_left hC]; exact le_of_lt hδ_pos
-          · rw [ite_eq_right hC]
-        exact hX
+        split_ifs <;> linarith
       have h2 : 0 ≤ Δ a b := by
         simp only [hΔ]; exact Finset.sum_nonneg h1
       simp only [hf']
