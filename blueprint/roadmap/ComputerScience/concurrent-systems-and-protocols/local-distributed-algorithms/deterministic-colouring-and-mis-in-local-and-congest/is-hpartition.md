@@ -1,3 +1,4 @@
 # Is HPartition
 
-The fibers of `layer` form ordered classes; the bound includes the current class.
+A layer assignment is an H-partition of degree bound `A` if each vertex has at most `A`
+neighbours in its own or a higher-indexed layer.

@@ -1,3 +1,4 @@
 # Arboricity
 
-The minimum number of forest labels covering all edges.
+The least number of forests covering all edges if a finite cover exists, and zero
+otherwise.

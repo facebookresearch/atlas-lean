@@ -21,11 +21,13 @@ namespace WantedExt.ComputerScience.ArboricityHPartitions
 
 open MathlibExt.Combinatorics.SimpleGraph.NashWilliamsWanted
 
-/-- The minimum number of forest labels covering all edges. -/
+/-- The least number of forests covering all edges if a finite cover exists, and zero
+otherwise. -/
 public noncomputable def arboricity {V : Type*} (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | ∃ C : G.EdgeLabeling (Fin k), IsArboricityColoring C}
 
-/-- The fibers of `layer` form ordered classes; the bound includes the current class. -/
+/-- A layer assignment is an H-partition of degree bound `A` if each vertex has at most `A`
+neighbours in its own or a higher-indexed layer. -/
 @[expose] public def IsHPartition {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {ℓ : ℕ} (layer : V → Fin ℓ) (A : ℕ) : Prop :=
   ∀ v : V, ((G.neighborFinset v).filter (fun w => layer v ≤ layer w)).card ≤ A

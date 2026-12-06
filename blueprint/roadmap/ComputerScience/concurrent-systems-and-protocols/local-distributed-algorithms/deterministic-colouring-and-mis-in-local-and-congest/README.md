@@ -17,3 +17,4 @@
 - [Randomized (Delta+1)-list colouring in CONGEST in O(log^5 log n) rounds](randomized-colouring-congest.md)
 - [Randomized MIS in O(log Delta) + polylog-size deterministic time](randomized-mis-log-delta-shattering.md)
 - [Distributed algorithms for the Lovász local lemma](distributed-lovasz-local-lemma.md)
+- [Arboricity and h partition orientation](arboricity-and-h-partition-orientation.md)
