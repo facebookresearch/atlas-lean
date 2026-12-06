@@ -18,12 +18,11 @@ The adapted portions are the statement of `exists_conjStarAlgEquiv_oneDesign`, w
 variables, and its docstring, which AxQM states, without proof, as
 `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign`, and the heading and the first paragraph of
 the module documentation, which follow AxQM's module documentation. Changes made: the theorem is
-renamed into this file's namespace; its docstring now names the space and its scalars, adds a line
-on how the 2000 printing of Nielsen and Chuang words the exercise, and ends with a `Source:`
-paragraph; the first paragraph of the module documentation states the existence of the family,
-names the scalars and cites the exercise for that statement; the proof and the rest of the module
-documentation are new. The attribution notices of AxQM's NOTICE file that pertain to these portions
-are reproduced in `WantedExt/Sources/AxQM.md`.
+renamed into this file's namespace; its docstring is that of the wanted declaration it replaces,
+which added a `Source:` paragraph to AxQM's; the first paragraph of the module documentation
+states the existence of the family, names the scalars and cites the exercise for that statement;
+the proof and the rest of the module documentation are new. The attribution notices of AxQM's
+NOTICE file that pertain to these portions are reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -167,21 +166,15 @@ variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpac
   [FiniteDimensional 𝕜 E] [CompleteSpace E]
 /-- **There is a finite unitary `1`-design realising the completely depolarizing channel**
 (Nielsen & Chuang, Exercise 11.19, existential form). On any nontrivial finite-dimensional inner
-product space `E` over `𝕜 = ℝ` or `ℂ`, of dimension `d = finrank 𝕜 E`, there exist a finite family
-of unitaries `Uⱼ : E ≃ₗᵢ[𝕜] E` and a probability distribution `pⱼ` such that for **every**
-operator `A`,
+product space of dimension `d = finrank 𝕜 E`, there exist a finite family of unitaries
+`Uⱼ : E ≃ₗᵢ[𝕜] E` and a probability distribution `pⱼ` such that for **every** operator `A`,
 
 `∑ⱼ pⱼ Uⱼ A Uⱼ† = (tr A / d) • I`.
 
-In the 2000 printing, Nielsen and Chuang's Exercise 11.19 asks to show that there exists a set of
-unitary matrices `Uⱼ` and a probability distribution `pⱼ` such that, for any matrix `A`, their
-equation (11.85) holds, where `d` is the dimension of the Hilbert space `A` lives in.
-
-Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, 2000, Exercise 11.19; formalized by Axiomatic AI as
-`LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign` in
+Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Exercise 11.19;
+formalized by Axiomatic AI as `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign` in
 `AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167).
+`independent`, 2ccf167; difficulty band moderate).
 -/
 theorem exists_conjStarAlgEquiv_oneDesign [Nontrivial E] :
     ∃ (ι : Type) (_ : Fintype ι) (U : ι → (E ≃ₗᵢ[𝕜] E)) (p : ι → ℝ),

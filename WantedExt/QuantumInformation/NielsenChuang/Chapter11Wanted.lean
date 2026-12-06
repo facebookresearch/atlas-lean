@@ -37,6 +37,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Analysis.InnerProductSpace.DepolarizingTwirl
 
 @[expose] public section
 
