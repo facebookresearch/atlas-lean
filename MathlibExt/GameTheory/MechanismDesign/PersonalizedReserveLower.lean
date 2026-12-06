@@ -18,22 +18,39 @@ import Mathlib.Tactic.Linarith
 
 /-! # The eager reserve auction earns at least its virtual revenue
 
-Bidder `i` in the eager auction `eagerReserve n r`, against fixed rival bids `b`, wins on an upper
-set `W` of own bids with `(τ, ∞) ⊆ W ⊆ [τ, ∞)` (`Ioi_subset_winSet`, `winSet_subset_Ici`), and
-pays the bid-independent threshold `τ = eagerThreshold r b i` whenever it wins. Hence its
-expected payment over its own value law `ν i` is `τ · ν i (W)`
-(`integral_eagerReserve_pay_update`).
+Fix reserves `r` that are nonnegative for every bidder (`0 ≤ r`), a bidder `i` and rival bids
+`b`. Bidder `i`'s winning set `winSet r b i` is the set of own bids `z` with which `i` wins the
+eager auction `eagerReserve n r` at `Function.update b i z`. The threshold `eagerThreshold r b i`
+is the eager price when bidder `i` bids `bigBid r b i = r i + ∑ j, |b j| + 1`. With `0 ≤ r` that
+bid wins (`bigBid_mem_winSet`), every winning bid pays the threshold `τ`
+(`price_eq_eagerThreshold`), and `(τ, ∞) ⊆ winSet r b i ⊆ [τ, ∞)` (`Ioi_subset_winSet`,
+`winSet_subset_Ici`). A negative reserve can break these readings: for reserves `(-10, 0)` and
+bids `(0, 1)`, `bigBid` is `-8` and loses, the threshold is `0`, and bidder `0` wins with the
+bid `2` and pays `1`.
 
-For a raw-regular law `ν i` on `[0, ∞)` and a reserve `r i ≥ quantilePrice (ν i) 1`, the
-single-bidder threshold inequality `limitAtZero_add_integral_le_mul` then gives the **eager
-lower virtual-revenue inequality**
+For a finite measure `ν` of bidder `i`'s own bid and fixed rivals, the integral of its payment
+is `τ` times the real mass `ν.real (winSet r b i)` of the winning set
+(`integral_eagerReserve_pay_update`); for a probability law this is the expected payment, and
+the mass is the winning probability.
 
-`E[payᵢ] ≥ limitAtZero Rᵢ + E_b [∫_0^{sᵢ(b)} rightSlope Rᵢ]`   (`integral_eagerReserve_pay_ge`),
+Let bidder `i`'s value law `ν i` be a probability law with no mass on negative values that is
+raw-regular (`IsRegular`: its raw revenue curve `Rᵢ` is concave on `(0, 1]`; concavity alone
+does not give the support condition), and let `quantilePrice (ν i) 1 ≤ r i`. Against fixed
+rivals `b`, the single-bidder threshold inequality `limitAtZero_add_integral_le_mul` bounds the
+expected payment below by `limitAtZero Rᵢ + ∫_0^{sᵢ(b)} rightSlope Rᵢ`, where `sᵢ(b)` is the
+winning probability (`integral_eagerReserve_pay_update_ge`). For independent values (profile law
+`Measure.pi ν`) and an integrable payment of bidder `i`, averaging over profiles `b` drawn from
+that law gives the **eager lower virtual-revenue inequality**
 
-where `sᵢ(b) = ν i (W)` is bidder `i`'s winning probability against `b` and `Rᵢ` its raw revenue
-curve. No density, finite mean or attained monopoly price is assumed. Summed over bidders, this is
-the eager side of the Hartline–Roughgarden factor-two argument; the optimal-mechanism side is a
-per-bidder upper bound by the same virtual revenue.
+`limitAtZero Rᵢ + E_b [∫_0^{winProb ν r b i} rightSlope Rᵢ] ≤ E[payᵢ]`
+(`integral_eagerReserve_pay_ge`),
+
+and its quantile form `integral_eagerReserve_pay_ge_quantile`, which uses the eager auction's
+own interim allocation. No density, finite mean or attained monopoly price is assumed. The
+endpoint term `limitAtZero Rᵢ` can carry the whole bound: for the equal-revenue law the right
+slope vanishes. This bound is the eager-auction side of a factor-two comparison after Hartline
+and Roughgarden (EC 2009, Theorem 3.7 in §3.2, stated for regular laws with continuous positive
+densities on intervals, §2).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -47,10 +64,14 @@ variable {n : ℕ} [Nonempty (Fin n)] {r : Fin n → ℝ}
 
 /-! ### Winning sets and thresholds -/
 
-/-- Bidder `i`'s winning set against the rival bids `b`. -/
+/-- Bidder `i`'s winning set against the rival bids `b`: the own bids `z` with which `i` wins
+the eager auction with reserves `r` at the profile `Function.update b i z`. The `i`-th entry of
+`b` plays no role. -/
 def winSet (r b : Fin n → ℝ) (i : Fin n) : Set ℝ := {z | Wins r (Function.update b i z) i}
 
-/-- A bid that beats every rival and the reserve. -/
+/-- The bid `r i + ∑ j, |b j| + 1` of bidder `i` against the rival bids `b`. When every reserve
+is nonnegative (`0 ≤ r`) it wins (`bigBid_mem_winSet`). With a negative reserve it need not: for
+reserves `(-10, 0)` and bids `(0, 1)` it is `-8`, and bidder `0` loses with it. -/
 noncomputable def bigBid (r b : Fin n → ℝ) (i : Fin n) : ℝ := r i + ∑ j, |b j| + 1
 
 theorem bigBid_mem_winSet (hr : 0 ≤ r) (b : Fin n → ℝ) (i : Fin n) :
@@ -75,7 +96,12 @@ theorem bigBid_mem_winSet (hr : 0 ≤ r) (b : Fin n → ℝ) (i : Fin n) :
     unfold bigBid; linarith
   · unfold bigBid; linarith
 
-/-- **Eager threshold**: the price bidder `i` pays whenever it wins against `b`. -/
+/-- **Eager threshold**: the eager price at the profile where bidder `i` bids `bigBid r b i`
+against `b`. When every reserve is nonnegative it is the price bidder `i` pays at every winning
+bid (`price_eq_eagerThreshold`), and the winning set lies between the open and the closed ray
+above it (`Ioi_subset_winSet`, `winSet_subset_Ici`). With a negative reserve it can differ from
+that price: for reserves `(-10, 0)` and bids `(0, 1)` the threshold of bidder `0` is `0`, while
+its winning bid `2` pays `1`. -/
 noncomputable def eagerThreshold (r b : Fin n → ℝ) (i : Fin n) : ℝ :=
   eagerPrice r (Function.update b i (bigBid r b i))
 
@@ -127,7 +153,11 @@ theorem eagerReserve_pay_update (hr : 0 ≤ r) (b : Fin n → ℝ) (i : Fin n) (
     have hw : ¬ Wins r (Function.update b i z) i := hz
     rw [ite_eq_right hw]
 
-/-- **Conditional expected payment**: threshold times winning probability. -/
+/-- **Payment integral against fixed rivals.** Let every reserve be nonnegative and let `ν` be
+a finite measure of bidder `i`'s own bid. Against fixed rival bids `b`, the integral of bidder
+`i`'s payment is `eagerThreshold r b i` times the real mass `ν.real (winSet r b i)` of the
+winning set. For a probability law `ν` this is the expected payment, threshold times winning
+probability; under a measure of total mass `2` the mass can be `2`. -/
 theorem integral_eagerReserve_pay_update (hr : 0 ≤ r) (ν : Measure ℝ) [IsFiniteMeasure ν]
     (b : Fin n → ℝ) (i : Fin n) :
     ∫ z, (eagerReserve n r).pay (Function.update b i z) i ∂ν =
@@ -135,9 +165,12 @@ theorem integral_eagerReserve_pay_update (hr : 0 ≤ r) (ν : Measure ℝ) [IsFi
   simp_rw [eagerReserve_pay_update hr b i]
   rw [integral_indicator_const _ (measurableSet_winSet hr b i), smul_eq_mul, mul_comm]
 
-/-- **Conditional lower bound.** For a regular law and a reserve at least the bottom of its
-support, bidder `i`'s conditional expected payment dominates its virtual revenue on the winning
-set. -/
+/-- **Lower bound against fixed rivals.** Let every reserve be nonnegative, let `ν` be a
+probability law of bidder `i`'s value with no mass on negative values that is `IsRegular`, and let
+`quantilePrice ν 1 ≤ r i`. For fixed rival bids `b`, with `s = ν.real (winSet r b i)` the
+winning probability and `R = revenueCurve ν`,
+`limitAtZero R + ∫_0^s rightSlope R ≤ ∫ z, payᵢ (Function.update b i z) ∂ν`, the expected payment
+of bidder `i` against `b`. The endpoint term `limitAtZero R` can supply the whole bound. -/
 theorem integral_eagerReserve_pay_update_ge (hr : 0 ≤ r) {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (h0 : ν (Iio 0) = 0) (hreg : IsRegular ν) {i : Fin n} (hri : quantilePrice ν 1 ≤ r i)
     (b : Fin n → ℝ) :
@@ -156,7 +189,9 @@ section Marginal
 
 variable (ν : Fin n → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
 
-/-- Bidder `i`'s winning probability against `b`. -/
+/-- Bidder `i`'s winning mass against `b`: the real mass `(ν i).real (winSet r b i)` of its
+winning set under `ν i`. When `ν i` is a probability law, as in every theorem below, this is
+bidder `i`'s winning probability. -/
 noncomputable def winProb (r : Fin n → ℝ) (b : Fin n → ℝ) (i : Fin n) : ℝ :=
   (ν i).real (winSet r b i)
 
@@ -168,7 +203,12 @@ theorem measurable_winProb (r : Fin n → ℝ) (i : Fin n) :
   exact h.ennreal_toReal
 
 omit [Nonempty (Fin n)] in
-/-- Integrate the own coordinate first, then the rivals. -/
+/-- **Own coordinate inside, rivals outside.** For a product `Measure.pi ν` of probability laws
+and a function `g` integrable under it, the integral of `g` equals the average, over profiles `b`
+drawn from the product, of the integral of `g (Function.update b i z)` in `z` against `ν i` with
+the other coordinates of `b` fixed. The product form matters: for two equal fair binary bids and
+the indicator that they agree, the joint integral is `1`, while resampling the first bid
+independently gives `1/2`. -/
 theorem integral_eq_integral_integral_update_inner (i : Fin n) {g : (Fin n → ℝ) → ℝ}
     (hg : Integrable g (Measure.pi ν)) :
     ∫ t, g t ∂(Measure.pi ν) = ∫ b, (∫ z, g (Function.update b i z) ∂(ν i)) ∂(Measure.pi ν) := by
@@ -180,11 +220,15 @@ theorem integral_eq_integral_integral_update_inner (i : Fin n) {g : (Fin n → �
 
 end Marginal
 
-/-- **Eager lower virtual-revenue inequality** for one bidder. For an independent product of laws,
-bidder `i` with a raw-regular law on `[0, ∞)` and a reserve `r i ≥ quantilePrice (ν i) 1`, and an
-integrable payment of bidder `i`:
+/-- **Eager lower virtual-revenue inequality** for one bidder. Let every reserve be
+nonnegative, let the values be independent with probability laws `ν j` (profile law
+`Measure.pi ν`), let bidder `i`'s law give no mass to negative values and be `IsRegular`, let
+`quantilePrice (ν i) 1 ≤ r i`, and let bidder `i`'s payment be integrable under `Measure.pi ν`.
+With `Rᵢ = revenueCurve (ν i)`,
 
-`E[payᵢ] ≥ limitAtZero Rᵢ + E_b [∫_0^{winProb b} rightSlope Rᵢ]`. -/
+`limitAtZero Rᵢ + E_b [∫_0^{winProb ν r b i} rightSlope Rᵢ] ≤ E[payᵢ]`,
+
+the lower bound against fixed rivals averaged over profiles `b` drawn from `Measure.pi ν`. -/
 theorem integral_eagerReserve_pay_ge (hr : 0 ≤ r) (ν : Fin n → Measure ℝ)
     [∀ j, IsProbabilityMeasure (ν j)] {i : Fin n} (h0 : ν i (Iio 0) = 0)
     (hreg : IsRegular (ν i)) (hri : quantilePrice (ν i) 1 ≤ r i)
@@ -245,8 +289,10 @@ theorem eagerReserve_alloc_update (b : Fin n → ℝ) (i : Fin n) (z : ℝ) :
   · rw [indicator_of_mem hz, ite_eq_left (show Wins r (Function.update b i z) i from hz)]; rfl
   · rw [indicator_of_notMem hz, ite_eq_right (show ¬ Wins r (Function.update b i z) i from hz)]
 
-/-- **Pointwise quantile identification.** Away from the single quantile `q = winProb`, a
-quantile is below bidder `i`'s winning probability exactly when its price wins. -/
+/-- **Pointwise quantile identification.** Let every reserve be nonnegative, let `ν j` be
+probability laws, and let bidder `i`'s law give no mass to negative values. For a quantile
+`q ∈ (0, 1]` other than the winning probability `winProb ν r b i`, `q ≤ winProb ν r b i` exactly
+when the price `quantilePrice (ν i) q` wins against `b`. -/
 theorem le_winProb_iff (hr : 0 ≤ r) (ν : Fin n → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
     {i : Fin n} (h0 : ν i (Iio 0) = 0) {b : Fin n → ℝ} {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1)
     (hne : q ≠ winProb ν r b i) :
@@ -311,7 +357,9 @@ theorem le_winProb_iff (hr : 0 ≤ r) (ν : Fin n → Measure ℝ) [∀ j, IsPro
     calc q ≤ acceptProb (ν i) (quantilePrice (ν i) q) := le_acceptProb_quantilePrice h0 hq.2
       _ ≤ winProb ν r b i := measureReal_mono hsub
 
-/-- The interim allocation of bidder `i` at a report `z` is the probability that `z` wins. -/
+/-- For a product of probability laws, the eager auction's interim allocation of bidder `i` at a
+fixed own report `z` is the probability, over profiles `b` drawn from the product, that `z` wins
+against `b`. -/
 theorem interimAlloc_eagerReserve (ν : Fin n → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
     (i : Fin n) (z : ℝ) :
     interimAlloc (Measure.pi ν) (eagerReserve n r).alloc i z =
@@ -323,13 +371,16 @@ theorem interimAlloc_eagerReserve (ν : Fin n → Measure ℝ) [∀ j, IsProbabi
   rw [← integral_indicator_one hm]
   congr 1
 
-/-- **Eager lower virtual-revenue inequality, quantile form.** Under the hypotheses of
-`integral_eagerReserve_pay_ge`,
+/-- **Eager lower virtual-revenue inequality, quantile form.** Let every reserve be
+nonnegative, let the values be independent with probability laws `ν j`, let bidder `i`'s law give
+no mass to negative values and be `IsRegular`, let `quantilePrice (ν i) 1 ≤ r i`, and let bidder
+`i`'s payment be integrable under `Measure.pi ν`. With `Rᵢ = revenueCurve (ν i)`,
 
 `limitAtZero Rᵢ + ∫_{(0,1]} rightSlope Rᵢ(q) · Qᵢ(quantilePrice (ν i) q) dq ≤ E[payᵢ]`,
 
-where `Qᵢ` is bidder `i`'s interim allocation in the eager auction. This is the form of the
-per-bidder virtual-revenue upper bound for general mechanisms. -/
+where `Qᵢ` is bidder `i`'s interim allocation in this eager auction. The per-bidder upper bound
+for an incentive-compatible mechanism has the same form with that mechanism's own interim
+allocation, which need not be `Qᵢ`. -/
 theorem integral_eagerReserve_pay_ge_quantile (hr : 0 ≤ r) (ν : Fin n → Measure ℝ)
     [∀ j, IsProbabilityMeasure (ν j)] {i : Fin n} (h0 : ν i (Iio 0) = 0)
     (hreg : IsRegular (ν i)) (hri : quantilePrice (ν i) 1 ≤ r i)
