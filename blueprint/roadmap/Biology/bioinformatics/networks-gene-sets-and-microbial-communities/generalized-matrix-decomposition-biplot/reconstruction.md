@@ -1,3 +1,3 @@
 # Reconstruction
 
-The rank-at-most-`q` matrix represented by a triple of factors.
+The matrix `U diag(s) Vᵀ` of factors `U`, `V` and diagonal entries `s`.

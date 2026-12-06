@@ -1,3 +1,4 @@
 # Distinct Positive Singular Values
 
-Distinctness is required only among positive singular values.
+The positive singular values of `A` are pairwise distinct: two indices with the same positive
+singular value are equal.

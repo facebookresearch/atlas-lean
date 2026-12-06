@@ -1,3 +1,3 @@
 # Squared Row Distances
 
-Squared Euclidean distances between rows of a data matrix.
+The squared Euclidean distances between rows of `X`: entry `(i, k)` is `∑ⱼ (X i j − X k j)²`.
