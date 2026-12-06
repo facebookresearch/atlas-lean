@@ -14,7 +14,7 @@ $$
 \|F\|_{k,p} := \left(\mathbb{E}[|F|^p] + \sum_{j=1}^k \mathbb{E}\bigl[\|D^j F\|_{H^{\otimes j}}^p\bigr]\right)^{1/p}.
 $$
 
-For $F \in \mathbb{D}^{1,p}$ and $\varphi \in C_b^1(\mathbb{R})$, the chain rule $\varphi(F) \in \mathbb{D}^{1,p}$ and $D(\varphi(F)) = \varphi'(F)\, DF$ holds.
+For a continuously differentiable $\varphi : \mathbb{R} \to \mathbb{R}$ with $|\varphi'(x)| \le C(1 + |x|^\alpha)$ for some $\alpha \ge 0$, and $F \in \mathbb{D}^{1,p}$ with $p \ge \alpha + 1$, the chain rule holds: $\varphi(F) \in \mathbb{D}^{1, p/(\alpha + 1)}$ and $D(\varphi(F)) = \varphi'(F)\, DF$.
 
 ## Depends on
 

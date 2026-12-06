@@ -24,10 +24,6 @@ where both expectations are taken in $[0, \infty]$.
 - [Itô's formula for continuous semimartingales with bounded derivatives](../../it-s-formula/ito-formula-for-continuous-semimartingales-bound.md)
 - [Optional stopping theorem in continuous time](../../../martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
 
-## Expansion
-
-For $p \ge 2$, the proof combines Itô's formula for $|M_t|^p$ (or smooth convex approximations) with Doob's $L^p$ maximal inequality; for $0 < p < 2$, it follows via Lenglart's domination lemma or good-$\lambda$ inequalities.
-
 ## Sources
 
 - D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*, 3rd ed., Grundlehren der mathematischen Wissenschaften 293, Springer (1999), [Springer](https://link.springer.com/book/10.1007/978-3-662-06400-9), Chapter IV, Section 4, Theorem 4.1.
