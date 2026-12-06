@@ -1,3 +1,5 @@
 # Is Chain Recurrent
 
-Every point admits closed chains in the set with arbitrarily small jumps and long legs.
+Chain recurrence of a set $A$: for every point $z$ of $A$, every $\varepsilon > 0$ and every
+$T > 0$, there is a closed chain in $A$ through $z$ with jumps below $\varepsilon$ and legs of
+duration at least $T$.

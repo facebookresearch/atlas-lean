@@ -1,3 +1,4 @@
 # Oscillator State
 
-Configurations of nonzero complex oscillator coordinates.
+Configurations of $n$ oscillators: $n$-tuples of nonzero complex numbers,
+$(\mathbb{C} \setminus \{0\})^n$.
