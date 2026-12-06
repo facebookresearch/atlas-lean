@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 /-
 # Bridges from the shared card-shuffling definitions to the finite-group random walk API
 
-`SymmetricGroupRandomWalkShared.walkMatrix μ x y = μ (x⁻¹ * y)` is the transition matrix of the
-walk that multiplies on the right, with the walk's laws as rows, while
-`RandomWalkFiniteGroup.walkMatrix P x y = P (x * y⁻¹)` has them as columns. This module relates
+For every `μ : G → ℝ`, `SymmetricGroupRandomWalkShared.walkMatrix μ x y = μ (x⁻¹ * y)` is
+`RandomWalkFiniteGroup.walkMatrix μ x y = μ (x * y⁻¹)` reindexed by inversion. For a step law
+(`μ ≥ 0`, `∑ μ = 1`), the first has the laws of the walk by right multiplication as its rows, and
+the second has those of the walk by left multiplication as its columns. This module relates
 the two conventions and identifies `walkDistToUniform` and the swap instance of `pairStepLaw`
 with the objects that `GroupWalkTrace` and the random-transposition bounds are stated for:
 
@@ -41,17 +42,18 @@ section Walk
 
 variable {G : Type*} [Group G]
 
-/-- The shared matrix, whose rows are the laws of the walk by right multiplication, is
-`RandomWalkFiniteGroup.walkMatrix`, whose columns are the laws of the walk by left
-multiplication, reindexed by inversion. -/
+/-- For every `μ : G → ℝ`, the shared matrix is `RandomWalkFiniteGroup.walkMatrix μ` reindexed by
+inversion. For a step law (`μ ≥ 0`, `∑ μ = 1`), the first has the laws of the walk by right
+multiplication as its rows, and the second has those of the walk by left multiplication as its
+columns. -/
 theorem walkMatrix_eq_walkMatrix_inv (μ : G → ℝ) (x y : G) :
     walkMatrix μ x y = RandomWalkFiniteGroup.walkMatrix μ x⁻¹ y⁻¹ := by
   simp [walkMatrix, RandomWalkFiniteGroup.walkMatrix]
 
 variable [Fintype G] [DecidableEq G]
 
-/-- The entries of the powers of the shared matrix are convolution powers of the step law:
-`(walkMatrix μ ^ t) x y = convPow μ t (x⁻¹ * y)`. -/
+/-- For every `μ : G → ℝ`, the entries of the powers of the shared matrix are convolution powers
+of `μ`: `(walkMatrix μ ^ t) x y = convPow μ t (x⁻¹ * y)`. -/
 theorem walkMatrix_pow_apply (μ : G → ℝ) (t : ℕ) (x y : G) :
     (walkMatrix μ ^ t) x y = convPow μ t (x⁻¹ * y) := by
   have hM : walkMatrix μ =
