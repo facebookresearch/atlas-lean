@@ -34194,6 +34194,8 @@
 "Cslib.Crypto.PolynomialHashing.polyHash_eq_pow_add_sum": "16a3bef10f857ade",
 "Cslib.Crypto.PolynomialHashing.polyHash_isBoundedUniversal": "861c52d71de231a8",
 "Cslib.Crypto.PolynomialHashing.polyHash_isBoundedUniversal_zmod": "07b1ee10ac218f9d",
+"Cslib.Crypto.PrefixFreePRFEncoding.HasPrefixFreeQueries": "447f768214b7ef00",
+"Cslib.Crypto.PrefixFreePRFEncoding.prfSecure_prefixFreeEncoding": "6551f4aebd6b9452",
 "Cslib.Crypto.Privacy.BlatantlyNonPrivate": "72b5a83466a40d79",
 "Cslib.Crypto.Privacy.DifferentiallyPrivate": "595ad4041f002b64",
 "Cslib.Crypto.Privacy.DifferentiallyPrivate.add_remove_to_replace_one": "09871a93baceb27b",
