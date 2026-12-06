@@ -34,8 +34,8 @@ Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6.
 The *series-divisor* `(σ^A(k))_{k ≥ 1}` of a formal power series `A(q) = ∑ a(k) q^k`
 is defined in the paper (Definition 1) by `n a(n) = ∑_{i=1}^n σ^A(i) a(n-i)` for
 `n ≥ 1`, with `σ^A(r) = 0` unless `r` is a positive integer. No new definition is
-introduced: the statement that uses it, `glaisher_divisors_series_divisor_recurrences`,
-takes a sequence `s` together with that recurrence as a hypothesis, and it is proved in
+introduced. The theorem `MetaMathlibExt.glaisher_divisors_series_divisor_recurrences` is
+proved in
 `MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherDivisorsSeriesDivisorRecurrences`.
 Glaisher's divisor functions `d_A, …, d_G` and `σ̄₃`, `σ̃₃` are the divisor
 sums displayed in the paper's introduction; they are written inline below (local

@@ -13,17 +13,14 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 import Mathlib.Algebra.Ring.Int.Parity
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
-import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
 import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
-import MathlibExt.NumberTheory.SquareRepresentationCongruences
 import MathlibExt.NumberTheory.GlaisherOverpartitionDivisors
 import MathlibExt.RingTheory.PowerSeries.SeriesDivisorCalculus
-import MathlibExt.RingTheory.PowerSeries.SeriesDivisorPowRecursion
-
+import MathlibExt.RingTheory.PowerSeries.SeriesDivisorProduct
 
 /-!
 # Glaisher's divisor functions as series-divisors
