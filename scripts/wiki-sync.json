@@ -59869,6 +59869,7 @@
 "EuclideanGeometry.exists_brocard_points": "ecd0b3b483c910f8",
 "EuclideanGeometry.exists_ellipseDirectrix_of_foci": "a5ba6690722adcaf",
 "EuclideanGeometry.exists_seven_coloring": "b66246fbdcb7e34d",
+"EuclideanGeometry.exists_unique_brocard_points": "cbc7f7ec4da5cf44",
 "EuclideanGeometry.infDist_ellipseDirectrix": "01e3be4387d7413d",
 "EuclideanGeometry.isConvexPolygon_three_of_affineIndependent": "3ca89966e5dbf00e",
 "EuclideanGeometry.leastVertexAngle": "5c79422bb936cc82",

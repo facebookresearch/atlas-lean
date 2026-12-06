@@ -2093,6 +2093,7 @@
   "WantedExt/GameTheory/BayesianSmoothnessWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
   "WantedExt/Geometry/AMR37Problem2Wanted": {"to": "Geometry/discrete-geometry", "title": "Acute triangulations of the cube"},
   "WantedExt/Geometry/BourgainLinesIncidenceAIMCombinatoricsProblem249Wanted": {"to": "Geometry/discrete-geometry", "title": "Bourgain's incidence problem for lines"},
+  "WantedExt/Geometry/BrocardPointsWanted": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Cevians and isogonal conjugates"},
   "WantedExt/Geometry/CATZeroSpaceShared": {"to": "Geometry/metric-geometry", "title": "CAT(0) spaces"},
   "WantedExt/Geometry/CircleSquaringErdosProblem1124Wanted": {"to": "Geometry/discrete-geometry", "title": "Circle squaring by translations"},
   "WantedExt/Geometry/CircumscribingPolygonAMR131Problem0014Wanted": {"to": "Geometry/discrete-geometry", "title": "Circumscribing polygons of disjoint segments"},
