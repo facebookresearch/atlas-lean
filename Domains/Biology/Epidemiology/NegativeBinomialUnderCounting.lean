@@ -31,7 +31,7 @@ fresh draw, until a value is retained; the retained value has a zero-deflated la
 
 ## Implementation notes
 
-Uniform under-counting is `ProbabilityTheory.map_sub_compProd_binomialKernel` followed by main's
+Uniform under-counting is `ProbabilityTheory.map_sub_compProd_binomialKernel` followed by
 `ProbabilityTheory.binomialThinning_negBinomialMeasure`; zero replacement is
 `ProbabilityTheory.zeroReplacement`, whose masses and negative-binomial cases are proved in
 `MathlibExt.Probability.Distributions.ZeroReplacement`.
@@ -40,8 +40,8 @@ Uniform under-counting is `ProbabilityTheory.map_sub_compProd_binomialKernel` fo
 
 * J. O. Lloyd-Smith, *Maximum likelihood estimation of the negative binomial dispersion parameter
   for highly overdispersed data, with applications to infectious diseases*, PLoS ONE 2(2) (2007)
-  e180, <https://doi.org/10.1371/journal.pone.0000180>, Methods, sections 2.1.2 and 2.1.3, and
-  Discussion.
+  e180, <https://doi.org/10.1371/journal.pone.0000180>, Methods, sections 2.1.2 and 2.1.3, and the
+  Discussion's paragraph on uniform under-counting.
 -/
 
 @[expose] public section
@@ -76,8 +76,9 @@ neither the law of the retained value nor that it is not negative binomial with 
 
 Source: J. O. Lloyd-Smith, "Maximum likelihood estimation of the negative binomial dispersion
 parameter for highly overdispersed data, with applications to infectious diseases", PLoS ONE 2(2)
-(2007) e180 (the version read): Methods, sections 2.1.2 and 2.1.3, and Discussion; parts 2 to 5
-are derived here. -/
+(2007) e180 (the version read): Methods, sections 2.1.2 and 2.1.3, and the Discussion's paragraph
+on uniform under-counting, which credits part 1 to Lloyd-Smith et al. (2005); parts 2 to 5 are
+derived here. -/
 theorem uniformUnderCounting_and_zeroReplacement_nbOffspring {m k : ℝ} (hm : 0 ≤ m) (hk : 0 < k)
     (pu pz : I) (hpz : (pz : ℝ) < 1) :
     (nbOffspring m k ⊗ₘ binomialKernel pu).map (fun x => x.1 - x.2) =
