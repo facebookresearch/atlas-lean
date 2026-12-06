@@ -3,9 +3,10 @@
 **Setting.** Consider a mass-action network with $n$ species, three reactions and rank two (an
 $(n,3,2)$ network), dynamically nontrivial so that $\ker\Gamma$ of the stoichiometric matrix
 $\Gamma \in \mathbb{R}^{n\times 3}$ is spanned by a vector $u \in \mathbb{R}^3_{+} \cup \mathbb{R}^3_{-}$.
-Let $\Gamma_l \in \mathbb{R}^{n\times 3}$ be the source matrix (column $j$ is the source complex of
-reaction $j$) with rows $a_{i\cdot}$. Choose two rows $c, d$ of $\Gamma$ spanning its row space and
-write $\Gamma = \tilde\Gamma\,[c;\,d]$ with $\tilde\Gamma \in \mathbb{R}^{n\times 2}$ of rank two and top
+Let $\Gamma_l \in \mathbb{Z}_{\ge 0}^{n\times 3}$ be the source matrix (column $j$ is the
+nonnegative-integer source complex of reaction $j$) with rows $a_{i\cdot}$, and let the rate
+constants $\kappa \in \mathbb{R}^3$ be positive. Choose two rows $c, d$ of $\Gamma$ spanning its
+row space and write $\Gamma = \tilde\Gamma\,[c;\,d]$ with $\tilde\Gamma \in \mathbb{R}^{n\times 2}$ of rank two and top
 block the identity; then $u = c \times d$. At a positive equilibrium $\bar x$ there is $\mu \ne 0$ with
 $\kappa \circ \bar x^{\Gamma_l^{\mathsf T}} = \mu u$.
 
@@ -23,10 +24,7 @@ Consequently, in a planar three-reaction system: (i) a nonzero Jacobian determin
 source complexes to be affinely independent (span a triangle); (ii) $\det J > 0$ if and only if the
 three reaction vectors span a triangle with the same orientation as the triangle of source complexes;
 (iii) if the orientations are opposite, every positive equilibrium is a saddle and the system has no
-periodic orbit. More generally, a rank-two mass-action system without trivial species in which every
-positive equilibrium is a saddle (negative reduced Jacobian determinant) has no periodic orbit, since a
-periodic orbit on a two-dimensional stoichiometric class must surround an equilibrium that is not a
-saddle.
+periodic orbit in the closed nonnegative orthant.
 
 ## Expansion
 
@@ -39,8 +37,7 @@ projected onto species $i, j$. The identity $\mu u_k = |\mu u_k|$ (all $u_k$ sha
 turns the remaining factors into $\mu|\mu||u_1u_2u_3|$. In the planar case $\operatorname{sgn}\det J =
 \operatorname{sgn}\mu = \operatorname{sgn}u_k$ once the sources are positively oriented, so the sign of
 $u = c \times d$, the orientation of the reaction vectors, decides between saddles and possible
-oscillators. The paper's (4,3,2) example with $u_1=u_2=u_3=-1$ has all positive equilibria saddles and
-hence no periodic orbit.
+oscillators.
 
 ## Sources
 
