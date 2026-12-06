@@ -16,9 +16,9 @@ import Mathlib.Tactic.NormNum
 
 The source's example of a weight; a one-word text representation of the `3`-mers of `ACGTA`
 (non-vacuity of `weight_spec`, with the compression bound attained); a two-word text
-representation of the same multiset and the comparison the second clause gives; and a set with a
-word shorter than `k`, which is no text representation and whose weight differs from
-`|M| + k|W| - 1`.
+representation of the same multiset and the comparison the second clause gives; the case
+`k = 1`, with the `1`-mers of `ACA`; and a set with a word shorter than `k`, which is no text
+representation and whose weight differs from `|M| + k|W| - 1`.
 -/
 
 namespace Cslib.Bioinformatics.Assembly.KmerTextRepresentation
@@ -86,6 +86,21 @@ example (W : Finset (List Char)) (hW : IsTextRepresentation 3 M₃ W) :
         ∀ W', IsTextRepresentation 3 M₃ W' → W.card ≤ W'.card} := ⟨hrep, hfew⟩
   rw [← h] at hmem
   exact hmem.2 W hW
+
+/-- The `1`-mers of `ACA`: `A`, `C` and `A`. -/
+def M₁ : Multiset (List Char) := (kmers 1 "ACA".toList : Multiset (List Char))
+
+/-- The case `k = 1` of `weight_spec`: `{ACA}` is a text representation of `M₁`, its weight is
+`3 = |M₁| + 1 · 1 - 1`, and its compression ratio `(2 · 3 - 1) / 3 = 5 / 3` is at most the bound
+`1 + 1 - 1² / (|M₁| + 1 - 1) = 5 / 3`, which is less than `1 + 1`. -/
+example : weight ({"ACA".toList} : Finset (List Char)) = M₁.card + 1 * 1 - 1 ∧
+    ((1 + 1) * M₁.card - 1 : ℝ) / weight ({"ACA".toList} : Finset (List Char)) ≤
+      1 + 1 - 1 ^ 2 / (M₁.card + 1 - 1) ∧
+    (1 + 1 - 1 ^ 2 / (M₁.card + 1 - 1) : ℝ) < 1 + 1 := by
+  have hrep : IsTextRepresentation 1 M₁ {"ACA".toList} := ⟨by decide, by decide⟩
+  have h := weight_spec (k := 1) (by norm_num) M₁
+  refine ⟨by simpa using h.1 _ hrep, ?_⟩
+  exact_mod_cast h.2.2 _ hrep (by decide)
 
 /-- Every word of a text representation has length at least `k`: the `3`-mer multisets of the
 words of `{A, ACGT}` have as union the `3`-mer multiset `M` of `ACGT`, but `{A, ACGT}` is no text
