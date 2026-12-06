@@ -28,7 +28,7 @@ open scoped Matrix
 /-- **Bang–bang extremals of control-affine chemo-immunotherapy models.** For arbitrary
 vector fields `f`, `gu`, and `gv` on `Fin n → ℝ`, the state equation is
 `ẇ = f(w) + u • gu(w) + v • gv(w)` and the running cost is `ℓ(w) + A u + B v`.
-The Hamiltonian `H = L + p ⬝ᵥ (f + u • gu + v • gv)` is affine in each dose, with
+The Hamiltonian `H = ℓ(w) + A u + B v + p ⬝ᵥ (f + u • gu + v • gv)` is affine in each dose, with
 switching functions `φu(w, p) = A + p ⬝ᵥ gu(w)` and `φv(w, p) = B + p ⬝ᵥ gv(w)`.
 
 On a finite treatment interval `[0, T]`, assume nonnegative dose bounds, measurable controls
@@ -38,8 +38,8 @@ Then a positive switching function selects dose zero, and a negative one selects
 dose. Each dose is therefore at a boundary wherever its switching function is nonzero,
 almost everywhere. If a switching function vanishes, the Hamiltonian is independent of its
 dose. A singular arc is an interval on which that switching function vanishes; the minimum
-condition alone leaves that dose undetermined there. Isolated zeros do not assert singular
-arcs, and no finiteness of switches is claimed.
+condition does not determine that dose there (every admissible dose attains the same
+value). Isolated zeros do not assert singular arcs, and no finiteness of switches is claimed.
 
 The almost-everywhere formulation accounts for measurable controls and the minimum principle;
 the minimum condition is assumed, without asserting existence of extremals.
