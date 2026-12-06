@@ -24814,6 +24814,7 @@
   "WantedExt/ComputerScience/FOmegaTypeIntervalsWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Advanced type systems"},
   "WantedExt/ComputerScience/GraphIsomorphismQuasipolynomialWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Graph isomorphism in quasipolynomial time"},
   "WantedExt/ComputerScience/HRUSafetyUndecidabilityWanted": {"to": "ComputerScience/computer-security", "title": "Access control"},
+  "WantedExt/ComputerScience/HandlersAsHomomorphismsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
   "WantedExt/ComputerScience/HindleyMilnerPrincipalSchemesWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Hindley–Milner type inference"},
   "WantedExt/ComputerScience/IntegerHullBitSizeWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
   "WantedExt/ComputerScience/LaterProcessedNeighborsWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
