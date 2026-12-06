@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.Geometry.InverseAckermann
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Order.Filter.AtTopBot.Defs
+public import CSLibExt.Geometry.InverseAckermannInverseAckermannIsLittleOLevel
 
 /-!
 # Growth of the Davenport–Schinzel inverse Ackermann hierarchy
@@ -32,12 +33,6 @@ namespace Cslib.Algorithms.Lean.Geometry.DavenportSchinzel
 `t` tends to infinity. Both values are regarded as real numbers. -/
 theorem_wanted inverseAckermannLevel_succ_isLittleO (k : ℕ) :
     (fun t : ℕ ↦ (inverseAckermannLevel (k + 1) t : ℝ)) =o[atTop]
-      (fun t : ℕ ↦ (inverseAckermannLevel k t : ℝ))
-
-/-- The inverse Ackermann function is little-o of each fixed positive source row as the natural
-input `t` tends to infinity. Both values are regarded as real numbers. -/
-theorem_wanted inverseAckermann_isLittleO_level (k : ℕ) :
-    (fun t : ℕ ↦ (inverseAckermann t : ℝ)) =o[atTop]
       (fun t : ℕ ↦ (inverseAckermannLevel k t : ℝ))
 
 end Cslib.Algorithms.Lean.Geometry.DavenportSchinzel
