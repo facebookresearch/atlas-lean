@@ -29,7 +29,7 @@ $$
 D(P_{L, \theta}) = \left\{ \psi \in H^1(0, L) : \psi(L) = e^{i\theta} \psi(0) \right\}.
 $$
 
-With normalized deficiency vectors $e_+(x) = c_L e^{-x}$ and $e_-(x) = c_L e^{x-L}$ ($c_L = \sqrt{2/(1 - e^{-2L})}$), the von Neumann unitary $U(e_+) = e^{i\phi} e_-$ maps bijectively to the boundary phase via the unit-circle Möbius map $e^{i\theta} = (e^{-L} + e^{i\phi})/(1 + e^{-L}e^{i\phi})$. Each $P_{L, \theta}$ has purely discrete simple spectrum $\{(2\pi k + \theta)/L : k \in \mathbb{Z}\}$ with orthonormal eigenbasis $L^{-1/2} e^{i(2\pi k + \theta)x/L}$ and generates the twisted-periodic unitary translation group on $L^2(0, L)$.
+Each $P_{L, \theta}$ has purely discrete spectrum $\{(2\pi k + \theta)/L : k \in \mathbb{Z}\}$, with orthonormal eigenfunctions $L^{-1/2} e^{i(2\pi k + \theta)x/L}$.
 
 ## Depends on
 
@@ -46,3 +46,4 @@ With normalized deficiency vectors $e_+(x) = c_L e^{-x}$ and $e_-(x) = c_L e^{x-
 - M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5).
 - K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1.
 - G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 2, §2.6, the example (2.109)–(2.113), for the interval $(0, 2\pi)$.
+- G. Bonneau, J. Faraut and G. Valent, "Self-adjoint extensions of operators and the teaching of quantum mechanics", *American Journal of Physics* 69 (2001), 322–331. https://doi.org/10.1119/1.1328351, §5.3 (pp. 8–9), (14) and (15), and Appendix A.3 (p. 19): deficiency indices $(1, 1)$, the $\mathrm{U}(1)$ family $\psi(L) = e^{i\theta}\psi(0)$, and the discrete spectrum with its orthonormal eigenfunctions, for general $L$.

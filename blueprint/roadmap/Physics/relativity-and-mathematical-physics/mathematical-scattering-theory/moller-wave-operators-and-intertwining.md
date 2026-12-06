@@ -16,7 +16,6 @@ Whenever $W_\pm(H, H_0)$ exist:
 
 1. **Partial isometry:** $W_\pm(H, H_0)$ is a partial isometry with initial space $\mathcal{H}_{\mathrm{ac}}(H_0)$ ($W_\pm^* W_\pm = P_{\mathrm{ac}}(H_0)$) and closed final space $\operatorname{ran} W_\pm \subseteq \mathcal{H}_{\mathrm{ac}}(H)$.
 2. **Intertwining:** For every $s \in \mathbb{R}$, $e^{isH} W_\pm = W_\pm e^{isH_0}$, and consequently $W_\pm D(H_0) \subseteq D(H)$ with $H W_\pm \phi = W_\pm H_0 \phi$ for all $\phi \in D(H_0)$, and $f(H) W_\pm = W_\pm f(H_0)$ for every bounded Borel function $f : \mathbb{R} \to \mathbb{C}$.
-3. **Chain rule:** If $W_\pm(H_1, H_0)$ and $W_\pm(H_2, H_1)$ exist, then $W_\pm(H_2, H_0)$ exists and equals $W_\pm(H_2, H_1) W_\pm(H_1, H_0)$.
 
 ## Depends on
 

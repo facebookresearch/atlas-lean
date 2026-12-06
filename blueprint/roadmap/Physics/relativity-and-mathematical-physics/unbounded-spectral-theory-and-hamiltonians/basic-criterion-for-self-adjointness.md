@@ -16,7 +16,7 @@ Let $T : D(T) \to \mathcal{H}$ be a densely defined symmetric operator on a comp
 2. $\ker(T^* - i I) = \ker(T^* + i I) = \{0\}$, i.e., $n_+(T) = n_-(T) = 0$.
 3. $\operatorname{ran}(T + i I)$ and $\operatorname{ran}(T - i I)$ are both dense in $\mathcal{H}$.
 
-In both statements, the points $\pm i$ may be replaced by any pair $z_+, z_- \in \mathbb{C}$ with $\operatorname{Im} z_+ > 0$ and $\operatorname{Im} z_- < 0$. If $T$ is bounded below ($\langle \phi, T\phi \rangle \ge c\|\phi\|^2$), then $n_+(T) = n_-(T)$, and $T$ is essentially self-adjoint if and only if $\ker(T^* - \lambda I) = \{0\}$ for some real $\lambda < c$.
+In both statements, the points $\pm i$ may be replaced by any pair $z_+, z_- \in \mathbb{C}$ with $\operatorname{Im} z_+ > 0$ and $\operatorname{Im} z_- < 0$. If $T$ is bounded below ($\langle \phi, T\phi \rangle \ge c\|\phi\|^2$), then $T$ is essentially self-adjoint if and only if $\ker(T^* - \lambda I) = \{0\}$ for some real $\lambda < c$.
 
 ## Depends on
 

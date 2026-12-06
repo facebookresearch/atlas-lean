@@ -32,4 +32,4 @@ The proof shows that for $\mu > 0$ sufficiently large, $\|B(A \pm i\mu I)^{-1}\|
 ## Sources
 
 - M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5).
-- T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter V, §4.1.
+- T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter V, §4.1 (stability of self-adjointness), §4.2 (the case of relative bound 1), p. 289, and §4.4 (semibounded operators), p. 291.

@@ -32,5 +32,5 @@ Unlike the nonrelativistic Schrödinger Hamiltonian, $H_0$ is unbounded both abo
 
 ## Sources
 
-- B. Thaller, *The Dirac Equation*, Texts and Monographs in Physics, Springer, 1992. https://doi.org/10.1007/978-3-662-02753-0.
+- B. Thaller, *The Dirac Equation*, Texts and Monographs in Physics, Springer, 1992. https://doi.org/10.1007/978-3-662-02753-0, §1.4.4 (self-adjointness and spectrum of $H_0$), p. 11, and §4.3.3 (the Coulomb potential), p. 114.
 - T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter V, §5.4.

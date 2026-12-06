@@ -6,19 +6,7 @@ Let $T : D(T) \to \mathcal{H}$ be a densely defined closed symmetric operator on
 
 **Theorem (von Neumann 1929).**
 
-1. **First von Neumann formula:** The adjoint domain decomposes as the direct sum
-
-$$
-D(T^*) = D(T) \dot{+} \mathcal{K}_+ \dot{+} \mathcal{K}_-,
-$$
-
-which is orthogonal in the graph inner product $\langle u, v \rangle_T$ given by $\langle u, v \rangle + \langle T^* u, T^* v \rangle$, and for $\phi \in D(T)$, $\psi_+ \in \mathcal{K}_+$, $\psi_- \in \mathcal{K}_-$,
-
-$$
-T^*(\phi + \psi_+ + \psi_-) = T\phi + i\psi_+ - i\psi_-.
-$$
-
-2. **Existence and classification of self-adjoint extensions:** $T$ admits a self-adjoint extension ($T \subseteq A = A^* \subseteq T^*$) if and only if $n_+(T) = n_-(T)$. When $n_+(T) = n_-(T)$, the self-adjoint extensions of $T$ are in one-to-one correspondence with the unitary operators $U : \mathcal{K}_+ \to \mathcal{K}_-$ via
+**Existence and classification of self-adjoint extensions:** $T$ admits a self-adjoint extension ($T \subseteq A = A^* \subseteq T^*$) if and only if $n_+(T) = n_-(T)$. When $n_+(T) = n_-(T)$, the self-adjoint extensions of $T$ are in one-to-one correspondence with the unitary operators $U : \mathcal{K}_+ \to \mathcal{K}_-$ via
 
 $$
 D(T_U) = \{ \phi + \psi_+ + U\psi_+ : \phi \in D(T),\; \psi_+ \in \mathcal{K}_+ \},

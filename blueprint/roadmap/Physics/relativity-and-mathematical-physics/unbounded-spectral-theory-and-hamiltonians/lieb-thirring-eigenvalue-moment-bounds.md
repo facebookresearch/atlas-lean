@@ -31,9 +31,8 @@ for all $\gamma \ge \frac{3}{2}$ in every dimension $d \ge 1$ (Laptev–Weidl 20
 ## Proof depends on
 
 - [Lieb–Thirring kinetic energy inequality](../../../Analysis/function-spaces/lieb-thirring-kinetic.md)
-- [Birman–Schwinger principle for negative eigenvalues](birman-schwinger-principle.md)
 
 ## Sources
 
 - E. H. Lieb and W. Thirring, "Inequalities for the moments of the eigenvalues of the Schrödinger Hamiltonian and their relation to Sobolev inequalities", in *Studies in Mathematical Physics: Essays in Honor of Valentine Bargmann*, Princeton University Press, 1976, pp. 269–303. https://doi.org/10.1515/9781400868940-014.
-- R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.6 (the Lieb–Thirring inequality).
+- R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.6 (the Lieb–Thirring inequality), Chapter 5, §5.3 (the sharp bound for $\gamma = \frac{1}{2}$ in one dimension), p. 349, and Chapter 6, §6.2 (the Lieb–Thirring inequality with the semiclassical constant), p. 395.

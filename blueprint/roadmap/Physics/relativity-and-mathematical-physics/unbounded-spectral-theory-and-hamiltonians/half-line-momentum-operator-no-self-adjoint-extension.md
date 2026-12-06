@@ -1,6 +1,6 @@
 # Momentum operator on the half-line has no self-adjoint extension
 
-On $L^2(0, \infty)$, the momentum operator $P = -i\frac{d}{dx}$ on $C_c^\infty(0, \infty)$ is symmetric with deficiency indices $(1, 0)$, so it admits no self-adjoint extension and generates no unitary translation group.
+On $L^2(0, \infty)$, the momentum operator $P = -i\frac{d}{dx}$ on $C_c^\infty(0, \infty)$ is symmetric with deficiency indices $(1, 0)$ and admits no self-adjoint extension.
 
 Let $\mathcal{H} = L^2(0, \infty)$ with inner product $\int_0^\infty \overline{\phi}\,\psi\,dx$ (conjugate-linear in the first variable), and define the minimal half-line momentum operator
 
@@ -25,7 +25,7 @@ $$
 $$
 
 Therefore $\ker(P^* - i I) = \operatorname{span}\{e^{-x}\}$ has dimension $n_+(P) = 1$, whereas $\ker(P^* + i I) = \{0\}$ has dimension $n_-(P) = 0$.
-4. **Absence of self-adjoint extensions and unitary translations:** Because $n_+(P) = 1 \ne 0 = n_-(P)$, von Neumann's extension theorem implies that $P$ admits **no self-adjoint extension** on $L^2(0, \infty)$. By Stone's theorem, no extension of $P$ generates a strongly continuous one-parameter unitary group on $L^2(0, \infty)$ (right shifts on $(0, \infty)$ form a non-unitary isometric semigroup).
+4. **Absence of self-adjoint extensions:** Because $n_+(P) = 1 \ne 0 = n_-(P)$, von Neumann's extension theorem implies that $P$ admits **no self-adjoint extension** on $L^2(0, \infty)$.
 
 ## Depends on
 
@@ -42,3 +42,4 @@ Therefore $\ker(P^* - i I) = \operatorname{span}\{e^{-x}\}$ has dimension $n_+(P
 
 - M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5).
 - K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1.
+- G. Bonneau, J. Faraut and G. Valent, "Self-adjoint extensions of operators and the teaching of quantum mechanics", *American Journal of Physics* 69 (2001), 322–331. https://doi.org/10.1119/1.1328351, §5.2 (p. 8) and Appendix A.2 (pp. 18–19): the adjoint has domain $D_{\max}(0, +\infty)$, the closed domain is $\{\psi \in D_{\max}(0, +\infty) : \psi(0) = 0\}$, and the deficiency indices are $(1, 0)$, so no self-adjoint extension exists.

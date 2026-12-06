@@ -15,7 +15,6 @@ Deficiency indices, von Neumann's self-adjoint extension classification, the wor
 - [Weyl criterion for unbounded self-adjoint operators](weyl-criterion-for-unbounded-self-adjoint-operators.md)
 - [Weyl's essential spectrum theorem for unbounded self-adjoint operators](weyl-essential-spectrum-invariance-unbounded.md)
 - [Min–max principle for semibounded self-adjoint operators](unbounded-min-max-principle.md)
-- [Birman–Schwinger principle for negative eigenvalues](birman-schwinger-principle.md)
 - [Lieb–Thirring eigenvalue moment inequalities](lieb-thirring-eigenvalue-moment-bounds.md)
 - [Cwikel–Lieb–Rozenblum bound on negative eigenvalues](cwikel-lieb-rozenblum-bound.md)
 - [Persson's theorem for the bottom of the essential spectrum](persson-essential-spectrum-formula.md)

@@ -1,17 +1,19 @@
 # Mourre conjugate operator and positive commutator estimate
 
-A self-adjoint conjugate operator $A$ satisfies a Mourre estimate for $H$ on an energy interval $I$ when the localized commutator $E_I(H) i[H, A] E_I(H)$ is strictly positive modulo a compact error.
+A self-adjoint operator $A$ satisfies a Mourre estimate for $H$ on an energy interval $I$ when the localized commutator $E_I(H) i[H, A] E_I(H)$ is strictly positive modulo a compact error.
 
 Let $H$ and $A$ be self-adjoint operators on a separable complex Hilbert space $\mathcal{H}$ (inner product conjugate-linear in the first variable). Fix $z \in \rho(H)$ and consider the unitary group $e^{isA}$ ($s \in \mathbb{R}$).
 
 1. **Regularity class $C^k(A)$:** The operator $H$ belongs to $C^k(A)$ ($k = 1, 2$) if the map $s \mapsto e^{isA} (H - z I)^{-1} e^{-isA}$ is $k$-times strongly continuously differentiable in $\mathcal{B}(\mathcal{H})$. For $H \in C^1(A)$, the commutator form $i[H, A] = i(HA - AH)$ defines a bounded operator from $D(H)$ to $D(H)^*$ (and from $D(H)$ to $\mathcal{H}$ when $e^{isA} D(H) \subseteq D(H)$ and $[H, A]$ is $H$-bounded); for $H \in C^2(A)$, the double commutator $[[H, A], A]$ is similarly controlled.
-2. **Mourre positive commutator estimate:** Given a bounded open interval $I \subset \mathbb{R}$ with spectral projection $E_I(H)$, the operator $A$ is **conjugate to $H$ on $I$** (satisfies a **Mourre estimate** on $I$) if $H \in C^2(A)$ and there exist a constant $\alpha > 0$ and a compact operator $K$ on $\mathcal{H}$ such that
+2. **Mourre positive commutator estimate:** Given a bounded open interval $I \subset \mathbb{R}$ with spectral projection $E_I(H)$, $A$ satisfies a **Mourre estimate** for $H$ on $I$ if $H \in C^2(A)$ and there exist a constant $\alpha > 0$ and a compact operator $K$ on $\mathcal{H}$ such that
 
 $$
 E_I(H)\, i[H, A]\, E_I(H) \ge \alpha\, E_I(H) + K.
 $$
 
 If $K = 0$, the estimate is called a **strict Mourre estimate** on $I$. For the free Laplacian $H_0 = -\Delta$ on $L^2(\mathbb{R}^d)$ and the dilation generator $A = \frac{1}{2i}(x \cdot \nabla + \nabla \cdot x)$, the exact commutator identity $i[H_0, A] = 2H_0$ gives a strict Mourre estimate on every interval $I = (a, b)$ with $0 < a < b < \infty$ and $\alpha = 2a$.
+
+Here the Mourre estimate assumes $H \in C^2(A)$. Mourre's own definition of a conjugate operator, his conditions (a)–(e), is the hypothesis of the limiting absorption page.
 
 ## Depends on
 

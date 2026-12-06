@@ -2,7 +2,7 @@
 
 A Mourre positive commutator estimate on an energy interval $I$ forces eigenvalues in $I$ to be finite-dimensional and isolated, establishes the weighted resolvent bound as $\varepsilon \to 0$, and excludes singular continuous spectrum.
 
-Let $H$ and $A$ be self-adjoint operators on a separable complex Hilbert space $\mathcal{H}$ such that $A$ is a conjugate operator for $H$ at the points of a bounded open interval $I \subset \mathbb{R}$ in Mourre's sense: $H$ and $A$ satisfy his conditions (a)–(e) (Mourre 1981, pp. 391–392), among them that $e^{iA\theta}$ leaves $D(H)$ invariant with $\sup_{|\theta| \le 1} \|H e^{iA\theta}\psi\| < \infty$ for $\psi \in D(H)$ (b), that the double commutator is bounded from $\mathcal{H}_{+2}$ to $\mathcal{H}_{-2}$ (d), and the positive commutator estimate $E_I(H)\,i[H, A]\,E_I(H) \ge \alpha E_I(H) + K$ with $\alpha > 0$ and $K$ compact (e). Write $\langle A \rangle = (1 + A^2)^{1/2}$.
+Let $H$ and $A$ be self-adjoint operators on a separable complex Hilbert space $\mathcal{H}$ such that $A$ is a conjugate operator for $H$ at the points of a bounded open interval $I \subset \mathbb{R}$ in Mourre's sense: $H$ and $A$ satisfy the five conditions (a)–(e) of his definition (Mourre 1981, pp. 391–392), the last being the positive commutator estimate $E_I(H)\,i[H, A]\,E_I(H) \ge \alpha E_I(H) + K$ with $\alpha > 0$ and $K$ compact. Write $\langle A \rangle = (1 + A^2)^{1/2}$.
 
 **Theorem (Mourre 1981).**
 

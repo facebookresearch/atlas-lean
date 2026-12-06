@@ -12,10 +12,7 @@ $$
 
 is a compact operator on $\mathcal{H}$, then $\sigma_{\mathrm{ess}}(B) = \sigma_{\mathrm{ess}}(A)$.
 
-**Corollary (Relatively compact perturbations and Schrödinger operators).**
-
-1. If $B = A + V$ where $V$ is symmetric and **relatively $A$-compact** (meaning $D(A) \subseteq D(V)$ and $V(A - i I)^{-1}$ is compact), then $V$ is infinitesimally $A$-bounded, $A + V$ is self-adjoint on $D(A)$, and $\sigma_{\mathrm{ess}}(A + V) = \sigma_{\mathrm{ess}}(A)$.
-2. On $L^2(\mathbb{R}^d)$ ($d \ge 1$), if $V = V_1 + V_2$ is real-valued with $V_1 \in L^p(\mathbb{R}^d)$ for some $p \ge 2$ satisfying $p > d/2$, and $V_2 \in L^\infty(\mathbb{R}^d)$ satisfying $\lim_{|x|\to\infty} V_2(x) = 0$, then $V$ is relatively $(-\Delta)$-compact, so $H = -\Delta + V$ satisfies $\sigma_{\mathrm{ess}}(H) = [0, \infty)$.
+**Corollary (Relatively compact perturbations).** If $B = A + V$ where $V$ is symmetric and **relatively $A$-compact** (meaning $D(A) \subseteq D(V)$ and $V(A - i I)^{-1}$ is compact), then $V$ is infinitesimally $A$-bounded, $A + V$ is self-adjoint on $D(A)$, and $\sigma_{\mathrm{ess}}(A + V) = \sigma_{\mathrm{ess}}(A)$.
 
 ## Depends on
 

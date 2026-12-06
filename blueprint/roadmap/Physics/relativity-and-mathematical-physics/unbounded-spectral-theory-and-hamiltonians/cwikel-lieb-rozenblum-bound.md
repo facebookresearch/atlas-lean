@@ -10,7 +10,7 @@ $$
 N_-(-\Delta + V) \le L_{0, d} \int_{\mathbb{R}^d} V_-(x)^{d/2}\,dx.
 $$
 
-The bound is the critical $\gamma = 0$ endpoint of the Lieb–Thirring family and fails in dimensions $d = 1, 2$, where any nonzero nonpositive potential $V \in C_c^\infty(\mathbb{R}^d)$ produces at least one negative bound state regardless of how small $\|V_-\|_{L^{d/2}}$ is. Lieb's path-integral proof via the Birman–Schwinger operator and the heat kernel $e^{t\Delta}$ yields the explicit constant $L_{0, 3} \le 0.1156$ in dimension $d = 3$ (compared with the semiclassical constant $L^{\mathrm{cl}}_{0, 3} = (6\pi^2)^{-1} \approx 0.01689$).
+The bound is the critical $\gamma = 0$ endpoint of the Lieb–Thirring family and fails in dimensions $d = 1, 2$, where any nonzero nonpositive potential $V \in C_c^\infty(\mathbb{R}^d)$ produces at least one negative bound state regardless of how small $\|V_-\|_{L^{d/2}}$ is. Lieb's path-integral proof via the Birman–Schwinger operator and the heat kernel $e^{t\Delta}$ gives $L_{0, 3} \le 6.86924\, L^{\mathrm{cl}}_{0, 3} \approx 0.1160$ in dimension $d = 3$ (compared with the semiclassical constant $L^{\mathrm{cl}}_{0, 3} = (6\pi^2)^{-1} \approx 0.01689$).
 
 ## Depends on
 
@@ -18,7 +18,6 @@ The bound is the critical $\gamma = 0$ endpoint of the Lieb–Thirring family an
 
 ## Proof depends on
 
-- [Birman–Schwinger principle for negative eigenvalues](birman-schwinger-principle.md)
 - [Trace-class operators on an arbitrary Hilbert space](../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
 
 ## Sources
@@ -29,3 +28,4 @@ The bound is the critical $\gamma = 0$ endpoint of the Lieb–Thirring family an
 - R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.5 (the Cwikel–Lieb–Rozenblum inequality).
 - G. V. Rozenblum, "Distribution of the discrete spectrum of singular differential operators", *Doklady Akademii Nauk SSSR* 202 (1972), 1012–1015; English translation in *Soviet Mathematics Doklady* 13 (1972), 245–249 (the announcement).
 - G. V. Rozenblum, "Distribution of the discrete spectrum of singular differential operators", *Izvestiya Vysshikh Uchebnykh Zavedenii. Matematika* 1976, no. 1, 75–86 (the detailed paper).
+- R. L. Frank, "The Lieb–Thirring inequalities: recent results and open problems", arXiv:2007.09326v1, §4.5, p. 19 (Lieb's bound $L_{0,3} \le 6.86924\, L^{\mathrm{cl}}_{0,3}$).

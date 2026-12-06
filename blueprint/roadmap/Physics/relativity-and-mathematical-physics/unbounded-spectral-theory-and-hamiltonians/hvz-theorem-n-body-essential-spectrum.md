@@ -30,3 +30,5 @@ Break this node into: (1) center-of-mass and cluster-coordinate orthogonal decom
 
 - M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9).
 - G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 11, §11.2, Theorem 11.2 (HVZ), for atoms, with the Hamiltonian (11.6).
+- H. L. Cycon, R. G. Froese, W. Kirsch and B. Simon, *Schrödinger Operators with Application to Quantum Mechanics and Global Geometry*, Texts and Monographs in Physics, Springer, 1987. https://doi.org/10.1007/978-3-540-77522-5, Chapter 3, §3.3 (the HVZ theorem), p. 32.
+- J. Dereziński and C. Gérard, *Scattering Theory of Classical and Quantum N-Particle Systems*, Texts and Monographs in Physics, Springer, 1997. https://doi.org/10.1007/978-3-662-03403-3, Chapter 6, §6.2 (HVZ theorem), p. 276.
