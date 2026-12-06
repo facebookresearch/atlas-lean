@@ -1,4 +1,5 @@
 # Is Boundary Profile
 
-A positive classical susceptible profile with contact at `e` and the
-Neumann condition at the opposite endpoint `n`.
+`u` is `C²` on `[0, L]`, satisfies `-dS * u'' x = Λ - u x` on `(0, L)`, is
+positive on `[0, L]`, has `u' n = 0` at the Neumann endpoint `n` (derivative within
+`[0, L]`), and touches `h` at the contact endpoint: `u e = h e`.

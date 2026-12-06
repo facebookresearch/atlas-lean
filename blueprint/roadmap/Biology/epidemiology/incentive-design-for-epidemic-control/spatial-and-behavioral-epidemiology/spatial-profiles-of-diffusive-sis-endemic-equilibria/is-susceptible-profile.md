@@ -1,4 +1,4 @@
 # Is Susceptible Profile
 
-A classical susceptible profile on a closed interval, satisfying the
-recruitment equation on its interior.
+`u` is `C²` on `[a, b]` and satisfies `-dS * u'' x = Λ - u x` for every
+`x ∈ (a, b)`.
