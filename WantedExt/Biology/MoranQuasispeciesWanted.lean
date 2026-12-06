@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Dynamics.Quasispecies
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Real
@@ -30,10 +30,6 @@ namespace WantedExt.Biology.MoranQuasispeciesWanted
 
 open MeasureTheory Filter Topology
 
-/-- The frequency simplex on `N` genotypes: nonnegative coordinates summing to one. -/
-def eigenSimplex (N : ℕ) : Set (Fin N → ℝ) :=
-  {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1}
-
 /-- Eigen's quasispecies vector field, `xᵢ' = ∑ₖ fₖ Qₖᵢ xₖ - xᵢ ∑ₖ fₖ xₖ`, where `f`
 are the genotype fitnesses and `Qₖᵢ` is the probability that an offspring of genotype `k`
 has genotype `i`. A polynomial in `x`, hence defined for all real inputs. -/
@@ -49,8 +45,7 @@ def IsEigenSolution (N : ℕ) (f : Fin N → ℝ) (Q : Fin N → Fin N → ℝ)
     HasDerivAt (fun s => x s i) (eigenField N f Q (x t) i) t
 
 /-- The Moran replacement move `z - eᵢ + eⱼ`: one `i` individual dies and is replaced by
-a `j` individual. For `i ≠ j` this preserves the total population; natural subtraction is
-totalized at `z i = 0`. -/
+a `j` individual. Natural subtraction is totalized at `z i = 0`. -/
 def moranMove (N : ℕ) (z : Fin N → ℕ) (i j : Fin N) : Fin N → ℕ :=
   Function.update (Function.update z i (z i - 1)) j (z j + 1)
 
@@ -112,12 +107,10 @@ dynamics is the infinite-population limit of the Moran model, with time measured
 of `λ m` Moran steps.
 
 The source's "`Z_0/m → x^0`" is read as convergence in probability, the standard
-hypothesis for density-dependent Markov-chain limits; positivity of `λ` (needed for the
-time change `⌊λ m t⌋₊` to advance) is the source's standing assumption alongside
-`λ ≥ max f`. The chains for all `m` share one probability space; the conclusion involves
-only their marginal laws. In the single-peak two-type specialization the limit equation
-is the logistic equation whose interior rest point is
-`MathlibExt.Biology.Dynamics.Quasispecies.masterEquilibrium`.
+hypothesis for density-dependent Markov-chain limits; positivity of `λ` is presupposed by
+the division by `λ m` in the transition probabilities, alongside the source's `λ ≥ max f`.
+The chains for all `m` share one probability space; the conclusion involves only their marginal
+laws.
 
 Source: J. Dalmau, "Convergence of a Moran model to Eigen's quasispecies model",
 arXiv:1404.2133 (2014), Theorem 3.1, https://doi.org/10.48550/arXiv.1404.2133. Published
@@ -131,7 +124,7 @@ public theorem_wanted tendsto_moran_quasispecies
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (Z : ℕ → ℕ → Ω → (Fin N → ℕ))
     (hchain : ∀ m : ℕ, 0 < m → IsMoranChain N f Q m lam (Z m) P)
-    (x0 : Fin N → ℝ) (hx0 : x0 ∈ eigenSimplex N)
+    (x0 : Fin N → ℝ) (hx0 : (∀ i, 0 ≤ x0 i) ∧ ∑ i, x0 i = 1)
     (hinit : ∀ ε : ℝ, 0 < ε →
       Tendsto (fun m => P.real {ω | ε < ‖scaledCount N m (Z m 0 ω) - x0‖}) atTop (𝓝 0))
     (x : ℝ → Fin N → ℝ) (hxsol : IsEigenSolution N f Q x0 x)

@@ -4,7 +4,6 @@ Finite-population Moran models with mutation as replication error, their infinit
 
 - [Critical curve of the sharp-peak Moran model](critical-curve-of-the-sharp-peak-moran-model.md)
 - [Critical population size and error threshold of the Moran quasispecies](critical-population-size-and-error-threshold-of-the-moran-quasispecies.md)
-- [Eigen Simplex](eigen-simplex.md)
 - [Eigen Field](eigen-field.md)
 - [Is Eigen Solution](is-eigen-solution.md)
 - [Moran Move](moran-move.md)
