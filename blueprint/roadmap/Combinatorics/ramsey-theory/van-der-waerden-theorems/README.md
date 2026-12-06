@@ -2,6 +2,9 @@
 
 Monochromatic arithmetic progressions: van der Waerden's theorem and van der Waerden numbers (off-diagonal, W(3,k)), short or large-difference progressions, rainbow progressions, descending waves, accessible sets and diffsequences, and progression-free Ramsey sets.
 
+- [Forces Progression](forces-progression.md)
+- [Positive Forcing Sizes](positive-forcing-sizes.md)
+- [Van Der Waerden Number](van-der-waerden-number.md)
 - [Van der Waerden forcing number for intervals starting at zero](van-der-waerden-forcing-number.md)
 - [The positive van der Waerden number attains the forcing property](van-der-waerden-number-attains-forcing-property.md)
 - [The one-term van der Waerden number is one](van-der-waerden-number-for-one-term.md)

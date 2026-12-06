@@ -23350,6 +23350,7 @@
   "WantedExt/Combinatorics/UniversalCycleSubsetsWanted": {"to": "Combinatorics/combinatorics-on-words/finite-words", "title": "Universal cycles for k-subsets"},
   "WantedExt/Combinatorics/UpperBoundSimplicialSpheresWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Upper bound theorem for simplicial spheres"},
   "WantedExt/Combinatorics/ValidOrderingWanted": {"to": "Combinatorics/additive-combinatorics/zero-sum-subset-sums", "title": "Rearrangements with distinct partial sums"},
+  "WantedExt/Combinatorics/VanDerWaerdenForcingNumberWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Van der Waerden forcing number for intervals starting at zero"},
   "WantedExt/Combinatorics/VanDerWaerdenThreeKErdosProblem721Wanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Van der Waerden numbers W(3, k)"},
   "WantedExt/Combinatorics/WeakMasonWanted": {"to": "Combinatorics/matroid-theory", "title": "Mason's conjectures on independent sets"},
   "WantedExt/Combinatorics/WeightedProjectiveSimplexIDPWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Weighted projective space simplices"},
