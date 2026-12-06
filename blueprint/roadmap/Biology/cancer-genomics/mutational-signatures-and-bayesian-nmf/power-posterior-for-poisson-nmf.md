@@ -18,7 +18,9 @@ so any sampler for the standard posterior targets $\pi_\xi$ after scaling the lo
 
 **Choosing the power.** $\xi$ is chosen by simulation: fit pilot signatures and loadings $(R^\star, L^\star)$ to the data, generate pilot data sets from perturbed data-generating processes anchored at them (well specified $X \sim \mathrm{Poisson}(L^\star R^\star)$; contaminated by a per-sample Dirichlet noise signature carrying a fraction $\alpha$ of each sample's total loading; per-sample Dirichlet perturbations of each signature at expected cosine error $\gamma$; negative binomial counts with variance $\kappa$ times the mean), and pick the $\xi$ that recovers the pilot signatures best across all of them.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Reconstruction matrix in nonnegative matrix factorization](recon.md)
 
