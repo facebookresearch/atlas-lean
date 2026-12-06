@@ -20,7 +20,7 @@ reflect zero terms, so the target degree list is obtained by filtering the sourc
 
 public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.GlobalBoundedDeterminants
+namespace MathlibExt.AlgebraicGeometry.BoundedDeterminantBaseChange
 
 open CategoryTheory CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry
@@ -42,8 +42,10 @@ private def extended : BoundedProjectiveDeterminants.Complex S where
     let := g.hom.toAlgebra
     exact inferInstanceAs (Module.Projective S (S ⊗[R] C.cochain.X i))
 
-/-- The actual bounded source target includes the full scalar complex
-and exact zero-support trim. -/
+/-- For a ring map $R \to S$ and a bounded complex $C$ of finite projective $R$-modules, take the
+complex with terms $S \otimes_R C^i$ and differentials induced by those of $C$. Its comparison with
+termwise scalar extension is the identity. Its ordered degree list retains precisely the source
+degrees $i$ for which $S \otimes_R C^i$ is nonzero. -/
 def scalarPresentation : ScalarPresentation g C where
   target := extended g C
   cochain := Iso.refl _
@@ -58,4 +60,10 @@ def scalarPresentation : ScalarPresentation g C where
       exact ⟨And.right, fun h ↦
         ⟨fun hzero ↦ h ((ModuleCat.extendScalars g.hom).map_isZero hzero), h⟩⟩
 
-end WantedExt.AlgebraicGeometry.GlobalBoundedDeterminants
+/-- The comparison of `scalarPresentation g C` with termwise scalar extension is the identity: in
+every degree it sends each element to itself. -/
+theorem scalarPresentation_cochain_apply (i : ℤ) (x : (scalarComplex g C.cochain).X i) :
+    ((scalarPresentation g C).cochain.hom.f i) x = x :=
+  rfl
+
+end MathlibExt.AlgebraicGeometry.BoundedDeterminantBaseChange
