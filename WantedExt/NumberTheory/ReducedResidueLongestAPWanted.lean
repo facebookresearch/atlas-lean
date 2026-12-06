@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.ReducedResidueLongestAPIsLeastLongestAPLen
 public import MathlibExt.NumberTheory.ReducedResidueLongestAPIsGreatestLongestAPLength
 public import MathlibExt.NumberTheory.ReducedResidueEvenSquarefreeBounds
 public import MathlibExt.NumberTheory.ReducedResidueCenteredNonSquarefree
+public import MathlibExt.NumberTheory.ReducedResidueLongestAPAbsLeastAPLengthOddSquarefree
 
 /-!
 # Longest arithmetic progressions in the reduced residue systems `R_m(n)`
@@ -35,7 +36,9 @@ The definitions, the squarefree fixed-difference bound, the formula for twice an
 the absolute least residue formula and minimum for primes congruent to three modulo four are in
 `MathlibExt.NumberTheory.ReducedResidueLongestAP`. The formula for `g(p)` for primes congruent
 to one modulo four is in
-`MathlibExt.NumberTheory.ReducedResidueLongestAPAbsLeastAPLengthPrimeOfModFourEqOne`.
+`MathlibExt.NumberTheory.ReducedResidueLongestAPAbsLeastAPLengthPrimeOfModFourEqOne`. The
+result `absLeastAPLength_odd_squarefree` for odd squarefree `n` is proved in
+`MathlibExt.NumberTheory.ReducedResidueLongestAPAbsLeastAPLengthOddSquarefree`.
 
 Source: Chaninat Phothila, Natthakan Thoket and Narakorn Rompurk Kanasri, *Length of the Longest
 Arithmetic Progressions in a Certain Reduced Residue System*, INTEGERS 26 (2026), Article A6.
@@ -54,21 +57,6 @@ Arithmetic Progressions in a Certain Reduced Residue System*, INTEGERS 26 (2026)
 Theorem 1 (`integers-2026-A6-thm-1`). -/
 public theorem_wanted absLeastAPLength_prime_pow {p r : ℕ} (hp : p.Prime) (hr : 1 ≤ r)
     (h : p = 2 ∨ 2 ≤ r) : absLeastAPLength (p ^ r) = p ^ (r - 1)
-
-/-- **Longest progressions of absolute least residues: odd squarefree composite moduli.** Let
-$n > 1$ be an odd squarefree natural number that is not prime, let $P$ be its largest prime
-factor and $d = n / P$, and let $g(n)$ be the length of the longest arithmetic progression in the
-absolute least reduced residue system modulo $n$. Then
-$g(n) = \lfloor P - (P + 1)/(2d) \rfloor$.
-
-Source: Chaninat Phothila, Natthakan Thoket and Narakorn Rompurk Kanasri, *Length of the Longest
-Arithmetic Progressions in a Certain Reduced Residue System*, INTEGERS 26 (2026), Article A6,
-Theorem 1 (`integers-2026-A6-thm-1`). -/
-public theorem_wanted absLeastAPLength_odd_squarefree {n : ℕ} (hn : 1 < n) (hodd : Odd n)
-    (hsq : Squarefree n) (hnp : ¬ n.Prime) :
-    (absLeastAPLength n : ℤ) =
-      ⌊((n.primeFactors.sup id : ℕ) : ℚ) -
-        ((n.primeFactors.sup id : ℕ) + 1) / (2 * ((n / n.primeFactors.sup id : ℕ) : ℚ))⌋
 
 
 end
