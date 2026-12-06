@@ -17,13 +17,11 @@ The exponent is dimensionless. A molar formation enthalpy would instead pair wit
 
 This is the source's dilute-defect model, not an exact concentrated-defect occupation law. The formula alone does not ensure $x_v<1$ for arbitrary positive parameter values; its physical interpretation must not be extrapolated to a prediction comparable to or larger than the entire site population. No additional cutoff parameter is part of the definition.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Boltzmann factor at an absolute temperature](../../../Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/boltzmann-factor.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

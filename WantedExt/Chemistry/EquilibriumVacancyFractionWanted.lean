@@ -1,0 +1,56 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import PhyslibExt.Chemistry.QuantityCalculus
+
+/-! # Equilibrium vacancy fraction in the dilute regime -/
+
+namespace WantedExt.Chemistry
+
+/-- The dilute equilibrium vacancy fraction for positive prefactor, formation enthalpy per
+vacancy, Boltzmann constant, and absolute temperature. -/
+@[expose] public noncomputable def vacancyFraction
+    (A H_v k_B : ℝ) (T : Temperature)
+    (hT : 0 < T.toReal) (_hA : 0 < A) (_hH_v : 0 < H_v) (_hk_B : 0 < k_B) : ℝ :=
+  A * _root_.Chemistry.QuantityCalculus.boltzmannFactor ⟨H_v / k_B⟩ T hT
+
+/-- The real-valued mean vacancy count for a positive site count in the dilute equilibrium
+model, defined as the site count times the vacancy fraction. -/
+@[expose] public noncomputable def vacancyCount
+    (N A H_v k_B : ℝ) (T : Temperature)
+    (_hN : 0 < N) (hT : 0 < T.toReal) (hA : 0 < A)
+    (hH_v : 0 < H_v) (hk_B : 0 < k_B) : ℝ :=
+  N * vacancyFraction A H_v k_B T hT hA hH_v hk_B
+
+/-- The reusable dilute equilibrium model agrees with
+`x_v = A * exp (-H_v / (k_B * T))` and `n_v = A * N * exp (-H_v / (k_B * T))`.
+All model parameters are positive; `vacancyCount` is defined as `N * vacancyFraction`.
+
+`H_v` is energy per vacancy, not molar enthalpy, and uses the same energy unit as
+`k_B * T.toReal`. The input `H_v / k_B` to `boltzmannFactor` and the absolute temperature
+`T` are expressed in kelvin. The dimensionless prefactor `A` is outside the factor.
+The count is a real-valued mean, not necessarily integral. No probability distribution or
+quantitative dilution threshold is specified.
+
+Source: MIT OpenCourseWare, 3.091SC Introduction to Solid State Chemistry (Fall 2010), archived
+Lecture Notes #6, *The Imperfect Solid State*, p. 4, equation (2); p. 6 discusses dilute vacancy
+populations. The source uses sites per mole; the same ratio applies to a positive total site count.
+-/
+public theorem_wanted equilibrium_vacancy_fraction
+    (N A H_v k_B : ℝ) (T : Temperature)
+    (hN : 0 < N) (hT : 0 < T.toReal) (hA : 0 < A)
+    (hH_v : 0 < H_v) (hk_B : 0 < k_B) :
+    vacancyFraction A H_v k_B T hT hA hH_v hk_B =
+      A * Real.exp (-(H_v / (k_B * T.toReal))) ∧
+    vacancyCount N A H_v k_B T hN hT hA hH_v hk_B =
+      A * N * Real.exp (-(H_v / (k_B * T.toReal)))
+
+end WantedExt.Chemistry
