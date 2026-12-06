@@ -104,11 +104,9 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*}
 `f i : (∀ j, E j) → ℝ` is continuously differentiable, and at every joint action `x`, with
 `x j ∈ X j` for all `j`, the cost `a ↦ f i (x with x i replaced by a)` is convex on `X i`.
 
-Source: introduced here, generalizing the players and action spaces of the continuous games of
-Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, Section 2 (full version arXiv:2204.09228v3,
-Appendix A), to a finite type of players and real Hilbert spaces, but adding nonempty compact
-action sets, continuously differentiable costs and convexity of each cost in the player's own
-action; the module notes give the source's version. -/
+Source: introduced here, for the continuous games of Y. Cai, A. Oikonomou and W. Zheng,
+NeurIPS 2022, Section 2 (full version arXiv:2204.09228v3, Appendix A), which are stated there for
+players `1, …, N` with closed convex action sets in `ℝ^{n_i}` and arbitrary costs. -/
 structure IsContinuousGame (X : ∀ i, Set (E i)) (f : ι → (∀ i, E i) → ℝ) : Prop where
   /-- Every action set is nonempty. -/
   nonempty : ∀ i, (X i).Nonempty
@@ -126,10 +124,9 @@ structure IsContinuousGame (X : ∀ i, Set (E i)) (f : ι → (∀ i, E i) → �
 gradient at `x i` of `a ↦ f i (x with x i replaced by a)`, taken to be `0` where that function is
 not differentiable.
 
-Source: introduced here, generalizing the operator `F_G` of Y. Cai, A. Oikonomou and W. Zheng,
-NeurIPS 2022, Section 2 (full version arXiv:2204.09228v3, Appendix A), from players `1, …, N`
-and `ℝ^{n_i}` to a finite type of players and real Hilbert spaces; the module notes give the
-source's version. -/
+Source: introduced here, for the operator `F_G` of Y. Cai, A. Oikonomou and W. Zheng,
+NeurIPS 2022, Section 2 (full version arXiv:2204.09228v3, Appendix A), which is stated there for
+players `1, …, N` with action sets in `ℝ^{n_i}` as `(∇_{z_1} f_1(z), …, ∇_{z_N} f_N(z))`. -/
 noncomputable def gradientOperator (f : ι → (∀ i, E i) → ℝ) (x : ∀ i, E i) : PiLp 2 E :=
   WithLp.toLp 2 fun i => gradient (fun a => f i (Function.update x i a)) (x i)
 
@@ -139,9 +136,10 @@ gradient operator (its component `i` read as `0` where the cost is not different
 `i`'s action) and the inner product is that of `PiLp 2 E`, the sum of the players' inner
 products.
 
-Source: introduced here, generalizing the monotone games of Y. Cai, A. Oikonomou and W. Zheng,
-NeurIPS 2022, Section 2, Definition 1 (full version arXiv:2204.09228v3, Appendix A); the module
-notes give the source's version. -/
+Source: introduced here, for the monotone games of Y. Cai, A. Oikonomou and W. Zheng,
+NeurIPS 2022, Section 2, Definition 1 (full version arXiv:2204.09228v3, Appendix A), which are
+stated there for players `1, …, N` with closed convex action sets in `ℝ^{n_i}` and the inner
+product of `ℝ^n`. -/
 def IsMonotone (X : ∀ i, Set (E i)) (f : ι → (∀ i, E i) → ℝ) : Prop :=
   ∀ x ∈ univ.pi X, ∀ y ∈ univ.pi X,
     0 ≤ ⟪gradientOperator f x - gradientOperator f y, WithLp.toLp 2 x - WithLp.toLp 2 y⟫_ℝ
@@ -151,9 +149,10 @@ def IsMonotone (X : ∀ i, Set (E i)) (f : ι → (∀ i, E i) → ℝ) : Prop :
 gradient operator (its component `i` read as `0` where the cost is not differentiable in player
 `i`'s action) and both norms are those of `PiLp 2 E`.
 
-Source: introduced here, generalizing the `L`-smooth games of Y. Cai, A. Oikonomou and W. Zheng,
+Source: introduced here, for the `L`-smooth games of Y. Cai, A. Oikonomou and W. Zheng,
 NeurIPS 2022, Section 2, Definition 1 (`L`-Lipschitz operators in the full version
-arXiv:2204.09228v3, Section 2); the module notes give the source's version. -/
+arXiv:2204.09228v3, Section 2), which are stated there for players `1, …, N` with closed convex
+action sets in `ℝ^{n_i}` and the Euclidean norm of `ℝ^n`. -/
 def IsSmooth (X : ∀ i, Set (E i)) (f : ι → (∀ i, E i) → ℝ) (L : ℝ) : Prop :=
   ∀ x ∈ univ.pi X, ∀ y ∈ univ.pi X,
     ‖gradientOperator f x - gradientOperator f y‖ ≤ L * ‖WithLp.toLp 2 x - WithLp.toLp 2 y‖
@@ -162,9 +161,9 @@ def IsSmooth (X : ∀ i, Set (E i)) (f : ι → (∀ i, E i) → ℝ) (L : ℝ) 
 `i`, is a Nash equilibrium when `f i x ≤ f i (x with x i replaced by a)` for every player `i` and
 every `a ∈ X i`.
 
-Source: introduced here, generalizing the Nash equilibria of Y. Cai, A. Oikonomou and W. Zheng,
-NeurIPS 2022, Section 2 (full version arXiv:2204.09228v3, Appendix A); the module notes give the
-source's version. -/
+Source: introduced here, for the Nash equilibria of Y. Cai, A. Oikonomou and W. Zheng,
+NeurIPS 2022, Section 2 (full version arXiv:2204.09228v3, Appendix A), which are stated there for
+players `1, …, N` with closed convex action sets in `ℝ^{n_i}`. -/
 def IsNashEquilibrium (X : ∀ i, Set (E i)) (f : ι → (∀ i, E i) → ℝ) (x : ∀ i, E i) : Prop :=
   x ∈ univ.pi X ∧ ∀ i, ∀ a ∈ X i, f i x ≤ f i (Function.update x i a)
 
@@ -174,9 +173,9 @@ solves the variational inequality of the game when `0 ≤ ⟪F x, y - x⟫` for 
 the cost is not differentiable in player `i`'s action) and the inner product is that of
 `PiLp 2 E`.
 
-Source: introduced here, generalizing the variational inequality of Y. Cai, A. Oikonomou and
-W. Zheng, NeurIPS 2022, Section 2, Lemma 1 (full version arXiv:2204.09228v3, Section 2,
-inequality (3)); the module notes give the source's version. -/
+Source: introduced here, for the variational inequality of Y. Cai, A. Oikonomou and W. Zheng,
+NeurIPS 2022, Section 2, Lemma 1 (full version arXiv:2204.09228v3, Section 2, inequality (3)),
+which is stated there as `⟨F(z*), z* - z⟩ ≤ 0` for every `z` in a closed convex set of `ℝ^n`. -/
 def SolvesVariationalInequality (X : ∀ i, Set (E i)) (f : ι → (∀ i, E i) → ℝ)
     (x : ∀ i, E i) : Prop :=
   x ∈ univ.pi X ∧ ∀ y ∈ univ.pi X, 0 ≤ ⟪gradientOperator f x, WithLp.toLp 2 y - WithLp.toLp 2 x⟫_ℝ
