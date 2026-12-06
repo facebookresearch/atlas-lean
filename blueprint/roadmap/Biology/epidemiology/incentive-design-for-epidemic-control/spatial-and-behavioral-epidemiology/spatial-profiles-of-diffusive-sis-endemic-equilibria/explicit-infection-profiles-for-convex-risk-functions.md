@@ -23,13 +23,13 @@ If instead the strict reverse inequality holds, the conclusions of part 2 hold w
 
 So, unlike the conserved model, the disease can occupy a whole neighbourhood of the highest-risk point or even the whole habitat, and whether it concentrates at a boundary minimum depends on the slope $h_x$ there.
 
-## Depends on
-
-- [Free-boundary limit of the diffusive SIS model with recruitment and disease death](free-boundary-limit-of-the-sis-model-with-recruitment-and-death.md)
-
 ## Expansion
 
 Off the contact set $\hat S$ solves the linear equation $-d_S \hat S_{xx} = \Lambda - \hat S$, so with a Neumann condition at $0$, $\hat S = \Lambda - A\cosh(x/\sqrt{d_S})$ on $[0, \tau_1]$. $C^1$ contact with $h$ at $\tau_1$ means $\Lambda - h(\tau_1) = A\cosh(\tau_1/\sqrt{d_S})$ and $h_x(\tau_1) = -A\sinh(\tau_1/\sqrt{d_S})/\sqrt{d_S}$; dividing gives the $\tanh$ equation, and monotonicity of $h_x$ makes its root unique. On the contact set $\hat S = h$, and the weak form of the free-boundary equation, tested against smooth functions supported in the interior of the contact set, yields the density $(\Lambda - h + d_S h_{xx})/\eta$ of $\mu$ with respect to Lebesgue measure there, which is nonnegative exactly under the hypothesis of part 1. (Testing the weak form of part 1 against all $\zeta \in W^{1,2}(0, L)$ and integrating by parts also shows that $\mu$ has atoms $\mu(\{0\}) = d_S h_x(0)/\eta(0)$ and $\mu(\{L\}) = -d_S h_x(L)/\eta(L)$ at the endpoints, both nonnegative under the slope hypotheses.) At a boundary minimum, if the $\tanh$ condition has no interior root, the contact set shrinks to $\{L\}$ and integrating the equation for $\hat S$ gives the mass of the Dirac component.
+
+Statement prerequisites:
+
+- [Free-boundary limit of the diffusive SIS model with recruitment and disease death](free-boundary-limit-of-the-sis-model-with-recruitment-and-death.md)
 
 ## Sources
 
