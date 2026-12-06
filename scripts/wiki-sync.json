@@ -95441,6 +95441,8 @@
 "MathlibExt.GameTheory.StrategicGame.no_infinite_payoff_improvement_path": "37e0394665e57b16",
 "MathlibExt.GameTheory.StrategicGame.ofCost": "947c5605cfdd0154",
 "MathlibExt.GameTheory.StrategicGame.ofCost_cost": "659e58623c4f279b",
+"MathlibExt.GameTheory.StrongEpsilonCoreWanted.mem_strongEpsilonCore": "85acc7ab48597946",
+"MathlibExt.GameTheory.StrongEpsilonCoreWanted.strongEpsilonCore": "56efa7cd10cbaf62",
 "MathlibExt.GameTheory.SupportEnumeration.SupportOracle": "30643e6f8e7d9161",
 "MathlibExt.GameTheory.SupportEnumeration.SupportOracle.Lawful": "eeae3b0af5683279",
 "MathlibExt.GameTheory.SupportEnumeration.SupportSystem": "2a749fc910a103cb",

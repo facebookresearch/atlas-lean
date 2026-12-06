@@ -8,7 +8,9 @@ $$
 
 Three conventions fix the meaning. The vectors are efficient, $x(N) = v(N)$, with no separate individual-rationality requirement. The slack $\varepsilon$ is one additive amount, the same for every proper nonempty coalition and not multiplied by the coalition's size; the *weak* $\varepsilon$-core, which allows the slack $|S|\,\varepsilon$ to the coalition $S$, is a different set. And $\varepsilon$ ranges over all reals, negative values included.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cooperative game with transferable utility](../shapley-value/coop-game.md)
 - [Proper nonempty coalitions](mem-proper-coalitions.md)
