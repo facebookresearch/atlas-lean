@@ -6,7 +6,9 @@ $$w_j = (-1)^j \binom{n}{j},$$
 
 so after the factor is dropped, which leaves the [second barycentric formula](second-barycentric-formula.md) unchanged, the weights do not depend on $a$ and $b$. Their ratio $\max_j |w_j| / \min_j |w_j| = \binom{n}{\lfloor n/2 \rfloor}$ is of order $2^n/\sqrt n$, reflecting the ill-conditioning of interpolation in equispaced points.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Barycentric weights](barycentric-weights.md)
 - [Second barycentric formula](second-barycentric-formula.md)
