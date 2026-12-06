@@ -17,8 +17,9 @@ import MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsCubeEvenIndex
 
 At `x = 1`, independently compute the first two terms of each series from the polynomial
 recurrence and check that their sum is the stated total minus the two uncanceled tail terms
-(with only one tail term for shift `1`). The client examples recover the totals in
-Corollary 4.4 of Lin and Zhou.
+(with only one tail term for shift `1`). Check the corresponding initial number terms directly
+from the Fibonacci recurrence and the neighboring-Fibonacci formula for Lucas numbers. The
+client examples recover both totals in Corollary 4.4 of Lin and Zhou.
 -/
 
 namespace MathlibExtTest.NumberTheory.GibonacciPolynomialPowerSumsCubeEvenIndex
@@ -62,5 +63,26 @@ example : ∑' n : ℕ, (8 * L (6 * (n + 2)) - 3 * L (2 * (n + 2))) /
   have h := (tsum_fibPoly_cube_even_index (by norm_num : 0 < (1 : ℝ))).2
   norm_num at h ⊢
   exact h
+
+-- At center 2 the first numerator is 35 and the cubed denominator is 8.
+example : (4 * (Nat.fib 6 : ℝ) + 3 * (Nat.fib 2 : ℝ)) /
+    ((Nat.fib 2 : ℝ) ^ 2 + 1) ^ 3 = 35 / 8 := by
+  norm_num [Nat.fib_add_two]
+
+-- At center 4 the first numerator is 2555 and the cubed denominator is 512.
+example : (8 * (lucasNumber 12 : ℝ) - 3 * (lucasNumber 4 : ℝ)) /
+    ((Nat.fib 4 : ℝ) ^ 2 - 1) ^ 3 = 2555 / 512 := by
+  norm_num [lucasNumber_add_one_eq_fib_add_fib 11, lucasNumber_add_one_eq_fib_add_fib 3,
+    Nat.fib_add_two]
+
+example :
+    (∑' n : ℕ, (4 * (Nat.fib (6 * (n + 1)) : ℝ) + 3 * (Nat.fib (2 * (n + 1)) : ℝ)) /
+        ((Nat.fib (2 * (n + 1)) : ℝ) ^ 2 + 1) ^ 3) = 5 :=
+  tsum_fib_cube_even_index.1
+
+example :
+    (∑' n : ℕ, (8 * (lucasNumber (6 * (n + 2)) : ℝ) - 3 * (lucasNumber (2 * (n + 2)) : ℝ)) /
+        ((Nat.fib (2 * (n + 2)) : ℝ) ^ 2 - 1) ^ 3) = 140 / 27 :=
+  tsum_fib_cube_even_index.2
 
 end MathlibExtTest.NumberTheory.GibonacciPolynomialPowerSumsCubeEvenIndex

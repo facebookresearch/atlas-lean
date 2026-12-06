@@ -14,11 +14,11 @@
 
 ## Depends on
 
-- [rSPR distance](../../../../../not-yet-classified/rooted-spragreement-forest/rspr-dist.md)
+- [rSPR distance](../../../../inference-and-comparison/kernelization-of-maximum-agreement-forests/rooted-spragreement-forest/rspr-dist.md)
 
 ## Proof depends on
 
-- [rSPR distance equals the maximum agreement forest number](../../../../../not-yet-classified/rooted-spragreement-forest/rspr-dist-eq-rooted-maf-number.md)
+- [rSPR distance equals the maximum agreement forest number](../../../../inference-and-comparison/kernelization-of-maximum-agreement-forests/rooted-spragreement-forest/rspr-dist-eq-rooted-maf-number.md)
 
 ## Expansion
 

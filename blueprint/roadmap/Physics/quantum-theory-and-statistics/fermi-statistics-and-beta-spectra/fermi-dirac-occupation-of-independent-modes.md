@@ -15,14 +15,6 @@ $$
 
 At most one particle per mode is the exclusion principle; the law is named after Fermi and Dirac (attribution only). Part 4 is the zero-temperature filled Fermi sea up to $\mu$. With $K$ finite the model is exact; the ideal gas in a box is its limit over growing sets of modes. Whether a real gas behaves this way is an empirical question the theorem does not address.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Since $w(n) = \prod_k x_k^{n_k}$ with $x_k = e^{-\beta(\varepsilon_k - \mu)} > 0$, summing over $\{0,1\}^K$ gives part 1; this is [`Finset.prod_one_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Ring/Finset.lean) in Mathlib at the linked revision, applied to the subsets $\{k : n_k = 1\}$. The same factorization makes $\mathbb P$ a product of Bernoulli laws with parameter $x_k/(1 + x_k) = f(\varepsilon_k)$, which gives parts 2 and 3; $f' = -\beta f(1 - f)$ is a one-line derivative. Part 4 is elementary. The ensemble is a finite canonical ensemble for the energy $\mathcal E - \mu N$, so the normalization and positivity lemmas of Physlib's `CanonicalEnsemble` in [`Physlib/StatisticalMechanics/CanonicalEnsemble/Finite.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/StatisticalMechanics/CanonicalEnsemble/Finite.lean) apply to it.

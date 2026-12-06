@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/ExteriorPower/FixedSlot.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ea3ead135c3b5a98898ab007aa995874896e6e1af79a6692cfc7210d269f0ffe", "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Give exterior-algebra APIs self-contained mathematical docstrings with their actual graded interchange signs, regular-scalar torsion conditions, surjectivity/free/projective hypotheses, colimit coherence and coordinate formulas. Preserve all noncomment Lean tokens, names, imports, options and legal notices. Wrap Lean continuations to 100 columns without changing source tokens, maps, hypotheses or universes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "d4fcc5de810bde09ec267fa83bf53b1a7c8ae1b2184caad5c06c9373b5371642"}
+  ]
+}

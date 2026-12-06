@@ -531,6 +531,34 @@ private theorem delivers_eq {π : CrashPattern G} {j : G} {ρ : ℕ} {D : Finset
     (h : π j = some (ρ, D)) (i : G) : π.delivers ρ j i = Decidable.decide (i ∈ D) := by
   simp [CrashPattern.delivers, h]
 
+omit [Fintype G] in
+/-- Consider two executions of the same protocol `Q` on the same input `x`. Let their patterns
+`ρa` and `ρb` agree on every process other than `p`, let `p` crash in round `k` in both,
+reaching `E` in `ρa` and `E'` in `ρb`, where `E` and `E'` agree on every process other than
+`q`, and let `q` deliver nothing from round `k + 1` on in both. If `k + 1 ≤ T`, every process
+other than `q` is in the same state at round `T` in both. -/
+private theorem state_eq_of_crash_reach {ρa ρb : CrashPattern G} {p q : G} {k : ℕ}
+    {E E' : Finset G} (hkT : k + 1 ≤ T) (ha : ρa p = some (k, E)) (hb : ρb p = some (k, E'))
+    (hEE' : ∀ i, i ≠ q → (i ∈ E ↔ i ∈ E')) (hoff : ∀ j, j ≠ p → ρa j = ρb j)
+    (hq : ∀ r, k + 1 ≤ r → ∀ i, ρa.delivers r q i = false ∧ ρb.delivers r q i = false) :
+    ∀ i, i ≠ q → Q.state x ρa T i = Q.state x ρb T i := by
+  have hd : ∀ r j i, j ≠ p → ρa.delivers r j i = ρb.delivers r j i := fun r j i hj => by
+    simp only [CrashPattern.delivers, hoff j hj]
+  have hk : Q.state x ρa k = Q.state x ρb k := Q.state_congr x (fun r hr j i => by
+    by_cases hj : j = p
+    · rw [hj, delivers_lt ha hr, delivers_lt hb hr]
+    · exact hd r j i hj) k le_rfl
+  refine Q.state_eq_of_silent x x (q := q) (k₀ := k + 1) (fun i hi => ?_)
+    (fun r hr j _ i => ?_) hq T hkT
+  · refine Q.state_succ_eq x hk (fun j => ?_)
+    by_cases hj : j = p
+    · rw [hj, delivers_eq ha, delivers_eq hb]
+      exact decide_eq_decide.2 (hEE' i hi)
+    · exact hd k j i hj
+  · by_cases hj : j = p
+    · rw [hj, delivers_gt ha (show k < r by omega), delivers_gt hb (show k < r by omega)]
+    · exact hd r j i hj
+
 /-- **Lemma 4 of Aguilera and Toueg.** A bivalent partial run up to round `k`, with
 `k + 1 < T`, has a bivalent one-round extension. -/
 private theorem exists_bivalent_succ {f : ℕ} (hG : f + 2 ≤ Fintype.card G) (hT : T ≤ f)
@@ -631,12 +659,12 @@ private theorem exists_bivalent_succ {f : ℕ} (hG : f + 2 ≤ Fintype.card G) (
         set E' := Finset.univ \ insert q S
         have hEE' : ∀ i', i' ≠ q → (i' ∈ E ↔ i' ∈ E') := fun i' hi' => by
           simp [E, E', hi']
-        -- Two extensions, of `πE E` and `πE E'`, in which `q` is silent from round `k + 1`.
-        obtain ⟨ρa, ρb, ha, hb, hcorr, hqa, hst⟩ : ∃ ρa ρb : CrashPattern G,
-            Ext T (k + 1) (πE E) ρa ∧ Ext T (k + 1) (πE E') ρb ∧
-            (∀ j, ρa j = none ↔ ρb j = none) ∧ ρa q ≠ none ∧
-            ∀ i', i' ≠ q → Q.state x ρa T i' = Q.state x ρb T i' := by
-          -- States agree up to round `k` (all processes) and at `k + 1` (all but `q`).
+        -- Two extensions, of `πE E` and `πE E'`, that agree off `p` and in which `q` is silent
+        -- from round `k + 1`.
+        obtain ⟨ρa, ρb, ha, hb, hqa, hpa, hpb, hoff, hqs⟩ : ∃ ρa ρb : CrashPattern G,
+            Ext T (k + 1) (πE E) ρa ∧ Ext T (k + 1) (πE E') ρb ∧ ρa q ≠ none ∧
+            ρa p = some (k, E) ∧ ρb p = some (k, E') ∧ (∀ j, j ≠ p → ρa j = ρb j) ∧
+            ∀ r, k + 1 ≤ r → ∀ i', ρa.delivers r q i' = false ∧ ρb.delivers r q i' = false := by
           by_cases hq : q ≠ p ∧ π q = none
           · obtain ⟨hqp, hqπ⟩ := hq
             let ρa := upd (πE E) q (k + 1, ∅)
@@ -649,43 +677,13 @@ private theorem exists_bivalent_succ {f : ℕ} (hG : f + 2 ≤ Fintype.card G) (
             have hqE : ∀ E₀, πE E₀ q = none := fun E₀ => by simp [πE, upd_ne _ hqp, hqπ]
             refine ⟨ρa, ρb, ext_upd (hqE E) le_rfl (good_upd (hgE E) (hqE E) hk (hfr E)),
               ext_upd (hqE E') le_rfl (good_upd (hgE E') (hqE E') hk (hfr E')),
-              fun j => ?_, by simp [ρa, upd_self], fun i' hi' => ?_⟩
-            · by_cases hj : j = q
-              · subst hj; simp [ρa, ρb, upd_self]
-              · by_cases hj' : j = p
-                · subst hj'; simp [ρa, ρb, πE, upd_ne _ hj, upd_self]
-                · simp [ρa, ρb, πE, upd_ne _ hj, upd_ne _ hj']
-            · have hdq : ∀ E₀ r i'', (upd (πE E₀) q (k + 1, ∅)).delivers r q i'' =
-                  (Decidable.decide (r < k + 1) ||
-                    (Decidable.decide (r = k + 1) && Decidable.decide (i'' ∈ (∅ : Finset G)))) :=
-                fun E₀ r i'' => delivers_some (upd_self _ q _) r i''
-              have hk' : Q.state x ρa k = Q.state x ρb k := Q.state_congr x (fun r hr j i'' => by
-                by_cases hj : j = q
-                · rw [hj, delivers_lt (upd_self _ q _) (show r < k + 1 by omega),
-                    delivers_lt (upd_self _ q _) (show r < k + 1 by omega)]
-                · simp only [ρa, ρb, delivers_upd_ne _ hj]
-                  by_cases hj' : j = p
-                  · rw [hj', delivers_lt (upd_self π p (k, E)) hr,
-                      delivers_lt (upd_self π p (k, E')) hr]
-                  · simp only [πE, delivers_upd_ne _ hj']) k le_rfl
-              refine Q.state_eq_of_silent x x (q := q) (k₀ := k + 1) (fun i'' hi'' => ?_)
-                (fun r hr j hj i'' => ?_) (fun r hr i'' => ⟨?_, ?_⟩) T (by omega) i' hi'
-              · refine Q.state_succ_eq x hk' (fun j => ?_)
-                by_cases hj : j = q
-                · rw [hj, delivers_lt (upd_self _ q _) (show k < k + 1 by omega),
-                    delivers_lt (upd_self _ q _) (show k < k + 1 by omega)]
-                · simp only [ρa, ρb, delivers_upd_ne _ hj]
-                  by_cases hj' : j = p
-                  · rw [hj', delivers_eq (upd_self π p (k, E)), delivers_eq (upd_self π p (k, E'))]
-                    exact decide_eq_decide.2 (hEE' i'' hi'')
-                  · simp only [πE, delivers_upd_ne _ hj']
-              · simp only [ρa, ρb, delivers_upd_ne _ hj]
-                by_cases hj' : j = p
-                · rw [hj', delivers_gt (upd_self π p (k, E)) (show k < r by omega),
-                    delivers_gt (upd_self π p (k, E')) (show k < r by omega)]
-                · simp only [πE, delivers_upd_ne _ hj']
-              · exact delivers_ge_empty (upd_self (πE E) q (k + 1, ∅)) hr i''
-              · exact delivers_ge_empty (upd_self (πE E') q (k + 1, ∅)) hr i''
+              by simp [ρa, upd_self], by simp [ρa, πE, upd_ne _ (Ne.symm hqp), upd_self],
+              by simp [ρb, πE, upd_ne _ (Ne.symm hqp), upd_self], fun j hj => ?_,
+              fun r hr i' => ⟨delivers_ge_empty (upd_self (πE E) q (k + 1, ∅)) hr i',
+                delivers_ge_empty (upd_self (πE E') q (k + 1, ∅)) hr i'⟩⟩
+            by_cases hjq : j = q
+            · rw [hjq]; simp [ρa, ρb, upd_self]
+            · simp [ρa, ρb, πE, upd_ne _ hjq, upd_ne _ hj]
           · -- `q` is already faulty: it crashed before round `k`, or it is `p`.
             have hqsil : ∀ E₀ r, k + 1 ≤ r → ∀ i'', (πE E₀).delivers r q i'' = false := by
               intro E₀ r hr i''
@@ -696,33 +694,19 @@ private theorem exists_bivalent_succ {f : ℕ} (hG : f + 2 ≤ Fintype.card G) (
                 have := hπ.2 q ρ D' hρ
                 simp only [πE, delivers_upd_ne _ hqp]
                 exact delivers_gt hρ (by omega) i''
-            refine ⟨πE E, πE E', ext_refl (hPE E), ext_refl (hPE E'), fun j => ?_, ?_,
-              fun i' hi' => ?_⟩
-            · by_cases hj : j = p
-              · subst hj; simp [πE, upd_self]
-              · simp [πE, upd_ne _ hj]
-            · by_cases hqp : q = p
-              · subst hqp; simp [πE, upd_self]
-              · have : π q ≠ none := fun h => hq ⟨hqp, h⟩
-                simpa [πE, upd_ne _ hqp] using this
-            · have hk' : Q.state x (πE E) k = Q.state x (πE E') k :=
-                Q.state_congr x (fun r hr j i'' => by
-                  by_cases hj' : j = p
-                  · rw [hj', delivers_lt (upd_self π p (k, E)) hr,
-                      delivers_lt (upd_self π p (k, E')) hr]
-                  · simp only [πE, delivers_upd_ne _ hj']) k le_rfl
-              refine Q.state_eq_of_silent x x (q := q) (k₀ := k + 1) (fun i'' hi'' => ?_)
-                (fun r hr j hj i'' => ?_) (fun r hr i'' => ⟨hqsil E r hr i'', hqsil E' r hr i''⟩)
-                T (by omega) i' hi'
-              · refine Q.state_succ_eq x hk' (fun j => ?_)
-                by_cases hj' : j = p
-                · rw [hj', delivers_eq (upd_self π p (k, E)), delivers_eq (upd_self π p (k, E'))]
-                  exact decide_eq_decide.2 (hEE' i'' hi'')
-                · simp only [πE, delivers_upd_ne _ hj']
-              · by_cases hj' : j = p
-                · rw [hj', delivers_gt (upd_self π p (k, E)) (show k < r by omega),
-                    delivers_gt (upd_self π p (k, E')) (show k < r by omega)]
-                · simp only [πE, delivers_upd_ne _ hj']
+            refine ⟨πE E, πE E', ext_refl (hPE E), ext_refl (hPE E'), ?_, upd_self π p (k, E),
+              upd_self π p (k, E'), fun j hj => by simp [πE, upd_ne _ hj],
+              fun r hr i' => ⟨hqsil E r hr i', hqsil E' r hr i'⟩⟩
+            by_cases hqp : q = p
+            · subst hqp; simp [πE, upd_self]
+            · have : π q ≠ none := fun h => hq ⟨hqp, h⟩
+              simpa [πE, upd_ne _ hqp] using this
+        have hcorr : ∀ j, ρa j = none ↔ ρb j = none := fun j => by
+          by_cases hj : j = p
+          · simp [hj, hpa, hpb]
+          · rw [hoff j hj]
+        have hst : ∀ i', i' ≠ q → Q.state x ρa T i' = Q.state x ρb T i' :=
+          state_eq_of_crash_reach (by omega) hpa hpb hEE' hoff hqs
         obtain ⟨c, hcq, hc⟩ := exists_correct_ne T hG hT ha.2.2 q
         have hcv : Q.decision x ρa T c = v :=
           H (πE E) (hPE E) _ _ ⟨ρa, ha, c, hc, rfl⟩ hv'
@@ -747,18 +731,12 @@ theorem not_solvesOnePerRound [Fintype G] [Nontrivial V] (Q : CrashProtocol G V 
     (hG : T + 2 ≤ Fintype.card G) : ¬ Q.SolvesOnePerRound T := by
   intro hQ
   rcases Nat.eq_zero_or_pos T with h0 | hT1
-  · -- Zero rounds: each process decides a function of its own input.
+  · -- Zero rounds: a pattern with no faulty process is admissible, so `not_solves_zero` applies.
     subst h0
-    obtain ⟨i, j, hij⟩ := Fintype.exists_pair_of_one_lt_card (by omega : 1 < Fintype.card G)
-    obtain ⟨v, w, hvw⟩ := exists_pair_ne V
-    have hg : (noCrash : CrashPattern G).Good 0 := (partialAt_noCrash (T := 0) 0).1
-    have hconst : ∀ (u : V) (k : G), Q.decide k (Q.init k u) = u := by
-      intro u k
-      obtain ⟨l, hl⟩ := (hQ (fun _ => u) _ hg).2 k rfl
-      exact hl.symm
-    have h := (hQ (fun k => if k = i then v else w) _ hg).1 i j rfl rfl
-    simp only [decision, state, ite_true, hij.symm, ite_false, hconst] at h
-    exact hvw h
+    refine Q.not_solves_zero (by omega) 0 fun x π hπ => hQ x π ?_
+    have hnone : ∀ j c, π j ≠ some c := fun j c h =>
+      Finset.card_ne_zero_of_mem (CrashPattern.mem_faulty.2 ⟨c, h⟩) (Nat.le_zero.1 hπ)
+    exact ⟨fun j ρ D h => absurd h (hnone j _), fun j _ ρ D _ h _ => absurd h (hnone j _)⟩
   obtain ⟨x, hx⟩ := exists_bivalent_initial (Q := Q) hG hQ le_rfl hT1
   -- Extend the bivalent initial configuration round by round, up to round `T - 1`.
   have key : ∀ k, k ≤ T - 1 → ∃ π, PartialAt T k π ∧ ¬ Univalent Q x T k π := by

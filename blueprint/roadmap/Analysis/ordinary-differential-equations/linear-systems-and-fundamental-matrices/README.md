@@ -72,3 +72,20 @@
 - [Relaxation from above stays above the steady state](steady-amount-le-amount.md)
 - [Duhamel's formula](duhamel-s-formula/README.md)
 - [Power bound near zero for solutions of a Whittaker-type equation](exists-rpow-bound-near-zero-of-whittaker.md)
+
+## Exponential formulas for time-varying transition matrices
+
+- [Upper Shear Generator](upper-shear-generator.md)
+- [Lower Shear Generator](lower-shear-generator.md)
+- [Triangular Generator](triangular-generator.md)
+- [Triangular Fundamental](triangular-fundamental.md)
+
+## Carathéodory solutions of linear systems
+
+- [Is Solution](is-solution-2.md)
+- [Variation Of Constants](variation-of-constants.md)
+- [Matrix Operator](matrix-operator.md)
+
+## Variation of constants for time-varying linear systems
+
+- [Transition formula with forcing](variation-of-constants-2.md)
