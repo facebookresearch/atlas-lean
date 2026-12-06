@@ -22694,6 +22694,7 @@
   "WantedExt/Analysis/ScottishBook151Wanted": {"to": "Analysis/potential-theory", "title": "Harmonic functions vanishing on the edges of a cube"},
   "WantedExt/Analysis/ScottishBook157Wanted": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Approximate derivatives and monotonicity"},
   "WantedExt/Analysis/ScottishBook184Wanted": {"to": "Analysis/potential-theory", "title": "Subharmonic functions"},
+  "WantedExt/Analysis/SecondOrderSufficientConditionWanted": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Hessian matrix"},
   "WantedExt/Analysis/SendovRadiusConstantWanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Sendov's conjecture"},
   "WantedExt/Analysis/Series/ScottishBook5BoundedWanted": {"to": "Analysis/sequences-and-series/summability", "title": "Permanent summability methods"},
   "WantedExt/Analysis/SeveralComplexVariablesShared": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Pseudoconvex domains"},
