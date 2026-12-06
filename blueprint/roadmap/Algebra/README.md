@@ -15,6 +15,7 @@ and [associative algebras](associative-algebras/README.md) include Frobenius's c
 finite-dimensional real division algebras and Jacobson's commutativity theorem.
 
 - [Associative rings and algebras](associative-algebras/README.md)
+- [Direct sums and graded structures](graded-structures/README.md)
 - [Lie algebras and nonassociative structures](nonassociative-algebras/README.md)
 - [Algebraic identities and operations](algebraic-identities/README.md)
 - [Polynomials and power series](polynomials/README.md)
@@ -23,5 +24,7 @@ finite-dimensional real division algebras and Jacobson's commutativity theorem.
 - [Categories of algebraic structures](categories-of-algebraic-structures/README.md)
 - [Not yet classified](not-yet-classified/README.md)
 - [Rings and fields](rings-and-fields/README.md)
+- [Ordered algebraic structures](ordered-algebraic-structures/README.md)
 - [Finite sums and products](big-operators/README.md)
+- [Star rings and involutions](star-structures/README.md)
 - [Modules over rings](modules/README.md)

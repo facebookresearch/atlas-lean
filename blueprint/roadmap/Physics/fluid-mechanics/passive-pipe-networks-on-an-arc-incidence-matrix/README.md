@@ -19,3 +19,19 @@
 
 - [Pipe network flows are unique](pipe-flow-equations-flow-unique.md)
 - [Uniqueness of passive pipe-network flow](passive-pipe-flow-flow-unique.md)
+
+## Two-terminal parallel pipe-flow equations
+
+- [Pipe-flow equations for parallel pipes](pipe-flow-equations-parallel-iff.md)
+- [Same-direction parallel pipe flow](is-same-direction-parallel-flow.md)
+- [Scalar equations for a same-direction split](same-direction-parallel-flow-iff.md)
+- [Positive parallel equivalent resistance](parallel-equivalent-resistance.md)
+- [Parallel flow with an ideal branch](parallel-with-ideal-branch-iff.md)
+- [Existence of an ideal-branch split](parallel-ideal-split-exists.md)
+- [Unique split with one ideal branch](parallel-ideal-split-unique.md)
+- [Nonunique split with two ideal branches](parallel-ideal-split-nonunique.md)
+
+## Series pipe-flow equations and branch dissipation
+
+- [Nonnegative branch dissipation](pipe-flow-equations-branch-dissipation-n.md)
+- [Series pipe flow and total drop](pipe-flow-equations-series.md)

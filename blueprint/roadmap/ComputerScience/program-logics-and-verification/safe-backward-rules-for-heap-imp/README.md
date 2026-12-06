@@ -8,3 +8,7 @@
 - [Seq](seq.md)
 - [Ite](ite.md)
 - [While Loop](while-loop.md)
+
+Separating implication characterizes the safe backward preconditions that these rules compute.
+
+- [Separating implication and safe backward preconditions](separating-implication-and-safe-backward-precond/README.md)

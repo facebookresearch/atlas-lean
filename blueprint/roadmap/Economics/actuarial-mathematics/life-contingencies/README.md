@@ -12,3 +12,4 @@ Survival probabilities from a life table and the expected present values of life
 - [Law](law.md)
 - [Survives](survives.md)
 - [Life Annuity Value](life-annuity-value.md)
+- [Life Annuity Value eq sum](life-annuity-value-eq-sum.md)

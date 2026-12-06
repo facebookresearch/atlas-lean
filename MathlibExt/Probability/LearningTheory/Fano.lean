@@ -68,48 +68,60 @@ private lemma jensen_concave {ι : Type*} (t : Finset ι) (w p : ι → ℝ)
   have h := hf.le_map_sum hw0 hw1 hmem
   simpa [smul_eq_mul] using h
 
+/-- Jensen's inequality with uniform weights: if `f` is concave on `S`, the finset `s`
+has positive cardinality and `p i ∈ S` for every `i ∈ s`, then
+`∑ i ∈ s, f (p i) ≤ #s * f ((∑ i ∈ s, p i) / #s)`. -/
+private lemma uniform_jensen_concave {ι : Type*} (s : Finset ι) (p : ι → ℝ)
+    {f : ℝ → ℝ} {S : Set ℝ} (hf : ConcaveOn ℝ S f) (hn : 0 < (s.card : ℝ))
+    (hmem : ∀ i ∈ s, p i ∈ S) :
+    ∑ i ∈ s, f (p i) ≤ s.card * f ((∑ i ∈ s, p i) / s.card) := by
+  have hJ := hf.le_map_centerMass (t := s) (w := fun _ => (1 : ℝ)) (p := p)
+    (fun _ _ => zero_le_one) (by simpa using hn) hmem
+  simp [Finset.centerMass, inv_mul_eq_div] at hJ
+  rw [div_le_iff₀ hn, mul_comm] at hJ
+  exact hJ
+
 private lemma entropy_le_log_card {ι : Type*} (s : Finset ι) (t : ι → ℝ)
     (h0 : ∀ i ∈ s, 0 ≤ t i) (h1 : ∑ i ∈ s, t i = 1)
     (hn : 1 ≤ (s.card : ℝ)) :
     ∑ i ∈ s, Real.negMulLog (t i) ≤ Real.log s.card := by
   have hn0 : (s.card : ℝ) ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one hn)
   have hn_pos : 0 < (s.card : ℝ) := lt_of_lt_of_le zero_lt_one hn
+  have hJ := uniform_jensen_concave s t Real.concaveOn_negMulLog hn_pos
+    (fun i hi => Set.mem_Ici.mpr (h0 i hi))
+  rw [h1] at hJ
   set n : ℝ := (s.card : ℝ) with hn_def
-  have hw1 : ∑ i ∈ s, (1 / n) = 1 := by
-    rw [Finset.sum_const, nsmul_eq_mul, ← hn_def, mul_one_div_cancel hn0]
-  have hJ := jensen_concave s (fun _ => 1 / n) t Real.concaveOn_negMulLog
-    (fun i _ => by positivity) hw1 (fun i hi => Set.mem_Ici.mpr (h0 i hi))
-  rw [← Finset.mul_sum, ← Finset.mul_sum, h1, mul_one] at hJ
   have hval : n * Real.negMulLog (1 / n) = Real.log n := by
     have hrw : Real.negMulLog (1 / n) = -(1 / n) * Real.log (1 / n) := rfl
     rw [hrw, one_div, Real.log_inv]
     field_simp
-  have h3 : n * ((1 / n) * ∑ i ∈ s, Real.negMulLog (t i)) =
-      ∑ i ∈ s, Real.negMulLog (t i) := by
-    field_simp
-  have h2 := mul_le_mul_of_nonneg_left hJ (le_of_lt hn_pos)
-  rw [h3] at h2
-  rw [hval] at h2
-  exact h2
+  rw [hval] at hJ
+  exact hJ
 
 private lemma log_sum_jensen {ι : Type*} (s : Finset ι) (r : ι → ℝ)
     (hpos : ∀ i ∈ s, 0 < r i) (hn : 0 < (s.card : ℝ)) :
-    ∑ i ∈ s, Real.log (r i) ≤ s.card * Real.log ((∑ i ∈ s, r i) / s.card) := by
-  have hn0 : (s.card : ℝ) ≠ 0 := ne_of_gt hn
-  set n : ℝ := (s.card : ℝ) with hn_def
-  have hw1 : ∑ i ∈ s, (1 / n) = 1 := by
-    rw [Finset.sum_const, nsmul_eq_mul, ← hn_def, mul_one_div_cancel hn0]
-  have hlog := strictConcaveOn_log_Ioi.concaveOn
-  have hJ := jensen_concave s (fun _ => 1 / n) r hlog
-    (fun i _ => by positivity) hw1 (fun i hi => Set.mem_Ioi.mpr (hpos i hi))
-  rw [← Finset.mul_sum, ← Finset.mul_sum] at hJ
-  have h3 : n * ((1 / n) * ∑ i ∈ s, Real.log (r i)) =
-      ∑ i ∈ s, Real.log (r i) := by
-    field_simp
-  have h4 : (1 / n) * ∑ i ∈ s, r i = (∑ i ∈ s, r i) / n := by ring
-  have h2 := mul_le_mul_of_nonneg_left hJ (le_of_lt hn)
-  rw [h3, h4] at h2
-  exact h2
+    ∑ i ∈ s, Real.log (r i) ≤ s.card * Real.log ((∑ i ∈ s, r i) / s.card) :=
+  uniform_jensen_concave s r strictConcaveOn_log_Ioi.concaveOn hn
+    (fun i hi => Set.mem_Ioi.mpr (hpos i hi))
+
+/-- Regrouping a sum of `negMulLog` values by its total mass: if `x i ≥ 0` for every
+`i ∈ s` and `c = ∑ i ∈ s, x i`, then
+`∑ i ∈ s, negMulLog (x i) = c * ∑ i ∈ s, negMulLog (x i / c) + negMulLog c`. -/
+private lemma negMulLog_sum_normalize {ι : Type*} (s : Finset ι) (x : ι → ℝ)
+    (h0 : ∀ i ∈ s, 0 ≤ x i) :
+    ∑ i ∈ s, Real.negMulLog (x i) =
+      (∑ i ∈ s, x i) * ∑ i ∈ s, Real.negMulLog (x i / ∑ j ∈ s, x j) +
+        Real.negMulLog (∑ i ∈ s, x i) := by
+  set c := ∑ i ∈ s, x i
+  by_cases hc0 : c = 0
+  · have hall : ∀ i ∈ s, x i = 0 := (Finset.sum_eq_zero_iff_of_nonneg h0).mp hc0
+    rw [hc0, zero_mul, zero_add, Real.negMulLog_zero]
+    exact Finset.sum_eq_zero (fun i hi => by rw [hall i hi, Real.negMulLog_zero])
+  · have hterm : ∀ i ∈ s, Real.negMulLog (x i) =
+        x i / c * Real.negMulLog c + c * Real.negMulLog (x i / c) := fun i _ => by
+      rw [← Real.negMulLog_mul, mul_div_cancel₀ (x i) hc0]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, ← Finset.sum_mul,
+      ← Finset.sum_div, div_self hc0, one_mul, ← Finset.mul_sum, add_comm]
 
 private lemma per_symbol_entropy {ι : Type*} [Fintype ι] [DecidableEq ι]
     (t : ι → ℝ) (k : ι) (e : ℝ)
@@ -127,64 +139,29 @@ private lemma per_symbol_entropy {ι : Type*} [Fintype ι] [DecidableEq ι]
   have he_nonneg : 0 ≤ e := by
     rw [he]
     exact Finset.sum_nonneg (fun i _ => h0 i)
-  by_cases he0 : e = 0
-  · have hsum0 : ∑ i ∈ Finset.univ.erase k, t i = 0 := by rw [← he, he0]
-    have hall : ∀ i ∈ Finset.univ.erase k, t i = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => h0 i)).mp hsum0
-    have hsumN : ∑ i ∈ Finset.univ.erase k, Real.negMulLog (t i) = 0 := by
-      apply Finset.sum_eq_zero
-      intro i hi
-      rw [hall i hi, Real.negMulLog_zero]
-    have htk1 : t k = 1 := by rw [htk, he0, sub_zero]
-    rw [← hsplit, hsumN, htk1, Real.negMulLog_one, he0, Real.binEntropy_zero]
-    simp
-  · have hepos : 0 < e := lt_of_le_of_ne he_nonneg (Ne.symm he0)
-    have hcard : ((Finset.univ.erase k).card : ℝ) =
-        (Fintype.card ι : ℝ) - 1 := by
-      rw [Finset.card_erase_of_mem (Finset.mem_univ k), Finset.card_univ,
-        Nat.cast_sub (by omega : 1 ≤ Fintype.card ι), Nat.cast_one]
-    have hcard1 : 1 ≤ ((Finset.univ.erase k).card : ℝ) := by
-      rw [hcard]
-      have hM' : (2 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hM
-      linarith
-    have hS1 : ∑ i ∈ Finset.univ.erase k, (t i / e) = 1 := by
-      rw [← Finset.sum_div, ← he, div_self (ne_of_gt hepos)]
-    have hB := entropy_le_log_card (Finset.univ.erase k) (fun i => t i / e)
-      (fun i _ => div_nonneg (h0 i) (le_of_lt hepos)) hS1 hcard1
-    rw [hcard] at hB
-    have hterm : ∀ i ∈ Finset.univ.erase k, Real.negMulLog (t i) =
-        e * Real.negMulLog (t i / e) + t i * (-Real.log e) := by
-      intro i _
-      by_cases hti : t i = 0
-      · rw [hti]
-        simp [Real.negMulLog_zero]
-      · have hlog : Real.log (t i / e) = Real.log (t i) - Real.log e :=
-          Real.log_div hti (ne_of_gt hepos)
-        have h1r : Real.negMulLog (t i) = -(t i) * Real.log (t i) := rfl
-        have h2r : Real.negMulLog (t i / e) =
-            -(t i / e) * Real.log (t i / e) := rfl
-        rw [h1r, h2r, hlog]
-        field_simp
-        ring
-    have hsum_eq : ∑ i ∈ Finset.univ.erase k, Real.negMulLog (t i) =
-        e * (∑ i ∈ Finset.univ.erase k, Real.negMulLog (t i / e)) +
-          Real.negMulLog e := by
-      rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, ← Finset.mul_sum]
-      have hmul : ∑ i ∈ Finset.univ.erase k, (t i * (-Real.log e)) =
-          (∑ i ∈ Finset.univ.erase k, t i) * (-Real.log e) := by
-        rw [Finset.sum_mul]
-      rw [hmul, ← he]
-      congr 1
-      have hrfl : Real.negMulLog e = -e * Real.log e := rfl
-      rw [hrfl]
-      ring
-    have hle : ∑ i ∈ Finset.univ.erase k, Real.negMulLog (t i) ≤
-        e * Real.log ((Fintype.card ι : ℝ) - 1) + Real.negMulLog e := by
-      rw [hsum_eq]
-      have hB' := mul_le_mul_of_nonneg_left hB (le_of_lt hepos)
-      linarith
-    rw [← hsplit, htk, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]
-    linarith [hle]
+  have hsum_eq := negMulLog_sum_normalize (Finset.univ.erase k) t (fun i _ => h0 i)
+  rw [← he] at hsum_eq
+  have hB : e * ∑ i ∈ Finset.univ.erase k, Real.negMulLog (t i / e) ≤
+      e * Real.log ((Fintype.card ι : ℝ) - 1) := by
+    by_cases he0 : e = 0
+    · rw [he0, zero_mul, zero_mul]
+    · have hepos : 0 < e := lt_of_le_of_ne he_nonneg (Ne.symm he0)
+      have hcard : ((Finset.univ.erase k).card : ℝ) =
+          (Fintype.card ι : ℝ) - 1 := by
+        rw [Finset.card_erase_of_mem (Finset.mem_univ k), Finset.card_univ,
+          Nat.cast_sub (by omega : 1 ≤ Fintype.card ι), Nat.cast_one]
+      have hcard1 : 1 ≤ ((Finset.univ.erase k).card : ℝ) := by
+        rw [hcard]
+        have hM' : (2 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hM
+        linarith
+      have hS1 : ∑ i ∈ Finset.univ.erase k, (t i / e) = 1 := by
+        rw [← Finset.sum_div, ← he, div_self (ne_of_gt hepos)]
+      have hB := entropy_le_log_card (Finset.univ.erase k) (fun i => t i / e)
+        (fun i _ => div_nonneg (h0 i) (le_of_lt hepos)) hS1 hcard1
+      rw [hcard] at hB
+      exact mul_le_mul_of_nonneg_left hB he_nonneg
+  rw [← hsplit, htk, hsum_eq, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]
+  linarith [hB]
 
 private noncomputable def fanJ {ι α : Type*} [Fintype ι] [Fintype α]
     (P : ι → PMF α) (i : ι) (a : α) : ℝ :=
@@ -264,36 +241,8 @@ private lemma cond_identity {ι α : Type*} [Fintype ι] [Fintype α]
     (P : ι → PMF α) (a : α) :
     ∑ i, Real.negMulLog (fanJ P i a) - Real.negMulLog (fanQ P a) =
       fanQ P a * ∑ i, Real.negMulLog (fanJ P i a / fanQ P a) := by
-  rw [Finset.mul_sum]
-  have hterm : ∀ i ∈ (Finset.univ : Finset ι),
-      fanQ P a * Real.negMulLog (fanJ P i a / fanQ P a) =
-      Real.negMulLog (fanJ P i a) + fanJ P i a * Real.log (fanQ P a) := by
-    intro i _
-    by_cases hJ : fanJ P i a = 0
-    · simp [hJ, Real.negMulLog_zero]
-    · have hle : fanJ P i a ≤ ∑ j, fanJ P j a :=
-        Finset.single_le_sum (fun j _ => fanJ_nonneg P j a) (Finset.mem_univ i)
-      have hJpos : 0 < fanJ P i a :=
-        lt_of_le_of_ne (fanJ_nonneg P i a) (Ne.symm hJ)
-      have hsumpos : 0 < ∑ j, fanJ P j a := lt_of_lt_of_le hJpos hle
-      rw [← fanQ_eq_sum P a] at hsumpos
-      have hQ : fanQ P a ≠ 0 := ne_of_gt hsumpos
-      have hlog : Real.log (fanJ P i a / fanQ P a) =
-          Real.log (fanJ P i a) - Real.log (fanQ P a) := Real.log_div hJ hQ
-      have h1r : Real.negMulLog (fanJ P i a / fanQ P a) =
-          -(fanJ P i a / fanQ P a) * Real.log (fanJ P i a / fanQ P a) := rfl
-      have h2r : Real.negMulLog (fanJ P i a) =
-          -(fanJ P i a) * Real.log (fanJ P i a) := rfl
-      rw [h1r, h2r, hlog]
-      field_simp
-      ring
-  rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
-  have hmul : ∑ i, (fanJ P i a * Real.log (fanQ P a)) =
-      (∑ i, fanJ P i a) * Real.log (fanQ P a) := by
-    rw [← Finset.sum_mul]
-  rw [hmul, ← fanQ_eq_sum P a]
-  have hrfl : Real.negMulLog (fanQ P a) = -(fanQ P a) * Real.log (fanQ P a) := rfl
-  rw [hrfl]
+  rw [negMulLog_sum_normalize Finset.univ (fun i => fanJ P i a)
+    (fun i _ => fanJ_nonneg P i a), ← fanQ_eq_sum P a]
   ring
 
 private lemma cond_bound {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq ι]
@@ -302,16 +251,9 @@ private lemma cond_bound {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq 
     ∑ i, Real.negMulLog (fanJ P i a) - Real.negMulLog (fanQ P a) ≤
       fanQ P a * (Real.binEntropy (fanE P est a) +
         fanE P est a * Real.log ((Fintype.card ι : ℝ) - 1)) := by
+  rw [cond_identity P a]
   by_cases hQ : fanQ P a = 0
-  · have hsum : ∑ i, fanJ P i a = 0 := by rw [← fanQ_eq_sum P a, hQ]
-    have hall : ∀ i, fanJ P i a = 0 := fun i =>
-      (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => fanJ_nonneg P i a)).mp hsum
-        i (Finset.mem_univ i)
-    have hJN : ∑ i, Real.negMulLog (fanJ P i a) = 0 := by
-      apply Finset.sum_eq_zero
-      intro i _
-      rw [hall i, Real.negMulLog_zero]
-    rw [hJN, hQ, Real.negMulLog_zero, sub_zero, zero_mul]
+  · simp [hQ]
   · have h1 : ∑ i, (fanJ P i a / fanQ P a) = 1 := by
       rw [← Finset.sum_div, ← fanQ_eq_sum P a, div_self hQ]
     have he : fanE P est a =
@@ -321,7 +263,6 @@ private lemma cond_bound {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq 
     have hPS := per_symbol_entropy (fun i => fanJ P i a / fanQ P a) (est a)
       (fanE P est a) he
       (fun i => div_nonneg (fanJ_nonneg P i a) (fanQ_nonneg P a)) h1 hM
-    rw [cond_identity P a]
     exact mul_le_mul_of_nonneg_left hPS (fanQ_nonneg P a)
 
 private lemma err_sum {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq ι]
@@ -559,18 +500,10 @@ private lemma kl_mix {ι α : Type*} [Fintype ι] [Fintype α]
     rw [Finset.sum_comm]
   have hβ : (1 / (Fintype.card ι : ℝ)) *
       ∑ j, ∑ a, (P i a).toReal * Real.log ((P i a).toReal / (P j a).toReal) ≤ β := by
-    have hle : (∑ j, ∑ a, (P i a).toReal * Real.log ((P i a).toReal / (P j a).toReal))
-        ≤ ∑ _ : ι, β :=
-      Finset.sum_le_sum (fun j _ => hkl' i j)
-    have hcard : (∑ _ : ι, β) = (Fintype.card ι : ℝ) * β := by
-      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    rw [hcard] at hle
-    have hcancel : (1 / (Fintype.card ι : ℝ)) *
-        ((Fintype.card ι : ℝ) * β) = β := by
-      field_simp
-    have h2 := mul_le_mul_of_nonneg_left hle (le_of_lt (one_div_pos.mpr hMpos))
-    rw [hcancel] at h2
-    exact h2
+    have hle := Finset.sum_le_card_nsmul Finset.univ _ β (fun j _ => hkl' i j)
+    rw [Finset.card_univ, nsmul_eq_mul] at hle
+    rw [one_div_mul_eq_div, div_le_iff₀' hMpos]
+    exact hle
   rw [hRHS] at hsum
   exact le_trans hsum hβ
 
@@ -609,17 +542,11 @@ private lemma MI_le {ι α : Type*} [Fintype ι] [Fintype α]
         ∑ i, ∑ a, ((P i a).toReal * Real.log ((P i a).toReal / fanQ P a)) := by
     simp_rw [← Finset.mul_sum]
   rw [hfac]
-  have hle : (∑ i, ∑ a, ((P i a).toReal * Real.log ((P i a).toReal / fanQ P a))) ≤
-      ∑ _ : ι, β :=
-    Finset.sum_le_sum (fun i _ => kl_mix P hsupp β hkl hM i)
-  have hcard : (∑ _ : ι, β) = (Fintype.card ι : ℝ) * β := by
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  rw [hcard] at hle
-  have hcancel : (1 / (Fintype.card ι : ℝ)) * ((Fintype.card ι : ℝ) * β) = β := by
-    field_simp
-  have h2 := mul_le_mul_of_nonneg_left hle (le_of_lt (one_div_pos.mpr hMpos))
-  rw [hcancel] at h2
-  exact h2
+  have hle := Finset.sum_le_card_nsmul Finset.univ _ β
+    (fun i _ => kl_mix P hsupp β hkl hM i)
+  rw [Finset.card_univ, nsmul_eq_mul] at hle
+  rw [one_div_mul_eq_div, div_le_iff₀' hMpos]
+  exact hle
 
 /-- Fano's inequality (finite form): for distributions `P i` on a
 finite type, an estimator `est`, at least two hypotheses, and
