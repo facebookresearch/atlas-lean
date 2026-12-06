@@ -30,7 +30,8 @@ universe u v
 /-- A real weighting of the directed edges. -/
 abbrev Weight (V : Type u) [Quiver.{v} V] := ∀ {a b : V}, (a ⟶ b) → ℝ
 
-/-- A path is shortest when its total weight is minimal among all paths with its endpoints. -/
+/-- A walk (a `Quiver.Path`, whose vertices may repeat) is shortest when its total weight is at
+most that of every walk with the same endpoints. -/
 def IsShortest {V : Type u} [Quiver.{v} V] (w : Weight V) {a b : V}
     (p : Quiver.Path a b) : Prop :=
   ∀ q : Quiver.Path a b, p.addWeight w ≤ q.addWeight w

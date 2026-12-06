@@ -1,3 +1,4 @@
 # Is Shortest
 
-A path is shortest when its total weight is minimal among all paths with its endpoints.
+A walk (a `Quiver.Path`, whose vertices may repeat) is shortest when its total weight is at
+most that of every walk with the same endpoints.
