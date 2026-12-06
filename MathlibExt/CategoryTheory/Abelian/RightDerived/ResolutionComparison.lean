@@ -233,16 +233,22 @@ private theorem nativeChosenResolution_isoRightDerivedObj
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
           (injectiveResolution Y).cocomplex) := by
   let R := injectiveResolution Y
-  have hR : R.iso.hom = 𝟙 _ := by
-    change (HomotopyCategory.quotient C (ComplexShape.up ℕ)).map
-      (InjectiveResolution.desc (𝟙 Y) R R) = 𝟙 _
-    rw [← Functor.map_id]
-    exact HomotopyCategory.eq_of_homotopy (InjectiveResolution.descIdHomotopy Y R)
+  let Q := HomotopyCategory.quotient C (ComplexShape.up ℕ)
+  let M := F.mapHomotopyCategory (ComplexShape.up ℕ)
+  let H := HomotopyCategory.homologyFunctor D (ComplexShape.up ℕ) n
+  let e := (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℕ) n).app
+    ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex)
+  have hR : R.iso.hom = 𝟙 (Q.obj R.cocomplex) := by
+    change Q.map (InjectiveResolution.desc (𝟙 Y) R R) = 𝟙 (Q.obj R.cocomplex)
+    have h : Homotopy (InjectiveResolution.desc (𝟙 Y) R R) (𝟙 R.cocomplex) :=
+      InjectiveResolution.descIdHomotopy Y R
+    exact (HomotopyCategory.eq_of_homotopy _ _ h).trans (Q.map_id R.cocomplex)
   apply Iso.ext
-  simp only [InjectiveResolution.isoRightDerivedObj,
-    InjectiveResolution.isoRightDerivedToHomotopyCategoryObj, Iso.trans_hom,
-    Functor.mapIso_hom, hR, Functor.map_id,
-    Functor.mapHomotopyCategoryFactors_hom_app, Category.id_comp]
+  change H.map (M.map R.iso.hom ≫
+    (F.mapHomotopyCategoryFactors (ComplexShape.up ℕ)).hom.app R.cocomplex) ≫ e.hom =
+      e.hom
+  rw [hR, M.map_id, Functor.mapHomotopyCategoryFactors_hom_app,
+    Category.id_comp, H.map_id, Category.id_comp]
 
 private theorem nativeRightDerivedCompIso_hom_app
     (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive]
