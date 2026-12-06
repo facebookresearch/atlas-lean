@@ -1,3 +1,3 @@
 # Ceq Sq
 
-The page's C_eq², without taking a square root.
+`C_eq² = [Cl]_e ([Na]_e + [K]_e)`, written without taking a square root.
