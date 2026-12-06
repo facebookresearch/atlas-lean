@@ -23,7 +23,9 @@ namespace InformationTheory.TwoComplementFIR
 open CSLibExt.Algorithms.Numerical.FixedPointFIR
 open MathlibExt.Analysis.Numerical
 
-/-- Representable signed integer codes. -/
+/-- The integer `z` is representable as a signed `w`-bit code:
+`signedMinCode w ≤ z ≤ signedMaxCode w`, that is `-2 ^ (w - 1) ≤ z ≤ 2 ^ (w - 1) - 1` for
+`1 ≤ w`. At `w = 0` the range is `{-1, 0}` by the same formula. -/
 def signedFits (w : ℕ) (z : ℤ) : Prop :=
   SaturatingRoundHalfUp.signedMinCode w ≤ z ∧
     z ≤ SaturatingRoundHalfUp.signedMaxCode w
@@ -32,25 +34,30 @@ def signedFits (w : ℕ) (z : ℤ) : Prop :=
 def wideProduct {w : ℕ} (a b : BitVec w) : BitVec (2 * w) :=
   a.signExtend (2 * w) * b.signExtend (2 * w)
 
-/-- Half-up rounding in the wide register, before narrowing. -/
+/-- The wide product of `a` and `b` rounded at scale `2 ^ q` in the `2 * w`-bit register: unchanged
+when `q = 0`; for `q ≥ 1`, add the `2 * w`-bit word `2 ^ (q - 1)` with wraparound, then shift
+arithmetically right by `q`. This is half-up rounding of every product when `q ≤ 2 * w - 2`. -/
 def roundedProduct {w : ℕ} (q : ℕ) (a b : BitVec w) : BitVec (2 * w) :=
   let p := wideProduct a b
   if q = 0 then p
   else (p + BitVec.ofInt (2 * w) ((2 : ℤ) ^ (q - 1))).sshiftRight q
 
-/-- Fresh overflow checks the rounded product independently of the addition. -/
+/-- The overflow test of one step: the rounded product changes when narrowed to `w` bits, or
+adding its `w`-bit narrowing to `acc` is a signed `w`-bit overflow. -/
 def stepOverflow {w : ℕ} (q : ℕ) (acc a b : BitVec w) : Bool :=
   let p := roundedProduct q a b
   decide ((p.setWidth w).signExtend (2 * w) ≠ p) ||
     acc.saddOverflow (p.setWidth w)
 
-/-- Wrapped accumulation with a sticky overflow flag. -/
+/-- One word step: add the rounded product, narrowed to `w` bits, to `acc` with wraparound, and
+set the flag to `flag || stepOverflow q acc a b`. -/
 def wordStep {w : ℕ} (q : ℕ) (acc : BitVec w) (flag : Bool)
     (a b : BitVec w) : BitVec w × Bool :=
   (acc + (roundedProduct q a b).setWidth w,
     flag || stepOverflow q acc a b)
 
-/-- Zero-initialized ordered word fold. -/
+/-- The word fold: start from the zero word with flag `false`, and at step `n` apply `wordStep` at
+scale `q` to the taps `h n` and `x n`. -/
 def wordFold {w : ℕ} (q : ℕ) (h x : ℕ → BitVec w) : ℕ → BitVec w × Bool
   | 0 => (0, false)
   | n + 1 =>
@@ -61,7 +68,8 @@ def wordFold {w : ℕ} (q : ℕ) (h x : ℕ → BitVec w) : ℕ → BitVec w × 
 def extendWords {w m : ℕ} (a : Fin m → BitVec w) (n : ℕ) : BitVec w :=
   if hn : n < m then a ⟨n, hn⟩ else 0
 
-/-- Two's-complement words implement the fixed-point FIR filter at scale `2⁻q`:
+/-- For `1 ≤ w` and `q < w`, two's-complement words implement the fixed-point FIR filter at scale
+`2⁻q`:
 signed decoding is a range bijection, wrapped arithmetic and signed flags refine
 integer arithmetic, and sign-extended wide multiplication followed by safe bias
 addition and arithmetic shifting implements half-up rounding. The decoded states
@@ -75,7 +83,7 @@ D. A. Patterson and J. L. Hennessy, *Computer Organization and Design: The
 Hardware/Software Interface*, 5th ed., Morgan Kaufmann, 2014, Chapter 3;
 A. V. Oppenheim and R. W. Schafer, *Discrete-Time Signal Processing*, 3rd ed.,
 Pearson, 2010, Chapter 6. This declaration records a planned result. -/
-private theorem_wanted twoComplementWordsImplementFIR
+theorem_wanted twoComplementWordsImplementFIR
     (w q : ℕ) (hw : 1 ≤ w) (hq : q < w) :
     (∀ u : BitVec w,
       u.toInt =
