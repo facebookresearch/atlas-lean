@@ -16,7 +16,7 @@ $$
 
 and in particular for $p = 2$, $s = r + 1 > d / 2$, $\|u - I_h u\|_{L^2(\Omega)} \le C h^{r+1} |u|_{H^{r+1}(\Omega)}$ and $|u - I_h u|_{H^1(\Omega)} \le C h^r |u|_{H^{r+1}(\Omega)}$.
 
-In two dimensions the $L^2$ estimate needs no shape regularity: on a polygon $\Omega \subset \mathbb{R}^2$ with any family of triangulations and for $2 \le s \le r + 1$, $\|u - I_h u\|_{L^2(\Omega)} \le c\, h^s |u|_{H^s(\Omega)}$ with an absolute constant, while the $H^1$ estimate $|u - I_h u|_{H^1(\Omega)} \le c'\, h^{s-1} |u|_{H^s(\Omega)}$ needs a shape-regular family, with $c'$ depending only on the bound on $h_T/\rho_T$.
+In two dimensions the $L^2$ estimate needs no shape regularity: on a polygon $\Omega \subset \mathbb{R}^2$ with any family of triangulations and for $2 \le s \le r + 1$, $\|u - I_h u\|_{L^2(\Omega)} \le c\, h^s |u|_{H^s(\Omega)}$ with an absolute constant, while the $H^1$ estimate $|u - I_h u|_{H^1(\Omega)} \le c'\, h^{s-1} |u|_{H^s(\Omega)}$ holds on a shape-regular family, with $c'$ depending only on the bound on $h_T/\rho_T$.
 
 ## Depends on
 
