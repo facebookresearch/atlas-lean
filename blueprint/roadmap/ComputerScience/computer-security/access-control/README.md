@@ -1,6 +1,9 @@
 # Access control
 
 - [Protection systems in the access-matrix model](protection-systems-in-the-access-matrix-model.md)
+- [Bell–LaPadula state](state.md)
+- [Validity of an access relative to a state](access-ok.md)
+- [Secure state](secure.md)
 - [Primitive operations of the access-matrix model](prim-op.md)
 - [Substituting the operands of a primitive operation](map.md)
 - [Configurations of a protection system](configuration.md)
