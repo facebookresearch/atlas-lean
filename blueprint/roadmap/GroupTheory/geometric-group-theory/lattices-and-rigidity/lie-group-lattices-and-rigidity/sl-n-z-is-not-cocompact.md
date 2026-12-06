@@ -4,7 +4,7 @@ For every integer $n \ge 2$, the quotient $\mathrm{SL}_n(\mathbb{R}) / \mathrm{S
 
 **Theorem.** For every integer $n \ge 2$, the homogeneous space $\mathrm{SL}_n(\mathbb{R}) / \mathrm{SL}_n(\mathbb{Z})$ is not compact.
 
-**Proof idea.** The diagonal matrices $g_m = \operatorname{diag}(m^{-1}, m, 1, \dots, 1)$ send the standard basis vector $e_1 \in \mathbb{Z}^n$ to $m^{-1} e_1 \to 0$, so the lattices $g_m \mathbb{Z}^n$ leave every compact subset of the space of unimodular lattices by Mahler's compactness criterion.
+**Proof idea.** $\mathrm{SL}_n(\mathbb{Z})$ contains nontrivial unipotent elements, such as the elementary matrix $I + E_{12}$, and a lattice with a nontrivial unipotent element is not cocompact.
 
 ## Depends on
 
@@ -16,5 +16,4 @@ For every integer $n \ge 2$, the quotient $\mathrm{SL}_n(\mathbb{R}) / \mathrm{S
 
 ## Sources
 
-- Armand Borel, *Introduction aux groupes arithmétiques*, Hermann, Paris, 1969, Section 1.
-- M. S. Raghunathan, *Discrete Subgroups of Lie Groups*, Ergebnisse der Mathematik und ihrer Grenzgebiete 68, Springer, 1972, [DOI 10.1007/978-3-642-86426-1](https://doi.org/10.1007/978-3-642-86426-1), Chapter X.
+- Dave Witte Morris, *Introduction to Arithmetic Groups*, Deductive Press, 2015, ISBN 978-0-9865716-0-2, [publisher](https://deductivepress.ca/), Chapter 4, Corollary 4.4.4.

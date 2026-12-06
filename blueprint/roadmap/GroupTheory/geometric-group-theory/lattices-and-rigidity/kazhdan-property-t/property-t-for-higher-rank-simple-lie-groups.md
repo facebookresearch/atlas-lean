@@ -1,10 +1,10 @@
-# Kazhdan's property (T) for simple Lie groups of real rank at least 2
+# Kazhdan's property (T) for almost simple algebraic groups of rank at least 2
 
-Every connected simple real Lie group of real rank at least $2$ has Kazhdan's property (T).
+For a local field $K$, the group of $K$-points of every connected, almost $K$-simple algebraic group of $K$-rank at least $2$ has Kazhdan's property (T).
 
-**Theorem (Kazhdan, 1967).** Let $G$ be a connected simple real Lie group with $\operatorname{rank}_{\mathbb{R}}(G) \ge 2$. Then $G$ has Kazhdan's property (T).
+**Theorem (Kazhdan, 1967).** Let $K$ be a local field and let $\mathbf{G}$ be a connected, almost $K$-simple algebraic group over $K$ with $\operatorname{rank}_K(\mathbf{G}) \ge 2$. Then $G = \mathbf{G}(K)$ has Kazhdan's property (T).
 
-**Proof idea.** $G$ contains a closed subgroup locally isomorphic to $\mathrm{SL}_3(\mathbb{R})$ or $\mathrm{Sp}_4(\mathbb{R})$, which has property (T); the Howe–Moore and Mautner arguments extend the resulting invariance to all of $G$.
+**Proof idea.** $\mathbf{G}$ contains a $K$-subgroup isogenous to $\mathrm{SL}_3$ or $\mathrm{Sp}_4$, whose $K$-points have property (T); the Howe–Moore and Mautner arguments extend the resulting invariance to all of $G$.
 
 ## Depends on
 
