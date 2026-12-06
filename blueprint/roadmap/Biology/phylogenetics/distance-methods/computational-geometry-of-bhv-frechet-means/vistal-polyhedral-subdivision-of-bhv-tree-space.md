@@ -14,10 +14,6 @@
 
 See [Polynomial-time geodesics in tree space (Owen–Provan)](../../inference-and-comparison/phylogenetic-network-identifiability-and-geometry/polynomial-time-geodesics-in-bhv-tree-space-owen-provan-gtp-algorithm.md) for the geodesics of BHV tree space.
 
-## Expansion
-
-In squared coordinates $\|A_i\|^2$ is a linear function, so the ratio inequalities $\|A_i\|^2\|B_{i+1}\|^2 \le \|A_{i+1}\|^2\|B_i\|^2$ are linear in the varying tree's squared edge lengths when the source tree is fixed. One shows that faces of previstal cells are again previstal cells for degenerate supports (Proposition 3.5 and Theorem 3.25), and that two cells meet in a common face, which gives a polyhedral complex. Intersecting the subdivisions for each source tree gives the multivistal subdivision.
-
 ## Sources
 
 - Ezra Miller, Megan Owen, J. Scott Provan, "Polyhedral computational geometry for averaging metric phylogenetic trees", *Advances in Applied Mathematics* 68 (2015), 51–91, <https://doi.org/10.1016/j.aam.2015.04.002>.
