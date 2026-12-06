@@ -10,7 +10,11 @@ $$
 
 where the empty product for $L = 1$ equals $1$.
 
-When $n_1 = \dots = n_L = n \ge 2 n_0$, the lower bound is $\lfloor n / n_0 \rfloor^{(L-1) n_0} \sum_{j=0}^{n_0} \binom{n}{j} \ge 2^{(L-1) n_0}$, exponential in depth; if moreover $n_0$ divides $n$, it equals $(n / n_0)^{(L-1) n_0} \sum_{j=0}^{n_0} \binom{n}{j} = \Omega\bigl((n / n_0)^{(L-1) n_0} n^{n_0}\bigr)$ for fixed $n_0$ (Montúfar et al., Corollary 6). Without divisibility the floor matters: for $n_0 = 2$ and $n = 5$ the per-layer factor is $4$, not $6.25$. By contrast a single-hidden-layer ReLU network of width $m$ has at most $\sum_{j=0}^{n_0} \binom{m}{j} = O(m^{n_0})$ regions. Each intermediate layer $\ell < L$ constructs $n_0$ independent coordinatewise sawtooth foldings of $\lfloor n_\ell / n_0 \rfloor$ pieces that map $\lfloor n_\ell / n_0 \rfloor^{n_0}$ disjoint subcubes onto a common hypercube, where the final layer places $n_L$ hyperplanes in general position.
+When $n_1 = \dots = n_L = n \ge 2 n_0$, the lower bound is $\lfloor n / n_0 \rfloor^{(L-1) n_0} \sum_{j=0}^{n_0} \binom{n}{j} \ge 2^{(L-1) n_0}$, exponential in depth; if moreover $n_0$ divides $n$, it equals $(n / n_0)^{(L-1) n_0} \sum_{j=0}^{n_0} \binom{n}{j}$. By contrast a single-hidden-layer ReLU network of width $m$ has at most $\sum_{j=0}^{n_0} \binom{m}{j} = O(m^{n_0})$ regions. Each intermediate layer $\ell < L$ constructs $n_0$ independent coordinatewise sawtooth foldings of $\lfloor n_\ell / n_0 \rfloor$ pieces that map $\lfloor n_\ell / n_0 \rfloor^{n_0}$ disjoint subcubes onto a common hypercube, where the final layer places $n_L$ hyperplanes in general position.
+
+## Remarks
+
+- Montúfar et al., Corollary 6, as printed: for width $n \ge n_0$, a deep rectifier network with $L$ hidden layers can compute $\Omega\bigl((n/n_0)^{(L-1) n_0} n^{n_0}\bigr)$ linear regions. The page assumes $n_0$ divides $n$ for the exact form above.
 
 ## Depends on
 

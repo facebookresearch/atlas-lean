@@ -16,7 +16,7 @@ $$
 \int_{B_r} \bigl(f(x) - f_m(x)\bigr)^2 \, d\mu(x) \le \frac{(2 r C)^2}{m}.
 $$
 
-The proof expresses $f - f(0)$ in the $L^2(\mu)$-closure of the convex hull of signed half-space indicators of norm at most $2 r C$, applies Maurey's probabilistic empirical-average lemma in Hilbert space to obtain an $m$-term convex combination with squared error at most $(2 r C)^2 / m$, and approximates each step function in $L^2(\mu)$ by rescaled sigmoids $\sigma(\lambda(\langle a, x\rangle + b))$ as $\lambda \to \infty$, using half-spaces whose boundary hyperplane has $\mu$-measure zero (on the boundary itself a scaled sigmoid need not converge to the indicator).
+The proof expresses $f - f(0)$ in the $L^2(\mu)$-closure of the convex hull of signed half-space indicators of norm at most $2 r C$, applies Maurey's probabilistic empirical-average lemma in Hilbert space to obtain an $m$-term convex combination with squared error at most $(2 r C)^2 / m$, and approximates each step function in $L^2(\mu)$ by rescaled sigmoids $\sigma(\lambda(\langle a, x\rangle + b))$ as $\lambda \to \infty$, using half-spaces whose boundary hyperplane has $\mu$-measure zero.
 
 ## Depends on
 

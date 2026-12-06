@@ -15,7 +15,7 @@ There exist universal constants $c, C > 0$ such that for every sufficiently larg
 
 ## Remarks
 
-- Theorem 1 of the Eldan–Shamir copy read at review prints that the 3-layer function itself is supported on the ball; its proof uses a compactly supported radial target and a network approximating it in $L^2(\mu)$, which is what this page states.
+- Theorem 1 of Eldan and Shamir, as printed: "$g$ is bounded in $[-2, +2]$, supported on $\{x : \|x\| \le C\sqrt{d}\}$, and expressible by a 3-layer network of width $C c_\sigma d^{19/4}$". This page places the support on the radial target that the network approximates, as in their proof.
 
 ## Depends on
 
@@ -33,7 +33,7 @@ There exist universal constants $c, C > 0$ such that for every sufficiently larg
 A complete expansion separates the Fourier-analytic lower bound from the 3-layer construction:
 
 1. **Fourier support of ridge functions.** Show that the (unweighted) tempered distributional Fourier transform of a single hidden neuron $x \mapsto \sigma(\langle w, x\rangle + b)$ is supported on the line $\mathbb{R} w$. Multiplying by $\varphi$, the square root of the density of $\mu$, convolves it with the Fourier transform of $\varphi$, a ball indicator, so $\varphi$ times a width-$m$ two-layer network has Fourier transform supported in a union of $m$ tubes.
-2. **High-dimensional target.** Construct the compactly supported radial target, supported in $\|x\|_2 \le C\sqrt{d}$, such that $\varphi$ times the target has $\Omega(1)$ of its Fourier mass outside a ball, spread so that any $m$ tubes capture at most $O(m e^{-cd})$ of it (via Hankel/Bessel transforms). Compare this weighted target with the tubes to get the $L^2(\mu)$ distance, then transfer the distance from the target to the approximating 3-layer network $g$. No isotropic shell bound for the network output is needed.
+2. **High-dimensional target (Eldan–Shamir, §2 proof sketch).** Construct the compactly supported radial target, supported in $\|x\|_2 \le C\sqrt{d}$, such that $\varphi$ times the target has $\Omega(1)$ of its Fourier mass outside a ball, spread so that any $m$ tubes capture at most $O(m e^{-cd})$ of it (via Hankel/Bessel transforms). Compare this weighted target with the tubes to get the $L^2(\mu)$ distance, then transfer the distance from the target to the approximating 3-layer network $g$.
 3. **Three-layer construction.** Approximate $\|x\|_2^2 = \sum_{i=1}^d x_i^2$ in the first hidden layer with $O(c_\sigma d^{19/4})$ neurons and compose with a univariate radial profile in the second hidden layer to obtain $g$ approximating the radial target.
 
 ## Sources
