@@ -28,4 +28,3 @@ By [Lemma 6.1](matrix-multiplication-partition-block-bound.md), $H(S) = O(S^{3/2
 ## Sources
 
 - J.-W. Hong and H. T. Kung, "I/O Complexity: The Red-Blue Pebble Game", *Proceedings of the 13th Annual ACM Symposium on Theory of Computing (STOC '81)*, 1981, pp. 326–333, [doi:10.1145/800076.802486](https://doi.org/10.1145/800076.802486), Section 6, Corollary 6.2.
-- D. Irony, S. Toledo and A. Tiskin, "Communication Lower Bounds for Distributed-Memory Matrix Multiplication", *Journal of Parallel and Distributed Computing* 64(9):1017–1026, 2004, [doi:10.1016/j.jpdc.2004.03.021](https://doi.org/10.1016/j.jpdc.2004.03.021), Lemma 2.1 and Lemma 2.2.

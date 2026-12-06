@@ -12,7 +12,7 @@ $$
 
 ## Proof sketch
 
-In the proof of Lemma 6.1, Hong and Kung fix a set $W$ of at most $S$ entries of $A$ and $B$ and split the entries of $A$ in $W$ into two classes, then count, for each class, the products $A_{ik} B_{kj}$ that $W$ allows.
+In the proof of Lemma 6.1, Hong and Kung fix a set $W$ of at most $S$ entries of $A$ and $B$ and split the rows of $A$ into two classes, then count, for each class, the products $A_{ik} B_{kj}$ that $W$ allows.
 
 ## Depends on
 

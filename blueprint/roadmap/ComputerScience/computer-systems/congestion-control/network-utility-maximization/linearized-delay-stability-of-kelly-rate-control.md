@@ -28,6 +28,7 @@ Applying the generalized Nyquist stability criterion to the network return-ratio
 
 ## Proof depends on
 
+None.
 
 ## Sources
 
