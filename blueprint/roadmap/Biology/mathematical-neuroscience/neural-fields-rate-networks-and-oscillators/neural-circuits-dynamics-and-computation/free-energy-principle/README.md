@@ -4,4 +4,12 @@ The free-energy principle states that an adaptive agent minimizes variational fr
 
 - [Emotional valence as the rate of change of free energy](emotional-valence-as-the-rate-of-change-of-free-energy.md)
 - [Hierarchical dynamic models with separated time-scales](hierarchical-dynamic-models-with-separated-time-scales.md)
+- [Density Measure](density-measure.md)
+- [Evidence](evidence.md)
+- [Posterior Density](posterior-density.md)
+- [Is Recognition Density](is-recognition-density.md)
+- [Log Ratio](log-ratio.md)
+- [Free Energy](free-energy.md)
+- [Energy](energy.md)
+- [Entropy](entropy.md)
 - [Variational free energy as an upper bound on surprise](variational-free-energy-bound-on-surprise.md)
