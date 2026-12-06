@@ -37,6 +37,7 @@ public import MathlibExt.Analysis.CentralBinomSeriesSpecialValues
 public import MathlibExt.Analysis.HalfIntegerHarmonic
 public import MathlibExt.Analysis.OddWeightedCatalanSeries
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.HalfIntegerShifts
+public import MathlibExt.Analysis.NorlundSeriesTsumCatalanMulHarmonicDivFourPowMulBinom
 
 namespace MetaMathlibExt
 
@@ -71,27 +72,6 @@ public theorem_wanted tsum_odd_harmonic_div_and_catalan_mul_harmonic_special :
         Real.pi ^ 2 / 6 ∧
       ∑' n : ℕ, (catalan n : ℝ) / 4 ^ n * (harmonic (n + 1) : ℝ) / ((n : ℝ) + 1) =
         8 - 2 * Real.pi ^ 2 / 3
-
-/-- **A Catalan series weighted by harmonic numbers of complex argument.** Let $z$ be a complex
-number with $\operatorname{Re} z > 0$, let $\binom{n+z}{n} = \prod_{j=1}^{n} \frac{z + j}{j}$, let
-$C_n$ be the $n$th Catalan number, $\psi$ the digamma function and $\gamma$ the Euler–Mascheroni
-constant. Then
-$$\sum_{n=0}^{\infty} \frac{C_n \bigl(\psi(n + z + 1) + \gamma\bigr)}{4^n \binom{n+z}{n}} =
-2 \bigl(\psi(z) - \psi(z + \tfrac12)\bigr) \bigl(1 - z (\psi(z + 1) + \gamma)\bigr) +
-2z \sum_{j=0}^{\infty} \Bigl(\frac{1}{(j + z)^2} - \frac{1}{(j + z + \frac12)^2}\Bigr).$$
-
-In terms of $H_\alpha = \psi(\alpha + 1) + \gamma$, the summand is
-$C_n H_{n+z} / (4^n \binom{n+z}{n})$.
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 4, identity (10)
-(`integers-2025-A18-thm-4`). -/
-public theorem_wanted tsum_catalan_mul_harmonic_div_four_pow_mul_binom {z : ℂ} (hz : 0 < z.re) :
-    ∑' n : ℕ, (catalan n : ℂ) * (Complex.digamma (n + z + 1) + Real.eulerMascheroniConstant) /
-        (4 ^ n * ∏ j ∈ Finset.Icc 1 n, (z + j) / j) =
-      2 * (Complex.digamma z - Complex.digamma (z + 1 / 2)) *
-          (1 - z * (Complex.digamma (z + 1) + Real.eulerMascheroniConstant)) +
-        2 * z * ∑' j : ℕ, (1 / ((j : ℂ) + z) ^ 2 - 1 / ((j : ℂ) + z + 1 / 2) ^ 2)
 
 /-- **Adegoke–Frontczak series with odd weights, Catalan numbers and harmonic numbers.** Let $z$
 be a complex number with $\operatorname{Re} z > \frac12$. Write $C_n$ for the $n$-th Catalan
