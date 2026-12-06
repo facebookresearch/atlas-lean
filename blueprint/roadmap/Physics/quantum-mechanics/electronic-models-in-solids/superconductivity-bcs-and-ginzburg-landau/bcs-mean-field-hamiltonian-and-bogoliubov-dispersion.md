@@ -45,6 +45,7 @@ Microscopic mean-field foundation of conventional $s$-wave superconductivity. A 
 ## Depends on
 
 - [Fermi–Dirac occupation of independent modes](../../../quantum-theory-and-statistics/fermi-statistics-and-beta-spectra/fermi-dirac-occupation-of-independent-modes.md)
+- [Fermionic creation and annihilation operators](../../finite-fermionic-fock-space/fermionic-creation-and-annihilation-operators.md)
 
 ## Proof depends on
 
