@@ -22,17 +22,13 @@ The feature map is known; the parameters $\Theta^\star = (\theta^\star_h)_{h \in
 
 **Contrast with linear MDPs.** In a [linear MDP](linear-mdp.md), $P_h(\cdot \mid s,a) = \langle \phi(s,a), \mu_h(\cdot) \rangle$ with known $(s,a)$-features and unknown, possibly infinite-dimensional measures; here the unknown is a $d$-dimensional vector and the features also depend on the next state.
 
-## Depends on
-
-- [Expectation under a probability mass function](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The source also calls these linear kernel MDPs: each $P_h$ is a linear combination, with weights $\theta_{h,i}$, of the $d$ known basis functions $\phi_i(\cdot \mid s,a)$. Its algorithms use the identity $(P_hV)(s,a) = \langle \phi_V(s,a), \theta_h \rangle$ for the first moment and the same identity with $V^2$ for the second moment (its Eq. (5.4)). The source credits the definition to Jia et al. (2020) and Ayoub et al. (2020).
+
+Statement prerequisites:
+
+- [Expectation under a probability mass function](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect.md)
 
 ## Sources
 
