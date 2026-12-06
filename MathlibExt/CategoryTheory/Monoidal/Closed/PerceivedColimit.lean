@@ -18,12 +18,13 @@ A target perceives a chosen cocone when internal Hom into that target sends the 
 limit cone on the opposite diagram. The original cocone need not be a colimit. Perception is
 also the universal property of extension of maps with an arbitrary tensor parameter.
 
-The orientation here is Mathlib's: `[D, X]` is right adjoint in `X` to left tensoring by `D`.
-Thus a generalized element from `S` of `[D, X]` is a map `D ⊗ S ⟶ X`.
+The convention is `D ⊗ - ⊣ [D, -]`: a map `S ⟶ [D, X]` transposes to a map
+`D ⊗ S ⟶ X`.
 
 ## References
 
-* A. Kock, *Synthetic Differential Geometry*, 2nd ed., Appendix D (cartesian closed case).
+* A. Kock, *Synthetic Differential Geometry*, 2nd ed., Cambridge University Press, 2006,
+  Appendix D, pp. 216–217: the opening definition and example (D.1) in the cartesian closed case.
 -/
 
 @[expose] public section
@@ -53,8 +54,9 @@ by `c.ι.app j`, from `[c.pt, X]` to `[F.obj j, X]`. -/
 abbrev perceivedCone (X : C) (c : Cocone F) : Cone (F.op ⋙ exponentInto X) :=
   (exponentInto X).mapCone c.op
 
-/-- A witness that `X` perceives `c` is a limit witness for the internal restriction cone.
-There is no assumption that `c` is a colimit, or that the ambient category has limits. -/
+/-- For a cocone `c` on `F`, `PerceivesColimit X c` is a limit witness for the cone on
+`j ↦ [F.obj j.unop, X]` indexed by `Jᵒᵖ`, with apex `[c.pt, X]` and legs given by
+precomposition with `c.ι.app j.unop`. -/
 abbrev PerceivesColimit (X : C) (c : Cocone F) := IsLimit (perceivedCone X c)
 
 namespace PerceivesColimit
@@ -211,8 +213,9 @@ theorem extend_unique (h : PerceivesColimit X c) (b : ParameterFamily F S X)
     (g : c.pt ⊗ S ⟶ X) (w : ∀ j, c.ι.app j ▷ S ≫ g = b.1 j) : g = h.extend b :=
   h.extend_hom_ext (fun j ↦ (w j).trans (h.extend_fac b j).symm)
 
-/-- Restriction along the cocone legs is a bijection at every parameter, with inverse
-`extend`. Neither the parameter nor the tensor unit is required to detect isomorphisms. -/
+/-- Given a witness that `X` perceives `c`, the equivalence from maps `c.pt ⊗ S ⟶ X`
+to compatible families sends `g` to `j ↦ (c.ι.app j ▷ S) ≫ g`. Its inverse sends each
+family to its unique extension. -/
 @[simps]
 def parameterEquiv (h : PerceivesColimit X c) (S : C) :
     (c.pt ⊗ S ⟶ X) ≃ ParameterFamily F S X where
@@ -280,8 +283,8 @@ theorem iff_bijective_restrict : Nonempty (PerceivesColimit X c) ↔
     ∀ S : C, Function.Bijective (ParameterFamily.restrict (X := X) (S := S) c) :=
   ⟨fun ⟨h⟩ S ↦ (h.parameterEquiv S).bijective, fun h ↦ ⟨ofRestrictionBijective h⟩⟩
 
-/-- If each right tensor functor `- ⊗ S` preserves the colimit of the given diagram,
-every target perceives its colimit cocone. Only preservation for this diagram is used. -/
+/-- A colimit cocone on `F` is perceived by every target if, for every `S`, the functor
+`- ⊗ S` preserves colimits of `F`. -/
 def ofIsColimit (hc : IsColimit c) (h : ∀ S : C, PreservesColimit F (tensorRight S)) :
     PerceivesColimit X c := by
   apply ofRestrictionBijective
@@ -320,9 +323,8 @@ def ofCoconeIso {c' : Cocone F} (h : PerceivesColimit X c) (e : c ≅ c') :
   rw [← Functor.map_comp, ← op_comp]
   exact congrArg (fun f : F.obj j.unop ⟶ c.pt ↦ (exponentInto X).map f.op) (e.inv.w j.unop)
 
-/-- Any supplied limit of perceiving targets perceives the same cocone. Existence of other
-limits, or even finiteness of either diagram, is not required. Extend into each target
-separately and assemble the resulting compatible maps using the supplied limit cone. -/
+/-- If `l` is a limit cone on `G` and each object `G.obj k` perceives `c`, then `l.pt`
+perceives `c`. -/
 def ofIsLimit {K : Type uK} [Category.{vK} K] {G : K ⥤ C} {l : Cone G}
     (hl : IsLimit l) (h : ∀ k, PerceivesColimit (G.obj k) c) : PerceivesColimit l.pt c := by
   apply ofRestrictionBijective
@@ -356,8 +358,8 @@ def ofIsLimit {K : Type uK} [Category.{vK} K] {G : K ⥤ C} {l : Cone G}
     rw [Category.assoc, hl.fac]
     exact (h k).extend_fac (b.postcomp (l.π.app k)) j
 
-/-- If the diagram `G` has a limit, its chosen limit perceives every cocone perceived by
-all its objects. This applies to finite diagrams without assuming all finite limits exist. -/
+/-- If `G` has a limit and every object `G.obj k` perceives `c`, then the chosen limit
+`limit G` perceives `c`. -/
 def ofLimit {K : Type uK} [Category.{vK} K] (G : K ⥤ C) [HasLimit G]
     (h : ∀ k, PerceivesColimit (G.obj k) c) : PerceivesColimit (limit G) c :=
   ofIsLimit (limit.isLimit G) h
@@ -371,9 +373,8 @@ theorem ofIsLimit_extend_π {K : Type uK} [Category.{vK} K] {G : K ⥤ C} {l : C
     (ofIsLimit hl h).extend b ≫ l.π.app k = (h k).extend (b.postcomp (l.π.app k)) :=
   (extend_postcomp (ofIsLimit hl h) (h k) b (l.π.app k)).symm
 
-/-- Perception transfers from `X` to `Y` if the restriction diagram and cone for `Y` are
-identified with those for `X` postcomposed by `G`, and `G` preserves this limit. The natural
-isomorphism on the source gives the cone comparison including its apex. -/
+/-- Let `G` preserve the limit of `F.op ⋙ exponentInto X`. If `X` perceives `c` and
+`exponentInto Y ≅ exponentInto X ⋙ G` as functors on `Cᵒᵖ`, then `Y` perceives `c`. -/
 def ofWhiskerRightIso (h : PerceivesColimit X c) (G : C ⥤ C)
     (e : exponentInto Y ≅ exponentInto X ⋙ G)
     [PreservesLimit (F.op ⋙ exponentInto X) G] : PerceivesColimit Y c :=
@@ -383,15 +384,15 @@ def ofWhiskerRightIso (h : PerceivesColimit X c) (G : C ⥤ C)
 
 variable [BraidedCategory C]
 
-/-- The comparison `[D, [A, X]] ≅ [A, [D, X]]`, natural under restriction in `D`,
-is the mate of the associator-dressed braiding. -/
+/-- The natural isomorphism of functors on `Cᵒᵖ` whose component at `op D` is
+`(ihomInterchange A D).app X : [D, [A, X]] ≅ [A, [D, X]]`. -/
 def exponentIntoMappingObjectIso (A X : C) :
     exponentInto ((ihom A).obj X) ≅ exponentInto X ⋙ ihom A :=
   NatIso.ofComponents (fun D ↦ (ihomInterchange A D.unop).app X)
     (fun f ↦ ihomInterchange_hom_pre A f.unop X)
 
-/-- Mapping objects into a perceiving target perceive the same cocone in a braided monoidal
-closed category. This uses the natural interchange and the right adjoint `[A, -]`. -/
+/-- In a braided monoidal closed category, if `X` perceives `c`, then `[A, X]` perceives
+`c` for every object `A`. -/
 def mappingObject (h : PerceivesColimit X c) (A : C) :
     PerceivesColimit ((ihom A).obj X) c :=
   h.ofWhiskerRightIso (ihom A) (exponentIntoMappingObjectIso A X)
