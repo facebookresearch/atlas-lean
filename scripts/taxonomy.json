@@ -12723,6 +12723,7 @@
   "MathlibExt/Analysis/Control/ReachableSets": {"to": "Analysis/control-theory", "title": "Nonlinear controllability and stabilisation"},
   "MathlibExt/Analysis/Control/RecursiveLeastSquares": {"to": "Analysis/control-theory", "title": "Recursive least squares"},
   "MathlibExt/Analysis/Control/RecursiveLeastSquaresEnergy": {"to": "Analysis/control-theory", "title": "Recursive least squares"},
+  "MathlibExt/Analysis/Control/RecursiveLeastSquaresRegret": {"to": "Analysis/control-theory", "title": "Recursive least squares"},
   "MathlibExt/Analysis/Control/StateSwitchingFeedback": {"to": "Analysis/control-theory", "title": "Capability and limits of feedback"},
   "MathlibExt/Analysis/Convex/ADMMConvergence": {"to": "Analysis/convex-analysis-and-variations", "title": "Alternating direction method of multipliers"},
   "MathlibExt/Analysis/Convex/AcceleratedGradient": {"to": "Analysis/convex-analysis-and-variations", "title": "Accelerated gradient methods"},
