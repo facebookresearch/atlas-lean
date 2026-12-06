@@ -41,7 +41,9 @@ noncomputable def maximumReward {n : ℕ} (x : Rewards n) : ℝ :=
 noncomputable def prophetExpectation {n : ℕ} (μ : Measure (Rewards n)) : ℝ :=
   ∫ x, maximumReward x ∂μ
 
-/-- The coordinate laws of the joint measure are the known reward distributions. -/
+/-- A prophet instance: `μ` is a probability law on reward vectors whose coordinates are
+independent and almost surely nonnegative, whose maximum is integrable, and whose expected
+maximum is strictly positive. -/
 def IsProphetInstance {n : ℕ} (μ : Measure (Rewards n)) : Prop :=
   IsProbabilityMeasure μ ∧
   iIndepFun (fun i (x : Rewards n) => x i) μ ∧
@@ -49,7 +51,7 @@ def IsProphetInstance {n : ℕ} (μ : Measure (Rewards n)) : Prop :=
   Integrable maximumReward μ ∧
   0 < prophetExpectation μ
 
-def IsIID {n : ℕ} (μ : Measure (Rewards n)) : Prop :=
+def HasIdenticalMarginals {n : ℕ} (μ : Measure (Rewards n)) : Prop :=
   ∀ i j, IdentDistrib (fun x : Rewards n => x i) (fun x : Rewards n => x j) μ μ
 
 def knownOrderFiltration {n : ℕ} (π : ArrivalOrder n) :
@@ -79,7 +81,9 @@ def randomOrderFiltration (n : ℕ) :
         (measurableSet_eq_fun ((measurable_pi_apply t).comp measurable_fst) measurable_const)
         ((measurable_pi_apply i).comp measurable_snd) measurable_const)
 
-/-- No acceptance is represented by `⊤` and earns zero. -/
+/-- The reward of a stopping decision for the arrival order `π`: stopping at position `t` pays
+`x (π t)`, the reward of the item arriving there, and no acceptance, represented by `⊤`, pays
+zero. -/
 noncomputable def stoppingReward {n : ℕ} (π : ArrivalOrder n)
     (τ : WithTop (Fin (n + 1))) (x : Rewards n) : ℝ :=
   match τ with
@@ -96,7 +100,9 @@ def IsRandomOrderRule {n : ℕ} (μ : Measure (Rewards n))
   IsStoppingTime (randomOrderFiltration n) τ ∧
   ∀ π : ArrivalOrder n, Integrable (fun x => stoppingReward π (τ (π, x)) x) μ
 
-/-- Each permutation has weight `1 / (n + 1)!`, independently of the rewards. -/
+/-- The expected reward of a random-order rule `τ`: for each arrival order `π`, integrate the
+reward `stoppingReward π (τ (π, x)) x` against the reward law `μ`, then take the arithmetic mean
+of these integrals over all `(n + 1)!` orders, each with weight `1 / (n + 1)!`. -/
 noncomputable def randomOrderExpectation {n : ℕ} (μ : Measure (Rewards n))
     (τ : ArrivalSample n → WithTop (Fin (n + 1))) : ℝ :=
   (∑ π : ArrivalOrder n, ∫ x, stoppingReward π (τ (π, x)) x ∂μ) /
@@ -166,7 +172,7 @@ Arrival Time Design*, FOCS (2022), arXiv:2204.01425. -/
 def_wanted prophetRatios :
     {ρ : ArrivalModel → ℝ // ∀ model, ρ model =
       sInf {v : ℝ | ∃ (n : ℕ) (μ : Measure (Rewards n)),
-        IsProphetInstance μ ∧ (model = .iid → IsIID μ) ∧
+        IsProphetInstance μ ∧ (model = .iid → HasIdenticalMarginals μ) ∧
         v = sSup ((fun r => r / prophetExpectation μ) '' achievableRewards model μ)}}
 
 end ProbabilityTheory.ProphetRatios
