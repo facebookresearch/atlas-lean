@@ -11,3 +11,8 @@ Sigma protocols and their composition and soundness, Schnorr and Chaum–Pederse
 - [Commitment in the linear Sigma protocol](linear-sigma-commit.md)
 - [Response in the linear Sigma protocol](linear-sigma-respond.md)
 - [Verifier in the linear Sigma protocol](linear-sigma-verify-eq-true-iff.md)
+- [Guessing Game](guessing-game.md)
+- [Guessing Costs](guessing-costs.md)
+- [Guessing Run](guessing-run.md)
+- [Guessing Run spec](guessing-run-spec.md)
+- [Guessing Run polynomial](guessing-run-polynomial.md)

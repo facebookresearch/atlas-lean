@@ -6,7 +6,9 @@ For Schnorr identification with challenges drawn uniformly from a set of size $2
 
 If the verifier's challenge equals the guess, the conversation $(t, c, z)$ is accepting by construction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Schnorr verifier's acceptance condition](../../schnorr-identification-scheme/accepts.md)
 
