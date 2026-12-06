@@ -2121,7 +2121,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-structure/lane-emden-exact-solutions.md"}], "id": "af_711aa7fb55492fb1859605ab", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-structure/lane-emden-first-zero-below-index-five.md"}], "id": "af_91c289d7f09fedbb40603105", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-structure/polytrope-mass-radius-relation.md"}], "id": "af_ce0f33b9bc50c9313e39636f", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-structure/virial-theorem-for-a-star.md"}], "id": "af_d963eb642ab8992f026766e2", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-structure/virial-theorem-for-a-star.md"}], "id": "af_d963eb642ab8992f026766e2", "object": [{"location": {"declaration": "WantedExt.Physics.virial_theorem"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/classical-mechanics/README.md"}], "id": "af_b14cdf4fee94142e83df84b6"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/classical-mechanics/flight-and-spaceflight/README.md"}], "id": "af_75ab6303d69d778d9a414d46"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/classical-mechanics/flight-and-spaceflight/aerospace-curriculum.md"}], "id": "af_defe03a495a230ce33ca4fb9"}
