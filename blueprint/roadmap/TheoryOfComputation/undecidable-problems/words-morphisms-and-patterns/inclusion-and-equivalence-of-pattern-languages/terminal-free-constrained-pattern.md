@@ -3,7 +3,8 @@
 A terminal-free pattern with regular constraints as input: a nonempty word of variables over `ℕ`
 paired with a list of constraints, each a variable with an encoded DFA; a variable absent from the
 list is unconstrained (all words), and the first entry for a repeated variable wins. The word is
-evaluated as a pattern by embedding each variable with `Sum.inr`.
+evaluated as a pattern by embedding each variable with `Sum.inr`. The source's terminal
+alphabet is nonempty and finite; here `T` is any type.
 
 ## Sources
 

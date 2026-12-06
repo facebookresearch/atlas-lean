@@ -114,7 +114,8 @@ public abbrev Pattern (T : Type) : Type := {p : List (T ⊕ ℕ) // p ≠ []}
 /-- A pattern with regular constraints as input (source: `Pat_{Σ,C_Reg}`): a nonempty word over
 letters and variables paired with a list of constraints, each a variable with an encoded DFA for its
 constraint language. A variable absent from the list is unconstrained (all words), and the first
-entry for a repeated variable wins (`constraintLang`).
+entry for a repeated variable wins (`constraintLang`). The source's terminal alphabet is
+nonempty and finite; here `T` is any type.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
@@ -124,7 +125,8 @@ public abbrev ConstrainedPattern (T : Type) : Type :=
 /-- A terminal-free pattern with regular constraints as input: a nonempty word of variables over `ℕ`
 paired with a list of constraints, each a variable with an encoded DFA; a variable absent from the
 list is unconstrained (all words), and the first entry for a repeated variable wins. The word is
-evaluated as a pattern by embedding each variable with `Sum.inr`.
+evaluated as a pattern by embedding each variable with `Sum.inr`. The source's terminal
+alphabet is nonempty and finite; here `T` is any type.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
