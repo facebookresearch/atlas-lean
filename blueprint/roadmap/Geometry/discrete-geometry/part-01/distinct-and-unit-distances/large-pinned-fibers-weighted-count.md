@@ -7,7 +7,9 @@ $$
 =\sum_{x\in P}\ \sum_{\substack{r\in D_x\\ \#F_x(r)\ge t}}\#F_x(r).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Distinct distances from a pin](distinct-distances-from.md)
 
