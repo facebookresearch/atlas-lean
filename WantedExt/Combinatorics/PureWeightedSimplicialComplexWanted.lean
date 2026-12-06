@@ -55,11 +55,13 @@ pure of dimension `d` when it is a simplicial complex (`IsSimplicialComplex`: `�
 imply `τ ∈ K`) and every face `σ ∈ K` is contained in some member of `facesOfCard K (d + 1)`, a face
 with `d + 1` vertices.
 
+Remarks.
+
 Lubotzky (ICM 2018, Section 2.1) fixes `d` as the largest dimension of a face; here `d` is a
 parameter, so the empty family is pure of every dimension.
 
-Remark (a consequence, not part of the definition): downward closure puts `∅` in every nonempty
-`K`, so `facesOfCard K 0 = {∅}`, the sources' convention `X(-1) = {∅}`. -/
+A consequence, not part of the definition: downward closure puts `∅` in every nonempty `K`, so
+`facesOfCard K 0 = {∅}`, the sources' convention `X(-1) = {∅}`. -/
 def IsPure (K : Finset (Finset ℕ)) (d : ℕ) : Prop :=
   IsSimplicialComplex K ∧ ∀ σ ∈ K, ∃ τ ∈ facesOfCard K (d + 1), σ ⊆ τ
 
@@ -70,12 +72,16 @@ def IsPure (K : Finset (Finset ℕ)) (d : ℕ) : Prop :=
 
 If `K` is pure of dimension `d`, a weighting at `k = d + 1` is a top weighting. At lower ranks
 the predicate describes any full-support law on that rank, not necessarily the one induced from a
-given top law. Dinur and Kaufman (FOCS 2017, Section 3.1) start from a pure complex with a
-probability distribution on its top faces; here the predicate applies to any real function at a
-single rank.
+given top law.
 
-Remark (a consequence, not part of the definition): the sum condition forces `facesOfCard K k`
-to be nonempty. -/
+Remarks.
+
+Dinur and Kaufman (FOCS 2017, Section 3.1) start from a pure complex with an arbitrary probability
+distribution on its top faces; they do not define a weighting as an arbitrary real function at one
+rank, as this predicate does.
+
+A consequence, not part of the definition: the sum condition forces `facesOfCard K k` to be
+nonempty. -/
 def IsWeighting (K : Finset (Finset ℕ)) (k : ℕ) (prob : Finset ℕ → ℝ) : Prop :=
   (∀ σ ∉ facesOfCard K k, prob σ = 0) ∧
     (∀ σ ∈ facesOfCard K k, 0 < prob σ) ∧
@@ -85,9 +91,11 @@ def IsWeighting (K : Finset (Finset ℕ)) (k : ℕ) (prob : Finset ℕ → ℝ) 
 `1 / |facesOfCard K (d + 1)|` and every other finite set `0`. It is a weighting when that face set
 is nonempty (`uniformWeighting_isWeighting`).
 
-Lubotzky (ICM 2018, Section 3.2) uses a finite pure complex of dimension `d`, with mass
-`1/|X(d)|` on each top face; here the formula applies to any family and is identically `0` when `K`
-has no face with `d + 1` vertices. -/
+Remarks.
+
+Lubotzky (ICM 2018, Section 3.2) uses a finite pure complex of dimension `d`, with mass `1/|X(d)|`
+on each top face; here the formula applies to any family and is identically `0` when `K` has no face
+with `d + 1` vertices. -/
 noncomputable def uniformWeighting (K : Finset (Finset ℕ)) (d : ℕ) :
     Finset ℕ → ℝ :=
   fun σ => if σ ∈ facesOfCard K (d + 1) then
@@ -99,8 +107,10 @@ distribution on that face set (`IsWeighting K (d + 1)`): each face gets mass `1`
 number of faces, and the masses sum to `1`. This discharges the top-distribution hypothesis of
 `faceDistribution_isWeighting` for the page's default `Π_d` (uniform on `X(d)`).
 
-Lubotzky (ICM 2018, Section 3.2) states this weighting for a finite pure complex of dimension
-`d`; here only a nonempty top rank is needed. -/
+Remarks.
+
+Lubotzky (ICM 2018, Section 3.2) states this weighting for a finite pure complex of dimension `d`;
+here only a nonempty top rank is needed. -/
 theorem uniformWeighting_isWeighting (K : Finset (Finset ℕ)) (d : ℕ)
     (hne : (facesOfCard K (d + 1)).Nonempty) :
     IsWeighting K (d + 1) (uniformWeighting K d) := by
@@ -124,11 +134,17 @@ finite sets that sends `τ ∈ facesOfCard K k` to
 `(1 / C(d + 1, k)) * ∑ σ ∈ facesOfCard K (d + 1), τ ⊆ σ, probTop σ` and every other finite set to
 `0`.
 
-When `K` is a simplicial complex, `probTop` is a probability distribution on its faces with
-`d + 1` vertices, and `k ≤ d + 1`, this is the law of a uniformly random `k`-subset of a
-`probTop`-random top face, as in the downward sampling of Dinur and Kaufman (FOCS 2017, Section
-3.1). Outside that setting the formula need not be a probability law: for `k > d + 1` its total mass
-is `0`. Oppenheim's balanced weights are unnormalized, so they are not these probabilities. -/
+Remarks.
+
+Dinur and Kaufman (FOCS 2017, Section 3.1) start from a pure complex of dimension `d` with a
+probability distribution on its top faces, and sample a lower face by drawing a top face from that
+distribution and then deleting vertices at random. When `K` is a simplicial complex, `probTop` is a
+probability distribution on its faces with `d + 1` vertices and `k ≤ d + 1`, the formula above is
+the law of a uniformly random `k`-subset of a `probTop`-random top face; unlike the source, this
+needs no purity.
+
+Outside that setting the formula need not be a probability law: for `k > d + 1` its total mass is
+`0`. Oppenheim's balanced weights are unnormalized, so they are not these probabilities. -/
 noncomputable def faceDistribution (K : Finset (Finset ℕ)) (d k : ℕ)
     (probTop : Finset ℕ → ℝ) : Finset ℕ → ℝ :=
   fun τ => if τ ∈ facesOfCard K k then
