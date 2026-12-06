@@ -401,16 +401,16 @@ tending to `1`.
 
 The source proves this four-taxon case: the true quartet is `ab|cd` while partitioned
 likelihood converges to `ac|bd` on a Felsenstein-zone tree with long `a, c` branches. The
-witness may be taken balanced with matching gene trees highly likely. `L ≥ 1` is the
-source's hypothesis, stated in its Claims; `L = 0` carries no information. Branch times
-are in one scale with per-branch coalescence (`2 / θ`) and mutation (`μ`) rates, a
-reparametrization of the source's per-branch lengths and rates. Probabilities use the
-noise outer measure.
+source chooses a species tree that is highly likely to produce gene trees matching it.
+`L ≥ 1` is the source's hypothesis, stated in its Claims; `L = 0` carries no information.
+Branch times are in one scale with per-branch coalescence (`2 / θ`) and mutation (`μ`) rates,
+a reparametrization of the source's per-branch lengths and rates. Probabilities use the noise
+outer measure.
 
 Sources: S. Roch, M. Nute and T. Warnow, *Long-branch attraction in species tree
 estimation: inconsistency of partitioned likelihood and topology-based summary methods*,
 arXiv:1803.02800, Theorem 1, https://doi.org/10.48550/arXiv.1803.02800. Published version:
-Systematic Biology 68 (2018) 281–297, https://doi.org/10.1093/sysbio/syy061. -/
+Systematic Biology 68 (2019) 281–297, https://doi.org/10.1093/sysbio/syy061. -/
 public theorem_wanted fullyPartitionedML_positivelyMisleading (L : ℕ) (hL : 1 ≤ L) :
     ∃ (σ : SpeciesTree 4) (ρ : Finset (Fin 4) → BranchRates) (π : Fin 4 → ℝ),
       WellFormed 4 σ ∧ Ultrametric 4 π σ ∧ AdmissibleLengths 4 σ ∧
