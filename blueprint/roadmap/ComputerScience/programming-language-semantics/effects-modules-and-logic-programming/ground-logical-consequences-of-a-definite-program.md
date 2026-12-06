@@ -14,12 +14,14 @@ Let $\mathcal{I}$ be a model of $P$. Every ground instance of a clause of $P$ is
 - Part 1 extends to existentially quantified conjunctions of atoms, but not to arbitrary formulas. Over the signature with one constant $a$ and one unary predicate $p$, every Herbrand model of $P = \{p(a)\}$ satisfies $\forall x\, p(x)$, while the structure with universe $\{0, 1\}$, $a$ interpreted as $0$ and $p$ as $\{0\}$ is a model of $P$ in which $\forall x\, p(x)$ is false.
 - Part 1 also holds over a signature with no constant symbol, with the same proof, which uses no ground term, but part 2 fails there. Over a signature with a unary function symbol, a unary predicate $q$, a nullary predicate $p$ and no constant, the program $q(x) \leftarrow$, $p \leftarrow q(x)$ has no ground instances, so $M_P$ is empty, yet $P \models p$, since first-order structures have nonempty universes.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Least Herbrand model](least-model.md)
 - [Herbrand model of a set of ground definite clauses](is-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Least Herbrand model of a definite logic program](least-herbrand-model-of-a-definite-logic-program.md)
 - [Term-generated models of ground instances](../../../Logic/first-order-logic/superposition/term-generated-models-of-ground-instances.md)
