@@ -2161,7 +2161,7 @@
   "WantedExt/GraphTheory/CliqueFreeEdgeRamseyErdosProblem924Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Folkman graphs"},
   "WantedExt/GraphTheory/CochromaticNumberTwelveErdosProblem758Wanted": {"to": "GraphTheory/graph-coloring", "title": "Cochromatic number"},
   "WantedExt/GraphTheory/CriticalGraphBipartiteDistanceErdosProblem744Wanted": {"to": "GraphTheory/graph-coloring", "title": "Color-critical graphs"},
-  "WantedExt/GraphTheory/CrossingBipartitionsWanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cactus Representations and Sparse Connectivity Certificates"},
+  "WantedExt/GraphTheory/CrossingBipartitionsWanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cactus Representations and Sparse Connectivity Certificates", "folder": "cactus-representation-and-sparse-certificates"},
   "WantedExt/GraphTheory/CyclePlusTrianglesErdosProblem842Wanted": {"to": "GraphTheory/graph-coloring", "title": "Cycle-plus-triangles theorem"},
   "WantedExt/GraphTheory/DegenerateGraphRamseyErdosProblem163Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Ramsey numbers of sparse graphs and trees"},
   "WantedExt/GraphTheory/ErdosProblem1022Wanted": {"to": "GraphTheory/graph-coloring", "title": "Property B of sparse set families"},
