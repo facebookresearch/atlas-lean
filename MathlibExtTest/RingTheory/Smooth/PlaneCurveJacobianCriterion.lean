@@ -28,4 +28,12 @@ example {k : Type} [Field k] (f : MvPolynomial (Fin 2) k) (hf : f ≠ 0) :
     ringKrullDim (MvPolynomial (Fin 2) k ⧸ Ideal.span {f}) ≤ 1 :=
   (MvPolynomial.planeCurve_jacobian_criterion.{0, 0}.2 k f hf).1
 
+/-- Item 6 of the criterion, the converse at every prime. -/
+example {A : Type} [CommRing A] (f : MvPolynomial (Fin 2) A)
+    (hf : ∀ (P : Ideal A) [P.IsPrime], MvPolynomial.map (algebraMap A P.ResidueField) f ≠ 0)
+    (q : Ideal (MvPolynomial (Fin 2) A ⧸ Ideal.span {f})) [q.IsPrime] [Algebra.IsSmoothAt A q] :
+    Ideal.Quotient.mk (Ideal.span {f}) (MvPolynomial.pderiv 0 f) ∉ q ∨
+      Ideal.Quotient.mk (Ideal.span {f}) (MvPolynomial.pderiv 1 f) ∉ q :=
+  (MvPolynomial.planeCurve_jacobian_criterion.{0, 0}.1 A f).2.2.2 hf q
+
 end PlaneCurveJacobianCriterionTest

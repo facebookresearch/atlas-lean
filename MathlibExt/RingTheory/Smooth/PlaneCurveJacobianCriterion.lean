@@ -12,6 +12,7 @@ public import MathlibExt.RingTheory.Smooth.PlaneCurve
 public import MathlibExt.RingTheory.Smooth.PlaneCurveSingular
 public import MathlibExt.RingTheory.KrullDimension.PlaneCurve
 public import MathlibExt.RingTheory.Kaehler.PlaneCurveFree
+public import MathlibExt.RingTheory.Smooth.PlaneCurveJacobianConverse
 
 /-!
 # The Jacobian criterion for a plane curve
@@ -31,7 +32,12 @@ differently.
 4. freeness of `C ⊗_B Ω[B⁄A]` on `1 ⊗ dx` over a `B`-algebra `C` in which `f_y` is invertible
    (`MvPolynomial.exists_basis_tensor_kaehler_planeCurve`);
 5. over a field and for `f ≠ 0`, at a rational point where `B` is smooth, `f_x` or `f_y` does not
-   vanish (`MvPolynomial.eval_pderiv_ne_zero_or_of_isSmoothAt`).
+   vanish (`MvPolynomial.eval_pderiv_ne_zero_or_of_isSmoothAt`);
+6. for `f` with nonzero image in `κ(P)[x, y]` for every prime `P` of `A`, at a prime `q` of `B` at
+   which `A → B` is smooth, `f_x ∉ q` or `f_y ∉ q`
+   (`MvPolynomial.pderiv_notMem_or_of_isSmoothAt`).
+
+Items 2 and 6 give both halves of the Jacobian criterion, Stacks Tag 00TE, for a plane curve.
 -/
 
 @[expose] public section
@@ -53,11 +59,16 @@ the numbering is local to this list.
      surjective with kernel spanned by `(f_x, f_y)`);
   2. for a prime `q` of `B` with `f_x ∉ q` or `f_y ∉ q`, `A → B` is smooth at `q`;
   4. over a `B`-algebra `C` in which `f_y` is invertible, `C ⊗_B Ω[B⁄A]` is free on `1 ⊗ dx`
-     (`MvPolynomial.exists_basis_tensor_kaehler_planeCurve`).
+     (`MvPolynomial.exists_basis_tensor_kaehler_planeCurve`);
+  6. if `f` has nonzero image in `κ(P)[x, y]` for every prime `P` of `A` and `A → B` is smooth
+     at a prime `q` of `B`, then `f_x ∉ q` or `f_y ∉ q`
+     (`MvPolynomial.pderiv_notMem_or_of_isSmoothAt`).
 * For a field `k` and `f ≠ 0`:
   3. `B` has Krull dimension at most `1`;
   5. if `B` is smooth over `k` at the prime of a rational point `p`, then `f_x(p) ≠ 0` or
      `f_y(p) ≠ 0`.
+
+Items 2 and 6 give both halves of the Jacobian criterion, Stacks Tag 00TE, for a plane curve.
 
 Sources: the Stacks project, Lemma 10.131.9 (Tag 00RU), Definition 10.136.5 (Tag 00SP) and
 Lemma 10.137.15 (Tag 00TE). -/
@@ -76,7 +87,12 @@ theorem planeCurve_jacobian_criterion :
         ∃ b : Module.Basis (Fin 1) C
             (C ⊗[MvPolynomial (Fin 2) A ⧸ Ideal.span {f}]
               Ω[MvPolynomial (Fin 2) A ⧸ Ideal.span {f}⁄A]),
-          b 0 = 1 ⊗ₜ D A _ (Ideal.Quotient.mk (Ideal.span {f}) (X 0)))) ∧
+          b 0 = 1 ⊗ₜ D A _ (Ideal.Quotient.mk (Ideal.span {f}) (X 0))) ∧
+      ((∀ (P : Ideal A) [P.IsPrime], map (algebraMap A P.ResidueField) f ≠ 0) →
+        ∀ (q : Ideal (MvPolynomial (Fin 2) A ⧸ Ideal.span {f})) [q.IsPrime]
+          [Algebra.IsSmoothAt A q],
+          Ideal.Quotient.mk (Ideal.span {f}) (pderiv 0 f) ∉ q ∨
+            Ideal.Quotient.mk (Ideal.span {f}) (pderiv 1 f) ∉ q)) ∧
     (∀ (k : Type u) [Field k] (f : MvPolynomial (Fin 2) k), f ≠ 0 →
       ringKrullDim (MvPolynomial (Fin 2) k ⧸ Ideal.span {f}) ≤ 1 ∧
       ∀ (p : Fin 2 → k) (q : Ideal (MvPolynomial (Fin 2) k ⧸ Ideal.span {f})) [q.IsPrime],
@@ -85,7 +101,8 @@ theorem planeCurve_jacobian_criterion :
           ∀ [Algebra.IsSmoothAt k q], eval p (pderiv 0 f) ≠ 0 ∨ eval p (pderiv 1 f) ≠ 0) :=
   ⟨fun A _ f => ⟨kaehlerDifferential_planeCurve A f,
       fun i q _ h => isSmoothAt_planeCurve_of_pderiv_notMem f i q h,
-      fun C _ _ h => exists_basis_tensor_kaehler_planeCurve f C h⟩,
+      fun C _ _ h => exists_basis_tensor_kaehler_planeCurve f C h,
+      pderiv_notMem_or_of_isSmoothAt f⟩,
     fun _ _ _ hf => ⟨ringKrullDim_quotient_span_singleton_le_one hf,
       fun p q _ hq _ => eval_pderiv_ne_zero_or_of_isSmoothAt hf p q hq⟩⟩
 
