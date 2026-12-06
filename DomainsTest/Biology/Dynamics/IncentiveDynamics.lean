@@ -10,6 +10,10 @@ module
 
 import Domains.Biology.Dynamics.IncentiveDynamics
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Tests for `Domains.Biology.Dynamics.IncentiveDynamics`
@@ -52,7 +56,7 @@ def hawkDove : Matrix (Fin 2) (Fin 2) ℝ := !![-1, 2; 0, 1]
 /-- The mixed Hawk–Dove state `(1/2, 1/2)`. -/
 noncomputable def hawkDoveESS : Fin 2 → ℝ := ![1 / 2, 1 / 2]
 
--- For `x = (a, 1 - a)`: `p · A x - x · A x = 2 (a - 1/2)²` and `∑_i φ_i(x) = 0`.
+-- For `x = (a, 1 - a)`, `p · A x - x · A x = 2 (a - 1/2)²`.
 private theorem hawkDove_gap (x : Fin 2 → ℝ) (h1 : x 0 + x 1 = 1) :
     hawkDoveESS ⬝ᵥ hawkDove *ᵥ x - x ⬝ᵥ hawkDove *ᵥ x = 2 * (x 0 - 1 / 2) ^ 2 := by
   have hx1 : x 1 = 1 - x 0 := by linarith
@@ -149,8 +153,52 @@ example : ∃ δ > 0, ∀ x₀ : Fin 2 → ℝ, (∀ i, 0 ≤ x₀ i) → ∑ i,
     hawkDove_isIncentiveStable.2.1).2.2.2 hawkDove_isIncentiveStable
       (Eventually.of_forall fun _ => contDiff_replicatorIncentive_hawkDove.contDiffAt)
 
--- The hypotheses of the wanted ESS theorem other than the linearization are met here.
-example : IsESS hawkDove hawkDoveESS ∧ IsPayoffPositive hawkDove (replicatorIncentive hawkDove) :=
-  ⟨hawkDove_isESS, replicatorIncentive_isPayoffPositive hawkDove⟩
+theorem contDiff_field_replicatorIncentive_hawkDove :
+    ContDiff ℝ 1 (field (replicatorIncentive hawkDove)) := by
+  refine contDiff_pi.2 fun i => ?_
+  simp only [field, replicatorIncentive, mulVec, dotProduct]
+  fun_prop
+
+/-- The linearization of the Hawk–Dove replicator field at `p` is nontrivial: in the direction
+`(1, -1)` its first coordinate is `-1/2`. -/
+theorem fderiv_field_hawkDove_ne_zero :
+    fderiv ℝ (field (replicatorIncentive hawkDove)) hawkDoveESS ![1, -1] ≠ 0 := by
+  set F := field (replicatorIncentive hawkDove)
+  set v : Fin 2 → ℝ := ![1, -1]
+  have hline : HasDerivAt (fun t : ℝ => hawkDoveESS + t • v) v 0 :=
+    (HasDerivAt.add (hasDerivAt_const (0 : ℝ) hawkDoveESS)
+      (HasDerivAt.smul_const (hasDerivAt_id (0 : ℝ)) v)).congr_deriv (by simp)
+  have hF : HasFDerivAt F (fderiv ℝ F hawkDoveESS) (hawkDoveESS + (0 : ℝ) • v) := by
+    rw [zero_smul, add_zero]
+    exact (contDiff_field_replicatorIncentive_hawkDove.differentiable one_ne_zero
+      hawkDoveESS).hasFDerivAt
+  have hcomp := hasDerivAt_pi.1 (hF.comp_hasDerivAt 0 hline) 0
+  have hpoly : (fun t : ℝ => (F ∘ fun t => hawkDoveESS + t • v) t 0) =
+      fun t => (1 / 2 + t) * (-t + 2 * t ^ 2) := by
+    funext t
+    simp [F, v, field, replicatorIncentive, hawkDove, hawkDoveESS, mulVec, dotProduct,
+      Fin.sum_univ_two]
+    ring
+  have hexplicit : HasDerivAt (fun t : ℝ => (1 / 2 + t) * (-t + 2 * t ^ 2)) (-1 / 2) 0 :=
+    (HasDerivAt.mul (HasDerivAt.add (hasDerivAt_const (0 : ℝ) (1 / 2 : ℝ)) (hasDerivAt_id (0 : ℝ)))
+      (HasDerivAt.add (HasDerivAt.neg (hasDerivAt_id (0 : ℝ)))
+        (HasDerivAt.const_mul (2 : ℝ) (hasDerivAt_pow 2 (0 : ℝ))))).congr_deriv (by norm_num)
+  rw [hpoly] at hcomp
+  have h0 := hcomp.unique hexplicit
+  intro hzero
+  rw [hzero] at h0
+  norm_num at h0
+
+-- The hypotheses of the wanted ESS theorem all hold together for the Hawk–Dove replicator
+-- incentive: an interior ESS, payoff positivity, a continuously differentiable incentive and a
+-- nontrivial linearization at `p` along the vectors with coordinate sum `0`.
+example : IsESS hawkDove hawkDoveESS ∧ (∀ i, 0 < hawkDoveESS i) ∧
+    IsPayoffPositive hawkDove (replicatorIncentive hawkDove) ∧
+    (∀ᶠ y in 𝓝 hawkDoveESS, ContDiffAt ℝ 1 (replicatorIncentive hawkDove) y) ∧
+    ∃ v : Fin 2 → ℝ, ∑ i, v i = 0 ∧
+      fderiv ℝ (field (replicatorIncentive hawkDove)) hawkDoveESS v ≠ 0 :=
+  ⟨hawkDove_isESS, hawkDove_isIncentiveStable.1, replicatorIncentive_isPayoffPositive hawkDove,
+    Eventually.of_forall fun _ => contDiff_replicatorIncentive_hawkDove.contDiffAt,
+    ![1, -1], by simp [Fin.sum_univ_two], fderiv_field_hawkDove_ne_zero⟩
 
 end DomainsTest.Biology.Dynamics.IncentiveDynamics

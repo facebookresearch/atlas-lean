@@ -12,6 +12,7 @@ public import Domains.Biology.Dynamics.ReplicatorStability
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import MathlibExt.Analysis.ODE.MaximalSolution
+import MathlibExt.Topology.Order.IntermediateValue
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -42,9 +43,9 @@ Kullback–Leibler divergence `D(x) = ∑_i p_i log(p_i / x_i)` is
 
 * `field φ`: the vector field `x ↦ (φ_i(x) - x_i ∑_j φ_j(x))_i` of the incentive dynamic.
 * `IsIncentiveStable φ p`: `p` is an interior incentive stable state.
-* `IsLocalLyapunovFunction φ V p`: `V` vanishes at `p`, and at every state `x ≠ p` of the simplex
-  near `p` it is differentiable and positive with negative orbital derivative
-  `DV(x)[field φ x]`.
+* `IsLocalLyapunovFunction φ V p`: `V` vanishes at `p` and is continuous at `p` along the simplex,
+  and at every state `x ≠ p` of the simplex near `p` it is differentiable and positive with
+  negative orbital derivative `DV(x)[field φ x]`.
 * `IsPayoffPositive A φ`: for the linear fitness `f(x) = A x`, at every state `x` of the simplex
   and every `i` with `x_i > 0`, `φ_i(x) / x_i - ∑_j φ_j(x) > 0` exactly when `(A x)_i > x · A x`.
 
@@ -124,9 +125,10 @@ def IsIncentiveStable (φ : (ι → ℝ) → ι → ℝ) (p : ι → ℝ) : Prop
     x ≠ p → ‖x - p‖ < δ → ∑ i, φ x i < ∑ i, p i * φ x i / x i
 
 /-- **Local Lyapunov function of an incentive dynamic.** A function `V : ℝ^ι → ℝ` is a local
-Lyapunov function of the incentive dynamic of `φ` at the state `p` when `V p = 0` and there is
-`δ > 0` such that at every `x ≠ p` with `x_i ≥ 0` for all `i`, `∑_i x_i = 1` and `‖x - p‖ < δ`
-(sup norm), `V` is differentiable, `V x > 0`, and the orbital derivative
+Lyapunov function of the incentive dynamic of `φ` at the state `p` when `V p = 0`, `V` is
+continuous at `p` within the simplex (the states `x` with `x_i ≥ 0` for all `i` and
+`∑_i x_i = 1`), and there is `δ > 0` such that at every state `x ≠ p` of the simplex with
+`‖x - p‖ < δ` (sup norm), `V` is differentiable, `V x > 0`, and the orbital derivative
 `DV(x)[field φ x]` is negative. Harper and Fryer (Section 3.4) take a Lyapunov function to be
 bounded below and above near the state by functions of class `K` of `‖x - p‖`, with negative
 definite time-scale derivative.
@@ -134,8 +136,9 @@ definite time-scale derivative.
 Source: M. Harper and D. Fryer, Dyn. Games Appl. 5(3) (2015) 318–333, numbering of
 arXiv:1210.5539v4 (the version read): Section 3.4. -/
 def IsLocalLyapunovFunction (φ : (ι → ℝ) → ι → ℝ) (V : (ι → ℝ) → ℝ) (p : ι → ℝ) : Prop :=
-  V p = 0 ∧ ∃ δ > 0, ∀ x : ι → ℝ, (∀ i, 0 ≤ x i) → ∑ i, x i = 1 → x ≠ p → ‖x - p‖ < δ →
-    DifferentiableAt ℝ V x ∧ 0 < V x ∧ fderiv ℝ V x (field φ x) < 0
+  V p = 0 ∧ ContinuousWithinAt V {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1} p ∧
+    ∃ δ > 0, ∀ x : ι → ℝ, (∀ i, 0 ≤ x i) → ∑ i, x i = 1 → x ≠ p → ‖x - p‖ < δ →
+      DifferentiableAt ℝ V x ∧ 0 < V x ∧ fderiv ℝ V x (field φ x) < 0
 
 /-- **Payoff-positive incentive.** For the payoff matrix `A`, with linear fitness `f(x) = A x`,
 the incentive `φ` is payoff positive when at every `x` with `x_i ≥ 0` for all `i` and
@@ -149,17 +152,14 @@ def IsPayoffPositive (A : Matrix ι ι ℝ) (φ : (ι → ℝ) → ι → ℝ) :
   ∀ x : ι → ℝ, (∀ i, 0 ≤ x i) → ∑ i, x i = 1 → ∀ i, 0 < x i →
     (0 < φ x i / x i - ∑ j, φ x j ↔ x ⬝ᵥ A *ᵥ x < (A *ᵥ x) i)
 
--- Points within sup distance `min_i p_i` of an interior `p` have positive coordinates.
+-- A ball about an interior `p` in which every coordinate is positive (the positive orthant is
+-- open).
 private theorem exists_pos_radius {p : ι → ℝ} (hp : ∀ i, 0 < p i) :
     ∃ r > 0, ∀ y : ι → ℝ, ‖y - p‖ < r → ∀ i, 0 < y i := by
-  rcases isEmpty_or_nonempty ι with hι | hι
-  · exact ⟨1, one_pos, fun y _ i => isEmptyElim i⟩
-  · obtain ⟨j0, hj0⟩ := Finite.exists_min p
-    refine ⟨p j0, hp j0, fun y hy i => ?_⟩
-    have h1 : |y i - p i| ≤ ‖y - p‖ := by
-      simpa [Real.norm_eq_abs] using norm_le_pi_norm (y - p) i
-    have h2 := neg_abs_le (y i - p i)
-    linarith [hj0 i]
+  have h : ∀ᶠ y in 𝓝 p, ∀ i, 0 < y i :=
+    eventually_all.2 fun i => (continuous_apply i).continuousAt.eventually (lt_mem_nhds (hp i))
+  obtain ⟨r, hr, hrp⟩ := Metric.eventually_nhds_iff.1 h
+  exact ⟨r, hr, fun y hy => hrp (by rwa [dist_eq_norm])⟩
 
 -- For `∑_i p_i = 1` and a curve `x` with derivative `field φ (x t)` at `t` and `x t i ≠ 0` for
 -- all `i`, `relEntropy p ∘ x` has derivative `-(∑_i p_i φ_i / x_i - ∑_i φ_i)` at `t`.
@@ -221,14 +221,15 @@ private theorem isLocalLyapunovFunction_relEntropy_iff {φ : (ι → ℝ) → ι
     IsLocalLyapunovFunction φ (relEntropy p) p ↔ IsIncentiveStable φ p := by
   obtain ⟨r, hr, hrp⟩ := exists_pos_radius hp
   constructor
-  · rintro ⟨-, δ, hδ, h⟩
+  · rintro ⟨-, -, δ, hδ, h⟩
     refine ⟨hp, hp1, min δ r, lt_min hδ hr, fun x hx0 hx1 hne hd => ?_⟩
     have hxpos := hrp x (hd.trans_le (min_le_right _ _))
     have := (h x hx0 hx1 hne (hd.trans_le (min_le_left _ _))).2.2
     rw [fderiv_relEntropy_field hp1 fun i => (hxpos i).ne'] at this
     linarith
   · rintro ⟨-, -, δ, hδ, h⟩
-    refine ⟨relEntropy_self p, min δ r, lt_min hδ hr, fun x hx0 hx1 hne hd => ?_⟩
+    refine ⟨relEntropy_self p, (continuousAt_relEntropy hp).continuousWithinAt, min δ r,
+      lt_min hδ hr, fun x hx0 hx1 hne hd => ?_⟩
     have hxpos := hrp x (hd.trans_le (min_le_right _ _))
     refine ⟨(hasFDerivAt_relEntropy p fun i => (hxpos i).ne').differentiableAt,
       relEntropy_pos hp hp1 hxpos hx1 hne, ?_⟩
@@ -259,24 +260,6 @@ private theorem sum_eq_one_of_continuousOn {φ : (ι → ℝ) → ι → ℝ} {x
     s hs
   simp only [hu_def] at h
   linarith
-
--- If `g` is continuous on `[0, t]` with `g 0 < e ≤ g t`, some `s ∈ [0, t]` has `g s = e` and
--- `g u < e` for every `u ∈ [0, s)`.
-private theorem exists_first_eq {g : ℝ → ℝ} {t e : ℝ} (ht : 0 ≤ t)
-    (hg : ContinuousOn g (Icc 0 t)) (h0 : g 0 < e) (hte : e ≤ g t) :
-    ∃ s ∈ Icc 0 t, g s = e ∧ ∀ u ∈ Ico 0 s, g u < e := by
-  set S := Icc 0 t ∩ g ⁻¹' {e}
-  have hS : IsClosed S := hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton
-  obtain ⟨w, hw, hwe⟩ := intermediate_value_Icc ht hg ⟨h0.le, hte⟩
-  have hbdd : BddBelow S := ⟨0, fun u hu => hu.1.1⟩
-  have hsS : sInf S ∈ S := hS.csInf_mem ⟨w, hw, hwe⟩ hbdd
-  refine ⟨sInf S, hsS.1, hsS.2, fun u hu => ?_⟩
-  by_contra! hge
-  have hut : u ≤ t := hu.2.le.trans hsS.1.2
-  obtain ⟨w', hw', hw'e⟩ := intermediate_value_Icc hu.1 (hg.mono (Icc_subset_Icc_right hut))
-    ⟨h0.le, hge⟩
-  have := csInf_le hbdd (show w' ∈ S from ⟨⟨hw'.1, hw'.2.trans hut⟩, hw'e⟩)
-  linarith [hw'.2, hu.2]
 
 -- The incentive stability gap vanishes at an interior state.
 private theorem gap_self (φ : (ι → ℝ) → ι → ℝ) {p : ι → ℝ} (hp : ∀ i, 0 < p i) :
@@ -334,17 +317,13 @@ private theorem exists_pos_le_on_annulus {p : ι → ℝ} {F : (ι → ℝ) → 
   have hKc : IsCompact K := (isCompact_closedBall p b).of_isClosed_subset hKcl fun y hy => by
     rw [Metric.mem_closedBall, dist_eq_norm]
     exact hy.2.2.2
-  rcases K.eq_empty_or_nonempty with hK | hK
-  · refine ⟨1, one_pos, fun y h0 h1 h2 h3 => ?_⟩
-    exact absurd (show y ∈ K from ⟨h0, h1, h2, h3⟩) (hK ▸ notMem_empty y)
-  · obtain ⟨y₀, hy₀, hmin⟩ := hKc.exists_isMinOn hK
-      fun y hy => (hF y hy.2.2.2).continuousWithinAt
-    refine ⟨F y₀, hpos y₀ hy₀.1 hy₀.2.1 ?_ hy₀.2.2.2, fun y h0 h1 h2 h3 =>
-      hmin ⟨h0, h1, h2, h3⟩⟩
-    rintro rfl
-    have h2 : a ≤ ‖y₀ - y₀‖ := hy₀.2.2.1
-    rw [sub_self, norm_zero] at h2
-    exact absurd h2 (not_le.2 ha)
+  obtain ⟨m, hm, hmK⟩ := hKc.exists_forall_le' (a := 0)
+    (fun y hy => (hF y hy.2.2.2).continuousWithinAt) fun y hy => hpos y hy.1 hy.2.1
+      (fun hyp => by
+        have h2 : a ≤ ‖y - p‖ := hy.2.2.1
+        rw [hyp, sub_self, norm_zero] at h2
+        exact absurd h2 (not_le.2 ha)) hy.2.2.2
+  exact ⟨m, hm, fun y h0 h1 h2 h3 => hmK y ⟨h0, h1, h2, h3⟩⟩
 
 -- The incentive stability gap is continuous at every state with nonzero coordinates at which
 -- `φ` is continuous.
@@ -360,25 +339,22 @@ private theorem continuousAt_gap {φ : (ι → ℝ) → ι → ℝ} (p : ι → 
     tendsto_finsetSum (f := fun i y => φ y i) Finset.univ fun i _ => hφi i
   exact h1.sub h2
 
--- Along a forward solution of the incentive dynamic, on an interval `[t₀, t₁]` with `0 ≤ t₀` on
--- which all coordinates are positive and the incentive stability gap is at least `c`, the function
--- `s ↦ relEntropy p (x s) + c s` is nonincreasing (for `∑_i p_i = 1`).
-private theorem antitoneOn_relEntropy_add {φ : (ι → ℝ) → ι → ℝ} {p : ι → ℝ}
+-- Decrease of the divergence (for `∑_i p_i = 1`): along a forward solution, if on `[t₀, t₁]`
+-- (`0 ≤ t₀ ≤ t₁`) all coordinates are positive and the incentive stability gap is at least `c`,
+-- then `D(x(t₁)) - D(x(t₀)) ≤ -c (t₁ - t₀)` (mean value inequality with clause 1's derivative).
+private theorem relEntropy_comp_sub_le {φ : (ι → ℝ) → ι → ℝ} {p : ι → ℝ}
     (hp1 : ∑ i, p i = 1) {x : ℝ → ι → ℝ} (hx : IsForwardSolution (field φ) x) {t₀ t₁ c : ℝ}
-    (ht₀ : 0 ≤ t₀) (hpos : ∀ s ∈ Icc t₀ t₁, ∀ i, 0 < x s i)
+    (ht₀ : 0 ≤ t₀) (h01 : t₀ ≤ t₁) (hpos : ∀ s ∈ Icc t₀ t₁, ∀ i, 0 < x s i)
     (hc : ∀ s ∈ Icc t₀ t₁, c ≤ ∑ i, p i * φ (x s) i / x s i - ∑ i, φ (x s) i) :
-    AntitoneOn (fun s => relEntropy p (x s) + c * s) (Icc t₀ t₁) := by
-  have hd : ∀ s ∈ Icc t₀ t₁, HasDerivAt (fun s => relEntropy p (x s) + c * s)
-      (-(∑ i, p i * φ (x s) i / x s i - ∑ i, φ (x s) i) + c) s := fun s hs => by
-    have := (hasDerivAt_relEntropy_comp hp1 (hx s (ht₀.trans hs.1)) fun i =>
-      (hpos s hs i).ne').add ((hasDerivAt_id' s).const_mul c)
-    convert this using 1
-    ring
-  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc t₀ t₁)
+    relEntropy p (x t₁) - relEntropy p (x t₀) ≤ -c * (t₁ - t₀) := by
+  have hd (s : ℝ) (hs : s ∈ Icc t₀ t₁) := hasDerivAt_relEntropy_comp hp1
+    (hx s (ht₀.trans hs.1)) fun i => (hpos s hs i).ne'
+  refine (convex_Icc t₀ t₁).image_sub_le_mul_sub_of_deriv_le
     (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
-    (fun s hs => (hd s (interior_subset hs)).hasDerivWithinAt) fun s hs => ?_
-  have := hc s (interior_subset hs)
-  linarith
+    (fun s hs => (hd s (interior_subset hs)).differentiableAt.differentiableWithinAt)
+    (fun s hs => ?_) t₀ ⟨le_rfl, h01⟩ t₁ ⟨h01, le_rfl⟩ h01
+  rw [(hd s (interior_subset hs)).deriv]
+  linarith [hc s (interior_subset hs)]
 
 -- `s ↦ ∑_j φ_j(x(s))` is continuous on `[0, T]` when `x` is a forward solution that stays, on
 -- `[0, T]`, where `φ` is continuous.
@@ -411,7 +387,7 @@ private theorem lyapunovStable {φ : (ι → ℝ) → ι → ℝ} {p : ι → �
   by_contra! hge
   have hcont : ContinuousOn (fun s => ‖x s - p‖) (Icc 0 t) := fun s hs =>
     ((hx s hs.1).continuousAt.sub continuousAt_const).norm.continuousWithinAt
-  obtain ⟨s, hs, hse, hbefore⟩ := exists_first_eq ht hcont (hd.trans_le (min_le_right _ _))
+  obtain ⟨s, hs, hse, hbefore⟩ := hcont.exists_first_eq ht (hd.trans_le (min_le_right _ _))
     ((min_le_left _ _).trans hge)
   have hin : ∀ u ∈ Icc 0 s, ‖x u - p‖ ≤ R := fun u hu => by
     rcases hu.2.lt_or_eq with hlt | rfl
@@ -421,16 +397,14 @@ private theorem lyapunovStable {φ : (ι → ℝ) → ι → ℝ} {p : ι → �
   have hsum : ∀ u ∈ Icc 0 s, ∑ i, x u i = 1 := fun u hu =>
     sum_eq_one_of_continuousOn hx hx1
       (continuousOn_sum_comp hx fun v hv => (hball _ (hin v hv)).2) hu
-  have hanti := antitoneOn_relEntropy_add h.2.1 hx le_rfl hpos (c := 0) fun u hu =>
+  have hdec := relEntropy_comp_sub_le h.2.1 hx le_rfl hs.1 hpos (c := 0) fun u hu =>
     (hgap (x u) (fun i => (hpos u hu i).le) (hsum u hu) (hin u hu)).1
-  simp only [zero_mul, add_zero] at hanti
   have hV0 : relEntropy p (x 0) < m := by
     have := hδV (x := x 0) (by rw [dist_eq_norm]; exact hd.trans_le (min_le_left _ _))
     rw [relEntropy_self, Real.dist_eq, sub_zero] at this
     exact (le_abs_self _).trans_lt this
   have hsmem : s ∈ Icc 0 s := ⟨hs.1, le_rfl⟩
   have h1 := hmV (x s) (fun i => (hpos s hsmem i).le) (hsum s hsmem) hse.ge hse.le
-  have h2 := hanti ⟨le_rfl, hs.1⟩ hsmem hs.1
   linarith
 
 -- Local attraction of an incentive stable state, for `φ` continuous near it.
@@ -477,25 +451,21 @@ private theorem tendsto_of_isIncentiveStable {φ : (ι → ℝ) → ι → ℝ} 
     have hT : 0 ≤ T := by
       have : 0 ≤ relEntropy p (x 0) / c := div_nonneg (hm.le.trans (hno 0 le_rfl)) hc0.le
       linarith
-    have hantic := antitoneOn_relEntropy_add h.2.1 hx le_rfl (t₁ := T) (c := c)
+    have h1 := relEntropy_comp_sub_le h.2.1 hx le_rfl hT (c := c)
       (fun s hs => hpos s hs.1) fun s hs => hcg (x s) (fun i => (hpos s hs.1 i).le)
         (hsum s hs.1) (hfar s hs.1) (hinR s hs.1)
-    have h1 := hantic ⟨le_rfl, hT⟩ ⟨hT, le_rfl⟩ hT
     have hcT : c * T = relEntropy p (x 0) + c := by
       rw [hT_def]
       field_simp
-    simp only [mul_zero, add_zero] at h1
     linarith [hno T hT]
   obtain ⟨T, hT0, hTV⟩ := hclaim
   refine ⟨T, fun s hs => ?_⟩
   rw [dist_eq_norm]
   have hs0 : 0 ≤ s := hT0.trans hs
-  have hanti := antitoneOn_relEntropy_add h.2.1 hx hT0 (t₁ := s) (c := 0)
+  have hsT := relEntropy_comp_sub_le h.2.1 hx hT0 hs (c := 0)
     (fun u hu => hpos u (hT0.trans hu.1)) fun u hu =>
       (hgap (x u) (fun i => (hpos u (hT0.trans hu.1) i).le) (hsum u (hT0.trans hu.1))
         (hinR u (hT0.trans hu.1))).1
-  have hsT := hanti ⟨le_rfl, hs⟩ ⟨hs, le_rfl⟩ hs
-  simp only [zero_mul, add_zero] at hsT
   by_contra! hge
   have := hmV (x s) (fun i => (hpos s hs0 i).le) (hsum s hs0) ((min_le_left _ _).trans hge)
     (hinR s hs0)
@@ -586,8 +556,7 @@ incentive and `p` a state with `p_i > 0` for all `i` and `∑_i p_i = 1`; write
    the initial state of a forward solution.
 
 Harper and Fryer state Theorem 1 for every time scale `ℝ` and `hℤ`, `0 < h ≤ 1`, without a
-regularity hypothesis on the incentive; the regularity hypotheses of clauses 3 and 4 are added
-here.
+regularity hypothesis on the incentive.
 
 Source: M. Harper and D. Fryer, Dyn. Games Appl. 5(3) (2015) 318–333, numbering of
 arXiv:1210.5539v4 (the version read): Theorem 1 for the time scale `ℝ`, Section 3.4, and
