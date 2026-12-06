@@ -9,8 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.PopulationGenetics.ADMIXTOOLS
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Partitioned D-statistics for five taxa
@@ -35,7 +37,9 @@ not conclusions of the wanted declaration.
 
 namespace WantedExt.Biology.PartitionedDStatisticWanted
 
-/-- Genome-wide count of a polarized biallelic pattern among the sites in `s`. -/
+/-- The number of sites i in a finite set s whose allele states x_i at the five taxa
+(P₁, P₂, P₃₁, P₃₂, O), with false the ancestral allele A and true the derived allele B, equal a
+given pattern. -/
 def sitePatternCount {ι : Type*} (s : Finset ι) (x : ι → Fin 5 → Bool)
     (pattern : Fin 5 → Bool) : ℕ :=
   (s.filter fun i => x i = pattern).card
@@ -48,7 +52,7 @@ The hypotheses `h1`, `h2`, `h12` restrict each ratio to its statistical domain:
 its pair has a positive total count. Counts are cast to reals before subtraction.
 The species-tree and gene-flow assumptions govern interpretation, not computation.
 
-Source: D. A. Eaton and R. H. Ree, "Inferring phylogeny and introgression using
+Source: D. A. R. Eaton and R. H. Ree, "Inferring phylogeny and introgression using
 RADseq data: an example from flowering plants (Pedicularis: Orobanchaceae)",
 Systematic Biology 62 (2013), 689–706, Materials and Methods, "Partitioned
 D-statistic test", and Figure 3, https://doi.org/10.1093/sysbio/syt032.
