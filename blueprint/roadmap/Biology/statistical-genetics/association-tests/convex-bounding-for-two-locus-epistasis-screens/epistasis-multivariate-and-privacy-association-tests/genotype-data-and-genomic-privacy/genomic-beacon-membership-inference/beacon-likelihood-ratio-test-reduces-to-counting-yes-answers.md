@@ -17,7 +17,7 @@ with $B = \log\bigl(D_N/(\delta D_{N-1})\bigr)$ and $C = \log\bigl(\delta D_{N-1
 
 ## Remarks
 
-The source's claims beyond the statement above:
+The source's claims beyond the statement above.
 
 - For $\alpha = 0.05$ the source computes the threshold as "$t'_\alpha = n(1.65\sigma_0 + \theta_0)$" (Aziz et al., Methods, "Risk analysis of a beacon service", the display after Eq. (6)).
 - "This analysis allows the beacon service providers and data owners to calculate the risk involved while sharing their beacon data." (Methods, introduction)
