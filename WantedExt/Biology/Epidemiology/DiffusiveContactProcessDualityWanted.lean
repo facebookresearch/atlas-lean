@@ -297,8 +297,7 @@ noncomputable def dualJumpRate (n : ℕ) (lam D α γ β δ : ℝ)
 
 open Classical in
 /-- The rate matrix of the dual process on `Ω_N^dual`: off the diagonal the
-jump rates, on the diagonal minus the total rate out (an unconditional sum;
-each row has finitely many nonzero entries). -/
+jump rates, on the diagonal minus the total rate out. -/
 noncomputable def dualRateMatrix (n : ℕ) (lam D α γ β δ : ℝ) :
     Matrix (DualConfig n) (DualConfig n) ℝ :=
   fun ξ ξ' => if ξ' = ξ then -∑' ξ'', dualJumpRate n lam D α γ β δ ξ ξ'' else
