@@ -44,7 +44,7 @@ example :
   unfold SignedInvSeqContains
   decide
 
--- A single bar of magnitude `1`: this word avoids B₃ but contains `1b0`.
+-- A single bar of magnitude `1`: this word avoids B₃ but contains `b10`.
 example :
     let e : Fin 3 → ℕ × Bool := ![(1, true), (0, false), (0, false)]
     (∀ p ∈ setB3, ¬ SignedInvSeqContains e p) ∧
