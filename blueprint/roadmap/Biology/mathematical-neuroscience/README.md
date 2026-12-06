@@ -47,7 +47,7 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Generalized thinning-and-shift spike trains](part-02/generalized-thinning-and-shift-spike-trains/README.md)
 - [Information processing capacity of dynamical systems](part-02/information-processing-capacity-of-dynamical-systems/README.md)
 - [Integrated information decomposition](part-02/integrated-information-decomposition/README.md)
-- [Latent Gaussian model of signal and noise correlations](part-02/latent-gaussian-model-of-signal-and-noise-correlations/README.md)
+- [Latent Gaussian signal and noise correlations](part-02/latent-gaussian-signal-and-noise-correlations/README.md)
 - [Marked point process time-rescaling](part-02/marked-point-process-time-rescaling/README.md)
 - [Predicted information gain in embodied exploration](part-02/predicted-information-gain-in-embodied-exploration/README.md)
 - [Transducer-noise models of the psychometric function](part-02/transducer-noise-models-of-the-psychometric-function/README.md)
