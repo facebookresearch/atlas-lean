@@ -38,4 +38,4 @@ Matching $E_y$ gives $(E_0 - E_0')\cos\theta_1 = E_0''\cos\theta_2$, and matchin
 ## Sources
 
 - J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (Wiley, 1999), Section 7.3, Eqs. (7.39)–(7.42), pp. 305–307.
-- M. Born and E. Wolf, *Principles of Optics*, 7th ed. (Cambridge University Press, 1999), Section 1.5.2, [doi.org](https://doi.org/10.1017/CBO9781139644181).
+- M. Born and E. Wolf, *Principles of Optics*, 7th ed. (Cambridge University Press, 1999), Sections 1.5.2–1.5.3, [doi.org](https://doi.org/10.1017/CBO9781139644181).
