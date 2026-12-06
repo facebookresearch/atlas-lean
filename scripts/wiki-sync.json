@@ -94865,6 +94865,7 @@
 "MathlibExt.GameTheory.Pigou.splitCost_nonneg": "fbd4c02caa521d02",
 "MathlibExt.GameTheory.Pigou.splitCost_self": "e0d49a5f640a0af8",
 "MathlibExt.GameTheory.PolynomialCongestionGame.existsUnique_polynomialRoot": "799e31068da79ee4",
+"MathlibExt.GameTheory.PolynomialCongestionGame.exists_smoothCoefficients_priceOfAnarchy_of_polynomial": "ddf3016e5b1b184e",
 "MathlibExt.GameTheory.PolynomialCongestionGame.expected_socialCost_le_degreeFactor_of_isCoarseCorrelatedEq": "51f01f176383f198",
 "MathlibExt.GameTheory.PolynomialCongestionGame.expected_socialCost_le_of_isCoarseCorrelatedEq_of_polynomial": "d61533956071bef9",
 "MathlibExt.GameTheory.PolynomialCongestionGame.isSmooth_of_polynomial": "e6cf751b8d401a16",
