@@ -20,16 +20,22 @@ A subword history over an alphabet is a formal expression built from words
 word `u` by the number of occurrences of `u` as a scattered subword and
 evaluates the arithmetic over the integers.
 
-`scatteredCount`, `SubwordHistory`, `eval`, `scalarMul` and `powSH` are
-defined in `MathlibExt.TheoryOfComputation.SubwordHistory`, and
-`extended_subwordHistory_eval` is proved there. `Equivalent` is agreement of
-values on every word (for instance, for distinct letters `a ≠ b`, `a × b` and
-`ab + ba` are equivalent), and `IsLetterRestricted` says every monomial is a
-single letter or `λ`.
+The scattered count `scatteredCount`, defined in
+`MathlibExt.TheoryOfComputation.SubwordHistory`, counts index sequences
+`1 ≤ i₁ < ⋯ < iₖ ≤ n` with `w_{iⱼ} = uⱼ`, with `|w|_λ = 1` for the empty
+word; for example `|aab|_{ab} = 2`. `SubwordHistory` is the expression type
+and `eval` its integer value in a word. `scalarMul` (`c(SH)`) and `powSH`
+(`∏^e SH`, with `∏^0 SH = λ`) are again histories; Proposition 1 of the
+source, proved in `MathlibExt.TheoryOfComputation.SubwordHistory` as
+`extended_subwordHistory_eval`, gives their values
+`c·|w|_SH` and `|w|_SH ^ e`. `Equivalent` is agreement of values on every
+word (for instance, for distinct letters `a ≠ b`, `a × b` and `ab + ba`
+are equivalent), and `IsLetterRestricted` says every monomial is a single
+letter or `λ`.
 
 The source works over an alphabet, finite by the usual convention. The
-definitions below work over any type `T` of letters, finite or not, so no
-finiteness hypothesis appears.
+definitions below work over any type `T` of letters, finite or not (the counts
+and values need decidable equality), so no finiteness hypothesis appears.
 -/
 
 @[expose] public section
