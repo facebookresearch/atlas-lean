@@ -32,26 +32,18 @@ component with at least three vertices; that question is this one with `K = |V_G
 the same patterns. Membership in NP: the certificate is the `K` copies.
 
 `H` is not part of the instance: it is the pattern `(m, hs)` (vertices `Fin m`, simple edge list
-`hs`), a parameter of the decision problem `hMatchingDec m hs`, and the theorem is stated for
-every pattern satisfying `PerfectHPacking.ValidPattern` from
-`CSLibExt.Complexity.NPComplete.PerfectHPackingDefs` (a simple edge list whose graph has a
-connected component, Mathlib's `SimpleGraph.ConnectedComponent`, with at least `3` vertices),
-the pattern condition of the perfect version. A subgraph of `G` isomorphic to `H` is the image of
-an injective graph homomorphism from `H` to `G`, Mathlib's `SimpleGraph.Copy`; the subgraphs are
-disjoint when the vertex images are pairwise disjoint. Asking for exactly `K` disjoint copies is
-the same as asking for at least `K`.
+`hs`), a parameter of the decision problem `hMatchingDec m hs`, and the statements of
+`HMatchingWanted` are stated for every pattern satisfying `PerfectHPacking.ValidPattern` from
+`CSLibExt.Complexity.NPComplete.PerfectHPackingDefs` (a simple edge list whose graph has a connected
+component, Mathlib's `SimpleGraph.ConnectedComponent`, with at least `3` vertices), the pattern
+condition of the perfect version. A subgraph of `G` isomorphic to `H` is the image of an injective
+graph homomorphism from `H` to `G`, Mathlib's `SimpleGraph.Copy`; the subgraphs are disjoint when
+the vertex images are pairwise disjoint. Asking for exactly `K` disjoint copies is the same as
+asking for at least `K`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
-
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes, for a pattern with `PerfectHPacking.ValidPattern m hs`:
-membership of `hMatchingDec m hs` in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction
-(`Cslib.Complexity.PolyManyOneRed`) to `hMatchingDec m hs` from SAT (`Cslib.CookLevin.satDec`),
-which is already proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved
-hardness of SAT turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines
-it with membership into NP-completeness.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem

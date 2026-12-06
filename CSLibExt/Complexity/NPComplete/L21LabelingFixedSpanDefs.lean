@@ -24,9 +24,10 @@ For a fixed integer `K ≥ 4`: INSTANCE: a graph `G = (V, E)`. QUESTION: does `G
 `K`-labeling? Fiala, Kloks and Kratochvíl prove this NP-complete for every fixed `K ≥ 4`.
 
 `K` is not part of the instance: it is a parameter of the decision problem
-`l21LabelingFixedSpanDec K`, and the theorem is stated for every `K ≥ 4`. A labeling is a map
-`f : Fin n → Fin (K + 1)`; adjacent vertices `u, v` satisfy `f u + 2 ≤ f v` or `f v + 2 ≤ f u`,
-and two distinct vertices with a common neighbour (distance two) get different labels.
+`l21LabelingFixedSpanDec K`, and the statements of `L21LabelingFixedSpanWanted` are stated for every
+`K ≥ 4`. A labeling is a map `f : Fin n → Fin (K + 1)`; adjacent vertices `u, v` satisfy
+`f u + 2 ≤ f v` or `f v + 2 ≤ f u`, and two distinct vertices with a common neighbour (distance two)
+get different labels.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

@@ -26,10 +26,10 @@ prove this NP-complete whenever `H` has a connected component with at least thre
 (Holyer's conjecture).
 
 `H` is not part of the instance: it is the pattern `(m, hs)` (vertices `Fin m`, simple edge list
-`hs`), a parameter of the decision problem `hDecompositionDec m hs`, and the theorem is stated
-for every pattern satisfying `ValidPattern`: `hs` is a simple edge list and some connected
-component of `H` (Mathlib's `SimpleGraph.ConnectedComponent.toSimpleGraph`, the subgraph of `H`
-induced on the component) has at least three edges.
+`hs`), a parameter of the decision problem `hDecompositionDec m hs`, and the statements of
+`HDecompositionWanted` are stated for every pattern satisfying `ValidPattern`: `hs` is a simple edge
+list and some connected component of `H` (Mathlib's `SimpleGraph.ConnectedComponent.toSimpleGraph`,
+the subgraph of `H` induced on the component) has at least three edges.
 
 A subgraph of `G` isomorphic to `H` is the image of a Mathlib `SimpleGraph.Copy` of `H` in `G`
 (an injective map of vertices sending edges to edges); its edge set is the image of `H`'s edge
