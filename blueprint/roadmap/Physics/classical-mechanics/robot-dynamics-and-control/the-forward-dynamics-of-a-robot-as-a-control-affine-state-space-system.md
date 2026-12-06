@@ -11,7 +11,9 @@ Let the equations of motion of an $n$-joint robot be $\tau = M(\theta)\ddot\thet
 
 **Proof.** Part 1 is the forward-dynamics identity $\ddot\theta = M(\theta)^{-1}(\tau - h(\theta, \dot\theta))$, valid because $M(\theta)$ is invertible. For part 2, $\theta \mapsto M(\theta)^{-1}$ is continuously differentiable by the adjugate formula, since $\det M(\theta) > 0$, and products and sums of continuously differentiable maps are continuously differentiable; a continuously differentiable map is locally Lipschitz, and existence and uniqueness of maximal solutions follow from the theory of locally Lipschitz equations, applied on the successive intervals where the torque is continuous and glued at the breakpoints. For part 3, $\dot x = 0$ means $\omega = 0$ and $M(\theta^\ast)^{-1}(\tau_0 - h(\theta^\ast, 0)) = 0$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): maximal solutions of locally Lipschitz right-hand sides
 
