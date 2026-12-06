@@ -6,21 +6,17 @@ The modal logic of the RCC8 relations over a class of region structures has one 
 
 **Language and logics.** $\mathcal{L}_{\mathrm{RCC8}}$ extends propositional logic over countably many variables $p_1, p_2, \dots$ by boxes $[\mathrm{r}]$ for the eight relations, interpreted in the usual Kripke way over region models (a region structure with a valuation of the variables as sets of regions). For a class $\mathcal{S}$ of region structures, $L_{\mathrm{RCC8}}(\mathcal{S})$ is the set of formulas true at every region of every model on a structure of $\mathcal{S}$. The logics of full concrete structures studied are $L_{\mathrm{RCC8}}(\mathcal{TOP})$, over all $\mathfrak{R}(\mathfrak{T}, \mathfrak{T}_{\mathrm{reg}})$ for topological spaces $\mathfrak{T}$, and $L_{\mathrm{RCC8}}(\mathbb{R}^n, \mathbb{R}^n_{\mathrm{x}})$ for $\mathrm{x} \in \{\mathrm{reg}, \mathrm{conv}, \mathrm{rect}\}$ and $n \geq 1$.
 
-## Depends on
+## Expansion
+
+Since the eight relations are jointly exhaustive and pairwise disjoint, the language defines the difference modality $\bigwedge_{\mathrm{r} \neq \mathrm{eq}}[\mathrm{r}]$, hence the universal modality and nominals (formulas true at exactly one region). Variants restrict to bounded regions or to substructures of concrete region structures; the source also treats logics of all abstract region structures and of finite region structures.
+
+Statement prerequisites:
 
 - [Kripke model](../../kripke-semantics/kripke-model.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Since the eight relations are jointly exhaustive and pairwise disjoint, the language defines the difference modality $\bigwedge_{\mathrm{r} \neq \mathrm{eq}}[\mathrm{r}]$, hence the universal modality and nominals (formulas true at exactly one region). Variants restrict to bounded regions or to substructures of concrete region structures; the source also treats logics of all abstract region structures and of finite region structures.
 
 ## Sources
 
