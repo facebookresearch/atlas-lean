@@ -22,8 +22,6 @@ $$
     \bar{V}(\omega, s_{-i}) = \pi(\omega, s) + \mathbb{E}_\phi\bigl[\max\bigl(\phi, W(\omega, s_{-i})\bigr)\bigr],
     $$
 
-    which is continuous and convex in $W(\omega, s_{-i})$.
-
 **Proof sketch.** Comparing $\phi$ against $W$ directly gives the cutoff rule; because $F_\phi$ has no atoms, ties $\phi = W$ occur with probability zero, making $W \mapsto F_\phi(W)$ and $W \mapsto \int \max(\phi, W)\, dF_\phi(\phi)$ continuous (and convex as a pointwise expectation of affine maxima). The entry claim is identical.
 
 ## Depends on

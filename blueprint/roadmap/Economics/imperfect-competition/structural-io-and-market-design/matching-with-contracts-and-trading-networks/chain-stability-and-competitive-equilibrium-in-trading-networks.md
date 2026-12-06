@@ -6,7 +6,7 @@ Consider an [acyclic trading network with bilateral contracts](supply-chain-trad
 
 **Theorem (Ostrovsky 2008, Theorem 1; Hatfield–Kominers–Nichifor–Ostrovsky–Westkamp 2013).**
 
-1. **Chain stability and Tarski lattice:** In every finite acyclic trading network with full-substitutable preferences, the monotone Tarski operator on upstream/downstream offer-set pairs has a nonempty complete lattice of fixed points, each generating a chain-stable outcome, with buyer-optimal and seller-optimal extremal allocations.
+1. **Chain stability and Tarski lattice:** In every finite acyclic trading network with full-substitutable preferences, the monotone Tarski operator on upstream/downstream offer-set pairs has a nonempty complete lattice of fixed points, each generating a chain-stable outcome; the lowest and highest fixed points give chain-stable networks that are optimal for the suppliers of basic inputs and for the consumers of final outputs respectively (Ostrovsky 2008, Theorem 2).
 2. **Competitive equilibrium with transfers:** When contracts carry continuous transfers and agents have quasilinear valuations satisfying full substitutability, a competitive equilibrium $(A^*, p^*)$ exists, every competitive equilibrium allocation is stable (and chain-stable), and every competitive equilibrium allocation maximizes total network surplus (Pareto efficiency).
 
 ## Depends on
