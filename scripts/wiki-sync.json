@@ -21896,6 +21896,7 @@
 "Cslib.Algorithms.Lean.KnuthYao.intervalCost_knuthWeight_minimal": "941a50b97cac1f7b",
 "Cslib.Algorithms.Lean.KnuthYao.knuthWeight": "48ae55e72e71902a",
 "Cslib.Algorithms.Lean.KnuthYao.largestOptimalRoot": "5d6be96d367a4cf5",
+"Cslib.Algorithms.Lean.KnuthYao.quadrangleInequality_intervalRecurrence_spec": "a55d8dbd98a38dfc",
 "Cslib.Algorithms.Lean.KnuthYao.weightedSearchCost": "57c1edce0bc570a9",
 "Cslib.Algorithms.Lean.Kruskal.Acyclic": "082140c158ac38de",
 "Cslib.Algorithms.Lean.Kruskal.AcyclicRev": "5f8024118fcdb03f",
