@@ -27167,6 +27167,7 @@
   "WantedExt/GroupTheory/FinitelyPresentedSolubleMaxNCentralSectionsKourovka8Problem47Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finitely presented soluble groups"},
   "WantedExt/GroupTheory/FrattiniLinearGroupNilpotentKourovka1Problem32Wanted": {"to": "GroupTheory/linear-groups/subgroups-of-linear-groups", "title": "Frattini subgroups of linear groups"},
   "WantedExt/GroupTheory/FrattiniSeriesStabilityGroupKourovka4Problem12Wanted": {"to": "GroupTheory/generation", "title": "The Frattini subgroup and nongenerators"},
+  "WantedExt/GroupTheory/FreeAbelianPresentationWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "WantedExt/GroupTheory/FreeBurnsideNonamenableTransientKourovka7Problem2Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Free Burnside groups"},
   "WantedExt/GroupTheory/FreeByCyclicFinitelyPresentedKourovka4Problem8Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "WantedExt/GroupTheory/FreeGroupCharacteristicSimpleQuotientKourovka6Problem45Wanted": {"to": "GroupTheory/free-groups/subgroups-of-free-groups", "title": "Characteristic quotients of free groups"},
