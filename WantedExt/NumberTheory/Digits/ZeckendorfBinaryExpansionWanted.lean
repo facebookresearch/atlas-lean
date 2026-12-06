@@ -32,6 +32,9 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfPeriodicBlocks
 public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockCount
 public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockLex
 public import MathlibExt.NumberTheory.Digits.ZeckendorfSubcollection
+public import MathlibExt.NumberTheory.Digits.ZeckendorfClosureUnitReduction
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionZeckendorfCollectionSubsetIff
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLimsupZeckendorfBinaryCountDivRpow
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
@@ -112,20 +115,6 @@ public theorem_wanted isZeckendorfCollection_periodic (L : List ℕ) (hL : 2 ≤
       ∀ m, 1 ≤ m → IsImmediatePredecessor (periodicZeckendorfCollection L)
         (Finsupp.single m 1) (periodicTheta L m)
 
-/-- **Criterion for one Zeckendorf collection to contain another.** Let $E$ and $\tilde E$ be
-Zeckendorf collections. For $n \ge 2$ let $\beta^n$ be the basis coefficient function with entry
-$1$ at position $n$ (positions counted from $1$) and $0$ elsewhere, and let $\hat\beta^n$ be the
-immediate predecessor of $\beta^n$ in $E$ (the largest element of $E$ that is $<_a \beta^n$ in the
-ascending lexicographic order). Then $E \subseteq \tilde E$ if and only if
-$\hat\beta^n \in \tilde E$ for all $n \ge 2$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 1 (`integers-2025-A25-prop-1`; arXiv:2308.12872v1, Section 2.2). -/
-public theorem_wanted zeckendorfCollection_subset_iff {E E' : Set (ℕ →₀ ℕ)}
-    (hE' : IsZeckendorfCollection E') (hE : IsZeckendorfCollection E) (θ : ℕ → ℕ →₀ ℕ)
-    (hθ : ∀ m, 1 ≤ m → IsImmediatePredecessor E (Finsupp.single m 1) (θ m)) :
-    E ⊆ E' ↔ ∀ m, 1 ≤ m → θ m ∈ E'
-
 /-- **The counting function $z$ vanishes for $x \le 0$.** Let $E$ be a set of finitely supported
 coefficient functions and $H$ a sequence of natural numbers, and for real $x$ let $z(x)$ be the
 number of natural numbers $n < x$ of the form $n = \sum_k \mu_k H_k$ with $\mu \in E$. Then
@@ -162,19 +151,6 @@ public theorem_wanted exists_rpow_bounds_subcollectionCount (L L' : List ℕ) (h
     ∃ γ a b : ℝ, 0 < γ ∧ γ < 1 ∧ 0 < a ∧ 0 < b ∧ ∀ᶠ x in Filter.atTop,
       a < (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ ∧
         (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ < b
-
-/-- **Limsup of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
-be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
-adjacent $1$s, let $\varphi$ be the golden ratio and let $\gamma = \log_2 \varphi$. Then
-$\limsup_{x \to \infty} z(x) / x^{\gamma} = 3^{\gamma} (\varphi + 2) / 5$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1, Equation (1) (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1). -/
-public theorem_wanted limsup_zeckendorfBinaryCount_div_rpow :
-    Filter.limsup (fun x : ℝ =>
-      ({n : ℕ | (n : ℝ) < x ∧ n &&& (n >>> 1) = 0}.ncard : ℝ) /
-        x ^ Real.logb 2 Real.goldenRatio) Filter.atTop =
-      3 ^ Real.logb 2 Real.goldenRatio * (Real.goldenRatio + 2) / 5
 
 /-- **Liminf of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
 be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
@@ -317,66 +293,6 @@ public theorem_wanted exists_prefix_eq_of_lStar_near (L : List ℕ) (hL : 2 ≤ 
       (∀ ε' ∈ lStarCollection L, ∑' k, (ε k : ℝ) * Q k - δ < ∑' k, (ε' k : ℝ) * Q k →
         ∑' k, (ε' k : ℝ) * Q k < ∑' k, (ε k : ℝ) * Q k → ∀ i ≤ n, ε' i = lStarInf L ε i)
 
-/-- **The tail of an $L^\ast$-block decomposition lies in $\tilde E^\ast$.** Let $L$ and
-$\tilde L$ be lists of natural numbers of length at least $2$ with nonzero first entries, such
-that the periodic Zeckendorf collection $E$ of $L$ is a proper subset of the periodic Zeckendorf
-collection $\tilde E$ of $\tilde L$, and let $\tilde E^*$ be the set of nonzero coefficient
-functions $\mathbb N \to \mathbb N$ that are sums of finitely or infinitely many disjoint proper
-$\tilde L^*$-blocks. Indices start at $0$. Let $\varepsilon \in \tilde E^*$ and $b \in \mathbb N$,
-let $\eta$ agree with $\varepsilon$ at the indices $i < b$ and vanish at the indices $i \ge b$,
-and let $\mu$ vanish at the indices $i < b$ and agree with $\varepsilon$ at the indices $i \ge b$.
-Suppose that for some set $I$ of pairs $(s, k)$ with $k < b$, $\eta$ is the sum of the disjoint
-proper $L^*$-blocks with support intervals $[s, k]$, $(s, k) \in I$, and that $\mu = \bar\beta$
-or $\bar\beta <_d \mu$, where $\bar\beta$ is the maximal $L^*$-block starting at index $b$ (the
-paper's $\bar\beta^{b+1}$) and $<_d$ is the descending lexicographic order. Then
-$\mu \in \tilde E^*$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Corollary 2 (`integers-2025-A25-cor-2`; arXiv:2308.12872v1, Section 3.3). -/
-public theorem_wanted mem_lStarCollection_of_lStarBar_decomposition (L L' : List ℕ)
-    (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
-    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L') {ε : ℕ → ℕ}
-    (hε : ε ∈ lStarCollection L') {b : ℕ} {I : Set (ℕ × ℕ)}
-    (hI : IsLStarBlockSum L I (fun i => if i < b then ε i else 0)) (hIb : ∀ p ∈ I, p.2 < b)
-    (hμ : maxLStarBlock L b = (fun i => if i < b then 0 else ε i) ∨
-      DescLexLT (maxLStarBlock L b) (fun i => if i < b then 0 else ε i)) :
-    (fun i => if i < b then 0 else ε i) ∈ lStarCollection L'
-
-/-- **The empty block-sum count.** For every list $L$ of natural numbers, $C_0 = 1$, where $C_n$
-is the number of sums of disjoint proper $L^*$-blocks with support intervals inside $[1, n]$:
-for $n = 0$ the zero function is the only such sum.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 4 (arXiv:2308.12872v1, Section 4.1, `S_0 = {0}`). -/
-public theorem lStarBlockSumCount_zero (L : List ℕ) : lStarBlockSumCount L 0 = 1 := by
-  have h : {ε : ℕ → ℕ | ∃ I, IsLStarBlockSum L I ε ∧ ∀ p ∈ I, p.2 < 0} = {0} := by
-    ext ε
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Nat.not_lt_zero]
-    constructor
-    · rintro ⟨I, h, hI⟩
-      funext i
-      exact h.2.2.2 i (fun p hp _ => hI p hp)
-    · rintro rfl
-      exact ⟨∅, ⟨by simp, by simp, by simp, fun _ _ => rfl⟩, by simp⟩
-  rw [lStarBlockSumCount, h, Set.ncard_singleton]
-
-/-- **Generating function of the $L^\ast$-block-sum counts.** Let $L = (e_1, \dots, e_N)$ be a
-list of natural numbers with $N \ge 2$ and $e_1 \ne 0$. For each $k$ let $C_k$ be the number of
-coefficient functions that are sums of disjoint proper $L^*$-blocks with support intervals inside
-$[1, k]$ (the zero function included), and put
-$f(x) = 1 - \sum_{k=1}^{N-1} e_k x^k - (1 + e_N) x^N$. Then there is a real $r > 0$ such that for
-every real $x$ with $-r < x < r$ the series $\sum_{k \ge 0} C_k x^k$ converges absolutely, with
-sum $(1 - x^N) / f(x)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 5 (`integers-2025-A25-prop-5`; arXiv:2308.12872v1, Section 4.1). -/
-public theorem_wanted hasSum_lStarBlockSumCount (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) :
-    ∃ r : ℝ, 0 < r ∧ ∀ x ∈ Set.Ioo (-r) r,
-      HasSum (fun k => (lStarBlockSumCount L k : ℝ) * x ^ k)
-        ((1 - x ^ L.length) / (1 - ∑ k ∈ Finset.Ico 1 L.length, (L.getD (k - 1) 0 : ℝ) * x ^ k -
-          (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length))
-
 /-! ### Sections 3.3-4: the function `δ*` on `(0, 1)`
 
 Definitions and statements below follow the journal version (INTEGERS 25 (2025), Article A25,
@@ -508,22 +424,6 @@ public theorem zeckendorfBar_spec {E : Set (ℕ →₀ ℕ)} {μ : ℕ →₀ �
   rw [zeckendorfBar, dite_eq_left h]
   exact h.choose_spec
 
-/-- **The closure $\bar E^*$ of $E^*$.** Let $L$ be a list of natural numbers, $E^*$ the collection
-determined by $L$, and index coefficient functions from $1$. The collection $\bar E^*$ consists
-of the elements of $E^*$ together with every function $\varepsilon : \mathbb N \to \mathbb N$ for
-which there is an index $b \ge 0$ such that the function agreeing with $\varepsilon$ at the
-indices $\le b$ and vanishing elsewhere is a sum of disjoint proper $L^*$-blocks with support
-intervals inside $[1, b]$, and $\varepsilon_i = \bar\beta^{b+1}_i$ for all $i \ge b + 1$, where
-$\bar\beta^{b+1}$ is the maximal $L^*$-block starting at index $b + 1$. These extra functions
-have the form $\sum_m \zeta^m + \bar\beta^{b+1}$ with proper $L^*$-blocks $\zeta^m$; the case
-$b = 0$ gives $\bar\beta^1$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 22. -/
-public def lStarClosure (L : List ℕ) : Set (ℕ → ℕ) :=
-  lStarCollection L ∪ {ε | ∃ b I, IsLStarBlockSum L I (fun i => if i < b then ε i else 0) ∧
-    (∀ p ∈ I, p.2 < b) ∧ ∀ i, b ≤ i → ε i = maxLStarBlock L b i}
-
 /-- **$\bar\beta^1$ lies in $\bar E^*$.** For every list $L$ of natural numbers, the maximal
 $L^*$-block starting at index $0$ (the paper's $\bar\beta^1$) belongs to the collection $\bar E^*$
 determined by $L$. This is the case of the definition of $\bar E^*$ with no proper blocks, in
@@ -533,8 +433,8 @@ Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (20
 Definition 22. -/
 public theorem maxLStarBlock_zero_mem_lStarClosure (L : List ℕ) :
     maxLStarBlock L 0 ∈ lStarClosure L :=
-  Set.mem_union_right _ ⟨0, ∅, ⟨by simp, by simp, by simp, fun i _ => by simp⟩, by simp,
-    fun _ _ => rfl⟩
+  mem_lStarClosure_iff.mpr (Or.inr ⟨0, ∅,
+    isLStarBlockSum_iff.mpr ⟨by simp, by simp, by simp⟩, by simp, fun _ _ => rfl⟩)
 
 /-- **The map $\overline{\mathrm{rev}}$.** Fix a list $L$, and let $E$ be its periodic Zeckendorf
 collection, $\bar\beta^1$ the maximal $L^*$-block starting at index $0$, $<_d$ the descending
@@ -877,21 +777,6 @@ public theorem_wanted zeckendorfRevBar_eventually_near {L L' : List ℕ}
     (ε ∈ lStarCollection L → ∀ n, ∃ δ > 0, ∀ ε' ∈ lStarCollection L',
       |zeckendorfRealEval Q' ε' - zeckendorfRealEval Q' ε| < δ →
         ∀ i < n, zeckendorfRevBar L ε' i = zeckendorfRevBar L ε i)
-
-/-- **Infinitely many unit reductions stay in the $L^\ast$-closure.** Let
-$L = (e_1, \dots, e_N)$ be a list of natural numbers with $N \ge 2$ and $e_1 \ne 0$, and let
-$E^* \subseteq \bar E^*$ be the $L^*$-collection and the $L^*$-closure determined by $L$. Let
-$\varepsilon \in \bar E^*$, and suppose it is not the case that $\varepsilon \in E^*$ and
-$\varepsilon$ has finite support. Then there are infinitely many indices $r$ such that
-$\varepsilon_r \ge 1$ and the coefficient function obtained from $\varepsilon$ by lowering its
-entry at $r$ by one lies in $\bar E^*$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 14 (`integers-2025-A25-lem-14`). -/
-public theorem_wanted infinite_setOf_sub_single_mem_lStarClosure (L : List ℕ)
-    (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {ε : ℕ → ℕ} (hε : ε ∈ lStarClosure L)
-    (hfin : ¬ (ε ∈ lStarCollection L ∧ ∃ M, ∀ i, M < i → ε i = 0)) :
-    {r | 1 ≤ ε r ∧ Function.update ε r (ε r - 1) ∈ lStarClosure L}.Infinite
 
 /-- **Proposition 3: $U$ is a disjoint union of open intervals.** Let $(L, \tilde L)$ be a
 periodic Zeckendorf pair, $E^*$ and $\tilde E^*$ the $L^*$- and $\tilde L^*$-collections,

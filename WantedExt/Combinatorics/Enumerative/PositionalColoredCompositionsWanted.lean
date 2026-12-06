@@ -8,18 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionAvoidTwo
 public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionChooseTwo
 public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionOddTernary
 public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionRuns
 public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionTernary
+public import MathlibExt.Combinatorics.Enumerative.PositionalColoredSeparablePermutations
 public import Mathlib.Data.Set.Card
 
 /-!
 # Positional colored compositions (statements)
 
-Statement-only targets from Andrew Li and Hua Wang, *Combinatorics of Positional Colored
+Results from Andrew Li and Hua Wang, *Combinatorics of Positional Colored
 Compositions*, INTEGERS 26 (2026), Article A49. In an `(m, k)`-`n`-colored composition the
 parts at positions `≡ k (mod m)` (positions counted from `1`) carry a color from `1` to the part,
 the other parts are uncolored; `c_{m,k}(ℓ)` is `positionalColoredCompositionCount m k ℓ`. EVEN
@@ -27,28 +27,3 @@ colored compositions are the case `(2, 0)` (count `e(ℓ)`) and ODD colored comp
 case `(2, 1)` (count `o(ℓ)`). Ternary and binary strings are lists over `Fin 3` and `Bool`; a
 string avoids `01` and `12` when neither occurs as a contiguous factor (`List.IsInfix`).
 -/
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **Even colored compositions and 321-avoiding separable permutations.** For every $k \ge 0$,
-the number $e(k) = c_{2,0}(k)$ of even colored compositions of $k$, in which only the parts at
-even positions are colored, equals the number of permutations of $\{1, \dots, k\}$ that avoid
-the patterns $321$, $2413$ and $3142$, that is, the number of $321$-avoiding separable
-permutations of $\{1, \dots, k\}$.
-
-At $k = 0$ both sides equal $1$.
-
-Source: Andrew Li and Hua Wang, *Combinatorics of Positional Colored Compositions*, INTEGERS 26
-(2026), Article A49, Theorem 7 (`integers-2026-A49-thm-7`). -/
-public theorem_wanted even_eq_card_separable_321_avoiding (k : ℕ) :
-    positionalColoredCompositionCount 2 0 k =
-      Nat.card {σ : Equiv.Perm (Fin k) //
-        (¬ ∃ a b c : Fin k, a < b ∧ b < c ∧ σ c < σ b ∧ σ b < σ a) ∧
-        (¬ ∃ a b c d : Fin k, a < b ∧ b < c ∧ c < d ∧ σ c < σ a ∧ σ a < σ d ∧ σ d < σ b) ∧
-        (¬ ∃ a b c d : Fin k, a < b ∧ b < c ∧ c < d ∧ σ b < σ d ∧ σ d < σ a ∧ σ a < σ c)}
-
-end
-
-end MetaMathlibExt

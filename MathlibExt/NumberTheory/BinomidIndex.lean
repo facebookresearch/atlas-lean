@@ -242,6 +242,17 @@ INTEGERS 26 (2026), Article A113, Section 2. -/
 public def binomidAverage (η : ℕ → ℕ) (i : ℕ) : ℚ :=
   ((∑ l ∈ Finset.range i, η l : ℕ) : ℚ) / i
 
+/-- **Compare positive prefix averages by cross multiplication.** For positive lengths `i` and
+`j`, the average at `i` is at most the average at `j` exactly when the sum at `i` times `j`
+is at most the sum at `j` times `i`. -/
+public theorem binomidAverage_le_iff {η : ℕ → ℕ} {i j : ℕ} (hi : 0 < i) (hj : 0 < j) :
+    binomidAverage η i ≤ binomidAverage η j ↔
+      (∑ l ∈ Finset.range i, η l) * j ≤ (∑ l ∈ Finset.range j, η l) * i := by
+  have hi' : (0 : ℚ) < i := by exact_mod_cast hi
+  have hj' : (0 : ℚ) < j := by exact_mod_cast hj
+  rw [binomidAverage, binomidAverage, div_le_div_iff₀ hi' hj']
+  norm_cast
+
 /-- **Averages of a constant sequence.** For every natural number $c$ and every $i \ge 1$,
 the average $A_{i,0}$ of the first $i$ entries of the constant sequence $(c, c, c, \dots)$
 equals $c$.

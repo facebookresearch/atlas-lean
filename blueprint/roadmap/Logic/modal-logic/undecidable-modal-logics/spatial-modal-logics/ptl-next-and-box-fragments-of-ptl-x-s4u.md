@@ -2,7 +2,7 @@
 
 Satisfiability stays undecidable for the fragments of PTL × S4u in which terms may use only the next-time operator, or only "always in the future" and "always in the past", over the integers, the natural numbers or finite flows of time.
 
-**Theorem (Gabelaia, Kontchakov, Kurucz, Wolter and Zakharyaschev).** For the logics of the page on [topological temporal models](spatio-temporal-logic-ptl-x-s4u.md):
+**Theorem (Gabelaia, Kontchakov, Kurucz, Wolter and Zakharyaschev).** For the logics of the page on [topological temporal models](../model.md):
 
 1. the satisfiability problem for $\mathrm{PTL} \circ \mathrm{S4}_u$ formulas in tt-models based on the flows of time $(\mathbb N, <)$ or $(\mathbb Z, <)$ is undecidable, and it is undecidable as well for tt-models satisfying the finite state assumption or based on arbitrary finite flows of time (Theorem 3.6 of the source);
 2. the satisfiability problem for $\mathrm{PTL}_\Box \times \mathrm{S4}_u$ formulas in tt-models, with or without the finite state assumption, based on the flows of time $(\mathbb N, <)$ or $(\mathbb Z, <)$ is undecidable, and it is undecidable as well for tt-models based on arbitrary finite flows of time (Theorem 3.7).
@@ -11,7 +11,10 @@ The proofs show that both statements already hold for the future fragments of th
 
 ## Depends on
 
-- [Topological temporal models and the spatio-temporal logic PTL × S4u](spatio-temporal-logic-ptl-x-s4u.md)
+- [Model](../model.md)
+- [Satisfies](../satisfies.md)
+- [In Fragment](../in-fragment-2.md)
+- [Finite State](../finite-state.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

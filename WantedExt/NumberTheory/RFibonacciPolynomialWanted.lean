@@ -8,6 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.NegRLucasPolynomialSecondSum
+public import MathlibExt.NumberTheory.PQRLucasSemiringSplitting
+public import MathlibExt.NumberTheory.RLucasPolynomialBinet
+
 import Batteries.Util.ProofWanted
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Nat.Fib.Basic
@@ -29,56 +33,6 @@ public import MathlibExt.NumberTheory.RFibonacciPolynomialWeightedSum
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Binet formula for the $r$-Lucas polynomials (distinct zeros).** Let $K$ be a field, let
-$r \ge 1$ and $s$ be natural numbers, and let $x, y \in K$. Suppose that
-$t^{r+1} - x t^r - y = \prod_{k=0}^{r} (t - \alpha_k)$ in $K[t]$, where
-$\alpha_0, \dots, \alpha_r \in K$ are pairwise distinct. Then for every $n \ge 0$ the
-$r$-Lucas polynomials of type $s$ satisfy
-$$V^{(r,s)}_n(x, y) = \sum_{k=0}^{r} \frac{\alpha_k^n ((s+1)\alpha_k - s x)}{(r+1)\alpha_k - r x}.$$
-
-The paper takes $1 \le s \le r$; the identity holds for every $s$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 1 (`integers-2025-A38-thm-1`). -/
-public theorem_wanted rLucasPolynomial_eq_sum_roots {K : Type*} [Field K] {r : ℕ}
-    (hr : 1 ≤ r) (s : ℕ) (x y : K) (α : Fin (r + 1) → K) (hα : Function.Injective α)
-    (hP : (Polynomial.X ^ (r + 1) - Polynomial.C x * Polynomial.X ^ r - Polynomial.C y
-      : Polynomial K) = ∏ k, (Polynomial.X - Polynomial.C (α k))) (n : ℕ) :
-    rLucasPolynomial r s x y n
-      = ∑ k, α k ^ n * ((s + 1) * α k - s * x) / ((r + 1) * α k - r * x)
-
-/-- **Binet formula for the r-Fibonacci polynomials with one double zero.** Let $K$ be a field
-of characteristic zero, let $r \ge 1$ be a natural number, and let $x, y, \alpha \in K$. Let
-$\beta_1, \dots, \beta_{r-1} \in K$ be pairwise distinct and all different from $\alpha$, put
-$\tilde P(t) = \prod_{k=1}^{r-1} (t - \beta_k)$, and suppose that
-$t^{r+1} - x t^r - y = (t - \alpha)^2 \tilde P(t)$ as polynomials over $K$. Then for every
-natural number $n$ the $r$-Fibonacci polynomial $U^{(r)}$ satisfies
-$$
-U^{(r)}_{n+1}(x, y) = \frac{\alpha^{n+r-1}}{\tilde P(\alpha)}
-\Bigl((n + r) - \frac{\alpha \tilde P'(\alpha)}{\tilde P(\alpha)}\Bigr) +
-\sum_{k=1}^{r-1} \frac{\beta_k^{n+1}}{(r+1)\beta_k - r x}.
-$$
-
-The paper's hypothesis $y = -\frac{1}{r}\bigl(\frac{rx}{r+1}\bigr)^{r+1}$ (which makes
-$\alpha = rx/(r+1)$ the double zero) is replaced by the factorization it yields.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 1 (`integers-2025-A38-thm-1`). -/
-public theorem_wanted rFibonacciPolynomial_eq_of_double_root {K : Type*} [Field K]
-    [CharZero K] {r : ℕ} (hr : 1 ≤ r) (x y α : K) (β : Fin (r - 1) → K)
-    (hβ : Function.Injective β) (hβα : ∀ k, β k ≠ α)
-    (hP : (Polynomial.X ^ (r + 1) - Polynomial.C x * Polynomial.X ^ r - Polynomial.C y
-      : Polynomial K) = (Polynomial.X - Polynomial.C α) ^ 2 *
-        ∏ k, (Polynomial.X - Polynomial.C (β k))) (n : ℕ) :
-    rFibonacciPolynomial r x y (n + 1)
-      = α ^ (n + r - 1) / (∏ k, (Polynomial.X - Polynomial.C (β k))).eval α *
-          ((n + r : K) - α * (Polynomial.derivative
-              (∏ k, (Polynomial.X - Polynomial.C (β k)))).eval α /
-            (∏ k, (Polynomial.X - Polynomial.C (β k))).eval α)
-        + ∑ k, β k ^ (n + 1) / ((r + 1) * β k - r * x)
 
 /-- **Binet formula for the $r$-Lucas polynomials (one double zero).** Let $K$ be a field of
 characteristic zero, let $r \ge 1$ and $s$ be natural numbers, and let $x, y, \alpha \in K$ with
@@ -112,69 +66,6 @@ public theorem_wanted rLucasPolynomial_eq_of_double_root {K : Type*} [Field K]
             (Polynomial.derivative (∏ k, (Polynomial.X - Polynomial.C (β k)))).eval α /
               (∏ k, (Polynomial.X - Polynomial.C (β k))).eval α)
         + ∑ k, β k ^ n * ((s + 1) * β k - s * x) / ((r + 1) * β k - r * x)
-
-
-
-
-
-
-/-- **Splitting formula for second-kind (p, q)-Lucas polynomials.** Let $K$ be a field, let
-$r \ge 1$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in K$ with $p \ne 0$ and
-$q \ne 0$. Write $U_n(x, y)$ for the $(p, q)$-analogue of the $r$-Fibonacci polynomial with
-parameters $p, q, m$, and $\mathbb{V}_n(x, y)$ for the second-kind $(p, q)$-analogue of the
-$r$-Lucas polynomial of type $s$ with the same parameters. Then for every natural number
-$n \ge r$,
-$$
-\mathbb{V}_n(x, y) = U_{n+1}(x/p, y/p) + s\,y\,(q/p)^{n-r}\,U_{n-r}(x, y p^r q^m / q^r).
-$$
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 3, part 1 (`integers-2025-A38-thm-3`). -/
-public theorem_wanted pqRLucasSecond_eq_pqRFibonacci_add {K : Type*} [Field K] {r n : ℕ}
-    (hr : 1 ≤ r) (hn : r ≤ n) (s : ℕ) (x y p q : K) (hp : p ≠ 0) (hq : q ≠ 0) (m : ℕ) :
-    pqRLucasSecond r s x y p q m n
-      = pqRFibonacci r (x / p) (y / p) p q m (n + 1)
-        + s * y * (q / p) ^ (n - r) * pqRFibonacci r x (y * p ^ r * q ^ m / q ^ r) p q m (n - r)
-
-
-
-/-- **First-kind $(p,q)$-analogue of the $r$-Lucas polynomial via two $r$-Fibonacci terms.** Let
-$R$ be a commutative semiring, let $r \ge 1$, $n \ge r$, $s$ and $m$ be natural numbers and let
-$x, y, p, q \in R$. Write $U_j(x, y)$ for the $(p,q)$-analogue $U^{(r)}_j(x, y, p, q, m)$ of the
-$r$-Fibonacci polynomial and $V_n(x, y)$ for the first-kind $(p,q)$-analogue
-$V^{(r,s)}_n(x, y, p, q, m)$ of the $r$-Lucas polynomial of type $s$, with $r$, $s$, $p$, $q$
-and $m$ fixed. Then
-$$V_n(x, y) = x \, U_n(x, y) + (1 + s) \, y \, U_{n-r}(x, y q^m).$$
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 3, part 3 (`integers-2025-A38-thm-3`). -/
-public theorem_wanted pqRLucas_eq_mul_add {R : Type*} [CommSemiring R] {r n : ℕ}
-    (hr : 1 ≤ r) (hn : r ≤ n) (s : ℕ) (x y p q : R) (m : ℕ) :
-    pqRLucas r s x y p q m n
-      = x * pqRFibonacci r x y p q m n
-        + (1 + s) * y * pqRFibonacci r x (y * q ^ m) p q m (n - r)
-
-
-/-- **Explicit sum for the (-r)-Lucas polynomials, second form.** Let $K$ be a field of
-characteristic zero, $r \ge 2$, $x \in K$ and $y \in K$ nonzero, and write
-$V_n = V^{(-r)}_n(x, y)$ for the companion $(-r)$-Lucas sequence. For every $n \ge 1$, $V_n$ is
-the sum of
-$$\frac{n}{k+1} \binom{(n-1-r-k)/r}{k} y^{-(n-1-k)/r} (-x)^{k+1}$$
-over the integers $k$ with $0 \le k \le \lfloor n/(r+1) \rfloor - 1$ and $r \mid n - k - 1$,
-plus $r y^{-n/r}$ when $r \mid n$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 7 (`integers-2025-A38-thm-7`). -/
-public theorem_wanted negRLucas_eq_sum' {K : Type*} [Field K] [CharZero K] {r n : ℕ}
-    (hr : 2 ≤ r) (hn : 1 ≤ n) (x : K) (y : Kˣ) :
-    negRLucas r x y n
-      = ∑ k ∈ (Finset.range (n / (r + 1))).filter (fun k => r ∣ n - k - 1),
-          (n : K) / (k + 1) * (((n - 1 - r - k) / r).choose k : K) *
-            (↑y⁻¹ : K) ^ ((n - 1 - k) / r) * (-x) ^ (k + 1)
-        + if r ∣ n then (r : K) * (↑y⁻¹ : K) ^ (n / r) else 0
 
 end
 

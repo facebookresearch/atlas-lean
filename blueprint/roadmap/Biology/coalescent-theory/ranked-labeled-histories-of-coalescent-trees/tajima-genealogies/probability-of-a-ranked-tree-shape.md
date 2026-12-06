@@ -10,7 +10,7 @@ independently of the effective population size trajectory $N(t)$, because at eac
 
 - [Random joining](../random-joining.md)
 - [Rate matrix of Kingman's partition-valued coalescent](../../partition-valued-kingman-coalescent/partition-rate.md)
-- [The time-changed coalescent as the limit of a Wright–Fisher model of varying size](../../site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md)
+- [The time-changed coalescent as the limit of a Wright–Fisher model of varying size](../../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md)
 
 ## Proof depends on
 

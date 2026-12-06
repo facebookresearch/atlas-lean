@@ -22,3 +22,10 @@ Directed graphs, orientations of undirected graphs, digraph colorings and tourna
 - [Walks and edge volumes in arc networks](walks-and-edge-volumes-in-arc-networks/README.md)
 - [Seymour's second neighborhood conjecture](seymour-second-neighborhood-bound.md)
 - [Functional graphs](functional-graphs/README.md)
+
+- [Binary tree partitions](binary-tree-partitions/README.md)
+
+- [Consistent subgraphs of directed acyclic graphs](consistent-subgraphs-of-directed-acyclic-graphs/README.md)
+
+- [Parent-child consensus trees](parent-child-consensus-trees/README.md)
+- [Directed Expander Decompositions and Hierarchies](directed-expander-decompositions/README.md)

@@ -6,4 +6,5 @@ Chemical processes in the Earth system: melting and partitioning of trace elemen
 - [Box models with internal transfers](box-models-with-internal-transfers/README.md)
 - [Carbon cycle reservoirs](carbon-cycle-reservoirs/README.md)
 - [Closed nutrient–biomass model](closed-nutrient-biomass-model/README.md)
+- [Oceanography and marine biogeochemistry](oceanographic-sections/README.md): read a hydrographic section.
 - [Rayleigh fractionation](rayleigh-fractionation/README.md)
