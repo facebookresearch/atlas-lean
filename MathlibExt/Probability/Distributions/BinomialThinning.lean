@@ -47,6 +47,9 @@ mixtures, and it multiplies the mean of every law by `b`.
   mixture, with the same weights, of the components with means multiplied by `b`.
 * `lintegral_binomialThinning`: `E ỹ = b · E y`, in `ℝ≥0∞` (an infinite mean stays infinite for
   `b > 0`).
+* `map_sub_binomial`: if `D ~ Binomial(n, p)` then `n - D ~ Binomial(n, 1 - p)`.
+* `map_sub_compProd_binomialKernel`: if `y ~ ν` and `d ∣ y ~ Binomial(y, p)`, the count `y - d`
+  left after removing the `d` missed items has law `binomialThinning (σ p) ν`, `σ p = 1 - p`.
 
 ## Implementation notes
 
@@ -298,5 +301,54 @@ theorem lintegral_binomialThinning (b : I) (ν : Measure ℕ) :
     (measurable_of_countable _).aemeasurable]
   simp only [binomialKernel_apply, lintegral_natCast_binomial]
   rw [lintegral_const_mul _ (measurable_of_countable _)]
+
+/-- **Binomial symmetry.** For every `n` and every `p ∈ [0, 1]`, if `D ~ Binomial(n, p)` then
+`n - D ~ Binomial(n, 1 - p)`: the image of `Binomial(n, p)` under `d ↦ n - d` is
+`Binomial(n, σ p)`, with `σ p = 1 - p`.
+
+Source: derived here, from `C(n, n - k) = C(n, k)`. -/
+theorem map_sub_binomial (n : ℕ) (p : I) :
+    (binomial n p).map (fun d => n - d) = binomial n (σ p) := by
+  have hmap : ∀ (c : ℝ≥0∞) (d : ℕ),
+      (c • Measure.dirac d).map (fun d : ℕ => n - d) = c • Measure.dirac (n - d) := by
+    intro c d
+    rw [Measure.map_smul, Measure.map_dirac' (measurable_of_countable _)]
+    exact (measurable_of_countable _).aemeasurable
+  rw [binomial_eq_sum_dirac, binomial_eq_sum_dirac, Measure.map_finset_sum .of_discrete]
+  simp only [hmap]
+  refine Finset.sum_nbij' (fun d => n - d) (fun d => n - d) ?_ ?_ ?_ ?_ ?_
+  · intro d _
+    simp
+  · intro d _
+    simp
+  · intro d hd
+    simp only [Finset.mem_Iic] at hd
+    simp [Nat.sub_sub_self hd]
+  · intro d hd
+    simp only [Finset.mem_Iic] at hd
+    simp [Nat.sub_sub_self hd]
+  · intro d hd
+    simp only [Finset.mem_Iic] at hd
+    rw [Nat.sub_sub_self hd, Nat.choose_symm hd, unitInterval.coe_symm_eq, sub_sub_cancel]
+    ring_nf
+
+/-- **Removing binomially missed items is binomial thinning.** For every s-finite measure `ν` on
+`ℕ` and every `p ∈ [0, 1]`, the image of the measure `ν ⊗ₘ binomialKernel p` under
+`(y, d) ↦ y - d` is `binomialThinning (σ p) ν`, the binomial thinning with retention probability
+`σ p = 1 - p`. For a probability law `ν`: if `y ~ ν` and `d ∣ y ~ Binomial(y, p)`, each of the `y`
+items being missed independently with probability `p`, the count `y - d` of items kept has law
+`binomialThinning (σ p) ν`.
+
+Source: derived here, from `map_sub_binomial`. -/
+theorem map_sub_compProd_binomialKernel (p : I) (ν : Measure ℕ) [SFinite ν] :
+    (ν ⊗ₘ binomialKernel p).map (fun x => x.1 - x.2) = binomialThinning (σ p) ν := by
+  refine Measure.ext_of_singleton fun k => ?_
+  rw [Measure.map_apply (measurable_of_countable _) (measurableSet_singleton k),
+    Measure.compProd_apply (MeasurableSet.of_discrete), binomialThinning,
+    Measure.bind_apply (measurableSet_singleton k) (Kernel.aemeasurable _)]
+  refine lintegral_congr fun n => ?_
+  rw [binomialKernel_apply, binomialKernel_apply, ← map_sub_binomial,
+    Measure.map_apply (measurable_of_countable _) (measurableSet_singleton k)]
+  rfl
 
 end ProbabilityTheory
