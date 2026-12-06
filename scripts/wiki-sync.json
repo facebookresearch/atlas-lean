@@ -47603,6 +47603,7 @@
 "Cslib.Security.StrandSpaces.Term.subterm_concat_iff": "9d1aa96d28c931b7",
 "Cslib.Security.StrandSpaces.Term.subterm_encrypt_iff": "0b3edb596807314d",
 "Cslib.Security.StrandSpaces.Term.subterm_text_iff": "cf3829ea5b49d5d4",
+"Cslib.Security.StrandSpaces.strandSpace": "39b8da1b2b0c6e18",
 "Cslib.Security.SymbolicProtocols.BAN.Derives": "ed236919a4e01199",
 "Cslib.Security.SymbolicProtocols.BAN.Formula": "39fdba91db6a7b94",
 "Cslib.Security.SymbolicProtocols.BAN.Formula.IsCleartext": "65006bcd4e77c7f2",
