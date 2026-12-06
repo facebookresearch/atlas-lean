@@ -31,7 +31,7 @@ fail() {
 
 reset_fixture() {
   rm -rf "$TMP_ROOT/repo"
-  mkdir -p "$TMP_ROOT/repo"/{CSLibExt,CSLibExtTest,MathlibExt,MathlibExtTest,PhyslibExt,PhyslibExtTest,Domains,DomainsTest,WantedExt,scripts,v1}
+  mkdir -p "$TMP_ROOT/repo"/{CSLibExt,CSLibExtTest,MathlibExt,MathlibExtTest,PhyslibExt,PhyslibExtTest,Domains,DomainsTest,WantedExt,OpenConjectures,OpenConjecturesTest,scripts,v1}
   cp "$REPO_ROOT/lakefile.toml" "$TMP_ROOT/repo/"
   cp "$REPO_ROOT/lake-manifest.json" "$TMP_ROOT/repo/"
   cp \
@@ -96,7 +96,8 @@ done
 cp "$REPO_ROOT/scripts/"{check.sh,check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,list_v2_modules.sh} \
   "$TMP_ROOT/repo/scripts/"
 touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,REVIEWING.md}
-touch "$TMP_ROOT/repo/scripts/"{check_copyright.py,check_formal_math_sync.py}
+touch "$TMP_ROOT/repo/scripts/"{check_copyright.py,check_formal_math_sync.py,check_open_conjectures_provenance.py}
+mkdir -p "$TMP_ROOT/repo/provenance" && touch "$TMP_ROOT/repo/provenance/open-conjectures.json"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP_ROOT/repo/scripts/test_scripts.sh"
 chmod +x "$TMP_ROOT/repo/scripts/test_scripts.sh"
 # LC_ALL=C keeps bash's syntax-error messages untranslated for the greps below.
@@ -301,6 +302,36 @@ reset_fixture
 ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/PhyslibExt/Linked.lean"
 expect_failure "symlinked PhyslibExt source" 'symlinked paths'
 
+# OpenConjectures and its test library are declared and audited, but OpenConjectures is no default
+# target: the graph, the wiki and the Autoform index never read it.
+for library in OpenConjectures OpenConjecturesTest; do
+  reset_fixture
+  ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/$library/Linked.lean"
+  expect_failure "symlinked $library source" 'symlinked paths'
+done
+
+reset_fixture
+python3 - "$TMP_ROOT/repo/lakefile.toml" <<'PY'
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+marker = "\n# Tests and diagnostics for OpenConjectures.\n"
+source = path.read_text()
+if source.count(marker) != 1 or source.count("[[lean_lib]]") != source.split(marker)[0].count("[[lean_lib]]") + 1:
+    raise SystemExit("expected OpenConjecturesTest to be the last library")
+path.write_text(source.split(marker)[0] + "\n")
+PY
+expect_failure "undeclared OpenConjecturesTest library" 'build surface'
+
+reset_fixture
+replace_once '"Domains", "WantedExt"]' '"Domains", "WantedExt", "OpenConjectures"]'
+expect_failure "OpenConjectures as a default target" 'build surface'
+
+reset_fixture
+replace_once 'globs = ["OpenConjectures.+"]' 'globs = ["OpenConjectures.+", "OpenConjecturesTest.+"]'
+expect_failure "OpenConjectures glob over its test library" 'build surface'
+
 FAKE_BIN="$TMP_ROOT/bin"
 FAKE_LAKE_LOG="$TMP_ROOT/lake.log"
 mkdir -p "$FAKE_BIN"
@@ -362,7 +393,7 @@ if ! PATH="$FAKE_BIN:$PATH" "$REPO_ROOT/scripts/check_diagnostics.sh" \
   cat "$TMP_ROOT/output.log" >&2
   fail "clean compiler diagnostics failed"
 fi
-grep -qx 'build MathlibExt CSLibExt PhyslibExt Domains WantedExt MathlibExtTest CSLibExtTest PhyslibExtTest DomainsTest' "$FAKE_LAKE_LOG" ||
+grep -qx 'build MathlibExt CSLibExt PhyslibExt Domains WantedExt OpenConjectures MathlibExtTest CSLibExtTest PhyslibExtTest DomainsTest OpenConjecturesTest' "$FAKE_LAKE_LOG" ||
   fail "compiler diagnostics built the wrong targets"
 [[ "$(wc -l <"$FAKE_LAKE_LOG")" -eq 1 ]] ||
   fail "compiler diagnostics invoked Lake more than once"
@@ -393,7 +424,8 @@ grep -q 'forbidden compiler diagnostic' "$TMP_ROOT/output.log" ||
   fail "native_decide diagnostic produced the wrong failure"
 
 reset_fixture
-for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
+for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt \
+  OpenConjectures OpenConjecturesTest; do
   printf '%s\n' 'def sentinel : Nat := 1' \
     >"$TMP_ROOT/repo/$library/Sentinel.lean"
 done
@@ -406,7 +438,8 @@ fi
 for module in \
   CSLibExt.Sentinel CSLibExtTest.Sentinel \
   MathlibExt.Sentinel MathlibExtTest.Sentinel \
-  PhyslibExt.Sentinel PhyslibExtTest.Sentinel Domains.Sentinel DomainsTest.Sentinel WantedExt.Sentinel; do
+  PhyslibExt.Sentinel PhyslibExtTest.Sentinel Domains.Sentinel DomainsTest.Sentinel WantedExt.Sentinel \
+  OpenConjectures.Sentinel OpenConjecturesTest.Sentinel; do
   grep -qx "import $module" "$FAKE_LEAN_INPUT" ||
     fail "axiom input omitted $module"
 done
@@ -417,12 +450,14 @@ fi
 # A pull request audits only the modules whose .olean is missing, new,
 # rewritten or not audited at the restored commit, and only under its policy.
 OLEANS="$TMP_ROOT/repo/.lake/build/lib/lean"
-for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
+for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt \
+  OpenConjectures OpenConjecturesTest; do
   mkdir -p "$OLEANS/$library" && : >"$OLEANS/$library/Sentinel.olean"
 done
 # The restored commit has no WantedExt.Sentinel, which left a stale .olean.
 git -C "$TMP_ROOT/repo" init -q && git -C "$TMP_ROOT/repo" add scripts \
-  CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest &&
+  CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest \
+  OpenConjectures OpenConjecturesTest &&
   git -C "$TMP_ROOT/repo" -c user.name=t -c user.email=t@t commit -qm restored
 python3 "$TMP_ROOT/repo/scripts/audit_rebuilt_modules.py" record "$TMP_ROOT/restored.json" HEAD
 printf 'x' >"$OLEANS/MathlibExt/Sentinel.olean"
@@ -432,9 +467,9 @@ if ! env PATH="$FAKE_BIN:$PATH" ATLAS_AUDIT_RESTORED="$TMP_ROOT/restored.json" \
   cat "$TMP_ROOT/output.log" >&2
   fail "scoped compiled audit failed"
 fi
-grep -q 'compiled audit: 3 modules rebuilt since the restored build, 3 with their importers, 9 modules in their batches' \
+grep -q 'compiled audit: 3 modules rebuilt since the restored build, 3 with their importers, 11 modules in their batches' \
   "$TMP_ROOT/output.log" || fail "scoped compiled audit found the wrong rebuilt modules"
-[[ "$(grep -c -x 'import [A-Za-z]*\.Sentinel' "$FAKE_LEAN_INPUT")" == 9 ]] ||
+[[ "$(grep -c -x 'import [A-Za-z]*\.Sentinel' "$FAKE_LEAN_INPUT")" == 11 ]] ||
   fail "scoped compiled audit did not run the whole batch"
 PYTHONPATH="$TMP_ROOT/repo/scripts" python3 -c '
 import audit_rebuilt_modules as scoped
@@ -478,13 +513,15 @@ done
 # dependency dump imports, extended to the libraries the compiled audit checks.
 reset_fixture
 cp "$REPO_ROOT/scripts/"{check_declaration_collisions.sh,list_v2_modules.sh} "$TMP_ROOT/repo/scripts/"
-for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
+for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt \
+  OpenConjectures OpenConjecturesTest; do
   mkdir -p "$TMP_ROOT/repo/$library/Nested" "$TMP_ROOT/repo/.lake/build/lib/lean/$library/Nested"
   printf '%s\n' 'def sentinel : Nat := 1' >"$TMP_ROOT/repo/$library/Nested/Sentinel.lean"
   : >"$TMP_ROOT/repo/.lake/build/lib/lean/$library/Nested/Sentinel.olean"
 done
 git -C "$TMP_ROOT/repo" init -q
-git -C "$TMP_ROOT/repo" add CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt v1
+git -C "$TMP_ROOT/repo" add CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt \
+  OpenConjectures OpenConjecturesTest v1
 # A non-ASCII path is read literally, not as Git's quoted form.
 printf '%s\n' 'def accented : Nat := 1' >"$TMP_ROOT/repo/MathlibExt/Nested/Étale.lean"
 : >"$TMP_ROOT/repo/.lake/build/lib/lean/MathlibExt/Nested/Étale.olean"
@@ -511,7 +548,7 @@ grep -Eqx 'env lean --run scripts/check_declaration_collisions\.lean .+' "$FAKE_
 printf '%s\n' CSLibExt.Nested.Sentinel CSLibExtTest.Nested.Sentinel Domains.Nested.Sentinel \
   DomainsTest.Nested.Sentinel MathlibExt.Nested.Sentinel MathlibExt.Nested.Étale \
   MathlibExtTest.Nested.Sentinel PhyslibExt.Nested.Sentinel PhyslibExtTest.Nested.Sentinel \
-  WantedExt.Nested.Sentinel |
+  WantedExt.Nested.Sentinel OpenConjectures.Nested.Sentinel OpenConjecturesTest.Nested.Sentinel |
   LC_ALL=C sort >"$TMP_ROOT/expected-modules"
 LC_ALL=C sort "$FAKE_LEAN_INPUT" | diff -u "$TMP_ROOT/expected-modules" - >&2 ||
   fail "collision check imported the wrong modules"
@@ -754,7 +791,8 @@ done
   { cat "$TMP_ROOT/output.log" >&2; fail "module list failed on valid modules"; }
 grep -qx 'MathlibExt.Nested.Étale' "$TMP_ROOT/repo/modules.txt" ||
   fail "module list dropped a non-ASCII module"
-# Without libraries, the list is the wiki's: the five v2 libraries, without the tests.
+# Without libraries, the list is the wiki's: the five v2 libraries, without the tests and without
+# OpenConjectures, whose sentinel the fixture holds.
 printf '%s\n' CSLibExt.Nested.Sentinel Domains.Nested.Sentinel MathlibExt.Nested.Sentinel \
   MathlibExt.Nested.Étale PhyslibExt.Nested.Sentinel WantedExt.Nested.Sentinel |
   LC_ALL=C sort >"$TMP_ROOT/expected-modules"
@@ -795,8 +833,8 @@ grep -qx 'scripts/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {' \
 grep -qx '  run_check "declaration collisions" scripts/check_declaration_collisions.sh' \
   "$REPO_ROOT/scripts/check.sh" || fail "build checks do not run the collision check"
 
-# Build checks run diagnostics, then collisions, then the compiled audit, which takes
-# longer than the collision check. By default every check runs and every failure is
+# Build checks run diagnostics, then the OpenConjectures statement binding, then collisions, then
+# the compiled audit, which takes longer than the collision check. By default every check runs and every failure is
 # reported; with ATLAS_CHECK_FAIL_FAST=1, which CI sets for merge groups only, check.sh
 # stops at the first failing check.
 ORDER="$TMP_ROOT/build-order"
@@ -807,10 +845,14 @@ for check in check_diagnostics check_declaration_collisions check_axioms; do
     >"$ORDER/scripts/$check.sh"
   chmod +x "$ORDER/scripts/$check.sh"
 done
+printf '%s\n' 'import os, sys' 'assert sys.argv[1:] == ["--compiled"], sys.argv' \
+  'open(os.environ["CHECK_LOG"], "a").write("check_open_conjectures_provenance\n")' \
+  'sys.exit(int(os.environ.get("FAIL_check_open_conjectures_provenance", "0")))' \
+  >"$ORDER/scripts/check_open_conjectures_provenance.py"
 run_build_checks() {
   : >"$TMP_ROOT/check-calls"
   env -u ATLAS_CHECK_FAIL_FAST -u FAIL_check_diagnostics -u FAIL_check_declaration_collisions \
-    -u FAIL_check_axioms CHECK_LOG="$TMP_ROOT/check-calls" "$@" "$ORDER/scripts/check.sh" build \
+    -u FAIL_check_axioms -u FAIL_check_open_conjectures_provenance CHECK_LOG="$TMP_ROOT/check-calls" "$@" "$ORDER/scripts/check.sh" build \
     >"$TMP_ROOT/output.log" 2>&1
 }
 expect_calls() {
@@ -818,13 +860,13 @@ expect_calls() {
     fail "build checks ran the wrong checks or in the wrong order"
 }
 run_build_checks || { cat "$TMP_ROOT/output.log" >&2; fail "build checks failed when every check passed"; }
-expect_calls check_diagnostics check_declaration_collisions check_axioms
-for failing in check_diagnostics check_declaration_collisions check_axioms; do
+expect_calls check_diagnostics check_open_conjectures_provenance check_declaration_collisions check_axioms
+for failing in check_diagnostics check_open_conjectures_provenance check_declaration_collisions check_axioms; do
   for mode in "" ATLAS_CHECK_FAIL_FAST=0; do
     if run_build_checks ${mode:+"$mode"} "FAIL_$failing=1"; then
       fail "build checks passed when $failing failed"
     fi
-    expect_calls check_diagnostics check_declaration_collisions check_axioms
+    expect_calls check_diagnostics check_open_conjectures_provenance check_declaration_collisions check_axioms
   done
 done
 if run_build_checks ATLAS_CHECK_FAIL_FAST=1 FAIL_check_diagnostics=1; then
@@ -834,12 +876,16 @@ expect_calls check_diagnostics
 if run_build_checks ATLAS_CHECK_FAIL_FAST=1 FAIL_check_declaration_collisions=1; then
   fail "fail-fast build checks passed when the collision check failed"
 fi
-expect_calls check_diagnostics check_declaration_collisions
+expect_calls check_diagnostics check_open_conjectures_provenance check_declaration_collisions
 grep -q 'Stopped at the first failing check, declaration collisions' "$TMP_ROOT/output.log" ||
   fail "fail-fast build checks did not name the check they stopped at"
 run_build_checks ATLAS_CHECK_FAIL_FAST=1 ||
   { cat "$TMP_ROOT/output.log" >&2; fail "fail-fast build checks failed when every check passed"; }
-expect_calls check_diagnostics check_declaration_collisions check_axioms
+expect_calls check_diagnostics check_open_conjectures_provenance check_declaration_collisions check_axioms
+if run_build_checks ATLAS_CHECK_FAIL_FAST=1 FAIL_check_open_conjectures_provenance=1; then
+  fail "fail-fast build checks passed when the statement binding failed"
+fi
+expect_calls check_diagnostics check_open_conjectures_provenance
 for value in true ""; do
   fail_fast_status=0
   run_build_checks "ATLAS_CHECK_FAIL_FAST=$value" || fail_fast_status=$?
@@ -904,6 +950,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_health_enumer
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_next_task.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_open_conjectures_provenance.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/queue" -p 'test_*.py' -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads

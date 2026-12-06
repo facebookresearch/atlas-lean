@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import re
+import tempfile
 import unittest
 import unittest.mock
+from pathlib import Path
+from unittest.mock import patch
 
+from autoform_cli.lean import index_project
+from scripts import extract_v2_lean_dependencies as dependencies
 from scripts import generate_wiki as wiki
+from scripts import sync_wiki as sync
 
 
 def doc(source: str) -> str | None:
@@ -354,6 +360,77 @@ class Citations(unittest.TestCase):
     def test_a_citation_that_names_a_work_keeps_its_ids(self) -> None:
         citation = "Schork, lines 285-288 (concept `jis_sem_000000000000000000000001`)."
         self.assertEqual(wiki.split_docstring(f"A group.\n\nSource: {citation}"), ("A group.", [citation]))
+
+
+class ConjectureIndexExclusion(unittest.TestCase):
+    """Exercise the real source scanner with nonempty included and excluded roots."""
+
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.kept = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
+        self.excluded = ("v1", "Atlas", "OpenConjectures", "OpenConjecturesTest")
+        for library in (*self.kept, *self.excluded):
+            source = self.root / library / "Fixture.lean"
+            source.parent.mkdir()
+            source.write_text(f"namespace {library}\n/-- A scanner fixture. -/\n"
+                              f"def sourceControl : Nat := 1\nend {library}\n")
+        self.expected = {f"{library}.sourceControl" for library in self.kept}
+
+    def test_old_exclusions_are_a_failing_control(self) -> None:
+        names = set(index_project(self.root, exclude_roots=("v1", "Atlas")).declarations)
+        self.assertEqual(names, self.expected | {"OpenConjectures.sourceControl",
+                                                "OpenConjecturesTest.sourceControl"})
+
+    def test_generation_excludes_conjectures_before_loading_pages(self) -> None:
+        class Indexed(Exception):
+            pass
+
+        captured = []
+
+        def capture(*args, **kwargs):
+            captured.append(set(index_project(*args, **kwargs).declarations))
+            raise Indexed
+
+        with patch.object(wiki, "ROOT", self.root), patch.object(wiki, "index_project", side_effect=capture):
+            with self.assertRaises(Indexed):
+                wiki.generate()
+        self.assertEqual(captured, [self.expected])
+        self.assertNotIn("OpenConjectures", wiki.LIBRARIES)
+        self.assertNotIn("OpenConjecturesTest", wiki.LIBRARIES)
+
+    def test_sync_and_graph_batch_sources_exclude_conjectures(self) -> None:
+        for library in self.excluded:
+            self.assertFalse(sync.lean_source(f"{library}/Fixture.lean"), library)
+        for library in self.kept:
+            self.assertTrue(sync.lean_source(f"{library}/Fixture.lean"), library)
+        self.assertEqual(set(index_project(self.root, exclude_roots=sync.EXCLUDED).declarations), self.expected)
+
+    def test_dependency_extraction_excludes_conjectures(self) -> None:
+        with patch.object(dependencies, "BLUEPRINT", self.root / "blueprint"):
+            self.assertEqual(set(dependencies.lean_index().declarations), self.expected)
+
+    def test_lean_facts_excludes_conjectures_before_deriving_credit(self) -> None:
+        class Indexed(Exception):
+            pass
+
+        captured = []
+
+        def capture(*args, **kwargs):
+            captured.append(set(index_project(*args, **kwargs).declarations))
+            raise Indexed
+
+        dependency_file = self.root / "dependencies.json"
+        dependency_file.write_text('{"articles": {}}')
+        with patch.object(wiki, "ROOT", self.root), \
+                patch.object(sync, "checkout_problem", return_value=None), \
+                patch.object(sync, "read_annotations", return_value={}), \
+                patch.object(sync, "pages_without_rows", return_value=[]), \
+                patch("autoform_cli.lean.index_project", side_effect=capture):
+            with self.assertRaises(Indexed):
+                sync.run_lean_facts(dependency_file)
+        self.assertEqual(captured, [self.expected])
 
 
 if __name__ == "__main__":

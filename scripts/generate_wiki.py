@@ -1787,7 +1787,8 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     # the wiki, and both declare many v2 names again. Autoform selects neither
     # declaration of a name declared twice, so indexing them would leave those
     # articles unlinked.
-    index = index or index_project(ROOT, exclude_roots=("v1", "Atlas"))
+    # Open conjectures and their tests must not enter the wiki's declaration index or receive proof credit.
+    index = index or index_project(ROOT, exclude_roots=("v1", "Atlas", "OpenConjectures", "OpenConjecturesTest"))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.
     ids_at = {path: entry["article_id"] for path, entry in committed_pages().items() if "article_id" in entry}

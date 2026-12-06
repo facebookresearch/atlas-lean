@@ -1572,7 +1572,7 @@ def run_lean_facts(dependency_file: Path, registry_file: Path | None = None) -> 
         print(f"error: {len(stray)} roadmap pages have no annotation row in {LINKS.relative_to(wiki.ROOT)}",
               file=sys.stderr)
         return 1
-    index = index_project(wiki.ROOT, exclude_roots=("v1", "Atlas"))
+    index = index_project(wiki.ROOT, exclude_roots=EXCLUDED)
     # With the index, a row an earlier sync wrote with a module and a name stands for a declaration too; no credit
     # overrides a held marker; and every kind a page records is one lean-facts takes.
     problems = (owner_problems(read_annotations(), index) + held_conflicts(read_annotations(), index)
@@ -3205,8 +3205,8 @@ def run_declarations() -> int:
     return 1 if report["unlisted"] else 0
 
 
-# What the Lean index leaves out (see run_declarations): the archived release and the standalone developments.
-EXCLUDED = ("v1", "Atlas")
+# The archived and standalone developments, and unproved conjectures and their tests, are outside the wiki index.
+EXCLUDED = ("v1", "Atlas", "OpenConjectures", "OpenConjecturesTest")
 # The graph's files outside blueprint/ (docs/BLUEPRINT.md, Graph rules), and the folders of them: the move ledger's
 # fragments, each of which a pull request adds (docs/cards.md#move-ledger).
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",
