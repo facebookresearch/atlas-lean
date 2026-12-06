@@ -107195,6 +107195,8 @@
 "MathlibExt.Probability.StableDistribution.isStable_gaussianReal": "0d92d6425796b7e6",
 "MathlibExt.Probability.StableDistribution.not_isNondegenerate_dirac": "438d576a14b677bf",
 "MathlibExt.Probability.StableDistribution.not_isStable_gaussianReal_one": "2d01e7e4d4068485",
+"MathlibExt.Probability.StateDistance.loopLaw": "7086a6dd1b7e926d",
+"MathlibExt.Probability.StateDistance.probabilisticLoop_distance_le_sum": "4448c065886e788e",
 "MathlibExt.Probability.Statistics.AFTEstimation.RegularAt": "287803402dd55d7a",
 "MathlibExt.Probability.Statistics.AFTEstimation.eq_of_obsLaw_eq": "1ddfaa640c7fd863",
 "MathlibExt.Probability.Statistics.AFTEstimation.generalizedResidual": "3891a3772191845e",
