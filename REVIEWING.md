@@ -74,7 +74,7 @@ imports `WantedExt`.
 | `CSLibExt` | Reusable, completed computer-science developments | `MathlibExt` |
 | `PhyslibExt` | Reusable, completed physics developments that extend Physlib | `MathlibExt`, `CSLibExt` |
 | `Domains` | Proved models specific to an application domain | `MathlibExt`, `CSLibExt`, `PhyslibExt` |
-| `WantedExt` | Established results with deferred Lean work | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
+| `WantedExt` | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
 | `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each one mirrors | That library and what it may import |
 
 `WantedExt` states its results as direct `theorem_wanted` or `def_wanted`
