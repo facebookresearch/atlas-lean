@@ -9,5 +9,3 @@
 - [Bad-event bound for handlers with two independently budgeted query kinds](two-channel-bad-event-bound.md)
 - [Random-oracle programming at high-min-entropy points](random-oracle-programming-at-min-entropy-points.md)
 - [Support criterion for being identical until bad](identical-until-bad-iff-support-subset.md)
-- [Composition of game-hopping transitions with resource accounting](shoup-game-hopping-transition-types.md)
-- [Multi-instance hybrid reduction for product distributions](multi-instance-hybrid-reduction.md)

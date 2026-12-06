@@ -14,6 +14,5 @@
 - [Invariant-noise identity for BFV modulus switching](bfv-modulus-switching-noise.md)
 - [IND-CPA security of acyclic BGV and BFV key-switching chains](bgv-key-switching-ind-cpa-security.md)
 - [Homomorphic addition and multiplication noise invariants in BGV and BFV](bgv-bfv-homomorphic-noise-invariants.md)
-- [Halevi–Shoup homomorphic linear transformations on packed ciphertexts](halevi-shoup-packed-linear-transformations.md)
 - [Chen–Han lifting polynomials for homomorphic digit extraction](chen-han-digit-extraction-polynomials.md)
 - [Packed BGV and BFV bootstrapping via linear transforms and digit extraction](bgv-bfv-packed-bootstrapping.md)

@@ -12,6 +12,5 @@
 - [Security of the Fiat–Shamir transformation in the quantum random oracle model](qrom-fiat-shamir.md)
 - [Random oracles and LWE-based hashes are collapsing](collapsing-from-random-oracle-and-lwe.md)
 - [Post-quantum security of Kilian's succinct arguments](post-quantum-succinct-arguments.md)
-- [Semi-classical one-way to hiding lemma with punctured oracles](semi-classical-o2h-punctured-oracle.md)
 - [Tight adaptive reprogramming in the quantum random oracle model](qrom-adaptive-reprogramming-bound.md)
 - [Separation between classical and quantum random oracle security](rom-vs-qrom-separation.md)
