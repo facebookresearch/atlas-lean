@@ -23,7 +23,7 @@ namespace WantedExt.Biology.AsynchronousHIndexCorenessWanted
 `asynchronousHIndex G σ n` is the vector of values after `n` asynchronous updates: it starts
 from the degrees, and step `n` replaces only the value at the scheduled vertex `σ n` by the
 H-operator (`Finset.hIndex`) applied to the current values of its neighbours. All other
-vertices keep their values, so neighbours may have been updated any number of times.
+vertices keep their values.
 
 Source: L. Lü, T. Zhou, Q.-M. Zhang and H. E. Stanley, Nature Communications 7 (2016) 10168,
 asynchronous updating Eq. (4). -/
@@ -34,14 +34,13 @@ noncomputable def asynchronousHIndex {V : Type*} [Fintype V] [DecidableEq V]
       ((G.neighborFinset (σ n)).hIndex
         fun j => (asynchronousHIndex G σ n j : ℝ))
 
-/-- **Asynchronous H-index updating converges to coreness (Lü, Zhou, Zhang and Stanley).**
-Let `G` be a finite simple graph with `H` the H-operator (`Finset.hIndex`), starting from the
-degrees. At each step a schedule `σ` chooses one vertex and replaces its value by `H` applied
-to the current values of its neighbours (`asynchronousHIndex`). If every vertex is chosen
-infinitely often (as holds almost surely under uniform random choice), then after finitely
-many steps the process stabilizes to a state in which no update changes any value, and that
-steady state equals the coreness (`SimpleGraph.coreness`) at every vertex. `Fintype V` is the
-finiteness hypothesis of the source; `DecidableEq V` and `DecidableRel G.Adj` are decidability
+/-- **Asynchronous H-index updating converges to coreness (Lü, Zhou, Zhang and Stanley).** Let `G`
+be a finite simple graph with `H` the H-operator (`Finset.hIndex`), starting from the degrees. At
+each step a schedule `σ` chooses one vertex and replaces its value by `H` applied to the current
+values of its neighbours (`asynchronousHIndex`). If every vertex is chosen infinitely often, then
+after finitely many steps the process stabilizes to a state in which no update changes any value,
+and that steady state equals the coreness (`SimpleGraph.coreness`) at every vertex. `Fintype V` is
+the finiteness hypothesis of the source; `DecidableEq V` and `DecidableRel G.Adj` are decidability
 instances with no mathematical content.
 
 Source: L. Lü, T. Zhou, Q.-M. Zhang and H. E. Stanley, "The H-index of a network node and its
