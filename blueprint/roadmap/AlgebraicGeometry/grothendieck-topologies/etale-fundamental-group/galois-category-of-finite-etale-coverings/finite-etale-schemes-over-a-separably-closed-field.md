@@ -11,7 +11,9 @@ whose $k$-points are the elements of that set
 ([Points Equiv Of Iso Constant](../../../group-schemes/constant-group-schemes/points-equiv-of-iso-constant.md));
 morphisms of constant schemes over $\operatorname{Spec} k$ are the maps of their index sets.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite Étale Over](../../../not-yet-classified/etale-fibre-frobenius/finite-etale-over.md), for
   the category $\mathrm{F\acute{E}t}_{\operatorname{Spec} k}$
