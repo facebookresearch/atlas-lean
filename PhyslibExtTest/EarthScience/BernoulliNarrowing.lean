@@ -5,10 +5,9 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Domains.Biology.Physiology.BernoulliNarrowing
+public import PhyslibExt.EarthScience.BernoulliNarrowing
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -17,16 +16,36 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
-/-! A narrowing along a streamline of the stagnation-point flow `y ↦ (y₀, -y₁, 0)`, with unit
-density, pressure `10 - ‖u y‖² / 2` and zero potential: the streamline
-`γ t = eᵗ e₀ + e⁻ᵗ e₁` meets the hypotheses of `pressure_sub_eq_of_streamline` between `t = 0` and
-`t = 1`, where the speed grows from `√2` to `√(e² + e⁻²)`. -/
+/-!
+# Pressure difference across a narrowing checks
+
+A non-vacuity check for `PhyslibExt.EarthScience.BernoulliNarrowing`, on a narrowing along a
+streamline of the stagnation-point flow.
+
+## i. Overview
+
+The flow is `y ↦ (y₀, -y₁, 0)`, with unit density, pressure `10 - ‖u y‖² / 2` and zero potential.
+Its streamline `γ t = eᵗ e₀ + e⁻ᵗ e₁` meets the hypotheses of
+`EarthScience.pressure_sub_eq_of_streamline` between `t = 0` and `t = 1`, where the speed grows
+from `√2` to `√(e² + e⁻²)`.
+
+## ii. Key results
+
+No new definitions or results are introduced here.
+
+## iii. Table of contents
+
+- A. The stagnation-point flow and its streamline
+- B. The narrowing
+-/
 
 @[expose] public section
 
-open Domains.Biology.Physiology.BernoulliNarrowing
+open EarthScience
 
-namespace DomainsTest.Biology.Physiology.BernoulliNarrowing
+namespace PhyslibExtTest.EarthScience.BernoulliNarrowing
+
+/-! ## A. The stagnation-point flow and its streamline -/
 
 local notation "e₀" => EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
 local notation "e₁" => EuclideanSpace.single (1 : Fin 3) (1 : ℝ)
@@ -67,6 +86,8 @@ private lemma euler (y : EuclideanSpace ℝ (Fin 3)) :
   rw [ContinuousLinearMap.fderiv, hfun, hp.fderiv, fderiv_fun_const]
   simp [ContinuousLinearMap.comp_apply, innerSL_apply_apply]
 
+/-! ## B. The narrowing -/
+
 /-- With `A₁ = ‖u (γ 1)‖ > A₂ = ‖u (γ 0)‖`, the second part of `pressure_sub_eq_of_streamline`
 applies to this flow and gives `p (γ 1) < p (γ 0)`. -/
 example : (fun z => 10 - ‖stagnation z‖ ^ 2 / 2) (curve 1) <
@@ -102,4 +123,4 @@ example : (fun z => 10 - ‖stagnation z‖ ^ 2 / 2) (curve 1) <
     (Set.mem_univ 1) rfl (abs_norm _).symm (abs_norm _).symm hpos
     (mul_comm _ _)).2 hlt hpos.ne').1
 
-end DomainsTest.Biology.Physiology.BernoulliNarrowing
+end PhyslibExtTest.EarthScience.BernoulliNarrowing

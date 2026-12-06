@@ -5,7 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
 public import PhyslibExt.EarthScience.BernoulliStreamline
@@ -13,22 +12,32 @@ public import PhyslibExt.EarthScience.BernoulliStreamline
 /-!
 # Pressure difference across a narrowing for an ideal fluid
 
-Blood or any other fluid flowing through a tube speeds up where the tube narrows, and its pressure
-drops there. For a steady flow of an inviscid fluid of constant density `ρ > 0`, take two points of
-one streamline at the same height, the first in a cross-section of area `A₁` and the second in a
-narrower one of area `A₂`, with uniform axial speeds `v₁` and `v₂`. Continuity of the volume flow,
-`A₁ v₁ = A₂ v₂`, and the constancy of the Bernoulli head along the streamline
-(`EarthScience.bernoulli_along_streamline`) give the pressure difference
-`p₁ - p₂ = (ρ v₁² / 2) (A₁² / A₂² - 1)`.
+Blood, like any incompressible fluid in steady flow, speeds up where its tube narrows, and its
+pressure drops there. Along a streamline of a steady inviscid flow of constant density `ρ > 0`,
+take two points of equal potential, in cross-sections of areas `A₁` and `A₂` with uniform axial
+speeds `v₁` and `v₂`. Continuity of the volume flow, `A₁ v₁ = A₂ v₂`, and the constancy of the
+Bernoulli head along the streamline give `p₁ - p₂ = (ρ v₁² / 2) (A₁² / A₂² - 1)`.
 
-## Main results
+## i. Overview
 
-* `pressure_sub_eq_of_streamline`: the pressure difference between the two sections, and, when the
-  tube narrows and the fluid moves, a lower pressure and a higher speed in the narrowing.
+`EarthScience.bernoulli_along_streamline` gives the equality of the Bernoulli head
+`p / ρ + ‖u‖² / 2 + Φ` at the two points. With equal potentials and `‖u‖ = |vᵢ|` there, it is
+`p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2`, and continuity turns `v₂` into `A₁ v₁ / A₂`. When the tube
+narrows, `A₂ < A₁`, and the fluid moves, the pressure is lower and the speed higher in the
+narrowing. No viscous losses, unsteadiness or wall compliance are modelled.
 
-## References
+## ii. Key results
 
-* W. Moebs, S. J. Ling, J. Sanny, *University Physics Volume 1*, OpenStax (2016),
+- `EarthScience.pressure_sub_eq_of_streamline`: the pressure difference between the two sections,
+  and the lower pressure and higher speed in a narrowing.
+
+## iii. Table of contents
+
+- A. Pressure difference across a narrowing
+
+## iv. References
+
+- W. Moebs, S. J. Ling, J. Sanny, *University Physics Volume 1*, OpenStax (2016),
   <https://openstax.org/books/university-physics-volume-1>: Section 14.5, "Fluid Dynamics",
   equation (14.14); Section 14.6, "Bernoulli's Equation", equation (14.16) and "Bernoulli's
   principle".
@@ -36,7 +45,9 @@ narrower one of area `A₂`, with uniform axial speeds `v₁` and `v₂`. Contin
 
 @[expose] public section
 
-namespace Domains.Biology.Physiology.BernoulliNarrowing
+namespace EarthScience
+
+/-! ## A. Pressure difference across a narrowing -/
 
 /-- **Pressure difference across a narrowing for an ideal fluid.** Let `u` be a steady velocity
 field, `p` a pressure and `Φ` a potential on three-dimensional Euclidean space, and `ρ > 0` a
@@ -50,11 +61,14 @@ Euler balance dotted with `u`, `⟪u, Du u⟫ + (1 / ρ) Dp u + DΦ u = 0`, hold
 2. if moreover `A₂ < A₁` and `v₁ ≠ 0`, then `p (γ b) < p (γ a)` and `|v₁| < |v₂|`.
 
 Source: W. Moebs, S. J. Ling, J. Sanny, *University Physics Volume 1*, OpenStax (2016) (the
-version read): Section 14.5, "Fluid Dynamics", equation (14.14), the equation of continuity
-`A₁ v₁ = A₂ v₂` for an incompressible fluid; Section 14.6, "Bernoulli's Equation", derived for an
-incompressible fluid with no viscous forces, equation (14.16) along a streamline, and "Bernoulli's
-principle", `p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2` at constant depth, with `p₂ < p₁` when `v₂ > v₁`.
-The formula in terms of `A₁ / A₂` is derived here from these two equations. -/
+version read): Section 14.5, "Fluid Dynamics", equation (14.14); Section 14.6, "Bernoulli's
+Equation", equation (14.16) and "Bernoulli's principle". The formula in terms of `A₁ / A₂` is
+derived here from these two equations.
+
+The source's version: equation (14.14) is the equation of continuity `A₁ v₁ = A₂ v₂` for an
+incompressible fluid; Bernoulli's equation is derived for an incompressible fluid with no viscous
+forces, and (14.16) holds along a streamline; at constant depth, Bernoulli's principle reads
+`p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2`, with `p₂ < p₁` when `v₂ > v₁`. -/
 theorem pressure_sub_eq_of_streamline
     (u : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (p Φ : EuclideanSpace ℝ (Fin 3) → ℝ) (ρ : ℝ) (hρ : 0 < ρ)
@@ -91,4 +105,4 @@ theorem pressure_sub_eq_of_streamline
     have : 0 < |v₁| := abs_pos.2 hv
     nlinarith
 
-end Domains.Biology.Physiology.BernoulliNarrowing
+end EarthScience
