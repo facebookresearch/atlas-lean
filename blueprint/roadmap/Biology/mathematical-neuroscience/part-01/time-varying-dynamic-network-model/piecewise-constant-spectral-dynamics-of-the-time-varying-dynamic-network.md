@@ -8,7 +8,7 @@ where $U$ is a fixed invertible (possibly complex) matrix and $\Lambda(t)$ is di
 
 $$\Lambda(t) = \Lambda_k \quad \text{for } \tau_{k-1} < t \le \tau_k, \qquad \Lambda_k \ne \Lambda_{k+1},$$
 
-and $\operatorname{rank} A(t) = \operatorname{rank} \Lambda(t) \le r \ll d$ for all $t$, with the diagonal ordered so that $\lambda_{r+1}(t) = \dots = \lambda_d(t) = 0$ for all $t$ (the active modes are the same $r$ columns of $U$ in every segment). Columns of $U$ are stationary spatial modes; the switching times are brain-state switches.
+and $\operatorname{rank} A(t) = \operatorname{rank} \Lambda(t) \le r \le d$ for all $t$, with the diagonal ordered so that $\lambda_{r+1}(t) = \dots = \lambda_d(t) = 0$ for all $t$ (the active modes are the same $r$ columns of $U$ in every segment). Columns of $U$ are stationary spatial modes; the switching times are brain-state switches.
 
 **Solution within a segment.** On segment $k$ with initial value $X_{0k} = X(\tau_{k-1})$, writing the $j$-th eigenvalue as $\lambda_j = \gamma_j + i\, 2\pi f_j$,
 
