@@ -7,6 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1098.lean` (Formal Conjectures):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+Adapted portions: `adjCharacterisation`, `centreFiniteIndexIff` and `cliqueFreeIndexBound`, from
+`nonCommutingGraph_adj`, `erdos_1098.variants.center_finiteIndex` and
+`erdos_1098.variants.upper_bound`.
+-/
+
+/-
 # Erdős Problem 1098
 -/
 module
@@ -31,7 +43,10 @@ and checked against erdosproblems.com/1098. The historical question is
 preserved as `uniformCliqueBound` (established); the adjacency
 characterisation, the centre-index characterisation, and the index
 clique-free bound are unregistered companions. Status: resolved true
-(Neumann [Ne76]; formalized in Lean). -/
+(Neumann [Ne76]; formalized in Lean).
+
+[Ne76] B. H. Neumann, *A problem of Paul Erdös on groups*, J. Austral. Math. Soc. Ser. A 21
+(1976), no. 4, 467–472, https://doi.org/10.1017/S1446788700019303 -/
 
 /-- The adjacency unfolding (companion). -/
 def adjCharacterisation : Prop :=
