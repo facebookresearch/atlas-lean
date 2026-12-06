@@ -20,13 +20,21 @@ $$
 \log Z_\Lambda = \sum_{k \ge 1} \frac{1}{k!} \sum_{\gamma_1, \dots, \gamma_k \in \Lambda} \phi^T(\gamma_1, \dots, \gamma_k) \prod_{i=1}^k z(\gamma_i),
 $$
 
-where $\phi^T$ is the Ursell function (vanishing unless the incompatibility graph on $\{\gamma_1, \dots, \gamma_k\}$ is connected), and the pinned sum obeys the uniform exponential bound
+where $\phi^T$ is the Ursell function (vanishing unless the incompatibility graph on $\{\gamma_1, \dots, \gamma_k\}$ is connected), and, for every $\gamma_0 \in \mathcal{P}$, the clusters pinned at $\gamma_0$ obey Ueltschi's bound
 
 $$
-\sum_{k \ge 1} \frac{1}{(k-1)!} \sum_{\gamma_2, \dots, \gamma_k \in \Lambda} |\phi^T(\gamma_0, \gamma_2, \dots, \gamma_k)| \left|\prod_{i=1}^k z(\gamma_i)\right| e^{\sum_{i=1}^k d(\gamma_i)} \le |z(\gamma_0)| e^{a(\gamma_0) + d(\gamma_0)}.
+1 + \sum_{k \ge 2} \frac{1}{(k-1)!} \sum_{\gamma_2, \dots, \gamma_k \in \Lambda} |\phi^T(\gamma_0, \gamma_2, \dots, \gamma_k)| \prod_{i=2}^k |z(\gamma_i)| \le e^{a(\gamma_0)}.
 $$
 
 In weak-coupling constructive QFT ($\lambda / m^2 \ll 1$), applying the Glimm–Jaffe–Spencer decoupling expansion to the finite-volume Euclidean measure reduces correlation functions to a polymer gas satisfying this bound, proving existence of the infinite-volume limit, exponential clustering, and a positive mass gap.
+
+## Expansion
+
+Derived here, not stated by the cited sources: applying Ueltschi's theorem to the activities $z e^{d}$ and multiplying by $|z(\gamma_0)| e^{d(\gamma_0)}$ gives
+
+$$
+\sum_{k \ge 1} \frac{1}{(k-1)!} \sum_{\gamma_2, \dots, \gamma_k \in \Lambda} |\phi^T(\gamma_0, \gamma_2, \dots, \gamma_k)|\, |z(\gamma_0)| \prod_{i=2}^k |z(\gamma_i)|\, e^{d(\gamma_0) + \sum_{i=2}^k d(\gamma_i)} \le |z(\gamma_0)| e^{a(\gamma_0) + d(\gamma_0)}.
+$$
 
 ## Depends on
 
@@ -39,6 +47,6 @@ In weak-coupling constructive QFT ($\lambda / m^2 \ll 1$), applying the Glimm–
 ## Sources
 
 - R. Kotecký and D. Preiss, "Cluster expansion for abstract polymer models", *Communications in Mathematical Physics* 103 (1986), 491–498. https://doi.org/10.1007/BF01211762, Theorem 1 (abstract polymer cluster expansion criterion bounding incompatible cluster sums by $a(\gamma_0)$).
-- D. Ueltschi, "Cluster expansions and correlation functions", *Moscow Mathematical Journal* 4 (2004), 511–522. https://doi.org/10.17323/1609-4514-2004-4-2-511-522, Theorem 1 (pinned exponential cluster bound in the form displayed above).
+- D. Ueltschi, "Cluster expansions and correlation functions", *Moscow Mathematical Journal* 4 (2004), 511–522. https://doi.org/10.17323/1609-4514-2004-4-2-511-522, Theorem 1 (the pinned cluster bound, his bound (4), stated above in this page's notation).
 - J. Glimm, A. Jaffe and T. Spencer, "The Wightman axioms and particle structure in the $P(\phi)_2$ quantum field model", *Annals of Mathematics* 100 (1974), 585–632. https://doi.org/10.2307/1970959, §2 (Glimm–Jaffe–Spencer decoupling cluster expansion for weakly coupled $P(\phi)_2$).
 - J. Glimm and A. Jaffe, *Quantum Physics: A Functional Integral Point of View*, 2nd ed., Springer, 1987. https://doi.org/10.1007/978-1-4612-4728-9, Chapter 18, §§18.1–18.5 (cluster expansion, infinite-volume limit, and exponential decay of correlations).
