@@ -22681,6 +22681,7 @@
   "WantedExt/Analysis/PolyaSchoenbergConvolutionAMR22Problem6009Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
   "WantedExt/Analysis/ProductQuasiconformalMapsWanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Product structure of quasiconformal maps"},
   "WantedExt/Analysis/PseudoconvexDomainHomotopySphereAMR119Problem0036Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Pseudoconvex domains"},
+  "WantedExt/Analysis/QuadratureRuleWanted": {"to": "Analysis/numerical-analysis", "title": "Numerical quadrature"},
   "WantedExt/Analysis/QuasiconformalUnrectifiableLinesAIMAnalysisProblem124Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Product structure of quasiconformal maps"},
   "WantedExt/Analysis/RademacherEnfloTypeWanted": {"to": "Analysis/banach-spaces/geometry-of-banach-spaces", "title": "Rademacher type and cotype"},
   "WantedExt/Analysis/RandomReshufflingWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Random reshuffling"},
