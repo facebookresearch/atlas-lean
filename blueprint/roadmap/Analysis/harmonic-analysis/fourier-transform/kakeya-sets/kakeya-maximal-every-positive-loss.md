@@ -1,30 +1,16 @@
 # Kakeya maximal estimate with every positive power loss
 
-For a unit vector $\omega\in\mathbb R^n$, center $x$, and $0<\delta\leq1$, let $T_\delta(\omega,x)$ be the union of open Euclidean radius-$\delta$ balls centered at $x+t\omega$ for $-1/2\leq t\leq1/2$, and let $K_\delta f(\omega)=\sup_x |T_\delta(\omega,x)|^{-1}\int_{T_\delta(\omega,x)} |f|$. The *Kakeya maximal conjecture* asserts that for every integer $n\geq2$ and $\varepsilon>0$ there is $C>0$ such that for every $0<\delta\leq1$ and $f\in L^n(\mathbb R^n)$, $\|K_\delta f\|_{L^n(\sigma)}\leq C\delta^{-\varepsilon}\|f\|_n$, where $\sigma$ is surface measure on the Euclidean unit sphere.
-
-## Remarks
-
-Wang and Zahl record the case $n=2$: "The Kakeya set conjecture and Kakeya maximal conjecture were proved for $n=2$ by Davies [10] and Cordoba [9], respectively." (*J. Amer. Math. Soc.* 39 (2026), Section 1). Their 2025 preprint, which proves the three-dimensional Kakeya set conjecture, says of this one: "While we do not resolve the Kakeya maximal function conjecture in $\mathbb{R}^3$, the weaker statement given in Theorem 1.2 is nonetheless sufficient to obtain Theorem 1.1." (Section 1). See also [the Kakeya conjecture on the Hausdorff dimension of Kakeya sets](full-hausdorff-dimension-every-euclidean-kakeya-set.md).
-
-Wang and Zahl's formulation (*J. Amer. Math. Soc.* 39 (2026), Section 1): "the Kakeya maximal function conjecture: let $\delta>0$ and let $\mathbb{T}$ be a set of $1\times\delta$ tubes in $\mathbb{R}^{n}$ whose coaxial lines point in $\delta$-separated directions. Then the tubes must be almost disjoint, in the sense that for every $1\leq d\leq n$ and every $\varepsilon>0$, there exists $C=C(n,d,\varepsilon)$ (independent of $\delta$) so that"
+Wang and Zahl state the *Kakeya maximal function conjecture* (*J. Amer. Math. Soc.* 39 (2026), Section 1): "let $\delta>0$ and let $\mathbb{T}$ be a set of $1\times\delta$ tubes in $\mathbb{R}^{n}$ whose coaxial lines point in $\delta$-separated directions. Then the tubes must be almost disjoint, in the sense that for every $1\leq d\leq n$ and every $\varepsilon>0$, there exists $C=C(n,d,\varepsilon)$ (independent of $\delta$) so that"
 
 $$
 \Big\|\sum_{T\in\mathbb{T}}\chi_{T}\Big\|_{\frac{d}{d-1}}\leq C\Big(\frac{1}{\delta}\Big)^{\frac{n}{d}-1+\varepsilon}\Big(\sum_{T\in\mathbb{T}}|T|\Big)^{\frac{d-1}{d}}.\qquad(1.1)
 $$
 
-An OpenAI manuscript claims a proof in every dimension, through bounds for overlapping tubes: "Random signs on disjoint frequency caps turn the square of the extension into a bound for overlaps of tubes. This proves the Kakeya maximal conjecture: the operator that takes f to the largest average of $|f|$ on a unit $\delta$-tube in each direction has norm $O_\varepsilon(\delta^{-\varepsilon})$ from $L^n(\mathbb R^n)$ to $L^n(S^{n-1})$ for every $\varepsilon>0$" (Section 1.1).
+## Remarks
 
-## Depends on
+Wang and Zahl record the case $n=2$: "The Kakeya set conjecture and Kakeya maximal conjecture were proved for $n=2$ by Davies [10] and Cordoba [9], respectively." (*J. Amer. Math. Soc.* 39 (2026), Section 1). Their 2025 preprint says: "While we do not resolve the Kakeya maximal function conjecture in $\mathbb{R}^3$, the weaker statement given in Theorem 1.2 is nonetheless sufficient to obtain Theorem 1.1." (Section 1). See also [the Kakeya conjecture on the Hausdorff dimension of Kakeya sets](full-hausdorff-dimension-every-euclidean-kakeya-set.md).
 
-A tube is a neighborhood of the whole segment, including both ends; use the volume of that actual open tube in its average.
-
-## Proof depends on
-
-Uniform directional packing estimates for arbitrarily small tubes and recovery of the estimate for a supremum over centers.
-
-## Expansion
-
-Separate finite-direction tube bounds, passage to the directional surface integral, and measurability of the center supremum by continuity or a justified dense subfamily. Verify the scale power applies over the whole interval $(0,1]$.
+An OpenAI manuscript claims a proof in every dimension, in the form of an operator bound: "Random signs on disjoint frequency caps turn the square of the extension into a bound for overlaps of tubes. This proves the Kakeya maximal conjecture: the operator that takes f to the largest average of $|f|$ on a unit $\delta$-tube in each direction has norm $O_\varepsilon(\delta^{-\varepsilon})$ from $L^n(\mathbb R^n)$ to $L^n(S^{n-1})$ for every $\varepsilon>0$" (Section 1.1). The source is an unrefereed preprint.
 
 ## Sources
 
