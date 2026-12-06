@@ -15,19 +15,15 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
+public import MathlibExt.Combinatorics.Additive.SumFreeFinset
 
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.GreenProblem1LargeSumFreeWanted
 
+open MetaMathlibExt (IsSumFree)
+
 /-! Source record `GREEN-001__92`. -/
-
-/-- **Sum-free sets of natural numbers.** A finite set $S$ of natural numbers is sum-free if
-$x + y \notin S$ for all $x, y \in S$, where $x = y$ is allowed.
-
-Source: [GREEN-001]. -/
-def IsSumFree (s : Finset ℕ) : Prop :=
-  ∀ x ∈ s, ∀ y ∈ s, x + y ∉ s
 
 /-- **Green's Problem 1 on large sum-free subsets.** The statement that there is a function
 $\omega$ from the natural numbers to the real numbers with $\omega(n) \to \infty$ as
@@ -55,5 +51,12 @@ trigonometric series, arXiv:2502.08624v1, https://arxiv.org/abs/2502.08624v1. Mo
 `OpenConjectures/Combinatorics/GreenProblem1LargeSumFree`.
 -/
 public theorem_wanted conjecture_holds : conjecture
+
+-- Keep this alias after the statements: inside this namespace it would take precedence over the
+-- `open` above.
+/-- Deprecated alias of `MetaMathlibExt.IsSumFree`, where the definition moved: the same predicate
+by definition. -/
+@[deprecated MetaMathlibExt.IsSumFree (since := "2026-12-01")]
+alias IsSumFree := MetaMathlibExt.IsSumFree
 
 end MathlibExt.Combinatorics.GreenProblem1LargeSumFreeWanted

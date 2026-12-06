@@ -73,19 +73,8 @@ private theorem isIntegral_subring_iff (T : Subring K) (y : K) :
 omit [Algebra ℂ K] in
 private theorem isIntegral_subalgebra_iff {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
     (T : Subalgebra R₀ K) (y : K) :
-    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 := by
-  constructor
-  · rintro ⟨p, hm, hp⟩
-    refine ⟨p.map (algebraMap ↥T K), hm.map _, fun n ↦ ?_, ?_⟩
-    · rw [Polynomial.coeff_map]; exact (p.coeff n).2
-    · rwa [Polynomial.eval_map]
-  · rintro ⟨p, hm, hc, hp⟩
-    have hl : p ∈ Polynomial.lifts (algebraMap ↥T K) := by
-      rw [Polynomial.lifts_iff_coeff_lifts]
-      intro n; exact ⟨⟨p.coeff n, hc n⟩, rfl⟩
-    obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hl hm
-    refine ⟨q, hqm, ?_⟩
-    rw [← Polynomial.eval_map, hq, hp]
+    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 :=
+  isIntegral_subring_iff T.toSubring y
 
 omit [Algebra ℂ K] in
 private theorem isIntegral_adjoin_iff_closure {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
@@ -108,22 +97,16 @@ private theorem algebraMap_subfield_apply (F : IntermediateField ℚ ℂ) (c : �
     algebraMap ↥F K c = algebraMap ℂ K (c : ℂ) := rfl
 
 private theorem range_algebraMap_subfield (F : IntermediateField ℚ ℂ) :
-    Set.range (algebraMap ↥F K) = ⇑(algebraMap ℂ K) '' (F : Set ℂ) := by
-  ext x
-  constructor
-  · rintro ⟨c, rfl⟩; exact ⟨c, c.2, rfl⟩
-  · rintro ⟨c, hc, rfl⟩; exact ⟨⟨c, hc⟩, rfl⟩
+    Set.range (algebraMap ↥F K) = ⇑(algebraMap ℂ K) '' (F : Set ℂ) :=
+  (Set.image_eq_range (algebraMap ℂ K) (F : Set ℂ)).symm
 
 private theorem algebraMap_subfield_apply' (F : IntermediateField ℚ ℂ) (E₀ : IntermediateField ↥F ℂ)
     (c : ↥E₀) : algebraMap ↥E₀ K c = algebraMap ℂ K (c : ℂ) := rfl
 
 private theorem range_algebraMap_subfield' (F : IntermediateField ℚ ℂ)
     (E₀ : IntermediateField ↥F ℂ) :
-    Set.range (algebraMap ↥E₀ K) = ⇑(algebraMap ℂ K) '' (E₀ : Set ℂ) := by
-  ext x
-  constructor
-  · rintro ⟨c, rfl⟩; exact ⟨c, c.2, rfl⟩
-  · rintro ⟨c, hc, rfl⟩; exact ⟨⟨c, hc⟩, rfl⟩
+    Set.range (algebraMap ↥E₀ K) = ⇑(algebraMap ℂ K) '' (E₀ : Set ℂ) :=
+  (Set.image_eq_range (algebraMap ℂ K) (E₀ : Set ℂ)).symm
 
 private theorem charZero_K : CharZero K :=
   charZero_of_injective_algebraMap (algebraMap ℂ K).injective
