@@ -29,14 +29,18 @@ At the start symbol an atom of valence zero is still emitted, as $\mathbf{S} \to
 
 The index $i$ of $\mathbf{X}_i$ is the bond budget of the *active attachment site*, which is the last emitted atom only while no branch is open. The branch and ring symbols of this chapter are not productions of this grammar: they consume arguments, recurse, and restore the parent state, and a queued ring closure can later consume budget at an atom already derived. The later library grammar stated here and the supplementary grammar of the 2020 paper are different production systems for the same idea.
 
-## Expansion
-
-A formal development gives the symbol alphabet, the map from a symbol and a nonterminal to a production, and the queue-driven step relation over the ordinary context-free derivation relation. The single-nonterminal invariant is an induction on steps, and termination holds because each step pops one symbol of a finite queue. Extending the relation to branch and ring symbols needs the branch transition (reserve $d_0 = \min(i-1, d(\beta))$, consume at most $N$ symbols, resume the parent in $\mathbf{X}_{i - d_0}$) and the deferred ring queue, both given on their own pages.
-
-Statement prerequisites:
+## Depends on
 
 - [Molecular graphs under valence constraints](molecular-graphs-under-valence-constraints.md)
 - [Context-free languages](../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+A formal development gives the symbol alphabet, the map from a symbol and a nonterminal to a production, and the queue-driven step relation over the ordinary context-free derivation relation. The single-nonterminal invariant is an induction on steps, and termination holds because each step pops one symbol of a finite queue. Extending the relation to branch and ring symbols needs the branch transition (reserve $d_0 = \min(i-1, d(\beta))$, consume at most $N$ symbols, resume the parent in $\mathbf{X}_{i - d_0}$) and the deferred ring queue, both given on their own pages.
 
 ## Context
 
