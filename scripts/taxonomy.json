@@ -2347,6 +2347,7 @@
   "WantedExt/Physics/HoneycombTightBindingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/MacroscopicDeviationTimeAverageWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Foundations of statistical mechanics"},
   "WantedExt/Physics/PlanarAndersonOperatorWanted": {"to": "Physics/quantum-mechanics", "title": "Planar Anderson operator"},
+  "WantedExt/Physics/ReferencedConductorSystemWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/ReynoldsLubricationWanted": {"to": "Physics/fluid-mechanics", "title": "Thin-film lubrication"},
   "WantedExt/Physics/SpinExchangeIdentityWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Uncertainty and exchange"},
   "WantedExt/Physics/SymmetricTwoStateDecayWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
