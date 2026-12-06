@@ -5,4 +5,5 @@
 - [Is Barotropic Pressure](is-barotropic-pressure.md)
 - [Pressure Flux](pressure-flux.md)
 - [Is Travelling Wave](is-travelling-wave.md)
+- [Existence of a monotone travelling front for pressure-limited growth](exists-travelling-wave.md)
 - [Travelling waves of pressure-limited cell population growth](travelling-waves-of-pressure-limited-cell-population-growth.md)

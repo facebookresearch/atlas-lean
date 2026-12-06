@@ -72,18 +72,19 @@ def IsTravellingWave (G press : ℝ → ℝ) (μ c ρM : ℝ) (ρ : ℝ → ℝ)
     ∀ z, -c * deriv ρ z - μ * deriv (pressureFlux press ρ) z
       = G (press (ρ z)) * ρ z
 
-/-- **Travelling waves of pressure-limited cell population growth** (Chaplain, Lorenzi and
-Macfarlane 2018, Section 4.1, Theorem 1). Let `G` be smooth with `G' < 0` and `G P = 0` for the
-homeostatic pressure `P > 0`, let `press` be smooth with `press 0 = 0` and `press' > 0` on
-positive densities, let the mobility `μ > 0`, and let `ρM > 0` satisfy `press ρM = P`. Then
-there are a wave speed `c > 0` and a `C²` profile `ρ` that is nonnegative and nonincreasing,
-tends to `ρM` as `z → -∞` and to `0` as `z → +∞`, and solves
-`-c * ρ' - μ * (ρ * p')' = G(p) * ρ` with `p = press ∘ ρ`: the invading population is a front
-connecting the homeostatic density behind it to empty space ahead of it.
+/-- **Existence of a monotone travelling front for pressure-limited growth** (Chaplain, Lorenzi
+and Macfarlane 2018, Section 4.1, Theorem 1). Let the net growth rate `G` be smooth with
+`G'(p) < 0` for every `p` and `G(P) = 0` for the homeostatic pressure `P > 0`, let the pressure
+law `Π` be smooth with `Π(0) = 0` and `Π'(ρ) > 0` for every `ρ > 0`, let the mobility be
+`μ > 0`, and let `ρ_M > 0` satisfy `Π(ρ_M) = P`. Then there are a wave speed `c > 0` and a twice
+continuously differentiable profile `ρ` that is nonnegative and nonincreasing, tends to `ρ_M` as
+`z → -∞` and to `0` as `z → +∞`, and solves `-c ρ' - μ (ρ p')' = G(p) ρ` with `p(z) = Π(ρ(z))`:
+the invading population is a front connecting the homeostatic density behind it to empty space
+ahead of it.
 
-The `C²` regularity of `ρ` is the classical-solution reading of "solution of (24)"; the source
-takes `G` and `press` smooth together with (2) and (3), and writes the left limit as
-`Π⁻¹(P)`, rendered here as the hypotheses `0 < ρM` and `press ρM = P`, which make `Π⁻¹(P)`
+The twice continuous differentiability of `ρ` is the classical-solution reading of "solution of
+(24)"; the source takes `G` and `Π` smooth together with (2) and (3), and writes the left limit
+as `Π⁻¹(P)`, rendered here as the hypotheses `ρ_M > 0` and `Π(ρ_M) = P`, which make `Π⁻¹(P)`
 well defined.
 
 Source: M. A. J. Chaplain, T. Lorenzi and F. R. Macfarlane, "Bridging the gap between
