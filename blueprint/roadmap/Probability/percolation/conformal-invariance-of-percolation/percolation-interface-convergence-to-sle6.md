@@ -6,7 +6,7 @@ Let $(D; a, b)$ be a bounded Jordan domain with two distinct boundary points $a,
 
 ## Depends on
 
-- [Locality of $\mathrm{SLE}_6$](../schramm-loewner-evolution/sle-locality-and-restriction-properties.md)
+- [Locality of $\mathrm{SLE}_6$](../schramm-loewner-evolution/sle6-locality.md)
 - [Smirnov's theorem: conformal invariance of critical planar percolation](smirnov-cardy-formula-conformal-invariance.md)
 
 ## Proof depends on
@@ -14,7 +14,7 @@ Let $(D; a, b)$ be a bounded Jordan domain with two distinct boundary points $a,
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 - [Bxp triangular of square](../crossings/box-crossing-property-for-positively-associated/transferring-the-box-crossing-property-by-domina/bxp-triangular-of-square.md)
 - [Schramm's characterization of chordal $\mathrm{SLE}_\kappa$](../schramm-loewner-evolution/schramm-conformal-invariance-domain-markov-characterization.md)
-- [Locality of $\mathrm{SLE}_6$](../schramm-loewner-evolution/sle-locality-and-restriction-properties.md)
+- [Locality of $\mathrm{SLE}_6$](../schramm-loewner-evolution/sle6-locality.md)
 - [Smirnov's theorem: conformal invariance of critical planar percolation](smirnov-cardy-formula-conformal-invariance.md)
 
 ## Expansion

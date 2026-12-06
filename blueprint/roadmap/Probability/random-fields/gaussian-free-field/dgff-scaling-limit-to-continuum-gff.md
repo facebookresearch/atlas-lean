@@ -12,12 +12,12 @@ where $h$ is the continuum zero-boundary GFF on $D$ normalized by $(f, g)_\nabla
 
 ## Depends on
 
-- [Green-function covariance of the discrete GFF](dgff-domain-markov-and-green-covariance.md)
+- [Green-function covariance of the discrete GFF](dgff-green-function-covariance.md)
 - [Continuum zero-boundary Gaussian free field](continuum-gaussian-free-field.md)
 
 ## Proof depends on
 
-- [Green-function covariance of the discrete GFF](dgff-domain-markov-and-green-covariance.md)
+- [Green-function covariance of the discrete GFF](dgff-green-function-covariance.md)
 - [Continuum zero-boundary Gaussian free field](continuum-gaussian-free-field.md)
 
 ## Expansion
@@ -29,4 +29,4 @@ Break the scaling limit into three self-contained lemmas:
 
 ## Sources
 
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 1, Section 1.14, Theorem 1.64.
+- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492); numbering as in arXiv:2404.16642v2, Chapter 1, Section 1.14, Theorem 1.64.
