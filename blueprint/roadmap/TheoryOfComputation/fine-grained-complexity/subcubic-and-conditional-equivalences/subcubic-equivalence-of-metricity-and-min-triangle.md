@@ -6,10 +6,6 @@ Checking whether an $n \times n$ symmetric nonnegative matrix satisfies the tria
 
 For $n \times n$ matrices with integer entries bounded by $M = \mathrm{poly}(n)$ in the word-RAM model, *Metricity* (given a symmetric $n \times n$ matrix $D$ with $D_{i, i} = 0$ and $D_{i, j} \ge 0$, decide whether $D_{i, j} \le D_{i, k} + D_{k, j}$ for all $i, j, k \in [n]$) is subcubically equivalent to APSP (Vassilevska Williams–Williams, Theorem 1.1, item 7, and Theorem 5.2).
 
-## Expansion
-
-*Minimum-Weight Triangle*, computing $\min (W_{i, j} + W_{j, k} + W_{k, i})$ over distinct $i, j, k$, is also subcubically equivalent to APSP. The source does not state this equivalence; it follows by chaining its reductions from Minimum-Weight Triangle (Theorem 5.3, to minimum cycle; Theorem 5.5, Minimum Triangle ≡ Second Shortest Simple Path) with Theorem 1.1 and transitivity of subcubic reductions.
-
 ## Proof
 
 Metricity reduces directly to Min-Plus Product by verifying whether $(D \star D)_{i, j} = D_{i, j}$ for all $i, j$. Conversely, given a tripartite Negative-Weight Triangle instance on vertex parts $A, B, C$ (each of size $k$) with edge weights $w(u, v) \in [-M, M]$, set $L = 4 M$ and define the $3k \times 3k$ symmetric nonnegative matrix $D$ with $D(u, u) = 0$ by:

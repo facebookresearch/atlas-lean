@@ -4,7 +4,7 @@ Computing the Dynamic Time Warping (DTW) distance between two one-dimensional cu
 
 ## Statement
 
-Assume the Orthogonal Vectors Hypothesis (hence under SETH). Then for every constant $\varepsilon > 0$, there is no algorithm computing, in time $O(n^{2 - \varepsilon})$, the Dynamic Time Warping (DTW) distance between two one-dimensional curves of length $n$ taking values in $\{0, 1, 2, 4, 8\}$, with distance $|a - b|$ between values; the DTW distance is the minimum, over monotone traversals $(a_1, b_1), \dots, (a_m, b_m)$ of the two index sequences, of $\sum_i |x[a_i] - y[b_i]|$.
+Assume the Orthogonal Vectors Hypothesis (hence under SETH). Then for every constant $\varepsilon > 0$, there is no algorithm computing, in time $O(n^{2 - \varepsilon})$, the Dynamic Time Warping (DTW) distance between two one-dimensional curves of length $n$ taking values in $\{0, 1, 2, 4, 8\}$, with distance $|a - b|$ between values; the DTW distance is the minimum, over monotone traversals $(a_1, b_1), \dots, (a_m, b_m)$ of the two index sequences, which start at the first pair of indices, end at the last pair and advance one or both indices at each step, of $\sum_i |x[a_i] - y[b_i]|$.
 
 ## Proof
 
