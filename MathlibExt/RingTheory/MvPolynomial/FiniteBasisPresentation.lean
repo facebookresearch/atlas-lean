@@ -215,6 +215,17 @@ theorem algebraPresentationEquiv_symm_apply (a : A) :
   rw [← aeval_linearCombination, b.aeval_gen]
   rfl
 
+/-- On an algebra presented by a finite basis, the homomorphism associated to a solution
+is the linear extension of the solution's values on the basis. -/
+@[simp] theorem algHomEquivOfQuotient_symm_apply {B : Type*} [CommRing B] [Algebra k B]
+    (x : {x : ι → B // IsSolution b.algebraPresentationRelations x}) (a : A) :
+    (algHomEquivOfQuotient b.algebraPresentationEquiv B).symm x a = b.constr k x.1 a := by
+  have h := algHomEquivOfQuotient_symm_apply_mk b.algebraPresentationEquiv x
+    (∑ j, C (b.repr a j) * X j)
+  rw [← b.algebraPresentationEquiv_symm_apply a, AlgEquiv.apply_symm_apply,
+    b.aeval_linearCombination] at h
+  exact h
+
 /-- If the vector of a finite basis at `i₀` is `1` and the augmentation kills the other
 basis vectors, the augmentation of the class of `p` is `aeval (Pi.single i₀ 1) p`, its
 value at the tuple that is `1` at `i₀` and `0` elsewhere. -/

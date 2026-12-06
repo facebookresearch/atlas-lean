@@ -76,7 +76,7 @@ example :
 
 private abbrev productBasis := Pi.basisFun ℤ (Fin 2)
 
-/-- The unit of `ℤ × ℤ` uses both coordinate vectors, not just the first one. -/
+/-- The unit of `Fin 2 → ℤ` uses both coordinate vectors, not just the first one. -/
 example : productBasis.algebraPresentationRelations (.inl ()) = 1 - (X 0 + X 1) := by
   simp [Module.Basis.algebraPresentationRelations, Pi.basisFun_repr, Fin.sum_univ_two]
 
@@ -189,5 +189,18 @@ example : (algHomEquivOfQuotient dualEquiv (DualNumber k₂)).symm
     0 := by
   rw [Equiv.symm_apply_apply]
   simp [TrivSqZeroExt.fstHom_apply]
+
+/-- For the product-coordinate presentation, `simp` computes the inverse classifier at an
+arbitrary element by linear extension. -/
+example (x : {x : Fin 2 → ℤ // IsSolution productBasis.algebraPresentationRelations x})
+    (a : Fin 2 → ℤ) : productClassify.symm x a = productBasis.constr ℤ x.1 a := by
+  simp
+
+/-- On a basis vector, the inverse classifier for the dual-number presentation gives the
+corresponding coordinate of the solution. -/
+example (x : {x : Fin 1 ⊕ Fin 1 → k₂ // IsSolution dualBasis.algebraPresentationRelations x})
+    (i : Fin 1 ⊕ Fin 1) :
+    (algHomEquivOfQuotient dualEquiv k₂).symm x (dualBasis i) = x.1 i := by
+  simp
 
 end FiniteBasisPresentationTest
