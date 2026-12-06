@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/LinearAlgebra/Sequential/TriangularCokernel.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "380fb31cebe66986443421244c44b002b7dc0267cd8eb2487d03824288af841a",
+      "rationale": "New general inverse-tower, derived-limit or coefficient API retained from the frozen source leaf. Backport to Formal-Math is pending. This reception makes no synced-upstream, upstream-commit or Native acceptance claim."
+    }
+  ]
+}

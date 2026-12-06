@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialRoos.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "ac4c861fe5fee93745ab9edc4ce5afc78dc5761bda4a090ece88620f9de43326",
+      "rationale": "New general inverse-tower, derived-limit or coefficient API retained from the frozen source leaf. Backport to Formal-Math is pending. This reception makes no synced-upstream, upstream-commit or Native acceptance claim."
+    }
+  ]
+}

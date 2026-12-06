@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialLimit.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a556ddb4b8984be2446e7ff4570054536b16503488519365ab9d00162dd01c70",
+      "rationale": "New general inverse-tower, derived-limit or coefficient API retained from the frozen source leaf. Backport to Formal-Math is pending. This reception makes no synced-upstream, upstream-commit or Native acceptance claim."
+    }
+  ]
+}

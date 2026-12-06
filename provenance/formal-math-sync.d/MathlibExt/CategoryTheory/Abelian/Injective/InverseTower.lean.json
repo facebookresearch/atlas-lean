@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Injective/InverseTower.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "711d06f019c0848b694e3cb2ba4f764fc95640608c01dc01d17da3d10239c69f",
+      "rationale": "New general inverse-tower, derived-limit or coefficient API retained from the frozen source leaf. Backport to Formal-Math is pending. This reception makes no synced-upstream, upstream-commit or Native acceptance claim."
+    }
+  ]
+}
