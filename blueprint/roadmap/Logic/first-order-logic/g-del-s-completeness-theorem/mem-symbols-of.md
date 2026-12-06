@@ -7,4 +7,4 @@ of $F$.
 
 ## Sources
 
-- D. van Dalen, *Logic and Structure*, 5th ed., Springer 2013, §3.1.
+- [`Cslib.Logic.FOL.mem_symbolsOf`](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/CompletenessUncountable.lean#L249-L252), the exact formal statement and proof.
