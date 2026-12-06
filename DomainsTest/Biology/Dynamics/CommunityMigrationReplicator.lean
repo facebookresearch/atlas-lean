@@ -92,9 +92,9 @@ theorem balanced_isSolution :
 
 -- Every hypothesis of the theorem holds together, with densities `1/2`: clause 3 applies.
 example : Tendsto (fun t => fun i => ∑ h, balanced t i h) atTop (𝓝 hawkDoveESS) :=
-  (isLocallySuperior_stable W2_isIrreducible W2_diag W2_symm hawkDove_isLocallySuperior
-    (fun _ _ _ => 1)).2.2 (fun i => by fin_cases i <;> norm_num [hawkDoveESS]) (1 / 2)
-    (by norm_num) balanced balanced_isSolution
+  (isLocallySuperior_stable W2_isIrreducible W2_diag W2_symm hawkDove_isLocallySuperior).2.2
+    (fun i => by fin_cases i <;> norm_num [hawkDoveESS]) (1 / 2) (by norm_num) (fun _ _ _ => 1)
+    balanced balanced_isSolution
     (fun t _ h => by fin_cases h <;> norm_num [balanced, hawkDoveESS, Fin.sum_univ_two])
     (fun i => by fin_cases i <;> norm_num [balanced, hawkDoveESS, Fin.sum_univ_two])
 

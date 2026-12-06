@@ -102,8 +102,8 @@ example : ¬ IsSupportIrreducible oneWay.transpose := by
   change oneWay 0 1 = 0
   rfl
 
--- The positive matrix `!![1, 2; 3, 4]` is irreducible in Mathlib's sense, so it is
--- support-irreducible, and the cut through `{0}` has a nonzero entry in row `1`, column `0`.
+-- The positive matrix `!![1, 2; 3, 4]` is irreducible in Mathlib's sense (every entry is a path
+-- of length one), so it is support-irreducible.
 example : IsSupportIrreducible (!![1, 2; 3, 4] : Matrix (Fin 2) (Fin 2) ℝ) := by
   refine Matrix.IsIrreducible.isSupportIrreducible ⟨fun i j => by
     fin_cases i <;> fin_cases j <;> norm_num, fun i j => ?_⟩
