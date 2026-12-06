@@ -22,6 +22,13 @@ open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 -- `ρ` is the least upper bound over actual independent regular laws.
 example : IsLUB normalizedExAnteRevenues alaeiRho := isLUB_normalizedExAnteRevenue
 
+-- The lower witness supplies ρ − ε ≤ e; the other inequality comes from the separate
+-- upper-bound part of the least upper bound, not from an assertion of finite attainment.
+example {ε : ℝ} (hε : 0 < ε) :
+    ∃ e ∈ normalizedExAnteRevenues, alaeiRho - ε ≤ e ∧ e ≤ alaeiRho := by
+  obtain ⟨e, he, hlo⟩ := exists_laws_ge hε
+  exact ⟨e, he, hlo, isLUB_normalizedExAnteRevenue.1 he⟩
+
 -- Actual laws beat `2.38`: some normalized family of triangular laws has ex ante revenue above
 -- `2.38`, so no constant `≤ 2.38` bounds `EAR / AP` over regular laws.
 example : ∃ e ∈ normalizedExAnteRevenues, (238 : ℝ) / 100 < e := by
