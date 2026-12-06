@@ -100799,6 +100799,7 @@
 "MathlibExt.Logic.FormalInconsistency.positiveLanguage": "d198aac907dde844",
 "MathlibExt.Logic.FormalInconsistency.schemaInstances": "f9b4818fc85cbf11",
 "MathlibExt.Logic.FormalInconsistency.trivial_of_disjunctive_consistency": "d3b037977b78aa07",
+"MathlibExt.Logic.HalpernShohamHornWanted.hornSatisfiability": "a88d63b3a9be4012",
 "MathlibExt.Logic.LKSoundness.Deriv": "6c5db76dfbf809e8",
 "MathlibExt.Logic.LKSoundness.Deriv.sound": "1a97f26a41c9d094",
 "MathlibExt.Logic.LKSoundness.PForm": "f8fd5362d17a10fe",
