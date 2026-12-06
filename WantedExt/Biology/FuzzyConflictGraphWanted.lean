@@ -47,7 +47,6 @@ namespace WantedExt.Biology.FuzzyConflictGraphWanted
 
 /-- The site score `x ⊗ y` of two sites, each an observed allele `0` or `1` or uncovered: `0` for
 equal observed alleles, `1` for a mismatch, and `1/2` when at least one side is uncovered.
-Mazrouee and Wang's ⊗ (Eq. (1)) scores two uncovered sites `0`; that pair never enters `Δ`.
 
 Source: S. Mazrouee and W. Wang, "FastHap", Bioinformatics 30(17) (2014),
 Section 2.2, Eq. (1). -/
@@ -60,8 +59,7 @@ def covered {m n : ℕ} (X : Fin m → Fin n → Option Bool) (i : Fin m) : Fins
   Finset.univ.filter (fun j => X i j ≠ none)
 
 /-- The inter-fragment distance `Δ`: the average site score over the SNPs covered
-by either fragment, and `0` when neither fragment covers any SNP. (That `Δ` lies in `[0, 1]` is
-stated, not proved here, by `fragDist_range_pivot_randomCut`; Mazrouee and Wang, Definition 1.)
+by either fragment, and `0` when neither fragment covers any SNP.
 
 Source: S. Mazrouee and W. Wang, "FastHap", Bioinformatics 30(17) (2014),
 Section 2.2, Definition 1. -/
