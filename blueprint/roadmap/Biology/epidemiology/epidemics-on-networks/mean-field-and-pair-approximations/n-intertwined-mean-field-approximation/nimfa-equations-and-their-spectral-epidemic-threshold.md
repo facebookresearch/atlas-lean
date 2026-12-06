@@ -4,13 +4,13 @@
 
 $$\frac{dv_i}{dt} = -\delta\, v_i + \beta\,(1 - v_i) \sum_{j=1}^{N} a_{ij} v_j, \qquad i = 1, \dots, N,$$
 
-whose solutions are defined for all $t \ge 0$. Let $\lambda_1$ be the spectral radius of $A$ and $\tau_c^{(1)} = 1/\lambda_1$ the NIMFA epidemic threshold.
+whose solutions are defined for all $t \ge 0$. Let $\lambda_1$ be the spectral radius of $A$.
 
 **Theorem.** $\lambda_1 > 0$ is an eigenvalue of $A$, and every eigenvalue of $A$ has real part at most $\lambda_1$. The colonization matrix $\beta A$ is irreducible, and the persistence number (basic reproduction number) of the network Levins model with colonization matrix $\beta A$ and extinction rates $\delta$ is $R_0 = \tau\lambda_1$. For a $k$-regular graph, $\lambda_1 = k$.
 
 ## Remarks
 
-Prasse and Van Mieghem (2020, Section 1) give $R_0 = \rho(S^{-1}B)$ for NIMFA and recall that "Lajmanovich and Yorke (1976) showed that there is a phase transition at the epidemic threshold criterion $R_0 = 1$: If $R_0 \le 1$, then the only equilibrium of NIMFA (1) is the origin, which is globally asymptotically stable."
+The source's claims beyond the statement above. Prasse and Van Mieghem write: "For NIMFA (1), the basic reproduction number $R_0$ follows (Van den Driessche and Watmough 2002) as $R_0 = \rho(S^{-1}B)$, where $\rho(M)$ denotes the spectral radius of a square matrix $M$." and "Lajmanovich and Yorke (1976) showed that there is a phase transition at the epidemic threshold criterion $R_0 = 1$: If $R_0 \le 1$, then the only equilibrium of NIMFA (1) is the origin, which is globally asymptotically stable." (Section 1, p. 1301).
 
 ## Informally uses
 
