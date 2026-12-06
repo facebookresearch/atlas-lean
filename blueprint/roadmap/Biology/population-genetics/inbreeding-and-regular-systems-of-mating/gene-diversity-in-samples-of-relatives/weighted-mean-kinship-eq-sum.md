@@ -1,3 +1,3 @@
 # Weighted Mean Kinship eq sum
 
-The quadratic form includes all ordered pairs of individuals.
+`wᵀ K w = ∑ j, ∑ k, w j * w k * K j k`, a sum over all ordered pairs, `j = k` included.
