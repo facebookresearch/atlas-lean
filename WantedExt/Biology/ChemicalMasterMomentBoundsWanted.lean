@@ -199,12 +199,12 @@ common denominator `s`, positive on `S`, of degree at most `d_s ≤ d`. Let `π`
 solution (`πQ = 0`, `IsStationarySolution`) with finite rational moments `z_β = ⟨x^β/s⟩` for
 `|β| ≤ d + 1` (Assumption 1), and assume the source's degree claim `deg g_α = |α| + d_b - 1`,
 in the form that `g_α` has no coefficient beyond degree `d` when `|α| + d_b ≤ d + 1`.
-Let `f` be a polynomial of degree `d_f` with `d_s ≤ d_f ≤ d`. With
+Let `f` be a polynomial of degree at most `d_f`, with `d_s ≤ d_f ≤ d`. With
 `L^{d'}_f = inf {f^T y : y ∈ E^{d'}}` and `U^{d'}_f = sup {f^T y : y ∈ E^{d'}}` the semidefinite
 programs over the spectrahedra `E^{d'}`, the bounds tighten monotonically around the true moment:
 `L^{d_f}_f ≤ L^{d_f+1}_f ≤ ⋯ ≤ L^d_f ≤ ⟨f/s⟩ ≤ U^d_f ≤ ⋯ ≤ U^{d_f}_f` (Corollary 6). The bounds hold
-for every stationary solution. The chain starts at `d_f` with `d_s ≤ d_f`, the source's order
-convention.
+for every stationary solution with these finite moments. The chain starts at `d_f` with
+`d_s ≤ d_f`, the source's order convention.
 
 Source: Juan Kuntz, Philipp Thomas, Guy-Bart Stan and Mauricio Barahona,
 "Bounding the stationary distributions of the chemical master equation via
