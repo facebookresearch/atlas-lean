@@ -46,11 +46,21 @@ namespace ProbabilityTheory
 
 /-- **Zero replacement** of a measure `ν` on `ℕ` with overlooking probability `p ∈ [0, 1]`,
 endpoints included: the measure `∑_{j ≥ 0} (p ν{0})ʲ ((1 - p) ν|_{0} + ν|_{ℕ ∖ {0}})`, where
-`ν|_{0}` and `ν|_{ℕ ∖ {0}}` are the restrictions of `ν` to `{0}` and to `ℕ ∖ {0}`. The measure `ν`
-is arbitrary; it need not be finite or a probability measure. For a probability law `ν`, the
-`j`-th term gives, for each set `A`, the probability that `j` zeros are overlooked, each with
-probability `p` and replaced by a fresh draw from `ν`, before a value in `A` is retained: a zero,
-kept with probability `1 - p`, or a nonzero value. -/
+`ν|_{0}` and `ν|_{ℕ ∖ {0}}` are the restrictions of `ν` to `{0}` and to `ℕ ∖ {0}`. For a probability
+measure `ν` with `p ν{0} < 1` it is the law of the retained value when each zero drawn from `ν` is
+overlooked with probability `p` and replaced by a fresh draw from `ν`, until a value is retained:
+the `j`-th term accounts for `j` overlooked zeros followed by a retained value, a zero kept with
+probability `1 - p` or a nonzero value. For every measure `ν`, finite or not, the formula defines a
+measure.
+
+The source's version: Lloyd-Smith deletes each zero of a negative binomial sample with probability
+`p_z` and replaces it by another negative binomial variate, which is again replaced with
+probability `p_z` if it is also zero, until each remaining zero has avoided replacement once.
+
+Source: J. O. Lloyd-Smith, "Maximum likelihood estimation of the negative binomial dispersion
+parameter for highly overdispersed data, with applications to infectious diseases", PLoS ONE 2(2)
+(2007) e180 (the version read), Methods, section 2.1.3; the sum over overlooked zeros is derived
+here. -/
 noncomputable def zeroReplacement (p : I) (ν : Measure ℕ) : Measure ℕ :=
   Measure.sum fun j : ℕ => ((unitInterval.toNNReal p : ℝ≥0∞) * ν {0}) ^ j •
     ((unitInterval.toNNReal (σ p) : ℝ≥0∞) • ν.restrict {0} + ν.restrict {0}ᶜ)
@@ -123,10 +133,10 @@ private lemma negBinomialReal_two (θ μ : ℝ) :
     negBinomialReal θ μ 2 = θ * (θ + 1) / 2 * (θ / (θ + μ)) ^ θ * (μ / (θ + μ)) ^ 2 := by
   simp [negBinomialReal, ascPochhammer_succ_eval]
 
-/-- **Zero replacement does not keep a negative binomial law negative binomial with the same
-size.** For size `θ > 0`, mean `μ > 0` and `p ∈ (0, 1)`, the zero replacement of the negative
-binomial law with size `θ` and mean `μ` is not the negative binomial law with size `θ` and mean
-`μ'`, for any `μ' ≥ 0`.
+/-- **A zero-replaced negative binomial law is not negative binomial with the same size.**
+For size `θ > 0`, mean `μ > 0` and `p ∈ (0, 1)`, the zero replacement of the negative binomial
+law with size `θ` and mean `μ` is not the negative binomial law with size `θ` and mean `μ'`, for
+any `μ' ≥ 0`.
 
 Source: derived here: the masses at `1` and `2` force `μ' = μ`, and the mass at `0`,
 `(1 - p) π₀ / (1 - p π₀)`, differs from `π₀ = (θ / (θ + μ))^θ ∈ (0, 1)`. -/
