@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedOddTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedFourTermPattern
 public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoPower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsEvenSquare
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsNonsquareEvenTwoValuation
 
 namespace MetaMathlibExt
 
@@ -96,24 +97,6 @@ public theorem_wanted weightedDavenport_squareSet_even_twoValuation_lowerBound (
     (hn : 2 ≤ n) (hvalEven : Even (n.factorization 2))
     (hval : 2 ≤ n.factorization 2) :
     3 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
-
-/-- **Square-weighted constants of nonsquares with even $2$-adic valuation.** Let $n \ge 2$ be a
-natural number that is not a perfect square and whose $2$-adic valuation $v_2(n)$ is even
-(possibly zero), and let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$. Then the
-$S(n)$-weighted Davenport constant of $\mathbb{Z}_n$, with weights the representatives in
-$\{0, \dots, n - 1\}$ of the elements of $S(n)$, equals $3$. Moreover, some positive length $k$
-forces every sequence of length $k$ in $\mathbb{Z}_n$ to have a non-empty consecutive
-$S(n)$-weighted zero-sum subsequence, and the least such length, the consecutive constant
-$C_{S(n)}$, equals $3$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 22. -/
-public theorem_wanted squareSet_constants_nonsquare_even_twoValuation (n : ℕ)
-    (hn : 2 ≤ n) (hnotSquare : ¬IsSquare n)
-    (hvalEven : Even (n.factorization 2)) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 3 ∧
-      weightedConsecutiveConstant n (squareSet n) = 3
 
 /-- **Consecutive square-weighted constant of an odd square is at most nine.** For every odd
 natural number $n \ge 2$ that is a perfect square, the consecutive $S(n)$-weighted zero-sum
