@@ -45,7 +45,7 @@ Openness of `𝒟` in `ℝ × M` and smoothness of `θ` are not treated here.
 ## Main results
 
 * `isOpen_maximalMIntegralCurveDomain`, `ordConnected_maximalMIntegralCurveDomain`,
-  `zero_mem_maximalMIntegralCurveDomain`.
+  `zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt`.
 * `subset_maximalMIntegralCurveDomain`, `eqOn_maximalMIntegralCurve`: maximality.
 * `isMIntegralCurveOn_maximalMIntegralCurve`.
 * `maximalMFlow_add`, `maximalMIntegralCurveDomain_maximalMIntegralCurve`,
@@ -57,7 +57,8 @@ Openness of `𝒟` in `ℝ × M` and smoothness of `θ` are not treated here.
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Theorem 9.12: parts
   (a) and (b), the group law, and the bijectivity statement of part (c); openness of the domain
   and smoothness are not proved here.
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public section
@@ -134,7 +135,7 @@ theorem convex_maximalMIntegralCurveDomain (v : (x : M) → TangentSpace I x) (p
 
 /-- Let `M` be a `C¹` manifold without boundary modelled on a real Banach space, and let `v` be
 `C¹` at `p`. Then `0 ∈ maximalMIntegralCurveDomain v p`. -/
-theorem zero_mem_maximalMIntegralCurveDomain [CompleteSpace E] [IsManifold I 1 M]
+theorem zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt [CompleteSpace E] [IsManifold I 1 M]
     [BoundarylessManifold I M] (hv : CMDiffAt 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) p) :
     (0 : ℝ) ∈ maximalMIntegralCurveDomain v p := by
   obtain ⟨γ, hγ0, hγ⟩ := exists_isMIntegralCurveAt_of_contMDiffAt_boundaryless 0 hv
@@ -144,6 +145,10 @@ theorem zero_mem_maximalMIntegralCurveDomain [CompleteSpace E] [IsManifold I 1 M
     simp [abs_lt]
   rw [hball] at hγε
   exact ⟨γ, hγ0, -ε, ε, ⟨by linarith, hε⟩, ⟨by linarith, hε⟩, hγε⟩
+
+@[deprecated (since := "2026-12-01")]
+alias zero_mem_maximalMIntegralCurveDomain :=
+  zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt
 
 /-- Two points `t₀, t₁` of an open order-connected `J ⊆ ℝ` lie in some `Ioo a b ⊆ J`. -/
 private lemma exists_Ioo_subset {J : Set ℝ} (hJ : IsOpen J) (hJc : J.OrdConnected)
@@ -234,10 +239,13 @@ theorem mem_maximalMFlowDomain {q : ℝ × M} :
 omit [T2Space M] in
 /-- Let `M` be a `C¹` manifold without boundary modelled on a real Banach space, and let `v` be
 `C¹` at `p`. Then `(0, p) ∈ maximalMFlowDomain v`. -/
-theorem zero_mem_maximalMFlowDomain [CompleteSpace E]
+theorem zero_mem_maximalMFlowDomain_of_contMDiffAt [CompleteSpace E]
     (hv : CMDiffAt 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) p) :
     ((0 : ℝ), p) ∈ maximalMFlowDomain v :=
-  zero_mem_maximalMIntegralCurveDomain hv
+  zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt hv
+
+@[deprecated (since := "2026-12-01")]
+alias zero_mem_maximalMFlowDomain := zero_mem_maximalMFlowDomain_of_contMDiffAt
 
 omit [IsManifold I 1 M] [T2Space M] [BoundarylessManifold I M] in
 /-- `maximalMFlow v (0, p) = p`. -/

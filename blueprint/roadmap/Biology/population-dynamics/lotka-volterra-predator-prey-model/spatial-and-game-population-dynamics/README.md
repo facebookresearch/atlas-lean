@@ -11,3 +11,6 @@ Coupled Allee patches, predator-Allee bifurcations, feedback-evolving games, onc
 - [Markov chains with rewards](markov-chains-with-rewards/README.md)
 - [Pessimistic probability weighting under stochastic growth](pessimistic-probability-weighting-under-stochastic-growth/README.md)
 - [Weak-selection fixation under death-Birth updating](weak-selection-fixation-under-death-birth-updating/README.md)
+- [Backward bifurcation and strong Allee effects in matrix models](backward-bifurcation-and-strong-allee-effects-in-matrix-models/README.md)
+- [Local-vision navigation in percolation mazes](local-vision-navigation-in-percolation-mazes/README.md)
+- [Pulled, semipushed and pushed expansion waves](pulled-semipushed-and-pushed-expansion-waves/README.md)

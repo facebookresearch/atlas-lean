@@ -18,6 +18,7 @@ Equivalently, $h(y) = \frac{y^2}{(1-y)^2}g\big(\frac{y}{1-y}\big)$ for a complet
 - [Kingman's coalescent](../../coalescents/merger-rate-dirac-zero.md)
 - [The Beta-coalescent measure on the unit interval](../merger-rates-and-beta-coalescents/beta-lambda.md)
 - [Merger rates of a coalescent with simultaneous multiple collisions](../../coalescents/xi-coalescents-simultaneous-multiple-collisions.md)
+- [Coalescence probability of a Cannings model](../cannings-models/coal-prob.md)
 
 ## Proof depends on
 

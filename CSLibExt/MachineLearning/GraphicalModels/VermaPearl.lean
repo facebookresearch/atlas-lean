@@ -1112,6 +1112,48 @@ private theorem eraseIdx_triple_transfer {V : Type*} (p : List V) (i : ℕ)
       · exact List.getElem_eraseIdx_of_ge (l := p) (i := i + 1) (j := j + 2)
           (by omega) (by omega)
 
+/-- Let `p` be a path from `a` to `b` that `Z` does not block, with consecutive nodes `s, m, t`
+where `s` and `t` are adjacent. Suppose that, for every `l`, the triple `l, s, t` is unblocked
+whenever `l, s, m` is, and that, for every `r`, the triple `s, t, r` is unblocked whenever `m, t, r`
+is. Then there exists a strictly shorter path from `a` to `b` that `Z` does not block. The proof
+constructs it by skipping `m`. -/
+private theorem exists_shorter_unblocked_of_shortcut {V : Type*} (Pa : V → Finset V)
+    {Z : Set V} {a b s m t : V} {p : List V}
+    (hpath : IsPathPa Pa a b p) (hunblocked : ¬ PathBlockedPa Pa Z p)
+    (hinfix : List.IsInfix [s, m, t] p) (hadj : Adjacent Pa s t)
+    (hleft : ∀ l, ¬ BlockedAtPa Pa Z l s m → ¬ BlockedAtPa Pa Z l s t)
+    (hright : ∀ r, ¬ BlockedAtPa Pa Z m t r → ¬ BlockedAtPa Pa Z s t r) :
+    ∃ q, IsPathPa Pa a b q ∧ ¬ PathBlockedPa Pa Z q ∧ q.length < p.length := by
+  obtain ⟨i, hi, his, him, hit⟩ := infix_triple_getElem hinfix
+  have hadj' : Adjacent Pa p[i] p[i + 2] := by
+    rw [his, hit]
+    exact hadj
+  have hpathQ := isPathPa_eraseIdx Pa hpath hi hadj'
+  have hqlen : (p.eraseIdx (i + 1)).length < p.length := by
+    rw [List.length_eraseIdx_of_lt (by omega : i + 1 < p.length)]
+    omega
+  refine ⟨p.eraseIdx (i + 1), hpathQ, ?_, hqlen⟩
+  intro hblocked
+  obtain ⟨j, hj, hb⟩ := hblocked
+  obtain htrans := eraseIdx_triple_transfer p i hi j hj
+  rcases htrans with ⟨k, hk, e0, e1, e2⟩ | ⟨hji, hj2lt, e0, e1, e2⟩ | ⟨hji, hi3, e0, e1, e2⟩
+  · rw [e0, e1, e2] at hb
+    exact hunblocked ⟨k, hk, hb⟩
+  · have hji2 : j + 2 = i + 1 := by omega
+    rw [e0, e1, e2, his, hit] at hb
+    have hold : ¬ BlockedAtPa Pa Z p[j] s m := by
+      have hcon : ¬ BlockedAtPa Pa Z p[j] p[j + 1] p[j + 2] :=
+        fun h => hunblocked ⟨j, hj2lt, h⟩
+      simp only [hji, hji2] at hcon
+      rwa [his, him] at hcon
+    exact hleft p[j] hold hb
+  · rw [e0, e1, e2, his, hit] at hb
+    have hold : ¬ BlockedAtPa Pa Z m t p[i + 3] := by
+      have hcon : ¬ BlockedAtPa Pa Z p[i + 1] p[i + 2] p[i + 3] :=
+        fun h => hunblocked ⟨i + 1, by omega, h⟩
+      rwa [him, hit] at hcon
+    exact hright p[i + 3] hold hb
+
 /-- An unblocked path through a covered `x, y` with a shortcut `x ~ w` shortens. -/
 private theorem exists_shorter_unblocked_of_x_y_w {V : Type*} [DecidableEq V]
     {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
@@ -1124,52 +1166,28 @@ private theorem exists_shorter_unblocked_of_x_y_w {V : Type*} [DecidableEq V]
     ∃ q, IsPathPa Pa a b q ∧ ¬ PathBlockedPa Pa Z q ∧ q.length < p.length := by
   have hxyPa : x ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
-  obtain ⟨i, hi, hix, hiy, hiw⟩ := infix_triple_getElem hinfix
-  have hadj : Adjacent Pa p[i] p[i + 2] := by
-    rw [hix, hiw]
-    exact Or.inr hwx
-  have hpathQ := isPathPa_eraseIdx Pa hpath hi hadj
-  have hqlen : (p.eraseIdx (i + 1)).length < p.length := by
-    rw [List.length_eraseIdx_of_lt (by omega : i + 1 < p.length)]
-    omega
-  refine ⟨p.eraseIdx (i + 1), hpathQ, ?_, hqlen⟩
-  intro hblocked
-  obtain ⟨j, hj, hb⟩ := hblocked
-  obtain htrans := eraseIdx_triple_transfer p i hi j hj
-  rcases htrans with ⟨k, hk, e0, e1, e2⟩ | ⟨hji, hj2lt, e0, e1, e2⟩ | ⟨hji, hi3, e0, e1, e2⟩
-  · rw [e0, e1, e2] at hb
-    exact hunblocked ⟨k, hk, hb⟩
-  · have hji2 : j + 2 = i + 1 := by omega
-    rw [e0, e1, e2, hix, hiw] at hb
-    have hold : ¬ BlockedAtPa Pa Z p[j] x y := by
-      have hcon : ¬ BlockedAtPa Pa Z p[j] p[j + 1] p[j + 2] :=
-        fun h => hunblocked ⟨j, hj2lt, h⟩
-      simp only [hji, hji2] at hcon
-      rwa [hix, hiy] at hcon
+  refine exists_shorter_unblocked_of_shortcut Pa hpath hunblocked hinfix (Or.inr hwx) ?_ ?_
+  · intro l hold hb
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨-, -, hnocoll⟩ | ⟨-, hxZ⟩
     · exact hnocoll y (Relation.ReflTransGen.single hxyPa) hyZ
     · have hyx : y ∉ Pa x := by
         intro hyx
         exact h x ((Relation.TransGen.single hxyPa).tail hyx)
-      have hnc : ¬ (p[j] ∈ Pa x ∧ y ∈ Pa x) := fun hcon => hyx hcon.2
-      have hnb : ¬ (¬ (p[j] ∈ Pa x ∧ y ∈ Pa x) ∧ x ∈ Z) :=
+      have hnc : ¬ (l ∈ Pa x ∧ y ∈ Pa x) := fun hcon => hyx hcon.2
+      have hnb : ¬ (¬ (l ∈ Pa x ∧ y ∈ Pa x) ∧ x ∈ Z) :=
         fun hcon => hold (Or.inr hcon)
       exact hnb ⟨hnc, hxZ⟩
-  · rw [e0, e1, e2, hix, hiw] at hb
-    have hold : ¬ BlockedAtPa Pa Z y w p[i + 3] := by
-      have hcon : ¬ BlockedAtPa Pa Z p[i + 1] p[i + 2] p[i + 3] :=
-        fun h => hunblocked ⟨i + 1, by omega, h⟩
-      rwa [hiy, hiw] at hcon
+  · intro r hold hb
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨-, -, hdesc⟩ | ⟨-, hwZ⟩
     · have hwy : IsDescendantPa Pa w y :=
         (Relation.ReflTransGen.single hwx).tail hxyPa
       exact hdesc y hwy hyZ
-    · by_cases hcold : y ∈ Pa w ∧ p[i + 3] ∈ Pa w
+    · by_cases hcold : y ∈ Pa w ∧ r ∈ Pa w
       · obtain ⟨hyw, -⟩ := hcold
         exact h w (((Relation.TransGen.single hwx).tail hxyPa).tail hyw)
-      · have hnb : ¬ (¬ (y ∈ Pa w ∧ p[i + 3] ∈ Pa w) ∧ w ∈ Z) :=
+      · have hnb : ¬ (¬ (y ∈ Pa w ∧ r ∈ Pa w) ∧ w ∈ Z) :=
           fun hcon => hold (Or.inr hcon)
         exact hnb ⟨hcold, hwZ⟩
 
@@ -1185,52 +1203,28 @@ private theorem exists_shorter_unblocked_of_u_y_x {V : Type*} [DecidableEq V]
     ∃ q, IsPathPa Pa a b q ∧ ¬ PathBlockedPa Pa Z q ∧ q.length < p.length := by
   have hxyPa : x ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
-  obtain ⟨i, hi, hiu, hiy, hix⟩ := infix_triple_getElem hinfix
-  have hadj : Adjacent Pa p[i] p[i + 2] := by
-    rw [hiu, hix]
-    exact Or.inl hux
-  have hpathQ := isPathPa_eraseIdx Pa hpath hi hadj
-  have hqlen : (p.eraseIdx (i + 1)).length < p.length := by
-    rw [List.length_eraseIdx_of_lt (by omega : i + 1 < p.length)]
-    omega
-  refine ⟨p.eraseIdx (i + 1), hpathQ, ?_, hqlen⟩
-  intro hblocked
-  obtain ⟨j, hj, hb⟩ := hblocked
-  obtain htrans := eraseIdx_triple_transfer p i hi j hj
-  rcases htrans with ⟨k, hk, e0, e1, e2⟩ | ⟨hji, hj2lt, e0, e1, e2⟩ | ⟨hji, hi3, e0, e1, e2⟩
-  · rw [e0, e1, e2] at hb
-    exact hunblocked ⟨k, hk, hb⟩
-  · have hji2 : j + 2 = i + 1 := by omega
-    rw [e0, e1, e2, hiu, hix] at hb
-    have hold : ¬ BlockedAtPa Pa Z p[j] u y := by
-      have hcon : ¬ BlockedAtPa Pa Z p[j] p[j + 1] p[j + 2] :=
-        fun h => hunblocked ⟨j, hj2lt, h⟩
-      simp only [hji, hji2] at hcon
-      rwa [hiu, hiy] at hcon
+  refine exists_shorter_unblocked_of_shortcut Pa hpath hunblocked hinfix (Or.inl hux) ?_ ?_
+  · intro l hold hb
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨-, -, hdesc⟩ | ⟨-, huZ⟩
     · have hdy : IsDescendantPa Pa u y :=
         (Relation.ReflTransGen.single hux).tail hxyPa
       exact hdesc y hdy hyZ
-    · by_cases hcold : p[j] ∈ Pa u ∧ y ∈ Pa u
+    · by_cases hcold : l ∈ Pa u ∧ y ∈ Pa u
       · obtain ⟨-, hyu⟩ := hcold
         exact h u (((Relation.TransGen.single hux).tail hxyPa).tail hyu)
-      · have hnb : ¬ (¬ (p[j] ∈ Pa u ∧ y ∈ Pa u) ∧ u ∈ Z) :=
+      · have hnb : ¬ (¬ (l ∈ Pa u ∧ y ∈ Pa u) ∧ u ∈ Z) :=
           fun hcon => hold (Or.inr hcon)
         exact hnb ⟨hcold, huZ⟩
-  · rw [e0, e1, e2, hiu, hix] at hb
-    have hold : ¬ BlockedAtPa Pa Z y x p[i + 3] := by
-      have hcon : ¬ BlockedAtPa Pa Z p[i + 1] p[i + 2] p[i + 3] :=
-        fun h => hunblocked ⟨i + 1, by omega, h⟩
-      rwa [hiy, hix] at hcon
+  · intro r hold hb
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨-, -, hnocoll⟩ | ⟨-, hxZ⟩
     · exact hnocoll y (Relation.ReflTransGen.single hxyPa) hyZ
     · have hyx : y ∉ Pa x := by
         intro hyx
         exact h x ((Relation.TransGen.single hxyPa).tail hyx)
-      have hnc : ¬ (y ∈ Pa x ∧ p[i + 3] ∈ Pa x) := fun hcon => hyx hcon.1
-      have hnb : ¬ (¬ (y ∈ Pa x ∧ p[i + 3] ∈ Pa x) ∧ x ∈ Z) :=
+      have hnc : ¬ (y ∈ Pa x ∧ r ∈ Pa x) := fun hcon => hyx hcon.1
+      have hnb : ¬ (¬ (y ∈ Pa x ∧ r ∈ Pa x) ∧ x ∈ Z) :=
         fun hcon => hold (Or.inr hcon)
       exact hnb ⟨hnc, hxZ⟩
 
@@ -1273,39 +1267,15 @@ private theorem exists_shorter_unblocked_of_y_x_w {V : Type*} [DecidableEq V]
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
   have hwyPa : w ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_of_mem hwx
-  obtain ⟨i, hi, hiy, hix, hiw⟩ := infix_triple_getElem hinfix
-  have hadj : Adjacent Pa p[i] p[i + 2] := by
-    rw [hiy, hiw]
-    exact Or.inr hwyPa
-  have hpathQ := isPathPa_eraseIdx Pa hpath hi hadj
-  have hqlen : (p.eraseIdx (i + 1)).length < p.length := by
-    rw [List.length_eraseIdx_of_lt (by omega : i + 1 < p.length)]
-    omega
-  refine ⟨p.eraseIdx (i + 1), hpathQ, ?_, hqlen⟩
-  intro hblocked
-  obtain ⟨j, hj, hb⟩ := hblocked
-  obtain htrans := eraseIdx_triple_transfer p i hi j hj
-  rcases htrans with ⟨k, hk, e0, e1, e2⟩ | ⟨hji, hj2lt, e0, e1, e2⟩ | ⟨hji, hi3, e0, e1, e2⟩
-  · rw [e0, e1, e2] at hb
-    exact hunblocked ⟨k, hk, hb⟩
-  · have hji2 : j + 2 = i + 1 := by omega
-    rw [e0, e1, e2, hiy, hiw] at hb
-    have hold : ¬ BlockedAtPa Pa Z p[j] y x := by
-      have hcon : ¬ BlockedAtPa Pa Z p[j] p[j + 1] p[j + 2] :=
-        fun h => hunblocked ⟨j, hj2lt, h⟩
-      simp only [hji, hji2] at hcon
-      rwa [hiy, hix] at hcon
+  refine exists_shorter_unblocked_of_shortcut Pa hpath hunblocked hinfix (Or.inr hwyPa) ?_ ?_
+  · intro l hold hb
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨hpjy, -, hdesc⟩ | ⟨hnc, hyZ⟩
     · exact hold (Or.inl ⟨hpjy, hxyPa, hdesc⟩)
-    · have hnc' : ¬ (p[j] ∈ Pa y ∧ x ∈ Pa y) :=
+    · have hnc' : ¬ (l ∈ Pa y ∧ x ∈ Pa y) :=
         fun hcon => hnc ⟨hcon.1, hwyPa⟩
       exact hold (Or.inr ⟨hnc', hyZ⟩)
-  · rw [e0, e1, e2, hiy, hiw] at hb
-    have hold : ¬ BlockedAtPa Pa Z x w p[i + 3] := by
-      have hcon : ¬ BlockedAtPa Pa Z p[i + 1] p[i + 2] p[i + 3] :=
-        fun h => hunblocked ⟨i + 1, by omega, h⟩
-      rwa [hix, hiw] at hcon
+  · intro r hold hb
     have hxw : x ∉ Pa w :=
       (not_mem_pa_of_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa' hwx).1
     have hyw : y ∉ Pa w :=
@@ -1313,7 +1283,7 @@ private theorem exists_shorter_unblocked_of_y_x_w {V : Type*} [DecidableEq V]
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨hyw', -, -⟩ | ⟨-, hwZ⟩
     · exact hyw hyw'
-    · have hnc : ¬ (x ∈ Pa w ∧ p[i + 3] ∈ Pa w) := fun hcon => hxw hcon.1
+    · have hnc : ¬ (x ∈ Pa w ∧ r ∈ Pa w) := fun hcon => hxw hcon.1
       exact hold (Or.inr ⟨hnc, hwZ⟩)
 
 /-- An unblocked path through a covered `x, y` with a shortcut `u ~ y` shortens. -/
@@ -1330,28 +1300,8 @@ private theorem exists_shorter_unblocked_of_u_x_y {V : Type*} [DecidableEq V]
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
   have huyPa : u ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_of_mem hux
-  obtain ⟨i, hi, hiu, hix, hiy⟩ := infix_triple_getElem hinfix
-  have hadj : Adjacent Pa p[i] p[i + 2] := by
-    rw [hiu, hiy]
-    exact Or.inl huyPa
-  have hpathQ := isPathPa_eraseIdx Pa hpath hi hadj
-  have hqlen : (p.eraseIdx (i + 1)).length < p.length := by
-    rw [List.length_eraseIdx_of_lt (by omega : i + 1 < p.length)]
-    omega
-  refine ⟨p.eraseIdx (i + 1), hpathQ, ?_, hqlen⟩
-  intro hblocked
-  obtain ⟨j, hj, hb⟩ := hblocked
-  obtain htrans := eraseIdx_triple_transfer p i hi j hj
-  rcases htrans with ⟨k, hk, e0, e1, e2⟩ | ⟨hji, hj2lt, e0, e1, e2⟩ | ⟨hji, hi3, e0, e1, e2⟩
-  · rw [e0, e1, e2] at hb
-    exact hunblocked ⟨k, hk, hb⟩
-  · have hji2 : j + 2 = i + 1 := by omega
-    rw [e0, e1, e2, hiu, hiy] at hb
-    have hold : ¬ BlockedAtPa Pa Z p[j] u x := by
-      have hcon : ¬ BlockedAtPa Pa Z p[j] p[j + 1] p[j + 2] :=
-        fun h => hunblocked ⟨j, hj2lt, h⟩
-      simp only [hji, hji2] at hcon
-      rwa [hiu, hix] at hcon
+  refine exists_shorter_unblocked_of_shortcut Pa hpath hunblocked hinfix (Or.inl huyPa) ?_ ?_
+  · intro l hold hb
     have hxu : x ∉ Pa u :=
       (not_mem_pa_of_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa' hux).1
     have hyu : y ∉ Pa u :=
@@ -1359,17 +1309,13 @@ private theorem exists_shorter_unblocked_of_u_x_y {V : Type*} [DecidableEq V]
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨-, hyu', -⟩ | ⟨-, huZ⟩
     · exact hyu hyu'
-    · have hnc : ¬ (p[j] ∈ Pa u ∧ x ∈ Pa u) := fun hcon => hxu hcon.2
+    · have hnc : ¬ (l ∈ Pa u ∧ x ∈ Pa u) := fun hcon => hxu hcon.2
       exact hold (Or.inr ⟨hnc, huZ⟩)
-  · rw [e0, e1, e2, hiu, hiy] at hb
-    have hold : ¬ BlockedAtPa Pa Z x y p[i + 3] := by
-      have hcon : ¬ BlockedAtPa Pa Z p[i + 1] p[i + 2] p[i + 3] :=
-        fun h => hunblocked ⟨i + 1, by omega, h⟩
-      rwa [hix, hiy] at hcon
+  · intro r hold hb
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨hu, hp3, hdesc⟩ | ⟨hnc, hyZ⟩
     · exact hold (Or.inl ⟨hxyPa, hp3, hdesc⟩)
-    · have hnc' : ¬ (x ∈ Pa y ∧ p[i + 3] ∈ Pa y) :=
+    · have hnc' : ¬ (x ∈ Pa y ∧ r ∈ Pa y) :=
         fun hcon => hnc ⟨huyPa, hcon.2⟩
       exact hold (Or.inr ⟨hnc', hyZ⟩)
 

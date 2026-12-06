@@ -12,8 +12,3 @@ As $\ell(x, x) = 0 < \varepsilon$.
 - S. Bubeck, R. Munos, G. Stoltz and Cs. Szepesvári, *X-armed bandits*, Journal of Machine Learning Research 12 (2011),
   1655–1695, <https://jmlr.org/papers/v12/bubeck11a.html>, Section 4.1: immediate from Definition 2 and the definition
   of open balls after it, as $\ell(x, x) = 0 < \varepsilon$.
-
-## Depends on
-
-- [Dissimilarity](dissimilarity.md)
-- [Open ball of a dissimilarity](open-ball-of-a-dissimilarity.md)

@@ -25,9 +25,9 @@ the ACM 28 (1981), 765-768, doi:10.1145/322276.322287.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.IntegerProgrammingDefs
 
 @[expose] public section
 
@@ -51,52 +51,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the dimension `m`, the constraint list `X` of pairs (coefficient tuple,
-right-hand side), the objective tuple `c`, and the bound `B`, every integer as a pair
-`(positive part, negative part)`. -/
-abbrev IntegerProgrammingInstance :=
-  ℕ × List (List (ℕ × ℕ) × (ℕ × ℕ)) × List (ℕ × ℕ) × (ℕ × ℕ)
+/-- **INTEGER PROGRAMMING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted integerProgramming_mem_NP :
+    integerProgrammingDec ∈ Cslib.Complexity.NP
 
-/-- The integer encoded by a pair of naturals. -/
-def toInt (p : ℕ × ℕ) : ℤ := (p.1 : ℤ) - (p.2 : ℤ)
+/-- **SAT reduces to INTEGER PROGRAMMING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- The dot product of an encoded integer tuple with an integer tuple. -/
-def dot (x : List (ℕ × ℕ)) (y : List ℤ) : ℤ :=
-  (List.zipWith (fun a b => toInt a * b) x y).sum
-
-/-- Well-formedness of an instance: every constraint tuple and the objective tuple have length
-`m`. -/
-def WellFormed (i : IntegerProgrammingInstance) : Prop :=
-  (∀ p ∈ i.2.1, p.1.length = i.1) ∧ i.2.2.1.length = i.1
-
-/-- Some integer `m`-tuple `y` satisfies every constraint `x · y ≤ b` and the objective bound
-`c · y ≥ B`. -/
-def IntegerProgrammingFeasible (i : IntegerProgrammingInstance) : Prop :=
-  ∃ y : List ℤ, y.length = i.1 ∧ (∀ p ∈ i.2.1, dot p.1 y ≤ toInt p.2) ∧
-    toInt i.2.2.2 ≤ dot i.2.2.1 y
-
-open Classical in
-/-- INTEGER PROGRAMMING as a decision problem over bitstrings. -/
-noncomputable def integerProgrammingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IntegerProgrammingInstance) x with
-  | some i => decide (WellFormed i ∧ IntegerProgrammingFeasible i)
-  | none => false
-
-/-- **INTEGER PROGRAMMING is NP-complete.** Source: Garey and Johnson (1979), [MP1];
-Karp (1972); Borosh and Treybig (1976); Papadimitriou (1981). -/
-public theorem_wanted integerProgramming_npComplete :
-    integerProgrammingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L integerProgrammingDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP1]; Karp (1972); Borosh and
+Treybig (1976); Papadimitriou (1981). -/
+public theorem_wanted satDec_polyManyOneRed_integerProgramming :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec integerProgrammingDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntegerProgramming

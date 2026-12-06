@@ -7,18 +7,12 @@ retire every development under `Atlas/`.
 
 ## StatisticalMechanics
 
-The sources and [migration ledger](../../Atlas/StatisticalMechanics/MIGRATED.md)
-remain at `Atlas/StatisticalMechanics/`. Reconcile each existing mapping with
-its canonical root-library API before selecting further dependency-ordered
-batches. The mathematical foundations belong in the corresponding `MathlibExt`
-subjects, algorithmic material in `CSLibExt`, and physical models/results in
-`PhyslibExt`. Preserve the separate physics migration in PR #893 rather than
-moving its source or ledger paths in these batches.
-
-The remaining prototypes, examples, conditional interfaces, and reusable results
-still need per-file dispositions. Retaining these sources at their existing
-paths is an interim state, not a completed archival decision or a claim that
-all results are proved root-library APIs.
+Retired. `Atlas/StatisticalMechanics/` is no longer in the tree. The
+[statistical-mechanics migration record](statistical-mechanics-migration.md)
+maps each ported source file to its root module, gives every Lean file under
+`Code/` that was not ported its category, and links the development as archived
+at revision `b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`, from which a later port
+can restore any of those files.
 
 ## CDISProbability
 
@@ -52,8 +46,7 @@ module-by-module destinations or archive are pending in #5408.
 
 ## Completion boundary
 
-Keep #5408 open until, after both migrations, the two remaining directories
-(`Atlas/StatisticalMechanics/` and `Atlas/CDISProbability/`) have documented destinations
+Keep #5408 open until the two remaining directories (`Atlas/CPythonListsort/`,
+which PR #1315 moves, and `Atlas/CDISProbability/`) have documented destinations
 or archival dispositions and `Atlas/` is retired as a development directory.
-Approval or completion of the Formal Conjectures or CPython batches alone does not meet
-that boundary.
+Approval or completion of the CPython batch alone does not meet that boundary.

@@ -18,8 +18,8 @@ product map? Quasiconformal maps are homeomorphisms of `ℝ²` with bounded metr
 (`limsup_{r → 0} max_{|y-x|=r} |f(y)-f(x)| / min_{|y-x|=r} |f(y)-f(x)| ≤ K` everywhere, the metric
 definition); they are differentiable almost everywhere, and the hypothesis is that at almost every
 point the differential is diagonal or anti-diagonal. Product maps are `(x, y) ↦ (g(x), h(y))` or
-`(x, y) ↦ (g(y), h(x))`. The affirmative answer is registered (an unrefereed 2026 preprint claims a
-counterexample).
+`(x, y) ↦ (g(y), h(x))`. An unrefereed 2026 preprint (arXiv:2603.05979) claims a counterexample;
+`conjecture_refuted` states the negative answer.
 -/
 module
 

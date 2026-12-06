@@ -36,7 +36,7 @@ open Filter Topology
 
 /-- The non-pretentiousness hypothesis of Problem 7.4: for every Dirichlet character `χ` of every
 modulus `q ≥ 1` and every `t ∈ ℝ`, the series `∑_p (1 - Re f(p) χ̄(p) p^{it}) / p` over the
-primes diverges (its terms are nonnegative when `|f| ≤ 1`). -/
+primes is not summable (when `|f| ≤ 1` its terms are nonnegative, so this means it diverges). -/
 def IsNonPretentious (f : ArithmeticFunction ℂ) : Prop :=
   ∀ (q : ℕ), 0 < q → ∀ (χ : DirichletCharacter ℂ q) (t : ℝ),
     ¬ Summable (fun p : Nat.Primes =>
