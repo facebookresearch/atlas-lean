@@ -21,10 +21,6 @@ Let $(M, \omega)$ be a compact connected symplectic manifold of dimension $2n$ (
 
 - [Morse–Bott property of Hamiltonian torus moment components](morse-bott-property-of-torus-moment-components.md)
 
-## Expansion
-
-Derived here, not stated in the sources: both compactness and connectedness of $M$ are needed. On a disconnected union of two $2$-spheres with disjoint moment intervals, convexity fails, and on noncompact $\mathbb C$ with quadratic moment map, boundedness fails.
-
 ## Sources
 
 - M. F. Atiyah, *Convexity and commuting Hamiltonians*, Bull. London Math. Soc. 14 (1982), 1–15, Theorem 1, [doi:10.1112/blms/14.1.1](https://doi.org/10.1112/blms/14.1.1).
