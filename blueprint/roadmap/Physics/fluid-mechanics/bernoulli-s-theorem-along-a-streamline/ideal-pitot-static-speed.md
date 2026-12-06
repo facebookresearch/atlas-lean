@@ -10,11 +10,13 @@ $$
 
 The first equality follows by comparing Bernoulli head at the two points (taking the limit at stagnation). The nonnegative square root gives the unique speed, including zero at equal pressures. A negative measured difference is inconsistent with these ideal hypotheses; taking an absolute value does not repair the measurement. Unequal elevations require a potential correction, and an appreciable change of density calls for a compressible model.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Bernoulli head along a streamline](bernoulli-along-streamline.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Bernoulli head along a streamline](bernoulli-along-streamline.md)
 
