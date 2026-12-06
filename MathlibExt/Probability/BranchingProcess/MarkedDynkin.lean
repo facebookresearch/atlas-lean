@@ -61,8 +61,8 @@ structure DynkinTest (P : Measure Ω) (ℱ : Filtration ℝ mΩ) (X : ℝ → Ω
   integrable : Integrable (fun z : Ω × ℝ => generator (A z.2) (b z.2) (d z.2) F (X z.2 z.1))
     (P.prod (volume.restrict (Ioc 0 T)))
 
-/-- A bounded per-particle total rate grows at most linearly on a configuration, with
-multiplicities counted before bounding. -/
+/-- If `b x + d x ≤ B` for every mark `x`, then `∑_{p ∈ η} (b + d)(p.2) ≤ |η| B` for every
+configuration `η`, counting multiplicity. -/
 theorem totalRate_le (b d : E → ℝ≥0) {B : ℝ} (h : ∀ x, (b x : ℝ) + d x ≤ B) (η : Config E) :
     sumAtoms (fun p => (b p.2 : ℝ) + d p.2) η ≤ (η.card : ℝ) * B := by
   apply (le_abs_self _).trans (abs_sumAtoms_le _ η)
@@ -73,8 +73,11 @@ theorem totalRate_le (b d : E → ℝ≥0) {B : ℝ} (h : ∀ x, (b x : ℝ) + d
 variable {P : Measure Ω} {ℱ : Filtration ℝ mΩ} {X : ℝ → Ω → Config E}
   {A : ℝ → (E → ℝ) → E → ℝ} {b d : ℝ → E → ℝ≥0} {T : ℝ}
 
-/-- A sufficient space-time domination criterion for the integrability field of `DynkinTest`.
-The single-particle drift is bounded by `L + 2 B K + B K`. -/
+/-- If `b s x + d s x ≤ B` for all `s, x`, `|f p| ≤ K` for every `p`,
+`|A s (y ↦ f (k, y)) x| ≤ L` for all `s, k, x`, the population size `(ω, s) ↦ |X s ω|` is
+integrable for `P ⊗ ds` on `(0, T]`, and `(ω, s) ↦ generator (A s) (b s) (d s) (sumAtoms f) (X s ω)`
+is a.e.-strongly measurable for it, then that function is integrable for `P ⊗ ds` on `(0, T]`;
+the single-particle drift is bounded by `L + 2 B K + B K`. -/
 theorem integrable_generator {f : ℕ × E → ℝ} {B K L : ℝ}
     (hB : ∀ s x, (b s x : ℝ) + d s x ≤ B) (hf : ∀ p, |f p| ≤ K)
     (hA : ∀ s k x, |A s (fun y => f (k, y)) x| ≤ L)
@@ -105,10 +108,7 @@ variable [IsProbabilityMeasure P]
 
 /-- **Dynkin's integrated identity on configuration space.** For a test `F` in the martingale
 domain (`DynkinTest` on `[0, T]`), with `0 ≤ T` and `P` a probability measure,
-`∫ F (X T ω) dP = ∫ F (X 0 ω) dP + ∫_{(0, T]} ∫ generator (A s) (b s) (d s) F (X s ω) dP ds`.
-
-Source: Ventre et al., J. Math. Biol. 92(5) (2026), Article 68,
-doi:10.1007/s00285-026-02375-5, §3.1, Proposition 5. -/
+`∫ F (X T ω) dP = ∫ F (X 0 ω) dP + ∫_{(0, T]} ∫ generator (A s) (b s) (d s) F (X s ω) dP ds`. -/
 theorem DynkinTest.balance {F : Config E → ℝ} (h : DynkinTest P ℱ X A b d T F) (hT : 0 ≤ T) :
     (∫ ω, F (X T ω) ∂P) = (∫ ω, F (X 0 ω) ∂P) +
       ∫ s in Ioc 0 T, ∫ ω, generator (A s) (b s) (d s) F (X s ω) ∂P := by
