@@ -166663,6 +166663,7 @@
 "WantedExt.Biology.LinearDeterminacyWanted.StronglyPositive": "56955461325bc3eb",
 "WantedExt.Biology.LinearDeterminacyWanted.fastestLinearSpeed": "857024ecd13c902e",
 "WantedExt.Biology.LinearDeterminacyWanted.linearSpeed": "51ff92ae150b4c1d",
+"WantedExt.Biology.LinearDeterminacyWanted.linear_determinacy": "a8037fa1a0038313",
 "WantedExt.Biology.LinearDeterminacyWanted.modeMatrix": "a4f375eb0a826414",
 "WantedExt.Biology.LocalCommonReactionPathWanted.HasFiniteClocks": "0d5e987b7b81324d",
 "WantedExt.Biology.LocalCommonReactionPathWanted.IsLocalCRPCoupling": "b789af5639afc145",

@@ -11,5 +11,6 @@ Spreading speeds and linear determinacy of invasion fronts in the diffusive comp
 - [Is Admissible Initial Data](is-admissible-initial-data.md)
 - [Is Slowest Spreading Speed](is-slowest-spreading-speed.md)
 - [Is Fastest Spreading Speed](is-fastest-spreading-speed.md)
+- [Linear determinacy for cooperative reaction–diffusion systems](linear-determinacy.md)
 - [Linear determinacy of spreading speeds in cooperative reaction–diffusion systems](linear-determinacy-of-spreading-speeds-in-cooperative-systems.md)
 - [Spreading speeds of the diffusive competitor–competitor–mutualist model](spreading-speeds-of-the-diffusive-competitor-competitor-mutualist-model.md)
