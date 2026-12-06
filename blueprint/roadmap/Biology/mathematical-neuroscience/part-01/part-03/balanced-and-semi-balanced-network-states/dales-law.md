@@ -1,4 +1,4 @@
 # Dale's law
 
-Each column of `W` is entrywise nonnegative (excitatory) or
-entrywise nonpositive (inhibitory).
+Each column of a real square matrix `W` is entrywise nonnegative
+(excitatory) or entrywise nonpositive (inhibitory).
