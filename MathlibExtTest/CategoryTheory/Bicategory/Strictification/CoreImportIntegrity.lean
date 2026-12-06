@@ -38,7 +38,7 @@ example (a b c : B) {f f' : a ⟶ b} {g g' : b ⟶ c}
 example (a b c d : B) (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) :
     (horizontalAssociatorNatIso a b c d).hom.app (f, (g, h)) =
       (α_ f g h).hom := by
-  simp only [horizontalAssociatorNatIso_hom_app]
+  exact horizontalAssociatorNatIso_hom_app a b c d (f, (g, h))
 
 example : Bicategory.{w, max u v} (Paths B) :=
   @stringBicategory B instB
