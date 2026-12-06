@@ -33514,6 +33514,7 @@
 "Cslib.Crypto.Framework.advantage_triangle": "92681c4cceda6fed",
 "Cslib.Crypto.Framework.apply_true_add_apply_false": "c90ba4082c631722",
 "Cslib.Crypto.Framework.apply_true_bind_add_eq": "11b3bdac54830090",
+"Cslib.Crypto.Framework.authenticatedEncryption": "6a596e7cc3ef1bc1",
 "Cslib.Crypto.Framework.bitGame": "f36a3124b988b211",
 "Cslib.Crypto.Framework.ccaAdvantage": "565a92fa025b12ae",
 "Cslib.Crypto.Framework.ccaAdvantage_eq": "89f0a32b9bf92192",
