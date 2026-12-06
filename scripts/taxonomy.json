@@ -2220,6 +2220,7 @@
   "WantedExt/GraphTheory/TriangleExpansionFaceWanted": {"to": "GraphTheory/matchings-and-flows", "title": "Matching polytope"},
   "WantedExt/GraphTheory/TriangleFreeSchurTripleErdosProblem895Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Independent Schur triples"},
   "WantedExt/GraphTheory/TriangleRamseyFreeIndependenceErdosProblem925Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Multicolour Ramsey numbers"},
+  "WantedExt/GraphTheory/TutteDeficiencyWanted": {"to": "GraphTheory/matchings-and-flows", "title": "Gallai-Edmonds Structure and Blossoms"},
   "WantedExt/GraphTheory/UncountableChromaticOddCyclesErdosProblem594Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
   "WantedExt/GraphTheory/UnitDistanceDimensionFourEdgesErdosProblem1007Wanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Dimension of graphs"},
   "WantedExt/GraphTheory/VertexTransitiveAdjacencyEigenvalueKourovka15Problem89Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Infinite vertex-transitive graphs"},
