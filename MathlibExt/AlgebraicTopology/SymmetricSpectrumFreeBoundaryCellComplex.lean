@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.SymmetricSpectrumLevelEvaluation
 public import Mathlib.AlgebraicTopology.RelativeCellComplex.Basic
+public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 
 /-!
 # A two-step history of free boundary attachments as a relative cell complex over `Fin 3`
@@ -31,8 +32,9 @@ This history is a Mathlib `RelativeCellComplex` of shape `Fin 3` (`twoStepCellCo
   (`attach₁`, `attach₂`, with `π = Sum.inl` and `π = Sum.inr`), transported along the identity
   arrow isomorphism that matches the successor in `Fin 3`.
 
-Colimits of symmetric spectra and the generator sources and targets are those of
-`SymmetricSpectrumLevelEvaluation`. No new colimit or replacement is chosen. This is a finite
+Colimits of symmetric spectra are those of `SymmetricSpectrumLevelEvaluation`. The generator
+endpoints are `boundarySource` and `boundaryTarget` below. No new colimit or replacement is
+chosen. This is a finite
 complex, not a transfinite construction, and no model structure is asserted.
 -/
 
@@ -48,6 +50,17 @@ open _root_.CategoryTheory _root_.CategoryTheory.Limits MathlibExt.SpectraSource
 open HomotopicalAlgebra
 
 attribute [local instance] symmetricSpectrum_hasColimitsOfSize
+
+/-- The source `F_n(∂Δ[m]₊)` of a free boundary generator
+(Hovey–Shipley–Smith, *Symmetric spectra*, Definition 3.3.2). -/
+abbrev boundarySource (n m : ℕ) : SymmetricSpectrum :=
+  (PointedSSet.addBasepoint ⋙ SymmetricSpectrum.free n).obj
+    ((SSet.boundary m : (Δ[m] : SSet.{0}).Subcomplex) : SSet.{0})
+
+/-- The target `F_n(Δ[m]₊)` of a free boundary generator
+(Hovey–Shipley–Smith, *Symmetric spectra*, Definition 3.3.2). -/
+abbrev boundaryTarget (n m : ℕ) : SymmetricSpectrum :=
+  (PointedSSet.addBasepoint ⋙ SymmetricSpectrum.free n).obj (Δ[m] : SSet.{0})
 
 /-- The literal free generator `F_n(∂Δ[m]₊ ⟶ Δ[m]₊)` at spectrum level `n`. -/
 abbrev freeBoundaryGenerator (n m : ℕ) :
