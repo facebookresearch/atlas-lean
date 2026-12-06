@@ -129,8 +129,7 @@ private lemma tailCoefficientComparisonIso_naturality (α : F ⟶ G)
   have sq₃ : CommSq v₂ a₃ b₃ v₃ := ⟨h₃⟩
   have sq₄ : CommSq v₃ a₄ b₄ v₄ := ⟨h₄⟩
   change v₀ ≫ (b₁ ≫ b₂ ≫ b₃ ≫ b₄) = (a₁ ≫ a₂ ≫ a₃ ≫ a₄) ≫ v₄
-  simpa only [Category.assoc] using
-    (((sq₁.vert_comp sq₂).vert_comp sq₃).vert_comp sq₄).w
+  exact (sq₁.vert_comp (sq₂.vert_comp (sq₃.vert_comp sq₄))).w
 
 variable [HasInjectiveResolutions C]
 
@@ -204,7 +203,7 @@ lemma mapHomologyIsoRightDerivedCyclesOfExactTail_coefficient_naturality
               (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
                 ((α.mapHomologicalComplex (.up ℕ)).app I.cocomplex)) ≫
               (tailCoefficientComparisonIso G J b k).hom := (Category.assoc _ _ _).symm
-      dsimp only [mapHomologyIsoRightDerivedCyclesOfExactTail, Nat.casesAuxOn,
+      simp only [mapHomologyIsoRightDerivedCyclesOfExactTail, Nat.casesAuxOn,
         Iso.trans_hom, Iso.symm_hom]
       change (HomologicalComplex.homologyFunctor D (.up ℤ)
         (b + ((k + 1 : ℕ) : ℤ))).map

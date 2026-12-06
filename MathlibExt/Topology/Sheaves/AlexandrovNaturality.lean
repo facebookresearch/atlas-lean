@@ -104,7 +104,9 @@ lemma directImageCounit_naturality (f : P →o Q)
       (Opens.map (continuousMap f)).obj (principalOpen (f p)) from
     fun y hy => f.monotone hy)).op).symm
 
-private lemma directImageKanCone_π (f : P →o Q)
+/-- The canonical right-extension cone projection is the original sheaf restriction
+after the native identification of sheaf and presheaf direct image. -/
+lemma directImageKanCone_π (f : P →o Q)
     (F : TopCat.Sheaf C (TopCat.of P)) (q : Q) (a : StructuredArrow q f.toFunctor) :
     ((Functor.RightExtension.mk
       ((sheafDiagramEquivalence Q C).functor.obj
@@ -283,6 +285,13 @@ local instance opensMap_isContinuous (f : P →o Q) :
   apply Functor.isContinuous_of_coverPreserving
   · exact compatiblePreserving_opens_map (continuousMap f)
   · exact coverPreserving_opens_map (continuousMap f)
+
+local instance nativePushforward_isRightAdjoint (f : P →o Q) :
+    ((Opens.map (continuousMap f)).sheafPushforwardContinuous C
+      (Opens.grothendieckTopology (TopCat.of Q))
+      (Opens.grothendieckTopology (TopCat.of P))).IsRightAdjoint := by
+  change (TopCat.Sheaf.pushforward C (continuousMap f)).IsRightAdjoint
+  exact (diagramPullbackPushforwardAdjunction C f).isRightAdjoint
 
 variable (C) in
 /-- Native sheaf inverse image corresponds to diagram precomposition. The native
