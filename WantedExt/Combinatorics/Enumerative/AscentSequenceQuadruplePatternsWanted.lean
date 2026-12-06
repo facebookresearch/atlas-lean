@@ -23,6 +23,7 @@ public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass205
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass61
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsReduciblePatternSets
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass219
+public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass99
 
 namespace MetaMathlibExt
 
@@ -72,22 +73,6 @@ public theorem_wanted weakAscent_weaklyIncreasing_card (n : ℕ) :
     {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w ∧ w.Pairwise (· ≤ ·)}.ncard = catalan n ∧
       {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w ∧ w.Pairwise (· ≤ ·) ∧
           ¬ ContainsPattern w [0, 0, 0]}.ncard = motzkinNumber n
-
-/-- **Weak ascent Wilf equivalence, class 99.** Write $\mathrm{WA}_n(P)$ for the set of weak
-ascent sequences of length $n$ avoiding every pattern in $P$, with patterns written as words (for
-example $011$). The pattern sets $\{011, 100, 102, 201\}$ and $\{011, 100, 120, 201\}$ are WA-Wilf
-equivalent: for every $n \ge 0$,
-$|\mathrm{WA}_n(\{011, 100, 102, 201\})| = |\mathrm{WA}_n(\{011, 100, 120, 201\})|$.
-
-Source: the extracted record drops the `w` marker on `∼`; the weak-ascent reading follows from the
-class number (the paper has 74 A-classes, and its class table numbered past 74 is the WA table).
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 5 (`integers-2025-A80-thm-5`). -/
-public theorem_wanted weakAscent_wilf_class99 (n : ℕ) :
-    (weakAscentAvoiders {[0, 1, 1], [1, 0, 0], [1, 0, 2], [2, 0, 1]} n).ncard =
-      (weakAscentAvoiders {[0, 1, 1], [1, 0, 0], [1, 2, 0], [2, 0, 1]} n).ncard
 
 /-- **Weak ascent Wilf equivalence and generating function, class 93.** Write $\mathrm{WA}_n(P)$
 for the set of weak ascent sequences of length $n$ avoiding every pattern in $P$, with patterns

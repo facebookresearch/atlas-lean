@@ -23,9 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.OpenShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopSymmetricTransportationDelaysDefs
 
 @[expose] public section
 
@@ -56,7 +54,7 @@ NP-complete even for symmetric delays, by a transformation from HAMILTONIAN PATH
 have a single job, so that the delays depend only on the pair of machines. This is Brucker and
 Knust's `O|p_ij=1;t_kl=t_lk|C_max`, which they list as minimal strongly NP-hard.
 
-The instance extends an OPEN-SHOP SCHEDULING instance of `OpenShopSchedulingWanted` (the number
+The instance extends an OPEN-SHOP SCHEDULING instance of `OpenShopSchedulingDefs` (the number
 `m` of machines, the jobs, each listed as the list of its `m` task lengths, and the deadline
 `D = K`) by the delay matrix, a list of `m` rows of `m` entries. The schedule is
 `NoWaitFlowShopScheduling.IsOpenShopSchedule`: each machine's start times are pairwise distinct
@@ -75,41 +73,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: an OPEN-SHOP SCHEDULING instance (the number `m` of machines, the jobs as lists
-of task lengths, the bound `K`) and the delay matrix, row `k` listing `t_k0, …, t_k(m-1)`. -/
-abbrev UnitOpenShopSymmetricTransportationDelaysInstance :=
-  OpenShopSchedulingInstance × List (List ℕ)
-
-/-- The transportation delay `t_kl` from machine `k` to machine `l`. -/
-def delay (i : UnitOpenShopSymmetricTransportationDelaysInstance) (k l : Fin i.1.1) : ℕ :=
-  (i.2.getD k []).getD l 0
-
-/-- Well-formedness of an instance: a well-formed OPEN-SHOP SCHEDULING instance (`m ≥ 1`, `m`
-tasks per job, `K ≥ 1`) whose tasks all have length `1`, with an `m × m` symmetric delay matrix
-whose diagonal is `0`. -/
-def WellFormed (i : UnitOpenShopSymmetricTransportationDelaysInstance) : Prop :=
-  NoWaitFlowShopScheduling.WellFormed i.1 ∧ (∀ job ∈ i.1.2.1, ∀ l ∈ job, l = 1) ∧
-    i.2.length = i.1.1 ∧ (∀ row ∈ i.2, row.length = i.1.1) ∧
-    (∀ k l, delay i k l = delay i l k) ∧ ∀ k, delay i k k = 0
-
-/-- Some open-shop schedule meeting the makespan bound `K` respects the delays: if job `j`'s
-task on machine `q ≠ p` starts no earlier than its task on machine `p`, it starts at least
-`t_pq` after that task is completed. -/
-def UnitOpenShopSymmetricTransportationDelaysFeasible
-    (i : UnitOpenShopSymmetricTransportationDelaysInstance) : Prop :=
-  ∃ σ : Fin i.1.1 → Fin i.1.2.1.length → ℕ, IsOpenShopSchedule i.1 σ ∧
-    ∀ j p q, p ≠ q → σ p j ≤ σ q j → σ p j + taskLength i.1 p j + delay i p q ≤ σ q j
-
-open Classical in
-/-- OPEN SHOP WITH TRANSPORTATION DELAYS `O|p_ij=1;t_kl=t_lk|C_max` as a decision problem over
-bitstrings. -/
-noncomputable def unitOpenShopSymmetricTransportationDelaysDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitOpenShopSymmetricTransportationDelaysInstance) x with
-  | some i => decide (WellFormed i ∧ UnitOpenShopSymmetricTransportationDelaysFeasible i)
-  | none => false
 
 /-- **OPEN SHOP WITH TRANSPORTATION DELAYS `O|p_ij=1;t_kl=t_lk|C_max` belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
