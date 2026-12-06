@@ -1,6 +1,6 @@
 # Trace formula, Shimura varieties, and local–global Langlands correspondences
 
-Selberg trace formula for compact quotients, orbital integrals and Shalika germs, the Arthur–Selberg invariant trace formula, the Langlands–Shelstad fundamental lemma, Shimura data and canonical models, the Eichler–Shimura congruence relation, Scholze's geometric proof of local Langlands for GLₙ, Taylor–Wiles–Kisin patching and R = T modularity lifting, potential automorphy, and L. and V. Lafforgue's global Langlands correspondences over function fields.
+Selberg trace formula for compact quotients, orbital integrals and Shalika germs, the Arthur–Selberg invariant trace formula, the Langlands–Shelstad fundamental lemma, Shimura data and canonical models, the Eichler–Shimura congruence relation, Scholze's geometric proof of local Langlands for GLₙ, Taylor–Wiles–Kisin patching and R = T modularity lifting, potential automorphy, and L. Lafforgue's global Langlands correspondence for GLᵣ and V. Lafforgue's automorphic-to-Galois parameterisation over function fields.
 
 - [Selberg trace formula for compact quotients](selberg-trace-formula-compact-quotient.md)
 - [Orbital integrals, stable orbital integrals, and Shalika germ expansion](orbital-integrals-and-shalika-germs.md)

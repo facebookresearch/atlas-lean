@@ -2,7 +2,7 @@
 
 The geometric Satake equivalence identifies the symmetric monoidal category $(\mathrm{Perv}_{L^+G}(\mathrm{Gr}_G), \star)$ of equivariant perverse sheaves on the affine Grassmannian with $(\mathrm{Rep}(\widehat{G}), \otimes)$, categorifying the classical Satake isomorphism and constructing $\widehat{G}$ Tannakianly.
 
-Let $G$ be a split connected reductive algebraic group over $\mathbb{C}$ (or over $\overline{\mathbb{F}}_q$ with $\ell$-adic coefficients, $\ell \ne p$), let $\Lambda$ be a commutative Noetherian ring of finite global dimension (e.g. $\mathbb{C}$ or $\mathbb{Z}$ in the complex analytic topology, or $\overline{\mathbb{Q}}_\ell$, $\mathbb{Z}_\ell$, or $\mathbb{Z}/\ell^n\mathbb{Z}$ for $\ell$-adic étale sheaves over $\overline{\mathbb{F}}_q$), and let $\widehat{G}_\Lambda$ be the split reductive Chevalley group scheme over $\Lambda$ whose root datum is dual to that of $G$.
+Let $G$ be a split connected reductive algebraic group over $\mathbb{C}$ (or over $\overline{\mathbb{F}}_q$ with $\ell$-adic coefficients, $\ell \ne p$), let $\Lambda$ be a commutative Noetherian ring of finite global dimension (e.g. $\mathbb{C}$ or $\mathbb{Z}$ in the complex analytic topology, or $\overline{\mathbb{Q}}_\ell$, $\mathbb{Z}_\ell$, or $\mathbb{F}_\ell$ for $\ell$-adic étale sheaves over $\overline{\mathbb{F}}_q$), and let $\widehat{G}_\Lambda$ be the split reductive Chevalley group scheme over $\Lambda$ whose root datum is dual to that of $G$.
 
 **Theorem (Geometric Satake equivalence: Lusztig, Ginzburg, Beilinson–Drinfeld, Mirković–Vilonen).**
 
