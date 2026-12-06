@@ -10,13 +10,13 @@ $$ F_v(x)=x\prod_{i=1}^d \Bigl(F_{u_i}(x)+H_{u_i}(x)+\frac{F_{u_i}(x)+G_{u_i}(x)
 
 The number of convex $k$-colorings of the leaves of $\mathcal T$ is $f_k(r)+h_k(r)$ for the root $r$, so the total $p(\mathcal T)$ is $F_r(1)+H_r(1)$.
 
-## Depends on
-
-- [Number of convex colorings of a rooted binary tree](number-of-convex-colorings-of-a-rooted-binary-tree.md)
-
 ## Expansion
 
 At an uncolored $v$ the children's subtrees are colored independently by minimal colorings ($F+H$ each). If $v$ is colored, the set $I$ of children sharing its color contributes semiminimal colorings of type $F+G$ divided by $x$ (the shared color is counted once), the others minimal colorings; expanding the product over all subsets and removing $|I|=0$ (the term $xH_v$) and $|I|=1$ (the term $G_v$) gives $F_v$. The recursion is computed bottom-up in polynomial time. The paper extends it to *cactus networks* (rooted networks whose underlying undirected graph is a cactus, so each edge lies on at most one cycle, generalizing galled trees) by an inclusion–exclusion over the two branches between a source and its sink.
+
+Statement prerequisites:
+
+- [Number of convex colorings of a rooted binary tree](number-of-convex-colorings-of-a-rooted-binary-tree.md)
 
 ## Sources
 
