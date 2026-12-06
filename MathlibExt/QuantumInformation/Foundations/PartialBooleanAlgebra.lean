@@ -31,7 +31,7 @@ universe u
 /-- **Partial Boolean structure.** The data of a partial Boolean algebra on a set $A$:
 distinguished elements $0_A, 1_A \in A$, a binary relation $\odot_A$ on $A$ (commeasurability),
 a function $\neg_A : A \to A$, and functions $\vee_A, \wedge_A : \odot_A \to A$, defined only on
-commeasurable pairs. The axioms are `PartialBooleanStructure.IsPartialBooleanAlgebra`. -/
+commeasurable pairs. -/
 structure PartialBooleanStructure (A : Type u) where
   /-- The bottom element $0_A$. -/
   zero : A
@@ -53,8 +53,7 @@ variable {A : Type u} (P : PartialBooleanStructure A)
 /-- **The operations form a Boolean algebra on a subset.** For a partial Boolean structure $P$ on
 $A$ and a subset $T \subseteq A$, the tuple $(T, 0_A, 1_A, \neg_A|_T, \vee_A|_T, \wedge_A|_T)$ is a
 Boolean algebra: there is a Boolean algebra structure on $T$ whose bottom, top, complement, join
-and meet are $0_A$, $1_A$, $\neg_A$, $\vee_A$ and $\wedge_A$ (in particular $T$ is closed under
-these operations). -/
+and meet are $0_A$, $1_A$, $\neg_A$, $\vee_A$ and $\wedge_A$. -/
 def FormsBooleanAlgebraOn (T : Set A) : Prop :=
   ∃ B : BooleanAlgebra T, letI := B;
     ((⊥ : T) : A) = P.zero ∧ ((⊤ : T) : A) = P.one ∧
@@ -112,11 +111,8 @@ end PartialBooleanStructure
 
 /-- **Closure under collapse.** A class $\mathcal{C}$ of partial Boolean structures (each bundled
 with its carrier) is closed under collapse if for every $A \in \mathcal{C}$ and every
-$a \in A$ with $a \ne 0_A$, the $\circledcirc$-quotient $A \backslash \circledcirc$ for
-$\circledcirc = \{(a, 1_A)\}$ lies in $\mathcal{C}$.
-
-The quotient is determined only up to isomorphism, and the source takes every class to be closed
-under isomorphism; accordingly, membership is asserted for some $\circledcirc$-quotient. -/
+$a \in A$ with $a \ne 0_A$, some $\circledcirc$-quotient of $A$ by
+$\circledcirc = \{(a, 1_A)\}$ lies in $\mathcal{C}$. -/
 def ClosedUnderCollapse (C : Set (Σ A : Type u, PartialBooleanStructure A)) : Prop :=
   ∀ X ∈ C, ∀ a : X.1, a ≠ X.2.zero →
     ∃ Y ∈ C, ∃ υ : X.1 → Y.1,
