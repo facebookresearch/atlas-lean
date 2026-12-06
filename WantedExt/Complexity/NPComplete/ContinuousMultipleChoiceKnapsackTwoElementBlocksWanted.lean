@@ -24,9 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackWanted
+public import CSLibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackTwoElementBlocksDefs
 
 @[expose] public section
 
@@ -46,7 +44,7 @@ rational numbers `rᵢ`, `0 ≤ rᵢ ≤ 1`, to these elements, such that `∑ r
 `∑ rᵢ · v(uᵢ) ≥ K`?
 
 This is the restriction of [MP11] CONTINUOUS MULTIPLE CHOICE KNAPSACK
-(`WantedExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackWanted`) stated in its comment.
+(`CSLibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackDefs`) stated in its comment.
 The instance type (the blocks `Uᵢ` as lists of `(s(u), v(u))` pairs, `B`, `K`),
 `ContinuousMultipleChoiceKnapsack.WellFormed` (nonempty blocks, positive sizes, values and
 bounds) and `ContinuousMultipleChoiceKnapsackFeasible` are reused unchanged; the restriction
@@ -62,21 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed CONTINUOUS MULTIPLE CHOICE KNAPSACK instance
-whose blocks have at most two elements. -/
-def WellFormed (i : ContinuousMultipleChoiceKnapsackInstance) : Prop :=
-  ContinuousMultipleChoiceKnapsack.WellFormed i ∧ ∀ g ∈ i.1, g.length ≤ 2
-
-open Classical in
-/-- CONTINUOUS MULTIPLE CHOICE KNAPSACK with blocks of at most two elements as a decision
-problem over bitstrings. -/
-noncomputable def continuousMultipleChoiceKnapsackTwoElementBlocksDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ContinuousMultipleChoiceKnapsackInstance) x with
-  | some i => decide (WellFormed i ∧ ContinuousMultipleChoiceKnapsackFeasible i)
-  | none => false
 
 /-- **CONTINUOUS MULTIPLE CHOICE KNAPSACK with blocks of at most two elements belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
