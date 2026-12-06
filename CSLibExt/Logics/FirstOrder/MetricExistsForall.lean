@@ -21,16 +21,18 @@ rational constants. Indices in the two sorts are separate. Within each quantifie
 group variables by sort: existential variables of either sort precede all universal variables.
 The matrix is quantifier-free, so no other alternations can be encoded.
 
-Source: Solovay, Arthan and Harrison, *Some new results on decidability for elementary algebra
-and geometry*, arXiv:0904.3482v3, §§2 and 4.2.
+Source: R. M. Solovay, R. D. Arthan and J. Harrison, *Some new results on decidability for
+elementary algebra and geometry*, Ann. Pure Appl. Logic 163(12) (2012) 1765–1802,
+doi:10.1016/j.apal.2012.04.003; numbering of arXiv:0904.3482v3, §§2 and 4.2.
 -/
 
 @[expose] public section
 
 namespace Cslib.Logic.MetricExistsForall
 
-/-- Real terms in `s` scalar and `p` point variables. Point terms are variables; distance
-is the operation that connects the two sorts. -/
+/-- Scalar terms in `s` scalar and `p` point variables: variables `scalar i`, rational constants
+`rat q`, `neg a`, `plus a b`, `times a b`, and distances `distance i j` between point
+variables. -/
 inductive Term (s p : ℕ) where
   | scalar (i : Fin s)
   | rat (q : ℚ)
@@ -74,8 +76,9 @@ def QF.Realize (v : Fin s → ℝ) (w : Fin p → X) : QF s p → Prop
   | .neg a => ¬ a.Realize v w
   | .conj a b => a.Realize v w ∧ b.Realize v w
 
-/-- An existential block followed by a universal block, either possibly empty. The matrix
-can use only the variables declared in these blocks. -/
+/-- An existential-universal sentence: `es` existential scalar and `ep` existential point
+variables, then `us` universal scalar and `up` universal point variables, with a quantifier-free
+`matrix : QF (es + us) (ep + up)` listing each sort's existential variables first. -/
 structure Sentence where
   es : ℕ
   ep : ℕ
@@ -140,7 +143,8 @@ theorem Sentence.code_injective : Function.Injective Sentence.code := by
   obtain ⟨rfl, rfl, rfl, rfl, h⟩ := h
   rw [QF.code_injective h]
 
-/-- A nonempty metric point sort. The scalar sort is always the standard real field. -/
+/-- A nonempty metric space, the point sort: a type `carrier` with `MetricSpace` and `Nonempty`
+instances. The scalar sort is always the standard real field. -/
 structure Space where
   carrier : Type
   [metric : MetricSpace carrier]

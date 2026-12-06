@@ -24,9 +24,11 @@ public section
 
 namespace Cslib.Logic.MetricExistsForall
 
-/-- For every class of metric spaces containing the integer line, its valid existential-universal
-sentences form an undecidable set. R. Solovay, R. Arthan and J. Harrison, *Some new results on
-decidability for elementary algebra and geometry*, arXiv:0904.3482v3, Theorem 9, p. 34. -/
+/-- For every class of nonempty metric spaces containing the integer line, its valid
+existential-universal sentences form an undecidable set. R. M. Solovay, R. D. Arthan and
+J. Harrison, *Some new results on decidability for elementary algebra and geometry*, Ann. Pure
+Appl. Logic 163(12) (2012) 1765–1802, doi:10.1016/j.apal.2012.04.003; numbering of
+arXiv:0904.3482v3, Theorem 9, p. 34. -/
 public theorem_wanted not_tm2Decidable_validCodes_of_integerLine_mem :
   ∀ (K : Set Space), integerLine ∈ K → ¬ Cslib.Decidability.TM2Decidable (· ∈ ValidCodes K)
 
