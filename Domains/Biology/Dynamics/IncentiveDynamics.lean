@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Kullback–Leibler Lyapunov stability of incentive dynamics
 
 An **incentive** is a map `φ : ℝ^ι → ℝ^ι` on a finite strategy type `ι`. Its **incentive
-dynamic** (Fryer; Harper and Fryer, Section 2, equation (1)) is the autonomous equation
+dynamic** (Harper and Fryer, Section 2, equation (1)) is the autonomous equation
 
   `x_i' = φ_i(x) - x_i ∑_j φ_j(x)`,
 
@@ -66,9 +66,10 @@ Kullback–Leibler divergence `D(x) = ∑_i p_i log(p_i / x_i)` is
 Clause 2 needs no regularity of `φ`: by clause 1's computation the orbital derivative of `D` at an
 interior state `x` is minus the incentive stability gap `∑_i p_i φ_i(x) / x_i - ∑_i φ_i(x)`, and
 `D(x) > 0` for every other interior state `x` of the simplex (Gibbs' inequality). For clause 3,
-a forward solution keeps `∑_i x_i(t) = 1` as long as it stays where `φ` is continuous, since
-`(∑_i x_i)' = (∑_j φ_j(x)) (1 - ∑_i x_i)` (Grönwall), and then `D` is nonincreasing along it; the
-stability and attraction arguments are Lyapunov's direct method on the compact annuli
+a forward solution with `∑_i x_i(0) = 1` keeps `∑_i x_i(t) = 1` as long as it stays where `φ` is
+continuous, since `(∑_i x_i)' = (∑_j φ_j(x)) (1 - ∑_i x_i)` (Grönwall), and then `D` is
+nonincreasing along it while it stays near `p`; the stability and attraction arguments are
+Lyapunov's direct method on the compact annuli
 `{y ∈ Δ | a ≤ ‖y - p‖ ≤ b}`. For clause 4, the incentive is multiplied by a smooth bump equal to
 `1` near `p`; the truncated field is `C¹` with compact support, hence globally Lipschitz, so it has
 a global solution, and clause 3 for the truncated incentive keeps that solution where the bump
@@ -77,9 +78,9 @@ equals `1`.
 The source states its Theorem 1 for every time scale `ℝ` and `hℤ`, `0 < h ≤ 1`. Only the
 continuous-time statement is formalized; for `h = 1` the page gives a counterexample (the
 replicator incentive with fitness `x ↦ (6 x_2, 6 x_1)` and `p = (1/2, 1/2)`), which is not
-formalized here. The source's
-Theorem 2 (asymptotic stability of an interior ESS under payoff-positive dynamics, after Cressman)
-is stated, not proved, in `WantedExt.Biology.Dynamics.IncentiveDynamicsWanted`.
+formalized here. The source's Theorem 2 (asymptotic stability of an interior ESS under
+payoff-positive dynamics, which the source gives as a paraphrase of a result of Cressman) is
+stated, not proved, in `WantedExt.Biology.Dynamics.IncentiveDynamicsWanted`.
 
 ## References
 
