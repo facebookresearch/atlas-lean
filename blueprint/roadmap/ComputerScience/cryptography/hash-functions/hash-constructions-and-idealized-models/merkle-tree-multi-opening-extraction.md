@@ -6,12 +6,14 @@ Let a Merkle tree over a collision-resistant hash commit to a table, and suppose
 
 Two verifying openings of the same position with different leaf values give a collision on the first level where the recomputed paths agree.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Merkle root](../merkle-trees/root.md)
 - [Merkle verifier](../merkle-trees/verify.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Constructive soundness of Merkle inclusion proofs](../merkle-trees/verify-sound-find-collision.md)
 
