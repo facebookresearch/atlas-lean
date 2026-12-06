@@ -26,8 +26,10 @@ is the finite type `V`, so `n = Fintype.card V`; ballots may be empty.
 
 Sources: H. Aziz, M. Brill, V. Conitzer, E. Elkind, R. Freeman and T. Walsh,
 *Justified Representation in Approval-Based Committee Voting*, Social Choice and Welfare
-48(2) (2017), arXiv:1407.8269; M. Lackner and P. Skowron, *Multi-Winner Voting with Approval
-Preferences*, SpringerBriefs in Intelligent Systems (2023), arXiv:2007.01795. -/
+48(2) (2017) 461–485, Theorem 6 and its proof, p. 471 (the removal contributions; also
+arXiv:1407.8269v4, pp. 10–11); M. Lackner and P. Skowron, *Multi-Winner Voting with Approval
+Preferences*, SpringerBriefs in Intelligent Systems (2023), Section 4.2, proof of Theorem 4.3
+(the addition formula), arXiv:2007.01795v5, p. 61. -/
 public theorem_wanted pavScore_marginal_contributions {V C : Type*} [Fintype V]
     [Fintype C] [DecidableEq C] (A : V → Finset C) (k : ℕ)
     (hk_pos : 1 ≤ k) (hk_le : k ≤ Fintype.card C) (W : Finset C) (hW : W.card = k) :
