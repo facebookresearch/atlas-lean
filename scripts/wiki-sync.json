@@ -96103,6 +96103,7 @@
 "MathlibExt.Geometry.LinearProgramming.dot_product_eq_of_isMaxOn_inter_halfspace": "5b24324501f8f4d2",
 "MathlibExt.Geometry.LinearProgramming.dot_product_eq_of_violated_constraint": "ef9a79aebc3b9c87",
 "MathlibExt.Geometry.LinearProgramming.exists_coordinate_extension_iff_fourier_motzkin": "ae42d5a764120e92",
+"MathlibExt.Geometry.LinearProgrammingCentralPathWanted.existsUnique_centralPath": "2f873849c0da1d9d",
 "MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry.LinearProgram": "0ad16b95ffa73030",
 "MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry.LinearProgram.EncodingSizes": "43d0fbaa1cdd1f98",
 "MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry.LinearProgram.convex_feasible": "51be0ca70903f848",

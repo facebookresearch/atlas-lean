@@ -2124,6 +2124,7 @@
   "WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted": {"to": "Geometry/discrete-geometry", "title": "The joints problem"},
   "WantedExt/Geometry/KuperbergInnerProductVarianceAIMConvexGeometryProblem13Wanted": {"to": "Geometry/convex-geometry", "title": "Extremal volume and area bounds"},
   "WantedExt/Geometry/LineAvoidingBlockersErdosProblem105Wanted": {"to": "Geometry/discrete-geometry", "title": "Lines avoiding a set of blockers"},
+  "WantedExt/Geometry/LinearProgrammingCentralPathWanted": {"to": "Geometry/convex-geometry", "title": "Linear programming"},
   "WantedExt/Geometry/LinesInEuclideanThreeSpaceShared": {"to": "Geometry/discrete-geometry", "title": "Lines in three-dimensional Euclidean space"},
   "WantedExt/Geometry/MilnorConjectureKirbyProblem515Wanted": {"to": "Geometry/riemannian-geometry", "title": "Curvature of Riemannian manifolds"},
   "WantedExt/Geometry/MirroredRoomIlluminationAMR38Problem0009Wanted": {"to": "Geometry/euclidean-geometry/polygons", "title": "Illumination of mirrored rooms"},
