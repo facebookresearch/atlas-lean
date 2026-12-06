@@ -22706,6 +22706,7 @@
   "MathlibExt/Analysis/Fourier/AddCircleMulti/Derivative": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Fourier coefficients of derivatives on the torus"},
   "WantedExt/Analysis/WignerSemicircleWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Analysis/WirsingConstantWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Gauss–Kuzmin–Wirsing operator"},
+  "WantedExt/Biology/AhoCorasickOccurrenceCountWanted": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Aho–Corasick automata for motif counting"},
   "WantedExt/Biology/AhoTreeCharacterizationWanted": {"to": "Biology/phylogenetics", "title": "Best match graphs and orthology"},
   "WantedExt/Biology/AnisotropicParallelLinesWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains"},
   "WantedExt/Biology/AsynchronousHIndexCorenessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
