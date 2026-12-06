@@ -1,6 +1,6 @@
 # Logarithmic lower bound for the union of separated unit tubes
 
-For each natural $n\ge2$ there is a real $c>0$ with the following property for every natural $m$, every real $0<\delta\le1$, and any unit vectors $v_i$ and centers $x_i$ in $\mathbb R^n$ indexed by $i\in\{0,\ldots,m-1\}$. Require $|v_i-v_j|\ge\delta$ for distinct indices. Define $T_i=\bigcup_{-1/2\le t\le1/2}B(x_i+tv_i,\delta)$ with **open** balls. Then
+The statement that for each natural $n\ge2$ there is a real $c>0$ with the following property for every natural $m$, every real $0<\delta\le1$, and any unit vectors $v_i$ and centers $x_i$ in $\mathbb R^n$ indexed by $i\in\{0,\ldots,m-1\}$: if $|v_i-v_j|\ge\delta$ for distinct indices and $T_i=\bigcup_{-1/2\le t\le1/2}B(x_i+tv_i,\delta)$, with **open** balls, then
 
 $$
 \operatorname{vol}\left(\bigcup_i T_i\right)\ge
@@ -8,6 +8,10 @@ $$
 $$
 
 Volume is the real conversion of Lebesgue measure, finite here. The distance of directions is their Euclidean distance as unit vectors, not distance between unoriented lines. The centers are unrestricted, and no lower bound on $m$ is assumed.
+
+## Remarks
+
+The unrefereed OpenAI manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026) states a logarithmic bound for tubes in another form, for the Kakeya maximal operator (Corollary 9.1), and claims the Kakeya maximal conjecture (Section 1.1); see [the page of that conjecture](kakeya-maximal-every-positive-loss.md).
 
 ## Depends on
 
@@ -25,9 +29,4 @@ Split the logarithmic extension transfer and global localization from the final 
 
 ## Sources
 
-- OpenAI Math, [`tube_union_logarithmic`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/MeasureTheory/Kakeya/Logarithmic.lean#L64-L70).
-- [Family scope and accompanying paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/079.md).
-- [Definitions in `Definitions.lean`, lines 68–79](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Fourier/LocalSmoothing/Definitions.lean#L68-L79).
-- [Definitions in `Basic.lean`, lines 8–11](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Fourier/Wave/Basic.lean#L8-L11).
-- [Definitions in `Definitions.lean`, lines 13–20](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/MeasureTheory/Kakeya/Definitions.lean#L13-L20).
-- [Definitions in `Logarithmic.lean`, lines 13–58](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/MeasureTheory/Kakeya/Logarithmic.lean#L13-L58).
+- OpenAI, "Local smoothing for the Euclidean wave equation", manuscript dated 25 October 2026, Section 1.1 and Corollary 9.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf>. The source is an unrefereed preprint.
