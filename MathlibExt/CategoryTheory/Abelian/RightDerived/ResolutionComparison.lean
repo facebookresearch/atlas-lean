@@ -247,8 +247,16 @@ private theorem nativeChosenResolution_isoRightDerivedObj
   change H.map (M.map R.iso.hom ≫
     (F.mapHomotopyCategoryFactors (ComplexShape.up ℕ)).hom.app R.cocomplex) ≫ e.hom =
       e.hom
-  rw [hR, M.map_id, Functor.mapHomotopyCategoryFactors_hom_app,
-    Category.id_comp, H.map_id, Category.id_comp]
+  rw [hR]
+  let Z := (HomotopyCategory.quotient D (ComplexShape.up ℕ)).obj
+    ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex)
+  have hsingle : M.map (𝟙 (Q.obj R.cocomplex)) ≫
+      (F.mapHomotopyCategoryFactors (ComplexShape.up ℕ)).hom.app R.cocomplex =
+        𝟙 Z := by
+    change M.map (𝟙 (Q.obj R.cocomplex)) ≫ 𝟙 Z = 𝟙 Z
+    exact (Category.comp_id _).trans (M.map_id (Q.obj R.cocomplex))
+  exact (congrArg (fun f => H.map f ≫ e.hom) hsingle).trans
+    ((congrArg (fun f => f ≫ e.hom) (H.map_id Z)).trans (Category.id_comp e.hom))
 
 private theorem nativeRightDerivedCompIso_hom_app
     (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive]
