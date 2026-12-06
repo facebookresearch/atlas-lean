@@ -25210,6 +25210,7 @@
   "WantedExt/GroupTheory/SchmidtSubgroupsSigmaSubnormalKourovka19Problem85Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Schmidt subgroups"},
   "WantedExt/GroupTheory/SchurWeylWanted": {"to": "RepresentationTheory/lie-and-topological-representations", "title": "Schur–Weyl duality"},
   "WantedExt/GroupTheory/ScottishBook90Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Dense two-generated subgroups of Lie groups"},
+  "WantedExt/GroupTheory/SemidirectProductCentralExtensionWanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Semidirect products and split extensions"},
   "WantedExt/GroupTheory/SeparableMetrizableGroupSymEmbeddingKourovka18Problem36Wanted": {"to": "GroupTheory/permutation-groups/infinite-permutation-groups", "title": "Subgroups of the infinite symmetric group"},
   "WantedExt/GroupTheory/SharplyTwoTransitiveAbelianNormalKourovka11Problem52Wanted": {"to": "GroupTheory/permutation-groups/infinite-permutation-groups", "title": "Sharply 2-transitive groups"},
   "WantedExt/GroupTheory/SimpleFinitelyGeneratedRightOrderableKourovka16Problem50Wanted": {"to": "GroupTheory/orderable-groups", "title": "Simple right-orderable groups"},
