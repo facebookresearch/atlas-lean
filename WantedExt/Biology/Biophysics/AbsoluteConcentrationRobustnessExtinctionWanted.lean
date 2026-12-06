@@ -66,9 +66,7 @@ one, and have a positive equilibrium of the deterministic mass-action system for
 rate constants `k`. Suppose two non-terminal complexes `y₁` and `y₂` differ only in species
 `i`, with `y₁ - y₂ = k eᵢ` for some `k > 0`. Then, for the stochastic model with
 stoichiometrically admissible kinetics, from every state `x` the chain reaches a state `x'`
-from which every reachable state has every non-terminal complex turned off. As the network is
-conservative, the chain moves on a finite set, so this is the same as absorption, with
-probability one, in a set of states at which no non-terminal complex can react.
+from which every reachable state has every non-terminal complex turned off.
 
 Source: D. F. Anderson, G. A. Enciso, M. D. Johnston, J. R. Soc. Interface 11 (2014) 20130943,
 Section 3.1, extinction corollary to Theorem 3.2 (Theorem 2 in arXiv:1310.3761v2). -/
