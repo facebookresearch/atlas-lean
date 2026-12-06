@@ -1,4 +1,6 @@
 # Scan Minimum
 
-Rescan after permuting the phenotype's sample indices, with genotype dosages fixed.
-`nominal` supplies the nominal Pearson-correlation association-test p-value.
+The smallest, over the `L` variants, of the nominal p-value of the phenotype with its samples
+permuted by `σ` against variant `i`'s unpermuted dosages, for a supplied nominal test; the identity
+permutation gives the observed minimum. Ongen et al. (2015, Section 2.2) use the Pearson-correlation
+test.
