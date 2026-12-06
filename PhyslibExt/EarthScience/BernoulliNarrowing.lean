@@ -12,24 +12,31 @@ public import PhyslibExt.EarthScience.BernoulliStreamline
 /-!
 # Pressure difference across a narrowing for an ideal fluid
 
-Blood, like any incompressible fluid in steady flow, speeds up where its tube narrows, and its
-pressure drops there. Along a streamline of a steady inviscid flow of constant density `ρ > 0`,
-take two points of equal potential, in cross-sections of areas `A₁` and `A₂` with uniform axial
-speeds `v₁` and `v₂`. Continuity of the volume flow, `A₁ v₁ = A₂ v₂`, and the constancy of the
-Bernoulli head along the streamline give `p₁ - p₂ = (ρ v₁² / 2) (A₁² / A₂² - 1)`.
+Blood, like any incompressible fluid in steady flow, speeds up where its tube narrows, and, for
+nonzero flow at equal potential in the ideal model, its pressure drops there. For two sections of
+areas `A₁` and `A₂` with uniform axial speeds `v₁` and `v₂`, continuity of the volume flow,
+`A₁ v₁ = A₂ v₂`, and the equality of the Bernoulli heads at equal potential give
+`p₁ - p₂ = (ρ v₁² / 2) (A₁² / A₂² - 1)`, at two points of a streamline of a steady inviscid flow of
+constant density `ρ > 0` in particular.
 
 ## i. Overview
 
-`EarthScience.bernoulli_along_streamline` gives the equality of the Bernoulli head
-`p / ρ + ‖u‖² / 2 + Φ` at the two points. With equal potentials and `‖u‖ = |vᵢ|` there, it is
-`p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2`, and continuity turns `v₂` into `A₁ v₁ / A₂`. When the tube
+For a density `ρ > 0`, continuity `A₁ v₁ = A₂ v₂` with `A₂ > 0` and the equality of the two
+heads, `p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2`, give the pressure difference: substituting
+`v₂ = A₁ v₁ / A₂` turns `p₁ - p₂ = ρ (v₂² - v₁²) / 2` into the formula in `A₁ / A₂`. When the tube
 narrows, `A₂ < A₁`, and the fluid moves, the pressure is lower and the speed higher in the
 narrowing. No viscous losses, unsteadiness or wall compliance are modelled.
 
+Along a streamline of a steady flow, `EarthScience.bernoulli_along_streamline` gives the equality
+of the Bernoulli head `p / ρ + ‖u‖² / 2 + Φ` at the two points. With equal potentials and
+`‖u‖ = |vᵢ|` there, it is the equality of the two heads above.
+
 ## ii. Key results
 
-- `EarthScience.pressure_sub_eq_of_streamline`: the pressure difference between the two sections,
-  and the lower pressure and higher speed in a narrowing.
+- `EarthScience.pressure_sub_eq_of_head_eq`: the pressure difference between the two sections from
+  continuity and the equality of the heads, and the lower pressure and higher speed in a narrowing.
+- `EarthScience.pressure_sub_eq_of_streamline`: the same conclusions at two points of equal
+  potential on a streamline of a steady inviscid flow.
 
 ## iii. Table of contents
 
@@ -48,6 +55,38 @@ narrowing. No viscous losses, unsteadiness or wall compliance are modelled.
 namespace EarthScience
 
 /-! ## A. Pressure difference across a narrowing -/
+
+/-- **Pressure difference across a narrowing, from continuity and equal heads.** Let `ρ > 0`, and
+let `p₁`, `p₂`, `v₁`, `v₂`, `A₁` and `A₂ > 0` be reals with continuity `A₁ v₁ = A₂ v₂` and equal
+heads `p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2`. Then:
+
+1. `p₁ - p₂ = (ρ v₁² / 2) (A₁² / A₂² - 1)`;
+2. if moreover `A₂ < A₁` and `v₁ ≠ 0`, then `p₂ < p₁` and `|v₁| < |v₂|`.
+
+Source: W. Moebs, S. J. Ling, J. Sanny, *University Physics Volume 1*, OpenStax (2016) (the
+version read): Section 14.5, "Fluid Dynamics", equation (14.14), the equation of continuity for an
+incompressible fluid; Section 14.6, "Bernoulli's Equation", equation (14.16) and "Bernoulli's
+principle", its form `p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2` at constant depth. The formula in terms of
+`A₁ / A₂` is derived here from these two equations. -/
+theorem pressure_sub_eq_of_head_eq {ρ p₁ p₂ v₁ v₂ A₁ A₂ : ℝ} (hρ : 0 < ρ) (hA₂ : 0 < A₂)
+    (hcont : A₁ * v₁ = A₂ * v₂) (hhead : p₁ + ρ * v₁ ^ 2 / 2 = p₂ + ρ * v₂ ^ 2 / 2) :
+    p₁ - p₂ = ρ * v₁ ^ 2 / 2 * (A₁ ^ 2 / A₂ ^ 2 - 1) ∧
+      (A₂ < A₁ → v₁ ≠ 0 → p₂ < p₁ ∧ |v₁| < |v₂|) := by
+  have hv₂' : v₂ = A₁ * v₁ / A₂ := by
+    rw [eq_div_iff hA₂.ne', mul_comm, hcont]
+  have h1 : p₁ - p₂ = ρ / 2 * (v₂ ^ 2 - v₁ ^ 2) := by linarith
+  have hdiff : p₁ - p₂ = ρ * v₁ ^ 2 / 2 * (A₁ ^ 2 / A₂ ^ 2 - 1) := by
+    rw [h1, hv₂']
+    field_simp
+  refine ⟨hdiff, fun hA hv => ⟨?_, ?_⟩⟩
+  · have hratio : 1 < A₁ ^ 2 / A₂ ^ 2 := by
+      rw [one_lt_div (by positivity)]
+      nlinarith
+    have hv : 0 < v₁ ^ 2 := by positivity
+    nlinarith [hdiff, mul_pos (mul_pos hρ hv) (sub_pos.2 hratio)]
+  · rw [hv₂', abs_div, abs_mul, abs_of_pos hA₂, abs_of_pos (hA₂.trans hA), lt_div_iff₀ hA₂]
+    have : 0 < |v₁| := abs_pos.2 hv
+    nlinarith
 
 /-- **Pressure difference across a narrowing for an ideal fluid.** Let `u` be a steady velocity
 field, `p` a pressure and `Φ` a potential on three-dimensional Euclidean space, and `ρ > 0` a
@@ -87,22 +126,9 @@ theorem pressure_sub_eq_of_streamline
   have hhead := EarthScience.bernoulli_along_streamline u p Φ ρ hρ γ hs hs' hγ hu hp hΦ hEuler
     ha hb
   rw [hv₁, hv₂, sq_abs, sq_abs, hheight] at hhead
-  have hv₂' : v₂ = A₁ * v₁ / A₂ := by
-    rw [eq_div_iff hA₂.ne', mul_comm, hcont]
-  have h1 : p (γ a) - p (γ b) = ρ / 2 * (v₂ ^ 2 - v₁ ^ 2) := by
+  have h : p (γ a) + ρ * v₁ ^ 2 / 2 = p (γ b) + ρ * v₂ ^ 2 / 2 := by
     field_simp at hhead
     linarith
-  have hdiff : p (γ a) - p (γ b) = ρ * v₁ ^ 2 / 2 * (A₁ ^ 2 / A₂ ^ 2 - 1) := by
-    rw [h1, hv₂']
-    field_simp
-  refine ⟨hdiff, fun hA hv => ⟨?_, ?_⟩⟩
-  · have hratio : 1 < A₁ ^ 2 / A₂ ^ 2 := by
-      rw [one_lt_div (by positivity)]
-      nlinarith
-    have hv : 0 < v₁ ^ 2 := by positivity
-    nlinarith [hdiff, mul_pos (mul_pos hρ hv) (sub_pos.2 hratio)]
-  · rw [hv₂', abs_div, abs_mul, abs_of_pos hA₂, abs_of_pos (hA₂.trans hA), lt_div_iff₀ hA₂]
-    have : 0 < |v₁| := abs_pos.2 hv
-    nlinarith
+  exact pressure_sub_eq_of_head_eq hρ hA₂ hcont h
 
 end EarthScience

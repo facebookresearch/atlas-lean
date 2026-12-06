@@ -19,10 +19,14 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Pressure difference across a narrowing checks
 
-A non-vacuity check for `PhyslibExt.EarthScience.BernoulliNarrowing`, on a narrowing along a
-streamline of the stagnation-point flow.
+Non-vacuity checks for `PhyslibExt.EarthScience.BernoulliNarrowing`: numbers satisfying continuity
+and the equality of the heads, and a narrowing along a streamline of the stagnation-point flow.
 
 ## i. Overview
+
+With `ρ = 2`, areas `2` and `1`, speeds `1` and `2` and pressures `4` and `1`, continuity and the
+equality of the heads hold, and `EarthScience.pressure_sub_eq_of_head_eq` gives the pressure
+difference `3`.
 
 The flow is `y ↦ (y₀, -y₁, 0)`, with unit density, pressure `10 - ‖u y‖² / 2` and zero potential.
 Its streamline `γ t = eᵗ e₀ + e⁻ᵗ e₁` meets the hypotheses of
@@ -35,8 +39,9 @@ No new definitions or results are introduced here.
 
 ## iii. Table of contents
 
-- A. The stagnation-point flow and its streamline
-- B. The narrowing
+- A. Continuity and equal heads
+- B. The stagnation-point flow and its streamline
+- C. The narrowing
 -/
 
 @[expose] public section
@@ -45,7 +50,15 @@ open EarthScience
 
 namespace PhyslibExtTest.EarthScience.BernoulliNarrowing
 
-/-! ## A. The stagnation-point flow and its streamline -/
+/-! ## A. Continuity and equal heads -/
+
+/-- With `ρ = 2`, areas `2` and `1`, speeds `1` and `2` and pressures `4` and `1`, continuity and
+the equality of the heads hold, and the pressure difference is `3`. -/
+example : (4 : ℝ) - 1 = 2 * 1 ^ 2 / 2 * (2 ^ 2 / 1 ^ 2 - 1) :=
+  (pressure_sub_eq_of_head_eq (ρ := 2) (p₁ := 4) (p₂ := 1) (v₁ := 1) (v₂ := 2) (A₁ := 2) (A₂ := 1)
+    two_pos one_pos (by norm_num) (by norm_num)).1
+
+/-! ## B. The stagnation-point flow and its streamline -/
 
 local notation "e₀" => EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
 local notation "e₁" => EuclideanSpace.single (1 : Fin 3) (1 : ℝ)
@@ -86,7 +99,7 @@ private lemma euler (y : EuclideanSpace ℝ (Fin 3)) :
   rw [ContinuousLinearMap.fderiv, hfun, hp.fderiv, fderiv_fun_const]
   simp [ContinuousLinearMap.comp_apply, innerSL_apply_apply]
 
-/-! ## B. The narrowing -/
+/-! ## C. The narrowing -/
 
 /-- With `A₁ = ‖u (γ 1)‖ > A₂ = ‖u (γ 0)‖`, the second part of `pressure_sub_eq_of_streamline`
 applies to this flow and gives `p (γ 1) < p (γ 0)`. -/
