@@ -1724,6 +1724,7 @@
   "WantedExt/AlgebraicGeometry/SecantConjectureDivisorFormAMR17Problem0002Wanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Divisor form of the secant conjecture"},
   "WantedExt/Analysis/CompactOperatorSingularValueExpansionWanted": {"to": "Analysis/operator-theory/compact-and-fredholm", "title": "Regularization of ill-posed linear equations"},
   "WantedExt/Analysis/DifferentialDynamicLogicSemanticsWanted": {"to": "Analysis/control-theory", "title": "Hybrid systems"},
+  "WantedExt/Analysis/DiscreteDissipationGainWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
   "WantedExt/Analysis/ErdosProblem1038Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Sublevel sets of real-rooted polynomials (Erdos problem 1038)"},
   "WantedExt/Analysis/ErdosProblem1043Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/ErdosProblem1047Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
