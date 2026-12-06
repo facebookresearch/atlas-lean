@@ -4,7 +4,11 @@
 - [Accessible mutational paths in the House-of-Cards landscape](accessible-adaptive-paths.md)
 
 - [Fitness landscapes as mathematical objects](fitness-landscapes-as-explicit-mathematical-obje.md)
-- [Fitness-valley crossing and stochastic tunneling](fitness-valley-crossing-and-stochastic-tunneling.md)
+- [Moran model with successive neutral mutations](moran-model-with-successive-neutral-mutations.md)
+- [Sequential fixation limit of the waiting time for $m$ mutations](sequential-fixation-limit-of-the-waiting-time-for-m-mutations.md)
+- [Stochastic tunneling limit of the waiting time for two mutations](stochastic-tunneling-limit-of-the-waiting-time-for-two-mutations.md)
+- [Stochastic tunneling limit of the waiting time for $m$ mutations](stochastic-tunneling-limit-of-the-waiting-time-for-m-mutations.md)
+- [Tunneling rate through a neutral or deleterious intermediate in the Moran process](tunneling-rate-through-an-intermediate-in-the-moran-process.md)
 - [Shifting-balance theory](shifting-balance-theory.md)
 - [Boltzmann-averaged free energy of a conformational ensemble](boltzmann-averaged-free-energy-of-a-conformational-ensemble.md)
 - [Ensemble epistasis between mutations that are additive within each conformation](ensemble-epistasis-from-conformational-reweighting.md)
