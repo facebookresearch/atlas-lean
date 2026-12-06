@@ -28,4 +28,3 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [First passage under signal inactivation](first-passage-under-signal-inactivation/README.md)
 - [Probability flow inference from cross-sectional snapshots](probability-flow-inference-from-cross-sectional-snapshots/README.md)
 - [Energy cost of sensory adaptation](energy-cost-of-sensory-adaptation/README.md)
-- [Stochastic chemical kinetics](stochastic-chemical-kinetics/README.md)

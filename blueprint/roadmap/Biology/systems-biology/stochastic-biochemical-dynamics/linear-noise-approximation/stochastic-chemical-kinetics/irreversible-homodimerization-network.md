@@ -19,8 +19,8 @@ which vanishes identically at $n = 0$ and $n = 1$. Matching the macroscopic flux
 ## Depends on
 
 - [Chemical master equation for stochastic reaction networks](chemical-master-equation.md)
-- [Stochastic mass-action propensity at system size N](../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/mass-action-propensity.md)
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Stochastic mass-action propensity at system size N](../../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/mass-action-propensity.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Proof depends on
 
