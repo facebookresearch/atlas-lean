@@ -34066,6 +34066,7 @@
 "Cslib.Crypto.PPML.DReLUFromMSB.msb_eq_testBit": "2be99127f5ae1990",
 "Cslib.Crypto.PPML.DReLUFromMSB.reconstruct_drelu": "38b7a03a588fdc4c",
 "Cslib.Crypto.PPML.DReLUFromMSB.residue_eq_msb_add_lowBits": "87f043c6e69468d6",
+"Cslib.Crypto.PPML.DReLUFromMSB.signBit_from_carry": "70b8b0e57907e87e",
 "Cslib.Crypto.PPML.DReLUFromMSB.toSigned": "c715423cb6ed2f67",
 "Cslib.Crypto.PPML.DReLUFromMSB.toSigned_range": "e7d2aa3dd81bacd8",
 "Cslib.Crypto.PPML.DReLUOddModulus.drelu": "b8ab8f81b0633a0a",
