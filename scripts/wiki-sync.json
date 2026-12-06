@@ -130540,6 +130540,7 @@
 "MetaMathlibExt.exists_isBisectionSequence_nested": "467df30e0094a49f",
 "MetaMathlibExt.exists_isCoveringSystem_merge_prime_power": "f199e9e874f16fc2",
 "MetaMathlibExt.exists_isETiling": "53c06b9dc0806559",
+"MetaMathlibExt.exists_isETiling_countable": "46fe7a793cc8789d",
 "MetaMathlibExt.exists_isETiling_superset": "8cda665e48796095",
 "MetaMathlibExt.exists_isElliptic_card_eq_iff_ramanujan_two_vertices": "48012cba0ca008f0",
 "MetaMathlibExt.exists_isElliptic_frobeniusTrace_eq_iff": "e1500223b0c51f66",
