@@ -29,13 +29,13 @@ open Cslib.Epistemic.QuantifiedAnnouncements (Kind)
 
 universe u v
 
-/-- Public announcement logic with common knowledge, without quantified announcements. -/
-abbrev PALC (Atom : Type u) (Agent : Type v) := Cslib.Epistemic.Formula Atom Agent
-
-/-- APALC, GALC and CALC syntax, with the quantified operator selected by `kind`.
-The `palc` constructor embeds the entire unquantified language, including atoms. -/
+/-- The formulas of APALC, GALC and CALC, given by the grammar
+`φ ::= ψ | ¬φ | φ ∧ φ | K_a φ | C_G φ | [φ]φ | Q φ`, where `ψ` ranges over the formulas of PALC
+(public announcement logic with common knowledge, atoms included), `a` over agents, `G` over
+groups of agents, and the quantifier `Q` is `[!]` for APALC, `[G]` for a group `G` in GALC and
+`[⟨G⟩]` for a group `G` in CALC; each language has only its own quantifier. -/
 inductive Formula (Atom : Type u) (Agent : Type v) (kind : Kind) where
-  | palc (φ : PALC Atom Agent) : Formula Atom Agent kind
+  | palc (φ : Cslib.Epistemic.Formula Atom Agent) : Formula Atom Agent kind
   | neg (φ : Formula Atom Agent kind) : Formula Atom Agent kind
   | and (φ ψ : Formula Atom Agent kind) : Formula Atom Agent kind
   | know (a : Agent) (φ : Formula Atom Agent kind) : Formula Atom Agent kind
@@ -48,18 +48,24 @@ inductive Formula (Atom : Type u) (Agent : Type v) (kind : Kind) where
   | coalition (enabled : kind = .coalition) (G : Set Agent) (φ : Formula Atom Agent kind) :
       Formula Atom Agent kind
 
-/-- Arbitrary public announcement logic with common knowledge. -/
+/-- APALC, arbitrary public announcement logic with common knowledge: the formulas above with
+the arbitrary announcement quantifier `[!]` as the only quantifier. -/
 abbrev APALC (Atom : Type u) (Agent : Type v) := Formula Atom Agent .arbitrary
 
-/-- Group announcement logic with common knowledge. -/
+/-- GALC, group announcement logic with common knowledge: the formulas above with the group
+announcement quantifiers `[G]` as the only quantifiers. -/
 abbrev GALC (Atom : Type u) (Agent : Type v) := Formula Atom Agent .group
 
-/-- Coalition announcement logic with common knowledge. -/
+/-- CALC, coalition announcement logic with common knowledge: the formulas above with the
+coalition announcement quantifiers `[⟨G⟩]` as the only quantifiers. -/
 abbrev CALC (Atom : Type u) (Agent : Type v) := Formula Atom Agent .coalition
 
-/-- Erase the embedding and derived Booleans on precisely the fragment without quantifiers. -/
+/-- The translation of a quantifier-free formula into PALC: an embedded PALC formula maps to
+itself, negation to implication into falsity, and conjunction, knowledge, common knowledge and
+announcement to the same connectives of PALC; it is undefined on any formula in which a
+quantifier occurs. -/
 def Formula.toPALC {Atom : Type u} {Agent : Type v} {kind : Kind} :
-    Formula Atom Agent kind → Option (PALC Atom Agent)
+    Formula Atom Agent kind → Option (Cslib.Epistemic.Formula Atom Agent)
   | .palc φ => some φ
   | .neg φ => φ.toPALC.map Cslib.Epistemic.Formula.not
   | .and φ ψ => do
@@ -74,31 +80,47 @@ def Formula.toPALC {Atom : Type u} {Agent : Type v} {kind : Kind} :
       pure (.announce ψ' φ')
   | .arbitrary _ _ | .group _ _ _ | .coalition _ _ _ => none
 
-/-- One PALC formula for each member of a group. -/
+/-- **PALC announcement profile.** For a group `G` of agents, a choice of one PALC formula for
+each member of `G`. -/
 abbrev Profile (Atom : Type u) (Agent : Type v) (G : Set Agent) :=
-  {a : Agent // a ∈ G} → PALC Atom Agent
+  {a : Agent // a ∈ G} → Cslib.Epistemic.Formula Atom Agent
 
-/-- The conjunction of the members' knowledge of their announced PALC formulas. -/
+/-- A profile holds at a world `s` of the model restricted to the worlds satisfying `D` when every
+member `a` of the group knows its formula `ρ(a)` at `s` in that restricted model. -/
 def Profile.Holds {World : Type*} {Atom : Type u} {Agent : Type v} {G : Set Agent}
     (ρ : Profile Atom Agent G) (M : Model World Atom Agent) (D : World → Prop)
     (s : World) : Prop :=
   ∀ a : {a : Agent // a ∈ G}, SatAt M D (.know a.val (ρ a)) s
 
-/-- The two equivalence-relation interfaces describe the same S5 models. -/
+/-- A model is S5 if and only if every agent's accessibility relation is an equivalence
+relation. -/
 theorem isS5_iff_isEquiv {World : Type*} {Atom : Type u} {Agent : Type v}
     (M : Model World Atom Agent) : M.IsS5 ↔ ∀ a, IsEquiv World (M.rel a) := by
   exact forall_congr' (fun a => equivalence_iff_isEquiv (M.rel a))
 
-/-- Satisfaction on restrictions and satisfiability for finite agents and countable atoms.
-World carriers have no finiteness or countability condition; their universe follows the
-existing quantified-announcement satisfiability predicate. -/
+/-- A semantics for APALC, GALC and CALC, for finite agents and countable atoms: a satisfaction
+relation `M, D, s ⊨ φ` in the model `M` restricted to the worlds satisfying `D`, and a
+satisfiability predicate, subject to the truth clauses of Galimullin and Kuijer (2023,
+Definition 2.3). An embedded PALC formula is true as in PALC; negation and conjunction are
+classical; `K_a φ` holds at `s` when `φ` holds at every world of the restriction that `a`
+cannot distinguish from `s`; `C_G φ` holds when `φ` holds at every world reachable from `s` in
+the restriction by steps of members of `G`; `[ψ]φ` holds when, if `ψ` holds at `s`, `φ` holds at
+`s` in the restriction to the worlds satisfying `ψ`; `[!]φ` holds when `φ` holds after every true
+announcement of a PALC formula; `[G]φ` holds when `φ` holds after every true joint announcement
+of a profile of `G`; and `[⟨G⟩]φ` holds when for every profile of `G` there is a profile of the
+other agents such that, if the first holds, the second holds and `φ` holds after both are
+announced. Formulas of PALC keep their PALC truth values, empty profiles always hold, and
+reachability by the empty group is identity. A formula is satisfiable when it is true at some
+world of some model whose accessibility relations are equivalence relations; worlds range over
+one universe, as in the existing satisfiability predicate for quantified announcements. -/
 structure AnnouncementSemantics (Atom : Type u) (Agent : Type v)
     [Countable Atom] [Finite Agent] where
   satisfies : {World : Type (max u v)} → {kind : Kind} → Model World Atom Agent →
     (World → Prop) → World → Formula Atom Agent kind → Prop
   satisfiable : {kind : Kind} → Formula Atom Agent kind → Prop
   palc_agrees : ∀ {World : Type (max u v)} {kind : Kind}
-    (M : Model World Atom Agent) (D : World → Prop) (s : World) (ψ : PALC Atom Agent),
+    (M : Model World Atom Agent) (D : World → Prop) (s : World)
+    (ψ : Cslib.Epistemic.Formula Atom Agent),
     satisfies (kind := kind) M D s (.palc ψ) ↔ SatAt M D ψ s
   neg_spec : ∀ {World : Type (max u v)} {kind : Kind}
     (M : Model World Atom Agent) (D : World → Prop) (s : World) (φ : Formula Atom Agent kind),
@@ -125,7 +147,7 @@ structure AnnouncementSemantics (Atom : Type u) (Agent : Type v)
   arbitrary_spec : ∀ {World : Type (max u v)} (M : Model World Atom Agent)
     (D : World → Prop) (s : World) (φ : APALC Atom Agent),
     satisfies M D s (.arbitrary rfl φ) ↔
-      ∀ ψ : PALC Atom Agent, SatAt M D ψ s →
+      ∀ ψ : Cslib.Epistemic.Formula Atom Agent, SatAt M D ψ s →
         satisfies M (fun t => D t ∧ SatAt M D ψ t) s φ
   group_spec : ∀ {World : Type (max u v)} (M : Model World Atom Agent)
     (D : World → Prop) (s : World) (G : Set Agent) (φ : GALC Atom Agent),
@@ -140,7 +162,7 @@ structure AnnouncementSemantics (Atom : Type u) (Agent : Type v)
           satisfies M (fun t => D t ∧ ρ.Holds M D t ∧ σ.Holds M D t) s φ
   palc_fragment : ∀ {World : Type (max u v)} {kind : Kind}
     (M : Model World Atom Agent) (D : World → Prop) (s : World)
-    (φ : Formula Atom Agent kind) (ψ : PALC Atom Agent),
+    (φ : Formula Atom Agent kind) (ψ : Cslib.Epistemic.Formula Atom Agent),
     φ.toPALC = some ψ → (satisfies M D s φ ↔ SatAt M D ψ s)
   empty_profile : ∀ {World : Type (max u v)} (M : Model World Atom Agent)
     (D : World → Prop) (s : World) (ρ : Profile Atom Agent ∅), ρ.Holds M D s

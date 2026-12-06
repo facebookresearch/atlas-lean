@@ -1,3 +1,4 @@
-# Profile
+# PALC announcement profile
 
-One PALC formula for each member of a group.
+For a group `G` of agents, a choice of one PALC formula for
+each member of `G`.
