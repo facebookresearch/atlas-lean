@@ -13,16 +13,19 @@ public import MathlibExt.Probability.Distributions.NegativeBinomialMeasure
 /-!
 # Zero replacement of count distributions
 
-In a draw from a law `ν` on `ℕ`, a zero is overlooked with probability `p ∈ [0, 1]` and replaced by
-a fresh draw from `ν`, until a value is retained. The retained value has law
-`∑_{j ≥ 0} (p ν{0})ʲ ((1 - p) ν|_{0} + ν|_{ℕ ∖ {0}})`: `j` overlooked zeros followed by a retained
-draw. Summing the geometric series, it puts mass `(1 - p) ν{0} / (1 - p ν{0})` at `0` and
-`ν{x} / (1 - p ν{0})` at each `x ≥ 1`, a zero-deflated version of `ν`. For a negative binomial law
-with positive mean and `0 < p < 1`, the result is not negative binomial with the same size.
+The zero replacement of a measure `ν` on `ℕ` with overlooking probability `p ∈ [0, 1]` is the
+measure `∑_{j ≥ 0} (p ν{0})ʲ ((1 - p) ν|_{0} + ν|_{ℕ ∖ {0}})`. For a probability law `ν`, it
+describes a draw from `ν` in which a zero is overlooked with probability `p` and replaced by a fresh
+draw from `ν`, until a value is retained: the `j`-th term accounts for `j` overlooked zeros followed
+by a retained value. When `p ν{0} < 1`, summing the geometric series, it puts mass
+`(1 - p) ν{0} / (1 - p ν{0})` at `0` and `ν{x} / (1 - p ν{0})` at each `x ≥ 1`, a zero-deflated
+version of `ν`. For a negative binomial law with positive mean and `0 < p < 1`, the result is not
+negative binomial with the same size.
 
 ## Main definitions
 
-* `ProbabilityTheory.zeroReplacement p ν`: the law of the retained value.
+* `ProbabilityTheory.zeroReplacement p ν`: the measure
+  `∑_{j ≥ 0} (p ν{0})ʲ ((1 - p) ν|_{0} + ν|_{ℕ ∖ {0}})`.
 
 ## Main results
 
@@ -41,19 +44,21 @@ open scoped ENNReal NNReal unitInterval
 
 namespace ProbabilityTheory
 
-/-- **Zero replacement** of a measure `ν` on `ℕ` with overlooking probability `p ∈ [0, 1]`: each
-zero is overlooked with probability `p` and replaced by a fresh draw from `ν`, until a value is
-retained. This is the law of the retained value,
-`∑_{j ≥ 0} (p ν{0})ʲ ((1 - p) ν|_{0} + ν|_{ℕ ∖ {0}})`: `j` overlooked zeros, each with probability
-`p ν{0}`, followed by a retained draw, which is a zero kept with probability `1 - p` or a nonzero
-value. The measure `ν` is arbitrary. -/
+/-- **Zero replacement** of a measure `ν` on `ℕ` with overlooking probability `p ∈ [0, 1]`,
+endpoints included: the measure `∑_{j ≥ 0} (p ν{0})ʲ ((1 - p) ν|_{0} + ν|_{ℕ ∖ {0}})`, where
+`ν|_{0}` and `ν|_{ℕ ∖ {0}}` are the restrictions of `ν` to `{0}` and to `ℕ ∖ {0}`. The measure `ν`
+is arbitrary; it need not be finite or a probability measure. For a probability law `ν`, the
+`j`-th term gives, for each set `A`, the probability that `j` zeros are overlooked, each with
+probability `p` and replaced by a fresh draw from `ν`, before a value in `A` is retained: a zero,
+kept with probability `1 - p`, or a nonzero value. -/
 noncomputable def zeroReplacement (p : I) (ν : Measure ℕ) : Measure ℕ :=
   Measure.sum fun j : ℕ => ((unitInterval.toNNReal p : ℝ≥0∞) * ν {0}) ^ j •
     ((unitInterval.toNNReal (σ p) : ℝ≥0∞) • ν.restrict {0} + ν.restrict {0}ᶜ)
 
 /-- **Masses of a zero-replaced law.** For every measure `ν` on `ℕ`, every `p ∈ [0, 1]` and every
 `x`, the zero replacement of `ν` puts mass `(1 - p ν{0})⁻¹ (1 - p) ν{0}` at `0` and
-`(1 - p ν{0})⁻¹ ν{x}` at `x ≥ 1`, in `ℝ≥0∞`, where `(1 - p ν{0})⁻¹ = ∞` when `p ν{0} ≥ 1`.
+`(1 - p ν{0})⁻¹ ν{x}` at `x ≥ 1`, in `ℝ≥0∞`, with `(1 - p ν{0})⁻¹ = ∞` when `p ν{0} ≥ 1` and
+`∞ · 0 = 0`.
 
 Source: derived here, by summing the geometric series `∑ⱼ (p ν{0})ʲ = (1 - p ν{0})⁻¹`. -/
 theorem zeroReplacement_singleton (p : I) (ν : Measure ℕ) (x : ℕ) :

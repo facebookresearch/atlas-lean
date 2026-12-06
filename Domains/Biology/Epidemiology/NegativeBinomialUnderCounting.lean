@@ -52,9 +52,10 @@ open MathlibExt.Biology.Epidemiology.Superspreading
 
 namespace Domains.Biology.Epidemiology.NegativeBinomialUnderCounting
 
-/-- **Binomial thinning preserves negative-binomial dispersion; zero replacement does not.** Let
-`X` be negative binomial with mean `m ≥ 0` and dispersion `k > 0` (`nbOffspring m k`, with
-probabilities `πₓ = nbPmf m k x`), and let `p_u, p_z ∈ [0, 1]` with `p_z < 1`. Then:
+/-- **Binomial thinning preserves negative-binomial dispersion; zero replacement does not when
+`m > 0` and `p_z > 0`.** Let `X` be negative binomial with mean `m ≥ 0` and dispersion `k > 0`
+(`nbOffspring m k`, with probabilities `πₓ = nbPmf m k x`), and let `p_u, p_z ∈ [0, 1]` with
+`p_z < 1`. Then:
 
 1. if each of the `X` events is missed independently with probability `p_u`, that is
    `D ∣ X ~ Binomial(X, p_u)`, the recorded count `Y = X - D` is negative binomial with mean
