@@ -18,13 +18,13 @@ with $\varphi$ the standard normal density; in particular $\hat\epsilon_{o,g}$ i
 
 Example (Hujoel et al.): with $K = 5\%$, $h^2 = 50\%$ and parental history only, the posterior mean is $-0.10$ for a control with no affected parent, $0.39$ for a control with one affected parent and $1.56$ for a case with two affected parents; case-control GWAS treats the first two identically.
 
-## Depends on
-
-- [Case indicator of the threshold model](../../../../ld-score-regression-and-summary-statistics/liability-scale-heritability-from-ld-score-regre/case-ind.md)
-
 ## Expansion
 
 Since $(\epsilon_{o,g}, \epsilon_o)$ is bivariate normal with $\mathrm{Cov}(\epsilon_{o,g}, \epsilon_o) = h^2$ and $\mathrm{Var}(\epsilon_o) = 1$, $E[\epsilon_{o,g} \mid \epsilon_o] = h^2 \epsilon_o$, and the mean of a standard normal truncated to $[T, \infty)$ is $\varphi(T)/K$ (to $(-\infty, T)$ it is $-\varphi(T)/(1-K)$); the tower property gives the closed form. With relatives, conditioning on several threshold events has no simple closed form; the Pearson–Aitken selection formula gives an analytical approximation, while Monte Carlo sampling from the multivariate normal (with conditional resampling in the tails until each configuration's standard error is below $0.01$) handles arbitrary configurations, including the "at least one sibling" event. Using the posterior mean of the genetic component rather than of the total liability integrates out environmental noise and raises association power.
+
+Statement prerequisites:
+
+- [Case indicator of the threshold model](../../../../ld-score-regression-and-summary-statistics/liability-scale-heritability-from-ld-score-regre/case-ind.md)
 
 ## Sources
 
