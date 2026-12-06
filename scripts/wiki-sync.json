@@ -149304,6 +149304,8 @@
 "RectilinearRectangle.integral_vertical_eq_indentedPathIntegral_add_boundaryIntegral": "845e149585ac1b63",
 "RectilinearRectangle.ofBounds": "57795ad1c1a52014",
 "RegularExpression.ACIEquiv": "142d31e384a9d917",
+"RegularExpression.DerivativesModuloACIWanted.ACIEquiv": "c4c0b4ac35221653",
+"RegularExpression.DerivativesModuloACIWanted.finite_derivatives_modulo_aci": "93cb8ae976e6e0d1",
 "RegularExpression.finite_derivatives_modulo_aci": "9d79633bf69f4c3f",
 "RegularExpression.finite_range_foldl_biUnion_pder": "e882b88ce445dc45",
 "RegularExpression.iSup_matches'_pder": "d60e497576cba1d4",

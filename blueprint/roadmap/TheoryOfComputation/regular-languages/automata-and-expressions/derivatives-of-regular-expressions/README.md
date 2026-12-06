@@ -14,3 +14,4 @@ procedures for the equivalence of regular expressions.
 - [Finitely many sets of partial derivatives](finite-range-foldl-bi-union-pder.md)
 - [The partial derivative automaton](pder-automaton-accepts-and-finite.md)
 - [ACI equivalence of regular expressions](aciequiv.md)
+- [ACIEquiv](aciequiv-2.md)

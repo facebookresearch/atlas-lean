@@ -8,7 +8,9 @@ with initial state $[r]_\sim$, transitions $[s]_\sim \xrightarrow{a} [\partial_a
 quotient the derivatives of $a^*$ are already pairwise distinct. Comparing the derivative automata of two expressions decides their
 equivalence.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Brzozowski derivatives of regular expressions](brzozowski-derivatives.md)
 
