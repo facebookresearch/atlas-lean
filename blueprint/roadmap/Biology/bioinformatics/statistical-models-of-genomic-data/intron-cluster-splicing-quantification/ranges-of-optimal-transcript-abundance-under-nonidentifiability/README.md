@@ -12,6 +12,7 @@ When RNA-seq quantification has many equally likely abundance estimates, each tr
 - [Copy Vertices](copy-vertices.md)
 - [Split Arcs](split-arcs.md)
 - [Or Quant Program](or-quant-program.md)
+- [Max-flow bounds on good flow over all decompositions (OR-Quant)](or-quant-eq-max-flow-interval.md)
 - [Max-flow bounds on good flow over all flow decompositions](max-flow-bounds-on-good-flow-over-all-flow-decompositions.md)
 - [Block-graph reduction of AND-quantification to OR-quantification](block-graph-reduction-of-and-quantification-to-or-quantification.md)
 - [Joint isoform quantification across RNA-seq samples](joint-isoform-quantification-across-rna-seq-samples/README.md)
