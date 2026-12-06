@@ -299,14 +299,14 @@ make `n` evaluations, and it returns a point.
 
 The monograph defines StoSOO by sweeps repeated until the budget is spent: "Set t = 1 (round
 number)" and "while t ≤ n do" (Munos, Figure 4.8, p. 77 of HAL version hal-00747575v5), with
-`t ← t + 1` after each evaluation, so that StoSOO stops after exactly `n` evaluations, as a run
-here does. In the 2013 paper's Algorithm 1 (Valko, Carpentier and Munos, p. 21), `t` starts at
-`0` under the same loop, which allows an evaluation number `n + 1`. This theorem says that the
-sweeps do reach `n` evaluations. Every b-value is at
-least `0`, so each sweep evaluates or expands at the shallowest depth at most `h_top` where the
-tree has a leaf; the expanded nodes are of depth at most `H`; and if no depth at most `h_top` had
-a leaf, every node of depth at most `H` would be expanded, with `k` evaluations at its center,
-`k m_H ≥ n` in all.
+`t ← t + 1` after each evaluation, so that StoSOO makes no evaluation after the evaluation `n`.
+These counters do not by themselves show that the sweeps reach `n` evaluations. In the 2013 paper's
+Algorithm 1 (Valko, Carpentier and Munos, p. 21), `t` starts at `0` under the same loop, which
+allows an evaluation number `n + 1`. This theorem says that the sweeps do reach `n` evaluations, so
+that a run ends after exactly `n` evaluations. Every b-value is at least `0`, so each sweep
+evaluates or expands at the shallowest depth at most `h_top` where the tree has a leaf; the expanded
+nodes are of depth at most `H`; and if no depth at most `h_top` had a leaf, every node of depth at
+most `H` would be expanded, with `k` evaluations at its center, `k m_H ≥ n` in all.
 
 In Lean, a run is `IsRun P k H n δ τ y acts x`, whose conditions on the parameters are the
 hypotheses here, with `m_H` the cardinality of `centersUpTo P H`; given the rewards and the rule,
