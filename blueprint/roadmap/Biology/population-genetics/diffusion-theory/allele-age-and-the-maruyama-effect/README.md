@@ -51,5 +51,6 @@
 - [Age of a neutral allele as its conditional time to loss](neutral-age-as-conditional-loss-time.md)
 - [Mean age before fixation of a neutral allele under recurrent mutation](mean-age-before-fixation-under-mutation.md)
 - [Mean age including fixation of a neutral allele under recurrent mutation](mean-age-including-fixation-under-mutation.md)
-- [Higher moments of allele age and comparison with first arrival](age-moments-variance-and-first-arrival-comparison.md)
+- [Second moment of the age of a neutral allele](neutral-age-second-moment.md)
+- [Mean first-arrival time of a neutral allele](neutral-mean-first-arrival-time.md)
 - [Alternative definitions of allele age](alternative-age-definitions-and-limits-of-the-effect.md)
