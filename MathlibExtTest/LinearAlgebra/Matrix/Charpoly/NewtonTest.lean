@@ -31,9 +31,10 @@ private theorem sum_trace_mul_charpoly_coeff_one_past_dimension :
     ∑ j ∈ Finset.Icc 1 3, trace ((1 : Matrix (Fin 2) (Fin 2) ℤ) ^ j) *
       (if 3 - j ≤ 2 then (1 : Matrix (Fin 2) (Fin 2) ℤ).charpoly.coeff (2 - (3 - j))
        else 0) = 0 := by
-  simpa using
-    coeff_charpoly_mul_add_sum_trace_eq_zero (1 : Matrix (Fin 2) (Fin 2) ℤ)
-      (k := 3) (by decide)
+  norm_num [Finset.sum_Icc_succ_top, Matrix.charpoly_one, Matrix.trace_one]
+  have e : (X - 1 : ℤ[X]) ^ 2 = X ^ 2 - 2 * X + 1 := by ring
+  rw [e]
+  norm_num [Polynomial.coeff_X, Polynomial.coeff_one]
 
 private def N : Matrix (Fin 2) (Fin 2) ℤ := !![0, 1; 0, 0]
 
