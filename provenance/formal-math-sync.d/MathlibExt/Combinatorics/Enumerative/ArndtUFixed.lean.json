@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtUFixed.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d876da8ceed733b7c75939668a8f66052a6068ff23b67975b33f1211edeeb9f1", "rationale": "Proves and moves `arndtU_fixed_iff_and_count` from WantedExt/Combinatorics/Enumerative/ArndtDeMorganCompositionsWanted.lean, retaining the original name, statement, and docstring and re-exporting it at the original path."}
+  ]
+}

@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Enumerative.AbsoluteMaximalSetsOfLanes
 public import MathlibExt.Combinatorics.Enumerative.LonelyMarriageableSinglesLimits
 public import MathlibExt.Combinatorics.Enumerative.LonelyMarriageableStrictGrowth
 public import MathlibExt.Combinatorics.Enumerative.LonelySinglesLowerBound
+public import MathlibExt.Combinatorics.Enumerative.NoncrossingBlockSingletonCounts
 public import MathlibExt.Combinatorics.Enumerative.RestrictedMaximalSetsOfLanes
 
 /-!
@@ -37,28 +38,6 @@ pair `(i, j) : Fin n × Fin n`, and its endpoints sit at the circle positions `2
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Counting noncrossing partitions with no or one singleton block.** Write $NC_{n,m,k}$ for the
-number of noncrossing partitions of $\{0, \dots, n-1\}$ with $m$ blocks of which $k$ are
-singletons, and extend the binomial coefficient $\binom{a}{b}$ to all integers $a$, $b$ by setting
-it to $0$ when $a < 0$ or $b < 0$. For all natural numbers $n$ and $m$: if $(n, m) \ne (0, 0)$,
-then the following holds in $\mathbb{Q}$, where $1/0$ is taken to be $0$ (the denominator
-vanishes only for $m = n + 1$, where $\binom{n}{m} = 0$):
-$$NC_{n,m,0} = \frac{1}{n-m+1} \binom{n}{m} \binom{n-m-1}{m-1};$$
-and if $(n, m) \ne (1, 1)$, then
-$$NC_{n,m,1} = \binom{n}{m-1} \binom{n-m-1}{m-2}.$$
-
-Source: Julien Rouyer and Alain Ninet, *Two New Integer Sequences Related to Crossroads and
-Catalan Numbers*, Journal of Integer Sequences 28 (2025), Article 25.1.1, Proposition 24
-(`jis-2025-25.1.1-prop-24`). -/
-public theorem_wanted noncrossingBlockSingletonCount_formulas (n m : ℕ) :
-    ((n, m) ≠ (0, 0) →
-      (noncrossingBlockSingletonCount n m 0 : ℚ) =
-        1 / ((n : ℚ) - m + 1) * zeroExtendedChoose n m *
-          zeroExtendedChoose ((n : ℤ) - m - 1) ((m : ℤ) - 1)) ∧
-    ((n, m) ≠ (1, 1) →
-      noncrossingBlockSingletonCount n m 1 =
-        zeroExtendedChoose n ((m : ℤ) - 1) * zeroExtendedChoose ((n : ℤ) - m - 1) ((m : ℤ) - 2))
 
 /-- **Lower bound for the number of marriageable singles partitions.** Extend the binomial
 coefficient $\binom{a}{b}$ to all integers $a$, $b$ by setting it to $0$ when $a < 0$ or $b < 0$,

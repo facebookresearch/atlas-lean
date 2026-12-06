@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Computability/TuringMachine/Recursive/ToTM2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a29adaf693abc2beba4e57c58a742672526acc570cfa3b948c6fdba57bd15eeb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f3b24b842d90dd45e9e841bb288955d2f2b2f24a8db8d4ce51308b762d866122"}
+  ]
+}

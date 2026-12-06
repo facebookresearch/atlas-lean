@@ -15,7 +15,8 @@ public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
 
 On the caterpillar `((a, b), c)` and the balanced tree `((a, b), (c, d))`: the subtrees at
 addresses, including a missing address; the addresses of the nodes, internal nodes and leaves; the
-numbers of internal and non-root internal nodes of the balanced tree; the descent order, which is
+numbers of internal and non-root internal nodes of the balanced tree, one fewer internal node than
+leaves, and the internal nodes below a child of the root; the descent order, which is
 not total; the boundary case of a single leaf, which has no internal node; a leaf below a node and
 the ancestors of an internal node read off the leaves below it; and the shapes of the two trees as
 binary trees, with the same addresses.
@@ -53,6 +54,18 @@ example : bal4.internalNodes = {[], [false], [true]} ∧ bal4.leafNodes.card = 4
 /-- The balanced tree on four leaves has three internal nodes, two of them other than the root. -/
 example : Fintype.card (InternalNode bal4) = 3 ∧ Fintype.card (NonRootNode bal4) = 2 := by
   decide
+
+/-- A tree has one internal node fewer than leaves: two for the three leaves of `((a, b), c)`, three
+for the four leaves of the balanced tree. -/
+example : cat3.internalNodes.card = 2 ∧ Fintype.card (InternalNode bal4) = 3 := by
+  rw [card_internalNodes, card_internalNode]
+  decide
+
+/-- The internal nodes below a child of the root are those of the subtree there: `[0]` is the root
+of `(a, b)` in the balanced tree, while `[1, 0]` is not internal, as `[0]` is a leaf of `(c, d)`. -/
+example : [false] ∈ bal4.internalNodes ∧ [true, false] ∉ bal4.internalNodes :=
+  ⟨cons_mem_internalNodes_node_false.2 (nil_mem_internalNodes_node _ _),
+    fun h => absurd (cons_mem_internalNodes_node_true.1 h) (by decide)⟩
 
 /-- The descent order: the root is above every internal node, and the two root children of the
 balanced tree are incomparable. -/

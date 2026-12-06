@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/InfiniteTransversalsSpannedHyperplanes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "80c6dd1f4acc2c618b5fb20f21e41e260f08b0a303832981eabf29fac0951297", "rationale": "Moved from WantedExt/Geometry/InfiniteTransversalsSpannedHyperplanesWanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: correct the page range of Farley's article to the published 82(3) (2022) 228–236. Also: proves the shared flat-extension steps of the spanned-hyperplane recursions once as private lemmas named in Mathlib style (quality pass); no statement or docstring changes."}
+  ]
+}

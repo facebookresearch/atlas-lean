@@ -35,6 +35,8 @@ regular continued fraction. For `(1 + √d) / 2` with `d ≡ 1` modulo four and 
 at least two, the obstruction is exactly that the middle digit is even, and at odd period length
 every symmetric block is realizable. For `√d` at even length at least two, the block is
 realizable if the middle digit is even or if it and the final continuant are both odd.
+For `√d` at length at least three, the general criterion is that the final continuant is odd,
+or that it and the shifted inner continuant are even and the preceding continuant is odd.
 
 For `√d`, we quantify `d` existentially as in Lee's 2024 Theorem 2 (ii), which the 2026 paper
 cites in Theorem 1 (ii). The closing digit can be made larger than all the prescribed digits
@@ -46,8 +48,8 @@ period in `HasPeriodicCF` does not change the existence criterion.
 - Jun Ho Lee, *Nonexistence of the Continued Fraction of a Quadratic Irrational Number with a
   Given Sequence*, INTEGERS 26 (2026), Article A69, pp. 1–9, Theorems 1 (ii) and 6 and Corollary 1.
 - Jun Ho Lee, *Classification for Existence of the Continued Fraction Expansions of √D and
-  (1 + √D)/2*, INTEGERS 24 (2024), Article A50, pp. 1–7, Proposition 2 and Theorems 2 (ii)
-  and 3.
+  (1 + √D)/2*, INTEGERS 24 (2024), Article A50, pp. 1–7, Proposition 1 (p. 3), Proposition 2
+  and Theorems 2 (ii) and 3.
 - Ryūta Hashimoto, *Ankeny–Artin–Chowla Conjecture and Continued Fraction Expansion*,
   J. Number Theory 90 (1) (2001), pp. 143–153. This is the source Lee credits for the square-root
   realizability criterion in Proposition 1 of the 2024 and 2026 articles.
@@ -674,6 +676,36 @@ private theorem ncard_last_zero (m : ℕ) (hm : 0 < m) :
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_pi_const, ZMod.card]
 
 end half_one_add_sqrt_hasPeriodicCF_exists_iff_parity
+
+/-- **Parity criterion for $\sqrt{d}$ with a given symmetric period.** Let $l \ge 3$ and let
+$a_1, \dots, a_{l-1}$ be positive integers with $a_i = a_{l-i}$ for $1 \le i < l$. Let $q_j$ be the
+denominator of the $j$-th convergent of $[a_0; a_1, a_2, \dots]$ (so $q_0 = 1$, $q_1 = a_1$ and
+$q_{j+2} = a_{j+2} q_{j+1} + q_j$), and let $r_{l-2}$ be the denominator of the $(l-3)$-th
+convergent of $[a_1; a_2, a_3, \dots]$. There are natural numbers $d$ and $a_0$ with $d$ not a
+perfect square and $\sqrt{d} = [a_0; \overline{a_1, \dots, a_{l-1}, 2a_0}]$ if and only if
+$q_{l-1}$ is odd, or $q_{l-1}$ and $r_{l-2}$ are even and $q_{l-2}$ is odd.
+
+Source: Jun Ho Lee, *Classification for Existence of the Continued Fraction Expansions of √D and
+(1 + √D)/2*, INTEGERS 24 (2024), Article A50, Proposition 1 (`integers-2024-A50-prop-1`). -/
+public theorem sqrt_hasPeriodicCF_exists_iff_parity (l : ℕ) (hl : 3 ≤ l) (a : ℕ → ℕ)
+    (hpos : ∀ i, 1 ≤ i → i < l → 0 < a i)
+    (hsymm : ∀ i, 1 ≤ i → i < l → a i = a (l - i)) :
+    (∃ d a₀ : ℕ, ¬IsSquare d ∧ HasPeriodicCF √(d : ℝ) a₀ a l (2 * a₀)) ↔
+      Odd (convergentDen a (l - 1)) ∨
+        (Even (convergentDen a (l - 1)) ∧ Even (convergentDen (fun n => a (n + 1)) (l - 3)) ∧
+          Odd (convergentDen a (l - 2))) := by
+  obtain ⟨m, rfl⟩ : ∃ m, l = m + 3 := ⟨l - 3, by omega⟩
+  have hcop := coprime_den a (m + 1)
+  have hparity := (sqrt_realizable_iff (m + 1) a hpos hsymm).trans
+    (even_digit_iff _ _ _ (den_pos a (m + 2) fun i hi hi' => hpos i hi (by omega)) hcop)
+  rw [hparity]
+  change Odd (convergentDen a (m + 2)) ∨
+      Even (convergentDen (fun n => a (n + 1)) m) ↔ _
+  by_cases hodd : Odd (convergentDen a (m + 2))
+  · simp [hodd]
+  · have heven := Nat.not_odd_iff_even.mp hodd
+    have hprev := (hcop.of_dvd_left heven.two_dvd).odd_of_left
+    simp [hodd, heven, hprev]
 
 /-- **Parity criterion for $\sqrt{d}$ with a given symmetric period, even length.** Let $l \ge 2$
 be even and let $a_1, \dots, a_{l-1}$ be positive integers with $a_i = a_{l-i}$ for

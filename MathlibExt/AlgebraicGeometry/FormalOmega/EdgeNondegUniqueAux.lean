@@ -228,27 +228,12 @@ theorem exists_sc_le_not_le (hϖ : Irreducible ϖ) {L M : Submodule R (Fin 2 →
     exact top_ne_bot hbt
   obtain ⟨v, hv, hv0⟩ := hne
   obtain ⟨b, hb⟩ := exists_not_mem_sc_pow hϖ hM hv0
-  classical
-  have hex : ∃ j : ℕ, ¬ latticeMap (scalarGL (piU (K := K) hϖ ^ a)) L ≤
-      latticeMap (scalarGL (piU (K := K) hϖ ^ j)) M := ⟨b, fun h => hb (h hv)⟩
-  set j := Nat.find hex with hj_def
-  have hj : ¬ latticeMap (scalarGL (piU (K := K) hϖ ^ a)) L ≤
-      latticeMap (scalarGL (piU (K := K) hϖ ^ j)) M :=
-    Nat.find_spec hex
-  have hj0 : j ≠ 0 := by
-    intro h0
-    apply hj
-    rw [h0, pow_zero, scalarGL_one, latticeMap_one]
-    exact ha
-  obtain ⟨i, hi'⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-  have hi : j = i + 1 := hi'
-  clear hi'
-  have hi' : latticeMap (scalarGL (piU (K := K) hϖ ^ a)) L ≤
-      latticeMap (scalarGL (piU (K := K) hϖ ^ i)) M := by
-    have := Nat.find_min hex
-      (show i < Nat.find hex by rw [← hj_def, hi]; exact Nat.lt_succ_self i)
-    push Not at this
-    exact this
+  obtain ⟨i, hi', hj⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+    (p := fun j => ¬ latticeMap (scalarGL (piU (K := K) hϖ ^ a)) L ≤
+      latticeMap (scalarGL (piU (K := K) hϖ ^ j)) M)
+    (by rw [not_not, pow_zero, scalarGL_one, latticeMap_one]; exact ha)
+    ⟨b, fun h => hb (h hv)⟩
+  rw [not_not] at hi'
   refine ⟨(piU (K := K) hϖ ^ i)⁻¹ * piU (K := K) hϖ ^ a, ?_, ?_⟩
   · have h1 := latticeMap_mono (R := R) (scalarGL (piU (K := K) hϖ ^ i)⁻¹) hi'
     rw [sc_sc, sc_sc, inv_mul_cancel, scalarGL_one, latticeMap_one] at h1
@@ -256,7 +241,7 @@ theorem exists_sc_le_not_le (hϖ : Irreducible ϖ) {L M : Submodule R (Fin 2 →
   · intro hcon
     apply hj
     have h1 := latticeMap_mono (R := R) (scalarGL (piU (K := K) hϖ ^ i)) hcon
-    rw [sc_sc, sc_sc, ← mul_assoc, mul_inv_cancel, one_mul, ← pow_succ, ← hi] at h1
+    rw [sc_sc, sc_sc, ← mul_assoc, mul_inv_cancel, one_mul, ← pow_succ] at h1
     exact h1
 
 /-- For full lattices `L < M`, some vector of `L` is `ϖ` times a vector of `M` but not `ϖ` times a
@@ -265,39 +250,27 @@ theorem exists_mem_smul_not_mem_smul (hϖ : Irreducible ϖ)
     {L M : Submodule R (Fin 2 → K)} (hL : Submodule.IsFullLattice K L) (hLM : L ≤ M) (hne : L ≠ M) :
     ∃ v ∈ L, (∃ w ∈ M, v = algebraMap R K ϖ • w) ∧
       ¬ ∃ w ∈ L, v = algebraMap R K ϖ • w := by
-  classical
   have hex : ∃ m, m ∈ M ∧ m ∉ L := by
     by_contra hcon
     push Not at hcon
     exact hne (le_antisymm hLM hcon)
   obtain ⟨m, hmM, hmL⟩ := hex
-  have hexn : ∃ n : ℕ, ((piU (K := K) hϖ ^ n : Kˣ) : K) • m ∈ L :=
-    exists_pow_smul_mem hϖ hL m
-  set n := Nat.find hexn with hn_def
-  have hn : ((piU (K := K) hϖ ^ n : Kˣ) : K) • m ∈ L := Nat.find_spec hexn
-  have hn0 : n ≠ 0 := by
-    intro h0
-    rw [h0, pow_zero, Units.val_one, one_smul] at hn
-    exact hmL hn
-  obtain ⟨i, hi'⟩ := Nat.exists_eq_succ_of_ne_zero hn0
-  have hi : n = i + 1 := hi'
-  clear hi'
-  have hnotin : ((piU (K := K) hϖ ^ i : Kˣ) : K) • m ∉ L := by
-    have := Nat.find_min hexn
-      (show i < Nat.find hexn by rw [← hn_def, hi]; exact Nat.lt_succ_self i)
-    exact this
-  refine ⟨((piU (K := K) hϖ ^ n : Kˣ) : K) • m, hn,
+  obtain ⟨i, hnotin, hn⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+    (p := fun n => ((piU (K := K) hϖ ^ n : Kˣ) : K) • m ∈ L)
+    (by rw [pow_zero, Units.val_one, one_smul]; exact hmL)
+    (exists_pow_smul_mem hϖ hL m)
+  refine ⟨((piU (K := K) hϖ ^ (i + 1) : Kˣ) : K) • m, hn,
     ⟨((piU (K := K) hϖ ^ i : Kˣ) : K) • m, ?_, ?_⟩, ?_⟩
   · rw [piU_pow_coe]
     exact algebraMap_smul_mem M _ hmM
-  · rw [hi, pow_succ, Units.val_mul, mul_comm, mul_smul, piU_coe]
+  · rw [pow_succ, Units.val_mul, mul_comm, mul_smul, piU_coe]
   · rintro ⟨w, hw, hw'⟩
     apply hnotin
     have hπ : algebraMap R K ϖ ≠ 0 := alg_ne_zero hϖ.ne_zero
     have : ((piU (K := K) hϖ ^ i : Kˣ) : K) • m = w := by
       apply smul_right_injective (Fin 2 → K) hπ
       change algebraMap R K ϖ • (((piU (K := K) hϖ ^ i : Kˣ) : K) • m) = algebraMap R K ϖ • w
-      rw [← hw', smul_smul, ← piU_coe hϖ, ← Units.val_mul, ← pow_succ', hi]
+      rw [← hw', smul_smul, ← piU_coe hϖ, ← Units.val_mul, ← pow_succ']
     rw [this]
     exact hw
 
