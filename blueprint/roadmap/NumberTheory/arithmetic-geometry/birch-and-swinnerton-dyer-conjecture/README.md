@@ -1,11 +1,14 @@
 # Birch and Swinnerton-Dyer conjecture
 
-A graduate-to-frontier roadmap for the Birch and Swinnerton-Dyer (BSD) conjecture for elliptic curves over $\mathbb{Q}$, linking Mordell–Weil descent, canonical heights, local and global BSD invariants, and a worked congruent-number capstone contrasting $E_1$, $E_5$, and the singular degeneration $E_0$.
+A graduate-to-frontier roadmap for the Birch and Swinnerton-Dyer (BSD) conjecture for elliptic curves over $\mathbb{Q}$, covering Mordell–Weil descent, exact BSD invariants, Hasse–Weil $L$-functions and parity, proved rank-$0$ and rank-$1$ cases, modern Selmer-statistics and $p$-adic BSD frontiers, and a worked congruent-number capstone.
 
 ## Chapters
 
 - [Mordell–Weil theorem and arithmetic descent](mordell-weil-and-descent/README.md)
 - [BSD invariants and conjecture statements](invariants-and-conjecture/README.md)
+- [Hasse–Weil L-function, conductor, and parity](l-function-and-parity/README.md)
+- [Proved rank-zero and rank-one BSD cases](rank-zero-and-rank-one-bsd/README.md)
+- [Modern BSD frontier](modern-bsd-frontier/README.md)
 - [Congruent-number capstone](congruent-number-capstone/README.md)
 
 ## Related existing topics
