@@ -5,10 +5,6 @@ Let $(p, H)$ be an apportionment instance with $n$ states, let $\delta \in [0, 1
 1. $x \in f(p, H; \delta)$;
 2. for every state $i$, $\ell_{i,x_i - 1}(\delta) \le \lambda_H(\delta)$ if $x_i \ge 1$, and $\ell_{i,x_i}(\delta) \ge \lambda_H(\delta)$ if $x_i \le H - 1$.
 
-## Remarks
-
-The assumption delimits the domain: for $\delta = 0$ and $H < n$, $f(p, H; 0)$ is empty, while every $x \in \{0, 1\}^n$ with $H$ entries equal to $1$ satisfies condition 2.
-
 ## Proof sketch
 
 For $r \ge 0$ and an integer $x_i \ge 0$, $x_i \in [\![r]\!]_\delta$ holds exactly when $x_i - 1 + \delta \le r \le x_i + \delta$; with $r = \lambda p_i$ this reads $\ell_{i,x_i - 1}(\delta) \le \lambda \le \ell_{i,x_i}(\delta)$, where the left inequality is automatic when $x_i = 0$.
@@ -23,7 +19,7 @@ Conversely, if $\delta > 0$ or $H > n$, then $\lambda_H(\delta) > 0$: all seat v
 
 ## Proof depends on
 
-None beyond the statement prerequisites; the argument above follows the derivation of Observation 2 in the source (Section 3.2, p. 7). The source states Observation 2 for every $\delta \in [0, 1]$; the remark's domain is this page's own, since at $\delta = 0$ with $H < n$ the observation fails, as the remark shows.
+None beyond the statement prerequisites; the argument above follows the derivation of Observation 2 in the source (Section 3.2, p. 7). The source states Observation 2 for every $\delta \in [0, 1]$; the page assumes $\delta > 0$ or $H \ge n$.
 
 ## Sources
 

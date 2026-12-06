@@ -4,7 +4,7 @@ Let $(p, H)$ be an apportionment instance and let $\tau$ be a breaking point of 
 
 ## Remarks
 
-The endpoints $0$ and $1$ are breaking points by definition, whether or not the output changes there, so the statement concerns interior breaking points.
+The source states Proposition 2 for $\tau \in [0, 1]$ (Section 3.6, p. 9); the statement above takes $0 < \tau < 1$.
 
 Here a vertex is a point where two different seat lines meet on the threshold, which need not be a point where $\lambda_H$ changes slope. For example, for $p = (1, 3, 5)$ and $H = 5$, the seat lines $\ell_{1,0}$, $\ell_{2,1}$ and $\ell_{3,2}$ all pass through $(1/2, 1/2)$, $\lambda_5$ follows $\ell_{2,1}$ on both sides of $1/2$, and the output changes from $(1, 2, 2)$ to $(0, 2, 3)$ there.
 
