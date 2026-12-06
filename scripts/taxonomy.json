@@ -22721,6 +22721,7 @@
   "WantedExt/Analysis/UnderdampedStepResponseWanted": {"to": "Analysis/control-theory", "title": "Feedback stability and classical design"},
   "WantedExt/Analysis/UnimodularPolynomialSupNormErdosProblem230Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Unimodular polynomials"},
   "WantedExt/Analysis/UnionOfBallsShortCTwoAMR119Problem0013Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Long ℂ² and Fatou–Bieberbach domains"},
+  "WantedExt/Analysis/UnitDirectionAsymptoticModuliWanted": {"to": "Analysis/banach-spaces/geometry-of-banach-spaces", "title": "Forest segment spaces"},
   "WantedExt/Analysis/UnivalentClassSShared": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
   "WantedExt/Analysis/ValidationConfidenceIntervalWanted": {"to": "Analysis/numerical-analysis", "title": "Simulation verification and validation"},
   "WantedExt/Analysis/VanishingPowerSumRunsErdosProblem974Wanted": {"to": "Analysis/inequalities", "title": "Turán's power sum method"},

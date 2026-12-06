@@ -4,6 +4,7 @@ Closed spans of the coordinate functionals in duals of segment-norm completions.
 
 - [Coordinate space of a segment-norm completion](segment-coordinate-space.md)
 - [Finite lower-head projections](finite-lower-head-projections.md)
+- [Unit Direction Extrema Well Defined](unit-direction-extrema-well-defined.md)
 - [Unit-direction asymptotic moduli](unit-direction-asymptotic-moduli.md)
 - [Paired midpoint estimate](paired-midpoint-estimate.md)
 - [Two-parameter midpoint estimate](two-parameter-midpoint-estimate.md)
