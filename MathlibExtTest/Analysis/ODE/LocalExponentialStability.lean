@@ -18,8 +18,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 `t ↦ t` does not solve `x' = x`; a curve that is a solution only for `t > -1` is still a
 forward solution; `x' = 0` is Lyapunov stable at `5` but not locally exponentially stable;
 `x' = x` is unstable at `0`, also by the growing-coordinate criterion on `ℝ¹`; `x' = -x` is
-locally exponentially stable at `0`; and the exponential lower bound for `u = e^{2t}` with rate
-`1`. -/
+locally exponentially stable at `0`, also after the change of coordinates `x ↦ -x`; and the
+exponential lower bound for `u = e^{2t}` with rate `1`. -/
 
 @[expose] public section
 
@@ -100,9 +100,10 @@ example : ¬ IsLyapunovStable (fun x : ℝ => x) 0 := by
     have h3 : r / 2 * (2 / r + 1) = 1 + r / 2 := by field_simp
     linarith
 
-/-- `x' = -x` is locally exponentially stable at `0` with `C = 1`, `α = 1`: every forward
-solution is `x(0) e^{-t}`. -/
-example : IsLocallyExponentiallyStable (fun x : ℝ => -x) 0 := by
+-- `x' = -x` is locally exponentially stable at `0` with `C = 1`, `α = 1`: every forward
+-- solution is `x(0) e^{-t}`.
+private theorem isLocallyExponentiallyStable_neg :
+    IsLocallyExponentiallyStable (fun x : ℝ => -x) 0 := by
   refine ⟨1, 1, 1, one_pos, one_pos, one_pos, fun x hx _ t ht => ?_⟩
   have hg : ∀ s ∈ Icc (0 : ℝ) t, x s * exp s = x 0 * exp 0 := by
     refine constant_of_has_deriv_right_zero (f := fun s => x s * exp s) ?_ ?_
@@ -119,6 +120,12 @@ example : IsLocallyExponentiallyStable (fun x : ℝ => -x) 0 := by
     field_simp
   simp only [sub_zero, Real.norm_eq_abs, hxt, abs_mul, abs_of_pos (exp_pos _), one_mul]
   rw [mul_comm]
+
+-- The change of coordinates `x ↦ -x` carries `x' = -x` to itself, so its local exponential
+-- stability transfers through `IsLocallyExponentiallyStable.of_continuousLinearEquiv`.
+example : IsLocallyExponentiallyStable (fun x : ℝ => -x) 0 := by
+  refine IsLocallyExponentiallyStable.of_continuousLinearEquiv (ContinuousLinearEquiv.neg ℝ) ?_
+  simpa using isLocallyExponentiallyStable_neg
 
 /-- Exponential lower bound: `u = e^{2t}` satisfies `u' ≥ u`, hence `e^t ≤ e^{2t}` for `t ≥ 0`. -/
 example (t : ℝ) (ht : 0 ≤ t) : exp t ≤ exp (2 * t) := by
