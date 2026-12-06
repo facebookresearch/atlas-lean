@@ -1,4 +1,5 @@
 # Vistal Facet
 
-Squared image of a previstal facet: the closure of its strict support region in a
-maximal orthant (Miller–Owen–Provan, Definitions 3.3–3.4).
+The vistal facet of `T`, `E`, `A`, `B`: the closure of the set of `ξ` in `orthant E` with
+`ξ e > 0` for `e ∈ E` such that `A`, `B` is a positive support satisfying strict (P2) and (P3)
+at `ξ` (Miller–Owen–Provan, Definitions 3.3–3.4, arXiv numbering).
