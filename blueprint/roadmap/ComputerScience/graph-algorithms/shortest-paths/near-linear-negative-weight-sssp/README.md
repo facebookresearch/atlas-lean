@@ -2,6 +2,11 @@
 
 - [Weak and strong directed low-diameter decompositions with overhead rho](directed-low-diameter-decomposition.md)
 - [Negative-weight single-source shortest paths with integer weights bounded below by -W](negative-weight-sssp-integer-weights.md)
+- [Weight](weight.md)
+- [Is Shortest](is-shortest.md)
+- [Is Cycle](is-cycle.md)
+- [Has Negative Cycle](has-negative-cycle.md)
+- [Price Function Definitions](price-function-definitions.md)
 - [Price functions, reduced edge weights, and valid reweightings of a directed graph](price-functions-and-reduced-weights.md)
 - [A weak directed low-diameter decomposition with overhead O(log^2 n) in near-linear time](bnw-weak-directed-ldd.md)
 - [The negative-edge count eta of shortest paths and the B-shifted graph](negative-edge-count-eta.md)
