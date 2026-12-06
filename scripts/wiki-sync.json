@@ -21198,6 +21198,7 @@
 "Cslib.Algorithms.Lean.Graph.isMinimumSTCut_iff": "e86f9fe6425b7317",
 "Cslib.Algorithms.Lean.Graph.isSymmetricSetFunction_iff": "6955322466909e20",
 "Cslib.Algorithms.Lean.Graph.minSTCutValue": "83c28f0504f57eb2",
+"Cslib.Algorithms.Lean.Graph.minSTCutValueWanted": "11e660ca4e85e706",
 "Cslib.Algorithms.Lean.Graph.minSTCutValue_eq": "9f6d607fb1de2aab",
 "Cslib.Algorithms.Lean.Graph.verifyHamiltonianCycle": "6247c83767de7bb1",
 "Cslib.Algorithms.Lean.Graph.verifyHamiltonianCycle_certificate_size": "79b9e0ebe9585d8e",
