@@ -23067,7 +23067,6 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/databases/sql-semantics-with-nulls-and-errors/sql-selection-laws.md"}], "id": "af_833374649c27f9968e216981", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/databases/sql-semantics-with-nulls-and-errors/sql-simplifier-soundness.md"}], "id": "af_513e6e222cc0a18fcb3a64d5", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-zeta-transform-and-subset-convolution/README.md"}], "id": "af_2dbfc16c8eeda0a0613f147b"}
-{"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/cryptography/hash-functions/polynomial-universal-hashing/README.md"}], "id": "af_1c55cd610dc53e0ad28e924f"}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/data-structures/cell-probe-complexity/README.md"}], "id": "af_40565da4f251f7442eddc193"}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/data-structures/data-structure-interfaces-and-refinement/README.md"}], "id": "af_8e4451123eddb9f8bbb329fd"}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-interface/README.md"}], "id": "af_f7a66083becca153f4ffe4d1", "extensions": {"org.autoform": {"navigation": "module"}}}

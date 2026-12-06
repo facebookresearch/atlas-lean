@@ -25,8 +25,6 @@ Search and decision procedures from artificial intelligence: A* search, game-tre
 - [Black-box objective construction](black-box-objective-construction/README.md)
 - [Epistemic planning](epistemic-planning/README.md)
 - [Timeline-based planning](timeline-based-planning/README.md)
-- [Trajectory generation and time scaling](trajectory-generation-and-time-scaling/README.md)
-- [Feedback plans and navigation functions](feedback-plans-and-navigation-functions/README.md)
 - [Components of CDCL SAT Solvers](cdcl-sat-solver-components/README.md)
 - [DPLL Certificates and Their Size](dpll-certificates-and-size-bounds/README.md)
 

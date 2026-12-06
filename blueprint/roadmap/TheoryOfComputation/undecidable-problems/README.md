@@ -27,5 +27,4 @@ Specific undecidable problems and the reductions proving them undecidable: the P
 - [Automata over data and structures](automata-over-data-and-structures/README.md)
 - [Matrix problems and dynamical systems](matrix-and-dynamical-systems/README.md)
 - [Undecidable games and puzzles](undecidable-games-and-puzzles/README.md)
-- [Validity of first-order sentences is undecidable](validity-of-first-order-sentences-is-undecidable.md)
 - [Wang Tilings, the Domino Problem and Relation Algebras](wang-tilings-and-the-domino-problem/README.md)
