@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram
 public import MathlibExt.GameTheory.MechanismDesign.RevelationPrinciple
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
@@ -61,8 +62,13 @@ bidders' types (`belief`).
   the profiles `θ` with `θ i = si`. With a positive marginal this is `0` exactly when the
   conditional expectation is `0`.
 * The beliefs are vectors indexed by `∀ j : {j // j ≠ i}, M j`; `Equiv.piSplitAt` joins a type of
-  bidder `i` and a profile of the others into a profile.
-* Mishra's slides, the treatment read, take the types to be the values: bidder `i` has a value
+  bidder `i` and a profile of the others into a profile. A belief divides by
+  `FiniteRevenueProgram.sliceMass`, the total weight of the profiles in which bidder `i` has the
+  given type, and `sliceMass_eq_sum` writes that weight as a sum over the others' profiles.
+* `utility w` is `Taxation.quasilinearUtility` for the valuation `q ↦ q i * w i si`. `IsFeasible f`
+  says that `(f θ).1` lies in `SingleItemOptimalAuction.feasibleSet ι` at every profile `θ`; this
+  module does not import that measure-theoretic file, and states the two conditions directly.
+* Mishra's slides, the source read, take the types to be the values: bidder `i` has a value
   `vᵢ` in a finite set `Vᵢ`, the prior `π` is a probability on `V = V₁ × ⋯ × Vₙ`, a mechanism is
   a pair `(Q, P)` of allocations `Qᵢ : V → [0, 1]` with `∑_j Qⱼ(v) ≤ 1` and payments
   `Pᵢ : V → ℝ`, bidder `i` gets `vᵢ Qᵢ(v) - Pᵢ(v)`, the conditional probability is
@@ -91,12 +97,12 @@ bidders' types (`belief`).
 
 ## References
 
-* J. Crémer and R. P. McLean, *Full extraction of the surplus in Bayesian and dominant strategy
-  auctions*, Econometrica 56(6) (1988) 1247–1257.
 * D. Mishra, *Correlation and full surplus extraction*, lecture slides, Indian Statistical
-  Institute (2020), the treatment read: slides "The model", "DSIC mechanisms", "Full surplus
+  Institute (2020), the source read: slides "The model", "DSIC mechanisms", "Full surplus
   extraction", "Efficiency is required" and "CM Full surplus extraction theorem" with its proof,
-  by a Groves mechanism with participation fees.
+  by a Groves mechanism with participation fees. The slides attribute that theorem to
+  J. Crémer and R. P. McLean, *Full extraction of the surplus in Bayesian and dominant strategy
+  auctions*, Econometrica 56(6) (1988) 1247–1257.
 -/
 
 @[expose] public section
@@ -105,23 +111,16 @@ open Finset Matrix
 
 namespace MathlibExt.GameTheory.MechanismDesign.FullSurplusExtraction
 
+open FiniteRevenueProgram (sliceMass)
+
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {M : ι → Type*} [∀ i, Fintype (M i)]
   [∀ i, DecidableEq (M i)]
 
-/-- **Marginal of a type.** For weights `p` on the type profiles, the marginal of type `si` of
-bidder `i` is `∑_s p (si, s)`, the sum over the profiles `s` of the other bidders' types; for a
-probability `p` it is the probability of `si`.
-
-Source: introduced here, for the denominator `∑_{v'₋ᵢ} π(vᵢ, v'₋ᵢ)` of the conditional
-probabilities of D. Mishra, *Correlation and full surplus extraction*, lecture slides, Indian
-Statistical Institute (2020), slide "The model", which is stated there for a probability `π` on
-the profiles of values `vⱼ`, each in a finite set `Vⱼ`. -/
-noncomputable def marginal (p : (∀ j, M j) → ℝ) (i : ι) (si : M i) : ℝ :=
-  ∑ s : (∀ j : {j // j ≠ i}, M j), p ((Equiv.piSplitAt i M).symm (si, s))
-
-/-- **Conditional belief.** For weights `p` on the type profiles, the conditional belief of type
-`si` of bidder `i` is the vector `s ↦ p (si, s) / Pr[si]` indexed by the profiles `s` of the other
-bidders' types, where `Pr[si]` is the marginal of `si`, with `x / 0` read as `0`.
+/-- **Conditional belief about the other bidders' types.** For weights `p` on the type profiles,
+the conditional belief of type `si` of bidder `i` is the vector `s ↦ p (si, s) / Pr[si]` indexed
+by the profiles `s` of the other bidders' types, where `Pr[si]` is the total weight of the
+profiles in which bidder `i` has type `si` (`FiniteRevenueProgram.sliceMass`), with `x / 0` read
+as `0`.
 
 Source: introduced here, for the conditional probability `π(v₋ᵢ | vᵢ)` of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
@@ -129,21 +128,21 @@ slide "The model", which is stated there for a probability `π` on the profiles 
 each in a finite set `Vⱼ`. -/
 noncomputable def belief (p : (∀ j, M j) → ℝ) (i : ι) (si : M i) :
     (∀ j : {j // j ≠ i}, M j) → ℝ :=
-  fun s => p ((Equiv.piSplitAt i M).symm (si, s)) / marginal p i si
+  fun s => p ((Equiv.piSplitAt i M).symm (si, s)) / sliceMass p i si
 
 /-- **Utility in a single-object auction.** The outcome `o = (q, x)` gives bidder `j` the
 allocation `q j` of the object and charges it `x j`; bidder `i` of type `si`, with value
-`w i si`, gets `q i * w i si - x i`.
+`w i si`, gets the quasilinear utility `q i * w i si - x i` of the valuation `q ↦ q i * w i si`.
 
 Source: introduced here, for the payoff `vᵢ Qᵢ(v) - Pᵢ(v)` of D. Mishra, *Correlation and full
 surplus extraction*, lecture slides, Indian Statistical Institute (2020), slide "DSIC mechanisms",
 which is stated there for a buyer whose type is its value `vᵢ`, with an allocation
 `Qᵢ(v) ∈ [0, 1]` and a payment `Pᵢ(v)`. -/
-def utility (w : ∀ i, M i → ℝ) (i : ι) (si : M i) (o : (ι → ℝ) × (ι → ℝ)) : ℝ :=
-  o.1 i * w i si - o.2 i
+def utility (w : ∀ i, M i → ℝ) : ∀ i, M i → (ι → ℝ) × (ι → ℝ) → ℝ :=
+  Taxation.quasilinearUtility fun i si (q : ι → ℝ) => q i * w i si
 
-/-- **Feasible auction.** At every profile of reports, the auction `f` allocates nonnegative
-amounts `(f θ).1 j` of the object with `∑_j (f θ).1 j ≤ 1`.
+/-- **Feasible single-object auction.** At every profile of reports, the auction `f` allocates
+nonnegative amounts `(f θ).1 j` of the object with `∑_j (f θ).1 j ≤ 1`.
 
 Source: introduced here, for the allocation rules of D. Mishra, *Correlation and full surplus
 extraction*, lecture slides, Indian Statistical Institute (2020), slide "DSIC mechanisms", which
@@ -163,8 +162,8 @@ def AllocatesToHighest (w : ∀ i, M i → ℝ) (f : (∀ j, M j) → (ι → �
   ∀ θ, (∀ i, 0 < (f θ).1 i → ∀ j, w j (θ j) ≤ w i (θ i)) ∧
     ((∃ i, 0 < w i (θ i)) → ∑ i, (f θ).1 i = 1)
 
-/-- **Revenue.** For weights `p` on the type profiles, the revenue of the auction `f` is
-`∑_θ p θ ∑_j (f θ).2 j`; for a probability `p` it is the expected revenue.
+/-- **Revenue of a single-object auction.** For weights `p` on the type profiles, the revenue of
+the auction `f` is `∑_θ p θ ∑_j (f θ).2 j`; for a probability `p` it is the expected revenue.
 
 Source: introduced here, for the expected payment `∑_v π(v) ∑_i Pᵢ(v)` of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
@@ -173,9 +172,9 @@ of values. -/
 def revenue (p : (∀ j, M j) → ℝ) (f : (∀ j, M j) → (ι → ℝ) × (ι → ℝ)) : ℝ :=
   ∑ θ, p θ * ∑ i, (f θ).2 i
 
-/-- **Full surplus.** For weights `p` on the type profiles and values `w`, the full surplus is
-`∑_θ p θ max_j w j (θ j)`, with the maximum over no bidder read as `0`; for a probability `p` it is
-the expected highest value.
+/-- **Full surplus of a single-object auction.** For weights `p` on the type profiles and values
+`w`, the full surplus is `∑_θ p θ max_j w j (θ j)`, with the maximum over no bidder read as `0`;
+for a probability `p` it is the expected highest value.
 
 Source: introduced here, for the expected highest value `∑_v π(v) max_i vᵢ` of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
@@ -184,17 +183,12 @@ of values. -/
 noncomputable def fullSurplus (p : (∀ j, M j) → ℝ) (w : ∀ i, M i → ℝ) : ℝ :=
   ∑ θ, p θ * ⨆ i, w i (θ i)
 
-/-- **Truthful Bayes–Nash equilibria.** A direct mechanism is Bayesian incentive compatible if and
-only if truthful reporting is a Bayes–Nash equilibrium of it.
-
-Source: derived here. -/
-theorem isBayesNash_id_iff {Θ : ι → Type*} [∀ i, Fintype (Θ i)] [∀ i, DecidableEq (Θ i)]
-    {O : Type*} {p : (∀ j, Θ j) → ℝ} {hp : ∀ θ, 0 ≤ p θ} {hp1 : ∑ θ, p θ = 1}
-    {u : ι → (∀ j, Θ j) → O → ℝ} {f : (∀ j, Θ j) → O} :
-    IsBayesNash p hp hp1 u f (fun _ => id) ↔ IsBayesIncentiveCompatible p hp hp1 u f :=
-  Iff.rfl
-
 /-! ### Profiles, interim sums and the revenue identity -/
+
+omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (M i)] [∀ i, DecidableEq (M i)] in
+private theorem utility_apply (w : ∀ i, M i → ℝ) (i : ι) (si : M i) (o : (ι → ℝ) × (ι → ℝ)) :
+    utility w i si o = o.1 i * w i si - o.2 i :=
+  rfl
 
 omit [Fintype ι] [∀ i, Fintype (M i)] [∀ i, DecidableEq (M i)] in
 private theorem symm_apply_self (i : ι) (a : M i) (s : ∀ j : {j // j ≠ i}, M j) :
@@ -229,6 +223,10 @@ private theorem sum_filter_eq (i : ι) (a : M i) (F : (∀ j, M j) → ℝ) :
   · intro b _ hb
     exact Finset.sum_eq_zero fun s _ => ite_eq_right_iff.mpr fun h => (hb h).elim
   · simp
+
+theorem sliceMass_eq_sum (p : (∀ j, M j) → ℝ) (i : ι) (si : M i) :
+    sliceMass p i si = ∑ s : (∀ j : {j // j ≠ i}, M j), p ((Equiv.piSplitAt i M).symm (si, s)) :=
+  sum_filter_eq i si p
 
 private theorem interimUtility_eq (p : (∀ j, M j) → ℝ) (w : ∀ i, M i → ℝ)
     (f : (∀ j, M j) → (ι → ℝ) × (ι → ℝ)) (i : ι) (a : M i) :
@@ -292,7 +290,7 @@ theorem revenue_eq_fullSurplus {p : (∀ j, M j) → ℝ} {w : ∀ i, M i → �
       (⨆ i, w i (θ i)) - ∑ i, utility w i (θ i) (f θ) := by
     intro θ
     rw [← sum_mul_eq_iSup hw hf hfa θ]
-    simp only [utility, Finset.sum_sub_distrib]
+    simp only [utility_apply, Finset.sum_sub_distrib]
     ring
   have hfib : ∀ i, ∑ θ, p θ * utility w i (θ i) (f θ) = 0 := by
     intro i
@@ -314,30 +312,27 @@ theorem revenue_eq_fullSurplus {p : (∀ j, M j) → ℝ} {w : ∀ i, M i → �
 
 /-! ### Beliefs -/
 
-omit [∀ i, DecidableEq (M i)] in
-private theorem marginal_mul_belief {p : (∀ j, M j) → ℝ} {i : ι} {si : M i}
-    (h : 0 < marginal p i si) (s : ∀ j : {j // j ≠ i}, M j) :
-    marginal p i si * belief p i si s = p ((Equiv.piSplitAt i M).symm (si, s)) := by
+private theorem sliceMass_mul_belief {p : (∀ j, M j) → ℝ} {i : ι} {si : M i}
+    (h : 0 < sliceMass p i si) (s : ∀ j : {j // j ≠ i}, M j) :
+    sliceMass p i si * belief p i si s = p ((Equiv.piSplitAt i M).symm (si, s)) := by
   unfold belief
   field_simp
 
-omit [∀ i, DecidableEq (M i)] in
-private theorem sum_belief {p : (∀ j, M j) → ℝ} {i : ι} {si : M i} (h : 0 < marginal p i si) :
+private theorem sum_belief {p : (∀ j, M j) → ℝ} {i : ι} {si : M i} (h : 0 < sliceMass p i si) :
     ∑ s, belief p i si s = 1 := by
   unfold belief
-  rw [← Finset.sum_div]
+  rw [← Finset.sum_div, ← sliceMass_eq_sum]
   exact div_self h.ne'
 
-omit [∀ i, DecidableEq (M i)] in
 /-- A weighted sum over the profiles in which bidder `i` has type `si` is the marginal times the
 expectation under the conditional belief. -/
-private theorem sum_mul_eq_marginal_mul {p : (∀ j, M j) → ℝ} {i : ι} {si : M i}
-    (h : 0 < marginal p i si) (g : (∀ j : {j // j ≠ i}, M j) → ℝ) :
+private theorem sum_mul_eq_sliceMass_mul {p : (∀ j, M j) → ℝ} {i : ι} {si : M i}
+    (h : 0 < sliceMass p i si) (g : (∀ j : {j // j ≠ i}, M j) → ℝ) :
     ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) * g s =
-      marginal p i si * ∑ s, belief p i si s * g s := by
+      sliceMass p i si * ∑ s, belief p i si s * g s := by
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun s _ => ?_
-  rw [← mul_assoc, marginal_mul_belief h]
+  rw [← mul_assoc, sliceMass_mul_belief h]
 
 /-- The values that give bidder `i` the value `v si` in type `si` and every other bidder the
 value `0`. -/
@@ -405,7 +400,7 @@ omit [∀ i, Fintype (M i)] [∀ i, DecidableEq (M i)] in
 private theorem utility_vickrey (w : ∀ i, M i → ℝ) (i : ι) (si : M i) (θ : ∀ j, M j) :
     utility w i si (vickrey w θ) = Taxation.quasilinearUtility (winVal w) i si
       (VCG.direct chooseWinner (VCG.grovesPayment chooseWinner VCG.clarkePivot) (winVal w) θ) := by
-  simp only [utility, vickrey, Taxation.quasilinearUtility, winVal]
+  simp only [utility_apply, vickrey, Taxation.quasilinearUtility, winVal]
   set o := VCG.direct chooseWinner (VCG.grovesPayment chooseWinner VCG.clarkePivot) (winVal w) θ
   by_cases h : o.1 = i
   · subst h
@@ -447,7 +442,7 @@ end Vickrey
 /-! ### Dominant strategies -/
 
 /-- Part 1: linear independence of the beliefs gives full extraction in dominant strategies. -/
-private theorem exists_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < marginal p i si)
+private theorem exists_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < sliceMass p i si)
     (hli : ∀ i, LinearIndependent ℝ (belief p i)) (w : ∀ i, M i → ℝ) (hw : ∀ i si, 0 ≤ w i si) :
     ∃ f, IsFeasible f ∧ IsDominantStrategyIncentiveCompatible (utility w) f ∧
       AllocatesToHighest w f ∧
@@ -467,11 +462,12 @@ private theorem exists_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < ma
     intro i
     let B : Matrix (M i) (∀ j : {j // j ≠ i}, M j) ℝ :=
       Matrix.of fun si s => p ((Equiv.piSplitAt i M).symm (si, s))
-    have hrows : B.row = (fun si => Units.mk0 (marginal p i si) (hmarg i si).ne') • belief p i := by
+    have hrows :
+        B.row = (fun si => Units.mk0 (sliceMass p i si) (hmarg i si).ne') • belief p i := by
       funext si s
       simp only [Matrix.row, B, Matrix.of_apply]
       rw [Pi.smul_apply', Units.smul_def, Units.val_mk0, Pi.smul_apply, smul_eq_mul]
-      exact (marginal_mul_belief (hmarg i si) s).symm
+      exact (sliceMass_mul_belief (hmarg i si) s).symm
     have hB : LinearIndependent ℝ B.row := by
       rw [hrows]
       exact (hli i).units_smul _
@@ -486,7 +482,7 @@ private theorem exists_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < ma
   have hutil : ∀ i si θ, utility w i si (f θ) =
       utility w i si (vickrey w θ) - r i (Equiv.piSplitAt i M θ).2 := by
     intro i si θ
-    simp only [utility, f]
+    simp only [utility_apply, f]
     ring
   have hf : IsFeasible f := isFeasible_vickrey w
   have hfa : AllocatesToHighest w f := allocatesToHighest_vickrey w
@@ -502,7 +498,7 @@ private theorem exists_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < ma
 
 /-- Part 2: linearly dependent beliefs of one bidder rule out full extraction in dominant
 strategies for some values. -/
-private theorem not_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < marginal p i si) (i : ι)
+private theorem not_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < sliceMass p i si) (i : ι)
     (hdep : ¬ LinearIndependent ℝ (belief p i)) :
     ∃ w : ∀ i, M i → ℝ, (∀ i si, 0 ≤ w i si) ∧
       ¬ ∃ f, IsFeasible f ∧ IsDominantStrategyIncentiveCompatible (utility w) f ∧
@@ -541,7 +537,7 @@ private theorem not_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < margi
     have h1 := hds i ((Equiv.piSplitAt i M).symm (a, s)) b
     have h2 := hds i ((Equiv.piSplitAt i M).symm (b, s)) a
     rw [update_symm] at h1 h2
-    simp only [utility, hq, one_mul] at h1 h2
+    simp only [utility_apply, hq, one_mul] at h1 h2
     linarith
   -- Binding interim utilities give `v si = E_si[xbar]`.
   set xbar : (∀ j : {j // j ≠ i}, M j) → ℝ := fun s => (f ((Equiv.piSplitAt i M).symm (si₀, s))).2 i
@@ -550,15 +546,14 @@ private theorem not_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < margi
     intro si
     have h := hbind i si
     rw [interimUtility_eq] at h
-    simp only [utility, hq, one_mul, onlyBidder_self, mul_sub, Finset.sum_sub_distrib] at h
+    simp only [utility_apply, hq, one_mul, onlyBidder_self, mul_sub, Finset.sum_sub_distrib] at h
     have h2 : ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) *
         (f ((Equiv.piSplitAt i M).symm (si, s))).2 i =
-        marginal p i si * ∑ s, belief p i si s * xbar s := by
-      rw [← sum_mul_eq_marginal_mul (hmarg i si)]
+        sliceMass p i si * ∑ s, belief p i si s * xbar s := by
+      rw [← sum_mul_eq_sliceMass_mul (hmarg i si)]
       exact Finset.sum_congr rfl fun s _ => by rw [hpay si si₀ s]
-    have h3 : ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) * v si = marginal p i si * v si := by
-      rw [← Finset.sum_mul]
-      rfl
+    have h3 : ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) * v si = sliceMass p i si * v si := by
+      rw [← Finset.sum_mul, sliceMass_eq_sum]
     rw [h2, h3, ← mul_sub] at h
     have := (mul_eq_zero.mp h).resolve_left (hmarg i si).ne'
     linarith
@@ -591,16 +586,14 @@ private theorem not_dsic {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < margi
 
 /-! ### Bayesian incentives -/
 
-omit [∀ i, DecidableEq (M i)] in
 /-- If the belief of type `r` is not a convex combination of the other beliefs, a lottery on the
 others' profiles has expectation `0` under the belief of `r` and positive expectation under
 every other belief. -/
-private theorem exists_lottery {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < marginal p i si)
+private theorem exists_lottery {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 < sliceMass p i si)
     (i : ι) (r : M i) (hr : belief p i r ∉ convexHull ℝ (belief p i '' {s | s ≠ r})) :
     ∃ z : (∀ j : {j // j ≠ i}, M j) → ℝ,
       ∑ s, p ((Equiv.piSplitAt i M).symm (r, s)) * z s = 0 ∧
         ∀ si, si ≠ r → 0 < ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) * z s := by
-  classical
   have hclosed : IsClosed (convexHull ℝ (belief p i '' {s | s ≠ r})) :=
     Set.Finite.isClosed_convexHull (𝕜 := ℝ) (Set.toFinite _)
   obtain ⟨g, u, hgx, hgt⟩ :=
@@ -612,10 +605,10 @@ private theorem exists_lottery {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 <
     have h := LinearMap.pi_apply_eq_sum_univ (g : ((∀ j : {j // j ≠ i}, M j) → ℝ) →ₗ[ℝ] ℝ) b
     simpa [hz0, smul_eq_mul] using h
   refine ⟨fun s => z0 s - g (belief p i r), ?_, fun si hsi => ?_⟩
-  · rw [sum_mul_eq_marginal_mul (hmarg i r)]
+  · rw [sum_mul_eq_sliceMass_mul (hmarg i r)]
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, sum_belief (hmarg i r), one_mul,
       ← hg, sub_self, mul_zero]
-  · rw [sum_mul_eq_marginal_mul (hmarg i si)]
+  · rw [sum_mul_eq_sliceMass_mul (hmarg i si)]
     refine mul_pos (hmarg i si) ?_
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, sum_belief (hmarg i si), one_mul,
       ← hg]
@@ -625,7 +618,7 @@ private theorem exists_lottery {p : (∀ j, M j) → ℝ} (hmarg : ∀ i si, 0 <
 /-- Part 3, sufficiency: convexly independent beliefs give full extraction with Bayesian
 incentives. -/
 private theorem exists_bic {p : (∀ j, M j) → ℝ} (hp : ∀ θ, 0 ≤ p θ) (hp1 : ∑ θ, p θ = 1)
-    (hmarg : ∀ i si, 0 < marginal p i si)
+    (hmarg : ∀ i si, 0 < sliceMass p i si)
     (hconv : ∀ i si, belief p i si ∉ convexHull ℝ (belief p i '' {s | s ≠ si}))
     (w : ∀ i, M i → ℝ) (hw : ∀ i si, 0 ≤ w i si) :
     ∃ f, IsFeasible f ∧ IsBayesIncentiveCompatible p hp hp1 (fun i θ => utility w i (θ i)) f ∧
@@ -643,10 +636,10 @@ private theorem exists_bic {p : (∀ j, M j) → ℝ} (hp : ∀ θ, 0 ≤ p θ) 
   let q : (∀ j, M j) → ι → ℝ := fun θ => (vickrey w θ).1
   let V : ∀ i, M i → ℝ := fun i r =>
     ∑ s, p ((Equiv.piSplitAt i M).symm (r, s)) * (q ((Equiv.piSplitAt i M).symm (r, s)) i * w i r)
-  let A : ∀ i, M i → ℝ := fun i r => V i r / marginal p i r
+  let A : ∀ i, M i → ℝ := fun i r => V i r / sliceMass p i r
   let N : ∀ i, M i → M i → ℝ := fun i si r =>
     ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) *
-      (q ((Equiv.piSplitAt i M).symm (r, s)) i * w i si) - marginal p i si * A i r
+      (q ((Equiv.piSplitAt i M).symm (r, s)) i * w i si) - sliceMass p i si * A i r
   let D : ∀ i, M i → M i → ℝ := fun i si r =>
     ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) * z i r s
   let T : ∀ i, M i → M i → ℝ := fun i si r => if si = r then 0 else |N i si r| / D i si r
@@ -660,11 +653,10 @@ private theorem exists_bic {p : (∀ j, M j) → ℝ} (hp : ∀ θ, 0 ≤ p θ) 
       ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) *
         utility w i si (f ((Equiv.piSplitAt i M).symm (r, s))) = N i si r - K * D i si r := by
     intro i si r
-    simp only [utility, f, symm_apply_self, Equiv.apply_symm_apply, N, D]
+    simp only [utility_apply, f, symm_apply_self, Equiv.apply_symm_apply, N, D]
     simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.mul_sum]
-    have hm : ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) * A i r = marginal p i si * A i r := by
-      rw [← Finset.sum_mul]
-      rfl
+    have hm : ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) * A i r = sliceMass p i si * A i r := by
+      rw [← Finset.sum_mul, sliceMass_eq_sum]
     rw [hm]
     have hk : ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) * (K * z i r s) =
         ∑ s, K * (p ((Equiv.piSplitAt i M).symm (si, s)) * z i r s) :=
@@ -714,7 +706,7 @@ private theorem exists_bic {p : (∀ j, M j) → ℝ} (hp : ∀ θ, 0 ≤ p θ) 
 /-- Part 3, necessity: a belief that is a convex combination of the other beliefs rules out full
 extraction with Bayesian incentives for some values. -/
 private theorem not_bic {p : (∀ j, M j) → ℝ} (hp : ∀ θ, 0 ≤ p θ) (hp1 : ∑ θ, p θ = 1)
-    (hmarg : ∀ i si, 0 < marginal p i si) (i : ι) (s₀ : M i)
+    (hmarg : ∀ i si, 0 < sliceMass p i si) (i : ι) (s₀ : M i)
     (hin : belief p i s₀ ∈ convexHull ℝ (belief p i '' {s | s ≠ s₀})) :
     ∃ w : ∀ i, M i → ℝ, (∀ i si, 0 ≤ w i si) ∧
       ¬ ∃ f, IsFeasible f ∧ IsBayesIncentiveCompatible p hp hp1 (fun i θ => utility w i (θ i)) f ∧
@@ -738,10 +730,10 @@ private theorem not_bic {p : (∀ j, M j) → ℝ} (hp : ∀ θ, 0 ≤ p θ) (hp
   -- Interim utility of type `si` reporting `s₀`.
   have hrep : ∀ si, ∑ s, p ((Equiv.piSplitAt i M).symm (si, s)) *
       utility (onlyBidder i v) i si (f ((Equiv.piSplitAt i M).symm (s₀, s))) =
-        marginal p i si * (v si - ∑ s, belief p i si s * y s) := by
+        sliceMass p i si * (v si - ∑ s, belief p i si s * y s) := by
     intro si
-    simp only [utility, hq, one_mul, onlyBidder_self]
-    rw [sum_mul_eq_marginal_mul (hmarg i si)]
+    simp only [utility_apply, hq, one_mul, onlyBidder_self]
+    rw [sum_mul_eq_sliceMass_mul (hmarg i si)]
     congr 1
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, sum_belief (hmarg i si), one_mul]
     rfl
@@ -801,12 +793,13 @@ Source's version: Mishra states clause 1 as the sufficiency of linear independen
 dominant-strategy auction that is interim individually rational and has expected revenue the
 expected highest value, for buyers whose types are their values.
 
-Source: J. Crémer and R. P. McLean, *Full extraction of the surplus in Bayesian and dominant
-strategy auctions*, Econometrica 56(6) (1988) 1247–1257; clause 1 as stated in D. Mishra,
-*Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
-slide "CM Full surplus extraction theorem". -/
+Source: clause 1 as stated in D. Mishra, *Correlation and full surplus extraction*, lecture
+slides, Indian Statistical Institute (2020), slide "CM Full surplus extraction theorem", who
+attributes it to J. Crémer and R. P. McLean, *Full extraction of the surplus in Bayesian and
+dominant strategy auctions*, Econometrica 56(6) (1988) 1247–1257; clauses 2 and 3 are derived
+here. -/
 theorem cremer_mclean (p : (∀ j, M j) → ℝ) (hp : ∀ θ, 0 ≤ p θ) (hp1 : ∑ θ, p θ = 1)
-    (hmarg : ∀ i si, 0 < marginal p i si) :
+    (hmarg : ∀ i si, 0 < sliceMass p i si) :
     ((∀ i, LinearIndependent ℝ (belief p i)) →
       ∀ w : ∀ i, M i → ℝ, (∀ i si, 0 ≤ w i si) →
         ∃ f, IsFeasible f ∧ IsDominantStrategyIncentiveCompatible (utility w) f ∧

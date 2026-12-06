@@ -23,8 +23,9 @@ Two bidders, each with two types `0` and `1`.
 
 * The correlated prior `corrPrior`, `1/3` on each profile with equal types and `1/6` on each
   other profile, has marginals `1/2` and conditional beliefs `(2/3, 1/3)` and `(1/3, 2/3)`, which
-  are linearly independent. So for the values `1` (type `0`) and `2` (type `1`) some
-  dominant-strategy incentive-compatible auction extracts the full surplus.
+  are linearly independent; neither is a convex combination of the other. So for the values `1`
+  (type `0`) and `2` (type `1`) some dominant-strategy incentive-compatible auction, and some
+  Bayesian incentive-compatible auction, extracts the full surplus.
 * The uniform prior `unifPrior`, `1/4` on each profile, makes the types independent: every
   conditional belief is `(1/2, 1/2)`. They are linearly dependent, and each is a convex
   combination of the other, so for some values no dominant-strategy auction and no Bayesian
@@ -33,6 +34,7 @@ Two bidders, each with two types `0` and `1`.
 
 open Finset MathlibExt.GameTheory.MechanismDesign
   MathlibExt.GameTheory.MechanismDesign.FullSurplusExtraction
+open MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram (sliceMass)
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.FullSurplusExtraction
 
@@ -66,21 +68,25 @@ theorem corrPrior_nonneg (θ : ∀ j, Ty j) : 0 ≤ corrPrior θ := by
   unfold corrPrior
   split_ifs <;> norm_num
 
-theorem marginal_corrPrior (i a : Fin 2) : marginal corrPrior i a = 1 / 2 := by
-  unfold marginal
-  rw [sum_others, corrPrior_join, corrPrior_join]
+theorem sliceMass_corrPrior (i a : Fin 2) : sliceMass corrPrior i a = 1 / 2 := by
+  rw [sliceMass_eq_sum, sum_others, corrPrior_join, corrPrior_join]
   fin_cases a <;> norm_num
 
 theorem sum_corrPrior : ∑ θ, corrPrior θ = 1 := by
   rw [sum_profiles]
-  have h : ∀ a, ∑ s, corrPrior ((Equiv.piSplitAt 0 Ty).symm (a, s)) = 1 / 2 := marginal_corrPrior 0
+  have h : ∀ a, ∑ s, corrPrior ((Equiv.piSplitAt 0 Ty).symm (a, s)) = 1 / 2 := fun a =>
+    (sliceMass_eq_sum corrPrior 0 a).symm.trans (sliceMass_corrPrior 0 a)
   rw [Fin.sum_univ_two, h, h]
+  norm_num
+
+theorem sliceMass_corrPrior_pos (i a : Fin 2) : 0 < sliceMass corrPrior i a := by
+  rw [sliceMass_corrPrior]
   norm_num
 
 theorem belief_corrPrior (i a c : Fin 2) :
     belief corrPrior i a (fun _ => c) = if a = c then 2 / 3 else 1 / 3 := by
   unfold belief
-  rw [corrPrior_join, marginal_corrPrior]
+  rw [corrPrior_join, sliceMass_corrPrior]
   split_ifs <;> norm_num
 
 /-- The conditional beliefs `(2/3, 1/3)` and `(1/3, 2/3)` are linearly independent. -/
@@ -104,28 +110,55 @@ example : ∃ f, IsFeasible f ∧ IsDominantStrategyIncentiveCompatible (utility
     AllocatesToHighest vals f ∧
     (∀ i si, interimUtility corrPrior (fun i θ => utility vals i (θ i)) i si f = 0) ∧
     revenue corrPrior f = fullSurplus corrPrior vals :=
-  (cremer_mclean corrPrior corrPrior_nonneg sum_corrPrior fun i a => by
-    rw [marginal_corrPrior]; norm_num).1 linearIndependent_belief_corrPrior vals
-    fun _ a => by unfold vals; positivity
+  (cremer_mclean corrPrior corrPrior_nonneg sum_corrPrior sliceMass_corrPrior_pos).1
+    linearIndependent_belief_corrPrior vals fun _ a => by unfold vals; positivity
+
+/-- Each of the two conditional beliefs under the correlated prior lies outside the convex hull of
+the other. -/
+theorem belief_corrPrior_not_mem_convexHull (i a : Fin 2) :
+    belief corrPrior i a ∉ convexHull ℝ (belief corrPrior i '' {s | s ≠ a}) := by
+  have hset : {s : Ty i | s ≠ a} = {1 - a} := by
+    ext s
+    fin_cases a <;> fin_cases s <;> simp
+  rw [hset, Set.image_singleton, convexHull_singleton, Set.mem_singleton_iff]
+  intro h
+  have h0 := congrFun h (fun _ => (0 : Fin 2))
+  rw [belief_corrPrior, belief_corrPrior] at h0
+  fin_cases a <;> norm_num at h0
+
+/-- **Full extraction with Bayesian incentives under the correlated prior.** -/
+example : ∃ f, IsFeasible f ∧
+    IsBayesIncentiveCompatible corrPrior corrPrior_nonneg sum_corrPrior
+      (fun i θ => utility vals i (θ i)) f ∧
+    AllocatesToHighest vals f ∧
+    (∀ i si, interimUtility corrPrior (fun i θ => utility vals i (θ i)) i si f = 0) ∧
+    revenue corrPrior f = fullSurplus corrPrior vals :=
+  (cremer_mclean corrPrior corrPrior_nonneg sum_corrPrior sliceMass_corrPrior_pos).2.2.mp
+    belief_corrPrior_not_mem_convexHull vals fun _ a => by unfold vals; positivity
 
 /-- The uniform prior, `1/4` on each profile. -/
 noncomputable def unifPrior (_ : ∀ j, Ty j) : ℝ := 1 / 4
 
-theorem marginal_unifPrior (i a : Fin 2) : marginal unifPrior i a = 1 / 2 := by
-  unfold marginal unifPrior
-  rw [sum_others]
+theorem sliceMass_unifPrior (i a : Fin 2) : sliceMass unifPrior i a = 1 / 2 := by
+  rw [sliceMass_eq_sum, sum_others]
+  unfold unifPrior
   norm_num
 
 theorem sum_unifPrior : ∑ θ, unifPrior θ = 1 := by
   rw [sum_profiles]
-  have h : ∀ a, ∑ s, unifPrior ((Equiv.piSplitAt 0 Ty).symm (a, s)) = 1 / 2 := marginal_unifPrior 0
+  have h : ∀ a, ∑ s, unifPrior ((Equiv.piSplitAt 0 Ty).symm (a, s)) = 1 / 2 := fun a =>
+    (sliceMass_eq_sum unifPrior 0 a).symm.trans (sliceMass_unifPrior 0 a)
   rw [Fin.sum_univ_two, h, h]
+  norm_num
+
+theorem sliceMass_unifPrior_pos (i a : Fin 2) : 0 < sliceMass unifPrior i a := by
+  rw [sliceMass_unifPrior]
   norm_num
 
 theorem belief_unifPrior (i a : Fin 2) : belief unifPrior i a = fun _ => 1 / 2 := by
   funext s
   unfold belief
-  rw [marginal_unifPrior]
+  rw [sliceMass_unifPrior]
   unfold unifPrior
   norm_num
 
@@ -135,7 +168,7 @@ example : ∃ w : ∀ i, Ty i → ℝ, (∀ i si, 0 ≤ w i si) ∧
       AllocatesToHighest w f ∧
       ∀ i si, interimUtility unifPrior (fun i θ => utility w i (θ i)) i si f = 0 := by
   refine (cremer_mclean unifPrior (fun _ => by unfold unifPrior; norm_num) sum_unifPrior
-    fun i a => by rw [marginal_unifPrior]; norm_num).2.1 0 ?_
+    sliceMass_unifPrior_pos).2.1 0 ?_
   rw [Fintype.not_linearIndependent_iff]
   refine ⟨![1, -1], ?_, 0, by simp⟩
   rw [Fin.sum_univ_two, belief_unifPrior, belief_unifPrior]
@@ -150,8 +183,7 @@ example : ¬ ∀ w : ∀ i, Ty i → ℝ, (∀ i si, 0 ≤ w i si) →
       AllocatesToHighest w f ∧
       (∀ i si, interimUtility unifPrior (fun i θ => utility w i (θ i)) i si f = 0) ∧
       revenue unifPrior f = fullSurplus unifPrior w := by
-  rw [← (cremer_mclean unifPrior _ sum_unifPrior
-    fun i a => by rw [marginal_unifPrior]; norm_num).2.2]
+  rw [← (cremer_mclean unifPrior _ sum_unifPrior sliceMass_unifPrior_pos).2.2]
   intro h
   refine h 0 0 (subset_convexHull ℝ _ ⟨1, by decide, ?_⟩)
   rw [belief_unifPrior, belief_unifPrior]
