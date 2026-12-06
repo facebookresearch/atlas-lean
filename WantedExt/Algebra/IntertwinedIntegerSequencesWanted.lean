@@ -30,6 +30,7 @@ public import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerChebyshevApproximation
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerPositivity
 public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff
 
 /-!
 # Pairs of intertwined integer sequences (Kassel–Reutenauer)
@@ -55,6 +56,8 @@ Proposition 3.1, the positivity of `T̄_k(x)` for real `x ≥ 2`
 `MathlibExt.Algebra.Polynomial.ChebyshevCPositivity`.
 The theorem `kasselReutenauer_C_div_pow_eq_sum` is proved in
 `MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum`.
+The theorem `kasselReutenauerPoly_abs_eval_multiplicative_iff` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff`.
 -/
 
 open Polynomial
@@ -170,20 +173,6 @@ public theorem_wanted kasselReutenauerPoly_sq_sub_dvd (m n : ℕ) (hm : 1 ≤ m)
       ((m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 2) →
         X * (X + 1) * (X ^ 2 - 4) * (X - 1) ∣
           kasselReutenauerPoly (m * n) ^ 2 - kasselReutenauerPoly m ^ 2 * kasselReutenauerPoly n ^ 2)
-
-/-- **Integers at which $|\bar P_n|$ is multiplicative.** Let $\bar P_n$ be the
-Kassel–Reutenauer polynomial and let $N$ be an integer. Then
-$|\bar P_{mn}(N)| = |\bar P_m(N)|\,|\bar P_n(N)|$ for all coprime positive integers $m$ and $n$
-if and only if $N \in \{-2, -1, 0, 2\}$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.5
-(`jis-2026-26.4.4-prop-5`). -/
-public theorem_wanted kasselReutenauerPoly_abs_eval_multiplicative_iff (N : ℤ) :
-    (∀ m n : ℕ, 1 ≤ m → 1 ≤ n → m.Coprime n →
-        |(kasselReutenauerPoly (m * n)).eval N| =
-          |(kasselReutenauerPoly m).eval N| * |(kasselReutenauerPoly n).eval N|) ↔
-      N = -2 ∨ N = -1 ∨ N = 0 ∨ N = 2
 
 
 /-- **Zeta function of the Hilbert scheme of points on the two-dimensional torus.** Let $p$ be a
