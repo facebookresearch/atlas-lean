@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Probability.Statistics.RecursiveIndependence
 public import Mathlib.Probability.Kernel.CondDistrib
+import MathlibExt.Probability.Statistics.RecursiveIndependenceMarginal
 
 /-!
 # Conditional laws of PCWT laws
@@ -39,7 +40,8 @@ On finitely many finite nonempty standard Borel coordinate spaces, block indepen
 disjoint blocks is the cross-multiplied product rule on cylinder sets. It is derived from
 Mathlib's description of conditional independence by conditional distributions
 (`condIndepFun_iff_map_prod_eq_prod_condDistrib_prod_condDistrib`) and from the value of a
-conditional distribution at a point of positive mass (`condDistrib_apply_of_ne_zero`).
+conditional distribution at a point of positive mass (`condDistrib_apply_of_ne_zero`). Positivity
+with respect to counting measure is read through `isPCWT_count_iff`.
 
 Reference: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
 without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
@@ -412,18 +414,6 @@ end ConditionalLaws
 
 section FiniteTables
 
--- On a finite product of finite spaces with measurable singletons, a set has counting mass zero
--- exactly when it is empty.
-private lemma pi_count_eq_zero_iff {ι : Type*} [Fintype ι] {α : ι → Type*}
-    [∀ i, MeasurableSpace (α i)] [∀ i, MeasurableSingletonClass (α i)] [∀ i, Finite (α i)]
-    {s : Set (∀ i, α i)} :
-    Measure.pi (fun i => (Measure.count : Measure (α i))) s = 0 ↔ s = ∅ := by
-  refine ⟨fun h => ?_, fun h => by simp [h]⟩
-  by_contra hne
-  obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.2 hne
-  have := measure_mono_null (Set.singleton_subset_iff.2 hx) h
-  simp [Measure.pi_singleton] at this
-
 variable {V : Type*} [Fintype V] [DecidableEq V] {E : V → Type*}
   [∀ i, MeasurableSpace (E i)] [∀ i, StandardBorelSpace (E i)]
   [∀ i, Fintype (E i)] [∀ i, Nonempty (E i)]
@@ -444,15 +434,9 @@ theorem isPCWT_conditional_of_invariant (μ : Measure (∀ i, E i)) [IsProbabili
       (BlockCI (κ t) A B C ↔ BlockCI (κ u) A B C)) →
     ∀ t : (∀ i : T, E i), IsPCWT (κ t) (fun _ => Measure.count) := by
   intro K κ hinv t
-  have hpos : ∀ x, μ {x} ≠ 0 := fun x h0 => by simpa [Measure.pi_singleton] using h.2.1 h0
-  refine ⟨fun s hs => ?_, fun s hs => ?_, isCWT_condDistrib μ hpos h.2.2 T hinv t⟩
-  · rw [pi_count_eq_zero_iff.1 hs]
-    simp
-  · rw [pi_count_eq_zero_iff]
-    by_contra hne
-    obtain ⟨z, hz⟩ := Set.nonempty_iff_ne_empty.2 hne
-    exact condDistrib_singleton_ne_zero μ hpos T t z
-      (measure_mono_null (Set.singleton_subset_iff.2 hz) hs)
+  rw [isPCWT_count_iff] at h
+  rw [isPCWT_count_iff]
+  exact ⟨condDistrib_singleton_ne_zero μ h.1 T t, isCWT_condDistrib μ h.1 h.2 T hinv t⟩
 
 end FiniteTables
 
