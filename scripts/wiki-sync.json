@@ -167322,6 +167322,7 @@
 "WantedExt.Biology.TKF91TreeWanted.transition": "7ed22b392bbf8dac",
 "WantedExt.Biology.TKF91TreeWanted.treeLaw": "84639907c6f49cca",
 "WantedExt.Biology.TKF91TreeWanted.word": "b3bfee4e77eb8a36",
+"WantedExt.Biology.TestingTemporalMonotonicityWanted.infectionRate_bounds_testing_temporalMonotonicity": "2f36225ac2b7a52a",
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.HasNonnegPeriodicOrbit": "ec8ac230b814aac0",
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.OppositeOrientation": "06e2cc6db91dc819",
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.SameOrientation": "edacea7ad16f58a6",

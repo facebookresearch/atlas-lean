@@ -22978,6 +22978,7 @@
   "WantedExt/Biology/SwitchingLotkaVolterraWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/SyntenyIndexWanted": {"to": "Biology/phylogenetics/reconciliation-and-cophylogeny", "title": "Gene tree reconciliation and gene duplication"},
   "WantedExt/Biology/TKF91TreeWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Models, alignment and identifiability"},
+  "WantedExt/Biology/TestingTemporalMonotonicityWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Partial identification of infection rates"},
   "WantedExt/Biology/TreeDietWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Tree-diet treewidth reduction"},
   "WantedExt/Biology/TreeHMMSpectralWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/Ecology/BoundaryESSStabilityWanted": {"to": "Biology/population-dynamics", "title": "Stability of boundary evolutionarily stable strategies"},
