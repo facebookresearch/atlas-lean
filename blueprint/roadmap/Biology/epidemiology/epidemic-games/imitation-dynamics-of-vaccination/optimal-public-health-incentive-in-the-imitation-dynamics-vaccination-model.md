@@ -27,7 +27,7 @@ For linear $f(u) = \xi u$ the maximum condition gives $u^*(t) = u_{\max}$ where 
 
 $$u^*(t) = \min\Bigl\{u_{\max},\ \max\Bigl\{0,\ \frac{\xi\, \lambda_x(t)\, k\, x^*(t)(1 - x^*(t))}{2\eta}\Bigr\}\Bigr\},$$
 
-which concerns a different objective; the source's Theorem 2 states this case for its extended model (13), as $u^* = \min\{u_k^*, u_{\max}\}$.
+which concerns a different objective; the source's Theorem 2 states this case for its extended model (13), as $u^* = \min\{u_k^*, u_{\max}\}$ with $u_k^* = \xi\lambda_x k x^*(1-x^*)/(2\eta)$, without the lower bound $0$.
 
 The factor $x(1-x)$ shows that effort is worth most when vaccinating behaviour is most divided ($x$ near $1/2$) and worthless when the population is nearly unanimous, because imitation then has no one to copy or no one left to convert.
 
