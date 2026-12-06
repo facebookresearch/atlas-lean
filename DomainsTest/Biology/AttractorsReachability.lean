@@ -82,8 +82,7 @@ example (A : Set (Fin 4)) (hA : IsAttractor step A) (hi : (1 : Fin 4) ∈ A) :
   have hAeq := ((attractors_via_reachability (Fin 4) step 1).2.2 A hA hi).1
   exact hAeq.trans (Set.ext from_one)
 
-/-- In the four-state graph, both predecessors outside the cycle are transient. -/
-public theorem exterior_predecessors_transient :
+example :
     let r : Fin 4 → Fin 4 → Prop := fun a b =>
       (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 1) ∨ (a = 3 ∧ b = 0)
     IsTransient r 0 ∧ IsTransient r 3 := by
