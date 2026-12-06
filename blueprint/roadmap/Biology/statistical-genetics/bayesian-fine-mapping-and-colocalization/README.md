@@ -62,6 +62,8 @@
 - [A minimum-size credible set exists and is a sorted prefix](exists-minimal-credible-prefix.md)
 - [Hierarchical SNP–mark–expression causal-path fine-mapping](hierarchical-snp-mark-expression-causal-path-fine-mapping.md)
 - [Annotation-informed hierarchical model for cis-eQTL fine-mapping](annotation-informed-hierarchical-eqtl-model.md)
+- [Inclusion Probability](inclusion-probability.md)
+- [Clpp](clpp.md)
 - [eCAVIAR colocalization posterior probability](ecaviar-colocalization-posterior-probability.md)
 - [FINEMAP marginal likelihood and causal-subset Bayes factor](finemap-configuration-marginal-likelihood.md)
 - [PESCA posterior counts of population-specific and shared causal SNPs and their enrichment](pesca-posterior-causal-counts-and-annotation-enrichment.md)
