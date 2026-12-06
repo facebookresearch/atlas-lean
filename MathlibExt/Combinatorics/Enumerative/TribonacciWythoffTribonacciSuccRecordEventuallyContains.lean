@@ -17,7 +17,7 @@ import Mathlib.Order.Preorder.Finite
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
 
 /-!
