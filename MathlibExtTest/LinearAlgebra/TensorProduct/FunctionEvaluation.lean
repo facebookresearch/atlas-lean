@@ -8,16 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.LinearAlgebra.TensorProduct.FiniteFunctionEvaluation
+import MathlibExt.LinearAlgebra.TensorProduct.FunctionEvaluation
 import Mathlib.Algebra.DualNumber
+import Mathlib.Algebra.Polynomial.Basis
 import Mathlib.LinearAlgebra.Basis.Fin
-import Mathlib.Algebra.Module.PUnit
 
 open scoped DualNumber TensorProduct
 
 noncomputable section
 
-namespace FiniteFunctionEvaluationTest
+namespace FunctionEvaluationTest
 
 private abbrev S : Subalgebra ℤ (Bool → ℤ) := ⊤
 
@@ -85,18 +85,18 @@ example : S.tensorEval ℤ[ε] true sectionTensor ≠ 0 ∧
     S.tensorEval ℤ[ε] true (sectionTensor * sectionTensor) = 0 := by
   simp [eval_right, eps_ne_zero]
 
-example : (S.tensorFunctionCoords dualBasis).symm sectionCoords = sectionTensor := by
-  rw [S.tensorFunctionCoords_symm_apply, Fin.sum_univ_two]
-  simp [sectionCoords, sectionTensor]
+example : (dualBasis.baseChange S).equivFun.symm sectionCoords = sectionTensor := by
+  rw [Module.Basis.equivFun_symm_apply, Fin.sum_univ_two]
+  simp [sectionCoords, sectionTensor, TensorProduct.smul_tmul', smul_eq_mul]
 
-example : S.tensorFunctionCoords dualBasis sectionTensor = sectionCoords := by
-  apply (S.tensorFunctionCoords dualBasis).symm.injective
-  rw [LinearEquiv.symm_apply_apply, S.tensorFunctionCoords_symm_apply, Fin.sum_univ_two]
-  simp [sectionCoords, sectionTensor]
+example : (dualBasis.baseChange S).equivFun sectionTensor = sectionCoords := by
+  apply (dualBasis.baseChange S).equivFun.symm.injective
+  rw [LinearEquiv.symm_apply_apply, Module.Basis.equivFun_symm_apply, Fin.sum_univ_two]
+  simp [sectionCoords, sectionTensor, TensorProduct.smul_tmul', smul_eq_mul]
 
-example : (S.tensorFunctionCoords dualBasis sectionTensor 1).val true =
+example : ((dualBasis.baseChange S).repr sectionTensor 1).val true =
     dualBasis.repr (ε : ℤ[ε]) 1 := by
-  rw [S.tensorFunctionCoords_apply_eval, eval_right]
+  rw [S.baseChange_repr_apply_eval, eval_right]
 
 example : sectionTensor ≠ swappedTensor := by
   intro h
@@ -124,8 +124,29 @@ example : S.tensorEval ℤ true
   simpa [eval_right] using
     DFunLike.congr_fun (S.tensorEval_comp_map_coeff (TrivSqZeroExt.fstHom ℤ ℤ ℤ) true) sectionTensor
 
--- The zero coefficient semiring has the empty basis, whose reconstruction is the empty sum.
-example (z : S ⊗[ℤ] PUnit) : z = 0 := by
-  simpa using (S.sum_tensorFunctionCoords (Module.Basis.empty (ι := Fin 0) PUnit) z).symm
+-- This basis is indexed by all natural numbers, not a finite family of polynomials.
+private def polynomialTensor : S ⊗[ℤ] Polynomial ℤ :=
+  leftIndicator ⊗ₜ Polynomial.monomial 2 1 + rightIndicator ⊗ₜ Polynomial.monomial 5 1
 
-end FiniteFunctionEvaluationTest
+example : S.tensorEval (Polynomial ℤ) false polynomialTensor = Polynomial.monomial 2 1 := by
+  simp [polynomialTensor, leftIndicator, rightIndicator]
+
+example : S.tensorEval (Polynomial ℤ) true polynomialTensor = Polynomial.monomial 5 1 := by
+  simp [polynomialTensor, leftIndicator, rightIndicator]
+
+example : (((Polynomial.basisMonomials ℤ).baseChange S).repr polynomialTensor 5).val true = 1 := by
+  rw [S.baseChange_repr_apply_eval]
+  simp [polynomialTensor, leftIndicator, rightIndicator]
+  change (Polynomial.basisMonomials ℤ).repr ((Polynomial.basisMonomials ℤ) 5) 5 = 1
+  simp only [Module.Basis.repr_self, Finsupp.single_eq_same]
+
+example (p q : S ⊗[ℤ] Polynomial ℤ)
+    (h : ∀ x : Bool, S.tensorEval (Polynomial ℤ) x p = S.tensorEval (Polynomial ℤ) x q) : p = q :=
+  S.tensorEval_ext (Polynomial.basisMonomials ℤ) h
+
+example {R B X ι : Type*} [CommSemiring R] [Semiring B] [Algebra R B]
+    (T : Subalgebra R (X → R)) (basis : Module.Basis ι R B) (z : T ⊗[R] B) (x : X) (i : ι) :
+    ((basis.baseChange T).repr z i).val x = basis.repr (T.tensorEval B x z) i :=
+  T.baseChange_repr_apply_eval basis z x i
+
+end FunctionEvaluationTest
