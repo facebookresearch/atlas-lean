@@ -1,3 +1,0 @@
-# DDDD
-
-Unconditional defection `DDDD`.
