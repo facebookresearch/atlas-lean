@@ -25907,6 +25907,7 @@
   "WantedExt/Probability/GaussianMatrixNormMaxColumnAMR27Problem0402Wanted": {"to": "Probability/high-dimensional-probability", "title": "Norms of nonhomogeneous Gaussian random matrices"},
   "WantedExt/Probability/GaussianRandomMatrixWanted": {"to": "Probability/high-dimensional-probability", "title": "Singular values of Gaussian random matrices"},
   "WantedExt/Probability/GaussianUnitVarianceCylinderAIMConvexGeometryProblem23Wanted": {"to": "Probability/high-dimensional-probability", "title": "Gaussian measures restricted to convex sets"},
+  "WantedExt/Probability/GlauberFrozenBoundaryWanted": {"to": "Probability/markov-chains", "title": "Mixing-time bounds"},
   "WantedExt/Probability/HalfMassHittingTimeMixingAIMConvexGeometryProblem28Wanted": {"to": "Probability/markov-chains", "title": "Mixing times and hitting times of large sets"},
   "WantedExt/Probability/HypercubeInterchangeMixingAIMProbabilityProblem47Wanted": {"to": "Probability/markov-chains", "title": "Interchange process on the hypercube"},
   "WantedExt/Probability/IntermediateGrowthPcBelowOneAIMGeometricGroupTheoryProblem107Wanted": {"to": "Probability/percolation/phase-transition", "title": "Phase transition for percolation on Cayley graphs"},
