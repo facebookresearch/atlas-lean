@@ -21056,6 +21056,7 @@
 "Cslib.Algorithms.Lean.Geometry.exists_mem_inter_of_cross": "98753a7ab4460984",
 "Cslib.Algorithms.Lean.Geometry.expected_prefixMinimumCount_uniformPermutation": "4dc74277f6679f30",
 "Cslib.Algorithms.Lean.Geometry.expected_prefix_crossing_count": "4e86f438f294d70d",
+"Cslib.Algorithms.Lean.Geometry.expected_prefix_crossings": "4807fa8dccf5ab7d",
 "Cslib.Algorithms.Lean.Geometry.frechetLeashLength": "cded6a603cd74959",
 "Cslib.Algorithms.Lean.Geometry.frechetLeashLength_le_iff": "ecb29e8124610df0",
 "Cslib.Algorithms.Lean.Geometry.head?_dropWhile_eq_of_unique": "96707ca66bcca55f",

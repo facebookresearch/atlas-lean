@@ -6,7 +6,9 @@ $$\mathbb{E}[k_r] = K\,\frac{\binom{n-2}{r-2}}{\binom{n}{r}} = K\,\frac{r(r-1)}{
 
 since each crossing pair is among the first $r$ segments with probability $\binom{n-2}{r-2}/\binom{n}{r}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Uniformly random rearrangement of a list](../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
 
