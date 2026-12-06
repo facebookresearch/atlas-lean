@@ -13,3 +13,7 @@
 - [Cut Size lighter Cut](cut-size-lighter-cut.md)
 - [Is Cut of mem fast Cut](is-cut-of-mem-fast-cut.md)
 - [Min Cut le of mem fast Cut](min-cut-le-of-mem-fast-cut.md)
+- [Weighted State](weighted-state.md)
+- [Contract](contract.md)
+- [Contraction Result](contraction-result.md)
+- [Positive Support](positive-support.md)
