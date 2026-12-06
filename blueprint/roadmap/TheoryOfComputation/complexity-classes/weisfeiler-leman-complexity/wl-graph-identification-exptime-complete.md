@@ -6,7 +6,9 @@ In this identification model there is one two-sided tape, initially with the inp
 
 Lichter, Raßmann and Schweitzer prove as their Theorem 3 that "The problem of deciding, given a graph $G$ and a natural number $k$, whether the Weisfeiler-Leman dimension of $G$ is at most $k$ is NP-hard, both over uncolored simple graphs, and over simple graphs with $4$-bounded color classes" (Section 1, p. 13:4). A 2026 preprint claims a proof of the statement: OpenAI, "The complexity of identifying a graph by Weisfeiler–Leman refinement", states as its Theorem 1.1 "The following problem is EXPTIME-complete under deterministic polynomial-time many-one reductions: given a nonempty finite simple undirected uncolored graph $G$ by its adjacency matrix and a positive integer $k$ in binary, decide whether $\mathrm{WLdim}(G) \le k$" (Section 1).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - One-dimensional neighbor refinement and higher-dimensional joint refinement, infimum of identifying dimensions, binary coding, and local tape deciders and reducers.
 
