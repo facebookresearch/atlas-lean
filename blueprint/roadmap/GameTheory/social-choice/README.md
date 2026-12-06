@@ -28,6 +28,8 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Ultrafilter aggregation of strict preferences](ultrafilter-aggregation-of-strict-preferences/README.md)
 - [Fair division frontiers](fair-division-frontiers/README.md)
 - [Proportional representation and metric distortion](proportional-representation-and-distortion/README.md)
+- [Aggregation theorems: Condorcet winners, impartiality and binary evaluations](aggregation-theorems/README.md)
+- [Bibliography: social choice, voting and fair division, 2001–2026](bibliography-2001-2026-social-choice.md)
 
 ## Related topics
 
