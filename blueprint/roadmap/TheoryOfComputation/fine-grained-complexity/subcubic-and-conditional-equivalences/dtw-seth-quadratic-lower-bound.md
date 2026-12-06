@@ -1,10 +1,10 @@
 # SETH quadratic lower bound for Dynamic Time Warping
 
-Computing the Dynamic Time Warping (DTW) distance between two one-dimensional curves of length $n$ over a five-symbol alphabet admits no $O(n^{2 - \varepsilon})$-time algorithm for any $\varepsilon > 0$ unless the Orthogonal Vectors Hypothesis and SETH fail.
+Computing the Dynamic Time Warping (DTW) distance between two one-dimensional curves of length $n$ taking values in $\{0, 1, 2, 4, 8\}$ admits no $O(n^{2 - \varepsilon})$-time algorithm for any $\varepsilon > 0$ unless the Orthogonal Vectors Hypothesis and SETH fail.
 
 ## Statement
 
-Assume the Orthogonal Vectors Hypothesis (hence under SETH). Then for every constant $\varepsilon > 0$, there is no algorithm computing the Dynamic Time Warping (DTW) distance between two one-dimensional curves (sequences of length $n$ over a constant-size alphabet of five values) in time $O(n^{2 - \varepsilon})$.
+Assume the Orthogonal Vectors Hypothesis (hence under SETH). Then for every constant $\varepsilon > 0$, there is no algorithm computing, in time $O(n^{2 - \varepsilon})$, the Dynamic Time Warping (DTW) distance between two one-dimensional curves of length $n$ taking values in $\{0, 1, 2, 4, 8\}$, with distance $|a - b|$ between values; the DTW distance is the minimum, over monotone traversals $(a_1, b_1), \dots, (a_m, b_m)$ of the two index sequences, of $\sum_i |x[a_i] - y[b_i]|$.
 
 ## Proof
 
@@ -27,4 +27,4 @@ Following Bringmann–Künnemann's alignment-gadget framework from Orthogonal Ve
 
 ## Sources
 
-- K. Bringmann and M. Künnemann, "Quadratic conditional lower bounds for string problems and dynamic time warping", *Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)*, pp. 79–97, 2015, [https://doi.org/10.1109/FOCS.2015.15](https://doi.org/10.1109/FOCS.2015.15).
+- K. Bringmann and M. Künnemann, "Quadratic conditional lower bounds for string problems and dynamic time warping", *Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)*, pp. 79–97, 2015, Theorem 1.1 and the remark after Lemma 2.1, [https://doi.org/10.1109/FOCS.2015.15](https://doi.org/10.1109/FOCS.2015.15).
