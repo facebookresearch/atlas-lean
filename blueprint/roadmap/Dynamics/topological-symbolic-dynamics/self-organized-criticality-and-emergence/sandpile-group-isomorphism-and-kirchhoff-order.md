@@ -20,10 +20,8 @@ Because $\Delta_s^{-1} \ge 0$, the nonnegative integer vector $q = \operatorname
 - [Recurrent sandpile configurations and critical group](recurrent-sandpile-configurations-and-critical-group.md)
 - [Dhar's burning algorithm for recurrent sandpiles](dhar-burning-algorithm.md)
 - [Finite termination of legal sandpile topplings](sandpile-finite-termination.md)
-- [Nonnegative inverse of the reduced Laplacian](reduced-laplacian-inverse-nonnegative.md)
 
 ## Sources
 
-- D. Dhar, ["Self-organized critical state of sandpile automaton models"](https://doi.org/10.1103/PhysRevLett.64.1613), *Physical Review Letters* 64 (1990), no. 14, 1613–1616.
-- N. L. Biggs, ["Chip-firing and the critical group of a graph"](https://doi.org/10.1023/A:1018611014097), *Journal of Algebraic Combinatorics* 9 (1999), no. 1, 25–45, Theorem 3.8.
-- C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315206899), CRC Press, 2018, Chapter 2, Theorem 2.6.6 and Chapter 3, Theorem 3.1.3.
+- A. E. Holroyd, L. Levine, K. Mészáros, Y. Peres, J. Propp and D. B. Wilson, ["Chip-firing and rotor-routing on directed graphs"](https://doi.org/10.1007/978-3-7643-8786-0_17), in *In and Out of Equilibrium 2*, Progress in Probability 60, Birkhäuser, 2008, 331–364; numbering and pages of arXiv:0801.3306v4: Definition 2.7 and Corollary 2.16 (p. 8), from Lemmas 2.13 and 2.15.
+- N. L. Biggs, ["Chip-firing and the critical group of a graph"](https://doi.org/10.1023/A:1018611014097), *Journal of Algebraic Combinatorics* 9 (1999), no. 1, 25–45, Theorem 4.2 (p. 31), with the group law on p. 32.

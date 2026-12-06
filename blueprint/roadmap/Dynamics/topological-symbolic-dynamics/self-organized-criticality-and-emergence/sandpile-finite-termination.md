@@ -14,7 +14,7 @@ Hence every maximal legal toppling sequence terminates in finitely many steps at
 
 ## Proof idea
 
-By the [nonnegativity of the inverse of the reduced Laplacian](reduced-laplacian-inverse-nonnegative.md), $\Delta_s^{-1} \ge 0$ entrywise. Define the real potential $\Phi(c) = \mathbf{1}^\top \Delta_s^{-1} c$. For any nonnegative configuration $c \ge 0$, $\Phi(c) \ge 0$, and each legal toppling $c \mapsto c' = c - \Delta_s e_v$ preserves nonnegativity ($c' \ge 0$) while changing $\Phi$ by
+Since $\Delta_s$ is a nonsingular M-matrix, $\Delta_s^{-1} \ge 0$ entrywise. Define the real potential $\Phi(c) = \mathbf{1}^\top \Delta_s^{-1} c$. For any nonnegative configuration $c \ge 0$, $\Phi(c) \ge 0$, and each legal toppling $c \mapsto c' = c - \Delta_s e_v$ preserves nonnegativity ($c' \ge 0$) while changing $\Phi$ by
 
 $$
 \Phi(c') - \Phi(c) = -\mathbf{1}^\top \Delta_s^{-1} (\Delta_s e_v) = -\mathbf{1}^\top e_v = -1.
@@ -29,7 +29,6 @@ Thus after $k$ legal topplings, $0 \le \Phi(c_k) = \Phi(c) - k$, forcing $k \le 
 ## Proof depends on
 
 - [Abelian sandpile model on a finite graph with sink](abelian-sandpile-model-on-a-finite-graph.md)
-- [Nonnegative inverse of the reduced Laplacian](reduced-laplacian-inverse-nonnegative.md)
 
 ## Sources
 
