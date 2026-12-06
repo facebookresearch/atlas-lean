@@ -69,7 +69,7 @@ theorem algebraShuffleCutEnd_restrictScalars {n : ℕ} (z : TensorPower.ShuffleD
     TensorProduct.map LinearMap.id (TensorPower.shuffleCutEnd ⟨(p, q), rfl⟩) (m ⊗ₜ[k] x)
   simp only [algebraShuffleCutEnd, algebraShufflePairCutAt_refl,
     algebraDeconcatCutAt_refl, algebraShufflePairCut, algebraDeconcatCut,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
+    LinearEquiv.coe_toLinearMap, LinearMap.comp_apply, LinearEquiv.apply_symm_apply,
     TensorProduct.AlgebraTensorModule.lTensor_tmul,
     TensorPower.shuffleCutEnd, TensorPower.cast_refl,
     LinearMap.id_apply, TensorProduct.map_tmul]

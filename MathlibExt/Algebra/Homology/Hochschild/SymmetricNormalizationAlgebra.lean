@@ -66,10 +66,10 @@ regarded as k-linear. -/
 theorem nativeNormalizationProjection_f (n : ℕ) :
     (normalizationProjection k A M).f n =
       ModuleCat.ofHom ((algebraNormalizationLevelMap k A M n).restrictScalars k) := by
-  haveI := Module.oppositeOfCommutingAction A M
-  haveI := Module.oppositeOfCommutingAction_actionsComm A M
-  haveI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  haveI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
+  letI : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_actionsComm A M
+  letI : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.normalizationProjection_f k A M n
 
 /-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
@@ -86,10 +86,10 @@ theorem nativeNormalizationBoundary_apply (n : ℕ)
     ((normalizedChainComplex k A M).d (n + 1) n).hom
       (algebraNormalizationLevelMap k A M (n + 1) x) =
     algebraNormalizationLevelMap k A M n (algebraBoundary k A M n x) := by
-  haveI := Module.oppositeOfCommutingAction A M
-  haveI := Module.oppositeOfCommutingAction_actionsComm A M
-  haveI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  haveI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
+  letI : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_actionsComm A M
+  letI : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   let d : (M ⊗[k] TensorPower k (n + 1) (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) →ₗ[k]
       M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A) :=
     ((normalizedChainComplex k A M).d (n + 1) n).hom
@@ -179,25 +179,30 @@ def algebraNormalizationProjection : algebraRawComplex k A M ⟶ algebraNormaliz
       algebraNormalizationLevelMap k A M n (algebraBoundary k A M n x)
     exact nativeNormalizationBoundary_apply k A M n x)
 
+private def algebraRawNativeNormalizationLevel (n : ℕ) :
+    M ⊗[k] TensorPower k n A →ₗ[A] M ⊗[k] TensorPower k n A where
+  toFun := rawNativeNormalizationProjector k A M n
+  map_add' x y := map_add _ x y
+  map_smul' a x := rawNativeNormalizationProjector_smul k A M n a x
+
 /-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
 the Dold–Kan normalization projector on full Hochschild chains is an A-linear chain endomorphism. -/
 def algebraRawNativeNormalizationProjector : algebraRawComplex k A M ⟶ algebraRawComplex k A M :=
-  ChainComplex.ofHom (fun n => ModuleCat.ofHom
-    { toFun := rawNativeNormalizationProjector k A M n
-      map_add' := fun x y => map_add _ x y
-      map_smul' := fun a x => rawNativeNormalizationProjector_smul k A M n a x }) (by
-        intro n
-        apply ModuleCat.hom_ext
-        apply LinearMap.ext
-        intro x
-        have h := ConcreteCategory.congr_hom
-          ((rawNativeNormalizationProjectorComplex k A M).comm (n + 1) n) x
-        simp only [rawNativeNormalizationProjectorComplex_f] at h
-        dsimp only [algebraRawComplex]
-        rw [ChainComplex.of_d]
-        change algebraBoundary k A M n (rawNativeNormalizationProjector k A M (n + 1) x) =
-          rawNativeNormalizationProjector k A M n (algebraBoundary k A M n x)
-        exact h)
+  ChainComplex.ofHom (fun n => ModuleCat.ofHom (algebraRawNativeNormalizationLevel k A M n)) (by
+    intro n
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    have h := congrArg
+      (fun f : (chainComplex k A M).X (n + 1) ⟶ (chainComplex k A M).X n => f.hom x)
+      ((rawNativeNormalizationProjectorComplex k A M).comm (n + 1) n)
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
+      rawNativeNormalizationProjectorComplex_f] at h
+    dsimp only [algebraRawComplex]
+    rw [ChainComplex.of_d]
+    change algebraBoundary k A M n (rawNativeNormalizationProjector k A M (n + 1) x) =
+      rawNativeNormalizationProjector k A M n (algebraBoundary k A M n x)
+    exact h)
 
 /-- For a commutative ring k, a commutative k-algebra A and an A-module M with compatible k-action,
 the k-linear normalization projection followed by the Dold–Kan section equals the normalization
@@ -205,10 +210,10 @@ projector on full Hochschild chains. -/
 theorem normalizationProjection_inverse_eq_rawNativeProjector :
     normalizationProjection k A M ≫ (normalizationHomotopyEquiv k A M).inv =
       rawNativeNormalizationProjectorComplex k A M := by
-  haveI := Module.oppositeOfCommutingAction A M
-  haveI := Module.oppositeOfCommutingAction_actionsComm A M
-  haveI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  haveI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
+  letI : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_actionsComm A M
+  letI : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   let X := coefficientBar k A M
   let c : chainComplex k A M ≅
       (AlgebraicTopology.alternatingFaceMapComplex (ModuleCat.{max u v w} k)).obj X :=
@@ -406,11 +411,14 @@ def algebraRawNativeNormalizationHomotopy :
     let y₂ : M ⊗[k] TensorPower k n A :=
       d ((ComplexShape.down ℕ).prev n) n
         (rawNativeNormalizationHomotopyComponent k A M n ((ComplexShape.down ℕ).prev n) z)
-    have hx := ConcreteCategory.congr_hom ((rawNativeNormalizationHomotopy k A M).comm n) z
+    have hx := congrArg
+      (fun f : (chainComplex k A M).X n ⟶ (chainComplex k A M).X n => f.hom z)
+      ((rawNativeNormalizationHomotopy k A M).comm n)
     dsimp only [dNext, prevD, AddMonoidHom.mk'] at hx
-    simp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk] at hx
-    simp only [rawNativeNormalizationProjectorComplex_f,
-      rawNativeNormalizationHomotopy_hom] at hx
+    simp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk, ModuleCat.hom_add,
+      ModuleCat.hom_comp, HomologicalComplex.id_f,
+      ModuleCat.hom_id, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.id_apply,
+      rawNativeNormalizationProjectorComplex_f, rawNativeNormalizationHomotopy_hom] at hx
     change rawNativeNormalizationProjector k A M n z = (y₁ + y₂) + z
     have hd (i j : ℕ) (z : M ⊗[k] TensorPower k i A) : d i j z = b i j z :=
       algebraRawComplex_d_apply k A M i j z
