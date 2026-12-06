@@ -9,11 +9,13 @@ $$\forall x\,\Bigl(\bigl(\forall u\,(u \in x \to \exists v\, v \in u) \land \for
 sentence of the object language: whether ZF derives AC or $\lnot$AC is unrelated to which choice
 principles a metatheory, or a proof assistant, uses when it reasons about models of ZF.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](zf-axioms.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None for the definition.
 
