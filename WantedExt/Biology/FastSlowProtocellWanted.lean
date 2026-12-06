@@ -52,9 +52,7 @@ noncomputable def holderExponentNearOne (μ₀ : Measure ℝ) : ℝ :=
 Each `μ t` for `t ≥ 0` is a probability measure supported on `[0, 1]`, `μ 0 = μ₀`,
 and for every `C¹` test function `φ` the pairing `t ↦ ∫ φ dμ t` has, at each `t ≥ 0`,
 the one-sided derivative within `Set.Ici 0` given by
-`∫ (-s x (1 - x) φ'(x) + λ (G_FS(x) - ⟨G_FS⟩_{μ t}) φ(x)) dμ t`
-(the flux coefficient `s x (1 - x)` vanishes at both endpoints, so no boundary terms
-appear). The one-sided derivative keeps the condition at `t = 0` to forward times. -/
+`∫ (-s x (1 - x) φ'(x) + λ (G_FS(x) - ⟨G_FS⟩_{μ t}) φ(x)) dμ t`. -/
 def IsProtocellSolution (s η lam : ℝ) (μ₀ : Measure ℝ) (μ : ℝ → Measure ℝ) : Prop :=
   (∀ t, 0 ≤ t → IsProbabilityMeasure (μ t)) ∧
   (∀ t, 0 ≤ t → μ t (Set.Icc (0 : ℝ) 1)ᶜ = 0) ∧
@@ -95,7 +93,7 @@ def TendstoWeakly (μ : ℝ → Measure ℝ) (ν : Measure ℝ) : Prop :=
     Tendsto (fun t : ℝ => ∫ x, g x ∂μ t) atTop (nhds (∫ x, g x ∂ν))
 
 /-- **Long-time behavior of the fast–slow protocell PDE.** Let `s > 0` be the within-cell
-advantage of fast genes, `η ∈ [0, 1]` the complementarity parameter, `λ > 0` the relative
+advantage of fast genes, `η ∈ [0, 1)` the complementarity parameter, `λ > 0` the relative
 strength of between-protocell competition, and `θ > 0` the Hölder exponent of the initial
 measure `μ₀` near the all-slow composition `x = 1`. For the weak measure-valued solution
 `μ` of the protocell PDE starting from `μ₀`, as `t → ∞`:
@@ -105,23 +103,21 @@ measure `μ₀` near the all-slow composition `x = 1`. For the weak measure-valu
   `Z̃⁻¹ x ^ ((λ / s) * (1 - η) - θ - 1) (1 - x) ^ (θ - 1) exp(-λ * η * x / s) dx`
   on `(0, 1)` (coexistence of both gene types within protocells).
 Thus slow genes survive exactly when between-protocell selection exceeds the threshold
-`λ* = s * θ / (1 - η)`; in particular for `η = 1` coexistence is impossible at every `λ`.
+`λ* = s * θ / (1 - η)`.
 
 Source: Daniel B. Cooney, Fernando W. Rossine, Dylan H. Morris and Simon A. Levin,
 "A PDE Model for Protocell Evolution and the Origin of Chromosomes via Multilevel
 Selection", Bulletin of Mathematical Biology 84 (2022), 109,
-https://doi.org/10.1007/s11538-022-01062-y, Proposition 2.2 (from Theorems 2.1 and 2.2) and,
-for `η = 1`, Remark 2.3; preprint arXiv:2109.09357 (2021),
-https://doi.org/10.48550/arXiv.2109.09357. The general convergence theorems are Theorems 1.5
-and 1.11 and Proposition 5.2 of D. B. Cooney and Y. Mori, Journal of Mathematical
-Biology 85 (2022), article 12. -/
+https://doi.org/10.1007/s11538-022-01062-y, Proposition 2.2 (from Theorems 2.1 and 2.2);
+preprint arXiv:2109.09357 (2021), https://doi.org/10.48550/arXiv.2109.09357. The general
+convergence theorem is Theorem 1.2 of D. B. Cooney and Y. Mori, arXiv:2104.00392v3, published in
+Journal of Mathematical Biology 85 (2022), article 12. -/
 theorem_wanted fastSlow_protocell_longTime {s η lam θ : ℝ}
     (μ₀ : Measure ℝ) (μ : ℝ → Measure ℝ)
-    (hs : 0 < s) (hη : η ∈ Set.Icc (0 : ℝ) 1) (hlam : 0 < lam) (hθ : 0 < θ)
+    (hs : 0 < s) (hη : η ∈ Set.Ico (0 : ℝ) 1) (hlam : 0 < lam) (hθ : 0 < θ)
     (hHolder : holderExponentNearOne μ₀ = θ)
     (hsol : IsProtocellSolution s η lam μ₀ μ) :
     (lam * (1 - η) ≤ s * θ → TendstoWeakly μ (Measure.dirac (0 : ℝ))) ∧
-    (s * θ < lam * (1 - η) → TendstoWeakly μ (protocellSteadyState s η lam θ)) ∧
-    (η = 1 → TendstoWeakly μ (Measure.dirac (0 : ℝ)))
+    (s * θ < lam * (1 - η) → TendstoWeakly μ (protocellSteadyState s η lam θ))
 
 end WantedExt.Biology.FastSlowProtocellWanted
