@@ -137,7 +137,7 @@ noncomputable def mapHomologicalComplexNatIso (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyCofiberFunctor (C := C) hc ⋙ F.mapHomologicalComplex c ≅
       (F.mapHomologicalComplex c).mapArrow ⋙ homotopyCofiberFunctor (C := D) hc :=
   NatIso.ofComponents (fun a => mapHomologicalComplexObjIso a.hom F)
-    (fun _ _ a => mapHomologicalComplexObjIso_naturality _ F hc a)
+    (fun {a b} f => mapHomologicalComplexObjIso_naturality a.hom F hc f)
 
 /-- The comparison commutes with a coefficient transformation through its
 actual mapped source and target maps, without an invertibility premise. -/
@@ -164,7 +164,9 @@ theorem mapHomologicalComplexObjIso_coefficient_naturality
     calc
       _ = η.app (K.X j) ≫ G.map (inlX φ j i hij) ≫
           (mapHomologicalComplexObjXIso φ G i).hom := by
-        rw [← Category.assoc, η.naturality (inlX φ j i hij), Category.assoc]
+        exact (Category.assoc _ _ _).symm.trans
+          ((congrArg (fun f => f ≫ (mapHomologicalComplexObjXIso φ G i).hom)
+            (η.naturality (inlX φ j i hij))).trans (Category.assoc _ _ _))
       _ = η.app (K.X j) ≫
           inlX ((G.mapHomologicalComplex c).map φ) j i hij := by
         rw [map_inlX_mapHomologicalComplexObjXIso_hom]
@@ -179,7 +181,9 @@ theorem mapHomologicalComplexObjIso_coefficient_naturality
     calc
       _ = η.app (L.X i) ≫ G.map (inrX φ i) ≫
           (mapHomologicalComplexObjXIso φ G i).hom := by
-        rw [← Category.assoc, η.naturality (inrX φ i), Category.assoc]
+        exact (Category.assoc _ _ _).symm.trans
+          ((congrArg (fun f => f ≫ (mapHomologicalComplexObjXIso φ G i).hom)
+            (η.naturality (inrX φ i))).trans (Category.assoc _ _ _))
       _ = η.app (L.X i) ≫ inrX ((G.mapHomologicalComplex c).map φ) i := by
         rw [map_inrX_mapHomologicalComplexObjXIso_hom]
       _ = _ := by
@@ -197,6 +201,13 @@ theorem mapHomologicalComplexNatIso_coefficient_naturality
           (homotopyCofiberFunctor (C := D) hc) := by
   apply NatTrans.ext
   funext a
+  change (η.mapHomologicalComplex c).app (homotopyCofiber a.hom) ≫
+      (mapHomologicalComplexObjIso a.hom G).hom =
+    (mapHomologicalComplexObjIso a.hom F).hom ≫
+      mapArrowHom ((F.mapHomologicalComplex c).map a.hom)
+        ((G.mapHomologicalComplex c).map a.hom) hc
+        (((Functor.mapArrowFunctor _ _).map (η.mapHomologicalComplex c)).app
+          (Arrow.mk a.hom))
   exact mapHomologicalComplexObjIso_coefficient_naturality a.hom F G η hc
 
 section Composition
