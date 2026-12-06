@@ -114,12 +114,12 @@ theorem map₂_inv_pair {B : Type u₁} [Bicategory.{w₁, v₁} B] {C : Type u�
     (h : g₁ ≫ g₂ = 𝟙 s) : F.map₂ g₁ ≫ F.map₂ g₂ = 𝟙 (F.map s) := by
   rw [← PrelaxFunctor.map₂_comp, h, PrelaxFunctor.map₂_id]
 
-/-- Cancel one letter off the front of the right-hand word. -/
+/-- If `p ≫ r = 𝟙 W`, then `p ≫ (r ≫ s) = s`. -/
 theorem red_head {C : Type u} [Category.{v} C] {W X Y : C} (p : W ⟶ X) (r : X ⟶ W) (s : W ⟶ Y)
     (h : p ≫ r = 𝟙 W) : p ≫ (r ≫ s) = s := by
   rw [← Category.assoc, h, Category.id_comp]
 
-/-- Consume the letters of the left-hand word one at a time. -/
+/-- If `q ≫ y = z₁` and `p ≫ z₁ = z₂`, then `(p ≫ q) ≫ y = z₂`. -/
 theorem red_comp {C : Type u} [Category.{v} C] {W X Y V : C} (p : W ⟶ X) (q : X ⟶ Y) (y : Y ⟶ V)
     {z₁ : X ⟶ V} {z₂ : W ⟶ V} (h₁ : q ≫ y = z₁) (h₂ : p ≫ z₁ = z₂) :
     (p ≫ q) ≫ y = z₂ := by
