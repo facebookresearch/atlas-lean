@@ -16,14 +16,6 @@ SC 2.5.8 (AA) sets the minimum pointer target at 24 × 24 CSS pixels, with spaci
 
 **Boundary.** These thresholds are the conformance requirements of the cited WCAG version. They do not predict an individual reader’s acuity.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The following checks are algebraic consequences of the definitions. Since $L_2+0.05>0$, the unrounded pass test can equivalently be written $L_1+0.05\ge r(L_2+0.05)$. In the 8-bit channel formula $10/255\le0.04045<11/255$: codes 0 through 10 take the linear branch and 11 through 255 take the power branch.
