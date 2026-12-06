@@ -41,3 +41,11 @@ Mathematical control theory of finite-dimensional systems: controllability of li
 - [Human-in-the-loop control](human-in-the-loop-control/README.md)
 
 - [Rational transfer matrices](rational-transfer-matrices/README.md)
+
+- [Is Laplacian Flow](is-laplacian-flow.md)
+
+- [Average Consensus Vector](average-consensus-vector.md)
+
+- [Component Average](component-average.md)
+
+- [Laplacian Trajectory](laplacian-trajectory.md)
