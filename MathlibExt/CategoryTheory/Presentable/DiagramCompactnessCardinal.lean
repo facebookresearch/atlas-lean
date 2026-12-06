@@ -83,33 +83,11 @@ theorem endpoint_rank (κ : Cardinal.{w}) (I J : MorphismProperty M)
   obtain ⟨μ, _, hP⟩ := ObjectProperty.le_isCardinalPresentable P
   let Upper := μ.ord.ToType ⊕ (κLP.ord.ToType ⊕
     (κ.ord.ToType ⊕ ((Cardinal.aleph0 : Cardinal.{w}).ord.ToType ⊕ Arrow S)))
-  obtain ⟨χ, hRegular, hUpper⟩ := HasCardinalLT.exists_regular_cardinal Upper
+  obtain ⟨χ : Cardinal.{w}, hRegular, hUpper⟩ := HasCardinalLT.exists_regular_cardinal Upper
   let : Fact χ.IsRegular := ⟨hRegular⟩
-  have hμ : μ < χ := by
-    have h := hUpper.of_injective (Sum.inl : μ.ord.ToType → Upper) Sum.inl_injective
-    simpa only [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_ord_toType] using h
-  have hLP : κLP < χ := by
-    have h := hUpper.of_injective
-      (fun x : κLP.ord.ToType ↦ (Sum.inr (Sum.inl x) : Upper))
-      (Sum.inr_injective.comp Sum.inl_injective)
-    simpa only [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_ord_toType] using h
-  have hκ : κ < χ := by
-    have h := hUpper.of_injective
-      (fun x : κ.ord.ToType ↦ (Sum.inr (Sum.inr (Sum.inl x)) : Upper))
-      (Sum.inr_injective.comp (Sum.inr_injective.comp Sum.inl_injective))
-    simpa only [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_ord_toType] using h
-  have hω : Cardinal.aleph0.{w} < χ := by
-    have h := hUpper.of_injective
-      (fun x : (Cardinal.aleph0 : Cardinal.{w}).ord.ToType ↦
-        (Sum.inr (Sum.inr (Sum.inr (Sum.inl x))) : Upper))
-      (Sum.inr_injective.comp (Sum.inr_injective.comp
-        (Sum.inr_injective.comp Sum.inl_injective)))
-    simpa only [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_ord_toType] using h
-  have hArrow : HasCardinalLT (Arrow S) χ :=
-    hUpper.of_injective
-      (fun x : Arrow S ↦ (Sum.inr (Sum.inr (Sum.inr (Sum.inr x))) : Upper))
-      (Sum.inr_injective.comp (Sum.inr_injective.comp
-        (Sum.inr_injective.comp Sum.inr_injective)))
+  simp only [Upper, hasCardinalLT_sum_iff _ _ _ hRegular.aleph0_le] at hUpper
+  obtain ⟨hμ, hLP, hκ, hω, hArrow⟩ := hUpper
+  simp only [hasCardinalLT_iff_cardinal_mk_lt, Cardinal.mk_ord_toType] at hμ hLP hκ hω
   have hEndpoints (e : (I.toSet ⊕ J.toSet) ⊕ (I.toSet ⊕ J.toSet)) :
       IsCardinalPresentable (endpointFamily M I J e) χ := by
     let : IsCardinalPresentable (endpointFamily M I J e) μ :=

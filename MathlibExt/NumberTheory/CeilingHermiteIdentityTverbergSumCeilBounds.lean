@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -32,6 +33,10 @@ computed by counting the terms past each ceiling threshold. At coordinates `(r, 
 and modulus `2 * r` for natural `r`, the full period sums to zero and the first `r`
 terms sum to `r`. At zero modulus or length the sum is zero.
 
+For tuples of length at least two, Theorem 8 of the INTEGERS article bounds the tail by the
+pointwise bound times `⌊m/2⌋`: use the shorter of the prefix and its complement in a full period.
+For the sharp constant tuple the summands agree throughout the first half-period.
+
 ## References
 
 * Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
@@ -40,7 +45,8 @@ terms sum to `r`. At zero modulus or length the sum is zero.
   https://math.colgate.edu/~integers/z45/z45.pdf
   The two-coordinate ceiling tail bounds are Theorem 7 (pp. 28–30), using the periodicity
   and vanishing results of Lemma 7 as formalized in
-  `MathlibExt.NumberTheory.TverbergSumPeriodic`.
+  `MathlibExt.NumberTheory.TverbergSumPeriodic`. The tail bounds for tuples of length at least two
+  are Theorem 8 of the same article (pp. 30–34).
 * The proof of the pointwise bounds uses `tverbergSum_round_bounds` (Theorem 5, pp. 26–27) from
   `MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds` and
   `floor_ceil_div_add_half` (Lemma 8, p. 13) from `MathlibExt.Algebra.Order.Floor.HalfShift`.
@@ -343,5 +349,83 @@ public theorem tverbergTailSum_ceil_two_bounds :
         max_eq_left (show (r : ℤ) + r + r - 2 * (2 * r) ≤ 0 by omega),
         max_eq_left (show (r : ℤ) + r - 2 * r ≤ 0 by omega)]
       omega
+
+-- A zero whole-period sum bounds a prefix by both its length and its complement's length.
+private theorem abs_sum_Icc_le_half {f : ℕ → ℤ} {B : ℤ} {m t : ℕ} (ht : t ≤ m)
+    (hB : 0 ≤ B) (hf : ∀ k, |f k| ≤ B) (hz : ∑ k ∈ Icc 1 m, f k = 0) :
+    |∑ k ∈ Icc 1 t, f k| ≤ B * (m / 2 : ℕ) := by
+  have bound (s : Finset ℕ) : |∑ k ∈ s, f k| ≤ B * s.card := calc
+    _ ≤ ∑ k ∈ s, |f k| := abs_sum_le_sum_abs ..
+    _ ≤ ∑ _ ∈ s, B := sum_le_sum fun i _ => hf i
+    _ = _ := by simp [mul_comm]
+  have hsub : Icc 1 t ⊆ Icc 1 m := Icc_subset_Icc_right ht
+  have hcard : (Icc 1 m \ Icc 1 t).card = m - t := by
+    rw [card_sdiff_of_subset hsub]; simp
+  by_cases h : t ≤ m / 2
+  · exact (by simpa using bound (Icc 1 t) : |∑ k ∈ Icc 1 t, f k| ≤ B * t).trans
+      (mul_le_mul_of_nonneg_left (by exact_mod_cast h) hB)
+  · have hs := sum_sdiff hsub (f := f)
+    rw [hz] at hs
+    have he : ∑ k ∈ Icc 1 t, f k = -(∑ k ∈ Icc 1 m \ Icc 1 t, f k) := by omega
+    rw [he, abs_neg]
+    exact (bound _).trans (mul_le_mul_of_nonneg_left (by rw [hcard]; exact_mod_cast
+      (show m - t ≤ m / 2 by omega)) hB)
+
+-- On the first half-period the ceiling of each shifted summand is constant.
+private theorem ceil_half_period {r k : ℕ} (hk : 0 < k) (hkr : k ≤ r) (j : ℕ) :
+    ⌈((k + (j : ℤ) * r : ℤ) : ℝ) / ↑(2 * r : ℕ)⌉ = ((j / 2 : ℕ) : ℤ) + 1 := by
+  have hr : (0 : ℝ) < (2 * r : ℕ) := by exact_mod_cast (show 0 < 2 * r by omega)
+  rw [Int.ceil_eq_iff, lt_div_iff₀ hr, div_le_iff₀ hr]
+  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkr' : (k : ℝ) ≤ r := by exact_mod_cast hkr
+  obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' j <;>
+    simp [Nat.mul_add_div] <;> constructor <;> nlinarith
+
+/-- **Bounds for tail sums of Tverberg's ceiling sum.** Let $\ell \ge 2$. For a tuple
+$a = (a_1, \dots, a_\ell)$ of integers and natural numbers $m, K$, let
+$T(a, m, K) = \sum_{k=1}^{K} f^{(\lceil \cdot \rceil)}(a, m, k)$, where $f^{(\lceil \cdot \rceil)}$
+is Tverberg's sum with $F$ the ceiling function. Then
+$-2^{\ell-2} \lfloor m/2 \rfloor \le T(a, m, K) \le 2^{\ell-2} \lfloor m/2 \rfloor$ for all such
+$a, m, K$. Moreover, for every natural number $r$, if $a_i = r$ for every $i$, then
+$T(a, 2r, r) = (-1)^\ell \, 2^{\ell-2} \, r$.
+
+Theorem 8 as recorded asserts this equality for every $K$, which is false: for $\ell = 3$, $m = 2$,
+$a_i = 1$ and $K = 2$ the sum is $0$, not $-2$. The paper's proof establishes it at $K = m/2$,
+which is what is stated here.
+
+Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+Functions*, INTEGERS 25 (2025), Article A45, Theorem 8. -/
+public theorem tverbergTailSum_ceil_bounds {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
+    (∀ (a : Fin ℓ → ℤ) (m K : ℕ),
+      -(2 ^ (ℓ - 2) * ((m / 2 : ℕ) : ℤ)) ≤ ∑ k ∈ Finset.Icc 1 K, tverbergSum Int.ceil a m k ∧
+        ∑ k ∈ Finset.Icc 1 K, tverbergSum Int.ceil a m k ≤ 2 ^ (ℓ - 2) * ((m / 2 : ℕ) : ℤ)) ∧
+      ∀ r : ℕ, ∑ k ∈ Finset.Icc 1 r, tverbergSum Int.ceil (fun _ : Fin ℓ => (r : ℤ)) (2 * r) k =
+        (-1) ^ ℓ * 2 ^ (ℓ - 2) * r := by
+  constructor
+  · intro a m K
+    rcases eq_or_ne m 0 with rfl | hm
+    · simp [tverbergSum]
+    let t := K % m
+    obtain ⟨hz, hperiod⟩ := (tverbergPartialSum_vanish_and_periodic hℓ a m).2 Int.ceil (by simp)
+    have hreduce := (hperiod t (K / m)).1
+    rw [show t + K / m * m = K by simpa [t, mul_comm] using Nat.mod_add_div K m] at hreduce
+    rw [hreduce]
+    have h := abs_sum_Icc_le_half (Nat.mod_lt K (Nat.pos_of_ne_zero hm)).le
+      (show (0 : ℤ) ≤ 2 ^ (ℓ - 2) by positivity)
+      (fun k : ℕ => abs_le.mpr ((tverbergSum_ceil_bounds hℓ).1 a m k)) hz
+    exact abs_le.mp h
+  · intro r
+    rcases eq_or_ne r 0 with rfl | hr
+    · simp
+    have hterm (k : ℕ) (hk : k ∈ Icc 1 r) :
+        tverbergSum Int.ceil (fun _ : Fin ℓ => (r : ℤ)) (2 * r) k =
+          tverbergSum Int.ceil (fun _ : Fin ℓ => (r : ℤ)) (2 * r) r := by
+      obtain ⟨h₁, h₂⟩ := mem_Icc.mp hk
+      rw [tverbergSum_const_eq_sum, tverbergSum_const_eq_sum]
+      exact sum_congr rfl fun j _ => by rw [ceil_half_period h₁ h₂ j,
+        ceil_half_period (Nat.pos_of_ne_zero hr) le_rfl j]
+    rw [sum_congr rfl hterm, (tverbergSum_ceil_bounds hℓ).2 r (Nat.pos_of_ne_zero hr) |>.2]
+    simp [mul_comm]
 
 end MetaMathlibExt

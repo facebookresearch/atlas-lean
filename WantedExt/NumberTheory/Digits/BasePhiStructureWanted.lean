@@ -15,6 +15,10 @@ public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasFib
 public import WantedExt.NumberTheory.Digits.BasePhiRepresentationsWanted
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
+public import MathlibExt.NumberTheory.Digits.BasePhiLucasSplitting
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOneZerosOne
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructure
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderCodes
 
 /-!
 # The structure of base phi expansions
@@ -189,53 +193,6 @@ public theorem_wanted generalizedBeatty_diff_eq_fibInf (p q r : ℤ) :
       (∀ n : ℕ, 1 ≤ n → v (n + 1) - v n = if fibInf (n - 1) then b else a) →
         ∃ r' : ℤ, ∀ n : ℕ, 1 ≤ n → v n = generalizedBeatty (a - b) (2 * b - a) r' n
 
-/-- **For $m \ge 2$, no base phi expansion has end block $1\,0^{2m}\,1$.** Let $m \ge 2$, let $N$
-be a natural number and let $S$ be a base phi expansion of $N$, given as the set of positions of
-its digits $1$. Then the digits $d_{2m+1} d_{2m} \cdots d_1 d_0$ at positions $2m+1, \dots, 0$ are
-not $1\,0^{2m}\,1$: it is not the case that $2m+1 \in S$, $0 \in S$ and no $i$ with
-$1 \le i \le 2m$ lies in $S$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 6 (`integers-2024-A24-lem-6`). -/
-public theorem_wanted basePhi_no_end_block_one_zeros_one (m : ℕ) (hm : 2 ≤ m) (N : ℕ)
-    (S : Finset ℤ) (hS : IsBasePhiExpansion N S) :
-    ¬ HasDigitBlock S (2 * m + 1) (1 :: List.replicate (2 * m) 0 ++ [1])
-
-
-/-- **Border words and codes of Lucas numbers.** Let $n \ge 1$, and write $F_k$ for the Fibonacci
-numbers and $L_k$ for the Lucas numbers. Let $S_1, S_2, S_3, S_4$ be base phi expansions (sets
-of positions of the digits $1$) of $L_{2n}$, $L_{2n+1}$, $L_{2n+1} + 1$ and $L_{2n+2} - 1$
-respectively, and let $S_k^-$ be the set of negative positions in $S_k$. Then
-$S_1^- = \{-2n\}$, $S_2^- = \{-2j : 1 \le j \le n\}$,
-$S_3^- = \{-2n-2\} \cup \{1 - 2j : 1 \le j \le n\}$ and $S_4^- = \{-2n-2\}$; that is, the
-negative parts $\beta^-$ of these numbers are the words $0^{2n-2}01$, $(01)^n$, $(10)^n 01$ and
-$0^{2n}01$. Moreover $\sum_{i \in S_1^-} F_{i+2n} = 0$,
-$\sum_{i \in S_2^-} F_{i+2n} = F_{2n-1} - 1$, $\sum_{i \in S_3^-} F_{i+2n+2} = F_{2n+2} - 1$
-and $\sum_{i \in S_4^-} F_{i+2n+2} = 0$.
-
-In the paper's notation, with $\gamma^-(N)$ the word $\beta^-(N)$ with its final $01$ removed,
-this says $\gamma^-(L_{2n}) = 0^{2n-2}$, $\gamma^-(L_{2n+1}) = (01)^{n-1}$,
-$\gamma^-(L_{2n+1}+1) = (10)^n$ and $\gamma^-(L_{2n+2}-1) = 0^{2n}$, and that the codes $C(N)$
-of the words $\gamma^-(N)$, which equal $\sum_{i \in \beta^-(N)} F_{i+2j}$ when $\beta^-(N)$
-has length $2j$, are $C(L_{2n}) = 0$, $C(L_{2n+1}) = F_{2n-1} - 1$,
-$C(L_{2n+1}+1) = F_{2n+2} - 1$ and $C(L_{2n+2}-1) = 0$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 10 (`integers-2024-A24-lem-10`). -/
-public theorem_wanted basePhi_lucas_border_codes (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S₃ S₄ : Finset ℤ)
-    (h₁ : IsBasePhiExpansion (lucasNumber (2 * n)) S₁)
-    (h₂ : IsBasePhiExpansion (lucasNumber (2 * n + 1)) S₂)
-    (h₃ : IsBasePhiExpansion (lucasNumber (2 * n + 1) + 1) S₃)
-    (h₄ : IsBasePhiExpansion (lucasNumber (2 * n + 2) - 1) S₄) :
-    S₁.filter (· < 0) = {-(2 * n : ℤ)} ∧
-    S₂.filter (· < 0) = (Finset.Icc 1 n).image (fun j : ℕ => -(2 * j : ℤ)) ∧
-    S₃.filter (· < 0) =
-      insert (-(2 * n + 2 : ℤ)) ((Finset.Icc 1 n).image (fun j : ℕ => 1 - (2 * j : ℤ))) ∧
-    S₄.filter (· < 0) = {-(2 * n + 2 : ℤ)} ∧
-    ∑ i ∈ S₁.filter (· < 0), Nat.fib (i + 2 * n).toNat = 0 ∧
-    ∑ i ∈ S₂.filter (· < 0), Nat.fib (i + 2 * n).toNat = Nat.fib (2 * n - 1) - 1 ∧
-    ∑ i ∈ S₃.filter (· < 0), Nat.fib (i + 2 * n + 2).toNat = Nat.fib (2 * n + 2) - 1 ∧
-    ∑ i ∈ S₄.filter (· < 0), Nat.fib (i + 2 * n + 2).toNat = 0
 
 /-- **The digit blocks $10 \cdot 1$ and $00 \cdot 1$ around the radix point.** Let $\varphi$ be the
 golden ratio, let $N \ge 1$ and let $S$ be a base phi expansion of $N$, with digits $d_i$
@@ -339,50 +296,6 @@ public theorem_wanted basePhi_positive_part_eq_zeckendorf (N : ℕ) (S : Finset 
       ((Nat.zeckendorf
           (N + ((Finset.Icc 1 N).filter (fun n => generalizedBeatty 3 1 1 n < N)).card)).map
         (fun k : ℕ => (k : ℤ) - 2)).toFinset
-
-/-- **Recursive structure theorem for base phi expansions, part (A).** Let $n \ge 2$ and let $L_j$
-be the Lucas numbers; $k$ denotes a natural number, and base phi expansions are given as sets of
-positions of digits $1$.
-(I) If $1 \le k \le L_{2n-2} - 1$, $T$ is a base phi expansion of $L_{2n-1} + k$ and $S$ is a base
-phi expansion of $L_{2n+1} + k$, then $2n-1 \in T$, $2n-2 \notin T$, $1-2n \notin T$, $-2n \in T$
-and $S = (T \setminus \{2n-1, -2n\}) \cup \{2n+1, 1-2n, -2n-2\}$.
-(K) If $1 \le k \le L_{2n-2} - 1$, $T$ is a base phi expansion of $L_{2n-1} + k$ and $S$ is a base
-phi expansion of $L_{2n+1} + L_{2n-1} + k$, then $2n-1 \in T$, $2n-2 \notin T$, $1-2n \notin T$,
-$-2n \in T$ and $S = (T \setminus \{-2n\}) \cup \{2n+1, -2n-2\}$.
-(J) If $0 \le k \le L_{2n-3}$, $T$ is a base phi expansion of $L_{2n-2} + k$ and $S$ is a base phi
-expansion of $L_{2n+1} + L_{2n-2} + k$, then $2n-2 \in T$, $2n-3 \notin T$, $3-2n \notin T$,
-$2-2n \in T$ and $S = (T \setminus \{2-2n\}) \cup \{2n+1, 1-2n, -2n-2\}$.
-
-In the paper's word notation, where $\beta(M)$ is the expansion of $M$ written as a word of digits
-(with $\cdot$ between positions $0$ and $-1$) and $(10)^{-1}$, $(01)^{-1}$ cancel a leading $10$
-and a trailing $01$, these are
-$\beta(L_{2n+1}+k) = 1000\,(10)^{-1}\,\beta(L_{2n-1}+k)\,(01)^{-1}\,1001$,
-$\beta(L_{2n+1}+L_{2n-1}+k) = 1010\,(10)^{-1}\,\beta(L_{2n-1}+k)\,(01)^{-1}\,0001$ and
-$\beta(L_{2n+1}+L_{2n-2}+k) = 10010\,(10)^{-1}\,\beta(L_{2n-2}+k)\,(01)^{-1}\,001001$. The
-source's ranges $k \le L_{2n} - 1$ for (I) and (K) and $k \le L_{2n-1}$ for (J) are too wide: for
-$n = 2$ and $k = 3$, $\beta(L_3 + 3) = \beta(7) = 10000 \cdot 0001$ has no digit $1$ at
-position $3$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 2 (`integers-2024-A24-thm-2`). -/
-public theorem_wanted basePhi_recursive_structure (n : ℕ) (T S : Finset ℤ) :
-    (2 ≤ n → ∀ k, 1 ≤ k → k + 1 ≤ lucasNumber (2 * n - 2) →
-      IsBasePhiExpansion (lucasNumber (2 * n - 1) + k) T →
-      IsBasePhiExpansion (lucasNumber (2 * n + 1) + k) S →
-        (2 * n - 1 : ℤ) ∈ T ∧ (2 * n - 2 : ℤ) ∉ T ∧ (1 - 2 * n : ℤ) ∉ T ∧ -(2 * n : ℤ) ∈ T ∧
-          S = insert (2 * n + 1 : ℤ) (insert (1 - 2 * n : ℤ) (insert (-2 * n - 2 : ℤ)
-            ((T.erase (2 * n - 1 : ℤ)).erase (-(2 * n : ℤ)))))) ∧
-    (2 ≤ n → ∀ k, 1 ≤ k → k + 1 ≤ lucasNumber (2 * n - 2) →
-      IsBasePhiExpansion (lucasNumber (2 * n - 1) + k) T →
-      IsBasePhiExpansion (lucasNumber (2 * n + 1) + lucasNumber (2 * n - 1) + k) S →
-        (2 * n - 1 : ℤ) ∈ T ∧ (2 * n - 2 : ℤ) ∉ T ∧ (1 - 2 * n : ℤ) ∉ T ∧ -(2 * n : ℤ) ∈ T ∧
-        S = insert (2 * n + 1 : ℤ) (insert (-2 * n - 2 : ℤ) (T.erase (-(2 * n : ℤ))))) ∧
-    (2 ≤ n → ∀ k, k ≤ lucasNumber (2 * n - 3) →
-      IsBasePhiExpansion (lucasNumber (2 * n - 2) + k) T →
-      IsBasePhiExpansion (lucasNumber (2 * n + 1) + lucasNumber (2 * n - 2) + k) S →
-        (2 * n - 2 : ℤ) ∈ T ∧ (2 * n - 3 : ℤ) ∉ T ∧ (3 - 2 * n : ℤ) ∉ T ∧ (2 - 2 * n : ℤ) ∈ T ∧
-          S = insert (2 * n + 1 : ℤ) (insert (1 - 2 * n : ℤ) (insert (-2 * n - 2 : ℤ)
-            (T.erase (2 - 2 * n : ℤ)))))
 
 /-- **Recursive structure of base phi expansions on Lucas intervals.** Let $n \ge 1$, let $L_k$ be
 the Lucas numbers, and for $j \ge 0$ let $\Lambda_{2j}$ be the set of natural numbers in
@@ -624,193 +537,6 @@ public theorem_wanted basePhi_negative_part_order_orbit (n : ℕ) (hn : 1 ≤ n)
         (· ≠ ·) =
       (List.range (Nat.fib (2 * n))).map
         (fun j => (Nat.fib (2 * n) - 1 + j * Nat.fib (2 * n - 2)) % Nat.fib (2 * n))
-
-
-/-- **Left end of a Lucas interval.** Let $L_0 = 2$, $L_1 = 1$, $L_{j+2} = L_{j+1} + L_j$ be the
-Lucas numbers, and let the Lucas intervals be $\Lambda_{2n} = [L_{2n}, L_{2n+1}]$ and
-$\Lambda_{2n+1} = [L_{2n+1} + 1, L_{2n+2} - 1]$. The left end of $\Lambda_m$ is $L_m$ when $m$
-is even and $L_m + 1$ when $m$ is odd.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 3 (Lucas intervals). -/
-def lucasIntervalLo (m : ℕ) : ℕ := if Even m then lucasNumber m else lucasNumber m + 1
-
-/-- **Right end of a Lucas interval.** Let $L_0 = 2$, $L_1 = 1$, $L_{j+2} = L_{j+1} + L_j$ be the
-Lucas numbers, and let the Lucas intervals be $\Lambda_{2n} = [L_{2n}, L_{2n+1}]$ and
-$\Lambda_{2n+1} = [L_{2n+1} + 1, L_{2n+2} - 1]$. The right end of $\Lambda_m$ is $L_{m+1}$ when
-$m$ is even and $L_{m+1} - 1$ when $m$ is odd.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 3 (Lucas intervals). -/
-def lucasIntervalHi (m : ℕ) : ℕ := if Even m then lucasNumber (m + 1) else lucasNumber (m + 1) - 1
-
-/-- **Endpoints of the Lucas interval $\Lambda_3$.** The Lucas interval $\Lambda_3$ has left end
-$5$ and right end $6$, that is, $\Lambda_3 = [5, 6]$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 3. -/
-theorem lucasInterval_three : lucasIntervalLo 3 = 5 ∧ lucasIntervalHi 3 = 6 := by decide
-
-/-- **Endpoints of the Lucas interval $\Lambda_4$.** The Lucas interval $\Lambda_4$ has left end
-$7$ and right end $11$, that is, $\Lambda_4 = [7, 11]$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 3. -/
-theorem lucasInterval_four : lucasIntervalLo 4 = 7 ∧ lucasIntervalHi 4 = 11 := by decide
-
-/-- **Endpoints of the Lucas interval $\Lambda_5$.** The Lucas interval $\Lambda_5$ has left end
-$12$ and right end $17$, that is, $\Lambda_5 = [12, 17]$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 3. -/
-theorem lucasInterval_five : lucasIntervalLo 5 = 12 ∧ lucasIntervalHi 5 = 17 := by decide
-
-/-- **Lucas tilings.** Write $\Lambda_k = [\ell_k, h_k]$ for the Lucas interval with left end
-$\ell_k$ and right end $h_k$. For natural numbers $a$, $b$ and a list $P$ of pairs $(k, t)$ of
-natural numbers, $P$ is a Lucas tiling of $[a, b]$ when the translated Lucas intervals
-$\Lambda_k + t$, $(k, t) \in P$, taken in the order of $P$, are adjacent and their union is
-$[a, b]$. Precisely, it is defined by recursion on $P$: the empty list is a Lucas tiling of
-$[a, b]$ exactly when $a = b + 1$, and the list consisting of $(k, t)$ followed by $P$ is a Lucas
-tiling of $[a, b]$ exactly when $\ell_k + t = a$ and $P$ is a Lucas tiling of $[h_k + t + 1, b]$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 4 ("a union of adjacent translations" of Lucas intervals). -/
-def IsLucasTiling : ℕ → ℕ → List (ℕ × ℕ) → Prop
-  | a, b, [] => a = b + 1
-  | a, b, p :: P => lucasIntervalLo p.1 + p.2 = a ∧ IsLucasTiling (lucasIntervalHi p.1 + p.2 + 1) b P
-
-/-- **Lucas tilings by the empty list.** For all natural numbers $a$ and $b$, the empty list is a
-Lucas tiling of $[a, b]$ if and only if $a = b + 1$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 4. -/
-theorem isLucasTiling_nil (a b : ℕ) : IsLucasTiling a b [] ↔ a = b + 1 := Iff.rfl
-
-/-- **Lucas tilings of a list with a first interval.** Write $\Lambda_k = [\ell_k, h_k]$ for the
-Lucas interval with left end $\ell_k$ and right end $h_k$. For all natural numbers $a$, $b$, $k$,
-$t$ and every list $P$ of pairs of natural numbers, the list consisting of $(k, t)$ followed by
-$P$ is a Lucas tiling of $[a, b]$ if and only if $\ell_k + t = a$ and $P$ is a Lucas tiling of
-$[h_k + t + 1, b]$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 4. -/
-theorem isLucasTiling_cons (a b : ℕ) (p : ℕ × ℕ) (P : List (ℕ × ℕ)) :
-    IsLucasTiling a b (p :: P) ↔
-      lucasIntervalLo p.1 + p.2 = a ∧ IsLucasTiling (lucasIntervalHi p.1 + p.2 + 1) b P :=
-  Iff.rfl
-
-/-- **Canonical splitting of a Lucas interval.** Let $L_j$ be the $j$-th Lucas number
-($L_0 = 2$, $L_1 = 1$, $L_{j+2} = L_{j+1} + L_j$). For a natural number $m$, the canonical
-splitting of the Lucas interval $\Lambda_m$ is the list of pairs $(k, t)$ of natural numbers
-defined by recursion on $m$: for $m \le 5$ it is the one-pair list $[(m, 0)]$, and for $m \ge 6$
-it is the concatenation, in this order, of the canonical splitting of $\Lambda_{m-2}$ with
-$L_{m-1}$ added to the second coordinate of each pair, the canonical splitting of
-$\Lambda_{m-3}$ with $L_m$ added to the second coordinate of each pair, and the canonical
-splitting of $\Lambda_{m-2}$ with $L_m$ added to the second coordinate of each pair.
-
-Here $\Lambda_{2n} = [L_{2n}, L_{2n+1}]$ and $\Lambda_{2n+1} = [L_{2n+1} + 1, L_{2n+2} - 1]$, and a
-pair $(k, t)$ stands for the translate $\Lambda_k + t$. The recursion follows the second
-Recursive Structure Theorem
-$\Lambda_m = (\Lambda_{m-2} + L_{m-1}) \cup (\Lambda_{m-3} + L_m) \cup (\Lambda_{m-2} + L_m)$
-(the paper's splittings of $\Lambda_6, \Lambda_7, \Lambda_8$, "continuing in this fashion").
-That for $m \ge 3$ the result splits $\Lambda_m$ into adjacent translates of $\Lambda_3$,
-$\Lambda_4$ and $\Lambda_5$ is the paper's Theorem 4. Only $m \ge 3$ is used.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 4 (canonical splitting). -/
-def canonicalLucasSplitting : ℕ → List (ℕ × ℕ)
-  | m + 6 =>
-      (canonicalLucasSplitting (m + 4)).map (fun p => (p.1, p.2 + lucasNumber (m + 5))) ++
-        (canonicalLucasSplitting (m + 3)).map (fun p => (p.1, p.2 + lucasNumber (m + 6))) ++
-        (canonicalLucasSplitting (m + 4)).map (fun p => (p.1, p.2 + lucasNumber (m + 6)))
-  | m => [(m, 0)]
-
-/-- **Canonical splitting of a short Lucas interval.** For every natural number $m < 6$, the
-canonical splitting of the Lucas interval $\Lambda_m$ is the one-pair list $[(m, 0)]$, that is,
-$\Lambda_m$ itself.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 4. -/
-theorem canonicalLucasSplitting_of_lt_six (m : ℕ) (hm : m < 6) :
-    canonicalLucasSplitting m = [(m, 0)] := by
-  rcases m with _ | _ | _ | _ | _ | _ | m <;> first | rfl | omega
-
-/-- **Recursion for the canonical splitting.** For every natural number $m$, the canonical
-splitting of the Lucas interval $\Lambda_{m+6}$ is the concatenation, in this order, of the
-canonical splitting of $\Lambda_{m+4}$ with $L_{m+5}$ added to the second coordinate of each
-pair, the canonical splitting of $\Lambda_{m+3}$ with $L_{m+6}$ added to the second coordinate of
-each pair, and the canonical splitting of $\Lambda_{m+4}$ with $L_{m+6}$ added to the second
-coordinate of each pair, where $L_j$ is the $j$-th Lucas number.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 4. -/
-theorem canonicalLucasSplitting_add_six (m : ℕ) :
-    canonicalLucasSplitting (m + 6) =
-      (canonicalLucasSplitting (m + 4)).map (fun p => (p.1, p.2 + lucasNumber (m + 5))) ++
-        (canonicalLucasSplitting (m + 3)).map (fun p => (p.1, p.2 + lucasNumber (m + 6))) ++
-        (canonicalLucasSplitting (m + 4)).map (fun p => (p.1, p.2 + lucasNumber (m + 6))) := by
-  rw [canonicalLucasSplitting]
-
-/-- **Canonical splitting of the sixth Lucas interval.** The canonical splitting of the Lucas
-interval $\Lambda_6$ is the list $[(4, 11), (3, 18), (4, 18)]$.
-
-The pairs stand for the translates $\Lambda_4 + L_5$, $\Lambda_3 + L_6$ and $\Lambda_4 + L_6$,
-where $L_5 = 11$ and $L_6 = 18$ are Lucas numbers.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 4. -/
-theorem canonicalLucasSplitting_six :
-    canonicalLucasSplitting 6 = [(4, 11), (3, 18), (4, 18)] := by decide
-
-/-- **Dekking's Theorem 4: the coding of the canonical splittings of Lucas intervals.** Write
-$\Lambda_m = [\ell_m, h_m]$ for the Lucas interval with left end $\ell_m$ and right end $h_m$. For
-every $n \ge 3$, every pair $(k, t)$ in the canonical splitting of $\Lambda_n$ has
-$k \in \{3, 4, 5\}$, and the canonical splitting of $\Lambda_n$ is a Lucas tiling of
-$[\ell_n, h_n]$. Let $\kappa$ be the map on finite words of natural numbers that replaces each
-letter $3$ by the word $5$, each letter $4$ by $434$ and every other letter by $545$, and let
-$C(\Lambda_m)$ be the word formed by the first components $k$ of the pairs $(k, t)$ of the
-canonical splitting of $\Lambda_m$, in order. Then for every $n \ge 0$,
-$C(\Lambda_{2n+4}) = \kappa^n(4)$ and $C(\Lambda_{2n+5}) = \kappa^n(5)$, where $\kappa^n$ is the
-$n$-fold iterate of $\kappa$ applied to the one-letter word.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 4 (`integers-2024-A24-thm-4`). -/
-public theorem_wanted lucasInterval_canonical_splitting_coding :
-    (∀ n : ℕ, 3 ≤ n →
-      (∀ p ∈ canonicalLucasSplitting n, p.1 = 3 ∨ p.1 = 4 ∨ p.1 = 5) ∧
-        IsLucasTiling (lucasIntervalLo n) (lucasIntervalHi n) (canonicalLucasSplitting n)) ∧
-    ∀ n : ℕ,
-      (canonicalLucasSplitting (2 * n + 4)).map Prod.fst =
-          (List.flatMap (fun x : ℕ => if x = 3 then [5] else if x = 4 then [4, 3, 4]
-            else [5, 4, 5]))^[n] [4] ∧
-        (canonicalLucasSplitting (2 * n + 5)).map Prod.fst =
-          (List.flatMap (fun x : ℕ => if x = 3 then [5] else if x = 4 then [4, 3, 4]
-            else [5, 4, 5]))^[n] [5]
-
-/-- **Canonical splitting and coding of unions of two Lucas intervals.** Let $L_m$ denote the
-$m$-th Lucas number and $\Lambda_m$ the Lucas interval, so $\Lambda_{2k} = [L_{2k}, L_{2k+1}]$
-and $\Lambda_{2k+1} = [L_{2k+1} + 1, L_{2k+2} - 1]$. For $n \ge 2$, let $P_n$ be the canonical
-splitting of $\Lambda_{2n-1}$ followed by the canonical splitting of $\Lambda_{2n}$, a list of
-translations $\Lambda_k + t$. Then every index $k$ occurring in $P_n$ is $3$, $4$ or $5$, and
-the intervals of $P_n$, taken in order, are adjacent with union $[L_{2n-1} + 1, L_{2n+1}]$.
-Moreover, for every $n \ge 0$ the list of indices $k$ of $P_{n+2}$ (the coding $C(\Xi_{n+2})$,
-where $\Xi_n = \Lambda_{2n-1} \cup \Lambda_{2n}$) equals $\delta(h^n(b))$, where $h$ is the
-morphism $a \mapsto aab$, $b \mapsto ab$ on words over $\{a, b\}$ and $\delta$ is the morphism
-$a \mapsto 54$, $b \mapsto 34$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 5 (`integers-2024-A24-thm-5`). -/
-public theorem_wanted xi_canonical_splitting_coding :
-    (∀ n : ℕ, 2 ≤ n →
-      (∀ p ∈ canonicalLucasSplitting (2 * n - 1) ++ canonicalLucasSplitting (2 * n),
-          p.1 = 3 ∨ p.1 = 4 ∨ p.1 = 5) ∧
-        IsLucasTiling (lucasNumber (2 * n - 1) + 1) (lucasNumber (2 * n + 1))
-          (canonicalLucasSplitting (2 * n - 1) ++ canonicalLucasSplitting (2 * n))) ∧
-    ∀ n : ℕ,
-      (canonicalLucasSplitting (2 * n + 3) ++ canonicalLucasSplitting (2 * n + 4)).map Prod.fst =
-        ((List.flatMap (fun c : Char => if c = 'a' then ['a', 'a', 'b'] else ['a', 'b']))^[n]
-          ['b']).flatMap (fun c : Char => if c = 'a' then [5, 4] else [3, 4])
-
 
 /-- **The codes of the negative parts follow the golden rotation.** Let $n \ge 1$, write $\varphi$
 for the golden ratio, $F_k$ for the Fibonacci numbers and $L_k$ for the Lucas numbers, and let

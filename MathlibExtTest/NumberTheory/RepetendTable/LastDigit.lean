@@ -56,3 +56,31 @@ example :
     (B.val.map fun b => b ^ (1 + 1) / 8 % b) ≠ B.val.map fun b => b ^ (0 + 1) / 8 % b :=
   repetend_columns_ne_of_le_two 8 2 (by decide) (by rw [rows_eight]; decide)
     1 (by decide) 0 (by decide) (by decide)
+
+-- The only base of order two modulo 3 is 2.
+private theorem rows_three :
+    ((Finset.Ico 1 3).filter fun b => Nat.Coprime b 3 ∧ orderOf (b : ZMod 3) = 2) = {2} := by
+  rw [Finset.filter_congr fun (b : ℕ) _ => and_congr_right_iff.mpr fun _ =>
+    orderOf_eq_iff (x := (b : ZMod 3)) (by decide : 0 < 2)]
+  decide
+
+-- In base 2, the repetend of 1/3 is 01, so the one-row columns are {0} and {1}.
+example :
+    let B := (Finset.Ico 1 3).filter fun b => Nat.Coprime b 3 ∧ orderOf (b : ZMod 3) = 2
+    (B.val.map fun b => b ^ (0 + 1) / 3 % b) = {0} ∧
+      (B.val.map fun b => b ^ (1 + 1) / 3 % b) = {1} := by
+  dsimp only
+  rw [rows_three]
+  decide
+
+example :
+    let B := (Finset.Ico 1 3).filter fun b => Nat.Coprime b 3 ∧ orderOf (b : ZMod 3) = 2
+    (B.val.map fun b => b ^ (0 + 1) / 3 % b) ≠ B.val.map fun b => b ^ (1 + 1) / 3 % b :=
+  repetend_columns_ne_of_card_eq_one_or_three 3 2 (Or.inl (by rw [rows_three]; decide))
+    0 (by decide) 1 (by decide) (by decide)
+
+example :
+    let B := (Finset.Ico 1 8).filter fun b => Nat.Coprime b 8 ∧ orderOf (b : ZMod 8) = 2
+    (B.val.map fun b => b ^ (0 + 1) / 8 % b) ≠ B.val.map fun b => b ^ (1 + 1) / 8 % b :=
+  repetend_columns_ne_of_card_eq_one_or_three 8 2 (Or.inr (by rw [rows_eight]; decide))
+    0 (by decide) 1 (by decide) (by decide)

@@ -876,20 +876,23 @@ elif "/compare/" in path:
 
     def test_the_nodes_to_expand_are_published_with_the_task_lists_commit(self):
         # CONTRIBUTING.md, Picking a task: graph-tasks.json, from the index the render wrote, after tasks.json and
-        # before MkDocs copies site-src/ into the site. Only `next_task.py --graph` needs it, so it cannot fail the job.
+        # before MkDocs copies site-src/ into the site. The default picker needs both inventories, so a failed
+        # graph-list step must block publication and keep the previous consistent pair live.
         name = "List the nodes still to expand"
         step = self.step(name)
         names = [s.get("name") for s in self.steps]
         self.assertEqual(names.index(name), names.index("Keep the task list") + 1)
         self.assertLess(names.index(name), names.index("Build the Markdown site"))
-        self.assertTrue(step["continue-on-error"])
+        self.assertNotIn("continue-on-error", step)
+        self.assertNotIn("if", step)
         if shutil.which("jq") is None:
             self.skipTest("jq is not installed")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "build").mkdir()
             (root / "site-src" / "dependencies").mkdir(parents=True)
-            (root / "build" / "tasks.json").write_text(json.dumps({"commit": "c" * 40, "commit_date": "2026-11-27"}))
+            (root / "build" / "tasks.json").write_text(json.dumps({"commit": "c" * 40,
+                "commit_date": "2026-11-27", "items": [{"node_id": "Algebra/b"}]}))
             nodes = [{"id": "Algebra", "kind": "scope", "status": "not_ready", "route": "../roadmap/Algebra/"},
                      {"id": "Algebra/a", "kind": "node", "status": "not_ready", "title": "A",
                       "route": "../roadmap/Algebra/index.html#a"},
@@ -914,17 +917,27 @@ elif "/compare/" in path:
                 self.assertEqual([item["node_id"] for item in next_task.load_graph({"commit": "c" * 40,
                                                                                     "commit_date": "2026-11-27"})],
                                  ["Algebra/a", "Algebra/c", "Algebra/d"])
+            # A cross-pool overlap is rejected before replacing the last usable graph list.
+            overlap = dict(nodes[2], status="not_ready", title="B")
+            index.write_text(json.dumps({"schema": "autoform-dag-search/v1", "nodes": [overlap]}))
+            result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("both a task and a node to expand", result.stderr)
+            self.assertEqual(json.loads((root / "site-src" / "graph-tasks.json").read_text()), published)
             # An index with no node to expand gives an empty list.
             index.write_text(json.dumps({"schema": "autoform-dag-search/v1", "nodes": [nodes[2]]}))
             result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads((root / "site-src" / "graph-tasks.json").read_text())["nodes"], [])
-            # Another format, a node without its kind or status, or a node to expand without an id, or one id twice,
+            # Another format, a node without its kind or status, or a node to expand without an id, with a line break
+            # in its id (which next_task.py refuses too, as a `Nodes:` claim line cannot spell it), or one id twice,
             # leaves no file.
             for wrong in ({"nodes": nodes}, {"schema": "autoform-dag-search/v1", "nodes": "x"},
                           {"schema": "autoform-dag-search/v1", "nodes": [{"id": "Algebra/c", "kind": "node"}]},
                           {"schema": "autoform-dag-search/v1", "nodes": [nodes[1], nodes[1]]},
-                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id=" ")]}):
+                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id=" ")]},
+                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id="Algebra/a\nb")]},
+                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id="Algebra/a\r")]}):
                 (root / "site-src" / "graph-tasks.json").unlink(missing_ok=True)
                 index.write_text(json.dumps(wrong))
                 result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)

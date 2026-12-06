@@ -19,6 +19,7 @@
 - [Parts of multiplicity at least t in n-color partitions](n-color-parts-multiplicity-ge-eq-sum.md)
 - [Parts in a residue class over n-color partitions as a divisor sum](n-color-parts-mod-eq-eq-sum.md)
 - [Odd divisor sums count the parts of distinct $n$-color partitions](n-color-distinct-total-parts-eq-sum-sigm.md)
+- [Divisor sum for selected parts of n-color partitions](n-color-selected-parts-eq-sum-divisors.md)
 - [Divisor sum via distinct $n$-color partitions](sigma-eq-sum-n-color-distinct-parts-diff.md)
 - [Number of parts in n-color partitions into odd parts as a divisor sum](n-color-odd-partition-parts-eq-sum-sigma.md)
 - [Odd divisor sums count the parts of $n$-color partitions into odd parts](n-color-odd-partition-parts-by-parity-eq.md)
