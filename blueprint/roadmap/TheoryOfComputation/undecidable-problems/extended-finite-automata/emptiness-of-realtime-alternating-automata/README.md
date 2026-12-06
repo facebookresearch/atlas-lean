@@ -26,6 +26,7 @@ Undecidability of emptiness for realtime automata that combine existential and u
 - [Language of a PAFA](language-3.md)
 - [BAFAs are the blind private alternating automata](blind-alternating-private-iff.md)
 - [Emptiness of blind alternating finite automata is undecidable](emptiness-of-blind-alternating-finite-automata.md)
+- [Quantum finite automata](quantum-finite-automata.md)
 - [Alternating quantum finite automata](alternating-quantum-finite-automata.md)
 - [Emptiness of universal quantum finite automata is undecidable](emptiness-of-universal-quantum-finite-automata.md)
 - [Emptiness of unary alternating quantum finite automata is undecidable](emptiness-of-unary-alternating-quantum-automata.md)

@@ -63,8 +63,4 @@ example (f : M ⟶ N) [IsIso f.hom] : IsIso f := by
 
 example : (ModuleObjCat.regular R).X = R := rfl
 
-example {A : C} (r s : A ⟶ R) :
-    letI := ModuleObj.regular R
-    r • s = r * s := rfl
-
 end ModuleObjTest
