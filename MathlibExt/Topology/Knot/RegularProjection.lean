@@ -484,6 +484,37 @@ def ParametrizedLink.IsUnderPoint {n : ℕ} (L : ParametrizedLink n)
   L.projPoint a = p.1 ∧ ∀ b : RegularProjection.ParamPoint n,
     L.projPoint b = p.1 → b = a ∨ L.heightAt a < L.heightAt b
 
+/-- **Extremal preimages of a crossing exist and are unique.** Let $L$ be a parametrized link
+with $n$ components whose standard projection is regular, let $p$ be a crossing of that
+projection, and let $r$ be an asymmetric relation on $\mathbb{R}$ relating any two distinct reals
+in one direction or the other. There is exactly one parameter point $a$ of $L$ whose projected
+point is $p$ and such that every other parameter point $b$ whose projected point is $p$ satisfies
+$r(h(b), h(a))$, where $h$ denotes the height. -/
+private theorem ParametrizedLink.existsUnique_extremal_preimage {n : ℕ}
+    (L : ParametrizedLink n) (hreg : L.IsRegularProjection) (p : L.Crossing)
+    (r : ℝ → ℝ → Prop) (hr_asymm : ∀ x y, r x y → ¬ r y x)
+    (hr_total : ∀ x y, x ≠ y → r x y ∨ r y x) :
+    ∃! a, L.projPoint a = p.1 ∧ ∀ b : RegularProjection.ParamPoint n,
+      L.projPoint b = p.1 → b = a ∨ r (L.heightAt b) (L.heightAt a) := by
+  obtain ⟨a, b, hab, ha, hb, hexact⟩ :=
+    L.exists_pair_of_mem_doublePointSet hreg p.2
+  wlog hr : r (L.heightAt a) (L.heightAt b) generalizing a b
+  · have hne : L.heightAt a ≠ L.heightAt b :=
+      L.heightAt_ne_of_projPoint_eq_of_ne hab (ha.trans hb.symm)
+    exact this b a hab.symm hb ha (fun c hc => (hexact c hc).symm)
+      ((hr_total _ _ hne).resolve_left hr)
+  refine ⟨b, ⟨hb, ?_⟩, ?_⟩
+  · intro c hc
+    rcases hexact c hc with rfl | rfl
+    · exact Or.inr hr
+    · exact Or.inl rfl
+  · intro c hc
+    rcases hexact c hc.1 with rfl | rfl
+    · rcases hc.2 b hb with h | h
+      · exact absurd h.symm hab
+      · exact absurd h (hr_asymm _ _ hr)
+    · rfl
+
 /-- **The over-strand preimage exists and is unique.** Let $L$ be a parametrized link with $n$
 components whose standard projection is regular, and let $p$ be a crossing of that projection.
 There is exactly one parameter point $a$ of $L$ that is an over-strand preimage of $p$: the
@@ -491,35 +522,9 @@ projected point of $a$ is $p$, and every other parameter point whose projected p
 height strictly less than the height of $a$. -/
 theorem ParametrizedLink.existsUnique_isOverPoint {n : ℕ}
     (L : ParametrizedLink n) (hreg : L.IsRegularProjection)
-    (p : L.Crossing) : ∃! a, L.IsOverPoint p a := by
-  obtain ⟨a, b, hab, ha, hb, hexact⟩ :=
-    L.exists_pair_of_mem_doublePointSet hreg p.2
-  have hne : L.heightAt a ≠ L.heightAt b :=
-    L.heightAt_ne_of_projPoint_eq_of_ne hab (ha.trans hb.symm)
-  rcases lt_trichotomy (L.heightAt a) (L.heightAt b) with hlt | heq | hgt
-  · refine ⟨b, ⟨hb, ?_⟩, ?_⟩
-    · intro c hc
-      rcases hexact c hc with rfl | rfl
-      · exact Or.inr hlt
-      · exact Or.inl rfl
-    · intro c hc
-      rcases hexact c hc.1 with rfl | rfl
-      · rcases hc.2 b hb with h | h
-        · exact absurd h.symm hab
-        · exact absurd h (not_lt.mpr hlt.le)
-      · rfl
-  · exact absurd heq hne
-  · refine ⟨a, ⟨ha, ?_⟩, ?_⟩
-    · intro c hc
-      rcases hexact c hc with rfl | rfl
-      · exact Or.inl rfl
-      · exact Or.inr hgt
-    · intro c hc
-      rcases hexact c hc.1 with rfl | rfl
-      · rfl
-      · rcases hc.2 a ha with h | h
-        · exact absurd h hab
-        · exact absurd h (not_lt.mpr hgt.le)
+    (p : L.Crossing) : ∃! a, L.IsOverPoint p a :=
+  L.existsUnique_extremal_preimage hreg p (· < ·) (fun _ _ => lt_asymm)
+    (fun _ _ hne => hne.lt_or_gt)
 
 /-- **The under-strand preimage exists and is unique.** Let $L$ be a parametrized link with $n$
 components whose standard projection is regular, and let $p$ be a crossing of that projection.
@@ -528,35 +533,9 @@ projected point of $a$ is $p$, and every other parameter point whose projected p
 height strictly greater than the height of $a$. -/
 theorem ParametrizedLink.existsUnique_isUnderPoint {n : ℕ}
     (L : ParametrizedLink n) (hreg : L.IsRegularProjection)
-    (p : L.Crossing) : ∃! a, L.IsUnderPoint p a := by
-  obtain ⟨a, b, hab, ha, hb, hexact⟩ :=
-    L.exists_pair_of_mem_doublePointSet hreg p.2
-  have hne : L.heightAt a ≠ L.heightAt b :=
-    L.heightAt_ne_of_projPoint_eq_of_ne hab (ha.trans hb.symm)
-  rcases lt_trichotomy (L.heightAt a) (L.heightAt b) with hlt | heq | hgt
-  · refine ⟨a, ⟨ha, ?_⟩, ?_⟩
-    · intro c hc
-      rcases hexact c hc with rfl | rfl
-      · exact Or.inl rfl
-      · exact Or.inr hlt
-    · intro c hc
-      rcases hexact c hc.1 with rfl | rfl
-      · rfl
-      · rcases hc.2 a ha with h | h
-        · exact absurd h hab
-        · exact absurd h (not_lt.mpr hlt.le)
-  · exact absurd heq hne
-  · refine ⟨b, ⟨hb, ?_⟩, ?_⟩
-    · intro c hc
-      rcases hexact c hc with rfl | rfl
-      · exact Or.inr hgt
-      · exact Or.inl rfl
-    · intro c hc
-      rcases hexact c hc.1 with rfl | rfl
-      · rcases hc.2 b hb with h | h
-        · exact absurd h.symm hab
-        · exact absurd h (not_lt.mpr hgt.le)
-      · rfl
+    (p : L.Crossing) : ∃! a, L.IsUnderPoint p a :=
+  L.existsUnique_extremal_preimage hreg p (· > ·) (fun _ _ => lt_asymm)
+    (fun _ _ hne => hne.lt_or_gt.symm)
 
 /-- **Over-strand preimage of a crossing.** Let $L$ be a parametrized link with $n$ components
 whose standard projection is regular, and let $p$ be a crossing of that projection. The

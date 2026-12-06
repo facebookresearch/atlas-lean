@@ -11,6 +11,7 @@ module
 import MathlibExt.NumberTheory.ErdosGrahamCovering
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -20,6 +21,14 @@ import Mathlib.Tactic.Positivity
 namespace MathlibExtTest.ErdosGrahamCovering
 
 open MathlibExt.NumberTheory.ErdosGrahamCoveringWanted
+
+-- At a prime, the product is a single prime-power sum and the only term left is `1 / p`.
+example (p : ℕ) (hp : p.Prime) :
+    (∑ d ∈ p.divisors.filter (1 < ·), (1 : ℚ) / d) = (1 : ℚ) / p := by
+  obtain ⟨herase, hprod⟩ := sum_inv_divisors_one_lt_eq p hp.pos
+  rw [herase, hprod, hp.primeFactors, Finset.prod_singleton, hp.factorization_self,
+    Finset.sum_range_succ, Finset.sum_range_one]
+  norm_num [← add_assoc]
 
 -- Test section: the bound is attained. The classes `0 (mod 2)`, `1 (mod 4)` and `3 (mod 4)`
 -- cover the integers, so the hypotheses can hold, and `1/2 + 1/4 + 1/4 = 1`. The modulus `4`

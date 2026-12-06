@@ -246,9 +246,14 @@ theorem zhg_union_of_geometricData {E : Type*} (μ : Measure (ConfigSpace E))
   exact zhg_union_tendsto_one_of_merge μ (A := A) (B := B) (Err := hgeo.Err)
     (Cap := fun n => S₀ n ∩ S₁ n) hgeo.merge hinter hgeo.errTendsto
 
-/-- The hypotheses of a `ZhangGeometricData`-based corollary are contradictory:
-`ZhangGeometricData` gives `ℙ(A n ∪ B n) → 1`, hence `ℙ(A n) → 1` by the square-root trick, while
-the self-dual dichotomy `hdich` gives `ℙ(A n) = 1/2` for every `n`. -/
+/-- The hypotheses of a `ZhangGeometricData`-based corollary are contradictory. Suppose that
+`halfMeasure` is positively associated, that for every `n` the target events `A n` and `B n` are
+increasing and measurable and have equal probability, that `R` is measurable and preserves
+`halfMeasure`, that `R ∘ dualConfig` exchanges each `A n` with its complement,
+`(A n)ᶜ = (R ∘ dualConfig)⁻¹' (A n)` (the self-dual dichotomy `hdich`), and that
+`ZhangGeometricData halfMeasure A B` holds; then these hypotheses cannot all hold.
+`ZhangGeometricData` asks of `A n` and `B n` only that `S 0 n ∩ S 1 n ⊆ A n ∪ B n ∪ Err n`, so
+the conditions on them are separate hypotheses. -/
 theorem zhg_corLowerBound_hypotheses_false
     {R : ConfigSpace (Sym2 (Site 2)) → ConfigSpace (Sym2 (Site 2))}
     {A B : ℕ → Set (ConfigSpace (Sym2 (Site 2)))}

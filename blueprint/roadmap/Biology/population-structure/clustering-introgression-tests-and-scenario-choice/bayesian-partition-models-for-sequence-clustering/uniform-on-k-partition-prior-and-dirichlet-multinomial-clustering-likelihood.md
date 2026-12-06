@@ -19,6 +19,10 @@ and the posterior over partitions is $p(S \mid x) \propto p(x \mid S)\, p(S)$, m
 - The prior penalizes additional clusters beyond the uniform-on-$k$ choice: since $\mathcal S(n, k)$ increases with $k$ up to its mode $k^\dagger(n)$ and $\mathcal S(n, k) / \mathcal S(n, k-1)$ is large for small $k$ (e.g. $\mathcal S(n,2) = 2^{n-1} - 1$ versus $\mathcal S(n,1) = 1$), a single partition into more blocks receives a much smaller prior mass than one into fewer blocks, for $k \le k^\dagger(n)$.
 - Hierarchical reclustering: when only the sequences of one first-stage cluster are reclustered, many sites that are variable elsewhere in the sample are monomorphic within that cluster, so the second-stage model has far fewer polymorphic sites whose frequencies must be estimated per sub-cluster; this increases power to resolve nested lineages that the first stage merges.
 
+## Depends on
+
+- [Dirichlet distribution](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+
 ## Proof depends on
 
 - [Dirichlet–multinomial conjugacy](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)

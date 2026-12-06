@@ -9,7 +9,7 @@ Given a challenge $x$ for second preimages, the reduction runs the TCR adversary
 ## Depends on
 
 - [Second-preimage resistance](second-preimage-resistance.md)
-- [Collision resistance and target collision resistance](../collision-resistance-and-target-collision-resistance.md)
+- [Target collision resistance](../../security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 
 ## Sources
 
