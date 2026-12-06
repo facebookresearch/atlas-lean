@@ -10,21 +10,29 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Push
 
 /-!
-# Positive solutions of scalar linear equations
+# Positivity criteria for scalar functions on a half-line
 
 Let `d` solve the scalar linear equation `d' = g(t) d` on `[0, ∞)`, with two-sided derivatives,
 and `d(0) > 0`. If the coefficient `g` is continuous wherever `d` is nonnegative, then `d` stays
 positive. The coefficient need not be continuous where `d < 0`: in a population model,
 `g(t) = G(d(t), …)` may involve a quotient that is singular at some negative density.
 
+A second criterion needs no equation: a function that is nonnegative on `[0, ∞)` is positive at
+every time `t > 0` at which, were it zero, its derivative would be positive. In a population
+model this shows that a density starting at `0` becomes positive at once when its inflow there is
+positive.
+
 ## Main results
 
-* `MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul`: the statement above.
+* `MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul`: the first statement
+  above.
+* `MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt`: the second.
 
 ## Implementation notes
 
@@ -34,6 +42,9 @@ the uniqueness theorem `MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul` makes `d` v
 `MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul` reaches the same
 conclusion from one-sided derivatives, for a coefficient continuous on all of `[0, ∞)`; neither
 result contains the other.
+
+For the second criterion, a zero of the function at `t > 0` is a local minimum, where the
+derivative vanishes by Fermat's theorem `IsLocalMin.hasDerivAt_eq_zero`.
 -/
 
 @[expose] public section
@@ -85,5 +96,19 @@ theorem pos_of_hasDerivAt_eq_mul {d g : ℝ → ℝ} (hd : ∀ t, 0 ≤ t → Ha
     (hg s hs.1 (hnn s hs)).mono Icc_subset_Ici_self
   exact h0.ne' (MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Icc hgc
     (fun s hs => hd s hs.1) ⟨hτpos.le, le_rfl⟩ hτ0 0 ⟨le_rfl, hτpos.le⟩)
+
+/-- **Positivity where a zero would have a positive derivative.** Let `x : ℝ → ℝ` be nonnegative
+on `[0, ∞)` and have derivative `d` at a time `t > 0`. If `d > 0` whenever `x t = 0`, then
+`x t > 0`.
+
+Source: derived here, from Fermat's theorem `IsLocalMin.hasDerivAt_eq_zero`: a zero of `x` at
+`t > 0` is a local minimum of `x`. -/
+theorem pos_of_nonneg_of_hasDerivAt {x : ℝ → ℝ} {d t : ℝ} (hx : ∀ τ, 0 ≤ τ → 0 ≤ x τ)
+    (hd : HasDerivAt x d t) (ht : 0 < t) (hpos : x t = 0 → 0 < d) : 0 < x t := by
+  refine (hx t ht.le).lt_of_ne fun h0 => (hpos h0.symm).ne' ?_
+  have hmin : IsLocalMin x t := Filter.eventually_of_mem (Ioi_mem_nhds ht) fun u hu => by
+    rw [← h0]
+    exact hx u (le_of_lt hu)
+  exact hmin.hasDerivAt_eq_zero hd
 
 end MathlibExt.Analysis.ODE.ScalarLinearPositivity
