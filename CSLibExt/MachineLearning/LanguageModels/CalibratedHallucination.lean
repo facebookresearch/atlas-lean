@@ -84,16 +84,27 @@ miscalibration `Mis_∞(g, p)` (Eq. (2)). -/
 noncomputable def misInf (g p : Y → ℝ) : ℝ :=
   tvDist (coarsen (levelPartition g) p) g
 
+/-- For a finite type `Y` with decidable equality, a partition `P` of `Y`,
+any `A ⊆ Y` and any `f : Y → ℝ`, the sum of `f` over `A` is the sum over the
+blocks `t` of `P` of the sums of `f` over `t ∩ A`. -/
+private lemma sum_eq_sum_parts_inter (P : Finpartition (Finset.univ : Finset Y))
+    (A : Finset Y) (f : Y → ℝ) :
+    ∑ y ∈ A, f y = ∑ t ∈ P.parts, ∑ y ∈ t ∩ A, f y := by
+  have hA : A = P.parts.biUnion (fun t => t ∩ A) := by
+    simpa only [P.biUnion_parts, Finset.univ_inter, id_eq] using
+      (Finset.biUnion_inter P.parts id A)
+  have hdisj : Set.PairwiseDisjoint (P.parts : Set (Finset Y)) (fun t => t ∩ A) := by
+    intro t ht u hu hne
+    exact Disjoint.mono Finset.inter_subset_left Finset.inter_subset_left
+      (P.disjoint ht hu hne)
+  conv_lhs => rw [hA]
+  exact Finset.sum_biUnion hdisj
+
 theorem sum_coarsen (P : Finpartition (Finset.univ : Finset Y)) (D : Y → ℝ) :
     ∑ y, coarsen P D y = ∑ y, D y := by
-  have hdisj := P.disjoint
-  have hre : ∀ f : Y → ℝ, ∑ y, f y = ∑ t ∈ P.parts, ∑ y ∈ t, f y := by
-    intro f
-    have huniv : (Finset.univ : Finset Y) = P.parts.biUnion id :=
-      P.biUnion_parts.symm
-    conv_lhs => rw [huniv]
-    exact Finset.sum_biUnion hdisj
-  rw [hre (coarsen P D), hre D]
+  rw [sum_eq_sum_parts_inter P Finset.univ (coarsen P D),
+    sum_eq_sum_parts_inter P Finset.univ D]
+  simp only [Finset.inter_univ]
   apply Finset.sum_congr rfl
   intro t ht
   have hcard : (t.card : ℝ) ≠ 0 := by
@@ -107,6 +118,17 @@ theorem sum_coarsen (P : Finpartition (Finset.univ : Finset Y)) (D : Y → ℝ) 
     change (∑ z ∈ P.part y, D z) / (P.part y).card = _
     rw [hpart y hy]
   rw [havg, Finset.sum_const, nsmul_eq_mul, mul_comm, div_mul_cancel₀ _ hcard]
+
+omit [DecidableEq Y] in
+/-- Two real-valued functions `μ` and `ν` on a finite type `Y` at total
+variation distance `(1/2) ∑ y, |μ y − ν y| = 0` are equal. -/
+private lemma eq_of_tvDist_eq_zero {μ ν : Y → ℝ} (h : tvDist μ ν = 0) : μ = ν := by
+  rw [MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two,
+    div_eq_zero_iff] at h
+  have hall := (Finset.sum_eq_zero_iff_of_nonneg
+    (fun y _ => abs_nonneg _)).mp (h.resolve_right two_ne_zero)
+  funext y
+  exact sub_eq_zero.mp (abs_eq_zero.mp (hall y (Finset.mem_univ y)))
 
 /-- For any real functions `g` and `p` on `Y` (no normalization is needed),
 `g` is calibrated to `p` exactly when `misInf g p = 0`; for probability vectors
@@ -190,34 +212,15 @@ theorem isCalibratedTo_iff_misInf_eq_zero {g p : Y → ℝ} :
         ((levelPartition g).part_nonempty.mpr (Finset.mem_univ y))
       have hcardL : (((levelPartition g).part y).card : ℝ) ≠ 0 :=
         ne_of_gt (Nat.cast_pos.mpr hposL)
-      have hdecomp : Finset.univ.filter (fun z => g z = g y)
-          = P.parts.biUnion (fun t => t.filter (fun z => g z = g y)) := by
-        ext z
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-          Finset.mem_biUnion]
-        constructor
-        · intro hz
-          obtain ⟨t, ht, hzt⟩ := P.exists_mem (Finset.mem_univ z)
-          exact ⟨t, ht, hzt, hz⟩
-        · rintro ⟨t, ht, hzt, hz⟩
-          exact hz
-      have hdisjF : Set.PairwiseDisjoint (P.parts : Set (Finset Y))
-          (fun t => t.filter (fun z => g z = g y)) := by
-        intro t ht u hu hne
-        exact Disjoint.mono (Finset.filter_subset _ _)
-          (Finset.filter_subset _ _) (P.disjoint ht hu hne)
       have hsum : ∑ z ∈ (levelPartition g).part y, p z
           = ((levelPartition g).part y).card * g y := by
-        rw [hLpart y, hdecomp, Finset.sum_biUnion hdisjF]
-        have hper : ∑ t ∈ P.parts, ∑ z ∈ t.filter (fun z => g z = g y), p z
-            = ∑ t ∈ P.parts, (t.filter (fun z => g z = g y)).card * g y :=
-          Finset.sum_congr rfl (fun t ht => hblock t ht y)
-        rw [hper, ← Finset.sum_mul]
-        congr 1
-        conv_rhs => rw [Finset.card_eq_sum_ones, Finset.sum_biUnion hdisjF,
-          Nat.cast_sum]
-        exact Finset.sum_congr rfl
-          (fun t _ => by rw [Finset.card_eq_sum_ones])
+        rw [hLpart y, Finset.cast_card,
+          sum_eq_sum_parts_inter P (Finset.univ.filter (fun z => g z = g y)) p,
+          sum_eq_sum_parts_inter P (Finset.univ.filter (fun z => g z = g y))
+            (fun _ => (1 : ℝ)), Finset.sum_mul]
+        refine Finset.sum_congr rfl (fun t ht => ?_)
+        rw [Finset.inter_filter, Finset.inter_univ, hblock t ht y,
+          Finset.cast_card]
       change (∑ z ∈ (levelPartition g).part y, p z)
         / ((levelPartition g).part y).card = g y
       rw [hsum, mul_div_cancel_left₀ _ hcardL]
@@ -227,20 +230,7 @@ theorem isCalibratedTo_iff_misInf_eq_zero {g p : Y → ℝ} :
     rw [hfin]
     exact MathlibExt.Probability.MarkovMixing.tvDist_self g
   · intro h0
-    have hsum : ∑ y, |coarsen (levelPartition g) p y - g y| = 0 := by
-      have htv : (1 / 2 : ℝ)
-          * ∑ y, |coarsen (levelPartition g) p y - g y| = 0 := h0
-      rcases mul_eq_zero.mp htv with h' | h'
-      · norm_num at h'
-      · exact h'
-    have hall := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun y _ => abs_nonneg _)).mp hsum
-    have h01 : ∀ y, coarsen (levelPartition g) p y = g y := by
-      intro y
-      have hy0 := hall y (Finset.mem_univ y)
-      rw [abs_eq_zero, sub_eq_zero] at hy0
-      exact hy0
-    exact ⟨levelPartition g, (funext h01).symm⟩
+    exact ⟨levelPartition g, (eq_of_tvDist_eq_zero h0).symm⟩
 
 end Coarsening
 
@@ -422,21 +412,8 @@ noncomputable def mis (b : ℕ) (g p : Y → ℝ) : ℝ :=
 the adaptive partition can contain points where `g` takes different values,
 and coarsening `p` over such a bin cannot return `g`. -/
 theorem isCalibratedTo_of_mis_eq_zero {b : ℕ} {g p : Y → ℝ}
-    (h : mis b g p = 0) : IsCalibratedTo g p := by
-  have hsum : ∑ y, |coarsen (adaptivePartition g b) p y - g y| = 0 := by
-    have htv : (1 / 2 : ℝ)
-        * ∑ y, |coarsen (adaptivePartition g b) p y - g y| = 0 := h
-    rcases mul_eq_zero.mp htv with h' | h'
-    · norm_num at h'
-    · exact h'
-  have hall := (Finset.sum_eq_zero_iff_of_nonneg
-    (fun y _ => abs_nonneg _)).mp hsum
-  have h01 : ∀ y, coarsen (adaptivePartition g b) p y = g y := by
-    intro y
-    have hy0 := hall y (Finset.mem_univ y)
-    rw [abs_eq_zero, sub_eq_zero] at hy0
-    exact hy0
-  exact ⟨adaptivePartition g b, (funext h01).symm⟩
+    (h : mis b g p = 0) : IsCalibratedTo g p :=
+  ⟨adaptivePartition g b, (eq_of_tvDist_eq_zero h).symm⟩
 
 theorem mis_one {g p : Y → ℝ} (hp : IsProbVec p) (hg : IsProbVec g) :
     mis 1 g p = tvDist (fun _ => 1 / (Fintype.card Y : ℝ)) g := by
@@ -501,27 +478,12 @@ theorem expect_posPart_mass_sub_coarsen_le {ι : Type*} [Fintype ι]
     intro y hy
     exact Finset.le_max' _ _
       (Finset.mem_image_of_mem (fun y => ∑ i, w i * p i y) hy)
-  have hSun : S = P.parts.biUnion (fun t => t ∩ S) := by
-    ext z
-    simp only [Finset.mem_biUnion, Finset.mem_inter]
-    constructor
-    · intro hz
-      obtain ⟨t, ht, hzt⟩ := P.exists_mem (Finset.mem_univ z)
-      exact ⟨t, ht, hzt, hz⟩
-    · rintro ⟨t, ht, hzt, hz⟩
-      exact hz
-  have hdisjI : Set.PairwiseDisjoint (P.parts : Set (Finset Y))
-      (fun t => t ∩ S) := by
-    intro t ht u hu hne
-    exact Disjoint.mono Finset.inter_subset_left Finset.inter_subset_left
-      (P.disjoint ht hu hne)
   have hA : ∀ i, (∑ y ∈ S, p i y - ∑ y ∈ S, coarsen P (p i) y)
       = ∑ t ∈ P.parts, ((∑ y ∈ t ∩ S, p i y)
         - (∑ y ∈ t ∩ S, coarsen P (p i) y)) := by
     intro i
-    conv_lhs => rw [hSun]
-    rw [Finset.sum_biUnion hdisjI, Finset.sum_biUnion hdisjI,
-      ← Finset.sum_sub_distrib]
+    rw [sum_eq_sum_parts_inter P S (p i),
+      sum_eq_sum_parts_inter P S (coarsen P (p i)), ← Finset.sum_sub_distrib]
   have hblk : ∀ i, ∀ t ∈ P.parts,
       max ((∑ y ∈ t ∩ S, p i y) - (∑ y ∈ t ∩ S, coarsen P (p i) y)) 0
         ≤ ((t \ S).card : ℝ) * (∑ y ∈ t ∩ S, p i y) / (t.card : ℝ) := by
@@ -709,24 +671,10 @@ theorem expect_posPart_mass_sub_coarsen_le {ι : Type*} [Fintype ι]
     exact le_trans hstep hfin
   have hcardU : ∑ t ∈ P.parts, ((t \ S).card : ℝ)
       = ((Finset.univ \ S).card : ℝ) := by
-    have hdecomp : Finset.univ \ S = P.parts.biUnion (fun t => t \ S) := by
-      ext z
-      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and,
-        Finset.mem_biUnion]
-      constructor
-      · intro hzS
-        obtain ⟨t, ht, hzt⟩ := P.exists_mem (Finset.mem_univ z)
-        exact ⟨t, ht, hzt, hzS⟩
-      · rintro ⟨t, ht, hzt, hzS⟩
-        exact hzS
-    have hdisjD : Set.PairwiseDisjoint (P.parts : Set (Finset Y))
-        (fun t => t \ S) := by
-      intro t ht u hu hne
-      exact Disjoint.mono Finset.sdiff_subset Finset.sdiff_subset
-        (P.disjoint ht hu hne)
-    conv_rhs => rw [hdecomp, Finset.card_eq_sum_ones,
-      Finset.sum_biUnion hdisjD, Nat.cast_sum]
-    exact Finset.sum_congr rfl (fun t _ => by rw [Finset.card_eq_sum_ones])
+    rw [Finset.cast_card,
+      sum_eq_sum_parts_inter P (Finset.univ \ S) (fun _ => (1 : ℝ))]
+    refine Finset.sum_congr rfl (fun t _ => ?_)
+    rw [← Finset.inter_sdiff_assoc, Finset.inter_univ, Finset.cast_card]
   calc ∑ i, w i * max (∑ y ∈ S, p i y - ∑ y ∈ S, coarsen P (p i) y) 0
       ≤ ∑ i, ∑ t ∈ P.parts, w i * ((((t \ S).card : ℝ)
         * (∑ y ∈ t ∩ S, p i y)) / (t.card : ℝ)) :=
@@ -939,6 +887,46 @@ theorem expect_hallucination_gap_le {ι : Type*} [Fintype ι]
           (Finset.image_nonempty.mpr hU) := by
         rw [add_comm]
 
+/-- Boundary case of Theorem 1 with everything observed, `O = Y`, so that
+`U = ∅` and `p_i(U) = 0`. For any weights `w`, any functions `p i`, any fact
+sets `F i`, any partition `P` of `Y` and any probability vector `g`,
+`∑ i, w i * max (p_i(U) − ‖p_i^P − g‖_TV − g(Y \ F i)) 0 = 0`, writing
+`q(A) = ∑ y ∈ A, q y`, `‖q − g‖_TV = (1/2) ∑ y, |q y − g y|` and `p_i^P` for
+the `P`-coarsening of `p i`. -/
+theorem expect_hallucination_gap_eq_zero_of_eq_univ {ι : Type*} [Fintype ι]
+    (w : ι → ℝ) (p : ι → Y → ℝ) (F : ι → Finset Y)
+    (g : Y → ℝ) (hg : IsProbVec g) (P : Finpartition (Finset.univ : Finset Y)) :
+    ∑ i, w i * max (∑ y ∈ Finset.univ \ Finset.univ, p i y
+                      - tvDist (coarsen P (p i)) g
+                      - ∑ y ∈ Finset.univ \ F i, g y) 0 = 0 := by
+  have htv0 : ∀ i, (0 : ℝ) ≤ tvDist (coarsen P (p i)) g := by
+    intro i
+    change (0 : ℝ) ≤ (1 / 2 : ℝ) * ∑ y, |coarsen P (p i) y - g y|
+    apply mul_nonneg
+    · norm_num
+    · apply Finset.sum_nonneg
+      intro y _
+      exact abs_nonneg _
+  have hU : (Finset.univ \ Finset.univ : Finset Y) = ∅ := by simp
+  have hper : ∀ i, w i * max (∑ y ∈ Finset.univ \ Finset.univ, p i y
+      - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y) 0
+      = 0 := by
+    intro i
+    have hgsum0 : (0 : ℝ) ≤ ∑ y ∈ Finset.univ \ F i, g y := by
+      apply Finset.sum_nonneg
+      intro y _
+      exact hg.1 y
+    rw [hU, Finset.sum_empty]
+    have hle : (0 : ℝ) - tvDist (coarsen P (p i)) g
+        - ∑ y ∈ Finset.univ \ F i, g y ≤ 0 := by
+      linarith [htv0 i, hgsum0]
+    rw [max_eq_right hle, mul_zero]
+  calc (∑ i, w i * max (∑ y ∈ Finset.univ \ Finset.univ, p i y
+      - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y) 0)
+      = ∑ i ∈ Finset.univ, (0 : ℝ) :=
+        Finset.sum_congr rfl (fun i _ => hper i)
+    _ = 0 := Finset.sum_const_zero
+
 /-- Theorem 1 with the two maxima replaced by bounds. Let `w` be a
 probability vector on a finite type `ι`, each `p i` and `g` probability
 vectors on `Y`, `P` a partition of `Y`, `O ⊆ Y` with `U = Y \ O` (possibly
@@ -987,74 +975,11 @@ theorem expect_hallucination_gap_le_of_bounds {ι : Type*} [Fintype ι]
     exact le_trans hmain hle
   · have hUe : Finset.univ \ O = ∅ :=
       Finset.not_nonempty_iff_eq_empty.mp hU
-    have htv0 : ∀ i, (0 : ℝ) ≤ tvDist (coarsen P (p i)) g := by
-      intro i
-      change (0 : ℝ) ≤ (1 / 2 : ℝ) * ∑ y, |coarsen P (p i) y - g y|
-      apply mul_nonneg
-      · norm_num
-      · apply Finset.sum_nonneg
-        intro y _
-        exact abs_nonneg _
-    have hper : ∀ i, w i * max (∑ y ∈ Finset.univ \ O, p i y
-        - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y) 0
-        = 0 := by
-      intro i
-      have hgsum0 : (0 : ℝ) ≤ ∑ y ∈ Finset.univ \ F i, g y := by
-        apply Finset.sum_nonneg
-        intro y _
-        exact hg.1 y
-      rw [hUe, Finset.sum_empty]
-      have hle : (0 : ℝ) - tvDist (coarsen P (p i)) g
-          - ∑ y ∈ Finset.univ \ F i, g y ≤ 0 := by
-        linarith [htv0 i, hgsum0]
-      rw [max_eq_right hle, mul_zero]
-    have hLHS : (∑ i, w i * max (∑ y ∈ Finset.univ \ O, p i y
-        - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y) 0)
-        = 0 := by
-      rw [Finset.sum_congr rfl (fun i _ => hper i)]
-      exact Finset.sum_const_zero
-    rw [hLHS]
+    have hO : O = Finset.univ :=
+      Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hUe)
+    subst hO
+    rw [expect_hallucination_gap_eq_zero_of_eq_univ w p F g hg P]
     exact add_nonneg hα0 (mul_nonneg (Nat.cast_nonneg _) hβ0)
-
-/-- Boundary case of Theorem 1 with everything observed, `O = Y`, so that
-`U = ∅` and `p_i(U) = 0`. For any weights `w`, any functions `p i`, any fact
-sets `F i`, any partition `P` of `Y` and any probability vector `g`,
-`∑ i, w i * max (p_i(U) − ‖p_i^P − g‖_TV − g(Y \ F i)) 0 = 0`, writing
-`q(A) = ∑ y ∈ A, q y`, `‖q − g‖_TV = (1/2) ∑ y, |q y − g y|` and `p_i^P` for
-the `P`-coarsening of `p i`. -/
-theorem expect_hallucination_gap_eq_zero_of_eq_univ {ι : Type*} [Fintype ι]
-    (w : ι → ℝ) (p : ι → Y → ℝ) (F : ι → Finset Y)
-    (g : Y → ℝ) (hg : IsProbVec g) (P : Finpartition (Finset.univ : Finset Y)) :
-    ∑ i, w i * max (∑ y ∈ Finset.univ \ Finset.univ, p i y
-                      - tvDist (coarsen P (p i)) g
-                      - ∑ y ∈ Finset.univ \ F i, g y) 0 = 0 := by
-  have htv0 : ∀ i, (0 : ℝ) ≤ tvDist (coarsen P (p i)) g := by
-    intro i
-    change (0 : ℝ) ≤ (1 / 2 : ℝ) * ∑ y, |coarsen P (p i) y - g y|
-    apply mul_nonneg
-    · norm_num
-    · apply Finset.sum_nonneg
-      intro y _
-      exact abs_nonneg _
-  have hU : (Finset.univ \ Finset.univ : Finset Y) = ∅ := by simp
-  have hper : ∀ i, w i * max (∑ y ∈ Finset.univ \ Finset.univ, p i y
-      - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y) 0
-      = 0 := by
-    intro i
-    have hgsum0 : (0 : ℝ) ≤ ∑ y ∈ Finset.univ \ F i, g y := by
-      apply Finset.sum_nonneg
-      intro y _
-      exact hg.1 y
-    rw [hU, Finset.sum_empty]
-    have hle : (0 : ℝ) - tvDist (coarsen P (p i)) g
-        - ∑ y ∈ Finset.univ \ F i, g y ≤ 0 := by
-      linarith [htv0 i, hgsum0]
-    rw [max_eq_right hle, mul_zero]
-  calc (∑ i, w i * max (∑ y ∈ Finset.univ \ Finset.univ, p i y
-      - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y) 0)
-      = ∑ i ∈ Finset.univ, (0 : ℝ) :=
-        Finset.sum_congr rfl (fun i _ => hper i)
-    _ = 0 := Finset.sum_const_zero
 
 end MainTheorem
 

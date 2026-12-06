@@ -43,7 +43,8 @@ procedure at level `α` to the p-values of all motif windows.
 ## Main results
 
 * `WindowLaw.motifRule_eq_likelihoodRatioRule`: if `p(y = 0, s = 0) > 0`, the motif rule is the
-  likelihood-ratio rule of `p(x | y = 0, s = 0)` against `p(x | s = 1)` with weight `ω`.
+  likelihood-ratio rule of `p(x | y = 0, s = 0)` against `p(x | s = 1)` with weight `ω`. It is
+  derived here, not the source's.
 * `WindowLaw.populationLoss_reconstructionScore`: if `δ ≠ 0`, `J` at the reconstruction score is
   the expected loss of the first two terms of Eq. (2).
 * `WindowLaw.populationLoss_motifRule_le`: if `δ ≥ 0` and `p(y = 0, s = 0) > 0`, then
@@ -51,11 +52,17 @@ procedure at level `α` to the p-values of all motif windows.
   with `x ↦ K(x) p(x, y = 0, s = 0)` integrable.
 * `WindowLaw.ae_min_one_eq_motifRule`: if `δ > 0` and `p(y = 0, s = 0) > 0`, every such score
   `K` with `J(K) ≤ J(K⋆)` has `min (K x) 1 = K⋆(x)` for almost every window `x` off the ties
-  `c p(x, s = 1) = p(x, y = 0, s = 0)`.
+  `c p(x, s = 1) = p(x, y = 0, s = 0)`. It is derived here, not the source's.
 * `WindowLaw.motifRule_le_structureRule`: if `ω ≥ 0` and
   `(1 + c) p(x, y = 0, s = 1) < p(x, y = 0) / 2`, then `K⋆(x) ≤ K̃(x)`.
-* `WindowLaw.likelihoodRatio_optimality`: the statements above for `ω ≥ 0`, `δ > 0` and
-  `p(y = 0, s = 0) > 0`, as one theorem.
+* `WindowLaw.likelihoodRatio_optimality`: for `ω ≥ 0`, `δ > 0` and `p(y = 0, s = 0) > 0`, `K⋆`
+  minimizes `J`, taken in `[0, ∞]` (`WindowLaw.extendedPopulationLoss`), over every almost
+  everywhere measurable, almost everywhere nonnegative score, and `K⋆(x) ≤ K̃(x)` at every window
+  with `(1 + c) p(x, y = 0, s = 1) < p(x, y = 0) / 2`.
+* `WindowLaw.extendedPopulationLoss_eq_ofReal`, `WindowLaw.extendedPopulationLoss_eq_top`: for an
+  almost everywhere measurable, almost everywhere nonnegative score `K`, the loss in `[0, ∞]` is
+  `J(K)` when `x ↦ K(x) p(x, y = 0, s = 0)` is integrable and `∞` otherwise. They are derived
+  here, not the source's.
 * `upperTailPValue_eq`: with at least one held-out window, the upper-tail p-value is the
   fraction of held-out windows whose statistic exceeds `S(z)`.
 
@@ -279,6 +286,27 @@ functional `J`). -/
 noncomputable def populationLoss (ω δ : ℝ) (K : X → ℝ) : ℝ :=
   hingeRisk P.ref P.bDNADens P.motifWindowDens ω δ K
 
+/-- **Population discriminative loss in `[0, ∞]`.** For a weight `ω`, a margin `δ` and a score
+`K : X → ℝ`, `P.extendedPopulationLoss ω δ K` is `J(K)` with each expectation taken in `[0, ∞]`:
+the sum of `∫⁻ x, ENNReal.ofReal (δ * K x * P.bDNADens x) ∂P.ref` and
+`ENNReal.ofReal ω * ∫⁻ x, ENNReal.ofReal (max 0 (δ - δ * K x) * P.motifWindowDens x) ∂P.ref`.
+This reading holds for `ω ≥ 0`, `δ ≥ 0` and `K ≥ 0`, as `ENNReal.ofReal` sends a negative value
+to `0`, for instance the factor `ω` of the hinge term when `ω < 0`.
+For `ω ≥ 0`, `δ > 0`, `p(y = 0, s = 0) > 0` and an almost everywhere measurable, almost
+everywhere nonnegative score `K`, it is `P.populationLoss ω δ K` when `x ↦ K x * P.dens x 0 0` is
+integrable (`extendedPopulationLoss_eq_ofReal`), and `∞` otherwise
+(`extendedPopulationLoss_eq_top`), where the first Bochner integral of `P.populationLoss ω δ K`,
+`∫ x, δ * K x * P.bDNADens x ∂P.ref`, is `0`.
+
+Source: M. Hosseini, A. Palmer, W. Manka, P. G. S. Grady, V. Patchigolla, J. Bi,
+R. J. O'Neill, Z. Chi and D. Aguiar, "Deep statistical modelling of nanopore sequencing
+translocation times reveals latent non-B DNA structures", Bioinformatics 39 (Suppl. 1)
+(2023), i242–i251, doi:10.1093/bioinformatics/btad220, Section 4.2, Proposition 1 (the
+functional `J`). -/
+noncomputable def extendedPopulationLoss (ω δ : ℝ) (K : X → ℝ) : ENNReal :=
+  (∫⁻ x, ENNReal.ofReal (δ * K x * P.bDNADens x) ∂P.ref)
+    + ENNReal.ofReal ω * ∫⁻ x, ENNReal.ofReal (max 0 (δ - δ * K x) * P.motifWindowDens x) ∂P.ref
+
 /-- **Threshold of the motif rule.** For a weight `ω`,
 `P.threshold ω = c = ω * P.labelProb 0 0 / P.motifProb` (`0` when `P.motifProb = 0`).
 
@@ -361,11 +389,12 @@ then for every weight `ω`, `P.motifRule ω` equals
 `likelihoodRatioRule P.bDNADens P.motifWindowDens ω`: it is `1` exactly where
 `p(x | y = 0, s = 0) < ω p(x | s = 1)`.
 
-Source: M. Hosseini, A. Palmer, W. Manka, P. G. S. Grady, V. Patchigolla, J. Bi,
-R. J. O'Neill, Z. Chi and D. Aguiar, "Deep statistical modelling of nanopore sequencing
-translocation times reveals latent non-B DNA structures", Bioinformatics 39 (Suppl. 1)
-(2023), i242–i251, doi:10.1093/bioinformatics/btad220, Section 4.2, Proposition 1,
-Eq. (3). -/
+Derived here, not the source's: Proposition 1 of M. Hosseini, A. Palmer, W. Manka,
+P. G. S. Grady, V. Patchigolla, J. Bi, R. J. O'Neill, Z. Chi and D. Aguiar, "Deep statistical
+modelling of nanopore sequencing translocation times reveals latent non-B DNA structures",
+Bioinformatics 39 (Suppl. 1) (2023), i242–i251, doi:10.1093/bioinformatics/btad220, defines
+`K⋆` by Eq. (3), with the joint densities and the threshold `c`; this rewrites it with the
+conditional densities and the weight `ω`. -/
 theorem motifRule_eq_likelihoodRatioRule (ω : ℝ) (h₀₀ : 0 < P.labelProb 0 0) :
     P.motifRule ω = likelihoodRatioRule P.bDNADens P.motifWindowDens ω := by
   funext x
@@ -396,7 +425,10 @@ theorem populationLoss_reconstructionScore {Z : Type*} (d : X → X → ℝ) (F 
 and suppose `p(y = 0, s = 0) = P.labelProb 0 0 > 0`. For every `P.ref`-almost everywhere
 measurable score `K : X → ℝ` with `K ≥ 0` `P.ref`-almost everywhere and
 `x ↦ K x * P.dens x 0 0` integrable,
-`P.populationLoss ω δ (P.motifRule ω) ≤ P.populationLoss ω δ K`.
+`P.populationLoss ω δ (P.motifRule ω) ≤ P.populationLoss ω δ K`. For a score with
+`x ↦ K x * P.dens x 0 0` not integrable, the first Bochner integral of `P.populationLoss ω δ K`,
+`∫ x, δ * K x * P.bDNADens x ∂P.ref`, is `0`; `likelihoodRatio_optimality` covers every score
+with `P.extendedPopulationLoss`.
 
 Source: M. Hosseini, A. Palmer, W. Manka, P. G. S. Grady, V. Patchigolla, J. Bi,
 R. J. O'Neill, Z. Chi and D. Aguiar, "Deep statistical modelling of nanopore sequencing
@@ -420,11 +452,13 @@ reals with `δ > 0`, and suppose `p(y = 0, s = 0) = P.labelProb 0 0 > 0`. Let `K
 `P.populationLoss ω δ K ≤ P.populationLoss ω δ (P.motifRule ω)`, then for `P.ref`-almost every
 window `x` with `P.threshold ω * P.motifDens x ≠ P.dens x 0 0`, `min (K x) 1 = P.motifRule ω x`.
 
-Source: M. Hosseini, A. Palmer, W. Manka, P. G. S. Grady, V. Patchigolla, J. Bi,
-R. J. O'Neill, Z. Chi and D. Aguiar, "Deep statistical modelling of nanopore sequencing
-translocation times reveals latent non-B DNA structures", Bioinformatics 39 (Suppl. 1)
-(2023), i242–i251, doi:10.1093/bioinformatics/btad220, Section 4.2, Proposition 1,
-Eq. (3). -/
+Derived here, not the source's: Proposition 1 of M. Hosseini, A. Palmer, W. Manka,
+P. G. S. Grady, V. Patchigolla, J. Bi, R. J. O'Neill, Z. Chi and D. Aguiar, "Deep statistical
+modelling of nanopore sequencing translocation times reveals latent non-B DNA structures",
+Bioinformatics 39 (Suppl. 1) (2023), i242–i251, doi:10.1093/bioinformatics/btad220, writes
+`K⋆ = argmin_K J(K)`, a unique minimizer, which fails: at a tie
+`c p(x, s = 1) = p(x, y = 0, s = 0)` every value `K(x) ∈ [0, 1]` minimizes, and where
+`p(x, y = 0, s = 0) = 0 < p(x, s = 1)` every value `K(x) ≥ 1` does. -/
 theorem ae_min_one_eq_motifRule {ω δ : ℝ} (hδ : 0 < δ) (h₀₀ : 0 < P.labelProb 0 0)
     {K : X → ℝ} (hK : AEMeasurable K P.ref) (hK0 : ∀ᵐ x ∂P.ref, 0 ≤ K x)
     (hKi : Integrable (fun x => K x * P.dens x 0 0) P.ref)
@@ -462,18 +496,80 @@ theorem motifRule_le_structureRule {ω : ℝ} (hω : 0 ≤ ω) (x : X)
   unfold structDens motifDens at *
   split_ifs <;> first | (exfalso; linarith) | norm_num
 
+private theorem bDNADens_nonneg (h₀₀ : 0 < P.labelProb 0 0) (x : X) : 0 ≤ P.bDNADens x :=
+  div_nonneg (P.dens_nonneg x 0 0) h₀₀.le
+
+private theorem motifWindowDens_nonneg (x : X) : 0 ≤ P.motifWindowDens x :=
+  div_nonneg (P.motifDens_nonneg x) (integral_nonneg P.motifDens_nonneg)
+
+private theorem integrable_hinge_motifWindowDens {δ : ℝ} (hδ : 0 ≤ δ) {K : X → ℝ}
+    (hK : AEMeasurable K P.ref) (hK0 : ∀ᵐ x ∂P.ref, 0 ≤ K x) :
+    Integrable (fun x => max 0 (δ - δ * K x) * P.motifWindowDens x) P.ref := by
+  refine Integrable.mono' (P.integrable_motifWindowDens.const_mul δ) ?_ ?_
+  · exact ((aemeasurable_const.max (aemeasurable_const.sub (hK.const_mul δ))).mul
+      P.measurable_motifWindowDens.aemeasurable).aestronglyMeasurable
+  · filter_upwards [hK0] with x hx
+    have hm := P.motifWindowDens_nonneg x
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (le_max_left _ _) hm)]
+    exact mul_le_mul_of_nonneg_right (max_le hδ (by nlinarith [mul_nonneg hδ hx])) hm
+
+/-- **The `[0, ∞]` loss of an integrable score.** Let `ω` and `δ` be reals with `ω ≥ 0` and
+`δ ≥ 0`, and suppose `p(y = 0, s = 0) = P.labelProb 0 0 > 0`. For every `P.ref`-almost everywhere
+measurable score `K : X → ℝ` with `K ≥ 0` `P.ref`-almost everywhere and `x ↦ K x * P.dens x 0 0`
+integrable, `P.extendedPopulationLoss ω δ K = ENNReal.ofReal (P.populationLoss ω δ K)`.
+
+This is derived here, not the source's. -/
+theorem extendedPopulationLoss_eq_ofReal {ω δ : ℝ} (hω : 0 ≤ ω) (hδ : 0 ≤ δ)
+    (h₀₀ : 0 < P.labelProb 0 0) {K : X → ℝ} (hK : AEMeasurable K P.ref)
+    (hK0 : ∀ᵐ x ∂P.ref, 0 ≤ K x) (hKi : Integrable (fun x => K x * P.dens x 0 0) P.ref) :
+    P.extendedPopulationLoss ω δ K = ENNReal.ofReal (P.populationLoss ω δ K) := by
+  have h1i : Integrable (fun x => δ * K x * P.bDNADens x) P.ref := by
+    simpa only [mul_assoc] using (P.integrable_mul_bDNADens hKi).const_mul δ
+  have h1n : 0 ≤ᵐ[P.ref] fun x => δ * K x * P.bDNADens x := by
+    filter_upwards [hK0] with x hx
+    exact mul_nonneg (mul_nonneg hδ hx) (P.bDNADens_nonneg h₀₀ x)
+  have h2n : 0 ≤ᵐ[P.ref] fun x => max 0 (δ - δ * K x) * P.motifWindowDens x :=
+    ae_of_all _ fun x => mul_nonneg (le_max_left _ _) (P.motifWindowDens_nonneg x)
+  unfold extendedPopulationLoss populationLoss hingeRisk
+  rw [← ofReal_integral_eq_lintegral_ofReal h1i h1n,
+    ← ofReal_integral_eq_lintegral_ofReal (P.integrable_hinge_motifWindowDens hδ hK hK0) h2n,
+    ← ENNReal.ofReal_mul hω, ← ENNReal.ofReal_add (integral_nonneg_of_ae h1n)
+      (mul_nonneg hω (integral_nonneg_of_ae h2n))]
+
+/-- **The `[0, ∞]` loss of a non-integrable score.** Let `δ` be a real with `δ > 0`, and suppose
+`p(y = 0, s = 0) = P.labelProb 0 0 > 0`. For every real `ω` and every `P.ref`-almost everywhere
+measurable score `K : X → ℝ` with `K ≥ 0` `P.ref`-almost everywhere and `x ↦ K x * P.dens x 0 0`
+not integrable, `P.extendedPopulationLoss ω δ K = ⊤`.
+
+This is derived here, not the source's. -/
+theorem extendedPopulationLoss_eq_top {ω δ : ℝ} (hδ : 0 < δ)
+    (h₀₀ : 0 < P.labelProb 0 0) {K : X → ℝ} (hK : AEMeasurable K P.ref)
+    (hK0 : ∀ᵐ x ∂P.ref, 0 ≤ K x) (hKi : ¬ Integrable (fun x => K x * P.dens x 0 0) P.ref) :
+    P.extendedPopulationLoss ω δ K = ⊤ := by
+  have h1n : 0 ≤ᵐ[P.ref] fun x => δ * K x * P.bDNADens x := by
+    filter_upwards [hK0] with x hx
+    exact mul_nonneg (mul_nonneg hδ.le hx) (P.bDNADens_nonneg h₀₀ x)
+  have h1 : (∫⁻ x, ENNReal.ofReal (δ * K x * P.bDNADens x) ∂P.ref) = ⊤ := by
+    by_contra hne
+    apply hKi
+    have hint : Integrable (fun x => δ * K x * P.bDNADens x) P.ref :=
+      ⟨((hK.const_mul δ).mul P.measurable_bDNADens.aemeasurable).aestronglyMeasurable,
+        (hasFiniteIntegral_iff_ofReal h1n).2 (lt_top_iff_ne_top.2 hne)⟩
+    refine (hint.const_mul (P.labelProb 0 0 / δ)).congr (ae_of_all _ fun x => ?_)
+    simp only [bDNADens]
+    field_simp
+  unfold extendedPopulationLoss
+  rw [h1, top_add]
+
 /-- **Likelihood-ratio optimality of the discriminative reconstruction loss.** Let `ω` and `δ` be
 reals with `ω ≥ 0` and `δ > 0`, and suppose `p(y = 0, s = 0) = P.labelProb 0 0 > 0`. Then:
 
-* `P.motifRule ω` is the likelihood-ratio rule of `p(x | y = 0, s = 0)` against
-  `p(x | s = 1)` with weight `ω`;
-* for every `P.ref`-almost everywhere measurable score `K : X → ℝ` with `K ≥ 0` `P.ref`-almost
-  everywhere and `x ↦ K x * P.dens x 0 0` integrable,
-  `P.populationLoss ω δ (P.motifRule ω) ≤ P.populationLoss ω δ K`, and if
-  `P.populationLoss ω δ K ≤ P.populationLoss ω δ (P.motifRule ω)` then
-  `min (K x) 1 = P.motifRule ω x` for `P.ref`-almost every window `x` with
-  `P.threshold ω * P.motifDens x ≠ P.dens x 0 0`;
-* every window `x` with `(1 + P.threshold ω) * P.dens x 0 1 < 1 / 2 * P.structDens 0 x` has
+* the motif rule `K⋆ = P.motifRule ω` minimizes `J`, with its expectations taken in `[0, ∞]`
+  (`P.extendedPopulationLoss ω δ`), over every `P.ref`-almost everywhere measurable score
+  `K : X → ℝ` with `K ≥ 0` `P.ref`-almost everywhere:
+  `P.extendedPopulationLoss ω δ (P.motifRule ω) ≤ P.extendedPopulationLoss ω δ K`;
+* every window `x` with `(1 + c) p(x, y = 0, s = 1) < p(x, y = 0) / 2`, that is
+  `(1 + P.threshold ω) * P.dens x 0 1 < 1 / 2 * P.structDens 0 x`, has
   `P.motifRule ω x ≤ P.structureRule ω x`.
 
 Source: M. Hosseini, A. Palmer, W. Manka, P. G. S. Grady, V. Patchigolla, J. Bi,
@@ -483,19 +579,31 @@ translocation times reveals latent non-B DNA structures", Bioinformatics 39 (Sup
 Eqs. (3)–(4). -/
 theorem likelihoodRatio_optimality {ω δ : ℝ} (hω : 0 ≤ ω) (hδ : 0 < δ)
     (h₀₀ : 0 < P.labelProb 0 0) :
-    P.motifRule ω = likelihoodRatioRule P.bDNADens P.motifWindowDens ω ∧
-      (∀ K : X → ℝ, AEMeasurable K P.ref → (∀ᵐ x ∂P.ref, 0 ≤ K x) →
-        Integrable (fun x => K x * P.dens x 0 0) P.ref →
-          P.populationLoss ω δ (P.motifRule ω) ≤ P.populationLoss ω δ K ∧
-            (P.populationLoss ω δ K ≤ P.populationLoss ω δ (P.motifRule ω) →
-              ∀ᵐ x ∂P.ref, P.threshold ω * P.motifDens x ≠ P.dens x 0 0 →
-                min (K x) 1 = P.motifRule ω x)) ∧
+    (∀ K : X → ℝ, AEMeasurable K P.ref → (∀ᵐ x ∂P.ref, 0 ≤ K x) →
+        P.extendedPopulationLoss ω δ (P.motifRule ω) ≤ P.extendedPopulationLoss ω δ K) ∧
       ∀ x, (1 + P.threshold ω) * P.dens x 0 1 < 1 / 2 * P.structDens 0 x →
-        P.motifRule ω x ≤ P.structureRule ω x :=
-  ⟨P.motifRule_eq_likelihoodRatioRule ω h₀₀,
-    fun _ hK hK0 hKi => ⟨P.populationLoss_motifRule_le hδ.le h₀₀ hK hK0 hKi,
-      P.ae_min_one_eq_motifRule hδ h₀₀ hK hK0 hKi⟩,
-    fun x h => P.motifRule_le_structureRule hω x h⟩
+        P.motifRule ω x ≤ P.structureRule ω x := by
+  refine ⟨fun K hK hK0 => ?_, fun x h => P.motifRule_le_structureRule hω x h⟩
+  have hRm : Measurable (P.motifRule ω) :=
+    Measurable.ite (measurableSet_le (measurable_const.mul
+      ((P.measurable_dens 0 1).add (P.measurable_dens 1 1))) (P.measurable_dens 0 0))
+      measurable_const measurable_const
+  have hR01 : ∀ x, 0 ≤ P.motifRule ω x ∧ P.motifRule ω x ≤ 1 := fun x => by
+    unfold motifRule
+    split_ifs <;> norm_num
+  have hRi : Integrable (fun x => P.motifRule ω x * P.dens x 0 0) P.ref := by
+    refine Integrable.mono' (P.integrable_dens 0 0)
+      (hRm.aemeasurable.mul (P.measurable_dens 0 0).aemeasurable).aestronglyMeasurable
+      (ae_of_all _ fun x => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hR01 x).1 (P.dens_nonneg x 0 0))]
+    exact mul_le_of_le_one_left (P.dens_nonneg x 0 0) (hR01 x).2
+  rw [P.extendedPopulationLoss_eq_ofReal hω hδ.le h₀₀ hRm.aemeasurable
+    (ae_of_all _ fun x => (hR01 x).1) hRi]
+  by_cases hKi : Integrable (fun x => K x * P.dens x 0 0) P.ref
+  · rw [P.extendedPopulationLoss_eq_ofReal hω hδ.le h₀₀ hK hK0 hKi]
+    exact ENNReal.ofReal_le_ofReal (P.populationLoss_motifRule_le hδ.le h₀₀ hK hK0 hKi)
+  · rw [P.extendedPopulationLoss_eq_top hδ h₀₀ hK hK0 hKi]
+    exact le_top
 
 end WindowLaw
 
