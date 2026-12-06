@@ -52,7 +52,8 @@ private theorem signed_mem : signed ∈ relations := Ideal.subset_span ⟨2, 1, 
 
 example : Ideal.Quotient.mk relations signed = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr signed_mem
 
-example : (firstOrderSquareZeroEquiv ℤ Unit source signed).snd (0, ()) = -1 ∧
+private theorem signed_coefficients :
+    (firstOrderSquareZeroEquiv ℤ Unit source signed).snd (0, ()) = -1 ∧
     (firstOrderSquareZeroEquiv ℤ Unit source signed).snd (1, ()) = 1 := by
   have project (b : Fin 3) : firstOrderSquareZeroEquiv ℤ Unit source (x b) =
       TrivSqZeroExt.inr (Finsupp.single (b, ()) 1) :=
@@ -60,17 +61,38 @@ example : (firstOrderSquareZeroEquiv ℤ Unit source signed).snd (0, ()) = -1 �
   rw [signed, map_sub, project 1, project 0, ← TrivSqZeroExt.inr_sub, TrivSqZeroExt.snd_inr]
   simp
 
+example : sourceInput ≠ sectionInput := by
+  intro h
+  have hs : signed = 0 := by
+    unfold sourceInput sectionInput at h
+    exact add_left_cancel ((add_right_cancel h).trans (add_zero _).symm)
+  have hcoord := signed_coefficients.1
+  rw [hs, map_zero] at hcoord
+  have impossible : (0 : ℤ) = -1 := hcoord
+  simp at impossible
+
 private theorem collapse_survivor : truncatedReindex ℤ 1 collapse (x 2) = y 1 := by
   have h := truncatedReindex_coord ℤ 1 collapse (2 : Fin 3) ()
   change truncatedReindex ℤ 1 collapse (x 2) =
     y 1 - truncation ℤ Unit 1 target (vertex ℤ (0 : Fin 3) ()) at h
   rwa [vertex_zero, map_zero, sub_zero] at h
 
+private theorem collapse_signed : truncatedReindex ℤ 1 collapse signed = 0 := by
+  have h₀ := truncatedReindex_coord ℤ 1 collapse (0 : Fin 3) ()
+  have h₁ := truncatedReindex_coord ℤ 1 collapse (1 : Fin 3) ()
+  change truncatedReindex ℤ 1 collapse (x 0) =
+    y 0 - truncation ℤ Unit 1 target (vertex ℤ (0 : Fin 3) ()) at h₀
+  change truncatedReindex ℤ 1 collapse (x 1) =
+    y 0 - truncation ℤ Unit 1 target (vertex ℤ (0 : Fin 3) ()) at h₁
+  rw [signed, map_sub, h₁, h₀, sub_self]
+
+example : signed ∈ RingHom.ker (truncatedReindex ℤ 1 collapse).toRingHom := by
+  rw [ker_firstOrderReindex_eq_fiberIdeal ℤ Unit collapse collapse_surjective]
+  exact signed_mem
+
 private theorem source_rebases : truncatedReindex ℤ 1 collapse sourceInput = targetInput := by
-  have hs : truncatedReindex ℤ 1 collapse signed = 0 := RingHom.mem_ker.mp <|
-    (ker_firstOrderReindex_eq_fiberIdeal ℤ Unit collapse collapse_surjective).symm ▸ signed_mem
-  simp only [sourceInput, targetInput, map_add, map_smul, AlgHom.commutes, hs, add_zero,
-    collapse_survivor]
+  simp only [sourceInput, targetInput, map_add, map_smul, AlgHom.commutes, collapse_signed,
+    add_zero, collapse_survivor]
 
 private theorem section_survivor : truncatedReindex ℤ 1 face (y 1) = x 2 := by
   have h := truncatedReindex_coord ℤ 1 face (1 : Fin 2) ()
@@ -110,5 +132,11 @@ example : x 0 ∈ firstOrderFiberIdeal ℤ Unit (SimplexCategory.σ 0 : source �
       firstOrderFiberIdeal ℤ Unit (SimplexCategory.σ 0 : source ⟶ target) :=
     Ideal.subset_span ⟨1, 0, (), rfl, rfl⟩
   rwa [vertex_zero, map_zero, sub_zero] at h
+
+example : truncatedReindex ℤ 1 (SimplexCategory.σ 0 : source ⟶ target) (x 0) = 0 := by
+  have h := truncatedReindex_coord ℤ 1 (SimplexCategory.σ 0 : source ⟶ target) (0 : Fin 3) ()
+  let z := truncation ℤ Unit 1 target (vertex ℤ (0 : Fin 3) ())
+  change truncatedReindex ℤ 1 (SimplexCategory.σ 0 : source ⟶ target) (x 0) = z - z at h
+  exact h.trans (sub_self z)
 
 end PairwiseNeighbourFirstOrderFiberQuotientTest
