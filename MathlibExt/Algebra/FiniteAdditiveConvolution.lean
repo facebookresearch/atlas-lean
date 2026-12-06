@@ -13,18 +13,21 @@ public import Mathlib.Basic.ENNReal.Real
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Algebra.Polynomial.FiniteFreeAdditiveConvolution
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
+import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Basic.ENNReal.Inv
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# The finite additive convolution and the inverse-Φ inequality in degree 2
+# The finite additive convolution and the inverse-Φ inequality in degrees 2 and 3
 
 This module defines the finite additive convolution of polynomials, the functional $\Phi$ of a
-real polynomial and the inverse-$\Phi$ inequality, and proves the inequality in degree 2.
+real polynomial and the inverse-$\Phi$ inequality, and proves the inequality in degrees 2 and 3.
 
 * For a natural number $n$ and polynomials $p, q$ over a field of characteristic zero, let $a_i$
   be the coefficient of $X^{n-i}$ in $p$ and $b_j$ that of $X^{n-j}$ in $q$. Then
@@ -39,8 +42,8 @@ real polynomial and the inverse-$\Phi$ inequality, and proves the inequality in 
 * `FourProp p q n` is the statement that if the real polynomials $p$ and $q$ are monic of degree
   $n$ and each has $n$ real roots counted with multiplicity, then
   $1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_n q)$, read in the extended nonnegative
-  reals, where $1/0 = \infty$ and $1/\infty = 0$. `fourPropTwo` is this statement for all real
-  $p$ and $q$ in degree 2.
+  reals, where $1/0 = \infty$ and $1/\infty = 0$. `fourPropTwo` and `fourPropThree` are this
+  statement for all real $p$ and $q$ in degrees 2 and 3.
 
 The documented declarations keep the names and the docstrings they had as wanted statements.
 
@@ -49,11 +52,12 @@ The documented declarations keep the names and the docstrings they had as wanted
 * `finiteAdditiveConvolution n p q`: the finite additive convolution $p \boxplus_n q$.
 * `Phi p`: the functional $\Phi(p)$ of a real polynomial, in the extended nonnegative reals.
 * `FourProp p q n`: the inequality for given $p$, $q$ and $n$, under its hypotheses.
-* `fourPropTwo`: the inequality for all real $p$ and $q$ in degree 2.
+* `fourPropTwo` and `fourPropThree`: the inequality for all real $p$ and $q$ in degrees 2 and 3.
 
 ## Main results
 
 * `fourPropTwo_holds`: the inequality holds in degree 2.
+* `fourPropThree_holds`: the inequality holds in degree 3.
 
 ## Implementation notes
 
@@ -64,6 +68,18 @@ $(a - b)^2 + (c - d)^2$ (`finiteAdditiveConvolution_two` gives its coefficients)
 $1 / \Phi$ of a monic quadratic with real roots $a, b$ is $(a - b)^2 / 2$
 (`one_div_Phi_eq_of_roots_eq`). So for such quadratics the inequality is an equality
 (`one_div_Phi_finiteAdditiveConvolution_two`).
+
+In degree 3, a monic cubic $x^3 + B x^2 + C x + D$ is $y^3 + P y + Q$ in $y = x + B / 3$, with
+$P = C - B^2 / 3$ and $Q = D - B C / 3 + 2 B^3 / 27$; for monic cubics, $P$ and $Q$ add under
+$\boxplus_3$ (`finiteAdditiveConvolution_three` gives its coefficients). For a monic cubic with
+real roots $a, b, c$, $1 / \Phi$ is
+$2 ((a - b)(a - c)(b - c))^2 / ((a - b)^2 + (a - c)^2 + (b - c)^2)^2$
+(`one_div_Phi_eq_of_roots_eq_three`), which is $(-4 P^3 - 27 Q^2) / (18 P^2)$ when $P \ne 0$, and
+$0$ when $P = 0$, a triple root. For $P < 0$ this is $-2 P / 9 - 3 Q^2 / (2 P^2)$, so the
+inequality comes down to $(Q_1 + Q_2)^2 / (P_1 + P_2)^2 \le Q_1^2 / P_1^2 + Q_2^2 / P_2^2$ for
+$P_1, P_2 < 0$. A real cubic has three real roots or at most one, counted with multiplicity, and
+in the second case its $\Phi$ is $0$, so the proof does not need the real-rootedness of
+$p \boxplus_3 q$.
 
 ## References
 
@@ -77,7 +93,8 @@ $1 / \Phi$ of a monic quadratic with real roots $a, b$ is $(a - b)^2 / 2$
   $1 / \Phi_n(p \boxplus_n q) \ge 1 / \Phi_n(p) + 1 / \Phi_n(q)$ for all monic real-rooted $p$
   and $q$ of degree $n$. Appendix B.4, J. Garza Vargas, N. Srivastava and Z. Stier, *The finite
   free Stam inequality*, calls $\Phi_n(p)$ the finite free Fisher information of a real-rooted
-  $p$ (p. 34) and states the inequality for every degree $n$ as Theorem B.1 (p. 33).
+  $p$ (p. 34) and states the inequality for every degree $n$ as Theorem B.1 (p. 33). The proofs
+  here, for $n = 2$ and $n = 3$, are direct.
 -/
 
 namespace MathlibExt.Algebra.FiniteAdditiveConvolutionWanted
@@ -116,6 +133,10 @@ def FourProp (p q : Polynomial ℝ) (n : ℕ) : Prop :=
 /-- The inequality holds in degree 2. -/
 def fourPropTwo : Prop :=
   ∀ (p q : Polynomial ℝ), FourProp p q 2
+
+/-- The inequality holds in degree 3. -/
+def fourPropThree : Prop :=
+  ∀ (p q : Polynomial ℝ), FourProp p q 3
 
 end
 
@@ -235,5 +256,247 @@ public theorem fourPropTwo_holds : fourPropTwo := by
   intro p q hpd hpr hqd hqr hp hq
   exact (one_div_Phi_finiteAdditiveConvolution_two hp (natDegree_eq_of_degree_eq_some hpd) hpr hq
     (natDegree_eq_of_degree_eq_some hqd) hqr).ge
+
+-- The convolution in degree 3, coefficient by coefficient.
+public theorem finiteAdditiveConvolution_three [CharZero F] (p q : F[X]) :
+    finiteAdditiveConvolution 3 p q =
+      C (p.coeff 3 * q.coeff 3) * X ^ 3 +
+        C (p.coeff 3 * q.coeff 2 + p.coeff 2 * q.coeff 3) * X ^ 2 +
+        C (p.coeff 3 * q.coeff 1 + 2 / 3 * (p.coeff 2 * q.coeff 2) + p.coeff 1 * q.coeff 3) * X +
+        C (p.coeff 3 * q.coeff 0 + 1 / 3 * (p.coeff 2 * q.coeff 1 + p.coeff 1 * q.coeff 2) +
+          p.coeff 0 * q.coeff 3) := by
+  simp only [finiteAdditiveConvolution, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.sum_range_succ, Finset.sum_range_zero, smul_eq_C_mul]
+  norm_num [Nat.factorial]
+  ring
+
+private theorem coeff_cubic (a b c d : F) :
+    (C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).coeff 3 = a ∧
+      (C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).coeff 2 = b ∧
+      (C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).coeff 1 = c ∧
+      (C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).coeff 0 = d := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [coeff_X, coeff_C, coeff_X_pow]
+
+-- A monic real cubic with three real roots is the product of its three linear factors.
+private theorem exists_eq_X_sub_C_mul_X_sub_C_mul_X_sub_C {p : ℝ[X]} (hp : p.Monic)
+    (hd : p.natDegree = 3) (hr : p.roots.card = 3) :
+    ∃ a b c : ℝ, p.roots = {a, b, c} ∧ p = (X - C a) * (X - C b) * (X - C c) := by
+  obtain ⟨a, b, c, habc⟩ := Multiset.card_eq_three.mp hr
+  refine ⟨a, b, c, habc, ?_⟩
+  rw [← prod_multiset_X_sub_C_of_monic_of_roots_card_eq hp (by rw [hr, hd]), habc]
+  simp [mul_assoc]
+
+private theorem X_sub_C_mul_X_sub_C_mul_X_sub_C (a b c : ℝ) :
+    (X - C a) * (X - C b) * (X - C c) =
+      C 1 * X ^ 3 + C (-(a + b + c)) * X ^ 2 + C (a * b + a * c + b * c) * X +
+        C (-(a * b * c)) := by
+  simp only [map_neg, map_add, map_mul, map_one]
+  ring
+
+-- The centred coefficients of a cubic: `x³ + B x² + C x + D` is `y³ + P y + Q` in `y = x + B / 3`.
+private noncomputable def cubicP (p : ℝ[X]) : ℝ := p.coeff 1 - p.coeff 2 ^ 2 / 3
+
+private noncomputable def cubicQ (p : ℝ[X]) : ℝ :=
+  p.coeff 0 - p.coeff 2 * p.coeff 1 / 3 + 2 * p.coeff 2 ^ 3 / 27
+
+-- The sum and the product of the squared root gaps of a cubic with roots `a, b, c`.
+private theorem gaps_eq {p : ℝ[X]} {a b c : ℝ} (h : p = (X - C a) * (X - C b) * (X - C c)) :
+    (a - b) ^ 2 + (a - c) ^ 2 + (b - c) ^ 2 = -6 * cubicP p ∧
+      ((a - b) * (a - c) * (b - c)) ^ 2 = -4 * cubicP p ^ 3 - 27 * cubicQ p ^ 2 := by
+  obtain ⟨-, h2, h1, h0⟩ :=
+    coeff_cubic (1 : ℝ) (-(a + b + c)) (a * b + a * c + b * c) (-(a * b * c))
+  rw [← X_sub_C_mul_X_sub_C_mul_X_sub_C, ← h] at h2 h1 h0
+  unfold cubicP cubicQ
+  rw [h2, h1, h0]
+  constructor <;> ring
+
+-- The centred coefficients add under the convolution of monic cubics.
+private theorem cubicP_cubicQ_finiteAdditiveConvolution_three {p q : ℝ[X]} (hp : p.coeff 3 = 1)
+    (hq : q.coeff 3 = 1) :
+    cubicP (finiteAdditiveConvolution 3 p q) = cubicP p + cubicP q ∧
+      cubicQ (finiteAdditiveConvolution 3 p q) = cubicQ p + cubicQ q := by
+  obtain ⟨-, h2, h1, h0⟩ := coeff_cubic (p.coeff 3 * q.coeff 3)
+    (p.coeff 3 * q.coeff 2 + p.coeff 2 * q.coeff 3)
+    (p.coeff 3 * q.coeff 1 + 2 / 3 * (p.coeff 2 * q.coeff 2) + p.coeff 1 * q.coeff 3)
+    (p.coeff 3 * q.coeff 0 + 1 / 3 * (p.coeff 2 * q.coeff 1 + p.coeff 1 * q.coeff 2) +
+      p.coeff 0 * q.coeff 3)
+  rw [← finiteAdditiveConvolution_three] at h2 h1 h0
+  unfold cubicP cubicQ
+  rw [h2, h1, h0, hp, hq]
+  constructor <;> ring
+
+private theorem Phi_eq_zero_of_card_roots_le_one {p : ℝ[X]} (h : p.roots.card ≤ 1) :
+    Phi p = 0 := by
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp h with h0 | h1
+  · rw [Multiset.card_eq_zero] at h0
+    simp [Phi, h0]
+  · obtain ⟨x, hx⟩ := Multiset.card_eq_one.mp h1
+    simp [Phi, hx]
+
+-- A real cubic never has exactly two real roots, counted with multiplicity.
+private theorem card_roots_ne_two {p : ℝ[X]} (hd : p.natDegree = 3) : p.roots.card ≠ 2 := by
+  intro h2
+  have hp0 : p ≠ 0 := by rintro rfl; simp at hd
+  obtain ⟨g, hg⟩ := prod_multiset_X_sub_C_dvd p
+  have hsm : (p.roots.map fun a => X - C a).prod.Monic :=
+    monic_multiset_prod_of_monic _ _ fun a _ => monic_X_sub_C a
+  have hg0 : g ≠ 0 := by rintro rfl; rw [mul_zero] at hg; exact hp0 hg
+  have hgd : g.natDegree = 1 := by
+    have := congrArg natDegree hg
+    rw [natDegree_mul hsm.ne_zero hg0, natDegree_multiset_prod_X_sub_C_eq_card, h2, hd] at this
+    omega
+  obtain ⟨x, hx⟩ := exists_root_of_degree_eq_one ((degree_eq_iff_natDegree_eq hg0).mpr hgd)
+  have hroots : p.roots = p.roots + g.roots := by
+    conv_lhs => rw [hg]
+    rw [roots_mul (hg ▸ hp0), roots_multiset_prod_X_sub_C]
+  have hx' : x ∈ g.roots := (mem_roots hg0).mpr hx
+  have := congrArg Multiset.card hroots
+  rw [Multiset.card_add] at this
+  have := Multiset.card_pos_iff_exists_mem.mpr ⟨x, hx'⟩
+  omega
+
+-- `1 / Φ` of a real polynomial whose real roots, with multiplicity, are `a`, `b` and `c`.
+public theorem one_div_Phi_eq_of_roots_eq_three {p : ℝ[X]} {a b c : ℝ} (h : p.roots = {a, b, c}) :
+    1 / Phi p = ENNReal.ofReal (2 * ((a - b) * (a - c) * (b - c)) ^ 2 /
+      ((a - b) ^ 2 + (a - c) ^ 2 + (b - c) ^ 2) ^ 2) := by
+  unfold Phi
+  rw [h]
+  by_cases hd : a ≠ b ∧ a ≠ c ∧ b ≠ c
+  · obtain ⟨hab, hac, hbc⟩ := hd
+    have hnd : ({a, b, c} : Multiset ℝ).Nodup := by simp [hab, hac, hbc]
+    simp only [hnd, ↓reduceIte]
+    have h1 : a - b ≠ 0 := sub_ne_zero.mpr hab
+    have h2 : a - c ≠ 0 := sub_ne_zero.mpr hac
+    have h3 : b - c ≠ 0 := sub_ne_zero.mpr hbc
+    have hfin : ({a, b, c} : Multiset ℝ).toFinset = {a, b, c} := by simp
+    have ea : ({a, b, c} : Finset ℝ).erase a = {b, c} := Finset.erase_insert (by simp [hab, hac])
+    have eb : ({a, b, c} : Finset ℝ).erase b = {a, c} := by
+      rw [Finset.erase_insert_of_ne hab, Finset.erase_insert (by simp [hbc])]
+    have ec : ({a, b, c} : Finset ℝ).erase c = {a, b} := by
+      rw [Finset.erase_insert_of_ne hac, Finset.erase_insert_of_ne hbc, Finset.erase_singleton,
+        insert_empty_eq]
+    have hsum : (∑ i ∈ ({a, b, c} : Finset ℝ),
+        (∑ j ∈ ({a, b, c} : Finset ℝ).erase i, 1 / (i - j)) ^ 2) =
+        ((a - b) ^ 2 + (a - c) ^ 2 + (b - c) ^ 2) ^ 2 /
+          (2 * ((a - b) * (a - c) * (b - c)) ^ 2) := by
+      rw [Finset.sum_insert (show a ∉ ({b, c} : Finset ℝ) by simp [hab, hac]),
+        Finset.sum_insert (show b ∉ ({c} : Finset ℝ) by simp [hbc]), Finset.sum_singleton, ea,
+        eb, ec, Finset.sum_pair hbc, Finset.sum_pair hac, Finset.sum_pair hab]
+      have h4 : b - a ≠ 0 := sub_ne_zero.mpr hab.symm
+      have h5 : c - a ≠ 0 := sub_ne_zero.mpr hac.symm
+      have h6 : c - b ≠ 0 := sub_ne_zero.mpr hbc.symm
+      field_simp
+      ring
+    have hPi : 0 < ((a - b) * (a - c) * (b - c)) ^ 2 :=
+      lt_of_le_of_ne (sq_nonneg _) (pow_ne_zero 2 (mul_ne_zero (mul_ne_zero h1 h2) h3)).symm
+    have hSig : 0 < (a - b) ^ 2 + (a - c) ^ 2 + (b - c) ^ 2 := by
+      have := lt_of_le_of_ne (sq_nonneg (a - b)) (pow_ne_zero 2 h1).symm
+      linarith [sq_nonneg (a - c), sq_nonneg (b - c)]
+    have hpos : 0 < ((a - b) ^ 2 + (a - c) ^ 2 + (b - c) ^ 2) ^ 2 /
+        (2 * ((a - b) * (a - c) * (b - c)) ^ 2) := div_pos (pow_pos hSig 2) (mul_pos two_pos hPi)
+    rw [hfin, hsum]
+    change 1 / ENNReal.ofReal (((a - b) ^ 2 + (a - c) ^ 2 + (b - c) ^ 2) ^ 2 /
+        (2 * ((a - b) * (a - c) * (b - c)) ^ 2)) = _
+    rw [one_div, ← ENNReal.ofReal_inv_of_pos hpos, inv_div]
+  · have hz : (a - b) * (a - c) * (b - c) = 0 := by
+      by_contra hne
+      apply hd
+      refine ⟨?_, ?_, ?_⟩ <;> intro heq <;> apply hne <;> simp [heq]
+    have hnd : ¬ ({a, b, c} : Multiset ℝ).Nodup := by
+      intro hn
+      apply hd
+      simp at hn
+      tauto
+    simp only [hnd, ↓reduceIte, hz]
+    simp
+
+-- The real inequality behind the degree-3 case, in the centred coefficients.
+private theorem key_ineq {P₁ Q₁ P₂ Q₂ : ℝ} (hP₁ : P₁ ≤ 0) (hP₂ : P₂ ≤ 0)
+    (hD₁ : 0 ≤ -4 * P₁ ^ 3 - 27 * Q₁ ^ 2) (hD₂ : 0 ≤ -4 * P₂ ^ 3 - 27 * Q₂ ^ 2) :
+    2 * (-4 * P₁ ^ 3 - 27 * Q₁ ^ 2) / (-6 * P₁) ^ 2 +
+        2 * (-4 * P₂ ^ 3 - 27 * Q₂ ^ 2) / (-6 * P₂) ^ 2 ≤
+      2 * (-4 * (P₁ + P₂) ^ 3 - 27 * (Q₁ + Q₂) ^ 2) / (-6 * (P₁ + P₂)) ^ 2 := by
+  rcases hP₁.lt_or_eq with h₁ | rfl
+  · rcases hP₂.lt_or_eq with h₂ | rfl
+    · have h₁₂ : P₁ + P₂ < 0 := by linarith
+      have e₁ : 2 * (-4 * P₁ ^ 3 - 27 * Q₁ ^ 2) / (-6 * P₁) ^ 2 =
+          -2 * P₁ / 9 - 3 / 2 * (Q₁ ^ 2 / P₁ ^ 2) := by
+        field_simp
+        ring
+      have e₂ : 2 * (-4 * P₂ ^ 3 - 27 * Q₂ ^ 2) / (-6 * P₂) ^ 2 =
+          -2 * P₂ / 9 - 3 / 2 * (Q₂ ^ 2 / P₂ ^ 2) := by
+        field_simp
+        ring
+      have e₃ : 2 * (-4 * (P₁ + P₂) ^ 3 - 27 * (Q₁ + Q₂) ^ 2) / (-6 * (P₁ + P₂)) ^ 2 =
+          -2 * (P₁ + P₂) / 9 - 3 / 2 * ((Q₁ + Q₂) ^ 2 / (P₁ + P₂) ^ 2) := by
+        field_simp
+        ring
+      have hm : 0 ≤ P₁ * P₂ := mul_nonneg_of_nonpos_of_nonpos hP₁ hP₂
+      have key : (Q₁ + Q₂) ^ 2 / (P₁ + P₂) ^ 2 ≤ Q₁ ^ 2 / P₁ ^ 2 + Q₂ ^ 2 / P₂ ^ 2 := by
+        have s₁ : 0 < P₁ ^ 2 := lt_of_le_of_ne (sq_nonneg _) (pow_ne_zero 2 h₁.ne).symm
+        have s₂ : 0 < P₂ ^ 2 := lt_of_le_of_ne (sq_nonneg _) (pow_ne_zero 2 h₂.ne).symm
+        have s₁₂ : 0 < (P₁ + P₂) ^ 2 := lt_of_le_of_ne (sq_nonneg _) (pow_ne_zero 2 h₁₂.ne).symm
+        rw [div_add_div _ _ s₁.ne' s₂.ne', div_le_div_iff₀ s₁₂ (mul_pos s₁ s₂)]
+        nlinarith [sq_nonneg (Q₁ * P₂ * P₂), sq_nonneg (Q₂ * P₁ * P₁),
+          mul_nonneg hm (sq_nonneg (Q₁ * P₂ - Q₂ * P₁)), mul_nonneg hm (sq_nonneg (Q₁ * P₂)),
+          mul_nonneg hm (sq_nonneg (Q₂ * P₁))]
+      rw [e₁, e₂, e₃]
+      linarith
+    · have : Q₂ = 0 := by nlinarith [sq_nonneg Q₂]
+      subst this
+      simp
+  · have : Q₁ = 0 := by nlinarith [sq_nonneg Q₁]
+    subst this
+    simp
+
+-- The docstring is the wanted statement's, byte for byte, as its page copies it; the module
+-- overview states the definitions' conventions and the source's statement.
+set_option linter.style.longLine false in
+/--
+Claimed to hold (unrefereed): Theorem B.1 proves the inequality for every degree n and all monic real-rooted p,
+q including repeated roots (Phi = infinity convention, matching Phi's ⊤ branch); degrees 2 and 3
+are special cases. Lean degenerate cases n = 0, 1 give ⊤ ≤ ⊤ (Phi = 0, 1/0 = ⊤ in ENNReal) and
+are trivially true. All three targets hold. This records external mathematics; no external Lean
+proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Degree-3 instance of
+Theorem B.1 of arXiv:2602.05192v2 (Appendix B.4). Source: First Proof, arXiv:2602.05192v2,
+Appendix B.4 (Garza Vargas, Srivastava, Stier), Theorem B.1,
+https://arxiv.org/html/2602.05192v2. Moved from
+`OpenConjectures/Algebra/FiniteAdditiveConvolution`.
+-/
+public theorem fourPropThree_holds : fourPropThree := by
+  intro p q hpd hpr hqd hqr hp hq
+  have hpd' : p.natDegree = 3 := natDegree_eq_of_degree_eq_some hpd
+  have hqd' : q.natDegree = 3 := natDegree_eq_of_degree_eq_some hqd
+  have hp3 : p.coeff 3 = 1 := by rw [← hpd']; exact hp.coeff_natDegree
+  have hq3 : q.coeff 3 = 1 := by rw [← hqd']; exact hq.coeff_natDegree
+  have h33 : p.coeff 3 * q.coeff 3 ≠ 0 := by rw [hp3, hq3, one_mul]; exact one_ne_zero
+  obtain ⟨a, b, c, hpr', hpe⟩ := exists_eq_X_sub_C_mul_X_sub_C_mul_X_sub_C hp hpd' hpr
+  obtain ⟨d, e, f, hqr', hqe⟩ := exists_eq_X_sub_C_mul_X_sub_C_mul_X_sub_C hq hqd' hqr
+  have hrm : (finiteAdditiveConvolution 3 p q).Monic := by
+    rw [Monic.def, finiteAdditiveConvolution_three, leadingCoeff_cubic h33, hp3, hq3, one_mul]
+  have hrd : (finiteAdditiveConvolution 3 p q).natDegree = 3 := by
+    rw [finiteAdditiveConvolution_three, natDegree_cubic h33]
+  obtain ⟨gp, gp'⟩ := gaps_eq hpe
+  obtain ⟨gq, gq'⟩ := gaps_eq hqe
+  rw [one_div_Phi_eq_of_roots_eq_three hpr', one_div_Phi_eq_of_roots_eq_three hqr', gp, gp', gq,
+    gq']
+  by_cases hr3 : (finiteAdditiveConvolution 3 p q).roots.card = 3
+  · obtain ⟨u, v, w, hrr, hre⟩ := exists_eq_X_sub_C_mul_X_sub_C_mul_X_sub_C hrm hrd hr3
+    obtain ⟨gr, gr'⟩ := gaps_eq hre
+    obtain ⟨hP, hQ⟩ := cubicP_cubicQ_finiteAdditiveConvolution_three hp3 hq3
+    rw [one_div_Phi_eq_of_roots_eq_three hrr, gr, gr', hP, hQ]
+    have hP₁ : cubicP p ≤ 0 := by linarith [sq_nonneg (a - b), sq_nonneg (a - c), sq_nonneg (b - c)]
+    have hP₂ : cubicP q ≤ 0 := by linarith [sq_nonneg (d - e), sq_nonneg (d - f), sq_nonneg (e - f)]
+    have hD₁ : 0 ≤ -4 * cubicP p ^ 3 - 27 * cubicQ p ^ 2 := by rw [← gp']; positivity
+    have hD₂ : 0 ≤ -4 * cubicP q ^ 3 - 27 * cubicQ q ^ 2 := by rw [← gq']; positivity
+    rw [← ENNReal.ofReal_add (div_nonneg (mul_nonneg zero_le_two hD₁) (sq_nonneg _))
+      (div_nonneg (mul_nonneg zero_le_two hD₂) (sq_nonneg _))]
+    exact ENNReal.ofReal_le_ofReal (key_ineq hP₁ hP₂ hD₁ hD₂)
+  · have hle : (finiteAdditiveConvolution 3 p q).roots.card ≤ 1 := by
+      have h1 := card_roots' (finiteAdditiveConvolution 3 p q)
+      have h2 := card_roots_ne_two hrd
+      omega
+    rw [Phi_eq_zero_of_card_roots_le_one hle]
+    simp
 
 end MathlibExt.Algebra.FiniteAdditiveConvolutionWanted
