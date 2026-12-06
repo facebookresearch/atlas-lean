@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionSumPellMulFib.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4770be07ef8d26aa89bece6e330f9667929064a83ec17d535d4a6e2c3f842da1", "rationale": "Move and prove sum_pell_mul_fib from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean, preserving its statement and docstring."}
+  ]
+}
