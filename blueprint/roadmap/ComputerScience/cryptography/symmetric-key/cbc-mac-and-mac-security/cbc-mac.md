@@ -2,7 +2,9 @@
 
 For a PRF $F : K \times \{0,1\}^n \to \{0,1\}^n$, the (raw, zero-IV) *CBC-MAC* of a message of whole blocks $m_1 \| \cdots \| m_\ell$ is $t_\ell$, where $t_0 = 0^n$ and $t_j = F(k, t_{j-1} \oplus m_j)$. The *length-prepended* variant evaluates CBC-MAC on $\langle \ell \rangle \| m_1 \| \cdots \| m_\ell$, where $\langle \ell\rangle$ is an $n$-bit encoding of the block count.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [PRF advantage](../pseudorandom-functions/prf-advantage.md)
 - [Message authentication code](../../security-games/generic-security-games/macscheme.md)
