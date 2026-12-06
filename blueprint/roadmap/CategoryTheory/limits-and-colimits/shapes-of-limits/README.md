@@ -8,3 +8,5 @@ Initial and terminal objects, products, pullbacks, equalizers, kernels, images, 
 - [Generalized elements with a prescribed restriction](generalized-elements-with-a-prescribed-restricti/README.md)
 - [Iterated products](iterated-products/README.md)
 - [Fixed-right product-pushout symmetry adapter](is-pushout-prod-map-fixed-right-of-fixed.md)
+
+- [Kernels and cokernels](kernels-and-cokernels/README.md)
