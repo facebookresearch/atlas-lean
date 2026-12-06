@@ -243,11 +243,12 @@ instance [Finite F] : Finite {f : MvPolynomial (Fin v ⊕ Fin o) F // IsOilVineg
 $F^{v+o}$, whose coordinates $x = (x_V, x_O)$ are indexed by the vinegar indices $i < v$
 (`Sum.inl i`) and the oil indices $j < o$ (`Sum.inr j`), is $\{x : x_V = 0\}$.
 
-Source: introduced here, for the span of the unit vectors $e_{v+1}, \dots, e_n$ of
-$\mathbb{F}_q^n$, whose images under $\mathcal{T}^{-1}$ span the oil space of the original UOV
+Source: introduced here, for the case $\mathcal{T} = I$ of the oil space of the original UOV
 scheme in W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
-Supporting Documentation*, Version 3.0, 2026 (Section 3.1, p. 11), which is stated there over a
-finite field $\mathbb{F}_q$, with $n > 2m$ (Section 2.1, p. 7; Section 2.3, p. 9). -/
+Supporting Documentation*, Version 3.0, 2026 (Section 3.1, p. 11), the span of the inverse images
+$\mathcal{T}^{-1}(e_{v+1}), \dots, \mathcal{T}^{-1}(e_n)$ of the oil basis vectors, which is stated
+there over a finite field $\mathbb{F}_q$, with $n > 2m$ (Section 2.1, p. 7; Section 2.3, p. 9;
+Section 3.1, p. 11). -/
 def oilSubspace (v o : ℕ) (F : Type*) [Field F] : Submodule F (Fin v ⊕ Fin o → F) :=
   LinearMap.ker (LinearMap.funLeft F F (Sum.inl : Fin v → Fin v ⊕ Fin o))
 
@@ -316,11 +317,12 @@ def publicMap (f : Fin o → MvPolynomial (Fin v ⊕ Fin o) F) (T : GL (Fin v �
 columns indexed by `Fin v ⊕ Fin o`, the secret subspace is the preimage under $T$ of the oil
 subspace, $\mathcal{O} = T^{-1}(\{x_V = 0\}) = \{x \in F^{v+o} : (T x)_V = 0\}$.
 
-Source: introduced here, for the oil space $O$ of the original UOV scheme in W. Beullens et al.,
+Source: introduced here, for the oil space of the original UOV scheme in W. Beullens et al.,
 *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and Supporting Documentation*,
-Version 3.0, 2026 (Section 3.1, p. 11), which is stated there over a finite field
-$\mathbb{F}_q$, for an invertible linear transformation $\mathcal{T}$ of $\mathbb{F}_q^n$ with
-$n > 2m$ (Section 2.1, p. 7; Section 2.3, pp. 9–10). -/
+Version 3.0, 2026 (Section 3.1, p. 11), the span of the inverse images
+$\mathcal{T}^{-1}(e_{v+1}), \dots, \mathcal{T}^{-1}(e_n)$ of the oil basis vectors, which is stated
+there over a finite field $\mathbb{F}_q$, for an invertible linear transformation $\mathcal{T}$ of
+$\mathbb{F}_q^n$ with $n > 2m$ (Section 2.1, p. 7; Section 2.3, pp. 9–10; Section 3.1, p. 11). -/
 def secretSubspace (T : GL (Fin v ⊕ Fin o) F) : Submodule F (Fin v ⊕ Fin o → F) :=
   (oilSubspace v o F).comap (Matrix.toLin' (T : Matrix (Fin v ⊕ Fin o) (Fin v ⊕ Fin o) F))
 
@@ -360,9 +362,9 @@ $f_1, \dots, f_o$, together with the secret key $((f_1, \dots, f_o), T)$.
 
 Source: introduced here, for the key generation algorithm KeyGen of the original UOV scheme in
 W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and Supporting
-Documentation*, Version 3.0, 2026 (Section 2.3, p. 9, Figure 1), which is stated there for the
-parameters $(n, m, q)$ with $n > 2m$, over a finite field $\mathbb{F}_q$ (Section 2.1, p. 7;
-Section 2.3, p. 9). -/
+Documentation*, Version 3.0, 2026 (Section 2.3, p. 9, Figure 1), which is stated there over a
+finite field $\mathbb{F}_q$, for the parameters $(n, m, q)$ with $n > 2m$: more vinegar variables,
+$v = n - m$, than oil variables, $m$ (Section 2.1, p. 7; Section 2.3, pp. 9–10). -/
 noncomputable def keyGen [Fintype F] [DecidableEq F] :
     PMF (((Fin v ⊕ Fin o → F) → Fin o → F) ×
       ((Fin o → {f : MvPolynomial (Fin v ⊕ Fin o) F // IsOilVinegar f}) ×
