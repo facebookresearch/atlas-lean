@@ -14,11 +14,9 @@ with $\phi$ quantifier-free. In the evaluation game on a board $(\mathcal{M}, n_
 
 When $\varphi$ is an $\exists\forall$-formula the evaluation game has one round, and the tree exploration game reduces to sequential repetition of it, which is the student–teacher game of the KPT theorem. Winning by exploration rather than in a single play mirrors non-constructive proofs by excluded middle. The "if" direction is the completeness theorem: a countermodel gives the falsifier a strategy that never loses. The "only if" direction applies Herbrand's theorem for universal theories, in its general form with strong $\vee$-expansions, to $\forall x\, \varphi(x)$ and reads a winning strategy off the witnessing substitution. Li and Oliveira derive the KPT theorem from this result, not conversely. In the unprovability application one fixes a falsifier strategy adapted to the lower-bound sentence.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Completeness for arbitrary languages](../../../../Logic/first-order-logic/g-del-s-completeness-theorem/provable-of-models-general.md)
 - [Soundness for theories](../../../../Logic/first-order-logic/first-order-natural-deduction/models.md)
