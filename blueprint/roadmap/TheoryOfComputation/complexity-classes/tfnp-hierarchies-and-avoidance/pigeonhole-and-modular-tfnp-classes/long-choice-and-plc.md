@@ -4,9 +4,7 @@
 
 The definition abstracts the proof of Ramsey's theorem: choose $a_0$ arbitrarily, split the remaining objects by the value of $P_0(a_0,\cdot)$, keep the majority side, choose $a_1$ from it, and so on.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [The class TFNP](../../total-search-problems/tfnp.md)
 - [Search reductions](../../total-search-problems/search-red.md)
