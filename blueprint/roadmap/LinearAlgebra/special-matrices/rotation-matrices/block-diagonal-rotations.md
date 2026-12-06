@@ -11,11 +11,13 @@ $R_{\Theta}(m)^{\mathsf{T}} R_{\Theta}(n)$ is block-diagonal with the blocks
 $R(m \theta_j)^{\mathsf{T}} R(n \theta_j) = R((n - m) \theta_j)$, by the
 [identities of planar rotation matrices](rotation-matrix-identities.md); with $n = m$ this is the identity matrix.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Real planar rotation matrices](real-planar-rotation-matrices.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Identities of planar rotation matrices](rotation-matrix-identities.md)
 

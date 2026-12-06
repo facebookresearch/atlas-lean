@@ -40,3 +40,4 @@ Classes of matrices defined by their structure or entries: Toeplitz, Hankel and 
 - [Spectral radius of a block anti-diagonal matrix](spectral-radius-from-blocks-zero-zero-sq.md)
 - [Spectral radius from a Perron–Frobenius eigenpair](spectral-radius-eq-of-perron.md)
 - [Positive eigenvectors of the block products of a block anti-diagonal matrix](exists-pos-eigenvector-mul-of-is-irreduc.md)
+- [Block Diagonal Rotation](block-diagonal-rotation.md)
