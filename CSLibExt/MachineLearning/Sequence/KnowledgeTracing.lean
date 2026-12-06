@@ -11,7 +11,6 @@ module
 public import CSLibExt.MachineLearning.Sequence.HiddenMarkovFilter
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Bayesian knowledge tracing as a no-forgetting HMM
@@ -117,6 +116,38 @@ theorem likelihood_response (p L g s : ℝ) (r : Bool) :
   rw [sum_bool_paths, hx0]
   cases r <;> simp [bkt]
 
+/-- For a normalized knowledge-tracing HMM and a single response `r`, let `a` and `b` be the
+forward masses of the learned and unlearned states: `a = p (1 - s)`, `b = (1 - p) g` for a correct
+response and `a = p s`, `b = (1 - p) (1 - g)` for an incorrect one. If the evidence `a + b` is
+positive, the posterior learned probability is `a / (a + b)` and the learned probability for the
+next step is `learnStep L (a / (a + b))`. -/
+private theorem learned_response {p L g s : ℝ} (hN : Normalized (bkt p L g s)) (r : Bool)
+    (a b : ℝ) (ha : a = p * (if r then 1 - s else s))
+    (hb : b = (1 - p) * (if r then g else 1 - g)) (hpos : 0 < a + b) :
+    learnedPosterior p L g s hN r = a / (a + b) ∧
+      learnedNextPrior p L g s hN r = learnStep L (a / (a + b)) := by
+  have hLk : likelihood (bkt p L g s) (extend 0 (fun _ => r)) 0 = a + b := by
+    rw [likelihood_response, ha, hb]
+    cases r <;> simp
+  have hm := posterior_prediction_match (bkt p L g s) hN 0 (fun _ => r) (hLk ▸ hpos)
+  have hF : ∀ k : Bool, forward (bkt p L g s) (extend 0 (fun _ => r)) 0 k
+      = if k then a else b := by
+    intro k
+    cases k <;> simp [forward, extend, bkt, ha, hb]
+  have hS : ∀ k : Bool, smoothed (extend 0 (fun _ => r)) (bkt p L g s) 0 0 k
+      = if k then a / (a + b) else b / (a + b) := by
+    intro k
+    cases k <;> simp [smoothed, backward, hF, hLk]
+  have hPr : prediction (extend 0 (fun _ => r)) (bkt p L g s) 0 true
+      = learnStep L (a / (a + b)) := by
+    simp only [prediction, hS]
+    simp [bkt, learnStep]
+    field_simp [hpos.ne']
+    simp
+  constructor
+  · rw [learnedPosterior, ← hm.1 true, hS]; simp
+  · rw [learnedNextPrior, ← hm.2 true, hPr]
+
 /-- **Knowledge-tracing filter formulas.** For parameters in `[0, 1]` and a response of positive
 probability, the posterior learned probability after the response and the learning-updated
 learned probability for the next step are the standard knowledge-tracing formulas: after a correct
@@ -134,84 +165,9 @@ theorem filter_formulas {p L g s : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1)
         learnStep L (incorrectPosterior p g s)) := by
   constructor
   · intro hpos
-    have hE : p * (1 - s) + (1 - p) * g ≠ 0 := ne_of_gt hpos
-    have hx : 0 < likelihood (bkt p L g s) (extend 0 (fun _ => true)) 0 := by
-      simpa [likelihood_response] using hpos
-    have hb := posterior_prediction_match (bkt p L g s) (normalized_bkt hp hL hg hs) 0
-      (fun _ => true) hx
-    have hx0 : extend 0 (fun _ => true) 0 = true := by simp [extend]
-    have hLk : likelihood (bkt p L g s) (extend 0 (fun _ => true)) (0 + 0)
-        = p * (1 - s) + (1 - p) * g := by
-      simpa using likelihood_response p L g s true
-    have hFt : forward (bkt p L g s) (extend 0 (fun _ => true)) 0 true = p * (1 - s) := by
-      simp [forward, hx0, bkt]
-    have hFf : forward (bkt p L g s) (extend 0 (fun _ => true)) 0 false = (1 - p) * g := by
-      simp [forward, hx0, bkt]
-    have hBt : backward (bkt p L g s) (extend 0 (fun _ => true)) 0 0 true = 1 := by
-      simp [backward]
-    have hBf : backward (bkt p L g s) (extend 0 (fun _ => true)) 0 0 false = 1 := by
-      simp [backward]
-    have hSt : smoothed (extend 0 (fun _ => true)) (bkt p L g s) 0 0 true
-        = correctPosterior p g s := by
-      simp only [smoothed, hFt, hBt, hLk, correctPosterior]
-      ring
-    have hSf : smoothed (extend 0 (fun _ => true)) (bkt p L g s) 0 0 false
-        = (1 - p) * g / (p * (1 - s) + (1 - p) * g) := by
-      simp only [smoothed, hFf, hBf, hLk]
-      ring
-    have hS : ∀ k : Bool, smoothed (extend 0 (fun _ => true)) (bkt p L g s) 0 0 k
-        = if k then correctPosterior p g s
-          else (1 - p) * g / (p * (1 - s) + (1 - p) * g) := by
-      intro k
-      cases k <;> simp [hSt, hSf]
-    have hPr : prediction (extend 0 (fun _ => true)) (bkt p L g s) 0 true
-        = learnStep L (correctPosterior p g s) := by
-      simp only [prediction, hS]
-      simp [bkt, learnStep, correctPosterior]
-      field_simp [hE]
-      simp
-    constructor
-    · rw [learnedPosterior, ← hb.1 true, hSt]
-    · rw [learnedNextPrior, ← hb.2 true, hPr]
+    exact learned_response (normalized_bkt hp hL hg hs) true (p * (1 - s)) ((1 - p) * g)
+      (by simp) (by simp) hpos
   · intro hpos
-    have hE : p * s + (1 - p) * (1 - g) ≠ 0 := ne_of_gt hpos
-    have hx : 0 < likelihood (bkt p L g s) (extend 0 (fun _ => false)) 0 := by
-      simpa [likelihood_response] using hpos
-    have hb := posterior_prediction_match (bkt p L g s) (normalized_bkt hp hL hg hs) 0
-      (fun _ => false) hx
-    have hx0 : extend 0 (fun _ => false) 0 = false := by simp [extend]
-    have hLk : likelihood (bkt p L g s) (extend 0 (fun _ => false)) (0 + 0)
-        = p * s + (1 - p) * (1 - g) := by
-      simpa using likelihood_response p L g s false
-    have hFt : forward (bkt p L g s) (extend 0 (fun _ => false)) 0 true = p * s := by
-      simp [forward, hx0, bkt]
-    have hFf : forward (bkt p L g s) (extend 0 (fun _ => false)) 0 false
-        = (1 - p) * (1 - g) := by
-      simp [forward, hx0, bkt]
-    have hBt : backward (bkt p L g s) (extend 0 (fun _ => false)) 0 0 true = 1 := by
-      simp [backward]
-    have hBf : backward (bkt p L g s) (extend 0 (fun _ => false)) 0 0 false = 1 := by
-      simp [backward]
-    have hSt : smoothed (extend 0 (fun _ => false)) (bkt p L g s) 0 0 true
-        = incorrectPosterior p g s := by
-      simp only [smoothed, hFt, hBt, hLk, incorrectPosterior]
-      ring
-    have hSf : smoothed (extend 0 (fun _ => false)) (bkt p L g s) 0 0 false
-        = (1 - p) * (1 - g) / (p * s + (1 - p) * (1 - g)) := by
-      simp only [smoothed, hFf, hBf, hLk]
-      ring
-    have hS : ∀ k : Bool, smoothed (extend 0 (fun _ => false)) (bkt p L g s) 0 0 k
-        = if k then incorrectPosterior p g s
-          else (1 - p) * (1 - g) / (p * s + (1 - p) * (1 - g)) := by
-      intro k
-      cases k <;> simp [hSt, hSf]
-    have hPr : prediction (extend 0 (fun _ => false)) (bkt p L g s) 0 true
-        = learnStep L (incorrectPosterior p g s) := by
-      simp only [prediction, hS]
-      simp [bkt, learnStep, incorrectPosterior]
-      field_simp [hE]
-      simp
-    constructor
-    · rw [learnedPosterior, ← hb.1 true, hSt]
-    · rw [learnedNextPrior, ← hb.2 true, hPr]
+    exact learned_response (normalized_bkt hp hL hg hs) false (p * s) ((1 - p) * (1 - g))
+      (by simp) (by simp) hpos
 end Cslib.MachineLearning.Sequence.KnowledgeTracing

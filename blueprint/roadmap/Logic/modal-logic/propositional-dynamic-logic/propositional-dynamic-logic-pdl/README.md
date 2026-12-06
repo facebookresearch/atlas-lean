@@ -18,4 +18,4 @@
 - [Translation of PDL formulas into multimodal logic](to-modal.md)
 - [The translation to multimodal logic preserves satisfaction](sat-iff-satisfies-to-model.md)
 - [The toggle model](toggle-model.md)
-- [Failure of $(a;a)\,p$ in the toggle model](toggle-not-box-seq-atom.md)
+- [Failure of $\lbrack a;a\rbrack\,p$ in the toggle model](toggle-not-box-seq-atom.md)

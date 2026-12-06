@@ -23,11 +23,9 @@ model) and Section 1.3 (precedence relations).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLatenessWanted
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTreeLatenessDefs
 
 @[expose] public section
 
@@ -52,19 +50,19 @@ there a feasible schedule whose maximum lateness `max_i (C_i - d_i)` is at most 
 is the completion time of job `i` (that of its last operation)?
 
 The instance, its well-formedness and the due dates and bound are those of the MPT flow shop
-`FMPT|tree; p_ij = 1|L_max` (`MultiprocessorTaskFlowShopTreeLatenessWanted`): the stage machine
+`FMPT|tree; p_ij = 1|L_max` (`MultiprocessorTaskFlowShopTreeLatenessDefs`): the stage machine
 sets, the unit-time jobs listed with their due dates, the arcs `(i, k)` with `i → k` of an
 acyclic digraph whose immediate-predecessor relation is an intree or an outtree (Brucker,
 Section 1.3; forests included; arcs implied by transitivity may be listed or omitted), at least
 one job (the maximum over an empty job set is undefined), and due dates and `K` given as
 `(positive part, negative part)` pairs. Only the schedule differs: it is the unit-time MPT
 open-shop schedule with precedence `IsMPTOpenShopPrecedenceSchedule` of
-`MultiprocessorTaskOpenShopPrecedenceMakespanWanted` (`OMPT|prec; p_ij = 1|C_max`), in which the
+`MultiprocessorTaskOpenShopPrecedenceMakespanDefs` (`OMPT|prec; p_ij = 1|C_max`), in which the
 operations of a job have no prescribed order. The maximum lateness bound is stated as
 `C_i - d_i ≤ K` for every job `i`. Binary encoding of all numbers.
 
 OMPT is Brucker's stage model (*Scheduling Algorithms*, Chapter 11), as in the base module
-`MultiprocessorTaskOpenShopPrecedenceMakespanWanted`: as in the MPT flow shop, every job has one
+`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`: as in the MPT flow shop, every job has one
 task per stage `j`, and the task of stage `j` needs the processor set `μ_j`. Brucker states the
 polynomial cases of the class as `OMPT|p_ij = 1; stages = r|…`, with the number `r` of stages as a
 parameter, and his algorithm for them fixes, for each order of the stages, how many jobs pass the
@@ -81,36 +79,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some MPT open-shop schedule of the unit-time jobs obeys the tree precedence constraints and
-has `C_j - d_j ≤ K` for every job `j`. -/
-def MultiprocessorTaskOpenShopTreeLatenessFeasible
-    (i : MultiprocessorTaskFlowShopTreeLatenessInstance) : Prop :=
-  ∃ σ : Fin i.2.2.1.length → Fin i.2.1.length → ℕ,
-    IsMPTOpenShopPrecedenceSchedule i.2.1 i.2.2.2.1 σ ∧
-      ∀ j, (completionTime (fun _ _ => 1) σ j : ℤ) - dueDate i j ≤ bound i
+/-- **`OMPT|tree; p_ij = 1|L_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopTreeLateness_mem_NP :
+    multiprocessorTaskOpenShopTreeLatenessDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `OMPT|tree; p_ij = 1|L_max` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopTreeLatenessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiprocessorTaskFlowShopTreeLatenessInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopTreeLatenessFeasible i)
-  | none => false
+/-- **SAT reduces to `OMPT|tree; p_ij = 1|L_max`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- **`OMPT|tree; p_ij = 1|L_max` is NP-complete.** Source: Timkovsky (2003); Brucker and
-Knust, *Complexity results for scheduling problems*; Brucker (2004), Chapter 11. -/
-public theorem_wanted multiprocessorTaskOpenShopTreeLateness_npComplete :
-    multiprocessorTaskOpenShopTreeLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopTreeLatenessDec
+For the underlying NP-hardness result: Timkovsky (2003); Brucker and Knust, *Complexity results
+for scheduling problems*; Brucker (2004), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopTreeLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopTreeLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTreeLateness

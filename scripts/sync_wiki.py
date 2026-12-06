@@ -147,6 +147,7 @@ import multiprocessing
 import os
 import re
 import secrets
+import shlex
 import stat
 import subprocess
 import sys
@@ -245,7 +246,9 @@ def without_title_lead(title: str, body: str) -> str:
     most docstrings open ("**Title.** The statement", "**Title**: the statement"), since the heading already says
     it; else *body* as written. What follows a label starts its sentence, so it gets a capital."""
     match = BOLD_LEAD.match(body)
-    if not match or plain_title(match.group("lead")) != plain_title(title):
+    # The body is the docstring as the generator writes it, whose prose it escapes (generate_wiki.plain_prose).
+    titles = {plain_title(title), plain_title(wiki.kept_markdown(title)), plain_title(wiki.escaped_markdown(title))}
+    if not match or plain_title(match.group("lead")) not in titles:
         return body
     lead = match.group("lead").rstrip()
     stop = lead[-1] if lead.endswith((".", ":")) else match.group("stop")
@@ -2361,6 +2364,31 @@ def retired_addresses() -> set[str]:
     return found
 
 
+def missing_named_folders(taxonomy: dict, cards: set[Path] | None = None) -> list[str]:
+    """generate_wiki.missing_folders for the folders *taxonomy*'s placements name: a folder page on the disk, a regular
+    file, that the checkout tracks, as the batch reads it from Git (a folder page Git ignores is none); in a revision's
+    tree written out for a check, or outside a checkout, the disk alone; and none is a card (*cards*, the card folders
+    the annotation rows have, read from them when not given)."""
+    def has_folder_page(folder: str) -> bool:
+        page = wiki.ROADMAP / folder / "README.md"
+        if not page.is_file() or page.is_symlink():
+            return False
+        if wiki.ROADMAP != wiki.ROOT / "blueprint" / "roadmap":
+            # A revision's tree written out for a check (sync_output, relocated), wherever it is: every file in it is
+            # the revision's.
+            return True
+        try:
+            return bool(git("ls-files", "--", page.relative_to(wiki.ROOT).as_posix()).strip())
+        except GitError:
+            return True
+    folders = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
+    if cards is None and folders:
+        cards = {subject_path(a).parent for rows in read_annotations().values() for a in rows
+                 if subject_path(a) is not None and subject_path(a).name == "README.md"
+                 and "card" in a.get("extensions", {}).get(OWN, {})}
+    return wiki.missing_folders(folders, has_folder_page, lambda folder: wiki.ROADMAP / folder in (cards or set()))
+
+
 def new_article_id(taken: set[str]) -> str:
     """A fresh article id, `af_` and 24 hex digits, none of `taken`, which it joins. Random, so a page that replaces a
     deleted one never takes its id."""
@@ -2803,6 +2831,17 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
     cards = {subject_path(a).parent for rows in files.values() for a in rows
              if subject_path(a).name == "README.md" and "card" in a.get("extensions", {}).get(OWN, {})}
     retired = retired_addresses()
+    # A placement names only a folder that exists: the run stops on any other before it writes.
+    taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
+    if missing_named := missing_named_folders(taxonomy, cards):
+        raise SystemExit("; ".join(missing_named))
+    named = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
+
+    def named_home(module: tuple[str, ...]) -> Path | None:
+        """The folder a placement names for the module's topic, which holds every new page of the topic."""
+        placed = wiki.placement(module, taxonomy.get("placements") or {})
+        folder = named.get((placed[1]["to"], placed[1]["title"])) if placed else None
+        return wiki.ROADMAP / placed[1]["to"] / folder if folder else None
 
     def card_above(path: Path) -> Path | None:
         for up in (path, *path.parents):
@@ -2896,6 +2935,10 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         else:
             folder, laid_out = kept_layout(target.path.parent, created, flat=scope is not None)
             layouts.update(laid_out)
+        if (home := named_home(target.module)) is not None and not folder.is_relative_to(home):
+            # Within the folder its topic's placements name, which exists (missing_named_folders), wherever the
+            # module's other pages are: a place within it stays, one outside it gives way to it.
+            folder, laid_out = home, {}
         # A new page that would land in a card, or in a folder below one, goes beside the card, for an editor to
         # place in one: a card never gains a page or a folder it was not given.
         holder = card_above(folder)
@@ -3385,6 +3428,22 @@ def malformed_rows() -> list[str]:
             + line.strip()[:120] for path, number, line in link_lines() if json_object(line) is None]
 
 
+def malformed_moves() -> list[str]:
+    """Why the writer cannot read the card move ledger (see retired_addresses), its files read as scripts/card_moves.py
+    reads them: what is wrong with them, fragments without the frozen file included, and the lines of them that hold
+    no JSON object, each named by its file, line and text, each file split into lines as the writer splits it."""
+    scripts = wiki.ROOT / "scripts"
+    try:
+        files, problems = card_moves.read_ledger(scripts)
+    except FileNotFoundError:
+        return ([f"{card_moves.FROZEN} is missing, and its fragments are no ledger without it"]
+                if os.path.lexists(scripts / "card-moves.d") else [])
+    return problems + [location(wiki.ROOT / path, number) + " is a line that is no JSON object: " + line.strip()[:120]
+                       for path, data in files
+                       for number, line in enumerate(data.decode("utf-8", "surrogateescape").splitlines(), 1)
+                       if line.strip() and json_object(line) is None]
+
+
 def unreadable(annotation: dict) -> str | None:
     """Why Autoform cannot read a row one way only on its own, which credit_problems reports too: it is about no one
     page, or its credit raises CreditError; None when it can."""
@@ -3868,17 +3927,22 @@ def print_plan(plan: Plan, base: str) -> None:
     sys.stderr.flush()
 
 
-def sync_output(base: str, paths: list[str], plan_of, apply) -> tuple[str, list[str]]:
+def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, apply) -> tuple[str, list[str]]:
     """How the wiki changes since *base*, the files of *paths* (see graph_file), compare with what a scoped run writes
     on the base's wiki, the Lean being the working tree's: "sync" when they are exactly that, file contents and
-    executable bits, and else "other", with each file that differs and how. The run is made on a copy of the base's
-    wiki, its files taken from git, and gives each row it adds the article id of the working tree's row for that page,
-    when it is one and no other row has it, so that fresh ids compare equal, while a row the base has must keep every
-    byte. A run that would stop, or leave a page or a folder listed nowhere, writes no such changes. *plan_of* gives
-    the plan (see scoped_plan) of the wiki at hand, and *apply* writes one (see apply_plan) with the ids given."""
-    others = [f"{path}: the sync never writes it" for path in paths if not written_by_sync(path)]
-    if others:
-        return "other", others
+    executable bits, and else "other", with each file that differs and how: first each file the sync never writes (see
+    written_by_sync), such as the taxonomy, then why the run stops or fails, if it does, and last each file it may
+    write that differs from what the run leaves there, compared whatever comes before. *touched*, the files the working
+    tree changes (see changed_paths), tells a file the changes write from one they leave as it was. The run is made on
+    a copy of the base's wiki, its files taken from git, and gives each row it adds the article id of the working
+    tree's row for that page, when it is one and no other row has it, so that fresh ids compare equal, while a row the
+    base has must keep every byte. It stops where the writer would, writing nothing: on a line of a links file that
+    holds no JSON object, on an error that blocks its plan, or, when it has something to write and no row stops it
+    first, on a card move ledger it cannot read (see malformed_moves). It fails where the
+    writer would, keeping what it writes: on its plan's other problems and on what it leaves for an editor (see
+    unfinished). Either makes the changes not the sync's. *plan_of* gives the plan (see scoped_plan) of the wiki at
+    hand, and *apply* writes one (see apply_plan) with the ids given."""
+    differences = [f"{path}: the sync never writes it" for path in paths if not written_by_sync(path)]
     ids = {page_key(row): row["id"] for _, _, row in numbered_rows()
            if isinstance(row.get("id"), str) and subject_path(row) is not None}
     with tempfile.TemporaryDirectory(prefix="atlas-sync-") as folder:
@@ -3888,25 +3952,35 @@ def sync_output(base: str, paths: list[str], plan_of, apply) -> tuple[str, list[
         modes = extract_tree(base, scratch, lambda path: written_by_sync(path) or path.startswith("blueprint/links/"))
         for made in (vault / "roadmap", vault / "links", state.parent):
             made.mkdir(parents=True, exist_ok=True)
+        done, problems = None, []
         with relocated(vault=vault, state=state):
-            if bad := malformed_rows():
-                return "other", [f"the sync stops on the base's wiki: {row}" for row in bad]
-            on_base = {page_key(row) for _, _, row in numbered_rows()}
-            ids = {page: article_id for page, article_id in ids.items() if page not in on_base}
-            plan = plan_of()
-            if plan.blocking or plan.problems:
-                return "other", [f"the sync stops on the base's wiki: {row}" for row in plan.blocking + plan.problems]
-            done = apply(plan, ids)
+            stops = malformed_rows()
+            if not stops:
+                on_base = {page_key(row) for _, _, row in numbered_rows()}
+                ids = {page: article_id for page, article_id in ids.items() if page not in on_base}
+                plan = plan_of()
+                # Only an error that blocks the plan stops the writer, which writes what it can despite the others.
+                stops, problems = plan.blocking, plan.problems
+                # The writer reads the card move ledger once it has something to write and no row stops it, and fails
+                # on one it cannot read: the run then stops there, as the writer would.
+                moves = malformed_moves() if not stops and plan.writes() else []
+                if not stops:
+                    try:
+                        done = apply(plan, ids)
+                    except (ValueError, AttributeError):
+                        if not moves:
+                            raise
+                        stops = moves
         report, written = done or ({"unlisted": [], "parts": []}, set())
-        if left := unfinished(report):
-            return "other", [f"the sync fails on the base's wiki: {row}" for row in left]
-        differences = []
+        differences += ([f"the sync stops on the base's wiki: {row}" for row in stops]
+                        + [f"the sync fails on the base's wiki: {row}" for row in problems + unfinished(report)])
         # The changes are the working tree's; anything but a file in the index, a submodule with no folder among
         # them, is not the sync's either. Where the index changes a file from HEAD, staged by hand, a commit may take
         # the index's instead, so the two must agree (see disagreeing).
         staged = index_entries()
         modes_read = filemode()
-        for path in sorted(set(paths) | {path.relative_to(scratch).as_posix() for path in written}):
+        for path in sorted({path for path in paths if written_by_sync(path)}
+                           | {path.relative_to(scratch).as_posix() for path in written}):
             mine, theirs = scratch / path, wiki.ROOT / path
             linked = theirs.is_symlink() or os.path.realpath(theirs) != str(theirs)
             # A file written in place keeps its mode, and one the sync makes is not executable.
@@ -3922,17 +3996,19 @@ def sync_output(base: str, paths: list[str], plan_of, apply) -> tuple[str, list[
                 differences.append(f"{path}: the sync writes no link or other kind of file")
                 continue
             if expected != actual:
-                differences.append(f"{path}: " + compared(expected, actual, mine in written))
+                differences.append(f"{path}: " + compared(expected, actual, mine in written, path in touched))
     return ("other", differences) if differences else ("sync", [])
 
 
-def compared(expected: tuple | None, actual: tuple | None, written: bool) -> str:
+def compared(expected: tuple | None, actual: tuple | None, written: bool, changed: bool) -> str:
     """How the changes' file, *actual*, differs from the sync's, *expected*: each a file's bytes and whether it is not
-    executable, or None for no file; *written* when the sync writes it."""
+    executable, or None for no file; *written* when the sync writes it, and *changed* when the changes do."""
     if expected is None:
         return "the changes add it, and the sync does not"
     if actual is None:
         return "the sync writes it, and the changes do not" if written else "the changes delete it"
+    if not changed:
+        return "the sync writes it, and the changes leave it as it was"
     return "the changes write it otherwise than the sync"
 
 
@@ -3970,7 +4046,9 @@ def run_scoped(argv: list[str]) -> int:
         return 2
     lean = frozenset(path for path in paths if lean_source(path))
     graph = sorted(path for path in paths if graph_file(path))
-    fix = f"python3 scripts/sync_wiki.py declarations --base {base}"
+    # The command that brings the tree in step: this run's, the declarations it withholds included.
+    fix = f"python3 scripts/sync_wiki.py declarations --base {base}" + "".join(
+        f" --withhold={shlex.quote(name)}" for name in sorted(withheld))
     # A link among the files the run reads, or the changes' own, staged ones included, stops it before it reads any of
     # them: one could lead anywhere, to a file that has no end among others.
     linked = links_in_wiki(sorted(set(paths) | restaged))
@@ -4080,8 +4158,8 @@ def run_scoped(argv: list[str]) -> int:
             changes, differences = "other", [f"{path}: {disagree.get(path, 'the sync writes nothing when no Lean changes')}"
                                              for path in graph]
         else:
-            changes, differences = sync_output(base, graph, lambda: scoped_plan(old, head, index, targets, lean,
-                                                                                  withheld), apply)
+            changes, differences = sync_output(base, graph, frozenset(paths),
+                                               lambda: scoped_plan(old, head, index, targets, lean, withheld), apply)
             differences += [f"{path}: {what}" for path, what in disagree.items()
                             if graph_file(path) and f"{path}: {what}" not in differences]
             changes = "other" if differences else changes

@@ -9,20 +9,33 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
+import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.MeasureTheory.Function.LpOrder
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.Linarith
 
 /-!
-# Next-generation operator with a separable kernel
+# Generation growth for next-generation operators
 
 On a measure space, let `a`, `b`, and `S` be measurable nonnegative real functions, with `b`
 essentially bounded and `S a` integrable. If the bounded real operator `K` on `L¹` acts almost
 everywhere by `K φ = S a ∫ b φ` for every `φ`, its Gelfand radius is `∫ b S a`.
 
+If a bounded real operator on `L¹` has Gelfand radius strictly less than one, then the orbit norm
+`‖K^m φ‖` decays to zero for every `φ` in `L¹`. In the other direction, if `K` is positive and its
+Gelfand radius exceeds one, there is a single nonnegative input whose orbit under its powers is
+unbounded in norm. This strengthens the assertion on p. 367, which allows both the input and the
+generation to vary with the desired size.
+
 ## References
 
 * O. Diekmann, J. A. P. Heesterbeek and J. A. J. Metz, *On the definition and the computation of
   the basic reproduction ratio R₀ in models for infectious diseases in heterogeneous populations*,
-  Journal of Mathematical Biology 28 (1990), 365–382, Eq. (2.2) and Section 3.1, Eqs. (3.1)–(3.3).
+  Journal of Mathematical Biology 28 (1990), 365–382, p. 367 after Eq. (2.2), and Section 3.1,
+  Eqs. (3.1)–(3.3).
+* H. H. Schaefer, *Banach Lattices and Positive Operators*, Grundlehren der mathematischen
+  Wissenschaften 215, Springer, 1974, for the spectral radius formula cited at Eq. (2.2).
 * Thomas Browning, Mathlib's `Mathlib.Analysis.Normed.Algebra.GelfandRadius`, for the Gelfand radius
   API used in the proof.
 -/
@@ -42,6 +55,10 @@ spectral radius of the complexification of `K`. It is the basic reproduction rat
 Diekmann, Heesterbeek and Metz (1990, Eq. (2.2)). -/
 noncomputable abbrev generationGrowth (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : ℝ :=
   gelfandRadius K
+
+/-- `K` maps nonnegative functions to nonnegative functions. -/
+def IsPositive (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
+  ∀ φ : Lp ℝ 1 μ, 0 ≤ φ → 0 ≤ K φ
 
 /-- **`R₀` for a separable kernel** (Diekmann, Heesterbeek and Metz 1990, Section 3.1,
 Eqs. (3.1)–(3.3)). Let `a, b, S ≥ 0` be measurable with `b` essentially bounded and `S a`
@@ -117,3 +134,78 @@ theorem generationGrowth_eq_integral_of_separable (a b S : Ω → ℝ)
     simpa only [pow_two] using hr)
 
 end WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
+
+namespace Domains.Biology.Epidemiology.NextGenerationOperator
+
+open Filter MeasureTheory Topology
+open WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+
+/-- **Order characterization of positivity.** A bounded real operator on `L¹` is positive
+if and only if it is monotone. -/
+theorem isPositive_iff_monotone (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) :
+    IsPositive K ↔ Monotone K :=
+  (monotone_iff_map_nonneg K).symm
+
+/-- `K` is ideal-irreducible: for no measurable set `E` with `μ E > 0` and `μ Eᶜ > 0` does `K`
+map the functions vanishing off `E` to functions vanishing off `E`. -/
+def IsIdealIrreducible (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
+  ∀ E : Set Ω, MeasurableSet E → 0 < μ E → 0 < μ Eᶜ →
+    ∃ φ : Lp ℝ 1 μ, (φ : Ω → ℝ) =ᵐ[μ.restrict Eᶜ] 0 ∧
+      ¬ ((K φ : Lp ℝ 1 μ) : Ω → ℝ) =ᵐ[μ.restrict Eᶜ] 0
+
+/-- **Supercritical growth from a fixed input.** For a positive next-generation operator with
+`R₀ > 1`, a single nonnegative infective distribution `φ` has unbounded generation sizes
+`‖K^m φ‖`. This strengthens Diekmann, Heesterbeek and Metz (1990, p. 367), where both the input
+and the generation may depend on the desired size. -/
+theorem exists_nonneg_unbounded_of_one_lt (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ)
+    (hpos : IsPositive K) (hK : 1 < generationGrowth K) :
+    ∃ φ : Lp ℝ 1 μ, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K ^ m) φ‖) := by
+  by_contra! hbounded
+  have hmono : Monotone K := (isPositive_iff_monotone K).mp hpos
+  have hpow (m : ℕ) : Monotone (fun φ : Lp ℝ 1 μ => (K ^ m) φ) := by
+    induction m with
+    | zero =>
+      intro x y hxy
+      simpa only [pow_zero, one_apply_eq_self] using hxy
+    | succ m hm =>
+      intro x y hxy
+      simpa only [pow_succ', mul_apply_eq_comp] using hmono (hm hxy)
+  have hpointwise (φ : Lp ℝ 1 μ) : ∃ C : ℝ, ∀ m : ℕ, ‖(K ^ m) φ‖ ≤ C := by
+    obtain ⟨C, hC⟩ := hbounded |φ| (abs_nonneg φ)
+    refine ⟨C, fun m => ?_⟩
+    have hle : |(K ^ m) φ| ≤ (K ^ m) |φ| := by
+      apply abs_le'.2
+      exact ⟨hpow m (le_abs_self φ), by simpa only [map_neg] using hpow m (neg_le_abs φ)⟩
+    exact (norm_le_norm_of_abs_le_abs (hle.trans (le_abs_self _))).trans
+      (hC (Set.mem_range_self m))
+  obtain ⟨C, hC⟩ := banach_steinhaus (g := fun m : ℕ => K ^ m) hpointwise
+  have hr : gelfandRadius K ≤ 1 :=
+    gelfandRadius_le_of_bound zero_le_one (C := C) fun m => by
+      simpa only [one_pow, mul_one] using hC m
+  exact (not_lt_of_ge hr) hK
+
+/-- **Subcritical decay** (Diekmann, Heesterbeek and Metz 1990, p. 367): for any bounded real
+linear operator `K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ` with `generationGrowth K < 1` (i.e.
+`gelfandRadius K < 1`) and any infective distribution `φ : Lp ℝ 1 μ`, the generation norms decay
+to zero: `Tendsto (fun m : ℕ => ‖(K ^ m) φ‖) atTop (𝓝 0)`.
+
+Source: Diekmann, Heesterbeek and Metz (1990), p. 367. -/
+theorem tendsto_norm_pow_apply_zero (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ)
+    (hK : generationGrowth K < 1) (φ : Lp ℝ 1 μ) :
+    Tendsto (fun m : ℕ => ‖(K ^ m) φ‖) atTop (𝓝 0) := by
+  change gelfandRadius K < 1 at hK
+  let r : ℝ := (gelfandRadius K + 1) / 2
+  have hr0 : 0 < r := by dsimp only [r]; linarith [gelfandRadius_nonneg K]
+  have hr1 : r < 1 := by dsimp only [r]; linarith only [hK]
+  have hr : gelfandRadius K < r := by dsimp only [r]; linarith only [hK]
+  obtain ⟨C, _, hbound⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt K hr
+  have hpow : Tendsto (fun m : ℕ => r ^ m) atTop (𝓝 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one hr0.le hr1
+  have hlimit : Tendsto (fun m : ℕ => C * r ^ m * ‖φ‖) atTop (𝓝 0) := by
+    simpa only [mul_zero, zero_mul] using (hpow.const_mul C).mul_const ‖φ‖
+  refine squeeze_zero (fun _ => norm_nonneg _) (fun m => ?_) hlimit
+  exact ((K ^ m).le_opNorm φ).trans (mul_le_mul_of_nonneg_right (hbound m) (norm_nonneg φ))
+
+end Domains.Biology.Epidemiology.NextGenerationOperator
