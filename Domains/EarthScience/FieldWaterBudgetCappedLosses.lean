@@ -35,7 +35,7 @@ Mathematics 140, American Mathematical Society, 2012, Theorem 1.3 (§1.5), Theor
 and Corollary 2.6 (§2.3).
 -/
 
-namespace MathlibExt.EarthScience
+namespace Domains.EarthScience
 
 /-- Let `P` (precipitation), `I` (irrigation), `Ep` (potential evapotranspiration) and `Rp`
 (potential runoff) be continuous nonnegative functions of time, let `τE, τR > 0` be time
@@ -154,4 +154,4 @@ public theorem field_water_budget_capped_losses
   · intro A _ S hS t ht
     exact (hS t ht).const_mul A
 
-end MathlibExt.EarthScience
+end Domains.EarthScience
