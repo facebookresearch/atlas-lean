@@ -9,11 +9,9 @@ $$
 
 The definition places no nesting or exhaustion condition on $(F_n)$.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None; this page defines the sequence condition.
 
