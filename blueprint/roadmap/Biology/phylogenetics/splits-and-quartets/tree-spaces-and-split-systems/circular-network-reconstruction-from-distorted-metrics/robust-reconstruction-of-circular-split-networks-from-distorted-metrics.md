@@ -14,7 +14,7 @@ Let $\tau,R>0$. A dissimilarity, that is a symmetric map $\hat d:X\times X\to[0,
 
 $$\tau<\tfrac14\epsilon_N\qquad\text{and}\qquad R>3\Delta+7\Omega+\tfrac52\epsilon_N.$$
 
-Given only the number of taxa, $\tau$, $\Delta$, $\Omega$ and the matrix of $\hat d$ (and no splits or weights), the program halts within $p(n)$ steps and outputs every split of $\mathcal{S}$ exactly once, each with a weight estimate $\hat w(S)>0$ satisfying $|\hat w(S)-w(S)|<2\tau$.
+Given only the number of taxa, $\tau$, $\Delta$, $\Omega$ and the matrix of $\hat d$ (and no splits or weights), the program halts within $p(n)$ steps and outputs exactly the splits of $\mathcal{S}$, each once, each with a weight estimate $\hat w(S)>0$ satisfying $|\hat w(S)-w(S)|<2\tau$.
 
 ## Remarks
 
