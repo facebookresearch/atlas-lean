@@ -82,6 +82,25 @@ would get mass `1/0 = 0` and the law total mass `0`. -/
 noncomputable def randomTransposition (n : ℕ) [NeZero n] : Equiv.Perm (Fin n) → ℝ :=
   fun σ => if σ = 1 then 1 / n else if σ.IsSwap then 2 / (n : ℝ) ^ 2 else 0
 
+/-- **Cauchy–Schwarz step of the upper bound lemma.** Let `G` be a finite nonempty type with
+`N = |G|`, and let `P : G → ℝ` have total mass `1`. Then the centred function `f = P - 1/N`
+satisfies `4 ‖P - U‖²_TV ≤ N ∑_x f(x)²` and `∑_x f(x) = 0`. -/
+private theorem four_mul_tvDist_uniform_sq_le_card_mul_sum_sq {G : Type*} [Fintype G]
+    [Nonempty G] (P : G → ℝ) (hP : ∑ x, P x = 1) :
+    4 * tvDist P (uniform G) ^ 2 ≤
+        (Fintype.card G : ℝ) * ∑ x, (P x - (Fintype.card G : ℝ)⁻¹) ^ 2 ∧
+      ∑ x, (P x - (Fintype.card G : ℝ)⁻¹) = 0 := by
+  set N : ℝ := (Fintype.card G : ℝ) with hN
+  have hNpos : 0 < N := by rw [hN]; exact_mod_cast Fintype.card_pos
+  have h1 : 4 * tvDist P (uniform G) ^ 2 = (∑ x, |P x - N⁻¹|) ^ 2 := by
+    simp only [tvDist, uniform, hN]; ring
+  have h2 := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun x => |P x - N⁻¹|)
+  refine ⟨?_, ?_⟩
+  · rw [h1]
+    simpa [sq_abs, hN] using h2
+  · simp only [Finset.sum_sub_distrib, hP, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+      ← hN, mul_inv_cancel₀ hNpos.ne', sub_self]
+
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
 /-- **Convolution powers on a finite abelian group.** `addConvPow f 0` is the point mass at `0`
@@ -126,22 +145,14 @@ theorem four_mul_tvDist_uniform_sq_le (P : G → ℝ) (hP : ∑ x, P x = 1) :
         ‖dftFun (fun x => (P x : ℂ)) ψ‖ ^ 2 := by
   classical
   set N : ℝ := (Fintype.card G : ℝ) with hN
-  have hNpos : 0 < N := by rw [hN]; exact_mod_cast Fintype.card_pos
   set f : G → ℝ := fun x => P x - N⁻¹ with hf
-  -- Step 1: `4 tv² = (∑ |f|)² ≤ N ∑ f²` (Cauchy–Schwarz).
-  have h1 : 4 * tvDist P (uniform G) ^ 2 = (∑ x, |f x|) ^ 2 := by
-    simp only [tvDist, uniform, hf, hN]; ring
-  have h2 : (∑ x, |f x|) ^ 2 ≤ N * ∑ x, f x ^ 2 := by
-    have := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun x => |f x|)
-    simpa [sq_abs, hN] using this
+  -- Step 1: `4 tv² ≤ N ∑ f²` (Cauchy–Schwarz), and `∑ f = 0`.
+  obtain ⟨h12, hsumf⟩ := four_mul_tvDist_uniform_sq_le_card_mul_sum_sq P hP
   -- Step 2: Plancherel, `N ∑ f² = ∑_ψ |f̂ ψ|²`.
   have h3 : N * ∑ x, f x ^ 2 = ∑ ψ : AddChar G ℂ, ‖dftFun (fun x => (f x : ℂ)) ψ‖ ^ 2 := by
     rw [MathlibExt.Analysis.Fourier.FiniteAbelianUncertainty.sum_norm_sq_dftFun]
     simp [hN, Complex.norm_real, sq_abs]
   -- Step 3: `f̂(0) = 0` and `f̂(ψ) = P̂(ψ)` for `ψ ≠ 0`.
-  have hsumf : ∑ x, f x = 0 := by
-    simp only [hf, Finset.sum_sub_distrib, hP, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-      ← hN, mul_inv_cancel₀ hNpos.ne', sub_self]
   have h0 : dftFun (fun x => (f x : ℂ)) 0 = 0 := by
     simp only [dftFun, AddChar.zero_apply, one_mul]
     exact_mod_cast hsumf
@@ -162,8 +173,7 @@ theorem four_mul_tvDist_uniform_sq_le (P : G → ℝ) (hP : ∑ x, P x = 1) :
     rw [hz, add_zero]
     refine Finset.sum_congr rfl fun ψ hψ => ?_
     rw [hne ψ (Finset.mem_filter.mp hψ).2]
-  rw [h1, ← h4, ← h3]
-  exact h2
+  exact h12.trans (le_of_eq (h3.trans h4))
 
 /-- **Upper bound lemma for a random walk on a finite abelian group.** If `P : G → ℝ` has total
 mass `1` and `Q` is its `k`-th convolution power (`Q = P^{*k}`, cast to `ℂ`), then
@@ -232,6 +242,37 @@ theorem two_mul_card_isSwap (n : ℕ) (hn : 2 ≤ n) :
     · exact Dvd.dvd.mul_right ⟨r + 1, by omega⟩ _
   rw [Nat.mul_div_cancel' this]
 
+/-- **Averaging against the random-transposition measure.** For `n ≥ 2` and `g : Sₙ → ℂ` taking
+the value `c` at every transposition, `∑_σ T(σ) g(σ) = g(1)/n + ((n - 1)/n) c`, since `T` puts
+mass `1/n` on the identity and `2/n²` on each of the `C(n, 2)` transpositions. -/
+private theorem sum_randomTransposition_mul {n : ℕ} [NeZero n] (hn : 2 ≤ n)
+    (g : Equiv.Perm (Fin n) → ℂ) (c : ℂ) (hg : ∀ σ : Equiv.Perm (Fin n), σ.IsSwap → g σ = c) :
+    ∑ σ, (randomTransposition n σ : ℂ) * g σ = g 1 / n + ((n : ℂ) - 1) / n * c := by
+  classical
+  set S := Finset.univ.filter (fun σ : Equiv.Perm (Fin n) => σ.IsSwap) with hS
+  have hpt : ∀ σ : Equiv.Perm (Fin n), (randomTransposition n σ : ℂ) * g σ =
+      (if σ = 1 then g 1 / n else 0) + (if σ.IsSwap then 2 / (n : ℂ) ^ 2 * c else 0) := fun σ => by
+    by_cases h1 : σ = 1
+    · subst h1
+      have : ¬ (1 : Equiv.Perm (Fin n)).IsSwap := fun h => h.isCycle.ne_one rfl
+      simp [randomTransposition, this]
+      ring
+    · by_cases h2 : σ.IsSwap
+      · simp [randomTransposition, h1, h2, hg σ h2]
+      · simp [randomTransposition, h1, h2]
+  have hsum : ∑ σ, (randomTransposition n σ : ℂ) * g σ =
+      g 1 / n + S.card * (2 / (n : ℂ) ^ 2 * c) := by
+    simp only [hpt, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+      ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, hS]
+  have hS' : (S.card : ℂ) = n * (n - 1) / 2 := by
+    have hc := two_mul_card_isSwap n hn
+    rw [eq_div_iff two_ne_zero, mul_comm]
+    exact_mod_cast (by rw [hc]; push_cast [Nat.cast_sub (by omega : 1 ≤ n)]; ring :
+      ((2 * S.card : ℕ) : ℂ) = (n : ℂ) * (n - 1))
+  have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  rw [hsum, hS']
+  field_simp
+
 /-- **Fourier transform of the random-transposition measure.** Let `ρ` be an irreducible
 representation of `Sₙ` on a finite-dimensional complex space of dimension `d_ρ`, and `τ` any
 transposition. Then `T̂(ρ) = (1/n + ((n - 1)/n) χ_ρ(τ)/d_ρ) • 1` (Diaconis and Shahshahani 1981,
@@ -250,40 +291,15 @@ theorem fourier_randomTransposition {n : ℕ} [NeZero n] {V : Type*} [AddCommGro
   rw [fourier_eq_smul_one_of_isClassFunction ρ _ (fun g h => by
     simp only [randomTransposition_conj])]
   congr 1
-  set S := Finset.univ.filter (fun σ : Equiv.Perm (Fin n) => σ.IsSwap) with hS
-  have hchar : ∀ σ ∈ S, ρ.character σ = ρ.character τ := fun σ hσ => by
-    obtain ⟨x, y, hxy, rfl⟩ := (Finset.mem_filter.mp hσ).2
+  have hchar : ∀ σ : Equiv.Perm (Fin n), σ.IsSwap → ρ.character σ = ρ.character τ := by
+    rintro σ ⟨x, y, hxy, rfl⟩
     obtain ⟨a, b, hab, rfl⟩ := hτ
     obtain ⟨c, hc⟩ := isConj_iff.mp (Equiv.Perm.isConj_swap hxy hab)
     rw [← hc, Representation.char_conj]
-  have hpt : ∀ σ : Equiv.Perm (Fin n), (randomTransposition n σ : ℂ) * ρ.character σ =
-      (if σ = 1 then ρ.character 1 / n else 0) +
-        (if σ.IsSwap then 2 / (n : ℂ) ^ 2 * ρ.character τ else 0) := fun σ => by
-    by_cases h1 : σ = 1
-    · subst h1
-      have : ¬ (1 : Equiv.Perm (Fin n)).IsSwap := fun h => by
-        simpa using Equiv.Perm.card_support_eq_two.mpr h
-      simp [randomTransposition, this]
-      ring
-    · by_cases h2 : σ.IsSwap
-      · simp [randomTransposition, h1, h2, hchar σ (by simp [hS, h2])]
-      · simp [randomTransposition, h1, h2]
-  have hsum : ∑ σ, (randomTransposition n σ : ℂ) * ρ.character σ =
-      ρ.character 1 / n + S.card * (2 / (n : ℂ) ^ 2 * ρ.character τ) := by
-    simp only [hpt, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-      ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, hS]
-  have hcard : (2 : ℂ) * S.card = n * (n - 1) := by
-    have := two_mul_card_isSwap n hn
-    rw [hS]
-    exact_mod_cast (by rw [this]; push_cast [Nat.cast_sub (by omega : 1 ≤ n)]; ring :
-      ((2 * S.card : ℕ) : ℂ) = (n : ℂ) * (n - 1))
   have := nontrivial_of_isIrreducible ρ
   have hd : (Module.finrank ℂ V : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
   have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  rw [hsum, Representation.char_one]
-  have hS' : (S.card : ℂ) = n * (n - 1) / 2 := by
-    rw [eq_div_iff two_ne_zero, mul_comm]; exact hcard
-  rw [hS']
+  rw [sum_randomTransposition_mul hn ρ.character (ρ.character τ) hchar, Representation.char_one]
   field_simp
 
 end RandomTransposition
@@ -319,14 +335,7 @@ theorem upper_bound_lemma {G : Type} [Group G] [Fintype G] {ι : Type} [Fintype 
   set N : ℝ := (Fintype.card G : ℝ) with hN
   have hNpos : 0 < N := by rw [hN]; exact_mod_cast Fintype.card_pos
   set f : G → ℝ := fun x => P x - N⁻¹ with hf
-  have h1 : 4 * tvDist P (uniform G) ^ 2 = (∑ x, |f x|) ^ 2 := by
-    simp only [tvDist, uniform, hf, hN]; ring
-  have h2 : (∑ x, |f x|) ^ 2 ≤ N * ∑ x, f x ^ 2 := by
-    have := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun x => |f x|)
-    simpa [sq_abs, hN] using this
-  have hsumf : ∑ x, f x = 0 := by
-    simp only [hf, Finset.sum_sub_distrib, hP, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-      ← hN, mul_inv_cancel₀ hNpos.ne', sub_self]
+  obtain ⟨h12, hsumf⟩ := four_mul_tvDist_uniform_sq_le_card_mul_sum_sq P hP
   -- Plancherel for `f`, as a real identity.
   have hpl := MathlibExt.RepresentationTheory.FourierPlancherel.plancherel V hinj hsurj
     (fun s => (f s : ℂ))
@@ -358,8 +367,7 @@ theorem upper_bound_lemma {G : Type} [Group G] [Fintype G] {ι : Type} [Fintype 
         rw [show (∑ s, (f s : ℂ)) = 0 by exact_mod_cast hsumf, zero_smul]
       rw [hz, zero_mul, map_zero, mul_zero, Complex.zero_re]
   rw [Finset.sum_congr rfl fun i _ => hterm i, ← Finset.sum_filter] at hre
-  rw [h1]
-  refine h2.trans (le_of_eq ?_)
+  refine h12.trans (le_of_eq ?_)
   rw [hre, ← mul_assoc, mul_inv_cancel₀ hNpos.ne', one_mul]
 
 /-- **The random-transposition measure is a probability.** For `n ≥ 1`, `∑_σ T(σ) = 1`:
@@ -367,35 +375,16 @@ theorem upper_bound_lemma {G : Type} [Group G] [Fintype G] {ι : Type} [Fintype 
 theorem sum_randomTransposition (n : ℕ) [NeZero n] :
     ∑ σ, randomTransposition n σ = 1 := by
   classical
-  have hn : 1 ≤ n := NeZero.one_le
-  have hpt : ∀ σ : Equiv.Perm (Fin n), randomTransposition n σ =
-      (if σ = 1 then 1 / (n : ℝ) else 0) + (if σ.IsSwap then 2 / (n : ℝ) ^ 2 else 0) :=
-    fun σ => by
-      by_cases h1 : σ = 1
-      · subst h1
-        have : ¬ (1 : Equiv.Perm (Fin n)).IsSwap := fun h => by
-          simpa using Equiv.Perm.card_support_eq_two.mpr h
-        simp [randomTransposition, this]
-      · simp [randomTransposition, h1]
-  simp only [hpt, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-    ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rcases Nat.lt_or_ge n 2 with h | h
-  · have hn1 : n = 1 := by omega
+  · have hn1 : n = 1 := by have := NeZero.one_le (n := n); omega
     subst hn1
-    have h1s : ¬ (1 : Equiv.Perm (Fin 1)).IsSwap := fun h => by
-      simpa using Equiv.Perm.card_support_eq_two.mpr h
-    simp [h1s]
-  · have hc := two_mul_card_isSwap n h
-    have hc' : ((Finset.univ.filter fun σ : Equiv.Perm (Fin n) => σ.IsSwap).card : ℝ) =
-        n * (n - 1) / 2 := by
-      rw [eq_div_iff two_ne_zero, mul_comm]
-      exact_mod_cast (by rw [hc]; push_cast [Nat.cast_sub (by omega : 1 ≤ n)]; ring :
-        ((2 * (Finset.univ.filter fun σ : Equiv.Perm (Fin n) => σ.IsSwap).card : ℕ) : ℝ) =
-          (n : ℝ) * (n - 1))
-    rw [hc']
-    field_simp
-    ring
+    rw [Fintype.sum_subsingleton (randomTransposition 1) 1]
+    simp [randomTransposition]
+  · have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hsum := sum_randomTransposition_mul h (fun _ => 1) 1 (fun _ _ => rfl)
+    simp only [mul_one] at hsum
+    rw [← add_div, add_sub_cancel, div_self hn0] at hsum
+    exact_mod_cast hsum
 
 /-- The random-transposition measure is invariant under inversion. -/
 theorem randomTransposition_inv (n : ℕ) [NeZero n] (σ : Equiv.Perm (Fin n)) :

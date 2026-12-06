@@ -9,12 +9,19 @@
 
 ## Ihom
 
+- [Ihom Precomp](ihom-precomp.md)
+- [Ihom Postcomp](ihom-postcomp.md)
+- [Comp ihom Precomp eq iff](comp-ihom-precomp-eq-iff.md)
 - [Ihom](ihom.md)
 - [Ihomι](ihom-2.md)
+- [Ihomι condition](ihom-condition.md)
+- [Ihom Is Limit](ihom-is-limit.md)
 - [Ihom hom ext](ihom-hom-ext.md)
+- [Ihom hom ext uncurry](ihom-hom-ext-uncurry.md)
 - [Ihom map comp ihomι](ihom-map-comp-ihom.md)
 - [Ihom Lift](ihom-lift.md)
 - [Ihom Lift ihomι](ihom-lift-ihom.md)
+- [Whisker Left ihom map comp uncurry ihomι](whisker-left-ihom-map-comp-uncurry-ihom.md)
 - [Smul comp uncurry ihomι](smul-comp-uncurry-ihom.md)
 - [Ihom Hom Equiv](ihom-hom-equiv.md)
 - [Ihom Hom Equiv apply comp ihomι](ihom-hom-equiv-apply-comp-ihom.md)

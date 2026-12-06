@@ -14,9 +14,9 @@ public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.GameTheory.ChocolateBarNSProperty
 import Batteries.Data.Nat.Bitwise.Lemmas
 import Mathlib.Data.Nat.Bitwise
-import MathlibExt.Data.Nat.DyadicBlock
 import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtFoldlXor
 import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtXorXor
+import MathlibExt.GameTheory.ChocolateBarNSPropertyImageXorEq
 import MathlibExt.GameTheory.ChocolateBarNSPropertyImageXorXorEq
 
 /-! # Grundy numbers of chocolate bars
@@ -42,7 +42,8 @@ formula is `x 0 ^^^ x 1 ^^^ x 2 ^^^ x 3 ^^^ z` (Theorem 5).
 * The Lean proof uses `HasNSProperty.exists_of_lt_xor_xor` from
   `MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtXorXor`,
   `HasNSProperty.image_xor_xor_eq` from `MathlibExt.GameTheory.ChocolateBarNSPropertyImageXorXorEq`,
-  and the dyadic block lemmas from `MathlibExt.Data.Nat.DyadicBlock`.
+  and `hasNSProperty_iff_image_xor_eq` from
+  `MathlibExt.GameTheory.ChocolateBarNSPropertyImageXorEq`.
 -/
 
 namespace MetaMathlibExt
@@ -69,11 +70,8 @@ public noncomputable def chocolateBarGrundy {s : ℕ} (f : Fin s → ℕ → ℕ
     ∀ w, w < z → chocolateBarGrundy f (fun t ↦ min (x t) (f t w)) w ≠ m}
 termination_by z + ∑ t, x t
 decreasing_by
-  · have hlt : ∑ t, Function.update x i u t < ∑ t, x t := by
-      refine Finset.sum_lt_sum (fun j _ ↦ ?_) ⟨i, Finset.mem_univ _, by simpa⟩
-      by_cases hj : j = i
-      · subst hj; simp only [Function.update_self]; omega
-      · simp [Function.update_of_ne hj]
+  · have hlt : ∑ t, Function.update x i u t < ∑ t, x t :=
+      Fintype.sum_strictMono (update_lt_self_iff.mpr ‹u < x i›)
     omega
   · have hle : ∑ t, min (x t) (f t w) ≤ ∑ t, x t :=
       Finset.sum_le_sum fun _ _ ↦ min_le_left _ _
@@ -145,9 +143,8 @@ private theorem chocolateBarGrundy_eq_xor {g h : ℕ → ℕ} (hg : HasNSPropert
     rw [← HasNSProperty.image_xor_xor_eq hg hh hx hy] at hmem
     obtain ⟨v, hv, heq⟩ := hmem
     exact hv.ne (Nat.xor_right_inj.mp heq).symm
-  apply le_antisymm (Nat.sInf_le hmissing)
+  refine IsLeast.csInf_eq ⟨hmissing, fun m hm ↦ ?_⟩
   by_contra! hlt
-  have hm := Nat.sInf_mem ⟨_, hmissing⟩
   rcases HasNSProperty.exists_of_lt_xor_xor hg hh hx hy hlt with
       ⟨u, hu, he⟩ | ⟨v, hv, he⟩ | ⟨w, hw, he⟩
   · exact hm.1 u hu ((hleft u hu).trans he.symm)
@@ -213,104 +210,13 @@ private theorem hasNSProperty_of_single_mex {f : ℕ → ℕ} {G : ℕ → ℕ �
         have hyu := hy.trans (hf hzu)
         rw [min_eq_left hyu, hxor y u hyu, Nat.xor_right_inj] at he
         exact hw.not_ge (he ▸ hzu)
-  -- It suffices to check adjacent widths in each dyadic block.
-  have hadj (a j : ℕ) (ha : a / 2 ^ (j + 1) = (a + 1) / 2 ^ (j + 1)) :
-      f a / 2 ^ j = f (a + 1) / 2 ^ j := by
-    apply le_antisymm (Nat.div_le_div_right (hf (Nat.le_succ a)))
-    by_contra! hlt
-    obtain ⟨c, i, t, hji, ht, hy, hX⟩ := exists_split_of_div_two_pow_lt hlt
-    let z := a + 1
-    let y := f a
-    let X := c * 2 ^ (i + 1) + 2 ^ i
-    let d := y ^^^ X
-    have hzi : a / 2 ^ (i + 1) = z / 2 ^ (i + 1) := by
-      have hexp : i + 1 = j + 1 + (i - j) := by omega
-      simpa only [Function.comp_apply, Nat.div_div_eq_div_mul, ← pow_add, ← hexp] using
-        congrArg (fun n : ℕ ↦ n / 2 ^ (i - j)) ha
-    have hyX : y < X := by
-      change f a < _
-      rw [hy]
-      exact Nat.add_lt_add_left ht _
-    have hyz : y ≤ f z := hf (Nat.le_succ a)
-    have heq : {m | ∃ w < z, G (min y (f w)) w = m} =
-        {m | ∃ w < z, G (min X (f w)) w = m} := by
-      ext m
-      have hmin (w : ℕ) (hw : w < z) : min y (f w) = min X (f w) := by
-        have hle : f w ≤ y := hf (Nat.le_of_lt_succ hw)
-        rw [min_eq_right hle, min_eq_right (hle.trans hyX.le)]
-      exact ⟨fun ⟨w, hw, hm⟩ ↦ ⟨w, hw, (hmin w hw) ▸ hm⟩,
-        fun ⟨w, hw, hm⟩ ↦ ⟨w, hw, (hmin w hw).symm ▸ hm⟩⟩
-    rw [hwidth y z hyz, hwidth X z hX] at heq
-    have hinv (w : ℕ) (hw : w < z) : w ^^^ d < z := by
-      have hmem : y ^^^ w ∈ {m | ∃ v < z, y ^^^ v = m} := ⟨w, hw, rfl⟩
-      rw [heq] at hmem
-      obtain ⟨v, hv, hvw⟩ := hmem
-      have h : v = w ^^^ d := calc
-        v = X ^^^ (X ^^^ v) := (Nat.xor_xor_cancel_left X v).symm
-        _ = X ^^^ (y ^^^ w) := by rw [hvw]
-        _ = w ^^^ d := by
-          change X ^^^ (y ^^^ w) = w ^^^ (y ^^^ X)
-          rw [← Nat.xor_assoc, Nat.xor_comm X y, Nat.xor_comm (y ^^^ X) w]
-      exact h ▸ hv
-    -- After dropping the low i bits, the mask is 1, so it swaps the two halves of a block.
-    have hp := Nat.two_pow_pos i
-    have hbase (b : ℕ) : b * 2 ^ (i + 1) = (b * 2) * 2 ^ i := by
-      rw [pow_succ, mul_comm (2 ^ i) 2, mul_assoc]
-    have hdy : y / 2 ^ i = c * 2 := by
-      change f a / 2 ^ i = _
-      rw [hy, hbase]
-      apply Nat.div_eq_of_lt_le (Nat.le_add_right _ _)
-      rwa [Nat.add_mul, Nat.one_mul, Nat.add_lt_add_iff_left]
-    have hdX : X / 2 ^ i = c * 2 + 1 := calc
-      _ = ((c * 2 + 1) * 2 ^ i) / 2 ^ i := by dsimp only [X]; rw [hbase, add_mul, one_mul]
-      _ = _ := Nat.mul_div_cancel _ hp
-    have hd : d / 2 ^ i = 1 := by
-      have hc : Even (c * 2) := ⟨c, by omega⟩
-      change (y ^^^ X) / 2 ^ i = 1
-      rw [Nat.xor_div_two_pow, hdy, hdX, ← Nat.xor_one_of_even hc, Nat.xor_xor_cancel_left]
-    have hcross : ∀ w : ℕ, (w ^^^ d) / 2 ^ i = (w / 2 ^ i) ^^^ 1 := by
-      intro w
-      rw [Nat.xor_div_two_pow, hd]
-    by_cases hz : Even (z / 2 ^ i)
-    · let b := z / 2 ^ (i + 1)
-      let start := b * 2 ^ (i + 1)
-      have hstart : start < z := by
-        have hba : start ≤ a := by
-          simpa only [start, b, ← hzi] using Nat.div_mul_le_self a (2 ^ (i + 1))
-        exact Nat.lt_succ_of_le hba
-      have hquot : z / 2 ^ i / 2 = b := by
-        change z / 2 ^ i / 2 = z / 2 ^ (i + 1)
-        rw [Nat.div_div_eq_div_mul, pow_succ]
-      have hsame : start / 2 ^ i = z / 2 ^ i := by
-        change b * 2 ^ (i + 1) / 2 ^ i = _
-        rw [hbase, Nat.mul_div_cancel _ hp]
-        rcases hz with ⟨q, hq⟩
-        omega
-      have himage := Nat.div_le_div_right (hinv start hstart).le (c := 2 ^ i)
-      rw [hcross, hsame, Nat.xor_one_of_even hz] at himage
-      omega
-    · have ho : Odd (z / 2 ^ i) := Nat.not_even_iff_odd.mp hz
-      have hsmall : z ^^^ d < z := by
-        by_contra! hn
-        have hquot := Nat.div_le_div_right hn (c := 2 ^ i)
-        rw [hcross, Nat.xor_one_of_odd ho] at hquot
-        rcases ho with ⟨q, hq⟩
-        omega
-      simpa only [Nat.xor_xor_cancel_right, lt_irrefl] using hinv (z ^^^ d) hsmall
-  refine ⟨hf, fun a b i hi hab ↦ ?_⟩
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
-  change f a / 2 ^ j = f b / 2 ^ j
-  wlog hle : a ≤ b generalizing a b
-  · exact (this b a hab.symm (by omega)).symm
-  induction b, hle using Nat.le_induction with
-  | base => rfl
-  | succ b hab' ih =>
-    have h := Nat.div_le_div_right hab' (c := 2 ^ (j + 1))
-    have h' : b / 2 ^ (j + 1) ≤ (b + 1) / 2 ^ (j + 1) :=
-      Nat.div_le_div_right (Nat.le_succ b)
-    change a / 2 ^ (j + 1) = (b + 1) / 2 ^ (j + 1) at hab
-    have hb : a / 2 ^ (j + 1) = b / 2 ^ (j + 1) := by omega
-    exact (ih hb).trans (hadj b j (hb.symm.trans hab))
+  apply (hasNSProperty_iff_image_xor_eq hf).mpr
+  intro y z hy
+  have h (w : ℕ) : G (min y (f w)) w = min y (f w) ^^^ w :=
+    hxor _ _ (min_le_right ..)
+  have he : {m | ∃ w < z, min y (f w) ^^^ w = m} = {m | ∃ w < z, y ^^^ w = m} := by
+    simpa only [h] using hwidth y z hy
+  simpa only [eq_comm, min_comm] using he.symm
 
 /-- **Nim-sum Grundy numbers of chocolate bars with two functions.** Let
 $g, h : \mathbb{N} \to \mathbb{N}$ be monotone. Then $g$ and $h$ both have the NS property if and
@@ -376,12 +282,8 @@ private theorem chocolateBarGrundy_eq_foldl_xor {m : ℕ} {f : Fin m → ℕ →
   have hcoord (i : Fin m) (u : ℕ) (hu : u < x i) :
       chocolateBarGrundy f (Function.update x i u) z =
         (List.ofFn (Function.update x i u)).foldl (· ^^^ ·) 0 ^^^ z := by
-    have hsum : ∑ t, Function.update x i u t < ∑ t, x t := by
-      refine Finset.sum_lt_sum (fun t _ ↦ ?_) ⟨i, Finset.mem_univ _, by simpa⟩
-      by_cases ht : t = i
-      · subst t
-        simpa only [Function.update_self] using hu.le
-      · simp only [Function.update_of_ne ht, le_rfl]
+    have hsum : ∑ t, Function.update x i u t < ∑ t, x t :=
+      Fintype.sum_strictMono (update_lt_self_iff.mpr hu)
     apply ih _ (by omega) _ _ rfl
     intro t
     by_cases ht : t = i
@@ -416,9 +318,8 @@ private theorem chocolateBarGrundy_eq_foldl_xor {m : ℕ} {f : Fin m → ℕ →
       rw [← image_foldl_xor_eq_image_min hf hx] at hmem
       obtain ⟨v, hv, heq⟩ := hmem
       exact hv.ne (Nat.xor_right_inj.mp heq).symm
-  apply le_antisymm (Nat.sInf_le hs)
+  refine IsLeast.csInf_eq ⟨hs, fun a hmiss ↦ ?_⟩
   by_contra! hlt
-  have hmiss := Nat.sInf_mem ⟨_, hs⟩
   rcases exists_of_lt_foldl_xor hf hx hlt with ⟨i, u, hu, he⟩ | ⟨w, hw, he⟩
   · exact hmiss.1 i u hu ((hcoord i u hu).trans he.symm)
   · exact hmiss.2 w hw ((hwidth w hw).trans he.symm)
