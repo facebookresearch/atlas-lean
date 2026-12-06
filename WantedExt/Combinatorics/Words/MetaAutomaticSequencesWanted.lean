@@ -32,6 +32,7 @@ public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomatic
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityFormula
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticComplexityIsTheta
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityTwoPow
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticTwoComplexityTwoPow
 
 namespace MetaMathlibExt
 
@@ -136,19 +137,6 @@ public theorem_wanted rightSpecial_count_regular (k : ℕ) (a : ℕ → Bool)
       ∀ C : ℕ, (∀ n, (rightSpecialFactors a n).ncard ≤ C) →
         IsKAutomaticSequence k (fun n => Fin.ofNat (C + 1) (rightSpecialFactors a n).ncard)
 
-
-/-- **Factor complexity of $\mathcal{M}_2$ at powers of two.** Let $p(n)$ be the factor
-complexity of the meta-automatic sequence $\mathcal{M}_2$, and let $k \ge 3$. If $3 \mid k$, then
-$p(2^k) = 5 \cdot 2^{k-1} - 2$; if $3 \nmid k$, then $p(2^k) = 3 \cdot 2^k - 2$. Moreover,
-$p(2^{k+3}) = 8\, p(2^k) + 14$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 36 (`jis-2026-26.4.1-prop-36`). -/
-public theorem_wanted metaAutomaticTwo_complexity_two_pow (k : ℕ) (hk : 3 ≤ k) :
-    (3 ∣ k → wordFactorComplexity metaAutomaticTwo (2 ^ k) = 5 * 2 ^ (k - 1) - 2) ∧
-      (¬ 3 ∣ k → wordFactorComplexity metaAutomaticTwo (2 ^ k) = 3 * 2 ^ k - 2) ∧
-      wordFactorComplexity metaAutomaticTwo (2 ^ (k + 3)) =
-        8 * wordFactorComplexity metaAutomaticTwo (2 ^ k) + 14
 
 end
 
