@@ -67,7 +67,9 @@ largest. Let `G = ∑ g_n n^{-s}` and `F` satisfy:
   vertical strip, `F(2 - s) = F(s)`, and `F = (s - 1)³ F₁` with `F₁` entire.
 
 Then `min(1, ∏_{p ∈ P(d)} |G_p(1)|/(1 + p^{-1})) log d ≤ sup(λ, (c₅/|c₁|)(1 + c₇(λ)) κ(λ)) h`.
-The statement is existential; the proof gives the constants explicitly (`κ` is the constant `2`).
+The statement is existential; in the proof `κ` is the constant `2`, and `λ₀`, `c₇` come from
+`oesterle_closing_inequalities` and `exists_closingErrorTerms_le`; it does not record Oesterlé's
+claim (p. 319) that `c₇` is effectively computable.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, end of §3.5 (p. 319), the case distinction
