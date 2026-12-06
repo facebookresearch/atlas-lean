@@ -27275,6 +27275,7 @@
   "WantedExt/GroupTheory/TripleFactorizationSolubleKourovka6Problem37Wanted": {"to": "GroupTheory/factorized-groups", "title": "Solubility of factorized finite groups"},
   "WantedExt/GroupTheory/TrivialGroupPrimitiveRelatorKourovka1Problem13Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "WantedExt/GroupTheory/TrivialModuleProjectiveCoverHallKourovka3Problem50Wanted": {"to": "GroupTheory/group-rings", "title": "Projective modules over group rings"},
+  "WantedExt/GroupTheory/TwistedConjugacyProblemWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Conjugacy, order and power problems"},
   "WantedExt/GroupTheory/TwoConjugacyClassesFinitelyGeneratedKourovka9Problem10Wanted": {"to": "GroupTheory/conjugacy-classes", "title": "Groups with two conjugacy classes"},
   "WantedExt/GroupTheory/TwoGeneratedSimpleAmenableAIMGeometricGroupTheoryProblem121Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Finitely generated simple amenable groups"},
   "WantedExt/GroupTheory/TwoGroupAbelianRankLinearBoundKourovka4Problem61Wanted": {"to": "GroupTheory/finite-p-groups", "title": "Abelian subgroups of p-groups"},
