@@ -1,3 +1,4 @@
-# Order Prefix
+# Order prefix
 
-The orders strictly preceding an epoch boundary, including the empty history.
+For an order history `ω` of `T` epochs and an epoch boundary `t ≤ T`, the
+orders `ω 0, …, ω (t - 1)` of the epochs before `t`; for `t = 0` it is the empty history.
