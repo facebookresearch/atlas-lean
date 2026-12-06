@@ -59,9 +59,10 @@ discriminant with `d > 4`, `h(D)` its Gauss class number, `χ_D` the Kronecker s
 
 Then `min(1, ∏_{p ∈ P(d)} |G_p(1)|/(1 + p^{-1})) log d ≤ c h(D)`.
 
-The constant is effective: the proof gives `c = sup(λ, (c₅/|c₁|)(1 + c₇(λ)) κ(λ))` for any
-`λ ≥ λ₀`, with `c₁ = M Ψ₁(1)` (`Ψ = (s - 1) Ψ₁`), `c₅ = (2π⁴/3) M^{3/2}`, and `λ₀`, `c₇`, `κ` from
-`oesterle_theorem_two_closing`.
+The statement is existential in `c`; the proof takes `c = sup(λ, (c₅/|c₁|)(1 + c₇(λ)) κ(λ))`
+with `λ = max(λ₀, 1)`, `c₁ = M Ψ₁(1)` (`Ψ = (s - 1) Ψ₁`), `c₅ = (2π⁴/3) M^{3/2}`, and `λ₀`,
+`c₇`, `κ` from `oesterle_theorem_two_closing`, and does not record Oesterlé's claim that `c₇` is
+effectively computable.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1)–(C4) (p. 314) and
