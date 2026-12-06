@@ -118,7 +118,8 @@ noncomputable def selectFrom : List (ℝ × EdgePos) → ℝ → ℝ → EdgePos
   | (w, e) :: rest, c, t => if c + w > t then e else selectFrom rest (c + w) t
 
 /-- **Ford edge selection.** For a tree `T` with `m` leaves and `u ∈ ℝ`, the first edge in
-`allEdges T` order whose cumulative Ford weight exceeds `u * (m - α)`.
+`allEdges T` order whose cumulative Ford weight exceeds `u * (m - α)`, or the last edge if none
+does.
 
 Source: Gursharn Kaur, Kwok Pui Choi and Taoyang Wu, "Distributions of cherries
 and pitchforks for the Ford model", Theoretical Population Biology 149 (2023),
@@ -163,9 +164,8 @@ and pitchforks for the Ford model", Theoretical Population Biology 149 (2023),
 arXiv:2110.02850: Section 2.1. -/
 def initTree : PlaneTree ℕ := .node (.leaf 1) (.leaf 2)
 
-/-- **Ford tree from noise, by steps.** The tree with `k + 2` leaves obtained from `T₂` by `k`
-steps, where step `k + 1` bifurcates the edge chosen by `selectEdge` with the uniform `U (k + 2)`
-and attaches the leaf `k + 3`.
+/-- **Ford tree from noise, by steps.** The tree obtained from `T₂` by `k` steps, step `i + 1`
+bifurcating the edge `selectEdge` picks with `U (i + 2)` and attaching leaf `i + 3`.
 
 Source: Gursharn Kaur, Kwok Pui Choi and Taoyang Wu, "Distributions of cherries
 and pitchforks for the Ford model", Theoretical Population Biology 149 (2023),
@@ -179,7 +179,7 @@ noncomputable def fordTreeAux {Ω : Type*} (α : ℝ) (U : ℕ → Ω → unitIn
         (selectEdge (fordTreeAux α U k ω) α (U (k + 2) ω : ℝ)) (k + 3)
 
 /-- **Ford tree sequence from noise.** `Tₙ = fordTreeAux α U (n - 2)` for `n ≥ 2`, and `T₂`
-for `n < 2`. The source labels leaves by a random permutation; here the leaf added at step `m`
+for `n < 2`. The source labels leaves by a random permutation; here the leaf that completes `Tₘ`
 has label `m`.
 
 Source: Gursharn Kaur, Kwok Pui Choi and Taoyang Wu, "Distributions of cherries
