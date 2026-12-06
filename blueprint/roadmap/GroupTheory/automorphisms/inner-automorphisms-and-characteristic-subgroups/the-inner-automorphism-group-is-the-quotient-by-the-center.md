@@ -2,7 +2,9 @@
 
 Let $G$ be a group. The kernel of the conjugation homomorphism $G \to \operatorname{Aut}(G)$, $g \mapsto i_g$, is the center $Z(G)$. Consequently $g Z(G) \mapsto i_g$ is a well-defined isomorphism of groups $G / Z(G) \to \operatorname{Inn}(G)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kernel of a homomorphism from a group](../../group-basics/group-homomorphism-kernel.md), for the kernel of $g \mapsto i_g$
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for $G/Z(G) \cong \operatorname{Inn}(G)$
@@ -11,7 +13,7 @@ Let $G$ be a group. The kernel of the conjugation homomorphism $G \to \operatorn
 - [Center of a group](../../group-basics/group-center.md), for $Z(G)$
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md), for $G/Z(G)$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Conjugation homomorphism from a group to its automorphism group](conjugation-homomorphism-to-the-automorphism-group.md), since $i_g$ is the identity exactly when $g$ commutes with every element
 - [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md), to pass from the kernel to the isomorphism
