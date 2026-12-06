@@ -27,9 +27,7 @@ block diagonalization `D = PΛP⁻¹` of the proposition: `P = ⟦I + AB, -A; -B
 
 The formalization quantifies the small parameter over positive reals near `0` (`𝓝[>] 0`) and
 renders matrix orders entrywise (all blocks are diagonal). The hypothesis `0 < n` is supplied
-(the source has `n ≥ 1` areas). The timescale reading `τ_i = -1/Re λ_i` and the single-area
-support of the slow eigenvectors are the page's interpretation of the stated forms and are not
-separately formalized.
+(the source has `n ≥ 1` areas).
 
 Sources: S. Li and X.-J. Wang, "Hierarchical timescales in the neocortex: Mathematical
 mechanism and biological insights", Proc. Natl. Acad. Sci. USA 119 (2022), e2110274119,
