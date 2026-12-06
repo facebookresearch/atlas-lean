@@ -53,9 +53,13 @@ private theorem contDiff_remainderIntegrand {q : ℕ∞} {f : E → ℝ}
   have hv := ev.contDiff.comp (hd.comp hs)
   exact (by fun_prop : ContDiff ℝ q (fun p : E × ℝ ↦ (1 - p.2) ^ k)).mul hv
 
-/-- The coefficient of the ordered product of `k+1` coordinate increments in the integral
-Taylor remainder: the weighted integral of the derivative along the segment from `x` to `y`,
-divided by `k!`. -/
+/-- For an ordered word `u : Fin (k + 1) → Fin n`, `remainderCoeff k f x u y` is
+$$
+\frac{1}{k!}\int_0^1 (1-t)^k\,
+  D^{k+1}f\bigl(x+t\cdot(y-x)\bigr)\bigl((e_{u(j)})_{j\in\mathrm{Fin}(k+1)}\bigr)\,dt.
+$$
+Here $D^{k+1}f$ denotes the `(k+1)`st iterated Fréchet derivative, and $e_i$ is the $i$th
+unit coordinate vector. -/
 def remainderCoeff (k : ℕ) (f : E → ℝ) (x : E) (u : Fin (k + 1) → Fin n)
     (y : E) : ℝ :=
   (k.factorial : ℝ)⁻¹ * ∫ t in (0 : ℝ)..1, remainderIntegrand f x u y t

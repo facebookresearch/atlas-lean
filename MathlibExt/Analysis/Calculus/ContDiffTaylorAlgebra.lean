@@ -36,9 +36,13 @@ namespace ContDiffTaylor
 
 variable {n : ℕ}
 
-/-- The homogeneous polynomial of degree `m` whose value at a vector is the diagonal value of
-the given continuous `m`-linear form on real Euclidean space. Each ordered tuple contributes
-the form on the corresponding unit coordinate vectors times their coordinate monomial. -/
+/-- For a continuous real `m`-linear form `L` on $\mathbb{R}^n$, `diagonalPolynomial L` is
+$$
+\sum_{u : \mathrm{Fin}(m)\to\mathrm{Fin}(n)}
+  C\bigl(L((e_{u(j)})_{j\in\mathrm{Fin}(m)})\bigr)\prod_{j\in\mathrm{Fin}(m)} X_{u(j)}.
+$$
+The sum runs over all ordered words `u` of length `m` in the coordinate indices. Here $e_i$
+is the $i$th unit coordinate vector, `C` embeds real constants, and $X_i$ is the $i$th variable. -/
 def diagonalPolynomial {m : ℕ} (L : EuclideanSpace ℝ (Fin n) [×m]→L[ℝ] ℝ) :
     MvPolynomial (Fin n) ℝ :=
   ∑ u : Fin m → Fin n, C (L (fun j ↦ EuclideanSpace.single (u j) 1)) * ∏ j, X (u j)
@@ -75,8 +79,10 @@ with `v` in every slot. -/
   rw [diagonal_eq_sum L v]
   simp [diagonalPolynomial]
 
-/-- The homogeneous degree-`m` Taylor term of a real scalar function at `x`, with
-increment variables and normalization by `m!`. -/
+/-- The normalized Taylor term `homogeneous m f x` is
+$(m!)^{-1}\operatorname{diagonalPolynomial}(D^m f(x))$, where $D^m f(x)$ is the `m`th
+iterated Fréchet derivative of `f` at `x` and $(m!)^{-1}$ acts by real scalar multiplication
+on the polynomial in the increment variables. -/
 def homogeneous (m : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : MvPolynomial (Fin n) ℝ :=
   (m.factorial : ℝ)⁻¹ • diagonalPolynomial (iteratedFDeriv ℝ m f x)
@@ -145,7 +151,9 @@ theorem homogeneous_mul {m : ℕ} {f g : EuclideanSpace ℝ (Fin n) → ℝ}
   change eval (fun j ↦ v j) _ = eval (fun j ↦ v j) _
   simpa only [map_sum, map_mul, eval_homogeneous] using normalized_iteratedFDeriv_mul hf hg x v
 
-/-- The Taylor polynomial in increment coordinates through total degree `k` at `x`. -/
+/-- The Taylor polynomial `polynomial k f x` in the increment variables is
+$\sum_{m=0}^{k}\operatorname{homogeneous}(m,f,x)$, the sum of the normalized Taylor terms
+of orders `0` through `k` at `x`. -/
 def polynomial (k : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     MvPolynomial (Fin n) ℝ := ∑ m ∈ Finset.range (k + 1), homogeneous m f x
 
