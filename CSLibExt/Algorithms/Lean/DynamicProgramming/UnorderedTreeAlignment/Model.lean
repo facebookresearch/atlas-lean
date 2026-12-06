@@ -81,8 +81,8 @@ This is a variant of the source's alignment. Hufsky et al. project by contractin
 that end at gap-labelled nodes, so the common root must carry the roots of both inputs. Here
 each projection only needs a unique top of its own, so a projection's top may sit below gap
 columns at the common root (leading gaps). For example, two single-vertex inputs are aligned
-by an edge from the column `(left root, gap)` to the column `(gap, right root)`. The feasible
-set, and so its optimum, is therefore larger than the source's. -/
+by an edge from the column `(left root, gap)` to the column `(gap, right root)`. `optimum`
+maximizes over alignments admitted by this variant. -/
 def admissible {n m : ℕ} (whole : Bool) (t : Shape n) (u : Shape m) (c : Code n m) : Bool :=
   let p := c.2.1
   let l := fun i ↦ (c.2.2 i).1
