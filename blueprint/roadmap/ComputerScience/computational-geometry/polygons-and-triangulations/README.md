@@ -20,7 +20,6 @@
 - [Projection Coordinate](projection-coordinate.md)
 - [Forward Chain](forward-chain.md)
 - [Backward Chain](backward-chain.md)
-- [Det](det.md)
 - [Signed Area2](signed-area2.md)
 - [Is Reflex Vertex](is-reflex-vertex.md)
 - [Definitions](definitions.md)

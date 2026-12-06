@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Algorithms.Lean.Geometry.SegmentIntersection
 public import MathlibExt.Geometry.SegmentVisibilitySharedDefs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Monotone.Defs
@@ -18,6 +19,7 @@ public import Mathlib.Order.Monotone.Defs
 namespace MathlibExt.Geometry.MonotonePolygons
 
 open MathlibExt.Geometry.SegmentVisibilityShared
+open Cslib.Algorithms.Lean.Geometry (cross)
 
 /-- Coordinate of the orthogonal projection onto the line `o + ℝ • d`, for `d ≠ 0`.
 The projected point is `o + projectionCoordinate o d p • d`. -/
@@ -34,23 +36,26 @@ def backwardChain {n : ℕ} (v : Fin n → ℝ × ℝ) (a : Fin n) (k : ℕ) :
     Fin (k + 1) → ℝ × ℝ :=
   fun j => v (((finRotate n).symm)^[j.val] a)
 
-/-- The determinant of two planar vectors. -/
-noncomputable def det (u w : ℝ × ℝ) : ℝ :=
-  u.1 * w.2 - u.2 * w.1
-
-/-- Twice the signed shoelace area: positive for counterclockwise simple polygons,
-negative for clockwise simple polygons. -/
+/-- Twice the signed shoelace area of the closed vertex sequence `v`: the sum over `i` of the
+cross product `cross (vᵢ, vᵢ₊₁)`, indices taken modulo `n`. -/
 noncomputable def signedArea2 {n : ℕ} (v : Fin n → ℝ × ℝ) : ℝ :=
-  ∑ i, det (v i) (v (finRotate n i))
+  ∑ i, cross (v i) (v (finRotate n i))
 
-/-- For a simple polygon, a turn opposite to its boundary orientation is precisely a
-reflex vertex (interior angle strictly greater than `π`). The signed-area factor makes
-this test independent of whether the supplied boundary order is clockwise or counterclockwise. -/
+/-- Vertex `i` of `v` passes the reflex test when
+`signedArea2 v · cross (vᵢ − vᵢ₋₁, vᵢ₊₁ − vᵢ) < 0` (indices modulo `n`): the turn at `vᵢ` has
+the sign opposite to the shoelace area. For a simple polygon this test is meant to pick out the
+reflex vertices (interior angle greater than `π`); this declaration does not prove that. -/
 noncomputable def IsReflexVertex {n : ℕ} (v : Fin n → ℝ × ℝ) (i : Fin n) : Prop :=
   signedArea2 v *
-    det (v i - v ((finRotate n).symm i)) (v (finRotate n i) - v i) < 0
+    cross (v i - v ((finRotate n).symm i)) (v (finRotate n i) - v i) < 0
 
-/-- The four predicates specified by the definitions of monotone polygons. -/
+/-- The four predicates of the definitions of monotone polygons. A chain `p` is monotone along
+the line through `o` with direction `d ≠ 0` when the coordinates of its vertices' orthogonal
+projections onto that line are weakly increasing or weakly decreasing. A polygon `v` is monotone
+along that line when it is simple and some two of its vertices split its boundary into two such
+chains. It is `y`-monotone when it is monotone along the `y`-axis. An interior cusp is a vertex
+of a simple polygon that passes the reflex test and whose two neighbours are both no higher, or
+both no lower, than it. -/
 structure Definitions where
   chainMonotone : ∀ {k : ℕ}, (Fin k → ℝ × ℝ) → (ℝ × ℝ) → (ℝ × ℝ) → Prop
   polygonMonotone : ∀ {n : ℕ}, (Fin n → ℝ × ℝ) → (ℝ × ℝ) → (ℝ × ℝ) → Prop
