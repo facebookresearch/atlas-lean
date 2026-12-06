@@ -28,4 +28,4 @@ $$
 
 ## Sources
 
-- [N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., SIAM, 2002](https://doi.org/10.1137/1.9780898718027), Chapter 20, Theorem 20.1 (Wedin perturbation bound, p. 382) and Theorem 20.3, pp. 385–386.
+- [N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., SIAM, 2002](https://doi.org/10.1137/1.9780898718027), Chapter 20, Theorem 20.3, pp. 385–386.

@@ -13,7 +13,7 @@ $$
 
 3. (**TVD property**) if $U$ has finite total variation $\mathrm{TV}(U) = \sum_{j \in \mathbb{Z}} |U_{j+1} - U_j| < \infty$, then $\mathrm{TV}(\mathcal{H} U) \le \mathrm{TV}(U)$.
 
-By the Crandall–Tartar lemma, any mapping $\mathcal{H}$ preserving $\sum_j U_j$ on an $\ell^1$ coset is order-preserving if and only if it is an $\ell^1$ contraction; applying $\ell^1$ contraction to $U$ and its spatial shift $(S U)_j = U_{j+1}$ immediately yields the TVD bound.
+By the Crandall–Tartar lemma, any mapping $\mathcal{H}$ preserving sums of differences $\sum_j (U_j - V_j)$ on an $\ell^1$ coset is order-preserving if and only if it is an $\ell^1$ contraction; applying $\ell^1$ contraction to $U$ and its spatial shift $(S U)_j = U_{j+1}$ immediately yields the TVD bound.
 
 ## Depends on
 

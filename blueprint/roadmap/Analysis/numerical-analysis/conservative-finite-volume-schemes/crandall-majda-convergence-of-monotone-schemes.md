@@ -8,7 +8,7 @@ $$
 u_{\Delta x} \longrightarrow u \quad \text{in } L^1_{\mathrm{loc}}(\mathbb{R} \times [0, T]) \quad \text{and} \quad \sup_{0 \le t \le T} \|u_{\Delta x}(\cdot, t) - u(\cdot, t)\|_{L^1(\mathbb{R})} \longrightarrow 0,
 $$
 
-where $u$ is the unique Kružkov entropy solution of $u_t + f(u)_x = 0$ with initial data $u_0$. Moreover, Kuznetsov's error theory establishes an $O(\sqrt{\Delta x})$ convergence rate in $L^1$ for monotone schemes, while nonlinear monotone schemes are restricted to at most first-order accuracy (Harten–Hyman–Lax 1976; linear case: Godunov's barrier).
+where $u$ is the unique Kružkov entropy solution of $u_t + f(u)_x = 0$ with initial data $u_0$. Moreover, Kuznetsov's error theory establishes an $O(\sqrt{\Delta x})$ convergence rate in $L^1$ for monotone schemes, while nonlinear monotone schemes are restricted to at most first-order accuracy (Harten–Hyman–Lax 1976).
 
 ## Depends on
 
