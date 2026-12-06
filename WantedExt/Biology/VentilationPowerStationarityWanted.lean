@@ -15,13 +15,27 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 namespace WantedExt.Biology.VentilationPowerStationarityWanted
 
-/-- Mechanical breathing power for sinusoidal tracheal velocity `A * sin (2 * π * t / T)`.
-Source: Noël and Mauroy (2019), Section 2.6, Equation (5). -/
+/-- The mechanical power of breathing, `P(A, T) = A² S₀² T / (2 π² C) · (1 + π² R C / T)`, for
+tracheal velocity `u₀(t) = A sin(2πt/T)` with amplitude `A`, period `T`, tracheal area `S₀`, airway
+resistance `R` and compliance `C`: elastic power `A² S₀² T / (2 π² C)` with passive expiration plus
+viscous power `R A² S₀² / 2`. Noël and Mauroy (2019), Equation (5), define it for positive `A`, `T`,
+`S₀`, `R` and `C`. Here every parameter is a real number, and a quotient with zero denominator is
+read as `0`, so `P = 0` when `T = 0` or `C = 0`.
+
+Source: F. Noël and B. Mauroy, "Interplay Between Optimal Ventilation and Gas Transport in a Model
+of the Human Lung", Frontiers in Physiology 10 (2019), 488,
+https://doi.org/10.3389/fphys.2019.00488, Section 2.6, Equation (5). -/
 noncomputable def ventilationPower (A T S₀ R C : ℝ) : ℝ :=
   A ^ 2 * S₀ ^ 2 * T / (2 * Real.pi ^ 2 * C) * (1 + Real.pi ^ 2 * R * C / T)
 
-/-- The stationarity function `G` for a prescribed amplitude function of the period.
-Source: Noël and Mauroy (2019), Section 2.6. -/
+/-- The stationarity function `G(T) = A′(T) (1 + T / (π² R C)) + A(T) / (2 π² R C)` for an amplitude
+function `A` of the period. Noël and Mauroy (2019), Section 2.6, define `G` for a differentiable
+amplitude function and `R, C > 0`. Here `A′(T)` is read as `0` where `A` is not differentiable, and
+a quotient with zero denominator as `0`, so `G(T) = A′(T)` when `R C = 0`.
+
+Source: F. Noël and B. Mauroy, "Interplay Between Optimal Ventilation and Gas Transport in a Model
+of the Human Lung", Frontiers in Physiology 10 (2019), 488,
+https://doi.org/10.3389/fphys.2019.00488, Section 2.6. -/
 noncomputable def stationarityFunction (A : ℝ → ℝ) (R C T : ℝ) : ℝ :=
   deriv A T * (1 + T / (Real.pi ^ 2 * R * C)) + A T / (2 * Real.pi ^ 2 * R * C)
 
