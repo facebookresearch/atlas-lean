@@ -11,17 +11,23 @@ $$J(u) = \int_0^T \bigl[-c_I\, \beta S I - \eta\, u\bigr]\, dt$$
 
 (cost $c_I$ per new infection, cost $\eta$ per unit effort) over measurable $u$ with values in $[0, u_{\max}]$.
 
-**Theorem.** If $f$ is continuous and concave on $[0, u_{\max}]$ (for example $f(u) = \xi u$, $\xi\sqrt u$ or $\xi u/(b + cu)$), an optimal control $u^*$ exists. Along any optimal trajectory, with adjoint variables $\lambda_S, \lambda_I, \lambda_x$ solving $\dot\lambda_j = -\partial H/\partial j$ for the Hamiltonian
+**Theorem.** Let $T > 0$, $\beta, \gamma, r_v, r_i, m, c_I \ge 0$ and $k, \eta, u_{\max} > 0$, and let $S_0, I_0 \ge 0$, $S_0 + I_0 \le 1$ and $0 < x_0 < 1$. If $f$ is nondecreasing, continuous and concave on $[0, u_{\max}]$ with $f(0) = 0$ (for example $f(u) = \xi u$, $\xi\sqrt u$ or $\xi u/(b + cu)$ with $\xi, b, c > 0$), an optimal control $u^*$ exists. For every optimal pair there are adjoint variables $\lambda = (\lambda_S, \lambda_I, \lambda_x)$ with $\lambda(T) = 0$ and $\dot\lambda_j = -\partial H/\partial j$ almost everywhere, for the Hamiltonian $H$ below, such that for almost every $t \in (0, T)$:
 
-$$H = -c_I\beta S I - \eta u + \lambda_S(-\beta S I - xS) + \lambda_I(\beta S I - \gamma I) + \lambda_x\, k x(1-x)\bigl(-r_v + r_i m I + f(u)\bigr),$$
+- $u^*(t)$ maximizes $H$ over $[0, u_{\max}]$;
+- if $0 < u^*(t) < u_{\max}$ and $f$ is differentiable at $u^*(t)$, then $-\eta + \lambda_x k x^*(1-x^*) f'(u^*(t)) = 0$, so $f'(u^*(t)) = \eta/(\lambda_x k x^*(1-x^*))$; the multiplier is nonzero because $\eta > 0$;
+- if $H$ is strictly concave in $u$ on an interval that contains $[0, u_{\max}]$ and a point $v$ with $\partial H/\partial u\,(v) = 0$, then $u^*(t)$ is $v$ projected onto $[0, u_{\max}]$.
 
-the interior stationarity condition is
+Here
 
-$$f'(u_k^*) = \frac{\eta}{\lambda_x\, k\, x^*(1 - x^*)},$$
+$$H = -c_I\beta S I - \eta u + \lambda_S(-\beta S I - xS) + \lambda_I(\beta S I - \gamma I) + \lambda_x\, k x(1-x)\bigl(-r_v + r_i m I + f(u)\bigr).$$
 
-and $u^*(t)$ is $u_k^*(t)$ projected onto $[0, u_{\max}]$ wherever $H$ is strictly concave in $u$. Examples: for $f(u) = \xi u^2$, $u_k^* = \eta/\bigl(2\xi\lambda_x k x^*(1-x^*)\bigr)$; for linear $f$ the control is bang–bang; and for linear incentive $f(u) = \xi u$ with quadratic cost $\eta u^2$ in $J$,
+For linear $f(u) = \xi u$ the maximum condition gives $u^*(t) = u_{\max}$ where the switching function $\xi \lambda_x k x(1-x) - \eta$ is positive and $u^*(t) = 0$ where it is negative; where it vanishes, every effort in $[0, u_{\max}]$ maximizes $H$.
 
-$$u^*(t) = \min\Bigl\{u_{\max},\ \max\Bigl\{0,\ \frac{\xi\, \lambda_x(t)\, k\, x^*(t)(1 - x^*(t))}{2\eta}\Bigr\}\Bigr\}.$$
+**Remark.** Two examples of the source lie outside this theorem. For $f(u) = \xi u^2$ the source gives the candidate $u_k^* = \eta/\bigl(2\xi\lambda_x k x^*(1-x^*)\bigr)$, but this $f$ is convex, not concave. For linear incentive $f(u) = \xi u$ with quadratic cost $\eta u^2$ in $J$, the maximum condition gives
+
+$$u^*(t) = \min\Bigl\{u_{\max},\ \max\Bigl\{0,\ \frac{\xi\, \lambda_x(t)\, k\, x^*(t)(1 - x^*(t))}{2\eta}\Bigr\}\Bigr\},$$
+
+which concerns a different objective; the source's Theorem 2 states this case for its extended model (13), as $u^* = \min\{u_k^*, u_{\max}\}$ with $u_k^* = \xi\lambda_x k x^*(1-x^*)/(2\eta)$, without the lower bound $0$.
 
 The factor $x(1-x)$ shows that effort is worth most when vaccinating behaviour is most divided ($x$ near $1/2$) and worthless when the population is nearly unanimous, because imitation then has no one to copy or no one left to convert.
 
