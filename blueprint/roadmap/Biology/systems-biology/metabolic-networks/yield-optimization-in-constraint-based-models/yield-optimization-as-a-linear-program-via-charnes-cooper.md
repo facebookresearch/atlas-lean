@@ -22,13 +22,13 @@ and the LP $\max_{(x', t) \in P'} c^{\mathsf T} x'$. Then:
 
 Because $Y(\lambda x) = Y(x)$ for $\lambda > 0$, rate and yield optima differ: if $x_r^*$ and $x_y^*$ are rate- and yield-optimal with positive objective, then $d^{\mathsf T} x_y^* \le d^{\mathsf T} x_r^*$, i.e. yield-optimal states never take up more substrate than rate-optimal ones. With only steady-state and irreversibility constraints the rate LP is unbounded as soon as some flux has $c^{\mathsf T}x > 0$, while the maximal yield is finite unless some flux has $d^{\mathsf T}x = 0 \ne c^{\mathsf T}x$.
 
-## Depends on
-
-- [Optimal value of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-value.md)
-
 ## Expansion
 
 This is the Charnes–Cooper substitution $t = 1/d^{\mathsf T} x$, $x' = t x$: it linearizes the ratio because the yield has no constant terms ($p = q = 0$ in the general LFP $(c^{\mathsf T}x + p)/(d^{\mathsf T}x + q)$), so $c^{\mathsf T} x' = Y(x)$ and $A x \le b$ becomes $A x' \le t b$. The only points of $P'$ without a preimage are those with $t = 0$, which are recession directions; along such a ray from any feasible flux the yield converges to the direction's own yield. Numerically, if an LP solver returns $(x^*, 0)$ one maximizes $t$ over $P'$, fixes a small feasible $\tilde t > 0$ and re-optimizes: if the value is unchanged, the optimal yield is attained at finite flux.
+
+Statement prerequisites:
+
+- [Optimal value of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-value.md)
 
 ## Sources
 
