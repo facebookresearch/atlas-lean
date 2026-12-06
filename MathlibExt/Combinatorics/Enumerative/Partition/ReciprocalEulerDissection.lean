@@ -99,45 +99,42 @@ private lemma odd_plus_prod {q : ℂ} (h : ‖q‖ < 1) :
     (euler_ne (norm_sq_lt h)))).mpr (hprod.unique (plus_prod h))]
   exact ho.hasProd
 
+/-- The Jacobi triple product as an integer-exponent sum: for `z ≠ 0` and `‖q‖ < 1`, if the
+products over `n : ℕ` of `1 + z * q ^ (2 * n + 1)` and of `1 + z⁻¹ * q ^ (2 * n + 1)` are `A`
+and `B`, then `∑ n : ℤ, z ^ n * q ^ (n * n) = eulerFunction (q ^ 2) * A * B`. -/
+private lemma jacobi_hasSum {z q : ℂ} (hz : z ≠ 0) (h : ‖q‖ < 1) ⦃A B : ℂ⦄
+    (hA : HasProd (fun n : ℕ ↦ 1 + z * q ^ (2 * n + 1)) A)
+    (hB : HasProd (fun n : ℕ ↦ 1 + z⁻¹ * q ^ (2 * n + 1)) B) :
+    HasSum (fun n : ℤ ↦ z ^ n * q ^ (n * n)) (eulerFunction (q ^ 2) * A * B) := by
+  obtain ⟨hs, _, he⟩ := jacobi_triple_product z q hz h
+  have hm := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
+    (g := fun n : ℕ ↦ 1 - q ^ (2 * n + 2)) fun n ↦ by ring
+  rw [← ((hm.mul hA).mul hB).tprod_eq, ← he]
+  convert hs.hasSum using 3 with n
+  rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n)]
+
 /-- The square theta series is the triple product at `z = 1`. -/
 private lemma theta_sum {q : ℂ} (h : ‖q‖ < 1) :
     HasSum (fun n : ℤ ↦ q ^ (n * n)) (eulerFunction (q ^ 2) ^ 5 /
       (eulerFunction q ^ 2 * eulerFunction ((q ^ 2) ^ 2) ^ 2)) := by
-  obtain ⟨hs, _, he⟩ := jacobi_triple_product 1 q one_ne_zero h
-  simp only [one_zpow, inv_one, one_mul] at hs he
-  have hm := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
-    (g := fun n : ℕ ↦ 1 - q ^ (2 * n + 2)) fun n ↦ by ring
-  have hp := ((hm.mul (odd_plus_prod h)).mul (odd_plus_prod h)).tprod_eq
-  rw [hp] at he
-  have hsum := hs.hasSum
-  rw [he] at hsum
-  convert hsum using 1
-  · funext n
-    rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n)]
-  · field_simp [euler_ne h, euler_ne (norm_sq_lt h), euler_ne (norm_sq_lt (norm_sq_lt h))]
+  have hj := jacobi_hasSum one_ne_zero h
+  simp only [one_zpow, inv_one, one_mul] at hj
+  convert hj (odd_plus_prod h) (odd_plus_prod h) using 1
+  field_simp [euler_ne h, euler_ne (norm_sq_lt h), euler_ne (norm_sq_lt (norm_sq_lt h))]
 
 /-- At `z = q` the third product starts at exponent zero, contributing a factor of two. -/
 private lemma shifted_sum {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     HasSum (fun n : ℤ ↦ q ^ (n * n + n)) (2 * eulerFunction ((q ^ 2) ^ 2) ^ 2 /
       eulerFunction (q ^ 2)) := by
-  obtain ⟨hs, _, he⟩ := jacobi_triple_product q q hq h
   have heven := plus_prod (norm_sq_lt h)
-  have hm := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
-    (g := fun n : ℕ ↦ 1 - q ^ (2 * n + 2)) fun n ↦ by ring
   have hp := heven.congr_fun (g := fun n : ℕ ↦ 1 + q * q ^ (2 * n + 1)) fun n ↦ by ring
-  have head := tprod_eq_zero_mul' (f := fun n : ℕ ↦ 1 + (q ^ 2) ^ n) heven.multipliable
-  have hl := multipliable_one_add_of_summable (f := fun n : ℕ ↦ (q ^ 2) ^ n)
-    (by simpa [norm_pow] using summable_geometric_of_lt_one (norm_nonneg _) (norm_sq_lt h))
-  rw [heven.tprod_eq] at head
-  have ht := hl.hasProd.congr_fun (g := fun n : ℕ ↦ 1 + q⁻¹ * q ^ (2 * n + 1)) fun n ↦ by
+  have hwhole := HasProd.zero_mul (f := fun n : ℕ ↦ 1 + (q ^ 2) ^ n) heven
+  have ht := hwhole.congr_fun (g := fun n : ℕ ↦ 1 + q⁻¹ * q ^ (2 * n + 1)) fun n ↦ by
     rw [pow_succ, ← pow_mul]
     field_simp
-  rw [((hm.mul hp).mul ht).tprod_eq, head] at he
-  have hsum := hs.hasSum
-  rw [he] at hsum
-  convert hsum using 1
+  convert jacobi_hasSum hq h hp ht using 1
   · funext n
-    rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n), ← zpow_add₀ hq, add_comm]
+    rw [← zpow_add₀ hq, add_comm]
   · simp only [pow_zero]
     field_simp [euler_ne (norm_sq_lt h)]
     ring

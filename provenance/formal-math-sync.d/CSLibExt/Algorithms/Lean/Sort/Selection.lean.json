@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Sort/Selection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a202757cf9153ff3fc317f8d30ffb24ddf0bbbe9f4868d56d23c4b81e9eea0eb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "28c71c183e5d8829836023c98db53f3d1203fec65d9fc72911b440a22bf090d6"}
+  ]
+}

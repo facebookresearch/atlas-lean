@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SchnirelmannBasisSumErdosProblem35Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df42f58b98b9cece5bb0cba532268dc046c88cd93041ea1a0db0ec7c55bcd297", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 84b28be08 (Address Codex review on three WantedExt number-theory entries). Also: prove the exact-basis variant of Erdős Problem 35 by truncated Plünnecke growth and finite-prefix induction. Move the unchanged proposition and its proved theorem to MathlibExt and publicly re-export them from the original WantedExt module.", "upstream_sha256": "0b026b429786eb43011f389344e765f153c20f91423300aeab1ea14ff340ee60"}
+  ]
+}
