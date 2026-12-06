@@ -25835,6 +25835,7 @@
   "WantedExt/Physics/EddingtonLuminosityWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
   "WantedExt/Physics/EinsteinViscosityWanted": {"to": "Physics/fluid-mechanics", "title": "Filtration and sedimentation"},
   "WantedExt/Physics/ElectricDipolePotentialWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
+  "WantedExt/Physics/ElectricMagneticDeflectionWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Deflection and scattering of charged particles"},
   "WantedExt/Physics/EmptyCavityFieldWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/EnergyFunctionConservationWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Noether symmetries and conservation"},
   "WantedExt/Physics/FermiDiracOccupationWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},

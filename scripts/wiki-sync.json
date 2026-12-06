@@ -167252,6 +167252,7 @@
 "WantedExt.Physics.einstein_effective_viscosity": "a2e6961fc96b589c",
 "WantedExt.Physics.electricDipole_potential_and_field": "235904641c4b8a2d",
 "WantedExt.Physics.electricField_vanishes_in_emptyCavity": "edd592237f2647f9",
+"WantedExt.Physics.electric_magnetic_deflection": "441691dca2e6afc7",
 "WantedExt.Physics.energy_function_derivative": "e2fa19ce1a6335a3",
 "WantedExt.Physics.fermiDirac_occupation": "5948cb7963aef9c7",
 "WantedExt.Physics.firstPartial": "1442710f6fb02270",
