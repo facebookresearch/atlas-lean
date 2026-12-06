@@ -1,4 +1,4 @@
 # Tendsto Weakly
 
-Weak convergence `μ t ⇀ ν` as `t → ∞`: integrals against every bounded continuous
-test function converge.
+Weak convergence `μ t ⇀ ν` as `t → ∞`: `∫ g dμ t → ∫ g dν` for every bounded continuous
+`g : ℝ → ℝ`.
