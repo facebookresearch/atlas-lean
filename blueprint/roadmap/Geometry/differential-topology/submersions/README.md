@@ -30,3 +30,4 @@
 - [Cont MDiff iff cont MDiff comp of forall is Submersion At](cont-mdiff-iff-cont-mdiff-comp-of-forall.md)
 - [Exists Unique cont MDiff comp eq of forall is Submersion At](exists-unique-cont-mdiff-comp-eq-of-fora.md)
 - [Exists Unique diffeomorph comp eq of forall is Submersion At](exists-unique-diffeomorph-comp-eq-of-for.md)
+- [When a smooth orbit space is a submersion quotient](smooth-quotients-from-the-orbit-relation.md)
