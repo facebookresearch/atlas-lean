@@ -27792,7 +27792,7 @@
 "Cslib.Bioinformatics.Indexing.BWT.invertTable_bwt": "e83feee1c5abdfaa",
 "Cslib.Bioinformatics.Indexing.BWT.invertTable_bwt_eq_invert": "cb37897030cd007c",
 "Cslib.Bioinformatics.Indexing.BWT.invert_bwt": "1b17bf2fd71b8354",
-"Cslib.Bioinformatics.Indexing.BWT.isRunStart": "656a11cbee67aecb",
+"Cslib.Bioinformatics.Indexing.BWT.isRunStart": "dd297577fbb51dff",
 "Cslib.Bioinformatics.Indexing.BWT.lastColumnRanks": "307384bc624d6e7f",
 "Cslib.Bioinformatics.Indexing.BWT.lastColumnRanks_getElem?": "4d2222e3043a5855",
 "Cslib.Bioinformatics.Indexing.BWT.length_bwt": "66326a6222ed749e",
