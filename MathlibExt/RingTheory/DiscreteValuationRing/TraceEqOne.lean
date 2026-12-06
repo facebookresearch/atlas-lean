@@ -54,10 +54,10 @@ with maximal ideal $\mathfrak{m}_A$ and fraction field $K$, let $L$ be a field e
 and let $B$ be a Dedekind domain with fraction field $L$ that is an $A$-algebra compatibly with
 $K \to L$. Let $j$ be an integer such that the image $\operatorname{Tr}_{L/K}(B)$ contains
 $\mathfrak{m}_A^j$. Then there is $x \in L$ with $\operatorname{Tr}_{L/K}(x) = 1$ and
-$x \in (\mathfrak{m}_A B)^{-j}$, that is, $\pi^j x \in B$ for a uniformizer $\pi$ of $A$.
+$x \in (\mathfrak{m}_A B)^{-j}$.
 
-This is the argument of Fontaine–Ouyang, Corollary 1.96: with $\alpha \in B$ such that
-$\operatorname{Tr}_{L/K}(\alpha) = \pi^j$, take $x = \alpha / \pi^j$. -/
+This is the argument of Fontaine–Ouyang, Corollary 1.96: with a uniformizer $\pi$ of $A$ and
+$\alpha \in B$ such that $\operatorname{Tr}_{L/K}(\alpha) = \pi^j$, take $x = \alpha / \pi^j$. -/
 theorem exists_trace_eq_one_mem_zpow_of_le_map_trace (j : ℤ)
     (hj : (((maximalIdeal A : FractionalIdeal A⁰ K) ^ j : FractionalIdeal A⁰ K) :
         Submodule A K) ≤
@@ -106,8 +106,12 @@ ideal of $B$ over $A$ is $\mathfrak{m}_B^m$. Then there is $x \in L$ with
 $\operatorname{Tr}_{L/K}(x) = 1$ and $x \in (\mathfrak{m}_A B)^{-r}$, where
 $r = \lfloor m/e \rfloor$.
 
-The trace ideal $\operatorname{Tr}_{L/K}(B)$ is $\mathfrak{m}_A^r$ by Fontaine–Ouyang,
-Corollary 1.79, and $x$ is obtained from it as in the proof of their Corollary 1.96. -/
+Fontaine–Ouyang, Corollary 1.79, is stated for a finite extension $L/K$ of $p$-adic fields with
+ramification index $e$: if the different is $\mathfrak{m}_L^m$, then
+$\operatorname{Tr}(\mathfrak{m}_L^n) = \mathfrak{m}_K^{\lfloor (m+n)/e \rfloor}$ for every integer
+$n$. For the discrete valuation rings here, the trace ideal $\operatorname{Tr}_{L/K}(B)$ is
+$\mathfrak{m}_A^r$ by `IsDiscreteValuationRing.map_trace_maximalIdeal_zpow` at $n = 0$, and $x$ is
+obtained from it as in the proof of their Corollary 1.96. -/
 theorem exists_trace_eq_one_mem_zpow (m : ℕ) (hm : differentIdeal A B = maximalIdeal B ^ m) :
     ∃ x : L, Algebra.trace K L x = 1 ∧
       x ∈ ((Ideal.map (algebraMap A B) (maximalIdeal A) : Ideal B) : FractionalIdeal B⁰ L) ^
