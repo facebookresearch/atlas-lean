@@ -91,10 +91,26 @@ theorem basisAlong_inl (basis : Module.Basis ι R W) (i : ι) :
   simp [basisAlong]
   rfl
 
+/-- The infinitesimal basis vector is the corresponding coefficient times `eps`. -/
 @[simp]
 theorem basisAlong_inr (basis : Module.Basis ι R W) (i : ι) :
-    basisAlong basis (Sum.inr i) = TrivSqZeroExt.inr (basis i) := by
+    basisAlong basis (Sum.inr i) = basis i • (eps : DualNumber W) := by
+  rw [← inr_eq_smul_eps]
   simp [basisAlong, -inr_eq_smul_eps]
   rfl
+
+/-- The ordinary coordinates in the dual-number basis are the coordinates of `z.fst`. -/
+@[simp]
+theorem basisAlong_repr_inl (basis : Module.Basis ι R W) (z : DualNumber W) (i : ι) :
+    (basisAlong basis).repr z (Sum.inl i) = basis.repr z.fst i := by
+  change (basis.prod basis).repr (z.fst, z.snd) (Sum.inl i) = _
+  exact basis.prod_repr_inl basis _ i
+
+/-- The infinitesimal coordinates in the dual-number basis are the coordinates of `z.snd`. -/
+@[simp]
+theorem basisAlong_repr_inr (basis : Module.Basis ι R W) (z : DualNumber W) (i : ι) :
+    (basisAlong basis).repr z (Sum.inr i) = basis.repr z.snd i := by
+  change (basis.prod basis).repr (z.fst, z.snd) (Sum.inr i) = _
+  exact basis.prod_repr_inr basis _ i
 
 end DualNumber

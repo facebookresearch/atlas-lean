@@ -34,10 +34,34 @@ example : basisAlong (Module.Basis.singleton Unit ℝ) (Sum.inl ()) = (1 : DualN
   simp
 
 example : basisAlong (Module.Basis.singleton Unit ℝ) (Sum.inr ()) = (eps : DualNumber ℝ) := by
-  rw [basisAlong_inr, Module.Basis.singleton_apply]
-  rfl
+  simp
 
 example : augmentationAlong α (TrivSqZeroExt.inr (1 : DualNumber ℝ)) = 0 := by
   simp
+
+section Coordinates
+
+variable {R W ι : Type*} [CommRing R] [CommRing W] [Algebra R W]
+
+example (basis : Module.Basis ι R W) (z : DualNumber W) (i : ι) :
+    (basisAlong basis).repr z (Sum.inl i) = basis.repr z.fst i := by
+  simp
+
+example (basis : Module.Basis ι R W) (z : DualNumber W) (i : ι) :
+    (basisAlong basis).repr z (Sum.inr i) = basis.repr z.snd i := by
+  simp
+
+end Coordinates
+
+-- The two coordinates of one dual number can be read back independently.
+private def explicitPair : DualNumber ℝ := (2, -3)
+
+example : (basisAlong (Module.Basis.singleton Unit ℝ)).repr explicitPair (Sum.inl ()) = 2 := by
+  rw [basisAlong_repr_inl, Module.Basis.singleton_repr]
+  rfl
+
+example : (basisAlong (Module.Basis.singleton Unit ℝ)).repr explicitPair (Sum.inr ()) = -3 := by
+  rw [basisAlong_repr_inr, Module.Basis.singleton_repr]
+  rfl
 
 end DualNumberAugmentationTest
