@@ -50,7 +50,9 @@ the **basic reproduction number** is its spectral radius `R₀ = ρ(F V⁻¹)`.
 * `exists_re_pos_jacobian_of_one_lt_R0`: Theorem 2, instability half, in spectral form: if
   `R₀ > 1`, the Jacobian at the disease-free equilibrium has an eigenvalue with positive real
   part. The nonlinear conclusion (instability of the equilibrium) additionally needs Lyapunov's
-  instability theorem, which is not proved here.
+  instability theorem for `C¹` fields,
+  `MathlibExt.Analysis.ODE.LinearizedInstability.exists_unstable_of_hasFDerivAt`, which is not
+  applied here.
 
 The proofs use the M-matrix facts of `MathlibExt.LinearAlgebra.Matrix.MMatrix` (inverse
 positivity, Neumann series, Collatz–Wielandt bound) and need no Perron–Frobenius theorem.
@@ -280,7 +282,7 @@ theorem isHurwitz_sub_iff_R0_lt_one {F V : Matrix ι ι ℝ} (hF : ∀ i j, 0 �
   · intro hH
     let _ : NormedRing (Matrix ι ι ℂ) := Matrix.linftyOpNormedRing
     let _ : NormedAlgebra ℂ (Matrix ι ι ℂ) := Matrix.linftyOpNormedAlgebra
-    have _ : CompleteSpace (Matrix ι ι ℂ) := FiniteDimensional.complete ℂ _
+    have _ : CompleteSpace (Matrix ι ι ℂ) := FiniteDimensional.completeSpace ℂ _
     refine spectralRadius_lt_of_forall_quasispectrum_lt fun ν hν => ?_
     rw [quasispectrum_eq_spectrum_union_zero, Set.mem_union, Set.mem_singleton_iff] at hν
     rcases hν with hν | rfl

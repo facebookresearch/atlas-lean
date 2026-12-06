@@ -87,6 +87,16 @@ def CoveredBySmallerPositiveHomothets {n : ℕ}
     (∀ i, 0 < r i ∧ r i < 1) ∧
       ∀ x ∈ K, ∃ i, x ∈ (fun y ↦ v i + r i • y) '' K
 
+/-- **Constructing a cover by smaller positive homothets.** For a set $K \subseteq \mathbb{R}^n$,
+a family indexed by `Fin q` with ratios in $(0,1)$ and translations $v_i$ gives such a cover if
+$K$ is contained in the union of the sets $v_i+r_i K$. -/
+theorem coveredBySmallerPositiveHomothets_of_subset_iUnion {n q : ℕ}
+    {K : Set (EuclideanSpace ℝ (Fin n))} (r : Fin q → ℝ)
+    (v : Fin q → EuclideanSpace ℝ (Fin n)) (hr : ∀ i, r i ∈ Set.Ioo 0 1)
+    (hK : K ⊆ ⋃ i, (fun y ↦ v i + r i • y) '' K) :
+    CoveredBySmallerPositiveHomothets K q :=
+  ⟨r, v, hr, fun _ hx ↦ Set.mem_iUnion.mp (hK hx)⟩
+
 /-- **Translate covering number.** For sets $K, L \subseteq \mathbb{R}^n$, the translate covering
 number of $K$ by $L$ is the least natural number $q$ for which there are vectors
 $v_1, \dots, v_q \in \mathbb{R}^n$ with $K \subseteq (v_1 + L) \cup \dots \cup (v_q + L)$, and it

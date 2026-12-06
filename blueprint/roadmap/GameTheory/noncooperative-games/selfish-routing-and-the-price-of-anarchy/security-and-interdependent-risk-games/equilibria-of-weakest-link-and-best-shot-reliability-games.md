@@ -9,6 +9,8 @@ Under weakest link, raising effort above the current minimum is wasted and lower
 ## Depends on
 
 - [Varian's system reliability games](varians-system-reliability-games.md)
+- [Stand-alone optimum](is-standalone-optimum.md), for the stand-alone optimum $\bar x_i$
+- [Pure-strategy Nash equilibrium](../../../not-yet-classified/part-02/strategic-game/is-nash.md)
 
 ## Proof depends on
 

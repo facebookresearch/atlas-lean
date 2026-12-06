@@ -20,10 +20,9 @@ Informatica 23 (1986), 311-323, doi:10.1007/BF00289116.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import CSLibExt.Complexity.NPComplete.MinimumUltrametricTreeDefs
 
 @[expose] public section
 
@@ -66,53 +65,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the rows of the matrix `M` and the bound `K`. -/
-abbrev MinimumUltrametricTreeInstance := List (List ℕ) × ℕ
+/-- **MINIMUM ULTRAMETRIC TREE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumUltrametricTree_mem_NP :
+    minimumUltrametricTreeDec ∈ Cslib.Complexity.NP
 
-/-- The entry `M[i, j]` of the matrix. -/
-def entry (i : MinimumUltrametricTreeInstance) (a b : ℕ) : ℕ :=
-  (i.1.getD a []).getD b 0
+/-- **SAT reduces to MINIMUM ULTRAMETRIC TREE.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- Well-formedness of an instance: there is at least one species, `M` is square, and it is a
-metric: zero diagonal, positive and symmetric off-diagonal entries, and the triangle
-inequality. -/
-def WellFormed (i : MinimumUltrametricTreeInstance) : Prop :=
-  0 < i.1.length ∧ (∀ row ∈ i.1, row.length = i.1.length) ∧
-    ∀ a < i.1.length, ∀ b < i.1.length, (a = b ↔ entry i a b = 0) ∧
-      entry i a b = entry i b a ∧ ∀ c < i.1.length, entry i a c ≤ entry i a b + entry i b c
-
-/-- Some dated hierarchy (an ultrametric tree with leaves `Fin n`) has every leaf distance at
-least the matrix entry and total edge weight at most `K`. -/
-def MinimumUltrametricTreeFeasible (i : MinimumUltrametricTreeInstance) : Prop :=
-  ∃ (H : Finset (Finset (Fin i.1.length))) (h : Finset (Fin i.1.length) → ℝ)
-    (par : Finset (Fin i.1.length) → Finset (Fin i.1.length)),
-    IsHierarchy Finset.univ H ∧ (∀ x, h {x} = 0) ∧ (∀ C ∈ H, ∀ D ∈ H, C ⊂ D → h C < h D) ∧
-    (∀ C ∈ H, C ≠ Finset.univ → par C ∈ H ∧ C ⊂ par C ∧ ∀ D ∈ H, C ⊂ D → par C ⊆ D) ∧
-    (∀ x y, x ≠ y → ∀ C ∈ H, x ∈ C → y ∈ C → (∀ D ∈ H, x ∈ D → y ∈ D → C ⊆ D) →
-      (entry i x y : ℝ) ≤ h C) ∧
-    ∑ C ∈ H.erase Finset.univ, (h (par C) - h C) / 2 ≤ i.2
-
-open Classical in
-/-- MINIMUM ULTRAMETRIC TREE as a decision problem over bitstrings. -/
-noncomputable def minimumUltrametricTreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumUltrametricTreeInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumUltrametricTreeFeasible i)
-  | none => false
-
-/-- **MINIMUM ULTRAMETRIC TREE is NP-complete.** Source: Wu, Chao and Tang (1999). -/
-public theorem_wanted minimumUltrametricTree_npComplete :
-    minimumUltrametricTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumUltrametricTreeDec
+For the underlying NP-hardness result: Wu, Chao and Tang (1999). -/
+public theorem_wanted satDec_polyManyOneRed_minimumUltrametricTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumUltrametricTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumUltrametricTree

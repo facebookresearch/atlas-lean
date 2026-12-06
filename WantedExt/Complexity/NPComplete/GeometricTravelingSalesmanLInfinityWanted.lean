@@ -20,11 +20,9 @@ doi:10.1145/800113.803626 (the `L₁` case).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GeometricTravelingSalesmanWanted
-public import WantedExt.Complexity.NPComplete.TspWanted
+public import CSLibExt.Complexity.NPComplete.GeometricTravelingSalesmanLInfinityDefs
 
 @[expose] public section
 
@@ -57,49 +55,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The `L∞` distance `max(|x₁ - x₂|, |y₁ - y₂|)` between two integer points. -/
-def chebyshevDist (p q : ℤ × ℤ) : ℕ :=
-  max (p.1 - q.1).natAbs (p.2 - q.2).natAbs
+/-- **GEOMETRIC TRAVELING SALESMAN belongs to NP in the `L∞` metric.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted geometricTravelingSalesmanLInfinity_mem_NP :
+    geometricTravelingSalesmanLInfinityDec ∈ Cslib.Complexity.NP
 
-/-- The TRAVELING SALESMAN instance with `C = P`, the `L∞` distance, and the bound `B`: the
-number of points, the matrix of pairwise `L∞` distances (row `j`, column `k` holds
-`d(pⱼ, pₖ)`), and `B`. -/
-def toTspInstance (i : GeometricTravelingSalesman.GeometricTravelingSalesmanInstance) :
-    Tsp.TspInstance :=
-  (i.1.length,
-    (i.1.map GeometricTravelingSalesman.point).map fun p =>
-      (i.1.map GeometricTravelingSalesman.point).map fun q => chebyshevDist p q,
-    i.2)
+/-- **SAT reduces to GEOMETRIC TRAVELING SALESMAN in the `L∞` metric.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Some tour of the points has `L∞` length at most `B`. -/
-def GeometricTravelingSalesmanLInfinityFeasible
-    (i : GeometricTravelingSalesman.GeometricTravelingSalesmanInstance) : Prop :=
-  Tsp.TspFeasible (toTspInstance i)
-
-open Classical in
-/-- GEOMETRIC TRAVELING SALESMAN in the `L∞` metric as a decision problem over bitstrings. -/
-noncomputable def geometricTravelingSalesmanLInfinityDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GeometricTravelingSalesman.GeometricTravelingSalesmanInstance) x with
-  | some i =>
-      decide (GeometricTravelingSalesman.WellFormed i ∧
-        GeometricTravelingSalesmanLInfinityFeasible i)
-  | none => false
-
-/-- **GEOMETRIC TRAVELING SALESMAN is NP-complete in the `L∞` metric.** Source: Garey and
-Johnson (1979), [ND23], comment; Garey, Graham, and Johnson (1976). -/
-public theorem_wanted geometricTravelingSalesmanLInfinity_npComplete :
-    geometricTravelingSalesmanLInfinityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L geometricTravelingSalesmanLInfinityDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND23], comment; Garey, Graham,
+and Johnson (1976). -/
+public theorem_wanted satDec_polyManyOneRed_geometricTravelingSalesmanLInfinity :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec geometricTravelingSalesmanLInfinityDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeometricTravelingSalesmanLInfinity

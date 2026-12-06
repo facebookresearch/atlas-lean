@@ -82,6 +82,13 @@ private theorem exists_sequence (l s : ℕ) (hleven : Even l)
       omega
     simp only [b, hparity]
 
+/-- A function with period `L` takes the same value at `-n` and `n` whenever `L ∣ n`. -/
+private theorem neg_eq_of_dvd {α : Type*} {f : ℤ → α} {L n : ℤ} (hp : Function.Periodic f L)
+    (h : L ∣ n) : f (-n) = f n := by
+  obtain ⟨k, rfl⟩ := h
+  rw [mul_comm]
+  exact (hp.int_mul k).neg_eq.trans (hp.int_mul_eq k).symm
+
 private theorem unique_sequence {l s : ℕ} (hcoprime : Nat.Coprime (2 * s + 1) (l + 1))
     {b c : ℤ → ℤ} (hb : IsGobelBSequence l s b) (hc : IsGobelBSequence l s c) : b = c := by
   -- Agreement is preserved by both reflections, hence by translation through 2s+1.
@@ -90,21 +97,14 @@ private theorem unique_sequence {l s : ℕ} (hcoprime : Nat.Coprime (2 * s + 1) 
     intro n
     simp only [P, hb.2.1, hc.2.1]
   have hneg (n : ℤ) : P (-n) = P n := by
-    by_cases hn : n % (l + 1 : ℤ) = 0
-    · obtain ⟨k, hk⟩ := Int.dvd_iff_emod_eq_zero.mpr hn
-      rw [hk, mul_comm]
-      simpa only [Int.cast_id] using (hp.int_mul k).neg_eq.trans (hp.int_mul k).eq.symm
-    · rw [← hp.sub_eq' (x := n)]
-      change (_ = _) = (b n = c n)
-      rw [hb.2.2.2.1 n hn, hc.2.2.2.1 n hn, neg_inj]
+    by_cases hn : (l + 1 : ℤ) ∣ n
+    · exact neg_eq_of_dvd hp hn
+    · simp only [P, (isGobelBSequence_iff.mp hb).2.2.2.1 n hn,
+        (isGobelBSequence_iff.mp hc).2.2.2.1 n hn, neg_inj]
   have hstep : Function.Periodic P (2 * s + 1 : ℤ) := by
     intro n
-    have reflect {f : ℤ → ℤ} (hf : IsGobelBSequence l s f) :
-        f (n + (2 * s + 1 : ℤ)) = f (-n) := by
-      convert (hf.2.2.2.2 ((s : ℤ) + n)).symm using 1 <;> congr 1 <;> ring
-    change (b _ = c _) = (b n = c n)
-    rw [reflect hb, reflect hc]
-    exact hneg n
+    simpa only [P, (isGobelBSequence_iff.mp hb).2.2.2.2 n,
+      (isGobelBSequence_iff.mp hc).2.2.2.2 n] using hneg n
   obtain ⟨u, v, huv⟩ := hcoprime.isCoprime
   push_cast at huv
   have hp₁ : Function.Periodic P 1 := huv ▸ (hstep.int_mul u).add_period (hp.int_mul v)
@@ -146,12 +146,11 @@ public theorem gobelBSequence_complement
     (hb₂ : IsGobelBSequence l (l - s) b₂) :
     ∀ n, (Int.emod n (l + 1 : ℤ) ≠ 0 → b₁ n = b₂ n) ∧
       (Int.emod n (l + 1 : ℤ) = 0 → b₁ n = -b₂ n) := by
-  obtain ⟨hsign, hperiod, hone, hanti, hreflect⟩ := hb₂
+  have hneg (n : ℤ) (hn : n % (l + 1 : ℤ) ≠ 0) : -b₂ (-n) = b₂ n :=
+    ((isGobelBSequence_iff.mp hb₂).2.2.2.1 n (Int.dvd_iff_emod_eq_zero.not.mpr hn)).symm
+  obtain ⟨hsign, hperiod, hone, -, hreflect⟩ := hb₂
   let L : ℤ := l + 1
   have hp : Function.Periodic b₂ L := hperiod
-  have hneg (n : ℤ) (hn : n % L ≠ 0) : -b₂ (-n) = b₂ n := by
-    rw [← hp.sub_eq' (x := n)]
-    exact (hanti n hn).symm
   let c : ℤ → ℤ := fun n => -b₂ (-n)
   have hc : IsGobelBSequence l s c := by
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -187,12 +186,8 @@ public theorem gobelBSequence_complement
   have hbc : b₁ = c := (existsUnique_gobelBSequence l s hleven hs hcoprime).unique hb₁ hc
   subst b₁
   intro n
-  refine ⟨hneg n, fun hn => ?_⟩
-  obtain ⟨k, hk⟩ := Int.dvd_iff_emod_eq_zero.mpr hn
-  change -b₂ (-n) = -b₂ n
-  rw [hk, mul_comm L k]
-  have hpk := hp.int_mul k
-  exact congrArg Neg.neg (hpk.neg_eq.trans hpk.eq.symm)
+  refine ⟨hneg n, fun hn => congrArg Neg.neg ?_⟩
+  exact existsUnique_gobelBSequence.neg_eq_of_dvd hp (Int.dvd_iff_emod_eq_zero.mpr hn)
 
 -- The bounds and coprimality are retained from the source statement.
 set_option linter.unusedVariables false in

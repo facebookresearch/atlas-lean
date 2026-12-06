@@ -67,28 +67,34 @@ theorem shannonEntropy_map_const {α β : Type*} [Fintype β]
     shannonEntropy (p.map (Function.const α b)) = 0 := by
   rw [PMF.map_const, shannonEntropy_pure]
 
+/-- For a probability mass function on a finite alphabet, an injective map to another finite
+alphabet preserves Shannon entropy in bits. Labels outside its image contribute zero. -/
+theorem shannonEntropy_map_of_injective {α β : Type*} [Fintype α] [Fintype β] (p : PMF α)
+    (f : α → β) (hf : Function.Injective f) : shannonEntropy (p.map f) = shannonEntropy p := by
+  classical
+  unfold shannonEntropy
+  congr 1
+  symm
+  apply Fintype.sum_of_injective f hf
+  · intro b hb
+    have h (a : α) : b ≠ f a := fun he ↦ hb ⟨a, he.symm⟩
+    simp [PMF.map_apply, h]
+  · intro a
+    simp [PMF.map_apply, hf.eq_iff, tsum_fintype]
+
 /-- **Entropy is invariant under relabeling.** For a probability mass function $p$ on a finite
 alphabet $\alpha$ and a bijection $e : \alpha \to \beta$ onto a finite alphabet $\beta$, the image
 of $p$ under $e$ has the same Shannon entropy as $p$. -/
 theorem shannonEntropy_map_equiv {α β : Type*} [Fintype α] [Fintype β]
-    (p : PMF α) (e : α ≃ β) : shannonEntropy (p.map e) = shannonEntropy p := by
-  classical
-  have hmass (a : α) : (p.map e) (e a) = p a := by
-    simp [PMF.map_apply, e.apply_eq_iff_eq, tsum_fintype]
-  unfold shannonEntropy
-  congr 1
-  rw [← e.sum_comp (fun b => Real.negMulLog ((p.map e) b).toReal)]
-  simp only [hmass]
+    (p : PMF α) (e : α ≃ β) : shannonEntropy (p.map e) = shannonEntropy p :=
+  shannonEntropy_map_of_injective p e e.injective
 
 /-- **Appending a singleton coordinate preserves entropy.** For a probability mass function $p$ on
 a finite alphabet $\alpha$, the image of $p$ under $a \mapsto (a, 0)$ in $\alpha \times \{0\}$
 has the same Shannon entropy as $p$. -/
 theorem shannonEntropy_map_prod_singleton {α : Type*} [Fintype α] (p : PMF α) :
-    shannonEntropy (p.map (fun a => (a, (0 : Fin 1)))) = shannonEntropy p := by
-  let e : α ≃ α × Fin 1 :=
-    ⟨fun a => (a, 0), Prod.fst, fun _ => rfl,
-      fun z => Prod.ext rfl (Subsingleton.elim _ _)⟩
-  exact shannonEntropy_map_equiv p e
+    shannonEntropy (p.map (fun a => (a, (0 : Fin 1)))) = shannonEntropy p :=
+  shannonEntropy_map_of_injective p (fun a => (a, (0 : Fin 1))) fun _ _ h => congrArg Prod.fst h
 
 /-! ### Kullback–Leibler divergence and cross-entropy -/
 
@@ -207,7 +213,7 @@ theorem lintegral_surprisal [Fintype α] [MeasurableSpace α] [MeasurableSinglet
 
 theorem shannonEntropy_nonneg [Fintype α] (p : PMF α) : 0 ≤ shannonEntropy p :=
   div_nonneg (Finset.sum_nonneg fun a _ ↦ negMulLog_nonneg ENNReal.toReal_nonneg
-    (ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using PMF.coe_le_one p a)))
+    (ENNReal.toReal_le_coe_of_le_coe (b := 1) (PMF.coe_le_one p a)))
     (log_nonneg one_le_two)
 
 /-- **Cross-entropy is entropy plus divergence.** For probability mass functions $p$ and $q$ on a
@@ -240,7 +246,7 @@ theorem crossEntropy_eq_shannonEntropy_add_klDiv [Fintype α] [MeasurableSpace �
       rw [neg_nonneg]
       refine mul_nonpos_of_nonneg_of_nonpos ENNReal.toReal_nonneg ?_
       exact logb_nonpos one_lt_two ENNReal.toReal_nonneg
-        (ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using PMF.coe_le_one q a))
+        (ENNReal.toReal_le_coe_of_le_coe (b := 1) (PMF.coe_le_one q a))
     rw [crossEntropy, Finset.sum_congr rfl fun a _ ↦ hterm a,
       ← ENNReal.ofReal_sum_of_nonneg fun a _ ↦ hnonneg a]
     congr 1
