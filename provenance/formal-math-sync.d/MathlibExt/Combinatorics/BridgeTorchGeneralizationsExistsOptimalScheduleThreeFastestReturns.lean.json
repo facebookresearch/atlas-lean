@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/BridgeTorchGeneralizationsExistsOptimalScheduleThreeFastestReturns.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0f0043fa02c886fc76af048e4abd62843f1cf04efae9288c865f124471972f61", "rationale": "Moved `rightBank` from WantedExt/Combinatorics/BridgeTorchGeneralizationsWanted.lean when `exists_optimal_schedule_three_fastest_returns` was proved, preserving their names, definitions and statements."}
+  ]
+}
