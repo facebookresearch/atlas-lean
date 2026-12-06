@@ -117,7 +117,7 @@ private lemma endpoint_differential_zero : (S ⊞ S).d 1 0 = 0 := by
 
 private lemma defining_arrow_reader_zero :
     φ.f 0 ≫ (biprodXIso S S 0).hom ≫ biprod.desc twice (𝟙 Z) = 0 := by
-  rw [defining_arrow_coordinates, biprod.lift_desc]
+  rw [← Category.assoc, defining_arrow_coordinates, biprod.lift_desc]
   simp
 
 private lemma differential_reader_zero : K.d 1 0 ≫ reader₀ = 0 := by
@@ -156,13 +156,12 @@ private lemma endpoint_desc_coordinates :
     (biprod.desc f (𝟙 S)).f 0 =
       (biprodXIso S S 0).hom ≫ biprod.desc twice (𝟙 Z) := by
   apply (cancel_epi (biprodXIso S S 0).inv).1
+  rw [Iso.inv_hom_id_assoc]
   apply biprod.hom_ext'
-  · simp only [← Category.assoc, inl_biprodXIso_inv_assoc,
-      biprod_inl_desc_f, f, ChainComplex.single₀_map_f_zero,
-      Category.assoc, Iso.inv_hom_id_assoc, biprod.inl_desc]
-  · simp only [← Category.assoc, inr_biprodXIso_inv_assoc,
-      biprod_inr_desc_f, HomologicalComplex.id_f,
-      Category.assoc, Iso.inv_hom_id_assoc, biprod.inr_desc]
+  · rw [inl_biprodXIso_inv_assoc, biprod_inl_desc_f, biprod.inl_desc]
+    rw [f, ChainComplex.single₀_map_f_zero]
+  · rw [inr_biprodXIso_inv_assoc, biprod_inr_desc_f, biprod.inr_desc]
+    rfl
 
 private lemma computed_projection_zero :
     (HomologicalComplex.mappingCylinder.projection f).f 0 = reader₀ := by
