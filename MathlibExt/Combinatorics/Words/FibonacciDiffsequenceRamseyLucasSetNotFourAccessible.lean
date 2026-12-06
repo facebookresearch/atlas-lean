@@ -137,13 +137,6 @@ private lemma lucas_mod8_ne (n : ℕ) :
       rw [lucas_mod8_period]
       exact ih m (by omega)
 
-/-- A difference modulo $8$ depends only on the residues modulo $8$. -/
-private lemma nat_sub_mod8_eq (a b : ℕ) :
-    (((b : ℤ) - (a : ℤ)) % 8) = ((((b % 8 : ℕ) : ℤ) - ((a % 8 : ℕ) : ℤ)) % 8) := by
-  generalize ha : a % 8 = u
-  generalize hb : b % 8 = v
-  omega
-
 /-- Wesley's coloring admits no monochromatic $3$-term Lucas diffsequence. -/
 private theorem lucasColor_avoids_three : ¬ ∃ x : Fin 3 → ℕ+,
     IsMonochromatic lucasColor x ∧
@@ -166,7 +159,7 @@ private theorem lucasColor_avoids_three : ¬ ∃ x : Fin 3 → ℕ+,
   have hconn : ((((x ⟨1, by decide⟩ : ℕ) % 8 : ℕ) : ℤ) -
       (((x ⟨0, by decide⟩ : ℕ) % 8 : ℕ) : ℤ)) % 8 =
       (((lucasNumber n₁ : ℕ) : ℤ)) % 8 := by
-    rw [← nat_sub_mod8_eq, hgap₁']
+    rw [Int.natCast_emod, Int.natCast_emod, Nat.cast_ofNat, ← Int.sub_emod, hgap₁']
   have e1 : ((((x ⟨1, by decide⟩ : ℕ) % 8 : ℕ) : ℤ) -
       (((x ⟨0, by decide⟩ : ℕ) % 8 : ℕ) : ℤ)) % 8 = 2 := by
     omega
@@ -183,7 +176,7 @@ private theorem lucasColor_avoids_three : ¬ ∃ x : Fin 3 → ℕ+,
   have hconn2 : ((((x ⟨2, by decide⟩ : ℕ) % 8 : ℕ) : ℤ) -
       (((x ⟨1, by decide⟩ : ℕ) % 8 : ℕ) : ℤ)) % 8 =
       (((lucasNumber n₂ : ℕ) : ℤ)) % 8 := by
-    rw [← nat_sub_mod8_eq, hgap₂']
+    rw [Int.natCast_emod, Int.natCast_emod, Nat.cast_ofNat, ← Int.sub_emod, hgap₂']
   omega
 
 end lucasSet_not_four_accessible
