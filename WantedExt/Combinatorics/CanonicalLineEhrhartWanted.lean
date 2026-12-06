@@ -20,6 +20,8 @@ public import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
 public import MathlibExt.Combinatorics.Enumerative.OrdinaryEhrhartCount
 public import WantedExt.Combinatorics.WeightedProjectiveSimplexIDPWanted
 import Mathlib
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartPBasisCanonicalLineProperties
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartSortedClParametersAreSnn
 
 namespace MetaMathlibExt
 
@@ -247,26 +249,6 @@ public theorem_wanted coefficientwise_limit_interlaces
     (hint : ∀ n, RealInterlaces (fs n) (gs n)) :
     RealInterlaces f g
 
-/-- **Small sorted CL parameters give an SNN polynomial.** Let $f$ be a complex polynomial of
-degree $d$, let $a > 0$ be real, and let $c_0 \le c_1 \le \dots \le c_{m-1}$ be real numbers, each
-at least $1/4$, with $m = \lfloor d/2 \rfloor$, such that $f = a \prod_{k=0}^{m-1} (X^2 + X + c_k)$
-if $d$ is even and $f = a (2X + 1) \prod_{k=0}^{m-1} (X^2 + X + c_k)$ if $d$ is odd. Suppose that
-$c_k \le 2k + 2$ for every $k$ when $d$ is odd, and $c_k \le 2k + 1$ for every $k$ when $d$ is
-even. Then $f$ is an SNN polynomial.
-
-The hypothesis $a > 0$ is needed: for $d = 1$, $a = -1$ and no parameters, $f = -(2X + 1)$ is not
-SNN, since its zeroth $h^*$-coefficient is $f(0) = -1 < 0$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Proposition 5.
--/
-public theorem_wanted sorted_cl_parameters_are_snn (f : Polynomial ℂ) (a : ℝ) (cs : List ℝ)
-    (d : ℕ) (hdeg : f.natDegree = d) (ha : 0 < a) (hcl : IsCLWithParameters f a cs)
-    (hsorted : List.Pairwise (· ≤ ·) cs)
-    (hupper : ∀ (k : ℕ) (c : ℝ), cs[k]? = some c →
-      if Odd d then c ≤ 2 * (k : ℝ) + 2 else c ≤ 2 * (k : ℝ) + 1) :
-    IsSNN f
-
 /-- **Classical bounds on Ehrhart roots.** Let $P \subseteq \mathbb{R}^d$ be a full-dimensional
 lattice polytope, the convex hull of a finite set of points of $\mathbb{Z}^d$, and let $E$ be a
 complex polynomial with $E(k) = |kP \cap \mathbb{Z}^d|$ for every natural number $k$. Then every
@@ -347,19 +329,6 @@ public theorem_wanted cl_parameter_bounded_by_pBasis_root (f : Polynomial ℂ) (
       (pBasis d 0).IsRoot (-(1 / 2 : ℝ) + (β : ℂ) * Complex.I) ∧
         c ≤ 1 / 4 + β ^ 2
 
-/-- **CL-span.** The CL-span of a complex polynomial $f$ is the convex hull, in $\mathbb{C}$
-viewed as a real vector space, of the set of roots of $f$ lying on the canonical line, the line
-of complex numbers with real part $-1/2$. Here the zero polynomial is regarded as having no
-roots, so its CL-span is empty.
-
-When nonempty, the CL-span is an interval of the canonical line.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Section 2 (definition of `clspan`).
--/
-public def clspan (f : Polynomial ℂ) : Set ℂ :=
-  convexHull ℝ {z | z ∈ f.roots ∧ z ∈ canonicalLine}
-
 /-- The zero polynomial has empty CL-span (its root multiset is empty).
 Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
 INTEGERS 25 (2025), Article A68, Section 2 (definition of `clspan`).
@@ -390,32 +359,6 @@ INTEGERS 25 (2025), Article A68, Section 2.2 (definition of `Δᵈ_sr`).
 public theorem neg_one_mem_standardReflexiveSimplexVertices (d : ℕ) :
     (fun _ => -1) ∈ standardReflexiveSimplexVertices d := by
   simp [standardReflexiveSimplexVertices]
-
-/-- **The symmetric basis polynomials on the canonical line.** Let $d \ge 1$ and $j$ be natural
-numbers with $2j \le d$, let $p^d_j$ be the symmetric basis polynomial, and let $i$ be the
-imaginary unit. Then:
-(a) the real part of $p^d_j(it - \tfrac12) / i^d$ tends to $+\infty$ as the real number $t$
-tends to $+\infty$;
-(b) if $2j \ne d$, then for every real $t$ we have $p^d_j(it - \tfrac12) = 0$ if and only if
-there is a real number $r$ with
-$\prod_{k=0}^{d-2j-1} \bigl(it - \tfrac12 + (d - j) - k\bigr) = r \, i^{d-2j+1}$, that is,
-the falling factorial $(it - \tfrac12 + d - j)_{d-2j}$ lies in $\mathbb{R} \, i^{d-2j+1}$;
-(c) if $j \ge 1$, then the CL-span of $p^d_j$ is contained in the CL-span of $p^d_{j-1}$.
-
-The values in (a) are real by Remark 1 of the paper. The paper also allows $d = 0$, where (a)
-fails because $p^0_0 = 1$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Lemma 3.
--/
-public theorem_wanted pBasis_canonicalLine_properties (d j : ℕ) (hd : 0 < d) (hj : 2 * j ≤ d) :
-    Tendsto (fun t : ℝ =>
-        ((pBasis d j).eval ((t : ℂ) * Complex.I - 1 / 2) / Complex.I ^ d).re) atTop atTop ∧
-    (2 * j ≠ d → ∀ t : ℝ, (pBasis d j).eval ((t : ℂ) * Complex.I - 1 / 2) = 0 ↔
-      ∃ r : ℝ, ∏ i ∈ Finset.range (d - 2 * j),
-          ((t : ℂ) * Complex.I - 1 / 2 + ((d - j : ℕ) : ℂ) - (i : ℂ)) =
-        (r : ℂ) * Complex.I ^ (d - 2 * j + 1)) ∧
-    (0 < j → clspan (pBasis d j) ⊆ clspan (pBasis d (j - 1)))
 
 /-- **CL-span bound for SNN CL-polynomials.** Let $f$ be a complex polynomial of degree $d$ that
 is both a CL-polynomial and an SNN polynomial. Then the CL-span of $f$ is contained in the

@@ -15,9 +15,12 @@ public import Domains.Biology.Ecology.AdditionalFoodCoexistence
 `10/3`, and the equilibrium is locally exponentially stable although `γ` exceeds the classical
 bound `1 + α ξ = 2`; the reduction to the Rosenzweig–MacArthur model applies, with break-even
 density `2` and coexistence equilibrium `(2, 4/3)`, and the two vector fields differ at pest
-density `-(1 + α ξ) = -2`. With `ξ = 0` the hypotheses `δ̂ > 0` and a positive equilibrium can
-hold while `δ̂ = δ`, so `δ > δ̂` needs `ξ > 0`. Some parameters have a positive equilibrium with
-`δ̂ < 0`. -/
+density `-(1 + α ξ) = -2`; the equilibrium is globally asymptotically stable. With `γ = 1`,
+`β = 1`, `δ = 1/2`, `α = 0` and `ξ = 1/4`, `δ̂ = 1/4`, the coexistence equilibrium is `(1/2, 3/4)`,
+the threshold is `5/3`, `γ` is not below the classical bound `1 + α ξ = 1`, and every solution with
+positive initial densities converges to the equilibrium. With `ξ = 0` the hypotheses `δ̂ > 0` and a
+positive equilibrium can hold while `δ̂ = δ`, so `δ > δ̂` needs `ξ > 0`. Some parameters have a
+positive equilibrium with `δ̂ < 0`. -/
 
 @[expose] public section
 
@@ -26,6 +29,7 @@ namespace DomainsTest.Biology.Ecology.AdditionalFoodCoexistence
 open Domains.Biology.Ecology.AdditionalFoodPredatorPest
 open Domains.Biology.Ecology.AdditionalFoodCoexistence
 open MathlibExt.Analysis.ODE
+open Filter Topology
 
 /-- The parameters `γ = 3`, `β = 1`, `δ = 3/4`, `α = 1` and `ξ = 1`. -/
 noncomputable def ex : Params :=
@@ -78,6 +82,40 @@ example (h₁ : ex.δ < ex.β) (h₂ : 0 < effectiveDeath ex) :
   simp only [Domains.Biology.Ecology.RosenzweigMacArthur.Params.field, rmParams,
     ex_effectiveDeath] at h2
   norm_num [Params.field, ex] at h2
+
+-- `(2, 4/3)` is globally asymptotically stable: it is Lyapunov stable, and every solution with
+-- positive initial densities converges to it.
+example : IsLyapunovStable ex.field (2, 4 / 3) ∧
+    ∀ z : ℝ → ℝ × ℝ, ex.IsSolution z → 0 < (z 0).1 → 0 < (z 0).2 →
+      Tendsto z atTop (𝓝 (2, 4 / 3)) :=
+  coexistence_globallyAsymptoticallyStable ex (by rw [ex_effectiveDeath]; norm_num)
+    (by norm_num) (by norm_num) ex_field (by rw [ex_effectiveDeath]; norm_num [ex])
+
+/-- The parameters `γ = 1`, `β = 1`, `δ = 1/2`, `α = 0` and `ξ = 1/4`. -/
+noncomputable def zeroHandling : Params :=
+  ⟨1, 1, 1 / 2, 0, 1 / 4, by norm_num, by norm_num, by norm_num, le_rfl, by norm_num⟩
+
+private theorem zeroHandling_effectiveDeath : effectiveDeath zeroHandling = 1 / 4 := by
+  norm_num [effectiveDeath, zeroHandling]
+
+private theorem zeroHandling_field : zeroHandling.field (1 / 2, 3 / 4) = 0 := by
+  norm_num [Params.field, zeroHandling]
+
+-- With `α = 0`, the threshold is `5/3`, while `γ = 1` is not below the classical bound
+-- `1 + α ξ = 1`.
+example : zeroHandling.γ < (1 + zeroHandling.α * zeroHandling.ξ) *
+      (zeroHandling.β + effectiveDeath zeroHandling) /
+        (zeroHandling.β - effectiveDeath zeroHandling) ∧
+    ¬ zeroHandling.γ < 1 + zeroHandling.α * zeroHandling.ξ := by
+  rw [zeroHandling_effectiveDeath]
+  norm_num [zeroHandling]
+
+-- Every solution with positive initial densities converges to `(1/2, 3/4)`.
+example (z : ℝ → ℝ × ℝ) (hz : zeroHandling.IsSolution z) (h₁ : 0 < (z 0).1)
+    (h₂ : 0 < (z 0).2) : Tendsto z atTop (𝓝 (1 / 2, 3 / 4)) :=
+  (coexistence_globallyAsymptoticallyStable zeroHandling
+    (by rw [zeroHandling_effectiveDeath]; norm_num) (by norm_num) (by norm_num) zeroHandling_field
+    (by rw [zeroHandling_effectiveDeath]; norm_num [zeroHandling])).2 z hz h₁ h₂
 
 /-- The parameters `γ = 3`, `β = 1`, `δ = 1/2`, `α = 1` and `ξ = 0`, without additional food. -/
 noncomputable def noFood : Params :=
