@@ -6,7 +6,9 @@ There is a polynomial-time map sending $n \ge 1$ variables to fewer than $4n$ as
 
 Use the linear sample space $x_i = \langle s, v_i \rangle$ over $\mathbb{F}_2$ with vectors $v_i$ any three of which are linearly independent (e.g. $v_i = (1, i)$ in binary with an extra coordinate making sums distinct); it has fewer than $4n$ seeds and the bits are three-wise independent, so the expected fraction of satisfied clauses with at most three literals equals that under uniform assignments, and some seed attains the expectation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The MAX-3SAT objective](../approximability-of-max-3sat/max3-satval.md)
 
