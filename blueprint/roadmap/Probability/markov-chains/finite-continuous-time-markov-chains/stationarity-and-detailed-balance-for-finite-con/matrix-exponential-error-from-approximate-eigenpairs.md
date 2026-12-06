@@ -19,11 +19,13 @@ $$\|V\|_2\le\sqrt{1+\|E\|_2},\qquad \|V^{-1}\|_2\le(1-\|E\|_2)^{-1/2},\qquad \ka
 
 Also $\lambda_{\max}(V\Lambda V^{\mathsf T})\le \lambda_+\|V\|_2^2$, hence it is at most $\lambda_+(1+\|E\|_2)$ when $\|E\|_2<1$. This last estimate concerns the generator of $e^{tV\Lambda V^{\mathsf T}}$, not the definition of $X_B$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Largest eigenvalue](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/lambda-max.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Submultiplicativity of the operator norm](../../../../Analysis/operator-theory/bounded-operators/operator-norm-submultiplicative.md), for the matrix-product estimates.
 - [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md), for the two Gram matrices and the extremal singular values.
