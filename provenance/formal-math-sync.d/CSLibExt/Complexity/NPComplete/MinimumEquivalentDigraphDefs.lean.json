@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/MinimumEquivalentDigraphDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "32f933e5441955465a124a87ad42005ef0c834b340a140dba49a30bf8d441173", "rationale": "Add a module docstring naming the wanted module the definitions come from."}
+  ]
+}
