@@ -13,6 +13,7 @@ Theorems saying that a Boolean function $f : \{-1, 1\}^n \to \{-1, 1\}$ with a s
 - [Level-k Inequalities](level-k-inequality.md)
 - [Fourier expansion of the coordinate derivative](bool-fourier-coeff-coord-derivative.md)
 - [Corollary 9.12: stable influences of Boolean functions](stable-influence-third-le.md)
+- [Odd functions have odd-degree Fourier weight](odd-function-noise-stability.md)
 
 ## Related topics
 
