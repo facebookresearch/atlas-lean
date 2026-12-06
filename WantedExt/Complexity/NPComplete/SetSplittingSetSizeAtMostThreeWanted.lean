@@ -20,10 +20,9 @@ Southeastern Conference on Combinatorics, Graph Theory, and Computing*, Utilitas
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.SetSplittingWanted
+public import CSLibExt.Complexity.NPComplete.SetSplittingSetSizeAtMostThreeDefs
 
 @[expose] public section
 
@@ -48,33 +47,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: it is a well-formed SET SPLITTING instance (every set is a
-duplicate-free list of elements of `S`), and every set has at most three elements. -/
-def WellFormed (i : SetSplitting.SetSplittingInstance) : Prop :=
-  SetSplitting.WellFormed i ∧ ∀ c ∈ i.2, c.length ≤ 3
+/-- **SET SPLITTING belongs to NP for sets of size at most 3.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted setSplittingSetSizeAtMostThree_mem_NP :
+    setSplittingSetSizeAtMostThreeDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- SET SPLITTING with sets of size at most 3 as a decision problem over bitstrings. -/
-noncomputable def setSplittingSetSizeAtMostThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SetSplitting.SetSplittingInstance) x with
-  | some i => decide (WellFormed i ∧ SetSplitting.SetSplittingFeasible i)
-  | none => false
+/-- **SAT reduces to SET SPLITTING for sets of size at most 3.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- **SET SPLITTING is NP-complete for sets of size at most 3.** Source: Garey and Johnson
-(1979), [SP4]; Lovász (1973). -/
-public theorem_wanted setSplittingSetSizeAtMostThree_npComplete :
-    setSplittingSetSizeAtMostThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L setSplittingSetSizeAtMostThreeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP4]; Lovász (1973). -/
+public theorem_wanted satDec_polyManyOneRed_setSplittingSetSizeAtMostThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec setSplittingSetSizeAtMostThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.SetSplittingSetSizeAtMostThree

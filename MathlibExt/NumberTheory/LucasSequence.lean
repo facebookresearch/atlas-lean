@@ -83,6 +83,32 @@ def lucasNumber : ℕ → ℕ
   | 1 => 1
   | n + 2 => lucasNumber (n + 1) + lucasNumber n
 
+/- The defining value of the Lucas numbers at zero. -/
+theorem lucasNumber_zero : lucasNumber 0 = 2 := rfl
+
+/- The defining value of the Lucas numbers at one. -/
+theorem lucasNumber_one : lucasNumber 1 = 1 := rfl
+
+/- The defining recurrence of the Lucas numbers. -/
+theorem lucasNumber_add_two (n : ℕ) :
+    lucasNumber (n + 2) = lucasNumber (n + 1) + lucasNumber n := rfl
+
+/-- **Lucas numbers from neighboring Fibonacci numbers.** For every natural number $m$,
+$L_{m+1} = F_m + F_{m+2}$, with $L_0 = 2$, $L_1 = 1$, $F_0 = 0$, and $F_1 = 1$. -/
+theorem lucasNumber_add_one_eq_fib_add_fib (m : ℕ) :
+    lucasNumber (m + 1) = Nat.fib m + Nat.fib (m + 2) := by
+  induction m using Nat.twoStepInduction with
+  | zero => rfl
+  | one => rfl
+  | more m ih1 ih2 =>
+    have l3 : lucasNumber (m + 3) = lucasNumber (m + 2) + lucasNumber (m + 1) := rfl
+    have l2 : lucasNumber (m + 2) = Nat.fib (m + 1) + Nat.fib (m + 3) := ih2
+    have f2 : Nat.fib (m + 2) = Nat.fib m + Nat.fib (m + 1) := Nat.fib_add_two
+    have f3 : Nat.fib (m + 3) = Nat.fib (m + 1) + Nat.fib (m + 2) := Nat.fib_add_two
+    have f4 : Nat.fib (m + 4) = Nat.fib (m + 2) + Nat.fib (m + 3) := Nat.fib_add_two
+    change lucasNumber (m + 3) = Nat.fib (m + 2) + Nat.fib (m + 4)
+    omega
+
 /-- **The Lucas sequence $U(1, -1)$ is the Fibonacci sequence.** For every natural number $n$,
 the $n$-th term of the Lucas sequence $U(1, -1)$ equals the Fibonacci number $F_n$, where
 $F_0 = 0$, $F_1 = 1$ and $F_{n+2} = F_{n+1} + F_n$. -/
@@ -99,12 +125,32 @@ theorem lucasU_fibonacciLucasParams (n : ℕ) :
         _ = (Nat.fib (n + 1) : ℤ) + (Nat.fib n : ℤ) := by rw [ih1, ih2]
         _ = (Nat.fib (n + 2) : ℤ) := by rw [Nat.fib_add_two, Nat.cast_add, add_comm]
 
+/-- **First term of the companion Lucas sequence $V(P,Q)$.** At index one, $V_1=P$ for every
+pair of Lucas sequence parameters $(P,Q)$ with $Q\ne 0$. -/
+theorem lucasV_one (params : LucasSequenceParams) : lucasV params 1 = params.p := rfl
+
 /-- **Recurrence for the Lucas sequence $U(P, Q)$.** For Lucas sequence parameters $(P, Q)$ and
 every natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies
 $U_{n+2} = P U_{n+1} - Q U_n$. -/
 theorem lucasU_add_two (params : LucasSequenceParams) (n : ℕ) :
     lucasU params (n + 2) =
       params.p * lucasU params (n + 1) - params.q * lucasU params n := rfl
+
+/-- **Initial zero of the Lucas sequence.** For any parameters, $U_0=0$. -/
+theorem lucasU_zero (params : LucasSequenceParams) : lucasU params 0 = 0 := rfl
+
+/-- **Initial one of the Lucas sequence.** For any parameters, $U_1=1$. -/
+theorem lucasU_one (params : LucasSequenceParams) : lucasU params 1 = 1 := rfl
+
+/-- **Recurrence for the companion Lucas sequence $V(P, Q)$.** For Lucas sequence parameters
+$(P, Q)$ and every natural number $n$, the sequence $V = V(P, Q)$ satisfies
+$V_{n+2} = P V_{n+1} - Q V_n$. -/
+theorem lucasV_add_two (params : LucasSequenceParams) (n : ℕ) :
+    lucasV params (n + 2) =
+      params.p * lucasV params (n + 1) - params.q * lucasV params n := rfl
+
+/-- **Initial value of the companion Lucas sequence.** For any parameters, $V_0 = 2$. -/
+theorem lucasV_zero (params : LucasSequenceParams) : lucasV params 0 = 2 := rfl
 
 /-- **Cassini's identity for Lucas sequences.** For Lucas sequence parameters $(P, Q)$ and every
 natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies
@@ -117,7 +163,7 @@ theorem lucasU_cassini (params : LucasSequenceParams) (n : ℕ) :
   | succ n ih =>
     have r1 := lucasU_add_two params n
     have r2 := lucasU_add_two params (n + 1)
-    show lucasU params (n + 2) ^ 2 -
+    change lucasU params (n + 2) ^ 2 -
         lucasU params (n + 1) * lucasU params (n + 3) = params.q ^ (n + 1)
     linear_combination
       lucasU params (n + 2) * r1 + params.q * ih - lucasU params (n + 1) * r2

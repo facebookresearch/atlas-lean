@@ -20,6 +20,7 @@
 - [Double-perfect partitions from perfect partitions](is-double-perfect-one-iff.md)
 - [Lee's two forms of double-perfect partitions](double-perfect-lee-forms.md)
 - [Characterization of Type-A double-perfect partitions](is-type-adouble-perfect-iff.md)
+- [Perfect partitions give unique subpartitions](is-perfect-partition-iff-exists-unique.md)
 - [Shapes of Type-A double-perfect partitions](type-adouble-perfect-forms.md)
 - [Number of Type-A double-perfect partitions](type-adouble-perfect-ncard.md)
 - [Adding equal parts to a Type-A double-perfect partition](is-type-adouble-perfect-add-replicate.md)
