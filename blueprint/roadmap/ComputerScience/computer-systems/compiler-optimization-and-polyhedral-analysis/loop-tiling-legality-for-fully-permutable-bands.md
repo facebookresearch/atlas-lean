@@ -22,10 +22,6 @@ $$
 
 - **Sufficiency.** Suppose $B$ is fully permutable and $(\vec{i}, \vec{j})$ is a dependent pair with $\vec{d} = \vec{j} - \vec{i} \in \mathcal{V}$. If $d_r > 0$ for some outer index $r < \ell$, the outer prefix already orders $\vec{i}$ before $\vec{j}$. Otherwise $d_1 = \dots = d_{\ell-1} = 0$ and $d_m \ge 0$ for all $m \in B$, so $i_m \le j_m$ implies $\lfloor i_m / s_m \rfloor \le \lfloor j_m / s_m \rfloor$ for every $m \in B$. Either some tile index strictly increases ($t_m(\vec{i}) < t_m(\vec{j})$, placing the tile of $\vec{i}$ lexicographically before the tile of $\vec{j}$), or all tile indices agree, in which case the intra-tile coordinates preserve $\vec{i} \prec_{\mathrm{lex}} \vec{j}$.
 
-## Expansion
-
-The converse also holds, though no source checked here states it, so it is not part of the statement: if the tiling is legal for every choice of positive tile sizes, the band is fully permutable. Suppose some dependence $(\vec{i}, \vec{j})$ has $d_1 = \dots = d_{\ell-1} = 0$ and $d_m < 0$ for some $m \in B$ (so $i_m > j_m \ge 0$). Because $\mathcal{D} \subset \mathbb{N}^d$, choosing tile sizes $s_q > \max(i_q, j_q)$ for *every* preceding band index $q \in \{\ell, \dots, m - 1\}$ forces $t_q(\vec{i}) = t_q(\vec{j}) = 0$ (since $0 \le i_q, j_q < s_q$) for all $q < m$, while choosing $s_m = 1$ gives $t_m(\vec{i}) = i_m > j_m = t_m(\vec{j})$. Thus $\vec{j}$'s tile executes strictly before $\vec{i}$'s tile, violating the dependence. (For unnormalized domains with negative indices, the same construction applies after shifting the tile origin below $\min(i_q, j_q)$.)
-
 ## Depends on
 
 - [Array data dependence, dependence polyhedra, and distance vectors](array-data-dependence-and-distance-vectors.md)
