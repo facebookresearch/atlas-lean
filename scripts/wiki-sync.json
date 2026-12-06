@@ -95484,6 +95484,7 @@
 "MathlibExt.GameTheory.UnilateralPath.neg_pathIntegral_eq_sum_cost_of_payoff_eq_neg_cost": "0bcdb88cf2175782",
 "MathlibExt.GameTheory.UnilateralPath.pathIntegral": "164aad21de629052",
 "MathlibExt.GameTheory.UnilateralPath.pathIntegral_eq_sum": "dc4c3db2fbf3a620",
+"MathlibExt.GameTheory.VCGBudgetBalanceWanted.exists_clarke_public_project_counterexample": "0b8bf4737920490f",
 "MathlibExt.GameTheory.WeakDominanceStep": "b383eb537272bf3a",
 "MathlibExt.GameTheory.Yao.yao_exists_det": "760efeec9ba17d34",
 "MathlibExt.GameTheory.Yao.yao_exists_input": "f0d03b104ee46d15",
