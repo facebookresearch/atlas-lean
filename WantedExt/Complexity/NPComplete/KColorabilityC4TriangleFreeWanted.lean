@@ -23,6 +23,7 @@ doi:10.55016/ojs/cdm.v2i1.61890, Theorem 2.3 and Corollary 2.4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -72,11 +73,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed CHROMATIC NUMBER OF H-FREE GRAPHS instance for
@@ -94,13 +93,18 @@ noncomputable def kColorabilityC4TriangleFreeDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **GRAPH K-COLORABILITY OF (C4,TRIANGLE)-FREE GRAPHS is NP-complete.** Source: Garey and
-Johnson (1979), [GT4]; Král', Kratochvíl, Tuza and Woeginger (2001); Kamiński and Lozin (2007),
-Corollary 2.4. -/
-public theorem_wanted kColorabilityC4TriangleFree_npComplete :
-    kColorabilityC4TriangleFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kColorabilityC4TriangleFreeDec
+/-- **GRAPH K-COLORABILITY OF (C4,TRIANGLE)-FREE GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted kColorabilityC4TriangleFree_mem_NP :
+    kColorabilityC4TriangleFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH K-COLORABILITY OF (C4,TRIANGLE)-FREE GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Král', Kratochvíl, Tuza
+and Woeginger (2001); Kamiński and Lozin (2007), Corollary 2.4. -/
+public theorem_wanted satDec_polyManyOneRed_kColorabilityC4TriangleFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kColorabilityC4TriangleFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.KColorabilityC4TriangleFree

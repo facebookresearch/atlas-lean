@@ -15,3 +15,4 @@
 - [Positive-time C² regularity for bounded continuous initial velocity](burgers-solution-cont-diff-on-of-bounded.md)
 - [Classical Burgers solutions for bounded continuous initial velocity](burgers-solution-burgers-of-bounded.md)
 - [Classical existence for the Burgers initial-value problem with bounded data](burgers-solution-solves-initial-value-of.md)
+- [Bounded classical Burgers initial value uniqueness](bounded-classical-burgers-initial-value-uniquene/README.md)
