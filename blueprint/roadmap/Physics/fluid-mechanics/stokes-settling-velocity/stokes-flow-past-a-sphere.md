@@ -20,14 +20,6 @@ Then:
 
     $$F = \int_{|x| = R}\sigma n\,dA = 6\pi\mu R\,U .$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The field is the uniform stream plus a Stokeslet, the flow of a point force, with strength fixed by $-\tfrac{3R}{4}$, plus a potential dipole with strength $-\tfrac{R^3}{4}$. Each term solves the Stokes equations: the Stokeslet carries the pressure $p - P_\infty$, while the dipole is the gradient of a harmonic function and needs no pressure. On $r = R$ the two corrections cancel the stream exactly, which is how the strengths are chosen. On the sphere the nonambient pressure traction $-(p-P_\infty)n = \tfrac{3\mu}{2R^3}(U\cdot x)\,x$ cancels the normal part of the viscous traction, leaving the constant vector $\tfrac{3\mu}{2R}U$; multiplying by the area $4\pi R^2$ gives the drag. Balancing this drag against the buoyant weight of a sphere gives the settling velocity of [Stokes force balance gives the terminal settling velocity](terminal-velocity.md). By [Helmholtz's minimum-dissipation theorem for Stokes flow](helmholtz-minimum-dissipation-theorem.md), in a bounded region a Stokes flow is determined by its boundary velocity. Stokes flow neglects inertia: it describes the flow when the Reynolds number $\rho|U|R/\mu$ is small.
