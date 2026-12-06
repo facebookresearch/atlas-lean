@@ -6,6 +6,8 @@ $g'$ assign to each variable in $\beta$ a term of $L$ with variables in a type $
 $g(a) = g'(a)$ for every $a \in \beta$, then substituting $g$ into $s$ gives the same term as
 substituting $g'$ into $s$.
 
+The formal statement takes $\beta$ and $\gamma$ in one common universe.
+
 ## Sources
 
-- D. van Dalen, *Logic and Structure*, 5th ed., Springer 2013, §3.1.
+- [`Cslib.Logic.FOL.subst_congr`](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/CompletenessUncountable.lean#L408-L416), the exact formal statement and proof.
