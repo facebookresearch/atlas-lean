@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.IncompleteExponentialSum
 public import MathlibExt.NumberTheory.LogarithmicCompletion
 public import MathlibExt.NumberTheory.ReciprocalSineSum
 public import MathlibExt.NumberTheory.WeightedSineSum
+public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteMonicCubicSumLt
 
 /-!
 # Explicit estimates for incomplete exponential sums (statements)
@@ -35,6 +36,8 @@ are proved in `MathlibExt.NumberTheory.LogarithmicCompletion`. The reciprocal si
 proved in `MathlibExt.NumberTheory.ReciprocalSineSum`, together with the bound
 `sum_min_one_div_abs_sin_lt` for the sum with each term capped at the length.
 Lemmas 3.4 and 3.5 are proved in `MathlibExt.NumberTheory.WeightedSineSum`.
+`norm_incomplete_monic_cubic_sum_lt` is proved in
+`MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteMonicCubicSumLt`.
 -/
 
 namespace MetaMathlibExt
@@ -77,25 +80,6 @@ public theorem_wanted norm_incomplete_quadratic_sum_lt (p : ℕ) (hp : p.Prime) 
     (ha : ¬ (p : ℤ) ∣ a) (B : ℕ) (hB₁ : Real.sqrt p < B) (hB₂ : (B : ℝ) < p / 2) :
     ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((a * x ^ 2 + b * x + c : ℤ) : ℂ) / p)‖ <
       Real.sqrt ((2 / Real.pi) * p * Real.log (16.6 * B ^ 2 / p))
-
-/-- **Bounds for short incomplete exponential sums of monic cubics.** Let $p$ be a prime, write
-$e_p(t) = e^{2\pi i t/p}$, let $b, c$ be integers, let $B$ be an integer with
-$4 p^{1/3} < B < \sqrt{p/12}$, and put $S = \sum_{x=1}^{B} e_p(x^3 + b x^2 + c x)$. Then
-$|S| < (Bp)^{1/4} \left(\log \frac{B^3}{p}\right)^{1/4} (\log (Bp))^{1/4}$ and
-$|S| < (Bp)^{1/4} (\log p)^{1/2}$.
-
-The second bound is stated on the same range $4 p^{1/3} < B < \sqrt{p/12}$ as the first,
-although the source states it for $B < \sqrt{p/12}$.
-
-Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
-(2025), Article A48, Theorem 1.4 (`integers-2025-A48-thm-1-4`). -/
-public theorem_wanted norm_incomplete_monic_cubic_sum_lt (p : ℕ) (hp : p.Prime) (b c : ℤ)
-    (B : ℕ) (hB₁ : 4 * (p : ℝ) ^ ((1 : ℝ) / 3) < B) (hB₂ : (B : ℝ) < Real.sqrt (p / 12)) :
-    ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((x ^ 3 + b * x ^ 2 + c * x : ℤ) : ℂ) / p)‖ <
-        ((B : ℝ) * p) ^ ((1 : ℝ) / 4) * Real.log ((B : ℝ) ^ 3 / p) ^ ((1 : ℝ) / 4) *
-          Real.log ((B : ℝ) * p) ^ ((1 : ℝ) / 4) ∧
-      ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((x ^ 3 + b * x ^ 2 + c * x : ℤ) : ℂ) / p)‖ <
-        ((B : ℝ) * p) ^ ((1 : ℝ) / 4) * Real.log p ^ ((1 : ℝ) / 2)
 
 /-- **Explicit completion bound for incomplete exponential sums.** Let $p$ be a prime, write
 $e_p(t) = e^{2\pi i t/p}$, let $f$ be a polynomial with integer coefficients whose reduction
