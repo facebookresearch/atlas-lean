@@ -22880,6 +22880,7 @@
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/PrionCompetitiveExclusionWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
+  "WantedExt/Biology/ProfileLikelihoodPredictionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SIRPeakWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global behaviour of the SIR model"},
   "WantedExt/Biology/SameSignSelfRegulationWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SingleCausalProfileLikelihoodWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
