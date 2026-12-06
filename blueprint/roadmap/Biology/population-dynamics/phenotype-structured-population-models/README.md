@@ -8,6 +8,7 @@ Non-local partial differential equations for a population density $n(t,x,y)$ str
 - [Wkb Residual](wkb-residual.md)
 - [Formal Approximation](formal-approximation.md)
 - [Formal Front](formal-front.md)
+- [Exists monomorphic invasion fronts](exists-monomorphic-invasion-fronts.md)
 - [Monomorphic invasion fronts in phenotype-structured pressure-driven models](monomorphic-invasion-fronts-in-phenotype-structured-models.md)
 - [Plasmid-load structured populations](plasmid-load-structured-populations/README.md)
 - [Plasticity-structured cell population model](plasticity-structured-cell-population-model/README.md)
@@ -15,4 +16,3 @@ Non-local partial differential equations for a population density $n(t,x,y)$ str
 - [Competing phenotype-structured populations](competing-phenotype-structured-populations/README.md)
 - [Motility and resistance evolution in antibiotic gradients](motility-and-resistance-evolution-in-antibiotic-gradients/README.md)
 - [Parametrically heterogeneous population models](parametrically-heterogeneous-population-models/README.md)
-- [Exists monomorphic invasion fronts](exists-monomorphic-invasion-fronts.md)
