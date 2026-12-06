@@ -167105,6 +167105,8 @@
 "WantedExt.Biology.QuinticHopfWanted.radialField": "ef54bd7d5adacb9a",
 "WantedExt.Biology.QuinticHopfWanted.radialSlope": "d3ab85570ea1443b",
 "WantedExt.Biology.QuinticHopfWanted.squaredAmplitude": "c25ed0bbf99e7bb8",
+"WantedExt.Biology.QuotientCombinerWanted.quotientCombiner": "5fc10c25f9bff209",
+"WantedExt.Biology.QuotientCombinerWanted.quotientCombiner_valid_and_admissible": "ef2a4a4bd55675d7",
 "WantedExt.Biology.RangeRSIRCriticalProbabilityWanted.collisionConstant": "dc4a8fe0f4e9c120",
 "WantedExt.Biology.RangeRSIRCriticalProbabilityWanted.collisionTerm": "65a6e7358e6449e5",
 "WantedExt.Biology.RangeRSIRCriticalProbabilityWanted.criticalCorrection": "6ff1d3cc260eef51",
