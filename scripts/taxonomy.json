@@ -1731,6 +1731,7 @@
   "WantedExt/Analysis/IntegrableKernelBoundedSignalConvolutionWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Convolution of an integrable kernel with a bounded signal"},
   "WantedExt/Analysis/IsingChainTransferMatrixWanted": {"to": "StatisticalMechanics/exact-solutions", "title": "Exact solutions and duality"},
   "WantedExt/Analysis/NaturalCubicSplineWanted": {"to": "Analysis/numerical-analysis", "title": "Polynomial and spline interpolation"},
+  "WantedExt/Analysis/RandomReshufflingWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Random reshuffling"},
   "WantedExt/Analysis/RudinHInfinityArcLimitsWanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Limits of bounded analytic functions along rotated arcs"},
   "WantedExt/Analysis/ScalarAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
   "MathlibExt/RingTheory/DedekindDomain/PrimeAvoidingGenerator": {"to": "RingTheory/dedekind-domains", "title": "Fractional ideals"},
