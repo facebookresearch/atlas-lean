@@ -20,16 +20,21 @@ import Mathlib.Tactic.Linarith
 /-! # Revenue curves of continuous densities on compact intervals
 
 A bidder's value has a continuous positive density `f` on `[a, b]` with `∫_a^b f = 1`. The
-probability of a value above the price `v` is `S v = 1 - ∫_a^v f`, a continuous strictly
-decreasing bijection from `[a, b]` onto `[0, 1]`. Posting the price `v` sells with probability
-`S v` and earns `v * S v`, so the *revenue curve* `R` is determined on `[0, 1]` by
-`R (S v) = v * S v` (Alaei et al. 2019, §2: `R q = q F⁻¹(1 - q)`). The bidder is *regular*
-when its revenue curve is concave on `[0, 1]` (same section).
+probability of a value above the price `v` is `S v = 1 - F v`, where `F v = ∫_a^v f`; `S` is a
+continuous strictly decreasing bijection from `[a, b]` onto `[0, 1]`. Posting the price `v`
+sells with probability `S v` and earns `v * S v`, so the *revenue curve* `R` is determined on
+`[0, 1]` by `R (S v) = v * S v`, that is `R q = q F⁻¹(1 - q)` (Bulow and Roberts 1989, §III,
+step 2, where `R` is total revenue as a function of the quantity `q` and its derivative is the
+marginal revenue). The bidder is *regular* here when its revenue curve is concave on `[0, 1]`.
+This is a weak form of the regular case of Bulow and Roberts (1989, §III), whose marginal
+revenue is decreasing, and of Myerson's regularity (1981, §5), which asks that the virtual
+valuation `v - (1 - F v) / f v`, the marginal revenue at `q = S v`, be strictly increasing in
+`v`.
 
 This is the class of distributions treated here: continuous, positive densities on compact
 intervals. It has no atoms and no unbounded support, so it is a proper subclass of the regular
-distributions of the paper (whose worst cases, triangular instances, have atoms); every
-theorem below is stated for this class only.
+distributions of Alaei et al. (2019), whose worst cases, triangular instances, have atoms;
+every theorem below is stated for this class only.
 
 The definitions avoid choosing a quantile function: `IsDensityRevenueCurve f a b R` states the
 defining identity, `densityRevenueCurve` is one such curve, and any two agree on `[0, 1]`
@@ -45,6 +50,15 @@ defining identity, `densityRevenueCurve` is one such curve, and any two agree on
   sale probability.
 * `uniform_isDensityRevenueCurve`, `uniform_isRegularDensity`: the uniform law on `[0, 1]` has
   revenue curve `q (1 - q)` and is regular.
+
+## References
+
+* S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, "Optimal auctions vs.
+  anonymous pricing", *Games Econ. Behav.* 118 (2019), 494–510.
+* J. Bulow and J. Roberts, "The simple economics of optimal auctions", *J. Political Econ.*
+  97(5) (1989), 1060–1090, §III (revenue and marginal revenue curves, the regular case).
+* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §5
+  (regularity).
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
@@ -73,6 +87,8 @@ variable (hfc : ContinuousOn f (Icc a b)) (hfpos : ∀ t ∈ Icc a b, 0 < f t)
   (hf1 : ∫ t in a..b, f t = 1)
 include hfc hfpos
 
+/-- For a continuous positive density on `[a, b]`, the sale probability `S` is strictly
+decreasing on `[a, b]`. -/
 theorem survival_strictAntiOn : StrictAntiOn (survival f a) (Icc a b) := by
   intro x hx y hy hxy
   have hfxy : IntervalIntegrable f volume x y :=
@@ -85,10 +101,14 @@ theorem survival_strictAntiOn : StrictAntiOn (survival f a) (Icc a b) := by
   have := intervalIntegral.integral_add_adjacent_intervals hfax hfxy
   unfold survival; linarith
 
+/-- For a continuous positive density on `[a, b]`, distinct prices in `[a, b]` have distinct
+sale probabilities. -/
 theorem survival_injOn : InjOn (survival f a) (Icc a b) :=
   (survival_strictAntiOn hfc hfpos).injOn
 
 omit hfpos in
+/-- For a density continuous on `[a, b]` with `a < b`, the sale probability `S` is continuous on
+`[a, b]`. -/
 theorem continuousOn_survival (hab : a < b) : ContinuousOn (survival f a) (Icc a b) := by
   have := intervalIntegral.continuousOn_primitive_interval
     (show IntegrableOn f (uIcc a b) by rw [uIcc_of_le hab.le]; exact hfc.integrableOn_Icc)
@@ -96,6 +116,8 @@ theorem continuousOn_survival (hab : a < b) : ContinuousOn (survival f a) (Icc a
   exact continuousOn_const.sub this
 
 include hf1 in
+/-- For a continuous positive density on `[a, b]` with `∫_a^b f = 1` and `a < b`, every price in
+`[a, b]` sells with probability in `[0, 1]`. -/
 theorem survival_mem (hab : a < b) {v : ℝ} (hv : v ∈ Icc a b) : survival f a v ∈ Icc (0 : ℝ) 1 := by
   have hanti := (survival_strictAntiOn hfc hfpos).antitoneOn
   have h1 : survival f a a = 1 := by simp [survival]
@@ -120,6 +142,8 @@ when one exists (`Function.invFunOn`). -/
 noncomputable def densityRevenueCurve (f : ℝ → ℝ) (a b : ℝ) (q : ℝ) : ℝ :=
   q * Function.invFunOn (survival f a) (Icc a b) q
 
+/-- For a continuous positive density on `[a, b]`, `densityRevenueCurve f a b` is a revenue
+curve of `f`. -/
 theorem isDensityRevenueCurve_densityRevenueCurve
     (hfc : ContinuousOn f (Icc a b)) (hfpos : ∀ t ∈ Icc a b, 0 < f t) :
     IsDensityRevenueCurve f a b (densityRevenueCurve f a b) := by
@@ -165,6 +189,7 @@ theorem integral_payment_mul_density_le_revenueCurve {Q P R : ℝ → ℝ} (hab 
 
 /-! ### The uniform law on `[0, 1]` -/
 
+/-- For the density `1` with lowest value `0`, `S v = 1 - v` for every `v`. -/
 theorem uniform_survival {v : ℝ} : survival (fun _ => 1) 0 v = 1 - v := by
   simp [survival]
 
@@ -175,6 +200,7 @@ theorem uniform_isDensityRevenueCurve :
   intro v _
   rw [uniform_survival, uniformRevenueCurve]; ring
 
+/-- The uniform revenue curve `q ↦ q (1 - q)` is concave on `[0, 1]`. -/
 theorem concaveOn_uniformRevenueCurve : ConcaveOn ℝ (Icc 0 1) uniformRevenueCurve := by
   have hsq : ConvexOn ℝ (Icc (0 : ℝ) 1) fun q : ℝ => q ^ 2 :=
     (convexOn_pow 2).subset Icc_subset_Ici_self (convex_Icc 0 1)

@@ -19,27 +19,31 @@ import Mathlib.MeasureTheory.Integral.Layercake
 
 /-! # Anonymous reserve versus anonymous pricing: the `π²/6` upper bound
 
-For finitely many independent bidders with arbitrary real value laws `μ i` (not necessarily
-identical, regular, bounded or integrable), the second-price auction with a common reserve `r`
-collects `reserveReceipt r b`; its expected revenue is measured in `ℝ≥0∞`,
+For finitely many (at least one) independent bidders with arbitrary probability laws `μ i` on
+`ℝ` (not necessarily identical, regular, bounded or integrable), the second-price auction with a
+common reserve `r` collects `reserveReceipt r b`. The revenue is the lower integral
 
-`anonymousReserveRevenue μ r = ∫⁻ b, ENNReal.ofReal (reserveReceipt r b) ∂Measure.pi μ`,
+`anonymousReserveRevenue μ r = ∫⁻ b, ENNReal.ofReal (reserveReceipt r b) ∂Measure.pi μ`
 
-so it is meaningful even when the second-highest value has infinite mean. The anonymous
+in `ℝ≥0∞`, so it is meaningful even when the second-highest value has infinite mean. For
+`r ≥ 0` the receipt is nonnegative and this is the expected revenue; for `r < 0` negative
+receipts are counted as `0`. The anonymous
 reserve benchmark `anonymousReserveBenchmark μ` is its supremum over reserves `r ≥ 0`, next to
 the anonymous pricing benchmark `anonymousPricingBenchmark μ` over common prices.
 
 ## Main results
 
-* `reserveReceipt_eq_ite`, `anonymousReceipt_eq_ite`: the receipts in terms of `highestBid` and
-  `secondHighestBid`.
-* `anonymousReserveRevenue_eq`: `AR(r) = r P(highestBid ≥ r) + ∫_{t > r} P(secondHighestBid > t) dt`
-  (Cesa-Bianchi, Gentile and Mansour; Lemma 7 of Jin, Lu, Tang and Xiao), by the layer-cake
-  formula.
+* `reserveReceipt_eq_ite`, `anonymousReceipt_eq_ite`: for a reserve or price `≥ 0`, the receipts
+  in terms of `highestBid` and `secondHighestBid`.
+* `anonymousReserveRevenue_eq`: for `r ≥ 0`,
+  `AR(r) = r P(highestBid ≥ r) + ∫_{t > r} P(secondHighestBid > t) dt`, by the layer-cake
+  formula. This is the inclusive-tail form of Lemma 7 of Jin, Lu, Tang and Xiao (due to
+  Cesa-Bianchi, Gentile and Mansour): a value equal to the reserve sells.
 * `one_sub_div_le_prod_of_benchmark_le`: if anonymous pricing earns at most `A`, then
   `∏ μ i (Iio x) ≥ 1 - A/x` (first-order bound on the highest value).
-* `pi_lt_secondHighestBid_le_of_benchmark_le`: then also `P(secondHighestBid > t) ≤ 1 - Ψ₂(t)`
-  for `t > A` (second-order bound).
+* `pi_lt_secondHighestBid_le_of_benchmark_le`: then also
+  `P(secondHighestBid > t) ≤ tailBound (A / t) = 1 - c (1 - log c)` with `c = 1 - A / t`, for
+  `t > A > 0` (second-order bound).
 * `anonymousReserveBenchmark_le`: `AR ≤ (π²/6) · AP` (Theorem 2 of Jin, Lu, Tang and Xiao,
   upper bound).
 * `integrable_reserveReceipt`, `ofReal_integral_reserveReceipt`: when `AP < ∞` the receipt at
@@ -51,7 +55,8 @@ the anonymous pricing benchmark `anonymousPricingBenchmark μ` over common price
   *SIAM Journal on Computing*, doi:10.1137/19M126178X; §4 and Theorem 2 of the author version
   arXiv:1804.00480v2 (2020).
 * N. Cesa-Bianchi, C. Gentile and Y. Mansour, "Regret minimization for reserve prices in
-  second-price auctions", *IEEE Transactions on Information Theory* 61 (2015).
+  second-price auctions", *IEEE Transactions on Information Theory* 61(1) (2015), 549–564;
+  the revenue formula as cited in Lemma 7 of Jin, Lu, Tang and Xiao.
 -/
 
 open MeasureTheory Finset Real Filter Topology Set
@@ -63,7 +68,10 @@ variable {n : ℕ}
 
 section Receipts
 
-/-- A common price `p ≥ 0` sells exactly when it is at most `highestBid`. -/
+/-- For a common price `p ≥ 0`, `anonymousReceipt p b = if p ≤ highestBid b then p else 0`.
+For `p > 0` the price sells exactly when some bid reaches it. At `p = 0` both sides are `0`
+whatever the bids: `0 ≤ highestBid b` always holds because the highest bid is clamped at `0`,
+so the identity does not say that the price sells. -/
 theorem anonymousReceipt_eq_ite {p : ℝ} (hp : 0 ≤ p) (b : Fin n → ℝ) :
     anonymousReceipt p b = if p ≤ highestBid b then p else 0 := by
   classical
@@ -73,7 +81,8 @@ theorem anonymousReceipt_eq_ite {p : ℝ} (hp : 0 ≤ p) (b : Fin n → ℝ) :
 
 variable [Nonempty (Fin n)]
 
-/-- The highest other bid, clipped at zero, is the second-highest bid. -/
+/-- With at least one bidder, `max 0 (vickreyPrice b) = secondHighestBid b`: the highest other
+bid, clipped at zero, is the second-highest bid. -/
 theorem max_zero_vickreyPrice (b : Fin n → ℝ) : max 0 (vickreyPrice b) = secondHighestBid b := by
   classical
   have hiff : ∀ x : ℝ, 0 ≤ x → (x < max 0 (vickreyPrice b) ↔ x < secondHighestBid b) := by
@@ -112,8 +121,10 @@ theorem max_zero_vickreyPrice (b : Fin n → ℝ) : max 0 (vickreyPrice b) = sec
   · exact h
   · exact absurd ((hiff _ h1).1 h) (lt_irrefl _)
 
-/-- The receipt of the second-price auction with a reserve `r ≥ 0`, in terms of the highest
-and second-highest bids. -/
+/-- With at least one bidder and a reserve `r ≥ 0`,
+`reserveReceipt r b = if r ≤ highestBid b then max r (secondHighestBid b) else 0`: the item
+sells when some bid reaches the reserve (a bid equal to the reserve sells), at the larger of the
+reserve and the second-highest bid. -/
 theorem reserveReceipt_eq_ite {r : ℝ} (hr : 0 ≤ r) (b : Fin n → ℝ) :
     reserveReceipt r b = if r ≤ highestBid b then max r (secondHighestBid b) else 0 := by
   have hw : ∀ i, b i ≤ b (vickreyWinner b) := vickreyWinner_max b
@@ -139,7 +150,11 @@ end Receipts
 
 section Revenue
 
-/-- Expected anonymous-reserve revenue at reserve `r`, in `ℝ≥0∞` (no integrability needed). -/
+/-- **Anonymous-reserve revenue** at reserve `r`: the lower integral
+`∫⁻ b, ENNReal.ofReal (reserveReceipt r b) ∂Measure.pi μ` in `ℝ≥0∞`, so no integrability is
+needed. Negative receipts count as `0`. For probability laws `μ i` and `r ≥ 0` the receipt is
+nonnegative and this is the expected revenue of the second-price auction with reserve `r` under
+independent values; for `r < 0` it can differ from the expected receipt. -/
 noncomputable def anonymousReserveRevenue [Nonempty (Fin n)] (μ : Fin n → Measure ℝ) (r : ℝ) :
     ℝ≥0∞ :=
   ∫⁻ b, ENNReal.ofReal (reserveReceipt r b) ∂Measure.pi μ
@@ -153,7 +168,9 @@ variable (μ : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
 lemma measurableSet_le_highestBid (p : ℝ) : MeasurableSet {b : Fin n → ℝ | p ≤ highestBid b} :=
   measurableSet_le measurable_const measurable_highestBid
 
-/-- The anonymous receipt at a price `p ≥ 0`, integrated, is `p · P(highestBid ≥ p)`. -/
+/-- For probability laws `μ i` and a price `p ≥ 0`, the expected receipt of the common price `p`
+under independent values satisfies
+`ofReal (∫ v, anonymousReceipt p v ∂Measure.pi μ) = ofReal p * P(p ≤ highestBid)`. -/
 theorem ofReal_integral_anonymousReceipt {p : ℝ} (hp : 0 ≤ p) :
     ENNReal.ofReal (∫ v, anonymousReceipt p v ∂Measure.pi μ) =
       ENNReal.ofReal p * Measure.pi μ {b | p ≤ highestBid b} := by
@@ -167,14 +184,18 @@ theorem ofReal_integral_anonymousReceipt {p : ℝ} (hp : 0 ≤ p) :
     rw [ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.one_ne_top hQ)]
   · simp [expectedAnonymousRevenue_eq]
 
-theorem ofReal_integral_anonymousReceipt_le {p : ℝ} (hp : 0 ≤ p) :
+/-- For probability laws `μ i` and a price `p ≥ 0`,
+`ofReal p * P(p ≤ highestBid) ≤ anonymousPricingBenchmark μ`: the sale probability times the
+price is at most the anonymous pricing benchmark. -/
+theorem ofReal_mul_measure_le_highestBid_le_anonymousPricingBenchmark {p : ℝ} (hp : 0 ≤ p) :
     ENNReal.ofReal p * Measure.pi μ {b | p ≤ highestBid b} ≤ anonymousPricingBenchmark μ := by
   rw [← ofReal_integral_anonymousReceipt μ hp]
   exact ofReal_integral_anonymousReceipt_le_benchmark μ hp
 
 omit [∀ i, IsProbabilityMeasure (μ i)] in
-/-- Shift of a set integral over a ray. -/
-lemma setLIntegral_Ioi_zero_comp_add (g : ℝ → ℝ≥0∞) (p : ℝ) :
+/-- Translation of a lower integral over a ray:
+`∫⁻ t in Ioi 0, g (p + t) = ∫⁻ t in Ioi p, g t`. -/
+private lemma setLIntegral_Ioi_zero_comp_add (g : ℝ → ℝ≥0∞) (p : ℝ) :
     ∫⁻ t in Ioi 0, g (p + t) = ∫⁻ t in Ioi p, g t := by
   rw [← lintegral_indicator measurableSet_Ioi, ← lintegral_indicator measurableSet_Ioi,
     ← lintegral_add_right_eq_self (μ := volume) ((Ioi p).indicator g) p]
@@ -202,8 +223,13 @@ lemma reserveReceipt_nonneg {r : ℝ} (hr : 0 ≤ r) (b : Fin n → ℝ) : 0 ≤
   · exact le_rfl
 
 omit [∀ i, IsProbabilityMeasure (μ i)] in
-/-- Lemma 7 of Jin–Lu–Tang–Xiao: for every reserve `r ≥ 0`, as an identity in `ℝ≥0∞`,
-`AR(r) = r P(highestBid ≥ r) + ∫_{t > r} P(secondHighestBid > t) dt`. -/
+/-- **Layer-cake formula for the reserve revenue**, the inclusive-tail form of Lemma 7 of
+Jin–Lu–Tang–Xiao (due to Cesa-Bianchi, Gentile and Mansour). With at least one bidder, for every
+reserve `r ≥ 0`, as an identity in `ℝ≥0∞`,
+`AR(r) = ofReal r * P(r ≤ highestBid) + ∫⁻ t in Ioi r, P(t < secondHighestBid)`. The paper
+prints the first term as `p (1 - D₁(p)) = p P(highest > p)`; the two differ when the highest
+value has an atom at the reserve (one bidder of value `1` with reserve `1` earns `1`, where the
+printed form gives `0`), and the inclusive form here follows the paper's proof. -/
 theorem anonymousReserveRevenue_eq {r : ℝ} (hr : 0 ≤ r) :
     anonymousReserveRevenue μ r =
       ENNReal.ofReal r * Measure.pi μ {b | r ≤ highestBid b} +
@@ -247,8 +273,8 @@ theorem anonymousReserveRevenue_eq {r : ℝ} (hr : 0 ≤ r) :
     exact lt_max_of_lt_left (by linarith)
 
 omit [Nonempty (Fin n)] in
-/-- First-order bound: if anonymous pricing earns at most `A ≥ 0`, then
-`∏ μ i (Iio x) ≥ 1 - A/x` at every price `x > 0`. -/
+/-- First-order bound: for probability laws `μ i`, if `anonymousPricingBenchmark μ ≤ ofReal A`
+with `A ≥ 0`, then `1 - A / x ≤ ∏ μ i (Iio x)` at every price `x > 0`. -/
 theorem one_sub_div_le_prod_of_benchmark_le {A : ℝ} (hA : 0 ≤ A)
     (hAP : anonymousPricingBenchmark μ ≤ ENNReal.ofReal A) {x : ℝ} (hx : 0 < x) :
     1 - A / x ≤ ∏ i, (μ i (Iio x)).toReal := by
@@ -260,8 +286,10 @@ theorem one_sub_div_le_prod_of_benchmark_le {A : ℝ} (hA : 0 ≤ A)
   linarith
 
 omit [Nonempty (Fin n)] in
-/-- Second-order bound: if anonymous pricing earns at most `A > 0`, then for `t > A` the upper
-tail of the second-highest bid is at most `1 - Ψ₂(t) = tailBound (A/t)`. -/
+/-- Second-order bound: for probability laws `μ i`, if `anonymousPricingBenchmark μ ≤ ofReal A`
+with `A > 0`, then for every `t > A` the upper tail of the second-highest bid satisfies
+`P(t < secondHighestBid) ≤ ofReal (tailBound (A / t))`, where
+`tailBound (A / t) = 1 - c (1 - log c)` with `c = 1 - A / t`. -/
 theorem pi_lt_secondHighestBid_le_of_benchmark_le {A : ℝ} (hA : 0 < A)
     (hAP : anonymousPricingBenchmark μ ≤ ENNReal.ofReal A) {t : ℝ} (ht : A < t) :
     Measure.pi μ {b | t < secondHighestBid b} ≤ ENNReal.ofReal (tailBound (A / t)) := by
@@ -285,7 +313,9 @@ theorem pi_lt_secondHighestBid_le_of_benchmark_le {A : ℝ} (hA : 0 < A)
   rw [this]
   linarith
 
-/-- The `π²/6` bound at a fixed reserve, for a normalization `AP ≤ A` with `A > 0`. -/
+/-- The `π²/6` bound at a fixed reserve: with at least one bidder and probability laws `μ i`,
+if `anonymousPricingBenchmark μ ≤ ofReal A` with `A > 0`, then every reserve `r ≥ 0` has
+`anonymousReserveRevenue μ r ≤ ofReal (A * (π² / 6))`. -/
 theorem anonymousReserveRevenue_le {A : ℝ} (hA : 0 < A)
     (hAP : anonymousPricingBenchmark μ ≤ ENNReal.ofReal A) {r : ℝ} (hr : 0 ≤ r) :
     anonymousReserveRevenue μ r ≤ ENNReal.ofReal (A * (π ^ 2 / 6)) := by
@@ -318,14 +348,15 @@ theorem anonymousReserveRevenue_le {A : ℝ} (hA : 0 < A)
         rw [← add_assoc, ← ENNReal.ofReal_add hr (by linarith)]
         congr 2; ring
   · have h1 : ENNReal.ofReal r * Measure.pi μ {b | r ≤ highestBid b} ≤ ENNReal.ofReal A :=
-      (ofReal_integral_anonymousReceipt_le μ hr).trans hAP
+      (ofReal_mul_measure_le_highestBid_le_anonymousPricingBenchmark μ hr).trans hAP
     have h2 : ∫⁻ t in Ioi r, T t ≤ ∫⁻ t in Ioi A, T t :=
       lintegral_mono_set (Ioi_subset_Ioi hrA.le)
     exact add_le_add h1 (h2.trans hTA)
 
-/-- **Theorem 2 of Jin–Lu–Tang–Xiao, upper bound.** For finitely many independent bidders
-with arbitrary value laws, the anonymous reserve benchmark is at most `π²/6` times the
-anonymous pricing benchmark. -/
+/-- **Theorem 2 of Jin–Lu–Tang–Xiao, upper bound.** For finitely many (at least one)
+independent bidders with arbitrary probability laws `μ i` on `ℝ`, the anonymous reserve
+benchmark is at most `π²/6` times the anonymous pricing benchmark:
+`anonymousReserveBenchmark μ ≤ ofReal (π² / 6) * anonymousPricingBenchmark μ`. -/
 theorem anonymousReserveBenchmark_le :
     anonymousReserveBenchmark μ ≤ ENNReal.ofReal (π ^ 2 / 6) * anonymousPricingBenchmark μ := by
   by_cases htop : anonymousPricingBenchmark μ = ⊤
@@ -351,8 +382,8 @@ lemma anonymousReserveRevenue_le_benchmark {r : ℝ} (hr : 0 ≤ r) :
     anonymousReserveRevenue μ r ≤ anonymousReserveBenchmark μ :=
   le_iSup₂ (f := fun r (_ : r ∈ Ici (0 : ℝ)) => anonymousReserveRevenue μ r) r hr
 
-/-- When anonymous pricing has finite benchmark, the reserve receipt is integrable at every
-reserve `r ≥ 0`, even though values need not have finite means. -/
+/-- For probability laws `μ i` with `anonymousPricingBenchmark μ ≠ ⊤`, the reserve receipt is
+integrable at every reserve `r ≥ 0`, even though values need not have finite means. -/
 theorem integrable_reserveReceipt (h : anonymousPricingBenchmark μ ≠ ⊤) {r : ℝ} (hr : 0 ≤ r) :
     Integrable (reserveReceipt r) (Measure.pi μ) := by
   refine ⟨(measurable_reserveReceipt hr).aestronglyMeasurable, ?_⟩
@@ -361,14 +392,19 @@ theorem integrable_reserveReceipt (h : anonymousPricingBenchmark μ ≠ ⊤) {r 
     (anonymousReserveBenchmark_le μ)) ?_
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top h.lt_top
 
-/-- The Bochner integral of the reserve receipt is the extended revenue when `AP < ∞`. -/
+/-- For probability laws `μ i` with `anonymousPricingBenchmark μ ≠ ⊤` and a reserve `r ≥ 0`,
+`ofReal (∫ b, reserveReceipt r b ∂Measure.pi μ) = anonymousReserveRevenue μ r`. The hypothesis
+`r ≥ 0` is needed: for a negative reserve the receipt can be negative, and the lower integral
+counts negative receipts as `0`. -/
 theorem ofReal_integral_reserveReceipt (h : anonymousPricingBenchmark μ ≠ ⊤) {r : ℝ}
     (hr : 0 ≤ r) :
     ENNReal.ofReal (∫ b, reserveReceipt r b ∂Measure.pi μ) = anonymousReserveRevenue μ r :=
   ofReal_integral_eq_lintegral_ofReal (integrable_reserveReceipt μ h hr)
     (Eventually.of_forall (reserveReceipt_nonneg hr))
 
-/-- The real-valued form of the upper bound, when `AP < ∞`. -/
+/-- The real-valued form of the upper bound: for probability laws `μ i` with
+`anonymousPricingBenchmark μ ≠ ⊤` and a reserve `r ≥ 0`,
+`∫ b, reserveReceipt r b ∂Measure.pi μ ≤ π² / 6 * (anonymousPricingBenchmark μ).toReal`. -/
 theorem integral_reserveReceipt_le (h : anonymousPricingBenchmark μ ≠ ⊤) {r : ℝ} (hr : 0 ≤ r) :
     ∫ b, reserveReceipt r b ∂Measure.pi μ ≤ π ^ 2 / 6 * (anonymousPricingBenchmark μ).toReal := by
   have h1 := (anonymousReserveRevenue_le_benchmark μ hr).trans (anonymousReserveBenchmark_le μ)

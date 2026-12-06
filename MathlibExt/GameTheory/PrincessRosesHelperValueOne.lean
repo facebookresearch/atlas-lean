@@ -82,45 +82,6 @@ private theorem valueOne_of_add_le {x y z : ℕ} (hLD : x + y ≤ z) (hx : x % 2
     (hy : y % 2 = 0) (hz : z % 2 = 1) : ValueOne x y z :=
   .inr ⟨hLD, hx, hy, hz⟩
 
--- The seven options of a sorted triple, in the order of `princessRosesHelperMoveList`, each under
--- the condition of `mem_princessRosesHelperMoves_of_le` that makes it legal.
-section moves
-
-variable {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
-include hxy hyz
-
-private theorem sub_one_sub_one_sub_one_mem (hx : 0 < x) :
-    (x - 1, y - 1, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
-  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inl ⟨hx, rfl⟩)
-
-private theorem sub_one_mem (hx : 0 < x) : (x - 1, y, z) ∈ princessRosesHelperMoves (x, y, z) :=
-  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inl ⟨hx, rfl⟩))
-
-private theorem sub_one_sub_two_sub_one_mem (hx : 0 < x) (hxy' : x < y) :
-    (x - 1, y - 2, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
-  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inr (.inl ⟨hx, hxy', rfl⟩)))
-
-private theorem sub_one_sub_one_sub_two_mem (hx : 0 < x) (hyz' : y < z) :
-    (x - 1, y - 1, z - 2) ∈ princessRosesHelperMoves (x, y, z) :=
-  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inr (.inr (.inl ⟨hx, hyz', rfl⟩))))
-
-private theorem sub_zero_sub_one_sub_zero_mem (hxy' : x < y) :
-    (x, y - 1, z) ∈ princessRosesHelperMoves (x, y, z) :=
-  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
-    (.inr (.inr (.inr (.inr (.inl ⟨hxy', rfl⟩)))))
-
-private theorem sub_zero_sub_one_sub_one_mem (hxy' : x < y) :
-    (x, y - 1, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
-  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
-    (.inr (.inr (.inr (.inr (.inr (.inl ⟨hxy', rfl⟩))))))
-
-private theorem sub_zero_sub_zero_sub_one_mem (hyz' : y < z) :
-    (x, y, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
-  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
-    (.inr (.inr (.inr (.inr (.inr (.inr ⟨hyz', rfl⟩))))))
-
-end moves
-
 -- No legal move leads from a triple of value one to another one.
 private theorem not_valueOne_of_mem_moves {x y z x' y' z' : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
     (hm : (x', y', z') ∈ princessRosesHelperMoves (x, y, z)) (h : ValueOne x y z) :
@@ -142,17 +103,19 @@ private theorem exists_valueOne_mem_moves_of_add_le {x y z : ℕ} (hxy : x ≤ y
     rcases Nat.mod_two_eq_zero_or_one z with hz | hz
   · exact (hE ⟨hx, hy, hz⟩).elim
   · exact (hV ⟨hx, hy, hz⟩).elim
-  · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+  · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueOne_of_add_le (by omega) (by omega) (by omega) (by omega)⟩
-  · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+  · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueOne_of_add_le (by omega) (by omega) (by omega) (by omega)⟩
-  · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem hxy hyz (by omega) (by omega),
+  · exact ⟨_, _, _,
+      sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega) (by omega),
       valueOne_of_add_le (by omega) (by omega) (by omega) (by omega)⟩
-  · exact ⟨_, _, _, sub_one_mem hxy hyz (by omega),
+  · exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueOne_of_add_le (by omega) (by omega) (by omega) (by omega)⟩
-  · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+  · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueOne_of_add_le (by omega) (by omega) (by omega) (by omega)⟩
-  · exact ⟨_, _, _, sub_one_sub_one_sub_two_mem hxy hyz (by omega) (by omega),
+  · exact ⟨_, _, _,
+      sub_one_sub_one_sub_two_mem_princessRosesHelperMoves hxy hyz (by omega) (by omega),
       valueOne_of_add_le (by omega) (by omega) (by omega) (by omega)⟩
 
 -- On `U ∪ R`, the move is chosen by `y + z - x` modulo 4, with other moves when `y = x` or
@@ -164,7 +127,7 @@ private theorem exists_valueOne_mem_moves_of_lt_add {x y z : ℕ} (hxy : x ≤ y
   rcases (by omega : (y + z - x) % 4 = 0 ∨ (y + z - x) % 4 = 1 ∨ (y + z - x) % 4 = 2 ∨
       (y + z - x) % 4 = 3) with hs | hs | hs | hs
   · -- `y + z - x ≡ 0`: the move `(1, 0, 0)` raises it to `1`.
-    exact ⟨_, _, _, sub_one_mem hxy hyz hx,
+    exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz hx,
       valueOne_of_lt_add (by omega) (by omega) (by omega)⟩
   · -- `y + z - x ≡ 1` with `z ≤ x + 1`: the triples `[x, x, x]`, `[x, x, x + 1]` and
     -- `[x, x + 1, x + 1]`.
@@ -176,12 +139,12 @@ private theorem exists_valueOne_mem_moves_of_lt_add {x y z : ℕ} (hxy : x ≤ y
     · have hx₁ : x ≠ 1 := by
         rintro rfl
         exact hV (by subst hy hz'; exact valueOne_one_one_one)
-      exact ⟨_, _, _, sub_one_mem hxy hyz hx,
+      exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz hx,
         valueOne_of_eq_add_one_of_eq_add_one (by omega) (by omega) (by omega) (by omega)
           (by omega)⟩
-    · exact ⟨_, _, _, sub_one_sub_one_sub_two_mem hxy hyz hx (by omega),
+    · exact ⟨_, _, _, sub_one_sub_one_sub_two_mem_princessRosesHelperMoves hxy hyz hx (by omega),
         valueOne_of_eq_of_eq (by omega) (by omega) (by omega) (by omega)⟩
-    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueOne_of_eq_of_eq (by omega) (by omega) (by omega) (by omega)⟩
   · -- `y + z - x ≡ 2`: the move `(1, 1, 1)` lowers it to `1`.
     have hz : x + 1 < z := by
@@ -190,11 +153,11 @@ private theorem exists_valueOne_mem_moves_of_lt_add {x y z : ℕ} (hxy : x ≤ y
       rcases (by omega : (y = x ∧ z = x + 1) ∨ (y = x + 1 ∧ z = x + 1)) with ⟨hy, hz'⟩ | ⟨hy, hz'⟩
       · exact valueOne_of_eq_of_eq_add_one hUR hy hz' (by omega) (by omega)
       · exact valueOne_of_eq_add_one_of_eq_add_one hUR hy hz' (by omega) (by omega)
-    exact ⟨_, _, _, sub_one_sub_one_sub_one_mem hxy hyz hx,
+    exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz hx,
       valueOne_of_lt_add (by omega) (by omega) (by omega)⟩
   · -- `y + z - x ≡ 3`: if `x < y` and `z > x + 2`, the move `(0, 1, 1)` lowers it to `1`.
     by_cases h₁ : x < y ∧ x + 2 < z
-    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem hxy hyz h₁.1,
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz h₁.1,
         valueOne_of_lt_add (by omega) (by omega) (by omega)⟩
     by_cases h₂ : x = 1 ∧ y = 2 ∧ z = 2
     · obtain ⟨rfl, rfl, rfl⟩ := h₂
@@ -207,22 +170,22 @@ private theorem exists_valueOne_mem_moves_of_lt_add {x y z : ℕ} (hxy : x ≤ y
       · by_cases hx₂ : x = 2
         · subst hx₂ hy hz₁
           exact ⟨1, 1, 1, by decide, valueOne_one_one_one⟩
-        · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem hxy hyz hx,
+        · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz hx,
             valueOne_of_eq_of_eq_add_one (by omega) (by omega) (by omega) (by omega) (by omega)⟩
       by_cases hz₂ : z = x + 2
-      · exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+      · exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueOne_of_eq_of_eq_add_one (by omega) (by omega) (by omega) (by omega) (by omega)⟩
-      · exact ⟨_, _, _, sub_one_sub_one_sub_two_mem hxy hyz hx (by omega),
+      · exact ⟨_, _, _, sub_one_sub_one_sub_two_mem_princessRosesHelperMoves hxy hyz hx (by omega),
           valueOne_of_lt_add (by omega) (by omega) (by omega)⟩
     rcases (by omega : (y = x + 1 ∧ z = x + 1) ∨ (y = x + 1 ∧ z = x + 2) ∨
         (y = x + 2 ∧ z = x + 2)) with ⟨hy', hz'⟩ | ⟨hy', hz'⟩ | ⟨hy', hz'⟩
-    · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem hxy hyz hx,
+    · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz hx,
         valueOne_of_eq_add_one_of_eq_add_one (by omega) (by omega) (by omega) (by omega)
           (by omega)⟩
-    · exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueOne_of_eq_add_one_of_eq_add_one (by omega) (by omega) (by omega) (by omega)
           (by omega)⟩
-    · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem hxy hyz hx (by omega),
+    · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz hx (by omega),
         valueOne_of_lt_add (by omega) (by omega) (by omega)⟩
 
 -- From a sorted triple that is neither all even nor of value one, a legal move reaches value one.

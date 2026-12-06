@@ -28,8 +28,9 @@ bidder `i` alone when selling to it with probability `q`), the ex ante revenue i
 
 `EAR(R) = sup { ∑ i, R i (q i) | q i ≥ 0, ∑ i, q i ≤ 1 }`
 
-(Alaei, Hartline, Niazadeh, Pountourakis and Yuan, *Games Econ. Behav.* 118 (2019), §2,
-program (3); there written with `max`).
+(Alaei, Hartline, Niazadeh, Pountourakis and Yuan, *Games Econ. Behav.* 118 (2019); program (3)
+of §2 in the author version arXiv:1507.02615, there written with `max`). Here the supremum is
+`sSup` in `ℝ`, which is `0` by convention when the objective values are not bounded above.
 
 This file treats the program alone: the supremum, the comparison lemmas used to bound it, and
 attainment of the supremum when every curve is continuous on `[0, 1]`. A *relaxation* is a
@@ -41,10 +42,12 @@ separately, which sells two items whenever both values exceed `1/2`.
 
 * `IsExAnteFeasible q`: `q i ≥ 0` for all `i` and `∑ i, q i ≤ 1`.
 * `exAnteRevenue R`: the supremum of `∑ i, R i (q i)` over feasible `q`.
-* `sum_le_exAnteRevenue`, `exAnteRevenue_le`: the two order lemmas for the supremum.
+* `sum_le_exAnteRevenue` (when the values are bounded above), `exAnteRevenue_le`: the two
+  order lemmas for the supremum.
 * `exists_eq_exAnteRevenue`: with curves continuous on `[0, 1]` the supremum is a maximum.
-* `exAnteRevenue_uniformTwo`: with two copies of `q ↦ q (1 - q)` the value is `1/2`,
-  attained at `(1/2, 1/2)`.
+* `exAnteRevenue_uniformTwo`: with two copies of `q ↦ q (1 - q)` the value is `1/2`;
+  `uniformTwo_half_attains`: `(1/2, 1/2)` attains it; `uniformTwo_eq_half_of_attains`: no other
+  point does.
 * `exAnteRevenue_jump_not_attained`: a concave curve on `[0, 1]` that drops at `q = 1` has
   ex ante revenue `1` that no feasible point attains, so `sup` cannot be read as `max`
   without a continuity hypothesis.
@@ -57,7 +60,7 @@ open Set Finset
 variable {ι : Type*} [Fintype ι]
 
 /-- **Ex ante feasibility.** The sale probabilities `q` are nonnegative and sum to at most
-one (Alaei et al. 2019, program (3)). -/
+one (the constraints of program (3) of Alaei et al., author version, §2). -/
 def IsExAnteFeasible (q : ι → ℝ) : Prop := (∀ i, 0 ≤ q i) ∧ ∑ i, q i ≤ 1
 
 /-- A feasible coordinate lies in `[0, 1]`. -/
@@ -74,14 +77,17 @@ theorem isExAnteFeasible_zero : IsExAnteFeasible (0 : ι → ℝ) := by
   refine ⟨fun _ => le_rfl, ?_⟩
   simp
 
-/-- The objective values of the ex ante program. -/
+/-- The objective values of the ex ante program: the set of sums `∑ i, R i (q i)` over ex ante
+feasible `q`. -/
 def exAnteValues (R : ι → ℝ → ℝ) : Set ℝ :=
   (fun q : ι → ℝ => ∑ i, R i (q i)) '' {q | IsExAnteFeasible q}
 
-/-- **Ex ante revenue.** The supremum of `∑ i, R i (q i)` over ex ante feasible `q`
-(Alaei et al. 2019, program (3)). It is a supremum in `ℝ`: the order lemmas below take a
-bound above as a hypothesis, which holds when each `R i` is bounded above on `[0, 1]`
-(`bddAbove_exAnteValues`). -/
+/-- **Ex ante revenue.** `sSup` in `ℝ` of the values `∑ i, R i (q i)` over ex ante feasible `q`
+(program (3) of Alaei et al., author version, §2). The set is never empty, so when it is bounded
+above this is its least upper bound; when it is not bounded above the value is `0` by the
+convention for `sSup` in `ℝ`, not a supremum. `sum_le_exAnteRevenue` and `exAnteRevenue_mono`
+therefore assume a bound above, which holds when each `R i` is bounded above on `[0, 1]`
+(`bddAbove_exAnteValues`); `exAnteRevenue_le` needs none. -/
 noncomputable def exAnteRevenue (R : ι → ℝ → ℝ) : ℝ := sSup (exAnteValues R)
 
 theorem exAnteValues_nonempty (R : ι → ℝ → ℝ) : (exAnteValues R).Nonempty :=
@@ -95,20 +101,26 @@ theorem bddAbove_exAnteValues {R : ι → ℝ → ℝ} (h : ∀ i, BddAbove (R i
   rintro _ ⟨q, hq, rfl⟩
   exact Finset.sum_le_sum fun i _ => hM i ⟨q i, hq.mem_Icc i, rfl⟩
 
-/-- **Every feasible point is below the ex ante revenue.** -/
+/-- **Every feasible point is below the ex ante revenue, when the values are bounded above.**
+If the objective values are bounded above (for instance when each `R i` is bounded above on
+`[0, 1]`, `bddAbove_exAnteValues`), every ex ante feasible `q` satisfies
+`∑ i, R i (q i) ≤ exAnteRevenue R`. Without the bound the conclusion can fail, since the value is
+then `0`. -/
 theorem sum_le_exAnteRevenue {R : ι → ℝ → ℝ} (hR : BddAbove (exAnteValues R)) {q : ι → ℝ}
     (hq : IsExAnteFeasible q) : ∑ i, R i (q i) ≤ exAnteRevenue R :=
   le_csSup hR ⟨q, hq, rfl⟩
 
-/-- **A bound on every feasible point bounds the ex ante revenue.** -/
+/-- **A bound on every feasible point bounds the ex ante revenue.** If
+`∑ i, R i (q i) ≤ c` for every ex ante feasible `q`, then `exAnteRevenue R ≤ c`. No bound above
+is assumed separately; the hypothesis provides one. -/
 theorem exAnteRevenue_le {R : ι → ℝ → ℝ} {c : ℝ}
     (h : ∀ q, IsExAnteFeasible q → ∑ i, R i (q i) ≤ c) : exAnteRevenue R ≤ c := by
   refine csSup_le (exAnteValues_nonempty R) ?_
   rintro _ ⟨q, hq, rfl⟩
   exact h q hq
 
-/-- **Monotonicity in the curves.** Pointwise larger curves on `[0, 1]` have a larger ex ante
-revenue (when the larger program is bounded above). -/
+/-- **Monotonicity in the curves.** If `R i q ≤ S i q` for every `i` and every `q ∈ [0, 1]`, and
+the objective values of `S` are bounded above, then `exAnteRevenue R ≤ exAnteRevenue S`. -/
 theorem exAnteRevenue_mono {R S : ι → ℝ → ℝ} (hS : BddAbove (exAnteValues S))
     (h : ∀ i, ∀ q ∈ Icc (0 : ℝ) 1, R i q ≤ S i q) : exAnteRevenue R ≤ exAnteRevenue S :=
   exAnteRevenue_le fun q hq =>
@@ -168,8 +180,9 @@ theorem exAnteRevenue_uniformTwo :
     simp only [Fin.sum_univ_two, uniformRevenueCurve] at this
     linarith
 
-/-- **The two-uniform optimum is `(1/2, 1/2)`.** That point is feasible and attains the
-value `1/2`. -/
+/-- **`(1/2, 1/2)` is an optimum of the two-uniform program.** With two copies of
+`q ↦ q (1 - q)`, the point `(1/2, 1/2)` is ex ante feasible and its objective equals the ex ante
+revenue. Uniqueness is `uniformTwo_eq_half_of_attains`. -/
 theorem uniformTwo_half_attains :
     IsExAnteFeasible (fun _ : Fin 2 => (1 / 2 : ℝ)) ∧
       ∑ i : Fin 2, uniformRevenueCurve ((fun _ : Fin 2 => (1 / 2 : ℝ)) i) =
@@ -179,8 +192,8 @@ theorem uniformTwo_half_attains :
   · rw [exAnteRevenue_uniformTwo]
     simp only [Fin.sum_univ_two, uniformRevenueCurve]; norm_num
 
-/-- **The two-uniform optimum is unique.** Any feasible point attaining `1/2` is
-`(1/2, 1/2)`. -/
+/-- **The two-uniform optimum is unique.** Any point `q : Fin 2 → ℝ`, feasible or not, with
+`∑ i, q i (1 - q i) = 1/2` is `(1/2, 1/2)`. -/
 theorem uniformTwo_eq_half_of_attains {q : Fin 2 → ℝ}
     (h : ∑ i, uniformRevenueCurve (q i) = 1 / 2) : q = fun _ => 1 / 2 := by
   simp only [Fin.sum_univ_two, uniformRevenueCurve] at h
@@ -194,10 +207,11 @@ theorem uniformTwo_eq_half_of_attains {q : Fin 2 → ℝ}
 
 /-! ### A supremum that is not a maximum -/
 
-/-- A concave curve on `[0, 1]` with a downward jump at `1`: `q` for `q < 1`, and `0` at
-`q = 1`. -/
+/-- A curve with a downward jump at `1`: `q` for `q < 1`, and `0` for `q ≥ 1`. It is concave on
+`[0, 1]` (`concaveOn_jumpCurve`). -/
 noncomputable def jumpCurve (q : ℝ) : ℝ := if q < 1 then q else 0
 
+/-- `jumpCurve` is concave on `[0, 1]`: the jump at the endpoint `1` is downward. -/
 theorem concaveOn_jumpCurve : ConcaveOn ℝ (Icc 0 1) jumpCurve := by
   refine ⟨convex_Icc 0 1, ?_⟩
   intro x hx y hy s t hs ht hst
@@ -233,8 +247,9 @@ theorem concaveOn_jumpCurve : ConcaveOn ℝ (Icc 0 1) jumpCurve := by
       · ring
     rw [cx, cy]; norm_num
 
-/-- **A supremum that is not attained.** For one bidder with the concave curve `jumpCurve`,
-the ex ante revenue is `1`, but every feasible point earns strictly less. -/
+/-- **A supremum that is not attained.** For one bidder with the curve `jumpCurve`, concave on
+`[0, 1]` (`concaveOn_jumpCurve`), the ex ante revenue is `1`, but every feasible point earns
+strictly less. -/
 theorem exAnteRevenue_jump_not_attained :
     exAnteRevenue (fun _ : Unit => jumpCurve) = 1 ∧
       ∀ q : Unit → ℝ, IsExAnteFeasible q → ∑ i, jumpCurve (q i) < 1 := by

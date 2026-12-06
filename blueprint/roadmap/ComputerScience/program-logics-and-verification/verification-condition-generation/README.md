@@ -19,6 +19,10 @@
 - [Syntactic verification conditions are sufficient](syntactic-verification-conditions-are-sufficient.md)
 - [Total-correctness verification conditions with variants](total-correctness-verification-conditions-with-variants.md)
 
+## Verification with assertions, assumptions and havoc
+
+- [Verification with assertions, assumptions and havoc](verification-commands/README.md)
+
 ## Verified programs
 
 A binary search over arrays is verified through the verification conditions generated for its program.
