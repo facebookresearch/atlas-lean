@@ -279,7 +279,7 @@ lemma rowHomProductTotal_d_coordinate (n : ℤ)
     rw [AddCommGrpCat.hom_add, AddMonoidHom.add_apply, hs] at heval
     simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
       CochainComplex.HomComplex_d_hom_apply, CochainComplex.HomComplex.map_f,
-      AddCommGrpCat.hom_ofHom] using heval
+      AddCommGrpCat.hom_ofHom, LinearMap.toAddMonoidHom_coe] using heval
   apply Cochain.ext
   intro i q hiq
   have hx := congrArg (fun w : Cochain L (physicalRow K r) ((n + 1) - r) =>
