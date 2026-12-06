@@ -42757,6 +42757,7 @@
 "Cslib.Logic.NMatrix.entails_iff_forall_isPrevaluation": "4f500960011856c1",
 "Cslib.Logic.NMatrix.exists_valuation": "9364f7ce29e455ad",
 "Cslib.Logic.NMatrix.language": "86bd36198f769ca0",
+"Cslib.Logic.NormalModalLogicsWithUniversalModalityWanted.betweenKuAndK4u": "9f9cc79409b501d7",
 "Cslib.Logic.Nullstellensatz.MultilinearRefutation": "1670c0557a15c9e4",
 "Cslib.Logic.Nullstellensatz.MultilinearRefutation.degree": "751a74c9861212c7",
 "Cslib.Logic.Nullstellensatz.MultilinearRefutation.size": "d8b4fd7a348e1ae7",
