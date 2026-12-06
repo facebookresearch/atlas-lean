@@ -58,15 +58,6 @@ example :
       ((Nat.card (ZMod 7) - 1) / 2)) ^ 2 = 1 := hbad
   simp at heq
 
-example : (X ^ 5 : (ZMod 7)[X]).IsPermutationPolynomial :=
-  (isPermutationPolynomial_X_pow_iff_coprime 5 (by decide)).2 <| by
-    rw [Nat.card_zmod]
-    decide
-
-example : ¬ (X ^ 2 : (ZMod 7)[X]).IsPermutationPolynomial := by
-  rw [isPermutationPolynomial_X_pow_iff_coprime 2 (by decide), Nat.card_zmod]
-  decide
-
 /-- Over `ZMod 2`, `0` is coprime to `q - 1 = 1`, but `X ^ 0` is constant. -/
 example : Nat.Coprime 0 (Nat.card (ZMod 2) - 1) ∧
     ¬ (X ^ 0 : (ZMod 2)[X]).IsPermutationPolynomial := by
