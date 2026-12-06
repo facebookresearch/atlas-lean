@@ -24,16 +24,18 @@ public import MathlibExt.Geometry.Spherical.CohnElkiesAdmissible
 # The full Cohn–Elkies linear program
 
 The infimum ranges over the entire admissible class; no attainment assumption is made.
-Multiplication by the volume of a radius-half ball converts the quotient into the volume-density
-normalization. This definition is independent of any claim about its high-dimensional asymptotics.
+Multiplication by `V_d · 2^{-d}`, where `V_d` is the volume of the unit ball of `ℝ^d`, converts
+the quotient into the volume-density normalization. This definition is independent of any claim
+about its high-dimensional asymptotics.
 -/
 
 @[expose] public noncomputable section
 
 namespace MathlibExt.Geometry.PackingBounds
 
-/-- The full Cohn–Elkies linear-programming bound in dimension `d`: the volume of a ball of radius
-one half times the infimum of all admissible quotients. -/
+/-- The full Cohn–Elkies linear-programming bound in dimension `d`: `V_d · 2^{-d} · inf Q`, where
+`V_d = unitBallVolume d` and the infimum runs over the quotients `Q(f) = fullQuotient f` of all
+admissible functions `f`. -/
 def fullLinearProgram (d : ℕ) : ℝ :=
   CohnElkies.unitBallVolume d / (2 : ℝ) ^ d * sInf (fullQuotientSet d)
 
@@ -49,8 +51,9 @@ theorem inv_two_pow_le_fullLinearProgram (d : ℕ) : ((2 : ℝ) ^ d)⁻¹ ≤ fu
 theorem fullLinearProgram_pos (d : ℕ) : 0 < fullLinearProgram d :=
   lt_of_lt_of_le (by positivity) (inv_two_pow_le_fullLinearProgram d)
 
-/-- Each admissible function gives an upper bound on the program; this does not assert that the
-infimum is attained. -/
+/-- Each admissible function `f` bounds the program: `B_d ≤ V_d · 2^{-d} · Q(f)`, where
+`B_d = fullLinearProgram d`, `V_d = unitBallVolume d` and `Q(f) = fullQuotient f`. This does not
+assert that the infimum is attained. -/
 theorem fullLinearProgram_le_of_admissible {d : ℕ} (f : FullAdmissible d) :
     fullLinearProgram d ≤ CohnElkies.unitBallVolume d / (2 : ℝ) ^ d * fullQuotient f := by
   apply mul_le_mul_of_nonneg_left (csInf_le (fullQuotientSet_bddBelow d) ⟨f, rfl⟩)
