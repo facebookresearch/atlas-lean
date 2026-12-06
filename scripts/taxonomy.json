@@ -22716,6 +22716,7 @@
   "WantedExt/Analysis/UnivalentClassSShared": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
   "WantedExt/Analysis/ValidationConfidenceIntervalWanted": {"to": "Analysis/numerical-analysis", "title": "Simulation verification and validation"},
   "WantedExt/Analysis/VanishingPowerSumRunsErdosProblem974Wanted": {"to": "Analysis/inequalities", "title": "Turán's power sum method"},
+  "WantedExt/Analysis/VariableOrderNeighbourhoodsWanted": {"to": "Analysis/distributions", "title": "Spaces of test functions"},
   "WantedExt/Analysis/ViscositySolution/ComparisonHopfLaxWanted": {"to": "Analysis/partial-differential-equations", "title": "Viscosity solutions of Hamilton–Jacobi equations"},
   "WantedExt/Analysis/ViscositySolutionsWanted": {"to": "Analysis/ordinary-differential-equations", "title": "Hyperbolic motions in the N-body problem"},
   "WantedExt/Analysis/WangZahlKakeyaWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Kakeya sets"},
