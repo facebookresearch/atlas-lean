@@ -25155,6 +25155,7 @@
   "WantedExt/GroupTheory/WeakChainConditionsKourovka10Problem14Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Weak chain conditions on subgroups"},
   "WantedExt/GroupTheory/WordMapsSurjectivityKourovka16Problem68Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Word maps on Lie groups"},
   "WantedExt/GroupTheory/ZassenhausConjectureKourovka17Problem67Wanted": {"to": "GroupTheory/group-rings", "title": "Zassenhaus conjectures"},
+  "WantedExt/InformationTheory/BinaryDeletionExperimentWanted": {"to": "InformationTheory/channel-coding", "title": "Trace reconstruction"},
   "WantedExt/InformationTheory/BinaryReedMullerParametersWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "WantedExt/InformationTheory/ChannelSimulationBoundsWanted": {"to": "InformationTheory/channel-simulation", "title": "One-shot channel simulation"},
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
