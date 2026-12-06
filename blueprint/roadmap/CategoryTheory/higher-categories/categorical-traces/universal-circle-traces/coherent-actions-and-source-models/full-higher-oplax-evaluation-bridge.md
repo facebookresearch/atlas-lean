@@ -4,18 +4,22 @@ Let $n\geq1$ and let $B$ and $C$ be symmetric monoidal $(\infty,n)$-categories.
 Write $\Omega C=C(1,1)$ and let $\iota_r$ keep only invertible cells above degree
 $r$. Looping and evaluation (HSS (2.7) and (2.8)), with the monoidal lift (2.10),
 give a map, natural in $B$,
+
 $$
 \iota_0\Omega B\longrightarrow
 \operatorname{Map}^{\otimes}\bigl(
 \iota_{n-1}\operatorname{Fun}^{\mathrm{oplax}}_{\otimes}(B,-),\Omega\bigr).
 $$
+
 The target is the mapping space in the functor category from symmetric monoidal
 $(\infty,n)$-categories to symmetric monoidal $(\infty,n-1)$-categories.
 For $W=\mathrm{Fr}^{\mathrm{rig}}(S^1)$, $\Omega W$ is a space and the map becomes
 $S^1$-equivariant:
+
 $$
 \Omega W\longrightarrow\operatorname{Map}^{\otimes}(\operatorname{Aut},\Omega).
 $$
+
 It sends the universal walking-automorphism trace to the restriction of the
 symmetric monoidal higher trace to $\operatorname{Aut}$.
 

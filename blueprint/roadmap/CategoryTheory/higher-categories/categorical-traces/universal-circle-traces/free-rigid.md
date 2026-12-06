@@ -3,10 +3,12 @@
 Fix universes $U\in V$. For a $U$-small $\infty$-category $D$, the free rigid
 symmetric monoidal $\infty$-category $\mathrm{Fr}^{\mathrm{rig}}(D)$ is characterized
 by the equivalence of mapping spaces
+
 $$
 \operatorname{Map}^{\otimes}(\mathrm{Fr}^{\mathrm{rig}}(D),C)
 \simeq \operatorname{Map}(D,C^{\mathrm{rig}}),
 $$
+
 natural in $D$ and the $U$-small symmetric monoidal $\infty$-category $C$, in
 the enclosing universe $V$. Here $C^{\mathrm{rig}}$ is the full category on the
 dualizable objects, not the maximal groupoid, and $C$ need not be rigid.
