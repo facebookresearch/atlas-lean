@@ -77,9 +77,11 @@ theorem functor_weakEquivalence_of_trivialCofibrations_of_brownFactorization (F 
     (weakEquivalence_iff _).2 (hF h.s inferInstance (mem_trivialCofibrations h.s))
   exact functor_weakEquivalence_of_cofibrantBrownFactorization F h
 
-/-- **Brown's lemma from the actual copair factorization.** For a supplied
-cofibration/trivial-fibration factorization `d` of `coprod.desc f (𝟙 Y)`, the legs are
-`coprod.inl ≫ d.i` and `coprod.inr ≫ d.i`. -/
+/-- **Brown's lemma for a covariant functor with a supplied copair factorization.**
+If `F` sends every trivial cofibration with cofibrant source to a weak equivalence, then
+`F.map f` is a weak equivalence for every weak equivalence `f : X ⟶ Y` between cofibrant
+objects. The supplied cofibration/trivial-fibration factorization `d` of
+`coprod.desc f (𝟙 Y)` gives the legs `coprod.inl ≫ d.i` and `coprod.inr ≫ d.i`. -/
 theorem functor_weakEquivalence_of_copairFactorization (F : C ⥤ D)
     (hF : ∀ ⦃A B : C⦄ (j : A ⟶ B), IsCofibrant A → trivialCofibrations C j →
       weakEquivalences D (F.map j))
@@ -89,7 +91,9 @@ theorem functor_weakEquivalence_of_copairFactorization (F : C ⥤ D)
   functor_weakEquivalence_of_trivialCofibrations_of_brownFactorization F hF
     (CofibrantBrownFactorization.mk' f d)
 
-/-- The same conclusion with Mathlib's chosen factorization. -/
+/-- **Brown's lemma for a covariant functor.** If `F` sends every trivial cofibration
+with cofibrant source to a weak equivalence, then `F.map f` is a weak equivalence for each
+weak equivalence `f` between cofibrant objects. This uses Mathlib's chosen factorization. -/
 theorem functor_weakEquivalence_of_trivialCofibrations (F : C ⥤ D)
     (hF : ∀ ⦃A B : C⦄ (j : A ⟶ B), IsCofibrant A → trivialCofibrations C j →
       weakEquivalences D (F.map j))
