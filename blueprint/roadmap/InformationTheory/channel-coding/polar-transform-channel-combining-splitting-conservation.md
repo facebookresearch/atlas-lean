@@ -6,7 +6,9 @@ the synthetic channels $W^- : u_1 \to (y_1, y_2)$ and $W^+ : u_2 \to (y_1, y_2, 
 $I(W^-) + I(W^+) = 2 I(W)$ and $I(W^-) \le I(W) \le I(W^+)$. Recursive application on $N = 2^n$ copies defines the synthetic
 channels whose polarization is Arıkan's theorem, a separate page.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mutual information of a finite joint law](../entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information.md)
 
