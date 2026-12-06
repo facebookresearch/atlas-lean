@@ -118,3 +118,27 @@
 - [Poisson crossover law of full-sib inheritance](haldane-sib-measure.md)
 
 - [Poisson crossover model of full-sib inheritance](haldane-sib-model.md)
+
+- [Centered](centered.md)
+
+- [Heritability Estimate](heritability-estimate.md)
+
+- [Linearized Heritability](linearized-heritability.md)
+
+- [Normal Difference Square Variance](normal-difference-square-variance.md)
+
+- [Regression Matrix](regression-matrix.md)
+
+- [Sample Mean](sample-mean.md)
+
+- [Sharing Variance](sharing-variance.md)
+
+- [Slope Estimate](slope-estimate.md)
+
+- [Squared Differences](squared-differences.md)
+
+- [Wald Noncentrality](wald-noncentrality.md)
+
+- [Working Heritability Variance](working-heritability-variance.md)
+
+- [Working Slope Variance](working-slope-variance.md)
