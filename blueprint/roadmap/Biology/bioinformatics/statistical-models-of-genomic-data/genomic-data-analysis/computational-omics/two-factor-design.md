@@ -11,11 +11,7 @@ In an additive model with intercept, condition and batch, suppose the condition 
 
 The exact kernels, ranks and minor here are calculations for the exercise. They concern the mean $X(\alpha,\beta,\gamma)^\top$, not causal effects or precision.
 
-## Depends on
-
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None (the two identical columns are linearly dependent).
 
