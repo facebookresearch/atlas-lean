@@ -53,10 +53,6 @@ The source also gives linear shear, area-compression and Young's moduli of a reg
 energies, and relates $k_b$ to a Helfrich bending rigidity; those relations come from a linear analysis and are not part
 of this definition.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - D. A. Fedosov, B. Caswell and G. E. Karniadakis, "A multiscale red blood cell model with accurate mechanics,
