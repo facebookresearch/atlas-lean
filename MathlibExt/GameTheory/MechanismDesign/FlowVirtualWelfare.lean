@@ -117,10 +117,11 @@ interim allocation `π` and interim payment `p`, the utility of type `t` reporti
 `∑_j π r j v t j - p r` for `r ∈ T`, and `0` for the null report `∅`, whose allocation and payment
 are `0`.
 
-Source: introduced here, generalizing the utilities in the incentive constraints of Y. Cai,
-N. R. Devanur and S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of
-arXiv:1812.01577v1 (the version read): §3, the null type and Figure 1; the module notes give
-the source's version. -/
+Source: introduced here, for the utilities in the incentive constraints of Y. Cai, N. R. Devanur
+and S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1
+(the version read): §3, the null type and Figure 1, which are stated there as
+`πᵢ(t'ᵢ) · tᵢ - pᵢ(t'ᵢ)` for a unit-demand or additive bidder whose type `tᵢ` is its vector of
+item values. -/
 def reportUtility (v π : T → κ → ℝ) (p : T → ℝ) (t : T) : Option T → ℝ
   | none => 0
   | some r => ∑ j, π r j * v t j - p r
@@ -129,9 +130,10 @@ def reportUtility (v π : T → κ → ℝ) (p : T → ℝ) (t : T) : Option T �
 `t` weakly prefers its truthful report to every report `r ∈ T ∪ {∅}`:
 `reportUtility v π p t r ≤ reportUtility v π p t t`.
 
-Source: introduced here, generalizing the BIC and BIR constraints of Y. Cai, N. R. Devanur and
+Source: introduced here, for the BIC and BIR constraints of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
-version read): §3, Figure 1; the module notes give the source's version. -/
+version read): §3, Figure 1, which are stated there for unit-demand or additive bidders with
+finite sets of value-vector types and the null type `∅`, with `πᵢ(∅) = 0` and `pᵢ(∅) = 0`. -/
 def IsBICAndBIR (v π : T → κ → ℝ) (p : T → ℝ) : Prop :=
   ∀ (t : T) (r : Option T), reportUtility v π p t r ≤ reportUtility v π p t (some t)
 
@@ -140,9 +142,10 @@ def IsBICAndBIR (v π : T → κ → ℝ) (p : T → ℝ) : Prop :=
 `∑_r λ t r`: flow is conserved in the network where a source sends `f t` into each type `t`, each
 type `t` sends `λ t r` to `r`, and `∅` is the sink.
 
-Source: introduced here, generalizing the flows of Y. Cai, N. R. Devanur and S. M. Weinberg,
-STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the version read):
-§3, Lemma 4; the module notes give the source's version. -/
+Source: introduced here, for the flows of Y. Cai, N. R. Devanur and S. M. Weinberg, STOC 2016;
+SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the version read): §3, Lemma 4,
+which are stated there for the probabilities `fᵢ(tᵢ)` of the finitely many value-vector types of
+independent unit-demand or additive bidders. -/
 def IsFlow (f : T → ℝ) (lam : T → Option T → ℝ) : Prop :=
   (∀ t r, 0 ≤ lam t r) ∧ ∀ t, f t + ∑ s, lam s (some t) = ∑ r, lam t r
 
@@ -150,9 +153,11 @@ def IsFlow (f : T → ℝ) (lam : T → Option T → ℝ) : Prop :=
 type `t` for item `j` is `Φ t j = v t j - (1 / f t) ∑_s λ s t (v s j - v t j)`, with `1/0` read
 as `0`.
 
-Source: introduced here, generalizing the virtual value functions of Y. Cai, N. R. Devanur and
+Source: introduced here, for the virtual value functions of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
-version read): §3, Definition 5; the module notes give the source's version. -/
+version read): §3, Definition 5, which are stated there for a flow and the positive probabilities
+`fᵢ(tᵢ)` of the finitely many value-vector types of independent unit-demand or additive
+bidders. -/
 noncomputable def flowVirtualValue (v : T → κ → ℝ) (f : T → ℝ) (lam : T → Option T → ℝ) (t : T)
     (j : κ) : ℝ :=
   v t j - (f t)⁻¹ * ∑ s, lam s (some t) * (v s j - v t j)
@@ -232,9 +237,10 @@ variable {ι : Type*} [Fintype ι] {T : ι → Type*} [∀ i, Fintype (T i)] {κ
 the revenue is `∑_i ∑_t f i t p i t`, the expected revenue when `f` gives the probabilities of the
 types.
 
-Source: introduced here, generalizing the expected revenue of Y. Cai, N. R. Devanur and
-S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
-version read): §3, the objective of Figure 1; the module notes give the source's version. -/
+Source: introduced here, for the expected revenue of Y. Cai, N. R. Devanur and S. M. Weinberg,
+STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the version read):
+§3, the objective of Figure 1, which is stated there as an expectation over the independent
+value-vector types of the bidders, `fᵢ(tᵢ)` being their probabilities. -/
 def revenue (f p : ∀ i, T i → ℝ) : ℝ :=
   ∑ i, ∑ t, f i t * p i t
 
@@ -242,9 +248,10 @@ def revenue (f p : ∀ i, T i → ℝ) : ℝ :=
 virtual welfare of `π` is `∑_i ∑_t f i t ∑_j π i t j Φ i t j`, where `Φ i` are the virtual values of
 `λ i`; it is the expected virtual welfare when `f` gives the probabilities of the types.
 
-Source: introduced here, generalizing the expected virtual welfare of Y. Cai, N. R. Devanur and
+Source: introduced here, for the expected virtual welfare of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
-version read): §3, Theorem 6; the module notes give the source's version. -/
+version read): §3, Theorem 6, which is stated there as an expectation over the independent
+value-vector types of the bidders, `fᵢ(tᵢ)` being their probabilities. -/
 noncomputable def virtualWelfare (v : ∀ i, T i → κ → ℝ) (f : ∀ i, T i → ℝ)
     (lam : ∀ i, T i → Option (T i) → ℝ) (π : ∀ i, T i → κ → ℝ) : ℝ :=
   ∑ i, ∑ t, f i t * ∑ j, π i t j * flowVirtualValue (v i) (f i) (lam i) t j
