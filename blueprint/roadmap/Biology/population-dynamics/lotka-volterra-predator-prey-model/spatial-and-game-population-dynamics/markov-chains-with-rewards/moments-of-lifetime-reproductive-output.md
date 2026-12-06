@@ -12,14 +12,6 @@ $$\tilde\rho_1 = N^{\mathsf T} Z\,(P \circ R_1)^{\mathsf T} \mathbf 1_s,$$
 
 $$\tilde\rho_m = N^{\mathsf T}\Big[ Z\,(P \circ R_m)^{\mathsf T} \mathbf 1_s + \sum_{k=1}^{m-1} \binom{m}{k} \big(U \circ \tilde R_{m-k}\big)^{\mathsf T} \tilde\rho_k \Big].$$
 
-## Expansion
-
-First-step analysis. An individual in living state $j$ moves to state $i$ with probability $P_{ij}$, collects $r_{ij}$, and then has remaining LRO $\rho'$ distributed as that of a fresh individual in $i$ (zero if $i$ is dead), independent of $r_{ij}$. Expanding $\mathbb E[(r_{ij} + \rho')^m] = \sum_{k=0}^{m} \binom{m}{k} \mathbb E[r_{ij}^{m-k}]\,\mathbb E[\rho'^k]$ and averaging over $i$ gives
-
-$$\tilde\rho_m = Z (P \circ R_m)^{\mathsf T} \mathbf 1_s + \sum_{k=1}^{m-1} \binom{m}{k} (U \circ \tilde R_{m-k})^{\mathsf T} \tilde\rho_k + U^{\mathsf T} \tilde\rho_m,$$
-
-where the $k = 0$ term is the pure reward moment and the $k = m$ term uses $\mathbb E[r^0] = 1$ over living destinations. Since $\rho(U) < 1$, $I - U^{\mathsf T}$ is invertible with inverse $N^{\mathsf T}$, which yields the closed form; moments are computed recursively in $m$. Unlike earlier iterative schemes, this is an exact closed form for every moment, and it applies to any age- or stage-classified matrix model $A = U + F$ once reward moments are specified (for stage-specific mean fertility $f$, $R_1 = \mathbf 1_s (f^{\mathsf T}\ \ 0_{1 \times \alpha})$).
-
 ## Sources
 
 - H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive output", PLoS ONE 6(6) (2011) e20809, section "Analysis" (convergence of the accumulated-reward moments to lifetime moments as the time to the terminal time grows) and Proposition 1, Eqs. (10)–(13), the case of one absorbing state, <https://doi.org/10.1371/journal.pone.0020809>, PMCID PMC3126812.
