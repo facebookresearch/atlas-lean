@@ -78,15 +78,24 @@ def directImageCounit (f : P →o Q) (F : TopCat.Sheaf C (TopCat.of P)) :
     fun y hy => f.monotone hy)).op
   naturality := by
     intro p p' h
-    dsimp
-    rw [← F.obj.map_comp, ← F.obj.map_comp]
-    congr 1
-    exact Subsingleton.elim _ _
+    let a := ((Opens.map (continuousMap f)).map
+      ((principals Q).map (f.toFunctor.map h)).unop).op
+    let b := (homOfLE (show principalOpen p' ≤
+        (Opens.map (continuousMap f)).obj (principalOpen (f p')) from
+      fun y hy => f.monotone hy)).op
+    let c := (homOfLE (show principalOpen p ≤
+        (Opens.map (continuousMap f)).obj (principalOpen (f p)) from
+      fun y hy => f.monotone hy)).op
+    let d := (principals P).map h
+    have hthin : a ≫ b = c ≫ d := Subsingleton.elim _ _
+    change F.obj.map a ≫ F.obj.map b = F.obj.map c ≫ F.obj.map d
+    exact (F.obj.map_comp a b).symm.trans
+      ((congrArg F.obj.map hthin).trans (F.obj.map_comp c d))
 
 /-- The direct-image counit is natural in the source sheaf. -/
 lemma directImageCounit_naturality (f : P →o Q)
     {F G : TopCat.Sheaf C (TopCat.of P)} (α : F ⟶ G) :
-    whiskerLeft f.toFunctor
+    Functor.whiskerLeft f.toFunctor
       (((TopCat.Sheaf.pushforward C (continuousMap f)) ⋙
         (sheafDiagramEquivalence Q C).functor).map α) ≫ directImageCounit f G =
     directImageCounit f F ≫ (sheafDiagramEquivalence P C).functor.map α := by
@@ -104,10 +113,13 @@ def isLimit_directImageKanCone (f : P →o Q) (F : TopCat.Sheaf C (TopCat.of P))
       (directImageCounit f F)).coneAt q) := by
   let U := (Opens.map (continuousMap f)).obj (principalOpen q)
   let e := preimagePrincipalArrowEquivalence f q
+  let ep := ((TopCat.Sheaf.pushforwardForgetIso C (continuousMap f)).app F).app
+    (op (principalOpen q))
   apply IsLimit.ofIsoLimit ((isLimit_sheafPrincipalKanCone F U).whiskerEquivalence e)
-  refine Cone.ext (Iso.refl _) ?_
+  refine Cone.ext ep.symm ?_
   intro a
-  dsimp [directImageCounit, preimagePrincipalArrowEquivalence]
+  dsimp [directImageCounit, preimagePrincipalArrowEquivalence, ep,
+    TopCat.Sheaf.pushforwardForgetIso]
   simp only [Category.id_comp, Category.comp_id, ← F.obj.map_comp]
   congr 1
   exact Subsingleton.elim _ _
@@ -130,7 +142,7 @@ def directImageIsoRightKan (f : P →o Q) (F : TopCat.Sheaf C (TopCat.of P)) :
 
 @[reassoc (attr := simp)]
 lemma directImageIsoRightKan_hom_fac (f : P →o Q) (F : TopCat.Sheaf C (TopCat.of P)) :
-    whiskerLeft f.toFunctor (directImageIsoRightKan f F).hom ≫
+    Functor.whiskerLeft f.toFunctor (directImageIsoRightKan f F).hom ≫
       f.toFunctor.ranCounit.app ((sheafDiagramEquivalence P C).functor.obj F) =
     directImageCounit f F := by
   simp [directImageIsoRightKan, Functor.rightKanExtensionUnique,
@@ -147,9 +159,9 @@ def pushforwardDiagramNatIsoRan (f : P →o Q) :
     apply Functor.hom_ext_of_isRightKanExtension
       (F' := f.toFunctor.ran.obj ((sheafDiagramEquivalence P C).functor.obj G))
       (α := f.toFunctor.ranCounit.app ((sheafDiagramEquivalence P C).functor.obj G))
-    simp only [whiskerLeft_comp, Category.assoc, directImageIsoRightKan_hom_fac]
+    simp only [Functor.whiskerLeft_comp, Category.assoc, directImageIsoRightKan_hom_fac]
     have h := f.toFunctor.ranCounit.naturality ((sheafDiagramEquivalence P C).functor.map α)
-    change whiskerLeft f.toFunctor
+    change Functor.whiskerLeft f.toFunctor
         (f.toFunctor.ran.map ((sheafDiagramEquivalence P C).functor.map α)) ≫
       f.toFunctor.ranCounit.app ((sheafDiagramEquivalence P C).functor.obj G) =
       f.toFunctor.ranCounit.app ((sheafDiagramEquivalence P C).functor.obj F) ≫
@@ -171,9 +183,12 @@ lemma directImagePrincipalIsoLimit_hom_π (f : P →o Q)
     (directImagePrincipalIsoLimit f F q).hom ≫
       limit.π (StructuredArrow.proj q f.toFunctor ⋙
         (sheafDiagramEquivalence P C).functor.obj F) a =
-    F.obj.map ((preimagePrincipalArrowEquivalence f q).functor.obj a).hom := by
+      (((TopCat.Sheaf.pushforwardForgetIso C (continuousMap f)).app F).hom.app
+        (op (principalOpen q))) ≫
+      F.obj.map ((preimagePrincipalArrowEquivalence f q).functor.obj a).hom := by
   have h := limit.conePointUniqueUpToIso_hom_comp (isLimit_directImageKanCone f F q) a
-  dsimp [directImageCounit] at h
+  dsimp [directImageCounit, TopCat.Sheaf.pushforwardForgetIso] at h ⊢
+  simp only [Category.id_comp] at h ⊢
   rw [← F.obj.map_comp] at h
   convert h using 1
   congr 1
@@ -187,9 +202,9 @@ def pushforwardConjugateIso (f : P →o Q) :
       (sheafDiagramEquivalence P C).functor ⋙ f.toFunctor.ran ⋙
         (sheafDiagramEquivalence Q C).inverse :=
   (TopCat.Sheaf.pushforward C (continuousMap f)).rightUnitor.symm ≪≫
-    isoWhiskerLeft _ (sheafDiagramEquivalence Q C).unitIso ≪≫
+    Functor.isoWhiskerLeft _ (sheafDiagramEquivalence Q C).unitIso ≪≫
     (Functor.associator _ _ _).symm ≪≫
-    isoWhiskerRight (pushforwardDiagramNatIsoRan C f) _ ≪≫
+    Functor.isoWhiskerRight (pushforwardDiagramNatIsoRan C f) _ ≪≫
     Functor.associator _ _ _
 
 variable (C) in
@@ -197,7 +212,7 @@ variable (C) in
 Only the stated coefficient limits are used. -/
 def diagramPullbackPushforwardAdjunction (f : P →o Q) :
     ((sheafDiagramEquivalence Q C).functor ⋙
-      (whiskeringLeft P Q C).obj f.toFunctor) ⋙
+      (Functor.whiskeringLeft P Q C).obj f.toFunctor) ⋙
         (sheafDiagramEquivalence P C).inverse ⊣
     TopCat.Sheaf.pushforward C (continuousMap f) :=
   (((sheafDiagramEquivalence Q C).toAdjunction.comp (f.toFunctor.ranAdjunction C)).comp
@@ -213,15 +228,17 @@ variable (C) in
 chosen left adjoint is available because its adjunction was earned above. -/
 def pullbackDiagramNatIsoPrecomp (f : P →o Q) :
     (Opens.map (continuousMap f)).sheafPullback C
-        (Opens.grothendieckTopology Q) (Opens.grothendieckTopology P) ⋙
+        (Opens.grothendieckTopology (TopCat.of Q))
+          (Opens.grothendieckTopology (TopCat.of P)) ⋙
       (sheafDiagramEquivalence P C).functor ≅
-    (sheafDiagramEquivalence Q C).functor ⋙ (whiskeringLeft P Q C).obj f.toFunctor :=
-  isoWhiskerRight
+    (sheafDiagramEquivalence Q C).functor ⋙ (Functor.whiskeringLeft P Q C).obj f.toFunctor :=
+  Functor.isoWhiskerRight
       (((Opens.map (continuousMap f)).sheafAdjunctionContinuous C
-        (Opens.grothendieckTopology Q) (Opens.grothendieckTopology P)).leftAdjointUniq
+        (Opens.grothendieckTopology (TopCat.of Q))
+          (Opens.grothendieckTopology (TopCat.of P))).leftAdjointUniq
         (diagramPullbackPushforwardAdjunction C f)) _ ≪≫
     Functor.associator _ _ _ ≪≫
-    isoWhiskerLeft _ (sheafDiagramEquivalence P C).counitIso ≪≫
+    Functor.isoWhiskerLeft _ (sheafDiagramEquivalence P C).counitIso ≪≫
     Functor.rightUnitor _
 
 end Alexandrov

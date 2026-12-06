@@ -10,6 +10,7 @@ module
 
 import MathlibExt.CategoryTheory.Abelian.RightDerived.InjectiveComplexCohomologyBound
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Data.ZMod.Basic
@@ -48,11 +49,15 @@ private abbrev T : C ⥤ C := tensorLeft coefficient
 private def twoZ : Z ⟶ Z :=
   ModuleCat.ofHom ((2 : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ))
 
+private lemma twoZ_apply (x : ℤ) : twoZ.hom x = 2 * x := by
+  simp only [twoZ, ModuleCat.hom_ofHom, LinearMap.smul_apply, LinearMap.id_apply, smul_eq_mul]
+
 private instance twoZ_mono : Mono twoZ := by
   apply (ModuleCat.mono_iff_injective twoZ).2
   intro x y h
-  change (2 : ℤ) * x = 2 * y at h
-  omega
+  change twoZ.hom x = twoZ.hom y at h
+  have hxy : (2 : ℤ) * x = 2 * y := (twoZ_apply x).symm.trans (h.trans (twoZ_apply y))
+  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) hxy
 
 private lemma half_of_injective (M : C) [Injective M] (m : M) :
     ∃ y : M, (2 : ℤ) • y = m := by
@@ -61,12 +66,14 @@ private lemma half_of_injective (M : C) [Injective M] (m : M) :
   have hw : twoZ ≫ g = f := Injective.comp_factorThru f twoZ
   have hw1 : g.hom (2 : ℤ) = m := by
     have h := congrArg (fun k : Z ⟶ M => k.hom (1 : ℤ)) hw
-    change g.hom ((2 : ℤ) • (1 : ℤ)) = (1 : ℤ) • m at h
-    simpa only [smul_eq_mul, mul_one, one_smul] using h
+    rw [ModuleCat.hom_comp, LinearMap.comp_apply, twoZ_apply, mul_one] at h
+    simpa only [f, ModuleCat.hom_ofHom, LinearMap.toSpanSingleton_apply_one] using h
   refine ⟨g.hom (1 : ℤ), ?_⟩
-  have hmap : g.hom (2 : ℤ) = (2 : ℤ) • g.hom (1 : ℤ) := by
-    simpa only [smul_eq_mul, mul_one] using g.hom.map_smul (2 : ℤ) (1 : ℤ)
-  exact hmap.symm.trans hw1
+  calc
+    (2 : ℤ) • g.hom (1 : ℤ) = g.hom (1 : ℤ) + g.hom (1 : ℤ) := two_zsmul _
+    _ = g.hom ((1 : ℤ) + 1) := (_root_.map_add g.hom (1 : ℤ) 1).symm
+    _ = g.hom (2 : ℤ) := rfl
+    _ = m := hw1
 
 private lemma coefficient_two_smul (x : ZMod 2) : (2 : ℤ) • x = 0 :=
   CharTwo.two_zsmul x
@@ -74,10 +81,10 @@ private lemma coefficient_two_smul (x : ZMod 2) : (2 : ℤ) • x = 0 :=
 private lemma tensor_two_right_zero (M : C) (x : ZMod 2) (y : M) :
     x ⊗ₜ[ℤ] ((2 : ℤ) • y) = 0 := by
   calc
-    x ⊗ₜ[ℤ] ((2 : ℤ) • y) = (2 : ℤ) • (x ⊗ₜ[ℤ] y) :=
-      TensorProduct.tmul_smul (2 : ℤ) x y
-    _ = ((2 : ℤ) • x) ⊗ₜ[ℤ] y := TensorProduct.smul_tmul' (2 : ℤ) x y
-    _ = 0 := by rw [coefficient_two_smul, TensorProduct.zero_tmul]
+    x ⊗ₜ[ℤ] ((2 : ℤ) • y) = x ⊗ₜ[ℤ] (y + y) :=
+      congrArg (fun z : M => x ⊗ₜ[ℤ] z) (two_zsmul y)
+    _ = (x + x) ⊗ₜ[ℤ] y := by rw [TensorProduct.tmul_add, ← TensorProduct.add_tmul]
+    _ = 0 := by rw [← two_zsmul x, coefficient_two_smul, TensorProduct.zero_tmul]
 
 private lemma tensor_of_injective_zero (M : C) [Injective M]
     (x : ZMod 2) (m : M) : x ⊗ₜ[ℤ] m = 0 := by
@@ -109,12 +116,11 @@ private lemma tensor_map_twoZ_zero : T.map twoZ = 0 := by
   intro z
   change (T.map twoZ).hom z = 0
   induction z using TensorProduct.induction_on with
-  | zero => exact map_zero _
+  | zero => exact _root_.map_zero ((T.map twoZ).hom)
   | tmul x y =>
-      rw [tensor_map_tmul]
-      change x ⊗ₜ[ℤ] ((2 : ℤ) • y) = 0
-      exact tensor_two_right_zero Z x y
-  | add x y hx hy => simp only [map_add, hx, hy, add_zero]
+      rw [tensor_map_tmul, twoZ_apply, two_mul]
+      simpa only [two_zsmul] using tensor_two_right_zero Z x y
+  | add x y hx hy => simp only [_root_.map_add, hx, hy, add_zero]
 
 private lemma coefficient_not_isZero : ¬IsZero coefficient := by
   intro hz
@@ -134,7 +140,7 @@ private lemma tensor_map_twoZ_not_mono : ¬Mono (T.map twoZ) := by
   have hid : (𝟙 (T.obj Z) : T.obj Z ⟶ T.obj Z) = 0 := by
     apply (cancel_mono (T.map twoZ)).1
     rw [tensor_map_twoZ_zero]
-    simp only [Category.comp_zero]
+    simp only [CategoryTheory.comp_zero]
   exact tensor_Z_not_isZero ((IsZero.iff_id_eq_zero _).2 hid)
 
 private lemma tensor_not_preservesFiniteLimits : ¬PreservesFiniteLimits T := by

@@ -67,6 +67,11 @@ lemma injectiveResolutionOfExactAboveMap_augmentation (φ : J ⟶ K) (b : ℤ)
     change φ.f (0 + b) ≫ (K.XIsoOfEq (zero_add b)).hom =
       (J.XIsoOfEq (zero_add b)).hom ≫ φ.f b
     exact HomologicalComplex.XIsoOfEq_hom_naturality φ (zero_add b)
+  have hj : ((injectiveResolutionOfExactAbove J b hJ).ι.f 0 ≫
+      (J.shiftFunctorObjXIso b 0 b (by simp)).hom) ≫ φ.f b =
+      J.iCycles b ≫ φ.f b :=
+    congrArg (fun a : J.cycles b ⟶ J.X b => a ≫ φ.f b)
+      (injectiveResolutionOfExactAbove_ι_f_zero_comp J b hJ)
   apply (cancel_mono (K.shiftFunctorObjXIso b 0 b (by simp)).hom).1
   calc
     ((injectiveResolutionOfExactAbove J b hJ).ι.f 0 ≫
@@ -77,9 +82,8 @@ lemma injectiveResolutionOfExactAboveMap_augmentation (φ : J ⟶ K) (b : ℤ)
       (Category.assoc _ _ _).trans
         (congrArg (fun a ↦ (injectiveResolutionOfExactAbove J b hJ).ι.f 0 ≫ a) he)
     _ = J.iCycles b ≫ φ.f b :=
-      (Category.assoc _ _ _).symm.trans
-        (congrArg (fun a ↦ a ≫ φ.f b)
-          (injectiveResolutionOfExactAbove_ι_f_zero_comp J b hJ))
+      (Category.assoc ((injectiveResolutionOfExactAbove J b hJ).ι.f 0)
+        (J.shiftFunctorObjXIso b 0 b (by simp)).hom (φ.f b)).symm.trans hj
     _ = cyclesMap φ b ≫ K.iCycles b := (HomologicalComplex.cyclesMap_i φ b).symm
     _ = (cyclesMap φ b ≫ (injectiveResolutionOfExactAbove K b hK).ι.f 0) ≫
         (K.shiftFunctorObjXIso b 0 b (by simp)).hom :=
@@ -144,8 +148,21 @@ private lemma tailComparisonIso_naturality {J K : CochainComplex C ℤ}
     (b + ((k + 1 : ℕ) : ℤ)) rfl).hom.naturality
       ((F.mapHomologicalComplex (.up ℤ)).map φ)
   simp only [Functor.comp_map] at h₄
-  simp only [tailComparisonIso, mapTranslatedTailHomologyIso, Iso.trans_hom, Functor.mapIso_hom,
-    Functor.comp_map, Category.assoc]
+  have hcomp (L : CochainComplex C ℤ) : (tailComparisonIso F L b k).hom =
+      (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
+        ((HomologicalComplex.restrictionFunctorCompMapIso
+          ComplexShape.embeddingUpNat F).hom.app (L⟦b⟧)) ≫
+      (((F.mapHomologicalComplex (.up ℤ)).obj (L⟦b⟧)).restrictionHomologyIso
+        ComplexShape.embeddingUpNat k (k + 1) (k + 2) (by simp) (by simp)
+        (i' := (k : ℤ)) (j' := ((k + 1 : ℕ) : ℤ)) (k' := ((k + 2 : ℕ) : ℤ))
+        rfl rfl rfl (by simp) (by simp [add_assoc])).hom ≫
+      (HomologicalComplex.homologyFunctor D (.up ℤ) ((k + 1 : ℕ) : ℤ)).map
+        ((F.mapCochainComplexShiftIso b).hom.app L) ≫
+      ((CochainComplex.ShiftSequence.shiftIso D b ((k + 1 : ℕ) : ℤ)
+        (b + ((k + 1 : ℕ) : ℤ)) rfl).hom.app
+          ((F.mapHomologicalComplex (.up ℤ)).obj L)) := rfl
+  rw [hcomp K, hcomp J]
+  simp only [Functor.comp_map, Category.assoc]
   rw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃, h₄]
 
 variable [HasInjectiveResolutions C]
@@ -215,6 +232,7 @@ lemma mapHomologyIsoRightDerivedCyclesOfExactTail_naturality
               (F.mapHomologicalComplex (.up ℕ) ⋙
                 HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map ψ) ≫
               (tailComparisonIso F K b k).hom := (Category.assoc _ _ _).symm
+      dsimp only [mapHomologyIsoRightDerivedCyclesOfExactTail, Iso.trans_hom, Iso.symm_hom]
       change (F.mapHomologicalComplex (.up ℤ) ⋙ HomologicalComplex.homologyFunctor
         D (.up ℤ) (b + ((k + 1 : ℕ) : ℤ))).map φ ≫
           (tailComparisonIso F K b k).inv ≫ (I'.isoRightDerivedObj F (k + 1)).inv =
