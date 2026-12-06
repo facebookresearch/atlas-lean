@@ -18,10 +18,11 @@ namespace WantedExt.Physics
 
 open Set
 
-/-- In cosmic-time coordinates for an FLRW spacetime, let the scale factor `a` be positive and
-continuously differentiable on an open interval `I`, with `a t₀ = 1`. Let `tₑ ≤ t₀` lie in `I`,
-and suppose the expansion rate `deriv a t / a t` is positive on `[tₑ, t₀]`. The function `H`
-expresses that same rate in redshift coordinates: `H (1 / a t - 1) = deriv a t / a t`.
+/-- **Lookback time and comoving distance as redshift integrals.** In cosmic-time coordinates
+for an FLRW spacetime, let the scale factor `a` be positive and continuously differentiable on
+an open interval `I`, with `a t₀ = 1`. Let `tₑ ≤ t₀` lie in `I`, and suppose the expansion rate
+`deriv a t / a t` is positive on `[tₑ, t₀]`. The function `H` expresses that same rate in
+redshift coordinates: `H (1 / a t - 1) = deriv a t / a t`.
 
 Let `c > 0` be the speed of light, and define the redshift `z t = 1 / a t - 1` and the integrals
 `tL u = ∫₀ᵘ dv / ((1 + v) * H v)` and `DC u = c * ∫₀ᵘ dv / H v`. Then `z t₀ = 0`, and for each
