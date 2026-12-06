@@ -11,7 +11,7 @@ $$D = \|F^A - AU\| + \|F^B - BU\|, \qquad \|F^A - AU\| = \sum_{s=1}^m\sum_{p=1}^
 subject to
 - $a_{s,i} + b_{s,i} \le c_{\max}$ for all $s, i$;
 - $u_{i,p} \ge u_{\min}$ or $u_{i,p} = 0$ for every tumour clone $i$ and sample $p$;
-- for every segment $s$, either $a_{s,i} \ge \theta$ for all clones $i$ or $a_{s,i} \le \theta$ for all clones $i$, and the same for $b_{s,i}$ (no allele is amplified in one clone and deleted in another).
+- for every segment $s$, either $a_{s,i} \ge \theta$ for all tumour clones $i$ or $a_{s,i} \le \theta$ for all tumour clones $i$, and the same for $b_{s,i}$ (no allele is amplified in one tumour clone and deleted in another).
 
 ## Expansion
 

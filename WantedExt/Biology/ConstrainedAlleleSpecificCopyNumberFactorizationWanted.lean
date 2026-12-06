@@ -37,9 +37,9 @@ duplication), minimize `D = ‖F^A - AU‖ + ‖F^B - BU‖` (`dcacfObjective`),
 
 * `a s i + b s i ≤ cmax` for all segments `s` and clones `i`;
 * `u i p ≥ umin` or `u i p = 0` for every tumour clone `i` and sample `p`;
-* for every segment `s`, either `a s i ≥ θ` for all clones `i` or `a s i ≤ θ` for all
-  clones `i`, and the same for `b s i` (no allele is amplified in one clone and deleted
-  in another).
+* for every segment `s`, either `a s i ≥ θ` for all tumour clones `i` or `a s i ≤ θ` for
+  all tumour clones `i`, and the same for `b s i` (no allele is amplified in one tumour clone
+  and deleted in another).
 
 Clone `1` of the source is index `0` (`X.normal = 0`, with `n ≥ 1` via `NeZero n`, since the
 source numbers `n` clones starting at clone `1`; `CopyNumberMixture.a_normal` and
@@ -89,15 +89,15 @@ def dcacfObjective {m n k : ℕ}
 /-- Feasibility for Problem D-CACF: the normal clone is clone `1` (index `0`); every segment
 `s` and clone `i` satisfy the maximum total copy number `a s i + b s i ≤ cmax`; every tumour
 clone's proportion in every sample is `0` or at least `umin`; and on every segment each allele
-is either `≥ θ` in all clones or `≤ θ` in all clones. -/
+is either `≥ θ` in all tumour clones or `≤ θ` in all tumour clones. -/
 def dcacfFeasible {m n k : ℕ} [NeZero n]
     (X : CopyNumberMixture (Fin m) (Fin n) (Fin k))
     (cmax : ℕ) (umin : ℝ) (θ : ℕ) : Prop :=
   X.normal = 0 ∧
   (∀ s i, X.a s i + X.b s i ≤ cmax) ∧
   (∀ i ≠ X.normal, ∀ p, (X.u p).weights i = 0 ∨ umin ≤ (X.u p).weights i) ∧
-  (∀ s, (∀ i, θ ≤ X.a s i) ∨ (∀ i, X.a s i ≤ θ)) ∧
-  (∀ s, (∀ i, θ ≤ X.b s i) ∨ (∀ i, X.b s i ≤ θ))
+  (∀ s, (∀ i ≠ X.normal, θ ≤ X.a s i) ∨ (∀ i ≠ X.normal, X.a s i ≤ θ)) ∧
+  (∀ s, (∀ i ≠ X.normal, θ ≤ X.b s i) ∨ (∀ i ≠ X.normal, X.b s i ≤ θ))
 
 /-- **Distance-based constrained allele-specific copy-number factorization (D-CACF).** Given,
 for `m ≥ 1` segments of `ℓ s` genomic positions (`hℓ`: each positive), `n ≥ 1` clones and
@@ -111,7 +111,7 @@ is a copy-number mixture `X`
 and `(X.u p).weights` the clone proportions of sample `p`) that is feasible (`dcacfFeasible`:
 clone `1` — index `0` — is the normal diploid clone; `a s i + b s i ≤ cmax`; each tumour
 clone's proportion in each sample is `0` or at least `umin`; and on every segment each allele
-is either `≥ θ` in all clones or `≤ θ` in all clones) and minimizes the objective
+is either `≥ θ` in all tumour clones or `≤ θ` in all tumour clones) and minimizes the objective
 `D = ‖F^A - AU‖ + ‖F^B - BU‖` (`dcacfObjective`) over all feasible mixtures.
 
 Source: S. Zaccaria and B. J. Raphael, "Accurate quantification of copy-number aberrations and
