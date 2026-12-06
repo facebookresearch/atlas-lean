@@ -12,8 +12,6 @@ in ${}^L G_v$, and consequently for every algebraic representation $r$ of ${}^L 
 
 $$L^S(s, \Pi, r) = L^S(s, \pi, r \circ \rho).$$
 
-In the **strong functoriality** refinement, $\Pi_v$ is locally transferred from $\pi_v$ at every place $v$ (including archimedean and ramified finite places) compatibly with local Langlands parameters $\varphi_{\Pi_v} = \rho_v \circ \varphi_{\pi_v}$.
-
 Role of the quasi-split hypothesis: without assuming $G$ is quasi-split, transfers need not exist (for example, the trivial $L$-homomorphism from $\mathrm{GL}_2$ to a quaternion division algebra $D^\times$ transfers only representations of $\mathrm{GL}_2(\mathbb{A}_K)$ that are discrete series at the ramified places of $D$, as in the Jacquet–Langlands correspondence). Established landmark instances include cyclic base change and automorphic induction for $\mathrm{GL}_n$, the Gelbart–Jacquet $\mathrm{Sym}^2$ lift, the Kim–Shahidi $\mathrm{Sym}^3$ and $\mathrm{Sym}^4$ lifts, and Arthur's endoscopic transfer from classical groups to $\mathrm{GL}_N$.
 
 ## Expansion
