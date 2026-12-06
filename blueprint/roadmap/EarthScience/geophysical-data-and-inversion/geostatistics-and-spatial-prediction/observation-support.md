@@ -20,6 +20,14 @@ For a continuous block $B$ of finite positive volume, its uniform average is $|B
 
 Two pieces of volumes $1$ and $3$ have concentrations $2$ and $6$ per unit volume. Their volume-average concentration is $(2+3\cdot6)/4=5$, not the unweighted mean $4$. Neither answer is a new point measurement at the composite's centroid.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - [*Choosing the Discretization Level for Block Property Estimation*](https://geostatisticslessons.com/lessons/discretization), “Discretization” and “Composite Size”: each node represents a volume; the displayed block average uses equal volumes.
