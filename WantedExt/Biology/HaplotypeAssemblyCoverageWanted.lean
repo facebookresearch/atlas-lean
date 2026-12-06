@@ -19,8 +19,9 @@ open MeasureTheory Filter Finset
 open Domains.Biology.ComputationalBiology.HaplotypeAssemblyCoverage
 
 /-- The observation from exactly `N` independent mate-pair reads with allele-error
-probability `p`. For `2 ≤ n` and `0 ≤ p ≤ 1`, this is a probability law; the pair index is
-uniform, the homologue is a fair coin, and the two calls err independently, as in `readLaw`.
+probability `p`, each with law `readLaw p S`, a probability law for `2 ≤ n` and `0 ≤ p ≤ 1`
+(`readLaw_isProbabilityMeasure`): the pair index is uniform, the homologue is a fair coin, and
+the two calls err independently.
 
 Source: Kamath, Şaşoğlu and Tse, arXiv:1502.01975 v1, Sections II and III. -/
 noncomputable def fixedObsLaw (p : ℝ) (n N : ℕ) (S : Fin n → Bool) :
@@ -28,8 +29,8 @@ noncomputable def fixedObsLaw (p : ℝ) (n N : ℕ) (S : Fin n → Bool) :
   (Measure.pi fun _ : Fin N => readLaw p S).map
     fun (x : Fin N → Read n) i ab => #{j | x j = (i, ab)}
 
-/-- Some single assembler reconstructs every haplotype up to swapping homologues with
-probability at least `1 - ε` from exactly `N` reads.
+/-- For allele-error probability `p` on `n` SNPs, some single assembler reconstructs every
+haplotype up to swapping homologues with probability at least `1 - ε` from exactly `N` reads.
 
 Source: Kamath, Şaşoğlu and Tse, arXiv:1502.01975 v1, Section III. -/
 def FixedSuffices (p : ℝ) (n N : ℕ) (ε : ℝ) : Prop :=
@@ -37,14 +38,15 @@ def FixedSuffices (p : ℝ) (n N : ℕ) (ε : ℝ) : Prop :=
     1 - ε ≤ (fixedObsLaw p n N S).real {ω | parity (est ω) = parity S}
 
 /-- The integer read count `⌊c m log m⌋₊`; rounding changes the count by less than one when
-`c ≥ 0` and `2 ≤ m`.
+`c ≥ 0` and `2 ≤ m` (`Nat.floor_le` and `Nat.lt_floor_add_one`).
 
 Source: Kamath, Şaşoğlu and Tse, arXiv:1502.01975 v1, Sections II and III. -/
 noncomputable def fixedReadCount (c : ℝ) (m : ℕ) : ℕ :=
   Nat.floor (c * (m : ℝ) * Real.log m)
 
-/-- Optimal coverage with exactly `⌊(c ± ε) n log n⌋₊` reads: for every `0 < ε < 1`,
-eventually the lower count is insufficient and the upper count is sufficient. This uses a
+/-- Optimal coverage for allele-error probability `p` with exactly `⌊(c ± ε) n log n⌋₊` reads:
+for every `0 < ε < 1`, eventually the lower count is insufficient and the upper count is
+sufficient, with success probability at least `1 - ε`. This uses a
 fixed count, whereas `IsOptimalCoverage` uses a Poisson count of mean `c (n - 1) log n`.
 
 Source: Kamath, Şaşoğlu and Tse, arXiv:1502.01975 v1, Section III. -/
@@ -70,7 +72,7 @@ The probability restrictions make `p` a valid error rate. The Poissonized result
 Source: G. M. Kamath, E. Şaşoğlu and D. Tse, *Optimal haplotype assembly from high-throughput
 mate-pair reads*, 2015 IEEE International Symposium on Information Theory, pp. 914–918,
 https://doi.org/10.1109/ISIT.2015.7282588; arXiv:1502.01975 v1,
-https://doi.org/10.48550/arXiv.1502.01975, Section II and Section III, p. 3,
+https://doi.org/10.48550/arXiv.1502.01975, Sections II and III, pp. 3–4,
 Eqs. (1)–(9), Theorem 3.1 and its proof. -/
 theorem_wanted optimal_coverage_adjacent_snp_fixedReadCount :
     (∀ p : ℝ, 0 < p → p < 1 → p ≠ 1 / 2 →
