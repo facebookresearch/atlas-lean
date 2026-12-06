@@ -24,22 +24,21 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped BigOperators
 
 /-- The sum `S = -log p_1 - ⋯ - log p_n` of the negative logarithms of the association p-values
-`p_1, …, p_n` of one SNP across `n` phenotypes. -/
+`p_1, …, p_n ∈ (0, 1]` of one SNP across `n` phenotypes. -/
 noncomputable def negLogSum {n : ℕ} (p : Fin n → ℝ) : ℝ :=
   ∑ k, -Real.log (p k)
 
 /-- The exponential log-likelihood `ℓ(λ) = n log λ - λ S` of the association p-values
-`p_1, …, p_n ∈ (0, 1]` of one SNP across `n` phenotypes, where `S = -log p_1 - ⋯ - log p_n`; the
-source uses it for rates `λ > 0`. For other `λ` the formula reads `log x = log |x|` for `x ≠ 0`
-and `log 0 = 0`. -/
+`p_1, …, p_n ∈ (0, 1]` of one SNP across `n` phenotypes, where `S = -log p_1 - ⋯ - log p_n`;
+Cotsapas et al. (2011) use it for rates `λ > 0`. For other `λ` the formula reads
+`log x = log |x|` for `x ≠ 0` and `log 0 = 0`. -/
 noncomputable def logLikelihood {n : ℕ} (p : Fin n → ℝ) (rate : ℝ) : ℝ :=
   (n : ℝ) * Real.log rate - rate * negLogSum p
 
 /-- The estimated exponential rate `λ̂ = n / S` of the association p-values `p_1, …, p_n ∈ (0, 1]`
-of one SNP across `n` phenotypes, where `S = -log p_1 - ⋯ - log p_n`; for `n ≥ 1` and `S > 0` it is
-the maximum-likelihood rate. With the convention `n / 0 = 0` it is `0` when `S = 0`. When `n ≥ 1`
-and every `p_k = 1`, so that `S = 0`, no rate maximizes the likelihood: `ℓ(λ) = n log λ` and
-`ℓ(2λ) = ℓ(λ) + n log 2`. -/
+of one SNP across `n` phenotypes, where `S = -log p_1 - ⋯ - log p_n`. With the convention
+`n / 0 = 0` it is `0` when `S = 0`. When `n ≥ 1` and every `p_k = 1`, so that `S = 0`, no rate
+maximizes the likelihood: `ℓ(λ) = n log λ` and `ℓ(2λ) = ℓ(λ) + n log 2`. -/
 noncomputable def estimatedRate {n : ℕ} (p : Fin n → ℝ) : ℝ :=
   (n : ℝ) / negLogSum p
 
