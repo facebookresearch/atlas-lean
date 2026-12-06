@@ -307,21 +307,6 @@ private lemma multipliable_sfactors {f : ℕ → ℕ} (hf : Tendsto f atTop atTo
 private lemma multipliable_oddSFactor : Multipliable (fun i : ℕ => sfactor (2 * i)) :=
   multipliable_sfactors (tendsto_atTop_mono (fun i => show i ≤ 2 * i by omega) tendsto_id)
 
--- Odd partitions split by the parity of the number of parts.
-private lemma filter_odd_card (n : ℕ) :
-    ((nColorPartitions n).filter (fun s => ∀ p ∈ s, Odd p.1)).filter (fun s => Odd s.card)
-      = (nColorPartitions n).filter (fun s => (∀ p ∈ s, Odd p.1) ∧ Odd s.card) := by
-  ext s
-  simp only [mem_filter]
-  tauto
-
-private lemma filter_not_odd_card (n : ℕ) :
-    ((nColorPartitions n).filter (fun s => ∀ p ∈ s, Odd p.1)).filter (fun s => ¬ Odd s.card)
-      = (nColorPartitions n).filter (fun s => (∀ p ∈ s, Odd p.1) ∧ Even s.card) := by
-  ext s
-  simp only [mem_filter, Nat.not_odd_iff_even]
-  tauto
-
 private lemma signedCard_of_odd {s : Multiset (ℕ × ℕ)} (hs : Odd s.card) :
     signedCard s = s.card := by
   simp only [signedCard, signWeight, hs.neg_one_pow]
@@ -342,8 +327,7 @@ private lemma sum_card_split (n : ℕ) :
   classical
   rw [← Nat.cast_add]
   congr 1
-  rw [← filter_odd_card n, ← filter_not_odd_card n]
-  exact (sum_filter_add_sum_filter_not
+  simpa only [Finset.filter_filter, Nat.not_odd_iff_even] using (sum_filter_add_sum_filter_not
     (s := (nColorPartitions n).filter fun s => ∀ p ∈ s, Odd p.1)
     (fun s => Odd s.card) (fun s => s.card)).symm
 
@@ -368,8 +352,7 @@ private lemma sum_signedCard_split (n : ℕ) :
           signedCard s)
         + (∑ s ∈ (nColorPartitions n).filter (fun s => (∀ p ∈ s, Odd p.1) ∧ Even s.card),
           signedCard s) := by
-        rw [← filter_odd_card n, ← filter_not_odd_card n]
-        exact (sum_filter_add_sum_filter_not
+        simpa only [Finset.filter_filter, Nat.not_odd_iff_even] using (sum_filter_add_sum_filter_not
           (s := (nColorPartitions n).filter fun s => ∀ p ∈ s, Odd p.1)
           (fun s => Odd s.card) signedCard).symm
     _ = _ := by
