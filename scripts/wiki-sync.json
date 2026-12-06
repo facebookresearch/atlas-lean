@@ -166110,6 +166110,8 @@
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.identifiable_of_generic": "9c457a4ae2ff855e",
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.krylovMatrix": "13b6379d00d53e1a",
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.nodeCDF": "11c29d41e871afa4",
+"WantedExt.Biology.NeighbourhoodCompositionWanted.IsNearestWindow": "b3a95c7b6df59143",
+"WantedExt.Biology.NeighbourhoodCompositionWanted.exists_cellular_neighbourhoods": "4c7ed0efb4ed15bb",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.IsKernel": "c55c2a57d9e691dd",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.bump_condition_and_profile": "7475043b27041fe1",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.fieldInput": "b714f293086fc1ac",

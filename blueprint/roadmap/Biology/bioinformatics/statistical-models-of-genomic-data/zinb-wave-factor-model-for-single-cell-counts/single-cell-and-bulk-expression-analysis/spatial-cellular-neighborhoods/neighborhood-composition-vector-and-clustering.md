@@ -6,7 +6,9 @@ $$v_i = \big(v_{i1},\dots,v_{iT}\big) \in \Delta^{T-1}, \qquad v_{it} = \frac{1}
 
 a point of the probability simplex recording the frequency of each cell type among the $k$ cells of the window. A partition of $\{v_1,\dots,v_n\}$ into $m$ groups by $k$-means minimizes $\sum_{r=1}^{m}\sum_{i \in C_r} \lVert v_i - \mu_r \rVert_2^2$ with $\mu_r$ the mean of cluster $C_r$; each cell is then assigned the label of the cluster containing its own composition vector, and the resulting classes are the cellular neighbourhoods of the tissue.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The k-means cost](../../../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/cost.md)
 - [Centroid](../../../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/centroid.md)
