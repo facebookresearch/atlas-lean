@@ -218,6 +218,19 @@ private theorem exists_eq_three_pow_mul_even_not_dvd (s : ℕ) (hs0 : s ≠ 0) (
   have hk2 : 2 ∣ k := (hcop.dvd_mul_left).mp h2dvd
   exact even_iff_two_dvd.mpr hk2
 
+/-- For every even nonzero `s` there is an even `k` not divisible by `3` such that
+`L_k ∣ F_{m + 2s} + F_m` for every `m`. -/
+private theorem lucasNumber_dvd_fib_add_two_mul_add_fib (s : ℕ) (hs0 : s ≠ 0) (hsev : Even s) :
+    ∃ k : ℕ, Even k ∧ ¬ 3 ∣ k ∧
+      ∀ m : ℕ, ((lucasNumber k : ℕ) : ℤ) ∣ (Nat.fib (m + 2 * s) : ℤ) + (Nat.fib m : ℤ) := by
+  obtain ⟨r, k, hsk, hkev, hk3⟩ := exists_eq_three_pow_mul_even_not_dvd s hs0 hsev
+  refine ⟨k, hkev, hk3, fun m => ?_⟩
+  have h3odd : Odd (3 ^ r : ℕ) := (by decide : Odd (3 : ℕ)).pow
+  have hjneg : ((-1 : ℤ)) ^ (3 ^ r) = -1 := h3odd.neg_one_pow
+  have h2s : 2 * k * 3 ^ r = 2 * s := by rw [hsk]; ring
+  have hN5 := lucasNumber_dvd_fib_add_two_mul_mul_sub k hkev m (3 ^ r)
+  rwa [h2s, hjneg, neg_one_mul, sub_neg_eq_add] at hN5
+
 -- N9
 private theorem lucasNumber_dvd_fib_add_two_of_mod_four_eq_three
     (n : ℕ) (hn : n % 4 = 3) (hn3 : n ≠ 3) :
@@ -235,21 +248,11 @@ private theorem lucasNumber_dvd_fib_add_two_of_mod_four_eq_three
   have hs_eq : n = 3 + 2 * s := by omega
   have hs0 : s ≠ 0 := by omega
   have hsev : Even s := ⟨q, by omega⟩
-  obtain ⟨r, k, hsk, hkev, hk3⟩ := exists_eq_three_pow_mul_even_not_dvd s hs0 hsev
+  obtain ⟨k, hkev, hk3, hdvd⟩ := lucasNumber_dvd_fib_add_two_mul_add_fib s hs0 hsev
   refine ⟨k, hkev, hk3, ?_⟩
-  have h3odd : Odd (3 ^ r : ℕ) := (by decide : Odd (3 : ℕ)).pow
-  have hjneg : ((-1 : ℤ)) ^ (3 ^ r) = -1 := h3odd.neg_one_pow
-  have hN5 := lucasNumber_dvd_fib_add_two_mul_mul_sub k hkev 3 (3 ^ r)
-  have hF3 : Nat.fib 3 = 2 := by decide
-  have hcastF3 : ((Nat.fib 3 : ℕ) : ℤ) = 2 := by exact_mod_cast hF3
-  have h2s : 2 * k * (3 ^ r) = 2 * s := by rw [hsk]; ring
-  have hidx : 3 + 2 * k * (3 ^ r) = n := by rw [h2s]; omega
-  rw [hjneg, hcastF3] at hN5
-  have hcast : ((Nat.fib (3 + 2 * k * (3 ^ r)) : ℕ) : ℤ) = ((Nat.fib n : ℕ) : ℤ) := by rw [hidx]
-  rw [hcast] at hN5
-  have heq : (Nat.fib n : ℤ) - -1 * 2 = (Nat.fib n : ℤ) + 2 := by ring
-  rw [heq] at hN5
-  exact hN5
+  have hF3 : ((Nat.fib 3 : ℕ) : ℤ) = 2 := by decide
+  have hN5 := hdvd 3
+  rwa [← hs_eq, hF3] at hN5
 
 -- N10
 private theorem lucasNumber_dvd_fib_add_two_of_mod_four_eq_one (n : ℕ) (hn : n % 4 = 1) :
@@ -261,29 +264,15 @@ private theorem lucasNumber_dvd_fib_add_two_of_mod_four_eq_one (n : ℕ) (hn : n
   have hs_eq : n + 3 = 2 * s := by omega
   have hs0 : s ≠ 0 := by omega
   have hsev : Even s := ⟨q + 1, by omega⟩
-  obtain ⟨r, k, hsk, hkev, hk3⟩ := exists_eq_three_pow_mul_even_not_dvd s hs0 hsev
+  obtain ⟨k, hkev, hk3, hdvd⟩ := lucasNumber_dvd_fib_add_two_mul_add_fib s hs0 hsev
   refine ⟨k, hkev, hk3, ?_⟩
-  have h3odd : Odd (3 ^ r : ℕ) := (by decide : Odd (3 : ℕ)).pow
-  have hjneg : ((-1 : ℤ)) ^ (3 ^ r) = -1 := h3odd.neg_one_pow
-  have hN5a := lucasNumber_dvd_fib_add_two_mul_mul_sub k hkev 0 (3 ^ r)
-  have hN5b := lucasNumber_dvd_fib_add_two_mul_mul_sub k hkev 1 (3 ^ r)
-  have hF0 : ((Nat.fib 0 : ℕ) : ℤ) = 0 := by decide
-  have hF1 : ((Nat.fib 1 : ℕ) : ℤ) = 1 := by decide
-  have h2s : 2 * k * (3 ^ r) = 2 * s := by rw [hsk]; ring
-  have hidx3 : 0 + 2 * k * (3 ^ r) = n + 3 := by rw [h2s]; omega
-  have hidx4 : 1 + 2 * k * (3 ^ r) = n + 4 := by rw [h2s]; omega
-  rw [hjneg, hF0, mul_zero, sub_zero] at hN5a
-  rw [hjneg, hF1, mul_one] at hN5b
-  have hcast3 :
-      ((Nat.fib (0 + 2 * k * (3 ^ r)) : ℕ) : ℤ)
-        = ((Nat.fib (n + 3) : ℕ) : ℤ) := by
-    rw [hidx3]
-  have hcast4 :
-      ((Nat.fib (1 + 2 * k * (3 ^ r)) : ℕ) : ℤ)
-        = ((Nat.fib (n + 4) : ℕ) : ℤ) := by
-    rw [hidx4]
-  rw [hcast3] at hN5a
-  rw [hcast4] at hN5b
+  have hN5a : ((lucasNumber k : ℕ) : ℤ) ∣ (Nat.fib (n + 3) : ℤ) := by
+    have h := hdvd 0
+    rwa [zero_add, ← hs_eq, Nat.fib_zero, Nat.cast_zero, add_zero] at h
+  have hN5b : ((lucasNumber k : ℕ) : ℤ) ∣ (Nat.fib (n + 4) : ℤ) + 1 := by
+    have hidx4 : 1 + 2 * s = n + 4 := by omega
+    have h := hdvd 1
+    rwa [hidx4, Nat.fib_one, Nat.cast_one] at h
   have e1 : Nat.fib (n + 2) = Nat.fib n + Nat.fib (n + 1) := by
     have : n + 2 = n + 2 := rfl
     exact Nat.fib_add_two
@@ -304,11 +293,8 @@ private theorem lucasNumber_dvd_fib_add_two_of_mod_four_eq_one (n : ℕ) (hn : n
     exact_mod_cast e3
   have key : (Nat.fib n : ℤ) + 2 = 2 * ((Nat.fib (n + 4) : ℤ) + 1) - 3 * (Nat.fib (n + 3) : ℤ) := by
     linear_combination -g1 + g2 - 2 * g3
-  have hN5b' : ((lucasNumber k : ℕ) : ℤ) ∣ (Nat.fib (n + 4) : ℤ) + 1 := by
-    have : (Nat.fib (n + 4) : ℤ) - -1 = (Nat.fib (n + 4) : ℤ) + 1 := by ring
-    rwa [this] at hN5b
   rw [key]
-  exact dvd_sub (hN5b'.mul_left 2) (hN5a.mul_left 3)
+  exact dvd_sub (hN5b.mul_left 2) (hN5a.mul_left 3)
 
 -- N11
 private theorem fib_odd_ne_two_mul_sq (n x : ℕ) (hodd : Odd n) (hn3 : n ≠ 3)

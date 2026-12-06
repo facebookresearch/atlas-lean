@@ -9,7 +9,7 @@ Existence of a short equilibrium follows from vertex enumeration: equilibria of 
 ## Depends on
 
 - [Nash equilibrium of a bimatrix game](../is-bimatrix-nash.md)
-- [Search problems: FNP, FP and TFNP](../../../../TheoryOfComputation/complexity-classes/total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [The class TFNP](../../../../TheoryOfComputation/complexity-classes/total-search-problems/tfnp.md)
 - [Explicit encoding and size of finite games](../../explicit-encoding-and-size-of-finite-games.md)
 
 ## Proof depends on

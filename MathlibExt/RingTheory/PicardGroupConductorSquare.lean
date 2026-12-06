@@ -97,20 +97,27 @@ private theorem glueSubmodule_one : glueSubmodule (A := A) 𝔠 1 = 1 := by
 
 variable [FaithfulSMul A B]
 
+omit [FaithfulSMul A B] h𝔠 in
+/-- Let `A` and `B` be commutative rings, let `B` be an `A`-algebra, and let `𝔠` be an ideal
+of `B`. For a unit `u` of `B ⧸ 𝔠`, there exist `x, y : B` with
+`Ideal.Quotient.mk 𝔠 x = ↑u⁻¹`, `x ∈ glueSubmodule 𝔠 u`, `y ∈ glueSubmodule 𝔠 u⁻¹`, and
+`x * y - 1 ∈ 𝔠`. -/
+private theorem exists_glue_lifts (u : (B ⧸ 𝔠)ˣ) :
+    ∃ x y : B, Ideal.Quotient.mk 𝔠 x = ↑u⁻¹ ∧ x ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) ∧
+      y ∈ glueSubmodule (A := A) 𝔠 (↑u⁻¹ : B ⧸ 𝔠) ∧ x * y - 1 ∈ 𝔠 := by
+  obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
+  obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ 𝔠)
+  refine ⟨x, y, hx, ⟨1, ?_⟩, ⟨1, ?_⟩, ?_⟩
+  · rw [hx, Units.mul_inv, map_one, map_one]
+  · rw [hy, Units.inv_mul, map_one, map_one]
+  · rw [← Ideal.Quotient.eq, map_mul, hx, hy, Units.inv_mul, map_one]
+
 omit [FaithfulSMul A B] in
 
 private theorem le_glueSubmodule_mul (u : (B ⧸ 𝔠)ˣ) :
     (𝔠.restrictScalars A : Submodule A B) ≤
       glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) := by
-  obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
-  obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ 𝔠)
-  have hxmem : x ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) :=
-    ⟨1, by rw [hx, Units.mul_inv, map_one, map_one]⟩
-  have hymem : y ∈ glueSubmodule (A := A) 𝔠 (↑u⁻¹ : B ⧸ 𝔠) :=
-    ⟨1, by rw [hy, Units.inv_mul, map_one, map_one]⟩
-
-  have hc : x * y - 1 ∈ 𝔠 := by
-    rw [← Ideal.Quotient.eq, map_mul, hx, hy, Units.inv_mul, map_one]
+  obtain ⟨x, y, -, -, hymem, hc⟩ := exists_glue_lifts (A := A) u
   intro z hz
   change z ∈ 𝔠 at hz
   have hz1 : z * x * y ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) :=
@@ -127,14 +134,7 @@ private theorem glueSubmodule_mul_inv (u : (B ⧸ 𝔠)ˣ) :
   apply le_antisymm
   · calc _ ≤ glueSubmodule (A := A) 𝔠 ((u : B ⧸ 𝔠) * ↑u⁻¹) := glueSubmodule_mul_le 𝔠 _ _
       _ = 1 := by rw [Units.mul_inv, glueSubmodule_one h𝔠]
-  · obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
-    obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ 𝔠)
-    have hxmem : x ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) :=
-      ⟨1, by rw [hx, Units.mul_inv, map_one, map_one]⟩
-    have hymem : y ∈ glueSubmodule (A := A) 𝔠 (↑u⁻¹ : B ⧸ 𝔠) :=
-      ⟨1, by rw [hy, Units.inv_mul, map_one, map_one]⟩
-    have hc : x * y - 1 ∈ 𝔠 := by
-      rw [← Ideal.Quotient.eq, map_mul, hx, hy, Units.inv_mul, map_one]
+  · obtain ⟨x, y, -, hxmem, hymem, hc⟩ := exists_glue_lifts (A := A) u
     have h1 : (1 : B) ∈
         glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) := by
       have : (1 : B) = x * y - (x * y - 1) := by ring
@@ -323,12 +323,7 @@ omit [FaithfulSMul A B] in
 private theorem mem_smul_top_of_mem (u : (B ⧸ 𝔠)ˣ) (x : ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)))
     (hx : (x : B) ∈ 𝔠) :
     x ∈ (𝔠A) • (⊤ : Submodule A ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠))) := by
-  obtain ⟨x₀, hx₀⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
-  obtain ⟨y₀, hy₀⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ 𝔠)
-  have hx₀mem : x₀ ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) :=
-    ⟨1, by rw [hx₀, Units.mul_inv, map_one, map_one]⟩
-  have hc : x₀ * y₀ - 1 ∈ 𝔠 := by
-    rw [← Ideal.Quotient.eq, map_mul, hx₀, hy₀, Units.inv_mul, map_one]
+  obtain ⟨x₀, y₀, -, hx₀mem, -, hc⟩ := exists_glue_lifts (A := A) u
   obtain ⟨c₁, hc₁⟩ := h𝔠 _ (𝔠.mul_mem_right y₀ hx)
   obtain ⟨c₂, hc₂⟩ := h𝔠 _ hx
   have hc₁mem : c₁ ∈ 𝔠A := by
@@ -370,9 +365,7 @@ private theorem bijective_liftBaseChange_glueValue (u : (B ⧸ 𝔠)ˣ) :
     rw [TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul, map_zero,
       Submodule.Quotient.mk_eq_zero]
     exact hmem
-  · obtain ⟨x₀, hx₀⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
-    have hx₀mem : x₀ ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) :=
-      ⟨1, by rw [hx₀, Units.mul_inv, map_one, map_one]⟩
+  · obtain ⟨x₀, -, hx₀, hx₀mem, -⟩ := exists_glue_lifts (A := A) u
     have hval : glueValue (A := A) u ⟨x₀, hx₀mem⟩ = 1 := by
       apply Ideal.quotientMap_injective (I := 𝔠) (f := algebraMap A B)
       rw [quotientMap_glueValue, map_one]

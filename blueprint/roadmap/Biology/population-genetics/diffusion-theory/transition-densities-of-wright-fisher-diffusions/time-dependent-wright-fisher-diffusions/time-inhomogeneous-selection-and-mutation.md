@@ -21,7 +21,7 @@ Running the process on the genetic clock $A(t) = \int_0^t\nu(s)^{-1}ds$, which m
 2. The backward equation for the fixation probability by time $T$ and its boundary and terminal conditions, when both endpoints are absorbing ($\theta_1 = \theta_2 = 0$).
 3. With mutation: the probability of first hitting $1$ by time $T$, via the process stopped at $\tau_1$ and its boundary data, kept distinct from the terminal-occupancy probability $P_{x,t}(X_T = 1)$ of the unstopped process.
 4. The transformation of the selection and mutation drifts under the genetic clock.
-5. The moment equations of Evans, Shvets and Slatkin for constant selection and varying size.
+5. The moment equations of Evans, Shvets and Slatkin for constant selection and varying size, stated in [Moment equations for the Wright–Fisher frequency spectrum under changing population size](../../poisson-random-field-model/frequency-spectra-and-demographic-inference/moment-equations-for-the-frequency-spectrum.md).
 
 ## Sources
 
