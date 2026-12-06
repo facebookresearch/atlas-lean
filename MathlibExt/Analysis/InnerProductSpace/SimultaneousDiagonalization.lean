@@ -17,10 +17,9 @@ Authors: Winston Yin, Frank Koppens
 The adapted portion is the statement of `commute_iff_exists_orthonormalBasis_forall_apply_eq_smul`
 and its docstring, which AxQM states, without proof, as
 `LinearMap.IsSymmetric.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul`. Changes made: the
-theorem is renamed into this file's namespace; its docstring now names the scalars, gives the
-source's own version of the theorem in place of a remark on the complex case and ends with a
-`Source:` paragraph; the proof is new. The attribution notices of AxQM's NOTICE file that pertain to
-this statement are reproduced in `WantedExt/Sources/AxQM.md`.
+theorem is renamed into this file's namespace; its docstring ends with a `Source:` paragraph, as
+when the statement was first ported as a wanted statement; the proof is new. The attribution notices
+of AxQM's NOTICE file that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -34,8 +33,8 @@ import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 Two symmetric operators `A` and `B` on a finite-dimensional inner product space over `𝕜 = ℝ` or
 `ℂ` commute if and only if some orthonormal basis consists of common eigenvectors of `A` and `B`,
 that is, both are diagonal with respect to it: the **simultaneous diagonalization theorem**
-(Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 2.2, which states it
-for Hermitian operators).
+(Nielsen and Chuang, *Quantum Computation and Quantum Information*, Cambridge University Press,
+2000, Theorem 2.2, p. 77, which states it for Hermitian operators).
 
 If symmetric `A` and `B` on a finite-dimensional space commute, the space is the orthogonal
 internal direct sum of the joint eigenspaces `eigenspace A μ ⊓ eigenspace B ν`
@@ -62,15 +61,12 @@ variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpac
 
 /-- **Simultaneous diagonalization theorem** (Nielsen & Chuang, *Quantum Computation and Quantum
 Information*, Theorem 2.2). Two symmetric operators `A` and `B` on a finite-dimensional inner
-product space over `𝕜 = ℝ` or `ℂ` commute if and only if there is an orthonormal basis of common
-eigenvectors — an orthonormal basis with respect to which both `A` and `B` are diagonal.
+product space commute if and only if there is an orthonormal basis of common eigenvectors — an
+orthonormal basis with respect to which both `A` and `B` are diagonal. (Over `𝕜 = ℂ`, `IsSymmetric`
+is Hermiticity, recovering the textbook statement.)
 
-Nielsen and Chuang state the theorem for Hermitian operators `A` and `B` on a finite-dimensional
-complex inner product space, which are the symmetric operators for `𝕜 = ℂ`: `[A, B] = 0` if and
-only if there is an orthonormal basis with respect to which both `A` and `B` are diagonal.
-
-Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, 2000, Theorem 2.2; formalized by Axiomatic AI as
+Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 2.2;
+formalized by Axiomatic AI as
 `LinearMap.IsSymmetric.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul` in
 `AxQM/ToMathlib/Analysis/InnerProductSpace/JointEigenspace.lean` (Axiomatic-AI/AxQM, branch
 `independent`, 2ccf167; difficulty band small).
