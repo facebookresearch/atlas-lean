@@ -166610,6 +166610,7 @@
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeLength": "361d289b31fce502",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore": "9684fcfccb86c717",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore_spec": "732be4b8b29b2135",
+"WantedExt.Biology.IBDScoreWanted.ibdScore_count_and_expectation": "e964d178d287cac1",
 "WantedExt.Biology.IndependentGammaRatesWanted.independent_gamma_rates_laws": "81e4f849c4d88ff4",
 "WantedExt.Biology.IntergeneIndelImbalanceWanted.ActsOn": "49f19e4b45a23deb",
 "WantedExt.Biology.IntergeneIndelImbalanceWanted.AlgStep": "caa345501d8b6671",
