@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSumman
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoDissectionModFour
 
 /-!
 # Congruences modulo powers of 2 for 2-regular partitions with designated summands
@@ -45,6 +46,8 @@ Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve`.
 `oddDesignatedSummandsCount_two_pow_mul_four_mul_add_three` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree`.
+`oddDesignatedSummandsCount_two_dissection_mod_four` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoDissectionModFour`.
 -/
 
 open PowerSeries
@@ -93,25 +96,6 @@ public theorem_wanted oddDesignatedSummandsCount_four_dissection :
       2 * 𝔣 2 ^ 6 * 𝔣 6 ^ 2 ∧
     𝔣 1 ^ 4 * 𝔣 3 ^ 2 * PowerSeries.mk (fun n => oddDesignatedSummandsCount (4 * n + 3)) =
       4 * 𝔣 4 ^ 4 * 𝔣 6 ^ 2
-
-/-- **The 2-dissection of $\mathrm{PD}_2$ modulo 4.** Write $\mathrm{PD}_2(m)$ for the number of
-partitions of $m$ with designated summands in which every part is odd, and write
-$f_k = \prod_{j \ge 1} (1 - q^{kj})$ for the Euler product, an integer power series in $q$. For
-every natural number $n$, the $n$th coefficient of
-$f_1^2 f_3^2 \sum_{k \ge 0} \mathrm{PD}_2(2k) q^k$ is congruent modulo $4$ to the $n$th coefficient
-of $f_4^2$, and $\mathrm{PD}_2(2n + 1)$ is congruent modulo $4$ to the $n$th coefficient of $f_6^2$.
-
-Coefficientwise, these are $\sum_{k} \mathrm{PD}_2(2k) q^k \equiv f_4^2 / (f_1^2 f_3^2) \pmod 4$,
-with its denominator cleared, and $\sum_{k} \mathrm{PD}_2(2k + 1) q^k \equiv f_6^2 \pmod 4$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 5
-(`integers-2024-A16-thm-5`). -/
-public theorem_wanted oddDesignatedSummandsCount_two_dissection_mod_four (n : ℕ) :
-    coeff n (𝔣 1 ^ 2 * 𝔣 3 ^ 2 *
-        PowerSeries.mk (fun k => oddDesignatedSummandsCount (2 * k))) ≡
-      coeff n (𝔣 4 ^ 2) [ZMOD 4] ∧
-    oddDesignatedSummandsCount (2 * n + 1) ≡ coeff n (𝔣 6 ^ 2) [ZMOD 4]
 
 /-- **$PD_2(4n)$ and $PD_2(4n+2)$ modulo 4.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ in the ring
 of integer power series in $q$, and let $PD_2(n)$ be the number of partitions of $n$ with
