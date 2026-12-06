@@ -18,10 +18,7 @@ $$
 
 ## Depends on
 
-- [Darboux–Weinstein symplectic neighborhood theorem](../linear-and-local-symplectic-geometry/darboux-weinstein-symplectic-neighborhood-theorem.md)
-- [Gromov width of a symplectic manifold](gromov-width.md)
 - [Hofer's norm and bi-invariant pseudometric on $\operatorname{Ham}(M, \omega)$](hofer-norm-and-hofer-metric.md)
-- [Displacement energy and the Lalonde–McDuff energy–capacity inequality](energy-capacity-inequality.md)
 
 ## Proof depends on
 
@@ -32,5 +29,4 @@ $$
 ## Sources
 
 - F. Lalonde and D. McDuff, *The geometry of symplectic energy*, Ann. of Math. 141 (1995), 349–371, Corollary 1.2, [doi:10.2307/2118524](https://doi.org/10.2307/2118524).
-- L. Polterovich, *The Geometry of the Group of Symplectic Diffeomorphisms*, Birkhäuser, 2001, [doi:10.1007/978-3-0348-8299-6](https://doi.org/10.1007/978-3-0348-8299-6), Chapter 1, Theorem 1.3.A (Nondegeneracy of Hofer's metric).
 - D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed., Oxford University Press, 2017, [doi:10.1093/oso/9780198794899.001.0001](https://doi.org/10.1093/oso/9780198794899.001.0001), §12.3 (Nondegeneracy of the Hofer metric).

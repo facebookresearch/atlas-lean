@@ -2,7 +2,7 @@
 
 Global tame and compatible almost complex structures, nonlinear and linearized Cauchy–Riemann operators, Riemann–Roch index, mean-value and monotonicity inequalities, removal of singularities, bubbling and energy quantization, Kontsevich stable maps, Gromov compactness, generic transversality, and Gromov–Witten invariants.
 
-Connects with [From taming to compatibility on closed four-manifolds](../tamed-almost-complex-structure-compatible.md) and relies on [Hofer's lemma](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Hofer.lean#L30 "hofer") in the bubbling-off analysis.
+Connects with [From taming to compatibility on closed four-manifolds](../tamed-almost-complex-structure-compatible.md) and relies on [Hofer's lemma](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Hofer.lean#L31 "hofer") in the bubbling-off analysis.
 
 - [Global tame and compatible almost complex structures on symplectic manifolds](tame-and-compatible-almost-complex-structures-on-manifolds.md)
 - [Nonlinear Cauchy–Riemann operator and $J$-holomorphic curves](nonlinear-cauchy-riemann-operator-and-j-holomorphic-curves.md)

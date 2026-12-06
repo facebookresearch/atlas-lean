@@ -4,19 +4,18 @@ A $J$-holomorphic curve passing through a point with boundary outside a small me
 
 Let $(M, \omega)$ be a symplectic manifold with smooth $\omega$-compatible almost complex structure $J$ and metric $g_J$, and let $K \subset M$ be a compact subset.
 
-1. **General monotonicity:** There exist constants $r_0 = r_0(K, \omega, J) > 0$ and $c = c(K, \omega, J) > 0$ such that for every point $p \in K$, every $0 < r \le r_0$, and every compact Riemann surface $(\Sigma, j)$ with boundary and smooth $J$-holomorphic map $u : \Sigma \to M$ satisfying $p \in u(\Sigma)$ and $u(\partial\Sigma) \cap B_r(p) = \emptyset$, the area inside the geodesic ball $B_r(p)$ satisfies
+1. **General monotonicity:** There exist constants $r_0 = r_0(K, \omega, J) > 0$ and $c = c(K, \omega, J) > 0$ such that for every point $p \in K$, every $0 < r \le r_0$, and every compact Riemann surface $(\Sigma, j)$ with boundary and smooth $J$-holomorphic map $u : \Sigma \to M$ satisfying $p \in u(\Sigma)$ and $u(\partial\Sigma) \cap B_r(p) = \emptyset$, the energy of $u$ inside the geodesic ball $B_r(p)$ satisfies
 
     $$
-    \operatorname{Area}_{g_J}\bigl(u(\Sigma) \cap B_r(p)\bigr) = \int_{u^{-1}(B_r(p))} u^*\omega \ge c\, r^2.
+    \int_{u^{-1}(B_r(p))} u^*\omega \ge c\, r^2.
     $$
 
-2. **Sharp Euclidean constant:** In flat $(\mathbb R^{2n}, \omega_0, J_0)$, the radius threshold is $r_0 = \infty$ and the sharp constant is $c = \pi$: the function $r \mapsto r^{-2}\operatorname{Area}(u(\Sigma) \cap B_r(p))$ is nondecreasing on $(0, r_{\max})$ and approaches at least $\pi$ as $r \downarrow 0$ (equality for an embedded affine complex disk through $p$).
+2. **Sharp Euclidean constant:** In flat $(\mathbb R^{2n}, \omega_0, J_0)$, the radius threshold is $r_0 = \infty$ and the sharp constant is $c = \pi$: the function $r \mapsto r^{-2}\int_{u^{-1}(B_r(p))} u^*\omega_0$ is nondecreasing on $(0, r_{\max})$ and approaches at least $\pi$ as $r \downarrow 0$ (equality for an embedded affine complex disk through $p$).
 
 ## Depends on
 
 - [Nonlinear Cauchy–Riemann operator and $J$-holomorphic curves](nonlinear-cauchy-riemann-operator-and-j-holomorphic-curves.md)
 - [Energy–area identity for $J$-holomorphic curves](energy-identity-for-j-holomorphic-curves.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-topology/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Proof depends on
 

@@ -36,6 +36,13 @@ Let $(\Sigma, j)$ be a closed connected Riemann surface of genus $g \ge 0$, let 
 - [Global tame and compatible almost complex structures on symplectic manifolds](tame-and-compatible-almost-complex-structures-on-manifolds.md)
 - [Nonlinear Cauchy–Riemann operator and $J$-holomorphic curves](nonlinear-cauchy-riemann-operator-and-j-holomorphic-curves.md)
 
+## Expansion
+
+Expanding this node needs:
+
+- The Sobolev sections $W^{1,p}$ and $L^p$ over $\Sigma$ used in the statement, which no page states yet.
+- Fredholm operators and their index ([compact and Fredholm operators](../../../../Analysis/operator-theory/compact-and-fredholm/README.md)).
+
 ## Sources
 
 - D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*, 2nd ed., AMS Colloquium Publications 52, American Mathematical Society, 2012, [doi:10.1090/coll/052](https://doi.org/10.1090/coll/052), §3.1 and Appendix C, Theorem C.1.10 (Fredholm property and real Riemann–Roch theorem for real-linear Cauchy–Riemann operators).

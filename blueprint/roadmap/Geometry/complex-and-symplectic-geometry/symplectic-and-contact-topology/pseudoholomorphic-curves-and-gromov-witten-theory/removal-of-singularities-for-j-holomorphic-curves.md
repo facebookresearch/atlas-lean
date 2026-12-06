@@ -19,8 +19,6 @@ Without the finite-energy hypothesis, essential singularities such as $z \mapsto
 ## Depends on
 
 - [Energy–area identity for $J$-holomorphic curves](energy-identity-for-j-holomorphic-curves.md)
-- [Mean-value inequality for $J$-holomorphic curves](mean-value-inequality-for-j-holomorphic-curves.md)
-- [Monotonicity lemma for $J$-holomorphic curves](monotonicity-lemma-for-j-holomorphic-curves.md)
 
 ## Proof depends on
 

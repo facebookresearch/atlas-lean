@@ -25,13 +25,11 @@ with the convention $\inf \emptyset = \infty$ if $U$ is non-displaceable.
 ## Depends on
 
 - [Gromov width of a symplectic manifold](gromov-width.md)
-- [Gromov's non-squeezing theorem](gromov-non-squeezing-theorem.md)
 - [Hofer's norm and bi-invariant pseudometric on $\operatorname{Ham}(M, \omega)$](hofer-norm-and-hofer-metric.md)
 
 ## Proof depends on
 
 - [Gromov width of a symplectic manifold](gromov-width.md)
-- [Gromov's non-squeezing theorem](gromov-non-squeezing-theorem.md)
 - [Hofer's norm and bi-invariant pseudometric on $\operatorname{Ham}(M, \omega)$](hofer-norm-and-hofer-metric.md)
 
 ## Expansion
@@ -39,7 +37,7 @@ with the convention $\inf \emptyset = \infty$ if $U$ is non-displaceable.
 An expansion into intermediate results separates:
 
 - **Symplectic suspension of a Hamiltonian isotopy:** constructing the symplectic fiber bundle over a planar disk $D$ of area $\|H\| + \varepsilon$ from a Hamiltonian $H$ displacing an embedded ball $B^{2n}(r) \subset U$ (Lalonde–McDuff 1995, §2);
-- **Embedding a split cylinder / ball into the doubled suspension:** using the displacement condition $\phi(B) \cap B = \emptyset$ to embed a symplectic ball of capacity $\pi r^2$ into a split product $M \times S^2(a)$ of sphere area $2\|H\| + \varepsilon$, then applying Gromov non-squeezing to deduce $2\|H\| \ge \pi r^2$;
+- **Embedding a split cylinder / ball into the doubled suspension:** using the displacement condition $\phi(B) \cap B = \emptyset$ to embed a symplectic ball of capacity $\pi r^2$ into a split product $M \times S^2(a)$ of sphere area $2\|H\| + \varepsilon$, then applying Lalonde–McDuff's non-squeezing theorem $c(M \times B^2(\lambda)) \le \lambda$ for arbitrary $M$ (Theorem 1.4 of arXiv:math/9306216), which no page states yet, to deduce $2\|H\| \ge \pi r^2$;
 - **Sharp constant-$1$ refinement:** Floer-theoretic spectral invariants on closed symplectic manifolds removing the factor of $1/2$ (Usher 2010, Theorem 1.1).
 
 ## Sources

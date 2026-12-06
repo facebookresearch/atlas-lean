@@ -4,7 +4,7 @@ A symplectic capacity assigns to every $2n$-dimensional symplectic manifold a no
 
 Fix an integer $n \ge 1$ and equip $\mathbb R^{2n}$ with the standard symplectic form $\omega_0 = \sum_{j=1}^n dx_j \wedge dy_j$. For $r > 0$, let $B^{2n}(r) = \{z \in \mathbb R^{2n} : |z| < r\}$ be the open ball of radius $r$ and let $Z^{2n}(r) = B^2(r) \times \mathbb R^{2n-2}$ be the symplectic cylinder of radius $r$.
 
-A **symplectic capacity** on the class $\mathcal S_{2n}$ of $2n$-dimensional symplectic manifolds (possibly with boundary) is a map $c : \mathcal S_{2n} \to [0, \infty]$ satisfying:
+A **symplectic capacity** on the class $\mathcal S_{2n}$ of $2n$-dimensional symplectic manifolds is a map $c : \mathcal S_{2n} \to [0, \infty]$ satisfying:
 
 1. **Monotonicity:** If there exists a symplectic embedding $(M_1, \omega_1) \hookrightarrow (M_2, \omega_2)$ (codimension $0$), then $c(M_1, \omega_1) \le c(M_2, \omega_2)$.
 

@@ -14,9 +14,6 @@ Then there exists a subsequence that Gromov-converges to a Kontsevich stable $J$
 
 ## Depends on
 
-- [Monotonicity lemma for $J$-holomorphic curves](monotonicity-lemma-for-j-holomorphic-curves.md)
-- [Removal of singularities for $J$-holomorphic curves](removal-of-singularities-for-j-holomorphic-curves.md)
-- [Energy quantization and bubbling-off of $J$-holomorphic spheres](bubbling-and-energy-quantization-for-j-holomorphic-curves.md)
 - [Kontsevich stable maps and Gromov convergence](kontsevich-stable-maps-and-gromov-topology.md)
 
 ## Proof depends on
@@ -34,10 +31,10 @@ A complete expansion breaks Gromov compactness into:
 - **Deligne–Mumford compactness of domains:** stabilization of $(g, m)$ marked curves and thick–thin decomposition of hyperbolic surfaces via the collar lemma;
 - **Bubble-tree induction and finite termination:** iterative rescaling at gradient blow-up points and colliding marked points, terminating in at most $\lfloor E_0 / \hbar \rfloor$ steps by energy quantization;
 - **Annulus / neck analysis (no energy loss and connectedness):** exponential decay of energy on long thin cylinders of small energy, showing that the image diameter of each neck shrinks to zero so adjacent bubble components meet continuously without losing energy;
-- **Hausdorffness of the Gromov topology:** uniqueness of stable-map limits up to domain isomorphism (McDuff–Salamon, §5.6).
+- **Hausdorffness of the Gromov topology:** uniqueness of stable-map limits up to domain isomorphism (McDuff–Salamon, §5.4).
 
 ## Sources
 
 - M. Gromov, *Pseudo holomorphic curves in symplectic manifolds*, Invent. Math. 82 (1985), 307–347, [doi:10.1007/BF01388806](https://doi.org/10.1007/BF01388806), §1.5 (Gromov compactness theorem).
-- D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*, 2nd ed., AMS Colloquium Publications 52, American Mathematical Society, 2012, [doi:10.1090/coll/052](https://doi.org/10.1090/coll/052), Chapter 5, Theorem 5.3.1 and §5.6 (Gromov compactness for genus-$0$ stable maps and Hausdorffness).
+- D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*, 2nd ed., AMS Colloquium Publications 52, American Mathematical Society, 2012, [doi:10.1090/coll/052](https://doi.org/10.1090/coll/052), Chapter 5, Theorem 5.3.1 (Gromov compactness for genus-$0$ stable maps), §5.4 (uniqueness of the limit) and §5.6 (the Gromov topology).
 - D. Hummel, *Gromov's Compactness Theorem for Pseudo-holomorphic Curves*, Progr. Math. 151, Birkhäuser, 1997, [doi:10.1007/978-3-0348-8952-0](https://doi.org/10.1007/978-3-0348-8952-0).

@@ -2,7 +2,7 @@
 
 The Ekeland–Hofer capacities form an increasing sequence of symplectic capacities on subsets of standard symplectic Euclidean space, extracted by $S^1$-equivariant minimax theory from the symplectic action functional on fractional Sobolev loop space.
 
-Fix $n \ge 1$ and work on $(\mathbb R^{2n}, \omega_0)$ with $S^1 = \mathbb R / \mathbb Z$ acting by time-shift on the fractional Sobolev Hilbert space $E = H^{1/2}(S^1, \mathbb R^{2n})$. For any smooth compactly supported (or quadratic-at-infinity) Hamiltonian $H : \mathbb R^{2n} \to [0, \infty)$ vanishing on a bounded open subset $U \subset \mathbb R^{2n}$, consider the symplectic action functional
+Fix $n \ge 1$ and work on $(\mathbb R^{2n}, \omega_0)$ with $S^1 = \mathbb R / \mathbb Z$ acting by time-shift on the fractional Sobolev Hilbert space $E = H^{1/2}(S^1, \mathbb R^{2n})$. For a bounded open subset $U \subset \mathbb R^{2n}$ and a Hamiltonian $H$ in the family $\mathcal F(U)$ below, consider the symplectic action functional
 
 $$
 \Phi_H(x) = \frac{1}{2} \int_0^1 \langle -J_0 \dot x(t), x(t) \rangle\,dt - \int_0^1 H(x(t))\,dt, \qquad x \in E.
@@ -14,7 +14,7 @@ $$
 c_k^{\mathrm{EH}}(U) = \inf\bigl\{c_k(H) : H \in \mathcal F(U)\bigr\} \in (0, \infty]
 $$
 
-over the family $\mathcal F(U)$ of smooth nonnegative Hamiltonians vanishing on a neighborhood of $\overline U$ and behaving like $a|z|^2$ at infinity with $a > \pi$ not an integer multiple of $\pi$. For arbitrary subsets $S \subset \mathbb R^{2n}$, extend by inner/outer monotonicity. Then $0 < c_1^{\mathrm{EH}}(U) \le c_2^{\mathrm{EH}}(U) \le \cdots$ are monotone under symplectic embeddings of bounded open sets into $\mathbb R^{2n}$ and satisfy $c_k^{\mathrm{EH}}(\lambda U) = \lambda^2 c_k^{\mathrm{EH}}(U)$ for $\lambda > 0$.
+over the family $\mathcal F(U)$ of smooth nonnegative Hamiltonians vanishing on a neighborhood of $\overline U$ and behaving like $a|z|^2$ at infinity with $a > \pi$ not an integer multiple of $\pi$. Then $0 < c_1^{\mathrm{EH}}(U) \le c_2^{\mathrm{EH}}(U) \le \cdots$, and each $c = c_k^{\mathrm{EH}}$ has Ekeland–Hofer's properties (M): $c(S) \le c(T)$ if $S \subseteq T$, $c(f(S)) = c(S)$ for every symplectic diffeomorphism $f$ of $\mathbb C^n$, and $c(\alpha S) = \alpha^2 c(S)$ (Ekeland–Hofer II, Definition 1, p. 553).
 
 ## Depends on
 
@@ -25,6 +25,14 @@ over the family $\mathcal F(U)$ of smooth nonnegative Hamiltonians vanishing on 
 
 - [Hamiltonian vector fields and the symplectic Poisson bracket](../hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
 - [Symplectic capacity axioms](symplectic-capacity-axioms.md)
+
+## Expansion
+
+Expanding this node needs:
+
+- The minimax definition of $c_k(H)$ in full: the Hamiltonian family $\mathcal F(U)$, the functional $\Phi_H$ on $E = H^{1/2}(S^1, \mathbb R^{2n})$, the Fadell–Rabinowitz $S^1$-index and the admissible deformations, and the minimax formula, each at its place in Ekeland–Hofer II, §2–3.
+- The fractional Sobolev space $H^{1/2}(S^1, \mathbb R^{2n})$ and the Fadell–Rabinowitz $S^1$-index, which no page states yet.
+- The extension of $c_k^{\mathrm{EH}}$ from bounded open sets to arbitrary subsets.
 
 ## Sources
 

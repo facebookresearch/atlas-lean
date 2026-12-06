@@ -39,5 +39,5 @@ Elementary group operations on generating Hamiltonians ($\bar H$, $H \# K$, and 
 ## Sources
 
 - H. Hofer, *On the topological properties of symplectic maps*, Proc. Roy. Soc. Edinburgh Sect. A 115 (1990), 25–38, [doi:10.1017/S0308210500024549](https://doi.org/10.1017/S0308210500024549).
-- L. Polterovich, *The Geometry of the Group of Symplectic Diffeomorphisms*, Birkhäuser, 2001, [doi:10.1007/978-3-0348-8299-6](https://doi.org/10.1007/978-3-0348-8299-6), Chapter 1, §1.3–1.4 (Hofer's metric and bi-invariance).
+- L. Polterovich, *The Geometry of the Group of Symplectic Diffeomorphisms*, Birkhäuser, 2001, [doi:10.1007/978-3-0348-8299-6](https://doi.org/10.1007/978-3-0348-8299-6), Chapter 2, §2.2 (biinvariant geometries on $\operatorname{Ham}(M, \Omega)$).
 - D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed., Oxford University Press, 2017, [doi:10.1093/oso/9780198794899.001.0001](https://doi.org/10.1093/oso/9780198794899.001.0001), §12.3 (Hofer's metric and bi-invariance).

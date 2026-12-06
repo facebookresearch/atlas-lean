@@ -21,7 +21,6 @@ $$
 ## Depends on
 
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
-- [Darboux–Weinstein symplectic neighborhood theorem](../linear-and-local-symplectic-geometry/darboux-weinstein-symplectic-neighborhood-theorem.md)
 - [Symplectic capacity axioms](symplectic-capacity-axioms.md)
 
 ## Proof depends on

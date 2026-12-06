@@ -20,6 +20,13 @@ Let $(M, \omega)$ be a symplectic manifold with smooth $\omega$-tame almost comp
 - [Nonlinear Cauchy–Riemann operator and $J$-holomorphic curves](nonlinear-cauchy-riemann-operator-and-j-holomorphic-curves.md)
 - [Energy–area identity for $J$-holomorphic curves](energy-identity-for-j-holomorphic-curves.md)
 
+## Expansion
+
+Expanding this node needs:
+
+- The precise conditions of Gromov convergence in item 3: the reparametrizations between components and the degenerating domains, in genus zero as in McDuff–Salamon, *J-holomorphic Curves and Symplectic Topology*, §5.2.
+- A source that defines Gromov convergence of stable maps in every genus.
+
 ## Sources
 
 - D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*, 2nd ed., AMS Colloquium Publications 52, American Mathematical Society, 2012, [doi:10.1090/coll/052](https://doi.org/10.1090/coll/052), Chapter 5, §5.1–5.2 (Stable maps and Gromov convergence).

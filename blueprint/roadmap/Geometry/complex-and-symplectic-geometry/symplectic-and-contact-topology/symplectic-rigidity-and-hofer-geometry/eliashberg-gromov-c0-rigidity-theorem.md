@@ -6,19 +6,17 @@ Let $(M, \omega)$ be a symplectic manifold of dimension $2n$ ($n \ge 1$). Suppos
 
 Then $\varphi \in \operatorname{Symp}(M, \omega)$, i.e., $\varphi^*\omega = \omega$ everywhere on $M$.
 
-Equivalently, $\operatorname{Symp}(M, \omega)$ is closed in $\operatorname{Diff}(M)$ with respect to the $C^0$ topology. The local proof reduces via Darboux charts and rescaling to showing that if a linear isomorphism $A \in \operatorname{GL}(2n, \mathbb R)$ preserves the Gromov width of every bounded open set (or every ellipsoid) in $(\mathbb R^{2n}, \omega_0)$ and preserves orientation, then $A^*\omega_0 = \pm \omega_0$; for $n = 1$ orientation fixes the sign, and for $n \ge 2$ the sign is fixed by preserving $\omega_0$ on symplectic $2$-planes (or by passing to $(M \times \mathbb R^2, \omega \oplus \omega_0)$).
+Equivalently, $\operatorname{Symp}(M, \omega)$ is closed in $\operatorname{Diff}(M)$ with respect to the $C^0$ topology.
 
 ## Depends on
 
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
-- [Darboux–Weinstein symplectic neighborhood theorem](../linear-and-local-symplectic-geometry/darboux-weinstein-symplectic-neighborhood-theorem.md)
-- [Symplectic capacity axioms](symplectic-capacity-axioms.md)
-- [Gromov's non-squeezing theorem](gromov-non-squeezing-theorem.md)
 
 ## Proof depends on
 
 - [Darboux–Weinstein symplectic neighborhood theorem](../linear-and-local-symplectic-geometry/darboux-weinstein-symplectic-neighborhood-theorem.md)
 - [Gromov's non-squeezing theorem](gromov-non-squeezing-theorem.md)
+- [Symplectic capacity axioms](symplectic-capacity-axioms.md)
 
 ## Sources
 

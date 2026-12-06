@@ -7,8 +7,6 @@ Connects with the existing symplectic capacity and packing pages [Gromov width o
 - [Symplectic capacity axioms](symplectic-capacity-axioms.md)
 - [Gromov width of a symplectic manifold](gromov-width.md)
 - [Gromov's non-squeezing theorem](gromov-non-squeezing-theorem.md)
-- [Explicit volume-preserving embedding of $B^4(2)$ into $Z^4(1)$](four-ball-volume-and-volume-preserving-cylinder-embedding.md)
-- [Symplectic rigidity versus volume-preserving flexibility in $\mathbb{R}^4$](symplectic-vs-volume-preserving-embedding-rigidity-in-r4.md)
 - [Hofer–Zehnder capacity](hofer-zehnder-capacity.md)
 - [Hofer–Zehnder normalization and almost-existence of closed characteristics](hofer-zehnder-capacity-normalization-and-almost-existence.md)
 - [Ekeland–Hofer capacities](ekeland-hofer-capacities.md)

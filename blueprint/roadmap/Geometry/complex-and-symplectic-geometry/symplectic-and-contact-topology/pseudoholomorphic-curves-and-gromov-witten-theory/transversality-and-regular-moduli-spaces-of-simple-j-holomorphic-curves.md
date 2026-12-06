@@ -16,14 +16,19 @@ Let $(M, \omega)$ be a $2n$-dimensional symplectic manifold ($n \ge 1$) and fix 
 
 - [Global tame and compatible almost complex structures on symplectic manifolds](tame-and-compatible-almost-complex-structures-on-manifolds.md)
 - [Linearized Cauchy–Riemann operator and Riemann–Roch index formula](linearized-cauchy-riemann-operator-and-riemann-roch.md)
-- [Critical values of a map to Euclidean space](../../../differential-topology/sard-s-theorem/critical-values.md)
-- [Approximation by maps having zero as a regular value](../../../differential-topology/thom-transversality-theorem/thom-transversality-uniform-approx-regul.md)
 
 ## Proof depends on
 
 - [Linearized Cauchy–Riemann operator and Riemann–Roch index formula](linearized-cauchy-riemann-operator-and-riemann-roch.md)
 - [Critical values of a map to Euclidean space](../../../differential-topology/sard-s-theorem/critical-values.md)
 - [Approximation by maps having zero as a regular value](../../../differential-topology/thom-transversality-theorem/thom-transversality-uniform-approx-regul.md)
+
+## Expansion
+
+Expanding this node needs:
+
+- The Sard–Smale theorem for Fredholm maps between Banach manifolds (McDuff–Salamon, *J-holomorphic Curves and Symplectic Topology*, Appendix A.5), which no page states yet.
+- The Banach-manifold structure of the universal moduli space in item 1.
 
 ## Sources
 
