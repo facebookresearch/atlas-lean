@@ -16,15 +16,18 @@ import Mathlib.Tactic.Linarith
 
 /-! # Acceptance probabilities of a value law with a density
 
-For bidder `i` with continuous positive density `f i` on `[a i, b i]`, the value law
-`valueLaw f a b i` (of `VirtualWelfare`) gives the price `v` the acceptance probability
-`μ.real (Ici v)`, buying at equality. This file identifies it with the sale probability
-`survival (f i) (a i) v` on `[a i, b i]` (`1` below, `0` above), and proves the facts a
+For bidder `i` with a continuous positive probability density `f i` on `[a i, b i]`
+(`a i < b i`, `∫_{a i}^{b i} f i = 1`), the value law `valueLaw f a b i` (of `VirtualWelfare`)
+gives the price `v` the acceptance probability `μ.real (Ici v)`, buying at equality. This file
+identifies it with the sale probability `survival (f i) (a i) v` on `[a i, b i]`
+(`valueLaw_real_Ici`), with `1` at or below `a i` and `0` above `b i`, and proves the facts a
 law-based revenue curve `q ↦ q * sup {v | q ≤ μ.real (Ici v)}` needs to agree with
-`IsDensityRevenueCurve`: every quantile `q ∈ (0, 1]` is accepted exactly at a price `v`, prices
-above `v` are accepted strictly less often, and `R q = v * q`
-(`exists_acceptProb_eq_of_isDensityRevenueCurve`). With `0 ≤ a i` the law puts no mass on
-negative values (`valueLaw_Iio_zero`).
+`IsDensityRevenueCurve`: every quantile `q ∈ (0, 1]` has a highest price `v` accepted with
+probability `q`, in the sense that `v` is accepted with probability `q` and every strictly
+higher price with probability below `q`, and `R q = v * q`
+(`exists_acceptProb_eq_of_isDensityRevenueCurve`). The price need not be unique: lower prices
+can also be accepted with probability `q`, as every price at or below `a i` is for `q = 1`.
+With `0 ≤ a i` the law puts no mass on negative values (`valueLaw_Iio_zero`).
 
 These are the hypotheses a revenue bound stated for laws (rather than densities) asks for, so
 such a bound applies to the density class of this directory without positing any comparison.
@@ -37,6 +40,9 @@ open MathlibExt.GameTheory.MechanismDesign.SingleParameter
 
 variable {ι : Type*} (f : ι → ℝ → ℝ) (a b : ι → ℝ) (i : ι)
 
+/-- **Prices at or below the support are accepted surely.** For ordered endpoints
+`a i < b i` and a continuous positive density `f i` of total mass one on `[a i, b i]`, every
+price `v ≤ a i` is accepted with probability `1`. -/
 theorem valueLaw_apply_Ici_of_le_left {v : ℝ} (hv : v ≤ a i) (hab : a i < b i)
     (hfc : ContinuousOn (f i) (Icc (a i) (b i))) (hfpos : ∀ t ∈ Icc (a i) (b i), 0 < f i t)
     (hf1 : ∫ t in a i..b i, f i t = 1) :
@@ -54,8 +60,11 @@ theorem valueLaw_apply_Ici_of_le_left {v : ℝ} (hv : v ≤ a i) (hab : a i < b 
   rw [measureReal_def, prob_compl_eq_zero_iff measurableSet_Ici |>.1 hsub]
   simp
 
-/-- **Acceptance probability on the support.** For `v ∈ [a i, b i]`, the value law accepts the
-price `v` with probability `survival (f i) (a i) v = 1 - ∫_{a i}^v f i`. -/
+/-- **Acceptance probability on the support.** For a weight `f i` that is continuous and
+positive on `[a i, b i]` and integrates to `1` there, the value law accepts each price
+`v ∈ [a i, b i]` with probability `survival (f i) (a i) v = 1 - ∫_{a i}^v f i`. The
+normalization is needed: for `f i = 2` on `[0, 1]` and `v = 1/2` the left side is `1` and the
+right side `0`. -/
 theorem valueLaw_real_Ici {v : ℝ} (hv : v ∈ Icc (a i) (b i))
     (hfc : ContinuousOn (f i) (Icc (a i) (b i))) (hfpos : ∀ t ∈ Icc (a i) (b i), 0 < f i t)
     (hf1 : ∫ t in a i..b i, f i t = 1) :
@@ -84,7 +93,8 @@ theorem valueLaw_real_Ici {v : ℝ} (hv : v ∈ Icc (a i) (b i))
   unfold survival
   linarith
 
-/-- **No acceptance above the support.** -/
+/-- **No acceptance above the support.** For any weight `f i`, a price above `b i` is accepted
+with probability `0`. -/
 theorem valueLaw_real_Ici_of_lt {w : ℝ} (hw : b i < w) :
     (valueLaw f a b i).real (Ici w) = 0 := by
   unfold valueLaw
@@ -106,10 +116,13 @@ theorem valueLaw_Iio_zero (ha : 0 ≤ a i) : valueLaw f a b i (Iio 0) = 0 := by
     intro h1 h2; linarith
   rw [this, measure_empty]
 
-/-- **Quantiles are accepted exactly at one price, with strict decrease above it.** For
-`q ∈ (0, 1]` there is a price `v` with acceptance probability `q`, every higher price is
-accepted with probability `< q`, and every revenue curve `R` of `f i` satisfies
-`R q = v * q`. -/
+/-- **The highest price with a given acceptance probability.** For ordered endpoints
+`a i < b i`, a continuous positive density `f i` of total mass one on `[a i, b i]` and
+`q ∈ (0, 1]`, there is a price `v` accepted with probability `q` such that every strictly
+higher price is accepted with probability below `q`, and every revenue curve `R` of `f i`
+(`IsDensityRevenueCurve`) satisfies `R q = v * q`. Lower prices may also be accepted with
+probability `q`: for the uniform law on `[1, 2]` and `q = 1`, the prices `0` and `1` are both
+accepted with probability `1`. -/
 theorem exists_acceptProb_eq_of_isDensityRevenueCurve (hab : a i < b i)
     (hfc : ContinuousOn (f i) (Icc (a i) (b i))) (hfpos : ∀ t ∈ Icc (a i) (b i), 0 < f i t)
     (hf1 : ∫ t in a i..b i, f i t = 1) {R : ℝ → ℝ}

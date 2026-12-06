@@ -9,18 +9,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.MechanismDesign.TriangularFrontierSubset
+import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.TriangularInfLaw
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 
 /-! # Concrete clients and axiom guards for `TriangularFrontierSubset`
 
-* Verifies the subset inclusion chain `sSup nondegenerate ≤ sSup finiteTriangular ≤ sSup regular ≤ 4`.
-* On a single deterministic buyer `δ₃`: proves `AP = ENNReal.ofReal 3`, `AR = ENNReal.ofReal 3`,
-  `OPT = 3` (attained by `sequentialPostedPrice 1 (fun _ => 3)`), `OPT / AR = 1`, and
+* The chain `sSup nondegenerate ≤ sSup finiteTriangular ≤ sSup regular ≤ 4`.
+* One buyer with the point mass `δ₃`: `AP = AR = ENNReal.ofReal 3`, `OPT = 3` (attained by
+  `sequentialPostedPrice 1 (fun _ => 3)`), `OPT / AR = 1`, and
   `1 ∈ finiteTriangularOptToARRatios`.
-* On `δ₀`: separates law-class membership (`IsFiniteTriangularLaw (Measure.dirac 0)`) from
-  positive-AR ratio membership (`anonymousReserveBenchmark (fun _ : Fin 1 => Measure.dirac 0) = 0`).
-* Guards every exported theorem of `TriangularFrontierSubset` to `[propext, Classical.choice, Quot.sound]`.
+* One buyer with `δ₀`: a finite triangular law with `AR = 0`, so excluded from the ratio classes.
+* `TRI(∞)` (`triangularInfLaw`) meets the law conditions of the regular class (a probability law
+  on `[0, ∞)`, regular) but is not a finite triangular law.
+* `AP ≤ AR` is applied to a measure of mass `2`: that comparison needs no probability hypothesis.
+* Axiom guards for the exported theorems: `[propext, Classical.choice, Quot.sound]`.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.TriangularFrontierSubset
@@ -60,7 +64,7 @@ private lemma vickreyPrice_fin1 (b : Fin 1 → ℝ) : vickreyPrice b = 0 := by
     exact (Finset.mem_erase.1 hj).1 (Subsingleton.elim j _)
   rw [dite_eq_right hne]
 
-/-! ### Separation at `δ₀`: finite triangular law, but `AR = 0` (excluded from positive-AR ratios) -/
+/-! ### `δ₀`: a finite triangular law with `AR = 0`, excluded from the ratio classes -/
 
 example : IsFiniteTriangularLaw (Measure.dirac (0 : ℝ)) ∧
     anonymousReserveBenchmark (fun _ : Fin 1 => Measure.dirac (0 : ℝ)) = 0 := by
@@ -139,6 +143,34 @@ example : anonymousPricingBenchmark ν₃ = ENNReal.ofReal 3 ∧
   change 0 < anonymousReserveBenchmark ν₃
   rw [ν₃_ar_eq]
   exact ENNReal.ofReal_pos.2 (by norm_num)
+
+/-! ### Boundary: `TRI(∞)` is a regular law but not a finite triangular law -/
+
+example : IsProbabilityMeasure triangularInfLaw ∧ triangularInfLaw (Iio 0) = 0 ∧
+    IsRegular triangularInfLaw ∧ ¬ IsFiniteTriangularLaw triangularInfLaw := by
+  refine ⟨inferInstance, ?_, isRegular_triangularInfLaw, ?_⟩
+  · have h := triangularInfLaw_real_Ici (p := 0) le_rfl
+    have hI : triangularInfLaw.real (Ici 0) = 1 := by rw [h]; norm_num
+    have hc : triangularInfLaw (Iio 0) = triangularInfLaw (Ici 0)ᶜ := by rw [compl_Ici]
+    rw [hc, measure_compl measurableSet_Ici (measure_ne_top _ _), measure_univ]
+    rw [measureReal_def, ENNReal.toReal_eq_one_iff] at hI
+    rw [hI, tsub_self]
+  · rintro ⟨v, q, h⟩
+    have hv := h.v_nonneg
+    have hsub : Ici (v + 1) ⊆ Ioi v := fun x hx => by
+      simp only [mem_Ici] at hx; simp only [mem_Ioi]; linarith
+    have hle : triangularInfLaw (Ici (v + 1)) = 0 := measure_mono_null hsub h.measure_Ioi_top
+    have hpos := triangularInfLaw_real_Ici (p := v + 1) (by linarith)
+    rw [measureReal_def, hle] at hpos
+    simp at hpos
+    have : (0 : ℝ) < 1 / (v + 1 + 1) := by positivity
+    linarith
+
+/-! ### Boundary: `AP ≤ AR` holds for measures that are not probability laws -/
+
+example : anonymousPricingBenchmark (fun _ : Fin 1 => (2 : ℝ≥0∞) • Measure.dirac (1 : ℝ)) ≤
+    anonymousReserveBenchmark (fun _ : Fin 1 => (2 : ℝ≥0∞) • Measure.dirac (1 : ℝ)) :=
+  anonymousPricingBenchmark_le_anonymousReserveBenchmark _
 
 /-! ### Standard logical axiom guards -/
 

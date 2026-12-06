@@ -32,18 +32,25 @@ evaluating a uniform quantile `U ∈ (0, 1]`:
 
 For a continuous concave curve with `r(0) ≥ 0` we prove the threshold descriptions of JQ Fact 5:
 
-* `Pr[r(U)/U ≥ p] = max {q ∈ [0, 1] : p q ≤ r(q)}` for every `p` (Fact 5.1, with acceptance at
-  equality, so an atom at the top price is kept);
-* `Pr[∂₊r(U) ≥ x] = sup ({0} ∪ {u ∈ (0, 1) : x ≤ ∂₊r(u)})` for every `x` (Fact 5.2); a flat
-  piece of `∂₊r` is sent to one virtual value;
-* the endpoint mass: `p · Pr[r(U)/U ≥ p] → r(0)` as `p → ∞`, so `r(0)` is the limiting
-  revenue of high prices. This is a limit, not an assertion of nonattainment. For the constant
-  curve `r = 1`, every price at least one earns one.
+* `Pr[r(U)/U ≥ p] = max {q ∈ [0, 1] : p q ≤ r(q)}` for every real `p` (Fact 5.1, with
+  acceptance at equality, so an atom at the top price is kept);
+* `Pr[∂₊r(U) ≥ x] = sup ({0} ∪ {u ∈ (0, 1) : x ≤ ∂₊r(u)})` for every real `x` (Fact 5.2), which
+  needs only concavity; if `∂₊r = c` on `(a, b)` with `0 ≤ a < b ≤ 1`, this tail at `c` is at
+  least `b`, so a flat piece of `∂₊r` becomes an atom of the virtual value;
+* the limiting revenue: the seller's receipt `p · Pr[r(U)/U ≥ p]` tends to `r(0)` as `p → ∞`.
+  This limit is a revenue, not a probability atom of the value, and a finite price may or may
+  not earn it: the constant curve `r = 1` earns `1` at every `p ≥ 1`, while `r(q) = 1 - q` earns
+  `p/(1 + p) < 1` at every `p ≥ 0`.
 
-No density or bounded-support assumption is needed. The virtual-tail formula uses only concavity.
+No density or bounded-support assumption is needed.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, “Tight approximation ratio of anonymous
-pricing”, STOC 2019, arXiv:1811.00763, Appendix A, Fact 5. -/
+pricing”, STOC 2019, arXiv:1811.00763, Appendix A, Fact 5. We use `≥` in the selling-quantile
+formulation (`p q ≤ r(q)`, that is `r(q)/q ≥ p`) and in the virtual tail (`x ≤ ∂₊r(u)`); under
+the literal `≤` of the displayed formulas the triangular example of the tests differs (its
+maximum is `1`, while the price `2` sells with probability `1/4`). The virtual tail uses a
+supremum over `(0, 1)` with `0` adjoined. The endpoint limit is how Fact 6 there defines
+`r_i(0)`. -/
 
 open MeasureTheory Set Filter Topology
 
@@ -72,7 +79,7 @@ instance instIsProbabilityMeasureVirtualLaw (r : ℝ → ℝ) : IsProbabilityMea
 
 variable {r : ℝ → ℝ}
 
-/-- A set squeezed between `(0, s)` and `[0, s] ∪ {1}` inside `(0, 1]` has quantile mass `s`. -/
+/-- For `0 ≤ s`, a set `A` with `(0, s) ⊆ A ∩ (0, 1] ⊆ [0, s] ∪ {1}` has quantile mass `s`. -/
 lemma quantileLaw_real_eq_of_between {A : Set ℝ} {s : ℝ} (hs0 : 0 ≤ s)
     (h1 : Ioo 0 s ⊆ A ∩ Ioc 0 1) (h2 : A ∩ Ioc 0 1 ⊆ Icc 0 s ∪ {1}) :
     (volume (A ∩ Ioc 0 1)).toReal = s := by
@@ -120,7 +127,7 @@ lemma isClosed_sellSet (hc : ContinuousOn r (Icc 0 1)) (p : ℝ) : IsClosed (sel
 lemma zero_mem_sellSet (h0 : 0 ≤ r 0) (p : ℝ) : (0 : ℝ) ∈ sellSet r p :=
   ⟨⟨le_rfl, zero_le_one⟩, by simpa using h0⟩
 
-/-- Every selling quantile is at most one. -/
+/-- The selling set at any price is bounded above. -/
 lemma bddAbove_sellSet (p : ℝ) : BddAbove (sellSet r p) := ⟨1, fun _ hq => hq.1.2⟩
 
 /-- The supremum of the quantiles in `[0, 1]` with `p q ≤ r(q)`. For a continuous curve
@@ -159,14 +166,16 @@ theorem valueLaw_real_Ici (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r 
     rw [le_div_iff₀ hu0] at hu
     exact Or.inl ⟨hu0.le, le_csSup (bddAbove_sellSet p) ⟨⟨hu0.le, hu1⟩, hu⟩⟩
 
-/-- The left-continuous CDF of the value law: `Pr[r(U)/U < p] = 1 - max {q : p q ≤ r(q)}`. -/
+/-- For a continuous concave curve on `[0, 1]` with `0 ≤ r(0)` and any real `p`, the
+left-continuous CDF of the value law is `Pr[r(U)/U < p] = 1 - max {q ∈ [0, 1] : p q ≤ r(q)}`. -/
 theorem valueLaw_real_Iio (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) (p : ℝ) :
     (valueLaw r).real (Iio p) = 1 - sellQuantile r p := by
   rw [← compl_Ici, measureReal_compl measurableSet_Ici, probReal_univ,
     valueLaw_real_Ici hr hc h0 p]
 
-/-- At the selling quantile, if it is below `1`, the price exhausts the curve: `p s = r(s)`. -/
+/-- For a curve continuous on `[0, 1]` with `0 ≤ r(0)`, if the selling quantile `s` at price
+`p` is below `1`, the price exhausts the curve there: `p s = r(s)`. -/
 lemma mul_sellQuantile_eq (hc : ContinuousOn r (Icc 0 1)) (h0 : 0 ≤ r 0) {p : ℝ}
     (hs1 : sellQuantile r p < 1) : p * sellQuantile r p = r (sellQuantile r p) := by
   set s := sellQuantile r p
@@ -231,7 +240,7 @@ def virtualSet (r : ℝ → ℝ) (x : ℝ) : Set ℝ := {u ∈ Ioo (0 : ℝ) 1 |
 this is the virtual upper-tail probability `Pr[∂₊r(U) ≥ x]`. -/
 noncomputable def virtualQuantile (r : ℝ → ℝ) (x : ℝ) : ℝ := sSup (insert 0 (virtualSet r x))
 
-/-- After adjoining zero, every quantile above the virtual-value threshold is at most one. -/
+/-- The virtual-threshold set with zero adjoined is bounded above. -/
 lemma bddAbove_insert_virtualSet (x : ℝ) : BddAbove (insert 0 (virtualSet r x)) :=
   ⟨1, by rintro u (rfl | hu); exacts [zero_le_one, hu.1.2.le]⟩
 
@@ -243,7 +252,8 @@ lemma virtualQuantile_nonneg (x : ℝ) : 0 ≤ virtualQuantile r x :=
 lemma virtualQuantile_le_one (x : ℝ) : virtualQuantile r x ≤ 1 :=
   csSup_le (insert_nonempty _ _) (by rintro u (rfl | hu); exacts [zero_le_one, hu.1.2.le])
 
-/-- JQ Fact 5.2: `Pr[∂₊r(U) ≥ x] = sup ({0} ∪ {u ∈ (0,1) : x ≤ ∂₊r(u)})` for every `x`. -/
+/-- JQ Fact 5.2: for a concave curve on `[0, 1]` and any real `x`,
+`Pr[∂₊r(U) ≥ x] = sup ({0} ∪ {u ∈ (0, 1) : x ≤ ∂₊r(u)})`. -/
 theorem virtualLaw_real_Ici (hr : ConcaveOn ℝ (Icc 0 1) r) (x : ℝ) :
     (virtualLaw r).real (Ici x) = virtualQuantile r x := by
   rw [measureReal_def, virtualLaw, Measure.map_apply_of_aemeasurable
@@ -265,13 +275,14 @@ theorem virtualLaw_real_Ici (hr : ConcaveOn ℝ (Icc 0 1) r) (x : ℝ) :
     · exact Or.inl ⟨hu0.le, le_csSup (bddAbove_insert_virtualSet x)
         (mem_insert_of_mem _ ⟨⟨hu0, h⟩, hu⟩)⟩
 
-/-- The left-continuous virtual-value CDF `D(x) = Pr[∂₊r(U) < x]`. -/
+/-- For a concave curve on `[0, 1]` and any real `x`, the left-continuous virtual-value CDF is
+`D(x) = Pr[∂₊r(U) < x] = 1 - virtualQuantile r x`. -/
 theorem virtualLaw_real_Iio (hr : ConcaveOn ℝ (Icc 0 1) r) (x : ℝ) :
     (virtualLaw r).real (Iio x) = 1 - virtualQuantile r x := by
   rw [← compl_Ici, measureReal_compl measurableSet_Ici, probReal_univ,
     virtualLaw_real_Ici hr x]
 
-/-- If the right slope equals `c` on `(a, b) ⊆ (0, 1)`, the supremum of quantiles
+/-- For `0 ≤ a < b ≤ 1`, if the right slope equals `c` on `(a, b)`, the supremum of quantiles
 with right slope at least `c` is at least `b`. For concave curves this supremum equals the
 virtual upper-tail probability by `virtualLaw_real_Ici`. -/
 theorem le_virtualQuantile_of_flat {a b c : ℝ} (ha : 0 ≤ a)

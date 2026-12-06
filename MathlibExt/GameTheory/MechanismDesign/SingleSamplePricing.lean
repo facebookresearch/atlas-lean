@@ -24,12 +24,20 @@ accepts when `S ≤ V`. The realized receipt is `anonymousReceipt S (fun _ : Uni
 posted-price receipt for a one-buyer population, and its expectation is the integral against
 `μ.prod μ`.
 
-**Theorem** (`half_le_singleSampleRevenue`). If `μ` is regular, in the sense that its raw
-revenue curve `q ↦ q * quantilePrice μ q` is concave on `(0, 1]` (`IsRegular`), then for every
-price `p` the expected receipt of the sample price is at least half the expected receipt
-`p * acceptProb μ p` of the fixed price `p`; hence at least half the monopoly revenue
-(`half_sSup_le_singleSampleRevenue`). No density, bounded support, continuity or finite mean is
-assumed; atoms are allowed and a tie sells.
+**Theorem** (`half_le_singleSampleRevenue`). If `μ` is a probability law on `[0, ∞)` that is
+regular, in the sense that its raw revenue curve `q ↦ q * quantilePrice μ q` is concave on
+`(0, 1]` (`IsRegular`), then for every price `p` the expected receipt of the sample price is at
+least half the expected receipt `p * acceptProb μ p` of the fixed price `p`; hence at least half
+the supremum of fixed-price revenues (`half_sSup_le_singleSampleRevenue`). No density, bounded
+support, continuity or finite mean is assumed; atoms are allowed and a tie sells. The supremum
+need not be attained: for the law with `P[V ≥ p] = 1 / (1 + p)` on `[0, ∞)`, whose raw revenue
+curve is `1 - q`, the price `p ≥ 0` earns `p / (1 + p) < 1` while the supremum is `1`.
+
+Both hypotheses matter. On the nonnegative but irregular law with value `4` with probability
+`1/4` and `0` otherwise, the price `4` earns `1` while the sample price earns
+`4 * (1/4)^2 = 1/4`. On the point mass at `-1`, which is regular but not nonnegative, the tie
+sells at a loss: the sample price earns `-1`, while the price `0` earns `0` and the area under
+the revenue curve `q ↦ -q` is `-1/2`. The tests check these three laws.
 
 The proof couples the law with the uniform law on `(0, 1]` through the upper quantile price:
 `quantilePrice μ` pushes `volume.restrict (Ioc 0 1)` forward to `μ`
@@ -39,17 +47,21 @@ least `u`, so the expected receipt is at least the area `∫ R` under the revenu
 every value `R q` (`revenueCurve_le_two_mul_integral`), the triangle under the curve, and
 `p * acceptProb μ p ≤ R (acceptProb μ p)`.
 
-A fixed price that does not read the sample has no such guarantee, even over regular laws:
-for every price there is a point mass at which it earns nothing while the monopoly revenue is
-positive (`exists_dirac_fixedPrice_lt`, `not_exists_fixedPrice_half`). The order of the
-quantifiers matters: for each law some price is optimal, but no price is good for every law.
+A fixed price that does not read the sample has no such guarantee, even over regular laws on
+`[0, ∞)`: for every price `p` there is a positive point mass at which `p` earns less than half
+the monopoly revenue (`exists_dirac_fixedPrice_lt`, `not_exists_fixedPrice_half`). A positive
+price earns nothing at a point mass below it (`integral_anonymousReceipt_dirac`); a negative
+price sells to every positive point mass, at a loss. The order of the quantifiers matters: for
+each law the benchmark is the supremum of the fixed-price revenues, but no single price earns
+half of it for every law.
 
 ## Source
 
 P. Dhangwatnotai, T. Roughgarden and Q. Yan, “Revenue maximization with a single sample”,
-*Games and Economic Behavior* 91 (2015), 318–333; Lemma 3.6 with `t = 0` (numbering of the
-authors' version). There the law is regular with support `[0, h]` and the revenue curve is
-`q * F⁻¹(1 - q)`; here the law is any nonnegative law with a concave raw revenue curve.
+*Games and Economic Behavior* 91 (2015), 318–333; this extends the `t = 0` case of Lemma 3.6
+(numbering of the authors' version). There the law is regular with a density on a support
+`[0, h]` and the revenue curve is `q * F⁻¹(1 - q)`; here the law is any probability law on
+`[0, ∞)` with a concave raw revenue curve, so atoms and unbounded support are allowed.
 -/
 
 @[expose] public section
@@ -75,20 +87,21 @@ theorem integral_anonymousReceipt_unit (p : ℝ) :
     by_cases hv : p ≤ v <;> simp [hv]
   rw [h, integral_indicator_const _ measurableSet_Ici, smul_eq_mul, acceptProb, mul_comm]
 
-/-- A price accepted with probability at least a positive `q` is at most the price of `q`. -/
+/-- For a probability law, a price accepted with probability at least a positive `q` is at most
+the price of `q`. -/
 theorem le_quantilePrice_of_le_acceptProb {q v : ℝ} (hq : 0 < q) (h : q ≤ acceptProb μ v) :
     v ≤ quantilePrice μ q :=
   le_csSup (bddAbove_setOf_le_acceptProb hq) h
 
-/-- The quantile price is antitone on `(0, 1]`. -/
+/-- **The quantile price is antitone on `(0, 1]`** for a probability law on `[0, ∞)`. -/
 theorem antitoneOn_quantilePrice (h0 : μ (Iio 0) = 0) :
     AntitoneOn (quantilePrice μ) (Ioc 0 1) := by
   intro q hq q' hq' hqq'
   refine csSup_le ⟨0, zero_mem_setOf_le_acceptProb h0 hq'.2⟩ fun v hv => ?_
   exact le_quantilePrice_of_le_acceptProb hq.1 (hqq'.trans hv)
 
-/-- **The revenue of every price is bounded** for a regular nonnegative law: `s * acceptProb μ s`
-is at most the price of the median quantile, `quantilePrice μ (1 / 2)`. -/
+/-- **The revenue of every price is bounded** for a regular probability law on `[0, ∞)`:
+`s * acceptProb μ s` is at most the price of the median quantile, `quantilePrice μ (1 / 2)`. -/
 theorem mul_acceptProb_le (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) (s : ℝ) :
     s * acceptProb μ s ≤ quantilePrice μ (1 / 2) := by
   set B := quantilePrice μ (1 / 2)
@@ -144,15 +157,16 @@ theorem aemeasurable_quantilePrice (h0 : μ (Iio 0) = 0) :
     AEMeasurable (quantilePrice μ) (volume.restrict (Ioc (0 : ℝ) 1)) :=
   aemeasurable_restrict_of_antitoneOn measurableSet_Ioc (antitoneOn_quantilePrice h0)
 
-/-- At a quantile `q ∈ (0, 1]`, the price of `q` is at least `v` exactly when `v` is accepted
-with probability at least `q`. -/
+/-- For a probability law on `[0, ∞)` and a quantile `q ∈ (0, 1]`, the price of `q` is at least
+`v` exactly when `v` is accepted with probability at least `q`. Nonnegative support matters at
+`q = 1`: for a law unbounded below, no finite price need be accepted with probability one. -/
 theorem le_quantilePrice_iff (h0 : μ (Iio 0) = 0) {q v : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) :
     v ≤ quantilePrice μ q ↔ q ≤ acceptProb μ v :=
   ⟨fun h => (le_acceptProb_quantilePrice h0 hq.2).trans (acceptProb_antitone h),
     le_quantilePrice_of_le_acceptProb hq.1⟩
 
-/-- **Inverse transform sampling with the upper quantile price.** For a nonnegative law `μ`, the
-price-at-quantile map pushes the uniform law on `(0, 1]` forward to `μ`. -/
+/-- **Inverse transform sampling with the upper quantile price.** For a probability law `μ` on
+`[0, ∞)`, the price-at-quantile map pushes the uniform law on `(0, 1]` forward to `μ`. -/
 theorem map_quantilePrice_restrict_Ioc (h0 : μ (Iio 0) = 0) :
     (volume.restrict (Ioc (0 : ℝ) 1)).map (quantilePrice μ) = μ := by
   have hG := aemeasurable_quantilePrice h0
@@ -175,7 +189,7 @@ end Coupling
 section Expectation
 
 omit [IsProbabilityMeasure μ] in
-/-- A nonnegative law gives almost every value nonnegative. -/
+/-- A measure with no mass below `0` gives almost every value nonnegative. -/
 theorem ae_nonneg_of_measure_Iio_zero (h0 : μ (Iio 0) = 0) : ∀ᵐ s ∂μ, 0 ≤ s := by
   rw [ae_iff]
   have : {a : ℝ | ¬ 0 ≤ a} = Iio 0 := by
@@ -187,15 +201,15 @@ theorem ae_nonneg_of_measure_Iio_zero (h0 : μ (Iio 0) = 0) : ∀ᵐ s ∂μ, 0 
 theorem measurable_mul_acceptProb : Measurable fun s : ℝ => s * acceptProb μ s :=
   measurable_id.mul (acceptProb_antitone (μ := μ)).measurable
 
-/-- The receipt of the sample price, as a function of the pair (sample, value). -/
+/-- **The sample-price receipt is measurable** as a function of the pair (sample, value). -/
 theorem measurable_anonymousReceipt_pair :
     Measurable fun x : ℝ × ℝ => anonymousReceipt x.1 (fun _ : Unit => x.2) := by
   simp_rw [anonymousReceipt_unit]
   exact Measurable.ite (measurableSet_le measurable_fst measurable_snd) measurable_fst
     measurable_const
 
-/-- **The sample-price receipt is integrable** for a regular nonnegative law, although the law
-need not have a finite mean. -/
+/-- **The sample-price receipt is integrable** for independent draws from a regular probability
+law on `[0, ∞)`, although the law need not have a finite mean. -/
 theorem integrable_anonymousReceipt_pair (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) :
     Integrable (fun x : ℝ × ℝ => anonymousReceipt x.1 (fun _ : Unit => x.2)) (μ.prod μ) := by
   refine (integrable_prod_iff measurable_anonymousReceipt_pair.aestronglyMeasurable).2
@@ -225,18 +239,20 @@ theorem integrable_anonymousReceipt_pair (h0 : μ (Iio 0) = 0) (hreg : IsRegular
     rw [abs_of_nonneg hs, Real.norm_of_nonneg (mul_nonneg hs (acceptProb_nonneg s))]
     exact mul_acceptProb_le h0 hreg s
 
-/-- The expected receipt of the sample price is `∫ s * acceptProb μ s ∂μ`. -/
+/-- **Expected receipt of the sample price.** For independent draws from a regular probability
+law `μ` on `[0, ∞)`, the expected receipt is `∫ s * acceptProb μ s ∂μ`. -/
 theorem integral_anonymousReceipt_pair (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) :
     ∫ x, anonymousReceipt x.1 (fun _ : Unit => x.2) ∂μ.prod μ = ∫ s, s * acceptProb μ s ∂μ := by
   rw [integral_prod _ (integrable_anonymousReceipt_pair h0 hreg)]
   simp_rw [integral_anonymousReceipt_unit]
 
-/-- The revenue curve is nonnegative on `(0, 1]`. -/
+/-- **The revenue curve is nonnegative on `(0, 1]`** for a probability law on `[0, ∞)`. For the
+point mass at `-1` it is `q ↦ -q`. -/
 theorem revenueCurve_nonneg_of_mem_Ioc (h0 : μ (Iio 0) = 0) {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) :
     0 ≤ revenueCurve μ q :=
   mul_nonneg hq.1.le (quantilePrice_nonneg h0 hq.1 hq.2)
 
-/-- The revenue curve of a regular nonnegative law is integrable on `(0, 1]`. -/
+/-- The revenue curve of a regular probability law on `[0, ∞)` is integrable on `(0, 1]`. -/
 theorem integrable_revenueCurve (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) :
     Integrable (revenueCurve μ) (volume.restrict (Ioc (0 : ℝ) 1)) := by
   refine Integrable.of_bound
@@ -250,8 +266,11 @@ theorem integrable_revenueCurve (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) :
     _ ≤ quantilePrice μ q * acceptProb μ (quantilePrice μ q) := h
     _ ≤ quantilePrice μ (1 / 2) := mul_acceptProb_le h0 hreg _
 
-/-- **The sample price earns at least the area under the revenue curve.** The sample at quantile
-`u` is accepted with probability at least `u`. -/
+/-- **The sample price earns at least the area under the revenue curve.** For independent draws
+from a regular probability law on `[0, ∞)`, the expected receipt of the sample price is at least
+`∫_{(0, 1]} R`: the sample at quantile `u` is accepted with probability at least `u`. Without
+nonnegative support this fails: for the point mass at `-1` the area is `-1/2` and the sample
+price earns `-1`. -/
 theorem integral_revenueCurve_le_singleSampleRevenue (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) :
     ∫ q in Ioc (0 : ℝ) 1, revenueCurve μ q ≤
       ∫ x, anonymousReceipt x.1 (fun _ : Unit => x.2) ∂μ.prod μ := by
@@ -319,8 +338,8 @@ private theorem integral_Ioc_eq (f : ℝ → ℝ) :
     ∫ q in Ioc (0 : ℝ) 1, f q = ∫ q in (0 : ℝ)..1, f q :=
   (intervalIntegral.integral_of_le zero_le_one).symm
 
-/-- **Triangle bound.** For a regular nonnegative law, every value of the revenue curve on
-`(0, 1]` is at most twice the area under it. -/
+/-- **Triangle bound.** For a regular probability law on `[0, ∞)`, every value of the revenue
+curve on `(0, 1]` is at most twice the area under it. -/
 theorem revenueCurve_le_two_mul_integral (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {q₀ : ℝ}
     (hq₀ : q₀ ∈ Ioc (0 : ℝ) 1) :
     revenueCurve μ q₀ ≤ 2 * ∫ q in Ioc (0 : ℝ) 1, revenueCurve μ q := by
@@ -394,10 +413,11 @@ end Triangle
 
 section Headline
 
-/-- **Single-sample pricing earns half of every fixed price** (Dhangwatnotai, Roughgarden and
-Yan, Lemma 3.6 with `t = 0`). Let `μ` be a regular probability law on `[0, ∞)`. Post the price
-`S` read from one independent sample `S ∼ μ` to a buyer with value `V ∼ μ`; ties sell. For every
-price `p`, the expected receipt is at least half the expected receipt of the fixed price `p`. -/
+/-- **Single-sample pricing earns half of every fixed price** (extending the `t = 0` case of
+Lemma 3.6 of Dhangwatnotai, Roughgarden and Yan to atoms and unbounded support). Let `μ` be a
+regular probability law on `[0, ∞)`. Post the price `S` read from one independent sample
+`S ∼ μ` to a buyer with value `V ∼ μ`; ties sell. For every price `p`, the expected receipt is at
+least half the expected receipt of the fixed price `p`. -/
 theorem half_le_singleSampleRevenue (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) (p : ℝ) :
     1 / 2 * ∫ v, anonymousReceipt p (fun _ : Unit => v) ∂μ ≤
       ∫ x, anonymousReceipt x.1 (fun _ : Unit => x.2) ∂μ.prod μ := by
@@ -420,8 +440,11 @@ theorem half_le_singleSampleRevenue (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) 
   have htri := revenueCurve_le_two_mul_integral h0 hreg (show t ∈ Ioc (0 : ℝ) 1 from ⟨ht, ht1⟩)
   linarith
 
-/-- **Half the monopoly revenue.** The expected receipt of single-sample pricing is at least half
-the supremum over all fixed prices of their expected receipts. -/
+/-- **Half the monopoly revenue.** For independent draws from a regular probability law on
+`[0, ∞)`, the expected receipt of single-sample pricing is at least half the supremum over all
+fixed prices of their expected receipts. The supremum need not be attained by any price.
+Regularity is needed: for the law with value `4` with probability `1/4` and `0` otherwise
+(nonnegative, not regular) the price `4` earns `1` but the sample price `1/4`. -/
 theorem half_sSup_le_singleSampleRevenue (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) :
     1 / 2 * sSup (range fun p : ℝ => ∫ v, anonymousReceipt p (fun _ : Unit => v) ∂μ) ≤
       ∫ x, anonymousReceipt x.1 (fun _ : Unit => x.2) ∂μ.prod μ := by
@@ -436,7 +459,8 @@ end Headline
 
 section FixedPrice
 
-/-- Acceptance at a point mass. -/
+/-- **Acceptance at a point mass.** The point mass at `c` accepts the price `p` with probability
+`1` if `p ≤ c` and `0` otherwise. -/
 theorem acceptProb_dirac (c p : ℝ) :
     acceptProb (Measure.dirac c) p = if p ≤ c then 1 else 0 := by
   by_cases h : p ≤ c <;> simp [acceptProb, measureReal_def, h]
@@ -461,15 +485,16 @@ theorem isRegular_dirac (c : ℝ) : IsRegular (Measure.dirac c) := by
     quantilePrice_dirac hxy, smul_eq_mul]
   exact le_of_eq (by ring)
 
-/-- The expected receipt of a fixed price at a point mass. -/
+/-- **Expected receipt of a fixed price at a point mass.** At the point mass at `c`, the price `p`
+earns `p` if `p ≤ c` and `0` otherwise. -/
 theorem integral_anonymousReceipt_dirac (p c : ℝ) :
     ∫ v, anonymousReceipt p (fun _ : Unit => v) ∂Measure.dirac c = if p ≤ c then p else 0 := by
   rw [integral_anonymousReceipt_unit, acceptProb_dirac]
   split_ifs <;> simp
 
-/-- **A fixed price fails on some regular law.** For every price `p` there is a point mass
-`c > 0`, a regular law on `[0, ∞)`, at which `p` earns less than half the monopoly revenue `c`;
-when `p > 0` it earns nothing. -/
+/-- **A fixed price fails on some regular law.** For every price `p` there is a point mass at
+some `c > 0`, a regular law on `[0, ∞)`, at which `p` earns less than half the monopoly revenue
+`c`. -/
 theorem exists_dirac_fixedPrice_lt (p : ℝ) :
     ∃ c > 0, IsRegular (Measure.dirac c) ∧ Measure.dirac c (Iio 0) = 0 ∧
       ∫ v, anonymousReceipt p (fun _ : Unit => v) ∂Measure.dirac c <

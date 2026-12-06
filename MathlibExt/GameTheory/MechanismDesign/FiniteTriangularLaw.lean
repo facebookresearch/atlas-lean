@@ -17,11 +17,19 @@ import Mathlib.Tactic.Ring
 /-! # Finite-parameter triangular value laws and their single-agent virtual-revenue bound
 
 Jin, Lu, Tang and Xiao ("Tight revenue gaps among simple mechanisms", *SIAM J. Comput.* 49(5)
-(2020), 927–958; arXiv:1804.00480v2, §2.1–2.2 and Appendix A) consider finite-parameter
-triangular laws `TRI(v, q)` with top value `v ≥ 0` and top-atom probability `q ∈ (0, 1]`,
-comprising both nondegenerate triangular laws `triLaw θ` (`0 < q < 1`, `v = θ.v > 0`,
-`q = θ.r / (θ.v + θ.r)`) and deterministic point masses `Measure.dirac v` (`q = 1`, `v ≥ 0`).
-Unbounded equal-revenue limits `TRI(∞)` are excluded from this class.
+(2020), 927–958; arXiv:1804.00480v2, §2.1 (triangular laws and `TRI(∞)`), §2.2 Lemma 1, proved in
+Appendix B) consider finite-parameter triangular laws `TRI(v, q)` with top value `v ≥ 0` and
+monopoly quantile `q ∈ [0, 1]`, whose CDF is `(1 - q) p / ((1 - q) p + v q)` for `p ∈ [0, v)`
+wherever this denominator is positive, and `1` for `p ≥ v`. Here `IsFiniteTriangularLawWith μ v q`
+parameterizes the positive-quantile family `q ∈ (0, 1]`: nondegenerate triangular laws `triLaw θ`
+(`0 < q < 1`, `v = θ.v > 0`, `q = θ.r / (θ.v + θ.r)`) and deterministic point masses
+`Measure.dirac v` (`q = 1`, `v ≥ 0`). Every source law with finite `v` is covered, though not under
+every source parameter. For `q = 0` and `v > 0` the formula is `1` on `(0, v)` and `0 / 0` at
+`p = 0`; right continuity of the CDF then gives the value `1` at `0`, so the law is the point mass
+at `0`. Reading `0 / 0` as `0`, as totalized division does, would not give a right-continuous CDF.
+For `v = 0` the formula has an empty domain and the law is again the point mass at `0`. Both cases
+are represented only as `Measure.dirac 0` with parameters `(0, 1)`. Unbounded limiting laws `TRI(∞)`
+are excluded from this class.
 
 ## Main declarations
 
@@ -35,9 +43,18 @@ Unbounded equal-revenue limits `TRI(∞)` are excluded from this class.
   (`= θ.v` on `(0, q]`).
 * Single-agent payment upper bounds: `integral_payment_le_top_triLaw_support`,
   `integral_payment_le_top_of_isFiniteTriangularLawWith_support`, and
-  `integral_payment_le_top_of_isFiniteTriangularLawWith_ae` show that any truthful, individually
-  rational single-agent mechanism with `Q ∈ [0, 1]` and integrable payment `P` satisfies
-  `∫ t, P t ∂μ ≤ v * q * Q v`.
+  `integral_payment_le_top_of_isFiniteTriangularLawWith_ae` show `∫ t, P t ∂μ ≤ v * q * Q v` for a
+  single-agent mechanism with integrable, possibly negative payment `P`. The carrier forms ask for
+  incentive compatibility only for types and reports in a carrier `S` (on `S × S`), with
+  `Q ∈ [0, 1]` and individual rationality on `S`; the almost-everywhere form asks, at almost every
+  type, for incentive compatibility against every report `s ≥ 0`. Here `Q v` is the allocation at
+  the top value `v`, not the sale probability `∫ t, Q t ∂μ`. For one buyer, Jin, Lu, Tang and Xiao
+  obtain the optimal revenue `v q`, attained by the price `v`, from the virtual values of a
+  triangular law (Appendix B, proof of Lemma 1); they do not state the allocation-dependent
+  payment bound `v q Q(v)` for an arbitrary mechanism. The theorems here give that bound
+  under the stated hypotheses. They are not Lemma 1's multi-buyer revenue
+  identity or a revenue ratio, and for the point masses (`q = 1`, including `v = 0`) the bound is
+  proved directly.
 -/
 
 @[expose] public section
@@ -53,7 +70,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 /-- A finite-parameter triangular law with top value `v ≥ 0` and top-atom probability
 `q ∈ (0, 1]`: either a nondegenerate triangular law `triLaw θ` (`0 < q < 1`, `v = θ.v > 0`,
 `q = θ.r / (θ.v + θ.r)`) or a deterministic point mass `Measure.dirac v` (`q = 1`, `v ≥ 0`).
-Unbounded equal-revenue limits `TRI(∞)` are excluded. -/
+A source law with `q = 0` or `v = 0` is the point mass at `0` and is represented as
+`dirac le_rfl`, with parameters `(0, 1)`. Unbounded limiting laws `TRI(∞)` are excluded. -/
 inductive IsFiniteTriangularLawWith : Measure ℝ → ℝ → ℝ → Prop
   | tri (θ : TriParam) : IsFiniteTriangularLawWith (triLaw θ) θ.v (θ.r / (θ.v + θ.r))
   | dirac {v : ℝ} (hv : 0 ≤ v) : IsFiniteTriangularLawWith (Measure.dirac v) v 1
@@ -138,6 +156,7 @@ theorem acceptProb_top {μ : Measure ℝ} {v q : ℝ}
   | dirac _ =>
     rw [acceptProb_dirac, ite_eq_left le_rfl]
 
+-- The measure-facing form of `acceptProb_top`, used by `real_singleton_top` and by importers.
 theorem real_Ici_top {μ : Measure ℝ} {v q : ℝ}
     (h : IsFiniteTriangularLawWith μ v q) : μ.real (Ici v) = q :=
   h.acceptProb_top
@@ -203,7 +222,8 @@ theorem revenueCurve_triLaw_of_ge (θ : TriParam) {u : ℝ} (huq : θ.r / (θ.v 
   rw [div_le_iff₀ (add_pos θ.v_pos θ.r_pos)] at huq
   exact min_eq_right (by nlinarith)
 
-/-- A finite-parameter triangular law has zero endpoint mass at infinity: `limitAtZero = 0`. -/
+/-- A nondegenerate triangular law `triLaw θ` has zero endpoint mass at infinity:
+`limitAtZero (revenueCurve (triLaw θ)) = 0`. -/
 theorem limitAtZero_revenueCurve_triLaw (θ : TriParam) :
     limitAtZero (revenueCurve (triLaw θ)) = 0 := by
   have hq0 : 0 < θ.r / (θ.v + θ.r) := div_pos θ.r_pos (add_pos θ.v_pos θ.r_pos)
@@ -221,7 +241,8 @@ theorem limitAtZero_revenueCurve_triLaw (θ : TriParam) :
     exact (revenueCurve_triLaw_of_le θ hu.1 hu.2.le).symm
   exact tendsto_nhds_unique hlim1 hlim2
 
-/-- On `(0, q)` the right slope of `triLaw θ`'s revenue curve is identically `θ.v`. -/
+/-- Let `q = θ.r / (θ.v + θ.r)` be the probability mass at the top value `θ.v`. On the open
+interval `(0, q)` the right slope of `triLaw θ`'s revenue curve is identically `θ.v`. -/
 theorem rightSlope_revenueCurve_triLaw_lt (θ : TriParam) {u : ℝ} (hu0 : 0 < u)
     (huq : u < θ.r / (θ.v + θ.r)) : rightSlope (revenueCurve (triLaw θ)) u = θ.v := by
   unfold rightSlope
@@ -233,7 +254,8 @@ theorem rightSlope_revenueCurve_triLaw_lt (θ : TriParam) {u : ℝ} (hu0 : 0 < u
   have h := hderiv.congr_of_eventuallyEq heq (revenueCurve_triLaw_of_le θ hu0 huq.le)
   exact h.derivWithin (uniqueDiffWithinAt_Ioi u)
 
-/-- On `(q, 1)` the right slope of `triLaw θ`'s revenue curve is identically `-θ.r`. -/
+/-- Let `q = θ.r / (θ.v + θ.r)` be the probability mass at the top value `θ.v`. On the open
+interval `(q, 1)` the right slope of `triLaw θ`'s revenue curve is identically `-θ.r`. -/
 theorem rightSlope_revenueCurve_triLaw_gt (θ : TriParam) {u : ℝ}
     (huq : θ.r / (θ.v + θ.r) < u) (hu1 : u < 1) :
     rightSlope (revenueCurve (triLaw θ)) u = -θ.r := by
@@ -258,9 +280,20 @@ theorem quantileAlloc_mem_Icc (μ : Measure ℝ) (Q : ℝ → ℝ) (q : ℝ) :
     ⟨by simp [Real.volume_Ioc]⟩
   exact ⟨measureReal_nonneg, measureReal_le_one⟩
 
-/-- **Single-agent payment upper bound on `triLaw θ` (carrier form).** Under truthfulness and
-individual rationality on a carrier `S` of `triLaw θ`, with `Q ∈ [0, 1]` on `S` and `P`
-integrable, expected payment is at most `θ.v * (θ.r / (θ.v + θ.r)) * Q θ.v`. -/
+/-- **Single-agent payment bound on a triangular law, carrier form.** For a single buyer with value
+law `triLaw θ`, let `S` be a set whose complement is `triLaw θ`-null, and consider a single-agent
+mechanism with allocation `Q` in `[0, 1]` on `S`, incentive compatible for types and reports in `S`,
+individually rational at every type in `S`, and payment `P` integrable under `triLaw θ`. Types and
+reports outside `S` are not constrained. Then the expected payment is at most `θ.v * q * Q θ.v` with
+`q = θ.r / (θ.v + θ.r)`, the top-atom probability. Here `Q θ.v` is the allocation at the top
+value, not the sale probability.
+
+Source: Jin, Lu, Tang and Xiao, “Tight revenue gaps among simple mechanisms”, *SIAM J. Comput.*
+49(5) (2020), 927–958; arXiv:1804.00480v2, Appendix B, proof of Lemma 1. For `v > 0` and
+`0 < q < 1`, a value in `(0, v)` has virtual value `-v q / (1 - q)` and the top atom has virtual
+value `v`. For one buyer the paper obtains optimal revenue `v q`, attained by posting `v`. Here
+that virtual-value calculation gives the allocation-dependent payment bound `v q Q(v)`; the paper
+does not state this bound for arbitrary mechanisms. -/
 theorem integral_payment_le_top_triLaw_support (θ : TriParam) {S : Set ℝ}
     (hS : triLaw θ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
@@ -342,8 +375,21 @@ theorem integral_payment_le_top_triLaw_support (θ : TriParam) {S : Set ℝ}
     exact integral_nonpos_of_ae hle
   linarith
 
-/-- **Single-agent payment upper bound on a finite-parameter triangular or point-mass law
-(carrier form).** -/
+/-- **Single-agent payment bound on a finite triangular law, carrier form.** Let `μ` be `triLaw θ`
+with top value `v = θ.v` and top-atom probability `q = θ.r / (θ.v + θ.r)`, or `Measure.dirac v` with
+`v ≥ 0` and `q = 1` (`IsFiniteTriangularLawWith μ v q`). Let `S` be a set whose complement is
+`μ`-null, and consider a single-agent mechanism with allocation `Q` in `[0, 1]` on `S`, incentive
+compatible for types and reports in `S`, individually rational at every type in `S`, and payment `P`
+integrable under `μ`. Types and reports outside `S` are not constrained. Then the expected payment
+is at most `v * q * Q v`, where `Q v` is the allocation at the top value, not the sale probability.
+
+Source: Jin, Lu, Tang and Xiao, “Tight revenue gaps among simple mechanisms”, *SIAM J. Comput.*
+49(5) (2020), 927–958; arXiv:1804.00480v2, Appendix B, proof of Lemma 1. For `v > 0` and
+`0 < q < 1`, a value in `(0, v)` has virtual value `-v q / (1 - q)` and the top atom has virtual
+value `v`. For one buyer the paper obtains optimal revenue `v q`, attained by posting `v`. Here
+that virtual-value calculation gives the allocation-dependent payment bound `v q Q(v)`; the paper
+does not state this bound for arbitrary mechanisms. For `q = 1`, individual rationality at the
+deterministic value `v` gives the bound directly, including at `v = 0`. -/
 theorem integral_payment_le_top_of_isFiniteTriangularLawWith_support {μ : Measure ℝ} {v q : ℝ}
     (h : IsFiniteTriangularLawWith μ v q) {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
@@ -364,8 +410,20 @@ theorem integral_payment_le_top_of_isFiniteTriangularLawWith_support {μ : Measu
     unfold truthfulUtility at hIRv
     linarith
 
-/-- **Single-agent payment upper bound on a finite-parameter triangular or point-mass law
-(almost-everywhere form).** -/
+/-- **Single-agent payment bound on a finite triangular law, almost-everywhere form.** Let `μ` be
+`triLaw θ` with top value `v = θ.v` and top-atom probability `q = θ.r / (θ.v + θ.r)`, or
+`Measure.dirac v` with `v ≥ 0` and `q = 1`. Consider a single-agent mechanism that, at `μ`-almost
+every type `t`, is incentive compatible against every report `s ≥ 0`, has allocation `Q t ∈ [0, 1]`
+and is individually rational, with payment `P` integrable under `μ`. Then the expected payment is at
+most `v * q * Q v`, where `Q v` is the allocation at the top value, not the sale probability.
+
+Source: Jin, Lu, Tang and Xiao, “Tight revenue gaps among simple mechanisms”, *SIAM J. Comput.*
+49(5) (2020), 927–958; arXiv:1804.00480v2, Appendix B, proof of Lemma 1. For `v > 0` and
+`0 < q < 1`, a value in `(0, v)` has virtual value `-v q / (1 - q)` and the top atom has virtual
+value `v`. For one buyer the paper obtains optimal revenue `v q`, attained by posting `v`. Here
+that virtual-value calculation gives the allocation-dependent payment bound `v q Q(v)`; the paper
+does not state this bound for arbitrary mechanisms. For `q = 1`, individual rationality at the
+deterministic value `v` gives the bound directly, including at `v = 0`. -/
 theorem integral_payment_le_top_of_isFiniteTriangularLawWith_ae {μ : Measure ℝ} {v q : ℝ}
     (h : IsFiniteTriangularLawWith μ v q) {Q P : ℝ → ℝ}
     (hIC : ∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t)

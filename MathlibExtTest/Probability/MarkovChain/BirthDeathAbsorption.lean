@@ -13,7 +13,9 @@ import MathlibExt.Probability.MarkovChain.BirthDeathAbsorption
 /-! Tests for absorbing birth–death chains: the symmetric chain on `{0, 1, 2}`, which from `1`
 moves to `0` or to `2` with probability `1/2` each, as a non-vacuity witness for
 `IsAbsorbingBirthDeath`, with its ratio products, scale function, potentials, absorption
-probability and mean (conditional) absorption times. -/
+probability and mean (conditional) absorption times. The same step probabilities also witness
+the chain as a matrix: `Matrix.of (prob half half 2)` is row-stochastic, the interior state
+reaches the top state, and the probability of being at the top state converges to `1/2`. -/
 
 open Filter Finset
 open scoped Topology
@@ -115,5 +117,38 @@ example : sym.condMeanAbsorptionTime 1 (Fin.last 2) = 1 := by
 example :
     sym.condMeanAbsorptionTime 1 (Fin.last 2) = sym.condMeanAbsorptionTime ⟨2 - 1, by omega⟩ 0 :=
   condMeanAbsorptionTime_one_last_eq le_rfl sym_isAbsorbingBirthDeath
+
+/-! ### The chain as a matrix -/
+
+-- The step probabilities are nonnegative, sum to at most `1`, vanish at the endpoints and are
+-- positive at the interior state `1`.
+private theorem half_le : ∀ i ≤ 2, 0 ≤ half i ∧ 0 ≤ half i ∧ half i + half i ≤ 1 := by
+  intro i _
+  unfold half
+  split_ifs <;> norm_num
+
+private theorem half_interior_pos : ∀ m, 0 < m → m < 2 → 0 < half m ∧ 0 < half m := by
+  intro m hm0 hm2
+  obtain rfl : m = 1 := by omega
+  norm_num [half]
+
+/-- The chain's matrix is row-stochastic. -/
+example : Matrix.of (prob half half 2) ∈ Matrix.rowStochastic ℝ (Fin 3) :=
+  of_prob_mem_rowStochastic half_le (by norm_num [half]) (by norm_num [half])
+    (by norm_num [half]) (by norm_num [half])
+
+/-- The interior state reaches the top state. -/
+example : ∃ n, 0 < (Matrix.of (prob half half 2) ^ n) 1 (Fin.last 2) :=
+  exists_pow_apply_pos_last half_le (fun m hm0 hm2 => (half_interior_pos m hm0 hm2).1) 1
+    (by norm_num)
+
+/-- From the interior state the chain is absorbed at the top state with probability `1/2`. -/
+example : Tendsto (fun n => (Matrix.of (prob half half 2) ^ n) 1 (Fin.last 2)) atTop
+    (𝓝 (1 / 2)) := by
+  have h := tendsto_pow_apply_last (a := half) (b := half) (N := 2) (by norm_num) half_le
+    half_interior_pos
+    (by norm_num [half]) (by norm_num [half]) (by norm_num [half]) (by norm_num [half]) 1
+  norm_num [scale, rho, half, Finset.sum_range_succ, Finset.prod_range_succ] at h
+  simpa using h
 
 end MathlibExtTest.Probability.MarkovChain.BirthDeathAbsorption

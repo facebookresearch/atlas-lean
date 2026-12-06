@@ -17,20 +17,28 @@ import Mathlib.Topology.Order.LeftRightLim
 
 /-! # Triangular value laws and their regularity
 
-A triangular law `TRI(v, q)` (Alaei, Hartline, Niazadeh, Pountourakis and Yuan, §4) has CDF
-`(1 - q) p / ((1 - q) p + v q)` on `[0, v)` and an atom of mass `q` at its top value `v`. We
-parametrize it by `r = v q / (1 - q) > 0` (`TriParam`), so the CDF is `p / (p + r)` on `[0, v)`,
-and build it as the Stieltjes measure of that CDF (`triLaw`).
+Alaei, Hartline, Niazadeh, Pountourakis and Yuan write `Tri(v, q)` for the law with top value
+`v > 0` and atom mass `q` at `v`, whose CDF is `(1 - q) p / ((1 - q) p + v q)` on `[0, v)` and
+`1` from `v` on. Here the second parameter is instead the scale `r = v q / (1 - q)`: a
+`TriParam` has top value `v > 0` and scale `r > 0`, and `triLaw` is the law with CDF `0` below
+`0`, `p / (p + r)` on `[0, v)` and `1` from `v` on, so its atom at `v` has mass
+`q = r / (v + r)`, strictly between `0` and `1`. The point mass `q = 1` and the case `q = 0` are
+not of this form. The law is built as the Stieltjes measure of that CDF.
 
 * `triLaw_Iic`, `triLaw_Iio`: the CDF and its left limit;
-* `acceptProb_triLaw`: the sale probability at price `p` is `r / (max p 0 + r)` up to `v` and
-  `0` above;
+* `acceptProb_triLaw`: a price `p` sells with probability `1` if `p ≤ 0`, `r / (p + r)` if
+  `0 ≤ p ≤ v` (at `p = v` this is the atom `r / (v + r)`, since a value equal to the price
+  buys), and `0` if `p > v`;
+* `setOf_le_acceptProb_triLaw`: for `0 < q ≤ 1` the prices that sell with probability at least
+  `q` form `Iic v` if `q ≤ r / (v + r)` and `Iic (r (1 - q) / q)` otherwise;
 * `revenueCurve_triLaw`: on `(0, 1]` the raw revenue curve is `q ↦ min (v q) (r (1 - q))`;
 * `isRegular_triLaw`: triangular laws are regular in the raw sense of `IsRegular`, concavity of
   `revenueCurve` on `(0, 1]` (no interpolation across gaps is used).
 
-Reference: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, "Optimal auctions
-vs. anonymous pricing", *Games and Economic Behavior* 118 (2019), 494–510, §4.
+References: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, "Optimal auctions
+vs. anonymous pricing", *Games and Economic Behavior* 118 (2019), 494–510; author version
+arXiv:1507.02615v1 (2015), §2, paragraph "Triangular revenue curve instances", which defines
+`Tri(v, q)` by the CDF above and describes its triangular revenue curve.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -38,8 +46,10 @@ open scoped ENNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- Positive finite top and scale for a triangular law with atom size `0 < q < 1`.
-The degenerate case `q = 1` is a point mass, not a value of this parameter type. -/
+/-- Parameters of a triangular law: top value `v > 0` and scale `r > 0`. The law (`triLaw`) has
+CDF `p / (p + r)` on `[0, v)` and an atom of mass `r / (v + r)` at `v`, so the atom mass
+`q = r / (v + r)` lies strictly between `0` and `1` and `r = v q / (1 - q)`. The point mass
+(`q = 1`) is not a value of this type. -/
 structure TriParam where
   /-- Highest value of the buyer. -/
   v : ℝ
@@ -48,10 +58,13 @@ structure TriParam where
   v_pos : 0 < v
   r_pos : 0 < r
 
-/-- The continuous part `p ↦ p / (p + r)` (clamped at `0` below). -/
+/-- `triG r x = max x 0 / (max x 0 + r)`: for `r > 0` this is `x / (x + r)` when `x ≥ 0` and
+`0` when `x ≤ 0`, the continuous part of the triangular CDF with scale `r`. -/
 noncomputable def triG (r x : ℝ) : ℝ := max x 0 / (max x 0 + r)
 
-/-- The CDF of `TRI(v, r)`. -/
+/-- `triCDFFun v r x = 1` if `v ≤ x` and `triG r x` otherwise. For a top value `v > 0` and a
+scale `r > 0` it is the CDF of the triangular law with that top value and scale (`triLaw`):
+`0` below `0`, `x / (x + r)` on `[0, v)` and `1` from `v` on. -/
 noncomputable def triCDFFun (v r x : ℝ) : ℝ := if v ≤ x then 1 else triG r x
 
 lemma triG_den_pos {r : ℝ} (hr : 0 < r) (x : ℝ) : 0 < max x 0 + r :=
@@ -100,7 +113,8 @@ lemma triCDFFun_rightCont (θ : TriParam) (x : ℝ) :
       simp [triCDFFun, not_le.2 hy]
     exact ((continuous_triG θ.r_pos).continuousAt.congr heq).continuousWithinAt
 
-/-- `TRI(v, r)` as a Stieltjes function. -/
+/-- The CDF of the triangular law with top value `θ.v` and scale `θ.r`, as a Stieltjes function:
+`0` below `0`, `x / (x + θ.r)` on `[0, θ.v)` and `1` from `θ.v` on. -/
 noncomputable def triCDF (θ : TriParam) : StieltjesFunction ℝ where
   toFun := triCDFFun θ.v θ.r
   mono' := monotone_triCDFFun θ
@@ -118,7 +132,9 @@ lemma triCDF_tendsto_atTop (θ : TriParam) : Tendsto (triCDF θ) atTop (𝓝 1) 
     change 1 = triCDFFun θ.v θ.r x
     rw [triCDFFun, ite_eq_left hx])
 
-/-- The triangular law `TRI(v, r)`. -/
+/-- The triangular law with top value `θ.v > 0` and scale `θ.r > 0`: the probability measure with
+CDF `x / (x + θ.r)` on `[0, θ.v)` and `1` from `θ.v` on, so its atom at `θ.v` has mass
+`θ.r / (θ.v + θ.r)`. In the source's `Tri(v, q)` notation it is `Tri(θ.v, θ.r / (θ.v + θ.r))`. -/
 noncomputable def triLaw (θ : TriParam) : Measure ℝ := (triCDF θ).measure
 
 instance (θ : TriParam) : IsProbabilityMeasure (triLaw θ) :=
@@ -164,7 +180,9 @@ lemma triLaw_Iio_toReal (θ : TriParam) {x : ℝ} (hx : 0 < x) :
       triG_of_pos hx]
 
 
-/-- The sale probability of a triangular law at a price `p`. -/
+/-- The sale probability of `triLaw θ`, with top value `v = θ.v` and scale `r = θ.r`, at a price
+`p` (a value equal to the price buys): `0` if `v < p`, and otherwise `r / (max p 0 + r)`, that
+is `1` for `p ≤ 0`, `r / (p + r)` for `0 ≤ p ≤ v`, and the atom mass `r / (v + r)` at `p = v`. -/
 theorem acceptProb_triLaw (θ : TriParam) (p : ℝ) :
     acceptProb (triLaw θ) p = if θ.v < p then 0 else θ.r / (max p 0 + θ.r) := by
   have hden := triG_den_pos θ.r_pos p
@@ -176,7 +194,10 @@ theorem acceptProb_triLaw (θ : TriParam) (p : ℝ) :
     field_simp
     ring
 
-/-- The upper end of the quantile level set of a triangular law. -/
+/-- The quantile level set of `triLaw θ`, with top value `v = θ.v` and scale `r = θ.r`: for
+`0 < q ≤ 1`, the prices that sell with probability at least `q` are exactly `Iic v` if
+`q ≤ r / (v + r)` (the atom mass), and `Iic (r (1 - q) / q)` otherwise. Both sets contain every
+negative price. -/
 theorem setOf_le_acceptProb_triLaw (θ : TriParam) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) :
     {x | q ≤ acceptProb (triLaw θ) x} =
       Iic (if q ≤ θ.r / (θ.v + θ.r) then θ.v else θ.r * (1 - q) / q) := by
@@ -214,7 +235,8 @@ theorem setOf_le_acceptProb_triLaw (θ : TriParam) {q : ℝ} (hq0 : 0 < q) (hq1 
       rw [le_div_iff₀ hq0] at this
       nlinarith
 
-/-- On `(0, 1]` the raw revenue curve of `TRI(v, r)` is `q ↦ min (v q) (r (1 - q))`. -/
+/-- The raw revenue curve of `triLaw θ`, with top value `v = θ.v` and scale `r = θ.r` (atom mass
+`r / (v + r)` at `v`): for `0 < q ≤ 1`, `revenueCurve (triLaw θ) q = min (v q) (r (1 - q))`. -/
 theorem revenueCurve_triLaw (θ : TriParam) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) :
     revenueCurve (triLaw θ) q = min (θ.v * q) (θ.r * (1 - q)) := by
   have hv := θ.v_pos
@@ -228,7 +250,8 @@ theorem revenueCurve_triLaw (θ : TriParam) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤
     rw [min_eq_right (by nlinarith)]
     field_simp
 
-/-- **Triangular laws are regular**: their raw revenue curve is concave on `(0, 1]`. -/
+/-- **Triangular laws are regular**: for every `θ : TriParam` (top value `θ.v > 0`, scale
+`θ.r > 0`), the raw revenue curve of `triLaw θ` is concave on `(0, 1]` (`IsRegular`). -/
 theorem isRegular_triLaw (θ : TriParam) : IsRegular (triLaw θ) := by
   have h1 : ConcaveOn ℝ (Ioc (0 : ℝ) 1) fun s : ℝ => θ.v * s := by
     simpa [smul_eq_mul] using (concaveOn_id (convex_Ioc (0 : ℝ) 1)).smul θ.v_pos.le

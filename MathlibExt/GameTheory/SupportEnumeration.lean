@@ -36,8 +36,9 @@ proved lawful at matching pennies, on every support pair.
 
 ## Clause map
 
-* S1, support systems and the best-response condition: `SupportSystem`, `realMatrix`,
-  `SupportSystem.ratCast`, `SupportSystem.exists_isBimatrixNash`,
+* S1, support systems and best responses: `SupportSystem`, `instDecidableSupportSystem`,
+  `realMatrix`, `SupportSystem.ratCast`, `SupportSystem.exists_isBimatrixNash`,
+  `SupportSystem.bilinPayoff_eq_rowLevel`, `SupportSystem.bilinPayoff_eq_colLevel`,
   `isBimatrixNash_iff_exists_supportSystem`.
 * S2, oracle model: `SupportWitness`, `SupportOracle`, `SupportOracle.Lawful`.
 * S3, procedure and pair count: `supports`, `supportPairs`, `mem_supportPairs`,
@@ -78,6 +79,16 @@ def SupportSystem (A B : M → N → K) (I : Finset M) (J : Finset N) (x : M →
     (∀ j, 0 ≤ y j) ∧ ∑ j, y j = 1 ∧ (∀ j ∉ J, y j = 0) ∧
     (∀ i ∈ I, ∑ j, A i j * y j = u) ∧ (∀ i, ∑ j, A i j * y j ≤ u) ∧
     (∀ j ∈ J, ∑ i, x i * B i j = v) ∧ ∀ j, ∑ i, x i * B i j ≤ v
+
+/-- **Decidability of a support system.** With finite row and column types, decidable equality
+on the indices and scalars, and decidable scalar inequalities, feasibility of the given weights
+and levels is decidable. -/
+instance instDecidableSupportSystem [DecidableEq M] [DecidableEq N] [DecidableEq K] [DecidableLE K]
+    (A B : M → N → K)
+    (I : Finset M) (J : Finset N) (x : M → K) (y : N → K) (u v : K) :
+    Decidable (SupportSystem A B I J x y u v) := by
+  unfold SupportSystem
+  infer_instance
 
 end System
 
@@ -146,6 +157,34 @@ theorem SupportSystem.exists_isBimatrixNash {A B : M → N → ℝ} {I : Finset 
       simp only [StdSimplex.ofWeights_weights]
       calc ∑ i, x i * B i j' ≤ v := hBle j'
         _ = ∑ i, x i * B i j := (hBv j hjJ).symm
+
+/-- **The row level is the row player's expected payoff.** If the weights of `σ` and `τ` solve
+a support system with levels `u` and `v`, then `σᵀAτ = u`. -/
+theorem SupportSystem.bilinPayoff_eq_rowLevel {A B : M → N → ℝ} {I : Finset M} {J : Finset N}
+    {σ : StdSimplex ℝ M} {τ : StdSimplex ℝ N} {u v : ℝ}
+    (h : SupportSystem A B I J σ.weights τ.weights u v) : bilinPayoff A σ τ = u := by
+  obtain ⟨-, hx1, hxI, -, -, -, hAu, -, -, -⟩ := h
+  rw [bilinPayoff_eq_left]
+  have hterm : ∀ i, σ.weights i * ∑ j, A i j * τ.weights j = σ.weights i * u := by
+    intro i
+    by_cases hi : i ∈ I
+    · rw [hAu i hi]
+    · rw [hxI i hi, zero_mul, zero_mul]
+  rw [Finset.sum_congr rfl fun i _ => hterm i, ← Finset.sum_mul, hx1, one_mul]
+
+/-- **The column level is the column player's expected payoff.** If the weights of `σ` and `τ`
+solve a support system with levels `u` and `v`, then `σᵀBτ = v`. -/
+theorem SupportSystem.bilinPayoff_eq_colLevel {A B : M → N → ℝ} {I : Finset M} {J : Finset N}
+    {σ : StdSimplex ℝ M} {τ : StdSimplex ℝ N} {u v : ℝ}
+    (h : SupportSystem A B I J σ.weights τ.weights u v) : bilinPayoff B σ τ = v := by
+  obtain ⟨-, -, -, -, hy1, hyJ, -, -, hBv, -⟩ := h
+  rw [bilinPayoff_eq_right]
+  have hterm : ∀ j, τ.weights j * ∑ i, σ.weights i * B i j = τ.weights j * v := by
+    intro j
+    by_cases hj : j ∈ J
+    · rw [hBv j hj]
+    · rw [hyJ j hj, zero_mul, zero_mul]
+  rw [Finset.sum_congr rfl fun j _ => hterm j, ← Finset.sum_mul, hy1, one_mul]
 
 /-- Helper: a simplex-weighted average equals a uniform upper bound attained on the
 support. -/
