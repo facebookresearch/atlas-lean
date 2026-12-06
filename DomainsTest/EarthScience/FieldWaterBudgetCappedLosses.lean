@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.EarthScience.FieldWaterBudgetCappedLosses
+import Domains.EarthScience.FieldWaterBudgetCappedLosses
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -28,7 +28,7 @@ Mathematics 140, American Mathematical Society, 2012, Theorem 1.3 (§1.5), Theor
 and Corollary 2.6 (§2.3).
 -/
 
-namespace MathlibExtTest.EarthScience.FieldWaterBudgetCappedLosses
+namespace DomainsTest.EarthScience.FieldWaterBudgetCappedLosses
 
 private noncomputable def field (_t s : ℝ) : ℝ :=
   3 + 2 - min 2 (max s 0 / 2) - min 3 (max s 0 / 3) - 1 * max (s - 4) 0
@@ -47,7 +47,7 @@ private theorem budget :
       (∀ S, IsSol S → 0 ≤ S 0 → ∀ t, 0 ≤ t → 0 ≤ S t) ∧
       ∀ A : ℝ, 0 < A → ∀ S : ℝ → ℝ, IsSol S → ∀ t, 0 ≤ t →
         HasDerivAt (fun u => A * S u) (A * field t (S t)) t :=
-  MathlibExt.EarthScience.field_water_budget_capped_losses
+  Domains.EarthScience.field_water_budget_capped_losses
     (fun _ => 3) (fun _ => 2) (fun _ => 2) (fun _ => 3)
     continuous_const (fun _ => by norm_num) continuous_const (fun _ => by norm_num)
     continuous_const (fun _ => by norm_num) continuous_const (fun _ => by norm_num)
@@ -85,4 +85,4 @@ example (S₁ S₂ : ℝ → ℝ) (hS₁ : IsSol S₁) (hS₂ : IsSol S₂)
     (h₁ : S₁ 0 = 1) (h₂ : S₂ 0 = 1) : S₁ 5 = S₂ 5 :=
   budget.2.2.2.2.2.1 S₁ S₂ hS₁ hS₂ (h₁.trans h₂.symm) 5 (by norm_num)
 
-end MathlibExtTest.EarthScience.FieldWaterBudgetCappedLosses
+end DomainsTest.EarthScience.FieldWaterBudgetCappedLosses
