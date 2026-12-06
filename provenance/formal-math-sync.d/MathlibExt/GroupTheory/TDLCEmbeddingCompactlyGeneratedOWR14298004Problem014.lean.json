@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/TDLCEmbeddingCompactlyGeneratedOWR14298004Problem014.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b198f38330e199899a19ccaf4d914aef01b94a285eb415d12806104968a92a9b", "rationale": "Moved `sigmaCompactTDLCEmbedsInCompactlyGenerated` from WantedExt/GroupTheory/TDLCEmbeddingCompactlyGeneratedOWR14298004Problem014Wanted.lean when `sigmaCompactTDLCEmbedsInCompactlyGenerated_refuted` was proved, preserving their names, definitions and statements."}
+  ]
+}
