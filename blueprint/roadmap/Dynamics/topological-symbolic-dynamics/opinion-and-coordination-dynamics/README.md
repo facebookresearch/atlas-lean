@@ -1,6 +1,6 @@
 # Opinion and coordination dynamics
 
-Discrete-time and continuous-time collective belief formation, bounded-confidence clustering, stochastic copying, majority-rule threshold updates, and networked game-theoretic coordination dynamics on finite graphs.
+Discrete-time collective belief formation, bounded-confidence clustering, coordination contagion on graphs, and continuum limits of opinion dynamics.
 
 ## Averaging and stubborn-agent models
 
@@ -15,13 +15,9 @@ Discrete-time and continuous-time collective belief formation, bounded-confidenc
 - [Quadratic energy dissipation in Hegselmann–Krause dynamics](hegselmann-krause-energy-lyapunov-monotonicity.md)
 - [Finite-time convergence and clustering in Hegselmann–Krause dynamics](hegselmann-krause-finite-time-convergence-and-clustering.md)
 
-## Voter, majority, and game-theoretic coordination dynamics
+## Contagion and continuum limits
 
-- [Threshold majority dynamics on symmetric weighted graphs](threshold-majority-dynamics-on-weighted-graphs.md)
-- [Goles–Olivos period-two theorem for synchronous majority dynamics](goles-olivos-period-two-theorem.md)
-- [Fixed-point convergence of asynchronous majority dynamics](asynchronous-majority-dynamics-fixed-point-convergence.md)
 - [Cohesive sets and Morris's contagion characterization](p-cohesive-sets-and-morris-contagion-characterization.md)
-- [Exact potential and best-response convergence in networked coordination games](coordination-game-exact-potential-and-best-response-convergence.md)
 - [Macroscopic kinetic limits and opinion fragmentation](nonlinear-consensus-and-opinion-fragmentation-frontier.md)
 
 ## Related topics
