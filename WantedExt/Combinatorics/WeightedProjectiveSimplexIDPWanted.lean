@@ -25,6 +25,8 @@ public import MathlibExt.Geometry.LatticePointEnumerator
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPEighthThreeSupportedFamilyIsNotIdp
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -33,7 +35,9 @@ Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan L
 Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
 simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
 `two_supported_idp_reflexive_iff_necessary` is proved in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`.
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`, and
+`idp_reflexive_floor_characterization` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization`.
 IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
 the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
@@ -150,38 +154,6 @@ public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
     IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
       (negativeWeightVertex p))
 
-/-- **Floor criterion for IDP of reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$ be
-positive integers such that the weighted simplex
-$\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
-reflexive, and for each $j$ write $S_j = \sum_{i \ne j} q_i$. Then $\Delta_{(1,q)}$ has the
-integer decomposition property if and only if the following holds for every $j$: for every
-integer $b$ with $1 \le b < q_j$ and
-
-$$b \lfloor (1 + S_j) / q_j \rfloor - \sum_{i \ne j} \lfloor b q_i / q_j \rfloor \ge 2$$
-
-there is an integer $c$ with $1 \le c < b$ such that
-$\lfloor b q_i / q_j \rfloor - \lfloor c q_i / q_j \rfloor = \lfloor (b - c) q_i / q_j \rfloor$
-for every $i \ne j$ and
-
-$$c \lfloor (1 + S_j) / q_j \rfloor - \sum_{i \ne j} \lfloor c q_i / q_j \rfloor = 1.$$
-
-All differences are taken in the natural numbers, truncated at $0$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 4. -/
-public theorem_wanted idp_reflexive_floor_characterization {n : ℕ} (q : Fin n → ℕ)
-    (hq : ∀ i, 1 ≤ q i) (href : IsReflexive (weightedSimplex q)) :
-    HasIDP (weightedSimplex q) ↔
-      ∀ j, ∀ b : ℕ, 1 ≤ b → b < q j →
-        2 ≤ b * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
-          ∑ i ∈ Finset.univ.erase j, b * q i / q j →
-        ∃ c : ℕ, 1 ≤ c ∧ c < b ∧
-          (∀ i ∈ Finset.univ.erase j,
-            b * q i / q j - c * q i / q j = (b - c) * q i / q j) ∧
-          c * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
-            ∑ i ∈ Finset.univ.erase j, c * q i / q j = 1
-
 /-- **The $h^*$-polynomial of a weighted projective space simplex.** Let $q = (q_1, \dots, q_n)$
 be a list of positive integers, let $\Delta_{(1,q)} \subset \mathbb{R}^n$ be the weighted
 projective space simplex, and let $L(t)$ be the number of lattice points in its $t$-th dilate
@@ -198,50 +170,6 @@ INTEGERS 24 (2024), Article A60, Theorem 5. -/
 public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) :
     IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
 
-
-/-- **Support triples of the three-supported classification.** For a case index $c \in \mathbb{N}$,
-natural numbers $k, s$ and a triple $x = (x_1, x_2, x_3)$ of natural numbers, the support triple
-$F_c(k, s; x) \in \mathbb{N}^3$ is defined case by case, and $k, s$ enter only when $c \ge 7$.
-For $c = 0$ it is $(1, 1 + x_1, (1 + x_1)(1 + x_2))$. For $c = 1$ it is
-$(1 + x_2, 1 + x_1(1 + x_2), (1 + x_1(1 + x_2))(1 + x_2))$. For $c = 2$ it is
-$((1 + x_2)(1 + x_3), 1 + x_1(1 + x_2)(1 + x_3), (1 + x_1(1 + x_2)(1 + x_3))(1 + x_2))$.
-For $c = 3$ it is $(1, (1 + x_1)(1 + x_3), (1 + x_1)(1 + x_2(1 + x_3)))$. For $c = 4$ it is
-$(1 + (1 + x_3)x_2, (1 + x_3)(1 + x_1(1 + (1 + x_3)x_2)),
-(1 + (1 + (1 + x_3)x_2)x_1)(1 + (1 + x_3)x_2))$. For $c = 5$ it is
-$((1 + x_3)(1 + (1 + x_3)x_2), (1 + x_3)(1 + x_1(1 + x_3)(1 + (1 + x_3)x_2)),
-(1 + (1 + x_3)(1 + (1 + x_3)x_2)x_1)(1 + (1 + x_3)x_2))$. For $c = 6$ it is
-$(1 + x_3, (1 + x_3)(1 + x_1(1 + x_3)), (1 + (1 + x_3)x_1)(1 + (1 + x_3)x_2))$. For every
-$c \ge 7$ it is
-$(1 + kx_2, (skx_2 + s + k)(1 + x_1(1 + kx_2)), (1 + x_1(1 + kx_2))(1 + x_2(skx_2 + s + k)))$.
-
-The cases $c = 0, \dots, 6$ are forms (i)–(vii) of the source's Theorem 9 and $c \ge 7$ is form
-(viii).
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 9. -/
-public def threeSupportFamily (case k s : ℕ) (x : Fin 3 → ℕ) : Fin 3 → ℕ :=
-  match case with
-  | 0 => ![1, 1 + x 0, (1 + x 0) * (1 + x 1)]
-  | 1 => ![1 + x 1, 1 + x 0 * (1 + x 1),
-      (1 + x 0 * (1 + x 1)) * (1 + x 1)]
-  | 2 => ![(1 + x 1) * (1 + x 2),
-      1 + x 0 * (1 + x 1) * (1 + x 2),
-      (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1)]
-  | 3 => ![1, (1 + x 0) * (1 + x 2),
-      (1 + x 0) * (1 + x 1 * (1 + x 2))]
-  | 4 => ![1 + (1 + x 2) * x 1,
-      (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)]
-  | 5 => ![(1 + x 2) * (1 + (1 + x 2) * x 1),
-      (1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) *
-        (1 + (1 + x 2) * x 1)]
-  | 6 => ![1 + x 2, (1 + x 2) * (1 + x 0 * (1 + x 2)),
-      (1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1)]
-  | _ => ![1 + k * x 1,
-      (s * k * x 1 + s + k) * (1 + x 0 * (1 + k * x 1)),
-      (1 + x 0 * (1 + k * x 1)) * (1 + x 1 * (s * k * x 1 + s + k))]
 
 /-- **Classification of three-supported vectors satisfying the necessary condition.** For
 $c, k, s \in \mathbb{N}$ and $x \in \mathbb{N}^3$, write $F_c(k, s; x)$ for the support triple of
@@ -278,28 +206,6 @@ public theorem_wanted first_seven_three_supported_families_are_idp (x : Fin 3 �
     (hxpos : ∀ i, 1 ≤ x i) (c : Fin 7) :
     IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x)) ∧
     HasIDP (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x))
-
-/-- **Case (viii) of the three-supported classification is reflexive but not IDP.** Let
-$x_1, x_2, x_3$ and $k, s$ be positive integers with $x_3 = skx_2 + s - k + 1$, and put
-$r_1 = 1 + kx_2$, $r_2 = (skx_2 + s + k)(1 + x_1(1 + kx_2))$ and
-$r_3 = (1 + x_1(1 + kx_2))(1 + x_2(skx_2 + s + k))$. Suppose that
-$1 + \sum_{i=1}^{3} x_i (r_i \bmod r_j) = r_j$ for $j = 1, 2, 3$. Let $q$ be the weight vector
-$(r_1^{x_1}, r_2^{x_2}, r_3^{x_3})$, consisting of $x_1$ copies of $r_1$, then $x_2$ copies of
-$r_2$, then $x_3$ copies of $r_3$. Then the weighted projective simplex $\Delta_{(1,q)}$ is
-reflexive and does not have the integer decomposition property.
-
-The hypothesis $1 + \sum_i x_i (r_i \bmod r_j) = r_j$ is kept because the equation for $x_3$
-alone need not imply it.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 9. -/
-public theorem_wanted eighth_three_supported_family_is_not_idp (x : Fin 3 → ℕ) (k s : ℕ)
-    (hxpos : ∀ i, 1 ≤ x i) (hk : 1 ≤ k) (hs : 1 ≤ s)
-    (hx3 : x 2 = s * k * x 1 + s - k + 1)
-    (hnecessary : SatisfiesSupportIDPNecessary (threeSupportFamily 7 k s x) x) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 7 k s x) x)) ∧
-    ¬HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 7 k s x) x))
 
 /-! ## Reflexive stabilizations and Theorems 10--13 -/
 
