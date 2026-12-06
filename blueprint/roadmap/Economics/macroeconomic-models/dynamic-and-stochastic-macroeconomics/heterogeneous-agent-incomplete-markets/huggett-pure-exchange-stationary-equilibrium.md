@@ -32,11 +32,10 @@ $$
 
 ## Expansion
 
-Decomposing Huggett's uniqueness theorem and interest-rate bound into self-contained steps requires:
+Decomposing Huggett's uniqueness theorem into self-contained steps requires:
 
 - **Invariant upper asset bound $\bar{a}(r)$:** proving from $\beta(1 + r) < 1$ and CRRA $\sigma > 1$ that the optimal savings policy satisfies $a'_{r, 1}(a, y_H) < a$ for sufficiently large $a$, confining long-run wealth to a compact interval $[\underline{a}, \bar{a}(r)]$.
 - **Monotone mixing and unique invariant measure:** proving that $Q_{r, 1}$ satisfies the monotone mixing condition (Stokey–Lucas–Prescott Theorem 12.12) on $[\underline{a}, \bar{a}(r)] \times S$, yielding a unique invariant measure $\mu_{r, 1}$ for every $r < 1/\beta - 1$.
-- **Interest-rate bound:** extending [precautionary asset divergence](precautionary-saving-and-asset-divergence-at-beta-r-one.md), which that page states for i.i.d. income, to the persistent two-state earnings here, to rule out any stationary equilibrium with $\beta(1 + r^*) \ge 1$.
 
 ## Sources
 
