@@ -12,14 +12,6 @@ $$m\ddot r' = F(r') + m\,\omega_L\times(\omega_L\times r') .$$
 
 The extra term equals $-m|\omega_L|^2 r'_\perp$, where $r'_\perp$ is the component perpendicular to $B$: it points toward the axis, with magnitude $q^2 |B|^2 |r'_\perp|/(4m)$, and is the sum of the outward centrifugal force of the rotating frame and the inward magnetic force on the frame's velocity. Hence, to first order in $B$, every motion in the field is a field-free motion with a uniform rotation at the Larmor frequency $|q|\,|B|/(2m)$ superposed. For an electron, $q = -q_e$ and $\omega_L = q_e B/(2m)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Since $R(t)$ commutes with the rotations about $\omega_L$ and fixes $B$, differentiate twice: $\ddot r = R(\ddot r' + 2\omega_L\times\dot r' + \omega_L\times(\omega_L\times r'))$ and $\dot r = R(\dot r' + \omega_L\times r')$. Use $R(a)\times B = R(a\times B)$ and $F(Rr') = RF(r')$, cancel $R$. The Coriolis term $-2m\omega_L\times\dot r'$ cancels $q\dot r'\times B$ because $qB = -2m\omega_L$, and $q(\omega_L\times r')\times B - m\omega_L\times(\omega_L\times r') = m\,\omega_L\times(\omega_L\times r')$. The same argument applies to several charges with equal $q/m$ and mutually rotation-invariant interactions, such as the electrons of an atom.

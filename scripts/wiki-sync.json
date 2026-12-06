@@ -167584,6 +167584,8 @@
 "WantedExt.Physics.kerrSigma": "6d5b189e653283a5",
 "WantedExt.Physics.laneEmden_equation": "a266024e96c58b09",
 "WantedExt.Physics.langevin_orientation_polarization": "ec78df998caf8b3a",
+"WantedExt.Physics.larmorRotation": "eb9b8323a8dbb83d",
+"WantedExt.Physics.larmor_theorem": "d27aeffc140405e7",
 "WantedExt.Physics.leapfrog_dispersion": "5d218eabbc6b23d7",
 "WantedExt.Physics.loading_record_mass_and_moment": "e515b9b6cf6c6513",
 "WantedExt.Physics.mem_projTwistor_iff_twistorForm": "9808ef5f086bc28d",
