@@ -12,7 +12,7 @@
 
 ## Depends on
 
-- [Rooted maximum agreement forest number](../../../not-yet-classified/rooted-spragreement-forest/rooted-maf-number.md)
+- [Rooted maximum agreement forest number](../../inference-and-comparison/kernelization-of-maximum-agreement-forests/rooted-spragreement-forest/rooted-maf-number.md)
 
 ## Expansion
 

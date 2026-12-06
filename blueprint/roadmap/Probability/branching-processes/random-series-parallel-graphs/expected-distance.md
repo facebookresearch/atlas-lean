@@ -4,4 +4,4 @@ Let $p \in \mathbb{R}$ and $n \in \mathbb{N}$, and let $D_n(p)$ be the distance 
 
 $$\mathbb{E}[D_n(p)] = \sum_{k \in \mathbb{N}} k \, \mathbb{P}(D_n(p) = k),$$
 
-computed in $[0, \infty]$ and read as $0$ if it is infinite. It is in fact finite, since $D_n(p) \le 2^n$.
+computed in $[0, \infty]$ and read as $0$ if it is infinite. (It is in fact finite, since $D_n(p) \le 2^n$; not proved here.)
