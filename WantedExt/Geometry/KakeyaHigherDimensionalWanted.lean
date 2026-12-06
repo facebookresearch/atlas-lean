@@ -34,8 +34,10 @@ at least four* asserts that for every integer $n\geq4$, every compact set $S\sub
 that contains a closed unit segment $[a,a+v]$ for every unit vector $v$ has Hausdorff dimension
 $n$.
 
-The declaration states the Hausdorff-dimension part of this conjecture; the source's formulation
-also asserts Minkowski dimension $n$.
+**The source's claims beyond the statement above.** Wang and Zahl state the conjecture for Hausdorff
+and Minkowski dimension: "A Kakeya set is a compact subset of $\mathbb{R}^n$ that contains a unit
+line segment pointing in every direction. The Kakeya conjecture asserts that such sets must have
+Hausdorff and Minkowski dimension $n$." (Abstract)
 
 Source: H. Wang and J. Zahl, 'Sticky Kakeya sets and the sticky Kakeya conjecture', J. Amer.
 Math. Soc. 39(2) (2026), 515–585, Section 1, first paragraph, https://doi.org/10.1090/jams/1067
@@ -45,27 +47,19 @@ def conjecture : Prop :=
     IsCompact S → IsKakeya S → dimH S = n
 
 /--
-Claimed to hold (unrefereed): A kernel-checked Lean proof of a Mathlib-only statement that is strictly stronger
-than the target (arbitrary sets, all n >= 2); correctness does not rest on the unrefereed prose.
-The evidence used here is independent formal replay, not an expert certification of the
-manuscript. This records only the registered targets as reported, unrefereed. Retained companion
-definitions are not promoted to proved or wanted assertions; no external proof was replayed or
-imported by this migration. Source: OpenAI, Local smoothing for the Euclidean wave equation
-(manuscript, 25 Oct 2026), Corollary 9.1; also family 074 Every four-dimensional Kakeya set has
-full Hausdorff dimension (Oct 2026),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for KakeyaHigherDimensional,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-OpenAI announcement (26 Oct 2026),
-https://openai.com/index/building-scientific-understanding-with-academic-communities/;
-ademb10.com claim tracker, https://ademb10.com/claims/kakeya-all-dimensions; State of Proof
-intake,
-https://stateofproof.org/paper-watch/paper-2026-10-26-local-smoothing-for-the-euclidean-wave-equation;
-Neal McBurnett (nealmcb), independent third-party tooling repo, independent replay of
-LocalSmoothing (one Comparator config covering euclidean_local_smoothing, bochner_riesz,
-spherical_restriction, kakeya_maximal, kakeya, stein_square),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Geometry/KakeyaHigherDimensional`.
+The Kakeya conjecture in dimensions at least four (`conjecture`): for every `n ≥ 4`, every compact
+set `S ⊆ ℝⁿ` that contains a closed unit segment `[a, a + v]` for every unit vector `v`
+(`IsKakeya`) has Hausdorff dimension `n`.
+
+This is open. OpenAI's manuscript "Local smoothing for the Euclidean wave equation"
+(25 October 2026, released in the openai/math repository, not peer reviewed) claims that every
+subset of `ℝⁿ` containing a unit line segment in each direction has Hausdorff dimension `n`
+(Corollary 9.1).
+
+Source: H. Wang and J. Zahl, Sticky Kakeya sets and the sticky Kakeya conjecture, J. Amer. Math.
+Soc. 39 (2026), no. 2, 515–585, https://doi.org/10.1090/jams/1067 (arXiv:2210.09581),
+Section 1, first paragraph; OpenAI, Local smoothing for the Euclidean wave equation (manuscript,
+25 October 2026), §1.1 and Corollary 9.1.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
