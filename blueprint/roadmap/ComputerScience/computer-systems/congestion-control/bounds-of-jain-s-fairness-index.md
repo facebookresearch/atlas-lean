@@ -9,7 +9,9 @@ For $n \ge 1$ and an allocation $x \in [0, \infty)^n \setminus \{0\}$, [Jain's f
 
 The upper bound is the Cauchy–Schwarz inequality $(\sum_i x_i)^2 \le n \sum_i x_i^2$; the lower bound follows from $\sum_i x_i^2 \le (\sum_i x_i)^2$ for nonnegative $x_i$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Jain's fairness index](jain-s-fairness-index.md)
 
