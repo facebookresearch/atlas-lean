@@ -24,10 +24,6 @@ $$
 - [Local martingales and localization](../../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 - [Quadratic variation of continuous local martingales](../../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 
-## Expansion
-
-Derived here, not stated in the cited sources: the inequality implies that the signed measure $d\langle M, N \rangle$ is almost surely absolutely continuous with respect to $d\langle M \rangle + d\langle N \rangle$.
-
 ## Sources
 
 - D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*, 3rd ed., Grundlehren der mathematischen Wissenschaften 293, Springer (1999), [Springer](https://link.springer.com/book/10.1007/978-3-662-06400-9), Chapter IV, Proposition 1.15.

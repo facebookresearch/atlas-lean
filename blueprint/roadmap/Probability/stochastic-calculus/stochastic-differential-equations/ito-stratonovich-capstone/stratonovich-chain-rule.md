@@ -30,3 +30,4 @@ which cancels the second-order Itô correction term.
 
 - P. E. Protter, *Stochastic Integration and Differential Equations*, 2nd ed., Stochastic Modelling and Applied Probability 21, Springer (2005), [Springer](https://link.springer.com/book/10.1007/978-3-662-10061-5), Chapter II, Section 7, Theorem 30 (Stratonovich change-of-variables formula for $C^3$ functions).
 - I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer (1991), [Springer](https://link.springer.com/book/10.1007/978-1-4612-0949-2), Chapter 3, Section 3.3, Exercise 3.3.17.
+- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <https://nualart.ku.edu/Course.pdf>, Section 4.6, Proposition 4.8 and the chain rule that follows it (for Itô processes).
