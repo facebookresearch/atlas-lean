@@ -21,18 +21,14 @@ $\mathcal{ML}(\blacklozenge)$ is the basic modal logic extended with the operato
 
 A formula is satisfiable if it is true at some point of some model.
 
-## Depends on
-
-- [Kripke model](../kripke-semantics/kripke-model.md)
-- [Satisfaction in a Kripke model](../kripke-semantics/satisfies.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The local operators move along the changed edge (sabotage deletes the edge it traverses, bridge adds and traverses a new edge, swap traverses an edge and reverses it), while the global operators change one edge anywhere and stay at the current point. The global sabotage operator is van Benthem's operator for the sabotage game, in which one player moves along edges and the other deletes edges. All six logics translate into hybrid logic with the down-arrow binder and the universal modality.
+
+Statement prerequisites:
+
+- [Kripke model](../kripke-semantics/kripke-model.md)
+- [Satisfaction in a Kripke model](../kripke-semantics/satisfies.md)
 
 ## Sources
 
