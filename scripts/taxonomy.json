@@ -3685,6 +3685,7 @@
   "CSLibExt/ControlTheory/DiscreteTimeSystem": {"to": "Analysis/control-theory", "title": "Discrete-time systems and safety"},
   "CSLibExt/ControlTheory/HumanInTheLoop": {"to": "Analysis/control-theory", "title": "Human-in-the-loop control"},
   "CSLibExt/Crypto/Feistel": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Feistel rounds"},
+  "CSLibExt/Crypto/Framework/AdmissiblePairing": {"to": "ComputerScience/cryptography/public-key", "title": "Advanced encryption and pairings"},
   "CSLibExt/Crypto/Framework/Advantage": {"to": "ComputerScience/cryptography/security-games", "title": "Games and advantages"},
   "CSLibExt/Crypto/Framework/Asymptotic": {"to": "ComputerScience/cryptography/security-games", "title": "Asymptotic security"},
   "CSLibExt/Crypto/Framework/Averaging": {"to": "ComputerScience/cryptography/security-games", "title": "Games and advantages"},
