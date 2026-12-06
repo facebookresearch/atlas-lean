@@ -303,21 +303,17 @@ lemma burnCost_staged {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (n 
     AdmissibleStageMasses (fun i => m i 0) (fun i => m i (tb i)) (n + 1) ∧
       burnCost (fun i => (v i (tb i) - v i 0) • u i) (n + 1) =
         ∑ i ∈ range (n + 1), stageIncrement (ve i) (fun j => m j 0) (fun j => m j (tb j)) i := by
-  have htbmem : ∀ i ≤ n, tb i ∈ Set.Icc 0 (tb i) := fun i hi => ⟨htb i hi, le_refl _⟩
   have hinc : ∀ i ≤ n, v i (tb i) - v i 0 = ve i * Real.log (m i 0 / m i (tb i)) := fun i hi =>
     PhyslibExt.Mechanics.PropulsionPorts.velocity_increment_eq_log (htb i hi) (hm i hi) (hv i hi)
       (hpos i hi) (hlaw i hi)
-  refine ⟨⟨fun k hk => ⟨hpos k (by omega) (tb k) (htbmem k (by omega)), hburn k (by omega)⟩,
-    fun k hk => hdrop k (by omega)⟩, ?_⟩
-  unfold burnCost stageIncrement
-  refine sum_congr rfl fun i hi => ?_
+  have hadm : AdmissibleStageMasses (fun i => m i 0) (fun i => m i (tb i)) (n + 1) :=
+    ⟨fun k hk => ⟨hpos k (by omega) (tb k) ⟨htb k (by omega), le_refl _⟩, hburn k (by omega)⟩,
+      fun k hk => hdrop k (by omega)⟩
+  unfold burnCost
+  refine ⟨hadm, sum_congr rfl fun i hi => ?_⟩
   have hi' : i ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hi)
   rw [norm_smul, hu i hi', mul_one, Real.norm_eq_abs, hinc i hi']
-  apply abs_of_nonneg
-  apply mul_nonneg (hve i hi').le
-  apply Real.log_nonneg
-  rw [le_div_iff₀ (hpos i hi' (tb i) (htbmem i hi')), one_mul]
-  exact hburn i hi'
+  exact abs_of_nonneg (stageIncrement_nonneg (hve i hi') hadm (mem_range.mp hi))
 
 /-- **Collinear staged burns.** Under the hypotheses of `burnCost_staged` with one unit direction
 `u` and momentum-conserving jettisons with zero relative velocity, the net velocity change is the
@@ -350,21 +346,12 @@ lemma netVelocityChange_staged_collinear {E : Type*} [NormedAddCommGroup E] [Nor
   refine ⟨hnet, ?_⟩
   obtain ⟨-, hcost⟩ := burnCost_staged (u := fun _ => u) n htb hm hv hpos hlaw hdrop hve hburn
     (fun _ _ => hu)
-  have hcost' : burnCost (fun i => (v i (tb i) - v i 0) • u) (n + 1) =
-      ∑ i ∈ range (n + 1), stageIncrement (ve i) (fun j => m j 0) (fun j => m j (tb j)) i :=
-    hcost
+  have hgain : v n (tb n) - v 0 0 = burnCost (fun i => (v i (tb i) - v i 0) • u) (n + 1) :=
+    hstaged.trans hcost.symm
   have hnn : 0 ≤ v n (tb n) - v 0 0 := by
-    rw [← hsum]
-    refine sum_nonneg fun i hi => ?_
-    have hi' : i ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hi)
-    rw [hinc i hi']
-    apply mul_nonneg (hve i hi').le
-    apply Real.log_nonneg
-    rw [le_div_iff₀ (hpos i hi' (tb i) ⟨htb i hi', le_refl _⟩), one_mul]
-    exact hburn i hi'
-  rw [hnet, norm_smul, hu, mul_one, Real.norm_eq_abs, abs_of_nonneg hnn, hcost', ← hsum]
-  unfold stageIncrement
-  exact sum_congr rfl fun i hi => hinc i (Nat.lt_succ_iff.mp (mem_range.mp hi))
+    rw [hgain]
+    exact burnCost_nonneg (fun i => (v i (tb i) - v i 0) • u) (n + 1)
+  rw [hnet, norm_smul, hu, mul_one, Real.norm_eq_abs, abs_of_nonneg hnn, hgain]
 
 /-- **Equal exhaust speed composes burns.** For a consumed-fraction functional with
 `fuel ve 0 = 0` and the two-burn remaining-fraction identity at the exhaust speed `ve`, the
