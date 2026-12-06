@@ -4,9 +4,9 @@ Let $Z$ and $Y$ be measurable spaces in which points are measurable, and let $(X
 
 $$ G(\mu, A) = \mathbb{E}_\mu\Big[\sum_{i=0}^{\tau_T} \mathbf{1}_A(X_i)\Big] $$
 
-be its Green's function. Let $\nu(B) = \sum_{n \ge 0} \mathbb{P}_\mu(Z_n \in B,\ n \le \tau_T)$ be the occupation measure of the coordinate $Z$ up to $\tau_T$. When the state space is countable, or when the transition kernel and the Green's functions are densities with respect to a common reference measure (as the source assumes, with Lebesgue or counting measure as examples), Nagasawa's formula expresses the time reversal of the stopped chain as
+be its Green's function. Let $\nu(B) = \sum_{n \ge 0} \mathbb{P}_\mu(Z_n \in B,\ n \le \tau_T)$ be the occupation measure of the coordinate $Z$ up to $\tau_T$. When the state space is countable, or when the transition kernel and the Green's functions have densities with respect to a common reference measure (as the source assumes, with Lebesgue or counting measure as examples), write $p(x, \cdot)$ and $g(\mu, \cdot)$ for the densities of $P(x, \cdot)$ and $G(\mu, \cdot)$ with respect to that measure, counting measure in the countable case, where $g(\mu, x) = G(\mu, \{x\})$ is the mass of a point, and $\widetilde p(x, \cdot)$ for the density of the kernel $\widetilde P(x, \cdot)$ of the time reversal of the stopped chain. Nagasawa's formula expresses that reversal as
 
-$$ \widetilde P(x_i, x_{i-1}) = \frac{G(\mu, x_{i-1})}{G(\mu, x_i)}\, P(x_{i-1}, x_i) \quad \text{for } x_i \text{ with } 0 < G(\mu, x_i) < \infty . $$
+$$ \widetilde p(x_i, x_{i-1}) = \frac{g(\mu, x_{i-1})}{g(\mu, x_i)}\, p(x_{i-1}, x_i) \quad \text{for } x_i \text{ with } 0 < g(\mu, x_i) < \infty . $$
 
 **Proposition.** Let $\pi(\cdot \mid z)$ be a probability law on $Y$ depending measurably on $z \in Z$, and suppose that for $\nu$-almost every $z$ the conditional sampling distribution of the chain killed at $\tau_T$ is $\pi(\cdot \mid z)$ at every time: for every $n$ with $\mathbb{P}_\mu(Z_n = z,\ n \le \tau_T) > 0$, the conditional law of $Y_n$ given $Z_n = z$ and $n \le \tau_T$ is $\pi(\cdot \mid z)$, so that
 
