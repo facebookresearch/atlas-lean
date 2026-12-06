@@ -6,7 +6,9 @@ $$F(\vec a, x) = g^{\,a_0 \prod_{i : x_i = 1} a_i}.$$
 
 It is evaluable with $n$ multiplications in $\mathbb{Z}_q$ and one exponentiation, and the group element can be hashed to bits with a universal hash.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group exponentiation with modular exponents](../../public-key/diffie-hellman-key-exchange/gpow.md)
 - [PRF advantage](../pseudorandom-functions/prf-advantage.md)
