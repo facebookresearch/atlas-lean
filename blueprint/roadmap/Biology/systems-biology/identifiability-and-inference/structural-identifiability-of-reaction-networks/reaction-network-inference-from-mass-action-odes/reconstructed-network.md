@@ -1,5 +1,4 @@
 # Reconstructed Network
 
-One reconstructed reaction for each nonzero `(parameter, monomial)` coefficient vector.
-Products are totalized with `Int.toNat`; the wanted result requires nonnegativity before
-asserting that this network realizes the ODE.
+The network with one reaction for each key `(p, a)` of a nonzero coefficient vector `c`:
+its reactants are `a` and its product coordinates are `max (a_s + c_s) 0`.

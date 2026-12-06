@@ -4,8 +4,6 @@ Many systems-biology models are published only as ODEs. When the right-hand side
 
 - [Symbolic ODE](symbolic-ode.md)
 - [Mass Action Coefficients](mass-action-coefficients.md)
-- [Evaluate ODE](evaluate-ode.md)
-- [Evaluate ODE mass Action Coefficients](evaluate-ode-mass-action-coefficients.md)
 - [Admissible](admissible.md)
 - [Reconstructed Network](reconstructed-network.md)
 - [Reconstructed Label](reconstructed-label.md)
