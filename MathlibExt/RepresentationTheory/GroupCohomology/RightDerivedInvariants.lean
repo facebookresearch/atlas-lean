@@ -48,13 +48,11 @@ lemma abelianExtIso_hom (M : Rep.{u} k G) (n : ℕ) :
     (abelianExtIso M n).hom =
       HomologicalComplex.homologyMap (inhomogeneousCochainsIso M).hom n ≫
         ((Rep.barResolution k G).linearYonedaHomologyIsoExt k M n).hom := by
-  let P := Rep.barResolution k G
-  let a := HomologicalComplex.homologyMap (inhomogeneousCochainsIso M).hom n
-  let b := (P.isoExt (R := k) n M).inv
-  let c := (P.isoExt (R := k) n M).hom
-  let d := (P.linearYonedaHomologyIsoExt k M n).hom
-  change (a ≫ b) ≫ c ≫ d = a ≫ d
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  change (HomologicalComplex.homologyMap (inhomogeneousCochainsIso M).hom n ≫
+      ((Rep.barResolution k G).isoExt (R := k) n M).inv) ≫
+    ((Rep.barResolution k G).isoExt (R := k) n M).hom ≫
+      ((Rep.barResolution k G).linearYonedaHomologyIsoExt k M n).hom = _
+  rw [Category.assoc, Iso.inv_hom_id_assoc]
 
 /-- Coefficient maps agree before homology, on the native free-bar coordinates. -/
 lemma inhomogeneousCochainsIso_coefficient (f : M ⟶ M') :
@@ -83,19 +81,41 @@ lemma abelianExtIso_naturality (f : M ⟶ M') (n : ℕ) :
         (Abelian.linearExtFunctorObj k (Rep.trivial k G k) n).map f := by
   have h := congrArg (fun a => HomologicalComplex.homologyMap a n)
     (inhomogeneousCochainsIso_coefficient f)
-  simp only [HomologicalComplex.homologyMap_comp] at h
+  have h' : HomologicalComplex.homologyMap (cochainsMap (MonoidHom.id G) f) n ≫
+      HomologicalComplex.homologyMap (inhomogeneousCochainsIso M').hom n =
+    HomologicalComplex.homologyMap (inhomogeneousCochainsIso M).hom n ≫
+      HomologicalComplex.homologyMap
+        ((Rep.barResolution k G).linearYonedaCoefficientMap k f) n :=
+    (HomologicalComplex.homologyMap_comp
+      (cochainsMap (MonoidHom.id G) f) (inhomogeneousCochainsIso M').hom n).symm.trans
+        (h.trans (HomologicalComplex.homologyMap_comp (inhomogeneousCochainsIso M).hom
+          ((Rep.barResolution k G).linearYonedaCoefficientMap k f) n))
   rw [abelianExtIso_hom, abelianExtIso_hom]
   change HomologicalComplex.homologyMap (cochainsMap (MonoidHom.id G) f) n ≫ _ = _
-  rw [← Category.assoc, h, Category.assoc,
-    (Rep.barResolution k G).linearYonedaHomologyIsoExt_naturality k f n]
-  simp only [Category.assoc]
+  exact (Category.assoc
+    (HomologicalComplex.homologyMap (cochainsMap (MonoidHom.id G) f) n)
+    (HomologicalComplex.homologyMap (inhomogeneousCochainsIso M').hom n)
+    ((Rep.barResolution k G).linearYonedaHomologyIsoExt k M' n).hom).symm.trans
+      ((congrArg (fun a => a ≫
+        ((Rep.barResolution k G).linearYonedaHomologyIsoExt k M' n).hom) h').trans
+        ((Category.assoc
+          (HomologicalComplex.homologyMap (inhomogeneousCochainsIso M).hom n)
+          (HomologicalComplex.homologyMap
+            ((Rep.barResolution k G).linearYonedaCoefficientMap k f) n)
+          ((Rep.barResolution k G).linearYonedaHomologyIsoExt k M' n).hom).trans
+            ((congrArg (fun a =>
+              HomologicalComplex.homologyMap (inhomogeneousCochainsIso M).hom n ≫ a)
+                ((Rep.barResolution k G).linearYonedaHomologyIsoExt_naturality k f n)).trans
+                  (Category.assoc
+                    (HomologicalComplex.homologyMap (inhomogeneousCochainsIso M).hom n)
+                    ((Rep.barResolution k G).linearYonedaHomologyIsoExt k M n).hom
+                    ((Abelian.linearExtFunctorObj k (Rep.trivial k G k) n).map f)).symm)))
 
 /-- Ordinary derived invariants are compared with native cohomology by constructed
 rank-one, injective and bar-resolution maps. -/
 def rightDerivedInvariantsAddEquiv (M : Rep.{u} k G) (I : InjectiveResolution M) (n : ℕ) :
     ↥(((Rep.invariantsFunctor k G).rightDerived n).obj M) ≃+ groupCohomology M n :=
-  (((Rep.rightDerivedInvariantsHomIso (k := k) (G := G) n).app M).
-      toLinearEquiv.toAddEquiv).trans
+  (((Rep.rightDerivedInvariantsHomIso (k := k) (G := G) n).app M).toLinearEquiv.toAddEquiv).trans
     ((CategoryTheory.DerivedCoyoneda.rightDerivedLinearCoyonedaObjAddEquiv
       k (Rep.trivial k G k) I n).trans
       (abelianExtIso M n).symm.toLinearEquiv.toAddEquiv)

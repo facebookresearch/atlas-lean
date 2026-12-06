@@ -48,8 +48,9 @@ variable (N : Subgroup G) [N.Normal]
 
 /-- Native normal-subgroup invariants retain the actual quotient-action coordinate. -/
 lemma quotientInvariants_centralAction (g : G) :
-    whiskerRight (centralAction (k := k) g) (quotientToInvariantsFunctor (k := k) N) =
-      whiskerLeft (quotientToInvariantsFunctor (k := k) N)
+    CategoryTheory.Functor.whiskerRight (centralAction (k := k) g)
+        (quotientToInvariantsFunctor (k := k) N) =
+      CategoryTheory.Functor.whiskerLeft (quotientToInvariantsFunctor (k := k) N)
         (centralAction (k := k) ((QuotientGroup.mk' N) g)) := by
   apply NatTrans.ext
   intro M
@@ -90,7 +91,9 @@ private lemma centralAction_app_eq_id (M : Rep.{uv} k G) [M.IsTrivial] (g : G) :
 instance rightDerivedQuotientInvariants_isTrivial (M : Rep.{uv} k G) [M.IsTrivial]
     (n : ℕ) : (((quotientToInvariantsFunctor (k := k) N).rightDerived n).obj M).IsTrivial where
   out q := QuotientGroup.induction_on q (fun g => by
-    rw [rightDerivedQuotientInvariants_action N M (InjectiveResolution.of M) n g,
+    change (((quotientToInvariantsFunctor (k := k) N).rightDerived n).obj M).ρ
+      ((QuotientGroup.mk' N) g) = LinearMap.id
+    rw [rightDerivedQuotientInvariants_action N M (injectiveResolution M) n g,
       centralAction_app_eq_id, Functor.map_id]
     rfl)
 

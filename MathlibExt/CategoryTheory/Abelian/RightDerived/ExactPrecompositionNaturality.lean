@@ -109,12 +109,32 @@ lemma rightDerivedCompIsoOfPreservesInjectiveObjects_naturality
           ((H.mapHomologicalComplex (.up ℕ)).map
             ((F.mapHomologicalComplex (.up ℕ)).map φ.hom)) n ≫
           ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv := by
-      simpa only [Category.assoc] using
-        congrArg (fun g => (I.isoRightDerivedObj (F ⋙ H) n).hom ≫ g ≫
-          ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv) hc
+      exact (congrArg (fun g => (I.isoRightDerivedObj (F ⋙ H) n).hom ≫ g)
+        (Category.assoc
+          (HomologicalComplex.homologyMap
+            (((F ⋙ H).mapHomologicalComplex (.up ℕ)).map φ.hom) n)
+          (HomologicalComplex.homologyMap (c.hom.app J.cocomplex) n)
+          ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv).symm).trans
+            ((congrArg (fun g => (I.isoRightDerivedObj (F ⋙ H) n).hom ≫ g ≫
+              ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv) hc).trans
+                (congrArg (fun g => (I.isoRightDerivedObj (F ⋙ H) n).hom ≫ g)
+                  (Category.assoc
+                    (HomologicalComplex.homologyMap (c.hom.app I.cocomplex) n)
+                    (HomologicalComplex.homologyMap
+                      ((H.mapHomologicalComplex (.up ℕ)).map
+                        ((F.mapHomologicalComplex (.up ℕ)).map φ.hom)) n)
+                    ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv)))
     _ = _ := by
-      simpa only [Category.assoc] using
-        congrArg (fun g => (I.isoRightDerivedObj (F ⋙ H) n).hom ≫
-          HomologicalComplex.homologyMap (c.hom.app I.cocomplex) n ≫ g) h₂inv.symm
+      exact (congrArg (fun g => (I.isoRightDerivedObj (F ⋙ H) n).hom ≫
+        HomologicalComplex.homologyMap (c.hom.app I.cocomplex) n ≫ g) h₂inv.symm).trans
+          ((congrArg (fun g => (I.isoRightDerivedObj (F ⋙ H) n).hom ≫ g)
+            (Category.assoc
+              (HomologicalComplex.homologyMap (c.hom.app I.cocomplex) n)
+              ((F.mapInjectiveResolution I).isoRightDerivedObj H n).inv
+              ((H.rightDerived n).map (F.map f))).symm).trans
+                (Category.assoc (I.isoRightDerivedObj (F ⋙ H) n).hom
+                  (HomologicalComplex.homologyMap (c.hom.app I.cocomplex) n ≫
+                    ((F.mapInjectiveResolution I).isoRightDerivedObj H n).inv)
+                  ((H.rightDerived n).map (F.map f))).symm)
 
 end CategoryTheory.Functor

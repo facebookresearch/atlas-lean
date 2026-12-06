@@ -122,6 +122,7 @@ lemma quotientSubgroupH1_ρ_mk (g : G) :
 /-- Quotient-group triviality follows from the coordinate computation before comparisons. -/
 instance quotientSubgroupH1_isTrivial : (quotientSubgroupH1 M N).IsTrivial where
   out q := QuotientGroup.induction_on q (fun g => by
+    change (quotientSubgroupH1 M N).ρ ((QuotientGroup.mk' N) g) = LinearMap.id
     rw [quotientSubgroupH1_ρ_mk, subgroupConjugationMap_eq_id]
     rfl)
 
