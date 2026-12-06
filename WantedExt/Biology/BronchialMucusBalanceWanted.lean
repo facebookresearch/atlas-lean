@@ -15,37 +15,43 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 namespace WantedExt.Biology.BronchialMucusBalanceWanted
 
-/-- Net mucus volume rate of an airway: ciliary inflow from the two daughter
-airways minus outflow to the parent, minus evaporation plus other mechanisms.
-`mucusBalance RA_next Rmu_next vmu_next RA Rmu vmu E B` is
-`2 * π * (RA_next ^ 2 - Rmu_next ^ 2) * vmu_next
-  - π * (RA ^ 2 - Rmu ^ 2) * vmu - E + B`. -/
+/-- Net mucus volume rate of an airway,
+`2π (R'_A² − R'_μ²) v' − π (R_A² − R_μ²) v − E + B`: the ciliary inflow from the two
+daughter airways minus the outflow to the parent, minus the evaporation rate `E`, plus the
+net rate `B` of the other mechanisms. Here `R_A` and `R_μ` are the radii of the
+periciliary–mucus and mucus–lumen interfaces and `v` is the mean mucus velocity of the
+airway, and `R'_A`, `R'_μ`, `v'` are those of a daughter airway; the arguments are any
+reals. Karamaoun et al. (2018), Eq. (1): the left-hand side for an airway of generation
+`i`, with daughters of generation `i + 1` and `0 < R_μ < R_A`. -/
 noncomputable def mucusBalance
     (RA_next Rmu_next vmu_next RA Rmu vmu E B : ℝ) : ℝ :=
   2 * Real.pi * (RA_next ^ 2 - Rmu_next ^ 2) * vmu_next
     - Real.pi * (RA ^ 2 - Rmu ^ 2) * vmu - E + B
 
-/-- Thin-layer net mucus volume rate: `thinMucusBalance RE_next dmu_next vmu_next
-RE dmu vmu E B` is `4 * π * RE_next * dmu_next * vmu_next
-  - 2 * π * RE * dmu * vmu - E + B`. -/
+/-- Thin-layer net mucus volume rate, `4π R'_E δ' v' − 2π R_E δ v − E + B`, with `R_E` the
+epithelial radius, `δ` the mucus thickness and `v` the mean mucus velocity of the airway,
+`R'_E`, `δ'`, `v'` those of a daughter airway, `E` the evaporation rate and `B` the net rate
+of the other mechanisms; the arguments are any reals. Karamaoun et al. (2018), Eq. (2): the
+left-hand side of the source's thin-layer approximation of Eq. (1) for an airway of
+generation `i`, with `δ = R_A − R_μ` and `R_μ ≃ R_A ≃ R_E`. -/
 noncomputable def thinMucusBalance
     (RE_next dmu_next vmu_next RE dmu vmu E B : ℝ) : ℝ :=
   4 * Real.pi * RE_next * dmu_next * vmu_next
     - 2 * Real.pi * RE * dmu * vmu - E + B
 
-/-- Steady-balance predicate: Equation (1) of the source, the condition that the
-net mucus volume rate of an airway of generation `i` vanishes. This is the
-source's steady-state modelling assumption, stated here as the characterization
-of steady balance rather than as a consequence of the geometric hypotheses. -/
+/-- Steady mucus balance of an airway: its net mucus volume rate
+`2π (R'_A² − R'_μ²) v' − π (R_A² − R_μ²) v − E + B` vanishes. Steady balance is defined by
+this equation; the geometric conditions alone do not imply it. Karamaoun et al. (2018),
+Eq. (1): the steady balance of an airway of generation `i`, with daughters of generation
+`i + 1` and `0 < R_μ < R_A`. -/
 def IsSteadyBalance
     (RA_next Rmu_next vmu_next RA Rmu vmu E B : ℝ) : Prop :=
   mucusBalance RA_next Rmu_next vmu_next RA Rmu vmu E B = 0
 
-/-- Per-generation thin-layer correction: `thinLayerCorrection RE RA dmu` is
-`2 * dmu * (RE - RA) + dmu ^ 2`, the exact gap between the thin-layer annular
-factor `2 * RE * dmu` and the true annular area `RA ^ 2 - Rmu ^ 2` when
-`dmu = RA - Rmu`. It is second order in the mucus thickness `dmu` and the
-periciliary thickness `RE - RA`. -/
+/-- Per-generation thin-layer correction `2δ(R_E − R_A) + δ²`, second order in the mucus
+thickness `δ` and the periciliary thickness `R_E − R_A`. When `δ = R_A − R_μ` it is the gap
+between the thin-layer factor `2 R_E δ` and `R_A² − R_μ²`, the annular area divided by `π`;
+no declaration here states that identity. -/
 noncomputable def thinLayerCorrection (RE RA dmu : ℝ) : ℝ :=
   2 * dmu * (RE - RA) + dmu ^ 2
 

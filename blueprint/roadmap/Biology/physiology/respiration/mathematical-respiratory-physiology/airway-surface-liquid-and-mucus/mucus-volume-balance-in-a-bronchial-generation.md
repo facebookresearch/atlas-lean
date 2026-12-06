@@ -18,6 +18,10 @@ approximates the balance by the thin-layer balance
 
 $$4\pi R_{E_{i+1}}\, \delta_{\mu_{i+1}} v_{\mu_{i+1}} - 2\pi R_{E_i}\, \delta_{\mu_i} v_{\mu_i} - E_i + B_i = 0 .$$
 
+## Depends on
+
+## Proof depends on
+
 ## Sources
 
 - C. Karamaoun, B. Sobac, B. Mauroy, A. Van Muylem and B. Haut, "New insights into the mechanisms controlling the bronchial mucus balance", *PLOS ONE* 13(6) (2018), e0199319, <https://doi.org/10.1371/journal.pone.0199319>; published version (open access; PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC6014679/>), section "Mucus balance in an airway", Equation (1) (balance for an airway of generation $i$ with daughter inflow, outflow, evaporation $E_i$ and other mechanisms $B_i$) and Equation (2) (thin-layer approximation $R_{\mu_i} \simeq R_{A_i} \simeq R_{E_i}$).
