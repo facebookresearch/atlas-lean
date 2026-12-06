@@ -22,19 +22,20 @@ Let $K$ be a number field with global Weil group $W_K$, idele class group $C_K =
 
 Normalization note: because $\mathbb{C}^\times$ is abelian, every continuous homomorphism $W_K \to \mathbb{C}^\times$ factors uniquely through the Hausdorff abelianization $W_K^{\mathrm{ab}} = W_K / \overline{[W_K, W_K]}$; the geometric-Frobenius normalization of $r_{K_v}$ sends a uniformizer $\varpi_v$ to a geometric Frobenius element so that $\mathrm{rec}_{1,v}(\chi_v)(\mathrm{Frob}_v) = \chi_v(\varpi_v)$.
 
+The page restricts to the finite places of $K$.
+
 ## Depends on
 
 - [Global Weil group of a number field](global-weil-group-of-a-number-field.md), for the global Weil group $W_K$, its abelianization $C_K \cong W_K^{\mathrm{ab}}$, and local-global maps
 - [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for global Artin reciprocity
 - [Local class field theory: the local Artin map](../../../NumberTheory/p-adic-numbers/local-class-field-theory.md), for local Artin reciprocity
 - [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md), for the local Weil $L$- and $\varepsilon$-factors
+- [Local functional equation of Tate's thesis](local-functional-equation-tate-thesis.md), for the Tate local $L$- and $\varepsilon$-factors
 
 ## Proof depends on
 
 - [Global Weil group of a number field](global-weil-group-of-a-number-field.md), for the topological isomorphism $r_K \colon C_K \xrightarrow{\sim} W_K^{\mathrm{ab}}$ and compatibility with $r_{K_v}$
-- [Global functional equation and meromorphic continuation of Hecke L-functions](global-functional-equation-hecke-l-functions.md), for the Euler product, meromorphic continuation, and functional equation of $\Lambda(s, \chi)$
 - [Local functional equation of Tate's thesis](local-functional-equation-tate-thesis.md), for matching local Tate and Weil $L$- and $\varepsilon$-factors
-- [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for identifying finite-order characters of $W_K$ with characters of $G_K^{\mathrm{ab}}$
 
 ## Sources
 
