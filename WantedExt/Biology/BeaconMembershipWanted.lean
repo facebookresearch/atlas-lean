@@ -9,8 +9,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.CDF
-public import Mathlib.Probability.Distributions.Bernoulli
 public import MathlibExt.Probability.DeMoivreLaplace
+public import MathlibExt.Probability.DeMoivreLaplaceZeroOne
 
 @[expose] public section
 
@@ -19,40 +19,10 @@ open scoped Topology
 
 namespace WantedExt.Biology.BeaconMembershipWanted
 
-/-- Generalized inverse of the cumulative distribution function, used for levels in `(0, 1)`. -/
+/-- The quantile `inf {t | u ≤ F_μ(t)}` of `μ` at level `u`: the generalized inverse of the
+cumulative distribution function `F_μ` of `μ`. -/
 noncomputable def quantile (μ : Measure ℝ) (u : ℝ) : ℝ :=
   sInf {t : ℝ | u ≤ cdf μ t}
-
-private theorem null_standardized_tendstoInDistribution {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ}
-    (hX : ∀ i, Measurable (X i)) (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1)
-    (hind : iIndepFun X P) {q : ℝ} (hq : ∀ i, P.real {ω | X i ω = 0} = q)
-    (hq0 : 0 < q) (hq1 : q < 1) :
-    TendstoInDistribution (fun n ω => deMoivreLaplaceStandardized X (1 - q) n ω)
-      atTop (id : ℝ → ℝ) (fun _ => P) (gaussianReal 0 1) := by
-  have hE : ∀ i, X i = (X i ⁻¹' {1}).indicator 1 := fun i => by
-    funext ω
-    rcases h01 i ω with h | h <;> simp [h]
-  have hp : ∀ i, P.real (X i ⁻¹' {1}) = 1 - q := fun i => by
-    have hcompl : X i ⁻¹' {1} = {ω | X i ω = 0}ᶜ := by
-      ext ω
-      rcases h01 i ω with h | h <;> simp [h]
-    have hm : MeasurableSet {ω | X i ω = 0} := hX i (measurableSet_singleton 0)
-    rw [hcompl, probReal_compl_eq_one_sub hm, hq i]
-  have hmean : ∀ i, ∫ ω, X i ω ∂P = 1 - q := fun i => by
-    rw [hE i, integral_indicator_one (hX i (measurableSet_singleton 1)), hp i]
-  have hmap : ∀ i, P.map (X i) = P.map (X 0) := fun i => by
-    have hi := (hasLaw_indicator_one_bernoulliMeasure (M := ℝ) (P := P)
-      (hX i (measurableSet_singleton 1)).nullMeasurableSet).map_eq
-    have h0 := (hasLaw_indicator_one_bernoulliMeasure (M := ℝ) (P := P)
-      (hX 0 (measurableSet_singleton 1)).nullMeasurableSet).map_eq
-    rw [← hE i] at hi
-    rw [← hE 0] at h0
-    rw [hi, h0]
-    simp only [hp]
-  exact deMoivreLaplace_tendstoInDistribution X (sub_pos.mpr hq1) (by linarith)
-    (fun i => Eventually.of_forall (h01 i)) hmean hind
-    (fun i => ⟨(hX i).aemeasurable, (hX 0).aemeasurable, hmap i⟩)
 
 /-- **Beacon likelihood-ratio test reduces to counting yes answers.** The measurable binary
 answers `X i` are independent under both hypotheses, with common no probabilities `D N` under
@@ -66,8 +36,8 @@ the yes count; a smaller alternative no probability makes its slope negative and
 threshold inequality. Under the null, the count is binomial with yes probability `1 - D N`.
 The exact upper-tail threshold has rejection probability at most `α`. Its standardized value
 converges to the standard normal quantile, and the normal threshold has rejection probability
-tending to `α`, rather than an exact finite-sample level guarantee. The normal limit uses
-`ProbabilityTheory.deMoivreLaplace_tendstoInDistribution`, specialized above to the null answers.
+tending to `α`, rather than an exact finite-sample level guarantee. The normal limit is
+`ProbabilityTheory.deMoivreLaplace_tendstoInDistribution_of_prob_zero` for the null answers.
 
 Sources: M. M. A. Aziz, R. Ghasemi, M. Waliullah and N. Mohammed, "Aftermath of Bustamante attack
 on genomic beacon service", BMC Medical Genomics 10 (Suppl. 2) (2017), Eqs. (1)–(4) and (6),
