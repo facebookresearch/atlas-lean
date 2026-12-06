@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 
 The N-intertwined mean-field approximation (NIMFA) of SIS epidemics on a graph, stated as the
 network Levins model `LevinsNetwork.IsSolution (β • A) (fun _ => δ)`: its equations and steady
-states, and the spectral facts that place its threshold at `τ = β / δ = 1 / λ₁`.
+states, and the spectral facts about its colonization matrix `β • A`.
 -/
 
 @[expose] public section
@@ -64,8 +64,7 @@ recovery rate `δ > 0`, put `τ = β / δ` and let `ρ` be the adjacency spectra
 `ρ > 0` is an eigenvalue of `A` and every eigenvalue has real part at most `ρ`; the NIMFA
 colonization matrix `β • A` is irreducible; the persistence number of the network Levins model
 `LevinsNetwork.IsSolution (β • A) (fun _ => δ)`, its basic reproduction number, is `τ * ρ`; and
-for a `k`-regular graph `ρ = k`. With these facts, the Lajmanovich–Yorke theorems for the
-multigroup SIS model give the threshold at `τ = 1 / ρ`.
+for a `k`-regular graph `ρ = k`.
 
 The graph has at least two vertices, excluding the connected isolated singleton whose adjacency
 spectral radius is zero.
