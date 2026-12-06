@@ -92,17 +92,14 @@ noncomputable def rate (n : ℕ) (ε B : ℝ) (k : Fin (numThreads ε)) : ℝ :=
   √(Real.log n / blockSize n ε) / ((metaLength n ε k : ℝ) * B)
 
 /-- **Daily losses from rewards.** The loss vector of day `t` under the
-reward-to-loss convention `ℓ = B - r`: shifting all rewards of a meta-day by
-the constant `B` preserves the multiplicative-weights distributions while
-keeping every loss in `[0, B]`. Past the horizon the losses are zero (the
+reward-to-loss convention `ℓ = B - r`. Past the horizon the losses are zero (the
 construction only queries days below it). -/
 noncomputable def dayLoss {n : ℕ} {ε : ℝ}
     (reward : Fin (horizon n ε) → (Fin n → ℝ)) (B : ℝ) (t : ℕ) : Fin n → ℝ :=
   fun a => if h : t < horizon n ε then B - reward ⟨t, h⟩ a else 0
 
 /-- **Meta-day aggregated losses.** The sum of the losses of the `H^{k-1}` days
-of meta-day `j` of run `ℓ` of thread `k`; for rewards in `[0, B]` these lie in
-`[0, H^{k-1} B]`, the payoff bound the source's MWU tuning assumes. -/
+of meta-day `j` of run `ℓ` of thread `k`. -/
 noncomputable def metaLoss (n : ℕ) (ε : ℝ) (k : Fin (numThreads ε))
     (reward : Fin (horizon n ε) → (Fin n → ℝ)) (B : ℝ) (ℓ j : ℕ) : Fin n → ℝ :=
   fun a => ∑ d ∈ Finset.range (metaLength n ε k),
