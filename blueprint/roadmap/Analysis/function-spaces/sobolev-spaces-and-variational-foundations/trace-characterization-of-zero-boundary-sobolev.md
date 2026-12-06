@@ -8,12 +8,12 @@ $$
 u \in W^{1,p}_0(U) \iff Tu = 0 \text{ almost everywhere on } \partial U.
 $$
 
-Necessity follows directly from continuity of $T$ and $T\varphi = 0$ for $\varphi \in C_c^\infty(U)$. Sufficiency flattens the $C^1$ boundary locally, approximates $u$ by smooth functions vanishing on the flat boundary, estimates the boundary layer via Hardy's inequality, cuts off near the boundary, and mollifies away from $\partial U$.
+Necessity follows directly from continuity of $T$ and $T\varphi = 0$ for $\varphi \in C_c^\infty(U)$. Sufficiency flattens the $C^1$ boundary locally, approximates $u$ by smooth functions vanishing on the flat boundary, estimates the boundary layer via Hardy's inequality for $p > 1$ and, at $p = 1$, by integrating the normal derivative over the shrinking layer, cuts off near the boundary, and mollifies away from $\partial U$.
 
 ## Depends on
 
 - [Sobolev trace theorem on bounded C¹ domains](sobolev-trace-theorem.md)
-- [Zero-boundary Sobolev space W^{k,p}_0(U) and its dual W^{-1,p'}(U)](zero-boundary-sobolev-space-wkp0.md)
+- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](zero-boundary-sobolev-space-wkp0.md)
 - [C^k and C^{k,α} boundary regularity of open sets in ℝⁿ](ck-and-holder-boundary-regularity-on-rn.md)
 
 ## Proof depends on

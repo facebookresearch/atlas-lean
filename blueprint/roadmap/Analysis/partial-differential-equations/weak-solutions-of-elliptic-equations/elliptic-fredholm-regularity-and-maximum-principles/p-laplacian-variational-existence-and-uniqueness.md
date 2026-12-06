@@ -21,14 +21,14 @@ The proof uses Poincaré's inequality on $W^{1,p}_0(U)$ and Young's inequality f
 
 ## Depends on
 
-- [Zero-boundary Sobolev space W^{k,p}_0(U) and its dual W^{-1,p'}(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
+- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
 
 ## Proof depends on
 
 - [Completeness of Sobolev spaces on open domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md)
 - [Poincaré inequality on W^{1,p}_0(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-inequality-for-w1p0.md)
-- [Zero-boundary Sobolev space W^{k,p}_0(U) and its dual W^{-1,p'}(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
+- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
 
 ## Sources
 

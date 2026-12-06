@@ -20,7 +20,7 @@ $$
 \operatorname*{ess\,sup}_U u \le \sup_{\partial U} u^+.
 $$
 
-When $c \equiv 0$, the same bound holds without taking the positive part: $\operatorname*{ess\,sup}_U u \le \sup_{\partial U} u$. The proof tests with $v = (u - k)^+ \in H^1_0(U)$ extended by zero to $\mathbb{R}^n$ (requiring no boundary regularity on $\partial U$), bounds $\|Dv\|_{L^2(\Gamma_k)} \le (\|b\|_{L^\infty}/\theta)\|v\|_{L^2(\Gamma_k)}$ on $\Gamma_k = \operatorname{supp}(Dv)$, and absorbs the drift using the whole-space Sobolev inequality for $n \ge 3$ ($p = 2$, exponent $2^*$), the subcritical Sobolev inequality with $1 < q < 2$ for $n = 2$ (replacing $2^*$ by any finite exponent $> 2$), and $H^1_0(U) \hookrightarrow L^\infty(U)$ for $n = 1$, forcing $|\Gamma_k|$ to stay bounded below and giving a contradiction as $k \uparrow \operatorname*{ess\,sup}_U u$.
+When $c \equiv 0$, the same bound holds without taking the positive part: $\operatorname*{ess\,sup}_U u \le \sup_{\partial U} u$. The proof tests with $v = (u - k)^+ \in H^1_0(U)$ extended by zero to $\mathbb{R}^n$ (requiring no boundary regularity on $\partial U$), bounds $\|Dv\|_{L^2(\Gamma_k)} \le (\|b\|_{L^\infty}/\theta)\|v\|_{L^2(\Gamma_k)}$ on $\Gamma_k = \{u > k,\ |Du| > 0\}$ (defined up to null sets), and absorbs the drift using the whole-space Sobolev inequality for $n \ge 3$ ($p = 2$, exponent $2^*$), the subcritical Sobolev inequality with $1 < q < 2$ for $n = 2$ (replacing $2^*$ by any finite exponent $> 2$), and $H^1_0(U) \hookrightarrow L^\infty(U)$ for $n = 1$, forcing $|\Gamma_k|$ to stay bounded below and giving a contradiction as $k \uparrow \operatorname*{ess\,sup}_U u$.
 
 ## Depends on
 

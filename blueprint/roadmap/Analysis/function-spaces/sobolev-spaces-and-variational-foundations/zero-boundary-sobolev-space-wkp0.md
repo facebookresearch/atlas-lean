@@ -1,4 +1,4 @@
-# Zero-boundary Sobolev space W^{k,p}_0(U) and its dual W^{-1,p'}(U)
+# W^{k,p}_0(U) and the dual of W^{1,p}_0(U)
 
 For any open set $U \subseteq \mathbb{R}^n$ and $1 \le p < \infty$, the space $W^{k,p}_0(U)$ is the closure of compactly supported smooth test functions in $W^{k,p}(U)$, generalizing $H^1_0(U)$ to arbitrary order $k$ and exponent $p$.
 
