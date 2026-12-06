@@ -10,10 +10,6 @@ $$K_{m,\mathrm{app}} \;=\; K_m\Bigl(1 + \sum_i \frac{S_i}{K_i}\Bigr).$$
 
 Consequences: $PS$ is decreasing in $S$ and in every $S_i$; when $S \ll K_m$ and $S_i \ll K_i$, $PS \approx V_{\max}/K_m + K_{NS}$ and no competition is felt. When plasma concentrations are comparable to the $K_m$ values, as for the large neutral amino acids on the LAT1 carrier, raising one substrate (for instance phenylalanine in phenylketonuria) lowers the brain influx of all the others. In the brain uptake index method, $V_{\max}$, $K_m$ and $K_{NS}$ are estimated by nonlinear regression of the clearance $\mathrm{BUI}\cdot E_{\mathrm{ref}}\cdot F$ on $S$.
 
-## Depends on
-
-- [Renkin–Crone extraction with plasma protein binding](renkin-crone-extraction-with-plasma-protein-binding.md)
-
 ## Expansion
 
 Michaelis–Menten carrier flux is $V_{\max}S/(K_m + S)$, and dividing by $S$ gives a clearance (PS) contribution $V_{\max}/(K_m + S)$; the nonsaturable pathway adds a constant clearance. With competitive substrates binding the same site, the fraction of free carrier is $1/(1 + S/K_m + \sum_i S_i/K_i)$. The test-substrate flux is therefore
