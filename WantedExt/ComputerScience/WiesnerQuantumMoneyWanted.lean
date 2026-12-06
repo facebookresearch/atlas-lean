@@ -40,11 +40,12 @@ namespace Cslib.Crypto.Wiesner
 
 variable {n : ℕ} {Serial : Type*}
 
-/-- **Wiesner's private-key quantum money.** Let the bank hold a ledger `bank` (a partial map from
-serial numbers to pairs of $n$-bit strings) with an unused serial number $\mathsf{id}$, and let it
-choose secret strings $x, \theta \in \{0,1\}^n$, record $(\mathsf{id}, x, \theta)$ and issue the
-banknote $|x\rangle_\theta = \bigotimes_{i=1}^n H^{\theta_i}|x_i\rangle$ (`issue`; the strings are
-sampled uniformly, and the statement holds for each sampled pair). Then:
+/-- **Verification and double acceptance in Wiesner's quantum money as measurements.** Let the
+bank hold a ledger `bank` (a partial map from serial numbers to pairs of $n$-bit strings) with an
+unused serial number $\mathsf{id}$, and let it choose secret strings $x, \theta \in \{0,1\}^n$,
+record $(\mathsf{id}, x, \theta)$ and issue the banknote
+$|x\rangle_\theta = \bigotimes_{i=1}^n H^{\theta_i}|x_i\rangle$ (`issue`; the strings are sampled
+uniformly, and the statement holds for each sampled pair). Then:
 
 * there is a measurement `Λ` of the $n$ qubits with outcomes $y \in \{0,1\}^n$ whose effect for
   $y$ is the product over $i$ of the projectors onto $H^{\theta_i}|y_i\rangle$, that is, the

@@ -34896,7 +34896,7 @@
 "Cslib.Crypto.Wiesner.noteState": "bcb430cd3e5c3743",
 "Cslib.Crypto.Wiesner.noteState_apply": "7b635b479ea1b01e",
 "Cslib.Crypto.Wiesner.verifyProb": "b486ad9a802caf04",
-"Cslib.Crypto.Wiesner.verifyProb_doubleAcceptProb_eq_measure": "e90f8addc0811c25",
+"Cslib.Crypto.Wiesner.verifyProb_doubleAcceptProb_eq_measure": "0f08087e1a63a20e",
 "Cslib.Crypto.Wiesner.verifyProb_of_record": "80c83c3e22623df2",
 "Cslib.Crypto.Wiesner.verifyProb_of_unknown": "1a8b2386ceafce8d",
 "Cslib.DL.Evolution": "33f250c997376b4e",
