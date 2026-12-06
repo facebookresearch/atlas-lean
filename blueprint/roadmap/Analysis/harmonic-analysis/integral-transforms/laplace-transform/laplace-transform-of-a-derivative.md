@@ -12,7 +12,9 @@ $$\int_0^T e^{-st} x'(t)\, dt = e^{-sT} x(T) - x(0) + s \int_0^T e^{-st} x(t)\, 
 
 As $T \to \infty$, $\|e^{-sT} x(T)\| \le M e^{(a - \operatorname{Re} s) T} \to 0$, and the two integrals converge to the Laplace transforms by dominated convergence.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md): convergence of $\mathcal{L}x$ and $\mathcal{L}x'$ for $\operatorname{Re} s > a$
 
