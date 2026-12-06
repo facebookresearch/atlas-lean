@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/SendovRadiusConstantWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "439fd8f2fc15faa562fffcdf692ceb9590fb53161b8831a848a743f4ebf46448", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: state the wanted declaration as a statement, quote Tao (Acta Math. 2022) verbatim for the conjecture's history and its proved cases (Brown–Xiang; all sufficiently large n), and quote Mazur's computer-assisted proof from his own preprint as an unrefereed claim, dropping the resolution claim and the external Lean link.", "upstream_sha256": "c58013e76b821f75825e04d8b1a4a14fc8e8702901efbe7ebf5be6dcb3e6919e"}
+  ]
+}
