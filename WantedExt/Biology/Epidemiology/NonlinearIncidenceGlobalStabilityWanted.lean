@@ -18,7 +18,7 @@ Korobeinikov and Maini (2005, Section 4) consider the normalized models with inc
 
 The source asks that the incidence `f(S, I) = h(S) g(I)` vanish when `S = 0` or `I = 0` (2.1),
 have positive partial derivatives for `S, I > 0` (2.2) and satisfy `∂²f/∂I² ≤ 0` (2.3), and its
-proof takes `h` and `g` increasing. The statements below assume an adaptation of these
+proof takes `h` and `g` increasing. The statement below assumes an adaptation of these
 conditions, `Incidence`: `h` and `g` are `C¹` on `[0, ∞)`, vanish at `0` and are strictly
 increasing, and `g` is concave. Neither set of conditions implies the other. The adaptation
 relaxes the interior conditions, since a strictly increasing `C¹` function `h` may have a zero
@@ -33,14 +33,14 @@ Their Theorem 4.1: if `R₀ > 1` the endemic equilibrium is globally asymptotica
 `R₀ ≤ 1` the disease-free equilibrium `(1, 0, 0)` is globally asymptotically stable; the proofs
 use Volterra-type Lyapunov functions and the inequality `g(I)/g(I*) ≷ I/I*` that concavity gives.
 Two points left implicit in the source are made precise here: the basin of the endemic
-equilibrium is the set of nonnegative states with `E + I > 0` (`I > 0` for SIR), and the
-existence and uniqueness of the endemic equilibrium are part of the statement.
+equilibrium is the set of nonnegative states with `E + I > 0`, and the existence and uniqueness
+of the endemic equilibrium are part of the statement.
 
 `Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability` defines the incidence hypotheses,
 the slope `g'(0)`, the two vector fields, the two reproduction numbers and the notion of global
-stability used below, and proves the disease-free case of the SIR model
-(`sir_diseaseFree_globallyStable`). Recorded here: the endemic case of the SIR model and both cases
-of the SEIR model.
+stability used below, and proves both cases of the SIR model (`sir_diseaseFree_globallyStable`,
+`sir_endemic_globallyStable`) and the disease-free case of the SEIR model
+(`seir_diseaseFree_globallyStable`). Recorded here: the endemic case of the SEIR model.
 
 The bilinear SEIR model with vital dynamics, `h(S) = β S / N` and `g(I) = I`, is proved in
 `Domains.Biology.Epidemiology.SEIRGlobalStability`.
@@ -59,8 +59,8 @@ public import Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability
 namespace WantedExt.Biology.Epidemiology.NonlinearIncidenceGlobalStabilityWanted
 
 open Filter Topology
-open Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability (Incidence seirField sirField
-  seirR0 sirR0 GloballyStable)
+open Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability (Incidence seirField seirR0
+  GloballyStable)
 
 /-- **Korobeinikov–Maini theorem, endemic case, SEIR.** Theorem 4.1(i) of Korobeinikov and Maini
 (2005), under the adapted incidence hypotheses `Incidence` in place of (2.1)–(2.3). With `μ > 0`,
@@ -76,34 +76,5 @@ theorem_wanted seir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ θ : ℝ) 
         e' = e) ∧
       GloballyStable (seirField h g μ δ θ) {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}
         {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2 ∧ 0 < x.2.1 + x.2.2} e
-
-/-- **Korobeinikov–Maini theorem, disease-free case, SEIR.** Theorem 4.1(ii) of Korobeinikov and
-Maini (2005), under the adapted incidence hypotheses `Incidence` in place of (2.1)–(2.3). With
-`μ > 0`, `δ ≥ 0`, `θ > 0` and `R₀ ≤ 1` (the case `R₀ = 1` included), the disease-free
-equilibrium `(1, 0, 0)` is the only equilibrium in the closed nonnegative orthant, and it is
-Lyapunov stable for and attracts every solution in the closed nonnegative orthant.
-
-Source: Korobeinikov and Maini (2005), Theorem 4.1. -/
-theorem_wanted seir_diseaseFree_globallyStable (h g : ℝ → ℝ) (μ δ θ : ℝ) (hinc : Incidence h g)
-    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ) (hR0 : seirR0 h g μ δ θ ≤ 1) :
-    (∀ e : ℝ × ℝ × ℝ, 0 ≤ e.1 → 0 ≤ e.2.1 → 0 ≤ e.2.2 → seirField h g μ δ θ e = 0 →
-        e = (1, 0, 0)) ∧
-      GloballyStable (seirField h g μ δ θ) {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}
-        {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2} (1, 0, 0)
-
-/-- **Korobeinikov–Maini theorem, endemic case, SIR.** Theorem 4.1(i) of Korobeinikov and Maini
-(2005), with `B = 1`, under the adapted incidence hypotheses `Incidence` in place of
-(2.1)–(2.3). With `μ > 0`, `δ ≥ 0` and `R₀ > 1`, there is a unique equilibrium of (4.1) in the
-nonnegative quadrant with `I > 0`; both its coordinates are positive, and it is Lyapunov stable
-for solutions in the closed nonnegative quadrant and attracts every such solution with
-`I(0) > 0`.
-
-Source: Korobeinikov and Maini (2005), Theorem 4.1. -/
-theorem_wanted sir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ : ℝ) (hinc : Incidence h g)
-    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hR0 : 1 < sirR0 h g μ δ) :
-    ∃ e : ℝ × ℝ, 0 < e.1 ∧ 0 < e.2 ∧ sirField h g μ δ e = 0 ∧
-      (∀ e' : ℝ × ℝ, 0 ≤ e'.1 → 0 < e'.2 → sirField h g μ δ e' = 0 → e' = e) ∧
-      GloballyStable (sirField h g μ δ) {x | 0 ≤ x.1 ∧ 0 ≤ x.2}
-        {x | 0 ≤ x.1 ∧ 0 < x.2} e
 
 end WantedExt.Biology.Epidemiology.NonlinearIncidenceGlobalStabilityWanted
