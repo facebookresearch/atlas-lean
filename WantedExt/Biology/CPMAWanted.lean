@@ -23,39 +23,52 @@ namespace WantedExt.Biology.CPMAWanted
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped BigOperators
 
-/-- The sum `S = ∑ k, x_k`, where `x_k = -log (p_k)` for the phenotypes of one SNP. -/
+/-- The sum `S = -log p_1 - ⋯ - log p_n` of the negative logarithms of the association p-values
+`p_1, …, p_n` of one SNP across `n` phenotypes. -/
 noncomputable def negLogSum {n : ℕ} (p : Fin n → ℝ) : ℝ :=
   ∑ k, -Real.log (p k)
 
-/-- Exponential log-likelihood `ℓ(λ) = n log λ - λ S` for `λ > 0` and valid p-values.
-The formula uses the totalized real logarithm outside the statistical domain. -/
+/-- The exponential log-likelihood `ℓ(λ) = n log λ - λ S` of the association p-values
+`p_1, …, p_n ∈ (0, 1]` of one SNP across `n` phenotypes, where `S = -log p_1 - ⋯ - log p_n`; the
+source uses it for rates `λ > 0`. For other `λ` the formula reads `log x = log |x|` for `x ≠ 0`
+and `log 0 = 0`. -/
 noncomputable def logLikelihood {n : ℕ} (p : Fin n → ℝ) (rate : ℝ) : ℝ :=
   (n : ℝ) * Real.log rate - rate * negLogSum p
 
-/-- The estimated exponential rate `λ̂ = n / S`, meaningful for `n > 0` and `S > 0`.
-Division by zero is totalized; the all-one sample has no finite maximizing rate. -/
+/-- The estimated exponential rate `λ̂ = n / S` of the association p-values `p_1, …, p_n ∈ (0, 1]`
+of one SNP across `n` phenotypes, where `S = -log p_1 - ⋯ - log p_n`; for `n ≥ 1` and `S > 0` it is
+the maximum-likelihood rate. With the convention `n / 0 = 0` it is `0` when `S = 0`. When `n ≥ 1`
+and every `p_k = 1`, so that `S = 0`, no rate maximizes the likelihood: `ℓ(λ) = n log λ` and
+`ℓ(2λ) = ℓ(λ) + n log 2`. -/
 noncomputable def estimatedRate {n : ℕ} (p : Fin n → ℝ) : ℝ :=
   (n : ℝ) / negLogSum p
 
-/-- The CPMA statistic `2 [n log (n / S) - n + S]` for testing rate `λ = 1`.
-At `n = 0` or `S = 0`, this retains the totalized formula, without an LR interpretation. -/
+/-- The CPMA statistic `2 [n log (n / S) - n + S]` of the association p-values
+`p_1, …, p_n ∈ (0, 1]` of one SNP across `n` phenotypes, where `S = -log p_1 - ⋯ - log p_n`, for
+testing the rate `λ = 1`. With `n / 0 = 0` and `log 0 = 0` the formula gives `0` when `n = 0` and
+`-2n` when `S = 0 < n`.
+
+Cotsapas et al. (2011) define `CPMA = -2 ln(P[data | λ = 1] / P[data | λ = λ̂])` for the p-values
+of one SNP across `n` phenotypes, where `-ln p` is exponential with rate `λ` and `λ̂` is the
+maximum-likelihood rate. -/
 noncomputable def statistic {n : ℕ} (p : Fin n → ℝ) : ℝ :=
   2 * ((n : ℝ) * Real.log (estimatedRate p) - (n : ℝ) + negLogSum p)
 
 /-- **CPMA null limit and likelihood-ratio construction.** For one SNP, independent
 uniform p-values on `(0, 1]` have independent negative logarithms of exponential rate one.
-For any nonempty finite sample with `S > 0`, the positive rate `n / S` maximizes the
-exponential log-likelihood, and CPMA is twice its improvement over rate one. Under this null,
+For any nonempty finite sample of p-values in `(0, 1]` with `S > 0`, the positive rate `n / S`
+maximizes the exponential log-likelihood, and CPMA is twice its improvement over rate one. Under
+this null,
 CPMA converges in distribution to the chi-square law with one degree of freedom as the
 number of phenotypes tends to infinity.
 
-The finite-sample conditions `n > 0` and `S > 0` make the MLE finite; the all-one sample
-is excluded from that calculation and has probability zero under the null. The formulas
-remain totalized there for the sequence of random variables. The refinement `λ̂ < 1 ↔ S > n`
-expresses slower decay and an excess of small p-values on the negative-log scale. The source
-interprets this direction as evidence of association with several, though not necessarily
-all, phenotypes; it is a statistical interpretation rather than a deterministic implication
-about which phenotypes are associated.
+The finite-sample conditions `n > 0` and `S > 0` make the MLE finite; the all-one sample is
+excluded from that calculation. For the sequence of random variables the formulas keep the
+conventions `n / 0 = 0` and `log 0 = 0`. The refinement `λ̂ < 1 ↔ S > n` expresses slower decay
+and an excess of small p-values on the negative-log scale. The source reads deviations from
+uniformity, here an excess of small p-values, as evidence of association with several, though not
+necessarily all, phenotypes; it is a statistical interpretation rather than a deterministic
+implication about which phenotypes are associated.
 
 Source: C. Cotsapas et al., "Pervasive sharing of genetic effects in autoimmune disease",
 PLoS Genetics 7 (2011), e1002254, Results and Materials and Methods,

@@ -1,3 +1,4 @@
 # Neg Log Sum
 
-The sum `S = ∑ k, x_k`, where `x_k = -log (p_k)` for the phenotypes of one SNP.
+The sum `S = -log p_1 - ⋯ - log p_n` of the negative logarithms of the association p-values
+`p_1, …, p_n` of one SNP across `n` phenotypes.
