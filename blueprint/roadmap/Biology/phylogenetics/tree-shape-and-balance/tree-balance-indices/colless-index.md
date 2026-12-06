@@ -1,23 +1,23 @@
-# Colless index and its root decomposition
+# Colless index
 
-Let $T$ be a rooted bifurcating tree with leaf set of size $n \ge 1$, let $\mathring V(T)$ be its set of internal nodes and, for a node $v$, let $\kappa_T(v)$ be the number of leaves descending from $v$. The **balance value** of an internal node $v$ with children $v_1, v_2$ is $\mathrm{bal}_T(v) = |\kappa_T(v_1) - \kappa_T(v_2)|$.
+The unnormalized Colless index measures imbalance in the branching pattern of one fixed [rooted binary phylogenetic tree](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/rooted-binary-tree.md). Its input is the tree topology, not branch lengths, dates or a sample from a specified probability law.
 
-**Definition (Colless index).**
+Let $T$ have a finite nonempty set of distinctly labeled leaves, unordered children, and exactly two children at each internal vertex. Write $I(T)$ for the internal vertices and $n(u)$ for the number of descendant leaves of $u$, counting a leaf itself. If $v$ has children $v_1,v_2$, its contribution is the absolute difference of their leaf counts. The **Colless index** is the nonnegative integer
 
-$$C(T) = \sum_{v \in \mathring V(T)} \mathrm{bal}_T(v) = \sum_{v \in \mathring V(T)} |\kappa_T(v_1) - \kappa_T(v_2)|.$$
+$$
+C(T)=\sum_{v\in I(T)} |n(v_1)-n(v_2)|.
+$$
 
-It depends only on the shape of $T$, not on the leaf labels.
+## Examples
 
-**Root decomposition.** If $n \ge 2$ and $T = (T_a, T_b)$ is the decomposition of $T$ into its two maximal pending subtrees, with $n_a \ge n_b$ leaves, then
+A one-leaf tree has no internal vertices, so its index is the empty sum, zero. For four leaves, two cherries joined at a new root have index zero. A root with a single leaf on one side and a three-leaf subtree on the other has index $2+1+0=3$.
 
-$$C(T) = C(T_a) + C(T_b) + n_a - n_b.$$
+## Related results
 
-**Zero index.** For every $n \ge 1$ and every bifurcating tree $T$ with $n$ leaves, $C(T) = 0$ if and only if $n$ is a power of $2$ and $T$ is the fully symmetric tree (every internal node has two children with equal numbers of descendant leaves).
-
-## Expansion
-
-The decomposition is immediate: the internal nodes of $T$ are the root, whose balance value is $n_a - n_b$, and the internal nodes of $T_a$ and $T_b$, whose descendant-leaf counts are unchanged. The zero-index statement follows by induction on $n$: $C(T) = 0$ forces $n_a = n_b$ and $C(T_a) = C(T_b) = 0$. The maximum value $(n-1)(n-2)/2$ is attained by the caterpillar.
+- [Root decomposition](colless-index-join.md) separates the root's contribution from those of the two subtrees; [the ordered-size version](colless-index-join-of-le.md) removes the absolute value.
+- [Relabeling leaves](colless-index-relabel-2.md) preserves the index.
+- [Zero index](colless-index-eq-zero-iff-2.md) characterizes the fully symmetric shape. The [classical comb bound](../sackin-and-colless-building-blocks/colless-like-balance-indices/combs-maximize-colless-like-indices.md) describes the opposite extreme for a fixed number of leaves.
 
 ## Sources
 
-- T. M. Coronado, M. Fischer, L. Herbst, F. Rosselló and K. Wicke, "On the minimum value of the Colless index and the bifurcating trees that achieve it", *Journal of Mathematical Biology* (2020), <https://doi.org/10.1007/s00285-020-01488-9> (Definition 3, Lemma 1 and Corollary 1; numbering as in the arXiv version 1907.05064v2).
+- T. M. Coronado, M. Fischer, L. Herbst, F. Rosselló and K. Wicke, [“On the minimum value of the Colless index and the bifurcating trees that achieve it”](https://doi.org/10.1007/s00285-020-01488-9), *Journal of Mathematical Biology* 80 (2020), 1993–2054. [Author manuscript, §2, Definition 3](https://arxiv.org/abs/1907.05064v2) defines the index on tree shapes. On a tree with named leaves, the same formula ignores the names because each summand uses only descendant-leaf counts. Lemma 1 and Corollary 1 give the separate root and zero-index results.
