@@ -6,6 +6,7 @@
 - [Valid Answer](valid-answer.md)
 - [Avoid](avoid.md)
 - [Nc0 Class](nc0-class.md)
+- [Range avoidance and its circuit-class restrictions are total on valid instances](range-avoidance-total.md)
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)
 - [Demi-bits generators make range avoidance hard for nondeterministic algorithms](demi-bits-imply-range-avoidance-hardness.md)
 - [The total function class TFΣ2P and the explicit-construction class APEPP](tfsigma2p-and-apepp.md)
