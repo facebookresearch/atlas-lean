@@ -63,8 +63,8 @@ def stateSpace : Set (ℝ × ℝ) := Set.Icc 0 1 ×ˢ Set.Icc 0 1
 /-- **Density space.** The set `(0,1]^2` on which the stochastic semigroup acts. -/
 def densitySpace : Set (ℝ × ℝ) := Set.Ioc 0 1 ×ˢ Set.Ioc 0 1
 
-/-- **Two-dimensional Lebesgue measure on `(0,1]^2`.** The reference measure of the
-stochastic semigroup. -/
+/-- **Lebesgue measure on the density space.** Two-dimensional Lebesgue measure restricted to
+`(0,1]^2`, the reference measure of the stochastic semigroup. -/
 noncomputable def densityMeasure : Measure (ℝ × ℝ) := volume.restrict densitySpace
 
 /-- **Probability density.** A nonnegative `L^1` function of norm one (the source's
@@ -93,7 +93,9 @@ def IsTestFunction (φ : ℝ × ℝ → ℝ) : Prop :=
   ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧
     Function.support φ ⊆ Set.Ioo 0 1 ×ˢ Set.Ioo 0 1
 
-/-- **Savanna fire-model parameters.** Growth rates, fire intensity and fire losses. -/
+/-- **Savanna fire-model parameters.** Growth rates `r_w, r_g > 0`; a fire intensity `λ` that
+is bounded, continuous and nonnegative on `[0,1]^2`, with `λ(w,0) = 0` and `λ(w,g) > 0` for
+`g > 0`; and fire losses `M_w, M_g ∈ (0,1)`. -/
 structure Params where
   /-- Tree growth rate. -/
   rw : ℝ
@@ -211,7 +213,9 @@ def IsSavannaPDMP {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabil
       | Sum.inr () => 0
       | Sum.inl z => Real.exp (-(intervalIntegral (fun s => p.lam (π s z)) 0 (t : ℝ) volume))
 
-/-- **Tree–grass biomass under random fires.** The process `ξ(t) = (w(t), g(t))` is a
+/-- **Tree–grass biomass under random fires.** Let the growth rates be `r_w, r_g > 0`, let the
+fire intensity `λ` be bounded, continuous and nonnegative on `[0,1]^2` with `λ(w,0) = 0` and
+`λ(w,g) > 0` for `g > 0`, and let `M_w, M_g ∈ (0,1)`. The process `ξ(t) = (w(t), g(t))` is a
 piecewise-deterministic Markov process with state space `[0,1]^2`; it induces a
 stochastic semigroup `{P(t)}` on `L^1((0,1]^2)`, and for an initial probability density
 `f` the density `p(t,·) = P(t)f` solves the Fokker–Planck equation in the weak (integral)

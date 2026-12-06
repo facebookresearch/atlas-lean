@@ -1,4 +1,4 @@
-# Two-dimensional Lebesgue measure on `(0,1)^2`
+# Lebesgue measure on the density space
 
-The reference measure of the
-stochastic semigroup.
+Two-dimensional Lebesgue measure restricted to
+`(0,1]^2`, the reference measure of the stochastic semigroup.
