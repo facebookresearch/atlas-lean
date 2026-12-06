@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 
 /-! # Optimal auctions with an independent shifted equal-revenue buyer and finite triangular buyers
 
-Isolated limiting extension of J Lemma 1 (Jin, Lu, Tang and Xiao, *SIAM J. Comput.* 49(5)
+Isolated limiting extension of Lemma 1 of Jin, Lu, Tang and Xiao ( *SIAM J. Comput.* 49(5)
 (2020), 927–958; arXiv:1804.00480v2, §2.1 (triangular laws and `TRI(∞)`), §2.2 Lemma 1, proved
 in Appendix B) to an environment `Fin.cons μ₀ ν` combining one shifted equal-revenue buyer
 `IsEqualRevenueLaw μ₀ c` (`c > 0`, matching `TRI(∞)` at `c = 1`) with `n` independent
@@ -38,16 +38,15 @@ finite-parameter triangular laws (`IsEqualRevenueLaw.not_isFiniteTriangularLaw`)
 
 ## One buyer alone
 
-For a single buyer with this law, every truthful, individually rational single-agent mechanism
-with allocation in `[0, 1]` and integrable payment earns strictly less than `c`
-(`IsEqualRevenueLaw.integral_payment_lt_support`, `IsEqualRevenueLaw.integral_payment_lt_ae`),
-while posted prices earn `p * c / (p + c)`, which is arbitrarily close to `c`. So `c` is the least
-upper bound of single-buyer revenue (`IsEqualRevenueLaw.isLUB_integral_payment_support`,
+For a single buyer with this law, every truthful, individually rational single-agent mechanism with
+allocation in `[0, 1]` and integrable payment earns strictly less than `c`
+(`IsEqualRevenueLaw.integral_payment_lt_support`, `IsEqualRevenueLaw.integral_payment_lt_ae`), while
+posted prices earn `p * c / (p + c)`, which is arbitrarily close to `c`. So `c` is the least upper
+bound of single-buyer revenue (`IsEqualRevenueLaw.isLUB_integral_payment_support`,
 `IsEqualRevenueLaw.isLUB_integral_payment_ae`) and no mechanism in either class attains it. This
-strict single-buyer statement is Exercise 6.5 of Unit 6 of the course *Simple versus optimal
-mechanisms*. It is not a statement of Jin et al., whose comparison concerns finite-top laws, and
-its proof here is not taken from their paper. Nothing here concludes nonattainment for markets
-with further buyers.
+strict single-buyer statement is not a statement of Jin et al., whose comparison concerns finite-top
+laws, and its proof here is not taken from their paper. Nothing here concludes nonattainment for
+markets with further buyers.
 
 Accordingly, for `Fin.cons μ₀ ν`:
 * Every support-admissible (and hence every Bayesian-admissible) mechanism earns at most
@@ -56,15 +55,13 @@ Accordingly, for `Fin.cons μ₀ ν`:
   (`integral_sum_payment_le_equalRevenue_add_descendingSPM_support`,
   `ofReal_integral_sum_payment_le_equalRevenue_add_sum_one`).
 * Offering buyer `0` a finite price `H ≥ 0` first (`consOrder σ`) and then offering `ν` their
-  top values in descending order earns `(H / (H + c)) * (c + S) < c + S`
+  top values in descending order earns `(H / (H + c)) * (c + S)`
   (`sequentialPostedPriceRevenue_equalRevenue_cons`), approaching `c + S` within any `ε > 0`
   as `H → ∞` (`exists_finitePrice_spm_ge_equalRevenue_add_descendingSPM`).
 * Therefore `c + S` is the exact `IsLUB` over admissible mechanisms and equals
   `sequentialPostedPriceBenchmark (Fin.cons μ₀ ν)`
   (`isLUB_equalRevenue_cons_supportOptimalRevenue`, `isLUB_equalRevenue_cons_optimalRevenue`,
-  `sequentialPostedPriceBenchmark_equalRevenue_cons`). The exhibited finite-price sequential
-  schedule approaches `c + S` without attaining it for any finite `H ≥ 0`; no universal
-  nonattainment over all admissible mechanisms is claimed here.
+  `sequentialPostedPriceBenchmark_equalRevenue_cons`).
 -/
 
 @[expose] public section
@@ -78,14 +75,9 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 /-! ### Equal-revenue law `TRI(∞)` of scale `c > 0` -/
 
-/-- **Shifted equal-revenue law of scale `c > 0`** (matching Jin et al. §2.1's `TRI(∞)` at
-`c = 1`): a probability law on `[0, ∞)` with CDF `p / (p + c)` and tail acceptance
-`acceptProb μ p = c / (p + c)` for all `p ≥ 0`. Posting any finite price `p ≥ 0` earns
-`p * c / (p + c) < c`, which strictly increases to `c` without reaching `c`; this is not the
-standard Pareto equal-revenue law with tail `c / p` on `[c, ∞)`, whose posted revenue is
-constantly `c`. Its limiting high-price revenue is `c`; the value law has no atom at infinity.
-It is strictly separate from
-finite-parameter triangular laws. -/
+/-- **Shifted equal-revenue law of scale `c`** (Jin et al. §2.1's `TRI(∞)` at `c = 1`): a
+probability measure `μ` on `ℝ` with `c > 0`, `μ (Iio 0) = 0` and tail acceptance
+`acceptProb μ p = c / (p + c)` for every `p ≥ 0`. -/
 structure IsEqualRevenueLaw (μ : Measure ℝ) (c : ℝ) : Prop where
   isProbabilityMeasure : IsProbabilityMeasure μ
   c_pos : 0 < c
@@ -115,6 +107,7 @@ namespace IsEqualRevenueLaw
 variable {μ : Measure ℝ} {c : ℝ} (h : IsEqualRevenueLaw μ c)
 include h
 
+/-- Every price `p ≤ 0` is accepted with probability `1`. -/
 theorem acceptProb_of_nonpos {p : ℝ} (hp : p ≤ 0) : acceptProb μ p = 1 := by
   have := h.isProbabilityMeasure
   exact le_antisymm (acceptProb_le_one p)
@@ -169,6 +162,7 @@ theorem not_isFiniteTriangularLaw : ¬ IsFiniteTriangularLaw μ := by
     rw [acceptProb, measureReal_def, hzero, ENNReal.toReal_zero]
   linarith
 
+/-- For `0 < u ≤ 1`, the quantile price at `u` is `c * (1 - u) / u`. -/
 theorem quantilePrice_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) :
     quantilePrice μ u = c * (1 - u) / u := by
   have := h.isProbabilityMeasure
@@ -184,11 +178,13 @@ theorem quantilePrice_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) :
       constructor <;> intro h' <;> nlinarith
   rw [quantilePrice, hset, csSup_Iic]
 
+/-- For `0 < u ≤ 1`, the revenue curve at `u` is `c * (1 - u)`. -/
 theorem revenueCurve_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) :
     revenueCurve μ u = c * (1 - u) := by
   rw [revenueCurve, h.quantilePrice_eq hu0 hu1]
   field_simp
 
+/-- The shifted equal-revenue law is regular: `IsRegular μ`. -/
 theorem isRegular : IsRegular μ := by
   have := h.isProbabilityMeasure
   have hlin : ConcaveOn ℝ (Ioc (0 : ℝ) 1) fun u : ℝ => c * (1 - u) := by
@@ -258,7 +254,10 @@ theorem integral_payment_le_support {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ 
     exact integral_nonpos_of_ae hle
   nlinarith [h.c_pos]
 
-/-- **Single-agent payment upper bound on an equal-revenue law (almost-everywhere form).** -/
+/-- **Single-agent payment upper bound on an equal-revenue law (almost-everywhere form).**
+Suppose that for `μ`-almost every type `t`, truthful reporting dominates every nonnegative
+report, `Q t ∈ [0, 1]` and truthful utility is nonnegative, and that `P` is integrable. Then
+the expected payment `∫ P ∂μ` is at most `c`. -/
 theorem integral_payment_le_ae {Q P : ℝ → ℝ}
     (hIC : ∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t)
     (hQ : ∀ᵐ t ∂μ, Q t ∈ Icc (0 : ℝ) 1) (hIR : ∀ᵐ t ∂μ, 0 ≤ truthfulUtility Q P t)
@@ -290,8 +289,8 @@ quantile allocation `X` and `X₀ ≤ 1` the measure of the levels exceeded with
 If `X` vanishes on `(0, 1]`, then `X₀ = 0` and the payment is at most `0`. Otherwise
 `X(q₀) > 0` for some `q₀ ∈ (0, 1]`; since `X` is nonincreasing, `∫_{(0, 1]} X ≥ q₀ X(q₀) > 0`.
 
-Source: Unit 6, Exercise 6.5 of *Simple versus optimal mechanisms*. This is a statement about
-one buyer, not a nonattainment claim for the finite triangular buyers in Jin et al., Lemma 1. -/
+This is a statement about one buyer, not a nonattainment claim for the finite triangular
+buyers in Jin et al., Lemma 1. -/
 theorem integral_payment_lt_support {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
     (hQ : ∀ t ∈ S, Q t ∈ Icc (0 : ℝ) 1) (hIR : ∀ t ∈ S, 0 ≤ truthfulUtility Q P t)
@@ -365,9 +364,7 @@ theorem integral_payment_lt_support {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ 
 law of scale `c > 0`, with acceptance probability `c / (p + c)` at `p ≥ 0`. Suppose `P` is
 integrable and, for `μ`-almost every true type, truthful reporting dominates every nonnegative
 report, `Q` is in `[0, 1]`, and truthful utility is nonnegative. Then the expected payment is
-strictly below `c`, even for randomized allocations.
-
-Source: Unit 6, Exercise 6.5 of *Simple versus optimal mechanisms*. -/
+strictly below `c`, even for randomized allocations. -/
 theorem integral_payment_lt_ae {Q P : ℝ → ℝ}
     (hIC : ∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t)
     (hQ : ∀ᵐ t ∂μ, Q t ∈ Icc (0 : ℝ) 1) (hIR : ∀ᵐ t ∂μ, 0 ≤ truthfulUtility Q P t)
@@ -408,9 +405,7 @@ law `μ` of scale `c > 0`, with `Pr[V ≥ p] = c / (p + c)` for `p ≥ 0`. Consi
 integrable payments and some full-measure carrier on which the allocation lies in `[0, 1]`,
 truthful types weakly prefer truth to every report in the carrier, and truthful utility is
 nonnegative. Expected payments have least upper bound `c`. Finite posted prices approach `c`;
-no mechanism in this class earns `c`, by `integral_payment_lt_support`.
-
-Source: Unit 6, Exercise 6.5 of *Simple versus optimal mechanisms*. -/
+no mechanism in this class earns `c`, by `integral_payment_lt_support`. -/
 theorem isLUB_integral_payment_support :
     IsLUB {R | ∃ (S : Set ℝ) (Q P : ℝ → ℝ), μ Sᶜ = 0 ∧
         (∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t) ∧
@@ -428,9 +423,7 @@ shifted equal-revenue law `μ` with scale `c > 0`. Among mechanisms with integra
 allocation in `[0, 1]` and nonnegative truthful utility almost everywhere, and truthfulness for
 almost every type against every nonnegative report, expected payments have least upper bound
 `c`. Posted prices approach this value. By `integral_payment_lt_ae` no member of the class
-attains it. This says nothing about nonattainment with additional bidders.
-
-Source: Unit 6, Exercise 6.5 of *Simple versus optimal mechanisms*. -/
+attains it. This says nothing about nonattainment with additional bidders. -/
 theorem isLUB_integral_payment_ae :
     IsLUB {R | ∃ Q P : ℝ → ℝ,
         (∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t) ∧
@@ -458,14 +451,18 @@ def consOrder {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) whe
   right_inv x := by
     refine Fin.cases ?_ (fun k => ?_) x <;> simp
 
+/-- `consOrder σ` sends `0` to `0`. -/
 @[simp] theorem consOrder_zero {n : ℕ} (σ : Equiv.Perm (Fin n)) : consOrder σ 0 = 0 := rfl
 
+/-- `consOrder σ` sends `k.succ` to `(σ k).succ`. -/
 @[simp] theorem consOrder_succ {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : Fin n) :
     consOrder σ k.succ = (σ k).succ := rfl
 
+/-- The inverse of `consOrder σ` sends `0` to `0`. -/
 @[simp] theorem consOrder_symm_zero {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     (consOrder σ).symm 0 = 0 := rfl
 
+/-- The inverse of `consOrder σ` sends `k.succ` to `(σ.symm k).succ`. -/
 @[simp] theorem consOrder_symm_succ {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : Fin n) :
     (consOrder σ).symm k.succ = (σ.symm k).succ := rfl
 
@@ -504,9 +501,12 @@ private theorem measurePreserving_tail_pi {n : ℕ} (μ₀ : Measure ℝ) [IsPro
   rw [hpre, Measure.pi_pi, Fin.prod_univ_succ]
   simp
 
-/-- **Upper bound with one independent equal-revenue buyer plus `n` finite triangular /
-point-mass buyers (support-admissible form).** Every `IsSupportAdmissible` mechanism under
-`Fin.cons μ₀ ν` earns at most `c + sequentialPostedPriceRevenue ν σ v`. -/
+/-- **Upper bound with one independent equal-revenue buyer plus `n` finite triangular / point-mass
+buyers (support-admissible form).** Let `μ₀` be a shifted equal-revenue law of scale `c`, let each
+`ν i` be a finite-parameter triangular or point-mass law with top value `v i` and top-atom
+probability `q i`, and let `σ` be an order of these buyers with `v ∘ σ` nonincreasing. Then every
+mechanism that is `IsSupportAdmissible` on carriers `S` under `Fin.cons μ₀ ν` has expected total
+payment at most `c + sequentialPostedPriceRevenue ν σ v`. -/
 theorem integral_sum_payment_le_equalRevenue_add_descendingSPM_support {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) {v q : Fin n → ℝ}
@@ -601,8 +601,12 @@ theorem integral_sum_payment_le_equalRevenue_add_descendingSPM_support {n : ℕ}
   rw [integral_finsetSum _ fun j _ => hM.integrable_pay j, Fin.sum_univ_succ]
   linarith
 
-/-- **Upper bound with one independent equal-revenue buyer plus `n` finite triangular /
-point-mass buyers (`IsBayesianAdmissible` form).** -/
+/-- **Upper bound with one independent equal-revenue buyer plus `n` finite triangular / point-mass
+buyers (`IsBayesianAdmissible` form).** Let `μ₀` be a shifted equal-revenue law of scale `c`, let
+each `ν i` be a finite-parameter triangular or point-mass law with top value `v i` and top-atom
+probability `q i`, and let `σ` be an order of these buyers with `v ∘ σ` nonincreasing. Then every
+`IsBayesianAdmissible` mechanism under `Fin.cons μ₀ ν` has expected total payment at most
+`c + sequentialPostedPriceRevenue ν σ v`. -/
 theorem integral_sum_payment_le_equalRevenue_add_descendingSPM {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) {v q : Fin n → ℝ}
@@ -618,7 +622,11 @@ theorem integral_sum_payment_le_equalRevenue_add_descendingSPM {n : ℕ}
   obtain ⟨S, hS⟩ := hM.exists_isSupportAdmissible h0cons
   exact integral_sum_payment_le_equalRevenue_add_descendingSPM_support h₀ ν h hdesc hS
 
-/-- Closed-form version of the equal-revenue + finite triangular upper bound. -/
+/-- **Closed form of the upper bound.** Let `μ₀` be a shifted equal-revenue law of scale `c`, let
+each `ν i` be a finite-parameter triangular or point-mass law with top value `v i` and top-atom
+probability `q i`, and let `σ` be an order of these buyers with `v ∘ σ` nonincreasing. Then every
+`IsBayesianAdmissible` mechanism under `Fin.cons μ₀ ν` has expected total payment at most
+`c + ∑ k, v (σ k) * q (σ k) * ∏ j < k, (1 - q (σ j))`. -/
 theorem integral_sum_payment_le_equalRevenue_add_sum {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) {v q : Fin n → ℝ}
@@ -631,8 +639,12 @@ theorem integral_sum_payment_le_equalRevenue_add_sum {n : ℕ}
   rw [← sequentialPostedPriceRevenue_finiteTriangular ν h σ]
   exact integral_sum_payment_le_equalRevenue_add_descendingSPM h₀ ν h hdesc hM
 
-/-- Closed-form version when the finite buyers are already ordered nonincreasingly (`Antitone v`),
-in `ℝ≥0∞` for benchmark consumers. -/
+/-- **Closed form for buyers already in nonincreasing order, in `ℝ≥0∞`.** Let `μ₀` be a shifted
+equal-revenue law of scale `c` and each `ν i` a finite-parameter triangular or point-mass law with
+top value `v i` and top-atom probability `q i`, with `v` nonincreasing. Then every
+`IsBayesianAdmissible` mechanism under `Fin.cons μ₀ ν` satisfies
+`ENNReal.ofReal R ≤ ENNReal.ofReal B`, where `R` is its expected total payment and
+`B = c + ∑ i, v i * q i * ∏ j < i, (1 - q j)`. -/
 theorem ofReal_integral_sum_payment_le_equalRevenue_add_sum_one {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) {v q : Fin n → ℝ}
@@ -645,10 +657,11 @@ theorem ofReal_integral_sum_payment_le_equalRevenue_add_sum_one {n : ℕ}
   refine ENNReal.ofReal_le_ofReal ?_
   simpa using integral_sum_payment_le_equalRevenue_add_sum h₀ ν h (σ := 1) hdesc hM
 
-/-- **Exact revenue of finite-price sequential offers with an equal-revenue buyer first.**
-Offering buyer `0` (`IsEqualRevenueLaw μ₀ c`) a finite price `H ≥ 0` first and then offering
-buyers `ν` their top values `v` in order `σ` earns
-`(H / (H + c)) * (c + sequentialPostedPriceRevenue ν σ v)`. -/
+/-- **Exact revenue of finite-price sequential offers with an equal-revenue buyer first.** Let
+`μ₀` be a shifted equal-revenue law of scale `c`, let each `ν i` be a probability measure, and
+let `σ` be any order, `v` any prices and `H ≥ 0`. Offering buyer `0` the price `H` first and then
+the buyers `i.succ` the prices `v i` in order `σ` earns
+`(H / (H + c)) * (c + sequentialPostedPriceRevenue ν σ v)` under `Fin.cons μ₀ ν`. -/
 theorem sequentialPostedPriceRevenue_equalRevenue_cons {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)]
@@ -730,7 +743,13 @@ theorem sequentialPostedPriceRevenue_equalRevenue_cons {n : ℕ}
   rw [← Finset.mul_sum]
   ring
 
-/-- **Finite-price sequential posted prices approach `c + S` within any `ε > 0`.** -/
+/-- **Finite-price sequential posted prices approach `c + S` within any `ε > 0`.** Let `μ₀` be a
+shifted equal-revenue law of scale `c`, let each `ν i` be a finite-parameter triangular or
+point-mass law with top value `v i` and top-atom probability `q i`, let `σ` be any order, and
+write `S = sequentialPostedPriceRevenue ν σ v`. For every `ε > 0` there is `H > 0` such that the
+sequential posted-price mechanism offering buyer `0` the price `H` and then the buyers `i.succ`
+the prices `v i` in order `σ` is support-admissible on the carriers `[0, ∞)` and
+Bayesian-admissible under `Fin.cons μ₀ ν`, and earns at least `c + S - ε`. -/
 theorem exists_finitePrice_spm_ge_equalRevenue_add_descendingSPM {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) {v q : Fin n → ℝ}
@@ -775,10 +794,12 @@ theorem exists_finitePrice_spm_ge_equalRevenue_add_descendingSPM {n : ℕ}
     ring
   linarith
 
-/-- **Least upper bound over support-admissible mechanisms with an independent shifted
-equal-revenue buyer.** `c + sequentialPostedPriceRevenue ν σ v` is the exact `IsLUB`; the
-exhibited finite-price sequential schedule approaches `c + S` without attaining it for any
-finite `H ≥ 0` (no universal nonattainment over all admissible mechanisms is claimed). -/
+/-- **Least upper bound over support-admissible mechanisms with an independent shifted equal-revenue
+buyer.** Let `μ₀` be a shifted equal-revenue law of scale `c`, let each `ν i` be a finite-parameter
+triangular or point-mass law with top value `v i` and top-atom probability `q i`, and let `σ` be an
+order of these buyers with `v ∘ σ` nonincreasing. Then the expected total payments of the mechanisms
+that are `IsSupportAdmissible` under `Fin.cons μ₀ ν` have least upper bound
+`c + sequentialPostedPriceRevenue ν σ v`. -/
 theorem isLUB_equalRevenue_cons_supportOptimalRevenue {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) {v q : Fin n → ℝ}
@@ -800,7 +821,11 @@ theorem isLUB_equalRevenue_cons_supportOptimalRevenue {n : ℕ}
     linarith
 
 /-- **Least upper bound over `IsBayesianAdmissible` mechanisms with an independent equal-revenue
-buyer.** -/
+buyer.** Let `μ₀` be a shifted equal-revenue law of scale `c`, let each `ν i` be a finite-parameter
+triangular or point-mass law with top value `v i` and top-atom probability `q i`, and let `σ` be an
+order of these buyers with `v ∘ σ` nonincreasing. Then the expected total payments of the
+`IsBayesianAdmissible` mechanisms under `Fin.cons μ₀ ν` have least upper bound
+`c + sequentialPostedPriceRevenue ν σ v`. -/
 theorem isLUB_equalRevenue_cons_optimalRevenue {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) {v q : Fin n → ℝ}
@@ -821,7 +846,11 @@ theorem isLUB_equalRevenue_cons_optimalRevenue {n : ℕ}
       hb ⟨_, _, hAdm, rfl⟩
     linarith
 
-/-- **Sequential posted-price benchmark with an independent equal-revenue buyer.** -/
+/-- **Sequential posted-price benchmark with an independent equal-revenue buyer.** Let `μ₀` be a
+shifted equal-revenue law of scale `c`, let each `ν i` be a finite-parameter triangular or
+point-mass law with top value `v i` and top-atom probability `q i`, and let `σ` be an order of these
+buyers with `v ∘ σ` nonincreasing. Then `sequentialPostedPriceBenchmark (Fin.cons μ₀ ν)` equals
+`ENNReal.ofReal (c + sequentialPostedPriceRevenue ν σ v)`. -/
 theorem sequentialPostedPriceBenchmark_equalRevenue_cons {n : ℕ}
     {μ₀ : Measure ℝ} {c : ℝ} (h₀ : IsEqualRevenueLaw μ₀ c)
     (ν : Fin n → Measure ℝ) {v q : Fin n → ℝ}
