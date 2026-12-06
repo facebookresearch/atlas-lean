@@ -65,3 +65,7 @@ Equal weights give $1/2$; $a=3/4$ gives $3/8$, the unique constrained minimum. T
 
 - [*Kriging with Constraints*](https://geostatisticslessons.com/lessons/krigingconstraints), “Best Local Estimate,” “Lagrange Formalism,” and “Ordinary Kriging,” especially the discussion of Figure 1.
 - D. G. Rossiter, [*An introduction to applied geostatistics*, Lecture 5](https://www.css.cornell.edu/faculty/dgr2/_static/files/distance_ed_geostats/ov5.pdf), “Topic: Block Kriging.” The numerical comparison above is a worked specialization, not field data from either source.
+
+- [Is Observation Support](is-observation-support.md)
+
+- [Supported Value](supported-value.md)
