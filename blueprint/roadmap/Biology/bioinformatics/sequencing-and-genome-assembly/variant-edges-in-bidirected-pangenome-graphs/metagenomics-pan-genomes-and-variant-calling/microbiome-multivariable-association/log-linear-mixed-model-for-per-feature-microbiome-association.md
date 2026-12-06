@@ -20,7 +20,9 @@ $$y_{fs} = \beta_{f0} + x_s^{\top}\beta_f + z_s^{\top} b_{f,\,j(s)} + \varepsilo
    all $p \times q$ nominal $p$-values together with the Benjamini-Hochberg procedure, reporting the
    pairs whose $q$-value is below a chosen level (0.25 in the source's multi-omics analysis).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
 

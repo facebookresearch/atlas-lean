@@ -22894,6 +22894,7 @@
   "WantedExt/Biology/KestenStigumMaxLikelihoodWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/LifetimeReproductiveOutputWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
+  "WantedExt/Biology/LogLinearMicrobiomeAssociationWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Variant edges in bidirected pangenome graphs"},
   "WantedExt/Biology/LogarithmicDisentanglingBoundWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Disentangling number of tree mixtures"},
   "WantedExt/Biology/LooplessFluxWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Thermodynamic loop law in constraint-based models", "folder": "thermodynamic-loop-law-in-constraint-based-models"},
   "WantedExt/Biology/LtiTransferIdentifiabilityWanted": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
