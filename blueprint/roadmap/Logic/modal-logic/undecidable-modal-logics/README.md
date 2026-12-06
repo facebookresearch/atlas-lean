@@ -21,7 +21,7 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [Local consequence in transitive modal many-valued logics is undecidable](local-transitive-modal-many-valued-logics.md)
 - [Logic of functional dependence](logic-of-functional-dependence.md)
 - [Most properties of transitive tense logics are undecidable](most-properties-of-transitive-tense-logics-are.md)
-- [Normal extensions of transitive tense logic](normal-extensions-of-transitive-tense-logic.md)
+- [Normal extensions of a tense logic](normal-extensions-of-transitive-tense-logic.md)
 - [The logic of functional dependence with independence atoms is undecidable](logic-of-functional-dependence-with-independence.md)
 - [Signature](signature.md)
 - [Inputs](inputs.md)
