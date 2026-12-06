@@ -1748,6 +1748,7 @@
   "WantedExt/Algebra/DomainNotEmbeddableSkewFieldKourovka1Problem4Wanted": {"to": "Algebra/associative-algebras", "title": "Embedding domains in skew fields"},
   "WantedExt/Algebra/EvenDegreeWeightedLaguerreRealZeroAMR21Problem0019Wanted": {"to": "Algebra/zeros-of-polynomials", "title": "Real zeros of Laguerre-type expressions"},
   "WantedExt/Algebra/ForsgardShapiroParityBoundAMR21Problem0015Wanted": {"to": "Algebra/zeros-of-polynomials", "title": "Parity-change bound on real zeros"},
+  "WantedExt/Algebra/InvariantFactorDecompositionWanted": {"to": "Algebra/modules", "title": "Structure theorem for finitely generated modules over a principal ideal domain, invariant factor form"},
   "WantedExt/Algebra/InvariantRingFiniteGenerationHilbertProblem14Wanted": {"to": "RingTheory/invariant-theory", "title": "Finiteness of rings of invariants"},
   "WantedExt/Algebra/LaplacianAlgebraMaximalAMR67Problem0023Wanted": {"to": "RingTheory/invariant-theory", "title": "Laplacian algebras of polynomials"},
   "WantedExt/Algebra/LinearDeterminantalSquarefreeInitialOWR824Problem003Wanted": {"to": "RingTheory/ideals-and-constructions", "title": "Initial ideals of determinantal ideals"},

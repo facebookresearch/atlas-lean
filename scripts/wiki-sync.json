@@ -67282,6 +67282,7 @@
 "MathlibExt.Algebra.Homology.twoTermComplex": "5d59fde6af41587d",
 "MathlibExt.Algebra.IndecomposableProjectiveGroupRingKourovka8Problem34Wanted.indecomposableProjectiveIntegralGroupRingFG": "6d7ade620dbde3b2",
 "MathlibExt.Algebra.IndecomposableProjectiveGroupRingKourovka8Problem34Wanted.indecomposableProjectiveIntegralGroupRingFG_holds": "eb8a840bce11447f",
+"MathlibExt.Algebra.InvariantFactorDecompositionWanted.exists_invariantFactorDecomposition": "5af5b574856821a9",
 "MathlibExt.Algebra.InvariantRingFiniteGenerationHilbertProblem14Wanted.InvariantsFG": "25dc7b6a0e16371a",
 "MathlibExt.Algebra.InvariantRingFiniteGenerationHilbertProblem14Wanted.IsAlgebraic": "b2f8ab4a732f303f",
 "MathlibExt.Algebra.InvariantRingFiniteGenerationHilbertProblem14Wanted.IsInvariant": "1e86131cae153a67",
