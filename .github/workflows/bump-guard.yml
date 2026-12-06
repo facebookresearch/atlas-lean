@@ -64,7 +64,7 @@ concurrency:
 jobs:
   guard:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       # Base code only: the PR's base branch under pull_request, the
       # merge group's base SHA under merge_group. Never check out the
@@ -404,6 +404,13 @@ jobs:
       # and fails on any other commit. The labels and check runs of the whole
       # group come in one GraphQL query, retried on transient failures. It runs
       # nothing from the pull request or the group.
+      #
+      # The app marks a pull request minutes after it opens (5 to 11 on 6 December
+      # 2026), after the run that the opening started has read its labels. So
+      # until the app has given a verdict on the pull request, by the label or a
+      # finished "Meta CLA Check", a pull request run reads it again every
+      # POLL_SECONDS, for up to WAIT_SECONDS, before it fails. The app's label
+      # also starts a run of its own, which cancels a waiting one (`concurrency`).
       - name: Check that each pull request's author signed the CLA
         if: ${{ !cancelled() }}
         env:
@@ -436,6 +443,9 @@ jobs:
           NUMBER = re.compile(r"[1-9][0-9]*")
           QUEUE_REF = re.compile(r"refs/heads/gh-readonly-queue/.+/pr-([1-9][0-9]*)-[0-9a-f]{40}")
           MERGE_SUBJECT = re.compile(r"Merge pull request #([1-9][0-9]*) from \S")
+          # How long a pull request run waits for the app's verdict, within the job's timeout.
+          WAIT_SECONDS = 900
+          POLL_SECONDS = 30
 
 
           class Failure(Exception):
@@ -570,6 +580,11 @@ jobs:
               return CLA_LABEL in pull["labels"] or "SUCCESS" in pull["cla_checks"]
 
 
+          def unmarked(pull):
+              """Whether the app has given no verdict on the pull request yet: no label and no finished check run."""
+              return not cla_signed(pull) and not any(pull["cla_checks"])
+
+
           def main(env):
               if env.get("EVENT_NAME") == "pull_request":
                   number, head = env.get("PR_NUMBER", ""), env.get("PR_HEAD_SHA", "")
@@ -584,8 +599,16 @@ jobs:
               else:
                   raise Failure(f"no pull request to check on a {env.get('EVENT_NAME')!r} event")
               owner, name = env["GITHUB_REPOSITORY"].split("/", 1)
-              pulls = read_pull_requests(entries, lambda text: graphql(
-                  text, {"owner": owner, "name": name}, env["GH_TOKEN"], env["GITHUB_GRAPHQL_URL"]))
+              def read():
+                  return read_pull_requests(entries, lambda text: graphql(
+                      text, {"owner": owner, "name": name}, env["GH_TOKEN"], env["GITHUB_GRAPHQL_URL"]))
+              pulls = read()
+              deadline = time.monotonic() + WAIT_SECONDS
+              while env.get("EVENT_NAME") == "pull_request" and unmarked(pulls[0]) and time.monotonic() < deadline:
+                  print(f"PR #{pulls[0]['number']}: the CLA app has not marked it yet; reading it again in "
+                        f"{POLL_SECONDS} s", flush=True)
+                  time.sleep(POLL_SECONDS)
+                  pulls = read()
               unsigned = [pull for pull in pulls if not cla_signed(pull)]
               for pull in pulls:
                   if pull not in unsigned:
