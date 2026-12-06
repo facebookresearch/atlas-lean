@@ -19,14 +19,17 @@ namespace WantedExt.Biology.RadiationModelWanted
 open scoped BigOperators
 
 open Classical in
-/-- Population within the destination's distance of the origin, excluding both locations. -/
+/-- The intervening population `s_ij`: the total population of the locations whose distance from
+the origin `i` is at most `distance i j`, excluding the origin `i` and the destination `j`
+(Simini et al. 2012; Tizzoni et al. 2014, Materials and Methods). -/
 noncomputable def interveningPopulation {ι : Type*} [Fintype ι]
     (population : ι → ℝ) (distance : ι → ι → ℝ) (i j : ι) : ℝ :=
   ∑ k ∈ Finset.univ.filter
     (fun k => k ≠ i ∧ k ≠ j ∧ distance i k ≤ distance i j), population k
 
-/-- Radiation-model commuting flux from `i` to a distinct destination `j`, with destination
-population `n_j = population j`. -/
+/-- Radiation-model commuting flux from the origin `i` to a distinct destination `j`:
+`T_ij = T_i * m_i * n_j / ((m_i + s_ij) * (m_i + n_j + s_ij))`, where `T_i = commuters i`,
+`m_i = population i`, `n_j = population j` and `s_ij` is the intervening population. -/
 noncomputable def flux {ι : Type*} [Fintype ι]
     (population commuters : ι → ℝ) (distance : ι → ι → ℝ) (i j : ι) : ℝ :=
   let s := interveningPopulation population distance i j
@@ -37,14 +40,16 @@ noncomputable def flux {ι : Type*} [Fintype ι]
 with nonnegative commuter counts and distances, the radiation weight is a difference of
 two fractions. A complete enumeration of destinations in strictly increasing distance order
 has intervening populations given by prefix sums, starting at zero and increasing by the
-preceding destination's population. Every prefix flux sum telescopes; total outflow is
+preceding destination's population. In that case every prefix flux sum telescopes, and total
+outflow is
 `T_i * (1 - m_i / (m_i + ∑ j ≠ i, m_j)) = T_i * (1 - m_i / M)`, where `M` includes
 the origin. The absolute shortfall is `T_i * m_i / M`; strict shortfall and the relative
 shortfall `m_i / M` require `T_i > 0`. Preserving the distance order, including ties,
 preserves intervening populations and fluxes when populations and commuter counts are fixed.
 Distances are represented by a nonnegative array; no metric axioms are needed. Closed balls
-are used, with the destination excluded, so the boundary choice does not affect the
-strictly ordered case.
+are used, with the destination excluded. As a remark on this convention, not part of the
+statement: in the strictly ordered case the open and closed balls give the same intervening
+population.
 
 Sources: M. Tizzoni, P. Bajardi, A. Decuyper, et al., "On the use of human mobility proxies
 for modeling epidemics", PLoS Computational Biology 10(7) (2014) e1003716, Materials and
