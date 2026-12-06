@@ -1,6 +1,9 @@
 # Incidences, distances and graph drawings
 
-- TOPP 7: [Counting halfspace cuts of prescribed size](counting-halfspace-cuts-of-prescribed-size.md)
+- [Halfspace $k$-sets](halfspace-k-sets.md)
+- [Boundary-free witnesses for halfspace $k$-sets](boundary-free-witnesses-for-halfspace-k-sets.md)
+- [Planar $k$-sets and dual levels](planar-k-sets-and-dual-levels.md)
+- TOPP 7 (open): [The extremal halfspace $k$-set problem](the-extremal-halfspace-k-set-problem.md)
 - TOPP 30: [The extremal edge count for thrackles](the-extremal-edge-count-for-thrackles.md)
 - TOPP 34: [Subdividing pseudosegments for extension](subdividing-pseudosegments-for-extension.md)
 - TOPP 39: [Extremal unit and distinct distances](extremal-unit-and-distinct-distances.md)
