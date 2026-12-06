@@ -24,12 +24,12 @@ Fix `k`. INSTANCE: a graph `G = (V, E)` of thickness at most `k` and a positive 
 a clique?
 
 This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) restricted to graphs of
-thickness at most `k`. Planar graphs are exactly the graphs of thickness at most `1`, and
-Cerioli et al. (2008) prove PARTITION INTO CLIQUES NP-complete already for planar cubic graphs
-(the repository's `PartitionIntoCliquesCubicPlanarWanted`). A planar graph has thickness at most
-`k` for every `k ≥ 1` (put every edge in one class), so the problem is NP-complete for every fixed
-`k ≥ 1`, which is the theorem below (one decision problem per `k`). Johnson's Table 1 records the
-planar and the thickness-`k` entries (`k` fixed) as NP-complete.
+thickness at most `k`. Planar graphs are exactly the graphs of thickness at most `1`, and Cerioli et
+al. (2008) prove PARTITION INTO CLIQUES NP-complete already for planar cubic graphs (the
+repository's `PartitionIntoCliquesCubicPlanarWanted`). A planar graph has thickness at most `k` for
+every `k ≥ 1` (put every edge in one class), so the problem is NP-complete for every fixed `k ≥ 1`,
+which the statements of `ThicknessPartitionIntoCliquesWanted` state (one decision problem per `k`).
+Johnson's Table 1 records the planar and the thickness-`k` entries (`k` fixed) as NP-complete.
 
 The instance, its well-formedness (simple edge list, `0 < K ≤ |V|`) and the question are those of
 `PartitionIntoCliquesDefs` (`PartitionIntoCliques.PartitionIntoCliquesInstance`;

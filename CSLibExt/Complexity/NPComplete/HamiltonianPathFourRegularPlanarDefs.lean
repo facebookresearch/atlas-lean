@@ -41,14 +41,6 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hamiltonianPathFourRegularPlanarDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hamiltonianPathFourRegularPlanarDec` from SAT (`Cslib.CookLevin.satDec`), which is already
-proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
-turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
-membership into NP-completeness.
-
 Source:
 C. Picouleau, "Complexity of the hamiltonian cycle in regular graph problem", Theoretical
 Computer Science 131 (1994), 463-473, doi:10.1016/0304-3975(94)90185-6 ("When the k-regular

@@ -32,13 +32,13 @@ NP-complete under restrictions (1) and (2) for HAMILTONIAN CIRCUIT", restriction
 being "G is planar, cubic, 3-connected, and has no face with fewer than 5 edges" (Garey, Johnson
 and Tarjan 1976).
 
-`k` is fixed, not part of the instance: the decision problem is
-`regularHamiltonianPathDec k`, and the theorem holds for every `k ≥ 3`. The instance, its
+`k` is fixed, not part of the instance: the decision problem is `regularHamiltonianPathDec k`, and
+the statements of `RegularHamiltonianPathWanted` hold for every `k ≥ 3`. The instance, its
 well-formedness and the question are those of
-`CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs` ([GT39]: a simple graph on
-`Fin n`, `n > 0`, given by an edge list; a Hamiltonian path is an ordering of all vertices in
-which consecutive vertices are adjacent). The restriction adds that the graph is `k`-regular,
-Mathlib's `SimpleGraph.IsRegularOfDegree k`.
+`CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs` ([GT39]: a simple graph on `Fin n`,
+`n > 0`, given by an edge list; a Hamiltonian path is an ordering of all vertices in which
+consecutive vertices are adjacent). The restriction adds that the graph is `k`-regular, Mathlib's
+`SimpleGraph.IsRegularOfDegree k`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

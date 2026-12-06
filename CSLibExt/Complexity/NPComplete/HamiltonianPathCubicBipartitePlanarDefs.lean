@@ -42,14 +42,6 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hamiltonianPathCubicBipartitePlanarDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hamiltonianPathCubicBipartitePlanarDec` from SAT (`Cslib.CookLevin.satDec`), which is already
-proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
-turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
-membership into NP-completeness.
-
 Source:
 A. Munaro, "On line graphs of subcubic triangle-free graphs", Discrete Mathematics 340 (2017),
 1210-1226, doi:10.1016/j.disc.2017.01.006, Theorem 23 ("Hamiltonian Path is NP-complete even for

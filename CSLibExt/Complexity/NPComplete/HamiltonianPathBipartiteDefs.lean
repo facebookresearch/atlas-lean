@@ -41,14 +41,6 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hamiltonianPathBipartiteDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hamiltonianPathBipartiteDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
-NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
-reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
-
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT39] HAMILTONIAN PATH, p. 199

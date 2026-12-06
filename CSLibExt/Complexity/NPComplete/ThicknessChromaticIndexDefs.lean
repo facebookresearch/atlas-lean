@@ -23,16 +23,16 @@ Fix `k`. INSTANCE: a graph `G = (V, E)` of thickness at most `k` and a positive 
 QUESTION: is the chromatic index of `G` at most `K`, i.e., can `E` be partitioned into at most
 `K` sets none of which contains two edges with a common endpoint?
 
-This is CHROMATIC INDEX ([OPEN5], `EdgeColoringDefs`) restricted to graphs of thickness at most
-`k`. Holyer (1981) proves that deciding whether a cubic graph has chromatic index `3` is
-NP-complete. A graph of maximum degree `3` has thickness at most `2`: by Vizing's theorem its
-edges have a proper coloring with `4` colors, and the union of two color classes has maximum
-degree at most `2`, hence is a disjoint union of paths and cycles and is planar; so the classes
-`{1, 2}` and `{3, 4}` witness thickness at most `2`. Holyer's cubic instances therefore have
-thickness at most `k` for every `k ≥ 2`, and the problem is NP-complete for every fixed `k ≥ 2`,
-which is the theorem below (one decision problem per `k`). Johnson's Table 1 records the
-thickness-`k` entry (`k` fixed) as NP-complete, citing Holyer. Thickness `1` (planar graphs) is
-not claimed.
+This is CHROMATIC INDEX ([OPEN5], `EdgeColoringDefs`) restricted to graphs of thickness at most `k`.
+Holyer (1981) proves that deciding whether a cubic graph has chromatic index `3` is NP-complete. A
+graph of maximum degree `3` has thickness at most `2`: by Vizing's theorem its edges have a proper
+coloring with `4` colors, and the union of two color classes has maximum degree at most `2`, hence
+is a disjoint union of paths and cycles and is planar; so the classes `{1, 2}` and `{3, 4}` witness
+thickness at most `2`. Holyer's cubic instances therefore have thickness at most `k` for every
+`k ≥ 2`, and the problem is NP-complete for every fixed `k ≥ 2`, which the statements of
+`ThicknessChromaticIndexWanted` state (one decision problem per `k`). Johnson's Table 1 records the
+thickness-`k` entry (`k` fixed) as NP-complete, citing Holyer. Thickness `1` (planar graphs) is not
+claimed.
 
 The instance, its simple-edge-list conditions and the question are those of `EdgeColoringDefs`
 (`EdgeColoring.EdgeColoringInstance`: vertex count, edge list, `K`;

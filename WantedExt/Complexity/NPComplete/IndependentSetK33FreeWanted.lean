@@ -48,11 +48,10 @@ This is INDEPENDENT SET ([GT20]) on Johnson's class "K3,3-free graphs" (graphs w
 homeomorphic to `K_3,3`). A subgraph homeomorphic to `K_3,3` is a subdivision of `K_3,3` inside
 `G`: six distinct branch vertices `a_0, a_1, a_2, b_0, b_1, b_2` and, for every `i` and `j`, a
 path from `a_i` to `b_j`, where the inner vertices of a path are not branch vertices and no two
-of the nine paths share an inner vertex. `HasK33Subdivision G` states this with the branch
-vertices given by an injective map `Fin 3 ⊕ Fin 3 → V` and Mathlib paths (`Walk.IsPath`); the
-inner vertices of a walk are its support without the first and last vertex
-(`support.tail.dropLast`), and two different paths are `SimpleGraph.InternallyDisjoint`
-(`MathlibExt.Combinatorics.SimpleGraph.Connectivity`: their inner vertex lists are disjoint).
+of the nine paths share an inner vertex. `HasK33Subdivision G` is
+`DominatingSetK33Free.HasK33Subdivision G`: branch vertices `a b : Fin 3 → V` with
+`Sum.elim a b` injective, Mathlib paths (`Walk.IsPath`) `P i j` from `a i` to `b j`, and a vertex
+on two different paths an endpoint of both, which says the same.
 
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`

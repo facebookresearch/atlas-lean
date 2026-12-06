@@ -31,11 +31,11 @@ Galby, Lima, Paulusma and Ries (2019, Theorem 2) state both together: "For `k �
 `k`-Edge Colouring is NP-complete even for `k`-regular graphs." The case `k = 3` is
 `MetaMathlibExt.Complexity.NPComplete.CubicChromaticIndex`.
 
-`k` is fixed, not part of the instance: the decision problem is `chromaticIndexRegularDec k`,
-and the theorem holds for every `k ≥ 3`. The graph is given by an edge list on `Fin n`. An
-edge coloring is a vertex coloring of the line graph `SimpleGraph.lineGraph`, whose vertices
-are the edges of `G`, two being adjacent when they are distinct and share an endpoint.
-`k`-regular is Mathlib's `SimpleGraph.IsRegularOfDegree k`.
+`k` is fixed, not part of the instance: the decision problem is `chromaticIndexRegularDec k`, and
+the statements of `ChromaticIndexRegularWanted` hold for every `k ≥ 3`. The graph is given by an
+edge list on `Fin n`. An edge coloring is a vertex coloring of the line graph
+`SimpleGraph.lineGraph`, whose vertices are the edges of `G`, two being adjacent when they are
+distinct and share an endpoint. `k`-regular is Mathlib's `SimpleGraph.IsRegularOfDegree k`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

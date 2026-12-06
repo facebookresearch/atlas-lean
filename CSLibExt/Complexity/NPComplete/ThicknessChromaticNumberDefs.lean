@@ -22,12 +22,13 @@ proofs can import them.
 Fix `k`. INSTANCE: a graph `G = (V, E)` of thickness at most `k` and a positive integer
 `K ≤ |V|`. QUESTION: is the chromatic number of `G` at most `K`, i.e., is `G` `K`-colorable?
 
-This is GRAPH K-COLORABILITY ([GT4], `GraphColoringDefs`) restricted to graphs of thickness at
-most `k`. Planar graphs are exactly the graphs of thickness at most `1`, and GRAPH
-K-COLORABILITY is NP-complete for `K = 3` on planar graphs (Stockmeyer 1973; the [GT4] comment).
-A planar graph has thickness at most `k` for every `k ≥ 1` (put every edge in one class), so the
-problem is NP-complete for every fixed `k ≥ 1`, which is the theorem below (one decision problem
-per `k`). Johnson's Table 1 records the thickness-`k` entry (`k` fixed) as NP-complete.
+This is GRAPH K-COLORABILITY ([GT4], `GraphColoringDefs`) restricted to graphs of thickness at most
+`k`. Planar graphs are exactly the graphs of thickness at most `1`, and GRAPH K-COLORABILITY is
+NP-complete for `K = 3` on planar graphs (Stockmeyer 1973; the [GT4] comment). A planar graph has
+thickness at most `k` for every `k ≥ 1` (put every edge in one class), so the problem is NP-complete
+for every fixed `k ≥ 1`, which the statements of `ThicknessChromaticNumberWanted` state (one
+decision problem per `k`). Johnson's Table 1 records the thickness-`k` entry (`k` fixed) as
+NP-complete.
 
 The instance, its simple-edge-list conditions and the question are those of `GraphColoringDefs`
 (`GraphColoring.GraphColoringInstance`: vertex count, edge list, `K`;

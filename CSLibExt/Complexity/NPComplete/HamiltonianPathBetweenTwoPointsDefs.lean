@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -43,14 +42,6 @@ Mathlib's sense that visits every vertex exactly once (`SimpleGraph.Walk.IsHamil
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
-
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hamiltonianPathBetweenTwoPointsDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hamiltonianPathBetweenTwoPointsDec` from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`),
-which is already proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved
-hardness of VERTEX COVER turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk`
-combines it with membership into NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

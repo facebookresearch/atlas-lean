@@ -24,14 +24,14 @@ INSTANCE: a dually chordal graph `G = (V, E)`, and a positive integer `K ≤ |V|
 QUESTION: does `G` contain an independent set of size `K` or more, that is, a subset `V' ⊆ V`
 with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`?
 
-This is INDEPENDENT SET ([GT20]) on the ISGCI class `gc_185`. ISGCI's definition: "A vertex `u`
-in `N[v]` is a maximum neighbour of `v` if for all `w` in `N[v]`: `N[w] ⊆ N[u]`. A vertex
-ordering `v_1 … v_n` is a maximum neighbourhood ordering if for each `i < n` `v_i` has a maximum
-neighbour in `G_i`. A graph is dually chordal if it has a maximum neighbourhood ordering." Here
-`N[v]` is the closed neighbourhood and `G_i` is the subgraph induced by `v_i, …, v_n`.
-`DuallyChordal` is this definition. (Brandstädt, Dragan, Chepoi and Voloshin state their results
-for connected graphs; the hardness argument below produces connected graphs, so the theorem
-covers that reading too.)
+This is INDEPENDENT SET ([GT20]) on the ISGCI class `gc_185`. ISGCI's definition: "A vertex `u` in
+`N[v]` is a maximum neighbour of `v` if for all `w` in `N[v]`: `N[w] ⊆ N[u]`. A vertex ordering
+`v_1 … v_n` is a maximum neighbourhood ordering if for each `i < n` `v_i` has a maximum neighbour in
+`G_i`. A graph is dually chordal if it has a maximum neighbourhood ordering." Here `N[v]` is the
+closed neighbourhood and `G_i` is the subgraph induced by `v_i, …, v_n`. `DuallyChordal` is this
+definition. (Brandstädt, Dragan, Chepoi and Voloshin state their results for connected graphs; the
+hardness argument below produces connected graphs, so the statements of
+`IndependentSetDuallyChordalWanted` cover that reading too.)
 
 `IsMaximumNeighbourhoodOrdering G σ` states the ordering condition with `v_i = σ i` (positions
 `Fin n`): every `σ i` has a vertex `σ j`, `i ≤ j`, in its closed neighbourhood in `G_i` whose
