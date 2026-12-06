@@ -20,11 +20,11 @@ $$i' = (\nu D - \Gamma + \Lambda)\,i - \operatorname{diag}(1/n_j^*)\operatorname
 
 Its Jacobian is an irreducible Metzler matrix that is strictly decreasing in $i$, so Hirsch's theorem for strongly monotone, sublinear systems gives the dichotomy: either all trajectories tend to $0$, or there is a unique interior equilibrium attracting all nonzero trajectories. By Varga's theorem, $\mathcal{R}_0 > 1$ is equivalent to the stability modulus $\alpha(\Lambda + V) > 0$, which rules out the first alternative. At $i^*$ the Jacobian $J$ satisfies $J i^* < 0$, so it is Hurwitz and the equilibrium is locally stable as well. The paper also notes that the disease-free equilibrium remains globally stable at $\mathcal{R}_0 = 1$ under $\nu_I = \nu_S$, using the linear Lyapunov function $\langle v, i\rangle$ with $v$ a positive left null vector of $\Lambda + V$.
 
-## Depends on
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
 
