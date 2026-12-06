@@ -13,13 +13,13 @@ In this limit the mean dynamics of the first $K+1$ class proportions is the map 
 
 Equivalently, the stationary mean proportion $\lim_n E[O_n(k)/m]$ tends to $0$ below the critical curve $\alpha\psi(a)=\ln\kappa$ and to $\rho^0_k$ above it, and its stationary variance tends to $0$ in both cases. The curve refines the deterministic error threshold $A(0)e^{-a}=1$: a quasispecies forms only if, in addition, the population is large enough that the time it persists near $\rho^0$, of order $e^{m\psi(a)}$, beats the time $\kappa^\ell$ needed to rediscover the master region by neutral drift.
 
-## Depends on
-
-- [Error threshold](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
-
 ## Expansion
 
 Since $m\to\infty$ the multinomial transitions concentrate around $G$, and the occupancy process satisfies a large-deviation principle with cost $V_1$ for one-step transitions (Freidlin–Wentzell picture). Once the master region is lost the process is neutral and needs on the order of $\kappa^\ell$ generations to return; started from a single master sequence it reaches the basin of $\rho^0$ with non-negligible probability, and from there it stays near $\rho^0$ for a time of order $\exp(m\,V(\rho^0,0))$. Comparing $e^{m\psi(a)}=e^{\ell\alpha\psi(a)(1+o(1))}$ with $\kappa^\ell=e^{\ell\ln\kappa}$ and applying the ergodic theorem for the chain decides which regime dominates the invariant measure.
+
+Statement prerequisites:
+
+- [Error threshold](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
 
 ## Sources
 
