@@ -11,7 +11,9 @@ descriptions such as tableaux and generation by gates refer to it. Circuits of t
 $S = \operatorname{diag}(1, i)$ and CNOT, on any qubits and tensored with the identity elsewhere, are called Clifford
 circuits; that these gates lie in $\mathcal{C}_n$ is a separate result (see Related topics).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Pauli group on $n$ qubits](../../../QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-group-on-n-qubits.md)
 
