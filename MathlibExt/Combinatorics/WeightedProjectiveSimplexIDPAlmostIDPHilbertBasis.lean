@@ -391,7 +391,7 @@ private theorem residual_isCone (n : ℕ) (hn : 1 ≤ n) (b : ℤ) (hb : 0 ≤ b
       rw [sum_almostIDPWeights n hn]
       omega
     exact_mod_cast h
-  have hdiv (k : ℕ) (hk : k ≠ 0) : ((b / k : ℤ) : ℝ) ≤ (b : ℝ) / k := by
+  have hdiv (k : ℕ) : ((b / k : ℤ) : ℝ) ≤ (b : ℝ) / k := by
     have h := Int.floor_le ((b : ℝ) / (k : ℕ))
     rw [Int.floor_div_natCast, Int.floor_intCast] at h
     exact h
@@ -410,18 +410,18 @@ private theorem residual_isCone (n : ℕ) (hn : 1 ≤ n) (b : ℤ) (hb : 0 ≤ b
       · by_cases h0 : i.val = 2 * n - 1
         · simp only [ite_eq_right hi, ite_eq_left h0, almostIDPWeights,
             Int.cast_neg, Nat.cast_mul, Nat.cast_ofNat]
-          have h := hdiv 10 (by decide)
+          have h := hdiv 10
           norm_num at h
           linarith
         · by_cases h1 : i.val = 2 * n
           · simp only [ite_eq_right hi, ite_eq_right h0, ite_eq_left h1, almostIDPWeights,
               Int.cast_neg, Nat.cast_mul, Nat.cast_ofNat]
-            have h := hdiv 3 (by decide)
+            have h := hdiv 3
             norm_num at h
             linarith
           · simp only [ite_eq_right hi, ite_eq_right h0, ite_eq_right h1, almostIDPWeights,
               Int.cast_neg, Nat.cast_mul, Nat.cast_ofNat]
-            have h := hdiv 2 (by decide)
+            have h := hdiv 2
             norm_num at h
             linarith
   · dsimp [c]
