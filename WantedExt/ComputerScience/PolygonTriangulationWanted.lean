@@ -28,7 +28,8 @@ namespace MathlibExt.Geometry.PolygonTriangulation
 
 open MathlibExt.Geometry.SegmentVisibilityShared
 
-/-- A simple polygon together with its compact filled region and nonempty interior. -/
+/-- The polygon with vertices $v$ is simple, and $P$ is a compact set with nonempty interior
+whose frontier is the union of the polygon's edges. -/
 def IsPolygonRegion {n : ℕ} (v : Fin n → ℝ × ℝ) (P : Set (ℝ × ℝ)) : Prop :=
   IsSimplePolygon v ∧ IsCompact P ∧ (interior P).Nonempty ∧
     frontier P = ⋃ i, edge v i
@@ -37,7 +38,12 @@ def IsPolygonRegion {n : ℕ} (v : Fin n → ℝ × ℝ) (P : Set (ℝ × ℝ)) 
 def chord {n : ℕ} (v : Fin n → ℝ × ℝ) (d : Fin n × Fin n) : Set (ℝ × ℝ) :=
   segment ℝ (v d.1) (v d.2)
 
-/-- Predicates specifying diagonals and their induced triangle subdivisions. -/
+/-- Diagonals and triangulations of the polygon with vertices $v$ and region $P$. A diagonal is a
+pair of indices $(i, j)$ with $i < j$ and $v_i \ne v_j$ whose open segment lies in the interior
+of $P$. A triangulation is a set $D$ of diagonals, inclusion-maximal among families of diagonals
+that meet only at common endpoints, together with a finite family $T$ of nondegenerate triangles
+with vertices among the $v_i$, whose closed regions cover $P$, whose interiors are pairwise
+disjoint, and whose boundaries together are exactly the polygon's sides and the chords of $D$. -/
 structure DiagonalAndTriangulationDefinitions {n : ℕ}
     (v : Fin n → ℝ × ℝ) (P : Set (ℝ × ℝ)) where
   /-- Diagonals are represented once, with the smaller vertex index first. -/
