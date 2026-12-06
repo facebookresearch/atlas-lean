@@ -2,6 +2,7 @@
 
 Stability, stationary distributions and large deviation rates of constrained random walks in the orthant and of queueing networks, which can simulate counter machines and so are undecidable or uncomputable.
 
+- [Next States](next-states.md)
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks.md)
 - [Stability of constrained homogeneous random walks is undecidable](stability-of-constrained-random-walks-is-undecidable.md)
 - [Stationary probabilities and large deviation rates of constrained random walks are uncomputable](stationary-probabilities-of-constrained-random.md)

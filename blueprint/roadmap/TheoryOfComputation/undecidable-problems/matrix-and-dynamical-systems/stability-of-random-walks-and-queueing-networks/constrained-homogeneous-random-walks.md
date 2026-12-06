@@ -4,14 +4,6 @@ Constrained homogeneous random walks are Markov chains on the lattice points of 
 
 For $d\ge0$ let $\mathbb Z_+^d$ be the set of $d$-dimensional vectors with nonnegative integer entries. For $\Lambda\subseteq\{1,\dots,d\}$ the *face* $\mathbb Z_+^d(\Lambda)$ is the set of $z$ with $z_i>0$ for $i\in\Lambda$ and $z_i=0$ for $i\notin\Lambda$. A *constrained homogeneous random walk* in $\mathbb Z_+^d$ is a Markov chain $Q(t)$, $t=0,1,2,\dots$, given by rational transition probabilities $p(\Lambda,\Delta)$ (each a fraction of integers) for $\Lambda\subseteq\{1,\dots,d\}$ and $\Delta\in\{-1,0,1\}^d$, with $\sum_\Delta p(\Lambda,\Delta)=1$ for each $\Lambda$ and $p(\Lambda,\Delta)=0$ whenever $\Delta_i=-1$ for some $i\notin\Lambda$; from a state on the face $\mathbb Z_+^d(\Lambda)$ it moves to $Q(t)+\Delta$ with probability $p(\Lambda,\Delta)$. The walk is *deterministic* if every $p(\Lambda,\Delta)$ is $0$ or $1$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 These walks are the embedded chains of many Markovian queueing networks. Their stability (positive recurrence) and linear Lyapunov functions are defined on the theorem pages of this folder that use them.
