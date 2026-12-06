@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.CStarAlgebra.GNSCyclicVector
+public import MathlibExt.Probability.FiniteDist
 public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.Normed.Module.Seminorm.Norm
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
@@ -196,16 +198,17 @@ end PositiveLinearMap
 
 namespace Matrix
 
-open scoped MatrixOrder
+open MathlibExt.Probability.FiniteDist
+open scoped MatrixOrder Kronecker
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {n : Type*} [Fintype n]
 
 /-- **Vector states on matrices.** For a finite index type with decidable equality and a
 complex vector `v` with `star v ⬝ᵥ v = 1` (squared Euclidean norm one), the functional
 `M ↦ star v ⬝ᵥ (M *ᵥ v)` is positive for the positive semidefinite order and takes the
 value one at the identity. See de la Salle, *Orthogonalization of Positive Operator
 Valued Measures*, §2, p. 552. -/
-theorem exists_vector_state (v : n → ℂ) (hv : star v ⬝ᵥ v = 1) :
+theorem exists_vector_state [DecidableEq n] (v : n → ℂ) (hv : star v ⬝ᵥ v = 1) :
     ∃ φ : Matrix n n ℂ →ₚ[ℂ] ℂ, φ 1 = 1 ∧ ∀ M, φ M = star v ⬝ᵥ (M *ᵥ v) := by
   let L := (dotProductBilin ℂ ℂ (star v)).comp ((mulVecBilin ℂ ℂ).flip v)
   let φ : Matrix n n ℂ →ₚ[ℂ] ℂ := PositiveLinearMap.mk₀ L fun M hM ↦
@@ -217,7 +220,8 @@ theorem exists_vector_state (v : n → ℂ) (hv : star v ⬝ᵥ v = 1) :
 /-- **Density-matrix states.** For a finite index type with decidable equality and a positive
 semidefinite complex matrix `ρ` of trace one, the functional `M ↦ trace (ρ * M)` is positive
 for the positive semidefinite order and takes the value one at the identity. -/
-theorem exists_density_state (ρ : Matrix n n ℂ) (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
+theorem exists_density_state [DecidableEq n] (ρ : Matrix n n ℂ)
+    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     ∃ φ : Matrix n n ℂ →ₚ[ℂ] ℂ, φ 1 = 1 ∧ ∀ M, φ M = (ρ * M).trace := by
   let L := (traceLinearMap n ℂ ℂ).comp (LinearMap.mul ℂ (Matrix n n ℂ) ρ)
   have hL (M : Matrix n n ℂ) (hM : 0 ≤ M) : 0 ≤ L M := by
@@ -228,5 +232,28 @@ theorem exists_density_state (ρ : Matrix n n ℂ) (hρ : ρ.PosSemidef) (htr : 
   refine ⟨PositiveLinearMap.mk₀ L hL, ?_, fun _ ↦ rfl⟩
   change (ρ * 1).trace = 1
   rwa [mul_one]
+
+/-- **Computational-basis probabilities of a density matrix.** The real diagonal entries of a
+positive semidefinite complex matrix of trace one form a probability distribution. -/
+theorem PosSemidef.diagonal_isDist (ρ : Matrix n n ℂ)
+    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
+    IsDist (fun i => (ρ i i).re) := by
+  classical
+  constructor
+  · intro i
+    exact (Complex.nonneg_iff.mp hρ.diag_nonneg).1
+  · have h := congrArg Complex.re htr
+    simpa [Matrix.trace] using h
+
+/-- **Tensor products of density matrices.** The Kronecker product of two positive
+semidefinite complex matrices of trace one is positive semidefinite and has trace one. -/
+theorem density_tensor_product {m n : Type*} [Fintype m] [Fintype n]
+    (A : Matrix m m ℂ) (B : Matrix n n ℂ)
+    (hA : A.PosSemidef) (hB : B.PosSemidef)
+    (htrA : A.trace = 1) (htrB : B.trace = 1) :
+    (A ⊗ₖ B).PosSemidef ∧ (A ⊗ₖ B).trace = 1 := by
+  classical
+  refine ⟨hA.kronecker hB, ?_⟩
+  rw [Matrix.trace_kronecker, htrA, htrB, one_mul]
 
 end Matrix

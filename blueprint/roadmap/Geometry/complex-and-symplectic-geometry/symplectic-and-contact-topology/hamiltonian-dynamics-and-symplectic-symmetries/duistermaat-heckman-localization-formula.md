@@ -10,8 +10,6 @@ $$
 \int_M e^{i\langle \mu, X \rangle}\,\frac{\omega^n}{n!} = (2\pi)^n \sum_{p \in M^{T^k}} \frac{e^{i\langle \mu(p), X \rangle}}{\prod_{j=1}^n \bigl(i\,\alpha_{p, j}(X)\bigr)}.
 $$
 
-For the unit sphere $S^2$ with $\omega = d\theta \wedge dh$ and $S^1$-rotation moment map $\mu = h \in [-1, 1]$ (weights $+1$ at $h = 1$ and $-1$ at $h = -1$), both sides equal $4\pi (\sin t)/t$ for $t \neq 0$, approaching the area $4\pi$ as $t \to 0$. Under the opposite moment-map sign convention $\iota_{X_\xi}\omega = -d\langle \mu, \xi \rangle$, the denominator factor $i\,\alpha_{p,j}(X)$ is replaced by $-i\,\alpha_{p,j}(X)$.
-
 ## Depends on
 
 - [Hamiltonian Lie group actions and equivariant moment maps](hamiltonian-group-action-and-moment-map.md)

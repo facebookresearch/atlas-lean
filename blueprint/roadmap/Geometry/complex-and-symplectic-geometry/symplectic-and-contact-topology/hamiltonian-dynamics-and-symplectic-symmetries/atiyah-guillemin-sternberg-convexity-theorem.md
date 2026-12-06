@@ -12,8 +12,6 @@ Let $(M, \omega)$ be a compact connected symplectic manifold of dimension $2n$ (
     \mu(M) = \operatorname{conv}\!\bigl(\mu(M^{T^k})\bigr) = \operatorname{conv}\{c_1, \dots, c_m\}.
     $$
 
-Both compactness and connectedness of $M$ are required: on a disconnected union of two $2$-spheres with disjoint moment intervals, convexity fails, and on noncompact $\mathbb C$ with quadratic moment map, boundedness fails.
-
 ## Depends on
 
 - [Hamiltonian Lie group actions and equivariant moment maps](hamiltonian-group-action-and-moment-map.md)
