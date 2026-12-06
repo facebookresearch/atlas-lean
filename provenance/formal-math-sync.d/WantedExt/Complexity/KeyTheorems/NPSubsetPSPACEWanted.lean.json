@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/KeyTheorems/NPSubsetPSPACEWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2be9864e98e34b0e2894c5db28f0c78d3a1e3bf41fd2829abde08c8709c360f5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Move the proved `np_subset_pspace` to CSLibExt/Complexity/KeyTheorems/NPSubsetPSPACE.lean and re-export it here.", "upstream_sha256": "a5248bafc1f9de424378cb232fbfb5b36382ea142e04f9b5920b4b7099985384"}
+  ]
+}
