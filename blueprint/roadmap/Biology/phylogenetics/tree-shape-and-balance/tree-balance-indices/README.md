@@ -9,7 +9,7 @@ Shape statistics of rooted bifurcating phylogenetic trees that measure how evenl
 - [Colless Index node of le](colless-index-node-of-le.md)
 - [Colless Index relabel](colless-index-relabel.md)
 - [Relabel](relabel-2.md)
-- [Colless Index eq](colless-index-eq.md)
+- [The Colless index is invariant under swapping children](colless-index-eq.md)
 - [Card leaves](card-leaves.md)
 - [Colless Index eq zero](colless-index-eq-zero.md)
 - [Colless Index eq zero iff](colless-index-eq-zero-iff.md)
