@@ -52,14 +52,23 @@ private theorem read_scalar (n : ℤ) : read (Ext.mk₀ (n • 𝟙 Z)) = n := b
   have he : Ext.addEquiv₀ (Ext.mk₀ (n • 𝟙 Z)) = n • 𝟙 Z :=
     Ext.addEquiv₀.apply_symm_apply (n • 𝟙 Z)
   have h : diagonal ≫ (n • 𝟙 Z).hom.app (op T) ≫ Pi.π _ coordinate = n • 𝟙 M := by
-    change Pi.lift (fun (_ : Φ.fiber.obj T) ↦ 𝟙 M) ≫
-      (n • 𝟙 (Z.obj.obj (op T))) ≫ Pi.π _ coordinate = n • 𝟙 M
-    rw [Preadditive.zsmul_comp, Category.id_comp, Preadditive.comp_zsmul,
-      Pi.lift_π]
+    let P : AddCommGrpCat.{0} := ∏ᶜ (fun (_ : Φ.fiber.obj T) ↦ M)
+    let d : M ⟶ P := Pi.lift (fun _ ↦ 𝟙 M)
+    let p : P ⟶ M := Pi.π _ coordinate
+    change d ≫ (n • 𝟙 P) ≫ p = n • 𝟙 M
+    have hs : (n • 𝟙 P) ≫ p = n • p :=
+      (Preadditive.zsmul_comp (𝟙 P) p n).trans
+        (congrArg (fun a : P ⟶ M ↦ n • a) (Category.id_comp p))
+    have hd : d ≫ p = 𝟙 M := Pi.lift_comp_π (fun _ ↦ 𝟙 M) coordinate
+    exact (congrArg (fun a : P ⟶ M ↦ d ≫ a) hs).trans
+      ((Preadditive.comp_zsmul d p n).trans (congrArg (fun a : M ⟶ M ↦ n • a) hd))
   dsimp only [read]
   rw [he, h]
   change n • (1 : ℤ) = n
-  simp only [zsmul_eq_mul, mul_one]
+  simp only [zsmul_eq_mul, mul_one, Int.cast_eq]
+
+private theorem read_zero : read (0 : Ext.{0} Z Z 0) = 0 := by
+  simpa only [zero_smul, Ext.mk₀_zero] using read_scalar 0
 
 private instance sourceExt : HasExt.{0} C := inferInstance
 private instance sourceResolutions : HasInjectiveResolutions C := inferInstance
@@ -86,7 +95,7 @@ private def rawKernel : S.g.hom.ker := by
   have hn : (ComplexShape.up ℕ).next 0 = 1 :=
     ComplexShape.next_eq' _ (ComplexShape.up_mk 0 1 rfl)
   have h : cycle ≫ I.cocomplex.d 0 ((ComplexShape.up ℕ).next 0) = 0 := by
-    simpa only [hn] using cycle_condition
+    exact hn.symm ▸ cycle_condition
   rw [h, Ext.mk₀_zero]
 
 private def rawHomology : S.homology := S.homologyπ (S.abCyclesIso.inv rawKernel)
@@ -106,8 +115,8 @@ private theorem native_input_chart : comparison.inv.app Z qThree = rawDerivedCla
 
 private theorem through_class : throughClass = qThree := by
   have h := ConcreteCategory.congr_hom (comparison.inv_hom_id_app Z) qThree
-  rw [native_input_chart] at h
-  exact h
+  change comparison.hom.app Z (comparison.inv.app Z qThree) = qThree at h
+  exact (congrArg (comparison.hom.app Z) native_input_chart).symm.trans h
 
 private def sourceTwoRoute : Ext.{0} Z Z 0 :=
   comparison.hom.app Z ((E₀.rightDerived 0).map coefficientTwo rawDerivedClass)
@@ -150,13 +159,13 @@ example : read throughClass = 3 := by
 
 example : rawDerivedClass ≠ 0 := by
   intro h
-  have hv : read throughClass = 0 := by
-    dsimp only [throughClass]
-    rw [h, map_zero]
-    dsimp only [read]
-    simp only [map_zero, zero_comp, comp_zero]
-  rw [through_class, read_scalar 3] at hv
-  norm_num at hv
+  have hz : throughClass = (0 : Ext.{0} Z Z 0) :=
+    (congrArg (comparison.hom.app Z) h).trans (map_zero (comparison.hom.app Z))
+  have hv : read throughClass = 0 := (congrArg read hz).trans read_zero
+  have hthree : read throughClass = 3 :=
+    (congrArg read through_class).trans (read_scalar 3)
+  have hfalse : (3 : ℤ) = 0 := hthree.symm.trans hv
+  norm_num at hfalse
 
 example : read sourceTwoRoute = 6 := by
   rw [actual_naturality, target_two_scalar]

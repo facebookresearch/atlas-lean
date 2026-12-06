@@ -43,9 +43,15 @@ theorem extEquivCohomologyClass_symm_mk_hom_normalized
     (I.extEquivCohomologyClass.symm (CohomologyClass.mk z)).hom =
       (ShiftedHom.map (Cocycle.equivHomShift.symm z) DerivedCategory.Q).comp
         (ShiftedHom.mk₀ 0 rfl (inv (DerivedCategory.Q.map I.ι'))) (zero_add (n : ℤ)) := by
-  simpa only [DerivedCategory.singleFunctorIsoCompQ, Iso.refl_hom, NatTrans.id_app,
-    Iso.refl_inv, Category.comp_id, ShiftedHom.mk₀_id_comp] using
-    I.extEquivCohomologyClass_symm_mk_hom z
+  have hnative := I.extEquivCohomologyClass_symm_mk_hom z
+  simp only [DerivedCategory.singleFunctorIsoCompQ, Iso.refl_hom, NatTrans.id_app,
+    Iso.refl_inv, ShiftedHom.mk₀_id_comp] at hnative
+  exact hnative.trans (congrArg
+    (fun a : DerivedCategory.Q.obj I.cochainComplex ⟶
+        (DerivedCategory.singleFunctor C 0).obj Y ↦
+      (ShiftedHom.map (Cocycle.equivHomShift.symm z) DerivedCategory.Q).comp
+        (ShiftedHom.mk₀ 0 rfl a) (zero_add (n : ℤ)))
+    (Category.comp_id (inv (DerivedCategory.Q.map I.ι'))))
 
 end Normalization
 
@@ -73,6 +79,12 @@ theorem mk₀_comp_extEquivCohomologyClass_symm_mk (g : X' ⟶ X)
     I.extEquivCohomologyClass_symm_mk_hom_normalized, hraw,
     ShiftedHom.map_comp, ShiftedHom.map_mk₀]
   simp only [ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀, Category.assoc]
+  exact congrArg
+    (fun a : (DerivedCategory.singleFunctor C 0).obj X' ⟶
+        (DerivedCategory.singleFunctor C 0).obj X ↦
+      a ≫ ShiftedHom.map (Cocycle.equivHomShift.symm z) DerivedCategory.Q ≫
+        (inv (DerivedCategory.Q.map I.ι'))⟦(n : ℤ)⟧')
+    (DerivedCategory.Q_map_single_map C 0 g).symm
 
 end Precomp
 
@@ -89,9 +101,11 @@ variable {C : Type uC} {D : Type uD} [Category.{vC} C] [Category.{vD} D]
     ((F.mapCochainComplexSingleFunctor 0).hom.app Y ≫ J.ι'))
   {n : ℕ}
 
+include h in
 /-- Mapping an actual resolution cocycle and then using the actual
 target-model map computes the native exact-functor map on Ext. The two
-Ext universes remain independent of the two Hom universes. -/
+Ext universes remain independent of the two Hom universes. The supplied
+homotopy identifies the two augmentation maps. -/
 theorem mapExactFunctor_extEquivCohomologyClass_symm_mk
     (z : Cocycle ((CochainComplex.singleFunctor C 0).obj X) I.cochainComplex (n : ℤ)) :
     (I.extEquivCohomologyClass.symm (CohomologyClass.mk z)).mapExactFunctor F =
@@ -107,13 +121,14 @@ theorem mapExactFunctor_extEquivCohomologyClass_symm_mk
         F.mapDerivedCategoryFactors.hom.app ((CochainComplex.singleFunctor C 0).obj X) ≫
           (k.map DerivedCategory.Q ≫
             (F.mapDerivedCategoryFactors.inv.app I.cochainComplex)⟦(n : ℤ)⟧') := by
-    simpa only [ShiftedHom.comp_map, ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀] using
-      ((Cocycle.equivHomShift.symm z).map_naturality_2 F.mapDerivedCategoryFactors).symm
+    simpa only [k, ShiftedHom.comp_map, ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀] using
+      (ShiftedHom.map_naturality_2
+        (Cocycle.equivHomShift.symm z) F.mapDerivedCategoryFactors).symm
   have hraw : Cocycle.equivHomShift.symm
       (((z.map F).precomp ((F.mapCochainComplexSingleFunctor 0).inv.app X)).postcomp q) =
         (ShiftedHom.mk₀ 0 rfl ((F.mapCochainComplexSingleFunctor 0).inv.app X)).comp
           (k.comp (ShiftedHom.mk₀ 0 rfl q) (zero_add (n : ℤ))) (add_zero (n : ℤ)) := by
-    simp only [Cocycle.equivHomShift_symm_postcomp, Cocycle.equivHomShift_symm_precomp,
+    simp only [k, Cocycle.equivHomShift_symm_postcomp, Cocycle.equivHomShift_symm_precomp,
       Cocycle.equivHomShift_symm_map, ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀,
       Category.assoc]
   apply Ext.ext
