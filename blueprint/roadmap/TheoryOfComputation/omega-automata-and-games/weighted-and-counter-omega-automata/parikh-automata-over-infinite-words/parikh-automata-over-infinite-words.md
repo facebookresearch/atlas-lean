@@ -13,17 +13,13 @@ A Parikh automaton is a finite automaton whose transitions also carry vectors of
 
 The corresponding automata are safety (SPA), synchronous and asynchronous reachability (sRPA, aRPA), synchronous and asynchronous Büchi (sBPA, aBPA) and co-Büchi (CPA) Parikh automata, each accepting the infinite words over $\Sigma$ processed by an accepting run.
 
-## Depends on
-
-- [Semilinear set of vectors](../../../context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/is-semilinear.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 All these acceptance conditions are conjunctive: acceptance needs accepting states and prefix sums in $C$ together; a disjunctive variant is equivalent, since whether a prefix ends in an accepting state can be recorded in the vectors and folded into $C$. For example (Example 2 of the source), take a one-state automaton with that state accepting, counting $a$ and $b$ in two coordinates, with $C = \{(n, n) : n \in \mathbb N\}$ or its complement $\bar C$. As reachability automata, both accept every infinite word over $\{a, b\}$, since the empty prefix is balanced and every odd-length prefix is unbalanced; as safety automata, both accept no word, for the same reason.
+
+Statement prerequisites:
+
+- [Semilinear set of vectors](../../../context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/is-semilinear.md)
 
 ## Sources
 
