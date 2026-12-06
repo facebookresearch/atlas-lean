@@ -15,9 +15,9 @@ public import CSLibExt.Complexity.NPComplete.OddHoleThroughVertexDefs
 /-!
 # EVEN HOLE THROUGH A GIVEN VERTEX: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.EvenHoleThroughVertexWanted` uses, moved here from that module so
-that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.EvenHoleThroughVertexWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
 
 INSTANCE: a graph `G = (V, E)` and a vertex `v ∈ V`. QUESTION: does `G` have an even hole
 containing `v`, i.e., an induced cycle of even length at least `4` through `v`?

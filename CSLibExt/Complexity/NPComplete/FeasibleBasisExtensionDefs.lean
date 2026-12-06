@@ -16,9 +16,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # FEASIBLE BASIS EXTENSION: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.FeasibleBasisExtensionWanted` uses, moved here from that module so
-that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.FeasibleBasisExtensionWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
 
 Given an `m × n` integer matrix `A` with `m < n`, an integer column vector `a` of length `m`,
 and a subset `S` of the columns of `A` with `|S| < m`, is there a feasible basis `B` for

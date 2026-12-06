@@ -18,9 +18,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # RECOGNITION OF CPG GRAPHS: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.CPGRecognitionWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CPGRecognitionWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
 
 INSTANCE: a graph `G = (V, E)`. QUESTION: is `G` a CPG graph (ISGCI `gc_1336`)? In the words of
 Champseix, Galby, Munaro and Ries (2021): "a graph `G = (V, E)` is a CPG graph if there exists a

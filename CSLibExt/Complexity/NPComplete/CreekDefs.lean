@@ -18,8 +18,8 @@ public import Mathlib.Data.Finset.Card
 /-!
 # CREEK: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.CreekWanted` uses, moved here from that module so that its proof
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CreekWanted` use, moved here from that module so that their proofs
 can import them from `CSLibExt`.
 
 Uejima and Oe (Section 1) define the Creek Decision Problem (the 4-Creek Decision Problem):

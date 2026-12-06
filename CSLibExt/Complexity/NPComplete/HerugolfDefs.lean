@@ -17,9 +17,9 @@ public import Mathlib.Data.Fin.VecNotation
 /-!
 # HERUGOLF: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.HerugolfWanted` uses, moved here from that module so that its proof
-can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.HerugolfWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
 
 INSTANCE: a rectangular grid in which some cells hold a ball (a circle with a positive number),
 some cells are holes (H) and some cells are water hazards (gray cells); every other cell is

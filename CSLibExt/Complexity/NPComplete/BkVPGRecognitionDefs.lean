@@ -15,9 +15,9 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # RECOGNITION OF B_k-VPG graphs (fixed k): definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.BkVPGRecognitionWanted` uses, moved here from that module so that
-its proof can import them from `CSLibExt`. `BOneEPGRecognitionDefs` and `EvolominoDefs` build on
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.BkVPGRecognitionWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`. `BOneEPGRecognitionDefs` and `EvolominoDefs` build on
 them.
 
 Fix an integer `k ≥ 0`.

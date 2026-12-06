@@ -15,9 +15,9 @@ public import CSLibExt.Complexity.NPComplete.ACMatchingDefs
 /-!
 # AC-UNIFICATION: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.ACUnificationWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ACUnificationWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
 
 INSTANCE: a finite set of function symbols with arities, some of the binary ones declared
 associative-commutative (AC), and two first-order terms `s` and `t` over these symbols and a

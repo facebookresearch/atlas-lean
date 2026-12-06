@@ -16,9 +16,9 @@ public import MathlibExt.Combinatorics.RationalSimplicialHomologyShared
 /-!
 # COLLAPSE OF A 3-COMPLEX TO A 1-COMPLEX: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.CollapseToOneComplexWanted` uses, moved here from that module so
-that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CollapseToOneComplexWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
 
 INSTANCE: a finite 3-dimensional simplicial complex `K`. QUESTION: does `K` collapse to some
 1-dimensional complex?

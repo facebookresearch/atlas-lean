@@ -15,9 +15,9 @@ public import CSLibExt.Complexity.NPComplete.MinimumAreaPolygonalizationDefs
 /-!
 # MAXIMUM AREA POLYGONALIZATION: definitions
 
-This is the definition that the `theorem_wanted` statements of
+These are the definitions that the `theorem_wanted` statements of
 `WantedExt.Complexity.NPComplete.MaximumAreaPolygonalizationWanted` use, moved here from that
-module so that their proofs can import it from `CSLibExt`.
+module so that their proofs can import them from `CSLibExt`.
 
 INSTANCE: a finite set `S` of points in the plane with integer coordinates, and a rational `A`.
 QUESTION: is there a simple polygon with vertex set exactly `S` and area at least `A`?

@@ -17,9 +17,9 @@ public import MathlibExt.Combinatorics.RationalSimplicialHomologyShared
 /-!
 # d-COLLAPSIBILITY: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.DCollapsibilityWanted` uses, moved here from that module so that
-its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.DCollapsibilityWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
 
 Fix an integer `d ≥ 4`. INSTANCE: a finite (abstract) simplicial complex `K`, that is, a finite
 set system closed under taking subsets. QUESTION: is `K` `d`-collapsible?
