@@ -9,7 +9,7 @@ Divergence-free Sobolev spaces $H$ and $V$, the Helmholtz–Leray projection, Le
 
 ## Related topics
 
-- [Global regularity of the three-dimensional Navier–Stokes equations](../../viscous-dispersive-and-kinetic-evolution/global-regularity-of-the-navier-stokes-equations.md)
+- [Global regularity of the three-dimensional Navier–Stokes equations (open problem)](../../viscous-dispersive-and-kinetic-evolution/global-regularity-of-the-navier-stokes-equations.md)
 
 ## Sources
 

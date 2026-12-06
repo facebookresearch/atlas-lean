@@ -1,6 +1,6 @@
 # Strong maximum principle for uniformly parabolic operators
 
-A classical subsolution of a second-order uniformly parabolic equation on a connected cylinder that attains a nonnegative maximum at an interior or top-boundary point must be constant at all earlier times.
+A classical subsolution of a second-order uniformly parabolic equation with nonnegative zeroth-order coefficient on a connected cylinder that attains a nonnegative maximum at an interior or top-boundary point must be constant at all earlier times.
 
 Let $U \subseteq \mathbb{R}^n$ be a bounded, connected, open set, let $T > 0$, let $U_T = U \times (0, T]$, and let $\Gamma_T = \overline{U_T} \setminus U_T$ be the parabolic boundary. Let $Lu = -\sum_{i,j} a^{ij}(x,t) u_{x_i x_j} + \sum_i b^i(x,t) u_{x_i} + c(x,t) u$ be uniformly elliptic with symmetric $a^{ij} = a^{ji}$ and continuous bounded coefficients on $U_T$. Suppose $u \in C^{2,1}(U_T) \cap C(\overline{U_T})$ satisfies $u_t + Lu \le 0$ in $U_T$.
 
