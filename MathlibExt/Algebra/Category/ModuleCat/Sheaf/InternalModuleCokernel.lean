@@ -42,12 +42,6 @@ local notation "E" => moduleSheafEquivalence
 local notation "S" => underlyingRingSheaf
 local notation "L" => PresheafOfModules.sheafification
 
-/-- The native sheafification adjunction with the identity scalar map. -/
-abbrev fixedModuleSheafificationAdj (T : Sheaf J RingCat.{w}) :
-    PresheafOfModules.sheafification.{w} (𝟙 T.obj) ⊣
-      SheafOfModules.forget T ⋙ PresheafOfModules.restrictScalars (𝟙 T.obj) :=
-  PresheafOfModules.sheafificationAdjunction (𝟙 T.obj)
-
 variable {M N P : SheafOfModules.{w} (S J R)} (f : M ⟶ N)
 
 /-- The associated sheaf of the native presheaf-module cokernel, viewed as an internal module. -/
@@ -56,7 +50,7 @@ abbrev internalSheafifiedCokernel (f : M ⟶ N) :=
 
 private def sheafifiedCokernelIso :
     (L (𝟙 (S J R).obj)).obj (cokernel f.val) ≅ cokernel f := by
-  let adj := fixedModuleSheafificationAdj J (S J R)
+  let adj := PresheafOfModules.sheafificationAdjunction.{w} (𝟙 (S J R).obj)
   letI : IsIso adj.counit := inferInstanceAs
     (IsIso (PresheafOfModules.sheafificationAdjunction.{w} (𝟙 (S J R).obj)).counit)
   exact PreservesCokernel.iso (L (𝟙 (S J R).obj)) f.val ≪≫
@@ -65,10 +59,11 @@ private def sheafifiedCokernelIso :
 
 private theorem sheafifiedCokernelIso_π :
     (L (𝟙 (S J R).obj)).map (cokernel.π f.val) ≫ (sheafifiedCokernelIso J R f).hom =
-      (fixedModuleSheafificationAdj J (S J R)).counit.app N ≫ cokernel.π f := by
+      (PresheafOfModules.sheafificationAdjunction.{w} (𝟙 (S J R).obj)).counit.app N ≫
+        cokernel.π f := by
   simp only [sheafifiedCokernelIso, Iso.trans_hom, PreservesCokernel.π_iso_hom_assoc]
   exact cokernel.π_desc ((L (𝟙 (S J R).obj)).map f.val)
-    ((fixedModuleSheafificationAdj J (S J R)).counit.app N ≫ cokernel.π f) _
+    ((PresheafOfModules.sheafificationAdjunction.{w} (𝟙 (S J R).obj)).counit.app N ≫ cokernel.π f) _
 
 /-- The native sheaf-module cokernel corresponds to the sheafified presheaf quotient under
  the actual fixed-ring equivalence. -/
@@ -81,7 +76,7 @@ def internalSheafifiedCokernelIso :
 on the already-sheaf target before mapping the native presheaf quotient. -/
 def internalSheafifiedCokernelπ : (E J R).inverse.obj N ⟶ internalSheafifiedCokernel J R f :=
   (E J R).inverse.map
-    (inv ((fixedModuleSheafificationAdj J (S J R)).counit.app N) ≫
+    (inv ((PresheafOfModules.sheafificationAdjunction.{w} (𝟙 (S J R).obj)).counit.app N) ≫
       (L (𝟙 (S J R).obj)).map (cokernel.π f.val))
 
 /-- The comparison carries the actual internal image of the native cokernel projection to
@@ -95,7 +90,7 @@ theorem internalSheafifiedCokernelIso_π :
   congr 1
   apply (cancel_mono (sheafifiedCokernelIso J R f).hom).1
   rw [Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc]
-  let c := (fixedModuleSheafificationAdj J (S J R)).counit.app N
+  let c := (PresheafOfModules.sheafificationAdjunction.{w} (𝟙 (S J R).obj)).counit.app N
   let e := (L (𝟙 (S J R).obj)).obj N.val
   calc
     cokernel.π f = inv c ≫ c ≫ cokernel.π f := (IsIso.inv_hom_id_assoc c _).symm
@@ -108,7 +103,7 @@ theorem internalSheafifiedCokernelπ_apply (U : Cᵒᵖ) (s : N.val.obj U) :
     (internalSheafifiedCokernelπ J R f).hom.hom.app U s =
       (CategoryTheory.toSheafify J (cokernel f.val).presheaf).app U
         ((cokernel.π f.val).app U s) := by
-  let adj := fixedModuleSheafificationAdj J (S J R)
+  let adj := PresheafOfModules.sheafificationAdjunction.{w} (𝟙 (S J R).obj)
   let G := SheafOfModules.forget (S J R) ⋙ PresheafOfModules.restrictScalars (𝟙 (S J R).obj)
   let p := cokernel.π f.val
   have hη : adj.unit.app (G.obj N) = G.map (inv (adj.counit.app N)) := by
