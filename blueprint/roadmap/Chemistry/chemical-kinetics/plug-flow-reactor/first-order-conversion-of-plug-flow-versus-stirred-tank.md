@@ -26,9 +26,9 @@ $r(c) = k/c$ with $c_{Af} = 1$ and $k\tau = 1/4$, the plug-flow balance $dc/d\ta
 outlet $c = 1/\sqrt{2}$, while the stirred-tank balance $c_{Af} - c = \tau\, r(c)$ gives
 $c = 1/2$: the stirred tank converts more.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [A constant-flow plug-flow reactor is a batch reactor in residence time](plug-flow-reactor-as-a-batch-reactor-in-residence-time.md), for the plug-flow outlet
 - [Uniqueness of the first-order solution](../rate-laws/first-order-sol-unique.md), for the batch state $c_{Af} e^{-k\tau}$
