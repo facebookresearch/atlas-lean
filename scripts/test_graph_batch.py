@@ -1995,16 +1995,24 @@ class Batches(unittest.TestCase):
         result = self.tool("make", "--base", after)
         self.assertEqual(result.returncode, 1)
         self.assertIn("would skip the Lean merged in between", result.stderr)
-        # A graph pull request whose commit copies the trailers is no batch: the next batch still starts where the
-        # last one ended.
+        # A graph pull request whose commit copies the trailers is no batch, but its message carries a batch's trailers:
+        # base stops on it, naming its merge, rather than pass it over unseen, until a reviewed pull request lists that
+        # merge as resolved; the next batch then still starts where the last one ended.
         self.git("switch", "-q", "-c", "topic-8")
         page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
         page.write_text(page.read_text() + "\nA remark.\n")
         self.git("commit", "-q", "-am", f"Edit a page\n\nGraph-sync-base: {self.base}\n"
                                         f"Graph-sync-through: {self.git('rev-parse', 'main')}\n")
+        copied = self.git("rev-parse", "HEAD")
         self.git("switch", "-q", "main")
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #8 from someone/topic-8", "topic-8")
+        merge = self.git("rev-parse", "HEAD")
         self.bodies["8"] = "Graph: none\n"
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{merge} merged {copied}, whose message is a batch's, but its re-check fails: it carries "
+                      "Graph-sync trailers, but it is neither a batch of main", result.stderr)
+        self.resolve(9, f"{merge} A graph pull request whose commit copied a batch's trailers.")
         self.assertIn(f"The next batch starts from {through}.", self.tool("base").stdout)
         # verify refuses a batch whose base is after it.
         self.assertEqual(self.tool("make").returncode, 0)
@@ -5215,6 +5223,226 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn(f"merged {head}, whose message is a refresh's, but its re-check fails: {commit} merges cleanly",
                       result.stderr)
+
+    def trailing_change(self) -> None:
+        """What a graph pull request merged after a batch was made writes beside the batch's files: a declaration's
+        page, row and docstring digest, a placement, and a planned page listed on a folder page the batch extends, so
+        that git cannot merge the links file, that folder page, scripts/taxonomy.json or scripts/wiki-sync.json."""
+        self.cosets()
+        self.place({"MathlibExt/Algebra/Quotients": {"to": "Algebra/groups", "title": "Group basics"}})
+        self.planned("Algebra/groups/sylow-theorems/later.md", "af_" + "e1" * 12)
+
+    def union(self, ours, theirs):
+        """Two JSON values joined key by key, recursively, the first's value wherever the two differ."""
+        if isinstance(ours, dict) and isinstance(theirs, dict):
+            return {key: self.union(ours[key], theirs[key]) if key in ours and key in theirs
+                    else ours.get(key, theirs.get(key)) for key in {**ours, **theirs}}
+        return ours
+
+    def trailing(self, head: str, onto: str, commit: str, change=None, subject: str | None = None,
+                 trailers: str | None = None) -> str:
+        """A trailing merge of *onto* into *head*, the batch *commit* or a trailing merge of it, made by hand as batch
+        6's pull request trails main: git's merge, each file git cannot merge resolved as the union of the two sides,
+        the JSON files key by key (union) and the others by taking git's conflict markers out, then *change*, if given,
+        run on the checkout; with the subject that names *onto* and the batch, or *subject*, and the batch's trailers,
+        or *trailers*. main is left where it was."""
+        self.git("switch", "-q", "--detach", head)
+        subprocess.run(["git", "-C", str(self.root), "-c", "merge.conflictStyle=merge", "merge", "-q", "--no-ff",
+                        "--no-commit", onto], capture_output=True)
+        for path in self.git("diff", "--name-only", "--diff-filter=U").split():
+            target = self.root / path
+            if path.endswith(".json"):
+                merged = self.union(*(json.loads(self.shown(stage, path)) for stage in (":2", ":3")))
+                target.write_text(self.taxonomy_text(merged) if path == "scripts/taxonomy.json" else
+                                  json.dumps(merged, indent=0, ensure_ascii=False, sort_keys=True) + "\n")
+            else:
+                target.write_text("".join(line for line in target.read_text().splitlines(keepends=True)
+                                          if not line.startswith(("<<<<<<< ", "=======", ">>>>>>> "))))
+        if change:
+            change()
+        self.git("add", "-A")
+        if trailers is None:
+            trailers = "".join(f"{line}\n" for line in self.git("log", "-1", "--format=%B", commit).splitlines()
+                               if line.startswith("Graph-sync-"))
+        subject = subject or f"Merge main at {onto[:12]} into the graph-sync batch {commit[:12]}"
+        self.git("commit", "-q", "--cleanup=verbatim", "-m", f"{subject}\n" + (f"\n{trailers}" if trailers else ""))
+        link = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        return link
+
+    def merged_batches(self) -> list[list]:
+        """What graph_batch.merged_batches finds merged into main: [number, batch, base, through] for each batch."""
+        result = subprocess.run([sys.executable, "-c", "import json, sys; sys.path.insert(0, 'scripts'); import "
+                                 "graph_batch as batch; "
+                                 "print(json.dumps(batch.merged_batches(batch.commit_of('HEAD'))))"],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_a_batch_merged_through_a_trailing_merge_is_the_last_batch(self) -> None:
+        # Batch 6's case: main moves on beside the batch's own pages, rows, placements and digests, and the batch's pull
+        # request trails it, its head a merge of main made by hand, each file git cannot merge resolved as the union of
+        # both sides. Landed, it is the last batch, ending where the batch ends, and the next batch starts there.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.trailing_change)
+        self.assertEqual(self.conflicted(main, commit), ["blueprint/links/Algebra.jsonl",
+                                                         "blueprint/roadmap/Algebra/groups/sylow-theorems/README.md",
+                                                         "scripts/taxonomy.json", "scripts/wiki-sync.json"])
+        head = self.trailing(commit, main, commit)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", head).split()[1:], [commit, main])
+        self.assertEqual(self.merged_batch(head), commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", head)
+        self.bodies["10"] = "Graph: batch\n"
+        following = self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_trailing"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.\nThe next batch starts from {through}.",
+                      result.stdout)
+        self.assertEqual(self.merged_batches(), [[10, commit, self.base, through]])
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to {following}", result.stdout)
+        made = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", following)
+        result = self.tool("verify", made)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_batch_merged_through_two_trailing_merges_is_the_last_batch(self) -> None:
+        # The batch's pull request trails main twice, the second merge on the first: the chain leads to the batch, which
+        # stays the last one, from its own base up to its own through.
+        commit, through = self.batch_on_main()
+        first_main = self.graph_pr(9, self.trailing_change)
+        first = self.trailing(commit, first_main, commit)
+        again = ("Algebra/groups/sylow-theorems/again.md", "af_" + "e2" * 12)
+        second_main = self.graph_pr(10, lambda: (self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"),
+                                                 self.planned(*again)))
+        self.assertNotEqual(self.conflicted(second_main, first), [])
+        second = self.trailing(first, second_main, commit)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", second).split()[1:], [first, second_main])
+        self.assertEqual(self.merged_batch(second), commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", second)
+        self.bodies["11"] = "Graph: batch\n"
+        self.merge(12, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_two_trailing"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.\nThe next batch starts from {through}.",
+                      result.stdout)
+        self.assertEqual(self.merged_batches(), [[11, commit, self.base, through]])
+
+    def test_a_trailing_merge_its_recheck_refuses_stops_base_unless_resolved(self) -> None:
+        # A merged head whose first line is a trailing merge's but that is no such merge, or whose re-check fails, stops
+        # base, naming its merge, rather than let the next batch restart from the batch before; once a reviewed pull
+        # request lists that merge as resolved, base passes over it.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.trailing_change)
+        topic = self.git("rev-parse", f"{main}^2")
+        readme, links, digests = ("blueprint/roadmap/Algebra/groups/sylow-theorems/README.md",
+                                  "blueprint/links/Algebra.jsonl", "scripts/wiki-sync.json")
+        page = "blueprint/roadmap/Algebra/rings/units-of-a-ring/units.md"
+        cosets = json.loads(self.shown(main, digests))["docstrings"]["Ext.cosets"]
+        row = json.dumps({"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/sylow-theorems/stray.md"}],
+                          "id": "af_" + "f0" * 12})
+
+        def edit(path: str, old: str, new: str) -> None:
+            target = self.root / path
+            self.assertEqual(target.read_text().count(old), 1)
+            target.write_text(target.read_text().replace(old, new))
+
+        def append(path: str, line: str) -> None:
+            target = self.root / path
+            target.write_text(target.read_text() + line + "\n")
+
+        def other_digest() -> None:
+            state = self.root / digests
+            values = json.loads(state.read_text())["docstrings"]
+            state.write_text(json.dumps({"docstrings": dict(sorted({**values, "Ext.fields": "0" * 16}.items()))},
+                                        indent=0, ensure_ascii=False) + "\n")
+
+        def main_with(number: int, change) -> str:
+            self.git("reset", "-q", "--hard", through)
+            return self.merge(number, change)
+
+        shape = lambda head, onto: (
+            "it is no trailing merge of a batch of main: a merge whose first parent is the batch, a refresh of it or a "
+            "trailing merge of either, whose second is a commit of main's first-parent history that descends from the "
+            "one the first parent stands on, with the subject that names it and the batch")
+        union = lambda path, why: lambda head, onto: (
+            f"{head} does not resolve {path} as the union of {commit} and {onto}: {why}")
+        cases = [
+            ("drops a folder page's line", None, {"change": lambda: edit(readme, "- [Later](later.md)\n", "")},
+             union(readme, "its non-blank lines are not the set of the parents': it drops 1 and adds 0")),
+            ("adds a row", None, {"change": lambda: append(links, row)},
+             union(links, "its rows are not the set of the parents': it drops 0 and adds 1")),
+            ("changes a JSON value", None, {"change": lambda: edit(digests, cosets, "f" * 16)},
+             union(digests, "it is not the key-union of the parents' files")),
+            ("takes one of two JSON values", lambda: main_with(120, other_digest), {},
+             union(digests, "the parents give /docstrings/Ext.fields different values")),
+            ("resolves a page", lambda: main_with(121, lambda: self.write(page, "# Units\n\nAnother page.\n")), {},
+             lambda head, onto: f"git cannot merge {page} when {head} merges {onto} into {commit}, which a trailing "
+                                "merge may not resolve"),
+            ("changes a file git merges cleanly", None,
+             {"change": lambda: self.add("MathlibExt/Algebra/Groups.lean", "smuggled")},
+             lambda head, onto: f"{head} changes MathlibExt/Algebra/Groups.lean, which git merges cleanly from "
+                                f"{commit} and {onto}"),
+            ("merges a commit off main's first-parent history", lambda: topic, {}, shape),
+            ("names another batch", None,
+             {"subject": f"Merge main at {main[:12]} into the graph-sync batch {'c' * 12}"}, shape),
+            ("names another commit of main", None,
+             {"subject": f"Merge main at {through[:12]} into the graph-sync batch {commit[:12]}"}, shape),
+            ("drops a trailer", None, {"trailers": f"Graph-sync-base: {self.base}\n"},
+             lambda head, onto: f"{head} does not carry the trailers of the batch {commit}, byte for byte"),
+            ("adds a space to a trailer", None,
+             {"trailers": f"Graph-sync-base: {self.base} \nGraph-sync-through: {through}\n"},
+             lambda head, onto: f"{head} does not carry the trailers of the batch {commit}, byte for byte"),
+        ]
+        for number, (name, setup, options, problem) in enumerate(cases, 20):
+            with self.subTest(case=name):
+                self.git("reset", "-q", "--hard", main)
+                onto = setup() if setup else main
+                head = self.trailing(commit, onto, commit, **options)
+                self.assertEqual(self.merged_batch(head), "refused")
+                self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-1", head)
+                merge = self.git("rev-parse", "HEAD")
+                self.bodies[str(number)] = "Graph: batch\n"
+                result = self.tool("base")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"{merge} merged {head}, whose message is a trailing merge's, but its re-check fails: "
+                              f"{problem(head, onto)}. Until that merge is resolved", result.stderr)
+                self.resolve(number + 50, f"{merge} A trailing merge that the tool refuses, understood.")
+                result = self.tool("base")
+                self.assertIn("No batch on this branch yet", result.stdout)
+                self.assertNotIn("re-check fails", result.stderr)
+
+    def test_a_merged_head_that_carries_a_batchs_trailers_is_a_batch_or_stops_base(self) -> None:
+        # Charles's condition: a merged head whose message carries a batch's trailers is a batch, a refresh or a
+        # trailing merge, or base stops on it. The same merge of main into the batch, with the trailing merge's subject,
+        # is the batch; with another subject, it stops base, as does a commit of one parent that copies the trailers;
+        # without the trailers, it is an ordinary pull request, as is a subject that only starts as a trailing merge's.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.trailing_change)
+        trailed = self.trailing(commit, main, commit)
+        tree, trailers = self.git("rev-parse", f"{trailed}^{{tree}}"), self.git("log", "-1", "--format=%B", trailed)
+        trailers = trailers.split("\n\n", 1)[1]
+        plain = "Merge branch 'main' into viviencabannes/graph-sync-batch-6"
+        heads = {subject: self.git("commit-tree", tree, *parents, "-m", subject)
+                 for subject, parents in ((f"{plain}\n\n{trailers}", ("-p", commit, "-p", main)),
+                                          (f"Copy the batch\n\n{trailers}", ("-p", main)),
+                                          (plain, ("-p", commit, "-p", main)),
+                                          (f"Merge main at {main[:12]}", ("-p", commit, "-p", main)))}
+        self.assertEqual(self.merged_batch(trailed), commit)
+        self.assertEqual([self.merged_batch(head) for head in heads.values()], ["refused", "refused", None, None])
+        claim = heads[f"{plain}\n\n{trailers}"]
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", claim)
+        merge = self.git("rev-parse", "HEAD")
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{merge} merged {claim}, whose message is a batch's, but its re-check fails: it carries "
+                      "Graph-sync trailers, but it is neither a batch of main", result.stderr)
+        self.git("reset", "-q", "--hard", main)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", heads[plain])
+        result = self.tool("base")
+        self.assertIn("No batch on this branch yet", result.stdout)
+        self.assertNotIn("re-check fails", result.stderr)
 
     def merged_batch(self, head: str) -> str | None:
         """The batch that graph_batch.merged_batch finds *head* merges, run on main: None for no batch, and "refused"
