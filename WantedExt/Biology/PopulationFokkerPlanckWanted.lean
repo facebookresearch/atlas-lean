@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Biophysics.IntegrateAndFire.Frequency
 public import MathlibExt.Probability.Diffusion.FokkerPlanckGradient
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -21,20 +20,28 @@ namespace WantedExt.Biology.PopulationFokkerPlanckWanted
 open MeasureTheory Set Filter Topology
 open scoped ContDiff
 
-/-- Extend an active density linearly above threshold using its left derivative. -/
+/-- The extension of a density $p$ past the threshold $\theta$: $p(v)$ for $v \le \theta$, and
+$p(\theta) + (v - \theta)\, p'(\theta^-)$ for $v > \theta$, with $p'(\theta^-)$ the left
+derivative at $\theta$, taken to be $0$ when it does not exist. -/
 noncomputable def extendDensity (θ : ℝ) (p : ℝ → ℝ) (v : ℝ) : ℝ :=
   if v ≤ θ then p v else p θ + (v - θ) * derivWithin p (Iic θ) θ
 
-/-- The one-dimensional Ornstein–Uhlenbeck drift in the repository's diffusion coordinates. -/
+/-- The Ornstein–Uhlenbeck drift $b(x) = (V_L + \mu - x)/\tau$ on the real line (one coordinate),
+with time constant $\tau$, leak potential $V_L$ and mean input $\mu$. -/
 noncomputable def ouDrift (τ VL μ : ℝ) (x : Fin 1 → ℝ) : Fin 1 → ℝ :=
   fun _ => (VL + μ - x 0) / τ
 
-/-- Scalar probability flux, with the left trace at the absorbing threshold. -/
+/-- The probability flux
+$J(v) = \frac{V_L + \mu - v}{\tau}\, p(v) - \frac{\sigma^2}{2\tau}\, p'(v)$ of a density $p$,
+where $p$ is first extended past $\theta$ as in `extendDensity`, so that at $v = \theta$ the
+derivative is the left derivative. -/
 noncomputable def populationFlux (τ VL θ μ σ : ℝ) (p : ℝ → ℝ) (v : ℝ) : ℝ :=
   MathlibExt.Probability.FokkerPlanck.flux (σ ^ 2 / (2 * τ)) (ouDrift τ VL μ)
     (fun x => extendDensity θ p (x 0)) (fun _ => v) 0
 
-/-- The stationary profile with delayed-reset rate `q`; the Heaviside value at zero is one. -/
+/-- The stationary profile $\frac{2 q \tau}{\sigma} e^{-x^2} \int_x^y H(u - r)\, e^{u^2}\, du$ with
+delayed-reset rate $q$, where $x = (v - V_L - \mu)/\sigma$, $y = (\theta - V_L - \mu)/\sigma$,
+$r = (V_r - V_L - \mu)/\sigma$, and $H$ is the Heaviside step with $H(0) = 1$. -/
 noncomputable def stationaryProfile (τ VL θ Vr μ σ q v : ℝ) : ℝ :=
   (2 * q * τ / σ) * Real.exp (-((v - VL - μ) ^ 2) / σ ^ 2) *
     ∫ u in ((v - VL - μ) / σ)..((θ - VL - μ) / σ),

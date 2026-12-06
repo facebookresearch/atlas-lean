@@ -1,3 +1,4 @@
 # Ou Drift
 
-The one-dimensional Ornstein–Uhlenbeck drift in the repository's diffusion coordinates.
+The Ornstein–Uhlenbeck drift $b(x) = (V_L + \mu - x)/\tau$ on the real line (one coordinate),
+with time constant $\tau$, leak potential $V_L$ and mean input $\mu$.
