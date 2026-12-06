@@ -48,8 +48,10 @@ open FirstOrder FirstOrder.Language Cslib.Logic.FOL
 
 variable {L : Language.{u, v}}
 
-/-- The bounded formula `a ≤ b` with free variable `x` and `n` bounded variables, where `≤` is
-the quantifier-free formula `le` in two free variables and `a`, `b` are terms. -/
+/-- The bounded formula `le(a, b)` with free variable `x` and `n` bounded variables, obtained by
+substituting the terms `a` and `b` for the two free variables of the binary formula `le`, which
+may be any formula (the game-theoretic witnessing theorem requires it to be
+quantifier-free). -/
 def leAt (le : L.Formula (Fin 2)) {n : ℕ} (a b : L.Term (Fin 1 ⊕ Fin n)) :
     L.BoundedFormula (Fin 1) n :=
   (le.subst ![a, b]).relabel id
@@ -57,7 +59,8 @@ def leAt (le : L.Formula (Fin 2)) {n : ℕ} (a b : L.Term (Fin 1 ⊕ Fin n)) :
 /-- **Data of a bounded alternating formula with `k` rounds.** `bound (2 * i)` is the bound
 `tᵢ₊₁(x, y₁, x₁, …, yᵢ, xᵢ)` of `yᵢ₊₁`, and `bound (2 * i + 1)` is the bound
 `sᵢ₊₁(x, y₁, x₁, …, yᵢ₊₁)` of `xᵢ₊₁`; values at `n ≥ 2 * k` are not used. `matrix` is the
-matrix `ϕ(x, y₁, x₁, …, yₖ, xₖ)`. -/
+matrix `ϕ(x, y₁, x₁, …, yₖ, xₖ)`. The bounds guard an alternating prefix and the matrix may be
+any formula; the game-theoretic witnessing theorem requires it to be quantifier-free. -/
 structure BoundedAlternation (L : Language.{u, v}) (k : ℕ) where
   /-- The bound of the variable introduced at prefix depth `n`. -/
   bound : (n : ℕ) → L.Term (Fin 1 ⊕ Fin n)
@@ -76,8 +79,11 @@ def prefixFrom (le : L.Formula (Fin 2)) (bound : (n : ℕ) → L.Term (Fin 1 ⊕
               ((bound (n + 1)).relabel (Sum.map id Fin.castSucc)) ⟹
             prefixFrom le bound r (n + 2) (θ.castLE (by omega))))
 
-/-- The bounded formula
-`φ(x) = ∃ y₁ ≤ t₁(x) ∀ x₁ ≤ s₁(x, y₁) ⋯ ∃ yₖ ≤ tₖ ∀ xₖ ≤ sₖ ϕ(x, x⃗, y⃗)`. -/
+/-- The formula
+`φ(x) = ∃ y₁ ≤ t₁(x) ∀ x₁ ≤ s₁(x, y₁) ⋯ ∃ yₖ ≤ tₖ ∀ xₖ ≤ sₖ ϕ(x, x⃗, y⃗)`: an alternating prefix
+of quantifiers guarded by `le` in front of the matrix `ϕ`, with `le` and `ϕ` arbitrary; it is a
+bounded formula in the sense of bounded arithmetic when `le` is the order and `ϕ` is
+quantifier-free, as the game-theoretic witnessing theorem requires. -/
 def BoundedAlternation.toFormula {k : ℕ} (le : L.Formula (Fin 2))
     (φ : BoundedAlternation L k) : L.Formula (Fin 1) :=
   prefixFrom le φ.bound k 0 (φ.matrix.castLE (by omega))
@@ -114,8 +120,11 @@ namespace QuasiStrategy
 
 variable (τ : QuasiStrategy L) {M : Type w} [L.Structure M]
 
-/-- The history after `i` moves when the falsifier answers `answer j` at move `j`; entries with
-index `≥ 2 * i` are filled with `n₀`. -/
+/-- The history after `i` moves when the falsifier answers `answer j` at move `j`: for each
+move `j < i`, index `2 * j` holds the truthifier's element, the value of its term at `x = n₀`
+and the earlier history (or `n₀` when `j ≥ τ.length`), and index `2 * j + 1` holds `answer j`;
+so when `i > τ.length` the later pairs are `(n₀, answer j)`, not played moves. Entries with index
+`≥ 2 * i` are `n₀`. -/
 def historyUpTo (n₀ : M) (answer : ℕ → M) : ℕ → ℕ → M
   | 0 => fun _ ↦ n₀
   | i + 1 =>
@@ -125,18 +134,24 @@ def historyUpTo (n₀ : M) (answer : ℕ → M) : ℕ → ℕ → M
       else n₀
     Function.update (Function.update h (2 * i) m) (2 * i + 1) (answer i)
 
-/-- The history of the whole play of `τ` against the answers `answer`. -/
+/-- The history of the whole play of `τ` against the answers `answer`: for each move
+`i < τ.length`, index `2 * i` holds the value of the truthifier's term at `x = n₀` and the
+earlier history, and index `2 * i + 1` holds `answer i`; every index `≥ 2 * τ.length` holds
+`n₀`. -/
 def history (n₀ : M) (answer : ℕ → M) : ℕ → M :=
   τ.historyUpTo n₀ answer τ.length
 
-/-- The depth of node `j` in the game tree. -/
+/-- The depth of node `j` in the game tree: `0` at the root `0` and at every index
+`j > τ.length`, which is not a node, and otherwise one more than the depth of the node that the
+move creating `j` extends. -/
 def depth : ℕ → ℕ
   | 0 => 0
   | j + 1 => if hj : j < τ.length then depth (τ.parent ⟨j, hj⟩) + 1 else 0
 decreasing_by exact (τ.parent ⟨j, hj⟩).isLt
 
 /-- The transcript of node `j` for the history `h`: entries `2 * e` and `2 * e + 1` are the
-elements of the `e`-th edge on the path from the root, for `e < depth j`. -/
+elements of the `e`-th edge on the path from the root, for `e < depth j`. Entries past the path,
+and every entry for the root and for an index `j > τ.length`, which is not a node, are `n₀`. -/
 def path (n₀ : M) (h : ℕ → M) : ℕ → ℕ → M
   | 0 => fun _ ↦ n₀
   | j + 1 =>
@@ -160,8 +175,9 @@ def FalsifierValid {k : ℕ} (le : L.Formula (Fin 2)) (φ : BoundedAlternation L
   le.Realize ![h (2 * i + 1), (φ.bound (2 * τ.depth (τ.parent i) + 1)).realize
     (Sum.elim (fun _ ↦ n₀) fun j : Fin _ ↦ τ.path n₀ h (i + 1) j)]
 
-/-- Node `j` is a winning node: its root-to-node transcript is a complete play of the
-evaluation game satisfying the matrix `ϕ`. -/
+/-- For the supplied history `h`, node `j` has depth `k` and the matrix `ϕ` holds on its
+root-to-node transcript. When the history is legal (every element respects its bound) and `j`
+is a node, this says that the transcript is a winning complete play of the evaluation game. -/
 def IsWinningNode {k : ℕ} (φ : BoundedAlternation L k) (n₀ : M) (h : ℕ → M) (j : ℕ) : Prop :=
   τ.depth j = k ∧ φ.matrix.Realize (fun _ ↦ n₀) fun e ↦ τ.path n₀ h j e
 
@@ -187,15 +203,18 @@ def IsUniversalWinning (T : L.Theory) {k : ℕ} (le : L.Formula (Fin 2))
 
 end QuasiStrategy
 
-/-- **Game-theoretic witnessing theorem.** Let `T` be a universal bounded theory over a
-vocabulary `L`: every sentence of `T` is a universal closure of a quantifier-free formula, and
-`L` has an order `≤`, given by a quantifier-free formula in two free variables, and a constant
-`0` with `T ⊢ ∀ z, 0 ≤ z`. Let `T` be closed under if-then-else, and let
-`φ(x) = ∃ y₁ ≤ t₁(x) ∀ x₁ ≤ s₁(x, y₁) ⋯ ∃ yₖ ≤ tₖ ∀ xₖ ≤ sₖ ϕ(x, x⃗, y⃗)` with `ϕ`
-quantifier-free. Then `T ⊢ ∀ x, φ(x)` if and only if the truthifier has a universal winning
-`L`-strategy (of some finite length `ℓ`, i.e. `O(1)`) in the tree exploration game of `φ(x)`.
+/-- **Game-theoretic witnessing theorem.** Let `T` be a universal theory over a vocabulary `L`:
+every sentence of `T` is a universal closure of a quantifier-free formula. Let `le` be a
+bounding predicate, any quantifier-free formula in two free variables (it need not be an
+order), with a constant `0` such that `T ⊢ ∀ z, le(0, z)`. Let `T` be closed under
+if-then-else, and let
+`φ(x) = ∃ y₁ ≤ t₁(x) ∀ x₁ ≤ s₁(x, y₁) ⋯ ∃ yₖ ≤ tₖ ∀ xₖ ≤ sₖ ϕ(x, x⃗, y⃗)`,
+with each `≤` read as `le` and `ϕ` quantifier-free. Then `T ⊢ ∀ x, φ(x)` if and only if the
+truthifier has a universal winning `L`-strategy (of some finite length `ℓ`, i.e. `O(1)`) in
+the tree exploration game of `φ(x)`.
 
-The source does not define "bounded theory" formally. The premise `T ⊢ ∀ z, 0 ≤ z` is the
+This generalizes the source's statement, where `le` is the order `≤` of a bounded theory. The
+source does not define "bounded theory" formally. The premise `T ⊢ ∀ z, le(0, z)` is the
 property of `0` that its proof uses: in the reduction of the bounded tree exploration game to
 the unbounded one (Appendix B.1), `0` is the move a player makes in place of an invalid one,
 so `0` must be a valid move for both players on every board. In the source's application
