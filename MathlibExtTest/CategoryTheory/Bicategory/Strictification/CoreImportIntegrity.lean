@@ -32,13 +32,13 @@ example (a b c : B) {f f' : a ⟶ b} {g g' : b ⟶ c}
     (η : f ⟶ f') (θ : g ⟶ g') :
     (horizontalCompFunctor a b c).map (η ×ₘ θ) =
       (η ▷ g) ≫ (f' ◁ θ) := by
-  simp only [horizontalCompFunctor_map]
+  exact horizontalCompFunctor_map a b c η θ
 
 /-- The forward component of the full triple-product comparison is the associator. -/
 example (a b c d : B) (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) :
     (horizontalAssociatorNatIso a b c d).hom.app (f, (g, h)) =
       (α_ f g h).hom := by
-  simp only [horizontalAssociatorNatIso_hom_app]
+  exact horizontalAssociatorNatIso_hom_app a b c d (f, (g, h))
 
 example : Bicategory.{w, max u v} (Paths B) :=
   @stringBicategory B instB
