@@ -18,7 +18,7 @@ PIG is computable from the agent's own model: imagine each outcome $s^*$, measur
 
 Condition on $s^*$ first. Given $\vec d$ and $s^*$, the posterior mean of $\boldsymbol\Theta_{ass'}$ is $\hat\Theta^{a,s\to s^*}_{ass'}$, and the log ratio in IG does not depend on $\boldsymbol\Theta$, so the inner expectation becomes $D_{\mathrm{KL}}(\hat\Theta^{a,s\to s^*}_{as\cdot}\|\hat\Theta_{as\cdot})$. The outer average uses $p(s^*\mid a,s,\vec d) = \hat\Theta_{ass^*}$. The right-hand side had appeared earlier, ad hoc, as a model of human hypothesis testing; the theorem identifies it with the expected reduction in missing information.
 
-## Depends on
+Statement prerequisites:
 
 - [Bayesian estimate minimizes expected missing information](bayesian-estimate-minimizes-expected-missing-information.md)
 
