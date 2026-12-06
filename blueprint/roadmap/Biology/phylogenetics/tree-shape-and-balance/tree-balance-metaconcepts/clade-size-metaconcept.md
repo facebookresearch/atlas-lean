@@ -10,14 +10,6 @@ $$\Phi^{\mathcal{N}}_f(T)=\sum_{v\ \text{inner}} f(n_v)=\sum_{i} f\big(\mathcal{
 
 For $n=1$ the sum is empty and $\Phi^{\mathcal{N}}_f(T)=0$. The function $f$ is **2-positive** if $f(x)>0$ for all $x\ge2$. Properties of $f$ such as being increasing, convex or concave are understood on $\mathbb{R}_{\ge2}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The sequence $\mathcal{N}(T)$ has $n-1$ entries exactly when $T$ is binary and a single entry exactly when $T$ is a star with $n\ge2$. With $f(x)=x$ the metaconcept is the Sackin index $S(T)=\sum_{v\ \text{inner}} n_v$, which equals the sum of the leaf depths, see [Minimal and maximal Sackin index for given numbers of leaves and inner vertices](../sackin-and-colless-building-blocks/sackin-index-with-fixed-numbers-of-inner-vertices/extremal-sackin-index-for-given-leaf-and-inner-vertex-counts.md). The values can be negative (for instance when $f\equiv-1$); the extremal results in this folder therefore state the caterpillar and fully balanced conditions directly. The extremal results are on separate pages: [caterpillar maximization](csm-caterpillar-maximizes.md), [maximum value](csm-maximum-value.md), [the affine case](csm-affine-and-sackin.md), [maximally balanced minimization for strictly convex $f$](csm-maximally-balanced-minimizes-strictly-convex.md) and [star minimization](csm-star-minimizes.md). The minimization by the greedy-from-the-bottom tree for strictly increasing, strictly concave $f$ is on [GFB trees minimize concave subtree-size indices](../greedy-from-the-bottom-trees/gfb-trees-minimize-concave-subtree-size-indices.md).
