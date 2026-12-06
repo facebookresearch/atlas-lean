@@ -47630,6 +47630,7 @@
 "Cslib.Security.SymbolicProtocols.CascadeProtocol.secure_iff_no_product": "727b97fa11fd111f",
 "Cslib.Security.SymbolicProtocols.CascadeProtocol.transcript": "f9041851bda330ae",
 "Cslib.Security.SymbolicProtocols.CascadeProtocol.transcript_eq_scanl": "21f0e7d341b94fd3",
+"Cslib.Security.SymbolicProtocols.cascadeProtocol_secure_iff_no_cancelling_word": "ffcc61aab2518bb3",
 "Cslib.Semantics.LTS.HomWeakBisimilarity.logicallyEquivalent": "0602f4831298d6d4",
 "Cslib.Semantics.LTS.HomWeakBisimilarity.satisfies_iff": "9018de2c9e72ec50",
 "Cslib.Semantics.LTS.HomWeakBisimilarity.weakApproximation": "4fc302c33165b1d8",
