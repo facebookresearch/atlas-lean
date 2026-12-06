@@ -40,13 +40,18 @@ namespace WantedExt.Biology.Biophysics.KCNQSquareLawWanted
 
 /-- Fast-equilibrium bound fraction `b(t) = c(t) / (Kd + c(t))` of a channel
 site with dissociation constant `Kd`, where `c` is the free membrane PIP2
-density. Binding equilibrates fast compared with changes in `c`. -/
+density; the setting is `Kd > 0` and `c ≥ 0` (the formula is read with
+`x / 0 = 0` outside it). Binding equilibrates fast compared with changes in `c`.
+It is `MathlibExt.Biology.Dynamics.GoldbeterKoshland.hill 1 Kd (c t)`, the Hill function with
+exponent `1`. -/
 noncomputable def boundFraction (Kd : ℝ) (c : ℝ → ℝ) (t : ℝ) : ℝ :=
   c t / (Kd + c t)
 
 /-- `f` has an inflection point at `a` with first and second derivative
 functions `f'` and `f''`: `f` and `f'` are everywhere differentiable with those
-derivatives, `f'' a = 0`, and `f''` strictly changes sign at `a`. -/
+derivatives, `f'' a = 0`, and `f''` has a strict sign on the whole of each side
+of `a`, opposite on the two sides: `0 < f'' x` for all `x < a` and `f'' x < 0`
+for all `x > a`, or the reverse. -/
 def IsInflectionPoint (f f' f'' : ℝ → ℝ) (a : ℝ) : Prop :=
   (∀ x, HasDerivAt f (f' x) x) ∧
   (∀ x, HasDerivAt f' (f'' x) x) ∧
@@ -65,7 +70,10 @@ at `0`) and with the recovery curve `(1 - e^{-t/τ})^2` having an inflection
 point at `t = τ ln 2`. Time is measured from the start of depletion or
 recovery. The hypotheses `0 < Imax` (positive current scale), `0 ≤ c`
 (density), `0 ≤ b₀ < 1` (admissible initial bound fraction) and `0 < τ` supply
-the source's standard conditions.
+the source's standard conditions. The source states the square law, the time
+constant `τ/2` and the squared recovery `1 - 2e^{-t/τ} + e^{-2t/τ}`, which it
+calls S-shaped; the zero initial slope and the inflection point at `τ ln 2`
+follow from that formula by one-line calculus.
 
 Source: B. H. Falkenburger, J. B. Jensen, B. Hille, "Kinetics of PIP2
 metabolism and KCNQ2/3 channel regulation studied with a voltage-sensitive
