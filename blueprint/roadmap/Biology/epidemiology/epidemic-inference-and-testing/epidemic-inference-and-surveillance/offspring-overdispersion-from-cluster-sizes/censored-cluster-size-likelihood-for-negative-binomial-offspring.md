@@ -12,14 +12,14 @@ $$L(R_0, k) = \prod_{i \in A} c(x_i; s_i) \prod_{i \in B} \Big(1 - \sum_{m = 0}^
 
 where the empty sum (for $x_i = 0$) is $0$. As $k \to \infty$ with $R_0$ fixed, $c(x; s)$ tends to the total-progeny law of a Poisson branching process, which is how the source compares the overdispersed and Poisson models.
 
-## Depends on
-
-- [Negative-binomial offspring probabilities](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-pmf.md)
-- [Negative-binomial offspring distribution](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-offspring.md)
-
 ## Expansion
 
 By the hitting-time (Dwass) formula, the total progeny of a branching process started from $s$ individuals satisfies $\Pr(X = x) = \frac{s}{x}\Pr(Y_1 + \dots + Y_x = x - s)$ with $Y_j$ i.i.d. offspring counts. A sum of $x$ i.i.d. negative binomials with dispersion $k$ is negative binomial with dispersion $k x$ and the same success probability $k/(k + R_0)$, which gives $\frac{s}{x}\frac{\Gamma(kx + x - s)}{\Gamma(kx)\Gamma(x - s + 1)} \frac{(R_0/k)^{x - s}}{(1 + R_0/k)^{kx + x - s}}$; rewriting $\Gamma(kx + x - s)/\Gamma(kx)$ through the generalized binomial coefficient yields the displayed form. Growing clusters are right-censored observations of $X$, so they contribute survival probabilities rather than point masses. The source fixes $R_0$ on a grid in $[0,5]$ and samples $1/k$ by MCMC under a half-normal prior; with $R_0 = 2.5$ the median estimate is $k \approx 0.1$.
+
+Statement prerequisites:
+
+- [Negative-binomial offspring probabilities](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-pmf.md)
+- [Negative-binomial offspring distribution](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-offspring.md)
 
 ## Sources
 
