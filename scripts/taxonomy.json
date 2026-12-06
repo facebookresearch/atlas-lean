@@ -22850,6 +22850,7 @@
   "WantedExt/Biology/NondimensionalTuringWanted": {"to": "Biology/pattern-formation", "title": "Bespoke Turing systems"},
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/PhenotypePartitionBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
+  "WantedExt/Biology/PoissonLogConcaveWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Log-concave Poisson count correction"},
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/AncientSizeChangeWanted": {"to": "Biology/coalescent-theory/site-frequency-spectrum", "title": "Site frequency spectrum under variable population size"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/BolthausenSznitmanLengthsWanted": {"to": "Biology/coalescent-theory/multiple-merger-coalescents", "title": "Branch lengths of the Bolthausen–Sznitman coalescent", "folder": "branch-lengths-of-the-bolthausen-sznitman-coalescent"},
