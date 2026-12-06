@@ -95505,6 +95505,7 @@
 "MathlibExt.GameTheory.UnilateralPath.pathIntegral": "164aad21de629052",
 "MathlibExt.GameTheory.UnilateralPath.pathIntegral_eq_sum": "dc4c3db2fbf3a620",
 "MathlibExt.GameTheory.WeakDominanceStep": "b383eb537272bf3a",
+"MathlibExt.GameTheory.WeightedAtomicCongestionGameWanted.weightedAtomicCongestionGame": "451543a5d83d8489",
 "MathlibExt.GameTheory.Yao.yao_exists_det": "760efeec9ba17d34",
 "MathlibExt.GameTheory.Yao.yao_exists_input": "f0d03b104ee46d15",
 "MathlibExt.GameTheory.ZeroSumBestResponse.exists_pure_best_response": "6ffe0a64cf870b3f",
