@@ -7,5 +7,6 @@ Offspring generating function of the embedded two-type Galton–Watson process f
 An infected host dies, sheds a virion (offspring of types 1 and 2) or infects a
 susceptible (two type-1 offspring) with probabilities proportional to `α, δ, Sbar`;
 a virion is cleared or infects (offspring of types 1 and 2) with probabilities
-proportional to `ω, Sbar`. Real division is totalized at vanishing denominators;
-under positive parameters all denominators are positive.
+proportional to `ω, Sbar`. A quotient whose denominator vanishes is taken to be `0`.
+Milliken (Section 3 of arXiv:1611.04406) takes `β, μ, α, ω, δ` positive, and then every
+denominator is positive.
