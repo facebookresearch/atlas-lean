@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/SumsetInPositiveDensityErdosProblem109Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5bfe51512aded5787d653478e6b1cc5b6cfb0258edf61d27a3680ff986d0b149", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: cite the Moreira–Richter–Robertson paper and Erdős Problem 109 at a pinned commit of teorth/erdosproblems instead of the live site and an external Lean file, and state the wanted declaration as a statement.", "upstream_sha256": "e5f116bd0d1392e9bb335ade7044fb5f1b7c15932c919b37f5edafc47225b16c"}
+  ]
+}
