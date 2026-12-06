@@ -10,7 +10,7 @@ $$
 n \ge C\,\frac{d r}{\varepsilon^2}\,\frac{(1 - \varepsilon)^2}{\ln\bigl(d / (r\varepsilon)\bigr)}
 $$
 
-copies, and, for full-rank states ($r = d$), $n \ge C\,\frac{d^2}{\varepsilon^2}(1 - \varepsilon)^2$. The source states the accuracy as $\frac{1}{2}\|\hat{\rho} - \rho\|_1 \le \varepsilon/2$, which changes only $C$. For $r < d$ the bound matches the $O(dr/\varepsilon^2)$ upper bound up to the logarithmic factor.
+copies, and, for full-rank states ($r = d$), $n \ge C\,\frac{d^2}{\varepsilon^2}(1 - \varepsilon)^2$. The source states the accuracy as $\frac{1}{2}\|\hat{\rho} - \rho\|_1 \le \varepsilon/2$, which changes only $C$.
 
 ## Proof sketch
 
