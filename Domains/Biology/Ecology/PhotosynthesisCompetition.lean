@@ -6,7 +6,11 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Basic.Real.Basic
+
+/-!
 # Competition model of anoxygenic and oxygenic photosynthesis
 
 Five-variable model of competition between anoxygenic photosynthetic bacteria (`x₁`) and
@@ -22,21 +26,17 @@ rates `u₁, u₂ ≥ 0` from refugia, taken to be negligible in the stability a
 Anoxygenic bacteria need both the reductant and phosphate to reproduce; cyanobacteria
 need only phosphate, and produce oxygen, which oxidizes the reductant.
 
-Recorded here: the parameter and state spaces and the vector field of Eq. (1). The
-analysis of the change of stability of its fixed points is left to follow-up pages.
+Defined here: the parameter and state spaces and the vector field of Eq. (1). The analysis
+of the change of stability of its fixed points is left to follow-up pages.
 
 Sources: J. Olejarz, Y. Iwasa, A. H. Knoll, M. A. Nowak, "The Great Oxygenation Event as
 a consequence of ecological dynamics modulated by planetary change", Nature Communications
 12 (2021) 3985, Eq. (1), doi:10.1038/s41467-021-23286-7 (PMC8238953).
 -/
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.Basic.Real.Basic
 
 @[expose] public section
 
-namespace WantedExt.Biology.Ecology.PhotosynthesisCompetitionWanted
+namespace Domains.Biology.Ecology.PhotosynthesisCompetition
 
 /-- **Parameters of the photosynthesis competition model.** Positive parameters `c`, `f₁`,
 `f₂`, `a` and `b`, and migration rates `u₁, u₂ ≥ 0` from refugia. -/
@@ -99,12 +99,11 @@ rates of change are `x₁ y₁ y₂ - x₁ + u₁`, `c x₂ y₂ - x₂ + u₂`,
 Source: J. Olejarz, Y. Iwasa, A. H. Knoll, M. A. Nowak, "The Great Oxygenation Event as
 a consequence of ecological dynamics modulated by planetary change", Nature Communications
 12 (2021) 3985, Eq. (1), doi:10.1038/s41467-021-23286-7 (PMC8238953). -/
-public def_wanted photosynthesisField (p : Params) :
-    { F : State → State // ∀ s : State, F s =
-      ⟨s.x₁ * s.y₁ * s.y₂ - s.x₁ + p.u₁,
-        p.c * s.x₂ * s.y₂ - s.x₂ + p.u₂,
-        p.f₁ - s.y₁ - s.x₁ * s.y₁ * s.y₂ - s.y₁ * s.z,
-        p.f₂ - s.y₂ - s.x₁ * s.y₁ * s.y₂ - s.x₂ * s.y₂,
-        p.a * s.x₂ * s.y₂ - p.b * s.z - s.y₁ * s.z⟩ }
+def photosynthesisField (p : Params) (s : State) : State :=
+  ⟨s.x₁ * s.y₁ * s.y₂ - s.x₁ + p.u₁,
+    p.c * s.x₂ * s.y₂ - s.x₂ + p.u₂,
+    p.f₁ - s.y₁ - s.x₁ * s.y₁ * s.y₂ - s.y₁ * s.z,
+    p.f₂ - s.y₂ - s.x₁ * s.y₁ * s.y₂ - s.x₂ * s.y₂,
+    p.a * s.x₂ * s.y₂ - p.b * s.z - s.y₁ * s.z⟩
 
-end WantedExt.Biology.Ecology.PhotosynthesisCompetitionWanted
+end Domains.Biology.Ecology.PhotosynthesisCompetition
