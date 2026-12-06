@@ -104,6 +104,22 @@ lemma PeriodicGraph.exteriorOpenGraph_le (P : PeriodicGraph V)
     (omega : ConfigSpace (Sym2 V)) (K : Finset V) :
     P.exteriorOpenGraph omega K ≤ P.openSubgraph omega := fun _ _ h => h.1
 
+/-- After opening exactly the edges of `O` among the edges touching `K`, the vertices `a` and `b`
+are joined by an open edge iff they are adjacent in `P.graph` and the edge `s(a, b)` lies in `O`
+when it touches `K`, or is open in `omega` when it does not. -/
+private lemma PeriodicGraph.openSubgraph_setPattern_openExactlyPattern_adj
+    (P : PeriodicGraph V) (omega : ConfigSpace (Sym2 V)) (K : Finset V)
+    (O : Finset (Sym2 V)) (a b : V) :
+    (P.openSubgraph (setPattern (P.incidentEdgeFinset K)
+        (openExactlyPattern (P.incidentEdgeFinset K) O) omega)).Adj a b ↔
+      P.graph.Adj a b ∧ (if a ∈ K ∨ b ∈ K then s(a, b) ∈ O else omega s(a, b) = true) := by
+  rw [P.openSubgraph_adj]
+  refine and_congr_right fun hab => ?_
+  split_ifs with htouch
+  · rw [setPattern_of_mem _ ((P.mem_incidentEdgeFinset_mk K a b).2 ⟨hab, htouch⟩)]
+    simp [openExactlyPattern]
+  · rw [setPattern_of_not_mem _ fun h => htouch ((P.mem_incidentEdgeFinset_mk K a b).1 h).2]
+
 /-! ## B. The trifurcation pattern -/
 
 /-- If a connected finite set `K` meets three distinct infinite clusters, some pattern on the
@@ -124,17 +140,17 @@ lemma PeriodicGraph.three_clusters_core_pattern_trifurcation
   let outside : Fin 3 → V := fun i => (D i).outside
   have hinside : ∀ i, inside i ∈ K := fun i => (D i).inside_mem
   have hout : ∀ i, outside i ∉ K := fun i => (D i).outside_not_mem
+  have hnoreach : ∀ i j, i ≠ j →
+      ¬ (P.openSubgraph omega).Reachable (outside i) (outside j) := by
+    intro i j hij hr
+    have hi := (D i).tail_subset_cluster (D i).outside_mem_tail
+    have hj := (D j).tail_subset_cluster (D j).outside_mem_tail
+    exact hclusters i j hij
+      (P.cluster_eq_of_reachable omega (hi.trans (hr.trans hj.symm)))
   have houtinj : Function.Injective outside := by
     intro i j hij
     by_contra hne
-    have hi : outside i ∈ P.cluster omega (x i) :=
-      (D i).tail_subset_cluster (D i).outside_mem_tail
-    have hj : outside j ∈ P.cluster omega (x j) :=
-      (D j).tail_subset_cluster (D j).outside_mem_tail
-    rw [hij] at hi
-    exact hclusters i j hne
-      ((P.cluster_eq_of_reachable omega hi).trans
-        (P.cluster_eq_of_reachable omega hj).symm)
+    exact hnoreach i j hne (hij ▸ Reachable.refl _)
   let W := Sum (↥K) (Fin 3)
   let core : ↥K → W := Sum.inl
   let terminal : Fin 3 → W := Sum.inr
@@ -221,14 +237,19 @@ lemma PeriodicGraph.three_clusters_core_pattern_trifurcation
     Finite.injective_iff_surjective.mp hsigmaInj
   let I := P.incidentEdgeFinset K
   let O := treeEdgeImage T embed
+  let e : C ↪ V := ⟨embed, hembed⟩
+  have hmemO : ∀ a b, s(a, b) ∈ O ↔ (T.map e).Adj a b := by
+    intro a b
+    unfold O treeEdgeImage
+    rw [← SimpleGraph.mem_edgeSet, SimpleGraph.edgeSet_map, Finset.mem_image, Set.mem_image]
+    simp only [SimpleGraph.mem_edgeFinset]
+    rfl
   let eta := openExactlyPattern I O
   let omega' := setPattern I eta omega
   let E := P.exteriorOpenGraph omega K
   let U := P.openSubgraph omega'
-  have htreeTouch : ∀ {a b : C}, T.Adj a b → s(embed a, embed b) ∈ I := by
+  have htreeTouch : ∀ {a b : C}, T.Adj a b → embed a ∈ K ∨ embed b ∈ K := by
     intro a b hab
-    rw [P.mem_incidentEdgeFinset_mk]
-    refine ⟨hHle (hTH a b hab), ?_⟩
     rcases ha : a.1 with qa | ia
     · exact Or.inl (by simp [embed, embedW, ha])
     · rcases hb : b.1 with qb | ib
@@ -237,38 +258,25 @@ lemma PeriodicGraph.three_clusters_core_pattern_trifurcation
         exact False.elim (by simp [H, ha, hb] at hfalse)
   have htreeOpen : ∀ {a b : C}, T.Adj a b → U.Adj (embed a) (embed b) := by
     intro a b hab
-    rw [P.openSubgraph_adj]
-    refine ⟨hHle (hTH a b hab), ?_⟩
-    change (setPattern I eta omega) s(embed a, embed b) = true
-    rw [setPattern_of_mem eta (htreeTouch hab)]
-    simp only [eta, openExactlyPattern, decide_eq_true_eq]
-    unfold O treeEdgeImage
-    rw [Finset.mem_image]
-    exact ⟨s(a, b), by simpa using hab, by simp⟩
+    refine (P.openSubgraph_setPattern_openExactlyPattern_adj omega K O _ _).2
+      ⟨hHle (hTH a b hab), ?_⟩
+    rw [ite_eq_left (htreeTouch hab)]
+    exact (hmemO _ _).2 (SimpleGraph.map_adj_apply.2 hab)
   have hE_le_U : E ≤ U := by
     intro a b hab
-    rw [P.openSubgraph_adj]
-    refine ⟨hab.1.1, ?_⟩
-    have hnotI : s(a, b) ∉ I := by
-      rw [P.mem_incidentEdgeFinset_mk]
-      simp only [not_and, not_or]
-      intro _
-      exact ⟨hab.2.1, hab.2.2⟩
-    change (setPattern I eta omega) s(a, b) = true
-    rw [setPattern_of_not_mem eta hnotI]
+    refine (P.openSubgraph_setPattern_openExactlyPattern_adj omega K O a b).2
+      ⟨hab.1.1, ?_⟩
+    rw [ite_eq_right (not_or.2 hab.2)]
     exact hab.1.2
+  have hleaf (k : Fin 3) : embed (leaf k) = outside (sigma k) := by
+    unfold embed
+    rw [hsigma k]
   have hEsep : ∀ i j, i ≠ j →
       ¬ E.Reachable (embed (leaf i)) (embed (leaf j)) := by
     intro i j hij hr
-    have hr' := hr.mono (P.exteriorOpenGraph_le omega K)
-    have hleaf (k : Fin 3) : embed (leaf k) = outside (sigma k) := by
-      unfold embed
-      rw [hsigma k]
-    rw [hleaf i, hleaf j] at hr'
-    have hi := (D (sigma i)).tail_subset_cluster (D (sigma i)).outside_mem_tail
-    have hj := (D (sigma j)).tail_subset_cluster (D (sigma j)).outside_mem_tail
-    exact hclusters (sigma i) (sigma j) (fun h => hij (hsigmaInj h))
-      ((P.cluster_eq_of_reachable omega (hi.trans (hr'.trans hj.symm))))
+    rw [hleaf i, hleaf j] at hr
+    exact hnoreach (sigma i) (sigma j) (fun h => hij (hsigmaInj h))
+      (hr.mono (P.exteriorOpenGraph_le omega K))
   have hEonly : ∀ z y, E.Adj (embed z) y → ∃ i, z = leaf i := by
     intro z y hzy
     rcases hz : z.1 with q | k
@@ -306,34 +314,11 @@ lemma PeriodicGraph.three_clusters_core_pattern_trifurcation
   have hUdecomp : ∀ {a b}, U.Adj a b →
       E.Adj a b ∨ ∃ u v, T.Adj u v ∧ embed u = a ∧ embed v = b := by
     intro a b hab
-    rw [P.openSubgraph_adj] at hab
-    by_cases htouch : a ∈ K ∨ b ∈ K
-    · right
-      have hI : s(a, b) ∈ I := (P.mem_incidentEdgeFinset_mk K a b).2 ⟨hab.1, htouch⟩
-      have hopen := hab.2
-      change (setPattern I eta omega) s(a, b) = true at hopen
-      rw [setPattern_of_mem eta hI] at hopen
-      have hO : s(a, b) ∈ O := by
-        simpa only [eta, openExactlyPattern, decide_eq_true_eq] using hopen
-      unfold O treeEdgeImage at hO
-      rw [Finset.mem_image] at hO
-      obtain ⟨e, he, heq⟩ := hO
-      induction e using Sym2.inductionOn with
-      | _ u v =>
-          rw [SimpleGraph.mem_edgeFinset] at he
-          simp only [Sym2.map_mk, Sym2.eq_iff] at heq
-          rcases heq with ⟨hu, hv⟩ | ⟨hu, hv⟩
-          · exact ⟨u, v, he, hu, hv⟩
-          · exact ⟨v, u, he.symm, hv, hu⟩
-    · left
-      push Not at htouch
-      have hnotI : s(a, b) ∉ I := by
-        rw [P.mem_incidentEdgeFinset_mk]
-        exact fun h => h.2.elim htouch.1 htouch.2
-      refine ⟨⟨hab.1, ?_⟩, htouch.1, htouch.2⟩
-      have hopen := hab.2
-      change (setPattern I eta omega) s(a, b) = true at hopen
-      rwa [setPattern_of_not_mem eta hnotI] at hopen
+    obtain ⟨hadj, hopen⟩ :=
+      (P.openSubgraph_setPattern_openExactlyPattern_adj omega K O a b).1 hab
+    split_ifs at hopen with htouch
+    · exact Or.inr ((SimpleGraph.map_adj e T a b).1 ((hmemO a b).1 hopen))
+    · exact Or.inl ⟨⟨hadj, hopen⟩, not_or.1 htouch⟩
   have hUsep := StatMech.Percolation.tree_exterior_amalgam_separated
     T E U embed hembed hub leaf hTcut hEsep hEonly hUdecomp
   have hE_le_Ucut : E ≤ U.deleteIncidenceSet (embed hub) := by
@@ -361,10 +346,7 @@ lemma PeriodicGraph.three_clusters_core_pattern_trifurcation
     let f : ((P.openSubgraph omega).induce (K : Set V)ᶜ) →g E := {
       toFun := fun q => q.1
       map_rel' := by intro a b hab; exact ⟨hab, a.2, b.2⟩ }
-    have hleaf : embed (leaf i) = outside (sigma i) := by
-      unfold embed
-      rw [hsigma i]
-    rw [hleaf]
+    rw [hleaf i]
     exact hr.map f
   have hremove : P.openSubgraph (removeVertex (embed hub) omega') =
       U.deleteIncidenceSet (embed hub) := by
@@ -387,21 +369,15 @@ lemma PeriodicGraph.three_clusters_core_pattern_trifurcation
       {z | (P.openSubgraph (removeVertex (embed hub) omega')).Reachable
         (embed (stem i)) z} from rfl, Set.mem_ofPred_eq, hremove]
     exact (hstemLeafCut i).trans ((htailE i z hz).mono hE_le_Ucut)
-  refine ⟨eta, embed hub, embed (stem 0), embed (stem 1), embed (stem 2),
+  have hstemSep : ∀ i j, i ≠ j → ¬ (P.openSubgraph (removeVertex (embed hub) omega')).Reachable
+      (embed (stem i)) (embed (stem j)) := by
+    intro i j hij hr
+    rw [hremove] at hr
+    exact hUsep i j hij ((hstemLeafCut i).symm.trans (hr.trans (hstemLeafCut j)))
+  exact ⟨eta, embed hub, embed (stem 0), embed (stem 1), embed (stem 2),
     htreeOpen (hstemAdj 0), htreeOpen (hstemAdj 1), htreeOpen (hstemAdj 2),
-    hstemInf 0, hstemInf 1, hstemInf 2, ?_, ?_, ?_⟩
-  · rw [hremove]
-    intro hr
-    exact hUsep 0 1 (by decide)
-      ((hstemLeafCut 0).symm.trans (hr.trans (hstemLeafCut 1)))
-  · rw [hremove]
-    intro hr
-    exact hUsep 0 2 (by decide)
-      ((hstemLeafCut 0).symm.trans (hr.trans (hstemLeafCut 2)))
-  · rw [hremove]
-    intro hr
-    exact hUsep 1 2 (by decide)
-      ((hstemLeafCut 1).symm.trans (hr.trans (hstemLeafCut 2)))
+    hstemInf 0, hstemInf 1, hstemInf 2, hstemSep 0 1 (by decide), hstemSep 0 2 (by decide),
+    hstemSep 1 2 (by decide)⟩
 
 /-- On a connected periodic graph, three distinct infinite clusters yield a finite edge set and a
 pattern on it whose insertion creates a trifurcation. -/
