@@ -3,6 +3,7 @@
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](discrete-gaussian-on-a-lattice.md)
 - [Expected squared norm of a linear combination of independent random vectors](independent-sum-squared-norm.md)
 - [Shortest vector, independent vectors and guaranteed distance decoding problems](svp-sivp-givp-and-gdd.md)
+- [LPN](lpn.md)
 - [Learning parity with noise](learning-parity-with-noise.md)
 - [Shifted lattice Gaussian mass is maximized at the origin](shifted-gaussian-mass-maximized-at-origin.md)
 - [Smoothing parameter of a lattice](smoothing-parameter.md)
