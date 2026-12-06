@@ -1,11 +1,13 @@
 # From genuine to modern integral cyclotomic spectra
 
 Taking underlying circle spectra and the Frobenius maps below defines a functor from genuine integral cyclotomic spectra to the circle-action lax equalizer defining modern integral cyclotomic spectra. For a genuine object $(X,\theta_n)$, write $Y=U_{\mathbb T}X$. Its image has underlying $Y$ and, for each prime $p$, the Frobenius
+
 $$
 (B\rho_p)^*Y\xrightarrow{U(\theta_p^{-1})} U_{\mathbb T/C_p}\Phi^{C_p}X
 \longrightarrow U_{\mathbb T/C_p}\Phi^{C_p}\beta_{\mathbb T}Y
 \xrightarrow{\sim}Y^{tC_p}.
 $$
+
 Here $\rho_p:\mathbb T/C_p\xrightarrow{\sim}\mathbb T$ sends $zC_p$ to $z^p$. The displayed composite lies in $\operatorname{Fun}(B(\mathbb T/C_p),\mathrm{Sp})$; transport along $B\rho_p$ expresses it in the circle-action lax equalizer.
 
 ## Construction
