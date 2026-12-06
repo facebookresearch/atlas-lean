@@ -113,8 +113,8 @@ relation witness. -/
     lift r n vertices edges h ≫ edge r n e = edges e := by
   rw [lift, edge, pullback.lift_snd_assoc, Pi.lift_comp_π]
 
-/-- Both families of projections determine any map into the tuple pullback, even if the
-relation arrow is not monic. -/
+/-- Two maps into the tuple pullback are equal if their composites with each vertex
+projection and each edge projection agree. -/
 theorem hom_ext_of_edges {f g : T ⟶ Tuple r n}
     (hv : ∀ j, f ≫ vertex r n j = g ≫ vertex r n j)
     (he : ∀ e, f ≫ edge r n e = g ≫ edge r n e) : f = g := by
@@ -232,8 +232,7 @@ def reindex {K L : SimplexCategory} (θ : K ⟶ L) : Tuple r L.len ⟶ Tuple r K
       vertex r L.len (θ.toOrderHom e.1.1) ≫ diagonal := by
   rw [reindex, lift_edge, reindexedEdge, dite_eq_right (not_lt_of_ge h.ge)]
 
-/-- Restriction along the identity simplex map is the identity on vertices and edge witnesses,
-and hence on the tuple object. -/
+/-- Reindexing along the identity simplex map gives the identity morphism of the tuple object. -/
 @[simp] theorem reindex_id (K : SimplexCategory) :
     reindex r diagonal hDiagonal (𝟙 K) = 𝟙 (Tuple r K.len) := by
   apply hom_ext_of_edges r K.len
@@ -282,8 +281,7 @@ theorem homEquiv_reindex_apply [Mono r] {K L : SimplexCategory} (θ : K ⟶ L) {
   simp only [homEquiv_apply, Category.assoc, reindex_vertex]
 
 /-- The simplicial object of ordered tuples with edge witnesses for an arrow into `X ⨯ X`
-and a specified diagonal lift. Faces delete vertices and degeneracies repeat vertices.
-The relation arrow need not be monic. -/
+and a specified diagonal lift. Faces delete vertices and degeneracies repeat vertices. -/
 def simplicial : SimplicialObject C where
   obj K := Tuple r K.unop.len
   map θ := reindex r diagonal hDiagonal θ.unop
