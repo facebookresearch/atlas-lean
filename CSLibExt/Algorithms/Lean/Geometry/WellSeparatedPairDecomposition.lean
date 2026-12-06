@@ -28,9 +28,10 @@ namespace Cslib.Algorithms.Lean.Geometry
 
 variable {d : ℕ}
 
-/-- For a positive separation factor `s`, two disjoint finite point sets admit enclosing closed
-balls of the same nonnegative radius whose gap is at least `s` times that radius. The bound applies
-to every pair of points of the balls, not only to their centers. The predicate is false when
+/-- For a positive separation factor `s`, two finite point sets are `s`-well separated if and only
+if they are disjoint and admit enclosing closed balls of the same nonnegative radius whose gap is
+at least `s` times that radius. The bound applies to every pair of points of the balls, not only to
+their centers. Mount defines this for a separation factor `s > 0`; here the predicate is false for
 `s ≤ 0`. -/
 @[expose] public def IsWellSeparatedPair (s : ℝ) (A B : Finset (EuclideanSpace ℝ (Fin d))) : Prop :=
   0 < s ∧ Disjoint A B ∧ ∃ (a b : EuclideanSpace ℝ (Fin d)) (r : ℝ), 0 ≤ r ∧
@@ -93,7 +94,8 @@ public noncomputable def blockPairs : Sym2 (Finset (EuclideanSpace ℝ (Fin d)))
 finite collection of unordered blocks. The two sides of every block are disjoint, well separated
 subsets of `P`. The union of their cross-pairs equals the distinct unordered pairs of `P`; this is
 a cover, not necessarily a partition. The size of the decomposition is the number of blocks,
-`F.card`. The predicate is false when `s ≤ 0`, even when `F` is empty. -/
+`F.card`. Mount defines this for a separation factor `s > 0`; here the predicate is false for
+`s ≤ 0`, even when `F` is empty. -/
 @[expose] public def IsWellSeparatedPairDecomposition (s : ℝ)
     (P : Finset (EuclideanSpace ℝ (Fin d)))
     (F : Finset (Sym2 (Finset (EuclideanSpace ℝ (Fin d))))) : Prop :=
