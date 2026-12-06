@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FinitelyPresentedSolubleMetanilpotentKourovka16Problem35.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ed1d602ed962ad99ddbf3f385ec1853b012a068da0c7f37144f02aff99e76f50", "rationale": "Moved from WantedExt/GroupTheory/FinitelyPresentedSolubleMetanilpotentKourovka16Problem35Wanted.lean when the negative answer to Groves’s question was proved. The declaration names and statements are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

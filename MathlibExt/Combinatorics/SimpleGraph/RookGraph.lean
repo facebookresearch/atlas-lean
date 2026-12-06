@@ -101,3 +101,10 @@ instance rookGraph_decidableIsDominating {n m : ℕ}
   decidable_of_iff' _ rookGraph_isDominating_iff
 
 end SimpleGraph
+
+namespace MetaMathlibExt
+
+instance (n m : ℕ) : DecidableRel (SimpleGraph.rookGraph n m).Adj := fun x y =>
+  inferInstanceAs (Decidable (x ≠ y ∧ _))
+
+end MetaMathlibExt

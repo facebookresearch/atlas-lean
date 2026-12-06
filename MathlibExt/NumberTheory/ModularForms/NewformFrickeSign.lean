@@ -10,6 +10,7 @@ module
 public import MathlibExt.NumberTheory.ModularForms.FrickeNewSubspace
 public import MathlibExt.NumberTheory.ModularForms.MultiplicityOneGamma0
 import MathlibExt.NumberTheory.ModularForms.QCoeffExt
+import MathlibExt.NumberTheory.ModularForms.FrickeHecke
 
 /-!
 # The Fricke sign of a weight-two newform on `Γ₀(N)`

@@ -62,6 +62,36 @@ greatest fixed point of $f$. -/
 def gfpFin (f : Finset α → Finset α) : Finset α :=
   f^[Fintype.card α] Finset.univ
 
+/-- **An iteration that raises a bounded measure at every move stabilizes.** Let $f : \beta \to
+\beta$, $a \in \beta$, $N \in \mathbb{N}$ and $\mu : \beta \to \mathbb{N}$ with $\mu(b) \le N$ for
+every $b$, and suppose that for every $n$ with $f^{n+1}(a) \ne f^n(a)$ we have
+$\mu(f^n(a)) < \mu(f^{n+1}(a))$. Then $f^N(a)$ is a fixed point of $f$.
+
+The measures $\mu(f^n(a))$ form a bounded monotone sequence that stays constant once it pauses,
+so by `Nat.stabilises_of_monotone` it is constant from step $N$ on, and hence
+$f^{N+1}(a) = f^N(a)$. -/
+private theorem iterate_fixed_of_measure {β : Type*} {f : β → β} {a : β} (μ : β → ℕ) (N : ℕ)
+    (hμ : ∀ b, μ b ≤ N)
+    (hstep : ∀ n, f^[n + 1] a ≠ f^[n] a → μ (f^[n] a) < μ (f^[n + 1] a)) :
+    f (f^[N] a) = f^[N] a := by
+  -- a step that does not change the measure does not move the iterate
+  have hstay : ∀ n, μ (f^[n] a) = μ (f^[n + 1] a) → f^[n + 1] a = f^[n] a := fun n heq =>
+    by_contra fun hne => (hstep n hne).ne heq
+  have hmono : Monotone fun n => μ (f^[n] a) := monotone_nat_of_le_succ fun n => by
+    by_cases h : f^[n + 1] a = f^[n] a
+    · rw [h]
+    · exact (hstep n h).le
+  have hpersist : ∀ m, μ (f^[m] a) = μ (f^[m + 1] a) →
+      μ (f^[m + 1] a) = μ (f^[m + 2] a) := fun m heq => by
+    have hfix := hstay m heq
+    rw [Function.iterate_succ_apply' f (m + 1), hfix, ← Function.iterate_succ_apply' f m]
+    exact heq
+  have hN : μ (f^[N + 1] a) = μ (f^[N] a) :=
+    Nat.stabilises_of_monotone (f := fun n => μ (f^[n] a)) (n := N + 1) hmono
+      (fun m => hμ (f^[m] a)) hpersist N.le_succ
+  rw [← Function.iterate_succ_apply' f N]
+  exact hstay N hN.symm
+
 /-- **Finite iteration from the empty set reaches a fixed point.** Let $\alpha$ be a finite type
 with $|\alpha|$ elements, let $f$ be a map from subsets of $\alpha$ to subsets of $\alpha$ that is
 monotone for inclusion, and let $\mathrm{lfp}_{\mathrm{fin}}(f) = f^{|\alpha|}(\emptyset)$ be the
@@ -73,47 +103,10 @@ strictly increases the cardinality, which is bounded by $|\alpha|$. -/
 theorem lfpFin_fixed {f : Finset α → Finset α} (hf : Monotone f) :
     f (lfpFin f) = lfpFin f := by
   classical
-  have hsucc : ∀ n, f^[n + 1] (∅ : Finset α) = f (f^[n] ∅) :=
-    fun n => Function.iterate_succ_apply' f n _
-  have hmono_chain : ∀ n, f^[n] (∅ : Finset α) ⊆ f^[n + 1] ∅ := by
-    intro n
-    induction n with
-    | zero => exact Finset.empty_subset _
-    | succ n ih =>
-        rw [hsucc n] at ih
-        rw [hsucc (n + 1), hsucc n]
-        exact hf ih
-  have hex : ∃ n, n ≤ Fintype.card α ∧ f^[n + 1] (∅ : Finset α) = f^[n] ∅ := by
-    by_contra h
-    push Not at h
-    have hssub : ∀ n, n ≤ Fintype.card α →
-        f^[n] (∅ : Finset α) ⊂ f^[n + 1] ∅ :=
-      fun n hn => Finset.ssubset_iff_subset_ne.mpr
-        ⟨hmono_chain n, fun heq => h n hn heq.symm⟩
-    have hcard : ∀ n, n ≤ Fintype.card α + 1 →
-        n ≤ (f^[n] (∅ : Finset α)).card := by
-      intro n hn
-      induction n with
-      | zero => exact Nat.zero_le _
-      | succ n ih =>
-          have ih' := ih (by omega)
-          have hlt := Finset.card_lt_card (hssub n (by omega))
-          omega
-    have h1 := hcard (Fintype.card α + 1) le_rfl
-    have h2 := Finset.card_le_univ (f^[Fintype.card α + 1] (∅ : Finset α))
-    omega
-  obtain ⟨n, hn, hstab⟩ := hex
-  have hstable : ∀ m, n ≤ m → f^[m] (∅ : Finset α) = f^[n] ∅ := by
-    intro m hnm
-    obtain ⟨k, rfl⟩ : ∃ k, m = n + k := ⟨m - n, by omega⟩
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-        have e1 : f^[n + (k + 1)] (∅ : Finset α) = f (f^[n + k] ∅) :=
-          hsucc _
-        rw [e1, ih (by omega), ← hsucc n, hstab]
-  show f (f^[Fintype.card α] (∅ : Finset α)) = f^[Fintype.card α] ∅
-  rw [← hsucc, hstable _ (by omega), hstable _ hn]
+  have hchain := hf.monotone_iterate_of_le_map (Finset.empty_subset (f ∅))
+  exact iterate_fixed_of_measure Finset.card (Fintype.card α) Finset.card_le_univ
+    fun n hne => Finset.card_lt_card
+      (Finset.ssubset_iff_subset_ne.mpr ⟨hchain n.le_succ, hne.symm⟩)
 
 /-- **Finite iteration from the whole type reaches a fixed point.** Let $\alpha$ be a finite type
 with $|\alpha|$ elements, let $f$ be a map from subsets of $\alpha$ to subsets of $\alpha$ that is
@@ -126,49 +119,11 @@ strictly decreases the cardinality. -/
 theorem gfpFin_fixed {f : Finset α → Finset α} (hf : Monotone f) :
     f (gfpFin f) = gfpFin f := by
   classical
-  have hsucc : ∀ n, f^[n + 1] (Finset.univ : Finset α) = f (f^[n] Finset.univ) :=
-    fun n => Function.iterate_succ_apply' f n _
-  have hmono_chain : ∀ n,
-      f^[n + 1] (Finset.univ : Finset α) ⊆ f^[n] Finset.univ := by
-    intro n
-    induction n with
-    | zero => exact Finset.subset_univ _
-    | succ n ih =>
-        rw [hsucc n] at ih
-        rw [hsucc (n + 1), hsucc n]
-        exact hf ih
-  have hex : ∃ n, n ≤ Fintype.card α ∧
-      f^[n + 1] (Finset.univ : Finset α) = f^[n] Finset.univ := by
-    by_contra h
-    push Not at h
-    have hssub : ∀ n, n ≤ Fintype.card α →
-        f^[n + 1] (Finset.univ : Finset α) ⊂ f^[n] Finset.univ :=
-      fun n hn => Finset.ssubset_iff_subset_ne.mpr ⟨hmono_chain n, h n hn⟩
-    have hcard : ∀ n, n ≤ Fintype.card α + 1 →
-        (f^[n] (Finset.univ : Finset α)).card + n ≤ Fintype.card α := by
-      intro n hn
-      induction n with
-      | zero => simp
-      | succ n ih =>
-          have ih' := ih (by omega)
-          have hlt := Finset.card_lt_card (hssub n (by omega))
-          omega
-    have hfin := hcard (Fintype.card α + 1) le_rfl
-    omega
-  obtain ⟨n, hn, hstab⟩ := hex
-  have hstable : ∀ m, n ≤ m →
-      f^[m] (Finset.univ : Finset α) = f^[n] Finset.univ := by
-    intro m hnm
-    obtain ⟨k, rfl⟩ : ∃ k, m = n + k := ⟨m - n, by omega⟩
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-        have e1 : f^[n + (k + 1)] (Finset.univ : Finset α) =
-            f (f^[n + k] Finset.univ) := hsucc _
-        rw [e1, ih (by omega), ← hsucc n, hstab]
-  show f (f^[Fintype.card α] (Finset.univ : Finset α)) =
-    f^[Fintype.card α] Finset.univ
-  rw [← hsucc, hstable _ (by omega), hstable _ hn]
+  have hchain := hf.antitone_iterate_of_map_le (Finset.subset_univ (f Finset.univ))
+  exact iterate_fixed_of_measure (fun Z => Zᶜ.card) (Fintype.card α)
+    (fun Z => Finset.card_le_univ Zᶜ)
+    fun n hne => Finset.card_lt_card (Finset.compl_ssubset_compl.mpr
+      (Finset.ssubset_iff_subset_ne.mpr ⟨hchain n.le_succ, hne⟩))
 
 /-- **The finite least fixed point lies in every pre-fixed point.** Let $\alpha$ be a finite type
 with $|\alpha|$ elements, let $f$ be a map from subsets of $\alpha$ to subsets of $\alpha$ that is
@@ -265,6 +220,23 @@ theorem mem_finset_iterate_univ_iff {F : (α → Prop) → α → Prop}
       simp only [Function.iterate_succ_apply']
       rw [hbridge, hfun]
 
+/-- **A pre-fixed iterate from the bottom is the least fixed point.** Let $g$ be a monotone map
+on a complete lattice $L$ and $N \in \mathbb{N}$, and suppose $g(g^N(\bot)) \le g^N(\bot)$. Then
+the least fixed point of $g$ is $g^N(\bot)$.
+
+Park induction gives $\mathrm{lfp}(g) \le g^N(\bot)$, and every iterate $g^n(\bot)$ lies below
+$\mathrm{lfp}(g)$ by induction on $n$. -/
+private theorem lfp_eq_iterate_bot {L : Type*} [CompleteLattice L] (g : L →o L) {N : ℕ}
+    (hN : g (g^[N] ⊥) ≤ g^[N] ⊥) : g.lfp = g^[N] ⊥ := by
+  have key : ∀ n, g^[n] ⊥ ≤ g.lfp := by
+    intro n
+    induction n with
+    | zero => exact bot_le
+    | succ n ih =>
+        rw [Function.iterate_succ_apply']
+        exact g.map_le_lfp ih
+  exact le_antisymm (g.lfp_le hN) (key N)
+
 /-- **Finite iteration computes the least fixed point.** Let $\alpha$ be a finite type with
 $|\alpha|$ elements, let $f$ be a map from subsets of $\alpha$ to subsets of $\alpha$ that is
 monotone for inclusion, and let $\mathrm{lfp}_{\mathrm{fin}}(f) = f^{|\alpha|}(\emptyset)$ be the
@@ -299,31 +271,8 @@ theorem mem_lfpFin_iff_lfp {F : (α → Prop) → α → Prop}
       exact lfpFin_fixed hfm
     rw [h3] at h2
     exact (mem_finset_iterate_iff hbridge _ t).mp h2
-  have hle1 : (⟨F, hFm⟩ : (α → Prop) →o (α → Prop)).lfp ≤
-      F^[Fintype.card α] (fun _ => False) := by
-    apply OrderHom.lfp_le
-    exact hpre
-  have hle2 : ∀ n, F^[n] (fun _ => False) ≤
-      (⟨F, hFm⟩ : (α → Prop) →o (α → Prop)).lfp := by
-    intro n
-    induction n with
-    | zero =>
-        intro t ht
-        exact False.elim ht
-    | succ n ih =>
-        intro t ht
-        simp only [Function.iterate_succ_apply'] at ht
-        have ht2 : F (⟨F, hFm⟩ :
-            (α → Prop) →o (α → Prop)).lfp t :=
-          hFm ih t ht
-        rw [← OrderHom.map_lfp
-          (⟨F, hFm⟩ : (α → Prop) →o (α → Prop))]
-        exact ht2
-  constructor
-  · intro hs
-    exact hle2 _ s ((mem_finset_iterate_iff hbridge _ s).mp hs)
-  · intro hs
-    exact (mem_finset_iterate_iff hbridge _ s).mpr (hle1 s hs)
+  rw [lfp_eq_iterate_bot _ hpre]
+  exact mem_finset_iterate_iff hbridge _ s
 
 /-- **Finite iteration computes the greatest fixed point.** Let $\alpha$ be a finite type with
 $|\alpha|$ elements, let $f$ be a map from subsets of $\alpha$ to subsets of $\alpha$ that is
@@ -357,31 +306,12 @@ theorem mem_gfpFin_iff_gfp {F : (α → Prop) → α → Prop}
     have h1 : (F^[Fintype.card α + 1] (fun _ => True)) t :=
       (mem_finset_iterate_univ_iff hbridge _ t).mp h2'
     simpa only [Function.iterate_succ_apply'] using h1
-  have hge1 : F^[Fintype.card α] (fun _ => True) ≤
-      (⟨F, hFm⟩ : (α → Prop) →o (α → Prop)).gfp := by
-    apply OrderHom.le_gfp
-    exact hpost
-  have hge2 : ∀ n,
-      (⟨F, hFm⟩ : (α → Prop) →o (α → Prop)).gfp ≤
-        F^[n] (fun _ => True) := by
-    intro n
-    induction n with
-    | zero =>
-        intro t _
-        exact trivial
-    | succ n ih =>
-        intro t ht
-        simp only [Function.iterate_succ_apply']
-        have ht2 : (⟨F, hFm⟩ : (α → Prop) →o (α → Prop))
-            (⟨F, hFm⟩ : (α → Prop) →o (α → Prop)).gfp t := by
-          rw [OrderHom.map_gfp]
-          exact ht
-        exact hFm ih t ht2
-  constructor
-  · intro hs
-    exact hge1 s ((mem_finset_iterate_univ_iff hbridge _ s).mp hs)
-  · intro hs
-    exact (mem_finset_iterate_univ_iff hbridge _ s).mpr (hge2 _ s hs)
+  -- the greatest fixed point of `F` is the least fixed point of its order dual
+  have hgfp : (⟨F, hFm⟩ : (α → Prop) →o (α → Prop)).gfp =
+      F^[Fintype.card α] (fun _ => True) :=
+    lfp_eq_iterate_bot (OrderHom.dual ⟨F, hFm⟩) hpost
+  rw [hgfp]
+  exact mem_finset_iterate_univ_iff hbridge _ s
 
 end Bridge
 

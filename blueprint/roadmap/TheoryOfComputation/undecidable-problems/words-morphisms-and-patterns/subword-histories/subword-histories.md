@@ -3,7 +3,7 @@
 A subword history over an alphabet is a formal expression built from words by negation, sum and product. Its value in a
 word replaces each word $u$ by the number of occurrences of $u$ as a scattered subword and evaluates the arithmetic.
 
-Let $\Sigma$ be a finite alphabet and $\Sigma^*$ the set of words over $\Sigma$, including the empty word $\lambda$. For words
+Let $\Sigma$ be an alphabet, finite or not, and $\Sigma^*$ the set of words over $\Sigma$, including the empty word $\lambda$. For words
 $w = w_1 \cdots w_n$ and $u = u_1 \cdots u_k$, the number $|w|_u$ of occurrences of $u$ as a *scattered subword* of $w$ is the
 number of index sequences $1 \le i_1 < \cdots < i_k \le n$ with $w_{i_j} = u_j$ for all $j$; by convention $|w|_\lambda = 1$
 for every $w$. For example $|aab|_{ab} = 2$.
@@ -15,18 +15,14 @@ for every $w$. For example $|aab|_{ab} = 2$.
   and $(SH_1) \times (SH_2)$ are subword histories with values $-\alpha_1$, $\alpha_1 + \alpha_2$ and $\alpha_1 \alpha_2$.
 
 The value of $SH$ in $w$ is written $|w|_{SH}$; it is an integer. For an integer $c$ and $e \ge 0$, the expressions
-$c(SH)$ and $\prod^e SH$ (the $e$-fold product, with $\prod^0 SH = \lambda$) are again subword histories, with values
-$c\,|w|_{SH}$ and $|w|_{SH}^e$. Two subword histories are *equivalent* if they take the same value in every word of
+$c(SH)$ and $\prod^e SH$ (the $e$-fold product, with $\prod^0 SH = \lambda$) are again subword histories; their values are given in
+[Values of scalar multiples and powers of subword histories](extended-subword-history-eval.md). Two subword histories are *equivalent* if they take the same value in every word of
 $\Sigma^*$; for instance, for distinct letters $a \ne b$, $a \times b$ and $ab + ba$ are equivalent. A subword history is *letter-restricted* if each of its
 monomials is a single letter of $\Sigma$ or $\lambda$.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
+The source works over an alphabet $\Sigma$ (Section 1), finite by the usual convention of formal language theory; none of the definitions above uses finiteness, and the linked declaration takes any type of letters.
 
 ## Expansion
 

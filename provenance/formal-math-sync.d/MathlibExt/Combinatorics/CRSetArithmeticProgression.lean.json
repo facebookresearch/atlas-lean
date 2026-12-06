@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/CRSetArithmeticProgression.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a2fb65731c21e7914c05ceaba64be0ca4bc1a82d0d888d7a9f553334df94b144", "rationale": "Move IsCRSet and IsCRSet.arithmeticProgressions from WantedExt/Combinatorics/CRSetArithmeticProgressionWanted.lean, preserving the definition, theorem statement and docstrings, and prove the theorem. Also: Retain the original section-variable declaration and definition header verbatim. Also: Give the equivalent matrix criterion for arbitrary finite column types. Also: Extract the existing termwise addition argument as a shared progression lemma. Also: Name the termwise addition lemma add_right_iterate_add after the iterated right-addition operations in its statement."}
+  ]
+}

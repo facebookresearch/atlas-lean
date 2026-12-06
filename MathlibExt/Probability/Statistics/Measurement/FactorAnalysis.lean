@@ -354,6 +354,13 @@ public theorem factorModelMean_transform {ι κ : Type*} [Fintype κ]
     rw [← Matrix.mulVec_mulVec, h2]
   rw [hcancel, Matrix.mulVec_sub, add_assoc, add_sub_cancel]
 
+/-- For finite `κ`, changing loadings to `Λ * U` has the same effect on model covariance
+as changing factor covariance to `U * Φ * Uᵀ`, with error covariance `Θ` fixed. -/
+private theorem factorModelCov_mul {ι κ : Type*} [Fintype κ] (Λ : Matrix ι κ ℝ)
+    (U Φ : Matrix κ κ ℝ) (Θ : Matrix ι ι ℝ) :
+    factorModelCov (Λ * U) Φ Θ = factorModelCov Λ (U * Φ * Uᵀ) Θ := by
+  simp only [factorModelCov, Matrix.transpose_mul, Matrix.mul_assoc]
+
 /-- Affine reparametrization preserves the factor-model covariance (Wu and
 Estabrook (2016), Section 3.1, (2)): with `Λ̃ = ΛU` and
 `Φ̃ = U⁻¹ΦU⁻¹'`, the covariance is unchanged. -/
@@ -362,17 +369,9 @@ public theorem factorModelCov_transform {ι κ : Type*} [Fintype κ]
     (Θ : Matrix ι ι ℝ) (U : Matrix κ κ ℝ) (hU : IsUnit U.det) :
     factorModelCov (Λ * U) (U⁻¹ * Φ * U⁻¹ᵀ) Θ
       = factorModelCov Λ Φ Θ := by
-  unfold factorModelCov
-  have hU' : U * U⁻¹ = 1 := Matrix.mul_nonsing_inv U hU
-  have hUt : U⁻¹ᵀ * Uᵀ = 1 := by
-    rw [← Matrix.transpose_mul, hU', Matrix.transpose_one]
-  have e1 : (Λ * U) * (U⁻¹ * Φ * U⁻¹ᵀ) = Λ * (Φ * U⁻¹ᵀ) := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc U (U⁻¹ * Φ) U⁻¹ᵀ,
-      ← Matrix.mul_assoc U U⁻¹ Φ, hU', Matrix.one_mul]
-  have e2 : (Φ * U⁻¹ᵀ) * (Uᵀ * Λᵀ) = Φ * Λᵀ := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc U⁻¹ᵀ Uᵀ Λᵀ, hUt,
-      Matrix.one_mul]
-  rw [Matrix.transpose_mul, e1, Matrix.mul_assoc, e2, Matrix.mul_assoc]
+  rw [factorModelCov_mul, ← Matrix.mul_assoc U, Matrix.mul_nonsing_inv_cancel_left U Φ hU,
+    Matrix.transpose_nonsing_inv,
+    Matrix.nonsing_inv_mul_cancel_right Uᵀ Φ (by rwa [Matrix.det_transpose])]
 
 /-- Orthogonal rotation preserves the factor-model covariance with `Φ = 1`
 (Wu and Estabrook (2016), Section 3.1; D03.2): if `U * Uᵀ = 1`, then `ΛU`
@@ -381,9 +380,7 @@ public theorem factorModelCov_mul_orthogonal {ι κ : Type*} [Fintype κ]
     [DecidableEq κ] (Λ : Matrix ι κ ℝ) (Θ : Matrix ι ι ℝ)
     (U : Matrix κ κ ℝ) (hU : U * Uᵀ = 1) :
     factorModelCov (Λ * U) 1 Θ = factorModelCov Λ 1 Θ := by
-  unfold factorModelCov
-  rw [Matrix.transpose_mul, Matrix.mul_one, Matrix.mul_assoc,
-    ← Matrix.mul_assoc U Uᵀ Λᵀ, hU, Matrix.one_mul, Matrix.mul_one]
+  rw [factorModelCov_mul, Matrix.mul_one U, hU]
 
 /-- Affine reparametrization preserves the Gaussian factor-model law (Wu and
 Estabrook (2016), Section 3.1, (2)): transformed parameters index the same

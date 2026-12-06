@@ -5,5 +5,13 @@ Whether a state accepts every configuration, and whether it has a universal pref
 states; through graph-directed iterated function systems these give undecidable topological properties of self-affine sets.
 
 - [Multi-tape automata on infinite words](multi-tape-automata-on-infinite-words.md)
+- [Spelling an infinite word](spells.md)
+- [Runs](is-run.md)
+- [`q`-acceptance](is-accepted.md)
+- [Universal states](is-universal.md)
+- [Finite prefix before an infinite continuation](append-stream.md)
+- [Universal prefixes](is-universal-prefix.md)
+- [The automaton of Example 2.4](separating-automaton.md)
+- [A universal prefix without a universal state](universal-prefix-and-not-is-universal-se.md)
 - [Universality of a state of a multi-tape automaton is undecidable](universality-of-a-state-of-a-multi-tape-automato.md)
 - [Existence of a universal prefix for a multi-tape automaton is undecidable](existence-of-a-universal-prefix-for-a-multi-tape.md)

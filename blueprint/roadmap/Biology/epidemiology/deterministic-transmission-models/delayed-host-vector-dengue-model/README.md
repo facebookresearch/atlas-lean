@@ -4,3 +4,4 @@ An SEIRS host – SEI vector model for dengue with saturating incidence and disc
 
 - [Reproduction number of the delayed SEIRS–SEI dengue model](reproduction-number-of-the-delayed-seirs-sei-dengue-model.md)
 - [Temperature-dependent transmission by Aedes vectors](temperature-dependent-transmission-by-aedes-vectors/README.md)
+- [Stage-structured arboviral transmission with vector control](stage-structured-arboviral-transmission-with-vector-control/README.md)
