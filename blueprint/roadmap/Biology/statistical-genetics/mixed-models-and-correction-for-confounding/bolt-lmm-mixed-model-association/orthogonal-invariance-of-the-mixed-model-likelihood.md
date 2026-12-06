@@ -20,7 +20,9 @@ Hence maximum-likelihood and REML estimates, likelihood-ratio and Wald tests and
 
 Item 1 is $F^\top F = H^\top P^\top P H$. For item 3, the residual transforms as $z - W\alpha - f_j\beta_j = P(y - X\alpha - h_j\beta_j)$ and $(P V P^\top)^{-1} = P V^{-1} P^\top$, so the quadratic form is unchanged; $\lvert P V P^\top \rvert = \lvert P \rvert^2 \lvert V \rvert = \lvert V \rvert$ because $\lvert P \rvert = \pm 1$. With $A = V^{1/2}$, the decorrelating map $B = PAP^\top$ (for example) satisfies $\mathrm{Var}(B^{-1} z) = I$, so the transformed model reduces to ordinary least squares exactly as the original does. For ridge regression, $((PX)^\top PX + \lambda I)^{-1} (PX)^\top Py = (X^\top X + \lambda I)^{-1} X^\top y$. Geometrically, standardized SNP and phenotype columns are points on a sphere in $\mathbb{R}^n$ and associations are angles between them, which rotations preserve. A random orthogonal $P$ therefore acts as an encryption key: the rows of the transformed data no longer correspond to individuals, yet every likelihood-based quantitative-genetic analysis can be run on them unchanged.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Marginal log-likelihood of the mean](log-lik.md)
 - [Marginal phenotypic covariance matrix](v.md)
