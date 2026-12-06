@@ -22621,6 +22621,7 @@
   "WantedExt/Analysis/ExponentialPolynomialIntegrabilityWanted": {"to": "Analysis/control-theory", "title": "Realization theory"},
   "WantedExt/Analysis/ExponentialVersusFactorialWanted": {"to": "Analysis/special-functions/gamma-function", "title": "Iterated factorials and power towers"},
   "WantedExt/Analysis/FabryGapMinimumModulusErdosProblem516Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Minimum modulus of entire functions"},
+  "WantedExt/Analysis/FermatRuleWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Subdifferential calculus"},
   "WantedExt/Analysis/FiniteTimeSingularityWanted": {"to": "Analysis/partial-differential-equations", "title": "Singularity formation for the Euler equations"},
   "WantedExt/Analysis/FlatLittlewoodPolyWanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Flat Littlewood polynomials"},
   "WantedExt/Analysis/FlatUltrafilterRelativeCommutantAIMFunctionalAnalysisProblem20Wanted": {"to": "Analysis/operator-algebras", "title": "Kadison–Singer problem"},
