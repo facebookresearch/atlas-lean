@@ -24,9 +24,7 @@ namespace MathlibExt.NumberTheory.Height
 # Explicit bounds on the Zhang--Zagier essential minimum
 
 The established bounds in teorth/optimizationproblems `constants/82a.md` are recorded as wishlist
-theorems pending Lean proofs, except `zhangZagierEssentialMinimum_le_dresden2003`, which is proved
-in `MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumLeDresden2003`.
-Decimal notation in these statements denotes exact rational real
+theorems pending Lean proofs. Decimal notation in these statements denotes exact rational real
 numbers. The source's comments about algorithms converging to the constant and the comparison with
 stable Faltings height are background, not additional bound claims.
 -/
