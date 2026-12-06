@@ -23,5 +23,5 @@ None.
 ## Sources
 
 - J. B. Nolasco and R. W. Dahlen, "A graphic method for the study of alternation in cardiac action potentials", *Journal of Applied Physiology* 25(2) (1968), 191–196, <https://doi.org/10.1152/jappl.1968.25.2.191>.
-- M. R. Guevara, G. Ward, A. Shrier, and L. Glass, "Electrical alternans and period-doubling bifurcations", *Computers in Cardiology* (1984), 167–170, <https://www.worldcat.org/oclc/12194225>.
+- M. R. Guevara, G. Ward, A. Shrier, and L. Glass, "Electrical alternans and period-doubling bifurcations", *Computers in Cardiology* (1984), 167–170.
 - J. Keener and J. Sneyd, *Mathematical Physiology II: Systems Physiology*, 2nd ed., Springer (2009), Chapter 12 (restitution map and slope-1 instability criterion), <https://doi.org/10.1007/978-0-387-79388-7>.

@@ -24,5 +24,5 @@ Replacing alveolar $P_{A\mathrm{CO}_2}$ by arterial $P_{a\mathrm{CO}_2}$ gives E
 
 ## Sources
 
-- J. B. West, *Respiratory Physiology: The Essentials*, 9th ed., Lippincott Williams & Wilkins (2012), Chapter 2 (Bohr's dead-space equation), <https://www.worldcat.org/oclc/744517226>.
+- J. B. West, *Respiratory Physiology: The Essentials*, 9th ed., Lippincott Williams & Wilkins (2012), Chapter 2 (Bohr's dead-space equation).
 - J. Keener and J. Sneyd, *Mathematical Physiology II: Systems Physiology*, 2nd ed., Springer (2009), Chapter 14 (dead space and alveolar gas mass balance), <https://doi.org/10.1007/978-0-387-79388-7>.
