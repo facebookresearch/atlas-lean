@@ -22,3 +22,4 @@
 - [Word Step](word-step.md)
 - [Word Fold](word-fold.md)
 - [Extend Words](extend-words.md)
+- [Two Complement Words Implement FIR](two-complement-words-implement-fir.md)

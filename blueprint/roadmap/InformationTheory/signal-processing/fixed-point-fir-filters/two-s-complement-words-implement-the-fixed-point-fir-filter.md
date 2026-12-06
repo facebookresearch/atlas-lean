@@ -17,9 +17,7 @@ Each step reduces to two facts about $w$-bit words: $\operatorname{dec}$ of the 
 when that result is in range, and the signed-overflow flag detects exactly the out-of-range results. A product of two $w$-bit
 values always fits in $2w$ bits.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Error bound for a fixed-point FIR filter](error-bound-for-a-fixed-point-fir-filter.md)
 
