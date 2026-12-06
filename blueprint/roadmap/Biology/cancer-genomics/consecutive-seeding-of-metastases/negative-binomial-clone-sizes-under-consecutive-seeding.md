@@ -18,7 +18,9 @@ for $m = 0, 1, 2, \dots$; the success probability $q(t)$ is the same for every c
 
 **Readings.** $y_i(t)$ is the number of successes before $k_i$ failures, a failure being a cell that arrived by seeding rather than by division in the metastasis; equivalently it is the total size of the surviving lineages founded by clone $i$. The influx $k_i$ (seeding relative to division) is the only clone-specific parameter.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Negative binomial mass function with real shape](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-pmf.md)
 
