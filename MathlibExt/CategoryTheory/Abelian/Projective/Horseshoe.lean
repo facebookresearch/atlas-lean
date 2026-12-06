@@ -526,6 +526,101 @@ cross component `P₃,n+1 → P₁,n` extracted from the middle differential. -/
             (middleXIso n).hom) ≫ biprod.fst)
         (P₃.complex.d (n + 1) n)
 
+
+/-- In an abelian category, endpoint coordinates for any horseshoe determine
+the block differential from the two chain-map squares. The diagonal and
+vanishing left-to-right entries are earned from the endpoint equations. -/
+theorem middleDifferential_eq_of_endpointCoordinates
+    (H : HorseshoeData hS P₁ P₃)
+    (e : ∀ n : ℕ, H.middle.complex.X n ≅ P₁.complex.X n ⊞ P₃.complex.X n)
+    (h_i : ∀ n : ℕ, H.i.f n ≫ (e n).hom = biprod.inl)
+    (h_p : ∀ n : ℕ, (e n).inv ≫ H.p.f n = biprod.snd) (n : ℕ) :
+    (e (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
+        (e n).hom =
+      Biprod.ofComponents (P₁.complex.d (n + 1) n) 0
+        (biprod.inr ≫
+          ((e (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
+            (e n).hom) ≫ biprod.fst)
+        (P₃.complex.d (n + 1) n) := by
+  let M := (e (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
+    (e n).hom
+  have hrow : biprod.inl ≫ M = P₁.complex.d (n + 1) n ≫ biprod.inl := by
+    calc
+      _ = H.i.f (n + 1) ≫ H.middle.complex.d (n + 1) n ≫
+          (e n).hom := by
+        rw [← h_i (n + 1)]
+        simp only [M, Category.assoc, Iso.hom_inv_id_assoc]
+      _ = P₁.complex.d (n + 1) n ≫ H.i.f n ≫ (e n).hom := by
+        rw [← Category.assoc, H.i.comm, Category.assoc]
+      _ = _ := by rw [h_i n]
+  have hcolumn : M ≫ biprod.snd = biprod.snd ≫ P₃.complex.d (n + 1) n := by
+    have hp : (e n).hom ≫ biprod.snd = H.p.f n := by
+      rw [← h_p n, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+    calc
+      _ = (e (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
+          H.p.f n := by simp only [M, Category.assoc, hp]
+      _ = (e (n + 1)).inv ≫ H.p.f (n + 1) ≫
+          P₃.complex.d (n + 1) n := by rw [← H.p.comm]
+      _ = _ := by rw [← Category.assoc, h_p (n + 1)]
+  have e11 : P₁.complex.d (n + 1) n = biprod.inl ≫ M ≫ biprod.fst := by
+    simpa only [Category.assoc, biprod.inl_fst, Category.comp_id] using
+      (congrArg (fun k => k ≫ biprod.fst) hrow).symm
+  have e12 : (0 : P₁.complex.X (n + 1) ⟶ P₃.complex.X n) =
+      biprod.inl ≫ M ≫ biprod.snd := by
+    simpa only [Category.assoc, biprod.inl_snd, comp_zero] using
+      (congrArg (fun k => k ≫ biprod.snd) hrow).symm
+  have e22 : P₃.complex.d (n + 1) n = biprod.inr ≫ M ≫ biprod.snd := by
+    simpa only [← Category.assoc, biprod.inr_snd, Category.id_comp] using
+      (congrArg (fun k => biprod.inr ≫ k) hcolumn).symm
+  change M = Biprod.ofComponents (P₁.complex.d (n + 1) n) 0
+    (biprod.inr ≫ M ≫ biprod.fst) (P₃.complex.d (n + 1) n)
+  rw [e11, e12, e22]
+  exact (Biprod.ofComponents_eq M).symm
+
+
+/-- Any horseshoe with the supplied projective endpoint resolutions has
+endpoint coordinates. Native splittings of its degree rows construct the
+isomorphisms, and the chain-map equations earn their block differentials. -/
+noncomputable def endpointCoordinates (H : HorseshoeData hS P₁ P₃) : H.Spec := by
+  let R (n : ℕ) : ShortComplex C :=
+    ShortComplex.mk (H.i.f n) (H.p.f n) (by
+      simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+        HomologicalComplex.congr_hom H.zero n)
+  let s (n : ℕ) : (R n).Splitting := by
+    have hR : (R n).ShortExact := by
+      simpa only [R, ShortComplex.map, HomologicalComplex.eval] using
+        H.shortExact.map_of_exact (HomologicalComplex.eval C (ComplexShape.down ℕ) n)
+    have : Projective (R n).X₃ := by
+      change Projective (P₃.complex.X n)
+      infer_instance
+    exact hR.splittingOfProjective
+  let e (n : ℕ) : H.middle.complex.X n ≅ P₁.complex.X n ⊞ P₃.complex.X n :=
+    (s n).isoBinaryBiproduct
+  have hi (n : ℕ) : H.i.f n ≫ (e n).hom = biprod.inl := by
+    change H.i.f n ≫ biprod.lift (s n).r (H.p.f n) = biprod.inl
+    apply biprod.hom_ext
+    · simpa only [R, Category.assoc, biprod.lift_fst, biprod.inl_fst] using (s n).f_r
+    · simpa only [R, Category.assoc, biprod.lift_snd, biprod.inl_snd,
+        HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+        HomologicalComplex.congr_hom H.zero n
+  have hp (n : ℕ) : (e n).inv ≫ H.p.f n = biprod.snd := by
+    change biprod.desc (H.i.f n) (s n).s ≫ H.p.f n = biprod.snd
+    apply biprod.hom_ext'
+    · simpa only [R, ← Category.assoc, biprod.inl_desc, biprod.inl_snd,
+        HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+        HomologicalComplex.congr_hom H.zero n
+    · simpa only [R, ← Category.assoc, biprod.inr_desc, biprod.inr_snd] using (s n).s_g
+  exact
+    { middleXIso := e
+      i_f := hi
+      p_f := hp
+      middle_d := H.middleDifferential_eq_of_endpointCoordinates e hi hp }
+
+/-- Endpoint coordinates exist for every horseshoe with projective endpoint
+resolutions and its supplied short exact row. -/
+theorem nonempty_endpointCoordinates (H : HorseshoeData hS P₁ P₃) :
+    Nonempty H.Spec := ⟨H.endpointCoordinates⟩
+
 end HorseshoeData
 
 /-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact, and

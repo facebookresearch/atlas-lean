@@ -13,6 +13,7 @@ public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import MathlibExt.Algebra.Homology.Functor
 public import MathlibExt.Algebra.Homology.HomologyMapSquare
 public import MathlibExt.CategoryTheory.Abelian.Injective.ResolutionComparison
+public import MathlibExt.CategoryTheory.Abelian.RightDerivedComparison
 
 /-!
 # Comparisons between right-derived cohomology calculations
@@ -204,6 +205,97 @@ noncomputable def rightDerivedCompIsoOfPreservesHomology
   conv_lhs => rw [← Category.assoc, hmid, Category.assoc]
   congr 1
   exact hFU.symm
+
+
+/-- For additive functors between independent abelian worlds, the inverse
+homology-preserving comparison is the forward composite through the chosen
+injective resolution and the homology-preservation isomorphism. -/
+theorem rightDerivedCompIsoOfPreservesHomology_inv_app
+    (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive]
+    [U.PreservesHomology] (n : ℕ) (Y : C) :
+    let R := injectiveResolution Y
+    let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+    let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
+    (F.rightDerivedCompIsoOfPreservesHomology U n).inv.app Y =
+      (R.isoRightDerivedObj (F ⋙ U) n).hom ≫ B.hom ≫
+        U.map (R.isoRightDerivedObj F n).inv := by
+  let R := injectiveResolution Y
+  let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+  let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
+  change ((R.isoRightDerivedObj (F ⋙ U) n).hom ≫ B.hom) ≫
+      U.map (R.isoRightDerivedObj F n).inv = _
+  exact Category.assoc _ _ _
+
+private theorem nativeRightDerivedCompIso_hom_app
+    (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive]
+    [U.PreservesHomology] (n : ℕ) (Y : C) :
+    let R := injectiveResolution Y
+    let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+    let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
+    (F.rightDerivedCompIso U n).hom.app Y =
+      (R.isoRightDerivedObj (F ⋙ U) n).hom ≫ B.hom ≫
+        U.map (R.isoRightDerivedObj F n).inv := by
+  -- The resolution self-comparison is the identity in the homotopy category,
+  -- using the homotopy of the identity descent.
+  let R := injectiveResolution Y
+  let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+  let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
+  let H := HomotopyCategory.homologyFunctor E (ComplexShape.up ℕ) n
+  let χ := (Functor.mapHomologicalComplexCompIso (F := F) (G := U)
+    (Iso.refl (F ⋙ U)) (ComplexShape.up ℕ)).app R.cocomplex
+  have hχ : χ.inv = 𝟙 _ := by
+    ext i
+    rfl
+  have hComp : ((F.mapHomotopyCategoryCompIso (Iso.refl (F ⋙ U))
+      (ComplexShape.up ℕ)).app
+        ((HomotopyCategory.quotient C (ComplexShape.up ℕ)).obj R.cocomplex)).inv = 𝟙 _ := by
+    change (HomotopyCategory.quotient E (ComplexShape.up ℕ)).map χ.inv = 𝟙 _
+    rw [hχ, Functor.map_id]
+  have hU : (U.mapHomotopyCategoryHomologyIso (ComplexShape.up ℕ) n).hom.app
+      ((HomotopyCategory.quotient D (ComplexShape.up ℕ)).obj K) =
+      (HomotopyCategory.homologyFunctorFactors E (ComplexShape.up ℕ) n).hom.app
+          ((U.mapHomologicalComplex (ComplexShape.up ℕ)).obj K) ≫ B.hom ≫
+        U.map ((HomotopyCategory.homologyFunctorFactors D
+          (ComplexShape.up ℕ) n).inv.app K) := by
+    have hB : ((U.mapHomologicalComplexHomologyIso (ComplexShape.up ℕ) n).app K).hom =
+        B.hom := rfl
+    change (H.map ((U.mapHomotopyCategoryFactors (ComplexShape.up ℕ)).hom.app K) ≫
+        (HomotopyCategory.homologyFunctorFactors E (ComplexShape.up ℕ) n).hom.app
+          ((U.mapHomologicalComplex (ComplexShape.up ℕ)).obj K) ≫
+        ((U.mapHomologicalComplexHomologyIso (ComplexShape.up ℕ) n).app K).hom ≫
+        U.map ((HomotopyCategory.homologyFunctorFactors D
+          (ComplexShape.up ℕ) n).inv.app K)) = _
+    rw [Functor.mapHomotopyCategoryFactors_hom_app, Functor.map_id, Category.id_comp, hB]
+  have hF := chosenResolution_isoRightDerivedObj F Y n
+  have hFU := chosenResolution_isoRightDerivedObj (F ⋙ U) Y n
+  change H.map (((F.mapHomotopyCategoryCompIso (Iso.refl (F ⋙ U))
+      (ComplexShape.up ℕ)).app
+        ((HomotopyCategory.quotient C (ComplexShape.up ℕ)).obj R.cocomplex)).inv) ≫
+      (U.mapHomotopyCategoryHomologyIso (ComplexShape.up ℕ) n).hom.app
+        ((HomotopyCategory.quotient D (ComplexShape.up ℕ)).obj K) = _
+  rw [hComp, Functor.map_id, Category.id_comp]
+  refine hU.trans ?_
+  have h₁ : (HomotopyCategory.homologyFunctorFactors E (ComplexShape.up ℕ) n).hom.app
+      ((U.mapHomologicalComplex (ComplexShape.up ℕ)).obj K) =
+        (R.isoRightDerivedObj (F ⋙ U) n).hom :=
+    (congrArg Iso.hom hFU).symm
+  have h₂ : (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℕ) n).inv.app K =
+      (R.isoRightDerivedObj F n).inv :=
+    (congrArg Iso.inv hF).symm
+  exact congrArg₂ (fun f g => f ≫ B.hom ≫ U.map g) h₁ h₂
+
+
+/-- The opposite orientation of the homology-preserving comparison agrees
+with the native forward right-derived composition comparison. -/
+theorem rightDerivedCompIsoOfPreservesHomology_symm_eq_native
+    (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive]
+    [U.PreservesHomology] (n : ℕ) :
+    (F.rightDerivedCompIsoOfPreservesHomology U n).symm = F.rightDerivedCompIso U n := by
+  apply Iso.ext
+  apply NatTrans.ext
+  funext Y
+  exact (rightDerivedCompIsoOfPreservesHomology_inv_app F U n Y).trans
+    (nativeRightDerivedCompIso_hom_app F U n Y).symm
 
 end CategoryTheory.Functor
 
