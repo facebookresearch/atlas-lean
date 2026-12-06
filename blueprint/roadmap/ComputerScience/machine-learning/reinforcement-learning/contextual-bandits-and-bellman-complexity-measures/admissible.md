@@ -1,3 +1,4 @@
 # Admissible
 
-A sequence has one shared tolerance at least `ε` for independence of every prefix.
+A list of actions is admissible at tolerance `ε` when there is one shared tolerance `ε' ≥ ε`
+at which each element is `ε'`-independent of its predecessors.
