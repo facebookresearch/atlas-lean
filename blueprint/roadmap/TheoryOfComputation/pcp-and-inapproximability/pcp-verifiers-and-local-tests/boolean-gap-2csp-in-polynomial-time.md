@@ -6,12 +6,14 @@ Every promise problem on binary constraint graphs over the alphabet $\{0,1\}$ wh
 
 Each binary constraint on Boolean labels is a set of allowed pairs, expressible as a conjunction of clauses of width at most two on the two label bits. The graph is satisfiable iff the resulting 2-CNF is, and 2-SAT is decidable in polynomial time by the implication-graph algorithm.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [2CSP instances](../dinur-s-gap-amplification/cspinstance.md)
 - [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [2-SAT characterization](../../../Logic/propositional-logic/2-satisfiability/cnf-sat-iff-of-is-two-cnf.md)
 
