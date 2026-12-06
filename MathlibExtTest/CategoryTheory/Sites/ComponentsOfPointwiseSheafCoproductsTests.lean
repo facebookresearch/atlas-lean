@@ -87,7 +87,8 @@ private def targets (_ : Bool) : Sheaf trivialNat (Type 0) :=
   (Sheaf.constantOfConnectedCovers trivialNat).obj Bool
 
 private def flags (i : Bool) : summands i ⟶ targets i :=
-  ⟨{ app := fun X ↦ TypeCat.ofHom (fun x : Fin (2 - X.unop) ↦ decide (x.val = 0))
+  ⟨{ app := fun X ↦ TypeCat.ofHom (fun x : Fin (2 - X.unop) ↦
+       if i then decide (x.val = 1) else decide (x.val = 0))
      naturality := by intro X Y f; ext x; rfl }⟩
 
 -- Natural transport by an actual family of morphisms changes the value but keeps the tag.
@@ -98,6 +99,59 @@ example : Sheaf.pointwiseSumComponentsEquiv targets
   rw [Sheaf.pointwiseSumComponentsEquiv_natural, Sheaf.pointwiseSumComponentsEquiv_ι]
   exact congrArg (Sigma.mk false)
     (ConcreteCategory.congr_hom (colimit.ι_map (flags false).hom (op 1)) zeroAtOne)
+
+-- The same section at the true label uses a different map, keeping its own tag.
+example : Sheaf.pointwiseSumComponentsEquiv targets
+      ((Sheaf.π₀ trivialNat).map (Sheaf.pointwiseSumMap flags)
+        (colimit.ι (Sheaf.pointwiseSum summands).obj (op 1) ⟨true, zeroAtOne⟩)) =
+    ⟨true, colimit.ι (targets true).obj (op 1) false⟩ := by
+  rw [Sheaf.pointwiseSumComponentsEquiv_natural, Sheaf.pointwiseSumComponentsEquiv_ι]
+  exact congrArg (Sigma.mk true)
+    (ConcreteCategory.congr_hom (colimit.ι_map (flags true).hom (op 1)) zeroAtOne)
+
+private noncomputable def readTarget (a : Σ i, (Sheaf.π₀ trivialNat).obj (targets i)) : Bool × Bool :=
+  (a.1, colimit.desc (targets a.1).obj ⟨Bool, 𝟙 _⟩ a.2)
+
+-- The naturality comparison preserves each label and the constant-colimit reader separates
+-- the target values obtained from the same input section.
+example (i : Bool) : readTarget (Sheaf.pointwiseSumComponentsEquiv targets
+      ((Sheaf.π₀ trivialNat).map (Sheaf.pointwiseSumMap flags)
+        (colimit.ι (Sheaf.pointwiseSum summands).obj (op 1) ⟨i, zeroAtOne⟩))) = (i, !i) := by
+  rw [Sheaf.pointwiseSumComponentsEquiv_natural, Sheaf.pointwiseSumComponentsEquiv_ι]
+  apply congrArg (Prod.mk i)
+  have hm := ConcreteCategory.congr_hom (colimit.ι_map (flags i).hom (op 1)) zeroAtOne
+  have hr := ConcreteCategory.congr_hom
+    (colimit.ι_desc (⟨Bool, 𝟙 _⟩ : Cocone (targets i).obj) (op 1))
+      ((flags i).hom.app (op 1) zeroAtOne)
+  exact (congrArg (colimit.desc (targets i).obj ⟨Bool, 𝟙 _⟩) hm).trans
+    (hr.trans (show (flags i).hom.app (op 1) zeroAtOne = !i by cases i <;> rfl))
+
+private def taggedLabels : (Sheaf.pointwiseSum summands).obj ⟶
+    (Functor.const ℕᵒᵖ).obj (Bool × ℕ) where
+  app U := TypeCat.ofHom (fun (x : Σ _ : Bool, Fin (2 - U.unop)) ↦ (x.1, x.2.val))
+  naturality := by
+    intro U V f
+    apply ConcreteCategory.hom_ext
+    rintro ⟨i, x⟩
+    rfl
+
+private noncomputable def readTagged : colimit (Sheaf.pointwiseSum summands).obj ⟶ Bool × ℕ :=
+  colimit.desc _ ⟨Bool × ℕ, taggedLabels⟩
+
+-- The inverse lands in a class whose tag and value can both be read from the actual colimit.
+example : readTagged ((Sheaf.pointwiseSumComponentsEquiv summands).symm
+      ⟨false, colimit.ι (summands false).obj (op 1) zeroAtOne⟩) = (false, 0) :=
+  (congrArg readTagged
+    (Sheaf.pointwiseSumComponentsEquiv_symm_ι summands (op 1) false zeroAtOne)).trans
+    (ConcreteCategory.congr_hom (colimit.ι_desc ⟨Bool × ℕ, taggedLabels⟩ (op 1))
+      ⟨false, zeroAtOne⟩)
+
+example : readTagged ((Sheaf.pointwiseSumComponentsEquiv summands).symm
+      ⟨true, colimit.ι (summands true).obj (op 0) oneAtZero⟩) = (true, 1) :=
+  (congrArg readTagged
+    (Sheaf.pointwiseSumComponentsEquiv_symm_ι summands (op 0) true oneAtZero)).trans
+    (ConcreteCategory.congr_hom (colimit.ι_desc ⟨Bool × ℕ, taggedLabels⟩ (op 0))
+      ⟨true, oneAtZero⟩)
 
 private abbrev singletons (_ : Bool) : Sheaf trivialNat (Type 0) :=
   (Sheaf.constantOfConnectedCovers trivialNat).obj (PUnit : Type)
