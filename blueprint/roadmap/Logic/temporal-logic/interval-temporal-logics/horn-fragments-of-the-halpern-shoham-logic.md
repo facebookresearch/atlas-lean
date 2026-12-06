@@ -14,17 +14,13 @@ where $[U]$ is the universal modality: $[U]\psi$ is true iff $\psi$ is true at e
 
 **Satisfiability.** A model on $\mathfrak{T}$ assigns sets of intervals to propositional variables. For a class $\mathcal{C}$ of linear orders, a formula is $\mathcal{C}$-satisfiable (respectively $\mathcal{C}(<)$- or $\mathcal{C}(\leq)$-satisfiable) if it is true at some interval of some model based on an order in $\mathcal{C}$, under the arbitrary (irreflexive, reflexive) semantics. A linear order is *discrete* if every non-maximal point has an immediate successor and every non-minimal point an immediate predecessor; $\mathrm{Fin}$ is the class of finite linear orders.
 
-## Depends on
-
-- [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Every HS formula is equisatisfiable with a formula in clausal normal form, conjunctions of literals, negated literals and universal clauses $[U]\,(\neg\lambda_1 \vee \dots \vee \neg\lambda_n \vee \lambda_{n+1} \vee \dots \vee \lambda_{n+m})$; the Horn fragment keeps at most one positive literal per clause, by analogy with Datalog. Full HS is highly undecidable (Halpern and Shoham), and the box-only Horn fragment is tractable over all orders under the reflexive semantics and over dense orders under the irreflexive semantics.
+
+Statement prerequisites:
+
+- [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
 
 ## Sources
 
