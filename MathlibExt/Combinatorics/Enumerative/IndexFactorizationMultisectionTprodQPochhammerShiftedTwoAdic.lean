@@ -25,8 +25,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 For complex numbers `a` and `q` with `‖q‖ < 1`, `tprod_qPochhammer_shifted_twoAdic` writes the
 infinite q-Pochhammer symbol `(a; q)∞` as the unconditional infinite product over `j ≥ 0` of
 the ratios `(a * q ^ (2 ^ j - 1); q ^ 2 ^ (j+1))∞ / (a * q ^ (2 ^ (j+1) - 1); q ^ 2 ^ (j+1))∞`,
-each raised to `2 ^ j`. Where all denominators are nonzero this is Vignat and Milgram,
-Proposition 20, equation (167). For the statement on the whole open unit disk we set `x / 0 = 0`.
+each raised to `2 ^ j`, where a quotient with denominator $0$ is read as $0$. Where all
+denominators are nonzero this is Vignat and Milgram, Proposition 20, equation (167).
 
 ## References
 
@@ -138,9 +138,9 @@ private theorem exists_hasProd_shiftedEuler_pow (a q : ℂ) (hq : ‖q‖ < 1) (
 $(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$ for the infinite $q$-Pochhammer symbol, where $x$
 and $y$ are complex and $|y| < 1$. For complex numbers $a$ and $q$ with $|q| < 1$,
 $\prod_{j \ge 0} \bigl((a q^{2^j - 1}; q^{2^{j+1}})_\infty /
-(a q^{2^{j+1} - 1}; q^{2^{j+1}})_\infty\bigr)^{2^j} = (a; q)_\infty$.
-Where all denominators are nonzero this is Vignat and Milgram, Proposition 20, equation (167).
-For the statement on the whole open unit disk we set $x/0 = 0$.
+(a q^{2^{j+1} - 1}; q^{2^{j+1}})_\infty\bigr)^{2^j} = (a; q)_\infty$, where a quotient with
+denominator $0$ is read as $0$. Where all denominators are nonzero this is Vignat and Milgram,
+Proposition 20, equation (167).
 
 Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
 Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
