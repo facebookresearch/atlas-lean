@@ -23050,6 +23050,7 @@
   "WantedExt/Biology/WaveInstabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/WeightedEfficiencyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/WicksellKibbleBetaValueWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
+  "WantedExt/Biology/WildTypeMutantDynamicsWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
   "WantedExt/Biology/WrightFisherCriticalCurveWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/CategoryTheory/FundamentalToposWanted": {"to": "CategoryTheory/topos-theory", "title": "Elementary toposes"},
   "WantedExt/Chemistry/PariserParrPopleModelWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Hartree–Fock theory"},
