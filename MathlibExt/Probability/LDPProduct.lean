@@ -101,6 +101,28 @@ theorem ofReal_exp_le_inv_two_pow_mul {n : ℕ} (hn : 1 ≤ n) (k : ℕ) (ℓ : 
 
 section Tightness
 
+/-- **Eventual exponential bound on a closed set.** Let `μₙ` be measures on a topological space
+with a σ-algebra in which every open set is measurable, satisfying an LDP with rate function `I`.
+If `F` is closed, `q < q'`, `0 ≤ q'` and `ofReal q' < I x` for every `x ∈ F`, then eventually
+`μₙ(F) ≤ exp (-n q)`. -/
+private theorem eventually_measure_le_of_isClosed {X : Type*} [TopologicalSpace X]
+    [MeasurableSpace X] [OpensMeasurableSpace X] {μ : ℕ → Measure X} {I : X → ℝ≥0∞}
+    (hμ : SatisfiesLDP μ I) {F : Set X} (hF : IsClosed F) {q q' : ℝ} (hqq' : q < q')
+    (hq' : 0 ≤ q') (hFI : ∀ x ∈ F, ENNReal.ofReal q' < I x) :
+    ∀ᶠ n : ℕ in atTop, μ n F ≤ ENNReal.ofReal (Real.exp (-(n * q))) := by
+  have hinf : -(⨅ x ∈ F, (I x : EReal)) ≤ ((-q' : ℝ) : EReal) := by
+    rw [EReal.neg_le, EReal.coe_neg, neg_neg]
+    refine le_iInf₂ fun x hx => ?_
+    rw [← max_eq_left hq', ← EReal.coe_ennreal_ofReal]
+    exact (EReal.coe_ennreal_lt_coe_ennreal_iff.2 (hFI x hx)).le
+  have hlim : limsup (fun n => ((n : ℕ) : EReal)⁻¹ * ENNReal.log (μ n F)) atTop <
+      ((-q : ℝ) : EReal) :=
+    (hμ.upper_bound F hF).trans_lt
+      (hinf.trans_lt (by exact_mod_cast (show -q' < -q by linarith)))
+  filter_upwards [eventually_lt_of_limsup_lt hlim, eventually_gt_atTop 0] with n hn hn0
+  have := (inv_mul_log_le_coe_iff hn0 _ _).1 hn.le
+  rwa [mul_neg] at this
+
 /-- **One step of the superexponential tightness construction.** In a complete separable
 metric space, for `ℓ ≥ 0` and `k : ℕ` there are a finite set `t` and a compact set `C` such
 that, for every `n`, the complement of `(⋃ y ∈ t, ball y (1/(k+1))) ∪ C` has `μₙ`-mass at
@@ -120,22 +142,11 @@ theorem exists_finite_isCompact_measure_compl_le {X : Type*} [PseudoMetricSpace 
     (by positivity)
   set U := ⋃ y ∈ t, Metric.ball y (1 / (k + 1 : ℝ)) with hU_def
   have hU : IsOpen U := isOpen_biUnion fun _ _ => Metric.isOpen_ball
-  -- the LDP upper bound on `Uᶜ`
-  have hinf : -(⨅ x ∈ Uᶜ, (I x : EReal)) ≤ ((-L : ℝ) : EReal) := by
-    rw [EReal.neg_le, EReal.coe_neg, neg_neg]
-    refine le_iInf₂ fun x hx => ?_
-    have hxA : x ∉ A := fun h => hx (hAt h)
-    have hlt : ENNReal.ofReal L < I x := lt_of_not_ge hxA
-    have hcoe : ((ENNReal.ofReal L : ℝ≥0∞) : EReal) = (L : EReal) := by
-      rw [EReal.coe_ennreal_ofReal, max_eq_left hL]
-    rw [← hcoe]
-    exact (EReal.coe_ennreal_lt_coe_ennreal_iff.2 hlt).le
-  have hlim : limsup (fun n => ((n : ℕ) : EReal)⁻¹ * ENNReal.log (μ n Uᶜ)) atTop <
-      ((-(ℓ + (k + 1)) : ℝ) : EReal) :=
-    (hμ.upper_bound _ hU.isClosed_compl).trans_lt (hinf.trans_lt (by
-      exact_mod_cast (show -L < -(ℓ + (k + 1)) by rw [hL_def]; linarith)))
-  obtain ⟨N, hN⟩ := (eventually_atTop.1 ((eventually_lt_of_limsup_lt hlim).and
-    (eventually_ge_atTop 1)))
+  -- the LDP upper bound on `Uᶜ`, where `I > L`
+  have hUI : ∀ x ∈ Uᶜ, ENNReal.ofReal L < I x := fun x hx =>
+    lt_of_not_ge fun hxA => hx (hAt hxA)
+  obtain ⟨N, hN⟩ := eventually_atTop.1 ((eventually_measure_le_of_isClosed hμ hU.isClosed_compl
+    (q := ℓ + (k + 1)) (by rw [hL_def]; linarith) hL hUI).and (eventually_ge_atTop 1))
   -- tightness of the finitely many measures `μ n`, `n < N`
   have htight : ∀ n : ℕ, ∃ B : Set X, IsCompact B ∧
       μ n Bᶜ ≤ (2⁻¹ : ℝ≥0∞) ^ (k + 1) * ENNReal.ofReal (Real.exp (-(n * ℓ))) := by
@@ -150,9 +161,8 @@ theorem exists_finite_isCompact_measure_compl_le {X : Type*} [PseudoMetricSpace 
     fun n _ => (hB n).1, fun n => ?_⟩
   by_cases hnN : N ≤ n
   · obtain ⟨h1, h2⟩ := hN n hnN
-    have hn0 : 0 < n := h2
-    refine (measure_mono (compl_subset_compl.2 subset_union_left)).trans ?_
-    refine ((inv_mul_log_le_coe_iff hn0 _ _).1 h1.le).trans ?_
+    refine (measure_mono (compl_subset_compl.2 subset_union_left)).trans (h1.trans ?_)
+    rw [← mul_neg]
     exact ofReal_exp_le_inv_two_pow_mul h2 k ℓ
   · refine (measure_mono (compl_subset_compl.2 ?_)).trans (hB n).2
     exact (subset_biUnion_of_mem (u := B) (Finset.mem_range.2 (lt_of_not_ge hnN))).trans
@@ -256,28 +266,15 @@ theorem exists_isOpen_eventually_measure_le {X : Type*} [TopologicalSpace X] [Re
   obtain ⟨q', hqq', hq'I⟩ := EReal.lt_iff_exists_real_btwn.1 hq
   rw [EReal.coe_lt_coe_iff] at hqq'
   have hq'0 : 0 ≤ q' := by linarith
-  have hcoe : ((ENNReal.ofReal q' : ℝ≥0∞) : EReal) = q' := by
-    rw [EReal.coe_ennreal_ofReal, max_eq_left hq'0]
   have hxU1 : ENNReal.ofReal q' < I x := by
-    rw [← EReal.coe_ennreal_lt_coe_ennreal_iff, hcoe]
+    rw [← EReal.coe_ennreal_lt_coe_ennreal_iff, EReal.coe_ennreal_ofReal, max_eq_left hq'0]
     exact hq'I
   have hU1 : I ⁻¹' Ioi (ENNReal.ofReal q') ∈ 𝓝 x :=
     (hμ.isRateFunction.lowerSemicontinuous.isOpen_preimage _).mem_nhds hxU1
   obtain ⟨t, ht, htc, htU⟩ := exists_mem_nhds_isClosed_subset hU1
-  refine ⟨interior t, isOpen_interior, mem_interior_iff_mem_nhds.2 ht, ?_⟩
-  have hinf : -(⨅ y ∈ t, (I y : EReal)) ≤ ((-q' : ℝ) : EReal) := by
-    rw [EReal.neg_le, EReal.coe_neg, neg_neg]
-    refine le_iInf₂ fun y hy => ?_
-    rw [← hcoe]
-    exact (EReal.coe_ennreal_lt_coe_ennreal_iff.2 (htU hy)).le
-  have hlim : limsup (fun n => ((n : ℕ) : EReal)⁻¹ * ENNReal.log (μ n t)) atTop <
-      ((-q : ℝ) : EReal) :=
-    (hμ.upper_bound t htc).trans_lt
-      (hinf.trans_lt (by exact_mod_cast (show -q' < -q by linarith)))
-  filter_upwards [eventually_lt_of_limsup_lt hlim, eventually_gt_atTop 0] with n hn hn0
-  refine (measure_mono interior_subset).trans ?_
-  have := (inv_mul_log_le_coe_iff hn0 _ _).1 hn.le
-  rwa [mul_neg] at this
+  exact ⟨interior t, isOpen_interior, mem_interior_iff_mem_nhds.2 ht,
+    (eventually_measure_le_of_isClosed hμ htc hqq' hq'0 htU).mono fun n hn =>
+      (measure_mono interior_subset).trans hn⟩
 
 /-- **Local LDP lower bound near a point.** If `μₙ` satisfies an LDP with rate function `I`,
 `U` is an open neighbourhood of `x`, `I x < ∞` and `ε > 0`, then eventually

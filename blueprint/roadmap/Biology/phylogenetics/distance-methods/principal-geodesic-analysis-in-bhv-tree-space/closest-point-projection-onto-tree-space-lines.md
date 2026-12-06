@@ -14,8 +14,8 @@ Then some $\mathcal T_O$-line through $x_0$ maximizes $f_\parallel$, and some $\
 
 ## Depends on
 
-- [The space of phylogenetic trees is CAT(0)](../../../not-yet-classified/phylogenetic-tree-space/tree-space-is-cat0.md)
-- [Geodesics in tree space are unique](../../../not-yet-classified/phylogenetic-tree-space/tree-space-geodesic-unique.md)
+- [The space of phylogenetic trees is CAT(0)](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-is-cat0.md)
+- [Geodesics in tree space are unique](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-geodesic-unique.md)
 
 ## Expansion
 
