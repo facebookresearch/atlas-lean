@@ -34,6 +34,8 @@ reduce to the Chu–Vandermonde identity `(α + β)^{(n)} = ∑ₖ C(n, k) α^{(
 * `ProbabilityTheory.ascPochhammer_eval_add_eq_sum`: Chu–Vandermonde for rising factorials.
 * `ProbabilityTheory.sum_betaBinomialPMF`: the beta-binomial masses sum to one.
 * `ProbabilityTheory.hasSum_negBinomialPMF`: the negative binomial masses sum to one.
+* `ProbabilityTheory.succ_mul_negBinomialPMF_succ`: size biasing,
+  `(k + 1) NB(k + 1; r, p) = (r (1 - p) / p) NB(k; r + 1, p)`.
 * `ProbabilityTheory.hasSum_negBinomialPMF_mul_pow`: the generating function
   `∑ₖ NB(k; r, p) zᵏ = (p / (1 - (1 - p) z)) ^ r` for `|z| ≤ 1`.
 * `ProbabilityTheory.sum_negBinomialPMF_mul`: `NB(r₁, p) * NB(r₂, p) = NB(r₁ + r₂, p)`.
@@ -135,6 +137,21 @@ theorem negBinomialPMF_nonneg {r p : ℝ} (hr : 0 < r) (hp : 0 ≤ p) (hp1 : p �
   have h1 : 0 ≤ 1 - p := by linarith
   unfold negBinomialPMF
   positivity
+
+/-- **Size biasing of the negative binomial masses.** For real `r`, `p ≠ 0` and every count `k`,
+`(k + 1) NB(k + 1; r, p) = (r (1 - p) / p) NB(k; r + 1, p)`: up to the factor `r (1 - p) / p`,
+weighting the masses of `NB(r, p)` by the count gives, shifted by one, those of `NB(r + 1, p)`.
+
+Source: derived here, from the rising-factorial identity `r^{(k + 1)} = r (r + 1)^{(k)}`. -/
+theorem succ_mul_negBinomialPMF_succ (r : ℝ) {p : ℝ} (hp : p ≠ 0) (k : ℕ) :
+    (k + 1 : ℝ) * negBinomialPMF r p (k + 1) = r * (1 - p) / p * negBinomialPMF (r + 1) p k := by
+  have hasc : (ascPochhammer ℝ (k + 1)).eval r = r * (ascPochhammer ℝ k).eval (r + 1) := by
+    rw [ascPochhammer_succ_left]
+    simp
+  unfold negBinomialPMF
+  rw [hasc, Real.rpow_add_one hp, Nat.factorial_succ, pow_succ]
+  push_cast
+  field_simp
 
 /-- **The generating function of the negative binomial law.** For real `r`, `p ∈ (0, 1]` and
 `|z| ≤ 1`, `∑ₖ NB(k; r, p) zᵏ = (p / (1 - (1 - p) z)) ^ r` (the binomial series; for `r > 0` it is
