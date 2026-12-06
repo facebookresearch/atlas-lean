@@ -6,3 +6,4 @@
 - [Spectrum bounds over nonzero vectors](self-adjoint-spectrum-subset-icc-nonzero.md)
 - [Spectrum bounds over all vectors](self-adjoint-spectrum-subset-icc.md)
 - [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
+- [Free-band rigidity for a whole-line discrete Schrödinger operator](free-band-rigidity-for-a-discrete-schrodinger-operator.md)
