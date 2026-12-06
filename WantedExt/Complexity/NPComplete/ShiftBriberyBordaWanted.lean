@@ -12,7 +12,7 @@ LICENSE file in the root directory of this source tree.
 Source:
 E. Elkind, P. Faliszewski and A. Slinko, "Swap bribery", Algorithmic Game Theory (SAGT 2009),
 Lecture Notes in Computer Science 5814, Springer (2009), 299-310,
-doi:10.1007/978-3-642-04645-2_27 (arXiv:0905.3885), Definition 3.7 and Theorem 5.1.
+doi:10.1007/978-3-642-04645-2_27, Theorem 7 (arXiv:0905.3885: Definition 3.7 and Theorem 5.1).
 -/
 module
 
@@ -70,7 +70,8 @@ public theorem_wanted shiftBriberyBorda_mem_NP :
 /-- **SAT reduces to SHIFT BRIBERY for Borda.** The reduction is polynomial-time and preserves the
 decision on every bit string.
 
-For the underlying NP-hardness result: Elkind, Faliszewski and Slinko (2009), Theorem 5.1. -/
+For the underlying NP-hardness result: Elkind, Faliszewski and Slinko (2009), Theorem 7 of the SAGT
+2009 version (Theorem 5.1 of arXiv:0905.3885). -/
 public theorem_wanted satDec_polyManyOneRed_shiftBriberyBorda :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec shiftBriberyBordaDec
