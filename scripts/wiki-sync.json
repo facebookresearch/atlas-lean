@@ -164459,6 +164459,7 @@
 "WantedExt.AlgebraicGeometry.FaltingsHeight.fieldBaseChange": "e357ce4ff2298e4f",
 "WantedExt.AlgebraicGeometry.FanoKSemistabilityOpenness.smoothFano_kSemistable_locus_open": "677e84fd357648eb",
 "WantedExt.AlgebraicGeometry.FineCompactifiedJacobians.fineCompactifiedJacobian": "b283020ffcca60bc",
+"WantedExt.AlgebraicGeometry.FiniteAbelianGroupTorsionWanted.torsionBy_linearEquiv_of_card": "bb6da1e2340af209",
 "WantedExt.AlgebraicGeometry.FiniteAdelicTensorFactors.completedPlaceNorm": "bf829ee5a15dd9bc",
 "WantedExt.AlgebraicGeometry.FiniteAdelicTensorFactors.completedTensorFactors": "8a05da5cc6b116a9",
 "WantedExt.AlgebraicGeometry.FiniteAdelicTensorFactors.tensorNorm": "8a159f4c8b9a56a6",

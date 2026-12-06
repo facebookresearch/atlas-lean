@@ -12,14 +12,6 @@ shows that each of these $r$ summands has $p$-part $\mathbb{Z}/p^{v_p(n)}\mathbb
 $p$-primary part of $H[n]$ is $(\mathbb{Z}/p^{v_p(n)}\mathbb{Z})^r$. Taking all primes dividing $n$
 gives $H[n] \cong (\mathbb{Z}/n\mathbb{Z})^r$.
 
-## Depends on
-
-This node has no prerequisites.
-
-## Proof depends on
-
-This node has no prerequisites.
-
 ## Sources
 
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
