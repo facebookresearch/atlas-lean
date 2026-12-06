@@ -18,6 +18,15 @@ For a simplex map `θ : [m] → [n]`, the induced algebra map goes from the coor
 `[m]` to those of `[n]`. It sends the coordinate of vertex `v` to the difference between
 the coordinates of `θ(v)` and `θ(0)`. Accordingly, tuples in a fixed commutative algebra
 are pulled back in the opposite direction by taking differences from the image of zero.
+
+## References
+
+See Anders Kock, *Synthetic Differential Geometry*, 2nd ed., Cambridge University Press,
+2006, §I.18, the discussion of (18.1) for the faces and degeneracies of first-neighbour
+simplices, and the displacement `y - x` in the proof of Theorem 18.1. In the based affine
+coordinate model, selecting or repeating vertices is followed by subtracting the coordinates
+of the new first vertex. The resulting algebra maps describe these based coordinates, not the
+simplicial object of an arbitrary manifold.
 -/
 
 @[expose] public section
