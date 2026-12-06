@@ -23,16 +23,11 @@ passed as a member of $\vec w$ under another name.
   $\forall \vec w\,\bigl(\forall u\,\forall v\,\forall v'\,(\varphi(u, v, \vec w) \land \varphi(u, v', \vec w) \to v = v') \to \forall x\,\exists y\,\forall v\,(v \in y \leftrightarrow \exists u\,(u \in x \land \varphi(u, v, \vec w)))\bigr)$.
 - Foundation (Regularity): $\forall x\,\bigl(\exists u\,(u \in x) \to \exists u\,(u \in x \land \forall v\,(v \in u \to \lnot\, v \in x))\bigr)$.
 
-Since Separation and Replacement are schemata, ZF is an infinite, recursively enumerable set of
-sentences. A statement $\mathrm{ZF} \vdash \sigma$ means that the sentence $\sigma$ is derivable in
-first-order logic from these sentences; this is a property of the object theory, distinct from
+A statement $\mathrm{ZF} \vdash \sigma$ means that the sentence $\sigma$ is derivable in
+first-order logic from these sentences ([provability](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)); this is a property of the object theory, distinct from
 reasoning that uses set-theoretic principles in the ambient metatheory. Some authors leave
 Foundation out of ZF; here it is included, and the theory without it is called ZF without
 Foundation.
-
-## Depends on
-
-- [Provability from a set of formulas](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)
 
 ## Sources
 

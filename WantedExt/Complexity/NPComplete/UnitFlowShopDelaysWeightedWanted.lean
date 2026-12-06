@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.UnitFlowShopDelaysWeightedDefs
 
 @[expose] public section
 
@@ -55,32 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the jobs `(tⱼ, wⱼ)` (transportation delay, weight) and the bound `K`. -/
-abbrev UnitFlowShopDelaysWeightedInstance := List (ℕ × ℕ) × ℕ
-
-/-- Well-formedness: every instance (all data are non-negative integers). -/
-def WellFormed (_ : UnitFlowShopDelaysWeightedInstance) : Prop := True
-
-/-- Some unit-time schedule `s₁, s₂` (start times on `M₁`, `M₂`) without overlaps on either
-machine and respecting the transportation delays has `Σⱼ wⱼ (s₂ⱼ + 1) ≤ K`. -/
-def UnitFlowShopDelaysWeightedFeasible (i : UnitFlowShopDelaysWeightedInstance) :
-    Prop :=
-  ∃ s₁ s₂ : Fin i.1.length → ℕ,
-    (∀ j k, j ≠ k → s₁ j + 1 ≤ s₁ k ∨ s₁ k + 1 ≤ s₁ j) ∧
-    (∀ j k, j ≠ k → s₂ j + 1 ≤ s₂ k ∨ s₂ k + 1 ≤ s₂ j) ∧
-    (∀ j, s₁ j + 1 + (i.1.get j).1 ≤ s₂ j) ∧
-    ∑ j, (i.1.get j).2 * (s₂ j + 1) ≤ i.2
-
-open Classical in
-/-- F2|p_ij=1;t_j|Σw_jC_j as a decision
-problem over bitstrings. -/
-noncomputable def unitFlowShopDelaysWeightedDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitFlowShopDelaysWeightedInstance) x with
-  | some i => decide (WellFormed i ∧ UnitFlowShopDelaysWeightedFeasible i)
-  | none => false
 
 /-- **F2|p_ij=1;t_j|Σw_jC_j belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
