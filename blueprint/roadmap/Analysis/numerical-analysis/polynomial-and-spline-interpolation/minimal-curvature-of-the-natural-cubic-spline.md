@@ -6,7 +6,9 @@ $$\int_a^b \bigl(s''(x)\bigr)^2\, dx \le \int_a^b \bigl(f''(x)\bigr)^2\, dx.$$
 
 So among all twice continuously differentiable interpolants of the data a natural spline has the least integral of the squared second derivative. The proof writes $f = s + g$ with $g(t_i) = 0$ and shows $\int_a^b s'' g'' = 0$ by integrating by parts on each interval, using $s''(a) = s''(b) = 0$ for the second derivative of $s$ on $[a, b]$, one-sided at $a$ and $b$, which are the end conditions $s_0''(t_0) = s_{n-1}''(t_n) = 0$, and that the third derivative of $s$ is constant on each interval.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Natural cubic spline](natural-cubic-spline.md)
 - [Existence and uniqueness of the natural cubic spline](existence-and-uniqueness-of-the-natural-cubic-spline.md)
