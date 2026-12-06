@@ -6,7 +6,9 @@ Let $m \ge 1$ and $k \ge 0$, and let $x$ be a uniform integer in $\{0, \dots, 2^
 
 Write $2^k = am + r$ with $0 \le r < m$. Residues below $r$ have probability $(a+1)/2^k$ and the others $a/2^k$; the total variation from $1/m$ is $r(m-r)/(m 2^k) \le m/2^k$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 

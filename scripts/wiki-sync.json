@@ -110797,6 +110797,7 @@
 "MathlibExt.Probability.TotalVariationDistance.totalVariationDist_nonneg": "67827794a0f91b0a",
 "MathlibExt.Probability.TotalVariationDistance.totalVariationDist_self": "f791cc6c54ec12d2",
 "MathlibExt.Probability.TotalVariationDistance.totalVariationDist_triangle": "5e259348b84ab670",
+"MathlibExt.Probability.TotalVariationDistance.uniformResidueBounds": "89b60e2ea492ff5d",
 "MathlibExt.Probability.TotalVariationDistance.uniform_residue_bounds": "aa4101fdb6673c9f",
 "MathlibExt.Probability.TracyWidomWanted.johnstone_largest_eigenvalue_tracyWidom": "81a3e31443781de9",
 "MathlibExt.Probability.TranslationInvariantCharacteristicKernelWanted.isCharacteristic_iff_support_eq_univ": "8e7bbbc14dfe6ea3",
