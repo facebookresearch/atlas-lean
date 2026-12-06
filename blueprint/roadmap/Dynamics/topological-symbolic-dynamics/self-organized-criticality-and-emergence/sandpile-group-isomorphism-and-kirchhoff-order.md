@@ -20,6 +20,8 @@ Because $\Delta_s^{-1} \ge 0$, the nonnegative integer vector $q = \operatorname
 - [Recurrent sandpile configurations and critical group](recurrent-sandpile-configurations-and-critical-group.md)
 - [Dhar's burning algorithm for recurrent sandpiles](dhar-burning-algorithm.md)
 - [Finite termination of legal sandpile topplings](sandpile-finite-termination.md)
+- [The grounded weighted Laplacian of an arc network is positive definite](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/grounded-weighted-laplacian-pos-def.md)
+- [Inverse positivity of M-matrices](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-nonneg.md)
 
 ## Sources
 
