@@ -14,6 +14,7 @@ Linear temporal logics extended with percentage operators or with function terms
 - [Finite Trace](finite-trace.md)
 - [Model Checking](model-checking.md)
 - [Semantics Laws](semantics-laws.md)
+- [LTL with percentage operators over finite words](percentage-semantics.md)
 - [LTL with percentage operators](ltl-with-percentage-operators.md)
 - [LTL with past-majority or most-frequent-letter operators is undecidable](ltl-with-past-majority-or-most-frequent-letter.md)
 - [Temporal stream logic modulo theories](temporal-stream-logic-modulo-theories.md)
