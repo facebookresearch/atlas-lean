@@ -2,7 +2,7 @@
 
 On an elliptic curve $E$ over a number field $K$, the canonical Néron–Tate height is the Tate limit $\hat{h}_E(P) = \frac{1}{2} \lim_{n \to \infty} 4^{-n} h_x(2^n P)$, and its polarization defines the symmetric bilinear Néron–Tate height pairing.
 
-Let $K$ be a number field and let $E$ be an elliptic curve over $K$ given by a Weierstrass equation with $x$-coordinate morphism $x \colon E \to \mathbb{P}^1$. Let $h_x \colon E(\bar{K}) \to \mathbb{R}_{\ge 0}$ denote the naive height of a point, the absolute logarithmic height of its $x$-coordinate, as Mathlib defines it (`WeierstrassCurve.Affine.Point.naiveHeight`), with $h_x(O) = 0$. The **canonical (Néron–Tate) height** on $E(\bar{K})$ is defined by
+Let $K$ be a number field and let $E$ be an elliptic curve over $K$ given by a Weierstrass equation with $x$-coordinate morphism $x \colon E \to \mathbb{P}^1$. Let $h_x \colon E(\bar{K}) \to \mathbb{R}_{\ge 0}$ be $h_x(P) = h(x(P))$ for $P \ne O$, where $h$ is the absolute logarithmic height on $\mathbb{P}^1(\bar{K})$ (Silverman, §§VIII.5–6), and $h_x(O) = 0$. For $P \in E(F)$ with $F$ a number field, Mathlib's `WeierstrassCurve.Affine.Point.naiveHeight` is $[F : \mathbb{Q}] \cdot h_x(P)$. The **canonical (Néron–Tate) height** on $E(\bar{K})$ is defined by
 
 $$
 \hat{h}_E(P) = \frac{1}{2} \lim_{n \to \infty} 4^{-n} h_x(2^n P).
