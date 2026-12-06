@@ -4,9 +4,12 @@ Spin models on finite graphs: the Ising Hamiltonian, Gibbs distribution and part
 
 ## First calculations
 
-Start with a fixed-energy count, then let a reservoir set the temperature.
+At fixed energy, first specify the law on the shell and compute its size. In a heat bath, group the Boltzmann weights by energy before taking the mean.
 
+- [Microcanonical law on a finite energy shell](finite-microcanonical-shell-law.md)
+- [Computing the energy-shell counts of two-level sites](two-level-shell-counts.md)
 - [Multiplicity of a two-level energy shell](binomial-spin-shell.md)
+- [Canonical probabilities from an energy histogram](canonical-energy-histogram.md)
 - [Canonical energy of one Ising bond](one-bond-canonical-energy.md)
 
 ## Lattice models

@@ -26,6 +26,7 @@ public import Mathlib.Data.Fintype.Pi
 public import MathlibExt.Combinatorics.Enumerative.Partition.LevelFiveEulerDissection
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.FrobeniusPartitionsFourRepetitionsFrobeniusPartitionRepCountFourFourMulAddThreeModTwo
+public import MathlibExt.Combinatorics.Enumerative.Partition.FrobeniusPartitionsFourRepetitionsFrobeniusPartitionRepCountFourTwoMulAddOneModTwo
 
 open PowerSeries
 
@@ -45,16 +46,6 @@ Repetitions*, INTEGERS 25 (2025), Article A17, Section 1 (definition of `φ_k(n)
 public theorem frobeniusPartitionRepCount_four_zero_one :
     frobeniusPartitionRepCount 4 0 = 1 ∧ frobeniusPartitionRepCount 4 1 = 1 := by
   constructor <;> decide +kernel
-
-/-- **$\varphi_4(2N+1)$ is even when $5 \nmid N$.** Let $\varphi_4(n)$ be the number of generalized
-Frobenius partitions of $n$ in which each integer appears at most $4$ times in each row. For every
-positive integer $N$ not divisible by $5$, $\varphi_4(2N + 1) \equiv 0 \pmod 2$.
-
-Source: Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions with 4
-Repetitions*, INTEGERS 25 (2025), Article A17, Theorem 3 (`integers-2025-A17-thm-3`). -/
-public theorem_wanted frobeniusPartitionRepCount_four_two_mul_add_one_mod_two {N : ℕ}
-    (hN : 0 < N) (h5 : ¬ 5 ∣ N) :
-    frobeniusPartitionRepCount 4 (2 * N + 1) ≡ 0 [MOD 2]
 
 
 /-- **$\varphi_4(10n+6)$ is divisible by $5$.** Let $\varphi_4(n)$ be the number of generalized

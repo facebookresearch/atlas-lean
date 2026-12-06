@@ -161,47 +161,8 @@ lemma ons_decCycle_root_external
     ∃ (d : ons_Dart L) (q : (ons_decGraph L).Walk d d),
       q.IsCycle ∧ q.snd = ons_dartRev L d ∧
         q.edges.toFinset = p.edges.toFinset := by
-  classical
   obtain ⟨d, hd⟩ := ons_decCycle_exists_external p hp
-  have hdsupp : d ∈ p.support :=
-    p.fst_mem_support_of_mem_edges (List.mem_toFinset.mp hd)
-  let q0 := p.rotate d hdsupp
-  have hq0 : q0.IsCycle :=
-    (SimpleGraph.Walk.isCycle_rotate hdsupp).mpr hp
-  have hedge0 : s(d, ons_dartRev L d) ∈ q0.edges := by
-    exact (p.rotate_edges d hdsupp).mem_iff.mpr (List.mem_toFinset.mp hd)
-  have hsplit : q0.snd = ons_dartRev L d ∨
-      q0.penultimate = ons_dartRev L d := by
-    have hq0nil : ¬ q0.Nil := hq0.not_nil
-    rw [← q0.cons_tail_eq hq0nil,
-      SimpleGraph.Walk.edges_cons, List.mem_cons] at hedge0
-    rcases hedge0 with hfirst | htail
-    · left
-      rw [Sym2.eq_iff] at hfirst
-      rcases hfirst with hfirst | hfirst
-      · exact hfirst.2.symm
-      · exact ((ons_dartRev_ne_self L d) hfirst.2).elim
-    · right
-      have htailPath : q0.tail.IsPath := hq0.isPath_tail
-      have hrevPen : ons_dartRev L d = q0.tail.penultimate :=
-        htailPath.eq_penultimate_of_mem_edges htail
-      have htailnil : ¬ q0.tail.Nil := by
-        rw [SimpleGraph.Walk.not_nil_iff_lt_length]
-        have hlen := hq0.three_le_length
-        have htailLen := q0.length_tail_add_one hq0nil
-        omega
-      have hpen : q0.penultimate = q0.tail.penultimate := by
-        have h := SimpleGraph.Walk.penultimate_cons_of_not_nil
-          (q0.adj_snd hq0nil) q0.tail htailnil
-        rw [q0.cons_tail_eq hq0nil] at h
-        exact h
-      rw [hpen, ← hrevPen]
-  have hedgeq0 : q0.edges.toFinset = p.edges.toFinset :=
-    List.toFinset_eq_of_perm q0.edges p.edges (p.rotate_edges d hdsupp).perm
-  rcases hsplit with hsnd | hpen
-  · exact ⟨d, q0, hq0, hsnd, hedgeq0⟩
-  · refine ⟨d, q0.reverse, hq0.reverse, ?_, ?_⟩
-    · simpa only [SimpleGraph.Walk.snd_reverse] using hpen
-    · rw [SimpleGraph.Walk.edges_reverse, List.toFinset_reverse, hedgeq0]
+  obtain ⟨q, hq, hsnd, hedges⟩ := ons_decCycle_root_at_external p hp d hd
+  exact ⟨d, q, hq, hsnd, hedges⟩
 
 end StatMech.Onsager

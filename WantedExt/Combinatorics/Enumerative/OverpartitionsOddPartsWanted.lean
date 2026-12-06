@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongru
 public import MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourTriangularSumEven
 public import MathlibExt.Combinatorics.Enumerative.Partition.PentagonalRecurrenceParity
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular
 
 /-!
 # Linear relations for overpartitions into odd parts (statements)
@@ -41,25 +42,14 @@ is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourTriangularSumEven`.
 Corollary 5 is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.DistinctPartsPentagonalRecurrence`.
+`distinctPartsBipartition_eq_sum_partition_triangular` is proved, and
+`distinctPartsBipartitionCount` is defined, in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular`.
 -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Bipartitions into distinct parts.** Let $\operatorname{pd}(m)$ be the number of partitions
-of $m$ into distinct parts. For a natural number $n$, $q(n)$ is the number of ordered pairs of
-partitions into distinct parts whose sizes add up to $n$, that is,
-$q(n) = \sum_{k=0}^{n} \operatorname{pd}(k) \operatorname{pd}(n-k)$.
-
-Its generating function is $\sum_{n \ge 0} q(n) x^n = (-x; x)_\infty^2$, where
-$(a; x)_\infty = \prod_{i \ge 0} (1 - a x^i)$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Section 3 (definition of `q(n)` before Theorem 12). -/
-public def distinctPartsBipartitionCount (n : ℕ) : ℕ :=
-  ∑ k ∈ Finset.range (n + 1),
-    (Nat.Partition.distincts k).card * (Nat.Partition.distincts (n - k)).card
 
 /-- **Values at zero of the restricted partition counts.** The number $\operatorname{ped}(0)$ of
 partitions of $0$ in which no even part is repeated, the number $\operatorname{pod}(0)$ of
@@ -165,20 +155,6 @@ public theorem_wanted overpartitionOdd_eq_sum_partsNotTwoModFour_triangular (n :
     overpartitionOddPartsCount n =
       ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
         partsNotTwoModFourCount (n - k * (k + 1) / 2)
-
-/-- **Bipartitions into distinct parts from the partition function.** Let $q(n)$ be the number of
-ordered pairs of partitions into distinct parts whose sizes add up to $n$, and let $p(m)$ be the
-number of partitions of $m$. For every $n \ge 0$, $q(n) = \sum_{k \ge 0} p(n - k(k+1)/2)$, where
-the sum runs over the $k$ with $k(k+1)/2 \le n$.
-
-The source states this for $n > 0$; it also holds at $n = 0$, where both sides equal $1$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 12 (`integers-2026-A60-thm-12`). -/
-public theorem_wanted distinctPartsBipartition_eq_sum_partition_triangular (n : ℕ) :
-    distinctPartsBipartitionCount n =
-      ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
-        Fintype.card (Nat.Partition (n - k * (k + 1) / 2))
 
 
 /-- **Overpartitions into odd parts and partitions into distinct parts.** Write $\mathrm{po}(m)$
