@@ -59,8 +59,8 @@ def firstStupidTruncCoefficientIso (k : ℕ) :
 def totalFirstStupidTruncCoefficientIso (k : ℕ) :
     (mapBicomplex Φ (K.firstStupidTrunc k)).total (ComplexShape.down ℕ) ≅
       (mapBicomplex Φ K).partialTotal k :=
-  (totalFunctor D (ComplexShape.down ℕ) (ComplexShape.down ℕ)
-    (ComplexShape.down ℕ)).mapIso (firstStupidTruncCoefficientIso Φ K k)
+  total.mapIso (firstStupidTruncCoefficientIso Φ K k) (ComplexShape.down ℕ) ≪≫
+    eqToIso (by rfl)
 
 /-- At a retained cell, the inverse structural comparison maps the original
 inverse truncation chart through the coefficient functor. -/
@@ -98,7 +98,7 @@ theorem partialTotalCoefficientComparison_cell
       Φ.map (K.partialTotalComponent k i q n hn) := by
   unfold partialTotalComponent
   unfold partialTotalCoefficientComparison totalFirstStupidTruncCoefficientIso
-  dsimp only
+  dsimp only [total.mapIso]
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
   change ((mapBicomplex Φ K).stupidTruncXIso
       (ComplexShape.embeddingDownNatInitialSegment k) (show
@@ -156,7 +156,7 @@ def partialTotalCoefficientNatTrans :
     (mapBicomplex Φ K).partialTotalFunctor ⟶
       K.partialTotalFunctor ⋙ Φ.mapHomologicalComplex (ComplexShape.down ℕ) where
   app k := partialTotalCoefficientComparison Φ K k
-  naturality f := partialTotalCoefficientComparison_transition Φ K (leOfHom f)
+  naturality {k l} f := partialTotalCoefficientComparison_transition Φ K (leOfHom f)
 
 @[simp]
 theorem partialTotalCoefficientNatTrans_app (k : ℕ) :
@@ -181,9 +181,10 @@ theorem partialTotalCoefficientComparison_naturality (f : K ⟶ L) (k : ℕ) :
     (mapBicomplex Φ K).partialTotalComponent k i q n hn ≫
       (partialTotalCoefficientComparison Φ K k).f n ≫ Φ.map ((K.partialTotalHom f k).f n)
   calc
-    _ = Φ.map ((f.f i.1).f q) ≫ Φ.map (L.partialTotalComponent k i q n hn) := by
+    _ = (((mapBicomplexFunctor Φ).map f).f i.1).f q ≫
+        Φ.map (L.partialTotalComponent k i q n hn) := by
       rw [partialTotalComponent_naturality_assoc, partialTotalCoefficientComparison_cell]
-      all_goals rfl
+    _ = Φ.map ((f.f i.1).f q) ≫ Φ.map (L.partialTotalComponent k i q n hn) := rfl
     _ = Φ.map ((f.f i.1).f q ≫ L.partialTotalComponent k i q n hn) :=
       (Φ.map_comp _ _).symm
     _ = Φ.map (K.partialTotalComponent k i q n hn ≫ (K.partialTotalHom f k).f n) := by
@@ -196,6 +197,7 @@ variable (K)
 
 /-- Additivity earns preservation of the actual finite total-degree
 coproduct required by this partial total. No exactness is involved. -/
+omit [HasFiniteCoproducts D] in
 theorem preservesPartialTotalFiber (k n : ℕ) :
     PreservesColimit
       (Discrete.functor ((K.firstStupidTrunc k).toGradedObject.mapObjFun
@@ -221,8 +223,8 @@ theorem partialTotalCoefficientIso_inv (k : ℕ) :
     (partialTotalCoefficientIso Φ K k).inv = partialTotalCoefficientComparison Φ K k := by
   change (totalFirstStupidTruncCoefficientIso Φ K k).inv ≫
       (mapTotalIsoOfHasTotal Φ (ComplexShape.down ℕ) (K.firstStupidTrunc k)).inv = _
-  rw [← totalCoefficientComparison_eq_native_inv]
-  all_goals rfl
+  exact congrArg ((totalFirstStupidTruncCoefficientIso Φ K k).inv ≫ ·)
+    (totalCoefficientComparison_eq_native_inv Φ (ComplexShape.down ℕ) (K.firstStupidTrunc k)).symm
 
 /-- The canonical comparison is an isomorphism, with preservation earned
 from the additive finite-biproduct structure. -/
@@ -252,15 +254,13 @@ theorem partialTotalCoefficientIso_hom_cell
 /-- Natural isomorphism of the complete native natural-index diagrams. -/
 def partialTotalCoefficientNatIso :
     K.partialTotalFunctor ⋙ Φ.mapHomologicalComplex (ComplexShape.down ℕ) ≅
-      (mapBicomplex Φ K).partialTotalFunctor :=
-  NatIso.ofComponents (partialTotalCoefficientIso Φ K) (by
-    intro k l f
-    apply (cancel_mono (partialTotalCoefficientIso Φ K l).inv).1
-    rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    rw [partialTotalCoefficientIso_inv,
-      partialTotalCoefficientComparison_transition Φ K (leOfHom f)]
-    rw [← partialTotalCoefficientIso_inv, ← Category.assoc,
-      Iso.hom_inv_id, Category.id_comp])
+      (mapBicomplex Φ K).partialTotalFunctor := by
+  have h_iso : ∀ k, IsIso ((partialTotalCoefficientNatTrans Φ K).app k) := fun k => by
+    change IsIso (partialTotalCoefficientComparison Φ K k)
+    infer_instance
+  have : IsIso (partialTotalCoefficientNatTrans Φ K) :=
+    (NatTrans.isIso_iff_isIso_app _).2 h_iso
+  exact (asIso (partialTotalCoefficientNatTrans Φ K)).symm
 
 variable {K}
 
@@ -273,7 +273,7 @@ theorem partialTotalCoefficientIso_hom_naturality (f : K ⟶ L) (k : ℕ) :
         (mapBicomplex Φ K).partialTotalHom ((mapBicomplexFunctor Φ).map f) k := by
   apply (cancel_mono (partialTotalCoefficientIso Φ L k).inv).1
   rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  rw [partialTotalCoefficientIso_inv,
+  rw [partialTotalCoefficientIso_inv, Category.assoc,
     partialTotalCoefficientComparison_naturality Φ f k]
   rw [← partialTotalCoefficientIso_inv, ← Category.assoc,
     Iso.hom_inv_id, Category.id_comp]
