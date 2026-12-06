@@ -16,13 +16,13 @@ $$
 f_{\mu_m}(x) = \frac{1}{m} \sum_{j=1}^{m} \Phi(\theta_j, x).
 $$
 
-Given a data distribution $\mathcal{D}$ on $\mathcal{X} \times \mathbb{R}$ and squared loss, the population risk functional $R : \mathcal{P}_2(\Theta) \to [0, \infty]$ is
+Given a data distribution $\mathcal{D}$ on $\mathcal{X} \times \mathbb{R}$ with $\mathbb{E}[y^2] < \infty$ and squared loss, the population risk functional is defined for every $\mu$ with $\int_\Theta \mathbb{E}[\Phi(\theta, x)^2]\, d\mu(\theta) < \infty$ by
 
 $$
 R(\mu) = \frac{1}{2} \mathbb{E}_{(x, y) \sim \mathcal{D}}\bigl[(f_\mu(x) - y)^2\bigr] = \frac{1}{2} \mathbb{E}[y^2] + \int_{\Theta} V(\theta)\, d\mu(\theta) + \frac{1}{2} \int_{\Theta \times \Theta} U(\theta, \theta')\, d\mu(\theta)\, d\mu(\theta'),
 $$
 
-where $V(\theta) = -\mathbb{E}[y \Phi(\theta, x)]$ is the linear potential and $U(\theta, \theta') = \mathbb{E}[\Phi(\theta, x) \Phi(\theta', x)]$ is the symmetric interaction kernel.
+where, for $\theta$ with $\mathbb{E}[\Phi(\theta, x)^2] < \infty$, $V(\theta) = -\mathbb{E}[y \Phi(\theta, x)]$ is the linear potential and $U(\theta, \theta') = \mathbb{E}[\Phi(\theta, x) \Phi(\theta', x)]$ is the symmetric interaction kernel.
 
 ## Depends on
 

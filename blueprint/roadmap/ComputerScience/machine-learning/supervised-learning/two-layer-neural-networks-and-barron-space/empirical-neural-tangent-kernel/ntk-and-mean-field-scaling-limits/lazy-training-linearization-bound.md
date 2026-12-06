@@ -18,7 +18,13 @@ and let $\bar{w}_\alpha(t)$ solve the corresponding linearized flow for $\bar{h}
     \sup_{t \in [0, T]} \bigl\|h_\alpha(w_\alpha(t)) - \bar{h}_\alpha(\bar{w}_\alpha(t))\bigr\|_F = O\!\left(\frac{1}{\alpha}\right).
     $$
 
-2. **Uniform-in-time extension (Theorem 2.4).** When $R$ is $\mu$-strongly convex and $Dh(w_0)$ has strictly positive minimum singular value $\sigma_{\min} > 0$, the same $O(1/\alpha)$ prediction linearization bound holds uniformly over all $t \in [0, \infty)$ for sufficiently large $\alpha$.
+2. **Uniform-in-time extension (Theorem 2.4).** Suppose $R$ is $M$-smooth and $m$-strongly convex with minimizer $y^*$ and condition number $\kappa = M/m$, that $Dh$ is Lipschitz with constant $\operatorname{Lip}(Dh)$, and that $Dh(w_0)$ is onto $F$: the smallest singular value $\sigma_{\min}$ of its adjoint $Dh(w_0)^\top$ is positive. Without the condition $h(w_0) = 0$, if $\|h(w_0)\| \le C_0 := \sigma_{\min}^3 / (32 \kappa^{3/2} \|Dh(w_0)\| \operatorname{Lip}(Dh))$ and $\alpha > \|y^*\| / C_0$, then for all $t \ge 0$
+
+    $$
+    \|\alpha h(w_\alpha(t)) - y^*\| \le \sqrt{\kappa}\, \|\alpha h(w_0) - y^*\| \exp(-m \sigma_{\min}^2 t / 4).
+    $$
+
+    If moreover $h(w_0) = 0$, then as $\alpha \to \infty$, $\sup_{t \ge 0} \|w_\alpha(t) - w_0\| = O(1/\alpha)$, $\sup_{t \ge 0} \|h_\alpha(w_\alpha(t)) - \bar{h}_\alpha(\bar{w}_\alpha(t))\| = O(1/\alpha)$ and $\sup_{t \ge 0} \|w_\alpha(t) - \bar{w}_\alpha(t)\| = O(\log \alpha / \alpha^2)$, unlike the finite-horizon $O(1/\alpha^2)$.
 
 ## Depends on
 

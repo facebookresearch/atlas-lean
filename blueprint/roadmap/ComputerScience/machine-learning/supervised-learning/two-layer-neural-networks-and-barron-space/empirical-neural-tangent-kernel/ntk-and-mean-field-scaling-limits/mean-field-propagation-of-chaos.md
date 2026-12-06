@@ -2,15 +2,18 @@
 
 On any fixed horizon $[0, T]$, the empirical parameter measure of width-$m$ online SGD with step size $\varepsilon \le 1$ concentrates around the deterministic mean-field PDE solution at rate $C e^{CT} \sqrt{1/m \vee \varepsilon} \sqrt{d + \log(m/\varepsilon)}$.
 
-Under the smoothness, boundedness, and sub-Gaussian data regularity assumptions of Mei, Montanari, and Nguyen (2018) on the activation and potential $(V, U)$, let $(\mu_t)_{t \in [0, T]}$ ($T > 0$) be the unique solution of the mean-field PDE initialized at $\mu_0 \in \mathcal{P}_2(\Theta)$ with sub-Gaussian initial law in parameter dimension $d = \dim(\Theta) \ge 1$.
+Assume, with constants $K_1, K_2, K_3$: the step-size schedule $\xi$ is bounded and Lipschitz, $\|\xi\|_\infty, \|\xi\|_{\mathrm{Lip}} \le K_1$, with $\int_0^\infty \xi(t)\, dt = \infty$; the activation $\sigma_*(x; \theta)$ is bounded, $\|\sigma_*\|_\infty \le K_2$, with sub-Gaussian gradient $\|\nabla_\theta \sigma_*(x; \theta)\|_{\psi_2} \le K_2$, and the labels are bounded, $|y| \le K_2$; and $\nabla V$ and $\nabla_1 U$ are bounded by $K_3$ and $K_3$-Lipschitz. Let $\mu_0 \in \mathcal{P}(\Theta)$, $\Theta = \mathbb{R}^d$, and let $(\mu_t)_{t \ge 0}$ be the solution of the mean-field PDE from $\mu_0$.
 
-Draw i.i.d. initial neurons $\theta_1^{(0)}, \dots, \theta_m^{(0)} \sim \mu_0$ to initialize a width-$m$ two-layer network in $1/m$ scaling, and evolve the parameters by online stochastic gradient descent with step size $s_k = \varepsilon \xi(k \varepsilon)$ ($0 < \varepsilon \le 1$, bounded Lipschitz schedule $\xi$) for $k = 0, \dots, \lfloor T / \varepsilon \rfloor$. Let $\hat{\mu}_k^{(m)} = \frac{1}{m} \sum_{j=1}^m \delta_{\theta_j^{(k)}}$ be the empirical parameter measure.
+Draw i.i.d. initial neurons $\theta_1^{(0)}, \dots, \theta_m^{(0)} \sim \mu_0$ for a width-$m$ two-layer network in $1/m$ scaling, and run online stochastic gradient descent with step size $s_k = \varepsilon \xi(k \varepsilon)$. Let $\hat{\mu}_k^{(m)} = \frac{1}{m} \sum_{j=1}^m \delta_{\theta_j^{(k)}}$ be the empirical parameter measure and $R_m(\theta^{(k)})$ the population risk of the width-$m$ network. Then:
 
-Then there exists a constant $C > 0$ (depending only on the regularity constants, not on $m, d, \varepsilon, T$) such that for any test function $f : \Theta \to \mathbb{R}$ satisfying $\|f\|_\infty \le 1$ and $\|f\|_{\mathrm{Lip}} \le 1$, and any $z > 0$, with probability at least $1 - e^{-z^2}$,
+1. for every fixed $t \ge 0$, $\hat{\mu}^{(m)}_{\lfloor t / \varepsilon \rfloor}$ converges weakly to $\mu_t$ almost surely along any sequence $(m, \varepsilon = \varepsilon_m)$ with $m \to \infty$, $\varepsilon_m \to 0$, $m / \log(m/\varepsilon_m) \to \infty$ and $\varepsilon_m \log(m / \varepsilon_m) \to 0$;
+2. there is a constant $C$, depending only on $K_1, K_2, K_3$, such that for every $T > 0$, $z > 0$, $\varepsilon \le 1$ and every $f : \Theta \to \mathbb{R}$ with $\|f\|_\infty, \|f\|_{\mathrm{Lip}} \le 1$, with probability at least $1 - e^{-z^2}$,
 
 $$
-\sup_{0 \le k \le T / \varepsilon} \left| \int_{\Theta} f \, d\hat{\mu}_k^{(m)} - \int_{\Theta} f \, d\mu_{k \varepsilon} \right| \le C e^{C T} \sqrt{\frac{1}{m} \vee \varepsilon} \left( \sqrt{d + \log\!\left(\frac{m}{\varepsilon}\right)} + z \right).
+\sup_{0 \le k \le T / \varepsilon} \left| \int_{\Theta} f \, d\hat{\mu}_k^{(m)} - \int_{\Theta} f \, d\mu_{k \varepsilon} \right| \le C e^{C T} \operatorname{err}_{m,d}(z), \qquad \sup_{0 \le k \le T / \varepsilon} \bigl| R_m(\theta^{(k)}) - R(\mu_{k \varepsilon}) \bigr| \le C e^{C T} \operatorname{err}_{m,d}(z),
 $$
+
+where $\operatorname{err}_{m,d}(z) = \sqrt{1/m \vee \varepsilon}\, \bigl(\sqrt{d + \log(m/\varepsilon)} + z\bigr)$.
 
 In particular, as $m \to \infty$ and $\varepsilon \to 0$ with $(1/m \vee \varepsilon)(d + \log(m/\varepsilon)) \to 0$, the finite-width SGD trajectory concentrates uniformly on $[0, T]$ around the deterministic mean-field PDE.
 
