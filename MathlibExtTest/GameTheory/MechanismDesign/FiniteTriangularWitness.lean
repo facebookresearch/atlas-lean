@@ -109,7 +109,7 @@ example : anonymousReserveRevenue jinFourFiniteLaws 17 = 0 ∧
   refine ⟨jinFourFinite_anonymousReserveRevenue_of_top_lt (by norm_num), h, ?_⟩
   rw [h]; simp
 
-/-- Equal benchmarks, not a unique maximizer: `v₁` earns strictly less than the benchmark. -/
+/-- `v₁` is not a maximizer: it earns strictly less than the benchmark. -/
 example : anonymousReserveRevenue jinFourFiniteLaws (1157 / 625) <
     anonymousReserveBenchmark jinFourFiniteLaws := by
   rw [jinFourFinite_anonymousReserveRevenue_eq (by norm_num) (by norm_num),

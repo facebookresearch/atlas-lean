@@ -46,15 +46,15 @@ The top atom of the clipped law is `1 / (N + 1)`, not the `1 / N` of the lesson'
 and nothing here concerns the printed decimals for `N = 10⁶` or any limit in `N`. The fourth law is
 a point mass, so the four laws are finite triangular laws, not all nondegenerate.
 
-**`TRI(N, 1/N)` with a point mass at `1`.** For `N > 1`, `capTriθ hN` is the triangular law with
-top value `N` and scale `N / (N - 1)`, whose top atom has mass `1 / N`. With an independent buyer
-of value `1`, the anonymous reserve benchmark is exactly `1` (`capTri_anonymousReserveBenchmark`),
-and offering `N` and then `1` earns `2 - 1 / N` (`capTri_offerRevenue`). The capped
-equal-revenue family of `CappedEqualRevenue` (`cappedEqualRevenueLaw N`, also with top atom
-`1 / N` and a buyer of value `1`) has the same two benchmarks, `1` and `2 - 1 / N`. It is a
-different law, supported on `[1, N]` with distribution function `1 - 1 / p`, and not a finite
-triangular law; `triLaw (capTriθ hN)` has distribution function `p / (p + N / (N - 1))` on
-`[0, N)`.
+**`TRI(N, 1/N)` with a point mass at `1`.** For `N > 1`, `capTriθ hN` is the triangular law with top
+value `N` and scale `N / (N - 1)`, whose top atom has mass `1 / N`. With an independent buyer of
+value `1`, the anonymous reserve benchmark is exactly `1` (`capTri_anonymousReserveBenchmark`), and
+offering `N` and then `1` earns `2 - 1 / N` (`capTri_offerRevenue`). The capped equal-revenue family
+of `CappedEqualRevenue` (`cappedEqualRevenueLaw N`, also with top atom `1 / N` and a buyer of value
+`1`) has the same anonymous reserve benchmark `1`, and the same offers earn `2 - 1 / N` there. It is
+a different law, supported on `[1, N]` with distribution function `0` below `1`, `1 - 1 / p` for
+`1 ≤ p < N` and `1` for `p ≥ N`, and not a finite triangular law; `triLaw (capTriθ hN)` has
+distribution function `p / (p + N / (N - 1))` on `[0, N)`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 *SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, Theorem 3 of the author version,
@@ -333,7 +333,8 @@ theorem jinFourFinite_anonymousReserveRevenue_of_top_lt {r : ℝ} (hr : 16 < r) 
   rw [anonymousReserveRevenue_eq_ofReal_integral jinFourFiniteLaws jinFourFinite_price_le
     (by linarith), jinFourFinite_reserveRevenue_of_top_lt hr, ENNReal.ofReal_zero]
 
-/-- **Clipping at `16` preserves the anonymous reserve benchmark.** -/
+/-- **Clipping the first buyer of `jinFourLaws` at `16` preserves the anonymous reserve benchmark:**
+`anonymousReserveBenchmark jinFourFiniteLaws = anonymousReserveBenchmark jinFourLaws`. -/
 theorem jinFourFinite_anonymousReserveBenchmark_eq :
     anonymousReserveBenchmark jinFourFiniteLaws = anonymousReserveBenchmark jinFourLaws := by
   rw [anonymousReserveBenchmark_eq_iSup_tops jinFourFinite_isLaw jinFourFinite_kinds_ne
@@ -381,10 +382,10 @@ theorem jinFourFinite_anonymousReserveRevenue_lt_of_top_le {r : ℝ} (hr : 16 �
   · rw [jinFourFinite_anonymousReserveRevenue_of_top_lt hr]
     exact bot_le
 
-/-- **Sequential posted prices beat twice the anonymous reserve**, for finite triangular
-buyers: `2` times the anonymous reserve benchmark is strictly below the sequential posted-price
-benchmark. Offering the tops provides the lower bound `16 / 17 · jinFourSPM` for sequential
-posted pricing. -/
+/-- **For the four buyers `jinFourFiniteLaws`, sequential posted prices beat twice the anonymous
+reserve:** `2` times their anonymous reserve benchmark is strictly below their sequential
+posted-price benchmark. Offering the tops provides the lower bound `16 / 17 · jinFourSPM` for
+sequential posted pricing. -/
 theorem jinFourFinite_benchmark_gap :
     ENNReal.ofReal (16 / 17 * jinFourSPM) ≤ sequentialPostedPriceBenchmark jinFourFiniteLaws ∧
       2 * anonymousReserveBenchmark jinFourFiniteLaws <
