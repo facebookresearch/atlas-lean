@@ -3,6 +3,7 @@
 ## Perfect subset-sum covers and odd combinations
 
 - [Cover count](cover-count.md)
+- [Grouping subset sums by their value](sum-subset-sum-eq-sum-cover-count.md)
 - [Perfect $m$-cover](is-perfect-mcover.md)
 - [Characterization of perfect covers by multiplicity](is-perfect-mcover-iff-cover-count.md)
 - [Perfect cover](is-perfect-cover.md)

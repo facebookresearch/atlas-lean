@@ -55,6 +55,12 @@ private lemma partialCoeffs_ext {f g : PowerSeries ℝ}
     rw [h n] at hs
     exact add_left_cancel hs
 
+/-- A sum over `Icc 1 n` is the sum over `range n` of the terms shifted by one. -/
+private lemma sum_Icc_one_eq_sum_range (n : ℕ) (g : ℕ → ℝ) :
+    ∑ k ∈ Finset.Icc 1 n, g k = ∑ k ∈ Finset.range n, g (k + 1) := by
+  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  simp only [Nat.add_comm 1]
+
 -- Equation (18): the zero constant term bounds the ranks visible in each coefficient.
 private lemma rankSum_subst_negLog (lam α : ℝ) (n : ℕ) (f : PowerSeries ℝ) :
     partialCoeffs n (subst (-logSeries lam α) f) =
@@ -78,10 +84,9 @@ private lemma rankSum_subst_negLog (lam α : ℝ) (n : ℕ) (f : PowerSeries ℝ
     have hkn : ¬ k < n + 1 := fun h => hk' (Finset.mem_range.mpr h)
     have hz := nat_le_order_iff.mp (le_order_pow_of_constantCoeff_eq_zero k h₀) j (by omega)
     exact hk (by simp [hz])
-  rw [h, Finset.sum_range_succ', ← Finset.Ico_add_one_right_eq_Icc,
-    Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  rw [h, Finset.sum_range_succ', sum_Icc_one_eq_sum_range]
   simp only [pow_zero, partialCoeffs, coeff_one, Finset.sum_ite_eq', Finset.mem_range,
-    Nat.zero_lt_succ, ite_true, mul_one, Nat.add_comm 1]
+    Nat.zero_lt_succ, ite_true, mul_one]
   congr 1
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [degenerateHarmonicRank, Nat.add_sub_cancel]
@@ -101,8 +106,7 @@ private lemma exp_sub_one_subst_negLog {lam α : ℝ} (hlam : 0 < lam) (hα : 0 
   cases n with
   | zero => simp [partialCoeffs, coeff_C_mul]
   | succ n =>
-    rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
-    simp only [Nat.add_comm 1, Nat.add_sub_cancel]
+    simp only [sum_Icc_one_eq_sum_range, Nat.add_sub_cancel]
     have hpartial : partialCoeffs (n + 1) (C (-(1 / α)) * X) = -(1 / α) := by
       simp [partialCoeffs, coeff_C_mul, coeff_X, show 1 < n + 1 + 1 by omega]
     rw [hpartial, ← degenerateHarmonicRank_shifted_exp_weighted_sum hlam hα n,
@@ -181,12 +185,8 @@ private lemma neg_sum_inv_pow_Icc {α : ℝ} (hα : 0 < α) (hne : α ≠ 1 / 2)
     exact sub_ne_zero.mpr (fun h => hne (by linarith only [h]))
   change -(∑ k ∈ Finset.Icc 1 n, a⁻¹ ^ k) = ((a ^ n)⁻¹ - 1) / (a - 1)
   apply (eq_div_iff ha₁).2
-  rw [neg_mul, ← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
-    Nat.add_sub_cancel]
-  have hsum : (∑ k ∈ Finset.range n, a⁻¹ ^ (1 + k)) =
-      (∑ k ∈ Finset.range n, a⁻¹ ^ k) * a⁻¹ := by
-    simp only [pow_add, pow_one, Finset.sum_mul, mul_comm (a⁻¹)]
-  rw [hsum, mul_assoc, show a⁻¹ * (a - 1) = -(a⁻¹ - 1) by
+  simp only [neg_mul, sum_Icc_one_eq_sum_range, pow_succ, ← Finset.sum_mul]
+  rw [mul_assoc, show a⁻¹ * (a - 1) = -(a⁻¹ - 1) by
     rw [mul_sub, inv_mul_cancel₀ ha₀, mul_one, neg_sub], mul_neg, neg_neg,
     geom_sum_mul, inv_pow]
 
@@ -242,10 +242,7 @@ public theorem degenerateHarmonicRank_bernoulli_euler_sums {lam α : ℝ} (hlam 
     have hpartial : partialCoeffs n (subst (-logSeries lam α) D) =
         (∑ k ∈ Finset.Icc 1 n, (2 * α)⁻¹ ^ k) + 1 := by
       simp only [partialCoeffs, D, eulerSeries_subst_coeff hlam hα,
-        Finset.sum_range_succ', pow_zero]
-      congr 1
-      rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
-      simp only [Nat.add_comm 1]
+        Finset.sum_range_succ', pow_zero, sum_Icc_one_eq_sum_range]
     have hsum : (∑ k ∈ Finset.Icc 1 n,
         coeff k D * ((-1 : ℝ) ^ k * degenerateHarmonicRank lam α n (k - 1))) =
         ∑ k ∈ Finset.Icc 1 n, (2 * α)⁻¹ ^ k := by
