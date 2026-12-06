@@ -15,3 +15,4 @@ Non-local partial differential equations for a population density $n(t,x,y)$ str
 - [Competing phenotype-structured populations](competing-phenotype-structured-populations/README.md)
 - [Motility and resistance evolution in antibiotic gradients](motility-and-resistance-evolution-in-antibiotic-gradients/README.md)
 - [Parametrically heterogeneous population models](parametrically-heterogeneous-population-models/README.md)
+- [Exists monomorphic invasion fronts](exists-monomorphic-invasion-fronts.md)
