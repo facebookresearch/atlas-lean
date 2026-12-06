@@ -26516,6 +26516,7 @@
   "WantedExt/Topology/AutFnFiniteIndexPropertyFAWanted": {"to": "GroupTheory/free-groups/automorphisms-of-free-groups", "title": "Finite-index subgroups of automorphism groups of free groups"},
   "WantedExt/Topology/BaireSpaceCpReznichenkoAMR134Problem0043Wanted": {"to": "Topology/general-topology", "title": "Selection principles"},
   "WantedExt/Topology/BudneyGabaiWanted": {"to": "Topology/manifolds-geometric-topology", "title": "Knotted 3-spheres in 4-manifolds"},
+  "WantedExt/Topology/CategoryOfSpectraWanted": {"to": "Topology/algebraic-topology/stable-homotopy-theory", "title": "The category of spectra"},
   "WantedExt/Topology/CerfGammaFourWanted": {"to": "Topology/manifolds-geometric-topology", "title": "Homeomorphism and diffeomorphism groups of spheres"},
   "WantedExt/Topology/ChabautySpaceConnectedRealSubgroupKourovka8Problem61Wanted": {"to": "Topology/topological-groups", "title": "Spaces of closed subgroups"},
   "WantedExt/Topology/ChiralWanted": {"to": "Topology/knot-theory", "title": "Chiral knots"},

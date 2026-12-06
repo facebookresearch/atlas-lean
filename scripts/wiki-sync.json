@@ -111887,6 +111887,8 @@
 "MathlibExt.Topology.BrouwerFixedPoint.ofFun": "88d61c2c94c8473a",
 "MathlibExt.Topology.BrouwerFixedPoint.prodSimplex": "bdb10b964d911ad8",
 "MathlibExt.Topology.BudneyGabaiWanted.Topology.budney_gabai_knotted_three_spheres": "fc359b7d557823e9",
+"MathlibExt.Topology.CategoryOfSpectraWanted.category_of_spectra": "7ccb0af595705237",
+"MathlibExt.Topology.CategoryOfSpectraWanted.homotopySource": "e6cfd57a351a5873",
 "MathlibExt.Topology.CerfGammaFourWanted.Topology.cerf_gamma_four": "4c4af771d1a5cba5",
 "MathlibExt.Topology.ChabautySpaceConnectedRealSubgroupKourovka8Problem61Wanted.chabautySpaceConnectedOfRealSubgroup": "de49ea5c043da975",
 "MathlibExt.Topology.ChabautySpaceConnectedRealSubgroupKourovka8Problem61Wanted.chabautySpaceConnectedOfRealSubgroup_refuted": "caefcc1268704ad2",

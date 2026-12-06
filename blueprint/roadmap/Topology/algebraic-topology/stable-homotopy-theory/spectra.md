@@ -5,7 +5,9 @@ pointed simplicial sets at their stable weak equivalences. Its
 objects are spectra. Write $[E,F]$ for maps from $E$ to $F$ in the
 homotopy category, the ordinary localization at those equivalences.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Symmetric spectra of pointed simplicial sets](../../not-yet-classified/symmetric-spectrum.md)
 - [Stable weak equivalences of symmetric spectra](../../not-yet-classified/stable-spectra-infinity-source/is-stable-equivalence.md)
