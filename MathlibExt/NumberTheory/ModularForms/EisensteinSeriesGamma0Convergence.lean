@@ -181,6 +181,20 @@ theorem norm_eisensteinSeriesGamma0_le (N : ℕ) {z : ℂ} (hz : 0 < z.im) {s : 
       Real.norm_of_nonneg (tsum_nonneg hT0)]
     exact Summable.tsum_le_tsum (fun p => Set.indicator_le_self' (fun q _ => hT0 q) p) hindT hTs
 
+/-- For $x \ge 0$ and $0 < a \le t \le b$, $x^{-t} \le x^{-a} + x^{-b}$: the first term
+dominates when $x \ge 1$ and the second when $x < 1$. -/
+private theorem rpow_neg_le_rpow_neg_add {x a b t : ℝ} (hx : 0 ≤ x) (ha : 0 < a) (hat : a ≤ t)
+    (htb : t ≤ b) : x ^ (-t) ≤ x ^ (-a) + x ^ (-b) := by
+  have hxa : 0 ≤ x ^ (-a) := Real.rpow_nonneg hx _
+  have hxb : 0 ≤ x ^ (-b) := Real.rpow_nonneg hx _
+  rcases eq_or_lt_of_le hx with hx0 | hx0
+  · rw [← hx0, Real.zero_rpow (by linarith)]; positivity
+  rcases le_or_gt 1 x with h1x | h1x
+  · have := Real.rpow_le_rpow_of_exponent_le h1x (show -t ≤ -a by linarith)
+    linarith
+  · have := Real.rpow_le_rpow_of_exponent_ge hx0 h1x.le (show -b ≤ -t by linarith)
+    linarith
+
 /-- **Holomorphy in $s$.** For $\operatorname{Im} z > 0$, $s \mapsto E_N(z, s)$ is holomorphic on
 $\operatorname{Re} s > 1$: on each strip $\sigma_0 < \operatorname{Re} s < \sigma_1$ with
 $\sigma_0 > 1$ the terms are bounded by $Q^{-\sigma_0} + Q^{-\sigma_1}$, $Q = |cz + d|^2 / y$. -/
@@ -228,17 +242,8 @@ theorem differentiableOn_eisensteinSeriesGamma0 (N : ℕ) {z : ℂ} (hz : 0 < z.
       by_cases hp : p ∈ S <;> simp [Set.indicator, hp]
     refine h1.trans ?_
     rw [norm_oggTerm hz hwre]
-    have hx0 : 0 ≤ x p := quot_nonneg hz p
-    have ha : 0 ≤ x p ^ (-σ₀) := Real.rpow_nonneg hx0 _
-    have hb : 0 ≤ x p ^ (-σ₁) := Real.rpow_nonneg hx0 _
     change x p ^ (-w.re) ≤ x p ^ (-σ₀) + x p ^ (-σ₁)
-    rcases eq_or_lt_of_le hx0 with hx | hx
-    · rw [← hx, Real.zero_rpow (by simpa using hwre)]; positivity
-    rcases le_or_gt 1 (x p) with h1x | h1x
-    · have := Real.rpow_le_rpow_of_exponent_le h1x (show -w.re ≤ -σ₀ by linarith)
-      linarith
-    · have := Real.rpow_le_rpow_of_exponent_ge hx h1x.le (show -σ₁ ≤ -w.re by linarith)
-      linarith
+    exact rpow_neg_le_rpow_neg_add (quot_nonneg hz p) (by linarith) hw0.le hw1.le
   have hD := Complex.differentiableOn_tsum_of_summable_norm hu hf hU hle
   have hEq : Set.EqOn (eisensteinSeriesGamma0 N z) (fun w => ∑' p, S.indicator (oggTerm z w) p) U :=
     fun w hw => eisensteinSeriesGamma0_eq_tsum_indicator N hz (by linarith [hw.1])
@@ -388,18 +393,8 @@ theorem tendstoUniformlyOn_eisensteinSeriesGamma0 (N : ℕ) {K : Set ℂ} (hK : 
     rw [norm_oggTerm hzim (by linarith)]
     simp only [Complex.ofReal_re] at hA' hB'
     refine le_trans ?_ (add_le_add hA' hB')
-    have hx0 : 0 ≤ Complex.normSq ((p.1 : ℂ) * z + p.2) / z.im := quot_nonneg hzim p
-    have ha : 0 ≤ (Complex.normSq ((p.1 : ℂ) * z + p.2) / z.im) ^ (-σ₀) := Real.rpow_nonneg hx0 _
-    have hb : 0 ≤ (Complex.normSq ((p.1 : ℂ) * z + p.2) / z.im) ^ (-max σ₀ σ₁) :=
-      Real.rpow_nonneg hx0 _
-    rcases eq_or_lt_of_le hx0 with hx | hx
-    · rw [← hx, Real.zero_rpow (by linarith)]; positivity
-    rcases le_or_gt 1 (Complex.normSq ((p.1 : ℂ) * z + p.2) / z.im) with h1x | h1x
-    · have := Real.rpow_le_rpow_of_exponent_le h1x (show -w.re ≤ -σ₀ by linarith)
-      linarith
-    · have := Real.rpow_le_rpow_of_exponent_ge hx h1x.le
-        (show -max σ₀ σ₁ ≤ -w.re by linarith [le_max_right σ₀ σ₁])
-      linarith
+    exact rpow_neg_le_rpow_neg_add (quot_nonneg hzim p) (by linarith) hw0
+      (hw1.trans (le_max_right σ₀ σ₁))
   have hT := tendstoUniformlyOn_tsum hu hle
   refine hT.congr_right fun q hq => ?_
   exact (eisensteinSeriesGamma0_eq_tsum_indicator N (hKim _ hq.1) (by linarith [hq.2.1])).symm

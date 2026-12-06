@@ -48,7 +48,9 @@ into detail.
 - [Fair division](teaching/fair-division/README.md): a fourteen-week course on indivisible goods, cake and rent, with worked examples and a runnable Lean capstone.
 
 - [Exchange Markets and Market Equilibrium](teaching/exchange-markets/README.md): a fourteen-week course with checked exchange and Fisher theorems, boundary exercises and a two-consumer capstone.
+- [Matching markets](teaching/matching-markets.md): a semester on blocking pairs, deferred acceptance, housing trades and contracts, with a reproducible capstone.
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
+- [Computation of equilibria in repeated-move games](teaching/repeated-move-games.md): follow empirical best responses from Robinson to Shapley, then audit the deviations ruled out by each form of regret.
 - [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
 
 - [Genes and Environment](teaching/genes-and-environment.md): an undergraduate course on four observed risks and a graduate course on how their contrasts change with the target population and exposure recording.

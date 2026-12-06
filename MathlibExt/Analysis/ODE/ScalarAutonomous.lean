@@ -39,7 +39,8 @@ of `F` around a zero, for the solution relation `fun x => IsIntegralCurveOn x (f
 * `exists_forall_hasDerivAt_mem_Icc`: if `F` is Lipschitz on `[lo, hi]`, `F lo ≥ 0` and
   `F hi ≤ 0`, then from every point of `[lo, hi]` a solution on `[a, ∞)` exists that stays in
   `[lo, hi]`.
-* `apply_eq_zero_of_tendsto`: the limit of a convergent solution is a zero of `F`.
+* `apply_eq_zero_of_tendsto`: on a normed space, the limit of a convergent solution is a zero of
+  `F`, if `F` is continuous there.
 * `tendsto_of_forall_mem_Ico_pos`, `tendsto_of_forall_mem_Ioc_neg`: a solution that starts below
   (above) a zero `a` of `F`, with `F > 0` (`F < 0`) from its starting point to `a`, is monotone
   (antitone), stays between its starting point and `a`, and tends to `a`.
@@ -62,7 +63,7 @@ namespace MathlibExt.Analysis.ODE
 
 open MathlibExt.Dynamics.EquilibriumStability
 
-section Uniqueness
+section NormedSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -84,7 +85,46 @@ theorem eqOn_Ici_of_isIntegralCurveOn {F : E → E} (hF : LocallyLipschitz F) {a
     (fun r hr => (hy r hr.1).mono (Ici_subset_Ici.2 hr.1))
     (fun r hr => Or.inr ⟨r, Ico_subset_Icc_self hr, rfl⟩) ha ⟨ht, le_rfl⟩
 
-end Uniqueness
+/-- **The limit of a solution is an equilibrium.** Let `E` be a real normed space and
+`F : E → E`. If `x` solves `x' = F(x)` on `[0, ∞)` (an integral curve of `F` on `[0, ∞)`, with a
+one-sided derivative at `0`), `x t` tends to `L` as `t → ∞`, and `F` is continuous at `L`, then
+`F L = 0`.
+
+Source: derived here. -/
+theorem apply_eq_zero_of_tendsto {F : E → E} {x : ℝ → E} {L : E}
+    (hx : IsIntegralCurveOn x (fun _ => F) (Ici 0)) (hF : ContinuousAt F L)
+    (hL : Tendsto x atTop (𝓝 L)) : F L = 0 := by
+  have hFx : Tendsto (fun t => F (x t)) atTop (𝓝 (F L)) := hF.tendsto.comp hL
+  -- the increments over unit intervals tend to `L - L - F L` and are eventually `ε`-small
+  have hlim : Tendsto (fun s => x (s + 1) - x s - F L) atTop (𝓝 (L - L - F L)) :=
+    ((hL.comp (tendsto_atTop_add_const_right _ 1 tendsto_id)).sub hL).sub tendsto_const_nhds
+  rw [sub_self, zero_sub] at hlim
+  rw [← norm_le_zero_iff]
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  rw [zero_add, ← norm_neg]
+  obtain ⟨T, hT⟩ := eventually_atTop.1 (Metric.tendsto_nhds.1 hFx ε hε)
+  refine le_of_tendsto (hlim.norm) ?_
+  filter_upwards [eventually_ge_atTop (max T 0)] with s hs
+  have hs0 : 0 ≤ s := (le_max_right T 0).trans hs
+  have hsT : T ≤ s := (le_max_left T 0).trans hs
+  have hsub : Icc s (s + 1) ⊆ Ici (0 : ℝ) := fun r hr => hs0.trans hr.1
+  have hder : ∀ t ∈ Icc s (s + 1),
+      HasDerivWithinAt (fun r => x r - r • F L) (F (x t) - F L) (Icc s (s + 1)) t := by
+    intro t ht
+    have h1 := (hx t (hsub ht)).mono hsub
+    have h2 : HasDerivWithinAt (fun r : ℝ => r • F L) ((1 : ℝ) • F L) (Icc s (s + 1)) t :=
+      ((hasDerivAt_id t).smul_const (F L)).hasDerivWithinAt
+    simpa only [one_smul] using h1.fun_sub h2
+  have hbound : ∀ t ∈ Ico s (s + 1), ‖F (x t) - F L‖ ≤ ε := fun t ht =>
+    (by simpa only [dist_eq_norm] using (hT t (hsT.trans ht.1)).le)
+  have := norm_image_sub_le_of_norm_deriv_le_segment' hder hbound (s + 1)
+    ⟨by linarith, le_rfl⟩
+  calc ‖x (s + 1) - x s - F L‖ = ‖(x (s + 1) - (s + 1) • F L) - (x s - s • F L)‖ := by
+        congr 1; rw [add_smul, one_smul]; abel
+    _ ≤ ε * (s + 1 - s) := this
+    _ = ε := by ring
+
+end NormedSpace
 
 variable {F : ℝ → ℝ} {x : ℝ → ℝ}
 
@@ -109,29 +149,6 @@ theorem exists_forall_hasDerivAt_mem_Icc {lo hi : ℝ} {K : ℝ≥0} (hlohi : lo
     ⟨fun _ => hx₀.1, fun _ => hx₀.2⟩
   exact ⟨fun t => y t (), congrFun hya (), fun t ht => ⟨(hybox t ht).1 (), (hybox t ht).2 ()⟩,
     fun t ht => hasDerivAt_pi.1 (hy t ht) ()⟩
-
-/-- **The limit of a solution is an equilibrium.** If `x` solves `x' = F(x)` on `[0, ∞)`, `x t`
-tends to `L` as `t → ∞`, and `F` is continuous at `L`, then `F L = 0`. -/
-theorem apply_eq_zero_of_tendsto {L : ℝ} (hx : IsIntegralCurveOn x (fun _ => F) (Ici 0))
-    (hF : ContinuousAt F L) (hL : Tendsto x atTop (𝓝 L)) : F L = 0 := by
-  have hmvt : ∀ n : ℕ, ∃ c ∈ Ioo (n : ℝ) (n + 1), F (x c) = x (n + 1) - x n := by
-    intro n
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    obtain ⟨c, hc, h⟩ := exists_hasDerivAt_eq_slope x (fun t => F (x t)) (lt_add_one (n : ℝ))
-      (hx.continuousOn.mono fun t ht => hn.trans ht.1)
-      (fun t ht => (hx t (hn.trans ht.1.le)).hasDerivAt (Ici_mem_nhds (hn.trans_lt ht.1)))
-    refine ⟨c, hc, ?_⟩
-    rw [h, add_sub_cancel_left, div_one]
-  choose c hc hcF using hmvt
-  have hc_top : Tendsto c atTop atTop :=
-    tendsto_atTop_mono (fun n => (hc n).1.le) tendsto_natCast_atTop_atTop
-  have h1 : Tendsto (fun n => F (x (c n))) atTop (𝓝 (F L)) :=
-    hF.tendsto.comp (hL.comp hc_top)
-  have h2 : Tendsto (fun n : ℕ => x (n + 1) - x n) atTop (𝓝 (L - L)) :=
-    (hL.comp (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)).sub
-      (hL.comp tendsto_natCast_atTop_atTop)
-  rw [sub_self] at h2
-  exact tendsto_nhds_unique h1 (h2.congr fun n => (hcF n).symm)
 
 /-- A solution of `x' = F(x)` on `[0, ∞)` with `F (x 0) > 0` never returns below `x 0`: each time
 it is at `x 0` it moves up. -/
