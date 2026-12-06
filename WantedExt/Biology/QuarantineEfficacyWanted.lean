@@ -27,8 +27,11 @@ open scoped NNReal
 
 /-- The column generator on the ordered states
 `(L₁, L₂, D₁, D₂, U₁, U₂, Rᴰ, Rᵁ, M)`, indexed from zero.
-Entry `T i j` is the rate from `j` to `i`; the last three columns are zero.
-For positive stage rates and `p, δ ∈ [0,1]`, its transpose is an `IsRateMatrix`.
+Entry `T i j` is the rate from `j` to `i`. The transitions are `L₁ → L₂` at rate `ε₁`,
+`L₂ → D₁` at `p ε₂` and `L₂ → U₁` at `(1 - p) ε₂`, `D₁ → D₂` and `U₁ → U₂` at `γ`, `D₂ → Rᴰ` at
+`(1 - δ) γ` and `D₂ → M` at `δ γ`, and `U₂ → Rᵁ` at `γ`. Each diagonal entry of a transient
+state is minus its total outflow, and the columns of the absorbing states `Rᴰ, Rᵁ, M` are zero.
+Arino et al. (2021) use this matrix for `ε₁, ε₂, γ > 0` and `p, δ ∈ [0, 1]`.
 Source: Arino et al. (2021), Appendix A.1 and Appendix B.2. -/
 def stageGenerator (ε₁ ε₂ γ p δ : ℝ) : Matrix (Fin 9) (Fin 9) ℝ :=
   fun i j => match i.val, j.val with
@@ -48,7 +51,8 @@ def stageGenerator (ε₁ ε₂ γ p δ : ℝ) : Matrix (Fin 9) (Fin 9) ℝ :=
     | 7, 5 => γ
     | _, _ => 0
 
-/-- The unobserved infected states `L₁, L₂, U₁, U₂`. -/
+/-- The unobserved infected states `L₁, L₂, U₁, U₂`: the indices `0, 1, 4, 5` of the order
+`(L₁, L₂, D₁, D₂, U₁, U₂, Rᴰ, Rᵁ, M)`. -/
 def unobserved : Finset (Fin 9) := {0, 1, 4, 5}
 
 /-- Evolution of an initial column distribution by `exp(t T)`.
@@ -67,14 +71,14 @@ noncomputable def quarantineEfficacy (T : Matrix (Fin 9) (Fin 9) ℝ)
   1 - ∑ j ∈ unobserved, stateDistribution T C₀ t j
 
 /-- The generator `stageGenerator` restricted to the six infected states
-`(L₁, L₂, D₁, D₂, U₁, U₂)`, indexed from zero in the same order.
+`(L₁, L₂, D₁, D₂, U₁, U₂)`, indexed from zero in the same order. Arino et al. (2021) use it for
+`ε₁, ε₂, γ > 0` and `p, δ ∈ [0, 1]`.
 Source: Arino et al. (2021), Appendix A.1 and Appendix B.2. -/
 def infectedRestriction (ε₁ ε₂ γ p δ : ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
   fun i j => stageGenerator ε₁ ε₂ γ p δ (Fin.castLE (by decide) i) (Fin.castLE (by decide) j)
 
 /-- `V`, the transition-rate matrix of the six infected states: the negation of
-`infectedRestriction`. For positive stage rates it is lower-triangular with positive
-diagonal `(ε₁, ε₂, γ, γ, γ, γ)`, hence invertible.
+`infectedRestriction`. Arino et al. (2021) use it for `ε₁, ε₂, γ > 0` and `p ∈ [0, 1]`.
 Source: Arino et al. (2021), Eq. (1) and Appendix B. -/
 def nextGenV (ε₁ ε₂ γ p δ : ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
   -infectedRestriction ε₁ ε₂ γ p δ
@@ -82,6 +86,7 @@ def nextGenV (ε₁ ε₂ γ p δ : ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
 /-- The infectiousness weights `b = (0, η, ξ, ξ, 1, 1)` on the six infected states:
 `L₁` is non-infectious, `L₂` has relative infectiousness `η`, detected cases have
 relative infectiousness `ξ`, and undetected cases have relative infectiousness `1`.
+Arino et al. (2021) take `η, ξ ∈ [0, 1]`.
 Source: Arino et al. (2021), Eq. (1). -/
 def infectionWeights (η ξ : ℝ) : Fin 6 → ℝ := ![0, η, ξ, ξ, 1, 1]
 
