@@ -10,17 +10,19 @@ $$
 
 The problem is *decidable* (has a positive answer) when some Turing machine halts on every instance and accepts exactly the yes-instances; otherwise it is *undecidable* (has a negative answer). Only valid instances count: nothing is required of the machine on strings that are not codes of polynomials over $A$, so deciding solvability on valid inputs does not include deciding which strings are valid codes. Hilbert's original problem is the case $A = R = \mathbb{Z}$, with integers written in decimal.
 
-Two cases of $A = R$ are used:
-
-- *Computable presentations.* For a countable ring $R$ with a given computable presentation, an encoding under which the set of codes is decidable and equality, addition and multiplication are computable, *Hilbert's tenth problem over $R$* means the case $A = R$ with that encoding.
-- *Rings of algebraic numbers.* For a subring $R$ of a fixed algebraic closure $\overline{\mathbb{Q}}$ of $\mathbb{Q}$, *Hilbert's tenth problem over $R$* means the case $A = R$ with each coefficient encoded as an algebraic number (for example by its minimal polynomial over $\mathbb{Q}$ together with an approximation in a fixed embedding $\overline{\mathbb{Q}} \subseteq \mathbb{C}$ that singles it out among the roots), the inputs being promised to have coefficients in $R$. Equality and the ring operations of $\overline{\mathbb{Q}}$ are computable on these codes, but membership of a code in $R$ need not be decidable. For the ring of integers of a number field, coefficients may equivalently be given by their integer coordinates in a fixed integral basis, which a Turing machine converts to and from the algebraic-number codes.
-
 Conventions:
 
 - The solutions are sought in $R$, which may be larger than $A$: for an uncountable $R$, such as a function field over an uncountable field of constants, only the coefficients are restricted to a countable subring.
-- Two encodings of $A$ that a Turing machine can convert into each other give the same answer; the sources leave the encoding implicit for this reason.
-- Both cases above are instances of Poonen's formulation, which fixes a countable set of admissible polynomials over $R$ with an encoding and asks for a Turing machine deciding solvability for the admissible inputs. Only countably many rings have a computable presentation, so a statement about uncountably many pairwise non-isomorphic rings of algebraic numbers uses the second case, not the first.
-- Instances are single equations. For a computable integral domain $R = A$ whose fraction field is not algebraically closed, a finite system of equations can be effectively replaced by one equation with the same solutions, so allowing systems does not change the answer; over an arbitrary commutative ring this replacement is not automatic.
+- Instances are single equations.
+
+## Remarks
+
+Background from the sources, not part of the definition above:
+
+- Two cases of $A = R$ are used, each with its own page: [Hilbert's tenth problem over a computably presented ring](hilbert-tenth-decidable-over.md) and [Hilbert's tenth problem over a ring of algebraic numbers](hilbert-tenth-decidable-algebraic.md). In the second, equality and the ring operations of $\overline{\mathbb{Q}}$ are computable on algebraic-number codes, but membership of a code in the subring need not be decidable; for the ring of integers of a number field, coefficients may equivalently be given by their integer coordinates in a fixed integral basis, which a Turing machine converts to and from the algebraic-number codes.
+- Two encodings of $A$ that a Turing machine can convert into each other give the same answer ([Hilbert's tenth problem over a ring does not depend on the coding](hilbert-tenth-decidable-congr.md); for rings of algebraic numbers, [the answer does not depend on the presentation](hilbert-tenth-decidable-algebraic-congr.md)); the sources leave the encoding implicit for this reason.
+- Both cases are instances of Poonen's formulation, which fixes a countable set of admissible polynomials over $R$ with an encoding and asks for a Turing machine deciding solvability for the admissible inputs. Only countably many rings have a computable presentation, so a statement about uncountably many pairwise non-isomorphic rings of algebraic numbers uses the second case, not the first.
+- For a computable integral domain $R = A$ whose fraction field is not algebraically closed, a finite system of equations can be effectively replaced by one equation with the same solutions, so allowing systems does not change the answer; over an arbitrary commutative ring this replacement is not automatic.
 
 ## Expansion
 
