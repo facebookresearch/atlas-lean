@@ -14,11 +14,9 @@ For example, with a scale of $0.1$ millimeters per pixel, a three-pixel displace
 
 Even an exact displacement of a single tracer gives the tracer's velocity *averaged along its path* during the interval, not the instantaneous velocity at a fixed point. A real window estimates pattern displacement, commonly by cross-correlation. Nonuniform displacement across the window, tracers leaving the plane, and tracer slip can all prevent this estimate from representing a local fluid velocity. Uncertainty in image scale, displacement and timing must be distinguished from this model discrepancy.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate each component of the tracer velocity to recover displacement.
 
