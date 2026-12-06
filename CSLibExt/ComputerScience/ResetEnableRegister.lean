@@ -82,9 +82,6 @@ theorem run_succ {w : Nat} (clock reset enable : Nat → Bool) (data : Nat → B
       if clock n = false ∧ clock (n + 1) = true then
         next (run clock reset enable data q₀ n) (reset (n + 1)) (enable (n + 1)) (data (n + 1))
       else run clock reset enable data q₀ n := by
-  rw [run]
-  by_cases h : clock n = false ∧ clock (n + 1) = true
-  · rw [if_pos ((risingEdge_iff clock n).2 h), if_pos h]
-  · rw [if_neg (fun h' => h ((risingEdge_iff clock n).1 h')), if_neg h]
+  simp only [run, risingEdge_iff]
 
 end Cslib.ResetEnableRegister
