@@ -17,4 +17,7 @@ Combining per-SNP effect estimates from several association studies: inverse-var
 - [Genome-wide genomic control of a meta-analysis](ivw-stat-mul-median-ratio.md)
 - [Fixed-effects meta-analysis of correlated effect estimates](fixed-effects-meta-analysis-of-correlated-effect-estimates.md)
 - [m-values for the presence of an effect in each dataset](m-values-for-the-presence-of-an-effect-in-each-dataset.md)
+- [Sample Median](sample-median.md)
+- [Relative Close](relative-close.md)
+- [Allele Count](allele-count.md)
 - [The standard-error versus sample-size diagnostic for GWAS meta-analysis](standard-error-sample-size-diagnostic-for-gwas-meta-analysis.md)
