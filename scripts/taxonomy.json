@@ -2341,6 +2341,7 @@
   "WantedExt/TheoryOfComputation/ReactiveSynthesisWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/RealtimeA1CAWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/ReplaceAllWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "String program constraints"},
+  "WantedExt/TheoryOfComputation/RestrictedWordEquationsWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equations with length"},
   "WantedExt/TheoryOfComputation/SafraDeterminizationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity automata"},
   "WantedExt/TheoryOfComputation/SahlqvistCorrespondenceWanted": {"to": "Logic/modal-logic", "title": "Sahlqvist formulas"},
   "WantedExt/TheoryOfComputation/SearchProblemsWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Search problems and TFNP"},

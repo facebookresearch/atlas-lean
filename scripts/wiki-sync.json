@@ -47287,6 +47287,7 @@
 "Cslib.ResourceAlgebra.isUnit_iff": "4f90979dfc1cd9f8",
 "Cslib.ResourceAlgebra.mul_mk": "1f21c097a7ba2b73",
 "Cslib.ResourceAlgebra.valid_of_dvd": "4836392077ff050b",
+"Cslib.RestrictedWordEquationsWanted.restrictedWordEquations_iff": "b9ec57088ba39629",
 "Cslib.ReversibleTuringMachine.Configuration": "48467301c81190ee",
 "Cslib.ReversibleTuringMachine.Configuration.read": "d68ba626bf8cca8e",
 "Cslib.ReversibleTuringMachine.IsClassical": "9124086256c4cb58",

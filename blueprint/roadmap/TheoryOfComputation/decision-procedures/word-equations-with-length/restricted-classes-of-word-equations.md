@@ -15,19 +15,15 @@ For example, $x_1 a x_2 x_3 b = x_1 a x_2 b x_3$ is strictly regular-ordered, $x
 
 The sources differ on whether a side may be empty: Day, Manea and Nowotka (MFCS 2017) take both sides nonempty, $(\alpha, \beta) \in (A \cup X)^+ \times (A \cup X)^+$, while Day and Manea (ToCS) and Day et al. (RP 2018) allow $(A \cup X)^*$. Results imported from a source keep that source's convention, and the pages using them say so.
 
-## Depends on
-
-- [Ordinary word equation](../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The two formulations of regular-ordered agree. A variable occurring only once in $\alpha\beta$ cannot be part of an inverted pair, and two variables occurring on both sides occur in the same order on both sides exactly when they form no inversion; this is the statement that the two projections onto the twice-occurring variables coincide.
 
 For orientedness: an inverted pair $x, y$ excludes every common total order. Conversely, if there is no inverted pair, let $s = s_1 \cdots s_m$ be the common projection of $\alpha$ and $\beta$ onto the variables occurring on both sides. Each side is $s_1, \dots, s_m$ with blocks of once-occurring variables inserted in the gaps before $s_1$, between consecutive $s_i, s_{i+1}$, and after $s_m$. Order all variables by listing, gap by gap, first the once-occurring variables of $\alpha$ in that gap, then those of $\beta$, and then the next shared variable. Every side respects this total order, so the equation is oriented.
+
+Statement prerequisites:
+
+- [Ordinary word equation](../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
 
 ## Sources
 
