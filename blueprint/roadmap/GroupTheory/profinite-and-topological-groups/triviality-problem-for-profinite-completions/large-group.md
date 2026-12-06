@@ -6,7 +6,7 @@ A group $\Gamma$ is large if there are a subgroup $K \le \Gamma$ of finite index
 
 ## Remarks
 
-Bridson and Wilton ask for a surjection onto a non-abelian free group, that is, a free group of rank at least $2$. The two definitions agree: a surjection onto a free group of rank $r \ge 2$ can be followed by the projection that keeps two chosen basis elements and kills the others.
+The source's claims beyond the statement above. Bridson and Wilton, Section 1, p. 3: "A group is large if it has a subgroup of finite index that maps onto a non-abelian free group." and "Note that if $\Gamma$ is large then $vb_1(\Gamma) = \infty$."
 
 ## Sources
 
