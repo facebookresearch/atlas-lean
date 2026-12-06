@@ -26,8 +26,9 @@ open scoped ContDiff
 /-- Smooth tests on the closed voltage-time domain, with uniformly bounded values, time
 derivative, second voltage derivative and voltage times the first voltage derivative on its
 interior. This bounded-test convention makes the time and endpoint pairings in Definition 2.1
-of Cáceres–Carrillo–Perthame finite for `L¹` densities without extra tail moments. For `μ > 0`,
-the exponential test `φ(v,t) = exp (μ v)` is admissible. -/
+of Cáceres–Carrillo–Perthame finite for `L¹` densities without extra tail moments. That
+definition takes the tests `φ ∈ C^∞((-∞, V_F] × [0, T])` with `∂²φ/∂v²` and `v ∂φ/∂v` bounded;
+this class also bounds the values and the time derivative. -/
 def IsAdmissibleTest (V_F T : ℝ) (φ : ℝ × ℝ → ℝ) : Prop :=
   ContDiffOn ℝ ∞ φ (Set.Iic V_F ×ˢ Set.Icc 0 T) ∧
     ∃ C : ℝ, ∀ v ∈ Set.Iio V_F, ∀ t ∈ Set.Ioo 0 T,
@@ -36,8 +37,8 @@ def IsAdmissibleTest (V_F T : ℝ) (φ : ℝ × ℝ → ℝ) : Prop :=
         |iteratedDeriv 2 (fun w => φ (w, t)) v| ≤ C ∧
         |v * deriv (fun w => φ (w, t)) v| ≤ C
 
-/-- The integrand `p[-∂ₜφ - h ∂ᵥφ - a ∂ᵥ²φ]` in the NNLIF weak formulation (2.1).
-The density is written `p t v`, whereas a test function takes the pair `(v, t)`. -/
+/-- The integrand `p(v,t) [-∂ₜφ - h(v, N(t)) ∂ᵥφ - a(N(t)) ∂ᵥ²φ]` of the NNLIF weak formulation,
+Cáceres–Carrillo–Perthame, Definition 2.1, eq. (2.1). -/
 noncomputable def weakIntegrand (h : ℝ → ℝ → ℝ) (a : ℝ → ℝ)
     (p : ℝ → ℝ → ℝ) (N : ℝ → ℝ) (φ : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
   p x.2 x.1 * (-deriv (fun s => φ (x.1, s)) x.2 -
@@ -45,7 +46,10 @@ noncomputable def weakIntegrand (h : ℝ → ℝ → ℝ) (a : ℝ → ℝ)
     a (N x.2) * iteratedDeriv 2 (fun w => φ (w, x.2)) x.1)
 
 /-- A global NNLIF weak solution in the sense of Cáceres–Carrillo–Perthame, Definition 2.1,
-using the bounded tests of `IsAdmissibleTest`. The density has an
+tested against the bounded admissible tests. Definition 2.1 itself is stated for
+`h(v,N) = -v + bN` and `a(N) = a₀ + a₁N`, with tests `φ ∈ C^∞((-∞, V_F] × [0, T])` such that
+`∂²φ/∂v²` and `v ∂φ/∂v` are bounded; this notion tests against fewer functions (values and time
+derivatives bounded too) and allows general `h` and `a`. The density has an
 `L∞([0,∞); L¹(-∞,V_F))` representative, is nonnegative, and the firing rate is nonnegative and
 locally integrable up to time zero. The finite pairings make (2.1) meaningful for the general
 coefficients of Theorem 2.2. Its reset-minus-threshold term encodes reinjection, the absorbing
@@ -71,17 +75,16 @@ structure IsGlobalWeakSolution (V_R V_F : ℝ) (h : ℝ → ℝ → ℝ) (a p₀
           (∫ v in Set.Iio V_F, p₀ v * φ (v, 0)) -
           (∫ v in Set.Iio V_F, p T v * φ (v, T))
 
-/-- **Finite-time blow-up for average-excitatory NNLIF networks.** For reset `V_R < V_F`,
-positive connectivity `b` and diffusion lower bound `a_m`, assume `h(v,n) + v ≥ b n` for
-`v ≤ V_F`, `n ≥ 0`, and `a(n) ≥ a_m`. If `μ > max (V_F / a_m) (1 / b)` and the initial
-probability density has exponential moment at least
-`(exp (μ V_F) - exp (μ V_R)) / (b μ)`, there is no global-in-time weak solution.
-This explicit, non-strict concentration threshold is the one in the source's proof.
-Nonnegativity, integrability and unit mass of the initial datum are the model's standing
-assumptions. The weak formulation uses smooth tests with bounded values and time derivatives,
-as well as the source's voltage-derivative bounds; this convention ensures finite time and
-endpoint pairings without imposing extra tail moments and retains the exponential multiplier.
-The finite weak pairings for general coefficients are included in `IsGlobalWeakSolution`.
+/-- **Finite-time blow-up for average-excitatory NNLIF networks.** For reset `V_R < V_F`, positive
+connectivity `b` and a positive diffusion lower bound `a_m > 0`, assume `h(v,n) + v ≥ b n` for
+`v ≤ V_F`, `n ≥ 0`, and `a(n) ≥ a_m` for `n ≥ 0`. If `μ > max (V_F / a_m) (1 / b)` and the initial
+probability density has exponential moment at least `(exp (μ V_F) - exp (μ V_R)) / (b μ)`, there is
+no global-in-time weak solution. This explicit, non-strict concentration threshold is the one in the
+source's proof. Nonnegativity, integrability and unit mass of the initial datum are the model's
+standing assumptions. The weak formulation uses smooth tests with bounded values and time
+derivatives, as well as the source's voltage-derivative bounds; this convention ensures finite time
+and endpoint pairings without imposing extra tail moments and retains the exponential multiplier.
+The weak solutions considered carry finite weak pairings for general coefficients.
 
 Source: M. J. Cáceres, J. A. Carrillo and B. Perthame, "Analysis of Nonlinear Noisy
 Integrate&Fire Neuron Models: blow-up and steady states", Journal of Mathematical Neuroscience

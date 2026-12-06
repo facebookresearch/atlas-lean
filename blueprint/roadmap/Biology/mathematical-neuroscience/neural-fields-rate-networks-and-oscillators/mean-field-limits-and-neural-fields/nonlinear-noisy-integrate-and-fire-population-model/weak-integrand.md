@@ -1,4 +1,4 @@
 # Weak Integrand
 
-The integrand `p[-∂ₜφ - h ∂ᵥφ - a ∂ᵥ²φ]` in the NNLIF weak formulation (2.1).
-The density is written `p t v`, whereas a test function takes the pair `(v, t)`.
+The integrand `p(v,t) [-∂ₜφ - h(v, N(t)) ∂ᵥφ - a(N(t)) ∂ᵥ²φ]` of the NNLIF weak formulation,
+Cáceres–Carrillo–Perthame, Definition 2.1, eq. (2.1).
