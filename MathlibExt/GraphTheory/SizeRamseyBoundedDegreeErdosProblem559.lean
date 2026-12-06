@@ -24,7 +24,10 @@ maximum degree `d`, is `R̂(G) ≪_d n`?
 This module defines `IsRamseyFor` (`H` is Ramsey for `G`), the size Ramsey number `sizeRamsey`
 (hosts are finite graphs on `Fin N`) and the proposition `sizeRamseyLinearBoundedDegree`
 (`∀ d, ∃ C, R̂(G) ≤ C n` for every graph `G` on `Fin n` of maximum degree at most `d`), and proves
-`sizeRamseyLinearBoundedDegree_refuted`: the proposition is false, already for `d = 4`.
+`sizeRamseyLinearBoundedDegree_refuted`: the proposition is false, already for `d = 4`. A copy of
+`G` is a subgraph, not necessarily induced: every red/blue colouring of the edges of `H` (red
+`R ≤ H`, blue `H \ R`) has a monochromatic copy of `G`. Compared with the formal-conjectures
+statement `ErdosProblems/559.lean` (equivalent; no code imported).
 
 Source: T. F. Bloom, Erdős Problems, Problem #559, https://www.erdosproblems.com/559 (status
 DISPROVED). UnsolvedMath record UM-30006933 (`EP-559`), dataset ulamai/UnsolvedMath v1.8.0.
