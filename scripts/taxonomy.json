@@ -2129,6 +2129,7 @@
   "WantedExt/Geometry/PolarCovarianceDeterminantOWR16637Problem002Wanted": {"to": "Geometry/convex-geometry", "title": "Extremal volume and area bounds"},
   "WantedExt/Geometry/PolygonExtensionComplexityOpenGardenProblem37341Wanted": {"to": "Geometry/convex-geometry", "title": "Linear programming"},
   "WantedExt/Geometry/PolygonRaySeparationWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
+  "WantedExt/Geometry/PowerLawUnboundedSizesWanted": {"to": "Geometry/discrete-geometry", "title": "Heilbronn triangle"},
   "WantedExt/Geometry/ProjectivelyUniquePolytopesOWR11136Problem019Wanted": {"to": "Geometry/convex-geometry", "title": "Hanner polytopes"},
   "WantedExt/Geometry/RandomSimplexVolumeMonotonicityOWR15215Problem006Wanted": {"to": "Geometry/convex-geometry", "title": "Extremal volume and area bounds"},
   "WantedExt/Geometry/RichLinesSzemerediTrotterErdosProblem1069Wanted": {"to": "Geometry/discrete-geometry", "title": "Rich lines and the Szemerédi–Trotter bound"},
