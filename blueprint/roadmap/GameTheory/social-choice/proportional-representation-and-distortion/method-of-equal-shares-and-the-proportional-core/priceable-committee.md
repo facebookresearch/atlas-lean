@@ -8,7 +8,9 @@ $$
 
 A set $W \subseteq C$ is priceable if some price system supports it in this sense.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Approval-based committee elections](../../computational-social-choice/approval-based-committee-elections.md)
 
