@@ -49,7 +49,8 @@ def chartPartialV (s : ℝ × ℝ → Space) (q : ℝ × ℝ) : Space :=
 `p` a point. A vector `w` is tangent to `S` at `p` when some C^∞ (smooth) curve
 `r : ℝ → ℝ³` with `r t = p`, running in `S` near `t`, has velocity `w` at `t`.
 No regularity is imposed on `r`, so for `p ∈ S` the constant path yields the
-zero velocity.
+zero velocity. Petrunin and Zamora Barrera define these velocities for a smooth surface `S`
+(Definition 9.1); the definition here applies to any subset of three-space.
 
 Source: Petrunin and Zamora Barrera, *What is differential geometry: curves and
 surfaces*, v7, Definition 9.1, p. 82 (arXiv:2012.11814,
@@ -67,12 +68,12 @@ regular chart of `S` on the parameter domain `U` when `U` is open, `s` is C^∞
 (smooth) on `U`, maps `U` into `S`, is an open embedding onto its image (so the
 image is the trace of an open set on `S`, with a continuous inverse), and is
 regular: the partial derivatives `s_u` and `s_v` are linearly independent at
-every point of `U`. This explicates the source's notion of chart; connectedness
-of the domain is not needed for the local statement below.
+every point of `U`. In Petrunin and Zamora Barrera a chart is a smooth regular embedding of an
+open connected parameter set onto an open patch of a smooth surface (§8F); the definition here
+is local chart data for any subset of three-space, without connectedness of the domain.
 
 Source: Petrunin and Zamora Barrera, *What is differential geometry: curves and
-surfaces*, v7, discussion of charts in the chapter "Definitions"
-(arXiv:2012.11814, https://arxiv.org/abs/2012.11814). -/
+surfaces*, v7, §8F, pp. 78–79 (arXiv:2012.11814, https://arxiv.org/abs/2012.11814). -/
 structure IsSurfaceChart (S : Set Space) (s : ℝ × ℝ → Space) (U : Set (ℝ × ℝ)) : Prop where
   /-- The parameter domain is open. -/
   domain_open : IsOpen U
@@ -110,9 +111,10 @@ public theorem_wanted tangentPlane_eq_span {S : Set Space} {p : Space}
     tangentVectors S p = ↑(Submodule.span ℝ {chartPartialU s q, chartPartialV s q}) ∧
       Module.finrank ℝ ↥(Submodule.span ℝ {chartPartialU s q, chartPartialV s q}) = 2
 
-/-- **Affine tangent plane.** The affine tangent plane of `S` at `p` is the
-translate of the linear tangent plane through `p`: the best planar approximation
-of `S` at `p`.
+/-- **Affine tangent plane.** For a subset `S` of three-space and a point `p`, the set of points
+`p + w` with `w` a tangent vector of `S` at `p`. For a smooth surface, Petrunin and Zamora
+Barrera call this translate of the tangent plane through `p` the best planar approximation of
+`S` at `p`.
 
 Source: Petrunin and Zamora Barrera, *What is differential geometry: curves and
 surfaces*, v7, section "Tangent plane" (arXiv:2012.11814,
