@@ -19,19 +19,16 @@ degradation rates `δm, δp > 0` satisfy `M' = τ - δm * M` and `P' = α * M - 
 
 If only `M̃ = sM * M` and `P̃ = sP * P` are observed for unknown scales `sM, sP > 0`, the
 rescaled pair solves the same system with `τ̃ = sM * τ`, `α̃ = (sP / sM) * α` and unchanged
-`δm, δp`: the degradation rates are invariant under the rescaling, while `τ` and `α` are
-determined only up to the measurement scales.
-
-The source's Itô diffusion model (Eq. 2) and Euler-transition likelihood (Eq. 4) motivate
-identifying the scales from the noise and are recorded here as context only; the stated
-result is the scaling invariance of the mean model.
+`δm, δp`: the degradation rates are invariant under the rescaling, while `τ` and `α` cannot
+be identified beyond the measurement scales.
 
 ## References
 
 * B. Finkenstädt, E. A. Heron, M. Komorowski, K. Edwards, S. Tang, C. V. Harper,
   J. R. E. Davis, M. R. H. White, A. J. Millar and D. A. Rand, "Reconstruction of
   transcriptional dynamics from gene reporter data using differential equations",
-  Bioinformatics (2008), Section 2, Eqs. (1)–(5), https://doi.org/10.1093/bioinformatics/btn562.
+  Bioinformatics 24 (2008), no. 24, 2901–2907, Section 2, Eq. (1),
+  https://doi.org/10.1093/bioinformatics/btn562.
 -/
 
 @[expose] public section
@@ -52,7 +49,8 @@ degradation rates `δm, δp`, then for scales `sM, sP > 0` the observed pair
 `(sP / sM) * α` and unchanged degradation rates `δm, δp`.
 
 Source: B. Finkenstädt et al., "Reconstruction of transcriptional dynamics from gene
-reporter data using differential equations", Bioinformatics (2008), Section 2, Eq. (1),
+reporter data using differential equations", Bioinformatics 24 (2008), no. 24, 2901–2907,
+Section 2, Eq. (1),
 https://doi.org/10.1093/bioinformatics/btn562. -/
 public theorem_wanted rescaled_isReporterSolution
     (τ M P : ℝ → ℝ) (α δm δp sM sP : ℝ)
