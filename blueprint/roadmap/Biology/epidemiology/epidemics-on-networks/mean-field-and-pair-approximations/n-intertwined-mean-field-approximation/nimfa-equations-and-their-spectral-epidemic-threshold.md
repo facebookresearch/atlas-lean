@@ -17,7 +17,7 @@ For a $k$-regular graph $\lambda_1 = k$ and $v_{\infty, i} = 1 - 1/(\tau k)$ for
 
 The linearization at the origin is $\dot v = (\beta A - \delta I) v$, whose largest eigenvalue $\beta\lambda_1 - \delta$ changes sign at $\tau = 1/\lambda_1$; the Perron–Frobenius eigenvector of $A$ is positive, so above threshold the instability points into the interior of the cube. Below threshold, $\dot v \le (\beta A - \delta I) v$ componentwise on $[0, 1]^N$ and comparison with the linear system gives decay. Above threshold, the vector field is cooperative (off-diagonal Jacobian entries $\beta(1 - v_i) a_{ij} \ge 0$) and the right-hand side is strictly concave along rays, which yields uniqueness and global attractivity of the interior equilibrium (the Lajmanovich–Yorke theorem for multigroup SIS models).
 
-## Depends on
+## Informally uses
 
 - [NIMFA equations and their steady states](nimfa-equations.md)
 - [Lajmanovich–Yorke die-out theorem](../../../sir-seir-and-sis-models/multigroup-sis-epidemic-threshold/tendsto-zero-of-persistence-number-le-on.md)
