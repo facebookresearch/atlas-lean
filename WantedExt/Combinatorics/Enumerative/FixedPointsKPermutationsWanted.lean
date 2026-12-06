@@ -37,6 +37,7 @@ public import MathlibExt.Combinatorics.Enumerative.NewtonInequalitiesRealRoots
 public import MathlibExt.Combinatorics.Enumerative.SchurCompositionRealRoots
 public import MathlibExt.Combinatorics.Enumerative.Stirling
 public import MathlibExt.Combinatorics.Sequences.NewtonInequalities
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsKPermFixedPointCountUnimodal
 
 namespace MetaMathlibExt
 
@@ -75,23 +76,6 @@ INTEGERS 24 (2024), Article A54, Proposition 4 (`integers-2024-A54-prop-4`). -/
 public theorem_wanted sum_mul_kPermFixedPointCount {n k : ℕ} (hk : 1 ≤ k) :
     ∑ j ∈ Finset.range (k + 1), j * kPermFixedPointCount n k j =
       n * Nat.stirlingFirst (n - 1) (k - 1)
-
-/-- **Unimodality of fixed-point counts for permutations with a given number of cycles.** Write
-$a(n, k, j)$ for the number of permutations of an $n$-element set with exactly $k$ cycles (fixed
-points counted as cycles of length one) and exactly $j$ fixed points. If $k \le n$, then there is
-an $m \le k$ such that $j \mapsto a(n, k, j)$ is weakly increasing on $\{0, \dots, m\}$ and weakly
-decreasing on $\{m, \dots, k\}$, and every $i \le k$ with $a(n, k, i) = a(n, k, m)$ is $m$ or
-$m + 1$.
-
-The paper's "SLC" conclusion is not stated (the abbreviation is not defined in the extracted
-statement).
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Corollary 2 (`integers-2024-A54-cor-2`). -/
-public theorem_wanted kPermFixedPointCount_unimodal {n k : ℕ} (hkn : k ≤ n) :
-    ∃ m ≤ k, MonotoneOn (kPermFixedPointCount n k ·) (Set.Icc 0 m) ∧
-      AntitoneOn (kPermFixedPointCount n k ·) (Set.Icc m k) ∧
-      ∀ i ≤ k, kPermFixedPointCount n k i = kPermFixedPointCount n k m → i = m ∨ i = m + 1
 
 /-- **Central limit theorem for polynomials with nonpositive real zeros.** Let $(Q_n)_{n \ge 0}$
 be real polynomials such that every $Q_n$ has only real zeros and all of them are $\le 0$. Put
