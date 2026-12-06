@@ -16,13 +16,13 @@ and for a general tree $P(W_i \mid w)$ is obtained by Felsenstein pruning with t
 
 The background probability of a window is the same expression with $w_{\alpha i}$ replaced by background base frequencies.
 
-## Depends on
-
-- [Felsenstein's pruning recursion](../../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/prune.md)
-
 ## Expansion
 
 With probability $q$ no mutation occurs and the base is kept; otherwise at least one mutation occurs and the last fixed base is distributed as $w_{\cdot i}$, independent of the start, giving $T_i$. Composition follows from $\big(qI + (1-q)\mathbf{w}\mathbf{1}^\top\big)$-type algebra: the product of two such matrices keeps the base with probability $q_1 q_2$ and otherwise draws from $w_{\cdot i}$, because $w_{\cdot i}$ is invariant under each factor (item 2). Item 3 sums over the unobserved ancestral base, using conditional independence of the descendants given the ancestor. Conservation of a column then counts as evidence for a binding site only beyond what proximity alone explains: when $q$ is large, aligned identical bases are likely under the background too. In PhyloGibbs these window probabilities enter a posterior over configurations of colored windows that is sampled by Gibbs moves and simulated annealing.
+
+Statement prerequisites:
+
+- [Felsenstein's pruning recursion](../../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/prune.md)
 
 ## Sources
 
