@@ -45,5 +45,5 @@ Expand the total outward flux $\operatorname{Im}\iint_{S_r} \overline{u}\,\parti
 ## Sources
 
 - J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (Wiley, 1999), Section 10.11, Eqs. (10.135)–(10.139), pp. 500–502.
-- M. Born and E. Wolf, *Principles of Optics*, 7th ed. (Cambridge University Press, 1999), Section 13.3.2, [doi.org](https://doi.org/10.1017/CBO9781139644181).
+- M. Born and E. Wolf, *Principles of Optics*, 7th ed. (Cambridge University Press, 1999), Section 13.3 (scalar theorem) and Section 13.6.3 (electromagnetic waves), [doi.org](https://doi.org/10.1017/CBO9781139644181).
 - C. F. Bohren and D. R. Huffman, *Absorption and Scattering of Light by Small Particles* (Wiley, 1983), Section 3.4, [doi.org](https://doi.org/10.1002/9783527618156).
