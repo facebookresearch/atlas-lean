@@ -33007,6 +33007,7 @@
 "Cslib.Crypto.BoundedUniversalHashing.IsBoundedUniversal": "a701db9d2a7de158",
 "Cslib.Crypto.BoundedUniversalHashing.IsBoundedUniversal.winProb_pairCollisionGame_le": "de718b2ae7bc5076",
 "Cslib.Crypto.BoundedUniversalHashing.collisionProbability": "6434d0fd8860c874",
+"Cslib.Crypto.BruteForceCollision.bruteForceCollisionSearch": "b53ecf513dce093f",
 "Cslib.Crypto.BruteForceCollision.search_spec": "247312dc85826756",
 "Cslib.Crypto.CarterWegman.IsDifferenceUnpredictable": "b152269657263145",
 "Cslib.Crypto.CarterWegman.IsDifferenceUnpredictable.isBoundedUniversal": "d1775941c30dd697",
