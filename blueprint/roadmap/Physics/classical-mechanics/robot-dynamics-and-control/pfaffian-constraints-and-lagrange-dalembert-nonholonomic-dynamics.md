@@ -26,6 +26,8 @@ Since $M^{-1} \succ 0$ and $\operatorname{rank} A = k$, $A M^{-1} A^\top \succ 0
 
 ## Depends on
 
+- [First-kind Christoffel symbols of a mass matrix](../../../Analysis/control-theory/mechanical-systems-and-passivity/christoffel.md)
+- [Christoffel correction matrix](../../../Analysis/control-theory/mechanical-systems-and-passivity/christoffel-matrix.md)
 - [Positive definiteness of the manipulator mass matrix](positive-definiteness-of-the-manipulator-mass-matrix.md)
 
 ## Proof depends on
