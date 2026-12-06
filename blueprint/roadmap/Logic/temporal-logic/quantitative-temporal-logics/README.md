@@ -2,6 +2,15 @@
 
 Temporal logics whose formulas take real satisfaction values, such as discounted LTL, and the undecidability of their extensions.
 
+- [Discount](discount-2.md)
+- [Formula](formula-2.md)
+- [Without Average](without-average-2.md)
+- [Of LTL](of-ltl-2.md)
+- [Suffix](suffix.md)
+- [Prefix Min](prefix-min.md)
+- [Prefix Min zero](prefix-min-zero.md)
+- [Semantics](semantics.md)
+- [Valid Above](valid-above-2.md)
 - [Discounted LTL](discounted-ltl.md)
 - [Validity of discounted LTL with the average operator is undecidable](validity-of-discounted-ltl-with-average-is.md)
 - [Without Average of LTL](without-average-of-ltl.md)

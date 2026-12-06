@@ -28,17 +28,13 @@ and $[\![\pi, \varphi \oplus \psi]\!] = \tfrac{1}{2}\big([\![\pi, \varphi]\!] + 
 
 **Validity.** For a fixed set $\mathcal{D}$, whose functions occur in formulas as symbols, the *validity problem* asks, given a formula $\varphi$ over $AP$ and a threshold $v \in [0,1]$, whether $[\![\pi, \varphi]\!] > v$ for every $\pi \in (2^{AP})^\omega$; as an input, $v$ is a rational number.
 
-## Depends on
-
-- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 On formulas with neither discounting nor averaging operators the values are $0$ or $1$ and the semantics is that of LTL; averaging alone already gives other values, since $\mathrm{True} \oplus \neg\mathrm{True}$ has value $\tfrac12$. For a fixed rational threshold, discounting cuts the relevant horizon to a finite one and formulas translate to alternating weak automata (Theorem 1 of the source). The source concludes decidability of threshold model checking for the exponential discounting functions $i \mapsto \lambda^i$ with rational $\lambda \in (0,1)$ (Sections 3.3–3.5, Theorem 3); for an arbitrary discounting function the values need not be computable (for $\eta(i) = r/2^i$ with a noncomputable $r$, the formula $\mathrm{True} \mathbin{U_\eta} \mathrm{True}$ has value $r$ on every computation). The average operator makes validity undecidable for every nonempty set of discounting functions.
+
+Statement prerequisites:
+
+- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
 
 ## Sources
 
