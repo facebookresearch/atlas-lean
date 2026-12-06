@@ -814,6 +814,32 @@ private theorem FormEquiv.fst_pos {F G : ℤ × ℤ × ℤ} (h : FormEquiv F G) 
   have := val_pos ha hd (ne_zero_or_ne_zero_of_det hdet)
   simpa [act, val] using this
 
+/-- If `F` is primitive, `0 < F.1`, `disc F = D < 0` and `F(1, k)` is prime to `f ≠ 0`, then
+`lift F k f` has positive leading coefficient and negative discriminant, and `red (lift F k f)` is
+a primitive reduced form of discriminant `f² D`. -/
+private theorem red_lift_mem {F : ℤ × ℤ × ℤ} {D k f : ℤ} (hc : cont F = 1) (hd : disc F = D)
+    (hD : D < 0) (hpos : 0 < F.1) (hf : f ≠ 0) (hcop : IsCoprime (val F 1 k) f) :
+    0 < (lift F k f).1 ∧ disc (lift F k f) < 0 ∧
+      red (lift F k f) ∈
+        (reducedFormsOfDiscriminant (f ^ 2 * D)).filter (fun q => cont q = 1) := by
+  have hdl : disc (lift F k f) = f ^ 2 * D := by rw [disc_lift, hd]
+  have h1 : 0 < (lift F k f).1 := by
+    rw [lift_eq]; exact val_pos hpos (by rw [hd]; exact hD) (Or.inl one_ne_zero)
+  have h2 : disc (lift F k f) < 0 := by
+    rw [hdl]; exact mul_neg_of_pos_of_neg (sq_pos_of_ne_zero hf) hD
+  obtain ⟨hE, hred⟩ := red_spec h1 h2
+  refine ⟨h1, h2, Finset.mem_filter.mpr ⟨mem_reducedForms.mpr ⟨hred, ?_⟩, ?_⟩⟩
+  · rw [← hdl]; exact hE.disc_eq
+  · rw [hE.cont_eq]; exact cont_lift hc hcop
+
+/-- Two forms with positive leading coefficients and negative discriminants that have the same
+reduced representative, `red G = red G'`, are properly equivalent. -/
+private theorem formEquiv_of_red_eq {G G' : ℤ × ℤ × ℤ} (h1 : 0 < G.1) (h2 : disc G < 0)
+    (h1' : 0 < G'.1) (h2' : disc G' < 0) (h : red G = red G') : FormEquiv G G' := by
+  have hE := (red_spec h1 h2).1
+  rw [h] at hE
+  exact hE.trans (red_spec h1' h2').1.symm
+
 theorem main_gt4 {D : ℤ} (hD : D < -4) {f : ℕ} (hf : 0 < f) :
     gaussClassNumber D * f.totient ≤ gaussClassNumber ((f : ℤ) ^ 2 * D) := by
   classical
@@ -835,40 +861,23 @@ theorem main_gt4 {D : ℤ} (hD : D < -4) {f : ℕ} (hf : 0 < f) :
     obtain ⟨hE, hgood⟩ := star_spec hc hfz
     exact ⟨hE, hgood, by rw [hE.cont_eq, hc], by rw [hE.disc_eq, hd],
       hE.fst_pos hred.pos (by rw [hd]; omega)⟩
-  have hG : ∀ x ∈ ((reducedFormsOfDiscriminant D).filter (fun q => cont q = 1)) ×ˢ
-      ((Finset.range f).filter f.Coprime),
-      0 < (lift (star x.1 f) x.2 f).1 ∧ disc (lift (star x.1 f) x.2 f) < 0 ∧
-      cont (lift (star x.1 f) x.2 f) = 1 ∧
-      disc (lift (star x.1 f) x.2 f) = (f : ℤ) ^ 2 * D ∧
-      IsCoprime (val (star x.1 f) 1 x.2) f := by
-    intro x hx
-    rw [Finset.mem_product] at hx
-    obtain ⟨hE, hgood, hc, hd, hpos⟩ := hstar x.1 hx.1
-    have hk : IsCoprime (x.2 : ℤ) (f : ℤ) :=
-      Nat.isCoprime_iff_coprime.mpr (Finset.mem_filter.mp hx.2).2.symm
-    have hcop := hgood _ hk
-    have hdl : disc (lift (star x.1 f) x.2 f) = (f : ℤ) ^ 2 * D := by rw [disc_lift, hd]
-    refine ⟨?_, ?_, cont_lift hc hcop, hdl, hcop⟩
-    · rw [lift_eq]; exact val_pos hpos (by rw [hd]; omega) (Or.inl one_ne_zero)
-    · rw [hdl]; have : (0 : ℤ) < (f : ℤ) ^ 2 := by positivity
-      nlinarith
+  have hG (x : (ℤ × ℤ × ℤ) × ℕ) (hx : x ∈ ((reducedFormsOfDiscriminant D).filter
+      (fun q => cont q = 1)) ×ˢ ((Finset.range f).filter f.Coprime)) :=
+    have hx := Finset.mem_product.mp hx
+    match hstar x.1 hx.1 with
+    | ⟨_, hgood, hc, hd, hpos⟩ =>
+      have hcop := hgood _ (Nat.isCoprime_iff_coprime.mpr (Finset.mem_filter.mp hx.2).2.symm)
+      And.intro hcop (red_lift_mem hc hd (by omega) hpos hfz hcop)
   apply Finset.card_le_card_of_injOn (fun x => red (lift (star x.1 f) x.2 f))
   · intro x hx
-    obtain ⟨h1, h2, h3, h4, -⟩ := hG x hx
-    obtain ⟨hE, hred⟩ := red_spec h1 h2
-    rw [Finset.mem_coe, Finset.mem_filter]
-    refine ⟨mem_reducedForms.mpr ⟨hred, ?_⟩, by rw [hE.cont_eq, h3]⟩
-    have := hE.disc_eq
-    simp only [disc] at this h4
-    rw [this, h4]
+    obtain ⟨-, -, -, hmem⟩ := hG x hx
+    exact hmem
   · intro x hx y hy hxy
     simp only at hxy
-    obtain ⟨h1, h2, -, -, hcop⟩ := hG x hx
-    obtain ⟨h1', h2', -, -, -⟩ := hG y hy
-    have hEx := (red_spec h1 h2).1
-    have hEy := (red_spec h1' h2').1
-    rw [hxy] at hEx
-    have hE : FormEquiv (lift (star x.1 f) x.2 f) (lift (star y.1 f) y.2 f) := hEx.trans hEy.symm
+    obtain ⟨hcop, h1, h2, -⟩ := hG x hx
+    obtain ⟨-, h1', h2', -⟩ := hG y hy
+    have hE : FormEquiv (lift (star x.1 f) x.2 f) (lift (star y.1 f) y.2 f) :=
+      formEquiv_of_red_eq h1 h2 h1' h2' hxy
     obtain ⟨α, β, γ, δ, hdet, hact⟩ := hE
     obtain ⟨β₁, hβ, hN, hNdet⟩ := key hfz hdet hact hcop
     have hx' := Finset.mem_product.mp hx
@@ -1053,26 +1062,13 @@ theorem main_small {D : ℤ} (hD : D = -3 ∨ D = -4) {f : ℕ} (hf : 0 < f) :
   have hKcop : ∀ k ∈ K, IsCoprime (val Fs 1 (k : ℤ)) (f : ℤ) := by
     intro k hk
     exact hgood _ (Nat.isCoprime_iff_coprime.mpr (Finset.mem_filter.mp hk).2.symm)
-  have hGfacts : ∀ k ∈ K, 0 < (lift Fs k f).1 ∧ disc (lift Fs k f) < 0 ∧
-      cont (lift Fs k f) = 1 ∧ disc (lift Fs k f) = (f : ℤ) ^ 2 * D := by
-    intro k hk
-    have hdl : disc (lift Fs k f) = (f : ℤ) ^ 2 * D := by rw [disc_lift, hd]
-    refine ⟨?_, ?_, cont_lift hc (hKcop k hk), hdl⟩
-    · rw [lift_eq]; exact val_pos hpos (by rw [hd]; exact hDneg) (Or.inl one_ne_zero)
-    · rw [hdl]; have : (0 : ℤ) < (f : ℤ) ^ 2 := by positivity
-      nlinarith
+  have hGfacts (k : ℕ) (hk : k ∈ K) := red_lift_mem hc hd hDneg hpos hfz (hKcop k hk)
   let Φ : ℕ → ℤ × ℤ × ℤ := fun k => red (lift Fs k f)
   have himg : K.image Φ ⊆
       (reducedFormsOfDiscriminant ((f : ℤ) ^ 2 * D)).filter (fun q => cont q = 1) := by
     intro x hx
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨h1, h2, h3, h4⟩ := hGfacts k hk
-    obtain ⟨hE', hred⟩ := red_spec h1 h2
-    rw [Finset.mem_filter]
-    refine ⟨mem_reducedForms.mpr ⟨hred, ?_⟩, by rw [hE'.cont_eq, h3]⟩
-    have := hE'.disc_eq
-    simp only [disc] at this h4
-    rw [this, h4]
+    exact (hGfacts k hk).2.2
   have hfib : ∀ b ∈ K.image Φ, (K.filter fun k => Φ k = b).card ≤ 3 := by
     intro b hb
     obtain ⟨k₀, hk₀, rfl⟩ := Finset.mem_image.mp hb
@@ -1081,14 +1077,9 @@ theorem main_small {D : ℤ} (hD : D = -3 ∨ D = -4) {f : ℕ} (hf : 0 < f) :
       intro k hk
       rw [Finset.mem_filter] at hk ⊢
       refine ⟨hk.1, ?_⟩
-      obtain ⟨h1, h2, -, -⟩ := hGfacts k hk.1
-      obtain ⟨h1', h2', -, -⟩ := hGfacts k₀ hk₀
-      have e1 := (red_spec h1 h2).1
-      have e2 := (red_spec h1' h2').1
-      have hk2 : Φ k = Φ k₀ := hk.2
-      simp only [Φ] at hk2
-      rw [hk2] at e1
-      exact e2.trans e1.symm
+      obtain ⟨h1, h2, -⟩ := hGfacts k hk.1
+      obtain ⟨h1', h2', -⟩ := hGfacts k₀ hk₀
+      exact formEquiv_of_red_eq h1' h2' h1 h2 hk.2.symm
     refine (Finset.card_le_card hsub).trans ?_
     convert fiber_le_three hc (by rw [hd]; exact hD) hf (hKcop k₀ hk₀) K
       (fun k hk => Finset.mem_range.mp (Finset.mem_filter.mp hk).1)

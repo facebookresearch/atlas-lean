@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/ZeckendorfPeriodicBlocks.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "912620c91d604190b1e63fb32888bd7aea6b01696bf9718996a286319a8a6f7c", "rationale": "Move the three unchanged integer block definitions and the unchanged maximal-block example from WantedExt/NumberTheory/Digits/ZeckendorfBinaryExpansionWanted.lean and prove exists_lStarBlockSum_of_properLStarBlock with its name, statement and docstring unchanged. Also: Prove the tail result by refining the prefix into disjoint larger-collection blocks and identifying its endpoint as a block boundary."}
+  ]
+}

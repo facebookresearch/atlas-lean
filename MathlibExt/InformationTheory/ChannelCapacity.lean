@@ -11,6 +11,7 @@ module
 public import MathlibExt.InformationTheory.ConditionalMutualInformation
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+import MathlibExt.InformationTheory.InformationMeasures
 
 @[expose] public section
 
@@ -75,9 +76,7 @@ private theorem margX {δ : ℝ≥0∞} (hδ : δ ≤ 1) (x : Fin 2) :
 
 private theorem margY {δ : ℝ≥0∞} (hδ : δ ≤ 1) (y : Fin 2) :
     (∑ x, ((bscJoint δ hδ (PMF.uniformFintype (Fin 2))) (x, y)).toReal) = 1 / 2 := by
-  rw [Fin.sum_univ_two]
-  rw [joint_toReal hδ 0 y, joint_toReal hδ 1 y]
-  fin_cases y <;> simp <;> ring
+  simpa only [joint_toReal hδ, eq_comm] using margX hδ y
 
 private theorem negMulLog_half : Real.negMulLog (1 / 2 : ℝ) = (1 / 2) * Real.log 2 := by
   rw [Real.negMulLog, Real.log_div (by norm_num) (by norm_num), Real.log_one]
@@ -86,26 +85,19 @@ private theorem negMulLog_half : Real.negMulLog (1 / 2 : ℝ) = (1 / 2) * Real.l
 private theorem shannonEntropy_marginals {δ : ℝ≥0∞} (hδ : δ ≤ 1) :
     shannonEntropy ((bscJoint δ hδ (PMF.uniformFintype (Fin 2))).map Prod.fst) = 1 ∧
       shannonEntropy ((bscJoint δ hδ (PMF.uniformFintype (Fin 2))).map Prod.snd) = 1 := by
-  have hlog : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
-  have hfst : ∀ x : Fin 2,
-      (((bscJoint δ hδ (PMF.uniformFintype (Fin 2))).map Prod.fst) x).toReal = 1 / 2 := by
-    intro x
-    rw [toReal_map_fst_apply, margX hδ x]
-  have hsnd : ∀ y : Fin 2,
-      (((bscJoint δ hδ (PMF.uniformFintype (Fin 2))).map Prod.snd) y).toReal = 1 / 2 := by
-    intro y
-    rw [toReal_map_snd_apply, margY hδ y]
-  refine ⟨?_, ?_⟩
-  · unfold shannonEntropy
-    simp only [hfst]
-    rw [Fin.sum_univ_two, negMulLog_half]
-    field_simp
-    ring
-  · unfold shannonEntropy
-    simp only [hsnd]
-    rw [Fin.sum_univ_two, negMulLog_half]
-    field_simp
-    ring
+  -- Both marginals are uniform, and the uniform law on `Fin 2` has entropy `log₂ 2 = 1`.
+  have huniform : ∀ q : PMF (Fin 2), (∀ x, (q x).toReal = 1 / 2) →
+      q = PMF.uniformFintype (Fin 2) := fun q h => PMF.ext fun x => by
+    rw [← ENNReal.toReal_eq_toReal_iff' (q.apply_ne_top x) (PMF.apply_ne_top _ x), h x,
+      uniformFin2_apply]
+    simp
+  have hbit : Real.logb 2 (Fintype.card (Fin 2)) = 1 := by
+    rw [Fintype.card_fin, Nat.cast_ofNat, Real.logb_self_eq_one one_lt_two]
+  constructor
+  · rw [(InformationTheory.shannonEntropy_eq_logb_card_iff _).2
+      (huniform _ fun x => by rw [toReal_map_fst_apply, margX hδ x]), hbit]
+  · rw [(InformationTheory.shannonEntropy_eq_logb_card_iff _).2
+      (huniform _ fun y => by rw [toReal_map_snd_apply, margY hδ y]), hbit]
 
 private theorem shannonEntropy_joint {δ : ℝ≥0∞} (hδ : δ ≤ 1) :
     shannonEntropy (bscJoint δ hδ (PMF.uniformFintype (Fin 2))) =
