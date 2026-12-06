@@ -26,13 +26,11 @@ positive and changes it by $-1$, $0$ or $+1$.
 The *decisiveness problem* asks, given a pCM, an initial configuration $s_0$ and a target set $A$, whether its Markov chain is decisive with respect to
 $s_0$ and $A$. As an input, a pCM is given by its finite sets of states, counters and transitions together with the weight function: for a static pCM by its positive integer constants, for a polynomial pCM by the coefficients of its polynomials, and in general by a program computing $W$; a finite target set is listed explicitly.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Discrete-time Markov chains](../../../../Logic/temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
