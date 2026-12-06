@@ -18,11 +18,13 @@ $$
 
 So the linear program and the spanning trees have the same minimum for every $c$. This alone does not exclude fractional vertices; separation does. The set $Q = \mathrm{conv}\{\mathbf{1}_T\}$ is nonempty (as $G$ is connected), compact, convex and contained in $P_{\mathrm{ST}}(G)$. If some $z^* \in P_{\mathrm{ST}}(G)$ were outside $Q$, strict separation of $z^*$ from $Q$ would give $c$ with $c^{\top}z^* < \min_{y \in Q} c^{\top}y = \min_T c(T)$, contradicting the inequality above. Hence $P_{\mathrm{ST}}(G) = Q$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Edge-indexed multigraph](../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/edge-indexed-multigraph.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Strict separation of a point from a closed convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
 
