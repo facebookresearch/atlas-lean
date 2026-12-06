@@ -22,14 +22,6 @@ $$\frac{d}{dt}Sc_1=c_5LH^\gamma PrF-d_1Sc_1,\qquad \frac{d}{dt}Sc_2=d_1Sc_1-d_2S
 
 The source identifies $44$ parameters for each of two data sets. It reports that the parameter set fitted to the first data set gives two stable periodic solutions, one fitting normal cycles and one anovulatory, and that the two fitted models behave differently. These are numerical findings. A later version of this system keeps only the inhibin delay and changes the inhibin auxiliary equation: the [menstrual cycle model with inhibin delay](menstrual-cycle-model-with-inhibin-delay.md). Neither page gives clinical guidance.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition of the system's equations, not of an initial-value problem: a solution needs histories of $E_2$, $P_4$ and $Ih$ over the delays, which the source does not list, so no fully specified evolution problem is asserted. The source lists values only for its six most sensitive parameters, in a sensitivity table, and refers to earlier works (Harris-Clark et al. 2003; Pasteur 2008) for the full fitted parameter sets; the sign conditions above are taken here, not from those sets.
