@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 import Mathlib.CategoryTheory.Bicategory.Functor.Pseudofunctor
 import Mathlib.CategoryTheory.Products.Basic
 import Mathlib.CategoryTheory.Functor.Currying
+import MathlibExt.CategoryTheory.Bicategory.HorizontalComposition
 
 /-!
 # Composition transport in a genuine bicategory
@@ -29,7 +30,7 @@ variable {B : Type u} [Bicategory.{w,v} B]
 
 /-- The original bicategorical horizontal composition as an ordinary bifunctor. -/
 def original (a b c : B) : (a ⟶ b) × (b ⟶ c) ⥤ (a ⟶ c) :=
-  Functor.uncurry.obj (Bicategory.precomposing a b c)
+  horizontalCompFunctor a b c
 
 /-- Actual replacement composition functors with natural comparisons from original composition. -/
 structure Data where
@@ -123,7 +124,8 @@ theorem map_naturality {a b c : Obj d} {f f' : a ⟶ b} {g g' : b ⟶ c}
 theorem whiskerLeft_eq {a b c : Obj d} (f : a ⟶ b) {g h : b ⟶ c} (η : g ⟶ h) :
     whiskerLeft d f η = (comparison d f g).inv ≫ f ◁ η ≫ (comparison d f h).hom := by
   have hn := map_naturality d (𝟙 f) η
-  dsimp only [original, Functor.uncurry, Bicategory.precomposing, Bicategory.precomp] at hn
+  dsimp only [original, horizontalCompFunctor, Functor.uncurry,
+    Bicategory.precomposing, Bicategory.precomp] at hn
   simp only [Bicategory.id_whiskerRight, Category.id_comp] at hn
   apply (cancel_epi (comparison d f g).hom).mp
   rw [← Category.assoc (comparison d f g).hom (comparison d f g).inv,
@@ -134,7 +136,8 @@ theorem whiskerLeft_eq {a b c : Obj d} (f : a ⟶ b) {g h : b ⟶ c} (η : g ⟶
 theorem whiskerRight_eq {a b c : Obj d} {f g : a ⟶ b} (η : f ⟶ g) (h : b ⟶ c) :
     whiskerRight d η h = (comparison d f h).inv ≫ η ▷ h ≫ (comparison d g h).hom := by
   have hn := map_naturality d η (𝟙 h)
-  dsimp only [original, Functor.uncurry, Bicategory.precomposing, Bicategory.precomp] at hn
+  dsimp only [original, horizontalCompFunctor, Functor.uncurry,
+    Bicategory.precomposing, Bicategory.precomp] at hn
   simp only [Bicategory.whiskerLeft_id, Category.comp_id] at hn
   apply (cancel_epi (comparison d f h).hom).mp
   rw [← Category.assoc (comparison d f h).hom (comparison d f h).inv,

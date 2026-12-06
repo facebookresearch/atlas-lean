@@ -910,8 +910,9 @@ theorem concatLeftUnitImageIso_hom_app (a b : B) (p : HomCategory a b) :
   have hApp := congrArg Iso.hom (concatLeftUnitImageIso_app a b p)
   exact hApp.trans h.symm
 
-/-- The analogous right-unit image equation. No identity map on arbitrary
-induced two-cells is assumed from right unity of path objects. -/
+/-- At a path `p : HomCategory a b`, the forward component of
+`concatRightUnitImageIso a b` is `evaluationFunctor a b` applied to the equality cell
+`eqToHom (Path.comp_nil p)`, from `p.comp Path.nil` to `p`. -/
 theorem concatRightUnitImageIso_hom_app (a b : B) (p : HomCategory a b) :
     (concatRightUnitImageIso a b).hom.app p =
       (evaluationFunctor a b).map
@@ -1062,22 +1063,26 @@ theorem concatWhiskerRightFunctor_obj (a b c : B)
     (concatWhiskerRightFunctor a b c q).obj p = p.comp q :=
   rfl
 
-/-- The native product-section map in the first fixed factor. -/
+/-- For fixed `p`, `concatWhiskerLeftFunctor a b c p` sends `η : q ⟶ q'` to
+`(concatFunctor a b c).map (𝟙 p ×ₘ η)`, from `p.comp q` to `p.comp q'`. -/
 theorem concatWhiskerLeftFunctor_map_eq (a b c : B) (p : HomCategory a b)
     {q q' : HomCategory b c} (η : q ⟶ q') :
     (concatWhiskerLeftFunctor a b c p).map η =
       (concatFunctor a b c).map (𝟙 p ×ₘ η) :=
   rfl
 
-/-- The native product-section map in the second fixed factor. -/
+/-- For fixed `q`, `concatWhiskerRightFunctor a b c q` sends `η : p ⟶ p'` to
+`(concatFunctor a b c).map (η ×ₘ 𝟙 q)`, from `p.comp q` to `p'.comp q`. -/
 theorem concatWhiskerRightFunctor_map_eq (a b c : B) (q : HomCategory b c)
     {p p' : HomCategory a b} (η : p ⟶ p') :
     (concatWhiskerRightFunctor a b c q).map η =
       (concatFunctor a b c).map (η ×ₘ 𝟙 q) :=
   rfl
 
-/-- The actual original two-cell in the first restricted functor, with both
-structural concatenation caps retained at their precise word endpoints. -/
+/-- For fixed `p`, the image of `η : q ⟶ q'` is the induced cell from
+`p.comp q` to `p.comp q'` represented by `(pathEvalConcatIso p q).hom`, followed by
+`pathEval p ◁ η.hom`, followed by `(pathEvalConcatIso p q').inv`. Both endpoint
+comparison isomorphisms are the specified concatenation evaluations. -/
 theorem concatWhiskerLeftFunctor_map (a b c : B) (p : HomCategory a b)
     {q q' : HomCategory b c} (η : q ⟶ q') :
     (concatWhiskerLeftFunctor a b c p).map η =
@@ -1095,7 +1100,10 @@ theorem concatWhiskerLeftFunctor_map (a b c : B) (p : HomCategory a b)
         (pathEvalConcatIso p q').inv
   simp only [Bicategory.id_whiskerRight, Category.id_comp]
 
-/-- The actual original two-cell in the second restricted functor. -/
+/-- For fixed `q`, the image of `η : p ⟶ p'` is the induced cell from
+`p.comp q` to `p'.comp q` represented by `(pathEvalConcatIso p q).hom`, followed by
+`η.hom ▷ pathEval q`, followed by `(pathEvalConcatIso p' q).inv`. Both endpoint
+comparison isomorphisms are the specified concatenation evaluations. -/
 theorem concatWhiskerRightFunctor_map (a b c : B) (q : HomCategory b c)
     {p p' : HomCategory a b} (η : p ⟶ p') :
     (concatWhiskerRightFunctor a b c q).map η =
@@ -1115,7 +1123,7 @@ theorem concatWhiskerRightFunctor_map (a b c : B) (q : HomCategory b c)
 
 /-- The equality-cell image in the first fixed factor is the literal
 concatenated word equality, by the native ordinary-functor map theorem. -/
-theorem concatWhiskerLeftFunctor_map_eqToHom (a b c : B) (p : HomCategory a b)
+private theorem concatWhiskerLeftFunctor_map_eqToHom (a b c : B) (p : HomCategory a b)
     {q q' : HomCategory b c} (h : q = q') :
     (concatWhiskerLeftFunctor a b c p).map
         (eqToHom (C := HomCategory b c) h) =
@@ -1124,7 +1132,7 @@ theorem concatWhiskerLeftFunctor_map_eqToHom (a b c : B) (p : HomCategory a b)
   CategoryTheory.eqToHom_map (concatWhiskerLeftFunctor a b c p) h
 
 /-- The analogous equality-cell image in the second fixed factor. -/
-theorem concatWhiskerRightFunctor_map_eqToHom (a b c : B) (q : HomCategory b c)
+private theorem concatWhiskerRightFunctor_map_eqToHom (a b c : B) (q : HomCategory b c)
     {p p' : HomCategory a b} (h : p = p') :
     (concatWhiskerRightFunctor a b c q).map
         (eqToHom (C := HomCategory a b) h) =
@@ -1134,7 +1142,7 @@ theorem concatWhiskerRightFunctor_map_eqToHom (a b c : B) (q : HomCategory b c)
 
 /-- The reverse equality-cell image in the first fixed factor. The only
 proof irrelevance here is for the two presentations of the same word equality. -/
-theorem concatWhiskerLeftFunctor_map_eqToHom_symm (a b c : B)
+private theorem concatWhiskerLeftFunctor_map_eqToHom_symm (a b c : B)
     (p : HomCategory a b) {q q' : HomCategory b c} (h : q = q') :
     (concatWhiskerLeftFunctor a b c p).map
         (eqToHom (C := HomCategory b c) h.symm) =
@@ -1143,7 +1151,7 @@ theorem concatWhiskerLeftFunctor_map_eqToHom_symm (a b c : B)
   CategoryTheory.eqToHom_map (concatWhiskerLeftFunctor a b c p) h.symm
 
 /-- The reverse equality-cell image in the second fixed factor. -/
-theorem concatWhiskerRightFunctor_map_eqToHom_symm (a b c : B)
+private theorem concatWhiskerRightFunctor_map_eqToHom_symm (a b c : B)
     (q : HomCategory b c) {p p' : HomCategory a b} (h : p = p') :
     (concatWhiskerRightFunctor a b c q).map
         (eqToHom (C := HomCategory a b) h.symm) =
@@ -1153,7 +1161,7 @@ theorem concatWhiskerRightFunctor_map_eqToHom_symm (a b c : B)
 
 /-- The whole chosen equality isomorphism is preserved with its literal
 concatenated endpoints, not merely up to an unspecified isomorphism. -/
-theorem concatWhiskerLeftFunctor_mapIso_eqToIso (a b c : B) (p : HomCategory a b)
+private theorem concatWhiskerLeftFunctor_mapIso_eqToIso (a b c : B) (p : HomCategory a b)
     {q q' : HomCategory b c} (h : q = q') :
     (concatWhiskerLeftFunctor a b c p).mapIso
         (eqToIso (C := HomCategory b c) h) =
@@ -1162,7 +1170,7 @@ theorem concatWhiskerLeftFunctor_mapIso_eqToIso (a b c : B) (p : HomCategory a b
   CategoryTheory.eqToIso_map (concatWhiskerLeftFunctor a b c p) h
 
 /-- The whole chosen equality-isomorphism image in the second fixed factor. -/
-theorem concatWhiskerRightFunctor_mapIso_eqToIso (a b c : B) (q : HomCategory b c)
+private theorem concatWhiskerRightFunctor_mapIso_eqToIso (a b c : B) (q : HomCategory b c)
     {p p' : HomCategory a b} (h : p = p') :
     (concatWhiskerRightFunctor a b c q).mapIso
         (eqToIso (C := HomCategory a b) h) =
@@ -1171,7 +1179,7 @@ theorem concatWhiskerRightFunctor_mapIso_eqToIso (a b c : B) (q : HomCategory b 
   CategoryTheory.eqToIso_map (concatWhiskerRightFunctor a b c q) h
 
 /-- The forward cell of the whole equality-isomorphism image on the left. -/
-theorem concatWhiskerLeftFunctor_mapIso_eqToIso_hom (a b c : B)
+private theorem concatWhiskerLeftFunctor_mapIso_eqToIso_hom (a b c : B)
     (p : HomCategory a b) {q q' : HomCategory b c} (h : q = q') :
     ((concatWhiskerLeftFunctor a b c p).mapIso
         (eqToIso (C := HomCategory b c) h)).hom =
@@ -1180,7 +1188,7 @@ theorem concatWhiskerLeftFunctor_mapIso_eqToIso_hom (a b c : B)
   concatWhiskerLeftFunctor_map_eqToHom a b c p h
 
 /-- The forward cell of the whole equality-isomorphism image on the right. -/
-theorem concatWhiskerRightFunctor_mapIso_eqToIso_hom (a b c : B)
+private theorem concatWhiskerRightFunctor_mapIso_eqToIso_hom (a b c : B)
     (q : HomCategory b c) {p p' : HomCategory a b} (h : p = p') :
     ((concatWhiskerRightFunctor a b c q).mapIso
         (eqToIso (C := HomCategory a b) h)).hom =
@@ -1189,7 +1197,7 @@ theorem concatWhiskerRightFunctor_mapIso_eqToIso_hom (a b c : B)
   concatWhiskerRightFunctor_map_eqToHom a b c q h
 
 /-- The inverse cell of the whole equality-isomorphism image on the left. -/
-theorem concatWhiskerLeftFunctor_mapIso_eqToIso_inv (a b c : B)
+private theorem concatWhiskerLeftFunctor_mapIso_eqToIso_inv (a b c : B)
     (p : HomCategory a b) {q q' : HomCategory b c} (h : q = q') :
     ((concatWhiskerLeftFunctor a b c p).mapIso
         (eqToIso (C := HomCategory b c) h)).inv =
@@ -1198,7 +1206,7 @@ theorem concatWhiskerLeftFunctor_mapIso_eqToIso_inv (a b c : B)
   concatWhiskerLeftFunctor_map_eqToHom_symm a b c p h
 
 /-- The inverse cell of the whole equality-isomorphism image on the right. -/
-theorem concatWhiskerRightFunctor_mapIso_eqToIso_inv (a b c : B)
+private theorem concatWhiskerRightFunctor_mapIso_eqToIso_inv (a b c : B)
     (q : HomCategory b c) {p p' : HomCategory a b} (h : p = p') :
     ((concatWhiskerRightFunctor a b c q).mapIso
         (eqToIso (C := HomCategory a b) h)).inv =
@@ -1217,8 +1225,10 @@ universe w v u
 
 variable {B : Type u} [instB : Bicategory.{w, v} B]
 
-/-- In the third factor, left-associated concatenation maps the genuine product
-identity through the inner concatenation functor before applying the outer map. -/
+/-- `concatAssocLeftFunctor` sends `𝟙 p ×ₘ (𝟙 q ×ₘ η)` to the image of `η` under
+`concatWhiskerLeftFunctor a c d (p.comp q)`, from `(p.comp q).comp r` to
+`(p.comp q).comp r'`. The proof uses `concatFunctor a b c` applied to the product
+identity and its `map_id` equation before the outer map. -/
 theorem concatAssocLeft_map_third (a b c d : B)
     (p : HomCategory a b) (q : HomCategory b c)
     {r r' : HomCategory c d} (η : r ⟶ r') :
@@ -1241,7 +1251,9 @@ theorem concatAssocLeft_map_third (a b c d : B)
     (concatWhiskerLeftFunctor a c d (p.comp q)).map η at h
   exact h
 
-/-- The same third-factor map on the right-associated side. -/
+/-- `concatAssocRightFunctor` sends `𝟙 p ×ₘ (𝟙 q ×ₘ η)` to the image of `η` under
+`concatWhiskerLeftFunctor b c d q`, then under `concatWhiskerLeftFunctor a b d p`,
+from `p.comp (q.comp r)` to `p.comp (q.comp r')`. -/
 theorem concatAssocRight_map_third (a b c d : B)
     (p : HomCategory a b) (q : HomCategory b c)
     {r r' : HomCategory c d} (η : r ⟶ r') :
@@ -1250,7 +1262,9 @@ theorem concatAssocRight_map_third (a b c d : B)
         ((concatWhiskerLeftFunctor b c d q).map η) :=
   rfl
 
-/-- The first-factor map on the left-associated side. -/
+/-- `concatAssocLeftFunctor` sends `η ×ₘ (𝟙 q ×ₘ 𝟙 r)` to the image of `η` under
+`concatWhiskerRightFunctor a b c q`, then under `concatWhiskerRightFunctor a c d r`,
+from `(p.comp q).comp r` to `(p'.comp q).comp r`. -/
 theorem concatAssocLeft_map_first (a b c d : B)
     {p p' : HomCategory a b} (η : p ⟶ p')
     (q : HomCategory b c) (r : HomCategory c d) :
@@ -1259,8 +1273,10 @@ theorem concatAssocLeft_map_first (a b c d : B)
         ((concatWhiskerRightFunctor a b c q).map η) :=
   rfl
 
-/-- In the first factor, right-associated concatenation uses the inner
-functor's actual identity-preservation law, not object-level strictness. -/
+/-- `concatAssocRightFunctor` sends `η ×ₘ (𝟙 q ×ₘ 𝟙 r)` to the image of `η` under
+`concatWhiskerRightFunctor a b d (q.comp r)`, from `p.comp (q.comp r)` to
+`p'.comp (q.comp r)`. The proof uses `concatFunctor b c d` applied to the product
+identity and its `map_id` equation before the outer map. -/
 theorem concatAssocRight_map_first (a b c d : B)
     {p p' : HomCategory a b} (η : p ⟶ p')
     (q : HomCategory b c) (r : HomCategory c d) :
@@ -1283,7 +1299,9 @@ theorem concatAssocRight_map_first (a b c d : B)
     (concatWhiskerRightFunctor a b d (q.comp r)).map η at h
   exact h
 
-/-- The middle-factor map on the left-associated side. -/
+/-- `concatAssocLeftFunctor` sends `𝟙 p ×ₘ (η ×ₘ 𝟙 r)` to the image of `η` under
+`concatWhiskerLeftFunctor a b c p`, then under `concatWhiskerRightFunctor a c d r`,
+from `(p.comp q).comp r` to `(p.comp q').comp r`. -/
 theorem concatAssocLeft_map_middle (a b c d : B)
     (p : HomCategory a b) {q q' : HomCategory b c} (η : q ⟶ q')
     (r : HomCategory c d) :
@@ -1292,7 +1310,9 @@ theorem concatAssocLeft_map_middle (a b c d : B)
         ((concatWhiskerLeftFunctor a b c p).map η) :=
   rfl
 
-/-- The middle-factor map on the right-associated side. -/
+/-- `concatAssocRightFunctor` sends `𝟙 p ×ₘ (η ×ₘ 𝟙 r)` to the image of `η` under
+`concatWhiskerRightFunctor b c d r`, then under `concatWhiskerLeftFunctor a b d p`,
+from `p.comp (q.comp r)` to `p.comp (q'.comp r)`. -/
 theorem concatAssocRight_map_middle (a b c d : B)
     (p : HomCategory a b) {q q' : HomCategory b c} (η : q ⟶ q')
     (r : HomCategory c d) :
@@ -1431,12 +1451,12 @@ theorem concat_pentagon (a b c d e : B)
       (concatWhiskerRightFunctor a d e s).map
           (eqToHom (C := HomCategory a d) (Path.comp_assoc p q r)) =
         eqToHom (C := HomCategory a e) h1 :=
-    concatWhiskerRightFunctor_map_eqToHom a d e s (Path.comp_assoc p q r)
+    CategoryTheory.eqToHom_map (concatWhiskerRightFunctor a d e s) (Path.comp_assoc p q r)
   have hLeft :
       (concatWhiskerLeftFunctor a b e p).map
           (eqToHom (C := HomCategory b e) (Path.comp_assoc q r s)) =
         eqToHom (C := HomCategory a e) h3 :=
-    concatWhiskerLeftFunctor_map_eqToHom a b e p (Path.comp_assoc q r s)
+    CategoryTheory.eqToHom_map (concatWhiskerLeftFunctor a b e p) (Path.comp_assoc q r s)
   rw [hRight, hLeft]
   change eqToHom (C := HomCategory a e) h1 ≫
       eqToHom (C := HomCategory a e) h2 ≫ eqToHom (C := HomCategory a e) h3 =
@@ -1485,12 +1505,12 @@ theorem concat_triangle (a b c : B)
       (concatWhiskerLeftFunctor a b c p).map
           (eqToHom (C := HomCategory b c) (Path.nil_comp q)) =
         eqToHom (C := HomCategory a c) h2 :=
-    concatWhiskerLeftFunctor_map_eqToHom a b c p (Path.nil_comp q)
+    CategoryTheory.eqToHom_map (concatWhiskerLeftFunctor a b c p) (Path.nil_comp q)
   have hRightMap :
       (concatWhiskerRightFunctor a b c q).map
           (eqToHom (C := HomCategory a b) (Path.comp_nil p)) =
         eqToHom (C := HomCategory a c) hRight :=
-    concatWhiskerRightFunctor_map_eqToHom a b c q (Path.comp_nil p)
+    CategoryTheory.eqToHom_map (concatWhiskerRightFunctor a b c q) (Path.comp_nil p)
   rw [hLeftMap, hRightMap]
   change eqToHom (C := HomCategory a c) h1 ≫ eqToHom (C := HomCategory a c) h2 =
     eqToHom (C := HomCategory a c) hRight
@@ -1635,15 +1655,5 @@ theorem stringBicategory_rightUnitor (a b : B) (p : HomCategory a b) :
         (a := (a : Paths B)) (b := (b : Paths B)) p =
       eqToIso (C := HomCategory a b) (Path.comp_nil p) :=
   concatRightUnitorNatIso_app a b p
-
-/-- The actual value still has a genuine two-cell between the unequal empty
-word and singleton identity, exhibiting preservation of different-length cells. -/
-theorem stringBicategory_empty_identity_hom (a : B) :
-    let H : Category.{w} (Path a a) :=
-      (stringBicategory (B := B)).homCategory (a : Paths B) (a : Paths B)
-    Nonempty (@Quiver.Hom (Path a a) H.toCategoryStruct.toQuiver
-      Path.nil (𝟙 a).toPath) := by
-  dsimp only
-  exact ⟨(emptyIdentityIso (B := B) a).hom⟩
 
 end CategoryTheory.Bicategory.StrictificationHom
