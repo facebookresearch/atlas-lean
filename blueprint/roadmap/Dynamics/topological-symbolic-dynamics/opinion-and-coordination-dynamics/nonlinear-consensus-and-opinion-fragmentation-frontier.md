@@ -1,17 +1,26 @@
 # Macroscopic kinetic limits and opinion fragmentation
 
-As the population size $n \to \infty$, the empirical measure of bounded-confidence opinion dynamics converges in Wasserstein distance to weak measure-valued solutions of a nonlinear nonlocal continuity (or Fokker–Planck) equation, whose stationary states exhibit sharp transitions between global consensus, polarization, and multi-cluster fragmentation.
+How the large-population limit of bounded-confidence opinion dynamics clusters is open: the sources give partial results for particular continuum models, and none of them can predict the number of limiting clusters in general.
 
 ## Statement
 
-Consider the $n$-agent continuous-time bounded-confidence particle system with pairwise drift $\phi_\varepsilon(\|x_j - x_i\|_2)(x_j - x_i) / n$ (or its degree-normalized Hegselmann–Krause counterpart) on $\mathbb{R}^d$ with kernel $\phi_\varepsilon(r) = \mathbf{1}_{r \le \varepsilon}$ (or a smooth compactly supported approximation) and optional additive Brownian noise of amplitude $\sigma \ge 0$:
+Take the bounded-confidence kernel $\phi_\varepsilon(r) = \mathbf{1}_{r \le \varepsilon}$ (or a smooth compactly supported approximation) on $\mathbb{R}^d$.
 
-$$
-\partial_t \mu_t + \nabla \cdot \bigl(v_{\mu_t}\, \mu_t\bigr) = \frac{\sigma^2}{2} \Delta \mu_t, \qquad v_{\mu}(x) = \frac{\int_{\mathbb{R}^d} \phi_\varepsilon(\|y - x\|_2)(y - x)\, d\mu(y)}{\int_{\mathbb{R}^d} \phi_\varepsilon(\|y - x\|_2)\, d\mu(y)}.
-$$
+1. (**Discrete-time Eulerian model.**) Canuto, Fagnani and Tilli study the Eulerian map $x(t+1) = x(t) + \tau u(t)$ acting on probability measures, with the interaction normalised by the total number of agents; they note that Krause's normalisation by the number of neighbours does not fit their framework and leave the continuous-time model aside. They show that the limit is a convex combination of Dirac masses pairwise at least the confidence radius apart, and they have no tool to predict the number of masses.
+2. (**Noisy McKean–Vlasov equation.**) For the total-mass-normalised drift with additive noise of amplitude $\sigma > 0$ on a periodic domain,
 
-1. (**Deterministic Eulerian / Wasserstein limit, $\sigma = 0$.**) For smooth bounded-confidence kernels $\phi_\varepsilon$, empirical measures $\mu_t^{(n)} = \frac{1}{n}\sum_{i=1}^n \delta_{x_i(t)}$ converge in the $1$-Wasserstein metric to the unique measure-valued solution $\mu_t$ of the nonlocal continuity equation, and for the sharp cutoff $\phi_\varepsilon(r) = \mathbf{1}_{r \le \varepsilon}$ Canuto, Fagnani, and Tilli construct measure-valued Eulerian solutions that converge weakly as $t \to \infty$ to finite sums of Dirac masses pairwise separated by at least $\varepsilon$.
-2. (**Order–disorder and clustering bifurcation, $\sigma > 0$.**) For the noisy bounded-confidence Fokker–Planck equation on a periodic domain, linear stability analysis around the uniform density identifies a critical noise-to-interaction threshold below which the uniform state loses stability and bifurcates into clustered stationary profiles (Garnier, Papanicolaou, and Yang; Chayes and Panferov).
+    $$
+    \partial_t \mu_t + \nabla \cdot \bigl(w_{\mu_t}\, \mu_t\bigr) = \frac{\sigma^2}{2} \Delta \mu_t, \qquad w_{\mu}(x) = \int \phi_\varepsilon(\|y - x\|_2)(y - x)\, d\mu(y),
+    $$
+
+    Garnier, Papanicolaou and Yang give linear-stability estimates around the uniform state and state that in general it is not known how to determine the number of clusters; Chayes and Panferov show that the transition from the uniform state is generically discontinuous.
+3. (**Open direction.**) The continuous-time, degree-normalised equation
+
+    $$
+    \partial_t \mu_t + \nabla \cdot \bigl(v_{\mu_t}\, \mu_t\bigr) = \frac{\sigma^2}{2} \Delta \mu_t, \qquad v_{\mu}(x) = \frac{\int \phi_\varepsilon(\|y - x\|_2)(y - x)\, d\mu(y)}{\int \phi_\varepsilon(\|y - x\|_2)\, d\mu(y)},
+    $$
+
+    the formal continuum limit of Hegselmann–Krause dynamics: whether empirical measures converge to its solutions, and how its stationary states split into consensus, polarization and fragmentation.
 
 ## Expansion
 

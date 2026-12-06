@@ -17,8 +17,6 @@ Discrete-time and continuous-time collective belief formation, bounded-confidenc
 
 ## Voter, majority, and game-theoretic coordination dynamics
 
-- [Degree-weighted martingale of the finite-graph voter model](voter-model-degree-weighted-martingale.md)
-- [Fixation probability of the voter model on finite connected graphs](voter-model-fixation-probability-on-finite-graphs.md)
 - [Threshold majority dynamics on symmetric weighted graphs](threshold-majority-dynamics-on-weighted-graphs.md)
 - [Goles–Olivos period-two theorem for synchronous majority dynamics](goles-olivos-period-two-theorem.md)
 - [Fixed-point convergence of asynchronous majority dynamics](asynchronous-majority-dynamics-fixed-point-convergence.md)
