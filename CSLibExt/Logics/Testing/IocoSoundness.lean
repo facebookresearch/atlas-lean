@@ -273,6 +273,32 @@ theorem quiescent_of_suspension_none {State Input Output : Type*}
     t = t' ∧ Quiescent lts t :=
   h
 
+/-- If `t ∈ after impl i0 v`, `t` has a suspension output step `o` (an output or
+    quiescence) to `t'`, the implementation outputs after `v` are among the specification
+    outputs after `v`, and `T` is generated from `afterSet spec (after spec s0 v) [Sum.inr o]`
+    whenever `o` is a specification output after `v`, then
+    `t' ∈ after impl i0 (v ++ [Sum.inr o])`, `v ++ [Sum.inr o]` is a specification
+    suspension trace, and `T` is generated from `after spec s0 (v ++ [Sum.inr o])`. -/
+private theorem generated_step_output {Spec Impl Input Output : Type*}
+    {spec : LTS Spec (Action Input Output)} {impl : LTS Impl (Action Input Output)}
+    {s0 : Spec} {i0 : Impl} {v : List (Observable Input Output)} {t t' : Impl}
+    {o : Option Output} {T : TestCase Input Output}
+    (hs : t ∈ after impl i0 v) (hτ : (suspension impl).Tr t (.output o) t')
+    (hsub : out impl (after impl i0 v) ⊆ out spec (after spec s0 v))
+    (hg : o ∈ out spec (after spec s0 v) →
+      Generated spec (afterSet spec (after spec s0 v) [Sum.inr o]) T) :
+    t' ∈ after impl i0 (v ++ [Sum.inr o]) ∧
+      (v ++ [Sum.inr o]) ∈ suspensionTraces spec s0 ∧
+      Generated spec (after spec s0 (v ++ [Sum.inr o])) T := by
+  have himpl : o ∈ out impl (after impl i0 v) := by
+    cases o with
+    | some a => exact mem_out_of_step hs hτ
+    | none => exact mem_out_none_of_quiescent hs (quiescent_of_suspension_none hτ).2
+  have hmem : o ∈ out spec (after spec s0 v) := hsub himpl
+  refine ⟨after_step_output hs hτ, after_nonempty_of_mem_out hmem, ?_⟩
+  rw [after_append]
+  exact hg hmem
+
 /-- Start after a specification suspension trace `w`, with an implementation state
     reachable after `w` and a test generated from the specification residual after `w`.
     Assuming the implementation's outputs are included in the specification's after every
@@ -327,50 +353,21 @@ theorem generated_step_closure {Spec Impl Input Output : Type*}
       | @Step.outputOffer _ _ _ _ s s' a ti tout o hτ =>
           cases hg1 with
           | offer _ _ _ _ _ _ hgenO _ =>
-              have hmem : some o ∈ out spec (after spec s0 (w ++ w1)) :=
-                hinc (w ++ w1) hw1 (mem_out_of_step hs hτ)
-              refine ⟨w1 ++ [Sum.inr (some o)], ?_, ?_, ?_⟩
-              · rw [← List.append_assoc]
-                exact after_step_output hs hτ
-              · rw [← List.append_assoc]
-                exact traces_append_out hw1 hmem
-              · rw [← List.append_assoc]
-                change Generated spec
-                  (after spec s0 ((w ++ w1) ++ [Sum.inr (some o)])) (tout o)
-                rw [after_append]
-                exact hgenO o hmem
+              refine ⟨w1 ++ [Sum.inr (some o)], ?_⟩
+              rw [← List.append_assoc]
+              exact generated_step_output hs hτ (hinc (w ++ w1) hw1) (hgenO o)
       | @Step.outputObserve _ _ _ _ s s' tout tq o hτ =>
           cases hg1 with
           | observe _ _ _ hgenO _ _ _ =>
-              have hmem : some o ∈ out spec (after spec s0 (w ++ w1)) :=
-                hinc (w ++ w1) hw1 (mem_out_of_step hs hτ)
-              refine ⟨w1 ++ [Sum.inr (some o)], ?_, ?_, ?_⟩
-              · rw [← List.append_assoc]
-                exact after_step_output hs hτ
-              · rw [← List.append_assoc]
-                exact traces_append_out hw1 hmem
-              · rw [← List.append_assoc]
-                change Generated spec
-                  (after spec s0 ((w ++ w1) ++ [Sum.inr (some o)])) (tout o)
-                rw [after_append]
-                exact hgenO o hmem
+              refine ⟨w1 ++ [Sum.inr (some o)], ?_⟩
+              rw [← List.append_assoc]
+              exact generated_step_output hs hτ (hinc (w ++ w1) hw1) (hgenO o)
       | @Step.theta _ _ _ _ s s' tout tq hτ =>
           cases hg1 with
           | observe _ _ _ _ _ hgenQ _ =>
-              have hq : Quiescent impl s :=
-                (quiescent_of_suspension_none hτ).2
-              have hmem : none ∈ out spec (after spec s0 (w ++ w1)) :=
-                hinc (w ++ w1) hw1 (mem_out_none_of_quiescent hs hq)
-              refine ⟨w1 ++ [Sum.inr none], ?_, ?_, ?_⟩
-              · rw [← List.append_assoc]
-                exact after_step_output hs hτ
-              · rw [← List.append_assoc]
-                exact traces_append_out hw1 hmem
-              · rw [← List.append_assoc]
-                change Generated spec
-                  (after spec s0 ((w ++ w1) ++ [Sum.inr none])) tq
-                rw [after_append]
-                exact hgenQ hmem
+              refine ⟨w1 ++ [Sum.inr none], ?_⟩
+              rw [← List.append_assoc]
+              exact generated_step_output hs hτ (hinc (w ++ w1) hw1) hgenQ
 
 /-- Generation never produces `fail` at the root. -/
 theorem not_generated_fail {Spec Input Output : Type*}

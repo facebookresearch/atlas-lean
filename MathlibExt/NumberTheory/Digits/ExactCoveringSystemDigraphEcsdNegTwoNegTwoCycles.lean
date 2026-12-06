@@ -184,17 +184,19 @@ private theorem orbit_inj (a : ℕ) (ha : 0 < a) (b : ℤ) :
 private theorem cycle_of_orbit (R : ℤ → ℤ → Prop) (f : ℕ → ℤ) (n : ℕ)
     (hn : 0 < n) (hp : f n = f 0) (hi : Set.InjOn f (Set.Iio n))
     (he : ∀ k, R (f k) (f (k + 1))) : IsDigraphCycle R ((List.range n).map f) := by
-  refine ⟨by simpa using ne_of_gt hn, List.nodup_range.map_on ?_, ?_⟩
-  · intro i hi' j hj' hij
+  have hinj : ∀ i ∈ List.range n, ∀ j ∈ List.range n, f i = f j → i = j := by
+    intro i hi' j hj' hij
     exact hi (List.mem_range.mp hi') (List.mem_range.mp hj') hij
-  · have hchain : ((List.range (n + 1)).map f).IsChain R := by
-      rw [List.isChain_map, List.isChain_range_succ]
-      intro k _
-      exact he k
-    have htake : ((List.range n).map f).take 1 = [f 0] := by
-      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hn)
-      simp [List.range_succ_eq_map]
-    simpa only [List.range_succ, List.map_append, List.map_singleton, hp, htake] using hchain
+  refine (isDigraphCycle_map_iff R f _ hinj).mpr ⟨by simpa using ne_of_gt hn, List.nodup_range, ?_⟩
+  rw [← List.isChain_map, List.map_append, List.map_take]
+  have hchain : ((List.range (n + 1)).map f).IsChain R := by
+    rw [List.isChain_map, List.isChain_range_succ]
+    intro k _
+    exact he k
+  have htake : ((List.range n).map f).take 1 = [f 0] := by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hn)
+    simp [List.range_succ_eq_map]
+  simpa only [List.range_succ, List.map_append, List.map_singleton, hp, htake] using hchain
 
 private theorem orbit_cycle (a : ℕ) (ha : Odd a) (b : ℤ)
     (hl : -(a : ℤ) < 3 * b) (hu : 3 * b < 2 * a) :
@@ -269,24 +271,6 @@ private theorem unique_rep (a : ℕ) (ha : Odd a) (c : ℤ)
   have hm' := (cyclic_iff a ha m).mp hm
   rw [← rep_self a m (hstrict m hm'.1 hm'.2 hc) hm'.2]
   exact rep_eq a m c hc
-
-private theorem scale_cycle (a a' t : ℕ) (ha : 0 < a) (hat : a = t * a')
-    (c : List ℤ) :
-    IsDigraphCycle (ecsdAdj ![-2, -2] ![0, (a' : ℤ)]) c ↔
-      IsDigraphCycle (ecsdAdj ![-2, -2] ![0, (a : ℤ)]) (c.map ((t : ℤ) * ·)) := by
-  have ht : (t : ℤ) ≠ 0 := by
-    have : t ≠ 0 := by intro h; simp [h] at hat; omega
-    exact_mod_cast this
-  have hinj : Function.Injective ((t : ℤ) * ·) := mul_right_injective₀ ht
-  have hadj : ∀ m n : ℤ, ecsdAdj ![-2, -2] ![0, (a : ℤ)] (t * m) (t * n) ↔
-      ecsdAdj ![-2, -2] ![0, (a' : ℤ)] m n := by
-    intro m n
-    rw [ecsdAdj_two, ecsdAdj_two, hat, Nat.cast_mul]
-    have h₀ : -2 * ((t : ℤ) * m) + 0 = t * (-2 * m + 0) := by ring
-    have h₁ : -2 * ((t : ℤ) * m) + t * a' = t * (-2 * m + a') := by ring
-    rw [h₀, h₁, hinj.eq_iff, hinj.eq_iff]
-  simp only [IsDigraphCycle, ne_eq, List.map_eq_nil_iff, List.nodup_map_iff hinj,
-    ← List.map_take, ← List.map_append, List.isChain_map, hadj]
 
 @[expose] public section
 
@@ -383,7 +367,10 @@ public theorem ecsd_neg_two_neg_two_cycles (a : ℕ) (ha : Odd a) :
       simpa [rep] using h
   · intro b hl hu _ _
     exact orbit_cycle a ha b hl hu
-  · exact fun a' t hat c => scale_cycle a a' t ha.pos hat c
+  · intro a' t hat c
+    have ht : t ≠ 0 := fun h => ha.pos.ne' (by simpa [h] using hat)
+    simpa only [hat, Nat.cast_mul] using
+      ecsd_cycle_map_mul_iff (-2) (-2) a' t (by exact_mod_cast ht) c
 
 
 end

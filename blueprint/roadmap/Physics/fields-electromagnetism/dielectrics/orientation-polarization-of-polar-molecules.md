@@ -12,14 +12,6 @@ $$P = \frac{N p_0^2}{3kT}\, E + O(E^3), \qquad \kappa - 1 = \frac{N p_0^2}{3\eps
 
 the last form for a dilute gas, where the local field is the applied field. The same computation with $\mu$ and $B$ gives the classical paramagnetic magnetization $M = N\mu^2 B/(3kT)$ in weak fields.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Substitute $u = \cos\theta$: the denominator is $2\sinh x/x$ and the ratio is $\frac{d}{dx}\log(2\sinh x/x) = \coth x - 1/x$. Expand $\coth x = 1/x + x/3 - x^3/45 + \dots$. The source linearizes the Boltzmann factor before averaging, Eq. (11.17), which yields the weak-field formula directly; the closed form $L$ is the exact average under the same model.

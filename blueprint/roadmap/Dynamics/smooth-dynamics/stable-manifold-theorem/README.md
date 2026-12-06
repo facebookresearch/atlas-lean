@@ -5,3 +5,4 @@
 - [Hyperbolic linear map](is-hyperbolic-linear.md)
 - [Local stable and unstable sets at a hyperbolic fixed point](stable-unstable-manifolds-exist.md)
 - [Global leaves and homoclinic points of the cat map](global-leaves-and-homoclinic-points-of-the-cat-map.md)
+- [A smooth stable graph from forward orbits alone](a-smooth-stable-graph-from-forward-orbits.md)

@@ -145,6 +145,13 @@ private theorem prime_dvd_wilsonNum (n : ℕ) (hp : n.Prime) : n ∣ wilsonNum n
   rw [h_sum_eq] at h_sum
   exact Int.natCast_dvd_natCast.mp h_sum
 
+/-- A positive natural number `m` divides `a! * b!` whenever `m ≤ a` or `m ≤ b`. -/
+private theorem dvd_factorial_mul_factorial {m a b : ℕ} (hm : 0 < m) (h : m ≤ a ∨ m ≤ b) :
+    m ∣ Nat.factorial a * Nat.factorial b := by
+  rcases h with h | h
+  · exact dvd_mul_of_dvd_left (Nat.dvd_factorial hm h) _
+  · exact dvd_mul_of_dvd_right (Nat.dvd_factorial hm h) _
+
 private theorem even_dvd_wilsonNum (n : ℕ) (h_even : n % 2 = 0) : n ∣ wilsonNum n := by
   have hm : n = 2 * (n / 2) := by omega
   have hT : wilsonNum n = factSum n := by
@@ -192,13 +199,7 @@ private theorem even_dvd_wilsonNum (n : ℕ) (h_even : n % 2 = 0) : n ∣ wilson
     apply Finset.dvd_sum
     intro k hk
     have hk_lt : k < n / 2 := Finset.mem_range.mp hk
-    by_cases hm0 : n / 2 = 0
-    · have hfalse : False := by omega
-      exact False.elim hfalse
-    · have hle : n / 2 ≤ 2 * (n / 2) - k - 1 := by omega
-      have hpos : 0 < n / 2 := by omega
-      have hdvd : n / 2 ∣ Nat.factorial (2 * (n / 2) - k - 1) := Nat.dvd_factorial hpos hle
-      exact dvd_mul_of_dvd_right hdvd _
+    exact dvd_factorial_mul_factorial (by omega) (Or.inr (by omega))
   exact ⟨t, by rw [ht, mul_assoc]⟩
 
 private theorem odd_composite_not_dvd_wilsonNum (n : ℕ) (hn : 1 ≤ n) (hn1 : n ≠ 1)
@@ -242,14 +243,7 @@ private theorem odd_composite_not_dvd_wilsonNum (n : ℕ) (hn : 1 ≤ n) (hn1 : 
     apply Finset.dvd_sum
     intro k hk
     have hk_lt : k < n := Finset.mem_range.mp hk
-    have h_or : p ≤ k ∨ p ≤ n - k - 1 := by omega
-    cases h_or with
-    | inl hle =>
-      have hdvd : p ∣ Nat.factorial k := Nat.dvd_factorial hp_pos hle
-      exact dvd_mul_of_dvd_left hdvd _
-    | inr hle =>
-      have hdvd : p ∣ Nat.factorial (n - k - 1) := Nat.dvd_factorial hp_pos hle
-      exact dvd_mul_of_dvd_right hdvd _
+    exact dvd_factorial_mul_factorial hp_pos (by omega)
   have hp_dvd2 : p ∣ n := Nat.minFac_dvd n
   have hp_dvd_succ : p ∣ 1 + factSum n := dvd_trans hp_dvd2 hdvd
   have hsub := Nat.dvd_sub hp_dvd_succ hp_dvd_sum

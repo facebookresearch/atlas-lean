@@ -118,26 +118,27 @@ private theorem howard_rhs_natDegree_le (n : ℕ) :
   rw [Finset.mem_range] at hi
   exact howard_rhs_summand_natDegree_le n i (Nat.lt_succ_iff.mp hi)
 
+/-- Polynomial interpolation is unique: over an integral domain, two polynomials of
+`natDegree ≤ n` that agree at the `n + 1` points `σ 0, …, σ n` of an injective
+`σ : ℕ → K` are equal. -/
+private theorem eq_of_natDegree_le_of_eval_eq_range {K : Type*} [CommRing K] [IsDomain K]
+    (n : ℕ) (σ : ℕ → K) (hσ : Function.Injective σ) (P Q : Polynomial K)
+    (hP : P.natDegree ≤ n) (hQ : Q.natDegree ≤ n)
+    (heq : ∀ m : ℕ, m ≤ n → P.eval (σ m) = Q.eval (σ m)) :
+    P = Q := by
+  apply Polynomial.eq_of_natDegree_lt_card_of_eval_eq P Q
+    (f := fun i : Fin (n + 1) => σ i.val) (hσ.comp Fin.val_injective)
+  · intro i
+    exact heq i.val (Nat.lt_succ_iff.mp i.isLt)
+  · rw [Fintype.card_fin]
+    exact Nat.lt_succ_of_le (max_le hP hQ)
+
 private theorem howard_eq_of_deg_le_of_eval_eq (n : ℕ) (P Q : Polynomial Rat)
     (hP : P.natDegree ≤ n) (hQ : Q.natDegree ≤ n)
     (heq : ∀ m : ℕ, m ≤ n → Q.eval (↑m : Rat) = P.eval (↑m : Rat)) :
-    P = Q := by
-  have hsub_deg : (P - Q).natDegree ≤ n :=
-    le_trans (Polynomial.natDegree_sub_le _ _) (max_le hP hQ)
-  have hroots : ∀ i : Fin (n + 1), (P - Q).eval ((i.val : ℕ) : Rat) = 0 := by
-    intro i
-    rw [Polynomial.eval_sub, heq i.val (Nat.lt_succ_iff.mp i.isLt), sub_self]
-  have hinj : Function.Injective (fun i : Fin (n + 1) => ((i.val : ℕ) : Rat)) := by
-    intro a b hab
-    simp only at hab
-    have hcast : (a.val : ℕ) = (b.val : ℕ) := by exact_mod_cast hab
-    exact Fin.ext hcast
-  have hlt : (P - Q).natDegree < Fintype.card (Fin (n + 1)) := by
-    rw [Fintype.card_fin]
-    exact Nat.lt_succ_of_le hsub_deg
-  have hzero := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero
-    (P - Q) hinj hroots hlt
-  exact sub_eq_zero.mp hzero
+    P = Q :=
+  eq_of_natDegree_le_of_eval_eq_range n Nat.cast Nat.cast_injective P Q hP hQ
+    fun m hm => (heq m hm).symm
 
 private noncomputable def howardG : PowerSeries Rat :=
   PowerSeries.mk (fun k => (2 : Rat) / (((k + 2).factorial : Rat)))
@@ -789,24 +790,9 @@ private theorem howardH_add (n j : ℕ) :
 private theorem howard_eq_of_deg_le_of_eval_neg_eq (n : ℕ) (P Q : Polynomial Rat)
     (hP : P.natDegree ≤ n) (hQ : Q.natDegree ≤ n)
     (heq : ∀ j : ℕ, j ≤ n → Q.eval (-(j : Rat)) = P.eval (-(j : Rat))) :
-    P = Q := by
-  have hsub_deg : (P - Q).natDegree ≤ n :=
-    le_trans (Polynomial.natDegree_sub_le _ _) (max_le hP hQ)
-  have hroots : ∀ i : Fin (n + 1), (P - Q).eval (-(((i.val : ℕ)) : Rat)) = 0 := by
-    intro i
-    rw [Polynomial.eval_sub, heq i.val (Nat.lt_succ_iff.mp i.isLt), sub_self]
-  have hinj : Function.Injective (fun i : Fin (n + 1) => (-(((i.val : ℕ)) : Rat))) := by
-    intro a b hab
-    simp only at hab
-    have hcast : (((a.val : ℕ)) : Rat) = (((b.val : ℕ)) : Rat) := neg_inj.mp hab
-    have hnat : (a.val : ℕ) = (b.val : ℕ) := by exact_mod_cast hcast
-    exact Fin.ext hnat
-  have hlt : (P - Q).natDegree < Fintype.card (Fin (n + 1)) := by
-    rw [Fintype.card_fin]
-    exact Nat.lt_succ_of_le hsub_deg
-  have hzero := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero
-    (P - Q) hinj hroots hlt
-  exact sub_eq_zero.mp hzero
+    P = Q :=
+  eq_of_natDegree_le_of_eval_eq_range n (fun j : ℕ => -(j : Rat))
+    (neg_injective.comp Nat.cast_injective) P Q hP hQ fun j hj => (heq j hj).symm
 
 private theorem howardG_mk_eq :
     howardG = PowerSeries.mk (fun k => (2 : Rat) / (((k + 2).factorial : Rat))) := rfl
@@ -2080,52 +2066,11 @@ theorem howard_potentialPolynomial_eq_partialBell
       rw [hpt2, hQeval (n + j), hpow2 j]
     rw [hQj]
     exact hRneg j hj
-  have hPQt : P = Qt := by
-    classical
-    set S1 : Finset K := Finset.image (fun m : ℕ => ((m : ℕ) : K)) (Finset.range (n + 1)) with
-        hS1def
-    have hinj1 : Function.Injective (fun m : ℕ => ((m : ℕ) : K)) := Nat.cast_injective
-    have hcard1 : S1.card = n + 1 := by
-      rw [hS1def, Finset.card_image_of_injective _ hinj1, Finset.card_range]
-    apply Polynomial.eq_of_degree_sub_lt_of_eval_finset_eq S1
-    · rw [hcard1]
-      have hdegPQ : (P - Qt).natDegree ≤ n := by
-        calc (P - Qt).natDegree ≤ max P.natDegree Qt.natDegree := Polynomial.natDegree_sub_le _ _
-          _ ≤ n := max_le hdeg hQtdeg
-      calc (P - Qt).degree ≤ (((P - Qt).natDegree : ℕ) : WithBot ℕ) :=
-            Polynomial.degree_le_of_natDegree_le (le_refl _)
-        _ ≤ (((n : ℕ)) : WithBot ℕ) := WithBot.coe_le_coe.mpr hdegPQ
-        _ < (((n + 1 : ℕ)) : WithBot ℕ) := WithBot.coe_lt_coe.mpr (Nat.lt_succ_self n)
-    · intro x hx
-      rw [hS1def] at hx
-      obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hx
-      have hmN : m ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hm)
-      exact hPeq m hmN
-  have hRQt : R = Qt := by
-    classical
-    set S2 : Finset K := Finset.image (fun j : ℕ => (-(((j : ℕ)) : K))) (Finset.range (n + 1)) with
-        hS2def
-    have hinj2 : Function.Injective (fun j : ℕ => (-(((j : ℕ)) : K))) := by
-      intro a b hab
-      simp only at hab
-      have h1 : (((a : ℕ)) : K) = (((b : ℕ)) : K) := neg_inj.mp hab
-      exact Nat.cast_injective h1
-    have hcard2 : S2.card = n + 1 := by
-      rw [hS2def, Finset.card_image_of_injective _ hinj2, Finset.card_range]
-    apply Polynomial.eq_of_degree_sub_lt_of_eval_finset_eq S2
-    · rw [hcard2]
-      have hdegRQ : (R - Qt).natDegree ≤ n := by
-        calc (R - Qt).natDegree ≤ max R.natDegree Qt.natDegree := Polynomial.natDegree_sub_le _ _
-          _ ≤ n := max_le hRdeg hQtdeg
-      calc (R - Qt).degree ≤ (((R - Qt).natDegree : ℕ) : WithBot ℕ) :=
-            Polynomial.degree_le_of_natDegree_le (le_refl _)
-        _ ≤ (((n : ℕ)) : WithBot ℕ) := WithBot.coe_le_coe.mpr hdegRQ
-        _ < (((n + 1 : ℕ)) : WithBot ℕ) := WithBot.coe_lt_coe.mpr (Nat.lt_succ_self n)
-    · intro x hx
-      rw [hS2def] at hx
-      obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hx
-      have hmN : m ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hm)
-      exact hReq m hmN
+  have hPQt : P = Qt :=
+    eq_of_natDegree_le_of_eval_eq_range n Nat.cast Nat.cast_injective P Qt hdeg hQtdeg hPeq
+  have hRQt : R = Qt :=
+    eq_of_natDegree_le_of_eval_eq_range n (fun j : ℕ => -(j : K))
+      (neg_injective.comp Nat.cast_injective) R Qt hRdeg hQtdeg hReq
   rw [hPQt, hRQt]
 
 end MetaMathlibExt
