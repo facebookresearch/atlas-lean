@@ -35,4 +35,4 @@ By the [exact law](pareto-mle-exact-distribution-and-asymptotic-normality.md), t
 ## Sources
 
 - B. M. Hill, ["A simple general approach to inference about the tail of a distribution"](https://doi.org/10.1214/aos/1176343247), *The Annals of Statistics* 3 (1975), no. 5, 1163–1174.
-- A. Clauset, C. R. Shalizi, and M. E. J. Newman, ["Power-law distributions in empirical data"](https://doi.org/10.1137/070710111), *SIAM Review* 51 (2009), no. 4, 661–703, Section 3.1, Equations (3.1)–(3.2) and Appendix B.2 (Propositions 2 and 4; inverse-gamma law).
+- A. Clauset, C. R. Shalizi, and M. E. J. Newman, ["Power-law distributions in empirical data"](https://doi.org/10.1137/070710111), *SIAM Review* 51 (2009), no. 4, 661–703, Appendix B.2 (arXiv:0706.1062v2, p. 33), Propositions B.2 (almost sure convergence) and B.4 (asymptotic normality with variance $(\alpha - 1)^2/n$).

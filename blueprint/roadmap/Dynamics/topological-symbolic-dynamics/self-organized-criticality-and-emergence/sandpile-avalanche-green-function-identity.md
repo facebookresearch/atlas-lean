@@ -10,10 +10,6 @@ $$
 \mathbb{E}\bigl[n_v(C, a)\bigr] = (\Delta_s^{-1})_{va} = (\Delta_s^{-1})_{av}.
 $$
 
-## Remarks
-
-In particular, the expected total number of topplings in an avalanche triggered at $a$ equals $\sum_{v \in \tilde{V}} (\Delta_s^{-1})_{av}$.
-
 ## Proof idea
 
 Stabilization gives $C \oplus e_a = C + e_a - \Delta_s \mathbf{n}(C, a)$ pointwise. By the [uniform stationary measure](sandpile-uniform-stationary-measure.md), $C \oplus e_a$ has the same uniform law on $\mathcal{R}(G, s)$ as $C$, taking expectations yields $\Delta_s \mathbb{E}[\mathbf{n}(C, a)] = e_a$. Multiplying by the symmetric matrix $\Delta_s^{-1}$ gives $\mathbb{E}[n_v(C, a)] = (\Delta_s^{-1})_{va} = (\Delta_s^{-1})_{av}$.

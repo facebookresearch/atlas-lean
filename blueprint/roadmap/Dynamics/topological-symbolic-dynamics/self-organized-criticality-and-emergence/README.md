@@ -5,7 +5,6 @@ Combinatorial and algebraic theory of the finite-graph Abelian sandpile model (c
 ## Abelian sandpile and Dhar burning theory
 
 - [Abelian sandpile model on a finite graph with sink](abelian-sandpile-model-on-a-finite-graph.md)
-- [Nonnegative inverse of the reduced Laplacian](reduced-laplacian-inverse-nonnegative.md)
 - [Finite termination of legal sandpile topplings](sandpile-finite-termination.md)
 - [Abelian confluence and odometer invariance of sandpile stabilization](sandpile-abelian-confluence-and-odometer.md)
 - [Recurrent sandpile configurations and critical group](recurrent-sandpile-configurations-and-critical-group.md)
