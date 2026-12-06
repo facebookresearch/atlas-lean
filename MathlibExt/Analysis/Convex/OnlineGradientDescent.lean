@@ -37,10 +37,11 @@ noncomputable def ogdIter {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
   | t + 1 => proj (ogdIter proj g η x0 t - η • g t (ogdIter proj g η x0 t))
 
 /-- Zinkevich's regret bound for projected online gradient descent:
-with a nonexpansive projection fixing the comparator `xstar`, and
-subgradients satisfying the convexity inequality, the regret against
+with step size `η > 0`, a 1-Lipschitz map `proj` with `proj xstar = xstar`, and
+`f t x + ⟪g t x, xstar - x⟫ ≤ f t xstar` for every `t` and `x`, the regret against
 `xstar` over `T` rounds is at most
-`‖x0 - xstar‖² / (2η) + (η / 2) ∑ ‖g t (x t)‖²`. -/
+`‖x0 - xstar‖² / (2η) + (η / 2) ∑ ‖g t (x t)‖²`. No idempotence of `proj` and no
+inequality at other comparators is needed. -/
 theorem ogd_regret {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {proj : E → E} {f : ℕ → E → ℝ} {g : ℕ → E → E} {η : ℝ} (hη : 0 < η)
     (hproj : LipschitzWith 1 proj)
@@ -101,15 +102,7 @@ theorem ogd_regret {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     have hmul := mul_le_mul_of_nonneg_left hI h2η
     have hs := hstep t
     linarith
-  have htele : ∀ n : ℕ, ∑ t ∈ Finset.range n, (‖ogdIter proj g η x0 t - xstar‖ ^ 2
-      - ‖ogdIter proj g η x0 (t + 1) - xstar‖ ^ 2)
-      = ‖ogdIter proj g η x0 0 - xstar‖ ^ 2 - ‖ogdIter proj g η x0 n - xstar‖ ^ 2 := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Finset.sum_range_succ, ih]
-      ring
+  have htele := Finset.sum_range_sub' (fun t : ℕ => ‖ogdIter proj g η x0 t - xstar‖ ^ 2) T
   have hsum : (2 * η) * (∑ t ∈ Finset.range T, (f t (ogdIter proj g η x0 t) - f t xstar))
       ≤ (‖ogdIter proj g η x0 0 - xstar‖ ^ 2 - ‖ogdIter proj g η x0 T - xstar‖ ^ 2)
         + η ^ 2 * (∑ t ∈ Finset.range T, ‖g t (ogdIter proj g η x0 t)‖ ^ 2) := by
@@ -126,7 +119,7 @@ theorem ogd_regret {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
           + η ^ 2 * ‖g t (ogdIter proj g η x0 t)‖ ^ 2)
         = (‖ogdIter proj g η x0 0 - xstar‖ ^ 2 - ‖ogdIter proj g η x0 T - xstar‖ ^ 2)
           + η ^ 2 * (∑ t ∈ Finset.range T, ‖g t (ogdIter proj g η x0 t)‖ ^ 2) := by
-      rw [Finset.sum_add_distrib, htele T, ← Finset.mul_sum]
+      rw [Finset.sum_add_distrib, htele, ← Finset.mul_sum]
     rw [hLHS, hRHS] at hle
     exact hle
   have h0 : ogdIter proj g η x0 0 = x0 := rfl

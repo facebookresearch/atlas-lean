@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Algebra.Order.Archimedean.Real.Hom
+import Mathlib.Analysis.Normed.Affine.AddTorsor
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.Normed.Module.WeakDual
@@ -85,21 +86,26 @@ private noncomputable def toCK {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 
 /-! ### Precomposition by a continuous surjection is a linear isometry. -/
 
+/-- Two continuous real functions `f` on `X` and `F` on `Y` (both compact) have the same sup
+norm if every value of `F` is bounded in norm by `‖f‖` and every value of `f` is a value of `F`. -/
+private theorem norm_eq_of_forall_le_of_forall_exists_eq {X Y : Type*} [TopologicalSpace X]
+    [CompactSpace X] [TopologicalSpace Y] [CompactSpace Y] (f : C(X, ℝ)) (F : C(Y, ℝ))
+    (h1 : ∀ y, ‖F y‖ ≤ ‖f‖) (h2 : ∀ x, ∃ y, F y = f x) : ‖F‖ = ‖f‖ :=
+  le_antisymm ((ContinuousMap.norm_le _ (norm_nonneg f)).2 h1)
+    ((ContinuousMap.norm_le _ (norm_nonneg F)).2 fun x => by
+      obtain ⟨y, hy⟩ := h2 x
+      rw [← hy]
+      exact ContinuousMap.norm_coe_le_norm F y)
+
 private def precompLI {α β : Type*} [TopologicalSpace α] [CompactSpace α]
     [TopologicalSpace β] [CompactSpace β] (g : C(α, β)) (hg : Function.Surjective g) :
     C(β, ℝ) →ₗᵢ[ℝ] C(α, ℝ) where
   toFun f := f.comp g
   map_add' f₁ f₂ := by ext a; simp
   map_smul' c f := by ext a; simp
-  norm_map' f := by
-    apply le_antisymm
-    · rw [ContinuousMap.norm_le _ (norm_nonneg f)]
-      intro a
-      simpa using ContinuousMap.norm_coe_le_norm f (g a)
-    · rw [ContinuousMap.norm_le _ (norm_nonneg _)]
-      intro b
-      obtain ⟨a, rfl⟩ := hg b
-      simpa using ContinuousMap.norm_coe_le_norm (f.comp g) a
+  norm_map' f := norm_eq_of_forall_le_of_forall_exists_eq f (f.comp g)
+    (fun a => ContinuousMap.norm_coe_le_norm f (g a))
+    (fun b => (hg b).imp fun a ha => by rw [ContinuousMap.comp_apply, ha])
 
 private instance instCompactSpaceCantor : CompactSpace (cantorSet) :=
   isCompact_iff_compactSpace.mp isCompact_cantorSet
@@ -277,6 +283,20 @@ private theorem gap_term (f : C(cantorSet, ℝ)) {a b u ε δ' : ℝ}
         _ < (ε / (2 * (‖f‖ + 1))) * (2 * (‖f‖ + 1)) := mul_lt_mul_of_pos_right hratio hMpos
         _ = ε := by field_simp
 
+/-- For `t ∈ [0, 1]` and any `c`, the distance from the convex combination `(1 - t) * A + t * B`
+to `c` is at most `|A - c| + t * |B - A|` and at most `|B - c| + (1 - t) * |B - A|`. -/
+private theorem abs_convex_comb_sub_le (A B c : ℝ) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) :
+    |(1 - t) * A + t * B - c| ≤ |A - c| + t * |B - A| ∧
+      |(1 - t) * A + t * B - c| ≤ |B - c| + (1 - t) * |B - A| := by
+  have hA := dist_triangle (AffineMap.lineMap A B t) A c
+  have hB := dist_triangle (AffineMap.lineMap A B t) B c
+  rw [dist_lineMap_left] at hA
+  rw [dist_lineMap_right] at hB
+  rw [dist_comm A B, AffineMap.lineMap_apply_ring] at hA hB
+  simp only [Real.dist_eq, Real.norm_eq_abs, abs_of_nonneg ht.1,
+    abs_of_nonneg (sub_nonneg.2 ht.2)] at hA hB
+  exact ⟨by linarith, by linarith⟩
+
 private theorem gval_continuousOn (f : C(cantorSet, ℝ)) :
     ContinuousOn (gval f) (Icc (0:ℝ) 1) := by
   have huc : UniformContinuous (fun s : cantorSet => f s) :=
@@ -320,50 +340,29 @@ private theorem gval_continuousOn (f : C(cantorSet, ℝ)) :
       have hpos : y₀ ≤ lo y ∨ hi y ≤ y₀ := by
         by_contra hcon; push Not at hcon
         exact no_between hy0' hy1' hy₀c hcon.1 hcon.2
+      have hgap : ∀ u, 0 ≤ u → u ≤ hi y - lo y → u ≤ |y - y₀| →
+          u / (hi y - lo y) * |Fext f (hi y) - Fext f (lo y)| < ε / 2 := fun u hu0 hub huy =>
+        gap_term f (lo_cantor hy0') (hi_cantor hy1') hlt.le hu0 hub (by linarith) hunifδ' hδ'
+          (by linarith) (by linarith)
+      have htri := abs_convex_comb_sub_le (Fext f (lo y)) (Fext f (hi y)) (Fext f y₀) ht
+      rw [gval_conv]
       rcases hpos with hcase | hcase
       · have habsy : |y - y₀| = y - y₀ := abs_of_nonneg (by linarith)
-        rw [habsy] at hd1 hd2
         have hla : |Fext f (lo y) - Fext f y₀| < ε / 2 := by
           apply hunifδ' (lo y) (lo_cantor hy0') y₀ hy₀c
           rw [abs_of_nonneg (by linarith : (0:ℝ) ≤ lo y - y₀)]; linarith
-        have hgap : frac y * |Fext f (hi y) - Fext f (lo y)| < ε / 2 := by
-          rw [hfe]
-          exact gap_term f (lo_cantor hy0') (hi_cantor hy1') (le_of_lt hlt)
-            (by linarith) (by linarith) (by linarith) hunifδ' hδ'
-            (by linarith) (by linarith)
-        have htri1 : |gval f y - Fext f y₀| ≤
-            |Fext f (lo y) - Fext f y₀| + frac y * |Fext f (hi y) - Fext f (lo y)| := by
-          rw [gval_conv]
-          have e : (1 - frac y) * Fext f (lo y) + frac y * Fext f (hi y) - Fext f y₀
-                 = (Fext f (lo y) - Fext f y₀) + frac y * (Fext f (hi y) - Fext f (lo y)) := by ring
-          rw [e]
-          refine (abs_add_le _ _).trans (le_of_eq ?_)
-          rw [abs_mul, abs_of_nonneg ht.1]
-        linarith
+        have hfg := hgap (y - lo y) (by linarith) (by linarith) (by rw [habsy]; linarith)
+        rw [← hfe] at hfg
+        linarith [htri.1]
       · have habsy : |y - y₀| = y₀ - y := by rw [abs_of_nonpos (by linarith)]; ring
-        rw [habsy] at hd1 hd2
         have hofe : 1 - frac y = (hi y - y) / (hi y - lo y) := by
           rw [hfe, ← div_self hne, div_sub_div_same]; congr 1; ring
         have hhi : |Fext f (hi y) - Fext f y₀| < ε / 2 := by
           apply hunifδ' (hi y) (hi_cantor hy1') y₀ hy₀c
           rw [abs_of_nonpos (by linarith : hi y - y₀ ≤ 0)]; linarith
-        have hgap : (1 - frac y) * |Fext f (hi y) - Fext f (lo y)| < ε / 2 := by
-          rw [hofe]
-          exact gap_term f (lo_cantor hy0') (hi_cantor hy1') (le_of_lt hlt)
-            (by linarith) (by linarith) (by linarith) hunifδ' hδ'
-            (by linarith) (by linarith)
-        have htri2 : |gval f y - Fext f y₀| ≤
-            |Fext f (hi y) - Fext f y₀| + (1 - frac y) * |Fext f (hi y) - Fext f (lo y)| := by
-          rw [gval_conv]
-          have e : (1 - frac y) * Fext f (lo y) + frac y * Fext f (hi y) - Fext f y₀
-                 = (Fext f (hi y) - Fext f y₀) + (1 - frac y) *
-                     (Fext f (lo y) - Fext f (hi y)) := by
-            ring
-          rw [e]
-          refine (abs_add_le _ _).trans (le_of_eq ?_)
-          rw [abs_mul, abs_of_nonneg (show (0:ℝ) ≤ 1 - frac y from by linarith [ht.2]),
-            abs_sub_comm (Fext f (lo y)) (Fext f (hi y))]
-        linarith
+        have hfg := hgap (hi y - y) (by linarith) (by linarith) (by rw [habsy]; linarith)
+        rw [← hofe] at hfg
+        linarith [htri.2]
   · have ha : lo y₀ ∈ cantorSet := lo_cantor hy0
     have hb : hi y₀ ∈ cantorSet := hi_cantor hy1
     have hay : lo y₀ < y₀ := lt_of_le_of_ne (lo_le hy0) (fun e => hy₀c (e ▸ ha))
@@ -406,18 +405,9 @@ private noncomputable def extendLI : C(cantorSet, ℝ) →ₗᵢ[ℝ] C(Icc (0:�
   map_smul' c f := by
     ext y; simp only [gvalCM_apply, ContinuousMap.smul_apply, RingHom.id_apply, smul_eq_mul]
     unfold gval; rw [Fext_smul, Fext_smul]; ring
-  norm_map' f := by
-    change ‖gvalCM f‖ = ‖f‖
-    apply le_antisymm
-    · rw [ContinuousMap.norm_le _ (norm_nonneg f)]
-      intro y
-      rw [gvalCM_apply, Real.norm_eq_abs]
-      exact gval_abs_le f y.2.1 y.2.2
-    · rw [ContinuousMap.norm_le _ (norm_nonneg _)]
-      intro s
-      calc ‖f s‖ = ‖gvalCM f ⟨s.1, cantorSet_subset_unitInterval s.2⟩‖ := by
-            simp only [gvalCM_apply]; rw [gval_eq s.2 f]
-        _ ≤ ‖gvalCM f‖ := ContinuousMap.norm_coe_le_norm _ _
+  norm_map' f := norm_eq_of_forall_le_of_forall_exists_eq f (gvalCM f)
+    (fun y => by rw [gvalCM_apply, Real.norm_eq_abs]; exact gval_abs_le f y.2.1 y.2.2)
+    (fun s => ⟨⟨s.1, cantorSet_subset_unitInterval s.2⟩, gval_eq s.2 f⟩)
 
 /-! ### Assembly. -/
 

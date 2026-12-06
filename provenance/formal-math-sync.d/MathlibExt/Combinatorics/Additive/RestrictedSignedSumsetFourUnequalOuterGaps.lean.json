@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/RestrictedSignedSumsetFourUnequalOuterGaps.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b70db213e4a511fa18cdab25bb57c98be2fedd0956a7451422bc98ce3bfd3a01", "rationale": "Move card_restrictedSignedSumset_four_ge_of_unequal_outer_gaps from WantedExt/Combinatorics/RestrictedSignedSumsetWanted.lean and prove Lemma 6 of Mohan, Mistri, and Pandey, INTEGERS 24 (2024), Article A81, retaining the name, statement, and docstring."}
+  ]
+}

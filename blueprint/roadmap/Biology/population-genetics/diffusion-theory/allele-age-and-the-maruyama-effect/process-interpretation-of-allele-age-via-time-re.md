@@ -13,8 +13,9 @@ A good expansion splits this target into separately stated results, each with it
 Prerequisites:
 
 - [Mean age of an allele at a given frequency](mean-age.md)
-- [Doob h-transform: process conditioned on fixation](../fixation-and-absorption-in-the-wright-fisher-dif/doob-h-transform-process-conditioned-on-fixation.md)
-- [Occupation-time formula and mean absorption time with selection](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-and-mean-absorption-time.md)
+- [Doob h-transform: the Wright–Fisher diffusion conditioned on fixation](../fixation-and-absorption-in-the-wright-fisher-dif/conditioned-on-fixation-martingale-problem.md)
+- [Occupation times and mean absorption time conditioned on fixation](../fixation-and-absorption-in-the-wright-fisher-dif/occupation-times-conditioned-on-fixation.md)
+- [Occupation-time formula for the Wright–Fisher diffusion with selection](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-under-selection.md)
 
 ## Sources
 

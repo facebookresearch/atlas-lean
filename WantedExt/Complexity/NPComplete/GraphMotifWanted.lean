@@ -20,12 +20,9 @@ networks", IEEE/ACM Transactions on Computational Biology and Bioinformatics 3(4
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Data.Multiset.MapFold
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphMotifDefs
 
 @[expose] public section
 
@@ -49,56 +46,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `graphMotifDec` in `Cslib.Complexity.NP`, and a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `graphMotifDec` from SAT
+(`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`), edge list, the colors of the
-vertices in order, and the motif `M` as a list. The raw type is any such tuple: the edge list may
-repeat an edge in either orientation, list a loop or an endpoint `≥ n`, and the color list may
-have any length (`color` reads a missing color as `0`); `WellFormed` asks for a simple edge list
-on `Fin n` and exactly one color per vertex. The motif is any list of colors, read as a
-multiset. -/
-abbrev GraphMotifInstance := ℕ × List (ℕ × ℕ) × List ℕ × List ℕ
+/-- **GRAPH MOTIF belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted graphMotif_mem_NP :
+    graphMotifDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : GraphMotifInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
+/-- **SAT reduces to GRAPH MOTIF.** The reduction is polynomial-time and preserves the decision on
+every bit string.
 
-/-- The color of vertex `v`. -/
-def color (i : GraphMotifInstance) (v : Fin i.1) : ℕ :=
-  i.2.2.1.getD v 0
-
-/-- Well-formedness of an instance: the edge list describes a simple graph (no duplicate edges
-in either orientation, no self-loops, endpoints in range), and there is one color per
-vertex. -/
-def WellFormed (i : GraphMotifInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    i.2.2.1.length = i.1
-
-/-- Some vertex set `S` induces a connected subgraph and has color multiset `M`. -/
-def GraphMotifFeasible (i : GraphMotifInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), ((Graph i).induce (S : Set (Fin i.1))).Connected ∧
-    S.val.map (color i) = (i.2.2.2 : Multiset ℕ)
-
-open Classical in
-/-- GRAPH MOTIF as a decision problem over bitstrings. -/
-noncomputable def graphMotifDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphMotifInstance) x with
-  | some i => decide (WellFormed i ∧ GraphMotifFeasible i)
-  | none => false
-
-/-- **GRAPH MOTIF is NP-complete.** Source: Fellows, Fertin, Hermelin and Vialette (2011);
-Lacroix, Fernandes and Sagot (2006). -/
-public theorem_wanted graphMotif_npComplete :
-    graphMotifDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphMotifDec
+For the underlying NP-hardness result: Fellows, Fertin, Hermelin and Vialette (2011); Lacroix,
+Fernandes and Sagot (2006). -/
+public theorem_wanted satDec_polyManyOneRed_graphMotif :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphMotifDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphMotif
