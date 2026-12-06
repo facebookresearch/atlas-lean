@@ -10,7 +10,9 @@ In particular, a simulator that guesses a verifier's challenge from a set of siz
 
 Conditioned on at least one success the output is exactly $\mu$, by independence of the success coins from the outputs; all failures happen with probability $(1-p)^k$, and on that event the distance is at most $1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
