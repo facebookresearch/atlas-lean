@@ -22734,6 +22734,7 @@
   "WantedExt/Biology/AsynchronousHIndexCorenessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/AttractorsReachabilityWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Time-delay Boolean networks"},
   "WantedExt/Biology/AutocatalyticZymogenActivationWanted": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
+  "WantedExt/Biology/AverageCausalEffectsWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/BDeuPurityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BayesianMissingInformationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "WantedExt/Biology/BayesianNMFClusteringWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
