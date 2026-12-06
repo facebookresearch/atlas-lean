@@ -10,7 +10,7 @@ $\rho_\lambda \colon \operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q}) \to \m
 $$\operatorname{Tr}(F_{\rho_\lambda,p}) = a_p \qquad \text{and} \qquad \det(F_{\rho_\lambda,p}) = \varepsilon(p)\, p^{k-1} \qquad
 \text{for every prime } p \nmid N\ell,$$
 
-with the conventions of [Semisimple Galois representations with the same Frobenius polynomials](../semisimple-galois-representations-with-equal-frobenius-polynomials.md).
+with the conventions of [Semisimple Galois representations with the same Frobenius polynomials](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md).
 
 This is the cuspidal case of Théorème 6.1 of Deligne–Serre, which for a cusp form they attribute to Deligne, in a
 special case, and to Langlands in general (Remarque 6.2). For a primitive form it is the case $k \ge 2$ of
@@ -19,7 +19,7 @@ special case, and to Langlands in general (Remarque 6.2). For a primitive form i
 ## Depends on
 
 - [Modular forms of type (k, ε) on Γ₀(N)](../modular-forms-of-type-k-epsilon.md), for cusp forms of type $(k, \varepsilon)$ and the operators $T_p$
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
 
 ## Proof depends on
 
