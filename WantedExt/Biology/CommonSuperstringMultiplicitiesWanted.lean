@@ -19,22 +19,27 @@ namespace WantedExt.Biology.CommonSuperstringMultiplicitiesWanted
 open MetaMathlibExt.BitstringEncoding (bitDecode)
 
 /-- Input strings over the two-symbol alphabet `Bool`, followed by the multiplicities of
-`false` and `true`. Each multiplicity is a unary list of `true` entries, valued by its length. -/
+`false` and `true`. Each multiplicity is a list of Booleans, read as a unary number by its
+length; well-formed instances use only `true` entries. -/
 abbrev CSMInstance := List (List Bool) × List Bool × List Bool
 
-/-- Both multiplicities are well-formed unary numbers; the empty list represents zero. -/
+/-- Every entry of both multiplicity lists is `true`, so each list is a unary number; the empty
+list represents zero. -/
 def WellFormed (i : CSMInstance) : Prop :=
   (∀ b ∈ i.2.1, b = true) ∧ ∀ b ∈ i.2.2, b = true
 
-/-- A common superstring contains every input string contiguously and has exactly the
-specified number of occurrences of each of the two symbols. -/
+/-- An instance is feasible when some string over `Bool` contains every input string
+contiguously, with as many `false` and `true` entries as the two multiplicity lists have
+entries. -/
 def CSMFeasible (i : CSMInstance) : Prop :=
   ∃ s : List Bool, (∀ t ∈ i.1, t <:+: s) ∧
     s.count false = i.2.1.length ∧ s.count true = i.2.2.length
 
 open Classical in
-/-- CSM under the canonical list/product bitstring encoding. Undecodable inputs and malformed
-unary multiplicities are rejected. -/
+/-- The Common Superstring with Multiplicities decision problem over `Bool`: it accepts a
+bitstring exactly when the bitstring decodes, under the canonical list/product bitstring
+encoding, to an instance that satisfies `WellFormed` and `CSMFeasible`. It rejects every other
+bitstring. -/
 noncomputable def commonSuperstringMultiplicitiesDec : Cslib.Complexity.DecisionProblem := fun x =>
   match bitDecode (α := CSMInstance) x with
   | some i => decide (WellFormed i ∧ CSMFeasible i)
