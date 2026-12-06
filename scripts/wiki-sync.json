@@ -22639,6 +22639,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.simplex_reward_mem_Icc": "af8e33ecf4b13a1f",
 "Cslib.Algorithms.Lean.MarkovDecision.singlePolicyConcentrability": "dbbc3b88cde0a323",
 "Cslib.Algorithms.Lean.MarkovDecision.singlePolicyConcentrability_eq_one_iff": "8e4be22aaf0a7cf1",
+"Cslib.Algorithms.Lean.MarkovDecision.singlePolicyConcentrability_isLeast": "ad6c70238610bc69",
 "Cslib.Algorithms.Lean.MarkovDecision.singlePolicyConcentrability_le_iff": "a21eb884d34e3073",
 "Cslib.Algorithms.Lean.MarkovDecision.singlePolicyConcentrability_lt_top_iff": "12e26656c5d3192b",
 "Cslib.Algorithms.Lean.MarkovDecision.sspValue": "08017982ade4a4ba",
