@@ -125,8 +125,28 @@ private lemma density_integral {g w : ℝ → ℝ} (hw : Measurable w)
   change ((u x : NNReal) : ℝ) * g x = _
   rw [Real.coe_toNNReal _ (hw0 x ⟨hx.1.le,hx.2.le⟩)]
 
-/-- Exact weighted raw-revenue formula for the actual no-reserve price on `n+2`
-i.i.d. nonnegative draws. Ties are not removed from the second rank. -/
+theorem map_reflected_profile (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (h0 : ν (Set.Iio 0) = 0) (m : ℕ) :
+    let f (x : ℝ) := quantilePrice ν (1-x)
+    let M := Measure.pi fun _ : Fin m => quantileLaw
+    let b (x : Fin m → ℝ) (i : Fin m) := f (x i)
+    M.map b = Measure.pi (fun _ : Fin m => ν) ∧ AEMeasurable b M := by
+  dsimp only
+  have hf := reflect_ae _ (aemeasurable_restrict_of_antitoneOn measurableSet_Ioc
+    (antitoneOn_quantilePrice h0))
+  have hν := reflect_quantile_map ν h0
+  have : IsProbabilityMeasure (quantileLaw.map (fun x => quantilePrice ν (1-x))) :=
+    hν ▸ inferInstance
+  constructor
+  · rw [Measure.pi_map_pi (fun _ => hf)]
+    exact congrArg Measure.pi (funext fun _ => hν)
+  · exact AEMeasurable.of_eval fun i => hf.comp_quasiMeasurePreserving
+      (measurePreserving_eval _ i).quasiMeasurePreserving
+
+/-- The no-reserve runner-up price on `n + 2` independent draws from a nonnegative law
+satisfies a weighted raw-revenue identity. The second rank counts ties with multiplicity
+(`vickreyPrice_eq_orderStatistic`). This equality of real integrals does not assert integrability;
+`integrable_vickreyPrice_of_rawRegular` proves it under raw regularity. -/
 theorem integral_vickreyPrice_eq_weighted_raw (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (h0 : ν (Set.Iio 0) = 0) (n : ℕ) :
     (∫ t, vickreyPrice t ∂Measure.pi (fun _ : Fin (n+2) => ν)) =
@@ -136,13 +156,8 @@ theorem integral_vickreyPrice_eq_weighted_raw (ν : Measure ℝ) [IsProbabilityM
   let b (x : Fin (n+2) → ℝ) (i : Fin (n+2)) := f (x i)
   have hf : AEMeasurable f quantileLaw := reflect_ae _
     (aemeasurable_restrict_of_antitoneOn measurableSet_Ioc (antitoneOn_quantilePrice h0))
-  have hν : quantileLaw.map f = ν := reflect_quantile_map ν h0
-  have : IsProbabilityMeasure (quantileLaw.map f) := hν ▸ inferInstance
-  have hbmap : M.map b = Measure.pi (fun _ : Fin (n+2) => ν) := by
-    rw [Measure.pi_map_pi (fun _ => hf)]
-    exact congrArg Measure.pi (funext fun _ => hν)
-  have hb : AEMeasurable b M := AEMeasurable.of_eval fun i => hf.comp_quasiMeasurePreserving
-    (measurePreserving_eval _ i).quasiMeasurePreserving
+  obtain ⟨hbmap, hb⟩ : M.map b = Measure.pi (fun _ : Fin (n+2) => ν) ∧ AEMeasurable b M :=
+    map_reflected_profile ν h0 (n+2)
   rw [← hbmap, integral_map hb measurable_vickreyPrice.aestronglyMeasurable]
   have he : (fun t => vickreyPrice (b t)) =ᵐ[M] fun t => f (vickreyPrice t) := by
     filter_upwards [unitRank_ae_Ioo n] with t ht
@@ -204,26 +219,9 @@ theorem integral_vickreyPrice_eq_rawSlope (ν : Measure ℝ) [IsProbabilityMeasu
   simp only [r, intervalIntegral.integral_same, add_zero]
   rfl
 
-theorem map_reflected_profile (ν : Measure ℝ) [IsProbabilityMeasure ν]
-    (h0 : ν (Set.Iio 0) = 0) (m : ℕ) :
-    let f (x : ℝ) := quantilePrice ν (1-x)
-    let M := Measure.pi fun _ : Fin m => quantileLaw
-    let b (x : Fin m → ℝ) (i : Fin m) := f (x i)
-    M.map b = Measure.pi (fun _ : Fin m => ν) ∧ AEMeasurable b M := by
-  dsimp only
-  have hf := reflect_ae _ (aemeasurable_restrict_of_antitoneOn measurableSet_Ioc
-    (antitoneOn_quantilePrice h0))
-  have hν := reflect_quantile_map ν h0
-  have : IsProbabilityMeasure (quantileLaw.map (fun x => quantilePrice ν (1-x))) :=
-    hν ▸ inferInstance
-  constructor
-  · rw [Measure.pi_map_pi (fun _ => hf)]
-    exact congrArg Measure.pi (funext fun _ => hν)
-  · exact AEMeasurable.of_eval fun i => hf.comp_quasiMeasurePreserving
-      (measurePreserving_eval _ i).quasiMeasurePreserving
-
 /-- The runner-up payment is integrable under raw regularity even when a single value has
-infinite mean. The factor `1-x` in the rank density cancels the quantile singularity. -/
+infinite mean. The proof combines the factor `1-x` in the runner-up rank density with the
+quantile price to recover the raw revenue curve. -/
 theorem integrable_vickreyPrice_of_rawRegular (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (h0 : ν (Set.Iio 0) = 0) (hr : IsRegular ν) (n : ℕ) :
     Integrable (fun t : Fin (n+2) → ℝ => vickreyPrice t) (Measure.pi fun _ => ν) := by
