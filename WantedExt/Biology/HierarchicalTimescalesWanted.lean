@@ -11,14 +11,15 @@ LICENSE file in the root directory of this source tree.
 
 Li and Wang study a multiarea firing-rate model in which each of `n` areas has an excitatory
 rate and an inhibitory rate. In the linear (suprathreshold) regime the rates obey
-``ḋν = Wν + I`` with a block coupling matrix `W` whose diagonal `n × n` blocks `D_pq` carry
+`ν̇ = Wν + I` with a block coupling matrix `W` whose diagonal `n × n` blocks `D_pq` carry
 the local (intra-areal) couplings. With long-range projections removed, the disconnected-areas
 matrix is `D = ⟦D_EE, D_EI; D_IE, D_II⟧` with diagonal blocks. For a small parameter `ε`
 (in the cortical model the ratio `(β_E/τ_E)/(β_I/τ_I)` of excitatory to inhibitory gain rates),
 the local blocks satisfy: `D_II` and `D_IE` are of exact order one (diagonal entries bounded
-and bounded away from `0` uniformly in `ε`), `D_II` has strictly negative diagonal entries,
-and `D_EI = O(ε)`, `D_EE = O(ε)` (their Proposition 1). Then `D` has `n` eigenvalues of order
-`O(ε)` (the slow pool) and `n` eigenvalues of order `O(1)` (the fast pool), with the explicit
+and bounded away from `0` uniformly in `ε`), and `D_EI = O(ε)`, `D_EE = O(ε)` (their
+Proposition 1); `D_II` has strictly negative diagonal entries, as in the cortical model. Then
+`D` has `n` eigenvalues of order `O(ε)` (the slow pool) and `n` eigenvalues of order `O(1)`
+(the fast pool), with the explicit
 block diagonalization `D = PΛP⁻¹` of the proposition: `P = ⟦I + AB, -A; -B, I⟧` and
 `Λ = ⟦Λ_U, 0; 0, Λ_L⟧`, where `A = -D_EI D_II⁻¹ + O(ε²)`, `B = D_IE D_II⁻¹ + O(ε)`,
 `Λ_U = D_EE - D_EI D_II⁻¹ D_IE + O(ε²) = O(ε)` and
