@@ -1,6 +1,6 @@
 # Knill–Laflamme photon-loss condition for four-component cat codes
 
-For the four-component bosonic cat code of amplitude $\alpha > 0$, the Knill–Laflamme conditions for the single-photon-loss error set $\{I, a\}$ hold approximately with discrepancy $O(\alpha^2 e^{-\alpha^2})$ and hold exactly at the discrete sweet-spot amplitudes solving $\tan(\alpha^2) = -\tanh(\alpha^2)$.
+For the four-component bosonic cat code of amplitude $\alpha > 0$, the Knill–Laflamme conditions for the single-photon-loss error set $\{I, a\}$ reduce to the equality of the codewords' mean photon numbers, which suitable amplitudes $\alpha$ achieve.
 
 Let $|0_L\rangle, |1_L\rangle$ be the four-component cat codewords of amplitude $\alpha > 0$ (supported on Fock states $n \equiv 0 \pmod 4$ and $n \equiv 2 \pmod 4$, respectively), and consider the single-photon-loss error set $\mathcal{E} = \{I, a\}$ (the leading Kraus operators of amplitude damping).
 
@@ -14,7 +14,11 @@ $$
 \langle 0_L | a^\dagger a | 0_L \rangle = \alpha^2\,\frac{\sinh(\alpha^2) - \sin(\alpha^2)}{\cosh(\alpha^2) + \cos(\alpha^2)}, \qquad \langle 1_L | a^\dagger a | 1_L \rangle = \alpha^2\,\frac{\sinh(\alpha^2) + \sin(\alpha^2)}{\cosh(\alpha^2) - \cos(\alpha^2)}.
 $$
 
-Consequently, the exact Knill–Laflamme condition $\langle 0_L | a^\dagger a | 0_L \rangle = \langle 1_L | a^\dagger a | 1_L \rangle$ holds if and only if
+Consequently, the remaining Knill–Laflamme condition is $\langle 0_L | a^\dagger a | 0_L \rangle = \langle 1_L | a^\dagger a | 1_L \rangle$, and suitable amplitudes $\alpha$ equalize the two mean photon numbers (Li et al., who give $\langle C^n | \hat{n} | C^n \rangle = \alpha^2 N_{n-1}/N_n$, of which the display above is the $d = 2$ instance).
+
+## Expansion
+
+Derived here, not stated in a cited source: the exact Knill–Laflamme condition $\langle 0_L | a^\dagger a | 0_L \rangle = \langle 1_L | a^\dagger a | 1_L \rangle$ holds if and only if
 
 $$
 \tan(\alpha^2) = -\tanh(\alpha^2),

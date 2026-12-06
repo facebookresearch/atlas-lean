@@ -10,15 +10,19 @@ $$
 |\mathcal{C}_\alpha^{\pm}\rangle = \frac{|\alpha\rangle \pm |-\alpha\rangle}{\sqrt{2(1 \pm e^{-2\alpha^2})}},
 $$
 
-which are orthonormal ($\langle \mathcal{C}_\alpha^{+} | \mathcal{C}_\alpha^{-} \rangle = 0$) and supported exclusively on even ($+$) and odd ($-$) Fock numbers respectively. The complementary computational basis $|\pm\rangle_{\mathrm{cat}} = (|\mathcal{C}_\alpha^+\rangle \pm |\mathcal{C}_\alpha^-\rangle)/\sqrt{2}$ approaches $|\pm\alpha\rangle$ exponentially as $\alpha \to \infty$, suppressing bit-flip errors exponentially in $\alpha^2$.
+which are orthonormal ($\langle \mathcal{C}_\alpha^{+} | \mathcal{C}_\alpha^{-} \rangle = 0$) and supported exclusively on even ($+$) and odd ($-$) Fock numbers respectively. The complementary computational basis $|\pm\rangle_{\mathrm{cat}} = (|\mathcal{C}_\alpha^+\rangle \pm |\mathcal{C}_\alpha^-\rangle)/\sqrt{2}$ approaches $|\pm\alpha\rangle$ exponentially as $\alpha \to \infty$.
 
 **(2)** (Four-component photon-loss cat code, Leghtas et al. 2013; Mirrahimi et al. 2014) For $\alpha > 0$, define the orthogonal even-parity codewords supported on $n \equiv 0 \pmod 4$ and $n \equiv 2 \pmod 4$:
 
 $$
-|0_L\rangle = \frac{|\mathcal{C}_\alpha^{+}\rangle + |\mathcal{C}_{i\alpha}^{+}\rangle}{\sqrt{2(1 + \langle \mathcal{C}_\alpha^+ | \mathcal{C}_{i\alpha}^+ \rangle)}}, \qquad |1_L\rangle = \frac{|\mathcal{C}_\alpha^{+}\rangle - |\mathcal{C}_{i\alpha}^{+}\rangle}{\sqrt{2(1 - \langle \mathcal{C}_\alpha^+ | \mathcal{C}_{i\alpha}^+ \rangle)}},
+|0_L\rangle = \mathcal{N}_0 \bigl(|\mathcal{C}_\alpha^{+}\rangle + |\mathcal{C}_{i\alpha}^{+}\rangle\bigr), \qquad |1_L\rangle = \mathcal{N}_1 \bigl(|\mathcal{C}_\alpha^{+}\rangle - |\mathcal{C}_{i\alpha}^{+}\rangle\bigr),
 $$
 
-where $\langle \mathcal{C}_\alpha^+ | \mathcal{C}_{i\alpha}^+ \rangle = \frac{\cos(\alpha^2)}{\cosh(\alpha^2)} \in (-1, 1)$ for all $\alpha > 0$ (since $|\cos(\alpha^2)| \le 1 < \cosh(\alpha^2)$). Because $a|0_L\rangle$ and $a|1_L\rangle$ lie in the odd-parity eigenspace $\Pi = -1$ ($n \equiv 3, 1 \pmod 4$), measuring $\Pi$ detects a single-photon loss without distinguishing logical states.
+with normalizing factors $\mathcal{N}_0, \mathcal{N}_1 > 0$. Because $a|0_L\rangle$ and $a|1_L\rangle$ lie in the odd-parity eigenspace $\Pi = -1$ ($n \equiv 3, 1 \pmod 4$), measuring $\Pi$ detects a single-photon loss without distinguishing logical states.
+
+## Expansion
+
+Derived here, not stated in a cited source: $\langle \mathcal{C}_\alpha^+ | \mathcal{C}_{i\alpha}^+ \rangle = \cos(\alpha^2)/\cosh(\alpha^2) \in (-1, 1)$ for all $\alpha > 0$, since $|\cos(\alpha^2)| \le 1 < \cosh(\alpha^2)$, so $\mathcal{N}_0 = (2(1 + \cos(\alpha^2)/\cosh(\alpha^2)))^{-1/2}$ and $\mathcal{N}_1 = (2(1 - \cos(\alpha^2)/\cosh(\alpha^2)))^{-1/2}$.
 
 ## Depends on
 

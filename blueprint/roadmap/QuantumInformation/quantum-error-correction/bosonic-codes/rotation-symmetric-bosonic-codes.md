@@ -1,10 +1,10 @@
 # Rotation-symmetric bosonic codes and number-phase structure
 
-An $N$-fold rotation-symmetric bosonic code ($N \ge 1$) is a qubit subspace of $L^2(\mathbb{R})$ on which $\hat{R}_N = e^{i(2\pi/N)\hat{n}}$ acts as $+I$ and $\hat{R}_{2N} = e^{i(\pi/N)\hat{n}}$ acts as logical $\bar{Z}$; photon-number shifts below $N$ are detectable, while $d_\theta = \pi / N$ is the smallest phase rotation acting as a nontrivial logical operator.
+An $N$-fold rotation-symmetric bosonic code ($N \ge 1$) is a qubit subspace of $L^2(\mathbb{R})$ on which $\hat{R}_N = e^{i(2\pi/N)\hat{n}}$ acts as $+I$ and $\hat{R}_{2N} = e^{i(\pi/N)\hat{n}}$ acts as logical $\bar{Z}$; photon-number shifts below $N$ are detectable, and the rotational distance is defined as $d_\theta = \pi / N$.
 
 Let $\hat{n} = \hat{a}^\dagger \hat{a}$ be the bosonic number operator on $L^2(\mathbb{R})$ with Fock basis $\{|m\rangle\}_{m \ge 0}$, let $N \ge 1$ be an integer, and define the discrete phase-space rotation operator $\hat{R}_M = e^{i(2\pi / M)\hat{n}}$ for integer $M \ge 1$.
 
-**(1) Symmetry definition and Fock-space support.** (Grimsmo–Combes–Baragiola 2020, Section II, equations (4) and (9)) A two-dimensional subspace $\mathcal{C} = \operatorname{span}\{|0_N\rangle, |1_N\rangle\} \subset L^2(\mathbb{R})$ is an *order-$N$ rotation-symmetric bosonic code* if $\hat{R}_N$ acts as $+I$ on $\mathcal{C}$ and $\hat{R}_{2N}$ acts as logical Pauli $\bar{Z}$:
+**(1) Symmetry definition and Fock-space support.** (Grimsmo–Combes–Baragiola 2020, Section II, equations (4) and (9)) A two-dimensional subspace $\mathcal{C} = \operatorname{span}\{|0_N\rangle, |1_N\rangle\} \subset L^2(\mathbb{R})$ is an *order-$N$ rotation-symmetric bosonic code* if $\hat{R}_N$ acts as $+I$ on $\mathcal{C}$, $\hat{R}_{2N}$ acts as logical Pauli $\bar{Z}$, and, by the source's convention, $\mathcal{C}$ has no rotation symmetry of order higher than $N$:
 
 $$
 \hat{R}_N |\mu_N\rangle = |\mu_N\rangle, \qquad \hat{R}_{2N} |\mu_N\rangle = (-1)^\mu |\mu_N\rangle \qquad (\mu \in \{0, 1\}).
@@ -18,7 +18,7 @@ $$
 
 (so $|0_N\rangle$ is supported on Fock numbers $2 k N$ and $|1_N\rangle$ on $(2k + 1) N$), unifying four-component cat codes ($N = 2$) and binomial codes ($N = S + 1$).
 
-**(2) Number-shift detectability and rotational distance.** (Grimsmo–Combes–Baragiola 2020, equation (13)) Define the number distance $d_n = N$ and the rotational distance $d_\theta = \pi / N$. Because $|0_N\rangle$ and $|1_N\rangle$ have Fock supports separated by $N$ modulo $2N$, every photon-number shift of magnitude strictly below $N$ maps $\mathcal{C}$ outside $\mathcal{C}$ and is detectable via photon-number measurement modulo $N$. Dually, $d_\theta = \pi / N$ is the smallest rotation angle implementing the logical operator $\bar{Z} = \hat{R}_{2N}$ (while small rotations $\theta < \pi / N$ are not strictly detectable in general without additional code structure).
+**(2) Number-shift detectability and rotational distance.** (Grimsmo–Combes–Baragiola 2020, equation (13)) Define the number distance $d_n = N$ and the rotational distance $d_\theta = \pi / N$. Because $|0_N\rangle$ and $|1_N\rangle$ have Fock supports separated by $N$ modulo $2N$, every photon-number shift of magnitude strictly below $N$ maps $\mathcal{C}$ outside $\mathcal{C}$ and is detectable via photon-number measurement modulo $N$. The rotational distance $d_\theta := \pi / N$ is the angle of the rotation $\hat{R}_{2N}$ that acts as $\bar{Z}$.
 
 ## Depends on
 
