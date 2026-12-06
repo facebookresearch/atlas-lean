@@ -8,9 +8,13 @@ spatial boundary for `t > 0` (first and second spatial within-derivatives and
 time derivatives are jointly continuous on `closure Ω × (0,∞)`); `v` satisfies
 the source's time continuity into `W^{1,q}(Ω)` for `q > n` via the stand-in
 that its spatial within-gradients are Cauchy in `L^q(Ω)` as `t → 0+`
-(`L^q` continuity at positive times follows from joint continuity);
+(for bounded `Ω`, `L^q` continuity at positive times follows from joint continuity);
 satisfying the three equations pointwise on `Ω × (0,∞)`; zero normal derivative
 on `∂Ω × (0,∞)` via `fderivWithin` on `closure Ω` paired with the inward
 signed-distance gradient; and the initial conditions on `closure Ω`.
 The chemotaxis term `∇·(u∇v)` is written in product-rule form
 `⟨∇u,∇v⟩ + u Δv`, which agrees with the divergence form for `C^2` functions.
+
+## Sources
+
+- M. Fuest, Boundedness enforced by mildly saturated conversion in a chemotaxis-May-Nowak model for virus infection, arXiv:1809.10960, system (P) in Section 1 and the solution class of Theorem 1.1, stated there for a smooth bounded domain.

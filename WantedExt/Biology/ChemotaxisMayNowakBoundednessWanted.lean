@@ -23,6 +23,7 @@ public import Mathlib.Topology.Closure
 public import Mathlib.Topology.Connected.Basic
 public import Mathlib.Topology.MetricSpace.Bounded
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import MathlibExt.Analysis.PDE.PoissonDirichlet
 
 @[expose] public section
 
@@ -30,26 +31,8 @@ namespace WantedExt.Biology.ChemotaxisMayNowakBoundednessWanted
 
 open Laplacian MeasureTheory
 open scoped ContDiff ENNReal InnerProductSpace
-
-/-- Partial derivative in the `i`-th coordinate direction: `D (φ) x (e i)` where
-`e i` is the `i`-th standard basis vector. At points of nondifferentiability its
-value is `0`. -/
-noncomputable def partialDeriv {n : ℕ} (i : Fin n)
-    (φ : EuclideanSpace ℝ (Fin n) → ℝ) : EuclideanSpace ℝ (Fin n) → ℝ :=
-  fun x => fderiv ℝ φ x (EuclideanSpace.single i (1 : ℝ))
-
-/-- Test functions on `U`: smooth compactly supported functions with support in `U`. -/
-def IsTestFunctionOn {n : ℕ} (U : Set (EuclideanSpace ℝ (Fin n)))
-    (φ : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
-  ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ U
-
-/-- Weak partial derivative on `U`: `g = ∂ᵢ u` when
-`∫ u ∂ᵢφ = -∫ g φ` for every test function `φ`. Integrals are `0` when the
-integrand is not integrable. -/
-def IsWeakPartialDerivOn {n : ℕ} (U : Set (EuclideanSpace ℝ (Fin n))) (i : Fin n)
-    (u g : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
-  ∀ φ : EuclideanSpace ℝ (Fin n) → ℝ, IsTestFunctionOn U φ →
-    ∫ x in U, u x * partialDeriv i φ x = -∫ x in U, g x * φ x
+open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (partialDeriv)
+open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn IsWeakPartialDerivOn)
 
 /-- Membership in `W^{1,∞}(Ω)`: `v ∈ L^∞(Ω)` with every first weak partial
 derivative in `L^∞(Ω)`. -/
@@ -59,18 +42,15 @@ def MemW1InftyOn {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     ∀ i : Fin n, ∃ g : EuclideanSpace ℝ (Fin n) → ℝ,
       MemLp g ∞ (volume.restrict Ω) ∧ IsWeakPartialDerivOn Ω i v g
 
-/-- Signed distance to the boundary of `Ω`: distance to the complement minus
-distance to `Ω`. It is positive inside `Ω`, negative outside, and zero on `∂Ω`.
-For a smooth bounded domain it is smooth near the boundary with unit gradient
-equal to the inward unit normal on `∂Ω`. -/
+/-- Signed distance to the boundary of `Ω`: the distance to the complement of `Ω` minus the
+distance to `Ω`, `d(y) = dist(y, Ωᶜ) - dist(y, Ω)`. -/
 noncomputable def signedDist {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Metric.infDist y Ωᶜ - Metric.infDist y Ω
 
 /-- Smooth bounded domain in `ℝⁿ`: nonempty connected open bounded set whose
 signed distance is `C^∞` on an open neighbourhood of the boundary, with unit
-gradient at every boundary point. The boundary is then `{d = 0}` with
-nonvanishing gradient. -/
+gradient at every boundary point. -/
 def IsSmoothBoundedDomain {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsOpen Ω ∧ IsConnected Ω ∧ Bornology.IsBounded Ω ∧ Ω.Nonempty ∧
     ∃ U : Set (EuclideanSpace ℝ (Fin n)), IsOpen U ∧ frontier Ω ⊆ U ∧
@@ -110,12 +90,16 @@ spatial boundary for `t > 0` (first and second spatial within-derivatives and
 time derivatives are jointly continuous on `closure Ω × (0,∞)`); `v` satisfies
 the source's time continuity into `W^{1,q}(Ω)` for `q > n` via the stand-in
 that its spatial within-gradients are Cauchy in `L^q(Ω)` as `t → 0+`
-(`L^q` continuity at positive times follows from joint continuity);
+(for bounded `Ω`, `L^q` continuity at positive times follows from joint continuity);
 satisfying the three equations pointwise on `Ω × (0,∞)`; zero normal derivative
 on `∂Ω × (0,∞)` via `fderivWithin` on `closure Ω` paired with the inward
 signed-distance gradient; and the initial conditions on `closure Ω`.
 The chemotaxis term `∇·(u∇v)` is written in product-rule form
-`⟨∇u,∇v⟩ + u Δv`, which agrees with the divergence form for `C^2` functions. -/
+`⟨∇u,∇v⟩ + u Δv`, which agrees with the divergence form for `C^2` functions.
+
+Source: M. Fuest, Boundedness enforced by mildly saturated conversion in a chemotaxis-May-Nowak
+model for virus infection, arXiv:1809.10960, system (P) in Section 1 and the solution class of
+Theorem 1.1, stated there for a smooth bounded domain. -/
 def IsClassicalSolution {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (f : ℝ → ℝ) (κ : ℝ)
     (u0 v0 w0 : EuclideanSpace ℝ (Fin n) → ℝ)
