@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.ThreePrimeDCarmichael
 public import MathlibExt.NumberTheory.ThreePrimeDCarmichaelDivisibility
 import Mathlib.Tactic.NormNum.LegendreSymbol
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryCarmichaelOfPrimeKTuples
+public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesIsSignatureCarmichaelIff
 
 namespace MetaMathlibExt
 
@@ -116,20 +117,6 @@ theorem IsPrimaryDCarmichael.isDCarmichael {D : ℤ} {n : ℕ} (h : IsPrimaryDCa
     IsDCarmichael D n :=
   h.1
 
-/-- **Carmichael numbers of a signature.** Let $\sigma = (\varepsilon_1, \dots, \varepsilon_r)$ be a
-list of integers. A natural number $n$ is $\sigma$-Carmichael when every $\varepsilon_i$ is $1$ or
-$-1$, $r \ge 2$, $n$ is odd and squarefree with exactly $r$ prime factors $p_1 < \dots < p_r$, and
-$n$ is $D$-Carmichael for every integer $D \equiv 0$ or $1 \pmod 4$ whose Jacobi symbols satisfy
-$\left(\frac{D}{p_i}\right) = \varepsilon_i$ for all $i$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Definition 4. -/
-def IsSignatureCarmichael (σ : List ℤ) (n : ℕ) : Prop :=
-  Squarefree n ∧ Odd n ∧ 2 ≤ σ.length ∧ n.primeFactorsList.length = σ.length ∧
-    (∀ e ∈ σ, e = 1 ∨ e = -1) ∧
-    ∀ D : ℤ, (D % 4 = 0 ∨ D % 4 = 1) →
-      n.primeFactorsList.map (fun p => jacobiSym D p) = σ → IsDCarmichael D n
-
 /-- **$4$ is not a signature Carmichael number.** For every finite sequence $\sigma$ of integers,
 $4$ is not a $\sigma$-Carmichael number, because $4$ is not squarefree.
 
@@ -191,21 +178,6 @@ public theorem_wanted isDCarmichael_iff_korselt {D : ℤ} (hD : D % 4 = 0 ∨ D 
     (hodd : Odd n) (hn : 1 < n) (hnp : ¬ n.Prime) (hDn : IsCoprime D n) :
     IsDCarmichael D n ↔
       Squarefree n ∧ ∀ p ∈ n.primeFactors, ((p : ℤ) - jacobiSym D p) ∣ ((n : ℤ) - jacobiSym D n)
-
-/-- **Korselt criterion for $\sigma$-Carmichael numbers.** Let
-$\sigma = (\varepsilon_1, \dots, \varepsilon_r)$ be a list of signs $\varepsilon_i \in \{1, -1\}$ of
-length $r \ge 2$, put $\varepsilon_\sigma = \varepsilon_1 \cdots \varepsilon_r$, and let $n$ be an
-odd natural number. Then $n$ is $\sigma$-Carmichael if and only if $n$ is squarefree, has exactly
-$r$ prime factors $p_1 < \dots < p_r$, and satisfies
-$p_i - \varepsilon_i \mid n - \varepsilon_\sigma$ for every $i$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 3 (`integers-2026-A102-thm-3`). -/
-public theorem_wanted isSignatureCarmichael_iff {σ : List ℤ} (hσ : ∀ e ∈ σ, e = 1 ∨ e = -1)
-    (hlen : 2 ≤ σ.length) {n : ℕ} (hodd : Odd n) :
-    IsSignatureCarmichael σ n ↔
-      Squarefree n ∧ n.primeFactorsList.length = σ.length ∧
-        ∀ pe ∈ n.primeFactorsList.zip σ, ((pe.1 : ℤ) - pe.2) ∣ ((n : ℤ) - σ.prod)
 
 /-- **Two-prime-factor $D$-Carmichael numbers.** Let $D$ be an integer and assume the prime
 $k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list
