@@ -27,3 +27,4 @@
 - [Unblocks blocks](unblocks-blocks.md)
 - [Blocks ne nil](blocks-ne-nil.md)
 - [Pad10star1](pad10star1.md)
+- [The discrete-logarithm hash family](hash-family.md)

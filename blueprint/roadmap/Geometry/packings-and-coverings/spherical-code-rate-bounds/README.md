@@ -16,6 +16,7 @@
 - [Norm and inner-product test for spherical codes](is-spherical-code-iff.md)
 - [Kissing configuration criterion](is-spherical-code-half-iff.md)
 - [Spherical code cardinality supremum](spherical-code-maximum.md)
+- [Is the five-dimensional kissing number forty?](five-dimensional-kissing-number-question.md)
 - [Upper bounds on spherical code sizes](spherical-code-maximum-le-iff.md)
 - [Finiteness of the spherical code maximum](spherical-code-maximum-lt-top.md)
 - [Attainment of the spherical code maximum](exists-card-eq-spherical-code-maximum.md)

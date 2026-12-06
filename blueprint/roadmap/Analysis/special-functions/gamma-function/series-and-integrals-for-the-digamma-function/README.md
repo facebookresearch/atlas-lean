@@ -20,3 +20,5 @@
 - [The derivatives of `Γ` as integrals](iterated-deriv-gamma.md)
 - [Integrability of the logarithmic moments](integrable-on-log-pow-mul-exp-neg.md)
 - [The derivatives of `Γ` at `1`](iterated-deriv-gamma-one.md)
+- [The second, third and fourth derivatives of `Γ` at `1`](iterated-deriv-gamma-one-two-three-four.md)
+- [The logarithmic moments of the exponential distribution, up to order four](integral-log-pow-mul-exp-neg-two-three-f.md)
