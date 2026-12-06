@@ -16,13 +16,13 @@ so it equals the lasso near zero, tapers linearly on $(\lambda,a\lambda]$ and is
 
 **Property.** Because $p'_\lambda(t)=0$ for $t>a\lambda$, large coefficients are not shrunk, which removes the lasso's bias on strong effects, while the singularity at zero still sets small coefficients exactly to zero.
 
-## Depends on
-
-- [Lasso objective](../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/lasso.md)
-
 ## Expansion
 
 The penalty integrates to $p_\lambda(t)=\lambda t$ on $[0,\lambda]$, $(2a\lambda t-t^2-\lambda^2)/(2(a-1))$ on $(\lambda,a\lambda]$ and $(a+1)\lambda^2/2$ beyond, which is continuous, nonconvex and bounded. For a single orthogonal coordinate the resulting thresholding rule is soft thresholding for $|z|\le2\lambda$, a linear interpolation on $(2\lambda,a\lambda]$ and the identity beyond $a\lambda$. The source fits the model by coordinate descent (a modified nonconvex-penalty solver for SCAD, a lasso solver for comparison); the explicit interaction terms make the number of candidates grow quadratically in $m$, which is what makes selection error control necessary. The source prefers SCAD to the lasso because of its oracle property (Fan and Li 2001, Theorem 2): under the conditions stated there, the penalized estimator selects the true support with probability tending to one and estimates the nonzero coefficients as efficiently as if that support were known.
+
+Statement prerequisites:
+
+- [Lasso objective](../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/lasso.md)
 
 ## Sources
 

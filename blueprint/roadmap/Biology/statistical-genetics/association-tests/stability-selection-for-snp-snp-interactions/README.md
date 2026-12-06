@@ -4,3 +4,10 @@ Sparse penalized logistic regression with explicit pairwise interaction terms, c
 
 - [SCAD-penalized logistic model for SNP-SNP interactions](scad-penalized-logistic-model-for-snp-snp-interactions.md)
 - [FDR-calibrated stability selection threshold](fdr-calibrated-stability-selection-threshold.md)
+- [Coefficient Index](coefficient-index.md)
+- [Interaction Design](interaction-design.md)
+- [Disease Law](disease-law.md)
+- [Penalized Deviance](penalized-deviance.md)
+- [Scad Slope](scad-slope.md)
+- [Scad Penalty](scad-penalty.md)
+- [Threshold Objective](threshold-objective.md)
