@@ -19,9 +19,14 @@ literals. The occurrences of literals are multisets: repeated factors count towa
 opposite factors on the same variable are not canceled as formal polynomials. The identity holds
 in the polynomial ring, whereas the soundness theorem evaluates only on the Boolean cube.
 
-See A. Atserias and J. Ochremiak, *Proof complexity meets algebra*, arXiv:1711.07320v2, §2.3,
-identities (6) and (8). We use the inequality presentation, allowing both signs of Boolean
-equations, and absorb variable bounds into literal products multiplying the premise `1`.
+See A. Atserias and J. Ochremiak, *Proof complexity meets algebra*, ACM Trans. Comput. Log.
+20(1) (2019), doi:10.1145/3265985; numbering of arXiv:1711.07320v2, §2.3, identities (6) and
+(8). We use the inequality presentation, allowing both signs of Boolean equations, and absorb
+variable bounds into literal products multiplying the premise `1`.
+
+The hierarchy is due to H. D. Sherali and W. P. Adams, *A hierarchy of relaxations between the
+continuous and convex hull representations for zero-one programming problems*, SIAM J. Discrete
+Math. 3(3) (1990) 411–430.
 -/
 
 @[expose] public section
