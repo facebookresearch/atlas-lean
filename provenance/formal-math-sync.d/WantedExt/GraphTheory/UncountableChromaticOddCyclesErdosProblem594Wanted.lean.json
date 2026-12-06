@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/UncountableChromaticOddCyclesErdosProblem594Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d6ad89118ba9bb48f2f922f7a8d6ccdb7ee11bb80d93d7e5629cb0417fdd55ec", "rationale": "Also: Move the proved `uncountableChromaticOddCycles_holds` to MathlibExt/GraphTheory/UncountableChromaticOddCyclesErdosProblem594.lean and re-export it here.", "upstream_sha256": "897c3689a02942e54be31ece2cbf9b7740055ce8955b099892ec58f1bb78e6e4"}
+  ]
+}
