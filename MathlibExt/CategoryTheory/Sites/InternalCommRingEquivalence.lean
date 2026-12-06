@@ -39,7 +39,8 @@ namespace CategoryTheory.InternalSheafAlgebra
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- Use the monoidal parent of the chosen Cartesian structure on sheaves of types. -/
+/-- The monoidal structure on `Sheaf J (Type w)` underlying its chosen Cartesian monoidal
+structure. -/
 scoped instance (priority := high) monoidal : MonoidalCategory (Sheaf J (Type w)) :=
   (inferInstance : CartesianMonoidalCategory (Sheaf J (Type w))).toMonoidalCategory
 
