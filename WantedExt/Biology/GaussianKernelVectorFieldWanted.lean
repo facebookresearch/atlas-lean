@@ -75,11 +75,11 @@ noncomputable def geneField {d k m : ℕ} (Q : Matrix (Fin d) (Fin k) ℝ) (w : 
 For `f(x) = ∑ j, Γ(x, x̃_j) c_j` with `Γ(x, x̃) = exp(-w‖x - x̃‖²)` and `w > 0`,
 the Jacobian is `J(x) = -2w * ∑ j, Γ(x, x̃_j) c_j (x - x̃_j)ᵀ = -2w * CᵀKD`;
 the trace of the Jacobian matrix of partial derivatives (`MetaMathlibExt.jacobianMatrix`) is `tr J`;
-along a curve through `x` with velocity `v = f(x)`, the acceleration is `Jv`,
-and for `v ≠ 0` the curvature vector `κ = (1/‖v‖) d/dt (v/‖v‖)` equals
-`(Jv(v⬝v) - v(v⬝Jv))/‖v‖⁴`; in dimension 3 `curl3` of the Jacobian matrix of partial
-derivatives is `curl3` of the analytic Jacobian; in gene-space coordinates the Jacobian is
-`G = QJQᵀ`.
+along a curve `γ` through `x` with velocity `v = f(x)`, `d/dt f(γ t) = Jv`, and for `v ≠ 0`,
+`d/dt (f(γ t)/‖f(γ t)‖) = ‖v‖ κ` with `κ = (Jv(v⬝v) - v(v⬝Jv))/‖v‖⁴`; on a streamline these
+are its acceleration and its curvature vector; in dimension 3 `curl3` of the Jacobian matrix
+of partial derivatives is `curl3` of the analytic Jacobian; in gene-space coordinates the
+Jacobian is `G = QJQᵀ`.
 
 Source: X. Qiu et al., "Mapping transcriptomic vector fields of single cells",
 Cell 185 (2022), https://doi.org/10.1016/j.cell.2021.12.045, STAR Methods,

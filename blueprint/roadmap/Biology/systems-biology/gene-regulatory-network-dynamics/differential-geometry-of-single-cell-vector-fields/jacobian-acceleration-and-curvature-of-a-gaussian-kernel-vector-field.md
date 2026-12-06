@@ -15,10 +15,8 @@ where $C = [c_1, \dots, c_m]^{\top}$, $K = \operatorname{diag}\bigl(\Gamma(x, \t
 **Derived quantities at a point $x$** with velocity $v = f(x)$:
 
 - divergence $\nabla \cdot f = \operatorname{tr} J$;
-- acceleration along any curve through $x$ whose velocity there is $f(x)$, such as the streamline, $a = \frac{d}{dt} f(x(t)) = J v$;
-- for $v \ne 0$, curvature vector of that curve,
-
-$$\kappa = \frac{1}{\lVert v\rVert}\frac{d}{dt}\frac{v}{\lVert v\rVert} = \frac{J v\,(v \cdot v) - v\,(v \cdot J v)}{\lVert v\rVert^4};$$
+- along any curve $x(t)$ through $x$ whose velocity there is $f(x)$, $\frac{d}{dt} f(x(t)) = Jv$; on the streamline this is the acceleration $a$;
+- for $v \ne 0$, along such a curve $\frac{d}{dt}\frac{f(x(t))}{\lVert f(x(t))\rVert} = \lVert v\rVert\,\kappa$ with $\kappa = \frac{Jv\,(v\cdot v) - v\,(v\cdot Jv)}{\lVert v\rVert^4}$; on the streamline, $\kappa = \frac{1}{\lVert v\rVert}\frac{d}{dt}\frac{v}{\lVert v\rVert}$ is its curvature vector;
 
 - in dimension $3$, the curl $\nabla \times f$ from the antisymmetric part of $J$.
 
