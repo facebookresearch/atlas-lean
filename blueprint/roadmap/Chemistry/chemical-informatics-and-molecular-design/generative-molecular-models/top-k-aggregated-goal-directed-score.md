@@ -12,14 +12,6 @@ Each of the three terms is a mean of a prefix of a decreasing sequence, so each 
 
 Scope. This page states the $1/10/100$ instance. The source applies a different cutoff to some tasks, for instance the top $159$ scores for an isomer task with $159$ admissible targets, and prints no rule for filling a short list, so a run with fewer than a hundred proposals is outside this statement rather than padded. Whether equivalent proposals are deduplicated before sorting is likewise an implementation convention, and it changes the value.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A formal development takes a decreasing vector in $[0,1]^{100}$, defines $S$ by the display, and proves the bounds from the monotonicity of prefix means of a decreasing sequence, which also gives $S \le s_1$ and the equality case. A variant with a general cutoff $K$ in place of $100$ is the same statement with the three prefix lengths given as parameters.
