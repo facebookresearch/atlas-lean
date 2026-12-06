@@ -46,8 +46,8 @@ def subclassVar (σS : ℝ) : NNReal := ⟨σS ^ 2, sq_nonneg _⟩
 /-- Total variance `σ ^ 2 = σW ^ 2 + σS ^ 2` of a trial around its class mean. -/
 def totalVar (σW σS : ℝ) : ℝ := σW ^ 2 + σS ^ 2
 
-/-- Intraclass correlation `ρ = σS ^ 2 / σ ^ 2`. Under `0 < σW ^ 2 + σS ^ 2` this lies
-in `[0, 1]`, with value `0` when `σS = 0`. -/
+/-- Intraclass correlation `ρ = σS ^ 2 / σ ^ 2`, where `σ ^ 2 = σW ^ 2 + σS ^ 2`, with value `0`
+when `σS = 0`. -/
 noncomputable def icc (σW σS : ℝ) : ℝ := σS ^ 2 / totalVar σW σS
 
 /-- Empirical class mean: the average of the `K` subclass means, i.e. the limit of the
@@ -80,13 +80,15 @@ def tieSetX {K : ℕ} {Ω : Type*} (X Y : Fin K → Ω → ℝ) (W : Ω → ℝ)
   {ω | (testTrial X W i₀ ω - midThreshold X Y ω)
     * (empiricalMean X ω - empiricalMean Y ω) = 0}
 
-/-- Correct-classification event for a test trial from class `y`. -/
+/-- Correct-classification event for a test trial from class `y`: the test trial lies
+strictly on its own empirical mean's side of the midpoint threshold. -/
 def correctSetY {K : ℕ} {Ω : Type*} (X Y : Fin K → Ω → ℝ) (W : Ω → ℝ) (j₀ : Fin K) :
     Set Ω :=
   {ω | 0 < (testTrial Y W j₀ ω - midThreshold X Y ω)
     * (empiricalMean Y ω - empiricalMean X ω)}
 
-/-- Tie event for a test trial from class `y`. -/
+/-- Tie event for a test trial from class `y`: the test trial is at the threshold or the
+empirical means coincide. -/
 def tieSetY {K : ℕ} {Ω : Type*} (X Y : Fin K → Ω → ℝ) (W : Ω → ℝ) (j₀ : Fin K) :
     Set Ω :=
   {ω | (testTrial Y W j₀ ω - midThreshold X Y ω)
@@ -98,15 +100,14 @@ noncomputable def classAccuracyX {K : ℕ} {Ω : Type*} [MeasurableSpace Ω] (P 
     (X Y : Fin K → Ω → ℝ) (W : Ω → ℝ) (i₀ : Fin K) : ℝ :=
   (P (correctSetX X Y W i₀)).toReal + (P (tieSetX X Y W i₀)).toReal / 2
 
-/-- Expected accuracy for test trials from class `y`. -/
+/-- Expected accuracy for test trials from class `y`: the probability of `correctSetY`
+plus one half the probability of `tieSetY`. -/
 noncomputable def classAccuracyY {K : ℕ} {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X Y : Fin K → Ω → ℝ) (W : Ω → ℝ) (j₀ : Fin K) : ℝ :=
   (P (correctSetY X Y W j₀)).toReal + (P (tieSetY X Y W j₀)).toReal / 2
 
 /-- Expected correct classification rate (CCR) with balanced class priors: the average of
-the two per-class accuracies, counting ties as one half. When the empirical means
-coincide almost surely (in particular when `σS = 0`), both tie events have probability
-one and the CCR is `1 / 2`. -/
+the two per-class accuracies, counting ties as one half. -/
 noncomputable def chanceAccuracy {K : ℕ} {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X Y : Fin K → Ω → ℝ) (Wx Wy : Ω → ℝ) (i₀ j₀ : Fin K) : ℝ :=
   (classAccuracyX P X Y Wx i₀ + classAccuracyY P X Y Wy j₀) / 2
@@ -126,7 +127,9 @@ abbrev noiseFamily {K : ℕ} {Ω : Type*} (X Y : Fin K → Ω → ℝ) (Wx Wy : 
 /-- **Chance accuracy of LDA under nested subclasses** (Jamalabadi et al. 2018,
 Corollary 1, Eq. 1; Appendix A, Theorem 1). With `K ≥ 1` subclasses per class, no class
 effect (both class means equal `μ`), and the empirical class means taken as the
-averages of the subclass means (limit of many trials per subclass), the expected
+averages of the subclass means (limit of many trials per subclass), with independent
+Gaussian subclass means `N(μ, σS ^ 2)` and test-trial noises `N(0, σW ^ 2)`, independent of
+them, the expected
 correct classification rate of the midpoint-threshold rule with balanced class priors
 and ties counted as one half is `closedForm K ρ`, i.e. `1 / 2` at `ρ = 0` and
 `1 - (1 / π) * arctan √(2 * (K / ρ - 1))` for positive `ρ`, depending only on `K` and
