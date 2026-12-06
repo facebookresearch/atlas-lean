@@ -87,9 +87,10 @@ with `n` bidders belongs to `IsRawAdmissible ν n`. The anonymous pricing benchm
 but the sign of `c` is not needed here.
 
 * Its allocation is measurable and feasible.
-* Its payments, and their slices at every report, are integrable.
-* For every true type `t ≥ 0`, so for `ν`-almost every type, truthful reporting is optimal against
-  every nonnegative report and gives nonnegative interim utility.
+* Its payments are jointly integrable, and its payment slice at every nonnegative report is
+  integrable.
+* For each bidder and `ν`-almost every true type, truth maximizes interim utility against every
+  nonnegative alternative report, and truthful interim utility is nonnegative.
 
 The incentive conditions come from `sequentialPostedPrice_isDSIC` and
 `sequentialPostedPrice_isIndividuallyRational` by integration against the product law. -/

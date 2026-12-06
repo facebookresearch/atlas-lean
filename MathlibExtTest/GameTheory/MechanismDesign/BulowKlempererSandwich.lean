@@ -137,6 +137,19 @@ example : rawOptimalRevenue unif 1 <
 
 theorem dirac_two_Iio_zero : Measure.dirac (2 : ℝ) (Iio 0) = 0 := by simp
 
+-- The true-type quantifier in `IsRawAdmissible` can ignore the type `1` under the point mass
+-- at `2`. It must not be read as a quantifier over every nonnegative real type. This is about
+-- the class fields, not a failure of pointwise truthfulness for posted prices.
+example : (∀ᵐ t ∂(Measure.dirac (2 : ℝ)), t ≠ 1) ∧ ¬ (∀ t : ℝ, 0 ≤ t → t ≠ 1) := by
+  constructor
+  · have h : ∀ᵐ t ∂(Measure.dirac (2 : ℝ)), t ∈ ({2} : Set ℝ) := by
+      rw [ae_iff]
+      simp
+    filter_upwards [h] with t ht
+    rw [show t = 2 from ht]
+    norm_num
+  · exact fun h => h 1 zero_le_one rfl
+
 theorem dirac_two_price :
     ∫ v, anonymousReceipt 2 v ∂Measure.pi (fun _ : Fin 1 => Measure.dirac (2 : ℝ)) = 2 := by
   rw [expectedAnonymousRevenue_eq, Fin.prod_univ_one, measureReal_def,
