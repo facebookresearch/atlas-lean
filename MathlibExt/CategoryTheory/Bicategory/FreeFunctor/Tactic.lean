@@ -7,6 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`Mathlib/Tactic/CategoryTheory/BicategoryCoherence.lean` (Mathlib):
+Copyright (c) 2022 Yuma Mizuno. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yuma Mizuno
+-/
+
+/-
 Author : @toskua, Avocado
 -/
 module
@@ -336,8 +345,8 @@ meta def mkLiftMap₂LiftExpr (e : Expr) : TermElabM Expr := do
         (`LiftObj`/`LiftHom`/`LiftHom₂`) rather than the offending term."
   return r
 
-/-- Coherence for functors: closes a goal `η = θ` between two 2-cells built from bicategory
-constraints and pseudofunctor constraints. -/
+/-- Proves `η = θ` when both sides lift to parallel 2-cells of the free bicategory
+with formal pseudofunctors within the configured search budget; fails otherwise. -/
 meta def functorCoherence (extra : Array Name) (g : MVarId) : TermElabM Unit := g.withContext do
   withOptions (fun opts =>
       ((synthInstance.maxHeartbeats.set

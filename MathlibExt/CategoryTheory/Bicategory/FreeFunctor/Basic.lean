@@ -7,6 +7,20 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`Mathlib/CategoryTheory/Bicategory/Free.lean` (Mathlib):
+Copyright (c) 2022 Yuma Mizuno. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yuma Mizuno
+
+`Mathlib/CategoryTheory/Bicategory/Coherence.lean` (Mathlib):
+Copyright (c) 2022 Yuma Mizuno. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yuma Mizuno, Junyan Xu
+-/
+
+/-
 Author : @toskua, Avocado
 -/
 module
@@ -45,7 +59,7 @@ open Category Bicategory
 universe v₁ u₁ u₂ u₃ w₄ v₄ u₄
 
 /-- Objects of the free bicategory with formal pseudofunctors.
-Sorted by `S`: objects of sort `s` are either native `Ob s` or formal images `map F a`
+Sorted by `S`: objects of sort `t` are either native `Ob t` or formal images `map F a`,
 where `F : Fun s t` and `a : FObj Ob Fun s`.
 
 Making `FObj` free (rather than taking an `objMap : Fun → Ob → Ob`) is load-bearing:
@@ -1159,8 +1173,9 @@ instance locallyThin {a b : FObj Ob Fun s} : Quiver.IsThin (a ⟶ b) := fun _ _ 
 
 A family of prefunctors `Ob s ⥤q 𝒳 s` together with a pseudofunctor `𝒳 s ⥤ᵖ 𝒳 t` for every
 `F : Fun s t` extends, sortwise, to a pseudofunctor out of the free object.  This is what turns
-`locallyThin` into a usable coherence statement: a 2-cell of the target built from constraints is
-the image under `lift` of a 2-cell of the free object, and any two such are equal.
+`locallyThin` into coherence for interpreted parallel free 2-cells: their images under `lift`
+are equal in the target. Target boundary equalities do not make arbitrary constraint cells
+images of parallel free 2-cells.
 We call this evaluation/interpretation rather than the universal property because uniqueness
 up to equivalence is not proved here.
 -/
