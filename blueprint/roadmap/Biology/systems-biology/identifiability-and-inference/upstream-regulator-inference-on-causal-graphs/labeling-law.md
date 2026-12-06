@@ -1,4 +1,4 @@
 # Labeling Law
 
-Uniform random assignment of observation labels, with all subsets measurable.
-The law is a probability measure when the prescribed counts sum to `N`.
+The uniform law on the observation labelings with the prescribed counts, as a measure on
+all subsets of `Fin N → Fin 3`.
