@@ -22818,6 +22818,7 @@
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/SingleCausalProfileLikelihoodWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
+  "WantedExt/Biology/PrionCompetitiveExclusionWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
   "WantedExt/Biology/SpatialMultimodalPCAPosteriorWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
   "WantedExt/Biology/StatisticalGenetics/BerksonBiasWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PairwiseCompetitionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
