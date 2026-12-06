@@ -41,7 +41,7 @@ imposed: the far-field condition `C(±∞, t) = y(x)` and the flux condition of 
 Source: Vatsal VH, Jha BK, Singh TP, "To study the effect of ER flux with buffer on the
 neuronal calcium", The European Physical Journal Plus 138 (2023),
 https://doi.org/10.1140/epjp/s13360-023-04077-z, Eqs. (3)-(5), (14)-(16), (27)-(28). -/
-def linearizedCalciumModel (u D a b : ℝ) (g : ℝ → ℝ) (C : ℝ → ℝ → ℝ) : Prop :=
+def IsLinearizedCalciumSolution (u D a b : ℝ) (g : ℝ → ℝ) (C : ℝ → ℝ → ℝ) : Prop :=
   0 < u ∧ u ≤ 1 ∧ 0 < D ∧ 0 < a ∧ 0 ≤ b ∧
     (∀ x : ℝ, ContinuousOn (C x) (Set.Ici 0)) ∧
     (∀ x : ℝ, C x 0 = g x) ∧
