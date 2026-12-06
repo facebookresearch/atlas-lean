@@ -26,8 +26,10 @@ open MathlibExt.Probability.Statistics.MultipleTesting
 noncomputable def minimumPValue {L : ℕ} (hL : 0 < L) (p : Fin L → ℝ) : ℝ :=
   Finset.univ.inf' ⟨⟨0, hL⟩, Finset.mem_univ _⟩ p
 
-/-- Rescan after permuting the phenotype's sample indices, with genotype dosages fixed.
-`nominal` supplies the nominal Pearson-correlation association-test p-value. -/
+/-- The smallest, over the `L` variants, of the nominal p-value of the phenotype with its samples
+permuted by `σ` against variant `i`'s unpermuted dosages, for a supplied nominal test; the identity
+permutation gives the observed minimum. Ongen et al. (2015, Section 2.2) use the Pearson-correlation
+test. -/
 noncomputable def scanMinimum {N L : ℕ} (hL : 0 < L)
     (nominal : (Fin N → ℝ) → (Fin N → ℝ) → ℝ)
     (G : Fin L → Fin N → ℝ) (P : Fin N → ℝ) (σ : Equiv.Perm (Fin N)) : ℝ :=
@@ -41,7 +43,9 @@ noncomputable def extremeCount (p : ℕ → ℝ) (pn : ℝ) (R : ℕ) : ℕ :=
 noncomputable def adaptiveStop (p : ℕ → ℝ) (pn : ℝ) (B M : ℕ) : ℕ :=
   Nat.find (show ∃ t, B ≤ extremeCount p pn t ∨ t = M from ⟨M, Or.inr rfl⟩)
 
-/-- Adaptive adjustment evaluated on the prefix actually sampled. -/
+/-- The adaptive adjustment `(min(r_t, B) + 1) / (min(t, M) + 1)` on the prefix actually sampled,
+where `t` is the adaptive stop and `r_t` is the number of the first `t` permutation minima that are
+at most the observed minimum. -/
 noncomputable def adaptivePValue (p : ℕ → ℝ) (pn : ℝ) (B M : ℕ) : ℝ :=
   let t := adaptiveStop p pn B M
   ((min (extremeCount p pn t) B : ℕ) + 1 : ℝ) / ((min t M : ℕ) + 1 : ℝ)
@@ -56,24 +60,26 @@ noncomputable def betaLogLikelihood {R : ℕ} (p : Fin R → ℝ) (θ : ℝ × �
 noncomputable def betaAdjustedPValue (θ : ℝ × ℝ) (pn : ℝ) : ℝ :=
   (betaMeasure θ.1 θ.2).real (Set.Iic pn)
 
-/-- Cis-QTL permutation adjustment and the beta approximation of permutation minima.
-Phenotype-only permutations preserve the fixed genotypes and hence their LD. Ties are
-extreme; negating the minimum matches the prerequisite statistic's upper-tail convention.
-The direct adjustment has the Monte Carlo floor, and the adaptive adjustment uses the
-first prefix reaching its extreme-outcome threshold or permutation budget.
+/-- Cis-QTL permutation adjustment and the beta approximation of permutation minima. Phenotype-only
+permutations preserve the fixed genotypes and hence their LD. Ties are extreme (Ongen et al.,
+Sections 2.3–2.4, count only null correlations stronger than the observed one); negating the minimum
+matches the prerequisite statistic's upper-tail convention. The direct adjustment has the Monte
+Carlo floor, and the adaptive adjustment uses the first prefix reaching its extreme-outcome
+threshold or permutation budget.
 
-For a nonempty jointly independent family of uniform nominal p-values, the minimum has
-law `Beta(1, L)` and CDF `1 - (1 - p)^L` on `[0, 1]`. On interior observations the displayed
-beta log-likelihood equals the sum of log densities. A fitted pair is supplied together
-with positivity and global maximality, so existence of an MLE is not asserted. Its reported
-adjustment is the lower tail, which can be arbitrarily far below the Monte Carlo floor.
-Calibration is exact under the additional hypothesis that the minimum has that beta law.
+For a nonempty jointly independent family of uniform nominal p-values, the minimum has law
+`Beta(1, L)` and CDF `1 - (1 - p)^L` on `[0, 1]`. At the supplied fitted pair (positive shapes, a
+global maximiser) and interior observations, the displayed beta log-likelihood equals the sum of log
+densities. A fitted pair is supplied together with positivity and global maximality, so existence of
+an MLE is not asserted. Its reported adjustment is the lower tail, which can be arbitrarily far
+below the Monte Carlo floor. Calibration is exact under the additional hypothesis that the minimum
+has that beta law.
 
-The fitted second shape estimates an effective test count; a first shape near one, a
-smaller effective count under LD, and calibration with hundreds to a thousand permutations
-are empirical descriptions, without universal parameter bounds or a guarantee for an
-estimated law. Per-phenotype adjusted values may be supplied to a genome-wide FDR procedure
-such as Storey–Tibshirani; no FDR guarantee is inferred from the fitting step alone.
+Ongen et al. (Section 3) read the fitted second shape as an effective test count; a first shape near
+one, a smaller effective count under LD, and calibration with hundreds to a thousand permutations
+are empirical descriptions, without universal parameter bounds or a guarantee for an estimated law.
+Per-phenotype adjusted values may be supplied to a genome-wide FDR procedure such as
+Storey–Tibshirani; no FDR guarantee is inferred from the fitting step alone.
 
 Source: H. Ongen, A. Buil, A. A. Brown et al., "Fast and efficient QTL mapper for thousands
 of molecular phenotypes", Bioinformatics (2015), Sections 2.2–2.6 (Equations 1–5) and 3,
