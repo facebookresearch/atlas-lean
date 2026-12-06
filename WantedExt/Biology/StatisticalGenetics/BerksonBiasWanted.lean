@@ -25,8 +25,8 @@ when the compared disease has selective rate zero, or when each group consists o
 and the two selective rates are equal (the equal-rates case is proved in
 `Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyEqOfEqualRates`).
 
-Berkson displays the closed forms as formulas; the statements below follow from his stated model
-and reproduce the tabulated numbers.
+Berkson displays the closed forms as formulas. The tabulated numbers are reproduced by
+`hospitalFrequency_tables` in `Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyTables`.
 
 Sources: J. Berkson, "Limitations of the application of fourfold table analysis to hospital
 data", Biometrics Bull. 2 (1946) 47–53; reprinted Int. J. Epidemiol. 43 (2014) 511–515.
@@ -41,6 +41,7 @@ public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.Filter.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyEqOfEqualRates
+public import Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyTables
 
 @[expose] public section
 
@@ -51,9 +52,6 @@ open Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
   (diseaseSetProb hospitalMass hospitalFrequency)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-
-
 
 
 /-- **Berkson's inequality** (Berkson 1946). Under the independent population disease law
@@ -68,21 +66,6 @@ public theorem_wanted hospitalFrequency_lt (p t : ι → ℝ) (t₀ : ℝ) (hp0 
     (hp1 : ∀ i, p i < 1) (ht0 : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i ≤ 1) (ht₀ : 0 < t₀)
     (ht₀' : t₀ ≤ 1) (a b : ι) (hab : a ≠ b) (ha : t a < 1) (hb : t b < 1) :
     hospitalFrequency p t₀ t (fun S => b ∈ S) a < hospitalFrequency p t₀ t (fun S => b ∉ S) a
-
-/-- **The spurious difference can have either sign** (Berkson 1946, Tables 7 and 9). Take three
-diseases, cholecystitis `0`, diabetes `1` and refractive errors `2`, with incidences
-`p = (0.03, 0.01, 0.1)` and `t₀ = 1`. Compare the frequency of cholecystitis among admitted
-diabetics with its frequency among admitted persons with refractive errors and no diabetes.
-With equal selective rates `s = (0.05, 0.05, 0.05)` it is lower among the diabetics (Table 7:
-about 5.45% against 5.69%). With `s = (0.15, 0.05, 0.20)` it is higher (Table 9: about 8.55%
-against 4.72%). In the population the frequency is 3% in both groups.
-
-Source: Berkson (1946), Tables 5, 7 and 9. -/
-public theorem_wanted hospitalFrequency_tables :
-    hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.95, 0.95, 0.95] (fun S => 1 ∈ S) 0 <
-        hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.95, 0.95, 0.95] (fun S => 2 ∈ S ∧ 1 ∉ S) 0 ∧
-      hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.85, 0.95, 0.80] (fun S => 2 ∈ S ∧ 1 ∉ S) 0 <
-        hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.85, 0.95, 0.80] (fun S => 1 ∈ S) 0
 
 
 end WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
