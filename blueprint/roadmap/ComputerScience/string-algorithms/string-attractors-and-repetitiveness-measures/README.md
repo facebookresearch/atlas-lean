@@ -14,3 +14,6 @@
 - [Universal compressed representations from string attractors](attractor-universal-index.md)
 - [Thue–Morse words separate $\gamma$ from $b$](thue-morse-macro-scheme.md)
 - [Strings are representable in $O(\delta\log(n/\delta))$ space, optimally](delta-optimal-space.md)
+- [Earlier Occurrence](earlier-occurrence.md)
+- [Is Factorization](is-factorization.md)
+- [Is Greedy Factorization](is-greedy-factorization.md)
