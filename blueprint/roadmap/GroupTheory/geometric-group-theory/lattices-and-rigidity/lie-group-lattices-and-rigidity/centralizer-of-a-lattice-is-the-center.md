@@ -1,6 +1,6 @@
 # The centralizer of a lattice is the center
 
-The centralizer of a lattice in a connected semisimple Lie group with no compact factors is the center of the group.
+The centralizer of a lattice in a connected linear semisimple Lie group with no compact factors is the center of the group.
 
 Let $G$ be a connected linear semisimple real Lie group (a closed subgroup of some $\mathrm{SL}_\ell(\mathbb{R})$) with no nontrivial compact normal subgroups (no compact factors), and let $\Gamma \le G$ be a lattice.
 

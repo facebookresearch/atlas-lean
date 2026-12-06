@@ -1,6 +1,6 @@
 # Margulis superrigidity over p-adic fields
 
-Every homomorphism from an irreducible lattice in a semisimple Lie group not isogenous to SO(1, m) or SU(1, m) times a compact group into GL(n, Q_p) has bounded image.
+Every homomorphism from an irreducible lattice in a connected linear semisimple Lie group not isogenous to SO(1, m) or SU(1, m) times a compact group into GL(n, Q_p) has bounded image.
 
 **Theorem (Margulis).** Let $G$ be a connected linear semisimple real Lie group (a closed subgroup of some $\mathrm{SL}_\ell(\mathbb{R})$) that is not isogenous to any group of the form $\mathrm{SO}(1, m) \times K$ or $\mathrm{SU}(1, m) \times K$ with $K$ compact, let $\Gamma \le G$ be an irreducible lattice, let $p$ be a prime, and let $\varphi : \Gamma \to \mathrm{GL}(n, \mathbb{Q}_p)$ be a homomorphism. Then $\varphi(\Gamma)$ is bounded: there is $N \in \mathbb{Z}$ such that every matrix entry of every element of $\varphi(\Gamma)$ lies in $p^N \mathbb{Z}_p$.
 
