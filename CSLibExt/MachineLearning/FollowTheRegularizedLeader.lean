@@ -115,6 +115,27 @@ theorem regret_eq (ψ : E → ℝ) (ℓ : ℕ → E → ℝ) (x : ℕ → E) (u 
     ring
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/-- Regret from stability-gap bounds: when the iterate sequence is an FTRL run,
+the comparator lies in the set, and for every round `t < T` the stability gap
+`cumObj ψ ℓ (t + 1) (x t) - cumObj ψ ℓ (t + 1) (x (t + 1))` is at most `c t`,
+regret over the rounds below `T` is at most the regularizer gap plus the sum of
+`c t` over those rounds. -/
+private theorem regret_le_of_gap_le {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → E → ℝ} {x : ℕ → E}
+    (h : IsFTRLRun K ψ ℓ x) {u : E} (hu : u ∈ K) {T : ℕ} {c : ℕ → ℝ}
+    (hc : ∀ t ∈ Finset.range T,
+      cumObj ψ ℓ (t + 1) (x t) - cumObj ψ ℓ (t + 1) (x (t + 1)) ≤ c t) :
+    ∑ t ∈ Finset.range T, (ℓ t (x t) - ℓ t u) ≤
+      ψ u - ψ (x 0) + ∑ t ∈ Finset.range T, c t := by
+  have hT : cumObj ψ ℓ T (x T) - cumObj ψ ℓ T u ≤ 0 := by
+    have hmin := (h T).2
+    rw [isMinOn_iff] at hmin
+    have hle := hmin u hu
+    linarith
+  rw [regret_eq ψ ℓ x u T]
+  have hsum := Finset.sum_le_sum hc
+  linarith
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
 /-- Be-the-leader bound (Hazan, Introduction to Online Convex Optimization,
 second edition, Lemmas 5.3 and 5.4): when the iterate sequence is an FTRL run
 and the comparator lies in the set, regret is at most the regularizer gap plus
@@ -122,12 +143,6 @@ the per-round cost of moving to the next iterate. -/
 theorem be_the_leader {K ψ ℓ x} (h : IsFTRLRun K ψ ℓ x) {u : E} (hu : u ∈ K) (T : ℕ) :
     ∑ t ∈ Finset.range T, (ℓ t (x t) - ℓ t u) ≤
       ψ u - ψ (x 0) + ∑ t ∈ Finset.range T, (ℓ t (x t) - ℓ t (x (t + 1))) := by
-  have hid := regret_eq ψ ℓ x u T
-  have hT : cumObj ψ ℓ T (x T) - cumObj ψ ℓ T u ≤ 0 := by
-    have hmin := (h T).2
-    rw [isMinOn_iff] at hmin
-    have hle := hmin u hu
-    linarith
   have hgap : ∀ t ∈ Finset.range T,
       cumObj ψ ℓ (t + 1) (x t) - cumObj ψ ℓ (t + 1) (x (t + 1)) ≤
         ℓ t (x t) - ℓ t (x (t + 1)) := by
@@ -137,9 +152,7 @@ theorem be_the_leader {K ψ ℓ x} (h : IsFTRLRun K ψ ℓ x) {u : E} (hu : u �
     have hle := hmin (x (t + 1)) (h (t + 1)).1
     rw [cumObj_succ ψ ℓ t (x t), cumObj_succ ψ ℓ t (x (t + 1))]
     linarith
-  rw [hid]
-  have hsum := Finset.sum_le_sum hgap
-  linarith
+  exact regret_le_of_gap_le h hu hgap
 
 /-- If the regularizer is strongly convex with that modulus on the set and
 every loss is convex on the set, then the cumulative objective of every round
@@ -212,12 +225,6 @@ theorem regret_le_of_strongConvexOn {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → 
     (hL : ∀ t, ∀ y ∈ K, ℓ t (x t) - ℓ t y ≤ L t * ‖x t - y‖) {u : E} (hu : u ∈ K) (T : ℕ) :
     ∑ t ∈ Finset.range T, (ℓ t (x t) - ℓ t u) ≤
       ψ u - ψ (x 0) + ∑ t ∈ Finset.range T, L t ^ 2 / (2 * μ) := by
-  have hid := regret_eq ψ ℓ x u T
-  have hT : cumObj ψ ℓ T (x T) - cumObj ψ ℓ T u ≤ 0 := by
-    have hmin := (h T).2
-    rw [isMinOn_iff] at hmin
-    have hle := hmin u hu
-    linarith
   have hgap : ∀ t ∈ Finset.range T,
       cumObj ψ ℓ (t + 1) (x t) - cumObj ψ ℓ (t + 1) (x (t + 1)) ≤
         L t ^ 2 / (2 * μ) := by
@@ -236,9 +243,7 @@ theorem regret_le_of_strongConvexOn {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → 
       rw [le_div_iff₀ hμpos2]
       nlinarith [sq_nonneg (L t - μ * ‖x t - x (t + 1)‖)]
     linarith [hLinst, hcsq]
-  rw [hid]
-  have hsum := Finset.sum_le_sum hgap
-  linarith
+  exact regret_le_of_gap_le h hu hgap
 
 /-- An RFTL run (Hazan, Introduction to Online Convex Optimization, second
 edition, Algorithm 13): every iterate lies in `K` and minimizes the scaled
@@ -359,6 +364,16 @@ theorem regret_le_linearized {f : ℕ → E → ℝ} {g : ℕ → E →L[ℝ] �
     rw [e1, map_neg]
   linarith [h, hneg]
 
+/-- If every term of a real sequence lies between zero and `G`, the sum of the
+squares of its terms below `T` is at most `T * G ^ 2`. -/
+private theorem sum_sq_le_of_le {n : ℕ → ℝ} {G : ℝ} (hn : ∀ t, 0 ≤ n t) (hG : ∀ t, n t ≤ G)
+    (T : ℕ) : ∑ t ∈ Finset.range T, n t ^ 2 ≤ T * G ^ 2 := by
+  have hterm : ∀ t ∈ Finset.range T, n t ^ 2 ≤ G ^ 2 :=
+    fun t _ => pow_le_pow_left₀ (hn t) (hG t) 2
+  have hcard := Finset.sum_le_card_nsmul (Finset.range T) (fun t => n t ^ 2) (G ^ 2) hterm
+  rw [Finset.card_range] at hcard
+  rwa [nsmul_eq_mul] at hcard
+
 /-- Tuned sharp form: for an RFTL run whose regularizer is strongly convex
 on the set with positive modulus, when for every comparator in the set the
 regularizer gap from the initial iterate is at most the squared diameter
@@ -380,13 +395,8 @@ theorem rftl_regret_le_tuned {K : Set E} {R : E → ℝ} {σ η D G : ℝ} {g : 
     rw [hη]
     exact mul_pos (div_pos hD hG) hspos
   have hmain := rftl_regret_le hσ hηpos hR h hu T
-  have hS : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ T * G ^ 2 := by
-    have hterm : ∀ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ G ^ 2 :=
-      fun t _ => pow_le_pow_left₀ (norm_nonneg _) (hg t) 2
-    have hcard :=
-      Finset.sum_le_card_nsmul (Finset.range T) (fun t => ‖g t‖ ^ 2) (G ^ 2) hterm
-    rw [Finset.card_range] at hcard
-    rwa [nsmul_eq_mul] at hcard
+  have hS : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ T * G ^ 2 :=
+    sum_sq_le_of_le (fun t => norm_nonneg (g t)) hg T
   have hle := hRrange u hu
   have hgap : (R u - R (x 0)) / η ≤ D ^ 2 / η := by gcongr
   have hcoef : (0 : ℝ) ≤ η / (2 * σ) := div_nonneg hηpos.le (mul_nonneg (by norm_num) hσ.le)
@@ -464,13 +474,8 @@ theorem rftl_regret_le_tuned_hazan {K : Set E} {R : E → ℝ} {η D G : ℝ} {g
     rw [hη]
     exact div_pos hD (mul_pos hG hspos)
   have hmain := rftl_regret_le_hazan hηpos hR h hu T
-  have hS : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ T * G ^ 2 := by
-    have hterm : ∀ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ G ^ 2 :=
-      fun t _ => pow_le_pow_left₀ (norm_nonneg _) (hg t) 2
-    have hcard :=
-      Finset.sum_le_card_nsmul (Finset.range T) (fun t => ‖g t‖ ^ 2) (G ^ 2) hterm
-    rw [Finset.card_range] at hcard
-    rwa [nsmul_eq_mul] at hcard
+  have hS : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ T * G ^ 2 :=
+    sum_sq_le_of_le (fun t => norm_nonneg (g t)) hg T
   have hle := hRrange u hu
   have hgap : (R u - R (x 0)) / η ≤ D ^ 2 / η := by gcongr
   have h2η : (0 : ℝ) ≤ 2 * η := mul_nonneg (by norm_num) hηpos.le
@@ -548,12 +553,7 @@ theorem lazyMD_eq_rftl {K : Set E} {R : E → ℝ} {R' : E → E →L[ℝ] ℝ} 
     simp only [neg_apply, smul_apply, map_sub, sum_apply, smul_eq_mul]
     ring
   rw [hfun]
-  simp only [isMinOn_iff]
-  constructor
-  · intro h1 z hz
-    exact (add_le_add_iff_right _).mp (h1 z hz)
-  · intro h2 z hz
-    exact (add_le_add_iff_right _).mpr (h2 z hz)
+  simp only [isMinOn_iff, add_le_add_iff_right]
 
 end FTRL
 
@@ -604,12 +604,7 @@ theorem rftl_eq_lazyProjGD {K : Set E} {η : ℝ} {g : ℕ → E} {x0 x : E} (t 
     simp only [inner_sub_right, inner_smul_right]
     ring
   rw [hfun]
-  simp only [isMinOn_iff]
-  constructor
-  · intro h1 z hz
-    exact (add_le_add_iff_right _).mp (h1 z hz)
-  · intro h2 z hz
-    exact (add_le_add_iff_right _).mpr (h2 z hz)
+  simp only [isMinOn_iff, add_le_add_iff_right]
 
 /-- Tuned lazy gradient form (Hazan, Introduction to Online Convex
 Optimization, second edition): in a real inner product space, when the set is
@@ -632,13 +627,8 @@ theorem lazyOGD_regret_le_hazan {K : Set E} {η D G : ℝ} {g : ℕ → E} {x : 
     rw [hη]
     exact div_pos hD (mul_pos hG hspos)
   have hmain := lazyOGD_regret_le hηpos hK h hu T
-  have hS : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ T * G ^ 2 := by
-    have hterm : ∀ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ G ^ 2 :=
-      fun t _ => pow_le_pow_left₀ (norm_nonneg _) (hg t) 2
-    have hcard :=
-      Finset.sum_le_card_nsmul (Finset.range T) (fun t => ‖g t‖ ^ 2) (G ^ 2) hterm
-    rw [Finset.card_range] at hcard
-    rwa [nsmul_eq_mul] at hcard
+  have hS : ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ T * G ^ 2 :=
+    sum_sq_le_of_le (fun t => norm_nonneg (g t)) hg T
   have hle : ‖u - x0‖ ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ (norm_nonneg _) huD 2
   have hgap : ‖u - x0‖ ^ 2 / (2 * η) ≤ D ^ 2 / (2 * η) := by gcongr
   have hmul : η / 2 * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 ≤ η / 2 * (T * G ^ 2) :=

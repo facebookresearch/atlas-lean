@@ -51,15 +51,15 @@ Both quotients have zero homology above degree two. The sphere equator cuts into
 ## Depends on
 
 - [Integral singular homology](../aspherical-homology-4-spheres/int-homology.md)
-- [Fundamental class of an oriented manifold](../../algebraic-topology/fundamental-class.md)
-- [Relative singular homology](../../algebraic-topology/singular-homology/relative-homology.md)
+- [Fundamental class of an oriented manifold](../../algebraic-topology/orientation-duality/fundamental-class.md)
+- [Relative singular homology](../../algebraic-topology/homology-cohomology/singular-homology/relative-homology.md)
 - [Free product of groups](../../../GroupTheory/free-groups/free-products/free-product.md)
 
 ## Proof depends on
 
 - [Classification of compact surfaces](../classification-of-surfaces/classification-of-surfaces.md)
-- [The pair sequence](../../algebraic-topology/singular-homology/homology-long-exact-sequence-pair.md)
-- [Reduced homology of a good-pair quotient](../../algebraic-topology/singular-homology/good-pair-quotient-homology.md)
+- [The pair sequence](../../algebraic-topology/homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md)
+- [Reduced homology of a good-pair quotient](../../algebraic-topology/homology-cohomology/singular-homology/good-pair-quotient-homology.md)
 
 ## Sources
 

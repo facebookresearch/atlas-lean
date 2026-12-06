@@ -16,6 +16,10 @@ An **infinite $n$-gendered population** (pedigree) is a directed graph $G = (V,E
 
 For $n = 1$ the first theorem is König's lemma: a finitely branching infinite tree with finitely many roots has an infinite path. For instance, every infinite pedigree with finitely many founders contains an infinite purely paternal line, an infinite purely maternal line and an infinite line alternating father, mother, father, ...
 
+## Depends on
+
+- [Eventually periodic sequences](../../../../Dynamics/topological-symbolic-dynamics/eventually-periodic-sequences/is-eventually-periodic.md)
+
 ## Expansion
 
 Let $V_i$ be the vertices reachable from a root by a path of length at most $i$; each $V_i$ is finite. For a sequence $s$ of period $p$ and a vertex $u \notin V_{p-1}$, walk backwards from $u$ choosing at each step the parent of the gender dictated by $s$ (read in reverse), stopping on entering $V_{p-1}$; this gives a finite path $s^*u$ ending at $u$ whose gender labels follow $s$ from a vertex of $V_{p-1}$. Infinitely many such paths start in the finite set $V_{p-1}$ and, by periodicity, can be aligned so that a König-type compactness argument extracts an infinite descending line realizing $s$. An eventually periodic sequence is handled by first following its finite prefix from a vertex that has infinitely many descendants realizing the periodic tail. Avoidable sequences are built against the explicit populations $T_h$ with $h(n)$ males and $h(n)$ females in generation $n$: when $h \to \infty$, long blocks $M^e F$ with suitably chosen $e$ cannot be realized at any fixed height.

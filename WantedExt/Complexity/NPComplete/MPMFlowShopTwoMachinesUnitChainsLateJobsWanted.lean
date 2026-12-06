@@ -23,12 +23,9 @@ doi:10.1016/0377-2217(80)90111-3, Theorem 1 (the single-machine problem `1|chain
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import WantedExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesUnitChainsLateJobsDefs
 
 @[expose] public section
 
@@ -55,14 +52,14 @@ The MPM flow shop is Brucker's (*Scheduling Algorithms*, Chapter 10): each job h
 operations, the `j`-th operation of every job is processed by one machine of the same set `μ_j`, the
 machine sets are different, and the operations of a job are processed in the order of the stages.
 The instance and its well-formedness are those of the two-machine MPM open shop
-`OMPM2|chains;p_ij=1|ΣU_i` (`MPMOpenShopTwoMachinesUnitChainsLateJobsWanted`):
+`OMPM2|chains;p_ij=1|ΣU_i` (`MPMOpenShopTwoMachinesUnitChainsLateJobsDefs`):
 `MPMOpenShopTwoMachinesUnitChainsLateJobs.MPMOpenShopTwoMachinesUnitChainsLateJobsInstance` (the
 machine sets as lists of machine indices `0, 1`, one due date per job, so `n` is the length of that
 list and all processing times are `1`, the chain arcs, and `K`) and
 `MPMOpenShopTwoMachinesUnitChainsLateJobs.WellFormed` (at least one stage, machine indices below
 `2`, pairwise different nonempty sets, and chain arcs on the jobs). The schedule predicate is
 `MultipurposeFlowShopPrecedenceMakespan.IsPrecedenceSchedule` of
-`MultipurposeFlowShopPrecedenceMakespanWanted` (`FMPM|prec;p_ij=1|C_max`) for the chain arcs: unit
+`MultipurposeFlowShopPrecedenceMakespanDefs` (`FMPM|prec;p_ij=1|C_max`) for the chain arcs: unit
 operations `(j, s)` with start times `σ j s` and machines `a j s ∈ μ_s`, operation `(j, s + 1)`
 starting no earlier than operation `(j, s)` is completed, operations on one machine at different
 times, and, for an arc `(i, k)`, every operation of `k` starting no earlier than `C_i`; `C_j` is
@@ -80,36 +77,24 @@ Encoding: the instance is decoded from a bitstring with the repository's canonic
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a
-polynomial-time many-one reduction from every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some MPM flow-shop schedule of the unit-time jobs on the two machines obeying the chain arcs has
-at most `K` late jobs (jobs `i` with `C_i > d_i`). -/
-def MPMFlowShopTwoMachinesUnitChainsLateJobsFeasible
-    (i : MPMOpenShopTwoMachinesUnitChainsLateJobsInstance) : Prop :=
-  ∃ σ : Fin i.2.1.length → Fin i.1.length → ℕ, ∃ a : Fin i.2.1.length → Fin i.1.length → Fin 2,
-    IsPrecedenceSchedule 2 i.1 i.2.2.1 σ a ∧
-      (Finset.univ.filter fun j : Fin i.2.1.length =>
-        i.2.1.get j < completionTime (fun _ _ => 1) σ j).card ≤ i.2.2.2
+/-- **MPM FLOW SHOP FMPM2|chains;p_ij=1|ΣU_i belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted mpmFlowShopTwoMachinesUnitChainsLateJobs_mem_NP :
+    mpmFlowShopTwoMachinesUnitChainsLateJobsDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `FMPM2|chains;p_ij=1|ΣU_i` as a decision problem over bitstrings. -/
-noncomputable def mpmFlowShopTwoMachinesUnitChainsLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MPMOpenShopTwoMachinesUnitChainsLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MPMFlowShopTwoMachinesUnitChainsLateJobsFeasible i)
-  | none => false
+/-- **SAT reduces to MPM FLOW SHOP FMPM2|chains;p_ij=1|ΣU_i.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- **MPM FLOW SHOP FMPM2|chains;p_ij=1|ΣU_i is NP-complete.** Source: Brucker and Knust's
-classification ("Single-machine problem": Lenstra and Rinnooy Kan (1980), `1|chains;p_i=1|ΣU_i`);
-Brucker (2007), Chapter 10 (model). -/
-public theorem_wanted mpmFlowShopTwoMachinesUnitChainsLateJobs_npComplete :
-    mpmFlowShopTwoMachinesUnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mpmFlowShopTwoMachinesUnitChainsLateJobsDec
+For the underlying NP-hardness result: Brucker and Knust's classification ("Single-machine
+problem": Lenstra and Rinnooy Kan (1980), `1|chains;p_i=1|ΣU_i`); Brucker (2007), Chapter 10
+(model). -/
+public theorem_wanted satDec_polyManyOneRed_mpmFlowShopTwoMachinesUnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mpmFlowShopTwoMachinesUnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesUnitChainsLateJobs

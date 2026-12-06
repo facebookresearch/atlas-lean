@@ -37,3 +37,37 @@ A splitting $A = M - N$ turns $Ax = b$ into the fixed-point iteration $x_{k+1} =
 - [Convergence of the Jacobi method](../../../LinearAlgebra/matrix-decompositions/jacobi-method/README.md): the Jacobi iteration for strictly diagonally dominant matrices.
 - [Conjugate gradient method](../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md) and [GMRES](../../../LinearAlgebra/matrix-decompositions/gmres/README.md): Krylov methods, which accelerate such iterations.
 - [Spectral radius formula in a complex Banach algebra](../../operator-algebras/spectral-radius-formula.md)
+
+- [Colorable support](colorable-support.md)
+
+- [Of block tridiagonal](of-block-tridiagonal.md)
+
+- [Continuous splitting Step](continuous-splitting-step.md)
+
+- [Eq diagonal add strict Lower Part add transpose](eq-diagonal-add-strict-lower-part-add-tr.md)
+
+- [Is Unit det gauss Seidel Preconditioner](is-unit-det-gauss-seidel-preconditioner.md)
+
+- [Is Unit det jacobi Preconditioner](is-unit-det-jacobi-preconditioner.md)
+
+- [Is Unit det sor Preconditioner](is-unit-det-sor-preconditioner.md)
+
+- [Limit of a splitting iteration](mul-vec-eq-of-tendsto-splitting-step.md)
+
+- [Sor Step one](sor-step-one.md)
+
+- [Splitting Step eq iff mul Vec eq](splitting-step-eq-iff-mul-vec-eq.md)
+
+- [Fixed points solve the original system](splitting-step-eq-self-iff.md)
+
+- [Preconditioned fixed-point equation](splitting-step-eq-self-iff-preconditione.md)
+
+- [Iteration matrix of a splitting](splitting-iteration-matrix-eq.md)
+
+- [Is Support Irreducible](is-support-irreducible.md)
+
+- [Of reachable](of-reachable.md)
+
+- [Is Support Irreducible iff cut](is-support-irreducible-iff-cut.md)
+
+- [Is Support Irreducible iff no zero lower block](is-support-irreducible-iff-no-zero-lower.md)

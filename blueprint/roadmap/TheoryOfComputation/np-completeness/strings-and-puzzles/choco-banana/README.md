@@ -11,4 +11,6 @@
 - [Well-formed rectangular grid instances](well-formed.md)
 - [Feasible CHOCO BANANA instances](choco-banana-feasible.md)
 - [CHOCO BANANA as a decision problem](choco-banana-dec.md)
+- [CHOCO BANANA belongs to NP](choco-banana-mem-np.md)
+- [SAT reduces to CHOCO BANANA](sat-dec-poly-many-one-red-choco-banana.md)
 - [CHOCO BANANA is NP-complete](choco-banana-np-complete.md)
