@@ -34748,6 +34748,8 @@
 "Cslib.Crypto.PublicKey.pick": "42ffdd64056c7256",
 "Cslib.Crypto.PublicKey.pubCPASecure_bitwiseScheme": "f41c5b8ccefcc164",
 "Cslib.Crypto.PublicKey.reEncrypt": "11b980196104bbc2",
+"Cslib.Crypto.QuantumOneTimePad.averageCiphertext": "aee66db7298729a3",
+"Cslib.Crypto.QuantumOneTimePad.quantumOneTimePad": "83f7c779e948a5a8",
 "Cslib.Crypto.Signatures.Lamport.Forger": "5365e12c93b62a3e",
 "Cslib.Crypto.Signatures.Lamport.Forger.Wins": "600a161774f372d0",
 "Cslib.Crypto.Signatures.Lamport.Forger.toSigForger": "94e89f14eab68dad",
