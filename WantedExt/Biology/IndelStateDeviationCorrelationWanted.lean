@@ -58,9 +58,9 @@ noncomputable def clockScale (k : ℕ) (mu lam tu t : ℝ) : ℝ :=
   (k : ℝ) * Real.exp (-(mu - lam) * (tu + t)) / 4
 
 /-- Noise-slice tags of the fork `r → u → (a, b)`: the root-state slice, the
-stem edge, the two leaf edges, and an independent probe slice carrying the
-single-ancestral-site length process. Disjoint slices give independent
-subtrees given the parent sequence. -/
+stem edge, the two leaf edges, and a probe slice for the single-ancestral-site count. The
+slices are laid out so that disjoint slices give independent subtrees given the parent
+sequence; this is not proved here. -/
 inductive ForkBranch
   | root | stem | leafA | leafB | probe
 
@@ -68,8 +68,9 @@ inductive ForkBranch
 `(branch, site, heap address, event step, coordinate)` tuple. Coordinates `0`,
 `1` and `2` drive the substitution, deletion and insertion clocks of one
 event; coordinate `3` draws uniform states for insertions and root sites.
-Each site uses its own site index; fresh heap addresses (`2 * addr + 1`,
-`2 * addr + 2`) and incremented steps keep every event's draws disjoint. -/
+Each site uses its own site index. The noise is laid out so that fresh heap addresses
+(`2 * addr + 1`, `2 * addr + 2`) and incremented steps keep every event's draws disjoint;
+this is not proved here. -/
 abbrev IndelNoise := (ForkBranch × ℕ × ℕ × ℕ × Fin 4) → unitInterval
 
 /-- The infinite product of unit-interval volume measures over all noise
@@ -79,9 +80,9 @@ noncomputable def noiseLaw : Measure IndelNoise :=
   Measure.infinitePi
     (fun _ : ForkBranch × ℕ × ℕ × ℕ × Fin 4 => (volume : Measure unitInterval))
 
-/-- Exponential clock of rate `r` from a uniform draw `u`, with remaining time
-`t_rem`. At nonpositive rates the clock exceeds the horizon, so the event
-never fires. Endpoint draws are totalized through `Real.log`. -/
+/-- Exponential clock of rate `r` from a uniform draw `u`, with remaining time `t_rem`: for
+`r > 0` the clock is `-(log u)/r`, with `log 0` taken as `0` (so `u = 0` gives `0`); for
+`r ≤ 0` it is `t_rem + 1`, beyond the remaining time, so the event never fires. -/
 noncomputable def expClock (u : unitInterval) (r t_rem : ℝ) : ℝ :=
   if r ≤ 0 then t_rem + 1 else -Real.log (u : ℝ) / r
 
@@ -91,8 +92,8 @@ noncomputable def expClock (u : unitInterval) (r t_rem : ℝ) : ℝ :=
 deletion and insertion clocks (ties broken towards substitution, then
 deletion): past the horizon the site survives as `[s]`; substitution flips the
 state and continues the same lineage; deletion returns `[]`; insertion draws a
-uniform child state and concatenates the parent's and the child's descendants
-in order, on fresh heap addresses. Fuel `0` returns the unresolved site `[s]`;
+child state, `1` exactly when its draw is below `1/2`, and concatenates the parent's and the
+child's descendants in order, on fresh heap addresses. Fuel `0` returns the unresolved site `[s]`;
 with all rates zero every site survives unchanged. -/
 noncomputable def truncatedSiteDescs (u : IndelNoise) (b : ForkBranch) (site : ℕ)
     (nu mu lam t_rem : ℝ) (s : Bool) (addr step : ℕ) : ℕ → List Bool
@@ -113,9 +114,8 @@ noncomputable def truncatedSiteDescs (u : IndelNoise) (b : ForkBranch) (site : �
 
 /-- The eventual stabilized value of `truncatedSiteDescs` as fuel increases,
 if it exists; otherwise the unresolved site `[s]`. This specifies the value on
-noise without an eventual descendant list (a null event under finite rates and
-times). Each present site carries its own clocks, so an empty parent sequence
-stays empty. -/
+noise without an eventual descendant list. Each present site carries its own clocks, so an
+empty parent sequence stays empty. -/
 noncomputable def siteDescs (u : IndelNoise) (b : ForkBranch) (site : ℕ)
     (nu mu lam t : ℝ) (s : Bool) (addr step : ℕ) : List Bool := by
   classical
@@ -123,8 +123,9 @@ noncomputable def siteDescs (u : IndelNoise) (b : ForkBranch) (site : ℕ)
       truncatedSiteDescs u b site nu mu lam t s addr step f = g then
     hs.choose else [s]
 
-/-- Root sequence of length `k`: site `i` draws its state from the root noise
-slice, so the root is i.i.d. uniform on `{0, 1}` under `noiseLaw`. -/
+/-- Root sequence of length `k`: site `i` takes state `1` (`true`) exactly when its draw on
+the root noise slice is below `1/2`, so the root is i.i.d. uniform on `{0, 1}` under
+`noiseLaw`. -/
 noncomputable def rootSeq (k : ℕ) (u : IndelNoise) : Fin k → Bool :=
   fun i => decide ((u (ForkBranch.root, i.val, 0, 0, 3) : ℝ) < 1 / 2)
 
@@ -182,8 +183,8 @@ noncomputable def leafDevB (k : ℕ) (nuU muU lamU tu nuB muB lamB tb : ℝ)
   seqDev (leafSeqB k u nuU muU lamU tu nuB muB lamB tb)
 
 /-- Descendant count of one ancestral site of state `s` on an edge with rates
-`(ν, μ, λ)` and length `t`, on noise slice `b`: the linear birth–death length
-process started from one site. The length law is independent of `s`. -/
+`(ν, μ, λ)` and length `t`, on noise slice `b`: the length of `siteDescs` started from that
+one site. -/
 noncomputable def singleSiteCount (b : ForkBranch) (nu mu lam t : ℝ) (s : Bool)
     (u : IndelNoise) : ℕ :=
   (siteDescs u b 0 nu mu lam t s 0 0).length
@@ -200,8 +201,10 @@ in test-function form; and the mean of the alignment-free statistic
 `e^{-(2ν_a+μ_a)t_a} e^{-(2ν_b+μ_b)t_b} e^{-(μ_u-λ_u)t_u} k/4`. Under a molecular
 clock (shared rates, contemporaneous leaves) this is `e^{-(4ν+μ+λ)t} κ` with
 `κ = k e^{-(μ-λ)(t_u+t)}/4`, and `-2 log E[κ⁻¹ D(a,b)] = 2βt` with
-`β = 4ν+μ+λ`, an additive tree metric. Edge lengths are positive and rates
-nonnegative per the source model; the single-site moments use a separate edge
+`β = 4ν+μ+λ`, an additive tree metric. Insertions are per site: each present site gives
+birth to a site immediately to its right, and an empty sequence stays empty, as the source
+describes after Definition 1.1 and in Remark 1.2. Edge lengths are positive and rates
+nonnegative (Definition 1.1 states no range); the single-site moments use a separate edge
 `(t₁; ν₁, μ₁, λ₁)` with `μ₁ ≠ λ₁`. Integrability records the finite-moment
 hypotheses; the logarithmic identity assumes a nonempty root (`0 < k`).
 
