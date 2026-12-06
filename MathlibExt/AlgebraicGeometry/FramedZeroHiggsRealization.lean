@@ -49,7 +49,7 @@ def zeroHiggsRealization
     (_projective : ProjectiveSpace.IsProjective X)
     (x : scalarBase ⟶ X) (n : ℕ) (_rank : 0 < n)
     (H : LineBundle X.left) (_ample : IsAmpleLine H)
-    (P : PullbackSystem X x n) (PC : PullbackCoherence X x n P)
+    (P : PullbackSystem X x n) (_PC : PullbackCoherence X x n P)
     (V : UnitFibreComparison X x n P)
     [IsComplexVariety (unitProduct X)] [SmoothOfRelativeDimension d (unitProduct X).hom]
     (F : FibreTests X x n P V d H)
