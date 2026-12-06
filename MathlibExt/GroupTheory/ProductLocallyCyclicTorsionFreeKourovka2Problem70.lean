@@ -421,7 +421,8 @@ private lemma mul_zpow_mem {F : Subgroup G} [F.Normal] {a b : G} (h : a * b ∈ 
   rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_zpow,
     QuotientGroup.mk_zpow, hb, inv_zpow, mul_inv_cancel]
 
-/-- If `a b ∈ F` with `a ∈ A`, `b ∈ B` and `F` normal, then `a` is central modulo `F`. -/
+/-- If `G = AB` with `A` and `B` abelian, `F` is normal, and `a b ∈ F` with `a ∈ A` and `b ∈ B`,
+then `a` is central modulo `F`. -/
 private lemma commutator_mem_of_mul_mem {A B : Subgroup G}
     (hAc : ∀ x ∈ A, ∀ x' ∈ A, x * x' = x' * x) (hBc : ∀ y ∈ B, ∀ y' ∈ B, y * y' = y' * y)
     (hfac : ∀ g : G, ∃ a ∈ A, ∃ b ∈ B, g = a * b) {F : Subgroup G} [F.Normal] {a b : G}
@@ -862,8 +863,9 @@ private lemma false_of_prime_order {A B : Subgroup G} (hAlc : IsLocallyCyclicSub
   obtain ⟨d, hd, hdne⟩ := hA0 _ (A.zpow_mem (A.zpow_mem hwA _) _) hne
   exact hdne (hcent d hd)
 
-/-- The remaining configuration is impossible: `G'` is abelian, meets `B` trivially, and no
-non-trivial element of `A` or of `B` centralizes it. -/
+/-- If a nontrivial group `G = AB` has `A` locally cyclic and torsion-free and both `A` and `B`
+abelian, then it is impossible that `G'` is abelian, meets `B` trivially, and is centralized by no
+non-trivial element of `A` or of `B`. -/
 private lemma diagonal_case [Nontrivial G] {A B : Subgroup G} (hAlc : IsLocallyCyclicSubgroup A)
     (hAtf : IsTorsionFreeSubgroup A)
     (hAc : ∀ x ∈ A, ∀ x' ∈ A, x * x' = x' * x) (hBc : ∀ y ∈ B, ∀ y' ∈ B, y * y' = y' * y)
