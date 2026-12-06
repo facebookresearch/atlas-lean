@@ -90582,6 +90582,7 @@
 "MathlibExt.Combinatorics.Matroid.MatroidIntersectionWanted.exists_common_indep_of_cut_le": "97678192e52c0e6b",
 "MathlibExt.Combinatorics.Matroid.MatroidPartitionWanted.edmonds_matroid_partition": "ef79921c8ef3befd",
 "MathlibExt.Combinatorics.Matroid.MatroidPartitionWanted.edmonds_matroid_partition'": "f5912627a22dd9ba",
+"MathlibExt.Combinatorics.Matroid.MatroidUnionWanted.exists_matroid_union": "6423866d57379399",
 "MathlibExt.Combinatorics.Matroid.RadoWanted.rado_matroidal_marriage": "ddaae8b1c974ed7c",
 "MathlibExt.Combinatorics.Matroid.RadoWanted.rado_matroidal_marriage'": "292457e931e828ba",
 "MathlibExt.Combinatorics.MatroidCharacteristicPolynomialLogConcaveAMR156Problem0026Wanted.charPolyAbsCoeff": "1988e4e3864e8a08",
