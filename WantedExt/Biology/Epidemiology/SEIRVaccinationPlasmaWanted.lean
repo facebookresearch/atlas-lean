@@ -6,7 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Topology.Defs.Basic
+public import Mathlib.Order.Interval.Set.Basic
+
+/-!
 # Optimal vaccination and plasma transfusion in a controlled SEIR model
 
 Couras, Area, Nieto, Silva and Torres introduce two time-varying controls into
@@ -45,7 +54,8 @@ controls are only bounded measurable. The projection formulas hold almost
 everywhere on `[0, T]` (with respect to Lebesgue measure restricted to
 `[0, T]`), as the source's Pontryagin maximality condition holds only almost
 everywhere: controls that differ on a null set give the same trajectory and
-cost, so pointwise equality is false. The adjoint terminal conditions, the
+cost, so pointwise equality is false whenever the bound is positive. The
+adjoint terminal conditions, the
 integral equations and `λ₄ ≡ 0` stay pointwise, since the states and adjoints
 are continuous. The control bounds are `0 ≤ u_max, p_max ≤ 1`, as in the
 source, so the zero-bound problems are included. Not stated here: the
@@ -57,17 +67,9 @@ Sources: J. Couras, I. Area, J. J. Nieto, C. J. Silva, D. F. M. Torres,
 Usefulness for Covid-19", Infosys Science Foundation Series (2021) 509–525,
 `https://doi.org/10.1007/978-981-16-2450-6_23`, Section 2 (controlled SEIR
 systems) and Section 3 (optimal control problems and the Pontryagin-principle
-theorem); J. Couras, I. Area, J. J. Nieto, C. J. Silva, arXiv:2010.04146
+theorem); J. Couras, I. Area, J. J. Nieto, C. J. Silva, D. F. M. Torres, arXiv:2010.04146
 (2020), `https://doi.org/10.48550/arXiv.2010.04146`.
 -/
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.MeasurableSpace.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Topology.Defs.Basic
-public import Mathlib.Order.Interval.Set.Basic
 
 @[expose] public section
 
@@ -75,8 +77,10 @@ namespace WantedExt.Biology.Epidemiology.SEIRVaccinationPlasmaWanted
 
 open MeasureTheory
 
-/-- A scalar control is admissible with bound `cmax` on `[0, T]`: measurable
-and valued in `[0, cmax]` there. This is one factor of the source's `Ω`. -/
+/-- A scalar control is admissible with bound `cmax` on `[0, T]`: measurable on `ℝ`
+and valued in `[0, cmax]` on `[0, T]`. This is one factor of the source's `Ω`.
+Couras et al. take `L^∞(0, T)` controls with `0 ≤ u ≤ u_max ≤ 1` and `0 ≤ p ≤ p_max ≤ 1`,
+rates `β, γ, μ > 0` and nonnegative initial fractions summing to `1`. -/
 def IsAdmissible (u : ℝ → ℝ) (cmax T : ℝ) : Prop :=
   Measurable u ∧ ∀ t ∈ Set.Icc 0 T, u t ∈ Set.Icc 0 cmax
 
@@ -109,7 +113,9 @@ noncomputable def costBoth (i u p : ℝ → ℝ) (T : ℝ) : ℝ :=
 
 /-- Optimality for the vaccination-only problem `(OC₁)`: an admissible
 vaccination rate with its state trajectory from the given initial data,
-maximizing `J₁` over all such pairs. -/
+maximizing `J₁` over all such pairs.
+Couras et al. take `L^∞(0, T)` controls with `0 ≤ u ≤ u_max ≤ 1` and `0 ≤ p ≤ p_max ≤ 1`,
+rates `β, γ, μ > 0` and nonnegative initial fractions summing to `1`. -/
 def IsOptimalVacc (β γ μ umax T s0 e0 i0 r0 : ℝ) (u s e i r : ℝ → ℝ) : Prop :=
   IsAdmissible u umax T ∧
     IsControlledSEIR β γ μ T u (fun _ => (0 : ℝ)) s e i r ∧
@@ -121,7 +127,9 @@ def IsOptimalVacc (β γ μ umax T s0 e0 i0 r0 : ℝ) (u s e i r : ℝ → ℝ) 
 
 /-- Optimality for the plasma-only problem `(OC₃)`: an admissible
 plasma-transfusion rate with its state trajectory from the given initial
-data, maximizing `J₃` over all such pairs. -/
+data, maximizing `J₃` over all such pairs.
+Couras et al. take `L^∞(0, T)` controls with `0 ≤ u ≤ u_max ≤ 1` and `0 ≤ p ≤ p_max ≤ 1`,
+rates `β, γ, μ > 0` and nonnegative initial fractions summing to `1`. -/
 def IsOptimalPlasma (β γ μ pmax T s0 e0 i0 r0 : ℝ) (p s e i r : ℝ → ℝ) : Prop :=
   IsAdmissible p pmax T ∧
     IsControlledSEIR β γ μ T (fun _ => (0 : ℝ)) p s e i r ∧
@@ -133,7 +141,9 @@ def IsOptimalPlasma (β γ μ pmax T s0 e0 i0 r0 : ℝ) (p s e i r : ℝ → ℝ
 
 /-- Optimality for the combined problem `(OC₅)`: admissible vaccination and
 plasma-transfusion rates with their state trajectory from the given initial
-data, maximizing `J₅` over all such triples. -/
+data, maximizing `J₅` over all such triples.
+Couras et al. take `L^∞(0, T)` controls with `0 ≤ u ≤ u_max ≤ 1` and `0 ≤ p ≤ p_max ≤ 1`,
+rates `β, γ, μ > 0` and nonnegative initial fractions summing to `1`. -/
 def IsOptimalBoth (β γ μ umax pmax T s0 e0 i0 r0 : ℝ)
     (u p s e i r : ℝ → ℝ) : Prop :=
   IsAdmissible u umax T ∧ IsAdmissible p pmax T ∧
@@ -196,25 +206,21 @@ def IsAdjointBoth (β γ μ T : ℝ) (u p s i r : ℝ → ℝ)
         (μ + p τ * r τ) * (l3 τ - l4 τ)) ∧
       l4 t = l4 T - ∫ τ in t..T, (p τ * i τ * (l3 τ - l4 τ))
 
-/-- **Optimal vaccination and plasma transfusion in the SEIR model**
-(Couras, Area, Nieto, Silva and Torres, Pontryagin-principle theorem for
-`(OC₁)` and its stated extension to `(OC₃)` and `(OC₅)`). With fixed horizon
-`T`, positive rates `β, γ, μ`, control bounds `0 ≤ u_max, p_max ≤ 1`, and
-nonnegative initial fractions summing to `1`: the vaccination-only problem
-has an optimal solution, and every optimal vaccination rate is
-`u* = min {max {0, (λ₄ - λ₁) s / 2}, u_max}` almost everywhere on `[0, T]`
-(hence `min {max {0, -λ₁ s / 2}, u_max}` a.e. since `λ₄ ≡ 0`) for adjoints
-as in `IsAdjointVacc`; every optimal plasma-only rate is
-`p* = min {max {0, (λ₄ - λ₃) r i / 2}, p_max}` almost everywhere for
-adjoints as in `IsAdjointPlasma`; and every optimal combined pair satisfies
-both projection formulas almost everywhere for adjoints as in `IsAdjointBoth`.
-The formulas hold a.e. with respect to Lebesgue measure restricted to
-`[0, T]`, as the source's maximality condition holds only almost everywhere;
-`λ₄ ≡ 0` is pointwise.
+/-- **Optimal vaccination and plasma transfusion in the SEIR model.** With horizon `T > 0`, positive
+rates `β, γ, μ`, control bounds `0 ≤ u_max, p_max ≤ 1`, and nonnegative initial fractions summing to
+`1`: the vaccination-only problem `(OC₁)` has an optimal solution, and every optimal vaccination
+rate is `u* = min {max {0, (λ₄ - λ₁) s / 2}, u_max}` almost everywhere on `[0, T]` (hence
+`min {max {0, -λ₁ s / 2}, u_max}` a.e. since `λ₄ ≡ 0`) for adjoints as in `IsAdjointVacc`; the
+plasma-only problem `(OC₃)` has an optimal solution, and every optimal plasma-only rate is
+`p* = min {max {0, (λ₄ - λ₃) r i / 2}, p_max}` almost everywhere for adjoints as in
+`IsAdjointPlasma`; and the combined problem `(OC₅)` has an optimal solution, and every optimal
+combined pair satisfies both projection formulas almost everywhere for adjoints as in
+`IsAdjointBoth`. The formulas hold a.e. with respect to Lebesgue measure restricted to `[0, T]`, as
+the source's maximality condition holds only almost everywhere; `λ₄ ≡ 0` is pointwise.
 
-Source: Couras et al., Section 3, theorem for `(OC₁)` and its extension to
-the other problems; the plasma switching function `(λ₄ - λ₃) r i` follows
-from `H = -i - u² - p² + λ ⬝ f`. -/
+Source: Couras, Area, Nieto, Silva and Torres, Section 3, the Pontryagin-principle theorem for
+`(OC₁)` and its stated extension to `(OC₃)` and `(OC₅)`; the plasma switching function
+`(λ₄ - λ₃) r i` follows from `H = -i - u² - p² + λ ⬝ f`. -/
 theorem_wanted optimal_vaccination_plasma (β γ μ umax pmax T s0 e0 i0 r0 : ℝ)
     (hβ : 0 < β) (hγ : 0 < γ) (hμ : 0 < μ)
     (humax : 0 ≤ umax) (humax1 : umax ≤ 1) (hpmax : 0 ≤ pmax) (hpmax1 : pmax ≤ 1)

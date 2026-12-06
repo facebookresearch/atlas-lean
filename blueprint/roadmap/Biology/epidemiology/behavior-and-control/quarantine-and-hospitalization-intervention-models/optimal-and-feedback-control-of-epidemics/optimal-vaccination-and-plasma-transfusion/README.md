@@ -12,3 +12,4 @@
 - [Is Adjoint Plasma](is-adjoint-plasma.md)
 - [Is Adjoint Both](is-adjoint-both.md)
 - [Optimal vaccination and convalescent-plasma transfusion in an SEIR model](optimal-vaccination-and-plasma-transfusion-in-an-seir-model.md)
+- [Optimal vaccination and plasma transfusion in the SEIR model](optimal-vaccination-plasma.md)
