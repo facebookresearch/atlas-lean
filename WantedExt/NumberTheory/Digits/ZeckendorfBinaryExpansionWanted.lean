@@ -33,6 +33,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockCount
 public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockLex
 public import MathlibExt.NumberTheory.Digits.ZeckendorfSubcollection
 public import MathlibExt.NumberTheory.Digits.ZeckendorfClosureUnitReduction
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionZeckendorfCollectionSubsetIff
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
@@ -112,20 +113,6 @@ public theorem_wanted isZeckendorfCollection_periodic (L : List ℕ) (hL : 2 ≤
     IsZeckendorfCollection (periodicZeckendorfCollection L) ∧
       ∀ m, 1 ≤ m → IsImmediatePredecessor (periodicZeckendorfCollection L)
         (Finsupp.single m 1) (periodicTheta L m)
-
-/-- **Criterion for one Zeckendorf collection to contain another.** Let $E$ and $\tilde E$ be
-Zeckendorf collections. For $n \ge 2$ let $\beta^n$ be the basis coefficient function with entry
-$1$ at position $n$ (positions counted from $1$) and $0$ elsewhere, and let $\hat\beta^n$ be the
-immediate predecessor of $\beta^n$ in $E$ (the largest element of $E$ that is $<_a \beta^n$ in the
-ascending lexicographic order). Then $E \subseteq \tilde E$ if and only if
-$\hat\beta^n \in \tilde E$ for all $n \ge 2$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 1 (`integers-2025-A25-prop-1`; arXiv:2308.12872v1, Section 2.2). -/
-public theorem_wanted zeckendorfCollection_subset_iff {E E' : Set (ℕ →₀ ℕ)}
-    (hE' : IsZeckendorfCollection E') (hE : IsZeckendorfCollection E) (θ : ℕ → ℕ →₀ ℕ)
-    (hθ : ∀ m, 1 ≤ m → IsImmediatePredecessor E (Finsupp.single m 1) (θ m)) :
-    E ⊆ E' ↔ ∀ m, 1 ≤ m → θ m ∈ E'
 
 /-- **The counting function $z$ vanishes for $x \le 0$.** Let $E$ be a set of finitely supported
 coefficient functions and $H$ a sequence of natural numbers, and for real $x$ let $z(x)$ be the
