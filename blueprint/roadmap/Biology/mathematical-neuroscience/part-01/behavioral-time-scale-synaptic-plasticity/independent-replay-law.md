@@ -1,4 +1,6 @@
 # Independent Replay Law
 
-Sample an iid cue, an independent effective neuron gate, and independent final synapses
-for each gate value. Selecting the gate's vector gives the page's independence estimate.
+The product of an i.i.d. Bernoulli(`f_p`) cue on `m` coordinates, an independent
+Bernoulli(`f_q / 2`) gate, and independent synapse vectors with the independent-synapse laws for
+gate values true and false. `binary_btsp_probabilities` uses it to state the independence estimate
+of the firing probability.
