@@ -1,3 +1,4 @@
 # Energy Shell
 
-The exact energy shell in the original finite microstate space.
+For a finite state space $X$, an energy function $E : X \to \mathbb{R}$ and any $u \in \mathbb{R}$,
+the exact shell is $\{x \in X : E(x) = u\}$.
