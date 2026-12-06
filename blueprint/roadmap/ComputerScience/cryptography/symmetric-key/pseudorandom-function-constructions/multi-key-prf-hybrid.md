@@ -6,11 +6,13 @@ Let $F$ be a PRF with domain $\{0,1\}^b$, keys and outputs in $\{0,1\}^k$ (the s
 
 Hybrid over the keys: in hybrid $i$ the first $i$ oracles are random functions; the reduction plants its own oracle at a uniformly chosen position and simulates the others.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Asymptotic PRF security relative to a class of distinguishers](../pseudorandom-functions/prfsecure.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Hybrid argument](../../security-games/games-and-advantages/advantage-le-sum.md)
 
