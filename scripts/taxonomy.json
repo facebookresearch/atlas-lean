@@ -3377,6 +3377,7 @@
   "CSLibExt/Computability/Complexity/Karp/TokThen": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "3-satisfiability"},
   "CSLibExt/Computability/Complexity/Karp/WeightedTardyJobs": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Weighted number of tardy jobs"},
   "CSLibExt/Computability/Complexity/KeyTheorems/BakerGillSolovay": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Relativization and oracle separations"},
+  "CSLibExt/Computability/Complexity/NCPoly": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Interactive proofs"},
   "CSLibExt/Computability/Complexity/NEXPSubsetEXPSPACE": {"to": "TheoryOfComputation/complexity-classes", "title": "Containments between time and space classes"},
   "CSLibExt/Computability/Complexity/NPSubsetPP": {"to": "TheoryOfComputation/counting-complexity", "title": "Unbounded-error probabilistic time (PP)"},
   "CSLibExt/Computability/Complexity/NisanWigdersonDesign": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Derandomization"},
