@@ -166134,6 +166134,7 @@
 "WantedExt.Biology.StatisticalGenetics.SpearmanKarberWanted.spearmanKarber_eq": "c6bf3df734719a97",
 "WantedExt.Biology.SuprathresholdOrnsteinUhlenbeckWanted.firstPassageDensity_lower_bound": "07bf0775e079fe88",
 "WantedExt.Biology.SuprathresholdOrnsteinUhlenbeckWanted.firstPassageTime": "b15e1a6a5ae7b004",
+"WantedExt.Biology.SurrogateVariableModelWanted.exists_surrogateVariables_of_svd": "f8046e1ebf35c5ad",
 "WantedExt.Biology.SwitchingLotkaVolterraWanted.Params": "df056691c75b84f7",
 "WantedExt.Biology.SwitchingLotkaVolterraWanted.Params.equilibrium": "cd580796c5e94b47",
 "WantedExt.Biology.SwitchingLotkaVolterraWanted.Params.euclidDist": "d42b8e6d6081933d",
