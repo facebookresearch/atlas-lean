@@ -419,15 +419,12 @@ any maximizer `q ∈ [0, 1]` of `x ↦ r(x) - y x` on `[0, 1]`,
 
 Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1. Main Lemma 4 (Appendix A) states, for a
 regular distribution `Fᵢ` and every `p ≥ 0`,
-`rᵢ(0) + ∫_p^∞ (1 - Dᵢ(x)) dx = (Φᵢ⁻¹(p⁺) - p) · (1 - Dᵢ(p⁺))`, where
-`Φᵢ⁻¹(p) = max {x ∈ (0, ∞] : Φᵢ(x) ≤ p}`, `Dᵢ(p) = Fᵢ(Φᵢ⁻¹(p))` and `g(p⁺)` is the right limit of
-`g` at `p`. Its proof writes the right side as `rᵢ(t) - p t` at `t = 1 - Dᵢ(p⁺)`.
-On a nontrivial maximal interval of quantiles of slope `p`, `t` is the left end of that plateau.
+`rᵢ(0) + ∫_p^∞ (1 - Dᵢ(x)) dx = (Φᵢ⁻¹(p⁺) - p) · (1 - Dᵢ(p⁺))`. For `z > 0`, Section 2.2 defines
+`Φᵢ⁻¹(z) = max {x ∈ (0, ∞] : Φᵢ(x) ≤ z}` and `Dᵢ(z) = Fᵢ(Φᵢ⁻¹(z))`. Here `g(p⁺)` denotes the right
+limit of `g` at `p`. Its proof writes the right side as `rᵢ(t) - p t` at `t = 1 - Dᵢ(p⁺)`.
 
 Derived here through the tilted curve `r - y·id`: the threshold may be negative, the curve is any
-continuous concave curve, and the right side is evaluated at any maximizer of `r(x) - y x`. Every
-point of such an interval of slope `y` is a maximizer and gives the same value, so at a plateau the
-choice of maximizer does not matter. -/
+continuous concave curve, and the right side is evaluated at any maximizer of `r(x) - y x`. -/
 theorem add_setIntegral_virtualLaw_real_Ici_eq_sub (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hc : ContinuousOn r (Icc 0 1)) {y q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1)
     (hmax : ∀ x ∈ Icc (0 : ℝ) 1, r x - y * x ≤ r q - y * q) :
@@ -439,9 +436,9 @@ real `y`, `r(0) + ∫_{(y,∞)} Pr[Φ_r ≥ x] dx ≤ s(0) + ∫_{(y,∞)} Pr[Φ
 
 Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1. Main Lemma 4 (Appendix A) states, for a
 regular distribution `Fᵢ` and every `p ≥ 0`,
-`rᵢ(0) + ∫_p^∞ (1 - Dᵢ(x)) dx = (Φᵢ⁻¹(p⁺) - p) · (1 - Dᵢ(p⁺))`, where
-`Φᵢ⁻¹(p) = max {x ∈ (0, ∞] : Φᵢ(x) ≤ p}`, `Dᵢ(p) = Fᵢ(Φᵢ⁻¹(p))` and `g(p⁺)` is the right limit of
-`g` at `p`. It compares no two curves.
+`rᵢ(0) + ∫_p^∞ (1 - Dᵢ(x)) dx = (Φᵢ⁻¹(p⁺) - p) · (1 - Dᵢ(p⁺))`. For `z > 0`, Section 2.2 defines
+`Φᵢ⁻¹(z) = max {x ∈ (0, ∞] : Φᵢ(x) ≤ z}` and `Dᵢ(z) = Fᵢ(Φᵢ⁻¹(z))`. Here `g(p⁺)` denotes the right
+limit of `g` at `p`. It compares no two curves.
 
 Derived here from the threshold identity: each side is the maximum of `x ↦ r(x) - y x`, resp.
 `x ↦ s(x) - y x`, on `[0, 1]`, and that maximum grows with the curve. The threshold may be negative.
@@ -461,9 +458,9 @@ Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Case I.1, raises 
 curve pointwise and uses that the new value distribution stochastically dominates the old one, so
 the optimal revenue cannot decrease; it states no weighted inequality. Main Lemma 4 (Appendix A)
 states, for a regular distribution `Fᵢ` and every `p ≥ 0`,
-`rᵢ(0) + ∫_p^∞ (1 - Dᵢ(x)) dx = (Φᵢ⁻¹(p⁺) - p) · (1 - Dᵢ(p⁺))`, where
-`Φᵢ⁻¹(p) = max {x ∈ (0, ∞] : Φᵢ(x) ≤ p}`, `Dᵢ(p) = Fᵢ(Φᵢ⁻¹(p))` and `g(p⁺)` is the right limit of
-`g` at `p`.
+`rᵢ(0) + ∫_p^∞ (1 - Dᵢ(x)) dx = (Φᵢ⁻¹(p⁺) - p) · (1 - Dᵢ(p⁺))`. For `z > 0`, Section 2.2 defines
+`Φᵢ⁻¹(z) = max {x ∈ (0, ∞] : Φᵢ(x) ≤ z}` and `Dᵢ(z) = Fᵢ(Φᵢ⁻¹(z))`. Here `g(p⁺)` denotes the right
+limit of `g` at `p`.
 
 Derived here: the inequality for an arbitrary nondecreasing weight with values in `[0, 1]` follows
 by integrating the threshold comparison over the levels of `P`. -/
