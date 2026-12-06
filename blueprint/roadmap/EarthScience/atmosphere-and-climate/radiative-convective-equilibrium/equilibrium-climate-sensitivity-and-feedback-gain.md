@@ -1,6 +1,6 @@
-# Equilibrium climate sensitivity and convexity in the feedback gain
+# Equilibrium climate sensitivity and the feedback gain
 
-Under the linear climate feedback decomposition with negative Planck feedback, a finite stable equilibrium climate sensitivity exists if and only if the total feedback gain satisfies $g < 1$, and the equilibrium warming is a strictly increasing, strictly convex function of $g$ that diverges as $g \to 1^-$.
+Under the linear climate feedback decomposition with negative Planck feedback, a finite stable equilibrium climate sensitivity exists if and only if the total feedback gain satisfies $g < 1$, and it is then $\Delta T_0 / (1 - g)$.
 
 Let $\lambda_P < 0$ be the [Planck radiative feedback parameter](planck-radiative-feedback.md), let $\Delta F_{2\times} > 0$ be the radiative forcing for doubled $\mathrm{CO}_2$ (as given by [logarithmic CO2 radiative forcing](exponential-band-wing-logarithmic-co2-forcing.md)), let $\Delta T_0 = -\Delta F_{2\times}/\lambda_P > 0$ be the no-feedback warming, and let $\lambda = \lambda_P(1 - g)$ be the total feedback parameter from the [linear climate feedback decomposition](linear-climate-feedback-decomposition.md). Note the sign convention relative to the [two-box climate equilibrium](../two-box-climate-response/two-box-equilibrium.md), which writes positive damping $\lambda_{\mathrm{damp}} = -\lambda > 0$.
 
@@ -10,7 +10,9 @@ $$
 \mathrm{ECS}(g) = -\frac{\Delta F_{2\times}}{\lambda} = \frac{\Delta T_0}{1 - g}.
 $$
 
-**Strict monotonicity, convexity, and Jensen asymmetry.** On $(-\infty, 1)$, $\mathrm{ECS}(g)$ is smooth with strictly positive first and second derivatives,
+## Expansion
+
+**Monotonicity, convexity and Jensen asymmetry, derived here.** These follow from the closed form by calculus and Jensen's inequality; the cited sources do not state them in this form. On $(-\infty, 1)$, $\mathrm{ECS}(g)$ is smooth with strictly positive first and second derivatives,
 
 $$
 \mathrm{ECS}'(g) = \frac{\Delta T_0}{(1 - g)^2} > 0, \qquad \mathrm{ECS}''(g) = \frac{2\Delta T_0}{(1 - g)^3} > 0,

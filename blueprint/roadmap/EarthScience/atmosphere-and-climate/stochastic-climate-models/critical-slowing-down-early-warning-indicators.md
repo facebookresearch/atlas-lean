@@ -4,7 +4,7 @@ As a smoothly forced energy-balance climate state approaches a saddle-node bifur
 
 Let $C > 0$ and $\sigma > 0$, and consider a family of stable equilibria $T^*(Q)$ of a smooth [zero-dimensional Budyko–Sellers model](../budyko-sellers-energy-balance/zero-dimensional-budyko-sellers-model.md) approaching a nondegenerate [saddle-node bifurcation](../budyko-sellers-energy-balance/smooth-ebm-saddle-node-bifurcation.md) at $(T_c, Q_c)$ as $Q \to Q_c$ from the two-equilibrium side. Let $\mu(Q) = -F_T(T^*(Q), Q)/C > 0$ denote the local linearized relaxation rate, and let $(X_t^{(Q)})_{t \ge 0}$ be the stationary linearized anomaly solving $dX_t^{(Q)} = -\mu(Q) X_t^{(Q)}\,dt + (\sigma/C)\,dW_t$.
 
-**Square-root vanishing of the restoring rate.** Along the stable branch near the fold, $\mu(Q) = c_0\sqrt{|Q - Q_c|}\,\bigl(1 + o(1)\bigr)$ as $Q \to Q_c$, where $c_0 = C^{-1}\sqrt{2 Q_c |\alpha''(T_c)|(1 - \alpha(T_c))} > 0$, so $\lim_{Q \to Q_c} \mu(Q) = 0^+$.
+**Square-root vanishing of the restoring rate.** Along the stable branch near the fold, $\mu(Q) = c_0\sqrt{|Q - Q_c|}\,\bigl(1 + o(1)\bigr)$ as $Q \to Q_c$ for a constant $c_0 > 0$, so $\lim_{Q \to Q_c} \mu(Q) = 0^+$.
 
 **Divergence of variance and lag autocorrelation.** For every fixed sampling lag $\Delta t > 0$, by the [Hasselmann red-noise autocovariance](hasselmann-red-noise-power-spectrum.md), the linearized stationary variance and lag-$\Delta t$ autocorrelation are
 
@@ -14,7 +14,11 @@ $$
 
 which satisfy $\lim_{Q \to Q_c} \mathrm{Var}(X_t^{(Q)}) = +\infty$ (scaling as $|Q - Q_c|^{-1/2}$) and $\lim_{Q \to Q_c} \rho_Q(\Delta t) = 1^-$.
 
-These limits characterize the local linearization before noise-induced escape across the shrinking barrier; in the full nonlinear stochastic system, finite-amplitude escape occurs before $Q$ reaches $Q_c$.
+These limits characterize the local linearization before noise-induced escape across the shrinking barrier; in the full nonlinear stochastic system, finite-amplitude escape typically (with high probability) occurs before $Q$ reaches $Q_c$.
+
+## Expansion
+
+**The constant $c_0$, derived here.** Expanding $F$ to second order at the fold, as on the [saddle-node page](../budyko-sellers-energy-balance/smooth-ebm-saddle-node-bifurcation.md), gives $c_0 = C^{-1}\sqrt{2 Q_c\,|\alpha''(T_c)|\,(1 - \alpha(T_c))}$. The cited works state the generic square-root law, not this constant.
 
 ## Depends on
 

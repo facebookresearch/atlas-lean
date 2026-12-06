@@ -1,11 +1,9 @@
 # Budyko–Sellers energy-balance models and tipping points
 
-Zero-dimensional and one-dimensional diffusive Budyko–Sellers energy-balance models, ice-albedo multistability, exact worked equilibria and constant-albedo collapse, saddle-node bifurcations, hysteresis, and Lyapunov descent.
+Zero-dimensional and one-dimensional diffusive Budyko–Sellers energy-balance models, ice-albedo multistability, saddle-node bifurcations, hysteresis, and Lyapunov descent.
 
 - [Zero-dimensional Budyko–Sellers energy-balance model](zero-dimensional-budyko-sellers-model.md)
 - [Piecewise-linear ice-albedo parameterization](piecewise-linear-ice-albedo-profile.md)
-- [Exact equilibria and stability of the benchmark 0D Budyko–Sellers model](budyko-sellers-worked-equilibria-and-stability.md)
-- [Collapse to a unique globally stable equilibrium under constant albedo](constant-albedo-collapse-to-unique-equilibrium.md)
 - [Bistability window and hysteresis thresholds of the piecewise-linear 0D EBM](piecewise-linear-ebm-bistability-window-and-hysteresis.md)
 - [Saddle-node bifurcation criterion for smooth 0D energy-balance models](smooth-ebm-saddle-node-bifurcation.md)
 - [One-dimensional diffusive Budyko–Sellers energy-balance model](one-dimensional-diffusive-budyko-sellers-ebm.md)
