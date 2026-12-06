@@ -131,4 +131,42 @@ example : letI : Module (coefficients.obj.obj onePoint) (pairs.val.obj onePoint)
   have hfst := congrArg (fun s : pairs.val.obj onePoint ↦ (s origin).1) hz
   exact (by decide : (2 : ℤ) ≠ 0) hfst
 
+private theorem killedInternal : E.inverse.map (keep false) ≫ E.inverse.map (keep true) = 0 := by
+  rw [← E.inverse.map_comp, killed]
+  apply ModuleObjCat.hom_ext
+  apply ObjectProperty.hom_ext
+  ext U s
+  rfl
+
+private def probeFork : KernelFork (E.inverse.map (keep true)) :=
+  KernelFork.ofι (E.inverse.map (keep false)) killedInternal
+
+private def forkLift : E.inverse.obj pairs ⟶ K :=
+  (ModuleObj.internalKernelIsLimit site ringSheaf (keep true)).lift probeFork
+
+private theorem forkLift_fac : forkLift ≫ ModuleObj.internalKernelι site ringSheaf (keep true) =
+    E.inverse.map (keep false) :=
+  (ModuleObj.internalKernelIsLimit site ringSheaf (keep true)).fac probeFork
+    WalkingParallelPair.zero
+
+/-- The limiting fork's lift yields a nonzero section, as read through its factorization and
+ the section kernel inclusion. -/
+example : (ModuleObj.kernelSectionEquiv site ringSheaf (keep true) whole
+      (forkLift.hom.hom.app whole sample)).val atOrigin = (0, 3) := by
+  let t : (kernel (keep true)).val.obj whole := forkLift.hom.hom.app whole sample
+  let read : pairs.val.obj whole → ℤ × ℤ := fun s ↦ s atOrigin
+  change read (ModuleObj.kernelSectionEquiv site ringSheaf (keep true) whole t).val = _
+  calc
+    _ = read ((ModuleObj.internalKernelι site ringSheaf (keep true)).hom.hom.app whole t) :=
+      congrArg read (ModuleObj.kernelSectionEquiv_val site ringSheaf (keep true) whole t)
+    _ = read ((E.inverse.map (keep false)).hom.hom.app whole sample) :=
+      congrArg (fun k : E.inverse.obj pairs ⟶ E.inverse.obj pairs ↦
+        read (k.hom.hom.app whole sample)) forkLift_fac
+    _ = (0, 3) := rfl
+
+/-- The actual uniqueness law compares the fork's lift with the transported native lift. -/
+example : forkLift = liftK :=
+  ModuleObj.internalKernelLift_unique site ringSheaf (keep true) (keep false) killed
+    forkLift forkLift_fac
+
 end InternalModuleKernelTests
