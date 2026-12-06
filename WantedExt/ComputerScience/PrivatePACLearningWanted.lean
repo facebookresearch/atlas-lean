@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Privacy.Basic
 public import CSLibExt.MachineLearning.PACLearning.Occam
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -110,21 +109,5 @@ def IsPrivatelyLearnable {X : Type*} [MeasurableSpace X]
     (∀ n, (A n).IsPrivate (ε n) (δ n : ℝ≥0∞)) ∧
     ∀ α β : Ioo (0 : ℝ≥0) 1, ∃ n₀ : ℕ, ∀ n ≥ n₀,
       (A n).IsAccurate H α β (realizableFamily H)
-
-/-- **Least private sample size.** If a private PAC learner exists at some
-sample size, `privateSampleComplexity` is attained and is no greater than
-any feasible size. Privacy and accuracy use the same randomized learner;
-the probability includes iid labelled samples and its internal coins.
-
-Sources: Kasiviswanathan et al., *What Can We Learn Privately?*,
-arXiv:0803.0924, Definitions 3.1 and 3.2; Beimel, Nissim and Stemmer,
-*Characterizing the Sample Complexity of Private Learners*, arXiv:1402.2224.
-The feasibility hypothesis excludes CSLib's empty-set convention. -/
-public theorem_wanted privateSampleComplexity_isLeast {X : Type*} [MeasurableSpace X]
-    (H : ConceptClass X Bool) (ε : ℝ≥0) (δ : ℝ≥0∞)
-    (α β : Ioo (0 : ℝ≥0) 1)
-    (h : ∃ n, privatePACLearnerModel ε δ n α β H (realizableFamily H)) :
-    IsLeast {n : ℕ | privatePACLearnerModel ε δ n α β H (realizableFamily H)}
-      (privateSampleComplexity H ε δ α β)
 
 end Cslib.MachineLearning.PACLearning

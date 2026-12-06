@@ -6,9 +6,7 @@ A class $H$ is **privately learnable** (Alon, Livni, Malliaris and Moran, Sectio
 
 Separately, the explicit lower bounds of Alon, Livni, Malliaris and Moran (Theorem 1 and Corollary 2) are fixed-parameter statements: they concern a single learner with sample size $n$ that is $(1/16, 1/16)$-accurate and $(0.1, \delta)$-differentially private with $\delta = O(1/(n^2 \log n))$, a specific inverse-polynomial rate. A privately learnable class has such learners, since $\varepsilon(n) \le 0.1$ and $\delta(n) \le 1/(n^2 \log n)$ for all large $n$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Differential privacy](../../../../../cryptography/differential-privacy/differentially-private.md)
 - [Neighbouring row databases](../../../../../cryptography/differential-privacy/hamming-adj.md)
