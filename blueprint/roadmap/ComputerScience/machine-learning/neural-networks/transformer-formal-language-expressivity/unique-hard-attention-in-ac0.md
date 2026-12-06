@@ -1,12 +1,12 @@
 # Unique-hard-attention transformers lie in non-uniform $\mathsf{AC}^0$
 
-Every formal language recognized by a fixed-depth unique-hard-attention transformer encoder with arbitrary positional encodings lies in the constant-depth circuit class non-uniform $\mathsf{AC}^0$.
+Every formal language recognized by a fixed-depth generalized unique-hard-attention transformer (GUHAT) lies in non-uniform $\mathsf{AC}^0$; restricted UHAT is a special case.
 
-Let $\mathcal{L} \subseteq \Sigma^+$ be any formal language recognized by a fixed-depth ($L \ge 1$) unique-hard-attention transformer encoder (UHAT) with $H \ge 1$ heads per layer, arbitrary real-valued positional encodings $p_{n, i}$ (which may depend arbitrarily on $n$ and $i$), and arbitrary position-wise functions.
+Let $\mathcal{L} \subseteq \Sigma^+$ be any formal language recognized by a fixed-depth ($L \ge 1$) GUHAT in the sense of Hao, Angluin and Frank, with $H \ge 1$ heads per layer, arbitrary positional encodings $p_{n, i}$ (which may depend arbitrarily on $n$ and $i$), and arbitrary attention-score and position-wise functions.
 
-Then $\mathcal{L}$ belongs to non-uniform $\mathsf{AC}^0$ (Hao, Angluin, and Frank, Theorem 1 and Corollary 2): there exists a family of constant-depth, polynomial-size Boolean circuits of unbounded fan-in $\mathsf{AND}$, $\mathsf{OR}$, and $\mathsf{NOT}$ gates deciding membership of length-$n$ strings in $\mathcal{L}$.
+Then $\mathcal{L}$ belongs to non-uniform $\mathsf{AC}^0$ (Hao, Angluin, and Frank, Theorem 1): there exists a family of constant-depth, polynomial-size Boolean circuits of unbounded fan-in $\mathsf{AND}$ and $\mathsf{OR}$ gates and unary $\mathsf{NOT}$ gates deciding membership of length-$n$ strings in $\mathcal{L}$. In particular this holds for restricted UHAT, and their Corollary 2 lists languages outside these classes.
 
-By contrast, replacing unique-hard attention with **average-hard (saturated) attention** — which distributes weight uniformly across all positions attaining the maximum attention score — strictly increases expressivity: average-hard-attention transformers recognize $\mathrm{MAJORITY} \notin \mathsf{AC}^0$ (Hao, Angluin, and Frank, Proposition 1), while floating-point saturated-attention transformers remain within non-uniform $\mathsf{TC}^0$ (Merrill, Sabharwal, and Smith, 2022, Theorem 5).
+By contrast, for **average-hard (saturated) attention** (AHAT), which distributes weight uniformly across all positions attaining the maximum attention score, Hao, Angluin and Frank's Proposition 1 compares restricted UHAT with AHAT: AHAT recognizes $\mathrm{MAJORITY} \notin \mathsf{AC}^0$, by a construction they credit to Pérez et al. Merrill, Sabharwal and Smith (2022, Theorem 5) place AHAT$(\mathbb{F})$ transformers whose internal functions are **size-preserving** within non-uniform $\mathsf{TC}^0$.
 
 ## Depends on
 

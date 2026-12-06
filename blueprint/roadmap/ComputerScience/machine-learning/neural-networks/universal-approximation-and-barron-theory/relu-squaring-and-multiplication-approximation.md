@@ -18,13 +18,17 @@ Let $g(x) = \min(2x, 2 - 2x)$ for $x \in [0, 1]$ be the tent map and let $g_s = 
 
     Moreover, $f_m$ is computed by a feedforward ReLU network of depth $O(m)$ and $O(m)$ nonzero weights and computation units. For every $\varepsilon \in (0, 1)$, choosing $m = \lceil \frac{1}{2}\log_2(1/\varepsilon) \rceil$ gives uniform error at most $\varepsilon$ with depth and size $O(\ln(1/\varepsilon) + 1)$.
 
-2. **Approximate multiplication (Yarotsky, Proposition 3).** For every $M \ge 1$ and $\varepsilon \in (0, 1)$, applying the polarization identity
+2. **Approximate multiplication (Yarotsky, Proposition 3).** For every $M > 0$ and $\varepsilon \in (0, 1)$ there is a ReLU network $\tilde{\times}_{M, \varepsilon} : \mathbb{R}^2 \to \mathbb{R}$ of depth and size at most $c_1 \ln(1/\varepsilon) + c_2(M)$ (for a universal $c_1 > 0$ and a constant $c_2(M)$ depending only on $M$) such that $|\tilde{\times}_{M,\varepsilon}(x, y) - xy| \le \varepsilon$ for all $(x, y) \in [-M, M]^2$, and $\tilde{\times}_{M,\varepsilon}(x, y) = 0$ for **all** $(x, y) \in \mathbb{R}^2$ with $x = 0$ or $y = 0$. The construction (reducing to $M \ge 1$) applies the polarization identity
 
     $$
     xy = 2 M^2 \left( \left(\frac{|x + y|}{2M}\right)^2 - \left(\frac{|x|}{2M}\right)^2 - \left(\frac{|y|}{2M}\right)^2 \right)
     $$
 
-    with three copies of $f_m$ yields a ReLU network $\tilde{\times}_{M, \varepsilon} : [-M, M]^2 \to \mathbb{R}$ of depth and size at most $c_1 \ln(1/\varepsilon) + c_2(M)$ (for universal $c_1 > 0$ and a constant $c_2(M)$ depending only on $M$) such that $|\tilde{\times}_{M,\varepsilon}(x, y) - xy| \le \varepsilon$ on $[-M, M]^2$, and $\tilde{\times}_{M,\varepsilon}(x, y) = 0$ whenever $x = 0$ or $y = 0$.
+    with three copies of $f_m$.
+
+## Remarks
+
+- Equation (4) of the arXiv v3 copy prints the prefactor $M^2/8$ where this page has $2M^2$; the journal printing was not checked.
 
 ## Depends on
 

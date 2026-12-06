@@ -1,19 +1,14 @@
 # Unique-hard and bounded-Lipschitz transformer language recognizers
 
-A transformer formal-language recognizer maps nonempty strings over a finite alphabet to binary acceptance using fixed-depth unique-hard or bounded-Lipschitz softmax self-attention and position-wise maps.
+A transformer formal-language recognizer maps nonempty strings over a finite alphabet to binary acceptance using fixed-depth self-attention and position-wise maps; Hahn's hard and soft models and Hao et al.'s GUHAT and UHAT fix this semantics differently.
 
 Let $\Sigma$ be a finite nonempty alphabet and let $d \ge 1$, $L \ge 1$, and $H \ge 1$ be integers denoting the model dimension, depth, and number of attention heads per layer.
 
-A **formal-language transformer encoder recognizer** over $\Sigma$ specifies:
+The sources use different recognizer models; they are stated separately here and are not interchangeable.
 
-1. a token embedding $e : \Sigma \to \mathbb{R}^d$ and positional encodings $p_{n, i} \in \mathbb{R}^d$ for input length $n \ge 1$ and position $i \in \{1, \dots, n\}$, forming initial vectors $x^{(0)}_i = e(w_i) + p_{n, i}$;
-2. for each layer $\ell \in \{1, \dots, L\}$ and head $h \in \{1, \dots, H\}$, pairwise attention scores $s_{\ell, h}(u, v) = d_k^{-1/2} \langle Q u, K v \rangle$ (with per-head projections $Q, K, V$ and key dimension $d_k \ge 1$) evaluated over visible key sets $M_i \subseteq \{1, \dots, n\}$ ($M_i \ne \emptyset$), combined either by:
-   - **unique-hard attention (UHAT)**: weight $1$ on the unique position $j^* \in M_i$ maximizing $s_{\ell, h}(u_i, u_j)$ under a fixed tie-breaking order (leftmost or rightmost) for $u_k = x^{(\ell-1)}_k$; or
-   - **bounded-Lipschitz softmax attention**: row-normalized weights $\alpha_{ij} = \operatorname{softmax}_{j \in M_i}(s(u_i, u_j))$ with uniformly bounded logits and Lipschitz layer maps;
-3. residual updates and position-wise maps $F_\ell : \mathbb{R}^d \to \mathbb{R}^d$ producing $x^{(\ell)}_i$;
-4. an acceptance readout $r : \mathbb{R}^d \to \{0, 1\}$ evaluated at a designated readout position (such as position $n$), defining the recognized language $\mathcal{L} \subseteq \Sigma^+$.
-
-Unlike general architectural specifications of numeric precision and autoregressive decoding, this recognizer model fixes the formal-language acceptance semantics used in circuit-complexity lower and upper bounds.
+1. **Hahn's models (Hahn, §3).** Initial vectors $x^{(0)}_i = e(w_i) + p_{n,i}$ from a token embedding and positional encodings, for $i = 1, \dots, n$, where the input ends with an end marker. In layer $\ell$, head $h$ at position $i$ attends over the **full row** $\{1, \dots, n\}$ with scores $s_{\ell,h}(x^{(\ell-1)}_i, x^{(\ell-1)}_j)$ and outputs either the value of the score-maximizing position, ties going to the first maximizer (**hard attention**), or the softmax average $\sum_j \alpha_{ij} v_j$ normalized over the full row (**soft attention**). The new activation $x^{(\ell)}_i$ is a function of $x^{(\ell-1)}_i$ and the head outputs. Acceptance is read from the activation **at the final end-marker position**.
+2. **Hao et al.'s models (Hao, Angluin and Frank, §§4.2–4.3).** *GUHAT* (generalized unique-hard attention): activations are arbitrary vectors, attention scores and position-wise maps are arbitrary functions, and each head selects the unique score maximizer (leftmost on ties). *UHAT*: the restriction to rational-valued activations, with position-wise maps given by ReLU feed-forward networks. Acceptance is read at a designated position.
+3. **Masked unique-hard attention (Yang et al.).** As in UHAT, but head $h$ at position $i$ attends only over a visible set $M_i$ given by a mask (for instance strict future masking, keys $j < i$); when $M_i$ is empty the head outputs the zero vector.
 
 ## Depends on
 

@@ -1,17 +1,21 @@
 # Eldan–Shamir radial depth separation between two and three layers
 
-In high dimension $d$, there exists an approximately radial bounded function representable by a polynomial-width 3-layer network that every 2-layer network requires width $\Omega(e^{cd})$ to approximate to constant $L^2(\mu)$ error.
+In high dimension $d$, there exists a bounded function computed by a polynomial-width 3-layer network, close in $L^2(\mu)$ to a compactly supported radial target, that every 2-layer network requires width $\Omega(e^{cd})$ to approximate to constant $L^2(\mu)$ error.
 
 Let $\sigma : \mathbb{R} \to \mathbb{R}$ be a measurable activation satisfying the polynomial-growth and univariate universal-approximation assumptions of Eldan and Shamir (which include ReLU, sigmoid, and threshold activations), with activation-dependent constant $c_\sigma > 0$.
 
-There exist universal constants $c, C > 0$ such that for every sufficiently large integer $d \ge 1$, there exist a Borel probability measure $\mu$ on $\mathbb{R}^d$ (with a radial density decaying polynomially in $\|x\|_2$) and an approximately radial function $g : \mathbb{R}^d \to [-2, 2]$ supported on $\{x \in \mathbb{R}^d : \|x\|_2 \le C \sqrt{d}\}$ satisfying:
+There exist universal constants $c, C > 0$ such that for every sufficiently large integer $d \ge 1$, there exist a Borel probability measure $\mu$ on $\mathbb{R}^d$ (with a radial density decaying polynomially in $\|x\|_2$) and a function $g : \mathbb{R}^d \to [-2, 2]$ satisfying:
 
-1. **Three-layer representability.** $g$ is expressible exactly by a 3-layer feedforward network (two hidden layers) with activation $\sigma$ and width at most $C c_\sigma d^{19/4}$.
+1. **Three-layer representability.** $g$ is computed by a 3-layer feedforward network (two hidden layers) with activation $\sigma$ and width at most $C c_\sigma d^{19/4}$, and it approximates in $L^2(\mu)$ a radial target supported on $\{x \in \mathbb{R}^d : \|x\|_2 \le C \sqrt{d}\}$, as in the proof of Eldan and Shamir.
 2. **Two-layer exponential lower bound.** Every 2-layer network (one hidden layer) $f(x) = \sum_{j=1}^m a_j \sigma(\langle w_j, x \rangle + b_j) + a_0$ with width $m \le c e^{c d}$ satisfies
 
     $$
     \int_{\mathbb{R}^d} \bigl(f(x) - g(x)\bigr)^2 \, d\mu(x) \ge c.
     $$
+
+## Remarks
+
+- Theorem 1 of the Eldan–Shamir copy read at review prints that the 3-layer function itself is supported on the ball; its proof uses a compactly supported radial target and a network approximating it in $L^2(\mu)$, which is what this page states.
 
 ## Depends on
 
@@ -28,9 +32,9 @@ There exist universal constants $c, C > 0$ such that for every sufficiently larg
 
 A complete expansion separates the Fourier-analytic lower bound from the 3-layer construction:
 
-1. **Fourier support of ridge functions.** For a single hidden neuron $x \mapsto \sigma(\langle w, x\rangle + b)$ multiplied by the radial weight $\varphi$, show that its tempered distributional Fourier transform concentrates along the line $\mathbb{R} w$, so a width-$m$ two-layer network has Fourier mass concentrated on a union of $m$ lines (or thin tubes after smoothing).
-2. **High-dimensional target.** Construct the approximately radial oscillating function $g$ supported in $\|x\|_2 \le C\sqrt{d}$ whose Fourier transform (via Hankel/Bessel transforms) has $\Omega(1)$ energy spread isotropically across a high-frequency spherical shell of radius $\Theta(\sqrt{d})$, where any $m$ tubes capture at most $O(m e^{-cd})$ mass.
-3. **Three-layer construction.** Approximate $\|x\|_2^2 = \sum_{i=1}^d x_i^2$ in the first hidden layer with $O(c_\sigma d^{19/4})$ neurons and compose with a univariate radial profile in the second hidden layer to obtain $g$ exactly.
+1. **Fourier support of ridge functions.** Show that the (unweighted) tempered distributional Fourier transform of a single hidden neuron $x \mapsto \sigma(\langle w, x\rangle + b)$ is supported on the line $\mathbb{R} w$. Multiplying by $\varphi$, the square root of the density of $\mu$, convolves it with the Fourier transform of $\varphi$, a ball indicator, so $\varphi$ times a width-$m$ two-layer network has Fourier transform supported in a union of $m$ tubes.
+2. **High-dimensional target.** Construct the compactly supported radial target, supported in $\|x\|_2 \le C\sqrt{d}$, such that $\varphi$ times the target has $\Omega(1)$ of its Fourier mass outside a ball, spread so that any $m$ tubes capture at most $O(m e^{-cd})$ of it (via Hankel/Bessel transforms). Compare this weighted target with the tubes to get the $L^2(\mu)$ distance, then transfer the distance from the target to the approximating 3-layer network $g$. No isotropic shell bound for the network output is needed.
+3. **Three-layer construction.** Approximate $\|x\|_2^2 = \sum_{i=1}^d x_i^2$ in the first hidden layer with $O(c_\sigma d^{19/4})$ neurons and compose with a univariate radial profile in the second hidden layer to obtain $g$ approximating the radial target.
 
 ## Sources
 
