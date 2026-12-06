@@ -31,8 +31,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.CliqueWidth
 # CLIQUE-WIDTH is NP-complete
 
 INSTANCE: a graph `G = (V, E)` (finite, simple, undirected, with at least one vertex) and an
-integer `K`. QUESTION: is the clique-width of `G` at most `K`? Fellows, Rosamond, Rotics and Szeider (2009): "given a graph
-`G` and an integer `k`, deciding whether the clique-width of `G` is at most `k` is NP-complete."
+integer `K`. QUESTION: is the clique-width of `G` at most `K`? Fellows, Rosamond, Rotics and
+Szeider (2009): "given a graph `G` and an integer `k`, deciding whether the clique-width of `G`
+is at most `k` is NP-complete."
 
 The clique-width of `G` (Courcelle and Olariu, 2000) is the least `k` such that `G` is the
 graph of a `k`-expression: a term built from `k` vertex labels by the operations
