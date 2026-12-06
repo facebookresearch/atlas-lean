@@ -31,9 +31,15 @@ Let $H(u)=\sum_{r\ge1}F^{*r}(u)$ be the mean count of the ordinary renewal proce
 
 For a Poisson process ($\sigma^2=\mu^2$, $\mu_3=2\mu^3$) the constant vanishes, and $N_T$ is Poisson with mean $T/\mu$, so $\operatorname{Var}(N_T)=T/\mu$ exactly.
 
+**Derived counterexample.** Let the inter-event intervals be independent, each exponential with a rate drawn afresh for that interval from the density $\tfrac72u^{5/2}$ on $(0,1)$; equivalently, they are independent with density $f(x)=\int_0^1 \tfrac72u^{7/2}e^{-ux}\,du$. Then $\mathbb E X^j=j!\cdot\tfrac72/(\tfrac72-j)$ for $j=1,2,3$, so $\mu=7/5$, $\mathbb E X^2=14/3$ and $\mathbb E X^3=42$, while $\mathbb E X^4=\infty$. Writing $Q(s)=1-\hat f(s)=\tfrac72 s\int_0^1u^{5/2}/(u+s)\,du$, the substitution $u=w^2$ gives
+
+$$Q(s)=\mu s-\tfrac73s^2+7s^3-7s^{7/2}\arctan(1/\sqrt s).$$
+
+By step 1 and the mean page, $\operatorname{Var}(N_T)$ has Laplace transform $2/(\mu s^2Q(s))-1/(\mu s^2)-2/(\mu^2s^3)$ in $T$. As $s\downarrow0$, $\arctan(1/\sqrt s)=\pi/2+O(\sqrt s)$, and this transform equals $v/s^2+c/s+7\pi/(\mu^3\sqrt s)+O(1)$, where $v$ and $c$ are the linear coefficient and the constant of the statement. The remainder $R(T)=\operatorname{Var}(N_T)-vT-c$ is bounded on $[0,1]$. If $|R(T)|\le C/T$ for $T\ge1$, splitting its Laplace integral at $1$ and at $1/s$ bounds it by $\sup_{[0,1]}|R|+C\log(1/s)+Cs\int_{1/s}^\infty e^{-sT}\,dT$, which is $O(\log(1/s))$. The term $7\pi/(\mu^3\sqrt s)$ rules this out, so the remainder is not $O(T^{-1})$ for this law.
+
 ## Remarks
 
-Theorem 1 of the 2025 source states the expansion with an $O(T^{-1})$ remainder for an interval density with finite first three moments. Its proof obtains that remainder by expanding $\hat f$ under the assumption that $\hat f$ is analytic on a half-plane $\operatorname{Re}s>-s_0$ with $s_0>0$. When the Laplace integral of $f$ converges on such a half-plane, $\int_0^\infty e^{\varepsilon x}f(x)\,dx<\infty$ for every $0<\varepsilon<s_0$, so the second clause of the statement applies.
+Theorem 1 in Supplementary Note 1.1 of the 2025 source ([Supplementary Information](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-025-63821-4/MediaObjects/41467_2025_63821_MOESM1_ESM.pdf), p. 2), reported as Eq. (10) of its main text, states the expansion with an $O(T^{-1})$ remainder for an interval density with finite first three moments. Its proof expands $\hat f$ under the assumption that $\hat f$ is analytic on a half-plane $\operatorname{Re}s>-s_0$ with $s_0>0$ (p. 4, after Eq. (9)), and inverts the resulting small-$s$ expansion. The proof of the two stated rates does not invert a truncated expansion: the $o(1)$ remainder comes from the exact identity of step 1 and the limit of step 3, and the faster remainder from the exponential renewal theorem of step 4. When the Laplace integral of $f$ converges on a half-plane $\operatorname{Re}s>-s_0$, $\int_0^\infty e^{\varepsilon x}f(x)\,dx<\infty$ for every $0<\varepsilon<s_0$, so the second clause of the statement applies. The derived counterexample at the end of the Expansion shows that some assumption beyond three finite moments is needed for an $O(T^{-1})$ remainder.
 
 ## Sources
 
