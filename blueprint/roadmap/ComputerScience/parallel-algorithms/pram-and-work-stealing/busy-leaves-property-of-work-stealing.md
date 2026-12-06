@@ -19,7 +19,7 @@ Blumofe and Leiserson's deque structural lemma (Section 4, Lemma 4) shows by ind
 
 ## Proof depends on
 
-- [Time bound for randomized work stealing](time-bound-for-randomized-work-stealing.md)
+- [The structural lemma for work-stealing deques](the-structural-lemma-for-work-stealing-deques.md)
 
 ## Sources
 

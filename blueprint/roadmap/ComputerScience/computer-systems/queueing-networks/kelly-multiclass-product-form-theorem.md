@@ -37,12 +37,14 @@ Each route stage $(i, s)$ visiting node $j$ enters node $j$ at rate $\alpha_j(i,
 ## Depends on
 
 - [Product-form theorem for open networks of quasireversible queues](kelly-network-of-quasireversible-queues.md)
-- [Symmetric queues are quasireversible and insensitive](symmetric-queue-insensitivity.md)
+- [Symmetric queues are quasireversible](symmetric-queue-insensitivity.md)
+- [Insensitive equilibrium law of a symmetric queue](symmetric-queue-insensitive-equilibrium.md)
 
 ## Proof depends on
 
 - [Product-form theorem for open networks of quasireversible queues](kelly-network-of-quasireversible-queues.md)
-- [Symmetric queues are quasireversible and insensitive](symmetric-queue-insensitivity.md)
+- [Symmetric queues are quasireversible](symmetric-queue-insensitivity.md)
+- [Insensitive equilibrium law of a symmetric queue](symmetric-queue-insensitive-equilibrium.md)
 
 ## Sources
 

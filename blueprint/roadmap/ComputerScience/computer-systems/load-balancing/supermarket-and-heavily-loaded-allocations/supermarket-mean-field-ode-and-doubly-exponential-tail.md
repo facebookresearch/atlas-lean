@@ -1,6 +1,6 @@
 # Doubly exponential equilibrium tail of the supermarket mean-field ODE
 
-For $\lambda \in (0, 1)$ and $d \ge 2$, the supermarket mean-field ODE has a unique finite-mean fixed point $s_i^* = \lambda^{(d^i - 1)/(d - 1)}$, whose queue-length tail decays doubly exponentially in $i$—in stark contrast to the geometric tail $\lambda^i$ for $d = 1$.
+For $\lambda \in (0, 1)$ and $d \ge 2$, the supermarket mean-field ODE has a unique finite-mean fixed point $s_i^* = \lambda^{(d^i - 1)/(d - 1)}$, whose queue-length tail decays doubly exponentially in $i$.
 
 Consider the [supermarket mean-field ODE system](supermarket-queueing-model-sq-d.md) with arrival rate $\lambda \in (0, 1)$ and integer choices $d \ge 2$:
 
@@ -8,17 +8,13 @@ $$
 \frac{d s_i}{dt} = \lambda\bigl(s_{i-1}^d - s_i^d\bigr) - (s_i - s_{i+1}) \qquad (i \ge 1), \qquad s_0 = 1.
 $$
 
-**Theorem (Mitzenmacher Lemma 2 and Theorem 4; Vvedenskaya–Dobrushin–Karpelevich).**
-
-**1. Unique finite-mean equilibrium (Lemma 2).** Among all sequences $s = (s_i)_{i \ge 0}$ with $s_0 = 1$ and $\sum_{i=1}^\infty s_i < \infty$ (finite mean queue length), the system has a unique fixed point $s^*$, given explicitly for every $i \ge 0$ by
+**Theorem (Mitzenmacher, Lemma 2; Vvedenskaya–Dobrushin–Karpelevich).** Among all sequences $s = (s_i)_{i \ge 0}$ with $s_0 = 1$ and $\sum_{i=1}^\infty s_i < \infty$ (finite mean queue length), the system has a unique fixed point $s^*$, given explicitly for every $i \ge 0$ by
 
 $$
 s_i^* = \lambda^{\frac{d^i - 1}{d - 1}}.
 $$
 
 (The finiteness condition $\sum_{i=1}^\infty s_i < \infty$ is essential because the constant sequence $(1, 1, 1, \dots)$ also satisfies $\frac{ds_i}{dt} = 0$.)
-
-**2. Comparison with $d = 1$ (Theorem 4).** For $d = 1$ (independent $M/M/1$ queues), the unique finite-mean fixed point is $s_i^* = \lambda^i$, whereas for $d \ge 2$ the tail $s_i^*$ decreases doubly exponentially in $i$, reducing the expected time in the system as $\lambda \to 1^-$ from $\Theta\bigl(\frac{1}{1 - \lambda}\bigr)$ to $O\bigl(\frac{\log(1/(1-\lambda))}{\log d}\bigr)$.
 
 ## Proof sketch
 
@@ -33,7 +29,6 @@ Induction from $s_0 = 1$ yields $s_1 = \lambda$, $s_2 = \lambda^{1 + d}$, and in
 ## Depends on
 
 - [Supermarket queueing model SQ(d) and mean-field tail ODEs](supermarket-queueing-model-sq-d.md)
-- [The power of two choices](../the-power-of-two-choices.md)
 
 ## Proof depends on
 

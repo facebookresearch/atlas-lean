@@ -1,6 +1,6 @@
-# Symmetric queues are quasireversible and insensitive
+# Symmetric queues are quasireversible
 
-Every Kelly symmetric queue—including processor sharing, last-come first-served preemptive resume, and infinite-server stations—is quasireversible and its stationary queue-length distribution depends on the service-requirement distribution only through its mean.
+A Kelly symmetric queue, such as processor sharing, last-come first-served preemptive resume or an infinite-server station, is quasireversible.
 
 Consider a single-node queue serving customer classes $c \in C$ with independent Poisson arrival streams of rates $\alpha_c > 0$ and class-dependent service-requirement distributions $G_c$ on $(0, \infty)$ having finite positive mean $1/\mu_c = \int_0^\infty x\, dG_c(x) < \infty$. When $n \ge 1$ customers occupy ordered positions $1, \dots, n$:
 
@@ -16,21 +16,15 @@ $$
 B = \left(\sum_{n=0}^\infty \frac{\rho^n}{\prod_{k=1}^n \phi(k)}\right)^{-1}
 $$
 
-is strictly positive. Then:
-
-**1. Quasireversibility.** A symmetric queue is [quasireversible](quasireversible-queue.md).
-
-**2. Insensitive equilibrium law.** In equilibrium, the probability of observing $n$ customers in the queue is
-
-$$
-\pi(n) = B \frac{\rho^n}{\prod_{k=1}^n \phi(k)},
-$$
-
-which is *insensitive* to the shapes of the service-requirement distributions $G_c$ beyond their means $1/\mu_c$; conditioned on $n$, the classes of the $n$ customers are independent with class-$c$ probability $(\alpha_c / \mu_c) / \rho$, and the amounts of *service already received* by the $n$ customers are mutually independent with densities $\mu_c (1 - G_c(x))$ (the equilibrium age distributions of $G_c$).
+is strictly positive. Then a symmetric queue is [quasireversible](quasireversible-queue.md).
 
 ## Proof sketch
 
 Represent each service distribution $G_c$ as a countable mixture of finite Erlang (sum-of-exponential) stages. Because $\gamma(\ell, n) = \delta(\ell, n)$, detailed balance between the arrival of a customer into position $\ell$ (entering stage $1$) and the departure of a customer from position $\ell$ (leaving the final stage) holds position-by-position against the time-reversed process where each customer's stage sequence runs in reverse. Kelly's lemma verifies the exact product-form stationary measure over queue length, class vector, and stage vector, whose marginal over queue length depends only on $\rho = \sum_c \alpha_c / \mu_c$ and whose class-$c$ reversed arrival rate equals $\alpha_c$, proving quasireversibility. Weak approximation extends insensitivity from phase-type mixtures to general finite-mean service distributions.
+
+## Remarks
+
+For a single station, the [Poisson occupancy of the M/G/∞ queue](../../../Probability/queueing-theory/infinite-server-and-loss-systems/poisson-occupancy-of-the-mg-infinity-queue.md) and the [insensitivity of the Erlang loss formula](../../../Probability/queueing-theory/infinite-server-and-loss-systems/insensitivity-of-the-erlang-loss-formula.md) are related insensitivity results.
 
 ## Depends on
 
@@ -38,7 +32,7 @@ Represent each service distribution $G_c$ as a countable mixture of finite Erlan
 
 ## Proof depends on
 
-- [Quasireversible Markovian queue](quasireversible-queue.md)
+- [Rate criterion for quasireversibility](quasireversibility-rate-criterion.md)
 
 ## Sources
 

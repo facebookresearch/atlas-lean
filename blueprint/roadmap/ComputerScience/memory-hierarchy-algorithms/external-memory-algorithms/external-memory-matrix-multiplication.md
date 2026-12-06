@@ -1,6 +1,6 @@
 # Blocked external-memory matrix multiplication
 
-Partitioning two $n \times n$ matrices into $s \times s$ submatrix blocks with $s = \lfloor \sqrt{M/3} \rfloor$ computes their classical product in $O(n^2/B + n^3/(B\sqrt{M}))$ I/Os in the external-memory model, matching the Hong–Kung lower bound.
+Partitioning two $n \times n$ matrices into $s \times s$ submatrix blocks with $s = \lfloor \sqrt{M/3} \rfloor$ computes their classical product in $O(n^2/B + n^3/(B\sqrt{M}))$ I/Os in the external-memory model.
 
 Consider the single-disk [external-memory model](the-external-memory-model.md) with internal memory capacity $M$ words and block size $B$ words satisfying $M \ge 3B^2$ (for row-major layout) or $M \ge 3B$ (for block-major layout), and let $A, B'$ be $n \times n$ matrices ($n \ge 1$).
 
@@ -10,7 +10,7 @@ $$
 O\!\left(\frac{n^2}{B} + \frac{n^3}{B\sqrt{M}}\right)
 $$
 
-I/Os. When $n \ge \sqrt{M}$, the $O(n^3 / (B\sqrt{M}))$ term dominates and is asymptotically optimal for classical $O(n^3)$-product algorithms.
+I/Os.
 
 ## Proof sketch
 
@@ -23,7 +23,6 @@ $$
 ## Depends on
 
 - [The external-memory model](the-external-memory-model.md)
-- [Hong–Kung red–blue I/O lower bound for classical matrix multiplication](../red-blue-pebble-game-and-io-lower-bounds/hong-kung-matrix-multiplication-red-blue-lower-bound.md)
 
 ## Proof depends on
 

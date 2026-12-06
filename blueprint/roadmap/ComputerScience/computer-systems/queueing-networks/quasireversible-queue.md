@@ -9,17 +9,13 @@ Following Kelly (Section 3.2), the queue $X$ is *quasireversible* if for every $
 1. the arrival processes of all classes $c \in C$ after time $t_0$; and
 2. the departure processes of all classes $c \in C$ prior to time $t_0$.
 
-In the countable-state case with stationary distribution $\pi$ and transition rates $q(x, y)$, quasireversibility is equivalent to: (i) for every class $c \in C$ and state $x \in \mathcal{S}$, the total class-$c$ arrival rate $\sum_{y \in A_c(x)} q(x, y)$ equals a state-independent constant $\alpha_c$ (independent Poisson arrival streams); and (ii) in the time-reversed process $X(-t)$, the total arrival rate of class-$c$ customers from every state $x$ (which corresponds to class-$c$ departures in the forward process) equals the same state-independent constant $\alpha_c$ (so departures of each class form independent Poisson processes of rate $\alpha_c$).
-
 ## Depends on
 
 - [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
-- [Detailed balance](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance.md)
 
 ## Proof depends on
 
-- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
-- [Detailed balance implies stationarity](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance-is-stationary.md)
+None.
 
 ## Sources
 
