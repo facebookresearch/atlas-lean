@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import MathlibExt.Probability.Distributions.NegativeBinomial
 public import MathlibExt.Probability.Distributions.PoissonKernel
 import MathlibExt.Probability.Distributions.Gamma
@@ -33,6 +32,15 @@ rate variation. A common-only marginal is negative binomial for `θ > 0`; a doub
 is not generally negative binomial. The independent-rate convolution in
 `MathlibExt.Probability.Distributions.PoissonMixtureSum` applies after fixing `U`, not after
 averaging the shared factor out.
+
+## References
+
+C. A. Vallejos, J. C. Marioni and S. Richardson, *BASiCS: Bayesian Analysis of Single-Cell
+Sequencing Data*, PLoS Comput. Biol. 11(6) (2015), e1004333,
+<https://doi.org/10.1371/journal.pcbi.1004333>, Materials and Methods, "The BASiCS model",
+Eqs. (1)–(5). With `mᵢ = φ_j^{I_i} s_j μ_i`, `U = ν_j / s_j`, `Vᵢ = ρ_ij` for biological genes
+and `δᵢ = 0` for spike-ins, `marginal_mean` gives Eq. (4), `marginal_variance` gives Eq. (5) and
+`marginal_mass_common_only` gives the negative binomial law stated after Eq. (1).
 -/
 
 public section
@@ -46,8 +54,8 @@ open scoped NNReal ENNReal Nat
 
 namespace ProbabilityTheory.SharedFactorPoisson
 
-/-- Unit-mean gamma factor with dispersion `d`, in the shape–rate convention.
-At zero dispersion use a point mass, not a gamma distribution with singular parameters. -/
+/-- **Unit-mean gamma factor.** The law `Gamma(1/d, 1/d)` (shape, rate) for dispersion `d > 0`,
+and the point mass at `1` for `d = 0`. -/
 @[expose] noncomputable def factor (d : ℝ≥0) : Measure ℝ :=
   if d = 0 then Measure.dirac 1 else gammaMeasure (d : ℝ)⁻¹ (d : ℝ)⁻¹
 
@@ -81,8 +89,8 @@ private lemma factor_second (d : ℝ≥0) : ∫ x, x ^ 2 ∂factor d = 1 + (d : 
     have hd : (d : ℝ) ≠ 0 := by exact_mod_cast h
     field_simp [hd]
 
-/-- Distribution of a single rate `m U V`, obtained by multiplying independent factors
-of dispersions `θ` and `δ`. -/
+/-- **Law of a shared-factor rate.** The law of `m U V` for independent `U ~ factor θ` and
+`V ~ factor δ`. -/
 @[expose] noncomputable def rateLaw (m θ δ : ℝ≥0) : Measure ℝ :=
   ((factor θ).prod (factor δ)).map fun z : ℝ × ℝ => (m : ℝ) * z.1 * z.2
 
@@ -97,13 +105,13 @@ private lemma product_nonneg (m θ δ : ℝ≥0) :
   filter_upwards [factor_nonneg δ] with v hv
   exact mul_nonneg (mul_nonneg m.2 hu) hv
 
-/-- Almost every product rate is nonnegative, including when either factor is deterministic. -/
+/-- **Nonnegative rates.** Almost every rate `m U V` under `rateLaw m θ δ` is nonnegative. -/
 theorem rate_nonneg (m θ δ : ℝ≥0) : ∀ᵐ x ∂rateLaw m θ δ, 0 ≤ x := by
   unfold rateLaw
   exact (ae_map_iff (by fun_prop) measurableSet_Ici).2 (product_nonneg m θ δ)
 
-/-- Every raw rate moment factors into the corresponding moments of the two independent
-multipliers, scaled by the power of the mean. -/
+/-- **Raw moments of a shared-factor rate.** `E[(m U V)ⁿ] = mⁿ E[Uⁿ] E[Vⁿ]` for independent
+`U ~ factor θ` and `V ~ factor δ`. -/
 theorem rate_pow (m θ δ : ℝ≥0) (n : ℕ) :
     ∫ r, r ^ n ∂rateLaw m θ δ =
       (m : ℝ) ^ n * (∫ u, u ^ n ∂factor θ) * ∫ v, v ^ n ∂factor δ := by
@@ -124,9 +132,8 @@ private lemma rate_square_integrable (m θ δ : ℝ≥0) :
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Finite vector of Poisson counts: condition on one shared factor and independent local
-factors, then sample from the product Poisson kernel. The conversion to nonnegative rates
-changes no rate on the support of the factor law. -/
+/-- **Shared-factor Poisson law.** The law on `ι → ℕ` of counts that, given independent
+`U ~ factor θ` and `Vᵢ ~ factor (δ i)`, are independent Poisson with means `mᵢ U Vᵢ`. -/
 @[expose] noncomputable def law (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) : Measure (ι → ℕ) :=
   ((factor θ).prod (Measure.pi fun i => factor (δ i))).bind
     (fun z => piPoissonKernel ι (fun i => ((m i : ℝ) * z.1 * z.2 i).toNNReal))
@@ -177,7 +184,8 @@ private lemma coe_rate_ae (m δ : ι → ℝ≥0) (θ : ℝ≥0) (i : ι) :
   exact ((ae_map_iff hr.aemeasurable measurableSet_Ici).1 hn).mono
     fun _ h => Real.coe_toNNReal _ h
 
-/-- The law of coordinate `i` has exactly the mixed Poisson masses of its product rate. -/
+/-- **Marginal masses.** `P(Nᵢ = k)` is the Poisson mixture mass at `k` over the rate law
+`rateLaw (m i) θ (δ i)`. -/
 theorem marginal_mass (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) (i : ι) (k : ℕ) :
     (law m θ δ).real {x | x i = k} = poissonMixtureReal (rateLaw (m i) θ (δ i)) k := by
   let κ := fun z => piPoissonKernel ι (rates m z)
@@ -209,7 +217,7 @@ theorem marginal_mass (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) 
     _ = ENNReal.ofReal (w (rates m z i : ℝ)) := by simp only [poissonMeasure_singleton, w]
     _ = _ := congrArg (fun r : ℝ => ENNReal.ofReal (w r)) hz
 
-/-- The mean of coordinate `i` is `m i`, including at zero mean. -/
+/-- **Mean of a shared-factor Poisson count.** `∑ k P(Nᵢ = k) = mᵢ`, including at `mᵢ = 0`. -/
 theorem marginal_mean (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) (i : ι) :
     HasSum (fun k : ℕ => (k : ℝ) * (law m θ δ).real {x | x i = k}) (m i : ℝ) := by
   have hs := rate_square_integrable (m i) θ (δ i)
@@ -221,8 +229,9 @@ theorem marginal_mean (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) 
   simpa only [hmean] using hasSum_mul_poissonMixtureReal (rate_nonneg (m i) θ (δ i))
     (hL.integrable one_le_two)
 
-/-- The variance, as the second raw moment minus the mean squared. Disabling the local
-factor sets `δ i = 0` and leaves only `m i + θ * (m i)²`. -/
+/-- **Variance of a shared-factor Poisson count.**
+`∑ k² P(Nᵢ = k) − (∑ k P(Nᵢ = k))² = mᵢ + mᵢ² (θ + δᵢ (1 + θ))`; with `δᵢ = 0` this is
+`mᵢ + θ mᵢ²`. -/
 theorem marginal_variance (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) (i : ι) :
     (∑' k : ℕ, (k : ℝ) ^ 2 * (law m θ δ).real {x | x i = k}) -
         (∑' k : ℕ, (k : ℝ) * (law m θ δ).real {x | x i = k}) ^ 2 =
@@ -236,9 +245,8 @@ theorem marginal_variance (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ�
   rw [h]
   ring
 
-/-- If the local factor is disabled, positive shared dispersion gives a negative binomial
-marginal of size `1/θ`. When the mean is zero this is the point mass at zero; only the
-positive-mean case uses the gamma rate `1/(θ mᵢ)`. -/
+/-- **Common-only marginal.** If `δᵢ = 0` and `θ > 0`, then `Nᵢ` is negative binomial with
+size `1/θ` and mean `mᵢ`; for `mᵢ = 0` this is the point mass at zero. -/
 theorem marginal_mass_common_only (m : ι → ℝ≥0) {θ : ℝ≥0} (hθ : θ ≠ 0)
     (δ : ι → ℝ≥0) (i : ι) (hi : δ i = 0) (k : ℕ) :
     (law m θ δ).real {x | x i = k} = negBinomialReal (θ : ℝ)⁻¹ (m i : ℝ) k := by
@@ -273,9 +281,8 @@ private lemma pi_cross {α : Type*} [MeasurableSpace α] (ν : ι → Measure α
         ((hf.comp measurable_fst).mul (hf.comp measurable_snd)).aestronglyMeasurable).symm
     _ = _ := by rw [hp, integral_prod_mul f f]
 
-/-- For distinct coordinates the mixed raw count moment is `mᵢ mⱼ (1 + θ)`, independent
-of both local dispersions. Subtracting the two marginal means' product leaves `mᵢ mⱼ θ`.
-Independence is used only under the conditional Poisson law and among the local factors. -/
+/-- **Cross moment of shared-factor Poisson counts.** For `i ≠ j`, `E[Nᵢ Nⱼ] = mᵢ mⱼ (1 + θ)`,
+independent of both local dispersions. -/
 theorem cross_moment (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) {i j : ι} (hij : i ≠ j) :
     ∫ n, (n i : ℝ) * (n j : ℝ) ∂law m θ δ = (m i : ℝ) * (m j : ℝ) * (1 + (θ : ℝ)) := by
   let κ := fun z => piPoissonKernel ι (rates m z)
