@@ -113511,6 +113511,7 @@
 "Matroid.finiteUnion_indep_iff": "5840ff32b48376ef",
 "Matroid.hasPackingCovering_iff": "f1e996b5ae425b93",
 "Matroid.isMultilinearOver_iff_exists_cArrangement": "25addeef86a13162",
+"Matroid.self_dual_infinite_counterexample": "06164811f5650bfe",
 "MatroidPrefix.ArrivalOrder": "bb8673dcb2ce99a5",
 "MatroidPrefix.BitSeed": "2d88ee6dc15980a5",
 "MatroidPrefix.HiddenRule": "5617c88a96349820",
