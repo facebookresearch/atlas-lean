@@ -6,7 +6,9 @@ $$Q_n(x) = f[x_0] + f[x_0, x_1](x - x_0) + \cdots + f[x_0, \dots, x_n] \prod_{k=
 
 in terms of the [divided differences](divided-differences.md) of $f$. Equivalently $Q_j(x) = Q_{j-1}(x) + f[x_0, \dots, x_j] \prod_{k < j} (x - x_k)$ for $1 \le j \le n$, so adding a node adds one term.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Divided differences](divided-differences.md)
 
