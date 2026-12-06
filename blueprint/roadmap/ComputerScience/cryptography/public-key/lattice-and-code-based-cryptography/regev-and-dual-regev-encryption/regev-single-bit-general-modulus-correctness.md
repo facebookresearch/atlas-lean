@@ -35,10 +35,6 @@ $$
 
 Thus $m$ is strictly closer than $1 - m$ for both message bits. For multi-sample public-key encryption with $r \in \{0, 1\}^m$, the same bound applies to the accumulated error $e = \langle r, e_{\mathrm{pk}} \rangle$.
 
-## Expansion
-
-Derived here, not stated in the cited sources: the condition $|e| < h / 2$ is equivalent to $4|e| < q$ when $q$ is even and to $|e| \le \lfloor (q - 2)/4 \rfloor$ when $q$ is odd, and decoding has the strict margin $d_q(r, mh) = |e| < h - |e| \le d_q(r, (1 - m)h)$.
-
 ## Depends on
 
 - [Half-modulus encoding of a bit tolerates errors below $q/4$](../lattice-trapdoors/half-modulus-bit-decoding.md)

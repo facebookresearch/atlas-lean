@@ -8,7 +8,7 @@ $$
 q \ge \beta \sqrt{N} \cdot \omega(\log N).
 $$
 
-Here $\mathrm{Module\text{-}SIS}_{d, m, q, \beta}$ is Langlois–Stehlé's M-SIS (Definition 3.5): given a uniform $A \in R_q^{d \times m}$, find $z \in R^m$ with $A z = 0 \bmod q$ and $0 < \|z\| \le \beta$, where $\|z\|$ is the Euclidean norm of the canonical embedding of $z$.
+Here $\mathrm{Module\text{-}SIS}_{d, m, q, \beta}$ is Langlois–Stehlé's M-SIS (Definition 3.5): given a uniform $A \in R_q^{d \times m}$, find $z \in R^m$ with $A z = 0 \bmod q$ and $0 < \|z\| \le \beta$, where $\|z\|$ is the Euclidean norm of the canonical embedding of $z$ (not the coefficient bound of the linked Module-SIS page).
 
 If there exists a probabilistic polynomial-time algorithm solving average-case $\mathrm{Module\text{-}SIS}_{d, m, q, \beta}$ over $R_q = R / q R$ with non-negligible probability, then there exists a probabilistic polynomial-time algorithm solving worst-case $\mathrm{Mod\text{-}GIVP}^{\eta_\varepsilon}_\gamma$ on every rank-$d$ module lattice $M \subset K^d$ for $\gamma \ge \beta \sqrt{N} \cdot \omega(\sqrt{\log N})$.
 
@@ -17,8 +17,6 @@ If there exists a probabilistic polynomial-time algorithm solving average-case $
 Follow Langlois–Stehlé (Theorem 3.6) by lifting the Micciancio–Regev Gaussian combining step and iterative basis-shortening reduction from arbitrary integer lattices to rank-$d$ $R$-modules, controlling the ring expansion factor in the canonical embedding so that the module-valued SIS combination yields $d$ $K$-linearly independent (and hence $N = nd$ $\mathbb{R}$-linearly independent) vectors of length at most $\gamma \cdot \eta_\varepsilon(M)$.
 
 ## Expansion
-
-Derived here, not stated by Langlois–Stehlé: through the smoothing-parameter bound $\eta_\varepsilon(M) \le \lambda_N(M) \cdot \omega(\sqrt{\log N})$, the reduction also solves $\mathrm{Module\text{-}SIVP}_{\gamma'}$ for $\gamma' = \beta \sqrt{N} \cdot \omega(\log N)$.
 
 Decompose into: (1) definition of rank-$d$ module lattices over $R = \mathbb{Z}[X]/(X^n + 1)$ and $\mathrm{Mod\text{-}GIVP}^{\eta_\varepsilon}_\gamma$ in the canonical embedding; (2) the module smoothing-parameter bound and regularity lemma for $R_q^d$; (3) the module combining step producing $R_q$-uniform Module-SIS challenges from discrete Gaussian samples on $q^{-1} M$; and (4) iterative shortening of a $K$-independent set of module vectors.
 

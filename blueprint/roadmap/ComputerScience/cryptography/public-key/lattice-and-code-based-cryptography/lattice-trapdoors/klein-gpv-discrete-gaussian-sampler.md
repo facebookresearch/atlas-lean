@@ -22,10 +22,6 @@ $$
 
 Factor the Gaussian weight $\rho_{s, c}(v) = \prod_{i=1}^n \rho_{s_i', c_i'}(z_i)$ orthogonally along the Gram–Schmidt subspaces $\widetilde{b}_n, \dots, \widetilde{b}_1$. At each step $i$, because $s_i' = s / \|\widetilde{b}_i\|_2 \ge \eta_\varepsilon(\mathbb{Z})$, the normalizing mass $\rho_{s_i', c_i'}(\mathbb{Z})$ lies within relative factor $(1 - \varepsilon)/(1 + \varepsilon)$ of $\rho_{s_i'}(\mathbb{Z})$ independently of the shifted center $c_i'$. Multiplying these $n$ relative bounds shows that every lattice point $v \in \Lambda$ receives probability within a factor $((1 + \varepsilon)/(1 - \varepsilon))^n$ of $D_{\Lambda, s, c}(v)$.
 
-## Expansion
-
-Derived here, not stated in the cited sources: the bound is at most $3 n \varepsilon$ whenever $n \varepsilon \le 1/4$.
-
 ## Depends on
 
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)

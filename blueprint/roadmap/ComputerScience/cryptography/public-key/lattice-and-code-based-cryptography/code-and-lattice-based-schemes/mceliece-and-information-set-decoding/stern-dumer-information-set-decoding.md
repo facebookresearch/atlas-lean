@@ -8,25 +8,13 @@ Whenever the error vector $e$ matches the split $(p_1, p_2, t - p)$, its pair $(
 
 ## Proof sketch
 
-Counting ordered partitions of $\{1, \dots, n\}$ into $(J_1, J_2, K)$ of sizes $(k_1, k_2, n - k - \ell)$ in which the $t$-element support of $e$ intersects the three parts in sizes $(p_1, p_2, t - p)$ gives the multivariate hypergeometric probability $p_{\mathrm{SD}}$. Because the top $\ell$ rows vanish on $K$, the top-$\ell$ syndrome constraint
+Because the top $\ell$ rows vanish on $K$, the top-$\ell$ syndrome constraint
 
 $$
 H_{\mathrm{top}, J_1} e_{J_1}^{\mathsf T} + H_{\mathrm{top}, J_2} e_{J_2}^{\mathsf T} = s_{\mathrm{top}}
 $$
 
-holds necessarily for the true error vector, so hash-table lookup on the $\ell$-bit projection finds it. For uniform $H$, any incorrect pair $(v_1, v_2)$ collides on the $\ell$ top bits with probability $2^{-\ell}$, giving expected false-positive checks at most $L_1 L_2 / 2^\ell$.
-
-## Expansion
-
-Derived here, not stated in the cited sources:
-
-1. The probability that a fixed weight-$t$ error vector $e$ has weights $p_1$ on $J_1$, $p_2$ on $J_2$, and $t - p$ on $K$ is
-
-$$
-p_{\mathrm{SD}}(n, k, t; \ell, p_1, p_2) = \frac{\binom{k_1}{p_1}\binom{k_2}{p_2}\binom{n - k - \ell}{t - p}}{\binom{n}{t}}.
-$$
-
-2. For a uniformly random parity-check matrix $H$, each incorrect pair $(v_1, v_2)$ collides on the top $\ell$ bits with probability $2^{-\ell}$, so the expected number of false-positive collisions checked per iteration is at most $L_1 L_2 / 2^\ell$.
+holds necessarily for the true error vector, so hash-table lookup on the $\ell$-bit projection finds it.
 
 ## Depends on
 
