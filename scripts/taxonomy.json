@@ -22690,6 +22690,7 @@
   "MathlibExt/Analysis/Fourier/AddCircleMulti/Derivative": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Fourier coefficients of derivatives on the torus"},
   "WantedExt/Analysis/WignerSemicircleWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Analysis/WirsingConstantWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Gauss–Kuzmin–Wirsing operator"},
+  "WantedExt/Biology/AdditionalPrefixQGramWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Additional-prefix q-gram filtering"},
   "WantedExt/Biology/AttractorsReachabilityWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Time-delay Boolean networks"},
   "WantedExt/Biology/BDeuPurityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/Biophysics/AntitheticIntegralFeedbackWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Antithetic integral feedback"},
