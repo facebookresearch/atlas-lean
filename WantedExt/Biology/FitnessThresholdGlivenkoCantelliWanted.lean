@@ -15,8 +15,9 @@ public import Mathlib.Probability.HasLaw
 /-!
 # Glivenko–Cantelli theorem for the fitness-threshold ecosystem
 
-The empirical fitness distribution of the Guiol–Machado–Schinazi species-survival
-model converges uniformly, almost surely, to the uniform law on `[f_c, 1]`.
+When `E I₋ < E I₊`, the empirical fitness distribution of the Michael–Volkov generalization
+of the Guiol–Machado–Schinazi species-survival model converges uniformly, almost surely, to the
+uniform law on `[f_c, 1]`.
 -/
 
 @[expose] public section
@@ -26,28 +27,28 @@ namespace WantedExt.Biology.FitnessThresholdGlivenkoCantelliWanted
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped ENNReal
 
-/-- The mean positive part `E I₊` of the increment law `μ`, as an extended
-nonnegative real, so an infinite positive mean is `⊤`. For `x : ℤ`, `x.toNat`
-is `max x 0` as a natural number. -/
+/-- The mean positive part `E I₊` of the increment law `μ`, where `x₊ = max(x, 0)`, as an
+extended nonnegative real, so an infinite positive mean is the value `+∞`. -/
 noncomputable def posMean (μ : Measure ℤ) : ℝ≥0∞ :=
   ∫⁻ x, ((x.toNat : ℕ) : ℝ≥0∞) ∂μ
 
-/-- The mean negative part `E I₋` of the increment law `μ`. For `x : ℤ`,
-`(-x).toNat` is `max (-x) 0` as a natural number. -/
+/-- The mean negative part `E I₋` of the increment law `μ`, where `x₋ = max(-x, 0)`, as an
+extended nonnegative real. -/
 noncomputable def negMean (μ : Measure ℤ) : ℝ≥0∞ :=
   ∫⁻ x, (((-x).toNat : ℕ) : ℝ≥0∞) ∂μ
 
-/-- The critical fitness `f_c = E I₋ / E I₊`. Under the source hypothesis
-`E I₋ < E I₊` this lies in `[0, 1)`; with `E I₊ = ∞` (hence `E I₋ < ∞`) the
-extended quotient is `0`, so `f_c = 0`. -/
+/-- The critical fitness `f_c = E I₋ / E I₊`. Under the hypothesis `E I₋ < E I₊` of Ben-Ari
+(arXiv:1210.1112) this lies in `[0, 1)`; with `E I₊ = ∞` (hence `E I₋ < ∞`) the extended
+quotient is `0`, so `f_c = 0`. -/
 noncomputable def criticalFitness (μ : Measure ℤ) : ℝ :=
   (negMean μ / posMean μ).toReal
 
 /-- The number `C_j(f)` of members born at step `j ≥ 1` with fitness at most `f`:
-among the `(I_j)₊` newborns, those whose fitness mark `U j i` lies below `f`.
-With `(I_j)₊ = 0` (no births at step `j`) the count is `0`. The source draws all
-fitness marks from one `U[0,1]` stream; the per-step array `U` gives the same
-joint law of the birth counts. -/
+among the `(I_j)₊` newborns, those whose fitness mark `U j i` is at most `f`.
+With `(I_j)₊ = 0` (no births at step `j`) the count is `0`. Ben-Ari (arXiv:1210.1112) draws
+all fitness marks from one `U[0,1]` stream, while here they are indexed by step and newborn;
+that the two give the same joint law of the birth counts is a modelling remark, not proved
+here. -/
 noncomputable def birthCount {Ω : Type*} (I : ℕ → Ω → ℤ)
     (U : ℕ → ℕ → Ω → unitInterval) (j : ℕ) (f : unitInterval) (ω : Ω) : ℕ := by
   classical
@@ -68,9 +69,9 @@ noncomputable def runningMin {Ω : Type*} (I : ℕ → Ω → ℤ)
   | n + 1 => min (runningMin I U f ω n) (partialSum I U (n + 1) f ω)
 
 /-- The number `L_n(f)` of members at time `n` with fitness at most `f`, via the
-reflected-walk representation `L_n(f) = S_n(f) - M_n(f)` (Lemma 1 of the
-source). At `f = 1` this is the population size `X_n`, since every fitness mark
-lies in `[0,1]`. -/
+reflected-walk representation `L_n(f) = S_n(f) - M_n(f)` (Ben-Ari, arXiv:1210.1112,
+Lemma 1). At `f = 1` this is the population size `X_n`, since every fitness mark lies in
+`[0,1]`, as the paper remarks after its recursion (1). -/
 noncomputable def levelCount {Ω : Type*} (I : ℕ → Ω → ℤ)
     (U : ℕ → ℕ → Ω → unitInterval) (n : ℕ) (f : unitInterval) (ω : Ω) : ℤ :=
   partialSum I U n f ω - runningMin I U f ω n
@@ -82,21 +83,22 @@ noncomputable def empiricalCDF {Ω : Type*} (I : ℕ → Ω → ℤ)
   if levelCount I U n 1 ω = 0 then 0
   else (levelCount I U n f ω : ℝ) / (levelCount I U n 1 ω : ℝ)
 
-/-- The distribution function `F(f) = (min f 1 - f_c)₊ / (1 - f_c)` of the
-`U[f_c, 1]` law. Real division is totalized; under the source hypothesis
-`f_c < 1`, so the denominator is positive. -/
+/-- The distribution function `F(f) = (min(f, 1) - f_c)₊ / (1 - f_c)` of the `U[f_c, 1]` law,
+with `F := 0` when `f_c = 1`. The denominator is positive when `f_c < 1`, which follows from
+the hypothesis `E I₋ < E I₊` of Ben-Ari (arXiv:1210.1112). -/
 noncomputable def limitCDF (μ : Measure ℤ) (f : unitInterval) : ℝ :=
   max (min (f : ℝ) 1 - criticalFitness μ) 0 / (1 - criticalFitness μ)
 
 /-- **Glivenko–Cantelli theorem for the fitness-threshold ecosystem (Ben-Ari,
-arXiv:1210.1112, Theorem 1).** In the Guiol–Machado–Schinazi model of species
-survival, with i.i.d. `ℤ`-valued increments `I` of law `μ` and independent
-`U[0,1]` fitness marks `U` at every birth, assume `E I₋ < E I₊ ≤ ∞`. Then the
+arXiv:1210.1112, Theorem 1).** In the Michael–Volkov generalization of the
+Guiol–Machado–Schinazi model of species survival, with i.i.d. `ℤ`-valued increments `I` of law
+`μ` and independent `U[0,1]` fitness marks `U` at every birth, assume `E I₋ < E I₊ ≤ ∞`. Then the
 empirical fitness distribution `F̂_n` converges uniformly on `[0,1]` to the
 distribution function `F` of the `U[f_c, 1]` law, almost surely:
 `lim_n sup_f |F̂_n(f) - F(f)| = 0`. The surviving fitnesses are asymptotically
-uniform above the sharp threshold `f_c = E I₋ / E I₊`. Under this hypothesis the
-population size tends to infinity almost surely.
+uniform above the sharp threshold `f_c = E I₋ / E I₊`. As background, the source remarks that
+under this hypothesis the population size tends to infinity almost surely; the statement does
+not include this.
 
 Steps are numbered from `1` as in the source; the `0`-indexed copies `I 0` and
 `U 0` are further independent copies unused by the construction. Count
