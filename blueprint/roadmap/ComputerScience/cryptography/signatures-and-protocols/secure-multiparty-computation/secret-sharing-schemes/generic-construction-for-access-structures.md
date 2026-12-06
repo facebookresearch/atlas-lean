@@ -6,7 +6,9 @@ Let $\mathcal{A}$ be any monotone access structure on a finite set of parties, t
 
 An unauthorized coalition $S$ misses at least one member of every authorized $J$, so its pieces of each additive sharing are uniform and independent; the independent sharings for different $J$ make the whole view uniform.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Additive $n$-out-of-$n$ secret sharing](additive-secret-sharing.md)
 
