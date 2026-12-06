@@ -3,7 +3,6 @@
 A coloured digraph is a best match graph exactly when the tree that BUILD produces from its informative triples explains it again. That tree is then the unique least resolved explanation. The two-colour reduction needs an extra equality check and a sink-free hypothesis.
 
 - [Lca Cluster](lca-cluster.md)
-- [Best Match Graph](best-match-graph.md)
 - [Explains](explains.md)
 - [Is Best Match Graph](is-best-match-graph.md)
 - [Informative Triples](informative-triples.md)
