@@ -14,6 +14,7 @@ on algebraic geometry: the image of a complete variety under a regular map is cl
 - [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 - [Homomorphisms of abelian schemes and commutativity](../../homomorphisms-of-abelian-schemes.md), for
   homomorphisms of abelian varieties
+- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
 
 ## Proof depends on
 
@@ -27,5 +28,6 @@ This node has no prerequisites.
   separated, then α is proper (Hartshorne 1977, p102). We apply this to the sequence of maps
   A → B → pt to deduce that α is proper").
 - J. S. Milne, *Algebraic Geometry*, course notes, version 5.10 (2008),
-  <https://www.jmilne.org/math/CourseNotes/AG510.pdf>: Chapter 7, Proposition 7.3 (c), p. 123 ("For
+  <https://www.jmilne.org/math/CourseNotes/AG510.pdf>: Chapter 7 ("Throughout this chapter, k is an
+  algebraically closed field"), Proposition 7.3 (c), p. 123 ("Let V be a complete variety. … (c) For
   any morphism φ: V → W, φ(V) is closed and complete").

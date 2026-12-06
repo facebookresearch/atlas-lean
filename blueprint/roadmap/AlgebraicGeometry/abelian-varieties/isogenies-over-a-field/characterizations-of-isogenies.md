@@ -34,8 +34,7 @@ This node is still to be broken down at one step. A good expansion states and li
   these fibres being
   [translates of the kernel](characterizations-of-isogenies-proof/fibres-are-translates-of-the-kernel.md)
   after an extension of scalars, its dimension over $k(b)$ is the same at every point $b$ of $B$.
-  Milne's proof uses this step without a citation, and no source cited here states it; a Stacks
-  Project locator for it is still to be read.
+  Milne's proof uses this step without a citation. No source cited here states this step.
 
 ## Depends on
 

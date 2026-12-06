@@ -1,12 +1,12 @@
 # Theorem on the dimension of fibres
 
 Let $k$ be an algebraically closed field and $\varphi \colon W \to V$ a dominating regular map of
-irreducible varieties over $k$. Then, for every point $P$ of $\varphi(W)$,
+irreducible varieties over $k$. Then, for every closed point $P$ of $\varphi(W)$,
 
 $$\dim \varphi^{-1}(P) \ge \dim W - \dim V,$$
 
-and there is a nonempty open subset $U$ of $V$ such that, for every point $P$ of $U$, the fibre
-$\varphi^{-1}(P)$ is nonempty and $\dim \varphi^{-1}(P) = \dim W - \dim V$.
+and there is a nonempty open subset $U$ of $V$ such that, for every closed point $P$ of $U$, the
+fibre $\varphi^{-1}(P)$ is nonempty and $\dim \varphi^{-1}(P) = \dim W - \dim V$.
 
 Milne's proof: for the inequality, shrink $V$ to an affine neighbourhood of $P$ on which $P$ is the
 zero set of $\dim V$ regular functions; $\varphi^{-1}(P)$ is the zero set of their composites with
@@ -17,7 +17,7 @@ closed subset of $V$, which bounds $\dim \varphi^{-1}(P)$ from above there.
 
 ## Depends on
 
-This node has no prerequisites.
+- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
 
 ## Proof depends on
 
