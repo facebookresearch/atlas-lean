@@ -6,7 +6,9 @@ Let $\Pi'$ be a Sigma protocol for $\mathcal{R}'$, and let $g : Y \to Y'$ be a s
 
 A false statement $y$ of $\mathcal{R}$ maps to a false statement $g(y)$ of $\mathcal{R}'$. For special soundness: on a false statement, for each commitment at most one challenge can be answered acceptably, else the extractor would produce a witness.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [A Sigma protocol](../../zero-knowledge-proofs/sigma-protocol.md)
 - [Special soundness of a Sigma protocol](../../zero-knowledge-proofs/special-sound.md)
