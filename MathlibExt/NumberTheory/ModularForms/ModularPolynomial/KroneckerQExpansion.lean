@@ -6,6 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`MathlibExt/NumberTheory/ModularForms/ModularPolynomial/Symmetry.lean` (this repository), the
+proof of `ModularCurve.exists_phiIrreducible_evalSymm`: the opening of the proof of the private
+`ModularCurve.map_evOver_Zζ`, from the cyclotomic field and its primitive `p`-th root of unity to
+the modular polynomial data with descended coefficients, follows it closely. That proof is in
+turn adapted from
+`Theorems/Thm_ModularCurve_exists_phiIrreducible_evalSymm.lean` and
+`P2M/Sol/S_ModularCurve_exists_phiIrreducible_evalSymm.lean`
+(https://github.com/anthropics/fermats-last-theorem), compared with the source files at commit
+`6e837e75355538c7f80bab5b956861e86c4eacc2`, whose notice reads:
+
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The upstream NOTICE also credits:
+Mathlib — https://github.com/leanprover-community/mathlib4
+Copyright (c) the respective Mathlib authors, as recorded in the headers of the
+Mathlib source files.
+Released under the Apache License, Version 2.0.
+
+Adaptations copyright (c) Meta Platforms, Inc. and affiliates, under the
+license in the root LICENSE file.
+-/
+
 module
 
 public import MathlibExt.NumberTheory.ModularForms.ModularPolynomial.Symmetry
@@ -22,7 +47,7 @@ For a prime `p`, let `j̄ ∈ 𝔽_p((q))` be the reduction modulo `p` of the in
 (`ModularCurve.ModularPolynomialData.map_eval₂_jqInt_zmod`).
 
 With `t = q^{1/p}`, `Φ_p(j(t^p), Y) = (Y - j(t^{p²})) ∏_b (Y - j(ζ^b t))` holds over
-`ℤ[ζ_p] = ℤ[x]/(Φ_p(x))`, transferred from the coset product over `ℚ(ζ_p)`
+`ℤ[ζ_p] = ℤ[x]/(1 + x + ⋯ + x^{p-1})`, transferred from the coset product over `ℚ(ζ_p)`
 (`ModularCurve.PhiGen.splits_of_coeff_evalAtJ_eq`). Reducing along `x ↦ 1` sends every
 `j(ζ^b t)` to `j̄(t)`, and Frobenius on Laurent series over `𝔽_p`
 (`LaurentSeries.coeff_pow_expChar`) gives `j̄(t)^p = j̄(t^p)` and `j̄(t^{p²}) = j̄(t^p)^p`.
@@ -40,11 +65,12 @@ open Polynomial
 
 namespace ModularCurve
 
-/-- The `q`-expansion of `j` with integer coefficients, `q⁻¹ · jNum`. -/
+/-- The Laurent expansion of the modular invariant `j` at infinity, with coefficients in `ℤ`. -/
 noncomputable def jqInt : LaurentSeries ℤ :=
   HahnSeries.single (-1) 1 * HahnSeries.ofPowerSeries ℤ ℤ jNum
 
-/-- The integral `q`-expansion of `j` maps to `jq`. -/
+/-- Applying the inclusion `ℤ → ℚ` coefficientwise to the integral Laurent expansion of `j` gives
+its rational Laurent expansion `jq`. -/
 theorem coeffMap_jqInt : coeffMap (Int.castRingHom ℚ) jqInt = jq := by
   ext k
   rw [coeffMap_coeff, jqInt]
@@ -65,16 +91,16 @@ theorem coeffMap_jqInt : coeffMap (Int.castRingHom ℚ) jqInt = jq := by
       simp only [Nat.castOrderEmbedding_apply] at hm
       omega
 
-/-- `ℤ[ζ_p]`, as `ℤ[x]/(Φ_p(x))`. -/
+/-- `ℤ[ζ_p]`, as `ℤ[x]/(1 + x + ⋯ + x^{p-1})`. -/
 private abbrev Zζ (p : ℕ) := AdjoinRoot (cyclotomic p ℤ)
 
-/-- The embedding `ℤ[ζ_p] → K` sending `x` to a primitive `p`-th root of unity `ζ`. -/
+/-- The ring homomorphism `ℤ[ζ_p] → K` sending `x` to a primitive `p`-th root of unity `ζ`. -/
 private noncomputable def toK {K : Type*} [Field K] (p : ℕ) [hp : Fact p.Prime] {ζ : K}
     (hζ : IsPrimitiveRoot ζ p) : Zζ p →+* K :=
   AdjoinRoot.lift (algebraMap ℤ K) ζ (by
     rw [eval₂_eq_eval_map, map_cyclotomic]; exact hζ.isRoot_cyclotomic hp.out.pos)
 
-/-- The embedding `ℤ[ζ_p] → K` is injective. -/
+/-- In characteristic zero, the ring homomorphism `ℤ[ζ_p] → K` is injective. -/
 private theorem toK_injective {K : Type*} [Field K] [CharZero K] (p : ℕ) [hp : Fact p.Prime]
     {ζ : K} (hζ : IsPrimitiveRoot ζ p) : Function.Injective (toK p hζ) := by
   rw [injective_iff_map_eq_zero]
@@ -157,7 +183,7 @@ private theorem map_evOver_Zζ (p : ℕ) [hp : Fact p.Prime] (data : ModularPoly
       rfl
   have htw : ∀ b : Fin p, coeffMap ι (qTwist (rootUnit p ^ (b : ℕ)) (jqOver (Zζ p))) =
       qTwist (hzu.unit ^ (b : ℕ)) (coeffEmb K jq) := fun b => by
-    rw [PhiGen.coeffMap_qTwist ι _ (hzu.unit ^ (b : ℕ)) (by
+    rw [coeffMap_qTwist ι _ (hzu.unit ^ (b : ℕ)) (by
       rw [← hroot, Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val, map_pow, Units.coe_map]
       rfl), hjq]
   rw [hev, hsplit, PhiGen.phiProd, Fin.prod_univ_succ, Polynomial.map_mul, Polynomial.map_prod]
@@ -176,10 +202,11 @@ private theorem jqOver_ZMod_pow (p : ℕ) [hp : Fact p.Prime] :
     simp only [dvd_mul_right, ↓reduceIte, Int.mul_ediv_cancel_left _ hpz, qExpand_coeff_mul]
   · simp only [hn, ↓reduceIte, qExpand_coeff_of_not_dvd p _ hn]
 
-/-- **The Kronecker congruence on `q`-expansions.** Let `p` be a prime, `Φ_p ∈ ℤ[X][Y]` the
-polynomial of modular polynomial data of level `p`, and `j̄ ∈ 𝔽_p((q))` the reduction modulo `p`
-of the integral `q`-expansion of `j`. Then, in `𝔽_p((q))[Y]`,
-`Φ_p(j̄, Y) = (Y - j̄^p)(Y^p - j̄)`.
+/-- **The Kronecker congruence on `q`-expansions.** Let `p` be a prime, `Φ_p ∈ ℤ[X][Y]`,
+monic in `Y` of degree `p + 1` with `Φ_p(j, j(q^p)) = 0` (the polynomial of
+`ModularPolynomialData p`, unique for prime `p` by `ModularPolynomialData.eq_of_prime`), and
+`j̄ ∈ 𝔽_p((q))` the reduction modulo `p` of the integral `q`-expansion of `j`. Then, in
+`𝔽_p((q))[Y]`, `Φ_p(j̄, Y) = (Y - j̄^p)(Y^p - j̄)`.
 
 Source: J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (22 March 2017),
 Theorem 6.1, p. 88, and the last paragraph of its proof, p. 90. -/
@@ -193,13 +220,10 @@ theorem ModularPolynomialData.map_eval₂_jqInt_zmod (p : ℕ) [hp : Fact p.Prim
   have hjF : coeffMap ρ (jqOver (Zζ p)) = jF := by
     rw [coeffMap_coeffMap, RingHom.ext_int (ρ.comp (Int.castRingHom (Zζ p)))
       (Int.castRingHom (ZMod p))]
-  have hroot : Units.map ρ.toMonoidHom (rootUnit p) = 1 := by
-    refine Units.ext ?_
-    simp [rootUnit, ρ, toZMod]
   have htw : ∀ b : Fin p, coeffMap ρ (qTwist (rootUnit p ^ (b : ℕ)) (jqOver (Zζ p))) = jF :=
     fun b => by
       have hρ : ρ (rootUnit p : Zζ p) = 1 := by simp [rootUnit, ρ, toZMod]
-      rw [PhiGen.coeffMap_qTwist ρ _ 1 (by
+      rw [coeffMap_qTwist ρ _ 1 (by
         rw [Units.val_pow_eq_pow_val, map_pow, hρ, one_pow, Units.val_one]), qTwist_one_apply,
         hjF]
   have h := congrArg (Polynomial.map (coeffMap ρ)) (map_evOver_Zζ p data)

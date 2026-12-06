@@ -7,6 +7,7 @@ Input decoding uses a list of three-slot clauses, a sign for each literal and ca
 ## Depends on
 
 - The exact two-to-one projection game, value and coded-input reduction model above.
+- [Finite-alphabet TM2 with binary input and output](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
 ## Proof depends on
 

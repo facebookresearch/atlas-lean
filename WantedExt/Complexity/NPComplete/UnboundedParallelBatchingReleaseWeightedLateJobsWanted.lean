@@ -20,20 +20,13 @@ batching), entry `1|p-batch;r_i|Σw_iU_i`.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedLateJobsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedLateJobs
-
-open BoundedParallelBatchingReleaseCompletion (IsBatchSequence completion)
-open UnboundedParallelBatchingReleaseWeightedTardiness
-  (UnboundedParallelBatchingReleaseWeightedTardinessInstance Job proc release dueDate weight
-    WellFormed)
 
 /-!
 # UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS WITH RELEASE DATES
@@ -47,10 +40,10 @@ late jobs, the jobs `j` with `C_j > d_j`, is at most `K`, where `C_j` is the com
 job `j`?
 
 The instance, the schedule and the well-formedness are those of
-`UnboundedParallelBatchingReleaseWeightedTardinessWanted` (`1|p-batch;r_i|Σw_iT_i`), reused
+`UnboundedParallelBatchingReleaseWeightedTardinessDefs` (`1|p-batch;r_i|Σw_iT_i`), reused
 unchanged: the jobs as quadruples `(p_j, r_j, d_j, w_j)` with the bound `K`, positive
 processing times, and parallel batching with unbounded batch size as in
-`BoundedParallelBatchingReleaseCompletionWanted` (batch sequence `IsBatchSequence`, job
+`BoundedParallelBatchingReleaseCompletionDefs` (batch sequence `IsBatchSequence`, job
 completion times `completion`): the jobs are partitioned into batches processed one after
 another, all jobs of a batch start together and complete together, and the processing time of a
 batch is the largest processing time of its jobs. Only the objective differs.
@@ -66,39 +59,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some parallel-batching schedule starts every job (at the start `S (B j)` of its batch) no
-earlier than its release date and has total weight of late jobs (`d_j < C_j`) at most `K`. -/
-def UnboundedParallelBatchingReleaseWeightedLateJobsFeasible
-    (i : UnboundedParallelBatchingReleaseWeightedTardinessInstance) : Prop :=
-  ∃ (B : Job i → ℕ) (S : ℕ → ℕ), IsBatchSequence (proc i) B S ∧
-    (∀ j, release i j ≤ S (B j)) ∧
-    ∑ j ∈ Finset.univ.filter (fun j => dueDate i j < completion (proc i) B S j), weight i j ≤
-      i.2
-
-open Classical in
-/-- UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS WITH RELEASE DATES as a decision
-problem over bitstrings. -/
-noncomputable def unboundedParallelBatchingReleaseWeightedLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnboundedParallelBatchingReleaseWeightedTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ UnboundedParallelBatchingReleaseWeightedLateJobsFeasible i)
-  | none => false
-
 /-- **UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS WITH RELEASE DATES
-(`1|p-batch;r_i|Σw_iU_i`) is NP-complete.** Source: Brucker et al. (1998); Brucker and Knust,
-class bat_p. -/
-public theorem_wanted unboundedParallelBatchingReleaseWeightedLateJobs_npComplete :
-    unboundedParallelBatchingReleaseWeightedLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unboundedParallelBatchingReleaseWeightedLateJobsDec
+(`1|p-batch;r_i|Σw_iU_i`) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted unboundedParallelBatchingReleaseWeightedLateJobs_mem_NP :
+    unboundedParallelBatchingReleaseWeightedLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS WITH RELEASE DATES
+(`1|p-batch;r_i|Σw_iU_i`).** The reduction is polynomial-time and preserves the decision on every
+bit string.
+
+For the underlying NP-hardness result: Brucker et al. (1998); Brucker and Knust, class bat_p. -/
+public theorem_wanted satDec_polyManyOneRed_unboundedParallelBatchingReleaseWeightedLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unboundedParallelBatchingReleaseWeightedLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedLateJobs
