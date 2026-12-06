@@ -28,7 +28,7 @@ $$\tilde X'(t) = \Lambda_{r \times r}(t)\, \tilde X(t),$$
 
 a system of $r$ decoupled scalar equations $\tilde X_j' = \lambda_j(t) \tilde X_j$ with only $r$ unknown parameters per segment. Each coordinate is continuous in $t$; when $\tilde X_j(0) \ne 0$, $\log\lvert\tilde X_j\rvert$ is piecewise linear with slope $\operatorname{Re}\lambda_j(t)$, changing at $\tau_k$ exactly when $\operatorname{Re}\lambda_j$ changes there.
 
-## Expansion
+## Context
 
 On a segment $A$ is constant, so the linear ODE is solved by the matrix exponential, and $e^{U\Lambda U^{-1} s} = U e^{\Lambda s} U^{-1}$ diagonalizes it into independent complex exponentials. Continuity of $X$ at each $\tau_k$ glues the segment solutions; since $e^{A_k s} e^{A_l s'} = e^{A_k s + A_l s'}$ for commuting $A_k, A_l$, the glued solution is a single exponential, which the source proves by induction over segments. Projecting the ODE with $(U^{-1})_{r\cdot}$ uses $A = U_{\cdot r} \Lambda_{r\times r} (U^{-1})_{r\cdot}$ for a rank-$r$ $A$. The fixed-eigenvector constraint encodes that spatial organization is set by stable anatomy while the coupling strength of each network changes, and the piecewise-constant eigenvalues encode abrupt switches between quasi-stable brain states.
 
