@@ -95108,6 +95108,7 @@
 "MathlibExt.GameTheory.SelfishRouting.pricedProviderProfit_eq": "c0e6fb1f64419677",
 "MathlibExt.GameTheory.SelfishRouting.pricedSocialSurplus": "83132e6e16c86fd3",
 "MathlibExt.GameTheory.SelfishRouting.pricedSocialSurplus_eq": "bbf4ff2b56315f09",
+"MathlibExt.GameTheory.ShapleyRandomOrderWanted.shapleyFormula_eq_average_marginal": "18edbdc521f915d1",
 "MathlibExt.GameTheory.ShapleyValue.CoopGame": "b1180fb61ab81789",
 "MathlibExt.GameTheory.ShapleyValue.CoopGame.blocks_toNTUGame_iff": "96842dc8eb3edaf1",
 "MathlibExt.GameTheory.ShapleyValue.CoopGame.mem_core_toNTUGame_iff": "fd823aa7b376fca8",
