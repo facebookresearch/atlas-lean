@@ -13,6 +13,7 @@ Portions of this file are adapted from:
 revision `62f56e8e4dab933a720f649721875c478b0ecf1c`.
 Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
 Adapted portions: the definition of `a` and the proposition `conjecture3`, stated there as a
 theorem.
 
