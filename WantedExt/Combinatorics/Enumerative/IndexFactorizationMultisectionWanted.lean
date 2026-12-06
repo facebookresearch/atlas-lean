@@ -14,21 +14,28 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 public import MathlibExt.Analysis.Series.BaseAdicMultiples
+public import MathlibExt.Analysis.Series.LambertSigmaTwoAdic
 public import MathlibExt.Analysis.Series.LambertTwoAdicMultisection
+public import MathlibExt.Analysis.Series.ParametricTwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.ThreeAdicMultiples
+public import MathlibExt.Analysis.Series.ThreeAdicParametricMultisection
 public import MathlibExt.Analysis.Series.TwoAdicDoubleMultisection
 public import MathlibExt.Analysis.Series.TwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.TwoAdicMultiples
 public import MathlibExt.Analysis.Series.TwoAdicNonmultiples
 public import MathlibExt.Analysis.Series.TwoAdicTruncatedRegroup
+public import MathlibExt.Analysis.SpecialFunctions.Gamma.TwoAdicRatioProduct
 public import MathlibExt.Analysis.SpecialFunctions.LambertSeries
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+public import MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionTprodQPochhammerShiftedTwoAdic
 
 /-!
 # Multisection identities by index factorization (statements)
 
 Statement-only targets from Vignat and Milgram, *Curious Multisection Identities by
-Index Factorization*. Every positive integer is written uniquely as
+Index Factorization*. The theorem `tprod_qPochhammer_shifted_twoAdic` is proved in
+`MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionTprodQPochhammerShiftedTwoAdic`.
+Every positive integer is written uniquely as
 `m = (2n - 1) 2^j` (more generally `m = (bn - k) b^j` with `1 ≤ k < b`), and the
 paper's identities regroup a sum or product over `m` along this factorization.
 
@@ -44,78 +51,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Parametric 3-adic multisection of a series.** Let $q$ be a complex number and let
-$(b_m)_{m \ge 1}$ be a sequence of complex numbers such that the three families
-$q^j b_{(3n-1) 3^j}$, $q^j b_{(3n-2) 3^j}$ and $q^j (q - 1) b_{3n \cdot 3^j}$, each indexed by
-the pairs $(j, n)$ with $j \ge 0$ and $n \ge 1$, are summable. Then
-$$\sum_{j \ge 0,\, n \ge 1} \Bigl( q^j \bigl( b_{(3n-1) 3^j} + b_{(3n-2) 3^j} \bigr) -
-q^j (q - 1) b_{3n \cdot 3^j} \Bigr) = \sum_{m \ge 1} b_m.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Corollary 6, first display in sum form (`jis-2024-24.5.5-cor-6`). -/
-public theorem_wanted tsum_threeAdic_parametric_multisection (q : ℂ) (b : ℕ → ℂ)
-    (h₂ : Summable fun x : ℕ × ℕ => q ^ x.1 * b ((3 * x.2 + 2) * 3 ^ x.1))
-    (h₁ : Summable fun x : ℕ × ℕ => q ^ x.1 * b ((3 * x.2 + 1) * 3 ^ x.1))
-    (h₃ : Summable fun x : ℕ × ℕ => q ^ x.1 * (q - 1) * b ((3 * x.2 + 3) * 3 ^ x.1)) :
-    ∑' x : ℕ × ℕ, (q ^ x.1 * (b ((3 * x.2 + 2) * 3 ^ x.1) + b ((3 * x.2 + 1) * 3 ^ x.1))
-        - q ^ x.1 * (q - 1) * b ((3 * x.2 + 3) * 3 ^ x.1))
-      = ∑' m : ℕ, b (m + 1)
-
-/-- **Weighted base-B multisection of a series.** Let $B \ge 2$ be a natural number, let
-$\varphi, \chi : \mathbb{N} \to \mathbb{C}$ be weights and let $(c_m)_{m \ge 1}$ be a sequence
-of complex numbers, and for $m \ge 1$ let $\nu_B(m)$ be the largest $k$ with $B^k \mid m$.
-Suppose that the family $\varphi(j) c_{(Bn-k) B^j}$ indexed by the triples $(j, n, k)$ with
-$j \ge 0$, $n \ge 1$ and $1 \le k \le B - 1$ is summable, and that the family
-$\chi(j) c_{Bn \cdot B^j}$ indexed by the pairs $(j, n)$ with $j \ge 0$ and $n \ge 1$ is
-summable. Then
-$$\sum_{j \ge 0,\, n \ge 1} \Bigl( \sum_{k=1}^{B-1} \varphi(j) c_{(Bn-k) B^j} +
-\chi(j) c_{Bn \cdot B^j} \Bigr) = \sum_{m \ge 1} \Bigl( \varphi(\nu_B(m)) +
-\sum_{k < \nu_B(m)} \chi(k) \Bigr) c_m.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 8, base-`b` sum form (`jis-2024-24.5.5-prop-8`). -/
-public theorem_wanted tsum_baseAdic_weighted_multisection (B : ℕ) (hB : 2 ≤ B)
-    (φ χ c : ℕ → ℂ)
-    (hlow : Summable fun x : ℕ × ℕ × Fin (B - 1) =>
-      φ x.1 * c ((B * (x.2.1 + 1) - (x.2.2 + 1)) * B ^ x.1))
-    (htop : Summable fun x : ℕ × ℕ => χ x.1 * c (B * (x.2 + 1) * B ^ x.1)) :
-    ∑' x : ℕ × ℕ, (∑ i : Fin (B - 1), φ x.1 * c ((B * (x.2 + 1) - (i + 1)) * B ^ x.1)
-        + χ x.1 * c (B * (x.2 + 1) * B ^ x.1))
-      = ∑' m : ℕ, (φ (padicValNat B (m + 1))
-          + ∑ k ∈ Finset.range (padicValNat B (m + 1)), χ k) * c (m + 1)
-
-/-- **$2$-adic expansion of the weighted Lambert series $f$.** For every complex number $q$ with
-$|q| < 1$, the weighted Lambert series $f(q) = \sum_{n \ge 1} n q^n / (1 - q^n)$ and
-$g(q) = \sum_{n \ge 1} n q^n / (1 + q^n)$ satisfy
-$f(q) = \sum_{j, k \ge 0} 2^{2j+k} \bigl(g(q^{2^{j+k}}) - 4 g(q^{2^{j+k+1}})\bigr)$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Corollary 16 (`jis-2024-24.5.5-cor-16`). -/
-public theorem_wanted lambert_sigma_eq_tsum_twoAdic (q : ℂ) (hq : ‖q‖ < 1) :
-    lambertF ⟨q, hq⟩
-      = ∑' x : ℕ × ℕ, (2 : ℂ) ^ (2 * x.1 + x.2)
-          * (lambertG ⟨q ^ 2 ^ (x.1 + x.2),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩
-            - 4 * lambertG ⟨q ^ 2 ^ (x.1 + x.2 + 1),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩)
-
-/-- **Parametric 2-adic dissection of the Euler function for real q.** Let $q$ and $p$ be real
-numbers with $0 < q < 1$, and write $(a; r)_\infty = \prod_{k \ge 0} (1 - a r^k)$ for real $a$
-and $r$ (an unconditional infinite product). Then, with real exponents $p - 1$ and $p^j$,
-$$\prod_{j \ge 0} \left( \frac{(q^{2^j}; q^{2^{j+1}})_\infty}
-{(q^{2^{j+1}}; q^{2^{j+1}})_\infty^{\,p-1}} \right)^{p^j} = (q; q)_\infty.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 19, second display, real case (`jis-2024-24.5.5-prop-19`). -/
-public theorem_wanted tprod_qPochhammer_twoAdic_parametric (q p : ℝ) (hq₀ : 0 < q)
-    (hq₁ : q < 1) :
-    ∏' j : ℕ, ((∏' k : ℕ, (1 - q ^ 2 ^ j * (q ^ 2 ^ (j + 1)) ^ k))
-        / (∏' k : ℕ, (1 - q ^ 2 ^ (j + 1) * (q ^ 2 ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
-      = ∏' k : ℕ, (1 - q * q ^ k)
 
 /-- **Parametric $3$-adic dissection of the Euler function.** For real numbers $x$ and $y$ with
 $0 < y < 1$ write $(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$. For all real numbers $q$ and $p$
@@ -132,38 +67,6 @@ public theorem_wanted tprod_qPochhammer_threeAdic_parametric (q p : ℝ) (hq₀ 
         * (∏' k : ℕ, (1 - q ^ (2 * 3 ^ j) * (q ^ 3 ^ (j + 1)) ^ k))
         / (∏' k : ℕ, (1 - q ^ 3 ^ (j + 1) * (q ^ 3 ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
       = ∏' k : ℕ, (1 - q * q ^ k)
-
-/-- **$2$-adic multisection of the infinite $q$-Pochhammer symbol.** Write
-$(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$ for the infinite $q$-Pochhammer symbol, where $x$
-and $y$ are complex and $|y| < 1$. For complex numbers $a$ and $q$ with $|q| < 1$,
-$\prod_{j \ge 0} \bigl((a q^{2^j - 1}; q^{2^{j+1}})_\infty /
-(a q^{2^{j+1} - 1}; q^{2^{j+1}})_\infty\bigr)^{2^j} = (a; q)_\infty$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 20 (`jis-2024-24.5.5-prop-20`). -/
-public theorem_wanted tprod_qPochhammer_shifted_twoAdic (a q : ℂ) (hq : ‖q‖ < 1) :
-    ∏' j : ℕ, (QPochhammer.qPochhammerInf (a * q ^ (2 ^ j - 1)) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))
-        / QPochhammer.qPochhammerInf (a * q ^ (2 ^ (j + 1) - 1)) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))) ^ 2 ^ j
-      = QPochhammer.qPochhammerInf a q hq
-
-/-- **$2$-adic dissection of a ratio of Gamma functions.** For complex numbers $a$ and $z$ write
-$f(a, z) = \Gamma(a + 1)^2 / \bigl(\Gamma(a + 1 - iz)\, \Gamma(a + 1 + iz)\bigr)$. If $a$ is not a
-negative integer, then for every complex number $z$,
-$f(a, z) = \prod_{j \ge 0} f(a / 2^{j+1} - 1/2,\ z / 2^{j+1})$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 22 (`jis-2024-24.5.5-prop-22`). -/
-public theorem_wanted gamma_ratio_eq_tprod_twoAdic (a z : ℂ)
-    (ha : ∀ n : ℕ, a ≠ -((n : ℂ) + 1)) :
-    Complex.Gamma (a + 1) ^ 2
-        / (Complex.Gamma (a + 1 - Complex.I * z) * Complex.Gamma (a + 1 + Complex.I * z))
-      = ∏' j : ℕ, Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2) ^ 2
-          / (Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 - Complex.I * (z / 2 ^ (j + 1)))
-            * Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 + Complex.I * (z / 2 ^ (j + 1))))
 
 
 /-- **Borwein's eta–Lambert correspondence.** Let $(a_n)$ and $(b_n)$ be sequences of complex
