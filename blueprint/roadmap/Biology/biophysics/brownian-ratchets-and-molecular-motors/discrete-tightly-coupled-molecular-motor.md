@@ -36,4 +36,4 @@ and for $0 < F < F_{\mathrm{stall}}$ the thermodynamic mechanical efficiency is 
 ## Sources
 
 - B. Derrida, "Velocity and diffusion constant of a periodic one-dimensional hopping model", *Journal of Statistical Physics* 31(3) (1983), 433–450, Sec. 2 (exact steady velocity of a periodic hopping chain). <https://doi.org/10.1007/BF01019492>
-- M. E. Fisher and A. B. Kolomeisky, "The force exerted by a molecular motor", *Proceedings of the National Academy of Sciences* 96(12) (1999), 6597–6602, Eqs. (1)–(9). <https://doi.org/10.1073/pnas.96.12.6597>
+- M. E. Fisher and A. B. Kolomeisky, "The force exerted by a molecular motor", *Proceedings of the National Academy of Sciences* 96(12) (1999), 6597–6602, Eqs. (1)–(9); the load and stall results are Eqs. (16)–(19) and (A1)–(A2). <https://doi.org/10.1073/pnas.96.12.6597>

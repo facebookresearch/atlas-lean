@@ -25,4 +25,4 @@ In particular, broken spatial inversion symmetry of $U$ alone cannot generate di
 
 - H. Risken, *The Fokker-Planck Equation: Methods of Solution and Applications*, 2nd ed., Springer (1989; 2nd printing 1996), Ch. 11, §11.2. <https://doi.org/10.1007/978-3-642-61544-3>
 - F. Jülicher, A. Ajdari, and J. Prost, "Modeling molecular motors", *Reviews of Modern Physics* 69(4) (1997), 1269–1282, Sec. II. <https://doi.org/10.1103/RevModPhys.69.1269>
-- P. Reimann, "Brownian motors: noisy transport far from equilibrium", *Physics Reports* 361(2–4) (2002), 57–265, Sec. 2.1. <https://doi.org/10.1016/S0370-1573(01)00081-3>
+- P. Reimann, "Brownian motors: noisy transport far from equilibrium", *Physics Reports* 361(2–4) (2002), 57–265, Sec. 2.4, Eqs. (2.31)–(2.33). <https://doi.org/10.1016/S0370-1573(01)00081-3>

@@ -31,3 +31,4 @@ None.
 ## Sources
 
 - M. Rubinstein and R. H. Colby, *Polymer Physics*, Oxford University Press (2003), Ch. 2 (Ideal Chains: Kuhn length, Gaussian end-to-end distribution, and entropic spring free energy). <https://doi.org/10.1093/oso/9780198520597.001.0001>
+- J. F. Marko and E. D. Siggia, "Stretching DNA", *Macromolecules* 28(26) (1995), 8759–8770, Sec. II ("$R_0^2 = bL$, where $b$ is the Kuhn statistical monomer size"; for the worm-like chain $b = 2A$). <https://doi.org/10.1021/ma00130a008>
