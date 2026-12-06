@@ -25790,6 +25790,7 @@
   "WantedExt/NumberTheory/SelbergClassDerivativeAPointsWanted": {"to": "NumberTheory/zeta-l-functions/dirichlet-l-functions", "title": "a-points of Selberg class functions"},
   "WantedExt/NumberTheory/SelbergSpectralGapWanted": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Selberg's eigenvalue conjecture"},
   "WantedExt/NumberTheory/SelfPowerEquationErdosProblem674Wanted": {"to": "NumberTheory/diophantine-equations/exponential-diophantine", "title": "The equation x^x y^y = z^z"},
+  "WantedExt/NumberTheory/SemisimplificationCharpolyWanted": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "Deligne–Serre theorem on weight one forms"},
   "WantedExt/NumberTheory/Sequences/HkssWeakRigidityWanted": {"to": "NumberTheory/integer-sequences/iterated-self-referential", "title": "Weak rigidity of Ulam sequences"},
   "WantedExt/NumberTheory/Sequences/NoCollatzMCycleWanted": {"to": "NumberTheory/integer-sequences/iterated-self-referential", "title": "Collatz problem"},
   "WantedExt/NumberTheory/ShafarevichRelationRankWanted": {"to": "NumberTheory/algebraic-number-theory/discriminants-ramification", "title": "Class field towers"},

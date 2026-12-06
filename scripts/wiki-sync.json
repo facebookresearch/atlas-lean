@@ -149741,6 +149741,7 @@
 "Representation.exists_ne_zero_forall_apply_eq_of_isPGroup": "7ff1c1b00d2c8c28",
 "Representation.exists_periodsFiltration_eq_bot": "9cd0f8c876472b1f",
 "Representation.exists_periodsFiltration_eq_periods": "3376bf556aea79b7",
+"Representation.exists_semisimple_charpoly_eq": "a9a754a661aef13f",
 "Representation.filBDeRhamTensorTheta_mem_twistPeriods": "5deafaad140ea0a9",
 "Representation.finite_support_finrank_deRhamGraded": "5c9885522c055631",
 "Representation.finite_support_finrank_gr": "aef398b261fece02",

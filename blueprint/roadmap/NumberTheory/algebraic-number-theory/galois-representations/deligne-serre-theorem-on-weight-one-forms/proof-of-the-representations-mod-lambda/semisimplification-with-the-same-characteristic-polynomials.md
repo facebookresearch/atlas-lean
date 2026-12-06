@@ -18,14 +18,6 @@ semisimplification.
 Deligne and Serre use it for the reduction $\tilde\rho_\lambda$ of the $\lambda$-adic representation in §6.12: "Soit
 $\varphi$ la semi-simplifiée de $\tilde\rho_\lambda$".
 
-## Depends on
-
-This node has no prerequisites.
-
-## Proof depends on
-
-This node has no prerequisites.
-
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
