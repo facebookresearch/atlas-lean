@@ -151182,6 +151182,8 @@
 "Siegel.tsum_normalizedThetaTerm_add_intCast": "cc1f747d13fbe1b9",
 "Siegel.two_pow_mul_riemannThetaChar_two_smul_sq": "7176d4e961b0530c",
 "Siegel.upperHalfSpace": "930916fb05d1ff5b",
+"SimpleGraph.AsymmetricPaletteSparsification.listSize": "2eba063e53ec57a4",
+"SimpleGraph.AsymmetricPaletteSparsification.listSize_bounds": "4b6ecf4af0a61486",
 "SimpleGraph.CDSColorable": "ad8f0be410725030",
 "SimpleGraph.CWExpressible": "92ba3e138f829be5",
 "SimpleGraph.Cocolorable": "a302eded29937f9b",
