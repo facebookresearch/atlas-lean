@@ -24756,6 +24756,7 @@
   "WantedExt/ComputerScience/Binary32MulNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/DifferentialPrivacyWanted": {"to": "ComputerScience/cryptography", "title": "Differential privacy"},
   "WantedExt/ComputerScience/FOmegaTypeIntervalsWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Advanced type systems"},
+  "WantedExt/ComputerScience/GapSVPAndSIVPWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "WantedExt/ComputerScience/GraphIsomorphismQuasipolynomialWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Graph isomorphism in quasipolynomial time"},
   "WantedExt/ComputerScience/HindleyMilnerPrincipalSchemesWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Hindley–Milner type inference"},
   "WantedExt/ComputerScience/IntegerHullBitSizeWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
