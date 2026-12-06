@@ -1,3 +1,3 @@
 # Hybrid incompatibilities
 
-- [Pairwise hybrid incompatibility: quadratic expected count and a fitness comparison](outbreeding-depression-and-hybrid-breakdown.md)
+- [Expected number of pairwise hybrid incompatibilities and hybrid viability in Orr's model](expected-pairwise-hybrid-incompatibilities.md)
