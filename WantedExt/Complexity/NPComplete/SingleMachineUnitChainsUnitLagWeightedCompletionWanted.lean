@@ -28,9 +28,6 @@ public import CSLibExt.Complexity.NPComplete.SingleMachineUnitChainsUnitLagWeigh
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleMachineUnitChainsUnitLagWeightedCompletion
 
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
-open SingleMachineChainsTimeLagMakespan (SingleMachineChainsTimeLagMakespanInstance)
-
 /-!
 # SINGLE-MACHINE SCHEDULING WITH UNIT TIME LAGS `1|chains(1);p_i=1|Σw_iC_i` is NP-complete
 

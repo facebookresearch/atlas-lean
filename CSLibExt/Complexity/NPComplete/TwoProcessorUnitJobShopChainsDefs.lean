@@ -27,7 +27,7 @@ of `j'` starts no earlier than the last task of `j` finishes?
 This is Brucker and Knust's `J2|chains; pᵢⱼ = 1|C_max`, which they classify as NP-hard in the
 strong sense, citing Timkovsky (1985). It is JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingDefs`)
 with `m = 2`, unit task lengths and chain precedence constraints between jobs, and it is the
-no-wait problem `J2|chains; pᵢⱼ = 1; no-wait|C_max` (`TwoProcessorUnitNoWaitJobShopChainsWanted`)
+no-wait problem `J2|chains; pᵢⱼ = 1; no-wait|C_max` (`TwoProcessorUnitNoWaitJobShopChainsDefs`)
 without the no-wait condition. The instance type (the [SS18] instance and the chain arcs `(j, j')`,
 `j` the immediate predecessor of `j'`), the arc relation `Arc` and the well-formedness (the [SS18]
 instance well-formed, which includes `n_j ≥ 1`, `m = 2`, unit lengths, every arc naming two jobs,

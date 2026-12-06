@@ -27,8 +27,8 @@ for which the sum, over all `t ∈ T`, of `w(t)` times the completion time of `t
 
 This is the "preemptive" version of Garey and Johnson's [SS4] with individual task release
 times in place of the partial order (`1|rⱼ, pmtn|∑ wⱼCⱼ`), as in the comment to [SS4]. The
-nonpreemptive problem is `WeightedCompletionTimeWithReleaseTimesWanted`, whose instance class
-is the same: its instance (task triples `(l(t), r(t), w(t))` and `K`), the task accessors and
+nonpreemptive problem, defined in `WeightedCompletionTimeWithReleaseTimesDefs`, has the same
+instance class: its instance (task triples `(l(t), r(t), w(t))` and `K`), the task accessors and
 `WellFormed` (all lengths, weights and `K` positive) are reused.
 
 Preemptive schedules are those of Garey and Johnson's [SS12]: an ordinary schedule, except that

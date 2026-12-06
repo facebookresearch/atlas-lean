@@ -14,8 +14,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
-# TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, total weighted tardiness
-(`P2;S1|p_i=1|Σw_iT_i`): definitions
+# SINGLE SERVER, unit processing times, weighted tardiness (`P2;S1|p_i=1|Σw_iT_i`): definitions
 
 INSTANCE: two identical parallel machines, each processing at most one job at a time; jobs
 `1, …, n`, job `i` with processing time `p_i = 1`, a setup time `s_i ∈ ℤ₀⁺`, a weight

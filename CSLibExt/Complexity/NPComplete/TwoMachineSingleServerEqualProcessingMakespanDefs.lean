@@ -13,8 +13,7 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardinessDefs
 
 /-!
-# TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, makespan
-(`P2;S1|p_i=p|C_max`): definitions
+# SINGLE SERVER, equal processing times, makespan (`P2;S1|p_i=p|C_max`): definitions
 
 INSTANCE: two identical parallel machines, each processing at most one job at a time; a processing
 time `p ∈ ℤ⁺`; jobs `1, …, n`, job `i` with processing time `p_i = p` and a setup time `s_i ∈ ℤ₀⁺`;
@@ -26,7 +25,7 @@ time of job `i`?
 
 This is `P2;S1|p_i=p|C_max` in the notation of Brucker et al. and of the Brucker-Knust
 classification. The schedule is `TwoMachineSingleServerUnitWeightedTardiness.IsSingleServerSchedule`
-(`TwoMachineSingleServerUnitWeightedTardinessWanted`, `P2;S1|p_i=1|Σw_iT_i`): each job `i` gets a
+(`TwoMachineSingleServerUnitWeightedTardinessDefs`, `P2;S1|p_i=1|Σw_iT_i`): each job `i` gets a
 machine `μ(i)` and the start time `t(i)` of its setup; the setup occupies the server during
 `[t(i), t(i) + s_i)`, and job `i` occupies the machine `μ(i)` during its setup and its processing,
 `[t(i), t(i) + s_i + p_i)`, so `C_i = t(i) + s_i + p_i`. Setups of different jobs occupy disjoint

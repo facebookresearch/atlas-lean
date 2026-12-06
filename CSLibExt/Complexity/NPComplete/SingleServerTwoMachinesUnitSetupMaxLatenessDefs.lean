@@ -13,8 +13,7 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanDefs
 
 /-!
-# TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, maximum lateness (`P2;S1|s_i=1|Lmax`):
-definitions
+# SINGLE SERVER, unit setups, maximum lateness (`P2;S1|s_i=1|Lmax`): definitions
 
 INSTANCE: `m = 2` identical parallel machines, each processing at most one job at a time; jobs
 `1, …, n` (`n ≥ 1`), job `i` with a processing time `p_i ∈ ℤ₀⁺` and a due date `d_i ∈ ℤ₀⁺`; and
@@ -32,12 +31,13 @@ time `1` for every job: job `j` is set up on machine `μ j` during `[t j, t j + 
 there until `C_j = t j + 1 + p_j`. Start times are natural numbers as in that module (rounding
 all start times down keeps a schedule feasible and increases no completion time). There is at
 least one job, since `max_i (C_i - d_i)` is undefined for an empty job set. The bound is an
-integer, encoded as a pair `(K⁺, K⁻)` representing `K⁺ - K⁻` as in `ZeroOneILPWanted`, and
+integer, encoded as a pair `(K⁺, K⁻)` representing `K⁺ - K⁻` as in `ZeroOneILPDefs`, and
 `C_j - d_j ≤ K⁺ - K⁻` is stated over `ℕ` as `C_j + K⁻ ≤ d_j + K⁺`. Nonnegative due dates lose no
 generality: replacing every `d_i` by `d_i + c` and `K` by `K - c` changes no answer. Membership
 in NP is the certificate argument: the machine and the setup start time (at most
 `max_j d_j + K⁺`) of every job, checked pairwise in polynomial time. Binary encoding of all
-numbers; the source proves NP-hardness in the strong sense, which this statement does not record.
+numbers; the source proves NP-hardness in the strong sense, which the wanted module's statements
+do not record.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

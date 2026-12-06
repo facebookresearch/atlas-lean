@@ -54,6 +54,38 @@ private theorem oneJob_infeasible :
     change 2 ≤ _ at h
     omega
 
+/-- A set of one accepted job has a one-processor schedule: its one start time is injective
+and no other job can start before it. -/
+private theorem single_schedule (i : SingleMachineWeightedCompletionWithRejectionInstance)
+    (S : Finset (Job i)) (hS : S.card = 1) (σ : Job i → ℕ) :
+    IsOneProcessorSchedule (fun k => processingTime i (S.orderEmbOfFin rfl k))
+      (fun k => σ (S.orderEmbOfFin rfl k)) := by
+  have one : ∀ a b : Fin S.card, a = b := fun a b => Fin.ext (by have := a.2; have := b.2; omega)
+  exact ⟨fun a b _ => one a b, fun t t' h => absurd h (by rw [one t t']; exact lt_irrefl _)⟩
+
+/-- Accepting the job at start time `0` costs `1 * (0 + 1) = 1`, within the bound `1`. -/
+private theorem oneJob_accept_feasible :
+    SingleMachineWeightedCompletionWithRejectionFeasible (oneJob 5 1) :=
+  ⟨{0}, fun _ => 0, single_schedule (oneJob 5 1) {0} (Finset.card_singleton _) (fun _ => 0), by
+    unfold weight processingTime penalty; decide⟩
+
+/-- Rejecting the job costs its penalty `5`, so every witness for the bound `1` accepts it. -/
+example (S : Finset (Job (oneJob 5 1))) (σ : Job (oneJob 5 1) → ℕ)
+    (hs : ∑ j ∈ S, weight (oneJob 5 1) j * (σ j + processingTime (oneJob 5 1) j) +
+      ∑ j ∈ Sᶜ, penalty (oneJob 5 1) j ≤ 1) : (0 : Job (oneJob 5 1)) ∈ S := by
+  by_contra h0
+  have h := Finset.single_le_sum (f := fun j => penalty (oneJob 5 1) j)
+    (fun _ _ => Nat.zero_le _) (Finset.mem_compl.mpr h0)
+  change 5 ≤ _ at h
+  omega
+
+/-- The decision problem accepts the encoding of `oneJob 5 1`, which only accepting the job
+meets. -/
+example : singleMachineWeightedCompletionWithRejectionDec (bitEncode (oneJob 5 1)) = true := by
+  have hw : WellFormed (oneJob 5 1) := by unfold WellFormed; decide
+  simp [singleMachineWeightedCompletionWithRejectionDec, bitDecode_bitEncode, hw,
+    oneJob_accept_feasible]
+
 /-- The decision problem accepts the encoding of `oneJob 1 1`. -/
 example : singleMachineWeightedCompletionWithRejectionDec (bitEncode (oneJob 1 1)) = true := by
   have hw : WellFormed (oneJob 1 1) := by unfold WellFormed; decide

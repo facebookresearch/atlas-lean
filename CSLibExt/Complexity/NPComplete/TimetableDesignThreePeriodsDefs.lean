@@ -22,7 +22,7 @@ periods". QUESTION: is there a timetable `f : C × T × H → {0, 1}` satisfying
 (1)-(4) of TIMETABLE DESIGN?
 
 This is the restriction of TIMETABLE DESIGN
-(`WantedExt.Complexity.NPComplete.TimetableDesignWanted`) to instances with `|H| = 3`, every
+(`CSLibExt.Complexity.NPComplete.TimetableDesignDefs`) to instances with `|H| = 3`, every
 task available in every period, and every requirement in `{0, 1}`. The instance type, its
 `WellFormed` and `TimetableDesignFeasible` are reused unchanged; the restriction is added to
 well-formedness. `A(t) = H` says that every period `h < |H|` occurs in the list `A(t)`

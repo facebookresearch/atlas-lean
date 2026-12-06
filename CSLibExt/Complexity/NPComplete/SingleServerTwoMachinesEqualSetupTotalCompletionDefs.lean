@@ -14,8 +14,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanDefs
 
 /-!
-# TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal setups, total completion time
-(`P2;S1|s_i=s|ΣC_i`): definitions
+# SINGLE SERVER, equal setups, total completion time (`P2;S1|s_i=s|ΣC_i`): definitions
 
 NP-complete
 
@@ -37,7 +36,8 @@ machines with setup time `s` for every job: job `j` is set up on machine `μ j` 
 as in that module (rounding all start times down keeps a schedule feasible and increases no
 completion time). Membership in NP is the certificate argument: the machine and the setup start
 time (at most `K`) of every job, checked pairwise in polynomial time. Binary encoding of all
-numbers; the source proves NP-hardness in the strong sense, which this statement does not record.
+numbers; the source proves NP-hardness in the strong sense, which the wanted module's statements
+do not record.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

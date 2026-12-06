@@ -25,7 +25,7 @@ whenever two tasks `t` and `t'` with `σ(t) < σ(t')` are scheduled "consecutive
 `t''` has `σ(t) < σ(t'') < σ(t')`) and have different compilers (`k(t) ≠ k(t')`)?
 
 This is the related problem in the comment of [SS6] SEQUENCING WITH DEADLINES AND SET-UP TIMES
-(`SequencingWithDeadlinesAndSetUpTimesWanted`), in which the set-up times are replaced by
+(`SequencingWithDeadlinesAndSetUpTimesDefs`), in which the set-up times are replaced by
 changeover costs: no time is lost between tasks, and each change of compiler costs the changeover
 cost of the compiler changed to, as the set-up time `l(k(t'))` of the parent is that of the
 compiler of the later task. Bruno and Downey study single-machine sequencing of classes of tasks

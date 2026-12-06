@@ -28,9 +28,6 @@ public import CSLibExt.Complexity.NPComplete.TwoMachineOpenShopEqualDelaysDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineOpenShopEqualDelays
 
-open TwoMachineFlowShopTwoDelayValues (TwoMachineFlowShopTwoDelayValuesInstance)
-open TwoMachineOpenShopTwoDelayValues (TwoMachineOpenShopTwoDelayValuesFeasible)
-
 /-!
 # TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS is NP-complete
 

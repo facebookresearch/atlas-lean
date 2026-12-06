@@ -13,8 +13,7 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
-# PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time (`P;S1|s_i=1|ΣC_i`):
-definitions
+# SINGLE SERVER, unit setups, total completion time (`P;S1|s_i=1|ΣC_i`): definitions
 
 INSTANCE: `m` identical parallel machines (`m` part of the input), each processing at most one
 job at a time; jobs `1, …, n`, job `i` with a processing time `p_i ∈ ℤ₀⁺`; and an integer bound

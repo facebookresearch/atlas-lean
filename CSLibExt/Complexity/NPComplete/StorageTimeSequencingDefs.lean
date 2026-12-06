@@ -28,7 +28,7 @@ is at most `K`?
 
 The tasks are `0, …, n - 1`, where `n` is the length of the list of task lengths. An edge is a
 triple `(t₁, t₂, w)`: the arc `⟨t₁, t₂⟩` with weight `w ∈ ℕ` (the compendium gives no range for
-the weights). As in `WantedExt.Complexity.NPComplete.DirectedOptimalLinearArrangementWanted`, a
+the weights). As in `CSLibExt.Complexity.NPComplete.DirectedOptimalLinearArrangementDefs`, a
 schedule is a permutation `perm` of `List.range n` listing the tasks in processing order:
 position `k` holds task `perm[k]` (the compendium's `π(k + 1)`, positions counted from `0`), and
 the position of task `t` is `perm.idxOf t`. The storage of edge `⟨t₁, t₂⟩` is weighted by the

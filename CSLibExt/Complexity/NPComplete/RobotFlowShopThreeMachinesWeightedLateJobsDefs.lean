@@ -32,8 +32,8 @@ Encoding. The instance (jobs listed one per entry as `(t_i1, t_i2, d_i, w_i)`, t
 and the schedules (`IsRobotSchedule`: start times `a, c, f` of the operations and `b, e` of the
 transports, each job's steps in order, pairwise different start times on each machine, pairwise
 disjoint transport intervals; `C_i = f i + 1`) are those of `F3;R1|p_ij=1;t_ik|Σw_iT_i`
-(`RobotFlowShopThreeMachinesWeightedTardinessWanted`); only the question differs. Membership in
-NP is that module's certificate argument.
+(`RobotFlowShopThreeMachinesWeightedTardinessDefs`); only the question differs. Membership in
+NP is the certificate argument of `RobotFlowShopThreeMachinesWeightedTardinessWanted`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

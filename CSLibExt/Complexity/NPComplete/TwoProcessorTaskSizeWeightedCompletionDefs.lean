@@ -27,7 +27,7 @@ NP-complete in the strong sense". The Brucker-Knust tables record `P2|size_i|Σw
 NP-hard in the strong sense, credited to Lee and Cai.
 
 Encoding. The processors, tasks and bound are a `P2|size_i|ΣC_i` instance
-(`TwoProcessorTaskSizeTotalCompletionWanted`: tasks `(p_i, size_i)` listed one per entry, sizes
+(`TwoProcessorTaskSizeTotalCompletionDefs`: tasks `(p_i, size_i)` listed one per entry, sizes
 `1` or `2`, and the bound `K`), whose schedules are reused: start times `s` with
 `FitsOnTwoProcessors` (at every time the running tasks have total size at most `2`, which is
 exactly when processors can be assigned; see that module), so `C_i = s_i + p_i`. The weights are

@@ -22,7 +22,7 @@ and which has the property that, for every task `t ∈ T`, the sum of the costs 
 with `σ(t') ≤ σ(t)` is at most `K`?
 
 This is the restriction of SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST
-(`SequencingToMinimizeMaximumCumulativeCostWanted`, GJ [SS7]) stated in the entry's comment. The
+(`SequencingToMinimizeMaximumCumulativeCostDefs`, GJ [SS7]) stated in the entry's comment. The
 instance type, `SequencingToMinimizeMaximumCumulativeCost.WellFormed` (the listed pairs name tasks
 and form a strict partial order) and `SequencingToMinimizeMaximumCumulativeCostFeasible` are the
 parent's, unchanged; `WellFormed` adds that every cost `c(t)` (the integer `p - q` of its pair

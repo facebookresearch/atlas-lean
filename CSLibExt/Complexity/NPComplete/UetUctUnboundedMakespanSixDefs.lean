@@ -29,7 +29,7 @@ Veltman distinguish the variant with a restrictively small number of machines
 `P̄` deciding whether an instance has a schedule of length at most 6 is NP-complete, while length
 at most 5 is decidable in polynomial time.
 
-It restricts UET-UCT SCHEDULING (`UetUctSchedulingWanted`), whose instance type, schedule and
+It restricts UET-UCT SCHEDULING (`UetUctSchedulingDefs`), whose instance type, schedule and
 question are reused unchanged: machine count `m`, the jobs' unit processing times (one entry
 per job, so `n` is the length of that list), arc list and bound `d`
 (`UetUctScheduling.UetUctSchedulingInstance`), the parent's well-formedness

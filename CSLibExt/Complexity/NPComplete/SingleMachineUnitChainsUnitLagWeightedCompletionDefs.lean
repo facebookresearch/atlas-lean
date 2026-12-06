@@ -27,11 +27,11 @@ where `S_i` is the start and `C_i = S_i + 1` the completion time of job `i`?
 
 In Brucker and Knust's notation, `chains(1)` is a chain precedence relation in which every
 precedence pair carries the unit time lag (`(l)` is one lag `l` shared by all pairs, see
-`SingleMachineChainsTimeLagMakespanWanted`). Their table lists `1|chains(1);p_i=1|Σw_iC_i` as
+`SingleMachineChainsTimeLagMakespanDefs`). Their table lists `1|chains(1);p_i=1|Σw_iC_i` as
 minimal NP-hard in the strong sense, citing Tanaev, Sotskov and Strusevich (1994); the book
 itself was not available to this formalization.
 
-The instance data and well-formedness are those of `SingleMachineChainsTimeLagMakespanWanted`
+The instance data and well-formedness are those of `SingleMachineChainsTimeLagMakespanDefs`
 (`1|chains(l)|C_max`), with the job list carrying weights instead of processing times: the
 instance type `SingleMachineChainsTimeLagMakespanInstance` (the `j`-th listed number is now the
 weight `w_j` of job `j`), the chains as lists of job indices (consecutive jobs in a chain are an

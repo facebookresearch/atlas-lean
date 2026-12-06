@@ -29,7 +29,7 @@ the strong sense for five processors, and the Brucker-Knust classification lists
 `P3|size_i|C_max` as maximal pseudo-polynomially solvable.
 
 Tasks are listed one per entry as `(pᵢ, sizeᵢ)`; tasks are `Fin n`. As in
-`WantedExt.Complexity.NPComplete.TwoProcessorTaskSizeReleaseDatesWanted` (two processors, with
+`CSLibExt.Complexity.NPComplete.TwoProcessorTaskSizeReleaseDatesDefs` (two processors, with
 release dates), a schedule is given by start times and processors are not named: start times
 admit an assignment of processors, each task keeping its processors throughout its processing,
 exactly when at every time the sizes of the running tasks sum to at most `3` (replacing each task

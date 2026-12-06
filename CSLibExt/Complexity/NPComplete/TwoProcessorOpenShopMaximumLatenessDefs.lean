@@ -26,7 +26,7 @@ maximum lateness `L_max = maxⱼ (Cⱼ - dⱼ)` is at most `y`, `Cⱼ` being the
 This is Brucker and Knust's `O2||L_max`. Lawler, Lenstra, and Rinnooy Kan (1981, with their
 1982 erratum on the proof in §3) show the nonpreemptive problem NP-hard; Brucker and Knust
 classify it as NP-hard in the strong sense, citing both. It differs from the
-flow shop `F2||L_max` (`TwoProcessorFlowShopMaximumLatenessWanted`) only in the order of a job's
+flow shop `F2||L_max` (`TwoProcessorFlowShopMaximumLatenessDefs`) only in the order of a job's
 two operations, which is free here. The instance type (each job listed as the triple
 `(pⱼ₁, pⱼ₂, dⱼ)`, the bound `y` as a pair `(y⁺, y⁻)` of naturals standing for `y⁺ - y⁻`), the
 accessors `time₁`, `time₂`, `dueDate` and the well-formedness (every instance) are reused from

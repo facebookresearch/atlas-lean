@@ -13,8 +13,7 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
-# TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal setups, makespan (`P2;S1|s_i=s|Cmax`):
-definitions
+# SINGLE SERVER, equal setups, makespan (`P2;S1|s_i=s|Cmax`): definitions
 
 INSTANCE: `m = 2` identical parallel machines, each processing at most one job at a time; jobs
 `1, …, n`, job `i` with a processing time `p_i ∈ ℤ₀⁺`; a setup time `s ∈ ℤ₀⁺`, the same for all
@@ -36,7 +35,7 @@ same machine are disjoint). Start times are natural numbers: rounding all start 
 both disjointness conditions, since all lengths are integers, and increases no completion time.
 Membership in NP is the certificate argument: the machine and the setup start time (at most
 `K`) of every job, checked pairwise in polynomial time. Binary encoding of all numbers; the
-source proves NP-hardness in the strong sense, which this statement does not record.
+source proves NP-hardness in the strong sense, which the wanted module's statements do not record.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

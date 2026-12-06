@@ -42,7 +42,7 @@ during `[s, s + 1)`. The precedence condition `σ(O_j,k+1) ≥ σ(O_jk) + 1` is 
 no-wait equality `σ(O_j,k+1) = σ(O_jk) + 1` and is not stated separately. The release date
 bounds the start of the first operation (the later ones start later). Due dates and `K` are
 integers, each encoded as a pair of naturals `(positive part, negative part)` representing
-their difference, as in `ZeroOneILPWanted`; `max_j (C_j - d_j) ≤ K` is stated as
+their difference, as in `ZeroOneILPDefs`; `max_j (C_j - d_j) ≤ K` is stated as
 `C_j - d_j ≤ K` for every job `j` (with no jobs every `K` is met).
 
 Encoding: the instance is decoded from a bitstring with the repository's

@@ -30,8 +30,6 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChainsDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChains
 
-open JobShopScheduling (taskLength taskProcessor)
-
 /-!
 # JOB SHOP J2|chains;p_ij=1|Cmax is NP-complete
 

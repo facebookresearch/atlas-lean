@@ -14,8 +14,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 /-!
-# J2|p_ij=1;r_j|Σw_jC_j (two-machine unit-time job shop with release dates, total weighted
-completion time): definitions
+# UNIT-TIME JOB SHOP WITH RELEASE DATES (`J2|p_ij=1;r_j|Σw_jC_j`): definitions
 
 INSTANCE: two machines `M₁, M₂` in a job shop and jobs `j`, each a chain of `nⱼ ≥ 1` operations
 `O_{j1}, …, O_{jnⱼ}` of unit length; operation `O_{jk}` is processed on a given machine

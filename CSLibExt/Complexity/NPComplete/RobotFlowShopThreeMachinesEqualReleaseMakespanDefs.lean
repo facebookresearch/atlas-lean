@@ -13,8 +13,7 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
-# ROBOT FLOW SHOP, EQUAL PROCESSING TIMES, MAKESPAN WITH RELEASE DATES
-`F3;R1|p_ij=p;t_ik;r_i|C_max`: definitions
+# ROBOT FLOW SHOP, MAKESPAN WITH RELEASE DATES (`F3;R1|p_ij=p;t_ik;r_i|C_max`): definitions
 
 INSTANCE: machines `M_1, M_2, M_3` in a flow shop; jobs `1, …, n`, job `i` consisting of
 operations `O_i1, O_i2, O_i3` of equal length `p` (`p_ij = p`, `p ∈ ℤ⁺` part of the input),
@@ -38,7 +37,7 @@ different jobs on one machine occupy pairwise disjoint sets of time units `[a i,
 with `c`, `f`), and the `2n` transports occupy pairwise disjoint sets of time units
 `[b i, b i + t_i1)` and `[e i, e i + t_i2)` (`Finset.Ico`; a transport of length `0` occupies
 none). These are the conditions of `IsRobotSchedule` of
-`RobotFlowShopThreeMachinesWeightedTardinessWanted` (`F3;R1|p_ij=1;t_ik|Σw_iT_i`), whose unit
+`RobotFlowShopThreeMachinesWeightedTardinessDefs` (`F3;R1|p_ij=1;t_ik|Σw_iT_i`), whose unit
 operations make the machine conditions injectivity of start times; with operations of length
 `p` they are interval disjointness, so the predicate is stated here for every `p`, over job
 sets `Fin n` and the two transport-time functions. Job `i` starts on `M_1` no earlier than `r_i`,
