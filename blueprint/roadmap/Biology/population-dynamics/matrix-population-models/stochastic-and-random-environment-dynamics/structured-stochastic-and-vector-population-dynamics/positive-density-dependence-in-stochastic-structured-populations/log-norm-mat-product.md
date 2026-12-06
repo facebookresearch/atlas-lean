@@ -1,0 +1,4 @@
+# Log Norm Mat Product
+
+`log ‖A(x,ξ_t) ⋯ A(x,ξ_1)‖` in `EReal` (equal to `-∞` when the product is zero), for the
+`ℓ∞` operator norm.
