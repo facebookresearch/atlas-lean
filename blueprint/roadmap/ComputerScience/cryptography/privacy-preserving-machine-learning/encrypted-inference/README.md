@@ -9,6 +9,7 @@ Polynomial models and networks evaluated under homomorphic encryption and packed
 - [Eval](eval-2.md)
 - [Append](append.md)
 - [Squares](squares-2.md)
+- [Polynomial semantics of CryptoNets](exists-polynomials-total-degree-le-and-w.md)
 - [Polynomial neural networks for homomorphic inference](he-compatible-polynomial-networks.md)
 - [Packed additively homomorphic encryption](packed-additively-homomorphic-encryption.md)
 - [The diagonal method for a plaintext matrix times an encrypted vector](diagonal-matrix-vector-product.md)

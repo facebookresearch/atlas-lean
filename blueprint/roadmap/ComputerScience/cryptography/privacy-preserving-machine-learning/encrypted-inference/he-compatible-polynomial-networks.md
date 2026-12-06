@@ -10,6 +10,14 @@ Inputs and weights are fixed-precision reals scaled to integers. The layers are:
 
 Consecutive layers with no square activation between them may be collapsed into one weighted sum. Every output coordinate is a polynomial with integer coefficients in the input, of degree at most $2^L$, and the square layers are the only layers that multiply two input-dependent values. CryptoNets evaluates such networks under homomorphic encryption, with the weights as plaintexts; the source recommends taking these replacements into account during training.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 The degree bound is induction on layers: weighted sums and pooling preserve degree, squaring doubles it. Exact encrypted evaluation (plaintext range, noise, CRT over several plaintext moduli, slot batching) is a separate result.
