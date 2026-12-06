@@ -18,9 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ExpectedComponentSumWanted
+public import CSLibExt.Complexity.NPComplete.ExpectedComponentSumZeroOneDefs
 
 @[expose] public section
 
@@ -31,12 +29,12 @@ open MetaMathlibExt.Complexity.NPComplete.ExpectedComponentSum
 /-!
 # EXPECTED COMPONENT SUM with 0/1 entries is NP-complete
 
-EXPECTED COMPONENT SUM ([SP18], `ExpectedComponentSumWanted`) restricted to vectors whose
+EXPECTED COMPONENT SUM ([SP18], `ExpectedComponentSumDefs`) restricted to vectors whose
 entries are all `0` or `1`. INSTANCE: a collection `C` of `m`-dimensional vectors with entries
 in `{0, 1}`, positive integers `K` and `B`. QUESTION: is there a partition of `C` into disjoint
 sets `C₁, …, C_K` such that `∑_{i=1}^{K} max_{1 ≤ j ≤ m} (∑_{v ∈ C_i} v_j) ≥ B`?
 
-The instance, the component sum and the question are those of `ExpectedComponentSumWanted`;
+The instance, the component sum and the question are those of `ExpectedComponentSumDefs`;
 only the restriction is new, in `WellFormed`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
@@ -49,20 +47,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- Well-formedness of an instance: the [SP18] well-formedness, and every vector entry is `0`
-or `1`. -/
-def WellFormed (i : ExpectedComponentSumInstance) : Prop :=
-  ExpectedComponentSum.WellFormed i ∧ ∀ v ∈ i.2.1, ∀ x ∈ v, x ≤ 1
-
-open Classical in
-/-- EXPECTED COMPONENT SUM with 0/1 entries as a decision problem over bitstrings. -/
-noncomputable def expectedComponentSumZeroOneDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ExpectedComponentSumInstance) x with
-  | some i => decide (WellFormed i ∧ ExpectedComponentSumFeasible i)
-  | none => false
 
 /-- **EXPECTED COMPONENT SUM with 0/1 entries is NP-complete.** Source: Garey and Johnson
 (1979), [SP18], comment. -/
