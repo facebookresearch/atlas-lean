@@ -18,3 +18,4 @@ A 2026 preprint claims a proof of the conjecture: OpenAI, "Local smoothing for t
 
 - Sanghyuk Lee, "Square function estimates for the Bochner–Riesz means", Analysis & PDE 11 (2018), no. 6, 1535–1586, <https://doi.org/10.2140/apde.2018.11.1535>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:1708.01084v3.
 - Sanghyuk Lee, "Square function estimates for the Bochner-Riesz means", arXiv:1708.01084v3 (2018): Section 1, equations (1), (2) and (4) and Theorem 1.1, <https://arxiv.org/abs/1708.01084v3>.
+- OpenAI, "Local smoothing for the Euclidean wave equation", manuscript dated 25 October 2026, Abstract, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf>. The source is an unrefereed preprint.
