@@ -14,6 +14,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Logic.Relation
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 
 /-!
 # Perfect phylogeny mixture and the sum condition
@@ -55,13 +56,6 @@ def AncestryGraph {n m : ℕ} (F : Matrix (Fin n) (Fin m) ℝ) :
     Fin (m + 1) → Fin (m + 1) → Prop :=
   fun j j' => j = 0 ∨ ∀ i, extFreq F i j' ≤ extFreq F i j
 
-/-- A **spanning arborescence** rooted at `0`: the root has no parent, every other
-vertex has exactly one parent, and every vertex is reachable from the root. -/
-def IsArborescence {m : ℕ} (H : Fin (m + 1) → Fin (m + 1) → Prop) : Prop :=
-  (∀ p, ¬ H p 0) ∧
-    (∀ v, v ≠ 0 → ∃! p, H p v) ∧
-    ∀ v, Relation.ReflTransGen H 0 v
-
 /-- The children `δ⁺_H(j)` of `j` in `H`. -/
 noncomputable def children {m : ℕ} (H : Fin (m + 1) → Fin (m + 1) → Prop)
     (j : Fin (m + 1)) : Finset (Fin (m + 1)) :=
@@ -80,8 +74,7 @@ def IsMixtureMatrix {n m : ℕ} (U : Matrix (Fin n) (Fin (m + 1)) ℝ) : Prop :=
 
 /-- The **clone matrix** `B` determined by `H`: clone `ℓ` carries mutation `j` iff
 the vertex of `j` lies on the root-to-`ℓ` path, i.e. reaches `ℓ` in `H`. The edge
-into vertex `j` is labelled by mutation `j`; the wild-type row `ℓ = 0` is all
-zeros when `H` is an arborescence. -/
+into vertex `j` is labelled by mutation `j`. -/
 noncomputable def cloneMatrix {m : ℕ} (H : Fin (m + 1) → Fin (m + 1) → Prop) :
     Matrix (Fin (m + 1)) (Fin m) ℝ :=
   fun ℓ j =>
@@ -89,12 +82,13 @@ noncomputable def cloneMatrix {m : ℕ} (H : Fin (m + 1) → Fin (m + 1) → Pro
     if Relation.ReflTransGen H j.succ ℓ then 1 else 0
 
 /-- `F` **admits a solution to the PPM problem**: a factorization `F = UB` with a
-mixture matrix `U` and the clone matrix `B` of a clone tree `S` (an arborescence
-rooted at `0`). -/
+mixture matrix `U` and the clone matrix `B` of a clone tree `S` (a rooted tree at `0`,
+`Digraph.IsRootedTree`). -/
 def AdmitsPPMSolution {n m : ℕ} (F : Matrix (Fin n) (Fin m) ℝ) : Prop :=
   ∃ (U : Matrix (Fin n) (Fin (m + 1)) ℝ)
     (S : Fin (m + 1) → Fin (m + 1) → Prop),
-    IsMixtureMatrix U ∧ IsArborescence S ∧ F = U * cloneMatrix S
+    IsMixtureMatrix U ∧ ({ Adj := S } : Digraph (Fin (m + 1))).IsRootedTree 0 ∧
+      F = U * cloneMatrix S
 
 /-- **Perfect phylogeny mixture and the sum condition**: `F` admits a solution to
 the PPM problem iff its ancestry graph `G` has a spanning arborescence `H` rooted
@@ -111,9 +105,9 @@ public theorem_wanted perfectPhylogenyMixture_iff_sumCondition {n m : ℕ}
     (F : Matrix (Fin n) (Fin m) ℝ)
     (hF : ∀ i j, 0 ≤ F i j ∧ F i j ≤ 1) :
     (AdmitsPPMSolution F ↔
-      ∃ H, IsArborescence H ∧
+      ∃ H, ({ Adj := H } : Digraph (Fin (m + 1))).IsRootedTree 0 ∧
         (∀ j j', H j j' → AncestryGraph F j j') ∧ SumCondition F H) ∧
-    ∀ H, IsArborescence H →
+    ∀ H, ({ Adj := H } : Digraph (Fin (m + 1))).IsRootedTree 0 →
       (∀ j j', H j j' → AncestryGraph F j j') → SumCondition F H →
       ∃ U, IsMixtureMatrix U ∧ F = U * cloneMatrix H
 
