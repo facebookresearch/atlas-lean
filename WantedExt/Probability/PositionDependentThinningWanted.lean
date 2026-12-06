@@ -24,12 +24,13 @@ open scoped ENNReal NNReal Nat
 
 namespace MathlibExt.Probability.PoissonPointProcess
 
-/-- The law obtained from the finite-intensity mixed-binomial construction by independently
-retaining each point `x i` with probability `ρ (x i)`, conditional on the entire tuple `x`.
-The product of Bernoulli laws specifies conditional independence of the marks. The weights
-are the unnormalized mixed-binomial weights used by `poissonPointProcess`: for positive total
-mass they equal the Poisson weights divided by `μ₀ univ ^ n`. At zero total mass only the empty
-tuple contributes. Restricting the marked counting measure preserves multiplicities. -/
+/-- For a finite intensity `μ₀` with total mass `m = μ₀(E)` and a retention function
+`ρ : E → [0, 1]`, the measure on counting measures that is the sum over `n` of `exp(-m) / n!`
+times the image of `μ₀ⁿ` under the following kernel: given points `x 1, …, x n`, draw independent
+Bernoulli marks with keep probabilities `ρ (x i)`, and return the counting measure of the points
+whose mark is `true`, with multiplicity. For measurable `ρ`, this is the law of the points of the
+mixed-binomial Poisson construction retained independently given their locations, with keep
+probability `ρ(x)` (Last and Penrose, Definition 5.7). -/
 noncomputable def thinnedPoissonPointProcess {E : Type*} [MeasurableSpace E]
     (μ₀ : Measure E) [IsFiniteMeasure μ₀] (ρ : E → unitInterval) : Measure (Measure E) :=
   Measure.sum fun n : ℕ => ENNReal.ofReal (Real.exp (-μ₀.real univ) / n !) •
