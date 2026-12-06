@@ -20,6 +20,7 @@ and adds pages for new declarations, and nothing here writes a file.
 from __future__ import annotations
 
 import bisect
+import functools
 import json
 import re
 import sys
@@ -642,6 +643,7 @@ def _blank(text: str) -> str:
     return re.sub(r"[^\n]", " ", text)
 
 
+@functools.lru_cache(maxsize=8)
 def code_only(text: str) -> str:
     """The Lean source with every comment and literal blanked out, keeping its lines and columns.
 
@@ -961,8 +963,12 @@ def scope_states(lines: list[str]) -> list[tuple[tuple[str, ...], bool]] | None:
     nothing to close) or a quote is left open; module_private_lines then fails open."""
     scopes: list[tuple[str | None, bool]] = []  # each open scope: its namespace component (None if none), public
     states: list[tuple[tuple[str, ...], bool]] = []
+    # The state changes only on a line that opens or closes a scope.
+    state: tuple[tuple[str, ...], bool] = ((), False)
     for line in code_lines(lines):
-        scope = _SCOPE.match(line)
+        # _SCOPE matches a line only where one of its keywords is.
+        maybe = "end" in line or "section" in line or "namespace" in line or "mutual" in line
+        scope = _SCOPE.match(line) if maybe else None
         if scope:
             kind, name = scope.group("kind"), scope.group("name")
             components = name_components(name) if name and kind != "mutual" else [""]
@@ -976,7 +982,8 @@ def scope_states(lines: list[str]) -> list[tuple[tuple[str, ...], bool]] | None:
                 inherited = scopes[-1][1] if scopes else False
                 public = inherited or (kind == "section" and "public" in scope.group("mods").split())
                 scopes.extend((component if kind == "namespace" else None, public) for component in components)
-        states.append((tuple(component for component, _ in scopes if component is not None), bool(scopes and scopes[-1][1])))
+            state = (tuple(component for component, _ in scopes if component is not None), bool(scopes and scopes[-1][1]))
+        states.append(state)
     return states
 
 
@@ -1008,6 +1015,11 @@ def visible(match: re.Match, number: int, module_private: frozenset[int]) -> boo
     return "public" in mods or match.group("kw") in WANTED or number not in module_private
 
 
+_DOC_HEADING = re.compile(r"(?:/-!\s*)?#{1,3}\s+(.+?)\s*(?:-/)?$")
+_OPENED = re.compile(r"(section|namespace)(?:\s+(\S+))?\s*$")
+_CLOSED = re.compile(r"end(?:\s+(\S+))?\s*$")
+
+
 def section_labels(lines: list[str]) -> list[tuple[str, str, str]]:
     """The doc heading, named section and namespace in force at each line.
 
@@ -1022,15 +1034,16 @@ def section_labels(lines: list[str]) -> list[tuple[str, str, str]]:
         if stripped.startswith("/-!"):
             in_doc, header, seen_doc = True, not seen_doc, True
         if in_doc and not header:
-            match = re.match(r"(?:/-!\s*)?#{1,3}\s+(.+?)\s*(?:-/)?$", stripped)
+            match = _DOC_HEADING.match(stripped)
             if match:
                 heading = match.group(1)
         if in_doc and stripped.endswith("-/"):
             in_doc = False
-        opened = re.match(r"(section|namespace)(?:\s+(\S+))?\s*$", line)
+        # Both patterns are anchored at the line's start: a line that starts otherwise matches neither.
+        opened = _OPENED.match(line) if line.startswith(("section", "namespace")) else None
         if opened:
             (sections if opened.group(1) == "section" else namespaces).append(opened.group(2) or "")
-        closed = re.match(r"end(?:\s+(\S+))?\s*$", line)
+        closed = _CLOSED.match(line) if line.startswith("end") else None
         if closed:
             name = closed.group(1) or ""
             if sections and sections[-1] == name:
@@ -1074,7 +1087,8 @@ def declaration_heads(lines: list[str]):
     literals blanked out and with names continued on the next line (see declaration_head)."""
     code = code_lines(lines)
     for number in range(len(code)):
-        match = declaration_head(code, number)
+        # declaration_head reads a line further only when V2_DECLARATION matches it.
+        match = declaration_head(code, number) if V2_DECLARATION.match(code[number]) else None
         if match:
             yield number, match
 
@@ -1094,7 +1108,8 @@ def declaration_lines(lines: list[str], indexed: frozenset[int] | set[int] = fro
         if in_mutual and stripped == "end":
             in_mutual = False
             continue
-        match = declaration_head(code, number)
+        # declaration_head reads a line further only when V2_DECLARATION matches it.
+        match = declaration_head(code, number) if V2_DECLARATION.match(line) else None
         if match and (in_mutual or not line[:1].isspace() or number + 1 in indexed):
             yield number, match
 
@@ -1121,10 +1136,11 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
     named_by_docstring: set[int] = set()
     used_titles: dict[Path, set[str]] = defaultdict(set)
     for path in sorted((ROOT / library).rglob("*.lean")):
-        relative = path.relative_to(ROOT)
+        relative = under(path, ROOT)
         text = path.read_text()
         lines = text.splitlines()
-        has_sorry = re.search(r"\bsorry\b", without_comments(text)) is not None
+        # Blanking comments and literals writes no word, so a source without the word has none to find.
+        has_sorry = "sorry" in text and re.search(r"\bsorry\b", without_comments(text)) is not None
         module = relative.with_suffix("").parts
         module_title = module_heading(text)
         placed = placement(module, taxonomy["placements"])
@@ -1526,6 +1542,20 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
             child.path = directory / f"{child.slug}.md"
 
 
+def under(path: Path, folder: Path) -> Path:
+    """`path.relative_to(folder)`, from their parts when *folder*'s begin *path*'s: pathlib's own compares *folder*
+    with every parent of *path*, which it builds, and that took most of the time the wiki's pages took to render."""
+    parts, prefix = path.parts, folder.parts
+    if parts[: len(prefix)] == prefix:
+        return type(path)(*parts[len(prefix) :])
+    return path.relative_to(folder)
+
+
+def is_under(path: Path, folder: Path) -> bool:
+    """`path.is_relative_to(folder)`, from their parts when it is (see under)."""
+    return path.parts[: len(folder.parts)] == folder.parts or path.is_relative_to(folder)
+
+
 def rel(source: Path, target: Path) -> str:
     """Relative link from one vault file to another."""
     common = 0
@@ -1557,7 +1587,7 @@ def listed(children: list) -> list:
 
 
 def render_container(node: Container, previous: str | None, extra: str = "") -> str:
-    vault_path = node.path.relative_to(VAULT)
+    vault_path = under(node.path, VAULT)
     lines = [f"# {node.title}", ""]
     if node.prose:
         lines += [node.prose.replace("SOURCES/", rel(vault_path, Path("sources")) + "/"), ""]
@@ -1577,14 +1607,14 @@ def render_container(node: Container, previous: str | None, extra: str = "") -> 
     level = "###" if introduction else "##"
 
     def link(child: Container | Target) -> str:
-        return f"- [{link_text(child.title)}]({rel(vault_path, child.path.relative_to(VAULT))})"
+        return f"- [{link_text(child.title)}]({rel(vault_path, under(child.path, VAULT))})"
 
     if node.children and all(isinstance(child, Container) and child.navigation == "transparent" for child in node.children):
         # Pagination parts read as sections of this page, not as pages to open.
         # Each heading still links its part, which keeps the part, and so the
         # depth of its children, in the site navigation built from these links.
         for part in node.children:
-            heading = f"[{link_text(part.title)}]({rel(vault_path, part.path.relative_to(VAULT))})"
+            heading = f"[{link_text(part.title)}]({rel(vault_path, under(part.path, VAULT))})"
             lines += [f"{level} {heading}", "", *(link(child) for child in listed(part.children)), ""]
         lines.pop()
     elif node.groups:
@@ -1608,7 +1638,7 @@ def render_container(node: Container, previous: str | None, extra: str = "") -> 
 
 
 def render_target(target: Target, previous: str | None) -> str:
-    vault_path = target.path.relative_to(VAULT)
+    vault_path = under(target.path, VAULT)
     fields = [("declaration", target.declaration)]
     # Autoform reads a cited article as one that links its source; a citation in plain text claims no origin.
     if any(link_targets(citation) for citation in target.citations):
@@ -1621,13 +1651,13 @@ def render_target(target: Target, previous: str | None) -> str:
         fields.append(("lean", target.lean))
     lines = [f"# {publishable(target.title, heading=True)}", "", target.description, "", "## Depends on", ""]
     if target.depends:
-        lines += [f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.depends]
+        lines += [f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.depends]
     else:
         lines.append("This node has no prerequisites.")
     if target.proof_depends:
         lines += ["", "## Proof depends on", ""]
         lines += [
-            f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.proof_depends
+            f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.proof_depends
         ]
     if target.citations:
         lines += ["", "## Sources", ""] + [f"- {publishable(citation)}" for citation in target.citations]
@@ -1735,9 +1765,9 @@ def render_page_map(files: dict[Path, str], labels: dict[Path, str] | None = Non
     """
     labels = labels or {}
     entries = {
-        path.relative_to(ROADMAP).as_posix(): page_entry(text, labels.get(path))
+        under(path, ROADMAP).as_posix(): page_entry(text, labels.get(path))
         for path, text in files.items()
-        if path.is_relative_to(ROADMAP)
+        if is_under(path, ROADMAP)
     }
     lines = [f"{json.dumps(path, ensure_ascii=False)}: {json.dumps(entry, ensure_ascii=False, sort_keys=True)}"
              for path, entry in sorted(entries.items()) if entry]
