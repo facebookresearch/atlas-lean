@@ -17,26 +17,27 @@ public import Mathlib.Data.Finset.Prod
 
 namespace WantedExt.Biology.CumomerCascadeEdgeCountsWanted
 
-/-- Weight-conserving edges of a unimolecular reaction transporting every position in `pool`
-by the injective atom map `f`. A cumomer is its finite set of labeled positions; positions
+/-- The weight-conserving edges on weight level `k` of a unimolecular reaction transporting every
+position in `pool` by the injective atom map `f`: the pairs `(S, f(S))` for the `k`-element
+sets `S` of positions in `pool`. A cumomer is its finite set of labeled positions; positions
 outside that set are wildcards, and its weight is the set's cardinality. -/
 def unimolecularEdges {α β : Type*} [DecidableEq α] [DecidableEq β]
     (pool : Finset α) (f : α ↪ β) (k : ℕ) : Finset (Finset α × Finset β) :=
   (pool.powersetCard k).image fun labels => (labels, labels.map f)
 
-/-- Weight-conserving assembly edges from two substrate roles to their product. The atom
-maps identify each substrate's positions in the product. A label set entirely in one
-fragment gives a same-level edge; the other substrate is all wildcard. The sum tags keep
-substrate roles distinct even when the two pools are the same chemical species. -/
+/-- The weight-conserving assembly edges on weight level `k` from two substrate roles to their
+product. The atom maps identify each substrate's positions in the product. A label set
+entirely in one fragment gives a same-level edge; the other substrate is all wildcard. The sum
+tags keep substrate roles distinct even when the two pools are the same chemical species. -/
 def assemblyEdges {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     (A : Finset α) (B : Finset β) (a : α ↪ γ) (b : β ↪ γ) (k : ℕ) :
     Finset ((Finset α ⊕ Finset β) × Finset γ) :=
   ((A.powersetCard k).image fun labels => (Sum.inl labels, labels.map a)) ∪
     ((B.powersetCard k).image fun labels => (Sum.inr labels, labels.map b))
 
-/-- Weight-conserving splitting edges. Reversing the assembly edges retains exactly the
-splits whose labeled positions all lie in one fragment. Splits that decrease weight lead
-to the sink under the cumomer translation and are absent from this level. -/
+/-- The weight-conserving splitting edges on weight level `k`. Reversing the assembly edges
+retains exactly the splits whose labeled positions all lie in one fragment. Splits that
+decrease weight lead to the sink under the cumomer translation and are absent from this level. -/
 def splittingEdges {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     (A : Finset α) (B : Finset β) (a : α ↪ γ) (b : β ↪ γ) (k : ℕ) :
     Finset (Finset γ × (Finset α ⊕ Finset β)) :=
