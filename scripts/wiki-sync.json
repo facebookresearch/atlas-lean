@@ -167356,6 +167356,7 @@
 "WantedExt.Probability.Statistics.WilcoxonSignedRankWanted.signedRankStatistic": "5a7d8210e91f3f99",
 "WantedExt.Probability.Statistics.WilcoxonSignedRankWanted.subsetSumCount": "b0fff651f8353fff",
 "WantedExt.Probability.ThorpWeightedCompatibilityWanted.thorp_weighted_compatibility": "e95208cc52c312e3",
+"WantedExt.Probability.UniformLinearCombinationWanted.uniformLinearCombination": "c8f96e2cce695983",
 "WantedExt.Probability.littlesLaw_samplePath": "5f10a84d1dd26b63",
 "WantedExt.QuantumInformation.ProjectorSatisfiabilityWanted.projectorClass_isPartialBooleanAlgebra": "828edcb4d412e6db",
 "WantedExt.QuantumInformation.ProjectorSatisfiabilityWanted.satWeak_eq_satStrong_of_closedUnderCollapse": "7d2eb391d333ab8b",
