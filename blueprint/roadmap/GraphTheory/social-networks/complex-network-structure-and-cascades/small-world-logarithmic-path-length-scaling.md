@@ -10,7 +10,7 @@ Adding random long-range shortcuts to a one-dimensional ring reduces typical gra
     \operatorname{diam}(G_n) = \bigl(1 + o(1)\bigr)\log_2 n
     $$
 
-    with probability tending to $1$ as $n \to \infty$. More precisely, deterministically $\operatorname{diam}(G_n) \ge \log_2 n - \log_2 3$, and there exists an absolute constant $c > 0$ such that with probability tending to $1$,
+    with probability tending to $1$ as $n \to \infty$. More precisely, there exists an absolute constant $c > 0$ such that with probability tending to $1$,
 
     $$
     \operatorname{diam}(G_n) \le \log_2 n + \log_2\log_2 n + c.
@@ -35,6 +35,10 @@ In both models, growing metric balls of radius $r$ simultaneously from two targe
 ## Proof depends on
 
 - [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
+
+## Expansion
+
+Derived here, not stated by the cited sources: deterministically, $\operatorname{diam}(G_n) \ge \log_2 n - \log_2 3$.
 
 ## Sources
 

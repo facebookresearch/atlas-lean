@@ -28,14 +28,6 @@ Let $(p_k)_{k \ge 0}$ satisfy $p_k \ge 0$, $\sum_{k=0}^\infty p_k = 1$, and $0 <
     G_1(z) = \sum_{k=0}^\infty q_k z^k = \frac{G_0'(z)}{\langle k \rangle} \qquad (z \in [0, 1]).
     $$
 
-When the second moment $\langle k^2 \rangle = \sum_{k=0}^\infty k^2 p_k$ is finite, the mean excess degree equals
-
-$$
-\sum_{k=0}^\infty k q_k = G_1'(1^-) = \frac{\langle k^2 \rangle - \langle k \rangle}{\langle k \rangle} = \frac{\langle k(k - 1) \rangle}{\langle k \rangle}.
-$$
-
-When $\langle k^2 \rangle = \infty$, this sum diverges to $+\infty$.
-
 ## Depends on
 
 - [The friendship paradox](../friendship-paradox.md)
@@ -43,6 +35,16 @@ When $\langle k^2 \rangle = \infty$, this sum diverges to $+\infty$.
 ## Proof depends on
 
 None.
+
+## Expansion
+
+Derived here, not stated by the cited sources: when the second moment $\langle k^2 \rangle = \sum_{k=0}^\infty k^2 p_k$ is finite, the mean excess degree equals
+
+$$
+\sum_{k=0}^\infty k q_k = G_1'(1^-) = \frac{\langle k^2 \rangle - \langle k \rangle}{\langle k \rangle} = \frac{\langle k(k - 1) \rangle}{\langle k \rangle},
+$$
+
+and when $\langle k^2 \rangle = \infty$ this sum diverges to $+\infty$.
 
 ## Sources
 

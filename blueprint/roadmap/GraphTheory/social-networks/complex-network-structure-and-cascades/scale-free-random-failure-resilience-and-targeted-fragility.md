@@ -6,7 +6,7 @@ A configuration-model network with finite mean degree and infinite second moment
 
 Let $\mathrm{CM}_n(\mathbf{d}^{(n)})$ satisfy the Molloy–Reed regularity hypotheses with limiting degree distribution $(p_k)_{k \ge 0}$ having finite positive mean $\langle k \rangle \in (0, \infty)$, $p_2 < 1$, and diverging second moment $\langle k^2 \rangle = \sum_{k=0}^\infty k^2 p_k = \infty$ (as holds for any power-law tail $p_k = \Theta(k^{-\gamma})$ with $2 < \gamma \le 3$, as in a configuration model whose limiting degree law is the Barabási–Albert preferential-attachment distribution at $\gamma = 3$).
 
-1. (**Resilience under uniform random failure.**) For every retention probability $\phi \in (0, 1]$, the critical threshold is $\phi_c = 0$, so both $G^{\mathrm{site}}_n(\phi)$ and $G^{\mathrm{bond}}_n(\phi)$ retain a giant component of linear order $\Theta(n)$ with probability tending to $1$.
+1. (**Resilience under uniform random failure.**) For every retention probability $\phi \in (0, 1)$, the critical threshold is $\phi_c = 0$, so both $G^{\mathrm{site}}_n(\phi)$ and $G^{\mathrm{bond}}_n(\phi)$ retain a giant component of linear order $\Theta(n)$ with probability tending to $1$.
 2. (**Fragility under degree-targeted attack.**) For an integer threshold $K \ge 0$, delete all vertices of degree strictly greater than $K$ (together with all incident edges), removing asymptotic vertex fraction $f(K) = \sum_{k > K} p_k$. Define the remaining-edge branching ratio
 
     $$

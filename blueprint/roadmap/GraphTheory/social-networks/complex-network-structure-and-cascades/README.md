@@ -22,7 +22,6 @@ Random-graph ensembles for heterogeneous complex networks, small-world clusterin
 - [Watts global cascade condition on configuration-model networks](watts-global-cascade-condition.md)
 - [Heterogeneous mean-field network SIS model](heterogeneous-mean-field-network-sis-model.md)
 - [Heterogeneous mean-field network contagion threshold](heterogeneous-mean-field-contagion-threshold.md)
-- [Quenched spectral contagion threshold on finite networks](quenched-spectral-contagion-threshold.md)
 
 ## Related topics
 
@@ -30,3 +29,4 @@ Random-graph ensembles for heterogeneous complex networks, small-world clusterin
 - [Connectivity threshold of random graphs](../../random-graphs/connectivity-threshold-of-random-graphs/README.md) and [Galton–Watson process](../../../Probability/branching-processes/galton-watson-process/README.md)
 - [Random-cluster model](../../../StatisticalMechanics/random-cluster-model/README.md) and [Sharpness of the phase transition for Bernoulli percolation](../../../Probability/percolation/sharpness/sharpness-of-the-phase-transition-for-bernoulli/README.md)
 - [Dynamical Systems](../../../Dynamics/README.md)
+- [NIMFA equations and their spectral epidemic threshold](../../../Biology/epidemiology/epidemics-on-networks/mean-field-and-pair-approximations/n-intertwined-mean-field-approximation/nimfa-equations-and-their-spectral-epidemic-threshold.md): the quenched spectral threshold $1/\lambda_1$ of SIS contagion on a finite network.
