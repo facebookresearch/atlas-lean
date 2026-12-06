@@ -28,14 +28,6 @@ $$T_{\mathrm{nat}}=\chi_s\log\frac{H_0^+}{H_0^-}+\chi_w\log\frac{1-H_0^-}{1-H_0^
 
 the sum of the sleep and wake durations. The map can be discontinuous; the source locates its gaps through [tangencies of the sleep pressure with the lower threshold](necessary-condition-for-a-tangency-in-the-two-process-down-map.md) and of the wake pressure with the upper one. The source computes the saddle-node tongues and border-collision curves of the bifurcation set numerically, with a small-amplitude approximation.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. The source introduces the circle map as the map of which $T_s$ is a degree-one lift, and plots it as $T_s \bmod 1$ on $[0,1]$; the definition above uses that representation, which needs no property of $T_s$ beyond its definition. The translation property (2.6), which the source derives from the periodicity of the thresholds, is recorded in the Context.
