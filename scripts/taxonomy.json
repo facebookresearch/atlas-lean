@@ -17395,6 +17395,7 @@
   "MathlibExt/GroupTheory/GroupGrowthGenerators": {"to": "GroupTheory/geometric-group-theory", "title": "Growth of groups"},
   "MathlibExt/GroupTheory/GroupKnapsack": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Group knapsack and exponent equations"},
   "MathlibExt/GroupTheory/GroupPostCorrespondence": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
+  "MathlibExt/GroupTheory/GroupPostCorrespondenceProblem": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
   "MathlibExt/GroupTheory/GrowthComparison": {"to": "GroupTheory/geometric-group-theory", "title": "Growth types and exponential growth"},
   "MathlibExt/GroupTheory/HNNEmbedding": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Higman–Neumann–Neumann embedding theorem"},
   "MathlibExt/GroupTheory/HallPronormalNormalClosureKourovka18Problem32": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Pronormality of Hall subgroups"},
