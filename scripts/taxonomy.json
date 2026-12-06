@@ -25156,6 +25156,7 @@
   "WantedExt/GroupTheory/LocallyNilpotentShared": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Locally nilpotent groups"},
   "WantedExt/GroupTheory/M23TensorSquareWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Tensor squares of irreducible characters"},
   "WantedExt/GroupTheory/MappingTorusLinearKourovka17Problem108Wanted": {"to": "GroupTheory/linear-groups", "title": "Linearity of Sapir's group"},
+  "WantedExt/GroupTheory/MatrixSemigroupMembershipWanted": {"to": "GroupTheory/semigroups-and-monoids", "title": "Decision problems for matrix semigroups"},
   "WantedExt/GroupTheory/MaximalHallCompositionFactorsKourovka17Problem92Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Groups with Hall maximal subgroups"},
   "WantedExt/GroupTheory/MaximalSolubleSubgroupNormalizerKourovka14Problem62Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Maximal soluble subgroups"},
   "MathlibExt/GroupTheory/MaximalSubgroupsSpecial": {"to": "GroupTheory/finite-p-groups", "title": "p-groups with special maximal subgroups"},
