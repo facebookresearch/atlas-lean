@@ -25436,6 +25436,7 @@
   "WantedExt/NumberTheory/DuffinSchaefferWanted": {"to": "NumberTheory/diophantine-approximation/uniform-distribution-metric", "title": "Duffin–Schaeffer conjecture"},
   "WantedExt/NumberTheory/DyadicDivisorClassesErdosProblem448Wanted": {"to": "NumberTheory/arithmetic-functions/divisor-totient-functions", "title": "Divisors in short intervals"},
   "WantedExt/NumberTheory/EgyptianFractionDenominatorBoundErdosProblem305Wanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Denominators of Egyptian fractions"},
+  "WantedExt/NumberTheory/EgyptianFractionMinimumLengthWanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Short Egyptian fractions"},
   "WantedExt/NumberTheory/EgyptianLargestDenominatorDensityErdosProblem292Wanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Denominators of Egyptian fractions"},
   "WantedExt/NumberTheory/EgyptianLargestDenominatorMinErdosProblem285Wanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Denominators of Egyptian fractions"},
   "WantedExt/NumberTheory/EgyptianLeastStartBoundErdosProblem294Wanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Denominators of Egyptian fractions"},

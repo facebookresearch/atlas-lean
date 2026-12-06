@@ -58813,6 +58813,7 @@
 "EgyptianFraction.denominator_le_pow_in_expansion_one": "836a6cc2fba3b273",
 "EgyptianFraction.egyptianLength": "c64cd30861fedcb9",
 "EgyptianFraction.egyptian_length_is_minimum": "1611a6bf6a397f6d",
+"EgyptianFraction.egyptian_length_is_minimum_wanted": "7c215309cf050f76",
 "EgyptianFraction.exactExpansionDenominators": "a4c179e17097d01f",
 "EgyptianFraction.exists_expansion_of_proper_rational": "71899224af29361b",
 "EgyptianFraction.exists_expansion_one_with_denominator": "97c86cf1c622a6c5",
