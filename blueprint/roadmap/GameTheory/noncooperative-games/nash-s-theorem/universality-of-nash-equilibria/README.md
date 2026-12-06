@@ -1,6 +1,10 @@
 # Universality of Nash Equilibria
 
 - [Expected-cost and deviation-cost polynomials of a finite game](expected-cost-and-deviation-cost-polynomials-of-a-finite-game.md)
+- [Semialgebraic Set](semialgebraic-set.md)
+- [Homeomorph Graph](homeomorph-graph.md)
+- [Stabilization](stabilization.md)
+- [Stable Isomorphism Step](stable-isomorphism-step.md)
 - [Stable isomorphism of semialgebraic sets](stable-isomorphism-of-semialgebraic-sets.md)
 - [Totally mixed Nash equilibrium](totally-mixed-nash-equilibrium.md)
 - [Totally mixed Nash equilibria are the positive profiles with equal pure-strategy costs](totally-mixed-nash-equilibria-are-the-positive-profiles-with-equal-pure-strategy.md)
