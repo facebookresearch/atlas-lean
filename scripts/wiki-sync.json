@@ -165875,6 +165875,7 @@
 "WantedExt.Biology.ConflictFreeRowSplitsWanted.EncodesSplit": "be81b788e70e2453",
 "WantedExt.Biology.ConflictFreeRowSplitsWanted.RunsWithin": "8253e8e14fb3f5fd",
 "WantedExt.Biology.ConflictFreeRowSplitsWanted.conflictFreeRowSplits_eq_minimumUncoveringBranchings": "5504431e2025e7a9",
+"WantedExt.Biology.ConstrainedAllocationFluxBalanceWanted.constrainedAllocationFluxBalance": "7b861d734bec3f2b",
 "WantedExt.Biology.ContinuousWagnerWanted.AdmissibleNetwork": "2c504dc2e6db17a7",
 "WantedExt.Biology.ContinuousWagnerWanted.Viable": "4a7cf88c1e0ab6ed",
 "WantedExt.Biology.ContinuousWagnerWanted.continuousWagner_development_and_viability": "26bb6f0bd75bf92c",
