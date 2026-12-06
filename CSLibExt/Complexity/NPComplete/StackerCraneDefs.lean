@@ -14,6 +14,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # STACKER-CRANE: definitions
 
+These are the definitions that the statement of `WantedExt.Complexity.NPComplete.StackerCraneWanted`
+uses, moved here from that module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a mixed graph `G = (V, A, E)` (`A` directed edges, `E` undirected edges), a length
 `l(e) ∈ ℤ₀⁺` for each `e ∈ A ∪ E`, and a bound `B ∈ ℤ⁺`.
 QUESTION: is there a cycle in `G` that includes each directed edge in `A` at least once,

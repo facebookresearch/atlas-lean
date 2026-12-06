@@ -18,6 +18,10 @@ public import Mathlib.Data.Set.Card
 /-!
 # LARGEST COMMON SUBGRAPH: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.LargestCommonSubgraphWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
 INSTANCE: graphs `G = (V₁, E₁)`, `H = (V₂, E₂)`, and a positive integer `K`.
 QUESTION: do there exist subsets `E₁' ⊆ E₁` and `E₂' ⊆ E₂` with `|E₁'| = |E₂'| ≥ K` such that
 the two subgraphs `G' = (V₁, E₁')` and `H' = (V₂, E₂')` are isomorphic?

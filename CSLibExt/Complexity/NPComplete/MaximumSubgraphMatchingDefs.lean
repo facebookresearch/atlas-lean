@@ -15,6 +15,10 @@ public import Mathlib.Combinatorics.Digraph.Basic
 /-!
 # MAXIMUM SUBGRAPH MATCHING: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumSubgraphMatchingWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
 INSTANCE: directed graphs `G = (V₁, A₁)`, `H = (V₂, A₂)`, and a positive integer `K`.
 QUESTION: is there a subset `R ⊆ V₁ × V₂` with `|R| ≥ K` such that, for all `⟨u, u'⟩` and
 `⟨v, v'⟩` in `R`, `(u, v) ∈ A₁` if and only if `(u', v') ∈ A₂`?

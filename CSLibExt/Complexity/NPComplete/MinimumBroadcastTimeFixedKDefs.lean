@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.MinimumBroadcastTimeDefs
 /-!
 # MINIMUM BROADCAST TIME for fixed K ≥ 4: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumBroadcastTimeFixedKWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 For a fixed integer `K ≥ 4`:
 INSTANCE: a graph `G = (V, E)` and a subset `V₀ ⊆ V`.
 QUESTION: can a message be "broadcast" from the base set `V₀` to all other vertices in time `K`,

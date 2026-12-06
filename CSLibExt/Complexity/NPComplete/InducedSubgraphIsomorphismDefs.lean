@@ -16,6 +16,10 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # INDUCED SUBGRAPH ISOMORPHISM: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.InducedSubgraphIsomorphismWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 Two undirected graphs, pattern `H` and host `G`. The question is whether `H` is an induced
 subgraph of `G`: an injective map from the vertices of `H` to those of `G` preserving adjacency
 in both directions.

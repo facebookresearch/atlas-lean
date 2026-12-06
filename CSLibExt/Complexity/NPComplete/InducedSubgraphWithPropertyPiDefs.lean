@@ -17,13 +17,17 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 /-!
 # INDUCED SUBGRAPH WITH PROPERTY Π: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 For a fixed graph property `Π` that is hereditary (closed under induced subgraphs) and
 nontrivial (true for infinitely many graphs and false for infinitely many graphs):
 INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a subset
 `V' ⊆ V` with `|V'| ≥ K` such that the subgraph of `G` induced by `V'` has property `Π`?
 The problem is NP-hard for every such `Π`, and NP-complete when `Π` can be tested in
-polynomial time; the theorem states the NP-complete case. `Π` is written `Φ` in Lean, where
-`Π` is reserved syntax.
+polynomial time; the wanted module states the NP-complete case. `Π` is written `Φ` in Lean,
+where `Π` is reserved syntax.
 
 A graph property is a predicate on the graphs `SimpleGraph (Fin m)`, one for each vertex count
 `m`. For an injective map `f : Fin m ↪ Fin n`, `G.comap f` is the subgraph of `G` induced by the

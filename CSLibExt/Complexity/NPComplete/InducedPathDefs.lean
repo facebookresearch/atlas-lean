@@ -18,6 +18,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 /-!
 # INDUCED PATH: definitions
 
+These are the definitions that the statements of `WantedExt.Complexity.NPComplete.InducedPathWanted`
+use, moved here from that module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a subset
 `V' ⊆ V` with `|V'| ≥ K` such that the subgraph induced by `V'` is a simple path on `|V'|`
 vertices?

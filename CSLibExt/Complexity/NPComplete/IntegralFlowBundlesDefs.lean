@@ -17,6 +17,10 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # INTEGRAL FLOW WITH BUNDLES: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntegralFlowBundlesWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
+
 INSTANCE: a directed graph `G = (V, A)`, specified vertices `s` and `t`, "bundles"
 `I₁, I₂, ..., I_k ⊆ A` such that `⋃_{1 ≤ j ≤ k} I_j = A`, bundle capacities
 `c₁, c₂, ..., c_k ∈ ℤ⁺`, and a requirement `R ∈ ℤ⁺`. QUESTION: is there a flow function

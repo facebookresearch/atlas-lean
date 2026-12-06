@@ -17,6 +17,10 @@ public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 /-!
 # INTERSECTION GRAPH FOR SEGMENTS ON A GRID: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntersectionGraphForSegmentsOnAGridWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` and positive integers `M`, `N`.
 QUESTION: is `G` the intersection graph for a set of line segments on an `M × N` grid, i.e. is
 there a one-to-one function `f` that maps each `v ∈ V` to a line segment

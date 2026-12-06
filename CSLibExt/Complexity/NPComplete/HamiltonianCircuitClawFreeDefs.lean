@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT for claw-free graphs: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitClawFreeWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a claw-free graph `G = (V, E)` (no induced `K₁,₃`). QUESTION: does `G` contain a
 Hamiltonian circuit?
 

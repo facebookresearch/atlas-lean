@@ -14,6 +14,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # LONGEST PATH WITH FORBIDDEN PAIRS: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.LongestPathWithForbiddenPairsWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)`, a collection `C = {(a₁, b₁), …, (aₘ, bₘ)}` of pairs of vertices
 from `V`, and a positive integer `K`.
 QUESTION: is there a simple path in `G` that contains at most one vertex from each pair in `C`

@@ -16,6 +16,10 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # MAXIMUM LEAF SPANNING TREE: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumLeafSpanningTreeWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
 An undirected graph and a bound `K`. The question is whether the graph has a spanning tree with
 at least `K` leaves. A connected edge set with `n - 1` edges is a tree, so acyclicity need not
 be stated separately; the leaf count is witnessed by a list of at least `K` vertices each

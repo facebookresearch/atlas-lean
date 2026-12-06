@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.IntegralFlowBundlesDefs
 /-!
 # INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc bundles: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntegralFlowBundlesUnitCapacitiesWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a directed graph `G = (V, A)`, specified vertices `s` and `t`, "bundles"
 `I₁, I₂, ..., I_k ⊆ A` such that `⋃_{1 ≤ j ≤ k} I_j = A`, each consisting of two arcs, bundle
 capacities `c₁ = c₂ = ... = c_k = 1`, and a requirement `R ∈ ℤ⁺`. QUESTION: is there a flow

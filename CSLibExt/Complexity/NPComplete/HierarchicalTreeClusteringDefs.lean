@@ -15,6 +15,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # HIERARCHICAL-TREE CLUSTERING (ℓ₁ ultrametric fitting): definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.HierarchicalTreeClusteringWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a finite set `X = {x₁, …, xₙ}` with a dissimilarity `w` on `X` (symmetric, and
 `w(x, y) = 0` exactly when `x = y`), and a positive integer `K`.
 QUESTION: is there an ultrametric `u` on `X` with

@@ -16,6 +16,10 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # LONGEST CYCLE: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.LongestCycleWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
+
 An undirected graph and a bound `K`. The question is whether the graph has a simple cycle with
 at least `K` edges (and at least three vertices).
 

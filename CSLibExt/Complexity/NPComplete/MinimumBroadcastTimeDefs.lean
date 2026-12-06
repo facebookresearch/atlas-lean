@@ -16,6 +16,10 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # MINIMUM BROADCAST TIME: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumBroadcastTimeWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)`, a subset `V₀ ⊆ V`, and a positive integer `K`.
 QUESTION: can a message be "broadcast" from the base set `V₀` to all other vertices in time `K`,
 that is, is there a sequence `V₀, E₁, V₁, E₂, …, E_K, V_K` such that each `Vᵢ ⊆ V`, each

@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT for bipartite graphs: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitBipartiteWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a bipartite graph `G = (V, E)`.
 QUESTION: does `G` contain a Hamiltonian circuit?
 

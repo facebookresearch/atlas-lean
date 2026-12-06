@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT on k-regular graphs (fixed k ≥ 4): definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitRegularWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 For a fixed `k ≥ 4`: INSTANCE: a finite simple undirected graph `G = (V, E)` that is
 `k`-regular (every vertex has degree `k`). QUESTION: does `G` contain a Hamiltonian circuit?
 

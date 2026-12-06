@@ -18,6 +18,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT on 3-connected cubic bipartite graphs: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitThreeConnectedCubicBipartiteWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a finite simple undirected graph `G = (V, E)` that is 3-connected, cubic (every vertex
 has degree 3) and bipartite. QUESTION: does `G` contain a Hamiltonian circuit?
 

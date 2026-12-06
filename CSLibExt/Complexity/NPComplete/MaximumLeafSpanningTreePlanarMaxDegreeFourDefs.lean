@@ -19,6 +19,10 @@ public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 /-!
 # MAXIMUM LEAF SPANNING TREE on planar graphs of maximum degree 4: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumLeafSpanningTreePlanarMaxDegreeFourWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a planar graph `G = (V, E)` with no vertex degree exceeding 4, and a positive integer
 `K ≤ |V|`.
 QUESTION: is there a spanning tree for `G` in which `K` or more vertices have degree 1?

@@ -17,6 +17,10 @@ public import MathlibExt.Combinatorics.Graph.GraphMinor
 /-!
 # GRAPH MINOR TESTING: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.GraphMinorTestingWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
+
 INSTANCE: graphs `G` and `H`.
 QUESTION: is `H` a minor of `G`, that is, can a graph isomorphic to `H` be obtained from `G` by
 deleting vertices, deleting edges and contracting edges?

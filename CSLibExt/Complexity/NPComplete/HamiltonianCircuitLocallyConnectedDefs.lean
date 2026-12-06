@@ -17,6 +17,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT on locally connected graphs: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnectedWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a locally connected graph `G = (V, E)`: for every vertex `v`, the subgraph induced by
 its open neighbourhood `N(v)` is connected (ISGCI class `gc_932`).
 QUESTION: does `G` contain a Hamiltonian circuit?

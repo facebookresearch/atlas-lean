@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.MaximumLengthBoundedDisjointPathsDe
 /-!
 # MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS with fixed `K ≥ 5`: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
 For a fixed constant `K ≥ 5`: given a graph `G = (V, E)`, specified vertices `s` and `t`, and a
 positive integer `J ≤ |V|`, does `G` contain `J` or more mutually edge-disjoint paths from `s`
 to `t`, none involving more than `K` edges?

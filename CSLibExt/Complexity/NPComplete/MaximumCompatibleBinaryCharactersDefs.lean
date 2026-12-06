@@ -15,6 +15,10 @@ public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 /-!
 # MAXIMUM COMPATIBLE CHARACTER SET for binary characters: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumCompatibleBinaryCharactersWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: `n ≥ 2` species described by `m` binary (two-state, unrooted) characters, and an
 integer `K`. QUESTION: is there a set of at least `K` characters that are perfectly compatible
 with one phylogeny, i.e. a set admitting a perfect phylogeny?

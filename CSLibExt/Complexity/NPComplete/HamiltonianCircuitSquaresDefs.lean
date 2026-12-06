@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT for squares of graphs: definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitSquaresWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` that is the square of a graph, i.e. `G = H²` for some graph `H`
 on `V` (distinct vertices are adjacent in `H²` when their distance in `H` is `1` or `2`).
 QUESTION: does `G` contain a Hamiltonian circuit?

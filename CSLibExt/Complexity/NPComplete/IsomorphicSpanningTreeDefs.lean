@@ -18,6 +18,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 /-!
 # ISOMORPHIC SPANNING TREE: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IsomorphicSpanningTreeWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
 An instance is a graph `G = (V, E)` and a tree `T = (V_T, E_T)`. The question is whether `G`
 contains a spanning tree isomorphic to `T`, i.e. a subgraph of `G` on all of `V` that is a tree
 and is isomorphic to `T`. When `T` is a path this is HAMILTONIAN PATH; Papadimitriou and

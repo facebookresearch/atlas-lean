@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT on graphs of girth at least 9: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitGirthNineWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` of girth at least `9`: it has no cycle with fewer than `9`
 vertices (ISGCI class `gc_1225`).
 QUESTION: does `G` contain a Hamiltonian circuit?

@@ -16,6 +16,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 /-!
 # MAXIMUM MINIMUM METRIC K-SPANNING TREE: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumMinimumMetricKSpanningTreeWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a complete graph on a set `V` of `n` vertices with a length `l(u, v) ∈ ℤ⁺` on each
 edge satisfying the triangle inequality, a number `k`, and a bound `K`. QUESTION: is there a
 subset `V' ⊆ V` with `|V'| = k` such that the minimum spanning tree of the subgraph induced by

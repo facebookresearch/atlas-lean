@@ -16,6 +16,10 @@ public import Mathlib.Algebra.Order.Ring.Int
 /-!
 # INTEGRAL FLOW WITH MULTIPLIERS: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntegralFlowWithMultipliersWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a directed graph `G = (V, A)`, specified vertices `s` and `t`, a multiplier
 `h(v) ∈ ℤ⁺` for each `v ∈ V - {s, t}`, a capacity `c(a) ∈ ℤ⁺` for each `a ∈ A`, and a
 requirement `R ∈ ℤ⁺`. QUESTION: is there a flow function `f : A → ℤ₀⁺` such that

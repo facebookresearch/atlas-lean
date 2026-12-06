@@ -17,6 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # MAXIMUM WEIGHT CONNECTED SUBGRAPH: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)`, an integral (and possibly negative) weight `w(v)` for each
 `v ∈ V`, and a bound `B`.
 QUESTION: is there a connected subgraph of `G` whose total vertex weight is at least `B`?

@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.GraphMinorTestingDefs
 /-!
 # TREE MINOR CONTAINMENT: definitions
 
+These are the definitions that the statement of
+`WantedExt.Complexity.NPComplete.TreeMinorContainmentWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 INSTANCE: trees `G` and `H`.
 QUESTION: does `G` contain `H` as a minor?
 

@@ -16,6 +16,10 @@ public import CSLibExt.Algorithms.Lean.Graph.TopologicalSort
 /-!
 # LONGEST DIRECTED CIRCUIT: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.LongestDirectedCircuitWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a directed graph `G = (V, A)`, a length `l(a) ∈ ℤ⁺` for each `a ∈ A`, and a positive
 integer `K`. QUESTION: is there a simple directed circuit in `G` of length `K` or more, i.e.,
 whose arc lengths sum to at least `K`?

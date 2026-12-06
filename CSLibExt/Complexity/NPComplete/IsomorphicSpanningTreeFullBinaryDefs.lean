@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.IsomorphicSpanningTreeDefs
 /-!
 # ISOMORPHIC SPANNING TREE for full binary trees: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.IsomorphicSpanningTreeFullBinaryWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` and a full binary tree `T = (V_T, E_T)`. QUESTION: does `G`
 contain a spanning tree isomorphic to `T`?
 
@@ -30,7 +34,7 @@ serve as the root: `T` has one vertex, or `r` has degree `2` (its two children) 
 vertex has degree `1` (a leaf: its parent only) or `3` (its parent and two children). Rooting
 the tree at `r` shows that this is exactly the rooted definition. Garey and Johnson do not
 define the term; the complete binary trees (all leaves at one depth) are among these trees, so a
-narrower reading of the source is a special case of this statement.
+narrower reading of the source is a special case of the problem defined here.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.StackerCraneDefs
 /-!
 # K-STACKER CRANE PROBLEM: definitions
 
+These are the definitions that the statements of
+`WantedExt.Complexity.NPComplete.KStackerCraneWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
+
 INSTANCE: a mixed graph `G = (V, A, E)` (`A` directed edges, `E` undirected edges), an initial
 vertex `s ∈ V`, a length `l(e) ∈ ℕ` for each `e ∈ A ∪ E`, a positive integer `k`, and a positive
 integer `K`.
