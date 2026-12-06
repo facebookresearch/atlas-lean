@@ -1,6 +1,6 @@
 # Naturality of $\mathrm{AC}^0[p]$ lower bounds and the $\mathrm{TC}^0$ cryptographic frontier
 
-For every prime $p$, the Razborov–Smolensky $\mathrm{AC}^0[p]$ lower bound yields a $\mathrm{P}$-natural property (ruling out subexponentially secure PRFs in $\mathrm{AC}^0[p]$), whereas $2^{n^\varepsilon}$-hard DDH puts candidate PRFs in $\mathrm{TC}^0$, obstructing natural proofs.
+For every prime $p$, the Razborov–Smolensky $\mathrm{AC}^0[p]$ lower bound yields a $\mathrm{P}$-natural property (ruling out subexponentially secure PRFs in $\mathrm{AC}^0[p]$), whereas a sufficiently hard $\mathrm{TC}^0$-computable PRF, such as the DDH-based Naor–Reingold candidate, would rule out natural proofs against $\mathrm{TC}^0$.
 
 ## Statement
 
@@ -10,7 +10,7 @@ For every prime $p$, the Razborov–Smolensky $\mathrm{AC}^0[p]$ lower bound yie
 
 ## Proof
 
-For part 1, one natural property is high $\mathbb{F}_p$-rank of the linear map $T_f : P_{\le k} \to \mathbb{F}_p^{\{0,1\}^n} / P_{\le n - k - 1}$ sending $g \mapsto g \cdot f \bmod P_{\le n - k - 1}$, for $k = \lfloor (n - d - 1)/2 \rfloor$ with $d = \lceil n^{1/3} \rceil$ (where $P_{\le r}$ is the space of multilinear polynomials of degree at most $r$ over $\mathbb{F}_p$); the rank estimates below are derived here, not stated in the cited sources. Given the truth table of $f : \{0,1\}^n \to \mathbb{F}_p$ (of length $N = 2^n$), forming the matrix of $T_f$ and computing its $\mathbb{F}_p$-rank takes time $\mathrm{poly}(N)$ (constructivity). If $q \in P_{\le d}$ agrees with $f$ outside a set $E \subseteq \{0,1\}^n$, then for every $g \in P_{\le k}$ we have $\deg(g \cdot q) \le k + d \le n - k - 1$, so $T_q = 0$ (in particular $T_1 = 0$) and $\operatorname{rank}(T_f) = \operatorname{rank}(T_{f - q}) \le |E|$. By the Razborov–Smolensky approximation theorem, every $\mathrm{AC}^0[p]$ circuit has such an approximating polynomial with $|E| = o(\dim P_{\le k})$, proving usefulness. Conversely, a uniformly random $f$ achieves $\operatorname{rank}(T_f) \ge \frac{1}{2} \dim P_{\le k}$ with probability $1 - o(1)$ (largeness). Part 2 follows directly from Razborov–Rudich applied to such a $\mathrm{TC}^0$-computable family.
+For part 1, Razborov and Rudich (Sections 3–4) show that the Razborov–Smolensky argument yields a $\mathrm{P}$-natural property useful against $\mathrm{AC}^0[p]$, and the barrier then excludes subexponentially secure pseudorandom functions there. Part 2 follows directly from Razborov–Rudich applied to such a $\mathrm{TC}^0$-computable family.
 
 ## Depends on
 
