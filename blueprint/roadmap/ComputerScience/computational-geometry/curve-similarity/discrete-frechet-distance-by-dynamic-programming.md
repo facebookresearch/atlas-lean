@@ -6,7 +6,9 @@ $$f(x, y) = \max\big(\|p_x - q_y\|, \min(f(x-1, y), f(x, y-1))\big),$$
 
 with $f(0, y) = f(x, 0) = \infty$. Filling the table computes $d_F(\pi, \sigma) = f(n, m)$ and a walk realizing it in $O(nm)$ time.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Discrete Fréchet distance](discrete-frechet-distance.md)
 
