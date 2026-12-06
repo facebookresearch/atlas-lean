@@ -11,14 +11,6 @@ A retroactive change at time $t$ potentially affects every later operation: for 
 
 Retroactivity differs from persistence. A persistent structure lets one query, or branch from, an old version without changing the versions that followed it; a retroactive change instead propagates through all later operations of the single timeline. A fully retroactive structure can be viewed as a partially retroactive version of a persistent one.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [E. D. Demaine, J. Iacono and S. Langerman, "Retroactive data structures", *ACM Transactions on Algorithms* 3(2), Article 13, 2007](https://doi.org/10.1145/1240233.1240236): Section 1.1 (comparison with persistence), Section 2.1 (partial retroactivity: the update list $U$, $\mathrm{Insert}(t,u)$, $\mathrm{Delete}(t)$), Section 2.2 (full retroactivity, $\mathrm{Query}(t, \cdot)$), Section 2.3 (parameters $m$, $r$, $n$) and Section 2.4 (valid operations); Section 5.4 and Fig. 1 for the priority-queue cascade
