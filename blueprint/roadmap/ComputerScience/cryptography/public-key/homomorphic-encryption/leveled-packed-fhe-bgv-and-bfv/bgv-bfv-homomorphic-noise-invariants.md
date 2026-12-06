@@ -6,18 +6,19 @@ Let $R = \mathbb{Z}[X]/(X^n + 1)$ with power-of-two $n \ge 1$ and expansion fact
 
 1. (*BGV critical quantity*) Write $[c_0 + c_1 s]_q = m + t e$ with $\|m\|_\infty \le t/2$ and critical quantity $v = m + t e$ of norm $\|v\|_\infty \le E$. For two ciphertexts with bounds $E_1, E_2$:
 
-$$
-E_{\mathrm{add}} \le E_1 + E_2, \qquad E_{\mathrm{mult,pre}} \le \delta_R E_1 E_2.
-$$
+    $$
+    E_{\mathrm{add}} \le E_1 + E_2, \qquad E_{\mathrm{mult,pre}} \le \delta_R E_1 E_2.
+    $$
 
-Applying gadget relinearization adds at most $t \ell \delta_R T B_e$, and modulus switching from $q_j$ to $q_{j-1}$ scales the critical quantity by $q_{j-1}/q_j$ plus $t(1 + \delta_R B_s)$.
+    Applying gadget relinearization adds at most $t \ell \delta_R T B_e$, and modulus switching from $q_j$ to $q_{j-1}$ scales the critical quantity by $q_{j-1}/q_j$ plus $t(1 + \delta_R B_s)$.
+
 2. (*BFV invariant noise*) For two BFV ciphertexts encrypting $m_1, m_2 \in R_t$ with invariant noises $v_1, v_2$ satisfying $\|v_i\|_\infty \le V_i < 1/2$, homomorphic addition gives $V_{\mathrm{add}} \le V_1 + V_2$, while tensor multiplication scaled by $t/q$ and rounded before relinearization satisfies
 
-$$
-V_{\mathrm{mult}} \le \delta_R t (V_1 + V_2)\!\left(\frac{1}{2} + \delta_R B_s\right) + \delta_R V_1 V_2 + \frac{t}{2 q}\bigl(1 + \delta_R B_s + \delta_R^2 B_s^2\bigr),
-$$
+    $$
+    V_{\mathrm{mult}} \le \delta_R t (V_1 + V_2)\!\left(\frac{1}{2} + \delta_R B_s\right) + \delta_R V_1 V_2 + \frac{t}{2 q}\bigl(1 + \delta_R B_s + \delta_R^2 B_s^2\bigr),
+    $$
 
-preserving decryption correctness as long as the invariant noise norm stays strictly below $1/2$.
+    preserving decryption correctness as long as the invariant noise norm stays strictly below $1/2$.
 
 ## Proof sketch
 

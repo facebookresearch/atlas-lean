@@ -19,14 +19,11 @@ First prove the single-reprogramming case without side information (Theorem 6 of
 ## Depends on
 
 - [The quantum random oracle model](quantum-random-oracle-model.md)
-- [Random-oracle programming at high-min-entropy points](../identical-until-bad-oracle-handlers/random-oracle-programming-at-min-entropy-points.md)
-- [Semi-classical one-way to hiding lemma with punctured oracles](semi-classical-o2h-punctured-oracle.md)
 
 ## Proof depends on
 
 - [The quantum random oracle model](quantum-random-oracle-model.md)
 - [Hybrid argument](../games-and-advantages/advantage-le-sum.md)
-- [Semi-classical one-way to hiding lemma with punctured oracles](semi-classical-o2h-punctured-oracle.md)
 
 ## Sources
 

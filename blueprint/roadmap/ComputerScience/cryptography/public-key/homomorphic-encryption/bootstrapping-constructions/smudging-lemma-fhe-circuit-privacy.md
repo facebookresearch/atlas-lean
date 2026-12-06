@@ -8,15 +8,15 @@ Let $B \ge 0$ and $B_{\mathrm{sm}} \ge 1$ be integers, and let $U$ denote the un
 
 1. For every fixed integer $e \in \mathbb{Z}$ with $|e| \le B$, the shifted distribution $e + U$ and the unshifted distribution $U$ satisfy
 
-$$
-\Delta(e + U,\, U) = \frac{\min(|e|,\, 2 B_{\mathrm{sm}} + 1)}{2 B_{\mathrm{sm}} + 1} \le \frac{B}{2 B_{\mathrm{sm}} + 1}.
-$$
+    $$
+    \Delta(e + U,\, U) = \frac{\min(|e|,\, 2 B_{\mathrm{sm}} + 1)}{2 B_{\mathrm{sm}} + 1} \le \frac{B}{2 B_{\mathrm{sm}} + 1}.
+    $$
 
 2. For any integer dimension $m \ge 1$ and fixed vector $e \in \mathbb{Z}^m$ with $\|e\|_\infty \le B$, adding an independent coordinatewise uniform vector $u \leftarrow U^m$ yields
 
-$$
-\Delta(e + U^m,\, U^m) \le \frac{m B}{2 B_{\mathrm{sm}} + 1}.
-$$
+    $$
+    \Delta(e + U^m,\, U^m) \le \frac{m B}{2 B_{\mathrm{sm}} + 1}.
+    $$
 
 In FHE circuit-privacy constructions, adding super-polynomially larger uniform smudging noise ($m B / B_{\mathrm{sm}} = \mathrm{negl}(\lambda)$, with $B + B_{\mathrm{sm}}$ still below the decryption threshold) statistically floods the decryption-noise component once all remaining ciphertext components are rendered independent of the evaluated circuit (for example via leftover-hash re-randomization or randomized sanitization).
 
@@ -27,7 +27,6 @@ For (1), both $U$ and $e + U$ place probability mass $1 / (2 B_{\mathrm{sm}} + 1
 ## Depends on
 
 - [Statistical distance bounds advantage](../../../security-games/games-and-advantages/advantage-map-le-dist.md)
-- [Statistical circuit privacy of homomorphic evaluation](../../../privacy-preserving-machine-learning/inference-security-models/homomorphic-circuit-privacy.md)
 
 ## Proof depends on
 
