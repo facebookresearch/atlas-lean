@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.PersonalizedReserveRegular
 public import MathlibExt.GameTheory.MechanismDesign.PersonalizedReserveThreshold
+import MathlibExt.GameTheory.MechanismDesign.VirtualWelfare
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Linarith
 
@@ -171,16 +172,11 @@ omit [Nonempty (Fin n)] in
 theorem integral_eq_integral_integral_update_inner (i : Fin n) {g : (Fin n → ℝ) → ℝ}
     (hg : Integrable g (Measure.pi ν)) :
     ∫ t, g t ∂(Measure.pi ν) = ∫ b, (∫ z, g (Function.update b i z) ∂(ν i)) ∂(Measure.pi ν) := by
-  have hmp := ExAnteRelaxation.measurePreserving_update_pi' ν i
   have hF : Integrable (fun p : (Fin n → ℝ) × ℝ => g (Function.update p.1 i p.2))
-      ((Measure.pi ν).prod (ν i)) := hmp.integrable_comp_of_integrable hg
-  have hfm : AEStronglyMeasurable g
-      (((Measure.pi ν).prod (ν i)).map (fun p : (Fin n → ℝ) × ℝ => Function.update p.1 i p.2)) := by
-    rw [hmp.map_eq]
-    exact hg.aestronglyMeasurable
-  conv_lhs => rw [← hmp.map_eq]
-  rw [integral_map hmp.measurable.aemeasurable hfm]
-  exact integral_prod _ hF
+      ((Measure.pi ν).prod (ν i)) :=
+    (SingleParameter.measurePreserving_update_pi ν i).integrable_comp_of_integrable hg
+  exact (SingleParameter.integral_eq_integral_integral_update ν i hg).trans
+    (integral_integral_swap (f := fun b z => g (Function.update b i z)) hF).symm
 
 end Marginal
 
@@ -224,7 +220,7 @@ theorem integral_eagerReserve_pay_ge (hr : 0 ≤ r) (ν : Fin n → Measure ℝ)
   rw [← hconst, ← integral_add (integrable_const _) hgint]
   have hinner : Integrable (fun b => ∫ z, (eagerReserve n r).pay (Function.update b i z) i ∂(ν i))
       (Measure.pi ν) := by
-    have hmp := ExAnteRelaxation.measurePreserving_update_pi' ν i
+    have hmp := SingleParameter.measurePreserving_update_pi ν i
     have hF2 : Integrable (fun p : (Fin n → ℝ) × ℝ =>
         (eagerReserve n r).pay (Function.update p.1 i p.2) i) ((Measure.pi ν).prod (ν i)) :=
       hmp.integrable_comp_of_integrable hint

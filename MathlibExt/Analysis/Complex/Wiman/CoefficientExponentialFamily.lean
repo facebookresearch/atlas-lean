@@ -49,6 +49,12 @@ theorem wimanCoefficientMeasure_singleton (f : ℂ → ℂ) (n : ℕ) :
     wimanCoefficientMeasure f {n} = ENNReal.ofReal ‖wimanTaylorCoefficient f n‖ := by
   exact Measure.sum_smul_dirac_singleton
 
+/-- The Taylor term at radius $e^x$ is $T_n(e^x) = |a_n|\,e^{xn}$, where
+$a_n = f^{(n)}(0)/n!$. -/
+private theorem wimanTerm_exp_eq (f : ℂ → ℂ) (x : ℝ) (n : ℕ) :
+    wimanTerm f (Real.exp x) n = ‖wimanTaylorCoefficient f n‖ * Real.exp (x * (n : ℝ)) := by
+  rw [wimanTerm, Real.abs_exp, mul_comm x (n : ℝ), Real.exp_nat_mul]
+
 /-- **Exponential moments of the Wiman coefficient measure are finite.** Let $f$ be an entire
 function and let $\mu_f$ be its Wiman coefficient measure on $\mathbb{N}$, which gives each
 $n \in \mathbb{N}$ mass $|a_n|$, where $a_n = f^{(n)}(0)/n!$. For every real $x$, the function
@@ -59,9 +65,7 @@ theorem integrable_exp_mul_wimanCoefficientMeasure
   rw [wimanCoefficientMeasure]
   refine integrable_sum_dirac (fun n => by simp) ?_
   refine (summable_wimanTerm f hf (Real.exp x)).congr fun n => ?_
-  rw [wimanTerm, ENNReal.toReal_ofReal (norm_nonneg _), Real.norm_eq_abs,
-    abs_of_pos (Real.exp_pos _), mul_comm x (n : ℝ), Real.exp_nat_mul,
-    abs_of_nonneg (pow_nonneg (Real.exp_pos x).le n)]
+  simp [wimanTerm_exp_eq]
 
 /-- **The exponential-integrability set of the Wiman coefficient measure is the whole line.** Let
 $f$ be an entire function and let $\mu_f$ be its Wiman coefficient measure on $\mathbb{N}$. The set
@@ -93,20 +97,11 @@ theorem integral_exp_mul_wimanCoefficientMeasure
     (f : ℂ → ℂ) (hf : Differentiable ℂ f) (x : ℝ) :
     ∫ n : ℕ, Real.exp (x * (n : ℝ)) ∂(wimanCoefficientMeasure f) =
       wimanMajorant f (Real.exp x) := by
-  have hInt := integrable_exp_mul_wimanCoefficientMeasure f hf x
-  rw [wimanCoefficientMeasure] at hInt
-  have hsum : Summable (fun n : ℕ =>
-      (ENNReal.ofReal ‖wimanTaylorCoefficient f n‖).toReal *
-        ‖Real.exp (x * (n : ℝ))‖) :=
-    hInt.summable_of_dirac
-  rw [wimanCoefficientMeasure,
-    integral_sum_dirac_eq_tsum
-      (f := fun n : ℕ => Real.exp (x * (n : ℝ))) (fun n => by simp) hsum,
-    wimanMajorant]
+  rw [integral_countable (integrable_exp_mul_wimanCoefficientMeasure f hf x), wimanMajorant]
   apply tsum_congr
   intro n
-  rw [ENNReal.toReal_ofReal (norm_nonneg _), smul_eq_mul, wimanTerm,
-    abs_of_pos (Real.exp_pos x), mul_comm x (n : ℝ), Real.exp_nat_mul]
+  rw [measureReal_def, wimanCoefficientMeasure_singleton, ENNReal.toReal_ofReal (norm_nonneg _),
+    smul_eq_mul, wimanTerm_exp_eq]
 
 /-- **Moment generating function of the coefficient measure.** Let $f$ be an entire function with
 Taylor coefficients $a_n = f^{(n)}(0)/n!$, and let $\mu_f$ be its coefficient measure on
@@ -178,7 +173,7 @@ theorem wimanTiltedMeasure_singleton
     div_nonneg (Real.exp_pos _).le (wimanMajorant_nonneg f (Real.exp x))
   rw [← ENNReal.ofReal_mul hratio]
   congr 1
-  rw [wimanTerm, abs_of_pos (Real.exp_pos x), mul_comm x (n : ℝ), Real.exp_nat_mul]
+  rw [wimanTerm_exp_eq]
   ring
 
 /-- **Atomic form of the tilted coefficient measure.** Let $f$ be an entire function with Taylor

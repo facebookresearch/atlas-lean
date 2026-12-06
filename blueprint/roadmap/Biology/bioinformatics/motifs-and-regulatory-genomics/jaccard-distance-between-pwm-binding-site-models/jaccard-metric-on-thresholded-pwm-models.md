@@ -21,6 +21,10 @@ over all relative shifts and both orientations of the second model. This correct
 
 Without the strand-symmetry condition $D_2$ need not be symmetric: with $p(A) = 0.7$, $p(C) = p(G) = p(T) = 0.1$, $\Omega_1 = \{AA, AC\}$ and $\Omega_2 = \{TT\}$, one gets $D_2(\Omega_1,\Omega_2) = 0.125$ but $D_2(\Omega_2,\Omega_1) = 0.5$. The source states the theorem without this hypothesis.
 
+## Remarks
+
+See also [the metric on binding-site models](binding-models-metric.md), which states the theorem for the distance over all relative shifts, on models whose word sets are nonempty: it is a pseudometric on PWM-threshold pairs and descends to a metric on classes of models, two models being in one class exactly when their word sets agree after padding both with zero columns to a common width and, optionally, reverse-complementing the second.
+
 ## Depends on
 
 - [P-value of a PWM score threshold](../position-weight-matrices/p-value.md)
