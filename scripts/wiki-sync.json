@@ -48793,6 +48793,7 @@
 "Cslib.Shor.exists_le_sq_mul_norm_reducedAmp_sq": "48c18baa0aeac91c",
 "Cslib.Shor.exists_one_div_three_mul_sq_le_outcomeProb": "15b4fd4b9f4e833b",
 "Cslib.Shor.gcd_factor_of_order": "15b13dc42b3e27c7",
+"Cslib.Shor.good_outcome_count": "e88f7fddea99b517",
 "Cslib.Shor.outcomeProb": "aad51c698fedb4fe",
 "Cslib.Shor.outcomeProb_eq_reducedAmp": "ef1ed7bbaea6a4f5",
 "Cslib.Shor.outcomeProb_of_dvd": "389e78ab62ffee52",
