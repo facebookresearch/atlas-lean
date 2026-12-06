@@ -1,3 +1,4 @@
-# Power Sum
+# Power sum
 
-The positive-degree power sum; degree zero is excluded.
+`powerSum n p` is `(x, a) ↦ ∑ i, a i ^ p * x i` for a degree `p ≥ 1`;
+degree zero is excluded.

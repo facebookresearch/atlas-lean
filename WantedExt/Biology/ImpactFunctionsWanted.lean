@@ -26,7 +26,11 @@ open scoped BigOperators NNReal
 /-- A finite community with nonnegative abundances and scalar real parameters. -/
 abbrev Community (n : ℕ) := (Fin n → ℝ≥0) × (Fin n → ℝ)
 
-/-- Continuity and the permutation, zero-abundance, zero-parameter, and clone invariances. -/
+/-- **Impact function.** For communities `s = (x, a)` of abundances `x` and parameters `a`,
+`φ` is continuous and (I1) invariant under permuting the pairs `(x i, a i)`, (I2) independent
+of `a i` where `x i = 0`, (I3) independent of `x i` where `a i = 0`, and (I4) unchanged when
+any amount `z ∈ [-x i, x j]` of abundance moves from population `j` to population `i` with
+`a i = a j`. -/
 def IsImpact {n : ℕ} (φ : Community n → ℝ) : Prop :=
   Continuous φ ∧
     (∀ (s : Community n) (σ : Equiv.Perm (Fin n)),
@@ -41,11 +45,13 @@ def IsImpact {n : ℕ} (φ : Community n → ℝ) : Prop :=
       (t.1 j : ℝ) = (s.1 j : ℝ) - z →
       (∀ k, k ≠ i → k ≠ j → t.1 k = s.1 k) → φ s = φ t)
 
-/-- The abundance sum weighted by a scalar parameter function. -/
+/-- The abundance sum weighted by a scalar parameter function:
+`weightedSum ζ (x, a) = ∑ i, ζ (a i) * x i`. -/
 def weightedSum {n : ℕ} (ζ : C(ℝ, ℝ)) (s : Community n) : ℝ :=
   ∑ i, ζ (s.2 i) * (s.1 i : ℝ)
 
-/-- The positive-degree power sum; degree zero is excluded. -/
+/-- **Power sum.** `powerSum n p` is `(x, a) ↦ ∑ i, a i ^ p * x i` for a degree `p ≥ 1`;
+degree zero is excluded. -/
 noncomputable def powerSum (n : ℕ) (p : ℕ+) : C(Community n, ℝ) where
   toFun s := ∑ i, (s.2 i) ^ (p : ℕ) * (s.1 i : ℝ)
   continuous_toFun := by fun_prop
@@ -72,7 +78,7 @@ function is imposed only in this converse, to match the continuous definition of
 
 Source: G. Ansmann and T. Bollenbach, "Building clone-consistent ecosystem models",
 PLoS Computational Biology 17(2) (2021), e1008635,
-https://doi.org/10.1371/journal.pcbi.1008635, Equations (5)–(6), (34)–(37),
+https://doi.org/10.1371/journal.pcbi.1008635, Equations (5)–(6), (31)–(37),
 Methods Theorem 1 and Lemmas 1–3, restricted to scalar parameters. -/
 public theorem_wanted impactFunctions_eq_powerSumAlgebra_closure (n : ℕ) :
     impactFunctions n =
