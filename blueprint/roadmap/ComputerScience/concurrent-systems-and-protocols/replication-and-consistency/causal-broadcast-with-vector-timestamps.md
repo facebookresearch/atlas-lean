@@ -9,7 +9,9 @@ Causal broadcast is [reliable broadcast](reliable-broadcast.md) with *causal del
 - *Causal delivery.* Suppose a message $m$ with timestamp $V$ is delivered at $p$. Then $p$ has already delivered at least $V[r]$ messages from each process $r$. These include every message that the sender of $m$ had delivered or broadcast before $m$, and these are, by induction, all messages that causally precede $m$.
 - *Termination.* Every message broadcast by a correct process is reliably delivered everywhere. By induction along the causal order, its delivery condition eventually holds at every correct process. So the reliable broadcast properties carry over, and deliveries respect causal order.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Reliable broadcast](reliable-broadcast.md)
 

@@ -36774,6 +36774,7 @@
 "Cslib.Distributed.VectorTimestampBroadcast.sender_prefix": "8ae1f923498ed0de",
 "Cslib.Distributed.VectorTimestampBroadcast.stamp": "c8ebe1dfc8f0fb94",
 "Cslib.Distributed.VectorTimestampBroadcast.vectorTimestamp_causalBroadcast": "a5cbf929e3ea5795",
+"Cslib.Distributed.VectorTimestampBroadcast.vectorTimestamp_causalBroadcast_correctness": "3f2340b60be86ab7",
 "Cslib.Distributed.WindowIndistinguishability.window_colors_differ": "48b782b7f752e37d",
 "Cslib.Distributed.X86TSO.Action": "e8a8ce6f0b9f4af4",
 "Cslib.Distributed.X86TSO.Action.loc": "39cd4b400c1d6be5",
