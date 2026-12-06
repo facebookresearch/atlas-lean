@@ -5,17 +5,13 @@ The $n$-qubit Clifford group is the group of unitaries $U$ on $(\mathbb{C}^2)^{\
 
 $$\mathcal{C}_n = \{\, U : U \mathcal{P}_n U^* = \mathcal{P}_n \,\}.$$
 
-It contains every scalar unitary $e^{i\theta} I$ and the Pauli group itself. The *projective Clifford group* is the
-quotient $\mathcal{C}_n / U(1)$ by the scalars, since $U$ and $e^{i\theta} U$ act identically by conjugation; finite
-descriptions such as tableaux and generation by gates refer to it. Circuits of the Hadamard gate $H$, the phase gate
-$S = \operatorname{diag}(1, i)$ and CNOT, on any qubits and tensored with the identity elsewhere, are called Clifford
-circuits; that these gates lie in $\mathcal{C}_n$ is a separate result (see Related topics).
+Here the basis of $(\mathbb{C}^2)^{\otimes n}$ is indexed by bit strings, including the unique string for $n = 0$.
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [The Pauli group on $n$ qubits](../../../QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-group-on-n-qubits.md)
+- A unitary lies in $\mathcal{C}_n$ exactly when conjugation by it maps each Pauli matrix into the Pauli group ([Clifford membership by forward conjugation](../../../InformationTheory/not-yet-classified/part-02/clifford-group/mem-clifford-group-iff.md)).
+- $\mathcal{C}_n$ contains every scalar unitary $e^{i\theta} I$ ([Scalar inclusion in the Clifford group](../../../InformationTheory/not-yet-classified/part-02/clifford-group/scalar-phase-hom.md)) and every Pauli matrix ([Every Pauli matrix is Clifford](../../../InformationTheory/not-yet-classified/part-02/clifford-group/pauli-mem-clifford-group.md)).
+- The *projective Clifford group* is the quotient $\mathcal{C}_n / U(1)$ by the scalars ([Projective Clifford group](../../../InformationTheory/not-yet-classified/part-02/clifford-group/projective-clifford.md)); two Clifford unitaries have the same class exactly when one is a unit-modulus scalar multiple of the other ([Equality modulo phase](../../../InformationTheory/not-yet-classified/part-02/clifford-group/projective-eq-iff.md)). Finite descriptions such as tableaux and generation by gates refer to it.
 
 ## Related topics
 
