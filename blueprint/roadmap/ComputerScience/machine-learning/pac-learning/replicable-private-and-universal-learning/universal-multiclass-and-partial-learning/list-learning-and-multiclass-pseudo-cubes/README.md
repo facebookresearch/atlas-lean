@@ -2,6 +2,10 @@
 
 - [Cost-sensitive boosting dichotomy for binary classification](cost-sensitive-boosting-dichotomy.md)
 - [List PAC learners and list learnability](list-pac-learner.md)
+- [Is KPseudo Cube](is-kpseudo-cube.md)
+- [Tuple Projection](tuple-projection.md)
+- [KDSShatters](kdsshatters.md)
+- [K DSDimension](k-dsdimension.md)
 - [k-pseudo-cubes and the k-DS dimension](k-pseudo-cube.md)
 - [Multiclass weak learnability relative to random guessing on lists](multiclass-weak-learning-condition.md)
 - [A non-learnable class of Natarajan dimension one](natarajan-dimension-one-non-learnable-class.md)
