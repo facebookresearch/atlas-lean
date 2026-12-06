@@ -24495,6 +24495,7 @@
 "Cslib.Algorithms.Lean.StronglyConnectedComponents.components_nodup": "ce9a8843ff3333ab",
 "Cslib.Algorithms.Lean.StronglyConnectedComponents.components_nonempty": "b35d1352b3f3e42c",
 "Cslib.Algorithms.Lean.StronglyConnectedComponents.components_pairwise_disjoint": "a14eec6e90ef890f",
+"Cslib.Algorithms.Lean.StronglyConnectedComponents.kosarajuSCCs_condensation_order": "1a9683fdc68d7091",
 "Cslib.Algorithms.Lean.StronglyConnectedComponents.kosarajuSCCs_correct": "1273a690b8afdc6c",
 "Cslib.Algorithms.Lean.StronglyConnectedComponents.mem_flatten_components": "605e9800e678530d",
 "Cslib.Algorithms.Lean.StronglyConnectedComponents.mutual_reflTransGen_swap_iff": "45267b0f4f7c1b61",

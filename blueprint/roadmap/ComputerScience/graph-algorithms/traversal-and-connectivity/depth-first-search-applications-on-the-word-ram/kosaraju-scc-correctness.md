@@ -6,7 +6,9 @@
 
 The vertex with the latest finishing time lies in a source component of the condensation; in $G^\top$ that component is a sink, so the search from it visits exactly that component. Removing it and repeating gives the claim by induction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [SCC partition](../strongly-connected-components/is-sccpartition.md)
 - [Acyclic condensation](../strongly-connected-components/condensation-acyclic.md)
