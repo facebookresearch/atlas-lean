@@ -22944,6 +22944,7 @@
   "WantedExt/Biology/PopulationGenetics/SplittingTreeAlleleSpectrumWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
   "WantedExt/Biology/PopulationGenetics/StructuredSweepFixationWanted": {"to": "Biology/detecting-selection", "title": "Sweeps in structured populations"},
   "WantedExt/Biology/PopulationGenetics/YuleImmigrationWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
+  "WantedExt/Biology/PrediXcanWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
   "WantedExt/Biology/PrincipalMinorTuringWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/ProportionExpressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/QSSAContractPremisesWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
