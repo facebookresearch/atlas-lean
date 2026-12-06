@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.DGModuleBiproductMap
 public import MathlibExt.CategoryTheory.DGInductionSplittingModels
 public import MathlibExt.CategoryTheory.DGRestrictionIdentity
 public import MathlibExt.CategoryTheory.DGModuleBarDiagramModels
@@ -81,11 +82,6 @@ def_wanted dg_induction_composition (k : Type u) [Field k] (A B C : DGCat k)
 /-- Projective module biproducts have all four native structural maps and block actions fixed. -/
 def_wanted dg_module_biproduct (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k C) : CofibrantBiproductModel M N
-
-/-- The map of actual biproducts is normalized by both source inclusions. -/
-def_wanted dg_module_biproduct_map (k : Type u) [Field k] (C : DGCat k)
-    (M N M' N' : RightModule k C) (P : ModuleBiproductModel M N)
-    (Q : ModuleBiproductModel M' N') (f : M ⟶ M') (g : N ⟶ N') : ModuleBiproductMapModel P Q f g
 
 /-- The actual left dual map is representable Hom precomposition. -/
 def_wanted dg_module_dual_map (k : Type u) [Field k] (C : DGCat k)
