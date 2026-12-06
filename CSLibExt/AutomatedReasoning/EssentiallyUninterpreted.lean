@@ -42,7 +42,7 @@ inductive Position (L : Signature.{u, v} σ) : σ → Type (max u v) where
   | func {d s} (f : L.Functions d s) (i : Fin d.length) : Position L (d.get i)
   | rel {d} (r : L.Relations d) (i : Fin d.length) : Position L (d.get i)
 
-/-- Is the symbol owning this argument position uninterpreted? -/
+/-- The symbol owning this argument position is uninterpreted. -/
 def Position.isFree (U : FreeSymbols L) {s} : Position L s → Prop
   | .func f _ => U.function f
   | .rel r _ => U.relation r
@@ -74,7 +74,11 @@ def Atom.sites : Atom L V → Set (Site L V)
 /-- The sites in any literal of the clause, irrespective of its polarity. -/
 def Clause.sites (C : Clause L V) : Set (Site L V) := {q | ∃ l ∈ C, q ∈ l.2.sites}
 
-/-- Every variable occurrence is an immediate argument of an uninterpreted symbol. -/
+/-- Every variable occurrence is an immediate argument of an uninterpreted symbol.
+
+Source: Y. Ge and L. de Moura, *Complete instantiation for quantified formulas in satisfiability
+modulo theories*, CAV 2009, LNCS 5643, pp. 306–320, §3, the definition of essentially uninterpreted
+formulas. -/
 def IsEssentiallyUninterpreted (U : FreeSymbols L) (F : List (Clause L V)) : Prop :=
   ∀ C ∈ F, ∀ {s} (x : V s) (p : Option (Position L s)),
     ⟨s, p, .free x⟩ ∈ C.sites → ∃ a, p = some a ∧ a.isFree U
@@ -129,10 +133,13 @@ abbrev Domains (F : List (Clause L V)) := ∀ {s}, Slot F s → Set (Ground L s)
 def Allowed {F : List (Clause L V)} (D : Domains F) (k : Fin F.length)
     (ρ : Grounding L V) : Prop := ∀ s x g, ρ s x = some g → g ∈ D (.var k x)
 
-/-- Satisfaction of the occurrence constraints and an optional family of seeds. A bare
-variable identifies two sets. For an application, all simultaneous ground instances of the
-argument belong to the symbol position. With no variables this simply inserts the ground term:
-the everywhere-undefined assignment suffices, even if other domains of the clause are empty. -/
+/-- `D` satisfies the occurrence constraints and contains the seeds: `seeds j ⊆ D j` for every
+slot `j`; `D (var k x) = D (arg p)` whenever the variable `x` of clause `k` is the immediate
+argument at the free position `p`; and every ground instance, under an assignment allowed by `D`,
+of an application occurring at a free position `p` of clause `k` lies in `D (arg p)`.
+
+Source: Y. Ge and L. de Moura, *Complete instantiation for quantified formulas in satisfiability
+modulo theories*, CAV 2009, LNCS 5643, pp. 306–320, §3, the set constraints `Δ_F`. -/
 structure Solution {F : List (Clause L V)} (U : FreeSymbols L) (seeds D : Domains F) : Prop where
   seeded {s} (j : Slot F s) : seeds j ⊆ D j
   variable_eq (k : Fin F.length) {s} (p : Position L s) (x : V s) :
@@ -177,7 +184,11 @@ abbrev Seeds (F : List (Clause L V)) := ∀ {s}, Slot F s → SeedFunction L [] 
 def addedSeeds {F : List (Clause L V)} (U : FreeSymbols L) (a : Seeds F) : Domains F :=
   fun j => {g | j.Active U ∧ ¬ (initialDomains U j).Nonempty ∧ g = seedTerm (a j)}
 
-/-- The least solution after adding the seeds, not simply the original sets union the seeds. -/
+/-- The least solution of the occurrence constraints with the added seeds (`addedSeeds`).
+
+Source: Y. Ge and L. de Moura, *Complete instantiation for quantified formulas in satisfiability
+modulo theories*, CAV 2009, LNCS 5643, pp. 306–320, §3, the least solution of `Δ_F`, with
+constraints `a ∈ S` added to make every set nonempty. -/
 def relevantDomains {F : List (Clause L V)} (U : FreeSymbols L) (a : Seeds F) : Domains F :=
   leastDomains U (addedSeeds U a)
 
@@ -199,8 +210,9 @@ def Atom.toFormula : Atom L V → Formula L V []
   | .equal l r => .equal l r
   | .rel r ts => .atom r ts
 
-/-- A clause holds if a positive literal is true or a negative literal is false. The empty
-clause is false. The assignments here are for the free variables of the displayed clause. -/
+/-- A clause holds if some literal is true: a positive literal whose atom holds, or a negative
+literal whose atom fails. The empty clause never holds. The assignments here are for the free
+variables of the displayed clause. -/
 def Clause.Holds (C : Clause L V) (M : Interpretation L) (v : ∀ s, V s → M.Carrier s) : Prop :=
   ∃ l ∈ C, (l.1 = true ↔ l.2.toFormula.Realize M v (fun {s} (i : BoundVariable [] s) => nomatch i))
 
@@ -212,23 +224,33 @@ inductive GroundsAtom (ρ : Grounding L V) :
   | rel {d} {r : L.Relations d} {ts gs} :
     (∀ i, Grounds ρ (ts i) (gs i)) → GroundsAtom ρ (.rel r ts) (.rel r gs)
 
-/-- The set `F*` of ground instances. A single allowed substitution serves the whole clause,
-including repeated occurrences across literals, and the signs of the literals are preserved. -/
+/-- The set `F*` of ground instances: the clauses obtained from a clause of `F` by one
+substitution allowed by the relevant domains, applied to every literal with its sign kept.
+
+Source: Y. Ge and L. de Moura, *Complete instantiation for quantified formulas in satisfiability
+modulo theories*, CAV 2009, LNCS 5643, pp. 306–320, §3, the definition of `F*`. -/
 def groundInstances (F : List (Clause L V)) (U : FreeSymbols L) (a : Seeds F) :
     Set (Clause (seededSignature L) (fun _ => Empty)) :=
   {C | ∃ (k : Fin F.length) (ρ : Grounding L V), Allowed (relevantDomains U a) k ρ ∧
     List.Forall₂ (fun l g => l.1 = g.1 ∧ GroundsAtom ρ l.2 g.2) F[k] C}
 
-/-- The finite essentially uninterpreted fragment: require finiteness of each occurring
-clause-variable domain, not of the universe of all ground terms. -/
+/-- The finite essentially uninterpreted fragment: `F` is essentially uninterpreted and the
+relevant domain of every active clause variable is finite.
+
+Source: Y. Ge and L. de Moura, *Complete instantiation for quantified formulas in satisfiability
+modulo theories*, CAV 2009, LNCS 5643, pp. 306–320, §3, the finite essentially uninterpreted
+fragment (FEU). -/
 def IsFiniteEssentiallyUninterpreted (F : List (Clause L V)) (U : FreeSymbols L)
     (a : Seeds F) : Prop :=
   IsEssentiallyUninterpreted U F ∧ ∀ (k : Fin F.length) (s) (x : V s),
     (Slot.var k x).Active U → (relevantDomains U a (.var k x)).Finite
 
-/-- Stratification of the generated constraints. A bare variable and its argument position
-have equal levels. A composite argument forces the position strictly below each clause variable
-occurring in that argument, but not below unrelated variables of the same clause. -/
+/-- Stratification of the generated constraints: some level function on slots gives a bare
+variable and its argument position equal levels, and gives the position of a composite argument
+a level strictly below that of each clause variable occurring in that argument.
+
+Source: Y. Ge and L. de Moura, *Complete instantiation for quantified formulas in satisfiability
+modulo theories*, CAV 2009, LNCS 5643, pp. 306–320, §3, the definition of a stratified `Δ_F`. -/
 def IsStratified (F : List (Clause L V)) (U : FreeSymbols L) : Prop :=
   ∃ level : ∀ {s}, Slot F s → ℕ, ∀ (k : Fin F.length) {s} (p : Position L s), p.isFree U →
     (∀ x : V s, ⟨s, some p, .free x⟩ ∈ F[k].sites → level (.var k x) = level (.arg p)) ∧
