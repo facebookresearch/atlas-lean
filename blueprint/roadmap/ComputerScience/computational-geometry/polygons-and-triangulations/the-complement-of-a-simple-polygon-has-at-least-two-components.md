@@ -4,7 +4,9 @@ Let $P \subset \mathbb{R}^2$ be the boundary curve of a simple polygon. For a po
 
 After a rotation of the plane, which is a homeomorphism, no two vertices share an $x$-coordinate. The proof compares two trapezoids of the slab decomposition that share a vertical wall through a vertex $p_i$: whether the neighbours $p_{i-1}, p_{i+1}$ lie on the same or on opposite sides of the wall, the numbers of edges above the two trapezoids differ by $0$ or $2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Simple polygons](simple-polygons.md)
 
