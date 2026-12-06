@@ -6,13 +6,11 @@ $$\mathbb{E}[\hat{\tau}] = \tau, \qquad \operatorname{Var}(\hat{\tau}) = \frac{\
 
 So the relative error is governed by the expected number of mutations $\tau m$ in the examined territory: it falls as the inverse square root of panel size and of TMB itself, and it grows quickly once the panel covers less than about half a megabase.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Binomial probability mass function](../../detection-power-for-somatic-mutations/binom-pmf.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Variance of the binomial law](../../../../Probability/distributions/discrete/binomial-distribution/variance-id-map-cast-binomial.md)
 

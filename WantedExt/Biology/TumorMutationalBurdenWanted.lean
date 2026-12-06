@@ -26,7 +26,7 @@ TMB estimator is `M / m`. For true TMB `τ > 0`, the estimator is unbiased, has 
 `τ * (1 - τ / 10^6) / m`, and has coefficient of variation
 `sqrt (1 - τ / 10^6) / sqrt (τ * m)`.
 
-The unit-interval parameter and `hp` enforce the necessary condition `τ ≤ 10^6`.
+The success probability `p` lies in `[0, 1]`, which forces `τ ≤ 10^6`.
 The small-probability approximations `Var ≈ τ / m` and `CV ≈ 1 / sqrt (τ * m)` are stated
 as relative-error bounds: for every tolerance `ε ≥ 0`, if `p ≤ ε`, each relative error
 is at most `ε`. The exact CV formula gives inverse-square-root dependence on panel size
