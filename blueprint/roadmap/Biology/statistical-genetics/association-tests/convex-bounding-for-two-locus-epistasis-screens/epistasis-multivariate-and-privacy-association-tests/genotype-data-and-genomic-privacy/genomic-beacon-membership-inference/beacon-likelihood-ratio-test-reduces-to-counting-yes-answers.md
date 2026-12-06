@@ -14,17 +14,17 @@ $$t_\alpha' \approx n(1-D_N) + z_{1-\alpha}\sqrt{n D_N(1-D_N)},$$
 
 where $z_{1-\alpha}$ is the standard normal quantile ($z_{0.95} \approx 1.65$). A data owner can evaluate $t_\alpha'$ from $N$ and the site-frequency distribution to see how many correct yes answers a beacon can return before membership becomes detectable.
 
-## Depends on
-
-Its statement uses only the notions recalled above.
-
-## Proof depends on
-
-- [De Moivre–Laplace limit theorem, convergence in distribution](../../../../../../../Probability/central-limit-theorems/de-moivre-laplace-theorem/de-moivre-laplace-tendsto-in-distributio.md)
-
 ## Expansion
 
 Expand the two Bernoulli log-likelihoods and collect the coefficient of $x_i$. The sign of $C$ is the sign of $\delta D_{N-1}(1-D_N) - D_N(1-\delta D_{N-1}) = \delta D_{N-1} - D_N$, so under the natural condition that a member's "no" answers are rarer than a non-member's, more yes answers mean stronger evidence of membership, and the test needs only the count. The threshold is the upper $\alpha$ quantile of the binomial count, approximated by the central limit theorem.
+
+Statement prerequisites:
+
+Its statement uses only the notions recalled above.
+
+Proof prerequisites:
+
+- [De Moivre–Laplace limit theorem, convergence in distribution](../../../../../../../Probability/central-limit-theorems/de-moivre-laplace-theorem/de-moivre-laplace-tendsto-in-distributio.md)
 
 ## Sources
 
