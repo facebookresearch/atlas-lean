@@ -14,17 +14,13 @@ with $c \in \mathbb{C}$; $[\![c \leftarrow \tau_f]\!]$ is an *update* saying tha
 
 **Modulo a theory.** For a first-order theory $T$ over $\Sigma_F$, $\Sigma_P$, a TSL formula $\varphi$ is *satisfiable in $T$* if some execution satisfies $\varphi$ at time $0$ with $(\mathcal{V}, \langle\cdot\rangle)$ a model of $T$, and *valid in $T$* if every such execution does; $\varphi$ is satisfiable in $T$ iff $\neg\varphi$ is not valid in $T$. The theories considered are uninterpreted functions $T_U$ (no axioms), equality $T_E$, whose axioms make $=$ equality, and Presburger arithmetic $T_N$, whose axioms define the constants $0$ and $1$, equality and addition (Section 2 of the source).
 
-## Depends on
-
-- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 TSL was introduced by Finkbeiner, Klein, Piskac and Santolucito for reactive synthesis with uninterpreted functions and predicates, where inputs and outputs are distinguished; for satisfiability that distinction is irrelevant. A computation is *finitary* for $\varphi$ if every cell is at every step either kept or updated by one of the update terms of $\varphi$, which gives finitary satisfiability and validity.
+
+Statement prerequisites:
+
+- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
 
 ## Sources
 
