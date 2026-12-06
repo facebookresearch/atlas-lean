@@ -29,7 +29,9 @@ abbrev Bisection (V : Type*) (n : ℕ) := {S : Finset V // S.card = n / 2}
 abbrev Matching {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
     (S : Bisection V n) := ↥S.val ≃ ↥S.valᶜ
 
-/-- Edge identities record the round and the endpoint on that round's chosen side. -/
+/-- A game state: a multigraph (Mathlib `Graph`) with vertices in `V` whose edges carry
+identities in `ℕ × V`. In the game, the edge `(t, x)` is the edge added in round `t` at the
+vertex `x` of that round's chosen side. -/
 abbrev State (V : Type*) := Graph V (ℕ × V)
 
 abbrev CutPlayer (V : Type*) (n : ℕ) := ℕ → State V → Bisection V n
@@ -37,8 +39,10 @@ abbrev CutPlayer (V : Type*) (n : ℕ) := ℕ → State V → Bisection V n
 abbrev MatchingPlayer (V : Type*) [Fintype V] [DecidableEq V] (n : ℕ) :=
   ℕ → State V → (S : Bisection V n) → Matching S
 
-/-- The minimum cut ratio; the empty family is assigned zero. For `n = |V| ≥ 2`,
-the family of nonempty cuts of size at most `n / 2` is nonempty. -/
+/-- The edge expansion of a multigraph `H` with vertices in `V`, relative to `n`: the minimum
+of `|E_H(S, V \ S)| / |S|` over nonempty `S ⊆ V` with `|S| ≤ n / 2`, where `E_H(S, V \ S)` is
+the set of edges of `H` with one end in `S` and the other outside `S` (parallel edges count
+separately). It is `0` when no such `S` exists. -/
 noncomputable def edgeExpansion {V : Type*} [Fintype V] [DecidableEq V]
     (n : ℕ) (H : State V) : ℝ := by
   classical
@@ -48,15 +52,18 @@ noncomputable def edgeExpansion {V : Type*} [Fintype V] [DecidableEq V]
         (S.card : ℝ)
   exact if h : ratios.Nonempty then ratios.min' h else 0
 
-/-- A path decomposition of a single commodity with unit supply on `S` and unit
-demand on its complement, pairing the terminals according to `M`. -/
+/-- A routing of `M` in `G`: for each `x ∈ S`, nonnegative weights summing to `1` on finitely
+many walks of `G` from `x` to `M x` (a walk decomposition of a single-commodity flow with unit
+supply on `S` and unit demand on its complement). -/
 structure Routing {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
     (G : SimpleGraph V) (S : Bisection V n) (M : Matching S) where
   paths : ∀ x : S.val, (G.Walk x.val (M x).val) →₀ ℝ
   nonneg : ∀ (x : S.val) p, 0 ≤ paths x p
   unit : ∀ x : S.val, (paths x).sum (fun _ w => w) = 1
 
-/-- Edge load counts every traversal, including repeated traversals of the same edge. -/
+/-- The load of a routing `R` on an edge `e`: the sum, over the terminals `x ∈ S` and the walks
+`p` that `R` weights for `x`, of the weight of `p` times the number of times `p` traverses `e`.
+Repeated traversals of the same edge each count. -/
 noncomputable def Routing.load {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
     {G : SimpleGraph V} {S : Bisection V n} {M : Matching S}
     (R : Routing G S M) (e : Sym2 V) : ℝ := by

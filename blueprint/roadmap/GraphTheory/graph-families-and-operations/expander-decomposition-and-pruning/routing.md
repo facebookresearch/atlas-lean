@@ -1,4 +1,5 @@
 # Routing
 
-A path decomposition of a single commodity with unit supply on `S` and unit
-demand on its complement, pairing the terminals according to `M`.
+A routing of `M` in `G`: for each `x ∈ S`, nonnegative weights summing to `1` on finitely
+many walks of `G` from `x` to `M x` (a walk decomposition of a single-commodity flow with unit
+supply on `S` and unit demand on its complement).
