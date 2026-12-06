@@ -6,16 +6,14 @@ Draw $k$ uniformly from $K$ and independent coins $r$ uniformly from $R$. For ea
 
 A $q$-query budget restricts the number of calls on **every** path. It does not limit the local computation between queries.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Adaptive oracle algorithm](../../oracle-algorithms/oracle-comp.md)
 - [Running an oracle algorithm](../../oracle-algorithms/run.md)
 - [Winning probability](../win-prob.md)
 - [Query bound](../../oracle-algorithms/is-query-bounded.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
