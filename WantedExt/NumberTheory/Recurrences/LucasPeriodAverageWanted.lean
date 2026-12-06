@@ -51,8 +51,7 @@ The theorem `lucasUPeriod_of_q_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne`.
 The theorem `isLeast_lucasAverageSet_of_four_dvd` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfFourDvd`.
-The theorem `isLeast_lucasPeriodSet_eq_lucasPeriodOrbitLcm` is proved in, and the definitions
-`LucasPeriodOrbitCloses`, `lucasPeriodOrbitIndex` and `lucasPeriodOrbitLcm` are defined in,
+The theorem `isLeast_lucasPeriodSet_eq_lucasPeriodOrbitLcm` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasPeriodSetEqLucasPeriodOrbitLcm`.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
