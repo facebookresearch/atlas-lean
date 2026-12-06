@@ -18,8 +18,26 @@ private abbrev OmegaOne := (succ (ℵ₀ : Cardinal.{0})).ord.ToType
 
 -- The successor theorem supplies an entire ω₁-indexed family at the smallest infinite input.
 private theorem exists_omegaOne_stationary_family : ∃ s : OmegaOne → Set OmegaOne,
-    (∀ a, IsStationary (s a)) ∧ Pairwise (Disjoint on s) :=
-  exists_pairwise_disjoint_isStationary_succ le_rfl
+    (∀ a, IsStationary (s a)) ∧ Pairwise (Disjoint on s) := by
+  have hcof : Order.cof OmegaOne = succ (ℵ₀ : Cardinal.{0}) :=
+    (Ordinal.cof_toType _).trans (Cardinal.isRegular_succ le_rfl).cof_ord
+  have hlt : ℵ₀ < Order.cof OmegaOne := by
+    rw [hcof]
+    exact lt_succ _
+  have hbound (c : OmegaOne) : #(Iio c) ≤ #ℕ := by
+    rw [mk_nat, ← lt_succ_iff]
+    simpa [OmegaOne] using Cardinal.mk_Iio_lt c (by simp [OmegaOne])
+  let e (c : OmegaOne) : Iio c ↪ ℕ := ((Cardinal.le_def _ _).mp (hbound c)).some
+  haveI : Nonempty OmegaOne :=
+    Ordinal.nonempty_toType_iff.mpr
+      (ne_of_gt (Cardinal.ord_pos.mpr
+        (lt_of_lt_of_le Cardinal.aleph0_pos (le_succ _))))
+  haveI : IsRegularCardinalOrder OmegaOne :=
+    ⟨by rw [Ordinal.type_toType, hcof]⟩
+  haveI : NoMaxOrder OmegaOne :=
+    Cardinal.noMaxOrder ((le_succ ℵ₀) : ℵ₀ ≤ succ ℵ₀)
+  exact exists_pairwise_disjoint_isStationary_of_Iio_embedding hlt.ne'
+    (by rw [mk_nat]; exact hlt) e
 
 -- Use ℕ as the common target of the initial-segment embeddings, and extract disjoint pieces
 -- which both meet a prescribed open tail.

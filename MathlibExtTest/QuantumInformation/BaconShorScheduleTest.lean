@@ -36,6 +36,9 @@ private theorem sideThree_check_window :
 private theorem sideTwo_rejects_outside_check :
     GridCheck.Measured 2 (.h 0 1) ∧ GridCheck.h 0 1 ∉ schedule 2 2 := by decide
 
+private theorem sideTwo_horizontal_check_rounds :
+    GridCheck.h 0 0 ∈ schedule 2 0 ∧ GridCheck.h 0 0 ∉ schedule 2 2 := by decide
+
 private theorem sideOne_uncovered (D : Finset (ℕ × GridCheck)) (hD : IsDetector 1 (schedule 1) D) :
     (0, 0) ∉ detectorSupport D := by
   intro h
