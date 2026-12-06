@@ -24,6 +24,7 @@ public import MathlibExt.NumberTheory.WolstenholmePairedBinomialCongruence
 public import MathlibExt.NumberTheory.WolstenholmePolynomialParts
 public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeOfNormLe
 public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeZpowValuation
+public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSix
 
 /-!
 # Extensions of Wolstenholme's theorem by binomial coefficients
@@ -40,7 +41,9 @@ out with a strict inner range. Where the modulus is `p^{s + v_p(B)}` with an int
 `ℚ_p`-space `B`, is proved in
 `MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeZpowValuation`. The theorem
 `norm_sub_taylor_le_of_norm_le` is proved in
-`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeOfNormLe`.
+`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeOfNormLe`. The theorem
+`ringChoose_mul_prime_sub_congr_pow_six` is proved in
+`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSix`.
 -/
 
 namespace MetaMathlibExt
@@ -151,41 +154,6 @@ public theorem_wanted ringChoose_mul_prime_sub_congr_pow_four_two_mul (p k : ℕ
     let X : ℚ := C (n * p) (k * p) - C n k -
       (n : ℚ) * k * (n - k) / 4 * C n k * (((2 * p).choose p : ℚ) - 2)
     X = 0 ∨ 4 + padicValRat p (C n 4) ≤ padicValRat p X
-
-/-- **The congruence for $\binom{np}{kp}$ modulo $p^6$.** Let $p \ge 11$ be a prime, let $k$ be a
-natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write
-$\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and let $v_p$ be the $p$-adic valuation on
-$\mathbb{Q}$. Put $C_{00} = (n-6)(n^2 - nk - 6n + k^2 + 15)/12$,
-$C_{21} = (5-n)(4-n)(3-n)/6$, $C_{31} = (n-2)(n-5)(n-4)/6$,
-$C_{41} = (2k^2 - 2kn + n^2 - 3n + 4)(5-n)/12$, $C_{42} = (k+1-n)(k-1)(n-5)/12$,
-$C_{51} = (n-4)(3k^2 - 3kn + n^2 - 2n + 3)/60$ and $C_{52} = (n-k-1)(k-1)(n-4)/60$, and let
-$$
-X = \binom{np}{kp} - \binom{n}{k} - \frac{k(n-k)}{2} \binom{n}{k} \Big(C_{00} +
-\sum_{j=2}^{5} \sum_{i=1}^{\lfloor j/2 \rfloor} C_{ji} \binom{jp}{ip}\Big).
-$$
-Then either $X = 0$, or $\binom{n}{6} \ne 0$ and $v_p(X) \ge 6 + v_p\big(\binom{n}{6}\big)$; that
-is, $X \equiv 0 \pmod{p^{6+v_p(\binom{n}{6})}}$, and $X = 0$ when $\binom{n}{6} = 0$.
-
-The paper allows $n \in \mathbb{Z}_p$; only integers $n$ are covered here.
-
-Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
-Coefficients*, INTEGERS 26 (2026), Article A32, Proposition 5
-(`integers-2026-A32-prop-5`). -/
-public theorem_wanted ringChoose_mul_prime_sub_congr_pow_six (p k : ℕ) (n : ℤ) (hp : p.Prime)
-    (hp11 : 11 ≤ p) :
-    let C : ℤ → ℕ → ℚ := fun x r => ((Ring.choose x r : ℤ) : ℚ)
-    let b : ℕ → ℕ → ℚ := fun j i => ((j * p).choose (i * p) : ℚ)
-    let N : ℚ := n
-    let K : ℚ := k
-    let X : ℚ := C (n * p) (k * p) - C n k -
-      K * (N - K) / 2 * C n k *
-        ((N - 6) * (N ^ 2 - N * K - 6 * N + K ^ 2 + 15) / 12 +
-          (5 - N) * (4 - N) * (3 - N) / 6 * b 2 1 + (N - 2) * (N - 5) * (N - 4) / 6 * b 3 1 +
-          (2 * K ^ 2 - 2 * K * N + N ^ 2 - 3 * N + 4) * (5 - N) / 12 * b 4 1 +
-          (K + 1 - N) * (K - 1) * (N - 5) / 12 * b 4 2 +
-          (N - 4) * (3 * K ^ 2 - 3 * K * N + N ^ 2 - 2 * N + 3) / 60 * b 5 1 +
-          (N - K - 1) * (K - 1) * (N - 4) / 60 * b 5 2)
-    X = 0 ∨ (C n 6 ≠ 0 ∧ 6 + padicValRat p (C n 6) ≤ padicValRat p X)
 
 /-- **The congruence for $\binom{np}{kp}$ modulo $p^7$.** Let $p \ge 11$ be a prime, let $k$ be a
 natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write

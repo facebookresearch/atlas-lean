@@ -1,6 +1,6 @@
 # Robot motion planning
 
-Planning collision-free motions of a robot among obstacles: bounded polygonal workspaces and configuration spaces, the C-obstacle of a translating robot as a Minkowski sum, trapezoidal decompositions of planar free space and the connectivity of their incidence graphs, visibility-graph shortest paths, path shortening, completeness notions for planners, combinatorial and sampling-based planners, feedback plans and navigation functions, and time scaling of trajectories.
+Planning collision-free motions of a robot among obstacles: bounded polygonal workspaces and configuration spaces, the C-obstacle of a translating robot as a Minkowski sum, trapezoidal decompositions of planar free space and the connectivity of their incidence graphs, visibility-graph shortest paths, path shortening, completeness notions for planners, combinatorial and sampling-based planners, feedback plans and navigation functions, time scaling of trajectories, topological complexity, kinodynamic and flatness planning, and trajectory optimization.
 
 - [Bounded polygonal workspaces](bounded-polygonal-workspaces/README.md)
 - [C-obstacle of a translating robot as a Minkowski sum](c-obstacle-of-a-translating-robot-as-a-minkowski/README.md)
@@ -15,3 +15,6 @@ Planning collision-free motions of a robot among obstacles: bounded polygonal wo
 - [Sampling-based motion planning](sampling-based-motion-planning/README.md)
 - [Trajectory generation and time scaling](trajectory-generation-and-time-scaling/README.md)
 - [Feedback plans and navigation functions](feedback-plans-and-navigation-functions/README.md)
+- [Topological complexity and configuration-space topology](topological-complexity-and-cspace-topology/README.md)
+- [Kinodynamic and differential-flatness planning](kinodynamic-and-flatness-planning/README.md)
+- [Direct collocation and convex trajectory optimization](direct-collocation-and-convex-trajectory-optimization/README.md)
