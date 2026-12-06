@@ -25754,6 +25754,7 @@
 "Cslib.Algorithms.NumericalLinearAlgebra.Babai.babaiNearestPlane": "7a27aab887979e3d",
 "Cslib.Algorithms.NumericalLinearAlgebra.Babai.babaiNearestPlane_eq_foldr": "968e9f4334c63998",
 "Cslib.Algorithms.NumericalLinearAlgebra.Babai.babaiNearestPlane_eq_rat": "11680e1e1c71ff82",
+"Cslib.Algorithms.NumericalLinearAlgebra.Babai.babaiNearestPlane_guarantees": "55d56ea390f1b6a2",
 "Cslib.Algorithms.NumericalLinearAlgebra.Babai.babaiNearestPlane_spec": "3777d831c14f3607",
 "Cslib.Algorithms.NumericalLinearAlgebra.CommunicationLowerBound.card_div_sub_le_words": "d68e7c159a267809",
 "Cslib.Algorithms.NumericalLinearAlgebra.CommunicationLowerBound.card_le_of_card_image_le": "cd5d47303f143ac5",
