@@ -23,6 +23,10 @@ $$
 2. Assume the **timelike convergence condition** $\operatorname{Ric}(v, v) \ge 0$ holds for every timelike vector $v$ (under the Einstein equations without cosmological constant in dimension $4$, this is equivalent to the strong energy condition $(T_{ab} - \frac{1}{2} T g_{ab})v^a v^b \ge 0$). Then $\frac{d\theta}{d\tau} \le -\frac{1}{n-1}\theta^2$.
 3. Consequently, if $\theta(\tau_0) = \theta_0 < 0$ along a geodesic of the congruence, then $\theta(\tau)$ cannot remain finite past $\tau_0 + (n - 1)/|\theta_0|$; if the geodesic extends to that proper time, it must encounter a focal point to the orthogonal spacelike hypersurface at or before $\tau_0 + (n - 1)/|\theta_0|$.
 
+## Remarks
+
+Hawking–Ellis (4.26) and Wald (9.2.11) state the equation in dimension $4$, with the term $\frac{1}{3}\theta^2$ and the focal bound $3/|\theta_0|$. The form above for every dimension $n$, with $\frac{1}{n-1}\theta^2$ and $(n - 1)/|\theta_0|$, is derived here by the same computation, since $h$ has trace $n - 1$; it is a generalisation of the cited statements.
+
 ## Depends on
 
 - [Spacetime](../lorentzian-geometry-and-causal-structure/spacetime.md)

@@ -7,7 +7,7 @@ Let $(M, g)$ be a connected smooth time-oriented Lorentzian manifold of dimensio
 **Theorem (Hawking 1967).** Assume that:
 
 1. **Timelike convergence condition:** $\operatorname{Ric}(v, v) \ge 0$ for every timelike tangent vector $v$ on $M$.
-2. **Uniform contraction:** $\Sigma$ is either (a) a compact spacelike hypersurface without boundary, or (b) a smooth spacelike Cauchy hypersurface of $M$, and there exists a constant $c > 0$ such that
+2. **Uniform contraction:** $\Sigma$ is either (a) a compact achronal spacelike hypersurface without boundary, or (b) a smooth spacelike Cauchy hypersurface of $M$, and there exists a constant $c > 0$ such that
 
 $$
 \theta(p) \le -c < 0 \qquad \text{for all } p \in \Sigma.
@@ -15,7 +15,7 @@ $$
 
 Then:
 
-- In case (a) (compact spacelike $\Sigma$, without assuming $\Sigma$ is Cauchy), $(M, g)$ is future timelike geodesically incomplete: every future-directed timelike curve remaining inside the future Cauchy development $D^+(\Sigma)$ has proper length at most $(n - 1)/c$, and at least one future-inextendible timelike geodesic normal to $\Sigma$ is incomplete.
+- In case (a) (compact achronal spacelike $\Sigma$, without assuming $\Sigma$ is Cauchy), $(M, g)$ is future timelike geodesically incomplete: every future-directed timelike curve remaining inside the future Cauchy development $D^+(\Sigma)$ has proper length at most $(n - 1)/c$, and at least one future-inextendible timelike geodesic normal to $\Sigma$ is incomplete.
 - In case (b) ($\Sigma$ a smooth spacelike Cauchy hypersurface), every future-directed timelike curve starting on $\Sigma$ has proper length at most $(n - 1)/c$, so every future-directed timelike geodesic orthogonal to $\Sigma$ is future incomplete with length at most $(n - 1)/c$.
 
 By time-reversal ($u \mapsto -u$, $\theta \mapsto -\theta$), if $\theta(p) \ge c > 0$ everywhere on a compact or Cauchy spacelike slice $\Sigma$ (a uniformly expanding universe), then $(M, g)$ is past timelike geodesically incomplete with proper-time bound $(n - 1)/c$.
