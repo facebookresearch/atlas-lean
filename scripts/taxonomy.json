@@ -22859,6 +22859,7 @@
   "WantedExt/Biology/TreeHMMSpectralWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/Ecology/BoundaryESSStabilityWanted": {"to": "Biology/population-dynamics", "title": "Stability of boundary evolutionarily stable strategies"},
   "WantedExt/Biology/Ecology/CohenBetHedgingWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
+  "WantedExt/Biology/Ecology/DelayedBevertonHoltCriticalDelayWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/Ecology/DoubleStarAbsorptionWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "WantedExt/Biology/Ecology/EvolutionaryFolkTheoremWanted": {"to": "Biology/population-dynamics", "title": "Folk theorem of evolutionary game theory"},
   "WantedExt/Biology/Ecology/SmithFretwellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
