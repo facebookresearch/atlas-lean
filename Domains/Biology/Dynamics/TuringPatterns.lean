@@ -731,31 +731,34 @@ theorem schnakenberg_steadyState {a b : ℝ} (hab : a + b ≠ 0) :
   funext i
   fin_cases i <;> simp [schnakenberg, schnakenbergSteadyState] <;> field_simp <;> ring
 
+/-- **Jacobian of two-species kinetics from its partial derivatives.** For `f g : ℝ → ℝ → ℝ`,
+if at `(u₀, v₀)` the partial derivatives of `f` in `u` and `v` are `fu`, `fv` and those of `g`
+are `gu`, `gv` (each as a `HasDerivAt` of the one-variable restriction), then the Jacobian
+matrix of `x ↦ (f (x 0) (x 1), g (x 0) (x 1))` at `(u₀, v₀)` is `[[fu, fv], [gu, gv]]`. -/
+private theorem jacobianMatrix_fin_two {f g : ℝ → ℝ → ℝ} {u₀ v₀ fu fv gu gv : ℝ}
+    (hfu : HasDerivAt (fun u => f u v₀) fu u₀) (hfv : HasDerivAt (fun v => f u₀ v) fv v₀)
+    (hgu : HasDerivAt (fun u => g u v₀) gu u₀) (hgv : HasDerivAt (fun v => g u₀ v) gv v₀) :
+    MetaMathlibExt.jacobianMatrix (fun x => ![f (x 0) (x 1), g (x 0) (x 1)]) ![u₀, v₀] =
+      !![fu, fv; gu, gv] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [MetaMathlibExt.jacobianMatrix_apply]
+  · exact (HasDerivAt.comp_const_add u₀ 0 (by simpa using hfu)).deriv
+  · exact (HasDerivAt.comp_const_add v₀ 0 (by simpa using hfv)).deriv
+  · exact (HasDerivAt.comp_const_add u₀ 0 (by simpa using hgu)).deriv
+  · exact (HasDerivAt.comp_const_add v₀ 0 (by simpa using hgv)).deriv
+
 /-- The Jacobian matrix of the Schnakenberg kinetics at the steady state is
 `schnakenbergJacobian a b`. -/
 theorem jacobianMatrix_schnakenberg {a b : ℝ} (hab : a + b ≠ 0) :
     MetaMathlibExt.jacobianMatrix (schnakenberg a b) (schnakenbergSteadyState a b) =
       schnakenbergJacobian a b := by
-  have h1 : HasDerivAt (fun t : ℝ => a + b + t) 1 0 := (hasDerivAt_id' (0 : ℝ)).const_add _
-  have h2 : HasDerivAt (fun t : ℝ => b / (a + b) ^ 2 + t) 1 0 :=
-    (hasDerivAt_id' (0 : ℝ)).const_add _
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [schnakenbergSteadyState, Fin.zero_eta, Fin.isValue, Fin.mk_one,
-      MetaMathlibExt.jacobianMatrix_apply, schnakenberg, Pi.add_apply, cons_val_zero,
-      Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, cons_val_one, cons_val_fin_one,
-      ne_eq, one_ne_zero, zero_ne_one, not_false_eq_true, Pi.single_eq_of_ne, mul_zero, add_zero,
-      sub_add_cancel_left, schnakenbergJacobian, of_apply, cons_val']
-  · rw [((h1.const_sub a).fun_add ((h1.fun_pow 2).mul_const (b / (a + b) ^ 2))).deriv]
-    field_simp
-    ring
-  · rw [((h2.const_mul ((a + b) ^ 2)).const_add (-b)).deriv]
-    ring
-  · rw [((h1.fun_pow 2).mul_const (b / (a + b) ^ 2)).const_sub b |>.deriv]
-    field_simp
-    ring
-  · rw [((h2.const_mul ((a + b) ^ 2)).const_sub b).deriv]
-    ring
+  refine jacobianMatrix_fin_two (f := fun u v => a - u + u ^ 2 * v)
+    (g := fun u v => b - u ^ 2 * v) ?_ ?_ ?_ ?_
+  · exact (((hasDerivAt_id' _).const_sub a).fun_add
+      ((hasDerivAt_pow 2 _).mul_const _)).congr_deriv (by field_simp; ring)
+  · exact (((hasDerivAt_id' _).const_mul _).const_add _).congr_deriv (mul_one _)
+  · exact (((hasDerivAt_pow 2 _).mul_const _).const_sub b).congr_deriv (by field_simp; ring)
+  · exact (((hasDerivAt_id' _).const_mul _).const_sub b).congr_deriv (by ring)
 
 /-- `det J = (a + b)²` for the Schnakenberg Jacobian (`a + b ≠ 0`). -/
 theorem det_schnakenbergJacobian {a b : ℝ} (hab : a + b ≠ 0) :
@@ -831,28 +834,14 @@ theorem jacobianMatrix_giererMeinhardt {a b : ℝ} (ha : a + 1 ≠ 0) (hb : b �
       giererMeinhardtJacobian a b := by
   have hc : (a + 1) / b ≠ 0 := div_ne_zero ha hb
   have ha' : 1 + a ≠ 0 := by rwa [add_comm]
-  have h1 : HasDerivAt (fun t : ℝ => (a + 1) / b + t) 1 0 :=
-    (hasDerivAt_id' (0 : ℝ)).const_add _
-  have h2 : HasDerivAt (fun t : ℝ => ((a + 1) / b) ^ 2 + t) 1 0 :=
-    (hasDerivAt_id' (0 : ℝ)).const_add _
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [giererMeinhardtSteadyState, Fin.zero_eta, Fin.isValue, Fin.mk_one,
-      MetaMathlibExt.jacobianMatrix_apply, giererMeinhardt, Pi.add_apply, cons_val_zero,
-      Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, cons_val_one, cons_val_fin_one,
-      ne_eq, one_ne_zero, zero_ne_one, not_false_eq_true, Pi.single_eq_of_ne, mul_zero, add_zero,
-      sub_add_cancel_left, deriv_const_add', deriv_sub_const_fun,
-      deriv_neg'', giererMeinhardtJacobian, of_apply, cons_val']
-  · rw [((h1.const_mul b).const_sub a).fun_add ((h1.fun_pow 2).div_const _) |>.deriv]
-    norm_num
-    field_simp
-    ring
-  · rw [((hasDerivAt_const (0 : ℝ) (((a + 1) / b) ^ 2)).fun_div h2 (by simpa using hc)).deriv]
-    field_simp
-    ring
-  · rw [(h1.fun_pow 2).deriv]
-    norm_num
-    field_simp
+  refine jacobianMatrix_fin_two (f := fun u v => a - b * u + u ^ 2 / v)
+    (g := fun u v => u ^ 2 - v) ?_ ?_ ?_ ?_
+  · exact ((((hasDerivAt_id' _).const_mul b).const_sub a).fun_add
+      ((hasDerivAt_pow 2 _).div_const _)).congr_deriv (by norm_num; field_simp; ring)
+  · exact (((hasDerivAt_const _ _).fun_div (hasDerivAt_id' _)
+      (by exact pow_ne_zero 2 hc)).const_add _).congr_deriv (by field_simp; ring)
+  · exact ((hasDerivAt_pow 2 _).sub_const _).congr_deriv (by norm_num; field_simp)
+  · exact (hasDerivAt_id' _).const_sub _
 
 /-- `det J = b` for the Gierer–Meinhardt Jacobian (`a + 1 ≠ 0`, `b ≠ 0`). -/
 theorem det_giererMeinhardtJacobian {a b : ℝ} (ha : a + 1 ≠ 0) (hb : b ≠ 0) :
