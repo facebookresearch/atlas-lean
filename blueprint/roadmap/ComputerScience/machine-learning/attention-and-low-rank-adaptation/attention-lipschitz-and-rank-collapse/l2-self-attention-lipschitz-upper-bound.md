@@ -29,13 +29,13 @@ For multi-head $\ell_2$ self-attention with $H$ heads ($d_k = D / H$) and output
 ## Depends on
 
 - [Softmax](../softmax-attention-basics/softmax.md)
-- [Softmax Jacobian and exact $\ell_2$ Lipschitz constant](softmax-jacobian-and-lipschitz-constant.md)
+- [Softmax Jacobian](softmax-jacobian-and-lipschitz-constant.md)
 - [Dot-product self-attention is not globally Lipschitz](dot-product-self-attention-not-globally-lipschitz.md)
 
 ## Proof depends on
 
 - [Softmax](../softmax-attention-basics/softmax.md)
-- [Softmax Jacobian and exact $\ell_2$ Lipschitz constant](softmax-jacobian-and-lipschitz-constant.md)
+- [Softmax Jacobian](softmax-jacobian-and-lipschitz-constant.md)
 - [Dot-product self-attention is not globally Lipschitz](dot-product-self-attention-not-globally-lipschitz.md)
 
 ## Sources

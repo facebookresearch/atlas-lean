@@ -4,7 +4,7 @@ An in-context learning task draws a latent task parameter $w \sim \mathcal{D}_W$
 
 Let $d \ge 1$ and $n \ge 1$ be integers, let $\mathcal{D}_W$ be a prior distribution over task parameters $w \in \mathbb{R}^d$ (for instance linear regression weights), and let $\mathcal{D}_X$ be a covariate distribution on $\mathbb{R}^d$.
 
-An **in-context linear regression prompt** consists of $n$ labeled demonstrations $(x_1, y_1), \dots, (x_n, y_n)$ with $y_i = \langle w, x_i \rangle + \varepsilon_i$ and a query covariate $x_{\mathrm{query}} \sim \mathcal{D}_X$ with target $y_q = w^\top x_q + \varepsilon_q$ (writing $x_q = x_{\mathrm{query}}, y_q = y_{\mathrm{query}}$), packed into the $(d + 1) \times (n + 1)$ prompt matrix
+In the noiseless model of Zhang, Frei, and Bartlett, given $w \sim \mathcal{D}_W$, the covariates $x_1, \dots, x_n, x_{\mathrm{query}}$ are i.i.d. $\mathcal{D}_X$ and independent of $w$, and the labels are $y_i = \langle w, x_i \rangle$ and $y_q = \langle w, x_q \rangle$ (writing $x_q = x_{\mathrm{query}}, y_q = y_{\mathrm{query}}$). An **in-context linear regression prompt** consists of the $n$ labeled demonstrations $(x_1, y_1), \dots, (x_n, y_n)$ and the query covariate, packed into the $(d + 1) \times (n + 1)$ prompt matrix
 
 $$
 E = \begin{pmatrix} x_1 & \cdots & x_n & x_{\mathrm{query}} \\ y_1 & \cdots & y_n & 0 \end{pmatrix} \in \mathbb{R}^{(d+1) \times (n+1)}.

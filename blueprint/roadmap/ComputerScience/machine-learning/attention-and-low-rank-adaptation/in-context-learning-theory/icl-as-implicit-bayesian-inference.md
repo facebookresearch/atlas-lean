@@ -32,7 +32,7 @@ A complete expansion formalizes the posterior-concentration proof of Xie et al. 
 
 1. **HMM log-likelihood ratio decomposition across prompt boundaries.** Factor $p(S_n \mid \theta) / p(S_n \mid \theta^*)$ across the $n$ concatenated demonstrations and bound the boundary discrepancy introduced by delimiter resets via $\varepsilon_{\mathrm{start}}$ and $\varepsilon_{\mathrm{delim}}$ (Assumptions 1–3).
 2. **Law of large numbers for per-demonstration log-likelihood ratios.** Show that under the Condition 1 KL distinguishability gap exceeding $\varepsilon_{\mathrm{start}} + \varepsilon_{\mathrm{delim}}$, the log-likelihood ratio against every distinguishable $\theta \ne \theta^*$ diverges to $-\infty$ in probability as $n \to \infty$.
-3. **Posterior collapse and predictive consistency (Theorem 1).** Deduce that the posterior mass $p(\theta \mid S_n, x_{\mathrm{test}})$ concentrates on the equivalence class of $\theta^*$ in probability, yielding consistency of the marginal predictor $p(y \mid S_n, x_{\mathrm{test}})$.
+3. **Posterior collapse and predictive consistency (Theorem 1).** Deduce that the posterior mass $p(\theta \mid S_n, x_{\mathrm{test}})$ concentrates on the equivalence class of $\theta^*$ in probability, yielding consistency of the maximizing label $\arg\max_y p(y \mid S_n, x_{\mathrm{test}})$.
 
 ## Sources
 

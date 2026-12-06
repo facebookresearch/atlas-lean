@@ -1,6 +1,6 @@
-# Softmax Jacobian and exact $\ell_2$ Lipschitz constant
+# Softmax Jacobian
 
-The inverse-temperature softmax map $p(z) = \operatorname{softmax}(\beta z)$ on $\mathbb{R}^n$ has symmetric positive semidefinite Jacobian $\beta(\operatorname{diag}(p) - p p^\top)$ and exact $\ell_2$ Lipschitz constant $\beta/2$.
+The inverse-temperature softmax map $p(z) = \operatorname{softmax}(\beta z)$ on $\mathbb{R}^n$ has symmetric positive semidefinite Jacobian $\beta(\operatorname{diag}(p) - p p^\top)$.
 
 Let $n \ge 2$ be an integer, let $\beta > 0$, and let $p : \mathbb{R}^n \to \Delta_{n-1}$ be the scaled softmax map
 
@@ -8,23 +8,13 @@ $$
 p_i(z) = \frac{e^{\beta z_i}}{\sum_{j=1}^{n} e^{\beta z_j}}, \qquad i \in \{1, \dots, n\}.
 $$
 
-1. **Exact Jacobian.** The map $p$ is $C^\infty$ on $\mathbb{R}^n$, and at every $z \in \mathbb{R}^n$ its Jacobian matrix $Dp(z) \in \mathbb{R}^{n \times n}$ is symmetric positive semidefinite and given by
+The map $p$ is $C^\infty$ on $\mathbb{R}^n$, and at every $z \in \mathbb{R}^n$ its Jacobian matrix $Dp(z) \in \mathbb{R}^{n \times n}$ is symmetric positive semidefinite and given by
 
     $$
     Dp(z) = \beta \bigl(\operatorname{diag}(p(z)) - p(z) p(z)^\top\bigr).
     $$
 
     In particular, $\mathbf{1} = (1, \dots, 1)^\top \in \ker Dp(z)$.
-
-2. **Exact $\ell_2$ Lipschitz constant.** For every $z \in \mathbb{R}^n$, the operator norm of the Jacobian satisfies $\|Dp(z)\|_2 \le \beta / 2$, so
-
-    $$
-    \|p(z) - p(z')\|_2 \le \frac{\beta}{2} \|z - z'\|_2 \qquad \text{for all } z, z' \in \mathbb{R}^n.
-    $$
-
-    Moreover, the constant $\beta / 2$ is sharp: for $n = 2$ it is attained at $z_1 = z_2$, and for $n \ge 3$ it is approached as the supremum along sequences with $p_1 = p_2 \to 1/2$ and $p_3, \dots, p_n \to 0$.
-
-The spectral bound follows in one line from Gershgorin's circle theorem: each row $i$ of $\operatorname{diag}(p) - p p^\top$ has diagonal entry $p_i(1 - p_i)$ and off-diagonal absolute sum $\sum_{j \ne i} p_i p_j = p_i(1 - p_i)$, so every eigenvalue lies in $[0, 2 \max_i p_i(1 - p_i)] \subseteq [0, 1/2]$ (equivalently, softmax is the gradient of $\beta^{-1} \log \sum_j e^{\beta z_j}$, where log-sum-exp has $\beta$-smooth gradient in $\ell_2$, tightened to $\beta / 2$ by the Gershgorin bound).
 
 ## Depends on
 

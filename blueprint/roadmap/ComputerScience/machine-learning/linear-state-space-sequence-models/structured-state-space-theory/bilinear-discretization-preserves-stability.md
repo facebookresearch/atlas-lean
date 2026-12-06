@@ -1,23 +1,14 @@
-# Bilinear discretization maps Hurwitz stability to Schur stability
+# Eigenvalues of the bilinear discretization
 
-For every step size $\Delta > 0$, the bilinear transform $\bar{A} = (I - \frac{\Delta}{2}A)^{-1}(I + \frac{\Delta}{2}A)$ maps every Hurwitz-stable matrix ($\operatorname{Re}(\lambda) < 0$) to a Schur-stable matrix ($|\bar{\lambda}| < 1$).
+The bilinear transform $\bar{A} = (I - \frac{\Delta}{2}A)^{-1}(I + \frac{\Delta}{2}A)$ has as eigenvalues the Cayley transforms of the eigenvalues of $A$.
 
 Let $N \ge 1$, let $A \in \mathbb{C}^{N \times N}$, and let $\Delta > 0$. Recall that $A$ is **Hurwitz stable** if every eigenvalue $\lambda \in \sigma(A)$ satisfies $\operatorname{Re}(\lambda) < 0$, and $\bar{A} \in \mathbb{C}^{N \times N}$ is **Schur stable** if every eigenvalue $\bar{\lambda} \in \sigma(\bar{A})$ satisfies $|\bar{\lambda}| < 1$.
 
-1. **Invertibility.** If $A$ is Hurwitz stable, then $2 / \Delta > 0$ is not an eigenvalue of $A$, so $I_N - \frac{\Delta}{2} A$ is invertible and $\bar{A} = (I_N - \frac{\Delta}{2} A)^{-1}(I_N + \frac{\Delta}{2} A)$ is well-defined.
-2. **Exact stability equivalence.** By the spectral mapping theorem, the eigenvalues of $\bar{A}$ are precisely the Cayley transforms
+If $\frac{2}{\Delta} \notin \sigma(A)$, then $I_N - \frac{\Delta}{2} A$ is invertible, the bilinear discretization $\bar{A} = (I_N - \frac{\Delta}{2} A)^{-1}(I_N + \frac{\Delta}{2} A)$ is well defined, and by the spectral mapping theorem the eigenvalues of $\bar{A}$ are the Cayley transforms
 
-    $$
-    \bar{\lambda} = \frac{1 + \frac{\Delta}{2} \lambda}{1 - \frac{\Delta}{2} \lambda}, \qquad \lambda \in \sigma(A).
-    $$
-
-    For every complex number $z = a + i b \in \mathbb{C}$ with $z \ne 1$,
-
-    $$
-    \left| \frac{1 + z}{1 - z} \right|^2 = \frac{(1 + a)^2 + b^2}{(1 - a)^2 + b^2} < 1 \iff (1 + a)^2 < (1 - a)^2 \iff a = \operatorname{Re}(z) < 0.
-    $$
-
-    Applying this with $z = \frac{\Delta}{2} \lambda$ proves that $\bar{A}$ is Schur stable if and only if $A$ is Hurwitz stable (assuming $2 / \Delta \notin \sigma(A)$). Consequently, bilinear discretization preserves asymptotic stability for every step size $\Delta > 0$.
+$$
+\bar{\lambda} = \frac{1 + \frac{\Delta}{2} \lambda}{1 - \frac{\Delta}{2} \lambda}, \qquad \lambda \in \sigma(A).
+$$
 
 ## Depends on
 

@@ -28,7 +28,7 @@ $$
 where $\odot$ denotes the entrywise Hadamard product. In particular:
 
 1. **Recurrent form.** Evaluating $y$ via the state recursion costs $O(T N)$ time and $O(N)$ memory per step.
-2. **Quadratic / attention form.** Identifying queries $Q = C$, keys $K = B$, and values $V = x$, $M x = (L \odot Q K^\top) V$ is identically causally masked linear self-attention with data-dependent decay mask $L$ (recovering standard undecayed causal linear attention when $a_t \equiv 1$).
+2. **Quadratic / attention form.** Identifying queries $Q = C$, keys $K = B$, and values $V = x$, $M x = (L \odot Q K^\top) V$ is identically causally masked linear self-attention with data-dependent mask $L$ (a decay mask when $0 \le a_t \le 1$) (recovering standard undecayed causal linear attention when $a_t \equiv 1$).
 
 ## Depends on
 
