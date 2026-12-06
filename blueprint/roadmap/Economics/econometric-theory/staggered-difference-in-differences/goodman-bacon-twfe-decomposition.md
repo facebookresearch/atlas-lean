@@ -15,6 +15,12 @@ $$
 with explicit nonnegative weights summing to $1$:
 
 $$
+s_{k U} = \frac{(n_k + n_U)^2\, n_{kU}(1 - n_{kU})\, \bar{D}_k (1 - \bar{D}_k)}{\widehat{V}^D}, \qquad s_{k \ell}^{k} = \frac{\bigl((n_k + n_\ell)(1 - \bar{D}_\ell)\bigr)^2 n_{k\ell}(1 - n_{k\ell})\, \frac{\bar{D}_k - \bar{D}_\ell}{1 - \bar{D}_\ell}\, \frac{1 - \bar{D}_k}{1 - \bar{D}_\ell}}{\widehat{V}^D}, \qquad s_{\ell k}^{\ell} = \frac{\bigl((n_k + n_\ell)\bar{D}_k\bigr)^2 n_{k\ell}(1 - n_{k\ell})\, \frac{\bar{D}_\ell}{\bar{D}_k}\, \frac{\bar{D}_k - \bar{D}_\ell}{\bar{D}_k}}{\widehat{V}^D},
+$$
+
+with $n_{kU} = n_k / (n_k + n_U)$ and $n_{k\ell} = n_k / (n_k + n_\ell)$; equivalently,
+
+$$
 s_{k U} = \frac{n_k n_U \bar{D}_k (1 - \bar{D}_k)}{\widehat{V}^D}, \qquad s_{k \ell}^{k} = \frac{n_k n_\ell (\bar{D}_k - \bar{D}_\ell)(1 - \bar{D}_k)}{\widehat{V}^D}, \qquad s_{\ell k}^{\ell} = \frac{n_k n_\ell \bar{D}_\ell (\bar{D}_k - \bar{D}_\ell)}{\widehat{V}^D}.
 $$
 
