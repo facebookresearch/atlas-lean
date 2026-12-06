@@ -46,8 +46,11 @@ to $f \circ r^i$, where $i$ is read as an integer in $\{0, 1, 2, 3\}$.
 Since $f \circ r \circ f = r^{-1}$ on $(\mathbb{Z}/n\mathbb{Z})^2$, this assignment turns the
 multiplication of the dihedral group into composition of maps.
 
+The paper writes this action on the right, so $sr_i$ here acts as the paper's $r^i f$; for
+example, the paper's $rf$ is the diagonal reflection $(x, y) \mapsto (y, x)$, which is $sr_1$ here.
+
 Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.2 (the dihedral
+        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 2 (p. 6; the dihedral
         action on cells). -/
 public def squareCellAction (n : ℕ) : DihedralGroup 4 → ZMod n × ZMod n → ZMod n × ZMod n
   | .r i => (cellR n)^[i.val]

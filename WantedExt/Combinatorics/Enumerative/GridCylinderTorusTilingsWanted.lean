@@ -275,7 +275,7 @@ $\mathbb{Z}/n \times \mathbb{Z}/n$ sends the rotation $r$ to the quarter-turn
 $(x, y) \mapsto (-1-y, x)$.
 
 Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.2. -/
+        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 2 (p. 6). -/
 public theorem squareCellAction_r_one (n : ℕ) : squareCellAction n (.r 1) = cellR n := rfl
 
 /-- **The reflection $sr_0$ acts on the square grid as $f$.** Let $r_i$ and $sr_i$
@@ -285,7 +285,7 @@ $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ (for $n \ge 1$, the cells
 grid) sends the reflection $sr_0$ to the reflection $f$, $(x, y) \mapsto (-1 - x, y)$.
 
 Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.2. -/
+        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 2 (p. 6). -/
 public theorem squareCellAction_sr_zero (n : ℕ) : squareCellAction n (.sr 0) = cellF n n := rfl
 
 /-- **Burnside count of torus tilings under the rectangle group.** Let $T$ be a finite set of tile
