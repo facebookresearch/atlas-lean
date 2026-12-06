@@ -45,10 +45,6 @@ also at the optimal internal concentrations, independently of network size, topo
 With a single constraint ($K = 1$, e.g. total protein) it recovers the earlier result that maximal
 specific flux is attained in a single EFM.
 
-Statement prerequisites:
-
-- [Elementary modes are the extreme rays of the split flux cone](elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
-
 ## Sources
 
 - D. H. de Groot, C. van Boxtel, R. Planqué, F. J. Bruggeman, B. Teusink, "The number of active
