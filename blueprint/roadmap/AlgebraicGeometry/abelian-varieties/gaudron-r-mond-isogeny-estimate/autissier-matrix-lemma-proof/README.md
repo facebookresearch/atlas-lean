@@ -24,7 +24,7 @@ inequality and Parseval's formula.
 - [The real inequality behind the simplified matrix lemma](real-inequality-for-the-matrix-lemma.md)
 - [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
 - [Bost's bound by integrals of theta functions](bost-bound-by-theta-integrals.md)
-- [The Néron–Tate height and the normalized theta function at a point](neron-tate-height-and-normalized-theta-at-a-point.md)
+- [The Néron–Tate height and a translated normalized theta function at a point](neron-tate-height-and-normalized-theta-at-a-point.md)
 - [Number of torsion points on a symmetric theta divisor](torsion-points-on-a-symmetric-theta-divisor.md)
 - [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md)
 

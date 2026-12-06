@@ -32,16 +32,27 @@ $(\mathbb{R}^g / \mathbb{Z}^g)^2$, so that its averages over the grid $(N^{-1} \
 torus](../../../../MeasureTheory/integration/integrals-of-periodic-functions/tendsto-riemann-sum.md),
 over the [fundamental domain](../../../../MeasureTheory/integration/integrals-of-periodic-functions/tendsto-riemann-sum-pi-ico.md)
 $[0, 1)^{2g}$). After a finite extension over which the points of $A[N]$ are rational, the pairs
-$(p, q)$ of the logarithms of these points run exactly through that grid for each $\sigma$. At a
-point of $A[N]$ off the divisor $E$ of a symmetric representative of $L$ the average over $\sigma$
-of $\log \lvert F_\sigma \rvert$ is at least $a$
-([Lemme 8.3](neron-tate-height-and-normalized-theta-at-a-point.md), the
+$(p, q)$ of the logarithms of these points run exactly through that grid for each $\sigma$. Fix a
+symmetric representative of $L$ over $k$, after a finite extension, with divisor $E$, and for each
+$\sigma$ an identification of principally polarized varieties of $A_\sigma$ with $\mathbb{C}^g /
+(\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g)$. Let $c_\sigma = \tau_\sigma p_\sigma + q_\sigma$,
+$p_\sigma, q_\sigma \in \{0, \frac{1}{2}\}^g$, be the two-torsion point of
+[the translated form of Lemme 8.3](neron-tate-height-and-normalized-theta-at-a-point.md), so that
+$E_\sigma$ is the image of the zero set of $z \mapsto F_\sigma(z + c_\sigma)$. No source cited here
+states this step. Gaudron and Rémond choose the identification with $c_\sigma = 0$ for every
+$\sigma$, which need not exist; the argument here allows any $c_\sigma$ and takes $N$ even. For even
+$N$ the translation by $(p_\sigma, q_\sigma)$ permutes the grid, so the translated pairs $(p +
+p_\sigma, q + q_\sigma)$ of the points of $A[N]$ also run exactly through it, the grid average of
+$f_{X, \sigma}$ is its average at the translated pairs, and the Riemann sums converge along the even
+integers. No source cited here states this step. At a point of $A[N]$ off $E$, with logarithms
+$z_\sigma$, the average over $\sigma$ of $\log \lvert F_\sigma(z_\sigma + c_\sigma) \rvert$ is at
+least $a$ (the translated form of Lemme 8.3, the
 [Néron–Tate height](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md) of
 a torsion point being $0$), at every point $f_{X, \sigma} \ge -X$, and the number $t_N$ of points of
 $A[N]$ on $E$ is $O(N^{2g - 2})$ ([torsion points on the
-divisor](torsion-points-on-a-symmetric-theta-divisor.md)). Letting $N \to \infty$ gives $a \le
-\frac{1}{[k : \mathbb{Q}]} \sum_\sigma \int f_{X, \sigma}$ for every $X$, and monotone convergence as
-$X \to \infty$ gives the theorem
+divisor](torsion-points-on-a-symmetric-theta-divisor.md)). Letting $N \to \infty$ through the even
+integers gives $a \le \frac{1}{[k : \mathbb{Q}]} \sum_\sigma \int f_{X, \sigma}$ for every $X$, and
+monotone convergence as $X \to \infty$ gives the theorem
 ([the limit of the truncated integrals](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/le-average-integral-log-enorm-normalized.md)).
 
 ## Depends on
@@ -55,8 +66,8 @@ $X \to \infty$ gives the theorem
 
 ## Proof depends on
 
-- [The Néron–Tate height and the normalized theta function at a point](neron-tate-height-and-normalized-theta-at-a-point.md)
-  (Lemme 8.3)
+- [The Néron–Tate height and a translated normalized theta function at a point](neron-tate-height-and-normalized-theta-at-a-point.md)
+  (the translated form of Lemme 8.3)
 - [Number of torsion points on a symmetric theta divisor](torsion-points-on-a-symmetric-theta-divisor.md),
   for $t_N = O(N^{2g - 2})$
 - [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md),
@@ -73,7 +84,8 @@ $X \to \infty$ gives the theorem
 - É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, Comment. Math.
   Helv. 89 (2014), 343–403, <https://doi.org/10.4171/CMH/322>; arXiv:1105.1230 version 1, the
   version read, <https://arxiv.org/abs/1105.1230v1>: §8, Théorème 8.1 and the function
-  $F_\sigma$, p. 34, and the proof of Théorème 8.1, pp. 36–37; the height $h(A)$, Définition 2.1
+  $F_\sigma$, p. 34, the choice of the symmetric representative and of the identification, p. 35,
+  and the proof of Théorème 8.1, pp. 36–37; the height $h(A)$, Définition 2.1
   and the relation $h_F(A) = h(A) - \frac{g}{2} \log \pi$, §2.3, pp. 6–7.
 - P. Autissier, *Un lemme matriciel effectif*, Math. Z. 273 (2013), 355–361,
   <https://doi.org/10.1007/s00209-012-1008-x>; arXiv:1104.5644 version 1, the version read,
