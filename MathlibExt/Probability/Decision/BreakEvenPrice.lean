@@ -23,7 +23,7 @@ policy `π : Y → D`, at loss `c + ∑ y, h y (π y)`. The gross saving of the 
 
   `V = min_a ∑ y, h y a - ∑ y, min_a h y a`,
 
-the expected value of imperfect information `evii` for the utility `-L`.
+the unnormalized value of imperfect information `evii` for the utility `-L`.
 
 ## Main results
 
@@ -34,9 +34,8 @@ the expected value of imperfect information `evii` for the utility `-L`.
 ## Implementation notes
 
 The weights and the fee are arbitrary real numbers: the statement needs neither nonnegative
-weights, nor total weight one, nor `c ≥ 0`. The undocumented lemmas
-`exists_sum_eq_sum_inf'` and `sum_inf'_le_sum` give the loss of the best policy: picking a
-minimizer of `h y` for every signal `y` attains `∑ y, min_a h y a`, and no policy does better.
+weights, nor total weight one, nor `c ≥ 0`. In the proof, a best policy picks a minimizer of
+`h y` for every signal `y`; it attains `∑ y, min_a h y a`, and no policy does better.
 `evii_neg_eq` (undocumented) writes `evii` for the utility `-L` as `V`.
 
 ## References
@@ -55,12 +54,14 @@ open MathlibExt.Probability.Decision.ValueOfInformation
 
 variable {S Y D : Type*} [Fintype S] [Fintype Y] [Fintype D] [Nonempty D]
 
-theorem exists_sum_eq_sum_inf' (h : Y → D → ℝ) :
+-- A policy that picks a minimizer in every column attains the sum of the column minima.
+private theorem exists_sum_eq_sum_inf' (h : Y → D → ℝ) :
     ∃ π : Y → D, ∑ y, h y (π y) = ∑ y, univ.inf' univ_nonempty (h y) := by
   choose π hπ using fun y => exists_mem_eq_inf' (univ_nonempty (α := D)) (h y)
   exact ⟨π, sum_congr rfl fun y _ => (hπ y).2.symm⟩
 
-theorem sum_inf'_le_sum (h : Y → D → ℝ) (π : Y → D) :
+-- No policy does better than the sum of the column minima.
+private theorem sum_inf'_le_sum (h : Y → D → ℝ) (π : Y → D) :
     ∑ y, univ.inf' univ_nonempty (h y) ≤ ∑ y, h y (π y) :=
   sum_le_sum fun y _ => inf'_le (h y) (mem_univ _)
 
@@ -91,15 +92,17 @@ signals and actions, `D` nonempty; let `w s y` be real weights of the pairs of a
 signal, `L s a` real losses and `c` a real fee, and write `h_y(a) = ∑_s w s y L(s, a)`. Without
 the signal the observer commits to an action `a`, at loss `∑_y h_y(a)`. With it the observer
 pays `c` once and follows any policy `π : Y → D`, at loss `c + ∑_y h_y(π(y))`. Let
-`V = min_a ∑_y h_y(a) - ∑_y min_a h_y(a)` be the gross saving. Then `V` is the expected value of
-imperfect information for the utility `-L`, and `V ≥ 0`. Some plan that buys the signal has
-the least loss among all plans exactly when `c ≤ V`, and some plan that skips the signal has
-the least loss among all plans exactly when `V ≤ c`; so at `c = V` both acquisition choices are
-optimal, whatever the ties among actions.
+`V = min_a ∑_y h_y(a) - ∑_y min_a h_y(a)` be the gross saving. Then `V` is `evii`, the
+unnormalized value of imperfect information, for the utility `-L`, and `V ≥ 0`. Some plan that
+buys the signal has the least loss among all plans exactly when `c ≤ V`, and some plan that
+skips the signal has the least loss among all plans exactly when `V ≤ c`; so at `c = V` both
+acquisition choices are optimal, whatever the ties among actions.
 
-The source's version: Poole and Mackworth state that the value of information "is never
-negative" and that it "is a bound on the amount the agent should be willing to pay (in terms of
-loss of utility) for information".
+The source's version: for a random variable `X` and a decision `D` in a no-forgetting decision
+network `N`, the value of information about `X` for `D` is the value of `N` with an arc added
+from `X` to `D` (and the no-forgetting arcs from `X` to the later decisions) minus the value of
+`N` without them; Poole and Mackworth state that it "is never negative" and that it "is a bound
+on the amount the agent should be willing to pay (in terms of loss of utility) for information".
 
 Source: D. L. Poole and A. K. Mackworth, *Artificial Intelligence: Foundations of Computational
 Agents*, 2nd ed., Cambridge University Press (2017), numbering of the authors' online edition

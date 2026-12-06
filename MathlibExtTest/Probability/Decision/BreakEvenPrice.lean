@@ -75,7 +75,9 @@ example : ¬ ∃ π : Fin 2 → Fin 2, (∀ π' : Fin 2 → Fin 2, 1 / 5 + ∑ y
 -- always `B`, whose loss is `8/20`.
 example (c : ℝ) (hc : 1 / 10 < c) (π : Fin 2 → Fin 2) :
     ∑ y, ∑ s, w s y * L s 1 < c + ∑ y, ∑ s, w s y * L s (π y) := by
-  have hpol := sum_inf'_le_sum (fun y a => ∑ s, w s y * L s a) π
+  have hpol : ∑ y, univ.inf' univ_nonempty (fun a => ∑ s, w s y * L s a) ≤
+      ∑ y, ∑ s, w s y * L s (π y) :=
+    sum_le_sum fun y _ => inf'_le _ (mem_univ _)
   simp only [inf'_fin_two, Fin.sum_univ_two, w, L] at hpol ⊢
   norm_num at hpol ⊢
   linarith
