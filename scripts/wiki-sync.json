@@ -34005,6 +34005,7 @@
 "Cslib.Crypto.Modes.run_queryVec": "47d1d8eef8f0f8e8",
 "Cslib.Crypto.NaorReingold.eval": "347313c4556a1797",
 "Cslib.Crypto.NaorReingold.eval_eq_pow": "fb11efef5aa06a64",
+"Cslib.Crypto.NaorReingold.evaluation": "a8354cc496ed5318",
 "Cslib.Crypto.OfflineDictionaryAttack.attack_spec": "7e086458606cd46a",
 "Cslib.Crypto.PPML.BabyStepGiantStepLinearMap.HypercubeCoordinates": "d8f79e37afa92e54",
 "Cslib.Crypto.PPML.BabyStepGiantStepLinearMap.PlaintextRing": "d220f00e296e921c",
