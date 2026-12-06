@@ -11,16 +11,17 @@ module
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.Combinatorics.Words.ThueMorseQuarto
 import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
+import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityFormula
 
 /-!
 # Factor complexity of the Thue–Morse Quarto word at powers of two
 
 At lengths at least five, even and odd factors of a doubled binary word have disjoint
-encodings when its source has no three consecutive equal bits. The Quarto source differs
-from the complement of Quarto
-only at its first bit; its exceptional prefixes give the initial complexity values.
-The resulting recurrences prove the complexity formulas for exponents at least four.
-The existing complexity identity then counts the factors absent from Thue–Morse.
+encodings when its source has no three consecutive equal bits. Thue–Morse is its own
+doubling, which gives a recurrence for its complexity and, from the values at 16 and 17, its
+complexity at powers of two. The Quarto value at powers of two is the first clause of
+`thueMorseQuarto_complexity_formula`, and the existing complexity identity then counts the
+factors absent from Thue–Morse.
 
 Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
 Integer Sequences 29 (2026), Article 26.4.1, Theorem 31 (`jis-2026-26.4.1-thm-31`).
@@ -109,30 +110,6 @@ private theorem complexity_double (w : ℕ → Bool)
   rw [Set.ncard_image_of_injective _ (encode_injective n 0 (by omega) (by omega)),
     Set.ncard_image_of_injective _ (encode_injective n 1 (by omega) (by omega))]
 
-private theorem quarto_double (i : ℕ) (hi : 0 < i) :
-    thueMorseQuarto (2 * i) = !thueMorseQuarto i := by
-  rw [thueMorseQuarto_eq_xor, thueMorseQuarto_eq_xor, thueMorse_double,
-    Nat.mul_comm 2 i, Nat.log_mul_base (by decide) (by omega)]
-  have hp : decide ((Nat.log 2 i + 1) % 2 = 1) = !decide (Nat.log 2 i % 2 = 1) := by
-    simp only [← decide_not, decide_eq_decide]
-    omega
-  rw [hp]
-  cases thueMorse i <;> cases decide (Nat.log 2 i % 2 = 1) <;> rfl
-
-private theorem quarto_pair (i : ℕ) :
-    thueMorseQuarto (2 * i + 1) = !thueMorseQuarto (2 * i) := by
-  obtain h | h : i = 2 * (i / 2) ∨ i = 2 * (i / 2) + 1 := by omega
-  · by_cases hi : i = 0
-    · subst i
-      simp [thueMorseQuarto]
-    · have h0 := (thueMorseQuarto_rec (i / 2)).1 (by omega)
-      have h1 := (thueMorseQuarto_rec (i / 2)).2.1 (by omega)
-      rw [show 2 * i = 4 * (i / 2) by omega, h1, h0]
-  · have h2 := (thueMorseQuarto_rec (i / 2)).2.2.1
-    have h3 := (thueMorseQuarto_rec (i / 2)).2.2.2
-    rw [show 2 * i = 4 * (i / 2) + 2 by omega,
-      show 4 * (i / 2) + 2 + 1 = 4 * (i / 2) + 3 by omega, h3, h2]
-
 private theorem no_triple_of_pairs (w : ℕ → Bool)
     (hw : ∀ i, w (2 * i + 1) = !w (2 * i)) (s : ℕ) :
     ¬(w s = w (s + 1) ∧ w (s + 1) = w (s + 2)) := by
@@ -147,19 +124,6 @@ private theorem no_triple_of_pairs (w : ℕ → Bool)
       show s + 1 + 1 = s + 2 by omega, ← h1] at hp
     cases hs : w (s + 1) <;> simp [hs] at hp
 
-private def quartoSource (i : ℕ) : Bool := thueMorseQuarto (2 * i)
-
-private theorem quarto_is_double : thueMorseQuarto = doubleWord quartoSource := by
-  funext i
-  obtain h | h : i = 2 * (i / 2) ∨ i = 2 * (i / 2) + 1 := by omega
-  · have hm : i % 2 = 0 := by omega
-    simp only [doubleWord, hm, ite_true, quartoSource]
-    rw [← h]
-  · have hm : i % 2 ≠ 0 := by omega
-    simp only [doubleWord, hm, ite_false, quartoSource]
-    conv_lhs => rw [h]
-    exact quarto_pair (i / 2)
-
 private theorem thue_is_double : thueMorse = doubleWord thueMorse := by
   funext i
   obtain h | h : i = 2 * (i / 2) ∨ i = 2 * (i / 2) + 1 := by omega
@@ -172,154 +136,10 @@ private theorem thue_is_double : thueMorse = doubleWord thueMorse := by
     conv_lhs => rw [h]
     exact thueMorse_double_add_one (i / 2)
 
-private theorem source_no_triple (s : ℕ) :
-    ¬(quartoSource s = quartoSource (s + 1) ∧
-      quartoSource (s + 1) = quartoSource (s + 2)) := by
-  by_cases hs : s = 0
-  · subst s
-    decide +kernel
-  · simp only [quartoSource, quarto_double s (by omega),
-      quarto_double (s + 1) (by omega), quarto_double (s + 2) (by omega),
-      Bool.not_inj_iff]
-    exact no_triple_of_pairs thueMorseQuarto quarto_pair s
-
 private theorem thue_no_triple (s : ℕ) :
     ¬(thueMorse s = thueMorse (s + 1) ∧ thueMorse (s + 1) = thueMorse (s + 2)) :=
   no_triple_of_pairs thueMorse (fun i => by
     rw [thueMorse_double_add_one, thueMorse_double]) s
-
-private def positiveFactors (w : ℕ → Bool) (n : ℕ) : Set (Fin n → Bool) :=
-  Set.range fun s => InfiniteWord.factor w n (s + 1)
-
-private theorem factorSet_insert (w : ℕ → Bool) (n : ℕ) :
-    InfiniteWord.factorSet w n = insert (InfiniteWord.factor w n 0) (positiveFactors w n) := by
-  ext v
-  constructor
-  · rintro ⟨s, rfl⟩
-    cases s with
-    | zero => exact Set.mem_insert _ _
-    | succ s => exact Set.mem_insert_of_mem _ ⟨s, rfl⟩
-  · rintro (rfl | ⟨s, rfl⟩)
-    · exact ⟨0, rfl⟩
-    · exact ⟨s + 1, rfl⟩
-
-private theorem positive_source (n : ℕ) :
-    positiveFactors quartoSource n =
-      (fun v : Fin n → Bool => fun j => !v j) '' positiveFactors thueMorseQuarto n := by
-  have hf (s : ℕ) : InfiniteWord.factor quartoSource n (s + 1) =
-      fun j => !InfiniteWord.factor thueMorseQuarto n (s + 1) j := by
-    funext j
-    exact quarto_double (s + 1 + j.val) (by omega)
-  ext v
-  constructor
-  · rintro ⟨s, rfl⟩
-    exact ⟨InfiniteWord.factor thueMorseQuarto n (s + 1), ⟨s, rfl⟩, (hf s).symm⟩
-  · rintro ⟨u, ⟨s, rfl⟩, rfl⟩
-    exact ⟨s, hf s⟩
-
-private theorem no_two_pairs (s : ℕ) :
-    ¬(thueMorseQuarto s = thueMorseQuarto (s + 1) ∧
-      thueMorseQuarto (s + 3) = thueMorseQuarto (s + 4)) := by
-  rintro ⟨h0, h1⟩
-  obtain h | h : s = 2 * (s / 2) ∨ s = 2 * (s / 2) + 1 := by omega
-  · have hp := quarto_pair (s / 2)
-    rw [← h, ← h0] at hp
-    cases hs : thueMorseQuarto s <;> simp [hs] at hp
-  · have hp := quarto_pair (s / 2 + 2)
-    rw [show 2 * (s / 2 + 2) = s + 3 by omega,
-      show s + 3 + 1 = s + 4 by omega, ← h1] at hp
-    cases hs : thueMorseQuarto (s + 3) <;> simp [hs] at hp
-
-private theorem source_prefix_absent (n : ℕ) (hn : 5 ≤ n) :
-    InfiniteWord.factor quartoSource n 0 ∉ positiveFactors quartoSource n := by
-  rintro ⟨s, h⟩
-  have hs : quartoSource 0 = false ∧ quartoSource 1 = false ∧
-      quartoSource 3 = false ∧ quartoSource 4 = false := by decide +kernel
-  have h0 := congrFun h ⟨0, by omega⟩
-  have h1 := congrFun h ⟨1, by omega⟩
-  have h3 := congrFun h ⟨3, by omega⟩
-  have h4 := congrFun h ⟨4, by omega⟩
-  change quartoSource (s + 1) = quartoSource 0 at h0
-  change quartoSource (s + 1 + 1) = quartoSource 1 at h1
-  change quartoSource (s + 1 + 3) = quartoSource 3 at h3
-  change quartoSource (s + 1 + 4) = quartoSource 4 at h4
-  rw [hs.1] at h0
-  rw [hs.2.1] at h1
-  rw [hs.2.2.1] at h3
-  rw [hs.2.2.2] at h4
-  dsimp only [quartoSource] at h0 h1 h3 h4
-  rw [quarto_double (s + 1) (by omega)] at h0
-  rw [quarto_double (s + 1 + 1) (by omega)] at h1
-  rw [quarto_double (s + 1 + 3) (by omega)] at h3
-  rw [quarto_double (s + 1 + 4) (by omega)] at h4
-  apply no_two_pairs (s + 1)
-  constructor
-  · have hh := congrArg Bool.not (h0.trans h1.symm)
-    simpa only [Bool.not_not] using hh
-  · have hh := congrArg Bool.not (h3.trans h4.symm)
-    simpa only [Bool.not_not] using hh
-
-private theorem quarto_prefix_absent (n : ℕ) (hn : 9 ≤ n) :
-    InfiniteWord.factor thueMorseQuarto n 0 ∉ positiveFactors thueMorseQuarto n := by
-  rintro ⟨s, h⟩
-  change InfiniteWord.factor thueMorseQuarto n (s + 1) =
-    InfiniteWord.factor thueMorseQuarto n 0 at h
-  obtain hp | hp : s + 1 = 2 * ((s + 1) / 2) ∨
-      s + 1 = 2 * ((s + 1) / 2) + 1 := by omega
-  · have hd : (n + 1) / 2 ≥ 5 := by omega
-    have he : InfiniteWord.factor quartoSource ((n + 1) / 2) ((s + 1) / 2) =
-        InfiniteWord.factor quartoSource ((n + 1) / 2) 0 := by
-      apply encode_injective n 0 (by omega) (by omega)
-      rw [quarto_is_double] at h
-      conv_lhs at h => rw [hp]
-      rw [← factor_double quartoSource n ((s + 1) / 2) 0,
-        ← factor_double quartoSource n 0 0]
-      simpa only [Nat.add_zero, Nat.mul_zero] using h
-    apply source_prefix_absent ((n + 1) / 2) hd
-    refine ⟨(s + 1) / 2 - 1, ?_⟩
-    change InfiniteWord.factor quartoSource ((n + 1) / 2) ((s + 1) / 2 - 1 + 1) = _
-    rw [Nat.sub_add_cancel (show 1 ≤ (s + 1) / 2 by omega)]
-    exact he
-  · have h3 := congrFun h ⟨3, by omega⟩
-    have h4 := congrFun h ⟨4, by omega⟩
-    have hc : thueMorseQuarto 3 = thueMorseQuarto 4 := by decide +kernel
-    change thueMorseQuarto (s + 1 + 3) = thueMorseQuarto 3 at h3
-    change thueMorseQuarto (s + 1 + 4) = thueMorseQuarto 4 at h4
-    have he := h3.trans (hc.trans h4.symm)
-    have hpair := quarto_pair ((s + 1) / 2 + 2)
-    rw [show 2 * ((s + 1) / 2 + 2) = s + 1 + 3 by omega,
-      show s + 1 + 3 + 1 = s + 1 + 4 by omega, ← he] at hpair
-    cases hb : thueMorseQuarto (s + 1 + 3) <;> simp [hb] at hpair
-
-private theorem quarto_prefix_present (n : ℕ) (hn : n ≤ 8) :
-    InfiniteWord.factor thueMorseQuarto n 0 ∈ positiveFactors thueMorseQuarto n := by
-  have h : InfiniteWord.factor thueMorseQuarto 8 18 =
-      InfiniteWord.factor thueMorseQuarto 8 0 := by decide +kernel
-  refine ⟨17, ?_⟩
-  funext j
-  exact congrFun h ⟨j.val, by omega⟩
-
-private theorem positive_card (n : ℕ) :
-    (positiveFactors quartoSource n).ncard = (positiveFactors thueMorseQuarto n).ncard := by
-  rw [positive_source]
-  apply Set.ncard_image_of_injective
-  intro u v h
-  funext j
-  exact Bool.not_inj_iff.mp (congrFun h j)
-
-private theorem source_complexity_large (n : ℕ) (hn : 9 ≤ n) :
-    wordFactorComplexity quartoSource n = wordFactorComplexity thueMorseQuarto n := by
-  unfold wordFactorComplexity
-  rw [factorSet_insert, factorSet_insert,
-    Set.ncard_insert_of_notMem (source_prefix_absent n (by omega)),
-    Set.ncard_insert_of_notMem (quarto_prefix_absent n hn), positive_card]
-
-private theorem source_complexity_small (n : ℕ) (hn : 5 ≤ n) (hn' : n ≤ 8) :
-    wordFactorComplexity quartoSource n = wordFactorComplexity thueMorseQuarto n + 1 := by
-  unfold wordFactorComplexity
-  rw [factorSet_insert, factorSet_insert,
-    Set.ncard_insert_of_notMem (source_prefix_absent n hn),
-    Set.ncard_insert_of_mem (quarto_prefix_present n hn'), positive_card]
 
 private def admissible (n : ℕ) : Finset (Fin n → Bool) :=
   Finset.univ.filter fun v => ∀ j : Fin (n - 2),
@@ -343,16 +163,6 @@ private theorem small_complexity (w : ℕ → Bool)
       exact ⟨s, hs⟩
   simpa only [wordFactorComplexity, he, Set.ncard_coe_finset] using hcard
 
-private theorem source_three : wordFactorComplexity quartoSource 3 = 6 := by
-  apply small_complexity quartoSource source_no_triple 3 6
-  · decide +kernel
-  · decide +kernel
-
-private theorem source_four : wordFactorComplexity quartoSource 4 = 10 := by
-  apply small_complexity quartoSource source_no_triple 4 10
-  · decide +kernel
-  · decide +kernel
-
 private theorem thue_three : wordFactorComplexity thueMorse 3 = 6 := by
   apply small_complexity thueMorse thue_no_triple 3 6
   · decide +kernel
@@ -363,41 +173,10 @@ private theorem thue_four : wordFactorComplexity thueMorse 4 = 10 := by
   · decide +kernel
   · decide +kernel
 
-private theorem quarto_five : wordFactorComplexity thueMorseQuarto 5 = 12 := by
-  conv_lhs => rw [quarto_is_double]
-  rw [complexity_double quartoSource source_no_triple 5 (by decide)]
-  simpa using congrArg (fun m => m + m) source_three
-
-private theorem source_five : wordFactorComplexity quartoSource 5 = 13 := by
-  rw [source_complexity_small 5 (by decide) (by decide), quarto_five]
-
 private theorem thue_five : wordFactorComplexity thueMorse 5 = 12 := by
   conv_lhs => rw [thue_is_double]
   rw [complexity_double thueMorse thue_no_triple 5 (by decide)]
   simpa using congrArg (fun m => m + m) thue_three
-
-private theorem quarto_eight : wordFactorComplexity thueMorseQuarto 8 = 23 := by
-  conv_lhs => rw [quarto_is_double]
-  rw [complexity_double quartoSource source_no_triple 8 (by decide)]
-  simpa using congrArg₂ Nat.add source_four source_five
-
-private theorem quarto_nine : wordFactorComplexity thueMorseQuarto 9 = 26 := by
-  conv_lhs => rw [quarto_is_double]
-  rw [complexity_double quartoSource source_no_triple 9 (by decide)]
-  simpa using congrArg (fun m => m + m) source_five
-
-private theorem quarto_sixteen : wordFactorComplexity thueMorseQuarto 16 = 50 := by
-  conv_lhs => rw [quarto_is_double]
-  rw [complexity_double quartoSource source_no_triple 16 (by decide)]
-  norm_num only
-  rw [source_complexity_small 8 (by decide) (by decide), source_complexity_large 9 (by decide),
-    quarto_eight, quarto_nine]
-
-private theorem quarto_seventeen : wordFactorComplexity thueMorseQuarto 17 = 52 := by
-  conv_lhs => rw [quarto_is_double]
-  rw [complexity_double quartoSource source_no_triple 17 (by decide)]
-  norm_num only
-  rw [source_complexity_large 9 (by decide), quarto_nine]
 
 private theorem thue_sixteen : wordFactorComplexity thueMorse 16 = 46 := by
   have h8 : wordFactorComplexity thueMorse 8 = 22 := by
@@ -422,24 +201,6 @@ private theorem thue_seventeen : wordFactorComplexity thueMorse 17 = 48 := by
   rw [complexity_double thueMorse thue_no_triple 17 (by decide)]
   norm_num only
   rw [h9]
-
-private theorem quarto_recurrence (n : ℕ) (hn : 16 ≤ n) :
-    wordFactorComplexity thueMorseQuarto (2 * n) =
-        wordFactorComplexity thueMorseQuarto n + wordFactorComplexity thueMorseQuarto (n + 1) ∧
-      wordFactorComplexity thueMorseQuarto (2 * n + 1) =
-        2 * wordFactorComplexity thueMorseQuarto (n + 1) := by
-  have h0 : (2 * n + 1) / 2 = n := by omega
-  have h1 : (2 * n + 2) / 2 = n + 1 := by omega
-  have h2 : (2 * n + 1 + 1) / 2 = n + 1 := by omega
-  have h3 : (2 * n + 1 + 2) / 2 = n + 1 := by omega
-  constructor
-  · conv_lhs => rw [quarto_is_double]
-    rw [complexity_double quartoSource source_no_triple (2 * n) (by omega), h0, h1,
-      source_complexity_large n (by omega), source_complexity_large (n + 1) (by omega)]
-  · conv_lhs => rw [quarto_is_double]
-    rw [complexity_double quartoSource source_no_triple (2 * n + 1) (by omega), h2, h3,
-      source_complexity_large (n + 1) (by omega)]
-    omega
 
 private theorem thue_recurrence (n : ℕ) (hn : 16 ≤ n) :
     wordFactorComplexity thueMorse (2 * n) =
@@ -498,14 +259,21 @@ public theorem thueMorseQuarto_complexity_two_pow (k : ℕ) (hk : 4 ≤ k) :
       (InfiniteWord.factorSet thueMorseQuarto (2 ^ k) \
         InfiniteWord.factorSet thueMorse (2 ^ k)).ncard = 2 ^ (k - 2)
     := by
-  have hq := (dyadic_values (wordFactorComplexity thueMorseQuarto) 52 quarto_recurrence
-    (by rw [quarto_sixteen]) quarto_seventeen k hk).1
+  have h16 : 16 ≤ 2 ^ k := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 2) hk
+  have hlog : Nat.log 2 (2 ^ k) = k := Nat.log_pow (by decide) k
+  have hQ := (thueMorseQuarto_complexity_formula (2 ^ k) h16).1 (by rw [hlog])
+  rw [hlog] at hQ
+  have hq : wordFactorComplexity thueMorseQuarto (2 ^ k) + 2 = 13 * 2 ^ (k - 2) := by
+    have h : ((wordFactorComplexity thueMorseQuarto (2 ^ k) + 2 : ℕ) : ℤ) =
+        ((13 * 2 ^ (k - 2) : ℕ) : ℤ) := by
+      push_cast
+      linarith
+    exact_mod_cast h
   have ht := (dyadic_values (wordFactorComplexity thueMorse) 48 thue_recurrence
     (by rw [thue_sixteen]) thue_seventeen k hk).1
-  have hqscale := dyadic_scale k 13 hk
   have htscale := dyadic_scale k 12 hk
-  norm_num only [Nat.reduceMul] at hqscale htscale
-  rw [hqscale] at hq
+  norm_num only [Nat.reduceMul] at htscale
   rw [htscale] at ht
   have hadd := thueMorseQuarto_complexity_eq (2 ^ k)
   omega
