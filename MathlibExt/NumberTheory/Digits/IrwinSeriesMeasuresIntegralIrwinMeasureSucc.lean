@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasures
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesLeadingIntegral
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresLocalMass
 public import MathlibExt.NumberTheory.Digits.OrdinaryMomentRecurrence
+import Mathlib.Algebra.Order.Floor.Semiring
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -39,10 +40,16 @@ For `k ≥ 1` the digit `d` gives a predecessor-index integral and the other dig
 same-index integrals, each weighted by `1 / b`. For `k = 0` only digits other than `d`
 can lead a nonempty string, and the empty string contributes `f 0`.
 
+The same decomposition gives mass `b` on `[0, 1)` at every index. For `k ≥ l`, an adjacent
+base-`b` grid cell of depth `l` has mass `b / b ^ l`. Adding cells gives the exact mass between
+grid endpoints in `[0, 1]`, and inner and outer grid approximations give convergence on each
+nonempty interval in `[0, 1)` to `b` times its length.
+
 ## References
 
 * Jean-François Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26 (2026),
-  Article A11, pp. 1–20, Lemma 1 (zero-index identity: equation (3), p. 11).
+  Article A11, pp. 1–20, Lemma 1 (zero-index identity: equation (3), p. 11), and
+  Proposition 9 (p. 16). The cell-mass calculation here uses Lemma 1 rather than Lemma 3.
 * Jean-François Burnol, *Moments in the Exact Summation of the Curious Series of Kempner Type*,
   The American Mathematical Monthly 132 (10) (2025), pp. 995–1006, Lemma 7.
   As noted in Remark 7 of the Irwin paper, this earlier result excludes the binary case
@@ -197,119 +204,30 @@ private theorem fiber_same_eq (b d : ℕ) (hd : d < b) (k : ℕ) (a : Fin b)
   exact propext ⟨fun h => by rw [List.count_cons_of_ne ha] at h; exact h,
     fun h => by rw [List.count_cons_of_ne ha]; exact h⟩
 
-/-- Summability of the fiber over the digit `d`. -/
-private theorem fiber_summable_of_eq (b d : ℕ) (hb : 1 < b) (hd : d < b)
+/-- Peeling a leading digit `a : Fin b` off a fiber. Let `1 < b`, `d < b`, suppose
+`‖f y‖ ≤ C` for every `y ∈ [0, b)`, and suppose that for every tail `Y`, `(a :: Y).count d = k`
+holds exactly when `Y.count d = m`. Then
+`Y ↦ (stringWeight b (a :: Y)).toReal * f (b * normalizedStringValue b (a :: Y))` is summable
+over the strings `Y` with `(a :: Y).count d = k`, and its sum is `1 / b` times the integral of
+`f (a + x)` over `[0, 1)` against the Irwin measure of index `m`. -/
+private theorem fiber_peel (b d : ℕ) (hb : 1 < b) (hd : d < b)
     (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
-    (k : ℕ) (hk : 1 ≤ k) (a : Fin b) (ha : a = ⟨d, hd⟩) :
+    (k m : ℕ) (a : Fin b)
+    (hfib : (fun Y : List (Fin b) => (a :: Y).count ⟨d, hd⟩ = k)
+      = fun Y => Y.count ⟨d, hd⟩ = m) :
     Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
-      (stringWeight b (a :: Y.1)).toReal
-        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) := by
-  subst ha
-  let σ : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k} ≃
-      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k - 1} :=
-    Equiv.subtypeEquivProp (fiber_pred_eq b d hd k hk)
-  have hS : Summable (fun Z : {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k - 1} =>
-      (stringWeight b Z.1).toReal * f ((d : ℝ) + normalizedStringValue b Z.1)) :=
-    summable_weight_mul b d hb hd (fun x => f ((d : ℝ) + x)) C
-      (fun x hx => hC ((d : ℝ) + x) (add_mem_Ico b d hd x hx)) (k - 1)
-  have hT : Summable (fun Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k} =>
-      (stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1)) :=
-    summable_congr ((σ.summable_iff).mpr hS) (fun Y => rfl)
-  have hmul : Summable (fun Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k} =>
-      (1 / (b : ℝ))
-        * ((stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1))) :=
-    hT.mul_left _
-  refine summable_congr hmul (fun Y => ?_)
-  have hat : (b : ℝ) * normalizedStringValue b (⟨d, hd⟩ :: Y.1)
-      = (d : ℝ) + normalizedStringValue b Y.1 :=
-    atom_cons b hb _ _
-  rw [weight_cons_toReal b hb _ _, hat]
-  ring
-
-/-- Summability of the fiber over a digit other than `d`. -/
-private theorem fiber_summable_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
-    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
-    (k : ℕ) (a : Fin b) (ha : a ≠ ⟨d, hd⟩) :
-    Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
-      (stringWeight b (a :: Y.1)).toReal
-        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) := by
+        (stringWeight b (a :: Y.1)).toReal
+          * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) ∧
+      (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
+        (stringWeight b (a :: Y.1)).toReal
+          * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
+      = (1 / (b : ℝ))
+        * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d m hd := by
   let σ : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} ≃
-      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k} :=
-    Equiv.subtypeEquivProp (fiber_same_eq b d hd k a ha)
-  have hS : Summable (fun Z : {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k} =>
-      (stringWeight b Z.1).toReal * f ((a.val : ℝ) + normalizedStringValue b Z.1)) :=
-    summable_weight_mul b d hb hd (fun x => f ((a.val : ℝ) + x)) C
-      (fun x hx => hC ((a.val : ℝ) + x) (add_mem_Ico b a.val a.isLt x hx))
-      k
-  have hT : Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
-      (stringWeight b Y.1).toReal * f ((a.val : ℝ) + normalizedStringValue b Y.1)) :=
-    summable_congr ((σ.summable_iff).mpr hS) (fun Y => rfl)
-  have hmul : Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
-      (1 / (b : ℝ))
-        * ((stringWeight b Y.1).toReal * f ((a.val : ℝ) + normalizedStringValue b Y.1))) :=
-    hT.mul_left _
-  refine summable_congr hmul (fun Y => ?_)
-  have hat : (b : ℝ) * normalizedStringValue b (a :: Y.1)
-      = (a.val : ℝ) + normalizedStringValue b Y.1 :=
-    atom_cons b hb _ _
-  rw [weight_cons_toReal b hb _ _, hat]
-  ring
-
-/-- Value of the fiber sum over the digit `d`. -/
-private theorem fiber_tsum_of_eq (b d : ℕ) (hb : 1 < b) (hd : d < b)
-    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
-    (k : ℕ) (hk : 1 ≤ k) (a : Fin b) (ha : a = ⟨d, hd⟩) :
-    (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
-      (stringWeight b (a :: Y.1)).toReal
-        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
-    = (1 / (b : ℝ))
-      * ∫ x in Set.Ico (0 : ℝ) 1, f ((d : ℝ) + x) ∂irwinMeasure b d (k - 1) hd := by
-  subst ha
-  have hterm : ∀ Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k},
-      (stringWeight b (⟨d, hd⟩ :: Y.1)).toReal
-          * f ((b : ℝ) * normalizedStringValue b (⟨d, hd⟩ :: Y.1))
-        = (1 / (b : ℝ))
-          * ((stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1)) := by
-    intro Y
-    have hat : (b : ℝ) * normalizedStringValue b (⟨d, hd⟩ :: Y.1)
-        = (d : ℝ) + normalizedStringValue b Y.1 :=
-      atom_cons b hb _ _
-    rw [weight_cons_toReal b hb _ _, hat]
-    ring
-  let σ : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k} ≃
-      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k - 1} :=
-    Equiv.subtypeEquivProp (fiber_pred_eq b d hd k hk)
-  calc (∑' Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k},
-          (stringWeight b (⟨d, hd⟩ :: Y.1)).toReal
-            * f ((b : ℝ) * normalizedStringValue b (⟨d, hd⟩ :: Y.1)))
-      = ∑' Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k},
-          (1 / (b : ℝ))
-            * ((stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1)) :=
-        tsum_congr hterm
-    _ = (1 / (b : ℝ)) * ∑' Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k},
-          ((stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1)) :=
-        tsum_mul_left
-    _ = (1 / (b : ℝ)) * ∑' Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = k - 1},
-          ((stringWeight b Z.1).toReal * f ((d : ℝ) + normalizedStringValue b Z.1)) := by
-        congr 1
-        rw [← σ.tsum_eq (fun Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = k - 1} =>
-          ((stringWeight b Z.1).toReal * f ((d : ℝ) + normalizedStringValue b Z.1)))]
-        refine tsum_congr fun Y => rfl
-    _ = (1 / (b : ℝ))
-          * ∫ x in Set.Ico (0 : ℝ) 1, f ((d : ℝ) + x) ∂irwinMeasure b d (k - 1) hd := by
-        congr 1
-        exact (integral_eq_tsum b d hb hd (fun x => f ((d : ℝ) + x)) C
-          (fun x hx => hC ((d : ℝ) + x) (add_mem_Ico b d hd x hx)) (k - 1)).symm
-
-/-- Value of the fiber sum over a digit other than `d`. -/
-private theorem fiber_tsum_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
-    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
-    (k : ℕ) (a : Fin b) (ha : a ≠ ⟨d, hd⟩) :
-    (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
-      (stringWeight b (a :: Y.1)).toReal
-        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
-    = (1 / (b : ℝ))
-      * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d k hd := by
+      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = m} :=
+    Equiv.subtypeEquivProp hfib
+  have hCa : ∀ x ∈ Set.Ico (0 : ℝ) 1, ‖f ((a.val : ℝ) + x)‖ ≤ C :=
+    fun x hx => hC ((a.val : ℝ) + x) (add_mem_Ico b a.val a.isLt x hx)
   have hterm : ∀ Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
       (stringWeight b (a :: Y.1)).toReal
           * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))
@@ -317,14 +235,13 @@ private theorem fiber_tsum_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
           * ((stringWeight b Y.1).toReal
             * f ((a.val : ℝ) + normalizedStringValue b Y.1)) := by
     intro Y
-    have hat : (b : ℝ) * normalizedStringValue b (a :: Y.1)
-        = (a.val : ℝ) + normalizedStringValue b Y.1 :=
-      atom_cons b hb _ _
-    rw [weight_cons_toReal b hb _ _, hat]
+    rw [weight_cons_toReal b hb a Y.1, atom_cons b hb a Y.1]
     ring
-  let σ : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} ≃
-      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k} :=
-    Equiv.subtypeEquivProp (fiber_same_eq b d hd k a ha)
+  have hT : Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
+      (stringWeight b Y.1).toReal * f ((a.val : ℝ) + normalizedStringValue b Y.1)) :=
+    σ.summable_iff.mpr
+      (summable_weight_mul b d hb hd (fun x => f ((a.val : ℝ) + x)) C hCa m)
+  refine ⟨summable_congr (hT.mul_left (1 / (b : ℝ))) hterm, ?_⟩
   calc (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
           (stringWeight b (a :: Y.1)).toReal
             * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
@@ -337,20 +254,59 @@ private theorem fiber_tsum_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
           ((stringWeight b Y.1).toReal
             * f ((a.val : ℝ) + normalizedStringValue b Y.1)) :=
         tsum_mul_left
-    _ = (1 / (b : ℝ)) * ∑' Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = k},
+    _ = (1 / (b : ℝ)) * ∑' Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = m},
           ((stringWeight b Z.1).toReal
             * f ((a.val : ℝ) + normalizedStringValue b Z.1)) := by
         congr 1
-        rw [← σ.tsum_eq (fun Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = k} =>
+        exact σ.tsum_eq (fun Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = m} =>
           ((stringWeight b Z.1).toReal
-            * f ((a.val : ℝ) + normalizedStringValue b Z.1)))]
-        refine tsum_congr fun Y => rfl
+            * f ((a.val : ℝ) + normalizedStringValue b Z.1)))
     _ = (1 / (b : ℝ))
-          * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d k hd := by
+          * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d m hd := by
         congr 1
-        exact (integral_eq_tsum b d hb hd (fun x => f ((a.val : ℝ) + x)) C
-          (fun x hx => hC ((a.val : ℝ) + x) (add_mem_Ico b a.val a.isLt x hx))
-          k).symm
+        exact (integral_eq_tsum b d hb hd (fun x => f ((a.val : ℝ) + x)) C hCa m).symm
+
+/-- Summability of the fiber over the digit `d`. -/
+private theorem fiber_summable_of_eq (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
+    (k : ℕ) (hk : 1 ≤ k) (a : Fin b) (ha : a = ⟨d, hd⟩) :
+    Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
+      (stringWeight b (a :: Y.1)).toReal
+        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) := by
+  subst ha
+  exact (fiber_peel b d hb hd f C hC k (k - 1) ⟨d, hd⟩ (fiber_pred_eq b d hd k hk)).1
+
+/-- Summability of the fiber over a digit other than `d`. -/
+private theorem fiber_summable_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
+    (k : ℕ) (a : Fin b) (ha : a ≠ ⟨d, hd⟩) :
+    Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
+      (stringWeight b (a :: Y.1)).toReal
+        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) :=
+  (fiber_peel b d hb hd f C hC k k a (fiber_same_eq b d hd k a ha)).1
+
+/-- Value of the fiber sum over the digit `d`. -/
+private theorem fiber_tsum_of_eq (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
+    (k : ℕ) (hk : 1 ≤ k) (a : Fin b) (ha : a = ⟨d, hd⟩) :
+    (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
+      (stringWeight b (a :: Y.1)).toReal
+        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
+    = (1 / (b : ℝ))
+      * ∫ x in Set.Ico (0 : ℝ) 1, f ((d : ℝ) + x) ∂irwinMeasure b d (k - 1) hd := by
+  subst ha
+  exact (fiber_peel b d hb hd f C hC k (k - 1) ⟨d, hd⟩ (fiber_pred_eq b d hd k hk)).2
+
+/-- Value of the fiber sum over a digit other than `d`. -/
+private theorem fiber_tsum_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
+    (k : ℕ) (a : Fin b) (ha : a ≠ ⟨d, hd⟩) :
+    (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
+      (stringWeight b (a :: Y.1)).toReal
+        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
+    = (1 / (b : ℝ))
+      * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d k hd :=
+  (fiber_peel b d hb hd f C hC k k a (fiber_same_eq b d hd k a ha)).2
 
 end integralIrwinMeasureSucc
 
@@ -570,6 +526,311 @@ public theorem integral_irwinMeasure_zero
   · rw [ite_eq_right ha]
     exact integralIrwinMeasureSucc.fiber_tsum_of_ne b d hb hd f C hCf 0 a
       (fun h => ha (congrArg Fin.val h))
+
+private theorem sum_except_digit (b d : ℕ) (hd : d < b) (x : ℝ) :
+    (∑ a ∈ Finset.range b, if a = d then 0 else x) = ((b : ℝ) - 1) * x := by
+  have hswap : (∑ a ∈ Finset.range b, if a = d then 0 else x) =
+      ∑ a ∈ Finset.range b, if a ≠ d then x else 0 := by
+    refine Finset.sum_congr rfl fun a _ => ?_
+    by_cases h : a = d <;> simp [h]
+  rw [hswap, ← Finset.sum_filter, Finset.filter_ne', Finset.sum_const,
+    Finset.card_erase_of_mem (Finset.mem_range.mpr hd), Finset.card_range,
+    nsmul_eq_mul, Nat.cast_sub (by omega : 1 ≤ b), Nat.cast_one]
+
+/-- **Mass of the unit half-open interval.** For a base $b > 1$, digit $d < b$, and each index
+$k$, the real-valued mass of $[0,1)$ under the Irwin measure is $b$. -/
+public theorem irwinMeasure_Ico_zero_one (b d : ℕ) (hb : 1 < b) (hd : d < b) (k : ℕ) :
+    (irwinMeasure b d k hd (Ico (0 : ℝ) 1)).toReal = b := by
+  have hf : Bornology.IsBounded ((fun _ : ℝ => (1 : ℝ)) '' Ico 0 (b : ℝ)) :=
+    (Metric.isBounded_Icc (a := (0 : ℝ)) (b := 1)).subset (by
+      intro y hy
+      obtain ⟨_, _, rfl⟩ := hy
+      simp)
+  have hbR : (1 : ℝ) < b := by exact_mod_cast hb
+  have int_one (j : ℕ) :
+      (∫ _ in Ico (0 : ℝ) 1, (1 : ℝ) ∂irwinMeasure b d j hd) =
+        (irwinMeasure b d j hd (Ico (0 : ℝ) 1)).toReal := by
+    rw [integral_const, smul_eq_mul, mul_one, Measure.real, Measure.restrict_apply_univ]
+  induction k with
+  | zero =>
+    have h := integral_irwinMeasure_zero b d hb hd (fun _ => 1) measurable_const hf
+    simp only [int_one, sum_except_digit b d hd] at h
+    field_simp [show (b : ℝ) ≠ 0 by linarith] at h
+    linarith
+  | succ k ih =>
+    have h := integral_irwinMeasure_succ b d hb hd (fun _ => 1) measurable_const hf
+      (k + 1) (Nat.succ_pos k)
+    simp only [int_one, Nat.add_sub_cancel, ih, sum_except_digit b d hd] at h
+    field_simp [show (b : ℝ) ≠ 0 by linarith] at h
+    linarith
+
+private theorem setIntegral_eq_measureReal_of_indicator {μ : Measure ℝ} {S : Set ℝ}
+    (hS : MeasurableSet S) (hsub : S ⊆ Ico (0 : ℝ) 1) {g : ℝ → ℝ}
+    (hg : ∀ x ∈ Ico (0 : ℝ) 1, g x = S.indicator (fun _ => 1) x) :
+    (∫ x in Ico (0 : ℝ) 1, g x ∂μ) = (μ S).toReal := by
+  rw [setIntegral_congr_fun measurableSet_Ico hg, integral_indicator hS,
+    Measure.restrict_restrict_of_subset hsub, setIntegral_const, smul_eq_mul, mul_one]
+  rfl
+
+/-- **The Irwin measure on a rescaled digit interval.** Let $b > 1$, $d,a < b$, $k \ge 1$,
+$0 \le s$ and $t \le 1$. The real mass of $[(a+s)/b,(a+t)/b)$ at index $k$ is $1/b$ times
+that of $[s,t)$ at index $k-1$ if $a=d$, and at index $k$ otherwise. -/
+public theorem irwinMeasure_Ico_rescale_digit (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (a : ℕ) (ha : a < b) (s t : ℝ) (hs : 0 ≤ s) (ht : t ≤ 1) (k : ℕ) (hk : 1 ≤ k) :
+    (irwinMeasure b d k hd (Ico (((a : ℝ) + s) / b) (((a : ℝ) + t) / b))).toReal =
+      (1 / (b : ℝ)) * (irwinMeasure b d (if a = d then k - 1 else k) hd (Ico s t)).toReal := by
+  let f : ℝ → ℝ := (Ico ((a : ℝ) + s) ((a : ℝ) + t)).indicator (fun _ => 1)
+  have hbR : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
+  have hab : (a : ℝ) + 1 ≤ b := by exact_mod_cast (Nat.succ_le_of_lt ha)
+  have hm : Measurable f := measurable_const.indicator measurableSet_Ico
+  have hf : Bornology.IsBounded (f '' Ico 0 (b : ℝ)) := by
+    refine (Metric.isBounded_Icc (a := (0 : ℝ)) (b := 1)).subset ?_
+    rintro _ ⟨y, _, rfl⟩
+    simp only [f, indicator]
+    split_ifs <;> simp
+  have hleft :
+      (∫ x in Ico (0 : ℝ) 1, f ((b : ℝ) * x) ∂irwinMeasure b d k hd) =
+        (irwinMeasure b d k hd (Ico (((a : ℝ) + s) / b) (((a : ℝ) + t) / b))).toReal := by
+    apply setIntegral_eq_measureReal_of_indicator measurableSet_Ico
+    · apply Ico_subset_Ico
+      · exact div_nonneg (by positivity) hbR.le
+      · exact (div_le_one hbR).mpr (by linarith)
+    · intro x _
+      have hx : (b : ℝ) * x ∈ Ico ((a : ℝ) + s) ((a : ℝ) + t) ↔
+          x ∈ Ico (((a : ℝ) + s) / b) (((a : ℝ) + t) / b) := by
+        simp only [mem_Ico, div_le_iff₀ hbR, lt_div_iff₀ hbR, mul_comm x]
+      simp only [f, indicator, hx]
+  have hfiber (c j : ℕ) :
+      (∫ x in Ico (0 : ℝ) 1, f ((c : ℝ) + x) ∂irwinMeasure b d j hd) =
+        if c = a then (irwinMeasure b d j hd (Ico s t)).toReal else 0 := by
+    by_cases hca : c = a
+    · subst c
+      rw [ite_eq_left rfl]
+      apply setIntegral_eq_measureReal_of_indicator measurableSet_Ico (Ico_subset_Ico hs ht)
+      intro x _
+      simp only [f, indicator, mem_Ico, add_le_add_iff_left, add_lt_add_iff_left]
+    · rw [ite_eq_right hca]
+      calc
+        _ = ∫ _ in Ico (0 : ℝ) 1, (0 : ℝ) ∂irwinMeasure b d j hd := by
+          apply setIntegral_congr_fun measurableSet_Ico
+          intro x hx
+          obtain ⟨hx0, hx1⟩ := hx
+          apply indicator_of_notMem
+          intro hmem
+          obtain ⟨hlo, hhi⟩ := hmem
+          rcases lt_or_gt_of_ne hca with hlt | hgt
+          · have h : (c : ℝ) + 1 ≤ a := by exact_mod_cast (Nat.succ_le_of_lt hlt)
+            linarith
+          · have h : (a : ℝ) + 1 ≤ c := by exact_mod_cast (Nat.succ_le_of_lt hgt)
+            linarith
+        _ = 0 := integral_zero _ _
+  have hsum : (∑ c ∈ Finset.range b, if c = d then 0 else
+      ∫ x in Ico (0 : ℝ) 1, f ((c : ℝ) + x) ∂irwinMeasure b d k hd) =
+      if a = d then 0 else (irwinMeasure b d k hd (Ico s t)).toReal := by
+    rw [Finset.sum_eq_single_of_mem a (Finset.mem_range.mpr ha)]
+    · rw [hfiber, ite_eq_left rfl]
+    · intro c _ hca
+      rw [hfiber, ite_eq_right hca, ite_self]
+  have h := integral_irwinMeasure_succ b d hb hd f hm hf k hk
+  rw [hleft, hsum, hfiber] at h
+  rw [h]
+  by_cases had : a = d
+  · subst a; simp
+  · simp [had, Ne.symm had]
+
+private theorem irwinMeasure_Ico_cell (b d : ℕ) (hb : 1 < b) (hd : d < b) (l j k : ℕ)
+    (hj : j < b ^ l) (hk : l ≤ k) :
+    (irwinMeasure b d k hd (Ico ((j : ℝ) / (b : ℝ) ^ l)
+        (((j : ℝ) + 1) / (b : ℝ) ^ l))).toReal = (b : ℝ) / (b : ℝ) ^ l := by
+  have hbN : 0 < b := by omega
+  have hbR : (0 : ℝ) < b := by exact_mod_cast hbN
+  induction l generalizing j k with
+  | zero =>
+    have : j = 0 := by simpa using hj
+    subst j
+    simpa using irwinMeasure_Ico_zero_one b d hb hd k
+  | succ l ih =>
+    let a := j / b ^ l
+    let r := j % b ^ l
+    have hB : 0 < b ^ l := pow_pos hbN _
+    have hBR : (0 : ℝ) < (b : ℝ) ^ l := pow_pos hbR _
+    have ha : a < b := by
+      apply (Nat.div_lt_iff_lt_mul hB).mpr
+      simpa only [pow_succ, mul_comm] using hj
+    have hr : r < b ^ l := Nat.mod_lt _ hB
+    have hj' : (j : ℝ) = (a : ℝ) * (b : ℝ) ^ l + r := by
+      have h : a * b ^ l + r = j := by
+        simpa only [a, r, Nat.mul_comm] using Nat.div_add_mod j (b ^ l)
+      exact_mod_cast h.symm
+    have h₁ : (j : ℝ) / (b : ℝ) ^ (l + 1) = ((a : ℝ) + r / (b : ℝ) ^ l) / b := by
+      rw [hj', pow_succ]
+      field_simp
+    have h₂ : ((j : ℝ) + 1) / (b : ℝ) ^ (l + 1) =
+        ((a : ℝ) + ((r : ℝ) + 1) / (b : ℝ) ^ l) / b := by
+      rw [hj', pow_succ]
+      field_simp
+      ring
+    have ht : ((r : ℝ) + 1) / (b : ℝ) ^ l ≤ 1 := by
+      apply (div_le_one hBR).mpr
+      exact_mod_cast Nat.succ_le_of_lt hr
+    have hk' : l ≤ if a = d then k - 1 else k := by split <;> omega
+    rw [h₁, h₂, irwinMeasure_Ico_rescale_digit b d hb hd a ha _ _ (by positivity) ht k
+      (by omega), ih r _ hr hk', pow_succ]
+    field_simp
+
+private theorem irwinMeasure_Ico_grid (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (l k : ℕ) (hk : l ≤ k) (i j : ℕ) (hij : i ≤ j) (hj : j ≤ b ^ l) :
+    (irwinMeasure b d k hd (Ico ((i : ℝ) / (b : ℝ) ^ l) ((j : ℝ) / (b : ℝ) ^ l))).toReal =
+      (b : ℝ) * ((j : ℝ) / (b : ℝ) ^ l - (i : ℝ) / (b : ℝ) ^ l) := by
+  have hbR : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
+  let _ := isFiniteMeasure_irwinMeasure_of_summable b d k hd (summable_stringWeight b d k hb hd)
+  induction j, hij using Nat.le_induction with
+  | base => simp
+  | succ j hij ih =>
+    have hle (m n : ℕ) (h : m ≤ n) : (m : ℝ) / (b : ℝ) ^ l ≤ (n : ℝ) / (b : ℝ) ^ l :=
+      div_le_div_of_nonneg_right (by exact_mod_cast h) (by positivity)
+    rw [← Ico_union_Ico_eq_Ico (hle _ _ hij) (hle _ _ (Nat.le_succ _))]
+    change (irwinMeasure b d k hd).real (_ ∪ _) = _
+    rw [measureReal_union Ico_disjoint_Ico_same measurableSet_Ico]
+    change (irwinMeasure b d k hd _).toReal + (irwinMeasure b d k hd _).toReal = _
+    rw [ih (by omega), Nat.cast_succ, irwinMeasure_Ico_cell b d hb hd l j k (by omega) hk]
+    ring
+
+private theorem eq_grid_point {B x : ℝ} (hB : 0 < B) (hx : 0 ≤ x) {z : ℤ}
+    (hz : B * x = z) : x = (z.toNat : ℝ) / B := by
+  have hz0 : 0 ≤ z := by exact_mod_cast hz ▸ mul_nonneg hB.le hx
+  have hc : (z.toNat : ℝ) = (z : ℝ) := by exact_mod_cast Int.toNat_of_nonneg hz0
+  rw [hc, ← hz, mul_comm, mul_div_cancel_right₀ _ hB.ne']
+
+private theorem irwinMeasure_Ico_of_grid_endpoints (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (t u : ℝ) (htu : t < u) (ht : t ∈ Icc (0 : ℝ) 1) (hu : u ∈ Icc (0 : ℝ) 1)
+    (l : ℕ) (htl : ∃ z : ℤ, (b : ℝ) ^ l * t = z) (hul : ∃ z : ℤ, (b : ℝ) ^ l * u = z)
+    (k : ℕ) (hk : l ≤ k) : (irwinMeasure b d k hd (Ico t u)).toReal = b * u - b * t := by
+  obtain ⟨i, hi⟩ := htl
+  obtain ⟨j, hj⟩ := hul
+  have hbR : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
+  have hB : (0 : ℝ) < (b : ℝ) ^ l := pow_pos hbR _
+  have et := eq_grid_point hB ht.1 hi
+  have eu := eq_grid_point hB hu.1 hj
+  rw [et, eu] at htu
+  have hij : i.toNat ≤ j.toNat := by
+    have h := (div_lt_div_iff_of_pos_right hB).mp htu
+    exact_mod_cast h.le
+  have hjB : j.toNat ≤ b ^ l := by
+    have h := (div_le_one hB).mp (eu ▸ hu.2)
+    exact_mod_cast h
+  rw [et, eu, irwinMeasure_Ico_grid b d hb hd l k hk _ _ hij hjB]
+  ring
+
+private theorem floor_grid_bounds {B x : ℝ} (hB : 0 < B) (hx : 0 ≤ x) :
+    (⌊B * x⌋₊ : ℝ) / B ≤ x ∧ x < ((⌊B * x⌋₊ : ℝ) + 1) / B := by
+  rw [div_le_iff₀ hB, lt_div_iff₀ hB, mul_comm x]
+  exact ⟨Nat.floor_le (mul_nonneg hB.le hx), Nat.lt_floor_add_one _⟩
+
+private theorem tendsto_irwinMeasure_interval (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (I : Set ℝ) (hI : I.Nonempty) (hconn : OrdConnected I) (hsub : I ⊆ Ico 0 1) :
+    Tendsto (fun k : ℕ => (irwinMeasure b d k hd I).toReal) atTop
+      (nhds ((b : ℝ) * (sSup I - sInf I))) := by
+  have hbR : (1 : ℝ) < b := by exact_mod_cast hb
+  have hb0 : (0 : ℝ) < b := by linarith
+  have hbb : BddBelow I := ⟨0, fun _ hx => (hsub hx).1⟩
+  have hba : BddAbove I := ⟨1, fun _ hx => (hsub hx).2.le⟩
+  have h0 : 0 ≤ sInf I := le_csInf hI fun _ hx => (hsub hx).1
+  have h1 : sSup I ≤ 1 := csSup_le hI fun _ hx => (hsub hx).2.le
+  have hab : sInf I ≤ sSup I := csInf_le_csSup hI hbb hba
+  have hinner : Ioo (sInf I) (sSup I) ⊆ I := by
+    intro x hx
+    obtain ⟨y, hy, hyx⟩ := exists_lt_of_csInf_lt hI hx.1
+    obtain ⟨z, hz, hxz⟩ := exists_lt_of_lt_csSup hI hx.2
+    exact hconn.out hy hz ⟨hyx.le, hxz.le⟩
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨l, hl⟩ := pow_unbounded_of_one_lt (2 * (b : ℝ) / ε) hbR
+  let B : ℝ := (b : ℝ) ^ l
+  let grid (i : ℕ) : ℝ := (i : ℝ) / B
+  have hB : 0 < B := pow_pos hb0 _
+  have hmesh : 2 * (b : ℝ) * (1 / B) < ε := by
+    rw [mul_one_div, div_lt_iff₀ hB, mul_comm ε]
+    exact (div_lt_iff₀ hε).mp hl
+  let lo := ⌊B * sInf I⌋₊
+  let hi := ⌊B * sSup I⌋₊
+  let up := min (hi + 1) (b ^ l)
+  have gmono : Monotone grid := by
+    intro i j hij
+    exact div_le_div_of_nonneg_right (by exact_mod_cast hij) hB.le
+  have gsucc (i : ℕ) : grid (i + 1) = grid i + 1 / B := by
+    simp only [grid, Nat.cast_add, Nat.cast_one, add_div]
+  have gtop : grid (b ^ l) = 1 := by simp [grid, B, hb0.ne']
+  have hlohi : lo ≤ hi := Nat.floor_mono (mul_le_mul_of_nonneg_left hab hB.le)
+  have hhiB : hi ≤ b ^ l := by
+    apply Nat.floor_le_of_le
+    push_cast
+    exact mul_le_of_le_one_right hB.le h1
+  have hloup : lo ≤ up := le_min (hlohi.trans (Nat.le_succ _)) (hlohi.trans hhiB)
+  have hupB : up ≤ b ^ l := min_le_right _ _
+  have hlo : grid lo ≤ sInf I ∧ sInf I < grid (lo + 1) := by
+    simpa only [lo, grid, Nat.cast_add, Nat.cast_one] using floor_grid_bounds hB h0
+  have hhi : grid hi ≤ sSup I ∧ sSup I < grid (hi + 1) := by
+    simpa only [hi, grid, Nat.cast_add, Nat.cast_one] using floor_grid_bounds hB (h0.trans hab)
+  have hcover : I ⊆ Ico (grid lo) (grid up) := by
+    intro x hx
+    refine ⟨hlo.1.trans (csInf_le hbb hx), ?_⟩
+    by_cases h : hi + 1 ≤ b ^ l
+    · simpa only [up, min_eq_left h] using (le_csSup hba hx).trans_lt hhi.2
+    · simpa only [up, min_eq_right (Nat.le_of_not_ge h), gtop] using (hsub hx).2
+  have hlower : Ico (grid (lo + 1)) (grid hi) ⊆ I := by
+    intro x hx
+    exact hinner ⟨hlo.2.trans_le hx.1, hx.2.trans_le hhi.1⟩
+  have huwidth : grid up - grid lo < (sSup I - sInf I) + 2 * (1 / B) := by
+    have h := gmono (min_le_left (hi + 1) (b ^ l))
+    rw [gsucc] at h
+    have h' := hlo.2
+    rw [gsucc] at h'
+    linarith [hhi.1]
+  have hlwidth : (sSup I - sInf I) - 2 * (1 / B) < grid hi - grid (lo + 1) := by
+    have h := hhi.2
+    rw [gsucc] at h
+    rw [gsucc]
+    linarith [hlo.1]
+  refine ⟨l, fun k hk => ?_⟩
+  let _ := isFiniteMeasure_irwinMeasure_of_summable b d k hd (summable_stringWeight b d k hb hd)
+  have hupperMass : (irwinMeasure b d k hd).real I ≤
+      (b : ℝ) * (grid up - grid lo) := by
+    exact (measureReal_mono hcover).trans_eq (irwinMeasure_Ico_grid b d hb hd l k hk _ _ hloup hupB)
+  have hlowerMass : (b : ℝ) * (grid hi - grid (lo + 1)) ≤
+      (irwinMeasure b d k hd).real I := by
+    by_cases h : lo + 1 ≤ hi
+    · exact (irwinMeasure_Ico_grid b d hb hd l k hk _ _ h hhiB).symm.trans_le
+        (measureReal_mono hlower)
+    · exact (mul_nonpos_of_nonneg_of_nonpos hb0.le
+        (sub_nonpos.mpr (gmono (Nat.le_of_not_ge h)))).trans ENNReal.toReal_nonneg
+  change dist ((irwinMeasure b d k hd).real I) _ < ε
+  rw [Real.dist_eq, abs_lt]
+  constructor
+  · nlinarith [mul_lt_mul_of_pos_left hlwidth hb0]
+  · nlinarith [mul_lt_mul_of_pos_left huwidth hb0]
+
+/-- **Masses of intervals under the Irwin measures.** Let $b > 1$ and $d < b$ be natural numbers,
+and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and digit $d$ with
+index $k$; masses below are taken as real numbers. First, for all reals $0 \le t < u \le 1$ and
+every natural number $l'$ such that $b^{l'} t$ and $b^{l'} u$ are integers,
+$\mu_k([t, u)) = bu - bt$ for every $k \ge l'$. Second, for every nonempty interval
+$I \subseteq [0, 1)$, $\mu_k(I)$ tends to $b(\sup I - \inf I)$ as $k \to \infty$.
+
+Source: Jean-François Burnol, *Measures for the
+Summation of Irwin Series*, INTEGERS 26 (2026), Article A11, Proposition 9. -/
+public theorem irwinMeasure_interval_convergence
+    (b d : ℕ) (hb : 1 < b) (hd : d < b) :
+    (∀ t u : ℝ, t < u → t ∈ Set.Icc (0 : ℝ) 1 → u ∈ Set.Icc (0 : ℝ) 1 →
+      ∀ l' : ℕ,
+        (∃ z : ℤ, (b : ℝ) ^ l' * t = z) →
+        (∃ z : ℤ, (b : ℝ) ^ l' * u = z) →
+        ∀ k : ℕ, l' ≤ k →
+          (irwinMeasure b d k hd (Set.Ico t u)).toReal = b * u - b * t) ∧
+    (∀ I : Set ℝ, I.Nonempty → Set.OrdConnected I → I ⊆ Set.Ico (0 : ℝ) 1 →
+      Tendsto (fun k : ℕ => (irwinMeasure b d k hd I).toReal) atTop
+        (nhds ((b : ℝ) * (sSup I - sInf I)))) := by
+  exact ⟨irwinMeasure_Ico_of_grid_endpoints b d hb hd, tendsto_irwinMeasure_interval b d hb hd⟩
 
 end
 

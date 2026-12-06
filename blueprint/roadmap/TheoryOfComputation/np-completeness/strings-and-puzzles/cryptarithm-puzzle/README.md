@@ -6,4 +6,6 @@
 - [Well-formed CRYPTARITHM instances](well-formed.md)
 - [Feasible CRYPTARITHM instances](cryptarithm-feasible.md)
 - [CRYPTARITHM as a decision problem](cryptarithm-dec.md)
+- [CRYPTARITHM belongs to NP](cryptarithm-mem-np.md)
+- [SAT reduces to CRYPTARITHM](sat-dec-poly-many-one-red-cryptarithm.md)
 - [CRYPTARITHM is NP-complete](cryptarithm-np-complete.md)

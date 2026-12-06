@@ -1,0 +1,15 @@
+# Retroactive data structures
+
+- [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
+- [Rollback is optimal for general retroactivity](rollback-is-optimal-for-general-retroactivity.md)
+- [Commutative and invertible operations give partial retroactivity for free](commutative-invertible-operations-give-partial-retroactivity-for-free.md)
+- [Histories and bridges for a partially retroactive priority queue](retroactive-priority-queue-history.md)
+- [Bridges are zero prefixes of the signed priority-queue history](priority-queue-bridges-are-zero-prefixes.md)
+- [A previous bridge identifies the maximum key deleted after a cut](priority-queue-previous-bridge-maximum.md)
+- [A retroactive key insertion adds a suffix maximum to the present queue](priority-queue-retroactive-insert-key.md)
+- [Removing a past delete-min adds the old suffix maximum](priority-queue-remove-past-delete-min.md)
+- [A missing key propagates to the first bridge it reaches](priority-queue-missing-key-cascade.md)
+- [An inserted delete-min removes the minimum at the next bridge](priority-queue-retroactive-insert-delete-min.md)
+- [Removing a past key insertion loses one present key](priority-queue-remove-past-insert-key.md)
+- [Augmented search trees find bridge cuts and key extrema](priority-queue-bridge-search.md)
+- [A partially retroactive priority queue in logarithmic time](retroactive-priority-queue-logarithmic-updates.md)
