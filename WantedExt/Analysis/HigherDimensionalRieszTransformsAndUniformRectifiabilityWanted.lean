@@ -106,7 +106,7 @@ with `HasBigPiecesOfLipschitzImages d n E` (some `θ, M > 0` such that for every
 `0 < r ≤ diam E` some `M`-Lipschitz map `g` from the radius-`r` ball about `0` in `ℝⁿ` has
 `θ rⁿ ≤ hausdorffOn d n E (ball x r ∩ range g)`).
 
-Dąbrowski (2022, §1) writes: "The famous David–Semmes problem asks whether the L2 boundedness of a
+Dąbrowski (2022, §1) writes: "The famous David–Semmes problem asks whether the L² boundedness of a
 single SIO, the Riesz transform, is already sufficient for uniform rectifiability. It was shown that
 the answer is affirmative for n = 1 in [43], for n = d − 1 in [46], and the problem is open for
 other n." There [43] is Mattila, Melnikov and Verdera (1996) and [46] is Nazarov, Tolsa and Volberg
