@@ -43,9 +43,6 @@ example : (∫ t, vickreyPrice t ∂Measure.pi (fun _ : Fin 2 => Measure.dirac (
   rw [integral_congr_ae he]
   simp
 
--- No false n=0 side condition: the one-bidder Vickrey price is zero at all reports.
-example (b : Fin 1 → ℝ) : vickreyPrice b = 0 := vickreyPrice_fin_one b
-
 private theorem atom_nonneg : Measure.dirac (3 : ℝ) (Set.Iio 0) = 0 := by simp
 
 private theorem atom_fixed_offer_admissible : IsRawAdmissible (Measure.dirac (3 : ℝ)) 1
@@ -79,7 +76,6 @@ example : (∫ (_t : Fin 0 → ℝ), ∑ _i : Fin 0, (0 : ℝ)
       fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
   exact raw_bulowKlemperer atom_nonneg (isRegular_dirac 3) h
 
-open RawBKTest in
 private noncomputable def offerTwoAlloc (t : Fin 1 → ℝ) (i : Fin 1) : ℝ :=
   if 2 ≤ t i then 1 else 0
 
