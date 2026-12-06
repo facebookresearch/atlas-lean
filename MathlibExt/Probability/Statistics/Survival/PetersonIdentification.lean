@@ -255,6 +255,17 @@ private lemma eq_zero_of_le_setLIntegral_of_lt_one {Λ : Measure ℝ} {e : ℝ �
   intro t ht
   exact le_antisymm ((hle t ht).trans hm0.le) bot_le
 
+/-- Continuity from above for a finite measure `Λ`: if `s n` is an antitone sequence of measurable
+sets with empty intersection, then `Λ (s n) < 1` for some `n`. -/
+private lemma exists_measure_lt_one_of_antitone {Λ : Measure ℝ} [IsFiniteMeasure Λ]
+    {s : ℕ → Set ℝ} (hs : ∀ n, MeasurableSet (s n)) (hanti : Antitone s)
+    (hempty : ⋂ n, s n = ∅) : ∃ n, Λ (s n) < 1 := by
+  obtain ⟨n, hn⟩ := exists_measure_iInter_lt (μ := Λ) (s := s)
+    (fun n => (hs n).nullMeasurableSet) (ε := 1) zero_lt_one ⟨0, measure_ne_top _ _⟩ hempty
+  have hsn : ⋂ m ≤ n, s m = s n := biInf_le_eq_of_antitone hanti n
+  rw [hsn] at hn
+  exact ⟨n, hn⟩
+
 /-- **Gronwall-type uniqueness for the Volterra inequality** `e(t) ≤ ∫_{(-∞, t)} e dΛ`. For a
 finite measure `Λ` (atoms allowed) and a bounded `e ≥ 0`, the inequality on `(-∞, t₁]` forces
 `e = 0` on `(-∞, t₁]`. The integral is over the open half-line `(-∞, t)`: at the first point `a`
@@ -270,18 +281,14 @@ theorem eq_zero_of_le_setLIntegral_Iio {Λ : Measure ℝ} [IsFiniteMeasure Λ] {
     simp
   -- far to the left, `Λ (-∞, x₀) < 1`, so `e` vanishes there
   obtain ⟨x₀, hx₀A⟩ : ∃ x₀, x₀ ∈ A := by
-    have htend : Tendsto (Λ ∘ fun n : ℕ => Iio (-(n : ℝ))) atTop
-        (nhds (Λ (⋂ n : ℕ, Iio (-(n : ℝ))))) :=
-      tendsto_measure_iInter_atTop (fun _ => measurableSet_Iio.nullMeasurableSet)
-        (fun m n hmn => Iio_subset_Iio (neg_le_neg (Nat.cast_le.2 hmn)))
-        ⟨0, measure_ne_top _ _⟩
     have hempty : (⋂ n : ℕ, Iio (-(n : ℝ))) = ∅ := by
       ext x
       simp only [mem_iInter, mem_Iio, mem_empty_iff_false, iff_false, not_forall, not_lt]
       obtain ⟨n, hn⟩ := exists_nat_ge (-x)
       exact ⟨n, by linarith⟩
-    rw [hempty, measure_empty] at htend
-    obtain ⟨n, hn⟩ := (htend.eventually (gt_mem_nhds zero_lt_one)).exists
+    obtain ⟨n, hn⟩ := exists_measure_lt_one_of_antitone (Λ := Λ)
+      (s := fun n : ℕ => Iio (-(n : ℝ))) (fun _ => measurableSet_Iio)
+      (fun m n hmn => Iio_subset_Iio (neg_le_neg (Nat.cast_le.2 hmn))) hempty
     refine ⟨min (-(n : ℝ)) t₁, ?_⟩
     have hE : Λ (Iio (min (-(n : ℝ)) t₁)) < 1 :=
       (measure_mono (Iio_subset_Iio (min_le_left _ _))).trans_lt hn
@@ -308,19 +315,15 @@ theorem eq_zero_of_le_setLIntegral_Iio {Λ : Measure ℝ} [IsFiniteMeasure Λ] {
       (lt_or_eq_of_le (mem_Iic.1 hs)).elim (haA s) fun h => h ▸ hea]
     simp
   -- just after `a`, `Λ (a, b) < 1`, so `e` vanishes up to `b > a`: contradiction
-  have htend : Tendsto (Λ ∘ fun n : ℕ => Ioo a (a + 1 / ((n : ℝ) + 1))) atTop
-      (nhds (Λ (⋂ n : ℕ, Ioo a (a + 1 / ((n : ℝ) + 1))))) := by
-    refine tendsto_measure_iInter_atTop (fun _ => measurableSet_Ioo.nullMeasurableSet)
-      (fun m n hmn => Ioo_subset_Ioo_right ?_) ⟨0, measure_ne_top _ _⟩
-    gcongr
   have hinter : (⋂ n : ℕ, Ioo a (a + 1 / ((n : ℝ) + 1))) = ∅ := by
     ext x
     simp only [mem_iInter, mem_Ioo, mem_empty_iff_false, iff_false]
     intro hx
     obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 (hx 0).1)
     linarith [(hx n).2]
-  rw [hinter, measure_empty] at htend
-  obtain ⟨n, hn⟩ := (htend.eventually (gt_mem_nhds zero_lt_one)).exists
+  obtain ⟨n, hn⟩ := exists_measure_lt_one_of_antitone (Λ := Λ)
+    (s := fun n : ℕ => Ioo a (a + 1 / ((n : ℝ) + 1))) (fun _ => measurableSet_Ioo)
+    (fun m n hmn => Ioo_subset_Ioo_right (by gcongr)) hinter
   set b := min (a + 1 / ((n : ℝ) + 1)) t₁
   have hab : a < b := lt_min (lt_add_of_pos_right _ Nat.one_div_pos_of_nat) (hat'.trans_le ht₁)
   have hE : Λ (Ioo a b) < 1 := (measure_mono (Ioo_subset_Ioo_right (min_le_left _ _))).trans_lt hn
@@ -334,6 +337,13 @@ theorem eq_zero_of_le_setLIntegral_Iio {Λ : Measure ℝ} [IsFiniteMeasure Λ] {
           ((Iic_disjoint_Ioi le_rfl).mono_right Ioo_subset_Ioi_self)]
       _ = ∫⁻ s in Ioo a b, e s ∂Λ := by rw [hIic0, zero_add]
   exact absurd (le_csSup hAbdd hbA) (not_le.2 hab)
+
+/-- For probability measures `F` and `F'` on `ℝ` and `t : ℝ`, the truncated difference of the
+tail masses is `F[t, ∞) - F'[t, ∞) = F'(-∞, t) - F(-∞, t)`. -/
+private lemma measure_Ici_tsub_measure_Ici (F F' : Measure ℝ) [IsProbabilityMeasure F]
+    [IsProbabilityMeasure F'] (t : ℝ) : F (Ici t) - F' (Ici t) = F' (Iio t) - F (Iio t) := by
+  rw [← compl_Iio, prob_compl_eq_one_sub measurableSet_Iio, prob_compl_eq_one_sub measurableSet_Iio,
+    ENNReal.sub_sub_sub_cancel_left ENNReal.one_ne_top prob_le_one]
 
 /-- **The hazard determines the law.** If two probability laws have the same hazard on
 `(-∞, t₁]` and `F[t₁, ∞) ≠ 0`, they agree on `(-∞, t₁]`. Together with
@@ -350,42 +360,26 @@ theorem restrict_Iic_eq_of_hazardMeasure_restrict_Iic_eq [IsProbabilityMeasure F
   set S' : ℝ → ℝ≥0∞ := fun s => F' (Ici s)
   have hSm : Measurable S := measurable_measure_Ici F
   have hS'm : Measurable S' := measurable_measure_Ici F'
-  -- integrals over subsets of `(-∞, t₁]` against `Λ` and against either hazard agree
-  have hsub : ∀ {A : Set ℝ}, MeasurableSet A → A ⊆ Iic t₁ → ∀ f : ℝ → ℝ≥0∞,
-      (∫⁻ s in A, f s ∂Λ = ∫⁻ s in A, f s ∂(hazardMeasure F)) ∧
-        (∫⁻ s in A, f s ∂Λ = ∫⁻ s in A, f s ∂(hazardMeasure F')) := by
-    intro A hA hAt f
-    refine ⟨?_, ?_⟩
-    · rw [Measure.restrict_restrict hA, inter_eq_left.2 hAt]
-    · rw [hΛ, Measure.restrict_restrict hA, inter_eq_left.2 hAt]
+  -- a law with hazard `Λ` on `(-∞, t₁]` has `F'' A = ∫_A F''[s, ∞) dΛ` for `A ⊆ (-∞, t₁]`
+  have hrepr : ∀ (F'' : Measure ℝ) [IsFiniteMeasure F''],
+      (hazardMeasure F'').restrict (Iic t₁) = Λ → ∀ {A : Set ℝ}, MeasurableSet A → A ⊆ Iic t₁ →
+        F'' A = ∫⁻ s in A, F'' (Ici s) ∂Λ := by
+    intro F'' _ hF'' A hA hAt
+    rw [← hF'', Measure.restrict_restrict hA, inter_eq_left.2 hAt,
+      setLIntegral_measure_Ici_hazardMeasure F'' hA]
   -- the survival functions agree on `(-∞, t₁]`
   set e : ℝ → ℝ≥0∞ := fun s => (S s - S' s) + (S' s - S s)
   have hB : ∀ t, e t ≤ 2 := fun t => by
     rw [← one_add_one_eq_two]
     exact add_le_add (tsub_le_self.trans prob_le_one) (tsub_le_self.trans prob_le_one)
-  have hIio : ∀ t ≤ t₁, F (Iio t) = ∫⁻ s in Iio t, S s ∂Λ ∧ F' (Iio t) = ∫⁻ s in Iio t, S' s ∂Λ :=
-    fun t ht => by
-      have hAt : Iio t ⊆ Iic t₁ := Iio_subset_Iic_self.trans (Iic_subset_Iic.2 ht)
-      exact ⟨by rw [(hsub measurableSet_Iio hAt S).1,
-          setLIntegral_measure_Ici_hazardMeasure F measurableSet_Iio],
-        by rw [(hsub measurableSet_Iio hAt S').2,
-          setLIntegral_measure_Ici_hazardMeasure F' measurableSet_Iio]⟩
-  have hS_eq : ∀ t, S t = 1 - F (Iio t) := fun t => by
-    rw [← prob_compl_eq_one_sub measurableSet_Iio, compl_Iio]
-  have hS'_eq : ∀ t, S' t = 1 - F' (Iio t) := fun t => by
-    rw [← prob_compl_eq_one_sub measurableSet_Iio, compl_Iio]
   have hle : ∀ t ≤ t₁, e t ≤ ∫⁻ s in Iio t, e s ∂Λ := fun t ht => by
-    obtain ⟨hF1, hF2⟩ := hIio t ht
-    have h1 : S t - S' t = F' (Iio t) - F (Iio t) := by
-      rw [hS_eq, hS'_eq, AddLECancellable.tsub_tsub_tsub_cancel_left
-        (ENNReal.cancel_of_ne (ne_top_of_le_ne_top ENNReal.one_ne_top tsub_le_self)) prob_le_one]
-    have h2 : S' t - S t = F (Iio t) - F' (Iio t) := by
-      rw [hS_eq, hS'_eq, AddLECancellable.tsub_tsub_tsub_cancel_left
-        (ENNReal.cancel_of_ne (ne_top_of_le_ne_top ENNReal.one_ne_top tsub_le_self)) prob_le_one]
+    have hAt : Iio t ⊆ Iic t₁ := Iio_subset_Iic_self.trans (Iic_subset_Iic.2 ht)
+    have h1 : S t - S' t = F' (Iio t) - F (Iio t) := measure_Ici_tsub_measure_Ici F F' t
+    have h2 : S' t - S t = F (Iio t) - F' (Iio t) := measure_Ici_tsub_measure_Ici F' F t
     calc e t = (F' (Iio t) - F (Iio t)) + (F (Iio t) - F' (Iio t)) := by
           simp only [e, h1, h2]
       _ ≤ ∫⁻ s in Iio t, (S' s - S s) ∂Λ + ∫⁻ s in Iio t, (S s - S' s) ∂Λ := by
-          rw [hF1, hF2]
+          rw [hrepr F rfl measurableSet_Iio hAt, hrepr F' hΛ.symm measurableSet_Iio hAt]
           exact add_le_add (lintegral_sub_le _ _ hSm) (lintegral_sub_le _ _ hS'm)
       _ = ∫⁻ s in Iio t, e s ∂Λ := by
           rw [add_comm, ← lintegral_add_left (f := fun s => S s - S' s) (hSm.sub hS'm)]
@@ -396,9 +390,7 @@ theorem restrict_Iic_eq_of_hazardMeasure_restrict_Iic_eq [IsProbabilityMeasure F
   -- hence the laws agree on every `(-∞, c]`, `c ≤ t₁`
   have hIic : ∀ c ≤ t₁, F (Iic c) = F' (Iic c) := fun c hc => by
     have hAt : Iic c ⊆ Iic t₁ := Iic_subset_Iic.2 hc
-    rw [← setLIntegral_measure_Ici_hazardMeasure F measurableSet_Iic,
-      ← setLIntegral_measure_Ici_hazardMeasure F' measurableSet_Iic,
-      ← (hsub measurableSet_Iic hAt S).1, ← (hsub measurableSet_Iic hAt S').2]
+    rw [hrepr F rfl measurableSet_Iic hAt, hrepr F' hΛ.symm measurableSet_Iic hAt]
     exact setLIntegral_congr_fun measurableSet_Iic fun s hs => hSS' s (hs.trans hc)
   refine Measure.ext_of_Iic _ _ fun c => ?_
   rw [Measure.restrict_apply measurableSet_Iic, Measure.restrict_apply measurableSet_Iic,
