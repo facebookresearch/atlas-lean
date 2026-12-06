@@ -18,13 +18,11 @@ matrices of dimension $d$. The empty set is never mortal, since a product has at
 The dimension is part of the problem, not of the input: thresholds such as "six $3 \times 3$ matrices" fix both $d$ and $k$.
 For $d = 1$ the problem is trivially decidable, since a product of integers is $0$ exactly when one factor is $0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
