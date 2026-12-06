@@ -30278,6 +30278,7 @@
 "Cslib.Complexity.CSP.PayoffInstance.value": "60519760d699460a",
 "Cslib.Complexity.CSP.PayoffInstance.value_eq_sum": "7855cbaf80c8addb",
 "Cslib.Complexity.CSP.PayoffInstance.value_ofMaxP": "9a05294fcf4ed3dc",
+"Cslib.Complexity.CSP.generalized_csp_spec": "f3f372cf8182e319",
 "Cslib.Complexity.ClassOperators.BP": "a46c6bd26d7abdf7",
 "Cslib.Complexity.ClassOperators.Parity": "e0a74c4924b37358",
 "Cslib.Complexity.ClassOperators.ParityP": "0176158f1e88ab14",
