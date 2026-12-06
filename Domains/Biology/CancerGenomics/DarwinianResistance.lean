@@ -59,10 +59,10 @@ so asymptotically, stable. If `D < 0`, it is a saddle.
   `m ≥ 0`, the equivalence of `∂_v G = 0` and `Ξ(u_R) = 0` where `ẋ_R = 0`, `x_R > 0` and
   `u_R ≥ 0`, Lemma 1 of the source on `[0, ∞)`, the criterion for `u_R* > 0`, the bound
   `k + b u_R* < 2 b / g`, the strategy `u_R*`, the positivity of `c_S` and, for `D ≠ 0`, the
-  population sizes at an interior equilibrium, and Theorem 1 of the source and its proof there:
-  the eigenvalues of the Jacobian, the negative third eigenvalue, a Hurwitz Jacobian (local
-  stability in the source's sense) for `D > 0` and, from the proof, a positive eigenvalue
-  (instability in the source's sense) for `D < 0`.
+  population sizes at an interior equilibrium, and there the source's equations (11)–(16), the
+  eigenvalues of the Jacobian, and Theorem 1 with its proof: the negative third eigenvalue, a
+  Hurwitz Jacobian (local stability in the source's sense) for `D > 0` and, from the proof, a
+  positive eigenvalue (instability in the source's sense) for `D < 0`.
 * `Model.interior_equilibrium_exponentially_stable`: for `D > 0`, every interior equilibrium is
   locally exponentially stable, with solutions from nearby states for all `t ≥ 0`.
 * `Model.interior_equilibrium_saddle`: for `D < 0`, every interior equilibrium is a saddle.
@@ -732,11 +732,11 @@ Staňková 2025, equations (8)–(18), Lemma 1 and Theorem 1). Let `r_max, K, d,
    `u_R = u*` and, whatever the sign of `D`, `c_S > 0`; if `D ≠ 0`, it has
    `x_R = (α_SS c_R(u*) / c_RR(u*) - α_RS c_S / c_SS) / D` and
    `x_S = (α_RR c_S / c_SS - α_SR c_R(u*) / c_RR(u*)) / D`;
-6. (Theorem 1) at such an `x`, let `T = c_RR(u*) α_RR x_R + c_SS α_SS x_S`,
-   `P = c_SS c_RR(u*) x_S x_R D` and `μ₃ = σ b m (g (k + b u*) - 2 b) / (k + b u*)³`; the field
-   has a Fréchet derivative at `x` given by a Jacobian matrix `J`, whose complex eigenvalues
-   are exactly `(-T + s) / 2`, `(-T - s) / 2` and `μ₃` for either complex square root `s` of
-   `T² - 4 P`, and `μ₃ < 0`;
+6. (the Jacobian (7) and equations (11)–(16), with `μ₃ < 0` from the proof of Theorem 1) at such
+   an `x`, let `T = c_RR(u*) α_RR x_R + c_SS α_SS x_S`, `P = c_SS c_RR(u*) x_S x_R D` and
+   `μ₃ = σ b m (g (k + b u*) - 2 b) / (k + b u*)³`; the field has a Fréchet derivative at `x` given
+   by a Jacobian matrix `J`, whose complex eigenvalues are exactly `(-T + s) / 2`, `(-T - s) / 2`
+   and `μ₃` for either complex square root `s` of `T² - 4 P`, and `μ₃ < 0`;
 7. if moreover `D > 0`, then `x` is locally stable: `J` is Hurwitz, all its eigenvalues having
    negative real part;
 8. (proof of Theorem 1) if instead `D < 0`, then one of the eigenvalues of `J` is positive, so `x`
