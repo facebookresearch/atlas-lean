@@ -2364,6 +2364,7 @@
   "WantedExt/Physics/TangentPointRotationCurveWanted": {"to": "Physics/classical-mechanics/gravitation-and-orbits", "title": "Gravitation and orbits"},
   "WantedExt/Physics/TwistorIncidenceWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Twistor geometry"},
   "WantedExt/Physics/TwoLevelParamagnetWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetic materials"},
+  "WantedExt/Physics/TwoRegimeDryingWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Drying and evaporation"},
   "WantedExt/Physics/TwoSpinorDiracKleinGordonWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Lorentz spinors and the celestial sphere"},
   "WantedExt/Physics/UniformlyChargedBallWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/VanDerPauwSheetResistanceWanted": {"to": "Physics/quantities-and-measurement", "title": "Electrical transport measurements"},
