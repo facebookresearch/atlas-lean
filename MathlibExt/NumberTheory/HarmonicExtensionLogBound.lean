@@ -9,12 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.HarmonicExtensionNatCast
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 
 /-!
-# A logarithmic bound for the real extension of the harmonic numbers
+# Logarithmic bounds for the real extension of the harmonic numbers
+
+For $x \ge 1$, the integral gives $H(x+1)-H(x)=1/(x+1)$. Subtracting
+$\log x+1/(2x)$ from $H(x)$ gives a quantity that strictly increases under
+a unit shift. Ceiling comparisons and the harmonic-number limit then give
+the strict upper bound by the Euler–Mascheroni constant in Lemma 6.
 
 For $x \ge 4$, the same upper bound for $H(x)$ also gives the bound of Lemma 9
 for $H(x)\log H(x)$ by estimating $\log H(x)$ and $(\log x)^2$ separately.
@@ -32,50 +39,140 @@ then bounds $\log H(x)$.
 
 * Idris Assani, Aiden Chester, and Alex Paschal, *On Robin’s Inequality and the
   Kaneko–Lagarias Inequality*, INTEGERS 26 (2026), Article A86, pp. 1–15,
-  Lemmas 7, 8, and 9 (p. 11). <https://math.colgate.edu/~integers/aa86/aa86.pdf>
+  Lemma 6 (p. 10) and Lemmas 7, 8, and 9 (p. 11). <https://math.colgate.edu/~integers/aa86/aa86.pdf>
+* Horst Alzer, *On Some Inequalities for the Gamma and Psi Functions*,
+  Mathematics of Computation 66 (1997), no. 217, pp. 373–389, inequality (2.2)
+  (the digamma bound used in the source paper; the proof here uses the integral instead).
 -/
 
 namespace MetaMathlibExt
 
-open MeasureTheory Real Set
+open Filter MeasureTheory Real Set
+open scoped Topology
+
+private noncomputable def harmonicIntegrand (x t : ℝ) : ℝ := (t ^ x - 1) / (t - 1)
+
+private theorem harmonicIntegrand_mono {x y t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) (hxy : x ≤ y) :
+    harmonicIntegrand x t ≤ harmonicIntegrand y t := by
+  have hinv : (t - 1)⁻¹ ≤ 0 := inv_nonpos.mpr (sub_nonpos.mpr ht.2.le)
+  simpa only [harmonicIntegrand, div_eq_mul_inv] using
+    mul_le_mul_of_nonpos_right
+      (sub_le_sub_right (rpow_le_rpow_of_exponent_ge ht.1 ht.2.le hxy) 1) hinv
+
+private theorem harmonicIntegrand_intervalIntegrable {x : ℝ} (hx : 0 ≤ x) :
+    IntervalIntegrable (harmonicIntegrand x) volume 0 1 := by
+  let n := ⌈x⌉₊
+  let g (t : ℝ) := ∑ k ∈ Finset.range n, t ^ k
+  have hg : IntervalIntegrable g volume 0 1 :=
+    (continuous_finsetSum _ fun k _ ↦ continuous_id.pow k).intervalIntegrable 0 1
+  rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one] at hg ⊢
+  have hf : Measurable (harmonicIntegrand x) := by
+    unfold harmonicIntegrand
+    fun_prop
+  refine hg.mono' hf.aestronglyMeasurable ?_
+  filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with t ht
+  have hnonneg : 0 ≤ harmonicIntegrand x t := by
+    simpa [harmonicIntegrand] using harmonicIntegrand_mono ht hx
+  have hgeom : harmonicIntegrand (n : ℝ) t = g t := by
+    simpa only [harmonicIntegrand, g, Real.rpow_natCast] using (geom_sum_eq ht.2.ne n).symm
+  rw [Real.norm_eq_abs, abs_of_nonneg hnonneg, ← hgeom]
+  exact harmonicIntegrand_mono ht (Nat.le_ceil x)
 
 private theorem harmonicExtension_nonneg_le_natCast {x : ℝ} {n : ℕ} (hx : 0 ≤ x)
     (hxn : x ≤ n) : 0 ≤ harmonicExtension x ∧ harmonicExtension x ≤ harmonic n := by
-  let f (t : ℝ) := (t ^ x - 1) / (t - 1)
-  let g (t : ℝ) := ∑ k ∈ Finset.range n, t ^ k
-  have hgeom (t : ℝ) (ht : t < 1) : (t ^ (n : ℝ) - 1) / (t - 1) = g t := by
-    simpa only [g, Real.rpow_natCast] using (geom_sum_eq ht.ne n).symm
-  have hfg (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) : 0 ≤ f t ∧ f t ≤ g t := by
-    have hinv : (t - 1)⁻¹ ≤ 0 := inv_nonpos.mpr (sub_nonpos.mpr ht.2.le)
-    have hpow : t ^ x ≤ 1 := by
-      simpa only [rpow_zero] using rpow_le_rpow_of_exponent_ge ht.1 ht.2.le hx
-    constructor
-    · exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hpow) hinv
-    · rw [← hgeom t ht.2]
-      simpa only [f, div_eq_mul_inv] using
-        mul_le_mul_of_nonpos_right
-          (sub_le_sub_right (rpow_le_rpow_of_exponent_ge ht.1 ht.2.le hxn) 1) hinv
-  have hg : IntervalIntegrable g volume 0 1 := by
-    apply Continuous.intervalIntegrable
-    exact continuous_finsetSum _ fun k _ ↦ continuous_id.pow k
-  have hf : IntervalIntegrable f volume 0 1 := by
-    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one] at hg ⊢
-    refine hg.mono' (by fun_prop) ?_
-    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with t ht
-    rw [Real.norm_eq_abs, abs_of_nonneg (hfg t ht).1]
-    exact (hfg t ht).2
-  have hnonneg : 0 ≤ ∫ t in (0 : ℝ)..1, f t := by
-    rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
+  rw [← harmonicExtension_natCast]
+  unfold harmonicExtension
+  constructor
+  · rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
     apply MeasureTheory.integral_nonneg_of_ae
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with t ht
-    exact (hfg t ht).1
-  refine ⟨hnonneg, ?_⟩
+    simpa [harmonicIntegrand] using harmonicIntegrand_mono ht hx
+  · exact intervalIntegral.integral_mono_on_of_le_Ioo zero_le_one
+      (harmonicIntegrand_intervalIntegrable hx)
+      (harmonicIntegrand_intervalIntegrable (by positivity))
+      fun _ ht ↦ harmonicIntegrand_mono ht hxn
+
+private theorem harmonicExtension_add_one {x : ℝ} (hx : 0 ≤ x) :
+    harmonicExtension (x + 1) - harmonicExtension x = 1 / (x + 1) := by
+  unfold harmonicExtension
+  change (∫ t in (0 : ℝ)..1, harmonicIntegrand (x + 1) t) -
+    (∫ t in (0 : ℝ)..1, harmonicIntegrand x t) = _
+  rw [← intervalIntegral.integral_sub (harmonicIntegrand_intervalIntegrable (by positivity))
+    (harmonicIntegrand_intervalIntegrable hx)]
   calc
-    harmonicExtension x ≤ ∫ t in (0 : ℝ)..1, g t :=
-      intervalIntegral.integral_mono_on_of_le_Ioo zero_le_one hf hg fun t ht ↦ (hfg t ht).2
-    _ = harmonicExtension (n : ℝ) :=
-      intervalIntegral.integral_congr_Ioo_of_le zero_le_one fun t ht ↦ (hgeom t ht.2).symm
-    _ = harmonic n := harmonicExtension_natCast n
+    _ = ∫ t in (0 : ℝ)..1, t ^ x := by
+      apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
+      intro t ht
+      simp only [harmonicIntegrand, Real.rpow_add ht.1, Real.rpow_one]
+      field_simp [sub_ne_zero.mpr ht.2.ne]; ring
+    _ = _ := by
+      rw [integral_rpow (Or.inl (by linarith : -1 < x)), one_rpow,
+        zero_rpow (by linarith : x + 1 ≠ 0), sub_zero]
+
+/-- **Upper bound $H(x) < \log x + \gamma + 1/(2x)$.** With $H$ the real extension of the harmonic
+numbers, $\log$ the natural logarithm and $\gamma$ the Euler–Mascheroni constant, every real
+$x \ge 1$ satisfies $H(x) < \log x + \gamma + \frac{1}{2x}$.
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 6 (`integers-2026-A86-lem-6`).
+-/
+public theorem harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
+    harmonicExtension x < log x + eulerMascheroniConstant + 1 / (2 * x) := by
+  let F (y : ℝ) := harmonicExtension y - log y - 1 / (2 * y)
+  have hstep (y : ℝ) (hy : 0 < y) : F y < F (y + 1) := by
+    have hy1 : 0 < y + 1 := by positivity
+    have ht : 1 < (y + 1) / y := (lt_div_iff₀ hy).2 (by linarith)
+    have hlog := Real.log_lt_half_sub_inv ht
+    rw [log_div hy1.ne' hy.ne', inv_div] at hlog
+    have hrearrange : ((y + 1) / y - y / (y + 1)) / 2 =
+        1 / (y + 1) + 1 / (2 * y) - 1 / (2 * (y + 1)) := by
+      field_simp [hy.ne', hy1.ne']; ring
+    rw [hrearrange] at hlog
+    dsimp only [F]
+    linarith [harmonicExtension_add_one hy.le]
+  have hx0 : 0 < x := zero_lt_one.trans_le hx
+  have hiter (n : ℕ) : F (x + 1) ≤ F (x + 1 + n) := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Nat.cast_succ, ← add_assoc]
+      exact ih.trans (hstep _ (by positivity)).le
+  let m := ⌈x + 1⌉₊
+  have hm : x + 1 ≤ (m : ℝ) := Nat.le_ceil _
+  have hmajor (n : ℕ) : F (x + 1) ≤
+      ((harmonic (m + n) : ℝ) - log ((m + n : ℕ) : ℝ)) +
+        ((m : ℝ) - (x + 1)) / (x + 1 + n) := by
+    have hpos : 0 < x + 1 + (n : ℝ) := by positivity
+    have hle : x + 1 + (n : ℝ) ≤ ((m + n : ℕ) : ℝ) := by
+      push_cast
+      exact add_le_add_left hm _
+    have hpos' := hpos.trans_le hle
+    have hlog := log_le_sub_one_of_pos (div_pos hpos' hpos)
+    rw [log_div hpos'.ne' hpos.ne'] at hlog
+    have hfrac : ((m + n : ℕ) : ℝ) / (x + 1 + (n : ℝ)) - 1 =
+        ((m : ℝ) - (x + 1)) / (x + 1 + n) := by
+      push_cast
+      field_simp [hpos.ne']; ring
+    rw [hfrac] at hlog
+    refine (hiter n).trans ?_
+    dsimp only [F]
+    linarith [(harmonicExtension_nonneg_le_natCast hpos.le hle).2,
+      show 0 ≤ (1 : ℝ) / (2 * (x + 1 + (n : ℝ))) by positivity]
+  have hshift : Tendsto (fun n : ℕ ↦ m + n) atTop atTop :=
+    tendsto_atTop_mono (fun n ↦ Nat.le_add_left n m) tendsto_id
+  have hdiv : Tendsto (fun n : ℕ ↦ (x + 1 + (n : ℝ))⁻¹) atTop (𝓝 0) := by
+    apply tendsto_inv_atTop_zero.comp
+    exact tendsto_atTop_mono (fun n ↦ le_add_of_nonneg_left (by positivity))
+      tendsto_natCast_atTop_atTop
+  have hlim : Tendsto (fun n : ℕ ↦
+      ((harmonic (m + n) : ℝ) - log ((m + n : ℕ) : ℝ)) +
+        ((m : ℝ) - (x + 1)) / (x + 1 + n)) atTop (𝓝 eulerMascheroniConstant) := by
+    simpa only [Function.comp_apply, div_eq_mul_inv, mul_zero, add_zero] using
+      (tendsto_harmonic_sub_log.comp hshift).add (hdiv.const_mul ((m : ℝ) - (x + 1)))
+  have hbound := le_of_tendsto_of_tendsto tendsto_const_nhds hlim (Eventually.of_forall hmajor)
+  have hstrict := (hstep x hx0).trans_le hbound
+  dsimp only [F] at hstrict
+  linarith
 
 /-- **Upper bounds for harmonic numbers and for the logarithm of their real extension.** Let
 $H_m = 1 + \frac{1}{2} + \cdots + \frac{1}{m}$ be the $m$-th harmonic number, $H(x)$ the real

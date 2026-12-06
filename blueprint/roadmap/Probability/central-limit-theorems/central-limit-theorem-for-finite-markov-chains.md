@@ -27,7 +27,7 @@ needed: the variance limit uses only the strong law for irreducible chains.
 
 ## Proof depends on
 
-- [Strong law for finite irreducible Markov chains](../markov-chains/convergence-theorem-for-finite-markov-chains/strong-law-for-additive-functionals-of-finite-ir.md)
+- [Strong law for finite irreducible Markov chains](../markov-chains/convergence-theorem-for-finite-markov-chains/occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
 - [Stationary distribution is unique](../markov-chains/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
 - [Martingale central limit theorem for bounded increments](martingale-central-limit-theorem.md)
 
