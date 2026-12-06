@@ -47437,6 +47437,7 @@
 "Cslib.Security.AccessControl.ChineseWall.coi_ne_or_company_eq_of_canReach_of_granted": "621798aea034366c",
 "Cslib.Security.AccessControl.ChineseWall.company_eq_of_canReach_of_coi_eq": "b6ac56ab78d44b55",
 "Cslib.Security.AccessControl.ChineseWall.company_eq_or_sanitized_of_writePermitted": "bcc7288fb9f286f2",
+"Cslib.Security.AccessControl.ChineseWall.different_class_or_same_dataset_of_granted_transition": "9b4d8e3f92a0b964",
 "Cslib.Security.AccessControl.ChineseWall.exists_granted_transition_of_empty_row": "358d9b9637de25e6",
 "Cslib.Security.AccessControl.ChineseWall.model": "d6dc7355a674b388",
 "Cslib.Security.AccessControl.HRU.Command": "13cab44f34bf5601",
