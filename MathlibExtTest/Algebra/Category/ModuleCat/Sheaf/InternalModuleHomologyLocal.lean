@@ -140,4 +140,59 @@ example : ∃ s : ordinary.homology.val.obj onePoint, s ≠ 0 ∧
   ⟨classOf.hom.hom.app onePoint oddCycle, oddClass_ne_zero,
     ModuleObj.internalHomologyπ_exists_local_cycles site ringSheaf ordinary singleton _⟩
 
+/-- A cycle supplied by the covering-sieve theorem has odd first coordinate at the retained
+point. The parity comes from lifting the difference of the cycles as a local boundary, not
+from choosing the original representative again. -/
+example : ∃ (V : Opens space) (i : V ⟶ singleton) (x : V)
+    (t : ordinary.cycles.val.obj (op V)),
+    classOf.hom.hom.app (op V) t =
+      ordinary.homology.val.map i.op (classOf.hom.hom.app onePoint oddCycle) ∧
+    ∃ n : ℤ, (ordinary.iCycles.val.app (op V) t x).1 = 2 * n + 1 := by
+  let hclass : ordinary.homology.val.obj onePoint := classOf.hom.hom.app onePoint oddCycle
+  obtain ⟨K, hK, hrep⟩ := ModuleObj.internalHomologyπ_exists_local_cycles
+    site ringSheaf ordinary singleton hclass
+  let a : space := (0 : Fin 2)
+  have ha : a ∈ singleton := rfl
+  obtain ⟨V, i, hi, hV⟩ := (Opens.mem_grothendieckTopology space).mp hK a ha
+  obtain ⟨t, ht⟩ := hrep i hi
+  let x : V := ⟨a, hV⟩
+  refine ⟨V, i, x, t, ht, ?_⟩
+  let r : ordinary.cycles.val.obj (op V) := ordinary.cycles.val.map i.op oddCycle
+  let d : ordinary.cycles.val.obj (op V) := t - r
+  have hr : ordinary.homologyπ.val.app (op V) r = ordinary.homology.val.map i.op hclass :=
+    PresheafOfModules.naturality_apply ordinary.homologyπ.val i.op oddCycle
+  have hclasses : ordinary.homologyπ.val.app (op V) t =
+      ordinary.homologyπ.val.app (op V) r := ht.trans hr.symm
+  have hd : classOf.hom.hom.app (op V) d = (0 : ordinary.homology.val.obj (op V)) := by
+    change ordinary.homologyπ.val.app (op V) (t - r) = 0
+    exact (map_sub (ordinary.homologyπ.val.app (op V)).hom t r).trans
+      (sub_eq_zero.mpr hclasses)
+  obtain ⟨D, hD, hlift⟩ := (ModuleObj.internalHomologyπ_eq_zero_iff_local_boundaries
+    site ringSheaf ordinary V d).1 hd
+  obtain ⟨W, j, hj, hW⟩ := (Opens.mem_grothendieckTopology space).mp hD a hV
+  obtain ⟨s, hs⟩ := hlift j hj
+  let y : W := ⟨a, hW⟩
+  have hfirst : ordinary.f.val.app (op W) s =
+      ordinary.iCycles.val.app (op W) (ordinary.toCycles.val.app (op W) s) :=
+    (congrArg (fun k : pairs ⟶ pairs ↦ k.val.app (op W) s) ordinary.toCycles_i).symm
+  have hrestrict : ordinary.iCycles.val.app (op W) (ordinary.cycles.val.map j.op d) =
+      pairs.val.map j.op (ordinary.iCycles.val.app (op V) d) :=
+    PresheafOfModules.naturality_apply ordinary.iCycles.val j.op d
+  have hmid : ordinary.f.val.app (op W) s =
+      pairs.val.map j.op (ordinary.iCycles.val.app (op V) d) :=
+    hfirst.trans ((congrArg (fun t' : ordinary.cycles.val.obj (op W) ↦
+      ordinary.iCycles.val.app (op W) t') hs).trans hrestrict)
+  have heven : (s y).1 + (s y).1 = (ordinary.iCycles.val.app (op V) d x).1 :=
+    congrArg (fun t' : pairs.val.obj (op W) ↦ (t' y).1) hmid
+  have hodd : (ordinary.iCycles.val.app (op V) r x).1 = 1 := by
+    have hread : ordinary.iCycles.val.app (op V) r = pairs.val.map i.op oddSection :=
+      (PresheafOfModules.naturality_apply ordinary.iCycles.val i.op oddCycle).trans
+        (congrArg (fun t' : pairs.val.obj onePoint ↦ pairs.val.map i.op t') oddCycle_readback)
+    exact congrArg (fun t' : pairs.val.obj (op V) ↦ (t' x).1) hread
+  have hdiff : (ordinary.iCycles.val.app (op V) d x).1 =
+      (ordinary.iCycles.val.app (op V) t x).1 - (ordinary.iCycles.val.app (op V) r x).1 :=
+    congrArg (fun t' : pairs.val.obj (op V) ↦ (t' x).1)
+      (map_sub (ordinary.iCycles.val.app (op V)).hom t r)
+  exact ⟨(s y).1, by omega⟩
+
 end InternalModuleHomologyLocalTests
