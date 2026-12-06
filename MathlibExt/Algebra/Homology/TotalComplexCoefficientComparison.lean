@@ -192,10 +192,10 @@ variable (K)
 preserved. This is derived from preservation, not assumed of the outcome. -/
 instance isIso_totalCoefficientComparison :
     IsIso (totalCoefficientComparison Φ c₁₂ K) := by
-  haveI : ∀ n, IsIso ((totalCoefficientComparison Φ c₁₂ K).f n) := fun n => by
-    letI : HasCoproduct (K.toGradedObject.mapObjFun
+  have : ∀ n, IsIso ((totalCoefficientComparison Φ c₁₂ K).f n) := fun n => by
+    let : HasCoproduct (K.toGradedObject.mapObjFun
       (ComplexShape.π c₁ c₂ c₁₂) n) := inferInstance
-    letI : HasCoproduct (fun j => Φ.obj (K.toGradedObject.mapObjFun
+    let : HasCoproduct (fun j => Φ.obj (K.toGradedObject.mapObjFun
         (ComplexShape.π c₁ c₂ c₁₂) n j)) := by
       change HasCoproduct ((mapBicomplex Φ K).toGradedObject.mapObjFun
         (ComplexShape.π c₁ c₂ c₁₂) n)
@@ -217,7 +217,7 @@ instance isIso_totalCoefficientComparison :
           (ComplexShape.π c₁ c₂ c₁₂) n) ⟨(p, q), hpq⟩).symm
     change IsIso (totalCoefficientComparisonX Φ c₁₂ K n)
     rw [h]
-    infer_instance
+    exact Iso.isIso_inv _
   exact HomologicalComplex.Hom.isIso_of_components _
 
 /-- The actual canonical comparison, with its isomorphism earned by preservation
@@ -259,7 +259,7 @@ theorem totalCoefficientComparison_comp :
   let ε : mapBicomplex Ψ (mapBicomplex Φ K) ≅ mapBicomplex (Φ ⋙ Ψ) K :=
     (Functor.mapHomologicalComplexCompIso
       (Functor.mapHomologicalComplexCompIso (Iso.refl (Φ ⋙ Ψ)) c₂) c₁).app K
-  letI : (mapBicomplex (Φ ⋙ Ψ) K).HasTotal c₁₂ := hasTotal_of_iso ε c₁₂
+  let : (mapBicomplex (Φ ⋙ Ψ) K).HasTotal c₁₂ := hasTotal_of_iso ε c₁₂
   change totalCoefficientComparison (Φ ⋙ Ψ) c₁₂ K =
     total.map ε.inv c₁₂ ≫ totalCoefficientComparison Ψ c₁₂ (mapBicomplex Φ K) ≫
       (Ψ.mapHomologicalComplex c₁₂).map (totalCoefficientComparison Φ c₁₂ K) ≫
