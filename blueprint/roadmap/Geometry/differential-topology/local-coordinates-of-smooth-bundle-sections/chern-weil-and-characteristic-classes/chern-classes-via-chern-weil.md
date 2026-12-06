@@ -16,6 +16,7 @@ Then:
 
 - [Chern–Weil homomorphism](chern-weil-homomorphism.md)
 - [De Rham's theorem](../../compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md)
+- [Integral of a compactly supported top form](../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 

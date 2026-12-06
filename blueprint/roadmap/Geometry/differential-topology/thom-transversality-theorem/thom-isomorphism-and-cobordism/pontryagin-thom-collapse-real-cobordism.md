@@ -15,6 +15,7 @@ for every $n \ge 0$, with inverses obtained by perturbing a representative map $
 - [Unoriented and oriented smooth cobordism rings](smooth-cobordism-rings.md)
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](../../tubular-smooth-retraction.md)
 - [Approximation by maps having zero as a regular value, compact case](../thom-transversality-compact-source-unifo.md)
+- [Homotopy groups of a spectrum](../../../../Topology/algebraic-topology/stable-homotopy-theory/stable-homotopy-groups.md)
 
 ## Proof depends on
 

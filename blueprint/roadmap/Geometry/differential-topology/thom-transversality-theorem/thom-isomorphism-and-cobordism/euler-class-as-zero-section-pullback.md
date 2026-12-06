@@ -13,6 +13,7 @@ Let $\pi : E \to M$ be an oriented smooth real vector bundle of rank $r \ge 1$ o
 
 - [Thom class and real de Rham Thom isomorphism](de-rham-thom-class-and-isomorphism.md)
 - [Euler class via the Pfaffian in Chern–Weil theory](../../local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/euler-class-and-pfaffian.md)
+- [Integral of a compactly supported top form](../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 
