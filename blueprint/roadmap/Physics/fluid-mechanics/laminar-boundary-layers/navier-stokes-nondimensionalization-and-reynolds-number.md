@@ -30,7 +30,7 @@ which formally reduces to the linear steady Stokes equations $\nabla^* p_v^* = \
 
 Core undergraduate-to-graduate scaling principle of viscous fluid mechanics, explaining why $\mathrm{Re} \gg 1$ makes the viscous term a singular perturbation confined to thin boundary layers while $\mathrm{Re} \ll 1$ yields Stokes flow.
 
-The physical similarity principle (Reynolds dynamic similarity) reads this as saying that such flows share the same dimensionless velocity and pressure fields; that needs a class in which the problem has at most one solution, and even on a bounded domain the pressure is fixed only up to an added function of time.
+The physical similarity principle (Reynolds dynamic similarity) reads this as saying that such flows share the same dimensionless velocity and pressure fields; that needs a class in which the problem has at most one solution.
 
 ## Depends on
 
