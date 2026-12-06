@@ -2262,6 +2262,7 @@
   "WantedExt/ModelTheory/WreathProductElementaryEquivalenceKourovka2Problem20Wanted": {"to": "Logic/model-theory", "title": "Elementary equivalence of wreath products"},
   "WantedExt/Probability/FunctionalANOVAWanted": {"to": "Probability/moments", "title": "Functional ANOVA decomposition"},
   "WantedExt/Probability/RandomSignSequenceShared": {"to": "Probability/laws-of-large-numbers", "title": "Random sign sequences"},
+  "WantedExt/Probability/SimpleRandomWalkMaximumWanted": {"to": "Probability/random-walks", "title": "Maximum of a Fair Simple Walk"},
   "WantedExt/Probability/SymmetricGroupRandomWalkShared": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
   "WantedExt/QuantumInformation/PauliTwirlWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Clifford group"},
   "WantedExt/QuantumInformation/ProjectorSatisfiabilityWanted": {"to": "QuantumInformation/quantum-foundations", "title": "Quantum logic"},
