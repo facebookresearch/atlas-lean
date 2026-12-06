@@ -10,7 +10,9 @@ where $r$ is a uniform bit independent of $(Z, b)$. The predictor $P$ that draws
 
 Condition on whether $r = b$; when $r = b$ the predictor is correct iff $D$ accepts, and when $r \ne b$ it is correct iff $D$ rejects. Expanding $\Pr[D(Z,r)=1]$ as the average of the two conditional acceptance probabilities gives the identity.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Distinguishing advantage](../games-and-advantages/advantage.md)
 - [Guessing advantage](../games-and-advantages/guess-advantage.md)
