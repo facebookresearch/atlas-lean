@@ -4,3 +4,5 @@ Pooled testing designs for pathogen screening in which each pooled qPCR test rep
 
 - [Lower bound for nonadaptive semi-quantitative group testing](lower-bound-for-nonadaptive-semi-quantitative-group-testing.md)
 - [Non-adaptive pooled testing](non-adaptive-pooled-testing/README.md)
+- [Outcomes](outcomes.md)
+- [Error Probability](error-probability.md)
