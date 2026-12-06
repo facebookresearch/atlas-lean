@@ -13,14 +13,6 @@ $$a=\sqrt{\frac{3M\kappa}{10\pi c\,q}},\qquad N_A=\frac qa .$$
 
 More generally, if the coefficient $\tfrac52$ in hypothesis 1 is replaced by any $\beta>0$, the solution is $a=\sqrt{3M\kappa/(4\pi\beta c q)}$ and $N_A=q/a$, so on the same data the inferred $N_A$ is proportional to $\sqrt\beta$: replacing $\beta=1$ by $\beta=\tfrac52$ multiplies it by $\sqrt{5/2}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Informally uses
 
 - [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md), the source of hypothesis 1.
