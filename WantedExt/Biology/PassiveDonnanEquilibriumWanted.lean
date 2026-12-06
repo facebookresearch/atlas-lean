@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Biophysics.MembraneCable
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Analysis.Real.Sqrt
@@ -43,8 +44,7 @@ structure Parameters where
   ν : Fin 3 → ℝ
   pumpRate : Fin 2 → ℝ
 
-/-- In each compartment the state records volume, ion concentrations, and potential.
-Its distance is the standard finite-product distance. -/
+/-- In each compartment the state records volume, ion concentrations, and potential. -/
 abbrev State := Fin 2 → ℝ × (Fin 3 → ℝ) × ℝ
 
 /-- Compartment volume. -/
@@ -85,22 +85,19 @@ def Passive (p : Parameters) : Prop :=
   (∀ j, p.pumpRate j = 0) ∧ (∀ i k, 0 ≤ p.g i k) ∧
     (∀ i, TwoPositive (p.g i)) ∧ (∀ k, 0 ≤ p.ν k) ∧ TwoPositive p.ν
 
-/-- The Nernst potential of ion `i` for a pathway from a side at concentration `c₁` to a side
-at concentration `c₂`: `E = RT / (F zᵢ) · log (c₂ / c₁)`, with `zᵢ = ionValence i`; in
-`ionFlux` it is compared with the potential of the `c₁` side minus that of the `c₂` side. -/
-noncomputable def nernst (p : Parameters) (i : Fin 3) (c₁ c₂ : ℝ) : ℝ :=
-  p.R * p.T / (p.F * ionValence i) * Real.log (c₂ / c₁)
-
 /-- The molar flux of ion `i` on pathway `k`, oriented from side 1 to side 2 (eA: bath to A,
 AB: A to B, eB: bath to B): `J_{i,k} = g_{i,k} / (F zᵢ) · (V₁ − V₂ − E)`, where `c₁, V₁` and
 `c₂, V₂` are the ion's concentration and the potential on sides 1 and 2, the bath has
-potential `0`, and `E = nernst p i c₁ c₂`. -/
+potential `0`, and `E = RT / (zᵢ F) · log (c₂ / c₁)` is the ion's Nernst potential
+(`nernstPotential` with `cIn = c₁` and `cOut = c₂`), `zᵢ = ionValence i`. -/
 noncomputable def ionFlux (p : Parameters) (s : State) (i k : Fin 3) : ℝ :=
   let c₁ := if k = 1 then concentration s 0 i else p.bath i
   let c₂ := if k = 0 then concentration s 0 i else concentration s 1 i
   let V₁ := if k = 1 then potential s 0 else 0
   let V₂ := if k = 0 then potential s 0 else potential s 1
-  p.g i k / (p.F * ionValence i) * (V₁ - V₂ - nernst p i c₁ c₂)
+  p.g i k / (p.F * ionValence i) *
+    (V₁ - V₂ -
+      MathlibExt.Biology.Biophysics.MembraneCable.nernstPotential p.R p.T (ionValence i) p.F c₁ c₂)
 
 /-- The rate of change of the amount of ion `i` in compartment `j`: `J_{i,eA} − J_{i,AB}` in A
 and `J_{i,eB} + J_{i,AB}` in B, plus the pump term: `−3 p_j` for sodium, `+2 p_j` for
@@ -122,7 +119,8 @@ noncomputable def volumeRate (p : Parameters) (s : State) (j : Fin 2) : ℝ :=
       p.ν 2 * (osmolarity p s 1 - p.O) +
         p.ν 1 * (osmolarity p s 1 - osmolarity p s 0))
 
-/-- A physical equilibrium has zero water and ion-amount rates. -/
+/-- An equilibrium: a physical state `s` at which the volume rate and every ion-amount rate
+vanish, `volumeRate p s j = 0` and `amountRate p s j i = 0` for every compartment `j` and ion `i`. -/
 def IsEquilibrium (p : Parameters) (s : State) : Prop :=
   Physical p s ∧ (∀ j, volumeRate p s j = 0) ∧ ∀ j i, amountRate p s j i = 0
 
