@@ -21,18 +21,19 @@ that the anonymous reserve `v₂` earns exactly `1`. This file proves that this 
 defining equation does: with `v₂ = jinThreeV₂`, a root of `jinThreeRootFun`,
 `∫ reserveReceipt v₂ = 1` under the actual product law (`jinThree_reserveRevenue_v₂`).
 
-The proof is the layer-cake identity of Jin et al., Lemma 7 (`anonymousReserveRevenue_eq`):
-the reserve `v₂` always sells, because the third buyer's value is `v₂`; above `v₂` and below
-`v₁` the second-highest value exceeds `t` exactly when the first two buyers do, with
-probability `r₁ / ((t + 1) (t + r₁))`; above `v₁` it never does. The integral of that rational
-function is the logarithm in the defining equation.
+The proof uses the layer-cake identity for reserve revenue (`anonymousReserveRevenue_eq`).
+The item sells at `v₂` with probability one because the fixed buyer meets the reserve at equality.
+For `v₂ < t < v₁`, the second-highest bid exceeds `t` exactly when the first two bids do, with
+probability `r₁ / ((t + 1) (t + r₁))`. For `t ≥ v₁` this strict tail has probability zero.
+The integral of that rational function is the logarithm in the defining equation.
 
 This is the revenue at the candidate reserve `v₂`; that no other reserve earns more (Jin et al.,
 Lemma 9) is not proved here.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, proof of Theorem 3 and Lemma 7 of the
-author version, arXiv:1804.00480v2 (2020).
+*SIAM Journal on Computing*, doi:10.1137/19M126178X; arXiv:1804.00480v2 (2020), §5, proof of
+Theorem 3 (the three-buyer instance), and §4, Lemma 7 (the reserve-revenue identity, credited
+there to Cesa-Bianchi, Gentile and Mansour, 2015).
 -/
 
 open Set MeasureTheory Filter Topology
@@ -40,11 +41,14 @@ open scoped ENNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- The scale `r₁ = v₁ q₁ / (1 - q₁) = v₁ / (v₁² - 1)` of the second buyer. -/
+/-- For the second buyer of the three-buyer instance, the top value is `v₁ = 15699/10000` and
+the top-atom mass is `q₁ = 1/v₁²`. Its finite scale is `r₁ = v₁/(v₁² - 1)`, not `q₁`. -/
 theorem jinThreeθ₁_r : jinThreeθ₁.r = 15699 / 10000 / ((15699 / 10000) ^ 2 - 1) := by
   norm_num [jinThreeθ₁]
 
-/-- The tail of the second-highest value strictly between `v₂` and `v₁`. -/
+/-- Under the product of `jinThreeLaws`, for every `v₂ < t < v₁` the probability that the
+second-highest bid strictly exceeds `t` is `r₁/((t+1)(t+r₁))`. Here `v₂ = jinThreeV₂`,
+`v₁ = 15699/10000`, and `r₁` is the second buyer's triangular scale. -/
 theorem jinThree_secondTail_eq {t : ℝ} (h2 : jinThreeV₂ < t) (h1 : t < 15699 / 10000) :
     Measure.pi jinThreeLaws {b | t < secondHighestBid b} =
       ENNReal.ofReal (jinThreeθ₁.r / ((t + 1) * (t + jinThreeθ₁.r))) := by
@@ -73,14 +77,16 @@ theorem jinThree_secondTail_eq {t : ℝ} (h2 : jinThreeV₂ < t) (h1 : t < 15699
   field_simp
   ring
 
-/-- Above `v₁` the second-highest value never exceeds `t`. -/
+/-- For every `t ≥ 15699/10000`, including the finite top itself, the probability that the
+second-highest bid strictly exceeds `t` under the product of `jinThreeLaws` is zero. -/
 theorem jinThree_secondTail_eq_zero {t : ℝ} (h1 : 15699 / 10000 ≤ t) :
     Measure.pi jinThreeLaws {b | t < secondHighestBid b} = 0 := by
   refine measure_mono_null (fun b hb => ?_) (ae_iff.mp jinThree_price_le)
   simp only [mem_ofPred_eq, not_le]
   exact lt_of_le_of_lt h1 hb
 
-/-- The reserve `v₂` always sells: the third buyer's value is `v₂`. -/
+/-- Under the product of `jinThreeLaws`, the highest bid is at least `jinThreeV₂` with
+probability one: the fixed-value buyer meets that reserve exactly, and a tie sells. -/
 theorem jinThree_sale_v₂ : Measure.pi jinThreeLaws {b | jinThreeV₂ ≤ highestBid b} = 1 := by
   have hv : 0 < jinThreeV₂ := lt_trans (by norm_num) jinThreeV₂_mem.1
   rw [pi_le_highestBid jinThreeLaws hv, Fin.prod_univ_three]
@@ -89,7 +95,9 @@ theorem jinThree_sale_v₂ : Measure.pi jinThreeLaws {b | jinThreeV₂ ≤ highe
     simp [Measure.dirac_apply' _ measurableSet_Iio]
   rw [this, mul_zero, tsub_zero]
 
-/-- The primitive of the tail: `c (log (t + 1) - log (t + r₁))` with `c = r₁ / (r₁ - 1)`. -/
+/-- Let `a = jinThreeV₂`, `b = 15699/10000`, `r₁ = jinThreeθ₁.r` and
+`L(t) = log(t+1) - log(t+r₁)`. The integral of `r₁/((t+1)(t+r₁))` from `a` to `b` equals
+`r₁/(r₁-1) * (L(b)-L(a))`. -/
 theorem jinThree_tail_integral :
     ∫ t in jinThreeV₂..15699 / 10000, jinThreeθ₁.r / ((t + 1) * (t + jinThreeθ₁.r)) =
       jinThreeθ₁.r / (jinThreeθ₁.r - 1) *
@@ -126,8 +134,14 @@ theorem jinThree_tail_integral :
     have := hpos x hx
     positivity
 
-/-- **The reserve `v₂` earns exactly `1`.** This is Jin et al.'s defining equation for `v₂`,
-evaluated on the actual product law by the layer-cake formula. -/
+/-- **The reserve at the fixed buyer's value earns one.** For the independent three-buyer
+product `Measure.pi jinThreeLaws`, the integral of `reserveReceipt jinThreeV₂` is `1`.
+Here `jinThreeV₂` is a chosen root of the reserve equation. This is the receipt at that reserve,
+not a supremum over reserves.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3 (the three-buyer
+instance). Their §4, Lemma 7, credits the reserve-revenue identity to Cesa-Bianchi, Gentile and
+Mansour (2015). -/
 theorem jinThree_reserveRevenue_v₂ :
     ∫ b, reserveReceipt jinThreeV₂ b ∂Measure.pi jinThreeLaws = 1 := by
   have hv : 0 < jinThreeV₂ := lt_trans (by norm_num) jinThreeV₂_mem.1
@@ -194,7 +208,9 @@ theorem jinThree_reserveRevenue_v₂ :
   have := (ENNReal.ofReal_eq_ofReal_iff hint zero_le_one).mp hAR
   exact this
 
-/-- **Both candidate reserves earn exactly `1`**, as Jin et al. state: `AR(v₁) = AR(v₂) = 1`. -/
+/-- **Two distinct reserves with equal expected receipts.** In the independent three-buyer
+market `jinThreeLaws`, the reserve `15699/10000` and the reserve `jinThreeV₂` each earn exactly
+`1` in expectation. The equality does not assert that no other reserve earns more. -/
 theorem jinThree_reserveRevenue_candidates :
     ∫ b, reserveReceipt (15699 / 10000) b ∂Measure.pi jinThreeLaws = 1 ∧
       ∫ b, reserveReceipt jinThreeV₂ b ∂Measure.pi jinThreeLaws = 1 :=

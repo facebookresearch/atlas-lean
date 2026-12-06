@@ -19,21 +19,41 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-! # Where anonymous-reserve revenue increases
 
-The expected revenue `anonymousReserveRevenue μ r` of the second-price auction with anonymous
-reserve `r` is nondecreasing on any interval `[r, s]` on which every buyer's CDF is a
-differentiable function `G i` whose posted-price revenue `t (1 - G i t)` is nondecreasing, that is
-`t · G i' t ≤ 1 - G i t` (a nonpositive virtual value). The CDF must equal `G i` inside the
-interval, and its left limit must equal `G i` at both ends: an atom at the right end `s` is
-allowed, since a reserve equal to a buyer's value sells, but one at the left end `r` is not.
+Take finitely many independent buyers: the profile law is the product `Measure.pi μ` of their
+value laws `μ i`. The expected revenue `anonymousReserveRevenue μ r` of the second-price auction
+with anonymous reserve `r` then does not decrease from `r` to `s`, for `0 ≤ r ≤ s`, when every
+buyer `i` has a function `G i` that is continuous on `[r, s]` and differentiable on `(r, s)` with
+derivative `g i`, and satisfies the division-free slope condition `t · g i t ≤ 1 - G i t` at
+every `t ∈ (r, s)`. The condition says that the posted-price revenue `t (1 - G i t)` has
+nonnegative derivative; where `g i t > 0` it says that the virtual value `t - (1 - G i t) / g i t`
+is nonpositive, and it also holds where `g i t = 0`, where the virtual value is undefined.
 
-The proof compares, for `r ≤ s`, the identity
-`AR(s) - AR(r) = s P(highest ≥ s) - r P(highest ≥ r) - ∫_r^s P(second > t) dt`
-(`anonymousReserveRevenue_eq`) with the derivative of `h(t) = t (1 - ∏ G i t)`: pointwise
-`h'(t) - P(second > t) = ∑ i (1 - G i t - t G i' t) ∏_{j ≠ i} G j t ≥ 0`.
+`G i` must equal the buyer's ordinary CDF `P(Vᵢ ≤ t)` at the interior points `t ∈ (r, s)` and the
+strict lower tail `P(Vᵢ < x)` at both ends `x = r` and `x = s`. For `r < s` an atom at the right
+end `s` is therefore allowed, since a reserve equal to a value sells, while an atom at the left end
+`r` is not. For `r = s` the interior conditions are vacuous and the conclusion is trivial. No
+finite-revenue assumption is made: both revenues lie in `ℝ≥0∞` and may be `∞`. Marginal laws
+alone do not suffice for correlated values (two buyers with the same uniform value on `[0, 1]`
+earn `1/2` at reserve `0` and `3/8` at reserve `1/2`); independence is part of the model.
+
+## Proof
+
+Write `h(t) = t (1 - ∏ i G i t)`. By the layer-cake identity (`anonymousReserveRevenue_eq`) and
+the conditions at the two ends,
+`AR(r) = h(r) + ∫_{(r, s]} P(second > t) dt + ∫_{(s, ∞)} P(second > t) dt` and
+`AR(s) = h(s) + ∫_{(s, ∞)} P(second > t) dt`.
+Inside the interval the second-highest tail is at most `h'(t)`: pointwise
+`h'(t) - P(second > t) = ∑ i (1 - G i t - t g i t) ∏_{j ≠ i} G j t ≥ 0`
+(`one_sub_secondCDF_le`). The numbers `h(r)`, `h(s)` and `∫_{(r, s]} P(second > t) dt` are finite
+(the integrand is a probability on a bounded interval), and the fundamental theorem of calculus
+gives `h(r) + ∫_{(r, s]} P(second > t) dt ≤ h(s)`. Adding the same tail
+`∫_{(s, ∞)} P(second > t) dt`, which may be infinite, to both sides gives `AR(r) ≤ AR(s)`; no
+difference of revenues is formed.
+
 This is the monotonicity step in the proof of Lemma 9 of Y. Jin, P. Lu, Z. G. Tang and T. Xiao,
 "Tight revenue gaps among simple mechanisms", *SIAM Journal on Computing*,
 doi:10.1137/19M126178X (Appendix E of the author version arXiv:1804.00480v2), where the
-condition is that the virtual value `t - (1 - G)/G'` is nonpositive.
+condition is stated as a nonpositive virtual value.
 
 * `anonymousReserveRevenue_le_of_revenue_monotone`: `AR(r) ≤ AR(s)` under the hypotheses above.
 -/
@@ -45,9 +65,12 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 variable {n : ℕ}
 
-/-- With all buyers' CDF values `G i` in `[0, 1]` and nondecreasing posted-price revenues, the
-probability that the second-highest value exceeds `t` is at most the derivative of
-`t (1 - ∏ G i)`. -/
+/-- An inequality for real numbers: if `G i ≥ 0` and `t * g i ≤ 1 - G i` for every `i`, then
+`1 - (∏ G i + ∑ i (1 - G i) ∏_{j ≠ i} G j) ≤ (1 - ∏ G i) - t ∑ i (∏_{j ≠ i} G j) g i`.
+No bound `G i ≤ 1`, measure or derivative is involved. Applied to the CDF values
+`G i = P(Vᵢ ≤ t)` of independent buyers at a price `t ≥ 0` and to derivatives `g i` of the CDFs
+at `t`, the left side is the probability that the second-highest value exceeds `t`
+(`toReal_pi_lt_secondHighestBid`) and the right side is the derivative of `t (1 - ∏ G i)`. -/
 theorem one_sub_secondCDF_le (G g : Fin n → ℝ) (t : ℝ) (hG : ∀ i, 0 ≤ G i)
     (hvv : ∀ i, t * g i ≤ 1 - G i) :
     1 - ((∏ i, G i) + ∑ i, (1 - G i) * ∏ j ∈ univ.erase i, G j) ≤
@@ -64,12 +87,10 @@ theorem one_sub_secondCDF_le (G g : Fin n → ℝ) (t : ℝ) (hG : ∀ i, 0 ≤ 
 
 variable (μ : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
 
-omit [∀ i, IsProbabilityMeasure (μ i)] in
-lemma toReal_measure_Iio_le_one [∀ i, IsProbabilityMeasure (μ i)] (i : Fin n) (x : ℝ) :
-    (μ i (Iio x)).toReal ≤ 1 := by
-  simpa using ENNReal.toReal_mono ENNReal.one_ne_top (prob_le_one (μ := μ i) (s := Iio x))
-
-/-- The posted-price part of the revenue in terms of strict lower tails. -/
+/-- For probability laws `μ i` and a price `x ≥ 0`, under the product law (independent values)
+`ofReal x * P(x ≤ highestBid) = ofReal (x * (1 - ∏ i P(Vᵢ < x)))`, where the strict lower tails
+`P(Vᵢ < x) = (μ i (Iio x)).toReal` appear because a value equal to `x` reaches it: an atom at `x`
+counts as a sale. At `x = 0` both sides are `0`. -/
 lemma ofReal_mul_pi_le_highestBid {x : ℝ} (hx : 0 ≤ x) :
     ENNReal.ofReal x * Measure.pi μ {b | x ≤ highestBid b} =
       ENNReal.ofReal (x * (1 - ∏ i, (μ i (Iio x)).toReal)) := by
@@ -82,7 +103,10 @@ lemma ofReal_mul_pi_le_highestBid {x : ℝ} (hx : 0 ≤ x) :
       ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.one_ne_top hQ)]
   · simp
 
-/-- The probability that the second-highest value exceeds `t ≥ 0`, as a real number. -/
+/-- For probability laws `μ i` and `t ≥ 0`, under the product law (independent values) the
+probability that the second-highest value strictly exceeds `t` is the real number
+`1 - (∏ i Fᵢ + ∑ i (1 - Fᵢ) ∏_{j ≠ i} Fⱼ)`, where `Fᵢ = P(Vᵢ ≤ t) = (μ i (Iic t)).toReal` are the
+ordinary (closed) CDF values: a value equal to `t` does not exceed it. -/
 lemma toReal_pi_lt_secondHighestBid {t : ℝ} (ht : 0 ≤ t) :
     (Measure.pi μ {b | t < secondHighestBid b}).toReal =
       1 - ((∏ i, (μ i (Iic t)).toReal) +
@@ -107,10 +131,15 @@ lemma toReal_pi_lt_secondHighestBid {t : ℝ} (ht : 0 ≤ t) :
 
 variable [Nonempty (Fin n)]
 
-/-- **Anonymous-reserve revenue is nondecreasing where every buyer's price revenue is.**
-If on `[r, s]`, `0 ≤ r ≤ s`, every buyer's CDF agrees with a function `G i` that is continuous on
-`[r, s]`, differentiable inside with `t · G i' t ≤ 1 - G i t`, and whose strict lower tail at both
-ends is `G i`, then the reserve `s` earns at least as much as the reserve `r`. -/
+/-- **Reserve revenue does not decrease where every buyer's price revenue rises.**
+Let `μ i` be the probability laws of finitely many (at least one) independent buyers and
+`0 ≤ r ≤ s`. Suppose every `G i` is continuous on `[r, s]`, has derivative `g i x` with
+`x * g i x ≤ 1 - G i x` at every `x ∈ (r, s)`, equals the ordinary CDF there
+(`P(Vᵢ ≤ x) = G i x` for `x ∈ (r, s)`), and equals the strict lower tail at both ends
+(`P(Vᵢ < r) = G i r` and `P(Vᵢ < s) = G i s`). Then
+`anonymousReserveRevenue μ r ≤ anonymousReserveRevenue μ s`; both sides lie in `ℝ≥0∞` and may be
+infinite. Where `g i x > 0` the slope condition says the virtual value `x - (1 - G i x) / g i x` is
+nonpositive. -/
 theorem anonymousReserveRevenue_le_of_revenue_monotone {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s)
     (G g : Fin n → ℝ → ℝ) (hcont : ∀ i, ContinuousOn (G i) (Icc r s))
     (hderiv : ∀ i, ∀ x ∈ Ioo r s, HasDerivAt (G i) (g i x) x)
@@ -167,7 +196,7 @@ theorem anonymousReserveRevenue_le_of_revenue_monotone {r s : ℝ} (hr : 0 ≤ r
   have hhr0 : 0 ≤ h r := by
     simp only [hh]; rw [← Finset.prod_congr rfl fun i _ => hIio_r i]
     exact mul_nonneg hr (sub_nonneg.2 (Finset.prod_le_one₀ (fun i _ => ENNReal.toReal_nonneg)
-      fun i _ => toReal_measure_Iio_le_one μ i r))
+      fun i _ => by rw [← measureReal_def]; exact measureReal_le_one))
   have hint0 : 0 ≤ ∫ t in r..s, φ t :=
     intervalIntegral.integral_nonneg hrs fun t _ => ENNReal.toReal_nonneg
   rw [anonymousReserveRevenue_eq μ hr, anonymousReserveRevenue_eq μ hs, hhr, hhs,
