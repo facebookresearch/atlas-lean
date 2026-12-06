@@ -174,15 +174,14 @@ theorem condExp_propensityResidual_mul [IsFiniteMeasure μ] {T : Set Ω} (hT : M
   have h1 : Integrable (T.indicator (1 : Ω → ℝ)) μ := (integrable_const 1).indicator hT
   have heXi : Integrable (fun ω => e (X ω)) μ := integrable_condExp.congr hprop
   have hg : Integrable (T.indicator 1 - fun ω => e (X ω)) μ := h1.sub heXi
-  have hfg : Integrable ((fun ω => h (X ω)) * (T.indicator 1 - fun ω => e (X ω))) μ :=
-    hg.bdd_mul (hhX.mono hm).aestronglyMeasurable (Eventually.of_forall fun ω => hC _)
   have hcomm : (fun ω => (T.indicator 1 ω - e (X ω)) * h (X ω)) =
       (fun ω => h (X ω)) * (T.indicator 1 - fun ω => e (X ω)) := by
     funext ω; simp [mul_comm]
   rw [hcomm]
   have hsub := condExp_sub h1 heXi (m𝒳.comap X)
   rw [condExp_of_stronglyMeasurable hm heX heXi] at hsub
-  filter_upwards [condExp_mul_of_stronglyMeasurable_left hhX hfg hg, hsub, hprop]
+  filter_upwards [condExp_stronglyMeasurable_mul_of_bound hm hhX hg C
+      (Eventually.of_forall fun ω => hC _), hsub, hprop]
     with ω h₁ h₂ h₃
   simp [h₁, h₂, h₃]
 
@@ -215,9 +214,6 @@ theorem condExp_outcomeResidual_treated [IsFiniteMeasure μ] {T : Set Ω} (hT : 
   have hbdd : ∀ᵐ ω ∂μ, ‖(e (X ω))⁻¹‖ ≤ ε⁻¹ := Eventually.of_forall fun ω => by
     rw [Real.norm_eq_abs, abs_inv, abs_of_pos (hε.trans_le (heε _))]
     exact inv_anti₀ hε (heε _)
-  have hfg : Integrable ((fun ω => (e (X ω))⁻¹) *
-      (T.indicator Y₁ - T.indicator fun ω => m₁ (X ω))) μ :=
-    hg.bdd_mul (hfX.mono hm).aestronglyMeasurable hbdd
   have hTm' : (T.indicator fun ω => m₁ (X ω)) = (fun ω => m₁ (X ω)) * T.indicator 1 := by
     funext ω; by_cases h : ω ∈ T <;> simp [h]
   have hpull : μ[T.indicator (fun ω => m₁ (X ω)) | m𝒳.comap X] =ᵐ[μ]
@@ -226,7 +222,7 @@ theorem condExp_outcomeResidual_treated [IsFiniteMeasure μ] {T : Set Ω} (hT : 
     exact condExp_mul_of_stronglyMeasurable_left hmX (hTm' ▸ hTm)
       ((integrable_const 1).indicator hT)
   rw [hpt]
-  filter_upwards [condExp_mul_of_stronglyMeasurable_left hfX hfg hg,
+  filter_upwards [condExp_stronglyMeasurable_mul_of_bound hm hfX hg ε⁻¹ hbdd,
     condExp_sub hTY hTm (m𝒳.comap X), hexch, hpull, hout] with ω h₁ h₂ h₃ h₄ h₅
   rw [h₁, Pi.mul_apply, h₂, Pi.sub_apply, h₃, h₄, Pi.mul_apply, Pi.mul_apply, h₅,
     Pi.zero_apply]
