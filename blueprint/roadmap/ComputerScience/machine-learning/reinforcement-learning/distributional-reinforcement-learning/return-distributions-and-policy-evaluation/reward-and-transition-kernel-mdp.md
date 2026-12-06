@@ -22,18 +22,14 @@ No moment condition is standing: a page that uses $M_1 < \infty$ or $M_q < \inft
 
 Policies are [stochastic policies](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md) $\pi(\cdot \mid x)$ on $\mathcal{A}$.
 
-## Depends on
-
-- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Rowland, Bellemare, Dabney, Munos and Teh work with exactly this object: a joint kernel $\mathsf{p} : \mathcal{X} \times \mathcal{A} \to \mathscr{P}(\mathbb{R} \times \mathcal{X})$ on finite $\mathcal{X}$ and $\mathcal{A}$ with $\gamma \in [0,1)$. Bellemare, Dabney and Munos allow general state spaces and $\gamma \in [0,1]$ and write that the reward, the transition and the next-state value are independent. Read literally that cannot hold in general, since the next-state value is selected by the successor; the intended model, used throughout this topic, draws the reward independently of the successor and then draws the next return freshly, conditionally on the selected successor and action. The topic keeps finite spaces and $\gamma < 1$, which every fixed-point and convergence statement needs. Bellemare, Dabney and Munos work in a space of value distributions with bounded moments (their Section 3.2) and take the reward vector in that space (Section 3.3); Rowland and coauthors name no moment condition. $M_1$ and $M_q$ make explicit what the return distribution and the Wasserstein results use. The conditional laws $\rho_{x,a,x'}$ exist because $\mathcal{X}$ is finite, so no disintegration theorem is needed.
+
+Statement prerequisites:
+
+- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Sources
 
