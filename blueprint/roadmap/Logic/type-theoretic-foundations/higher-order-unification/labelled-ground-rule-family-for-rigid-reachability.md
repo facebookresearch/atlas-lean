@@ -17,7 +17,7 @@ $$s(u)=f_u(x_0,x_2,x_0,x_2,y_4,y_6,y_4,y_6,y_4,x_0,y_6,u^{(7)}\bullet x_2),$$
 
 $$t=f_u(q_{\mathrm{mv}}^{(0)},q_{\mathrm{mv}}^{(2)},x_1,x_1,q_{\mathrm{id}}^{(4)},q_{\mathrm{id}}^{(6)},y_3,y_3,y_5,y_5,y_7,y_7).$$
 
-The instance is the single [rigid reachability constraint](rigid-reachability-problems.md) $(R_u,s(u),t)$. This defines the input family; it does not assert from the definition that solvability is undecidable.
+The instance is the single [rigid reachability constraint](rigid-reachability-problems.md) $(R_u,s(u),t)$. For the input term $u=t_{id}$, write $s_{t_{id}}=s(u)$. This defines the input family; it does not assert from the definition that solvability is undecidable.
 
 ## Depends on
 

@@ -215,6 +215,13 @@ private theorem card_extra_sums {h d : ℝ} (hd : 0 < d) : (negativeSums h d).ca
   have h₃ : h + d ≠ h + 2 * d := by linarith
   simp [negativeSums, Finset.card_insert_of_notMem, h₁, h₂, h₃]
 
+/-- A list without duplicates whose members all lie in `F` has length at most `F.card`. -/
+private theorem length_le_card_of_nodup {α : Type*} {L : List α} {F : Finset α} (hL : L.Nodup)
+    (hsub : ∀ x ∈ L, x ∈ F) : L.length ≤ F.card := by
+  classical
+  rw [← List.toFinset_card_of_nodup hL]
+  exact Finset.card_le_card fun x hx => hsub x (List.mem_toFinset.mp hx)
+
 private theorem card_diffs_ge_five {a s d : ℝ} (ha : 0 < a) (has : a < s) :
     5 ≤ (positiveDiffs a s d).card := by
   classical
@@ -224,12 +231,7 @@ private theorem card_diffs_ge_five {a s d : ℝ} (ha : 0 < a) (has : a < s) :
       or_false, not_or, and_true, not_false_eq_true]
     repeat' constructor
     all_goals linarith
-  have he : L.toFinset.card = 5 := List.toFinset_card_of_nodup hL
-  rw [← he]
-  apply Finset.card_le_card
-  intro x hx
-  simp only [L, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl <;> simp [positiveDiffs]
+  exact length_le_card_of_nodup hL (by simp [L, positiveDiffs])
 
 private theorem card_diffs_ge_seven {a s d : ℝ} (ha : 0 < a) (has : a < s)
     (hn : s ≠ 2 * a) : 7 ≤ (positiveDiffs a s d).card := by
@@ -240,12 +242,7 @@ private theorem card_diffs_ge_seven {a s d : ℝ} (ha : 0 < a) (has : a < s)
       or_false, not_or, and_true, not_false_eq_true]
     repeat' constructor
     all_goals first | linarith | (intro he; apply hn; linarith)
-  have he : L.toFinset.card = 7 := List.toFinset_card_of_nodup hL
-  rw [← he]
-  apply Finset.card_le_card
-  intro x hx
-  simp only [L, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [positiveDiffs]
+  exact length_le_card_of_nodup hL (by simp [L, positiveDiffs])
 
 private theorem diffs_outside_gaps {a s d : ℝ} (ha : 0 < a) (has : a < s) (hd : 0 < d)
     (h₁ : d ≠ a) (h₂ : d ≠ s) (h₃ : d ≠ s - a) :
@@ -258,13 +255,8 @@ private theorem diffs_outside_gaps {a s d : ℝ} (ha : 0 < a) (has : a < s) (hd 
         or_false, not_or, and_true, not_false_eq_true]
       repeat' constructor
       all_goals first | linarith | (intro he; first | (apply h₁; linarith) | (apply h₂; linarith))
-    have he : L.toFinset.card = 7 := List.toFinset_card_of_nodup hL
     simp only [ite_eq_left hs]
-    rw [← he]
-    apply Finset.card_le_card
-    intro x hx
-    simp only [L, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [positiveDiffs]
+    exact length_le_card_of_nodup hL (by simp [L, positiveDiffs])
   · let L : List ℝ := [0, a, -a, s, -s, s - a, a - s, d, -d]
     have hL : L.Nodup := by
       simp only [L, List.nodup_cons, List.nodup_nil, List.mem_cons, List.not_mem_nil,
@@ -273,14 +265,8 @@ private theorem diffs_outside_gaps {a s d : ℝ} (ha : 0 < a) (has : a < s) (hd 
       all_goals first | linarith | (intro he; first
         | (apply hs; linarith) | (apply h₁; linarith) | (apply h₂; linarith)
         | (apply h₃; linarith))
-    have he : L.toFinset.card = 9 := List.toFinset_card_of_nodup hL
     simp only [ite_eq_right hs]
-    rw [← he]
-    apply Finset.card_le_card
-    intro x hx
-    simp only [L, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with hv | hv | hv | hv | hv | hv | hv | hv | hv <;>
-      simp [positiveDiffs, hv]
+    exact length_le_card_of_nodup hL (by simp [L, positiveDiffs])
 
 private theorem ap_center_overlap {a d : ℝ} (ha : 0 < a) (hd : d = a ∨ d = 2 * a) :
     (positiveSums a (2 * a) ∩ negativeSums (2 * a - d) d).card = 3 := by
@@ -546,14 +532,8 @@ private theorem signedLog_mul {x y c p q : ℝ} (hx : x ≠ 0) (hy : y ≠ 0)
 private theorem signedLog_div {x y p q : ℝ} (hx : x ≠ 0) (hy : y ≠ 0)
     (hp : Real.log x = p) (hq : Real.log y = q) :
     signedLog 0 (x / y) = (Bool.xor (decide (x < 0)) (decide (y < 0)), p - q) := by
-  apply Prod.ext
-  · change decide (x / y < 0) = Bool.xor (decide (x < 0)) (decide (y < 0))
-    rcases lt_or_gt_of_ne hx with hx' | hx' <;> rcases lt_or_gt_of_ne hy with hy' | hy'
-    · simp [hx', hy', (div_pos_of_neg_of_neg hx' hy').not_gt]
-    · simp [hx', hy'.not_gt, div_neg_of_neg_of_pos hx' hy']
-    · simp [hx'.not_gt, hy', div_neg_of_pos_of_neg hx' hy']
-    · simp [hx'.not_gt, hy'.not_gt, (div_pos hx' hy').not_gt]
-  · simp [signedLog, Real.log_div hx hy, hp, hq]
+  rw [div_eq_mul_inv, signedLog_mul hx (inv_ne_zero hy) hp (by rw [Real.log_inv, hq])]
+  simp only [inv_lt_zero, sub_zero, ← sub_eq_add_neg]
 
 private def combine (f : ℝ → ℝ → ℝ) (x y : Bool × ℝ) : Bool × ℝ :=
   (Bool.xor x.1 y.1, f x.2 y.2)
@@ -564,69 +544,49 @@ private theorem combine_tagged (f : ℝ → ℝ → ℝ) (b c : Bool) (S T : Fin
   simp only [tagged, Finset.image₂_image_left, Finset.image₂_image_right, Finset.image_image₂,
     combine]
 
+/-- Let `A` be a set of reals not containing `0`. Suppose that for all nonzero `x` and `y`, the
+signed logarithm of `f x y` with offset `c'` is `combine g` of the signed logarithms of `x` and `y`
+with offset `c`. Then the signed logarithms of `image₂ f A A` with offset `c'` form the
+`image₂ (combine g)` of the signed logarithms of `A` with offset `c`. -/
+private theorem signedLog_image₂ {A : Finset ℝ} {c c' : ℝ} {f g : ℝ → ℝ → ℝ} (hz : 0 ∉ A)
+    (hf : ∀ x y, x ≠ 0 → y ≠ 0 →
+      signedLog c' (f x y) = combine g (signedLog c x) (signedLog c y)) :
+    (Finset.image₂ f A A).image (signedLog c') =
+      Finset.image₂ (combine g) (A.image (signedLog c)) (A.image (signedLog c)) := by
+  classical
+  rw [Finset.image_image₂, Finset.image₂_image_left, Finset.image₂_image_right]
+  exact Finset.image₂_congr fun x hx y hy =>
+    hf x y (ne_of_mem_of_not_mem hx hz) (ne_of_mem_of_not_mem hy hz)
+
 private theorem signedLog_mul_image {A : Finset ℝ} {c : ℝ} (hz : 0 ∉ A) :
     (A * A).image (signedLog (c + c)) =
       Finset.image₂ (combine (· + ·)) (A.image (signedLog c)) (A.image (signedLog c)) := by
-  classical
-  ext w
-  simp only [Finset.mem_image, Finset.mem_image₂]
-  constructor
-  · rintro ⟨z, hz', rfl⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_mul.mp hz'
-    refine ⟨signedLog c x, ⟨x, hx, rfl⟩, signedLog c y, ⟨y, hy, rfl⟩, ?_⟩
-    rw [signedLog_mul (ne_of_mem_of_not_mem hx hz) (ne_of_mem_of_not_mem hy hz) rfl rfl]
-    apply Prod.ext
-    · rfl
-    · simp only [combine, signedLog]
-      ring
-  · rintro ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩
-    refine ⟨x * y, Finset.mul_mem_mul hx hy, ?_⟩
-    rw [signedLog_mul (ne_of_mem_of_not_mem hx hz) (ne_of_mem_of_not_mem hy hz) rfl rfl]
-    apply Prod.ext
-    · rfl
-    · simp only [combine, signedLog]
-      ring
+  refine signedLog_image₂ hz fun x y hx hy => ?_
+  rw [signedLog_mul hx hy rfl rfl]
+  refine Prod.ext rfl ?_
+  simp only [combine, signedLog]
+  ring
 
 private theorem signedLog_div_image {A : Finset ℝ} {c : ℝ} (hz : 0 ∉ A) :
     (A / A).image (signedLog 0) =
       Finset.image₂ (combine (· - ·)) (A.image (signedLog c)) (A.image (signedLog c)) := by
-  classical
-  ext w
-  simp only [Finset.mem_image, Finset.mem_image₂]
-  constructor
-  · rintro ⟨z, hz', rfl⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_div.mp hz'
-    refine ⟨signedLog c x, ⟨x, hx, rfl⟩, signedLog c y, ⟨y, hy, rfl⟩, ?_⟩
-    rw [signedLog_div (ne_of_mem_of_not_mem hx hz) (ne_of_mem_of_not_mem hy hz) rfl rfl]
-    apply Prod.ext
-    · rfl
-    · simp only [combine, signedLog]
-      ring
-  · rintro ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩
-    refine ⟨x / y, Finset.div_mem_div hx hy, ?_⟩
-    rw [signedLog_div (ne_of_mem_of_not_mem hx hz) (ne_of_mem_of_not_mem hy hz) rfl rfl]
-    apply Prod.ext
-    · rfl
-    · simp only [combine, signedLog]
-      ring
+  refine signedLog_image₂ hz fun x y hx hy => ?_
+  rw [signedLog_div hx hy rfl rfl]
+  refine Prod.ext rfl ?_
+  simp only [combine, signedLog]
+  ring
 
 private theorem image_mul_card {A : Finset ℝ} (c : ℝ) (hz : 0 ∉ A) :
     ((A * A).image (signedLog c)).card = (A * A).card := by
-  apply Finset.card_image_iff.mpr
-  intro x hx y hy he
-  obtain ⟨u, hu, v, hv, rfl⟩ := Finset.mem_mul.mp hx
-  obtain ⟨u', hu', v', hv', rfl⟩ := Finset.mem_mul.mp hy
-  exact signedLog_injOn c (mul_ne_zero (ne_of_mem_of_not_mem hu hz) (ne_of_mem_of_not_mem hv hz))
-    (mul_ne_zero (ne_of_mem_of_not_mem hu' hz) (ne_of_mem_of_not_mem hv' hz)) he
+  refine Finset.card_image_of_injOn ((signedLog_injOn c).mono fun z hz' => ?_)
+  obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_mul.mp hz'
+  exact mul_ne_zero (ne_of_mem_of_not_mem hx hz) (ne_of_mem_of_not_mem hy hz)
 
 private theorem image_div_card {A : Finset ℝ} (c : ℝ) (hz : 0 ∉ A) :
     ((A / A).image (signedLog c)).card = (A / A).card := by
-  apply Finset.card_image_iff.mpr
-  intro x hx y hy he
-  obtain ⟨u, hu, v, hv, rfl⟩ := Finset.mem_div.mp hx
-  obtain ⟨u', hu', v', hv', rfl⟩ := Finset.mem_div.mp hy
-  exact signedLog_injOn c (div_ne_zero (ne_of_mem_of_not_mem hu hz) (ne_of_mem_of_not_mem hv hz))
-    (div_ne_zero (ne_of_mem_of_not_mem hu' hz) (ne_of_mem_of_not_mem hv' hz)) he
+  refine Finset.card_image_of_injOn ((signedLog_injOn c).mono fun z hz' => ?_)
+  obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_div.mp hz'
+  exact div_ne_zero (ne_of_mem_of_not_mem hx hz) (ne_of_mem_of_not_mem hy hz)
 
 private noncomputable abbrev threeLogs (a s : ℝ) : Finset ℝ := {0, a, s}
 

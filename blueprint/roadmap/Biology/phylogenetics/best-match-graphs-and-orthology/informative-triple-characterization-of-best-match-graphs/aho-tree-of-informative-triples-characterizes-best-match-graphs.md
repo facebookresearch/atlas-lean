@@ -10,6 +10,8 @@ $$G\bigl(\mathrm{Aho}(R(G, \sigma)), \sigma\bigr) = (G, \sigma).$$
 
 Moreover, for an $n$-cBMG, $(\mathrm{Aho}(R(G, \sigma)), \sigma)$ is the unique least resolved tree that explains it. No connectedness assumption is needed.
 
+## Expansion
+
 **Supporting facts.**
 
 - *Triples are forced.* If $(G, \sigma)$ is an $n$-cBMG and $ab \mid b'$ is informative, then every explaining tree displays $ab \mid b'$, i.e. $\mathrm{lca}_T(a, b) \prec_T \mathrm{lca}_T(a, b') = \mathrm{lca}_T(b, b')$.
@@ -17,8 +19,6 @@ Moreover, for an $n$-cBMG, $(\mathrm{Aho}(R(G, \sigma)), \sigma)$ is the unique 
 - *Heredity.* If $(T, \sigma)$ explains (is least resolved for) an $n$-cBMG, then each subtree $T(u)$ explains (is least resolved for) the subgraph of $G$ induced by $L(T(u))$.
 
 **Recognition.** To decide whether $(G, \sigma)$ is an $n$-cBMG it suffices to build $T = \mathrm{Aho}(R(G, \sigma))$, construct $G(T, \sigma)$ and compare it with $(G, \sigma)$. Building the Aho tree takes $O(|E|\,|L| \log^2 |L|)$ time with a fast compatibility algorithm; constructing $G(T, \sigma)$ and checking equality take $O(|L|^2)$, so the construction of $T$ dominates.
-
-## Expansion
 
 The key step is that, for a least resolved tree $T$ of an $n$-cBMG and any inner vertex $u$ with child $v$, the leaf set $L(T(v))$ is exactly one connected component of the Aho graph $[R|_{L(T(u))}, L(T(u))]$ built from the informative triples restricted to $L(T(u))$. Connectivity inside $L(T(v))$ follows by induction on $|L|$, using the informative triple that distinguishes the edge $uv$ to join the components of the children of $v$. No Aho-graph edge can leave $L(T(v))$, since such an edge would come from an informative triple whose two closer leaves have last common ancestor $u$, which the tree cannot display. BUILD therefore splits the leaves exactly as $T$ does at every vertex, so any least resolved tree equals $\mathrm{Aho}(R(G, \sigma))$. One exists because contracting redundant edges one at a time terminates, which gives uniqueness and the forward direction. The converse holds because $G(\mathrm{Aho}(\cdot), \sigma)$ is by definition a best match graph. The theorem also implies the 2-colour triple characterization and the existence of unique least resolved trees in the original best match graph paper, and it avoids building least resolved trees for every 2-coloured induced subgraph.
 
