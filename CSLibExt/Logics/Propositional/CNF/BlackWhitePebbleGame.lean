@@ -84,9 +84,10 @@ variable {V : Type*}
 is a pair $(B, W)$ of disjoint finite subsets of $V$: $B$ is the set of vertices carrying a black
 pebble and $W$ the set of vertices carrying a white pebble.
 
-Source: J. Nordström, *Pebble games, proof complexity, and time-space trade-offs*, Logical
-Methods in Computer Science 9(3:15) (2013), read as arXiv:1307.3913v3: Section 2.3, Definition
-2.10, p. 14. -/
+Source: introduced here, for the configurations of the black-white pebble game of J. Nordström,
+*Pebble games, proof complexity, and time-space trade-offs*, Logical Methods in Computer Science
+9(3:15) (2013), read as arXiv:1307.3913v3 (Section 2.3, Definition 2.10, p. 14), which are stated
+there for the vertices of a directed acyclic graph with a unique sink (p. 14). -/
 structure PebbleConfiguration (V : Type*) where
   /-- The vertices carrying a black pebble. -/
   black : Finset V
@@ -109,9 +110,10 @@ following holds:
 4. $v \in W$, every immediate predecessor of $v$ is in $B \cup W$, and
    $Q = (B, W \setminus \{v\})$: the white pebble on $v$ is removed.
 
-Source: J. Nordström, *Pebble games, proof complexity, and time-space trade-offs*, Logical
-Methods in Computer Science 9(3:15) (2013), read as arXiv:1307.3913v3: Section 2.3, Definition
-2.10, rules (1)–(4), pp. 14–15. -/
+Source: introduced here, for the moves of the black-white pebble game of J. Nordström, *Pebble
+games, proof complexity, and time-space trade-offs*, Logical Methods in Computer Science 9(3:15)
+(2013), read as arXiv:1307.3913v3 (Section 2.3, Definition 2.10, rules (1)–(4), p. 15), which are
+stated there for a directed acyclic graph with a unique sink (p. 14). -/
 def PebbleMove (G : Digraph V) (P Q : PebbleConfiguration V) : Prop :=
   ∃ v : V,
     (v ∉ P.black ∪ P.white ∧ (∀ u, G.Adj u v → u ∈ P.black ∪ P.white) ∧
@@ -127,9 +129,10 @@ configurations $P_t = (B_t, W_t)$ with $P_0 = (\emptyset, \emptyset)$ and
 $P_\tau = (\{z\}, \emptyset)$ such that $P_t$ follows from $P_{t-1}$ by one move for every $t$
 with $1 \le t \le \tau$. Its time is $\tau$.
 
-Source: J. Nordström, *Pebble games, proof complexity, and time-space trade-offs*, Logical
-Methods in Computer Science 9(3:15) (2013), read as arXiv:1307.3913v3: Section 2.3, Definition
-2.10, p. 15. -/
+Source: introduced here, for the complete black-white pebblings of J. Nordström, *Pebble games,
+proof complexity, and time-space trade-offs*, Logical Methods in Computer Science 9(3:15) (2013),
+read as arXiv:1307.3913v3 (Section 2.3, Definition 2.10, p. 15), which are stated there for a
+directed acyclic graph with a unique sink $z$ (p. 14). -/
 structure BlackWhitePebbling (G : Digraph V) (z : V) where
   /-- The time `τ`, the number of moves. -/
   time : ℕ
@@ -154,9 +157,10 @@ variable {G : Digraph V} {z : V}
 $P_0, \dots, P_\tau$, $P_t = (B_t, W_t)$, is $\max_{0 \le t \le \tau} |B_t \cup W_t|$, the
 largest number of pebbles in one of its configurations.
 
-Source: J. Nordström, *Pebble games, proof complexity, and time-space trade-offs*, Logical
-Methods in Computer Science 9(3:15) (2013), read as arXiv:1307.3913v3: Section 2.3, Definition
-2.10, p. 15. -/
+Source: introduced here, for the space of a complete black-white pebbling of J. Nordström,
+*Pebble games, proof complexity, and time-space trade-offs*, Logical Methods in Computer Science
+9(3:15) (2013), read as arXiv:1307.3913v3 (Section 2.3, Definition 2.10, p. 15), which is stated
+there for a directed acyclic graph with a unique sink (p. 14). -/
 def space (P : BlackWhitePebbling G z) : ℕ :=
   Finset.univ.sup fun t : Fin (P.time + 1) => ((P.config t).black ∪ (P.config t).white).card
 
@@ -164,9 +168,10 @@ def space (P : BlackWhitePebbling G z) : ℕ :=
 $P_t = (B_t, W_t)$, is a (complete) black pebbling if $W_t = \emptyset$ for every $t$ with
 $0 \le t \le \tau$: it uses black pebbles only.
 
-Source: J. Nordström, *Pebble games, proof complexity, and time-space trade-offs*, Logical
-Methods in Computer Science 9(3:15) (2013), read as arXiv:1307.3913v3: Section 2.3, Definition
-2.10, p. 15. -/
+Source: introduced here, for the black pebblings of J. Nordström, *Pebble games, proof
+complexity, and time-space trade-offs*, Logical Methods in Computer Science 9(3:15) (2013), read
+as arXiv:1307.3913v3 (Section 2.3, Definition 2.10, p. 15), which are stated there for a directed
+acyclic graph with a unique sink (p. 14). -/
 def IsBlack (P : BlackWhitePebbling G z) : Prop :=
   ∀ t, (P.config t).white = ∅
 
@@ -182,9 +187,10 @@ end BlackWhitePebbling
 black-white pebbling price $\mathit{BW}\text{-}\mathit{Peb}(G)$ is the minimum space of a
 complete black-white pebbling of $G$ with target $z$, read as $0$ if there is none.
 
-Source: J. Nordström, *Pebble games, proof complexity, and time-space trade-offs*, Logical
-Methods in Computer Science 9(3:15) (2013), read as arXiv:1307.3913v3: Section 2.3, Definition
-2.10, p. 15. -/
+Source: introduced here, for the black-white pebbling price $\mathit{BW}\text{-}\mathit{Peb}(G)$
+of J. Nordström, *Pebble games, proof complexity, and time-space trade-offs*, Logical Methods in
+Computer Science 9(3:15) (2013), read as arXiv:1307.3913v3 (Section 2.3, Definition 2.10, p. 15),
+which is stated there for a directed acyclic graph $G$ with a unique sink (p. 14). -/
 noncomputable def bwPebblingPrice (G : Digraph V) (z : V) : ℕ :=
   sInf (Set.range fun P : BlackWhitePebbling G z => P.space)
 
@@ -192,9 +198,10 @@ noncomputable def bwPebblingPrice (G : Digraph V) (z : V) : ℕ :=
 pebbling price $\mathit{Peb}(G)$ is the minimum space of a complete black pebbling of $G$ with
 target $z$, a complete black-white pebbling with no white pebble, read as $0$ if there is none.
 
-Source: J. Nordström, *Pebble games, proof complexity, and time-space trade-offs*, Logical
-Methods in Computer Science 9(3:15) (2013), read as arXiv:1307.3913v3: Section 2.3, Definition
-2.10, p. 15. -/
+Source: introduced here, for the black pebbling price $\mathit{Peb}(G)$ of J. Nordström, *Pebble
+games, proof complexity, and time-space trade-offs*, Logical Methods in Computer Science 9(3:15)
+(2013), read as arXiv:1307.3913v3 (Section 2.3, Definition 2.10, p. 15), which is stated there
+for a directed acyclic graph $G$ with a unique sink (p. 14). -/
 noncomputable def blackPebblingPrice (G : Digraph V) (z : V) : ℕ :=
   sInf ((fun P : BlackWhitePebbling G z => P.space) '' {P | P.IsBlack})
 
