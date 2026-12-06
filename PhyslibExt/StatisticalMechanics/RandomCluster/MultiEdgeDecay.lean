@@ -150,23 +150,29 @@ lemma med_free_centred_mass_eq (m : ℕ) (t : Finset (Sym2 (boxVerts d m))) {p :
 ## C. Translation covariance
 -/
 
+/-- Let `V` and `W` be finite vertex types with decidable equality and `σ : V ≃ W`.
+Relabelling vertices along `σ` preserves multi-edge masses: if the weights satisfy
+`μV (reCfgIso σ ω) = μW ω` for every configuration `ω` on `W`, then the `μV`-mass of `t` equals
+the `μW`-mass of the image of `t` under `σ`. -/
+private lemma med_multiMassProb_reCfgIso {W : Type*} [Fintype W] [DecidableEq W] (σ : V ≃ W)
+    {μV : ConfigSpace (Sym2 V) → ℝ} {μW : ConfigSpace (Sym2 W) → ℝ}
+    (hμ : ∀ ω, μV (reCfgIso σ ω) = μW ω) (t : Finset (Sym2 V)) :
+    med_multiMassProb μV t = med_multiMassProb μW (t.image (Sym2.map σ)) := by
+  unfold med_multiMassProb
+  rw [← cdc_eventMassProb_reCfgIso_inv σ μV μW hμ (med_genericMultiOpenEvent t),
+    med_reCfgIso_preimage σ t]
+
 /-- The wired mass of `t` in `Λ_m` equals the wired mass of `t + v` in `v + Λ_m`. -/
 lemma med_centred_eq_translated_wired (m : ℕ) (v : Site d) (t : Finset (Sym2 (boxVerts d m)))
     {p : ℝ} :
     med_multiMassProb (wiredFkProb (boxGraph d m) (boxBoundary d m) p 2) t
       = med_multiMassProb
           (wiredFkProb (fvs_transBoxGraph d m v) (fvs_transBoxBoundary d m v) p 2)
-          (t.image (Sym2.map (fvs_transEquiv d m v))) := by
-  unfold med_multiMassProb
-  rw [← cdc_eventMassProb_reCfgIso_inv (fvs_transEquiv d m v)
-    (wiredFkProb (boxGraph d m) (boxBoundary d m) p 2)
-    (wiredFkProb (fvs_transBoxGraph d m v) (fvs_transBoxBoundary d m v) p 2)
-    (fun ω => fvs_wiredFkProb_reCfgIso (boxGraph d m) (fvs_transBoxGraph d m v)
+          (t.image (Sym2.map (fvs_transEquiv d m v))) :=
+  med_multiMassProb_reCfgIso (fvs_transEquiv d m v)
+    (fvs_wiredFkProb_reCfgIso (boxGraph d m) (fvs_transBoxGraph d m v)
       (boxBoundary d m) (fvs_transBoxBoundary d m v) (fvs_transEquiv d m v)
-      (fvs_transEquiv_adj d m v) (fvs_transEquiv_boundary d m v) p 2 ω)
-    (med_genericMultiOpenEvent t)]
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  rw [med_reCfgIso_preimage (fvs_transEquiv d m v) t]
+      (fvs_transEquiv_adj d m v) (fvs_transEquiv_boundary d m v) p 2) t
 
 /-- The free mass of `t` in `Λ_m` equals the free mass of `t + v` in `v + Λ_m`. -/
 lemma med_centred_eq_translated_free (m : ℕ) (v : Site d) (t : Finset (Sym2 (boxVerts d m)))
@@ -174,16 +180,10 @@ lemma med_centred_eq_translated_free (m : ℕ) (v : Site d) (t : Finset (Sym2 (b
     med_multiMassProb (fkProb (boxGraph d m) p 2) t
       = med_multiMassProb
           (fkProb (fvs_transBoxGraph d m v) p 2)
-          (t.image (Sym2.map (fvs_transEquiv d m v))) := by
-  unfold med_multiMassProb
-  rw [← cdc_eventMassProb_reCfgIso_inv (fvs_transEquiv d m v)
-    (fkProb (boxGraph d m) p 2)
-    (fkProb (fvs_transBoxGraph d m v) p 2)
-    (fun ω => fvs_fkProb_reCfgIso (boxGraph d m) (fvs_transBoxGraph d m v)
-      (fvs_transEquiv d m v) (fvs_transEquiv_adj d m v) p 2 ω)
-    (med_genericMultiOpenEvent t)]
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  rw [med_reCfgIso_preimage (fvs_transEquiv d m v) t]
+          (t.image (Sym2.map (fvs_transEquiv d m v))) :=
+  med_multiMassProb_reCfgIso (fvs_transEquiv d m v)
+    (fvs_fkProb_reCfgIso (boxGraph d m) (fvs_transBoxGraph d m v)
+      (fvs_transEquiv d m v) (fvs_transEquiv_adj d m v) p 2) t
 
 /-!
 ## D. Limits along boxes
@@ -280,27 +280,12 @@ lemma med_wiredMultiHomogeneous_of_cofinal (v : Site d) (N : ℕ)
       = (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
           : Measure (ConfigSpace (Sym2 (Site d)))).real
             (cdc_multiOpenEvent (t'.image (edgeIncl d N))) := by
-  have hCs := med_centred_tendsto_iv N t hp hp1
-  have hCs' := med_centred_tendsto_iv N t' hp hp1
-  have heqradius : ∀ᶠ m in atTop,
-      (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-          : Measure (ConfigSpace (Sym2 (Site d)))).real
-            (cdc_multiOpenEvent (t.image (edgeIncl d N)))
-        = (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real
-              (cdc_multiOpenEvent (t'.image (edgeIncl d N))) := by
-    filter_upwards [htrans, eventually_ge_atTop N] with m htr hNm
-    rw [med_centred_mass_lift N m hNm t hp hp1, med_centred_mass_lift N m hNm t' hp hp1]
-    rw [med_centred_eq_translated_wired m v (t.image (innerEdgeLE d hNm))]
-    exact htr hNm
-  have hCs_to_s' : Tendsto (fun m => (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-        : Measure (ConfigSpace (Sym2 (Site d)))).real
-          (cdc_multiOpenEvent (t.image (edgeIncl d N)))) atTop
-      (𝓝 ((wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-        : Measure (ConfigSpace (Sym2 (Site d)))).real
-          (cdc_multiOpenEvent (t'.image (edgeIncl d N))))) :=
-    hCs'.congr' (heqradius.mono fun m h => h.symm)
-  exact tendsto_nhds_unique hCs hCs_to_s'
+  refine tendsto_nhds_unique_of_eventuallyEq (med_centred_tendsto_iv N t hp hp1)
+    (med_centred_tendsto_iv N t' hp hp1) ?_
+  filter_upwards [htrans, eventually_ge_atTop N] with m htr hNm
+  rw [med_centred_mass_lift N m hNm t hp hp1, med_centred_mass_lift N m hNm t' hp hp1,
+    med_centred_eq_translated_wired m v (t.image (innerEdgeLE d hNm))]
+  exact htr hNm
 
 /-- If the free mass of `t + v` in `v + Λ_m` eventually equals the free mass of `t'` in `Λ_m`,
 the free infinite-volume measure gives `A_t` and `A_{t'}` the same probability. -/
@@ -316,30 +301,15 @@ lemma med_freeMultiHomogeneous_of_cofinal (v : Site d) (N : ℕ)
       = (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
           : Measure (ConfigSpace (Sym2 (Site d)))).real
             (cdc_multiOpenEvent (t'.image (edgeIncl d N))) := by
-  have hCs := med_free_centred_tendsto_iv N t hp hp1
-  have hCs' := med_free_centred_tendsto_iv N t' hp hp1
-  have heqradius : ∀ᶠ m in atTop,
-      (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-          : Measure (ConfigSpace (Sym2 (Site d)))).real
-            (cdc_multiOpenEvent (t.image (edgeIncl d N)))
-        = (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real
-              (cdc_multiOpenEvent (t'.image (edgeIncl d N))) := by
-    filter_upwards [htrans, eventually_ge_atTop N] with m htr hNm
-    rw [← med_multiEvent_lift N m hNm t, med_free_centred_mass_eq m (t.image (innerEdgeLE d hNm))
-        hp hp1,
-      ← med_multiEvent_lift N m hNm t', med_free_centred_mass_eq m (t'.image (innerEdgeLE d hNm))
-        hp hp1,
-      med_centred_eq_translated_free m v (t.image (innerEdgeLE d hNm))]
-    exact htr hNm
-  have hCs_to_s' : Tendsto (fun m => (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-        : Measure (ConfigSpace (Sym2 (Site d)))).real
-          (cdc_multiOpenEvent (t.image (edgeIncl d N)))) atTop
-      (𝓝 ((freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
-        : Measure (ConfigSpace (Sym2 (Site d)))).real
-          (cdc_multiOpenEvent (t'.image (edgeIncl d N))))) :=
-    hCs'.congr' (heqradius.mono fun m h => h.symm)
-  exact tendsto_nhds_unique hCs hCs_to_s'
+  refine tendsto_nhds_unique_of_eventuallyEq (med_free_centred_tendsto_iv N t hp hp1)
+    (med_free_centred_tendsto_iv N t' hp hp1) ?_
+  filter_upwards [htrans, eventually_ge_atTop N] with m htr hNm
+  rw [← med_multiEvent_lift N m hNm t, med_free_centred_mass_eq m (t.image (innerEdgeLE d hNm))
+      hp hp1,
+    ← med_multiEvent_lift N m hNm t', med_free_centred_mass_eq m (t'.image (innerEdgeLE d hNm))
+      hp hp1,
+    med_centred_eq_translated_free m v (t.image (innerEdgeLE d hNm))]
+  exact htr hNm
 
 /-!
 ## G. Placements and translation invariance

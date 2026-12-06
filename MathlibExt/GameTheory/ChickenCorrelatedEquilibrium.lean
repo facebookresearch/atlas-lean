@@ -34,6 +34,27 @@ private theorem sum_fin_two_pi (f : (Fin 2 → Fin 2) → ℝ) :
   rw [← add_assoc]
   rfl
 
+/-- For a distribution `p` on `Fin 2`, the weight of `0` is one minus the weight of `1`. -/
+private theorem weights_zero_eq_one_sub (p : StdSimplex ℝ (Fin 2)) :
+    p.weights 0 = 1 - p.weights 1 := by
+  exact eq_sub_of_add_eq p.total_fin_two
+
+/-- In Chicken, for a mixed profile `σ` assigning to each player a real probability
+distribution on the two actions, each player `i : Fin 2` has expected payoff for staying
+minus leaving equal to `1 - 4 * q`, where `q` is the opponent's probability of staying. -/
+private theorem chicken_stay_sub_leave (σ : Fin 2 → StdSimplex ℝ (Fin 2)) (i : Fin 2) :
+    MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
+        (fun i s => -chickenCost i s) σ i 1 -
+      MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
+        (fun i s => -chickenCost i s) σ i 0
+      = 1 - 4 * (σ (1 - i)).weights 1 := by
+  fin_cases i <;>
+  · simp only [MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff,
+      MathlibExt.GameTheory.MixedNashExistence.expectedPayoff, sum_fin_two_pi]
+    simp [Fin.prod_univ_two, Function.update, StdSimplex.weights_single, chickenCost,
+      weights_zero_eq_one_sub]
+    ring
+
 /-- The probabilities of staying determine the three Nash equilibria of Chicken. -/
 private theorem isMixedNash_chicken_iff (σ : Fin 2 → StdSimplex ℝ (Fin 2)) :
     IsMixedNash (fun i s => -chickenCost i s) σ ↔
@@ -43,62 +64,23 @@ private theorem isMixedNash_chicken_iff (σ : Fin 2 → StdSimplex ℝ (Fin 2)) 
   rw [isMixedNash_iff_support]
   -- Against stay probability `q`, the payoff for staying minus leaving is `1 - 4 * q`.
   -- Use the two support inequalities for each player, including the pure endpoints.
-  have hleave0 : (σ 0).weights 0 = 1 - (σ 0).weights 1 := by
-    have htotal := (σ 0).total_of_fintype
-    rw [Fin.sum_univ_two] at htotal
-    linarith
-  have hleave1 : (σ 1).weights 0 = 1 - (σ 1).weights 1 := by
-    have htotal := (σ 1).total_of_fintype
-    rw [Fin.sum_univ_two] at htotal
-    linarith
-  have U00 : MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
-      (fun i s => -chickenCost i s) σ 0 0
-      = 5 * (σ 1).weights 0 + 3 * (σ 1).weights 1 := by
-    simp only [MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff,
-      MathlibExt.GameTheory.MixedNashExistence.expectedPayoff, sum_fin_two_pi]
-    simp [Fin.prod_univ_two, Function.update, StdSimplex.weights_single, chickenCost]
-    ring
-  have U01 : MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
-      (fun i s => -chickenCost i s) σ 0 1 = 6 * (σ 1).weights 0 := by
-    simp only [MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff,
-      MathlibExt.GameTheory.MixedNashExistence.expectedPayoff, sum_fin_two_pi]
-    simp [Fin.prod_univ_two, Function.update, StdSimplex.weights_single, chickenCost]
-    ring
-  have U10 : MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
-      (fun i s => -chickenCost i s) σ 1 0
-      = 5 * (σ 0).weights 0 + 3 * (σ 0).weights 1 := by
-    simp only [MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff,
-      MathlibExt.GameTheory.MixedNashExistence.expectedPayoff, sum_fin_two_pi]
-    simp [Fin.prod_univ_two, Function.update, StdSimplex.weights_single, chickenCost]
-    ring
-  have U11 : MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
-      (fun i s => -chickenCost i s) σ 1 1 = 6 * (σ 0).weights 0 := by
-    simp only [MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff,
-      MathlibExt.GameTheory.MixedNashExistence.expectedPayoff, sum_fin_two_pi]
-    simp [Fin.prod_univ_two, Function.update, StdSimplex.weights_single, chickenCost]
-    ring
   have Udiff0 : MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
         (fun i s => -chickenCost i s) σ 0 1 -
         MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
         (fun i s => -chickenCost i s) σ 0 0
-      = 1 - 4 * (σ 1).weights 1 := by
-    rw [hleave1] at U00 U01
-    linarith
+      = 1 - 4 * (σ 1).weights 1 := chicken_stay_sub_leave σ 0
   have Udiff1 : MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
         (fun i s => -chickenCost i s) σ 1 1 -
         MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff
         (fun i s => -chickenCost i s) σ 1 0
-      = 1 - 4 * (σ 0).weights 1 := by
-    rw [hleave0] at U10 U11
-    linarith
-  clear U00 U01 U10 U11
+      = 1 - 4 * (σ 0).weights 1 := chicken_stay_sub_leave σ 1
   constructor
   · intro h
     by_cases hp0 : (σ 0).weights 1 = 0
     · by_cases hq1 : (σ 1).weights 1 = 1
       · exact Or.inl ⟨hp0, hq1⟩
       · have hsupp1 : (σ 1).weights 0 ≠ 0 := by
-          rw [hleave1]
+          rw [weights_zero_eq_one_sub]
           intro hc
           apply hq1
           linarith
@@ -112,7 +94,7 @@ private theorem isMixedNash_chicken_iff (σ : Fin 2 → StdSimplex ℝ (Fin 2)) 
           have hcontra : (1 : ℝ) ≤ 0 := by linarith [Udiff1, h11, hp1]
           norm_num at hcontra
       · have hsupp0 : (σ 0).weights 0 ≠ 0 := by
-          rw [hleave0]
+          rw [weights_zero_eq_one_sub]
           intro hc
           apply hp1
           linarith
@@ -122,7 +104,7 @@ private theorem isMixedNash_chicken_iff (σ : Fin 2 → StdSimplex ℝ (Fin 2)) 
         have hq0 : (σ 1).weights 1 ≠ 0 := by rw [hq]; norm_num
         have hq1' : (σ 1).weights 1 ≠ 1 := by rw [hq]; norm_num
         have hsupp1 : (σ 1).weights 0 ≠ 0 := by
-          rw [hleave1]
+          rw [weights_zero_eq_one_sub]
           intro hc
           apply hq1'
           linarith
@@ -130,13 +112,9 @@ private theorem isMixedNash_chicken_iff (σ : Fin 2 → StdSimplex ℝ (Fin 2)) 
         have h11 := h 1 1 hq0 0
         have hp : (σ 0).weights 1 = 1 / 4 := by linarith [Udiff1, h10, h11]
         exact Or.inr (Or.inr ⟨hp, hq⟩)
-  · rintro (⟨hp0, hq1⟩ | ⟨hp1, hq0⟩ | ⟨hp, hq⟩)
-    · intro i a ha b
-      fin_cases i <;> fin_cases a <;> fin_cases b <;> simp_all <;> linarith [Udiff0, Udiff1]
-    · intro i a ha b
-      fin_cases i <;> fin_cases a <;> fin_cases b <;> simp_all <;> linarith [Udiff0, Udiff1]
-    · intro i a ha b
-      fin_cases i <;> fin_cases a <;> fin_cases b <;> simp_all <;> linarith [Udiff0, Udiff1]
+  · rintro (⟨hp0, hq1⟩ | ⟨hp1, hq0⟩ | ⟨hp, hq⟩) <;> intro i a ha b <;>
+      fin_cases i <;> fin_cases a <;> fin_cases b <;> simp_all [weights_zero_eq_one_sub] <;>
+      linarith [Udiff0, Udiff1]
 
 /-- The linear score `p(leave, leave) - 9 * p(stay, stay)`. -/
 private def chickenHullScore : ((Fin 2 → Fin 2) → ℝ) →ₗ[ℝ] ℝ where
@@ -160,13 +138,9 @@ theorem chickenCE_separates_mixedNash :
   · change 0 < chickenCE ![0, 0] - 9 * chickenCE ![1, 1]
     norm_num [chickenCE]
   · intro σ hnash
-    have hleave (i : Fin 2) : (σ i).weights 0 = 1 - (σ i).weights 1 := by
-      have htotal := (σ i).total_of_fintype
-      rw [Fin.sum_univ_two] at htotal
-      linarith
     change productDist (fun i => (σ i).weights) ![0, 0] -
       9 * productDist (fun i => (σ i).weights) ![1, 1] = 0
     rcases (isMixedNash_chicken_iff σ).mp hnash with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩ <;>
-      norm_num [productDist, Fin.prod_univ_two, hleave, h₀, h₁]
+      norm_num [productDist, Fin.prod_univ_two, weights_zero_eq_one_sub, h₀, h₁]
 
 end MathlibExt.GameTheory.CorrelatedEquilibrium
