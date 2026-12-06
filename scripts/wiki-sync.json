@@ -33605,6 +33605,8 @@
 "Cslib.Crypto.Framework.oracleBoundedWith_sampleThen": "5e5edf6356c78e58",
 "Cslib.Crypto.Framework.oracleBounded_simulate": "b69b144f3fabb757",
 "Cslib.Crypto.Framework.pick": "ed8a5250d35a60b4",
+"Cslib.Crypto.Framework.plaintextIntegrity": "6b396f21e8ab7be5",
+"Cslib.Crypto.Framework.ptxtGame": "12ff45396600a4d3",
 "Cslib.Crypto.Framework.pubCcaAdvantage": "76e8dc5327a844d7",
 "Cslib.Crypto.Framework.pubCcaExp": "38b51d7346d00579",
 "Cslib.Crypto.Framework.pubCcaGame": "2da107ce157bddf5",
