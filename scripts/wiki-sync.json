@@ -151381,6 +151381,7 @@
 "SimpleGraph.eq_square_iff": "10e108f33cb849b4",
 "SimpleGraph.exists_adj_of_mem_externalNeighborSet": "107e4529b52ff38a",
 "SimpleGraph.exists_attains_hypercubeTuranNumber": "f31ed67bc0bc1098",
+"SimpleGraph.exists_defectiveColoring": "9cbb538f0884bfe3",
 "SimpleGraph.exists_dominationNumber_eq_card": "ef0d635e3c45a374",
 "SimpleGraph.exists_free_copyCount_eq_generalizedExtremalNumber": "827a684ae8363c89",
 "SimpleGraph.exists_indepDominationNumber_eq_card": "23bc2f492cec9ef6",
