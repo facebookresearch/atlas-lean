@@ -34636,6 +34636,7 @@
 "Cslib.Crypto.PublicKey.Lattice.variance_centeredBinomial": "2c5a3641eb8338e0",
 "Cslib.Crypto.PublicKey.Lattice.vecMul_gadgetMatrix": "23e8e83257610811",
 "Cslib.Crypto.PublicKey.MLKEM.coefficientCompression": "6c7a6d667dbfc2d8",
+"Cslib.Crypto.PublicKey.MLKEM.coefficientCompression_spec": "9d75a9312437f4c9",
 "Cslib.Crypto.PublicKey.MLKEM.compressPolynomial": "84771dead0545166",
 "Cslib.Crypto.PublicKey.MLKEM.compressPolynomial_mk_apply": "f7255fd96f3aad6f",
 "Cslib.Crypto.PublicKey.MLKEM.compress_eq_of_mem_Ico": "e32b93a1a6d5cb4f",
