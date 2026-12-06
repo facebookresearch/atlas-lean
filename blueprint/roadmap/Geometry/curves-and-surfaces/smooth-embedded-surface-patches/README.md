@@ -9,3 +9,4 @@ How can one tell that a subset of Euclidean three-space is a smooth sheet, and w
 - [Reading lengths from a pair of parameters](length-in-parameters.md)
 - [Unsigned area on one patch and across charts](unsigned-area.md)
 - [Normal lines with and without a global choice of side](normal-lines-and-sides.md)
+- [Fundamental forms, Theorema Egregium, and Gauss–Bonnet](fundamental-forms-and-gauss-bonnet/README.md)
