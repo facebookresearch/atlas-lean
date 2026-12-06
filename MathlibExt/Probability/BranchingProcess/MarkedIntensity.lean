@@ -32,8 +32,9 @@ namespace MathlibExt.Probability.MarkedBranching
 
 variable {E Ω : Type*} [MeasurableSpace Ω]
 
-/-- The first-moment functional of a random finite configuration. Use on integrable
-observables; this is an ordinary Bochner expectation, not a probability of a configuration. -/
+/-- The first-moment functional of a random finite configuration `X` under `P`:
+`moment P X f = ∫ (∑_{p ∈ X ω} f p) dP(ω)`, a Bochner integral, which is `0` when the
+integrand is not integrable. -/
 noncomputable def moment (P : Measure Ω) (X : Ω → Config E) (f : ℕ × E → ℝ) : ℝ :=
   ∫ ω, sumAtoms f (X ω) ∂P
 
@@ -45,7 +46,8 @@ theorem integrable_sumAtoms {P : Measure Ω} {X : Ω → Config E} {f : ℕ × E
   apply (hN.const_mul C).mono' hm
   exact ae_of_all _ fun ω => by simpa [Real.norm_eq_abs, mul_comm] using abs_sumAtoms_le hf (X ω)
 
-/-- With one generation-zero particle the entire initial intensity is the law of its mark. -/
+/-- For a configuration of one generation-zero particle with mark `Y`, the first moment of
+`atGen m θ` is `∫ θ (Y ω) dP(ω)` if `m = 0`, and `0` otherwise, for any measure `P`. -/
 theorem moment_singleton (P : Measure Ω) (Y : Ω → E) (m : ℕ) (θ : E → ℝ) :
     moment P (fun ω => (0, Y ω) ::ₘ (0 : Config E)) (atGen m θ) =
       if m = 0 then ∫ ω, θ (Y ω) ∂P else 0 := by
@@ -53,12 +55,13 @@ theorem moment_singleton (P : Measure Ω) (Y : Ω → E) (m : ℕ) (θ : E → �
 
 variable [MeasurableSpace E]
 
-/-- The unnormalized empirical measure of generation `m`. -/
+/-- The unnormalized empirical measure of generation `m`: `∑_{(m, x) ∈ η} δ_x`, counting
+multiplicity. -/
 noncomputable def empirical (m : ℕ) (η : Config E) : Measure E :=
   sumAtoms (atGen m (fun x => Measure.dirac x)) η
 
-/-- The mean of the random empirical measure. Its evaluation formulas require the displayed
-random measure to be measurable; its finiteness requires a first moment, not just finite paths. -/
+/-- The intensity of generation `m`: the mean `P.bind (ω ↦ empirical m (X ω))` of the random
+empirical measure. The Giry bind gives `0` when `ω ↦ empirical m (X ω)` is not measurable. -/
 noncomputable def intensity (P : Measure Ω) (X : Ω → Config E) (m : ℕ) : Measure E :=
   P.bind (fun ω => empirical m (X ω))
 
@@ -74,8 +77,8 @@ private theorem lintegral_empirical (m : ℕ) (η : Config E) {g : E → ℝ≥0
     rw [ih]
     by_cases h : p.1 = m <;> simp [atGen, h, lintegral_dirac' _ hg]
 
-/-- Nonnegative tests identify the intensity as the expectation of the counting measure,
-including when only its extended mass is known. -/
+/-- If `ω ↦ empirical m (X ω)` is a.e. measurable and `g ≥ 0` is measurable, then
+`∫⁻ g d(intensity P X m) = ∫⁻ (∑_{(m, x) ∈ X ω} g x) dP(ω)`. -/
 theorem lintegral_intensity (P : Measure Ω) (X : Ω → Config E) (m : ℕ)
     (hX : AEMeasurable (fun ω => empirical m (X ω)) P) {g : E → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ x, g x ∂(intensity P X m) = ∫⁻ ω, sumAtoms (atGen m g) (X ω) ∂P := by

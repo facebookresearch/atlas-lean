@@ -47,7 +47,8 @@ variable {E V : Type*}
 /-- An unordered finite collection of generation-mark pairs, with repetitions. -/
 abbrev Config (E : Type*) := Multiset (ℕ × E)
 
-/-- Pair a finite counting measure with a test, counting every occurrence. -/
+/-- The pairing of a configuration `η` with a test `f`: `∑_{p ∈ η} f p`, counting every
+occurrence. -/
 def sumAtoms [AddCommMonoid V] (f : ℕ × E → V) (η : Config E) : V := (η.map f).sum
 
 @[simp] theorem sumAtoms_zero [AddCommMonoid V] (f : ℕ × E → V) : sumAtoms f 0 = 0 := by
@@ -81,8 +82,10 @@ theorem abs_sumAtoms_le {f : ℕ × E → ℝ} {K : ℝ} (hf : ∀ p, |f p| ≤ 
     simp only [sumAtoms_cons, Multiset.card_cons, Nat.cast_succ, add_mul, one_mul]
     exact (abs_add_le _ _).trans ((add_le_add (hf a) ih).trans_eq (add_comm ..))
 
-/-- The configuration generator, with rates frozen at one time. The sum is over occurrences,
-not the support. In both jump targets `rest` is missing exactly one occurrence of `p`. -/
+/-- The configuration generator at frozen rates: for `F` and `η`, the sum over the occurrences
+`p = (k, x)` of `η`, with `rest = η - {p}` and `child = (k + 1, x)`, of
+`A (y ↦ F ((k, y) + rest) - F rest) x + b x (F (child + child + rest) - F η) + d x (F rest - F η)`.
+The motion term matches the usual generator when `A` sends constants to `0`. -/
 noncomputable def generator (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0) (F : Config E → ℝ)
     (η : Config E) : ℝ := by
   classical
@@ -93,8 +96,9 @@ noncomputable def generator (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0
       (b p.2 : ℝ) * (F (child ::ₘ child ::ₘ rest) - F η) +
       (d p.2 : ℝ) * (F rest - F η)) η
 
-/-- The single-particle test obtained by restricting the configuration generator to additive
-observables. Both children keep their parent's mark, not their parent's generation. -/
+/-- The single-particle drift of an additive test `f` at `p = (k, x)`:
+`A (y ↦ f (k, y)) x + 2 b x f (k + 1, x) - (b x + d x) f p`. Both children keep their parent's
+mark and move to generation `k + 1`. -/
 noncomputable def drift (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0) (f : ℕ × E → ℝ)
     (p : ℕ × E) : ℝ :=
   A (fun y => f (p.1, y)) p.2 + 2 * (b p.2 : ℝ) * f (p.1 + 1, p.2) -
@@ -113,7 +117,8 @@ theorem generator_sumAtoms (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0)
   rw [← hrest]
   ring
 
-/-- A mark test supported on one generation. -/
+/-- The test supported on generation `m`: `atGen m θ (k, x) = θ x` if `k = m`, and `0`
+otherwise. -/
 def atGen [Zero V] (m : ℕ) (θ : E → V) (p : ℕ × E) : V := if p.1 = m then θ p.2 else 0
 
 /-- Generation zero receives no incoming particles. -/
@@ -141,8 +146,9 @@ theorem drift_total (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0) (θ : 
     drift A b d (fun q => θ q.2) p = A θ p.2 + ((b p.2 : ℝ) - d p.2) * θ p.2 := by
   unfold drift; ring
 
-/-- The backward mark operator on `ℝⁿ` for drift `-∇Ψ` and covariance `τ I` per unit time.
-This is the differential expression on smooth tests, not an identification of an SDE law. -/
+/-- The backward mark operator on `ℝⁿ` for drift `-∇Ψ` and covariance `τ I` per unit time:
+`θ ↦ -∇Ψ · ∇θ + (τ/2) Δθ`, with `Δθ = div ∇θ`. This is the differential expression on smooth
+tests, not an identification of an SDE law. -/
 noncomputable def gradientMotion {n : ℕ} (τ : ℝ≥0) (Ψ θ : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   -(∑ i, FokkerPlanck.pderiv i Ψ x * FokkerPlanck.pderiv i θ x) +
     (τ : ℝ) / 2 * FokkerPlanck.divergence (FokkerPlanck.grad θ) x
