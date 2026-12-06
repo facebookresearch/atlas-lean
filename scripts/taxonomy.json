@@ -25916,6 +25916,7 @@
   "WantedExt/Probability/RandomWalkFavouriteSitesErdosProblem1166Wanted": {"to": "Probability/random-walks", "title": "Favourite sites of random walks"},
   "WantedExt/Probability/RecursiveIndependenceWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Differential expression and abundance testing"},
   "WantedExt/Probability/ReducedSplittingTreeWanted": {"to": "Biology/coalescent-theory", "title": "Partition-valued Kingman coalescent"},
+  "WantedExt/Probability/RewindingBoundedAtomsWanted": {"to": "Probability/foundations", "title": "Distributional Problems and Rewinding"},
   "WantedExt/Probability/ScottishBook161Wanted": {"to": "Probability/central-limit-theorems", "title": "Lacunary central limit theorem"},
   "WantedExt/Probability/SeriesParallelDistanceExponentAMR99Problem0069Wanted": {"to": "Probability/branching-processes", "title": "Random series-parallel graphs"},
   "WantedExt/Probability/SignMatrixSingularityOWR17469Problem006Wanted": {"to": "Probability/high-dimensional-probability", "title": "Singularity of random sign matrices"},
