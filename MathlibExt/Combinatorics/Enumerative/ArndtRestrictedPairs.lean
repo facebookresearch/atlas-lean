@@ -10,7 +10,12 @@ module
 
 public import Mathlib.Algebra.Polynomial.Coeff
 public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
+public import MathlibExt.NumberTheory.PadovanSequence
+import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.RingTheory.PowerSeries.WellKnown
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Ring
 
 /-!
 # The restricted Arndt generating function
@@ -19,13 +24,20 @@ Splitting off the first two parts of a tuple leaves another Arndt composition. G
 both weights counts each descending allowed pair separately, even at the same total weight.
 For a lower bound `ℓ ≥ 1` on all parts, clearing the two geometric denominators of the singleton
 and pair series gives the formula for the bivariate generating function.
+For all-even or all-odd parts, the smaller part of each descending pair determines the
+pair at a fixed weight. Clearing the factors $1-x^2$ and $1-x^4$ gives the two parity
+identities. All parts are positive, including in the even case.
+For parts at most three, specializing the length variable to $1$ and cancelling $1+x^2$
+gives the Padovan recurrence, including the initial count for the empty composition.
 
 ## References
 
 * Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt Compositions with
   Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer Sequences 28 (2025),
-  Article 25.3.6, Section 2, Theorem 1 and Corollary 6 (p. 8).
+  Article 25.3.6, pp. 1–20, Section 2, Theorem 1 and Corollaries 6 (p. 8) and 7 (p. 9).
   https://cs.uwaterloo.ca/journals/JIS/VOL28/Ramirez/ramirez19.pdf
+  For the bounded-part count, see also Theorem 2 (p. 5); its proof here uses the generating
+  function rather than the paper's bijection.
 -/
 
 namespace MetaMathlibExt
@@ -304,6 +316,247 @@ theorem arndtGF_ge_mul (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
     _ = (arndtGF (fun i => ℓ ≤ i) * (1 - PowerSeries.C (Polynomial.X ^ 2) * Q)) *
           (1 - PowerSeries.X ^ 2) * (1 - PowerSeries.X) := by rw [← hQ']; ring
     _ = _ := by rw [hpair, ← hP]; ring
+
+private abbrev parityParts (r n : ℕ) := 0 < n ∧ n % 2 = r
+
+-- A pair of weight `n` is determined by its smaller part `2 - r + 2 * j`.
+open Finset in
+private lemma card_pairs_parity (r n : ℕ) (hr : r ≤ 1) :
+    (RestrictedArndt.pairs (parityParts r) n).card =
+      if n % 2 = 0 then (n + 2 - 2 * (2 - r)) / 4 else 0 := by
+  let d := 2 - r
+  have hd : 0 < d ∧ d % 2 = r := by dsimp [d]; omega
+  change (RestrictedArndt.pairs (parityParts r) n).card =
+    if n % 2 = 0 then (n + 2 - 2 * d) / 4 else 0
+  by_cases hn : n % 2 = 0
+  · rw [ite_eq_left hn, ← card_range ((n + 2 - 2 * d) / 4)]
+    apply card_nbij' (fun p : ℕ × ℕ => (p.2 - d) / 2) (fun j => (n - (d + 2 * j), d + 2 * j))
+    · rintro ⟨a, b⟩ hp
+      obtain ⟨_, hba, _, hb, hs⟩ := (RestrictedArndt.mem_pairs (parityParts r)).mp hp
+      change 0 < b ∧ b % 2 = r at hb
+      apply mem_range.mpr
+      change (b - d) / 2 < (n + 2 - 2 * d) / 4
+      dsimp [d] at hd ⊢
+      omega
+    · intro j hj
+      have hj' := mem_range.mp hj
+      apply (RestrictedArndt.mem_pairs (parityParts r)).mpr
+      dsimp only [parityParts, Prod.fst, Prod.snd]
+      exact ⟨by omega, by omega, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩, by omega⟩
+    · rintro ⟨a, b⟩ hp
+      obtain ⟨_, _, _, hb, hs⟩ := (RestrictedArndt.mem_pairs (parityParts r)).mp hp
+      change 0 < b ∧ b % 2 = r at hb
+      change (n - (d + 2 * ((b - d) / 2)), d + 2 * ((b - d) / 2)) = (a, b)
+      dsimp [d] at hd ⊢
+      congr 1 <;> omega
+    · intro j _
+      change (d + 2 * j - d) / 2 = j
+      omega
+  · rw [ite_eq_right hn]
+    apply card_eq_zero.mpr
+    apply eq_empty_iff_forall_notMem.mpr
+    rintro ⟨a, b⟩ hp
+    obtain ⟨_, _, ha, hb, hs⟩ := (RestrictedArndt.mem_pairs (parityParts r)).mp hp
+    change 0 < a ∧ a % 2 = r at ha
+    change 0 < b ∧ b % 2 = r at hb
+    omega
+
+open PowerSeries in
+private lemma parityTail_mul_one_sub_X_sq (d : ℕ) :
+    (mk fun n => if d ≤ n ∧ n % 2 = d % 2 then (1 : Polynomial ℤ) else 0) *
+      (1 - X ^ 2) = X ^ d := by
+  apply PowerSeries.ext
+  intro n
+  simp only [mul_sub, mul_one, map_sub, coeff_mk, coeff_mul_X_pow', coeff_X_pow]
+  by_cases hn : n = d
+  · subst n
+    have h : 2 ≤ d → ¬ (d ≤ d - 2 ∧ (d - 2) % 2 = d % 2) := by omega
+    by_cases h₂ : 2 ≤ d
+    · simp [h₂, h h₂]
+    · simp [h₂]
+  · by_cases h : d ≤ n ∧ n % 2 = d % 2
+    · have h₂ : 2 ≤ n := by omega
+      have h' : d ≤ n - 2 ∧ (n - 2) % 2 = d % 2 := by omega
+      simp [h, h₂, h', hn]
+    · by_cases h₂ : 2 ≤ n
+      · have h' : ¬ (d ≤ n - 2 ∧ (n - 2) % 2 = d % 2) := by omega
+        simp [h, h₂, h', hn]
+      · simp [h, h₂, hn]
+
+open PowerSeries in
+private lemma arndtGF_parity_mul (r : ℕ) (hr : r ≤ 1) :
+    arndtGF (fun i => i % 2 = r) *
+        ((1 - X ^ 4) * (1 - X ^ 2) - X ^ (2 * (2 - r) + 2) * C (Polynomial.X ^ 2)) =
+      (1 - X ^ 4) * (1 - X ^ 2 + X ^ (2 - r) * C Polynomial.X) := by
+  let d := 2 - r
+  have hd : d % 2 = r := by dsimp [d]; omega
+  let P := mk fun n => if parityParts r n then (1 : Polynomial ℤ) else 0
+  let Q := mk fun n => ((RestrictedArndt.pairs (parityParts r) n).card : Polynomial ℤ)
+  have hpair : arndtGF (parityParts r) * (1 - C (Polynomial.X ^ 2) * Q) =
+      1 + C Polynomial.X * P := arndtGF_mul_one_sub_pairs _ (by simp [parityParts])
+  have hP : P * (1 - X ^ 2) = X ^ d := by
+    have h (n : ℕ) : parityParts r n ↔ d ≤ n ∧ n % 2 = d % 2 := by
+      dsimp [parityParts, d] at *
+      omega
+    simpa only [P, h] using parityTail_mul_one_sub_X_sq d
+  have hQ : Q * (1 - X ^ 4) =
+      mk (fun n => if 2 * d + 2 ≤ n ∧ n % 2 = (2 * d + 2) % 2 then (1 : Polynomial ℤ) else 0) := by
+    apply PowerSeries.ext
+    intro n
+    simp only [Q, mul_sub, mul_one, map_sub, coeff_mul_X_pow', coeff_mk, card_pairs_parity r _ hr]
+    change ((if n % 2 = 0 then (n + 2 - 2 * d) / 4 else 0 : ℕ) : Polynomial ℤ) -
+      (if 4 ≤ n then ((if (n - 4) % 2 = 0 then (n - 4 + 2 - 2 * d) / 4 else 0 : ℕ) :
+        Polynomial ℤ) else 0) =
+      if 2 * d + 2 ≤ n ∧ n % 2 = (2 * d + 2) % 2 then 1 else 0
+    have hd0 : 0 < d := by dsimp [d]; omega
+    rw [show (2 * d + 2) % 2 = 0 by omega]
+    by_cases hn : n % 2 = 0
+    · by_cases h : 2 * d + 2 ≤ n
+      · have h₄ : 4 ≤ n := by omega
+        have hn' : (n - 4) % 2 = 0 := by omega
+        have hstep : (n + 2 - 2 * d) / 4 = (n - 4 + 2 - 2 * d) / 4 + 1 := by omega
+        simp [hn, h, h₄, hn', hstep]
+      · have hz : (n + 2 - 2 * d) / 4 = 0 := by omega
+        have hz' : (n - 4 + 2 - 2 * d) / 4 = 0 := by omega
+        simp [h, hz, hz']
+    · by_cases h₄ : 4 ≤ n
+      · have hn' : (n - 4) % 2 ≠ 0 := by omega
+        simp [hn, h₄, hn']
+      · simp [hn, h₄]
+  have hQ' : Q * (1 - X ^ 4) * (1 - X ^ 2) = X ^ (2 * d + 2) := by
+    rw [hQ, parityTail_mul_one_sub_X_sq]
+  have hpos : arndtGF (parityParts r) = arndtGF (fun i => i % 2 = r) := by
+    apply PowerSeries.ext
+    intro n
+    simp only [coeff_arndtGF, arndtCompositionCount_pos_and]
+  rw [← hpos]
+  calc
+    _ = (arndtGF (parityParts r) * (1 - C (Polynomial.X ^ 2) * Q)) *
+        (1 - X ^ 4) * (1 - X ^ 2) := by rw [← hQ']; ring
+    _ = _ := by rw [hpair, ← hP]; ring
+
+/-- **Generating functions of Arndt compositions with even parts and with odd parts.** Let
+$A_E(x, y)$ and $A_O(x, y)$ be the formal power series in $x$ over $\mathbb{Z}[y]$ whose
+coefficient of $x^n y^k$ is the number of Arndt compositions of $n$ with $k$ parts, all even,
+respectively all odd. Then
+$$A_E(x, y) \left(1 - x^2 - x^4 + x^6 (1 - y^2)\right) = (1 - x^4)\left(1 - x^2 (1 - y)\right)$$
+and
+$$A_O(x, y) \left(1 - x^2 + x^6 - x^4 (1 + y^2)\right) = (1 - x^4)(1 - x^2 + x y).$$
+
+Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
+Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
+Sequences 28 (2025), Article 25.3.6, Corollary 7 (`jis-2025-25.3.6-cor-7`). -/
+theorem arndtGF_even_odd_mul :
+    arndtGF (fun i => i % 2 = 0) *
+          (1 - PowerSeries.X ^ 2 - PowerSeries.X ^ 4 +
+            PowerSeries.X ^ 6 * (1 - PowerSeries.C (Polynomial.X ^ 2))) =
+        (1 - PowerSeries.X ^ 4) *
+          (1 - PowerSeries.X ^ 2 * (1 - PowerSeries.C Polynomial.X)) ∧
+      arndtGF (fun i => i % 2 = 1) *
+          (1 - PowerSeries.X ^ 2 + PowerSeries.X ^ 6 -
+            PowerSeries.X ^ 4 * (1 + PowerSeries.C (Polynomial.X ^ 2))) =
+        (1 - PowerSeries.X ^ 4) *
+          (1 - PowerSeries.X ^ 2 + PowerSeries.X * PowerSeries.C Polynomial.X) := by
+  constructor
+  · have h := arndtGF_parity_mul 0 (by decide)
+    norm_num at h
+    simp only [map_pow]
+    ring_nf at h ⊢
+    exact h
+  · have h := arndtGF_parity_mul 1 (by decide)
+    norm_num at h
+    simp only [map_pow]
+    ring_nf at h ⊢
+    exact h
+
+open PowerSeries in
+private theorem arndtGF_le_three_polynomial_identity :
+    PowerSeries.map (Polynomial.evalRingHom (1 : ℤ))
+        (arndtGF (fun i => 0 < i ∧ i ≤ 3)) * (1 - X ^ 2 - X ^ 3) = 1 + X := by
+  let S := fun i : ℕ => 0 < i ∧ i ≤ 3
+  have hpair (n : ℕ) : (RestrictedArndt.pairs S n).card =
+      if n = 3 ∨ n = 4 ∨ n = 5 then 1 else 0 := by
+    by_cases hn : n ≤ 5
+    · interval_cases n <;> decide
+    · have hE : RestrictedArndt.pairs S n = ∅ := by
+        apply Finset.eq_empty_iff_forall_notMem.mpr
+        rintro ⟨a, b⟩ h
+        obtain ⟨_, hba, ha, _, hab⟩ := (RestrictedArndt.mem_pairs S).mp h
+        exact (by have := ha.2; omega : False)
+      simp [hE, show n ≠ 3 by omega, show n ≠ 4 by omega, show n ≠ 5 by omega]
+  have hQ : (mk fun n => ((RestrictedArndt.pairs S n).card : Polynomial ℤ)) =
+      X ^ 3 + X ^ 4 + X ^ 5 := by
+    apply PowerSeries.ext
+    intro n
+    simp only [coeff_mk, hpair, map_add, coeff_X_pow]
+    by_cases h3 : n = 3 <;> by_cases h4 : n = 4 <;> by_cases h5 : n = 5 <;>
+      simp_all [eq_comm]
+  have hP : (mk fun n => if S n then (1 : Polynomial ℤ) else 0) = X ^ 1 + X ^ 2 + X ^ 3 := by
+    apply PowerSeries.ext
+    intro n
+    have h : S n ↔ n = 1 ∨ n = 2 ∨ n = 3 := by dsimp [S]; omega
+    simp only [coeff_mk, h, map_add, coeff_X_pow]
+    by_cases h1 : n = 1 <;> by_cases h2 : n = 2 <;> by_cases h3 : n = 3 <;>
+      simp_all [eq_comm]
+  have h := arndtGF_mul_one_sub_pairs S (by decide)
+  change arndtGF S * (1 - C (Polynomial.X ^ 2) *
+    (mk fun n => ((RestrictedArndt.pairs S n).card : Polynomial ℤ))) = _ at h
+  rw [hQ, hP] at h
+  let A := PowerSeries.map (Polynomial.evalRingHom (1 : ℤ)) (arndtGF S)
+  have he : A * (1 - (X ^ 3 + X ^ 4 + X ^ 5)) = 1 + (X + X ^ 2 + X ^ 3) := by
+    simpa [A] using congrArg (PowerSeries.map (Polynomial.evalRingHom (1 : ℤ))) h
+  have hfactor : A * (1 - X ^ 2 - X ^ 3) * (1 + X ^ 2) = (1 + X) * (1 + X ^ 2) := calc
+    _ = A * (1 - (X ^ 3 + X ^ 4 + X ^ 5)) := by ring
+    _ = 1 + (X + X ^ 2 + X ^ 3) := he
+    _ = _ := by ring
+  have hnz : (1 + X ^ 2 : PowerSeries ℤ) ≠ 0 := by
+    intro hnz
+    have h0 := congrArg (PowerSeries.coeff 0) hnz
+    norm_num [coeff_X_pow, coeff_one] at h0
+  exact mul_right_cancel₀ hnz hfactor
+
+open PowerSeries in
+/-- **Arndt compositions with parts at most 3 and the Padovan numbers.** For every $n \ge 0$, the
+number of Arndt compositions of $n$ (compositions $(\sigma_1, \dots, \sigma_k)$ with
+$\sigma_{2i-1} > \sigma_{2i}$ whenever $2i \le k$) with all parts in $\{1, 2, 3\}$, counting the
+empty composition when $n = 0$, equals the shifted Padovan number $s_{n+2}$, where $s_0 = 1$,
+$s_1 = 0$, $s_2 = 1$ and $s_{m+3} = s_{m+1} + s_m$. Equivalently, it is the Padovan number $P(n)$
+given by $P(0) = P(1) = P(2) = 1$ and $P(n) = P(n-2) + P(n-3)$ for $n \ge 3$.
+
+Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
+Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
+Sequences 28 (2025), Article 25.3.6, Theorem 2 (`jis-2025-25.3.6-thm-2`). -/
+theorem sum_arndtCompositionCount_le_three (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 1), arndtCompositionCount (fun i => i ≤ 3) n k =
+      shiftedPadovanSequence (n + 2) := by
+  let A := PowerSeries.map (Polynomial.evalRingHom (1 : ℤ)) (arndtGF (fun i => 0 < i ∧ i ≤ 3))
+  have hc (m : ℕ) : coeff m A =
+      ((∑ k ∈ Finset.range (m + 1), arndtCompositionCount (fun i => i ≤ 3) m k : ℕ) : ℤ) := by
+    simp [A, coeff_map, coeff_arndtGF, arndtCompositionCount_pos_and]
+  have he (m : ℕ) : coeff m (A * (1 - X ^ 2 - X ^ 3)) = coeff m (1 + X) :=
+    congrArg (coeff (R := ℤ) m) arndtGF_le_three_polynomial_identity
+  simp only [mul_sub, mul_one, map_sub, map_add, coeff_mul_X_pow', coeff_one, coeff_X] at he
+  suffices h : coeff n A = (shiftedPadovanSequence (n + 2) : ℤ) by
+    rw [hc] at h
+    exact_mod_cast h
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    rcases n with _ | _ | _ | n
+    · simpa using he 0
+    · simpa [shiftedPadovanSequence_add_three] using he 1
+    · have h0 := he 0
+      norm_num at h0
+      simpa [shiftedPadovanSequence_add_three, h0, sub_eq_zero] using he 2
+    · have hs := he (n + 3)
+      have h₂ := ih (n + 1) (by omega)
+      have h₃ := ih n (by omega)
+      simp only [show 2 ≤ n + 3 by omega, show 3 ≤ n + 3 by omega, ite_true,
+        show n + 3 - 2 = n + 1 by omega, show n + 3 - 3 = n by omega,
+        show n + 3 ≠ 0 by omega, show n + 3 ≠ 1 by omega, ite_false, add_zero] at hs
+      rw [show n + 3 + 2 = (n + 2) + 3 by omega, shiftedPadovanSequence_add_three, Nat.cast_add]
+      rw [h₂, h₃] at hs
+      simpa only [Nat.add_assoc, Nat.reduceAdd] using (show coeff (n + 3) A =
+        (shiftedPadovanSequence (n + 1 + 2) : ℤ) + shiftedPadovanSequence (n + 2) by omega)
 
 end
 

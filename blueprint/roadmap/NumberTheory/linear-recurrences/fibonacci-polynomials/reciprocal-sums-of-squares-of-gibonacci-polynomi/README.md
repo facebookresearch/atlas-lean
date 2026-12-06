@@ -6,3 +6,4 @@
 - [Series over a family of Lucas polynomial squares](has-sum-lucas-poly-sq-family.md)
 - [Reciprocal sums of shifted squares of Fibonacci and Lucas polynomials](tsum-gibonacci-poly-sq-sub-family.md)
 - [Reciprocal sums of shifted squares of Jacobsthal and Jacobsthal–Lucas polynomials](tsum-jacobsthal-poly-sq-sub-family.md)
+- [Positivity for the gibonacci recurrence](pos-of-gibonacci-recurrence.md)

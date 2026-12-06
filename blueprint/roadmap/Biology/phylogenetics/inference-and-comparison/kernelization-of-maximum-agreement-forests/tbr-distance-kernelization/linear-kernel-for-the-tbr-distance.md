@@ -10,8 +10,8 @@ That is, the decision problem "$d_{\mathrm{TBR}}(T,T') \le k$?" has a kernel wit
 
 ## Depends on
 
-- [Tbr Dist](../../../../not-yet-classified/tbragreement-forest/tbr-dist.md)
-- [TBR distance equals the maximum agreement forest number](../../../../not-yet-classified/tbragreement-forest/tbr-dist-eq-maf-number.md)
+- [Tbr Dist](../tbragreement-forest/tbr-dist.md)
+- [TBR distance equals the maximum agreement forest number](../tbragreement-forest/tbr-dist-eq-maf-number.md)
 
 ## Expansion
 
