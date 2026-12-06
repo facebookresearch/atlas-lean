@@ -49,10 +49,15 @@ denominator coefficient is `qₙ = 1`. -/
 noncomputable def initState (n : ℕ) : RecState n :=
   { P := 0, P' := 0, Q := 0, Q' := 0, qacc := Function.update (fun _ => 0) n 1 }
 
-/-- One descent step from level `m` to level `m - 1`: first the primed
-matrices, then the denominator coefficient `qₘ` from the trace identity
-(which uses the freshly computed `Q'_{m-1}`), then the unprimed matrices.
-At `m = 0` the state is returned unchanged. -/
+/-- One step of the descending recursion, from level `m ≥ 1` to level `m − 1`:
+`P'_{m-1} = J P_m − P_m Jᵀ − J P'_m Jᵀ`, then the coefficient `q_m`, which is `1` for `m = n`,
+`(n − m)⁻¹ [Tr(J Q'_{m-1}) + Tr(J Q_m Jᵀ)]` for `m < n` and `0` for `m > n`, then
+`P_{m-1} = q_m C + P'_{m-1} Jᵀ − J P'_{m-1} − J P_m Jᵀ`. The matrices `Q'`, `Q` follow the same
+formulas with `C` replaced by the identity. At `m = 0` the state is unchanged. Rawat and Martiniani
+(Phys. Rev. Research 6 (2024), 043179, Theorem 1) define this only for a linear time-invariant
+system `dx = A x dt + L dW` at a stable fixed point, with all eigenvalues of the Jacobian `A` of
+negative real part and `C = L D Lᵀ` for the diagonal noise matrix `D`; the wanted theorem below
+writes `A = −J`. Here `J` and `C` are arbitrary real `n × n` matrices. -/
 noncomputable def descStep {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ) (m : ℕ)
     (s : RecState n) : RecState n :=
   if m = 0 then s
@@ -67,63 +72,102 @@ noncomputable def descStep {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ) (m : ℕ
       Q' := Qq
       qacc := Function.update s.qacc m qm }
 
-/-- Recursion history: `hist J C k` is the joint state after `k` descent
-steps, i.e. at level `n - k`. After `n` steps the state holds level `0`
-together with the coefficients `q₁, …, qₙ`. -/
+/-- The state after `k` steps of the descending recursion from the initial state at level `n`: level
+`n − k` for `k ≤ n`, together with the coefficients `q_m` for `n − k < m ≤ n`. For `k ≥ n` the state
+stays at level `0`, holding `q₁, …, qₙ`. Rawat and Martiniani (Phys. Rev. Research 6 (2024), 043179,
+Theorem 1) define this only for a linear time-invariant system `dx = A x dt + L dW` at a stable
+fixed point, with all eigenvalues of the Jacobian `A` of negative real part and `C = L D Lᵀ` for the
+diagonal noise matrix `D`; the wanted theorem below writes `A = −J`. Here `J` and `C` are arbitrary
+real `n × n` matrices. -/
 noncomputable def hist {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ) : ℕ → RecState n
   | 0 => initState n
   | k + 1 => descStep J C (n - k) (hist J C k)
 
-/-- Symmetric numerator coefficient `P_α`: the `P` component at level `α`.
-For `α ≥ n` this is the initial value `0`. -/
+/-- The numerator coefficient `P_α` of the descending recursion from `Pₙ = P'ₙ = 0`:
+`P_{α-1} = q_α C + P'_{α-1} Jᵀ − J P'_{α-1} − J P_α Jᵀ`, with `P'_{α-1}` and `q_α` as in that
+recursion, and `P_α = 0` for `α ≥ n`. It is symmetric when `C` is symmetric, as
+`psd_leverrier_faddeev_recursion` states; this definition does not prove it. Rawat and Martiniani
+(Phys. Rev. Research 6 (2024), 043179, Theorem 1) define this only for a linear time-invariant
+system `dx = A x dt + L dW` at a stable fixed point, with all eigenvalues of the Jacobian `A` of
+negative real part and `C = L D Lᵀ` for the diagonal noise matrix `D`; the wanted theorem below
+writes `A = −J`. Here `J` and `C` are arbitrary real `n × n` matrices. -/
 noncomputable def levP {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ) (α : ℕ) :
     Matrix (Fin n) (Fin n) ℝ :=
   (hist J C (n - α)).P
 
-/-- Antisymmetric numerator coefficient `P'_α`: the `P'` component at level
-`α`. For `α ≥ n` this is the initial value `0`. -/
+/-- The numerator coefficient `P'_α` of the descending recursion from `Pₙ = P'ₙ = 0`:
+`P'_{α-1} = J P_α − P_α Jᵀ − J P'_α Jᵀ`, and `P'_α = 0` for `α ≥ n`. It is antisymmetric when `C` is
+symmetric, as `psd_leverrier_faddeev_recursion` states; this definition does not prove it. Rawat and
+Martiniani (Phys. Rev. Research 6 (2024), 043179, Theorem 1) define this only for a linear
+time-invariant system `dx = A x dt + L dW` at a stable fixed point, with all eigenvalues of the
+Jacobian `A` of negative real part and `C = L D Lᵀ` for the diagonal noise matrix `D`; the wanted
+theorem below writes `A = −J`. Here `J` and `C` are arbitrary real `n × n` matrices. -/
 noncomputable def levP' {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ) (α : ℕ) :
     Matrix (Fin n) (Fin n) ℝ :=
   (hist J C (n - α)).P'
 
-/-- Denominator auxiliary matrix `Q_α`: the `Q` component at level `α`,
-obeying the same recursion as `P_α` with `C` replaced by `1`. -/
+/-- The denominator auxiliary matrix `Q_α`: the recursion of `P_α` with `C` replaced by the identity
+from `Qₙ = Q'ₙ = 0`, so `Q_{α-1} = q_α I + Q'_{α-1} Jᵀ − J Q'_{α-1} − J Q_α Jᵀ`, and `Q_α = 0` for
+`α ≥ n`. Rawat and Martiniani (Phys. Rev. Research 6 (2024), 043179, Theorem 1) define this only for
+a linear time-invariant system `dx = A x dt + L dW` at a stable fixed point, with all eigenvalues of
+the Jacobian `A` of negative real part and `C = L D Lᵀ` for the diagonal noise matrix `D`; the
+wanted theorem below writes `A = −J`. Here `J` and `C` are arbitrary real `n × n` matrices. -/
 noncomputable def levQ {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ) (α : ℕ) :
     Matrix (Fin n) (Fin n) ℝ :=
   (hist J C (n - α)).Q
 
-/-- Denominator auxiliary matrix `Q'_α`: the `Q'` component at level `α`,
-obeying the same recursion as `P'_α` with `C` replaced by `1`. -/
+/-- The denominator auxiliary matrix `Q'_α`: the recursion of `P'_α` with `C` replaced by the
+identity, from `Qₙ = Q'ₙ = 0`, so that `Q'_{α-1} = J Q_α − Q_α Jᵀ − J Q'_α Jᵀ`, and `Q'_α = 0` for
+`α ≥ n`. Rawat and Martiniani (Phys. Rev. Research 6 (2024), 043179, Theorem 1) define this only for
+a linear time-invariant system `dx = A x dt + L dW` at a stable fixed point, with all eigenvalues of
+the Jacobian `A` of negative real part and `C = L D Lᵀ` for the diagonal noise matrix `D`; the
+wanted theorem below writes `A = −J`. Here `J` and `C` are arbitrary real `n × n` matrices. -/
 noncomputable def levQ' {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ) (α : ℕ) :
     Matrix (Fin n) (Fin n) ℝ :=
   (hist J C (n - α)).Q'
 
-/-- Denominator coefficient `q_α`. For `1 ≤ α ≤ n` this is accumulated by the
-descent; `qₙ = 1`. The remaining coefficient `q₀` uses the trace identity
-with the source's convention `Q'₋₁ = 0`, i.e. the first trace term vanishes.
-In the degenerate dimension `n = 0` the value is `q₀ = 1`. -/
+/-- The denominator coefficient `q_α`: `qₙ = 1`; `q_α = (n − α)⁻¹ [Tr(J Q'_{α-1}) + Tr(J Q_α Jᵀ)]`
+for `1 ≤ α < n`; `q₀ = n⁻¹ Tr(J Q₀ Jᵀ)` for `n ≥ 1`, the same trace identity with `Q'₋₁ = 0` as
+Rawat and Martiniani take it; `q₀ = 1` when `n = 0`; and `q_α = 0` for `α > n`. Rawat and Martiniani
+(Phys. Rev. Research 6 (2024), 043179, Theorem 1) define this only for a linear time-invariant
+system `dx = A x dt + L dW` at a stable fixed point, with all eigenvalues of the Jacobian `A` of
+negative real part and `C = L D Lᵀ` for the diagonal noise matrix `D`; the wanted theorem below
+writes `A = −J`. Here `J` and `C` are arbitrary real `n × n` matrices. -/
 noncomputable def levq {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ) (α : ℕ) : ℝ :=
   if α = 0 then
     if n = 0 then 1 else (↑n : ℝ)⁻¹ * Matrix.trace (J * levQ J C 0 * Jᵀ)
   else (hist J C n).qacc α
 
-/-- Stationary power spectral density matrix at frequency `ω`:
-`S(ω) = (iωI + J)⁻¹ C (−iωI + J)⁻ᵀ`. -/
+/-- The power spectral density matrix at frequency `ω`, `S(ω) = (iωI + J)⁻¹ C (−iωI + J)⁻ᵀ`, where
+the inverse of a singular matrix is taken to be `0`. Rawat and Martiniani (Phys. Rev. Research 6
+(2024), 043179, Eqs. (1)–(3)) define `S(ω)` only for a linear time-invariant system
+`dx = A x dt + L dW` at a stable fixed point, with all eigenvalues of the Jacobian `A` of negative
+real part and `C = L D Lᵀ` for the diagonal noise matrix `D`; the wanted theorem below writes
+`A = −J`. Here `J` and `C` are arbitrary real `n × n` matrices. -/
 noncomputable def psdMatrix {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ) (ω : ℝ) :
     Matrix (Fin n) (Fin n) ℂ :=
   let A : Matrix (Fin n) (Fin n) ℂ := (Complex.I * ↑ω) • 1 + J.map Complex.ofReal
   let B : Matrix (Fin n) (Fin n) ℂ := (-(Complex.I * ↑ω)) • 1 + J.map Complex.ofReal
   A⁻¹ * C.map Complex.ofReal * (B⁻¹)ᵀ
 
-/-- Numerator of the rational form:
-`∑_{α<n} P_α ω^{2α} + iω ∑_{α<n-1} P'_α ω^{2α}`. -/
+/-- The numerator `∑_{α<n} P_α ω^{2α} + iω ∑_{α<n-1} P'_α ω^{2α}` of the rational form of `S(ω)`,
+where `P_α` and `P'_α` are the numerator coefficients of the descending recursion (`levP`, `levP'`).
+Rawat and Martiniani (Phys. Rev. Research 6 (2024), 043179, Theorem 1) define this only for a linear
+time-invariant system `dx = A x dt + L dW` at a stable fixed point, with all eigenvalues of the
+Jacobian `A` of negative real part and `C = L D Lᵀ` for the diagonal noise matrix `D`; the wanted
+theorem below writes `A = −J`. Here `J` and `C` are arbitrary real `n × n` matrices. -/
 noncomputable def psdNumerator {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ)
     (ω : ℝ) : Matrix (Fin n) (Fin n) ℂ :=
   (∑ α ∈ Finset.range n, (ω ^ (2 * α)) • levP J C α).map Complex.ofReal +
     (Complex.I * ↑ω) •
       (∑ α ∈ Finset.range (n - 1), (ω ^ (2 * α)) • levP' J C α).map Complex.ofReal
 
-/-- Denominator of the rational form: `∑_{α≤n} q_α ω^{2α}`. -/
+/-- The denominator `∑_{α≤n} q_α ω^{2α}` of the rational form of the power spectral density, where
+`q_α` are the denominator coefficients of the descending recursion (`levq`). Rawat and Martiniani
+(Phys. Rev. Research 6 (2024), 043179, Theorem 1) define this only for a linear time-invariant
+system `dx = A x dt + L dW` at a stable fixed point, with all eigenvalues of the Jacobian `A` of
+negative real part and `C = L D Lᵀ` for the diagonal noise matrix `D`; the wanted theorem below
+writes `A = −J`. Here `J` and `C` are arbitrary real `n × n` matrices. -/
 noncomputable def psdDenominator {n : ℕ} (J C : Matrix (Fin n) (Fin n) ℝ)
     (ω : ℝ) : ℝ :=
   ∑ α ∈ Finset.range (n + 1), levq J C α * ω ^ (2 * α)
