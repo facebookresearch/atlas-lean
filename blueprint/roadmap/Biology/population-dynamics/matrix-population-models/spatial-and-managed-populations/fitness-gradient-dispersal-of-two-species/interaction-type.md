@@ -1,3 +1,4 @@
 # Interaction Type
 
-The three sign regimes distinguished by the linear fecundities.
+The three interaction types: competition, intraguild (generalist) predation, and
+predator–prey.
