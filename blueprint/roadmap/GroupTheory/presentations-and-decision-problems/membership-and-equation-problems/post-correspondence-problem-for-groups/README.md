@@ -14,6 +14,7 @@ Post's correspondence problem for a group asks, for two homomorphisms from a fre
 - [Templates](templates.md)
 - [Apply Templates](apply-templates.md)
 - [Template Work](template-work.md)
+- [Normalization of generalized Post correspondence instances by fixed templates](gpcp-linear-time-equivalent-restricted.md)
 - [Generalized Post correspondence problem for a group](generalized-post-correspondence-problem-for-a-group.md)
 - [The generalized Post correspondence problem is undecidable in every group containing a non-abelian free subgroup](gpcp-undecidable-groups-with-free-subgroups.md)
 - [The Post correspondence problem with a rational constraint is undecidable for free groups](pcp-with-rational-constraint-undecidable-free.md)
