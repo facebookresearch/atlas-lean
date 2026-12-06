@@ -52,3 +52,14 @@ example : (exactlyOneDivisorIn 1 4).HasDensity (1 / 2) := by
   exact h
 
 example : exactlyOneDivisorDensityAntitoneAtOne := exactlyOneDivisorDensityAntitoneAtOne_holds
+
+-- In a common period of 420 the three counts are 147, 140, and 152, respectively.
+set_option maxRecDepth 2048 in
+example : deltaOne 3 7 < deltaOne 3 6 ∧ deltaOne 3 7 < deltaOne 3 8 := by
+  rw [deltaOne_eq_residue_count_div 3 6 420 (by decide) (by decide),
+    deltaOne_eq_residue_count_div 3 7 420 (by decide) (by decide),
+    deltaOne_eq_residue_count_div 3 8 420 (by decide) (by decide)]
+  have hperiod : (0 : ℝ) < (↑(420 : ℕ) : ℝ) := by norm_num
+  constructor <;> rw [div_lt_div_iff_of_pos_right hperiod, Nat.cast_lt] <;> decide
+
+example : ¬ exactlyOneDivisorDensityUnimodal := exactlyOneDivisorDensityUnimodal_refuted

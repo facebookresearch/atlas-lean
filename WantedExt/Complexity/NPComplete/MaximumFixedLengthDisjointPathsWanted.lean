@@ -19,11 +19,9 @@ length constraints", Networks 12 (1982), 277-286, doi:10.1002/net.3230120306.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Connectivity
+public import CSLibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsDefs
 
 @[expose] public section
 
@@ -48,53 +46,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), the edge list, the vertices `s` and `t`,
-the number of paths `J`, and the path length `K`. -/
-abbrev MaximumFixedLengthDisjointPathsInstance := ℕ × List (ℕ × ℕ) × ℕ × ℕ × ℕ × ℕ
+/-- **MAXIMUM FIXED-LENGTH DISJOINT PATHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumFixedLengthDisjointPaths_mem_NP :
+    maximumFixedLengthDisjointPathsDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : MaximumFixedLengthDisjointPathsInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
+/-- **SAT reduces to MAXIMUM FIXED-LENGTH DISJOINT PATHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), `s` and `t` are
-distinct vertices, and `0 < J ≤ n` and `0 < K ≤ n`. -/
-def WellFormed (i : MaximumFixedLengthDisjointPathsInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    i.2.2.1 < i.1 ∧ i.2.2.2.1 < i.1 ∧ i.2.2.1 ≠ i.2.2.2.1 ∧
-    0 < i.2.2.2.2.1 ∧ i.2.2.2.2.1 ≤ i.1 ∧ 0 < i.2.2.2.2.2 ∧ i.2.2.2.2.2 ≤ i.1
-
-/-- There are `J` distinct paths from `s` to `t`, each with exactly `K` edges, such that any two
-of them share no vertex other than `s` and `t`. -/
-def MaximumFixedLengthDisjointPathsFeasible (i : MaximumFixedLengthDisjointPathsInstance) :
-    Prop :=
-  ∃ hs : i.2.2.1 < i.1, ∃ ht : i.2.2.2.1 < i.1,
-    ∃ P : Fin i.2.2.2.2.1 → (Graph i).Walk ⟨i.2.2.1, hs⟩ ⟨i.2.2.2.1, ht⟩,
-      Function.Injective P ∧ (∀ k, (P k).IsPath ∧ (P k).length = i.2.2.2.2.2) ∧
-        Pairwise fun a b => SimpleGraph.InternallyDisjoint (P a) (P b)
-
-open Classical in
-/-- MAXIMUM FIXED-LENGTH DISJOINT PATHS as a decision problem over bitstrings. -/
-noncomputable def maximumFixedLengthDisjointPathsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaximumFixedLengthDisjointPathsInstance) x with
-  | some i => decide (WellFormed i ∧ MaximumFixedLengthDisjointPathsFeasible i)
-  | none => false
-
-/-- **MAXIMUM FIXED-LENGTH DISJOINT PATHS is NP-complete.** Source: Garey and Johnson (1979),
-[ND42]; Itai, Perl and Shiloach (1982). -/
-public theorem_wanted maximumFixedLengthDisjointPaths_npComplete :
-    maximumFixedLengthDisjointPathsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumFixedLengthDisjointPathsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND42]; Itai, Perl and Shiloach
+(1982). -/
+public theorem_wanted satDec_polyManyOneRed_maximumFixedLengthDisjointPaths :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumFixedLengthDisjointPathsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPaths

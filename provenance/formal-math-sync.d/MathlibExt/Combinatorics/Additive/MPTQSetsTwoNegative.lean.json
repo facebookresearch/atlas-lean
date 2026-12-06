@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/MPTQSetsTwoNegative.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a36b1c8c952b84d01ad0c40f49733e88e6ed28ec6df7d61b5a735d340cedb90e", "rationale": "Prove Shetty–Shankar Lemma 5 using sign-tagged logarithms and a finite sum-and-difference cardinality comparison; move the unchanged theorem from the tracked Wanted module."}
+  ]
+}

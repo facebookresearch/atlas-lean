@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.OfFn
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import MathlibExt.Analysis.Numerical.LinearMultistepData
 public import Mathlib.Algebra.BigOperators.Fin
 
@@ -84,6 +85,14 @@ theorem coeff_sigma (i : ℕ) : (linearMultistepMethod k hk α β hα h₀).sigm
   split_ifs with hi
   · exact Polynomial.ofFn_coeff_eq_val_of_lt β hi
   · exact Polynomial.ofFn_coeff_eq_zero_of_ge β (Nat.le_of_not_gt hi)
+
+/-- The second characteristic polynomial of the method, evaluated at `1`, equals
+ the sum of its right-hand coefficients. This is the normalizing weight sum for its
+ one-leg twin. -/
+theorem sigma_eval_one : (linearMultistepMethod k hk α β hα h₀).sigma.eval 1 = ∑ j, β j := by
+  change (Polynomial.ofFn (k + 1) β).eval 1 = _
+  rw [Polynomial.ofFn_eq_sum_monomial, Polynomial.eval_finsetSum]
+  simp only [Polynomial.eval_monomial, one_pow, mul_one]
 
 variable {f : ℝ → ℝ → ℝ} {x₀ X h : ℝ} {start : Fin k → ℝ} {y : ℕ → ℝ}
 
