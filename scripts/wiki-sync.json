@@ -78727,6 +78727,7 @@
 "MathlibExt.Analysis.HigherOrderBriotBouquetAMR22Problem1036Wanted.entireSolutionsInClassW": "0ae13910a4446099",
 "MathlibExt.Analysis.HigherOrderBriotBouquetAMR22Problem1036Wanted.entireSolutionsInClassW_refuted": "381c86d819e0d89e",
 "MathlibExt.Analysis.HybridExecutionGluingWanted.hybrid_execution_gluing": "7682a90e67914d3d",
+"MathlibExt.Analysis.IncrementalSmallGainWanted.incremental_small_gain": "e0d167cec26457b1",
 "MathlibExt.Analysis.InnerProductSpace.Arnoldi.arnoldiVec": "d2c94f845138c697",
 "MathlibExt.Analysis.InnerProductSpace.Arnoldi.arnoldi_relation": "4b40a2b8ad890338",
 "MathlibExt.Analysis.InnerProductSpace.Arnoldi.eq_sum_inner_smul_of_mem_span": "a66da8101e48b988",
