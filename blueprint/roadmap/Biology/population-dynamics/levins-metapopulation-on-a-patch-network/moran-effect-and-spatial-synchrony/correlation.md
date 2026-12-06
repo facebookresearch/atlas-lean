@@ -1,5 +1,5 @@
 # Correlation
 
-Pearson correlation coefficient of two real-valued random variables:
-`Cov(X, Y) / √(Var X * Var Y)`. Mathlib provides `variance` and `covariance` but no
-correlation primitive, so this is defined here for the Moran statement.
+Pearson correlation coefficient of two real random variables,
+$\operatorname{Cov}(X, Y) / \sqrt{\operatorname{Var} X \, \operatorname{Var} Y}$, taken to be $0$
+when $\operatorname{Var} X \, \operatorname{Var} Y = 0$.
