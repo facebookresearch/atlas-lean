@@ -1,3 +1,4 @@
 # Sdp Objective
 
-The weighted signed-pair objective, counting clause occurrences with multiplicity.
+The sum, over clause occurrences, of each occurrence's weight times its clause score at
+`Y`.
