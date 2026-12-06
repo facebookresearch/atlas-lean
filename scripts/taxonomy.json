@@ -2332,6 +2332,7 @@
   "WantedExt/TheoryOfComputation/TreeAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Automata on infinite trees"},
   "WantedExt/TheoryOfComputation/TruffetEliminationWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "Linear programming feasibility"},
   "WantedExt/Physics/HoneycombTightBindingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
+  "WantedExt/Physics/KagomeTightBindingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/PlanarAndersonOperatorWanted": {"to": "Physics/quantum-mechanics", "title": "Planar Anderson operator"},
   "WantedExt/Physics/ReynoldsLubricationWanted": {"to": "Physics/fluid-mechanics", "title": "Thin-film lubrication"},
   "WantedExt/Physics/SpinExchangeIdentityWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Uncertainty and exchange"},
