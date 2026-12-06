@@ -108,4 +108,67 @@ example : ordinaryMap.val.val infinitesimal = infinitesimal ∧
   ⟨AlgHom.congr_fun ordinaryMap.val.property (ε : W),
     AlgHom.congr_fun shiftedMap.val.property (ε : W)⟩
 
+private def parameterTwo : E := EuclideanSpace.single 0 2
+private def mixedCoefficient : W := 2 + ε
+private def mixedTensor : A := coord ⊗ₜ[ℝ] mixedCoefficient
+
+private def extractedTuple : Fin 1 → A :=
+  coefficientFixedCoordinateEquiv basis aug 1 bound shiftedMap.val
+
+private def augmentAfterShift : A →ₐ[ℝ] S :=
+  (familyAugmentation aug 1).comp shiftedMap.val.val
+
+private def pullbackAfterAugment : A →ₐ[ℝ] S :=
+  (smoothPullback (familyBody aug extractedTuple) (contDiff_familyBody aug extractedTuple)).comp
+    (familyAugmentation aug 1)
+
+-- The nontrivial coefficient has scalar part 2, while the displacement has scalar part zero.
+private theorem mixedCoefficient_aug : aug mixedCoefficient = 2 := by
+  have heps : aug (ε : W) = 0 := by simp
+  rw [mixedCoefficient, map_add, heps, add_zero, map_ofNat]
+
+private theorem shiftedCoordinate_at_two :
+    (familyAugmentation aug 1 (shiftedMap.val.val (coord ⊗ₜ[ℝ] (1 : W)))).val parameterTwo =
+      4 := by
+  rw [shifted_coordinate, familyAugmentation_apply, map_add, ordinary_at]
+  norm_num [parameterTwo, infinitesimal, smul_eq_mul]
+
+private theorem extractedBody_at_two : familyBody aug extractedTuple parameterTwo 0 = 4 := by
+  rw [familyBody_apply, ← familyAugmentation_apply]
+  unfold extractedTuple
+  rw [coefficientFixedCoordinateEquiv_apply, shiftedCoordinate_at_two]
+
+-- Compare the two composites on the actual mixed tensor by the augmentation-square theorem.
+example : (augmentAfterShift mixedTensor).val parameterTwo =
+    (pullbackAfterAugment mixedTensor).val parameterTwo :=
+  congrArg (fun f : S ↦ f.val parameterTwo)
+    (AlgHom.congr_fun (familyAugmentation_comp_coefficientFixedMap aug basis 1 bound shiftedMap.val)
+      mixedTensor)
+
+-- Compute the left path by multiplicativity, using each tensor factor separately.
+example : (augmentAfterShift mixedTensor).val parameterTwo = 8 := by
+  have hsplit : mixedTensor = (coord ⊗ₜ[ℝ] (1 : W)) * ((1 : S) ⊗ₜ[ℝ] mixedCoefficient) := by
+    simp [mixedTensor, Algebra.TensorProduct.tmul_mul_tmul]
+  have hfixed : shiftedMap.val.val ((1 : S) ⊗ₜ[ℝ] mixedCoefficient) =
+      (1 : S) ⊗ₜ[ℝ] mixedCoefficient :=
+    AlgHom.congr_fun shiftedMap.val.property mixedCoefficient
+  change (familyAugmentation aug 1 (shiftedMap.val.val mixedTensor)).val parameterTwo = 8
+  rw [hsplit, map_mul, map_mul, hfixed]
+  change (familyAugmentation aug 1 (shiftedMap.val.val (coord ⊗ₜ[ℝ] (1 : W)))).val parameterTwo *
+    (familyAugmentation aug 1 ((1 : S) ⊗ₜ[ℝ] mixedCoefficient)).val parameterTwo = 8
+  rw [shiftedCoordinate_at_two, familyAugmentation_apply, Subalgebra.tensorEval_tmul]
+  simp only [Subalgebra.coe_one, Pi.one_apply, one_smul, mixedCoefficient_aug]
+  norm_num
+
+-- Compute the right path from the source augmentation and the extracted body.
+example : (pullbackAfterAugment mixedTensor).val parameterTwo = 8 := by
+  unfold pullbackAfterAugment mixedTensor
+  rw [AlgHom.comp_apply, smoothPullback_apply, familyAugmentation_apply,
+    Subalgebra.tensorEval_tmul, map_smul, smul_eq_mul, mixedCoefficient_aug]
+  have hcoord : coord.val (familyBody aug extractedTuple parameterTwo) = 4 := by
+    change (familyBody aug extractedTuple parameterTwo - 0) 0 = 4
+    rw [sub_zero, extractedBody_at_two]
+  rw [hcoord]
+  norm_num
+
 end CartesianCoefficientFixedBodyFibersTest
