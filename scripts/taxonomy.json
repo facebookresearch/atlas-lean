@@ -1732,6 +1732,7 @@
   "WantedExt/Analysis/IntegrableKernelBoundedSignalConvolutionWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Convolution of an integrable kernel with a bounded signal"},
   "WantedExt/Analysis/IsingChainTransferMatrixWanted": {"to": "StatisticalMechanics/exact-solutions", "title": "Exact solutions and duality"},
   "WantedExt/Analysis/NaturalCubicSplineWanted": {"to": "Analysis/numerical-analysis", "title": "Polynomial and spline interpolation"},
+  "WantedExt/Analysis/ObservedOrderWanted": {"to": "Analysis/numerical-analysis", "title": "Simulation verification and validation"},
   "WantedExt/Analysis/RootsContinuityWanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Roots of a polynomial depend continuously on its coefficients"},
   "WantedExt/Analysis/RudinHInfinityArcLimitsWanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Limits of bounded analytic functions along rotated arcs"},
   "WantedExt/Analysis/ScalarAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
