@@ -22924,6 +22924,7 @@
   "WantedExt/Biology/ComputationalBiology/PhylogeneticTreeSpaceWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/ComputationalBiology/ProfileVectorsDeBruijnWanted": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "ℓ-gram profile vectors for DNA storage"},
   "WantedExt/Biology/TumourBurdenRadiationWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
+  "WantedExt/Biology/WellsRileyWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/CategoryTheory/FundamentalToposWanted": {"to": "CategoryTheory/topos-theory", "title": "Elementary toposes"},
   "WantedExt/Combinatorics/AcceleratedZeckendorfGameWanted": {"to": "GameTheory/combinatorial-games", "title": "Accelerated Zeckendorf game"},
   "WantedExt/Combinatorics/AccessibleSetsWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Accessible sets and diffsequences"},
