@@ -110967,6 +110967,7 @@
 "MathlibExt.Quantum.UnitaryErrorBudget.norm_inner_circuit_conj_sub_le": "bfff2dcda6049b24",
 "MathlibExt.Quantum.UnitaryErrorBudget.norm_inner_conj_sub_le": "da707fca00e71122",
 "MathlibExt.Quantum.UnitaryErrorBudget.norm_list_ofFn_prod_sub_le": "da7135b2757c2784",
+"MathlibExt.QuantumInformation.DiagonalUnitaryTwoLevelWanted.diagonal_unitary_factorization": "0d53ba82787a2767",
 "MathlibExt.QuantumInformation.Finite.IsInstructionSet": "1782197a54e27a39",
 "MathlibExt.QuantumInformation.Finite.IsInstructionSet.exists_word": "43eb3d16a23c327a",
 "MathlibExt.QuantumInformation.Finite.IsInstructionSet.inv_mem": "6da5af0d077243f4",
