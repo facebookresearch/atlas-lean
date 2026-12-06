@@ -31,6 +31,11 @@ For arbitrary `e`, the probability of any energy is the sum of the probabilities
 labels with that energy. An empty label has probability zero; no count occurs in a
 denominator. All identities are exact finite sums over the whole state space.
 
+Tong's version sums over distinct energy levels, `Z = ∑_{E_i} Ω(E_i) exp (-β E_i)`, after
+equation (1.31). This statement instead groups by an arbitrary finite label on which the energy
+is constant, so one energy level may be split across several labels and its degeneracy need not
+equal any single label's count.
+
 Sources: David Tong, *Statistical Physics*,
 [§1.3.1, equations (1.21)–(1.22)]
 (https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS3.SSS1),
