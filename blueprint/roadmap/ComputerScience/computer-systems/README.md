@@ -10,3 +10,4 @@
 - [Working sets](working-sets/README.md)
 - [Synchronous reactive languages](synchronous-reactive-languages/README.md)
 - [Verification of stateful networks](stateful-network-verification/README.md)
+- [Human computer interaction](human-computer-interaction/README.md)
