@@ -174,7 +174,7 @@ theorem smartTruncLEFiltrationMap_iota (f : K ⟶ L) (a : ℤ) :
 theorem smartTruncLEFiltrationMap_id (K : CochainComplex C ℤ) :
     smartTruncLEFiltrationMap (𝟙 K) = 𝟙 K.smartTruncLEFiltration := by
   apply NatTrans.ext
-  intro a
+  funext a
   exact HomologicalComplex.truncLEMap_id K (ComplexShape.embeddingUpIntLE a)
 
 /-- The filtration construction acts functorially on composite ambient maps. -/
@@ -183,7 +183,7 @@ theorem smartTruncLEFiltrationMap_comp (f : K ⟶ L) (g : L ⟶ M) :
     smartTruncLEFiltrationMap (f ≫ g) =
       smartTruncLEFiltrationMap f ≫ smartTruncLEFiltrationMap g := by
   apply NatTrans.ext
-  intro a
+  funext a
   exact HomologicalComplex.truncLEMap_comp f g (ComplexShape.embeddingUpIntLE a)
 
 /-- The smart-truncation filtration is a functor on all unbounded integer
@@ -240,7 +240,7 @@ theorem smartTruncLEFiltrationMap_quotient_eq
       Functor.whiskerRight (smartTruncLEFiltrationMap g)
         (HomotopyCategory.quotient C (ComplexShape.up ℤ)) := by
   apply NatTrans.ext
-  intro a
+  funext a
   exact quotient_map_smartTruncLE_eq h a
 
 /-- An ambient homotopy gives pointwise equality of the induced filtration
@@ -252,7 +252,7 @@ theorem smartTruncLEFiltrationMap_homology_eq
       Functor.whiskerRight (smartTruncLEFiltrationMap g)
         (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n) := by
   apply NatTrans.ext
-  intro a
+  funext a
   exact homologyMap_smartTruncLE_eq h a n
 
 end CochainComplex
