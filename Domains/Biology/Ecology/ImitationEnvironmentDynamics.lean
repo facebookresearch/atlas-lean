@@ -43,10 +43,11 @@ with the expected payoffs `π_C`, `π_D` (`Game.payoffC`, `Game.payoffD`).
 
 ## Main results
 
-* `Game.field_eq_zero_iff`: in `[0, 1]²` the equilibria are the four corners and the interior
-  equilibrium `(x*, n*)` (`Game.interiorEquilibrium`).
-* `Game.local_stability`: Theorem 1 of Liu, Cao and Wu. The four corners are saddles and
-  unstable; if `g'(0) > 0`, the interior equilibrium is locally exponentially stable when
+* `Game.local_stability`: Theorem 1 of Liu, Cao and Wu. Let cooperation dominate at `n = 0` and
+  defection at `n = 1` (`Game.IsDominanceReversal`), let `g` be strictly increasing and `C¹`, and
+  let `β, ε, θ > 0`. Then in `[0, 1]²` the equilibria are the four corners and the interior
+  equilibrium `(x*, n*)` (`Game.interiorEquilibrium`), and the four corners are saddles and
+  unstable. If moreover `g'(0) > 0`, the interior equilibrium is locally exponentially stable when
   `(P₁ - S₁)/(T₁ - R₁) < (S₀ - P₀)/(R₀ - T₀)` and unstable when the reverse inequality holds.
 
 Their Theorem 2 and Corollaries 1 and 2, on periodic orbits, are stated in
@@ -54,9 +55,14 @@ Their Theorem 2 and Corollaries 1 and 2, on periodic orbits, are stated in
 
 ## Implementation notes
 
-* A state is `y : Fin 2 → ℝ` with `x = y 0` and `n = y 1`. The payoffs and the field are defined
-  for all real states and parameters; Liu, Cao and Wu take `x, n ∈ [0, 1]`, `β ≥ 0` and
-  `ε, θ > 0`. Stability notions are relative to forward solutions on `[0, ∞)`
+* A state is `y : Fin 2 → ℝ` with `x = y 0` and `n = y 1`. `Game`, the payoffs, the field and the
+  interior equilibrium are defined for all real payoffs, states and parameters. Liu, Cao and Wu
+  define them for payoffs with `R₀ > T₀`, `S₀ > P₀`, `R₁ < T₁` and `S₁ < P₁`
+  (`Game.IsDominanceReversal`), states `x, n ∈ [0, 1]`, an imitation function `g` as below,
+  `β ≥ 0` and `ε, θ > 0`. For such payoffs and `θ > 0` both denominators of
+  `Game.interiorEquilibrium` are nonzero: `1 + θ > 0` and
+  `(R₁ - T₁ + T₀ - R₀) + θ (S₁ - P₁ + P₀ - S₀) < 0`. Stability notions are relative to forward
+  solutions on `[0, ∞)`
   (`MathlibExt.Analysis.ODE.IsLyapunovStable`, `IsLocallyExponentiallyStable`). From every state
   of `[0, 1]²` there is a forward solution that stays in it, as the field vanishes on the
   coordinate faces of the square.
@@ -106,9 +112,10 @@ in the depleted environment `n = 0` and `R₁, S₁, T₁, P₁` of the game in 
 `n = 1`, with payoff matrices `A₀ = [[R₀, S₀], [T₀, P₀]]` and `A₁ = [[R₁, S₁], [T₁, P₁]]`: rows
 for the focal player's strategy (cooperate, defect), columns for the co-player's.
 
-Source: Y. Liu, L. Cao and B. Wu, "General non-linear imitation leads to limit cycles in
-eco-evolutionary dynamics", Chaos, Solitons & Fractals 165 (2022), 112817, numbering of
-arXiv:2210.10552v1 (the version read): Section 2, Eq. (1). -/
+Source: introduced here, generalizing the payoff matrices of Y. Liu, L. Cao and B. Wu, "General
+non-linear imitation leads to limit cycles in eco-evolutionary dynamics", Chaos, Solitons &
+Fractals 165 (2022), 112817, numbering of arXiv:2210.10552v1 (the version read): Section 2,
+Eq. (1); the module notes give the source's version. -/
 structure Game where
   /-- Payoff of cooperation against cooperation at `n = 0`. -/
   R₀ : ℝ
@@ -141,7 +148,8 @@ def IsDominanceReversal : Prop := G.T₀ < G.R₀ ∧ G.P₀ < G.S₀ ∧ G.R₁
 `n`, `π_C(x, n) = R(n) x + S(n) (1 - x)` with `R(n) = (1 - n) R₀ + n R₁` and
 `S(n) = (1 - n) S₀ + n S₁`, the first row of `A(n) = (1 - n) A₀ + n A₁`.
 
-Source: Liu, Cao and Wu (2022), Section 2, Eq. (1) and the expression for `π_C` after it. -/
+Source: introduced here, generalizing the payoff `π_C` of Liu, Cao and Wu (2022), Section 2, the
+expression after Eq. (1); the module notes give the source's version. -/
 def payoffC (x n : ℝ) : ℝ :=
   ((1 - n) * G.R₀ + n * G.R₁) * x + ((1 - n) * G.S₀ + n * G.S₁) * (1 - x)
 
@@ -149,7 +157,8 @@ def payoffC (x n : ℝ) : ℝ :=
 `n`, `π_D(x, n) = T(n) x + P(n) (1 - x)` with `T(n) = (1 - n) T₀ + n T₁` and
 `P(n) = (1 - n) P₀ + n P₁`, the second row of `A(n) = (1 - n) A₀ + n A₁`.
 
-Source: Liu, Cao and Wu (2022), Section 2, Eq. (1) and the expression for `π_D` after it. -/
+Source: introduced here, generalizing the payoff `π_D` of Liu, Cao and Wu (2022), Section 2, the
+expression after Eq. (1); the module notes give the source's version. -/
 def payoffD (x n : ℝ) : ℝ :=
   ((1 - n) * G.T₀ + n * G.T₁) * x + ((1 - n) * G.P₀ + n * G.P₁) * (1 - x)
 
@@ -163,7 +172,8 @@ enhancement to degradation rates,
 
 with `π_C = payoffC x n` and `π_D = payoffD x n`.
 
-Source: Liu, Cao and Wu (2022), Section 2, Eq. (2). -/
+Source: introduced here, generalizing the imitation–environment coevolutionary model of Liu, Cao
+and Wu (2022), Section 2, Eq. (2); the module notes give the source's version. -/
 def field (g : ℝ → ℝ) (β ε θ : ℝ) (y : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![y 0 * (1 - y 0) * (g (β * (G.payoffC (y 0) (y 1) - G.payoffD (y 0) (y 1))) -
       g (β * (G.payoffD (y 0) (y 1) - G.payoffC (y 0) (y 1)))),
@@ -171,9 +181,11 @@ def field (g : ℝ → ℝ) (β ε θ : ℝ) (y : Fin 2 → ℝ) : Fin 2 → ℝ
 
 /-- **The interior equilibrium.** For ratio `θ` of enhancement to degradation rates,
 `x* = 1 / (1 + θ)` and
-`n* = ((T₀ - R₀) + θ (P₀ - S₀)) / ((R₁ - T₁ + T₀ - R₀) + θ (S₁ - P₁ + P₀ - S₀))`.
+`n* = ((T₀ - R₀) + θ (P₀ - S₀)) / ((R₁ - T₁ + T₀ - R₀) + θ (S₁ - P₁ + P₀ - S₀))`, with `a / 0`
+read as `0`.
 
-Source: Liu, Cao and Wu (2022), Section 3.1, fixed point (v). -/
+Source: introduced here, generalizing the interior fixed point (v) of Liu, Cao and Wu (2022),
+Section 3.1; the module notes give the source's version. -/
 noncomputable def interiorEquilibrium (θ : ℝ) : Fin 2 → ℝ :=
   ![1 / (1 + θ), ((G.T₀ - G.R₀) + θ * (G.P₀ - G.S₀)) /
     ((G.R₁ - G.T₁ + G.T₀ - G.R₀) + θ * (G.S₁ - G.P₁ + G.P₀ - G.S₀))]
@@ -236,6 +248,7 @@ private theorem imit_eq_zero_iff {g : ℝ → ℝ} (hg : StrictMono g) {β u : �
 
 /-! ### Smoothness and the Jacobian -/
 
+/- The field is `C¹` when the imitation function is. -/
 theorem contDiff_field {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) (β ε θ : ℝ) :
     ContDiff ℝ 1 (G.field g β ε θ) := by
   have h0 : ContDiff ℝ 1 (fun z : Fin 2 → ℝ => z 0) := contDiff_pi.1 contDiff_id 0

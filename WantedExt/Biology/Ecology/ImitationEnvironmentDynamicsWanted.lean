@@ -20,12 +20,14 @@ Theorem 2 and Corollaries 1 and 2 of Liu, Cao and Wu for the dynamics of
 
   `ẋ = x (1 - x) (g(β (π_C - π_D)) - g(β (π_D - π_C)))`,  `ṅ = ε n (1 - n) (-1 + (1 + θ) x)`.
 
-The edges of the square `[0, 1]²` form a heteroclinic cycle through the four corners,
-`(0, 0) → (1, 0) → (1, 1) → (0, 1) → (0, 0)`. With `Δ(u) = g(β u) - g(-β u)`, the cycle repels
-interior orbits when `Δ(S₀ - P₀) Δ(T₁ - R₁) > Δ(S₁ - P₁) Δ(T₀ - R₀)` and attracts them when the
-reverse holds. If the interior equilibrium is unstable and the cycle repels, interior forward
-orbits accumulate on periodic orbits; if the interior equilibrium is stable and the cycle
-attracts, interior backward orbits do.
+Liu, Cao and Wu treat the edges of the square `[0, 1]²` as a heteroclinic cycle through the four
+corners, `(0, 0) → (1, 0) → (1, 1) → (0, 1) → (0, 0)`. With `Δ(u) = g(β u) - g(-β u)`, they show
+from its characteristic matrix (Appendix B) that the cycle is repelling when
+`Δ(S₀ - P₀) Δ(T₁ - R₁) > Δ(S₁ - P₁) Δ(T₀ - R₀)` and asymptotically stable when the reverse holds.
+With their Theorem 1 and the Poincaré–Bendixson theorem they conclude (Appendices C–E) that
+interior forward orbits accumulate on periodic orbits when the interior equilibrium is unstable and
+the cycle repelling, and interior backward orbits do when the interior equilibrium is stable and
+the cycle asymptotically stable. None of this is proved here.
 
 ## Implementation notes
 
