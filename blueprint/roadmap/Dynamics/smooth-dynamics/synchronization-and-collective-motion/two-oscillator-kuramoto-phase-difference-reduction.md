@@ -13,7 +13,7 @@ $$
 Put $\Delta\omega = \omega_1 - \omega_2$, $\bar{\omega} = \frac{1}{2}(\omega_1 + \omega_2)$, $\phi(t) = \theta_1(t) - \theta_2(t)$, and $\bar{\theta}(t) = \frac{1}{2}(\theta_1(t) + \theta_2(t))$. Then $(\phi, \bar{\theta})$ solves the decoupled system
 
 $$
-\frac{d\phi}{dt} = \Delta\omega - K \sin\phi, \qquad \frac{d\bar{\theta}}{dt} = \bar{\omega},
+\frac{d\phi}{dt} = \Delta\omega - K \sin\phi, \qquad \frac{d\bar{\theta}}{dt} = \bar{\omega}.
 $$
 
 In particular, the individual oscillator velocities at any phase-locked equilibrium $\phi^*$ ($\dot{\phi} = 0$) both equal $\bar{\omega} = \frac{1}{2}(\omega_1 + \omega_2)$.
