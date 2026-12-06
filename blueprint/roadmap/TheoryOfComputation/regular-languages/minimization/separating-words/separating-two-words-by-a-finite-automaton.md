@@ -12,14 +12,6 @@ automaton over $\Sigma$ that accepts $w$ and rejects $x$; such automata exist, f
 This is a quantity attached to a pair of words. It is different from the distinguishability of two states of one automaton, which
 Nerode equivalence and minimization concern, and from the length of a word on which two given automata differ.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - E. D. Demaine, S. Eisenstat, J. Shallit and D. A. Wilson, "Remarks on separating words", *Descriptional Complexity of Formal Systems (DCFS 2011)*, Lecture Notes in Computer Science 6808, Springer, 2011, pp. 147–157, doi:10.1007/978-3-642-22600-7_12, author version arXiv:1103.4513v1: Section 1, the automaton model (finite nonempty state set, nonempty alphabet, complete transition function), the
