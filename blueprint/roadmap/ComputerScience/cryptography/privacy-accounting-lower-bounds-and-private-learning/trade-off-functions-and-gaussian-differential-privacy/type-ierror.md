@@ -1,3 +1,4 @@
-# Type IError
+# Type I error of a randomized test
 
-Type I error: the probability of rejecting the null distribution `P`.
+For a measure `P` and a test `φ : Ω → [0, 1]`, the type I error `∫ φ ∂P`. When `P` is a
+probability measure this is the probability of rejecting the null distribution `P`.

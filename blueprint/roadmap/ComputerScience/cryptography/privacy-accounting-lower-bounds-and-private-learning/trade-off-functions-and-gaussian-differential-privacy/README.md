@@ -2,7 +2,6 @@
 
 - [Type IError](type-ierror.md)
 - [Type IIError](type-iierror.md)
-- [Tradeoff](tradeoff.md)
 - [Trade-off functions of pairs of distributions](trade-off-function.md)
 - [f-differential privacy](f-differential-privacy.md)
 - [Characterization of trade-off functions](trade-off-function-characterization.md)
