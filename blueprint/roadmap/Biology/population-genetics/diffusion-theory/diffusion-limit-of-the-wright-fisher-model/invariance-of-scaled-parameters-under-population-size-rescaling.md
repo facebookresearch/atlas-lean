@@ -14,14 +14,14 @@ Fix a rescaling factor $Q > 1$ such that $Q\mu$, $Q|s|$ and $Qr$ remain admissib
 
 The finite-population chain itself is not invariant under rescaling: the error of the diffusion approximation grows as $N'$ shrinks and as $Q|s|$, $Q\mu$, $Qr$ grow, and these errors are the source of the biases that Dabi and Schrider (2024) measure in fixation times, allele-frequency spectra, linkage disequilibrium and fixed fractions of mutations, even at small $Q$.
 
-## Depends on
-
-- [Wright–Fisher diffusion limit, generator form](tendsto-wf-generator.md)
-- [Kimura's fixation probability in terms of 4Ns, for nonzero Ns](../wright-fisher-diffusion/kimura-fixation-two-mul-mul.md)
-
 ## Expansion
 
 Items 1 and 2 are substitutions: $4(N/Q)(Q\mu) = 4N\mu$, $2(N/Q)(Qs) = 2Ns$, $4(N/Q)(Qr) = 4Nr$ and $(t/Q)/(2N/Q) = t/(2N)$; the limiting generator and its boundary behaviour depend only on these. For item 3, $4N's'p' = 4Ns \cdot Q/(2N) = 2Qs$, and the factor $Q^{-1}$ converts a per-generation rate of the compressed run into a rate per original generation. Expanding $1 - e^{-2Qs} = 2Qs - 2Q^2s^2 + O(Q^3 s^3)$ shows the relative error is of order $Qs$ for small $Qs$. Positive results on the finite chain need a quantitative bound on the diffusion error, which rescaling makes larger; this is why rescaling is a heuristic rather than an exact symmetry.
+
+Statement prerequisites:
+
+- [Wright–Fisher diffusion limit, generator form](tendsto-wf-generator.md)
+- [Kimura's fixation probability in terms of 4Ns, for nonzero Ns](../wright-fisher-diffusion/kimura-fixation-two-mul-mul.md)
 
 ## Sources
 
