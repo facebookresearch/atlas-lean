@@ -4,7 +4,7 @@ Expressed in another body-fixed frame, the spatial inertia matrix of a rigid bod
 
 Let a rigid body have [spatial inertia matrix](spatial-inertia-matrix-and-rigid-body-kinetic-energy.md) $\mathcal{G}_b$ in a center-of-mass frame $\{b\}$, and let $\{a\}$ be another body-fixed frame with constant transform $T_{ba} \in \mathrm{SE}(3)$, so that the body twists satisfy $\mathcal{V}_b = [\mathrm{Ad}_{T_{ba}}]\mathcal{V}_a$.
 
-**Theorem (Lynch–Park, Equation (8.42)).** The kinetic energy satisfies $\frac{1}{2}\mathcal{V}_a^\top \mathcal{G}_a \mathcal{V}_a = \frac{1}{2}\mathcal{V}_b^\top \mathcal{G}_b \mathcal{V}_b$ exactly when the spatial inertia matrix in $\{a\}$ is
+**Theorem (Lynch–Park, Equation (8.42)).** A symmetric matrix $\mathcal{G}_a$ satisfies $\frac{1}{2}\mathcal{V}_a^\top \mathcal{G}_a \mathcal{V}_a = \frac{1}{2}\mathcal{V}_b^\top \mathcal{G}_b \mathcal{V}_b$ for every twist $\mathcal{V}_a$ exactly when it is
 
 $$
 \mathcal{G}_a = [\mathrm{Ad}_{T_{ba}}]^\top \mathcal{G}_b [\mathrm{Ad}_{T_{ba}}].
