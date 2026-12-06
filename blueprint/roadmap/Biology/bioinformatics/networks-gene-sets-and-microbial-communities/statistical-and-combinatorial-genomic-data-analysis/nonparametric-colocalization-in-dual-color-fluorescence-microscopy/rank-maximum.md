@@ -1,3 +1,5 @@
 # Rank Maximum
 
-Maximum over a finite rank grid; an empty grid has value negative infinity.
+For a finite set `R` of ranks, the maximum of the standardized thresholded score
+`maximalThresholdedKendall.atCutoff` at the thresholds `X_(j)`, `Y_(k)` over pairs
+`(j, k) ∈ R × R`; negative infinity when `R` is empty.
