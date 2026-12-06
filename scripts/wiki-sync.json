@@ -111846,6 +111846,8 @@
 "MathlibExt.TheoryOfComputation.RealClosedFieldQEWanted.ProgramVerification.RealClosedFieldQE.holds_qe": "42eec0f9323d381e",
 "MathlibExt.TheoryOfComputation.RealClosedFieldQEWanted.ProgramVerification.RealClosedFieldQE.isQF_qe": "42eec0f9323d381e",
 "MathlibExt.TheoryOfComputation.RealClosedFieldQEWanted.ProgramVerification.RealClosedFieldQE.qe": "b0158a87f3c23bbf",
+"MathlibExt.TheoryOfComputation.RectangleDAGWanted.RectangleDAGData": "4d07ad4a29ec5b57",
+"MathlibExt.TheoryOfComputation.RectangleDAGWanted.rectangleDAG_model": "e6c33c571ed1f753",
 "MathlibExt.TheoryOfComputation.SubshiftForbiddenPatternsWanted.subshift_eq_ofForbidden_notAppearing": "d1178ef65913303f",
 "MathlibExt.TheoryOfComputation.TuringRecursiveWanted.ModelTheory.TuringRecursive.turing_recursive_equiv": "89561b64c4243156",
 "MathlibExt.Topology.Algebra.BirkhoffKakutani.birkhoff_kakutani_metrization": "c90c5c35c7522f48",
