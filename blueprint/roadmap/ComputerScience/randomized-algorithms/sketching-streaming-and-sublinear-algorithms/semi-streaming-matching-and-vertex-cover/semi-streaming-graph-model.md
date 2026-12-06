@@ -4,7 +4,9 @@ Fix a vertex set $V$ with $|V| = n$. An *insertion-only graph stream* of a simpl
 
 A *$p$-pass semi-streaming algorithm* is a randomized streaming algorithm that reads the stream $p$ times in the given order and keeps at most $n \log^{c} n$ bits of memory between updates, for an absolute constant $c$; when a bound also depends on an accuracy parameter $\varepsilon$, that dependence (for example a factor $\mathrm{poly}(1/\varepsilon)$) is stated explicitly. An algorithm succeeds *with high probability* if its output is correct with probability at least $1 - n^{-c'}$ for a constant $c' > 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Randomized streaming algorithm with $s$ bits of memory](../../frequency-moments-of-data-streams/streaming-algorithm.md)
 
