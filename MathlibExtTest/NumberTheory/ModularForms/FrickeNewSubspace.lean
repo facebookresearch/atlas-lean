@@ -14,11 +14,12 @@ open CongruenceSubgroup
 
 namespace MathlibExtTest.FrickeNewSubspace
 
--- `W_N` commutes with `T_ℓ`, `ℓ ∤ N`, in weight two.
-example {N ℓ : ℕ} [NeZero N] (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (f : CuspForm (Gamma0 N) 2) :
-    CuspForm.fricke N 2 (CuspForm.heckeTLin 2 hℓ hℓN f) =
-      CuspForm.heckeTLin 2 hℓ hℓN (CuspForm.fricke N 2 f) :=
-  CuspForm.fricke_heckeTLin 2 hℓ hℓN f
+-- `W_N` commutes with `T_ℓ`, `ℓ ∤ N`, in every weight `k`.
+example {N ℓ : ℕ} [NeZero N] {k : ℤ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
+    (f : CuspForm (Gamma0 N) k) :
+    CuspForm.fricke N k (CuspForm.heckeTLin k hℓ hℓN f) =
+      CuspForm.heckeTLin k hℓ hℓN (CuspForm.fricke N k f) :=
+  CuspForm.fricke_heckeTLin_any_weight k hℓ hℓN f
 
 -- In weight two, `W_N` preserves the Petersson norm.
 example {N : ℕ} [NeZero N] (f : CuspForm (Gamma0 N) 2) :

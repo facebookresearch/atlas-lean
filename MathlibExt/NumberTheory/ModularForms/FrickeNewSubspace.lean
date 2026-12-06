@@ -19,8 +19,9 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
 `W_N` is an involution in weight two (`CuspForm.fricke_fricke_two`); in weight `k` its square is
 `(-1)^k N^(k-2)` times the identity (`ModularForm.slash_frickeGL_slash_frickeGL`).
 
-* `CuspForm.fricke_heckeTLin`: `W_N` commutes with the Hecke operators `T_ℓ` for the primes
-  `ℓ ∤ N`, in every weight. The coset representatives `!![1, j; 0, ℓ]` and `diag(ℓ, 1)` of `T_ℓ`
+* `CuspForm.fricke_heckeTLin_any_weight`: `W_N` commutes with the Hecke operators `T_ℓ` for the
+  primes `ℓ ∤ N`, in every weight `k`; in weight two this is `CuspForm.fricke_heckeTLin`. The coset
+  representatives `!![1, j; 0, ℓ]` and `diag(ℓ, 1)` of `T_ℓ`
   satisfy `R W_N = γ W_N R'` with `γ ∈ Γ₀(N)`, where `R ↦ R'` swaps `diag(ℓ, 1)` and
   `!![1, 0; 0, ℓ]` and sends `!![1, j; 0, ℓ]`, `0 < j < ℓ`, to `!![1, j'; 0, ℓ]` with
   `j j' N ≡ -1 (mod ℓ)`;
@@ -157,8 +158,9 @@ private lemma slash_slash_frickeGL_of_eq [NeZero N] {k : ℤ} (f : CuspForm (Gam
 `k` be any weight, and let `ℓ` be a prime not dividing `N`. Then for every cusp form `f` of weight
 `k` on `Γ₀(N)`, `W_N (T_ℓ f) = T_ℓ (W_N f)`. Here `W_N f = f ∣ₖ !![0, -1; N, 0]` is the Fricke
 operator (`CuspForm.fricke`) and `T_ℓ f = Σ_{j < ℓ} f ∣ₖ !![1, j; 0, ℓ] + f ∣ₖ diag(ℓ, 1)` is the
-Hecke operator (`CuspForm.heckeTLin`), for Mathlib's weight-`k` slash action. -/
-theorem fricke_heckeTLin [NeZero N] (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
+Hecke operator (`CuspForm.heckeTLin`), for Mathlib's weight-`k` slash action. This holds in every
+weight `k`; in weight two this is `CuspForm.fricke_heckeTLin`. -/
+theorem fricke_heckeTLin_any_weight [NeZero N] (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
     (f : CuspForm (Gamma0 N) k) :
     fricke N k (heckeTLin k hℓ hℓN f) = heckeTLin k hℓ hℓN (fricke N k f) := by
   apply DFunLike.coe_injective
