@@ -8,7 +8,9 @@ $$
 
 Since an edge whose endpoints share no sampled color is never monochromatic under an $L$-coloring, $\chi$ is an $L$-coloring of $G$ if and only if it is an $L$-coloring of $G_L$; algorithms therefore only need $G_L$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The LIST COLORING decision problem](../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/list-coloring/list-coloring-dec.md)
 
