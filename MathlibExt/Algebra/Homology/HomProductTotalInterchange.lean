@@ -55,7 +55,7 @@ lemma physicalRowArrow_comp (r s t : ℤ) :
 private lemma homMap_id_zero (M N : CochainComplex C ℤ) :
     CochainComplex.HomComplex.map (𝟙 L) (0 : M ⟶ N) = 0 := by
   apply HomologicalComplex.Hom.ext
-  intro n
+  funext n
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro z
@@ -93,13 +93,13 @@ def rowHomDual : HomologicalComplex₂ AddCommGrpCat.{v}ᵒᵖ
   shape := by
     intro β β' h
     apply HomologicalComplex.Hom.ext
-    intro r
+    funext r
     apply Quiver.Hom.unop_inj
     exact (CochainComplex.HomComplex L (physicalRow K r)).shape β' β h
   d_comp_d' := by
     intro β β' β'' _ _
     apply HomologicalComplex.Hom.ext
-    intro r
+    funext r
     apply Quiver.Hom.unop_inj
     exact (CochainComplex.HomComplex L (physicalRow K r)).d_comp_d β'' β' β
 
@@ -329,7 +329,7 @@ lemma physicalRowArrow_naturality (ψ : K₂ ⟶ K₁) (r s : ℤ) :
     physicalRowArrow K₁ r s ≫ physicalRowMap ψ r =
       physicalRowMap ψ s ≫ physicalRowArrow K₂ r s := by
   apply HomologicalComplex.Hom.ext
-  intro q
+  funext q
   exact congrArg Quiver.Hom.unop ((ψ.f q).comm r s)
 
 /-- The simultaneous source/target Hom map acts on the actual row-Hom bicomplex. -/
@@ -350,7 +350,7 @@ def rowHomDualMap (α : L₂ ⟶ L₁) (ψ : K₂ ⟶ K₁) :
   comm' := by
     intro β β' _
     apply HomologicalComplex.Hom.ext
-    intro r
+    funext r
     apply Quiver.Hom.unop_inj
     exact (CochainComplex.HomComplex.map α (physicalRowMap ψ r)).comm β' β |>.symm
 
@@ -388,7 +388,7 @@ theorem homProductTotalIso_naturality (α : L₂ ⟶ L₁) (ψ : K₂ ⟶ K₁) 
         (homProductTotalIso K₂ L₂).hom =
       (homProductTotalIso K₁ L₁).hom ≫ rowHomProductMap α ψ := by
   apply HomologicalComplex.Hom.ext
-  intro n
+  funext n
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     homProductTotalIso_hom_f, homProductTotalIso_hom_f]
   apply (rowHomTotalFanIsLimit K₂ L₂ n).hom_ext
