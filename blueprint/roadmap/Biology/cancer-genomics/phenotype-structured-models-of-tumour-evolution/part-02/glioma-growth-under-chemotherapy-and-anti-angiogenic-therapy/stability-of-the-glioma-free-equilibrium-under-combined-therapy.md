@@ -34,7 +34,7 @@ At $E_0$ the Jacobian is triangular when the variables are ordered $g_1, g_2, g_
 
 The agent equations contribute $-\psi$ and $-\gamma$. The Heaviside factors equal $1$ near $E_0$ because $q_0, y_0 > 0$. Requiring every eigenvalue to be negative gives the four conditions, which are equivalent to lower bounds on the infusion rates $\phi$ and $\delta$. A second, glial-dominated equilibrium $E_1 = (g_1^b, 0, 0, g_4^b, 0, q^b, y^b)$, in which glioma is cleared but healthy tissue survives, has more involved local stability conditions (Teorema 3.2).
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lyapunov's indirect method (linearized stability), conditional decay form](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)
 
