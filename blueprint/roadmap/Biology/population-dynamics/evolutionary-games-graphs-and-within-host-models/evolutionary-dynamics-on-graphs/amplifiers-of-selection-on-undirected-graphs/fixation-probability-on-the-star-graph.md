@@ -18,7 +18,9 @@ $$\frac{\rho(r, S_N)}{(1 - r^{-2})/(1 - r^{-2N})} \to 1 \qquad (N \to \infty),$$
 
 that is, $\rho(r, S_N) \simeq \frac{1 - r^{-2}}{1 - r^{-2N}}$, the Clique formula with $r$ replaced by $r^2$. For fixed $r > 1$ the Star therefore amplifies selection in the large-population limit: its fixation probability tends to $1 - r^{-2}$ instead of the Clique's $1 - r^{-1}$. This depends on size: $S_2 = K_2$, so at $N = 2$ the Star does not strictly amplify, while for example $\rho(2, S_3) = 7/12 > 4/7 = \rho(2, K_3)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fixation probability of the Moran process](../../../../population-genetics/moran-model/moran-fixation.md)
 
