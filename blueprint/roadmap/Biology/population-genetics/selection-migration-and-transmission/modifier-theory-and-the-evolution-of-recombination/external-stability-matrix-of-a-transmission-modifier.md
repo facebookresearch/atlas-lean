@@ -2,8 +2,8 @@
 
 Let $A_1, \dots, A_n$ be the haplotypes of a set of loci under selection. A biparental transmission matrix gives,
 for all $i, j, k$, the probability $T(i \leftarrow j, k) \ge 0$ that a gamete produced by a parent with haplotypes
-$A_j$ and $A_k$ has haplotype $A_i$, with $\sum_i T(i \leftarrow j, k) = 1$ for all $j, k$ and, for autosomal loci,
-$T(i \leftarrow j, k) = T(i \leftarrow k, j)$. Perfect transmission is
+$A_j$ and $A_k$ has haplotype $A_i$, with $\sum_i T(i \leftarrow j, k) = 1$ for all $j, k$. The loci are autosomal,
+and transmission is symmetric: $T(i \leftarrow j, k) = T(i \leftarrow k, j)$ for all $i, j, k$. Perfect transmission is
 $T_{id}(i \leftarrow j, k) = \frac12(\delta_{ij} + \delta_{ik})$, where $\delta$ is the Kronecker delta. The
 genotype $A_i/A_j$ has viability $w_{ij} = w_{ji} \ge 0$.
 
@@ -22,8 +22,9 @@ selection and transmission, the frequencies change from one generation to the ne
 
 $$z'_{bi} = \frac{1}{\bar w}\sum_{c, j, k} z_{bj}z_{ck}w_{jk}\bigl[(1 - r)T(bi \leftarrow bj \mid ck) + r\tilde T(bi \leftarrow bk \mid cj)\bigr], \qquad \bar w = \sum_{b, c, j, k} w_{jk}z_{bj}z_{ck}.$$
 
-At an equilibrium $\hat z$ of this recursion, let $\hat w_i = \sum_{b, j}\hat z_{bj}w_{ij}$ be the marginal fitness of
-$A_i$ and $\hat{\bar w}$ the mean fitness, suppose that $\hat w_i > 0$ for every $i$, and let
+At an equilibrium $\hat z$ of this recursion, let $\hat w_i = \sum_{b, j}\hat z_{bj}w_{ij}$ be the
+[marginal fitness](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/marginal-fitness.md)
+of $A_i$ and $\hat{\bar w}$ the mean fitness, suppose that $\hat w_i > 0$ for every $i$, and let
 $\hat D = \operatorname{diag}(\hat w_1/\hat{\bar w}, \dots, \hat w_n/\hat{\bar w})$. For a modifier allele $M_b$,
 present at $\hat z$ or not, let $\Omega_b$ be the $n \times n$ matrix with entries
 
@@ -45,11 +46,17 @@ $\rho(\Omega_a\hat D) = 1$; these are the external stability properties of $\hat
 column stochastic, $\rho(\Omega_a\hat D)$ can differ from $1$ only if $\hat D \ne I$, that is, only if the
 marginal fitnesses of the selected haplotypes at equilibrium vary (pp. 563–564).
 
-They take the diagonal matrix of relative marginal fitnesses to be positive (p. 561, (9)). With no interference
+The symmetry of transmission is Altenberg and Feldman's: "For simplicity we restrict our analysis here to
+autosomal systems so that there is symmetry in $T$: $T(i \leftarrow j, k) = T(i \leftarrow k, j)$" (p. 560). They
+take the diagonal matrix of relative marginal fitnesses to be positive (p. 561, (9)). With no interference
 between crossovers in the region between $M$ and $G_1$ and the transmission of the selected haplotype,
 $T = \tilde T$ (p. 562). They write the selection potential as $\hat V = L/(1 - L)$, with the genetic load
 $L = 1 - \hat{\bar w}/\max_i(\hat w_i)$ (Definition 1, p. 562), and show that with perfect transmission all
 haplotypes present at an equilibrium have equal marginal fitnesses (Result 1, p. 562).
+
+## Depends on
+
+- [Marginal fitness of an allele](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/marginal-fitness.md)
 
 ## Sources
 
