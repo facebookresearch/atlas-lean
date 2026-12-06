@@ -33,9 +33,10 @@ fractions. The equal-volume case requires a nonempty family, and the volume-frac
 requires nonnegative volumes with positive total volume.
 
 Sites and fractions are fixed independently of the outcome: they describe the material
-measured, rather than prediction weights to be chosen later. A reported location alone does
-not determine the support, so a point reading and a core average can differ even when their
-reported locations coincide. All displayed equalities hold as functions of outcomes.
+measured, rather than prediction weights to be chosen later. All displayed equalities hold as
+functions of outcomes. The source's "Discretization" section averages an evenly spaced
+`n × n` grid with weight `1/n²` at every node; the theorem allows any finite normalized
+nonnegative weights.
 
 Sources: [*Choosing the Discretization Level for Block Property Estimation*][discretization],
 sections "Discretization" and "Composite Size"; D. G. Rossiter,
