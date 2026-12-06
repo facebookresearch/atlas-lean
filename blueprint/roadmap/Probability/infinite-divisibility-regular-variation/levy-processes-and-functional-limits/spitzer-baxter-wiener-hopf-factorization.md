@@ -22,13 +22,11 @@ Let $X = (X_t)_{t \ge 0}$ be a real-valued Lévy process with characteristic exp
 
 - [Infinitely divisible measures](../infinitely-divisible-distributions/is-infinitely-divisible.md)
 - [Lévy process and characteristic exponent](levy-process-definition.md)
-- [Subordinators and the Lévy–Khintchine Laplace exponent](subordinators-and-laplace-exponent.md)
 
 ## Proof depends on
 
 - [Infinitely divisible measures](../infinitely-divisible-distributions/is-infinitely-divisible.md)
 - [Lévy process and characteristic exponent](levy-process-definition.md)
-- [Subordinators and the Lévy–Khintchine Laplace exponent](subordinators-and-laplace-exponent.md)
 
 ## Expansion
 

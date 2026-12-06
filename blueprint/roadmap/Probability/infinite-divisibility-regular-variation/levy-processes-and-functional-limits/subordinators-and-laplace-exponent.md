@@ -8,17 +8,17 @@ $$
 \mathbb{E}\bigl[e^{-\lambda S_t}\bigr] = e^{-t \Phi(\lambda)}, \qquad \Phi(\lambda) = d\lambda + \int_{(0, \infty)} (1 - e^{-\lambda x})\, \Pi(dx),
 $$
 
-where $\Phi$ is a Bernstein function called the **Laplace exponent**. When $S$ is independent of a Lévy process $Y$, the time-changed process $t \mapsto Y_{S_t}$ is again a Lévy process (Bochner subordination) with characteristic exponent $\Phi(\Psi_Y(\xi))$, where $\Phi$ extends continuously to $\{\operatorname{Re} z \ge 0\}$ since $\operatorname{Re} \Psi_Y(\xi) \ge 0$ for every Lévy process $Y$.
+where $\Phi$ is a Bernstein function called the **Laplace exponent**.
 
 ## Depends on
 
 - [Lévy process and characteristic exponent](levy-process-definition.md)
-- [Sample-path variation and jump-activity classification of Lévy processes](variation-and-activity-classification-of-levy-paths.md)
+- [Sample-path variation of Lévy processes](variation-and-activity-classification-of-levy-paths.md)
 
 ## Proof depends on
 
 - [Lévy–Itô path decomposition](levy-ito-path-decomposition.md)
-- [Sample-path variation and jump-activity classification of Lévy processes](variation-and-activity-classification-of-levy-paths.md)
+- [Sample-path variation of Lévy processes](variation-and-activity-classification-of-levy-paths.md)
 
 ## Sources
 

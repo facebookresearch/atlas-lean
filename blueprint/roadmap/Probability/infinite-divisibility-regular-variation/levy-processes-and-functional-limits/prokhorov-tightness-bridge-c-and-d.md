@@ -2,7 +2,7 @@
 
 A sequence of processes in $C([0,1])$ or Skorokhod space $D([0,1])$ converges weakly if and only if its laws are tight (controlled by the uniform or $w'$ modulus) and its finite-dimensional distributions converge on a dense subset containing $1$.
 
-Let $(X^{(n)})_{n \ge 1}$ and $X$ be random elements of a path space $S$, where either $S = C([0, 1], \mathbb{R})$ with the uniform metric or $S = D([0, 1], \mathbb{R})$ with the Skorokhod $J_1$ metric. Let $T_X = \{t \in [0, 1] : \mathbb{P}(X_t = X_{t-}) = 1\}$ (so $T_X = [0, 1]$ when $S = C([0, 1])$, and $0, 1 \in T_X$ with $[0, 1] \setminus T_X$ at most countable in $D([0, 1])$). Then $X^{(n)} \xrightarrow{d} X$ in $S$ if and only if:
+Let $(X^{(n)})_{n \ge 1}$ and $X$ be random elements of a path space $S$, where either $S = C([0, 1], \mathbb{R})$ with the uniform metric or $S = D([0, 1], \mathbb{R})$ with the Skorokhod $J_1$ metric. Let $T_X = \{0, 1\} \cup \{t \in (0, 1) : \mathbb{P}(X_t = X_{t-}) = 1\}$, the set of $t$ at which the projection $x \mapsto x(t)$ is continuous almost surely under the law of $X$ (so $T_X = [0, 1]$ when $S = C([0, 1])$, and $[0, 1] \setminus T_X$ is at most countable in $D([0, 1])$). Then $X^{(n)} \xrightarrow{d} X$ in $S$ if and only if:
 
 1. **Finite-dimensional convergence:** for every finite tuple $t_1, \dots, t_k \in T_X$ (equivalently, on a dense subset $D_0 \subset T_X$ containing $1$), the finite-dimensional vector $(X_{t_1}^{(n)}, \dots, X_{t_k}^{(n)})$ converges in law to $(X_{t_1}, \dots, X_{t_k})$ in $\mathbb{R}^k$;
 
@@ -17,7 +17,6 @@ Because both $C([0, 1])$ and $D([0, 1])$ are Polish spaces, Prokhorov's theorem 
 - [Skorokhod space D[0,T] with J1 metric](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-with-j1-metric.md)
 - [Tightness in $D([0,T],E)$ from compact containment and the modulus $w'$](../../convergence-of-measures/skorokhod-space/tightness-in-d-via-the-modulus-w-prime.md)
 - [Aldous tightness criterion in D([0,T],E) with initial and compact-containment conditions](../../convergence-of-measures/skorokhod-space/aldous-tightness-criterion-in-d-0-t-e-with-initi.md)
-- [Donsker's invariance principle](../../central-limit-theorems/donsker-s-invariance-principle/donsker-invariance-principle.md)
 
 ## Proof depends on
 
