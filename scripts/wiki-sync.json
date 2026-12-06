@@ -29849,6 +29849,7 @@
 "Cslib.CodingTheory.ReedMuller.code": "6c9cd995724bcc7b",
 "Cslib.CodingTheory.ReedMuller.distance_bounds": "d0287d918df2ace6",
 "Cslib.CodingTheory.ReedMuller.mem_code_iff": "4963d126128228d6",
+"Cslib.CodingTheory.ReedMuller.qary_distance_bounds": "251f4ab70b5ee378",
 "Cslib.CodingTheory.ReedSolomon.IsKeySolution": "f4246540fb3b1f1a",
 "Cslib.CodingTheory.ReedSolomon.KeySolver": "7907adac6a684db9",
 "Cslib.CodingTheory.ReedSolomon.KeySolver.ofChoice": "6ab7613ecb2405e6",
