@@ -66212,6 +66212,7 @@
 "Lagrange.eval_interpolate_univ_eq_evalInterpolant": "d55b931701586824",
 "Lagrange.lebesgueFunction": "da219c8405f25fb2",
 "Lagrange.lebesgueFunction_at_node": "7c2bccb7cb209542",
+"Lagrange.second_order_one_sided_difference_quotient": "00cce6f9d73886e3",
 "LanglandsTunnell.Converse.ArchDatumR.exists_W_eq_fderivWithin_mul": "2f863331c962fbfc",
 "LanglandsTunnell.Converse.ArchDatumR.exists_lincomb": "c49e97ec369543cf",
 "LanglandsTunnell.Converse.MellinUniqueness.eq_of_forall_continuous_char_exists_laplace_eq": "7a64d5bf51cc68f2",
