@@ -369,7 +369,7 @@ private lemma delta_total_read_zero (i : ℤ) (k : ℤ) :
   have ht : i + (1 - i) = 1 := by omega
   have hv : totalRead.{w} i (1 - i) 0 (δ (-i) (1 - i) (raw.{w} i (-i) 0 k)) =
       ((scalar.{w} k).hom (ULift.up 1)).down := by
-    simpa only [totalRead_in_degree i (1 - i) 1 (by omega), ModuleCat.hom_comp, LinearMap.comp_apply] using h
+    simpa only [totalRead_in_degree i (1 - i) 1 ht, ModuleCat.hom_comp, LinearMap.comp_apply] using h
   exact hv.trans ((scalar_apply k (ULift.up 1)).trans (mul_one k))
 
 /-- The second coordinate is the actual vertical multiplication by2, with source q=0. -/
@@ -393,7 +393,7 @@ private lemma delta_total_read_one (i : ℤ) (k : ℤ) :
   have ht : i + (1 - i) = 1 := by omega
   have hv : totalRead.{w} i (1 - i) 1 (δ (-i) (1 - i) (raw.{w} i (-i) 0 k)) =
       ((scalar.{w} k ≫ scalar.{w} 2).hom (ULift.up 1)).down := by
-    simpa only [totalRead_in_degree i (1 - i) 1 (by omega), ModuleCat.hom_comp, LinearMap.comp_apply] using h
+    simpa only [totalRead_in_degree i (1 - i) 1 ht, ModuleCat.hom_comp, LinearMap.comp_apply] using h
   calc
     totalRead.{w} i (1 - i) 1 (δ (-i) (1 - i) (raw.{w} i (-i) 0 k)) =
         ((scalar.{w} k ≫ scalar.{w} 2).hom (ULift.up 1)).down := hv
