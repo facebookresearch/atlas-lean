@@ -1,6 +1,5 @@
 # Moran Stationary
 
-Stationarity of `π` under one Moran step: for every `j`,
-`∑ i, π.real {i} * p(i,j) = π.real {j}`. For `0 < u` and `0 < v` the chain is
-irreducible on a finite space, hence this pins down the unique stationary law, whose
-exact gamma-function formula (Ewens) is not recorded here.
+Stationarity of a finite measure `π` under one step of Ewens' two-allele Moran chain, with
+mutation probabilities `u` and `v` for `0 ≤ u, v ≤ 1` (Ewens, as in Fulman (2024)): for every `j`,
+`∑ i, π({i}) p(i,j) = π({j})`.

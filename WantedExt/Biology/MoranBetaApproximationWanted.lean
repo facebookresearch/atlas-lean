@@ -18,6 +18,9 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Beta approximation of the two-allele Moran stationary law
+
+The definitions follow J. Fulman, "Beta approximation for the two alleles Moran model by Stein's
+method", Statistics and Probability Letters 208 (2024), 110051.
 -/
 
 @[expose] public section
@@ -26,66 +29,63 @@ namespace WantedExt.Biology.MoranBetaApproximationWanted
 
 open MeasureTheory ProbabilityTheory
 
-/-- Downward transition probability `p(i,i-1) = (i(2n-i)(1-v) + u·i^2)/(2n)^2` of Ewens'
-two-allele Moran chain on `{0, …, 2n}`, counting copies of one allele, with mutation
-probabilities `u` (away from it) and `v` (toward it). At `i = 0` the formula gives `0`,
-as there is no state below `0`. -/
+/-- Downward transition probability `p(i,i-1) = (i(2n-i)(1-v) + u·i^2)/(2n)^2` of Ewens' two-allele
+Moran chain on `{0, …, 2n}`, counting copies of one allele, with mutation probabilities `u` (away
+from it) and `v` (toward it), for `0 ≤ u, v ≤ 1` (Ewens, as in Fulman (2024)). At `i = 0` the
+formula gives `0`, as there is no state below `0`. -/
 noncomputable def moranDown (n : ℕ) (u v : ℝ) (i : Fin (2 * n + 1)) : ℝ :=
   ((i : ℝ) * (2 * (n : ℝ) - (i : ℝ)) * (1 - v) + u * (i : ℝ) ^ 2)
     / (2 * (n : ℝ)) ^ 2
 
 /-- Upward transition probability `p(i,i+1) = (i(2n-i)(1-u) + v·(2n-i)^2)/(2n)^2` of Ewens'
-two-allele Moran chain. At `i = 2n` the formula gives `0`, as there is no state above
-`2n`. -/
+two-allele Moran chain, with mutation probabilities `u` and `v` for `0 ≤ u, v ≤ 1` (Ewens, as in
+Fulman (2024)). At `i = 2n` the formula gives `0`, as there is no state above `2n`. -/
 noncomputable def moranUp (n : ℕ) (u v : ℝ) (i : Fin (2 * n + 1)) : ℝ :=
   ((i : ℝ) * (2 * (n : ℝ) - (i : ℝ)) * (1 - u)
     + v * (2 * (n : ℝ) - (i : ℝ)) ^ 2) / (2 * (n : ℝ)) ^ 2
 
-/-- One-step transition probability `p(i,j)` of Ewens' two-allele Moran chain: `moranDown`
-one step below `i`, `moranUp` one step above `i`, `1 - p(i,i-1) - p(i,i+1)` at `i` itself,
-and `0` elsewhere, so rows sum to one by construction. -/
+/-- One-step transition probability `p(i,j)` of Ewens' two-allele Moran chain, with mutation
+probabilities `u` and `v` for `0 ≤ u, v ≤ 1` (Ewens, as in Fulman (2024)): `moranDown` one step
+below `i`, `moranUp` one step above `i`, `1 - p(i,i-1) - p(i,i+1)` at `i` itself, and `0` elsewhere,
+so rows sum to one by construction. -/
 noncomputable def moranStep (n : ℕ) (u v : ℝ) (i j : Fin (2 * n + 1)) : ℝ :=
   if (j : ℕ) + 1 = (i : ℕ) then moranDown n u v i
   else if (i : ℕ) + 1 = (j : ℕ) then moranUp n u v i
   else if j = i then 1 - moranDown n u v i - moranUp n u v i
   else 0
 
-/-- Stationarity of `π` under one Moran step: for every `j`,
-`∑ i, π.real {i} * p(i,j) = π.real {j}`. For `0 < u` and `0 < v` the chain is
-irreducible on a finite space, hence this pins down the unique stationary law, whose
-exact gamma-function formula (Ewens) is not recorded here. -/
+/-- Stationarity of a finite measure `π` under one step of Ewens' two-allele Moran chain, with
+mutation probabilities `u` and `v` for `0 ≤ u, v ≤ 1` (Ewens, as in Fulman (2024)): for every `j`,
+`∑ i, π({i}) p(i,j) = π({j})`. -/
 def moranStationary (n : ℕ) (u v : ℝ) (π : Measure (Fin (2 * n + 1))) : Prop :=
   ∀ j, ∑ i, π.real {i} * moranStep n u v i j = π.real {j}
 
-/-- The law of `W = I/(2n)` for `I ~ π`, as the pushforward of `π` under `i ↦ i/(2n)`.
-The scaling map is measurable on the finite state space, so this is the honest
-pushforward law. -/
+/-- The law of `W = I/(2n)` for `I ~ π`, the pushforward of `π` under `i ↦ i/(2n)`. -/
 noncomputable def lawW (n : ℕ) (π : Measure (Fin (2 * n + 1))) : Measure ℝ :=
   π.map fun (i : Fin (2 * n + 1)) => (i : ℝ) / (2 * (n : ℝ))
 
-/-- Membership in the Stein test-function class `H₂`: `h` is differentiable on `ℝ` with
-Lipschitz continuous derivative, and the essential-supremum norms of `h'` and `h''` are
-at most `1`. Since `h'` is Lipschitz, `h''` exists Lebesgue almost everywhere, and
-`deriv (deriv h)` is that almost-everywhere second derivative (Mathlib's `deriv` is junk
-`0` off the differentiable locus, which does not affect almost-everywhere statements). -/
+/-- Membership in the Stein test-function class `H₂`: `h` is differentiable on `ℝ` with Lipschitz
+continuous derivative, and the essential-supremum norms of `h'` and `h''` are at most `1`. Since
+`h'` is Lipschitz, `h''` exists Lebesgue almost everywhere; `h''` is taken to be `0` where it does
+not exist. -/
 def memSmoothTest (h : ℝ → ℝ) : Prop :=
   Differentiable ℝ h ∧
   (∃ L, LipschitzWith L (deriv h)) ∧
   (∀ᵐ x ∂(volume : Measure ℝ), ‖deriv h x‖ ≤ 1) ∧
   (∀ᵐ x ∂(volume : Measure ℝ), ‖deriv (deriv h) x‖ ≤ 1)
 
-/-- The smooth (`d₂`) metric `d₂(μ,ν) = sup_{h ∈ H₂} |∫ h dμ - ∫ h dν|`. For random
-variables `X ~ μ` and `Y ~ ν` this is the source's `d₂(X,Y)`. For probability laws with
-finite first moments the indexed set is bounded above and nonempty (it contains the
-constant functions), so `sSup` is the honest supremum. -/
+/-- The smooth (`d₂`) metric `d₂(μ,ν) = sup_{h ∈ H₂} |∫ h dμ - ∫ h dν|`. Fulman (2024), following
+Döbler and Peccati, defines `d₂(X,Y) = sup_{h ∈ H₂} |E h(X) - E h(Y)|` for random variables `X` and
+`Y`. Here the supremum is taken in the reals, with value `0` when the set is unbounded above, and
+the integral of a non-integrable `h` is `0`. -/
 noncomputable def smoothDist2 (μ ν : Measure ℝ) : ℝ :=
   sSup ((fun h : ℝ → ℝ => |∫ x, h x ∂μ - ∫ x, h x ∂ν|) '' {h | memSmoothTest h})
 
-/-- Döbler's Beta–Stein constant `C(a,b)`: `4` for `a = b` with `0 < a < 1`,
-`2a√π·Γ(a)/Γ(a+1/2)` for `a = b` with `a ≥ 1`, and for `a ≠ b` the value
-`2(a+b)` times `Γ(a)Γ(b)/Γ(a+b)` if `a, b ≤ 1`, `a⁻¹` if `a ≤ 1 < b`, `b⁻¹` if
-`b ≤ 1 < a`, and `a⁻¹b⁻¹·Γ(a+b)/(Γ(a)Γ(b))` if `a, b > 1`. For `a, b > 0` every
-case agrees with the source; nonpositive parameters fall into junk branches. -/
+/-- Döbler's Beta–Stein constant `C(a,b)` (Döbler (2015), Theorem 4.4, as specialised in Fulman
+(2024), Theorem 2.1): `4` for `a = b` with `0 < a < 1`, `2a√π·Γ(a)/Γ(a+1/2)` for `a = b` with
+`a ≥ 1`, and for `a ≠ b` the value `2(a+b)` times `Γ(a)Γ(b)/Γ(a+b)` if `a, b ≤ 1`, `a⁻¹` if
+`a ≤ 1 < b`, `b⁻¹` if `b ≤ 1 < a`, and `a⁻¹b⁻¹·Γ(a+b)/(Γ(a)Γ(b))` if `a, b > 1`. For `a, b > 0`
+every case agrees with the source; for `a = b ≤ 0` the value is `0`. -/
 noncomputable def doblerBetaConst (a b : ℝ) : ℝ :=
   if a = b then
     if 0 < a ∧ a < 1 then 4
@@ -99,9 +99,9 @@ noncomputable def doblerBetaConst (a b : ℝ) : ℝ :=
         else if 1 < a ∧ b ≤ 1 then b⁻¹
         else a⁻¹ * b⁻¹ * (Real.Gamma (a + b) / (Real.Gamma a * Real.Gamma b)))
 
-/-- The explicit constant `K(a,b) = ((9a+6b)·C(a,b) + C(a+1,b+1)
-+ (a+b)·C(a+1,b+1)·C(a,b))/12` with Döbler's Beta–Stein constants, bounding
-`n·d₂(W, Beta(a,b))` from above. -/
+/-- The explicit constant `K(a,b) = ((9a+6b)·C(a,b) + C(a+1,b+1) + (a+b)·C(a+1,b+1)·C(a,b))/12` with
+Döbler's Beta–Stein constants, which bounds `n·d₂(W, Beta(a,b))` from above (Fulman, Theorem 1.1;
+see `moran_beta_approximation_rate`). -/
 noncomputable def moranBetaConst (a b : ℝ) : ℝ :=
   ((9 * a + 6 * b) * doblerBetaConst a b + doblerBetaConst (a + 1) (b + 1)
     + (a + b) * doblerBetaConst (a + 1) (b + 1) * doblerBetaConst a b) / 12
