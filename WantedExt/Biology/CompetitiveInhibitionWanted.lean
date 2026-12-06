@@ -28,7 +28,7 @@ Functions `s, i, e, c, y, p : ℝ → ℝ` solve the mechanism on `[0, ∞)` whe
 differentiable at every `t ≥ 0` with these derivatives (`IsSolution`). The constants of the
 mechanism are the Michaelis constant `K_M = (k₋₁ + k₂)/k₁` (`michaelisConstant`), the
 substrate dissociation constant `K_S = k₋₁/k₁` (`substrateDissociation`) and the
-enzyme–inhibitor dissociation constant `K_I = k₋₃/k₃` (`inhibitorDissociation`).
+enzyme–inhibitor dissociation constant `K_I = k₋₃/k₃` (the mixed-inhibition module's `dissocEI`).
 
 The network, its mass-action field and the Michaelis constant are the shared definitions of
 `MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork` and
@@ -60,7 +60,7 @@ namespace WantedExt.Biology.CompetitiveInhibitionWanted
 open MathlibExt.Biology.Dynamics.MichaelisMenten
 open MathlibExt.Biology.Dynamics.ComplexBalanced
 
-/-- The six species of the competitive-inhibition mechanism: substrate, inhibitor, free
+/-- **Species of the competitive-inhibition mechanism.** The six species: substrate, inhibitor, free
 enzyme, enzyme–substrate complex, enzyme–inhibitor complex, product. -/
 inductive Species : Type
   | S | I | E | ES | EI | P
@@ -70,8 +70,8 @@ instance : Fintype Species where
   elems := {.S, .I, .E, .ES, .EI, .P}
   complete := fun x => by cases x <;> simp
 
-/-- The five reactions of the competitive-inhibition mechanism: substrate binding, substrate
-unbinding, catalysis, inhibitor binding, inhibitor unbinding. -/
+/-- **Reactions of the competitive-inhibition mechanism.** The five reactions: substrate binding,
+substrate unbinding, catalysis, inhibitor binding, inhibitor unbinding. -/
 inductive Reaction : Type
   | bindS | unbindS | catalysis | bindI | unbindI
   deriving DecidableEq
@@ -116,7 +116,7 @@ def rateConstants (k₁ kb k₂ k₃ kb₃ : ℝ) : Reaction → ℝ
 def inhibitorComplexRate (k₃ kb₃ i y e : ℝ) : ℝ :=
   k₃ * e * i - kb₃ * y
 
-/-- A solution of the competitive-inhibition mass-action system: functions `ℝ → ℝ` with a
+/-- **Solution of the competitive-inhibition system.** Functions `ℝ → ℝ` with a
 two-sided derivative at every `t ≥ 0`, `t = 0` included, satisfying
 `s' = -k₁ e s + k₋₁ c`, `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`,
 `c' = k₁ e s - (k₋₁ + k₂) c`, `y' = k₃ e i - k₋₃ y`, `e' = -c' - y'`.
@@ -138,14 +138,9 @@ definition reads the quotient as `0`. -/
 noncomputable def substrateDissociation (k₁ kb : ℝ) : ℝ :=
   kb / k₁
 
-/-- The enzyme–inhibitor dissociation constant `K_I = k₋₃/k₃`. Meaningful for `k₃ > 0`; for
-`k₃ = 0` the definition reads the quotient as `0`. -/
-noncomputable def inhibitorDissociation (k₃ kb₃ : ℝ) : ℝ :=
-  kb₃ / k₃
-
 /-- **Mass-action system of the competitive-inhibition mechanism.**
 With `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0`, the mass-action vector field of
-`competitiveInhibition` at each species is the rate of the displayed system:
+the competitive-inhibition network at each species is the rate of the displayed system:
 `s' = -k₁ e s + k₋₁ c`, `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`,
 `c' = k₁ e s - (k₋₁ + k₂) c`, `y' = k₃ e i - k₋₃ y`, `e' = -c' - y'`.
 Eilertsen, Schnell and Walcher write it with the conservation laws `e = e₀ - c₁ - c₂` and

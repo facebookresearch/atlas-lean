@@ -1,4 +1,4 @@
-# Reaction
+# Reactions of the competitive-inhibition mechanism
 
-The five reactions of the competitive-inhibition mechanism: substrate binding, substrate
-unbinding, catalysis, inhibitor binding, inhibitor unbinding.
+The five reactions: substrate binding, substrate unbinding, catalysis, inhibitor binding, inhibitor
+unbinding.
