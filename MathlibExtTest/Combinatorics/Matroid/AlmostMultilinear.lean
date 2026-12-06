@@ -48,3 +48,46 @@ example :
   dsimp only
   rw [he.eRk_eq, finrank_top, Module.finrank_pi]
   norm_num
+
+namespace AlmostMultilinearTests
+
+-- An exact rank-one representation over `ℚ` (a nonloop represented by a plane at scale two)
+-- gives almost multilinearity over the same field through the exact-to-almost theorem.
+private abbrev FreePoint := freeOn ({true} : Set Bool)
+
+private theorem point_nonloop : FreePoint.IsNonloop true :=
+  freeOn_isNonloop_iff.mpr (by simp)
+
+private def planeRep : MultilinearRepresentation ℚ FreePoint where
+  V := Fin 2 → ℚ
+  scale := 2
+  scale_pos := by decide
+  space := fun _ ↦ ⊤
+  finrank_eq := by
+    intro S
+    obtain hS | ⟨e, he⟩ := S.eq_empty_or_nonempty
+    · subst S
+      have hs : (⨆ _ : (∅ : Set FreePoint.E), (⊤ : Submodule ℚ (Fin 2 → ℚ))) = ⊥ := by
+        refine le_antisymm (iSup_le fun i ↦ ?_) bot_le
+        exact (Set.notMem_empty i.1 i.2).elim
+      have hd := congrArg (fun W : Submodule ℚ (Fin 2 → ℚ) ↦ Module.finrank ℚ W) hs
+      simp only [hd, finrank_bot, Set.image_empty, eRk_empty, ENat.toNat_zero, Nat.mul_zero]
+    · have hsum : (⨆ _ : S, (⊤ : Submodule ℚ (Fin 2 → ℚ))) = ⊤ := by
+        exact top_le_iff.mp (le_iSup (fun _ : S ↦ ⊤) ⟨e, he⟩)
+      have heq (i : FreePoint.E) : i.1 = true := by
+        simpa only [freeOn_ground, Set.mem_singleton_iff] using i.2
+      have himage : Subtype.val '' S = {true} := by
+        ext x
+        constructor
+        · rintro ⟨i, _, rfl⟩
+          exact Set.mem_singleton_iff.mpr (heq i)
+        · intro hx
+          exact ⟨e, he, (heq e).trans (Set.mem_singleton_iff.mp hx).symm⟩
+      have hd := congrArg (fun W : Submodule ℚ (Fin 2 → ℚ) ↦ Module.finrank ℚ W) hsum
+      rw [hd, himage, point_nonloop.eRk_eq, finrank_top, Module.finrank_pi]
+      rfl
+
+example : IsAlmostMultilinearOver ℚ FreePoint :=
+  IsMultilinearOver.isAlmostMultilinearOver ⟨planeRep⟩
+
+end AlmostMultilinearTests
