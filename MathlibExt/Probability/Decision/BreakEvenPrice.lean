@@ -29,7 +29,7 @@ the unnormalized value of imperfect information `evii` for the utility `-L`.
 
 * `break_even_price`: `V` is that value of information and is nonnegative; some plan that buys
   the signal has the least loss among all plans exactly when `c ≤ V`, and some plan that skips
-  it does exactly when `V ≤ c`, so at `c = V` both do.
+  it does exactly when `V ≤ c`; at `c = V` both do.
 
 ## Implementation notes
 
@@ -95,8 +95,9 @@ pays `c` once and follows any policy `π : Y → D`, at loss `c + ∑_y h_y(π(y
 `V = min_a ∑_y h_y(a) - ∑_y min_a h_y(a)` be the gross saving. Then `V` is `evii`, the
 unnormalized value of imperfect information, for the utility `-L`, and `V ≥ 0`. Some plan that
 buys the signal has the least loss among all plans exactly when `c ≤ V`, and some plan that
-skips the signal has the least loss among all plans exactly when `V ≤ c`; so at `c = V` both
-acquisition choices are optimal, whatever the ties among actions.
+skips the signal has the least loss among all plans exactly when `V ≤ c`. At `c = V` both
+acquisition choices are optimal: some plan that buys and some plan that skips both have the
+least loss.
 
 The source's version: for a random variable `X` and a decision `D` in a no-forgetting decision
 network `N`, the value of information about `X` for `D` is the value of `N` with an arc added
@@ -107,7 +108,7 @@ on the amount the agent should be willing to pay (in terms of loss of utility) f
 Source: D. L. Poole and A. K. Mackworth, *Artificial Intelligence: Foundations of Computational
 Agents*, 2nd ed., Cambridge University Press (2017), numbering of the authors' online edition
 (the version read): §9.4, the properties of the value of information after Example 9.23. The
-two equivalences, which make that bound exact, and the case of equality are derived here. -/
+two equivalences and the case of equality are derived here. -/
 theorem break_even_price (w : S → Y → ℝ) (L : S → D → ℝ) (c : ℝ) :
     let h : Y → D → ℝ := fun y a => ∑ s, w s y * L s a
     let V : ℝ := (univ.inf' univ_nonempty fun a => ∑ y, h y a) -
@@ -116,7 +117,11 @@ theorem break_even_price (w : S → Y → ℝ) (L : S → D → ℝ) (c : ℝ) :
       ((∃ π : Y → D, (∀ π' : Y → D, c + ∑ y, h y (π y) ≤ c + ∑ y, h y (π' y)) ∧
           ∀ a, c + ∑ y, h y (π y) ≤ ∑ y, h y a) ↔ c ≤ V) ∧
       ((∃ a : D, (∀ a', ∑ y, h y a ≤ ∑ y, h y a') ∧
-          ∀ π : Y → D, ∑ y, h y a ≤ c + ∑ y, h y (π y)) ↔ V ≤ c) := by
+          ∀ π : Y → D, ∑ y, h y a ≤ c + ∑ y, h y (π y)) ↔ V ≤ c) ∧
+      (c = V → (∃ π : Y → D, (∀ π' : Y → D, c + ∑ y, h y (π y) ≤ c + ∑ y, h y (π' y)) ∧
+          ∀ a, c + ∑ y, h y (π y) ≤ ∑ y, h y a) ∧
+        ∃ a : D, (∀ a', ∑ y, h y a ≤ ∑ y, h y a') ∧
+          ∀ π : Y → D, ∑ y, h y a ≤ c + ∑ y, h y (π y)) := by
   intro h V
   have hV : V = evii univ univ_nonempty w (fun a s => -L s a) := (evii_neg_eq w L).symm
   obtain ⟨π₀, hπ₀⟩ := exists_sum_eq_sum_inf' h
@@ -124,30 +129,36 @@ theorem break_even_price (w : S → Y → ℝ) (L : S → D → ℝ) (c : ℝ) :
   have hmin (π : Y → D) := sum_inf'_le_sum h π
   have hfix (a : D) : univ.inf' univ_nonempty (fun a => ∑ y, h y a) ≤ ∑ y, h y a :=
     inf'_le _ (mem_univ a)
-  refine ⟨⟨hV, hV ▸ evii_nonneg⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-  · rintro ⟨π, -, hπ⟩
-    have := hπ a₀
-    have := hmin π
-    simp only [V]
-    linarith
-  · intro hc
-    refine ⟨π₀, fun π' => ?_, fun a => ?_⟩
-    · rw [hπ₀]
-      linarith [hmin π']
-    · rw [hπ₀]
-      simp only [V] at hc
-      linarith [hfix a]
-  · rintro ⟨a, -, ha⟩
-    have := ha π₀
-    have := hfix a
-    simp only [V]
-    linarith
-  · intro hc
-    refine ⟨a₀, fun a' => ?_, fun π => ?_⟩
-    · rw [← ha₀]
-      exact hfix a'
-    · rw [← ha₀]
-      simp only [V] at hc
-      linarith [hmin π]
+  have hbuy : (∃ π : Y → D, (∀ π' : Y → D, c + ∑ y, h y (π y) ≤ c + ∑ y, h y (π' y)) ∧
+      ∀ a, c + ∑ y, h y (π y) ≤ ∑ y, h y a) ↔ c ≤ V := by
+    constructor
+    · rintro ⟨π, -, hπ⟩
+      have := hπ a₀
+      have := hmin π
+      simp only [V]
+      linarith
+    · intro hc
+      refine ⟨π₀, fun π' => ?_, fun a => ?_⟩
+      · rw [hπ₀]
+        linarith [hmin π']
+      · rw [hπ₀]
+        simp only [V] at hc
+        linarith [hfix a]
+  have hskip : (∃ a : D, (∀ a', ∑ y, h y a ≤ ∑ y, h y a') ∧
+      ∀ π : Y → D, ∑ y, h y a ≤ c + ∑ y, h y (π y)) ↔ V ≤ c := by
+    constructor
+    · rintro ⟨a, -, ha⟩
+      have := ha π₀
+      have := hfix a
+      simp only [V]
+      linarith
+    · intro hc
+      refine ⟨a₀, fun a' => ?_, fun π => ?_⟩
+      · rw [← ha₀]
+        exact hfix a'
+      · rw [← ha₀]
+        simp only [V] at hc
+        linarith [hmin π]
+  exact ⟨⟨hV, hV ▸ evii_nonneg⟩, hbuy, hskip, fun hcV => ⟨hbuy.2 hcV.le, hskip.2 hcV.ge⟩⟩
 
 end MathlibExt.Probability.Decision.BreakEvenPrice
