@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Ecology.AspirationDynamics
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import MathlibExt.Analysis.Calculus.DerivSignNearPoint
 import MathlibExt.Probability.StationaryDistributionContinuity
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -58,8 +59,8 @@ selection intensity when this sum is positive.
 
 * B. Wu and L. Zhou, *Individualised aspiration dynamics: Calculation by proofs*, PLoS Comput.
   Biol. 14(9) (2018), e1006035, <https://doi.org/10.1371/journal.pcbi.1006035>, read in the
-  PubMed Central full text (PMC6177198): Lemma 1 and Eq. (2) (the expansion in `β`), Theorem 1
-  and Eqs. (3)–(9).
+  PubMed Central full text (PMC6177198): the Models section (the assumptions on `g_i` and `β`),
+  Lemma 1 and Eq. (2) (the expansion in `β`), Theorem 1 and Eqs. (3)–(9).
 -/
 
 @[expose] public section
@@ -122,7 +123,7 @@ section Zero
 
 variable {π : (Fin N → Bool) → Fin N → ℝ} {e : Fin N → ℝ} {g : Fin N → ℝ → ℝ}
 
--- At `β = 0` the matrix is symmetric in its two arguments, so its column sums are one.
+-- For `N ≥ 1`, the columns of the transition matrix at `β = 0` sum to one.
 private theorem sum_transitionMatrix_zero (hN : 0 < N) (t : Fin N → Bool) :
     ∑ s, transitionMatrix π e g 0 s t = 1 := by
   simp only [transitionMatrix, Matrix.of_apply, zero_mul]
@@ -164,7 +165,7 @@ private theorem poissonFn_switchAt (g : Fin N → ℝ → ℝ) (s : Fin N → Bo
     rw [switchAt_apply_of_ne hj, sub_self]
   · simp
 
--- `h - P₀ h = #{i | s_i = A} / N - 1/2`.
+-- For `N ≥ 1` and `g_i(0) ≠ 0` for every `i`, `h - P₀ h = #{i | s_i = A} / N - 1/2`.
 private theorem poissonFn_sub_mulVec (hN : 0 < N) (hg0 : ∀ i, g i 0 ≠ 0) (s : Fin N → Bool) :
     poissonFn g s - (transitionMatrix π e g 0 *ᵥ poissonFn g) s = (#{i | s i} : ℝ) / N - 1 / 2 := by
   have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
@@ -207,7 +208,8 @@ end Zero
 
 /-! ### The abundance through the Poisson solution -/
 
--- For a stationary distribution `κ` at intensity `β`, `⟨x_A⟩ - 1/2 = κ · ((P_β - P₀) h)`.
+-- For `N ≥ 1`, `g_i(0) ≠ 0` for every `i`, and a vector `κ` with `∑_s κ s = 1` and
+-- `κ ᵥ* P_β = κ`: `⟨x_A⟩ - 1/2 = κ · ((P_β - P₀) h)`.
 private theorem averageAbundance_sub_half {π : (Fin N → Bool) → Fin N → ℝ} {e : Fin N → ℝ}
     {g : Fin N → ℝ → ℝ} (hN : 0 < N) (hg0 : ∀ i, g i 0 ≠ 0) {β : ℝ} {κ : (Fin N → Bool) → ℝ}
     (hκ1 : ∑ s, κ s = 1) (hκP : κ ᵥ* transitionMatrix π e g β = κ) :
@@ -220,7 +222,8 @@ private theorem averageAbundance_sub_half {π : (Fin N → Bool) → Fin N → �
 
 /-! ### The derivative of the transition matrix -/
 
--- The derivative at `β = 0` of the transition matrix.
+-- `P'(s, t) = ∑_i N⁻¹ g_i'(0) (e_i - π_i(s)) ([t = switchAt s i] - [t = s])`, the derivative of the
+-- transition matrix at `β = 0` when every `g_i` is differentiable at `0`.
 private noncomputable def derivMatrix (π : (Fin N → Bool) → Fin N → ℝ) (e : Fin N → ℝ)
     (g : Fin N → ℝ → ℝ) : Matrix (Fin N → Bool) (Fin N → Bool) ℝ :=
   Matrix.of fun s t => ∑ i, (N : ℝ)⁻¹ *
@@ -290,7 +293,8 @@ private theorem sum_ite_neg_self (i : Fin N) (x : ℝ) :
     cases s i <;> simp
   linarith
 
--- `u · (P' h)`: the aspirations drop out.
+-- `u · (P' h) = ∑_s ∑_i ± W_i π_i(s)`, with `+` if `s_i = A` and `-` otherwise, where
+-- `W_i = g_i'(0) / (2 N g_i(0)) / 2ᴺ`: the aspirations drop out.
 private theorem uniform_dotProduct_derivMatrix_eq (π : (Fin N → Bool) → Fin N → ℝ)
     (e : Fin N → ℝ) (g : Fin N → ℝ → ℝ) :
     uniform N ⬝ᵥ (derivMatrix π e g *ᵥ poissonFn g) =
@@ -316,8 +320,9 @@ private theorem uniform_dotProduct_derivMatrix_eq (π : (Fin N → Bool) → Fin
   simp only [dotProduct, uniform, derivMatrix_mulVec_poissonFn, mul_sum, hterm, sum_add_distrib,
     he, zero_add]
 
--- The `A`-part `∑_s ∑_{i : s_i = A} W_i c(k_i(s))` of a payoff sequence `c`, where `k_i(s)` is the
--- number of neighbours of `i` playing `A`.
+-- On a network regular of degree `d - 1`, `d ≥ 1`, the `A`-part
+-- `∑_s ∑_{i : s_i = A} W_i c(k_i(s))` of a payoff sequence `c` equals `∑_{k < d} σ_k c_k`, where
+-- `W_i = g_i'(0) / (2 N g_i(0)) / 2ᴺ` and `k_i(s)` is the number of neighbours of `i` playing `A`.
 private theorem sum_sum_ite_eq_sigmaCoeff (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] {d : ℕ}
     (hd : 1 ≤ d) (hG : G.IsRegularOfDegree (d - 1)) (g : Fin N → ℝ → ℝ) (c : ℕ → ℝ) :
     ∑ s : Fin N → Bool, ∑ i, (if s i then
@@ -337,7 +342,7 @@ private theorem sum_sum_ite_eq_sigmaCoeff (G : SimpleGraph (Fin N)) [DecidableRe
   · simp only [hs, true_and, ite_true, ite_mul, zero_mul, sum_ite_eq, hk]
   · simp only [hs, Bool.false_eq_true, false_and, ite_false, zero_mul, sum_const_zero]
 
--- The derivative `u · (P' h)` in terms of the coefficients.
+-- On a network regular of degree `d - 1`, `d ≥ 1`: `u · (P' h) = ∑_{k < d} σ_k (a_k - b_{d-1-k})`.
 private theorem uniform_dotProduct_derivMatrix (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
     {d : ℕ} (hd : 1 ≤ d) (hG : G.IsRegularOfDegree (d - 1)) (a b : ℕ → ℝ) (e : Fin N → ℝ)
     (g : Fin N → ℝ → ℝ) :
@@ -367,8 +372,9 @@ private theorem uniform_dotProduct_derivMatrix (G : SimpleGraph (Fin N)) [Decida
 
 /-! ### The derivative of the average abundance -/
 
--- Every family of stationary distributions has `d⟨x_A⟩/dβ = ∑_{k < d} σ_k (a_k - b_{d-1-k})` at
--- `β = 0`, with `σ = sigmaCoeff G g`.
+-- For `N ≥ 1` individuals on a regular network of degree `d - 1`, `d ≥ 1`, and decision functions
+-- with values in `(0, 1)` differentiable at `0`, every family of stationary distributions has
+-- `d⟨x_A⟩/dβ = ∑_{k < d} σ_k (a_k - b_{d-1-k})` at `β = 0`, with `σ = sigmaCoeff G g`.
 theorem hasDerivAt_averageAbundance (hN : 0 < N) (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
     {d : ℕ} (hd : 1 ≤ d) (hG : G.IsRegularOfDegree (d - 1)) (a b : ℕ → ℝ) (e : Fin N → ℝ)
     (g : Fin N → ℝ → ℝ) (hg : ∀ i x, g i x ∈ Set.Ioo 0 1)
@@ -413,18 +419,6 @@ theorem hasDerivAt_averageAbundance (hN : 0 < N) (G : SimpleGraph (Fin N)) [Deci
   refine tendsto_finsetSum _ fun t _ => ?_
   exact (hasDerivAt_iff_tendsto_slope.mp (hasDerivAt_transitionMatrix_apply hdiff s t)).mul_const _
 
--- A function with a positive derivative at `0` exceeds its value at `0` just to the right of `0`.
-private theorem exists_lt_of_hasDerivAt {f : ℝ → ℝ} {D : ℝ} (hf : HasDerivAt f D 0) (hD : 0 < D) :
-    ∃ β₀ > 0, ∀ β, 0 < β → β < β₀ → f 0 < f β := by
-  have hev : ∀ᶠ β in 𝓝[≠] (0 : ℝ), 0 < slope f 0 β :=
-    (hasDerivAt_iff_tendsto_slope.mp hf).eventually (lt_mem_nhds hD)
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp (eventually_nhdsWithin_iff.mp hev)
-  refine ⟨ε, hε, fun β hβ hβε => ?_⟩
-  have hpos := hball (by rw [Real.dist_eq, sub_zero, abs_of_pos hβ]; exact hβε) hβ.ne'
-  rw [slope_def_field, sub_zero] at hpos
-  have := (div_pos_iff_of_pos_right hβ).mp hpos
-  linarith
-
 /-- **Sigma rule of aspiration dynamics, independent of the aspirations.** Let `N ≥ 1`
 individuals sit on a regular network `G` of degree `d - 1`, with `d ≥ 1`, and let the decision
 functions `g i : ℝ → (0, 1)` be differentiable at `0`. There are coefficients `σ k` (`k < d`),
@@ -448,7 +442,8 @@ aspirations and for which `∑_{k=0}^{d-1} σ_k (a_k - b_{d-1-k}) > 0` makes `A`
 
 Source: B. Wu and L. Zhou, *Individualised aspiration dynamics: Calculation by proofs*, PLoS
 Comput. Biol. 14(9) (2018), e1006035, read in the PubMed Central full text (PMC6177198):
-Theorem 1, with Lemma 1 and Eq. (2). -/
+Theorem 1, with Lemma 1 and Eq. (2); the assumptions on `g_i` and `β` are in the Models
+section. -/
 theorem exists_sigma_rule (hN : 0 < N) (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] {d : ℕ}
     (hd : 1 ≤ d) (hG : G.IsRegularOfDegree (d - 1)) (g : Fin N → ℝ → ℝ)
     (hg : ∀ i x, g i x ∈ Set.Ioo 0 1) (hdiff : ∀ i, DifferentiableAt ℝ (g i) 0) :
@@ -474,8 +469,10 @@ theorem exists_sigma_rule (hN : 0 < N) (G : SimpleGraph (Fin N)) [DecidableRel G
       ((averageAbundance_eq_half hN G hG a b e g hg 0).2.2.2.2.2 (κ 0) (hκ 0).1 (hκ 0).2.1
         (hκ 0).2.2).1 rfl
     rw [← hhalf]
-    exact exists_lt_of_hasDerivAt (hasDerivAt_averageAbundance hN G hd hG a b e g hg hdiff hκ)
-      hpos
+    obtain ⟨β₀, hβ₀, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1
+      (MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_pos
+        (hasDerivAt_averageAbundance hN G hd hG a b e g hg hdiff hκ) hpos).1
+    exact ⟨β₀, hβ₀, fun β h0 h1 => hsub ⟨h0, h1⟩⟩
   · rw [(hasDerivAt_averageAbundance hN G hd hG a b e g hg hdiff hκ).deriv,
       (hasDerivAt_averageAbundance hN G hd hG a b _ g hg hdiff hκ').deriv]
 

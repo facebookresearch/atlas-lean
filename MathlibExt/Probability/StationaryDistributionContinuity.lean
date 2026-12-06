@@ -13,13 +13,13 @@ public import Mathlib.Topology.Algebra.Monoid.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 import Mathlib.Topology.Algebra.Monoid
-import Mathlib.Topology.Sequences
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Continuity of a unique stationary distribution
 
 Let `P x` be square matrices indexed by a finite type `S` that depend on a parameter `x` of a
-first-countable space, with entries continuous at a point `x₀`. If `κ x` is a probability vector
+topological space, with entries continuous at a point `x₀`. If `κ x` is a probability vector
 (`κ x ≥ 0`, `∑_s κ x s = 1`) with `κ x ᵥ* P x = κ x` for every `x`, and `κ x₀` is the only
 probability vector fixed by `P x₀`, then `κ x` tends to `κ x₀` as `x` tends to `x₀`. For a family
 of row-stochastic matrices, `κ x` is a stationary distribution of the chain with transition matrix
@@ -37,16 +37,15 @@ open Filter Topology Matrix
 
 namespace MathlibExt.Probability
 
-/-- **A stationary distribution that is unique at `x₀` is continuous at `x₀`.** Let `X` be a
-first-countable topological space, `S` a finite type, `P x` a square matrix indexed by `S` for
-each `x : X`, with every entry `x ↦ P x s t` continuous at `x₀`, and `κ x` a vector with
-`κ x s ≥ 0`, `∑_s κ x s = 1` and `κ x ᵥ* P x = κ x` for every `x`. If every vector `v` with
-`v ≥ 0`, `∑_s v s = 1` and `v ᵥ* P x₀ = v` equals `κ x₀`, then `κ x` tends to `κ x₀` as `x`
-tends to `x₀`.
+/-- **Stationary vectors of matrices continuous at `x₀` tend to the unique one at `x₀`.** Let `X`
+be a topological space, `S` a finite type, `P x` a square matrix indexed by `S` for each `x : X`,
+with every entry `x ↦ P x s t` continuous at `x₀`, and `κ x` a vector with `κ x s ≥ 0`,
+`∑_s κ x s = 1` and `κ x ᵥ* P x = κ x` for every `x`. If every vector `v` with `v ≥ 0`,
+`∑_s v s = 1` and `v ᵥ* P x₀ = v` equals `κ x₀`, then `κ x` tends to `κ x₀` as `x` tends to `x₀`.
 
 Source: derived here. -/
-theorem tendsto_stationary_of_unique {X S : Type*} [TopologicalSpace X] [FirstCountableTopology X]
-    [Fintype S] {P : X → Matrix S S ℝ} {x₀ : X} (hP : ∀ s t, ContinuousAt (fun x => P x s t) x₀)
+theorem tendsto_stationary_of_unique {X S : Type*} [TopologicalSpace X] [Fintype S]
+    {P : X → Matrix S S ℝ} {x₀ : X} (hP : ∀ s t, ContinuousAt (fun x => P x s t) x₀)
     {κ : X → S → ℝ} (hκ0 : ∀ x s, 0 ≤ κ x s) (hκ1 : ∀ x, ∑ s, κ x s = 1)
     (hκP : ∀ x, κ x ᵥ* P x = κ x)
     (huniq : ∀ v : S → ℝ, (∀ s, 0 ≤ v s) → ∑ s, v s = 1 → v ᵥ* P x₀ = v → v = κ x₀) :
@@ -58,24 +57,18 @@ theorem tendsto_stationary_of_unique {X S : Type*} [TopologicalSpace X] [FirstCo
     convert hc using 1
     ext y
     simp [K, Convexity.StdSimplex.range_toFun_comp_weights]
-  refine tendsto_of_subseq_tendsto fun ns hns => ?_
-  obtain ⟨y, ⟨hy0, hy1⟩, φ, hφ, hlim⟩ :=
-    hK.tendsto_subseq (x := fun n => κ (ns n)) fun n => ⟨hκ0 _, hκ1 _⟩
-  have hns' : Tendsto (fun n => ns (φ n)) atTop (𝓝 x₀) := hns.comp hφ.tendsto_atTop
-  have hcoord (s : S) : Tendsto (fun n => κ (ns (φ n)) s) atTop (𝓝 (y s)) :=
-    ((continuous_apply s).tendsto y).comp hlim
-  have hstat : y ᵥ* P x₀ = y := by
-    funext t
-    have h1 : Tendsto (fun n => (κ (ns (φ n)) ᵥ* P (ns (φ n))) t) atTop
-        (𝓝 ((y ᵥ* P x₀) t)) := by
-      simp only [vecMul, dotProduct]
-      exact tendsto_finsetSum _ fun s _ => (hcoord s).mul ((hP s t).tendsto.comp hns')
-    have h2 : Tendsto (fun n => (κ (ns (φ n)) ᵥ* P (ns (φ n))) t) atTop (𝓝 (y t)) := by
-      simp only [hκP]
-      exact hcoord t
-    exact tendsto_nhds_unique h1 h2
-  refine ⟨φ, ?_⟩
-  rw [← huniq y hy0 hy1 hstat]
-  exact hlim
+  -- A cluster point `y` of `κ` at `x₀` is fixed by `P x₀`: otherwise `v ᵥ* M ≠ v` near
+  -- `(y, P x₀)`, while `κ x ᵥ* P x = κ x` for `x` near `x₀` with `κ x` near `y`.
+  refine hK.tendsto_nhds_of_unique_mapClusterPt (Eventually.of_forall fun x => ⟨hκ0 x, hκ1 x⟩) ?_
+  rintro y ⟨hy0, hy1⟩ hy
+  refine huniq y hy0 hy1 (by_contra fun hne => ?_)
+  have hPt : Tendsto P (𝓝 x₀) (𝓝 (P x₀)) :=
+    tendsto_pi_nhds.2 fun s => tendsto_pi_nhds.2 fun t => hP s t
+  have hopen : IsOpen {p : (S → ℝ) × Matrix S S ℝ | p.1 ᵥ* p.2 ≠ p.1} :=
+    isOpen_ne_fun (continuous_fst.matrix_vecMul continuous_snd) continuous_fst
+  obtain ⟨U, hU, V, hV, hUV⟩ :=
+    mem_nhds_prod_iff.mp (hopen.mem_nhds (show (y, P x₀) ∈ _ from hne))
+  obtain ⟨x, hxU, hxV⟩ := ((mapClusterPt_iff_frequently.mp hy U hU).and_eventually (hPt hV)).exists
+  exact hUV (Set.mk_mem_prod hxU hxV) (hκP x)
 
 end MathlibExt.Probability
