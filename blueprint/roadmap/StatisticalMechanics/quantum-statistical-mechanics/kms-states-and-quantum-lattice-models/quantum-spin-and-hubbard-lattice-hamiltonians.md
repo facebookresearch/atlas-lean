@@ -30,4 +30,4 @@ Both families generate finite-volume Heisenberg dynamics $\tau_t^V(A) = e^{itH_V
 ## Sources
 
 - F. J. Dyson, E. H. Lieb, and B. Simon, "Phase transitions in quantum spin systems with isotropic and nonisotropic interactions", *Journal of Statistical Physics* 18 (1978), 335–383, §1, [doi:10.1007/BF01106729](https://doi.org/10.1007/BF01106729).
-- H. Tasaki, *Physics and Mathematics of Quantum Many-Body Systems*, Springer, 2020, Chapters 2 and 10, [doi:10.1007/978-3-030-41265-4](https://doi.org/10.1007/978-3-030-41265-4).
+- H. Tasaki, *Physics and Mathematics of Quantum Many-Body Systems*, Springer, 2020, Chapters 2 and 9 (Introduction to the Hubbard Model), [doi:10.1007/978-3-030-41265-4](https://doi.org/10.1007/978-3-030-41265-4).

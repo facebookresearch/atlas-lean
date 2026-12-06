@@ -36,5 +36,5 @@ $$
 
 ## Sources
 
-- E. H. Lieb and R. Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2010, Chapters 2–3, §§2.1 and 3.1, [doi:10.1017/CBO9780511819681](https://doi.org/10.1017/CBO9780511819681).
+- E. H. Lieb and R. Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2010, Chapter 3, §3.2.1 (Many-Body Hamiltonians and Stability: Models with Static Nuclei), [doi:10.1017/CBO9780511819681](https://doi.org/10.1017/CBO9780511819681).
 - F. J. Dyson and A. Lenard, "Stability of matter. I", *Journal of Mathematical Physics* 8 (1967), 423–434, §I, [doi:10.1063/1.1705209](https://doi.org/10.1063/1.1705209).

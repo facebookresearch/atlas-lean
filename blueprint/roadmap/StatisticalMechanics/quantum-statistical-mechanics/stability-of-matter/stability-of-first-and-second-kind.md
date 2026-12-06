@@ -2,7 +2,7 @@
 
 Stability of the first kind requires the ground-state energy $E_0(N,K;R)$ to be bounded below for fixed $N$ and $K$, while stability of the second kind requires a linear lower bound $E_0(N,K;R) \ge -C(N+K)$ uniform in $N, K$ and nuclear coordinates.
 
-Let $H_{N,K}(R)$ be a many-body Coulomb Hamiltonian for $N \ge 1$ mobile particles (fermionic or bosonic) and $K \ge 1$ static nuclei at pairwise distinct locations $R = (R_1, \dots, R_K) \in (\mathbb{R}^3)^K$ with charges $0 < Z_j \le Z$, and let $E_0(N, K; R)$ be its ground-state energy on the chosen symmetry sector.
+Let $H_{N,K}(R)$ be the many-body Coulomb Hamiltonian for $N \ge 1$ mobile fermions (electrons with $q$ spin states) and $K \ge 1$ static nuclei at pairwise distinct locations $R = (R_1, \dots, R_K) \in (\mathbb{R}^3)^K$ with charges $0 < Z_j \le Z$, and let $E_0(N, K; R)$ be its ground-state energy on $\bigwedge^N L^2(\mathbb{R}^3; \mathbb{C}^q)$.
 
 1. **Stability of the first kind.** The system is *stable of the first kind* if for every fixed $N \ge 1$ and $K \ge 1$, the infimum over distinct nuclear configurations is finite:
 
@@ -10,7 +10,7 @@ $$
 \inf_{\substack{R \in (\mathbb{R}^3)^K \\ R_j \neq R_k}} E_0(N, K; R) > -\infty.
 $$
 
-(In three dimensions, the uncertainty principle / Hardy inequality guarantees stability of the first kind for both fermions and bosons.)
+(In three dimensions, the uncertainty principle / Hardy inequality guarantees stability of the first kind.)
 
 2. **Stability of the second kind (thermodynamic stability).** The system is *stable of the second kind* if there exists a constant $C = C(q, Z) \in [0, \infty)$, independent of $N$, $K$, and the nuclear configuration $R$, such that for all $N \ge 1$, $K \ge 1$, and all distinct nuclear configurations $R \in (\mathbb{R}^3)^K$,
 

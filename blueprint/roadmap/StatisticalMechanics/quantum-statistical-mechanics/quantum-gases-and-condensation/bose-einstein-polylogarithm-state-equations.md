@@ -37,4 +37,4 @@ where $\zeta(s) = \sum_{n=1}^{\infty} n^{-s}$ is the Riemann zeta function.
 ## Sources
 
 - K. Huang, *Statistical Mechanics*, 2nd ed., Wiley, 1987, Chapter 12, §12.3, Eqs. (12.40)–(12.48), [ISBN 978-0-471-81518-1](https://www.wiley.com/en-us/Statistical+Mechanics%2C+2nd+Edition-p-9780471815181).
-- R. K. Pathria and P. D. Beale, *Statistical Mechanics*, 3rd ed., Academic Press, 2011, Chapter 7, §7.1, [doi:10.1016/C2009-0-62310-2](https://doi.org/10.1016/C2009-0-62310-2).
+- R. K. Pathria and P. D. Beale, *Statistical Mechanics*, 3rd ed., Academic Press, 2011, Chapter 7, §7.1, and §13.6 (The ideal Bose gas in arbitrary dimensions) for $d \ne 3$, [doi:10.1016/C2009-0-62310-2](https://doi.org/10.1016/C2009-0-62310-2).

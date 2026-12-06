@@ -39,18 +39,14 @@ Unlike fermionic modes (where exclusion bounds $n_k \in \{0, 1\}$ and allows any
 ## Depends on
 
 - [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): grand-canonical Boltzmann weights extending the finite-state partition function
-- [Bose enhancement for symmetrized products](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/bose-enhancement-for-symmetrized-products.md): symmetric bosonic Fock-space occupation multiplicity
-
-## Proof depends on
-
-- [Bose enhancement for symmetrized products](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/bose-enhancement-for-symmetrized-products.md): bosonic symmetric-sector multiplicity justifying unrestricted $n_k \in \mathbb{N}$
 
 ## Background
 
 - [Fermi–Dirac occupation of independent modes](../../../Physics/quantum-theory-and-statistics/fermi-statistics-and-beta-spectra/fermi-dirac-occupation-of-independent-modes.md): fermionic grand-canonical counterpart with $n_k \in \{0, 1\}$
+- [Bose enhancement for symmetrized products](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/bose-enhancement-for-symmetrized-products.md): symmetric bosonic Fock-space occupation multiplicity
 
 ## Sources
 
 - K. Huang, *Statistical Mechanics*, 2nd ed., Wiley, 1987, Chapter 8, §§8.4–8.5, [ISBN 978-0-471-81518-1](https://www.wiley.com/en-us/Statistical+Mechanics%2C+2nd+Edition-p-9780471815181).
-- R. K. Pathria and P. D. Beale, *Statistical Mechanics*, 3rd ed., Academic Press, 2011, Chapter 6, §6.2, [doi:10.1016/C2009-0-62310-2](https://doi.org/10.1016/C2009-0-62310-2).
+- R. K. Pathria and P. D. Beale, *Statistical Mechanics*, 3rd ed., Academic Press, 2011, Chapter 6, §6.2, and §6.3 (Statistics of the occupation numbers) for the geometric law and the variance, [doi:10.1016/C2009-0-62310-2](https://doi.org/10.1016/C2009-0-62310-2).
 - O. Bratteli and D. W. Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*, 2nd ed., Springer, 1997, §5.2.5, [doi:10.1007/978-3-662-03444-6](https://doi.org/10.1007/978-3-662-03444-6).

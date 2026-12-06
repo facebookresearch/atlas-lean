@@ -1,6 +1,6 @@
 # Sommerfeld expansion and linear low-temperature specific heat
 
-For smooth observables $H(\varepsilon)$ integrated against the Fermi–Dirac occupation function as $\beta \mu \to +\infty$, the Sommerfeld expansion yields an asymptotic series in $(k_B T)^2$, proving that the low-temperature specific heat of a Fermi gas is linear in $T$.
+For smooth observables $H(\varepsilon)$ integrated against the Fermi–Dirac occupation function as $\beta \mu \to +\infty$, the Sommerfeld expansion yields an asymptotic series in $(k_B T)^2$, proving that the low-temperature specific heat of the ideal three-dimensional Fermi gas is linear in $T$.
 
 Let $H : [0, \infty) \to \mathbb{R}$ be $C^{2M+2}$ on a neighborhood of $\mu > 0$ (with $M \ge 1$), measurable on $[0, \infty)$, and of at most polynomial growth ($|H(\varepsilon)| \le C(1 + \varepsilon)^r$ for some $C, r > 0$). Let $f_{\beta,\mu}(\varepsilon) = (e^{\beta(\varepsilon - \mu)} + 1)^{-1}$ for $\beta > 0$.
 
