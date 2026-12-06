@@ -22905,6 +22905,7 @@
   "WantedExt/Biology/Ecology/EvolutionaryFolkTheoremWanted": {"to": "Biology/population-dynamics", "title": "Folk theorem of evolutionary game theory"},
   "WantedExt/Biology/Ecology/MoranEffectWanted": {"to": "Biology/population-dynamics", "title": "Levins metapopulation on a patch network"},
   "WantedExt/Biology/Ecology/SmithFretwellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
+  "WantedExt/Biology/Ecology/TreeGrassFireWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/Ecology/ZeroDeterminantStrategyWanted": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/Epidemiology/TimeModulatedHawkesWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
