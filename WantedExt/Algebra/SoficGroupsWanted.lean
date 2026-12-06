@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-ALG-033: The Sofic Groups Conjecture: every discrete countable group is
+The Sofic Groups Conjecture: every discrete countable group is
 sofic.
 -/
 module
@@ -20,31 +20,42 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Algebra.SoficGroupsWanted
 
-/-! Source record `ALG-033`. Soficity is the shared
+/-! Soficity is the shared
 `MathlibExt.GroupTheory.ExistenceOfNonsoficGroupsWanted.IsSofic`
 predicate: every finite set admits, for every positive error, a finite
 permutation model with approximately multiplicative and approximately
 injective maps. -/
 
-/-- [ALG-033] Every discrete countable group is sofic. (Discreteness is
-automatic: no topology is imposed.) -/
+/-- The statement that every countable group `G` satisfies `IsSofic G`. (Discreteness is
+automatic: no topology is imposed.) Stated as a proposition only. -/
 def conjecture.{u} : Prop :=
   ∀ (G : Type u) (_ : Group G) (_ : Countable G),
     MathlibExt.GroupTheory.ExistenceOfNonsoficGroupsWanted.IsSofic G
 
 /--
-Claimed not to hold (unrefereed): Non-sofic groups exist: binary Leavitt unit group (OpenAI), torsion-free
-examples (Fournier-Facio), wreath products and doubles (Kun-Thom), a torsion-free hyperbolic
-example (Sandhu-Thom). Kourovka 21.86 marked solved. Kun-Thom and Sandhu-Thom provide
-independent corroboration. This records only the registered targets as reported, unrefereed.
-Retained companion definitions are not promoted to proved or wanted assertions; no external
-proof was replayed or imported by this migration. Source: Francesco Fournier-Facio, A
-torsion-free non-sofic group (2026), https://arxiv.org/abs/2608.02025; Gabor Kun and Andreas
-Thom, Nonsofic wreath products of residually finite groups (2026),
-https://arxiv.org/abs/2608.06222; Harjas Sandhu and Andreas Thom, An example of a non-sofic
-hyperbolic group (2026), https://arxiv.org/abs/2610.24836; The Kourovka Notebook, 21st edition,
-arXiv:1401.0300v50 (2 November 2026), https://arxiv.org/abs/1401.0300v50. Moved from
-`OpenConjectures/Algebra/SoficGroups`.
+**The negation of `conjecture`, as a statement:** there is a countable group `G` with `¬ IsSofic G`,
+that is, there are a finite set `F` of elements of `G` and a real `ε > 0` such that for no `k : ℕ`
+is there a map `φ : G → Equiv.Perm (Fin (k + 1))` with `φ 1` at normalized Hamming distance less
+than `ε` from `1`, `φ (g * h)` at distance less than `ε` from `φ g * φ h` for all `g` and `h` in
+`F`, and `φ g` and `φ h` at distance more than `1 - ε` for all distinct `g` and `h` in `F`.
+
+Ceccherini-Silberstein, Coornaert and Phung (2025, §1) write that "no example of a non-surjunctive
+group, not even of a non-sofic group, has been found up to now". Fournier-Facio reports that on 1
+August 2026 OpenAI announced, in the unrefereed claim "Non-sofic groups exist", that the unit group
+of the binary Leavitt algebra is not sofic. The unrefereed preprints F. Fournier-Facio, "A
+torsion-free non-sofic group", arXiv:2608.02025 (2026), G. Kun and A. Thom, "Nonsofic wreath
+products of residually finite groups", arXiv:2608.06222 (2026), and H. Sandhu and A. Thom, "An
+example of a non-sofic hyperbolic group", arXiv:2610.24836 (2026), claim further non-sofic groups: a
+finitely presented torsion-free one (Theorem 1.3), generalized wreath products and group doubles
+(abstract), and a torsion-free, two-dimensional, word-hyperbolic one (abstract).
+
+Source: T. Ceccherini-Silberstein, M. Coornaert and X. K. Phung, First-order model theory and
+Kaplansky's stable finiteness conjecture for surjunctive groups, Groups Geom. Dyn. 19(2) (2025),
+495–503, §1, https://doi.org/10.4171/ggd/885; F. Fournier-Facio, A torsion-free non-sofic group,
+arXiv:2608.02025 (2026), https://arxiv.org/abs/2608.02025; G. Kun and A. Thom, Nonsofic wreath
+products of residually finite groups, arXiv:2608.06222 (2026), https://arxiv.org/abs/2608.06222; H.
+Sandhu and A. Thom, An example of a non-sofic hyperbolic group, arXiv:2610.24836 (2026),
+https://arxiv.org/abs/2610.24836.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
