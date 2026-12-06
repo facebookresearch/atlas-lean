@@ -131,50 +131,34 @@ private theorem fresh_append_nodup {seen neighbors : List (V)}
         simpa [List.append_assoc] using hi
 
 omit [Hashable V] in
+/-- A vertex lies in `fresh seen neighbors` exactly when it lies in `neighbors` and not in
+`seen`. -/
+private theorem mem_fresh_iff {seen neighbors : List (V)} {v : V} :
+    v ∈ fresh seen neighbors ↔ v ∈ neighbors ∧ v ∉ seen := by
+  induction neighbors generalizing seen with
+  | nil => simp [fresh]
+  | cons u rest ih =>
+      by_cases hvu : v = u
+      · subst hvu
+        by_cases hv : v ∈ seen <;> simp [fresh, hv, ih]
+      · by_cases hu : u ∈ seen <;> simp [fresh, hu, hvu, ih]
+
+omit [Hashable V] in
 private theorem mem_seen_append_fresh {seen neighbors : List (V)}
     {v : V} (hv : v ∈ neighbors) : v ∈ seen ++ fresh seen neighbors := by
-  induction neighbors generalizing seen with
-  | nil => simp at hv
-  | cons u rest ih =>
-      simp only [List.mem_cons] at hv
-      by_cases hu : u ∈ seen
-      · simp only [fresh, hu, ↓reduceIte]
-        rcases hv with rfl | hv
-        · simp [hu]
-        · exact ih hv
-      · simp only [fresh, hu, ↓reduceIte]
-        rcases hv with rfl | hv
-        · simp
-        · have hi := ih (seen := seen ++ [u]) hv
-          simpa [List.append_assoc] using hi
+  by_cases hvs : v ∈ seen
+  · exact List.mem_append_left _ hvs
+  · exact List.mem_append_right _ (mem_fresh_iff.mpr ⟨hv, hvs⟩)
 
 omit [Hashable V] in
 private theorem fresh_mem_neighbors {seen neighbors : List (V)}
-    {v : V} (hv : v ∈ fresh seen neighbors) : v ∈ neighbors := by
-  induction neighbors generalizing seen with
-  | nil => simp [fresh] at hv
-  | cons u rest ih =>
-      by_cases hu : u ∈ seen
-      · simp only [fresh, hu, ↓reduceIte] at hv
-        exact List.mem_cons_of_mem _ (ih hv)
-      · simp only [fresh, hu, ↓reduceIte, List.mem_cons] at hv
-        rcases hv with rfl | hv
-        · simp
-        · exact List.mem_cons_of_mem _ (ih hv)
+    {v : V} (hv : v ∈ fresh seen neighbors) : v ∈ neighbors :=
+  (mem_fresh_iff.mp hv).1
 
 omit [Hashable V] in
 private theorem fresh_not_mem_seen {seen neighbors : List (V)}
-    {v : V} (hv : v ∈ fresh seen neighbors) : v ∉ seen := by
-  induction neighbors generalizing seen with
-  | nil => simp [fresh] at hv
-  | cons u rest ih =>
-      by_cases hu : u ∈ seen
-      · simp only [fresh, hu, ↓reduceIte] at hv
-        exact ih hv
-      · simp only [fresh, hu, ↓reduceIte, List.mem_cons] at hv
-        rcases hv with rfl | hv
-        · exact hu
-        · exact fun h => ih hv (by simp [h])
+    {v : V} (hv : v ∈ fresh seen neighbors) : v ∉ seen :=
+  (mem_fresh_iff.mp hv).2
 
 private def MapMatches (st : State V) : Prop :=
   ∀ v d, st.distances[v]? = some d ↔ (v, d) ∈ st.entries
@@ -882,6 +866,14 @@ private theorem entry_distance_unique {es : List (Entry V)}
         exact List.mem_map.mpr ⟨(v, d₁), h₁, rfl⟩
       · exact ih hn'.2 h₁ h₂
 
+/-- In the final state of the search, if `(u, du)` is an entry and `v` is in the adjacency list
+of `u`, then `v` has an entry `(v, dv)` with `dv ≤ du + 1`. -/
+private theorem final_closed (g : DirectedAdjacency V) (s : V) {u v : V} {du : Nat}
+    (hu : (u, du) ∈ (finalState g s).entries) (hedge : v ∈ g.adjacency u) :
+    ∃ dv, (v, dv) ∈ (finalState g s).entries ∧ dv ≤ du + 1 := by
+  rw [final_entries_eq_orderRev, List.mem_reverse] at hu
+  exact (final_invariant g s).closed (u, du) hu v hedge
+
 private theorem final_entry_iff_reachable (g : DirectedAdjacency V) (s v : V) :
     (∃ d, (v, d) ∈ (finalState g s).entries) ↔ g.Reachable s v := by
   rw [reachable_iff_exists_walk]
@@ -893,13 +885,7 @@ private theorem final_entry_iff_reachable (g : DirectedAdjacency V) (s v : V) :
     | refl => exact ⟨0, (final_invariant g s).source⟩
     | tail u v k hu hedge ih =>
         rcases ih with ⟨du, hdu⟩
-        have hdDone : (u, du) ∈ (finalState g s).orderRev := by
-          have : (u, du) ∈ (finalState g s).orderRev.reverse := by
-            rw [← final_entries_eq_orderRev]
-            exact hdu
-          simpa using this
-        rcases (final_invariant g s).closed (u, du) hdDone v hedge with
-          ⟨dv, hdv, hle⟩
+        rcases final_closed g s hdu hedge with ⟨dv, hdv, _⟩
         exact ⟨dv, hdv⟩
 
 private theorem final_distance_le_walk (g : DirectedAdjacency V) (s v : V)
@@ -913,13 +899,7 @@ private theorem final_distance_le_walk (g : DirectedAdjacency V) (s v : V)
   | tail u v k hu hedge ih =>
       rcases (final_entry_iff_reachable g s u).2
         (reachable_iff_exists_walk.mpr ⟨k, hu⟩) with ⟨du, hdu⟩
-      have hduDone : (u, du) ∈ (finalState g s).orderRev := by
-        have : (u, du) ∈ (finalState g s).orderRev.reverse := by
-          rw [← final_entries_eq_orderRev]
-          exact hdu
-        simpa using this
-      rcases (final_invariant g s).closed (u, du) hduDone v hedge with
-        ⟨dv, hdv, htri⟩
+      rcases final_closed g s hdu hedge with ⟨dv, hdv, htri⟩
       have hsame : d = dv := entry_distance_unique (final_invariant g s).nodup hd hdv
       have hprev : du ≤ k := ih hdu
       omega
