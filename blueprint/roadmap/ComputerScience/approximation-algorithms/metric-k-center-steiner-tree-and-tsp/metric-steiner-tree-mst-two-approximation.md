@@ -6,12 +6,14 @@ Let $d$ be a symmetric cost satisfying the triangle inequality on a finite set c
 
 Double an optimal Steiner tree to get a closed walk visiting all terminals of cost $2\,\mathrm{OPT}$; shortcutting Steiner points and repeated terminals gives a spanning tree (indeed a Hamiltonian path) on $R$ of no larger cost.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Steiner tree instances](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/steiner-tree/steiner-tree-instance.md)
 - [Kruskal's algorithm gives a minimum spanning forest](../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Kruskal's algorithm gives a minimum spanning forest](../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
 
