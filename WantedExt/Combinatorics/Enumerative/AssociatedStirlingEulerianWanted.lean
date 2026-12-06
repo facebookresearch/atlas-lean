@@ -19,6 +19,8 @@ public import MathlibExt.Combinatorics.UniformCycleLengthSeries
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularEulerianEqEulerian
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRCyclePermEGFEq
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 
 namespace MetaMathlibExt
 
@@ -97,24 +99,6 @@ public theorem_wanted exp_circularPermEGF_eq_permEGF {R : Type*} [CommRing R] [A
         (permExcedanceCycleEGF (fun n σ => 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1)
         (PowerSeries.exp R) =
       permExcedanceCycleEGF (fun _ _ => True) x 1
-
-/-- **Excedance generating function of circular permutations of $r$ objects.** Let $R$ be a
-commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$. For a permutation $\sigma$ let
-$e(\sigma)$ be its number of excedances (indices $i$ with $\sigma(i) > i$), and for $j \ge 0$ let
-$A_j(x) = \sum_{\sigma} x^{e(\sigma)}$, summed over all permutations $\sigma$ of $j$ objects. Then
-the power series $\sum_{\sigma} x^{e(\sigma)} u^r/r!$ in $R[[u]]$, summed over the circular
-permutations $\sigma$ of $r$ objects (those with a single cycle through all $r$ points), equals
-$x\,A_{r-1}(x)\,u^r/r!$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 8 (`jis-2025-25.5.7-thm-8`). -/
-public theorem_wanted circularRCyclePermEGF_eq {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) (r : ℕ) (hr : 2 ≤ r) :
-    permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n = r) x 1 =
-      PowerSeries.C (((r.factorial : ℚ)⁻¹) •
-        (x * ∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ)) *
-        PowerSeries.X ^ r
 
 /-- **Excedance generating function of circular permutations of more than $r$ objects.** Let $R$
 be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$, and work with formal power series
@@ -545,25 +529,6 @@ public theorem_wanted fixedPointFreeInvolutionEGF_q_eq_exp {R : Type*} [CommRing
     permExcedanceCycleEGF (IsRCyclePerm 2) x q =
       PowerSeries.subst (PowerSeries.C ((2 : ℚ)⁻¹ • (q * x)) * PowerSeries.X ^ 2)
         (PowerSeries.exp R)
-
-/-- **Excedance generating function of permutations with $k$ cycles.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra and $x \in R$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ let
-$e(\sigma)$ be the number of $i$ with $\sigma(i) > i$ and $c(\sigma)$ the number of cycles of
-$\sigma$, fixed points included. Let
-$A(x,u) = \sum_{n \ge 0} \frac{u^n}{n!} \sum_{\sigma} x^{e(\sigma)} \in R[[u]]$, the inner sum
-over all permutations $\sigma$ of $\{0, \dots, n-1\}$, and for $k \ge 0$ let $A_k(x,u)$ be the
-same series with the inner sum restricted to the $\sigma$ with $c(\sigma) = k$. If
-$L \in R[[u]]$ has zero constant term and $\exp(L) = A(x,u)$, where
-$\exp(F) = \sum_{m \ge 0} F^m/m!$, then $A_k(x,u) = L^k/k!$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 43 (`jis-2025-25.5.7-cor-43`). -/
-public theorem_wanted permEGF_cycleCount_eq {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) (k : ℕ) (L : PowerSeries R) (hL0 : PowerSeries.constantCoeff L = 0)
-    (hL : PowerSeries.subst L (PowerSeries.exp R) =
-      permExcedanceCycleEGF (fun _ _ => True) x 1) :
-    permExcedanceCycleEGF (fun _ σ => cycleQuotientCount σ = k) x 1 = ((k.factorial : ℚ)⁻¹) • L ^ k
 
 /-- **Brenti's excedance and cycle generating function.** Let $R$ be a commutative
 $\mathbb{Q}$-algebra and $x, q \in R$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ let
