@@ -10,17 +10,13 @@ The cumulative distribution function of a component is $F_{\eta^{(x,a)}}(t) = \e
 
 Bellemare, Dabney and Munos call such an object a value distribution and write it as a random vector $Z(x,a)$; a statement about $Z$ is a statement about the laws $\eta^{(x,a)}$ of its components, and a distributional equation $U \overset{D}{=} V$ asserts that $U$ and $V$ have the same law. Their space of "value distributions with bounded moments" is not specified further; each page of this topic names the moment class it needs.
 
-## Depends on
-
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Rowland and coauthors introduce the name "return distribution function" to stress that the object is a function from state–action pairs to probability measures, and state their results in terms of the measures themselves. Writing statements about laws avoids conflating random variables defined on different probability spaces, which Bellemare, Dabney and Munos do on purpose for legibility (Section 3.2).
+
+Statement prerequisites:
+
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Sources
 
