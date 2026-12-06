@@ -10,6 +10,8 @@ $\Gamma$.
 
 The calculus never inspects a symbol.
 
+The formal statement takes the function symbols of $L'$ in the same universe as those of $L$, and likewise for the relation symbols.
+
 ## Sources
 
-- D. van Dalen, *Logic and Structure*, 5th ed., Springer 2013, §3.1.
+- [`Cslib.Logic.FOL.Derivable.mapLHom`](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/CompletenessUncountable.lean#L544-L573), the exact formal statement and proof. The input is a finite list derivation in [natural deduction with equality](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/NaturalDeduction.lean#L87-L110), not a theory-level semantic consequence.
