@@ -9,7 +9,7 @@
 
 $$H_X^f(t) - \bar H_X = \left(-\tfrac12\right)^{t}\,(s_f - \bar H_X),\qquad H_X^m(t+1) = H_X^f(t),$$
 
-so both sexes converge to $\bar H_X$, with damped oscillation.
+so both sexes converge to $\bar H_X$, with damped oscillation when $s_f \ne s_m$ (both constant when $s_f = s_m$).
 3. *Inversion.* In the long run, the sex-specific contributions are recovered from the two ancestry levels:
 
 $$s_f = 3\bar H_X - 2H_A,\qquad s_m = 4H_A - 3\bar H_X .$$

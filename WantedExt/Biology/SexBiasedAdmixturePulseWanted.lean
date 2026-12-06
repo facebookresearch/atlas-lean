@@ -37,8 +37,9 @@ noncomputable def autosomalStep (x : ℝ × ℝ) : ℝ × ℝ :=
 noncomputable def autosomalPair (s_f s_m : ℝ) (t : ℕ) : ℝ × ℝ :=
   autosomalStep^[t] (s_f, s_m)
 
-/-- Expected autosomal ancestry from the source of an individual in generation `t`
-(the female component; the statement shows both sexes agree for `t ≥ 1`). -/
+/-- Expected autosomal ancestry from the source `S` of an individual in generation `t`: the female
+entry of the autosomal ancestry pair obtained from the founding fractions `(s_f, s_m)` by `t`
+autosomal steps. -/
 noncomputable def autosomalAncestry (s_f s_m : ℝ) (t : ℕ) : ℝ :=
   (autosomalPair s_f s_m t).1
 
@@ -47,11 +48,15 @@ X-linked transmission from the founding fractions `(s_f, s_m)`. -/
 noncomputable def xAncestry (s_f s_m : ℝ) (t : ℕ) : ℝ × ℝ :=
   XLinked.step^[t] (s_f, s_m)
 
-/-- Expected X-chromosomal ancestry from the source of a female in generation `t`. -/
+/-- Expected X-chromosomal ancestry from the source `S` of a female in generation `t`: the female
+entry of the X-chromosomal ancestry pair obtained from the founding fractions `(s_f, s_m)` by
+`t` generations of X-linked transmission. -/
 noncomputable def xFemaleAncestry (s_f s_m : ℝ) (t : ℕ) : ℝ :=
   (xAncestry s_f s_m t).1
 
-/-- Expected X-chromosomal ancestry from the source of a male in generation `t`. -/
+/-- Expected X-chromosomal ancestry from the source `S` of a male in generation `t`: the male entry
+of the X-chromosomal ancestry pair obtained from the founding fractions `(s_f, s_m)` by `t`
+generations of X-linked transmission. -/
 noncomputable def xMaleAncestry (s_f s_m : ℝ) (t : ℕ) : ℝ :=
   (xAncestry s_f s_m t).2
 
@@ -71,7 +76,7 @@ X-chromosomal ancestry evolves by X-linked transmission
 sons receive their X from the mother), so the female deviation from
 `H̄_X = XLinked.pbar (s_f, s_m) = (2 * s_f + s_m) / 3` decays as `(-1/2)^t`, each
 generation's males equal the previous generation's females, and both sexes converge to
-`H̄_X` with damped oscillation.
+`H̄_X`, with damped oscillation when `s_f ≠ s_m` (both constant when `s_f = s_m`).
 
 In the long run the sex-specific contributions are recovered as
 `s_f = 3 H̄_X - 2 H_A` and `s_m = 4 H_A - 3 H̄_X`, so `H̄_X > H_A` iff `s_f > s_m`:
