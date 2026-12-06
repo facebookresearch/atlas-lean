@@ -44,6 +44,21 @@ each move from it.
 
 * `Cslib.Games.ParityGame.isTreeProgressMeasure_iff_le_and_monotone`: the progress measures are
   the pre-fixed points of `O_t`, the maps `μ` with `O_t(μ) ≤ μ`, and `O_t` is monotone.
+
+## Implementation notes
+
+* Fearnley and Fijalkow define `◁_p` and `δ_t` for a tree of height `h` and `p ∈ {1, …, d}`, with
+  `d = 2h`, and the operator `O_t` and progress measures for parity games with priorities in
+  `{1, …, d}` on their edges. The definitions here take every tree, every `h`, every natural `p`
+  and every parity game, and agree with theirs where theirs are defined: a truncation keeps the
+  first `h - ⌊p/2⌋` directions of a leaf, none when `⌊p/2⌋ ≥ h`, which for a leaf of `h`
+  directions and `1 ≤ p ≤ d` are the coordinates `D_q` with odd `q ≥ p`. The theorem needs no
+  height assumption.
+* `Cslib.Games.ParityGame` puts priorities on positions; each move from a position `u` carries the
+  priority of `u`, so a play meets the same priorities as with priorities on positions.
+* Fearnley and Fijalkow define a progress measure as a map `μ` with `O_t(μ) ≤ μ`, and unfold that
+  condition into the one on moves; here, as on the page, progress measures are defined by the
+  condition on moves, and `isTreeProgressMeasure_iff_le_and_monotone` gives the equivalence.
 -/
 
 @[expose] public section
@@ -70,8 +85,8 @@ end
 /-- **Leaves of an ordered tree.** The leaves of a tree `t`, each given by the list of its
 directions: the positions, counted from `0`, of the children taken from the root down to the leaf.
 They are ordered lexicographically, which orders them from left to right. For a tree of height
-`h` every leaf has `h` directions; with `d = 2h`, Fearnley and Fijalkow index them by the odd
-numbers below `d`, from the root down, as `(D_{d-1}, D_{d-3}, …, D_1)`.
+`h` every leaf has `h` directions; with `d = 2h`, they are indexed by the odd numbers below `d`,
+from the root down, as `(D_{d-1}, D_{d-3}, …, D_1)`.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
@@ -95,8 +110,7 @@ number `p`, the relation `◁_p` on the leaves of `t` and a top element `⊤` ab
 first `h - ⌊p/2⌋` directions (none when `⌊p/2⌋ ≥ h`) satisfy `ℓ_{≥p} < ℓ'_{≥p}` for odd `p` and
 `ℓ_{≥p} ≤ ℓ'_{≥p}` for even `p`, in the lexicographic order. With `d = 2h` and `1 ≤ p ≤ d`, these
 truncations keep the coordinates `D_q` with odd `q ≥ p`; in particular `◁_d` holds between any two
-leaves, and `⊤ ◁_p ⊤` for every `p`. The definition applies to every tree, every `h` and every
-`p`, where Fearnley and Fijalkow define `◁_p` for a tree of height `h` and `p ∈ {1, …, d}`.
+leaves, and `⊤ ◁_p ⊤` for every `p`.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
@@ -192,7 +206,6 @@ theorem LeafRel.of_le_left {t : Tree} {h p : ℕ} {y y' a : WithTop t.Leaf}
 /-- **The step function `δ_t` of an ordered tree.** For a tree `t` of height `h`, a leaf of `t` or
 the top element `y`, and a number `p`, `δ_t(y, p)` is the least `y'`, among the leaves of `t`
 (ordered from left to right) and `⊤` above them, with `y ◁_p y'`; it exists since `y ◁_p ⊤`.
-Fearnley and Fijalkow define it for a tree of height `h` and `p ∈ {1, …, 2h}`.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
@@ -242,8 +255,7 @@ of height `h` and a map `μ` from positions to the leaves of `t` and the top ele
 `O_t(μ)` takes a position `u` of Eve (the even player) to the least value of `δ_t(μ(v), p)` over
 the moves from `u` to `v`, and a position `u` of Adam (the odd player) to the largest, where `p`
 is the priority of `u`: the priority of a position is read as the priority of each move from it.
-These values exist, as every position has a move and there are finitely many leaves. Fearnley and
-Fijalkow define it for games with priorities in `{1, …, 2h}` on their edges.
+These values exist, as every position has a move and there are finitely many leaves.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
@@ -259,10 +271,6 @@ such that, for every position `u` with priority `p`, some move from `u` to a pos
 `μ(v) ◁_p μ(u)` if Eve (the even player) owns `u`, and every move from `u` to a position `v` has
 `μ(v) ◁_p μ(u)` if Adam (the odd player) owns `u`. The priority of a position is read as the
 priority of each move from it.
-
-Fearnley and Fijalkow define progress measures for parity games with priorities in `{1, …, d}` on
-their edges, over a tree of height `h` with `d = 2h`, as the maps `μ` with `O_t(μ) ≤ μ`, and unfold
-that condition into the one above (`isTreeProgressMeasure_iff_le_and_monotone`).
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
@@ -317,8 +325,10 @@ private theorem treeProgressOperator_le_iff_of_odd (μ : V → WithTop t.Leaf) {
 a tree `t` of height `h`, a map `μ` from positions to the leaves of `t` and the top element `⊤` is a
 progress measure over `t` exactly when it is a pre-fixed point of the progress operator `O_t`,
 `O_t(μ) ≤ μ` for the pointwise order, and `O_t` is monotone for that order. The priority of a
-position is read as the priority of each move from it. Fearnley and Fijalkow state this for parity
-games with priorities in `{1, …, 2h}` on their edges.
+position is read as the priority of each move from it.
+
+Source's version: Fearnley and Fijalkow state this for parity games with priorities in
+`{1, …, 2h}` on their edges, where a progress measure is defined as a pre-fixed point of `O_t`.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
