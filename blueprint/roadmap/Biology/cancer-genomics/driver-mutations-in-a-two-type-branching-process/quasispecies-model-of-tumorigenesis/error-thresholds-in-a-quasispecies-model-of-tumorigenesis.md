@@ -27,14 +27,14 @@ with $\varphi = (f_0Q - f_1Q')(f_0Q - f_2) + f_0(1-Q)(f_0Q - f_2) + f_1(1-Q')f_0
 
 If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Transitions between these regimes as $f_0Q$ and $f_1Q'$ vary are transcritical exchanges of stability; with $Q' = 1$ the model reduces to the two-variable quasispecies model.
 
-## Depends on
-
-- [Master-sequence vector field of the single-peak quasispecies](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-field.md)
-- [Error threshold](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
-
 ## Expansion
 
 On $\{x_0 = x_1 = 0\}$ the only point of the simplex is $(0,0,1)$; at it, $\Phi = f_2$, and the Jacobian is triangular, so its eigenvalues are the invasion rates $f_0Q - f_2$ and $f_1Q' - f_2$ of the two precursor populations, plus $-f_2$ transverse to the simplex. The malignant population therefore takes over when neither precursor can sustain itself against the loss of offspring to mutation, which is the quasispecies error-threshold mechanism applied twice. With $x_0 = 0$ the remaining two equations are linear in $x_1$ after using $\Phi = f_1x_1 + f_2x_2$ and $x_1 + x_2 = 1$, giving the second equilibrium; with all populations present the $x_0$-equation forces $\Phi = f_0Q$ and the rest is a linear system. Along parameter paths crossing $f_1Q' = f_2$ or $f_0Q = f_1Q'$ the corresponding eigenvalue changes sign while two equilibria meet, so stability is exchanged.
+
+Statement prerequisites:
+
+- [Master-sequence vector field of the single-peak quasispecies](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-field.md)
+- [Error threshold](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
 
 ## Sources
 
