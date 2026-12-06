@@ -14,14 +14,6 @@ $$
 
 Thus $p/f$ is a first-order scale, not an exact finite angle. For $N\ge 1$ adjacent pitches centered on the axis, replace $p$ by $Np$ in the exact formula. Neither expression for a centered interval is generally the angular width of a pixel elsewhere in a distorted field. A calibrated star field can test the adopted projection.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. T. Wallace, *SLALIB: Positional Astronomy Library*, Starlink User Note 67 (2000), [“Focal-Plane Astrometry”](https://irtfweb.ifa.hawaii.edu/~tcs3/tcs3/Misc/slalib_html/node226.html), tangent-plane projection, scale by focal length, and its distortion limits.
