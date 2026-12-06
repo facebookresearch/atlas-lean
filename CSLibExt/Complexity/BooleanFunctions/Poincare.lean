@@ -62,6 +62,20 @@ def InsensOutside (φ : ConfigSpace E → Bool) (l : List E) : Prop :=
   ∀ ω ω', (∀ e ∈ l, ω e = ω' e) → φ ω = φ ω'
 
 omit [Fintype E] in
+/-- If `φ` depends only on the coordinates in `e :: l`, then for every `b : Bool` the function
+  `ω ↦ φ (Function.update ω e b)` depends only on the coordinates in `l`. -/
+private lemma InsensOutside.update {φ : ConfigSpace E → Bool} {e : E} {l : List E}
+    (h : InsensOutside φ (e :: l)) (b : Bool) :
+    InsensOutside (fun ω => φ (Function.update ω e b)) l := by
+  intro a a' hab
+  apply h
+  intro x hx
+  by_cases hxe : x = e
+  · subst hxe; simp
+  · rw [Function.update_of_ne hxe, Function.update_of_ne hxe]
+    exact hab x (List.mem_of_ne_of_mem hxe hx)
+
+omit [Fintype E] in
 lemma eval_fullTree (φ : ConfigSpace E → Bool) (l : List E)
     (h : InsensOutside φ l) (ω : ConfigSpace E) :
     (fullTree φ l).eval ω = φ ω := by
@@ -72,39 +86,13 @@ lemma eval_fullTree (φ : ConfigSpace E → Bool) (l : List E)
   | cons e l ih =>
       simp only [fullTree, DecisionTree.eval]
       by_cases he : ω e = true
-      · rw [ite_eq_left he]
-        have hins : InsensOutside (fun ω => φ (setOpen e ω)) l := by
-          intro a b hab
-          apply h
-          intro x hx
-          rcases List.mem_cons.1 hx with h1 | h1
-          · subst h1; simp [setOpen]
-          · by_cases hxe : x = e
-            · subst hxe; simp [setOpen]
-            · rw [setOpen_of_ne hxe, setOpen_of_ne hxe]; exact hab x h1
-        rw [ih _ hins]
+      · rw [ite_eq_left he, ih (fun ω => φ (setOpen e ω)) (h.update true)]
         congr 1
-        funext x
-        by_cases hxe : x = e
-        · subst hxe; simp [setOpen, he]
-        · rw [setOpen_of_ne hxe]
-      · rw [ite_eq_right he]
-        have he' : ω e = false := by simpa using he
-        have hins : InsensOutside (fun ω => φ (setClosed e ω)) l := by
-          intro a b hab
-          apply h
-          intro x hx
-          rcases List.mem_cons.1 hx with h1 | h1
-          · subst h1; simp [setClosed]
-          · by_cases hxe : x = e
-            · subst hxe; simp [setClosed]
-            · rw [setClosed_of_ne hxe, setClosed_of_ne hxe]; exact hab x h1
-        rw [ih _ hins]
+        exact Function.update_eq_self_iff.2 he.symm
+      · have he' : ω e = false := by simpa using he
+        rw [ite_eq_right he, ih (fun ω => φ (setClosed e ω)) (h.update false)]
         congr 1
-        funext x
-        by_cases hxe : x = e
-        · subst hxe; simp [setClosed, he']
-        · rw [setClosed_of_ne hxe]
+        exact Function.update_eq_self_iff.2 he'.symm
 
 omit [Fintype E] in
 lemma mem_queried_fullTree (e : E) (φ : ConfigSpace E → Bool) (l : List E)
@@ -153,22 +141,6 @@ lemma reveal_fullTreeUniv {ν : E → Bool → ℝ} (hν : IsProbWeight ν)
     rw [ite_eq_left (mem_queried_fullTreeUniv e φ ω)]
   rw [hone, expect_one hν]
 
-/-- Poincaré inequality for Boolean functions under a product measure: `Var(1_A) ≤ ∑ₑ Infₑ(1_A)`,
-  where `Infₑ(1_A)` is the probability that `e` is pivotal. This is the OSSS inequality for the
-  full decision tree; it is weaker than the Efron–Stein inequality `Var(f) ≤ ∑ₑ pₑ(1 - pₑ) 𝔼[(∂ₑ
-  f)²]` by the factor `pₑ(1 - pₑ) ≤ 1/4`. -/
-theorem poincare {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (φ : ConfigSpace E → Bool) :
-    var ν (fun ω => if φ ω then (1 : ℝ) else 0)
-      ≤ ∑ e, infl ν (fun ω => if φ ω then (1 : ℝ) else 0) e := by
-  have hfun : (fun ω => if φ ω then (1 : ℝ) else 0) = (fullTreeUniv φ).evalR := by
-    funext ω; rw [evalR_fullTreeUniv]
-  rw [hfun]
-  refine (osss_var hν (fullTreeUniv φ)).trans ?_
-  apply le_of_eq
-  apply Finset.sum_congr rfl
-  intro e _
-  rw [reveal_fullTreeUniv hν φ e, one_mul]
-
 /-- Covariance form of `poincare`: `Cov(1_A, g) ≤ ∑ₑ Infₑ(g)` for every real function `g`. -/
 theorem poincare_cov {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (φ : ConfigSpace E → Bool)
     (g : ConfigSpace E → ℝ) :
@@ -181,6 +153,15 @@ theorem poincare_cov {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (φ : Con
   apply Finset.sum_congr rfl
   intro e _
   rw [reveal_fullTreeUniv hν φ e, one_mul]
+
+/-- Poincaré inequality for Boolean functions under a product measure: `Var(1_A) ≤ ∑ₑ Infₑ(1_A)`,
+  where `Infₑ(1_A)` is the probability that `e` is pivotal. This is the OSSS inequality for the
+  full decision tree; it is weaker than the Efron–Stein inequality `Var(f) ≤ ∑ₑ pₑ(1 - pₑ) 𝔼[(∂ₑ
+  f)²]` by the factor `pₑ(1 - pₑ) ≤ 1/4`. -/
+theorem poincare {ν : E → Bool → ℝ} (hν : IsProbWeight ν) (φ : ConfigSpace E → Bool) :
+    var ν (fun ω => if φ ω then (1 : ℝ) else 0)
+      ≤ ∑ e, infl ν (fun ω => if φ ω then (1 : ℝ) else 0) e :=
+  poincare_cov hν φ (fun ω => if φ ω then (1 : ℝ) else 0)
 
 /-- `poincare` for the Bernoulli(`p`) product measure. -/
 theorem poincare_bernoulli {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (φ : ConfigSpace E → Bool) :

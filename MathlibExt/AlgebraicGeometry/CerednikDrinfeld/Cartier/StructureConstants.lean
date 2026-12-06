@@ -98,6 +98,21 @@ theorem baseChangeEq_verschiebungInt_iterate [Φ.IsComm] [Ψ.IsComm] (f : R →+
         [Function.iterate_succ_apply, Function.iterate_succ_apply, ← baseChangeEq_verschiebungInt,
             ih]
 
+/-- Let `p` be prime and let `Φ` and `Ψ` be commutative `d`-dimensional formal groups over
+commutative rings `R` and `S`, respectively. For a ring homomorphism `f : R →+* S` with
+`h : Φ.map f = Ψ`, a truncation order `N : ℕ`, a family `t : Fin N → CartierModule p Φ`,
+and a remainder `r : CartierModule p Φ`, `baseChangeEq f h` sends
+`∑_{m < N} V^m (t m) + V^N r` to
+`∑_{m < N} V^m (baseChangeEq f h (t m)) + V^N (baseChangeEq f h r)`,
+where `V` is `verschiebungInt` on the respective Cartier module. -/
+private theorem baseChangeEq_vSum_add [Φ.IsComm] [Ψ.IsComm] (f : R →+* S) (h : Φ.map f = Ψ)
+    (N : ℕ) (t : Fin N → CartierModule p Φ) (r : CartierModule p Φ) :
+    baseChangeEq f h ((∑ m : Fin N, (⇑(verschiebungInt (p := p) (Φ := Φ)))^[m] (t m)) +
+        (⇑(verschiebungInt (p := p) (Φ := Φ)))^[N] r) =
+      (∑ m : Fin N, (⇑(verschiebungInt (p := p) (Φ := Ψ)))^[m] (baseChangeEq f h (t m))) +
+        (⇑(verschiebungInt (p := p) (Φ := Ψ)))^[N] (baseChangeEq f h r) := by
+  simp only [map_add, map_sum, baseChangeEq_verschiebungInt_iterate]
+
 theorem baseChangeEq_vExpansion [Φ.IsComm] [Ψ.IsComm] (f : R →+* S) (h : Φ.map f = Ψ)
     {ι : Type*} [Fintype ι] (N : ℕ) (c : Fin N → ι → R) (e : ι → CartierModule p Φ)
     (r : CartierModule p Φ) :
@@ -106,14 +121,7 @@ theorem baseChangeEq_vExpansion [Φ.IsComm] [Ψ.IsComm] (f : R →+* S) (h : Φ.
       (∑ m : Fin N, (⇑(verschiebungInt (p := p) (Φ := Ψ)))^[m]
         (∑ i, homothety (f (c m i)) (baseChangeEq f h (e i)))) +
         (⇑(verschiebungInt (p := p) (Φ := Ψ)))^[N] (baseChangeEq f h r) := by
-  rw [(baseChangeEq (p := p) f h).map_add, map_sum (baseChangeEq (p := p) f h) _ Finset.univ,
-    baseChangeEq_verschiebungInt_iterate]
-  congr 1
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [baseChangeEq_verschiebungInt_iterate, map_sum (baseChangeEq (p := p) f h) _ Finset.univ]
-  congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
-  exact baseChangeEq_homothety f h _ _
+  simp only [baseChangeEq_vSum_add, map_sum, baseChangeEq_homothety]
 
 theorem baseChangeEq_vExpansion_charP [Φ.IsComm] [Ψ.IsComm] [CharP R p] [CharP S p] (f : R →+* S)
     (h : Φ.map f = Ψ) {ι : Type*} [Fintype ι] (N : ℕ) (c : Fin N → ι → R)
@@ -123,14 +131,7 @@ theorem baseChangeEq_vExpansion_charP [Φ.IsComm] [Ψ.IsComm] [CharP R p] [CharP
       (∑ m : Fin N, (⇑(verschiebung (p := p) (Φ := Ψ)))^[m]
         (∑ i, homothety (f (c m i)) (baseChangeEq f h (e i)))) +
         (⇑(verschiebung (p := p) (Φ := Ψ)))^[N] (baseChangeEq f h r) := by
-  rw [(baseChangeEq (p := p) f h).map_add, map_sum (baseChangeEq (p := p) f h) _ Finset.univ,
-    baseChangeEq_verschiebung_iterate]
-  congr 1
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [baseChangeEq_verschiebung_iterate, map_sum (baseChangeEq (p := p) f h) _ Finset.univ]
-  congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
-  exact baseChangeEq_homothety f h _ _
+  simpa only [verschiebungInt_eq_verschiebung] using baseChangeEq_vExpansion f h N c e r
 
 theorem det_tangent_baseChangeEq [Φ.IsComm] [Ψ.IsComm] (f : R →+* S) (h : Φ.map f = Ψ)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (σ : ι ≃ Fin d) (e : ι → CartierModule p Φ) :
@@ -241,15 +242,9 @@ theorem HasStructureConstants.map (φ : B →+* B') {X : FormalODModule p B}
   obtain ⟨r, hr⟩ := h i N
   refine ⟨baseChange φ r, ?_⟩
   have key := congrArg (baseChange (p := p) (Φ := X.F) φ) hr
-  rw [baseChange_endAct_varpiEnd, (baseChange (p := p) (Φ := X.F) φ).map_add,
-    map_sum
-        (baseChange (p := p)
-            (Φ := X.F) φ) _ Finset.univ, baseChangeEq_verschiebungInt_iterate] at key
-  rw [key]
-  congr 1
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [baseChangeEq_verschiebungInt_iterate, baseChangeEq_homothety]
-  rfl
+  rw [baseChange_endAct_varpiEnd, baseChangeEq_vSum_add] at key
+  simp only [baseChangeEq_homothety] at key
+  exact key
 
 theorem HasStructureConstants.exists_eq_verschiebung [CharP B p] {X : FormalODModule p B}
     {γ : Fin 2 → CartierModule p X.F} {a : ℕ → Fin 2 → B} (h : X.HasStructureConstants γ a)

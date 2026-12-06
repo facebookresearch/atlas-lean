@@ -77,19 +77,6 @@ noncomputable def circularConvolution2 {m n : ℕ} [NeZero m] [NeZero n]
     (x y : ZMod m × ZMod n → ℂ) : ZMod m × ZMod n → ℂ :=
   fun p => ∑ i : ZMod m, ∑ j : ZMod n, x (i, j) * y (p.1 - i, p.2 - j)
 
-private lemma stdAddChar_neg_mul_eq {N : ℕ} [NeZero N] (a b : ZMod N) :
-    ZMod.stdAddChar (-(a * b)) =
-      Complex.exp (-2 * Real.pi * Complex.I * (((a.val * b.val : ℕ) : ℂ) / N)) := by
-  have h : a * b = (((a.val * b.val : ℕ) : ℤ) : ZMod N) := by
-    conv_lhs => rw [← ZMod.natCast_zmod_val a, ← ZMod.natCast_zmod_val b]
-    rw [← Nat.cast_mul]
-    norm_cast
-  rw [h, AddChar.map_neg_eq_inv, ZMod.stdAddChar_coe]
-  rw [← Complex.exp_neg]
-  congr 1
-  push_cast
-  ring
-
 private lemma stdAddChar_mul_eq {N : ℕ} [NeZero N] (a b : ZMod N) :
     ZMod.stdAddChar (a * b) =
       Complex.exp (2 * Real.pi * Complex.I * (((a.val * b.val : ℕ) : ℂ) / N)) := by
@@ -100,6 +87,13 @@ private lemma stdAddChar_mul_eq {N : ℕ} [NeZero N] (a b : ZMod N) :
   rw [h, ZMod.stdAddChar_coe]
   congr 1
   push_cast
+  ring
+
+private lemma stdAddChar_neg_mul_eq {N : ℕ} [NeZero N] (a b : ZMod N) :
+    ZMod.stdAddChar (-(a * b)) =
+      Complex.exp (-2 * Real.pi * Complex.I * (((a.val * b.val : ℕ) : ℂ) / N)) := by
+  rw [AddChar.map_neg_eq_inv, stdAddChar_mul_eq, ← Complex.exp_neg]
+  congr 1
   ring
 
 /-- **Row-then-column DFT is the 2-D sum.** For `m, n > 0`, transforming the rows and then the

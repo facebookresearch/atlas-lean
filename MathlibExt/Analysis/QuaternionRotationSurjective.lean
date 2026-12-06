@@ -39,6 +39,34 @@ private def mk_unitary_of_normSq_eq_one {q : ℍ} (hq : normSq q = 1) : unitary 
 private theorem coe_mk_unitary_of_normSq_eq_one {q : ℍ} (hq : normSq q = 1) :
     ((mk_unitary_of_normSq_eq_one hq : unitary ℍ) : ℍ) = q := rfl
 
+/-- Half-angle data: if `c ≠ -1` and `p ^ 2 + q ^ 2 + c ^ 2 = 1`, then there are
+`w > 0` with `w ^ 2 = (1 + c) / 2` and `a, b` with `2 * w * a = p`, `2 * w * b = q`
+and `a ^ 2 + b ^ 2 = (1 - c) / 2` (namely `w = √((1 + c)/2)`, `a = p/(2w)`,
+`b = q/(2w)`). -/
+private lemma exists_halfAngle {c p q : ℝ} (hc : c ≠ -1) (h : p ^ 2 + q ^ 2 + c ^ 2 = 1) :
+    ∃ w a b : ℝ, 0 < w ∧ w ^ 2 = (1 + c) / 2 ∧ 2 * w * a = p ∧ 2 * w * b = q ∧
+      a ^ 2 + b ^ 2 = (1 - c) / 2 := by
+  have hpos : 0 < 1 + c := by
+    rcases (show -1 ≤ c by nlinarith).lt_or_eq with h | h
+    · linarith
+    · exact absurd h.symm hc
+  set w := √((1 + c) / 2) with hw_def
+  have hw2 : w ^ 2 = (1 + c) / 2 := Real.sq_sqrt (by positivity)
+  have hwpos : 0 < w := Real.sqrt_pos.mpr (by positivity)
+  have hwne : w ≠ 0 := ne_of_gt hwpos
+  set a := p / (2 * w) with ha_def
+  set b := q / (2 * w) with hb_def
+  have hwa : 2 * w * a = p := by rw [ha_def]; field_simp
+  have hwb : 2 * w * b = q := by rw [hb_def]; field_simp
+  refine ⟨w, a, b, hwpos, hw2, hwa, hwb, ?_⟩
+  have hsq : (2 * w * a) ^ 2 + (2 * w * b) ^ 2 = p ^ 2 + q ^ 2 := by rw [hwa, hwb]
+  have hmul := congrArg (fun t => 2 * (a ^ 2 + b ^ 2) * t) hw2
+  have hcancel : (1 + c) * (a ^ 2 + b ^ 2) = (1 - c ^ 2) / 2 := by
+    linarith [hsq, hmul, h]
+  have hfactor : (1 - c ^ 2) / 2 = (1 + c) * ((1 - c) / 2) := by ring
+  rw [hfactor] at hcancel
+  exact mul_left_cancel₀ (ne_of_gt hpos) hcancel
+
 /-- Every unit vector is the third column of `rotMatrix u` for some unit
 quaternion `u`: if `n 2 = -1` take `i`; otherwise the half-angle quaternion
 `⟨w, -n 1/(2w), n 0/(2w), 0⟩` with `w = √((1 + n 2)/2)`. -/
@@ -54,29 +82,8 @@ theorem exists_rotMatrix_apply_two (n : Fin 3 → ℝ)
     refine ⟨mk_unitary_of_normSq_eq_one hN, fun i => ?_⟩
     rw [coe_mk_unitary_of_normSq_eq_one]
     fin_cases i <;> simp [rotMatrix, imCoords, imBasis, h0, h1, h2]
-  · have hpos : 0 < 1 + n 2 := by
-      rcases (show -1 ≤ n 2 by nlinarith).lt_or_eq with h | h
-      · linarith
-      · exact absurd h.symm h2
-    have h1n2 : (1 : ℝ) + n 2 ≠ 0 := ne_of_gt hpos
-    set w := √((1 + n 2) / 2) with hw_def
-    have hw2 : w ^ 2 = (1 + n 2) / 2 := Real.sq_sqrt (by positivity)
-    have hwpos : 0 < w := Real.sqrt_pos.mpr (by positivity)
-    have hwne : w ≠ 0 := ne_of_gt hwpos
-    have hw2ne : (2 : ℝ) * w ≠ 0 := by positivity
-    set a := -n 1 / (2 * w) with ha_def
-    set b := n 0 / (2 * w) with hb_def
-    have hwa : 2 * w * a = -n 1 := by rw [ha_def]; field_simp
-    have hwb : 2 * w * b = n 0 := by rw [hb_def]; field_simp
-    have hab2 : a ^ 2 + b ^ 2 = (1 - n 2) / 2 := by
-      have hsq : (2 * w * a) ^ 2 + (2 * w * b) ^ 2 = n 0 ^ 2 + n 1 ^ 2 := by
-        rw [hwa, hwb]; ring
-      have hmul := congrArg (fun t => 2 * (a ^ 2 + b ^ 2) * t) hw2
-      have hcancel : (1 + n 2) * (a ^ 2 + b ^ 2) = (1 - n 2 ^ 2) / 2 := by
-        linarith [hsq, hmul, hn]
-      have hfactor : (1 - n 2 ^ 2) / 2 = (1 + n 2) * ((1 - n 2) / 2) := by ring
-      rw [hfactor] at hcancel
-      exact mul_left_cancel₀ h1n2 hcancel
+  · obtain ⟨w, a, b, -, hw2, hwa, hwb, hab2⟩ :=
+      exists_halfAngle (p := -n 1) (q := n 0) h2 (by linear_combination hn)
     have hN : normSq (⟨w, a, b, 0⟩ : ℍ) = 1 := by
       simp [Quaternion.normSq_def']
       linarith [hw2, hab2]
@@ -133,25 +140,11 @@ theorem exists_unitary_rotMatrix_eq_planar {c s : ℝ} (hcs : c ^ 2 + s ^ 2 = 1)
     rw [coe_mk_unitary_of_normSq_eq_one, hc, hs]
     ext a b
     fin_cases a <;> fin_cases b <;> simp [rotMatrix, imCoords, imBasis]
-  · have hpos : 0 < 1 + c := by
-      rcases (show -1 ≤ c by nlinarith).lt_or_eq with h | h
-      · linarith
-      · exact absurd h.symm hc
-    have h1c : (1 : ℝ) + c ≠ 0 := ne_of_gt hpos
-    set w := √((1 + c) / 2) with hw_def
-    have hw2 : w ^ 2 = (1 + c) / 2 := Real.sq_sqrt (by positivity)
-    have hwpos : 0 < w := Real.sqrt_pos.mpr (by positivity)
-    have hwne : w ≠ 0 := ne_of_gt hwpos
-    have hw2ne : (2 : ℝ) * w ≠ 0 := by positivity
-    set z := -s / (2 * w) with hz_def
-    have hzw : 2 * w * z = -s := by rw [hz_def]; field_simp
+  · obtain ⟨w, z, b, hwpos, hw2, hzw, hb, hzb2⟩ :=
+      exists_halfAngle (p := -s) (q := 0) hc (by linear_combination hcs)
     have hz2 : z ^ 2 = (1 - c) / 2 := by
-      have hsq : (2 * w * z) ^ 2 = s ^ 2 := by rw [hzw]; ring
-      have hmul := congrArg (fun t => 2 * z ^ 2 * t) hw2
-      have hcancel : (1 + c) * z ^ 2 = (1 - c ^ 2) / 2 := by linarith [hsq, hmul, hcs]
-      have hfactor : (1 - c ^ 2) / 2 = (1 + c) * ((1 - c) / 2) := by ring
-      rw [hfactor] at hcancel
-      exact mul_left_cancel₀ h1c hcancel
+      rw [(mul_eq_zero.mp hb).resolve_left (by positivity)] at hzb2
+      simpa using hzb2
     have hN : normSq (⟨w, 0, 0, z⟩ : ℍ) = 1 := by
       simp [Quaternion.normSq_def']
       linarith [hw2, hz2]
