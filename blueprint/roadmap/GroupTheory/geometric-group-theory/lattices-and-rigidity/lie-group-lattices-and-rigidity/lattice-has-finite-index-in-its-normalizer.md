@@ -2,7 +2,7 @@
 
 A lattice in a connected semisimple Lie group with no compact factors has finite index in its normalizer.
 
-Let $G$ be a connected semisimple real Lie group with no nontrivial compact normal subgroups (no compact factors), and let $\Gamma \le G$ be a lattice.
+Let $G$ be a connected linear semisimple real Lie group (a closed subgroup of some $\mathrm{SL}_\ell(\mathbb{R})$) with no nontrivial compact normal subgroups (no compact factors), and let $\Gamma \le G$ be a lattice.
 
 **Corollary.** $\Gamma$ has finite index in its normalizer $N_G(\Gamma)$.
 

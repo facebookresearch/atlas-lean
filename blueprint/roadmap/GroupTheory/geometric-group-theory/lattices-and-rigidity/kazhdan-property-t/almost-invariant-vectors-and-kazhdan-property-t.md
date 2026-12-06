@@ -18,8 +18,6 @@ Let $G$ be a locally compact Hausdorff topological group, and let $(\pi, \mathca
 
 3. (**Kazhdan's property (T).**) $G$ has **Kazhdan's property (T)** if $G$ admits a Kazhdan pair $(Q, \varepsilon)$ — equivalently, every strongly continuous unitary representation of $G$ that almost has invariant vectors has a nonzero $G$-invariant vector (meaning the trivial representation $1_G$ is isolated in the unitary dual $\widehat{G}$ with the Fell topology).
 
-For a finitely generated discrete group, this topological definition agrees with the spectral-gap / Laplacian-sum-of-squares characterization (see the companion Ozawa equivalence page).
-
 ## Background
 
 - [Kazhdan's property (T)](../../property-t-for-automorphism-groups-of-free-group/property-t.md): the algebraic sum-of-squares characterization for finitely generated discrete groups.
