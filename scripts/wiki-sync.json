@@ -95081,6 +95081,7 @@
 "MathlibExt.GameTheory.Regret.internalRegret_nonneg": "922f15e9441ff17d",
 "MathlibExt.GameTheory.Regret.isSimplex_iff": "b3950c9ec97098b5",
 "MathlibExt.GameTheory.Regret.isSimplex_weights": "31f38564784f7b63",
+"MathlibExt.GameTheory.Regret.matrixGame_averageLoss_le_value_add_regret": "e85838803bdbe431",
 "MathlibExt.GameTheory.Regret.modificationRegret": "5fee5ce2e712f44b",
 "MathlibExt.GameTheory.Regret.modificationRegret_const_eq_externalRegret": "b9aabdd34a22f023",
 "MathlibExt.GameTheory.Regret.modificationRegret_id_eq_swapRegret": "7b4c036d3f43cc18",
