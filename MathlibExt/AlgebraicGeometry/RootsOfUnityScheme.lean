@@ -46,7 +46,7 @@ def specRootsOfUnityAlgebra (l : ℕ) :
   Spec.map (CommRingCat.ofHom (algebraMap ℤ (rootsOfUnityAlgebra l)))
 
 /-- The scheme `X ×_ℤ Spec ℤ[t]/(tˡ - 1)` over `X`. For `l ≥ 1` it is the scheme `μ_{l,X}` of
-`l`-th roots of unity over `X`; for `l = 0` it is the affine line over `X`. -/
+`l`-th roots of unity over `X`. -/
 def rootsOfUnityScheme (X : Scheme.{0}) (l : ℕ) : Scheme.{0} :=
   pullback (specZIsTerminal.from X) (specRootsOfUnityAlgebra l)
 
