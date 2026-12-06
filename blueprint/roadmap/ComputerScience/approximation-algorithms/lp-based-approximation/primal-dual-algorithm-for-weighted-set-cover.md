@@ -8,11 +8,13 @@ $$\sum_{j \in I} w_j \le f \sum_{i=1}^n y_i \le f \cdot Z^*_{LP} \le f \cdot \ma
 
 The first inequality holds because every chosen set is tight and each element lies in at most $f$ chosen sets; the second is weak duality, the half of linear programming duality that bounds the value of a feasible dual solution by that of a feasible primal solution. The algorithm never solves the linear program. For vertex cover, viewed as set cover with edges as elements, $f = 2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear program](../../../Geometry/convex-geometry/linear-programming/linear-program.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Weak duality](../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md)
 

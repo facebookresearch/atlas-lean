@@ -21,3 +21,6 @@
 - [Fractional Cover](fractional-cover.md)
 - [Relaxation Value](relaxation-value.md)
 - [Optimum](optimum.md)
+- [Relaxation Program](relaxation-program.md)
+- [Covering Constraints](covering-constraints.md)
+- [Dual Value le relaxation Value of lagrange](dual-value-le-relaxation-value-of-lagran.md)
