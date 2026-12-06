@@ -22868,6 +22868,7 @@
   "WantedExt/Biology/MoranBetaApproximationWanted": {"to": "Biology/population-genetics", "title": "Moran model"},
   "WantedExt/Biology/MotifCumulantResummingWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/MultitypePureBirthIdentifiabilityWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Multitype pure-birth tree model"},
+  "WantedExt/Biology/MutantImmuneTravellingWavesWanted": {"to": "Biology/systems-biology", "title": "Travelling waves of mutant epithelial cells in inflammatory bowel disease"},
   "WantedExt/Biology/NondimensionalTuringWanted": {"to": "Biology/pattern-formation", "title": "Bespoke Turing systems"},
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/PassiveDonnanEquilibriumWanted": {"to": "Biology/systems-biology", "title": "Two-compartment pump–leak model"},
