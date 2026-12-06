@@ -10,23 +10,38 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 public import MathlibExt.GameTheory.MechanismDesign.SequentialPostedPriceRevenue
+public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral
 
 @[expose] public section
 
 /-!
 # Theorem 1 of Jin, Lu, Tang and Xiao for the library benchmarks
 
-The supremum, over finite families of independent regular value laws, of the ratio between
-the sequential posted-price benchmark and the anonymous pricing benchmark is `cStar`. The
-benchmarks are the library's `ℝ≥0∞`-valued suprema of expected revenues
-(`sequentialPostedPriceBenchmark`, `anonymousPricingBenchmark`), the mechanism is the library's
-`sequentialPostedPrice`, regularity is `IsRegular`, and the constant is `cStar`.
+Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms", SODA 2019
+(pp. 209–228) and *SIAM J. Comput.* 49(5) (2020), pp. 927–958; Theorem 1, the ratio of sequential
+posted pricing to anonymous pricing, in the numbering of arXiv:1804.00480v2.
 
-* `sequentialPostedPriceBenchmark_le_cStar_mul`: `SPM ≤ cStar · AP`, including `AP = ⊤`.
+The setting is finitely many independent buyers whose values have probability laws `μ i` on
+`[0, ∞)` (`μ i (Iio 0) = 0`) with raw revenue curves concave on `(0, 1]` (`IsRegular`). Prices are
+nonnegative, and a buyer whose value equals the price buys: `acceptProb μ p = μ.real [p, ∞)`. The
+benchmarks are the library's `ℝ≥0∞`-valued suprema of expected revenues,
+`sequentialPostedPriceBenchmark` over orders and nonnegative price vectors and
+`anonymousPricingBenchmark` over common prices `p ≥ 0`. A supremum need not be attained by any
+price.
+
+* `anonymousPricingBenchmark_lt_top_of_isRegular` and
+  `sequentialPostedPriceBenchmark_lt_top_of_isRegular`: in this class both benchmarks are finite,
+  even when values are unbounded. The receipts of anonymous prices are bounded above by
+  `SingleItemPricing.bddAbove_expectedAnonymousRevenue_of_isRegular`.
+* `sequentialPostedPriceBenchmark_le_cStar_mul`: `SPM ≤ cStar · AP`.
+* `benchmarks_eq_ofReal_sSup`: both benchmarks are `ENNReal.ofReal` of the real suprema of the
+  expected revenues, and `(SPM / AP).toReal` is the quotient of those suprema. For `AP > 0` this
+  is the usual ratio; if `AP = 0` then `SPM = 0` and both quotients are `0`.
 * `exists_benchmark_family`: for every `ε > 0` a finite regular family has `AP = 1` and
   `SPM ≥ cStar - ε`.
-* `isLUB_benchmarkRatios`: over families with `0 < AP < ⊤`, the ratios `SPM / AP` have least
-  upper bound `cStar`.
+* `isLUB_benchmarkRatios`: over families with `0 < AP` (and `AP < ⊤`, which holds in this class),
+  the ratios `SPM / AP` have least upper bound `cStar`. This is a least upper bound; no family is
+  claimed to attain it.
 -/
 
 open MeasureTheory Set Filter Real
@@ -87,9 +102,14 @@ theorem isRegularLaw_of_isRegular {μ : Measure ℝ} [IsProbabilityMeasure μ] (
 
 /-! ### The theorem for the library benchmarks -/
 
-/-- **Theorem 1, upper bound, library benchmarks.** For independent regular value laws, the
-sequential posted-price benchmark is at most `cStar` times the anonymous pricing benchmark
-(both sides may be `⊤`). -/
+/-- **Theorem 1, upper bound, library benchmarks.** For finitely many independent probability laws
+`μ i` on `[0, ∞)` that are regular (`IsRegular`), the sequential posted-price benchmark is at most
+`cStar` times the anonymous pricing benchmark. Both benchmarks are finite in this class
+(`anonymousPricingBenchmark_lt_top_of_isRegular` and
+`sequentialPostedPriceBenchmark_lt_top_of_isRegular`).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2, Theorem 1 (upper bound). -/
 theorem sequentialPostedPriceBenchmark_le_cStar_mul {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) :
     sequentialPostedPriceBenchmark μ ≤ ENNReal.ofReal cStar * anonymousPricingBenchmark μ := by
@@ -114,6 +134,79 @@ theorem sequentialPostedPriceBenchmark_le_cStar_mul {n : ℕ} (μ : Fin n → Me
       ≤ ENNReal.ofReal (cStar * A) := ENNReal.ofReal_le_ofReal hrev
     _ = ENNReal.ofReal cStar * anonymousPricingBenchmark μ := by
         rw [ENNReal.ofReal_mul hC.le, hAeq]
+
+/-! ### Both benchmarks are finite for regular laws -/
+
+/-- **The anonymous pricing benchmark is finite for regular laws.** For probability laws `μ i` on
+`[0, ∞)` with `IsRegular (μ i)`, `anonymousPricingBenchmark μ < ⊤`: the expected receipts of the
+prices `p ≥ 0` are bounded above, by `∑ i, 2 * revenueCurve (μ i) (1/2)`
+(`SingleItemPricing.bddAbove_expectedAnonymousRevenue_of_isRegular`). -/
+theorem anonymousPricingBenchmark_lt_top_of_isRegular {n : ℕ} (μ : Fin n → Measure ℝ)
+    [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) :
+    anonymousPricingBenchmark μ < ⊤ :=
+  (SingleItemPricing.anonymousPricingBenchmark_lt_top_iff μ).2
+    (SingleItemPricing.bddAbove_expectedAnonymousRevenue_of_isRegular μ h0 hreg)
+
+/-- **The sequential posted-price benchmark is finite for regular laws** on `[0, ∞)`: it is at
+most `cStar` times the finite anonymous pricing benchmark. -/
+theorem sequentialPostedPriceBenchmark_lt_top_of_isRegular {n : ℕ} (μ : Fin n → Measure ℝ)
+    [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) :
+    sequentialPostedPriceBenchmark μ < ⊤ :=
+  (sequentialPostedPriceBenchmark_le_cStar_mul μ h0 hreg).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+      (anonymousPricingBenchmark_lt_top_of_isRegular μ h0 hreg))
+
+/-- **The benchmarks as real suprema, and their ratio.** For probability laws `μ i` on `[0, ∞)`
+with `IsRegular (μ i)`, write `A = sSup {anonymousRevenue μ p | p ≥ 0}` and
+`S = sSup {sequentialPostedPriceRevenue μ σ p | σ, p ≥ 0}`. Then
+`anonymousPricingBenchmark μ = ENNReal.ofReal A`,
+`sequentialPostedPriceBenchmark μ = ENNReal.ofReal S` and `(SPM / AP).toReal = S / A`. For `A > 0`
+this is the usual ratio. For `A = 0` the extended quotient is `0 / 0 = 0` in `ℝ≥0∞`, since then
+`SPM ≤ cStar · 0`, and the real quotient is `S / 0 = 0`. The suprema need not be attained. -/
+theorem benchmarks_eq_ofReal_sSup {n : ℕ} (μ : Fin n → Measure ℝ)
+    [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) :
+    anonymousPricingBenchmark μ = ENNReal.ofReal (sSup (anonymousRevenue μ '' Ici 0)) ∧
+      sequentialPostedPriceBenchmark μ = ENNReal.ofReal (sSup
+        ((fun x : Equiv.Perm (Fin n) × (Fin n → ℝ) => sequentialPostedPriceRevenue μ x.1 x.2) ''
+          (univ ×ˢ {p | ∀ i, 0 ≤ p i}))) ∧
+      (sequentialPostedPriceBenchmark μ / anonymousPricingBenchmark μ).toReal =
+        sSup ((fun x : Equiv.Perm (Fin n) × (Fin n → ℝ) =>
+          sequentialPostedPriceRevenue μ x.1 x.2) '' (univ ×ˢ {p | ∀ i, 0 ≤ p i})) /
+          sSup (anonymousRevenue μ '' Ici 0) := by
+  set SA := anonymousRevenue μ '' Ici 0 with hSA
+  set SS := (fun x : Equiv.Perm (Fin n) × (Fin n → ℝ) => sequentialPostedPriceRevenue μ x.1 x.2) ''
+    (univ ×ˢ {p | ∀ i, 0 ≤ p i}) with hSS
+  have hfun : (fun p => ∫ v, anonymousReceipt p v ∂Measure.pi μ) = anonymousRevenue μ :=
+    funext (integral_anonymousReceipt_eq μ)
+  have hbddA : BddAbove SA := by
+    have h := SingleItemPricing.bddAbove_expectedAnonymousRevenue_of_isRegular μ h0 hreg
+    rwa [hfun] at h
+  have hzeroA : (0 : ℝ) ∈ SA := ⟨0, le_rfl, by simp [anonymousRevenue]⟩
+  have hzeroS : (0 : ℝ) ∈ SS := ⟨(1, fun _ => 0), ⟨mem_univ _, fun _ => le_rfl⟩, by
+    simp only
+    rw [SingleItemPricing.sequentialPostedPriceRevenue_const, integral_anonymousReceipt_eq]
+    simp [anonymousRevenue]⟩
+  have hA : anonymousPricingBenchmark μ = ENNReal.ofReal (sSup SA) := by
+    rw [SingleItemPricing.anonymousPricingBenchmark_eq, hfun]
+    split_ifs with h
+    · rfl
+    · exact absurd hbddA h
+  have hS : sequentialPostedPriceBenchmark μ = ENNReal.ofReal (sSup SS) := by
+    have hlt := sequentialPostedPriceBenchmark_lt_top_of_isRegular μ h0 hreg
+    rw [SingleItemPricing.sequentialPostedPriceBenchmark_eq] at hlt ⊢
+    split_ifs at hlt ⊢ with h
+    · rfl
+    · exact absurd hlt (lt_irrefl _)
+  have hbddS : BddAbove SS := by
+    by_contra h
+    have hlt := sequentialPostedPriceBenchmark_lt_top_of_isRegular μ h0 hreg
+    rw [SingleItemPricing.sequentialPostedPriceBenchmark_eq] at hlt
+    split_ifs at hlt with h'
+    · exact h h'
+    · exact lt_irrefl _ hlt
+  refine ⟨hA, hS, ?_⟩
+  rw [ENNReal.toReal_div, hA, hS, ENNReal.toReal_ofReal (le_csSup hbddS hzeroS |>.trans' le_rfl),
+    ENNReal.toReal_ofReal (le_csSup hbddA hzeroA |>.trans' le_rfl)]
 
 /-- **Theorem 1, lower bound, library benchmarks.** For every `ε > 0` there are finitely many
 independent regular value laws whose anonymous pricing benchmark is exactly `1` and whose
@@ -166,8 +259,15 @@ def benchmarkRatios : Set ℝ :=
     anonymousPricingBenchmark μ < ⊤ ∧
     r = (sequentialPostedPriceBenchmark μ / anonymousPricingBenchmark μ).toReal}
 
-/-- **Theorem 1 (Jin, Lu, Tang and Xiao), library benchmarks.** In the asymmetric regular
-setting the supremum of `SPM / AP` is `cStar = 2 + ∫₁^∞ (1 - e^{-Q(x)}) dx`. -/
+/-- **Theorem 1, library benchmarks.** Over finite families of independent regular probability laws
+on `[0, ∞)` with `0 < AP`, the ratios `(SPM / AP).toReal` have least upper bound
+`cStar = 2 + ∫₁^∞ (1 - e^{-Q(x)}) dx`. The clause `AP < ⊤` in `benchmarkRatios` holds automatically
+(`anonymousPricingBenchmark_lt_top_of_isRegular`). The bound is a supremum: every family has ratio
+at most `cStar`, and families come within any `ε > 0` (`exists_benchmark_family`); attainment is
+not claimed.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2, Theorem 1. -/
 theorem isLUB_benchmarkRatios : IsLUB benchmarkRatios cStar := by
   have hC : 0 < cStar := by linarith [AnonymousPricingConstant.two_lt_cStar]
   constructor
