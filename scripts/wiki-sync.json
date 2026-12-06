@@ -166457,6 +166457,7 @@
 "WantedExt.Biology.MoietyVectorsWanted.atomTransitionNetwork": "5bed5c157cbcb6f1",
 "WantedExt.Biology.MoietyVectorsWanted.componentIsomorphism": "805c8ee8d25db928",
 "WantedExt.Biology.MoietyVectorsWanted.moietyVector": "8230e6af3fc1af17",
+"WantedExt.Biology.MonomolecularNetworksWanted.eq_of_pos_nondegenerate_steadyState": "d919fdab418ed39c",
 "WantedExt.Biology.MoranBetaApproximationWanted.doblerBetaConst": "f0a480714544a213",
 "WantedExt.Biology.MoranBetaApproximationWanted.lawW": "c4ae4561c92ed3a4",
 "WantedExt.Biology.MoranBetaApproximationWanted.memSmoothTest": "0808b09683f484d1",

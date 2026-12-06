@@ -22864,6 +22864,7 @@
   "WantedExt/Biology/MinimalSelectiveConcentrationWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/MixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
   "WantedExt/Biology/MoietyVectorsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Conserved moieties from atom transitions"},
+  "WantedExt/Biology/MonomolecularNetworksWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/NodeStemCorrespondenceWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/NonadaptiveSQGTLowerBoundWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Semi-quantitative group testing"},
   "WantedExt/Biology/MoranBetaApproximationWanted": {"to": "Biology/population-genetics", "title": "Moran model"},
