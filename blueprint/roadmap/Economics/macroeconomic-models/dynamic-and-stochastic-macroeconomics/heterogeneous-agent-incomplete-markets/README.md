@@ -1,6 +1,6 @@
 # Heterogeneous-agent incomplete markets
 
-Bewley–Huggett–Aiyagari models with uninsurable idiosyncratic labor-income risk and borrowing limits: optimal savings policies, precautionary asset divergence at $\beta(1 + r) \ge 1$, stationary cross-sectional wealth distributions, and incomplete-markets general equilibria.
+Bewley–Huggett–Aiyagari models with uninsurable idiosyncratic labor-income risk and borrowing limits: optimal savings policies, precautionary asset divergence at $\beta(1 + r) \ge 1$ under i.i.d. income, stationary cross-sectional wealth distributions, and incomplete-markets general equilibria.
 
 - [Bewley–Huggett–Aiyagari income-fluctuation problem](bewley-huggett-aiyagari-household-problem.md)
 - [Optimal savings policy and borrowing-constrained Euler inequality](borrowing-constrained-euler-inequality-and-policy.md)

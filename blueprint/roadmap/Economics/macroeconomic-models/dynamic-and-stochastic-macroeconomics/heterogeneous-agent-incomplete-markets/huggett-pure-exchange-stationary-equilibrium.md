@@ -8,9 +8,9 @@ $$
 EA(r^*, 1) = \int a\, d\mu^*(a, s) = 0.
 $$
 
-**Theorem (Huggett 1993, Theorem 2; Chamberlain–Wilson 2000).**
+**Theorem (follows from Huggett 1993, Theorem 2; Chamberlain–Wilson 2000).**
 
-1. **Unique invariant distribution (Huggett Theorem 2):** For every $r < 1/\beta - 1$ satisfying $(1 + r)\underline{a} + y_L > \underline{a}$, there exists a unique stationary wealth–income distribution $\mu_{r, 1}$ supported on a compact invariant interval $[\underline{a}, \bar{a}(r)] \times S$.
+1. **Unique invariant distribution (follows from Huggett Theorem 2):** For every $r < 1/\beta - 1$ satisfying $(1 + r)\underline{a} + y_L > \underline{a}$, there exists a unique stationary wealth–income distribution $\mu_{r, 1}$ supported on a compact invariant interval $[\underline{a}, \bar{a}(r)] \times S$.
 2. **Upper bound on equilibrium interest rate:** Every Huggett stationary equilibrium $(r^*, \mu^*)$ satisfies
 
     $$
@@ -36,7 +36,7 @@ Decomposing Huggett's uniqueness theorem and interest-rate bound into self-conta
 
 - **Invariant upper asset bound $\bar{a}(r)$:** proving from $\beta(1 + r) < 1$ and CRRA $\sigma > 1$ that the optimal savings policy satisfies $a'_{r, 1}(a, y_H) < a$ for sufficiently large $a$, confining long-run wealth to a compact interval $[\underline{a}, \bar{a}(r)]$.
 - **Monotone mixing and unique invariant measure:** proving that $Q_{r, 1}$ satisfies the monotone mixing condition (Stokey–Lucas–Prescott Theorem 12.12) on $[\underline{a}, \bar{a}(r)] \times S$, yielding a unique invariant measure $\mu_{r, 1}$ for every $r < 1/\beta - 1$.
-- **Interest-rate bound:** invoking [precautionary asset divergence](precautionary-saving-and-asset-divergence-at-beta-r-one.md) to rule out any stationary equilibrium with $\beta(1 + r^*) \ge 1$.
+- **Interest-rate bound:** extending [precautionary asset divergence](precautionary-saving-and-asset-divergence-at-beta-r-one.md), which that page states for i.i.d. income, to the persistent two-state earnings here, to rule out any stationary equilibrium with $\beta(1 + r^*) \ge 1$.
 
 ## Sources
 
