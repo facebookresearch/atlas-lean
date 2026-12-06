@@ -2239,6 +2239,7 @@
   "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/PositiveRelevantWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Pseudo-intersection and tower numbers"},
+  "WantedExt/Logic/RelativizedPigeonholeFormulasWanted": {"to": "Logic/proof-theory", "title": "Resolution Tradeoffs Lifting and QBF"},
   "WantedExt/Logic/StepwiseRemovalWanted": {"to": "Logic/modal-logic", "title": "Modal logics of model change"},
   "WantedExt/Logic/TreeIterationEqualLevelWanted": {"to": "Logic/model-theory", "title": "Undecidable theories"},
   "WantedExt/ModelTheory/AdditivePolynomialsDiophantineAIMLogicProblem118Wanted": {"to": "Logic/model-theory", "title": "Diophantine definability with additive polynomials"},

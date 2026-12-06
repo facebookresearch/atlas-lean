@@ -53,13 +53,9 @@ It has $O(n^2)$ variables and $O(k n^2)$ clauses.
 
 The formula is unsatisfiable because any assignment satisfying the first three families marks at least $k$ resting places with $r_v = 1$, and the last two families then give an injection of these $k$ places into $k - 1$ holes. Only $k$ out of $n$ resting places matter, which is what makes width $O(k)$ suffice while length must be $n^{\Omega(k)}$.
 
-## Depends on
+Statement prerequisites:
 
 - [CNF formula](../../../propositional-logic/conjunctive-normal-form/cnf.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
