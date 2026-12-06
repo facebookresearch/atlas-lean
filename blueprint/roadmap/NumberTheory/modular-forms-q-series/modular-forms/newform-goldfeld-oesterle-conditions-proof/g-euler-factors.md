@@ -36,4 +36,4 @@ with $|a_p| \le 2\sqrt p$, so that $\gamma_p$ and $\gamma'_p$ are complex conjug
 
 ## Sources
 
-- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, condition (C2) of §3, §§2.1–2.2 for the Euler product and the twists, and §4.1 for the factor at $p \mid D$, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, condition (C2) of §3, §§2.1–2.2 for the Euler product and the twists, and §4.1 (p. 319) for the factor at $p \mid D$, where Oesterlé prints $G_p(1) = 1 + a_p(f) + p$, which is $p$ times this page's value $G_p(1) = 1 + a_p/p + 1/p$, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
