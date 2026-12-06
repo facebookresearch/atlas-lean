@@ -1,4 +1,4 @@
 # Equilibrium
 
-Select a nonnegative minimizer, using zero when none exists.
-For distinct traits and positive Gaussian width the minimizer exists and is unique.
+The equilibrium densities: a minimizer of the equilibrium potential over densities $n \ge 0$,
+chosen when one exists, and $0$ when none exists.

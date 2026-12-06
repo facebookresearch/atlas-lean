@@ -1,4 +1,5 @@
 # Competition Death Probability
 
-Probability of death rather than dormancy at a competition event.
-For `q = 1 / p²`, dormancy has exponent `r = 2`; `q = 0` removes dormancy.
+The probability $\exp(-q x^2/2)$ of death rather than dormancy at a competition event, a
+probability for $q \ge 0$. For $q = 1/p^2$ dormancy has exponent $r = 2$; $q = 0$ removes
+dormancy.
