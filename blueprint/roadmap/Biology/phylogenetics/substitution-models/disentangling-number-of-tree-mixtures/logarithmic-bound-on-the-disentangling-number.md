@@ -13,15 +13,15 @@ The rooted disentangling number $RD(r)$ is defined in the same way for unordered
 
 $$3\big(\lfloor \log_2 r \rfloor + 1\big) \le D(r) \le 3\big(\lfloor \log_2 r \rfloor + 1\big) + 1,$$
 
-where the lower bound is due to Humphries. This determines $D(r)$ up to one.
+where the lower bound is due to Humphries. This determines $D(r)$ up to one; the known exact values are $D(1) = 4$ (quartets determine the tree) and $D(2) = 6$.
+
+**Use in mixture identifiability.** If it can be shown, for some value $s \ge D(r)$, that the tree parameters of $r$-class mixtures on $s$-leaf phylogenetic trees are (generically) identifiable under some phylogenetic model, then the tree parameters are (generically) identifiable for $r$-class mixtures on all trees with $t \ge s$ leaves.
 
 ## Expansion
 
 Rooting at a fixed leaf reduces unrooted lists to rooted ones at the cost of one label, giving $D(r) \le RD(r) + 1$. A rooted binary tree is determined by its rooted triples, so a list $S$ is encoded by the nonnegative integer array $u_S = \sum_i e_{T_i}$ in the tensor space indexed by the triple-topologies of all $3$-subsets of $X$, with $\|u_S\|_1 = r$. Let $g = 3(\lfloor \log_2 r\rfloor + 1)$. If two lists agree on every label set of size at most $g$, they have equal marginals on the simplicial complex whose faces are the collections of triples covering at most $g$ labels, so $u_{S_1} - u_{S_2}$ is a nonzero integer vector in the kernel of that marginal map. A theorem of Kahle says such a kernel vector has $1$-norm at least $2^{s}$, where $s$ is the size of the smallest non-face; here $s = \lfloor \log_2 r\rfloor + 2$ (that many disjoint triples), which forces $2r \ge \|u_{S_1} - u_{S_2}\|_1 \ge 2^{\lfloor \log_2 r \rfloor + 2} > 2r$, a contradiction.
 
 Derived here, not stated in the source: the linear upper bound $D(r) \le 3r$ fails at $r = 1$, since $D(1) = 4 > 3$. For $r \ge 2$ it follows from the theorem and $D(2) = 6$: $D(2) = 6 = 3 \cdot 2$, and for $r \ge 3$, $3(\lfloor \log_2 r \rfloor + 1) + 1 \le 3r$, as $3 \cdot 2 + 1 = 7 \le 9$ at $r = 3$ and, as $r$ increases, the left side increases by $3$ only at powers of $2$, the right side by $3$ at every step. With the theorem, $s = 3(\lfloor \log_2 r \rfloor + 1) + 1$ leaves suffice in the identifiability statement, so logarithmically many leaves suffice as the base case.
-
-In mixture identifiability, if it can be shown, for some value $s \ge D(r)$, that the tree parameters of $r$-class mixtures on $s$-leaf phylogenetic trees are (generically) identifiable under some phylogenetic model, then the tree parameters are (generically) identifiable for $r$-class mixtures on all trees with $t \ge s$ leaves.
 
 ## Remarks
 
