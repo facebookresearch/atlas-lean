@@ -90,7 +90,9 @@ theorem costMP_not_isWeightedPotential (Φ : (Fin 2 → Fin 2) → ℝ) (w : Fin
   rw [show update ![1, 0] 1 (1 : Fin 2) = ![1, 1] by decide] at e₂
   rw [show update ![1, 1] 0 (0 : Fin 2) = ![0, 1] by decide] at e₃
   rw [show update ![0, 1] 1 (0 : Fin 2) = ![0, 0] by decide] at e₄
-  simp [costMP] at e₁ e₂ e₃ e₄
+  simp only [costMP, Fin.isValue, ↓reduceIte, Nat.succ_eq_add_one, Nat.reduceAdd,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, one_ne_zero, sub_zero,
+    zero_ne_one] at e₁ e₂ e₃ e₄
   have p₁ := (pos_iff_pos_of_mul_pos (by linarith : 0 < w 0 * (Φ ![1, 0] - Φ ![0, 0]))).mp (h.1 0)
   have p₂ := (pos_iff_pos_of_mul_pos (by linarith : 0 < w 1 * (Φ ![1, 1] - Φ ![1, 0]))).mp (h.1 1)
   have p₃ := (pos_iff_pos_of_mul_pos (by linarith : 0 < w 0 * (Φ ![0, 1] - Φ ![1, 1]))).mp (h.1 0)

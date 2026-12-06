@@ -38,7 +38,8 @@ payoff is affine in that strategy (`expectedPayoff_update_eq_sum_update_single`)
 ## References
 
 * D. Monderer and L. S. Shapley, *Potential games*, Games and Economic Behavior 14 (1996),
-  124–143.
+  124–143: Lemma 2.10, p. 131, and (2.4) in its proof, p. 132, for payoffs; `w`-potentials, for
+  positive weights, are defined by (2.2), p. 127, and exact potentials on p. 128.
 -/
 
 public section
@@ -150,12 +151,17 @@ unilateral deviations are the changes of one player's mixed strategy. Then:
 * if `Φ` is an exact potential of `c`, its multilinear extension is an exact potential of the
   expected costs.
 
-A weighted potential, as `IsWeightedPotential` defines it, requires every `w i` to be strictly
-positive; costs are used, and both differences are taken as new minus old. No strategy set needs to
-be nonempty.
+A weighted potential requires every `w i` to be strictly positive; costs are used, and both
+differences are taken as new minus old. No strategy set needs to be nonempty.
+
+Monderer and Shapley work with payoffs, the negated costs here, and with potentials of the payoffs,
+the negated potentials here: a finite game is a `w`-potential game, for weights `w` that are
+positive numbers, if and only if its mixed extension is one (Lemma 2.10); their exact potentials are
+the `w`-potentials with every weight `1` (p. 128), and the multilinear extension of a `w`-potential
+appears in the proof of the lemma, as (2.4).
 
 Source: D. Monderer and L. S. Shapley, *Potential games*, Games and Economic Behavior 14 (1996),
-124–143.
+124–143, Lemma 2.10, p. 131, and (2.4) in its proof, p. 132.
 -/
 theorem exists_potential_iff_mixedExtension (c : ι → (∀ i, A i) → ℝ) (w : ι → ℝ) :
     ((∃ Φ : (∀ i, A i) → ℝ, IsWeightedPotential c Φ w) ↔
