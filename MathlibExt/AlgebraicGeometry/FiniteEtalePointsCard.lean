@@ -23,9 +23,9 @@ Let `F` be a finite étale scheme over a separably closed field `k`.
   sections `𝟙_ (Over (Spec k)) ⟶ F` of its structure morphism, is the dimension of its ring of
   global sections over `k`.
 
-Both use the `k`-algebra structure `F.hom.sectionsAlgebra ⊤` on the global sections. For the kernel
-`A[n]` of multiplication by `n` on an abelian variety `A` of dimension `g`, with `n` not divisible by
-the characteristic, this gives `|A_n(k)| = n ^ (2 * g)` from the rank of `A[n]`.
+Both use the `k`-algebra structure `F.hom.sectionsAlgebra ⊤` on the global sections. For the
+kernel `A[n]` of multiplication by `n` on an abelian variety `A` of dimension `g`, with `n` not
+divisible by the characteristic, this gives `|A_n(k)| = n ^ (2 * g)` from the rank of `A[n]`.
 
 Reference: J. S. Milne, *Abelian Varieties*, version 2.00 (2008), Chapter I, Remark 7.3, p. 34;
 the Stacks project, Morphisms of Schemes, Lemma 29.37.7 (Tag 02GL), and Étale Cohomology,
