@@ -21,8 +21,8 @@ For a function `f` on a type `ι` with values in a linearly ordered cancellative
 commutative monoid, call a finite set `s ⊆ ι` a set of largest terms if `f j ≤ f i` for all
 `i ∈ s` and `j ∉ s`; ties are allowed. Such sets of every size `m ≤ |ι|` exist when `ι` is
 finite, and they are exactly the sets of their size with the largest sum, or, for finite `ι`, with
-the smallest sum over their complement. For real-valued `c`, the complement sum of the squares `c_i²` is smallest exactly when
-`s` holds the largest `|c_i|`.
+the smallest sum over their complement. For real-valued `c`, the complement sum of the squares
+`c_i²` is smallest exactly when `s` holds the largest `|c_i|`.
 
 ## Main results
 
