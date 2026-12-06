@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/AbsoluteLucasPseudoprimesInfinitePrimaryFiveCarmichaelOfPrimeKTuples.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27a2e8c960acea434bff86078a4d0c55ba15078f777f2b719da847897f2de95d", "rationale": "Moved `lucasDigitSum`, `IsPrimaryDCarmichael` from WantedExt/NumberTheory/AbsoluteLucasPseudoprimesWanted.lean when `infinite_primary_fiveCarmichael_of_primeKTuples` was proved, preserving their names, definitions and statements."}
+  ]
+}

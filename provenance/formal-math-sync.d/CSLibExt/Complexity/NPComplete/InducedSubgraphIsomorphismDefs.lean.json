@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/InducedSubgraphIsomorphismDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e90525f43b880c472d6b3f0135b9a2cea778c495e8a52b39f78d1d01398450dd", "rationale": "Moved `InducedSubgraphIsomorphismInstance`, `GraphHost`, `GraphPattern`, `WellFormed`, `InducedSubgraphIsomorphismFeasible`, `inducedSubgraphIsomorphismDec` from WantedExt/Complexity/NPComplete/InducedSubgraphIsomorphismWanted.lean, preserving their names and definitions."}
+  ]
+}
