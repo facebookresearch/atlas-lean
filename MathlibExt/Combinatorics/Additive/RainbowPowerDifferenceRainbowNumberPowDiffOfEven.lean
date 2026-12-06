@@ -81,7 +81,8 @@ private theorem eq_zero_of_orbit (p k : ℕ) [Fact p.Prime] (hk0 : 0 < k) {a b :
   rw [zero_pow (pow_ne_zero m hk0.ne')] at hmn
   exact (pow_eq_zero_iff (pow_ne_zero n hk0.ne')).mp hmn.symm
 
-/-- When every prime factor of `p - 1` divides `k`, every unit reaches `1` by iteration. -/
+/-- For `k > 0`, when every prime factor of `p - 1` divides `k`, every unit reaches `1` by
+iteration. -/
 private theorem exists_orbit_one_of_forall_prime_dvd (p k : ℕ) [Fact p.Prime] (hk0 : 0 < k)
     (hcond : ∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∣ k) (a : ZMod p) (ha : a ≠ 0) :
     ∃ m n : ℕ, a ^ k ^ m = (1 : ZMod p) ^ k ^ n := by
@@ -125,7 +126,8 @@ private theorem exists_ne_zero_not_orbit_one (p k : ℕ) [Fact p.Prime]
   rw [orderOf_units, huorder] at hdivpow
   exact hqk (hq.dvd_of_dvd_pow hdivpow)
 
-/-- A coloring constant on power orbits with zero alone and negation symmetry is rainbow-free. -/
+/-- For `k > 0`, a coloring constant on power orbits, with zero alone in its color class and
+symmetric under negation, has no rainbow solution of `x - y = z ^ k`. -/
 private theorem rainbowFree_of_zero_singleton_mono_neg (p k : ℕ) [Fact p.Prime]
     (c : ZMod p → Fin 3) (hk0 : 0 < k)
     (h0 : ∀ a : ZMod p, c a = c 0 → a = 0)
@@ -165,8 +167,10 @@ private theorem rainbowFree_of_zero_singleton_mono_neg (p k : ℕ) [Fact p.Prime
     exact hxy (congrArg c hxx)
 
 open scoped Classical in
-/-- The exact rainbow-free three-coloring constant on power orbits used for the lower bound,
-which excludes `3` when the divisibility condition fails. -/
+/-- The power-orbit three-coloring: zero gets color `0`, units in the power orbit of `1` get
+color `1`, and the other units get color `2`. It is exact when some unit lies outside the orbit
+of `1` (`surjective_thm7color`), and rainbow-free for even positive `k`
+(`rainbowFree_thm7color`). -/
 private noncomputable def thm7color (p k : ℕ) (a : ZMod p) : Fin 3 :=
   if a = 0 then 0 else if (∃ m n : ℕ, a ^ k ^ m = (1 : ZMod p) ^ k ^ n) then 1 else 2
 
@@ -197,7 +201,7 @@ private theorem surjective_thm7color (p k : ℕ) [Fact p.Prime] (a₂ : ZMod p) 
   | ⟨n + 3, h⟩ => exact absurd h (by omega)
 
 open scoped Classical in
-/-- The orbit coloring is rainbow-free for even exponents. -/
+/-- The orbit coloring is rainbow-free for even positive exponents `k`. -/
 private theorem rainbowFree_thm7color (p k : ℕ) [Fact p.Prime] (hk : Even k) (hk0 : 0 < k) :
     ∀ x y z : ZMod p, x - y = z ^ k →
       ¬ (thm7color p k x ≠ thm7color p k y ∧ thm7color p k y ≠ thm7color p k z ∧
