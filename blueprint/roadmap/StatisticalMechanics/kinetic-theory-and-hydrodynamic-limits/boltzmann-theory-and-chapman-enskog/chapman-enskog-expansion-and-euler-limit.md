@@ -44,6 +44,7 @@ $$
 
 - [Local conservation laws and entropy inequality of the Boltzmann equation](boltzmann-local-conservation-laws.md): moment evaluation of $P$ and $q$ on $\mathcal{M}_{\rho, u, T}$
 - [Linearized Boltzmann operator, kernel, and Grad coercivity](linearized-boltzmann-operator-and-spectral-gap.md): Fredholm orthogonality to $\ker L_{f_0}$
+- [Equality in the H-theorem forces a Maxwellian](../../../Physics/thermodynamics-and-heat-transfer/boltzmann-equation-and-the-h-theorem/h-theorem-equality-is-maxwellian.md): $Q(f_0, f_0) = 0$ forces a local Maxwellian
 
 ## Sources
 

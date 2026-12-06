@@ -31,12 +31,13 @@ Equivalently, conditionally on $R^n$, the law of $R_{1, n+1}$ is the mixture $\f
 
 - [Sherrington–Kirkpatrick Hamiltonian](../sherrington-kirkpatrick-model/hamiltonian.md): the SK Hamiltonian
 - [Gaussian integration by parts and spin-glass interpolation derivative](gaussian-integration-by-parts-and-sk-interpolation.md): Gaussian integration by parts expressing $\mathbb{E}\langle H_{N,p} f \rangle$ in terms of overlaps
-- [Guerra–Toninelli superadditivity and existence of the SK free-energy limit](guerra-toninelli-superadditivity-and-free-energy-limit.md): existence and concentration of the limiting free energy
+- [Guerra–Toninelli superadditivity and existence of the SK free-energy limit](guerra-toninelli-superadditivity-and-free-energy-limit.md): existence of the limiting free energy
 
 ## Proof depends on
 
 - [Gaussian integration by parts and spin-glass interpolation derivative](gaussian-integration-by-parts-and-sk-interpolation.md): Gaussian integration by parts on the $p$-spin perturbation $H_{N,p}$
-- [Guerra–Toninelli superadditivity and existence of the SK free-energy limit](guerra-toninelli-superadditivity-and-free-energy-limit.md): convexity and concentration giving $L^1$ self-averaging of $H_{N,p}/N$
+- [Guerra–Toninelli superadditivity and existence of the SK free-energy limit](guerra-toninelli-superadditivity-and-free-energy-limit.md): existence of the limiting free energy, used with convexity in $x_p$
+- [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): Gaussian concentration of the perturbed free energy, giving $L^1$ self-averaging of $H_{N,p}/N$
 
 ## Sources
 

@@ -44,10 +44,13 @@ $$
 ## Depends on
 
 - [Fokker–Planck detailed balance, zero probability flux, and reversibility](fokker-planck-detailed-balance-and-reversibility.md): equilibrium Gibbs stationarity and detailed balance
+- [Liouville's theorem for Hamiltonian flows](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md): the flow of the time-dependent Hamiltonian
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md): the Liouville operator $\{H_0, \cdot\}$
 
 ## Proof depends on
 
 - [Fokker–Planck detailed balance, zero probability flux, and reversibility](fokker-planck-detailed-balance-and-reversibility.md): Duhamel perturbation expansion around $\rho_{\mathrm{eq}} \propto e^{-\beta H_0}$
+- [Liouville's theorem for Hamiltonian flows](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md): the Liouville equation for the perturbed density
 
 ## Sources
 
