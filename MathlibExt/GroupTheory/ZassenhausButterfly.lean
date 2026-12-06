@@ -16,7 +16,9 @@ public import Mathlib.GroupTheory.QuotientGroup.Basic
 For two pairs of relatively normal subgroups, the two wing quotients represent the same
 quotient of the intersection. Normality in the ambient group is not required.
 
-Source: R. Gardner, *Modern Algebra*, Section II.8, Lemma II.8.9 (Zassenhaus' lemma).
+Source: H. Zassenhaus, *Zum Satz von Jordan–Hölder–Schreier*, Abh. Math. Sem. Univ. Hamburg 10
+(1934) 106–108, doi:10.1007/BF02940667; T. W. Hungerford, *Algebra*, GTM 73, Ch. II, Lemma 8.9.
+See also R. Gardner, *Modern Algebra*, Section II.8, Lemma II.8.9 (Zassenhaus' lemma).
 -/
 
 namespace Subgroup
@@ -119,7 +121,9 @@ Their quotient groups are isomorphic by an isomorphism carrying the class of eve
 of `A ∩ B` on the left to its class on the right. The joins in the statement are subgroup
 products because the intersection factors normalize the corresponding starred subgroups.
 
-Source: R. Gardner, *Modern Algebra*, [Section II.8, Lemma II.8.9](https://faculty.etsu.edu/gardnerr/5410/Beamer-Proofs/Proofs-II-8.pdf). -/
+Source: H. Zassenhaus, *Zum Satz von Jordan–Hölder–Schreier*, Abh. Math. Sem. Univ. Hamburg 10
+(1934) 106–108, doi:10.1007/BF02940667; T. W. Hungerford, *Algebra*, GTM 73, Ch. II, Lemma 8.9.
+See also R. Gardner, *Modern Algebra*, [Section II.8, Lemma II.8.9](https://faculty.etsu.edu/gardnerr/5410/Beamer-Proofs/Proofs-II-8.pdf). -/
 public theorem zassenhaus_butterfly {A' A B' B : Subgroup G} (ha : A' ≤ A) (hb : B' ≤ B)
     [(A'.subgroupOf A).Normal] [(B'.subgroupOf B).Normal] :
     let C := A ⊓ B
@@ -158,9 +162,8 @@ public theorem zassenhaus_butterfly {A' A B' B : Subgroup G} (ha : A' ≤ A) (hb
   rw [quotientMulEquivOfEq_mk, quotientMulEquivOfEq_mk]
   exact (onF c).trans (onG c).symm
 
-/-- The isomorphism given by `zassenhaus_butterfly`, as a `MulEquiv` ready to apply without
-supplying either wing's normality instance. `zassenhausButterflyEquiv_mk` states its value on
-the class of each element of `A ⊓ B`. -/
+/-- The isomorphism `A' (A ∩ B) / A' (A ∩ B') ≅ B' (A ∩ B) / B' (A' ∩ B)`, for `A'` normal in `A`
+and `B'` normal in `B`, given by `zassenhaus_butterfly`. -/
 @[expose] public noncomputable def zassenhausButterflyEquiv {A' A B' B : Subgroup G}
     (ha : A' ≤ A) (hb : B' ≤ B) [(A'.subgroupOf A).Normal] [(B'.subgroupOf B).Normal] :
     let C := A ⊓ B
