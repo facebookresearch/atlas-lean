@@ -1,3 +1,6 @@
 # Expected Missing Information
 
-Expected missing information under a law of the random true kernel.
+For a measure `μ` on `Ω`, a random kernel `ω ↦ Θ(ω)` and a model `Φ`, the integral
+`∫ I_M(Θ(ω)‖Φ) dμ(ω) ∈ [0, ∞]`. For a probability law `μ` it is the expected missing
+information; Little and Sommer (2013, Theorem 1) use it for the posterior law of `Θ` given the
+data, `E_{Θ|d}[I_M(Θ‖Φ)]`.
