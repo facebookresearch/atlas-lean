@@ -1,3 +1,4 @@
 # Interaction
 
-Interactions of order at most `n`, including the empty subset for the intercept.
+The interactions of order at most `n`: the sets `S ⊆ {0, …, L - 1}` with `|S| ≤ n`, the empty
+set (the intercept) included.
