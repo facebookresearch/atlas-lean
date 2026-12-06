@@ -166620,6 +166620,7 @@
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.identifiable_of_generic": "9c457a4ae2ff855e",
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.krylovMatrix": "13b6379d00d53e1a",
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.nodeCDF": "11c29d41e871afa4",
+"WantedExt.Biology.MutantFixationWanted.fixation_probability": "0056fac4ab3483a9",
 "WantedExt.Biology.MutantImmuneTravellingWavesWanted.IsCubicFisherProfile": "0451c723cd7c68a9",
 "WantedExt.Biology.MutantImmuneTravellingWavesWanted.IsCutoffProfile": "14d3fe84cbc3e2b3",
 "WantedExt.Biology.MutantImmuneTravellingWavesWanted.IsFKPPProfile": "43fff206518d3018",
