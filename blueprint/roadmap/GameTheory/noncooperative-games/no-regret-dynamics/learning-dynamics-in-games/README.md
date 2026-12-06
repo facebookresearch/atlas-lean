@@ -162,3 +162,5 @@ Use a **loss** matrix $A$: row minimizes, column maximizes, and the duality gap 
 - [Coupled Blum–Mansour swap-regret dynamics](coupled-blum-mansour-swap-regret-dynamics.md)
 - [Each player in Hedge dynamics has vanishing regret](each-player-in-hedge-dynamics-has-vanishing-regret.md)
 - [Blum–Mansour dynamics converge to approximate correlated equilibria](blum-mansour-dynamics-converge-to-approximate-correlated-equilibria.md)
+
+- [Expected Cost](expected-cost.md)
