@@ -4,6 +4,7 @@ The twisted conjugacy problem and orbit decidability, and how they control the c
 
 - [Word Value](word-value.md)
 - [Twisted Conjugacy iff](twisted-conjugacy-iff.md)
+- [Twisted conjugacy problems](twisted-conjugacy-problem-2.md)
 - [Twisted conjugacy problem](twisted-conjugacy-problem.md)
 - [A finitely presented group with solvable conjugacy problem and unsolvable twisted conjugacy problem](solvable-conjugacy-unsolvable-twisted-conjugacy.md)
 - [Some free-abelian-by-free groups with fibre of rank four have unsolvable conjugacy problem](free-abelian-by-free-unsolvable-conjugacy.md)
