@@ -126,11 +126,13 @@ private theorem le_two_mul_log_one_add {z : ℝ} (hz0 : 0 ≤ z) (hz2 : z ≤ 2)
 
 /-- **Lemma 15, tail bound.** Let finitely many functions `Dᵢ` take values in `[0, 1]`, with
 `1 - Dᵢ` integrable on `(u, ∞)` and `∫_u^∞ (1 - Dᵢ) ≤ aᵢ` for some `aᵢ ≥ 0`. If
-`∑ ln(1 + aᵢ) ≤ ε` and `ε ≤ 1`, then `∫_u^∞ (1 - ∏ Dᵢ) ≤ 2ε`. Without `ε ≤ 1` this can fail.
+`∑ ln(1 + aᵢ) ≤ ε` and `ε ≤ 1`, then `∫_u^∞ (1 - ∏ Dᵢ) ≤ 2ε`.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), Lemma 15 (§5.2, proof in Appendix E.2), at `u = u*` with `R(u*) = ε`; there
-`∫_u^∞ (1 - Dᵢ) ≤ aᵢ` is Lemma 30 and `∑ ln(1 + aᵢ) ≤ ε` is constraint (C2) at `u*`. -/
+(arXiv:1811.00763v1), Lemma 15 (§5.2; proof in Appendix E.2). In a feasible input of (P1),
+`Dᵢ` is buyer `i`'s virtual-value CDF and `Fᵢ` its value CDF. For `u = u* = R⁻¹(ε)`, Lemma 30
+supplies the allowance `aᵢ = cᵢ(u*)`, where `cᵢ(p) = p (1 - Fᵢ(p)) / Fᵢ(p)`. The log bound is
+(C2) at `u*`. Here any functions and allowances satisfying the stated hypotheses suffice. -/
 theorem integral_tail_le_two_mul (s : Finset ι) {D : ι → ℝ → ℝ} {a : ι → ℝ}
     {u ε : ℝ} (hD : ∀ i ∈ s, ∀ x, D i x ∈ Icc (0 : ℝ) 1)
     (hint : ∀ i ∈ s, IntegrableOn (fun x => 1 - D i x) (Ioi u))
@@ -278,9 +280,12 @@ Then dilating by `1 + ε` and cutting at `u*` lowers the objective by at most `5
 `∫₁^∞ G(x) dx - ∫_{(1, u*]} G((1 + ε) x) dx ≤ 5ε`.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), §5.2, Near-optimality, combining Lemmas 14 and 15 (Appendix E.2). In the
-paper the tail bounds are Lemma 30 and the potential bounds are constraint (C2) at `2` and `u*`;
-the paper bounds `∫₀^∞ G` through a revenue bound instead of the tail bound at `2`. -/
+(arXiv:1811.00763v1), §5.2, Near-optimality, and Appendix E.2, Lemmas 14 and 15. In a
+feasible input of (P1), `Dᵢ` is buyer `i`'s virtual-value CDF and `Fᵢ` its value CDF. Set
+`cᵢ(p) = p (1 - Fᵢ(p)) / Fᵢ(p)`. Lemma 30 supplies `aᵢ = cᵢ(2)` and `bᵢ = cᵢ(u*)`, with
+`u* = R⁻¹(ε)`; the two log bounds are (C2) at `2` and `u*`. Here the functions and allowances
+need only satisfy the stated hypotheses. The paper bounds `∫₀^∞ G` via a revenue bound rather
+than the tail bound at `2`. -/
 theorem preprocessing_loss_le (s : Finset ι) {D : ι → ℝ → ℝ} {a b : ι → ℝ} {ε : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) (hD : ∀ i ∈ s, ∀ y, D i y ∈ Icc (0 : ℝ) 1)
     (hmono : ∀ i ∈ s, Monotone (D i))

@@ -29,10 +29,11 @@ With `ε = 1/2` and `u* = R⁻¹(1/2) ∈ (2, 3)`:
   `3`), so `ln(1 + a) = ln(4/3)`, at most `R(2)` and at most `ε`;
 * the (P1) objective `2 + ∫₁^∞ (1 - D)` is `2 + 1/5` before preprocessing and `2 + 1/10` after,
   a loss of `1/10`, within the bound `5ε`;
-* Lemma 14 holds with equality, `1/5 - 1/10 = (ε / (1 + ε)) · ∫₀^∞ (1 - D) = (1/3)(3/10)`, so
+* The dilation estimate in the proof of Lemma 14 holds with equality, `1/5 - 1/10 = (ε / (1
++ ε)) · ∫₀^∞ (1 - D) = (1/3)(3/10)`, so
   `ε / 2` in place of `ε / (1 + ε)` is false.
 
-A separate abstract falsifier shows that Lemma 15 needs `ε ≤ 1`.
+A separate example with abstract functions shows the tail estimate can fail for `ε > 1`.
 -/
 
 open Real Set Filter Topology MeasureTheory
@@ -246,7 +247,8 @@ lemma objective_dilated : ∫ x in Ioi (1 : ℝ), (1 - D ((1 + 1 / 2) * x)) = 1 
     (fun x (hx : 1 < x) => one_sub_D_dilate (by linarith)), integral_indicator_Iic (by norm_num)]
   norm_num
 
-/-- **Lemma 14 with equality.** For `G = 1 - D` and `ε = 1/2`, both sides equal `1/10`. -/
+/-- **Equality in the dilation estimate used to prove Lemma 14.** For `G = 1 - D` and `ε =
+1/2`, both sides equal `1/10`. -/
 example : (∫ x in Ioi (1 : ℝ), (1 - D x)) - ∫ x in Ioi (1 : ℝ), (1 - D ((1 + 1 / 2) * x)) =
     1 / 2 / (1 + 1 / 2) * ∫ x in Ioi (0 : ℝ), (1 - D x) := by
   have h1 := objective_input
@@ -271,7 +273,7 @@ example : ¬ (∫ x in Ioi (1 : ℝ), (1 - D x)) - ∫ x in Ioi (1 : ℝ), (1 - 
   rw [h1, objective_dilated, objective_zero]
   norm_num
 
-/-! ### Lemma 15 needs `ε ≤ 1` -/
+/-! ### The abstract tail estimate can fail without `ε ≤ 1` -/
 
 /-- An abstract function, not a virtual-value law, with `1 - D' = 1` exactly on `(0, e³ - 1)`. -/
 noncomputable def D' (x : ℝ) : ℝ := if x ∈ Ioo 0 (Real.exp 3 - 1) then 0 else 1
@@ -295,7 +297,8 @@ lemma integral_one_sub_D' : ∫ x in Ioi (0 : ℝ), (1 - D' x) = Real.exp 3 - 1 
     setIntegral_const, Real.volume_real_Ioo_of_le hpos.le, smul_eq_mul]
   ring
 
-/-- **Falsifier: Lemma 15 without `ε ≤ 1`.** At `ε = 3` the premises hold with `a = e³ - 1`
+/-- **Counterexample to the abstract tail estimate without `ε ≤ 1`.** At `ε = 3` the
+premises hold with `a = e³ - 1`
 (`ln(1 + a) = 3`), but `∫₀^∞ (1 - D') = e³ - 1 > 6 = 2ε`. -/
 example : Real.log (1 + (Real.exp 3 - 1)) ≤ 3 ∧
     ∫ x in Ioi (0 : ℝ), (1 - D' x) ≤ Real.exp 3 - 1 ∧
