@@ -1,13 +1,15 @@
 # Conjecture refuted
 
-Claimed not to hold (unrefereed): Lean construction directly refutes the n^(-2+o(1)) small-triangle conjecture as
-registered. This records external mathematics; no external Lean proof was replayed or imported
-by this migration. Source: OpenAI, A power improvement in the Heilbronn triangle lower bound
-(preprint, Sep 25 2026; family 191),
-https://raw.githubusercontent.com/openai/math/main/preprints/A-power-improvement-in-the-Heilbronn-triangle-lower-bound-September-25-2026/main.pdf;
-Published Lean statement and solution interface for SmallTrianglesUnitDisk,
-https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges/HeilbronnTriangle.lean;
-J. Reilly, Comparator and nanoda replay of the openai/math Lean corpus (Zenodo, Oct 2026),
-https://zenodo.org/records/23505836; Post-Cutoff family tracker (read 31 Oct 2026),
-https://postcutoff.com/science/openai-math/. Moved from
-`OpenConjectures/Geometry/SmallTrianglesUnitDisk`.
+The negation of the small-triangle conjecture `conjecture`: there is `ε > 0` such that, for
+infinitely many `n`, some set of `n` points in the closed unit disk determines no triangle, with
+three distinct vertices among the points, of area at most `n ^ (-2 + ε)`.
+
+Its form for `n` points in the unit square, `Δ(n) ≤ C_ε n^(-2+ε)` for every `ε > 0`, where `Δ(n)` is
+the largest possible smallest triangle area, is open: D. Zakharov, *Small triangles*, J. London
+Math. Soc. 113 (2026), no. 3, e70447, §3 ("many believe … that it is 'almost' true") and §6 ("the
+conjectured `Δ(N) ≲ N^(-2+o(1))`").
+
+OpenAI's preprint *A power improvement in the Heilbronn triangle lower bound* (OpenAI Math Release,
+25 September 2026), an unrefereed manuscript, claims in its Theorem 1.1 absolute constants
+`η, c₁ > 0` and an integer `n₀ ≥ 3` such that, for every `n ≥ n₀`, some `n` points in the unit
+square determine only triangles of area at least `c₁ n^(-2+η)`.

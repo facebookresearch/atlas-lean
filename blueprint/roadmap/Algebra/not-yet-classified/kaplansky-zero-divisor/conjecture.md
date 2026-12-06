@@ -1,4 +1,5 @@
 # Conjecture
 
-The group algebra over a field of an ordinary torsion-free group has no
-nonzero zero divisors.
+The statement that `MonoidAlgebra K G` has no zero divisors (`NoZeroDivisors`) for every
+field `K` and every group `G` in which `g ^ n = 1` with `0 < n` forces `g = 1`. Stated as a
+proposition only.

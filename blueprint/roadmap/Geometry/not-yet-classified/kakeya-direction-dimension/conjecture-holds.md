@@ -1,20 +1,37 @@
 # Conjecture holds
 
-Claimed to hold (unrefereed): Reported by the all-dimensional Kakeya theorem and Keleti–Máthé Theorem 1.4,
-including arbitrary nonempty direction sets. The zero- and one-dimensional cases are elementary.
-The exact registered inequality is externally established; its proof remains wanted in this
-repository. This records external mathematics; no external Lean proof was replayed or imported
-by this migration. Source: T. Keleti, A. Mathe, Equivalences between different forms of the
-Kakeya conjecture and duality of Hausdorff and packing dimensions for additive complements,
-arXiv:2203.15731 (v3); Conjecture 1.3, Theorem 1.4 and the Besicovitch-set definition in Section
-1.1, read from the PDF, https://arxiv.org/abs/2203.15731v3; WRAP record: Israel Journal of
-Mathematics, accepted 25 March 2025, peer reviewed, in press,
-https://wrap.warwick.ac.uk/196450/; Entry SourceAudit primary excerpt (Oberwolfach Report
-25/2023, p. 1421): 'the following form ... is also equivalent to the Kakeya conjecture: General
-Kakeya Conjecture ...', https://doi.org/10.4171/owr/2023/25; OpenAI Comparator statement
-`kakeya` (all n >= 2, arbitrary sets),
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Independent replay of the LocalSmoothing configuration at openai/math 7ef5c0cc5: nanoda
-(independent kernel) pass in 460 s; Comparator with nanoda accepted,
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Geometry/KakeyaDirectionDimension`.
+`conjecture` in full, as a statement: for every `n` and every `E ⊆ ℝⁿ` whose set
+`segmentDirections E` of unit-segment directions is nonempty,
+`dimH (segmentDirections E) + 1 ≤ dimH E`.
+
+Keleti and Máthé's General Kakeya conjecture (Conjecture 1.3) is this inequality for line segments
+of any length. They write that "the equivalence of Conjecture 1.3 and the Kakeya conjecture actually
+follows from" their Theorem 1.4: "For every n ≥ 2 there exist a compact Besicovitch set B ⊂ ℝⁿ and a
+closed set F ⊂ ℝⁿ that contains a line in every direction such that dimH B = dimH F and the
+following holds. If E is an arbitrary subset of ℝⁿ and D is a non-empty set of directions such that
+E contains a line segment in every direction of D, then dimH E ≥ dimH B − (n − 1 − dimH D)." Their
+Kakeya conjecture, that every set containing a unit line segment in every direction has Hausdorff
+dimension `n`, they reported in 2023 as true for `n = 2` (Davies) and open for `n ≥ 3`. Guth, Wang
+and Zahl (2027, Remark 1.2; read in arXiv:2601.14411v2) have since proved that "every Besicovitch
+set in ℝ³ has Minkowski and Hausdorff dimension 3", a Besicovitch set being, in their Section 1
+(read in arXiv:2601.14411v2), a compact set that contains a unit line segment pointing in every
+direction. Theorem 1.4 of Keleti and Máthé with n = 3, together with Guth, Wang and Zahl's
+Remark 1.2 (Mathematika 2027), gives the statement for n = 3. Guth's Séminaire Bourbaki exposé
+(April 2026; quoted from arXiv:2604.03416v1, introduction) writes of the Kakeya conjecture for
+Hausdorff dimension: "In dimension n ≥ 4, the conjecture is currently open." OpenAI's manuscript
+"Local smoothing for the Euclidean wave equation" (25 October 2026, released in the openai/math
+repository, unrefereed) claims that every subset of `ℝⁿ` containing a unit line segment in each
+direction has Hausdorff dimension `n` (Corollary 9.1).
+
+Source: Oberwolfach Report 25/2023, p. 1421 (General Kakeya Conjecture),
+https://doi.org/10.4171/OWR/2023/25; T. Keleti and A. Máthé, Equivalences between different
+forms of the Kakeya conjecture and duality of Hausdorff and packing dimensions for additive
+complements, Israel J. Math., accepted 25 March 2025, in press, https://wrap.warwick.ac.uk/196450/
+(arXiv:2203.15731v3, §1: Conjecture 1.3 and Theorem 1.4); R. O. Davies, Some remarks on the
+Kakeya problem, Proc. Cambridge Philos. Soc. 69 (1971), 417–421,
+https://doi.org/10.1017/S0305004100046867;
+L. Guth, H. Wang and J. Zahl, 'A streamlined proof of the Kakeya set conjecture in ℝ³',
+Mathematika 73(1) (2027), e70138, Remark 1.2 (from Theorem 1.1), https://doi.org/10.1112/mtk.70138
+(arXiv:2601.14411); L. Guth, The Kakeya conjecture, after Wang and Zahl, Séminaire Bourbaki exposé
+(April 2026), quoted from arXiv:2604.03416v1, introduction; OpenAI, Local smoothing for the
+Euclidean wave equation (manuscript, 25 October 2026), Corollary 9.1.

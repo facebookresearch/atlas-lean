@@ -1,22 +1,30 @@
 # Halfspace Conjecture holds
 
-Claimed to hold (unrefereed): Both registered isotropic targets hold by the Bizeul-Klartag-Lehec Poincare
-bound, reverse Cheeger comparison, and the one-dimensional marginal estimate in Klartag-Lehec,
-arXiv:2406.01324. This records only the registered targets as reported, unrefereed. Retained
-companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. This target is claimed to hold (unrefereed): Klartag-Lehec notes, Proposition 4
-(opened): an isotropic log-concave density rho on R satisfies rho(x) <= C e^(-c|x|) <= C with
-universal C. For isotropic log-concave mu on R^n and a unit vector theta, the law of < theta, x>
-is log-concave (Prekopa-Leindler; the notes do the uniform convex-body case via Brunn-Minkowski
-at their Section 'rho_theta') with mean 0 and variance 1, so it has such a density rho. Take the
-half-space A = \{< theta,x> <= med\}, a genuine closed half-space with nonzero normal. Then mu A =
-1/2, A_eps = \{< theta,x> <= med + eps\}, and (mu(A_eps) - mu(A))/eps = (1/eps) times the integral
-of rho over [med, med + eps], which tends to rho(med): a log-concave density is continuous on
-the interior of its support, and the median is interior. So halfspaceCheegerCoefficient <= 2
-rho(med) <= 2C and inverseHalfspaceCheegerConstant >= 1/(2C). With K the uniform bound from the
-first target, inverseCheegerConstant <= K <= (2CK) inverseHalfspaceCheegerConstant, so C' = 2CK
-> 0 is the required universal constant. Source: P. Bizeul, B. Klartag, J. Lehec,
-arXiv:2610.05474, Theorem 1.1, https://arxiv.org/abs/2610.05474; B. Klartag, J. Lehec,
-Isoperimetric inequalities in high-dimensional convex sets, arXiv:2406.01324: Proposition 4,
-Definition 8, reverse-Cheeger statement before Corollary 21, https://arxiv.org/abs/2406.01324.
-Moved from `OpenConjectures/Probability/KLSConstant`.
+The statement that there is a real `C > 0` such that for every `n > 0` and every isotropic
+log-concave measure `μ` on `ℝⁿ`, `h(μ)⁻¹ ≤ C * h_H(μ)⁻¹` in `[0, ∞]` (with `0⁻¹ = ∞` and `∞⁻¹ = 0`).
+Here the Cheeger coefficient `h(μ)` is the infimum of `μ⁺(A) / min(μ(A), 1 - μ(A))` over measurable
+`A` with `0 < μ(A) < 1`, where `μ⁺(A) = liminf_{ε → 0⁺} (μ(A_ε) - μ(A)) / ε` and `A_ε` is the closed
+`ε`-neighbourhood of `A`; `h_H(μ)` is the same infimum over the closed half-spaces
+`A = {x | ⟪v, x⟫ ≤ a}` with `v ≠ 0`. A measure is isotropic log-concave when it is a probability
+measure with a log-concave Lebesgue density, mean `0` and identity covariance.
+
+The Optimization Problems catalogue (teorth/optimizationproblems), `constants/20c.md` at commit
+`5ace50051c153e15ecdf7d9f588240bdd440a10b`, describes this as the KLS conjecture "in a stronger
+form, that the infimum defining h_μ is attained up to constants by half-spaces".
+
+Klartag and Lehec (2025; arXiv:2406.01324v2, §1) state the KLS conjecture, in its Poincaré form, as
+their Conjecture 2, write that "Originally the conjecture by Kannan, Lovász and Simonovits [45] was
+formulated in terms of a Cheeger inequality rather than a Poincaré inequality, but the two
+formulations turn out to be equivalent", and write that "It is currently known that C_P(X) ≤ C · log
+n for an isotropic, log-concave random vector X in ℝⁿ".
+
+Three unrefereed preprints claim proofs of the KLS conjecture: Z. Song and X. Zhang, An O(1) Bound
+for the KLS Constant, arXiv:2610.01447 (v1 1 October 2026); P. Bizeul, B. Klartag and J. Lehec,
+Presenting a proof of the Kannan-Lovasz-Simonovits conjecture, arXiv:2610.05474 (4 October 2026); K.
+Balasubramanian and S. Kasiviswanathan, A Dimension-Free Bound on the Poincaré Constant of Isotropic
+Log-Concave Measures, arXiv:2610.07728 (v1 6 October 2026).
+
+Source: R. Kannan, L. Lovász and M. Simonovits, Isoperimetric problems for convex bodies and a
+localization lemma, Discrete Comput. Geom. 13 (1995), no. 3–4, 541–559, doi:10.1007/BF02574061; B.
+Klartag and J. Lehec, Isoperimetric inequalities in high-dimensional convex sets, Bull. Amer. Math.
+Soc. 62 (2025), no. 4, 575–642, doi:10.1090/bull/1869 (quoted from arXiv:2406.01324v2, §1).
