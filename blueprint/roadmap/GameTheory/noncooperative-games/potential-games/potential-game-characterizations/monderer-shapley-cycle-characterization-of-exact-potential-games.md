@@ -14,7 +14,10 @@ An exact potential makes every path integral telescope. Conversely, fix a base p
 
 ## Depends on
 
-- [Unilateral deviation paths and their path integral](unilateral-deviation-paths-and-their-path-integral.md)
+- [Finite unilateral deviation path](../unilateral-path.md)
+- [Path integral](../path-integral.md)
+- [Closed unilateral path](../is-closed.md)
+- [Simple closed unilateral path](../is-simple-closed.md)
 - [Exact potential](../is-exact-potential.md)
 
 ## Sources

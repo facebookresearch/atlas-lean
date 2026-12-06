@@ -12,7 +12,7 @@ public import MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP
 meta import MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Data.Fin.VecNotation
+public import MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.DeterministicGap
 
 /-!
 # Course exercises: finite semantics on explicit instances (weeks 1, 3, 4, 5 and 7)
@@ -187,5 +187,54 @@ theorem ex4_indep {ι : Type} {Θ : ι → Type} {O : Type} (Q : Profile Θ → 
     linarith
   · intro h
     exact max_eq_right (by linarith)
+
+/-! ### Exercise 7.2(a): the constant maps of the week-7 table -/
+
+section WeekSeven
+
+open MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis
+open MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.DeterministicGap (table prior Types)
+
+/-- **Exercise 7.2(a).** On the week-7 table under its uniform prior, every constant payment-free
+outcome map is feasible (it chooses allowed outcomes, is dominant-strategy incentive compatible
+and gives each type at least the outside option `0`); the constants `A`, `B`, `C` score `1/2`,
+`1/2` and `0`, whatever the charge weights; and `1/2` is the largest score of any feasible
+payment-free deterministic map, attained by the constants `A` and `B`. -/
+theorem ex7_2a_constants (w : Reports Types → Unit → ℝ) :
+    (∀ o : Fin 3,
+      Feasible table.allowR table.valueR table.outsideR (diracRule (fun _ ↦ o) 0)) ∧
+      _root_.MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.objective prior table.scoreR w
+          (diracRule (fun _ ↦ 0) 0) = 1 / 2 ∧
+      _root_.MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.objective prior table.scoreR w
+          (diracRule (fun _ ↦ 1) 0) = 1 / 2 ∧
+      _root_.MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.objective prior table.scoreR w
+          (diracRule (fun _ ↦ 2) 0) = 0 ∧
+      IsGreatest {s | ∃ a : Reports Types → Fin 3,
+        Feasible table.allowR table.valueR table.outsideR (diracRule a 0) ∧
+          _root_.MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.objective prior
+            table.scoreR w (diracRule a 0) = s} (1 / 2) := by
+  have hval (o : Fin 3) :
+      _root_.MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.objective prior table.scoreR w
+        (diracRule (fun _ ↦ o) 0) = ![1 / 2, 1 / 2, 0] o := by
+    rw [objective_diracRule_zero, DeterministicGap.sum_profile]
+    simp only [DeterministicGap.prior_weights, RationalTable.scoreR, table, DeterministicGap.prof]
+    fin_cases o <;> norm_num
+  have hfeas (o : Fin 3) :
+      Feasible table.allowR table.valueR table.outsideR (diracRule (fun _ ↦ o) 0) := by
+    refine (feasible_diracRule_zero_iff _ _ _ _).2 ⟨fun _ ↦ rfl, fun _ _ _ ↦ le_rfl, ?_⟩
+    intro f hf i r
+    simp only [table, RationalTable.outsideR, Option.map_some, Option.mem_def,
+      Option.some.injEq] at hf
+    subst hf
+    rw [DeterministicGap.eq_prof r]
+    generalize r () = x
+    simp only [RationalTable.valueR, table, DeterministicGap.prof]
+    fin_cases x <;> fin_cases o <;> norm_num
+  refine ⟨hfeas, by rw [hval]; rfl, by rw [hval]; rfl, by rw [hval]; rfl, ⟨⟨_, hfeas 1, by
+    rw [hval]; rfl⟩, ?_⟩⟩
+  rintro s ⟨a, ha, rfl⟩
+  exact DeterministicGap.objective_le_half ((feasible_diracRule_zero_iff _ _ _ _).1 ha).2.1 w
+
+end WeekSeven
 
 end MathlibExtTest.GameTheory.MechanismDesign.CourseExercisesSemantics

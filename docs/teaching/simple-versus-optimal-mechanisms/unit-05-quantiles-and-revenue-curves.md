@@ -116,9 +116,11 @@ $h(v) = 1/v$ decreasing (not MHR). So does its cap at $H$.
 ### 5.5 The endpoint $q = 0$
 
 For the equal-revenue law $P(q) = 1$ on $(0,1]$; for $\mathrm{TRI}(\infty)$, with CDF $x/(x+1)$,
-$P(q) = 1 - q$. Both have $\lim_{q\to0^+}P(q) = 1$: posting a very high price earns almost 1,
-never exactly 1. Setting "$P(0) = 0$" for these laws would make $P$ discontinuous at 0 and, in
-Unit 6, would hide revenue the virtual-value formula does not see.
+$P(q) = 1 - q$. Both have $\lim_{q\to0^+}P(q) = 1$, but their prices behave differently. Under
+the equal-revenue law every finite price $p \ge 1$ earns exactly $p \cdot (1/p) = 1$. Under
+$\mathrm{TRI}(\infty)$ a finite price $p \ge 0$ earns $p/(p+1) < 1$, which tends to 1 as
+$p \to \infty$ but never reaches it. Setting "$P(0) = 0$" for these laws would make $P$
+discontinuous at 0 and, in Unit 6, would hide revenue the virtual-value formula does not see.
 
 ### 5.6 Warning: which curve defines "regular" for atoms
 
@@ -208,11 +210,8 @@ the polygon as well. A result of Units 8 to 12 stated over `FiniteValuePrior` ca
 
 ### Companion proofs
 
-The following links identify exact source revisions. Each item gives the status of its pull
-request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
-pull request are not on `main`. Read each theorem with its stated hypotheses.
+[Public proof snapshot](README.md#companion-link-status), 2026-12-06 (UTC):
 
-- [ThresholdChordPricing](https://github.com/facebookresearch/atlas-lean/blob/232cb198ad553d8df342b48dcc522553da279f60/MathlibExt/GameTheory/MechanismDesign/ThresholdChordPricing.lean) ([PR #19122](https://github.com/facebookresearch/atlas-lean/pull/19122), open on 2026-12-04, not on `main`; the link is the revision checked
-  for this course, and the pull request has later commits): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.quantilePrice`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.revenueCurve`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsRegular`. This covers raw concavity on (0,1]; zero allocation is not the limiting price revenue at infinity.
-- [MonotoneHazardRegularity](https://github.com/facebookresearch/atlas-lean/blob/ec774c5fb55bf64ab1a3de95faa49ca2f7d13e49/MathlibExt/GameTheory/MechanismDesign/MonotoneHazardRegularity.lean) ([PR #19198](https://github.com/facebookresearch/atlas-lean/pull/19198), merged into `main` on 2026-12-04 as commit `ec774c5f`): `MathlibExt.GameTheory.MechanismDesign.SingleParameter.strictMonoOn_virtualValue_of_monotoneOn_hazard`. This covers positive density and survival; the accompanying truncated-law example separates the converse.
-- [DiscreteBernoulliPricing](https://github.com/facebookresearch/atlas-lean/blob/63df20ce585e41b65a1b020503a3501153c8808b/MathlibExt/GameTheory/MechanismDesign/DiscreteBernoulliPricing.lean) ([PR #19270](https://github.com/facebookresearch/atlas-lean/pull/19270), open on 2026-12-04, not on `main`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.geometricBernoulli_polygonal_boundary`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.exists_geometricBernoulli_sequentialBenchmark_gt_mul_anonymous`. This covers a family with concave price-lottery polygons but unbounded loss from a common offer.
+- [ThresholdChordPricing](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/ThresholdChordPricing.lean) ([PR #19122](https://github.com/facebookresearch/atlas-lean/pull/19122), merged 2026-12-05 as `1d922cb3`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.quantilePrice`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.revenueCurve`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.IsRegular`. This covers raw concavity on (0,1]; zero allocation is not the limiting price revenue at infinity.
+- [MonotoneHazardRegularity](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/MonotoneHazardRegularity.lean) ([PR #19198](https://github.com/facebookresearch/atlas-lean/pull/19198), merged 2026-12-04 as `ec774c5f`): `MathlibExt.GameTheory.MechanismDesign.SingleParameter.strictMonoOn_virtualValue_of_monotoneOn_hazard`. This covers positive density and survival; the accompanying truncated-law example separates the converse.
+- [DiscreteBernoulliPricing](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/DiscreteBernoulliPricing.lean) ([PR #19270](https://github.com/facebookresearch/atlas-lean/pull/19270), merged 2026-12-05 as `29dc6fa0`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.geometricBernoulli_polygonal_boundary`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.exists_geometricBernoulli_sequentialBenchmark_gt_mul_anonymous`. This covers a family with concave price-lottery polygons but unbounded loss from a common offer.
