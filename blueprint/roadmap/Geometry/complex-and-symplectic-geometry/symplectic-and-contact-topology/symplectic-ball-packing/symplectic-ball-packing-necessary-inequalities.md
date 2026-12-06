@@ -14,11 +14,11 @@ The pairwise inequality is Gromov's two ball theorem, which the source states as
 
 ## Proof depends on
 
-- Volume preservation with a strict margin and pairwise capacity obstruction for two disjoint source balls.
+- Volume preservation and the pairwise capacity obstruction for two disjoint source balls.
 
 ## Expansion
 
-Establish strictness using the entire closed images inside the open target. Keep the pairwise obstruction separate from volume (the latter alone does not bound each pairwise sum).
+Keep the pairwise obstruction separate from volume (the latter alone does not bound each pairwise sum).
 
 ## Sources
 
