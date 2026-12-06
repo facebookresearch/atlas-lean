@@ -22,19 +22,22 @@ namespace Cslib.Algorithms.Lean.EvenShiloach
 def cutoff (depth : ℕ) (level : WithTop ℕ) : WithTop ℕ :=
   if level ≤ (depth : WithTop ℕ) then level else ⊤
 
-/-- The bounded distance obtained from the existing breadth-first search. -/
+/-- The breadth-first-search distance from `source` to `vertex` when it is at most `depth`, and
+infinity when `vertex` is unreachable or farther than `depth`. -/
 def boundedDistance {V : Type*} [BEq V] [Hashable V] [LawfulBEq V]
     (graph : DirectedAdjacency V) (source : V) (depth : ℕ) (vertex : V) : WithTop ℕ :=
   match (BreadthFirstSearch.bfs graph source).distance vertex with
   | none => ⊤
   | some distance => cutoff depth distance
 
-/-- Levels and optional parents, including temporary propagation states. -/
+/-- Levels in `ℕ ∪ {∞}` and optional parents, including temporary propagation states. -/
 structure TreeState (V : Type*) where
   level : V → WithTop ℕ
   parent : V → Option V
 
-/-- A parent exists precisely off the root at a finite positive bounded level. -/
+/-- A parent is present exactly when the vertex is not the root and its level is finite; a
+present parent is a neighbour one level lower, and the vertex's level is then positive and at
+most `depth`. -/
 def ParentAt {V : Type*} (graph : DirectedAdjacency V) (source : V) (depth : ℕ)
     (level : V → WithTop ℕ) (vertex : V) (parent : Option V) : Prop :=
   (parent = none ↔ vertex = source ∨ level vertex = ⊤) ∧
@@ -43,13 +46,15 @@ def ParentAt {V : Type*} (graph : DirectedAdjacency V) (source : V) (depth : ℕ
         level vertex = (distance : WithTop ℕ) ∧ graph.Edge vertex neighbor ∧
         level neighbor + 1 = level vertex
 
-/-- The shortest-distance and parent invariant at a completed update. -/
+/-- Every vertex's level is its bounded distance (`boundedDistance`), and every vertex's parent
+satisfies `ParentAt`. -/
 def IsTree {V : Type*} [BEq V] [Hashable V] [LawfulBEq V]
     (graph : DirectedAdjacency V) (source : V) (depth : ℕ) (state : TreeState V) : Prop :=
   (∀ vertex, state.level vertex = boundedDistance graph source depth vertex) ∧
     ∀ vertex, ParentAt graph source depth state.level vertex (state.parent vertex)
 
-/-- Delete the undirected edge, including all repeated entries in both directions. -/
+/-- The edges of `after` are exactly those of `before` other than `left`–`right` and
+`right`–`left`, as a relation on edge membership. -/
 def DeletesEdge {V : Type*} (before after : DirectedAdjacency V) (left right : V) : Prop :=
   ∀ u v, after.Edge u v ↔ before.Edge u v ∧
     ¬((u = left ∧ v = right) ∨ (u = right ∧ v = left))
@@ -58,19 +63,23 @@ def DeletesEdge {V : Type*} (before after : DirectedAdjacency V) (left right : V
 def neighborMinimum {V : Type*} (neighbors : List V) (level : V → WithTop ℕ) : WithTop ℕ :=
   neighbors.foldr (fun neighbor best => min (level neighbor + 1) best) ⊤
 
-/-- The root stays at zero; other levels only increase and are clipped at the cutoff. -/
+/-- The root's level becomes 0; any other vertex takes the larger of its level and the cutoff of
+`neighborMinimum` (its neighbours' least level plus one). -/
 noncomputable def updatedLevel {V : Type*} (graph : DirectedAdjacency V) (source : V)
     (depth : ℕ) (level : V → WithTop ℕ) (vertex : V) : WithTop ℕ := by
   classical
   exact if vertex = source then 0 else
     max (level vertex) (cutoff depth (neighborMinimum (graph.adjacency vertex) level))
 
-/-- A propagation state with its FIFO list of pending examinations. -/
+/-- A propagation state: a tree part holding levels and parents, and a FIFO list of pending
+examinations. -/
 structure Configuration (V : Type*) where
   tree : TreeState V
   pending : List V
 
-/-- Examine one vertex, replace its parent, and notify its neighbors after a level change. -/
+/-- Examine the first pending vertex: its level becomes `updatedLevel`, its parent is any one
+satisfying `ParentAt`, every other vertex keeps its level and parent, and its neighbours are
+appended at the end of the pending list exactly when its level increased. -/
 def Examine {V : Type*} (graph : DirectedAdjacency V) (source : V) (depth : ℕ)
     (before after : Configuration V) : Prop :=
   ∃ vertex rest, before.pending = vertex :: rest ∧
@@ -87,7 +96,8 @@ structure ScanPosition where
   level : ℕ
   index : ℕ
 
-/-- Advance past a failed candidate, or increase the level and restart an exhausted scan. -/
+/-- While the trial level is at most `depth`, advance the index by one past a failed candidate,
+or increase the trial level by one and restart an exhausted scan. -/
 def ScanStep {V : Type*} (neighbors : List V) (level : V → WithTop ℕ) (depth : ℕ)
     (before after : ScanPosition) : Prop :=
   before.level ≤ depth ∧
@@ -96,22 +106,24 @@ def ScanStep {V : Type*} (neighbors : List V) (level : V → WithTop ℕ) (depth
         after = ⟨before.level, before.index + 1⟩) ∨
       (before.index = neighbors.length ∧ after = ⟨before.level + 1, 0⟩))
 
-/-- A scan stops at a preceding-level neighbor or just beyond the cutoff. -/
+/-- A scan stops at a neighbour whose level is one less than the trial level, or at any trial
+level above `depth`. -/
 def ScanFinished {V : Type*} (neighbors : List V) (level : V → WithTop ℕ)
     (depth : ℕ) (position : ScanPosition) : Prop :=
   depth < position.level ∨
     (position.level ≤ depth ∧ ∃ neighbor, neighbors[position.index]? = some neighbor ∧
       level neighbor + 1 = (position.level : WithTop ℕ))
 
-/-- The pointer's skipped prefix contains no current preceding-level candidate. -/
+/-- The index is at most the list length, and no neighbour before it has level `distance - 1`. -/
 def PrefixScanned {V : Type*} (neighbors : List V) (level : V → WithTop ℕ)
     (distance index : ℕ) : Prop :=
   index ≤ neighbors.length ∧ ∀ j neighbor, j < index →
     neighbors[j]? = some neighbor → level neighbor + 1 ≠ (distance : WithTop ℕ)
 
 /-- **Bounded-depth Even–Shiloach trees under edge deletion.** A finite undirected unweighted
- graph admits the bounded BFS distance and parent invariant, and examining a deleted edge's
- endpoints followed by neighbor notifications terminates and restores that invariant. Levels
+ graph without self-loops admits the bounded BFS distance and parent invariant, and examining
+ a deleted edge's endpoints followed by neighbor notifications terminates and restores that
+ invariant. Levels
  never decrease, the root stays at zero, and infinity includes both unreachable vertices and
  vertices past the cutoff, including when the cutoff is zero. Each finite nonroot examination
  replaces its parent even when its level does not change.
@@ -129,7 +141,8 @@ def PrefixScanned {V : Type*} (neighbors : List V) (level : V → WithTop ℕ)
  Closure in Digraphs", FOCS (1999). -/
 theorem_wanted bounded_depth_deletion_correct {V : Type*} [BEq V] [Hashable V] [LawfulBEq V]
     (graph : DirectedAdjacency V) (source : V) (depth : ℕ)
-    (undirected : ∀ u v, graph.Edge u v → graph.Edge v u) :
+    (undirected : ∀ u v, graph.Edge u v → graph.Edge v u)
+    (loopless : ∀ v, ¬ graph.Edge v v) :
     (∃ initial : TreeState V, IsTree graph source depth initial) ∧
     ∀ (deleted : DirectedAdjacency V) (left right : V),
       graph.Edge left right → DeletesEdge graph deleted left right →
