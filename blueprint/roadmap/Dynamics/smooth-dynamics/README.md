@@ -23,6 +23,8 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 
 - [Bifurcations and chaotic attractors](bifurcations-and-chaotic-attractors/README.md)
 
+- [Synchronization and collective motion](synchronization-and-collective-motion/README.md)
+
 ## Research directions
 
 - [Finiteness of planar central configurations of six bodies](finiteness-of-six-body-central-configurations.md)
