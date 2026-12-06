@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourT
 public import MathlibExt.Combinatorics.Enumerative.Partition.PentagonalRecurrenceParity
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumPartsNotTwoModFourTriangular
 
 /-!
 # Linear relations for overpartitions into odd parts (statements)
@@ -45,6 +46,8 @@ Corollary 5 is proved in
 `distinctPartsBipartition_eq_sum_partition_triangular` is proved, and
 `distinctPartsBipartitionCount` is defined, in
 `MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular`.
+`overpartitionOdd_eq_sum_partsNotTwoModFour_triangular` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumPartsNotTwoModFourTriangular`.
 -/
 
 namespace MetaMathlibExt
@@ -140,21 +143,6 @@ public theorem_wanted overpartitionOdd_even_eq_sum_overpartition (n : ℕ) :
       Nat.card (Nat.Overpartition n) +
         2 * ∑ k ∈ (Finset.Icc 1 n).filter (fun k => 2 * k ^ 2 ≤ n),
           Nat.card (Nat.Overpartition (n - 2 * k ^ 2))
-
-/-- **Overpartitions into odd parts from partitions with no part congruent to 2 modulo 4.**
-Let $\mathrm{po}(m)$ be the number of overpartitions of $m$ into odd parts and $P_2(m)$ the
-number of partitions of $m$ with no part congruent to $2$ modulo $4$. For every natural
-number $n$, $\mathrm{po}(n) = \sum_k P_2(n - k(k+1)/2)$, the sum running over the natural
-numbers $k$ with $k(k+1)/2 \le n$.
-
-The case $n = 0$ is included: there both sides equal $1$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 11 (`integers-2026-A60-thm-11`). -/
-public theorem_wanted overpartitionOdd_eq_sum_partsNotTwoModFour_triangular (n : ℕ) :
-    overpartitionOddPartsCount n =
-      ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
-        partsNotTwoModFourCount (n - k * (k + 1) / 2)
 
 
 /-- **Overpartitions into odd parts and partitions into distinct parts.** Write $\mathrm{po}(m)$
