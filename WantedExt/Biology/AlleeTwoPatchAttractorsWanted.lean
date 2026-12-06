@@ -24,19 +24,25 @@ namespace WantedExt.Biology.AlleeTwoPatchAttractorsWanted
 
 open Filter MeasureTheory Set Topology
 
-/-- The Ricker reproduction map with a strong Allee effect, extended to the real line. -/
+/-- The Ricker map with a strong Allee effect, `f(x) = x * exp (r * (1 - x / K) * (x / A - 1))`,
+defined for every real `x`. -/
 def alleeMap (r A K x : ℝ) : ℝ :=
   x * Real.exp (r * (1 - x / K) * (x / A - 1))
 
-/-- Reproduction followed by symmetric dispersal of fraction `d` between two patches. -/
+/-- Reproduction by the Allee map `f = alleeMap r A K` in each patch, followed by symmetric
+dispersal of a fraction `d` between the two patches:
+`(x, y) ↦ ((1 - d) * f x + d * f y, d * f x + (1 - d) * f y)`. -/
 def coupledMap (r A K d : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   ((1 - d) * alleeMap r A K z.1 + d * alleeMap r A K z.2,
     d * alleeMap r A K z.1 + (1 - d) * alleeMap r A K z.2)
 
-/-- The population state space. -/
+/-- The population state space, the closed nonnegative quadrant `[0, ∞) × [0, ∞)`. -/
 def quadrant : Set (ℝ × ℝ) := Ici 0 ×ˢ Ici 0
 
-/-- Extinction, the two one-patch cycles, and the `n` relative phases of the positive cycle. -/
+/-- For `j = 0, …, n + 2`: the points `(0, 0)`, `(0, p)`, `(p, 0)`, then `(p, f^k(p))` for
+`k = 0, …, n - 1`, where `f = alleeMap r A K`. For `p` on a positive cycle of `f` of period
+`n`, these represent extinction, the two one-patch cycles and the `n` relative phases of the
+cycle in both patches. -/
 def uncoupledRepresentative (r A K p : ℝ) (n : ℕ) (j : Fin (n + 3)) : ℝ × ℝ :=
   if j.val = 0 then (0, 0)
   else if j.val = 1 then (0, p)
