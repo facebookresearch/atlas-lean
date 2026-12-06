@@ -25722,6 +25722,7 @@
 "Cslib.Algorithms.Networking.NetworkCalculus.delay_concat_rateLatency_swap": "bb6f1e9571650478",
 "Cslib.Algorithms.Networking.NetworkCalculus.delay_le_hdev": "72381ec582f7e8d8",
 "Cslib.Algorithms.Networking.NetworkCalculus.exists_lt_of_minPlusConv_lt": "188e7efd7842b773",
+"Cslib.Algorithms.Networking.NetworkCalculus.exists_minPlusOperators": "8dc92a54cb72a72c",
 "Cslib.Algorithms.Networking.NetworkCalculus.hdev": "8e81c11c9116da98",
 "Cslib.Algorithms.Networking.NetworkCalculus.hdev_tokenBucket_rateLatency": "d685127dd0828517",
 "Cslib.Algorithms.Networking.NetworkCalculus.hdev_top_of_rate": "b6f7a12fdc0e07f9",
