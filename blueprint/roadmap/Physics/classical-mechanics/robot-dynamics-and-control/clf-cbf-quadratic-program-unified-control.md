@@ -20,7 +20,7 @@ $$
 L_f h(x) + L_g h(x) u + \alpha(h(x)) \ge 0.
 $$
 
-When stabilization conflicts with safety, the unconstrained slack variable $\delta \in \mathbb{R}$ relaxes the Lyapunov decay requirement while preserving hard satisfaction of the barrier inequality (at the optimum $\delta^\star \ge 0$ automatically whenever the CLF constraint is active).
+When stabilization conflicts with safety, the unconstrained slack variable $\delta \in \mathbb{R}$ relaxes the Lyapunov decay requirement while preserving hard satisfaction of the barrier inequality.
 
 ## Depends on
 

@@ -28,11 +28,11 @@ Then:
 
 ## Depends on
 
-- [The forward dynamics of a robot as a control-affine state-space system](../robot-dynamics-and-control/the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
+- [The forward dynamics of a robot as a control-affine state-space system](the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
 
 ## Proof depends on
 
-- [The forward dynamics of a robot as a control-affine state-space system](../robot-dynamics-and-control/the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
+- [The forward dynamics of a robot as a control-affine state-space system](the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
 - [Linear ODE asymptotic stability](../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/linear-ode-asymptotic-stability.md)
 
 ## Background

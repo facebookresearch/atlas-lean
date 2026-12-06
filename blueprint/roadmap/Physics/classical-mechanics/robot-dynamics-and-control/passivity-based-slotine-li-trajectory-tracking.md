@@ -34,18 +34,18 @@ and Grönwall's inequality gives $V(t) \le e^{-2\alpha t} V(0)$ and hence expone
 
 ## Depends on
 
-- [The forward dynamics of a robot as a control-affine state-space system](../robot-dynamics-and-control/the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
+- [The forward dynamics of a robot as a control-affine state-space system](the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
 - [Power cancellation for the Christoffel correction](../../../Analysis/control-theory/mechanical-systems-and-passivity/christoffel-cancellation-dot-product-eq.md)
 
 ## Proof depends on
 
-- [The forward dynamics of a robot as a control-affine state-space system](../robot-dynamics-and-control/the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
+- [The forward dynamics of a robot as a control-affine state-space system](the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
 - [Power cancellation for the Christoffel correction](../../../Analysis/control-theory/mechanical-systems-and-passivity/christoffel-cancellation-dot-product-eq.md)
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 
 ## Background
 
-- [PD control with gravity compensation drives a robot to a setpoint](../robot-dynamics-and-control/pd-control-with-gravity-compensation-drives-a-robot-to-a-setpoint.md): setpoint regulation special case.
+- [PD control with gravity compensation drives a robot to a setpoint](pd-control-with-gravity-compensation-drives-a-robot-to-a-setpoint.md): setpoint regulation special case.
 
 ## Sources
 
