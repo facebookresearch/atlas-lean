@@ -532,4 +532,92 @@ theorem ex7_4_real_attainer :
   rw [this]
   norm_num
 
+/-! ### Exercises 4.3 and 7.4: every charge pair that makes the gap rule truthful -/
+
+/-- Charges `t_L` at the low report and `t_H` at the high report, over a field `K`. -/
+def chargeK {K : Type} (tL tH : K) (r : Profile T1) (_ : Fin 1) : K := if r 0 = 0 then tL else tH
+
+/-- **Exercises 4.3 and 7.4 (all charges).** Over any linearly ordered field, in particular over
+`ℝ`, the deterministic rule `L ↦ B`, `H ↦ A` of the week-7 instance with charges `t_L`, `t_H` is
+dominant-strategy incentive compatible if and only if `1 ≤ t_H - t_L ≤ 2`: the low type's row
+`2 - t_L ≥ 3 - t_H` is the lower bound and the high type's row `3 - t_H ≥ 1 - t_L` is the upper
+bound. Its score is `1` whatever the charges. -/
+theorem ex4_3_dsic_iff {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K] (tL tH : K) :
+    (IsDSIC (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) ↔
+        1 ≤ tH - tL ∧ tH - tL ≤ 2) ∧
+      (utility (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) 0 0 rH ≤
+          utility (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) 0 0 rL ↔
+        1 ≤ tH - tL) ∧
+      (utility (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) 0 1 rL ≤
+          utility (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) 0 1 rH ↔
+        tH - tL ≤ 2) ∧
+      objective (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) = 1 := by
+  have hL : utility (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) 0 0 rL = 2 - tL := by
+    simp [utility, Fin.sum_univ_three, gapI, gapValue, detQ, chargeK, rL]
+  have hLH : utility (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) 0 0 rH = 3 - tH := by
+    simp [utility, Fin.sum_univ_three, gapI, gapValue, detQ, chargeK, rH]
+  have hH : utility (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) 0 1 rH = 3 - tH := by
+    simp [utility, Fin.sum_univ_three, gapI, gapValue, detQ, chargeK, rH]
+  have hHL : utility (gapK K) (fun r o => (detQ r o : K)) (chargeK tL tH) 0 1 rL = 1 - tL := by
+    simp [utility, Fin.sum_univ_three, gapI, gapValue, detQ, chargeK, rL]
+  have hrowL : (3 - tH ≤ 2 - tL ↔ 1 ≤ tH - tL) := by constructor <;> intro h <;> linarith
+  have hrowH : (1 - tL ≤ 3 - tH ↔ tH - tL ≤ 2) := by constructor <;> intro h <;> linarith
+  have hprof (r : Profile T1) : r = rL ∨ r = rH := by
+    have h : r = fun _ => r 0 := funext fun i => by rw [Subsingleton.elim i 0]
+    rcases Fin.exists_fin_two.mp ⟨r 0, rfl⟩ with h0 | h0 <;>
+      [left; right] <;> rw [h, h0] <;> rfl
+  have hupd (r : Profile T1) (θ : Fin 2) : Function.update r 0 θ = fun _ => θ :=
+    Function.update_eq_const_of_subsingleton 0 θ r
+  refine ⟨⟨fun h => ?_, fun ⟨h1, h2⟩ => ?_⟩, by rw [hLH, hL, hrowL], by rw [hHL, hH, hrowH], ?_⟩
+  · have a := h 0 rL 1
+    have b := h 0 rH 0
+    rw [hupd] at a b
+    change utility _ _ _ 0 0 rH ≤ utility _ _ _ 0 0 rL at a
+    change utility _ _ _ 0 1 rL ≤ utility _ _ _ 0 1 rH at b
+    rw [hLH, hL] at a
+    rw [hHL, hH] at b
+    exact ⟨hrowL.1 a, hrowH.1 b⟩
+  · intro i r θ
+    rw [Subsingleton.elim i 0, hupd]
+    rcases hprof r with rfl | rfl <;> fin_cases θ
+    · exact le_refl _
+    · change utility _ _ _ 0 0 rH ≤ utility _ _ _ 0 0 rL
+      rw [hLH, hL]; linarith
+    · change utility _ _ _ 0 1 rL ≤ utility _ _ _ 0 1 rH
+      rw [hHL, hH]; linarith
+    · exact le_refl _
+  · simp only [objective, univ_profile_T1, Finset.sum_pair (show rL ≠ rH by decide),
+      Fin.sum_univ_three, Finset.univ_unique, Finset.sum_singleton, Instance.map_outcomeWeight,
+      Instance.map_chargeWeight, gapI]
+    simp [rL, rH, detQ]
+    norm_num
+
+/-! ### Exercise 7.4: raw weights are not lotteries -/
+
+/-- **Exercise 7.4 (raw weights).** Over any linearly ordered field, giving the two rewarded
+entries raw weight `2` (twice the gap rule `L ↦ B`, `H ↦ A`, any charges) gives score `2`. Those
+weights are nonnegative but each report's weights sum to `2`, so the rows are not lotteries and
+the bound `ex7_4_score_le_one` does not apply; the compiled program also rejects the doubled table
+with charges `0` and `1` at its normalization rows. -/
+theorem ex7_4_raw_weights {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    (t : Profile T1 → Fin 1 → K) :
+    objective (gapK K) (fun r o => 2 * (detQ r o : K)) t = 2 ∧
+      (∀ r o, (0 : K) ≤ 2 * (detQ r o : K)) ∧ (∀ r, ∑ o, 2 * (detQ r o : K) = 2) ∧
+      ¬ (∀ r, ∑ o, 2 * (detQ r o : K) = 1) ∧
+      ¬ IsLPFeasible noReq gapI (encode (fun r o => 2 * detQ r o) (chargeT 0 1)) ∧
+      (matrix noReq gapI *ᵥ encode (fun r o => 2 * detQ r o) (chargeT 0 1)) (.inl rL) = 2 := by
+  have hsum (r : Profile T1) : ∑ o, 2 * (detQ r o : K) = 2 := by
+    rcases Fin.exists_fin_two.mp ⟨r 0, rfl⟩ with h0 | h0 <;>
+      simp [Fin.sum_univ_three, detQ, h0]
+  refine ⟨?_, fun r o => ?_, hsum, fun h => ?_, by decide +kernel, by decide +kernel⟩
+  · simp only [objective, univ_profile_T1, Finset.sum_pair (show rL ≠ rH by decide),
+      Fin.sum_univ_three, Finset.univ_unique, Finset.sum_singleton, Instance.map_outcomeWeight,
+      Instance.map_chargeWeight, gapI]
+    simp [rL, rH, detQ]
+    norm_num
+  · unfold detQ
+    split_ifs <;> norm_num
+  · have := (hsum rL).symm.trans (h rL)
+    norm_num at this
+
 end MathlibExtTest.GameTheory.MechanismDesign.CourseExercisesLowerHalf
