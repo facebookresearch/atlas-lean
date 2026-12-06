@@ -22680,6 +22680,7 @@
   "WantedExt/Analysis/PseudoconvexDomainHomotopySphereAMR119Problem0036Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Pseudoconvex domains"},
   "WantedExt/Analysis/QuasiconformalUnrectifiableLinesAIMAnalysisProblem124Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Product structure of quasiconformal maps"},
   "WantedExt/Analysis/RademacherEnfloTypeWanted": {"to": "Analysis/banach-spaces/geometry-of-banach-spaces", "title": "Rademacher type and cotype"},
+  "WantedExt/Analysis/RandomReshufflingWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Random reshuffling"},
   "WantedExt/Analysis/RealRootedTrigPolynomialIntegralErdosProblem225Wanted": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Trigonometric polynomials with real roots"},
   "WantedExt/Analysis/RubelHInfinityCoherenceWanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Finitely generated ideals of H^∞"},
   "WantedExt/Analysis/ScottishBook151Wanted": {"to": "Analysis/potential-theory", "title": "Harmonic functions vanishing on the edges of a cube"},
