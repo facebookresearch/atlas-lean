@@ -12,6 +12,7 @@ public import MathlibExt.Probability.Statistics.RecursiveIndependence
 public import MathlibExt.Probability.Statistics.RecursiveIndependenceConditional
 public import MathlibExt.Probability.Statistics.RecursiveIndependenceConsistency
 public import MathlibExt.Probability.Statistics.RecursiveIndependenceMarginal
+public import MathlibExt.Probability.Statistics.RecursiveIndependenceRelevance
 public import CSLibExt.MachineLearning.GraphicalModels.DSeparation
 public import Mathlib.Probability.Kernel.CondDistrib
 
@@ -37,13 +38,6 @@ open MeasureTheory ProbabilityTheory Cslib.MachineLearning.GraphicalModels
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {E : V → Type*}
   [∀ i, MeasurableSpace (E i)] [∀ i, StandardBorelSpace (E i)]
-
-/-- For a PCWT joint law, a predictor is conditionally relevant in some context exactly when
-it is reachable from the response through pairwise *unconditional* dependencies (Theorem 1).
-This is not a criterion for necessity in a minimal predictor. -/
-theorem_wanted relevant_iff_marginal_path (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
-    (ν : ∀ i, Measure (E i)) [∀ i, SigmaFinite (ν i)] (h : IsPCWT μ ν) (y k : V) :
-    Relevant μ y k ↔ k ≠ y ∧ Relation.ReflTransGen (MarginalEdge μ) y k
 
 /-- Statistical form of the consistency conclusion. With a fixed set of predictors and a
 PCWT law, the probability of any disagreement between RIT and the set defined by Eq. (2)
