@@ -36,12 +36,14 @@ open scoped Polynomial
 
 namespace MathlibExt.Analysis.ErdosProblem1150Wanted
 
-/-! Source record `FC-ErdosProblem1150`, ported from FormalConjectures
-`ErdosProblems/1150.lean` (`theorem erdos_1150` and the Parseval lower
-bound variant) and checked against erdosproblems.com/1150. All names are
-Mathlib's. The ultraflat-polynomial question is the conjectural target
-`conjecture`; the Parseval `√(n+1)` lower bound is not a registered target here. Status: listed as open at erdosproblems.com; the current status is unknown
-(not independently reverified; reviewed 2026-10-05). -/
+/-! Ported from FormalConjectures `ErdosProblems/1150.lean` (`theorem erdos_1150` and the Parseval
+lower bound variant) and checked against erdosproblems.com/1150. All names are Mathlib's. The
+ultraflat-polynomial question is the conjectural target `conjecture`; the Parseval `√(n+1)` lower
+bound is not a registered target here. Status: the community database for erdosproblems.com, at
+commit `3c68f89625581208d3f2b47d754403d5893ee74b` (5 December 2026), lists the problem as
+"open (Lean)",
+https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893ee74b/data/problems.yaml#L21679;
+see `conjecture_refuted`. -/
 
 /-- Erdős's conjecture: there is `c > 0` such that, for all large `n`, every polynomial of degree
 `n` with coefficients `±1` has maximum modulus greater than `(1 + c) √n` on the unit circle. -/
@@ -51,18 +53,23 @@ def conjecture : Prop :=
       ⨆ z : Metric.sphere (0 : ℂ) 1, ‖P.eval (z : ℂ)‖ > (1 + c) * Real.sqrt n
 
 /--
-`conjecture` does not hold: for every `c > 0` there are infinitely many `n` with a polynomial of
-degree `n`, with coefficients `±1`, whose maximum modulus on the unit circle is at most
-`(1 + c) √n`.
+The negation of `conjecture`, as a statement: for every `c > 0` there are infinitely many `n` with a
+polynomial of degree `n`, with coefficients `±1`, whose maximum modulus on the unit circle is at
+most `(1 + c) √n`.
 
-Erdős asked whether such a `c` exists (Erdős Problem 1150); the community database for
-erdosproblems.com lists the problem as open,
-https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893ee74b/data/problems.yaml#L21679.
+Erdős asked whether such a `c` exists (Erdős Problem 1150). The community database for
+erdosproblems.com, at commit `3c68f89625581208d3f2b47d754403d5893ee74b` (5 December 2026), gives the
+problem the status "open (Lean)",
+https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893ee74b/data/problems.yaml#L21679;
+its `CONTRIBUTING.md` at that commit reads "open (Lean)" as "a solution has been formally verified
+in Lean, but has not yet been digested by a human reader", so that "the problem is not yet being
+claimed as solved in the informal sense",
+https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893ee74b/CONTRIBUTING.md#L82.
 The unrefereed preprints OpenAI, "Asymptotically minimal maxima of real Littlewood polynomials"
 (2026),
-https://github.com/openai/math/blob/main/preprints/Asymptotically-minimal-maxima-of-real-Littlewood-polynomials-September-23-2026/paper.pdf,
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Asymptotically-minimal-maxima-of-real-Littlewood-polynomials-September-23-2026/paper.pdf,
 and OpenAI, "Ultraflat real Littlewood polynomials" (2026),
-https://github.com/openai/math/blob/main/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf,
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf,
 claim, for every `η > 0` and every large `N`, a polynomial with `N` coefficients `±1` whose maximum
 modulus on the unit circle is at most `(1 + η) √N`. The unrefereed preprint E. H. el Abdalaoui, "A
 generalization of Littlewood's L^α flat theorem, α > 0", arXiv:2509.04212 (2025),
