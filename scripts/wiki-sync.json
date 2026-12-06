@@ -22562,6 +22562,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.linearQClass": "1e0a24c617f52f59",
 "Cslib.Algorithms.Lean.MarkovDecision.linear_mixture_moments": "4797ef57a9258ac3",
 "Cslib.Algorithms.Lean.MarkovDecision.linear_mixture_variance_not_linear": "86bd6e520abcc537",
+"Cslib.Algorithms.Lean.MarkovDecision.linear_q_closure_forces_linear_transitions": "bab3d996ec62190d",
 "Cslib.Algorithms.Lean.MarkovDecision.linear_transition_feature_constraints": "913e7e8d637a426c",
 "Cslib.Algorithms.Lean.MarkovDecision.markovValue": "724462e17f29d734",
 "Cslib.Algorithms.Lean.MarkovDecision.markovValue_const": "136f57e3b0ce9cd0",

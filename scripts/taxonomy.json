@@ -2081,6 +2081,7 @@
   "WantedExt/Computation/EllipticCurvePointWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Finding points on elliptic curves modulo a prime"},
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
+  "WantedExt/ComputerScience/LinearQClosureForcesLinearTransitionsWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Sample complexity and exploration"},
   "WantedExt/ComputerScience/MachineLearning/SimulatedAnnealingHajekWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Simulated annealing"},
   "WantedExt/EarthScience/FieldWaterBudgetCappedLossesWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},

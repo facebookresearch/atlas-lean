@@ -18,17 +18,13 @@ that is, the transition kernel at step $h$ factors through the features as in a 
 
 The hypothesis quantifies over all policies. It is a completeness condition on the whole linear class, much stronger than linear realizability of $Q^\star$ alone.
 
-## Depends on
-
-- [Expectation under a probability mass function](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Fix $x_0 \in \mathcal{S}$ and actions $a_0, \bar a_0$ with $\phi(x_0,a_0) \ne \phi(x_0, \bar a_0)$, and choose $w_0$ with $w_0^{\mathsf T}(\phi(x_0,a_0) - \phi(x_0,\bar a_0)) = 1$. Let $Q_0 = \phi^{\mathsf T} w_0$ and let $\pi_1, \pi_2$ agree off $x_0$ with $\pi_1(x_0) = a_0$, $\pi_2(x_0) = \bar a_0$. Then $\mathbb{T}^{\pi_1}_h Q_0 - \mathbb{T}^{\pi_2}_h Q_0 = \mathbb{P}_h(x_0 \mid \cdot, \cdot)$, a difference of two members of the linear space $\mathcal{Q}$, so $\mathbb{P}_h(x_0 \mid \cdot,\cdot) = \phi^{\mathsf T} \mu_h(x_0)$ for some vector $\mu_h(x_0)$. Doing this for each $x_0$ gives the claim.
+
+Statement prerequisites:
+
+- [Expectation under a probability mass function](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect.md)
 
 ## Sources
 
