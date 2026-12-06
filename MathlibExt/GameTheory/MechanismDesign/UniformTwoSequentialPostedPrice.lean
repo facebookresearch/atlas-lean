@@ -138,9 +138,10 @@ private theorem uniformTwo_revenue_of_lt {σ : Equiv.Perm (Fin 2)} {i j : Fin 2}
 
 /-- **No sequential posted price earns more than `25 / 64`.** For two buyers with independent values
 uniform on `[0, 1]` (the product of two copies of Lebesgue measure restricted to `[0, 1]`), every
-order `σ` and every price vector `p ≥ 0`, fixed before the values are drawn and with each buyer
-offered once (a value equal to its price buys), give expected revenue at most `25 / 64`. Prices
-above the support `[0, 1]` are allowed and are never accepted. The two-uniform calculation is part
+order `σ` and every price vector `p ≥ 0` fixed before the values are drawn give expected revenue
+at most `25 / 64`. Each buyer is offered its price at most once, stopping at the first acceptance;
+a value equal to its price buys. Prices above the support `[0, 1]` are allowed and never accepted.
+ The two-uniform calculation is part
 of exercise 2.4 of Unit 2 of the course *Simple versus optimal mechanisms*
 (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`); the Lean
 statement covers both orders and every nonnegative price vector. -/
@@ -208,9 +209,10 @@ theorem uniformTwo_sequentialPostedPriceRevenue_eq_iff {p : Fin 2 → ℝ} (hp :
 
 /-- **The sequential posted-price benchmark is `25 / 64` for two buyers with independent values
 uniform on `[0, 1]` (the product of two copies of Lebesgue measure restricted to `[0, 1]`)**: the
-supremum of the expected revenue over both orders and all nonnegative price vectors, each buyer
-offered once and a value equal to its price buying, attained by `5 / 8` then `1 / 2`. The value
-`25 / 64` is the one computed in exercise 2.4 of Unit 2 of the course *Simple versus optimal
+supremum of expected revenue over both fixed orders and all nonnegative price vectors is attained
+by offering `5 / 8` first and `1 / 2` only on refusal. Each buyer is offered its price at most
+once, stopping at the first acceptance; equality with the price is acceptance. The value `25 / 64`
+is the one computed in exercise 2.4 of Unit 2 of the course *Simple versus optimal
 mechanisms* (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`).
 -/
 theorem uniformTwo_sequentialPostedPriceBenchmark :

@@ -67,6 +67,16 @@ example : ¬ (∀ μ : Fin 2 → Measure ℝ, (∀ i, IsProbabilityMeasure (μ i
 
 /-! ### Orders, swapped prices and prices above the support -/
 
+-- At a zero first price, a tie already sells. Even when both buyers would accept their own
+-- prices, the second buyer cannot be the first acceptor.
+example : IsFirstAcceptor 1 (![0, 0] : Fin 2 → ℝ) ![0, 1] 0 ∧
+    ¬ IsFirstAcceptor 1 (![0, 0] : Fin 2 → ℝ) ![0, 1] 1 := by
+  have hfirst : IsFirstAcceptor 1 (![0, 0] : Fin 2 → ℝ) ![0, 1] 0 := by
+    rw [isFirstAcceptor_one_iff]
+    exact ⟨by norm_num, fun j hj => (Fin.not_lt_zero j hj).elim⟩
+  exact ⟨hfirst, fun hsecond => (by decide : (0 : Fin 2) ≠ 1) (hfirst.unique hsecond)⟩
+
+
 /-- Revenue in index order from the product formula, at prices in `[0, 1]`. -/
 private theorem revenue_index_order {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (hb : b ∈ Icc (0 : ℝ) 1) :
     sequentialPostedPriceRevenue νU 1 ![a, b] = a * (1 - a) + b * ((1 - b) * a) := by
