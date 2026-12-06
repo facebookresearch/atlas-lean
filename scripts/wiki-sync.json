@@ -36585,6 +36585,7 @@
 "Cslib.Distributed.Linearizability.proj": "a74dd36b0d0ae77c",
 "Cslib.Distributed.Linearizability.respectsRT_iff": "cd9c478a8438c43a",
 "Cslib.Distributed.Linearizability.rtBefore": "99487305d1f3f7e1",
+"Cslib.Distributed.Linearizability.sequentialSpec_prefix_closed_and_total_iff": "91c43819efbf1452",
 "Cslib.Distributed.Linearizability.wellFormed_proj": "c8f01c9afcfde652",
 "Cslib.Distributed.LubyMIS.inv_le_uniformOn_smallest": "b6da12d641e46ace",
 "Cslib.Distributed.LubyMIS.lubyKey": "3771700b6400dc74",
