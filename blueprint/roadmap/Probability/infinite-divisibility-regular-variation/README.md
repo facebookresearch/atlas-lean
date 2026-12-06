@@ -7,3 +7,4 @@ Infinitely divisible and stable distributions, convolution powers, the Lévy–K
 - [Stable distributions and domains of attraction](stable-distributions-and-domains-of-attraction/README.md)
 - [Truncated moments of regularly varying tails](truncated-moments-of-regularly-varying-tails/README.md)
 - [Lévy–Khintchin representation on the real line](levy-khintchin.md)
+- [Lévy processes, jump decompositions, and functional limit theorems](levy-processes-and-functional-limits/README.md)
