@@ -617,3 +617,38 @@ class LibraryNavigationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FastPathTests(unittest.TestCase):
+    """The shortcuts the generator takes on every page and every line answer as the general code does."""
+
+    def test_vault_paths_agree_with_pathlib(self):
+        folder = Path("/repo/blueprint")
+        for path in (folder, folder / "roadmap", folder / "roadmap" / "a" / "b.md", Path("/repo/blueprints/x.md"),
+                     Path("/repo"), Path("/other/blueprint/roadmap"), Path("blueprint/roadmap")):
+            with self.subTest(path=str(path)):
+                self.assertEqual(wiki.is_under(path, folder), path.is_relative_to(folder))
+                if path.is_relative_to(folder):
+                    self.assertEqual(str(wiki.under(path, folder)), str(path.relative_to(folder)))
+                else:
+                    with self.assertRaises(ValueError):
+                        wiki.under(path, folder)
+
+    def test_section_labels_match_only_lines_that_start_with_the_word(self):
+        lines = ["namespace A", "section B", "theorem t", "end B", "theorem u", "end A", "theorem v", "endx",
+                 " section C", "theorem w"]
+        self.assertEqual(
+            wiki.section_labels(lines),
+            [("", "", "A"), ("", "B", "A"), ("", "B", "A"), ("", "", "A"), ("", "", "A"), ("", "", ""),
+             ("", "", ""), ("", "", ""), ("", "", ""), ("", "", "")],
+        )
+
+    def test_scope_states_keep_each_lines_state(self):
+        lines = ["module", "", "namespace A.B", "theorem t : True := trivial", "public section", "theorem u",
+                 "end", "-- the end of B", "end A.B", "theorem v"]
+        self.assertEqual(
+            wiki.scope_states(lines),
+            [((), False), ((), False), (("A", "B"), False), (("A", "B"), False), (("A", "B"), True),
+             (("A", "B"), True), (("A", "B"), False), (("A", "B"), False), ((), False), ((), False)],
+        )
+
