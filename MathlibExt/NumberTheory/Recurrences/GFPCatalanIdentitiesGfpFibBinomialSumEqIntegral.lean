@@ -30,9 +30,9 @@ Write `D = d(x)`, `G = g(x)` and `s = √(D² + 4 G)`. Since `G ≠ 0`, `Φ` is 
 `Φ 0 = 0`, `Φ 1 = 1` and the recurrence. If `s ≠ 0`, then `Φ m = (α ^ m - β ^ m) / s` with
 `α, β = (D ± s) / 2`, the binomial theorem evaluates the sum as
 `((D + k s) ^ n - (D - k s) ^ n) / s`, and the substitution `y ↦ s y + D` gives the same value
-for `n` times the integral. If `s = 0`, then `Φ m = m (D / 2) ^ (m - 1)`; the binomial theorem together
-with `∑ C(n, i) a ^ i b ^ (n - i) i = n a (a + b) ^ (n - 1)` evaluates the sum, and both sides
-equal `2 k n D ^ (n - 1)`. The hypothesis `k ≥ 2` is not used.
+for `n` times the integral. If `s = 0`, then `Φ m = m (D / 2) ^ (m - 1)`; the binomial theorem
+together with `∑ C(n, i) a ^ i b ^ (n - i) i = n a (a + b) ^ (n - 1)` evaluates the sum, and both
+sides equal `2 k n D ^ (n - 1)`. The hypothesis `k ≥ 2` is not used.
 
 ## Main statements
 
