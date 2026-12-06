@@ -15,4 +15,4 @@ Let $\mathbb{T} = \mathbb{Z} + e^{i\pi/3}\mathbb{Z} \subset \mathbb{C}$ be the p
 ## Sources
 
 - S. Smirnov, *Critical percolation in the plane: conformal invariance, Cardy's formula, scaling limits*, C. R. Acad. Sci. Paris Sér. I Math. 333 (2001), 239–244, [DOI](https://doi.org/10.1016/S0764-4442(01)01991-7).
-- W. Werner, *Lectures on two-dimensional critical percolation*, IAS/Park City Math. Ser. 16, American Mathematical Society (2009), [AMS](https://doi.org/10.1090/pcms/016), Section 2 (triangular lattice percolation and exploration interface).
+- W. Werner, *Lectures on two-dimensional critical percolation*, IAS/Park City Math. Ser. 16, American Mathematical Society (2009), [AMS](https://doi.org/10.1090/pcms/016), Section 1.2.

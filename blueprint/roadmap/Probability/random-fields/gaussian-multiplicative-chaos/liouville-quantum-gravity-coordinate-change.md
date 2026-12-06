@@ -18,16 +18,17 @@ reflecting the Euclidean Jacobian $|\psi'|^2$ together with the $\varepsilon$-re
 
 ## Depends on
 
-- [Conformal invariance and domain Markov property of the continuum GFF](../gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
+- [Continuum zero-boundary Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md)
+- [Circle averages of the planar GFF](circle-average-process-of-the-gff.md)
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](kahane-gaussian-multiplicative-chaos-existence.md)
 
 ## Proof depends on
 
-- [Conformal invariance and domain Markov property of the continuum GFF](../gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
-- [Log-correlated Gaussian field and circle-average regularization](log-correlated-gaussian-field-and-circle-average.md)
+- [Conformal invariance of the continuum GFF](../gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
+- [Circle averages of the planar GFF](circle-average-process-of-the-gff.md)
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](kahane-gaussian-multiplicative-chaos-existence.md)
 
 ## Sources
 
 - B. Duplantier and S. Sheffield, *Liouville quantum gravity and KPZ*, Invent. Math. 185 (2011), 333–393, Proposition 2.1, [Springer](https://doi.org/10.1007/s00222-010-0308-1).
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 3 (Liouville quantum gravity coordinate change).
+- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 2, Section 2.6, Theorem 2.8.

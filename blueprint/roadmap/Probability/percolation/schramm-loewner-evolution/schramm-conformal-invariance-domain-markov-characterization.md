@@ -27,4 +27,4 @@ Then $(W_t)_{t \ge 0}$ has continuous paths and independent stationary increment
 
 - O. Schramm, *Scaling limits of loop-erased random walks and uniform spanning trees*, Israel J. Math. 118 (2000), 221–288, Section 2, [Springer](https://doi.org/10.1007/BF02803524).
 - G. F. Lawler, *Conformally Invariant Processes in the Plane*, Mathematical Surveys and Monographs 114, American Mathematical Society (2005), [AMS](https://doi.org/10.1090/surv/114), Chapter 6, Section 6.1.
-- W. Werner, *Random planar curves and Schramm–Loewner evolutions*, in *Lectures on Probability Theory and Statistics (Saint-Flour 2002)*, Lecture Notes in Math. 1840, Springer (2004), 107–195, [Springer](https://doi.org/10.1007/978-3-540-39982-7_2), Section 5, Proposition 5.1.
+- W. Werner, *Random planar curves and Schramm–Loewner evolutions*, in *Lectures on Probability Theory and Statistics (Saint-Flour 2002)*, Lecture Notes in Math. 1840, Springer (2004), 107–195, [Springer](https://doi.org/10.1007/978-3-540-39982-7_2), Section 1.3.

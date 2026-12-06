@@ -5,6 +5,7 @@ Schramm's conformal-invariance and domain-Markov characterization of $\mathrm{SL
 - [Schramm's characterization of chordal $\mathrm{SLE}_\kappa$](schramm-conformal-invariance-domain-markov-characterization.md)
 - [Rohde–Schramm theorem on existence of the chordal $\mathrm{SLE}_\kappa$ trace](rohde-schramm-existence-of-sle-trace.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](sle-phase-transitions-at-four-and-eight.md)
-- [Locality of $\mathrm{SLE}_6$ and restriction property of $\mathrm{SLE}_{8/3}$](sle-locality-and-restriction-properties.md)
+- [Locality of $\mathrm{SLE}_6$](sle-locality-and-restriction-properties.md)
+- [Restriction property of $\mathrm{SLE}_{8/3}$](sle-restriction-property.md)
 - [Beffara's theorem on the Hausdorff dimension of $\mathrm{SLE}_\kappa$](beffara-hausdorff-dimension-of-sle.md)
 - [Schramm–Sheffield coupling of $\mathrm{SLE}_4$ as a GFF level line](sle-gff-coupling-level-lines.md)

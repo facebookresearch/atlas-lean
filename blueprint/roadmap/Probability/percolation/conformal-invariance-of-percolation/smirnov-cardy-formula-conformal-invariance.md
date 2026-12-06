@@ -12,7 +12,6 @@ establishing conformal invariance of critical crossing probabilities.
 
 ## Depends on
 
-- [Bxp triangular of square](../crossings/box-crossing-property-for-positively-associated/transferring-the-box-crossing-property-by-domina/bxp-triangular-of-square.md)
 - [Critical site percolation on the triangular lattice and exploration interface](critical-site-percolation-triangular-lattice.md)
 - [Cardy's conformal crossing formula in Carleson's coordinates](cardy-carleson-conformal-crossing-formula.md)
 

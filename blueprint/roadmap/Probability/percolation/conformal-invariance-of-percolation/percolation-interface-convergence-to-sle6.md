@@ -2,12 +2,11 @@
 
 As the mesh $\delta \downarrow 0$, the critical triangular-lattice site percolation exploration interface between two boundary points of a Jordan domain converges weakly as a curve to chordal $\mathrm{SLE}_6$.
 
-Let $(D; a, b)$ be a bounded Jordan domain with two distinct boundary points $a, b \in \partial D$, and let $\gamma_\delta$ be the critical ($p = 1/2$) triangular-lattice site percolation exploration interface from $a_\delta$ to $b_\delta$ in lattice approximations $D_\delta$. Then as $\delta \downarrow 0$, the law of $\gamma_\delta$ converges weakly (both in the Carathéodory hull/Loewner driving-function topology and in the uniform metric on unparameterized curves modulo monotone reparameterization) to the chordal $\mathrm{SLE}_6$ trace in $(D; a, b)$.
+Let $(D; a, b)$ be a bounded Jordan domain with two distinct boundary points $a, b \in \partial D$, and let $\gamma_\delta$ be the critical ($p = 1/2$) triangular-lattice site percolation exploration interface from $a_\delta$ to $b_\delta$ in lattice approximations $D_\delta$. Then as $\delta \downarrow 0$, the law of $\gamma_\delta$ converges weakly in the uniform metric on unparameterized curves (modulo monotone reparameterization) to the chordal $\mathrm{SLE}_6$ trace in $(D; a, b)$.
 
 ## Depends on
 
-- [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
-- [Locality of $\mathrm{SLE}_6$ and restriction property of $\mathrm{SLE}_{8/3}$](../schramm-loewner-evolution/sle-locality-and-restriction-properties.md)
+- [Locality of $\mathrm{SLE}_6$](../schramm-loewner-evolution/sle-locality-and-restriction-properties.md)
 - [Smirnov's theorem: conformal invariance of critical planar percolation](smirnov-cardy-formula-conformal-invariance.md)
 
 ## Proof depends on
@@ -15,7 +14,7 @@ Let $(D; a, b)$ be a bounded Jordan domain with two distinct boundary points $a,
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 - [Bxp triangular of square](../crossings/box-crossing-property-for-positively-associated/transferring-the-box-crossing-property-by-domina/bxp-triangular-of-square.md)
 - [Schramm's characterization of chordal $\mathrm{SLE}_\kappa$](../schramm-loewner-evolution/schramm-conformal-invariance-domain-markov-characterization.md)
-- [Locality of $\mathrm{SLE}_6$ and restriction property of $\mathrm{SLE}_{8/3}$](../schramm-loewner-evolution/sle-locality-and-restriction-properties.md)
+- [Locality of $\mathrm{SLE}_6$](../schramm-loewner-evolution/sle-locality-and-restriction-properties.md)
 - [Smirnov's theorem: conformal invariance of critical planar percolation](smirnov-cardy-formula-conformal-invariance.md)
 
 ## Expansion
