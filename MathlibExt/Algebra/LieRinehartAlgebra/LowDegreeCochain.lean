@@ -36,11 +36,13 @@ universe uA uL
 
 variable {A : Type uA} {L : Type uL} [CommRing A] [AddCommGroup L] [Module A L]
 
-/-- Degree-one cochains with values in the coefficient algebra. -/
+/-- A degree-one cochain on the `A`-module `L` with coefficients in `A` is a bundled
+`A`-linear map `L →ₗ[A] A`. -/
 abbrev OneCochain (A L : Type*) [CommRing A] [AddCommGroup L] [Module A L] := L →ₗ[A] A
 
-/-- Degree-two cochains with values in the coefficient algebra. Repeated inputs give zero,
-including in characteristic two. -/
+/-- A degree-two cochain is a bundled `AlternatingMap A L A (Fin 2)`: an `A`-bilinear map
+from ordered pairs of elements of `L` to `A`. Its value on `(x, y)` is `ω ![x, y]`, and
+`ω ![x, x] = 0` even in characteristic two; skew symmetry alone does not suffice. -/
 abbrev TwoCochain (A L : Type*) [CommRing A] [AddCommGroup L] [Module A L] :=
   L [⋀^Fin 2]→ₗ[A] A
 
@@ -89,7 +91,8 @@ private def wedgePair (α β : OneCochain A L) : TwoCochain A L :=
     (by intros; simp only [map_smul, smul_eq_mul]; ring)
     (by intro x; exact sub_self _)
 
-/-- The `A`-bilinear wedge of two one-cochains. -/
+/-- The `A`-bilinear wedge of one-cochains `α` and `β` takes values in `TwoCochain A L`.
+On the ordered pair `(x, y)` its value is `α x * β y - α y * β x`. -/
 def wedge₁₁ : OneCochain A L →ₗ[A] OneCochain A L →ₗ[A] TwoCochain A L where
   toFun α :=
     { toFun := wedgePair α
@@ -147,7 +150,8 @@ variable (R : Type*) [CommRing R] {A : Type uA} {L : Type uL} [CommRing A] [Alge
   [LieRing L] [Module A L] [LieRingModule L A] [LieRinehartRing A L] [LieAlgebra R L]
   [LieRinehartAlgebra R A L]
 
-/-- The degree-zero coboundary sends a function to its derivatives along the anchor. -/
+/-- The degree-zero coboundary is an `R`-linear map from `A` to `OneCochain A L`.
+It sends `f : A` to the `A`-linear form `x ↦ ⁅x, f⁆`, the anchor of `x` acting on `f`. -/
 def d₀₁ : A →ₗ[R] OneCochain A L where
   toFun f :=
     { toFun := fun x ↦ ⁅x, f⁆
@@ -203,7 +207,10 @@ private def dForm (α : OneCochain A L) : TwoCochain A L :=
     (dValue_smul_right α)
     (by intro x; simp [dValue])
 
-/-- The degree-one coboundary as an `R`-linear map into alternating `A`-bilinear forms. -/
+/-- The degree-one coboundary is an `R`-linear map `OneCochain A L →ₗ[R] TwoCochain A L`.
+On a one-cochain `α` and an ordered pair `(x, y)` it gives
+`⁅x, α y⁆ - ⁅y, α x⁆ - α ⁅x, y⁆`, using the anchor on the coefficient values and the Lie
+bracket on `L`. The resulting form is `A`-linear in each input and vanishes on `(x, x)`. -/
 def d₁₂ : OneCochain A L →ₗ[R] TwoCochain A L where
   toFun := dForm
   map_add' α β := by
