@@ -39,13 +39,6 @@ Part (1) follows by direct substitution for feasibility and pigeonhole counting 
 - [Hoffman–Kruskal characterization of total unimodularity](hoffman-kruskal-characterization.md)
 - [Correctness of branch and bound and validity of Chvátal–Gomory cuts](../../../Geometry/convex-geometry/integer-programming/branch-and-bound-and-chvatal-gomory-cuts.md)
 
-## Expansion
-
-Derived here, not stated in the sources:
-
-- On $K_3$, summing the three degree inequalities gives $2(x_0 + x_1 + x_2) \le 3$ (dual certificate $y^* = (\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2})$, by [weak duality](../../../Geometry/convex-geometry/linear-programming/weak-linear-programming-duality.md)), so $\max_{x \in P_{\mathrm{deg}}(K_3)} (x_0 + x_1 + x_2) = \tfrac{3}{2}$ and the integrality gap is $\tfrac{3}{2} / 1 = \tfrac{3}{2}$. The five vertices of $P_{\mathrm{deg}}(K_3)$ are $(0,0,0)$, $(1,0,0)$, $(0,1,0)$, $(0,0,1)$, and $(\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2})$.
-- On $C_4$, all seven vertices of $P_{\mathrm{deg}}(C_4)$ are integral matching vectors, and both the fractional and integral maxima equal $2$: the perfect matchings $(1,0,1,0)$ and $(0,1,0,1)$ attain the dual bound $2$ certified by the vertex-cover dual $y = (1, 0, 1, 0)$ (and also by $y = (\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2})$). The uniform vector $(\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2})$ is the midpoint of $(1,0,1,0)$ and $(0,1,0,1)$, hence not extreme.
-
 ## Sources
 
 - J. Edmonds, "Maximum matching and a polyhedron with 0,1-vertices", *Journal of Research of the National Bureau of Standards* 69B (1965), 125–130, <https://doi.org/10.6028/jres.069B.013>
