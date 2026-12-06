@@ -9,7 +9,9 @@ In the [Chinese Wall model](chinese-wall-model.md), fix a distinguished company 
 
 So a subject may write to an object only if every object it can read is either in the same company dataset or sanitized.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Chinese Wall model](chinese-wall-model.md)
 
