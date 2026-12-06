@@ -12,6 +12,7 @@
 - [Dual 3-edge-colouring test for an oriented map](dual-three-edge-colorable.md)
 - [Grünbaum's conjecture](grunbaum-conjecture.md)
 - [Grünbaum's conjecture is false](grunbaum-conjecture-refuted.md)
+- [List chromatic index of a loopless multigraph](exists-list-chromatic-index.md)
 - [$r$-graphs](is-rgraph.md)
 - [Proper edge colouring of a multigraph](is-proper-edge-coloring-2.md)
 - [Seymour's $r$-graph conjecture](r-graph-chromatic-index-le-succ.md)
