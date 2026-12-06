@@ -2,7 +2,9 @@
 
 A public-key scheme is *(single-key) circularly secure* if every efficient adversary has negligible advantage in distinguishing $(pk, E(pk, sk))$ from $(pk, E(pk, 0^{|sk|}))$, possibly together with a CPA challenge. Circular security does not follow from semantic security in general.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Public-key eavesdropping experiment](../../../security-games/generic-security-games/pub-cpa-game.md)
 
