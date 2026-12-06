@@ -9,7 +9,7 @@ module
 
 public import Mathlib.Algebra.Category.Grp.Preadditive
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
+public import MathlibExt.CategoryTheory.Monoidal.Cartesian.AddCommGrpYoneda
 
 /-!
 # Parametrized additive cochains of a simplicial object
@@ -18,7 +18,7 @@ For a simplicial object `S` in a braided cartesian monoidal category and an inte
 additive group `B`, the cochains in degree `n` at parameter `T` are maps from the genuine
 product `T ⊗ Sₙ` to `B`. Both simplex and parameter restrictions are precomposition. The
 alternating coface complex gives the signed sum of restrictions along the simplicial faces as
-coboundary. This applies in particular to the simplicial object of pairwise-related tuples.
+coboundary.
 -/
 
 @[expose] public section
@@ -41,11 +41,7 @@ variable (S : SimplicialObject C)
 `K` at parameter `T` the group consists of maps `T ⊗ S(K) ⟶ B`. A simplex map restricts
 along the simplex factor, and a morphism of parameters restricts along the parameter factor. -/
 def cochainObjects : Cᵒᵖ ⥤ CosimplicialObject AddCommGrpCat.{v} := by
-  let Y : Cᵒᵖ ⥤ AddCommGrpCat.{v} :=
-    { obj Q := AddCommGrpCat.of (Q.unop ⟶ B)
-      map f := AddCommGrpCat.ofHom ((yonedaAddGrpObj B).map f).hom
-      map_id Q := AddCommGrpCat.ext (fun c ↦ Category.id_comp c)
-      map_comp f g := AddCommGrpCat.ext (fun c ↦ Category.assoc g.unop f.unop c) }
+  let Y := yonedaAddCommGrpObj B
   refine
     { obj T := (S ⋙ tensorLeft T.unop).rightOp ⋙ Y
       map := fun {T U} f ↦
@@ -93,16 +89,17 @@ factor of the parameter product. -/
     ((cochainObjects B S).obj (op T)).σ i c = (T ◁ S.σ i) ≫ c := rfl
 
 /-- The alternating coface complex of the parametrized cosimplicial additive groups. -/
-def raw : Cᵒᵖ ⥤ CochainComplex AddCommGrpCat.{v} ℕ :=
+def cochainComplex : Cᵒᵖ ⥤ CochainComplex AddCommGrpCat.{v} ℕ :=
   cochainObjects B S ⋙ alternatingCofaceMapComplex _
 
-/-- Restricting a raw cochain along a parameter map precomposes it on the parameter factor. -/
-@[simp] theorem raw_map_apply {U : C} (a : U ⟶ T) (n : ℕ) (c : T ⊗ S _⦋n⦌ ⟶ B) :
-    ((raw B S).map a.op).f n c = (a ▷ S _⦋n⦌) ≫ c := rfl
+/-- The degree map of parameter restriction precomposes on the parameter factor. -/
+@[simp] theorem cochainComplex_map_f_apply {U : C} (a : U ⟶ T) (n : ℕ)
+    (c : T ⊗ S _⦋n⦌ ⟶ B) :
+    ((cochainComplex B S).map a.op).f n c = (a ▷ S _⦋n⦌) ≫ c := rfl
 
-/-- The raw coboundary is the alternating sum of pullbacks along the simplicial faces. -/
-theorem raw_d_apply (n : ℕ) (c : T ⊗ S _⦋n⦌ ⟶ B) :
-    ((raw B S).obj (op T)).d n (n + 1) c =
+/-- The coboundary is the alternating sum of pullbacks along the simplicial faces. -/
+theorem cochainComplex_obj_d_apply (n : ℕ) (c : T ⊗ S _⦋n⦌ ⟶ B) :
+    ((cochainComplex B S).obj (op T)).d n (n + 1) c =
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • ((T ◁ S.δ i) ≫ c) := by
   let X : CosimplicialObject AddCommGrpCat.{v} := (cochainObjects B S).obj (op T)
   have hd : (AlternatingCofaceMapComplex.obj X).d n (n + 1) =

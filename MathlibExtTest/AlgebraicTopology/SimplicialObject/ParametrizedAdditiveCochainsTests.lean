@@ -88,9 +88,9 @@ private abbrev pickTwo : PUnit ⟶ Z := ↾(fun _ ↦ 2)
 
 -- Restriction along a chosen parameter value really evaluates the parameter factor.
 example :
-    (show PUnit ⊗ full _⦋1⦌ ⟶ Z from ((raw Z full).map pickTwo.op).f 1 edgeCochain)
+    (show PUnit ⊗ full _⦋1⦌ ⟶ Z from ((cochainComplex Z full).map pickTwo.op).f 1 edgeCochain)
       (PUnit.unit, tuplePoint 1 (fun i ↦ (i.val : ℤ)) PUnit.unit) = 2 := by
-  rw [raw_map_apply]
+  rw [cochainComplex_map_f_apply]
   change edgeCochain (2, tuplePoint 1 (fun i ↦ (i.val : ℤ)) PUnit.unit) = 2
   rw [edgeCochain_value]
   decide
@@ -125,9 +125,9 @@ private theorem triangle_face_vertex (i : Fin 3) (j : Fin 2) :
 
 -- In degree 1 → 2, the face maps yield 2 · (1 - 4 + 1).
 private theorem differential_value : (show Z ⊗ full _⦋2⦌ ⟶ Z from
-      ((raw Z full).obj (op Z)).d 1 2 edgeCochain) (2, triangle) = -4 := by
+      ((cochainComplex Z full).obj (op Z)).d 1 2 edgeCochain) (2, triangle) = -4 := by
   have hd := congrArg (fun f : Z ⊗ full _⦋2⦌ ⟶ Z ↦ f (2, triangle))
-    (raw_d_apply Z full Z 1 edgeCochain)
+    (cochainComplex_obj_d_apply Z full Z 1 edgeCochain)
   rw [hd, Fin.sum_univ_three]
   have h₀ : (-1 : ℤ) ^ (0 : Fin 3).val = 1 := by decide
   have h₁ : (-1 : ℤ) ^ (1 : Fin 3).val = -1 := by decide
@@ -141,27 +141,30 @@ private theorem differential_value : (show Z ⊗ full _⦋2⦌ ⟶ Z from
   decide
 
 private def restrictThenD : PUnit ⊗ full _⦋2⦌ ⟶ Z :=
-  ((raw Z full).obj (op PUnit)).d 1 2 (((raw Z full).map pickTwo.op).f 1 edgeCochain)
+  ((cochainComplex Z full).obj (op PUnit)).d 1 2
+    (((cochainComplex Z full).map pickTwo.op).f 1 edgeCochain)
 
 private def dThenRestrict : PUnit ⊗ full _⦋2⦌ ⟶ Z :=
-  ((raw Z full).map pickTwo.op).f 2 (((raw Z full).obj (op Z)).d 1 2 edgeCochain)
+  ((cochainComplex Z full).map pickTwo.op).f 2
+    (((cochainComplex Z full).obj (op Z)).d 1 2 edgeCochain)
 
 -- Both orders of differential and restriction along the map selecting 2 give the same value.
 example : restrictThenD (PUnit.unit, triangle) = -4 ∧
     dThenRestrict (PUnit.unit, triangle) = -4 := by
-  have hComm := ((raw Z full).map pickTwo.op).comm 1 2
+  have hComm := ((cochainComplex Z full).map pickTwo.op).comm 1 2
   have h : restrictThenD = dThenRestrict := by
-    exact congrArg (fun f : ((raw Z full).obj (op Z)).X 1 ⟶
-      ((raw Z full).obj (op PUnit)).X 2 ↦ f edgeCochain) hComm
+    exact congrArg (fun f : ((cochainComplex Z full).obj (op Z)).X 1 ⟶
+      ((cochainComplex Z full).obj (op PUnit)).X 2 ↦ f edgeCochain) hComm
   have hValue : dThenRestrict (PUnit.unit, triangle) = -4 := by
-    let dc : Z ⊗ full _⦋2⦌ ⟶ Z := ((raw Z full).obj (op Z)).d 1 2 edgeCochain
+    let dc : Z ⊗ full _⦋2⦌ ⟶ Z := ((cochainComplex Z full).obj (op Z)).d 1 2 edgeCochain
     have hEval := congrArg (fun c : PUnit ⊗ full _⦋2⦌ ⟶ Z ↦ c (PUnit.unit, triangle))
-      (raw_map_apply Z full Z pickTwo 2 dc)
+      (cochainComplex_map_f_apply Z full Z pickTwo 2 dc)
     change dThenRestrict (PUnit.unit, triangle) = dc (2, triangle) at hEval
     exact hEval.trans differential_value
   exact ⟨by rw [h, hValue], hValue⟩
 
-example : ((raw Z full).obj (op Z)).d 1 2 ≫ ((raw Z full).obj (op Z)).d 2 3 = 0 :=
-  HomologicalComplex.d_comp_d ((raw Z full).obj (op Z)) 1 2 3
+example : ((cochainComplex Z full).obj (op Z)).d 1 2 ≫
+    ((cochainComplex Z full).obj (op Z)).d 2 3 = 0 :=
+  HomologicalComplex.d_comp_d ((cochainComplex Z full).obj (op Z)) 1 2 3
 
 end AlgebraicTopology.SimplicialCochains
