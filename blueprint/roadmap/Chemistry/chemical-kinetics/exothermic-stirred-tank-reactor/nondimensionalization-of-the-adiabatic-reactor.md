@@ -19,11 +19,11 @@ $k_0 e^{-E_a/(R T_{\mathrm{in}} \theta)}/D = e^{a - b/\theta}$. A cooled reactor
 thermal and material relaxation and is not of this form; neither is the constant-rate case $E_a = 0$, for which
 $b = 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Steady states and an energy invariant of the dimensionless adiabatic reactor](steady-states-of-the-dimensionless-adiabatic-reactor.md), for the dimensionless reactor
-
-## Proof depends on
 
 ## Sources
 
