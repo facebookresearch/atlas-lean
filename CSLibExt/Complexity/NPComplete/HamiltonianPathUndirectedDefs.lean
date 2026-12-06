@@ -45,7 +45,6 @@ distinct vertices $i$ and $j$ are adjacent when $(i, j)$ or $(j, i)$ belongs to 
 def Graph (i : HamiltonianPathUndirectedInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2
 
-
 /-- **Well-formed undirected Hamiltonian path instances.** An instance $(n, E)$ of undirected
 Hamiltonian path is well formed when $n > 0$, the list $E$ has no repeated entries, and every pair
 $(u, v)$ in $E$ satisfies $u < n$, $v < n$ and $u \ne v$, and the reversed pair $(v, u)$ does not

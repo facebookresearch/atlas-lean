@@ -38,13 +38,11 @@ of a natural number $n$, the number of vertices, a finite list $E$ of ordered pa
 numbers, the edges, and a natural number $K$, the bound on the number of colors. -/
 abbrev EdgeColoringInstance := ℕ × List (ℕ × ℕ) × ℕ
 
-
 /-- **Adjacency in an edge coloring edge list.** Given a list $E$ of ordered pairs of natural
 numbers and natural numbers $u$ and $v$, the boolean adjacency of $u$ and $v$ in $E$ is true
 exactly when $(u, v)$ or $(v, u)$ occurs in $E$. -/
 def Adj (edges : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
   edges.contains (u, v) || edges.contains (v, u)
-
 
 /-- **Well-formed edge coloring instances.** An edge coloring instance $(n, E, K)$ is well formed
 when the list $E$ has no repeated entries and every pair $(a, b)$ in $E$ satisfies $a < n$,

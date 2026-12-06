@@ -45,7 +45,6 @@ $j$ are adjacent when $(i, j)$ or $(j, i)$ belongs to $es$. -/
 def Graph (i : FeedbackVertexSetInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
 
-
 /-- **Well-formed FEEDBACK VERTEX SET instances.** An instance $(n, es, K)$ of FEEDBACK VERTEX
 SET is well formed when the list $es$ has no repeated entries and every pair $(u, v)$ in $es$
 satisfies $u < n$, $v < n$ and $u \ne v$, and $(v, u)$ does not belong to $es$. -/

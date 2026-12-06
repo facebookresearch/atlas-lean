@@ -42,7 +42,6 @@ natural number $n$ (the number of vertices), a list $E$ of triples $(u, v, w)$ o
 natural number $K$ (the budget). -/
 abbrev SteinerTreeInstance := ℕ × List (ℕ × ℕ × ℕ) × List ℕ × ℕ
 
-
 /-- **Graph of a candidate edge set.** Given a Steiner tree instance with vertex count $n$ and a
 list $T$ of triples $(u, v, w)$ of natural numbers, the graph of $T$ is the simple graph on
 $\{0, \dots, n - 1\}$ in which distinct vertices $i$ and $j$ are adjacent when $(i, j, w)$ or
@@ -50,7 +49,6 @@ $(j, i, w)$ belongs to $T$ for some natural number $w$. Weights are ignored, and
 endpoint at least $n$ contribute no edge. -/
 def Graph (i : SteinerTreeInstance) (T : List (ℕ × ℕ × ℕ)) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 (T.map fun e => (e.1, e.2.1))
-
 
 /-- **Well-formed Steiner tree instances.** A Steiner tree instance with vertex count $n$, edge
 list $E$ of triples $(u, v, w)$ and terminal list $R$ is well formed when $E$ has no repeated
