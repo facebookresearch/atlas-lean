@@ -11,7 +11,9 @@ So when $g'(p) \ne 0$ the iteration converges linearly with rate $\sigma = |g'(p
 
 Proof sketch: by continuity of $g'$ at $p$ choose $\delta$ with $|g'(x)| \le L$ on $[p - \delta, p + \delta]$. The mean value theorem gives $|g(x) - p| = |g(x) - g(p)| \le L |x - p|$ there, so the interval is mapped into itself and the error contracts by $L$ at each step. On that interval part 1 is the Banach fixed-point theorem for a map contracting on a complete set ([`ContractingWith.exists_fixedPoint'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Contracting.lean#L154 "ContractingWith.exists_fixedPoint'") in Mathlib). For the ratio, Taylor's theorem with the Lagrange remainder gives $x_{k+1} - p = g(x_k) - g(p) = g'(p)(x_k - p) + \tfrac12 g''(\eta_k)(x_k - p)^2$ with $\eta_k$ between $x_k$ and $p$, which is the error expansion (4.2.3) of the first source; dividing by $x_k - p$ and using $x_k \to p$ and the boundedness of $g''$ on $[p - \delta, p + \delta]$ gives the limit.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md)
 - [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
