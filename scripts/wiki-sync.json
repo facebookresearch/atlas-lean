@@ -94310,6 +94310,7 @@
 "MathlibExt.GameTheory.LemkeHowsonWanted.IsSymmetricBimatrixGame": "a1c4a6fedb177bab",
 "MathlibExt.GameTheory.LemkeHowsonWanted.IsSymmetricBimatrixNash": "3f6544b7579db17d",
 "MathlibExt.GameTheory.LemkeHowsonWanted.bestResponsePolytope": "35665730886306fe",
+"MathlibExt.GameTheory.LemkeHowsonWanted.bestResponsePolytopes_spec": "821c4428675fb6d1",
 "MathlibExt.GameTheory.LemkeHowsonWanted.bestResponses₁": "5bb9ebda7bab0076",
 "MathlibExt.GameTheory.LemkeHowsonWanted.bestResponses₂": "56cf6978f22620b6",
 "MathlibExt.GameTheory.LemkeHowsonWanted.bilinPayoff": "041e6abc432e7f5b",
