@@ -2148,6 +2148,7 @@
   "WantedExt/Geometry/StaircaseDistanceMultiplicitiesErdosProblem958Wanted": {"to": "Geometry/discrete-geometry", "title": "Distance multiplicities of staircase point sets"},
   "WantedExt/Geometry/SteinerPolynomialRootBoundsOWR1394Problem001Wanted": {"to": "Geometry/convex-geometry", "title": "Brunn–Minkowski and Prékopa–Leindler inequalities"},
   "WantedExt/Geometry/SteinhausLatticeSetErdosProblem215Wanted": {"to": "Geometry/discrete-geometry", "title": "Steinhaus lattice point problem"},
+  "WantedExt/Geometry/SurfaceTangentPlaneWanted": {"to": "Geometry/curves-and-surfaces", "title": "Smooth embedded surface patches"},
   "WantedExt/Geometry/ToriCannotCollapseToIntervalAIMTopologyProblem232Wanted": {"to": "Geometry/riemannian-geometry", "title": "Curvature of Riemannian manifolds"},
   "WantedExt/Geometry/TriangleAreaAfterProjectiveNormalizationWanted": {"to": "Geometry/discrete-geometry", "title": "Heilbronn triangle"},
   "WantedExt/Geometry/UnitDistanceAvoidingDensityErdosProblem232Wanted": {"to": "Geometry/discrete-geometry", "title": "Density of sets avoiding unit distances"},
