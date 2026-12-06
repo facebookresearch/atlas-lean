@@ -23,7 +23,7 @@ None.
 
 ## Remarks
 
-See [Worked sum-product examples in $\mathbb{R}$ and the $\mathbb{F}_{p^2}$ subfield obstruction](sum-product-worked-examples-and-subfield-obstruction.md) for why the prime-field assumption (or non-concentration on dilates of proper subfields) cannot be removed.
+The prime-field hypothesis cannot be dropped: in $\mathbb{F}_{p^2}$ the prime subfield $F = \mathbb{F}_p$ has $|F + F| = |F \cdot F| = |F|$ (Bourgain, Katz and Tao, §1).
 
 ## Sources
 

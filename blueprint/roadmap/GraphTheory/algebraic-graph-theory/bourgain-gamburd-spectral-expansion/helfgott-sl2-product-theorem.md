@@ -10,7 +10,7 @@ the threefold product set $A \cdot A \cdot A = \{a_1 a_2 a_3 : a_i \in A\}$ obey
 
 $$|A \cdot A \cdot A| \ge c |A|^{1 + \varepsilon}.$$
 
-Helfgott's proof reduces growth in the non-abelian group $\mathrm{SL}_2(\mathbb{F}_p)$ to the prime-field sum-product theorem by studying the set of traces $\mathrm{tr}(A)$ and intersections of $A \cdot A^{-1}$ with maximal tori and Borel subgroups (escape from proper algebraic subvarieties). For large sets $|A| > |\mathrm{SL}_2(\mathbb{F}_p)| ((p-1)/2)^{-1/3}$ (with $p$ an odd prime), Frobenius quasirandomness instead forces $A \cdot A \cdot A = \mathrm{SL}_2(\mathbb{F}_p)$ directly.
+Helfgott's proof reduces growth in the non-abelian group $\mathrm{SL}_2(\mathbb{F}_p)$ to the prime-field sum-product theorem by studying the set of traces $\mathrm{tr}(A)$ and intersections of $A \cdot A^{-1}$ with maximal tori and Borel subgroups (escape from proper algebraic subvarieties).
 
 ## Depends on
 

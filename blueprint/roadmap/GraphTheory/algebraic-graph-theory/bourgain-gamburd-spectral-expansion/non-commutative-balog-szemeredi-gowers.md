@@ -6,7 +6,7 @@ There exist absolute constants $C_1, C_2 > 0$ such that the following holds for 
 
 $$E_\times(A) = |\{(a_1, a_2, a_3, a_4) \in A^4 : a_1 a_2 = a_3 a_4\}|.$$
 
-If $E_\times(A) \ge |A|^3 / K$, then there exists a finite symmetric $C_1 K^{C_1}$-approximate subgroup $H \subseteq G$ (meaning $1 \in H$, $H^{-1} = H$, and $H \cdot H$ is covered by at most $C_1 K^{C_1}$ left translates of $H$) such that
+If $E_\times(A) \ge |A|^3 / K$, then there exists a finite symmetric $C_1 K^{C_1}$-approximate subgroup $H \subseteq G$ (meaning $H^{-1} = H$ and $H \cdot H$ is covered by at most $C_1 K^{C_1}$ left translates of $H$) such that
 
 $$|H| \le C_2 K^{C_2} |A|$$
 
