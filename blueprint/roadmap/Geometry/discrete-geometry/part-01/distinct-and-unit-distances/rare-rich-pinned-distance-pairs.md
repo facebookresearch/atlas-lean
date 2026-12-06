@@ -25,8 +25,8 @@ The *uniform rarity question for large pinned distance fibers* asks whether $F_n
 
 ## Sources
 
-- T. F. Bloom, *Erdős Problems*, Problem 604, <https://www.erdosproblems.com/604>, as read on 28 November 2026: the problem, its name "The pinned distance problem" and its record of Katz and Tardos's bound.
 - J. Pach and G. Tardos, "Isosceles triangles determined by a planar point set", *Graphs and Combinatorics* 18(4) (2002), 769–779, Abstract, <https://doi.org/10.1007/s003730200063>.
 - N. H. Katz and G. Tardos, "A new entropy inequality for the Erdős distance problem", in J. Pach (ed.), *Towards a Theory of Geometric Graphs*, Contemporary Mathematics 342, American Mathematical Society (2004), 119–126, Abstract, <https://doi.org/10.1090/conm/342/06136>.
 - L. Guth and N. H. Katz, "On the Erdős distinct distances problem in the plane", *Annals of Mathematics* 181(1) (2015), 155–190, Abstract, <https://doi.org/10.4007/annals.2015.181.1.2>.
+- T. F. Bloom, *Erdős Problems*, Problem 604, <https://www.erdosproblems.com/604>, as read on 28 November 2026: the problem, its name "The pinned distance problem" and its record of Katz and Tardos's bound.
 - OpenAI, "The weak pinned planar distance theorem", preprint, September 23, 2026, Abstract and Section 1 (the definitions, Theorem 1.1 and Corollary 1.2), <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-weak-pinned-planar-distance-theorem-September-23-2026/paper.pdf>.
