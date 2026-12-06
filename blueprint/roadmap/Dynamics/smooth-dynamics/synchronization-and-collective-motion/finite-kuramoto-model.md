@@ -20,10 +20,6 @@ The **mean natural frequency** is $\bar{\omega} = \frac{1}{N} \sum_{i=1}^N \omeg
 
 None.
 
-## Expansion
-
-Derived here, not stated by the cited sources: because the right-hand side is $2\pi$-periodic in each coordinate and globally Lipschitz on $\mathbb{R}^N$ (with bounded derivatives), every initial phase vector $\theta(0) \in \mathbb{R}^N$ generates a unique global $C^\infty$ solution $\theta : \mathbb{R} \to \mathbb{R}^N$, which projects to a smooth flow on $\mathbb{T}^N$.
-
 ## Sources
 
 - Y. Kuramoto, ["Self-entrainment of a population of coupled non-linear oscillators"](https://doi.org/10.1007/BFb0013365), in *International Symposium on Mathematical Problems in Theoretical Physics*, Lecture Notes in Physics 39, Springer, 1975, pp. 420–422.

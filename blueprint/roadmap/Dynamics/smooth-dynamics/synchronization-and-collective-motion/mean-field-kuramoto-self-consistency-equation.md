@@ -18,8 +18,6 @@ $$
 1 = K \int_{-\pi/2}^{\pi/2} \cos^2\theta\, g(K r \sin\theta)\, d\theta.
 $$
 
-*Remark (background, not stated by the cited sources).* In the same setting, drifting oscillators with $|\omega| > K r$ distribute with stationary density proportional to $|\omega - K r \sin\theta|^{-1}$ and contribute $0$ to the order parameter by symmetry of $g$.
-
 ## Depends on
 
 - [Kuramoto complex order parameter and mean-field form](kuramoto-order-parameter-and-mean-field-form.md)
