@@ -22,11 +22,14 @@ benchmarks are the library's `ℝ≥0∞`-valued suprema of expected revenues
 (`sequentialPostedPriceBenchmark`, `anonymousPricingBenchmark`), the mechanism is the library's
 `sequentialPostedPrice`, regularity is `IsRegular`, and the constant is `cStar`.
 
-* `sequentialPostedPriceBenchmark_le_cStar_mul`: `SPM ≤ cStar · AP`, including `AP = ⊤`.
+* `sequentialPostedPriceBenchmark_le_cStar_mul`: `SPM ≤ cStar · AP`, an inequality in `ℝ≥0∞`
+  with no division by `AP`: it holds trivially when `AP = ⊤`, and when `AP = 0` it forces
+  `SPM = 0`.
 * `exists_benchmark_family`: for every `ε > 0` a finite regular family has `AP = 1` and
   `SPM ≥ cStar - ε`.
 * `isLUB_benchmarkRatios`: over families with `0 < AP < ⊤`, the ratios `SPM / AP` have least
-  upper bound `cStar`.
+  upper bound `cStar`. Families with `AP = 0` are not among these ratios, and the least upper
+  bound is not claimed to be attained.
 -/
 
 open MeasureTheory Set Filter Real
@@ -87,9 +90,11 @@ theorem isRegularLaw_of_isRegular {μ : Measure ℝ} [IsProbabilityMeasure μ] (
 
 /-! ### The theorem for the library benchmarks -/
 
-/-- **Theorem 1, upper bound, library benchmarks.** For independent regular value laws, the
-sequential posted-price benchmark is at most `cStar` times the anonymous pricing benchmark
-(both sides may be `⊤`). -/
+/-- **Theorem 1, upper bound, library benchmarks.** For finitely many independent probability laws
+`μ i` on `[0, ∞)` with `IsRegular (μ i)`, the sequential posted-price benchmark is at most `cStar`
+times the anonymous pricing benchmark. The comparison is a product in `ℝ≥0∞`, so it never divides
+by `AP`: it holds trivially when `AP = ⊤`, and when `AP = 0` it gives `SPM = 0`. This theorem does
+not show that `AP` is finite. -/
 theorem sequentialPostedPriceBenchmark_le_cStar_mul {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) :
     sequentialPostedPriceBenchmark μ ≤ ENNReal.ofReal cStar * anonymousPricingBenchmark μ := by
