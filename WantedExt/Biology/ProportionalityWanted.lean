@@ -24,7 +24,8 @@ second moments and almost-everywhere measurability.
 For a positive variance sum, `ρ` is twice the covariance divided by that sum, lies in `[-1, 1]`,
 and equals `1` or `-1` exactly when the difference or sum has zero variance, respectively.
 The variance contrast gives Proposition 1(i). When both original variances are positive,
-`r` is Pearson correlation, `β` is the unsigned standardized major axis slope, and `φ` is the
+`r` is Pearson correlation, `β` is the ratio of the standard deviation of `B` to that of `A`
+(Erb and Notredame note that `β` is the unsigned standardized major axis slope), and `φ` is the
 asymmetric statistic: `φ = 1 + β² - 2βr = (1 - ρ)(1 + β²)`. Proposition 1(ii) expresses `ρ`
 using `r` and `β`, and Proposition 1(iv) gives the coefficient of the oriented pair `(A+B, A-B)`.
 Proposition 1(iii) uses `T = Var(A-B) / Var(A+B)`, the squared transformed slope, when the sum
