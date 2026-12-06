@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/GelinCesaroAlternatingSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e624643d272cde06f6c409c67ed967c1a35679f71b9b668a63736b90e290178", "rationale": "Moved the alternating Gelin–Cesàro sum from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean when it was proved, with the same name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the derivative Gelin–Cesàro identity with its original statement and docstring and use it to split the alternating summand. Also: Move and prove gibonacci_gelin_cesaro_two_sequence using the sign-changing quadratic expression and its polarization.", "upstream_sha256": "6f9335f8eb5c4c34e6b006efe3ff94412a5031b46d8be6a5501c4d6b5f948e1a"}
+  ]
+}

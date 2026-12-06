@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TwinPowers.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "922ff8a1b7d0e944b4fcfd333eea2a924d04051faad8de70d2b0640a9d0f0dcc", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "2e2c215a45d2fab38f0352ba128c00838188b80ed66b8d3b9ce2238357c0e659"}
+  ]
+}

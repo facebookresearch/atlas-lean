@@ -13,6 +13,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.Height.ZhangZagier
+public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumPos
 
 @[expose] public section
 
@@ -63,15 +64,6 @@ teorth/optimizationproblems, `constants/82a.md`.
 -/
 public theorem_wanted zhangZagierEssentialMinimum_le_grinsztajn2026 :
     zhangZagierEssentialMinimum ≤ 0.2536331090204145
-
-/-- Zhang's 1995 strict positivity result.
-
-Source: Shouwu Zhang, “Positive line bundles on arithmetic varieties,” J. Amer. Math.
-Soc. 8 (1995), no. 1, 187–221; also recorded in teorth/optimizationproblems,
-`constants/82a.md`.
--/
-public theorem_wanted zhangZagierEssentialMinimum_pos :
-    0 < zhangZagierEssentialMinimum
 
 /-- Zagier's 1993 exact symbolic lower bound.
 
