@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Enumerative.SymmetricPeakHeightGenerating
 public import MathlibExt.Combinatorics.Enumerative.SymmetricValleyDepthClosedForm
 public import MathlibExt.Combinatorics.Enumerative.SymmetricValleyDepthGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsSymmetricPeakCompositionsTrivariateGenFun
+public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsIntegralSymmetricPeakValleyGeometric
 
 /-!
 # Heights of symmetric peaks and depths of symmetric valleys over compositions
@@ -55,6 +56,9 @@ The closed form of `hsp(n)` in Corollary 1, (6) is proved in
 The trivariate generating function of Theorem 1, stated coefficientwise as a multivariate
 power series, is proved in
 `MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsSymmetricPeakCompositionsTrivariateGenFun`.
+The statement over geometric random variables, `integral_symmetricPeakValley_geometric`, is
+proved in
+`MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsIntegralSymmetricPeakValleyGeometric`.
 
 Not stated (see the source audit table): the bivariate part of Lemma 2 (false as
 extracted), Theorem 2(b) (false as extracted) and the variances of Theorem 6 (false as printed in
@@ -83,29 +87,6 @@ public theorem_wanted symmetricValleyDepthSum_compositions_length (n k : ℕ) (h
       (k - 2) * ∑ m ∈ Finset.Icc 1 ((n - k + 1) / 3),
         ∑ b ∈ Finset.Icc (m + 1) ((n - m - (k - 3)) / 2),
           (n - 2 * b - m - 1).choose (k - 4) * (b - m)
-
-/-- **Expected symmetric peaks and valleys in geometric words.** Let $n \ge 2$, let
-$0 < p < 1$ and $q = 1 - p$, and let $X_1, \dots, X_n$ be independent random variables, each
-geometric on $\{0, 1, 2, \dots\}$ with $\Pr(X_i = k) = q^k p$, and consider the word
-$X_1 X_2 \cdots X_n$. The expected number of its symmetric peaks is
-$p^2 q (n - 2)/(1 - q^3)$, the expected number of its symmetric valleys is
-$p^2 \left(\frac{1}{1 - q^2} - \frac{1}{1 - q^3}\right)(n - 2)$, the expected sum of the
-heights of its symmetric peaks is $p q (n - 2)/(1 - q^3)$, and the expected sum of the depths
-of its symmetric valleys is $q \left(\frac{p}{1 - q^3} - \frac{1}{(1 + q)^2}\right)(n - 2)$.
-
-Source: Walaa Asakly and Noor Kezil, *The Heights of Symmetric Peaks and the Depths of
-Symmetric Valleys over Compositions of an Integer*, INTEGERS 26 (2026), Article A65,
-Theorem 5 (`integers-2026-A65-thm-5`). -/
-public theorem_wanted integral_symmetricPeakValley_geometric (n : ℕ) (hn : 2 ≤ n)
-    (p : unitInterval) (hp0 : p ≠ 0) (hp1 : p ≠ 1) :
-    let q : ℝ := 1 - p
-    let μ := Measure.pi fun _ : Fin n => geometricMeasure p
-    ∫ x, (symmetricPeakCount (List.ofFn x) : ℝ) ∂μ = p ^ 2 * q / (1 - q ^ 3) * (n - 2) ∧
-      ∫ x, (symmetricValleyCount (List.ofFn x) : ℝ) ∂μ =
-        p ^ 2 * (1 / (1 - q ^ 2) - 1 / (1 - q ^ 3)) * (n - 2) ∧
-      ∫ x, (symmetricPeakHeightSum (List.ofFn x) : ℝ) ∂μ = p * q / (1 - q ^ 3) * (n - 2) ∧
-      ∫ x, (symmetricValleyDepthSum (List.ofFn x) : ℝ) ∂μ =
-        q * (p / (1 - q ^ 3) - 1 / (1 + q) ^ 2) * (n - 2)
 
 
 /-- **Trivariate generating function for symmetric valleys in compositions.** For a composition
