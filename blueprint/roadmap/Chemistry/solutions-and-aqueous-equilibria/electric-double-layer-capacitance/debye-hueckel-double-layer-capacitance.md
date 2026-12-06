@@ -24,6 +24,17 @@ Graduate electrochemistry. Electric double-layer capacitors, including the condu
 
 With $V=\psi$ and $I=-\psi'$, $(V,I)$ is a [steady state of the passive cable](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-steady-state.md) with $r_i=1$, $r_m=\ell^2$ on $[0,\infty)$; the [half-line lemma](../../../Biology/mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/eq-exp-of-bounded.md) gives $\psi=\psi_De^{-x/\ell}$ for bounded $\psi$. Then $\rho=-\varepsilon\psi_De^{-x/\ell}/\ell^2$ integrates to $q=-\varepsilon\psi_D/\ell$, and differentiating in $\psi_D$ gives $C_D$ (Lecture 25, Eqs. (5)–(6)).
 
+## Remarks
+
+Bazant (Lecture 25, §§1–1.1, Eqs. (5)–(6)) considers a planar diffuse layer in a dilute electrolyte at quasi-equilibrium, with constant permittivity $\varepsilon>0$ and temperature $T>0$. Let $c_0>0$ be the bulk salt number concentration and $\nu_i c_0$ the bulk number concentration of ion $i$, both in m$^{-3}$. The model treats the bulk as neutral, $\sum_i z_i\nu_i c_0=0$, and linearizes the Boltzmann factors for $|z_i e\psi_D|\ll k_BT$ for each ion. With at least one charged species present at positive concentration, the screening length is the positive root in Eq. (5), and Eq. (6) gives the differential capacitance per unit area:
+
+$$
+\lambda_D^2=\frac{\varepsilon k_BT}{\sum_i (z_i e)^2\nu_i c_0},
+\qquad C_D^{\mathrm{DH}}=\frac{\varepsilon}{\lambda_D}.
+$$
+
+Here $\ell=\lambda_D$ is in metres and $C_D^{\mathrm{DH}}$ is in F m$^{-2}$. The theorem above allows an independent $\ell>0$ and any real $\varepsilon$; that generality is not a physical claim about electrolytes.
+
 ## Sources
 
 - M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare, Spring 2014, lecture notes, Lecture 25: Diffuse double layer structure, Sec. 1 and Sec. 1.1, Eqs. (2)–(6) (Eq. (5): $\lambda_D^2=\varepsilon k_BT/\sum_i(z_ie)^2\nu_ic_0$ for general species $i$ with bulk concentrations $\nu_ic_0$; Eq. (6): $C_D^{DH}=\varepsilon/\lambda_D$). [Lecture PDF](https://old.ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/lecture-notes/MIT10_626S14_S11lec25.pdf); [course](https://ocw.mit.edu/courses/10-626-electrochemical-energy-systems-spring-2014/)
