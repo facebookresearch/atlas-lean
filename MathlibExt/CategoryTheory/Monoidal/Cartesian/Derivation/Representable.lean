@@ -76,13 +76,6 @@ lemma restrictedModule_eq (M : ModuleObjCat A) :
 /-- The `R`-module `algebraModule i` is the restriction of the regular `A`-module along `i`. -/
 lemma algebraModule_eq : algebraModule i = (restrictScalars i).obj (regular A) := rfl
 
-omit [RingObj R] [IsRingHom i] in
-/-- For the regular action `ModuleObj.regular A` of a ring object on itself, `a • b = a * b` on
-generalized elements. -/
-lemma _root_.CategoryTheory.ModuleObj.regular_smul_eq_mul {T : C} (a b : T ⟶ A) :
-    letI := ModuleObj.regular A
-    a • b = a * b := rfl
-
 end Restriction
 
 variable {R A : C} [RingObj R] [CommRingObj A] (i : R ⟶ A) [IsRingHom i] (X : C) [ModuleObj A X]
