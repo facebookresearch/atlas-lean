@@ -235,6 +235,14 @@ private theorem affine_pow_on_coset {G : Type*} [Group G] (F : Subgroup G)
     change (affinePerm f c ^ n) x * (f ^ n) _ = x * ((x⁻¹ * (affinePerm f c ^ n) x) * (f ^ n) _)
     simp [← mul_assoc]
 
+/-- In a finite group of order `p ^ m` with `p` prime, if a subgroup `H` has order `p ^ d`
+and index `p ^ s`, then `d + s = m`. -/
+private theorem card_exponent_add_index_exponent {G : Type*} [Group G] [Finite G] {p m d s : ℕ}
+    (hp : p.Prime) (H : Subgroup G) (hG : Nat.card G = p ^ m) (hH : Nat.card H = p ^ d)
+    (hi : H.index = p ^ s) : d + s = m :=
+  Nat.pow_right_injective hp.two_le (show p ^ (d + s) = p ^ m by
+    rw [pow_add, ← hH, ← hi, H.card_mul_index, hG])
+
 /-- Iterate the Frattini subgroup down to the first cyclic term. Each earlier factor of
 order `p ^ d` contributes `d - 1` to `D`. Once the linear action on each such factor is
 trivial, each step takes one p-th power to fix the cosets of the next subgroup. -/
@@ -254,32 +262,24 @@ private theorem exists_characteristic_cyclic_frattini_bound {p m : ℕ} [hp : Fa
       have hf' : (f ^ p ^ b) ^ p ^ a = 1 := by
         rw [pow_right_comm, hf, one_pow]
       have hP := affine_perm_isP (m := m) (p := p)
-        (fun g => orderOf_dvd_iff_pow_eq_one.mp
-          (hG ▸ _root_.orderOf_dvd_natCard g)) _ hf' c
+        (fun g => hG ▸ pow_card_eq_one' (x := g)) _ hf' c
       exact perm_bound hp.out _ hP (by rw [hG, pow_lt_pow_iff_right₀ hp.out.one_lt]; omega)
     · let F := frattini G
       have hP : IsPGroup p G := IsPGroup.of_card hG
       obtain ⟨n, hn⟩ := (hP.to_subgroup F).exists_card_eq
       obtain ⟨d, hd⟩ := (hP.to_quotient F).exists_card_eq
-      have hnd : n + d = m := by
-        apply Nat.pow_right_injective hp.out.two_le
-        change p ^ (n + d) = p ^ m
-        rw [pow_add, ← hn, ← hd, ← F.index_eq_card, mul_comm, F.index_mul_card, hG]
+      have hindex : F.index = p ^ d := F.index_eq_card.trans hd
+      have hnd : n + d = m := card_exponent_add_index_exponent hp.out F hG hn hindex
       have hd₂ : 2 ≤ d := by
         by_contra! hlt
-        apply hcyc
-        apply isCyclic_of_frattini_quot
-        interval_cases d
-        · have : Subsingleton (G ⧸ F) :=
-            Finite.card_le_one_iff_subsingleton.mp (by simpa using hd.le)
-          exact isCyclic_of_subsingleton
-        · exact isCyclic_of_prime_card (by simpa using hd)
+        have hcard : Nat.card (G ⧸ F) ∣ p := by
+          simpa only [hd, pow_one] using pow_dvd_pow p (show d ≤ 1 by omega)
+        exact hcyc (isCyclic_of_frattini_quot (isCyclic_of_card_dvd_prime hcard))
       obtain ⟨A, s, D, hchar, hcycA, hi, hs, hm, hpow⟩ := ih n (by omega) hn
       let A' := A.map F.subtype
       refine ⟨A', s + d, D + (d - 1), inferInstance, ?_, ?_, by omega, by omega, ?_⟩
       · exact (A.equivMapOfInjective F.subtype Subtype.coe_injective).isCyclic.mp hcycA
-      · have hindex : F.index = p ^ d := F.index_eq_card.trans hd
-        rw [Subgroup.index_map_of_injective A Subtype.coe_injective, Subgroup.range_subtype,
+      · rw [Subgroup.index_map_of_injective A Subtype.coe_injective, Subgroup.range_subtype,
           hi, hindex, pow_add]
       intro f c a b hf hD
       have hoff : d ≤ p ^ b := by omega
@@ -535,6 +535,11 @@ private theorem aut_pow_eq_one_of_cyclic_index {G : Type*} [Group G] [Finite G]
   change x⁻¹ * (β ^ p ^ (e - s)) x = 1 at hk
   exact (inv_mul_eq_one.mp hk).symm
 
+/-- If `x` has order `p ^ n` with `p` prime, then `x ^ p ^ e = 1` if and only if `n ≤ e`. -/
+private theorem prime_pow_eq_one_iff {M : Type*} [Monoid M] {p n e : ℕ} (hp : p.Prime)
+    {x : M} (hx : orderOf x = p ^ n) : x ^ p ^ e = 1 ↔ n ≤ e := by
+  rw [← orderOf_dvd_iff_pow_eq_one, hx, Nat.pow_dvd_pow_iff_le_right hp.one_lt]
+
 private theorem aut_order_ne_group_card {G : Type*} [Group G] [Finite G]
     {p m : ℕ} (hp : p.Prime) (hm : 0 < m) (hG : Nat.card G = p ^ m) (φ : MulAut G) :
     orderOf φ ≠ p ^ m := by
@@ -555,8 +560,7 @@ private theorem aut_order_ne_group_card {G : Type*} [Group G] [Finite G]
   have hpow : s ^ p ^ m = 1 := by rw [← hord, pow_orderOf_eq_one]
   have hpred := perm_bound_by_support (t := m - 1) hp s hpow (by
     rwa [Nat.sub_add_cancel hm])
-  have hle := Nat.le_of_dvd (pow_pos hp.pos _) (orderOf_dvd_of_pow_eq_one hpred)
-  rw [hord, pow_le_pow_iff_right₀ hp.one_lt] at hle
+  have hle := (prime_pow_eq_one_iff hp hord).mp hpred
   omega
 
 private theorem exists_cyclic_of_order {G : Type*} [Group G] [Finite G] {p k m : ℕ}
@@ -597,29 +601,20 @@ private theorem exists_cyclic_of_large_aut {G : Type*} [Group G] [Finite G]
   have hpowf : f ^ p ^ (b + (m - D)) = 1 := by
     rw [pow_add, pow_mul]
     exact DFunLike.ext _ _ (fun x => DFunLike.congr_fun hfb x)
-  have ha := Nat.le_of_dvd (pow_pos hp.pos _) (orderOf_dvd_of_pow_eq_one hpowf)
-  rw [hf, pow_le_pow_iff_right₀ hp.one_lt] at ha
+  have ha := (prime_pow_eq_one_iff hp hf).mp hpowf
   have hs : s ≤ 8 * k := by dsimp [b] at ha; omega
   have hP := IsPGroup.of_card hG
   choose ord hord using hP.exists_orderOf_eq_pow
   obtain ⟨g, hmax⟩ := Finite.exists_max ord
   let e := ord g
-  have hE (x : G) : x ^ p ^ e = 1 := by
-    apply orderOf_dvd_iff_pow_eq_one.mp
-    rw [hord]
-    exact pow_dvd_pow _ (hmax x)
+  have hE (x : G) : x ^ p ^ e = 1 := (prime_pow_eq_one_iff hp (hord x)).mpr (hmax x)
   obtain ⟨d, hd⟩ := (hP.to_subgroup A).exists_card_eq
-  have hsd : s + d = m := by
-    apply Nat.pow_right_injective hp.two_le
-    change p ^ (s + d) = p ^ m
-    rw [pow_add, ← hindex, ← hd, A.index_mul_card, hG]
+  have hds : d + s = m := card_exponent_add_index_exponent hp A hG hd hindex
   obtain ⟨x, hx⟩ := isCyclic_iff_exists_orderOf_eq_natCard.mp hcyc
   have hdx : orderOf (x : G) = p ^ d := (Subgroup.orderOf_coe x).trans (hx.trans hd)
-  have hde := Nat.le_of_dvd (pow_pos hp.pos _) (orderOf_dvd_of_pow_eq_one (hE x))
-  rw [hdx, pow_le_pow_iff_right₀ hp.one_lt] at hde
+  have hde := (prime_pow_eq_one_iff hp hdx).mp (hE x)
   have hkill := aut_pow_eq_one_of_cyclic_index hp A hindex hE (by omega : 2 * s ≤ e) f hfp
-  have hae := Nat.le_of_dvd (pow_pos hp.pos _) (orderOf_dvd_of_pow_eq_one hkill)
-  rw [hf, pow_le_pow_iff_right₀ hp.one_lt] at hae
+  have hae := (prime_pow_eq_one_iff hp hf).mp hkill
   refine exists_cyclic_of_order hp hkm hG (x := g ^ p ^ (e - (m - k))) ?_
   have hv : p ^ (e - (m - k)) ∣ orderOf g := by
     rw [hord]

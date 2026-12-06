@@ -10,15 +10,17 @@ module
 
 import Domains.Biology.Epidemiology.HouseholdReproductionNumber
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-/-! # Tests for household case counts with no global transmission -/
+/-! # Tests for household case counts and threshold theorems -/
 
 namespace DomainsTest.Biology.Epidemiology.HouseholdReproductionNumber
 
-open Filter Topology
+open Filter Topology MeasureTheory MathlibExt.Probability
 open WantedExt.Biology.Epidemiology.HouseholdReproductionNumberWanted
+open Domains.Biology.Epidemiology.HouseholdReproductionNumber
 
 -- Synthetic weights to distinguish the three coordinates, not a three-person epidemic.
 private def weights : Fin 3 → ℝ := ![1, 2, 3]
@@ -73,5 +75,34 @@ example : Tendsto (fun n : ℕ => expectedCases 0 weights n ^ ((1 : ℝ) / n)) a
   · rfl
   · intro i
     fin_cases i <;> norm_num [weights]
+
+-- With `μ_G = 1` and `μ = ![1, 1]`, `R* = 2 > 1` so `ρ(A) > 1` and `x_n^(1/n) → ρ(A)`.
+example : 1 < spectralRadiusReal (householdMatrix 1 (![1, 1] : Fin 2 → ℝ)) := by
+  have h := (spectralRadius_threshold (by decide : 0 < 2) 1 ![1, 1]
+    zero_lt_one rfl (fun i => by fin_cases i <;> norm_num)).2.2
+  exact h.mpr (by norm_num [householdR, Fin.sum_univ_two])
+
+-- With `μ_G = 1/3` and `μ = ![1, 1]`, `R* = 2/3 < 1` so `ρ(A) < 1`.
+example : spectralRadiusReal (householdMatrix (1 / 3) (![1, 1] : Fin 2 → ℝ)) < 1 := by
+  have h := (spectralRadius_threshold (by decide : 0 < 2) (1 / 3) ![1, 1]
+    (by norm_num) rfl (fun i => by fin_cases i <;> norm_num)).1
+  exact h.mpr (by norm_num [householdR, Fin.sum_univ_two])
+
+-- Per-generation growth limit for `μ_G = 1` and `μ = ![1, 1]`.
+example : Tendsto (fun n : ℕ => expectedCases 1 (![1, 1] : Fin 2 → ℝ) n ^ ((1 : ℝ) / n)) atTop
+    (𝓝 (spectralRadiusReal (householdMatrix 1 (![1, 1] : Fin 2 → ℝ)))) :=
+  tendsto_expectedCases_rpow (by decide : 0 < 2) 1 ![1, 1] zero_lt_one rfl
+    (fun i => by fin_cases i <;> norm_num)
+
+-- Dirac offspring law at `2` has mean `2 = R*` (`μ_G = 1`, `μ = ![1, 1]`), so extinction prob < 1.
+example : GaltonWatson.extinctionProb (Measure.dirac (2 : ℕ)) < 1 := by
+  refine (extinctionProb_lt_one_iff (by decide : 0 < 2) 1 ![1, 1] zero_lt_one rfl
+    (fun i => by fin_cases i <;> norm_num) (Measure.dirac 2) ?_ ?_).mpr ?_
+  · rw [GaltonWatson.mean, lintegral_dirac]
+    norm_num [householdR, Fin.sum_univ_two]
+  · simp
+  · have h := (spectralRadius_threshold (by decide : 0 < 2) 1 ![1, 1]
+      zero_lt_one rfl (fun i => by fin_cases i <;> norm_num)).2.2
+    exact h.mpr (by norm_num [householdR, Fin.sum_univ_two])
 
 end DomainsTest.Biology.Epidemiology.HouseholdReproductionNumber

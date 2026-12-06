@@ -16,6 +16,7 @@ Constrained spanning trees and forests (bounded diameter, bounded components, ca
 - [Bounded diameter augmentation](bounded-diameter-augmentation/README.md)
 - [Balanced minimum evolution](balanced-minimum-evolution/README.md)
 - [Defective superconcentrator](defective-superconcentrator/README.md)
+- [Defective sorting network](defective-sorting-network/README.md)
 - [Diameter spanning subgraph](diameter-spanning-subgraph/README.md)
 - [Bus routing](bus-routing/README.md)
 - [Capacitated arc routing](capacitated-arc-routing/README.md)

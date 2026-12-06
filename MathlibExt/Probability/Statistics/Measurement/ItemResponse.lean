@@ -395,20 +395,14 @@ private theorem gradedCumulative_step_le (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
     (θ : ℝ) (ha : 0 ≤ a) (hb : Monotone b) (j : ℕ) (hj1 : 1 ≤ j)
     (hj2 : j + 1 ≤ m) :
     gradedCumulative a b θ (j + 1) ≤ gradedCumulative a b θ j := by
-  have hjm : j < m := by omega
-  have hj0 : j ≠ 0 := by omega
-  rw [gradedCumulative_succ a b θ j hjm]
-  have hprev : gradedCumulative a b θ j
-      = Real.sigmoid (a * (θ - b ⟨j - 1, by omega⟩)) := by
-    unfold gradedCumulative
-    have hjmj : ¬ m < j := by omega
-    simp [hj0, hjmj]
-  rw [hprev]
-  have hble : b ⟨j - 1, by omega⟩ ≤ b ⟨j, hjm⟩ := by
+  obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
+  rw [gradedCumulative_succ a b θ (k + 1) (by omega),
+    gradedCumulative_succ a b θ k (by omega)]
+  have hble : b ⟨k, by omega⟩ ≤ b ⟨k + 1, by omega⟩ := by
     apply hb
     rw [Fin.mk_le_mk]
     omega
-  have harg : a * (θ - b ⟨j, hjm⟩) ≤ a * (θ - b ⟨j - 1, by omega⟩) := by
+  have harg : a * (θ - b ⟨k + 1, by omega⟩) ≤ a * (θ - b ⟨k, by omega⟩) := by
     apply mul_le_mul_of_nonneg_left _ ha
     linarith
   exact Real.sigmoid_monotone harg
@@ -417,129 +411,66 @@ private theorem gradedCumulative_step_lt (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
     (θ : ℝ) (ha : 0 < a) (hb : StrictMono b) (j : ℕ) (hj1 : 1 ≤ j)
     (hj2 : j + 1 ≤ m) :
     gradedCumulative a b θ (j + 1) < gradedCumulative a b θ j := by
-  have hjm : j < m := by omega
-  have hj0 : j ≠ 0 := by omega
-  rw [gradedCumulative_succ a b θ j hjm]
-  have hprev : gradedCumulative a b θ j
-      = Real.sigmoid (a * (θ - b ⟨j - 1, by omega⟩)) := by
-    unfold gradedCumulative
-    have hjmj : ¬ m < j := by omega
-    simp [hj0, hjmj]
-  rw [hprev]
-  have hblt : b ⟨j - 1, by omega⟩ < b ⟨j, hjm⟩ := by
+  obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
+  rw [gradedCumulative_succ a b θ (k + 1) (by omega),
+    gradedCumulative_succ a b θ k (by omega)]
+  have hblt : b ⟨k, by omega⟩ < b ⟨k + 1, by omega⟩ := by
     apply hb
     rw [Fin.mk_lt_mk]
     omega
-  have harg : a * (θ - b ⟨j, hjm⟩) < a * (θ - b ⟨j - 1, by omega⟩) := by
+  have harg : a * (θ - b ⟨k + 1, by omega⟩) < a * (θ - b ⟨k, by omega⟩) := by
     apply mul_lt_mul_of_pos_left _ ha
     linarith
   exact Real.sigmoid_strictMono harg
+
+/-- The cumulative probability `gradedCumulative a b θ j` is less than one for
+every index `1 ≤ j`. -/
+private theorem gradedCumulative_lt_one (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
+    (θ : ℝ) (j : ℕ) (hj : 1 ≤ j) : gradedCumulative a b θ j < 1 := by
+  by_cases hmj : m < j
+  · rw [gradedCumulative_beyond a b θ j hmj]
+    exact zero_lt_one
+  · obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
+    rw [gradedCumulative_succ a b θ k (by omega)]
+    exact Real.sigmoid_lt_one _
+
+/-- The cumulative probability `gradedCumulative a b θ j` is positive for every
+index `j ≤ m`. -/
+private theorem gradedCumulative_pos (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
+    (θ : ℝ) (j : ℕ) (hj : j ≤ m) : 0 < gradedCumulative a b θ j := by
+  rcases j with _ | k
+  · rw [gradedCumulative_zero]
+    exact zero_lt_one
+  · rw [gradedCumulative_succ a b θ k (by omega)]
+    exact Real.sigmoid_pos _
 
 /-- Category probabilities are nonnegative for ordered thresholds. -/
 theorem gradedProb_nonneg (a : ℝ) {m : ℕ} (b : Fin m → ℝ) (θ : ℝ)
     (ha : 0 ≤ a) (hb : Monotone b) (j : Fin (m + 1)) :
     0 ≤ gradedProb a b θ j.val := by
   unfold gradedProb
+  rw [sub_nonneg]
+  by_cases hjm : j.val = m
+  · rw [hjm, gradedCumulative_beyond a b θ (m + 1) (by omega)]
+    exact (gradedCumulative_pos a b θ m le_rfl).le
   by_cases hj0 : j.val = 0
-  · have hC0 : gradedCumulative a b θ 0 = 1 := gradedCumulative_zero a b θ
-    rw [hj0, hC0]
-    simp only [sub_nonneg]
-    by_cases h1m : 1 ≤ m
-    · have hmem : 0 < m := by omega
-      rw [gradedCumulative_succ a b θ 0 hmem]
-      exact le_of_lt (Real.sigmoid_lt_one _)
-    · have hbey : gradedCumulative a b θ 1 = 0 := by
-        apply gradedCumulative_beyond
-        omega
-      rw [hbey]
-      exact zero_le_one
-  · have hj1 : 1 ≤ j.val := by omega
-    by_cases hjm : j.val < m
-    · by_cases hj1m : j.val + 1 ≤ m
-      · exact sub_nonneg.mpr (gradedCumulative_step_le a b θ ha hb
-          j.val hj1 hj1m)
-      · have hjeq : j.val = m := by omega
-        rw [hjeq]
-        have hbey : gradedCumulative a b θ (m + 1) = 0 := by
-          exact gradedCumulative_beyond a b θ (m + 1) (by omega)
-        rw [hbey, sub_zero]
-        have hmem : 0 < m := by omega
-        have hC : gradedCumulative a b θ m
-            = Real.sigmoid (a * (θ - b ⟨m - 1, by omega⟩)) := by
-          unfold gradedCumulative
-          have hj0m : m ≠ 0 := by omega
-          simp [hj0m]
-        rw [hC]
-        exact le_of_lt (Real.sigmoid_pos _)
-    · have hjeq : j.val = m := by omega
-      rw [hjeq]
-      have hbey : gradedCumulative a b θ (m + 1) = 0 := by
-        exact gradedCumulative_beyond a b θ (m + 1) (by omega)
-      rw [hbey, sub_zero]
-      by_cases hm0 : m = 0
-      · subst hm0
-        rw [gradedCumulative_zero]
-        exact zero_le_one
-      · have hC : gradedCumulative a b θ m
-            = Real.sigmoid (a * (θ - b ⟨m - 1, by omega⟩)) := by
-          unfold gradedCumulative
-          have hj0m : m ≠ 0 := by omega
-          simp [hj0m]
-        rw [hC]
-        exact le_of_lt (Real.sigmoid_pos _)
+  · rw [hj0, gradedCumulative_zero]
+    exact (gradedCumulative_lt_one a b θ 1 le_rfl).le
+  exact gradedCumulative_step_le a b θ ha hb j.val (by omega) (by omega)
 
 /-- Category probabilities are positive for strictly ordered thresholds. -/
 theorem gradedProb_pos (a : ℝ) {m : ℕ} (b : Fin m → ℝ) (θ : ℝ)
     (ha : 0 < a) (hb : StrictMono b) (j : Fin (m + 1)) :
     0 < gradedProb a b θ j.val := by
   unfold gradedProb
+  rw [sub_pos]
+  by_cases hjm : j.val = m
+  · rw [hjm, gradedCumulative_beyond a b θ (m + 1) (by omega)]
+    exact gradedCumulative_pos a b θ m le_rfl
   by_cases hj0 : j.val = 0
-  · have hC0 : gradedCumulative a b θ 0 = 1 := gradedCumulative_zero a b θ
-    rw [hj0, hC0]
-    simp only [sub_pos]
-    by_cases h1m : 1 ≤ m
-    · have hmem : 0 < m := by omega
-      rw [gradedCumulative_succ a b θ 0 hmem]
-      exact Real.sigmoid_lt_one _
-    · have hbey : gradedCumulative a b θ 1 = 0 := by
-        apply gradedCumulative_beyond
-        omega
-      rw [hbey]
-      exact zero_lt_one
-  · have hj1 : 1 ≤ j.val := by omega
-    by_cases hjm : j.val < m
-    · by_cases hj1m : j.val + 1 ≤ m
-      · exact sub_pos.mpr (gradedCumulative_step_lt a b θ ha hb
-          j.val hj1 hj1m)
-      · have hjeq : j.val = m := by omega
-        rw [hjeq]
-        have hbey : gradedCumulative a b θ (m + 1) = 0 := by
-          exact gradedCumulative_beyond a b θ (m + 1) (by omega)
-        rw [hbey, sub_zero]
-        have hmem : 0 < m := by omega
-        have hC : gradedCumulative a b θ m
-            = Real.sigmoid (a * (θ - b ⟨m - 1, by omega⟩)) := by
-          unfold gradedCumulative
-          have hj0m : m ≠ 0 := by omega
-          simp [hj0m]
-        rw [hC]
-        exact Real.sigmoid_pos _
-    · have hjeq : j.val = m := by omega
-      rw [hjeq]
-      have hbey : gradedCumulative a b θ (m + 1) = 0 := by
-        exact gradedCumulative_beyond a b θ (m + 1) (by omega)
-      rw [hbey, sub_zero]
-      by_cases hm0 : m = 0
-      · subst hm0
-        rw [gradedCumulative_zero]
-        exact zero_lt_one
-      · have hC : gradedCumulative a b θ m
-            = Real.sigmoid (a * (θ - b ⟨m - 1, by omega⟩)) := by
-          unfold gradedCumulative
-          have hj0m : m ≠ 0 := by omega
-          simp [hj0m]
-        rw [hC]
-        exact Real.sigmoid_pos _
+  · rw [hj0, gradedCumulative_zero]
+    exact gradedCumulative_lt_one a b θ 1 le_rfl
+  exact gradedCumulative_step_lt a b θ ha hb j.val (by omega) (by omega)
 
 /-- Graded-response law for ordered thresholds (Weeks 2010, (3)). -/
 noncomputable def gradedResponsePMF (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
