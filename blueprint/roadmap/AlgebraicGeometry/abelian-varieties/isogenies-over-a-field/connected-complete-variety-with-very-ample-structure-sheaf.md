@@ -10,14 +10,6 @@ $\mathbb{P}^0$; if it is a closed immersion, $V$ is a point.
 In the proof of Theorem I.7.2 Milne applies this to the kernel of multiplication by $n$, on which the
 pull-back of a symmetric very ample line bundle is both very ample and trivial.
 
-## Depends on
-
-This node has no prerequisites.
-
-## Proof depends on
-
-This node has no prerequisites.
-
 ## Sources
 
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
