@@ -30,7 +30,7 @@ The first three identities do not involve the spatial dimension $d$ explicitly a
 
 ## Remarks
 
-- *Heuristic explanation (renormalization group).* For $d > 4$ hyperscaling is expected to fail because the quartic coupling $u$ is a dangerous irrelevant variable. This explanation concerns systems outside the hypothesis of the identities above and is not part of them.
+- *Heuristic explanation (renormalization group).* For $d > 4$ hyperscaling is expected not to hold because the quartic coupling $u$ is a dangerous irrelevant variable. This explanation concerns systems outside the hypothesis of the identities above and is not part of them.
 
 ## Depends on
 
