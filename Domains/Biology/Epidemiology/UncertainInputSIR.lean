@@ -70,10 +70,9 @@ Lebesgue integrals of `ENNReal.ofReal` of them, which may be `∞`. "Mean `0`" i
 weights are nonnegative and sum to `1` and every `S_k(0) > 0`, `S̄(t) > 0` at every `t ≥ 0`
 (`sum_mul_susceptible_pos`).
 
-Supporting public lemmas: `earlyPrevalence_zero`, `hasDerivAt_earlyPrevalence`,
-`integral_earlyPrevalence_contact`, `lintegral_earlyPrevalence_contact`, `one_lt_lintegral_exp`,
-`one_lt_mgf`, `integral_earlyPrevalence_initial`, `hasDerivAt_expected`, `hasDerivAt_expected_two`
-and `sum_mul_susceptible_pos`.
+Also documented: `earlyPrevalence_zero` and `hasDerivAt_earlyPrevalence`, which say that the
+early-phase prevalence solves the linearized equation from `I₀`, and `sum_mul_susceptible_pos`. The
+lemmas behind the four items are private: the stating theorem states them.
 
 ## References
 
@@ -106,11 +105,18 @@ the first to Roberts (2013). -/
 noncomputable def earlyPrevalence (b γ S₀ I₀ t : ℝ) : ℝ :=
   I₀ * exp ((b * S₀ - γ) * t)
 
--- At time `0` the early-phase prevalence is `I₀`.
+/-- **Early-phase prevalence at time `0`.** For all real `b`, `γ`, `S₀` and `I₀`,
+`earlyPrevalence b γ S₀ I₀ 0 = I₀`.
+
+Source: derived here from the definition. -/
 theorem earlyPrevalence_zero (b γ S₀ I₀ : ℝ) : earlyPrevalence b γ S₀ I₀ 0 = I₀ := by
   simp [earlyPrevalence]
 
--- The early-phase prevalence solves `I' = (b S₀ - γ) I`.
+/-- **The early-phase prevalence solves the linearized equation.** For all real `b`, `γ`, `S₀`,
+`I₀` and `t`, the function `earlyPrevalence b γ S₀ I₀` has derivative
+`(b S₀ - γ) earlyPrevalence b γ S₀ I₀ t` at `t`.
+
+Source: derived here by differentiating the definition. -/
 theorem hasDerivAt_earlyPrevalence (b γ S₀ I₀ t : ℝ) :
     HasDerivAt (earlyPrevalence b γ S₀ I₀) ((b * S₀ - γ) * earlyPrevalence b γ S₀ I₀ t) t := by
   have h := (((hasDerivAt_id t).const_mul (b * S₀ - γ)).exp).const_mul I₀
@@ -123,7 +129,7 @@ theorem hasDerivAt_earlyPrevalence (b γ S₀ I₀ t : ℝ) :
 
 -- Item 1: for the contact rate `β + α z`, the expectation of the early-phase prevalence is
 -- `I₀ e^{(β S₀ - γ) t} mgf z P (α S₀ t)`, for any measure `P`.
-theorem integral_earlyPrevalence_contact {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+private theorem integral_earlyPrevalence_contact {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (z : Ω → ℝ) (β α γ S₀ I₀ t : ℝ) :
     ∫ ω, earlyPrevalence (β + α * z ω) γ S₀ I₀ t ∂P =
       I₀ * exp ((β * S₀ - γ) * t) * mgf z P (α * S₀ * t) := by
@@ -137,7 +143,7 @@ theorem integral_earlyPrevalence_contact {Ω : Type*} [MeasurableSpace Ω] (P : 
 
 -- Item 1 in `[0, ∞]`: for `I₀ ≥ 0`, the expectation of the early-phase prevalence, as a lower
 -- Lebesgue integral, is `I₀ e^{(β S₀ - γ) t}` times the expectation of `e^{α z S₀ t}` in `[0, ∞]`.
-theorem lintegral_earlyPrevalence_contact {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+private theorem lintegral_earlyPrevalence_contact {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (z : Ω → ℝ) (β α γ S₀ : ℝ) {I₀ : ℝ} (hI₀ : 0 ≤ I₀) (t : ℝ) :
     ∫⁻ ω, ENNReal.ofReal (earlyPrevalence (β + α * z ω) γ S₀ I₀ t) ∂P =
       ENNReal.ofReal (I₀ * exp ((β * S₀ - γ) * t)) *
@@ -153,7 +159,7 @@ theorem lintegral_earlyPrevalence_contact {Ω : Type*} [MeasurableSpace Ω] (P :
 
 -- Item 2: if `α > 0`, `S₀ > 0` and `z` is integrable with mean `0` and not almost surely
 -- constant, then for `t > 0` the expectation of `e^{α z S₀ t}` in `[0, ∞]` exceeds `1`.
-theorem one_lt_lintegral_exp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+private theorem one_lt_lintegral_exp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {z : Ω → ℝ} {α S₀ t : ℝ} (hα : 0 < α) (hS₀ : 0 < S₀)
     (hz : Integrable z P) (hz0 : ∫ ω, z ω ∂P = 0) (hnc : ¬∃ c, z =ᵐ[P] fun _ => c) (ht : 0 < t) :
     1 < ∫⁻ ω, ENNReal.ofReal (exp (α * S₀ * t * z ω)) ∂P := by
@@ -162,7 +168,7 @@ theorem one_lt_lintegral_exp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 -- Item 2, real form: under the same hypotheses, if `e^{α z S₀ t}` is integrable, then
 -- `1 < mgf z P (α S₀ t)`.
-theorem one_lt_mgf {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+private theorem one_lt_mgf {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {z : Ω → ℝ} {α S₀ t : ℝ} (hα : 0 < α) (hS₀ : 0 < S₀) (hz : Integrable z P)
     (hz0 : ∫ ω, z ω ∂P = 0) (hnc : ¬∃ c, z =ᵐ[P] fun _ => c) (ht : 0 < t)
     (hexp : Integrable (fun ω => exp (α * S₀ * t * z ω)) P) :
@@ -172,7 +178,7 @@ theorem one_lt_mgf {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
 
 -- Item 3: for the contact rate `β` and the initial prevalence `I₀ + μ z`, with `z` integrable,
 -- the expectation of the early-phase prevalence is `(I₀ + μ E[z]) e^{(β S₀ - γ) t}`.
-theorem integral_earlyPrevalence_initial {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+private theorem integral_earlyPrevalence_initial {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {z : Ω → ℝ} (hz : Integrable z P) (β γ S₀ I₀ μ t : ℝ) :
     ∫ ω, earlyPrevalence β γ S₀ (I₀ + μ * z ω) t ∂P =
       (I₀ + μ * ∫ ω, z ω ∂P) * exp ((β * S₀ - γ) * t) := by
@@ -189,8 +195,8 @@ variable {ι : Type*} [Fintype ι] {p b g : ι → ℝ} {N : ℝ} {S I R : ι �
 -- `N`, for every `k`, and let `p_k` be real weights. At a time `t ≥ 0` with
 -- `S̄(t) = ∑ p_k S_k(t) ≠ 0`, the weighted means and the subclasses `p_k I_k` satisfy the
 -- multi-compartment system with rates `β̃_k = S_k(t) b_k / S̄(t)` and `g_k`.
-theorem hasDerivAt_expected (h : ∀ k, SIR.IsSolution (b k) (g k) N (S k) (I k) (R k)) {t : ℝ}
-    (ht : 0 ≤ t) (hS : ∑ k, p k * S k t ≠ 0) :
+private theorem hasDerivAt_expected (h : ∀ k, SIR.IsSolution (b k) (g k) N (S k) (I k) (R k))
+    {t : ℝ} (ht : 0 ≤ t) (hS : ∑ k, p k * S k t ≠ 0) :
     HasDerivAt (fun s => ∑ k, p k * S k s)
         (-((∑ k, p k * S k t) *
           (∑ k, S k t * b k / (∑ j, p j * S j t) * (p k * I k t)) / N)) t ∧
@@ -239,7 +245,7 @@ end Expected
 -- Item 4 for two realizations: with `I_d = p₁ I₁` and `I_u = p₂ I₂`, at a time `t ≥ 0` with
 -- `S̄(t) = p₁ S₁(t) + p₂ S₂(t) ≠ 0`, `(S̄, I_d, I_u, R̄)` satisfies the detected/undetected system
 -- with rates `β̃_i = S_i(t) b_i / S̄(t)` and `g_i`.
-theorem hasDerivAt_expected_two {p₁ p₂ b₁ b₂ g₁ g₂ N : ℝ} {S₁ I₁ R₁ S₂ I₂ R₂ : ℝ → ℝ}
+private theorem hasDerivAt_expected_two {p₁ p₂ b₁ b₂ g₁ g₂ N : ℝ} {S₁ I₁ R₁ S₂ I₂ R₂ : ℝ → ℝ}
     (h₁ : SIR.IsSolution b₁ g₁ N S₁ I₁ R₁) (h₂ : SIR.IsSolution b₂ g₂ N S₂ I₂ R₂) {t : ℝ}
     (ht : 0 ≤ t) (hS : p₁ * S₁ t + p₂ * S₂ t ≠ 0) :
     HasDerivAt (fun s => p₁ * S₁ s + p₂ * S₂ s)
@@ -266,8 +272,11 @@ theorem hasDerivAt_expected_two {p₁ p₂ b₁ b₂ g₁ g₂ N : ℝ} {S₁ I�
       ((h₂.hasDerivAt_removed t ht).const_mul p₂) using 1
     ring
 
--- If the weights are nonnegative and sum to `1` and every `S_k(0) > 0`, then along solutions of
--- the SIR model the weighted mean `∑ p_k S_k(t)` is positive at every `t ≥ 0`.
+/-- **Positive mean susceptible fraction.** Let `ι` be a finite type, and for every `k : ι` let
+`(S_k, I_k, R_k)` solve `SIR.IsSolution (b k) (g k) N`. If the weights `p_k` are nonnegative with
+`∑ p_k = 1` and `S_k(0) > 0` for every `k`, then `∑ p_k S_k(t) > 0` for every `t ≥ 0`.
+
+Source: derived here from `MathlibExt.Biology.Epidemiology.SIR.IsSolution.susceptible_pos_iff`. -/
 theorem sum_mul_susceptible_pos {ι : Type*} [Fintype ι] {p b g : ι → ℝ} {N : ℝ}
     {S I R : ι → ℝ → ℝ} (h : ∀ k, SIR.IsSolution (b k) (g k) N (S k) (I k) (R k))
     (hp : ∀ k, 0 ≤ p k) (hp1 : ∑ k, p k = 1) (hS0 : ∀ k, 0 < S k 0) {t : ℝ} (ht : 0 ≤ t) :
