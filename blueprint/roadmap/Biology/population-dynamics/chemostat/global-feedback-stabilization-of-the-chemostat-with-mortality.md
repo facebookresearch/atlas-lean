@@ -12,13 +12,13 @@ $$ D(X,S) = \frac{D^*\mu(S)X}{\mu(S^*)X^*} + \frac{\delta b}{\mu(S^*)^{1+\alpha}
 
 makes $(X^*, S^*)$ globally asymptotically stable on the whole open quadrant $(0,\infty)\times(0,S_{\mathrm{in}})$; if moreover $\alpha > 0$, the equilibrium is also locally exponentially stable. For $b = 0$ the feedback reduces to $D = p_0\mu(S)X/X^*$ (the equilibrium gives $p_0\mu(S^*) = D^*$), which is the known law $D = \mu(S)X/X^*$ when $p_0 = 1$.
 
-## Depends on
-
-- [Chemostat equilibria and the washout threshold](chemostat-equilibria-and-washout.md)
-
 ## Expansion
 
 The logarithmic coordinates $x_1 = \ln\big(\mu(S^*)X/(D^*(S_{\mathrm{in}}-S))\big)$ and $x_2 = \ln\big(S(S_{\mathrm{in}}-S^*)/(S^*(S_{\mathrm{in}}-S))\big)$ map the open state space diffeomorphically onto $\mathbb{R}^2$ and the equilibrium to the origin, so global stability on $\mathbb{R}^2$ is global stability for all positive concentrations. The first feedback term cancels the substrate equation's coupling as in the mortality-free case; the second, nonnegative and bounded term raises the dilution when the substrate is depleted ($S < S^*$), which prevents biomass from being trapped in nutrient-poor states where mortality would drive it to extinction. A control Lyapunov function built in these coordinates, with assumption (A) guaranteeing net growth on $[S^*, S_{\mathrm{in}}]$, proves global attractivity.
+
+Statement prerequisites:
+
+- [Chemostat equilibria and the washout threshold](chemostat-equilibria-and-washout.md)
 
 ## Sources
 
