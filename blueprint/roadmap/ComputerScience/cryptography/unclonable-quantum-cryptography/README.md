@@ -30,3 +30,4 @@ The error rate that an intercept-resend eavesdropper induces in the BB84 key-dis
 - [Wiesner two-register acceptance probability](double-accept-prob.md)
 - [Joint acceptance at a recorded serial](double-accept-prob-of-record.md)
 - [Joint acceptance at an unknown serial](double-accept-prob-of-unknown.md)
+- [Verification and double acceptance in Wiesner's quantum money as measurements](verify-prob-double-accept-prob-eq-measur.md)
