@@ -16,7 +16,7 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Sharkovsky order on the positive integers](sharkovsky-order.md)
 - [Sharkovsky forcing theorem](sharkovsky-forcing-theorem.md)
 - [Sharkovsky period-spectrum realization theorem](sharkovsky-period-spectrum-realization.md)
-- [Feigenbaum renormalization and period-doubling universality](feigenbaum-renormalization-and-period-doubling-universality.md)
+- [Feigenbaum's renormalization fixed point and its hyperbolicity](feigenbaum-renormalization-and-period-doubling-universality.md)
 
 ## Hyperbolic chaos, SRB measures, and dimension
 
@@ -27,8 +27,7 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Lyapunov spectrum of a smooth dynamical system](lyapunov-spectrum-of-a-smooth-dynamical-system.md)
 - [Kaplan–Yorke (Lyapunov) dimension](kaplan-yorke-lyapunov-dimension.md)
 - [Kaplan–Yorke dimension upper bound (planar case)](kaplan-yorke-dimension-upper-bound.md)
-- [Equality in the Kaplan–Yorke bound (planar case)](kaplan-yorke-dimension-equality-planar.md)
-- [Ledrappier's Lyapunov dimension upper bound](ledrappier-lyapunov-dimension-upper-bound.md)
+- [Equality in the Kaplan–Yorke bound when the entropy equals the positive exponent (planar case)](kaplan-yorke-dimension-equality-planar.md)
 
 ## Related topics
 
