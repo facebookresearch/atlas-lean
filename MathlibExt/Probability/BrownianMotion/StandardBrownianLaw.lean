@@ -55,27 +55,24 @@ theorem IsStandardBrownianMotion.integral_increment_eq_zero
     (integral P fun omega => B t omega - B s omega) = 0 := by
   rw [(hB.increment_law s t hst).integral_eq, integral_id_gaussianReal]
 
+/-- For a standard Brownian motion `B`, `B_t` has the Gaussian law `N(0, |t|)`. -/
+private theorem IsStandardBrownianMotion.hasLaw_gaussianReal
+    (hB : IsStandardBrownianMotion B P) (t : Real) :
+    HasLaw (B t) (gaussianReal 0 |t|.toNNReal) P := by
+  have hstart : B t =ᵐ[P] fun omega => B t omega - B 0 omega := by
+    filter_upwards [hB.start] with omega homega
+    simp [homega]
+  rcases le_total 0 t with ht | ht
+  · simpa [abs_of_nonneg ht] using (hB.increment_law 0 t ht).congr hstart
+  · have h := ProbabilityTheory.gaussianReal_neg (hB.increment_law t 0 ht)
+    simp only [Pi.neg_def, neg_sub] at h
+    simpa [abs_of_nonpos ht] using h.congr hstart
+
 /-- `E B_t = 0`. -/
 theorem IsStandardBrownianMotion.integral_eq_zero
     (hB : IsStandardBrownianMotion B P) (t : Real) :
     (integral P fun omega => B t omega) = 0 := by
-  rcases le_total 0 t with ht | ht
-  · calc
-      (integral P fun omega => B t omega) =
-          (integral P fun omega => B t omega - B 0 omega) := by
-            apply integral_congr_ae
-            filter_upwards [hB.start] with omega homega
-            simp [homega]
-      _ = 0 := hB.integral_increment_eq_zero ht
-  · have hneg : (integral P fun omega => -B t omega) = 0 := by
-      calc
-        (integral P fun omega => -B t omega) =
-            (integral P fun omega => B 0 omega - B t omega) := by
-              apply integral_congr_ae
-              filter_upwards [hB.start] with omega homega
-              simp [homega]
-        _ = 0 := hB.integral_increment_eq_zero ht
-    simpa only [integral_neg, neg_eq_zero] using hneg
+  rw [(hB.hasLaw_gaussianReal t).integral_eq, integral_id_gaussianReal]
 
 /-- `Var (B_t - B_s) = t - s` for `s ≤ t`. -/
 theorem IsStandardBrownianMotion.variance_increment
@@ -88,22 +85,8 @@ theorem IsStandardBrownianMotion.variance_increment
 theorem IsStandardBrownianMotion.variance_eq_abs
     (hB : IsStandardBrownianMotion B P) (t : Real) :
     Var[B t; P] = |t| := by
-  rcases le_total 0 t with ht | ht
-  · rw [abs_of_nonneg ht]
-    calc
-      Var[B t; P] = Var[fun omega => B t omega - B 0 omega; P] := by
-        apply variance_congr
-        filter_upwards [hB.start] with omega homega
-        simp [homega]
-      _ = t := by simpa using hB.variance_increment ht
-  · rw [abs_of_nonpos ht]
-    calc
-      Var[B t; P] = Var[fun omega => -B t omega; P] := variance_fun_neg.symm
-      _ = Var[fun omega => B 0 omega - B t omega; P] := by
-        apply variance_congr
-        filter_upwards [hB.start] with omega homega
-        simp [homega]
-      _ = -t := by simpa using hB.variance_increment ht
+  rw [(hB.hasLaw_gaussianReal t).variance_eq, variance_id_gaussianReal]
+  simp
 
 /-- `Cov(B_s, B_t) = (|s| + |t| - |t - s|) / 2`. -/
 theorem IsStandardBrownianMotion.covariance_eq

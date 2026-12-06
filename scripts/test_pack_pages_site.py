@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import os
 import posixpath
@@ -49,7 +50,7 @@ SITE = {
     "dependencies/map/index.html": ('<!doctype html>\n<html lang="en">\n<head>\n<title>ATLAS roadmap · map</title>\n'
                                     '<script defer src="../../javascripts/project-map.js"></script>\n</head>\n'
                                     '<body class="pm-page"></body>\n</html>\n'),
-    # The catalog names each scope's graph data, which readers of the catalog may fetch.
+    # The catalog names each scope's graph data, which the explorer fetches; the copy stores it gzipped.
     "dependencies/index.json": json.dumps({"nodes": [{"id": "roadmap", "title": "ATLAS roadmap"}] * 50 + [
         {"id": "Logic/first-order-syntax", "data_url": "scopes/Logic/first-order-syntax.json"}]}),
     "dependencies/scopes/Logic/first-order-syntax.json": json.dumps({"nodes": [{"id": "Logic"}] * 50}),
@@ -70,11 +71,17 @@ SITE = {
     "assets/stylesheets/main.css": "body { margin: 0 }\n",
     "stylesheets/mathlib.css": ".ml-decl { margin: 0 }\n",
 }
+# The wiki layer names the catalog's SHA-256, which the explorer compares with that of the catalog it fetched.
+SITE["dependencies/wiki-links.json"] = json.dumps({
+    "schema": "autoform-wiki-links/v1", "availability": "complete", "references": [[50, 0]], "unavailable_sources": [],
+    "index_sha256": hashlib.sha256(SITE["dependencies/index.json"].encode()).hexdigest()})
 PACKED = ["mathlib/Topology.Basic.html", "mathlib/Topology/topological-spaces/index.html", "mathlib/index.html",
           "roadmap/index.html", "roadmap/Logic/first-order-syntax/index.html"]
 EXPLORER = ["index.html", "coverage/index.html", "dependencies/map/index.html"]
 DATA = ["dependencies/map/data/parts/0f.json", "dependencies/map/data/relations.json",
-        "dependencies/map/data/search.json"]
+        "dependencies/map/data/search.json", "dependencies/scopes/Logic/first-order-syntax.json"]
+# The files that pack changes in place: the catalog's data_url values and the wiki layer's digest of the catalog.
+REWRITTEN = ["dependencies/index.json", "dependencies/wiki-links.json"]
 # A relative address in an attribute that a browser follows or loads: a link, a preload or a script.
 LINK = re.compile(r'\s(?:href|src)="(?![a-z]+:|/|#)([^"#?]*)')
 
@@ -109,12 +116,11 @@ class PackTests(unittest.TestCase):
             self.assertEqual(posixpath.normpath(posixpath.join(posixpath.dirname(path), src)), packing.LOADER_PATH)
             self.assertEqual(stored, posixpath.basename(path) + ".gz")
             self.assertEqual(small.count("<script"), 1)
-            # A note that says why the page needs JavaScript: shown at once without it, after two seconds with it.
-            self.assertIn("<p>This page is stored compressed", small)
-            self.assertIn("animation:shown 0s 2s forwards", small)
-            self.assertIn("<noscript><style>p{animation:none;visibility:visible}</style></noscript>", small)
+            # A note that says why the page needs JavaScript, shown after two seconds, in one block of the archive.
+            self.assertIn("<p>This page is stored compressed: it opens with JavaScript.</p>", small)
+            self.assertIn("p{animation:h 2s step-end}@keyframes h{0%{visibility:hidden}}", small)
             self.assertLess(small.index("<p>"), small.index("<script"))
-            self.assertLess(len(small), 1000)
+            self.assertLessEqual(len(small.encode()), 512)
         self.assertIn('src="../../../javascripts/pages-packing.js" data-packed-page="index.html.gz"',
                       (self.out / "mathlib/Topology/topological-spaces/index.html").read_text())
 
@@ -133,9 +139,7 @@ class PackTests(unittest.TestCase):
         self.assertTrue(all(packing.is_data(path) for path in DATA))
         # The map's index, which pages preload, and the data that pages link to or that is read outside the site stay
         # as built.
-        for path in ("dependencies/map/data/index.json", "dependencies/index.json",
-                     "dependencies/scopes/Logic/first-order-syntax.json", "publication.json", "tasks.json",
-                     "search/search_index.json"):
+        for path in ("dependencies/map/data/index.json", "publication.json", "tasks.json", "search/search_index.json"):
             self.assertFalse(packing.is_data(path), path)
             self.assertEqual((self.out / path).read_bytes(), (self.site / path).read_bytes(), path)
             self.assertFalse((self.out / f"{path}.gz").exists(), path)
@@ -143,25 +147,52 @@ class PackTests(unittest.TestCase):
     def test_every_other_file_is_copied_unchanged_and_the_loader_is_added(self):
         packed = tree(self.out)
         for path, content in SITE.items():
-            if path not in PACKED + EXPLORER + DATA:
+            if path not in PACKED + EXPLORER + DATA + REWRITTEN:
                 self.assertEqual(packed[path], content.encode(), path)
         self.assertEqual(packed[packing.LOADER_PATH], (ROOT / "scripts" / "pages_packing.js").read_bytes())
         self.assertEqual(set(packed),
                          set(SITE) - set(DATA) | {f"{p}.gz" for p in PACKED + DATA} | {packing.LOADER_PATH})
         # Every address a page links to, preloads or loads still has its file: the data download, the map's index and
-        # the Mathlib page's small page among them. So does every scope file that the catalog names.
+        # the Mathlib page's small page among them. So does every file that the copy's catalog names.
         links = set()
         for path, content in SITE.items():
             if path.endswith(".html"):
                 links |= {posixpath.normpath(posixpath.join(posixpath.dirname(path), href))
                           for href in LINK.findall(content)}
-        catalog = json.loads(SITE["dependencies/index.json"])["nodes"]
+        catalog = json.loads(packed["dependencies/index.json"])["nodes"]
         links |= {posixpath.join("dependencies", node["data_url"]) for node in catalog if "data_url" in node}
         for link in ("dependencies/index.json", "dependencies/map/data/index.json", "mathlib/Topology.Basic.html",
-                     "dependencies/scopes/Logic/first-order-syntax.json"):
+                     "dependencies/scopes/Logic/first-order-syntax.json.gz"):
             self.assertIn(link, links)
         for link in links:
             self.assertIn(link + "index.html" if link.endswith("/") else link, packed)
+
+    def test_the_catalog_names_the_explorer_s_data_by_its_stored_address_and_the_wiki_layer_stays_bound_to_it(self):
+        site = (self.site / "dependencies/index.json").read_bytes()
+        catalog = (self.out / "dependencies/index.json").read_bytes()
+        # The catalog stays plain at its address; only the data_url of the stored scope file changes, by ".gz".
+        self.assertFalse(packing.is_data("dependencies/index.json"))
+        self.assertFalse((self.out / "dependencies/index.json.gz").exists())
+        self.assertEqual(catalog, site.replace(b'"scopes/Logic/first-order-syntax.json"',
+                                               b'"scopes/Logic/first-order-syntax.json.gz"', 1))
+        # The wiki layer names the SHA-256 of the copy's catalog, and nothing else in it changes.
+        links = (self.out / "dependencies/wiki-links.json").read_bytes()
+        digests = [hashlib.sha256(data).hexdigest().encode() for data in (site, catalog)]
+        self.assertEqual(json.loads(links)["index_sha256"], digests[1].decode())
+        self.assertEqual(links, (self.site / "dependencies/wiki-links.json").read_bytes().replace(*digests))
+        # A layer bound to another catalog is left as it is.
+        stale = links.replace(digests[1], b"0" * 64)
+        self.assertEqual(packing.pages_wiki_links(stale, site), stale)
+        # The change is made on the bytes, before a query or a fragment, and only to a data_url that names a stored
+        # data file; a "data_url" inside a string is text.
+        before = (b'{"nodes":[{"data_url":"../dependencies.json"},{"data_url":"scopes\\/a%20b.json?v=2#n"},'
+                  b'{"data_url" : "chapters/C.json","title":"a \\"data_url\\":\\"scopes/b.json\\""},'
+                  b'{"data_url":"https://example.test/dependencies/scopes/c.json"},{"data_url":"scopes/d.html"}]}')
+        after = packing.pages_catalog(before)
+        self.assertEqual(after, before.replace(b"a%20b.json", b"a%20b.json.gz").replace(b"C.json", b"C.json.gz"))
+        self.assertEqual(json.loads(after)["nodes"][1]["data_url"], "scopes/a%20b.json.gz?v=2#n")
+        self.assertEqual([name for _found, name in packing.stored_urls(before)],
+                         ["dependencies/scopes/a b.json", "dependencies/chapters/C.json"])
 
     def test_check_passes_and_packing_is_deterministic(self):
         self.assertEqual(packing.check(self.site, self.out), [])
@@ -172,17 +203,19 @@ class PackTests(unittest.TestCase):
         stored = sum((self.out / p).stat().st_size + (self.out / f"{p}.gz").stat().st_size for p in PACKED)
         deflated = sum((self.out / f"{p}.gz").stat().st_size for p in DATA)
         loaded = sum((self.out / p).stat().st_size for p in EXPLORER)
-        pages, data, others = (sum(sizes[p] for p in paths) for paths in (PACKED, DATA, EXPLORER))
+        pages, data, others, rewritten = (sum(sizes[p] for p in paths) for paths in (PACKED, DATA, EXPLORER, REWRITTEN))
         total = sum(len(content) for content in tree(self.out).values())
         self.assertEqual(self.report, [
             f"pages under mathlib/ and roadmap/: 5 pages, {pages:,} bytes, stored with their small pages in "
             f"{stored:,} bytes",
-            f"the map's data under dependencies/map/data/, but its index.json: 3 files, {data:,} bytes, stored in "
-            f"{deflated:,} bytes",
+            f"the data under dependencies/map/data/, dependencies/scopes/, dependencies/chapters/ but the map's "
+            f"index.json: 4 files, {data:,} bytes, stored in {deflated:,} bytes",
             f"other pages that run the explorer or the map, loading {packing.LOADER_PATH} first: 3 pages, "
             f"{others:,} -> {loaded:,} bytes",
-            f"other files, copied unchanged: {len(SITE) - 11} files, {sum(sizes.values()) - pages - data - others:,} "
-            f"bytes",
+            f"dependencies/index.json, with .gz after its 1 data_url values of stored files, and "
+            f"dependencies/wiki-links.json, bound to it: 2 files, {rewritten:,} -> {rewritten + 3:,} bytes",
+            f"other files, copied unchanged: {len(SITE) - 14} files, "
+            f"{sum(sizes.values()) - pages - data - others - rewritten:,} bytes",
             f"site: {len(SITE)} files, {sum(sizes.values()):,} bytes -> {len(SITE) + 6} files, {total:,} bytes, "
             f"with {packing.LOADER_PATH}",
         ])
@@ -237,6 +270,15 @@ class PackTests(unittest.TestCase):
         def plain_data(out):
             shutil.copyfile(self.site / map_part, out / map_part)
 
+        def plain_catalog(out):
+            shutil.copyfile(self.site / "dependencies/index.json", out / "dependencies/index.json")
+
+        def missing_scope(out):
+            (out / f"{DATA[3]}.gz").unlink()
+
+        def stale_wiki_links(out):
+            shutil.copyfile(self.site / "dependencies/wiki-links.json", out / "dependencies/wiki-links.json")
+
         def stored_index(out):
             (out / f"{map_index}.gz").write_bytes(packing.deflate((out / map_index).read_bytes()))
             (out / map_index).unlink()
@@ -260,6 +302,9 @@ class PackTests(unittest.TestCase):
             bad_data: f"{map_part}.gz: not gzip", other_data: f"{map_part}.gz: does not inflate to",
             missing_data: f"{map_part}.gz: missing",
             plain_data: f"{map_part}: copied plain, though it is stored as {map_part}.gz",
+            plain_catalog: "dependencies/index.json: is not the site's file with .gz after each data_url",
+            missing_scope: f"dependencies/index.json: a data_url names {DATA[3]}.gz, which is not a file",
+            stale_wiki_links: "dependencies/wiki-links.json: is not the site's file bound to the packed",
             stored_index: f"{map_index}: missing",
             changed_loader: f"{packing.LOADER_PATH}: not scripts/pages_packing.js",
             extra: "mathlib/extra.html: not a file of the packed site", link: "assets/link.css: a symbolic link",
@@ -387,7 +432,10 @@ class LoaderTests(unittest.TestCase):
 const fs = require("fs"), vm = require("vm"), zlib = require("zlib");
 const [loaderPath, site, pathsJSON] = process.argv.slice(1);
 const stored = {[site + "roadmap/Logic/index.html.gz"]: zlib.gzipSync("<p>Logic</p>"),
-                [site + "dependencies/map/data/parts/0f.json.gz"]: zlib.gzipSync('{"parts": {"Logic": {}}}')};
+                [site + "dependencies/map/data/parts/0f.json.gz"]: zlib.gzipSync('{"parts": {"Logic": {}}}'),
+                [site + "dependencies/scopes/Logic/x.json.gz"]: zlib.gzipSync('{"nodes": []}'),
+                [site + "dependencies/chapters/Logic.json.gz"]: zlib.gzipSync('{"nodes": [1]}'),
+                [site + "dependencies/other/x.json.gz"]: zlib.gzipSync('{"other": true}')};
 const calls = [];
 async function server(input, init) {
   const request = new Request(input, init);
@@ -444,6 +492,16 @@ vm.runInContext(loader, context);  // loaded twice: the fetch is wrapped once
   out.mapMissing = (await window.fetch(site + "dependencies/map/data/parts/aa.json")).status;
   response = await window.fetch(site + "dependencies/scopes/Logic/x.json", {credentials: "same-origin"});
   out.scope = await response.text();
+  // The copy's catalog names the explorer's data by its stored address, which is answered the same way; the .gz
+  // address of a file that is not stored data is fetched as it is.
+  response = await window.fetch(site + "dependencies/scopes/Logic/x.json.gz", {credentials: "same-origin"});
+  out.scopeStored = [response.status, response.headers.get("Content-Type"), response.url, await response.text()];
+  out.indexStored = (await window.fetch(site + "dependencies/map/data/index.json.gz")).status;
+  response = await window.fetch(site + "dependencies/chapters/Logic.json.gz", {credentials: "same-origin"});
+  out.chapterStored = [response.status, response.headers.get("Content-Type"), response.url, await response.text()];
+  // Outside the stored data, a .json and its .gz are fetched as they are: neither is inflated.
+  out.otherPlain = await (await window.fetch(site + "dependencies/other/x.json")).text();
+  out.otherStored = (await window.fetch(site + "dependencies/other/x.json.gz")).headers.get("Content-Type");
   out.calls = calls.splice(0);
   for (const path of JSON.parse(pathsJSON)) await window.fetch(site + path);
   out.rule = calls.map(call => call[1].slice(site.length));
@@ -504,13 +562,17 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
             self.assertEqual(out[key], "plain", key)
         self.assertEqual(out["getRequest"], "<p>Logic</p>")
         self.assertEqual(out["relative"], "<p>Logic</p>")
-        # The map's data comes back inflated as JSON, again with no URL of its own; the map's index, which pages
-        # preload, and the explorer's scope files are fetched as they are.
+        # The map's data comes back inflated as JSON, again with no URL of its own, and so do the explorer's scope
+        # files; the map's index, which pages preload, is fetched as it is.
         self.assertEqual(out["mapPart"], [200, "application/json; charset=utf-8", "", False, {"parts": {"Logic": {}}}])
         self.assertEqual(out["mapRead"], [f"{site}dependencies/map/data/parts/0f.json", '{"parts": {"Logic": {}}}'])
         self.assertEqual(out["mapIndex"], "plain")
         self.assertEqual(out["mapMissing"], 404)
-        self.assertEqual(out["scope"], "plain")
+        self.assertEqual(out["scope"], '{"nodes": []}')
+        self.assertEqual(out["scopeStored"], [200, "application/json; charset=utf-8", "", '{"nodes": []}'])
+        self.assertEqual(out["indexStored"], 404)
+        self.assertEqual(out["chapterStored"], [200, "application/json; charset=utf-8", "", '{"nodes": [1]}'])
+        self.assertEqual([out["otherPlain"], out["otherStored"]], ["plain", "application/gzip"])
         stored = ["same-origin", False, "error", None]
         self.assertEqual(out["calls"], [
             ["GET", f"{site}roadmap/Logic/index.html.gz?v=2", *stored],
@@ -529,7 +591,12 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
             ["GET", f"{site}dependencies/map/data/parts/0f.json.gz", *stored],
             ["GET", f"{site}dependencies/map/data/index.json", "same-origin", False, "follow", None],
             ["GET", f"{site}dependencies/map/data/parts/aa.json.gz", *stored],
-            ["GET", f"{site}dependencies/scopes/Logic/x.json", "same-origin", False, "follow", None],
+            ["GET", f"{site}dependencies/scopes/Logic/x.json.gz", *stored],
+            ["GET", f"{site}dependencies/scopes/Logic/x.json.gz", *stored],
+            ["GET", f"{site}dependencies/map/data/index.json.gz", "same-origin", False, "follow", None],
+            ["GET", f"{site}dependencies/chapters/Logic.json.gz", *stored],
+            ["GET", f"{site}dependencies/other/x.json", "same-origin", False, "follow", None],
+            ["GET", f"{site}dependencies/other/x.json.gz", "same-origin", False, "follow", None],
         ])
         # The script fetches gzipped the pages and the data that pack_pages_site.py stores gzipped, and only those.
         expected = []

@@ -310,192 +310,127 @@ private theorem integrableOn_left_of_le
       _ = A * V := by rw [mul_inv_cancel₀ hLne, one_mul]
   have hd0 : (0 : ℝ) < c / 2 := by linarith [hc.1]
   have hdc : c / 2 < c := by linarith [hc.1]
-  have hd1 : c / 2 < 1 := by linarith [hc.1, hc.2]
-  have hsubIco : Icc (c / 2) c ⊆ Ioo (0 : ℝ) 1 := by
+  -- Below `c / 2` each tail integral `∫ y in x..e, u' y` is at least
+  -- `∫ y in (c / 2)..e, u' y > 0`, so integrability of the tail functional
+  -- forces integrability of `v'`.
+  have integrableOn_v'_of_integrableOn_tail : ∀ e ∈ Icc c c',
+      IntegrableOn (fun x => (∫ y in x..e, u' y) * v' x) (Ioo 0 c) volume →
+      IntegrableOn v' (Ioo 0 c) volume := by
+    intro e he hint
+    have hde : c / 2 < e := lt_of_lt_of_le hdc he.1
+    have hsub_de : Icc (c / 2) e ⊆ Ioo (0 : ℝ) 1 := by
+      intro y hy
+      exact ⟨lt_of_lt_of_le hd0 hy.1, lt_of_le_of_lt (hy.2.trans he.2) hc'.2⟩
+    have hη : 0 < ∫ y in (c / 2)..e, u' y := by
+      apply intervalIntegral_pos_of_pos_on _ _ hde
+      · exact (hu'_cont.mono hsub_de).intervalIntegrable_of_Icc hde.le
+      · intro y hy
+        exact hu'_pos y (hsub_de (Ioo_subset_Icc_self hy))
+    have hsub_d : Ioo 0 (c / 2) ⊆ Ioo (0 : ℝ) 1 :=
+      fun x hx => ⟨hx.1, lt_trans hx.2 (lt_trans hdc hc.2)⟩
+    have hle : ∀ᵐ x ∂(volume.restrict (Ioo 0 (c / 2))),
+        (∫ y in (c / 2)..e, u' y) * v' x ≤ (∫ y in x..e, u' y) * v' x := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
+      have hsub_xe : Icc x e ⊆ Ioo (0 : ℝ) 1 := by
+        intro y hy
+        exact ⟨lt_of_lt_of_le hx.1 hy.1, lt_of_le_of_lt (hy.2.trans he.2) hc'.2⟩
+      have hAle : (∫ y in (c / 2)..e, u' y) ≤ ∫ y in x..e, u' y := by
+        apply integral_mono_interval hx.2.le hde.le le_rfl
+        · filter_upwards [ae_restrict_mem measurableSet_Ioc] with y hy
+          exact (hu'_pos y (hsub_xe (Ioc_subset_Icc_self hy))).le
+        · exact (hu'_cont.mono hsub_xe).intervalIntegrable_of_Icc
+            (hx.2.le.trans hde.le)
+      exact mul_le_mul_of_nonneg_right hAle (hv'_pos x (hsub_d hx)).le
+    have hnn : ∀ᵐ x ∂(volume.restrict (Ioo 0 (c / 2))), 0 ≤ v' x := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
+      exact (hv'_pos x (hsub_d hx)).le
+    have hv'Iood : IntegrableOn v' (Ioo 0 (c / 2)) volume :=
+      integrableOn_of_mul_le _ _ _ _ hη (hv'_cont.mono hsub_d) measurableSet_Ioo
+        (hint.mono_set (Ioo_subset_Ioo_right hdc.le)) hle hnn
+    have hsub_dc : Icc (c / 2) c ⊆ Ioo (0 : ℝ) 1 := by
+      intro y hy
+      exact ⟨lt_of_lt_of_le hd0 hy.1, lt_of_le_of_lt hy.2 hc.2⟩
+    rw [← Set.Ioo_union_Ico_eq_Ioo hd0 hdc.le]
+    exact hv'Iood.union
+      ((hv'_cont.mono hsub_dc).integrableOn_Icc.mono_set Ico_subset_Icc_self)
+  have hsubcc' : Icc c c' ⊆ Ioo (0 : ℝ) 1 := by
     intro y hy
-    exact ⟨lt_of_lt_of_le hd0 hy.1, lt_of_le_of_lt hy.2 hc.2⟩
-  have hv'Ico : IntegrableOn v' (Ico (c / 2) c) volume :=
-    (hv'_cont.mono hsubIco).integrableOn_Icc.mono_set Ico_subset_Icc_self
+    exact ⟨lt_of_lt_of_le hc.1 hy.1, lt_of_le_of_lt hy.2 hc'.2⟩
+  -- On `(0, c)` the first functional is the tail functional of `u'` from `c`,
+  -- and the second one exceeds it by `(∫ y in c..c', u' y) * v' x`.
   have hpoint : ∀ x ∈ Ioo (0 : ℝ) c,
-      (∫ y in x..c, u y) * v x
-        = (∫ y in x..c', u' y) * v' x - (∫ y in c..c', u' y) * v' x := by
+      (∫ y in x..c, u y) * v x = (∫ y in x..c, u' y) * v' x ∧
+      (∫ y in x..c', u' y) * v' x
+        = (∫ y in x..c, u' y) * v' x + (∫ y in c..c', u' y) * v' x := by
     intro x hx
-    have hxIoo : x ∈ Ioo (0 : ℝ) 1 := ⟨hx.1, lt_trans hx.2 hc.2⟩
-    have hsub1 : Icc x c ⊆ Ioo (0 : ℝ) 1 := by
+    have hsub : Icc x c ⊆ Ioo (0 : ℝ) 1 := by
       intro y hy
       exact ⟨lt_of_lt_of_le hx.1 hy.1, lt_of_le_of_lt hy.2 hc.2⟩
-    have hsub2 : Icc x c' ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hx.1 hy.1, lt_of_le_of_lt hy.2 hc'.2⟩
-    have hsub3 : Icc c c' ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hc.1 hy.1, lt_of_le_of_lt hy.2 hc'.2⟩
-    have hi3 : IntervalIntegrable u' volume x c' :=
-      (hu'_cont.mono hsub2).intervalIntegrable_of_Icc (hx.2.le.trans hcc')
-    have hi2 : IntervalIntegrable u' volume c c' :=
-      (hu'_cont.mono hsub3).intervalIntegrable_of_Icc hcc'
-    have hscale : (∫ y in x..c, u y) = L * (∫ y in x..c, u' y) :=
-      intervalIntegral_congr_mul_of_eqOn u u' L x c hu hsub1 hx.2.le
-    have hadd : (∫ y in x..c', u' y) + (∫ y in c'..c, u' y)
-        = ∫ y in x..c, u' y :=
-      integral_add_adjacent_intervals hi3 hi2.symm
-    have hsymm : (∫ y in c'..c, u' y) = -(∫ y in c..c', u' y) :=
-      integral_symm c c'
-    rw [hscale, ← hadd, hsymm, hv x hxIoo, hcancel]
-    ring
-  have hsub_dc' : Icc (c / 2) c' ⊆ Ioo (0 : ℝ) 1 := by
-    intro y hy
-    exact ⟨lt_of_lt_of_le hd0 hy.1, lt_of_le_of_lt hy.2 hc'.2⟩
-  have hη1 : 0 < ∫ y in (c / 2)..c, u' y := by
-    apply intervalIntegral_pos_of_pos_on _ _ hdc
-    · exact (hu'_cont.mono hsubIco).intervalIntegrable_of_Icc hdc.le
-    · intro y hy
-      exact hu'_pos y (hsubIco (Ioo_subset_Icc_self hy))
-  have hη2 : 0 < ∫ y in (c / 2)..c', u' y := by
-    have hlt : c / 2 < c' := lt_of_lt_of_le hdc hcc'
-    apply intervalIntegral_pos_of_pos_on _ _ hlt
-    · exact (hu'_cont.mono hsub_dc').intervalIntegrable_of_Icc hlt.le
-    · intro y hy
-      exact hu'_pos y (hsub_dc' (Ioo_subset_Icc_self hy))
-  have hge1 : ∀ x ∈ Ioo (0 : ℝ) (c / 2),
-      (∫ y in (c / 2)..c, u' y) * v' x ≤ (∫ y in x..c, u y) * v x := by
-    intro x hx
-    have hxIoo : x ∈ Ioo (0 : ℝ) 1 :=
-      ⟨hx.1, lt_trans hx.2 (lt_trans hdc hc.2)⟩
-    have hxd : x ≤ c / 2 := hx.2.le
-    have hsub_xd : Icc x (c / 2) ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hx.1 hy.1, lt_of_le_of_lt hy.2 hd1⟩
-    have hsub_xc : Icc x c ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hx.1 hy.1, lt_of_le_of_lt hy.2 hc.2⟩
-    have hadd : (∫ y in x..(c / 2), u' y) + (∫ y in (c / 2)..c, u' y)
-        = ∫ y in x..c, u' y :=
-      integral_add_adjacent_intervals
-        ((hu'_cont.mono hsub_xd).intervalIntegrable_of_Icc hxd)
-        ((hu'_cont.mono hsubIco).intervalIntegrable_of_Icc hdc.le)
-    have hnn : 0 ≤ ∫ y in x..(c / 2), u' y := by
-      apply intervalIntegral.integral_nonneg hxd
-      intro y hy
-      exact (hu'_pos y (hsub_xd hy)).le
-    have hAle : (∫ y in (c / 2)..c, u' y) ≤ ∫ y in x..c, u' y := by
-      linarith [hadd, hnn]
-    have hscale : (∫ y in x..c, u y) = L * (∫ y in x..c, u' y) :=
-      intervalIntegral_congr_mul_of_eqOn u u' L x c hu hsub_xc
-        (hx.2.le.trans hdc.le)
-    have hF : (∫ y in x..c, u y) * v x = (∫ y in x..c, u' y) * v' x := by
-      rw [hscale, hv x hxIoo, hcancel]
-    rw [hF]
-    exact mul_le_mul_of_nonneg_right hAle (hv'_pos x hxIoo).le
-  have hge2 : ∀ x ∈ Ioo (0 : ℝ) (c / 2),
-      (∫ y in (c / 2)..c', u' y) * v' x
-        ≤ (∫ y in x..c', u' y) * v' x := by
-    intro x hx
-    have hxIoo : x ∈ Ioo (0 : ℝ) 1 :=
-      ⟨hx.1, lt_trans hx.2 (lt_trans hdc hc.2)⟩
-    have hxd : x ≤ c / 2 := hx.2.le
-    have hsub_xd : Icc x (c / 2) ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hx.1 hy.1, lt_of_le_of_lt hy.2 hd1⟩
-    have hlt : c / 2 < c' := lt_of_lt_of_le hdc hcc'
-    have hadd : (∫ y in x..(c / 2), u' y) + (∫ y in (c / 2)..c', u' y)
-        = ∫ y in x..c', u' y :=
-      integral_add_adjacent_intervals
-        ((hu'_cont.mono hsub_xd).intervalIntegrable_of_Icc hxd)
-        ((hu'_cont.mono hsub_dc').intervalIntegrable_of_Icc hlt.le)
-    have hnn : 0 ≤ ∫ y in x..(c / 2), u' y := by
-      apply intervalIntegral.integral_nonneg hxd
-      intro y hy
-      exact (hu'_pos y (hsub_xd hy)).le
-    have hAle : (∫ y in (c / 2)..c', u' y) ≤ ∫ y in x..c', u' y := by
-      linarith [hadd, hnn]
-    exact mul_le_mul_of_nonneg_right hAle (hv'_pos x hxIoo).le
+    constructor
+    · rw [intervalIntegral_congr_mul_of_eqOn u u' L x c hu hsub hx.2.le,
+        hv x ⟨hx.1, lt_trans hx.2 hc.2⟩, hcancel]
+    · rw [← integral_add_adjacent_intervals
+        ((hu'_cont.mono hsub).intervalIntegrable_of_Icc hx.2.le)
+        ((hu'_cont.mono hsubcc').intervalIntegrable_of_Icc hcc')]
+      ring
+  -- On `[c, c']` the second functional is continuous, so only `(0, c)` matters.
+  have hF'cont : ContinuousOn (fun x => (∫ y in x..c', u' y) * v' x)
+      (Icc c c') := by
+    have hinner : ContinuousOn (fun x => ∫ y in x..c', u' y)
+        (Icc c c') := by
+      apply continuousOn_intervalIntegral_left u' c' (Icc c c') hu'_cont
+        hsubcc'
+      intro x hx
+      have hsubx : Icc x c' ⊆ Ioo (0 : ℝ) 1 := by
+        intro y hy
+        exact ⟨lt_of_lt_of_le (lt_of_lt_of_le hc.1 hx.1) hy.1,
+          lt_of_le_of_lt hy.2 hc'.2⟩
+      exact (hu'_cont.mono hsubx).intervalIntegrable_of_Icc hx.2
+    exact hinner.mul (hv'_cont.mono hsubcc')
+  have hrestrict :
+      IntegrableOn (fun x => (∫ y in x..c', u' y) * v' x) (Ioo 0 c') volume ↔
+      IntegrableOn (fun x => (∫ y in x..c', u' y) * v' x) (Ioo 0 c) volume := by
+    refine ⟨fun h => h.mono_set (Ioo_subset_Ioo_right hcc'), fun h => ?_⟩
+    rw [← Set.Ioo_union_Ico_eq_Ioo hc.1 hcc']
+    exact h.union (hF'cont.integrableOn_Icc.mono_set Ico_subset_Icc_self)
+  rw [integrableOn_congr_fun (fun x hx => (hpoint x hx).1) measurableSet_Ioo,
+    hrestrict]
   constructor
   · intro hFc
-    have hFav : IntegrableOn (fun x => (∫ y in x..c, u y) * v x)
-        (Ioo 0 (c / 2)) volume :=
-      hFc.mono_set (fun x hx => ⟨hx.1, lt_trans hx.2 hdc⟩)
-    have hle1 : ∀ᵐ x ∂(volume.restrict (Ioo 0 (c / 2))),
-        (∫ y in (c / 2)..c, u' y) * v' x
-          ≤ (∫ y in x..c, u y) * v x := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      exact hge1 x hx
-    have hnn1 : ∀ᵐ x ∂(volume.restrict (Ioo 0 (c / 2))), 0 ≤ v' x := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      exact (hv'_pos x ⟨hx.1, lt_trans hx.2 (lt_trans hdc hc.2)⟩).le
-    have hv'Iood : IntegrableOn v' (Ioo 0 (c / 2)) volume :=
-      integrableOn_of_mul_le _ _ _ _ hη1
-        (hv'_cont.mono
-          (fun x hx => ⟨hx.1, lt_trans hx.2 (lt_trans hdc hc.2)⟩))
-        measurableSet_Ioo hFav hle1 hnn1
-    have hv'Ioo : IntegrableOn v' (Ioo 0 c) volume := by
-      rw [← Set.Ioo_union_Ico_eq_Ioo hd0 hdc.le]
-      exact hv'Iood.union hv'Ico
     have hCv' : IntegrableOn (fun x => (∫ y in c..c', u' y) * v' x)
         (Ioo 0 c) volume :=
-      Integrable.const_mul hv'Ioo _
-    have hD : IntegrableOn (fun x => (∫ y in x..c', u' y) * v' x)
-        (Ioo 0 c) volume := by
-      have hadd2 := hFc.add hCv'
-      refine IntegrableOn.congr_fun_ae hadd2 ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      simp only [Pi.add_apply]
-      have h := hpoint x hx
-      rw [h]
-      ring
-    have hsubcc' : Icc c c' ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hc.1 hy.1, lt_of_le_of_lt hy.2 hc'.2⟩
-    have hF'cont : ContinuousOn (fun x => (∫ y in x..c', u' y) * v' x)
-        (Icc c c') := by
-      have hinner : ContinuousOn (fun x => ∫ y in x..c', u' y)
-          (Icc c c') := by
-        apply continuousOn_intervalIntegral_left u' c' (Icc c c') hu'_cont
-          hsubcc'
-        intro x hx
-        have hsubx : Icc x c' ⊆ Ioo (0 : ℝ) 1 := by
-          intro y hy
-          exact ⟨lt_of_lt_of_le (lt_of_lt_of_le hc.1 hx.1) hy.1,
-            lt_of_le_of_lt hy.2 hc'.2⟩
-        exact (hu'_cont.mono hsubx).intervalIntegrable_of_Icc hx.2
-      exact hinner.mul (hv'_cont.mono hsubcc')
-    have hF'Ico : IntegrableOn (fun x => (∫ y in x..c', u' y) * v' x)
-        (Ico c c') volume :=
-      hF'cont.integrableOn_Icc.mono_set Ico_subset_Icc_self
-    rw [← Set.Ioo_union_Ico_eq_Ioo hc.1 hcc']
-    exact hD.union hF'Ico
+      Integrable.const_mul (integrableOn_v'_of_integrableOn_tail c ⟨le_rfl, hcc'⟩ hFc) _
+    refine IntegrableOn.congr_fun_ae (hFc.add hCv') ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
+    exact ((hpoint x hx).2).symm
   · intro hFc'
-    have hsub' : IntegrableOn (fun x => (∫ y in x..c', u' y) * v' x)
+    have hCv' : IntegrableOn (fun x => (∫ y in c..c', u' y) * v' x)
         (Ioo 0 c) volume :=
-      hFc'.mono_set (fun x hx => ⟨hx.1, lt_of_lt_of_le hx.2 hcc'⟩)
-    have hFav' : IntegrableOn (fun x => (∫ y in x..c', u' y) * v' x)
-        (Ioo 0 (c / 2)) volume :=
-      hFc'.mono_set
-        (fun x hx => ⟨hx.1, lt_of_lt_of_le (lt_trans hx.2 hdc) hcc'⟩)
-    have hle2 : ∀ᵐ x ∂(volume.restrict (Ioo 0 (c / 2))),
-        (∫ y in (c / 2)..c', u' y) * v' x
-          ≤ (∫ y in x..c', u' y) * v' x := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      exact hge2 x hx
-    have hnn2 : ∀ᵐ x ∂(volume.restrict (Ioo 0 (c / 2))), 0 ≤ v' x := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      exact (hv'_pos x ⟨hx.1, lt_trans hx.2 (lt_trans hdc hc.2)⟩).le
-    have hv'Iood' : IntegrableOn v' (Ioo 0 (c / 2)) volume :=
-      integrableOn_of_mul_le _ _ _ _ hη2
-        (hv'_cont.mono
-          (fun x hx => ⟨hx.1, lt_trans hx.2 (lt_trans hdc hc.2)⟩))
-        measurableSet_Ioo hFav' hle2 hnn2
-    have hv'Ioo' : IntegrableOn v' (Ioo 0 c) volume := by
-      rw [← Set.Ioo_union_Ico_eq_Ioo hd0 hdc.le]
-      exact hv'Iood'.union hv'Ico
-    have hCv'' : IntegrableOn (fun x => (∫ y in c..c', u' y) * v' x)
-        (Ioo 0 c) volume :=
-      Integrable.const_mul hv'Ioo' _
-    have hsub2 := hsub'.sub hCv''
-    refine IntegrableOn.congr_fun_ae hsub2 ?_
+      Integrable.const_mul (integrableOn_v'_of_integrableOn_tail c' ⟨hcc', le_rfl⟩ hFc') _
+    refine IntegrableOn.congr_fun_ae (hFc'.sub hCv') ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
     simp only [Pi.sub_apply]
-    exact (hpoint x hx).symm
+    rw [(hpoint x hx).2]
+    ring
+
+/-- Reflection `x ↦ 1 - x` for a right-endpoint Feller functional: for
+`c ≤ 1`, the functional `x ↦ (∫ y in c..x, u y) * v x` is integrable on
+`Ioo c 1` iff the left-endpoint functional of the reflected densities
+`y ↦ u (1 - y)` and `x ↦ v (1 - x)` with basepoint `1 - c` is integrable on
+`Ioo 0 (1 - c)`. -/
+private theorem integrableOn_right_iff_reflect
+    (u v : ℝ → ℝ) (c : ℝ) (hc : c ≤ 1) :
+    IntegrableOn (fun x => (∫ y in c..x, u y) * v x) (Ioo c 1) volume ↔
+    IntegrableOn (fun x => (∫ y in x..(1 - c), u (1 - y)) * v (1 - x))
+      (Ioo 0 (1 - c)) volume := by
+  have hreflect := IntervalIntegrable.comp_sub_left_iff
+    (f := fun x => (∫ y in c..x, u y) * v x) (a := c) (b := 1) 1
+  rw [sub_self, IntervalIntegrable.symm_iff,
+    intervalIntegrable_iff_integrableOn_Ioo_of_le (by linarith),
+    intervalIntegrable_iff_integrableOn_Ioo_of_le hc] at hreflect
+  rw [← hreflect]
+  refine integrableOn_congr_fun (fun x _ => ?_) measurableSet_Ioo
+  simp [intervalIntegral.integral_comp_sub_left]
 
 -- Right-endpoint Feller finiteness is preserved under rescaling of the two
 -- densities by reciprocal positive constants, for ordered basepoints.
@@ -517,197 +452,27 @@ private theorem integrableOn_right_of_le
     IntegrableOn (fun x => (∫ y in c..x, u y) * v x) (Ioo c 1) volume ↔
     IntegrableOn (fun x => (∫ y in c'..x, u' y) * v' x) (Ioo c' 1) volume := by
   have hLne : L ≠ 0 := ne_of_gt hL
-  have hcancel : ∀ A V : ℝ, (L * A) * (L⁻¹ * V) = A * V := by
-    intro A V
-    calc (L * A) * (L⁻¹ * V) = (L * L⁻¹) * (A * V) := by ring
-      _ = A * V := by rw [mul_inv_cancel₀ hLne, one_mul]
-  have hc'd : c' < (c' + 1) / 2 := by linarith [hc'.2]
-  have hd1 : (c' + 1) / 2 < 1 := by linarith [hc'.2]
-  have hd0 : (0 : ℝ) < (c' + 1) / 2 := by linarith [hc'.1]
-  have hsubIoc : Icc c' ((c' + 1) / 2) ⊆ Ioo (0 : ℝ) 1 := by
-    intro y hy
-    exact ⟨lt_of_lt_of_le hc'.1 hy.1, lt_of_le_of_lt hy.2 hd1⟩
-  have hv'Ioc : IntegrableOn v' (Ioc c' ((c' + 1) / 2)) volume :=
-    (hv'_cont.mono hsubIoc).integrableOn_Icc.mono_set Ioc_subset_Icc_self
-  have hpoint : ∀ x ∈ Ioo c' 1,
-      (∫ y in c..x, u y) * v x
-        = (∫ y in c'..x, u' y) * v' x + (∫ y in c..c', u' y) * v' x := by
-    intro x hx
-    have hxIoo : x ∈ Ioo (0 : ℝ) 1 :=
-      ⟨lt_trans hc.1 (lt_of_le_of_lt hcc' hx.1), hx.2⟩
-    have hcx : c ≤ x := le_trans hcc' hx.1.le
-    have hsub1 : Icc c x ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hc.1 hy.1, lt_of_le_of_lt hy.2 hx.2⟩
-    have hsub2 : Icc c' x ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hc'.1 hy.1, lt_of_le_of_lt hy.2 hx.2⟩
-    have hsub3 : Icc c c' ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hc.1 hy.1, lt_of_le_of_lt hy.2 hc'.2⟩
-    have hi1 : IntervalIntegrable u' volume c c' :=
-      (hu'_cont.mono hsub3).intervalIntegrable_of_Icc hcc'
-    have hi2 : IntervalIntegrable u' volume c' x :=
-      (hu'_cont.mono hsub2).intervalIntegrable_of_Icc hx.1.le
-    have hscale : (∫ y in c..x, u y) = L * (∫ y in c..x, u' y) :=
-      intervalIntegral_congr_mul_of_eqOn u u' L c x hu hsub1 hcx
-    have hadd : (∫ y in c..c', u' y) + (∫ y in c'..x, u' y)
-        = ∫ y in c..x, u' y :=
-      integral_add_adjacent_intervals hi1 hi2
-    rw [hscale, ← hadd, hv x hxIoo, hcancel]
-    ring
-  have hcd : c < (c' + 1) / 2 := lt_of_le_of_lt hcc' hc'd
-  have hsub_cd : Icc c ((c' + 1) / 2) ⊆ Ioo (0 : ℝ) 1 := by
-    intro y hy
-    exact ⟨lt_of_lt_of_le hc.1 hy.1, lt_of_le_of_lt hy.2 hd1⟩
-  have hη1 : 0 < ∫ y in c..((c' + 1) / 2), u' y := by
-    apply intervalIntegral_pos_of_pos_on _ _ hcd
-    · exact (hu'_cont.mono hsub_cd).intervalIntegrable_of_Icc hcd.le
-    · intro y hy
-      exact hu'_pos y (hsub_cd (Ioo_subset_Icc_self hy))
-  have hη2 : 0 < ∫ y in c'..((c' + 1) / 2), u' y := by
-    apply intervalIntegral_pos_of_pos_on _ _ hc'd
-    · exact (hu'_cont.mono hsubIoc).intervalIntegrable_of_Icc hc'd.le
-    · intro y hy
-      exact hu'_pos y (hsubIoc (Ioo_subset_Icc_self hy))
-  have hge1 : ∀ x ∈ Ioo ((c' + 1) / 2) 1,
-      (∫ y in c..((c' + 1) / 2), u' y) * v' x
-        ≤ (∫ y in c..x, u y) * v x := by
-    intro x hx
-    have hxIoo : x ∈ Ioo (0 : ℝ) 1 := ⟨lt_trans hd0 hx.1, hx.2⟩
-    have hdx : (c' + 1) / 2 ≤ x := hx.1.le
-    have hcx : c ≤ x := le_trans hcd.le hdx
-    have hsub_dx : Icc ((c' + 1) / 2) x ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hd0 hy.1, lt_of_le_of_lt hy.2 hx.2⟩
-    have hsub_cx : Icc c x ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hc.1 hy.1, lt_of_le_of_lt hy.2 hx.2⟩
-    have hadd : (∫ y in c..((c' + 1) / 2), u' y)
-          + (∫ y in ((c' + 1) / 2)..x, u' y)
-        = ∫ y in c..x, u' y :=
-      integral_add_adjacent_intervals
-        ((hu'_cont.mono hsub_cd).intervalIntegrable_of_Icc hcd.le)
-        ((hu'_cont.mono hsub_dx).intervalIntegrable_of_Icc hdx)
-    have hnn : 0 ≤ ∫ y in ((c' + 1) / 2)..x, u' y := by
-      apply intervalIntegral.integral_nonneg hdx
-      intro y hy
-      exact (hu'_pos y (hsub_dx hy)).le
-    have hAle : (∫ y in c..((c' + 1) / 2), u' y) ≤ ∫ y in c..x, u' y := by
-      linarith [hadd, hnn]
-    have hscale : (∫ y in c..x, u y) = L * (∫ y in c..x, u' y) :=
-      intervalIntegral_congr_mul_of_eqOn u u' L c x hu hsub_cx hcx
-    have hF : (∫ y in c..x, u y) * v x = (∫ y in c..x, u' y) * v' x := by
-      rw [hscale, hv x hxIoo, hcancel]
-    rw [hF]
-    exact mul_le_mul_of_nonneg_right hAle (hv'_pos x hxIoo).le
-  have hge2 : ∀ x ∈ Ioo ((c' + 1) / 2) 1,
-      (∫ y in c'..((c' + 1) / 2), u' y) * v' x
-        ≤ (∫ y in c'..x, u' y) * v' x := by
-    intro x hx
-    have hxIoo : x ∈ Ioo (0 : ℝ) 1 := ⟨lt_trans hd0 hx.1, hx.2⟩
-    have hdx : (c' + 1) / 2 ≤ x := hx.1.le
-    have hsub_dx : Icc ((c' + 1) / 2) x ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hd0 hy.1, lt_of_le_of_lt hy.2 hx.2⟩
-    have hadd : (∫ y in c'..((c' + 1) / 2), u' y)
-          + (∫ y in ((c' + 1) / 2)..x, u' y)
-        = ∫ y in c'..x, u' y :=
-      integral_add_adjacent_intervals
-        ((hu'_cont.mono hsubIoc).intervalIntegrable_of_Icc hc'd.le)
-        ((hu'_cont.mono hsub_dx).intervalIntegrable_of_Icc hdx)
-    have hnn : 0 ≤ ∫ y in ((c' + 1) / 2)..x, u' y := by
-      apply intervalIntegral.integral_nonneg hdx
-      intro y hy
-      exact (hu'_pos y (hsub_dx hy)).le
-    have hAle : (∫ y in c'..((c' + 1) / 2), u' y) ≤ ∫ y in c'..x, u' y := by
-      linarith [hadd, hnn]
-    exact mul_le_mul_of_nonneg_right hAle (hv'_pos x hxIoo).le
-  constructor
-  · intro hGc
-    have hsub : IntegrableOn (fun x => (∫ y in c..x, u y) * v x)
-        (Ioo c' 1) volume :=
-      hGc.mono_set (fun x hx => ⟨lt_of_le_of_lt hcc' hx.1, hx.2⟩)
-    have hFav : IntegrableOn (fun x => (∫ y in c..x, u y) * v x)
-        (Ioo ((c' + 1) / 2) 1) volume :=
-      hGc.mono_set (fun x hx => ⟨lt_trans hcd hx.1, hx.2⟩)
-    have hle1 : ∀ᵐ x ∂(volume.restrict (Ioo ((c' + 1) / 2) 1)),
-        (∫ y in c..((c' + 1) / 2), u' y) * v' x
-          ≤ (∫ y in c..x, u y) * v x := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      exact hge1 x hx
-    have hnn1 : ∀ᵐ x ∂(volume.restrict (Ioo ((c' + 1) / 2) 1)),
-        0 ≤ v' x := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      exact (hv'_pos x ⟨lt_trans hd0 hx.1, hx.2⟩).le
-    have hv'Ioo1 : IntegrableOn v' (Ioo ((c' + 1) / 2) 1) volume :=
-      integrableOn_of_mul_le _ _ _ _ hη1
-        (hv'_cont.mono (fun x hx => ⟨lt_trans hd0 hx.1, hx.2⟩))
-        measurableSet_Ioo hFav hle1 hnn1
-    have hv'Ioo : IntegrableOn v' (Ioo c' 1) volume := by
-      rw [← Set.Ioc_union_Ioo_eq_Ioo hc'd.le hd1]
-      exact hv'Ioc.union hv'Ioo1
-    have hCv' : IntegrableOn (fun x => (∫ y in c..c', u' y) * v' x)
-        (Ioo c' 1) volume :=
-      Integrable.const_mul hv'Ioo _
-    have hsub2 := hsub.sub hCv'
-    refine IntegrableOn.congr_fun_ae hsub2 ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-    simp only [Pi.sub_apply]
-    have h := hpoint x hx
-    rw [h]
-    ring
-  · intro hGc'
-    have hFav' : IntegrableOn (fun x => (∫ y in c'..x, u' y) * v' x)
-        (Ioo ((c' + 1) / 2) 1) volume :=
-      hGc'.mono_set (fun x hx => ⟨lt_trans hc'd hx.1, hx.2⟩)
-    have hle2 : ∀ᵐ x ∂(volume.restrict (Ioo ((c' + 1) / 2) 1)),
-        (∫ y in c'..((c' + 1) / 2), u' y) * v' x
-          ≤ (∫ y in c'..x, u' y) * v' x := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      exact hge2 x hx
-    have hnn2 : ∀ᵐ x ∂(volume.restrict (Ioo ((c' + 1) / 2) 1)),
-        0 ≤ v' x := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      exact (hv'_pos x ⟨lt_trans hd0 hx.1, hx.2⟩).le
-    have hv'Ioo1' : IntegrableOn v' (Ioo ((c' + 1) / 2) 1) volume :=
-      integrableOn_of_mul_le _ _ _ _ hη2
-        (hv'_cont.mono (fun x hx => ⟨lt_trans hd0 hx.1, hx.2⟩))
-        measurableSet_Ioo hFav' hle2 hnn2
-    have hv'Ioo' : IntegrableOn v' (Ioo c' 1) volume := by
-      rw [← Set.Ioc_union_Ioo_eq_Ioo hc'd.le hd1]
-      exact hv'Ioc.union hv'Ioo1'
-    have hCv'' : IntegrableOn (fun x => (∫ y in c..c', u' y) * v' x)
-        (Ioo c' 1) volume :=
-      Integrable.const_mul hv'Ioo' _
-    have hD : IntegrableOn (fun x => (∫ y in c..x, u y) * v x)
-        (Ioo c' 1) volume := by
-      have hadd2 := hGc'.add hCv''
-      refine IntegrableOn.congr_fun_ae hadd2 ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      simp only [Pi.add_apply]
-      exact (hpoint x hx).symm
-    have hsubcc' : Icc c c' ⊆ Ioo (0 : ℝ) 1 := by
-      intro y hy
-      exact ⟨lt_of_lt_of_le hc.1 hy.1, lt_of_le_of_lt hy.2 hc'.2⟩
-    have hGcont : ContinuousOn (fun x => (∫ y in c..x, u y) * v x)
-        (Icc c c') := by
-      have hinner : ContinuousOn (fun x => ∫ y in c..x, u y)
-          (Icc c c') := by
-        apply continuousOn_intervalIntegral_right u c (Icc c c') hu_cont
-          hsubcc'
-        intro x hx
-        have hsubx : Icc c x ⊆ Ioo (0 : ℝ) 1 := by
-          intro y hy
-          exact ⟨lt_of_lt_of_le hc.1 hy.1,
-            lt_of_le_of_lt hy.2 (lt_of_le_of_lt hx.2 hc'.2)⟩
-        exact (hu_cont.mono hsubx).intervalIntegrable_of_Icc hx.1
-      exact hinner.mul (hv_cont.mono hsubcc')
-    have hGIoc : IntegrableOn (fun x => (∫ y in c..x, u y) * v x)
-        (Ioc c c') volume :=
-      hGcont.integrableOn_Icc.mono_set Ioc_subset_Icc_self
-    rw [← Set.Ioc_union_Ioo_eq_Ioo hcc' hc'.2]
-    exact hGIoc.union hD
+  have hmem : ∀ y ∈ Ioo (0 : ℝ) 1, 1 - y ∈ Ioo (0 : ℝ) 1 :=
+    fun y hy => ⟨by linarith [hy.2], by linarith [hy.1]⟩
+  have hrefl_cont : ContinuousOn (fun y : ℝ => 1 - y) (Ioo 0 1) :=
+    continuousOn_const.sub continuousOn_id
+  rw [integrableOn_right_iff_reflect u v c hc.2.le,
+    integrableOn_right_iff_reflect u' v' c' hc'.2.le]
+  -- After reflection the basepoint `1 - c'` lies below `1 - c`, so the
+  -- primed densities take the first place, rescaled by `L⁻¹`.
+  refine (integrableOn_left_of_le (fun y => u' (1 - y)) (fun y => u (1 - y))
+    (fun x => v' (1 - x)) (fun x => v (1 - x)) L⁻¹ (1 - c') (1 - c)
+    (inv_pos.mpr hL) (fun y hy => ?_) (fun x hx => ?_)
+    (fun y hy => hu'_pos (1 - y) (hmem y hy))
+    (fun x hx => hv'_pos (1 - x) (hmem x hx))
+    (fun y hy => _hu_pos (1 - y) (hmem y hy))
+    (fun x hx => _hv_pos (1 - x) (hmem x hx))
+    (hu'_cont.comp hrefl_cont hmem) (hv'_cont.comp hrefl_cont hmem)
+    (hu_cont.comp hrefl_cont hmem) (hv_cont.comp hrefl_cont hmem)
+    (hmem c' hc') (hmem c hc) (by linarith)).symm
+  · rw [hu (1 - y) (hmem y hy), ← mul_assoc, inv_mul_cancel₀ hLne, one_mul]
+  · rw [inv_inv, hv (1 - x) (hmem x hx), ← mul_assoc, mul_inv_cancel₀ hLne,
+      one_mul]
 
 -- Left-endpoint Feller finiteness for arbitrary interior basepoints, by
 -- symmetry in the order of the basepoints.
@@ -867,6 +632,44 @@ private theorem continuousOn_speedDensityFrom
       mul_ne_zero (ha_pos x hx).ne' (scaleDensityFrom_pos b a c x).ne')
   exact hdiv
 
+/-- Rescaling data for the Feller functionals at two interior basepoints `c`
+and `c'`, when `a` is positive and continuous and `b / a` is continuous on
+`Ioo 0 1`: there is `K > 0` with
+`scaleDensityFrom b a c = K * scaleDensityFrom b a c'` and
+`speedDensityFrom b a c = K⁻¹ * speedDensityFrom b a c'` on `Ioo 0 1`, and the
+scale and speed densities at both basepoints are positive and continuous on
+`Ioo 0 1`. -/
+private theorem exists_densityFrom_basepoint_rescale
+    (b a : ℝ → ℝ) (c c' : ℝ)
+    (ha_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < a x)
+    (ha_cont : ContinuousOn a (Ioo 0 1))
+    (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
+    (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
+    ∃ K > 0,
+      (∀ y ∈ Ioo (0 : ℝ) 1,
+        scaleDensityFrom b a c y = K * scaleDensityFrom b a c' y) ∧
+      (∀ x ∈ Ioo (0 : ℝ) 1,
+        speedDensityFrom b a c x = K⁻¹ * speedDensityFrom b a c' x) ∧
+      (∀ y ∈ Ioo (0 : ℝ) 1, 0 < scaleDensityFrom b a c y) ∧
+      (∀ y ∈ Ioo (0 : ℝ) 1, 0 < scaleDensityFrom b a c' y) ∧
+      (∀ x ∈ Ioo (0 : ℝ) 1, 0 < speedDensityFrom b a c x) ∧
+      (∀ x ∈ Ioo (0 : ℝ) 1, 0 < speedDensityFrom b a c' x) ∧
+      ContinuousOn (scaleDensityFrom b a c) (Ioo 0 1) ∧
+      ContinuousOn (scaleDensityFrom b a c') (Ioo 0 1) ∧
+      ContinuousOn (speedDensityFrom b a c) (Ioo 0 1) ∧
+      ContinuousOn (speedDensityFrom b a c') (Ioo 0 1) := by
+  have hψ := scaleDensityFrom_basepoint_rescale b a c c' hdiv_cont hc hc'
+  refine ⟨Real.exp (-∫ z in c..c', 2 * b z / a z), Real.exp_pos _, hψ,
+    speedDensityFrom_basepoint_rescale b a c c' ha_pos hdiv_cont hc hc',
+    fun y _ => scaleDensityFrom_pos b a c y,
+    fun y _ => scaleDensityFrom_pos b a c' y,
+    fun x hx => speedDensityFrom_pos b a c x ha_pos hx,
+    fun x hx => speedDensityFrom_pos b a c' x ha_pos hx,
+    continuousOn_scaleDensityFrom b a c hdiv_cont hc,
+    continuousOn_scaleDensityFrom b a c' hdiv_cont hc',
+    continuousOn_speedDensityFrom b a c ha_pos ha_cont hdiv_cont hc,
+    continuousOn_speedDensityFrom b a c' ha_pos ha_cont hdiv_cont hc'⟩
+
 -- Basepoint helpers state finiteness equivalence of each Feller functional
 -- between two interior basepoints.
 private theorem integrableOn_left_sigma_basepoint_iff
@@ -879,31 +682,14 @@ private theorem integrableOn_left_sigma_basepoint_iff
       scaleDensityFrom b a c x) (Set.Ioo 0 c) volume ↔
     IntegrableOn (fun x => (∫ y in x..c', speedDensityFrom b a c' y) *
       scaleDensityFrom b a c' x) (Set.Ioo 0 c') volume := by
-  have hK : 0 < Real.exp (-∫ z in c..c', 2 * b z / a z) := Real.exp_pos _
-  have hψ := scaleDensityFrom_basepoint_rescale b a c c' hdiv_cont hc hc'
-  have hm := speedDensityFrom_basepoint_rescale b a c c' ha_pos hdiv_cont
-    hc hc'
-  have hψc := continuousOn_scaleDensityFrom b a c hdiv_cont hc
-  have hψc' := continuousOn_scaleDensityFrom b a c' hdiv_cont hc'
-  have hmc := continuousOn_speedDensityFrom b a c ha_pos ha_cont hdiv_cont hc
-  have hmc' := continuousOn_speedDensityFrom b a c' ha_pos ha_cont hdiv_cont
-    hc'
-  have hvswap : ∀ x ∈ Ioo (0 : ℝ) 1, scaleDensityFrom b a c x
-      = ((Real.exp (-∫ z in c..c', 2 * b z / a z))⁻¹)⁻¹
-        * scaleDensityFrom b a c' x := by
-    intro x hx
-    rw [inv_inv]
-    exact hψ x hx
+  obtain ⟨K, hK, hψ, hm, hψ_pos, hψ'_pos, hm_pos, hm'_pos, hψc, hψc', hmc,
+    hmc'⟩ := exists_densityFrom_basepoint_rescale b a c c' ha_pos ha_cont
+      hdiv_cont hc hc'
   exact integrableOn_left_of_rescale (speedDensityFrom b a c)
     (speedDensityFrom b a c') (scaleDensityFrom b a c)
-    (scaleDensityFrom b a c')
-    (Real.exp (-∫ z in c..c', 2 * b z / a z))⁻¹ c c' (inv_pos.mpr hK) hm
-    hvswap
-    (fun x hx => speedDensityFrom_pos b a c x ha_pos hx)
-    (fun x hx => scaleDensityFrom_pos b a c x)
-    (fun x hx => speedDensityFrom_pos b a c' x ha_pos hx)
-    (fun x hx => scaleDensityFrom_pos b a c' x)
-    hmc hψc hmc' hψc' hc hc'
+    (scaleDensityFrom b a c') K⁻¹ c c' (inv_pos.mpr hK) hm
+    (by simpa only [inv_inv] using hψ)
+    hm_pos hψ_pos hm'_pos hψ'_pos hmc hψc hmc' hψc' hc hc'
 
 private theorem integrableOn_left_scale_basepoint_iff
     (b a : ℝ → ℝ) (c c' : ℝ)
@@ -915,24 +701,13 @@ private theorem integrableOn_left_scale_basepoint_iff
       speedDensityFrom b a c x) (Set.Ioo 0 c) volume ↔
     IntegrableOn (fun x => (∫ y in x..c', scaleDensityFrom b a c' y) *
       speedDensityFrom b a c' x) (Set.Ioo 0 c') volume := by
-  have hK : 0 < Real.exp (-∫ z in c..c', 2 * b z / a z) := Real.exp_pos _
-  have hψ := scaleDensityFrom_basepoint_rescale b a c c' hdiv_cont hc hc'
-  have hm := speedDensityFrom_basepoint_rescale b a c c' ha_pos hdiv_cont
-    hc hc'
-  have hψc := continuousOn_scaleDensityFrom b a c hdiv_cont hc
-  have hψc' := continuousOn_scaleDensityFrom b a c' hdiv_cont hc'
-  have hmc := continuousOn_speedDensityFrom b a c ha_pos ha_cont hdiv_cont hc
-  have hmc' := continuousOn_speedDensityFrom b a c' ha_pos ha_cont hdiv_cont
-    hc'
+  obtain ⟨K, hK, hψ, hm, hψ_pos, hψ'_pos, hm_pos, hm'_pos, hψc, hψc', hmc,
+    hmc'⟩ := exists_densityFrom_basepoint_rescale b a c c' ha_pos ha_cont
+      hdiv_cont hc hc'
   exact integrableOn_left_of_rescale (scaleDensityFrom b a c)
     (scaleDensityFrom b a c') (speedDensityFrom b a c)
-    (speedDensityFrom b a c')
-    (Real.exp (-∫ z in c..c', 2 * b z / a z)) c c' hK hψ hm
-    (fun x hx => scaleDensityFrom_pos b a c x)
-    (fun x hx => speedDensityFrom_pos b a c x ha_pos hx)
-    (fun x hx => scaleDensityFrom_pos b a c' x)
-    (fun x hx => speedDensityFrom_pos b a c' x ha_pos hx)
-    hψc hmc hψc' hmc' hc hc'
+    (speedDensityFrom b a c') K c c' hK hψ hm
+    hψ_pos hm_pos hψ'_pos hm'_pos hψc hmc hψc' hmc' hc hc'
 
 private theorem integrableOn_right_sigma_basepoint_iff
     (b a : ℝ → ℝ) (c c' : ℝ)
@@ -944,31 +719,14 @@ private theorem integrableOn_right_sigma_basepoint_iff
       scaleDensityFrom b a c x) (Set.Ioo c 1) volume ↔
     IntegrableOn (fun x => (∫ y in c'..x, speedDensityFrom b a c' y) *
       scaleDensityFrom b a c' x) (Set.Ioo c' 1) volume := by
-  have hK : 0 < Real.exp (-∫ z in c..c', 2 * b z / a z) := Real.exp_pos _
-  have hψ := scaleDensityFrom_basepoint_rescale b a c c' hdiv_cont hc hc'
-  have hm := speedDensityFrom_basepoint_rescale b a c c' ha_pos hdiv_cont
-    hc hc'
-  have hψc := continuousOn_scaleDensityFrom b a c hdiv_cont hc
-  have hψc' := continuousOn_scaleDensityFrom b a c' hdiv_cont hc'
-  have hmc := continuousOn_speedDensityFrom b a c ha_pos ha_cont hdiv_cont hc
-  have hmc' := continuousOn_speedDensityFrom b a c' ha_pos ha_cont hdiv_cont
-    hc'
-  have hvswap : ∀ x ∈ Ioo (0 : ℝ) 1, scaleDensityFrom b a c x
-      = ((Real.exp (-∫ z in c..c', 2 * b z / a z))⁻¹)⁻¹
-        * scaleDensityFrom b a c' x := by
-    intro x hx
-    rw [inv_inv]
-    exact hψ x hx
+  obtain ⟨K, hK, hψ, hm, hψ_pos, hψ'_pos, hm_pos, hm'_pos, hψc, hψc', hmc,
+    hmc'⟩ := exists_densityFrom_basepoint_rescale b a c c' ha_pos ha_cont
+      hdiv_cont hc hc'
   exact integrableOn_right_of_rescale (speedDensityFrom b a c)
     (speedDensityFrom b a c') (scaleDensityFrom b a c)
-    (scaleDensityFrom b a c')
-    (Real.exp (-∫ z in c..c', 2 * b z / a z))⁻¹ c c' (inv_pos.mpr hK) hm
-    hvswap
-    (fun x hx => speedDensityFrom_pos b a c x ha_pos hx)
-    (fun x hx => scaleDensityFrom_pos b a c x)
-    (fun x hx => speedDensityFrom_pos b a c' x ha_pos hx)
-    (fun x hx => scaleDensityFrom_pos b a c' x)
-    hmc hψc hmc' hψc' hc hc'
+    (scaleDensityFrom b a c') K⁻¹ c c' (inv_pos.mpr hK) hm
+    (by simpa only [inv_inv] using hψ)
+    hm_pos hψ_pos hm'_pos hψ'_pos hmc hψc hmc' hψc' hc hc'
 
 private theorem integrableOn_right_scale_basepoint_iff
     (b a : ℝ → ℝ) (c c' : ℝ)
@@ -980,24 +738,13 @@ private theorem integrableOn_right_scale_basepoint_iff
       speedDensityFrom b a c x) (Set.Ioo c 1) volume ↔
     IntegrableOn (fun x => (∫ y in c'..x, scaleDensityFrom b a c' y) *
       speedDensityFrom b a c' x) (Set.Ioo c' 1) volume := by
-  have hK : 0 < Real.exp (-∫ z in c..c', 2 * b z / a z) := Real.exp_pos _
-  have hψ := scaleDensityFrom_basepoint_rescale b a c c' hdiv_cont hc hc'
-  have hm := speedDensityFrom_basepoint_rescale b a c c' ha_pos hdiv_cont
-    hc hc'
-  have hψc := continuousOn_scaleDensityFrom b a c hdiv_cont hc
-  have hψc' := continuousOn_scaleDensityFrom b a c' hdiv_cont hc'
-  have hmc := continuousOn_speedDensityFrom b a c ha_pos ha_cont hdiv_cont hc
-  have hmc' := continuousOn_speedDensityFrom b a c' ha_pos ha_cont hdiv_cont
-    hc'
+  obtain ⟨K, hK, hψ, hm, hψ_pos, hψ'_pos, hm_pos, hm'_pos, hψc, hψc', hmc,
+    hmc'⟩ := exists_densityFrom_basepoint_rescale b a c c' ha_pos ha_cont
+      hdiv_cont hc hc'
   exact integrableOn_right_of_rescale (scaleDensityFrom b a c)
     (scaleDensityFrom b a c') (speedDensityFrom b a c)
-    (speedDensityFrom b a c')
-    (Real.exp (-∫ z in c..c', 2 * b z / a z)) c c' hK hψ hm
-    (fun x hx => scaleDensityFrom_pos b a c x)
-    (fun x hx => speedDensityFrom_pos b a c x ha_pos hx)
-    (fun x hx => scaleDensityFrom_pos b a c' x)
-    (fun x hx => speedDensityFrom_pos b a c' x ha_pos hx)
-    hψc hmc hψc' hmc' hc hc'
+    (speedDensityFrom b a c') K c c' hK hψ hm
+    hψ_pos hm_pos hψ'_pos hm'_pos hψc hmc hψc' hmc' hc hc'
 
 -- With the coefficient hypotheses fixed, admissibility only depends on the
 -- basepoint being interior.

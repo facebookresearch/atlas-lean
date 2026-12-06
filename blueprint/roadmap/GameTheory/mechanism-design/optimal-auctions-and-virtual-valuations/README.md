@@ -13,8 +13,16 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Posted prices are incentive compatible](is-incentive-compatible-on-posted-price.md)
 - [Revenue of a posted price](integral-posted-price-payment-mul-densit.md)
 - [The optimal mechanism for one bidder](integral-payment-mul-density-le-posted-p.md)
+- [Menu size and revenue approximation](menu-size-and-revenue-approximation/README.md)
+- [Value law](value-law.md)
+- [Interim allocation](interim-alloc.md)
+- [Interim payment](interim-payment.md)
+- [The value law is a probability measure](is-probability-measure-value-law.md)
+- [Myerson's revenue identity (4.12)](integral-sum-payment-eq.md)
+- [Revenue equivalence](integral-sum-payment-eq-of-truthful-util.md)
 - [Optimal auctions for regular distributions](remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
 - [Virtual surplus maximization is monotone](virtual-surplus-maximization-is-monotone.md)
+- [Multi-Item Revenue Maximization and Simple Mechanisms](multi-item-revenue-maximization/README.md)
 
 ## Related topics
 
