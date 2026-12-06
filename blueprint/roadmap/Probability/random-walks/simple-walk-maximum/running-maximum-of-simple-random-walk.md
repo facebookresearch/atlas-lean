@@ -68,11 +68,9 @@ The denominator $2^n$ is never zero. For $n = 0$ there is one path, and $\mathbb
 
 The uniform law on paths explains the reflection argument. Reflecting a path after $T_a$ is a bijection between path sets, so it preserves probabilities exactly. The distribution of $M_n$ that comes out of this argument belongs on a separate theorem page. The walk is fair; with unequal step probabilities, paths that have different endpoints no longer have equal weight, and the counting identity fails.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Joint law of a finite independent family](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 

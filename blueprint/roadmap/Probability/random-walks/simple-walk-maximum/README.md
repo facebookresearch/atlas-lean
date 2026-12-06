@@ -7,3 +7,15 @@
 - [Running maximum of a fair simple random walk](running-maximum-of-simple-random-walk.md)
 - [Discrete reflection principle for lattice paths](discrete-reflection-principle.md)
 - [Distribution of the maximum of a fair simple walk](maximum-distribution-of-fair-simple-walk.md)
+
+- [Admissible Paths](admissible-paths.md)
+
+- [First Passage Time](first-passage-time.md)
+
+- [Position Path](position-path.md)
+
+- [Running Maximum](running-maximum.md)
+
+- [Step pattern probability](step-pattern-probability.md)
+
+- [Walk Position](walk-position.md)
