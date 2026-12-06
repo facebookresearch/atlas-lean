@@ -27,14 +27,6 @@ $\delta(q_i, S_i) = q_{i+1}$ for some sets $S_i \subseteq Q$, all the $q_i$ are 
 **Problems.** An instance is an automaton given by finite data: the alphabet $\Sigma$, the number $r$, the state set and the transition tables of the $\delta_a$ (one value for each state and each $r$-tuple of subsets of $Q$). The *emptiness problem* asks, for an automaton $\mathcal{A}$, whether some pointed graph is accepted; the
 *directed-path emptiness problem* asks whether some pointed directed path is accepted.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Kuusisto and F. Reiter, "Emptiness problems for distributed automata", *Information and Computation* 272, article 104503, 2020, doi:10.1016/j.ic.2019.104503; conference version in *GandALF 2017*, Electronic Proceedings in Theoretical Computer Science 256, pp. 210–222, 2017, doi:10.4204/EPTCS.256.15. Section 2 of the version arXiv:1705.02609v2 (graphs, directed paths, Definition 1, runs, acceptance, the emptiness problems) and Section 6 (quasi-acyclic automata).
