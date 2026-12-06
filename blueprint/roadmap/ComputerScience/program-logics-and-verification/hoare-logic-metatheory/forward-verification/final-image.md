@@ -9,11 +9,13 @@ $$
 
 Write $\operatorname{SP}_c$ when $R$ is the relation denoted by a program $c$. For [IMP](../../../programming-language-semantics/denotational-semantics-of-imp/denote.md), this relation describes terminating executions. The initial store is existentially quantified. A final store with no predecessor satisfying $P$ is excluded; if there is no terminating run from $P$, the image is empty. This defines a set of stores, without assuming every such set can be expressed by a formula in a particular assertion language.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 The definition uses a binary relation and a predicate; IMP is an instance, not a hypothesis.
 
-## Proof depends on
+Proof prerequisites:
 
 Definition only.
 
