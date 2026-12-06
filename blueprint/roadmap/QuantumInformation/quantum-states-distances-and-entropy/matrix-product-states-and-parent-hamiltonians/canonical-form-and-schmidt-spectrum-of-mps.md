@@ -14,7 +14,7 @@ $$
 \sum_{i=1}^{d} \bigl(L_k^{[i]}\bigr)^\dagger L_k^{[i]} = I_{r_k}, \qquad \sum_{i=1}^{d} R_k^{[i]} \bigl(R_k^{[i]}\bigr)^\dagger = I_{r_{k-1}}.
 $$
 
-**(3) Exact Schmidt spectrum.** For every cut $k \in \{1, \dots, N-1\}$, the diagonal entries of $\Lambda_k$ are the exact nonzero Schmidt coefficients of $|\psi\rangle$ across $\{1, \dots, k\} | \{k+1, \dots, N\}$, and the left and right reduced density operators are unitarily equivalent to $\Lambda_k^2$.
+**(3) Exact Schmidt spectrum.** For every cut $k \in \{1, \dots, N-1\}$, the diagonal entries of $\Lambda_k$ are the exact nonzero Schmidt coefficients of $|\psi\rangle$ across $\{1, \dots, k\} | \{k+1, \dots, N\}$, and the left and right reduced density operators, restricted to their supports, are unitarily equivalent to $\Lambda_k^2$ (equivalently, their nonzero eigenvalues, with multiplicities, are the diagonal entries of $\Lambda_k^2$).
 
 ## Proof sketch
 

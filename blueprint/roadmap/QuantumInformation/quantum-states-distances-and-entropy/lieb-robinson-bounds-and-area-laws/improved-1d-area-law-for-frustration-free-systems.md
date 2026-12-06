@@ -8,7 +8,7 @@ $$
 S(\rho_A) \le O(1)\, X^3 \log^8 X, \qquad X = \frac{J \log d}{\gamma},
 $$
 
-an exponential improvement over Hastings's original $\exp(O((J/\gamma)\log d))$ scaling. (Subsequent RG/AGSP constructions also establish polynomial area laws for degenerate gapped ground spaces and low-density low-energy subspaces of general 1D Hamiltonians, Arad–Landau–Vazirani–Vidick 2017.)
+an exponential improvement over Hastings's original $\exp(O((J/\gamma)\log d))$ scaling.
 
 ## Proof sketch
 

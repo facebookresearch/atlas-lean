@@ -1,16 +1,16 @@
 # Polynomial-time randomized algorithm for 1D gapped ground states (LVV)
 
-A randomized classical algorithm finds an MPS approximation $|\Gamma\rangle$ ($|\langle \Omega | \Gamma \rangle| \ge 1 - \eta$) to the unique gapped ground state of any 1D nearest-neighbor Hamiltonian ($0 \le H_i \le I$, gap $\gamma > 0$) with probability $\ge 1 - 1/\operatorname{poly}(n)$ in time $n^{c(d, \gamma)}\operatorname{poly}(n/\eta)$, $c = 2^{O(\log^3 d/\gamma)}$.
+A randomized classical algorithm finds an MPS approximation $|\Gamma\rangle$ ($|\langle \Omega | \Gamma \rangle| \ge 1 - \eta$) to the unique gapped ground state of a 1D nearest-neighbor Hamiltonian ($0 \le H_i \le I$, gap $\gamma > 0$, ground-state energy $\varepsilon_0$) with probability $\ge 1 - 1/\operatorname{poly}(n)$ in time $n^{c(d, \varepsilon_0, \gamma)}\operatorname{poly}(n/\eta)$, polynomial when $d$, $\gamma$ and $\varepsilon_0$ are constants.
 
-Let $\mathcal{H} = (\mathbb{C}^d)^{\otimes n}$ ($n \ge 2$, $d \ge 2$) and let $H = \sum_{i=1}^{n-1} H_i$ be any nearest-neighbor local Hamiltonian with $0 \le H_i \le I$ having a unique ground state $|\Omega\rangle$ separated from excited states by spectral gap $\gamma > 0$ (frustration-freeness is not required).
+Let $\mathcal{H} = (\mathbb{C}^d)^{\otimes n}$ ($n \ge 2$, $d \ge 2$) and let $H = \sum_{i=1}^{n-1} H_i$ be any nearest-neighbor local Hamiltonian with $0 \le H_i \le I$ having a unique ground state $|\Omega\rangle$ of energy $\varepsilon_0$, separated from excited states by spectral gap $\gamma > 0$ (frustration-freeness is not required).
 
-(Landau–Vazirani–Vidick 2015; arXiv:1307.5143v1, Theorem 1) For every accuracy parameter $\eta \in (0, 1)$, there exists a randomized classical algorithm running in time
+(Landau–Vazirani–Vidick 2015, theorem in the Methods) For every accuracy parameter $\eta \in (0, 1)$, there exists a randomized classical algorithm running in time
 
 $$
-n^{c(d, \gamma)} \cdot \operatorname{poly}\!\left(\frac{n}{\eta}\right), \qquad c(d, \gamma) = 2^{O\bigl((\log^3 d)/\gamma\bigr)},
+n^{c(d, \varepsilon_0, \gamma)} \cdot \operatorname{poly}\!\left(\frac{n}{\eta}\right),
 $$
 
-that with probability at least $1 - 1/\operatorname{poly}(n)$ outputs a matrix product state $|\Gamma\rangle$ of polynomial bond dimension satisfying $|\langle \Omega | \Gamma \rangle| \ge 1 - \eta$ (equivalently trace distance $\sqrt{1 - |\langle \Omega | \Gamma \rangle|^2} \le \sqrt{2\eta}$). Thus for fixed $d$ and constant spectral gap $\gamma = \Omega(1)$, the 1D gapped ground-state problem is classically solvable in randomized polynomial time—contrasting with general 1D local Hamiltonians without a constant-gap promise, which are $\mathrm{QMA}$-complete (Aharonov–Gottesman–Irani–Kempe 2007).
+that with probability at least $1 - 1/\operatorname{poly}(n)$ outputs a matrix product state $|\Gamma\rangle$ of polynomial bond dimension satisfying $|\langle \Omega | \Gamma \rangle| \ge 1 - \eta$ (hence trace distance $\sqrt{1 - |\langle \Omega | \Gamma \rangle|^2} \le \sqrt{2\eta}$), where the exponent $c(d, \varepsilon_0, \gamma)$ depends on the local dimension, the gap and the ground-state energy, including a contribution of order $\varepsilon_0 / \gamma$. A constant gap and $0 \le H_i \le I$ alone do not bound $\varepsilon_0$ by a constant. Thus for fixed $d$, constant spectral gap $\gamma = \Omega(1)$ and constant ground-state energy $\varepsilon_0$, the 1D gapped ground-state problem is classically solvable in randomized polynomial time—contrasting with general 1D local Hamiltonians without a constant-gap promise, which are $\mathrm{QMA}$-complete (Aharonov–Gottesman–Irani–Kempe 2007).
 
 ## Expansion
 

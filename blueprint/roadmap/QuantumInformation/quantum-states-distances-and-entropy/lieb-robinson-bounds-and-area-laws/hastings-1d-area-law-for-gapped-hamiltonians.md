@@ -14,13 +14,13 @@ $$
 S(\rho_A) \le S_{\max}(d, J, \gamma)
 $$
 
-(with Hastings's original bound scaling as $O(\exp(O((J/\gamma)\log d)))$, improved to polynomial in $J/\gamma$ and $\log d$ for frustration-free chains by Arad–Landau–Vazirani 2012 and extended to degenerate low-energy subspaces by Arad–Landau–Vazirani–Vidick 2017). By contrast, Haar-random pure states on $(\mathbb{C}^d)^{\otimes N}$ obey a volume law with average entanglement entropy $\Theta(\min(k, N-k)\log_2 d)$ (Page 1993).
+(with Hastings's original bound scaling as $O(\exp(O((J/\gamma)\log d)))$, improved to polynomial in $J/\gamma$ and $\log d$ for frustration-free chains by Arad–Landau–Vazirani 2012). By contrast, Haar-random pure states on $(\mathbb{C}^d)^{\otimes N}$ obey a volume law with average entanglement entropy $\Theta(\min(k, N-k)\log_2 d)$ (Page 1993).
 
 ## Expansion
 
 This is an umbrella landmark frontier theorem. A complete expansion adds pages for:
 
-- Hastings's spectral-projection operator decomposition across the boundary cut using the Gaussian-filtered Fourier representation of $P_0$ and the Lieb–Robinson light-cone approximation to factor $P_0 \approx P_L \otimes P_M \otimes P_R$ up to error $e^{-\Omega(\ell \gamma / v_{\mathrm{LR}})}$ on a boundary buffer $M$ of width $2\ell$.
+- Hastings's spectral-projection operator decomposition across the boundary cut using the Gaussian-filtered Fourier representation of $P_0$ and the Lieb–Robinson light-cone approximation to approximate the ground-state projector by an operator product $O_B O_L O_R$ (Hastings, Lemma 1, Eq. (13)), where $O_L$ and $O_R$ act on the left and right of the cut and the boundary operator $O_B$ acts on both sides, its support overlapping the other two, with the lemma's error bound.
 - Entropy-bound extraction showing that $S(\rho_A)$ is bounded by the buffer capacity $2\ell \log_2 d$ plus the tail contribution from the exponentially small Schmidt weights.
 - Reduction of general (frustrated) 1D Hamiltonians to the AGSP framework via truncated local Hamiltonians and Chebyshev polynomials of the effective boundary Hamiltonian (Arad–Landau–Vazirani–Vidick 2017).
 

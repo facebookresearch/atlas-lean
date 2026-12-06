@@ -1,6 +1,6 @@
 # Quasi-adiabatic continuation and spectral flow for gapped phases
 
-Along any smooth path of local Hamiltonians $H(s)$ ($s \in [0, 1]$) with a uniform spectral gap $\gamma > 0$, there exists an explicit quasi-local Hermitian generator $D(s)$ whose unitary evolution $\alpha_s$ maps the ground-state projector $P_0(0)$ exactly to $P_0(s)$ while preserving locality via a Lieb–Robinson bound, proving automorphic equivalence of gapped quantum phases.
+Along any smooth path of local Hamiltonians $H(s)$ ($s \in [0, 1]$) with a uniform spectral gap $\gamma > 0$, there exists an explicit quasi-local Hermitian generator $D(s)$ whose unitary evolution $U(s)$ transports the initial ground-state projector $P_0(0)$ exactly to the final projector $P_0(s)$ (equivalently, the automorphism $\alpha_s(A) = U(s)^\dagger A U(s)$ maps $P_0(s)$ to $P_0(0)$) while preserving locality via a Lieb–Robinson bound, proving automorphic equivalence of gapped quantum phases.
 
 Let $(\Lambda, d)$ be a finite quantum lattice spin system and let $H(s) = \sum_{Z \subseteq \Lambda} \Phi_Z(s)$ ($s \in [0, 1]$) be a $C^1$ path of local Hamiltonians with uniformly bounded interaction norms $\sup_{s \in [0,1]} \|\Phi(s)\|_\mu < \infty$ and $\sup_{s \in [0,1]} \|\Phi'(s)\|_\mu < \infty$ ($\mu > 0$). Suppose the ground-state projector $P_0(s)$ of $H(s)$ is separated from the rest of the spectrum by a uniform spectral gap $\gamma > 0$ for all $s \in [0, 1]$.
 

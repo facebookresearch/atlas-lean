@@ -1,6 +1,6 @@
 # Qudit local Hamiltonians, frustration-freeness and spectral gap
 
-On a finite set $\Lambda$ of $d$-dimensional qudits ($d \ge 2$), a $k$-local Hamiltonian $H = \sum_Z h_Z$ is frustration-free if every ground state simultaneously minimizes each local term $h_Z$ (equivalently $h_Z|\Omega\rangle = 0$ when $h_Z \ge 0$), and has spectral gap $\gamma = E_1 - E_0 > 0$ when its ground-state energy $E_0$ is strictly separated from the rest of $\sigma(H)$.
+On a finite set $\Lambda$ of $d$-dimensional qudits ($d \ge 2$), a $k$-local Hamiltonian $H = \sum_Z h_Z$ is frustration-free if every ground state simultaneously minimizes each local term $h_Z$ (equivalently $h_Z \Omega = \lambda_{\min}(h_Z)\, \Omega$; after shifting each term so that $\lambda_{\min}(h_Z) = 0$, this reads $h_Z \Omega = 0$), and has spectral gap $\gamma = E_1 - E_0 > 0$ when its ground-state energy $E_0$ is strictly separated from the rest of $\sigma(H)$.
 
 Let $\Lambda$ be a finite vertex set ($|\Lambda| \ge 1$) with local Hilbert space $\mathcal{H}_x = \mathbb{C}^d$ ($d \ge 2$) at each site $x \in \Lambda$ and total space $\mathcal{H}_\Lambda = \bigotimes_{x \in \Lambda} \mathcal{H}_x$.
 
@@ -12,7 +12,7 @@ $$
 
 whenever $H$ is not a scalar multiple of the identity; $H$ has a *unique gapped ground state* if $\dim \mathcal{G} = 1$ and $\gamma(H) > 0$.
 
-**(2) Frustration-freeness and projector form.** Call $H = \sum_Z h_Z$ *frustration-free* if $\mathcal{G} = \bigcap_Z \ker(h_Z - \lambda_{\min}(h_Z) I)$, meaning every ground state of $H$ simultaneously minimizes every local term $h_Z$. Shifting each $h_Z$ by $-\lambda_{\min}(h_Z) I$ gives $h_Z \ge 0$ and $E_0 = 0$; replacing each positive semidefinite term $h_Z$ by the orthogonal projector $Q_Z$ onto $\operatorname{ran}(h_Z)$ yields a *frustration-free projector Hamiltonian* $H_Q = \sum_Z Q_Z$ with the exact same ground-state subspace $\mathcal{G} = \bigcap_Z \ker(Q_Z)$ and spectral gap $\gamma(H_Q) \ge \gamma(H) / \max_Z \|h_Z\|$.
+**(2) Frustration-freeness and projector form.** Call $H = \sum_Z h_Z$ *frustration-free* if $\mathcal{G} = \bigcap_Z \ker(h_Z - \lambda_{\min}(h_Z) I)$, meaning every ground state of $H$ simultaneously minimizes every local term $h_Z$. Shifting each $h_Z$ by $-\lambda_{\min}(h_Z) I$ gives $h_Z \ge 0$ and $E_0 = 0$; replacing each positive semidefinite term $h_Z$ by the orthogonal projector $Q_Z$ onto $\operatorname{ran}(h_Z)$ yields a *frustration-free projector Hamiltonian* $H_Q = \sum_Z Q_Z$ with the exact same ground-state subspace $\mathcal{G} = \bigcap_Z \ker(Q_Z)$ and, when the maximum shifted norm $\max_Z \|h_Z\|$ is nonzero, spectral gap $\gamma(H_Q) \ge \gamma(H) / \max_Z \|h_Z\|$.
 
 ## Depends on
 
