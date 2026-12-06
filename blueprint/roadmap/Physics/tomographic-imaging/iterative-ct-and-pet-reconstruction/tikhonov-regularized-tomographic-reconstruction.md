@@ -10,7 +10,7 @@ $$x_\alpha = \sum_{i=1}^r \frac{\sigma_i}{\sigma_i^2 + \alpha}\,\langle u_i, y \
 
 **2. (Spectral damping and conditioning.)** Every component in $\ker(A)$ vanishes in $x_\alpha$, the filter factors $\phi_i(\alpha) = \sigma_i^2 / (\sigma_i^2 + \alpha)$ lie in $(0, 1)$, and the normal-equation operator $A^\mathsf{T} A + \alpha I_n$ is symmetric positive definite with Euclidean condition number
 
-$$\kappa_2(A^\mathsf{T} A + \alpha I_n) = \frac{\sigma_{\max}^2 + \alpha}{\sigma_{\min}^2 + \alpha} \le 1 + \frac{\|A\|_2^2}{\alpha},$$
+$$\kappa_2(A^\mathsf{T} A + \alpha I_n) = \frac{\sigma_{\max}^2 + \alpha}{\sigma_{\min}^2 + \alpha},$$
 
 where $\sigma_{\max} = \|A\|_2$ and $\sigma_{\min} = 0$ whenever $r < n$.
 

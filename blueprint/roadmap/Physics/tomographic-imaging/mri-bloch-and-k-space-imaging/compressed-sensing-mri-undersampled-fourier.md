@@ -14,7 +14,7 @@ where $\alpha_s$ is the best $s$-term approximation of $\alpha$ and $C_0, C_1 > 
 
 ## Expansion
 
-This node links the MRI k-space sensing model to the general sparse-recovery theory and needs two bridge lemmas before direct statement: (1) extending the real-vector [exact $\ell_1$ recovery](../../../Analysis/approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/eq-of-sum-abs-le-of-has-rip.md) and [noisy RIP recovery](../../../Analysis/approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/sqrt-sum-sq-sub-le-of-has-rip-of-noisy.md) theorems to complex-valued sensing matrices $\Phi = F_\Omega \Psi$; and (2) the Rudelson–Vershynin probabilistic RIP theorem showing that drawing $m \ge C \mu^2 s \log^4 N$ random k-space rows from a bounded orthonormal Fourier–wavelet system with coherence $\mu$ satisfies $\delta_{2s} < \sqrt{2} - 1$ with high probability.
+This node links the MRI k-space sensing model to the general sparse-recovery theory and needs two bridge lemmas before direct statement: (1) extending the real-vector [exact $\ell_1$ recovery](../../../Analysis/approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/eq-of-sum-abs-le-of-has-rip.md) and [noisy RIP recovery](../../../Analysis/approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/sqrt-sum-sq-sub-le-of-has-rip-of-noisy.md) theorems to complex-valued sensing matrices $\Phi = F_\Omega \Psi$; and (2) a probabilistic RIP bound for random k-space rows: Rudelson–Vershynin, Theorem 3.3, prove the Candès–Tao condition $\delta_{3s} + 3\delta_{4s} \le 2$ (their condition (4)) for $O(s \log^4 N)$ random DFT rows (Remark 1).
 
 ## Depends on
 

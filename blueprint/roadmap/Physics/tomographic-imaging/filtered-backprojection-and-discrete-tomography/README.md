@@ -1,6 +1,6 @@
 # Filtered backprojection and discrete tomography
 
-Continuous inversion of the planar Radon transform via ramp-filtered backprojection, Sobolev ill-posedness of tomographic inversion, and the worked $2 \times 2$ few-view discrete attenuation grid contrasting discrete checkerboard null-space ghosts and their single-ray remedy against continuous finite-angle ghosts.
+Continuous inversion of the planar Radon transform via ramp-filtered backprojection, Sobolev ill-posedness of tomographic inversion, and the worked $2 \times 2$ few-view discrete attenuation grid contrasting discrete checkerboard null-space ghosts with continuous finite-angle ghosts.
 
 - [Backprojection operator](backprojection-operator.md)
 - [Ramp-filtered backprojection inversion](ramp-filtered-backprojection-inversion.md)

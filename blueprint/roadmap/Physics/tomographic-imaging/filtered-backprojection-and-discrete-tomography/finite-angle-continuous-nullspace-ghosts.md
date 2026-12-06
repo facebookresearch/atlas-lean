@@ -1,6 +1,6 @@
 # Continuous finite-angle Radon null-space ghosts
 
-For any finite set of projection angles in $[0, \pi)$, the continuous planar Radon transform has an infinite-dimensional smooth compactly supported null space, contrasting with finite-grid discretization where finitely many rays achieve full column rank.
+For any finite set of projection angles in $[0, \pi)$, the continuous planar Radon transform has an infinite-dimensional smooth compactly supported null space.
 
 **Theorem (Smith–Solmon–Wagner).** Let $\theta_1, \dots, \theta_m \in [0, \pi)$ be any finite collection of distinct projection angles ($m \ge 1$), let $K \subset \mathbb{R}^2$ be any compact set with nonempty interior, and let $K_0 \subset \operatorname{int}(K)$ be any compact subset. Then for every $f_0 \in C_c^\infty(K_0)$ there exists $f \in C_c^\infty(K)$ such that $f = f_0$ on $K_0$ and
 

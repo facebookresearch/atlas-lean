@@ -12,15 +12,13 @@ yielding post-pulse transverse signal amplitude
 
 $$S(\alpha) = M_z^{\mathrm{ss}}(\alpha)\,\sin\alpha = M_0\,\frac{(1 - E_1)\sin\alpha}{1 - E_1 \cos\alpha}.$$
 
-**2. (Ernst optimality.)** On $(0, \pi)$, $S(\alpha)$ attains a unique global maximum at the **Ernst angle** $\alpha_E = \arccos(E_1) \in (0, \pi/2)$, with maximum signal
-
-$$S(\alpha_E) = M_0\,\sqrt{\frac{1 - E_1}{1 + E_1}}.$$
+**2. (Ernst optimality.)** On $(0, \pi)$, $S(\alpha)$ attains a unique global maximum at the **Ernst angle** $\alpha_E = \arccos(E_1) \in (0, \pi/2)$.
 
 **Proof sketch.** Since $E_1 \in (0, 1)$ and $|\cos\alpha| < 1$, the denominator $1 - E_1 \cos\alpha$ is strictly positive, so the linear fixed-point equation solves uniquely to $M_z^{\mathrm{ss}}(\alpha)$. Differentiating $S(\alpha)$ gives
 
 $$S'(\alpha) = M_0\,\frac{(1 - E_1)(\cos\alpha - E_1)}{(1 - E_1 \cos\alpha)^2}.$$
 
-Because $M_0 > 0$ and $1 - E_1 > 0$, the sign of $S'(\alpha)$ equals the sign of $\cos\alpha - E_1$: strictly positive on $(0, \alpha_E)$, zero at $\alpha_E = \arccos(E_1)$, and strictly negative on $(\alpha_E, \pi)$. Substituting $\cos\alpha_E = E_1$ and $\sin\alpha_E = \sqrt{1 - E_1^2}$ simplifies $S(\alpha_E)$ to $M_0 \sqrt{(1 - E_1)/(1 + E_1)}$.
+Because $M_0 > 0$ and $1 - E_1 > 0$, the sign of $S'(\alpha)$ equals the sign of $\cos\alpha - E_1$: strictly positive on $(0, \alpha_E)$, zero at $\alpha_E = \arccos(E_1)$, and strictly negative on $(\alpha_E, \pi)$.
 
 ## Depends on
 
