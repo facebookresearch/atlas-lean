@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.SingleCausalProfileLikelihood
+import Domains.Biology.StatisticalGenetics.SingleCausalProfileLikelihood
 
 /-!
 # Tests for profile likelihood of a single causal variant
@@ -17,9 +17,9 @@ and z-scores `Z = !₂[1, 2]`: maximality at `λ = z_c`, the profile value formu
 and the pairwise chi-square difference.
 -/
 
-namespace DomainsTest.Biology.SingleCausalProfileLikelihood
+namespace DomainsTest.Biology.StatisticalGenetics.SingleCausalProfileLikelihood
 
-open Matrix WithLp WantedExt.Biology.SingleCausalProfileLikelihoodWanted
+open Matrix WithLp Domains.Biology.StatisticalGenetics.SingleCausalProfileLikelihood
 
 private noncomputable def STest : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1/2; 1/2, 1]
 
@@ -93,4 +93,4 @@ example : causalLogLik STest ZTest 1 (ZTest 1) - causalLogLik STest ZTest 0 (ZTe
   rw [h, hz0, hz1]
   norm_num
 
-end DomainsTest.Biology.SingleCausalProfileLikelihood
+end DomainsTest.Biology.StatisticalGenetics.SingleCausalProfileLikelihood
