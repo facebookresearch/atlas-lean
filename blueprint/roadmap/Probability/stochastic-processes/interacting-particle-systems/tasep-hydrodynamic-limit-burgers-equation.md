@@ -16,11 +16,13 @@ $$
 
 ## Depends on
 
-- [Duality and extremal invariant measures of simple exclusion processes](sep-duality-and-invariant-measures.md)
+- [Simple exclusion process (SSEP, ASEP, and TASEP)](asymmetric-simple-exclusion-process-definition.md)
 
 ## Proof depends on
 
-- [Duality and extremal invariant measures of simple exclusion processes](sep-duality-and-invariant-measures.md)
+- [Simple exclusion process (SSEP, ASEP, and TASEP)](asymmetric-simple-exclusion-process-definition.md)
+- [Self-duality and extremal invariant measures of the symmetric exclusion process](sep-duality-and-invariant-measures.md)
+- [Extremal invariant measures of one-dimensional ASEP](asep-blocking-measures.md)
 
 ## Expansion
 

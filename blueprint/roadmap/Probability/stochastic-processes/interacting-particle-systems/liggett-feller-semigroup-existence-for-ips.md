@@ -18,11 +18,11 @@ where $\eta^\zeta$ replaces $\eta$ by $\zeta$ on $T$. Then the closure $\overlin
 
 ## Depends on
 
-- [Poisson construction of finite interacting particle systems](../../markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/poisson-construction-of-finite-interacting-particle-systems.md)
+- [Hille–Yosida generation theorem](../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-generation-theorem.md)
 
 ## Proof depends on
 
-- [Poisson construction of finite interacting particle systems](../../markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/poisson-construction-of-finite-interacting-particle-systems.md)
+- [Hille–Yosida generation theorem](../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-generation-theorem.md)
 
 ## Sources
 

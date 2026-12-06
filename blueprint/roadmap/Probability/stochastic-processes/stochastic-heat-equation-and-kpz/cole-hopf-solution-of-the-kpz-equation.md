@@ -14,20 +14,19 @@ $$
 h(t, x) := \log Z(t, x), \qquad t > 0,\; x \in \mathbb{R}.
 $$
 
-By the Bertini–Giacomin theorem, under weak asymmetry $p - q = \sqrt{\varepsilon}$ and near-equilibrium initial data, the diffusively rescaled and centered WASEP height function converges in law to the Cole–Hopf solution.
 
 ## Depends on
 
 - [Time derivative of the Cole–Hopf transform](../../../Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/classical-cole-hopf-residual-identity/classical-transform-has-deriv-at-t.md)
-- [Wiener chaos expansion and Mueller strict positivity for the multiplicative SHE](mueller-strict-positivity-and-she-chaos-expansion.md)
-- [Simple exclusion process (SSEP, ASEP, and TASEP)](../interacting-particle-systems/asymmetric-simple-exclusion-process-definition.md)
+- [Mild solutions and Wiener chaos expansion of the multiplicative SHE](mueller-strict-positivity-and-she-chaos-expansion.md)
+- [Mueller's strict positivity theorem for the multiplicative SHE](mueller-strict-positivity.md)
 
 ## Proof depends on
 
 - [Time derivative of the Cole–Hopf transform](../../../Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/classical-cole-hopf-residual-identity/classical-transform-has-deriv-at-t.md)
-- [Wiener chaos expansion and Mueller strict positivity for the multiplicative SHE](mueller-strict-positivity-and-she-chaos-expansion.md)
+- [Mild solutions and Wiener chaos expansion of the multiplicative SHE](mueller-strict-positivity-and-she-chaos-expansion.md)
+- [Mueller's strict positivity theorem for the multiplicative SHE](mueller-strict-positivity.md)
 
 ## Sources
 
-- L. Bertini and G. Giacomin, *Stochastic Burgers and KPZ equations from particle systems*, Comm. Math. Phys. 183 (1997), 571–607, Theorem 2.3, [Springer](https://doi.org/10.1007/s002200050044).
 - I. Corwin, *The Kardar–Parisi–Zhang equation and universality class*, Random Matrices Theory Appl. 1 (2012), 1130001, Section 2, [DOI](https://doi.org/10.1142/S2010326311300014).

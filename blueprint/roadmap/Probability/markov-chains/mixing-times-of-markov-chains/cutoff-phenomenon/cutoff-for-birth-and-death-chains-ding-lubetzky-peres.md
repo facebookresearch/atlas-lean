@@ -12,16 +12,14 @@ Moreover, whenever cutoff occurs, the cutoff window has width at most $w_n = O((
 
 ## Depends on
 
-- [Reversibility of stationary birth–death processes](../../birth-death-processes/reversibility-of-birth-death-processes.md)
-- [Cutoff window and the Peres product condition for reversible Markov chains](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Cutoff window and the product condition](aldous-diaconis-cutoff-window-and-product-condition.md)
 
 ## Proof depends on
 
-- [Reversibility of stationary birth–death processes](../../birth-death-processes/reversibility-of-birth-death-processes.md)
 - [A Poincaré inequality bounds the mixing time of the lazy chain](../is-mixed-at-of-poincare.md)
-- [Cutoff window and the Peres product condition for reversible Markov chains](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Cutoff window and the product condition](aldous-diaconis-cutoff-window-and-product-condition.md)
 
 ## Sources
 
-- J. Ding, E. Lubetzky, and Y. Peres, *Total variation cutoff in birth-and-death chains*, Probab. Theory Related Fields 146 (2010), 61–85, Theorem 1, [Springer](https://doi.org/10.1007/s00440-008-0185-3).
+- J. Ding, E. Lubetzky, and Y. Peres, *Total variation cutoff in birth-and-death chains*, Probab. Theory Related Fields 146 (2010), 61–85, Corollary 2 (criterion) and Theorem 1 (window), [Springer](https://doi.org/10.1007/s00440-008-0185-3).
 - D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed. (with contributions by E. L. Wilmer), American Mathematical Society (2017), [AMS](https://doi.org/10.1090/mbk/107), Chapter 18, Section 18.3, Theorem 18.6.

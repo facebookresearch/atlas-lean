@@ -1,0 +1,33 @@
+# Convergence of TASEP and the KPZ equation to the KPZ fixed point
+
+Under 1:2:3 scaling, both the TASEP height function and the Cole–Hopf solution of the KPZ equation converge to the KPZ fixed point.
+
+Under 1:2:3 rescaling, both the TASEP height function (Matetski–Quastel–Remenik) and the Cole–Hopf 1D KPZ solution $h$ in the $\frac{1}{2}$-coefficient normalization (Quastel–Sarkar Theorem 2.2(3), via $g(t, x) = h(2t, 2x)$ solving the $\frac{1}{4}$-coefficient equation) converge to the KPZ fixed point:
+
+$$
+\varepsilon^{1/2}\, h\bigl(2\varepsilon^{-3/2} t,\; 2\varepsilon^{-1} x\bigr) + \frac{\varepsilon^{-1} t}{12} \xrightarrow{d} \mathfrak{h}(t, x) \qquad (\varepsilon \downarrow 0).
+$$
+
+## Depends on
+
+- [KPZ fixed point](kpz-fixed-point-and-universality-scaling.md)
+- [Cole–Hopf solution of the 1D Kardar–Parisi–Zhang (KPZ) equation](cole-hopf-solution-of-the-kpz-equation.md)
+
+## Proof depends on
+
+- [KPZ fixed point](kpz-fixed-point-and-universality-scaling.md)
+- [Cole–Hopf solution of the 1D Kardar–Parisi–Zhang (KPZ) equation](cole-hopf-solution-of-the-kpz-equation.md)
+- [Johansson's theorem: Tracy–Widom $F_2$ current fluctuations in step-initial TASEP](../interacting-particle-systems/johansson-tasep-tracy-widom-current-fluctuations.md)
+
+## Expansion
+
+Decompose KPZ universality and the KPZ fixed point into four frontier stages:
+1. **Biorthogonal TASEP transition formula:** derive the finite-time multi-point Fredholm determinant formula for TASEP from general initial data via Sasamoto–Borodin–Ferrari–Prähofer.
+2. **1:2:3 scaling limit of TASEP (Matetski–Quastel–Remenik):** pass to the scaling limit of the TASEP Fredholm kernel to construct the KPZ fixed point transition semigroup on $\mathrm{UC}$.
+3. **Directed landscape variational representation:** express $\mathfrak{h}(t, x)$ as the supremum of $\mathfrak{h}_0(y) + \mathcal{L}(0, y; t, x)$ via the Airy sheet and directed landscape.
+4. **KPZ equation convergence to the KPZ fixed point:** establish 1:2:3 convergence of the Cole–Hopf KPZ equation to the KPZ fixed point (Quastel–Sarkar, 2023).
+
+## Sources
+
+- K. Matetski, J. Quastel, and D. Remenik, *The KPZ fixed point*, Acta Math. 227 (2021), 115–203, Theorem 3.13.
+- J. Quastel and S. Sarkar, *Convergence of exclusion processes and the KPZ equation to the KPZ fixed point*, J. Amer. Math. Soc. 36 (2023), 251–289, Theorem 1.1 and Theorem 2.2.
