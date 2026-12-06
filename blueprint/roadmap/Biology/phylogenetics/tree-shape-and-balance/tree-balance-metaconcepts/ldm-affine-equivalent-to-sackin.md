@@ -4,7 +4,7 @@ Let $f(\delta)=m\delta+a$ with $m,a\in\mathbb{R}$, let $\Phi^{\Delta}_f$ be the 
 
 $$\Phi^{\Delta}_f(T)=m\,S(T)+n\,a .$$
 
-Hence, if $m>0$, then for all $T_1,T_2\in\mathcal{T}^\ast_n$ one has $\Phi^{\Delta}_f(T_1)<\Phi^{\Delta}_f(T_2)$ if and only if $S(T_1)<S(T_2)$.
+Hence, if $m>0$, then for all $T_1,T_2\in\mathcal{T}^\ast_n$ one has $\Phi^{\Delta}_f(T_1)<\Phi^{\Delta}_f(T_2)$ if and only if $S(T_1)<S(T_2)$. In particular, for $m>0$ and every $n\ge1$, the minimizers of $\Phi^{\Delta}_f$ on $\mathcal{BT}^\ast_n$ are exactly the minimizers of $S$ there, and both the [greedy-from-the-bottom tree](leaf-depth-metaconcept.md) $T^{gfb}_n$ and the maximally balanced tree $T^{mb}_n$ minimize $\Phi^{\Delta}_f$ on $\mathcal{BT}^\ast_n$.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ Hence, if $m>0$, then for all $T_1,T_2\in\mathcal{T}^\ast_n$ one has $\Phi^{\Del
 
 ## Proof depends on
 
-None.
+- [Binary minimizers of convex leaf depth metaconcepts are the Sackin minimizers](ldm-sackin-minimizers-convex.md), since $f$ is strictly increasing and convex when $m>0$.
 
 ## Expansion
 
