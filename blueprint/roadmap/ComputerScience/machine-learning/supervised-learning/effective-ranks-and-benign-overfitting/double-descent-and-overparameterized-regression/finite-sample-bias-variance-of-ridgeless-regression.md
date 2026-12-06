@@ -1,6 +1,6 @@
 # Finite-sample bias–variance decomposition of ridgeless regression
 
-Conditioned on the design matrix $X$, the out-of-sample excess squared risk of the minimum-norm interpolator splits into a squared projection-bias term plus a noise-variance trace term $\sigma^2 \operatorname{tr}((X^+)^\top \Sigma X^+)$.
+Conditioned on the design matrix $X$, the out-of-sample excess squared risk of the minimum-norm interpolator splits into a squared projection-bias term plus a noise-variance trace term $(\sigma^2/n) \operatorname{tr}(\hat{\Sigma}^+ \Sigma)$.
 
 Let $n, p \ge 1$ and let $(x_i, y_i)$, $i = 1, \dots, n$, be i.i.d. with $x_i \sim P_x$ of mean zero and covariance $\Sigma$, and $y_i = \langle x_i, \beta^* \rangle + \varepsilon_i$ with $\beta^* \in \mathbb{R}^p$ fixed and noise $\varepsilon_i$ independent of $x_i$, of mean zero and variance $\sigma^2$. Let $X \in \mathbb{R}^{n \times p}$ have rows $x_i$, let $\hat{\Sigma} = X^\top X / n$, and let the test covariate $x_0 \sim P_x$ be independent of the training data.
 
@@ -32,4 +32,4 @@ $$
 
 ## Sources
 
-- T. Hastie, A. Montanari, S. Rosset, and R. J. Tibshirani, *Surprises in high-dimensional ridgeless least squares interpolation*, The Annals of Statistics 50(2) (2022), 949–986, Section 2, Equation (4). <https://doi.org/10.1214/21-AOS2133>
+- T. Hastie, A. Montanari, S. Rosset, and R. J. Tibshirani, *Surprises in high-dimensional ridgeless least squares interpolation*, The Annals of Statistics 50(2) (2022), 949–986, Section 2, Equation (4), and Lemma 1 (Section 2.3). <https://doi.org/10.1214/21-AOS2133>

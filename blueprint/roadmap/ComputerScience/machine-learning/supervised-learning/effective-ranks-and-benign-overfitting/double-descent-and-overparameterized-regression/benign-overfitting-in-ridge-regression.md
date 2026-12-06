@@ -20,8 +20,6 @@ For an index $k$ let $A_k = \lambda I_n + \sum_{i > k} \lambda_i z_i z_i^\top$ b
 
     Moreover $\rho_k \ge c^{-1}$.
 
-2. **General upper bound (Theorem 5).** For any $k < n / c$ with $A_k$ positive definite (any sign of $\lambda$), $B$ and $V$ are bounded above in terms of the extreme eigenvalues of $A_k^{-1}$.
-
 ## Depends on
 
 - [Effective rank $r_k$](../eff-rank.md)
@@ -42,7 +40,8 @@ A complete expansion formalizes the Tsigler–Bartlett (2023) condition-number f
 
 1. **Deterministic matrix-algebra bounds under $\kappa(A_k) \le L$ (Lemma 6 / Theorem 1).** Separate the deterministic Woodbury head–tail decomposition for $\hat{\theta}_\lambda = X^\top (X X^\top + \lambda I_n)^{-1} y$ from the probabilistic concentration of $A_k$.
 2. **High-probability verification of $\kappa(A_k) \le L$.** Apply sub-exponential matrix concentration to the tail Gram matrix $A_k$ under the effective-rank hypothesis.
-3. **Lower bounds and negative ridge.** Formalize the variance and bias lower bounds of Lemmas 7 and 8 under their additional assumptions (in particular a random-sign prior on $\theta^*$ and bias averaged over it), and separately the comparison of Theorem 10 showing when the optimal $\lambda$ can be strictly negative.
+3. **General upper bound (Theorem 5).** For any $k < n / c$ with $A_k$ positive definite (any sign of $\lambda$), bound $B$ and $V$ above, with probability at least $1 - c e^{-n/c}$ ($c$ depending only on $\sigma_x$), in terms of the extreme eigenvalues of $A_k^{-1}$.
+4. **Lower bounds and negative ridge.** Formalize the variance and bias lower bounds of Lemmas 7 and 8 under their additional assumptions (in particular a random-sign prior on $\theta^*$ and bias averaged over it), and Theorem 10, which shows that the lower bound matches the upper bound; the negative-$\lambda$ results are in Section 8.
 
 ## Sources
 
