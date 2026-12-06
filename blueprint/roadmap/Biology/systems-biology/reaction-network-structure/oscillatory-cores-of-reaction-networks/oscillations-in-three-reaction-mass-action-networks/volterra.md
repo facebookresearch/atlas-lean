@@ -1,3 +1,4 @@
 # Volterra
 
-The Volterra function, using the existing Lotka–Volterra first integral.
+The Volterra function of the class `C`: the Lotka–Volterra first integral with weights `κ₂` and
+`κ₃ C`, centred at the equilibrium.
