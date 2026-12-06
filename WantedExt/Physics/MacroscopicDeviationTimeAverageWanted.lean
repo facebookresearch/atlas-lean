@@ -42,8 +42,8 @@ Sources: J. von Neumann, *Beweis des Ergodensatzes und des H-Theorems in der neu
 Zeitschrift für Physik 57 (1929), 30–70 (English translation by R. Tumulka, The European Physical
 Journal H 35 (2010), 201–237), Section 2.3, equations (72)–(78), with the bound at (79)–(82),
 in the numbering of the translation, arXiv:1003.2133v2; S. Goldstein, J. L. Lebowitz,
-R. Tumulka and N. Zanghì, *Long-time behavior of macroscopic quantum systems*, The European Physical Journal H 35 (2010),
-173–200, equations (15)–(20). -/
+R. Tumulka and N. Zanghì, *Long-time behavior of macroscopic quantum systems*, The European
+Physical Journal H 35 (2010), 173–200, equations (15)–(20). -/
 public theorem_wanted timeAverage_macroscopicDeviation_of_noResonances {D : ℕ} (hD : 0 < D)
     (H : Matrix (Fin D) (Fin D) ℂ) (hH : H.IsHermitian)
     (φ : OrthonormalBasis (Fin D) ℂ (EuclideanSpace ℂ (Fin D))) (E : Fin D → ℝ)
