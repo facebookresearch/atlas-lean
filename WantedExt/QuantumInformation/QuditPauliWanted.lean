@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.QuantumInformation.QuditPauli
 public import CSLibExt.Coding.PauliGroup
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -22,8 +23,7 @@ For a finite field `F` of characteristic `p`, with trace `tr : F → ZMod p` and
 `ω = exp (2 π i / p)`, the operators `X(a) |x⟩ = |x + a⟩` and `Z(b) |x⟩ = ω ^ tr (b x) |x⟩` on
 `ℂ ^ F`, and their tensor products `X(a) Z(b)` on `n` qudits: they form a nice error basis, the
 error group commutes by the trace-symplectic form, for `F = ZMod 2` they agree with the qubit
-Pauli group `Cslib.CodingTheory.PauliGroup` up to phase, and in characteristic `2` the lifts of
-`(1, 1)` square to `-I`.
+Pauli group `Cslib.CodingTheory.PauliGroup` up to phase.
 -/
 
 @[expose] public section
@@ -32,31 +32,7 @@ open scoped Matrix
 
 namespace MathlibExt.QuantumInformation.QuditPauliWanted
 
-open Cslib.CodingTheory
-
-/-- The complex number `ω = exp (2 π i / p)`, a primitive `p`-th root of unity for `p ≥ 1`. -/
-noncomputable def omega (p : ℕ) : ℂ :=
-  Complex.exp (2 * Real.pi * Complex.I / p)
-
-variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
-
-/-- The shift `X(a)` on `ℂ ^ F`: `X(a) |x⟩ = |x + a⟩`. The entry in row `y` and column `x` is the
-coefficient of `|y⟩` in `X(a) |x⟩`. -/
-noncomputable def quditX (a : F) : Matrix F F ℂ :=
-  Matrix.of fun y x => if y = x + a then 1 else 0
-
-/-- The clock operator `Z(b)` on `ℂ ^ F`: `Z(b) |x⟩ = ω ^ tr (b x) |x⟩`, where
-`tr = Algebra.trace (ZMod p) F` is the field trace and `ω = omega p`; the exponent is read in
-`ℕ` through `ZMod.val`. -/
-noncomputable def quditZ (p : ℕ) [Algebra (ZMod p) F] (b : F) : Matrix F F ℂ :=
-  Matrix.diagonal fun x => omega p ^ (Algebra.trace (ZMod p) F (b * x)).val
-
-/-- The `n`-qudit operator `X(a) Z(b) = X(a₁) Z(b₁) ⊗ ⋯ ⊗ X(aₙ) Z(bₙ)` on
-`(ℂ ^ F) ^ ⊗ n = ℂ ^ (Fin n → F)`: its entry at `(y, x)` is the product over the sites `i` of
-the entries of `X(aᵢ) Z(bᵢ)` at `(yᵢ, xᵢ)`. -/
-noncomputable def quditPauli (p : ℕ) [Algebra (ZMod p) F] {n : ℕ} (a b : Fin n → F) :
-    Matrix (Fin n → F) (Fin n → F) ℂ :=
-  Matrix.of fun y x => ∏ i, (quditX (a i) * quditZ p (b i)) (y i) (x i)
+open Cslib.CodingTheory MathlibExt.QuantumInformation.QuditPauli
 
 /-- **Qudit Pauli operators form a nice error basis.**
 Let `p` be a prime, `F` a finite field with `q = p ^ m` elements (an algebra over `ZMod p`),
@@ -69,8 +45,8 @@ Let `p` be a prime, `F` a finite field with `q = p ^ m` elements (an algebra ove
 `q ^ n × q ^ n` matrices. Unitarity is part of the source's definition of a nice error basis.
 
 Source: A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over
-finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070,
-Section II, the definitions of `X(a)` and `Z(b)` and Lemma 1. -/
+finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070v2,
+Section II, the definitions of `X(a)` and `Z(b)`, Lemma 1 with eq. (1), Lemma 3 and Corollary 4. -/
 public theorem_wanted qudit_pauli_nice_error_basis (p : ℕ) [Fact p.Prime]
     (F : Type*) [Field F] [Fintype F] [DecidableEq F] [Algebra (ZMod p) F] (n : ℕ) :
     (∀ a b : Fin n → F, quditPauli p a b ∈ Matrix.unitaryGroup (Fin n → F) ℂ) ∧
@@ -92,8 +68,8 @@ Let `p` be a prime, `F` a finite field with `q = p ^ m` elements (an algebra ove
 `tr (b · a' - b' · a)` vanishes.
 
 Source: A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over
-finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070,
-Section II, Corollary 4. -/
+finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070v2,
+Section II, Lemma 5. -/
 public theorem_wanted qudit_pauli_commute_iff (p : ℕ) [Fact p.Prime]
     (F : Type*) [Field F] [Fintype F] [DecidableEq F] [Algebra (ZMod p) F] (n : ℕ)
     (c c' : ZMod p) (a b a' b' : Fin n → F) :
@@ -106,20 +82,9 @@ public theorem_wanted qudit_pauli_commute_iff (p : ℕ) [Fact p.Prime]
 `X(x) Z(z)`.
 
 Source: A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over
-finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070,
+finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070v2,
 Section II, the definitions of `X(a)` and `Z(b)`. -/
 public theorem_wanted pauliGroup_toMatrix_eq_quditPauli (n : ℕ) (P : PauliGroup n) :
     P.toMatrix = Complex.I ^ P.phase.val • quditPauli 2 P.x P.z
-
-/-- **Squares of the qubit lifts of `(1, 1)`.** For `p = 2`, `n = 1` and `q = 2`, both lifts
-`± X(1) Z(1)` of the vector `(1, 1)` to `G_1` square to `-I`, while `i X(1) Z(1) = Y` squares to
-`I`.
-
-Source: A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over
-finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070,
-Section II, Lemma 5. -/
-public theorem_wanted qudit_pauli_char_two_squares :
-    (∀ c : ZMod 2, (omega 2 ^ c.val • quditPauli 2 (1 : Fin 1 → ZMod 2) 1) ^ 2 = -1) ∧
-      (Complex.I • quditPauli 2 (1 : Fin 1 → ZMod 2) 1) ^ 2 = 1
 
 end MathlibExt.QuantumInformation.QuditPauliWanted
