@@ -27161,6 +27161,7 @@
   "WantedExt/GroupTheory/FreeGroupEquationsDecidableKourovka1Problem18Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Equations over free groups"},
   "WantedExt/GroupTheory/FreeGroupQuasivarietyVariablesKourovka3Problem52Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Bases of identities and quasi-identities"},
   "WantedExt/GroupTheory/FreeGroupResiduallyTwoGeneratorKourovka6Problem18Wanted": {"to": "GroupTheory/free-groups", "title": "Residual properties of free groups"},
+  "WantedExt/GroupTheory/FreeGroupWordProblemSolvableWanted": {"to": "GroupTheory/free-groups", "title": "Reduced words and normal forms"},
   "WantedExt/GroupTheory/FreePointsOutsideRhombusKourovka4Problem41Wanted": {"to": "GroupTheory/linear-groups/subgroups-of-linear-groups", "title": "Free subgroups of linear groups"},
   "WantedExt/GroupTheory/FreeProductFourthPowersKourovka3Problem8Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Verbal subgroups of free products"},
   "WantedExt/GroupTheory/FreeSolubleAutomorphismsKourovka5Problem49Wanted": {"to": "GroupTheory/free-groups", "title": "Free soluble groups"},
