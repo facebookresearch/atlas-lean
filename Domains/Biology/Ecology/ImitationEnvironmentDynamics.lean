@@ -54,11 +54,18 @@ Their Theorem 2 and Corollaries 1 and 2, on periodic orbits, are stated in
 
 ## Implementation notes
 
-* A state is `y : Fin 2 → ℝ` with `x = y 0` and `n = y 1`, and the field is defined on all of
-  `ℝ²`. Stability notions are relative to forward solutions on `[0, ∞)`
+* A state is `y : Fin 2 → ℝ` with `x = y 0` and `n = y 1`. The payoffs and the field are defined
+  for all real states and parameters; Liu, Cao and Wu take `x, n ∈ [0, 1]`, `β ≥ 0` and
+  `ε, θ > 0`. Stability notions are relative to forward solutions on `[0, ∞)`
   (`MathlibExt.Analysis.ODE.IsLyapunovStable`, `IsLocallyExponentiallyStable`). From every state
   of `[0, 1]²` there is a forward solution that stays in it, as the field vanishes on the
   coordinate faces of the square.
+* The corners are unstable because solutions starting on the edge along the positive eigenvalue
+  move away at an exponential rate
+  (`MathlibExt.Analysis.ODE.not_isLyapunovStable_of_signed_growth`).
+  The interior equilibrium is unstable under Eq. (6) by Lyapunov's indirect method for forward
+  solutions (`MathlibExt.Analysis.ODE.LinearizedInstability.not_isLyapunovStable_of_hasFDerivAt`),
+  with the forward solutions that stay in the square.
 * "Saddle" is read as Liu, Cao and Wu's proof reads it: the Jacobian matrix, diagonal at each
   corner, has one positive and one negative eigenvalue. "Unstable" is the failure of Lyapunov
   stability; "stable" is local exponential stability, which a Hurwitz Jacobian gives.
