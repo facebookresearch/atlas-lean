@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/UnboundedKnapsackWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b551d80af3fa99a2007c6133197cdf1fb5b23fc9458513fb52b33211bd6f846", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `UnboundedKnapsackInstance`, `UnboundedKnapsackFeasible`, `unboundedKnapsackDec` to CSLibExt/Complexity/NPComplete/UnboundedKnapsackDefs.lean and import them here.", "upstream_commit": "89178bdc9f4b21d1e09149726192071fa2e14b12", "upstream_sha256": "9269ffc6b2c0792907b7a85e5e54a8195857ba85582c51a4f4e3090d13c1df9a"}
+  ]
+}

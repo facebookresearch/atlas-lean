@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Coding/CycleShannonBoundsBpz2026CycleNineteenConstruction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7be7edd7ab11324e4f1a2d95dc6f57930e8760f994778c65227fc60e80a4f667", "rationale": "Moved `bpzC19Pi1`, `bpzC19Pi4096` from WantedExt/Combinatorics/Coding/CycleShannonBoundsWanted.lean when `bpz2026CycleNineteenConstruction` was proved, preserving their names, definitions and statements."}
+  ]
+}
