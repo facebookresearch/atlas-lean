@@ -112313,6 +112313,7 @@
 "MathlibExt.Topology.Sheaves.subsingleton_sheafH_succ_of_isFlasque": "553c6822b9d07a13",
 "MathlibExt.Topology.SliceDichotomyWanted.KnotTheory.exists_topologically_slice_not_smoothly_slice": "76f3f445b63e36a1",
 "MathlibExt.Topology.SmaleConjectureWanted.Topology.smale_conjecture": "cfa5098fd88152e0",
+"MathlibExt.Topology.SmashProductWanted.exists_smash_product": "f2c258843066dee8",
 "MathlibExt.Topology.SquareOfEqualDimensionErdosProblem909Wanted.squareOfEqualDimension": "20a2fb3a485ee5f0",
 "MathlibExt.Topology.SquareOfEqualDimensionErdosProblem909Wanted.squareOfEqualDimension_holds": "baffa3d204a4497a",
 "MathlibExt.Topology.StickyCantorSetOpenGardenProblem37293Wanted.IsSticky": "a232ce437b7492c5",
