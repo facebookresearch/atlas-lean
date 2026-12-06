@@ -14,7 +14,7 @@ import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Basic.ENNReal.Inv
 import Mathlib.Tactic.NormNum
 
-namespace MathlibExt.Algebra.FiniteAdditiveConvolution
+namespace MathlibExt.Algebra.FiniteAdditiveConvolutionWanted
 
 open Polynomial
 
@@ -114,4 +114,4 @@ example : ¬ (1 / Phi (X ^ 2 + C 1) + 1 / Phi (X ^ 2 - C 1) ≤
   rw [hconv, Phi_X_sq, Phi_X_sq_add_C_one]
   simp
 
-end MathlibExt.Algebra.FiniteAdditiveConvolution
+end MathlibExt.Algebra.FiniteAdditiveConvolutionWanted
