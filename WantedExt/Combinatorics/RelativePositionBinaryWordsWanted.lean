@@ -45,6 +45,7 @@ public import MathlibExt.Combinatorics.Words.FibonacciDeletion
 public import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
 public import MathlibExt.Combinatorics.Words.RelativePositionReflection
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsPrimitiveFixedPointMeanValues
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionIsomorphicIffThueMorse
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -459,22 +460,6 @@ public theorem_wanted primitive_asymptotically_linear_classification (ϱ : Bool 
             (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 1].TFAE
 
-
-/-- **Characterization of the Thue–Morse word among words starting with $abba$.** Let
-$w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that begins with $abba$ and in
-which both letters occur infinitely often, and let $r$ be its relative position function. Then
-there is an injective map $\sigma \colon \{a, b\} \to \mathbb{Z}$ with $r(n) = \sigma(\ell_{n-1})$
-for all $n \ge 1$ if and only if $w$ is the Thue–Morse word $t = abbabaab\cdots$ (the Thue–Morse
-sequence with $0$ read as $a$ and $1$ as $b$).
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Corollary 71
-(`jis-2025-25.1.5-cor-71`). -/
-public theorem_wanted relativePosition_isomorphic_iff_thueMorse {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = true) (h₁ : w 1 = false) (h₂ : w 2 = false)
-    (h₃ : w 3 = true) :
-    (∃ σ : Bool → ℤ, Function.Injective σ ∧ ∀ n, 1 ≤ n → relativePosition w n = σ (w (n - 1))) ↔
-      w = (fun i => !thueMorse i)
 
 /-- **Characterization of the cloned Thue–Morse words by their relative positions.** Let $k > 1$
 be an integer, let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that starts
