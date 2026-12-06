@@ -39,10 +39,10 @@ open scoped Topology
 
 namespace MathlibExt.Probability
 
-/-- The second-order tilted density formula at `x` for a cumulant function `K` and tilt `t`.
-Its statistical interpretation requires `K' t = x` and positive curvature `H = K'' t`.
-The standardized derivatives are `ρᵣ = K⁽ʳ⁾(t) / (√H)ʳ`. This expression does not assert that
-it integrates to one, or put an error bound on the approximation. -/
+/-- The second-order tilted density formula at `x` for a function `K` and a tilt `t`:
+`exp(K(t) - t x) / √(2π H) · exp(ρ₄ / 8 - 5 ρ₃² / 24)`, where `H = K''(t)` and
+`ρᵣ = K⁽ʳ⁾(t) / (√H)ʳ`. Its value is `0` when `H ≤ 0`, since the square root of a nonpositive number
+is `0` and a quotient by `0` is `0`. -/
 noncomputable def secondOrderTilt (K : ℝ → ℝ) (t x : ℝ) : ℝ :=
   let H := iteratedDeriv 2 K t
   let ρ (r : ℕ) := iteratedDeriv r K t / (Real.sqrt H) ^ r
@@ -50,11 +50,15 @@ noncomputable def secondOrderTilt (K : ℝ → ℝ) (t x : ℝ) : ℝ :=
 
 namespace NormalExponential
 
-/-- Closed form of the cumulant on `θ < 1 / α` for independent normal and exponential summands. -/
+/-- The function `K(θ) = μθ + vθ²/2 - log(1 - αθ)`. For `α > 0` and `θ < 1/α` it is the cumulant
+generating function of the sum of independent normal (mean `μ`, variance `v`) and exponential (mean
+`α`) summands. For `θ ≥ 1/α` the formula still gives a value, with `log(1 - αθ) = log |1 - αθ|`, and
+`log 0 = 0` at `θ = 1/α`. -/
 noncomputable def cumulant (μ v α θ : ℝ) : ℝ :=
   μ * θ + v * θ ^ 2 / 2 - Real.log (1 - α * θ)
 
-/-- Mean of the exponential summand after tilting, on `θ < 1 / α` with `α > 0`. -/
+/-- The function `q(θ) = α / (1 - αθ)`, with value `0` at `θ = 1/α`. For `α > 0` and `θ < 1/α` it is
+the mean of the exponential summand after tilting by `θ`. -/
 noncomputable def tiltedScale (α θ : ℝ) : ℝ := α / (1 - α * θ)
 
 private theorem denom_pos {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) : 0 < 1 - α * t := by
@@ -68,7 +72,8 @@ private theorem hasDerivAt_scale {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) :
   rw [div_pow]
   ring
 
-/-- The first derivative is the sum of the two tilted means. -/
+/-- For `α > 0` and `t < 1/α`, `K'(t) = μ + vt + α / (1 - αt)`, the sum of the tilted means of the
+two summands. -/
 theorem hasDerivAt_cumulant (μ v : ℝ) {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) :
     HasDerivAt (cumulant μ v α) (μ + v * t + tiltedScale α t) t := by
   have hd : HasDerivAt (fun s : ℝ => 1 - α * s) (-α) t := by
@@ -88,7 +93,7 @@ theorem hasDerivAt_cumulant (μ v : ℝ) {α t : ℝ} (ha : 0 < α) (ht : t < 1 
   rw [tiltedScale, div_eq_mul_inv]
   ring
 
-/-- The curvature is `v + (α / (1 - αt))²`. -/
+/-- For `α > 0` and `t < 1/α`, `K''(t) = v + (α / (1 - αt))²`. -/
 theorem iteratedDeriv_two (μ v : ℝ) {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) :
     iteratedDeriv 2 (cumulant μ v α) t = v + tiltedScale α t ^ 2 := by
   have he : deriv (cumulant μ v α) =ᶠ[𝓝 t] fun s => μ + v * s + tiltedScale α s := by
@@ -98,13 +103,13 @@ theorem iteratedDeriv_two (μ v : ℝ) {α t : ℝ} (ha : 0 < α) (ht : t < 1 / 
   simpa only [mul_one] using
     ((((hasDerivAt_id' t).const_mul v).const_add μ).fun_add (hasDerivAt_scale ha ht)).deriv
 
-/-- The tilted variance is strictly positive throughout the admissible interval. -/
+/-- For `v > 0`, `α > 0` and `t < 1/α`, the tilted variance `K''(t)` is positive. -/
 theorem iteratedDeriv_two_pos (μ : ℝ) {v α t : ℝ} (hv : 0 < v) (ha : 0 < α) (ht : t < 1 / α) :
     0 < iteratedDeriv 2 (cumulant μ v α) t := by
   rw [iteratedDeriv_two μ v ha ht]
   exact add_pos_of_pos_of_nonneg hv (sq_nonneg _)
 
-/-- Every derivative of order `r = n + 3` is `(r-1)!` times the `r`th power of the tilted scale. -/
+/-- For `α > 0`, `t < 1/α` and every `n`, `K⁽ⁿ⁺³⁾(t) = (n + 2)! · (α / (1 - αt))ⁿ⁺³`. -/
 theorem iteratedDeriv_add_three (n : ℕ) (μ v : ℝ) {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) :
     iteratedDeriv (n + 3) (cumulant μ v α) t =
       ((n + 2).factorial : ℝ) * tiltedScale α t ^ (n + 3) := by
@@ -130,7 +135,8 @@ theorem iteratedDeriv_add_three (n : ℕ) (μ v : ℝ) {α t : ℝ} (ha : 0 < α
       pow_add (tiltedScale α t) (n + 2) 2]
     ring
 
-/-- At every observation the smaller quadratic root is the candidate saddlepoint. -/
+/-- With `y = x - μ`, the number `t̂ = (v + αy - √((v - αy)² + 4vα²)) / (2vα)`, the smaller root of
+`vα t² - (v + αy) t + (y - α) = 0` when `v, α > 0`. Its value is `0` when `v = 0` or `α = 0`. -/
 noncomputable def saddlepoint (μ v α x : ℝ) : ℝ :=
   let y := x - μ
   (v + α * y - Real.sqrt ((v - α * y) ^ 2 + 4 * v * α ^ 2)) / (2 * v * α)
@@ -148,7 +154,8 @@ private theorem radical_bounds {v α : ℝ} (hv : 0 < v) (ha : 0 < α) (y : ℝ)
     nlinarith only [hprod, hz, hsq, mul_pos hv (sq_pos_of_pos ha)]
   exact ⟨h _ (by ring), h _ rfl⟩
 
-/-- The pole lies strictly between the two quadratic roots. -/
+/-- For `v > 0`, `α > 0` and every `x`, with `y = x - μ`, the saddlepoint satisfies `t̂ < 1/α` and
+the larger root `(v + αy + √((v - αy)² + 4vα²)) / (2vα)` exceeds `1/α`. -/
 theorem roots_straddle_pole (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
     saddlepoint μ v α x < 1 / α ∧ 1 / α <
       (v + α * (x - μ) + Real.sqrt ((v - α * (x - μ)) ^ 2 + 4 * v * α ^ 2)) / (2 * v * α) := by
@@ -158,8 +165,8 @@ theorem roots_straddle_pole (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α)
   simp only [saddlepoint, div_lt_iff₀ hden, lt_div_iff₀ hden, hcancel]
   constructor <;> linarith
 
-/-- Rationalizing the numerator avoids subtracting two almost equal numbers at the mean.
-The conjugate denominator is positive for every observation. -/
+/-- For `v > 0`, `α > 0` and every `x`, with `y = x - μ` and `d = √((v - αy)² + 4vα²)`, the
+saddlepoint is `t̂ = 2 (y - α) / (v + αy + d)`. -/
 theorem saddlepoint_rationalized (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
     let y := x - μ
     let d := Real.sqrt ((v - α * y) ^ 2 + 4 * v * α ^ 2)
@@ -193,7 +200,7 @@ private theorem root_quadratic (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < 
       nlinarith only [hd]
   exact (mul_eq_zero.mp h).resolve_left (by positivity)
 
-/-- The derivative at the smaller root equals the specified observation. -/
+/-- For `v > 0`, `α > 0` and every `x`, `K'(t̂) = x`. -/
 theorem deriv_at_saddlepoint (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
     deriv (cumulant μ v α) (saddlepoint μ v α x) = x := by
   let t := saddlepoint μ v α x
@@ -209,7 +216,7 @@ theorem deriv_at_saddlepoint (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α
   rw [h]
   ring
 
-/-- The tilted mean is strictly increasing on the full admissible half-line. -/
+/-- For `v > 0` and `α > 0`, the tilted mean `K'` is strictly increasing on `(-∞, 1/α)`. -/
 theorem strictMonoOn_deriv (μ : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
     StrictMonoOn (deriv (cumulant μ v α)) (Iio (1 / α)) := by
   intro s hs t ht hst
@@ -220,7 +227,8 @@ theorem strictMonoOn_deriv (μ : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
     linarith [mul_lt_mul_of_pos_left hst ha]
   linarith [mul_lt_mul_of_pos_left hst hv]
 
-/-- The inverse of the tilted mean on `(-∞,1/α)`, for every real `x`. -/
+/-- For `v > 0`, `α > 0` and every real `x`, `t < 1/α` and `K'(t) = x` hold exactly when `t = t̂`:
+the saddlepoint inverts the tilted mean on `(-∞, 1/α)`. -/
 theorem saddlepoint_iff (μ x : ℝ) {v α t : ℝ} (hv : 0 < v) (ha : 0 < α) :
     (t < 1 / α ∧ deriv (cumulant μ v α) t = x) ↔ t = saddlepoint μ v α x := by
   have ht := (roots_straddle_pole μ x hv ha).1
@@ -231,12 +239,14 @@ theorem saddlepoint_iff (μ x : ℝ) {v α t : ℝ} (hv : 0 < v) (ha : 0 < α) :
   · rintro rfl
     exact ⟨ht, hx⟩
 
-/-- Second-order tilted approximation to the normal–exponential density at `x`, for `v, α > 0`. -/
+/-- The second-order tilted formula (`secondOrderTilt`) for the normal–exponential function `K` at
+the saddlepoint `t̂`: the saddlepoint approximation to the density at `x`. The definition assumes
+nothing about `v` and `α`. -/
 noncomputable def densityApprox (μ v α x : ℝ) : ℝ :=
   secondOrderTilt (cumulant μ v α) (saddlepoint μ v α x) x
 
-/-- With `q` the tilted scale, `H = v + q²` and `u = q²/H`, the Edgeworth exponent is
-`3u²/4 - 5u³/6`. The prefactor uses the *untilting* exponent `K(t) - tx`. -/
+/-- For `v > 0`, `α > 0` and every `x`, with `t = t̂`, `q = α / (1 - αt)`, `H = v + q²` and
+`u = q²/H`, the approximation equals `exp(K(t) - t x) / √(2π H) · exp(3u²/4 - 5u³/6)`. -/
 theorem densityApprox_eq (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
     let t := saddlepoint μ v α x
     let q := tiltedScale α t
@@ -271,13 +281,15 @@ theorem densityApprox_eq (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
     Real.sqrt (2 * Real.pi * H) * Real.exp (3 * (q ^ 2 / H) ^ 2 / 4 - 5 * (q ^ 2 / H) ^ 3 / 6)
   simp only [secondOrderTilt, h2, h3, h4, hc]
 
-/-- The tilted approximation is strictly positive for every real observation. -/
+/-- For `v > 0` and `α > 0`, the approximation is positive at every real `x`. -/
 theorem densityApprox_pos (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
     0 < densityApprox μ v α x := by
   rw [densityApprox_eq μ x hv ha]
   positivity
 
-/-- The logarithm of the approximation, with no derivative operators or density evaluations. -/
+/-- For `v > 0`, `α > 0` and every `x`, with `t = t̂`, `q = α / (1 - αt)`, `H = v + q²` and
+`u = q²/H`, the logarithm of the approximation is
+`(μ - x) t + v t²/2 - log(1 - αt) - log(2π H)/2 + 3u²/4 - 5u³/6`. -/
 theorem log_densityApprox (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
     let t := saddlepoint μ v α x
     let q := tiltedScale α t

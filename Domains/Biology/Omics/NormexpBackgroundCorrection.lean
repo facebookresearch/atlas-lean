@@ -518,9 +518,11 @@ theorem normexp_convolution_density_posterior_mean {Ω : Type*} [MeasurableSpace
 open MathlibExt.Probability MathlibExt.Probability.NormalExponential
 open scoped Topology
 
-/-- For the independent sum, the derivative of the *actual* cumulant equals `x` at exactly the
-specified admissible root. Using that cumulant and its derivatives in the second-order tilt gives
-`densityApprox`; this does not identify the approximation with the exact density of the sum. -/
+/-- Let `σ > 0`, `α > 0`, and let `B` and `S` be independent random variables with `B` normal of
+mean `μ` and variance `σ²` and `S` exponential of mean `α`. For every `x`, a real `s` satisfies
+`s < 1/α` and `K'(s) = x`, for `K` the cumulant generating function of `B + S`, exactly when `s` is
+the saddlepoint `t̂`; and the second-order tilted formula for that `K` at `t̂` equals
+`densityApprox`. -/
 theorem normexp_saddlepoint {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {B S : Ω → ℝ} {μ σ α : ℝ} (hσ : 0 < σ) (hα : 0 < α) (hBm : Measurable B) (hSm : Measurable S)
     (hB : HasLaw B (gaussianReal μ (σ ^ 2).toNNReal) P) (hS : HasLaw S (expMeasure α⁻¹) P)
