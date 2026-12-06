@@ -97,3 +97,114 @@ example :
   intro h
   have he := classOf_injective h
   norm_num at he
+
+section ProductCoefficients
+
+private abbrev Coeff := ℚ × ℚ
+
+@[simp] private lemma coeff_bracket_zero (x y : Coeff) : ⁅x, y⁆ = 0 := by
+  rw [LieRing.of_associative_ring_bracket, mul_comm x y, sub_self]
+
+local instance : LieRinehartRing Coeff Coeff where
+  lie_smul_eq_mul' := by intros; simp only [coeff_bracket_zero, mul_zero]
+  leibniz_mul_right' := by intros; simp only [coeff_bracket_zero, smul_zero, zero_mul, add_zero]
+  leibniz_smul_right' := by intros; simp only [coeff_bracket_zero, smul_zero, zero_smul, add_zero]
+
+local instance : LieRinehartAlgebra ℚ Coeff Coeff where
+  smul_lie := by intros; simp only [coeff_bracket_zero, smul_zero]
+  lie_smul := by intros; simp only [coeff_bracket_zero, smul_zero]
+
+private abbrev productComplex := lowDegreeShortComplex ℚ (A := Coeff) (L := Coeff)
+private abbrev ProductH1 := lowDegreeH1 ℚ (A := Coeff) (L := Coeff)
+private abbrev ProductInvariants := anchorInvariants ℚ (A := Coeff) (L := Coeff)
+
+private def productMultiplier (a : Coeff) : ProductInvariants :=
+  ⟨a, (mem_anchorInvariants ℚ (L := Coeff) a).2 fun x ↦ coeff_bracket_zero x a⟩
+
+private lemma product_closed (α : OneCochain Coeff Coeff) : d₁₂ ℚ α = 0 := by
+  apply twoCochain_ext
+  intro x y
+  simp only [d₁₂_apply, coeff_bracket_zero, map_zero, sub_zero, zero_apply]
+
+private abbrev productForm (a : Coeff) : OneCochain Coeff Coeff := a • LinearMap.id
+
+private def productCycle (a : Coeff) : productComplex.cycles :=
+  productComplex.moduleCatCyclesIso.inv ⟨productForm a, LinearMap.mem_ker.mpr (product_closed _)⟩
+
+private def productClass (a : Coeff) : ProductH1 := productComplex.homologyπ (productCycle a)
+
+private lemma productClass_injective : Function.Injective productClass := by
+  have hf : productComplex.f = 0 := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro a
+    apply LinearMap.ext
+    intro x
+    change d₀₁ ℚ a.down x = 0
+    rw [d₀₁_apply, coeff_bracket_zero]
+  have := ShortComplex.isIso_homologyπ productComplex hf
+  intro a b h
+  change productComplex.homologyπ (productCycle a) =
+    productComplex.homologyπ (productCycle b) at h
+  have hc := (ModuleCat.mono_iff_injective productComplex.homologyπ).1 inferInstance h
+  have he := congrArg (fun z : productComplex.cycles ↦ productComplex.iCycles z) hc
+  unfold productCycle at he
+  rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
+    ShortComplex.moduleCatCyclesIso_inv_iCycles_apply] at he
+  change productForm a = productForm b at he
+  have hv := DFunLike.congr_fun he (1 : Coeff)
+  change a * 1 = b * 1 at hv
+  simpa only [mul_one] using hv
+
+private abbrev nativeAction (a : ProductInvariants) :=
+  ShortComplex.homologyMap (invariantMulShortComplex ℚ a)
+
+private lemma native_product_value (a : ProductInvariants) (b : Coeff) :
+    nativeAction a (productClass b) = productClass (a.val * b) := by
+  rw [← invariantMulH1_apply]
+  refine (invariantMulH1_class ℚ a (productForm b) (product_closed _)).trans ?_
+  unfold productClass productCycle
+  apply congrArg (fun z : productComplex.cycles ↦ productComplex.homologyπ z)
+  apply congrArg (fun z : LinearMap.ker productComplex.g.hom ↦
+    productComplex.moduleCatCyclesIso.inv z)
+  exact Subtype.ext (mul_smul a.val b (LinearMap.id : OneCochain Coeff Coeff)).symm
+
+private abbrev firstIdempotent : Coeff := (1, 0)
+
+example : nativeAction (productMultiplier firstIdempotent) (productClass 1) =
+    productClass firstIdempotent := by
+  rw [native_product_value, mul_one]
+  rfl
+
+-- The invariant (1,0) is not a diagonal base scalar, even after acting on this class.
+example (r : ℚ) : nativeAction (productMultiplier firstIdempotent) (productClass 1) ≠
+    r • productClass 1 := by
+  have hd : nativeAction (algebraMap ℚ ProductInvariants r) (productClass 1) =
+      r • productClass 1 := by
+    rw [← invariantMulH1_apply, AlgHom.commutes]
+    rfl
+  rw [← hd, native_product_value, native_product_value, mul_one, mul_one]
+  intro h
+  have he := productClass_injective h
+  have h₁ := congrArg Prod.fst he
+  have h₂ := congrArg Prod.snd he
+  change (1 : ℚ) = r at h₁
+  change (0 : ℚ) = r at h₂
+  exact one_ne_zero (h₁.trans h₂.symm)
+
+-- Both readings use the representative formula for the actual homology maps.
+example :
+    let a := productMultiplier (2, 3)
+    let b := productMultiplier (5, 7)
+    nativeAction a (nativeAction b (productClass 1)) = productClass (10, 21) ∧
+      nativeAction (a * b) (productClass 1) = productClass (10, 21) := by
+  dsimp only
+  have weights : ((2, 3) : Coeff) * (5, 7) = (10, 21) := by
+    apply Prod.ext <;> norm_num
+  constructor
+  · rw [native_product_value, native_product_value, mul_one]
+    exact congrArg productClass weights
+  · rw [native_product_value, mul_one]
+    exact congrArg productClass weights
+
+end ProductCoefficients
