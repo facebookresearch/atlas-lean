@@ -5,7 +5,6 @@ the elastic energy. The projected formulation contains the penalty method and th
 perturbed Lagrangian method as special cases. Its error estimate separates projection error from approximation in the
 discrete divergence-free space and its orthogonal complement.
 
-- [Lipschitz domain](is-lipschitz-domain.md)
 - [Weak Partial](weak-partial.md)
 - [Displacement Space](displacement-space.md)
 - [H1 Inner](h1-inner.md)
