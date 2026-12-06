@@ -246,6 +246,15 @@ namespace IsSolution
 
 variable {S E I V C : ℝ → ℝ}
 
+/-- If `u` has derivative `u'` at every `t ≥ 0`, with `u' t ≤ -a * (u t - M)` there, and
+`u 0 ≤ M`, then `u t ≤ M` for every `t ≥ 0`. -/
+private theorem le_of_hasDerivAt_le_neg_mul_sub {u u' : ℝ → ℝ} {a M : ℝ}
+    (hu : ∀ t, 0 ≤ t → HasDerivAt u (u' t) t) (hbound : ∀ t, 0 ≤ t → u' t ≤ -a * (u t - M))
+    (h0 : u 0 ≤ M) (t : ℝ) (ht : 0 ≤ t) : u t ≤ M := by
+  have hb := le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => u s - M) (a := a)
+    (fun r hr => ((hu r hr).sub_const M).hasDerivWithinAt) hbound ht
+  linarith [mul_nonneg (Real.exp_pos (-a * t)).le (sub_nonneg.mpr h0)]
+
 /-- On a nonnegative solution, the initial host and environmental upper bounds in `Ω`
 remain valid for every `t ≥ 0` when the loss rates and shedding are nonnegative and
 `μ, ω > 0`. -/
@@ -256,31 +265,20 @@ theorem bounds (h : IsSolution P S E I V C)
     (hN₀ : S 0 + E 0 + I 0 + V 0 ≤ P.Λ / P.μ) (hC₀ : C 0 ≤ P.φ * P.Λ / (P.ω * P.μ))
     {t : ℝ} (ht : 0 ≤ t) :
     S t + E t + I t + V t ≤ P.Λ / P.μ ∧ C t ≤ P.φ * P.Λ / (P.ω * P.μ) := by
-  let N : ℝ → ℝ := fun s => S s + E s + I s + V s
-  have hdN (s : ℝ) (hs : 0 ≤ s) : HasDerivAt N
-      (P.Λ - P.μ * N s - (P.γ + P.d) * I s - P.p * P.η * V s) s :=
-    HasDerivAt.congr_deriv
-      ((((h.hasDerivAt_S s hs).add (h.hasDerivAt_E s hs)).add
-        (h.hasDerivAt_I s hs)).add (h.hasDerivAt_V s hs)) (by dsimp [N]; ring)
   have hμN : P.μ * (P.Λ / P.μ) = P.Λ := by field_simp
-  have hN (s : ℝ) (hs : 0 ≤ s) : N s ≤ P.Λ / P.μ := by
-    have hb := le_exp_mul_of_hasDerivWithinAt_Ici (a := P.μ)
-      (fun r hr => (HasDerivAt.sub_const (P.Λ / P.μ) (hdN r hr)).hasDerivWithinAt)
-      (fun r hr => by
-        have ⟨_, _, hI, hV⟩ := hnn r hr
-        nlinarith [mul_nonneg hγd hI, mul_nonneg hpη hV]) hs
-    have h₀ : N 0 - P.Λ / P.μ ≤ 0 := sub_nonpos.mpr hN₀
-    exact sub_nonpos.mp (hb.trans (mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le h₀))
-  have hωC : P.ω * (P.φ * P.Λ / (P.ω * P.μ)) = P.φ * (P.Λ / P.μ) := by field_simp
-  have hc := le_exp_mul_of_hasDerivWithinAt_Ici (a := P.ω)
-    (fun r hr => HasDerivAt.hasDerivWithinAt
-      (HasDerivAt.sub_const (P.φ * P.Λ / (P.ω * P.μ)) (h.hasDerivAt_C r hr)))
+  have hN := le_of_hasDerivAt_le_neg_mul_sub (u := fun s => S s + E s + I s + V s) (a := P.μ)
+    (fun s hs => (((h.hasDerivAt_S s hs).add (h.hasDerivAt_E s hs)).add
+      (h.hasDerivAt_I s hs)).add (h.hasDerivAt_V s hs))
     (fun r hr => by
-      have ⟨hS, hE, _, hV⟩ := hnn r hr
-      have hi : I r ≤ P.Λ / P.μ := by dsimp [N] at hN; linarith [hN r hr]
-      linarith [mul_le_mul_of_nonneg_left hi hφ]) ht
-  exact ⟨hN t ht, sub_nonpos.mp (hc.trans
-    (mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (sub_nonpos.mpr hC₀)))⟩
+      have ⟨_, _, hI, hV⟩ := hnn r hr
+      nlinarith [mul_nonneg hγd hI, mul_nonneg hpη hV]) hN₀
+  have hωC : P.ω * (P.φ * P.Λ / (P.ω * P.μ)) = P.φ * (P.Λ / P.μ) := by field_simp
+  refine ⟨hN t ht, le_of_hasDerivAt_le_neg_mul_sub (a := P.ω) h.hasDerivAt_C
+    (fun r hr => ?envBound) hC₀ t ht⟩
+  case envBound =>
+    have ⟨hS, hE, _, hV⟩ := hnn r hr
+    have hi : I r ≤ P.Λ / P.μ := by linarith [hN r hr]
+    linarith [mul_le_mul_of_nonneg_left hi hφ]
 
 end IsSolution
 

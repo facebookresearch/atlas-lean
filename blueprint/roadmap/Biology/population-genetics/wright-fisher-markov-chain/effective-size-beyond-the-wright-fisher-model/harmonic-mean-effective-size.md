@@ -6,7 +6,6 @@ For a neutral Wright–Fisher population whose size is $\nu(t)$ times a referenc
 
 - [Effective population size under fluctuating population size](../../effective-population-size/effective-size-under-fluctuating-population-size.md)
 - [Time-changed neutral diffusion under deterministic population-size change: construction and fixation](../../diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/time-changed-neutral-diffusion-under-determinist.md)
-- [Decay of heterozygosity under a changing population size](decay-of-heterozygosity-in-the-time-changed-diffusion.md)
 
 ## Expansion
 

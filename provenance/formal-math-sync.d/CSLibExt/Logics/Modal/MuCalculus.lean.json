@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Logics/Modal/MuCalculus.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8d18fdcfa9f70bef3fd057a05535dc9b1b2264ce842268c02c755d5f9e089564", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #989) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "fae0ffa6c3b39c44d8ebd5856a1c89c9e0733caf38330e042139691909c2ce2b"}
+  ]
+}
