@@ -374,34 +374,12 @@ noncomputable def torusAmbientTranslateEdgeEquiv
   invFun e := ⟨Sym2.map (torusSiteTranslateEquiv L t).symm e.1, by
     apply (torusSiteTranslate_mem_edgeFinset_iff L t
       (Sym2.map (torusSiteTranslateEquiv L t).symm e.1)).1
-    simpa only [Sym2.map_map, Equiv.self_comp_symm, Sym2.map_id', id_eq]
-      using e.2⟩
-  left_inv e := by
-    apply Subtype.ext
-    change Sym2.map (torusSiteTranslateEquiv L t).symm
-        (Sym2.map (torusSiteTranslateEquiv L t) e.1) = e.1
-    rw [Sym2.map_map]
-    calc
-      Sym2.map ((torusSiteTranslateEquiv L t).symm ∘
-          torusSiteTranslateEquiv L t) e.1 =
-          Sym2.map (fun x => x) e.1 := by
-        apply Sym2.map_congr
-        intro x _hx
-        exact (torusSiteTranslateEquiv L t).symm_apply_apply x
-      _ = e.1 := congrFun Sym2.map_id' e.1
-  right_inv e := by
-    apply Subtype.ext
-    change Sym2.map (torusSiteTranslateEquiv L t)
-        (Sym2.map (torusSiteTranslateEquiv L t).symm e.1) = e.1
-    rw [Sym2.map_map]
-    calc
-      Sym2.map (torusSiteTranslateEquiv L t ∘
-          (torusSiteTranslateEquiv L t).symm) e.1 =
-          Sym2.map (fun x => x) e.1 := by
-        apply Sym2.map_congr
-        intro x _hx
-        exact (torusSiteTranslateEquiv L t).apply_symm_apply x
-      _ = e.1 := congrFun Sym2.map_id' e.1
+    convert e.2 using 1
+    exact (sym2Congr (torusSiteTranslateEquiv L t)).apply_symm_apply e.1⟩
+  left_inv e :=
+    Subtype.ext ((sym2Congr (torusSiteTranslateEquiv L t)).symm_apply_apply e.1)
+  right_inv e :=
+    Subtype.ext ((sym2Congr (torusSiteTranslateEquiv L t)).apply_symm_apply e.1)
 
 /-- The torus configuration `omega` translated by `-t`: the state of an edge `e` is the state in
   `omega` of `e + t`, the translate of `e` by the reduction of `t` modulo `L`. -/

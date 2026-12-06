@@ -19,11 +19,9 @@ doi:10.1109/18.556701, who conjectured it NP-hard).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.ZMod.Defs
-public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import CSLibExt.Complexity.NPComplete.MinimumTrellisComplexityPermutationDefs
 
 @[expose] public section
 
@@ -55,58 +53,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the length `n` of the code, the rows of the generator matrix `G` (`k` rows, each
-a list of `n` bits), and the bound `w`. -/
-abbrev MinimumTrellisComplexityPermutationInstance := ℕ × List (List Bool) × ℕ
+/-- **MINIMUM TRELLIS COMPLEXITY UNDER COORDINATE PERMUTATION belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumTrellisComplexityPermutation_mem_NP :
+    minimumTrellisComplexityPermutationDec ∈ Cslib.Complexity.NP
 
-/-- The column `j` of the generator matrix, a vector in `(ZMod 2)ᵏ` with entry `1` in row `r`
-exactly when the bit `G[r][j]` is set. -/
-def column (i : MinimumTrellisComplexityPermutationInstance) (j : Fin i.1) :
-    Fin i.2.1.length → ZMod 2 :=
-  fun r => if (i.2.1.getD r []).getD j false then 1 else 0
+/-- **SAT reduces to MINIMUM TRELLIS COMPLEXITY UNDER COORDINATE PERMUTATION.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- The rank `r(J)` of a set `J` of coordinates: the dimension of the span of the columns of `G`
-indexed by `J`, i.e. `dim(C|J)`, the rank function of the vector matroid `M(C)`. -/
-noncomputable def coordRank (i : MinimumTrellisComplexityPermutationInstance)
-    (J : Set (Fin i.1)) : ℕ :=
-  Set.finrank (ZMod 2) (column i '' J)
-
-/-- Well-formedness of an instance: every row of `G` has `n` bits, and `w` is positive. -/
-def WellFormed (i : MinimumTrellisComplexityPermutationInstance) : Prop :=
-  (∀ row ∈ i.2.1, row.length = i.1) ∧ 0 < i.2.2
-
-/-- Some ordering `(e₁, …, eₙ) = (π 0, …, π (n - 1))` of the coordinates has width at most `w`:
-for every `1 ≤ t ≤ n`, the initial segment `X = {e₁, …, eₜ}` (the coordinates `j` with
-`π⁻¹ j < t`) satisfies `r(X) + r(E - X) ≤ w + r(E)`, i.e. `λ(X) ≤ w`. -/
-def MinimumTrellisComplexityPermutationFeasible
-    (i : MinimumTrellisComplexityPermutationInstance) : Prop :=
-  ∃ π : Equiv.Perm (Fin i.1), ∀ t : ℕ, 1 ≤ t → t ≤ i.1 →
-    coordRank i {j | (π.symm j : ℕ) < t} + coordRank i {j | t ≤ (π.symm j : ℕ)} ≤
-      i.2.2 + coordRank i Set.univ
-
-open Classical in
-/-- MINIMUM TRELLIS COMPLEXITY UNDER COORDINATE PERMUTATION as a decision problem over
-bitstrings. -/
-noncomputable def minimumTrellisComplexityPermutationDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumTrellisComplexityPermutationInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumTrellisComplexityPermutationFeasible i)
-  | none => false
-
-/-- **MINIMUM TRELLIS COMPLEXITY UNDER COORDINATE PERMUTATION is NP-complete.** Source:
-Kashyap (2008), Corollary 3.3 and Section 4. -/
-public theorem_wanted minimumTrellisComplexityPermutation_npComplete :
-    minimumTrellisComplexityPermutationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumTrellisComplexityPermutationDec
+For the underlying NP-hardness result: Kashyap (2008), Corollary 3.3 and Section 4. -/
+public theorem_wanted satDec_polyManyOneRed_minimumTrellisComplexityPermutation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumTrellisComplexityPermutationDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumTrellisComplexityPermutation
