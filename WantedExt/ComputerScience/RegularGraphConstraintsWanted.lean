@@ -119,38 +119,6 @@ are the pairs `(G₁, G₂)` with `ImpliesOver C G₁ G₂`. -/
 def implicationProblem (C : PointerGraph → Prop) : Set (PointerGraph × PointerGraph) :=
   {p | ImpliesOver C p.1 p.2}
 
-/-- **Regular graph constraints over heaps.** Let `C` be any class of finite graphs
-`⟨V, s₁, s₂, null, root⟩` with distinct `root` and `null` and with `⟨null, x⟩ ∈ sᵢ` iff
-`x = null`. Then, for finite graphs `G`, `G'`, `G₁` and `G₂`:
-* `G` satisfies the constraint `G'` (`G → G'`) iff some map `h : V → V'` sends every
-  `sᵢ`-edge `⟨x, y⟩` to an `s'ᵢ`-edge `⟨h x, h y⟩` for `i ∈ {1, 2}`, with `h x = root'` iff
-  `x = root` and `h x = null'` iff `x = null`;
-* `G` is a heap iff `s₁` and `s₂` are total functions and every node other than `null` is
-  reachable from `root`;
-* `G'` is satisfiable over `C` iff `H → G'` for some `H` in `C`;
-* `(G₁, G₂)` is a yes-instance of the implication problem over `C` iff every `H` in `C` with
-  `H → G₁` satisfies `H → G₂`;
-* in particular, for the class of heaps, `G'` is satisfiable over heaps iff some heap `H` has
-  `H → G'`, and `(G₁, G₂)` is a yes-instance of the implication problem over heaps iff every
-  heap `H` with `H → G₁` satisfies `H → G₂`.
-
-This is the specification of Kuncak and Rinard, *Existential Heap Abstraction Entailment Is
-Undecidable*, SAS 2003, Section 2, Definitions 1, 2 and 4–7, and Section 2.4 (satisfiability
-over heaps); see also their technical report *Typestate Checking and Regular Graph
-Constraints*, arXiv:cs/0408014v1. -/
-theorem_wanted regularGraphConstraints_spec (C : PointerGraph → Prop)
-    (G G' G₁ G₂ : PointerGraph) :
-    (Satisfies G G' ↔ ∃ h : G.V → G'.V,
-      (∀ x y, G.s₁ x y → G'.s₁ (h x) (h y)) ∧ (∀ x y, G.s₂ x y → G'.s₂ (h x) (h y)) ∧
-        (∀ x, h x = G'.root ↔ x = G.root) ∧ (∀ x, h x = G'.null ↔ x = G.null)) ∧
-    (IsHeap G ↔ (∀ x, ∃! y, G.s₁ x y) ∧ (∀ x, ∃! y, G.s₂ x y) ∧
-      ∀ x, x ≠ G.null → Relation.ReflTransGen (fun a b ↦ G.s₁ a b ∨ G.s₂ a b) G.root x) ∧
-    (SatisfiableOver C G' ↔ ∃ H, C H ∧ Satisfies H G') ∧
-    ((G₁, G₂) ∈ implicationProblem C ↔ ∀ H, C H → Satisfies H G₁ → Satisfies H G₂) ∧
-    (SatisfiableOver IsHeap G' ↔ ∃ H, IsHeap H ∧ Satisfies H G') ∧
-    ((G₁, G₂) ∈ implicationProblem IsHeap ↔
-      ∀ H, IsHeap H → Satisfies H G₁ → Satisfies H G₂)
-
 end PointerGraph
 
 end Cslib.StaticAnalysis
