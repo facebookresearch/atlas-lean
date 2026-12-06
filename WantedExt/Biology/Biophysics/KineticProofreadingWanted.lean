@@ -23,6 +23,10 @@ recognition site `c` with a correct substrate `C` and an incorrect substrate `D`
   error fraction is Eq. [5]; under the equilibrium constraint [6] it is never below `f₀` (for
   `f₀ < 1`).
 
+The theorem `oneStage_errorFraction` is proved, and the definition `OneStageSteady` is defined,
+in `Domains.Biology.Biophysics.KineticProofreadingOneStageErrorFraction`; this module holds
+the scheme [4] statements.
+
 Not stated here: the source's driven scheme [9], where the back reaction `m` and the direct
 entry `l'_S` are negligible and the error fraction is `f ≈ f₀²` (text after Eq. [9], with the
 driving condition Eq. [10]), since the source gives it only as an approximation; and
@@ -36,16 +40,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Domains.Biology.Biophysics.KineticProofreadingOneStageErrorFraction
 
 @[expose] public section
 
 namespace WantedExt.Biology.Biophysics.KineticProofreadingWanted
-
-/-- The steady-state equations of scheme [1] for one substrate: with free site concentration
-`c`, the complex `Sc` (concentration `x`) is formed at rate `k' c` and lost at rate
-`(k + W) x`. -/
-def OneStageSteady (kOn kOff W c x : ℝ) : Prop :=
-  kOn * c - (kOff + W) * x = 0
 
 /-- The steady-state equations of scheme [4] for one substrate `S`: the complexes `Sc`
 (concentration `x`) and `Sc*` (concentration `y`) satisfy
@@ -57,17 +56,6 @@ def TwoStageSteady (kOn kOff m' m l l' W c x y : ℝ) : Prop :=
 noncomputable def errorFraction (kC kD kOnC kOnD m' m lC lD l'C l'D W : ℝ) : ℝ :=
   (l'D * (kD + m') + m' * kOnD) * ((kC + m') * (W + lC) + kC * m) /
     (((kD + m') * (W + lD) + kD * m) * (l'C * (kC + m') + m' * kOnC))
-
-/-- **One-stage error fraction** (Hopfield 1974, Eqs. [1]–[3]). Let all rates
-`k'_C = k'_D = k' > 0`, `k_C, k_D, W > 0` and the free site concentration `c > 0`, and let `x_C`,
-`x_D` satisfy the steady-state equations of scheme [1]. Then the product flux ratio is
-`W x_D / (W x_C) = (W + k_C) / (W + k_D)`.
-
-Source: Hopfield (1974), Eq. [3]. -/
-theorem_wanted oneStage_errorFraction (kOn kC kD W c xC xD : ℝ) (hkOn : 0 < kOn) (hkC : 0 < kC)
-    (hkD : 0 < kD) (hW : 0 < W) (hc : 0 < c) (hC : OneStageSteady kOn kC W c xC)
-    (hD : OneStageSteady kOn kD W c xD) :
-    W * xD / (W * xC) = (W + kC) / (W + kD)
 
 /-- **Two-stage error fraction** (Hopfield 1974, Eqs. [4]–[5]). Let all rates
 `k'_C, k'_D, k_C, k_D, m', m, l_C, l_D, l'_C, l'_D, W > 0` and the free site concentration
