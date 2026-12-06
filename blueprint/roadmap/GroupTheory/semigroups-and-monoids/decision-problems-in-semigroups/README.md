@@ -28,3 +28,5 @@ Finitely presented semigroups, monoids and inverse monoids in which the word, su
 - [Premise Relation](premise-relation.md)
 - [Holds In](holds-in.md)
 - [Holds In iff forall hom](holds-in-iff-forall-hom.md)
+- [Queue Step](queue-step.md)
+- [Queue Action](queue-action.md)

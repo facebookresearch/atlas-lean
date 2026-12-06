@@ -27254,6 +27254,7 @@
   "WantedExt/GroupTheory/QuasiIdentityBasisFreeGroupKourovka5Problem51Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Bases of identities and quasi-identities"},
   "WantedExt/GroupTheory/QuasiNilpotentMaximalSubgroupsKourovka2Problem3Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Quasi-nilpotent groups in the sense of Berkovich and Kravchuk"},
   "WantedExt/GroupTheory/QuasigroupIsotopeVarietyKourovka9Problem4Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Varieties of groups"},
+  "WantedExt/GroupTheory/QueueActionMonoidWanted": {"to": "GroupTheory/semigroups-and-monoids", "title": "Decision problems in semigroups"},
   "WantedExt/GroupTheory/RGroupSeparableKourovka1Problem64Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Isolated subgroups of torsion-free groups"},
   "WantedExt/GroupTheory/RNTildeGroupNormalSubgroupKourovka8Problem17Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Normal systems of subgroups"},
   "WantedExt/GroupTheory/RecursivelyPresentedSolubleEmbeddingKourovka5Problem46Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finitely presented soluble groups"},
