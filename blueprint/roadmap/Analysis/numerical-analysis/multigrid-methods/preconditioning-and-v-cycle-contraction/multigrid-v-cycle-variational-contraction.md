@@ -17,7 +17,7 @@ $$
 \delta = \frac{C}{C + 2 m} < 1,
 $$
 
-with $C > 0$ depending only on $C_0$ and $\omega$ (independent of the number of levels $J$ and mesh size $h_J$). Thus each V-cycle costs $O(N)$ arithmetic operations with $h$-independent contraction, yielding $O(N \log(1 / \varepsilon))$ work to reduce residual by $\varepsilon$ and $O(N)$ total work to discretization accuracy when combined with nested iteration (full multigrid).
+with $C > 0$ depending only on $C_0$ and $\omega$ (independent of the number of levels $J$ and mesh size $h_J$). The contraction is not a complexity bound: if in addition $\dim V_k$ grows geometrically in $k$, every level operation costs $O(\dim V_k)$ and $m$ is fixed, then each V-cycle costs $O(N)$ operations, $N = \dim V_J$, and reducing the energy error by a factor $\varepsilon$ takes $O(N \log(1/\varepsilon))$ operations.
 
 ## Depends on
 

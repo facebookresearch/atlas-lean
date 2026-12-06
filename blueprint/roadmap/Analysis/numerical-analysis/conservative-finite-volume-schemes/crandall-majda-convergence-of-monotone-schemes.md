@@ -20,7 +20,7 @@ where $u$ is the unique Kružkov entropy solution of $u_t + f(u)_x = 0$ with ini
 
 ## Expansion
 
-A complete decomposition requires separate pages for: (1) discrete Kružkov entropy inequalities $|U_j^{n+1} - k| \le |U_j^n - k| - \lambda (G(U_j^n, U_{j+1}^n; k) - G(U_{j-1}^n, U_j^n; k))$ using the monotone numerical entropy flux $G(u, v; k) = F(u \vee k, v \vee k) - F(u \wedge k, v \wedge k)$; (2) uniform $L^\infty$, spatial BV, and discrete $L^1$-in-time Lipschitz bounds $\|U^{n+1} - U^n\|_{\ell^1} \le C \Delta t \, \mathrm{TV}(u_0)$; (3) Helly / Fréchet–Kolmogorov compactness extracting an $L^1_{\mathrm{loc}}$ limit $u$; and (4) discrete-to-continuous Lax–Wendroff passage verifying all Kružkov entropy inequalities so uniqueness forces full-sequence convergence.
+A complete decomposition requires separate pages for: (1) discrete Kružkov entropy inequalities $|U_j^{n+1} - k| \le |U_j^n - k| - \lambda (G(U_j^n, U_{j+1}^n; k) - G(U_{j-1}^n, U_j^n; k))$ using the monotone numerical entropy flux $G(u, v; k) = F(u \vee k, v \vee k) - F(u \wedge k, v \wedge k)$; (2) uniform $L^\infty$, spatial BV, and discrete $L^1$-in-time Lipschitz bounds $\Delta x \sum_j |U_j^{n+1} - U_j^n| \le C \Delta t \, \mathrm{TV}(u_0)$; (3) Helly / Fréchet–Kolmogorov compactness extracting an $L^1_{\mathrm{loc}}$ limit $u$; and (4) discrete-to-continuous Lax–Wendroff passage verifying all Kružkov entropy inequalities so uniqueness forces full-sequence convergence.
 
 ## Sources
 

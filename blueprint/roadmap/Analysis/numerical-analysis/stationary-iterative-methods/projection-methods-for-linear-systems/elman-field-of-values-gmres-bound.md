@@ -29,5 +29,5 @@ Because $0 < \mu \le \|A\|_2$, the factor $(1 - \mu^2 / \|A\|_2^2)^{1/2} < 1$ gu
 
 ## Sources
 
-- [S. C. Eisenstat, H. C. Elman, and M. H. Schultz, Variational iterative methods for nonsymmetric systems of linear equations, *SIAM J. Numer. Anal.* 20 (1983), 345–357](https://doi.org/10.1137/0720023), Theorem 3.3, p. 349.
+- [S. C. Eisenstat, H. C. Elman, and M. H. Schultz, Variational iterative methods for nonsymmetric systems of linear equations, *SIAM J. Numer. Anal.* 20 (1983), 345–357](https://doi.org/10.1137/0720023), Theorem 3.3, p. 350.
 - [Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., SIAM, 2003](https://doi.org/10.1137/1.9780898718003), Section 5.3.2, inequality (5.15), p. 142, and Section 6.11.4, Theorem 6.30, p. 216.

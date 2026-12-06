@@ -18,6 +18,7 @@ By the Crandall–Tartar lemma, any mapping $\mathcal{H}$ preserving $\sum_j U_j
 ## Depends on
 
 - [Conservative three-point finite-volume scheme and discrete mass conservation](conservative-three-point-finite-volume-scheme.md)
+- [Discrete total variation and total-variation-diminishing (TVD) schemes](discrete-total-variation-and-tvd-schemes.md)
 
 ## Proof depends on
 

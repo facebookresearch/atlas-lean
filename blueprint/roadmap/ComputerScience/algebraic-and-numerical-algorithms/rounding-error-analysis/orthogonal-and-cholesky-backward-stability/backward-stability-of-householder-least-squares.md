@@ -14,8 +14,6 @@ $$
 \|\Delta A\|_F \le \tilde{\gamma}_{mn} \|A\|_F, \qquad \|\Delta b\|_2 \le \tilde{\gamma}_{mn} \|b\|_2.
 $$
 
-Consequently, by Wedin's perturbation theorem, the forward error scales as $O(u (\kappa_2(A) + \kappa_2(A)^2 \|r\|_2 / (\|A\|_2 \|x\|_2)))$, matching the intrinsic conditioning of the least-squares problem.
-
 ## Depends on
 
 - [Backward stability of Householder QR factorization](backward-stability-of-householder-qr.md)

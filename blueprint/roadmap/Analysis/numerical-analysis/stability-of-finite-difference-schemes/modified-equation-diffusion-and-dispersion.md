@@ -23,6 +23,7 @@ explaining the dispersive trailing oscillations near discontinuities for second-
 ## Depends on
 
 - [CFL condition: numerical domain of dependence must contain the true one](../cfl-condition-numerical-domain-of-dependence-must-contain-th.md)
+- [Second-order accuracy and stability of the Lax–Wendroff scheme](lax-wendroff-scheme-for-linear-advection.md)
 
 ## Proof depends on
 
