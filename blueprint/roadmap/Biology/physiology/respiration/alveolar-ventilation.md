@@ -1,4 +1,4 @@
 # Alveolar Ventilation
 
-Expired alveolar ventilation: tidal volume minus physiological dead space, per breath,
-times respiratory rate.
+Expired alveolar ventilation `VA = (VT - VD) * f`: tidal volume minus physiological dead
+space, per breath, times respiratory rate.
