@@ -58,10 +58,12 @@ example : pedigree.mendelianVar relationship =
     norm_num [Pedigree.mendelianVar, Pedigree.inbreeding, pedigree, relationship]
 
 example : ∀ i, 0 < pedigree.mendelianVar relationship i :=
-  (pedigree.eq_ldl relationship tabular).1
+  (Domains.Biology.StatisticalGenetics.HendersonInverseEqLdl.eq_ldl_of_isTabular pedigree
+    relationship tabular).1
 
 example : relationship = (1 - pedigree.parentMatrix)⁻¹ *
     diagonal (pedigree.mendelianVar relationship) * ((1 - pedigree.parentMatrix)⁻¹)ᵀ :=
-  (pedigree.eq_ldl relationship tabular).2
+  (Domains.Biology.StatisticalGenetics.HendersonInverseEqLdl.eq_ldl_of_isTabular pedigree
+    relationship tabular).2
 
 end DomainsTest.Biology.StatisticalGenetics.HendersonInverseEqLdl
