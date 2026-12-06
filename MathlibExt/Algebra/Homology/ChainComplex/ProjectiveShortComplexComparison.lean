@@ -79,7 +79,7 @@ theorem exists_strict_projective_shortComplex_comparison
     intro n
     cases n with
     | zero =>
-        simpa only [single₀_map_f_zero] using (inferInstance : Mono B.f)
+        simpa only [single₀_obj_zero, single₀_map_f_zero] using (inferInstance : Mono B.f)
     | succ n =>
         refine ⟨fun g h _ => ?_⟩
         exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0 B.X₁
@@ -89,13 +89,16 @@ theorem exists_strict_projective_shortComplex_comparison
   have hprojection : (a₀ ≫ T.g) ≫ ρ.τ₃ = (S.g ≫ a₃) ≫ ρ.τ₃ := by
     calc
       (a₀ ≫ T.g) ≫ ρ.τ₃ = a₀ ≫ (ρ.τ₂ ≫ (single₀ C).map B.g) := by
-        rw [Category.assoc, ← ρ.comm₂₃]
+        simpa only [ShortComplex.map, Category.assoc] using
+          congrArg (fun k => a₀ ≫ k) ρ.comm₂₃.symm
       _ = ε.τ₂ ≫ (single₀ C).map (φ.τ₂ ≫ B.g) := by
         rw [← Category.assoc, h₀, Category.assoc, ← Functor.map_comp]
       _ = ε.τ₂ ≫ (single₀ C).map (A.g ≫ φ.τ₃) := by rw [φ.comm₂₃]
       _ = (ε.τ₂ ≫ (single₀ C).map A.g) ≫ (single₀ C).map φ.τ₃ := by
         rw [Functor.map_comp, Category.assoc]
-      _ = (S.g ≫ ε.τ₃) ≫ (single₀ C).map φ.τ₃ := by rw [ε.comm₂₃]
+      _ = (S.g ≫ ε.τ₃) ≫ (single₀ C).map φ.τ₃ := by
+        simpa only [ShortComplex.map] using
+          congrArg (fun k => k ≫ (single₀ C).map φ.τ₃) ε.comm₂₃
       _ = (S.g ≫ a₃) ≫ ρ.τ₃ := by rw [Category.assoc, ← h₃, Category.assoc]
   obtain ⟨a₂, hp, _, haug⟩ := exists_projection_correction a₀ (S.g ≫ a₃)
     T.g ρ.τ₃ hprojection ρ.τ₂
@@ -107,7 +110,8 @@ theorem exists_strict_projective_shortComplex_comparison
       (S.f ≫ a₂) ≫ ρ.τ₂ = (S.f ≫ ε.τ₂) ≫ (single₀ C).map φ.τ₂ := by
         rw [Category.assoc, hmiddle, Category.assoc]
       _ = (ε.τ₁ ≫ (single₀ C).map A.f) ≫ (single₀ C).map φ.τ₂ := by
-        rw [← ε.comm₁₂]
+        simpa only [ShortComplex.map] using
+          congrArg (fun k => k ≫ (single₀ C).map φ.τ₂) ε.comm₁₂.symm
       _ = ε.τ₁ ≫ (single₀ C).map (A.f ≫ φ.τ₂) := by
         rw [Category.assoc, ← Functor.map_comp]
   obtain ⟨a₂', hi, hp', _, ha'⟩ := exists_inclusion_correction S T hT.exact r hr
