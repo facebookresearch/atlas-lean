@@ -26,9 +26,9 @@ namespace MathlibExt.NumberTheory.Height
 The established bounds in teorth/optimizationproblems `constants/82a.md` are recorded as wishlist
 theorems pending Lean proofs, except `zhangZagierEssentialMinimum_le_dresden2003`, which is proved
 in `MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumLeDresden2003`.
-Decimal notation in these statements denotes exact rational real numbers. The source's comments
-about algorithms converging to the constant and the comparison with stable Faltings height are
-background, not additional bound claims.
+Decimal notation in these statements denotes exact rational real
+numbers. The source's comments about algorithms converging to the constant and the comparison with
+stable Faltings height are background, not additional bound claims.
 -/
 
 /-- Doche's 2001 upper bound from *On the spectrum of the Zhang-Zagier height*.
