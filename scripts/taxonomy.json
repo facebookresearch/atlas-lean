@@ -22846,6 +22846,7 @@
   "WantedExt/Biology/GravityInvasionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/GreensFunctionRatiosWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/GrindrodFitnessGradientWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
+  "WantedExt/Biology/HLAReadLikelihoodWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/IBDHaplotypeScoreWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
   "WantedExt/Biology/IndependentGammaRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/InvariantSubspaceCoarseGrainingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
