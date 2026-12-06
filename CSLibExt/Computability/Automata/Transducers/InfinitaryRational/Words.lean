@@ -56,8 +56,8 @@ theorem not_spells_empty {α : Type*} (word : ωSequence α) :
 
 open Filter Set Topology
 
-/-- A strict prefix-metric ball of radius `2⁻ⁿ` fixes `n + 1`, not just `n`, letters.
-The distance is Mathlib's `PiNat.dist` on the underlying streams. -/
+/-- A strict prefix-metric ball of radius `2⁻ⁿ` fixes `n + 1`, not just `n`, letters. The
+distance between two different words is `2⁻ᵏ`, for `k` the first index where they differ. -/
 theorem mem_cylinder_succ_iff_dist_lt {α : Type*} (x y : ωSequence α) (n : ℕ) :
     y ∈ x.cylinder (n + 1) ↔
       (@PiNat.dist (fun _ : ℕ => α)).dist y.get x.get < (1 / 2 : ℝ) ^ n := by
@@ -89,8 +89,7 @@ private theorem nhdsBasis_cylinder {α : Type*} (x : ωSequence α) :
     exact mem_of_superset ((isOpen_cylinder x k).mem_nhds (by simp [cylinder_def])) h
 
 /-- Relative continuity in the prefix topology. To force any prescribed output prefix at
-`x`, a sufficiently long common input prefix suffices among points of the domain alone.
-In the prefix metric a strict ball of radius `2⁻ⁿ` fixes the first `n + 1` letters. -/
+`x`, a sufficiently long common input prefix suffices among points of the domain alone. -/
 theorem continuousAt_subtype_iff_prefix {α β : Type*} {s : Set (ωSequence α)}
     (f : s → ωSequence β) (x : s) : ContinuousAt f x ↔
       ∀ n : ℕ, ∃ k : ℕ, ∀ y : s, y.val ∈ x.val.cylinder k → f y ∈ (f x).cylinder n := by
