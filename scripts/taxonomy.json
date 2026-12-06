@@ -22877,6 +22877,7 @@
   "WantedExt/Biology/GravityInvasionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/GreensFunctionRatiosWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/GrindrodFitnessGradientWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
+  "WantedExt/Biology/HeterogeneousSISMediaWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HierarchicalMethylationIdentifiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/HierarchicalPoissonContactsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/IBDHaplotypeScoreWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
