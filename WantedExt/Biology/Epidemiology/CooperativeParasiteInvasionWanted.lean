@@ -23,11 +23,11 @@ fraction `u ∈ (0,1]` of all hosts.
 A discrete-time branching process with cooperation (DBPC) has
 `Z_g = Σ_{i≤Z_{g-1}} X_{g,i} + Σ_{j<i≤Z_{g-1}} Y_{g,i,j}` with i.i.d. offspring
 `X ~ L_o` and pairwise cooperation offspring `Y ~ L_c`; `π(a) > 0` is the
-survival probability, from a single individual, of the one with `L_o = Poi(a²/2)`
-and `L_c = Poi(a²)`.
+survival probability, for `a > 0`, from a single individual, of the one with
+`L_o = Poi(a²/2)` and `L_c = Poi(a²)`.
 
 The theorem below is the paper's main result: if `v_N = o(√d_N)` then
-`P(E_u) → 0`; if `v_N ~ a√d_N` then
+`P(E_u) → 0`; if `v_N ~ a√d_N` with `a > 0` then
 `π(a/√2^n) ≤ liminf P(E_u) ≤ limsup P(E_u) ≤ π(a)`; if `√d_N = o(v_N)` then
 `P(E_u) → 1`; and in the critical regime, conditionally on eventual full
 infection, the invasion time `T = inf{g : Ī_g = #hosts}` satisfies
@@ -74,15 +74,17 @@ open scoped NNReal
 /-! ### Geometric parameters -/
 
 /-- The geometric radius `r_N = ½N^((β-1)/n)`: hosts at max-norm distance at most
-`r_N` are linked. -/
+`r_N` are linked. Brouard, Pokalyuk, Seiler and Tran take `0 < β < 1` and `n ≥ 1`
+(arXiv:2308.07397, Theorem 2.4). -/
 noncomputable def geoRadius (β : ℝ) (n N : ℕ) : ℝ :=
   (2 : ℝ)⁻¹ * Real.rpow (N : ℝ) ((β - 1) / (n : ℝ))
 
-/-- The mean degree `d_N = (2r_N)^n N` of an interior host (`= N^β` for `N ≥ 1`). -/
+/-- The mean degree `d_N = (2r_N)^n N` of an interior host (`= N^β` for `N ≥ 1` and `n ≥ 1`). -/
 noncomputable def meanDegree (β : ℝ) (n N : ℕ) : ℝ :=
   (2 * geoRadius β n N) ^ n * (N : ℝ)
 
-/-- The error term `ε_N = N^((β/2-1)/n + δ)` in the invasion-time upper bound. -/
+/-- The error term `ε_N = N^((β/2-1)/n + δ)` in the invasion-time upper bound.
+Brouard, Pokalyuk, Seiler and Tran take any `δ > 0` (arXiv:2308.07397, Theorem 2.4). -/
 noncomputable def timeError (β : ℝ) (n : ℕ) (δ : ℝ) (N : ℕ) : ℝ :=
   Real.rpow (N : ℝ) ((β / 2 - 1) / (n : ℝ) + δ)
 
@@ -104,8 +106,8 @@ def parasiteAdj (n : ℕ) {Ω : Type*} (K : ℕ → Ω → ℕ)
   i ≠ j ∧ i < K N ω ∧ j < K N ω ∧
     ∀ k, |X N i ω k - X N j ω k| ≤ geoRadius β n N
 
-/-- Host `i` is (max-norm) nearest to the cube centre among the sampled hosts;
-ties are allowed here and broken by least index in `initialHost`. -/
+/-- Host `i` is (max-norm) nearest to the cube centre among the sampled hosts, for `n ≥ 1`;
+ties are allowed here and broken by least index in the choice of the initial host. -/
 def isNearestHost (n : ℕ) {Ω : Type*} (K : ℕ → Ω → ℕ)
     (X : ℕ → ℕ → Ω → (Fin n → ℝ)) (N : ℕ) (ω : Ω) (i : ℕ) : Prop :=
   i < K N ω ∧ ∀ j, j < K N ω →
@@ -126,9 +128,10 @@ noncomputable def neighbours (n : ℕ) {Ω : Type*} (K : ℕ → Ω → ℕ)
   (Finset.range (K N ω)).filter (fun i => parasiteAdj n K X β N ω x i)
 
 open Classical in
-/-- Where the `j`-th parasite released at `x` moves in generation `g`: the
-neighbour indexed by `⌊U·deg⌋` among the ordered neighbours (`none` when `x`
-has no neighbours: the parasite dies without attacking). -/
+/-- Where the `j`-th parasite released at `x` moves in generation `g`: with `U = U_(N,g,x,j)`
+its choice variable in `[0,1]` and `deg` the number of neighbours of `x`, the neighbour
+indexed by `min(⌊U·deg⌋, deg - 1)` among the ordered neighbours (`none` when `x` has no
+neighbours: the parasite dies without attacking). -/
 noncomputable def parasiteMove (n : ℕ) {Ω : Type*} (K : ℕ → Ω → ℕ)
     (X : ℕ → ℕ → Ω → (Fin n → ℝ)) (U : ℕ → ℕ → ℕ → ℕ → Ω → ℝ)
     (β : ℝ) (N : ℕ) (ω : Ω) (g x j : ℕ) : Option ℕ :=
@@ -167,8 +170,8 @@ noncomputable def totalInfected (n : ℕ) {Ω : Type*} (K : ℕ → Ω → ℕ)
     (β : ℝ) (v : ℕ → ℕ) (N : ℕ) (ω : Ω) (g : ℕ) : ℕ :=
   (infectionStep n K X U β v N ω g).1.card
 
-/-- `E_u^N`: the event that some generation infects at least a fraction `u` of
-all hosts. -/
+/-- `E_u^N`: the event that by some generation `g` at least a fraction `u` of all hosts has
+been infected (`Ī_g ≥ u·#hosts` for some `g`). -/
 noncomputable def invasionEvent (n : ℕ) {Ω : Type*} (K : ℕ → Ω → ℕ)
     (X : ℕ → ℕ → Ω → (Fin n → ℝ)) (U : ℕ → ℕ → ℕ → ℕ → Ω → ℝ)
     (β : ℝ) (v : ℕ → ℕ) (N : ℕ) (u : ℝ) (ω : Ω) : Prop :=
@@ -190,7 +193,8 @@ noncomputable def timeLower (β : ℝ) (n N : ℕ) : ℕ∞ :=
   ((Nat.floor (1 / (2 * geoRadius β n N)) : ℕ) : ℕ∞)
 
 /-- The upper bound `⌈1/(2r_N)⌉ + C·max(log log N, ε_N/r_N²)` on the invasion
-time, with the `O(·)` constant made explicit. -/
+time, with the `O(·)` constant made explicit, rounded up to a natural number (`0` if
+negative). -/
 noncomputable def timeUpper (β : ℝ) (n : ℕ) (δ C : ℝ) (N : ℕ) : ℕ∞ :=
   ((Nat.ceil ((Nat.ceil (1 / (2 * geoRadius β n N)) : ℝ) +
     C * max (Real.log (Real.log (N : ℝ))) (timeError β n δ N / (geoRadius β n N) ^ 2)) : ℕ) : ℕ∞)
@@ -198,7 +202,8 @@ noncomputable def timeUpper (β : ℝ) (n : ℕ) (δ C : ℝ) (N : ℕ) : ℕ∞
 /-! ### Branching processes with cooperation -/
 
 /-- The population of a discrete-time branching process with cooperation, from
-`k` founders: offspring plus pairwise cooperation offspring of generation `g`. -/
+`k` founders: for offspring numbers `X_(g,i)` and cooperation numbers `Y_(g,i,j)`,
+`Z_0 = k` and `Z_(g+1) = Σ_(i<Z_g) X_(g,i) + Σ_(j<i<Z_g) Y_(g,i,j)`. -/
 def dbpcPop : ((ℕ × ℕ → ℕ) × (ℕ × ℕ × ℕ → ℕ)) → ℕ → ℕ → ℕ
   | _, k, 0 => k
   | ω, k, g + 1 =>
@@ -214,7 +219,9 @@ def dbpcNoiseVar {Θ : Type*} (X : ℕ × ℕ → Θ → ℕ) (Y : ℕ × ℕ ×
 
 /-- `π` is the survival probability of `P^(a)`, the DBPC with offspring law
 `Poi(a²/2)` and cooperation law `Poi(a²)` started from a single individual:
-every independent Poisson noise model gives survival probability `π`. -/
+every independent Poisson noise model gives survival probability `π`.
+Brouard, Pokalyuk, Seiler and Tran define `P^(a)` and `π(a)` for `a > 0` (arXiv:2308.07397,
+Definition 2.3). -/
 noncomputable def IsCoopSurvivalProb (π a : ℝ) : Prop :=
   ∀ {Θ : Type*} [MeasurableSpace Θ] (Q : Measure Θ) [IsProbabilityMeasure Q]
     (X : ℕ × ℕ → Θ → ℕ) (Y : ℕ × ℕ × ℕ → Θ → ℕ),
@@ -229,7 +236,8 @@ noncomputable def IsCoopSurvivalProb (π a : ℝ) : Prop :=
 parasite edge choices across all experiments. -/
 abbrev NoiseIndex := ℕ ⊕ (ℕ × ℕ) ⊕ (ℕ × ℕ × ℕ × ℕ)
 
-/-- The codomains of the invasion noise family. -/
+/-- The codomains of the invasion noise family: host counts take values in `ℕ`, host locations
+in `ℝ^n` and edge choices in `ℝ`. -/
 def noiseCodomain (n : ℕ) : NoiseIndex → Type
   | .inl _ => ℕ
   | .inr (.inl _) => Fin n → ℝ
@@ -251,8 +259,9 @@ def noiseVar (n : ℕ) {Ω : Type*} (K : ℕ → Ω → ℕ)
   | .inr (.inl (N, i)) => X N i
   | .inr (.inr (N, g, x, j)) => U N g x j
 
-/-- The laws of the invasion model: Poisson host counts, uniform host locations
-and uniform edge choices, all jointly independent. -/
+/-- The laws of the invasion model: host counts `K_N` Poisson with mean `N`, host locations
+`X_(N,i)` uniform on `[0,1]^n`, edge choices `U_(N,g,x,j)` uniform on `[0,1]`, all jointly
+independent. -/
 structure InvasionModel (n : ℕ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (K : ℕ → Ω → ℕ) (X : ℕ → ℕ → Ω → (Fin n → ℝ))
     (U : ℕ → ℕ → ℕ → ℕ → Ω → ℝ) : Prop where
@@ -272,17 +281,18 @@ structure InvasionModel (n : ℕ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure
 process of intensity `N` on `[0,1]^n` (`n ≥ 1`), linked at max-norm distance
 `r_N = ½N^((β-1)/n)` with `β ∈ (0,1)`, and each infection releases `v_N`
 parasites. Then: (i) if `v_N = o(√d_N)` then `P(E_u) → 0`; (ii) if `v_N ~ a√d_N`
-then `π(a/√2^n) ≤ liminf P(E_u) ≤ limsup P(E_u) ≤ π(a)`; (iii) if `√d_N = o(v_N)`
+with `a > 0` then `π(a/√2^n) ≤ liminf P(E_u) ≤ limsup P(E_u) ≤ π(a)`; (iii) if `√d_N = o(v_N)`
 then `P(E_u) → 1`, for every `u ∈ (0,1]`; the DBPC survival probabilities `π(a)`
-and `π(a/√2^n)` are positive; and (iv) if `v_N ~ a√d_N` then, conditionally on
-eventual full infection, `⌊1/(2r_N)⌋ ≤ T ≤ ⌈1/(2r_N)⌉ + C·max(log log N,
-ε_N/r_N²)` with probability tending to one, for some constant `C ≥ 0` and every
-fixed `δ > 0` in `ε_N = N^((β/2-1)/n + δ)`.
+and `π(a/√2^n)` are positive for `a > 0`; and (iv) if `v_N ~ a√d_N` then, conditionally
+on eventual full infection, for every fixed `δ > 0` there is a constant `C ≥ 0` such that
+`⌊1/(2r_N)⌋ ≤ T ≤ ⌈1/(2r_N)⌉ + C·max(log log N, ε_N/r_N²)` with probability tending to
+one, where `ε_N = N^((β/2-1)/n + δ)`.
 
 Source: V. Brouard, C. Pokalyuk, M. Seiler and H. Tran, "Spatial invasion of
 cooperative parasites", Theoretical Population Biology 159 (2024), 35–58,
 https://doi.org/10.1016/j.tpb.2024.07.001 (numbering as in arXiv:2308.07397:
-Definitions 2.1 and 2.3, Theorems 2.4 and 2.7). -/
+Definitions 2.1 and 2.3, Theorem 2.4, and Lemma 3.2 with Remark 2.5(ii) for the positivity
+of the survival probabilities; Theorem 2.7 is the complete-graph result). -/
 theorem_wanted invasion_threshold
     (n : ℕ) (hn : 1 ≤ n)
     (β u a : ℝ) (hβ : 0 < β ∧ β < 1) (hu : 0 < u ∧ u ≤ 1) (ha : 0 < a)
