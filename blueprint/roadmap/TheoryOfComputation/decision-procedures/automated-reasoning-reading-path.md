@@ -2,6 +2,8 @@
 
 Start with a problem for which you can check a proposed answer by hand. Each stage below changes either the language in which the problem is expressed or the evidence that counts as an answer. Follow the first sequence to learn to model and check; follow the second to study why the checks work.
 
+For a six-meeting specialization with a worked capstone, follow [Word equations and string constraints](word-equations-course.md).
+
 ## Undergraduate sequence
 
 1. **Propositional search.** Encode choices as [CNF](../../Logic/propositional-logic/conjunctive-normal-form/cnfsat.md), trace [DPLL](../../Logic/propositional-logic/dpll-algorithm/README.md), and check an assignment or a [resolution](../../Logic/propositional-logic/resolution/README.md) refutation. Check the same assertions with and without a [temporary assumption](incremental-satisfiability/satisfiability-under-assumptions.md).
