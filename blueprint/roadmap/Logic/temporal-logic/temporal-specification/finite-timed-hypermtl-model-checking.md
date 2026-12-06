@@ -32,4 +32,4 @@ A formalization needs the finite-word pointwise matrix-satisfaction clauses, inc
 
 ## Sources
 
-- H.-M. Ho, R. Zhou and T. M. Jones, [*On verifying timed hyperproperties*](https://arxiv.org/abs/1812.10005v1), §2: “Timed words” and “Timed automata”, pp. 3–4; “Adding trace quantifiers”, p. 5; the asynchronous and synchronous satisfaction clauses, pp. 5–7; “Satisfiability and model checking”, p. 7. Numbering follows the arXiv version.
+- H.-M. Ho, R. Zhou and T. M. Jones, [*On Verifying Timed Hyperproperties*](https://doi.org/10.4230/LIPIcs.TIME.2019.20), TIME 2019, LIPIcs 147, article 20, §2, timed words (p. 20:4), timed automata and MTL (pp. 20:5–6), trace quantifiers and pointwise asynchronous and synchronous truth (pp. 20:6–8), and the closed model-checking judgment at time zero (p. 20:8).

@@ -8,17 +8,17 @@ In the synchronous semantics, model checking $\exists^*\forall^*$-HyperMTL stays
 
 For a specification $\phi=\exists\pi_1\cdots\forall\pi_k\,\psi$, "$\psi$ translates into a metric interval automaton" means that some metric interval automaton accepts exactly the satisfying assignments of $\psi$. Here an assignment of $k$ traces with the same event timestamps is read as a single timed word over the product alphabet $(2^{AP})^k$, whose $i$-th component at each timestamp is the label of the $i$-th trace. This is how Section 5 of the source uses the phrase; the source gives no separate formal definition.
 
-**Theorem (Ho, Zhou and Jones).** In the synchronous semantics, model checking closed $\exists^*\forall^*$-HyperMTL formulas $\phi=\exists\pi_1\cdots\forall\pi_k\,\psi$ against untimed models is undecidable when $\psi$ translates into a metric interval automaton (Proposition 15 of the source).
+**Theorem (Ho, Zhou and Jones).** In the synchronous semantics, model checking closed $\exists^*\forall^*$-HyperMTL formulas $\phi=\exists\pi_1\cdots\forall\pi_k\,\psi$ against untimed models is undecidable when $\psi$ translates into a metric interval automaton (Proposition 19 of the source).
 
 ## Remarks
 
-*Restrictions established by the proof sketch.* The specification has the prefix $\exists\pi_a\,\forall\pi_b\,\forall\pi_c$. All timing sits in the quantifier-free part; in the conjunct the source displays, it is expressed with the past operator $\mathsf H_I$ for $I=(1,\infty)$ and $I=[0,1)$. Here $\mathsf H_I\,\chi$ holds at time $t$ when the last event before $t$ satisfying $\chi$ lies at a distance in $I$. The model has no clock.
+*Restrictions in the preprint proof sketch.* The specification has the prefix $\exists\pi_a\,\forall\pi_b\,\forall\pi_c$. All timing sits in the quantifier-free part; in the conjunct the source displays, it is expressed with the past operator $\mathsf H_I$ for $I=(1,\infty)$ and $I=[0,1)$. Here $\mathsf H_I\,\chi$ holds at time $t$ when the last event before $t$ satisfying $\chi$ lies at a distance in $I$. The model has no clock.
 
-*Commentary, not part of this target.* Proposition 14 of the source gives the decidable counterpart: in the synchronous semantics with an untimed model, model checking is decidable in two cases.
+*Commentary, not part of this target.* Proposition 18 of the source gives the decidable counterpart: in the synchronous semantics with an untimed model, model checking is decidable in two cases.
 - $\forall^*\exists^*$, when the quantifier-free part translates into a metric interval automaton.
 - $\exists^*\forall^*$, when its negation does.
 
-That proof relies on metric interval automata being determinisable (Ferrère) and closed under projection. So for $\exists^*\forall^*$ formulas it matters whether $\psi$ or $\neg\psi$ is the metric interval automaton. Table 1 of the source lists Proposition 15 under the non-singular and reset-on-testing columns separately, while the proposition's statement asks for both; this page follows the statement. Satisfiability is a different problem and is not addressed here.
+That proof relies on metric interval automata being determinisable (Ferrère) and closed under projection. So for $\exists^*\forall^*$ formulas it matters whether $\psi$ or $\neg\psi$ is the metric interval automaton. Table 1 of the source lists Proposition 19 under the non-singular and reset-on-testing columns separately, while the proposition's statement asks for both; this page follows the statement. Satisfiability is a different problem and is not addressed here.
 
 ## Depends on
 
@@ -27,11 +27,11 @@ That proof relies on metric interval automata being determinisable (Ferrère) an
 
 ## Proof depends on
 
-None.
+Undecidability of channel-machine halting and the reduction that transfers timing into the specification (outlined below; the full construction and translation proof are not yet linked).
 
 ## Expansion
 
-**Reduction.** The proof again reduces halting for deterministic channel machines (Brand and Zafiropulo). It adapts the construction in the proof of [the one-clock synchronous theorem](synchronous-model-checking-hypermtl-with-a-one-clock-model.md), not the theorem itself, moving the timing back from the model into the specification.
+**Reduction.** The extended preprint sketches how to reduce halting for deterministic channel machines (Brand and Zafiropulo). It adapts the construction in the proof of [the one-clock synchronous theorem](synchronous-model-checking-hypermtl-with-a-one-clock-model.md), not the theorem itself, moving the timing back from the model into the specification.
 
 **The model.** It gets a new initial location with a silent transition, silent self-loops at the start and halting locations, and untimed probe paths $p^3$ then $q^3$ and $p^4$ then $q^4$, plus a single event $q^5$. It has no clock constraints.
 
@@ -44,7 +44,6 @@ None.
 
 ## Sources
 
-- H.-M. Ho, R. Zhou and T. M. Jones, "On verifying timed hyperproperties", TIME 2019, LIPIcs 147, paper 20, doi:[10.4230/LIPIcs.TIME.2019.20](https://doi.org/10.4230/LIPIcs.TIME.2019.20). Read in arXiv:1812.10005v1 ([arXiv](https://arxiv.org/abs/1812.10005v1)), whose numbering is used:
-  - Section 5, "Untimed model + MIA specification": definitions of non-singular, reset-on-testing and metric interval automata (p. 13); Proposition 15 and its proof sketch (p. 13);
-  - Proposition 14 (p. 13) and Table 1 (p. 14), for the commentary.
+- H.-M. Ho, R. Zhou and T. M. Jones, [*On Verifying Timed Hyperproperties*](https://doi.org/10.4230/LIPIcs.TIME.2019.20), TIME 2019, LIPIcs 147, article 20, §5, metric interval automata and Proposition 18, p. 20:14; Proposition 19 and Table 1, p. 20:15. The conference text points back to Theorem 14 but does not display the proof of Proposition 19.
+- The [extended preprint](https://arxiv.org/abs/1812.10005v1), §5, Proposition 15 and the accompanying sketch, p. 13, gives the additional model and formula details described above.
 - H.-M. Ho, R. Zhou and T. M. Jones, "Timed hyperproperties", *Information and Computation* 280, article 104639, 2021, doi:[10.1016/j.ic.2020.104639](https://doi.org/10.1016/j.ic.2020.104639), the journal version (not compared).

@@ -23,7 +23,7 @@
 - [Model checking hyperlogics with pushdown automata is undecidable](model-checking-hyperlogics-with-pushdown-automata.md)
 - [Model checking a finite timed automaton against HyperMTL](finite-timed-hypermtl-model-checking.md)
 - [Asynchronous model checking of HyperMTL with a quantifier alternation is undecidable](model-checking-hypermtl-with-a-quantifier.md)
-- [Synchronous model checking of HyperMTL is undecidable already for one-clock models](synchronous-model-checking-hypermtl-with-a-one-clock-model.md)
+- [Synchronous one-clock model checking with an existential trace followed by two universal traces](synchronous-model-checking-hypermtl-with-a-one-clock-model.md)
 - [Synchronous model checking of HyperMTL with an untimed model and a metric-interval-automaton specification](synchronous-model-checking-hypermtl-with-an-untimed-model.md)
 - [Temporal team logics](temporal-team-logics/README.md)
 - [Totality](serial-iff.md)
