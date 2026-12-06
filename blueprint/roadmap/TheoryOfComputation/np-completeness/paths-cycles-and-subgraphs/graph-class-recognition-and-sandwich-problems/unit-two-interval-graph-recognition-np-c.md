@@ -6,7 +6,7 @@ Instance: a finite simple undirected graph $G = (V, E)$. Question: is $G$ a unit
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [UNIT 2-INTERVAL GRAPH RECOGNITION belongs to NP](unit-two-interval-graph-recognition-mem.md), and [SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION](sat-dec-poly-many-one-red-unit-two-inter.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [UNIT 2-INTERVAL GRAPH RECOGNITION belongs to NP](part-03/unit-two-interval-graph-recognition-mem.md), and [SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION](part-03/sat-dec-poly-many-one-red-unit-two-inter.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -15,8 +15,8 @@ The proof has two independent parts: [UNIT 2-INTERVAL GRAPH RECOGNITION belongs 
 
 ## Proof depends on
 
-- [UNIT 2-INTERVAL GRAPH RECOGNITION belongs to NP](unit-two-interval-graph-recognition-mem.md)
-- [SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION](sat-dec-poly-many-one-red-unit-two-inter.md)
+- [UNIT 2-INTERVAL GRAPH RECOGNITION belongs to NP](part-03/unit-two-interval-graph-recognition-mem.md)
+- [SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION](part-03/sat-dec-poly-many-one-red-unit-two-inter.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
