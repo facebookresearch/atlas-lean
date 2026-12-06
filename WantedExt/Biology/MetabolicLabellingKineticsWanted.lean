@@ -24,12 +24,21 @@ namespace WantedExt.Biology.MetabolicLabellingKineticsWanted
 open Filter Topology
 
 /-- Labelled (new) RNA at time `t` of a labelling pulse: `ρα/γ · (1 - e^{-γt})`,
-with synthesis rate `α`, degradation rate `γ` and labelling efficiency `ρ`. -/
+with synthesis rate `α`, degradation rate `γ` and labelling efficiency `ρ`.
+Qiu et al. (2022, STAR Methods, Model 2) give this as the labelled-RNA solution of
+$l' = \rho\alpha - \gamma l$, $l(0) = 0$, with synthesis rate $\alpha$, degradation rate $\gamma$
+and labelling correction coefficient $\rho$. The formula is taken here for all real parameters;
+when $\gamma = 0$, division by zero is read as $0$, so the value is $0$ (not the limit
+$\rho\alpha t$). -/
 noncomputable def labelledRNA (α γ ρ : ℝ) (t : ℝ) : ℝ :=
   ρ * α / γ * (1 - Real.exp (-γ * t))
 
 /-- Total RNA at time `t`: `r₀ e^{-γt} + α/γ · (1 - e^{-γt})`, with initial
-amount `r₀`. -/
+amount `r₀`.
+Qiu et al. (2022, STAR Methods, Model 2) give this as the total-RNA solution of
+$r' = \alpha - \gamma r$, $r(0) = r_0$, with synthesis rate $\alpha$ and degradation rate $\gamma$.
+The formula is taken here for all real parameters; when $\gamma = 0$, division by zero is read
+as $0$, so the value is $r_0$ (not $r_0 + \alpha t$). -/
 noncomputable def totalRNA (α γ r₀ : ℝ) (t : ℝ) : ℝ :=
   r₀ * Real.exp (-γ * t) + α / γ * (1 - Real.exp (-γ * t))
 
