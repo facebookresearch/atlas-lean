@@ -4,7 +4,9 @@ Let $x_1, \dots, x_n$ be distinct real numbers listed in uniformly random order,
 
 This is the simplest instance of *backwards analysis*: one fixes the set of the first $i$ elements and asks for the probability that the last of them caused the change.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Uniformly random rearrangement of a list](../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
 

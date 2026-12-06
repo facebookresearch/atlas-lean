@@ -12,4 +12,6 @@ The configuration space framework of Clarkson and Shor and backwards analysis: e
 - [Expected structural change in randomized incremental construction](expected-structural-change-in-randomized-incremental-construction.md)
 - [Expected number of configurations created by randomized incremental construction](expected-number-of-configurations-created-by-randomized-incremental.md)
 - [Expected number of conflicts in randomized incremental construction](expected-number-of-conflicts-in-randomized-incremental-construction.md)
+- [Is Prefix Minimum](is-prefix-minimum.md)
+- [Prefix Minimum Count](prefix-minimum-count-2.md)
 - [Expected number of prefix minima of a random permutation](expected-number-of-prefix-minima-of-a-random-permutation.md)
