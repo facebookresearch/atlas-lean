@@ -58,7 +58,9 @@ def WellFormed (i : OrientedColoringInstance) : Prop :=
   i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
 
 /-- `D` has an oriented `k`-coloring: a map to `Fin k` that is a homomorphism to some oriented
-graph `T` on `Fin k` (no loops, no pair of opposite arcs). -/
+graph `T` on `Fin k` (no loops, no pair of opposite arcs). The map is defined on all of `ℕ`, not
+only on the vertices `< n`, so for `k = 0` no map exists and even the empty graph is a
+no-instance; the wanted statement assumes `4 ≤ k`. -/
 def OrientedColoringFeasible (k : ℕ) (i : OrientedColoringInstance) : Prop :=
   ∃ (T : Digraph (Fin k)) (c : ℕ → Fin k), (∀ a, ¬ T.Adj a a) ∧
     (∀ a b, T.Adj a b → ¬ T.Adj b a) ∧ ∀ e ∈ i.2, T.Adj (c e.1) (c e.2)
