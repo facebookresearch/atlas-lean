@@ -29,9 +29,11 @@ open MeasureTheory Filter Topology
 open WantedExt.Biology.Epidemiology.SISRecruitmentFreeBoundaryWanted
 open scoped ContDiff ENNReal
 
-/-- The infection density on an open interval, with equality on every Borel
-subset. Nonnegativity and integrability make the real integral compatible
-with the `ℝ≥0∞`-valued measure through `ENNReal.ofReal`. -/
+/-- `μ` has the infection density `ρ x = (Λ - h x + dS * h'' x) / η x` on the open
+interval `(a, b)`: `ρ` is nonnegative and integrable on `(a, b)`, and
+`μ B = ENNReal.ofReal (∫ x in B, ρ x)` for every measurable `B ⊆ (a, b)`.
+Nonnegativity and integrability make the real integral compatible with the
+`ℝ≥0∞`-valued measure. -/
 def HasInfectionDensity (a b Λ dS : ℝ) (h η : ℝ → ℝ) (μ : Measure ℝ) : Prop :=
   let ρ := fun x => (Λ - h x + dS * deriv (deriv h) x) / η x
   (∀ x ∈ Set.Ioo a b, 0 ≤ ρ x) ∧
@@ -39,26 +41,32 @@ def HasInfectionDensity (a b Λ dS : ℝ) (h η : ℝ → ℝ) (μ : Measure ℝ
     ∀ B : Set ℝ, MeasurableSet B → B ⊆ Set.Ioo a b →
       μ B = ENNReal.ofReal (∫ x in B, ρ x)
 
-/-- A classical susceptible profile on a closed interval, satisfying the
-recruitment equation on its interior. -/
+/-- `u` is `C²` on `[a, b]` and satisfies `-dS * u'' x = Λ - u x` for every
+`x ∈ (a, b)`. -/
 def IsSusceptibleProfile (a b Λ dS : ℝ) (u : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 u (Set.Icc a b) ∧
     ∀ x ∈ Set.Ioo a b, -dS * deriv (deriv u) x = Λ - u x
 
-/-- The left contact boundary equation, with habitat derivatives interpreted
-one-sidedly at its endpoints. -/
+/-- The left contact boundary equation
+`tanh (a / √dS) = -(√dS * h' a) / (Λ - h a)`, where `h'` is the derivative of
+`h` within `[0, L]`, one-sided at the endpoints. -/
 def LeftBoundaryEquation (L Λ dS a : ℝ) (h : ℝ → ℝ) : Prop :=
   Real.tanh (a / Real.sqrt dS) =
     -(Real.sqrt dS * derivWithin h (Set.Icc (0 : ℝ) L) a) / (Λ - h a)
 
-/-- The right contact boundary equation. -/
+/-- The right contact boundary equation
+`tanh ((b - L) / √dS) = -(√dS * h' b) / (Λ - h b)`, where `h'` is the derivative
+of `h` within `[0, L]`, one-sided at the endpoints. -/
 def RightBoundaryEquation (L Λ dS b : ℝ) (h : ℝ → ℝ) : Prop :=
   Real.tanh ((b - L) / Real.sqrt dS) =
     -(Real.sqrt dS * derivWithin h (Set.Icc (0 : ℝ) L) b) / (Λ - h b)
 
-/-- Contact on `[a,b]`, interior infection density, and classical susceptible
-profiles with zero infection on the exterior. Endpoint Neumann conditions
-are required only when the corresponding exterior interval is nonempty. -/
+/-- A contact-interval profile: `Ŝ = h` on `[a, b]`; `μ` has the infection density
+`(Λ - h + dS * h'') / η` on `(a, b)` (`HasInfectionDensity`); on `[0, a) ∪ (b, L]`,
+`Ŝ < h` and `μ` vanishes. If `0 < a`, then `Ŝ` is `C²` on `[0, a]` with
+`-dS * Ŝ'' = Λ - Ŝ` on `(0, a)` and `Ŝ' 0 = 0`; if `b < L`, then `Ŝ` is `C²` on
+`[b, L]` with `-dS * Ŝ'' = Λ - Ŝ` on `(b, L)` and `Ŝ' L = 0`. Endpoint derivatives
+are taken within `[0, L]`. -/
 def HasContactIntervalProfile (L Λ dS a b : ℝ) (h η Ŝ : ℝ → ℝ)
     (μ : Measure ℝ) : Prop :=
   Set.EqOn Ŝ h (Set.Icc a b) ∧
@@ -70,8 +78,9 @@ def HasContactIntervalProfile (L Λ dS a b : ℝ) (h η Ŝ : ℝ → ℝ)
     (b < L → IsSusceptibleProfile b L Λ dS Ŝ ∧
       derivWithin Ŝ (Set.Icc (0 : ℝ) L) L = 0)
 
-/-- A positive classical susceptible profile with contact at `e` and the
-Neumann condition at the opposite endpoint `n`. -/
+/-- `u` is `C²` on `[0, L]`, satisfies `-dS * u'' x = Λ - u x` on `(0, L)`, is
+positive on `[0, L]`, has `u' n = 0` at the Neumann endpoint `n` (derivative within
+`[0, L]`), and touches `h` at the contact endpoint: `u e = h e`. -/
 def IsBoundaryProfile (L Λ dS e n : ℝ) (h u : ℝ → ℝ) : Prop :=
   IsSusceptibleProfile 0 L Λ dS u ∧
     (∀ x ∈ Set.Icc (0 : ℝ) L, 0 < u x) ∧
@@ -82,12 +91,25 @@ For the endemic-equilibrium subsequential limits in
 `SISRecruitmentFreeBoundaryWanted.exists_freeBoundary_limit`, assume the risk
 function is `C²` and constant recruitment exceeds it on the habitat.
 
-The conclusions cover whole-habitat contact; a unique interior minimum with
-two unique contact boundaries; concentration at either boundary minimum
-under the slope threshold, with its unique positive susceptible profile and
-atom mass; the strict reverse thresholds giving one contact boundary; and a
-nondegenerate interior minimum interval with derivative nondecreasing on
-each exterior side. Boundary uniqueness concerns the displayed equations;
+Write `h'` for the derivative of `h` within `[0, L]` and `Θ` for the
+high-risk set. The seven conclusions are:
+* (i) if `-dS * h'' ≤ Λ - h` on `(0, L)`, `0 ≤ h' 0` and `h' L ≤ 0`, then `Ŝ = h`
+  on `[0, L]` and `μ` has the infection density on `(0, L)`;
+* (ii) if `h'` is nondecreasing on `[0, L]` and `Θ = {τ₀}` with `0 < τ₀ < L`, then
+  the two boundary equations have unique roots `0 < τ₁ < τ₀ < τ₂ < L`, and the
+  profile is a contact-interval profile on `[τ₁, τ₂]`;
+* (iii) if `h'` is nondecreasing, `Θ = {L}` and
+  `tanh (L / √dS) ≤ -(√dS * h' L) / (Λ - h L)`, then `Ŝ` is the unique boundary
+  profile with contact at `L` and Neumann condition at `0`, `μ [0, L) = 0`, and
+  `μ {L} = (Λ * L - ∫ Ŝ) / η L > 0`;
+* (iv) under the strict reverse threshold, the left boundary equation has a unique
+  root `τ₁ ∈ (0, L)`, and the profile is a contact-interval profile on `[τ₁, L]`;
+* (v) and (vi) are the mirror cases for `Θ = {0}`, with the threshold
+  `√dS * h' 0 / (Λ - h 0)` and the right boundary equation;
+* (vii) if `Θ = [ϱ₁, ϱ₂]` with `0 < ϱ₁ < ϱ₂ < L` and `h'` nondecreasing on
+  `[0, ϱ₁]` and on `[ϱ₂, L]`, then the boundary equations have unique roots
+  `τ₁ ∈ (0, ϱ₁)` and `τ₂ ∈ (ϱ₂, L)`, and the profile is a contact-interval profile
+  on `[τ₁, τ₂]`. Boundary uniqueness concerns the displayed equations;
 profile uniqueness means equality on the habitat, since functions are
 represented on all of `ℝ`.
 
