@@ -167178,6 +167178,7 @@
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.threeReaction_orientationFormula": "41e200acce46fb54",
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.triangleDet": "0a2db41d4f016e3d",
 "WantedExt.Biology.ThreeRegimeDosingWanted.three_regime_pointwise_minimizers": "cdedbdd9848df7c1",
+"WantedExt.Biology.TraceNormalizedWishartWanted.trace_normalized_largest_eigenvalue_tracyWidom": "bbf4084ac40294f2",
 "WantedExt.Biology.TreeDietWanted.treeDiet_coloring_dynamicProgram": "415c8ab11d617481",
 "WantedExt.Biology.TreeHMMSpectralWanted.consistency": "f77c4d5245c8a15c",
 "WantedExt.Biology.TreeHMMSpectralWanted.finiteSample": "1c5513e0e273b6b3",
