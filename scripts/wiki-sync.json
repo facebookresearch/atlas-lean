@@ -80634,6 +80634,7 @@
 "MathlibExt.Analysis.ODE.ImplicitRungeKutta.implicitEulerRK": "f51e58ea239fb77a",
 "MathlibExt.Analysis.ODE.ImplicitRungeKutta.implicitMidpointRK": "a6525480c40dc3a1",
 "MathlibExt.Analysis.ODE.ImplicitRungeKutta.implicitTrapezoidalRK": "0a2cdd1fb65ea101",
+"MathlibExt.Analysis.ODE.ImplicitRungeKutta.rungeKuttaMethod_spec": "32f9ab86749c6e71",
 "MathlibExt.Analysis.ODE.IsForwardInvariant": "73a4ee2f58612e90",
 "MathlibExt.Analysis.ODE.IsInvariant": "90467e91fb52b40c",
 "MathlibExt.Analysis.ODE.IsInvariant.isForwardInvariant": "b840798c8e7b5fb2",
