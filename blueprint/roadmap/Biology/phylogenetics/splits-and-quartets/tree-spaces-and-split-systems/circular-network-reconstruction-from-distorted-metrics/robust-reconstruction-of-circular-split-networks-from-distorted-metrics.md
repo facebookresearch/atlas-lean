@@ -1,20 +1,26 @@
 # Robust reconstruction of circular split networks from distorted metrics
 
-**Setting.** A *split* of a taxon set $X$ is an unordered bipartition $\{S_1,S_2\}$ into non-empty parts. A weighted split network $N=(X,\mathcal{S},w)$ has distinct splits with weights $w(S)>0$; it is *circular* if for some ordering $x_1,\dots,x_n$ of $X$ every split separates a contiguous block $\{x_p,\dots,x_q\}$ from the rest. Two splits are *compatible* if one of the four part intersections is empty. For $x,y\in X$ let $\mathcal{S}|_{x,y}$ be the splits separating them, and for a set $\mathcal{A}$ of splits let $d(x,y;\mathcal{A})=\sum_{S\in\mathcal{S}|_{x,y}\cap\mathcal{A}}w(S)$; the network metric is $d=d(\cdot,\cdot;\mathcal{S})$. Define
+**Setting.** A *split* of a taxon set $X$ is an unordered bipartition $\{S_1,S_2\}$ into non-empty parts. A weighted split network $N=(X,\mathcal{S},w)$ on a finite taxon set has a nonempty set $\mathcal{S}$ of distinct splits with weights $w(S)>0$, and, as the source assumes, any two distinct taxa are separated by some split ("we assume that $\mathcal{S}|_{x,y}\neq\emptyset$ for all $x,y\in X$"; taxa not separated by a split can be identified); it is *circular* if for some ordering $x_1,\dots,x_n$ of $X$ every split separates a contiguous block $\{x_p,\dots,x_q\}$ from the rest. Two splits are *compatible* if one of the four part intersections is empty. For $x,y\in X$ let $\mathcal{S}|_{x,y}$ be the splits separating them, and for a set $\mathcal{A}$ of splits let $d(x,y;\mathcal{A})=\sum_{S\in\mathcal{S}|_{x,y}\cap\mathcal{A}}w(S)$; the network metric is $d=d(\cdot,\cdot;\mathcal{S})$. Define
 
 - the *minimum weight* $\epsilon_N=\min_S w(S)$;
 - the *chord depth* $\Delta_N=\max_S\min\{d(x,y;\mathcal{C}(S)):S\in\mathcal{S}|_{x,y}\}$, where $\mathcal{C}(S)$ is the set of splits compatible with $S$;
 - the *maximum incompatibility* $\Omega_N=\max_S\sum_{S'\in\mathcal{I}(S)}w(S')$, where $\mathcal{I}(S)$ is the set of splits incompatible with $S$.
 
-A dissimilarity $\hat d$ is a $(\tau,R)$-*distorted metric* of $N$ if $|d(x,y)-\hat d(x,y)|<\tau$ whenever $d(x,y)<R+\tau$ or $\hat d(x,y)<R+\tau$: estimates are accurate only on short distances, as with distances estimated from finite DNA sequences.
+For $\tau,R>0$, a dissimilarity $\hat d:X\times X\to[0,+\infty]$, symmetric and zero on the diagonal, is a $(\tau,R)$-*distorted metric* of $N$ if $\hat d(x,y)$ is finite and $|d(x,y)-\hat d(x,y)|<\tau$ whenever $d(x,y)<R+\tau$ or $\hat d(x,y)<R+\tau$: estimates are accurate only on short distances, as with distances estimated from finite DNA sequences.
 
-**Theorem.** Let $N$ be a circular network. Given a $(\tau,R)$-distorted metric $\hat d$ with
+**Model of computation.** A program has finitely many stacks of reals and acts on them by pushing rational constants, copying, popping, the four arithmetic operations (with $x/0=0$), comparison with $0$, jumps and halting; each instruction is one step, with exact real arithmetic.
 
-$$\tau<\tfrac14\epsilon_N\qquad\text{and}\qquad R>3\Delta_N+7\Omega_N+\tfrac52\epsilon_N,$$
+**Theorem.** There is one program and one polynomial $p$ such that the following holds for every circular network $N$ on $n$ taxa, all upper bounds $\Delta\ge\Delta_N$ and $\Omega\ge\Omega_N$, and every $(\tau,R)$-distorted metric $\hat d$ of $N$ with
 
-the split set $\mathcal{S}$ can be reconstructed in polynomial time, together with weight estimates satisfying $|\hat w(S)-w(S)|<2\tau$ for every split.
+$$\tau<\tfrac14\epsilon_N\qquad\text{and}\qquad R>3\Delta+7\Omega+\tfrac52\epsilon_N.$$
 
-The linear dependence on $\Omega_N$ is necessary: there are pairs of distinct circular networks, with all split weights $1$, that cannot be distinguished from a distorted metric whose accuracy radius is sublinear in the maximum incompatibility. Together with the known necessity of linear dependence on depth in the tree case, this shows the radius condition is of the right form.
+Given only the number of taxa, $\tau$, $\Delta$, $\Omega$ and the matrix of $\hat d$ (and no splits or weights), the program halts within $p(n)$ steps and outputs every split of $\mathcal{S}$ exactly once, each with a weight estimate $\hat w(S)>0$ satisfying $|\hat w(S)-w(S)|<2\tau$.
+
+## Remarks
+
+The source states its result with the exact parameters and without a model of computation (Roch and Wang, Theorem 1): "Suppose $N = (X, \mathcal{S}, w)$ is a circular network. Given a $(\tau, R)$-distorted metric with $\tau < \frac14 \epsilon_N$ and $R > 3\Delta_N + 7\Omega_N + \frac52 \epsilon_N$, the split set $\mathcal{S}$ can be reconstructed in polynomial time together with weight estimates $\hat w : \mathcal{S} \to (0, +\infty)$ satisfying $|\hat w(S) - w(S)| < 2\tau$." Taking $\Delta=\Delta_N$ and $\Omega=\Omega_N$ above gives that form.
+
+The linear dependence on $\Omega_N$ is necessary (Roch and Wang, Example 1): there are pairs of distinct circular networks, with all split weights $1$, that cannot be distinguished from a distorted metric whose accuracy radius is sublinear in the maximum incompatibility. Together with the known necessity of linear dependence on depth in the tree case, this shows the radius condition is of the right form.
 
 ## Expansion
 

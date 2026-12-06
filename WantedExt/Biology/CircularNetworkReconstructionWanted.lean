@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import CSLibExt.Computability.Machines.BlumShubSmale
 public import Mathlib.Basic.ENNReal.Real
 public import Mathlib.Order.ConditionallyCompleteLattice.Finset
 public import Mathlib.Order.Interval.Finset.Fin
@@ -34,7 +35,9 @@ def IsCircular {n : ℕ} (S : Finset (Finset (Fin (n + 1)))) : Prop :=
   ∃ e : Fin (n + 1) ≃ Fin (n + 1), e 0 = 0 ∧
     ∀ A ∈ S, ∃ p q : Fin (n + 1), 0 < p ∧ p ≤ q ∧ A = (Finset.Icc p q).image e
 
-/-- Weighted distance restricted to the selected splits of the network. -/
+/-- For taxa `x`, `y` and a predicate `P` on splits, the total weight `w(A)` of the splits `A` of
+`S` that satisfy `P` and separate `x` from `y`; with `P` always true this is the network's distance
+`d(x, y)` (Roch–Wang, Definition 4 and (4)). -/
 noncomputable def restrictedDistance {n : ℕ} (S : Finset (Finset (Fin (n + 1))))
     (w : Finset (Fin (n + 1)) → ℝ) (P : Finset (Fin (n + 1)) → Prop)
     (x y : Fin (n + 1)) : ℝ := by
@@ -59,8 +62,9 @@ noncomputable def maximumIncompatibility {n : ℕ} (S : Finset (Finset (Fin (n +
   classical
   exact sSup {r | ∃ A ∈ S, r = ∑ B ∈ S, if ¬ Compatible A B then w B else 0}
 
-/-- A symmetric, zero-diagonal dissimilarity, including possible infinite estimates, is
-accurate whenever either the true distance or its estimate is below `R + τ`. -/
+/-- For `τ, R > 0`, a dissimilarity `d̂` (symmetric, zero on the diagonal, values in `[0, ∞]`) is
+`(τ, R)`-distorted when `d(x, y) < R + τ` or `d̂(x, y) < R + τ` implies that `d̂(x, y)` is finite
+and `|d(x, y) - d̂(x, y)| < τ`, where `d` is the network's distance (Roch–Wang, Definition 6). -/
 def IsDistorted {n : ℕ} (S : Finset (Finset (Fin (n + 1))))
     (w : Finset (Fin (n + 1)) → ℝ) (τ R : ℝ)
     (dhat : Fin (n + 1) → Fin (n + 1) → ENNReal) : Prop :=
@@ -69,12 +73,9 @@ def IsDistorted {n : ℕ} (S : Finset (Finset (Fin (n + 1))))
       dhat x y < ENNReal.ofReal (R + τ) →
       dhat x y ≠ ⊤ ∧ |restrictedDistance S w (fun _ => True) x y - (dhat x y).toReal| < τ
 
-/-- Scalar operations in the arithmetic-and-comparison computation model. -/
-inductive ScalarOperation
-  | add | sub | mul | div
-
-/-- Evaluate one scalar operation. -/
-noncomputable def ScalarOperation.eval : ScalarOperation → ℝ → ℝ → ℝ
+/-- The value of an arithmetic operation of the Blum–Shub–Smale model on reals `x` and `y`:
+`x + y`, `x - y`, `x * y` and `x / y`, with `x / 0 = 0`. -/
+noncomputable def arithmeticValue : BSS.Arithmetic → ℝ → ℝ → ℝ
   | .add, x, y => x + y
   | .sub, x, y => x - y
   | .mul, x, y => x * y
@@ -86,7 +87,7 @@ inductive Instruction (m : ℕ)
   | push : Fin m → ℚ → Instruction m
   | copy : Fin m → Fin m → Instruction m
   | drop : Fin m → Instruction m
-  | arithmetic : Fin m → ScalarOperation → Instruction m
+  | arithmetic : Fin m → BSS.Arithmetic → Instruction m
   | branch : Fin m → ℕ → ℕ → Instruction m
   | jump : ℕ → Instruction m
   | halt : Instruction m
@@ -96,8 +97,14 @@ structure Configuration (m : ℕ) where
   pc : ℕ
   stack : Fin m → List ℝ
 
-/-- One instruction step. Empty-stack reads return zero; arithmetic consumes two operands.
-Invalid program counters stay fixed and do not count as successful halts. -/
+/-- One step of a program on a configuration. The instruction at the program counter acts on stack
+`s`, whose head is its top, and every instruction except `branch` and `jump` then moves to the next
+instruction. `push s q` pushes the rational `q`; `copy s t` pushes the top of `s` onto `t`; `drop s`
+pops `s`; `arithmetic s op` replaces the top `y` of `s` and the entry `x` below it by `op(x, y)`;
+`branch s yes no` goes to `yes` when the top of `s` is at most `0`, and to `no` otherwise, without
+popping; `jump target` goes to `target`. An empty stack reads as `0`. `halt` and a program counter
+past the end of the program leave the configuration unchanged; invalid program counters do not count
+as successful halts. -/
 noncomputable def step {m : ℕ} (code : List (Instruction m))
     (c : Configuration m) : Configuration m := by
   classical
@@ -107,7 +114,7 @@ noncomputable def step {m : ℕ} (code : List (Instruction m))
         ⟨c.pc + 1, Function.update c.stack t ((c.stack s).headD 0 :: c.stack t)⟩
     | some (.drop s) => ⟨c.pc + 1, Function.update c.stack s (c.stack s).tail⟩
     | some (.arithmetic s op) => ⟨c.pc + 1, Function.update c.stack s
-        (op.eval ((c.stack s).tail.headD 0) ((c.stack s).headD 0) :: (c.stack s).drop 2)⟩
+        (arithmeticValue op ((c.stack s).tail.headD 0) ((c.stack s).headD 0) :: (c.stack s).drop 2)⟩
     | some (.branch s yes no) => ⟨if (c.stack s).headD 0 ≤ 0 then yes else no, c.stack⟩
     | some (.jump target) => ⟨target, c.stack⟩
     | _ => c
