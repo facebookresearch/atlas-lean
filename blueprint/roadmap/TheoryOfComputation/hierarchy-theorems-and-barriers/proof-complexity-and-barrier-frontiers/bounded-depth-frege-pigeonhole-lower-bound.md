@@ -28,6 +28,7 @@ Decompose the Pitassi–Beame–Impagliazzo / Krajíček–Pudlák–Woods lower
 ## Proof depends on
 
 - [Bounded-depth Frege proofs](../../../Logic/proof-theory/bounded-depth-frege-and-resk/bounded-depth-frege-systems/bounded-depth-frege-proofs.md)
+- [Polynomial-size Frege proofs of the pigeonhole principle](../../../Logic/proof-theory/extended-frege-and-bounded-arithmetic/extended-and-substitution-frege/polynomial-size-frege-proofs-of-the-pigeonhole-principle.md)
 
 ## Background
 

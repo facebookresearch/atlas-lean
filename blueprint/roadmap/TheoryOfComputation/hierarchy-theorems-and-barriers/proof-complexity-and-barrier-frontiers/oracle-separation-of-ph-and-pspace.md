@@ -16,9 +16,9 @@ witnessed by the parity language $L_{\oplus}(A) = \{1^n : |A \cap \{0,1\}^n| \te
 
 Factor the Furst–Saxe–Sipser / Yao / Håstad oracle separation into three steps:
 
-1. *Furst–Saxe–Sipser translation*: show that any $\Sigma_k^p$-oracle machine deciding $L_{\oplus}(A)$ on input $1^n$ in time $n^c$ induces a depth-$(k + 1)$ unbounded-fan-in Boolean circuit of size $2^{O(n^c)}$ computing the $2^n$-bit Parity function of the truth table $A \cap \{0,1\}^n$.
+1. *Furst–Saxe–Sipser translation*: show that for a $\Sigma_k^p$-oracle machine $M$ running in time $n^c$, once the oracle bits outside $\{0,1\}^n$ are fixed, the acceptance of $M^A(1^n)$ as a function of the $2^n$ bits of $A \cap \{0,1\}^n$ is computed by a depth-$(k + 1)$ unbounded-fan-in Boolean circuit of size $2^{O(n^c)}$.
 2. *Exponential $\mathrm{AC}^0$ lower bound*: invoke Håstad's switching-lemma lower bound $\exp(\Omega(N^{1/(d-1)}))$ on depth-$d$ circuits for $N$-bit Parity with $N = 2^n$, which exceeds $2^{O(n^c)}$ for all sufficiently large $n$.
-3. *Stage-by-stage diagonalization*: enumerate all pairs $(M_e, k_e)$ of alternating oracle machines, pick a fresh input length $n_e$ beyond all previously queried lengths, and set $A \cap \{0,1\}^{n_e}$ to a witness where $M_e^A(1^{n_e})$ disagrees with $L_{\oplus}(A)$.
+3. *Stage-by-stage diagonalization*: enumerate all pairs $(M_e, k_e)$ of alternating oracle machines, pick a fresh input length $n_e$ beyond all previously queried lengths, fix the oracle bits outside $\{0,1\}^{n_e}$, build the circuit of step 1 for the acceptance of $M_e^A(1^{n_e})$ as a function of the slice $A \cap \{0,1\}^{n_e}$, and use step 2 to choose a slice on which this circuit disagrees with Parity; set $A \cap \{0,1\}^{n_e}$ to that slice.
 
 ## Depends on
 
