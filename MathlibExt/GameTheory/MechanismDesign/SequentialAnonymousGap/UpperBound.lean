@@ -40,6 +40,12 @@ above the deterministic unit `1`. Without an ordering hypothesis the formula nee
 that welfare: the buyers `(2, 1/4)` and `(3, 1/4)` give `5/8` in this order and `11/16` in the
 reverse one.
 
+The weight `wgt (v, q)` is the source's term of (C3.2) for `v ≥ 0` and `0 ≤ q < 1`. At `q = 1`
+the division by zero makes it `log 1 = 0`, a convention rather than a weight from the source; it
+is positive for `v > 1` and `0 < q < 1` (`wgt_pos`). `ConstraintsFrom 0 l` is the source's (C3.2)
+when `l` lists the reduced buyers in decreasing order of value; `constraintsFrom_zero` derives it
+from the anonymous constraint for a nonincreasing order, and the definition requires no order.
+
 The invariant `GapInv W acc P` has two cases. Before any buyer it is `W = acc = 0` with `P ≤ 1`;
 the empty prefix has no finite tight value (the source sets `v₀ = ∞`), and the induction starts
 at `P = 1`. After a nonempty prefix there is `y > 1` with `R y = W`, the value at which (C3.2)
@@ -49,6 +55,9 @@ comparison for that one buyer, not the source's replacement of a whole instance:
 inequality behind Lemma 3, `(v - 1) q ≤ (y' - 1) q̄` for the value `y' = R⁻¹(W + wgt (v, q))` and
 the probability `q̄` with the same weight at `y'`, and the estimates of Lemma 4, which the source
 states for instances that make (C3.2) tight (its (C3.3)). A nonempty prefix has `acc ≤ Φ(y)`.
+The two cases of `GapInv` are disjoint, since `Rgap y > 0` for `y > 1` rules out the second at
+`W = 0`. The invariant bounds `P` only from above (`GapInv 0 0 (-2)` holds), so `step_bound`
+assumes `P ≥ 0` separately.
 The final excess is at most `C* - 2` even for an empty list (`acc_add_mul_excess_le`).
 
 All statements are about real numbers and the formulas of `Basic` and `Reduction`.
@@ -58,11 +67,9 @@ open MeasureTheory Set Filter Real Topology
 
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
-/-- **The weight of a triangular buyer.** `wgt (v, q) = log(1 + vq / (1 - q))`, the term of the
-buyer `TRI(v, q)` in constraint (C3.2). It is a total function of the pair, with `x / 0 = 0` and
-`log x = log |x|` for `x ≠ 0`. On the reduced buyers it is the source's term; at `q = 1`
-the division by zero makes it `log 1 = 0`, a convention, not a weight from the source. It is
-positive for `v > 1` and `0 < q < 1` (`wgt_pos`).
+/-- **The weight of a triangular buyer.** For a pair `(v, q)` of reals,
+`wgt (v, q) = log(1 + vq / (1 - q))`, with Lean's real division (`x / 0 = 0`) and logarithm
+(`log x = log |x|` for `x ≠ 0`, `log 0 = 0`).
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
@@ -71,8 +78,7 @@ noncomputable def wgt (a : ℝ × ℝ) : ℝ := log (1 + a.1 * a.2 / (1 - a.2))
 
 /-- **Constraint (C3.2) along a list.** For a real `W` and a list `[a₁, …, aₘ]` with
 `aᵢ = (vᵢ, qᵢ)`, `ConstraintsFrom W [a₁, …, aₘ]` says `W + wgt a₁ + ⋯ + wgt aₖ ≤ Rgap vₖ` for
-every `k = 1, …, m`; it holds for the empty list. At `W = 0` with the source's reduced buyers
-in decreasing order these are (C3.2). The definition here requires no order.
+every `k = 1, …, m`. For the empty list it is `True`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
@@ -84,14 +90,8 @@ def ConstraintsFrom : ℝ → List (ℝ × ℝ) → Prop
 /-- **The induction invariant.** For real numbers `W`, `acc` and `P`, `GapInv W acc P` holds when
 either
 
-* `W = 0`, `acc = 0` and `P ≤ 1` (before any buyer; there is no finite tight value), or
-* there is `y > 1` with `Rgap y = W`, `acc ≤ Φ(y)` and `P ≤ e^{-Q(y)}`.
-
-The cases are separate: at `W = 0` the second is impossible, since `Rgap y > 0` for `y > 1`. The
-invariant bounds `P` only from above (`GapInv 0 0 (-2)` holds); `step_bound` assumes `P ≥ 0`
-separately, and the induction starts at `P = 1`. In the induction `W` is the accumulated weight,
-`acc` the excess formula `∑ (vᵢ - 1) qᵢ ∏_{j < i} (1 - qⱼ)` in list order, and `P` the
-probability that no processed buyer has accepted.
+* `W = 0`, `acc = 0` and `P ≤ 1`, or
+* there is `y > 1` with `Rgap y = W`, `acc ≤ potential y` and `P ≤ exp (-Q y)`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
