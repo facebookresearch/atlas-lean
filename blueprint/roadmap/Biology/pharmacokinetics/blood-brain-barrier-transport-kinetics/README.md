@@ -9,3 +9,6 @@ Drug exchange between plasma and brain is governed by the permeability–surface
 - [Single-pass capillary transit with plasma protein binding](capillary-transit.md)
 - [Single-pass extraction fraction of a capillary transit](extraction.md)
 - [Brain uptake index](brain-uptake-index.md)
+- [Apparent Half Saturation](apparent-half-saturation.md)
+- [Carrier PS](carrier-ps.md)
+- [Carrier Influx](carrier-influx.md)
