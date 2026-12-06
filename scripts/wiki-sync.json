@@ -166042,6 +166042,7 @@
 "WantedExt.Biology.MotifCumulantResummingWanted.meanCoherence_eq_motifCumulantResummation": "20a87ce15d2cfd68",
 "WantedExt.Biology.MotifCumulantResummingWanted.meanEntries": "026642a28c019cdc",
 "WantedExt.Biology.MotifCumulantResummingWanted.motifMoment": "2551cba1b7f4fe8b",
+"WantedExt.Biology.MutationGeneratorMonomialsWanted.mutationGenerator_monomials": "989fd1fad2de38c3",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.IsKernel": "c55c2a57d9e691dd",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.bump_condition_and_profile": "7475043b27041fe1",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.fieldInput": "b714f293086fc1ac",
