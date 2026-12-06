@@ -14,15 +14,17 @@ Under Condition 1 the generated right-hand sides are polynomials in $x$ whose co
 
 $$\frac{dx_s}{dt} = \sum_{j} c_{j,s}\, k_j \prod_{t} x_t^{a_{j,t}}, \qquad c_{j,s} \in \mathbb{Z} .$$
 
-**Theorem.** For any ODE system of this form there is at most one reaction network satisfying Conditions 1–3 that generates it, up to elementary algebraic rewriting. When it exists it is obtained constructively: each distinct pair (parameter $k_j$, monomial $x^{a_j}$) is one reaction $j$ with reactants $a_j$, and its products are
+**Theorem.** Let the species and the parameter alphabet be finite, and give an ODE system of this form by its collected coefficients: for each pair $j = (k_j, a_j)$ of a parameter and a reactant monomial, the integer vector $c_j = (c_{j,s})_s$, where two systems are equal when all their collected coefficients agree. Call the pairs with $c_j \ne 0$ the terms of the system. Then:
 
-$$b_{j,s} = a_{j,s} + c_{j,s}, \qquad s = 1, \dots, n .$$
+1. some reaction network satisfying Conditions 1–3 generates the system if and only if $a_{j,s} + c_{j,s} \ge 0$ for every term $j$ and every species $s$;
+2. in that case, the network with one reaction for each term $j$, with parameter $k_j$, reactants $a_j$ and products
+$$b_{j,s} = a_{j,s} + c_{j,s}, \qquad s = 1, \dots, n,$$
+satisfies Conditions 1–3 and generates the system;
+3. every network satisfying Conditions 1–3 that generates the system is this network up to relabelling its reactions: there is a bijection from its reactions to the terms that sends each reaction with parameter $k_r$ and reactants $a_r$ to the term $(k_r, a_r)$ and preserves its products.
 
-If some $b_{j,s} < 0$, no network satisfying the conditions generates the system; for example, $\dot x = -2kx$ would need a reaction with one copy of $x$ as reactant and $-1$ copies as product.
+## Remarks
 
-## Expansion
-
-Two lemmas carry the proof. First, every reaction's term appears in some equation: since $a_r \ne b_r$ there is a species with non-zero net change, and because parameters are symbolic, a term $k_r x^{a_r}$ could only be cancelled by another term with the same parameter and the same monomial, which Condition 3 forbids. Second, every term $k_j x^{a_j}$ of the ODEs comes from a reaction with parameter $k_j$ and reactant vector $a_j$, and by Condition 3 from exactly one such reaction, so terms sharing parameter and monomial are merged. Hence the reactions and their reactants are determined by the ODEs, and the net stoichiometry $b_j - a_j = c_j$ then fixes the products. The conditions are necessary for uniqueness: with general kinetics, or with numeric instead of symbolic rate constants, or with one parameter shared by two reactions with the same reactants, different networks give the same ODEs. The result extends to Michaelis–Menten terms $V x/(K + x)$ via the uniqueness of partial-fraction decomposition of rational right-hand sides. Once the network is recovered, structural analyses that need it (invariants, elementary modes, deficiency-based tests) become applicable to models given only as ODEs.
+The source's claims beyond the statement above. Soliman and Heiner's Theorem 1 states uniqueness "up to basic arithmetic" (Methods). On why the conditions are needed, they write: "It is obvious that for arbitrary kinetics there is little hope to find a unique CPN. Moreover the following examples show that even quite simple kinetics can lead to ambiguity, i.e., several net structures can give the same system of ODEs (see Example 1), and that there is a need for symbolic parameters to ensure uniqueness (see Example 2)." (Methods, after Condition 1), and "Even with symbolic parameters and pure mass action kinetics, if it is allowed to use the same parameter for two distinct reactions with the same reactants, one can obtain several structures for the same ODEs." (Methods, Example 3). Their Lemma 1 reads: "Under our three conditions, all kinetics appear at least once in the ODEs." (Methods). On Michaelis–Menten terms: "Instead of polynomials, the right members of the ODEs will then be rational fractions. But thanks to the partial fraction decomposition theorem … they can be decomposed in a unique way into a sum of a polynomial and of rational fractions, with irreducible polynomials as denominator and a numerator of strictly smaller degree." (Methods, "Beyond Mass Action Law"). On structural analyses: "They do not rely on kinetic information but require a well-defined structure as stochastic analysis techniques equally do." (Abstract).
 
 ## Sources
 
