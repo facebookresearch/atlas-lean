@@ -244,6 +244,24 @@ private theorem family_of_cycles [Finite V] (h : ∀ x, ∃ c, CycleAt G x c) :
   · intro x
     exact ⟨c x, List.mem_map.mpr ⟨x, by simp, rfl⟩, start_mem (hc x).1 (hc x).2.1⟩
 
+private theorem cycle_iff_companion : (∃ c, CycleAt G x c) ↔
+    G x x ∨ ∃ y, y ≠ x ∧ Relation.ReflTransGen G x y ∧ Relation.ReflTransGen G y x := by
+  constructor
+  · rintro ⟨p, hw, hs⟩
+    cases p with
+    | nil => exact (hs.1 rfl).elim
+    | cons a p =>
+      by_cases ha : a.2 = x
+      · exact Or.inl (by simpa only [hw.1, ha] using hw.2.1)
+      · exact Or.inr ⟨a.2, ha, .single (hw.1 ▸ hw.2.1),
+          walk_iff_reflTransGen.mp ⟨p, hw.2.2⟩⟩
+  · rintro (h | ⟨y, hy, hf, hb⟩)
+    · exact cycle_of_return (p := [(x, x)]) ⟨rfl, h, rfl⟩ (by simp)
+    · obtain ⟨p, hp⟩ := walk_iff_reflTransGen.mpr hf
+      obtain ⟨q, hq⟩ := walk_iff_reflTransGen.mpr hb
+      have hn : p ≠ [] := by rintro rfl; exact hy (hp : x = y).symm
+      exact cycle_of_return (join hp hq) (by simp [hn])
+
 /-- In a finite strongly connected directed graph with at least two vertices, a finite
 node-covering family of positive circular walks exists. -/
 theorem exists_reconstruction [Finite V] [Nontrivial V] (hG : ∀ x y, Relation.ReflTransGen G x y) :
@@ -251,10 +269,7 @@ theorem exists_reconstruction [Finite V] [Nontrivial V] (hG : ∀ x y, Relation.
   apply family_of_cycles
   intro x
   obtain ⟨y, hy⟩ := exists_ne x
-  obtain ⟨p, hp⟩ := walk_iff_reflTransGen.mpr (hG x y)
-  obtain ⟨q, hq⟩ := walk_iff_reflTransGen.mpr (hG y x)
-  have hn : p ≠ [] := by rintro rfl; exact hy (hp : x = y).symm
-  exact cycle_of_return (join hp hq) (by simp [hn])
+  exact cycle_iff_companion.mpr (.inr ⟨y, hy, hG x y, hG y x⟩)
 
 /-- For a finite directed graph `G` and a non-loop candidate, an actual positive circular
 node cover avoiding the candidate exists exactly when every vertex has a positive simple cycle
@@ -297,24 +312,6 @@ theorem nodeSafe_iff_exists_vertex_without_cycle_after_delete [Finite V]
     intro R hr
     by_contra! ha
     exact hx ((avoiding_reconstruction_iff hne).mp ⟨R, hr, ha⟩ x)
-
-private theorem cycle_iff_companion : (∃ c, CycleAt G x c) ↔
-    G x x ∨ ∃ y, y ≠ x ∧ Relation.ReflTransGen G x y ∧ Relation.ReflTransGen G y x := by
-  constructor
-  · rintro ⟨p, hw, hs⟩
-    cases p with
-    | nil => exact (hs.1 rfl).elim
-    | cons a p =>
-      by_cases ha : a.2 = x
-      · exact Or.inl (by simpa only [hw.1, ha] using hw.2.1)
-      · exact Or.inr ⟨a.2, ha, .single (hw.1 ▸ hw.2.1),
-          walk_iff_reflTransGen.mp ⟨p, hw.2.2⟩⟩
-  · rintro (h | ⟨y, hy, hf, hb⟩)
-    · exact cycle_of_return (p := [(x, x)]) ⟨rfl, h, rfl⟩ (by simp)
-    · obtain ⟨p, hp⟩ := walk_iff_reflTransGen.mpr hf
-      obtain ⟨q, hq⟩ := walk_iff_reflTransGen.mpr hb
-      have hn : p ≠ [] := by rintro rfl; exact hy (hp : x = y).symm
-      exact cycle_of_return (join hp hq) (by simp [hn])
 
 /-- A non-loop edge of a finite strongly connected directed graph is node-safe precisely when,
 after deletion, some vertex has no loop and the

@@ -30,7 +30,8 @@
 
 ## Several alleles
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator.md)
+- [The K-allele generator with parent-independent mutation](k-allele-generator-with-parent-independent-mutation.md)
 - [The Dirichlet law is stationary for parent-independent mutation](dirichlet-stationary-law-for-parent-independent.md)
 
 - [A countable polynomial core for the Wright–Fisher generator with selection and mutation](countable-polynomial-graph-core-for-l-alpha-thet.md)

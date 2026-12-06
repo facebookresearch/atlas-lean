@@ -193,12 +193,17 @@ def canonDB (N : ℕ) (Q : Query) : DB :=
   fun r => ((Q.body.filter (fun a => a.1 = r)).map
     (fun a => a.2.map (Term.eval (freeze N)))).toFinset
 
+/-- Membership in the canonical database: `l` is a fact of relation `r` in `canonDB N Q`
+exactly when some body atom `b` of `Q` has relation `b.1 = r` and frozen argument tuple
+`b.2.map (Term.eval (freeze N)) = l`. -/
+private theorem mem_canonDB {N : ℕ} {Q : Query} {r : ℕ} {l : List ℕ} :
+    l ∈ canonDB N Q r ↔ ∃ b ∈ Q.body, b.1 = r ∧ b.2.map (Term.eval (freeze N)) = l := by
+  simp [canonDB, and_assoc]
+
 /-- The frozen assignment satisfies `Q` in its own canonical database, for every `N`. -/
 theorem satisfies_canonDB (N : ℕ) (Q : Query) : Satisfies (canonDB N Q) Q (freeze N) := by
   intro a ha
-  unfold canonDB
-  rw [List.mem_toFinset, List.mem_map]
-  exact ⟨a, List.mem_filter.2 ⟨ha, by simp⟩, rfl⟩
+  exact mem_canonDB.2 ⟨a, ha, rfl, rfl⟩
 
 /-- Reading back a homomorphism from an assignment `τ` on frozen values: a value `≥ N` is a
 frozen variable, read back as the variable `τ v - N`; a value `< N` is a constant. -/
@@ -265,14 +270,9 @@ private theorem map_subst_readBack_of_map_eval_eq {N : ℕ} {τ : Assign} :
       intro hc' hc heq
       simp only [List.map_cons] at heq ⊢
       obtain ⟨hhead, htail⟩ := List.cons_eq_cons.mp heq
-      have h1 : ∀ c ∈ t'.consts, c < N := fun c hc0 =>
-        hc' c (by rw [List.flatMap_cons]; exact List.mem_append_left _ hc0)
-      have h2 : ∀ c ∈ t.consts, c < N := fun c hc0 =>
-        hc c (by rw [List.flatMap_cons]; exact List.mem_append_left _ hc0)
-      have h3 : ∀ c ∈ l'.flatMap Term.consts, c < N := fun c hc0 =>
-        hc' c (by rw [List.flatMap_cons]; exact List.mem_append_right _ hc0)
-      have h4 : ∀ c ∈ l.flatMap Term.consts, c < N := fun c hc0 =>
-        hc c (by rw [List.flatMap_cons]; exact List.mem_append_right _ hc0)
+      rw [List.flatMap_cons, List.forall_mem_append] at hc' hc
+      obtain ⟨h1, h3⟩ := hc'
+      obtain ⟨h2, h4⟩ := hc
       have e1 : t'.subst (readBack N τ) = t := subst_readBack_of_eval_eq h1 h2 hhead
       have e2 : l'.map (Term.subst (readBack N τ)) = l := ih l h3 h4 htail
       rw [e1, e2]
@@ -326,21 +326,14 @@ private theorem hom_of_mem_answers_canonDB {Q Q' : Query} {N : ℕ} {τ : Assign
       (fun c hc0 => const_lt_of_mem_left hN (mem_consts_of_mem_head Q c hc0))
       hhead
   · intro a ha
-    have hmem := hτ a ha
-    unfold canonDB at hmem
-    rw [List.mem_toFinset, List.mem_map] at hmem
-    obtain ⟨b, hbmem, hb2⟩ := hmem
-    rw [List.mem_filter] at hbmem
-    obtain ⟨hbQ, hbeq⟩ := hbmem
-    have hbeq' : b.1 = a.1 := of_decide_eq_true hbeq
-    have hb2' : b.2.map (Term.eval (freeze N)) = a.2.map (Term.eval τ) := hb2
+    obtain ⟨b, hbQ, hbeq, hb2⟩ := mem_canonDB.1 (hτ a ha)
     have hmap : a.2.map (Term.subst (readBack N τ)) = b.2 :=
       map_subst_readBack_of_map_eval_eq a.2 b.2
         (fun c hc0 => const_lt_of_mem_right hN (mem_consts_of_mem_body Q' a c ha hc0))
         (fun c hc0 => const_lt_of_mem_left hN (mem_consts_of_mem_body Q b c hbQ hc0))
-        hb2'.symm
+        hb2.symm
     have heq : (a.1, a.2.map (Term.subst (readBack N τ))) = b :=
-      Prod.ext_iff.mpr ⟨hbeq'.symm, hmap⟩
+      Prod.ext_iff.mpr ⟨hbeq.symm, hmap⟩
     rw [heq]
     exact hbQ
 

@@ -1,6 +1,18 @@
 # Pigeonhole, Modular and Long-Choice Total Search Classes
 
 - [BLICHFELDT and constrained SIS: lattice-flavoured pigeonhole search problems](blichfeldt-and-constrained-sis.md)
+- [Long Choice Instance](long-choice-instance.md)
+- [Valid Instance](valid-instance.md)
+- [Eval Predicate](eval-predicate.md)
+- [Is Solution](is-solution-2.md)
+- [Long Choice](long-choice.md)
+- [PLC](plc.md)
+- [Predicate](predicate.md)
+- [Is Unary](is-unary.md)
+- [Is Binary](is-binary.md)
+- [Unary Long Choice](unary-long-choice.md)
+- [Binary Long Choice](binary-long-choice.md)
+- [LONG CHOICE is in TFNP](long-choice-tfnp-wanted.md)
 - [LONG CHOICE and the class PLC of polynomial long choice for iterated pigeonhole arguments](long-choice-and-plc.md)
 - [The modular classes PPA_q via BIPARTITE_q and the Buss–Johnson operator & combining two classes](ppa-q-and-the-and-operator.md)
 - [Sotiraki–Zampetakis–Zirdelis: BLICHFELDT and constrained SIS are PPP-complete](blichfeldt-and-csis-ppp-complete.md)

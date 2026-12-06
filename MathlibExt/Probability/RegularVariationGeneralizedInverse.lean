@@ -69,6 +69,12 @@ so `n * f (a n)` is eventually squeezed between `(1 - δ) ^ α` and
 `(1 + δ) ^ α`; letting `δ → 0` gives the limit `1`.
 -/
 
+/-- If `f x = x ^ ρ * L x` at a point with `0 < x` and `0 < L x`, then
+`0 < f x`. -/
+private theorem pos_of_rep {f L : ℝ → ℝ} {ρ x : ℝ} (hx : 0 < x) (hL : 0 < L x)
+    (h : f x = x ^ ρ * L x) : 0 < f x :=
+  h ▸ mul_pos (Real.rpow_pos_of_pos hx ρ) hL
+
 /-- Ratio form of regular variation: `f (c * x) / f x → c ^ ρ` as
 `x → ∞`, for every `c > 0`. -/
 private theorem tendsto_ratio {f : ℝ → ℝ} {ρ : ℝ} {L : ℝ → ℝ}
@@ -77,8 +83,7 @@ private theorem tendsto_ratio {f : ℝ → ℝ} {ρ : ℝ} {L : ℝ → ℝ}
     Tendsto (fun x => f (c * x) / f x) atTop (𝓝 (c ^ ρ)) := by
   have hpos : ∀ᶠ x in atTop, 0 < f x := by
     filter_upwards [hrep, hL.1, eventually_gt_atTop (0 : ℝ)] with x hx hLx hx0
-    rw [hx]
-    exact mul_pos (Real.rpow_pos_of_pos hx0 ρ) hLx
+    exact pos_of_rep hx0 hLx hx
   have hcx : ∀ᶠ x in atTop, f (c * x) = (c * x) ^ ρ * L (c * x) :=
     (tendsto_id.const_mul_atTop hc).eventually hrep
   have hev : ∀ᶠ x in atTop, f (c * x) / f x = c ^ ρ * (L (c * x) / L x) := by
@@ -111,11 +116,8 @@ private theorem tendsto_zero_of_antitone_regVarying {f : ℝ → ℝ} {α : ℝ}
     simp only [hu]
     apply hmono _ (h2k a) _ _
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hab) hX0.le
-  have hpos_u : ∀ k, 0 < u k := fun k => by
-    simp only [hu]
-    rw [hrep _ (h2k k)]
-    exact mul_pos (Real.rpow_pos_of_pos (mul_pos (pow_pos (by norm_num) k) hX0) _)
-      (hLpos _ (h2k k))
+  have hpos_u : ∀ k, 0 < u k := fun k =>
+    pos_of_rep (lt_of_lt_of_le hX0 (h2k k)) (hLpos _ (h2k k)) (hrep _ (h2k k))
   have hbddBelow : BddBelow (Set.range u) :=
     ⟨0, fun y ⟨k, hk⟩ => hk ▸ (hpos_u k).le⟩
   have hlim := tendsto_atTop_ciInf hanti hbddBelow
@@ -164,13 +166,21 @@ private theorem tendsto_zero_of_antitone_regVarying {f : ℝ → ℝ} {α : ℝ}
     exact hmono _ (h2k K) x hx
   have hK' : dist (u K) 0 < ε := hK K le_rfl
   rw [Real.dist_eq, sub_zero, abs_of_pos (hpos_u K)] at hK'
-  have hfxpos : 0 < f x := by
-    rw [hrep x (le_trans (h2k K) hx)]
-    exact mul_pos (Real.rpow_pos_of_pos
-      (lt_of_lt_of_le (mul_pos (pow_pos (by norm_num) K) hX0) hx) _)
-      (hLpos x (le_trans (h2k K) hx))
+  have hX0x : X0 ≤ x := le_trans (h2k K) hx
+  have hfxpos : 0 < f x :=
+    pos_of_rep (lt_of_lt_of_le hX0 hX0x) (hLpos x hX0x) (hrep x hX0x)
   rw [Real.dist_eq, sub_zero, abs_of_pos hfxpos]
   linarith [hK', hfx]
+
+/-- Inverted ratio form of regular variation of index `-α`: if
+`f x = x ^ (-α) * L x` eventually with `L` slowly varying, then
+`(f (c * x) / f x)⁻¹ → c ^ α` as `x → ∞`, for every `c > 0`. -/
+private theorem tendsto_inv_ratio {f : ℝ → ℝ} {α : ℝ} {L : ℝ → ℝ}
+    (hL : IsSlowlyVarying L)
+    (hrep : ∀ᶠ x in atTop, f x = x ^ (-α) * L x) {c : ℝ} (hc : 0 < c) :
+    Tendsto (fun x => (f (c * x) / f x)⁻¹) atTop (𝓝 (c ^ α)) := by
+  have h := (tendsto_ratio hL hrep hc).inv₀ (Real.rpow_pos_of_pos hc (-α)).ne'
+  rwa [Real.rpow_neg hc.le, inv_inv] at h
 
 /-- **Generalized inverse of a regularly varying function.** For a regularly
 varying function `f` of index `-α` with `α > 0` that is eventually
@@ -199,11 +209,8 @@ theorem regularlyVarying_generalized_inverse (f : ℝ → ℝ) (α : ℝ)
     fun x hx y hy => hX1 x (le_trans hX1le hx) y hy
   have hrepX : ∀ x, X0 ≤ x → f x = x ^ (-α) * L x :=
     fun x hx => hX2 x (le_trans hX2le hx)
-  have hposX : ∀ x, X0 ≤ x → 0 < f x := by
-    intro x hx
-    rw [hrepX x hx]
-    exact mul_pos (Real.rpow_pos_of_pos (lt_of_lt_of_le hX0 hx) _)
-      (hLposX x hx)
+  have hposX : ∀ x, X0 ≤ x → 0 < f x := fun x hx =>
+    pos_of_rep (lt_of_lt_of_le hX0 hx) (hLposX x hx) (hrepX x hx)
   have hzero : Tendsto f atTop (𝓝 0) :=
     tendsto_zero_of_antitone_regVarying hα hL hX0 hmono hrepX hLposX
   classical
@@ -284,18 +291,14 @@ theorem regularlyVarying_generalized_inverse (f : ℝ → ℝ) (α : ℝ)
     rw [← ha_eq] at hle
     have hapos : 0 < a n := ha_pos n
     nlinarith [hle, hapos, hδ]
+  have hX0le_shrink : ∀ δ s : ℝ, δ ≤ 1 / 2 → 2 * X0 ≤ s → X0 ≤ (1 - δ) * s :=
+    fun δ s hδ hs => by nlinarith [hX0]
   have hC2 : ∀ᶠ (n : ℕ) in atTop, ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 2 →
       (↑n : ℝ)⁻¹ ≤ f ((1 - δ) * a n) := by
     filter_upwards [hev] with n ⟨h2X0, ha_eq, hne, hbdd⟩ δ hδ hδ2
     by_contra hlt
     push Not at hlt
-    have hX0le : X0 ≤ (1 - δ) * a n := by
-      have ha2 : (2 : ℝ) * X0 ≤ a n := by rw [ha_eq]; exact h2X0
-      have h2 : (1 : ℝ) / 2 * (2 * X0) ≤ (1 - δ) * a n :=
-        mul_le_mul (by linarith) ha2 (by linarith [hX0]) (by linarith)
-      have hX0eq : X0 = (1 : ℝ) / 2 * (2 * X0) := by ring
-      rw [hX0eq]
-      exact h2
+    have hX0le : X0 ≤ (1 - δ) * a n := hX0le_shrink δ (a n) hδ2 (by rw [ha_eq]; exact h2X0)
     have hub : (1 - δ) * a n ∈ upperBounds (S n) := by
       rw [mem_upperBounds]
       intro x hx
@@ -349,14 +352,6 @@ theorem regularlyVarying_generalized_inverse (f : ℝ → ℝ) (α : ℝ)
     have hlow : 1 - ε / 2 < (1 - δ) ^ α := by
       have h := abs_lt.mp hbd2
       linarith
-    have hratio1 : Tendsto (fun n => f ((1 + δ) * a n) / f (a n)) atTop
-        (𝓝 ((1 + δ) ^ (-α))) :=
-      (tendsto_ratio hL (eventually_atTop.mpr ⟨X0, fun x hx => hrepX x hx⟩)
-        (c := 1 + δ) (by linarith)).comp ha_top
-    have hratio2 : Tendsto (fun n => f ((1 - δ) * a n) / f (a n)) atTop
-        (𝓝 ((1 - δ) ^ (-α))) :=
-      (tendsto_ratio hL (eventually_atTop.mpr ⟨X0, fun x hx => hrepX x hx⟩)
-        (c := 1 - δ) (by linarith)).comp ha_top
     have hpos_an : ∀ᶠ n in atTop, 0 < f (a n) := by
       filter_upwards [hev] with n ⟨h2X0, ha_eq, hne, hbdd⟩
       exact hposX _ (by rw [ha_eq]; linarith [h2X0, hX0])
@@ -371,19 +366,13 @@ theorem regularlyVarying_generalized_inverse (f : ℝ → ℝ) (α : ℝ)
       filter_upwards [hev] with n ⟨h2X0, ha_eq, hne, hbdd⟩
       apply hposX
       rw [ha_eq]
-      have h2 : (1 : ℝ) / 2 * (2 * X0) ≤ (1 - δ) * sSup (S n) :=
-        mul_le_mul (by linarith) h2X0 (by linarith [hX0]) (by linarith)
-      have hX0eq : X0 = (1 : ℝ) / 2 * (2 * X0) := by ring
-      rw [hX0eq]
-      exact h2
+      exact hX0le_shrink δ _ hδle h2X0
     have hinv1 : Tendsto (fun n => (f ((1 + δ) * a n) / f (a n))⁻¹) atTop
-        (𝓝 ((1 + δ) ^ α)) := by
-      have h := hratio1.inv₀ (Real.rpow_pos_of_pos (by linarith : (0 : ℝ) < 1 + δ) _).ne'
-      rwa [Real.rpow_neg (by linarith : (0 : ℝ) ≤ 1 + δ), inv_inv] at h
+        (𝓝 ((1 + δ) ^ α)) :=
+      (tendsto_inv_ratio hL hrep (c := 1 + δ) (by linarith)).comp ha_top
     have hinv2 : Tendsto (fun n => (f ((1 - δ) * a n) / f (a n))⁻¹) atTop
-        (𝓝 ((1 - δ) ^ α)) := by
-      have h := hratio2.inv₀ (Real.rpow_pos_of_pos (by linarith : (0 : ℝ) < 1 - δ) _).ne'
-      rwa [Real.rpow_neg (by linarith : (0 : ℝ) ≤ 1 - δ), inv_inv] at h
+        (𝓝 ((1 - δ) ^ α)) :=
+      (tendsto_inv_ratio hL hrep (c := 1 - δ) (by linarith)).comp ha_top
     have hevU : ∀ᶠ n in atTop, (f ((1 + δ) * a n) / f (a n))⁻¹ < 1 + ε := by
       apply hinv1.eventually_lt_const
       linarith [hup, hε]

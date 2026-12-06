@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/GeneralizedFibonacciIdentities.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f0268af53d2be7f57119b9f948db460cbdbcbe2e64748e909aecac816663815", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: Prove the generalized Fibonacci companion Binet identity for signed indices.", "upstream_sha256": "a8e45cb351593348a51e391646b8852a53d2feaf85af1a4efa9a720699a85251"}
+    {"path": "MathlibExt/NumberTheory/Recurrences/GeneralizedFibonacciIdentities.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d4fdb9984040ee4a8e364483f9bfda4383f86b4fb8b0b7f56675bfb26b4764f3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: Prove the generalized Fibonacci companion Binet identity for signed indices. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a8e45cb351593348a51e391646b8852a53d2feaf85af1a4efa9a720699a85251"}
   ]
 }

@@ -38,7 +38,9 @@ and with the easy inequality all are equal. ∎ Week 10 gives a second proof by 
 ### Saddle points and uniqueness of the value
 
 A pair $(p^\ast, q^\ast)$ is a **saddle point** if for all $p, q$
+
 $$p^{\mathsf T} A q^\ast \le p^{\ast\mathsf T} A q^\ast \le p^{\ast\mathsf T} A q.$$
+
 These are exactly the mixed Nash equilibria of the zero-sum game, and the proof above shows that at any saddle point $p^{\ast\mathsf T} A q^\ast = v(A)$, $p^\ast$ attains the maximin and $q^\ast$ the minimax. Conversely, if $p^\ast$ attains the maximin and $q^\ast$ the minimax, then $v \le p^{\ast\mathsf T} A q^\ast \le v$ and the saddle inequalities follow.
 
 **The value is unique; optimal strategies need not be.** Every saddle point has payoff $v(A)$, a number defined without reference to any particular strategy. Saddle points are interchangeable: if $(p_1, q_1)$ and $(p_2, q_2)$ are saddle points, so is $(p_1, q_2)$. But there can be many of them (exercise B2).

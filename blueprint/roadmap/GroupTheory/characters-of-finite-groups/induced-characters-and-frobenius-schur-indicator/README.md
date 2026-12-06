@@ -15,5 +15,6 @@ Characters of induced representations: induced class functions, the character of
 - [Frobenius Schur Indicator eq one iff](frobenius-schur-indicator-eq-one-iff.md)
 - [Frobenius Schur Indicator eq neg one iff](frobenius-schur-indicator-eq-neg-one-iff.md)
 - [Frobenius Schur Indicator eq zero or eq one or eq neg one](frobenius-schur-indicator-eq-zero-or-eq.md)
+- [Induced class function by right coset representatives](induced-eq-sum-right-coset-rep.md)
 - [The Frobenius–Schur indicator as an average of character values at squares](frobenius-schur-indicator-as-an-average-over-squares.md)
 - [Frobenius–Schur count of the elements of order at most 2](frobenius-schur-count-of-involutions.md)

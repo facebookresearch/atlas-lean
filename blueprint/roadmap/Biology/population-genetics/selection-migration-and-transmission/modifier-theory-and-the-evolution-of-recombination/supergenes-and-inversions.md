@@ -1,7 +1,7 @@
 # Supergenes and inversions
 
 An inversion can preserve a haplotype by suppressing recombination.
-The [specified haploid island model](an-inversion-capturing-a-locally-favored-haploty.md)
+The [specified haploid island model](rare-inversion-growth-factor-at-an-equilibrium.md)
 compares a rare cost-free inversion with a resident equilibrium under
 migration, selection and recombination. Its local multiplier depends on
 recombination and post-selection linkage disequilibrium together; zero

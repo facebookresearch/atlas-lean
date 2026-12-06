@@ -992,9 +992,10 @@ and exactly what `make` writes:
   differ fails.
 
 From a newer `main`, it also checks that the batch still merges into it,
-cleanly but for `scripts/wiki-sync.json` (see refreshing a batch, below),
-placing each module once, and that the scoped check finds nothing the merge
-breaks, such as a second page for one declaration. Like `make`, it refuses
+cleanly but for `scripts/wiki-sync.json` and `scripts/taxonomy.json` (see
+refreshing a batch, below), placing each module once, and that the scoped check
+finds nothing the merge breaks, such as a second page for one declaration.
+Like `make`, it refuses
 a batch with a page that holds a math delimiter that does not pair, and warns of
 a math span that opens or closes on a space. Then it runs the sync as `make`
 does and prints the description it recomputes, every list in full, with the
@@ -1052,19 +1053,24 @@ names, or a refresh of it. If a merged batch is reverted, make the next one with
 `--base` set to the reverted batch's base.
 
 **Refreshing a batch.** A batch writes thousands of lines of
-`scripts/wiki-sync.json`, one a declaration, so a later pull request that writes
-a digest beside one of them, which git cannot merge, makes the batch conflict
-with `main`. `verify` then merges that file key by key, from the batch's
-`Graph-sync-through:` commit, when it is the only file git cannot merge: a
-digest that one side adds, changes or removes is that side's, one both set alike
-stays, and one they change differently, a removal against a change included,
-stops it. When it passes, `python3 scripts/graph_batch.py refresh <head>`, run
+`scripts/wiki-sync.json`, one a declaration, and of placements in
+`scripts/taxonomy.json`, one a module, so a later pull request that writes a
+digest or a placement beside one of them, which git cannot merge, makes the
+batch conflict with `main`. `verify` then merges those files from the batch's
+`Graph-sync-through:` commit, when they are the only files git cannot merge:
+the digests key by key, the placements module by module, with the batch's own
+placements written onto `main`'s file as `make` writes them. A digest or a
+placement that one side adds, changes or removes is that side's, one both set
+alike stays, and one they change differently, a removal against a change
+included, stops it. When it passes,
+`python3 scripts/graph_batch.py refresh <head>`, run
 from an up-to-date checkout of `main`, commits a merge of `main` into the pull
 request's head, the batch or its last refresh, whose tree is always the batch's
 own merge into `main`, never the head's. It prints a description that names the
-commit of `main` merged and every digest taken from it, or, when they are too
-many to list, their count, and `--keys-file replies.md` writes the comment that
-names their declarations, in parts of under 60,000 characters (`replies-2.md`
+commit of `main` merged and every placement and digest taken from it, or, when
+they are too many to list, their counts, and `--keys-file replies.md`
+writes the comment that names their declarations, in parts of under 60,000
+characters (`replies-2.md`
 and on) when one is not enough. It refuses a head that merges cleanly, and a
 head or a batch that git cannot merge into `main` in any other file; for a
 refresh of a refresh, also a digest that the batch and `main` had changed alike
@@ -1073,7 +1079,11 @@ than the one the head's own merge into `main` gives: make a new batch then.
 `verify` on the new head checks the batch as before, checks that each refresh
 is exactly what `refresh` writes, tree and message, computed by the same
 function, and runs the scoped check on the newest refresh, or on its merge into
-a newer `main`. A batch merged through such a refresh counts as merged. A merged
+a newer `main`. `verify <head> --refresh-of <batch>`, with the batch's full
+commit name, checks only that much and that the batch is a batch of `main`,
+skipping its recompute, and says the batch was not verified: a reviewer runs a
+full `verify` of the batch once, then `--refresh-of` on each refreshed head,
+which still needs a fresh approval at its push. A batch merged through such a refresh counts as merged. A merged
 head whose message's first line is a refresh's subject, `Refresh the graph-sync
 batch <12 hex> with main at <12 hex>`, but that fails that check stops `base`,
 `make` and `verify`, naming its merge, wherever it lands after the last batch's
@@ -1102,7 +1112,7 @@ where the refresh's first-parent line starts, which no refresh changes. Its
 author and committer are whoever runs `refresh`, as for `make`. The comment that
 `--keys-file` writes goes with the push. The push dismisses the approvals: the
 code owner approves the new head once its reviewer has run `verify` on it and
-read the digests taken from `main`.
+read the digests and placements taken from `main`.
 
 ### Mathlib-credited pages
 

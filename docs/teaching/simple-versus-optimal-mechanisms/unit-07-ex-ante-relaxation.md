@@ -5,8 +5,8 @@
 ## Learning objectives
 
 1. Define the ex ante relaxation EAR and explain why it is an upper bound and not a mechanism.
-2. Prove that every single-agent IC, IR mechanism is a randomization over posted prices, and bound
-   its revenue by the revenue curve at its ex ante sale probability.
+2. Prove that every single-agent IC, IR mechanism earns at most the price-lottery curve at its ex ante
+   sale probability, by comparing its payments with those of a randomization over posted prices.
 3. Prove $\mathrm{OPT} \le \mathrm{EAR}$ for independent regular bidders.
 4. Distinguish a supremum from a maximum in EAR when a revenue curve has $P(0^+) > 0$.
 
@@ -149,11 +149,8 @@ Hence $2 - 1/H \le \mathrm{OPT} \le \mathrm{EAR} = 2 - 1/H$.
 
 ### Companion proofs
 
-The following links identify exact source revisions. Each item gives the status of its pull
-request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
-pull request are not on `main`. Read each theorem with its stated hypotheses.
+[Public proof snapshot](README.md#companion-link-status), 2026-12-06 (UTC):
 
-- [ExAnteRelaxation.Program](https://github.com/facebookresearch/atlas-lean/blob/73805ece94c20d6242d0e98b6e20f885059e0641/MathlibExt/GameTheory/MechanismDesign/ExAnteRelaxation/Program.lean) ([PR #19225](https://github.com/facebookresearch/atlas-lean/pull/19225), open on 2026-12-04, not on `main`; the link is the revision checked
-  for this course, and the pull request has later commits): `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.exAnteRevenue`, `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.exists_eq_exAnteRevenue`, `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.exAnteRevenue_uniformTwo`. This covers the actual feasible simplex and supremum, including when a maximum exists.
-- [ExAnteRelaxation.Auction](https://github.com/facebookresearch/atlas-lean/blob/eb360f68dc6fcd2ad32f2e1831af004e35cd3078/MathlibExt/GameTheory/MechanismDesign/ExAnteRelaxation/Auction.lean) ([PR #19229](https://github.com/facebookresearch/atlas-lean/pull/19229), open on 2026-12-04, not on `main`): `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_of_regular`. This covers single-item capacity, IC of the interim rules, and nonnegative lowest-type rents in the smooth model.
-- [ExAnteRelaxation.SupportEnvelope](https://github.com/facebookresearch/atlas-lean/blob/0066986442dcfc34ef03b306a78c229919ccf8bb/MathlibExt/GameTheory/MechanismDesign/ExAnteRelaxation/SupportEnvelope.lean) ([PR #19298](https://github.com/facebookresearch/atlas-lean/pull/19298), open on 2026-12-04, not on `main`): `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.integral_payment_le_of_concave_support`, `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_support`. This covers the support-only interim menu and the bound on expected payments; the ex-post mechanism is unchanged.
+- [ExAnteRelaxation.Program](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/ExAnteRelaxation/Program.lean) ([PR #19225](https://github.com/facebookresearch/atlas-lean/pull/19225), merged 2026-12-04 as `96bd1ec4`): `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.exAnteRevenue`, `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.exists_eq_exAnteRevenue`, `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.exAnteRevenue_uniformTwo`. This covers the actual feasible simplex. `exAnteRevenue` is the supremum in the real numbers, so with the curves $\bar P_i$ it equals EAR of §7.1 when the feasible objective values are bounded above, for example when each curve is bounded above on $[0,1]$. If they are unbounded, the Lean definition is 0 by the convention for real suprema, not an infinite optimum. The second theorem attains the supremum at a feasible point when every curve is continuous on $[0,1]$; the third computes the value $1/2$ of the two-uniform example.
+- [ExAnteRelaxation.Auction](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/ExAnteRelaxation/Auction.lean) ([PR #19229](https://github.com/facebookresearch/atlas-lean/pull/19229), merged 2026-12-05 as `0b1168d7`): `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_of_regular`. This covers single-item capacity, IC of the interim rules, and nonnegative lowest-type rents in the smooth model.
+- [ExAnteRelaxation.SupportEnvelope](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/ExAnteRelaxation/SupportEnvelope.lean) ([PR #19298](https://github.com/facebookresearch/atlas-lean/pull/19298), merged 2026-12-05 as `9aded05f`): `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.integral_payment_le_of_concave_support`, `MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_support`. This covers the support-only interim menu and the bound on expected payments; the ex-post mechanism is unchanged.

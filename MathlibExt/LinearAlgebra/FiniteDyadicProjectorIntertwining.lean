@@ -61,36 +61,28 @@ private theorem twoPow_injective : Function.Injective (fun i : ℕ => (2 : ℚ) 
 private theorem dyadicProjectorSum_comp (p : ℕ → Module.End k V) (N i : ℕ) (hi : i ≤ N)
     (hp : ∀ i j : ℕ, (p i).comp (p j) = if i = j then p i else 0) :
     (dyadicProjectorSum p N).comp (p i) = algebraMap ℚ k ((2 : ℚ) ^ i) • p i := by
-  classical
-  let i₀ : Fin (N + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
   change dyadicProjectorSum p N * p i = _
   rw [dyadicProjectorSum, Finset.sum_mul]
   simp only [smul_mul_assoc]
   change (∑ j : Fin (N + 1), algebraMap ℚ k ((2 : ℚ) ^ j.val) • (p j.val).comp (p i)) = _
-  simp_rw [hp]
-  rw [Finset.sum_eq_single i₀]
-  · simp [i₀]
-  · intro j hj hne
-    have hji : j.val ≠ i := fun h => hne (Fin.ext h)
-    simp [hji]
-  · simp
+  rw [Fin.sum_univ_eq_sum_range (fun j => algebraMap ℚ k ((2 : ℚ) ^ j) • (p j).comp (p i)),
+    Finset.sum_eq_single_of_mem i (Finset.mem_range.mpr (Nat.lt_succ_of_le hi))]
+  · simp [hp]
+  · intro j _ hji
+    simp [hp, hji]
 
 private theorem comp_dyadicProjectorSum (p : ℕ → Module.End k V) (N i : ℕ) (hi : i ≤ N)
     (hp : ∀ i j : ℕ, (p i).comp (p j) = if i = j then p i else 0) :
     (p i).comp (dyadicProjectorSum p N) = algebraMap ℚ k ((2 : ℚ) ^ i) • p i := by
-  classical
-  let i₀ : Fin (N + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
   change p i * dyadicProjectorSum p N = _
   rw [dyadicProjectorSum, Finset.mul_sum]
   simp only [mul_smul_comm]
   change (∑ j : Fin (N + 1), algebraMap ℚ k ((2 : ℚ) ^ j.val) • (p i).comp (p j.val)) = _
-  simp_rw [hp]
-  rw [Finset.sum_eq_single i₀]
-  · simp [i₀]
-  · intro j hj hne
-    have hji : i ≠ j.val := fun h => hne (Fin.ext h.symm)
-    simp [hji]
-  · simp
+  rw [Fin.sum_univ_eq_sum_range (fun j => algebraMap ℚ k ((2 : ℚ) ^ j) • (p i).comp (p j)),
+    Finset.sum_eq_single_of_mem i (Finset.mem_range.mpr (Nat.lt_succ_of_le hi))]
+  · simp [hp]
+  · intro j _ hji
+    simp [hp, hji.symm]
 
 /-- Let k be a commutative ℚ-algebra, V and W k-modules, and p_i : V →ₗ[k] V and q_j : W →ₗ[k] W
 families indexed by ℕ. Assume p_i ∘ p_j equals p_i when i = j and zero otherwise, and the same
@@ -150,42 +142,27 @@ theorem dyadicProjectorIntertwiner_comp (p : ℕ → Module.End k V) (q : ℕ �
     calc
       _ = (∑ j : Fin (M + 1), q j.val).comp (T.comp (p i)) := by
         rw [hqsum, LinearMap.id_comp]
-      _ = ∑ j : Fin (M + 1), (q j.val).comp (T.comp (p i)) := by
+      _ = ∑ j ∈ Finset.range (M + 1), (q j).comp (T.comp (p i)) := by
+        rw [← Fin.sum_univ_eq_sum_range (fun j => (q j).comp (T.comp (p i)))]
         apply LinearMap.ext
         intro x
         simp only [LinearMap.comp_apply, LinearMap.sum_apply]
-      _ = (q i).comp (T.comp (p i)) := by
-        by_cases hi : i ≤ M
-        · let i₀ : Fin (M + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
-          simpa only [i₀] using
-            (Finset.sum_eq_single (s := Finset.univ)
-              (f := fun j : Fin (M + 1) => (q j.val).comp (T.comp (p i))) i₀
-              (fun j _ hne => hcross i j.val (fun he => hne (Fin.ext he.symm)))
-              (fun hn => False.elim (hn (Finset.mem_univ i₀))))
-        · rw [hqsupport i (Nat.lt_of_not_ge hi), LinearMap.zero_comp]
-          apply Finset.sum_eq_zero
-          intro j hj
-          exact hcross i j.val (by have hjn := j.isLt; omega)
+      _ = (q i).comp (T.comp (p i)) :=
+        Finset.sum_eq_single i (fun j _ hji => hcross i j hji.symm)
+          (fun hi => by rw [hqsupport i (by simpa using hi), LinearMap.zero_comp])
   have hright : (q i).comp T = (q i).comp (T.comp (p i)) := by
     calc
       _ = (q i).comp (T.comp (∑ j : Fin (N + 1), p j.val)) := by
         rw [hpsum, LinearMap.comp_id]
-      _ = ∑ j : Fin (N + 1), (q i).comp (T.comp (p j.val)) := by
+      _ = ∑ j ∈ Finset.range (N + 1), (q i).comp (T.comp (p j)) := by
+        rw [← Fin.sum_univ_eq_sum_range (fun j => (q i).comp (T.comp (p j)))]
         apply LinearMap.ext
         intro x
         simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum]
-      _ = (q i).comp (T.comp (p i)) := by
-        by_cases hi : i ≤ N
-        · let i₀ : Fin (N + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
-          simpa only [i₀] using
-            (Finset.sum_eq_single (s := Finset.univ)
-              (f := fun j : Fin (N + 1) => (q i).comp (T.comp (p j.val))) i₀
-              (fun j _ hne => hcross j.val i (fun he => hne (Fin.ext he)))
-              (fun hn => False.elim (hn (Finset.mem_univ i₀))))
-        · rw [hpsupport i (Nat.lt_of_not_ge hi), LinearMap.comp_zero, LinearMap.comp_zero]
-          apply Finset.sum_eq_zero
-          intro j hj
-          exact hcross j.val i (by have hjn := j.isLt; omega)
+      _ = (q i).comp (T.comp (p i)) :=
+        Finset.sum_eq_single i (fun j _ hji => hcross j i hji)
+          (fun hi => by
+            rw [hpsupport i (by simpa using hi), LinearMap.comp_zero, LinearMap.comp_zero])
   exact hleft.trans hright.symm
 
 omit [Algebra ℚ k] in

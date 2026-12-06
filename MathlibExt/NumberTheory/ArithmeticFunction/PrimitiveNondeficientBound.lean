@@ -260,14 +260,9 @@ private lemma step1 (n : ℕ) (hn : n ≠ 0)
     apply prod_lt_one_of _ _ _ _ hne
     · intro p hp
       have hpp : Nat.Prime p := (Nat.mem_primeFactors.mp hp).1
-      have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpp.two_le
-      have hxpos : (0 : ℝ) < ((p : ℝ) ^ (n.factorization p + 1)) :=
-        pow_pos (by linarith) _
-      have hx2 : (2 : ℝ) ≤ ((p : ℝ) ^ (n.factorization p + 1)) := by
-        have hle : (p : ℝ) ≤ ((p : ℝ) ^ (n.factorization p + 1)) := by
-          conv_lhs => rw [← pow_one (p : ℝ)]
-          apply pow_le_pow_right₀ (by linarith) (by omega)
-        linarith [hp2]
+      have hx2 : (2 : ℝ) ≤ (p : ℝ) ^ (n.factorization p + 1) := by
+        exact_mod_cast (hpp.isPrimePow.pow (Nat.succ_ne_zero (n.factorization p))).two_le
+      have hxpos : (0 : ℝ) < ((p : ℝ) ^ (n.factorization p + 1)) := by linarith
       have h1 : (1 : ℝ) / ((p : ℝ) ^ (n.factorization p + 1)) < 1 := by
         rw [div_lt_one hxpos]
         linarith
@@ -294,11 +289,8 @@ private lemma step1 (n : ℕ) (hn : n ≠ 0)
   have hA : 2 * (∏ q ∈ n.primeFactors, (q : ℝ)) / ((∏ q ∈ n.primeFactors, (q : ℝ)) - 1)
       ≤ (∏ p ∈ n.primeFactors, ((p : ℝ) / ((p : ℝ) - 1))) := by
     have hR2 : (2 : ℝ) ≤ (∏ q ∈ n.primeFactors, (q : ℝ)) := by
-      have h := R_ge_two n hne
-      have h2 : ((2 : ℕ) : ℝ) ≤ ((((∏ q ∈ n.primeFactors, q : ℕ))) : ℝ) := by
-        exact_mod_cast h
-      rw [R_bridge] at h2
-      simpa using h2
+      rw [← R_bridge]
+      exact_mod_cast R_ge_two n hne
     have hphipos : (0 : ℝ) < (∏ p ∈ n.primeFactors, ((p : ℝ) - 1)) := by
       apply Finset.prod_pos
       intro p hp
@@ -336,6 +328,13 @@ private lemma step1 (n : ℕ) (hn : n ≠ 0)
     nlinarith [hnatR]
   exact ⟨hHge, hHQ, hQ2, hA⟩
 
+/-- For a prime `p` coprime to `m` and any `a : ℕ`, the sum of the divisors of `p ^ a * m`,
+cast to `ℝ`, equals `(∑ k ∈ Finset.range (a + 1), p ^ k) * ∑ d ∈ Nat.divisors m, d`. -/
+private lemma sigma_cast_prime_pow_mul (p a m : ℕ) (hp : p.Prime) (hcop : Nat.Coprime p m) :
+    ((∑ d ∈ Nat.divisors (p ^ a * m), d : ℕ) : ℝ)
+      = ((∑ k ∈ Finset.range (a + 1), p ^ k : ℕ) : ℝ) * ((∑ d ∈ Nat.divisors m, d : ℕ) : ℝ) := by
+  rw [Nat.Coprime.sum_divisors_mul (hcop.pow_left a), Nat.sum_divisors_prime_pow hp, Nat.cast_mul]
+
 -- Step 2 (primitivity at n/p): H * (x_p - p) < 2 * (x_p - 1)
 private lemma step2 (n p : ℕ) (hn : n ≠ 0) (hp : p ∈ n.primeFactors)
     (hprim : ∀ m ∈ Nat.divisors n, m < n → ∑ d ∈ Nat.divisors m, d < 2 * m) :
@@ -359,8 +358,6 @@ private lemma step2 (n p : ℕ) (hn : n ≠ 0) (hp : p ∈ n.primeFactors)
   have hcop0 : Nat.Coprime p (n / p ^ (b + 1)) := by
     have h := Nat.coprime_ordCompl hpp hn
     rwa [hb0] at h
-  have hcop : Nat.Coprime (p ^ (b + 1)) (n / p ^ (b + 1)) := hcop0.pow_left (b + 1)
-  have hcopb : Nat.Coprime (p ^ b) (n / p ^ (b + 1)) := hcop0.pow_left b
   have hnsplit : n = (p ^ b * (n / p ^ (b + 1))) * p := by
     have h1 : p ^ (b + 1) = p ^ b * p := pow_succ p b
     calc n = p ^ (b + 1) * (n / p ^ (b + 1)) := hnm0.symm
@@ -372,44 +369,16 @@ private lemma step2 (n p : ℕ) (hn : n ≠ 0) (hp : p ∈ n.primeFactors)
   have hmem : n / p ∈ Nat.divisors n := Nat.mem_divisors.mpr ⟨hnp_dvd, hn⟩
   have hlt : n / p < n := Nat.div_lt_self (by omega : 0 < n) hpp.one_lt
   have hsig_lt_nat := hprim (n / p) hmem hlt
-  have hsign : (ArithmeticFunction.sigma 1) n = ∑ d ∈ Nat.divisors n, d :=
-    ArithmeticFunction.sigma_one_apply n
-  have hsignp : (ArithmeticFunction.sigma 1) (n / p) = ∑ d ∈ Nat.divisors (n / p), d :=
-    ArithmeticFunction.sigma_one_apply (n / p)
-  have hmult1 : (ArithmeticFunction.sigma 1) n
-      = (ArithmeticFunction.sigma 1) (p ^ (b + 1))
-        * (ArithmeticFunction.sigma 1) (n / p ^ (b + 1)) := by
-    have hgcd : (p ^ (b + 1)).gcd (n / p ^ (b + 1)) = 1 := hcop.gcd_eq_one
-    have h := ArithmeticFunction.IsMultiplicative.map_mul_of_coprime
-      (f := (ArithmeticFunction.sigma (1 : ℕ) : ArithmeticFunction ℕ))
-      ArithmeticFunction.isMultiplicative_sigma hgcd
-    rwa [hnm0] at h
-  have hmult2 : (ArithmeticFunction.sigma 1) (n / p)
-      = (ArithmeticFunction.sigma 1) (p ^ b)
-        * (ArithmeticFunction.sigma 1) (n / p ^ (b + 1)) := by
-    have hgcd : (p ^ b).gcd (n / p ^ (b + 1)) = 1 := hcopb.gcd_eq_one
-    have h := ArithmeticFunction.IsMultiplicative.map_mul_of_coprime
-      (f := (ArithmeticFunction.sigma (1 : ℕ) : ArithmeticFunction ℕ))
-      ArithmeticFunction.isMultiplicative_sigma hgcd
-    rwa [← hnp_eq] at h
-  have h2 : (ArithmeticFunction.sigma 1) (p ^ (b + 1))
-      = (∑ k ∈ Finset.range (b + 1 + 1), p ^ k) :=
-    ArithmeticFunction.sigma_one_apply_prime_pow hpp
-  have h2b : (ArithmeticFunction.sigma 1) (p ^ b)
-      = (∑ k ∈ Finset.range (b + 1), p ^ k) :=
-    ArithmeticFunction.sigma_one_apply_prime_pow hpp
   have e1 : ((∑ d ∈ Nat.divisors n, d : ℕ) : ℝ)
       = ((∑ k ∈ Finset.range (b + 1 + 1), p ^ k : ℕ) : ℝ)
-        * (((ArithmeticFunction.sigma 1) (n / p ^ (b + 1)) : ℕ) : ℝ) := by
-    have h := hmult1
-    rw [hsign, h2] at h
-    exact_mod_cast h
+        * ((∑ d ∈ Nat.divisors (n / p ^ (b + 1)), d : ℕ) : ℝ) := by
+    have h := sigma_cast_prime_pow_mul p (b + 1) (n / p ^ (b + 1)) hpp hcop0
+    rwa [hnm0] at h
   have e2 : ((∑ d ∈ Nat.divisors (n / p), d : ℕ) : ℝ)
       = ((∑ k ∈ Finset.range (b + 1), p ^ k : ℕ) : ℝ)
-        * (((ArithmeticFunction.sigma 1) (n / p ^ (b + 1)) : ℕ) : ℝ) := by
-    have h := hmult2
-    rw [hsignp, h2b] at h
-    exact_mod_cast h
+        * ((∑ d ∈ Nat.divisors (n / p ^ (b + 1)), d : ℕ) : ℝ) := by
+    have h := sigma_cast_prime_pow_mul p b (n / p ^ (b + 1)) hpp hcop0
+    rwa [← hnp_eq] at h
   have g1 : ((∑ k ∈ Finset.range (b + 1 + 1), p ^ k : ℕ) : ℝ) * ((p : ℝ) - 1)
       = (p : ℝ) ^ ((b + 1) + 1) - 1 :=
     prime_geom p (b + 1) hpp
@@ -420,12 +389,12 @@ private lemma step2 (n p : ℕ) (hn : n ≠ 0) (hp : p ∈ n.primeFactors)
       = ((∑ d ∈ Nat.divisors (n / p), d : ℕ) : ℝ) * (((p : ℝ) ^ ((b + 1) + 1)) - 1) := by
     calc ((∑ d ∈ Nat.divisors n, d : ℕ) : ℝ) * (((p : ℝ) ^ (b + 1)) - 1)
         = ((∑ k ∈ Finset.range (b + 1 + 1), p ^ k : ℕ) : ℝ)
-          * (((ArithmeticFunction.sigma 1) (n / p ^ (b + 1)) : ℕ) : ℝ)
+          * ((∑ d ∈ Nat.divisors (n / p ^ (b + 1)), d : ℕ) : ℝ)
           * (((∑ k ∈ Finset.range (b + 1), p ^ k : ℕ) : ℝ) * ((p : ℝ) - 1)) := by
           rw [e1, ← g2]
       _ = (((∑ k ∈ Finset.range (b + 1 + 1), p ^ k : ℕ) : ℝ) * ((p : ℝ) - 1))
           * ((((∑ k ∈ Finset.range (b + 1), p ^ k : ℕ) : ℝ))
-            * (((ArithmeticFunction.sigma 1) (n / p ^ (b + 1)) : ℕ) : ℝ)) := by
+            * ((∑ d ∈ Nat.divisors (n / p ^ (b + 1)), d : ℕ) : ℝ)) := by
           ring
       _ = ((∑ d ∈ Nat.divisors (n / p), d : ℕ) : ℝ) * (((p : ℝ) ^ ((b + 1) + 1)) - 1) := by
           rw [g1, ← e2]; ring
@@ -437,10 +406,7 @@ private lemma step2 (n p : ℕ) (hn : n ≠ 0) (hp : p ∈ n.primeFactors)
     rw [Nat.cast_mul, Nat.cast_ofNat, hnp_cast] at hc
     linarith [hc]
   have hpa2 : (2 : ℝ) ≤ (p : ℝ) ^ (b + 1) := by
-    have hle : (p : ℝ) ≤ (p : ℝ) ^ (b + 1) := by
-      conv_lhs => rw [← pow_one (p : ℝ)]
-      apply pow_le_pow_right₀ (by linarith) (by omega)
-    linarith
+    exact_mod_cast (hpp.isPrimePow.pow (Nat.succ_ne_zero b)).two_le
   have hxge : (p : ℝ) ^ (b + 1) ≤ (p : ℝ) ^ ((b + 1) + 1) :=
     pow_le_pow_right₀ (by linarith) (by omega)
   have hxp1 : (0 : ℝ) < ((p : ℝ) ^ ((b + 1) + 1)) - 1 := by linarith
@@ -524,11 +490,8 @@ theorem primitive_nondeficient_prime_power_bound
     exact_mod_cast (by omega : 0 < n.primeFactors.card)
   have hk0 : (n.primeFactors.card : ℝ) ≠ 0 := ne_of_gt hkpos
   have hR2 : (2 : ℝ) ≤ ∏ q ∈ n.primeFactors, (q : ℝ) := by
-    have h := R_ge_two n hne
-    have h2 : ((2 : ℕ) : ℝ) ≤ ((((∏ q ∈ n.primeFactors, q : ℕ))) : ℝ) := by
-      exact_mod_cast h
-    rw [R_bridge] at h2
-    simpa using h2
+    rw [← R_bridge]
+    exact_mod_cast R_ge_two n hne
   have hRpos : (0 : ℝ) < ∏ q ∈ n.primeFactors, (q : ℝ) := by linarith
   have hR0 : (∏ q ∈ n.primeFactors, (q : ℝ)) ≠ 0 := ne_of_gt hRpos
   have hQnn : (0 : ℝ) ≤ (∏ p ∈ n.primeFactors, ((p : ℝ) / ((p : ℝ) - 1))) := by
@@ -593,13 +556,6 @@ theorem primitive_nondeficient_prime_power_bound
         ≤ ((((p ^ (n.factorization p + 1) : ℕ))) : ℝ) := by
       exact_mod_cast hcontra p hp
     rw [hBcast, Nat.cast_pow] at hxc
-    have hpp : Nat.Prime p := (Nat.mem_primeFactors.mp hp).1
-    have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpp.two_le
-    have hxp2 : (2 : ℝ) ≤ (p : ℝ) ^ (n.factorization p + 1) := by
-      have hle : (p : ℝ) ≤ (p : ℝ) ^ (n.factorization p + 1) := by
-        conv_lhs => rw [← pow_one (p : ℝ)]
-        apply pow_le_pow_right₀ (by linarith) (by omega)
-      linarith
     have hle : 1 / ((p : ℝ) ^ (n.factorization p + 1))
         ≤ 1 / (2 * (n.primeFactors.card : ℝ) * (∏ q ∈ n.primeFactors, (q : ℝ))) :=
       one_div_le_one_div_of_le h2kR0 (by linarith [hxc])
@@ -618,12 +574,8 @@ theorem primitive_nondeficient_prime_power_bound
     apply Finset.prod_nonneg
     intro p hp
     have hpp : Nat.Prime p := (Nat.mem_primeFactors.mp hp).1
-    have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpp.two_le
     have hx2 : (2 : ℝ) ≤ (p : ℝ) ^ (n.factorization p + 1) := by
-      have hle : (p : ℝ) ≤ (p : ℝ) ^ (n.factorization p + 1) := by
-        conv_lhs => rw [← pow_one (p : ℝ)]
-        apply pow_le_pow_right₀ (by linarith) (by omega)
-      linarith
+      exact_mod_cast (hpp.isPrimePow.pow (Nat.succ_ne_zero (n.factorization p))).two_le
     have hxpos : (0 : ℝ) < (p : ℝ) ^ (n.factorization p + 1) := by linarith
     have h1 : (1 : ℝ) / ((p : ℝ) ^ (n.factorization p + 1)) ≤ 1 := by
       rw [div_le_one hxpos]

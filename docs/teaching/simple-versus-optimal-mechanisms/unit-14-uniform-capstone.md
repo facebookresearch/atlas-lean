@@ -57,11 +57,11 @@ $$\frac{\mathrm{OPT}}{\mathrm{AP}} = \frac{5\sqrt3}{8} \approx 1.0825,\qquad \fr
 ## Check the capstone in Lean
 
 The client below asks Lean to check the three realized revenues, the attaining mechanism, and the
-ratio over the full admissible class. It needs declarations that are not on `main`: on 2026-12-04,
-the module `UniformTwoOptimalRatio` came from [PR #19203](https://github.com/facebookresearch/atlas-lean/pull/19203),
-an open pull request stacked on other open pull requests ([link status](README.md#companion-link-status)).
-With `elan` and `lake` installed, use a separate checkout at that pull request's commit
-`9a4996d5fead4af358740223f59d79a09279cc2d`, run `lake exe cache get` and then
+ratio over the full admissible class. Its declarations are on `main`: the module
+`UniformTwoOptimalRatio` merged with [PR #19203](https://github.com/facebookresearch/atlas-lean/pull/19203) on 2026-12-05, and the block
+compiles at the course snapshot of `main`, commit `dba722428ed5e446c35b5882e245a6f97d03cb72`
+([link status](README.md#companion-link-status)). With `elan` and `lake` installed, use a checkout at
+that commit, run `lake exe cache get` and then
 `lake build MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalRatio`. Save the block as
 `UniformCapstone.lean` in that checkout and run `lake env lean UniformCapstone.lean`. A successful
 check exits with zero. As a negative control, replace `5 / 12` by `1 / 3` in the `IsGreatest`
@@ -157,11 +157,9 @@ ties-buy receipt of Unit 3 almost surely.
 
 ### Companion proofs
 
-The following links identify exact source revisions. Each item gives the status of its pull
-request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
-pull request are not on `main`. Read each theorem with its stated hypotheses.
+[Public proof snapshot](README.md#companion-link-status), 2026-12-06 (UTC):
 
-- [UniformTwoPostedPrice](https://github.com/facebookresearch/atlas-lean/blob/7a34ae18c6c8935e9225249e84e4a828c17f1e30/MathlibExt/GameTheory/MechanismDesign/UniformTwoPostedPrice.lean) ([PR #19110](https://github.com/facebookresearch/atlas-lean/pull/19110), open on 2026-12-04, not on `main`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_anonymousRevenue`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_anonymousRevenue_at_optimal_price`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_anonymousRevenue_isGreatest`. This covers the price, its realized expectation and the maximum over all nonnegative offers.
-- [UniformTwoReserve](https://github.com/facebookresearch/atlas-lean/blob/8e1289d5dcd65c9fdafb4cf4e1643f920d631054/MathlibExt/GameTheory/MechanismDesign/UniformTwoReserve.lean) ([PR #19117](https://github.com/facebookresearch/atlas-lean/pull/19117), merged into `main` on 2026-12-04 as commit `8e1289d5`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_vickreyPrice_uniformTwo`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwoReserveRevenue_half`. This covers no reserve and reserve one half.
-- [UniformTwoOptimalAuction](https://github.com/facebookresearch/atlas-lean/blob/42c749516f125000b46ffe36180e357ac2e825a2/MathlibExt/GameTheory/MechanismDesign/UniformTwoOptimalAuction.lean) ([PR #19196](https://github.com/facebookresearch/atlas-lean/pull/19196), open on 2026-12-04, not on `main`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_optimalRevenue`. This covers attainment over all admissible BIC/interim-IR mechanisms, not just reserves.
-- [UniformTwoOptimalRatio](https://github.com/facebookresearch/atlas-lean/blob/9a4996d5fead4af358740223f59d79a09279cc2d/MathlibExt/GameTheory/MechanismDesign/UniformTwoOptimalRatio.lean) ([PR #19203](https://github.com/facebookresearch/atlas-lean/pull/19203), open on 2026-12-04, not on `main`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_sSup_optimal_div_sSup_anonymous`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_sSup_anonymous_div_sSup_optimal`. This covers the two nonzero-denominator benchmark ratios.
+- [UniformTwoPostedPrice](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/UniformTwoPostedPrice.lean) ([PR #19110](https://github.com/facebookresearch/atlas-lean/pull/19110), merged 2026-12-05 as `64da8665`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_anonymousRevenue`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_anonymousRevenue_at_optimal_price`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_anonymousRevenue_isGreatest`. This covers the price, its realized expectation and the maximum over all nonnegative offers.
+- [UniformTwoReserve](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/UniformTwoReserve.lean) ([PR #19117](https://github.com/facebookresearch/atlas-lean/pull/19117), merged 2026-12-04 as `8e1289d5`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_vickreyPrice_uniformTwo`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwoReserveRevenue_half`. This covers no reserve and reserve one half.
+- [UniformTwoOptimalAuction](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/UniformTwoOptimalAuction.lean) ([PR #19196](https://github.com/facebookresearch/atlas-lean/pull/19196), merged 2026-12-05 as `af04142d`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_optimalRevenue`. This covers attainment over all admissible BIC/interim-IR mechanisms, not just reserves.
+- [UniformTwoOptimalRatio](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/UniformTwoOptimalRatio.lean) ([PR #19203](https://github.com/facebookresearch/atlas-lean/pull/19203), merged 2026-12-05 as `b3b9c3e4`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_sSup_optimal_div_sSup_anonymous`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_sSup_anonymous_div_sSup_optimal`. This covers the two nonzero-denominator benchmark ratios.

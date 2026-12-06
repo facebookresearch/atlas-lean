@@ -661,6 +661,35 @@ private theorem kmc_aux_prefix_index (pos : List ℕ) (m : ℕ) (q : List ℕ)
   have hsub : pos.length - pos.length = 0 := Nat.sub_self _
   simp only [hsub, List.getElem_cons_zero]
 
+/-- The positions examined in the subtree `u` at child `i` of `pos`, followed by the positions
+examined by a scan of the children `us` of `pos` numbered from `i + 1` (each run with any
+player and window), form a list without repetition, provided each of the two parts has none.
+The parts are disjoint because the positions of the first extend `pos ++ [i]` and those of the
+second extend `pos ++ [m]` with `i + 1 ≤ m`. -/
+private theorem kmc_aux_nodup_child_append_scan (p p' : Bool) (a b a' b' : α) (pos : List ℕ)
+    (i : ℕ) (u : GameTree α) (us : List (GameTree α))
+    (h₁ : (alphaBetaVisits p a b (pos ++ [i]) u).2.Nodup)
+    (h₂ : (alphaBetaVisitsList p' a' b' pos (i + 1) us).2.Nodup) :
+    ((alphaBetaVisits p a b (pos ++ [i]) u).2 ++
+      (alphaBetaVisitsList p' a' b' pos (i + 1) us).2).Nodup := by
+  rw [List.nodup_append]
+  refine ⟨h₁, h₂, fun x hx y hy hxy => ?_⟩
+  have hpx := kmc_aux_prefix_visits p a b (pos ++ [i]) u x hx
+  obtain ⟨m, hm, hpy⟩ := kmc_aux_prefix_list p' a' b' pos (i + 1) us y hy
+  have hlenx : pos.length < x.length := by
+    have hle' := List.IsPrefix.length_le hpx
+    simp at hle'
+    omega
+  have ex := kmc_aux_prefix_index pos i x hlenx hpx
+  have hleny : pos.length < y.length := by
+    have hle' := List.IsPrefix.length_le hpy
+    simp at hle'
+    omega
+  have ey := kmc_aux_prefix_index pos m y hleny hpy
+  subst hxy
+  have hcontra : i = m := ex.symm.trans ey
+  omega
+
 private theorem kmc_aux_scan_max [BoundedOrder α] (k d' : ℕ)
     (hchild : ∀ (A B : α) (pos : List ℕ) (u : GameTree α),
       A < B → Uniform k d' u → PerfectlyOrdered false u → minimax false u ≤ A →
@@ -706,23 +735,7 @@ private theorem kmc_aux_scan_max [BoundedOrder α] (k d' : ℕ)
       (fun v hv => hle v (List.mem_cons_of_mem u hv))
     obtain ⟨ch1, ch2⟩ := hchild A B (pos ++ [i]) u hlt hu0 hp0 hl0
     refine ⟨ih1, ?_, ?_⟩
-    · rw [List.nodup_append]
-      refine ⟨ch1, ih2, fun a ha b hb hab => ?_⟩
-      have hpa := kmc_aux_prefix_visits false A B (pos ++ [i]) u a ha
-      obtain ⟨m, hm, hprem⟩ := kmc_aux_prefix_list true A B pos (i + 1) us b hb
-      have hlena : pos.length < a.length := by
-        have hle' := List.IsPrefix.length_le hpa
-        simp at hle'
-        omega
-      have ea := kmc_aux_prefix_index pos i a hlena hpa
-      have hlenb : pos.length < b.length := by
-        have hle' := List.IsPrefix.length_le hprem
-        simp at hle'
-        omega
-      have eb := kmc_aux_prefix_index pos m b hlenb hprem
-      subst hab
-      have hcontra : i = m := ea.symm.trans eb
-      omega
+    · exact kmc_aux_nodup_child_append_scan false true A B A B pos i u us ch1 ih2
     · intro q
       rw [List.mem_append]
       constructor
@@ -792,23 +805,7 @@ private theorem kmc_aux_scan_min [BoundedOrder α] (k d' : ℕ)
       (fun v hv => hle v (List.mem_cons_of_mem u hv))
     obtain ⟨ch1, ch2⟩ := hchild A B (pos ++ [i]) u hlt hu0 hp0 hl0
     refine ⟨ih1, ?_, ?_⟩
-    · rw [List.nodup_append]
-      refine ⟨ch1, ih2, fun a ha b hb hab => ?_⟩
-      have hpa := kmc_aux_prefix_visits true A B (pos ++ [i]) u a ha
-      obtain ⟨m, hm, hprem⟩ := kmc_aux_prefix_list false A B pos (i + 1) us b hb
-      have hlena : pos.length < a.length := by
-        have hle' := List.IsPrefix.length_le hpa
-        simp at hle'
-        omega
-      have ea := kmc_aux_prefix_index pos i a hlena hpa
-      have hlenb : pos.length < b.length := by
-        have hle' := List.IsPrefix.length_le hprem
-        simp at hle'
-        omega
-      have eb := kmc_aux_prefix_index pos m b hlenb hprem
-      subst hab
-      have hcontra : i = m := ea.symm.trans eb
-      omega
+    · exact kmc_aux_nodup_child_append_scan true false A B A B pos i u us ch1 ih2
     · intro q
       rw [List.mem_append]
       constructor
@@ -866,6 +863,16 @@ private theorem kmc_aux_leaf [BoundedOrder α] (k : ℕ) (p : Bool) (a b : α) (
       | cons c s => simp at hlen
     subst hr
     simp
+
+/-- A scan of the children of `pos` never examines `pos` itself: every position it examines
+extends `pos ++ [m]` for some `m`, so it is longer than `pos`. -/
+private theorem kmc_aux_not_mem_scan (p : Bool) (a b : α) (pos : List ℕ) (i : ℕ)
+    (ts : List (GameTree α)) : pos ∉ (alphaBetaVisitsList p a b pos i ts).2 := by
+  intro hmem
+  obtain ⟨m, -, hprem⟩ := kmc_aux_prefix_list p a b pos i ts pos hmem
+  have hle' := List.IsPrefix.length_le hprem
+  simp at hle'
+  omega
 
 private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
     ∀ (p : Bool) (a b : α) (pos : List ℕ) (t : GameTree α),
@@ -992,37 +999,11 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
       rw [alphaBetaVisits.eq_2, hlist, ha'_eq]
       dsimp only
       constructor
-      · rw [List.nodup_cons, List.nodup_append]
-        refine ⟨?_, ch_nodup, s_nodup, ?_⟩
-        · intro hmem
-          rw [List.mem_append] at hmem
-          rcases hmem with hmem | hmem
-          · have hpre := kmc_aux_prefix_visits false a b (pos ++ [0]) t0 pos hmem
-            have hle' := List.IsPrefix.length_le hpre
-            simp at hle'
-            omega
-          · obtain ⟨m, -, hprem⟩ :=
-              kmc_aux_prefix_list true (minimax false t0) b pos 1 ts1 pos hmem
-            have hle' := List.IsPrefix.length_le hprem
-            simp at hle'
-            omega
-        · intro c hc e he hce
-          have hpc := kmc_aux_prefix_visits false a b (pos ++ [0]) t0 c hc
-          obtain ⟨m, hm, hpem⟩ :=
-            kmc_aux_prefix_list true (minimax false t0) b pos 1 ts1 e he
-          have hlena : pos.length < c.length := by
-            have hle' := List.IsPrefix.length_le hpc
-            simp at hle'
-            omega
-          have ec := kmc_aux_prefix_index pos 0 c hlena hpc
-          have hlenb : pos.length < e.length := by
-            have hle' := List.IsPrefix.length_le hpem
-            simp at hle'
-            omega
-          have ee := kmc_aux_prefix_index pos m e hlenb hpem
-          subst hce
-          have hcontra : 0 = m := ec.symm.trans ee
-          omega
+      · rw [List.nodup_cons]
+        refine ⟨?_, kmc_aux_nodup_child_append_scan false true a b (minimax false t0) b pos 0
+          t0 ts1 ch_nodup s_nodup⟩
+        have hpos := kmc_aux_not_mem_scan true a b pos 0 (t0 :: ts1)
+        rwa [hlist, ha'_eq] at hpos
       · intro q
         rw [List.mem_cons, List.mem_append]
         constructor
@@ -1153,37 +1134,11 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
       rw [alphaBetaVisits.eq_2, hlist, hb'_eq]
       dsimp only
       constructor
-      · rw [List.nodup_cons, List.nodup_append]
-        refine ⟨?_, ch_nodup, s_nodup, ?_⟩
-        · intro hmem
-          rw [List.mem_append] at hmem
-          rcases hmem with hmem | hmem
-          · have hpre := kmc_aux_prefix_visits true a b (pos ++ [0]) t0 pos hmem
-            have hle' := List.IsPrefix.length_le hpre
-            simp at hle'
-            omega
-          · obtain ⟨m, -, hprem⟩ :=
-              kmc_aux_prefix_list false a (minimax true t0) pos 1 ts1 pos hmem
-            have hle' := List.IsPrefix.length_le hprem
-            simp at hle'
-            omega
-        · intro c hc e he hce
-          have hpc := kmc_aux_prefix_visits true a b (pos ++ [0]) t0 c hc
-          obtain ⟨m, hm, hpem⟩ :=
-            kmc_aux_prefix_list false a (minimax true t0) pos 1 ts1 e he
-          have hlena : pos.length < c.length := by
-            have hle' := List.IsPrefix.length_le hpc
-            simp at hle'
-            omega
-          have ec := kmc_aux_prefix_index pos 0 c hlena hpc
-          have hlenb : pos.length < e.length := by
-            have hle' := List.IsPrefix.length_le hpem
-            simp at hle'
-            omega
-          have ee := kmc_aux_prefix_index pos m e hlenb hpem
-          subst hce
-          have hcontra : 0 = m := ec.symm.trans ee
-          omega
+      · rw [List.nodup_cons]
+        refine ⟨?_, kmc_aux_nodup_child_append_scan true false a b a (minimax true t0) pos 0
+          t0 ts1 ch_nodup s_nodup⟩
+        have hpos := kmc_aux_not_mem_scan false a b pos 0 (t0 :: ts1)
+        rwa [hlist, hb'_eq] at hpos
       · intro q
         rw [List.mem_cons, List.mem_append]
         constructor
@@ -1293,11 +1248,8 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
       constructor
       · rw [List.nodup_cons]
         refine ⟨?_, ch_nodup⟩
-        intro hmem
-        have hpre := kmc_aux_prefix_visits false a b (pos ++ [0]) t0 pos hmem
-        have hle' := List.IsPrefix.length_le hpre
-        simp at hle'
-        omega
+        have hpos := kmc_aux_not_mem_scan true a b pos 0 (t0 :: ts1)
+        rwa [hlist] at hpos
       · intro q
         rw [List.mem_cons]
         constructor
@@ -1353,13 +1305,7 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
       dsimp only
       constructor
       · rw [List.nodup_cons]
-        refine ⟨?_, s_nodup⟩
-        intro hmem
-        obtain ⟨m, -, hprem⟩ :=
-          kmc_aux_prefix_list true a b pos 0 (t0 :: ts1) pos hmem
-        have hle' := List.IsPrefix.length_le hprem
-        simp at hle'
-        omega
+        exact ⟨kmc_aux_not_mem_scan true a b pos 0 (t0 :: ts1), s_nodup⟩
       · intro q
         rw [List.mem_cons]
         constructor
@@ -1432,11 +1378,8 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
       constructor
       · rw [List.nodup_cons]
         refine ⟨?_, ch_nodup⟩
-        intro hmem
-        have hpre := kmc_aux_prefix_visits true a b (pos ++ [0]) t0 pos hmem
-        have hle' := List.IsPrefix.length_le hpre
-        simp at hle'
-        omega
+        have hpos := kmc_aux_not_mem_scan false a b pos 0 (t0 :: ts1)
+        rwa [hlist] at hpos
       · intro q
         rw [List.mem_cons]
         constructor
@@ -1492,13 +1435,7 @@ private theorem kmc_aux_visits_window [BoundedOrder α] (k d : ℕ) :
       dsimp only
       constructor
       · rw [List.nodup_cons]
-        refine ⟨?_, s_nodup⟩
-        intro hmem
-        obtain ⟨m, -, hprem⟩ :=
-          kmc_aux_prefix_list false a b pos 0 (t0 :: ts1) pos hmem
-        have hle' := List.IsPrefix.length_le hprem
-        simp at hle'
-        omega
+        exact ⟨kmc_aux_not_mem_scan false a b pos 0 (t0 :: ts1), s_nodup⟩
       · intro q
         rw [List.mem_cons]
         constructor
