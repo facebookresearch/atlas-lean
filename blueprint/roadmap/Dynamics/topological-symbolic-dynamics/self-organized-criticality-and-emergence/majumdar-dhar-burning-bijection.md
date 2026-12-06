@@ -37,6 +37,9 @@ Running Dhar's burning algorithm on this reconstructed $c$ reproduces the exact 
 
 ## Depends on
 
+- [Abelian sandpile model on a finite graph with sink](abelian-sandpile-model-on-a-finite-graph.md)
+- [Abelian confluence and odometer invariance of sandpile stabilization](sandpile-abelian-confluence-and-odometer.md)
+- [Recurrent sandpile configurations and critical group](recurrent-sandpile-configurations-and-critical-group.md)
 - [Dhar's burning algorithm for recurrent sandpiles](dhar-burning-algorithm.md)
 - [Spanning tree](../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 
@@ -49,4 +52,4 @@ Running Dhar's burning algorithm on this reconstructed $c$ reproduces the exact 
 
 - S. N. Majumdar and D. Dhar, ["Equivalence between the Abelian sandpile model and the $q \to 0$ limit of the Potts model"](https://doi.org/10.1016/0378-4371(92)90447-X), *Physica A* 185 (1992), no. 1–4, 129–145, Section 3.
 - R. Cori and Y. Le Borgne, ["The sand-pile model and Tutte polynomials"](https://doi.org/10.1016/S0196-8858(02)00524-9), *Advances in Applied Mathematics* 30 (2003), no. 1–2, 44–52, Theorem 1.
-- C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315152080), CRC Press, 2018, Chapter 3, Theorem 3.1.3 and Section 3.4.
+- C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315206899), CRC Press, 2018, Chapter 3, Theorem 3.1.3 and Section 3.4.

@@ -25,5 +25,5 @@ None.
 ## Sources
 
 - D. Dhar, ["Self-organized critical state of sandpile automaton models"](https://doi.org/10.1103/PhysRevLett.64.1613), *Physical Review Letters* 64 (1990), no. 14, 1613–1616.
-- C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315152080), CRC Press, 2018, Chapter 2, Section 2.1–2.2.
+- C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315206899), CRC Press, 2018, Chapter 2, Section 2.1–2.2.
 - R. Cori and D. Rossin, ["On the sandpile group of dual graphs"](https://doi.org/10.1006/eujc.1999.0366), *European Journal of Combinatorics* 21 (2000), no. 4, 447–459, Section 2.

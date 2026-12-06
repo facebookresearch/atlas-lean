@@ -26,5 +26,5 @@ None.
 ## Sources
 
 - D. Dhar, ["Self-organized critical state of sandpile automaton models"](https://doi.org/10.1103/PhysRevLett.64.1613), *Physical Review Letters* 64 (1990), no. 14, 1613–1616.
-- N. L. Biggs, ["Chip-firing and the critical group of a graph"](https://doi.org/10.1023/A:1008729400863), *Journal of Algebraic Combinatorics* 9 (1999), no. 1, 25–45, Section 3.
-- C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315152080), CRC Press, 2018, Chapter 4, Sections 4.1–4.2.
+- N. L. Biggs, ["Chip-firing and the critical group of a graph"](https://doi.org/10.1023/A:1018611014097), *Journal of Algebraic Combinatorics* 9 (1999), no. 1, 25–45, Section 3.
+- C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315206899), CRC Press, 2018, Chapter 4, Sections 4.1–4.2.
