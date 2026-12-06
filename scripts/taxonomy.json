@@ -2284,6 +2284,7 @@
   "WantedExt/TheoryOfComputation/ConcurrentTerminalRewardGamesWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "WantedExt/TheoryOfComputation/ContextFreeHypergrammarWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Context-free hypergrammars"},
   "WantedExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of counter machines"},
+  "WantedExt/TheoryOfComputation/CspConsistencyWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Absorption, Strong Subalgebras and Zhuk's Algorithm"},
   "WantedExt/TheoryOfComputation/DinurGraphPoweringWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Dinur's gap amplification"},
   "WantedExt/TheoryOfComputation/DistributedAutomataSchedulersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Automata over data and structures"},
   "WantedExt/TheoryOfComputation/ExtendedSwitchingLemmaWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Lower bounds for AC0 circuits"},
