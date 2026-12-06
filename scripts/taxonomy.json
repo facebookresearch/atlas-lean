@@ -22953,6 +22953,7 @@
   "WantedExt/Biology/StatisticalGenetics/BerksonBiasWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PairwiseCompetitionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/ParasiteClearanceHalfLifeWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
+  "WantedExt/Biology/PartiallySampledTransmissionTreeLikelihoodWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/StatisticalGenetics/BernsteinABOWanted": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
   "WantedExt/Biology/StatisticalGenetics/CaseOnlyInteractionWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/StatisticalGenetics/CohenKappaWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
