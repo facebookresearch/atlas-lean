@@ -100,3 +100,98 @@ example : (inclusion.comp LieRinehartAlgebra.Hom.id).pullbackOne weightedDY =
     inclusion.pullbackOne weightedDY := by
   rw [LieRinehartAlgebra.Hom.pullbackOne_comp, LieRinehartAlgebra.Hom.pullbackOne_id,
     LinearMap.comp_id]
+
+section NestedRestriction
+
+open LieRinehartAlgebra.Hom
+
+private def annihilator {A L : Type*} [CommRing A] [LieRing L] [Module A L]
+    [LieRingModule L A] [LieRinehartRing A L] (a : A) : LieRinehartSubalgebra A L where
+  carrier := {x | ⁅x, a⁆ = 0}
+  zero_mem' := zero_lie a
+  add_mem' := fun {x y} hx hy ↦ by
+    change ⁅x + y, a⁆ = 0
+    rw [add_lie, hx, hy, add_zero]
+  smul_mem' := fun c x hx ↦ by
+    change ⁅c • x, a⁆ = 0
+    rw [LieRinehartRing.lie_smul_eq_mul, hx, mul_zero]
+  lie_mem' := fun {x y} hx hy ↦ by
+    change ⁅⁅x, y⁆, a⁆ = 0
+    have h := leibniz_lie x y a
+    rw [hx, hy, lie_zero, lie_zero, add_zero] at h
+    exact h.symm
+
+private abbrev Q := MvPolynomial (Fin 4) ℚ
+private abbrev Der4 := Derivation ℚ Q Q
+private abbrev fixW : LieRinehartSubalgebra Q Der4 := annihilator (X 3 : Q)
+private abbrev fixZW : LieRinehartSubalgebra Q fixW := annihilator (X 2 : Q)
+private abbrev inclZW := fixZW.incl ℚ
+private abbrev inclW := fixW.incl ℚ
+
+private def inFixW (i : Fin 4) (h : 3 ≠ i) : fixW := ⟨pderiv i, pderiv_X_of_ne h⟩
+
+private def inFixZW (i : Fin 4) (hW : 3 ≠ i) (hZ : 2 ≠ i) : fixZW :=
+  ⟨inFixW i hW, pderiv_X_of_ne hZ⟩
+
+private abbrev ux := inFixZW 0 (by decide) (by decide)
+private abbrev uy := inFixZW 1 (by decide) (by decide)
+
+-- Each inclusion misses a coordinate derivation on which the newly fixed variable changes.
+example : ¬ Function.Surjective inclW := by
+  intro surj
+  obtain ⟨u, hu⟩ := surj (pderiv 3)
+  have h : (pderiv (3 : Fin 4)) (X 3 : Q) = 0 := by
+    rw [← hu]
+    exact u.property
+  simp at h
+
+example : ¬ Function.Surjective inclZW := by
+  intro surj
+  obtain ⟨u, hu⟩ := surj (inFixW 2 (by decide))
+  have h : ⁅inFixW 2 (by decide), (X 2 : Q)⁆ = 0 := by
+    rw [← hu]
+    exact u.property
+  change (pderiv (2 : Fin 4)) (X 2 : Q) = 0 at h
+  simp at h
+
+private abbrev dX : OneCochain Q Der4 := d₀₁ ℚ (X 0 : Q)
+private abbrev area : TwoCochain Q Der4 := wedge₁₁ dX (d₀₁ ℚ (X 1 : Q))
+
+private def inclComposite : LieRinehartAlgebra.Hom (AlgHom.id ℚ Q) fixZW Der4 :=
+  inclZW.comp inclW
+
+example : inclComposite.pullbackOne dX = inclZW.pullbackOne (inclW.pullbackOne dX) ∧
+    inclComposite.pullbackOne dX ux = 1 ∧
+    inclZW.pullbackOne (inclW.pullbackOne dX) ux = 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [inclComposite, pullbackOne_comp, LinearMap.comp_apply]
+  · rw [pullbackOne_apply, d₀₁_apply]
+    exact pderiv_X_self 0
+  · rw [pullbackOne_apply, pullbackOne_apply, d₀₁_apply]
+    exact pderiv_X_self 0
+
+private lemma area_on_coordinates : area ![pderiv 0, pderiv 1] = 1 := by
+  rw [wedge₁₁_apply, d₀₁_apply, d₀₁_apply, d₀₁_apply, d₀₁_apply]
+  change pderiv (0 : Fin 4) (X 0 : Q) * pderiv 1 (X 1 : Q) -
+    pderiv 1 (X 0 : Q) * pderiv 0 (X 1 : Q) = 1
+  simp
+
+example : inclComposite.pullbackTwo area = inclZW.pullbackTwo (inclW.pullbackTwo area) ∧
+    inclComposite.pullbackTwo area ![ux, uy] = 1 ∧
+    inclZW.pullbackTwo (inclW.pullbackTwo area) ![ux, uy] = 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [inclComposite, pullbackTwo_comp, LinearMap.comp_apply]
+  · rw [pullbackTwo_apply]
+    exact area_on_coordinates
+  · rw [pullbackTwo_apply, pullbackTwo_apply]
+    exact area_on_coordinates
+
+private abbrev idDer4 : LieRinehartAlgebra.Hom (AlgHom.id ℚ Q) Der4 Der4 :=
+  LieRinehartAlgebra.Hom.id
+
+example : idDer4.pullbackTwo area = area ∧
+    idDer4.pullbackTwo area ![pderiv 0, pderiv 1] = 1 := by
+  rw [pullbackTwo_id, LinearMap.id_apply]
+  exact ⟨rfl, area_on_coordinates⟩
+
+end NestedRestriction
