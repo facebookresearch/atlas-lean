@@ -20,7 +20,7 @@ Because the cone has $d-2$ nonvanishing principal curvatures and one flat radial
 
 ## Depends on
 
-- [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
+None.
 
 ## Proof depends on
 
