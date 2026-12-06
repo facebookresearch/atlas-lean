@@ -3,7 +3,8 @@
 A pattern with regular constraints as input (source: `Pat_{Σ,C_Reg}`): a nonempty word over
 letters and variables paired with a list of constraints, each a variable with an encoded DFA for its
 constraint language. A variable absent from the list is unconstrained (all words), and the first
-entry for a repeated variable wins (`constraintLang`).
+entry for a repeated variable wins (`constraintLang`). The source's terminal alphabet is
+nonempty and finite; here `T` is any type.
 
 ## Sources
 
