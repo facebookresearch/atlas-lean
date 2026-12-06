@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -45,6 +46,8 @@ they agree with Khalil's definitions.
 * `not_isLyapunovStable_of_growth`: on `ℝ^ι`, a point is unstable when, near it, one coordinate
   grows at least at a fixed positive rate wherever it is positive, and forward solutions start
   arbitrarily close to the point with that coordinate positive.
+* `IsLocallyExponentiallyStable.of_continuousLinearEquiv`: local exponential stability transfers
+  along a continuous linear change of coordinates.
 
 Lyapunov's indirect method in this form is
 `MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`: for
@@ -215,5 +218,51 @@ theorem not_isLyapunovStable_of_growth {ι : Type*} [Fintype ι] {f : (ι → �
     (fun t ht => hasDerivAt_pi.1 (hx t ht) i) hpos (fun t ht hp => hgrow (x t) (hstay t ht) hp)
     hT0
   linarith [hbound T hT0]
+
+/-- **Local exponential stability under a linear change of coordinates.** Let `e : E ≃L[ℝ] F` be a
+continuous linear equivalence, `f : F → F` and `xs : F`. If the field `x ↦ e⁻¹ (f (e x))` on `E`
+is locally exponentially stable at `e⁻¹ xs`, then `f` is locally exponentially stable at `xs`.
+
+Source: derived here: if `x` solves `x' = f(x)`, then `t ↦ e⁻¹ (x t)` solves the transported
+equation, and `e` and `e⁻¹` stretch distances by at most `‖e‖` and `‖e⁻¹‖`. -/
+theorem IsLocallyExponentiallyStable.of_continuousLinearEquiv {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (e : E ≃L[ℝ] F) {f : F → F} {xs : F}
+    (h : IsLocallyExponentiallyStable (fun x => e.symm (f (e x))) (e.symm xs)) :
+    IsLocallyExponentiallyStable f xs := by
+  obtain ⟨r, C, α, hr, hC, hα, hdec⟩ := h
+  set a := ‖(e : E →L[ℝ] F)‖
+  set b := ‖(e.symm : F →L[ℝ] E)‖
+  have ha : 0 ≤ a := norm_nonneg _
+  have hb : 0 ≤ b := norm_nonneg _
+  refine ⟨r / (b + 1), (a + 1) * C * (b + 1), α, by positivity, by positivity, hα,
+    fun x hx hx0 t ht => ?_⟩
+  have hw : IsForwardSolution (fun y => e.symm (f (e y))) (fun s => e.symm (x s)) := by
+    intro s hs
+    have := (e.symm : F →L[ℝ] E).hasFDerivAt.comp_hasDerivAt s (hx s hs)
+    simp only [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply] at this ⊢
+    exact this
+  have hsub (s : ℝ) : e.symm (x s) - e.symm xs = e.symm (x s - xs) := (map_sub e.symm _ _).symm
+  have hle0 : ‖e.symm (x 0) - e.symm xs‖ ≤ b * ‖x 0 - xs‖ := by
+    rw [hsub]
+    exact (e.symm : F →L[ℝ] E).le_opNorm _
+  have hw0 : ‖e.symm (x 0) - e.symm xs‖ < r := by
+    have h1 : b * ‖x 0 - xs‖ ≤ b * (r / (b + 1)) := mul_le_mul_of_nonneg_left hx0.le hb
+    have h2 : b * (r / (b + 1)) < r := by
+      rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+      nlinarith
+    linarith
+  have hdt := hdec _ hw hw0 t ht
+  have hxt : ‖x t - xs‖ ≤ a * ‖e.symm (x t) - e.symm xs‖ := by
+    calc ‖x t - xs‖ = ‖e (e.symm (x t) - e.symm xs)‖ := by simp
+      _ ≤ a * ‖e.symm (x t) - e.symm xs‖ := (e : E →L[ℝ] F).le_opNorm _
+  have hexp : 0 ≤ Real.exp (-(α * t)) := (Real.exp_pos _).le
+  calc ‖x t - xs‖ ≤ a * (C * Real.exp (-(α * t)) * ‖e.symm (x 0) - e.symm xs‖) :=
+        hxt.trans (mul_le_mul_of_nonneg_left hdt ha)
+    _ ≤ a * (C * Real.exp (-(α * t)) * (b * ‖x 0 - xs‖)) := by gcongr
+    _ ≤ (a + 1) * C * (b + 1) * Real.exp (-(α * t)) * ‖x 0 - xs‖ := by
+      have hn : 0 ≤ ‖x 0 - xs‖ := norm_nonneg _
+      have hCe : 0 ≤ C * Real.exp (-(α * t)) := by positivity
+      nlinarith [mul_nonneg hCe hn, mul_nonneg (mul_nonneg hCe hn) hb,
+        mul_nonneg (mul_nonneg hCe hn) ha, mul_nonneg (mul_nonneg (mul_nonneg hCe hn) ha) hb]
 
 end MathlibExt.Analysis.ODE

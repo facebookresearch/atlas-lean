@@ -35,6 +35,9 @@ public import MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsCubeOddIndex
 public import MathlibExt.NumberTheory.LucasOddIndexCubicSums
 public import MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsLucasCubeOddIndex
 public import MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsTsumLucasPolyOddPowEvenIndex
+public import MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsTsumLucasPolyOddPowOddIndex
+public import MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsTsumLucasPolyEvenPowOddIndex
+public import MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsTsumFibCubeOddIndex
 
 namespace MetaMathlibExt
 
@@ -60,29 +63,6 @@ local notation "𝔰[" k ", " r "]" => ite (Odd k) (2 * r - 1) (2 * r)
 /-- The paper's index `t`: `2r` for odd `k`, `2r - 1` for even `k`. -/
 local notation "𝔱[" k ", " r "]" => ite (Odd k) (2 * r) (2 * r - 1)
 
-/-- **Cubic-denominator series for odd-index Fibonacci numbers.** Let $F_n$ be the Fibonacci
-numbers ($F_0 = 0$, $F_1 = 1$, $F_{n+2} = F_{n+1} + F_n$) and $L_n$ the Lucas numbers. Then, as
-series of real numbers,
-$$
-\sum_{n \ge 1} \frac{4F_{6n+3} - 3F_{2n+1}}{(F_{2n+1}^2 - 1)^3} = 5
-\quad\text{and}\quad
-\sum_{n \ge 1} \frac{8L_{6n+3} + 3L_{2n+1}}{(F_{2n+1}^2 + 1)^3} = \frac{45}{8}.
-$$
-
-These are the case $x = 1$ of Corollary 4.7. The extracted record of the source prints the lower
-limit of the second series as $n = 2$; with that limit the sum would be
-$45/8 - 124/25 = 133/200$.
-
-Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
-The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
-Corollary 4.8 (`fq-2024-linzhou02172024-cor-4.8`). -/
-public theorem_wanted tsum_fib_cube_odd_index :
-    ∑' n : ℕ, (4 * (Nat.fib (6 * (n + 1) + 3) : ℝ) - 3 * (Nat.fib (2 * (n + 1) + 1) : ℝ)) /
-        ((Nat.fib (2 * (n + 1) + 1) : ℝ) ^ 2 - 1) ^ 3 = 5 ∧
-      ∑' n : ℕ, (8 * (lucasNumber (6 * (n + 1) + 3) : ℝ) +
-          3 * (lucasNumber (2 * (n + 1) + 1) : ℝ)) /
-          ((Nat.fib (2 * (n + 1) + 1) : ℝ) ^ 2 + 1) ^ 3 = 45 / 8
-
 
 /-- **Even-power sums with even-index Lucas polynomial denominators.** Let $f_n$ and $\ell_n$
 denote the Fibonacci and Lucas polynomials, given by $f_0 = 0$, $f_1 = 1$, $\ell_0 = 2$,
@@ -103,56 +83,6 @@ public theorem_wanted tsum_lucasPoly_even_pow_even_index {x : ℝ} (hx : 0 < x) 
         (aeval x (𝔩 (2 * (n + 𝔏[k]))) ^ 2 + (-1) ^ k * (x ^ 2 + 4) * aeval x (𝔣 k) ^ 2) ^ (2 * m) =
       1 / (x ^ 2 + 4) * ∑ r ∈ Finset.Icc 1 k, 1 / aeval x (𝔩 𝔰[k, r]) ^ (2 * m)
 
-/-- **Even-power sums with odd-index Lucas polynomial denominators.** Let $f_n$ and $\ell_n$
-denote the Fibonacci and Lucas polynomials, given by $f_0 = 0$, $f_1 = 1$, $\ell_0 = 2$,
-$\ell_1 = x$ and $g_{n+2} = x g_{n+1} + g_n$ for $g \in \{f, \ell\}$, evaluated at a real number
-$x > 0$, and let $k$ and $m$ be positive integers. Put $M = (k + 1)/2$ and $t_r = 2r$ if $k$ is
-odd, and $M = k/2$ and $t_r = 2r - 1$ if $k$ is even. Then
-$$\sum_{n \ge M} \frac{\sum_{j=0}^{m-1} \binom{2m}{j} (-1)^{(k+1)j} f_{2k(m-j)} f_{(4n+2)(m-j)}}
-{\left(\ell_{2n+1}^2 - (-1)^k (x^2 + 4) f_k^2\right)^{2m}}
-= \frac{1}{x^2 + 4} \sum_{r=1}^{k} \frac{1}{\ell_{t_r}^{2m}}.$$
-
-Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
-The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
-Theorem 1.4 (`fq-2024-linzhou02172024-thm-1.4`). -/
-public theorem_wanted tsum_lucasPoly_even_pow_odd_index {x : ℝ} (hx : 0 < x) {k m : ℕ}
-    (hk : 0 < k) (hm : 0 < m) :
-    ∑' n : ℕ, (∑ j ∈ Finset.range m, ((2 * m).choose j : ℝ) * (-1) ^ ((k + 1) * j) *
-          aeval x (𝔣 (2 * k * (m - j))) * aeval x (𝔣 ((4 * (n + 𝔐[k]) + 2) * (m - j)))) /
-        (aeval x (𝔩 (2 * (n + 𝔐[k]) + 1)) ^ 2 - (-1) ^ k * (x ^ 2 + 4) * aeval x (𝔣 k) ^ 2) ^
-          (2 * m) =
-      1 / (x ^ 2 + 4) * ∑ r ∈ Finset.Icc 1 k, 1 / aeval x (𝔩 𝔱[k, r]) ^ (2 * m)
-
-
-/-- **Odd-power sums with odd-index Lucas polynomial denominators.** Let $f_n$ and $\ell_n$
-denote the Fibonacci and Lucas polynomials, given by $f_0 = 0$, $f_1 = 1$, $\ell_0 = 2$,
-$\ell_1 = x$ and $g_{n+2} = x g_{n+1} + g_n$ for $g \in \{f, \ell\}$, evaluated at a real number
-$x > 0$, let $k$ be a positive integer and $m$ a natural number, and put $M = (k + 1)/2$ if $k$ is
-odd and $M = k/2$ if $k$ is even. If $k$ is odd, then
-$$\sum_{n \ge M} \frac{\sum_{j=0}^{m} \binom{2m+1}{j} \ell_{(2n+1)(2m+1-2j)} \ell_{k(2m+1-2j)}}
-{\left(\ell_{2n+1}^2 + (x^2 + 4) f_k^2\right)^{2m+1}}
-= \sum_{r=1}^{k} \frac{1}{\ell_{2r}^{2m+1}},$$
-and if $k$ is even, then
-$$\sum_{n \ge M} \frac{\sum_{j=0}^{m} (-1)^j \binom{2m+1}{j} f_{(2n+1)(2m+1-2j)} f_{k(2m+1-2j)}}
-{\left(\ell_{2n+1}^2 - (x^2 + 4) f_k^2\right)^{2m+1}}
-= \frac{1}{x^2 + 4} \sum_{r=1}^{k} \frac{1}{\ell_{2r-1}^{2m+1}}.$$
-
-Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
-The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
-Theorem 1.8 (`fq-2024-linzhou02172024-thm-1.8`). -/
-public theorem_wanted tsum_lucasPoly_odd_pow_odd_index {x : ℝ} (hx : 0 < x) {k : ℕ}
-    (hk : 0 < k) (m : ℕ) :
-    (Odd k → ∑' n : ℕ, (∑ j ∈ Finset.range (m + 1), ((2 * m + 1).choose j : ℝ) *
-          aeval x (𝔩 ((2 * (n + 𝔐[k]) + 1) * (2 * m + 1 - 2 * j))) *
-            aeval x (𝔩 (k * (2 * m + 1 - 2 * j)))) /
-        (aeval x (𝔩 (2 * (n + 𝔐[k]) + 1)) ^ 2 + (x ^ 2 + 4) * aeval x (𝔣 k) ^ 2) ^
-          (2 * m + 1) =
-      ∑ r ∈ Finset.Icc 1 k, 1 / aeval x (𝔩 (2 * r)) ^ (2 * m + 1)) ∧
-    (Even k → ∑' n : ℕ, (∑ j ∈ Finset.range (m + 1), ((2 * m + 1).choose j : ℝ) * (-1) ^ j *
-          aeval x (𝔣 ((2 * (n + 𝔐[k]) + 1) * (2 * m + 1 - 2 * j))) *
-            aeval x (𝔣 (k * (2 * m + 1 - 2 * j)))) /
-        (aeval x (𝔩 (2 * (n + 𝔐[k]) + 1)) ^ 2 - (x ^ 2 + 4) * aeval x (𝔣 k) ^ 2) ^ (2 * m + 1) =
-      1 / (x ^ 2 + 4) * ∑ r ∈ Finset.Icc 1 k, 1 / aeval x (𝔩 (2 * r - 1)) ^ (2 * m + 1))
 
 end
 
