@@ -2346,6 +2346,7 @@
   "WantedExt/TheoryOfComputation/RAMMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of RAM machines"},
   "WantedExt/TheoryOfComputation/RangeAvoidanceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
   "WantedExt/TheoryOfComputation/ReactiveSynthesisWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
+  "WantedExt/TheoryOfComputation/ReadOnceBranchingProgramWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Space-Bounded and Small-Bias Generators"},
   "WantedExt/TheoryOfComputation/RealtimeA1CAWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/ReplaceAllWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "String program constraints"},
   "WantedExt/TheoryOfComputation/SafraDeterminizationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity automata"},

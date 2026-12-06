@@ -4,7 +4,9 @@ A *read-once branching program* of width $w$ and length $\ell$ is a layered dire
 
 $$\bigl|\Pr[P(G(U_d)) = 1] - \Pr[P(U_\ell) = 1]\bigr| \le \varepsilon.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Distinguishing advantage](../../../ComputerScience/cryptography/security-games/games-and-advantages/advantage.md)
 
