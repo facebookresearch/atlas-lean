@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `OWR-15578-008`
 # The Cartan–Hadamard conjecture: the Euclidean isoperimetric inequality (inequality only)
 
 F. Schulze, Oberwolfach Report 35/2017 (Partial Differential Equations), pp. 2195-2196: the
@@ -19,7 +18,7 @@ Only the inequality is formalized: the equality case (equality only for domains 
 Euclidean ball) is not part of the target. The sharp constant is taken from
 F. Schulze, Geom. Funct. Anal. 30 (2020), §1:
 `|Ω| ≤ (n + 1)^(-(n+1)/n) ω_{n+1}^(-1/n) |∂Ω|^((n+1)/n)`; the text of the report's display (1)
-shows base `n` instead and could not be checked from the PDF (see the entry's metadata).
+shows base `n` instead and could not be checked from the PDF.
 -/
 module
 
@@ -63,41 +62,38 @@ def conjecture : Prop :=
           normalizedHausdorffMeasure n M (frontier {x | ρ x < 0}) ^ (n + 1)
 
 /--
-Claimed to hold (unrefereed): Target: for every manifold dimension n+1 >= 2, every smooth bounded domain {rho <
-0} in a Cartan-Hadamard manifold satisfies (n+1)^(n+1) omega_{n+1} |Omega|^n <= |dOmega|^(n+1)
-(sharp Euclidean constant, inequality only). The Lean theorem is the sharp Euclidean filling
-inequality for compactly supported integral n-cycles, n >= 2, in proper CAT(0) spaces with
-coefficient 1/((n+1) sigma_n^(1/n)) (same constant). Applied to the cycle dOmega in a
-Cartan-Hadamard manifold (proper CAT(0)), uniqueness of compactly supported top-dimensional
-fillings forces the filling to be Omega, which gives the target for n+1 >= 3; n+1 = 2 is Weil
-(1926). The bridge from the hand-built Ambrosio-Kirchheim currents to Riemannian volume and
-Hausdorff area is standard but not formalized. The Lean filling theorem has three independent
-replays; a named expert (Lytchak) independently re-proved and extended it, in the same
-n-th-power form and for n >= 1 (so dimension 2 too). The passage to the smooth-domain target
-uses the classical constancy theorem. This mathematical bridge is justified separately and is
-not part of the replayed Lean filling theorem. This records only the registered targets as
-reported, unrefereed. Retained companion definitions are not promoted to proved or wanted
-assertions; no external proof was replayed or imported by this migration. Source: OpenAI, "Sharp
-integral fillings in CAT(0) spaces" (preprint, 23 Sep 2026; family 337), Theorem 1.1 and
-Corollary 1.2; companion "Generalized Cartan-Hadamard isoperimetry and Euclidean equality
-rigidity",
-https://github.com/openai/math/blob/main/preprints/Sharp-integral-fillings-in-CAT(0)-spaces-September-23-2026/paper.pdf;
-cert-machine (GitHub account carlostoledo1891, C. Toledo; third party, no OpenAI affiliation
-stated), independent replay of ComparatorChallenges/SharpCAT0Filling.json; cert-machine
-Comparator replay (run 38051470892),
-https://github.com/carlostoledo1891/cert-machine/blob/3e3937cd5e4a4cacd451447c4ed8033eb0340521/corpus/openai-math/kernel-runs/38051470892/SharpCAT0Filling.json;
-MathVet (T. Virk; self-described independent, pre-referee statement-fidelity reviewer of AI Lean
-formalizations, no lab affiliation or funding), independent replay of
-ComparatorChallenges/SharpCAT0Filling.json,
-https://github.com/mathvet/mathvet/blob/main/reviews/openai-math/evidence/cloud/SharpCAT0Filling.comparator.txt;
-Corpus replay in GitHub repo nealmcb/openai-math-lean-tooling (third party), independent replay
-of SharpCAT0Filling,
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-A. Lytchak, Euclidean filling inequalities in CAT(0) spaces, arXiv:2611.13159 (9 Nov 2026),
-https://arxiv.org/abs/2611.13159; Agnoletto, Da Silva, Nardulli, Resende, arXiv:2610.37817,
-https://arxiv.org/abs/2610.37817; Chen, Ghomi, Wang, arXiv:2609.20517 (independent, unrefereed),
-https://arxiv.org/abs/2609.20517. Moved from
-`OpenConjectures/Geometry/CartanHadamardConjecture`.
+`conjecture` in full, as a statement: for every `n ≥ 1` and every Cartan–Hadamard manifold `M` of
+dimension `n + 1` (boundaryless, modelled on `𝓡 (n + 1)`, with a `C^∞` Riemannian metric whose
+distance is the Riemannian distance, complete, simply connected, with sectional curvature `≤ 0`),
+every bounded set `Ω = {ρ < 0}` given by a `C^∞` function `ρ : M → ℝ` whose differential does not
+vanish on `{ρ = 0}` satisfies `(n + 1)^(n+1) ω_{n+1} |Ω|ⁿ ≤ |∂Ω|^(n+1)`, where `|Ω|` is the
+Riemannian volume, `|∂Ω|` the normalized `n`-dimensional Hausdorff measure of the frontier of `Ω`
+and `ω_{n+1}` the volume of the unit ball of `ℝⁿ⁺¹`.
+
+Ghomi and Spruck (2023, §1; arXiv:2206.06554v2, p. 2) write: "The isoperimetric inequality has been
+established in Cartan-Hadamard manifolds only up to dimension 4 [8, 27, 46], … The Cartan-Hadamard
+conjecture states that the isoperimetric inequality should hold in all dimensions [15, 28]." There
+[8], [27] and [46] are Croke (1984), Kleiner (1992) and Weil (1926), and [15] is Ghomi and Spruck
+(2022). Schulze (2020, §1), after recording these cases, writes: "The remaining cases are open."
+OpenAI's preprint "Sharp integral fillings in CAT(0) spaces" (OpenAI Math Release, 23 September
+2026; unrefereed) states in its abstract: "In particular, we prove the Euclidean Cartan-Hadamard
+isoperimetric conjecture in dimensions at least three." The unrefereed preprints of S. Chen, M.
+Ghomi and P. Wang, "The Cartan-Hadamard conjecture in dimension five" (arXiv:2609.11005, September
+2026) and "The isoperimetric inequality and CMC hypersurfaces in Cartan-Hadamard manifolds"
+(arXiv:2609.20517, September 2026), and of M. Agnoletto, M. F. Da Silva, S. Nardulli and R. Resende,
+"The generalized Cartan-Hadamard conjecture" (arXiv:2610.37817, October 2026), also claim proofs: in
+dimension 5, in dimensions from 3 to 9, and in general, respectively.
+
+Source: M. Ghomi and J. Spruck, Minkowski inequality in Cartan-Hadamard manifolds, Int. Math. Res.
+Not. IMRN 2023(20) (2023), 17892–17910, §1, https://doi.org/10.1093/imrn/rnad114; M. Ghomi and J.
+Spruck, Total curvature and the isoperimetric inequality in Cartan-Hadamard manifolds, J. Geom.
+Anal. 32(2) (2022), Paper No. 50, https://doi.org/10.1007/s12220-021-00801-2; F. Schulze, Optimal
+isoperimetric inequalities for surfaces in any codimension in Cartan-Hadamard manifolds, Geom.
+Funct. Anal. 30(1) (2020), 255–288, §1, https://doi.org/10.1007/s00039-020-00522-8; A. Weil, Sur les
+surfaces à courbure négative, C. R. Acad. Sci. Paris 182 (1926), 1069–1071; B. Kleiner, An
+isoperimetric comparison theorem, Invent. Math. 108(1) (1992), 37–47,
+https://doi.org/10.1007/BF02100598; C. B. Croke, A sharp four dimensional isoperimetric inequality,
+Comment. Math. Helv. 59(1) (1984), 187–192, https://doi.org/10.1007/BF02566344.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
