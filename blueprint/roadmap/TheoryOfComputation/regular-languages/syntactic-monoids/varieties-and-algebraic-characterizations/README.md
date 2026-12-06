@@ -30,3 +30,5 @@ Schützenberger's theorem that star-free languages have aperiodic syntactic mono
 - [The empty word is excluded](not-mem-nil.md)
 - [Positive local testability implies local testability](of-positive.md)
 - [Finite-window consequence of local testability](exists-window.md)
+- [Nonempty Words](nonempty-words.md)
+- [Local Generators](local-generators.md)
