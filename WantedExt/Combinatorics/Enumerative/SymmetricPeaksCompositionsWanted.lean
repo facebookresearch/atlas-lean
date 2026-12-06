@@ -23,6 +23,7 @@ public import MathlibExt.Combinatorics.Enumerative.SymmetricValleyDepthClosedFor
 public import MathlibExt.Combinatorics.Enumerative.SymmetricValleyDepthGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsSymmetricPeakCompositionsTrivariateGenFun
 public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsIntegralSymmetricPeakValleyGeometric
+public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsSymmetricValleyDepthSumCompositionsLength
 
 /-!
 # Heights of symmetric peaks and depths of symmetric valleys over compositions
@@ -59,6 +60,8 @@ power series, is proved in
 The statement over geometric random variables, `integral_symmetricPeakValley_geometric`, is
 proved in
 `MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsIntegralSymmetricPeakValleyGeometric`.
+`symmetricValleyDepthSum_compositions_length` is proved in
+`MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsSymmetricValleyDepthSumCompositionsLength`.
 
 Not stated (see the source audit table): the bivariate part of Lemma 2 (false as
 extracted), Theorem 2(b) (false as extracted) and the variances of Theorem 6 (false as printed in
@@ -70,23 +73,6 @@ open MeasureTheory ProbabilityTheory PowerSeries
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Total depth of symmetric valleys over compositions with $k > 3$ parts.** For natural
-numbers $n$ and $k$ with $k > 3$, the sum, over all compositions $c$ of $n$ with exactly $k$
-parts, of the total depth of the symmetric valleys of the sequence of parts of $c$ equals
-$$(k-2) \sum_{m=1}^{\lfloor (n-k+1)/3 \rfloor} \sum_{b=m+1}^{\lfloor (n-m-(k-3))/2 \rfloor}
-\binom{n-2b-m-1}{k-4}(b-m),$$
-where a difference of natural numbers that would be negative is read as $0$.
-
-Source: Walaa Asakly and Noor Kezil, *The Heights of Symmetric Peaks and the Depths of
-Symmetric Valleys over Compositions of an Integer*, INTEGERS 26 (2026), Article A65,
-Theorem 4(a) (`integers-2026-A65-thm-4`). -/
-public theorem_wanted symmetricValleyDepthSum_compositions_length (n k : ℕ) (hk : 3 < k) :
-    ∑ c ∈ Finset.univ.filter (fun c : Composition n => c.length = k),
-        symmetricValleyDepthSum c.blocks =
-      (k - 2) * ∑ m ∈ Finset.Icc 1 ((n - k + 1) / 3),
-        ∑ b ∈ Finset.Icc (m + 1) ((n - m - (k - 3)) / 2),
-          (n - 2 * b - m - 1).choose (k - 4) * (b - m)
 
 
 /-- **Trivariate generating function for symmetric valleys in compositions.** For a composition
