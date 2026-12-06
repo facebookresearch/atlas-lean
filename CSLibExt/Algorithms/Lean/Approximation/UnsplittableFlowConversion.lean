@@ -28,12 +28,32 @@ exceeds any capacity (the no-bottleneck condition), every splittable flow `x` wi
 capacities have an unsplittable counterpart `y` with `y e ≤ x e + dmax` on every edge and
 `totalCost y ≤ totalCost x`.
 
-`conjecture_refuted` shows that `conjecture` is false, with the seven-vertex network that the
-Archive of Formal Proofs entry `Dinitz_Garg_Goemans_Counterexample` verifies; the docstring of
-`conjecture_refuted` gives the data. The entry's capacities equal the fractional loads, and eight
-of them are below the largest demand, `15`. Here those eight are raised to `15`, so that the
-no-bottleneck condition holds. Capacities enter `conjecture` only through its hypotheses, so the
-counterexample survives.
+`conjecture_refuted` shows that `conjecture` is false: some valid network without bottlenecks has
+a splittable flow `x` within its capacities such that every unsplittable flow `y` with
+`y e ≤ x e + dmax` on every edge costs more than `x`.
+
+## The counterexample
+
+The network is the seven-vertex instance of the Archive of Formal Proofs entry
+`Dinitz_Garg_Goemans_Counterexample` (see the references), with larger capacities. It has vertices
+`s`, `u`, `v`, `w`, `t₁`, `t₂` and `t₃`, and edges `s → t₁` and `u → t₃` of cost `2`, `s → t₂` of
+cost `3`, and `s → u`, `u → v`, `v → t₁`, `v → w`, `w → t₂` and `w → t₃` of cost `0`. Demands of
+`15`, `10` and `15` go from `s` to `t₁`, `t₂` and `t₃`, so that `dmax = 15`. The flow `x` carries
+`10`, `6`, `24`, `14`, `10`, `5`, `9`, `4` and `5` on the edges `s → t₁`, `s → t₂`, `s → u`,
+`u → v`, `u → t₃`, `v → t₁`, `v → w`, `w → t₂` and `w → t₃`, and costs `58`. Each demand has
+exactly two paths: a direct one (`s → t₁`, `s → t₂` or `s → u → t₃`) that costs `30` for the whole
+demand, and one through `u → v` that costs `0`. If at most one demand takes its direct path, then
+`s → u`, `u → v` or `v → w` carries `40`, `30` or `25`, more than `x + 15` allows there (`39`, `29`
+or `24`). So every such `y` sends at least two demands along their direct paths, and costs at
+least `60`.
+
+The entry states the instance with capacities equal to `x`, so that `x` saturates every edge, and
+with the flow given on the two paths of each demand (`10` and `5`, `6` and `4`, `10` and `5`).
+Eight of those capacities are below the largest demand, `15`, so that instance does not meet the
+no-bottleneck condition of `conjecture`. Here each edge has capacity `max (x e) 15`: `24` on
+`s → u` and `15` on every other edge. Capacities enter `conjecture` only through its hypotheses,
+so the entry's bound applies unchanged. The entry's abstract attributes the counterexample to
+Dmitry Rybin (July 2026).
 
 ## Main declarations
 
@@ -49,9 +69,17 @@ counterexample survives.
 
 The network is acyclic, so the walks from each vertex are finitely many; they are listed
 explicitly. An induction along the chain condition of `IsPath` shows that every path from the
-source to a sink is one of the listed walks, and hence one of the two routes of its demand: a
-direct one of positive cost and one of cost `0` through the edge `u → v`. The kernel then checks
-the eight choices of routes, with exact rational arithmetic.
+source to a sink is one of the listed walks, and hence one of the two routes of its demand. The
+kernel then checks the eight choices of routes, with exact rational arithmetic.
+
+## References
+
+* Arthur Freitas Ramos, David Barros Hulak and Ruy Jose Guerra Barretto de Queiroz, A Formal
+  Counterexample to the Cost-Preserving Single-Source Unsplittable Flow Conjecture, Archive of
+  Formal Proofs, 22 July 2026, https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html;
+  release of 26 October 2026, theory `Dinitz_Garg_Goemans_Counterexample`: `demand_amount`,
+  `arc_capacity`, `arc_cost`, `split_flow`, `all_source_terminal_paths`, `split_flow_cost`,
+  `bounded_unsplittable_cost` and `no_weak_dgg_rounding`.
 -/
 
 @[expose] public section
@@ -145,7 +173,7 @@ def conjecture : Prop :=
       ∃ y : Fin N.E → ℚ, IsFlow N y ∧ IsUnsplittable N y ∧
         (∀ e, y e ≤ x e + dmax N) ∧ totalCost N y ≤ totalCost N x
 
-/-! ### The counterexample
+/-! ### Numbering of the counterexample
 
 The vertices are `0 = s`, `1 = u`, `2 = v`, `3 = w`, `4 = t₁`, `5 = t₂` and `6 = t₃`. The edges are
 `0 = s → t₁`, `1 = s → t₂`, `2 = s → u`, `3 = u → v`, `4 = u → t₃`, `5 = v → t₁`, `6 = v → w`,
@@ -263,32 +291,15 @@ private theorem sixty_le_totalCost_routeLoad (c : Fin 3 → Bool)
   revert c
   decide +kernel
 
-/-- **The cost-preserving unsplittable flow conjecture is false.** Some valid network in which no
-demand exceeds any capacity has a splittable flow `x` within the capacities such that every
-unsplittable flow `y` with `y e ≤ x e + dmax` on every edge costs more than `x`.
-
-The network is the entry's seven-vertex instance with larger capacities. It has vertices `s`, `u`,
-`v`, `w`, `t₁`, `t₂` and `t₃`, and edges `s → t₁` and `u → t₃` of cost `2`, `s → t₂` of cost `3`,
-and `s → u`, `u → v`, `v → t₁`, `v → w`, `w → t₂` and `w → t₃` of cost `0`. Demands of `15`, `10`
-and `15` go from `s` to `t₁`, `t₂` and `t₃`, so that `dmax = 15`. The flow `x` carries `10`, `6`,
-`24`, `14`, `10`, `5`, `9`, `4` and `5` on the edges `s → t₁`, `s → t₂`, `s → u`, `u → v`, `u → t₃`,
-`v → t₁`, `v → w`, `w → t₂` and `w → t₃`, and costs `58`. The capacity is `24` on `s → u` and `15`
-on every other edge. Each demand has exactly two paths: a direct one (`s → t₁`, `s → t₂` or
-`s → u → t₃`) that costs `30` for the whole demand, and one through `u → v` that costs `0`. If at
-most one demand takes its direct path, then `s → u`, `u → v` or `v → w` carries `40`, `30` or `25`,
-more than `x + 15` allows there (`39`, `29` or `24`). So every such `y` sends at least two demands
-along their direct paths, and costs at least `60`.
-
-The entry states the instance with capacities equal to `x`, which saturates every edge, and with
-the flow given on the two paths of each demand (`10` and `5`, `6` and `4`, `10` and `5`). Its
-abstract attributes the counterexample to Dmitry Rybin (July 2026).
-
-Source: Arthur Freitas Ramos, David Barros Hulak and Ruy Jose Guerra Barretto de Queiroz, A Formal
-Counterexample to the Cost-Preserving Single-Source Unsplittable Flow Conjecture, Archive of
-Formal Proofs, 22 July 2026, https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html,
-release of 26 October 2026, theory `Dinitz_Garg_Goemans_Counterexample`: `demand_amount`,
-`arc_capacity`, `arc_cost`, `split_flow`, `all_source_terminal_paths`, `split_flow_cost`,
-`bounded_unsplittable_cost` and `no_weak_dgg_rounding`.
+/--
+Resolved false: Refuted: Rybin's 2026 seven-vertex counterexample, Isabelle-verified in the
+Archive of Formal Proofs, has a fractional flow of cost 58 for which every unsplittable flow
+within fractional load plus d_max costs at least 60. This records external mathematics; no
+external Lean proof was replayed or imported by this migration. Source: A. Freitas Ramos, D.
+Barros Hulak, R. J. G. B. de Queiroz, A Formal Counterexample to the Cost-Preserving
+Single-Source Unsplittable Flow Conjecture, Archive of Formal Proofs (2026),
+https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html. Moved from
+`OpenConjectures/ComputerScience/UnsplittableFlowConversion`.
 -/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro h
