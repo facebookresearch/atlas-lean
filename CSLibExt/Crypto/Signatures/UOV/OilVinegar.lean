@@ -71,9 +71,10 @@ $\mathbb{F}_{256} = \mathbb{F}_2[X]/(X^8 + X^4 + X^3 + X + 1)$.
 
 The specification numbers the variables $x_1, \dots, x_n$, $n = v + m$, with $x_1, \dots, x_v$
 the vinegar variables and $x_{v+1}, \dots, x_n$ the oil variables, and works over a finite field
-$\mathbb{F}_q$ with $m$ polynomials; here the variables are indexed by `Fin v ⊕ Fin o`, numbered
-from $0$ in each block, the number of polynomials is $o = m$, and the definitions and the algebraic
-results hold over any field. It writes each OV-polynomial as
+$\mathbb{F}_q$ (Section 2.1, p. 7) with $m$ polynomials; its original UOV scheme takes $n > 2m$
+(Section 2.3, p. 9). Here the variables are indexed by `Fin v ⊕ Fin o`, numbered from $0$ in each
+block, the number of polynomials is $o = m$, the definitions and the algebraic results hold over
+any field, and $v$ and $o$ are arbitrary. It writes each OV-polynomial as
 $f(x_1, \dots, x_n) = \sum_{i=1}^{v} \sum_{j=i}^{n} \alpha_{ij} x_i x_j$ (Section 2.3, p. 10);
 `IsOilVinegar` asks for homogeneity of degree $2$ and no monomial in two oil variables, and
 `isOilVinegar_iff` shows that these are the same polynomials. Its oil space is
@@ -99,8 +100,8 @@ $P^{(1)}$.
 
 * W. Beullens, M.-S. Chen, J. Ding, B. Gong, M. J. Kannwischer, J. Patarin, B.-Y. Peng,
   D. Schmidt, C.-J. Shih, C. Tao and B.-Y. Yang, *UOV: Unbalanced Oil and Vinegar, Algorithm
-  Specifications and Supporting Documentation*, Version 3.0, 30 August 2026: Section 2.3
-  (pp. 8–10, Figure 1), Section 3.1 (pp. 11–13) and Section 3.3 (p. 19).
+  Specifications and Supporting Documentation*, Version 3.0, 30 August 2026: Section 2.1
+  (p. 7), Section 2.3 (pp. 8–10, Figure 1), Section 3.1 (pp. 11–13) and Section 3.3 (p. 19).
 -/
 
 @[expose] public section
@@ -123,8 +124,11 @@ variables by the vinegar indices $i < v$ (`Sum.inl i`) and the oil indices $j < 
 degree $2$ and has no oil–oil monomial: every monomial with a nonzero coefficient contains a
 vinegar variable.
 
-Source: W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
-Supporting Documentation*, Version 3.0, 2026, Section 2.3, p. 10. -/
+Source: introduced here, for the oil-vinegar polynomials (OV-polynomials) of W. Beullens et al.,
+*UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and Supporting Documentation*,
+Version 3.0, 2026 (Section 2.3, p. 10), which are stated there over a finite field
+$\mathbb{F}_q$, with $v = n - m$ vinegar and $m$ oil variables and $n > 2m$ (Section 2.1, p. 7;
+Section 2.3, pp. 9–10). -/
 def IsOilVinegar (f : MvPolynomial (Fin v ⊕ Fin o) F) : Prop :=
   f.IsHomogeneous 2 ∧ ∀ m ∈ f.support, ∃ i : Fin v, m (Sum.inl i) ≠ 0
 
@@ -239,8 +243,11 @@ instance [Finite F] : Finite {f : MvPolynomial (Fin v ⊕ Fin o) F // IsOilVineg
 $F^{v+o}$, whose coordinates $x = (x_V, x_O)$ are indexed by the vinegar indices $i < v$
 (`Sum.inl i`) and the oil indices $j < o$ (`Sum.inr j`), is $\{x : x_V = 0\}$.
 
-Source: W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
-Supporting Documentation*, Version 3.0, 2026, Section 3.1, p. 11. -/
+Source: introduced here, for the span of the unit vectors $e_{v+1}, \dots, e_n$ of
+$\mathbb{F}_q^n$, whose images under $\mathcal{T}^{-1}$ span the oil space of the original UOV
+scheme in W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
+Supporting Documentation*, Version 3.0, 2026 (Section 3.1, p. 11), which is stated there over a
+finite field $\mathbb{F}_q$, with $n > 2m$ (Section 2.1, p. 7; Section 2.3, p. 9). -/
 def oilSubspace (v o : ℕ) (F : Type*) [Field F] : Submodule F (Fin v ⊕ Fin o → F) :=
   LinearMap.ker (LinearMap.funLeft F F (Sum.inl : Fin v → Fin v ⊕ Fin o))
 
@@ -280,8 +287,11 @@ theorem eval_eq_zero_of_mem_oilSubspace {f : MvPolynomial (Fin v ⊕ Fin o) F}
 variables $x = (x_V, x_O)$, indexed by `Fin v ⊕ Fin o`, the central map is
 $\mathcal{F} : F^{v+o} \to F^o$, $\mathcal{F}(x) = (f_1(x), \dots, f_o(x))$.
 
-Source: W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
-Supporting Documentation*, Version 3.0, 2026, Section 2.3, pp. 9–10 (Figure 1). -/
+Source: introduced here, for the central map $\mathcal{F}$ of the original UOV scheme in
+W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and Supporting
+Documentation*, Version 3.0, 2026 (Section 2.3, pp. 9–10, Figure 1), which is stated there over a
+finite field $\mathbb{F}_q$, for $m$ oil-vinegar polynomials in $n > 2m$ variables (Section 2.1,
+p. 7; Section 2.3, pp. 9–10). -/
 def centralMap (f : Fin o → MvPolynomial (Fin v ⊕ Fin o) F) (x : Fin v ⊕ Fin o → F) :
     Fin o → F :=
   fun k => eval x (f k)
@@ -292,8 +302,12 @@ columns indexed by `Fin v ⊕ Fin o`, the public map is
 $\mathcal{P} = \mathcal{F} \circ T : F^{v+o} \to F^o$, $x \mapsto \mathcal{F}(T x)$, where
 $\mathcal{F}$ is the central map of $f_1, \dots, f_o$.
 
-Source: W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
-Supporting Documentation*, Version 3.0, 2026, Section 2.3, p. 9 (Figure 1). -/
+Source: introduced here, for the public map $\mathcal{P} = \mathcal{F} \circ \mathcal{T}$ of the
+original UOV scheme in W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm
+Specifications and Supporting Documentation*, Version 3.0, 2026 (Section 2.3, p. 9, Figure 1),
+which is stated there over a finite field $\mathbb{F}_q$, for the central map $\mathcal{F}$ of
+$m$ oil-vinegar polynomials in $n > 2m$ variables and an invertible linear transformation
+$\mathcal{T}$ of $\mathbb{F}_q^n$ (Section 2.1, p. 7; Section 2.3, pp. 9–10). -/
 def publicMap (f : Fin o → MvPolynomial (Fin v ⊕ Fin o) F) (T : GL (Fin v ⊕ Fin o) F) :
     (Fin v ⊕ Fin o → F) → Fin o → F :=
   centralMap f ∘ fun x => (T : Matrix (Fin v ⊕ Fin o) (Fin v ⊕ Fin o) F) *ᵥ x
@@ -302,8 +316,11 @@ def publicMap (f : Fin o → MvPolynomial (Fin v ⊕ Fin o) F) (T : GL (Fin v �
 columns indexed by `Fin v ⊕ Fin o`, the secret subspace is the preimage under $T$ of the oil
 subspace, $\mathcal{O} = T^{-1}(\{x_V = 0\}) = \{x \in F^{v+o} : (T x)_V = 0\}$.
 
-Source: W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
-Supporting Documentation*, Version 3.0, 2026, Section 3.1, p. 11. -/
+Source: introduced here, for the oil space $O$ of the original UOV scheme in W. Beullens et al.,
+*UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and Supporting Documentation*,
+Version 3.0, 2026 (Section 3.1, p. 11), which is stated there over a finite field
+$\mathbb{F}_q$, for an invertible linear transformation $\mathcal{T}$ of $\mathbb{F}_q^n$ with
+$n > 2m$ (Section 2.1, p. 7; Section 2.3, pp. 9–10). -/
 def secretSubspace (T : GL (Fin v ⊕ Fin o) F) : Submodule F (Fin v ⊕ Fin o → F) :=
   (oilSubspace v o F).comap (Matrix.toLin' (T : Matrix (Fin v ⊕ Fin o) (Fin v ⊕ Fin o) F))
 
@@ -341,8 +358,11 @@ rows and columns indexed by `Fin v ⊕ Fin o` uniformly. It outputs the public m
 $\mathcal{P} = \mathcal{F} \circ T$, where $\mathcal{F}$ is the central map of
 $f_1, \dots, f_o$, together with the secret key $((f_1, \dots, f_o), T)$.
 
-Source: W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
-Supporting Documentation*, Version 3.0, 2026, Section 2.3, p. 9 (Figure 1, KeyGen). -/
+Source: introduced here, for the key generation algorithm KeyGen of the original UOV scheme in
+W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and Supporting
+Documentation*, Version 3.0, 2026 (Section 2.3, p. 9, Figure 1), which is stated there for the
+parameters $(n, m, q)$ with $n > 2m$, over a finite field $\mathbb{F}_q$ (Section 2.1, p. 7;
+Section 2.3, p. 9). -/
 noncomputable def keyGen [Fintype F] [DecidableEq F] :
     PMF (((Fin v ⊕ Fin o → F) → Fin o → F) ×
       ((Fin o → {f : MvPolynomial (Fin v ⊕ Fin o) F // IsOilVinegar f}) ×
@@ -368,8 +388,11 @@ end Maps
 $O \in F^{v \times o}$, the oil space is the column space of the $(v + o) \times o$ matrix
 $\binom{O}{I_o}$: the subspace of $F^{v+o}$ of the vectors $\binom{O y}{y}$, $y \in F^o$.
 
-Source: W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm Specifications and
-Supporting Documentation*, Version 3.0, 2026, Section 3.1, p. 12. -/
+Source: introduced here, for the oil space determined by a matrix $\mathbf{O}$, the column space
+of $\binom{\mathbf{O}}{I_m}$, in W. Beullens et al., *UOV: Unbalanced Oil and Vinegar, Algorithm
+Specifications and Supporting Documentation*, Version 3.0, 2026 (Section 3.1, p. 12), which is
+stated there for $\mathbf{O} \in \mathbb{F}_q^{v \times m}$, $\mathbb{F}_q$ a finite field and
+$v = n - m$ (Section 2.1, p. 7; Section 3.1, pp. 11–12). -/
 def oilSpace (O : Matrix (Fin v) (Fin o) F) : Submodule F (Fin v ⊕ Fin o → F) :=
   LinearMap.range (Matrix.fromRows O (1 : Matrix (Fin o) (Fin o) F)).mulVecLin
 
