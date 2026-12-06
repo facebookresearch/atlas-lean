@@ -28,13 +28,17 @@ If the generation starts from a $\nu$-admissible partial graph, in particular fr
 
 Two normalizers must be positive for the step to be defined. The neighbour softmax is positive whenever the always-available stop option carries positive weight. The order softmax is positive because a neighbour $u$ passing $M^{(t)}_{v,u}$ has $b_u < b^{*}_u$ and $b_v < b^{*}_v$, so $\ell = 1$ satisfies $\widehat{m}$, provided the sampling law gives positive weight to allowed choices. For termination, the current node is closed when the stop option is drawn and is not reopened, so each node is processed once and the finite node set bounds the run; leftover budget is then filled with hydrogen under a hydrogen convention.
 
+## Depends on
+
+- [Molecular graphs under valence constraints](molecular-graphs-under-valence-constraints.md)
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 A formal development defines the generator state (typed nodes, edges with orders, the closed set), the neighbour and order masks, and the step relation that renormalizes each masked softmax over its allowed choices. The invariant $b_v \le b^{*}_v$ is proved by induction from an admissible initial graph: an added edge of order $\ell$ raises $b_v$ and $b_u$ by $\ell \le \min(b^{*}_v - b_v, b^{*}_u - b_u)$ under $\widehat{m}$, and closing a node changes no degree. Termination uses the close-on-stop policy and the finite node set.
-
-Statement prerequisites:
-
-- [Molecular graphs under valence constraints](molecular-graphs-under-valence-constraints.md)
 
 ## Context
 
