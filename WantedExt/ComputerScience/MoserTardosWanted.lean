@@ -32,7 +32,8 @@ prefixes remain unchanged. Its execution log is defined at every index, permitti
 An arbitrary seed allows deterministic (`Seed = Unit`) or randomized selection, and the rule may
 inspect the entire table. Independence is asserted for table coordinates, without imposing
 measurability on the rule or independence conditional on its choices. Designated variable sets
-may be empty and need not be minimal, as allowed by `VariableModel`.
+may be empty and need not be minimal, as allowed by `VariableModel`; Moser and Tardos instead
+take `vbl(A)` to be the unique minimal determining set (§1).
 
 Source: Robin A. Moser and Gábor Tardos, “A Constructive Proof of the General Lovász Local
 Lemma,” *Journal of the ACM* 57(2), Article 11 (2010), §1, Algorithm 1.1, and §2 (execution logs
