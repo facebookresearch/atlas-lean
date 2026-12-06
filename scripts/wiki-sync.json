@@ -77510,6 +77510,7 @@
 "MathlibExt.Analysis.Convex.FinsetSum.convexOn_finset_sum": "8b30566d5d5387ad",
 "MathlibExt.Analysis.Convex.FirstOrderCondition.add_fderiv_le_of_convexOn": "32aaf854f03b5e21",
 "MathlibExt.Analysis.Convex.FirstOrderCondition.convexOn_iff_forall_add_fderiv_le": "142df4074cff27df",
+"MathlibExt.Analysis.Convex.FirstOrderCondition.convexOn_iff_forall_inner_gradient_sub_nonneg": "3c1e21d5feefba40",
 "MathlibExt.Analysis.Convex.FirstOrderCondition.convexOn_iff_forall_le_add_fderivWithin": "2e39051995150c7e",
 "MathlibExt.Analysis.Convex.FirstOrderCondition.convexOn_of_forall_add_le": "d1a8ad22706de546",
 "MathlibExt.Analysis.Convex.FirstOrderCondition.isMinOn_iff_forall_fderiv_nonneg": "8c29b337a6793532",
