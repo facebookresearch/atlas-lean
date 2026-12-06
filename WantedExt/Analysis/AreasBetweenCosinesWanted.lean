@@ -18,6 +18,7 @@ public import MathlibExt.Analysis.SpecialFunctions.Trigonometric.HalfPeriodSineS
 public import MathlibExt.Analysis.SpecialFunctions.Trigonometric.CosineAlternatingIntegralLimit
 public import MathlibExt.Analysis.SpecialFunctions.Trigonometric.CosinePowerAreaRecurrence
 public import MathlibExt.Analysis.SpecialFunctions.Trigonometric.CosinePowerAreaDoubleFactorial
+public import MathlibExt.Analysis.AreasBetweenCosinesTendstoCosPowAreaOfEven
 
 namespace MetaMathlibExt
 
@@ -58,26 +59,6 @@ public theorem_wanted tendsto_cosPowArea_of_odd {n : ℕ} (hn : Odd n) :
     Tendsto (fun k => cosPowArea n k) atTop
       (𝓝 (8 / (2 ^ (n - 1) * π) *
         ∑ j ∈ Finset.range ((n - 1) / 2 + 1), (n.choose j : ℝ) / ((n : ℝ) - 2 * j) ^ 2))
-
-/-- **Limiting area between even cosine powers.** For natural numbers $n$ and $k$, let
-$A_n(k) = \int_0^\pi |\cos^n x - \cos^n(kx)|\,dx$. As $k \to \infty$ through the natural numbers:
-if $n \equiv 2 \pmod 4$, then
-$$A_n(k) \to \frac{16}{2^n \pi} \sum_{j=0}^{(n-2)/4} \frac{\binom{n}{2j}}{(n/2 - 2j)^2},$$
-and if $n \equiv 0 \pmod 4$, then
-$$A_n(k) \to \frac{16}{2^n \pi} \sum_{j=0}^{(n-4)/4} \frac{\binom{n}{2j+1}}{(n/2 - 2j - 1)^2}.$$
-For $n = 0$ the right-hand side is $0$, as is $A_0(k)$ for every $k$, so no positivity hypothesis
-is needed.
-
-Source: Muhammad Adam Dombrowski and Gregory Dresden, *Areas Between Cosines*,
-Journal of Integer Sequences 28 (2025), Article 25.2.3, Theorem 2
-(`jis-2025-25.2.3-thm-2`). -/
-public theorem_wanted tendsto_cosPowArea_of_even (n : ℕ) :
-    (n % 4 = 2 → Tendsto (fun k => cosPowArea n k) atTop
-      (𝓝 (16 / (2 ^ n * π) * ∑ j ∈ Finset.range ((n - 2) / 4 + 1),
-        (n.choose (2 * j) : ℝ) / ((n : ℝ) / 2 - 2 * j) ^ 2))) ∧
-    (n % 4 = 0 → Tendsto (fun k => cosPowArea n k) atTop
-      (𝓝 (16 / (2 ^ n * π) * ∑ j ∈ Finset.range ((n - 4) / 4 + 1),
-        (n.choose (2 * j + 1) : ℝ) / ((n : ℝ) / 2 - (2 * j + 1)) ^ 2)))
 
 /-- **Alternating integral sums of $\cos qx - \cos qkx$ for even $q$ and odd $k$.** Let $q$ be an
 even natural number, for each natural number $m$ put $k = 2m + 1$, and let
