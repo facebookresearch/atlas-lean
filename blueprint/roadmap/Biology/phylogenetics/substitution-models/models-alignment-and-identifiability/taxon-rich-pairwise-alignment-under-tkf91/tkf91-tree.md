@@ -3,7 +3,10 @@
 Positive rates and a binary probability law define the
 nonexplosive continuous-time chain of independent local substitutions, deletions and births,
 including births from the immortal link. Its sequence generator aggregates events sharing a
-destination; its exit rate excludes same-digit resampling. When `λ < μ`, its stationary length
+destination. Its exit rate from `σ`, excluding same-digit resampling, is
+`λ(|σ|+1) + μ|σ| + η π(1) |σ|₀ + η π(0) |σ|₁`, where `|σ|₀` and `|σ|₁` count the digits `0`
+(`false`) and `1` (`true`) (Legried–Roch, eq. (2) and appendix Lemma 6). When `λ < μ`, its
+stationary length
 is geometric, conditional letters are independent with law `π`, and the length tail above `L`
 is `(λ / μ)^(L+1)`. The stationary sequence law is invariant under `transition` at every
 nonnegative time. Starting a finite rooted binary ultrametric tree at stationarity and using
@@ -12,7 +15,10 @@ Legried–Roch's Section 2.2 convention: repeated insertions place the fresh ide
 beginning of the equal-digit run, and deletions remove its first identity, regardless of the
 selected gap or site. Substitution preserves identity; `Homologous` and `TrueAlignment` use
 these convention-based identities rather than unobservable literal genealogy within repeated
-runs.
+runs. Almost surely, at every valid point the site identifiers are distinct; two sites are
+`Homologous` exactly when they share an identifier (`SameSite`); and an alignment of
+observations at valid points is a `TrueAlignment` exactly when its columns hold the
+homologous pairs (Section 2.2).
 
 The rooted binary tree condition follows the source's Section 2.1; finiteness is represented
 by `RTree`. Edge lengths are time units, including zero, without substitution-rate rescaling.
