@@ -1,0 +1,13 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/RelativeCellComplex/OriginalRelativeCellReindexingOccurrences.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularOriginalClosedPrefixAmbientOccurrences.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedPrependedSelectedAmbientOccurrences.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/NestedSelectedPrefixAmbientClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20781",
+  "source_credit": "Uses the original cellular normalization, closed prefix, and selected dependent attachment records.",
+  "validation": "Focused Lean 4.36 producers, client, and four standard-only readbacks."
+}
