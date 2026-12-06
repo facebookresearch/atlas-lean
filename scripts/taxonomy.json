@@ -26558,6 +26558,7 @@
   "WantedExt/Topology/SelectionPrinciplesShared": {"to": "Topology/general-topology", "title": "Selection principles"},
   "WantedExt/Topology/SliceDichotomyWanted": {"to": "Topology/knot-theory", "title": "Slice knots"},
   "WantedExt/Topology/SmaleConjectureWanted": {"to": "Topology/manifolds-geometric-topology", "title": "Homeomorphism and diffeomorphism groups of spheres"},
+  "WantedExt/Topology/SmashProductWanted": {"to": "Topology/algebraic-topology/stable-homotopy-theory", "title": "Smash product of based spaces"},
   "WantedExt/Topology/SquareOfEqualDimensionErdosProblem909Wanted": {"to": "Topology/general-topology", "title": "Covering and inductive dimension"},
   "WantedExt/Topology/StickyCantorSetOpenGardenProblem37293Wanted": {"to": "Topology/manifolds-geometric-topology", "title": "Wild Cantor sets"},
   "WantedExt/Topology/TDA/FlagPersistenceWanted": {"to": "Biology/cancer-genomics", "title": "Phenotype-structured models of tumour evolution"},
