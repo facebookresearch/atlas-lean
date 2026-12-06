@@ -1,3 +1,4 @@
 # Reward Moments
 
-Transition reward moments, with destination index first.
+The `k`-th reward moments `R_k(i, j) = ∫ r^k ∂q_{ij}` of the transition from `j` to `i`
+(destination index first).
