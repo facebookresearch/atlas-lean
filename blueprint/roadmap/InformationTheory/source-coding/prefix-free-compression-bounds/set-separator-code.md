@@ -2,7 +2,9 @@
 
 Let $U$ be a finite universe. For disjoint subsets $A, B \subseteq U$, a *separating set* is a set $S^* \subseteq U$ with $A \subseteq S^*$ and $S^* \cap B = \emptyset$. A *set-separator code* on $U$ is a pair consisting of an encoding $\mathrm{enc}$ from disjoint pairs $(A, B)$ to binary strings and a decoder $\mathrm{sep} : \{0,1\}^* \times U \to \{0,1\}$ such that, for every disjoint pair, the decoded set $\{x \in U : \mathrm{sep}(\mathrm{enc}(A,B), x) = 1\}$ is a separating set for $(A,B)$. The code is *prefix-free* if the image of $\mathrm{enc}$ is a prefix-free set of strings.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Prefix-free code](../prefix-codes/is-prefix-free.md)
 
