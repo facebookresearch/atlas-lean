@@ -24737,6 +24737,7 @@
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "WantedExt/ComputerScience/WiesnerQuantumMoneyWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
+  "WantedExt/ComputerScience/ZeroConcentratedDifferentialPrivacyWanted": {"to": "ComputerScience/cryptography", "title": "Privacy Accounting, Lower Bounds and Private Learning"},
   "WantedExt/Dynamics/BasinOfInfinityJohnDomainAMR52Problem0025Wanted": {"to": "Dynamics/complex-dynamics", "title": "Polynomial Julia sets and basins of infinity"},
   "WantedExt/Dynamics/BernoulliShiftFactorNonamenableAMR11Problem0034Wanted": {"to": "Dynamics/ergodic-theory", "title": "Factors of Bernoulli shifts"},
   "WantedExt/Dynamics/BourgainErgodicWanted": {"to": "Dynamics/ergodic-theory", "title": "Bourgain's polynomial ergodic theorem"},
