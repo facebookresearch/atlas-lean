@@ -9,7 +9,9 @@ annotations; renaming re-indexes attributes. These operations preserve finite su
 Set semantics is the case $K = \mathbb{B}$, bag semantics the case $K = \mathbb{N}$, and provenance
 polynomials the case $K = \mathbb{N}[X]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Tuple](../relational-algebra/tuple.md)
 
