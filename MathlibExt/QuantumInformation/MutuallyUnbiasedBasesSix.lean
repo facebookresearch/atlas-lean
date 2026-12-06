@@ -16,9 +16,9 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Defines mutually unbiased pairs and families of orthonormal bases in dimension six,
 and proves that an exact maximum family size exists. A finite cover of the compact
-unit ball bounds family sizes because the first vectors of two mutually unbiased
-bases (distinct members of a family) are at distance at least one. The numerical
-value of the maximum is not determined.
+unit ball bounds family sizes because the first vectors of distinct members of a
+mutually unbiased family are at distance at least one. The numerical value of the
+maximum is not determined.
 
 Source: UnsolvedMath record `AMR-027-0602`, numeric id 2800602
 (Bandeira, 42 Open Problems in Data Science (2016), Open Problem 6.2).
@@ -108,17 +108,7 @@ private theorem family_sizes_bddAbove :
     linarith
   simpa using Fintype.card_le_of_injective c hinj
 
-/--
-Resolved true: The registered target is implied by a classical peer-reviewed bound (and by the
-Lean five-basis bound); only the entry's intended exact value remains open-in-review (N(6)=3 is
-an unrefereed computation). This records external mathematics; no external Lean proof was
-replayed or imported by this migration. Source: W. K. Wootters, B. D. Fields, Optimal
-state-determination by mutually unbiased measurements, Ann. Physics 191 (1989) 363-381,
-https://doi.org/10.1016/0003-4916(89)90322-9; Published Lean statement and solution interface
-for MutuallyUnbiasedBasesSix,
-https://raw.githubusercontent.com/openai/math/main/lean/docs/266.md. Moved from
-`OpenConjectures/QuantumInformation/MutuallyUnbiasedBasesSix`.
--/
+/-- **Conjecture holds.** -/
 public theorem conjecture_holds : conjecture := by
   have hnonempty : {N : ℕ | ∃ F : Fin N →
       OrthonormalBasis (Fin 6) ℂ (EuclideanSpace ℂ (Fin 6)), IsMUBFamily N F}.Nonempty := by
