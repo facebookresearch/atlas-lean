@@ -20,6 +20,14 @@ symmetric sums between distinct blocks. Over any commutative base ring, algebra 
 this quotient are equivalent to tuples based at zero in which every pairwise difference has
 zero product in every pair of coordinates. The equations retain the diagonal mixed symmetric
 sums as written; in particular, no cancellation of `2` is used.
+
+## References
+
+See Anders Kock, *Synthetic Differential Geometry*, 2nd ed., Cambridge University Press,
+2006, §I.16, the presentation of `W(p,q)` and Proposition 16.5. In that setting with
+finite sizes `p ≤ q` over a `ℚ`-algebra, (16.6) deduces the same-block products from the
+symmetric sums by division by `2`. The based coordinate presentation here imposes the
+same-block products directly over a general commutative base ring.
 -/
 
 @[expose] public section
