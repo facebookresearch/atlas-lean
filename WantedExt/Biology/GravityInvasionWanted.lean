@@ -49,7 +49,10 @@ noncomputable def invasionWeight {n : ℕ} (t population : Fin n → ℝ)
 /-- The intensity of candidate $k$ at event $j$: $\lambda_{jk} = \lambda_0(t_j)\,w_{jk}$, the
 baseline $\lambda_0$ at the event time $t_j$ times the invasion weight $w_{jk}$. Every candidate
 uses the baseline at $t_j$ and the locations infected before $t_j$, whatever its own onset
-time. -/
+time. Charu et al. write this intensity only for city $j$ at its own onset time,
+$\lambda(t_j \mid H_{t_j}) = \lambda_0(t_j)\,w_{jj}$ with $\lambda_0$ the baseline hazard, and take
+the risk-set terms of $P_j$ at $t_k$ with history $H_{t_k}$; here every candidate is taken at
+$t_j$. -/
 noncomputable def intensity {n : ℕ} (t population : Fin n → ℝ)
     (d : Fin n → Fin n → ℝ) (distance : Bool) (θ : Parameters)
     (baseline : ℝ → ℝ) (j k : Fin n) : ℝ :=
@@ -58,9 +61,9 @@ noncomputable def intensity {n : ℕ} (t population : Fin n → ℝ)
 /-- The conditional onset probability of candidate $k$ at event $j$:
 $$P_{jk} = \frac{\lambda_{jk}}{\sum_{l : t_l \ge t_j} \lambda_{jl}},$$
 the intensity of $k$ over the total intensity of the risk set $\{l : t_l \ge t_j\}$, with
-$x/0 = 0$. It is a probability when $\rho \ge 0$, the populations, the connection weights and
-the baseline are positive, the normalizations are positive and the total risk-set intensity is
-positive. The source prints the denominator as $\sum_{t_k \ge t_j} \lambda(t_k \mid H_{t_k})$,
+$x/0 = 0$. For $k$ in the risk set it is a probability when $\rho \ge 0$, the populations, the
+connection weights and the baseline are positive, the normalizations are positive and the
+total risk-set intensity is positive. The source prints the denominator as $\sum_{t_k \ge t_j} \lambda(t_k \mid H_{t_k})$,
 with time and history at $t_k$; with that denominator $\lambda_0(t_j)$ cancels only when
 $\lambda_0$ is constant, so the source's claim that the baseline need not be estimated fails
 for it. Here every risk-set intensity is taken at $t_j$. -/
@@ -90,8 +93,9 @@ noncomputable def baselineFreeLogLikelihood {n : ℕ} (t population : Fin n → 
 $\rho \ge 0$, every normalization $\left(\sum_{l \ne k} d_{kl}^{e}\right)^{\varepsilon}$
 positive, and every observed invasion weight $w_{jj}$ positive. The bounds on $\varepsilon$ and
 $\rho$ are this formalization's restriction: the source fits $\mu$, $\gamma$, $\varepsilon$
-and $\rho$ by a Nelder–Mead search with no bounds. The positivity conditions exclude undefined
-divisions and the logarithm of a zero observed probability. -/
+and $\rho$ by a Nelder–Mead search with no bounds. For positive populations and connection
+weights, the positivity conditions exclude undefined divisions and the logarithm of a zero
+observed probability. -/
 noncomputable def parameterDomain {n : ℕ} (t population : Fin n → ℝ)
     (d : Fin n → Fin n → ℝ) (distance : Bool) : Set Parameters :=
   {θ | θ.epsilon ∈ Set.Icc 0 1 ∧ 0 ≤ θ.rho ∧
