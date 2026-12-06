@@ -170,10 +170,10 @@ of present keys, and an insertion counter initially zero after a rebuild. Failed
 return no next state. Validity requires unique, probe-reachable keys; no finiteness assumption
 on the key universe is needed. `ClassicalPeriod n R x` expresses `R = n / (2x)` exactly, with
 no rounding convention. `Hovers hash hn R step x states calls` permits either alternating
-phase, with exactly `(1 - 1/x)n` keys at the even states. These exact equalities restrict the parameters to integral populations and
-periods. The model's period and hovering predicates are required to coincide with these
-definitions; existence of a hovering workload is not asserted. No expected-time bound is
-asserted.
+phase, with exactly `(1 - 1/x)n` keys at the even states. These exact equalities restrict the
+parameters to integral populations and periods. The model's period and hovering predicates are
+required to coincide with these definitions; existence of a hovering workload is not asserted.
+No expected-time bound is asserted.
 
 Sources: Michael A. Bender, Bradley C. Kuszmaul, and William Kuszmaul,
 *Linear Probing Revisited: Tombstones Mark the Demise of Primary Clustering*, FOCS 2021,
