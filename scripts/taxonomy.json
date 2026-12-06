@@ -2339,6 +2339,7 @@
   "WantedExt/TheoryOfComputation/RangeAvoidanceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
   "WantedExt/TheoryOfComputation/ReactiveSynthesisWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/RealtimeA1CAWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
+  "WantedExt/TheoryOfComputation/RepeatingValuesDecidabilityWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Infinite-state games"},
   "WantedExt/TheoryOfComputation/ReplaceAllWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "String program constraints"},
   "WantedExt/TheoryOfComputation/SafraDeterminizationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity automata"},
   "WantedExt/TheoryOfComputation/SahlqvistCorrespondenceWanted": {"to": "Logic/modal-logic", "title": "Sahlqvist formulas"},
