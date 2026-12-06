@@ -98043,6 +98043,7 @@
 "MathlibExt.GroupTheory.FiniteGroupFormationShared.ClassLE": "ce46ede706cb7129",
 "MathlibExt.GroupTheory.FiniteGroupFormationShared.IsLocalFormation": "234fb78efdc591fe",
 "MathlibExt.GroupTheory.FiniteGroupFormationShared.residual": "740ed545022d6d76",
+"MathlibExt.GroupTheory.FiniteGroupsLeftInvariantMeanWanted.exists_leftInvariantMean_eq_average": "3bd3d6b0737a0be7",
 "MathlibExt.GroupTheory.FiniteGroupsQuasiIdentityBasisKourovka6Problem43Wanted.finiteGroupsQuasiIdentitiesBoundedVariableBasis": "f0f596d87349b345",
 "MathlibExt.GroupTheory.FiniteGroupsQuasiIdentityBasisKourovka6Problem43Wanted.finiteGroupsQuasiIdentitiesBoundedVariableBasis_refuted": "4e4bf8d30c1aa352",
 "MathlibExt.GroupTheory.FiniteLatticeSubgroupLatticeEmbeddingKourovka5Problem3Wanted.finiteLatticeEmbedsInSubgroupLattice": "e5e5ba340c8c5f90",

@@ -25083,6 +25083,7 @@
   "WantedExt/GroupTheory/ExactlyOneNoncommutatorKourovka17Problem76Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Non-commutators in finite groups"},
   "WantedExt/GroupTheory/ExceptionalLieTensorSquareWanted": {"to": "RepresentationTheory/lie-and-topological-representations", "title": "Tensor squares of exceptional Lie algebra representations"},
   "WantedExt/GroupTheory/FiniteGroupFormationShared": {"to": "GroupTheory/soluble-finite-groups/formations", "title": "Lattices of formations"},
+  "WantedExt/GroupTheory/FiniteGroupsLeftInvariantMeanWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Amenable groups"},
   "WantedExt/GroupTheory/FinitePGroupQuasivarietiesSublatticeKourovka10Problem9Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Lattices of quasivarieties"},
   "WantedExt/GroupTheory/FiniteStateConjugacyProblemKourovka16Problem34Wanted": {"to": "GroupTheory/geometric-group-theory/branch-and-thompson-groups", "title": "Finite-state automorphisms of rooted trees"},
   "WantedExt/GroupTheory/FinitelyGeneratedBranchGroupsKourovka15Problem14Wanted": {"to": "GroupTheory/geometric-group-theory/branch-and-thompson-groups", "title": "Amenability and growth of branch groups"},
