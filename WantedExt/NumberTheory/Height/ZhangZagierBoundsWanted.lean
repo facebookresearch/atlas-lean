@@ -13,6 +13,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.Height.ZhangZagier
+public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumPos
 
 @[expose] public section
 
@@ -63,18 +64,6 @@ teorth/optimizationproblems, `constants/82a.md`.
 -/
 public theorem_wanted zhangZagierEssentialMinimum_le_grinsztajn2026 :
     zhangZagierEssentialMinimum ≤ 0.2536331090204145
-
-/-- Zhang's 1992 strict positivity result, as credited by Zagier (1993).
-
-Source: Shouwu Zhang, “Positive line bundles on arithmetic surfaces,” Ann. of Math. (2)
-136 (1992), no. 3, 569–587, as credited on p. 486 of Don Zagier,
-“Algebraic numbers close to both 0 and 1,” Math. Comp. 61 (1993), no. 203, 485–491, which
-cites Theorems 6.3 and 6.5 of the 1992 preprint (their numbers in the published paper are
-not checked here); also recorded in teorth/optimizationproblems, `constants/82a.md`, which
-cites Zhang's later paper in J. Amer. Math. Soc. 8 (1995).
--/
-public theorem_wanted zhangZagierEssentialMinimum_pos :
-    0 < zhangZagierEssentialMinimum
 
 /-- Zagier's 1993 exact symbolic lower bound.
 
