@@ -11,7 +11,7 @@ Let $X$ be a locally $\mathrm{CAT}(0)$ cube complex. An **immersed hyperplane** 
 3. **No direct self-osculation:** no two consistently oriented dual edges of the same hyperplane meet at a vertex without spanning a $2$-cube (equivalently, no hyperplane osculates with itself on the same side).
 4. **No inter-osculation:** whenever two distinct hyperplanes $H_1$ and $H_2$ cross somewhere in $X$, they do not also osculate at any vertex of $X$.
 
-At the level of groups we use a compact convention: a group $\Gamma$ is **special** if $\Gamma \cong \pi_1(X)$ for a compact special (A-special) cube complex $X$, and **virtually special** if $\Gamma$ has a finite-index special subgroup. (For compact $X$, the four conditions are motivated by the companion local-isometry embedding theorem into a finite-graph right-angled Artin group Salvetti complex $S_\Gamma$.)
+At the level of groups we use a compact convention: a group $\Gamma$ is **special** if $\Gamma \cong \pi_1(X)$ for a compact special (A-special) cube complex $X$, and **virtually special** if $\Gamma$ has a finite-index special subgroup. (For compact $X$, the four conditions are motivated by the companion local-isometry embedding theorem into the Salvetti complex $S_\Lambda$ of the right-angled Artin group of a finite graph $\Lambda$.)
 
 ## Depends on
 

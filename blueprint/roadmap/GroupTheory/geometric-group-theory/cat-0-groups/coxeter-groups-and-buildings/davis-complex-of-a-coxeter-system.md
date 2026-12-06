@@ -14,7 +14,7 @@ Let $(W, S)$ be a Coxeter system with $S$ finite. A subset $T \subseteq S$ is **
     $$
 
     where $(w, x) \sim (w', x')$ if and only if $x = x'$ and $w^{-1} w' \in W_{S(x)}$ for $S(x) = \{s \in S : x \in K_s\}$.
-3. Each finite special subgroup $W_T$ ($T \in \mathcal{S}$) acts orthogonally on $\mathbb{R}^{|T|}$ as a finite reflection group, and the **Coxeter cell** of $W_T$ is the convex hull of the $W_T$-orbit of the point of the fundamental chamber at distance $1/2$ from the reflecting hyperplane of each $t \in T$ (a Euclidean polytope with unit edges whose $1$-skeleton is the Cayley graph of $W_T$); gluing these Euclidean Coxeter cells along their faces endows $\Sigma(W, S)$ with its canonical **Moussong piecewise Euclidean metric**.
+3. Each finite special subgroup $W_T$ ($T \in \mathcal{S}$) acts orthogonally on $\mathbb{R}^{|T|}$ as a finite reflection group, and the **Coxeter cell** of $W_T$ is the convex hull of the $W_T$-orbit of the point of the simplicial chamber of $W_T$ in $\mathbb{R}^{|T|}$ at distance $1/2$ from the reflecting hyperplane of each $t \in T$ (a Euclidean polytope with unit edges whose $1$-skeleton is the Cayley graph of $W_T$); gluing these Euclidean Coxeter cells along their faces endows $\Sigma(W, S)$ with its canonical **Moussong piecewise Euclidean metric**.
 
 When $(W, S)$ is right-angled ($m_{st} \in \{2, \infty\}$ for all $s \ne t$), every Coxeter cell is a Euclidean unit cube $[0, 1]^{|T|}$, so $\Sigma(W, S)$ is a metric cube complex.
 
