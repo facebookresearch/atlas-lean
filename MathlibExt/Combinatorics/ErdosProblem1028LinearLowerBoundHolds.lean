@@ -461,8 +461,8 @@ private lemma admissible_nonempty (S : Finset ℕ) :
       mul_self_le_mul_self (Int.natCast_nonneg _) (by exact_mod_cast Finset.card_le_card hX)
     _ = _ := by simp
 
-/--
-Resolved true: All four targets are established bounds on H(n), the minimum over +-1 colourings
+/-- **Linear Lower Bound holds.** Resolved true: All four targets are established bounds on H(n),
+the minimum over +-1 colourings
 of the pairs of {1..n} of the maximum subset imbalance. Erdos [Er63d] proved n/4 <= H(n) <<
 n^{3/2}, and Erdos-Spencer [ErSp71] proved H(n) >> n^{3/2}. Lean sums f(x,y) over x<y, the
 standard unordered-pair reading; with ordered pairs and asymmetric f the source formula would
@@ -474,8 +474,7 @@ F. Bloom), accessed 2026-11-26, https://www.erdosproblems.com/1028; formal-conje
 ErdosProblems/1028.lean, research solved, formal_proof link to plby/lean-proofs
 src/v4.29.1/ErdosProblems/Erdos1028.lean,
 https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1028.lean.
-Moved from `OpenConjectures/Combinatorics/ErdosProblem1028`.
--/
+Moved from `OpenConjectures/Combinatorics/ErdosProblem1028`. -/
 public theorem linearLowerBound_holds : linearLowerBound := by
   filter_upwards [eventually_ge_atTop 6] with n hn
   have hmem := Nat.sInf_mem (admissible_nonempty (Finset.Icc 1 n))
