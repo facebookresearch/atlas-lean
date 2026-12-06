@@ -116,11 +116,11 @@ Tarnita et al. take the transition probabilities `P_ij(wa, wb, wc, wd)` infinite
 differentiable at `w = 0` and the chain primitive, call `A` favoured over `B` under weak
 selection when `⟨x⟩` has a positive derivative at `w = 0`, and state that `A` is then favoured
 if and only if `σ a + b > c + σ d` for some `σ ∈ ℝ ∪ {∞}` that does not depend on `a, b, c, d`,
-where `σ = ∞` means `a > d`.
+where `σ = ∞` means `a > d`. Clause 2 limits this claim to the case `k > 0` or `k' > 0`.
 
 Source: C. E. Tarnita, H. Ohtsuki, T. Antal, F. Fu and M. A. Nowak, J. Theor. Biol. 259 (2009)
 570–581, numbering of the PubMed Central author manuscript PMC2710410 (the version read):
-Section 2, the Theorem and Eq. (5), and Section 3, Eqs. (6)–(16). -/
+Section 2, the Theorem and Eq. (5), Section 3, Eqs. (6)–(16), and Appendix B. -/
 theorem exists_sigma_rule (x : Ω → ℝ) (ρ : Ω ≃ Ω) (hρ : ∀ i, x (ρ i) = 1 - x i)
     (Q : (Fin 4 → ℝ) → Matrix Ω Ω ℝ) (hQ : ∀ᶠ v in 𝓝 0, Q v ∈ rowStochastic ℝ Ω)
     (hdiff : ∀ i j, DifferentiableAt ℝ (fun v => Q v i j) 0)
