@@ -97,6 +97,8 @@ example (H : A ⥤ᵖ B) {F G : B ⥤ᵖ C} {η θ : F ⟶ G}
 
 end PseudofunctorOperations
 
+end
+
 end MathlibExtTest.Bicategory.Pasting.CompleteImportIntegrity
 
 #print axioms CategoryTheory.Bicategory.twoFactorNaturalityIso_hom_congr
