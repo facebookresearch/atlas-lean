@@ -19,9 +19,9 @@ Bourgain's original theorem, as Kindler and O'Donnell quote it, gives a lower bo
 
 Decompose the Bourgain / Kindler–O'Donnell proof into four lemmas:
 
-1. *Low-degree influence regularity*: express the hypothesis $\mathrm{Inf}_i^{\le k}[f] \le k^{-C k}$ as small coordinatewise variance contribution in the degree-$\le k$ truncation $f^{\le k}$.
+1. *Low-degree influence regularity*: express the hypotheses $\mathrm{Inf}_i^{\le k}[f] \le \operatorname{Var}[f]^5 C^{-k}$ (item 1) and $\mathrm{Inf}_i^{(1 - 1/(Ck))}[f] \le \kappa \le 1/2$ (item 2) as small coordinatewise variance contributions in the degree-$\le k$ truncation $f^{\le k}$.
 2. *Elementary noise-sensitivity lower bound*: prove that any Boolean function with $\sum_i \widehat{f}(i)^2 = \Omega(1)$ and small individual level-$1$ weights has noise sensitivity $\mathrm{NS}_\delta(f) = \Omega(\sqrt{\delta} / \sqrt{\ln(1/\delta)})$.
-3. *From noise sensitivity to Fourier tails*: translate the noise-sensitivity lower bound at $\delta = 1/k$ into $\mathbf{W}^{\ge k}[f] = \Omega(k^{-1/2} (\log k)^{-3/2})$.
+3. *From noise sensitivity to Fourier tails*: translate the noise-sensitivity lower bound at $\delta = 1/k$ into the lower bounds on $\mathbf{W}^{> k}[f]$ of items 1 and 2.
 4. *Gaussian rotation sensitivity and invariance*: combine Gaussian Hermite tail bounds with the Mossel–O'Donnell–Oleszkiewicz invariance principle to sharpen the Boolean tail bound to the optimal $\Omega(k^{-1/2})$.
 
 ## Depends on
