@@ -2,6 +2,13 @@
 
 - [CBC-MAC](cbc-mac.md)
 - [Counter-stateful MACs from nonce-based MACs](counter-stateful-mac-from-nonce-mac.md)
+- [MACVerification Oracle](macverification-oracle.md)
+- [MACVerification Forger](macverification-forger.md)
+- [Run MACVerification](run-macverification.md)
+- [Mac Strong Verification Game](mac-strong-verification-game.md)
+- [Sign Then Verify](sign-then-verify.md)
+- [To Verification](to-verification.md)
+- [Mac Strong Verification Game to Verification](mac-strong-verification-game-to-verifica.md)
 - [MAC security with verification queries](mac-security-with-verification-queries.md)
 - [PRF-based MACs resist verification queries without a multiplicative loss](prf-mac-with-verification-queries.md)
 - [Hash-then-PRF composition from a computational universal hash](hash-then-prf-composition.md)
