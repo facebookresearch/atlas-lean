@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacci
-import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
-import Mathlib.Data.Nat.Digits.Defs
+import MathlibExt.Combinatorics.Words.FibonacciDeletion
 
 /-!
 # Tests for gap codings of binary words
@@ -108,7 +107,7 @@ example :
     hp false 1 3 (by decide) (by decide), hp false 0 1 (by decide) (by decide)] at h₁
   rw [hp true 2 4 (by decide) (by decide), hp true 1 2 (by decide) (by decide),
     hp false 2 5 (by decide) (by decide), hp false 1 3 (by decide) (by decide)] at h₂
-  norm_num at h₁ h₂
+  simp at h₁ h₂
   exact ⟨h₁.1.symm.trans h₂.1, h₁.2.symm.trans h₂.2⟩
 
 example :
@@ -123,6 +122,26 @@ example :
   have h₂ := congrFun he 3
   change false = true at h₂
   contradiction
+
+example :
+    ¬ ∃ σa σb : Bool → ℕ, ∀ n, 1 ≤ n →
+      letterPosition (fun i => decide (i % 3 = 0)) true (n + 1) -
+        letterPosition (fun i => decide (i % 3 = 0)) true n = σa (decide ((n - 1) % 3 = 0)) ∧
+      letterPosition (fun i => decide (i % 3 = 0)) false (n + 1) -
+        letterPosition (fun i => decide (i % 3 = 0)) false n = σb (decide ((n - 1) % 3 = 0)) := by
+  intro h
+  have hw : BothLettersInfinite (fun i => decide (i % 3 = 0)) := by
+    constructor
+    · exact Set.infinite_of_injective_forall_mem (f := fun n : ℕ => 3 * n)
+        (by intro x y h; change 3 * x = 3 * y at h; omega) (by intro n; simp)
+    · exact Set.infinite_of_injective_forall_mem (f := fun n : ℕ => 3 * n + 1)
+        (by intro x y h; change 3 * x + 1 = 3 * y + 1 at h; omega)
+        (by intro n; simp [Nat.add_mod])
+  rcases (letterPosition_diff_codings_iff_fibonacci hw rfl).1.mp h with he | he
+  all_goals
+    have h₂ := congrFun he 2
+    change false = true at h₂
+    contradiction
 
 end RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacci
 
