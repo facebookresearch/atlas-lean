@@ -1,5 +1,6 @@
 # Cache-Oblivious Sorting and the Tall-Cache Assumption
 
+- [Buffers Fit](buffers-fit.md)
 - [The k-merger (funnel)](k-merger.md)
 - [Tall-cache assumptions](tall-cache-assumption.md)
 - [Space and cache complexity of a k-merger](k-merger-cost.md)

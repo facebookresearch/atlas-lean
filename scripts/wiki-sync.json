@@ -21806,6 +21806,8 @@
 "Cslib.Algorithms.Lean.JoinableBinarySearchTree.union_left_leaf": "d95c8908ec269804",
 "Cslib.Algorithms.Lean.JoinableBinarySearchTree.union_right_leaf": "10620033aa0de9dd",
 "Cslib.Algorithms.Lean.JoinableBinarySearchTree.union_set": "37ce62977cb50121",
+"Cslib.Algorithms.Lean.KMerger.buffersFit": "79940910f8b45e99",
+"Cslib.Algorithms.Lean.KMerger.invoke_spec": "3760180084a730b9",
 "Cslib.Algorithms.Lean.Karger.DistinctOn": "94983687c22835de",
 "Cslib.Algorithms.Lean.Karger.IsCut": "a74d622a03d014cb",
 "Cslib.Algorithms.Lean.Karger.IsMinCut": "446fd635dd583aed",
