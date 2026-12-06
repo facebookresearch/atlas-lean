@@ -42,7 +42,7 @@ $$
 
 - [Rate matrix](../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md): the rate matrix of the chain with rates $k$
 - [Path law of a finite continuous-time Markov chain with a random start](../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/ctmc-path-measure.md): the path law under which $\mathbb{E}[e^{-\lambda W(t)}]$ is taken
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md): the Perron–Frobenius eigenvalue $e(\lambda)$ of $L(\lambda)$
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md): the Perron root $r(\lambda)$ of the nonnegative irreducible matrix $L(\lambda) + cI$, for $c > \max_\sigma \sum_{\sigma' \ne \sigma} k(\sigma, \sigma')$, so that $e(\lambda) = c - r(\lambda)$
 - [Large deviation principle for a sequence of measures](../../../Probability/large-deviations/large-deviation-principle/satisfies-ldp.md): large deviation principle for $W(t)/t$
 
 ## Proof depends on
