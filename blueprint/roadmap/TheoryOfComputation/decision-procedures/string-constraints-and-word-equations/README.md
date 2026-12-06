@@ -9,5 +9,6 @@
 - [Substring extraction in SMT-LIB strings](substring-extraction-in-smt-lib-strings/README.md)
 - [The closed straight-line fragment is decidable](the-closed-straight-line-fragment-is-decidable/README.md)
 - [Ordinary word equations](ordinary-word-equations/README.md)
+- [Leftmost-longest matching and the defining equations of replaceAll](leftmost-longest-matching-and-the-defining-equat/README.md)
 - [Bit-blasting word equations to the verified DPLL solver](bit-blasting-word-equations-to-the-verified-dpll/README.md)
 - [Length-directed Levi's lemma](levi-of-le.md)

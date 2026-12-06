@@ -26,6 +26,8 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Random Assignment](random-assignment/README.md)
 - [Strategy-Proofness on Single-Peaked Domains](strategy-proofness-on-single-peaked-domains/README.md)
 - [Ultrafilter aggregation of strict preferences](ultrafilter-aggregation-of-strict-preferences/README.md)
+- [Fair division frontiers](fair-division-frontiers/README.md)
+- [Proportional representation and metric distortion](proportional-representation-and-distortion/README.md)
 
 ## Related topics
 

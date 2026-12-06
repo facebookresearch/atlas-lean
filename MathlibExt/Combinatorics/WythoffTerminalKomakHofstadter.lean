@@ -35,19 +35,6 @@ open scoped goldenRatio
 
 namespace MetaMathlibExt
 
--- The lower Wythoff sequence `k ↦ ⌊kφ⌋` satisfies `k ≤ ⌊kφ⌋` and is strictly increasing.
-private theorem le_floor_mul_goldenRatio (k : ℕ) : k ≤ ⌊(k : ℝ) * φ⌋₊ :=
-  Nat.le_floor (le_mul_of_one_le_right (Nat.cast_nonneg k) Real.one_lt_goldenRatio.le)
-
-private theorem strictMono_floor_mul_goldenRatio : StrictMono fun k : ℕ => ⌊(k : ℝ) * φ⌋₊ := by
-  refine strictMono_nat_of_lt_succ fun k => ?_
-  have h : (k : ℝ) * φ + 1 ≤ ((k + 1 : ℕ) : ℝ) * φ := by
-    push_cast
-    nlinarith [Real.one_lt_goldenRatio]
-  calc ⌊(k : ℝ) * φ⌋₊ < ⌊(k : ℝ) * φ⌋₊ + 1 := Nat.lt_succ_self _
-    _ = ⌊(k : ℝ) * φ + 1⌋₊ := (Nat.floor_add_one (by positivity)).symm
-    _ ≤ ⌊((k + 1 : ℕ) : ℝ) * φ⌋₊ := Nat.floor_mono h
-
 -- For `n ≥ 2`, a solution `m` of `⌊nφ⌋ = ⌊mφ²⌋ + 1` is `G(n - 1)`, and then `G(n - 2) < G(n - 1)`.
 private theorem eq_hofstadterF_of_floor_eq {n m : ℕ} (hn : 2 ≤ n)
     (h : ⌊(n : ℝ) * φ⌋₊ = ⌊(m : ℝ) * φ ^ 2⌋₊ + 1) :
