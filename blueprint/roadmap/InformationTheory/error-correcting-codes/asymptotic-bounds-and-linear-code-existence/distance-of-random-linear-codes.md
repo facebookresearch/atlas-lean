@@ -1,6 +1,6 @@
 # Random linear codes have distance near the Gilbert-Varshamov bound with high probability
 
-Let $H_2(\delta) = -\delta\log_2\delta - (1-\delta)\log_2(1-\delta)$ be the binary entropy in bits. Let $k, n, d, t \in \mathbb{N}$ with $2d \le n$ and $k + t \le n\,(1 - H_2(d/n))$. If $G$ is a uniformly random $k \times n$ matrix over $\mathbb{F}_2$, then with probability greater than $1 - 2^{-t}$ the linear code $\{x G : x \in \mathbb{F}_2^k\}$ has every two distinct messages encoded at Hamming distance at least $d$ (in particular $G$ has full rank $k$ and the code has minimum distance at least $d$).
+Let $H_2(\delta) = -\delta\log_2\delta - (1-\delta)\log_2(1-\delta)$ be the binary entropy in bits. Let $k, n, d, t \in \mathbb{N}$ with $2d \le n$ and $k + t \le n\,(1 - H_2(d/n))$. The page assumes $d \ge 1$. If $G$ is a uniformly random $k \times n$ matrix over $\mathbb{F}_2$, then with probability greater than $1 - 2^{-t}$ the linear code $\{x G : x \in \mathbb{F}_2^k\}$ has every two distinct messages encoded at Hamming distance at least $d$ (in particular $G$ has full rank $k$ and the code has minimum distance at least $d$).
 
 ## Proof sketch
 
@@ -18,4 +18,4 @@ For a fixed nonzero $x$, the map $G \mapsto xG$ is additive and onto, so $xG$ is
 
 ## Sources
 
-- O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge University Press, 2008.
+- O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge University Press, 2008, Appendix E.1.1, "Basic Notions", p. 546.
