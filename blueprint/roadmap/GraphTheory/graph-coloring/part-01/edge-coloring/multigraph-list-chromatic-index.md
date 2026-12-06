@@ -2,13 +2,15 @@
 
 Let $M$ be an [edge-indexed multigraph](../../../paths-cycles-connectivity/eulerian-circuits/edge-indexed-multigraph.md) with vertex type $V$ and a finite edge type $E$; $M$ has no loops and may have parallel edges. The *list chromatic index* $\chi'_\ell(M)$ is the least natural number $k$ such that the [line graph](../../../paths-cycles-connectivity/eulerian-circuits/line-graph.md) of $M$ is [$k$-list-colorable](../list-coloring/is-list-colorable.md): for every set $C$ of colours and every assignment of a finite list $L(e) \subseteq C$ of at least $k$ colours to each edge $e$, there is a map $c \colon E \to C$ with $c(e) \in L(e)$ for every edge $e$ and $c(e) \ne c(f)$ whenever $e \ne f$ and some vertex is an endpoint of both, so that parallel edges get distinct colours. Such $k$ exist (for instance $k = |E|$), and by convention $\chi'_\ell(M) = 0$ when $E$ is empty.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Edge-indexed multigraph](../../../paths-cycles-connectivity/eulerian-circuits/edge-indexed-multigraph.md)
 - [Line graph of an edge-indexed multigraph](../../../paths-cycles-connectivity/eulerian-circuits/line-graph.md)
 - [List colorability](../list-coloring/is-list-colorable.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
