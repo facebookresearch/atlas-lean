@@ -38,9 +38,6 @@ public import Mathlib.Topology.MetricSpace.Basic
 
 namespace WantedExt.Biology.SameSignSelfRegulationWanted
 
-/-- The open (strictly positive) quadrant `{x > 0, y > 0}`. -/
-def openQuadrant : Set (ℝ × ℝ) := {p | 0 < p.1 ∧ 0 < p.2}
-
 /-- The vector field `(x f(x, y), y g(x, y))` of system (1) at `p = (x, y)`. -/
 def field (f g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.1 * f p, p.2 * g p)
@@ -52,7 +49,7 @@ def IsSolution (f g : ℝ × ℝ → ℝ) (z : ℝ → ℝ × ℝ) : Prop :=
 /-- A closed orbit of system (1) in the open quadrant: a nonconstant periodic solution
 staying in the open quadrant, with some period `T > 0`. -/
 def IsClosedOrbitIn (f g : ℝ × ℝ → ℝ) (c : ℝ → ℝ × ℝ) : Prop :=
-  IsSolution f g c ∧ (∀ t : ℝ, c t ∈ openQuadrant) ∧
+  IsSolution f g c ∧ (∀ t : ℝ, c t ∈ Set.Ioi 0 ×ˢ Set.Ioi 0) ∧
     ∃ T : ℝ, 0 < T ∧ (∀ t : ℝ, c (t + T) = c t) ∧ ∃ t : ℝ, c t ≠ c 0
 
 /-- A limit cycle of system (1) in the open quadrant: an isolated closed orbit, i.e. a
@@ -72,14 +69,14 @@ periodic solution there).
 Source: Mian et al. (2026), Proposition 4.8. -/
 public theorem_wanted no_limit_cycle_of_same_sign_self_regulation
     (f g : ℝ × ℝ → ℝ)
-    (hf : ContDiffOn ℝ 1 f openQuadrant)
-    (hg : ContDiffOn ℝ 1 g openQuadrant)
-    (hsign : (∀ p ∈ openQuadrant, deriv (fun u : ℝ => f (u, p.2)) p.1 ≤ 0 ∧
-        ∀ p ∈ openQuadrant, deriv (fun v : ℝ => g (p.1, v)) p.2 ≤ 0) ∨
-      (∀ p ∈ openQuadrant, 0 ≤ deriv (fun u : ℝ => f (u, p.2)) p.1 ∧
-        ∀ p ∈ openQuadrant, 0 ≤ deriv (fun v : ℝ => g (p.1, v)) p.2))
-    (hnontriv : ¬ ((∀ p ∈ openQuadrant, deriv (fun u : ℝ => f (u, p.2)) p.1 = 0) ∧
-        (∀ p ∈ openQuadrant, deriv (fun v : ℝ => g (p.1, v)) p.2 = 0))) :
+    (hf : ContDiffOn ℝ 1 f (Set.Ioi 0 ×ˢ Set.Ioi 0))
+    (hg : ContDiffOn ℝ 1 g (Set.Ioi 0 ×ˢ Set.Ioi 0))
+    (hsign : (∀ p ∈ (Set.Ioi 0 ×ˢ Set.Ioi 0), deriv (fun u : ℝ => f (u, p.2)) p.1 ≤ 0 ∧
+        ∀ p ∈ (Set.Ioi 0 ×ˢ Set.Ioi 0), deriv (fun v : ℝ => g (p.1, v)) p.2 ≤ 0) ∨
+      (∀ p ∈ (Set.Ioi 0 ×ˢ Set.Ioi 0), 0 ≤ deriv (fun u : ℝ => f (u, p.2)) p.1 ∧
+        ∀ p ∈ (Set.Ioi 0 ×ˢ Set.Ioi 0), 0 ≤ deriv (fun v : ℝ => g (p.1, v)) p.2))
+    (hnontriv : ¬ ((∀ p ∈ (Set.Ioi 0 ×ˢ Set.Ioi 0), deriv (fun u : ℝ => f (u, p.2)) p.1 = 0) ∧
+        (∀ p ∈ (Set.Ioi 0 ×ˢ Set.Ioi 0), deriv (fun v : ℝ => g (p.1, v)) p.2 = 0))) :
     ¬ ∃ c : ℝ → ℝ × ℝ, IsLimitCycleIn f g c
 
 end WantedExt.Biology.SameSignSelfRegulationWanted
