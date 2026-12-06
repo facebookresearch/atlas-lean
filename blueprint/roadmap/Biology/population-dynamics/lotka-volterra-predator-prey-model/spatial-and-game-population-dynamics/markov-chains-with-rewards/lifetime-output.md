@@ -1,4 +1,4 @@
 # Lifetime Output
 
-Actual lifetime output. Almost-sure absorption makes this a finite sum almost surely.
-On trajectories with a nonsummable reward sequence, `tsum` is totalized to zero.
+The lifetime output `∑_t collectedReward ω t` of a trajectory `ω`, the sum read as `0` when
+the reward sequence is not summable.
