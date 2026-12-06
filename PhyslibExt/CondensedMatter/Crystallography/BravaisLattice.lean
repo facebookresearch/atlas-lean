@@ -380,8 +380,7 @@ noncomputable def relabel (Λ : BravaisLattice) (P : Matrix (Fin 3) (Fin 3) ℤ)
   basisMatrix := Λ.basisMatrix * P.map (Int.cast : ℤ → ℝ)
   det_ne_zero := by
     rw [Matrix.det_mul, ← Int.cast_det]
-    refine mul_ne_zero Λ.det_ne_zero ?_
-    rcases Int.isUnit_iff.mp hP with h | h <;> simp [h]
+    exact mul_ne_zero Λ.det_ne_zero (Int.cast_ne_zero.mpr hP.ne_zero)
 
 /-- The basis matrix of the relabeled lattice is `B * P`. -/
 lemma relabel_basisMatrix (Λ : BravaisLattice) (P : Matrix (Fin 3) (Fin 3) ℤ)
@@ -461,13 +460,10 @@ lemma positions_relabel {F : Type*} [Finite F] [Nonempty F] (X : BravaisCrystal 
     (P : Matrix (Fin 3) (Fin 3) ℤ) (hP : IsUnit P.det) :
     (X.relabel P hP).positions = X.positions := by
   ext x
-  constructor
-  · rintro ⟨⟨n, f⟩, rfl⟩
-    exact ⟨(P *ᵥ n, f), by simp [relabel, position, BravaisLattice.latticeVector_relabel]⟩
-  · rintro ⟨⟨m, f⟩, rfl⟩
-    refine ⟨(P⁻¹ *ᵥ m, f), ?_⟩
-    simp [relabel, position, BravaisLattice.latticeVector_relabel, Matrix.mulVec_mulVec,
-      Matrix.mul_nonsing_inv P hP]
+  have h := fun f => SetLike.ext_iff.mp (X.toBravaisLattice.lattice_relabel P hP) (x - X.offset f)
+  simp only [BravaisLattice.mem_lattice_iff, eq_sub_iff_add_eq] at h
+  simp only [positions, position, Set.mem_range, Prod.exists, exists_comm (α := Fin 3 → ℤ)]
+  exact exists_congr h
 
 /-! ## F. Sites of the Physlib crystal -/
 
