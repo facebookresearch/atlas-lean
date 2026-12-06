@@ -57,4 +57,4 @@ predicting a $16.3\%$ counter-current recirculation overshoot seaward of the wes
 
 - W. H. Munk, *On the wind-driven ocean circulation*, J. Meteorol. 7(2) (1950), 80–93, [DOI:10.1175/1520-0469(1950)007<0080:OTWDOC>2.0.CO;2](https://doi.org/10.1175/1520-0469(1950)007<0080:OTWDOC>2.0.CO;2).
 - G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 19.2, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
-- J. Pedlosky, *Geophysical Fluid Dynamics*, 2nd ed., Springer (1987), Section 5.5, [DOI:10.1007/978-1-4612-4650-3](https://doi.org/10.1007/978-1-4612-4650-3).
+- J. Pedlosky, *Geophysical Fluid Dynamics*, 2nd ed., Springer (1987), Section 5.4, [DOI:10.1007/978-1-4612-4650-3](https://doi.org/10.1007/978-1-4612-4650-3).

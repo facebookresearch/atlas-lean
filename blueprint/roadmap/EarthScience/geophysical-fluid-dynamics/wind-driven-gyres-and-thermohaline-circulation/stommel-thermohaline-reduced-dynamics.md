@@ -34,5 +34,4 @@ None.
 ## Sources
 
 - H. Stommel, *Thermohaline convection with two stable regimes of flow*, Tellus 13(2) (1961), 224–230, [DOI:10.3402/tellusa.v13i2.9491](https://doi.org/10.3402/tellusa.v13i2.9491).
-- P. Cessi, *A simple box model of stochastically forced thermohaline flow*, J. Phys. Oceanogr. 24(9) (1994), 1911–1920, Section 2, [DOI:10.1175/1520-0485(1994)024<1911:ASBMOS>2.0.CO;2](https://doi.org/10.1175/1520-0485(1994)024<1911:ASBMOS>2.0.CO;2).
 - G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 21.3, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

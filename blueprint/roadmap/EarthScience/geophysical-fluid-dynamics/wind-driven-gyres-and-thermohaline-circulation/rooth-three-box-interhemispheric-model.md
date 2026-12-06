@@ -35,5 +35,4 @@ None.
 ## Sources
 
 - C. Rooth, *Hydrology and ocean circulation*, Prog. Oceanogr. 11(2) (1982), 131–149, Section 3, [DOI:10.1016/0079-6611(82)90006-4](https://doi.org/10.1016/0079-6611(82)90006-4).
-- S. Rahmstorf, *On the freshwater forcing and transport of the Atlantic thermohaline circulation*, Climate Dyn. 12(12) (1996), 799–811, Section 2, [DOI:10.1007/s003820050144](https://doi.org/10.1007/s003820050144).
 - G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 21.3, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

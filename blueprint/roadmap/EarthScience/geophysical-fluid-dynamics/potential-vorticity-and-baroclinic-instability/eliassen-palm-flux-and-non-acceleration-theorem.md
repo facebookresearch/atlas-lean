@@ -16,7 +16,7 @@ $$
 
 so the inviscid adiabatic Transformed Eulerian Mean zonal-momentum equation reads $\partial_t \bar{u} - f_0 \bar{v}^* = \nabla \cdot \mathbf{F}$.
 
-**Charney–Drazin non-acceleration theorem.** For small-amplitude linear waves propagating on a steady zonal flow $\bar{u}(y, z)$ with $\bar{q}_y \neq 0$, wave-activity density $A = \overline{(q')^2}/(2\bar{q}_y)$ satisfies the generalized EP conservation law $\partial_t A + \nabla \cdot \mathbf{F} = 0$ in the absence of dissipation, diabatic heating, and critical layers ($\bar{u} - c \neq 0$). Consequently, for steady waves ($\partial_t A = 0$), $\nabla \cdot \mathbf{F} = 0$, the eddy forcing vanishes, and $\partial_t \bar{u} = 0$ with zero residual circulation $(\bar{v}^*, \bar{w}^*) = (0, 0)$ under homogeneous boundary conditions.
+**Charney–Drazin non-acceleration theorem.** For small-amplitude linear waves propagating on a steady zonal flow $\bar{u}(y, z)$ with $\bar{q}_y \neq 0$, wave-activity density $A = \overline{(q')^2}/(2\bar{q}_y)$ satisfies the generalized EP conservation law $\partial_t A + \nabla \cdot \mathbf{F} = 0$ in the absence of dissipation, diabatic heating, and critical layers ($\bar{u} - c \neq 0$, where $c$ is the zonal phase speed of the waves). Consequently, for steady conservative linear waves ($\partial_t A = 0$), $\nabla \cdot \mathbf{F} = 0$, so the eddy forcing in the TEM momentum equation vanishes.
 
 ## Depends on
 
@@ -32,4 +32,4 @@ so the inviscid adiabatic Transformed Eulerian Mean zonal-momentum equation read
 
 - D. G. Andrews and M. E. McIntyre, *Planetary waves in horizontal and vertical shear: The generalized Eliassen–Palm relation and the mean zonal acceleration*, J. Atmos. Sci. 33(11) (1976), 2031–2048, [DOI:10.1175/1520-0469(1976)033<2031:PWIHAV>2.0.CO;2](https://doi.org/10.1175/1520-0469(1976)033<2031:PWIHAV>2.0.CO;2).
 - J. G. Charney and P. G. Drazin, *Propagation of planetary-scale disturbances from the lower into the upper atmosphere*, J. Geophys. Res. 66(1) (1961), 83–109, [DOI:10.1029/JZ066i001p00083](https://doi.org/10.1029/JZ066i001p00083).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 10.2, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Sections 10.2–10.4, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
