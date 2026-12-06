@@ -1,6 +1,6 @@
 # Stationary divisor methods
 
-For each $\delta \in [0, 1]$ the $\delta$-divisor method apportions seats by scaling populations with a common multiplier and rounding up exactly when the fractional part exceeds $\delta$; an apportionment produced by two of these methods is produced by every method in between, and the values of $\delta$ where the output changes are bounded by the complexity of a level in an arrangement of at most $2n - 1$ lines, $n$ being the number of states.
+For each $\delta \in [0, 1]$ the $\delta$-divisor method apportions seats by scaling populations with a common multiplier and rounding up when the fractional part exceeds $\delta$, down when it is below $\delta$, and either way when it equals $\delta$; an apportionment produced by two of these methods is produced by every method in between, and the number of values of $\delta$ in $(0, 1)$ where the output changes is at most the number of vertices of a level in an arrangement of at most $2n - 1$ lines, $n$ being the number of states.
 
 ## Idea
 

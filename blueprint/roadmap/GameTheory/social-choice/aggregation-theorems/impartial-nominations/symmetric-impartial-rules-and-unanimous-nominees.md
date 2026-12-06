@@ -14,7 +14,7 @@ $$\psi(0, n - 2) = \sum_{r=2}^{n} (-1)^r \sum_{a \in A_r(n)} \psi(a) = \frac{1}{
 
 ## Proof depends on
 
-None beyond the statement prerequisites; the proof of Proposition 1 uses only the counting facts in the sketch, each available in Mathlib at the project's pin: the size of $A_r(n)$ by stars and bars (`Sym.card_sym_eq_choose`), orbit sizes under the cyclic shift by the orbit–stabilizer theorem (`MulAction.card_orbit_mul_card_stabilizer_eq_card_group`), the identity $n \binom{n-1}{r-1} = r \binom{n}{r}$, and $\sum_{r=0}^{n} (-1)^r \binom{n}{r} = 0$ for $n \ge 1$ (`Int.alternating_sum_range_choose`).
+None beyond the statement prerequisites; the proof of Proposition 1 uses only the counting facts in the sketch, each available in Mathlib: the size of $A_r(n)$ by stars and bars (`Sym.card_sym_eq_choose`), orbit sizes under the cyclic shift by the orbit–stabilizer theorem (`MulAction.card_orbit_mul_card_stabilizer_eq_card_group`), the identity $n \binom{n-1}{r-1} = r \binom{n}{r}$, and $\sum_{r=0}^{n} (-1)^r \binom{n}{r} = 0$ for $n \ge 1$ (`Int.alternating_sum_range_choose`).
 
 ## Sources
 

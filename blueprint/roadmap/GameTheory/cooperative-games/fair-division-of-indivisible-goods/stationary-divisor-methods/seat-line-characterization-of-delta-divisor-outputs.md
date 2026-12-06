@@ -23,7 +23,7 @@ Conversely, if $\delta > 0$ or $H > n$, then $\lambda_H(\delta) > 0$: all seat v
 
 ## Proof depends on
 
-None beyond the statement prerequisites; the argument above follows the derivation of Observation 2 in the source, which also gives the domain of the remark.
+None beyond the statement prerequisites; the argument above follows the derivation of Observation 2 in the source (Section 3.2, p. 7). The source states Observation 2 for every $\delta \in [0, 1]$; the remark's domain is this page's own, since at $\delta = 0$ with $H < n$ the observation fails, as the remark shows.
 
 ## Sources
 

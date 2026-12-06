@@ -1,6 +1,6 @@
 # Panel selection by sortition
 
-A citizens' assembly is drawn from a pool of volunteers by a randomized algorithm that must output a panel of fixed size meeting upper and lower quotas on features such as gender, age and education; the fairness of the algorithm is judged by the probabilities with which the pool members end up on the panel, and the leximin criterion asks to maximize the smallest such probability, then the second smallest, and so on.
+A citizens' assembly is drawn from a pool of volunteers by a randomized algorithm that must output a panel of fixed size meeting upper and lower quotas on features such as gender, age and education, on an instance that has at least one such panel; the fairness of the algorithm is judged by the probabilities with which the pool members end up on the panel, and the leximin criterion asks to maximize the smallest such probability, then the second smallest, and so on.
 
 ## Idea
 
