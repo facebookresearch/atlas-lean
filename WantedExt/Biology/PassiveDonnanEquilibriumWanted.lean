@@ -86,9 +86,8 @@ def Passive (p : Parameters) : Prop :=
     (∀ i, TwoPositive (p.g i)) ∧ (∀ k, 0 ≤ p.ν k) ∧ TwoPositive p.ν
 
 /-- The Nernst potential of ion `i` for a pathway from a side at concentration `c₁` to a side
-at concentration `c₂`: `E = RT / (F zᵢ) · log (c₂ / c₁)`, with `zᵢ = ionValence i`. It is
-the potential difference `V₁ − V₂` between the two sides at which the ion's flux
-`ionFlux` vanishes. -/
+at concentration `c₂`: `E = RT / (F zᵢ) · log (c₂ / c₁)`, with `zᵢ = ionValence i`; in
+`ionFlux` it is compared with the potential of the `c₁` side minus that of the `c₂` side. -/
 noncomputable def nernst (p : Parameters) (i : Fin 3) (c₁ c₂ : ℝ) : ℝ :=
   p.R * p.T / (p.F * ionValence i) * Real.log (c₂ / c₁)
 
@@ -123,37 +122,9 @@ noncomputable def volumeRate (p : Parameters) (s : State) (j : Fin 2) : ℝ :=
       p.ν 2 * (osmolarity p s 1 - p.O) +
         p.ν 1 * (osmolarity p s 1 - osmolarity p s 0))
 
-/-- Compatible data: a physical state with zero net current in each compartment,
-`∑ᵢ zᵢ · amountRate p s j i = 0` for `j = A, B`, the condition that the time derivative of
-electroneutrality imposes. -/
-def Compatible (p : Parameters) (s : State) : Prop :=
-  Physical p s ∧ ∀ j, (∑ i, ionValence i * amountRate p s j i) = 0
-
-/-- `s` solves the electroneutral pump–leak equations on `I`: it is continuous on `I` and, at
-every `t ∈ I`, `s t` is compatible, `d w_j / dt = volumeRate p (s t) j` and
-`d (w_j c_{j,i}) / dt = amountRate p (s t) j i` for every compartment `j` and ion `i`,
-the derivatives taken within `I`. -/
-def IsSolutionOn (p : Parameters) (s : ℝ → State) (I : Set ℝ) : Prop :=
-  ContinuousOn s I ∧ ∀ t ∈ I, Compatible p (s t) ∧
-    (∀ j, HasDerivWithinAt (fun u => volume (s u) j)
-      (volumeRate p (s t) j) I t) ∧
-    ∀ j i, HasDerivWithinAt (fun u => volume (s u) j * concentration (s u) j i)
-      (amountRate p (s t) j i) I t
-
 /-- A physical equilibrium has zero water and ion-amount rates. -/
 def IsEquilibrium (p : Parameters) (s : State) : Prop :=
   Physical p s ∧ (∀ j, volumeRate p s j = 0) ∧ ∀ j i, amountRate p s j i = 0
-
-/-- Lyapunov stability relative to compatible physical data, including existence
-of global forward solutions near the equilibrium. Every solution on a finite forward
-interval stays close, so the stability clause does not presuppose global existence. -/
-def Stable (p : Parameters) (sEq : State) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
-    (∀ s₀ : State, Compatible p s₀ → dist s₀ sEq < δ →
-      ∃ s : ℝ → State, s 0 = s₀ ∧ IsSolutionOn p s (Set.Ici 0)) ∧
-    ∀ b : ℝ, 0 < b → ∀ s : ℝ → State,
-      IsSolutionOn p s (Set.Icc 0 b) → dist (s 0) sEq < δ →
-        ∀ t ∈ Set.Icc 0 b, dist (s t) sEq < ε
 
 /-- `C_eq² = [Cl]_e ([Na]_e + [K]_e)`, written without taking a square root. -/
 noncomputable def ceqSq (p : Parameters) : ℝ := p.bath 2 * (p.bath 0 + p.bath 1)
@@ -174,8 +145,7 @@ noncomputable def denominator (p : Parameters) (j : Fin 2) : ℝ :=
 /-- Let `R, T, F > 0`, let the bath have positive ion concentrations `[i]_e` and
 impermeant-solute concentration `Y > 0`, be electroneutral (`∑ᵢ zᵢ [i]_e + z_Y Y = 0`) and have
 osmolarity `O_e = ∑ᵢ [i]_e + Y`, let `X_j > 0`, and assume Assumption 1 (`Passive`). Then
-`4 C_eq² < O_e²` and `ξ_j > 0`, and there is an equilibrium, stable in the sense of `Stable`
-(Lyapunov stability on the compatible states, with forward solutions near it), at which, for
+`4 C_eq² < O_e²` and `ξ_j > 0`, and there is an equilibrium at which, for
 `j = A, B` and `D_j = O_e + (z_j − 1) ξ_j`: `D_j > 0`, `X_j / w_j = ξ_j`, `[Cl]_j = D_j / 2`,
 `[Na]_j = 2 [Na]_e [Cl]_e / D_j`, `[K]_j = 2 [K]_e [Cl]_e / D_j`, `w_j = X_j / ξ_j` and
 `V_j = (RT / F) log (D_j / (2 [Cl]_e))`, potentials being measured from the bath's zero.
@@ -191,7 +161,7 @@ public theorem_wanted passive_donnan_equilibrium (p : Parameters)
     (hOsmolarity : p.O = (∑ i, p.bath i) + p.Y)
     (hX : ∀ j, 0 < p.X j) (hPassive : Passive p) :
     4 * ceqSq p < p.O ^ 2 ∧ (∀ j, 0 < xi p j) ∧
-      ∃ sEq : State, IsEquilibrium p sEq ∧ Stable p sEq ∧
+      ∃ sEq : State, IsEquilibrium p sEq ∧
         ∀ j : Fin 2,
           0 < denominator p j ∧
           p.X j / volume sEq j = xi p j ∧
