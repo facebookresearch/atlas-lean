@@ -67,9 +67,9 @@ def RelaxFeasible (m n : ℕ)
     (∀ r s : Fin m × Bool, 0 ≤ ((L * X * Matrix.transpose L) r s)) ∧
     X.PosSemidef
 
-/-- The dual of the relaxation at objective `Qobj`: `Qobj` dominates the combination of
-the `e₁ e₁ᵀ` term, the `Qᵢ` terms, the `L` terms and the `Lᵀ S L` term, with `r ≥ 0`,
-`S ≥ 0` entrywise and zero diagonal. -/
+/-- **Dual feasibility for the relaxation** at objective `Qobj`: for multipliers `γ`, `λᵢ`,
+`r` and `S`, the matrix `Qobj − (γ e₁ e₁ᵀ + Σᵢ λᵢ Qᵢ + e₁ (Lᵀ r)ᵀ + (Lᵀ r) e₁ᵀ + Lᵀ S L)` is
+positive semidefinite, with `r ≥ 0` and `S ≥ 0` entrywise and `S` zero on the diagonal. -/
 def DualFeasible (m n : ℕ)
     (Qobj : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (Q : Fin n → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
@@ -86,11 +86,11 @@ def DualFeasible (m n : ℕ)
     (∀ a : Fin m × Bool, S a a = 0)
 
 /-- **Semidefinite relaxation for steady-state data consistency** (Kuepfer–Sauer–Parrilo
-2007, Proposition, Equations 1 to 8 and 16 to 20). For a mass-action model whose
+2007, Equations 1 to 8 and 16 to 20). For a mass-action model whose
 steady-state equations are quadratic in the concentrations `y`, written `xᵀ Qᵢ x = 0`
 with `x = (1, y)` and symmetric `Qᵢ`, and measured totals `M y = b` imposed with relative
-accuracy `ε`, the lifting `X = x xᵀ` with `X₀₀ = 1`, `L X e₁ ≥ 0`, `L X Lᵀ ≥ 0`
-entrywise and `X ⪰ 0` is a convex relaxation: its feasible set is convex and contains
+accuracy `ε`, the lifting `X = x xᵀ` with `Tr (Qᵢ X) = 0`, `X₀₀ = 1`, `L X e₁ ≥ 0`,
+`L X Lᵀ ≥ 0` entrywise and `X ⪰ 0` is a convex relaxation: its feasible set is convex and contains
 the lifting of every consistent steady state; every feasible rank-one point `X = x xᵀ`
 with `x₀ = 1` projects to a steady state consistent with the data; and for zero
 objective, any dual feasible point with positive value certifies that both the relaxation

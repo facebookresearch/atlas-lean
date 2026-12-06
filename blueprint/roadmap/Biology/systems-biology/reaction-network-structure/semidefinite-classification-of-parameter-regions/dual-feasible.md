@@ -1,5 +1,5 @@
-# Dual Feasible
+# Dual feasibility for the relaxation
 
-The dual of the relaxation at objective `Qobj`: `Qobj` dominates the combination of
-the `e₁ e₁ᵀ` term, the `Qᵢ` terms, the `L` terms and the `Lᵀ S L` term, with `r ≥ 0`,
-`S ≥ 0` entrywise and zero diagonal.
+**Dual feasibility for the relaxation** at objective `Qobj`: for multipliers `γ`, `λᵢ`,
+`r` and `S`, the matrix `Qobj − (γ e₁ e₁ᵀ + Σᵢ λᵢ Qᵢ + e₁ (Lᵀ r)ᵀ + (Lᵀ r) e₁ᵀ + Lᵀ S L)` is
+positive semidefinite, with `r ≥ 0` and `S ≥ 0` entrywise and `S` zero on the diagonal.

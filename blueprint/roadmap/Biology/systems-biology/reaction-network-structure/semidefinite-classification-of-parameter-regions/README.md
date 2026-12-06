@@ -13,4 +13,4 @@ Convex relaxations of the polynomial steady-state equations of mass-action model
 - [Is Steady](is-steady.md)
 - [Data Bounds](data-bounds.md)
 - [Relax Feasible](relax-feasible.md)
-- [Dual Feasible](dual-feasible.md)
+- [Dual feasibility for the relaxation](dual-feasible.md)
