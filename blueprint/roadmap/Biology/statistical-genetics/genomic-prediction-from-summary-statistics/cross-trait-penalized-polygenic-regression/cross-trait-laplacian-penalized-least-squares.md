@@ -22,19 +22,19 @@ the first sum running over unordered pairs of distinct individual-level traits.
 
 **Properties.** With $\lambda_2 = 0$ the problem separates into $K$ independent penalized regressions. As $\gamma \to \infty$ the MCP tends to the Lasso. With the Lasso penalty the objective is convex for every $\lambda_1, \lambda_2 \ge 0$.
 
-## Depends on
+## Expansion
+
+The quadratic penalty is $\frac{\lambda_2}{2}\sum_j \beta_{\cdot j}^{\top}L_j\beta_{\cdot j}$ for the weighted graph Laplacian $L_j$ of the trait-similarity graph at SNP $j$ (plus a pull toward fixed anchors $\hat s_{mj}$), so it shrinks differences between a SNP's effects on related traits rather than the effects themselves; large $\lambda_2$ forces shared effects, which helps when traits share causal variants with similar effects. Because the squared loss and the Laplacian form are convex and the Lasso is convex, the Lasso version has no spurious local minima; the MCP trades this for less shrinkage bias on large effects. Tuning parameters are chosen by cross-validation on the primary trait only, using all secondary-trait individuals in every fold except those who also carry primary-trait data. In applications all weights were set to $a_{kk'j} = 1$.
+
+Statement prerequisites:
 
 - [Lasso objective](../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/lasso.md): the Lasso sparsity penalty
 - [Residual sum of squares](../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/rss.md): the least-squares loss of each trait
 
-## Proof depends on
+Proof prerequisites:
 
 - [Convexity of the lasso objective](../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/convex-on-lasso.md): convexity of the Lasso version
 - [Weighted graph Laplacians and the Leroux precision matrix](../../../../Probability/linear-models-multivariate/gaussian-graphical-models/dot-product-laplacian-mul-vec-and-pos-de.md): the cross-trait penalty is a positive semidefinite Laplacian quadratic form, hence convex
-
-## Expansion
-
-The quadratic penalty is $\frac{\lambda_2}{2}\sum_j \beta_{\cdot j}^{\top}L_j\beta_{\cdot j}$ for the weighted graph Laplacian $L_j$ of the trait-similarity graph at SNP $j$ (plus a pull toward fixed anchors $\hat s_{mj}$), so it shrinks differences between a SNP's effects on related traits rather than the effects themselves; large $\lambda_2$ forces shared effects, which helps when traits share causal variants with similar effects. Because the squared loss and the Laplacian form are convex and the Lasso is convex, the Lasso version has no spurious local minima; the MCP trades this for less shrinkage bias on large effects. Tuning parameters are chosen by cross-validation on the primary trait only, using all secondary-trait individuals in every fold except those who also carry primary-trait data. In applications all weights were set to $a_{kk'j} = 1$.
 
 ## Sources
 
