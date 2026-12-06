@@ -194,6 +194,10 @@ be a finite abelian group and let $x \in R$. Parties and shares are indexed modu
   $s_0 + s_1 + s_2 = x$, the pair $(s_i, s_{i+1})$ is uniform on $R \times R$, so its
   distribution is the same for every $x$.
 
+Source's version: Wagh et al. define the sharing modulo an integer $m$, the shares being "otherwise
+random"; Evans, Kolesnikov and Rosulek state the hiding for 3-out-of-3 additive sharing "in an
+appropriate ring, such as Z2 for Boolean circuits".
+
 Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.1,
 p. 193, for the sharing; both properties are derived here. Evans, Kolesnikov and Rosulek,
 *A Pragmatic Introduction to Secure Multi-Party Computation*, NOW Publishers (2018), §7.1.2,
@@ -261,8 +265,11 @@ $z_i = x_iy_i + x_{i+1}y_i + x_iy_{i+1}$, indices modulo $3$.
 Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2
 ($\Pi_{\mathrm{Mult}}$), p. 193, which states for shares modulo $m$ that the parties compute the
 local products locally, that these form a 3-out-of-3 sharing of the product and that resharing
-with a 3-out-of-3 sharing of zero gives a 2-out-of-3 sharing of it; the sum of the nine products
-and the last point are derived here. -/
+with a 3-out-of-3 sharing of zero gives a 2-out-of-3 sharing of it. Evans, Kolesnikov and Rosulek,
+*A Pragmatic Introduction to Secure Multi-Party Computation*, NOW Publishers (2018), §7.1.2,
+p. 129 in the authors' copy (version of June 11, 2022), state the sum of the nine products and the
+last point informally: "it suffices to compute all terms" $x_a \cdot y_b$, and the parties add "a
+random additive sharing of zero" to obtain "an independent sharing of xy". -/
 theorem reshare_spec [CommRing R] (x y : Fin 3 → R) :
     ∑ i, localProducts x y i = ∑ j, ∑ j', x j * y j' ∧
     ∑ i, localProducts x y i = (∑ j, x j) * ∑ j, y j ∧
@@ -299,11 +306,14 @@ value $j \in C$, the values $\alpha_i = F(k_i, j) - F(k_{i-1}, j)$ satisfy
 $\alpha_0 + \alpha_1 + \alpha_2 = 0$. There is a map $g$ such that $\alpha_i = g((k_i, k_{i-1}), j)$
 for all $k$, $j$ and every party $i$.
 
+Source's version: Wagh et al. compute $\alpha_i = F_{k_i}(\mathrm{cnt}) - F_{k_{i-1}}(\mathrm{cnt})$
+modulo $L$, for $F$ a PRF in §3.2 and "any seeded PNRG" in Figure 6; Evans, Kolesnikov and Rosulek
+index the keys the other way, for a pseudorandom function with values in a field.
+
 Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2
 (correlated randomness), p. 193, and Figure 6 ($\Pi_{\mathrm{Prep}}$), p. 207; Evans, Kolesnikov
 and Rosulek, *A Pragmatic Introduction to Secure Multi-Party Computation*, NOW Publishers (2018),
-§7.1.2, p. 130 in the authors' copy (version of June 11, 2022), with the keys indexed the other
-way, for a pseudorandom function with values in a field. -/
+§7.1.2, p. 130 in the authors' copy (version of June 11, 2022). -/
 theorem prfZeroSharing_spec [AddCommGroup R] {K C : Type*} (F : K → C → R) :
     (∀ (k : Fin 3 → K) (j : C), ∑ i, prfZeroSharing F k j i = 0) ∧
     ∃ g : K × K → C → R, ∀ (k : Fin 3 → K) (j : C) (i : Fin 3),
