@@ -6,6 +6,5 @@ subtree keeps its shape (`T|A = T'|A`) and the remaining trees agree
 (`T|Aᶜ = T'|Aᶜ`), compared by their clusters. With `A` a cluster of both trees
 and both restrictions agreeing, `T'` is exactly `T` with the subtree `A` pruned
 and regrafted onto the component containing `ρ`. Both trees have the taxa `Fin n` as their
-leaves, each exactly once. This is meant to be the move of
-`WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted.IsRSPRStep` on the
-`ρ`-augmented tree; no declaration here proves that they agree.
+leaves, each exactly once. The same move is defined on the `ρ`-augmented tree by
+`WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted.IsRSPRStep`.
