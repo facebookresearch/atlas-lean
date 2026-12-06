@@ -13,6 +13,9 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Tactic.NormNum
 
+/-! Tests for the equality polynomial: its values on and off the Boolean cube, and the
+interpolation identity, whose degree bound cannot be dropped. -/
+
 namespace MvPolynomial
 
 -- On Boolean points the equality polynomial is the indicator of `x = y`.

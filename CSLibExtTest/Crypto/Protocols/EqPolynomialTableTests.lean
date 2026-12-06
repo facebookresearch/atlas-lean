@@ -11,9 +11,10 @@ module
 import CSLibExt.Crypto.Protocols.EqPolynomialTable
 import Mathlib.Tactic.NormNum
 
-namespace Cslib.Crypto.Protocols.EqPolynomialTable
+/-! Tests for the table of equality-polynomial values: the order of its entries, a computed
+table and its cost. -/
 
-open Cslib.Algorithms.Lean
+namespace Cslib.Crypto.Protocols.EqPolynomialTable
 
 -- The points of `{0, 1}^2`, in lexicographic order.
 example : cube 2 = [![false, false], ![false, true], ![true, false], ![true, true]] := by
