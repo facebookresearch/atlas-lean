@@ -13,6 +13,7 @@ Statistical models, scores and significance tests for functional-genomics measur
 - [Overdispersion in NEBULA's negative binomial–gamma mixed model](overdispersion-in-nebula-s-negative-binomial-gam/README.md)
 - [Population distributions of splicing levels](population-distributions-of-splicing-levels/README.md)
 - [Reference transcript abundance](reference-transcript-abundance/README.md)
+- [Residual over-dispersion regression in BASiCS](residual-over-dispersion-regression-in-basics/README.md)
 - [Interaction scoring from affinity purification](interaction-scoring-from-affinity-purification/README.md)
 - [Significance of signed causal graph predictions](significance-of-signed-causal-graph-predictions/README.md)
 - [Intron-cluster splicing quantification](intron-cluster-splicing-quantification/README.md)

@@ -19,7 +19,8 @@ By contrast, satisfiability without the RDA in the epistemic free description lo
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../alc-description-logic/concept.md)
+- [Interpretation](../alc-description-logic/interpretation.md)
 - [Formulas of linear temporal logic](../../temporal-logic/linear-temporal-logic/formula.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

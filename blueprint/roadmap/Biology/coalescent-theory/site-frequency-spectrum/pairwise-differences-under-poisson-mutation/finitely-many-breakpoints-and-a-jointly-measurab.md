@@ -17,7 +17,7 @@ The finiteness comes from the occupation estimate $\mathbb{E} \int_0^{T_1} K_s\,
 
 ## Proof depends on
 
-- [A Markov kernel run on a Poisson clock is a pure-jump Markov process](../../../../Probability/markov-chains/construction-of-markov-chains/uniformized-pure-jump-markov-process-on-a-polish.md)
+- [Expected marked ring count at a stopping time](../../../../Probability/markov-chains/construction-of-markov-chains/expected-marked-jump-count-at-a-stopping-time.md)
 
 ## Expansion
 
