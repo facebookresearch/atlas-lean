@@ -18124,6 +18124,7 @@
 "ControlTheory.RatMatrix.rationalTransferMatrix_apply_mul_charpoly": "2ee1f049bd8a1833",
 "ControlTheory.RatMatrix.rationalTransferMatrix_spec": "23e8397aeb7a1b3e",
 "ControlTheory.StateSpaceCoeffs": "2cca4f88a6f90dbf",
+"ControlTheory.StateSpaceCoeffs.dissipation_and_gain_certificate": "2b3cb7139ef13c18",
 "ControlTheory.StateSpaceCoeffs.dtOutput": "d90d482f5b6ad2e3",
 "ControlTheory.StateSpaceCoeffs.dtOutput_closedForm": "df42602e193fe651",
 "ControlTheory.StateSpaceCoeffs.dtTraj": "d2208aa9f5eaf046",
