@@ -167230,6 +167230,7 @@
 "WantedExt.Biology.WaveInstabilityWanted.HasUnstableNonrealPair": "f9654f45cc9cfacc",
 "WantedExt.Biology.WaveInstabilityWanted.HasWaveInstability": "92bb1643aa6f946d",
 "WantedExt.Biology.WaveInstabilityWanted.waveInstability_needs_three_components": "2afd87fc647ea295",
+"WantedExt.Biology.WeightedBonferroniWanted.weightedBonferroniRejections_spec": "45c5f3117afa5f0f",
 "WantedExt.Biology.WeightedEfficiencyWanted.pathLength": "8276c5033fb6279a",
 "WantedExt.Biology.WeightedEfficiencyWanted.weightedCost": "1ab69c3498fbb778",
 "WantedExt.Biology.WeightedEfficiencyWanted.weightedGlobalEfficiency": "67779f5155ec3418",
