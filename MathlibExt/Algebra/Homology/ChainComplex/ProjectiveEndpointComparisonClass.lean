@@ -161,7 +161,7 @@ theorem exists_unique_projective_endpoint_comparison_class
     intro n
     cases n with
     | zero =>
-        simpa only [single₀_map_f_zero] using (inferInstance : Mono B.f)
+        simpa only [single₀_obj_zero, single₀_map_f_zero] using (inferInstance : Mono B.f)
     | succ n =>
         refine ⟨fun g h _ => ?_⟩
         exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0 B.X₁
