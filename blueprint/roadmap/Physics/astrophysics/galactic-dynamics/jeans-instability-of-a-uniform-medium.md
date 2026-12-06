@@ -12,14 +12,6 @@ $$\omega^2 = c_s^2 |k|^2 - 4\pi G\rho_0 .$$
 
 Then $P = -4\pi GC/|k|^2$, and $V = (\omega C/(\rho_0|k|^2))\, k$ when $\omega \ne 0$. Consequently, with $k_J = \sqrt{4\pi G\rho_0}/c_s$: for $|k| > k_J$ the modes oscillate; for $|k| < k_J$ there is a mode growing as $e^{\gamma t}$ with $\gamma = \sqrt{4\pi G\rho_0 - c_s^2|k|^2}$. The Jeans length is $\lambda_J = 2\pi/k_J = \sqrt{\pi c_s^2/(G\rho_0)}$, and the Jeans mass in the convention $M_J = \tfrac43\pi\rho_0\lambda_J^3$ is $\tfrac43\pi\rho_0(\pi c_s^2/(G\rho_0))^{3/2}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Substitute the plane waves: Poisson's equation gives $-|k|^2P = 4\pi GC$, continuity gives $\omega C = \rho_0\, k\cdot V$, and the momentum equation gives $\omega V = k\,(c_s^2C/\rho_0 + P)$. For $\omega \ne 0$, $V$ is parallel to $k$ and eliminating it gives the dispersion relation. For $\omega = 0$ the momentum equation forces $c_s^2 C/\rho_0 + P = 0$, which is the dispersion relation at $\omega = 0$, and continuity forces $k\cdot V = 0$. Conventions for the Jeans mass differ by numerical factors (a sphere of radius $\lambda_J$ or $\lambda_J/2$); for a collisionless system $c_s$ is replaced by the velocity dispersion and the dispersion relation changes, though the scale does not.
