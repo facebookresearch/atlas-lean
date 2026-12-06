@@ -83,7 +83,7 @@ theorem_wanted feasible_oddCycleBudget_even_size (k : ℕ) {p : List ℕ}
 /-- **Odd-size diameter bound.** Every framed permutation of `2k + 1` interior elements can
 be sorted within the odd-cycle budget at `2k + 2`. The odd-cycle count can be zero. This is the
 bound that Theorem 36 gives for odd size; the source's Corollary 37 states the budget at
-`2k + 1`, which follows from Theorem 36 only when there is at least one odd cycle.
+`2k + 1`, which Theorem 36 gives when there is at least one odd cycle.
 
 Source: Silva, Kowada, Rocco and Walter, arXiv:2001.11570v9, Theorem 36 and Corollary 37. -/
 theorem_wanted feasible_oddCycleBudget_odd_size (k : ℕ) {p : List ℕ}
@@ -161,7 +161,7 @@ the minimum feasible length.
 
 This counts RAM instructions, not bit operations, and specifies the program's input and
 output rather than its internal preprocessing. Source: Silva, Kowada, Rocco and Walter,
-arXiv:2001.11570, Theorems 38 and 39. -/
+arXiv:2001.11570v9, Theorems 38 and 39. -/
 theorem_wanted exists_ram_eleven_eighths_sorter :
     ∃ (prog : List RAMInstr) (C : ℕ), 0 < C ∧ ∀ (n : ℕ) (p : List ℕ),
       p.length = n + 2 → WellFormed (p, 0) →
