@@ -21,7 +21,7 @@ length exactly `q`, and a pair with different compositions that is not related.
 
 namespace CSLibExtTest.Biology.ComputationalBiology.QGram
 
-open WantedExt.Biology.ComputationalBiology.QGramWanted
+open Cslib.Biology.ComputationalBiology.QGram
 open Cslib.Bioinformatics.Assembly.DeBruijn
 
 example : Related 2 ([0, 1, 0] : List ℕ) [1, 0, 1] := by
