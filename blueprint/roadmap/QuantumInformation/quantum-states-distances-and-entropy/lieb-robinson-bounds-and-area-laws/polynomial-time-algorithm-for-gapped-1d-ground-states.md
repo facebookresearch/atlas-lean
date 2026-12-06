@@ -10,7 +10,7 @@ $$
 n^{c(d, \varepsilon_0, \gamma)} \cdot \operatorname{poly}\!\left(\frac{n}{\eta}\right),
 $$
 
-that with probability at least $1 - 1/\operatorname{poly}(n)$ outputs a matrix product state $|\Gamma\rangle$ of polynomial bond dimension satisfying $|\langle \Omega | \Gamma \rangle| \ge 1 - \eta$ (hence trace distance $\sqrt{1 - |\langle \Omega | \Gamma \rangle|^2} \le \sqrt{2\eta}$), where $c(d, \varepsilon_0, \gamma) = 2^{O(\log^3 d / \gamma) + O(\varepsilon_0 / \gamma)}$. Thus for fixed $d$, constant spectral gap $\gamma = \Omega(1)$ and constant ground-state energy $\varepsilon_0$, the 1D gapped ground-state problem is classically solvable in randomized polynomial time—contrasting with general 1D local Hamiltonians without a constant-gap promise, which are $\mathrm{QMA}$-complete (Aharonov–Gottesman–Irani–Kempe 2007).
+that with probability at least $1 - 1/\operatorname{poly}(n)$ outputs a matrix product state $|\Gamma\rangle$ of polynomial bond dimension satisfying $|\langle \Omega | \Gamma \rangle| \ge 1 - \eta$, where $c(d, \varepsilon_0, \gamma) = 2^{O(\log^3 d / \gamma) + O(\varepsilon_0 / \gamma)}$. Thus for fixed $d$, constant spectral gap $\gamma = \Omega(1)$ and constant ground-state energy $\varepsilon_0$, the 1D gapped ground-state problem is classically solvable in randomized polynomial time—contrasting with general 1D local Hamiltonians without a constant-gap promise, which are $\mathrm{QMA}$-complete (Aharonov–Gottesman–Irani–Kempe 2007).
 
 ## Expansion
 
