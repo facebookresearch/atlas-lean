@@ -68,13 +68,11 @@ measures track surprisal, and for which model $P$, is an empirical question; Hal
 (2016) reviews reported evidence from eye tracking, event-related potentials and
 functional MRI.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Surprisal of an outcome](../../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/surprisal.md) for the bit convention.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
