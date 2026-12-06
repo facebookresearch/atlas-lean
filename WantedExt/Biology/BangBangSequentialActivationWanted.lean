@@ -27,8 +27,10 @@ open MathlibExt.Biology.Dynamics.SystemsBiology
 
 namespace WantedExt.Biology.BangBangSequentialActivationWanted
 
-/-- The rate factor for reaction `i`, with constant feeding substrate `x₀` and intermediate
-concentrations `x j = x_{j+1}`. The enzyme-linear reaction rates are given by `flux`. -/
+/-- The rate factor of reaction `i` in a pathway with `n` intermediates: `w₀(x₀)` for reaction
+`0`, where `x₀` is the constant concentration of the feeding substrate, and `wᵢ(xᵢ)` for reaction
+`i ≥ 1`, where `xᵢ` is the intermediate that reaction `i` consumes. Reaction `i` runs at the rate
+`vᵢ = wᵢ(xᵢ) uᵢ`, linear in its enzyme concentration `uᵢ`. -/
 def rateLaw (n : ℕ) (x₀ : ℝ) (w : Fin (n + 1) → ℝ → ℝ)
     (i : Fin (n + 1)) (x : Fin n → ℝ) : ℝ :=
   w i (Fin.cases x₀ x i)
@@ -44,9 +46,13 @@ def IsPiecewiseContinuous (n : ℕ) (T : ℝ) (u : ℝ → Fin (n + 1) → ℝ) 
           Tendsto u (𝓝[Ioo (σ j.castSucc) (σ j.succ)] (σ j.castSucc)) (𝓝 a) ∧
           Tendsto u (𝓝[Ioo (σ j.castSucc) (σ j.succ)] (σ j.succ)) (𝓝 b)
 
-/-- Admissible activation from rest to a state sustaining positive flux `V`. The balance
-equations use integrals to allow jumps in the control. Continuity identifies `x T` with the
-left terminal limit. Positive terminal rate factors make the steady-state quotients meaningful. -/
+/-- An admissible activation with enzyme budget `E` and target flux `V`: a final time `T > 0`;
+a piecewise continuous control `u` on `[0, T]` with `uᵢ(t) ≥ 0` and `∑ᵢ uᵢ(t) ≤ E`; and a state
+`x`, continuous and nonnegative on `[0, T]`, with `x(0) = 0`, whose balance terms
+`v_{j-1} - v_j` (where `vᵢ = wᵢ(xᵢ) uᵢ`) are integrable on `[0, T]` and satisfy
+`x_j(t) = ∫₀ᵗ (v_{j-1}(s) - v_j(s)) ds` for `t ∈ [0, T]` and `j = 1, …, n`; and at the end
+`wᵢ(xᵢ(T)) > 0` for every reaction and `∑ᵢ V / wᵢ(xᵢ(T)) ≤ E`. The integral form allows jumps
+in the control; by continuity `x(T)` is the left limit `x(T⁻)`. -/
 def IsAdmissible (n : ℕ) (x₀ E V : ℝ) (w : Fin (n + 1) → ℝ → ℝ)
     (T : ℝ) (u : ℝ → Fin (n + 1) → ℝ) (x : ℝ → Fin n → ℝ) : Prop :=
   0 < T ∧ IsPiecewiseContinuous n T u ∧ ContinuousOn x (Icc 0 T) ∧ x 0 = 0 ∧
@@ -62,12 +68,13 @@ def IsAdmissible (n : ℕ) (x₀ E V : ℝ) (w : Fin (n + 1) → ℝ → ℝ)
     (∀ i, 0 < rateLaw n x₀ w i (x T)) ∧
     ∑ i, V / rateLaw n x₀ w i (x T) ≤ E
 
-/-- Time plus weighted enzyme usage during activation. -/
+/-- Time plus weighted enzyme usage during activation, `∫₀ᵀ (1 + ∑ᵢ αᵢ uᵢ(t)) dt`. -/
 noncomputable def activationCost (n : ℕ) (α : Fin (n + 1) → ℝ)
     (T : ℝ) (u : ℝ → Fin (n + 1) → ℝ) : ℝ :=
   ∫ t in 0..T, 1 + ∑ i, α i * u t i
 
-/-- The half-open activation interval of reaction `i`; `τ` includes the initial time. -/
+/-- The activation interval `[τᵢ, τᵢ₊₁)` of reaction `i`, for switching times
+`τ₀ < τ₁ < ⋯ < τₙ`. -/
 def activationInterval {n : ℕ} (τ : Fin (n + 1) → ℝ) (i : Fin n) : Set ℝ :=
   Ico (τ i.castSucc) (τ i.succ)
 

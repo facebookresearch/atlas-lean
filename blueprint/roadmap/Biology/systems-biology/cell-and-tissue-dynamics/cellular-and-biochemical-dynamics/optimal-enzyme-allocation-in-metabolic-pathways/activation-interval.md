@@ -1,3 +1,4 @@
 # Activation Interval
 
-The half-open activation interval of reaction `i`; `τ` includes the initial time.
+The activation interval `[τᵢ, τᵢ₊₁)` of reaction `i`, for switching times
+`τ₀ < τ₁ < ⋯ < τₙ`.
