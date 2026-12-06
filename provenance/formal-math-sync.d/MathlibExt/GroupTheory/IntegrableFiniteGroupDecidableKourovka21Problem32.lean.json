@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/IntegrableFiniteGroupDecidableKourovka21Problem32.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2bf1a8532956b8244da8072647b084002fdb9d00d550589a51e25743be10cd18", "rationale": "Moved `IsIntegrableGroupTable`, `integrabilityDecidable` from WantedExt/GroupTheory/IntegrableFiniteGroupDecidableKourovka21Problem32Wanted.lean when `integrabilityDecidable_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
