@@ -20,7 +20,8 @@ the coordinate Poisson condition, the induced bracket of observables, and the to
 
 Source: A. Ballesteros, A. Blasco and I. Gutierrez-Sagredo, "Hamiltonian structure of
 compartmental epidemiological models", Physica D 413 (2020), 132656,
-https://doi.org/10.1016/j.physd.2020.132656, Section 2 and Proposition 2.
+https://doi.org/10.1016/j.physd.2020.132656, Section 3 (Proposition 2, eqs. (30)–(33)) and the
+Appendix (eqs. (82)–(85)).
 -/
 
 @[expose] public section
