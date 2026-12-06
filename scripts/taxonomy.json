@@ -25083,6 +25083,7 @@
   "WantedExt/GroupTheory/FreeBurnsideCyclicAutomorphismFixedPointKourovka17Problem70Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Free Burnside groups"},
   "WantedExt/GroupTheory/FreeByCyclicConjugacySeparableKourovka19Problem41Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Conjugacy separability"},
   "WantedExt/GroupTheory/FreeGroupAutomorphismFixedPointKourovka10Problem25Wanted": {"to": "GroupTheory/free-groups/automorphisms-of-free-groups", "title": "Fixed subgroups of free group automorphisms"},
+  "WantedExt/GroupTheory/FreeGroupCayleyTreeWanted": {"to": "GroupTheory/free-groups", "title": "Free groups and actions on trees"},
   "WantedExt/GroupTheory/FreeGroupCharacteristicQuotientRankKourovka17Problem62Wanted": {"to": "GroupTheory/free-groups/subgroups-of-free-groups", "title": "Characteristic quotients of free groups"},
   "WantedExt/GroupTheory/FreeGroupIsolatedBiOrderKourovka12Problem51Wanted": {"to": "GroupTheory/orderable-groups", "title": "Isolated orders on free groups"},
   "WantedExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10Wanted": {"to": "GroupTheory/permutation-groups/infinite-permutation-groups", "title": "Free groups in the infinite symmetric group"},

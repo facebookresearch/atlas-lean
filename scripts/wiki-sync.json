@@ -98196,6 +98196,7 @@
 "MathlibExt.GroupTheory.FreeGroupAutomorphismFixedPointKourovka10Problem25Wanted.endo": "a268e059f6689041",
 "MathlibExt.GroupTheory.FreeGroupCayleyHamiltonKourovka17Problem32Wanted.freeGroupCayleyHamilton": "c84310aff81f0c04",
 "MathlibExt.GroupTheory.FreeGroupCayleyHamiltonKourovka17Problem32Wanted.freeGroupCayleyHamilton_refuted": "0420c90174c54f55",
+"MathlibExt.GroupTheory.FreeGroupCayleyTreeWanted.isTree_cayleyGraph_of_freeGroupBasis": "ac493acca79a3765",
 "MathlibExt.GroupTheory.FreeGroupCharacteristicQuotientRankKourovka17Problem62Wanted.characteristicQuotientFewerGenerators": "8f8032b932d22d3c",
 "MathlibExt.GroupTheory.FreeGroupCharacteristicQuotientRankKourovka17Problem62Wanted.characteristicQuotientFewerGenerators_holds": "82320011d82d789b",
 "MathlibExt.GroupTheory.FreeGroupCharacteristicSimpleQuotientKourovka6Problem45Wanted.freeGroupInfiniteSimpleCharacteristicQuotient": "1c1624035cdd5b60",
