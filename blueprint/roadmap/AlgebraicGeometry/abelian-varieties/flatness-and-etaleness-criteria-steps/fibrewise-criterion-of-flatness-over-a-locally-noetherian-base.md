@@ -15,11 +15,13 @@ rings $R_{\mathfrak p} \to A_{\mathfrak q \cap A} \to B_{\mathfrak q}$, so the
 [Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md) makes $B_{\mathfrak q}$ flat
 over $A_{\mathfrak q \cap A}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for flatness
 
-## Proof depends on
+Proof prerequisites:
 
 - [Fibrewise criterion of flatness, Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md)
 
