@@ -24,8 +24,12 @@ Cauchy product
 $(r_1 \cdot r_2, w) = \sum_{w = uv} (r_1, u)(r_2, v)$ sums over the $|w| + 1$ factorizations of
 $w$, which makes the series a semiring whose unit is the characteristic series of
 $\{\varepsilon\}$. This file adds supports, characteristic series, the Hadamard product,
-monomials, proper series and their iteration. The semiring $S$ is Mathlib's `Semiring`, and the
-alphabet need not be finite.
+monomials, proper series and their iteration. For a proper series the coefficient $(r^n, w)$
+vanishes once $n > |w|$ (`coeff_pow_eq_zero_of_length_lt`), so the powers form a locally finite
+family and $r^*$ is its sum, as in Droste and Kuske, §4. The monomials $s\,a$ with
+$a \in \Sigma \cup \{\varepsilon\}$, `single (of a) s` and `single 1 s`, generate the rational
+series (Definition 4.1); a monomial in general may be supported on a longer word. The semiring
+$S$ is Mathlib's `Semiring`, and the alphabet need not be finite.
 
 ## References
 
@@ -41,11 +45,9 @@ namespace Cslib.Automata
 
 open FreeMonoid TotalMonoidAlgebra
 
-/-- **Formal power series on a free monoid.** The series $r : \Sigma^* \to S$ over a semiring $S$,
-written $S\langle\langle\Sigma^*\rangle\rangle$: the total monoid algebra of the free monoid
-$\Sigma^*$, with pointwise addition and the Cauchy product
-$(r_1 \cdot r_2, w) = \sum_{w = uv} (r_1, u)(r_2, v)$, a semiring with unit $1_{\{\varepsilon\}}$
-(Droste and Kuske, §4). The coefficient $(r, w)$ is `r.coeff w`. -/
+/-- **Formal power series on a free monoid.** The series over a semiring $S$, the maps
+$r : \Sigma^* \to S$ from words to coefficients, written $S\langle\langle\Sigma^*\rangle\rangle$:
+the total monoid algebra of the free monoid $\Sigma^*$ (Droste and Kuske, §4). -/
 abbrev FormalSeries (S : Type*) [Semiring S] (Sig : Type*) :=
   TotalMonoidAlgebra S (FreeMonoid Sig)
 
@@ -85,10 +87,8 @@ def charSeries (L : Set (FreeMonoid Sig)) [DecidablePred (· ∈ L)] : FormalSer
 def hadamard (r₁ r₂ : FormalSeries S Sig) : FormalSeries S Sig :=
   .ofCoeff fun w => r₁.coeff w * r₂.coeff w
 
-/-- **Monomial.** A series with at most one word in its support, $|\mathrm{supp}(r)| \le 1$; the
-monomial with value $s$ on $w$ is `single w s`. The monomials $s\,a$ with
-$a \in \Sigma \cup \{\varepsilon\}$, from which rational series are built, are `single (of a) s`
-and `single 1 s` (Droste and Kuske, §4 and Definition 4.1). -/
+/-- **Monomial.** A series with at most one word in its support, $|\mathrm{supp}(r)| \le 1$
+(Droste and Kuske, §4). -/
 def IsMonomial (r : FormalSeries S Sig) : Prop :=
   r.support.Subsingleton
 
@@ -97,9 +97,8 @@ $(r, \varepsilon) = 0$ (Droste and Kuske, §4). -/
 def IsProper (r : FormalSeries S Sig) : Prop :=
   r.coeff 1 = 0
 
-/-- **Iteration of a proper series.** For a proper series $r$, the family of its powers is locally
-finite. The coefficient of $r^*$ on $w$ is the sum of $(r^n, w)$ for $0 \le n \le |w|$
-(Droste and Kuske, §4). -/
+/-- **Iteration of a proper series.** For a proper series $r$, the series $r^*$ with
+$(r^*, w) = \sum_{0 \le n \le |w|} (r^n, w)$ (Droste and Kuske, §4). -/
 def iteration [DecidableEq Sig] (r : FormalSeries S Sig) (_hr : r.IsProper) : FormalSeries S Sig :=
   .ofCoeff fun w => ∑ n ∈ Finset.range (w.toList.length + 1), (r ^ n).coeff w
 
@@ -116,6 +115,8 @@ theorem hadamard_charSeries (K L : Set (FreeMonoid Sig)) [DecidablePred (· ∈ 
   funext w
   by_cases hK : w ∈ K <;> by_cases hL : w ∈ L <;> simp [hadamard, charSeries, hK, hL]
 
+/-- **Single-word series are monomials.** The series `single w s`, with value $s$ on $w$ and $0$
+elsewhere, is a monomial. -/
 theorem isMonomial_single [DecidableEq Sig] (w : FreeMonoid Sig) (s : S) :
     IsMonomial (single w s : FormalSeries S Sig) := by
   intro u hu v hv
@@ -163,9 +164,8 @@ theorem coeff_pow_eq_zero_of_length_lt {r : FormalSeries S Sig} (hr : r.IsProper
         List.length_pos_iff.2 fun h0 => h2 (FreeMonoid.ext h0)
       rw [coeff_pow_eq_zero_of_length_lt hr (by omega), zero_mul]
 
-/-- **Iteration as a locally finite sum.** For a proper series $r$ and any $N \ge |w|$,
-$(r^*, w) = \sum_{0 \le n \le N} (r^n, w)$: the terms with $n > |w|$ vanish, so $r^*$ is the sum
-$\sum_{n \ge 0} r^n$ of the locally finite family of powers. -/
+/-- **Iteration as a longer finite sum.** For a proper series $r$ and any $N \ge |w|$,
+$(r^*, w) = \sum_{0 \le n \le N} (r^n, w)$. -/
 theorem coeff_iteration_eq_sum {r : FormalSeries S Sig} (hr : r.IsProper)
     {w : FreeMonoid Sig} {N : ℕ} (hN : w.toList.length ≤ N) :
     (iteration r hr).coeff w = ∑ n ∈ Finset.range (N + 1), (r ^ n).coeff w := by

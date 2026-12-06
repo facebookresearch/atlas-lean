@@ -52,11 +52,13 @@ def cutAt (w : FreeMonoid α) : Fin (w.toList.length + 1) ↪ FreeMonoid α × F
 theorem cutAt_apply (w : FreeMonoid α) (i : Fin (w.toList.length + 1)) :
     cutAt w i = (ofList (w.toList.take (i : ℕ)), ofList (w.toList.drop (i : ℕ))) := rfl
 
-/-- **Factorizations of a word.** The pairs $(u, v)$ with $uv = w$, listed as the prefix of length
-$i$ and the remaining suffix, for $0 \le i \le |w|$. -/
+/-- **Cuts of a word.** For $0 \le i \le |w|$, the pair of the prefix of length $i$ of $w$ and the
+remaining suffix. -/
 def cuts (w : FreeMonoid α) : Finset (FreeMonoid α × FreeMonoid α) :=
   (Finset.univ : Finset (Fin (w.toList.length + 1))).map (cutAt w)
 
+/-- **The cuts are the factorizations.** A pair $(u, v)$ is a cut of $w$ exactly when
+$uv = w$. -/
 theorem mem_cuts {w : FreeMonoid α} {p : FreeMonoid α × FreeMonoid α} :
     p ∈ cuts w ↔ p.1 * p.2 = w := by
   obtain ⟨u, v⟩ := p
