@@ -23,7 +23,9 @@ open scoped ContDiff
 
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
-/-- A smooth local defining function, positive on the interior, determines the inward normal. -/
+/-- `n` is the inward unit normal of `B` at `q` when `q ∈ ∂B`, `‖n‖ = 1`, and on an open
+neighbourhood `U` of `q` some `C^∞` function `f` has `f q = 0`, `x ∈ B ↔ 0 < f x` for `x ∈ U`,
+and `Df(q) w = c ⟨n, w⟩` for every `w`, for some `c > 0`. -/
 def IsInwardUnitNormal (B : Set Plane) (q n : Plane) : Prop :=
   q ∈ frontier B ∧ ‖n‖ = 1 ∧
     ∃ U : Set Plane, IsOpen U ∧ q ∈ U ∧
@@ -35,14 +37,24 @@ def IsInwardUnitNormal (B : Set Plane) (q n : Plane) : Prop :=
 def singularPoints (B : Set Plane) : Set Plane :=
   {q ∈ frontier B | ¬ ∃ n : Plane, IsInwardUnitNormal B q n}
 
-/-- A domain is nonempty, connected and open; its boundary has only finitely many singularities. -/
+/-- `B` is a billiard table when it is open, connected (so nonempty) and bounded, and its set
+`singularPoints B` of boundary points with no inward unit normal is finite. -/
 def IsBilliardTable (B : Set Plane) : Prop :=
   IsOpen B ∧ IsConnected B ∧ Bornology.IsBounded B ∧ (singularPoints B).Finite
 
 /-- Interior position and Euclidean unit velocity. Collision traces are recorded separately. -/
 abbrev PhaseSpace (B : Set Plane) := {z : Plane × Plane // z.1 ∈ B ∧ ‖z.2‖ = 1}
 
-/-- A regular path on an open time interval, with outgoing velocity at each collision. -/
+/-- A regular path in `B`: an open interval `I` of times, a position `q`, continuous on `I`,
+and a velocity `v` with `q t ∈ closure B`, `‖v t‖ = 1` and `q t ∉ singularPoints B` for
+`t ∈ I`, such that:
+
+- for `a < b` in `I` with `q t ∈ B` on `(a, b)`: `q b = q a + (b - a) v a`, and
+  `q t = q a + (t - a) v a` and `v t = v a` for `t ∈ [a, b)`;
+- at each `t ∈ I` with `q t ∈ ∂B` there are `δ > 0`, unit vectors `v⁻` and `v⁺`, and an inward
+  unit normal `n` at `q t` with `v⁺ = v⁻ - 2 ⟨v⁻, n⟩ n`, `∠(-v⁻, n) = ∠(v⁺, n)` and `v t = v⁺`;
+  on `I ∩ (t - δ, t)` the motion is `q s = q t + (s - t) v⁻` inside `B` with velocity `v⁻`, and on
+  `I ∩ (t, t + δ)` it is `q s = q t + (s - t) v⁺` inside `B` with velocity `v⁺`. -/
 structure RegularPath (B : Set Plane) where
   timeDomain : Set ℝ
   open_timeDomain : IsOpen timeDomain
@@ -71,13 +83,16 @@ structure RegularPath (B : Set Plane) where
         position s ∈ B ∧ position s = position t + (s - t) • outgoing ∧
           velocity s = outgoing)
 
-/-- The graph of evolution through regular paths; the interval includes both observation times. -/
+/-- `Evolves B t z z'`: some regular path `γ` has `0` and `t` in its time interval, position
+and velocity `z` at time `0`, and position and velocity `z'` at time `t`. -/
 def Evolves (B : Set Plane) (t : ℝ) (z z' : PhaseSpace B) : Prop :=
   ∃ γ : RegularPath B, 0 ∈ γ.timeDomain ∧ t ∈ γ.timeDomain ∧
     γ.position 0 = z.val.1 ∧ γ.velocity 0 = z.val.2 ∧
     γ.position t = z'.val.1 ∧ γ.velocity t = z'.val.2
 
-/-- Partial evolution, defined precisely when a regular path connects the two phase states. -/
+/-- A billiard flow on `B`: partial maps `φ_t` (`evolve t`) of the phase space with
+`z' ∈ φ_t z ↔ Evolves B t z z'`, `z ∈ φ_0 z`, `z' ∈ φ_s z → z'' ∈ φ_t z' → z'' ∈ φ_{s+t} z`,
+and `z' ∈ φ_t z → z ∈ φ_{-t} z'`. -/
 structure BilliardFlow (B : Set Plane) where
   evolve : ℝ → PhaseSpace B → Part (PhaseSpace B)
   graph : ∀ (t : ℝ) (z z' : PhaseSpace B), z' ∈ evolve t z ↔ Evolves B t z z'
@@ -105,16 +120,12 @@ def IsComputableDirection (v : Plane) : Prop :=
 
 /-- Billiard tables and their regular billiard flows: straight motion at unit speed up to the
 first boundary collision, followed by elastic reflection in the inward unit normal, preserving
-incidence and reflection angles. The time domain excludes singular impacts. Periodicity means
-return of both position and velocity at a positive time; computability uses total computable
-rational approximations with error at most 2⁻ⁿ.
+incidence and reflection angles. The time domain excludes singular impacts.
 
 Here a planar domain uses the usual nonempty, connected, open convention. Positions at collision
 instants belong to the boundary and are recorded by `RegularPath`; the partial maps between
 interior phase states are observed away from those instants. Local defining functions specify
-smooth boundary points and the inward orientation. `Computable` is Mathlib's partially recursive
-characterization of total machine computation, with rational pairs encoded by integer numerators
-and positive denominators.
+smooth boundary points and the inward orientation.
 
 Source: E. Miranda and I. Ramos, "Two-dimensional billiards are Turing complete", Proceedings of
 the National Academy of Sciences 123 (2026), no. 37, e2614500123,
