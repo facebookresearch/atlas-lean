@@ -21,11 +21,14 @@ open MeasureTheory ProbabilityTheory
 open Domains.Biology.Omics.PoissonLogConcave
 open scoped ENNReal
 
-/-- Concave sequences on a grid of `Q + 1` equally spaced points. -/
+/-- The concave sequences on a grid of `Q + 1` equally spaced points: the sequences
+`ψ : Fin (Q + 1) → ℝ` whose increments `ψ (q + 1) - ψ q` are nonincreasing in `q`. -/
 def concaveSequences (Q : ℕ) : Set (Fin (Q + 1) → ℝ) :=
   {ψ | Antitone fun q : Fin Q => ψ q.succ - ψ q.castSucc}
 
-/-- A maximum-likelihood estimate over the concave grid log-densities. -/
+/-- `ψ` is a maximum-likelihood estimate over the concave grid log-densities: a concave sequence
+that maximizes the quadrature log-likelihood `gridLogLikelihood η n` of the count histogram `n`
+on the grid `η` over `concaveSequences Q`. -/
 def IsMaximumLikelihoodEstimate {Q : ℕ} (η : Fin (Q + 1) → ℝ)
     (n : ℕ →₀ ℕ) (ψ : Fin (Q + 1) → ℝ) : Prop :=
   ψ ∈ concaveSequences Q ∧ IsMaxOn (gridLogLikelihood η n) (concaveSequences Q) ψ
@@ -36,9 +39,12 @@ def IsConcaveProjection (Q : ℕ)
   ∀ v, project v ∈ concaveSequences Q ∧
     IsMinOn (fun u => ∑ q, (u q - v q) ^ 2) (concaveSequences Q) (project v)
 
-/-- Accelerated proximal gradient ascent with input step sizes and momentum coefficients.
-`u` records feasible iterates and `y` the extrapolated points. The page specifies no schedule
-or convergence guarantee; this predicate records the update and its projection step. -/
+/-- Accelerated proximal gradient ascent with input step sizes and momentum coefficients:
+`u 0 = y 0 = ψ₀`; `u (k + 1) = project (y k + step k • g)`, where `g q` is the derivative of
+`gridLogLikelihood η n` in coordinate `q` at `y k`; and
+`y (k + 1) = u (k + 1) + momentum k • (u (k + 1) - u k)`. `u` records the projected iterates and
+`y` the extrapolated points; the predicate records the update and its projection step, with no
+schedule or convergence guarantee. -/
 def IsAcceleratedProximalAscent {Q : ℕ} (η : Fin (Q + 1) → ℝ) (n : ℕ →₀ ℕ)
     (project : (Fin (Q + 1) → ℝ) → (Fin (Q + 1) → ℝ))
     (step momentum : ℕ → ℝ) (ψ₀ : Fin (Q + 1) → ℝ)
