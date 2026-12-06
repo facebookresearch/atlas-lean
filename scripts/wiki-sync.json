@@ -167225,6 +167225,7 @@
 "WantedExt.Biology.UniformizationStabilityWanted.IsUniformizationStable": "f1d88c07e74def48",
 "WantedExt.Biology.UniformizationStabilityWanted.isUniformizationStable_iff_span_isJordanAlgebra": "3f0ddc3a319e41f9",
 "WantedExt.Biology.UniformizationStabilityWanted.zeroRowSum": "b5c6297d9ad4023c",
+"WantedExt.Biology.VirusReproductionNumberWanted.reproductionNumber_split": "b9043a9fb26bd55c",
 "WantedExt.Biology.WaveInstabilityWanted.HasImaginaryPair": "4f9958f0ce40d223",
 "WantedExt.Biology.WaveInstabilityWanted.HasUnstableNonrealPair": "f9654f45cc9cfacc",
 "WantedExt.Biology.WaveInstabilityWanted.HasWaveInstability": "92bb1643aa6f946d",
