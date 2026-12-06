@@ -1,3 +1,3 @@
 # $\kappa$-Suslin tree
 
-A κ-Suslin tree is a κ-Aronszajn tree with no antichains of size κ.
+A *$\kappa$-Suslin tree* is a [$\kappa$-Aronszajn tree](../aronszajn-trees/kappa-aronszajn-tree.md) in which every antichain has cardinality less than $\kappa$.
