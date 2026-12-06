@@ -16,6 +16,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # Intensity reflectance at an acoustic interface
 
+The intensity reflectance of a flat interface between two fluids, from their acoustic impedances.
+
 ## i. Overview
 
 Two homogeneous lossless fluids with densities `ρ₁, ρ₂ > 0` and sound speeds `c₁, c₂ > 0` have
@@ -23,6 +25,20 @@ characteristic acoustic impedances `Z₁ = ρ₁ c₁` and `Z₂ = ρ₂ c₂`. 
 incidence on their flat interface, the intensity reflectance, the reflected intensity over the
 incident intensity at the interface, is `((Z₂ - Z₁) / (Z₂ + Z₁))²`. For positive impedances it
 vanishes exactly when they match, whatever the densities, and it lies in `[0, 1)`.
+
+**Implementation notes.** `intensityReflectance` takes any two reals, with `x / 0 = 0` when
+`Z₁ + Z₂ = 0`. Urone and Hinrichs define the acoustic impedance of a medium of density `ρ` and
+speed of sound `v` as `Z = ρ v` (equation (17.38)), and the intensity reflection coefficient of the
+boundary between two media of impedances `Z₁` and `Z₂` as `a = (Z₂ - Z₁)² / (Z₁ + Z₂)²` (equation
+(17.39)), "the ratio of the intensity of the reflected wave relative to the incident (transmitted)
+wave". Their media are tissues, water, air, bone and barium titanate, a transducer material, with
+positive tabulated impedances (Table 17.5).
+
+For real impedances, `intensityReflectance Z₁ Z₂` is the square of
+`PhyslibExt.Circuits.PassiveLoadReflection.resistiveReflection Z₂ Z₁`, the reflection coefficient
+of a resistive load `Z₂` on a line of characteristic impedance `Z₁`, which is also the value of the
+complex `PhyslibExt.Circuits.LineWaveTermination.reflectionCoefficient` at that real load. This
+module imports neither; a test checks the first equality.
 
 ## ii. Key results
 
@@ -38,23 +54,7 @@ vanishes exactly when they match, whatever the densities, and it lies in `[0, 1)
 - A. Intensity reflectance
 - B. Impedance match and range
 
-## iv. Implementation notes
-
-`intensityReflectance` takes any two reals, with `x / 0 = 0` when `Z₁ + Z₂ = 0`. Urone and
-Hinrichs define the acoustic impedance of a medium of density `ρ` and speed of sound `v` as
-`Z = ρ v` (equation (17.38)), and the intensity reflection coefficient of the boundary between two
-media of impedances `Z₁` and `Z₂` as `a = (Z₂ - Z₁)² / (Z₁ + Z₂)²` (equation (17.39)), "the ratio
-of the intensity of the reflected wave relative to the incident (transmitted) wave". Their media
-are tissues, water, air, bone and barium titanate, a transducer material, with positive tabulated
-impedances (Table 17.5).
-
-For real impedances, `intensityReflectance Z₁ Z₂` is the square of
-`PhyslibExt.Circuits.PassiveLoadReflection.resistiveReflection Z₂ Z₁`, the reflection coefficient
-of a resistive load `Z₂` on a line of characteristic impedance `Z₁`, which is also the value of the
-complex `PhyslibExt.Circuits.LineWaveTermination.reflectionCoefficient` at that real load. This
-module imports neither; a test checks the first equality.
-
-## v. References
+## iv. References
 
 - P. P. Urone, R. Hinrichs, *College Physics 2e*, OpenStax (2022),
   <https://openstax.org/books/college-physics-2e/pages/17-7-ultrasound>: Section 17.7,
