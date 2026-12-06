@@ -6,6 +6,7 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [Contractibility and local contractibility](contractibility-and-local-contractibility/README.md)
 - [Bing's house with two rooms](bing-s-house-with-two-rooms/README.md)
 - [Cones and suspensions](cones-and-suspensions/README.md)
+- [Constructions with CW complexes](cw-complexes/README.md)
 - [Higher homotopy groups](higher-homotopy-groups/README.md)
 - [Homotopy groups of spheres](homotopy-groups-of-spheres/README.md)
 - [Adapting families of maps to open covers](adapting-families-of-maps-to-open-covers/README.md)
