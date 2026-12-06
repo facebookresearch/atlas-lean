@@ -35,7 +35,8 @@ semistable representations are de Rham, since $B_{\mathrm{dR}}$-admissibility ov
 
 ## Proof depends on
 
-- [Structure of the rings of periods](structure-of-the-period-rings.md), for the logarithm on $(\operatorname{Frac} R)^\times$ and the transcendence of $u$ (its item 2)
+- [Fontaine's logarithm log[·] on (Frac R)^×](period-rings/a-cris-and-b-cris/fontaine-logarithm.md), for the logarithm on $(\operatorname{Frac} R)^\times$
+- [Transcendence of u over the fraction field of B_cris](period-rings/a-cris-and-b-cris/transcendence-of-u.md), for the transcendence of $u$
 - [Tate–Sen theorem on the Galois cohomology of C(i)](tate-sen-theorem.md), for the regularity of $B_{\mathrm{st}}$
 
 ## Sources

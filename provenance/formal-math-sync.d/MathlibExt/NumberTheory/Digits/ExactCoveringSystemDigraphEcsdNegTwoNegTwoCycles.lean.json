@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dcd3dd1b3e7f8f6bb83b84666a36a9a6d648f532f96ce52c499e1ae1b73368ed", "rationale": "This module received the Formal-Math-derived statement and docstring for ecsd_neg_two_neg_two_cycles from WantedExt/NumberTheory/Digits/ExactCoveringSystemDigraphWanted.lean when it was proved, preserving its name and statement. Also: Generalize the scaling argument as ecsd_cycle_map_mul_iff for two-rule affine digraphs and use the public cycle-map API rather than unfolding IsDigraphCycle. Also: Move the general scaling equivalence to ExactCoveringSystemDigraph and reuse it here."}
+  ]
+}

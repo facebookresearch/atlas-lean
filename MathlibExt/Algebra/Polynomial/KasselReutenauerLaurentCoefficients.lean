@@ -14,6 +14,7 @@ public import MathlibExt.Algebra.Polynomial.KasselReutenauerTopCoefficient
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.RingTheory.Polynomial.Dickson
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -26,22 +27,26 @@ contributes two signed pairs of monomials, with disjoint support between the pai
 splitting those divisors by the sign of $r_n(d)$ gives a difference of sums of the $F_k$.
 Consequently, for `n ≥ 1`, the Kassel–Reutenauer polynomial equals the `(n - 1)`st Chebyshev
 partial sum exactly when `n` is a power of two: that partial sum accounts for just the contribution
-of the divisor `1`.
+of the divisor `1`. When `n ≥ 1`, the same odd-divisor decomposition gives the Laurent
+expansion of the polynomial in terms of the two differences of increasing sequences.
 
 ## References
 
 * Christian Kassel and Christophe Reutenauer, *Pairs of Intertwined Integer Sequences*,
   Journal of Integer Sequences 29 (2026), Article 26.4.4, pp. 1–25, Lemma 14, Theorem 16 (p. 14),
   Corollary 17 (the power-of-two criterion, numbered Corollary 4.5 in the preprint), Lemma 22,
-  Theorem 23, Corollary 24, and Lemma 26. We derive the odd-divisor formula directly from the
-  divisor counts, then use the exponent uniqueness argument of Lemma 22.
+  Theorem 23, Corollary 24, Lemma 26, and Proposition 27 (p. 23). We derive the odd-divisor formula
+  directly from the divisor counts, then use the exponent uniqueness argument of Lemma 22.
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Kassel/kas20.pdf
 * Christian Kassel and Christophe Reutenauer, *Complete determination of the zeta function of the
   Hilbert scheme of n points on a two-dimensional torus*, The Ramanujan Journal 46 (2018),
   pp. 633–655, Theorem 1.3 (divisor counts) and Lemma 3.5(ii) (exponent uniqueness).
+* T. E. Mason, *On the representation of an integer as the sum of consecutive integers*,
+  American Mathematical Monthly 19 (1912), pp. 46–50. Kassel and Reutenauer credit Mason for the
+  increasing-sequence argument in §5.1 (pp. 17–18).
 * `MathlibExt.Algebra.Polynomial.ChebyshevCPartialSumLaurent`,
-  `chebyshevCPartialSum_laurent_identity`, supplies the Laurent expansion of each partial sum
-  and the factor rewrite used in `prefix_sub_laurent`.
+  `chebyshevCPartialSum_laurent_identity`, supplies the factor rewrite in `prefix_sub_laurent`.
+  Its evaluation of monic Chebyshev polynomials also gives the symmetric exponent interval.
 -/
 
 open LaurentPolynomial Polynomial
@@ -805,5 +810,112 @@ public theorem kasselReutenauer_C_div_pow_increasingSequences (n : ℕ) (hn : 1 
       (fun d hd => divisor_exponents_eq n d hd)
     rw [he]
     exact exponents_nodup n hn _ (fun _ h => h)
+
+private theorem aeval_chebyshevCPartialSum_eq_sum_Icc (r : ℕ) :
+    aeval (T 1 + T (-1) : LaurentPolynomial ℤ) (chebyshevCPartialSum r) =
+      ∑ i ∈ Finset.Icc (-(r : ℤ)) r, T i := by
+  have hinv : (T 1 * T (-1) : LaurentPolynomial ℤ) = 1 := by rw [← T_add, add_neg_cancel]; simp
+  have hC (k : ℕ) : aeval (T 1 + T (-1) : LaurentPolynomial ℤ) (Chebyshev.C ℤ k) =
+      T (k : ℤ) + T (-(k : ℤ)) := by
+    rw [Chebyshev.aeval_C, ← dickson_one_one_eq_chebyshev_C, dickson_one_one_eval_add_inv _ _ hinv]
+    simp [T_pow]
+  induction r with
+  | zero => simp [chebyshevCPartialSum_zero]
+  | succ r ih =>
+    have hs : Finset.Icc (-(↑(r + 1) : ℤ)) (↑(r + 1) : ℤ) =
+        insert (↑(r + 1) : ℤ) (insert (-(↑(r + 1) : ℤ)) (Finset.Icc (-(r : ℤ)) r)) := by
+      ext i
+      simp only [Finset.mem_Icc, Finset.mem_insert, Nat.cast_add, Nat.cast_one]
+      omega
+    rw [chebyshevCPartialSum_succ, map_add, ih, hC, hs, Finset.sum_insert, Finset.sum_insert]
+    · abel
+    · simp only [Finset.mem_Icc, Nat.cast_add, Nat.cast_one]; omega
+    · simp only [Finset.mem_Icc, Finset.mem_insert, Nat.cast_add, Nat.cast_one]; omega
+
+private theorem increasingSequences_right_endpoint {n d : ℕ}
+    (hd : d ∈ n.divisors.filter Odd) :
+    -divisorEndpoint n d - 1 + ((2 * n / d : ℕ) : ℤ) = divisorEndpoint n d + d := by
+  obtain ⟨hd, ho⟩ := Finset.mem_filter.mp hd
+  rw [Nat.mul_div_assoc 2 (Nat.dvd_of_mem_divisors hd), Nat.cast_mul, Nat.cast_ofNat]
+  obtain ⟨k, hk⟩ := ho
+  dsimp only [divisorEndpoint]
+  omega
+
+private theorem aeval_prefix_sub_prefix (r b : ℤ) (hb : r < b) (hb' : -r ≤ b) :
+    aeval (T 1 + T (-1) : LaurentPolynomial ℤ)
+        (chebyshevPrefix r - chebyshevPrefix (-r - 1)) =
+      (if 0 ≤ r then ∑ i ∈ Finset.Icc (-r) b \ Finset.Icc (r + 1) b, T i else 0) -
+      (if r < 0 then ∑ i ∈ Finset.Icc (r + 1) b \ Finset.Icc (-r) b, T i else 0) := by
+  rw [map_sub]
+  by_cases hr : 0 ≤ r
+  · have hs : Finset.Icc (-r) b \ Finset.Icc (r + 1) b = Finset.Icc (-r) r := by
+      ext i
+      simp only [Finset.mem_sdiff, Finset.mem_Icc]
+      omega
+    simp only [chebyshevPrefix, ite_eq_left hr, ite_eq_right (not_lt_of_ge hr),
+      ite_eq_right (show ¬ 0 ≤ -r - 1 by omega), map_zero, sub_zero,
+      aeval_chebyshevCPartialSum_eq_sum_Icc, Int.toNat_of_nonneg hr, hs]
+  · have hs : Finset.Icc (r + 1) b \ Finset.Icc (-r) b = Finset.Icc (r + 1) (-r - 1) := by
+      ext i
+      simp only [Finset.mem_sdiff, Finset.mem_Icc]
+      omega
+    have hr' : 0 ≤ -r - 1 := by omega
+    simp only [chebyshevPrefix, ite_eq_right hr, ite_eq_left (lt_of_not_ge hr),
+      ite_eq_left hr', map_zero, aeval_chebyshevCPartialSum_eq_sum_Icc, Int.toNat_of_nonneg hr',
+      show -(-r - 1) = r + 1 by omega, hs]
+
+/-- **Increasing-sequence formula for the Kassel–Reutenauer polynomials.** Let $n \ge 1$ and
+work in the ring $\mathbb{Z}[q, q^{-1}]$ of Laurent polynomials. For integers $a$ and $h$ let
+$IS(a, h) = \{a+1, \dots, a+h\}$. For an odd divisor $d$ of $n$ put $r_n(d) = n/d - (d+1)/2$,
+$A_d = IS(r_n(d), d)$ and $\check A_d = IS(-r_n(d) - 1, 2n/d)$. Then the Kassel–Reutenauer
+polynomial $\bar P_n$ satisfies
+$$
+\bar P_n(q + q^{-1}) = \sum_{d \mid n,\ d \text{ odd},\ r_n(d) \ge 0}\
+\sum_{i \in \check A_d \setminus A_d} q^i -
+\sum_{d \mid n,\ d \text{ odd},\ r_n(d) < 0}\ \sum_{i \in A_d \setminus \check A_d} q^i.
+$$
+
+The left-hand side is the paper's $P_n(q)/q^{n-1}$.
+
+Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
+Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 27 (p. 23)
+(`jis-2026-26.4.4-prop-27`). -/
+public theorem kasselReutenauerPoly_laurent_increasingSequences (n : ℕ) (hn : 1 ≤ n) :
+    aeval (LaurentPolynomial.T 1 + LaurentPolynomial.T (-1) : LaurentPolynomial ℤ)
+        (kasselReutenauerPoly n) =
+      ∑ d ∈ (Nat.divisors n).filter (fun d => Odd d ∧ 0 ≤ ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)),
+          ∑ i ∈ Finset.Icc (-(((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)))
+                (-(((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) - 1 + ((2 * n / d : ℕ) : ℤ)) \
+              Finset.Icc (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) + 1)
+                (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) + d),
+            LaurentPolynomial.T i -
+        ∑ d ∈ (Nat.divisors n).filter (fun d => Odd d ∧ ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) < 0),
+          ∑ i ∈ Finset.Icc (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) + 1)
+                (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) + d) \
+              Finset.Icc (-(((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)))
+                (-(((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) - 1 + ((2 * n / d : ℕ) : ℤ)),
+            LaurentPolynomial.T i := by
+  let r (d : ℕ) := divisorEndpoint n d
+  have hcast (d : ℕ) : r d = ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) := by
+    simp only [r, divisorEndpoint, Int.natCast_ediv, Int.natCast_add, Nat.cast_one, Nat.cast_ofNat]
+  simp only [← hcast]
+  have hsum : kasselReutenauerPoly n = ∑ d ∈ n.divisors.filter Odd,
+      (chebyshevPrefix (r d) - chebyshevPrefix (-r d - 1)) :=
+    kasselReutenauerPoly_eq_odd_prefixes n hn
+  rw [hsum, map_sum]
+  simp only [← Finset.filter_filter, Finset.sum_filter (s := n.divisors.filter Odd),
+    ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun d hd => ?_
+  have hb := increasingSequences_right_endpoint hd
+  change -r d - 1 + ((2 * n / d : ℕ) : ℤ) = r d + d at hb
+  rw [hb]
+  apply aeval_prefix_sub_prefix
+  · have hd' := Nat.pos_of_mem_divisors (Finset.mem_filter.mp hd).1
+    exact lt_add_of_pos_right _ (by exact_mod_cast hd')
+  · have hp : 0 < 2 * n / d := by
+      have hd' := (Finset.mem_filter.mp hd).1
+      exact Nat.div_pos (by have := Nat.divisor_le hd'; omega) (Nat.pos_of_mem_divisors hd')
+    have hp' : 0 < ((2 * n / d : ℕ) : ℤ) := by exact_mod_cast hp
+    omega
 
 end MetaMathlibExt

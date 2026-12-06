@@ -42,3 +42,31 @@ The group conventions specialize to the lattice model below.
 - [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](whether-a-periodic-configuration-has-a-preimage.md)
 - [Cellular automata on finite graphs](cellular-automata-on-finite-graphs/README.md)
 - [Dynamical properties of cellular automata](dynamical-properties-of-cellular-automata/README.md)
+
+- [Memory can include the identity](exists-memory-set-one-mem.md)
+
+- [Dependence on the translated pattern](eq-of-mem-cylinder.md)
+
+- [Enlarge a memory set](mono.md)
+
+- [Right translation](exists-right-translation-subshift.md)
+
+- [Full-shift extension](is-cellular-automaton-iff-exists-full-sh.md)
+
+- [Memory of the identity](is-memory-set-id.md)
+
+- [A rule on an indexed neighborhood](is-memory-set-of-indexed-local-rule.md)
+
+- [Topology of cellular automata](cellular-automaton-topology-wanted.md)
+
+- [Cellular Automaton](cellular-automaton.md)
+
+- [Configuration](configuration.md)
+
+- [Is Nilpotent](is-nilpotent.md)
+
+- [Is Reversible](is-reversible.md)
+
+- [Global Trans](global-trans.md)
+
+- [Shift](shift.md)

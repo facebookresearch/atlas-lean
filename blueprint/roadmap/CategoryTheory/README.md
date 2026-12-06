@@ -20,6 +20,7 @@ Curriculum guides listed on the field pages give prerequisites, a reading sequen
 - [Fibered categories and descent](fibered-categories-and-descent/README.md)
 - [Sites and sheaves](sites-and-sheaves/README.md)
 - [Topos theory](topos-theory/README.md)
+- [Tangent categories and differential categories](tangent-and-differential-categories/README.md)
 - [Galois categories](galois-categories/README.md)
 - [Additive and abelian categories](additive-and-abelian-categories/README.md)
 - [Triangulated categories](triangulated-categories/README.md)
