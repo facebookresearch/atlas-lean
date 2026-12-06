@@ -6,7 +6,9 @@ Let $T$ be a tournament on a finite set $C$ of candidates, where $a \to b$ means
 
 If $a$ covers $b$ then $a$ beats strictly more candidates than $b$ (all those beaten by $b$, plus $b$ itself), so a Copeland winner cannot be covered, which gives non-emptiness. If $a$ is uncovered and $b \to a$, then $b$ does not cover $a$, so some $c$ with $a \to c$ satisfies $c \to b$, a path of length two from $a$ to $b$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Copeland score](../../voting-rules-and-majority-relations/voting-rules/copeland-score.md)
 
