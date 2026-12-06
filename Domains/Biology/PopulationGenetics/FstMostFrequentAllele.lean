@@ -114,9 +114,14 @@ the ratio is read as $0$ when $H_T = 0$, and $\frac1K$ is read as $0$ when $K = 
 frequencies of each subpopulation are nonnegative and sum to $1$, $H_S$ and $H_T$ are called the
 mean within-subpopulation and the total heterozygosity.
 
+The source's version: Alcala and Rosenberg define $F_{ST}$ by Equations (1.1) and (2.1) for
+$K \ge 2$ equally weighted subpopulations and allele frequencies in $[0, 1]$ summing to $1$ in each
+subpopulation, at a polymorphic locus, so that $H_T > 0$.
+
 Source: N. Alcala and N. A. Rosenberg, *Mathematical constraints on $F_{ST}$: multiallelic markers
 in arbitrarily many populations*, Phil. Trans. R. Soc. B 377 (2022) 20200414 (the published version,
-read on PubMed Central, PMC9014193), Equation (1.1) in Section 1 and Equation (2.1) in Section 2. -/
+read on PubMed Central, PMC9014193), Equation (1.1) in Section 1, and Equation (2.1) and the setting
+of the source's version in Section 2. -/
 noncomputable def fst (p : Fin K → α → ℝ) : ℝ :=
   ((1 / K) * ∑ k, ∑' i, p k i ^ 2 - ∑' i, (∑ k, p k i / K) ^ 2) /
     (1 - ∑' i, (∑ k, p k i / K) ^ 2)
@@ -703,8 +708,9 @@ bound on $F_{ST}$ from the frequency of the most frequent allele.
 Lower bound: $F_{ST} \ge 0$, with $F_{ST} = 0$ exactly when all $K$ subpopulations have the same
 allele frequencies.
 
-Upper bound: if $\sigma_1 < K$, then $F_{ST} \le B_K(\sigma_1)$, where $B_K(m) = 1$ for every
-natural number $m$ and, with $J = \lceil 1/s \rceil$ and $\{s\} = s - \lfloor s \rfloor$,
+Upper bound: if $\sigma_1 < K$, then $F_{ST} \le B_K(\sigma_1)$, where $B_K(m) = 1$ for
+$m = 1, \dots, K - 1$ (and, by the definition, for every natural number $m$) and, with
+$J = \lceil 1/s \rceil$ and $\{s\} = s - \lfloor s \rfloor$,
 
 $$
 B_K(s) = \frac{(K-1)\,\big[1 - s(J-1)(2 - Js)\big]}{K - \big[1 - s(J-1)(2 - Js)\big]}
