@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.CategoryTheory.Monoidal.Cartesian.LieRinehartPullback
+import Mathlib.Algebra.Polynomial.Derivation
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 import Mathlib.CategoryTheory.Monoidal.Types.Basic
 import Mathlib.Tactic.Ring
@@ -195,6 +196,122 @@ example : pullbackLie.bracket ((2, 3, 5), (1, 4, 7)) = (0, 5, 9) := by
   have h₃ := congrArg (Prod.snd : V → ℤ) h₂
   exact Prod.ext (congrArg (Prod.fst : V → ℤ) h₁)
     (Prod.ext (congrArg (Prod.snd : V → ℤ) h₁) h₃)
+
+section Polynomial
+
+open Polynomial
+
+private abbrev Poly := ℚ[X]
+private abbrev Deriv := Derivation ℚ Poly Poly
+
+private def polynomialBase : (ℚ : Type) ⟶ Poly := ↾(algebraMap ℚ Poly)
+
+private instance : IsRingHom polynomialBase where
+  zero_hom := typeExt fun _ ↦ map_zero (algebraMap ℚ Poly)
+  add_hom := typeExt fun p ↦ map_add (algebraMap ℚ Poly) p.1 p.2
+  one_hom := typeExt fun _ ↦ map_one (algebraMap ℚ Poly)
+  mul_hom := typeExt fun p ↦ map_mul (algebraMap ℚ Poly) p.1 p.2
+
+local instance : ModuleObj (C := Type) Poly Deriv := typeModule Poly Deriv
+
+/-- The derivation algebra of `ℚ[X]` in linear coordinates, with its evaluation anchor. -/
+private abbrev inCoordinates (e : Deriv ≃ₗ[Poly] Deriv) : LieRinehartObjCat polynomialBase where
+  carrier := carrier Poly Deriv
+  bracket := ↾fun p ↦ e.symm ⁅e p.1, e p.2⁆
+  anchor := ↾fun p ↦ e p.1 p.2
+  laws :=
+    { add_lie := fun x y z ↦ typeExt fun t ↦ e.injective (by
+        change e (e.symm ⁅e (x t + y t), e (z t)⁆) =
+          e (e.symm ⁅e (x t), e (z t)⁆ + e.symm ⁅e (y t), e (z t)⁆)
+        simpa only [map_add, e.apply_symm_apply] using
+          LieRing.add_lie (e (x t)) (e (y t)) (e (z t)))
+      lie_add := fun x y z ↦ typeExt fun t ↦ e.injective (by
+        change e (e.symm ⁅e (x t), e (y t + z t)⁆) =
+          e (e.symm ⁅e (x t), e (y t)⁆ + e.symm ⁅e (x t), e (z t)⁆)
+        simpa only [map_add, e.apply_symm_apply] using
+          LieRing.lie_add (e (x t)) (e (y t)) (e (z t)))
+      lie_self := fun x ↦ typeExt fun t ↦ e.injective (by
+        change e (e.symm ⁅e (x t), e (x t)⁆) = e 0
+        simp)
+      leibniz_lie := fun x y z ↦ typeExt fun t ↦ e.injective (by
+        change e (e.symm ⁅e (x t), e (e.symm ⁅e (y t), e (z t)⁆)⁆) =
+          e (e.symm ⁅e (e.symm ⁅e (x t), e (y t)⁆), e (z t)⁆ +
+             e.symm ⁅e (y t), e (e.symm ⁅e (x t), e (z t)⁆)⁆)
+        simpa only [map_add, e.apply_symm_apply] using
+          LieRing.leibniz_lie (e (x t)) (e (y t)) (e (z t)))
+      anchor_add_left := fun x y a ↦ typeExt fun t ↦ by
+        change e (x t + y t) (a t) = e (x t) (a t) + e (y t) (a t)
+        simp
+      anchor_add_right := fun x a b ↦ typeExt fun t ↦ by
+        change e (x t) (a t + b t) = e (x t) (a t) + e (x t) (b t)
+        exact map_add (e (x t)) _ _
+      anchor_leibniz_lie := fun x y a ↦ typeExt fun t ↦ by
+        change e (x t) (e (y t) (a t)) =
+          e (e.symm ⁅e (x t), e (y t)⁆) (a t) + e (y t) (e (x t) (a t))
+        simp [Derivation.commutator_apply]
+      anchor_smul_left := fun a b x ↦ typeExt fun t ↦ by
+        change e (a t • x t) (b t) = a t * e (x t) (b t)
+        simp [smul_eq_mul]
+      anchor_mul := fun x a b ↦ typeExt fun t ↦ by
+        change e (x t) (a t * b t) = a t * e (x t) (b t) + e (x t) (a t) * b t
+        simp [smul_eq_mul, mul_comm (e (x t) (a t))]
+      lie_smul := fun x y a ↦ typeExt fun t ↦ e.injective (by
+        change e (e.symm ⁅e (x t), e (a t • y t)⁆) =
+          e (a t • e.symm ⁅e (x t), e (y t)⁆ + e (x t) (a t) • y t)
+        simpa only [e.map_add, e.map_smul, e.apply_symm_apply, Derivation.bracket_eq_fun] using
+          (LieRinehartRing.leibniz_smul_right (e (x t)) (e (y t)) (a t)))
+      anchor_algebraMap := fun x r ↦ typeExt fun t ↦ (e (x t)).map_algebraMap (r t) }
+
+private abbrev ordinary := inCoordinates (LinearEquiv.refl Poly Deriv)
+private abbrev reversed := inCoordinates (LinearEquiv.neg Poly (M := Deriv))
+
+private abbrev polyLeft : ordinary ⟶ ordinary := 𝟙 ordinary
+
+private def polyRight : reversed ⟶ ordinary :=
+  Hom.ofPointLaws (linear (-(LinearMap.id : Deriv →ₗ[Poly] Deriv)))
+    (fun _ x y ↦ typeExt fun t ↦ by
+      change -(-⁅-(x t : Deriv), -(y t : Deriv)⁆) = ⁅-(x t : Deriv), -(y t : Deriv)⁆
+      exact neg_neg _)
+    (fun _ _ _ ↦ typeExt fun _ ↦ rfl)
+
+private abbrev polyFst : carrier Poly Deriv ⟶ ordinary.carrier := 𝟙 _
+private abbrev polySnd : carrier Poly Deriv ⟶ reversed.carrier :=
+  linear (-(LinearMap.id : Deriv →ₗ[Poly] Deriv))
+
+/-- The carrier pullback of identity and negation consists of matching pairs `(d, -d)`. -/
+private theorem polyCarrierPullback :
+    IsPullback polyFst.hom polySnd.hom polyLeft.linear.hom polyRight.linear.hom := by
+  apply (Types.isPullback_iff _ _ _ _).mpr
+  refine ⟨typeExt fun d ↦ (neg_neg d).symm, ?_, ?_⟩
+  · exact fun _ _ h ↦ h.1
+  · intro d e h
+    change d = -e at h
+    exact ⟨d, rfl, (congrArg Neg.neg h).trans (neg_neg e)⟩
+
+private abbrev polyPullback := ofCarrierPullback polyFst polySnd polyCarrierPullback
+private abbrev polyProj₁ := pullbackFst polyFst polySnd polyCarrierPullback
+private abbrev polyProj₂ := pullbackSnd polyFst polySnd polyCarrierPullback
+private abbrev partialX : Deriv := Polynomial.derivative'
+
+example : IsPullback polyProj₁ polyProj₂ polyLeft polyRight :=
+  isPullback_ofCarrierPullback polyFst polySnd polyCarrierPullback
+
+example : (polyProj₁.linear.hom partialX, polyProj₂.linear.hom partialX) =
+    (partialX, -partialX) := rfl
+
+example : polyPullback.anchor (partialX, Polynomial.X) = (1 : Poly) := by
+  change Polynomial.derivative' (R := ℚ) Polynomial.X = 1
+  rw [Polynomial.derivative'_apply, Polynomial.derivative_X]
+
+example : ordinary.anchor (polyProj₁.linear.hom partialX, Polynomial.X) = (1 : Poly) := by
+  change Polynomial.derivative' (R := ℚ) Polynomial.X = 1
+  rw [Polynomial.derivative'_apply, Polynomial.derivative_X]
+
+example : reversed.anchor (polyProj₂.linear.hom partialX, Polynomial.X) = (1 : Poly) := by
+  change (-(-partialX)) Polynomial.X = 1
+  rw [neg_neg, Polynomial.derivative'_apply, Polynomial.derivative_X]
+
+end Polynomial
 
 #print axioms LieRinehartObjCat.ofCarrierPullback
 #print axioms LieRinehartObjCat.isPullback_ofCarrierPullback
