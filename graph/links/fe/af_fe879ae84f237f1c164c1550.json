@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/tumour-evolution-and-clonal-dynamics/posterior-estimates.md"}], "id": "af_fe879ae84f237f1c164c1550", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ClonalGrowthRateWanted.posteriorEstimates"}}]}
