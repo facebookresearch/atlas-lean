@@ -1,15 +1,16 @@
 /-
-Copyright (c) 2026 Tsutomu Okano. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tsutomu Okano
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
+
 module
 public import Mathlib.CategoryTheory.Monad.Basic
 
 /-!
 # Idempotent monads from coherent natural units
-
-Adapted from `SyntheticGeometry/CategoryTheory/Cohesive/CoherentUnitMonad.lean`.
 
 For `η : 𝟭 C ⟶ F`, suppose `F.map (η.app X) = η.app (F.obj X)` and each
 `η.app (F.obj X)` is invertible. The multiplication

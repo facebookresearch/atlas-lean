@@ -49,4 +49,18 @@ example : Real.log 2 - Real.log (⌊(2 : ℝ)⌋₊ : ℝ) ≤ 1 / 2 := by
   rw [show (⌊(2 : ℝ)⌋₊ : ℝ) = 2 by norm_num] at h ⊢
   exact h
 
+/-- At `n = 1` the second-order bound is `|1 - γ - 1 / 2| ≤ 1`. -/
+example :
+    |(harmonic 1 : ℝ) - Real.log 1 - Real.eulerMascheroniConstant - 1 / (2 * 1)| ≤ 1 := by
+  have h := Real.abs_harmonic_sub_log_sub_eulerMascheroniConstant_sub_le (n := 1) le_rfl
+  simpa using h
+
+/-- At `n = 2` the second-order bound is `|3 / 2 - log 2 - γ - 1 / 4| ≤ 1 / 4`, sharper than the
+first-order `1 / 2`. -/
+example :
+    |(harmonic 2 : ℝ) - Real.log 2 - Real.eulerMascheroniConstant - 1 / 4| ≤ 1 / 4 := by
+  have h := Real.abs_harmonic_sub_log_sub_eulerMascheroniConstant_sub_le (n := 2) (by norm_num)
+  norm_num at h ⊢
+  convert h using 2
+
 end
