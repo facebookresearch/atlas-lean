@@ -14,6 +14,8 @@ Chemical decision criteria for autonomous experiments, including synthetic-route
 - [Route Score mono](route-score-mono.md)
 - [Route Score scale](route-score-scale.md)
 - [Route Score convert units](route-score-convert-units.md)
+- [Total Time Cost](total-time-cost.md)
+- [Step Score](step-score-2.md)
 
 ## Related topics
 
