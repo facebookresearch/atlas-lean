@@ -16,6 +16,7 @@ Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theo
 - [Linear programming](linear-programming/README.md)
 - [Polynomial-time linear programming](polynomial-time-linear-programming/README.md)
 - [Robust linear programming](robust-linear-programming/README.md)
+- [Sparse moment cones](sparse-moment-cones/README.md)
 - [Straszewicz's theorem](straszewicz-s-theorem/README.md)
 - [Total dual integrality](total-dual-integrality/README.md)
 - [Ulam's floating body problem](ulam-s-floating-body-problem/README.md)
