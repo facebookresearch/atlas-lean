@@ -8,8 +8,6 @@ $$\frac{1}{v(s)}=\frac{1}{V}+\frac{K_m}{V}\cdot\frac{1}{s}.$$
 
 Equivalently, the points $(1/s,\,1/v(s))$, $s>0$, are exactly the points of the line $y=1/V+(K_m/V)\,x$ with $x>0$. That line has slope $K_m/V$, $y$-intercept $1/V$ and $x$-intercept $-1/K_m$, so $V$ and $K_m$ are recovered from any two of these three numbers.
 
-The identity is exact for the rate law; it says nothing about data. With measured rates the transformation $v\mapsto1/v$ magnifies the errors of the smallest rates, so an unweighted straight-line fit on these axes is a poor estimator of $V$ and $K_m$, and the intercept $-1/K_m$ lies outside the range of any measurement.
-
 ## Context
 
 Undergraduate biochemistry. The double-reciprocal plot is the most common way to display inhibition patterns, because the linear mixed-inhibition law keeps the plot straight at each inhibitor level ([double-reciprocal lines under inhibition](double-reciprocal-lines-under-linear-mixed-inhibition.md)). The same data in the [Hanes–Woolf](hanes-woolf-form.md) and [Eadie–Hofstee](eadie-hofstee-form.md) coordinates give other straight lines with the same information.
@@ -25,6 +23,10 @@ Statement prerequisites:
 Proof prerequisites:
 
 - [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
+
+## Remarks
+
+The source's claims beyond the statement above. Dowd and Riggs (1965), p. 863: "taking the reciprocal of v tends to give undue emphasis to the smallest values of v which are just the ones likely to have the greatest percentage error"; Discussion, p. 867: "The main defect of the Lineweaver-Burk plot is that when the reciprocals of the variables are plotted, the smallest value of v plays an inordinately important part in determining the position of the fitted line."
 
 ## Sources
 
