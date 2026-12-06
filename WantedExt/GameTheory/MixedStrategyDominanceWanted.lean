@@ -36,8 +36,8 @@ open scoped BigOperators
 
 /-- **Pure domination is mixed domination by a point mass.** The predicates
 `StrategicGame.IsStrictlyDominatedByMixed`, `StrategicGame.IsWeaklyDominatedByMixed` and
-`StrategicGame.IsEpsilonStrictlyDominatedByMixed` formalize strict, weak and ε-strict domination in a finite cost-minimization game. For
-`q = StdSimplex.single b`, they specialize to the corresponding comparisons with the pure
+`StrategicGame.IsEpsilonStrictlyDominatedByMixed` formalize strict, weak and ε-strict
+domination in a finite cost-minimization game. For `q = StdSimplex.single b`, they specialize to the corresponding comparisons with the pure
 strategy `b`, including weak domination's strict witness. The same specialization holds
 relative to arbitrary opponent restrictions `R`; the unrestricted case takes every `R j`
 to be `Set.univ`. Finiteness is explicit, and nonemptiness is supplied by `G`.
