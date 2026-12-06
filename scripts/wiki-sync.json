@@ -31387,6 +31387,8 @@
 "Cslib.Complexity.Cooper.rootNode": "68a7b76559a90dd0",
 "Cslib.Complexity.Cooper.satDec_eq_bnPosDec_reduceBN": "dc7dad65e8acefa3",
 "Cslib.Complexity.Cooper.unary": "4eba5b4ad82c51fc",
+"Cslib.Complexity.DecomposableLookupTables.cDecomposable": "d4cd6b2961d5b2c9",
+"Cslib.Complexity.DecomposableLookupTables.tableMultilinearExt": "e4fd68992bed1d8a",
 "Cslib.Complexity.DenseSAT.BLab": "88a6af5864f85f90",
 "Cslib.Complexity.DenseSAT.BStk": "4229e89cc03f1cd6",
 "Cslib.Complexity.DenseSAT.CNF": "1182869fa86077d5",
