@@ -37,16 +37,20 @@ theorem inv_five : ((5 : ℕ) : ℝ≥0∞)⁻¹ = ENNReal.ofReal (1 / 5) := by
 /-- The zero coordinate gets mass from both branches. -/
 example : errorMass 5 4 (1 / 2) 0 = ENNReal.ofReal (3 / 5) := by
   unfold errorMass
-  rw [if_pos rfl, rate_four_half, inv_five, ← ENNReal.ofReal_one,
-    ← ENNReal.ofReal_sub _ (by norm_num), ← ENNReal.ofReal_mul (by norm_num),
-    ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
-  norm_num
+  split_ifs with h
+  · rw [rate_four_half, inv_five, ← ENNReal.ofReal_one,
+      ← ENNReal.ofReal_sub _ (by norm_num), ← ENNReal.ofReal_mul (by norm_num),
+      ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+    norm_num
+  · exact absurd rfl h
 
 /-- A nonzero coordinate gets mass only from the uniform branch. -/
 example : errorMass 5 4 (1 / 2) 1 = ENNReal.ofReal (1 / 10) := by
   unfold errorMass
-  rw [if_neg (by decide), zero_add, rate_four_half, inv_five, ← ENNReal.ofReal_mul (by norm_num)]
-  norm_num
+  split_ifs with h
+  · exact absurd h (by decide)
+  · rw [zero_add, rate_four_half, inv_five, ← ENNReal.ofReal_mul (by norm_num)]
+    norm_num
 
 /-- Headers `ℓ = 1`, `n = 1` and width `2`, then `p = 3`, the entry `1` and the output `2`, each
 least significant bit first. -/
