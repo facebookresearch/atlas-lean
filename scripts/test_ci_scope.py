@@ -85,6 +85,7 @@ TOOL_TESTS = [
     "scripts/import_optimizer test_*.py",
     "scripts test_quality_eval.py",
     "scripts test_quality_review.py",
+    "scripts test_duplicate_check.py",
     "scripts test_llm_metrics_tau_ceti.py",
     "scripts test_llm_metrics_statement_quality.py",
     "scripts test_audit_parallel.py",

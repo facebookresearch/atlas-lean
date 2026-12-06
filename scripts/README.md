@@ -45,6 +45,13 @@ identity without scanning or compiling Lean.
 For AlgebraNotes' compact, non-accepted migration ledger and identity validator,
 see [`blueprint/migrations/README.md`](../blueprint/migrations/README.md).
 
+For the duplicate check that reviewers and authors run on a branch, which lists the existing theorems and planned
+pages nearest to each new theorem, wanted statement and planned page for an agent to judge, see
+[`duplicate_check/RUBRIC.md`](duplicate_check/RUBRIC.md), the
+[atlas-duplicate-check](../.agents/skills/atlas-duplicate-check/SKILL.md) skill and
+`scripts/duplicate_check.py --help`. Listing needs only Python and Git; judging is one model judgment per new item.
+No CI job runs it, and repository CI never calls the judge.
+
 For the regular quality review, which scores a sample of public statements on faithfulness,
 tactics, Mathlib conventions and code quality with an LLM judge, see
 [`quality_review/RUBRICS.md`](quality_review/RUBRICS.md) and `scripts/quality_review.py --help`.

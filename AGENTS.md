@@ -10,6 +10,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [REVIEWING.md](REVIEWING.md) before 
 | [atlas-solve-issue](.agents/skills/atlas-solve-issue/SKILL.md) | Picking a task or an issue, and seeing its PR through review and the merge queue |
 | [atlas-graph-pr](.agents/skills/atlas-graph-pr/SKILL.md) | Expanding a planned node, editing or moving graph pages, or changing annotations or links |
 | [atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md) | Reviewing a PR, and seeing it through to the merge |
+| [atlas-duplicate-check](.agents/skills/atlas-duplicate-check/SKILL.md) | Checking a branch's new theorems and planned pages against the existing library, while reviewing it or before handing it in |
 | [atlas-merge-queue](.agents/skills/atlas-merge-queue/SKILL.md) | Queueing a PR, taking one out of the merge queue, handling a removal, and re-checking PRs after a bump |
 | [atlas-orchestrate-fleet](.agents/skills/atlas-orchestrate-fleet/SKILL.md) | Running a fleet of agents across machines, with one manager per machine |
 | [atlas-manage-machine](.agents/skills/atlas-manage-machine/SKILL.md) | Managing the agents on one machine of a fleet |

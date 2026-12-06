@@ -56,7 +56,9 @@ verdict as one, and reply again once they are fixed.
 2. State the intended mathematical claim in ordinary language, inspect its
    authoritative source when applicable, and compare the statement with the
    claim.
-3. Search for equivalent or stronger declarations.
+3. Search for equivalent or stronger declarations;
+   [atlas-duplicate-check](.agents/skills/atlas-duplicate-check/SKILL.md)
+   lists the nearest results in this repository.
 4. Build the changed modules with narrow imports, then run `scripts/check.sh`
    when feasible.
 5. Report actionable findings and one binary verdict.

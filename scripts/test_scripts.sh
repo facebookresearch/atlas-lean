@@ -914,6 +914,7 @@ if [[ "$tool_tests" == run ]]; then
       -s "$REPO_ROOT/scripts/import_optimizer" -p 'test_*.py' -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_quality_eval.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_quality_review.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_duplicate_check.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_tau_ceti.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_statement_quality.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_audit_parallel.py -v
