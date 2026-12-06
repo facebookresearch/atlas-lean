@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Topology/FanTightnessNotWeakSSPAMR134Problem0040.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8faa16e0b8ec8561de05dcd94f6cff6595e802449e1f65d97002cec8bbd49aa1", "rationale": "Moved `HasCountableFanTightness`, `fanTightnessImpliesWeakSSP` from WantedExt/Topology/FanTightnessNotWeakSSPAMR134Problem0040Wanted.lean when `fanTightnessImpliesWeakSSP_refuted` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/Topology/FanTightnessNotWeakSSPAMR134Problem0040.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "55e81726ac93a6038f150797eea766d30b557a6fb82fec773c2b529e2346c3e7", "rationale": "Moved `HasCountableFanTightness`, `fanTightnessImpliesWeakSSP` from WantedExt/Topology/FanTightnessNotWeakSSPAMR134Problem0040Wanted.lean when `fanTightnessImpliesWeakSSP_refuted` was proved, preserving their names, definitions and statements."}
   ]
 }

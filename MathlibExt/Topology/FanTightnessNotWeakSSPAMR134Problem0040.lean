@@ -19,6 +19,12 @@ sequence selection for sets of reals. Compactness of finite powers gives countab
 of `C_p(X)` for nonempty compact `X`. Combining this with the Cantor set's failure of weak sequence
 selection refutes the implication.
 
+Following the source's convention (Section 2.3), `X` ranges over sets of reals. `C_p(X)` is the set
+of continuous real functions on `X` with the pointwise topology. Countable fan tightness is the
+source's Section 15 definition (at every point). The sequence selection property asks, for every
+sequence of sequences `(f^n_k)_k` in `C_p(X)` converging to `𝟎`, for indices `k_n` with `f^n_{k_n} →
+𝟎`; the weak version only asks that `𝟎` be in the closure of `{f^n_{k_n} : n}`.
+
 ## References
 
 * B. Tsaban, Selection principles in mathematics: A milestone of open problems, Note di
