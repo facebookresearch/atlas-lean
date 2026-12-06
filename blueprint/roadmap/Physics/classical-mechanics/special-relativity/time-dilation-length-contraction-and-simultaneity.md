@@ -13,14 +13,6 @@ For two events write $\Delta x = x_2-x_1$ and so on. Then:
 3. **Simultaneity.** If $\Delta t = 0$, then $\Delta t' = -\gamma v\,\Delta x/c^2$, which is nonzero iff $v\ne0$ and $\Delta x\ne0$.
 4. **Invariant interval.** $c^2\Delta t'^2 - \Delta x'^2 = c^2\Delta t^2 - \Delta x^2$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The inverse boost is $x = \gamma(x'+vt')$, $t = \gamma(t'+vx'/c^2)$, since $\gamma^2(1-v^2/c^2)=1$. Item 1 follows from the inverse formula for $t$ with $\Delta x'=0$; item 2 from $\Delta x' = \gamma(\Delta x - v\,\Delta t)$ with $\Delta t = 0$; item 3 from the formula for $t'$; item 4 by expanding both squares and using $\gamma^2(1-v^2/c^2)=1$. The proper time of a uniformly moving clock and the twin comparison are consequences of item 4.
