@@ -12,13 +12,17 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLK
 public import WantedExt.Combinatorics.Enumerative.Partition.PondPendCongruencesWanted
+public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3SqDivF1SqTwoDissection
 
 /-!
 # Congruences for `(ℓ, k)`-regular partitions
 
 Statements from Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of
 Kathiravan, Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of
-Integer Sequences 28 (2025), Article 25.6.1.
+Integer Sequences 28 (2025), Article 25.6.1. The 2-dissection `f3_sq_div_f1_sq_two_dissection`
+is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3SqDivF1SqTwoDissection`.
 
 `b_{ℓ,k}(n)` counts the partitions of `n` with no part divisible by `ℓ` or by `k`. The paper
 writes `f_k = (q^k; q^k)_∞`, which is `qEulerProduct k` (written `𝔣 k` below). Eta-quotient
@@ -74,43 +78,6 @@ Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of In
 public theorem_wanted f3_div_f1_cube_two_dissection :
     𝔣 3 * 𝔣 2 ^ 9 * 𝔣 12 ^ 2 =
       𝔣 1 ^ 3 * 𝔣 4 ^ 6 * 𝔣 6 ^ 3 + 3 * X * 𝔣 1 ^ 3 * 𝔣 2 ^ 2 * 𝔣 4 ^ 2 * 𝔣 6 * 𝔣 12 ^ 4
-
-/-- **The 2-dissection of $f_3^2/f_1^2$.** Write $f_k = (q^k; q^k)_\infty$ for the Euler products.
-In the ring of integer power series in $q$,
-$$
-f_3^2 f_2^5 f_8 f_{12} f_{24} = f_1^2 f_4^4 f_6 f_{12}^3 + 2q f_1^2 f_2 f_4 f_6^2 f_8^2 f_{24}^2.
-$$
-Since each $f_k$ with $k \ge 1$ has constant term $1$ and is therefore invertible, this is the
-identity $f_3^2 / f_1^2 = f_4^4 f_6 f_{12}^2 / (f_2^5 f_8 f_{24}) +
-2q f_4 f_6^2 f_8 f_{24} / (f_2^4 f_{12})$ with both sides multiplied by
-$f_1^2 f_2^5 f_8 f_{12} f_{24}$.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Lemma 9 (`jis-2025-25.6.1-lem-9`). -/
-public theorem_wanted f3_sq_div_f1_sq_two_dissection :
-    𝔣 3 ^ 2 * 𝔣 2 ^ 5 * 𝔣 8 * 𝔣 12 * 𝔣 24 =
-      𝔣 1 ^ 2 * 𝔣 4 ^ 4 * 𝔣 6 * 𝔣 12 ^ 3 +
-        2 * X * 𝔣 1 ^ 2 * 𝔣 2 * 𝔣 4 * 𝔣 6 ^ 2 * 𝔣 8 ^ 2 * 𝔣 24 ^ 2
-
-/-- **The 2-dissection of $1/(f_1 f_3)$.** Write $f_k = (q^k; q^k)_\infty$ for the Euler
-products. In the ring of integer power series in $q$,
-$$
-f_2^4 f_4 f_6^4 f_8^2 f_{12} f_{24}^2 =
-f_1 f_3 f_2^2 f_8^4 f_{12}^6 + q f_1 f_3 f_4^6 f_6^2 f_{24}^4.
-$$
-Since each $f_k$ with $k \ge 1$ has constant term $1$ and is therefore invertible, this is the
-identity $1 / (f_1 f_3) = f_8^2 f_{12}^5 / (f_2^2 f_4 f_6^4 f_{24}^2) +
-q f_4^5 f_{24}^2 / (f_2^4 f_6^2 f_8^2 f_{12})$ with both sides multiplied by
-$f_1 f_3 f_2^4 f_4 f_6^4 f_8^2 f_{12} f_{24}^2$.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Lemma 11 (`jis-2025-25.6.1-lem-11`). -/
-public theorem_wanted one_div_f1_f3_two_dissection :
-    𝔣 2 ^ 4 * 𝔣 4 * 𝔣 6 ^ 4 * 𝔣 8 ^ 2 * 𝔣 12 * 𝔣 24 ^ 2 =
-      𝔣 1 * 𝔣 3 * 𝔣 2 ^ 2 * 𝔣 8 ^ 4 * 𝔣 12 ^ 6 +
-        X * 𝔣 1 * 𝔣 3 * 𝔣 4 ^ 6 * 𝔣 6 ^ 2 * 𝔣 24 ^ 4
 
 /-- **Generating function of $b_{4,9}$ at odd arguments.** Let $b_{4,9}(n)$ be the number of
 partitions of $n$ with no part divisible by $4$ or by $9$, and write $f_k = (q^k; q^k)_\infty$

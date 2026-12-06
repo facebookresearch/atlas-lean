@@ -6,7 +6,7 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua, Avocado
+-- Author: @toskua
 /-
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -100,7 +100,8 @@ noncomputable def ofSimplexRepresentableBy :
     (@asIso SSet.{u} _ (Δ[n] : SSet.{u}) (ofSimplex x) (toOfSimplex x)
       ((isIso_toOfSimplex_iff x).2 inferInstance))
 
-/-- The identity ordinal map represents the original simplex x in its generated subcomplex. -/
+/-- For a simplex `x` whose Yoneda map is monic, `[Mono (yonedaEquiv.symm x)]`, the
+representation `ofSimplexRepresentableBy x` sends the identity ordinal map `𝟙 ⦋n⦌` to `x`. -/
 @[simp]
 lemma ofSimplexRepresentableBy_id :
     dsimp% (ofSimplexRepresentableBy x).homEquiv (𝟙 ⦋n⦌) = x := by
@@ -108,7 +109,9 @@ lemma ofSimplexRepresentableBy_id :
     _ = (yonedaEquiv (toOfSimplex x)).val := by rfl
     _ = x := congrArg Subtype.val (yonedaEquiv_toOfSimplex x)
 
-/-- The representing isomorphism followed by the subcomplex inclusion evaluates to x. -/
+/-- For a simplex `x` whose Yoneda map is monic, `[Mono (yonedaEquiv.symm x)]`, the
+representing isomorphism `stdSimplex.isoOfRepresentableBy (ofSimplexRepresentableBy x)`
+followed by the inclusion of `Subcomplex.ofSimplex x` has Yoneda evaluation `x`. -/
 @[simp]
 lemma yonedaEquiv_isoOfRepresentableBy_ofSimplexRepresentableBy_hom :
     yonedaEquiv ((stdSimplex.isoOfRepresentableBy (ofSimplexRepresentableBy x)).hom ≫
@@ -123,7 +126,9 @@ lemma yonedaEquiv_isoOfRepresentableBy_ofSimplexRepresentableBy_hom :
         (stdSimplex.yonedaEquiv_isoOfRepresentableBy_hom h)
     _ = x := ofSimplexRepresentableBy_id x
 
-/-- The representing isomorphism followed by the subcomplex inclusion is the Yoneda map of x. -/
+/-- For a simplex `x` whose Yoneda map is monic, `[Mono (yonedaEquiv.symm x)]`, the
+representing isomorphism `stdSimplex.isoOfRepresentableBy (ofSimplexRepresentableBy x)`
+followed by the inclusion of `Subcomplex.ofSimplex x` is the Yoneda map `yonedaEquiv.symm x`. -/
 lemma isoOfRepresentableBy_ofSimplexRepresentableBy_hom :
     (stdSimplex.isoOfRepresentableBy (ofSimplexRepresentableBy x)).hom ≫
       (ofSimplex x).ι = yonedaEquiv.symm x :=

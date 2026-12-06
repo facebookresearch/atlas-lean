@@ -23,6 +23,7 @@
 - [2-adic valuation of $H_n - H_{n-2^r}$](padic-val-rat-two-harmonic-sub-pow.md)
 - [Piecewise formula for the 2-adic valuation of $H_n - H_{n-m}$](padic-val-rat-two-harmonic-sub-piecewise.md)
 - [Elementary symmetric functions of reciprocals](harmonic-elem-symm.md)
+- [First elementary symmetric sum as a harmonic difference](harmonic-elem-symm-one-eq-harmonic-sub.md)
 - [Elementary symmetric functions of 1 and 1/2](harmonic-elem-symm-two-two.md)
 - [Elementary symmetric functions of 1, 1/2, ..., 1/n and Stirling numbers](harmonic-elem-symm-self-eq-and-padic-val.md)
 - [Lower bound for the 2-adic valuation of elementary symmetric functions of reciprocals](padic-val-rat-two-harmonic-elem-symm-sel.md)

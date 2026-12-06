@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/Analysis/SpecialFunctions/LogSumExpTests.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "66b09a2dd9e812294b229d482b8c7daf0e5ad9545048fa50015b29b7efb6c687", "rationale": "Add examples for Real.hasDerivAt_dotProduct_softmax and Real.exists_lipschitz_softmax.", "upstream_sha256": "ce5b2022bb40075d4d2f9ca802d9b42d82eeb15f1ced267aac0299a7522eb723"}
+  ]
+}

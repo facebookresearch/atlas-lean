@@ -139,6 +139,14 @@ lemma pos_and_sq_of_two_sqrt_le {D r c : ℝ} (hD : 0 < D) (hr : 0 < r)
   refine ⟨by linarith, ?_⟩
   nlinarith [mul_nonneg (sub_nonneg.2 hc) (by linarith : 0 ≤ c + 2 * √(r * D))]
 
+/-- A function with derivative `f' z` at every point `z` of a convex set `D ⊆ ℝ`, where
+`f' z ≤ 0` for `z` in the interior of `D`, is antitone on `D`. -/
+private lemma antitoneOn_of_hasDerivAt_nonpos {D : Set ℝ} (hD : Convex ℝ D) {f f' : ℝ → ℝ}
+    (hf : ∀ z ∈ D, HasDerivAt f (f' z) z) (hf' : ∀ z ∈ interior D, f' z ≤ 0) :
+    AntitoneOn f D :=
+  antitoneOn_of_hasDerivWithinAt_nonpos hD (HasDerivAt.continuousOn hf)
+    (fun z hz => (hf z (interior_subset hz)).hasDerivWithinAt) hf'
+
 /-- **Forward invariance of the trapping triangle on a compact interval.** If `c ≥ 2 √(r D)`
 (including the critical speed `c = 2 √(r D)`), a solution `(U, U')` of
 `D U'' + c U' + r U (1 - U) = 0` on `[a, b]` that starts in the open triangle stays in it.
@@ -170,18 +178,13 @@ theorem mapsTo_trappingTriangle_Icc {D r c a b : ℝ} {U V : ℝ → ℝ} (hD : 
     pos_of_mem_trappingTriangle hD hc0 (hint z hz)
   -- Barrier 1: `U` is antitone.
   have hU : AntitoneOn U (Icc a t) :=
-    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc a t)
-      (fun z hz => (hdU z hz).continuousAt.continuousWithinAt)
-      (fun z hz => (hdU z (interior_subset hz)).hasDerivWithinAt)
-      (fun z hz => (hint z hz).2.1.le)
+    antitoneOn_of_hasDerivAt_nonpos (convex_Icc a t) hdU (fun z hz => (hint z hz).2.1.le)
   -- Barrier 2: `e^{c z / D} V z` is antitone.
   have hV : AntitoneOn (fun z => exp (c / D * z) * V z) (Icc a t) := by
-    refine antitoneOn_of_hasDerivWithinAt_nonpos
-      (f' := fun z => -(exp (c / D * z) * (r * U z * (1 - U z)) / D)) (convex_Icc a t)
-      (fun z hz => (((hasDerivAt_id' z).const_mul (c / D)).exp.mul
-        (hdV z hz)).continuousAt.continuousWithinAt) (fun z hz => ?_) (fun z hz => ?_)
-    · have h := ((hasDerivAt_id' z).const_mul (c / D)).exp.mul (hdV z (interior_subset hz))
-      convert h.hasDerivWithinAt using 1
+    refine antitoneOn_of_hasDerivAt_nonpos (convex_Icc a t)
+      (f' := fun z => -(exp (c / D * z) * (r * U z * (1 - U z)) / D))
+      (fun z hz => ?_) (fun z hz => ?_)
+    · convert ((hasDerivAt_id' z).const_mul (c / D)).exp.mul (hdV z hz) using 1
       field_simp
       ring
     · have hX : 0 ≤ r * U z * (1 - U z) :=
@@ -190,22 +193,21 @@ theorem mapsTo_trappingTriangle_Icc {D r c a b : ℝ} {U V : ℝ → ℝ} (hD : 
   -- Barrier 3: `e^{μ z} (V z + μ U z)` is monotone, `μ = c / (2 D)`.
   have hW : MonotoneOn (fun z => exp (c / (2 * D) * z) * (V z + c / (2 * D) * U z))
       (Icc a t) := by
-    refine monotoneOn_of_hasDerivWithinAt_nonneg
-      (f' := fun z => exp (c / (2 * D) * z) *
-        (U z * (c ^ 2 / (4 * D) - r + r * U z) / D)) (convex_Icc a t)
-      (fun z hz => (((hasDerivAt_id' z).const_mul (c / (2 * D))).exp.mul ((hdV z hz).add
-        ((hdU z hz).const_mul (c / (2 * D))))).continuousAt.continuousWithinAt)
-      (fun z hz => ?_) (fun z hz => ?_)
-    · have h := ((hasDerivAt_id' z).const_mul (c / (2 * D))).exp.mul
-        ((hdV z (interior_subset hz)).add ((hdU z (interior_subset hz)).const_mul (c / (2 * D))))
-      convert h.hasDerivWithinAt using 1
+    -- its negative is antitone
+    refine (antitoneOn_of_hasDerivAt_nonpos (convex_Icc a t)
+      (f := fun z => -(exp (c / (2 * D) * z) * (V z + c / (2 * D) * U z)))
+      (f' := fun z => -(exp (c / (2 * D) * z) *
+        (U z * (c ^ 2 / (4 * D) - r + r * U z) / D))) (fun z hz => ?_) (fun z hz => ?_)).neg
+      |>.congr fun z _ => neg_neg _
+    · convert (((hasDerivAt_id' z).const_mul (c / (2 * D))).exp.mul
+        ((hdV z hz).add ((hdU z hz).const_mul (c / (2 * D))))).neg using 1
       simp only [Pi.add_apply]
       field_simp
       ring
     · have hk : 0 ≤ c ^ 2 / (4 * D) - r := by
         rw [sub_nonneg, le_div_iff₀ (by positivity)]; linarith
       have := hiU z hz
-      positivity
+      exact neg_nonpos.2 (by positivity)
   refine ⟨(hU hat htt ht.1.le).trans_lt ha.1, ?_, ?_⟩
   · exact neg_of_mul_neg_right ((hV hat htt ht.1.le).trans_lt
       (mul_neg_of_pos_of_neg (exp_pos _) ha.2.1)) (exp_pos _).le
@@ -232,11 +234,8 @@ theorem tendsto_zero_of_mapsTo_trappingTriangle {D r c a : ℝ} {U V : ℝ → �
     (hT : ∀ z ∈ Ici a, (U z, V z) ∈ trappingTriangle D c) :
     Tendsto U atTop (𝓝 0) ∧ Tendsto V atTop (𝓝 0) := by
   have hpos : ∀ z ∈ Ici a, 0 < U z := fun z hz => pos_of_mem_trappingTriangle hD hc (hT z hz)
-  have hcont : ∀ z ∈ Ici a, ContinuousWithinAt U (Ici a) z := fun z hz =>
-    (hode z hz).1.continuousAt.continuousWithinAt
   have hanti : AntitoneOn U (Ici a) :=
-    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici a) hcont
-      (fun z hz => (hode z (interior_subset hz)).1.hasDerivWithinAt)
+    antitoneOn_of_hasDerivAt_nonpos (convex_Ici a) (fun z hz => (hode z hz).1)
       (fun z hz => (hT z (interior_subset hz)).2.1.le)
   have hDV : ∀ z ∈ Ici a, 0 < D * V z + c / 2 * U z := fun z hz => by
     have h := mul_pos hD (hT z hz).2.2
@@ -251,15 +250,10 @@ theorem tendsto_zero_of_mapsTo_trappingTriangle {D r c a : ℝ} {U V : ℝ → �
     set m := ε * (1 - U a) with hm
     have hm0 : 0 < m := mul_pos hε (sub_pos.2 (hT a ha).1)
     have hφ : AntitoneOn (fun z => D * V z + c * U z + r * m * z) (Ici a) := by
-      refine antitoneOn_of_hasDerivWithinAt_nonpos
-        (f' := fun z => r * m - r * (U z * (1 - U z))) (convex_Ici a)
-        (fun z hz => ((((hode z hz).2.const_mul D).add ((hode z hz).1.const_mul c)).add
-          ((hasDerivAt_id' z).const_mul (r * m))).continuousAt.continuousWithinAt)
-        (fun z hz => ?_) (fun z hz => ?_)
-      · have hz' := interior_subset hz
-        have h := (((hode z hz').2.const_mul D).add ((hode z hz').1.const_mul c)).add
-          ((hasDerivAt_id' z).const_mul (r * m))
-        convert h.hasDerivWithinAt using 1
+      refine antitoneOn_of_hasDerivAt_nonpos (convex_Ici a)
+        (f' := fun z => r * m - r * (U z * (1 - U z))) (fun z hz => ?_) (fun z hz => ?_)
+      · convert (((hode z hz).2.const_mul D).add ((hode z hz).1.const_mul c)).add
+          ((hasDerivAt_id' z).const_mul (r * m)) using 1
         field_simp
         ring
       · have hz' : z ∈ Ici a := interior_subset hz

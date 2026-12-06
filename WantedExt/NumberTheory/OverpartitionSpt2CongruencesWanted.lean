@@ -10,7 +10,13 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+public import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
+public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPhiDissection
+public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
+public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
+public import MathlibExt.NumberTheory.OverpartitionSpt2CongruencesQPochhammerThreeDissectionRatioFourOne
+public import MathlibExt.NumberTheory.OverpartitionSpt2CongruencesQPochhammerThreeDissectionCube
 
 /-!
 # Congruences for `spt2‾(n)` (statements)
@@ -21,6 +27,10 @@ in Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62.
 and not overlined, counted over the repo's `Nat.Overpartition`. The q-series dissections are
 stated with `f_k = (q^k;q^k)_∞ = qPochhammerInfRaw (q^k) (q^k)` for complex `‖q‖ < 1`, with
 Ramanujan's `ψ(q) = f_2^2/f_1`, `ψ(-q) = f_1 f_4/f_2`, `φ(-q) = f_1^2/f_2` substituted.
+The dissection `qPochhammer_three_dissection_ratio_four_one` is proved in
+`MathlibExt.NumberTheory.OverpartitionSpt2CongruencesQPochhammerThreeDissectionRatioFourOne`.
+The dissection `qPochhammer_three_dissection_cube` is proved in
+`MathlibExt.NumberTheory.OverpartitionSpt2CongruencesQPochhammerThreeDissectionCube`.
 -/
 
 namespace MetaMathlibExt
@@ -132,193 +142,6 @@ public theorem_wanted overpartitionSpt2_prime_congruence
     (p k m : ℕ) (hp : Nat.Prime p) (hp3 : 3 < p)
     (hp8 : p % 8 = 5 ∨ p % 8 = 7) (hm : ¬p ∣ m) :
     overpartitionSpt2 (32 * p ^ (2 * k + 1) * m + 24 * p ^ (2 * k + 2)) % 4 = 0
-
-/--
-**2-dissection of the square of Euler's product.** Let $q$ be a complex number with $|q| < 1$,
-and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the
-raw infinite q-Pochhammer product. Then
-$$f_1^2 = \frac{f_2 f_8^5}{f_4^2 f_{16}^2} - 2q \frac{f_2 f_{16}^2}{f_8}.$$
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 1.
--/
-public theorem_wanted qPochhammer_two_dissection_square (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw q q ^ 2 =
-      qPochhammerInfRaw (q ^ 2) (q ^ 2) *
-          qPochhammerInfRaw (q ^ 8) (q ^ 8) ^ 5 /
-        (qPochhammerInfRaw (q ^ 4) (q ^ 4) ^ 2 *
-          qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2) -
-      2 * q * qPochhammerInfRaw (q ^ 2) (q ^ 2) *
-          qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2 /
-        qPochhammerInfRaw (q ^ 8) (q ^ 8)
-
-/--
-**2-dissection of the reciprocal square of Euler's product.** Let $q$ be a complex number with
-$|q| < 1$, and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$
-be the raw infinite q-Pochhammer product. Then
-$$\frac{1}{f_1^2} = \frac{f_8^5}{f_2^5 f_{16}^2} + 2q \frac{f_4^2 f_{16}^2}{f_2^5 f_8}.$$
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 1.
--/
-public theorem_wanted qPochhammer_two_dissection_inverse_square (q : ℂ) (hq : ‖q‖ < 1) :
-    1 / qPochhammerInfRaw q q ^ 2 =
-      qPochhammerInfRaw (q ^ 8) (q ^ 8) ^ 5 /
-          (qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 5 *
-            qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2) +
-        2 * q * qPochhammerInfRaw (q ^ 4) (q ^ 4) ^ 2 *
-            qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2 /
-          (qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 5 *
-            qPochhammerInfRaw (q ^ 8) (q ^ 8))
-
-/--
-**The 3-dissection of $f_1^3$ for complex $q$.** Let $q$ be a complex number with $|q| < 1$, and
-for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{m \ge 1} (1 - q^{km})$ be the raw infinite
-q-Pochhammer product with $a = q^k$ and base $q^k$. Then
-
-$$
-f_1^3 = \frac{f_6 f_9^6}{f_3 f_{18}^3} + 4 q^3 \frac{f_3^2 f_{18}^6}{f_6^2 f_9^3} - 3 q f_9^3.
-$$
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 2.
--/
-public theorem_wanted qPochhammer_three_dissection_cube (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw q q ^ 3 =
-      qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 6 /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 3) +
-      4 * q ^ 3 * qPochhammerInfRaw (q ^ 3) (q ^ 3) ^ 2 *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 6 /
-        (qPochhammerInfRaw (q ^ 6) (q ^ 6) ^ 2 *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 3) -
-      3 * q * qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 3
-
-/--
-**The 3-dissection of $f_4/f_1$ for complex $q$.** Let $q$ be a complex number with $|q| < 1$,
-and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{m \ge 1} (1 - q^{km})$ be the raw
-infinite q-Pochhammer product with $a = q^k$ and base $q^k$. Then
-
-$$
-\frac{f_4}{f_1} = \frac{f_{12} f_{18}^4}{f_3^3 f_{36}^2} +
-q \frac{f_6^2 f_9^3 f_{36}}{f_3^4 f_{18}^2} + 2 q^2 \frac{f_6 f_{18} f_{36}}{f_3^3}.
-$$
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 2.
--/
-public theorem_wanted qPochhammer_three_dissection_ratio_four_one (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw (q ^ 4) (q ^ 4) / qPochhammerInfRaw q q =
-      qPochhammerInfRaw (q ^ 12) (q ^ 12) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 4 /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) ^ 3 *
-          qPochhammerInfRaw (q ^ 36) (q ^ 36) ^ 2) +
-      q * qPochhammerInfRaw (q ^ 6) (q ^ 6) ^ 2 *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 3 *
-          qPochhammerInfRaw (q ^ 36) (q ^ 36) /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) ^ 4 *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 2) +
-      2 * q ^ 2 * qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) *
-          qPochhammerInfRaw (q ^ 36) (q ^ 36) /
-        qPochhammerInfRaw (q ^ 3) (q ^ 3) ^ 3
-
-/--
-**The 3-dissection of $f_1 f_2$ for complex $q$.** Let $q$ be a complex number with $|q| < 1$,
-and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{m \ge 1} (1 - q^{km})$ be the raw
-infinite q-Pochhammer product with $a = q^k$ and base $q^k$. Then
-
-$$
-f_1 f_2 = \frac{f_6 f_9^4}{f_3 f_{18}^2} - q f_9 f_{18} - 2 q^2 \frac{f_3 f_{18}^4}{f_6 f_9^2}.
-$$
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 2.
--/
-public theorem_wanted qPochhammer_three_dissection_product_one_two (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw q q * qPochhammerInfRaw (q ^ 2) (q ^ 2) =
-      qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 4 /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 2) -
-      q * qPochhammerInfRaw (q ^ 9) (q ^ 9) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) -
-      2 * q ^ 2 * qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 4 /
-        (qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2)
-
-/--
-**3-dissection of the product form of Ramanujan's psi function.** Let $q$ be a complex number
-with $|q| < 1$, and for $k \ge 1$ let
-$f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the raw infinite
-q-Pochhammer product. Then
-$$\frac{f_2^2}{f_1} = \frac{f_6 f_9^2}{f_3 f_{18}} + q \frac{f_{18}^2}{f_9}.$$
-
-Here $f_2^2/f_1$ is the product form of Ramanujan's theta function
-$\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$.
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 3.
--/
-public theorem_wanted ramanujanPsi_three_dissection (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 2 / qPochhammerInfRaw q q =
-      qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18)) +
-      q * qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 2 /
-        qPochhammerInfRaw (q ^ 9) (q ^ 9)
-
-/--
-**3-dissection of the product form of Ramanujan's psi function at negated argument.** Let $q$ be
-a complex number with $|q| < 1$, and for $k \ge 1$ let
-$f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the raw infinite
-q-Pochhammer product. Then
-$$\frac{f_1 f_4}{f_2} = \frac{f_3 f_{12} f_{18}^5}{f_6^2 f_9^2 f_{36}^2} -
-q \frac{f_9 f_{36}}{f_{18}}.$$
-
-Here $f_1 f_4/f_2$ is the product form of $\psi(-q)$, where
-$\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$ is Ramanujan's theta function.
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 4.
--/
-public theorem_wanted ramanujanPsi_neg_dissection (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw q q * qPochhammerInfRaw (q ^ 4) (q ^ 4) /
-        qPochhammerInfRaw (q ^ 2) (q ^ 2) =
-      qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 12) (q ^ 12) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 5 /
-        (qPochhammerInfRaw (q ^ 6) (q ^ 6) ^ 2 *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 *
-          qPochhammerInfRaw (q ^ 36) (q ^ 36) ^ 2) -
-      q * qPochhammerInfRaw (q ^ 9) (q ^ 9) *
-          qPochhammerInfRaw (q ^ 36) (q ^ 36) /
-        qPochhammerInfRaw (q ^ 18) (q ^ 18)
-
-/--
-**3-dissection of the product form of Ramanujan's phi function at negated argument.** Let $q$ be
-a complex number with $|q| < 1$, and for $k \ge 1$ let
-$f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the raw infinite
-q-Pochhammer product. Then
-$$\frac{f_1^2}{f_2} = \frac{f_9^2}{f_{18}} - 2q \frac{f_3 f_{18}^2}{f_6 f_9}.$$
-
-Here $f_1^2/f_2$ is the product form of $\varphi(-q)$, where
-$\varphi(q) = \sum_{n \in \mathbb{Z}} q^{n^2}$ is Ramanujan's theta function.
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 5.
--/
-public theorem_wanted ramanujanPhi_neg_dissection (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw q q ^ 2 / qPochhammerInfRaw (q ^ 2) (q ^ 2) =
-      qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 /
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) -
-        2 * q * qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-            qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 2 /
-          (qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-            qPochhammerInfRaw (q ^ 9) (q ^ 9))
 
 end
 

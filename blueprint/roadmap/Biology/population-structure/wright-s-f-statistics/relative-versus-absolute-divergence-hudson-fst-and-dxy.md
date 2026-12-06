@@ -16,7 +16,7 @@ Under the infinite-sites model, expected pairwise differences are proportional t
 
 ## Depends on
 
-- [Mean number of pairwise differences](../../coalescent-theory/segregating-sites-and-pairwise-differences/mean-pair-diff.md)
+- [Mean number of pairwise differences](../../coalescent-theory/site-frequency-spectrum/segregating-sites-and-pairwise-differences/mean-pair-diff.md)
 
 ## Sources
 

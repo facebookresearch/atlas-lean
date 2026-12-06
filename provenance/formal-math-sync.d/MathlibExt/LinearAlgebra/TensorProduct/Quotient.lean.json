@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/LinearAlgebra/TensorProduct/Quotient.lean", "published_sha256": "2520577f184bc0476d2815390e78822d8793f34bd94494570d664ed4ce9aa7a6", "rationale": "Retain the injectivity criterion for tensoring a surjective linear map with a quotient ring: its kernel lies in the ideal multiple of the source module. Preserve the original commutative-ring, ideal, carrier, surjectivity and kernel hypotheses and the native tensor comparison proof.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "b4653817ce68e09e07b95ac46d162a99356bd76856b893fa77d3473e57c78e79"}
+  ]
+}
