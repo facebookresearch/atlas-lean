@@ -24,29 +24,30 @@ namespace WantedExt.Biology.MonomorphicInvasionFrontsWanted
 open Filter MeasureTheory Set
 open scoped Topology
 
-/-- Fitness with a linear pressure penalty. -/
+/-- The fitness `R(y, P) = r(y) - P / P_M`: proliferation `r` with a linear pressure penalty. -/
 noncomputable def fitness (r : ℝ → ℝ) (P_M y P : ℝ) : ℝ := r y - P / P_M
 
 /-- The WKB phase is `ε log n_ε`; it is used where the density is positive. -/
 noncomputable def logarithmicPhase (ε : ℝ) (N : ℝ → ℝ → ℝ) (z y : ℝ) : ℝ :=
   ε * Real.log (N z y)
 
-/-- The exact travelling WKB residual after dividing the PDE by the positive density.
-Here `z = x - c * t`, `u = ε log n_ε` and `P` is its pressure. Setting `ε = 0`
-retains the Hamilton–Jacobi equation at leading order. -/
+/-- The travelling WKB residual
+`-(c + μ(y) P′(z)) ∂_z u - ε μ(y) P″(z) - ε ∂²_yy u - (∂_y u)² - R(y, P(z))`, with
+`R(y, P) = r(y) - P / P_M`: the residual of `ε ∂_t n - ε ∂_x(n μ(y) ∂_x P) = ε² ∂²_yy n + n R(y, P)`
+after substituting `n = exp(u / ε)` in `z = x - c t` and dividing by `n`. Setting `ε = 0`
+gives the Hamilton–Jacobi equation at leading order. -/
 noncomputable def wkbResidual (ε c P_M : ℝ) (μ r P : ℝ → ℝ)
     (u : ℝ → ℝ → ℝ) (z y : ℝ) : ℝ :=
   -(c + μ y * deriv P z) * deriv (fun s => u s y) z -
     ε * μ y * deriv (deriv P) z -
     ε * deriv (deriv (u z)) y - (deriv (u z) y) ^ 2 - fitness r P_M y (P z)
 
-/-- Realisation of a formal monomorphic profile by travelling WKB approximations.
-The profiles `N ε z y`, with travelling coordinate `z = x - c * t`, are
-nonnegative with finite phenotype mass and zero boundary flux. On the occupied
-region their logarithmic phases tend to `u`; testing against each continuous
-phenotype function expresses the weighted Dirac concentration. Taking the test
-function equal to one gives the limiting total density `ρ`. These are
-approximations, with the PDE imposed only at leading order in `FormalFront`. -/
+/-- Realisation of a formal monomorphic profile by travelling WKB approximations: there are
+`N_ε(z, y) ≥ 0` (`ε > 0`), integrable in `y` on `(0, Y)`, with `∂_y N_ε = 0` at `y = 0` and
+`y = Y`, positive with `ε log N_ε(z, y) → u(z, y)` for `P(z) > 0` and `0 < y < Y`, and with
+`∫ N_ε(z, y) f(y) dy → ρ(z) f(ȳ(z))` for every `z` and every `f` continuous on `[0, Y]`, as
+`ε → 0⁺`. Here `z = x - c t` is the travelling coordinate and `ȳ(z)` the concentration point.
+These are approximations: the model is imposed only at leading order, in the formal front. -/
 def FormalApproximation (Y : ℝ) (P ρ ybar : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ∃ N : ℝ → ℝ → ℝ → ℝ,
     (∀ ε > 0, ∀ z,
@@ -61,12 +62,15 @@ def FormalApproximation (Y : ℝ) (P ρ ybar : ℝ → ℝ) (u : ℝ → ℝ →
       Tendsto (fun ε => ∫ y in Ioo 0 Y, N ε z y * f y)
         (𝓝[>] 0) (𝓝 (ρ z * f (ybar z)))
 
-/-- A formal leading-order monomorphic travelling front. The approximation is
-tested weakly in phenotype and pointwise for the logarithmic phase;
-finite-mutation solutions are not required to converge. `Supp P` means the
-occupied region `{z | 0 < P z}`; differential constraints and strict sorting
-apply there, excluding vacuum. Classical differentiability is explicit
-wherever a derivative in the leading-order system occurs. -/
+/-- A formal leading-order monomorphic travelling front with speed `c`: `c > 0`, and there are
+`P`, `ρ`, `ȳ` and `u` with `ȳ(z) ∈ [0, Y]`, `P(z) ∈ [0, P_M]` and `ρ(z) ∈ [0, ρ_M]` for every
+`z`, a formal approximation of `(P, ρ, ȳ, u)`, `P = P_M r(ȳ)` and `ρ = Π⁻¹(P)`, `ȳ`
+nondecreasing and `ρ` nonincreasing, both strictly monotone on the occupied region
+`{z | P(z) > 0}`, `ȳ → 0` and `ρ → ρ_M` at `-∞`, `ȳ → Y` and `ρ → 0` at `+∞`, and, wherever
+`P(z) > 0`: `ȳ(z) ∈ (0, Y)`, `u(z, ·) ≤ 0` with `u(z, ȳ(z)) = 0`, `∂_y u = 0` and
+`∂²_yy u < 0` at `ȳ(z)`, the residual with `ε = 0` vanishing for `0 < y < Y`, and
+`(c + μ(ȳ) P′) ȳ′ = ∂_y R(ȳ, P) / ∂²_yy u(z, ȳ)`. Classical differentiability is assumed
+wherever a derivative occurs. Finite-mutation solutions are not required to converge. -/
 def FormalFront (Y P_M ρ_M c : ℝ) (μ r pressureInverse : ℝ → ℝ) : Prop :=
   0 < c ∧
   ∃ (P ρ ybar : ℝ → ℝ) (u : ℝ → ℝ → ℝ),
@@ -95,7 +99,7 @@ def FormalFront (Y P_M ρ_M c : ℝ) (μ r pressureInverse : ℝ → ℝ) : Prop
 /-- Formally, the pressure-driven phenotype model has a positive minimal speed
 threshold, and every speed above it admits a monomorphic travelling front.
 On occupied positions the phenotype strictly increases from `0` towards `Y`
-and the density strictly decreases from its maximum `ρ_M` towards zero.
+and the density strictly decreases from its supremum `ρ_M` (approached at `-∞`) towards zero.
 Pressure and density are slaved to phenotype. The mobility/proliferation
 trade-off sorts proliferative cells into the bulk and more mobile, weakly
 proliferative cells towards the leading edge.
@@ -113,7 +117,9 @@ entire pressure interval are explicit. Proliferation is continuous on the
 closed phenotype interval and strictly decreasing there, with endpoint values
 `r 0 = 1` and `r Y = 0`; these make the source's monotonicity and endpoint
 regularity explicit. Interior differentiability interprets `∂_y R` classically.
-Real parameters encode finite values.
+Real parameters encode finite values. Explicitly, `Y, P_M, ρ_M > 0`; the mobility `μ` is
+nondecreasing on `[0, Y]` with `0 < μ(0) < μ(Y)`; and the pressure law `Π` is continuous on
+`[0, ∞)` with `Π(0) = 0` and is differentiable with `Π′ > 0` on `(0, ∞)`, with `Π(ρ_M) = P_M`.
 
 Source: T. Lorenzi, K. J. Painter and C. Villa, "Phenotype structuring in collective
 cell migration: a tutorial of mathematical models and methods", Journal of
