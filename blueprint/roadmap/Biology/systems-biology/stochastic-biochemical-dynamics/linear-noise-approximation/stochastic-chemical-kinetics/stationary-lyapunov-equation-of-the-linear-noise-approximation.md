@@ -29,5 +29,5 @@ If the network has nontrivial linear conservation laws ($c^\top S = 0$), then $J
 ## Sources
 
 - J. Elf and M. Ehrenberg, "Fast Evaluation of Fluctuations in Biochemical Networks With the Linear Noise Approximation", *Genome Research* 13(11) (2003), 2475–2484, Sec. "The Linear Noise Approximation". <https://doi.org/10.1101/gr.1196503>
-- J. Paulsson, "Summing up the noise in gene networks", *Nature* 427 (2004), 415–418, Box 1 (fluctuation–dissipation matrix equation). <https://doi.org/10.1038/nature02257>
+- J. Paulsson, "Summing up the noise in gene networks", *Nature* 427 (2004), 415–418, Supplementary Information, Eq. (S4) (fluctuation–dissipation matrix equation). <https://doi.org/10.1038/nature02257>
 - N. G. van Kampen, *Stochastic Processes in Physics and Chemistry*, 3rd ed., Elsevier (2007), Ch. X, §§10.2–10.4. <https://doi.org/10.1016/B978-0-444-52965-7.X5000-4>
