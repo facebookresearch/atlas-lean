@@ -10,6 +10,7 @@ Microbial community data are usually compared through non-Euclidean dissimilarit
 - [Centering Matrix](centering-matrix.md)
 - [Distance Kernel](distance-kernel.md)
 - [Squared Row Distances](squared-row-distances.md)
+- [Generalized Matrix Decomposition biplot](generalized-matrix-decomposition-biplot.md)
 - [Generalized matrix decomposition and the GMD biplot](generalized-matrix-decomposition-and-the-gmd-biplot.md)
 - [Weighted Frob Sq eq frob Sq sqrt](weighted-frob-sq-eq-frob-sq-sqrt.md)
 - [Rank whiten of pos Def](rank-whiten-of-pos-def.md)
