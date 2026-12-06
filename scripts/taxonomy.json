@@ -2312,6 +2312,7 @@
   "WantedExt/TheoryOfComputation/HopcroftCostWanted": {"to": "TheoryOfComputation/regular-languages/minimization", "title": "Hopcroft's algorithm"},
   "WantedExt/TheoryOfComputation/HopcroftPaulValiantWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space, tree evaluation and treewidth"},
   "WantedExt/TheoryOfComputation/ImmuneSetExistence": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Existence of immune sets"},
+  "WantedExt/TheoryOfComputation/IndependentWordEquationsWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "WantedExt/TheoryOfComputation/InherentAmbiguityWanted": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Ambiguity of context-free grammars"},
   "WantedExt/TheoryOfComputation/IntegerWeightedAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Weighted and counter ω-automata"},
   "WantedExt/TheoryOfComputation/LL1ParsingWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Semantic LL(1) predictive parsing"},
