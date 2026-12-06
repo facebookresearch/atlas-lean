@@ -22822,7 +22822,7 @@
   "WantedExt/Biology/DiffusiveSISConcentrationWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/DirichletCanningsHaldaneWanted": {"to": "Biology/population-genetics", "title": "Haldane's survival probability of a beneficial mutation"},
   "WantedExt/Biology/DriveResistanceTransmissionWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection, gene drives, and polygenic adaptation"},
-  "WantedExt/Biology/EadieHofsteeWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns"},
+  "WantedExt/Biology/EadieHofsteeWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},
   "WantedExt/Biology/ElementaryFluxPatternsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/ElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},
   "WantedExt/Biology/EliminationOrderingsWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
