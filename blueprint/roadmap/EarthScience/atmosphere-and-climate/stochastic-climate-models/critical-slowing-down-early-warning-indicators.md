@@ -16,10 +16,6 @@ which satisfy $\lim_{Q \to Q_c} \mathrm{Var}(X_t^{(Q)}) = +\infty$ (scaling as $
 
 These limits characterize the local linearization before noise-induced escape across the shrinking barrier; in the full nonlinear stochastic system, finite-amplitude escape typically (with high probability) occurs before $Q$ reaches $Q_c$.
 
-## Expansion
-
-**The constant $c_0$, derived here.** Expanding $F$ to second order at the fold, as on the [saddle-node page](../budyko-sellers-energy-balance/smooth-ebm-saddle-node-bifurcation.md), gives $c_0 = C^{-1}\sqrt{2 Q_c\,|\alpha''(T_c)|\,(1 - \alpha(T_c))}$. The cited works state the generic square-root law, not this constant.
-
 ## Depends on
 
 - [Lorentzian red-noise power spectrum of the Hasselmann model](hasselmann-red-noise-power-spectrum.md)

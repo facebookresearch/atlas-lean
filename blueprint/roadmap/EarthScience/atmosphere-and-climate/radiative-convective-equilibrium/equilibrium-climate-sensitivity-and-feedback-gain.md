@@ -10,16 +10,6 @@ $$
 \mathrm{ECS}(g) = -\frac{\Delta F_{2\times}}{\lambda} = \frac{\Delta T_0}{1 - g}.
 $$
 
-## Expansion
-
-**Monotonicity, convexity and Jensen asymmetry, derived here.** These follow from the closed form by calculus and Jensen's inequality; the cited sources do not state them in this form. On $(-\infty, 1)$, $\mathrm{ECS}(g)$ is smooth with strictly positive first and second derivatives,
-
-$$
-\mathrm{ECS}'(g) = \frac{\Delta T_0}{(1 - g)^2} > 0, \qquad \mathrm{ECS}''(g) = \frac{2\Delta T_0}{(1 - g)^3} > 0,
-$$
-
-and $\lim_{g \to 1^-} \mathrm{ECS}(g) = +\infty$. Consequently, for any nondegenerate random variable $g$ supported in $(-\infty, 1)$ whose distribution is symmetric about a finite mean $\bar{g} = \mathbb{E}[g]$, strict monotonicity implies that $\mathrm{ECS}(\bar{g})$ is a median of $\mathrm{ECS}(g)$, while strict convexity and Jensen's inequality imply that the expectation $\mathbb{E}[\mathrm{ECS}(g)]$ (finite or $+\infty$) strictly exceeds $\mathrm{ECS}(\bar{g})$.
-
 ## Depends on
 
 - [Planck radiative feedback parameter](planck-radiative-feedback.md)
