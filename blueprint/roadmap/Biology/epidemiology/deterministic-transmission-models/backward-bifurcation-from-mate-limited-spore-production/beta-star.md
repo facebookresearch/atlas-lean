@@ -1,3 +1,4 @@
 # Beta Star
 
-Critical base transmission rate `β₀*` at which `R₀ = 1`, Eq. (3.11).
+Critical base transmission rate, Eq. (3.11):
+`β₀* = (γ + μ)(μP + ρ)(μ + ρ) / (Πψηγ(δκ + (1 − δ)))`.
