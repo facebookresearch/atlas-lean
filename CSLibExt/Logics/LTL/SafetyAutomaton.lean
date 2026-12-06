@@ -19,8 +19,8 @@ formula of the general safety fragment `Cslib.LTL.SafetyExt` (propositional form
 conjunction, disjunction, next, and `always` of any formula of the fragment), read over letters
 that are sets of atoms, has such an automaton with finitely many states and the same ω-language.
 
-The proof is derived here. It starts from the finite-state Büchi automaton
-`Cslib.LTL.safety_general_buchi` of the formula, and uses two facts.
+The proof is derived here. It starts from a finite-state Büchi automaton for the formula, given
+by `Cslib.LTL.safety_general_buchi`, and uses two facts.
 
 * Every language of the fragment is a safety property, `Cslib.ωLanguage.IsSafety`: it is closed
   in the product topology on ω-words, that is, every word outside it has a finite prefix none of
@@ -34,21 +34,22 @@ The proof is derived here. It starts from the finite-state Büchi automaton
 
 ## References
 
-* O. Kupferman and M. Y. Vardi, Model checking of safety properties, Computer Aided
-  Verification (CAV 1999), Lecture Notes in Computer Science, Springer, 1999, 172–183, read in
-  the authors' version at https://www.cs.rice.edu/~vardi/papers/cav991.pdf, §1 (second page):
-  a safety language is one in which every word outside it has a finite bad prefix, a finite
-  word none of whose infinite extensions is in the language; and a formula in positive normal
-  form whose only temporal operators are `G` (always) and `X` (next) is a safety formula, which
-  they attribute to Sistla (1994). There a safety automaton is any automaton whose language is a
-  safety language.
-* S. Zhu, L. M. Tabajara, J. Li, G. Pu and M. Y. Vardi, A Symbolic Approach to Safety LTL
-  Synthesis, Hardware and Software: Verification and Testing (HVC 2017), Lecture Notes in
-  Computer Science, Springer, 2017, 147–162, numbering of arXiv:1709.07495v2 (the version read):
-  Definition 3 (Safety LTL, the until-free formulas in negation normal form), Definition 6
-  (deterministic safety automata, with finitely many states and a partial transition function,
-  which accept a word when they have an infinite run on it) and Theorem 5 (every Safety LTL
-  formula has a deterministic safety automaton that accepts exactly the words satisfying it).
+* O. Kupferman and M. Y. Vardi, Model checking of safety properties, Computer Aided Verification
+  (CAV 1999), Lecture Notes in Computer Science, Springer, 1999, 172–183, read in the authors'
+  version at https://www.cs.rice.edu/~vardi/papers/cav991.pdf, §1 (first two pages): a bad prefix of
+  a language of infinite words is a finite word none of whose infinite extensions is in the
+  language, and a safety language is one in which every word outside it has a bad prefix; a formula
+  in positive normal form whose only temporal operators are `G` (always) and `X` (next) is a safety
+  formula, which they attribute to Sistla (1994). There a safety automaton is any automaton whose
+  language is a safety language.
+* S. Zhu, L. M. Tabajara, J. Li, G. Pu and M. Y. Vardi, A Symbolic Approach to Safety LTL Synthesis,
+  Hardware and Software: Verification and Testing (HVC 2017), Lecture Notes in Computer Science,
+  Springer, 2017, 147–162, numbering of arXiv:1709.07495v2 (the version read): Definition 3 (Safety
+  LTL, the until-free formulas in negation normal form), Definition 6 (deterministic safety
+  automata, with finitely many states and a partial transition function, which accept a word when
+  they have an infinite run on it) and Theorem 5 (for a Safety LTL formula, the deterministic safety
+  automaton obtained from the automaton of its bad prefixes accepts exactly the words satisfying the
+  formula).
 -/
 
 @[expose] public section
