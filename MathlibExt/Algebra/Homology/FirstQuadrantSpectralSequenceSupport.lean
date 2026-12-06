@@ -130,7 +130,6 @@ noncomputable instance horizontalCompleteFiltrationCochainDiagram_map_mono
           (ComplexShape.embeddingDownNat.homRestrict k)
           (ComplexShape.embeddingDownNat.homRestrict_hasLift k) := by
     congr 1
-    exact hRestriction
   simpa only [ComplexShape.Embedding.liftExtend_homRestrict] using hLift
 
 end PreadditiveStages
