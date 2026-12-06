@@ -94340,6 +94340,7 @@
 "MathlibExt.GameTheory.LocalConnection.socialCost": "15868ec88b255b98",
 "MathlibExt.GameTheory.LocalConnection.socialCost_eq": "cdb64498365850c0",
 "MathlibExt.GameTheory.LocalConnection.totalDistance": "7bd9bdc1fc729aaf",
+"MathlibExt.GameTheory.MarginalVectorsCoreConvexWanted.convex_of_marginal_vectors_mem_core": "bc9783e249c26f55",
 "MathlibExt.GameTheory.Matching.CollegeAdmissions.Assignment": "344c447ffc5292cb",
 "MathlibExt.GameTheory.Matching.CollegeAdmissions.Blocks": "2abdb784754faaff",
 "MathlibExt.GameTheory.Matching.CollegeAdmissions.IsStable": "017b45240d4a88a3",
