@@ -7,5 +7,3 @@
 - [Oblivious transfer of masked values from oblivious transfer of pads](masked-ot-from-pad-ot.md)
 - [Information-theoretic upper bound on oblivious transfer from correlated randomness](ot-from-correlated-randomness-bound.md)
 - [Batched oblivious transfer from sequential single transfers](batch-ot-from-sequential-transfers.md)
-- [KOS linear-combination consistency check for active OT extension](kos-active-ot-extension-consistency-check.md)
-- [Active security of KOS oblivious-transfer extension](active-iknp-ot-extension-security.md)

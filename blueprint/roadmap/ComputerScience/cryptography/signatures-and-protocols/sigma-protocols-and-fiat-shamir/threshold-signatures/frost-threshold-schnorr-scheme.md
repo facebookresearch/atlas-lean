@@ -20,6 +20,8 @@ $$
 where $\lambda_{i, S}$ is party $i$'s Lagrange coefficient at $0$ for $S$.
 - **Aggregation and verification.** The coordinator checks each partial share via $g^{z_i} = D_i E_i^{\rho_i} Y_i^{\lambda_{i, S} c}$ and outputs $(R, z)$ with $z = \sum_{i \in S} z_i \bmod q$, which verifies under standard Schnorr verification $g^z = R Y^c$.
 
+
+Bellare, Crites, Komlo, Maller, Tessaro and Zhu (CRYPTO 2022, Section 4.1, Fig. 6) analyse two variants that differ in the binding hash. **FROST1** uses a binding factor per signer, $\rho_i = h_1(vk, \mathrm{lr}, i)$, computed from the group public key $vk$ and the leader request $\mathrm{lr}$; **FROST2** uses one binding factor $\rho = h_1(vk, \mathrm{lr})$ shared by all signers. In both, the challenge is $c = h_2(vk, m, R)$. The per-signer $\rho_j = H_1(j, m, B)$ above, from Komlo and Goldberg, is FROST1 without $vk$ in the binding hash.
 ## Depends on
 
 - [Threshold signature schemes and the TS-UF unforgeability hierarchy](threshold-signature-syntax-and-security.md)

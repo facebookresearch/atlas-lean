@@ -2,7 +2,7 @@
 
 FROST produces valid standard Schnorr signatures for every honest $t$-signer subset and achieves concurrent TS-SUF-2 (FROST2) and TS-SUF-3 (FROST1) strong unforgeability in the ROM under the OMDL assumption.
 
-Consider $(t, n)$-threshold FROST over a cyclic group $\mathbb{G}$ of prime order $q$ with $1 \le t \le n < q$, trusted-dealer Shamir key generation, and domain-separated random oracles $H_1, H_2 : \{0, 1\}^* \to \mathbb{F}_q$.
+Consider $(t, n)$-threshold FROST over a cyclic group $\mathbb{G}$ of prime order $q$ with $1 \le t \le n < q$, trusted-dealer Shamir key generation, and domain-separated random oracles $h_1, h_2 : \{0, 1\}^* \to \mathbb{F}_q$, with FROST1 and FROST2 the variants of the linked scheme page (binding factors $h_1(vk, \mathrm{lr}, i)$ and $h_1(vk, \mathrm{lr})$, challenge $h_2(vk, m, R)$).
 
 **Theorem (Bellare–Crites–Komlo–Maller–Tessaro–Zhu, Theorems 3 and 5).**
 

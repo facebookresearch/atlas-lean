@@ -8,7 +8,7 @@ Let $\mathbb{G}$ be a cyclic group of prime order $q$ with generator $g$, and le
 2. Grant $\mathcal{A}$ adaptive access to a discrete-logarithm oracle $\mathsf{DLog}(\cdot)$ returning $\log_g(Y) \in \mathbb{F}_q$ for any $Y \in \mathbb{G}$, subject to making *at most $m$ queries* to $\mathsf{DLog}$.
 3. $\mathcal{A}$ wins if it outputs $(x_0, x_1, \dots, x_m) \in \mathbb{F}_q^{m+1}$ matching every challenge element.
 
-The *OMDL assumption* states that every PPT adversary wins with negligible probability. The *Algebraic One-More Discrete Logarithm (AOMDL)* variant restricts $\mathcal{A}$ to be an algebraic adversary (making AOMDL a weaker assumption directly implied by OMDL); both assumptions capture the hardness underlying concurrent two-round blind, multi-, and threshold Schnorr signatures.
+The *OMDL assumption* states that every PPT adversary wins with negligible probability. The *Algebraic One-More Discrete Logarithm (AOMDL)* variant restricts $\mathcal{A}$ to be an algebraic adversary (making AOMDL a weaker assumption directly implied by OMDL); both assumptions capture the hardness underlying concurrent two-round multi- and threshold Schnorr signatures.
 
 ## Depends on
 
