@@ -22,7 +22,7 @@ $$
 \lim_{n \to \infty} \frac{\bigl|E(\rho_n) - E(\sigma_n)\bigr|}{\log_2 d_n} = 0.
 $$
 
-Every entanglement monotone is nonincreasing under LOCC channels: by (C1) and (C2), $E(\sum_k p_k \sigma_k) \le \sum_k p_k E(\sigma_k) \le E(\rho)$ for each local step, and induction over the rounds gives $E(\Lambda(\rho)) \le E(\rho)$; in particular $E$ is invariant under local unitaries $U_A \otimes U_B$.
+Every entanglement monotone is nonincreasing under LOCC channels (Vidal 2000, Section II.B): by (C1) and (C2), $E(\sum_k p_k \sigma_k) \le \sum_k p_k E(\sigma_k) \le E(\rho)$ for each local step, and induction over the rounds gives $E(\Lambda(\rho)) \le E(\rho)$; in particular $E$ is invariant under local unitaries $U_A \otimes U_B$.
 
 ## Depends on
 
