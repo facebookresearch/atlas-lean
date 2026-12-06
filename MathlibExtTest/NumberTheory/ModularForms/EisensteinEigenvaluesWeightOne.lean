@@ -37,5 +37,5 @@ example {N : ℕ} [NeZero N] (ε : DirichletCharacter ℂ N) (f : ModularForm (G
         ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
           𝔭.under ℤ = Ideal.span {(p : ℤ)} →
           ∀ σ, IsArithFrobAt ℤ σ 𝔭 → (ρ σ : Matrix (Fin 2) (Fin 2) ℂ).trace = a p := by
-  obtain ⟨ρ, -, -, hρ, -⟩ := exists_galoisRep_of_not_cuspForm' ε f hf hfε a ha hnc
+  obtain ⟨ρ, -, -, hρ, -⟩ := exists_galoisRep_of_not_cuspForm_unconditional ε f hf hfε a ha hnc
   exact ⟨ρ, fun p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ ↦ ((hρ p hp hpN 𝔭 h𝔭 hp𝔭).2 σ hσ).1⟩
