@@ -33,7 +33,7 @@ def IsInwardUnitNormal (B : Set Plane) (q n : Plane) : Prop :=
         (∀ x ∈ U, x ∈ B ↔ 0 < f x) ∧
         ∃ c : ℝ, 0 < c ∧ ∀ w : Plane, fderiv ℝ f q w = c * inner ℝ n w
 
-/-- Boundary points at which no smooth local defining function exists. -/
+/-- The boundary points of `B` at which `B` has no inward unit normal. -/
 def singularPoints (B : Set Plane) : Set Plane :=
   {q ∈ frontier B | ¬ ∃ n : Plane, IsInwardUnitNormal B q n}
 
@@ -42,7 +42,7 @@ def singularPoints (B : Set Plane) : Set Plane :=
 def IsBilliardTable (B : Set Plane) : Prop :=
   IsOpen B ∧ IsConnected B ∧ Bornology.IsBounded B ∧ (singularPoints B).Finite
 
-/-- Interior position and Euclidean unit velocity. Collision traces are recorded separately. -/
+/-- Pairs `(q, v)` of an interior position `q ∈ B` and a Euclidean unit velocity `‖v‖ = 1`. -/
 abbrev PhaseSpace (B : Set Plane) := {z : Plane × Plane // z.1 ∈ B ∧ ‖z.2‖ = 1}
 
 /-- A regular path in `B`: an open interval `I` of times, a position `q`, continuous on `I`,
@@ -118,18 +118,13 @@ def IsComputablePoint (q : Plane) : Prop :=
 def IsComputableDirection (v : Plane) : Prop :=
   ‖v‖ = 1 ∧ IsComputablePoint v
 
-/-- Billiard tables and their regular billiard flows: straight motion at unit speed up to the
-first boundary collision, followed by elastic reflection in the inward unit normal, preserving
-incidence and reflection angles. The time domain excludes singular impacts.
-
-Here a planar domain uses the usual nonempty, connected, open convention. Positions at collision
-instants belong to the boundary and are recorded by `RegularPath`; the partial maps between
-interior phase states are observed away from those instants. Local defining functions specify
-smooth boundary points and the inward orientation.
+/-- **Billiard tables carry billiard flows.** Every billiard table `B` has a billiard flow:
+`BilliardFlow B` is nonempty.
 
 Source: E. Miranda and I. Ramos, "Two-dimensional billiards are Turing complete", Proceedings of
 the National Academy of Sciences 123 (2026), no. 37, e2614500123,
 https://doi.org/10.1073/pnas.2614500123; arXiv:2512.19156v5, §§2.1 and 2.3. -/
-public def_wanted billiard_flow (B : Set Plane) (_hB : IsBilliardTable B) : BilliardFlow B
+public theorem_wanted billiard_flow (B : Set Plane) (_hB : IsBilliardTable B) :
+    Nonempty (BilliardFlow B)
 
 end WantedExt.Dynamics.BilliardTablesAndFlows
