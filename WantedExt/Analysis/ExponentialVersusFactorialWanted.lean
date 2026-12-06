@@ -17,6 +17,7 @@ public import MathlibExt.Analysis.SpecialFunctions.Gamma.MulLogUpperBound
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.RpowLowerBound
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.TetrationIterateGamma
 public import MathlibExt.Data.Nat.Factorial.Iterate
+public import MathlibExt.Analysis.ExponentialVersusFactorialExistsIterateFactorialEqIterateRpowTen
 
 namespace MetaMathlibExt
 
@@ -44,28 +45,6 @@ public theorem_wanted exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
       ∀ n ≥ N, 0 ≤ (n : ℤ) + k ∧ 1 < c n ∧ c n < b ∧
         (fun x : ℝ => a ^ x)^[n] 1 = (fun x : ℝ => b ^ x)^[((n : ℤ) + k).toNat] (c n)
 
-
-/-- **Iterated factorials as base-$10$ power towers.** Let $k \ge 3$ be a natural number, let
-$F_n(k)$ be the $n$-fold iterated factorial of $k$, viewed as a real number, and for a real
-number $c$ and $m \ge 0$ let $E_m(10, c)$ be the $m$-fold iterate of $x \mapsto 10^x$ starting
-at $c$. Then there are an integer $\ell$, a natural number $N > 0$, a sequence $(c_n)$ of real
-numbers and a real number $L$ with the following properties: for every $n \ge N$ we have
-$n + \ell \ge 0$, $1 < c_n \le 10$ and $F_n(k) = E_{n+\ell}(10, c_n)$; the sequence
-$(c_n)_{n \ge N}$ is strictly increasing and converges to $L$; and
-$E_{n+\ell}(10, L) / (F_n(k) \ln F_n(k)) \to 1 / \ln 10$ as $n \to \infty$.
-
-The paper leaves the condition $n + \ell \ge 0$ implicit.
-
-Source: Karol Gryszka, *Exponential versus Factorial Revisited*, Journal of Integer
-Sequences 28 (2025), Article 25.2.8, Theorem 5 (`jis-2025-25.2.8-thm-5`). -/
-public theorem_wanted exists_iterate_factorial_eq_iterate_rpow_ten {k : ℕ} (hk : 3 ≤ k) :
-    ∃ ℓ : ℤ, ∃ N : ℕ, 0 < N ∧ ∃ c : ℕ → ℝ, ∃ L : ℝ,
-      (∀ n ≥ N, 0 ≤ (n : ℤ) + ℓ ∧ 1 < c n ∧ c n ≤ 10 ∧
-        ((Nat.factorial^[n] k : ℕ) : ℝ) = (fun x : ℝ => 10 ^ x)^[((n : ℤ) + ℓ).toNat] (c n)) ∧
-      StrictMonoOn c (Set.Ici N) ∧ Tendsto c atTop (𝓝 L) ∧
-      Tendsto (fun n : ℕ => (fun x : ℝ => 10 ^ x)^[((n : ℤ) + ℓ).toNat] L /
-          (((Nat.factorial^[n] k : ℕ) : ℝ) * Real.log ((Nat.factorial^[n] k : ℕ) : ℝ)))
-        atTop (𝓝 (1 / Real.log 10))
 
 /-- **Iterated Gamma values as power towers.** Let $z > 1$ be a real number with
 $\Gamma(z) = z$, let $b > e^{1/e}$ and $x > z$ be real numbers, let $\Gamma^n$ be the $n$-fold
