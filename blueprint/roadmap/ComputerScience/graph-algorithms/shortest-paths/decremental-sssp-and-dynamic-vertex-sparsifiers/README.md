@@ -25,3 +25,4 @@
 - [Scan Step](scan-step.md)
 - [Scan Finished](scan-finished.md)
 - [Prefix Scanned](prefix-scanned.md)
+- [Bounded-depth Even–Shiloach trees under edge deletion](bounded-depth-deletion-correct.md)
