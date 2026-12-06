@@ -34614,6 +34614,7 @@
 "Cslib.Crypto.PublicKey.KEM.kemAdvantage_eq": "d63a02949b212822",
 "Cslib.Crypto.PublicKey.KEM.kemCcaAdvantage": "cebaa03d3619256e",
 "Cslib.Crypto.PublicKey.KEM.kemCcaAdvantage_eq": "f4496a4ef08bd114",
+"Cslib.Crypto.PublicKey.KEM.kemCcaAdvantage_le_ofPKE": "a4d310acb667effc",
 "Cslib.Crypto.PublicKey.KEM.kemCcaAdvantage_ofPKE": "dce37c89e05ad816",
 "Cslib.Crypto.PublicKey.KEM.kemCcaExp": "7d8dad3adc64ff36",
 "Cslib.Crypto.PublicKey.KEM.kemCcaGame": "1f2365e767d9d603",
