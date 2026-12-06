@@ -29,9 +29,7 @@ period; the E-state counts remaining antibiotic doses. The continuous diagnostic
 been coarsened to high/low at threshold `T`: `F T` is the probability of a low signal and
 `pH` (`pL`) the induced posterior of a high (low) signal. Effectiveness per dose is `α`;
 `r1` and `r2` are the utilities of a bacterial infection without and with effective
-treatment. In the source `F`, `pH` and `pL` arise as the distribution function and the conditional
-expectations `E[p | p ≥ T]` and `E[p | p < T]` of a strictly positive continuous density on
-`[0,1]`. -/
+treatment. -/
 structure DichotomousGame where
   α : ℝ
   r1 : ℝ
@@ -42,8 +40,7 @@ structure DichotomousGame where
   pL : ℝ
 
 /-- A stationary Markov decision rule for one E-state: treat every patient or only
-high-signal patients. These are the only two rules available under the dichotomous
-signal. -/
+high-signal patients. -/
 inductive TreatRule where
   | treatAll : TreatRule
   | highOnly : TreatRule
@@ -94,8 +91,7 @@ def probNone (G : DichotomousGame) (σ : Fin 2 → ℕ → TreatRule) (k : ℕ) 
 /-- One step of the recursion for physician `i`'s value in E-state `k`, given values `v₁` and
 `v₂` in E-states `k - 1` and `k - 2`: `(uᵢ(k) + P₁(k) v₁ + P₂(k) v₂) / (1 - P₀(k))`, where
 `uᵢ(k)` is the immediate payoff and `P₂`, `P₁`, `P₀` are the probabilities that both, exactly
-one and neither physician treats. This solves the Bellman equation for the self-loop in which
-neither treats. -/
+one and neither physician treats. -/
 noncomputable def bellmanStep (G : DichotomousGame) (σ : Fin 2 → ℕ → TreatRule)
     (i : Fin 2) (k : ℕ) (vSub1 vSub2 : ℝ) : ℝ :=
   (immediate G σ i k + probOne G σ k * vSub1 + probBoth G σ k * vSub2) /
