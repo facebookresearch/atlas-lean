@@ -50,7 +50,7 @@ private theorem projective_right_of_degreewise_retractions
     (hr : ∀ n, S.f.f n ≫ r n = 𝟙 (S.X₁.X n)) (n : ℕ) :
     Projective (S.X₃.X n) := by
   let Sn := S.map (eval C (ComplexShape.down ℕ) n)
-  have hSn : Sn.ShortExact := hS.map (eval C (ComplexShape.down ℕ) n)
+  have hSn : Sn.ShortExact := hS.map_of_exact (eval C (ComplexShape.down ℕ) n)
   let s : Sn.Splitting := ShortComplex.Splitting.ofExactOfRetraction Sn
     hSn.exact (r n) (hr n) hSn.epi_g
   let R : Retract (S.X₃.X n) (S.X₂.X n) :=
@@ -104,7 +104,7 @@ theorem exists_relative_homotopy_of_strict_comparisons
     calc
       (S.f ≫ k) ≫ T.f = S.f ≫ d := by rw [Category.assoc, hk]
       _ = 0 := hfd
-      _ = (0 : S.X₁ ⟶ T.X₁) ≫ T.f := (zero_comp T.f).symm
+      _ = (0 : S.X₁ ⟶ T.X₁) ≫ T.f := (CategoryTheory.Limits.zero_comp).symm
   let q : S.X₃ ⟶ T.X₁ := hS.exact.desc k hfk
   have hq : S.g ≫ q = k := hS.exact.g_desc k hfk
   have hdτ : d ≫ τ = 0 := by
@@ -118,15 +118,15 @@ theorem exists_relative_homotopy_of_strict_comparisons
       _ = d ≫ τ := by rw [← Category.assoc, hk]
       _ = 0 := hdτ
       _ = (0 : S.X₂ ⟶ (single₀ C).obj Y) ≫ (single₀ C).map m :=
-        (zero_comp _).symm
+        (CategoryTheory.Limits.zero_comp).symm
   have hqρ : q ≫ ρ = 0 := by
     apply (cancel_epi S.g).1
     calc
       S.g ≫ (q ≫ ρ) = k ≫ ρ := by rw [← Category.assoc, hq]
       _ = 0 := hkρ
-      _ = S.g ≫ (0 : S.X₃ ⟶ (single₀ C).obj Y) := (comp_zero S.g).symm
+      _ = S.g ≫ (0 : S.X₃ ⟶ (single₀ C).obj Y) := (CategoryTheory.Limits.comp_zero).symm
   let hq0 : Homotopy q 0 := projectiveHomotopyOfCompQuasiIso ρ inferInstance q 0
-    (hqρ.trans (zero_comp ρ).symm)
+    (hqρ.trans (CategoryTheory.Limits.zero_comp).symm)
   let H : ∀ i j, S.X₂.X i ⟶ T.X₂.X j :=
     fun i j => (S.g.f i ≫ hq0.hom i j) ≫ T.f.f j
   have hHzero : ∀ i j, ¬ (ComplexShape.down ℕ).Rel j i → H i j = 0 := by
@@ -139,7 +139,8 @@ theorem exists_relative_homotopy_of_strict_comparisons
   have hboundary : a.τ₂ - b.τ₂ = Homotopy.nullHomotopicMap H := by
     calc
       a.τ₂ - b.τ₂ = (S.g ≫ q) ≫ T.f := hd.symm
-      _ = (S.g ≫ Homotopy.nullHomotopicMap hq0.hom) ≫ T.f := by rw [hqnull]
+      _ = (S.g ≫ Homotopy.nullHomotopicMap hq0.hom) ≫ T.f :=
+        congrArg (fun t => (S.g ≫ t) ≫ T.f) hqnull
       _ = Homotopy.nullHomotopicMap H := by
         rw [Homotopy.comp_nullHomotopicMap, Homotopy.nullHomotopicMap_comp]
   let hdiff : Homotopy (a.τ₂ - b.τ₂) 0 :=

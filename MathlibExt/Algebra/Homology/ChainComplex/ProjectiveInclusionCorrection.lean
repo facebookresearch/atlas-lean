@@ -70,9 +70,9 @@ theorem exists_inclusion_correction
     (hleft : a₁ ≫ ρ = ε ≫ (single₀ C).map u)
     (hmiddle : (S.f ≫ a₂) ≫ τ = ε ≫ (single₀ C).map v)
     (hobject : v = u ≫ m) :
-    ∃ a₂′ : S.X₂ ⟶ T.X₂,
-      S.f ≫ a₂′ = a₁ ≫ T.f ∧ a₂′ ≫ T.g = S.g ≫ a₃ ∧
-      Nonempty (Homotopy a₂ a₂′) ∧ a₂′ ≫ q = a₂ ≫ q := by
+    ∃ a₂' : S.X₂ ⟶ T.X₂,
+      S.f ≫ a₂' = a₁ ≫ T.f ∧ a₂' ≫ T.g = S.g ≫ a₃ ∧
+      Nonempty (Homotopy a₂ a₂') ∧ a₂' ≫ q = a₂ ≫ q := by
   let d : S.X₁ ⟶ T.X₂ := S.f ≫ a₂ - a₁ ≫ T.f
   have hdg : d ≫ T.g = 0 := by
     have hl : (S.f ≫ a₂) ≫ T.g = 0 := by
@@ -102,10 +102,10 @@ theorem exists_inclusion_correction
       _ = d ≫ τ := by rw [← Category.assoc, hk]
       _ = 0 := hdτ
       _ = (0 : S.X₁ ⟶ (single₀ C).obj Y) ≫ (single₀ C).map m :=
-        (zero_comp _).symm
+        (CategoryTheory.Limits.zero_comp).symm
   let hzero : Homotopy k 0 :=
     projectiveHomotopyOfCompQuasiIso ρ inferInstance k 0
-      (hkρ.trans (zero_comp ρ).symm)
+      (hkρ.trans (CategoryTheory.Limits.zero_comp).symm)
   let c : S.X₂ ⟶ T.X₂ := hzero.extendNullHomotopicMap r ≫ T.f
   have hfc : S.f ≫ c = d := by
     dsimp only [c]
@@ -113,23 +113,23 @@ theorem exists_inclusion_correction
   have hcg : c ≫ T.g = 0 := by
     dsimp only [c]
     rw [Category.assoc, T.zero, comp_zero]
-  let a₂′ : S.X₂ ⟶ T.X₂ := a₂ - c
-  have hi : S.f ≫ a₂′ = a₁ ≫ T.f := by
+  let a₂' : S.X₂ ⟶ T.X₂ := a₂ - c
+  have hi : S.f ≫ a₂' = a₁ ≫ T.f := by
     change S.f ≫ (a₂ - c) = a₁ ≫ T.f
     rw [Preadditive.comp_sub, hfc]
     dsimp only [d]
     abel
-  have hproj : a₂′ ≫ T.g = S.g ≫ a₃ := by
+  have hproj : a₂' ≫ T.g = S.g ≫ a₃ := by
     change (a₂ - c) ≫ T.g = S.g ≫ a₃
     rw [Preadditive.sub_comp, hcg, sub_zero, hp]
   let hc0 : Homotopy c 0 :=
     ((hzero.extendedNullHomotopy r).compRight T.f).trans
-      (Homotopy.ofEq (zero_comp T.f))
-  have he : a₂ - a₂′ = c := by dsimp only [a₂′]; abel
-  let hdiff : Homotopy (a₂ - a₂′) 0 := (Homotopy.ofEq he).trans hc0
-  let ha : Homotopy a₂ a₂′ := Homotopy.equivSubZero.symm hdiff
-  have haug : a₂′ ≫ q = a₂ ≫ q :=
+      (Homotopy.ofEq CategoryTheory.Limits.zero_comp)
+  have he : a₂ - a₂' = c := by dsimp only [a₂']; abel
+  let hdiff : Homotopy (a₂ - a₂') 0 := (Homotopy.ofEq he).trans hc0
+  let ha : Homotopy a₂ a₂' := Homotopy.equivSubZero.symm hdiff
+  have haug : a₂' ≫ q = a₂ ≫ q :=
     eq_of_homotopy_toSingleZero (ha.compRight q).symm
-  exact ⟨a₂′, hi, hproj, ⟨ha⟩, haug⟩
+  exact ⟨a₂', hi, hproj, ⟨ha⟩, haug⟩
 
 end ChainComplex

@@ -52,7 +52,8 @@ theorem eq_of_homotopy_toSingleZero {P : ChainComplex C ℕ} {Y : C}
       have hl : dNext 0 h.hom = 0 :=
         dNext_eq_zero h.hom 0 (by simp)
       have hr : prevD 0 h.hom = 0 := by
-        dsimp only [prevD, AddMonoidHom.mk'_apply]
+        change h.hom 0 ((ComplexShape.down ℕ).prev 0) ≫
+          ((single₀ C).obj Y).d ((ComplexShape.down ℕ).prev 0) 0 = 0
         rw [HomologicalComplex.single_obj_d, comp_zero]
       simpa only [hl, hr, zero_add, add_zero] using h.comm 0
   | succ n =>
@@ -73,25 +74,25 @@ theorem exists_projection_correction
     [∀ n, Projective (P.X n)] (a : P ⟶ Q) (b : P ⟶ T)
     (e : Q ⟶ T) [Epi e] (ρ : T ⟶ (single₀ C).obj Y) [QuasiIso ρ]
     (h : (a ≫ e) ≫ ρ = b ≫ ρ) (q : Q ⟶ (single₀ C).obj Z) :
-    ∃ a′ : P ⟶ Q, a′ ≫ e = b ∧ Nonempty (Homotopy a a′) ∧ a′ ≫ q = a ≫ q := by
+    ∃ a' : P ⟶ Q, a' ≫ e = b ∧ Nonempty (Homotopy a a') ∧ a' ≫ q = a ≫ q := by
   let hproj : Homotopy (a ≫ e) b :=
     projectiveHomotopyOfCompQuasiIso ρ inferInstance (a ≫ e) b h
   let hzero : Homotopy ((a ≫ e) - b) 0 := Homotopy.equivSubZero hproj
   let c : P ⟶ Q := hzero.projectiveLift e
   have hc : c ≫ e = (a ≫ e) - b := hzero.projectiveLift_comp e
-  let a′ : P ⟶ Q := a - c
-  have hprojection : a′ ≫ e = b := by
+  let a' : P ⟶ Q := a - c
+  have hprojection : a' ≫ e = b := by
     change (a - c) ≫ e = b
     rw [Preadditive.sub_comp, hc]
     abel
   let hc0 : Homotopy c 0 := hzero.projectiveLiftNullHomotopy e
-  have hdifference : a - a′ = c := by
-    dsimp only [a′]
+  have hdifference : a - a' = c := by
+    dsimp only [a']
     abel
-  let hdiff : Homotopy (a - a′) 0 := (Homotopy.ofEq hdifference).trans hc0
-  let ha : Homotopy a a′ := Homotopy.equivSubZero.symm hdiff
-  have haugmentation : a′ ≫ q = a ≫ q :=
+  let hdiff : Homotopy (a - a') 0 := (Homotopy.ofEq hdifference).trans hc0
+  let ha : Homotopy a a' := Homotopy.equivSubZero.symm hdiff
+  have haugmentation : a' ≫ q = a ≫ q :=
     eq_of_homotopy_toSingleZero (ha.compRight q).symm
-  exact ⟨a′, hprojection, ⟨ha⟩, haugmentation⟩
+  exact ⟨a', hprojection, ⟨ha⟩, haugmentation⟩
 
 end ChainComplex

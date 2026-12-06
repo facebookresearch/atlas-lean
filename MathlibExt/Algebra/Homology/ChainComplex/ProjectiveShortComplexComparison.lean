@@ -110,10 +110,10 @@ theorem exists_strict_projective_shortComplex_comparison
         rw [← ε.comm₁₂]
       _ = ε.τ₁ ≫ (single₀ C).map (A.f ≫ φ.τ₂) := by
         rw [Category.assoc, ← Functor.map_comp]
-  obtain ⟨a₂′, hi, hp′, _, ha′⟩ := exists_inclusion_correction S T hT.exact r hr
+  obtain ⟨a₂', hi, hp', _, ha'⟩ := exists_inclusion_correction S T hT.exact r hr
     a₁ a₂ a₃ hp ρ.τ₁ B.f ρ.τ₂ hτ ρ.τ₂ ε.τ₁ φ.τ₁ (A.f ≫ φ.τ₂)
     h₁ hsquare φ.comm₁₂.symm
-  let a : S ⟶ T := ShortComplex.homMk a₁ a₂′ a₃ hi.symm hp′
-  exact ⟨a, rfl, rfl, ha′.trans hmiddle⟩
+  let a : S ⟶ T := ShortComplex.homMk a₁ a₂' a₃ hi.symm hp'
+  exact ⟨a, rfl, rfl, ha'.trans hmiddle⟩
 
 end ChainComplex
