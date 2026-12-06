@@ -46681,6 +46681,7 @@
 "Cslib.Planning.DeterministicSearch.Problem.optimalCost_eq_top_iff": "502d4a2a44d3a85a",
 "Cslib.Planning.DeterministicSearch.Problem.optimalCost_eq_zero_of_goal": "4dd3edd7b894df6d",
 "Cslib.Planning.DeterministicSearch.Problem.optimalCost_le": "8ad812b4ceb30b47",
+"Cslib.Planning.DeterministicSearch.astar_tree_optimal": "de451f0feef75636",
 "Cslib.Planning.DeterministicSearch.bestFirst": "a079c2d78f4ccb01",
 "Cslib.Planning.DeterministicSearch.bestFirst_eq_run": "de85a412ff5544cc",
 "Cslib.Planning.MotionPlanning.IsBVPath": "49e3c7ec1abf104a",

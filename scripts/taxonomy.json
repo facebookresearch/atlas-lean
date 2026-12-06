@@ -2082,6 +2082,7 @@
   "WantedExt/Complexity/NPComplete/UnorderedTreeEditDistanceWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Tree comparison and phylogeny"},
   "WantedExt/Complexity/NPComplete/WitnessEdgeHexagonsWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Combinatorial puzzles"},
   "WantedExt/Computation/EllipticCurvePointWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Finding points on elliptic curves modulo a prime"},
+  "WantedExt/ComputerScience/AStarTreeSearchWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "A* search algorithm"},
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "WantedExt/ComputerScience/GrammarConstraintWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Global constraint propagation"},
   "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
