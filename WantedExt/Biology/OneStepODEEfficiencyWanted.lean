@@ -24,24 +24,29 @@ namespace WantedExt.Biology.OneStepODEEfficiencyWanted
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
 
-/-- Initial-state coordinates followed by the dynamical parameter coordinates. -/
+/-- The parameter space `ℝ^d × ℝ^p ≅ ℝ^{d+p}` with the Euclidean norm: a vector `η = (ξ, θ)` of
+`d` initial-state coordinates `ξ` followed by `p` dynamical parameter coordinates `θ`. -/
 abbrev Parameter (d p : ℕ) := EuclideanSpace ℝ (Fin d ⊕ Fin p)
 
-/-- The state space of the ODE. -/
+/-- The state space `ℝ^d` of the ODE, with the Euclidean norm. -/
 abbrev State (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
-/-- The parameter Jacobian in the standard Euclidean coordinate bases. -/
+/-- For `x(η, t) ∈ ℝ^d`, the `d × (d+p)` matrix `J(η, t)` with entries
+`J_{ia} = ∂x_i(η, t)/∂η_a`, the derivative of `η ↦ x(η, t)` at `η` in the standard bases;
+`J(η, t) = 0` when that map is not differentiable at `η`. -/
 noncomputable def jacobian (d p : ℕ) (x : Parameter d p → ℝ → State d)
     (η : Parameter d p) (t : ℝ) : Matrix (Fin d) (Fin d ⊕ Fin p) ℝ :=
   fun i a => (fderiv ℝ (fun v => x v t) η (EuclideanSpace.single a 1)) i
 
-/-- Observations with additive coordinate errors. -/
+/-- The observations `Y_j = x(η₀, t_j) + ε_j ∈ ℝ^d`, that is `Y_{ij} = x_i(η₀, t_j) + ε_{ij}`,
+where `η₀` is the true parameter, `t_j` the observation times and `ε_{ij}` the measurement
+errors. -/
 noncomputable def observations {Ω : Type*} (d p : ℕ)
     (x : Parameter d p → ℝ → State d) (η₀ : Parameter d p)
     (times : ℕ → Ω → ℝ) (errors : Fin d × ℕ → Ω → ℝ) (j : ℕ) (ω : Ω) : State d :=
   x η₀ (times j ω) + WithLp.toLp 2 (fun i => errors (i, j) ω)
 
-/-- The least-squares score, using the adjoint of the solution's parameter derivative. -/
+/-- The least-squares score `Ψ_n(η) = ∑_{j=0}^{n-1} J(η, t_j)ᵀ (Y_j - x(η, t_j))`. -/
 noncomputable def score {Ω : Type*} (d p : ℕ)
     (x : Parameter d p → ℝ → State d) (η₀ : Parameter d p)
     (times : ℕ → Ω → ℝ) (errors : Fin d × ℕ → Ω → ℝ)
@@ -50,7 +55,8 @@ noncomputable def score {Ω : Type*} (d p : ℕ)
     (fderiv ℝ (fun v => x v (times j ω)) η).adjoint
       (observations d p x η₀ times errors j ω - x η (times j ω))
 
-/-- The derivative of the score in parameter coordinates. -/
+/-- The `(d+p) × (d+p)` matrix with entries `∂(Ψ_n)_a/∂η_b (η)`, the derivative of the score
+at `η`; it is the zero matrix where `Ψ_n` is not differentiable at `η`. -/
 noncomputable def scoreDerivative {Ω : Type*} (d p : ℕ)
     (x : Parameter d p → ℝ → State d) (η₀ : Parameter d p)
     (times : ℕ → Ω → ℝ) (errors : Fin d × ℕ → Ω → ℝ)
@@ -58,15 +64,17 @@ noncomputable def scoreDerivative {Ω : Type*} (d p : ℕ)
   fun a b => (fderiv ℝ (score d p x η₀ times errors n ω) η
     (EuclideanSpace.single b 1)) a
 
-/-- Negative empirical Gram matrix, requiring only first parameter derivatives. -/
+/-- `G_n(η) = -∑_{j=0}^{n-1} J(η, t_j)ᵀ J(η, t_j)`, the negative empirical Gram matrix of the
+parameter Jacobians at the observation times. -/
 noncomputable def gaussNewtonMatrix {Ω : Type*} (d p : ℕ)
     (x : Parameter d p → ℝ → State d) (times : ℕ → Ω → ℝ)
     (n : ℕ) (ω : Ω) (η : Parameter d p) : Matrix (Fin d ⊕ Fin p) (Fin d ⊕ Fin p) ℝ :=
   -∑ j ∈ Finset.range n,
     (jacobian d p x η (times j ω)).transpose * jacobian d p x η (times j ω)
 
-/-- One empirical Newton correction (`false`) or Gauss–Newton correction (`true`).
-The matrix inverse is totalized to zero on singular matrices. -/
+/-- One correction step `η - A⁻¹ Ψ_n(η)`, where `A` is either the score derivative
+`∂Ψ_n/∂η (η)` (the empirical Newton step) or `G_n(η)` (the Gauss–Newton step); when `A` is
+singular, `A⁻¹` is taken to be `0`, so the step returns `η`. -/
 noncomputable def oneStep {Ω : Type*} (d p : ℕ)
     (x : Parameter d p → ℝ → State d) (η₀ : Parameter d p)
     (times : ℕ → Ω → ℝ) (errors : Fin d × ℕ → Ω → ℝ)
@@ -75,14 +83,17 @@ noncomputable def oneStep {Ω : Type*} (d p : ℕ)
     else scoreDerivative d p x η₀ times errors n ω η
   η - Matrix.toEuclideanCLM (𝕜 := ℝ) A⁻¹ (score d p x η₀ times errors n ω η)
 
-/-- Residual sum of squares at a parameter value. -/
+/-- The residual sum of squares
+`R_n(η) = ∑_{j=0}^{n-1} ‖Y_j - x(η, t_j)‖² = ∑_{i=1}^{d} ∑_{j=0}^{n-1} (Y_{ij} - x_i(η, t_j))²`. -/
 noncomputable def residualSumSquares {Ω : Type*} (d p : ℕ)
     (x : Parameter d p → ℝ → State d) (η₀ : Parameter d p)
     (times : ℕ → Ω → ℝ) (errors : Fin d × ℕ → Ω → ℝ)
     (n : ℕ) (ω : Ω) (η : Parameter d p) : ℝ :=
   ∑ j ∈ Finset.range n, ‖observations d p x η₀ times errors j ω - x η (times j ω)‖ ^ 2
 
-/-- The finite-grid candidate started at the corresponding preliminary estimator. -/
+/-- For smoothing parameters `ρ_n(k)`, `k` in a finite index set of size `N`, the `k`-th
+candidate is the one-step correction (Newton or Gauss–Newton) started at the preliminary
+estimator `η̂_{ρ_n(k)}`. -/
 noncomputable def candidate {Ω : Type*} (d p N : ℕ)
     (x : Parameter d p → ℝ → State d) (η₀ : Parameter d p)
     (times : ℕ → Ω → ℝ) (errors : Fin d × ℕ → Ω → ℝ)
@@ -90,7 +101,9 @@ noncomputable def candidate {Ω : Type*} (d p N : ℕ)
     (r : Bool) (n : ℕ) (k : Fin N) (ω : Ω) : Parameter d p :=
   oneStep d p x η₀ times errors r n ω (preliminary n (grid n k) ω)
 
-/-- The data-driven candidate associated with a chosen index; minimization is a hypothesis. -/
+/-- Given a data-dependent index `k̂_n` among the `N` smoothing parameters, the `k̂_n`-th
+candidate. The efficiency theorem takes `k̂_n` to minimize the residual sum of squares over the
+`N` candidates. -/
 noncomputable def selected {Ω : Type*} (d p N : ℕ)
     (x : Parameter d p → ℝ → State d) (η₀ : Parameter d p)
     (times : ℕ → Ω → ℝ) (errors : Fin d × ℕ → Ω → ℝ)
@@ -128,7 +141,11 @@ Parameter regularity is imposed on an open neighborhood of the compact parameter
 joint continuity in parameter and time of parameter derivatives through order three; no
 additional time smoothness is imposed. The true parameter belongs to the compact parameter set.
 Estimators and selectors are measurable, and any residual-minimizing tie choice is allowed.
-Singular finite-sample corrections use the totalized matrix inverse.
+When a finite-sample correction matrix `A` is singular, `A⁻¹` is taken to be `0`. Assume
+`T > 0` and `d > 0`; for every `η = (ξ, θ)` in the neighborhood, `x(η, ·)` solves
+`ẋ = F(x, θ)`, `x(η, 0) = ξ` on `[0, T]`; the observation times are i.i.d. with a law supported
+on `[0, T]`; the errors are i.i.d. with mean `0`, finite second moment and variance `σ² > 0`,
+independent of the times; and the information matrix at `η₀` is nonsingular.
 
 Source: I. Dattner and S. Gugushvili, "Application of one-step method to parameter estimation
 in ODE models", Statistica Neerlandica (2018), equations (4)–(13), Theorem 1 and Remarks 2 and 4,
