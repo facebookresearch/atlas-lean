@@ -42,9 +42,6 @@ magnification of Narayan and Bartelmann, Eq. (60); at a critical point (`det A =
 5. weak lensing: if `|κ| + |γ| ≤ ε < 1 / 2`, then `μ = 1 + 2κ + O(ε²)`; the error term is
    stated with the explicit lens-independent constant `|μ - (1 + 2κ)| ≤ 16 ε²`.
 
-At a regular image, the sign of `μ`, that of `det A`, is the parity of the image; this is a
-name, not a claim.
-
 Source: R. Narayan and M. Bartelmann, *Lectures on Gravitational Lensing*,
 arXiv:astro-ph/9606001v2 (1997), Section 3.2, Eqs. (51)–(60), which give the Jacobian matrix,
 its determinant and the signed magnification. The ball-area limit (item 4) and the explicit
