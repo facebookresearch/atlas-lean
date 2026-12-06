@@ -54,6 +54,22 @@ private theorem sqrt_eq_of_sq_eq (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (h : 
   rw [hy2] at hrr
   exact hrr
 
+/-- In a real inner product space, $\|a x + b y\|^2 = a^2 \langle x, x \rangle +
+2ab \langle x, y \rangle + b^2 \langle y, y \rangle$. -/
+private theorem norm_smul_add_smul_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (a b : ℝ) (x y : E) :
+    ‖a • x + b • y‖ ^ 2 = a ^ 2 * ⟪x, x⟫_ℝ + 2 * a * b * ⟪x, y⟫_ℝ + b ^ 2 * ⟪y, y⟫_ℝ := by
+  rw [← real_inner_self_eq_norm_sq, real_inner_add_add_self, real_inner_smul_left,
+    real_inner_smul_left, real_inner_smul_left, real_inner_smul_right, real_inner_smul_right,
+    real_inner_smul_right]
+  ring
+
+/-- For real numbers with $w, r \ge 0$ and $r^2 L = w^2 G$, we have $w \sqrt{G} = r \sqrt{L}$. -/
+private theorem mul_sqrt_eq_mul_sqrt {w r G L : ℝ} (hw : 0 ≤ w) (hr : 0 ≤ r)
+    (h : r ^ 2 * L = w ^ 2 * G) : w * √G = r * √L := by
+  rw [← Real.sqrt_sq hw, ← Real.sqrt_sq hr, ← Real.sqrt_mul (sq_nonneg w),
+    ← Real.sqrt_mul (sq_nonneg r), h]
+
 /-- **Euler's theorem on the circumcenter–incenter distance.** Let $P_0, P_1, P_2$ be affinely
 independent points of the Euclidean plane, $d$ the Euclidean distance and $\langle x, y \rangle$
 the inner product. Let $O$ be a point and $R \ge 0$ with $d(O, P_i) = R$ for each $i$, so that
@@ -137,11 +153,8 @@ theorem euler_oi :
     exact hbb_ne h.1
   have hz_sq : ⟪⟪f, f⟫_ℝ • e - ⟪e, f⟫_ℝ • f, ⟪f, f⟫_ℝ • e - ⟪e, f⟫_ℝ • f⟫_ℝ
       = ⟪f, f⟫_ℝ * (⟪e, e⟫_ℝ * ⟪f, f⟫_ℝ - ⟪e, f⟫_ℝ ^ 2) := by
-    rw [inner_sub_left, inner_sub_right, inner_sub_right,
-      inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right,
-      inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right]
-    simp only [starRingEnd_apply, star_trivial]
-    rw [real_inner_comm f e, real_inner_comm e f]
+    rw [real_inner_self_eq_norm_sq, sub_eq_add_neg (⟪f, f⟫_ℝ • e) (⟪e, f⟫_ℝ • f), ← neg_smul,
+      norm_smul_add_smul_sq]
     ring
   have hz_pos : 0 < ⟪⟪f, f⟫_ℝ • e - ⟪e, f⟫_ℝ • f, ⟪f, f⟫_ℝ • e - ⟪e, f⟫_ℝ • f⟫_ℝ :=
     (real_inner_self_pos).mpr hz_ne
@@ -188,18 +201,9 @@ theorem euler_oi :
       simpa using h
     rw [hOI, hexp, huR, huv]
     ring
-  have hv_sq : ⟪w1 • e + w2 • f, w1 • e + w2 • f⟫_ℝ
-      = w1 ^ 2 * ⟪e, e⟫_ℝ + 2 * w1 * w2 * ⟪e, f⟫_ℝ + w2 ^ 2 * ⟪f, f⟫_ℝ := by
-    rw [inner_add_left, inner_add_right, inner_add_right,
-      inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right,
-      inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right]
-    simp only [starRingEnd_apply, star_trivial]
-    rw [real_inner_comm f e]
-    ring
   have hv_norm : ‖w1 • e + w2 • f‖ ^ 2
-      = w1 ^ 2 * ⟪e, e⟫_ℝ + 2 * w1 * w2 * ⟪e, f⟫_ℝ + w2 ^ 2 * ⟪f, f⟫_ℝ := by
-    rw [← real_inner_self_eq_norm_sq]
-    exact hv_sq
+      = w1 ^ 2 * ⟪e, e⟫_ℝ + 2 * w1 * w2 * ⟪e, f⟫_ℝ + w2 ^ 2 * ⟪f, f⟫_ℝ :=
+    norm_smul_add_smul_sq w1 w2 e f
   have hS_expand : ⟪e - f, e - f⟫_ℝ
       = ⟪e, e⟫_ℝ + ⟪f, f⟫_ℝ - 2 * ⟪e, f⟫_ℝ := by
     rw [inner_sub_left, inner_sub_right, inner_sub_right,
@@ -261,14 +265,7 @@ theorem euler_oi :
     exact h
   have hnorm0 : (t0 - w1) ^ 2 * ⟪e, e⟫_ℝ + 2 * (t0 - w1) * (-w2) * ⟪e, f⟫_ℝ
       + (-w2) ^ 2 * ⟪f, f⟫_ℝ = r ^ 2 := by
-    have h : ‖F0 - I‖ ^ 2 = r ^ 2 := by rw [hd0n]
-    rw [hV0, ← real_inner_self_eq_norm_sq, inner_add_left, inner_add_right,
-      inner_add_right, inner_smul_left, inner_smul_right, inner_smul_left,
-      inner_smul_right, inner_smul_left, inner_smul_right, inner_smul_left,
-      inner_smul_right] at h
-    simp only [starRingEnd_apply, star_trivial] at h
-    rw [real_inner_comm e f] at h
-    linear_combination h
+    rw [← norm_smul_add_smul_sq (t0 - w1) (-w2) e f, ← hV0, hd0n]
   have hfoot0 : r ^ 2 * ⟪e, e⟫_ℝ
       = w2 ^ 2 * (⟪e, e⟫_ℝ * ⟪f, f⟫_ℝ - ⟪e, f⟫_ℝ ^ 2) := by
     have hlag := lag_aux1 (t0 - w1) (-w2) ⟪e, e⟫_ℝ ⟪f, f⟫_ℝ ⟪e, f⟫_ℝ
@@ -309,14 +306,7 @@ theorem euler_oi :
     exact h
   have hnorm2 : (-w1) ^ 2 * ⟪e, e⟫_ℝ + 2 * (-w1) * ((1 - t2) - w2) * ⟪e, f⟫_ℝ
       + ((1 - t2) - w2) ^ 2 * ⟪f, f⟫_ℝ = r ^ 2 := by
-    have h : ‖F2 - I‖ ^ 2 = r ^ 2 := by rw [hd2n]
-    rw [hV2, ← real_inner_self_eq_norm_sq, inner_add_left, inner_add_right,
-      inner_add_right, inner_smul_left, inner_smul_right, inner_smul_left,
-      inner_smul_right, inner_smul_left, inner_smul_right, inner_smul_left,
-      inner_smul_right] at h
-    simp only [starRingEnd_apply, star_trivial] at h
-    rw [real_inner_comm e f] at h
-    linear_combination h
+    rw [← norm_smul_add_smul_sq (-w1) ((1 - t2) - w2) e f, ← hV2, hd2n]
   have hfoot2 : r ^ 2 * ⟪f, f⟫_ℝ
       = w1 ^ 2 * (⟪e, e⟫_ℝ * ⟪f, f⟫_ℝ - ⟪e, f⟫_ℝ ^ 2) := by
     have hlag := lag_aux3 (-w1) ((1 - t2) - w2) ⟪e, e⟫_ℝ ⟪f, f⟫_ℝ ⟪e, f⟫_ℝ
@@ -359,14 +349,7 @@ theorem euler_oi :
   have hnorm1 : ((1 - s1) - w1) ^ 2 * ⟪e, e⟫_ℝ
       + 2 * ((1 - s1) - w1) * (s1 - w2) * ⟪e, f⟫_ℝ
       + (s1 - w2) ^ 2 * ⟪f, f⟫_ℝ = r ^ 2 := by
-    have h : ‖F1 - I‖ ^ 2 = r ^ 2 := by rw [hd1n]
-    rw [hV1, ← real_inner_self_eq_norm_sq, inner_add_left, inner_add_right,
-      inner_add_right, inner_smul_left, inner_smul_right, inner_smul_left,
-      inner_smul_right, inner_smul_left, inner_smul_right, inner_smul_left,
-      inner_smul_right] at h
-    simp only [starRingEnd_apply, star_trivial] at h
-    rw [real_inner_comm e f] at h
-    linear_combination h
+    rw [← norm_smul_add_smul_sq ((1 - s1) - w1) (s1 - w2) e f, ← hV1, hd1n]
   have hfoot1 : r ^ 2 * (⟪e, e⟫_ℝ + ⟪f, f⟫_ℝ - 2 * ⟪e, f⟫_ℝ)
       = w0 ^ 2 * (⟪e, e⟫_ℝ * ⟪f, f⟫_ℝ - ⟪e, f⟫_ℝ ^ 2) := by
     have hlag := lag_aux2 ((1 - s1) - w1) (s1 - w2)
@@ -407,36 +390,12 @@ theorem euler_oi :
     rw [hclen]; exact Real.sq_sqrt (le_of_lt hcc_pos)
   have hsg2 : sg ^ 2 = ⟪e, e⟫_ℝ * ⟪f, f⟫_ℝ - ⟪e, f⟫_ℝ ^ 2 := by
     rw [hsg]; exact Real.sq_sqrt (le_of_lt hG_pos)
-  have hw2sg : w2 * sg = r * cc_len := by
-    apply sqrt_eq_of_sq_eq
-    · exact mul_nonneg (le_of_lt hw2) hsg_nn
-    · exact mul_nonneg (le_of_lt hr_pos) hc_nn
-    · have e1 : (w2 * sg) ^ 2 = w2 ^ 2 * (⟪e, e⟫_ℝ * ⟪f, f⟫_ℝ - ⟪e, f⟫_ℝ ^ 2) := by
-        rw [mul_pow, hsg2]
-      have e2 : (r * cc_len) ^ 2 = r ^ 2 * ⟪e, e⟫_ℝ := by
-        rw [mul_pow, hc2]
-      rw [e1, e2]
-      exact hfoot0.symm
-  have hw1sg : w1 * sg = r * b := by
-    apply sqrt_eq_of_sq_eq
-    · exact mul_nonneg (le_of_lt hw1) hsg_nn
-    · exact mul_nonneg (le_of_lt hr_pos) hb_nn
-    · have e1 : (w1 * sg) ^ 2 = w1 ^ 2 * (⟪e, e⟫_ℝ * ⟪f, f⟫_ℝ - ⟪e, f⟫_ℝ ^ 2) := by
-        rw [mul_pow, hsg2]
-      have e2 : (r * b) ^ 2 = r ^ 2 * ⟪f, f⟫_ℝ := by
-        rw [mul_pow, hb2]
-      rw [e1, e2]
-      exact hfoot2.symm
-  have hw0sg : w0 * sg = r * a := by
-    apply sqrt_eq_of_sq_eq
-    · exact mul_nonneg (le_of_lt hw0) hsg_nn
-    · exact mul_nonneg (le_of_lt hr_pos) ha_nn
-    · have e1 : (w0 * sg) ^ 2 = w0 ^ 2 * (⟪e, e⟫_ℝ * ⟪f, f⟫_ℝ - ⟪e, f⟫_ℝ ^ 2) := by
-        rw [mul_pow, hsg2]
-      have e2 : (r * a) ^ 2 = r ^ 2 * (⟪e, e⟫_ℝ + ⟪f, f⟫_ℝ - 2 * ⟪e, f⟫_ℝ) := by
-        rw [mul_pow, ha2]
-      rw [e1, e2]
-      exact hfoot1.symm
+  have hw2sg : w2 * sg = r * cc_len :=
+    mul_sqrt_eq_mul_sqrt (le_of_lt hw2) (le_of_lt hr_pos) hfoot0
+  have hw1sg : w1 * sg = r * b :=
+    mul_sqrt_eq_mul_sqrt (le_of_lt hw1) (le_of_lt hr_pos) hfoot2
+  have hw0sg : w0 * sg = r * a :=
+    mul_sqrt_eq_mul_sqrt (le_of_lt hw0) (le_of_lt hr_pos) hfoot1
   have hsg_sum : sg = r * (a + b + cc_len) := by
     have hsumsg : (w0 + w1 + w2) * sg = r * a + r * b + r * cc_len := by
       rw [add_mul, add_mul, hw0sg, hw1sg, hw2sg]

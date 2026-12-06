@@ -10,7 +10,7 @@
 
 ## Depends on
 
-- [Non-terminal complexes are turned off at positive recurrent states](stochastic-absolute-concentration-robustness/is-turned-off-of-is-recurrent.md)
+- [Stochastic networks with absolute concentration robustness extinguish non-terminal complexes](../stochastic-acr-networks-extinguish-non-terminal-complexes.md)
 
 ## Proof sketch
 

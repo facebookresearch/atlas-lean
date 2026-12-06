@@ -29,4 +29,3 @@
 - [Abstraction](reducible-lam.md)
 - [The recursor lemma](reducible-nat-rec.md)
 - [The fundamental lemma](reducible-subst.md)
-- [Strong normalization of System T](sn-2.md)

@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.RingTheory.PowerSeries.WellKnown
 import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
 
-open MetaMathlibExt
+open MetaMathlibExt PowerSeries
 
 private abbrev AdmissibleWords : Set (List ℕ) :=
   {w | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a}
@@ -71,3 +72,75 @@ example (a b : ℚ) :
 example : Set.BijOn (Finsupp.linearCombination ℚ oozToBZ)
     (Finsupp.supported ℚ ℚ AdmissibleWords) (Finsupp.supported ℚ ℚ AdmissibleWords) :=
   bijOn_linearCombination_oozToBZ
+
+-- The coefficient at (3, 2) comes from binom(2, 1) * binom(2, 1).
+example : oozToBZ [4, 3] [3, 2] = 4 := by
+  norm_num [oozToBZ_cons_apply, oozToBZTail_apply, Finset.mem_Icc, Nat.choose]
+
+-- The coefficient of q² uses the terms m = 1 and m = 2 in the truncated series.
+private theorem degreeTwoRange : Finset.Ioo (0 : ℕ) 3 = {1, 2} := by decide
+
+private noncomputable abbrev inverseFactor (m : ℕ) : ℚ⟦X⟧ := (1 - X ^ m)⁻¹
+
+private theorem constant_inverseFactor (m : ℕ) (hm : m ≠ 0) :
+    constantCoeff (inverseFactor m) = 1 := by
+  simp [inverseFactor, constantCoeff_inv, hm]
+
+private theorem coeff_one_inverseFactor : coeff 1 (inverseFactor 1) = 1 := by
+  have hgeom : (mk 1 : ℚ⟦X⟧) = (1 - X)⁻¹ :=
+    (eq_inv_iff_mul_eq_one (by simp)).2 (mk_one_mul_one_sub_eq_one ℚ)
+  rw [inverseFactor, pow_one, ← hgeom, coeff_mk]
+  rfl
+
+private theorem coeff_two_first (a : ℕ) :
+    coeff 2 ((X : ℚ⟦X⟧) * ((1 - X)⁻¹) ^ a) = (a : ℚ) := by
+  have h := coeff_X_pow_mul (inverseFactor 1 ^ a) 1 1
+  rw [coeff_one_pow, coeff_one_inverseFactor, constant_inverseFactor 1 (by decide)] at h
+  simpa only [inverseFactor, pow_one, mul_one, one_pow] using h
+
+private theorem coeff_two_square (m a : ℕ) (hm : m ≠ 0) :
+    coeff 2 ((X : ℚ⟦X⟧) ^ 2 * inverseFactor m ^ a) = 1 := by
+  rw [coeff_X_pow_mul (inverseFactor m ^ a) 2 0, coeff_zero_eq_constantCoeff, map_pow,
+    constant_inverseFactor m hm, one_pow]
+
+private theorem image_three : oozToBZ [3] = word [2] + word [3] := by
+  have h23 : Finset.Icc 2 3 = {2, 3} := by decide
+  ext v
+  rcases v with _ | ⟨a, _ | ⟨b, bs⟩⟩
+  · norm_num [oozToBZ_cons_apply, word, Finsupp.single_apply]
+  · by_cases ha2 : a = 2 <;> by_cases ha3 : a = 3 <;>
+      norm_num [oozToBZ_cons_apply, oozToBZTail_apply, h23, word, Finsupp.single_apply,
+        ha2, ha3, eq_comm, Nat.choose]
+  · simp [oozToBZ_cons_apply, oozToBZTail_apply, word]
+
+-- Compute q² on both sides without using the conversion theorem. The BZ terms contribute
+-- 3 and 1, so dropping either term or changing either binomial weight fails the comparison.
+example : coeff 2 (oozQMZV [3]) = coeff 2 ((oozToBZ [3]).sum fun w c => c • bzQMZV w) := by
+  have hOOZ : coeff 2 (oozQMZV [3]) = 4 := by
+    rw [coeff_oozQMZV_cons, degreeTwoRange, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2)]
+    simp only [oozQMZVPartial_nil, mul_one, map_add, pow_one]
+    rw [coeff_two_first, coeff_two_square 2 3 (by decide)]
+    norm_num
+  have hBZ₂ : coeff 2 (bzQMZV [2]) = 3 := by
+    rw [coeff_bzQMZV_eq_coeff_partial [2] (by simp) (M := 3) (by decide)]
+    simp only [List.map_cons, List.map_nil, qMZVPartial_cons, degreeTwoRange,
+      Finset.sum_pair (by decide : (1 : ℕ) ≠ 2), qMZVPartial_nil, Polynomial.aeval_X,
+      Nat.reduceSub, pow_one, mul_one, map_add]
+    rw [coeff_two_first, coeff_two_square 2 2 (by decide)]
+    norm_num
+  have hBZ₃ : coeff 2 (bzQMZV [3]) = 1 := by
+    rw [coeff_bzQMZV_eq_coeff_partial [3] (by simp) (M := 3) (by decide)]
+    simp only [List.map_cons, List.map_nil, qMZVPartial_cons, degreeTwoRange,
+      Finset.sum_pair (by decide : (1 : ℕ) ≠ 2), qMZVPartial_nil, map_pow, Polynomial.aeval_X,
+      Nat.reduceSub, ← pow_mul, Nat.reduceMul, Nat.one_mul, mul_one, map_add]
+    change coeff 2 (X ^ 2 * inverseFactor 1 ^ 3) + coeff 2 (X ^ 4 * inverseFactor 2 ^ 3) = 1
+    rw [coeff_two_square 1 3 (by decide), coeff_X_pow_mul']
+    norm_num
+  rw [hOOZ, ← Finsupp.linearCombination_apply, image_three, map_add,
+    Finsupp.linearCombination_single, Finsupp.linearCombination_single, one_smul, one_smul,
+    map_add, hBZ₂, hBZ₃]
+  norm_num
+
+-- Exercise the public change of basis at this index.
+example : oozQMZV [2] = bzQMZV [2] := by
+  simpa [oozToBZ_two] using oozQMZV_eq_sum_bzQMZV_oozToBZ [2] (by simp) (by simp)

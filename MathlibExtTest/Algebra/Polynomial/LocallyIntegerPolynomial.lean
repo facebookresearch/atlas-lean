@@ -134,3 +134,37 @@ example : ∃ f : lipSubring (Set.univ : Set ℤ), f ∉ (polynomialToLIP Set.un
       |(((f : ↥(Set.univ : Set ℤ) → ℤ) ⟨x, Set.mem_univ x⟩ : ℤ) : ℝ)| <
         |(x : ℝ)| ^ (x.natAbs : ℝ) :=
   exists_lip_univ_not_polynomial_lt_rpow (fun n => (n : ℝ)) tendsto_natCast_atTop_atTop
+
+-- Use X² − 2 on all integers, with a nonmonic relation whose leading coefficient is X.
+private noncomputable def quadratic : lipSubring (Set.univ : Set ℤ) :=
+  ⟨fun x => (x : ℤ) ^ 2 - 2, mem_lipSubring_iff.mpr fun _ => ⟨X ^ 2 - C 2, by simp⟩⟩
+
+private noncomputable def quadraticRelation : Polynomial ℤ[X] := C X * (X - C (X ^ 2 - C 2))
+
+private theorem quadraticRelation_leadingCoeff : quadraticRelation.leadingCoeff = X := by
+  rw [quadraticRelation, leadingCoeff_mul, leadingCoeff_C,
+    (monic_X_sub_C _).leadingCoeff, mul_one]
+
+private theorem quadraticRelation_eval :
+    quadraticRelation.eval₂ (polynomialToLIP Set.univ) quadratic = 0 := by
+  have h : polynomialToLIP Set.univ (X ^ 2 - C 2) = quadratic := by
+    apply Subtype.ext
+    funext u
+    simp [quadratic, polynomialToLIP_apply]
+  simp only [quadraticRelation, eval₂_mul, eval₂_sub, eval₂_C, eval₂_X, h, sub_self, mul_zero]
+
+-- The leading term vanishes at zero. Nevertheless the same explicit polynomial represents
+-- the function there and at negative inputs, independently of the algebraicity theorem.
+example : quadraticRelation.leadingCoeff.eval 0 = 0 ∧
+    quadratic.val ⟨0, trivial⟩ = -2 ∧ quadratic.val ⟨-3, trivial⟩ = 7 ∧
+    quadratic ∈ (polynomialToLIP Set.univ).range := by
+  refine ⟨by simp [quadraticRelation_leadingCoeff], by norm_num [quadratic],
+    by norm_num [quadratic], X ^ 2 - C 2, ?_⟩
+  apply Subtype.ext
+  funext u
+  simp [quadratic, polynomialToLIP_apply]
+
+example : quadratic ∈ (polynomialToLIP Set.univ).range := by
+  refine mem_range_polynomialToLIP_of_isAlgebraic Set.infinite_univ quadratic
+    quadraticRelation ?_ quadraticRelation_eval
+  exact leadingCoeff_ne_zero.mp (by rw [quadraticRelation_leadingCoeff]; exact X_ne_zero)
