@@ -16,14 +16,14 @@ Thus the time-$t$ spectrum is the stationary spectrum $\theta\omega_\gamma\pi_\g
 
 The limit for $f \in \mathcal{F}_0$, in its first form, is also stated with each Wright–Fisher diffusion given by its martingale problem in [the non-equilibrium allele frequency spectrum](tendsto-expected-field.md).
 
-## Depends on
-
-- [Expected site frequency spectrum under the Poisson random field](expected-sfs.md)
-- [Sawyer–Hartl Poisson random field density](prf-density.md)
-
 ## Expansion
 
 By Campbell's formula $\mathbb{E}\langle\mathcal{X}^N_t,f\rangle = N\theta\,\mathbb{E}^\gamma_{1/N}\int_0^{t\wedge\tau} f(\xi_u)\,du$. As $N\to\infty$, $N\,\mathbb{E}^\gamma_{1/N}\int_0^{\tau}f(\xi_u)\,du \to \omega_\gamma\int_0^1 f\pi_\gamma$ (scaled occupation time). Restricting to $[0,t]$ is handled by time reversal: a diffusion started near $0$ and conditioned to fix, read backwards, looks like a diffusion started at $1-y$ conditioned to fix, so the occupation density at $y$ accumulated by time $t$ picks up the factor $\mathbb{P}^{*\gamma}_{1-y}(\tau_1 \le t)$. The two forms agree because $\mathbb{P}^{*\gamma}_{1-y}(\tau_1\le t) = \mathbb{P}^{\gamma}_{1-y}(\tau_1\le t)/q_\gamma(1-y)$ and $\omega_\gamma\pi_\gamma(y)/q_\gamma(1-y) = \pi_0(y)/(1-y)$.
+
+Statement prerequisites:
+
+- [Expected site frequency spectrum under the Poisson random field](expected-sfs.md)
+- [Sawyer–Hartl Poisson random field density](prf-density.md)
 
 ## Sources
 
