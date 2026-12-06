@@ -38,16 +38,18 @@ def IsMinimumDominatingSet {n : ℕ} (E : Fin n → Fin n → Prop)
 
 /-- A control on `n` nodes: a pair `(u_node, u_edge)` of a real number `u_node i` for each node
 `i` and a real number `u_edge j i` for each ordered pair of nodes `(j, i)`. The controlled
-step reads `u_node i` only for nodes `i` of the dominating set and `u_edge j i` only for edges
-`j → i` leaving it; the other entries are ignored. Ravindran et al. (2019, Methods) take the
-control to be the vector of exactly those entries (Condition (#1)). -/
+step for a set `U` reads `u_node i` only for nodes `i` of `U` and `u_edge j i` only for
+`j ∈ U` and `i ∉ U`; when each local map depends only on in-neighbours, only the entries
+`u_edge j i` for edges `j → i` leaving `U` matter. Ravindran et al. (2019, Methods) take the
+control to be the vector of the entries `u_node i` for the nodes of `U` and `u_edge j i` for
+the edges `j → i` outgoing from `U` (Condition (#1)). -/
 abbrev Control (n : ℕ) := (Fin n → ℝ) × (Fin n → Fin n → ℝ)
 
 /-- The controlled one-step map `F` for a set `U` of nodes, local maps `f i : ℝ^n → ℝ`, a state
 `a ∈ ℝ^n` and a control `u`: a node `i` of `U` moves to its node control `u_node i`, while a
 node `i` outside `U` applies `f i` to `a` with each value `a j` for `j ∈ U` replaced by the
-edge control `u_edge j i`. When each local map depends only on the node's in-neighbours, the
-replacement only matters along edges leaving `U`. -/
+edge control `u_edge j i`. When each local map depends only on the node's in-neighbours in
+the network `E`, the replacement only matters along edges leaving `U`. -/
 def controlledStep {n : ℕ} (_E : Fin n → Fin n → Prop)
     (f : (i : Fin n) → (Fin n → ℝ) → ℝ) (U : Finset (Fin n))
     (a : Fin n → ℝ) (u : Control n) : Fin n → ℝ :=
