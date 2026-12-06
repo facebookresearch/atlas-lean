@@ -12,8 +12,8 @@ public import MathlibExt.Algebra.BigOperators.SumAntidiagonalMul
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.NormNum
 
-/-! Tests for the sums of products over an antidiagonal: `0 · 3 + 1 · 2 + 2 · 1 + 3 · 0 = 4`,
-and the sum vanishes for `n = 1`. -/
+/-! Tests for the sums of products over an antidiagonal: the sum is `4` for `n = 3` and `0` for
+`n = 1`. -/
 
 @[expose] public section
 
@@ -26,7 +26,7 @@ example : ∑ p ∈ antidiagonal (3 : ℕ), (p.1 : ℚ) * p.2 = 4 := by
   rw [Finset.Nat.sum_antidiagonal_natCast_mul]
   norm_num
 
-/-- For `n = 1` the only pairs are `(0, 1)` and `(1, 0)`, and the sum is `0`. -/
+/-- For `n = 1` the sum is `0`. -/
 example : ∑ p ∈ antidiagonal (1 : ℕ), (p.1 : ℝ) * p.2 = 0 := by
   rw [Finset.Nat.sum_antidiagonal_natCast_mul]
   norm_num

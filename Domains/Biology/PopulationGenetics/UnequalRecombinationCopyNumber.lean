@@ -25,8 +25,9 @@ with `y` copies in an infinite population. Each generation a pair of chromosomes
 copies is drawn at random. With probability `1 - r` one of them is transmitted unchanged; with
 probability `r` unequal recombination marks a uniformly random copy on each and fuses the head of
 one with the tail of the other, so that the offspring has `B₁ + B₂ - 1` copies, with `B₁` and `B₂`
-independent and uniform on `{1, …, m}` and `{1, …, n}`. Its law is the trapezoidal kernel
-`trapezoid m n`, and `step r p` is the frequency distribution in the next generation.
+independent and uniform on `{1, …, m}` and `{1, …, n}`. For `m, n ≥ 1` the law of `B₁ + B₂ - 1`
+is the trapezoidal kernel `trapezoid m n`, and for `0 ≤ r ≤ 1` and a frequency distribution `p`
+of copy numbers, `step r p` is the frequency distribution in the next generation.
 
 ## Main results
 
@@ -65,11 +66,10 @@ namespace Domains.Biology.PopulationGenetics.UnequalRecombinationCopyNumber
 
 /-- **Trapezoidal recombination kernel.** For natural numbers `m`, `n` and `y`, `trapezoid m n y`
 is the number of pairs `(b₁, b₂)` with `1 ≤ b₁ ≤ m`, `1 ≤ b₂ ≤ n` and `b₁ + b₂ - 1 = y`, divided
-by `m n` and read as `0` when `m n = 0`: for `m, n ≥ 1`, the probability that `B₁ + B₂ - 1 = y`
-when `B₁` and `B₂` are independent and uniform on `{1, …, m}` and `{1, …, n}`.
+by `m n` and read as `0` when `m n = 0`.
 
 Source: M. Otto, Y. Zheng, T. Wiehe, Genetics 221(3) (2022) iyac052 (the version read): Methods,
-"Model" (the law of `Y' = B₁ + B₂ - 1`). -/
+"Model" (the trapezoidal kernel `T`). -/
 noncomputable def trapezoid (m n y : ℕ) : ℝ :=
   (#{b ∈ Icc 1 m ×ˢ Icc 1 n | b.1 + b.2 - 1 = y} : ℝ) / (m * n)
 
@@ -79,9 +79,7 @@ noncomputable def trapezoid (m n y : ℕ) : ℝ :=
 `step r p y = (1 - r) p y + r ∑ (y₁, y₂), p y₁ p y₂ T(y; y₁, y₂)`,
 
 with `T(y; y₁, y₂) = trapezoid y₁ y₂ y` and the sum over all pairs of natural numbers, read as `0`
-when it does not converge. When `0 ≤ r ≤ 1` is the recombination probability and `p y` is the
-frequency of the chromosomes with `y` copies, `step r p y` is read as that frequency in the next
-generation.
+when it does not converge.
 
 Source: M. Otto, Y. Zheng, T. Wiehe, Genetics 221(3) (2022) iyac052 (the version read): Results,
 "y-only model", equation (4) under neutrality; Appendix, proof of Proposition 1. -/
