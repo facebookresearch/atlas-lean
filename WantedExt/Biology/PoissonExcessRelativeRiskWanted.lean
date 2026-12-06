@@ -53,8 +53,7 @@ noncomputable def effectModifier {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ
 
 /-- Excess relative risk hazard of person-year $i$ at the first-exposure vector $x$:
 the background rate $r_i$ (`backgroundRate`) times $1 + b_1 x_i m_i + b_2 X_{2,i}$, where
-$m_i = e^{a_4 A_{1,i} + a_5 A_{2,i}}$ is the effect modifier and $X_{2,i}$ the known dose. It is
-a hazard only where the bracket is nonnegative. -/
+$m_i = e^{a_4 A_{1,i} + a_5 A_{2,i}}$ is the effect modifier and $X_{2,i}$ the known dose. -/
 noncomputable def hazard {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
     (x : Fin n → ℝ) (i : Fin n) : ℝ :=
   backgroundRate d θ i * (1 + θ 4 * x i * effectModifier d θ i + θ 7 * d.knownDose i)
@@ -76,8 +75,8 @@ noncomputable def likelihood {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
     (x : Fin n → ℝ) (y : Fin n → ℕ) : ℝ :=
   ∏ i, poissonLik (fun _ => countMean d θ x i) (y i) 0
 
-/-- Piecewise-exponential survival likelihood, omitting factors independent of the
-parameters (event counts are held fixed). -/
+/-- The piecewise-exponential survival likelihood $\prod_i h_i^{y_i}\, e^{-t_i h_i}$ of the counts
+$y$, with hazards $h_i$ at the dose vector $x$ and follow-up times $t_i$. -/
 noncomputable def survivalLikelihood {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
     (x : Fin n → ℝ) (y : Fin n → ℕ) : ℝ :=
   ∏ i, hazard d θ x i ^ y i * Real.exp (-countMean d θ x i)
@@ -105,7 +104,8 @@ noncomputable def mixtureLaw {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     Measure (Fin n → ℕ) :=
   P.bind fun ω => countLaw d θ (x ω)
 
-/-- Columns of `Q` are derivatives of log-rate at the mean-dose vector. -/
+/-- The $8 \times n$ matrix $Q$ with $Q_{ji} = \partial_{\theta_j} \log h_i(z)$: the derivative of
+the log hazard of person-year $i$ at the mean doses $z$ in the parameter $\theta_j$. -/
 noncomputable def logRateDerivatives {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
     (z : Fin n → ℝ) : Matrix (Fin 8) (Fin n) ℝ :=
   fun j i => deriv (fun (s : ℝ) => Real.log (hazard d (θ + s • Pi.single j 1) z i)) 0
@@ -132,8 +132,8 @@ noncomputable def information {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
 
 /-- The diagonal matrix $G = \operatorname{diag}(t_i\, r_i\, m_i)$, with the background rate
 $r_i = e^{a_0 + a_1 C_{1,i} + a_2 C_{2,i} + a_3 C_{3,i}}$ and the effect modifier
-$m_i = e^{a_4 A_{1,i} + a_5 A_{2,i}}$. The source prints it without the factor $m_i$
-(issue #21492). -/
+$m_i = e^{a_4 A_{1,i} + a_5 A_{2,i}}$. The source prints it without the factor
+$m_i$. -/
 noncomputable def doseSensitivity {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal fun i => d.time i * backgroundRate d θ i * effectModifier d θ i
@@ -148,9 +148,8 @@ accumulator: one multiplication and one addition per summand. -/
 def productWork (p n k : ℕ) : ℕ :=
   ∑ _r : Fin p, ∑ _c : Fin k, ∑ _i : Fin n, 2
 
-/-- Arithmetic work for covariance of `k` samples with `p` coordinates: sum and divide
-for each mean, center each entry, form each centered dot product, then scale each entry.
-The reciprocal of `k - 1` is computed once. -/
+/-- The arithmetic work $2 + p(2k + 1) + p^2(2k + 1)$ of the unbiased sample covariance of $k$
+samples with $p$ coordinates. -/
 def covarianceWork (p k : ℕ) : ℕ :=
   2 + (∑ _r : Fin p, k + 1 + k) +
     ∑ _r : Fin p, ∑ _s : Fin p, 2 * k + 1
@@ -171,11 +170,13 @@ def directWork (p n k : ℕ) : ℕ :=
 Let the follow-up times $t_i$ and the fitted hazards $h_i(z)$ at the Monte Carlo mean doses $z$
 be positive, the count means $t_i h_i(x)$ be nonnegative at every dose vector $x(\omega)$, the
 doses be measurable and square-integrable and satisfy the SUMA and Berkson relations under $P$,
-and the fitted Fisher information $I$ be nonsingular, with $\mu_i = t_i h_i(z)$, $Q$ the matrix of
+and the fitted Fisher information $I$ be nonsingular, and let the map from doses to count laws
+be measurable, with $\mu_i = t_i h_i(z)$, $Q$ the matrix of
 log-rate derivatives and $G$ the dose sensitivity. Then:
 
-* the independent Poisson counts have the product Poisson likelihood, which equals the
-  piecewise-exponential survival likelihood up to the factor $\prod_i y_i! / t_i^{y_i}$;
+* at every dose vector $v$ with $t_i h_i(v) \ge 0$ for all $i$, the independent Poisson counts
+  have the product Poisson likelihood, which equals the piecewise-exponential survival
+  likelihood up to the factor $\prod_i y_i! / t_i^{y_i}$;
 * $I = Q \operatorname{diag}(\mu) Q^{\mathsf T}$ (the source's S1 File);
 * under the count law averaged over the dose errors, the score has covariance
   $I + b_1^2 M \operatorname{Cov}(X_1 \mid Z_1) M^{\mathsf T}$ with $M = Q G$, and the first-order
@@ -188,7 +189,7 @@ log-rate derivatives and $G$ the dose sensitivity. Then:
   $r_i = e^{a_0 + a_1 C_{1,i} + a_2 C_{2,i} + a_3 C_{3,i}}$, when every modifier exponent
   $a_4 A_{1,i} + a_5 A_{2,i}$ is zero.
 
-The source prints $G$ without the factor $e^{a_4 A_{1,i} + a_5 A_{2,i}}$ (issue #21492). Its
+The source prints $G$ without the factor $e^{a_4 A_{1,i} + a_5 A_{2,i}}$. Its
 approximation $\hat\theta - \theta \approx I^{-1} S$ is read here as the first-order expansion
 above; no exact covariance identity for the nonlinear fit is asserted.
 
@@ -231,9 +232,9 @@ theorem_wanted poisson_err_suma_corrected_variance {Ω : Type*} [MeasurableSpace
     ((∀ i, θ 5 * d.modifier 0 i + θ 6 * d.modifier 1 i = 0) →
       G = Matrix.diagonal (fun i => d.time i * backgroundRate d θ i))
 
-/-- **Efficient computation of the transformed dose covariance.** For a $p \times n$ matrix $A$
-and an $n \times k$ matrix $R$ of $k \ge 2$ dose replicates (columns are samples), the unbiased
-sample covariance of the transformed replicates $A R$ is
+/-- **Efficient computation of the transformed dose covariance.** For $p \ge 1$, a $p \times n$
+matrix $A$ and an $n \times k$ matrix $R$ of $k \ge 2$ dose replicates (columns are samples), the
+unbiased sample covariance of the transformed replicates $A R$ is
 $A \widehat{\operatorname{Cov}}(R) A^{\mathsf T}$.
 Counted in unit-cost real operations over dense loops, transforming first and then taking the
 covariance takes $\Theta(p n k + p^2 k)$ work, against $\Theta(n^2 k + p^2 n^2)$ for taking the dose

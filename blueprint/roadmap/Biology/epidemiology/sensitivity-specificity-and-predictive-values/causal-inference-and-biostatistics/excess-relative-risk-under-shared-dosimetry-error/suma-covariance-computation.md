@@ -1,8 +1,8 @@
 # Efficient computation of the transformed dose covariance
 
-For a $p \times n$ matrix $A$
-and an $n \times k$ matrix $R$ of $k \ge 2$ dose replicates (columns are samples), the unbiased
-sample covariance of the transformed replicates $A R$ is
+For $p \ge 1$, a $p \times n$
+matrix $A$ and an $n \times k$ matrix $R$ of $k \ge 2$ dose replicates (columns are samples), the
+unbiased sample covariance of the transformed replicates $A R$ is
 $A \widehat{\operatorname{Cov}}(R) A^{\mathsf T}$.
 Counted in unit-cost real operations over dense loops, transforming first and then taking the
 covariance takes $\Theta(p n k + p^2 k)$ work, against $\Theta(n^2 k + p^2 n^2)$ for taking the dose

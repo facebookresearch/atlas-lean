@@ -1,58 +1,6 @@
 # Is SUMA
 
-Fixed person-year design: follow-up times, three background covariates, two effect
-modifiers, and the known second exposure. -/
-structure ERRDesign (n : ℕ) where
-  time : Fin n → ℝ
-  background : Fin 3 → Fin n → ℝ
-  modifier : Fin 2 → Fin n → ℝ
-  knownDose : Fin n → ℝ
-
-/-- Background hazard $e^{a_0 + a_1 C_{1,i} + a_2 C_{2,i} + a_3 C_{3,i}}$ of person-year $i$, with
-the parameter order $\theta = (a_0, a_1, a_2, a_3, b_1, a_4, a_5, b_2)$. -/
-noncomputable def backgroundRate {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
-    (i : Fin n) : ℝ :=
-  Real.exp (θ 0 + θ 1 * d.background 0 i + θ 2 * d.background 1 i +
-    θ 3 * d.background 2 i)
-
-/-- Multiplicative effect modifier $e^{a_4 A_{1,i} + a_5 A_{2,i}}$ of the uncertain first dose
-for person-year $i$. -/
-noncomputable def effectModifier {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
-    (i : Fin n) : ℝ :=
-  Real.exp (θ 5 * d.modifier 0 i + θ 6 * d.modifier 1 i)
-
-/-- Excess relative risk hazard of person-year $i$ at the first-exposure vector $x$:
-the background rate $r_i$ (`backgroundRate`) times $1 + b_1 x_i m_i + b_2 X_{2,i}$, where
-$m_i = e^{a_4 A_{1,i} + a_5 A_{2,i}}$ is the effect modifier and $X_{2,i}$ the known dose. It is
-a hazard only where the bracket is nonnegative. -/
-noncomputable def hazard {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
-    (x : Fin n → ℝ) (i : Fin n) : ℝ :=
-  backgroundRate d θ i * (1 + θ 4 * x i * effectModifier d θ i + θ 7 * d.knownDose i)
-
-/-- The Poisson mean $t_i h_i$ of person-year $i$: its follow-up time times its hazard. -/
-noncomputable def countMean {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
-    (x : Fin n → ℝ) : Fin n → ℝ :=
-  fun i => d.time i * hazard d θ x i
-
-/-- Independent Poisson event counts with means $t_i h_i$, conditional on a fixed dose vector;
-a negative mean is read as $0$. -/
-noncomputable def countLaw {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
-    (x : Fin n → ℝ) : Measure (Fin n → ℕ) :=
-  Measure.pi fun i => poissonMeasure (Real.toNNReal (countMean d θ x i))
-
-/-- Product Poisson likelihood $\prod_i e^{-\mu_i} \mu_i^{y_i} / y_i!$ of the counts $y$, with means
-$\mu_i = t_i h_i$. -/
-noncomputable def likelihood {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
-    (x : Fin n → ℝ) (y : Fin n → ℕ) : ℝ :=
-  ∏ i, poissonLik (fun _ => countMean d θ x i) (y i) 0
-
-/-- Piecewise-exponential survival likelihood, omitting factors independent of the
-parameters (event counts are held fixed). -/
-noncomputable def survivalLikelihood {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
-    (x : Fin n → ℝ) (y : Fin n → ℕ) : ℝ :=
-  ∏ i, hazard d θ x i ^ y i * Real.exp (-countMean d θ x i)
-
-/-- The SUMA dose-error relations under the law $P$ of the dose errors, given the Monte Carlo
+The SUMA dose-error relations under the law $P$ of the dose errors, given the Monte Carlo
 mean vector $z$: the shared errors $\epsilon_{SM}, \epsilon_{SA}$ and the unshared errors
 $\epsilon_{M,i}, \epsilon_{A,i}$ are integrable, with $E\epsilon_{SM} = E\epsilon_{M,i} = 1$ and
 $E\epsilon_{SA} = E\epsilon_{A,i} = 0$; almost surely
