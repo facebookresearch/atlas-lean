@@ -166645,6 +166645,7 @@
 "WantedExt.Biology.LtiTransferIdentifiabilityWanted.transferW": "a624e9cf9519b1a4",
 "WantedExt.Biology.LtiTransferIdentifiabilityWanted.transfer_degree_bounds": "9c92ce08b304e9f9",
 "WantedExt.Biology.MashMixturePriorWanted.mash_mixture_prior_and_marginal_likelihood": "230f6c5017fe4b11",
+"WantedExt.Biology.MinimalCladeWanted.minimalClade_bolthausenSznitman": "60c6e6c05ac810a8",
 "WantedExt.Biology.MinimalSelectiveConcentrationWanted.minimal_selective_concentration": "54484bc29b16c97d",
 "WantedExt.Biology.MinimalSelectiveConcentrationWanted.resistantFrequency": "af2e32a2f9beb851",
 "WantedExt.Biology.MixedInhibitionWanted.IsSolution": "c5ec113493fb321b",
