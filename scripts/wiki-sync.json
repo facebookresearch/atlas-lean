@@ -167263,6 +167263,7 @@
 "WantedExt.EarthScience.field_water_budget_capped_losses": "f81875adac2c7d28",
 "WantedExt.EarthScience.multispecies_transport_conserved_combinations": "68d0567ae592a814",
 "WantedExt.Geometry.PlaneUnitDistance.exists_seven_coloring": "cc9f623d72200ff5",
+"WantedExt.Geometry.SampleAverageApproximationWanted.ae_finite_sample_average_consistency": "797e1cbc52d3e4b6",
 "WantedExt.Geometry.SurfaceTangentPlaneWanted.IsSurfaceChart": "24d8976926069950",
 "WantedExt.Geometry.SurfaceTangentPlaneWanted.affineTangentPlane": "f2780280757d411d",
 "WantedExt.Geometry.SurfaceTangentPlaneWanted.chartPartialU": "6e382ba59fb81e0d",

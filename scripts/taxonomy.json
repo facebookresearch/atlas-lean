@@ -2138,6 +2138,7 @@
   "WantedExt/Geometry/RandomSimplexVolumeMonotonicityOWR15215Problem006Wanted": {"to": "Geometry/convex-geometry", "title": "Extremal volume and area bounds"},
   "WantedExt/Geometry/RichLinesSzemerediTrotterErdosProblem1069Wanted": {"to": "Geometry/discrete-geometry", "title": "Rich lines and the Szemerédi–Trotter bound"},
   "WantedExt/Geometry/RupertPropertyConvexPolyhedraWanted": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Rupert property of convex polyhedra"},
+  "WantedExt/Geometry/SampleAverageApproximationWanted": {"to": "Geometry/convex-geometry", "title": "Linear programming"},
   "WantedExt/Geometry/SchurDiameterSimplexOWR12330Problem006Wanted": {"to": "Geometry/discrete-geometry", "title": "Schur's conjecture on diameter simplices"},
   "WantedExt/Geometry/SegmentVisibilityHamiltonianCycleAMR131Problem0012Wanted": {"to": "Geometry/discrete-geometry", "title": "Hamiltonian cycles in segment visibility graphs"},
   "WantedExt/Geometry/SegmentVisibilityHamiltonianPolygonAMR131Problem0013Wanted": {"to": "Geometry/discrete-geometry", "title": "Hamiltonian polygons of disjoint segments"},
