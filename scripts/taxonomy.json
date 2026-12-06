@@ -1119,7 +1119,6 @@
   }
  },
  "placements": {
-  "WantedExt/ComputerScience/DijkstraScholtenWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Two-phase commit"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/CSP/Backtracking": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Constraint satisfaction: consistency and width"},
@@ -24811,6 +24810,7 @@
   "WantedExt/ComputerScience/Binary32AddNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/Binary32MulNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/DifferentialPrivacyWanted": {"to": "ComputerScience/cryptography", "title": "Differential privacy"},
+  "WantedExt/ComputerScience/DijkstraScholtenWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Two-phase commit"},
   "WantedExt/ComputerScience/EllipticCurveDiscreteLogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
   "WantedExt/ComputerScience/FOmegaTypeIntervalsWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Advanced type systems"},
   "WantedExt/ComputerScience/GraphIsomorphismQuasipolynomialWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Graph isomorphism in quasipolynomial time"},
