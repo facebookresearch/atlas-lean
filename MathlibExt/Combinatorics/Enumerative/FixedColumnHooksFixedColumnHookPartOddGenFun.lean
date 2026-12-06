@@ -668,10 +668,11 @@ and if $m$ is even, it is the coefficient of $q^n$ in
 $$\sum_{t=0}^{n} \frac{q^{s_t(k+m+1)+(m+1)(h-k)+m^2-1}}{(q^2;q^2)_{s_t-1}\,(q;q^2)_{m/2}}
 \binom{t+(k-m-1)/2}{t}_{q^2}.$$
 
-Here $s_t \ge 1$, the exponents are positive, and the halves $(k-m)/2$ and $(k-m-1)/2$ are
-integers. The $t$-th term has no monomial below $q^t$, so the count is also the coefficient of
-$q^n$ in the full series over all $s = s_t \ge k - h - m + 1$; in the paper's notation the bottom
-index of the Gaussian binomial is $j = s + h - k + m - 1 = t$.
+Here $s_t \ge 1$ and the exponents are positive. The half used in each branch is a nonnegative
+integer: $(k-m)/2$ when $m$ is odd and $(k-m-1)/2$ when $m$ is even, since $k$ is odd. The $t$-th
+term has no monomial below $q^t$, so the count is also the coefficient of $q^n$ in the full series
+over all $s = s_t \ge k - h - m + 1$; that consequence is not stated here. In the paper's notation
+the bottom index of the Gaussian binomial is $j = s + h - k + m - 1 = t$.
 
 Corrected reading: as printed, the Gaussian binomials are $\binom{s+h-k+(k-m)/2}{s+h-k}_{q^2}$ and
 the even-$m$ exponent is $s(k+m+1)+m(h-k+m)+h-k+1$, which is larger by $2$. Both are slips in
