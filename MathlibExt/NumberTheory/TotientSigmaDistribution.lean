@@ -1170,4 +1170,93 @@ public theorem card_totient_sigma_ge_mul_le (c : ℝ) (hc : 0 < c) :
   rw [zero_mul, add_zero]
   exact hx.trans_eq (by ring)
 
+-- Clamp the logarithm to get a positive monotone threshold on the entire positive axis.
+-- Its iterates agree with the unmodified logarithms past a fixed cutoff.
+private noncomputable def positiveLog (x : ℝ) : ℝ := max 1 (Real.log (max 1 x))
+
+private theorem positiveLog_mono : Monotone positiveLog := by
+  intro x y hxy
+  exact max_le_max_left _ (Real.log_le_log (lt_of_lt_of_le zero_lt_one (le_max_left 1 x))
+    (max_le_max_left _ hxy))
+
+private theorem positiveLog_iterate_eventually (k : ℕ) :
+    (positiveLog^[k]) =ᶠ[atTop] (Real.log^[k]) ∧ Tendsto (Real.log^[k]) atTop atTop := by
+  induction k with
+  | zero => exact ⟨EventuallyEq.rfl, tendsto_id⟩
+  | succ k ih =>
+    have ht := Real.tendsto_log_atTop.comp ih.2
+    constructor
+    · filter_upwards [ih.1, ih.2.eventually_ge_atTop 1, ht.eventually_ge_atTop 1]
+        with x heq hx hy
+      change 1 ≤ Real.log (Real.log^[k] x) at hy
+      simp only [Function.iterate_succ_apply', heq, positiveLog, max_eq_right hx, max_eq_right hy]
+    · change Tendsto (fun x => Real.log^[k+1] x) atTop atTop
+      simpa only [Function.iterate_succ_apply', Function.comp_def] using ht
+
+/-- **Exceptions to $\varphi(\sigma(n)) \le n / \log_5 n$.** Write $\log_k$ for the $k$-fold
+iterated natural logarithm, and let $\varphi$ be Euler's totient function and $\sigma$ the sum of
+divisors. The number of integers $n$ with $1 \le n \le x$ and $\varphi(\sigma(n)) > n / \log_5 n$
+is $O(x \log_5 x / \log_4 x)$ as $x \to \infty$.
+
+The finitely many small $n$ for which $\log_5 n$ is not a positive real are absorbed by the
+$O$-term.
+
+Source: Anup B. Dixit and Saunak Bhattacharjee, *On the Distribution of φ(σ(n))*,
+INTEGERS 24 (2024), Article A65, Corollary 1 (`integers-2024-A65-cor-1`). -/
+public theorem card_totient_sigma_gt_div_log_five_isBigO :
+    (fun x : ℝ => ((((Finset.Icc 1 ⌊x⌋₊).filter fun n : ℕ =>
+        (n : ℝ) / Real.log (Real.log (Real.log (Real.log (Real.log n)))) <
+          (Nat.totient (ArithmeticFunction.sigma 1 n) : ℝ)).card : ℕ) : ℝ))
+      =O[atTop] fun x =>
+        x * Real.log (Real.log (Real.log (Real.log (Real.log x)))) /
+          Real.log (Real.log (Real.log (Real.log x))) := by
+  let f := positiveLog^[5]
+  let l₄ := Real.log^[4]
+  let l₅ := Real.log^[5]
+  have hpos (x : ℝ) (_ : 0 < x) : 0 < f x :=
+    lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  have hm : Monotone f := positiveLog_mono.iterate 5
+  have count := card_totient_sigma_ge_div_isBigO.eventually_count_le f hpos (hm.monotoneOn _) 1
+    zero_lt_one
+  have hcut : f =ᶠ[atTop] l₅ := (positiveLog_iterate_eventually 5).1
+  obtain ⟨A,hA⟩ := eventually_atTop.1 hcut
+  obtain ⟨N,hN⟩ := exists_nat_gt A
+  let big (x : ℝ) := (Icc 1 ⌊x⌋₊).filter fun n : ℕ =>
+    (n : ℝ) / f n ≤ (Nat.totient (ArithmeticFunction.sigma 1 n) : ℝ)
+  let exc (x : ℝ) := (Icc 1 ⌊x⌋₊).filter fun n : ℕ =>
+    (n : ℝ) / l₅ n < (Nat.totient (ArithmeticFunction.sigma 1 n) : ℝ)
+  have cover (x : ℝ) : (exc x).card ≤ N + (big x).card := by
+    have sub : exc x ⊆ range N ∪ big x := by
+      intro n hn
+      obtain ⟨hn',hn''⟩ := mem_filter.mp hn
+      by_cases h : n < N
+      · exact mem_union_left _ (mem_range.mpr h)
+      · have hnA : A ≤ (n : ℝ) := hN.le.trans (by exact_mod_cast Nat.le_of_not_gt h)
+        exact mem_union_right _ (mem_filter.mpr ⟨hn', by rw [hA n hnA]; exact hn''.le⟩)
+    exact (card_le_card sub).trans (by simpa using card_union_le (range N) (big x))
+  have h₄ := (positiveLog_iterate_eventually 4).2
+  have h₅ := (positiveLog_iterate_eventually 5).2
+  have order : ∀ k : ℕ, ∀ᶠ x : ℝ in atTop, Real.log^[k] x ≤ x := by
+    intro k
+    induction k with
+    | zero => exact Eventually.of_forall fun _ => le_rfl
+    | succ k ih =>
+      filter_upwards [ih,(positiveLog_iterate_eventually k).2.eventually_ge_atTop 0] with x hx hk
+      rw [Function.iterate_succ_apply']
+      exact (Real.log_le_self hk).trans hx
+  apply IsBigO.of_bound ((N : ℝ) + 1)
+  filter_upwards [count,hcut,h₄.eventually_gt_atTop 0,h₅.eventually_ge_atTop 1,order 4,
+    eventually_ge_atTop (0 : ℝ)] with x hc heq hx₄ hx₅ hle hx
+  change 0 < l₄ x at hx₄
+  change 1 ≤ l₅ x at hx₅
+  change l₄ x ≤ x at hle
+  change ((big x).card : ℝ) ≤ 1 * (x * f x / l₄ x) at hc
+  rw [one_mul,heq] at hc
+  change ‖((exc x).card : ℝ)‖ ≤ (N + 1 : ℝ) * ‖x * l₅ x / l₄ x‖
+  have hscale : 1 ≤ x * l₅ x / l₄ x := (one_le_div hx₄).mpr
+    (hle.trans (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hx₅ hx))
+  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (zero_le_one.trans hscale)]
+  have hcount : ((exc x).card : ℝ) ≤ N + ((big x).card : ℝ) := by exact_mod_cast cover x
+  nlinarith only [hcount, hc, mul_nonneg (Nat.cast_nonneg (α := ℝ) N) (sub_nonneg.mpr hscale)]
+
 end MetaMathlibExt

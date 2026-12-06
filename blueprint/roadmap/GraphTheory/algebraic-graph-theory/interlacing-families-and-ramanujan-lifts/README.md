@@ -26,3 +26,8 @@
 - [Cohen: bipartite Ramanujan graphs of all degrees and sizes in polynomial time](bipartite-ramanujan-graphs-in-polynomial-time.md)
 - [Finite free additive convolution as a Haar expectation](finite-free-additive-convolution-charpol.md)
 - [Finite free additive convolution as a signed-permutation average](finite-free-additive-convolution-charpol-2.md)
+- [Differential form of finite free additive convolution](finite-free-additive-convolution-eq-sum.md)
+- [Walsh real-rootedness (monic form)](finite-free-additive-convolution-2.md)
+- [Finite Free Root Transform](finite-free-root-transform.md)
+- [Largest transformed root of finite free additive convolution](max-real-root-finite-free-root-transform.md)
+- [Largest root of finite free additive convolution](max-real-root-finite-free-additive-convo.md)
