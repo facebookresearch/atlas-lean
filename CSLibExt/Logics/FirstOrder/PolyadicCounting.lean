@@ -20,8 +20,8 @@ It compares the numbers of satisfying ordered tuples, including tuples with repe
 Indices beyond a block continue to designate the outer assignment. Predicate symbols and
 variable indices are natural numbers. The syntax has a fixed constructor-based encoding.
 
-Source: J. van Benthem and T. Icard, *Interleaving logic and counting*, §5, arXiv:2507.05219v1,
-pp. 25–27. This module defines the logic; the undecidability statement is separate.
+Source: J. van Benthem and T. Icard, *Interleaving logic and counting*, Bull. Symb. Log. 29(4)
+(2023) 503–587, doi:10.1017/bsl.2023.30; numbering of arXiv:2507.05219v1, §5, pp. 25–27.
 -/
 
 @[expose] public section
@@ -102,20 +102,20 @@ def Formula.eval {n : ℕ} (P : ℕ → Fin n → Bool) (ρ : ℕ → Fin n) : F
   | .ge k φ m ψ => decide (tupleCount n m (fun u ↦ ψ.eval P (prepend u ρ)) ≤
       tupleCount n k (fun u ↦ φ.eval P (prepend u ρ)))
 
-/-- Finite satisfiability allows an assignment to the free variables. Any nonempty finite
-carrier can be relabeled by `Fin (n + 1)`; the interpretation of its unary symbols is arbitrary. -/
+/-- **Finite satisfiability.** `φ.eval P ρ = true` for some `n`, interpretation `P` and
+assignment `ρ` on `Fin (n + 1)`. -/
 def FiniteSat (φ : Formula) : Prop :=
   ∃ (n : ℕ) (P : ℕ → Fin (n + 1) → Bool) (ρ : ℕ → Fin (n + 1)), φ.eval P ρ = true
 
 /-- Formula codes of the finite satisfiability problem, using the fixed encoding of syntax. -/
 def finiteSatCodes : Set ℕ := Formula.code '' {φ : Formula | FiniteSat φ}
 
-/-- Membership of a well-formed input code is exactly satisfiability of that formula. -/
+/-- Membership of a well-formed input code is exactly finite satisfiability of that formula. -/
 theorem code_mem_finiteSatCodes (φ : Formula) : φ.code ∈ finiteSatCodes ↔ FiniteSat φ :=
   Formula.code_injective.mem_set_image
 
-/-- A finitely valid sentence is closed and true on every nonempty finite carrier, for every
-interpretation of the predicates and every assignment. An open tautology is not a sentence. -/
+/-- **Finitely valid sentences.** `φ.Scoped 0` (no free variables) and `φ.eval P ρ = true` for
+every `n`, interpretation `P` and assignment `ρ` on `Fin (n + 1)`. -/
 def FiniteValidSentence (φ : Formula) : Prop :=
   φ.Scoped 0 ∧ ∀ (n : ℕ) (P : ℕ → Fin (n + 1) → Bool) (ρ : ℕ → Fin (n + 1)), φ.eval P ρ = true
 
