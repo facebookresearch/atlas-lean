@@ -12,11 +12,11 @@ $$
 
 Here $S$ is a sum, **not** divided by $W$ or by a sample-size correction. The particle flux is $Wu$, and the pressure tensor of this discrete model is $mS$. In particular a single positive bin has a mean but has zero pressure. These formulas are exact for the atomic velocity distribution $\sum_a w_a\delta_{v_a}$; using it to approximate a continuous distribution is a separate modeling choice.
 
-## Depends on
+## Background
 
 None.
 
-## Proof depends on
+Proof prerequisites:
 
 None.
 
