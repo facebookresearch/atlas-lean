@@ -62,8 +62,8 @@ numbers; convexity of $f$ only on $S$, the derivative $f'$ only on the spectrum 
 real parts of the traces are this statement's form.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, 2000, Problem 11.1, inequality (11.130) (p. 525 by the book's index);
-formalized by Axiomatic AI as `generalized_klein_inequality` in
+University Press, 2000, Problem 11.1 (p. 525 by the book's index); formalized by Axiomatic AI as
+`generalized_klein_inequality` in
 `AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean` (Axiomatic-AI/AxQM,
 branch `independent`, 2ccf167).
 -/
