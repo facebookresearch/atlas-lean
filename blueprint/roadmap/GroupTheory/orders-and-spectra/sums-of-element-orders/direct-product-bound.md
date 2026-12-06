@@ -8,11 +8,13 @@ $$
 
 Indeed, $o((g,h))=\operatorname{lcm}(o(g),o(h))\leq o(g)o(h)$ for every pair $(g,h)$, and summing over all pairs gives the inequality. No coprimality or commutativity assumption is made.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sum of element orders](sum-of-element-orders.md)
 
-## Proof depends on
+Proof prerequisites:
 
 Only elementary finite-sum and arithmetic identities beyond the statement prerequisites.
 
