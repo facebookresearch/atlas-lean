@@ -36,7 +36,13 @@ instance resFunctor_preservesInjectiveObjects_of_finiteCosets :
       Rep.{max uk ug uv} k G ⥤ Rep.{max uk ug uv} k N).PreservesInjectiveObjects := by
   classical
   let : Fintype (Quotient (QuotientGroup.rightRel N)) := Fintype.ofFinite _
+  letI : Finite (G ⧸ N) := Finite.of_equiv
+    (Quotient (QuotientGroup.rightRel N))
+    (QuotientGroup.quotientRightRelEquivQuotientLeftRel N)
+  letI : N.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
+  letI : (coindFunctor.{max uk ug uv} k N.subtype).IsRightAdjoint :=
+    (resCoindAdjunction.{max uk uv, uk, ug, ug} k N.subtype).isRightAdjoint
   exact Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
-    (coindResAdjunction k N)
+    (coindResAdjunction.{uv, uk, ug} k N)
 
 end Rep

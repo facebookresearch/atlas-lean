@@ -38,11 +38,19 @@ lemma ShortComplex.homologyMap_mapNatTrans_id (ζ : 𝟭 C ⟶ 𝟭 C) (S : Shor
   let γ : ShortComplex.LeftHomologyMapData (S.mapNatTrans ζ) h h := {
     φK := ζ.app h.K
     φH := ζ.app h.H
-    commi := ζ.naturality h.i
-    commf' := (ζ.naturality h.f').symm
-    commπ := (ζ.naturality h.π).symm }
+    commi := by
+      change ζ.app h.K ≫ h.i = h.i ≫ ζ.app S.X₂
+      simpa only [Functor.id_map] using (ζ.naturality h.i).symm
+    commf' := by
+      change h.f' ≫ ζ.app h.K = ζ.app S.X₁ ≫ h.f'
+      simpa only [Functor.id_map] using ζ.naturality h.f'
+    commπ := by
+      simpa only [Functor.id_map] using ζ.naturality h.π }
   apply (cancel_mono h.homologyIso.hom).1
-  exact γ.homologyMap_comm.trans (ζ.naturality h.homologyIso.hom).symm
+  have hζ : h.homologyIso.hom ≫ ζ.app h.H =
+      ζ.app S.homology ≫ h.homologyIso.hom := by
+    simpa only [Functor.id_map] using ζ.naturality h.homologyIso.hom
+  exact γ.homologyMap_comm.trans hζ
 
 /-- The complex map with the actual degree components ζ(Kⁱ) induces ζ(HⁱK). -/
 lemma _root_.HomologicalComplex.homologyMap_mapNatTrans_id
@@ -64,8 +72,10 @@ lemma rightDerived_whiskerRight_id_app (γ : 𝟭 C ⟶ 𝟭 C) (X : C)
       (F.rightDerived n).map (γ.app X) := by
   let ψ : I.cocomplex ⟶ I.cocomplex :=
     (NatTrans.mapHomologicalComplex γ (.up ℕ)).app I.cocomplex
-  have hι : I.ι.f 0 ≫ ψ.f 0 = γ.app X ≫ I.ι.f 0 :=
-    (γ.naturality (I.ι.f 0)).symm
+  let ι₀ : X ⟶ I.cocomplex.X 0 := I.ι.f 0
+  have hι : I.ι.f 0 ≫ ψ.f 0 = γ.app X ≫ I.ι.f 0 := by
+    change ι₀ ≫ γ.app (I.cocomplex.X 0) = γ.app X ≫ ι₀
+    simpa only [Functor.id_map] using γ.naturality ι₀
   have hmap := I.isoRightDerivedObj_hom_naturality
     (γ.app X) I ψ hι F n
   simp only [Functor.comp_map, HomologicalComplex.homologyFunctor_map] at hmap
@@ -75,6 +85,9 @@ lemma rightDerived_whiskerRight_id_app (γ : 𝟭 C ⟶ 𝟭 C) (X : C)
     funext i
     rfl
   rw [I.rightDerived_app_eq (whiskerRight γ F) n, hψ]
+  change (I.isoRightDerivedObj F n).hom ≫
+      HomologicalComplex.homologyMap ((F.mapHomologicalComplex (.up ℕ)).map ψ) n ≫
+        (I.isoRightDerivedObj F n).inv = (F.rightDerived n).map (γ.app X)
   apply (cancel_mono (I.isoRightDerivedObj F n).hom).1
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   exact hmap.symm
@@ -92,9 +105,17 @@ lemma rightDerived_whiskerLeft_id_app (ζ : 𝟭 D ⟶ 𝟭 D) (X : C)
   rw [I.rightDerived_app_eq (whiskerLeft F ζ) n, hψ]
   simp only [HomologicalComplex.homologyFunctor_map]
   rw [HomologicalComplex.homologyMap_mapNatTrans_id]
-  have h := (ζ.naturality (I.isoRightDerivedObj F n).hom).symm
+  change (I.isoRightDerivedObj F n).hom ≫
+      ζ.app (((F.mapHomologicalComplex (.up ℕ)).obj I.cocomplex).homology n) ≫
+        (I.isoRightDerivedObj F n).inv = ζ.app ((F.rightDerived n).obj X)
+  have h : (I.isoRightDerivedObj F n).hom ≫
+      ζ.app (((F.mapHomologicalComplex (.up ℕ)).obj I.cocomplex).homology n) =
+        ζ.app ((F.rightDerived n).obj X) ≫ (I.isoRightDerivedObj F n).hom := by
+    simpa only [Functor.id_map] using ζ.naturality (I.isoRightDerivedObj F n).hom
   simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using
-    congrArg (fun f => f ≫ (I.isoRightDerivedObj F n).inv) h
+    congrArg (fun f : (F.rightDerived n).obj X ⟶
+      (((F.mapHomologicalComplex (.up ℕ)).obj I.cocomplex).homology n) =>
+        f ≫ (I.isoRightDerivedObj F n).inv) h
 
 end Functor
 

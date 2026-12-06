@@ -43,7 +43,7 @@ def quotientInvariantsAdjunction :
     app := fun X => Rep.ofHom ⟨LinearMap.id.codRestrict _ (by
       intro x s
       change X.ρ ((QuotientGroup.mk' S) s.val) x = x
-      rw [(QuotientGroup.eq_one_iff s.val).2 s.property]
+      rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff s.val).2 s.property]
       simp), fun q => QuotientGroup.induction_on q (fun g => by
         apply LinearMap.ext
         intro x

@@ -34,7 +34,7 @@ variable (M : Rep.{u} k G) (N : Subgroup G) [N.Normal]
 def subgroupConjugation (g : G) : N →* N where
   toFun n := ⟨g⁻¹ * n.val * g, Subgroup.Normal.conj_mem' inferInstance n.val n.property g⟩
   map_one' := by ext; simp
-  map_mul' a b := by ext; simp [mul_assoc]
+  map_mul' a b := by ext; simp [mul_comm, mul_left_comm, mul_assoc]
 
 /-- The actual coefficient action intertwines the conjugated subgroup action. -/
 def subgroupConjugationCoefficient (g : G) :
@@ -43,7 +43,7 @@ def subgroupConjugationCoefficient (g : G) :
     change (M.ρ g) * M.ρ (g⁻¹ * n.val * g) = M.ρ n.val * M.ρ g
     rw [← M.ρ.map_mul, ← M.ρ.map_mul]
     congr 1
-    simp only [mul_assoc, mul_inv_cancel, one_mul]⟩
+    simp only [mul_assoc, mul_inv_cancel_left]⟩
 
 /-- The subgroup-conjugation cochain map is the existing native map. -/
 def subgroupConjugationCochainMap (g : G) :
@@ -58,9 +58,8 @@ variable [M.IsTrivial]
 /-- In a commutative group the actual conjugation homomorphism is the identity. -/
 lemma subgroupConjugation_eq_id (g : G) : subgroupConjugation N g = MonoidHom.id N := by
   ext n
-  apply Subtype.ext
   change g⁻¹ * n.val * g = n.val
-  simp only [mul_comm, mul_left_comm, mul_assoc, inv_mul_cancel, mul_one]
+  exact (mul_right_comm g⁻¹ n.val g).trans (by rw [inv_mul_cancel, one_mul])
 
 /-- Triviality is checked on native cochain coordinates, not postulated on H1. -/
 lemma subgroupConjugationCochainMap_eq_id (g : G) :
@@ -87,7 +86,8 @@ def subgroupConjugationMap (g : G) (n : ℕ) :
 @[simp]
 lemma subgroupConjugationMap_eq_id (g : G) (n : ℕ) :
     subgroupConjugationMap M N g n = 𝟙 _ := by
-  change HomologicalComplex.homologyMap (subgroupConjugationCochainMap M N g) n = _
+  change HomologicalComplex.homologyMap (subgroupConjugationCochainMap M N g) n =
+    𝟙 ((inhomogeneousCochains (Rep.res N.subtype M)).homology n)
   rw [subgroupConjugationCochainMap_eq_id, HomologicalComplex.homologyMap_id]
 
 /-- The H1 action uses those actual native maps, with multiplication proved from them. -/
@@ -103,8 +103,12 @@ instance subgroupH1ConjugationRepresentation_isTrivial :
   out g := by change (subgroupConjugationMap M N g 1).hom = 1; rw [subgroupConjugationMap_eq_id]; rfl
 
 /-- The quotient action is obtained from the proven conjugation action through native descent. -/
-def quotientSubgroupH1 : Rep k (G ⧸ N) :=
-  (Rep.of (subgroupH1ConjugationRepresentation M N)).ofQuotient N
+def quotientSubgroupH1 : Rep k (G ⧸ N) := by
+  letI : ((subgroupH1ConjugationRepresentation M N).comp N.subtype).IsTrivial where
+    out n := by
+      change (subgroupH1ConjugationRepresentation M N) n.val = LinearMap.id
+      exact Representation.isTrivial_def (subgroupH1ConjugationRepresentation M N) n.val
+  exact (Rep.of (subgroupH1ConjugationRepresentation M N)).ofQuotient N
 
 /-- The quotient action at an actual representative is the computed conjugation map. -/
 lemma quotientSubgroupH1_ρ_mk (g : G) :

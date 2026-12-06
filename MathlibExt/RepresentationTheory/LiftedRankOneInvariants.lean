@@ -46,7 +46,7 @@ def invariantsLiftedHomLinearEquiv (M : Rep.{max uk uv} k G) :
       change a.down • v.val = M.ρ g (a.down • v.val)
       rw [map_smul, v.property g]⟩
   invFun f := ⟨f.hom (ULift.up 1), fun g => by
-    simpa only [trivial_ρ, LinearMap.id_apply] using
+    simpa only [trivial_ρ, Representation.trivial_apply, LinearMap.id_apply] using
       (hom_comm_apply f g (ULift.up (1 : k))).symm⟩
   left_inv v := by apply Subtype.ext; exact one_smul k v.val
   right_inv f := by

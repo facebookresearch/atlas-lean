@@ -46,7 +46,7 @@ def invariantsHomLinearEquiv (M : Rep.{uk} k G) :
       change a • v.val = M.ρ g (a • v.val)
       rw [map_smul, v.property g]⟩
   invFun f := ⟨f.hom 1, fun g => by
-    simpa only [trivial_ρ, LinearMap.id_apply] using
+    simpa only [trivial_ρ, Representation.trivial_apply, LinearMap.id_apply] using
       (hom_comm_apply f g (1 : k)).symm⟩
   left_inv v := by
     apply Subtype.ext

@@ -46,11 +46,8 @@ lemma rightDerivedCompIsoOfPreservesInjectiveObjects_naturality
   let J := injectiveResolution Y
   let φ := InjectiveResolution.descHom f I J
   let φF := F.mapInjectiveResolutionHom φ
-  have hφ : I.ι.f 0 ≫ φ.hom.f 0 = f ≫ J.ι.f 0 := by
-    simpa only [CochainComplex.single₀_map_f_zero] using φ.ι_f_zero_comp_hom_f_zero
-  have hφF : (F.mapInjectiveResolution I).ι.f 0 ≫ φF.hom.f 0 =
-      F.map f ≫ (F.mapInjectiveResolution J).ι.f 0 := by
-    simpa only [CochainComplex.single₀_map_f_zero] using φF.ι_f_zero_comp_hom_f_zero
+  have hφ := φ.ι_f_zero_comp_hom_f_zero
+  have hφF := φF.ι_f_zero_comp_hom_f_zero
   have h₁ := InjectiveResolution.isoRightDerivedObj_hom_naturality
     f I J φ.hom hφ (F ⋙ H) n
   have h₂ := InjectiveResolution.isoRightDerivedObj_hom_naturality
@@ -65,14 +62,47 @@ lemma rightDerivedCompIsoOfPreservesInjectiveObjects_naturality
     (CommSq.horiz_inv
       (f := (F.mapInjectiveResolution I).isoRightDerivedObj H n)
       (i := (F.mapInjectiveResolution J).isoRightDerivedObj H n) ⟨h₂.symm⟩).w
+  simp only [Functor.mapInjectiveResolutionHom_hom] at h₂inv
   let c := Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ H)) (.up ℕ)
   have hc := congrArg (fun g => HomologicalComplex.homologyMap g n)
     (c.hom.naturality φ.hom)
   simp only [HomologicalComplex.homologyMap_comp, Functor.comp_map] at hc
-  dsimp only [rightDerivedCompIsoOfPreservesInjectiveObjects, Iso.trans_hom]
-  rw [← Category.assoc, h₁, Category.assoc]
-  rw [← Category.assoc, hc, Category.assoc]
-  rw [← h₂inv]
-  simp only [Category.assoc, Functor.mapInjectiveResolutionHom_hom]
+  change HomologicalComplex.homologyMap
+      (((F ⋙ H).mapHomologicalComplex (.up ℕ)).map φ.hom) n ≫
+        HomologicalComplex.homologyMap (c.hom.app J.cocomplex) n =
+    HomologicalComplex.homologyMap (c.hom.app I.cocomplex) n ≫
+      HomologicalComplex.homologyMap
+        ((H.mapHomologicalComplex (.up ℕ)).map
+          ((F.mapHomologicalComplex (.up ℕ)).map φ.hom)) n at hc
+  change ((F ⋙ H).rightDerived n).map f ≫
+      ((J.isoRightDerivedObj (F ⋙ H) n).hom ≫
+        HomologicalComplex.homologyMap (c.hom.app J.cocomplex) n ≫
+          ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv) =
+    ((I.isoRightDerivedObj (F ⋙ H) n).hom ≫
+      HomologicalComplex.homologyMap (c.hom.app I.cocomplex) n ≫
+        ((F.mapInjectiveResolution I).isoRightDerivedObj H n).inv) ≫
+          (H.rightDerived n).map (F.map f)
+  calc
+    _ = (I.isoRightDerivedObj (F ⋙ H) n).hom ≫
+        HomologicalComplex.homologyMap
+          (((F ⋙ H).mapHomologicalComplex (.up ℕ)).map φ.hom) n ≫
+        HomologicalComplex.homologyMap (c.hom.app J.cocomplex) n ≫
+          ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv := by
+      simpa only [Category.assoc] using
+        congrArg (fun g => g ≫ HomologicalComplex.homologyMap (c.hom.app J.cocomplex) n ≫
+          ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv) h₁
+    _ = (I.isoRightDerivedObj (F ⋙ H) n).hom ≫
+        HomologicalComplex.homologyMap (c.hom.app I.cocomplex) n ≫
+        HomologicalComplex.homologyMap
+          ((H.mapHomologicalComplex (.up ℕ)).map
+            ((F.mapHomologicalComplex (.up ℕ)).map φ.hom)) n ≫
+          ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv := by
+      simpa only [Category.assoc] using
+        congrArg (fun g => (I.isoRightDerivedObj (F ⋙ H) n).hom ≫ g ≫
+          ((F.mapInjectiveResolution J).isoRightDerivedObj H n).inv) hc
+    _ = _ := by
+      simpa only [Category.assoc] using
+        congrArg (fun g => (I.isoRightDerivedObj (F ⋙ H) n).hom ≫
+          HomologicalComplex.homologyMap (c.hom.app I.cocomplex) n ≫ g) h₂inv.symm
 
 end CategoryTheory.Functor

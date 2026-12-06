@@ -36,7 +36,9 @@ def evenCyclicCharacters (n : ℕ) (hn : 2 ∣ n) : (ZMod n →+ ZMod 2) ≃+ ZM
     change (ZMod.castHom hn (ZMod 2)) (m : ZMod n) * f 1 = f (m : ZMod n)
     rw [map_intCast]
     simpa only [zsmul_eq_mul, mul_one] using (f.map_zsmul m (1 : ZMod n)).symm
-  right_inv a := by rw [map_one, one_mul]
+  right_inv a := by
+    change (ZMod.castHom hn (ZMod 2)) (1 : ZMod n) * a = a
+    rw [map_one, one_mul]
   map_add' f g := rfl
 
 @[simp]

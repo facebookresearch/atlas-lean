@@ -11,6 +11,7 @@ public import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
 public import MathlibExt.CategoryTheory.Abelian.RightDerivedComparison
 public import Mathlib.CategoryTheory.Linear.Yoneda
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
 
 /-!
 # Second-variable linear Hom derivation and Ext
@@ -36,21 +37,25 @@ variable [HasInjectiveResolutions C] [HasExt.{v} C]
 variable (X : C) {Y Y' : C} (I : InjectiveResolution Y) (n : ℕ)
 
 /-- The scalar-forgetful equality is the native linear-Coyoneda equality. -/
-private def linearCoyonedaForgetIso :
+def linearCoyonedaForgetIso :
     (linearCoyoneda R C).obj (op X) ⋙ forget₂ (ModuleCat.{v} R) AddCommGrpCat ≅
       preadditiveCoyoneda.obj (op X) := eqToIso (by
   change ((linearCoyoneda R C ⋙
-      (whiskeringRight C (ModuleCat.{v} R) AddCommGrpCat).obj (forget₂ _ _)).obj (op X)) = _
+      (Functor.whiskeringRight C (ModuleCat.{v} R) AddCommGrpCat.{v}).obj
+        (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v})).obj (op X)) = _
   rw [whiskering_linearCoyoneda₂])
 
 /-- Exact scalar forgetting commutes with ordinary right derivation through the actual models. -/
 def rightDerivedLinearCoyonedaForgetIso :
     ((linearCoyoneda R C).obj (op X)).rightDerived n ⋙
         forget₂ (ModuleCat.{v} R) AddCommGrpCat ≅
-      (preadditiveCoyoneda.obj (op X)).rightDerived n :=
-  (Functor.rightDerivedCompIso ((linearCoyoneda R C).obj (op X))
-    (forget₂ (ModuleCat.{v} R) AddCommGrpCat) n).symm ≪≫
-      Functor.rightDerivedIsoOfNatIso (linearCoyonedaForgetIso R X) n
+      (preadditiveCoyoneda.obj (op X)).rightDerived n := by
+  let U : ModuleCat.{v} R ⥤ AddCommGrpCat.{v} := forget₂ _ _
+  letI : U.PreservesHomology where
+    preservesKernels f := by infer_instance
+    preservesCokernels f := by infer_instance
+  exact (Functor.rightDerivedCompIso ((linearCoyoneda R C).obj (op X)) U n).symm ≪≫
+    Functor.rightDerivedIsoOfNatIso (linearCoyonedaForgetIso R X) n
 
 /-- The actual linear Hom-derived object maps additively to the injective-resolution Ext object. -/
 def rightDerivedLinearCoyonedaObjAddEquiv :
