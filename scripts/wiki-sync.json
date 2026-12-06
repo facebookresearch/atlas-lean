@@ -81137,6 +81137,7 @@
 "MathlibExt.Analysis.PolyaSchoenbergConvolutionAMR22Problem6009Wanted.hadamardProductOfConvexIsConvex_holds": "67000a89f31abf14",
 "MathlibExt.Analysis.PolyaSchoenbergConvolutionAMR22Problem6009Wanted.taylorCoeff": "efa5fe55e7666432",
 "MathlibExt.Analysis.Polynomial.interpolate_prefix_eq_newton": "a949883ad8f58321",
+"MathlibExt.Analysis.PolynomialInterpolationErrorWanted.exists_lagrange_interpolation_error_eq": "2e61ae7ca45684da",
 "MathlibExt.Analysis.ProductQuasiconformalMapsWanted.HasDiagonalOrSwapDifferential": "80b8e81db1fd16df",
 "MathlibExt.Analysis.ProductQuasiconformalMapsWanted.IsQuasiconformal": "f5fa01b816b21364",
 "MathlibExt.Analysis.ProductQuasiconformalMapsWanted.conjecture": "693e463700237b2e",
