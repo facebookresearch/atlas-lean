@@ -17,9 +17,9 @@ import Mathlib.RingTheory.Artinian.Module
 # Simple modules over an extension of scalars are quotients of base changes
 
 For a field extension `K/k`, or more generally a commutative `k`-algebra `K`, and a `k`-algebra
-`A`, an `A`-module `W` with a commuting `K`-module structure is a module over `K ⊗[k] A`, with
-`(c ⊗ a) • w = c • a • w`: Mathlib's `TensorProduct.Algebra.module`, used here as a local
-instance.
+`A`, an `A`-module `W` with a commuting `K`-module structure, the two inducing the same
+`k`-action, is a module over `K ⊗[k] A`, with `(c ⊗ a) • w = c • a • w`: Mathlib's
+`TensorProduct.Algebra.module`, used here as a local instance.
 
 * `IsSimpleModule.exists_baseChange_surjective`: for a simple `K ⊗[k] A`-module `W` and a nonzero
   `A`-submodule `V` of `W`, the map `K ⊗[k] V → W`, `c ⊗ v ↦ c • v`, is onto;
@@ -46,9 +46,9 @@ attribute [local instance] TensorProduct.Algebra.module
 
 /-- **A nonzero submodule of a simple module over an extension of scalars generates it.** Let `k`
 be a commutative ring, `K` a commutative `k`-algebra (a field extension of `k`, for instance), `A`
-a `k`-algebra, `W` an `A`-module with a commuting `K`-module structure, simple as a module over
-`K ⊗[k] A`, and `V` a nonzero `A`-submodule of `W`. Then the `K ⊗[k] A`-linear map
-`K ⊗[k] V → W`, `c ⊗ v ↦ c • v`, is onto. -/
+a `k`-algebra, `W` an `A`-module with a commuting `K`-module structure, the two inducing the same
+`k`-action, simple as a module over `K ⊗[k] A`, and `V` a nonzero `A`-submodule of `W`. Then the
+`K ⊗[k] A`-linear map `K ⊗[k] V → W`, `c ⊗ v ↦ c • v`, is onto. -/
 theorem IsSimpleModule.exists_baseChange_surjective (k K : Type*) {A W : Type*} [CommRing k]
     [CommRing K] [Algebra k K] [Ring A] [Algebra k A] [AddCommGroup W] [Module k W] [Module K W]
     [Module A W] [IsScalarTower k K W] [IsScalarTower k A W] [SMulCommClass K A W]
@@ -81,10 +81,10 @@ theorem IsSimpleModule.exists_baseChange_surjective (k K : Type*) {A W : Type*} 
 
 /-- **Every finite-dimensional simple module over a finite extension of scalars is a quotient of
 the base change of a simple module.** Let `K/k` be a finite field extension, `A` a `k`-algebra,
-and `W` an `A`-module with a commuting `K`-vector space structure of finite dimension over `K`,
-simple as a module over `K ⊗[k] A`. Then there are a simple `A`-submodule `V` of `W` and a
-surjective `K ⊗[k] A`-linear map `K ⊗[k] V → W`; in particular `W` occurs as a composition factor
-of `K ⊗[k] V`.
+and `W` an `A`-module with a commuting `K`-vector space structure, the two inducing the same
+`k`-action, of finite dimension over `K`, simple as a module over `K ⊗[k] A`. Then there are a
+simple `A`-submodule `V` of `W` and a
+surjective `K ⊗[k] A`-linear map `K ⊗[k] V → W`.
 
 Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
 version of 13 February 2012, Lemma 2.2.5, p. 28, in quotient form, for a finite extension `K/k`
@@ -107,9 +107,9 @@ theorem IsSimpleModule.exists_isSimpleModule_baseChange_surjective (k K A W : Ty
 
 /-- **Every simple module over an extension of scalars of a finite-dimensional algebra is a quotient
 of the base change of a simple module.** Let `K/k` be a field extension, `A` a finite-dimensional
-`k`-algebra, and `W` an `A`-module with a commuting `K`-vector space structure, simple as a module
-over `K ⊗[k] A`. Then there are a simple `A`-submodule `V` of `W` and a surjective
-`K ⊗[k] A`-linear map `K ⊗[k] V → W`.
+`k`-algebra, and `W` an `A`-module with a commuting `K`-vector space structure, the two inducing
+the same `k`-action, simple as a module over `K ⊗[k] A`. Then there are a simple `A`-submodule `V`
+of `W` and a surjective `K ⊗[k] A`-linear map `K ⊗[k] V → W`.
 
 Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
 version of 13 February 2012, Lemma 2.2.5, p. 28, in quotient form. -/

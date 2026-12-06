@@ -10,7 +10,7 @@ Each product costs $O(|T| + p)$ operations, where $|T| \le 2n - 1$ is the number
 ## Depends on
 
 - [Minimal descriptor of an ancestral recombination graph](../../../coalescent-theory/two-locus-coalescent/minimal-descriptors-of-ancestral-recombination-graphs/minimal-descriptor-of-an-ancestral-recombination-graph.md): an ARG as the union of its embedded marginal trees
-- [Standardized genotype matrix](../../ld-score-regression/is-standardized.md): the centred and scaled matrix $Z$
+- [Standardized genotype matrix](../../ld-score-regression-and-summary-statistics/ld-score-regression/is-standardized.md): the centred and scaled matrix $Z$
 
 ## Expansion
 

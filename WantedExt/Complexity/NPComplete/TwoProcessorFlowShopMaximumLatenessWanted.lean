@@ -22,6 +22,7 @@ Rinnooy Kan, and Brucker 1977).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -45,11 +46,11 @@ This is `F2||Lmax` in the notation of Lenstra, Rinnooy Kan, and Brucker (`n|2|F|
 optimization problem replaced, as in their paper, by the recognition problem "is there a
 schedule with value `≤ y`". A schedule is given by the starting times `s₁ⱼ`, `s₂ⱼ ∈ ℤ₀⁺` of the
 two operations of job `j`. That each machine handles at most one job at a time is read, as in
-`FlowShopSchedulingWanted`, as non-overlap of the operations of two distinct jobs on the same
+`FlowShopScheduling`, as non-overlap of the operations of two distinct jobs on the same
 machine (`s + p ≤ s'` or `s' + p' ≤ s`). The bound `y` is an integer, encoded as a pair
 `(y⁺, y⁻)` of naturals representing `y⁺ - y⁻`, as in `ZeroOneILPWanted`; `Cⱼ - dⱼ ≤ y⁺ - y⁻` is
 stated over `ℕ` as `Cⱼ + y⁻ ≤ dⱼ + y⁺`. The flow-shop schedule predicates of
-`FlowShopSchedulingWanted` and `NoWaitFlowShopSchedulingWanted` carry the overall deadline in
+`FlowShopScheduling` and `NoWaitFlowShopSchedulingWanted` carry the overall deadline in
 their instance and schedule conditions, so they do not apply to a lateness objective. Jobs are
 `Fin n`. Binary encoding of all numbers.
 
@@ -57,11 +58,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the jobs, job `j` being the `j`-th triple `(pⱼ₁, pⱼ₂, dⱼ)` of its processing
@@ -107,12 +106,18 @@ noncomputable def twoProcessorFlowShopMaximumLatenessDec :
   | some i => decide (WellFormed i ∧ TwoProcessorFlowShopMaximumLatenessFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS is NP-complete.** Source: Lenstra, Rinnooy Kan,
-and Brucker (1977), Theorems 1(k) and 4(c); Brucker and Knust's classification (`F2||Lmax`). -/
-public theorem_wanted twoProcessorFlowShopMaximumLateness_npComplete :
-    twoProcessorFlowShopMaximumLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorFlowShopMaximumLatenessDec
+/-- **TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorFlowShopMaximumLateness_mem_NP :
+    twoProcessorFlowShopMaximumLatenessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lenstra, Rinnooy Kan, and Brucker (1977), Theorems 1(k) and
+4(c); Brucker and Knust's classification (`F2||Lmax`). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorFlowShopMaximumLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorFlowShopMaximumLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLateness

@@ -360,6 +360,11 @@ private theorem not_wormLt_self (α : List ℕ) : ¬WormLt (Atom := Atom) α α 
       (by rwa [List.drop_zero])
   · omega
 
+/-- If `A ⊢ B`, then `o B ≤ o A`. -/
+private theorem wormOrd_le_of_derives {A B : List ℕ}
+    (h : Derives (worm A : Formula Atom) (worm B)) : wormOrd B ≤ wormOrd A :=
+  le_of_not_gt fun hlt ↦ not_wormLt_self A (h.trans (derives_dia_of_wormOrd_lt hlt))
+
 /-! ### The ordinals of worms are the ordinals below `ε₀` -/
 
 private theorem wormOrd_lt_epsilon_aux : ∀ N : ℕ, ∀ l : List ℕ, wormSize l < N → wormOrd l < ε₀
@@ -438,18 +443,11 @@ public theorem exists_wormOrdinal :
   refine ⟨WormOrdinal.wormOrd, fun α β ↦ ⟨fun h ↦ ⟨WormOrdinal.derives_of_wormOrd_eq h.symm,
     WormOrdinal.derives_of_wormOrd_eq h⟩, fun ⟨h₁, h₂⟩ ↦ ?_⟩,
     fun α β ↦ ⟨fun h ↦ ?_, WormOrdinal.derives_dia_of_wormOrd_lt⟩, ?_⟩
-  · rcases lt_trichotomy (WormOrdinal.wormOrd α) (WormOrdinal.wormOrd β) with h | h | h
-    · exact absurd (h₁.trans (WormOrdinal.derives_dia_of_wormOrd_lt h))
-        (WormOrdinal.not_wormLt_self α)
-    · exact h
-    · exact absurd (h₂.trans (WormOrdinal.derives_dia_of_wormOrd_lt h))
-        (WormOrdinal.not_wormLt_self β)
-  · rcases lt_trichotomy (WormOrdinal.wormOrd α) (WormOrdinal.wormOrd β) with h' | h' | h'
-    · exact h'
-    · exact absurd (h.trans (.dia_mono 0 (WormOrdinal.derives_of_wormOrd_eq h'.symm)))
-        (WormOrdinal.not_wormLt_self β)
-    · exact absurd (h.trans ((Derives.dia_mono 0 (WormOrdinal.derives_dia_of_wormOrd_lt h')).trans
-        (.dia_dia 0 _))) (WormOrdinal.not_wormLt_self β)
+  · exact le_antisymm (WormOrdinal.wormOrd_le_of_derives h₂) (WormOrdinal.wormOrd_le_of_derives h₁)
+  · have h0 : WormOrdinal.wormOrd (0 :: α) ≤ WormOrdinal.wormOrd β :=
+      WormOrdinal.wormOrd_le_of_derives h
+    rw [WormOrdinal.wormOrd_eq (List.cons_ne_nil 0 α)] at h0
+    exact (lt_add_of_pos_right _ (Ordinal.opow_pos _ Ordinal.omega0_pos)).trans_le h0
   · ext ξ
     exact ⟨fun ⟨l, hl⟩ ↦ hl ▸ WormOrdinal.wormOrd_lt_epsilon l, WormOrdinal.exists_wormOrd_eq ξ⟩
 

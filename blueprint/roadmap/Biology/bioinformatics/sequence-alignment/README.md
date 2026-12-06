@@ -16,6 +16,7 @@ Pairwise and multiple alignment of biological sequences: Needleman–Wunsch and 
 - [Wavefront alignment algorithm](wavefront-alignment-algorithm/README.md)
 - [Time and space bounds for alignment dynamic programs](time-and-space-bounds-for-alignment-dynamic-programs.md)
 - [The $q$-gram of a word at an offset](q-gram.md)
+- [Q Gram apply](q-gram-apply.md)
 - [q-gram (seed) filtering lemma for approximate matching](q-gram-filtering-lemma-for-approximate-matching.md)
 - [Words within Hamming distance $k$ share an aligned $q$-gram](exists-q-gram-eq-of-mul-lt.md)
 - [An exhaustive $q$-gram filter loses no pair within Hamming distance $k$](set-of-hamming-dist-le-subset.md)

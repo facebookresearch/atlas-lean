@@ -23,12 +23,9 @@ machines: `FMPM2||∑ Cᵢ`, minimal NP-hard in the strong sense, Garey et al. (
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.FlowShopSchedulingWanted
-public import WantedExt.Complexity.NPComplete.MPMFlowShopThreeMachinesWanted
+public import CSLibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesMeanFlowTimeDefs
 
 @[expose] public section
 
@@ -51,7 +48,7 @@ operations) is at most `K`?
 This is Brucker's MPM flow shop with `m = 2` machines and the total completion time criterion.
 The instance type (a FLOW-SHOP SCHEDULING instance `(r, jobs, K)` and the machine sets), the
 MPM well-formedness condition (here with `m = 2`) and the schedule conditions are reused from
-`WantedExt.Complexity.NPComplete.MPMFlowShopThreeMachinesWanted`. As in
+`CSLibExt.Complexity.NPComplete.MPMFlowShopThreeMachinesDefs`. As in
 `WantedExt.Complexity.NPComplete.TwoProcessorFlowShopMeanFlowTimeWanted`, two operations on the
 same machine also get different start times (Garey and Johnson's one-processor schedules are
 one-to-one); for operations of positive length this already follows from non-overlap, and it
@@ -70,44 +67,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed MPM flow shop instance with `m = 2` machines
-(`0 < r`, every job has `r` operations, `0 < K`, one nonempty machine set per stage using
-machines `0, 1`, pairwise different machine sets). -/
-def WellFormed (i : MPMFlowShopInstance) : Prop :=
-  MPMWellFormed 2 i
-
-/-- Some MPM flow shop schedule in which operations on the same machine start at different
-times has total completion time at most `K`: the sum over all jobs of the completion time
-`σ p j + pⱼ` of the job's operation at the last stage `p` (`p + 1 = r`). -/
-def MPMFlowShopTwoMachinesMeanFlowTimeFeasible (i : MPMFlowShopInstance) : Prop :=
-  ∃ σ a : Fin i.1.1 → Fin i.1.2.1.length → ℕ, IsMPMFlowShopSchedule i σ a ∧
-    (∀ p j q k, (p, j) ≠ (q, k) → a p j = a q k → σ p j ≠ σ q k) ∧
-    ∀ p : Fin i.1.1, p.1 + 1 = i.1.1 →
-      ∑ j, (σ p j + FlowShopScheduling.len i.1 p j) ≤ i.1.2.2
-
-open Classical in
-/-- MULTI-PURPOSE MACHINE FLOW SHOP WITH TWO MACHINES TO MINIMIZE TOTAL COMPLETION TIME as a
-decision problem over bitstrings. -/
-noncomputable def mpmFlowShopTwoMachinesMeanFlowTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MPMFlowShopInstance) x with
-  | some i => decide (WellFormed i ∧ MPMFlowShopTwoMachinesMeanFlowTimeFeasible i)
-  | none => false
-
 /-- **MULTI-PURPOSE MACHINE FLOW SHOP WITH TWO MACHINES TO MINIMIZE TOTAL COMPLETION TIME
-(`FMPM2||∑ Cᵢ`) is NP-complete.** Source: Garey, Johnson and Sethi (1976) (`F2||∑ Cᵢ`, the
-special case `μⱼ = {Mⱼ}`); Brucker (2004) (model). -/
-public theorem_wanted mpmFlowShopTwoMachinesMeanFlowTime_npComplete :
-    mpmFlowShopTwoMachinesMeanFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mpmFlowShopTwoMachinesMeanFlowTimeDec
+(`FMPM2||∑ Cᵢ`) belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted mpmFlowShopTwoMachinesMeanFlowTime_mem_NP :
+    mpmFlowShopTwoMachinesMeanFlowTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTI-PURPOSE MACHINE FLOW SHOP WITH TWO MACHINES TO MINIMIZE TOTAL
+COMPLETION TIME (`FMPM2||∑ Cᵢ`).** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Garey, Johnson and Sethi (1976) (`F2||∑ Cᵢ`, the special
+case `μⱼ = {Mⱼ}`); Brucker (2004) (model). -/
+public theorem_wanted satDec_polyManyOneRed_mpmFlowShopTwoMachinesMeanFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mpmFlowShopTwoMachinesMeanFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesMeanFlowTime
