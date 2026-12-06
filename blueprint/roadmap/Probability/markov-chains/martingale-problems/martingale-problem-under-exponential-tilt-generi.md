@@ -4,7 +4,7 @@ Let $E\subseteq\mathbb R$ be a compact interval (for example $[0,1]$) and $Lf=\t
 
 $$Z_t=\frac{g(X_t)}{g(X_0)}\exp\Bigl(-\int_0^t\frac{Lg}{g}(X_s)\,ds\Bigr),$$
 
-an $(\mathcal F_t)$-martingale by the [exponential martingale lemma](exponential-martingale-for-positive-test-functio.md). Fix $t_0>0$ and define $\mathbb Q$ on $\mathcal F_{t_0}$ by $d\mathbb Q=Z_{t_0}\,d\mathbb P$. Then under $\mathbb Q$ the process $(X_t)_{t\le t_0}$ solves the martingale problem on $[0,t_0]$ for
+an $(\mathcal F_t)$-martingale by the [exponential martingale lemma](normalized-exponential-martingale-from-a-positive-test.md). Fix $t_0>0$ and define $\mathbb Q$ on $\mathcal F_{t_0}$ by $d\mathbb Q=Z_{t_0}\,d\mathbb P$. Then under $\mathbb Q$ the process $(X_t)_{t\le t_0}$ solves the martingale problem on $[0,t_0]$ for
 
 $$L^gf=Lf+a\,\frac{g'}g\,f',\qquad f\in C^2(E),$$
 
@@ -14,7 +14,7 @@ Examples on $E=[0,1]$ with $a(x)=x(1-x)$: for $g(x)=e^{\alpha x}$, $L^g$ has dri
 
 ## Depends on
 
-- [Exponential martingale of a positive test function in a martingale problem](exponential-martingale-for-positive-test-functio.md)
+- [Exponential martingale of a positive test function in a martingale problem](normalized-exponential-martingale-from-a-positive-test.md)
 - [Product rule for martingale-problem martingales and continuous finite-variation factors](product-rule-for-mp-martingales-and-continuous-f.md)
 - [Martingale problems](martingale-problems-generic-definition.md)
 
