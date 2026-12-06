@@ -17166,6 +17166,7 @@
   "MathlibExt/Geometry/TwoD": {"to": "Geometry/discrete-geometry", "title": "Convex and general position of point sets"},
   "MathlibExt/Geometry/VerticalRayParity": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "MathlibExt/GraphTheory/BipartitePlusLowDegreeErdosProblem613": {"to": "GraphTheory/extremal-graph-theory", "title": "Bipartite subgraphs and max cut"},
+  "MathlibExt/GraphTheory/ChromaticIndex": {"to": "GraphTheory/graph-coloring", "title": "Edge coloring"},
   "MathlibExt/GraphTheory/FourCycleExtremalAsymptoticErdosProblem765": {"to": "GraphTheory/extremal-graph-theory", "title": "Four-cycle-free graphs"},
   "MathlibExt/GraphTheory/MultipartiteMinDegreeCliqueErdosProblem1078": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán density of complete graphs"},
   "MathlibExt/GraphTheory/PentagonEdgesAboveTuranErdosProblem608": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán density of complete graphs"},
