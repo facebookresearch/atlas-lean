@@ -13,6 +13,8 @@ A linear $k$-step method $\sum_{j=0}^{k} \alpha_j y_{n+j} = h \sum_{j=0}^{k} \be
 - [Sigma eval one](sigma-eval-one.md)
 - [Trace with the newest terms separated](is-trace-iff.md)
 - [Explicit update](explicit-update.md)
+- [Is Exact Solution On](is-exact-solution-on.md)
+- [Linear Multistep Consistency Data](linear-multistep-consistency-data.md)
 - [Truncation error and consistency of a linear multistep method](truncation-error-and-consistency.md)
 - [Order of accuracy and error constants of a linear multistep method](order-of-accuracy-and-error-constants.md)
 - [Order conditions for linear multistep methods](order-conditions.md)

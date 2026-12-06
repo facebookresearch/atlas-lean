@@ -22656,6 +22656,7 @@
   "WantedExt/Analysis/LemniscateAreaLowerBoundErdosProblem116Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/LemniscateLargeComponentsErdosProblem511Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/LemniscatePathLengthErdosProblem1215Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
+  "WantedExt/Analysis/LinearMultistepConsistencyWanted": {"to": "Analysis/numerical-analysis", "title": "Linear multistep methods"},
   "WantedExt/Analysis/LinearQuadraticInfiniteHorizonWanted": {"to": "Analysis/control-theory", "title": "Linear-quadratic control"},
   "WantedExt/Analysis/LittlewoodPolynomialSmallValueErdosProblem525Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Zeros of random sign polynomials"},
   "WantedExt/Analysis/LongCTwoNotBiholomorphicAMR119Problem0014Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Long ℂ² and Fatou–Bieberbach domains"},
