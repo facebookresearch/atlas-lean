@@ -57861,6 +57861,7 @@
 "Domains.OperationsResearch.FacilityLocation.cost": "5364aa14c94cbbe6",
 "Domains.OperationsResearch.FacilityLocation.opt": "f8c970a77be5dcf7",
 "Domains.OperationsResearch.FacilityLocation.uncapacitated_facility_location_lp_bounds": "f39f6b056b43dbc3",
+"Domains.OperationsResearch.FacilityLocationWanted.uncapacitated_facility_location_lp_bounds": "ddbfc3843425a41e",
 "Domains.OperationsResearch.Inventory.IsKConvex": "7813d6b8d6382181",
 "Domains.OperationsResearch.Inventory.IsOptimalSS": "00a085c9b3665656",
 "Domains.OperationsResearch.Inventory.adjustedActionCost": "0bedfb27a44505ae",
