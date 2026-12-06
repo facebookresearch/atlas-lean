@@ -22883,6 +22883,7 @@
   "WantedExt/Biology/MultitypePureBirthIdentifiabilityWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Multitype pure-birth tree model"},
   "WantedExt/Biology/MutantImmuneTravellingWavesWanted": {"to": "Biology/systems-biology", "title": "Travelling waves of mutant epithelial cells in inflammatory bowel disease"},
   "WantedExt/Biology/NondimensionalTuringWanted": {"to": "Biology/pattern-formation", "title": "Bespoke Turing systems"},
+  "WantedExt/Biology/PRSPCAWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/PassiveDonnanEquilibriumWanted": {"to": "Biology/systems-biology", "title": "Two-compartment pump–leak model"},
   "WantedExt/Biology/PhenotypePartitionBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
