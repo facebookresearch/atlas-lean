@@ -14,3 +14,5 @@
 - [Universal compressed representations from string attractors](attractor-universal-index.md)
 - [Thue–Morse words separate $\gamma$ from $b$](thue-morse-macro-scheme.md)
 - [Strings are representable in $O(\delta\log(n/\delta))$ space, optimally](delta-optimal-space.md)
+- [Run Count](run-count.md)
+- [Is Run Start](is-run-start.md)
