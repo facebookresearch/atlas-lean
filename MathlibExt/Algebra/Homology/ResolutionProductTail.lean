@@ -669,28 +669,28 @@ def dualResolutionTailDegreeFanIsLimit
           ((HomologicalComplex.resolutionTailEmbedding p).f m) = 𝟙 _
       exact HomologicalComplex.resolutionStupidTruncf_projection_section (K.X q) p m
     have hqr : q + r = n := by dsimp only [q, r]; omega
+    let ρ : (K.X q).X r ⟶ Opposite.op s.pt := (s.proj m).op
+
+    have hμ : μ s q r hqr =
+        (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫ ρ := by
+      dsimp only [μ]
+      rw [dite_eq_left hr, hm]
+      change (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫
+        ((𝟙 ((K.X q).X r) ≫ 𝟙 ((K.X q).X r)) ≫ ρ) =
+          (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫ ρ
+      rw [Category.id_comp (𝟙 ((K.X q).X r)),
+        Category.id_comp ρ]
+
     have hdesc :
         (((K.resolutionTailProjection p).f q).f r ≫
           (K.resolutionTail p).ιTotal (ComplexShape.down ℤ) q r n hqr) ≫
-          (K.resolutionTail p).totalDesc (μ s) =
-        (s.π.app (Discrete.mk m)).op := by
-      rw [Category.assoc, ι_totalDesc]
-      change Fan (fun i : ℕ => unop ((K.X (n - (p + ↑i))).X (p + ↑i))) at s
-      dsimp only [μ, q, r]
-      rw [dif_pos hr]
-      have hNat : (p + (m : ℤ) - p).toNat = m := by omega
-      simp only [hNat]
-      change ((K.resolutionTailProjection p).f q).f r ≫
-          (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫
-            ((𝟙 ((K.X q).X r) ≫ 𝟙 ((K.X q).X r)) ≫
-              (s.π.app (Discrete.mk m)).op) = (s.π.app (Discrete.mk m)).op
-      rw [Category.id_comp (𝟙 ((K.X q).X r)),
-        Category.id_comp ((s.π.app (Discrete.mk m)).op)]
+          (K.resolutionTail p).totalDesc (μ s) = ρ := by
+      rw [Category.assoc, ι_totalDesc, hμ]
       exact (Category.assoc (((K.resolutionTailProjection p).f q).f r)
         ((K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r)
-        ((s.π.app (Discrete.mk m)).op)).symm.trans
-          ((congrArg (fun f => f ≫ (s.π.app (Discrete.mk m)).op) hπι).trans
-            (Category.id_comp _))
+        ρ).symm.trans
+          ((congrArg (fun f => f ≫ ρ) hπι).trans
+            (Category.id_comp ρ))
     change
       ((((K.resolutionTailProjection p).f q).f r ≫
         (K.resolutionTail p).ιTotal (ComplexShape.down ℤ) q r n hqr) ≫
