@@ -28,20 +28,20 @@ namespace fixedFirstColumnHook_part_genFun
 
 open Finset PowerSeries MathlibExt
 
-private def prepend (a : ℕ) : List ℕ ↪ List ℕ where
+@[expose] public def prepend (a : ℕ) : List ℕ ↪ List ℕ where
   toFun := List.cons a
   inj' := fun {_ _} e => (List.cons.inj e).2
 
-private theorem prepend_apply (a : ℕ) (l : List ℕ) : prepend a l = a :: l := rfl
+public theorem prepend_apply (a : ℕ) (l : List ℕ) : prepend a l = a :: l := rfl
 
 /-- Decreasing row lists in a rectangle, including padding by zeros. -/
-private def box : ℕ → ℕ → Finset (List ℕ)
+@[expose] public def box : ℕ → ℕ → Finset (List ℕ)
   | 0, _ => {[]}
   | r + 1, 0 => {List.replicate (r + 1) 0}
   | r + 1, w + 1 => box (r + 1) w ∪
       (box r (w + 1)).map (prepend (w + 1))
 
-private theorem mem_box (r w : ℕ) (l : List ℕ) :
+public theorem mem_box (r w : ℕ) (l : List ℕ) :
     l ∈ box r w ↔ l.length = r ∧ l.Pairwise (· ≥ ·) ∧ ∀ x ∈ l, x ≤ w := by
   induction r generalizing w l with
   | zero => cases l <;> simp [box]
@@ -70,7 +70,7 @@ private theorem mem_box (r w : ℕ) (l : List ℕ) :
           · exact Or.inr ⟨l, (ihr _ _).mpr ⟨hl, hs, hb⟩, e.symm, rfl⟩
           · exact Or.inl ⟨hl, ⟨ha, hs⟩, by omega, fun x hx => (ha x hx).trans (by omega)⟩
 
-private theorem sum_box (r w : ℕ) :
+public theorem sum_box (r w : ℕ) :
     ∑ l ∈ box r w, (X : ℚ⟦X⟧) ^ l.sum = gaussBinom X (r + w) w := by
   induction r generalizing w with
   | zero => simp [box]
@@ -87,8 +87,15 @@ private theorem sum_box (r w : ℕ) :
         have := ((mem_box _ _ _).mp hl).2.2 (w + 1) List.mem_cons_self
         omega
 
+/-- Through degree `n`, bounding the width by `n` gives the same coefficients as leaving it
+unbounded. This is the specialization of
+`coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin` to `X`. -/
+public theorem coeff_box_stable (r n : ℕ) (f : ℚ⟦X⟧) :
+    coeff n (f * gaussBinom X (r + n) n) = coeff n (f * (qPochFin X r)⁻¹) :=
+  coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin PowerSeries.constantCoeff_X r n f
+
 /-- Read a row of the sorted list using the definition by column lengths. -/
-private theorem row_at {n a : ℕ} (p : n.Partition) (u v : List ℕ)
+public theorem row_at {n a : ℕ} (p : n.Partition) (u v : List ℕ)
     (hp : p.parts = ↑(u ++ a :: v)) (hu : ∀ x ∈ u, a ≤ x) (hv : ∀ x ∈ v, x ≤ a) :
     partitionRowLen p (u.length + 1) = a := by
   have han : a ≤ n := Nat.Partition.le_of_mem_parts (p := p) (by simp [hp])

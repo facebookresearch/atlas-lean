@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/fixed-hooks-in-a-column-of-a-partition/box.md"}], "id": "af_a46e8551d44788b1034c7c49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.fixedFirstColumnHook_part_genFun.box"}}]}
