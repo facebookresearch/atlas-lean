@@ -8,7 +8,9 @@ $$
 
 For $R = \{s, t\}$ this is the minimum $s$-$t$ cut value $\lambda_G(s,t)$, and for $R = V$ it is the global edge connectivity $\lambda(G)$, the weight of a global minimum cut. A global minimum cut $S$ is *trivial* if $|S| = 1$ or $|V \setminus S| = 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Minimum cut size](../../../../randomized-algorithms/karger-s-algorithm/is-min-cut.md)
 - [Edge cuts separating two vertices](../../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stedge-cut.md)
