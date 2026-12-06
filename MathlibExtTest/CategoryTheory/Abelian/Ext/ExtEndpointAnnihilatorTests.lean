@@ -143,12 +143,12 @@ private theorem noncoprimeClass_ne_zero : noncoprimeClass ≠ 0 := by
   have hsClass : Abelian.Ext.mk₀ s = x := Abelian.Ext.mk₀_addEquiv₀_apply x
   have hs : s ≫ quotient22 = 𝟙 Two := by
     apply (Abelian.Ext.mk₀_bijective Two Two).injective
-    calc
-      Abelian.Ext.mk₀ (s ≫ quotient22) =
-          (Abelian.Ext.mk₀ s).comp (Abelian.Ext.mk₀ quotient22) (add_zero 0) :=
-        (Abelian.Ext.mk₀_comp_mk₀ s quotient22).symm
-      _ = x.comp (Abelian.Ext.mk₀ row22.g) (add_zero 0) := by rw [hsClass]; rfl
-      _ = Abelian.Ext.mk₀ (𝟙 Two) := hx
+    have hx' : (Abelian.Ext.mk₀ s).comp (Abelian.Ext.mk₀ quotient22) (add_zero 0) =
+        Abelian.Ext.mk₀ (𝟙 Two) := by
+      rw [hsClass]
+      change x.comp (Abelian.Ext.mk₀ row22.g) (add_zero 0) = Abelian.Ext.mk₀ (𝟙 Two)
+      exact hx
+    exact (Abelian.Ext.mk₀_comp_mk₀ s quotient22).symm.trans hx'
   exact quotient22_no_section s hs
 
 private def inclusion23Add : ZMod 3 →+ ZMod 6 :=
@@ -205,7 +205,7 @@ private theorem quotient23_coe (k : ℤ) :
 private def row23 : ShortComplex C := ShortComplex.mk inclusion23 quotient23 (by
   ext x
   change quotient23.hom (inclusion23.hom x) = (0 : ZMod 2)
-  obtain ⟨k, rfl⟩ := ZMod.intCast_surjective x
+  obtain ⟨k, rfl⟩ := ZMod.intCast_surjective (n := 3) x
   have hk : (k : ZMod 3) = k • (1 : ZMod 3) := by simp
   have hq2 : quotient23.hom (2 : ZMod 6) = (0 : ZMod 2) := by
     rw [show (2 : ZMod 6) = ((2 : ℤ) : ZMod 6) from rfl, quotient23_coe]

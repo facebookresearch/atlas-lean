@@ -614,7 +614,7 @@ noncomputable def endpointCoordinates (H : HorseshoeData hS P₁ P₃) : H.Spec 
     { middleXIso := e
       i_f := hi
       p_f := hp
-      middle_d := H.middleDifferential_eq_of_endpointCoordinates e hi hp }
+      middle_d := middleDifferential_eq_of_endpointCoordinates hS P₁ P₃ H e hi hp }
 
 /-- Endpoint coordinates exist for every horseshoe with projective endpoint
 resolutions and its supplied short exact row. -/
