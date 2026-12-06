@@ -18,7 +18,8 @@ open MvPolynomial
 
 #check @eval_pderiv_ne_zero_or_of_isSmoothAt
 
-/-- At a smooth rational point where `∂f/∂x` vanishes, `∂f/∂y` does not. -/
+/-- At a smooth rational point of the plane curve defined by a nonzero polynomial `f`, if `∂f/∂x`
+vanishes then `∂f/∂y` does not. -/
 example {k : Type} [Field k] {f : MvPolynomial (Fin 2) k} (hf : f ≠ 0) (p : Fin 2 → k)
     (q : Ideal (MvPolynomial (Fin 2) k ⧸ Ideal.span {f})) [q.IsPrime]
     (hq : q.comap (Ideal.Quotient.mk (Ideal.span {f})) =

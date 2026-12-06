@@ -1,4 +1,4 @@
-# Information inequalities for binary channels on the cube
+# Binary-cube noise
 
 - [The Courtade–Kumar inequality and coordinate attainment](courtade-kumar-bound-and-attainment.md)
 - [Sharp contraction and entropy production for binary channels on the cube](sharp-binary-channel-contraction.md)
