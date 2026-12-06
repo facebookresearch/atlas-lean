@@ -12,23 +12,23 @@ $$J(x) = \frac{\partial f}{\partial x} = -2w \sum_{j=1}^{m} \Gamma(x, \tilde x_j
 
 where $C = [c_1, \dots, c_m]^{\top}$, $K = \operatorname{diag}\bigl(\Gamma(x, \tilde x_1), \dots, \Gamma(x, \tilde x_m)\bigr)$ and $D = [x - \tilde x_1, \dots, x - \tilde x_m]^{\top}$.
 
-**Derived quantities at a point $x$** with velocity $v = f(x) \ne 0$:
+**Derived quantities at a point $x$** with velocity $v = f(x)$:
 
 - divergence $\nabla \cdot f = \operatorname{tr} J$;
-- acceleration along the streamline through $x$, $a = \frac{d}{dt} f(x(t)) = J v$;
-- curvature vector of that streamline,
+- acceleration along any curve through $x$ whose velocity there is $f(x)$, such as the streamline, $a = \frac{d}{dt} f(x(t)) = J v$;
+- for $v \ne 0$, curvature vector of that curve,
 
 $$\kappa = \frac{1}{\lVert v\rVert}\frac{d}{dt}\frac{v}{\lVert v\rVert} = \frac{J v\,(v \cdot v) - v\,(v \cdot J v)}{\lVert v\rVert^4};$$
 
 - in dimension $3$, the curl $\nabla \times f$ from the antisymmetric part of $J$.
 
-All are pointwise functions of $v$ and $J(x)$, hence define new vector or scalar fields on state space. A hyperbolic attracting fixed point has $\operatorname{tr} J < 0$ there (in general an attracting fixed point has $\operatorname{tr} J \le 0$), but negative divergence does not imply attraction.
+All are pointwise functions of $v$ and $J(x)$, hence define new vector or scalar fields on state space.
 
 **Back to gene space.** If $f$ is learned in coordinates $z = Q^{\top} x$ given by $k$ orthonormal principal axes $Q \in \mathbb R^{d \times k}$ of a $d$-gene space, the gene-space field $x \mapsto Q f(Q^{\top} x)$ has Jacobian $G = Q J Q^{\top}$; $G_{ij}$ approximates the sensitivity of the velocity of gene $i$ to the expression of gene $j$.
 
 ## Expansion
 
-The Jacobian formula is the chain rule applied to each kernel term, and the matrix form collects the sum. The acceleration follows from $\dot x = v$ and $\frac{d}{dt}f(x(t)) = J\dot x$. For the curvature, differentiate the unit tangent $v/\lVert v\rVert$: $\frac{d}{dt}\frac{v}{\lVert v\rVert} = \frac{a}{\lVert v\rVert} - \frac{v\,(v\cdot a)}{\lVert v\rVert^3}$, then divide by $\lVert v\rVert$ and substitute $a = Jv$. At a hyperbolic stable fixed point all eigenvalues of $J$ have negative real part, so their sum $\operatorname{tr} J$ is negative (an eigenvalue with positive real part would make the point unstable, so a non-hyperbolic attractor still has $\operatorname{tr} J \le 0$, and $\dot x = -x^3$ shows equality occurs); a saddle with one strongly contracting and one weakly expanding direction also has negative trace, which shows the converse fails. The gene-space Jacobian is again the chain rule, $\partial_x [Q f(Q^{\top} x)] = Q J Q^{\top}$; it is only an approximation of the true gene-level Jacobian because the dynamics orthogonal to the $k$ retained axes are discarded.
+The Jacobian formula is the chain rule applied to each kernel term, and the matrix form collects the sum. The acceleration follows from $\dot x = v$ and $\frac{d}{dt}f(x(t)) = J\dot x$. For the curvature, differentiate the unit tangent $v/\lVert v\rVert$: $\frac{d}{dt}\frac{v}{\lVert v\rVert} = \frac{a}{\lVert v\rVert} - \frac{v\,(v\cdot a)}{\lVert v\rVert^3}$, then divide by $\lVert v\rVert$ and substitute $a = Jv$. The gene-space Jacobian is again the chain rule, $\partial_x [Q f(Q^{\top} x)] = Q J Q^{\top}$; it is only an approximation of the true gene-level Jacobian because the dynamics orthogonal to the $k$ retained axes are discarded.
 
 ## Sources
 
