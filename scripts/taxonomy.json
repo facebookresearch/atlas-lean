@@ -24828,6 +24828,7 @@
   "WantedExt/ComputerScience/MultiaccuratePredictorsWanted": {"to": "ComputerScience/machine-learning", "title": "Multicalibration and Multiaccuracy"},
   "WantedExt/ComputerScience/ObservationConsistencyUndecidableWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
+  "WantedExt/ComputerScience/PlantedCliqueDegreeCleanupWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Planted Clique Recovery"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
   "WantedExt/ComputerScience/ProcessWorkingSetWanted": {"to": "ComputerScience/computer-systems", "title": "Working sets"},
   "WantedExt/ComputerScience/QuaternionAlgebraBPInfinityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
