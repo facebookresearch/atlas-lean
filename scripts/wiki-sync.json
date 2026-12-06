@@ -29450,6 +29450,7 @@
 "Cslib.ChomskySchutzenbergerWanted.IsDyckWord": "a35ed68cb618cd46",
 "Cslib.ChomskySchutzenbergerWanted.chomsky_schutzenberger": "7d4099c150b8d8d7",
 "Cslib.ChomskySchutzenbergerWanted.dyckLanguage": "f9800ea527ecba1a",
+"Cslib.CircuitLowerBoundFrequencyWanted.circuit_lower_bound_frequency": "ce89b51e5504fbce",
 "Cslib.Circuits.ArithGate": "6dde67cc1a9e9a76",
 "Cslib.Circuits.BooleanGate": "6a15ece8b17843ce",
 "Cslib.Circuits.CaptureMet": "8077bf9325b59c30",
