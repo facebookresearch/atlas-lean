@@ -29,6 +29,10 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 - [Is Col LPOptimal](is-col-lpoptimal.md)
 - [Rock Paper Scissors](rock-paper-scissors.md)
 
+## Subgame-perfect equilibria of perfect-information games with chance nodes
+
+- [Existence of a pure subgame-perfect equilibrium with chance nodes](exists-is-subgame-perfect.md)
+
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): the generalisation to finite games with any number of players.
