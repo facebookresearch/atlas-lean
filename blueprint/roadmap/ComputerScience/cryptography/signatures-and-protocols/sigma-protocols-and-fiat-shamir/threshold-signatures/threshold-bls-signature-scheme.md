@@ -2,7 +2,7 @@
 
 Threshold BLS distributes a BLS secret key via degree-$(t - 1)$ Shamir sharing so that partial signatures $\sigma_i = H(m)^{s_i}$ verify individually by pairings and combine non-interactively via Lagrange interpolation in the exponent.
 
-Let $(\mathbb{G}_1, \mathbb{G}_2, \mathbb{G}_T, e)$ be a prime-order bilinear group of order $q$ with generators $g_1 \in \mathbb{G}_1$, $g_2 \in \mathbb{G}_2$, let $H : \{0, 1\}^* \to \mathbb{G}_1$ be a hash function modeled as a random oracle, and let $1 \le t \le n < q$. *Threshold BLS* (Boldyreva, 2003) is defined by:
+Let $(\mathbb{G}_1, \mathbb{G}_2, \mathbb{G}_T, e)$ be a prime-order bilinear group of order $q$ with generators $g_1 \in \mathbb{G}_1$, $g_2 \in \mathbb{G}_2$, let $H : \{0, 1\}^* \to \mathbb{G}_1$ be a hash function modeled as a random oracle, and let $1 \le t \le n < q$. *Threshold BLS*, after Boldyreva (2003), who works in a single GDH group with GJKR distributed key generation, is defined here over a bilinear group by:
 
 - $\mathsf{KeyGen}(t, n)$: sample a degree-$(t - 1)$ polynomial $f(X) = \alpha + \sum_{j=1}^{t-1} a_j X^j \in \mathbb{F}_q[X]$ (or via GJKR DKG), setting group public key $pk = g_2^\alpha$, secret shares $s_i = f(i) \in \mathbb{F}_q$, and public verification shares $vk_i = g_2^{s_i} \in \mathbb{G}_2$ for $1 \le i \le n$.
 - $\mathsf{PartialSign}(s_i, m)$: output the single-round partial signature $\sigma_i = H(m)^{s_i} \in \mathbb{G}_1$.

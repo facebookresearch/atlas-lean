@@ -28,5 +28,5 @@ Split into: (1) bivariate degree-$t$ symmetric-polynomial BGW verifiable secret 
 
 ## Sources
 
-- G. Asharov and Y. Lindell, "A Full Proof of the BGW Protocol for Perfectly Secure Multiparty Computation", *Journal of Cryptology* 30(1), 2017, Theorem 5.1 ([DOI 10.1007/s00145-015-9214-4](https://doi.org/10.1007/s00145-015-9214-4)).
+- G. Asharov and Y. Lindell, "A Full Proof of the BGW Protocol for Perfectly Secure Multiparty Computation", *Journal of Cryptology* 30(1), 2017; Theorem 7.2 in the numbering of the full version, Cryptology ePrint Archive 2011/136 ([DOI 10.1007/s00145-015-9214-4](https://doi.org/10.1007/s00145-015-9214-4)).
 - M. Ben-Or, S. Goldwasser, and A. Wigderson, "Completeness theorems for non-cryptographic fault-tolerant distributed computation", *STOC 1988* ([DOI 10.1145/62212.62213](https://doi.org/10.1145/62212.62213)).

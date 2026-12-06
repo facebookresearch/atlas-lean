@@ -19,7 +19,7 @@ according to when a forgery $(m^*, \sigma^*)$ is declared trivial:
 - **TS-UF-0**: at least one honest signer issued a partial signature on $m^*$;
 - **TS-UF-1**: at least $t - c$ honest signers issued partial signatures on $m^*$ (equivalent to TS-UF-0 when $c = t - 1$);
 - **TS-UF-2**: a single leader request $\mathrm{lr}$ for $m^*$ was answered by at least $t - c$ honest signers;
-- **TS-UF-3** (echo schemes): there exists a leader request $\mathrm{lr}$ for $m^*$ such that every honest signer $i$ in $\mathrm{lr}$'s signer set either answered $\mathrm{lr}$ or the preprocessing token $\mathrm{pp}_i$ associated with $i$ in $\mathrm{lr}$ was maliciously generated;
+- **TS-UF-3** (echo schemes): there exists a leader request $\mathrm{lr}$ for $m^*$ such that every honest signer $i$ in $\mathrm{lr}$'s signer set either answered $\mathrm{lr}$ or the preprocessing token $\mathrm{pp}_i$ associated with $i$ in $\mathrm{lr}$ was maliciously generated, and at least $t - c$ honest signers answered $\mathrm{lr}$;
 - **TS-UF-4**: a request $\mathrm{lr}$ for $m^*$ was answered by all honest signers in $\mathrm{lr}$'s signer set.
 
 Strong unforgeability variants $\mathrm{TS\text{-}SUF\text{-}2/3/4}$ additionally allow forging a fresh signature on a previously signed message.
@@ -37,4 +37,4 @@ Strong unforgeability variants $\mathrm{TS\text{-}SUF\text{-}2/3/4}$ additionall
 ## Sources
 
 - A. Boldyreva, "Threshold Signatures, Multisignatures and Blind Signatures Based on the Gap-Diffie-Hellman-Group Signature Scheme", *PKC 2003*, LNCS 2567, Section 2 ([DOI 10.1007/3-540-36288-6_3](https://doi.org/10.1007/3-540-36288-6_3)).
-- M. Bellare, E. Crites, C. Komlo, M. Maller, S. Tessaro, and C. Zhu, "Better than Advertised Security for Non-Interactive Threshold Signatures", *CRYPTO 2022*, Section 2 ([IACR CryptoDB 32268](https://iacr.org/cryptodb/data/paper.php?pubkey=32268)).
+- M. Bellare, E. Crites, C. Komlo, M. Maller, S. Tessaro, and C. Zhu, "Better than Advertised Security for Non-Interactive Threshold Signatures", *CRYPTO 2022*, Sections 3.1–3.2 ([IACR CryptoDB 32268](https://iacr.org/cryptodb/data/paper.php?pubkey=32268)).
