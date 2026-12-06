@@ -55,7 +55,8 @@ def IsRationalPolyhedron (P : Set (Fin n → ℚ)) : Prop :=
   ∃ (m : ℕ) (A : Matrix (Fin m) (Fin n) ℚ) (b : Fin m → ℚ), P = {x | A *ᵥ x ≤ b}
 
 /-- **Integer hull.** The integer hull `P_I = conv(P ∩ ℤ^n)` of `P ⊆ ℚ^n`, the convex hull over
-`ℚ` of the integer points of `P`. See Ben-Amram and Genaim, §2.1. -/
+`ℚ` of the integer points of `P`. Ben-Amram and Genaim define the integer hull of a rational
+polyhedron `P ⊆ ℚ^n`. See Ben-Amram and Genaim, §2.1. -/
 def integerHull (P : Set (Fin n → ℚ)) : Set (Fin n → ℚ) :=
   convexHull ℚ (P ∩ integerPoints n)
 
@@ -97,9 +98,10 @@ noncomputable def facetSize (P : Set (Fin n → ℚ)) : ℕ :=
     P = {x | A *ᵥ x ≤ b} ∧ ∀ i, ineqBitSize (A i) (b i) ≤ φ}
 
 /-- **Vertex size.** `‖P‖_v` is the least `ψ ≥ n` such that
-`P = conv{x₁, …, x_k} + cone{y₁, …, y_l}` (Minkowski sum of a convex hull and a finitely generated
-pointed cone over `ℚ`) with every `xᵢ` and every `yⱼ` of bit size at most `ψ`; when `P` is an
-integer polyhedron (`P = P_I`), the generators `xᵢ` and `yⱼ` are required to be integer vectors.
+`P = conv{x₁, …, x_k} + cone{y₁, …, y_l}` (the convex hull of the `xᵢ` plus the cone of all
+nonnegative rational combinations of the `yⱼ`) with every `xᵢ` and every `yⱼ` of bit size at most
+`ψ`; when `P` is an integer polyhedron (`P = P_I`), the generators `xᵢ` and `yⱼ` are required to
+be integer vectors.
 The empty generator representation (`k = l = 0`) describes `∅`, so `‖∅‖_v = n`. For a set with no
 such representation the value is the junk value `0`. See Ben-Amram and Genaim, §2.1. -/
 noncomputable def vertexSize (P : Set (Fin n → ℚ)) : ℕ :=
