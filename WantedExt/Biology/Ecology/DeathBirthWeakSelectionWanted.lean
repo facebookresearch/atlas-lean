@@ -47,18 +47,21 @@ open WantedExt.Biology.Ecology.IsothermalTheoremWanted (moranFixation)
 def vertexWeight {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) : ℝ :=
   ∑ j, W i j
 
-/-- The **random-walk transition probabilities** `p_ij = w_ij / w_i`. Total with Lean's
-convention `x / 0 = 0`; on a connected graph with `N ≥ 2` every vertex has positive weight. -/
+/-- The **random-walk transition probabilities** `p_ij = w_ij / w_i`, with `x / 0 = 0`. For
+nonnegative weights on a connected graph with `N ≥ 2`, every `w_i > 0` (not proved here). -/
 noncomputable def transProb {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N) : ℝ :=
   W i j / vertexWeight W i
 
-/-- The **stationary distribution** `π_i = w_i / ∑_j w_j` of the random walk. -/
+/-- The **relative weighted degree** `π_i = w_i / ∑_j w_j`. For symmetric nonnegative weights on a
+connected graph it is the stationary distribution of the random walk `transProb` (Allen et al.
+2020, Methods; not proved here). -/
 noncomputable def statDist {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) : ℝ :=
   vertexWeight W i / ∑ j, vertexWeight W j
 
 /-- `τ` solves the **coalescence-time equations**: `τ_ii = 0` for every vertex, and for `i ≠ j`,
-`τ_ij = 1 + ½ ∑_k (p_ik τ_jk + p_jk τ_ik)`, the expected meeting time of two walkers of which
-one chosen at random steps at each time. -/
+`τ_ij = 1 + ½ ∑_k (p_ik τ_jk + p_jk τ_ik)`. On a connected graph with symmetric nonnegative weights
+the solution is the expected meeting time of two walkers of which one chosen at random steps at
+each time (Allen et al. 2020, Eq. (5); not proved here). -/
 def IsCoalescenceTime {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ)
     (τ : Fin N → Fin N → ℝ) : Prop :=
   (∀ i, τ i i = 0) ∧
@@ -75,8 +78,10 @@ noncomputable def effectivePopSize {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ)
     (τ : Fin N → Fin N → ℝ) : ℝ :=
   ∑ i, statDist W i * remeetingTime W τ i
 
-/-- The **death-Birth fixation probability on the complete graph** `K_N`,
-`ρ_{K_N}(r) = ((N - 1) / N) ((1 - r⁻¹) / (1 - r^{-(N-1)}))`, via `moranFixation`. -/
+/-- The **complete-graph closed form** `((N - 1) / N) ((1 - r⁻¹) / (1 - r^{-(N-1)}))`, via
+`moranFixation`. For `r > 0`, `r ≠ 1` and `N ≥ 2` it is the death-Birth fixation probability
+`ρ_{K_N}(r)` on the complete graph (Allen et al. 2020, Eq. (1); not proved here). The definition is
+total: at `r = 1` the convention `0 / 0 = 0` gives `0`, not the neutral value `1/N`. -/
 noncomputable def completeFixation (N : ℕ) (r : ℝ) : ℝ :=
   ((N : ℝ) - 1) / (N : ℝ) * moranFixation r (N - 1)
 
