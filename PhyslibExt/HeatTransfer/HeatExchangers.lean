@@ -247,6 +247,44 @@ lemma isParallelFlowSolution_closedForm {Ch Cc : ℝ} (hCh : 0 < Ch) (hCc : 0 < 
     field_simp
     ring
 
+/-- Dividing out a constant factor: if `C ≠ 0` and `fun y => C * F y` has derivative `d` within
+`s` at `x`, then `F` has derivative `C⁻¹ * d` within `s` at `x`. -/
+private lemma hasDerivWithinAt_of_const_mul {C : ℝ} (hC : C ≠ 0) {F : ℝ → ℝ} {d : ℝ}
+    {s : Set ℝ} {x : ℝ} (h : HasDerivWithinAt (fun y => C * F y) d s x) :
+    HasDerivWithinAt F (C⁻¹ * d) s x := by
+  have h1 := h.const_mul C⁻¹
+  have hfun : (fun y => C⁻¹ * (C * F y)) = F := by
+    funext y
+    rw [← mul_assoc, inv_mul_cancel₀ hC, one_mul]
+  rwa [hfun] at h1
+
+/-- **Linear scalar decay on `[0, L]`.** If at every `t ∈ [0, L]` the function `D` has derivative
+`-r * D t` within `[0, L]` (one-sided at the ends), then `D t = D 0 * exp (-(r * t))` on
+`[0, L]`. -/
+private lemma eq_exp_of_hasDerivWithinAt_linear {D : ℝ → ℝ} {r L : ℝ}
+    (hD : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt D (-r * D t) (Set.Icc 0 L) t) :
+    ∀ t ∈ Set.Icc 0 L, D t = D 0 * Real.exp (-(r * t)) := by
+  have hE : ∀ t, HasDerivAt (fun t => D 0 * Real.exp (-(r * t)))
+      (-r * (D 0 * Real.exp (-(r * t)))) t :=
+    (MetaMathlibExt.scalar_exp_solution (x := fun t => D 0 * Real.exp (-(r * t)))
+      (a := -r) (x₀ := D 0) (fun t => by rw [neg_mul])).2
+  have hlip : ∀ t ∈ Set.Ico (0 : ℝ) L, LipschitzOnWith ‖-r‖₊
+      ((fun _ y : ℝ => -r * y) t) Set.univ :=
+    fun _ _ => (lipschitzWith_smul (-r)).lipschitzOnWith
+  have hf : ContinuousOn D (Set.Icc 0 L) := fun t ht => (hD t ht).continuousWithinAt
+  have hf' : ∀ t ∈ Set.Ico (0 : ℝ) L, HasDerivWithinAt D (-r * D t) (Set.Ici t) t :=
+    fun t ht => (hD t (Set.mem_Icc_of_Ico ht)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem ht)
+  have hg : ContinuousOn (fun t => D 0 * Real.exp (-(r * t))) (Set.Icc 0 L) :=
+    fun t _ => (hE t).continuousAt.continuousWithinAt
+  have hg' : ∀ t ∈ Set.Ico (0 : ℝ) L, HasDerivWithinAt (fun t => D 0 * Real.exp (-(r * t)))
+      (-r * (D 0 * Real.exp (-(r * t)))) (Set.Ici t) t :=
+    fun t _ => (hE t).hasDerivWithinAt
+  intro t ht
+  exact ODE_solution_unique_of_mem_Icc_right (v := fun _ y : ℝ => -r * y)
+    (s := fun _ => Set.univ) (K := ‖-r‖₊) (f := D) (g := fun t => D 0 * Real.exp (-(r * t)))
+    (a := 0) (b := L) hlip hf hf' (fun _ _ => Set.mem_univ _) hg hg'
+    (fun _ _ => Set.mem_univ _) (by simp) ht
+
 /-- **Uniqueness.** Every solution of the parallel-flow equations on `[0, L]` with inlets
 `Thi`, `Tci` at `x = 0` is the closed form on `[0, L]`. -/
 lemma IsParallelFlowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ → ℝ}
@@ -262,80 +300,16 @@ lemma IsParallelFlowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : �
         (-(parallelDecayRate Ch Cc K) * (Th x - Tc x)) (Set.Icc 0 L) x := by
       intro x hx
       obtain ⟨h1, h2⟩ := hsol x hx
-      have hTh' : HasDerivWithinAt Th (Ch⁻¹ * (-K * (Th x - Tc x))) (Set.Icc 0 L) x := by
-        have h := h1.const_mul Ch⁻¹
-        have hfun : (fun y => Ch⁻¹ * (Ch * Th y)) = Th := by
-          funext y
-          rw [← mul_assoc, inv_mul_cancel₀ hCh', one_mul]
-        rwa [hfun] at h
-      have hTc' : HasDerivWithinAt Tc (Cc⁻¹ * (K * (Th x - Tc x))) (Set.Icc 0 L) x := by
-        have h := h2.const_mul Cc⁻¹
-        have hfun : (fun y => Cc⁻¹ * (Cc * Tc y)) = Tc := by
-          funext y
-          rw [← mul_assoc, inv_mul_cancel₀ hCc', one_mul]
-        rwa [hfun] at h
-      refine (hTh'.sub hTc').congr_deriv ?_
+      refine ((hasDerivWithinAt_of_const_mul hCh' h1).sub
+        (hasDerivWithinAt_of_const_mul hCc' h2)).congr_deriv ?_
       unfold parallelDecayRate
       field_simp
       ring
-    have hE_closed : ∀ t, HasDerivAt
-        (fun t => (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * t)))
-        (-(parallelDecayRate Ch Cc K) *
-          ((Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * t)))) t :=
-      (MetaMathlibExt.scalar_exp_solution
-        (x := fun t => (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * t)))
-        (a := -(parallelDecayRate Ch Cc K)) (x₀ := Thi - Tci)
-        (fun t => by rw [neg_mul])).2
-    have hlip : ∀ t ∈ Set.Ico (0 : ℝ) L, LipschitzOnWith ‖-(parallelDecayRate Ch Cc K)‖₊
-        ((fun _ x : ℝ => -(parallelDecayRate Ch Cc K) * x) t) Set.univ := by
-      intro t _
-      rw [lipschitzOnWith_iff_norm_sub_le]
-      intro x _ y _
-      change ‖-(parallelDecayRate Ch Cc K) * x - -(parallelDecayRate Ch Cc K) * y‖ ≤
-        ‖-(parallelDecayRate Ch Cc K)‖₊ * ‖x - y‖
-      have h1 : -(parallelDecayRate Ch Cc K) * x - -(parallelDecayRate Ch Cc K) * y =
-          -(parallelDecayRate Ch Cc K) * (x - y) := by ring
-      rw [h1, norm_mul]
-      exact le_of_eq (by rw [coe_nnnorm])
-    have hf : ContinuousOn (fun x => Th x - Tc x) (Set.Icc 0 L) :=
-      fun x hx => (hD_at x hx).continuousWithinAt
-    have hf' : ∀ t ∈ Set.Ico (0 : ℝ) L, HasDerivWithinAt (fun x => Th x - Tc x)
-        (-(parallelDecayRate Ch Cc K) * (Th t - Tc t)) (Set.Ici t) t := by
-      intro t ht
-      exact (hD_at t (Set.mem_Icc_of_Ico ht)).mono_of_mem_nhdsWithin
-        (Icc_mem_nhdsGE_of_mem ht)
-    have hfs : ∀ t ∈ Set.Ico (0 : ℝ) L,
-        (fun x => Th x - Tc x) t ∈ (fun _ => Set.univ) t :=
-      fun t _ => Set.mem_univ _
-    have hg : ContinuousOn
-        (fun t => (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * t)))
-        (Set.Icc 0 L) :=
-      DifferentiableOn.continuousOn (𝕜 := ℝ)
-        (fun t _ => (hE_closed t).differentiableAt.differentiableWithinAt)
-    have hg' : ∀ t ∈ Set.Ico (0 : ℝ) L, HasDerivWithinAt
-        (fun t => (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * t)))
-        (-(parallelDecayRate Ch Cc K) *
-          ((Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * t))))
-        (Set.Ici t) t := by
-      intro t _
-      exact (hE_closed t).hasDerivWithinAt
-    have hgs : ∀ t ∈ Set.Ico (0 : ℝ) L,
-        (fun t => (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * t))) t ∈
-        (fun _ => Set.univ) t :=
-      fun t _ => Set.mem_univ _
-    have ha : (fun x => Th x - Tc x) 0 =
-        (fun t => (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * t))) 0 := by
-      change Th 0 - Tc 0 = (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * 0))
-      rw [hTh0, hTc0, mul_zero, neg_zero, Real.exp_zero, mul_one]
     have hDE : ∀ y ∈ Set.Icc 0 L, Th y - Tc y =
         (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * y)) := by
-      have huniq := ODE_solution_unique_of_mem_Icc_right
-        (v := fun _ x : ℝ => -(parallelDecayRate Ch Cc K) * x) (s := fun _ => Set.univ)
-        (K := ‖-(parallelDecayRate Ch Cc K)‖₊) (f := fun x => Th x - Tc x)
-        (g := fun t => (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * t)))
-        (a := 0) (b := L) hlip hf hf' hfs hg hg' hgs ha
       intro y hy
-      exact huniq hy
+      rw [← hTh0, ← hTc0]
+      exact eq_exp_of_hasDerivWithinAt_linear (D := fun x => Th x - Tc x) hD_at y hy
     have hS_at : ∀ x ∈ Set.Icc 0 L,
         HasDerivWithinAt (fun x => Ch * Th x + Cc * Tc x) 0 (Set.Icc 0 L) x := by
       intro x hx
@@ -865,69 +839,16 @@ lemma IsCounterflowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ
   have hD : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Th y - Tc y)
       (-counterflowRate Ch Cc K * (Th t - Tc t)) (Set.Icc 0 L) t := by
     intro t ht
-    have hH := (h.2.2 t ht).1
-    have hC := (h.2.2 t ht).2
-    have hTh : HasDerivWithinAt (fun y => Th y)
-        ((1 / Ch) * (-K * (Th t - Tc t))) (Set.Icc 0 L) t := by
-      have h1 := hH.const_mul (1 / Ch)
-      have hfun : (fun y => (1 / Ch) * (Ch * Th y)) = (fun y => Th y) := by
-        funext y; rw [← mul_assoc, one_div_mul_cancel hCh0, one_mul]
-      rw [hfun] at h1
-      exact h1
-    have hTc : HasDerivWithinAt (fun y => Tc y)
-        ((1 / Cc) * (-K * (Th t - Tc t))) (Set.Icc 0 L) t := by
-      have h1 := hC.const_mul (1 / Cc)
-      have hfun : (fun y => (1 / Cc) * (Cc * Tc y)) = (fun y => Tc y) := by
-        funext y; rw [← mul_assoc, one_div_mul_cancel hCc0, one_mul]
-      rw [hfun] at h1
-      exact h1
-    have hsub := hTh.sub hTc
-    have hder : (1 / Ch) * (-K * (Th t - Tc t)) - (1 / Cc) * (-K * (Th t - Tc t))
+    have hTh := hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).1
+    have hTc := hasDerivWithinAt_of_const_mul hCc0 (h.2.2 t ht).2
+    have hder : Ch⁻¹ * (-K * (Th t - Tc t)) - Cc⁻¹ * (-K * (Th t - Tc t))
         = -counterflowRate Ch Cc K * (Th t - Tc t) := by
       simp only [counterflowRate]
       ring
-    exact hsub.congr_deriv hder
-  have hE : ∀ t, HasDerivAt (fun t => (Th 0 - Tc 0) * Real.exp ((-counterflowRate Ch Cc K) * t))
-      ((-counterflowRate Ch Cc K) * ((Th 0 - Tc 0) *
-        Real.exp ((-counterflowRate Ch Cc K) * t))) t :=
-    (MetaMathlibExt.scalar_exp_solution
-      (x := fun t => (Th 0 - Tc 0) * Real.exp ((-counterflowRate Ch Cc K) * t))
-      (a := -counterflowRate Ch Cc K) (x₀ := Th 0 - Tc 0) (fun t => rfl)).2
+    exact (hTh.sub hTc).congr_deriv hder
   have hDexp : ∀ t ∈ Set.Icc 0 L, Th t - Tc t
-      = (Th 0 - Tc 0) * Real.exp (-(counterflowRate Ch Cc K * t)) := by
-    have hlip : ∀ t ∈ Set.Ico (0 : ℝ) L, LipschitzOnWith ‖-counterflowRate Ch Cc K‖₊
-        ((fun _ y : ℝ => -counterflowRate Ch Cc K * y) t) Set.univ := by
-      intro t _
-      rw [lipschitzOnWith_iff_norm_sub_le]
-      intro y _ z _
-      change ‖-counterflowRate Ch Cc K * y - -counterflowRate Ch Cc K * z‖ ≤
-        ‖-counterflowRate Ch Cc K‖₊ * ‖y - z‖
-      have hyz : -counterflowRate Ch Cc K * y - -counterflowRate Ch Cc K * z =
-          -counterflowRate Ch Cc K * (y - z) := by ring
-      rw [hyz, norm_mul]
-      exact le_of_eq (by rw [coe_nnnorm])
-    have hf : ContinuousOn (fun y => Th y - Tc y) (Set.Icc 0 L) :=
-      fun y hy => (hD y hy).continuousWithinAt
-    have hf' : ∀ t ∈ Set.Ico (0 : ℝ) L, HasDerivWithinAt (fun y => Th y - Tc y)
-        (-counterflowRate Ch Cc K * (Th t - Tc t)) (Set.Ici t) t := fun t ht =>
-      (hD t (Set.mem_Icc_of_Ico ht)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem ht)
-    have hg : ContinuousOn (fun t => (Th 0 - Tc 0) * Real.exp ((-counterflowRate Ch Cc K) * t))
-        (Set.Icc 0 L) := fun t _ => (hE t).continuousAt.continuousWithinAt
-    have hg' : ∀ t ∈ Set.Ico (0 : ℝ) L, HasDerivWithinAt
-        (fun t => (Th 0 - Tc 0) * Real.exp ((-counterflowRate Ch Cc K) * t))
-        ((-counterflowRate Ch Cc K) * ((Th 0 - Tc 0) *
-          Real.exp ((-counterflowRate Ch Cc K) * t))) (Set.Ici t) t :=
-      fun t _ => (hE t).hasDerivWithinAt
-    have huniq := ODE_solution_unique_of_mem_Icc_right
-      (v := fun _ y : ℝ => -counterflowRate Ch Cc K * y) (s := fun _ => Set.univ)
-      (K := ‖-counterflowRate Ch Cc K‖₊) (f := fun y => Th y - Tc y)
-      (g := fun t => (Th 0 - Tc 0) * Real.exp ((-counterflowRate Ch Cc K) * t))
-      (a := 0) (b := L) hlip hf hf' (fun _ _ => Set.mem_univ _) hg hg'
-      (fun _ _ => Set.mem_univ _) (by simp)
-    intro t ht
-    have hDx : Th t - Tc t = (Th 0 - Tc 0) * Real.exp ((-counterflowRate Ch Cc K) * t) :=
-      huniq ht
-    rw [hDx, neg_mul]
+      = (Th 0 - Tc 0) * Real.exp (-(counterflowRate Ch Cc K * t)) :=
+    eq_exp_of_hasDerivWithinAt_linear (D := fun y => Th y - Tc y) hD
   intro x hx
   have hL : 0 ≤ L := le_trans hx.1 hx.2
   have hLmem : L ∈ Set.Icc 0 L := Set.right_mem_Icc.mpr hL
@@ -955,14 +876,10 @@ lemma IsCounterflowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ
     have hTh : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Th y)
         ((1 / Ch) * (-K * (Th 0 - Tc 0))) (Set.Icc 0 L) t := by
       intro t ht
-      have hH := (h.2.2 t ht).1
-      have h1 := hH.const_mul (1 / Ch)
-      have hfun : (fun y => (1 / Ch) * (Ch * Th y)) = (fun y => Th y) := by
-        funext y; rw [← mul_assoc, one_div_mul_cancel hCh0, one_mul]
-      rw [hfun] at h1
+      have h1 := hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).1
       have hdt := hDconst t ht
-      have hder : (1 / Ch) * (-K * (Th t - Tc t))
-          = (1 / Ch) * (-K * (Th 0 - Tc 0)) := by rw [hdt]
+      have hder : Ch⁻¹ * (-K * (Th t - Tc t))
+          = (1 / Ch) * (-K * (Th 0 - Tc 0)) := by rw [hdt, one_div]
       exact h1.congr_deriv hder
     have hW1 : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt
         (fun y => Th y + (K / Ch) * (Th 0 - Tc 0) * y) 0 (Set.Icc 0 L) t := by
@@ -984,14 +901,10 @@ lemma IsCounterflowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ
     have hTc : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Tc y)
         ((1 / Ch) * (-K * (Th 0 - Tc 0))) (Set.Icc 0 L) t := by
       intro t ht
-      have hC := (h.2.2 t ht).2
-      have h1 := hC.const_mul (1 / Ch)
-      have hfun : (fun y => (1 / Ch) * (Ch * Tc y)) = (fun y => Tc y) := by
-        funext y; rw [← mul_assoc, one_div_mul_cancel hCh0, one_mul]
-      rw [hfun] at h1
+      have h1 := hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).2
       have hdt := hDconst t ht
-      have hder : (1 / Ch) * (-K * (Th t - Tc t))
-          = (1 / Ch) * (-K * (Th 0 - Tc 0)) := by rw [hdt]
+      have hder : Ch⁻¹ * (-K * (Th t - Tc t))
+          = (1 / Ch) * (-K * (Th 0 - Tc 0)) := by rw [hdt, one_div]
       exact h1.congr_deriv hder
     have hW1c : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt
         (fun y => Tc y + (K / Ch) * (Th 0 - Tc 0) * y) 0 (Set.Icc 0 L) t := by
@@ -1047,33 +960,24 @@ lemma IsCounterflowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ
         ((1 / Ch) * (-K * ((Th 0 - Tc 0) *
           Real.exp (-(counterflowRate Ch Cc K * t))))) (Set.Icc 0 L) t := by
       intro t ht
-      have hH := (h.2.2 t ht).1
-      have h1 := hH.const_mul (1 / Ch)
-      have hfun : (fun y => (1 / Ch) * (Ch * Th y)) = (fun y => Th y) := by
-        funext y; rw [← mul_assoc, one_div_mul_cancel hCh0, one_mul]
-      rw [hfun] at h1
+      have h1 := hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).1
       have hdt := hDexp t ht
-      have hder : (1 / Ch) * (-K * (Th t - Tc t))
+      have hder : Ch⁻¹ * (-K * (Th t - Tc t))
           = (1 / Ch) * (-K * ((Th 0 - Tc 0) *
-            Real.exp (-(counterflowRate Ch Cc K * t)))) := by rw [hdt]
+            Real.exp (-(counterflowRate Ch Cc K * t)))) := by rw [hdt, one_div]
       exact h1.congr_deriv hder
     have hG : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt
         (fun y => counterflowHotTemp Ch Cc K L Thi Tci y)
         ((1 / Ch) * (-K * ((Th 0 - Tc 0) *
           Real.exp (-(counterflowRate Ch Cc K * t))))) (Set.Icc 0 L) t := by
       intro t ht
-      have hH := (hex.2.2 t ht).1
-      have h1 := hH.const_mul (1 / Ch)
-      have hfun : (fun y => (1 / Ch) * (Ch * counterflowHotTemp Ch Cc K L Thi Tci y))
-          = (fun y => counterflowHotTemp Ch Cc K L Thi Tci y) := by
-        funext y; rw [← mul_assoc, one_div_mul_cancel hCh0, one_mul]
-      rw [hfun] at h1
+      have h1 := hasDerivWithinAt_of_const_mul hCh0 (hex.2.2 t ht).1
       have hsub := counterflowHotTemp_sub_counterflowColdTemp Ch Cc K L Thi Tci t
-      have hder : (1 / Ch) * (-K * (counterflowHotTemp Ch Cc K L Thi Tci t -
+      have hder : Ch⁻¹ * (-K * (counterflowHotTemp Ch Cc K L Thi Tci t -
             counterflowColdTemp Ch Cc K L Thi Tci t))
           = (1 / Ch) * (-K * ((Th 0 - Tc 0) *
             Real.exp (-(counterflowRate Ch Cc K * t)))) := by
-        rw [hsub, ← hD0eq]
+        rw [hsub, ← hD0eq, one_div]
       exact h1.congr_deriv hder
     have hW2 : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt
         (fun y => Th y - counterflowHotTemp Ch Cc K L Thi Tci y) 0
@@ -1129,29 +1033,23 @@ lemma IsCounterflowSolution.cold_bounds {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ �
   have h0mem : (0 : ℝ) ∈ Set.Icc 0 L := Set.left_mem_Icc.mpr hL
   have hLmem : L ∈ Set.Icc 0 L := Set.right_mem_Icc.mpr hL
   have hTc' : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Tc y)
-      ((1 / Cc) * (-K * (Th t - Tc t))) (Set.Icc 0 L) t := by
-    intro t ht
-    have hC := (h.2.2 t ht).2
-    have h1 := hC.const_mul (1 / Cc)
-    have hfun : (fun y => (1 / Cc) * (Cc * Tc y)) = (fun y => Tc y) := by
-      funext y; rw [← mul_assoc, one_div_mul_cancel hCc0, one_mul]
-    rw [hfun] at h1
-    exact h1
+      (Cc⁻¹ * (-K * (Th t - Tc t))) (Set.Icc 0 L) t :=
+    fun t ht => hasDerivWithinAt_of_const_mul hCc0 (h.2.2 t ht).2
   have hcont : ContinuousOn Tc (Set.Icc 0 L) :=
     fun t ht => (hTc' t ht).continuousWithinAt
   have hderiv : ∀ t ∈ interior (Set.Icc 0 L), HasDerivWithinAt (fun y => Tc y)
-      ((1 / Cc) * (-K * (Th t - Tc t))) (interior (Set.Icc 0 L)) t := by
+      (Cc⁻¹ * (-K * (Th t - Tc t))) (interior (Set.Icc 0 L)) t := by
     intro t ht
     have htIcc : t ∈ Set.Icc 0 L := interior_subset ht
     have hmem : Set.Icc 0 L ∈ nhds t := mem_interior_iff_mem_nhds.mp ht
     exact ((hTc' t htIcc).hasDerivAt hmem).hasDerivWithinAt
   have hnonpos : ∀ t ∈ interior (Set.Icc 0 L),
-      (1 / Cc) * (-K * (Th t - Tc t)) ≤ 0 := by
+      Cc⁻¹ * (-K * (Th t - Tc t)) ≤ 0 := by
     intro t ht
     have htIcc : t ∈ Set.Icc 0 L := interior_subset ht
     have hlt := IsCounterflowSolution.cold_lt_hot hCh hCc hK hin h t htIcc
     have hD : 0 < Th t - Tc t := sub_pos.mpr hlt
-    have h1 : (0 : ℝ) ≤ 1 / Cc := (div_pos zero_lt_one hCc).le
+    have h1 : (0 : ℝ) ≤ Cc⁻¹ := (inv_pos.mpr hCc).le
     have h2 : -K * (Th t - Tc t) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hK) hD.le
     exact mul_nonpos_of_nonneg_of_nonpos h1 h2
@@ -1178,29 +1076,23 @@ lemma IsCounterflowSolution.hot_bounds {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ �
   have h0mem : (0 : ℝ) ∈ Set.Icc 0 L := Set.left_mem_Icc.mpr hL
   have hLmem : L ∈ Set.Icc 0 L := Set.right_mem_Icc.mpr hL
   have hTh' : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Th y)
-      ((1 / Ch) * (-K * (Th t - Tc t))) (Set.Icc 0 L) t := by
-    intro t ht
-    have hH := (h.2.2 t ht).1
-    have h1 := hH.const_mul (1 / Ch)
-    have hfun : (fun y => (1 / Ch) * (Ch * Th y)) = (fun y => Th y) := by
-      funext y; rw [← mul_assoc, one_div_mul_cancel hCh0, one_mul]
-    rw [hfun] at h1
-    exact h1
+      (Ch⁻¹ * (-K * (Th t - Tc t))) (Set.Icc 0 L) t :=
+    fun t ht => hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).1
   have hcont : ContinuousOn Th (Set.Icc 0 L) :=
     fun t ht => (hTh' t ht).continuousWithinAt
   have hderiv : ∀ t ∈ interior (Set.Icc 0 L), HasDerivWithinAt (fun y => Th y)
-      ((1 / Ch) * (-K * (Th t - Tc t))) (interior (Set.Icc 0 L)) t := by
+      (Ch⁻¹ * (-K * (Th t - Tc t))) (interior (Set.Icc 0 L)) t := by
     intro t ht
     have htIcc : t ∈ Set.Icc 0 L := interior_subset ht
     have hmem : Set.Icc 0 L ∈ nhds t := mem_interior_iff_mem_nhds.mp ht
     exact ((hTh' t htIcc).hasDerivAt hmem).hasDerivWithinAt
   have hnonpos : ∀ t ∈ interior (Set.Icc 0 L),
-      (1 / Ch) * (-K * (Th t - Tc t)) ≤ 0 := by
+      Ch⁻¹ * (-K * (Th t - Tc t)) ≤ 0 := by
     intro t ht
     have htIcc : t ∈ Set.Icc 0 L := interior_subset ht
     have hlt := IsCounterflowSolution.cold_lt_hot hCh hCc hK hin h t htIcc
     have hD : 0 < Th t - Tc t := sub_pos.mpr hlt
-    have h1 : (0 : ℝ) ≤ 1 / Ch := (div_pos zero_lt_one hCh).le
+    have h1 : (0 : ℝ) ≤ Ch⁻¹ := (inv_pos.mpr hCh).le
     have h2 : -K * (Th t - Tc t) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hK) hD.le
     exact mul_nonpos_of_nonneg_of_nonpos h1 h2

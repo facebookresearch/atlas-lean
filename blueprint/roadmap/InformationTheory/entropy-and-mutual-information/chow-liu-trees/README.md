@@ -17,3 +17,11 @@
 - [Chow–Liu identity](divergence-eq.md)
 - [Nonnegativity of the Chow–Liu divergence](divergence-nonneg.md)
 - [Chow–Liu optimality](divergence-le-divergence-iff.md)
+
+## Laws of a dependence forest with prescribed pair tables
+
+- [Product of pair tables along a dependence forest](table-law.md)
+- [Nonnegativity of the product of pair tables along a dependence forest](table-law-nonneg.md)
+- [Total mass of the product of pair tables along a dependence forest](sum-table-law.md)
+- [Marginals of the product of pair tables along a dependence forest](sum-mul-table-law.md)
+- [Edge marginals of the product of pair tables along a dependence forest](sum-mul-table-law-of-parent.md)

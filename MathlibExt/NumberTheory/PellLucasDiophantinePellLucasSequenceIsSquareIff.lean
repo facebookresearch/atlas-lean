@@ -17,7 +17,7 @@ import Mathlib.Data.Int.GCD
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Data.Nat.Prime.Defs
 import MathlibExt.NumberTheory.PellLucasDiophantine
-import MathlibExt.NumberTheory.PellNumberSequence
+import MathlibExt.NumberTheory.PellNumberRecurrence
 
 
 /-!
@@ -58,9 +58,6 @@ private theorem qEqOneIff (n : ℕ) :
     omega
   · rintro (rfl | rfl) <;> rfl
 
-private theorem pRec (n : ℕ) : MetaMathlibExt.pellNumber (n + 2) =
-    2 * MetaMathlibExt.pellNumber (n + 1) + MetaMathlibExt.pellNumber n := rfl
-
 private theorem qpIdem (n : ℕ) :
     ((MetaMathlibExt.pellLucasSequence n : ℤ) ^ 2
         - 2 * (MetaMathlibExt.pellNumber n : ℤ) ^ 2 = (-1 : ℤ) ^ n) ∧
@@ -76,13 +73,13 @@ private theorem qpIdem (n : ℕ) :
     obtain ⟨h₁, h₁'⟩ := ih₁
     have hnew : (MetaMathlibExt.pellLucasSequence (n + 2) : ℤ) ^ 2 -
         2 * (MetaMathlibExt.pellNumber (n + 2) : ℤ) ^ 2 = (-1 : ℤ) ^ (n + 2) := by
-      rw [MetaMathlibExt.pellLucasSequence_succ_succ, pRec]
+      rw [MetaMathlibExt.pellLucasSequence_succ_succ, MetaMathlibExt.pellNumber_succ_succ]
       push_cast
       simp only [pow_succ] at h₁ ⊢
       linear_combination 4 * h₁ + 4 * h₀' + h₀
     refine ⟨hnew, ?_⟩
     rw [show n + 2 + 1 = (n + 1) + 2 by omega,
-      MetaMathlibExt.pellLucasSequence_succ_succ, pRec]
+      MetaMathlibExt.pellLucasSequence_succ_succ, MetaMathlibExt.pellNumber_succ_succ]
     push_cast
     simp only [pow_succ] at hnew ⊢
     linear_combination 2 * hnew + h₁'

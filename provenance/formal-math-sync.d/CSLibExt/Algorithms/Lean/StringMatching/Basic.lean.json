@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/StringMatching/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d38ce18450a4ee349d461b553048190cab3eff7991fad97fd36fe6ee6662cb0a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964); extract shared occurrence specification (decidableMatchAt, occurrences, mem_occurrences_iff) from Occurrences.lean for lightweight reuse; make the end-position characterization of a match public here as matchAt_iff_suffix_take, moved from a private lemma of FiniteAutomaton.lean, for reuse", "upstream_sha256": "c2f8fb7bc4ac76d674d4aa16c2aea9b7dd0d87eeff65b41edb302ffe910d7898"}
+  ]
+}

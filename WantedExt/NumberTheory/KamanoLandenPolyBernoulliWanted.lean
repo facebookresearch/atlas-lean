@@ -198,27 +198,6 @@ public theorem_wanted multiplePolylog_landen_connection {n : ℕ} (k : Compositi
       (-1 : ℝ) ^ k.length •
         ∑ k' : Composition n with k.boundaries ⊆ k'.boundaries, multiplePolylog k'.blocks
 
-/-- **Generalized Landen connection formula.** Let $g = (g_0, g_1, \dots, g_s)$ be Landen data,
-where $g_0$ has rows $(1, -1)$ and $(c_0, d_0)$ and each $g_i$ ($1 \le i \le s$) has rows
-$(a_i, b_i)$ and $(c_i, d_i)$ with $a_i d_i - b_i c_i \ne 0$. Let $\tilde g$ be the transformed
-data: $\tilde g_0$ has rows $(1, -1)$ and $(-d_0, -c_0)$, and $\tilde g_i = M g_i$, where $M$ is
-the matrix with rows $(1, 0)$ and $(c_0 - d_0, -1)$. For all $\beta, \gamma \in \mathbb{R}^s$ and
-every finite (possibly empty) sequence $\mathbf{k}$ of positive integers,
-$\mathrm{Li}_{\mathbf{k}}(g; (\beta, \gamma); \frac{z}{(c_0 - d_0) z - 1}) =
-\mathrm{Li}_{\mathbf{k}}(\tilde g; (\beta, \gamma); z)$ in $\mathbb{R}[[z]]$, where
-$\frac{z}{(c_0 - d_0) z - 1} = -\sum_{n \ge 0} (c_0 - d_0)^n z^{n+1}$ is substituted for $z$.
-
-The paper also assumes $g_0 \in \mathrm{GL}_2(\mathbb{R})$, that is $c_0 + d_0 \ne 0$; this is not
-needed. The invertibility of the $g_i$ is needed: with $a_i = c_i = 0$ the identity fails.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Theorem 2,
-Identity (8). -/
-public theorem_wanted generalizedMultiplePolylog_landen_connection (D : LandenData)
-    (hD : ∀ i, D.a i * D.d i - D.b i * D.c i ≠ 0) (β γ : Fin D.s → ℝ) {n : ℕ}
-    (k : Composition n) :
-    subst (-(X * mk fun m => (D.c₀ - D.d₀) ^ m)) (generalizedMultiplePolylog D β γ k.blocks) =
-      generalizedMultiplePolylog D.tilde β γ k.blocks
 
 /-- **Duality of multi-poly-Bernoulli-star numbers.** This duality is due to Imatomi. Let $k$
 be an index (a composition of a natural number $m$), let $k^\vee$ be its Hoffman dual, and let
@@ -244,27 +223,6 @@ public theorem_wanted multiPolyBernoulliStar_duality {m : ℕ} (k : Composition 
     (n : ℕ) :
     n.factorial * coeff n F = (-1 : ℝ) ^ n * (n.factorial * coeff n G)
 
-
-/-- **Sum formula for generalized poly-Bernoulli numbers $B_n$.** Let $g = (g_0, g_1, \dots, g_s)$
-be Landen data, let $\beta, \gamma \in \mathbb{R}^s$, let $\mu$ be a real number, and let $k \ge 1$
-and $n \ge 0$ be integers. Write $B_n$ and $C_n$ for Kamano's generalized poly-Bernoulli numbers of
-the second and first kind, $d(\mathbf{k})$ for the number of entries of an index $\mathbf{k}$, and
-$\{1\}^k = (1, \dots, 1)$ for the index of $k$ ones. Then
-$$\sum_{|\mathbf{k}| = k} \mu^{d(\mathbf{k}) - 1} B_n^{(\mathbf{k}, g, (\beta, \gamma))} =
-B_n^{((k), g, (\beta + \mu\gamma, \gamma))} =
-C_n^{(\{1\}^k, g, (\gamma, \beta + \mu\gamma))},$$
-where the sum runs over all compositions $\mathbf{k}$ of $k$, that is, all tuples of positive
-integers with sum $k$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Proposition 2,
-Identity (17). -/
-public theorem_wanted generalizedPolyBernoulliB_sum_formula (D : LandenData)
-    (β γ : Fin D.s → ℝ) (μ : ℝ) (k n : ℕ) (hk : 0 < k) :
-    ∑ c : Composition k, μ ^ (c.length - 1) * generalizedPolyBernoulliB D β γ c.blocks n =
-        generalizedPolyBernoulliB D (β + μ • γ) γ [k] n ∧
-      generalizedPolyBernoulliB D (β + μ • γ) γ [k] n =
-        generalizedPolyBernoulliC D γ (β + μ • γ) (List.replicate k 1) n
 
 end
 

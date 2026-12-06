@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/CommaDangerFinal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d7fba2750afbc50f7f11f050987ba2e5a2821dc5ecfee1ca38943949440ea0d", "rationale": "Prove Dougherty-Bliss and Ter-Saakov Lemma 6 via the leading digit below the cutoff and the base-digit decomposition of the offset; move the completed result and its supporting definition and example without changing their statements. Also: Move the comma map and reduced graph with their examples, and prove the two degree bounds in Lemma 10. Also: Use the documented comma API and characterize binary reduced edges by their sole phase and two possible offsets. Also: Follow Mathlib naming, clarify the scope and cutoff, and express cycle sums using the sum of their leading coefficients. Also: State the residue formula for the comma cycle sum explicitly."}
+  ]
+}

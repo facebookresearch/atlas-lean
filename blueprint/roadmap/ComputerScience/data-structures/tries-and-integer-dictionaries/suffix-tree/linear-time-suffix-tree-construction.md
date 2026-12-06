@@ -26,7 +26,7 @@ $O(|T|)$ time by counting sort.
 
 - [Suffix-array construction by the DC3 algorithm](../suffix-array/dc3-suffix-array-construction.md)
 - [Kasai's algorithm computes the LCP array](../suffix-array/kasai-suffix-array.md)
-- [Kasai's algorithm runs in linear time](../suffix-array/construction-time-of-suffix-arrays-lcp-arrays-and-suffix-trees.md)
+- [Kasai's algorithm has cost at most $4n$](../suffix-array/construction-time-of-suffix-arrays-lcp-arrays-and-suffix-trees.md)
 - [Suffix tree from the suffix array and the LCP array](suffix-tree-from-suffix-and-lcp-arrays.md)
 - [Running time of counting sort](../../../sorting-and-searching/counting-sort/counting-sort-time.md)
 
