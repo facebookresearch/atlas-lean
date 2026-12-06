@@ -22963,6 +22963,7 @@
   "WantedExt/Biology/SingleBindingEquilibriumWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Quasi-steady-state binding in cell-free gene expression", "folder": "quasi-steady-state-binding-in-cell-free-gene-expression"},
   "WantedExt/Biology/SingleCausalProfileLikelihoodWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/SmallNoiseStochasticGrowthWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/SparseGroupLassoExpressionImputationWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Imputation of association summary statistics"},
   "WantedExt/Biology/SpatialMultimodalPCAPosteriorWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
   "WantedExt/Biology/SpecimenPoolingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/StandardizedRiskDifferenceWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions", "folder": "scale-dependence-of-gene-environment-interactions"},
