@@ -2,7 +2,7 @@
 
 Topics added since this subject's fields were last revised.
 
-- [Hidden Markov MLEConsistency](hidden-markov-mleconsistency/README.md)
+- [Maximum likelihood from a finite hidden Markov sequence](hidden-markov-mleconsistency/README.md)
 - [Crooks Fluctuation Theorem](crooks-fluctuation-theorem/README.md)
 - [Current Fluctuation Bound](current-fluctuation-bound/README.md)
 - [Freely Jointed Chain](freely-jointed-chain/README.md)
