@@ -15,13 +15,12 @@ public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerron
 
 Let `A` be a real square matrix with positive entries, and `w` a vector with positive entries such
 that `A w = r w`. Every nonzero real eigenvector of `A` with nonnegative entries has the eigenvalue
-`r` and is a positive multiple of `w`, and `r` is the Perron root of `A`: it is positive, and every
-complex eigenvalue of `A` has modulus at most `r`.
+`r` and is a positive multiple of `w`. When the index type is nonempty, `r` is the Perron root of
+`A`: it is positive, and every complex eigenvalue of `A` has modulus at most `r`.
 
 ## Main results
 
-* `MetaMathlibExt.Matrix.isIrreducible_of_pos`, `MetaMathlibExt.Matrix.isSupportIrreducible_of_pos`:
-  a matrix with positive entries is irreducible, in both senses.
+* `MetaMathlibExt.Matrix.isIrreducible_of_pos`: a matrix with positive entries is irreducible.
 * `MetaMathlibExt.Matrix.eigenvalue_eq_and_exists_pos_smul_of_pos`: the nonnegative nonzero
   eigenvectors of `A` are the positive multiples of `w`, with the eigenvalue `r`.
 * `MetaMathlibExt.Matrix.pos_and_norm_le_of_mem_spectrum_of_pos`: `r > 0`, and `‖μ‖ ≤ r` for
@@ -47,18 +46,6 @@ theorem isIrreducible_of_pos [Finite ι] (hA : ∀ i j, 0 < A i j) : A.IsIrreduc
   exact (Matrix.isIrreducible_iff_exists_pow_pos fun i j => (hA i j).le).2
     fun i j => ⟨1, one_pos, by simpa using hA i j⟩
 
-omit [Fintype ι] in
-/-- **A positive matrix is support-irreducible.** A real square matrix whose entries are all
-positive is support-irreducible in the sense of `IsSupportIrreducible`.
-
-Source: derived here: two distinct indices are joined by one nonzero off-diagonal entry. -/
-theorem isSupportIrreducible_of_pos (hA : ∀ i j, 0 < A i j) : IsSupportIrreducible A :=
-  fun i j => by
-    by_cases h : i = j
-    · subst h
-      exact Relation.ReflTransGen.refl
-    · exact Relation.ReflTransGen.single ⟨h, (hA i j).ne'⟩
-
 /-- **Nonnegative eigenvectors of a positive matrix.** Let `A` be a real square matrix with
 positive entries on a finite index type, and `w` a vector with positive entries such that
 `A w = r w`. If `u` is a nonzero vector with nonnegative entries and `A u = μ u`, then `μ = r` and
@@ -71,7 +58,7 @@ Source: derived here: a positive left eigenvector of `A`, from
 theorem eigenvalue_eq_and_exists_pos_smul_of_pos (hA : ∀ i j, 0 < A i j) {r μ : ℝ}
     {w u : ι → ℝ} (hw : ∀ i, 0 < w i) (hAw : A *ᵥ w = r • w) (hu : ∀ i, 0 ≤ u i)
     (hu0 : u ≠ 0) (hAu : A *ᵥ u = μ • u) : μ = r ∧ ∃ c : ℝ, 0 < c ∧ u = c • w := by
-  have hirr := isSupportIrreducible_of_pos hA
+  have hirr : IsSupportIrreducible A := .of_forall_ne_zero fun i j _ => (hA i j).ne'
   have hW : ∀ i j, i ≠ j → 0 ≤ A i j := fun i j _ => (hA i j).le
   obtain ⟨k, hk⟩ : ∃ k, u k ≠ 0 := Function.ne_iff.1 hu0
   have huk : 0 < u k := lt_of_le_of_ne (hu k) (Ne.symm hk)

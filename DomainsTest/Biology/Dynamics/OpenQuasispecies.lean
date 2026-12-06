@@ -61,7 +61,7 @@ example : ∀ μ ∈ spectrum ℂ ((diagonal (![1, 1] : Fin 2 → ℝ)⁻¹ * (Q
 
 -- Every nonzero nonnegative steady state has total size `ln 2` and mean fitness `2`.
 example (u : Fin 2 → ℝ) (hu : ∀ i, 0 ≤ u i) (hu0 : u ≠ 0)
-    (hF : field Q ![2, 2] ![1, 1] 1 u = 0) :
+    (hF : openQuasispeciesField Q ![2, 2] ![1, 1] 1 u = 0) :
     ∑ i, u i = Real.log 2 ∧
       (∑ i, (![2, 2] : Fin 2 → ℝ) i * u i) / ∑ i, (![1, 1] : Fin 2 → ℝ) i * u i = 2 := by
   obtain ⟨-, -, h⟩ := steady_state_perron (Q := Q) (m := ![2, 2]) (d := ![1, 1]) hQ hd one_pos
@@ -70,23 +70,25 @@ example (u : Fin 2 → ℝ) (hu : ∀ i, 0 ≤ u i) (hu0 : u ≠ 0)
   exact ⟨by simpa using hS, hf⟩
 
 -- Exactly one with total size `ln 2`, and not exactly one with total size `ln 3`.
-example : ∃! u : Fin 2 → ℝ, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧ field Q ![2, 2] ![1, 1] 1 u = 0 ∧
+example : ∃! u : Fin 2 → ℝ, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧
+    openQuasispeciesField Q ![2, 2] ![1, 1] 1 u = 0 ∧
     ∑ i, u i = 1⁻¹ * Real.log 2 := by
   obtain ⟨-, -, h⟩ := steady_state_perron (Q := Q) (m := ![2, 2]) (d := ![1, 1]) hQ hd one_pos
   exact ((h (fun i j => by rw [entries]; norm_num) 2 _ hd (perron 2)).2.1 2 (by norm_num)).2 rfl
 
-example : ¬ ∃! u : Fin 2 → ℝ, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧ field Q ![2, 2] ![1, 1] 1 u = 0 ∧
+example : ¬ ∃! u : Fin 2 → ℝ, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧
+    openQuasispeciesField Q ![2, 2] ![1, 1] 1 u = 0 ∧
     ∑ i, u i = 1⁻¹ * Real.log 3 := by
   obtain ⟨-, -, h⟩ := steady_state_perron (Q := Q) (m := ![2, 2]) (d := ![1, 1]) hQ hd one_pos
   rw [(h (fun i j => by rw [entries]; norm_num) 2 _ hd (perron 2)).2.1 3 (by norm_num)]
   norm_num
 
 -- The bound `∑_i m_i ≤ 4` gives total size at most `ln 4`, since `min_i d_i = 1`.
-example (u : Fin 2 → ℝ) (hu : ∀ i, 0 ≤ u i) (hF : field Q ![2, 2] ![1, 1] 1 u = 0) :
+example (u : Fin 2 → ℝ) (hu : ∀ i, 0 ≤ u i) (hF : openQuasispeciesField Q ![2, 2] ![1, 1] 1 u = 0) :
     ∑ i, u i ≤ Real.log 4 := by
   obtain ⟨-, -, h⟩ := steady_state_perron (Q := Q) (m := ![2, 2]) (d := ![1, 1]) hQ hd one_pos
   have hb := (h (fun i j => by rw [entries]; norm_num) 2 _ hd (perron 2)).2.2.2.2 4
-    (fun i => by fin_cases i <;> simp) (by simp [Fin.sum_univ_two]; norm_num) (by norm_num) u hu hF
+    (by simp [Fin.sum_univ_two]; norm_num) (by norm_num) u hu hF
   have hmin : Finset.univ.inf' Finset.univ_nonempty (![1, 1] : Fin 2 → ℝ) = 1 :=
     le_antisymm (Finset.inf'_le _ (Finset.mem_univ 0))
       (Finset.le_inf' _ _ fun i _ => by fin_cases i <;> simp)
@@ -94,7 +96,8 @@ example (u : Fin 2 → ℝ) (hu : ∀ i, 0 ≤ u i) (hF : field Q ![2, 2] ![1, 1
 
 -- Replication rates `1/4`: the eigenvalue `1/4` is below `1`, and no nonzero nonnegative steady
 -- state exists.
-example : ¬ ∃ u : Fin 2 → ℝ, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧ field Q ![1 / 4, 1 / 4] ![1, 1] 1 u = 0 := by
+example : ¬ ∃ u : Fin 2 → ℝ, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧
+    openQuasispeciesField Q ![1 / 4, 1 / 4] ![1, 1] 1 u = 0 := by
   obtain ⟨-, -, h⟩ :=
     steady_state_perron (Q := Q) (m := ![1 / 4, 1 / 4]) (d := ![1, 1]) hQ hd one_pos
   rw [(h (fun i j => by rw [entries]; norm_num) (1 / 4) _ hd (perron (1 / 4))).2.2.1]
