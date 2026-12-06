@@ -6,7 +6,9 @@ At modulus $q = 2^w$: a uniform residue is obtained exactly from $w$ fair bits, 
 
 For a power-of-two modulus the binary expansion of $w$ bits is a bijection onto $\mathbb{Z}_{2^w}$. For general $q$, the reduction modulo $q$ of a uniform integer below $2^{b}$ hits each residue $\lfloor 2^b/q\rfloor$ or $\lceil 2^b/q \rceil$ times.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
 - [The centered binomial distribution](../module-lattice-encryption/centered-binomial-distribution.md)
