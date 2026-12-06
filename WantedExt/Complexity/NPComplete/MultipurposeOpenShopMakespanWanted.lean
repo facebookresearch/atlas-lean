@@ -26,10 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopMakespanDefs
 
 @[expose] public section
 
@@ -55,16 +52,16 @@ crediting an unpublished result of Lenstra. It contains OPEN-SHOP SCHEDULING ([S
 `OpenShopSchedulingWanted`) as the case `r = m`, `μ_j = {M_j}`; Garey and Johnson record that case
 as NP-complete for `m = 3` (Gonzalez and Sahni 1976) and in the strong sense for arbitrary `m`
 (Lenstra 1977). The MPM open shop is Brucker's (Chapter 10), as stated in
-`MultipurposeOpenShopPrecedenceMakespanWanted`: the schedule is that module's
+`MultipurposeOpenShopPrecedenceMakespanDefs`: the schedule is that module's
 `IsMPMOpenShopSchedule` (operation `(i, s)` gets a start time `σ i s` and a machine `a i s ∈ μ_s`;
 two operations of one job, and two operations on one machine, occupy disjoint intervals
 `[σ i s, σ i s + p_is)`), and `completionTime` (the latest completion of a job's operations) is
-that of `MultipurposeFlowShopPrecedenceMakespanWanted`. The instance type
+that of `MultipurposeFlowShopPrecedenceMakespanDefs`. The instance type
 (`m`, `[μ_1, …, μ_r]`, one list `[p_i1, …, p_ir]` of processing times per job, `K`), the jobs, the
-stages and `processingTime` are those of `MultipurposeFlowShopThreeJobsWanted` (`FMPM|n = 3|C_max`,
+stages and `processingTime` are those of `MultipurposeFlowShopThreeJobsDefs` (`FMPM|n = 3|C_max`,
 whose data are the same; the type is exposed here as `MultipurposeOpenShopMakespanInstance`);
 `WellFormed` is that module's well-formedness without its condition
-`n = 3`, with nonempty machine sets as in `MultipurposeOpenShopPrecedenceMakespanWanted`. With
+`n = 3`, with nonempty machine sets as in `MultipurposeOpenShopPrecedenceMakespanDefs`. With
 integer data, integer start times lose no generality. Binary encoding of all numbers. Membership
 in NP: the machines and start times (each at most `K`) are a certificate checked in polynomial
 time.
@@ -77,33 +74,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the number of machines `m`, the stage machine sets `[μ_1, …, μ_r]`, one list
-`[p_i1, …, p_ir]` of processing times per job (any number of jobs), and the bound `K` (the
-instance type of `MultipurposeFlowShopThreeJobsWanted`). -/
-abbrev MultipurposeOpenShopMakespanInstance := MultipurposeFlowShopThreeJobsInstance
-
-/-- Well-formedness of an instance: the machine environment is well formed (`StagesWellFormed`:
-at least one stage, machine indices below `m`, pairwise different machine sets), every machine
-set is nonempty, and every job lists one processing time per stage. -/
-def WellFormed (i : MultipurposeOpenShopMakespanInstance) : Prop :=
-  StagesWellFormed i.1 i.2.1 ∧ (∀ M ∈ i.2.1, M ≠ []) ∧
-    ∀ job ∈ i.2.2.1, job.length = i.2.1.length
-
-/-- Some MPM open-shop schedule of the jobs has makespan at most `K`. -/
-def MultipurposeOpenShopMakespanFeasible (i : MultipurposeOpenShopMakespanInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, ∃ a : Job i → Stage i → Fin i.1,
-    IsMPMOpenShopSchedule i.1 i.2.1 (processingTime i) σ a ∧
-      ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2
-
-open Classical in
-/-- `OMPM||C_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeOpenShopMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeOpenShopMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeOpenShopMakespanFeasible i)
-  | none => false
 
 /-- **`OMPM||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
