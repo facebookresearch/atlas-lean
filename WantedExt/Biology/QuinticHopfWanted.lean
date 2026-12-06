@@ -30,8 +30,8 @@ the amplitude $r$. -/
 def radialSlope (lam β r : ℝ) : ℝ := -5 * r ^ 4 + 3 * lam * r ^ 2 + β
 
 /-- The candidate squared amplitudes $(\lambda \pm \sqrt{\lambda^2 + 4\beta})/2$, with $+$ for the
-outer one: the roots in $r^2$ of $r^4 - \lambda r^2 - \beta = 0$. The square root of a negative
-number is taken to be $0$. -/
+outer one; when $\lambda^2 + 4\beta \ge 0$ they are the roots in $r^2$ of
+$r^4 - \lambda r^2 - \beta = 0$. The square root of a negative number is taken to be $0$. -/
 noncomputable def squaredAmplitude (lam β : ℝ) (outer : Bool) : ℝ :=
   (lam + (if outer then 1 else -1) * Real.sqrt (lam ^ 2 + 4 * β)) / 2
 
@@ -82,15 +82,16 @@ refers to forward solutions $r(t) \ge 0$ of $\dot r = g(r)$. Then:
   of $\dot r = g(r)$; it stays nonnegative, stays positive if $r_0 > 0$, and is bounded; and
   $r(t) e^{i(\omega_0 t + \varphi_0)}$ solves the planar system.
 * A positive $a$ is an equilibrium of $g$ exactly when $a^4 - \lambda a^2 - \beta = 0$, that is,
-  when $\lambda^2 + 4\beta \ge 0$ and $a^2$ is one of the two candidate squared amplitudes; a
-  positive candidate squared amplitude gives a positive equilibrium $a_\pm$. The derivative of
+  when $\lambda^2 + 4\beta \ge 0$ and $a^2$ is one of the two candidate squared amplitudes; when
+  $\lambda^2 + 4\beta \ge 0$, a positive candidate squared amplitude gives a positive equilibrium
+  $a_\pm$. The derivative of
   $g$ is $-5r^4 + 3\lambda r^2 + \beta$. Positive equilibria are isolated and give circular
   periodic orbits $a e^{i(\omega_0 t + \varphi_0)}$ of period $2\pi / |\omega_0|$, which are not
   constant.
-* Supercritical case. If $\lambda < 0$ and $\beta \le 0$, the origin is globally stable. If
-  $\beta > 0$, the only positive equilibrium is $a_+$, with $g'(a_+) < 0$; it attracts every
-  positive initial amplitude, and the origin is unstable. For $\lambda < 0$, $a_+ \to 0$ and
-  $a_+^2 / (\beta / |\lambda|) \to 1$ as $\beta \to 0^+$.
+* Supercritical case. If $\lambda < 0$ and $\beta \le 0$, the origin is globally stable. For
+  every $\lambda$ and $\beta > 0$, the only positive equilibrium is $a_+$, with $g'(a_+) < 0$; it
+  attracts every positive initial amplitude, and the origin is unstable. For $\lambda < 0$,
+  $a_+ \to 0$ and $a_+^2 / (\beta / |\lambda|) \to 1$ as $\beta \to 0^+$.
 * Subcritical case, $\lambda > 0$. If $\beta < -\lambda^2/4$, the origin is globally stable and
   there is no positive equilibrium. The system is bistable (asymptotically stable origin and an
   asymptotically stable positive equilibrium) exactly when $\lambda > 0$ and
