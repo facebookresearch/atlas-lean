@@ -164532,6 +164532,7 @@
 "WantedExt.AlgebraicGeometry.HodgeTateComparison.etaleGalois_one": "0e5390c1b37d1c46",
 "WantedExt.AlgebraicGeometry.HodgeTateComparison.hodgeTateComparison": "92acc98833d78531",
 "WantedExt.AlgebraicGeometry.HomogeneousResultantWanted.exists_homogeneousResultant": "bd3682ad99a4182e",
+"WantedExt.AlgebraicGeometry.IdealSquareNorm.absNorm_sq_and_log_of_sq_eq_span_intCast": "ccf549cb94fb3beb",
 "WantedExt.AlgebraicGeometry.IndSheafAlphaBetaWanted.actual_beta_unit_iso": "b0cbbd2a5f1e0118",
 "WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests.actual_bounded_tensor_source": "b986bbf161269914",
 "WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests.actual_closed_boundary_bounded": "ae753d103a9dd0aa",
