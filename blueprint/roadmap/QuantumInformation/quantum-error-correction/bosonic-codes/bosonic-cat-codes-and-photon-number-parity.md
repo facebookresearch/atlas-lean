@@ -20,10 +20,6 @@ $$
 
 with normalizing factors $\mathcal{N}_0, \mathcal{N}_1 > 0$. Because $a|0_L\rangle$ and $a|1_L\rangle$ lie in the odd-parity eigenspace $\Pi = -1$ ($n \equiv 3, 1 \pmod 4$), measuring $\Pi$ detects a single-photon loss without distinguishing logical states.
 
-## Expansion
-
-Derived here, not stated in a cited source: $\langle \mathcal{C}_\alpha^+ | \mathcal{C}_{i\alpha}^+ \rangle = \cos(\alpha^2)/\cosh(\alpha^2) \in (-1, 1)$ for all $\alpha > 0$, since $|\cos(\alpha^2)| \le 1 < \cosh(\alpha^2)$, so $\mathcal{N}_0 = (2(1 + \cos(\alpha^2)/\cosh(\alpha^2)))^{-1/2}$ and $\mathcal{N}_1 = (2(1 - \cos(\alpha^2)/\cosh(\alpha^2)))^{-1/2}$.
-
 ## Depends on
 
 - [Weyl displacement operators and phase-space commutation relations](weyl-displacement-operators-and-phase-space-commutation.md)

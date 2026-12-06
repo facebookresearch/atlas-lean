@@ -16,16 +16,6 @@ $$
 
 Consequently, the remaining Knill–Laflamme condition is $\langle 0_L | a^\dagger a | 0_L \rangle = \langle 1_L | a^\dagger a | 1_L \rangle$, and suitable amplitudes $\alpha$ equalize the two mean photon numbers (Li et al., who give $\langle C^n | \hat{n} | C^n \rangle = \alpha^2 N_{n-1}/N_n$, of which the display above is the $d = 2$ instance).
 
-## Expansion
-
-Derived here, not stated in a cited source: the exact Knill–Laflamme condition $\langle 0_L | a^\dagger a | 0_L \rangle = \langle 1_L | a^\dagger a | 1_L \rangle$ holds if and only if
-
-$$
-\tan(\alpha^2) = -\tanh(\alpha^2),
-$$
-
-which has infinitely many positive solutions (the smallest being $\alpha^2 \approx 2.36502$, $\alpha \approx 1.53786$). Away from these sweet spots, $|\langle 0_L | \hat{n} | 0_L \rangle - \langle 1_L | \hat{n} | 1_L \rangle| = O(\alpha^2 e^{-\alpha^2})$ vanishes exponentially in $\alpha^2$.
-
 ## Proof sketch
 
 Write the unnormalized Fock projections $P_k|\alpha\rangle = \sum_{m=0}^{\infty} \frac{\alpha^{4m+k}}{\sqrt{(4m+k)!}}|4m+k\rangle$ for $k \in \{0, 1, 2, 3\}$ with squared norms $N_0(\alpha^2) = \frac{1}{2}(\cosh \alpha^2 + \cos \alpha^2)$, $N_1(\alpha^2) = \frac{1}{2}(\sinh \alpha^2 + \sin \alpha^2)$, $N_2(\alpha^2) = \frac{1}{2}(\cosh \alpha^2 - \cos \alpha^2)$, and $N_3(\alpha^2) = \frac{1}{2}(\sinh \alpha^2 - \sin \alpha^2)$ (times $e^{-\alpha^2}$). Since $a|0_L\rangle$ has squared norm $\alpha^2 N_3 / N_0$ and $a|1_L\rangle$ has squared norm $\alpha^2 N_1 / N_2$, equality $N_3 / N_0 = N_1 / N_2$ expands to $(\sinh \alpha^2 - \sin \alpha^2)(\cosh \alpha^2 - \cos \alpha^2) = (\sinh \alpha^2 + \sin \alpha^2)(\cosh \alpha^2 + \cos \alpha^2)$, which simplifies to $\sinh(\alpha^2)\cos(\alpha^2) + \cosh(\alpha^2)\sin(\alpha^2) = 0$, i.e. $\tan(\alpha^2) = -\tanh(\alpha^2)$.
