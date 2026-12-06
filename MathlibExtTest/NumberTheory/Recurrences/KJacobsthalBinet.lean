@@ -55,3 +55,21 @@ example :
   have h := (kJacobsthal_binet_identities 0 2).2.2
   norm_num at h
   exact h
+
+-- The zero parameter gives first terms (1, 0) and second terms (0, 4).
+example :
+    let L := kJacobsthalParams 0
+    2 * lucasU L 2 = lucasU L 1 * lucasV L 1 + lucasU L 1 * lucasV L 1 ∧
+      2 * lucasV L 2 = lucasV L 1 * lucasV L 1 + 8 * lucasU L 1 * lucasU L 1 := by
+  dsimp only
+  norm_num [lucasU_one, lucasV_one, (kJacobsthalParams_p_q _).1,
+    lucasU_kJacobsthalParams_two, lucasV_kJacobsthalParams_two]
+
+-- The ordinary Jacobsthal case gives first terms (1, 1) and second terms (1, 5).
+example :
+    2 * U₂ = U₁ * V₁ + U₁ * V₁ ∧ 2 * V₂ = V₁ * V₁ + 9 * U₁ * U₁ := by
+  norm_num [lucasU_one, lucasV_one, (kJacobsthalParams_p_q _).1,
+    lucasU_kJacobsthalParams_two, lucasV_kJacobsthalParams_two]
+
+example : 2 * V₂ = V₁ * V₁ + 9 * U₁ * U₁ := by
+  simpa using (kJacobsthal_add_formulas 1 1 1).2
