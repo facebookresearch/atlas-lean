@@ -25,17 +25,13 @@ separation.
 
 Graduate electrochemistry of intercalation electrodes. The model describes the voltage profiles of Li-ion electrode materials, from solid-solution (sloping) to phase-separating (flat) behaviour, and is the thermodynamic starting point for intercalation pseudocapacitance in layered hosts such as conductive coordination polymers and layered organic cathodes.
 
-## Depends on
-
-- [Entropy of mixing of a binary mixture](../entropy-heat-engines-and-the-third-law/entropy-of-mixing-binary.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A model definition. $\mu=g'$ by direct differentiation, and $\ln\frac{x}{1-x}=2\operatorname{artanh}(2x-1)$. The ideal case comes from counting the $\binom{N_s}{N}$ arrangements with Stirling's formula (Lecture 7); the interaction term is the mean-field enthalpy of mixing (Lecture 11, Eqs. (1)–(3); Bazant, Eqs. (59)–(60)).
+
+Statement prerequisites:
+
+- [Entropy of mixing of a binary mixture](../entropy-heat-engines-and-the-third-law/entropy-of-mixing-binary.md)
 
 ## Sources
 
