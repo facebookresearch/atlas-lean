@@ -12,7 +12,9 @@ $$A = \begin{pmatrix} a_{11} & a^{\mathsf T} \\ a & A_{22} \end{pmatrix}, \qquad
 
 Then $A = R^{\mathsf T} R$ is equivalent to $r_{11}^2 = a_{11}$, $r_{11} r = a$ and $R_{22}^{\mathsf T} R_{22} = A_{22} - r r^{\mathsf T} = A_{22} - a a^{\mathsf T}/a_{11}$. Positive definiteness gives $a_{11} = e_1^{\mathsf T} A e_1 > 0$, so $r_{11} > 0$ forces $r_{11} = \sqrt{a_{11}}$ and $r = a/r_{11}$. The Schur complement $A_{22} - a a^{\mathsf T}/a_{11}$ is symmetric positive definite (apply the Schur complement result to $A$ with its first row and column moved last), and by the induction hypothesis it has exactly one factor $R_{22}$ of the required form. Hence $R$ exists and every step of its construction was forced.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Schur complement of a positive-definite block matrix is positive definite](../../positive-definite-matrices/positive-definiteness-of-schur-complements/schur-complement-pos-def.md)
 
