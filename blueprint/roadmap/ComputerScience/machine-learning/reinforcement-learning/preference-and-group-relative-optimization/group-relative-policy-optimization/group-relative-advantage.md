@@ -12,14 +12,6 @@ $$\hat A_i = \frac{r_i - \bar r}{\sqrt{s^2 + \varepsilon}}, \qquad \bar r = \fra
 
 with $s^2 = \frac{1}{G} \sum_{j=1}^{G} (r_j - \bar r)^2$ the empirical variance with divisor $G$. The original GRPO formulation takes $\varepsilon = 0$, $\hat A_i = (r_i - \bar r)/s$, and in outcome supervision assigns $\hat A_i$ to every token of response $y_i$. The sources do not fix whether $s^2$ divides by $G$ or by $G - 1$; this page fixes the divisor $G$, the plug-in counterpart of $\sigma_{\alpha,r}(x)^2$. With divisor $G - 1$ the estimate changes by a factor depending on $G$ and on $s$ (exactly the factor $\sqrt{(G-1)/G}$ when $\varepsilon = 0$ and $s>0$).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The centred rewards sum to zero, $\sum_i (r_i - \bar r) = 0$, hence $\sum_i \hat A_i = 0$; group-based objectives often work with the centred advantage $r_i - \bar r$ and move the factor $1/s$ into per-response weights. In a zero-variance group, $r_1 = \dots = r_G$, every centred reward vanishes: with $\varepsilon > 0$ every $\hat A_i$ is $0$, while with $\varepsilon = 0$ the quotient is $0/0$ and needs a convention, either setting it to $0$ or discarding the prompt. Mroueh et al. mask prompts whose population variance under the current policy is zero, and note that masking on the variance estimated from a finite group introduces a bias, especially for small $G$.
