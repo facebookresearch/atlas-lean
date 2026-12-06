@@ -37611,7 +37611,7 @@
 "Cslib.IMP.OwickiGries.ProofOutline": "617d1e12cbe59700",
 "Cslib.IMP.ProbabilisticProgram": "6f7af1501fc911da",
 "Cslib.IMP.ProbabilisticProgram.IsFullyProbabilistic": "8e7438adccccc410",
-"Cslib.IMP.ProbabilisticProgram.demonicStepCost": "0c8b755f166cbccf",
+"Cslib.IMP.ProbabilisticProgram.demonicStepCost": "cb48773a2f9687dd",
 "Cslib.IMP.ProbabilisticProgram.isFullyProbabilistic_assign": "5f499fea96da3eb7",
 "Cslib.IMP.ProbabilisticProgram.isFullyProbabilistic_empty": "388a465e3aabef5b",
 "Cslib.IMP.ProbabilisticProgram.isFullyProbabilistic_halt": "ce0ff38eab4b9bd1",
