@@ -37,27 +37,31 @@ set_option autoImplicit false
 
 namespace Cslib.Decidability.MailboxSynchronizability
 
-/-- A message `(p, q, a)`: sender `p`, receiver `q` and content `a`. -/
+/-- A message `(p, q, a)`: sender `p`, receiver `q` and content `a`, all natural numbers. -/
 abbrev Message := ℕ × ℕ × ℕ
 
 /-- An action `(b, m)`: the send `p!q a` of `m = (p, q, a)` if `b = true`, the receive
 `q?p a` of `m` if `b = false`. -/
 abbrev Action := Bool × Message
 
-/-- A transition `(s, act, s')` from state `s` to state `s'` labeled by `act`. -/
+/-- A transition `(s, act, s')` from state `s` to state `s'` labeled by `act`; states are
+natural numbers. -/
 abbrev Transition := ℕ × Action × ℕ
 
 /-- A finite automaton `(s₀, δ, F)`: initial state, transitions and final states. -/
 abbrev Automaton := ℕ × List Transition × List ℕ
 
-/-- A network of communicating automata: participant `p` runs the `p`-th automaton. -/
+/-- A network of communicating automata: the participants of a network of `n` automata are
+`0, …, n - 1`, and participant `p` runs the automaton at index `p`. -/
 abbrev Network := List Automaton
 
-/-- The automaton of participant `p` (the empty automaton for `p` outside the network). -/
+/-- **Automaton of a participant.** The automaton of participant `p` (the empty automaton for
+`p` outside the network). -/
 def automaton (N : Network) (p : ℕ) : Automaton := N.getD p (0, [], [])
 
-/-- Well-formed networks (Definition 2.1): every transition of participant `p` is a send by `p`
-or a receive by `p` of a message whose sender and receiver are distinct participants. -/
+/-- Well-formed networks (Section 2 and Definition 2.1): every transition of participant `p` is a
+send by `p` or a receive by `p` of a message whose sender and receiver are distinct
+participants. -/
 def WellFormed (N : Network) : Prop :=
   ∀ p < N.length, ∀ (s : ℕ) (b : Bool) (m : Message) (s' : ℕ),
     (s, (b, m), s') ∈ (automaton N p).2.1 →
@@ -87,7 +91,7 @@ inductive MailboxStep (N : Network) : MailboxConfig → Action → MailboxConfig
       MailboxStep N c (false, m)
         ⟨Function.update c.state m.2.1 s', Function.update c.buffer m.2.1 rest⟩
 
-/-- `MailboxRun N c e c'`: the mailbox system goes from `c` to `c'` performing the actions `e`. -/
+/-- A run of the mailbox system from `c` to `c'` performing the actions `e`. -/
 inductive MailboxRun (N : Network) : MailboxConfig → List Action → MailboxConfig → Prop
   | nil (c : MailboxConfig) : MailboxRun N c [] c
   | cons {c c' c'' : MailboxConfig} {act : Action} {e : List Action} :
@@ -117,8 +121,8 @@ inductive SyncStep (N : Network) : (ℕ → ℕ) → Message → (ℕ → ℕ) �
       (h₂ : (st m.2.1, (false, m), s₂) ∈ (automaton N m.2.1).2.1) :
       SyncStep N st m (Function.update (Function.update st m.1 s₁) m.2.1 s₂)
 
-/-- `SyncRun N st w st'`: the synchronous system goes from `st` to `st'` exchanging the
-messages `w`, one synchronous send-receive step per message. -/
+/-- A run of the synchronous system from the states `st` to `st'` exchanging the messages `w`,
+one synchronous send-receive step per message. -/
 inductive SyncRun (N : Network) : (ℕ → ℕ) → List Message → (ℕ → ℕ) → Prop
   | nil (st : ℕ → ℕ) : SyncRun N st [] st
   | cons {st st' st'' : ℕ → ℕ} {m : Message} {w : List Message} :
