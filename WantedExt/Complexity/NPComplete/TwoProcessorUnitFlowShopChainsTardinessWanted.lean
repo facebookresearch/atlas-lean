@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Logic.Relation
+public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitFlowShopChainsTardinessDefs
 
 @[expose] public section
 
@@ -48,7 +45,7 @@ This is `F2|pᵢⱼ = 1; chains|∑ Tᵢ` in the three-field notation. Since eve
 `1`, processing times are not part of the instance. A schedule is given by the starting times
 `s₁ j`, `s₂ j ∈ ℤ₀⁺` of the two operations of job `j`; non-overlap of two distinct jobs'
 operations on one machine is `s + 1 ≤ s'` or `s' + 1 ≤ s` (the form of
-`FlowShopSchedulingWanted`), job `k` starts at `s₁ k` and job `j` completes at
+`FlowShopScheduling`), job `k` starts at `s₁ k` and job `j` completes at
 `Cⱼ = s₂ j + 1`, and `max(0, Cⱼ - dⱼ)` is the truncated subtraction `Cⱼ - dⱼ` of `ℕ`.
 
 The chains are given by the list of their arcs `(j, k)`, `j` the immediate predecessor of `k`.
@@ -66,53 +63,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the due dates, job `j` having the `j`-th listed due date `dⱼ`, the arcs
-`(j, k)` of the chains (`j` the immediate predecessor of `k`), and the bound `K`. -/
-abbrev TwoProcessorUnitFlowShopChainsTardinessInstance := List ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The jobs of the instance, `Fin n` for `n` listed due dates. -/
-abbrev Job (i : TwoProcessorUnitFlowShopChainsTardinessInstance) : Type := Fin i.1.length
-
-/-- The due date `dⱼ` of job `j`. -/
-def dueDate (i : TwoProcessorUnitFlowShopChainsTardinessInstance) (j : Job i) : ℕ := i.1.get j
-
-/-- The arc relation of the chains: `j` is the immediate predecessor of `k` when the pair
-`(j, k)` is listed. -/
-def Arc (i : TwoProcessorUnitFlowShopChainsTardinessInstance) (j k : Job i) : Prop :=
-  ((j : ℕ), (k : ℕ)) ∈ i.2.1
-
-/-- Well-formedness of an instance: every arc names two jobs, no two distinct arcs share their
-tail (at most one immediate successor) or their head (at most one immediate predecessor), and
-the arcs have no cycle. -/
-def WellFormed (i : TwoProcessorUnitFlowShopChainsTardinessInstance) : Prop :=
-  (∀ a ∈ i.2.1, a.1 < i.1.length ∧ a.2 < i.1.length) ∧
-    (∀ a ∈ i.2.1, ∀ b ∈ i.2.1, a.1 = b.1 → a = b) ∧
-    (∀ a ∈ i.2.1, ∀ b ∈ i.2.1, a.2 = b.2 → a = b) ∧
-    ∀ j, ¬ Relation.TransGen (Arc i) j j
-
-/-- Some schedule, with starting times `s₁ j` on `M₁` and `s₂ j` on `M₂` for unit operations,
-runs one operation at a time on each machine, starts each job on `M₂` only after it is
-completed on `M₁`, starts job `k` on `M₁` only after its immediate predecessor `j` is completed
-on `M₂`, and has total tardiness `∑ⱼ (s₂ j + 1 - dⱼ)` (truncated subtraction) at most `K`. -/
-def TwoProcessorUnitFlowShopChainsTardinessFeasible
-    (i : TwoProcessorUnitFlowShopChainsTardinessInstance) : Prop :=
-  ∃ s₁ s₂ : Job i → ℕ,
-    (∀ j k, j ≠ k → s₁ j + 1 ≤ s₁ k ∨ s₁ k + 1 ≤ s₁ j) ∧
-    (∀ j k, j ≠ k → s₂ j + 1 ≤ s₂ k ∨ s₂ k + 1 ≤ s₂ j) ∧
-    (∀ j, s₁ j + 1 ≤ s₂ j) ∧
-    (∀ j k, Arc i j k → s₂ j + 1 ≤ s₁ k) ∧
-    ∑ j, (s₂ j + 1 - dueDate i j) ≤ i.2.2
-
-open Classical in
-/-- TWO-PROCESSOR UNIT-TIME FLOW-SHOP TOTAL TARDINESS WITH CHAINS as a decision problem over
-bitstrings. -/
-noncomputable def twoProcessorUnitFlowShopChainsTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorUnitFlowShopChainsTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorUnitFlowShopChainsTardinessFeasible i)
-  | none => false
 
 /-- **TWO-PROCESSOR UNIT-TIME FLOW-SHOP TOTAL TARDINESS WITH CHAINS belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
