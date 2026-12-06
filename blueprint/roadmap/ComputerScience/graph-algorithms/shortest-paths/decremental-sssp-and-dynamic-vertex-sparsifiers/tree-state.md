@@ -1,3 +1,3 @@
 # Tree State
 
-Levels and optional parents, including temporary propagation states.
+Levels in `ℕ ∪ {∞}` and optional parents, including temporary propagation states.
