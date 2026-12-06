@@ -19,7 +19,7 @@ Leibniz rule makes the connection operator linear, and integrability is the Higg
 set_option backward.isDefEq.respectTransparency false
 @[expose] public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.AdmissibleRelativeLambdaFamiliesWanted
+namespace MathlibExt.AlgebraicGeometry.FixedParameterLambdaModuli
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.AlgebraicGeometry
 open _root_.CategoryTheory.MonoidalCategory
@@ -75,4 +75,4 @@ def zeroHiggsRealization
     rfl
   · simp [B]
 
-end WantedExt.AlgebraicGeometry.AdmissibleRelativeLambdaFamiliesWanted
+end MathlibExt.AlgebraicGeometry.FixedParameterLambdaModuli
