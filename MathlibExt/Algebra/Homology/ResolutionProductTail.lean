@@ -37,6 +37,21 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u v
 
+namespace ComplexShape.Embedding
+
+/-- Stupid truncation preserves zero morphisms by restriction and extension. -/
+instance stupidTruncFunctor_preservesZeroMorphisms
+    {I J : Type*} {c : ComplexShape I} {c' : ComplexShape J}
+    {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasZeroObject C]
+    (e : c.Embedding c') [e.IsRelIff] :
+    (e.stupidTruncFunctor C).PreservesZeroMorphisms where
+  map_zero K L :=
+    (congrArg (fun f => (e.extendFunctor C).map f)
+      ((e.restrictionFunctor C).map_zero K L)).trans
+        ((e.extendFunctor C).map_zero _ _)
+
+end ComplexShape.Embedding
+
 namespace HomologicalComplex
 
 /-- Relation reflection for this same native opposite embedding is the
