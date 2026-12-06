@@ -10,3 +10,7 @@ Centralizers and normalizers, and the conjugates of a subgroup. The conjugacy cl
 
 - [Conjugate elements](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Conj.lean#L32 "IsConj")
 - [Class equation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/ClassEquation.lean#L50 "Group.nat_card_center_add_sum_card_noncenter_eq_card")
+
+- [Conjugate Subgroups](conjugate-subgroups.md)
+
+- [Normalizer Cosets Equiv Conjugates](normalizer-cosets-equiv-conjugates.md)

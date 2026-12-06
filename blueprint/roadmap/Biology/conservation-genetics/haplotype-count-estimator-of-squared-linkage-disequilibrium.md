@@ -1,23 +1,19 @@
 # Haplotype-count estimator of the squared linkage disequilibrium
 
-Take two biallelic loci with alleles $A/a$ and $B/b$, haplotype frequencies $f=(f_{AB},f_{Ab},f_{aB},f_{ab})$ on the probability simplex and linkage disequilibrium $D=f_{AB}f_{ab}-f_{Ab}f_{aB}$. From $n\ge4$ phased haplotypes with counts $(n_{AB},n_{Ab},n_{aB},n_{ab})$, $n_{AB}+n_{Ab}+n_{aB}+n_{ab}=n$, the haplotype-count estimator of $D^2$ is
+Take two biallelic loci with alleles $A/a$ and $B/b$, and a phased sample of $n$ haplotypes with counts $(n_{AB},n_{Ab},n_{aB},n_{ab})$, where $n=n_{AB}+n_{Ab}+n_{aB}+n_{ab}$. For population haplotype frequencies $f_{AB},f_{Ab},f_{aB},f_{ab}\ge0$ summing to one, the [linkage disequilibrium](../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md) is $D=f_{AB}f_{ab}-f_{Ab}f_{aB}$. The haplotype-count estimator of its square $D^2$ is the real number
 
-$$\widehat{D^2}=\frac{n_{AB}(n_{AB}-1)\,n_{ab}(n_{ab}-1)+n_{Ab}(n_{Ab}-1)\,n_{aB}(n_{aB}-1)-2\,n_{AB}\,n_{Ab}\,n_{aB}\,n_{ab}}{n(n-1)(n-2)(n-3)} .$$
+$$\widehat{D^2}=\frac{n_{AB}(n_{AB}-1)\,n_{ab}(n_{ab}-1)+n_{Ab}(n_{Ab}-1)\,n_{aB}(n_{aB}-1)-2\,n_{AB}\,n_{Ab}\,n_{aB}\,n_{ab}}{n(n-1)(n-2)(n-3)},$$
 
-In the form in which Ragsdale and Gravel write it, each term is the number of four-element subsets of the sample with a given haplotype composition, divided by $\binom n4$ and by the number of orderings of that composition:
+defined for all counts. It is meant for $n\ge4$.
 
-$$\widehat{D^2}=\frac{\binom{n_{AB}}{2}\binom{n_{ab}}{2}}{\binom{4}{2,0,0,2}\binom n4}+\frac{\binom{n_{Ab}}{2}\binom{n_{aB}}{2}}{\binom{4}{0,2,2,0}\binom n4}-\frac{2\,n_{AB}n_{Ab}n_{aB}n_{ab}}{\binom{4}{1,1,1,1}\binom n4},$$
+For $n<4$ the numerator and the denominator are both $0$, and the definition takes the value $0$ by the convention $x/0=0$. That value is a convention, not an estimate of $D^2$: the unbiasedness below concerns $n\ge4$.
 
-with multinomial coefficients $6$, $6$ and $24$. The three terms estimate the probabilities that four ordered draws show the haplotypes $(AB,AB,ab,ab)$, $(Ab,Ab,aB,aB)$ and $(AB,Ab,aB,ab)$, which are $f_{AB}^2f_{ab}^2$, $f_{Ab}^2f_{aB}^2$ and $f_{AB}f_{Ab}f_{aB}f_{ab}$. The estimator is not the square of an estimate of $D$, and it can be negative.
+## Related results
 
-## Remarks
-
-It needs phased haplotypes; the estimator from unphased two-locus genotype counts is a different and much longer polynomial. This ordered-sampling interpretation predates Ragsdale and Gravel, who credit Strobeck and Morgan and Hudson; their paper also treats a different estimation problem for unphased genotypes.
-
-## Depends on
-
-- [Linkage disequilibrium of a two-locus gamete law](../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Multinomial form, subset and ordering counts, ordered-draw probabilities and sign of the haplotype-count estimator of `D²`](estimating-squared-linkage-disequilibrium/linkage-diseq-sq-estimator-spec.md) gives the source's multinomial form with coefficients $6$, $6$ and $24$. For $n\ge4$, combining three ordered-configuration probabilities with coefficients $1,1,-2$ gives the statistic when the draws are made without replacement from the recorded sample, and $D^2$ when the draws are independent from the population. It also shows that the estimator is negative at some counts for every $n\ge4$, so it is not the square of an estimate of $D$.
+- [Unbiasedness of the haplotype-count estimator of the squared linkage disequilibrium](unbiasedness-of-the-haplotype-count-estimator-of-squared-linkage-disequilibrium.md) shows that its expectation is $D^2$ for multinomial haplotype counts with $n\ge4$.
+- [Unbiased estimation of squared linkage disequilibrium from unphased genotypes](unbiased-squared-linkage-disequilibrium-from-unphased-genotypes.md) treats samples in which only two-locus genotypes, not haplotypes, are observed.
 
 ## Sources
 
-- [Unbiased Estimation of Linkage Disequilibrium from Unphased Data](<https://doi.org/10.1093/molbev/msz265>), Materials and Methods, subsection 'Estimating Statistics from Phased Data' (unnumbered displays for the D-hat and D^2-hat estimators); A. P. Ragsdale and S. Gravel, Mol. Biol. Evol. 37 (2020) 923-932. Definition of the phased-data D^2 estimator as a sum of multinomial-normalized subset counts and the interpretation of each term as the probability of an ordered four-haplotype configuration.
+- [Unbiased Estimation of Linkage Disequilibrium from Unphased Data](<https://doi.org/10.1093/molbev/msz265>), Materials and Methods, subsection 'Estimating Statistics from Phased Data' (unnumbered display for the D^2-hat estimator); A. P. Ragsdale and S. Gravel, Mol. Biol. Evol. 37 (2020) 923-932. The paper gives the multinomial form; the display above expands it in the four haplotype counts. Ragsdale and Gravel credit the ordered-configuration interpretation to Strobeck and Morgan (1978) and Hudson (1985).

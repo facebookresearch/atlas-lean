@@ -9,3 +9,5 @@ fields in [Étale algebras and the trace form](../tale-algebras-and-the-trace-fo
 - [Smooth algebra](smooth-algebra.md)
 - [Jacobian criterion for smoothness over a field](jacobian-criterion-over-a-field.md)
 - [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
+
+- [Cotangent complexes and deformation obstructions](cotangent-and-deformation-methods.md)

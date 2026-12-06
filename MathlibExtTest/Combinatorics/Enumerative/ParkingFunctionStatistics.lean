@@ -91,6 +91,27 @@ example :
 
 end MetaMathlibExt.sum_ndpf_multisetDescent_eq
 
+namespace MetaMathlibExt
+
+private def threeComparisons (f : Fin 4 → Fin 4) : Fin 3 → Ordering :=
+  fun i => compare (f i.castSucc) (f i.succ)
+
+-- The sorted zero-based preferences are 0, 1, 2, 2. The four lower-tail counts are 1, 2, 4, 4.
+-- In the original order the adjacent pairs give an ascent, a tie and a descent, respectively.
+example : IsParkingFunction 4 ![1, 2, 2, 0] ∧
+    threeComparisons ![1, 2, 2, 0] = ![.lt, .eq, .gt] := by
+  exact ⟨(isParkingFunction_iff_card_filter_le _ _).2 (by decide), by decide⟩
+
+-- There are no thresholds to check for the empty parking function.
+example : IsParkingFunction 0 id :=
+  (isParkingFunction_iff_card_filter_le _ _).2 (fun k => k.elim0)
+
+example (w : Fin 3 → Ordering) :
+    ∃ f : Fin 4 → Fin 4, IsParkingFunction 4 f ∧ threeComparisons f = w :=
+  exists_parkingFunction_statEnc 4 w
+
+end MetaMathlibExt
+
 namespace MetaMathlibExt.card_peakless_parkingFunction_max_ties
 
 -- The words of `s` with no peaks and `n - 1` ties.

@@ -10,7 +10,8 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst
 public import MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKind
-import all MathlibExt.NumberTheory.BernoulliSecondKindBernoulliSecondEqNegSum
+import MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKindStirling
+import MathlibExt.NumberTheory.BernoulliSecondKindBernoulliSecondEqNegSum
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.RingTheory.PowerSeries.Log
 import MathlibExt.Combinatorics.Enumerative.StirlingDescPochhammer
@@ -23,11 +24,15 @@ coefficients using the signed Stirling numbers of the first kind. For natural nu
 and `n`, we also evaluate the sum of signed Stirling numbers of order `n` with weights `1/(k+r)`
 by expanding the shifted power in falling factorials before applying a rational coefficient map.
 
+For natural numbers `1 ≤ k ≤ n`, composing the Stirling exponential generating function
+with the formal logarithm also evaluates the shifted convolution in Farhi's Theorem 13.
+
 ## References
 
 * Bakir Farhi, *Formulas Involving Bernoulli and Stirling Numbers of Both Kinds*,
   Journal of Integer Sequences 28 (2025), Article 25.2.6, pp. 1–16, Proposition 11 and
   Theorem 19 (pp. 14–15).
+  The shifted convolution is Theorem 13 (pp. 9–10).
   https://cs.uwaterloo.ca/journals/JIS/VOL28/Farhi/farhi26.html
 * Steven M. Roman and Gian-Carlo Rota, *The umbral calculus*, Advances in Mathematics
   27 (1978), pp. 95–188, §9, p. 145. Farhi credits them with the Stirling sum.
@@ -197,5 +202,91 @@ public theorem sum_signed_div_add (r n : ℕ) (hr : 1 ≤ r) :
       apply sum_subset (range_mono (Nat.sub_le _ _))
       intro l hl hkl
       exact hzero l k (by simp only [mem_range, not_lt] at hk hl hkl; omega)
+
+/-- **Shifted Stirling convolution as a Bernoulli number of the second kind.** Let $s(m, j)$ be
+the signed Stirling numbers of the first kind, $S(m, j)$ the Stirling numbers of the second kind
+and $B_m^*$ the Bernoulli numbers of the second kind. For all natural numbers $n$ and $k$ with
+$1 \le k \le n$,
+$$\sum_{i=k}^{n} \frac{s(n-1, i-1) \, S(i, k)}{i} = \frac{1}{n} \binom{n}{k} \, B_{n-k}^*.$$
+
+Source: Bakir Farhi, "Formulas Involving Bernoulli and
+Stirling Numbers of Both Kinds", Theorem 13. -/
+public theorem sum_signed_stirlingSecond_div (n k : ℕ)
+    (hk : 1 ≤ k) (hkn : k ≤ n) :
+    ∑ i ∈ Finset.Icc k n,
+        (MetaMathlibExt.signedStirlingFirst (n - 1) (i - 1) : ℚ) *
+          (Nat.stirlingSecond i k : ℚ) / i =
+      (1 / (n : ℚ)) * (Nat.choose n k : ℚ) *
+        MetaMathlibExt.bernoulliSecond (n - k) := by
+  obtain _ | k := k
+  · omega
+  obtain _ | n := n
+  · omega
+  have hkn' : k ≤ n := by omega
+  let E := PowerSeries.exp ℚ - 1
+  let B := PowerSeries.mk fun j : ℕ => (1 : ℚ) / (j + 1).factorial
+  have hE : E = PowerSeries.X * B := by
+    simpa [E, B, PowerSeries.coeff_exp] using
+      PowerSeries.sub_const_eq_X_mul_shift (PowerSeries.exp ℚ)
+  have hsubstE : E.subst (PowerSeries.log ℚ) = PowerSeries.X := by
+    dsimp only [E]
+    rw [PowerSeries.subst_sub PowerSeries.HasSubst.log, PowerSeries.subst_exp_log,
+      ← PowerSeries.coe_substAlgHom PowerSeries.HasSubst.log, map_one]
+    simp
+  have hcoef (j : ℕ) : PowerSeries.coeff j (E ^ k * B) =
+      (Nat.stirlingSecond (j + 1) (k + 1) : ℚ) * (k + 1).factorial / (j + 1).factorial := by
+    have hpow : E ^ (k + 1) = PowerSeries.X * (E ^ k * B) := by
+      calc
+        _ = E ^ k * (PowerSeries.X * B) := by rw [pow_succ, ← hE]
+        _ = _ := by ac_rfl
+    rw [← PowerSeries.coeff_succ_X_mul j, ← hpow]
+    exact coeff_exp_sub_one_pow (j + 1) (k + 1)
+  have hsubst : (E ^ k * B).subst (PowerSeries.log ℚ) =
+      PowerSeries.X ^ k * bernoulliSecondPowerSeries := by
+    have hB : B.subst (PowerSeries.log ℚ) = bernoulliSecondPowerSeries := subst_exp_shift_log
+    rw [PowerSeries.subst_mul PowerSeries.HasSubst.log,
+      PowerSeries.subst_pow PowerSeries.HasSubst.log, hsubstE, hB]
+  have hsum : (∑ j ∈ Finset.Icc k n, PowerSeries.coeff j (E ^ k * B) *
+      PowerSeries.coeff n ((PowerSeries.log ℚ) ^ j)) =
+      PowerSeries.coeff (n - k) bernoulliSecondPowerSeries := by
+    rw [← PowerSeries.coeff_X_pow_mul bernoulliSecondPowerSeries k (n - k),
+      Nat.sub_add_cancel hkn', ← hsubst, PowerSeries.coeff_subst' PowerSeries.HasSubst.log]
+    simp only [smul_eq_mul]
+    symm
+    apply finsum_eq_sum_of_support_subset
+    intro j hj
+    simp only [Finset.mem_coe, Finset.mem_Icc]
+    constructor
+    · by_contra! hjk
+      exact hj (by simp [hcoef, Nat.stirlingSecond_eq_zero_of_lt (by omega : j + 1 < k + 1)])
+    · by_contra! hjn
+      exact hj (by simp [coeff_log_pow, signedStirlingFirst_eq_zero_of_lt hjn])
+  have hscale : ((n.factorial : ℚ) / (k + 1).factorial) *
+      PowerSeries.coeff (n - k) bernoulliSecondPowerSeries =
+      (1 / ((n + 1 : ℕ) : ℚ)) * ((n + 1).choose (k + 1) : ℚ) * bernoulliSecond (n - k) := by
+    rw [Nat.cast_choose ℚ (by omega : k + 1 ≤ n + 1), bernoulliSecond_eq,
+      Nat.add_sub_add_right, Nat.factorial_succ n]
+    push_cast
+    field_simp
+  simp only [Nat.add_sub_cancel, Nat.add_sub_add_right]
+  calc
+    _ = ∑ j ∈ Finset.Icc k n, ((n.factorial : ℚ) / (k + 1).factorial) *
+        (PowerSeries.coeff j (E ^ k * B) * PowerSeries.coeff n ((PowerSeries.log ℚ) ^ j)) := by
+      refine Finset.sum_bij (fun i _ => i - 1) ?_ ?_ ?_ ?_
+      · intro i hi
+        simp only [Finset.mem_Icc] at hi ⊢
+        omega
+      · intro i hi l hl h
+        simp only [Finset.mem_Icc] at hi hl
+        omega
+      · intro j hj
+        simp only [Finset.mem_Icc] at hj
+        exact ⟨j + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
+      · intro i hi
+        have hi' : i - 1 + 1 = i := by have := (Finset.mem_Icc.mp hi).1; omega
+        rw [hcoef, coeff_log_pow, Nat.factorial_succ (i - 1), ← hi']
+        push_cast
+        field_simp
+    _ = _ := by rw [← Finset.mul_sum, hsum, hscale]
 
 end MathlibExt.NumberTheory.BernoulliSecondKindWanted
