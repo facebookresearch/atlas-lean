@@ -10,6 +10,8 @@ In a test-particle problem the fields are inputs. In a collective wave the charg
 
 For a finite velocity distribution, the weighted calculation uses sums rather than a density function. Start with the direct summary, then combine two summaries without returning to the individual bins.
 
+- [Finite Velocity Bins Measure](finite-velocity-bins-measure.md)
+- [Finite Velocity Bins Summary](finite-velocity-bins-summary.md)
 - [Pressure summary of finite velocity bins](finite-bin-pressure-summary.md)
 - [Merging velocity-bin pressure summaries](merging-velocity-bin-summaries.md)
 
