@@ -13,7 +13,6 @@ import Mathlib.Algebra.Homology.ComplexShapeSigns
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero
 import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
 import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
-import MathlibExt.AlgebraicGeometry.EnhancedIndQuotientModels
 
 /-!
 # Actual boundedness of the native Ind tensor total complex
@@ -35,17 +34,12 @@ namespace WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
 
 open _root_.CategoryTheory
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
-open MathlibExt.AlgebraicGeometry.IndSheafPushforwardModels
 open MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
-open MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
 open MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
-open MathlibExt.AlgebraicGeometry.BorderedRealSpaceModels
-open MathlibExt.AlgebraicGeometry.BorderedIndDerivedModels
 
 local instance sourceAbelianPreadditive (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X] : Preadditive (IndSheaf k X) := Abelian.toPreadditive
 
-attribute [local instance] HasDerivedCategory.standard
 
 /-- A zero Ind object stays zero after applying the curried tensor on the left. -/
 private theorem tensorApp_isZero_of_left_isZero (k : Type) [Field k] (X : TopCat.{0})
