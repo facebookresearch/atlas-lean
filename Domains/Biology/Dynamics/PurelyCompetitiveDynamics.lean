@@ -22,9 +22,10 @@ import Mathlib.Tactic.Positivity
 # Purely competitive dynamics of three-strategy games
 
 Veller and Rajpaul's purely competitive dynamics for a game with three types and payoff matrix
-`U = (u_ij)`, where `u_ij > 0` for all `i, j` and `u_ij ≠ u_ji` for `i ≠ j`. Each period an infinite
-population is paired at random, and a pair of types `i` and `j` produces two offspring of type `i`
-with probability `ũ_ij = u_ij / (u_ij + u_ji)` and two of type `j` otherwise. The population
+`U = (u_ij)`, where `u_ij > 0` for all `i, j` and `u_ij ≠ u_ji` for `i ≠ j`, without mutations.
+Each period every individual of an infinite population is paired at random with another, and a
+pair of types `i ≠ j` produces two offspring of type `i` with probability
+`ũ_ij = u_ij / (u_ij + u_ji)` and two of type `j` otherwise. The population
 state `p`, a point of the simplex `Δ³ = {p | p_i ≥ 0 for all i, ∑_i p_i = 1}`, then moves to
 `T p`, where `(T p)_i = 2 p_i (Ũ p)_i = 2 p_i ∑_j ũ_ij p_j`.
 
@@ -640,8 +641,8 @@ theorem cyclicFixedPoint_pos_and_denom (h :
     · exact (cyclicFixedPoint_apply_one U).symm ▸ div_pos (by linarith) hD
     · exact (cyclicFixedPoint_apply_two U).symm ▸ div_pos (by linarith) hD
 
--- A state of the simplex whose three shares are positive is fixed exactly when
--- `(Ũ p)_i = 1/2` for every `i`, and then it is the candidate point.
+-- For positive payoffs with nonzero denominator `D`, a state `q` with `∑_i q_i = 1` and
+-- `(Ũ q)_i = 1/2` for every `i` is the candidate point.
 theorem eq_cyclicFixedPoint_of_forall_eq_half (hU : ∀ i j, 0 < U i j)
     (hD : cyclicDenom U ≠ 0) {q : EuclideanSpace ℝ (Fin 3)} (hs : ∑ i, q i = 1)
     (hq : ∀ i, ∑ j, normalizedPayoff U i j * q j = 1 / 2) : q = cyclicFixedPoint U := by
@@ -718,8 +719,8 @@ theorem ne_single_of_forall_pos {q : EuclideanSpace ℝ (Fin 3)} (hq : ∀ i, 0 
 
 /-! ### Instability of an interior fixed point -/
 
--- At an interior fixed point `p` (so `(Ũ p)_j = 1/2` for every `j`), `p ⬝ Ũ q = 1/2` for every
--- `q` with `∑ q_j = 1`.
+-- For positive payoffs, if `∑_i p_i = 1` and `(Ũ p)_j = 1/2` for every `j`, as at an interior
+-- fixed point, then `∑_i p_i (Ũ q)_i = 1/2` for every `q` with `∑_j q_j = 1`.
 theorem sum_mul_sum_normalizedPayoff_mul (hU : ∀ i j, 0 < U i j)
     {p q : EuclideanSpace ℝ (Fin 3)} (hp : ∑ i, p i = 1) (hq : ∑ i, q i = 1)
     (hfix : ∀ j, ∑ i, normalizedPayoff U j i * p i = 1 / 2) :
@@ -741,8 +742,9 @@ theorem sum_mul_sum_normalizedPayoff_mul (hU : ∀ i j, 0 < U i j)
   rw [← Finset.sum_mul, hq]
   norm_num
 
--- The Lyapunov function `V(q) = ∑ p_i log q_i` of an interior fixed point `p` does not increase
--- in one period from a state `q` of the simplex with positive shares.
+-- For positive payoffs and a state `p` of the simplex with `(Ũ p)_j = 1/2` for every `j`, the
+-- function `V(q) = ∑_i p_i log q_i` does not increase in one period from a state `q` of the
+-- simplex with positive shares.
 theorem lyapunov_competitiveMap_le (hU : ∀ i j, 0 < U i j) {p q : EuclideanSpace ℝ (Fin 3)}
     (hp : p ∈ simplex) (hfix : ∀ j, ∑ i, normalizedPayoff U j i * p i = 1 / 2)
     (hq : q ∈ simplex) (hqpos : ∀ i, 0 < q i) :
@@ -786,8 +788,8 @@ private theorem sum_mul_log_lt {p q : EuclideanSpace ℝ (Fin 3)} (hp : ∑ i, p
       ring
   linarith
 
--- From a state of the simplex with positive shares other than an interior fixed point `p`, the
--- orbit does not converge to `p`.
+-- For positive payoffs and a fixed point `p` of the simplex with positive shares, the orbit of
+-- every other state of the simplex with positive shares does not converge to `p`.
 theorem not_tendsto_of_isFixedPt_of_pos (hU : ∀ i j, 0 < U i j) {p : EuclideanSpace ℝ (Fin 3)}
     (hp : p ∈ simplex) (hppos : ∀ i, 0 < p i) (hfix : IsFixedPt (competitiveMap U) p)
     {q : EuclideanSpace ℝ (Fin 3)} (hq : q ∈ simplex) (hqpos : ∀ i, 0 < q i) (hne : q ≠ p) :
