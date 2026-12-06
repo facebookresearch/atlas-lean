@@ -33,12 +33,14 @@ The source's proof shows more: every derivation can be put in the order SI, then
 - *Basic output* is $\mathrm{out}_2(G,A)=\bigcap\{\mathrm{Cn}(G(V)) : A\subseteq V,\ V \text{ complete}\}$, where a set is complete if it is maximal consistent or all of $L$; it is characterized by SI, AND, WO and the rule OR (from $(a,x)$ and $(b,x)$ infer $(a\vee b,x)$), and in the disjunctive example above it gives $x\in\mathrm{out}_2(G,\{a\vee b\})$.
 - *Simple-minded reusable output* $\mathrm{out}_3(G,A)=\bigcap\{\mathrm{Cn}(G(B)) : A\subseteq B=\mathrm{Cn}(B)\supseteq G(B)\}$ and *basic reusable output* $\mathrm{out}_4(G,A)=\bigcap\{\mathrm{Cn}(G(V)) : A\subseteq V\supseteq G(V),\ V \text{ complete}\}$ let outputs be reused as inputs; they are characterized by adding cumulative transitivity CT (from $(a,x)$ and $(a\wedge x,y)$ infer $(a,y)$) to the rules of simple-minded and of basic output, respectively.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Truth-table evaluation](../../../propositional-logic/propositional-natural-deduction/eval-bool.md)
 - [Satisfiable sets of propositions](../../../propositional-logic/propositional-natural-deduction/bool-satisfiable.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Compactness](../../../propositional-logic/propositional-natural-deduction/bool-satisfiable-iff-forall-finset.md)
 
