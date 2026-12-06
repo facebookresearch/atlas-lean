@@ -10,6 +10,8 @@ Finite ground normal logic programs under the stable model semantics: models and
 - [Supported models are the fixed points of the immediate-consequence operator](supported-models-are-the-fixed-points-of-t-p.md)
 - [Stable models are minimal models](stable-models-are-minimal-models.md)
 - [Stable models are supported models](stable-models-are-supported-models.md)
+- [To Stable Model Instance](to-stable-model-instance.md)
+- [To Definite Clauses](to-definite-clauses.md)
 - [A definite program has exactly one stable model](a-definite-program-has-exactly-one-stable-model.md)
 - [Stable models are incomparable](stable-models-are-incomparable.md)
 - [Self-negation can leave a normal program with no stable model](programs-with-no-stable-model-or-two-stable-models.md)
