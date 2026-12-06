@@ -10,7 +10,7 @@ frequency-dependent force of infection
 
 $$\lambda = \frac{\beta_P P + \beta_I I + \beta_A A}{S + E + P + I + A + R},$$
 
-the SEPIA model is
+taken to be $0$ when the mixing population $S + E + P + I + A + R$ is $0$, the SEPIA model is
 
 $$
 \begin{aligned}
@@ -43,10 +43,7 @@ The model is an SEIR scheme whose infectious period is split in two stages. A pr
 of mean length $1/\delta_P$ captures transmission before illness onset, which is why the serial
 interval can be shorter than the incubation period. The infectious period then branches into a
 severe track, which is removed from the community by isolation at rate $\eta$, and a mild track
-($A$) that keeps transmitting until recovery. Summing all equations shows that the total population
-$S+E+P+I+A+H+Q+R+D$ is conserved. In a fully susceptible single community, an individual entering
-$P$ produces on average $\beta_P/\delta_P + \sigma\beta_I/(\eta+\gamma_I+\alpha_I) + (1-\sigma)\beta_A/\gamma_A$ new infections, the one-community version of the spatial
-reproduction number.
+($A$) that keeps transmitting until recovery.
 
 ## Sources
 
