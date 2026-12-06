@@ -12,7 +12,6 @@ Twistor space, its incidence with complexified Minkowski space, and the correspo
 - [Twistor Pi](twistor-pi.md)
 - [Twistor Form](twistor-form.md)
 - [Twistor Incident](twistor-incident.md)
-- [Null Separated](null-separated.md)
 - [Proj Twistor Plus](proj-twistor-plus.md)
 - [Proj Twistor Null](proj-twistor-null.md)
 - [Proj Twistor Minus](proj-twistor-minus.md)
