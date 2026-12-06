@@ -133,7 +133,7 @@ theorem pmf_poisson {μ : ℝ} (hμ : 0 ≤ μ) (k : ℕ) :
 
 @[simp] theorem dispersion_negBinomial (θ : ℝ) : (negBinomial θ).dispersion = θ⁻¹ := rfl
 
-/-- The Poisson law is the Poisson mixture over the point mass at its mean. -/
+/-- For a mean `μ ≥ 0`, the Poisson law is the Poisson mixture over the point mass at its mean. -/
 theorem pmf_poisson_eq_poissonMixtureReal {μ : ℝ} (hμ : 0 ≤ μ) (k : ℕ) :
     poisson.pmf μ k = poissonMixtureReal (Measure.dirac μ) k := by
   rw [pmf_poisson hμ, poissonMixtureReal_dirac]
@@ -231,23 +231,20 @@ theorem pmf_negBinomial_zero (θ μ : ℝ) : (negBinomial θ).pmf μ 0 = (θ / (
   negBinomialReal_zero θ μ
 
 /-- **Zero counts are at least as likely as under Poisson.** For a valid law and `μ ≥ 0`,
-`P(N = 0) ≥ e^{-μ}`, with equality for the Poisson law. -/
+`P(N = 0) ≥ e^{-μ}`. -/
 theorem exp_neg_le_pmf_zero {L : CountLaw} (hL : L.Valid) {μ : ℝ} (hμ : 0 ≤ μ) :
     exp (-μ) ≤ L.pmf μ 0 := by
   cases L with
   | poisson => rw [pmf_poisson_zero hμ]
   | negBinomial θ => exact exp_neg_le_negBinomialReal_zero hL hμ
 
-/-- For a positive mean every count has positive probability, the count `0` included. -/
+/-- For a valid law and a positive mean every count has positive probability, the count `0`
+included. -/
 theorem pmf_pos {L : CountLaw} (hL : L.Valid) {μ : ℝ} (hμ : 0 < μ) (k : ℕ) :
     0 < L.pmf μ k := by
   cases L with
   | poisson => rw [pmf_poisson hμ.le]; positivity
-  | negBinomial θ =>
-    have hθ : 0 < θ := hL
-    have h := ascPochhammer_pos k θ hθ
-    simp only [pmf_negBinomial, negBinomialReal]
-    positivity
+  | negBinomial θ => exact negBinomialReal_pos hL hμ k
 
 /-- **A positive mean does not force zero counts.** For a valid law and `μ > 0`,
 `P(N = 0) < 1`. -/

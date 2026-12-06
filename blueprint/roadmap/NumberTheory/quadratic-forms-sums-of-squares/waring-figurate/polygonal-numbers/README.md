@@ -1,6 +1,9 @@
 # Polygonal numbers
 
 - [Polygonal numbers](polygonal-number.md)
+- [Polygonal Number eq](polygonal-number-eq.md)
+- [Le polygonal Number](le-polygonal-number.md)
+- [Polygonal Number mono](polygonal-number-mono.md)
 - [Polygonal numbers at zero](polygonal-number-zero.md)
 - [Polygonal numbers at one](polygonal-number-one.md)
 - [Polygonal numbers at two](polygonal-number-at-two.md)
