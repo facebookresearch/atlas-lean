@@ -29,6 +29,7 @@ public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDFAO
 public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
 public import MathlibExt.Combinatorics.Words.MetaAutomaticOneDFAO
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityFormula
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityTwoPow
 
 namespace MetaMathlibExt
 
@@ -134,22 +135,6 @@ public theorem_wanted rightSpecial_count_regular (k : ℕ) (a : ℕ → Bool)
       ∀ C : ℕ, (∀ n, (rightSpecialFactors a n).ncard ≤ C) →
         IsKAutomaticSequence k (fun n => Fin.ofNat (C + 1) (rightSpecialFactors a n).ncard)
 
-
-/-- **Factor complexity of the Thue–Morse Quarto word at powers of two.** Let $\mathcal{Q}$ be
-the Thue–Morse Quarto sequence and $t$ the Thue–Morse sequence, with factor complexities
-$p_{\mathcal{Q}}$ and $p_t$, and for a natural number $n$ let $J_n$ be the set of length-$n$
-factors of $\mathcal{Q}$ that are not factors of $t$. Then for every natural number $k \ge 4$,
-$p_{\mathcal{Q}}(2^k) = 13 \cdot 2^{k-2} - 2$, $p_{\mathcal{Q}}(2^k) = p_t(2^k) + 2^{k-2}$ and
-$|J_{2^k}| = 2^{k-2}$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 31 (`jis-2026-26.4.1-thm-31`). -/
-public theorem_wanted thueMorseQuarto_complexity_two_pow (k : ℕ) (hk : 4 ≤ k) :
-    wordFactorComplexity thueMorseQuarto (2 ^ k) = 13 * 2 ^ (k - 2) - 2 ∧
-      wordFactorComplexity thueMorseQuarto (2 ^ k) =
-        wordFactorComplexity thueMorse (2 ^ k) + 2 ^ (k - 2) ∧
-      (InfiniteWord.factorSet thueMorseQuarto (2 ^ k) \
-        InfiniteWord.factorSet thueMorse (2 ^ k)).ncard = 2 ^ (k - 2)
 
 /-- **The meta-automatic sequences have linear factor complexity.** Let $p_{\mathcal{M}_1}$ and
 $p_{\mathcal{M}_2}$ be the factor complexities of the meta-automatic sequences $\mathcal{M}_1$
