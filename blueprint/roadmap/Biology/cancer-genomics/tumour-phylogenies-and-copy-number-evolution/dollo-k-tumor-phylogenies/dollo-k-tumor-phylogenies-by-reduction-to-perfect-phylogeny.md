@@ -28,10 +28,6 @@ subject to no pair of extended columns being in conflict (showing all of $(0,1)$
 encoded by binary indicators $B(p, q, a, b)$ with $B(p, q, 0, 1) + B(p, q, 1, 0) + B(p, q, 1, 1) \le 2$.
 Since $F(c, m)$ is binary, each $\log w(c, m)$ is a linear function of $F(c, m)$.
 
-## Depends on
-
-- [Perfect phylogeny and the four-gamete condition](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md)
-
 ## Expansion
 
 Treating each gain and each potential loss of a mutation as its own character turns a tree with losses
@@ -42,6 +38,10 @@ directed perfect phylogeny condition for complete binary matrices (no conflictin
 supplies linear constraints. Reconstruction under Dollo is NP-complete in general, so bounding $k$
 (with $k = 1$ already capturing the observed rare losses) keeps the ILP size at $(k + 1)$ times the
 number of mutations; a hill-climbing step on the ILP solution then improves the likelihood.
+
+Statement prerequisites:
+
+- [Perfect phylogeny and the four-gamete condition](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md)
 
 ## Sources
 
