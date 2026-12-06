@@ -47,3 +47,10 @@
 - [Mean time as a sum of sojourn times](lintegral-mul-eq-lintegral-sojourn-mul.md)
 
 - [Process interpretation of allele age via time reversal](process-interpretation-of-allele-age-via-time-re.md)
+- [A one-dimensional diffusion conditioned on loss](diffusion-conditioned-on-loss.md)
+- [Age of a neutral allele as its conditional time to loss](neutral-age-as-conditional-loss-time.md)
+- [Mean age before fixation of a neutral allele under recurrent mutation](mean-age-before-fixation-under-mutation.md)
+- [Mean age including fixation of a neutral allele under recurrent mutation](mean-age-including-fixation-under-mutation.md)
+- [Second moment of the age of a neutral allele](neutral-age-second-moment.md)
+- [Mean first-arrival time of a neutral allele](neutral-mean-first-arrival-time.md)
+- [Alternative definitions of allele age](alternative-age-definitions-and-limits-of-the-effect.md)

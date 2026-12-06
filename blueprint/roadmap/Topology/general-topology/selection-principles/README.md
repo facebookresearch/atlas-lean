@@ -11,6 +11,8 @@
 - [A Menger set of reals that is not Hurewicz](exists-menger-not-hurewicz-holds.md)
 - [Monotonic sequence selection property of C_p(X)](has-monotonic-ssp.md)
 - [Tsaban's Milestone Problem 15.4 (Scheepers)](monotonic-sspimplies-weak-ssp.md)
+- [Has Monotonic SSP of compact Space](has-monotonic-ssp-of-compact-space.md)
+- [Cantor Set not has Weak SSP](cantor-set-not-has-weak-ssp.md)
 - [The monotonic sequence selection property does not imply the weak one](monotonic-sspimplies-weak-ssp-refuted.md)
 - [Tsaban's Milestone Problem 10.6](sfin-omega-groupable-iff-choose.md)
 - [S_fin(Ω, Ω^gp) is not equivalent to (Ω Ω^gp)](sfin-omega-groupable-iff-choose-refuted.md)
