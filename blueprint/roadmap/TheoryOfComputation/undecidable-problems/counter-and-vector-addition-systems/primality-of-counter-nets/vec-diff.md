@@ -1,4 +1,4 @@
 # Vec Diff
 
-The coordinate-wise difference of two counter vectors, as integers: the
-effect `(𝐯' j - 𝐯 j)` of a step from `𝐯` to `𝐯'`.
+`vecDiff 𝐯' 𝐯` is the effect `𝐯' - 𝐯` of a step from `𝐯` to `𝐯'`: the coordinate-wise
+difference of the two counter vectors, as integers.
