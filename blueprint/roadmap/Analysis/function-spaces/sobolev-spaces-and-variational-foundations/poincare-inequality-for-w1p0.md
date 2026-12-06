@@ -12,12 +12,12 @@ In particular, the gradient seminorm $\|Du\|_{L^p(U)}$ is an equivalent norm on 
 
 ## Depends on
 
-- [Zero-boundary Sobolev space W^{k,p}_0(U) and its dual W^{-1,p'}(U)](zero-boundary-sobolev-space-wkp0.md)
+- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](zero-boundary-sobolev-space-wkp0.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
 
 ## Proof depends on
 
-- [Zero-boundary Sobolev space W^{k,p}_0(U) and its dual W^{-1,p'}(U)](zero-boundary-sobolev-space-wkp0.md)
+- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](zero-boundary-sobolev-space-wkp0.md)
 
 ## Sources
 

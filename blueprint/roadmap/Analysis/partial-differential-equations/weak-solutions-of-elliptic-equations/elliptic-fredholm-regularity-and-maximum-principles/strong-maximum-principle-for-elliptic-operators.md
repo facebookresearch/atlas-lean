@@ -1,6 +1,6 @@
 # Strong maximum principle for uniformly elliptic operators
 
-A classical subsolution of a uniformly elliptic second-order equation on a connected domain cannot attain a nonnegative interior maximum without being constant throughout the domain.
+A classical subsolution of a uniformly elliptic second-order equation with nonnegative zeroth-order coefficient on a connected domain cannot attain a nonnegative interior maximum without being constant throughout the domain.
 
 Let $U \subseteq \mathbb{R}^n$ be a bounded, connected, open set, and let $L$ be a nondivergence-form uniformly elliptic operator on $U$ with continuous bounded coefficients $a^{ij}, b^i, c$. Let $u \in C^2(U) \cap C(\overline{U})$ satisfy $Lu \le 0$ in $U$.
 

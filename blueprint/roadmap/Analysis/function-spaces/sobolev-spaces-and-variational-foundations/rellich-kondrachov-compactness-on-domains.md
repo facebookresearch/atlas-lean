@@ -15,7 +15,7 @@ In particular, $H^1(U) \hookrightarrow\hookrightarrow L^2(U)$ is compact in ever
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
 - [C^k and C^{k,α} boundary regularity of open sets in ℝⁿ](ck-and-holder-boundary-regularity-on-rn.md)
-- [Zero-boundary Sobolev space W^{k,p}_0(U) and its dual W^{-1,p'}(U)](zero-boundary-sobolev-space-wkp0.md)
+- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](zero-boundary-sobolev-space-wkp0.md)
 
 ## Proof depends on
 

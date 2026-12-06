@@ -2,7 +2,7 @@
 
 On a bounded Lipschitz (minimally smooth) domain, a single linear extension operator maps $W^{k,p}(U)$ boundedly into $W^{k,p}(\mathbb{R}^n)$ simultaneously for all regularity orders $k \ge 0$ and all $1 \le p \le \infty$.
 
-Let $U \subseteq \mathbb{R}^n$ be a bounded open domain with Lipschitz boundary (more generally, a minimally smooth domain in the sense of Stein). There exists a single linear operator $E$ defined on $\bigcup_{k \ge 0, 1 \le p \le \infty} W^{k,p}(U)$ such that:
+Let $U \subseteq \mathbb{R}^n$ be a bounded open domain with Lipschitz boundary (more generally, a minimally smooth domain in the sense of Stein). There exists a single linear operator $E$ defined on the sum $\sum_{k \ge 0, 1 \le p \le \infty} W^{k,p}(U)$ of the Sobolev spaces (the finite sums of their elements, a vector space of functions on $U$) such that:
 
 1. $Eu|_U = u$ almost everywhere on $U$;
 2. for every integer $k \ge 0$ and every $1 \le p \le \infty$, $E$ restricts to a bounded linear operator $E : W^{k,p}(U) \to W^{k,p}(\mathbb{R}^n)$ with

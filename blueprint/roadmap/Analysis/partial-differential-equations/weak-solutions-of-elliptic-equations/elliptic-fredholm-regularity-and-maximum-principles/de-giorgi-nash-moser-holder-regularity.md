@@ -8,7 +8,11 @@ $$
 \operatorname*{osc}_{B_r(x_0)} u \le C \Bigl(\frac{r}{R}\Bigr)^\alpha \operatorname*{osc}_{B_R(x_0)} u \qquad (0 < r \le R),
 $$
 
-with $[u]_{C^{0,\alpha}(B_{R/2}(x_0))} \le C R^{-\alpha - n/2} \|u\|_{L^2(B_R(x_0))}$. This solves Hilbert's nineteenth problem for nonlinear variational problems by upgrading $H^1$ weak solutions of the linearized Euler–Lagrange equation to $C^{0,\alpha}$ and bootstrapping via Schauder estimates.
+with $[u]_{C^{0,\alpha}(B_{R/2}(x_0))} \le C R^{-\alpha - n/2} \|u\|_{L^2(B_R(x_0))}$.
+
+## Remarks
+
+This linear estimate is a step in the solution of Hilbert's nineteenth problem, not an analyticity theorem by itself. For a minimizer of a variational problem with a smooth, uniformly convex integrand, the derivatives solve the differentiated Euler–Lagrange equation, a linear equation of this form; the estimate makes them Hölder continuous, and Schauder estimates, under further regularity hypotheses on the integrand, give higher regularity and analyticity.
 
 ## Depends on
 

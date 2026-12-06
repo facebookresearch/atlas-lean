@@ -2,7 +2,7 @@
 
 For an arbitrary open set $U \subseteq \mathbb{R}^n$ with no boundary regularity assumptions, smooth functions are globally dense in $W^{k,p}(U)$ whenever $1 \le p < \infty$.
 
-Let $U \subseteq \mathbb{R}^n$ be open, let $k \ge 1$ be an integer, and let $1 \le p < \infty$. For every $u \in W^{k,p}(U)$ there exists a sequence $\{u_m\}_{m=1}^\infty \subset C^\infty(U) \cap W^{k,p}(U)$ such that
+Let $U \subseteq \mathbb{R}^n$ be open, let $k \ge 0$ be an integer, and let $1 \le p < \infty$. For every $u \in W^{k,p}(U)$ there exists a sequence $\{u_m\}_{m=1}^\infty \subset C^\infty(U) \cap W^{k,p}(U)$ such that
 
 $$
 \lim_{m \to \infty} \|u_m - u\|_{W^{k,p}(U)} = 0.

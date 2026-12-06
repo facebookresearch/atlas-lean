@@ -14,7 +14,7 @@ and a constant $C = C(p, U, V) > 0$ such that for every $u \in W^{1,p}(U)$:
 2. $\operatorname{supp}(Eu) \subseteq V$;
 3. $\|Eu\|_{W^{1,p}(\mathbb{R}^n)} \le C \|u\|_{W^{1,p}(U)}$.
 
-Higher-order reflection across flattened boundary charts extends $W^{k,p}(U)$ on $C^k$ domains by the same construction using Babich–Hestenes–Seeley reflection coefficients.
+The reflection used here is first order. Extending $W^{k,p}(U)$ on $C^k$ domains needs a higher-order reflection across the flattened boundary charts, one that matches derivatives through order $k - 1$, with Babich–Hestenes–Seeley reflection coefficients.
 
 ## Depends on
 

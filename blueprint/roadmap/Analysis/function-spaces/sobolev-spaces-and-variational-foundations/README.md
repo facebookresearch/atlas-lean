@@ -3,7 +3,7 @@
 Domain theory of Sobolev spaces $W^{k,p}(U)$: boundary regularity, $W^{k,p}_0(U)$, Friedrichs mollification, completeness, Meyers–Serrin density, extension and trace theorems, Poincaré and Poincaré–Wirtinger inequalities, Gagliardo–Nirenberg embeddings, Rellich–Kondrachov compactness, and $H^{-1}(U)$.
 
 - [C^k and C^{k,α} boundary regularity of open sets in ℝⁿ](ck-and-holder-boundary-regularity-on-rn.md)
-- [Zero-boundary Sobolev space W^{k,p}_0(U) and its dual W^{-1,p'}(U)](zero-boundary-sobolev-space-wkp0.md)
+- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](zero-boundary-sobolev-space-wkp0.md)
 - [Standard Friedrichs mollifier on Euclidean space](standard-mollifier-on-euclidean-space.md)
 - [Local smooth approximation of Sobolev functions by mollification](friedrichs-mollifier-sobolev-approximation.md)
 - [Completeness of Sobolev spaces on open domains](completeness-of-sobolev-spaces-on-domains.md)

@@ -2,7 +2,7 @@
 
 For any open set $U \subseteq \mathbb{R}^n$, any integer $k \ge 0$, and any exponent $1 \le p \le \infty$, the Sobolev space $W^{k,p}(U)$ equipped with its standard norm is a Banach space, and $H^k(U) = W^{k,2}(U)$ is a Hilbert space.
 
-Specifically, equip $W^{k,p}(U)$ with
+Specifically, equip $W^{k,p}(U)$ with the equivalent norm
 
 $$
 \|u\|_{W^{k,p}(U)} = \begin{cases} \Bigl(\sum_{|\alpha| \le k} \int_U |D^\alpha u|^p\,dx\Bigr)^{1/p}, & 1 \le p < \infty, \\ \max_{|\alpha| \le k} \|D^\alpha u\|_{L^\infty(U)}, & p = \infty. \end{cases}
@@ -14,7 +14,7 @@ $$
 (u, v)_{H^k(U)} = \sum_{|\alpha| \le k} \int_U D^\alpha u \, D^\alpha v\,dx
 $$
 
-induces the $W^{k,2}(U)$ norm and makes $H^k(U)$ a complete inner-product space; for $1 < p < \infty$, $W^{k,p}(U)$ is reflexive and separable by isometric embedding into a finite product of $L^p(U)$ spaces.
+induces the displayed $W^{k,2}(U)$ norm and makes $H^k(U)$ a complete inner-product space; for $1 < p < \infty$, $W^{k,p}(U)$ is reflexive and separable by isometric embedding into a finite product of $L^p(U)$ spaces.
 
 ## Depends on
 
