@@ -1,4 +1,4 @@
-# Encodes Original
+# Input encoding
 
-Input dimensions occupy cells `64,65`, followed by the original matrix.
-Cells below `64` are available as work registers.
+Cells `64` and `65` hold `m` and `n`, and the matrix `M` is stored row by
+row from cell `66`; cells below `64` are free as work registers.
