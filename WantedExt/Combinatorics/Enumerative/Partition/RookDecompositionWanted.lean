@@ -19,8 +19,9 @@ number over partitions of `n` (with the paper's convention `F(0) = 1`), and
 `R_k(n)` counts the partitions of `n` with max-rook number `k`.
 
 The paper states its generating functions for `|q| < 1`. Theorem 1 is stated
-analytically over `ℂ` with the repository's `qPochhammerInf`; the rational
-generating functions of Theorems 2, 4 and 5 are stated in `ℤ⟦X⟧` with the
+analytically over `ℂ` with the repository's `qPochhammerInf`, and is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RookDecompositionHasSumPartitionMaxRookNumberMax`;
+the rational generating functions of Theorems 2, 4 and 5 are stated in `ℤ⟦X⟧` with the
 denominator cleared, which is equivalent because `R_k(n)` grows polynomially.
 -/
 module
@@ -33,26 +34,11 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityThree
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookPeriodicity
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookThreeFormula
+public import MathlibExt.Combinatorics.Enumerative.Partition.RookDecompositionHasSumPartitionMaxRookNumberMax
 
 namespace MetaMathlibExt
 
 open PowerSeries
-
-/-- **Generating function of the largest max-rook number.** Let $F(n)$ be the largest max-rook
-number of a partition of $n$ for $n \ge 1$, and $F(0) = 1$. For every complex number $q$ with
-$|q| < 1$, the series $\sum_{n \ge 0} F(n) q^n$ is summable with sum
-$$\frac{(q^2;q^2)_\infty \, (-q;q)_\infty - q}{1 - q},$$
-where $(a;q)_\infty = \prod_{k \ge 0} (1 - a q^k)$ is the infinite q-Pochhammer symbol.
-
-Source: N. Guru Sharan, *Rook Decomposition of the Partition Function*,
-Journal of Integer Sequences 29 (2026), Article 26.2.6, Theorem 1
-(`jis-2026-26.2.6-thm-1`). -/
-public theorem_wanted hasSum_partitionMaxRookNumberMax (q : ℂ) (hq : ‖q‖ < 1) :
-    HasSum (fun n : ℕ => (partitionMaxRookNumberMax n : ℂ) * q ^ n)
-      ((1 - q)⁻¹ *
-        (QPochhammer.qPochhammerInf (q ^ 2) (q ^ 2)
-            (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq two_ne_zero) *
-          QPochhammer.qPochhammerInf (-q) q hq - q))
 
 /-- **Linear recurrence for $R_3(n)$.** Let $R_3(n)$ be the number of partitions of $n$ with
 max-rook number $3$. For every natural number $n > 14$,
