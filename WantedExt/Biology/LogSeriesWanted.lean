@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import PhyslibExt.Chemistry.FiniteEnsembles
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Fisher's log-series as the maximum relative entropy abundance distribution
@@ -18,9 +18,9 @@ public import PhyslibExt.Chemistry.FiniteEnsembles
 
 namespace WantedExt.Biology.LogSeriesWanted
 
-/-- A species abundance distribution on positive integers, indexed by `k + 1`,
-with mean abundance `mean`. `HasSum` requires convergence as well as the stated
-normalization and mean. -/
+/-- `p` is a species abundance distribution on the positive integers with mean abundance
+`mean`, where `p k` is the probability of abundance `k + 1`: `0 ≤ p k` for every `k`,
+`∑ p k = 1` and `∑ (k + 1) p k = mean`, both series converging. -/
 def IsAbundanceDistribution (mean : ℝ) (p : ℕ → ℝ) : Prop :=
   (∀ k, 0 ≤ p k) ∧ HasSum p 1 ∧ HasSum (fun k : ℕ => (k + 1 : ℝ) * p k) mean
 
@@ -31,11 +31,13 @@ definition is only a totalized real formula. -/
 noncomputable def logSeriesProb (ω : ℝ) (k : ℕ) : ℝ :=
   (-1 / Real.log (1 - ω)) * ω ^ (k + 1) / (k + 1 : ℝ)
 
-/-- Relative entropy in nats against the Jeffreys reference weights
-`Pπ(k + 1) = c / (k + 1)`, with `c > 0`. These weights are improper:
-they need not sum to one. A zero probability contributes zero.
-The entropy interpretation requires summability of the displayed summands,
-which the wanted result establishes under the abundance constraints. -/
+/-- The relative entropy, in nats, of `p` with respect to the Jeffreys reference weights
+`Pπ(k + 1) = c / (k + 1)` (`c > 0`): `-∑' k, p k * log (p k / (c / (k + 1)))`, the source's
+`ΔH` of Eq. (10) with `Pπ(n) = c / n`. It is minus a Kullback–Leibler divergence, so larger
+means closer to the reference. The weights are improper: their total mass is infinite. A zero
+probability contributes zero. The series converges absolutely for every abundance distribution
+with finite mean (`logSeries_maximizes_relativeEntropy`); `∑'` gives `0` for a series that
+does not converge. -/
 noncomputable def jeffreysRelativeEntropy (c : ℝ) (p : ℕ → ℝ) : ℝ :=
   -∑' k : ℕ, p k * Real.log (p k / (c / (k + 1 : ℝ)))
 
@@ -50,13 +52,20 @@ nonnegative normalized abundance distributions with this mean.
 Finite mean also ensures absolute summability of the relative entropy series;
 this is asserted as a conclusion rather than imposed on competitors.
 
+The source writes Eq. (14) as `P(n) = φ e^(-ωn) / n`, with the multipliers of Eq. (13) in
+`exp (∑ λⱼ hⱼ - 1)`: the `ω` here is its `e^(-ω)`, `λ₁` here is its `ω`, and the mean equation
+rewrites its parameter equations after Eq. (14).
+
 This is the countably infinite, weighted counterpart of
 `Chemistry.FiniteEnsembles.shannonEntropy_le_shannonEntropy_boltzmannProb`.
 
 Source: S. Pueyo, F. He and T. Zillio, "The maximum entropy formalism and the
 idiosyncratic theory of biodiversity", Ecology Letters 10(11) (2007), 1017–1028,
-Eqs. (7)–(16) and Appendix B,
-https://doi.org/10.1111/j.1461-0248.2007.01096.x. -/
+Eqs. (7) and (10)–(14) and the parameter equations after Eq. (14),
+https://doi.org/10.1111/j.1461-0248.2007.01096.x; the parametrization is due to
+R. A. Fisher, A. S. Corbet and C. B. Williams, "The relation between the number of species and
+the number of individuals in a random sample of an animal population", J. Anim. Ecol. 12
+(1943), 42–58. -/
 theorem_wanted logSeries_maximizes_relativeEntropy (mean : ℝ) (hmean : 1 < mean) :
     ∃ ω lambda₁ : ℝ,
       0 < ω ∧ ω < 1 ∧ 0 < lambda₁ ∧ ω = Real.exp (-lambda₁) ∧
