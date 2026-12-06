@@ -9,3 +9,4 @@ Thermodynamic constraints on flux balance analysis: feasibility for given chemic
 - [Loop law for thermodynamically feasible fluxes](loopless-iff-exists-chemical-potential.md)
 - [Flux balance with fixed chemical potentials is a bounded linear program](fixed-potential-flux-balance-bounds.md)
 - [Element-balance obstruction to flux-balance feasibility](element-balance-of-exchange-fluxes.md)
+- [Thermodynamically feasible flux for given chemical potentials](thermodynamically-feasible-flux-spec.md)
