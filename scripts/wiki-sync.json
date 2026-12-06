@@ -23430,6 +23430,7 @@
 "Cslib.Algorithms.Lean.Online.Ranking.rankLaw": "0292cb0d93d30896",
 "Cslib.Algorithms.Lean.Online.Ranking.rankLaw_apply": "95fc7d4624ed196e",
 "Cslib.Algorithms.Lean.Online.Ranking.ranking": "021807e96091cd9d",
+"Cslib.Algorithms.Lean.Online.Ranking.ranking_spec": "9e9e1a6e2d1a8cf4",
 "Cslib.Algorithms.Lean.Online.Ranking.usedAfter": "c3e1a924c21f7c6b",
 "Cslib.Algorithms.Lean.Online.SkiRental.Strategy": "28bc73a899287181",
 "Cslib.Algorithms.Lean.Online.SkiRental.breakEven": "63f308612390ea30",
