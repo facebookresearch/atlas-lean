@@ -20,7 +20,9 @@ universe u
 
 namespace Cslib.MachineLearning.EluderDimension
 
-/-- Dependence at tolerance `ε`, using the sum of squared disagreements over a list. -/
+/-- An action `a` is `ε`-dependent on a list `xs` of actions with respect to `F` when every two
+functions `f, g ∈ F` whose disagreement on `xs` is small, `√(∑_{x ∈ xs} (f x - g x)²) ≤ ε`, also
+satisfy `|f a - g a| ≤ ε`. -/
 public def Dependent {A : Type u} (F : Set (A → ℝ)) (ε : ℝ) (xs : List A) (a : A) : Prop :=
   ∀ f ∈ F, ∀ g ∈ F,
     Real.sqrt ((xs.map fun x ↦ (f x - g x) ^ 2).sum) ≤ ε → |f a - g a| ≤ ε
@@ -29,12 +31,15 @@ public def Dependent {A : Type u} (F : Set (A → ℝ)) (ε : ℝ) (xs : List A)
 public def Independent {A : Type u} (F : Set (A → ℝ)) (ε : ℝ) (xs : List A) (a : A) : Prop :=
   ¬Dependent F ε xs a
 
-/-- A sequence has one shared tolerance at least `ε` for independence of every prefix. -/
+/-- A list of actions is admissible at tolerance `ε` when there is one shared tolerance `ε' ≥ ε`
+at which each element is `ε'`-independent of its predecessors. -/
 public def Admissible {A : Type u} (F : Set (A → ℝ)) (ε : ℝ) (xs : List A) : Prop :=
   ∃ ε' : ℝ, ε ≤ ε' ∧
     ∀ i : Fin xs.length, Independent F ε' (xs.take i.val) (xs.get i)
 
-/-- Eluder dimension at positive tolerance, with infinity allowed for unbounded lengths. -/
+/-- The `ε`-Eluder dimension of `F`: the supremum, in the extended naturals, of the lengths of the
+finite lists of actions admissible for `F` at `ε`. It is `⊤` when these lengths are unbounded.
+The definition accepts any real `ε`. -/
 public noncomputable def eluderDimension {A : Type u} (F : Set (A → ℝ)) (ε : ℝ) : ℕ∞ :=
   sSup {n | ∃ xs : List A, Admissible F ε xs ∧ n = (xs.length : ℕ∞)}
 
