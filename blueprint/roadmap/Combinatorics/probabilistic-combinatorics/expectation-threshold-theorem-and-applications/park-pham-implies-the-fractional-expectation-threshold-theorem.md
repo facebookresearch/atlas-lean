@@ -1,6 +1,13 @@
 # The integral expectation-threshold theorem implies the fractional one
 
-For every nontrivial increasing family $\mathcal{F}$, $q(\mathcal{F}) \le q_f(\mathcal{F})$. Consequently, for families with $\ell(\mathcal{F}) \ge 2$, the Park-Pham bound $p_c(\mathcal{F}) \le K q(\mathcal{F})\log\ell(\mathcal{F})$ implies the Frankston-Kahn-Narayanan-Park bound $p_c(\mathcal{F}) \le K q_f(\mathcal{F})\log\ell(\mathcal{F})$, and every application obtained from spread measures (which certify upper bounds on $q_f$) also follows from the Park-Pham theorem.
+For every nontrivial increasing family $\mathcal F$ on a finite ground set, $q(\mathcal F)\le q_f(\mathcal F)$. When its largest minimal member has size $\ell\ge 2$, an integral bound with $K>0$ therefore gives the fractional bound with **the same constant**:
+
+$$
+p_c(\mathcal F)\le K q(\mathcal F)\log\ell \quad\Longrightarrow\quad
+p_c(\mathcal F)\le K q_f(\mathcal F)\log\ell.
+$$
+
+Thus applications that use a spread measure to bound $q_f$ from above also follow from the integral bound.
 
 ## Proof sketch
 
@@ -12,6 +19,10 @@ A $p$-small cover $\mathcal{G}$ with $\sum_G p^{|G|} \le 1/2$ is in particular a
 - [The Kahn-Kalai expectation threshold q(F)](kahn-kalai-expectation-threshold.md)
 - [Thresholds versus fractional expectation-thresholds](../thresholds-and-expectation-thresholds/theorem-1-1.md)
 - [Weakly $p$-small families](../thresholds-and-expectation-thresholds/is-weakly-small.md)
+
+## Proof depends on
+
+- [The integral expectation-threshold is at most the fractional one](../thresholds-and-expectation-thresholds/q-c-le-q-f.md)
 
 ## Sources
 
