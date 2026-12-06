@@ -6,12 +6,14 @@ In a group of prime order $q$ with generator $g$ and a uniform key $h = g^{\alph
 
 From $g^a h^b = g^{a'} h^{b'}$ we get $g^{a - a'} = h^{b' - b}$; $b \ne b'$ since otherwise $a = a'$, so the discrete logarithm of $h$ is computed in $\mathbb{Z}_q$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Discrete-logarithm experiment](../../public-key/hardness-assumptions/dlog-game.md)
 - [Collision resistance](../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Computational binding of Pedersen commitments from the discrete logarithm](../../signatures-and-protocols/commitment-schemes/pedersen-commitments-perfect-hiding-and-binding/binding-advantage-le.md)
 
