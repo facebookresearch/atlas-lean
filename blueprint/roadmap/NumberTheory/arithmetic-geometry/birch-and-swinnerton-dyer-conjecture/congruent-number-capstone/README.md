@@ -5,4 +5,4 @@ Worked arithmetic comparison of the congruent-number family $E_n \colon y^2 = x^
 - [Torsion subgroup of the congruent-number elliptic curve](congruent-number-curve-torsion.md)
 - [Complete 2-descent on y^2 = x^3 - x and Fermat's non-congruence of 1](congruent-number-one-two-descent-and-bsd.md)
 - [Infinite-order point on y^2 = x^3 - 25x via duplication and Nagell–Lutz](congruent-number-five-infinite-order-point.md)
-- [Singular cuspidal degeneration y^2 = x^3 and failure of the BSD framework](singular-cuspidal-degeneration-n-zero.md)
+- [The nonsingular points of the cuspidal cubic y^2 = x^3 form the group (Q, +)](singular-cuspidal-degeneration-n-zero.md)
