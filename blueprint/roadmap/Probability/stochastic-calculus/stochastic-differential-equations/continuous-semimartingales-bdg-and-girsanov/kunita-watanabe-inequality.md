@@ -8,7 +8,7 @@ $$
 \int_0^t |H_s K_s|\, d|\langle M, N \rangle|_s \le \left(\int_0^t H_s^2\, d\langle M \rangle_s\right)^{1/2} \left(\int_0^t K_s^2\, d\langle N \rangle_s\right)^{1/2},
 $$
 
-with the convention $0 \cdot \infty = 0$ on the right-hand side. In particular, the signed measure $d\langle M, N \rangle$ is almost surely absolutely continuous with respect to $d\langle M \rangle + d\langle N \rangle$, and on any interval $[s, t]$ it obeys
+with the convention $0 \cdot \infty = 0$ on the right-hand side. In particular (taking $H = K = \mathbf{1}_{(s, t]}$), on any interval $[s, t]$,
 
 $$
 |\langle M, N \rangle_t - \langle M, N \rangle_s| \le (\langle M \rangle_t - \langle M \rangle_s)^{1/2} (\langle N \rangle_t - \langle N \rangle_s)^{1/2}.
@@ -23,6 +23,10 @@ $$
 
 - [Local martingales and localization](../../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 - [Quadratic variation of continuous local martingales](../../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources: the inequality implies that the signed measure $d\langle M, N \rangle$ is almost surely absolutely continuous with respect to $d\langle M \rangle + d\langle N \rangle$.
 
 ## Sources
 

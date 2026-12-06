@@ -8,7 +8,7 @@ $$
 L^2(\Omega, \mathcal{F}^W, \mathbb{P}) = \bigoplus_{n=0}^{\infty} \mathcal{H}_n.
 $$
 
-On classical Wiener space $H = L^2([0, T], \mathbb{R}^d)$, $W(h) = \int_0^T h(t) \cdot dB_t$ and $\mathcal{H}_n$ consists of $n$-fold iterated Itô integrals of symmetric kernels in $L^2([0, T]^n)$.
+On classical one-dimensional Wiener space $H = L^2([0, T])$, $W(h) = \int_0^T h(t)\, dB_t$ and $\mathcal{H}_n$ consists of $n$-fold iterated Itô integrals of symmetric kernels in $L^2([0, T]^n)$.
 
 ## Depends on
 
@@ -23,3 +23,4 @@ On classical Wiener space $H = L^2([0, T], \mathbb{R}^d)$, $W(h) = \int_0^T h(t)
 ## Sources
 
 - D. Nualart, *The Malliavin Calculus and Related Topics*, 2nd ed., Probability and Its Applications, Springer (2006), [Springer](https://link.springer.com/book/10.1007/3-540-28329-3), Chapter 1, Section 1.1, Definition 1.1.1 and Theorem 1.1.1.
+- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <https://nualart.ku.edu/Course.pdf>, Section 3.4 (isonormal processes) and Theorem 6.2 (Brownian chaos decomposition).

@@ -12,7 +12,7 @@ Let $M$ be a continuous local martingale with $M_0 = 0$ on a filtered probabilit
     \mathbb{E}\left[\exp\left(\frac{1}{2}\langle M \rangle_\infty\right)\right] < \infty,
     $$
 
-    then $\mathcal{E}(M)$ is a uniformly integrable martingale (and in particular, if $\mathbb{E}[\exp(\frac{1}{2}\langle M \rangle_T)] < \infty$ for a finite horizon $T > 0$, then $(\mathcal{E}(M)_t)_{0 \le t \le T}$ is a true martingale with $\mathbb{E}[\mathcal{E}(M)_T] = 1$). The constant $\frac{1}{2}$ in the exponent is sharp.
+    then $\mathcal{E}(M)$ is a uniformly integrable martingale (and in particular, if $\mathbb{E}[\exp(\frac{1}{2}\langle M \rangle_T)] < \infty$ for a finite horizon $T > 0$, then $(\mathcal{E}(M)_t)_{0 \le t \le T}$ is a true martingale with $\mathbb{E}[\mathcal{E}(M)_T] = 1$).
 
 ## Depends on
 

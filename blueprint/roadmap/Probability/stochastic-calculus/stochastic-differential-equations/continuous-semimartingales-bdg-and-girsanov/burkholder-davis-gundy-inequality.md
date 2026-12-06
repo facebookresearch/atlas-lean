@@ -8,13 +8,12 @@ $$
 c_p\, \mathbb{E}\bigl[\langle M \rangle_\tau^{p/2}\bigr] \le \mathbb{E}\bigl[(M_\tau^*)^p\bigr] \le C_p\, \mathbb{E}\bigl[\langle M \rangle_\tau^{p/2}\bigr],
 $$
 
-where both expectations are taken in $[0, \infty]$. For $p \ge 2$, the proof combines Itô's formula for $|M_t|^p$ (or smooth convex approximations) with Doob's $L^p$ maximal inequality; for $0 < p < 2$, it follows via Lenglart's domination lemma or good-$\lambda$ inequalities.
+where both expectations are taken in $[0, \infty]$.
 
 ## Depends on
 
 - [Local martingales and localization](../../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 - [Quadratic variation of continuous local martingales](../../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
-- [Doob's $L^p$ maximal inequality](../../../martingales/doob-s-lp-maximal-inequality/doob-lp-maximal-inequality.md)
 
 ## Proof depends on
 
@@ -24,6 +23,10 @@ where both expectations are taken in $[0, \infty]$. For $p \ge 2$, the proof com
 - [Doob's $L^2$ maximal inequality for right-continuous martingales](../../../martingales/stopping-times-and-martingale-problems/doob-l2-maximal-inequality-right-continuous.md)
 - [Itô's formula for continuous semimartingales with bounded derivatives](../../it-s-formula/ito-formula-for-continuous-semimartingales-bound.md)
 - [Optional stopping theorem in continuous time](../../../martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
+
+## Expansion
+
+For $p \ge 2$, the proof combines Itô's formula for $|M_t|^p$ (or smooth convex approximations) with Doob's $L^p$ maximal inequality; for $0 < p < 2$, it follows via Lenglart's domination lemma or good-$\lambda$ inequalities.
 
 ## Sources
 
