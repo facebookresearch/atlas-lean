@@ -16,6 +16,10 @@ For a fixed nonzero $x$, the map $G \mapsto xG$ is additive and onto, so $xG$ is
 - [Volume of a Hamming ball, entropy upper bound](../bounds-on-code-size/sum-choose-mul-pow-le-exp.md)
 - [Gilbert–Varshamov bound for linear codes](../bounds-on-code-size/exists-linear-code-finrank-eq.md)
 
+## Remarks
+
+**The source's version.** Goldreich's Proposition E.1, "on the distance of random linear codes", opens Section E.1.2, "A Few Popular Codes"; in the author's draft of the appendix it begins: "Let $n, d, t : \mathbb{N} \to \mathbb{N}$ be such that, for all sufficiently large $k$, it holds that $n(k) \ge \max\bigl(2d(k), \frac{k + t(k)}{1 - H_2(d(k)/n(k))}\bigr)$ …" (Eq. (E.1)). The source states it asymptotically, for functions $n$, $d$ and $t$ of $k$ and all sufficiently large $k$, and concludes that a random linear transformation is a code of distance $d(k)$; the statement above is for fixed $k$, $n$, $d$ and $t$, adds the parenthetical on full rank and minimum distance, and assumes $d \ge 1$.
+
 ## Sources
 
-- O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge University Press, 2008, Appendix E.1.1, "Basic Notions", p. 546.
+- O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge University Press, 2008, Appendix E, Section E.1.2, "A Few Popular Codes" (which begins on p. 547), Proposition E.1 and Eq. (E.1); read in the author's draft of the appendix, "Apdx+Refs", <https://www.wisdom.weizmann.ac.il/~oded/CC/r6.pdf>, draft p. 604.
