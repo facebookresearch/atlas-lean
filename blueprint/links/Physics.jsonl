@@ -1310,7 +1310,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/fields-electromagnetism/dielectrics/README.md"}], "id": "af_32f6b0df845fb481d1f14e81"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/fields-electromagnetism/dielectrics/clausius-mossotti-relation.md"}], "id": "af_9ef013c02e9254871d43a286", "object": [{"location": {"declaration": "MathlibExt.Physics.clausius_mossotti"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/fields-electromagnetism/dielectrics/orientation-polarization-of-polar-molecules.md"}], "id": "af_86676a1541b10c533d66447f", "object": [{"location": {"declaration": "WantedExt.Physics.langevin_orientation_polarization"}}]}
-{"subject": [{"type": "generic", "uri": "../roadmap/Physics/fields-electromagnetism/dielectrics/polarization-charge-densities.md"}], "id": "af_8a6b1d2bc0f6176836a7345e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/fields-electromagnetism/dielectrics/polarization-charge-densities.md"}], "id": "af_8a6b1d2bc0f6176836a7345e", "object": [{"location": {"declaration": "WantedExt.Physics.polarized_box_potential"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/fields-electromagnetism/electrodynamics/README.md"}], "id": "af_8c67a6affa44a401ccd3efa2"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/fields-electromagnetism/electrodynamics/lorenz-gauge-wave-equations.md"}], "id": "af_163fb5a3c9a329a208b8e6d9", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/fields-electromagnetism/electrodynamics/poynting-theorem.md"}], "id": "af_6e265c1f859c0908db4143f5", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
