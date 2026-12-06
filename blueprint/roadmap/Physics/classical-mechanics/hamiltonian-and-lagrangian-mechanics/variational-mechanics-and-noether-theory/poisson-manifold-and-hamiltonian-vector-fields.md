@@ -32,7 +32,6 @@ A smooth function $C \in C^\infty(P)$ is a **Casimir function** if $\{C, f\} = 0
 
 ## Depends on
 
-- [Poisson bracket](../../../../Algebra/nonassociative-algebras/poisson-algebras-and-poisson-ideals/poisson-bracket.md)
 
 ## Proof depends on
 

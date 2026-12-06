@@ -2,7 +2,7 @@
 
 When a Lagrangian density admits an infinite-dimensional family of variational symmetries parametrized linearly by arbitrary smooth functions on the base manifold, its Euler–Lagrange expressions satisfy differential identities off shell.
 
-Let $\pi : E \to M$ be a smooth fibered manifold over an oriented $m$-manifold $M$ with Lagrangian density $\mathcal{L} = L\,\mathrm{vol}$ on $J^1 E$ and Euler–Lagrange expressions $\mathcal{E}_a(L)$ ($a = 1, \dots, r$). Suppose that for every compactly supported smooth parameter tuple $\epsilon = (\epsilon^1, \dots, \epsilon^p)$ in $C_c^\infty(M; \mathbb{R}^p)$, the evolutionary variation
+Let $M \subseteq \mathbb{R}^m$ be open, let $E = M \times \mathbb{R}^r \to M$ be the trivial bundle with coordinates $(x^\mu, u^a)$, and let $\mathcal{L} = L\,\mathrm{vol}$, $\mathrm{vol} = dx^1 \wedge \dots \wedge dx^m$, be a Lagrangian density on $J^1 E$ with Euler–Lagrange expressions $\mathcal{E}_a(L)$ ($a = 1, \dots, r$). Suppose that for every compactly supported smooth parameter tuple $\epsilon = (\epsilon^1, \dots, \epsilon^p)$ in $C_c^\infty(M; \mathbb{R}^p)$, the evolutionary variation
 
 $$
 Q^a[\epsilon] = \sum_{\alpha=1}^p \sum_{|I| \le k} A^{a, I}_\alpha(j^s \phi)\, \partial_I \epsilon^\alpha
@@ -18,7 +18,7 @@ $$
 
 identically for every sufficiently smooth section $\phi$ (without assuming $\mathcal{E}_a(L)(j^2\phi) = 0$), where $D_I$ denotes the iterated total derivative along multi-index $I$.
 
-Conversely, any $p$-tuple of differential relations of the displayed form among $\mathcal{E}_a(L)$ generates an infinite-dimensional variational divergence symmetry parametrized by $C_c^\infty(M; \mathbb{R}^p)$. In gauge theories and general relativity, these off-shell identities yield the covariant divergence identity for the Yang–Mills operator and the contracted Bianchi identity for the Einstein tensor.
+Conversely, if coefficients $A^{a, I}_\alpha$, not all zero, satisfy the displayed identities for every section $\phi$, then for every $\epsilon \in C_c^\infty(M; \mathbb{R}^p)$ the evolutionary field $Q[\epsilon]$ of the displayed form, with these coefficients, is a variational divergence symmetry of $\mathcal{L}$.
 
 ## Depends on
 

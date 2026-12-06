@@ -44,6 +44,6 @@ $$
 
 ## Sources
 
-- M. J. D. Hamilton, *Mathematical Gauge Theory: With Applications to the Standard Model of Particle Physics*, Universitext, Springer, 2017. https://doi.org/10.1007/978-3-319-68439-0, Chapter 5, §5.3 (gauge transformations and transformation laws for connections and curvature).
+- M. J. D. Hamilton, *Mathematical Gauge Theory: With Applications to the Standard Model of Particle Physics*, Universitext, Springer, 2017. https://doi.org/10.1007/978-3-319-68439-0, Chapter 5, §5.3, Definition 5.3.1 and Proposition 5.3.3 (gauge transformations), and §5.4, Theorem 5.4.4 (the transformation law of the connection form).
 - S. K. Donaldson and P. B. Kronheimer, *The Geometry of Four-Manifolds*, Oxford University Press, 1990. https://doi.org/10.1093/oso/9780198535539.001.0001, Chapter 2, §2.1.1 (gauge group action on the affine space of connections).
 - D. Bleecker, *Gauge Theory and Variational Principles*, Addison-Wesley, 1981 (Dover reprint 2005, ISBN 978-0-486-44546-5), Chapter 3 (gauge transformations of connections and curvature).

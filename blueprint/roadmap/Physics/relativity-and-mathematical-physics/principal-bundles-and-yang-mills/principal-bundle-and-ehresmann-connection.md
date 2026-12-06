@@ -23,6 +23,6 @@ None.
 
 ## Sources
 
-- M. J. D. Hamilton, *Mathematical Gauge Theory: With Applications to the Standard Model of Particle Physics*, Universitext, Springer, 2017. https://doi.org/10.1007/978-3-319-68439-0, Chapter 4, §§4.2 and 5.1–5.2 (principal $G$-bundles and Ehresmann connection $1$-forms).
+- M. J. D. Hamilton, *Mathematical Gauge Theory: With Applications to the Standard Model of Particle Physics*, Universitext, Springer, 2017. https://doi.org/10.1007/978-3-319-68439-0, Chapter 4, §4.2 (principal $G$-bundles), and Chapter 5, §§5.1–5.2, Theorem 5.2.2 (Ehresmann connections and connection $1$-forms).
 - S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience / Wiley, 1963 (ISBN 978-0-471-15733-5), Chapter II, §1, Proposition 1.1 (principal fiber bundles and connection $1$-forms).
 - D. Bleecker, *Gauge Theory and Variational Principles*, Addison-Wesley, 1981 (Dover reprint 2005, ISBN 978-0-486-44546-5), Chapters 1–2 (principal fiber bundles and connections).

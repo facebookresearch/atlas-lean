@@ -24,7 +24,7 @@ $$
 d_A^* F_A = 0, \qquad \text{equivalently} \qquad d_A(\star F_A) = 0.
 $$
 
-In local coordinates, this second-order nonlinear PDE system for $A_\mu$ reads $D_\mu F^{\mu\nu} = 0$. Coupled to a matter field with $\operatorname{ad} P$-valued current $1$-form $J$, the inhomogeneous Yang–Mills equation is $d_A^* F_A = J$; for $G = \mathrm{U}(1)$, the homogeneous and inhomogeneous equations together recover Maxwell's equations $dF = 0$ and $d^* F = J$.
+In local coordinates, this second-order nonlinear PDE system for $A_\mu$ reads $\frac{1}{\sqrt{|g|}}\,\partial_\mu\bigl(\sqrt{|g|}\,F^{\mu\nu}\bigr) + [A_\mu, F^{\mu\nu}] = 0$, with $|g| = |\det g_{\mu\nu}|$. Coupled to a matter field with $\operatorname{ad} P$-valued current $1$-form $J$, the inhomogeneous Yang–Mills equation is $d_A^* F_A = J$; for $G = \mathrm{U}(1)$, the homogeneous and inhomogeneous equations together recover Maxwell's equations $dF = 0$ and $d^* F = J$.
 
 ## Depends on
 

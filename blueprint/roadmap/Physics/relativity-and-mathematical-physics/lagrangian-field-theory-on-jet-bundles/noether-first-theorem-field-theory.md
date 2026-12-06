@@ -28,17 +28,17 @@ $$
 J^\mu = \frac{\partial L}{\partial u^a_\mu}(\varphi^a - u^a_\nu \xi^\nu) + L\,\xi^\mu - B^\mu
 $$
 
-and satisfy the continuity equation $\frac{d J^\mu}{dx^\mu} = 0$ on shell. For $m = 1$ with $\xi = 0$, this specializes to the conserved mechanical Noether charge. By Stokes's theorem, for a compactly supported spatial slice $\Sigma$ with $\partial\Sigma = \emptyset$, the integrated charge $Q_\Sigma(\phi) = \int_\Sigma (j^1 \phi)^* \mathcal{J}_{X, \alpha}$ is independent of homologous deformations of $\Sigma$.
+and satisfy the continuity equation $\frac{d J^\mu}{dx^\mu} = 0$ on shell. For $m = 1$ with $\xi = 0$, this specializes to the conserved mechanical Noether charge. By Stokes's theorem, for a compact oriented $(m-1)$-submanifold $\Sigma \subset U$ without boundary, the integrated charge $Q_\Sigma(\phi) = \int_\Sigma (j^1 \phi)^* \mathcal{J}_{X, \alpha}$ depends only on the class of $\Sigma$ in $H_{m-1}(U)$.
 
 ## Depends on
 
 - [First variation and Euler–Lagrange equations on jet bundles](lagrangian-density-and-euler-lagrange-field-equations.md)
-- [Poincaré–Cartan form and first-variation formula](poincare-cartan-form-and-multisymplectic-variation.md)
+- [Poincaré–Cartan form and multisymplectic form](poincare-cartan-form-and-multisymplectic-variation.md)
 
 ## Proof depends on
 
 - [First variation and Euler–Lagrange equations on jet bundles](lagrangian-density-and-euler-lagrange-field-equations.md)
-- [Poincaré–Cartan form and first-variation formula](poincare-cartan-form-and-multisymplectic-variation.md)
+- [Poincaré–Cartan form and multisymplectic form](poincare-cartan-form-and-multisymplectic-variation.md)
 
 ## Sources
 
