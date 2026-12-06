@@ -8,7 +8,10 @@ Existence follows by minimizing the convex potential $\sum_i \int_0^{x_i} (\ell_
 
 ## Depends on
 
-- [Priced Wardrop equilibrium with reservation utility](priced-wardrop-equilibrium-with-reservation-utility.md)
+- [Priced Wardrop equilibrium with reservation utility](../is-priced-wardrop.md)
+- [Social surplus of a parallel-link flow](../priced-social-surplus.md)
+- [Consumer surplus of a parallel-link flow](../priced-consumer-surplus.md)
+- [Provider profit of a parallel-link flow](../priced-provider-profit.md)
 
 ## Proof depends on
 

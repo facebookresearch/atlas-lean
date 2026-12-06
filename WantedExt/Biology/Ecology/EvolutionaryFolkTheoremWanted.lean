@@ -14,8 +14,8 @@ the simplex `Δ`, Hofbauer and Sigmund (2003, §2.3) state the folk theorem: (a)
 equilibrium is a rest point; (b) a strict Nash equilibrium is asymptotically stable; (c) a rest
 point that is the limit of an interior orbit is a Nash equilibrium; (d) a stable (Lyapunov
 stable) rest point is a Nash equilibrium. Part (b) follows from the asymptotic stability of
-every ESS (a strict Nash equilibrium is an ESS), recorded in
-`WantedExt.Biology.Ecology.BoundaryESSStabilityWanted`; it is restated here as a corollary.
+every ESS (a strict Nash equilibrium is an ESS); it is proved in
+`Domains.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable`, which this module imports.
 
 The simplex, replicator field and solution predicate are shared with
 `WantedExt.Biology.Ecology.BoundaryESSStabilityWanted`. The related interior-ESS development
@@ -27,8 +27,9 @@ Sources: J. Hofbauer and K. Sigmund, "Evolutionary game dynamics", Bull. Amer. M
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
+public import Domains.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable
 public import Domains.Biology.Ecology.EvolutionaryFolkTheoremLyapunovStable
-public import WantedExt.Biology.Ecology.BoundaryESSStabilityWanted
 
 @[expose] public section
 
@@ -39,11 +40,6 @@ open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted
 
 variable {ι : Type*} [Fintype ι]
 
-/-- `p` is a **strict Nash equilibrium** of `A`: `p ∈ Δ` and `q · A p < p · A p` for every
-`q ∈ Δ` with `q ≠ p`. -/
-def IsStrictNash (A : Matrix ι ι ℝ) (p : ι → ℝ) : Prop :=
-  p ∈ simplex ι ∧ ∀ q ∈ simplex ι, q ≠ p → q ⬝ᵥ A *ᵥ p < p ⬝ᵥ A *ᵥ p
-
 /-- **Folk theorem (a)** (Hofbauer and Sigmund 2003, §2.3). For every payoff matrix `A` and
 every Nash equilibrium `p` of `A`, `p` is a rest point of the replicator equation:
 `F(p) = 0`.
@@ -51,17 +47,6 @@ every Nash equilibrium `p` of `A`, `p` is a rest point of the replicator equatio
 Source: Hofbauer and Sigmund (2003), §2.3, p. 482. -/
 public theorem_wanted IsNash.replicatorField_eq_zero {A : Matrix ι ι ℝ} {p : ι → ℝ}
     (h : IsNash A p) : replicatorField A p = 0
-
-/-- **Folk theorem (b)**, a corollary of the asymptotic stability of every ESS (Hofbauer and
-Sigmund 2003, §2.3). For every payoff matrix `A` and every strict Nash equilibrium `p` of `A`,
-`p` is Lyapunov stable on `Δ`, and there is `δ > 0` such that every solution of the replicator
-equation starting in `Δ` within `δ` of `p` converges to `p`.
-
-Source: Hofbauer and Sigmund (2003), §2.3, p. 482. -/
-public theorem_wanted IsStrictNash.asymptoticallyStable {A : Matrix ι ι ℝ} {p : ι → ℝ}
-    (h : IsStrictNash A p) :
-    IsLyapunovStable A p ∧ ∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsReplicatorSolution A x →
-      x 0 ∈ simplex ι → ‖x 0 - p‖ < δ → Tendsto x atTop (𝓝 p)
 
 /-- **Folk theorem (c)** (Hofbauer and Sigmund 2003, §2.3). For every payoff matrix `A`, if a
 solution `x` of the replicator equation starts at an interior state (`x 0 ∈ Δ` and `x 0 i > 0`
