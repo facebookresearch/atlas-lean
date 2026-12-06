@@ -88,3 +88,13 @@ example : ∃ δ > 0, ∀ y : ℝ, 0 < |y - 3| → |y - 3| < δ → (3 - y) * (3
     simpa using ((hasDerivAt_id (3 : ℝ)).sub_const 3).const_mul (-2)
   rw [syy, h1, h2.deriv]
   norm_num
+
+-- Away from a singular strategy: for `s(x, y) = y - x` the selection gradient is `1 ≠ 0`, so a
+-- nearby mutant `y` and the resident `0` have invasion fitnesses of opposite signs.
+example : ∃ δ > 0, ∀ y : ℝ, 0 < |y - 0| → |y - 0| < δ → (y - 0) * (0 - y) < 0 := by
+  refine mul_neg_of_fitnessGradient_ne_zero (s := fun x y : ℝ => y - x) (by fun_prop)
+    (Filter.Eventually.of_forall fun t => sub_self t) ?_
+  have hd : HasDerivAt (fun y : ℝ => y - 0) 1 0 := (hasDerivAt_id 0).sub_const 0
+  simp only [fitnessGradient]
+  rw [hd.deriv]
+  norm_num
