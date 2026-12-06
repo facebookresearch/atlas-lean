@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/CircularFlowOddRegularGraphsOpenGardenProblem59997.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f57260768aed8b41a32a5cbd0cce143cbcfb360dee1a92033869b5062da547a0", "rationale": "Moved `cutSize`, `IsRGraph`, `HasNowhereZeroFlow`, `circularFlowOddRegularGraphs` from WantedExt/GraphTheory/CircularFlowOddRegularGraphsOpenGardenProblem59997Wanted.lean when `circularFlowOddRegularGraphs_refuted` was proved, preserving their names, definitions and statements."}
+  ]
+}
