@@ -36,5 +36,5 @@ First establish local confluence (the diamond property): if two distinct vertice
 ## Sources
 
 - D. Dhar, ["Self-organized critical state of sandpile automaton models"](https://doi.org/10.1103/PhysRevLett.64.1613), *Physical Review Letters* 64 (1990), no. 14, 1613–1616.
-- A. Björner, L. Lovász, and P. W. Shor, ["Chip-firing games on graphs"](https://doi.org/10.1016/S0195-6698(13)80011-X), *European Journal of Combinatorics* 12 (1991), no. 4, 283–291, Lemma 2.1.
+- A. Björner, L. Lovász, and P. W. Shor, ["Chip-firing games on graphs"](https://doi.org/10.1016/S0195-6698(13)80111-4), *European Journal of Combinatorics* 12 (1991), no. 4, 283–291, Lemma 2.1.
 - C. J. Klivans, [*The Mathematics of Chip-Firing*](https://doi.org/10.1201/9781315206899), CRC Press, 2018, Chapter 2, Theorem 2.2.2 and Section 2.6 (least action principle).
