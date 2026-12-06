@@ -26,8 +26,7 @@ None.
 
 ## Proof depends on
 
-- [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/johnson-lindenstrauss.md)
-- [Turnstile streams, support size and linear sketches of a frequency vector](../optimal-distinct-elements-and-lp-sampling/turnstile-streams-and-support-size.md)
+- [Kane-Nelson sparse Johnson-Lindenstrauss transform with O(eps^-1 log(1/delta)) nonzeros per column](sparse-johnson-lindenstrauss-transform.md)
 
 ## Sources
 
