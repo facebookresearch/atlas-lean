@@ -22553,6 +22553,7 @@
   "WantedExt/AlgebraicGeometry/EssentialDimensionSymmetricWanted": {"to": "FieldTheory/galois-theory", "title": "Essential dimension of symmetric groups"},
   "WantedExt/AlgebraicGeometry/FaltingsHeightWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Stable Faltings height"},
   "WantedExt/AlgebraicGeometry/FaltingsWanted": {"to": "AlgebraicGeometry/arithmetic-geometry", "title": "Faltings's theorem"},
+  "WantedExt/AlgebraicGeometry/FiniteAbelianGroupTorsionWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Isogenies of abelian varieties over a field"},
   "WantedExt/AlgebraicGeometry/GaudronRemondIsogenyWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Gaudron–Rémond isogeny estimate"},
   "WantedExt/AlgebraicGeometry/JacobianChallengeWanted": {"to": "AlgebraicGeometry/algebraic-curves", "title": "Jacobians of curves"},
   "WantedExt/AlgebraicGeometry/JavanpeykarBelyiWanted": {"to": "AlgebraicGeometry/algebraic-curves", "title": "Javanpeykar's bound for Belyi curves"},
