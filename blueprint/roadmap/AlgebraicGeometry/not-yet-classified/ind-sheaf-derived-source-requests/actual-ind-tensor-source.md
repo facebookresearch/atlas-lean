@@ -1,3 +1,3 @@
 # Actual ind tensor source
 
-The native compact-Yoneda tensor extension exists in the original Ind category.
+Let $k$ be a field and $X$ a topological space with `CompactSheafSource k X` and sheafification of presheaves of $k$-modules on $X$. If the ordinary tensor of any two compact generators (the sheafification of their pointwise module tensor, `ordinaryTensor k X`) is again compactly supported (the hypothesis `S`), then the generator bifunctor `tensorGenerators k X S`, the tensor of two compact generators followed by the Yoneda embedding into the Ind category, admits a left Kan extension along the pair of compact Yoneda embeddings `compactYonedaPair k X`: the native compact-Yoneda tensor extension exists in the original Ind category.

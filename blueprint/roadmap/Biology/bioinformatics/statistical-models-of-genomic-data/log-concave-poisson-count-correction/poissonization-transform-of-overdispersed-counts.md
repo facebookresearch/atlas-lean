@@ -15,6 +15,7 @@ a probability integral transform that maps each count to the Poisson quantile of
 ## Depends on
 
 - [Poisson log-concave compound model for read counts](poisson-log-concave-compound-model-for-read-counts.md)
+- [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 
 ## Proof depends on
 

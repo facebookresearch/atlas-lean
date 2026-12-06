@@ -19,10 +19,9 @@ Mathematica 13 (1978), 99-116.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fin.VecNotation
+public import CSLibExt.Complexity.NPComplete.GeneralizedInstantInsanityDefs
 
 @[expose] public section
 
@@ -48,64 +47,27 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `generalizedInstantInsanityDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `generalizedInstantInsanityDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
-/-- A colored cube: the colors of its three pairs of opposite faces. -/
-abbrev Cube := (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)
+/-- **GENERALIZED INSTANT INSANITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted generalizedInstantInsanity_mem_NP :
+    generalizedInstantInsanityDec ∈ Cslib.Complexity.NP
 
-/-- An instance: the number of colors `|C|` and the list of cubes `Q`. -/
-abbrev GeneralizedInstantInsanityInstance := ℕ × List Cube
+/-- **SAT reduces to GENERALIZED INSTANT INSANITY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- The `a`-th pair of opposite faces of a cube. -/
-def oppositePair (c : Cube) : Fin 3 → ℕ × ℕ := ![c.1, c.2.1, c.2.2]
-
-/-- The color of one face of the `a`-th pair: the second face if `s`, else the first. -/
-def faceColor (c : Cube) (a : Fin 3) (s : Bool) : ℕ :=
-  if s then (oppositePair c a).2 else (oppositePair c a).1
-
-/-- Well-formedness of an instance: `|Q| = |C|` and every face color is one of the `|C|`
-colors. -/
-def WellFormed (i : GeneralizedInstantInsanityInstance) : Prop :=
-  i.2.length = i.1 ∧
-    ∀ c ∈ i.2, c.1.1 < i.1 ∧ c.1.2 < i.1 ∧ c.2.1.1 < i.1 ∧ c.2.1.2 < i.1 ∧
-      c.2.2.1 < i.1 ∧ c.2.2.2 < i.1
-
-/-- Each of the colors `0, ..., n - 1` appears exactly once on a side, where `side q` is the
-color cube `q` shows on that side. -/
-def ExactlyOnce (n : ℕ) {m : ℕ} (side : Fin m → ℕ) : Prop :=
-  ∀ col < n, ∃! q, side q = col
-
-/-- A stacking: for each cube `q`, a front-back axis `fb q`, a different right-left axis
-`lr q`, and which face of each faces front (`sf q`) and right (`sr q`), such that each color
-appears exactly once on the front, back, right, and left sides. -/
-def GeneralizedInstantInsanityFeasible (i : GeneralizedInstantInsanityInstance) : Prop :=
-  ∃ (fb lr : Fin i.2.length → Fin 3) (sf sr : Fin i.2.length → Bool),
-    (∀ q, fb q ≠ lr q) ∧
-    ExactlyOnce i.1 (fun q => faceColor (i.2.get q) (fb q) (sf q)) ∧
-    ExactlyOnce i.1 (fun q => faceColor (i.2.get q) (fb q) (!sf q)) ∧
-    ExactlyOnce i.1 (fun q => faceColor (i.2.get q) (lr q) (sr q)) ∧
-    ExactlyOnce i.1 (fun q => faceColor (i.2.get q) (lr q) (!sr q))
-
-open Classical in
-/-- GENERALIZED INSTANT INSANITY as a decision problem over bitstrings. -/
-noncomputable def generalizedInstantInsanityDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GeneralizedInstantInsanityInstance) x with
-  | some i => decide (WellFormed i ∧ GeneralizedInstantInsanityFeasible i)
-  | none => false
-
-/-- **GENERALIZED INSTANT INSANITY is NP-complete.** Source: Garey and Johnson (1979), [GP15];
-Robertson and Munro (1978). -/
-public theorem_wanted generalizedInstantInsanity_npComplete :
-    generalizedInstantInsanityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L generalizedInstantInsanityDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GP15]; Robertson and Munro
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_generalizedInstantInsanity :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec generalizedInstantInsanityDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedInstantInsanity

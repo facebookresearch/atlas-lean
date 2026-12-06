@@ -6,13 +6,23 @@ The convergence theory of Chebyshev series and Chebyshev interpolants, following
 - [Chebyshev coefficients](cheb-coeff.md)
 - [Chebyshev projection](cheb-proj.md)
 - [Chebyshev interpolant](cheb-interp.md)
+- [Characterization of the Chebyshev interpolant](eq-cheb-interp-iff.md)
+- [Chebyshev coefficients of a basis polynomial](cheb-coeff-t.md)
+- [Degree-zero Chebyshev projection](cheb-proj-zero.md)
 - [Chebyshev series of Lipschitz functions](has-sum-cheb-coeff-of-lipschitz.md)
+- [Chebyshev projection error as a series tail](has-sum-cheb-coeff-tail-of-lipschitz.md)
+- [Aliasing of Chebyshev polynomials at the Chebyshev points](cheb-interp-t-of-mod-eq.md)
+- [Chebyshev interpolation error and the coefficient tail](norm-sub-cheb-interp-le-of-lipschitz.md)
 - [Chebyshev coefficients of analytic functions](norm-cheb-coeff-le-of-analytic.md)
 - [Convergence of Chebyshev projections for analytic functions](norm-sub-cheb-proj-le-of-analytic.md)
 - [Convergence of Chebyshev interpolants for analytic functions](norm-sub-cheb-interp-le-of-analytic.md)
 - [Existence and equioscillation of the best approximation](exists-equioscillates-of-continuous-on.md)
 - [Lebesgue constants of Chebyshev points](sum-abs-lagrange-basis-chebyshev-le.md)
 - [Chebyshev interpolants are near-best](abs-sub-cheb-interp-le-of-near-best.md)
+- [Extrema Nodal](extrema-nodal.md)
+- [Eval extrema Nodal cos](eval-extrema-nodal-cos.md)
+- [Extrema Nodal eq](extrema-nodal-eq.md)
+- [Eval derivative extrema Nodal node](eval-derivative-extrema-nodal-node.md)
 
 ## Related topics
 

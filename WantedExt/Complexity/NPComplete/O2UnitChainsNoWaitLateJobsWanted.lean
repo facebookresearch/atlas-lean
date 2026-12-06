@@ -20,12 +20,9 @@ nowait" (University of Osnabrück, http://www2.informatik.uni-osnabrueck.de/knus
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessWanted
+public import CSLibExt.Complexity.NPComplete.O2UnitChainsNoWaitLateJobsDefs
 
 @[expose] public section
 
@@ -49,9 +46,9 @@ a due date `d_i`, and `C_i` is the completion time of its last operation; job `i
 late jobs (`ΣU_i ≤ K`).
 
 The instance (due dates, chain arcs, bound) and its well-formedness (the arcs form chains) are those
-of the flow shop `F3|p_ij=1;chains|ΣU_i` (`F3UnitChainsLateJobsWanted`); only the machine
+of the flow shop `F3|p_ij=1;chains|ΣU_i` (`F3UnitChainsLateJobsDefs`); only the machine
 environment differs. The schedule predicate is the unit-time open-shop schedule
-`IsUnitOpenShopSchedule` of `UnitOpenShopOutTreeMaxLatenessWanted` with two machines: `σ k j` is the
+`IsUnitOpenShopSchedule` of `UnitOpenShopOutTreeMaxLatenessDefs` with two machines: `σ k j` is the
 start time of the operation of job `j` on machine `k` (`0, 1` for `M₁, M₂`); the operations on a
 machine, and the two operations of a job, start at different times; and if the arc `(i, j)` is
 given, every operation of `j` starts after every operation of `i` is completed. The no-wait
@@ -69,38 +66,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some two-machine unit-time open-shop schedule `σ` obeying the chain arcs
-(`IsUnitOpenShopSchedule 2`) in which every job runs its two operations back to back has at most `K`
-late jobs: jobs `j` whose completion time `C_j = max (σ 0 j) (σ 1 j) + 1` exceeds the due date
-`d_j`. -/
-def O2UnitChainsNoWaitLateJobsFeasible (i : F3UnitChainsLateJobsInstance) : Prop :=
-  ∃ σ : Fin 2 → Fin i.1.length → ℕ, IsUnitOpenShopSchedule 2 i.1.length i.2.1 σ ∧
-    (∀ j, σ 0 j + 1 = σ 1 j ∨ σ 1 j + 1 = σ 0 j) ∧
-    (Finset.univ.filter fun j : Fin i.1.length =>
-      i.1.get j < max (σ 0 j) (σ 1 j) + 1).card ≤ i.2.2
+/-- **NO-WAIT OPEN SHOP `O2|p_ij=1;chains;no-wait|ΣU_i` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted o2UnitChainsNoWaitLateJobs_mem_NP :
+    o2UnitChainsNoWaitLateJobsDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `O2|p_ij=1;chains;no-wait|ΣU_i` as a decision problem over bitstrings. -/
-noncomputable def o2UnitChainsNoWaitLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := F3UnitChainsLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ O2UnitChainsNoWaitLateJobsFeasible i)
-  | none => false
+/-- **SAT reduces to NO-WAIT OPEN SHOP `O2|p_ij=1;chains;no-wait|ΣU_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **NO-WAIT OPEN SHOP `O2|p_ij=1;chains;no-wait|ΣU_i` is NP-complete.** Source: Timkovsky (2003),
-as recorded in the Brucker-Knust classification of scheduling problems. -/
-public theorem_wanted o2UnitChainsNoWaitLateJobs_npComplete :
-    o2UnitChainsNoWaitLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L o2UnitChainsNoWaitLateJobsDec
+For the underlying NP-hardness result: Timkovsky (2003), as recorded in the Brucker-Knust
+classification of scheduling problems. -/
+public theorem_wanted satDec_polyManyOneRed_o2UnitChainsNoWaitLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec o2UnitChainsNoWaitLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.O2UnitChainsNoWaitLateJobs

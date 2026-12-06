@@ -204,20 +204,67 @@ private lemma joint_eq_intervene_mul (k : Fin n) (a : α) {x : Fin n → α}
     mul_comm, hx]
   rfl
 
-private lemma sum_filter_joint_mul [Fintype α] [DecidableEq α] (k : Fin n) (a : α)
-    (f : (Fin n → α) → ℝ) (z : b.pa k → α) :
-    ∑ x with x k = a ∧ b.paVal k x = z, b.joint x * f x =
-      (b.cpt k z).weights a * ∑ x with b.paVal k x = z, (b.intervene k a).joint x * f x := by
+/-- Let `α` be finite, and let `α` and `β` have decidable equality. For a map
+`φ : (Fin n → α) → β` through which the values of the parents of `k` factor,
+`b.paVal k x = ψ (φ x)`, and any `g`, the sum of `b.joint x * g x` over `{x_k = a, φ x = z}` is
+`p_k (a | ψ z)` times the sum of `(b.intervene k a).joint x * g x` over `{φ x = z}`. -/
+private lemma sum_filter_joint_mul_of_comp [Fintype α] [DecidableEq α] {β : Type*}
+    [DecidableEq β] (k : Fin n) (a : α) (φ : (Fin n → α) → β) (ψ : β → b.pa k → α)
+    (hψ : ∀ x, b.paVal k x = ψ (φ x)) (g : (Fin n → α) → ℝ) (z : β) :
+    ∑ x with x k = a ∧ φ x = z, b.joint x * g x =
+      (b.cpt k (ψ z)).weights a * ∑ x with φ x = z, (b.intervene k a).joint x * g x := by
   rw [sum_filter, sum_filter, mul_sum]
   refine sum_congr rfl fun x _ => ?_
   by_cases hk : x k = a
-  · by_cases hz : b.paVal k x = z
+  · by_cases hz : φ x = z
     · simp only [hk, hz, and_self, ↓reduceIte]
-      rw [joint_eq_intervene_mul b k a hk, hz]
+      rw [joint_eq_intervene_mul b k a hk, hψ, hz]
       ring
     · simp [hz]
   · rw [joint_intervene]
     simp [hk]
+
+private lemma sum_filter_joint_mul [Fintype α] [DecidableEq α] (k : Fin n) (a : α)
+    (f : (Fin n → α) → ℝ) (z : b.pa k → α) :
+    ∑ x with x k = a ∧ b.paVal k x = z, b.joint x * f x =
+      (b.cpt k z).weights a * ∑ x with b.paVal k x = z, (b.intervene k a).joint x * f x :=
+  b.sum_filter_joint_mul_of_comp k a (b.paVal k) id (fun _ => rfl) f z
+
+/-- **Adjustment for a map `φ` of the assignments**: let `α` and `β` be finite with decidable
+equality and `φ : (Fin n → α) → β`. If the values of the parents of `k` factor through `φ` as
+`b.paVal k x = ψ (φ x)`, the law of `φ` is unchanged by `do(X_k = a)`, and
+`P(X_k = a, φ = z) ≠ 0` whenever `P(φ = z) ≠ 0`, then for every function `f` of the variables
+`E[f | do(X_k = a)] = ∑_z P(φ = z) E[f | X_k = a, φ = z]`. Fibres with `P(φ = z) = 0`
+contribute zero; on the other fibres, `E[f | X_k = a, φ = z]` is the sum of `P · f` over
+`{X_k = a, φ = z}` divided by `P(X_k = a, φ = z)`. -/
+private lemma sum_intervene_joint_mul_of_comp [Fintype α] [DecidableEq α] {β : Type*}
+    [Fintype β] [DecidableEq β] (k : Fin n) (a : α) (φ : (Fin n → α) → β)
+    (ψ : β → b.pa k → α) (hψ : ∀ x, b.paVal k x = ψ (φ x))
+    (hdo : ∀ z, ∑ x with φ x = z, (b.intervene k a).joint x = ∑ x with φ x = z, b.joint x)
+    (f : (Fin n → α) → ℝ)
+    (hpos : ∀ z, ∑ x with φ x = z, b.joint x ≠ 0 → ∑ x with x k = a ∧ φ x = z, b.joint x ≠ 0) :
+    ∑ x, (b.intervene k a).joint x * f x =
+      ∑ z : β, (∑ x with φ x = z, b.joint x) *
+        ((∑ x with x k = a ∧ φ x = z, b.joint x * f x) /
+          ∑ x with x k = a ∧ φ x = z, b.joint x) := by
+  rw [← sum_fiberwise univ φ fun x => (b.intervene k a).joint x * f x]
+  refine sum_congr rfl fun z _ => ?_
+  have hQ := b.sum_filter_joint_mul_of_comp k a φ ψ hψ (fun _ => 1) z
+  simp only [mul_one] at hQ
+  rw [hdo] at hQ
+  rw [b.sum_filter_joint_mul_of_comp k a φ ψ hψ f z, hQ]
+  by_cases hP : ∑ x with φ x = z, b.joint x = 0
+  · rw [hP, zero_mul]
+    have hPdo : ∑ x with φ x = z, (b.intervene k a).joint x = 0 := by
+      rw [hdo, hP]
+    rw [sum_eq_zero_iff_of_nonneg (f := fun x => (b.intervene k a).joint x)
+      fun x _ => (b.intervene k a).toChain.joint_nonneg n x] at hPdo
+    exact sum_eq_zero fun x hx => by
+      change (b.intervene k a).joint x * f x = 0
+      rw [hPdo x hx, zero_mul]
+  · have hw : (b.cpt k (ψ z)).weights a ≠ 0 := by
+      intro hw; apply hpos z hP; rw [hQ, hw, zero_mul]
+    field_simp
 
 /-- **Adjustment for the direct causes** (Pearl 2009, Theorem 3.2.2; the case `Z = pa(X)` of
 the back-door adjustment): for every function `f` of the variables,
@@ -230,25 +277,9 @@ theorem sum_intervene_joint_mul [Fintype α] [DecidableEq α] (k : Fin n) (a : �
     ∑ x, (b.intervene k a).joint x * f x =
       ∑ z : b.pa k → α, (∑ x with b.paVal k x = z, b.joint x) *
         ((∑ x with x k = a ∧ b.paVal k x = z, b.joint x * f x) /
-          ∑ x with x k = a ∧ b.paVal k x = z, b.joint x) := by
-  rw [← sum_fiberwise univ (b.paVal k) fun x => (b.intervene k a).joint x * f x]
-  refine sum_congr rfl fun z _ => ?_
-  have hQ := sum_filter_joint_mul b k a (fun _ => 1) z
-  simp only [mul_one] at hQ
-  rw [sum_paVal_intervene] at hQ
-  rw [sum_filter_joint_mul b k a f z, hQ]
-  by_cases hP : ∑ x with b.paVal k x = z, b.joint x = 0
-  · rw [hP, zero_mul]
-    have hPdo : ∑ x with b.paVal k x = z, (b.intervene k a).joint x = 0 := by
-      rw [sum_paVal_intervene, hP]
-    rw [sum_eq_zero_iff_of_nonneg (f := fun x => (b.intervene k a).joint x)
-      fun x _ => (b.intervene k a).toChain.joint_nonneg n x] at hPdo
-    exact sum_eq_zero fun x hx => by
-      change (b.intervene k a).joint x * f x = 0
-      rw [hPdo x hx, zero_mul]
-  · have hw : (b.cpt k z).weights a ≠ 0 := by
-      intro hw; apply hpos z hP; rw [hQ, hw, zero_mul]
-    field_simp
+          ∑ x with x k = a ∧ b.paVal k x = z, b.joint x) :=
+  b.sum_intervene_joint_mul_of_comp k a (b.paVal k) id (fun _ => rfl) (b.sum_paVal_intervene k a)
+    f hpos
 
 /-- The table of node `k` is the conditional law of `X_k` given its parents:
 `P(X_k = a, pa_k = z) = p_k (a | z) P(pa_k = z)`. -/
@@ -306,47 +337,11 @@ theorem sum_intervene_joint_mul_of_pred [Fintype α] [DecidableEq α] (k : Fin n
     ∑ x, (b.intervene k a).joint x * f x =
       ∑ z : Z → α, (∑ x with (fun i : Z => x i) = z, b.joint x) *
         ((∑ x with x k = a ∧ (fun i : Z => x i) = z, b.joint x * f x) /
-          ∑ x with x k = a ∧ (fun i : Z => x i) = z, b.joint x) := by
-  -- the parents' values as a function of the values on `Z`
-  let π : (Z → α) → (b.pa k → α) := fun z j => z ⟨Fin.castLE k.2.le j, hpaZ j j.2⟩
-  have hπ : ∀ x z, (fun i : Z => x i) = z → b.paVal k x = π z := by
-    intro x z hz
-    funext j
-    exact congrFun hz ⟨Fin.castLE k.2.le j, hpaZ j j.2⟩
-  have hR : ∀ (g : (Fin n → α) → ℝ) (z : Z → α),
-      ∑ x with x k = a ∧ (fun i : Z => x i) = z, b.joint x * g x =
-        (b.cpt k (π z)).weights a *
-          ∑ x with (fun i : Z => x i) = z, (b.intervene k a).joint x * g x := by
-    intro g z
-    rw [sum_filter, sum_filter, mul_sum]
-    refine sum_congr rfl fun x _ => ?_
-    by_cases hk : x k = a
-    · by_cases hz : (fun i : Z => x i) = z
-      · simp only [hk, hz, and_self, ↓reduceIte]
-        rw [joint_eq_intervene_mul b k a hk, hπ x z hz]
-        ring
-      · simp [hz]
-    · rw [joint_intervene]
-      simp [hk]
-  rw [← sum_fiberwise univ (fun x : Fin n → α => fun i : Z => x i)
-    fun x => (b.intervene k a).joint x * f x]
-  refine sum_congr rfl fun z _ => ?_
-  have hQ := hR (fun _ => 1) z
-  simp only [mul_one] at hQ
-  rw [sum_restrict_intervene b k a Z hZk] at hQ
-  rw [hR f z, hQ]
-  by_cases hP : ∑ x with (fun i : Z => x i) = z, b.joint x = 0
-  · rw [hP, zero_mul]
-    have hPdo : ∑ x with (fun i : Z => x i) = z, (b.intervene k a).joint x = 0 := by
-      rw [sum_restrict_intervene b k a Z hZk, hP]
-    rw [sum_eq_zero_iff_of_nonneg (f := fun x => (b.intervene k a).joint x)
-      fun x _ => (b.intervene k a).toChain.joint_nonneg n x] at hPdo
-    exact sum_eq_zero fun x hx => by
-      change (b.intervene k a).joint x * f x = 0
-      rw [hPdo x hx, zero_mul]
-  · have hw : (b.cpt k (π z)).weights a ≠ 0 := by
-      intro hw; apply hpos z hP; rw [hQ, hw, zero_mul]
-    field_simp
+          ∑ x with x k = a ∧ (fun i : Z => x i) = z, b.joint x) :=
+  b.sum_intervene_joint_mul_of_comp k a (fun (x : Fin n → α) (i : Z) => x i)
+    -- the parents' values as a function of the values on `Z`
+    (fun z j => z ⟨Fin.castLE k.2.le j, hpaZ j j.2⟩) (fun _ => rfl)
+    (sum_restrict_intervene b k a Z hZk) f hpos
 
 /-- For a set `Z` of predecessors of `k` containing its parents, the table of `k` is its
 conditional law given `Z`: `P(X_k = a, Z = z) = p_k (a | z_{pa k}) P(Z = z)`. -/
@@ -356,17 +351,10 @@ theorem sum_filter_restrict_joint_eq_cpt_mul [Fintype α] [DecidableEq α] (k : 
     ∑ x with x k = a ∧ (fun i : Z => x i) = z, b.joint x =
       (b.cpt k fun j => z ⟨Fin.castLE k.2.le j, hpaZ j j.2⟩).weights a *
         ∑ x with (fun i : Z => x i) = z, b.joint x := by
-  rw [← sum_restrict_intervene b k a Z hZk, mul_sum, sum_filter, sum_filter]
-  refine sum_congr rfl fun x _ => ?_
-  by_cases hk : x k = a
-  · by_cases hz : (fun i : Z => x i) = z
-    · simp only [hk, hz, and_self, ↓reduceIte]
-      rw [joint_eq_intervene_mul b k a hk, mul_comm,
-        show b.paVal k x = fun j : b.pa k => z ⟨Fin.castLE k.2.le j, hpaZ j j.2⟩ from
-          funext fun j : b.pa k => congrFun hz ⟨Fin.castLE k.2.le j, hpaZ j j.2⟩]
-    · simp [hz]
-  · rw [joint_intervene]
-    simp [hk]
+  have hQ := b.sum_filter_joint_mul_of_comp k a (fun (x : Fin n → α) (i : Z) => x i)
+    (fun z j => z ⟨Fin.castLE k.2.le j, hpaZ j j.2⟩) (fun _ => rfl) (fun _ => 1) z
+  simp only [mul_one] at hQ
+  rw [hQ, sum_restrict_intervene b k a Z hZk]
 
 /-- Back-door adjustment for a set of predecessors containing the parents, when the table of
 node `k` gives the value `a` positive probability at every value of the parents. -/

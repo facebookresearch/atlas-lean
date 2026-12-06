@@ -50,13 +50,25 @@ Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and
 Section 2.2 (definition of `[p^k](x)`). -/
 def basePDigit (p : ℕ) (x : ℚ) (k : ℤ) : ℤ := ⌊x / (p : ℚ) ^ k⌋ % p
 
+/-- **A base-$p$ digit as a floor residue.** If $p$ is a natural number, $x$ is rational and $j$
+is an integer, the base-$p$ digit at exponent $-j$ is the residue of $\lfloor xp^j\rfloor$ modulo
+$p$. -/
+public lemma basePDigit_neg_eq_floor_emod (p : ℕ) (x : ℚ) (j : ℤ) :
+    basePDigit p x (-j) = ⌊x * (p : ℚ) ^ j⌋ % p := by
+  rw [basePDigit, zpow_neg, div_inv_eq_mul]
+
+/- Floor-residue formula indexed by the desired exponent rather than its negation. -/
+public lemma basePDigit_eq_floor_mul_zpow (p : ℕ) (x : ℚ) (k : ℤ) :
+    basePDigit p x k = ⌊x * (p : ℚ) ^ (-k)⌋ % p := by
+  simpa only [neg_neg] using basePDigit_neg_eq_floor_emod p x (-k)
+
 /-- **Equality of base-$p$ digits by floor congruence.** For $p \in \mathbb N$, $x,y \in \mathbb Q$
  and $j,k \in \mathbb Z$, $[p^{-j}](x) = [p^{-k}](y)$ if and only if
  $\lfloor xp^j \rfloor \equiv \lfloor yp^k \rfloor \pmod p$. -/
 public theorem basePDigit_neg_eq_iff (p : ℕ) (x y : ℚ) (j k : ℤ) :
     basePDigit p x (-j) = basePDigit p y (-k) ↔
       ⌊x * (p : ℚ) ^ j⌋ ≡ ⌊y * (p : ℚ) ^ k⌋ [ZMOD p] := by
-  simp only [basePDigit, zpow_neg, div_inv_eq_mul, Int.ModEq]
+  simp only [basePDigit_neg_eq_floor_emod, Int.ModEq]
 
 /-- **The ratio $\tau = (p + 1)/d$.** For natural numbers $p$ and $d$, $\tau$ is the rational
 number $(p + 1)/d$, which is $0$ when $d = 0$.
@@ -64,6 +76,15 @@ number $(p + 1)/d$, which is $0$ when $d = 0$.
 Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
 Counting Lattice Points*, INTEGERS 26 (2026), Article A78, Notation 1 (i). -/
 def towerTau (p d : ℕ) : ℚ := ((p : ℚ) + 1) / d
+
+/- Defining ratio for client computations without unfolding `towerTau`. -/
+public lemma towerTau_eq (p d : ℕ) : towerTau p d = ((p : ℚ) + 1) / d := rfl
+
+/-- **Integer multiples of the tower ratio.** For natural numbers $p$, $d$ and $i$, the
+multiple $\tau i$ is the quotient of the integer $(p+1)i$ by $d$. -/
+public lemma towerTau_mul_natCast (p d i : ℕ) :
+    towerTau p d * (i : ℚ) = (((p + 1) * i : ℕ) : ℚ) / d := by
+  simp only [towerTau, Nat.cast_mul, Nat.cast_add, Nat.cast_one, div_mul_eq_mul_div]
 
 /-- **Digits of $\tau i$ next to the radix point.** Let $p$ be a prime, $d$ a divisor of $p - 1$
 and $\tau = (p + 1)/d$, and write $[p^j](x)$ for the $j$-th base-$p$ digit of a rational number
