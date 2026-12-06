@@ -14,11 +14,13 @@ $$
 
 Thus $\alpha>1$ means enrichment of A in the vapor ($y>x$), while $\alpha=1$ gives $y=x$. The ratio defines a volatility at one equilibrium state; treating it as constant over a range of compositions is an additional model assumption.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mole fraction of a component](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond rearrangement of the defining ratio; all denominators are positive.
 
