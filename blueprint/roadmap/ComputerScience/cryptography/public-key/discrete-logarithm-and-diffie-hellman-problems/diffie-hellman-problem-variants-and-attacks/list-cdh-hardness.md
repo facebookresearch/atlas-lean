@@ -6,7 +6,9 @@ In a prime-order group family satisfying CDH, every probabilistic polynomial-tim
 
 The CDH adversary runs the list adversary and outputs a uniformly random element of the list, losing a factor of at most $\ell(n)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Computational Diffie–Hellman experiment](../../hardness-assumptions/cdh-game.md)
 
