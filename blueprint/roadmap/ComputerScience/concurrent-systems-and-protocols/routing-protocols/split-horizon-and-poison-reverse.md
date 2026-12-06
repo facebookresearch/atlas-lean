@@ -13,7 +13,9 @@ over its neighbors $v$, where $D_v$ and $n_v$ are those of the previous round.
 
 So in the first network either rule stops the count to infinity between $A$ and $B$, but in the second network the estimates still increase without bound around the loop $A$, $B$, $C$ of three nodes.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Distance-vector round](step.md)
 
