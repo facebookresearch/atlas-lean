@@ -25,13 +25,19 @@ noncomputable def pathLength {V : Type*} (w : V → V → ℝ) {i j : V}
     (p : (⊤ : SimpleGraph V).Path i j) : ℝ :=
   (p.val.darts.map fun e => 1 / w e.fst e.snd).sum
 
-/-- Global efficiency from weighted shortest-path distances, over ordered distinct pairs. -/
+/-- The global efficiency of a distance function $d$ on a finite set of $N_V$ vertices: the mean
+of $1/d(i, j)$ over the $N_V(N_V - 1)$ ordered pairs of distinct vertices,
+$E = \frac{1}{N_V(N_V - 1)} \sum_{i \ne j} 1/d(i, j)$, where a pair with $d(i, j) = 0$
+contributes $0$ and $E = 0$ when $N_V \le 1$. With $d$ the shortest-path distances for edge
+lengths $1/w(i, j)$, this is the weighted global efficiency. -/
 noncomputable def weightedGlobalEfficiency {V : Type*} [Fintype V] [DecidableEq V]
     (d : V → V → ℝ) : ℝ :=
   (∑ e ∈ (Finset.univ : Finset V).offDiag, 1 / d e.1 e.2) /
     ((Fintype.card V : ℝ) * ((Fintype.card V : ℝ) - 1))
 
-/-- Weighted cost, over ordered distinct pairs. -/
+/-- The weighted cost of weights $w(i, j)$ on a finite set of $N_V$ vertices: the mean of
+$w(i, j)$ over the $N_V(N_V - 1)$ ordered pairs of distinct vertices,
+$K_W = \frac{1}{N_V(N_V - 1)} \sum_{i \ne j} w(i, j)$, taken to be $0$ when $N_V \le 1$. -/
 noncomputable def weightedCost {V : Type*} [Fintype V] [DecidableEq V]
     (w : V → V → ℝ) : ℝ :=
   (∑ e ∈ (Finset.univ : Finset V).offDiag, w e.1 e.2) /
