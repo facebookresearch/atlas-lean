@@ -15,11 +15,11 @@ Because $\hat{\varphi} \in \mathcal{S}(\mathbb{R})$, the two half-lines behave o
 - For $\xi < 0$ and $\eta \ge 0$, $|\xi - \eta| = |\xi| + \eta \ge |\xi|$, so rapid decay of $\hat{\varphi}$ gives $|\widehat{\varphi u_+}(\xi)| \le C_N (1 + |\xi|)^{-N}$ for every $N \ge 0$. Hence $(0, \xi) \notin \mathrm{WF}(u_+)$ for all $\xi < 0$.
 - For $\xi \to +\infty$, substituting $t = \xi - \eta$ yields
 
-$$
-\int_0^\infty \hat{\varphi}(\xi - \eta)\,d\eta = \int_{-\infty}^\xi \hat{\varphi}(t)\,dt \longrightarrow \int_{-\infty}^\infty \hat{\varphi}(t)\,dt = 2\pi \varphi(0) \neq 0,
-$$
+    $$
+    \int_0^\infty \hat{\varphi}(\xi - \eta)\,d\eta = \int_{-\infty}^\xi \hat{\varphi}(t)\,dt \longrightarrow \int_{-\infty}^\infty \hat{\varphi}(t)\,dt = 2\pi \varphi(0) \neq 0,
+    $$
 
-so $\widehat{\varphi u_+}(\xi) \to -2\pi i \varphi(0) \neq 0$ does not decay. Hence $(0, \xi) \in \mathrm{WF}(u_+)$ for all $\xi > 0$.
+    so $\widehat{\varphi u_+}(\xi) \to -2\pi i \varphi(0) \neq 0$ does not decay. Hence $(0, \xi) \in \mathrm{WF}(u_+)$ for all $\xi > 0$.
 
 Therefore
 
