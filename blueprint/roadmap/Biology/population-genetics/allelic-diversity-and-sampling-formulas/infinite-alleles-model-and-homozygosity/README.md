@@ -29,4 +29,4 @@
 
 ## Sources
 
-- A. Etheridge, *Some Mathematical Models from Population Genetics*, École d'Été de Probabilités de Saint-Flour XXXIX (2009), Lecture Notes in Mathematics 2012, Springer (2011), <https://doi.org/10.1007/978-3-642-16632-7>: cited by the former node as background on duality, and not checked against the text here.
+A. Etheridge, *Some Mathematical Models from Population Genetics*, École d'Été de Probabilités de Saint-Flour XXXIX (2009), Lecture Notes in Mathematics 2012, Springer (2011), [doi:10.1007/978-3-642-16632-7](https://doi.org/10.1007/978-3-642-16632-7): cited by the former node as background on duality, and not checked against the text here.
