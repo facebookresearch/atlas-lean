@@ -16,13 +16,13 @@ $$
 
 ## Depends on
 
-- [Critical site percolation on the triangular lattice and exploration interface](critical-site-percolation-triangular-lattice.md)
+- [Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
 
 ## Proof depends on
 
-- [Critical site percolation on the triangular lattice and exploration interface](critical-site-percolation-triangular-lattice.md)
+- [Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
 
 ## Sources
 
 - J. L. Cardy, *Critical percolation in finite geometries*, J. Phys. A 25 (1992), L201–L206, [IOP](https://doi.org/10.1088/0305-4470/25/4/009).
-- W. Werner, *Lectures on two-dimensional critical percolation*, IAS/Park City Math. Ser. 16, AMS (2009), Section 3, [AMS](https://doi.org/10.1090/pcms/016).
+- W. Werner, *Lectures on two-dimensional critical percolation*, IAS/Park City Math. Ser. 16, AMS (2009), Section 2, [AMS](https://doi.org/10.1090/pcms/016).

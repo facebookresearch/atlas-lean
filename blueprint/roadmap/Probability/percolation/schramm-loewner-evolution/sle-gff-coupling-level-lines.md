@@ -10,12 +10,14 @@ Let $\lambda = \pi / 2$ under the Dirichlet normalization $(f, g)_\nabla = \frac
 
 ## Depends on
 
-- [Conformal invariance and domain Markov property of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
+- [Conformal invariance of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
+- [Domain Markov property of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-domain-markov-property.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](sle-phase-transitions-at-four-and-eight.md)
 
 ## Proof depends on
 
-- [Conformal invariance and domain Markov property of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
+- [Conformal invariance of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
+- [Domain Markov property of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-domain-markov-property.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](sle-phase-transitions-at-four-and-eight.md)
 
 ## Expansion
@@ -27,5 +29,4 @@ Decompose the Schramm–Sheffield coupling into three components:
 
 ## Sources
 
-- O. Schramm and S. Sheffield, *A contour line of the continuum Gaussian free field*, Probab. Theory Related Fields 157 (2013), 47–80, Theorem 1.1, [Springer](https://doi.org/10.1007/s00440-012-0449-9).
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 2 (level lines of the continuum GFF).
+- O. Schramm and S. Sheffield, *A contour line of the continuum Gaussian free field*, Probab. Theory Related Fields 157 (2013), 47–80, Theorem 1.2 and Theorem 1.3, [Springer](https://doi.org/10.1007/s00440-012-0449-9).

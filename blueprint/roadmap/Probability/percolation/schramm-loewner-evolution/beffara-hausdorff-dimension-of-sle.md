@@ -8,16 +8,13 @@ $$
 \dim_{\mathrm{H}}\bigl(\gamma([0, \infty))\bigr) = \min\left(1 + \frac{\kappa}{8},\; 2\right).
 $$
 
-Moreover, for $0 < \kappa < 8$, every nontrivial segment $\gamma([a, b])$ ($0 \le a < b$) has almost-sure Hausdorff dimension $d = 1 + \kappa/8$, connecting directly to the positivity of the critical $d$-dimensional Hausdorff gauge measure (and Minkowski content).
 
 ## Depends on
 
-- [Positive critical Hausdorff gauge measure of chordal SLE segments](../../stochastic-calculus/sle-gauge-positivity.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](sle-phase-transitions-at-four-and-eight.md)
 
 ## Proof depends on
 
-- [Positive critical Hausdorff gauge measure of chordal SLE segments](../../stochastic-calculus/sle-gauge-positivity.md)
 - [Rohde–Schramm theorem on existence of the chordal $\mathrm{SLE}_\kappa$ trace](rohde-schramm-existence-of-sle-trace.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](sle-phase-transitions-at-four-and-eight.md)
 

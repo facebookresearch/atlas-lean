@@ -14,7 +14,6 @@ exists for all $t \ge 0$, defines a continuous curve $\gamma : [0, \infty) \to \
 
 - [Chordal Schramm–Loewner evolution](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-chordal-sle.md)
 - [Ordinary chordal SLE trace](../../stochastic-calculus/capacity-two-chordal-loewner-trace-and-hausdorff/is-ordinary-chordal-sle.md)
-- [Schramm's characterization of chordal $\mathrm{SLE}_\kappa$](schramm-conformal-invariance-domain-markov-characterization.md)
 
 ## Proof depends on
 
@@ -31,6 +30,6 @@ Separate the two classical regimes:
 
 ## Sources
 
-- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. (2) 161 (2005), 883–924, Theorem 5.1, [Annals](https://doi.org/10.4007/annals.2005.161.883).
-- G. F. Lawler, O. Schramm, and W. Werner, *Conformal invariance of planar loop-erased random walks and uniform spanning trees*, Ann. Probab. 32 (2004), 939–995, Theorem 1.19, [Project Euclid](https://doi.org/10.1214/aop/1079021469).
+- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. (2) 161 (2005), 883–924, Theorem 5.1 and Theorem 7.1 ($\kappa \ne 8$), [Annals](https://doi.org/10.4007/annals.2005.161.883).
+- G. F. Lawler, O. Schramm, and W. Werner, *Conformal invariance of planar loop-erased random walks and uniform spanning trees*, Ann. Probab. 32 (2004), 939–995, Theorem 4.7 ($\kappa = 8$), [Project Euclid](https://doi.org/10.1214/aop/1079021469).
 - G. F. Lawler, *Conformally Invariant Processes in the Plane*, Mathematical Surveys and Monographs 114, American Mathematical Society (2005), [AMS](https://doi.org/10.1090/surv/114), Chapter 6, Theorem 6.17.

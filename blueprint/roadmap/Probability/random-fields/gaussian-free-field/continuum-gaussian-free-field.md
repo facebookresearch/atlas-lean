@@ -8,17 +8,16 @@ $$
 \operatorname{Cov}\bigl((h, \rho_1), (h, \rho_2)\bigr) = \iint_{D \times D} \rho_1(x)\, G_D(x, y)\, \rho_2(y)\, dx\, dy.
 $$
 
-If $(e_n)_{n \ge 1}$ is any orthonormal basis of $H_0^1(D)$ and $(\alpha_n)_{n \ge 1}$ are i.i.d. $\mathcal{N}(0, 1)$ variables, the series $h = \sum_{n=1}^\infty \alpha_n e_n$ does not converge pointwise, but on bounded $D$ it converges almost surely in the negative Sobolev space $H^{-\varepsilon}(D)$ for every $\varepsilon > 0$.
 
 ## Depends on
 
-- [Conformal invariance of the planar Dirichlet inner product and Green's function](continuum-dirichlet-inner-product-and-green-function.md)
+- [Planar Dirichlet inner product and Green's function](continuum-dirichlet-inner-product-and-green-function.md)
 
 ## Proof depends on
 
-- [Conformal invariance of the planar Dirichlet inner product and Green's function](continuum-dirichlet-inner-product-and-green-function.md)
+- [Planar Dirichlet inner product and Green's function](continuum-dirichlet-inner-product-and-green-function.md)
 
 ## Sources
 
-- S. Sheffield, *Gaussian free fields for mathematicians*, Probab. Theory Related Fields 139 (2007), 521–541, [Springer](https://doi.org/10.1007/s00440-006-0050-1), Section 2.1 and Proposition 2.7 (pp. 524–528).
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 1 (continuum zero-boundary GFF).
+- S. Sheffield, *Gaussian free fields for mathematicians*, Probab. Theory Related Fields 139 (2007), 521–541, [Springer](https://doi.org/10.1007/s00440-006-0050-1), Sections 2.3 and 2.4.
+- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 1, Section 1.3, Theorem 1.29 and Definition 1.30.
