@@ -23,7 +23,9 @@ Convergence in law of normalized sums and their error terms: central limit theor
 
 - [Central limit theorem for additive functionals of finite Markov chains](central-limit-theorem-for-finite-markov-chains.md)
 - [Central limit theorem for geometrically ergodic reversible Markov chains](clt-for-geometrically-ergodic-reversible-chains.md)
-- [Martingale central limit theorem for bounded increments](martingale-central-limit-theorem.md)
+- [Uniformly small row increments imply the conditional Lindeberg condition](uniformly-small-row-increments-imply-lindeberg.md)
+- [Zero predictable-variance limit implies $L^2$ convergence for bounded martingale increments](bounded-martingale-normalized-second-moment-at-zero-variance.md)
+- [Martingale central limit theorem for bounded increments](bounded-increment-martingale-clt.md)
 - [Brownian adapter](exists-measurable-brownian-path-gaussian.md)
 - [Donsker conditions under uniform bracketing entropy](donsker-conditions-under-uniform-bracketing-entr/README.md)
 - [Chen–Stein Poisson approximation](chen-stein-poisson-approximation/README.md)
