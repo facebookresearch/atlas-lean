@@ -4,7 +4,7 @@ Let $G$ be a fully weighted undirected network on $N_V \ge 2$ nodes (for example
 
 $$\Omega_K = \left\{ \tfrac{1}{N_I}, \tfrac{2}{N_I}, \dots, 1 \right\},$$
 
-let the thresholding map $\gamma(W, k)$ return the unweighted graph whose edges are the $k N_I$ node pairs of largest weight, ties being broken by a fixed ordering of the pair indices (equivalently, the pairs whose percentile rank among the weights is at most $k$). For any topological metric $T$ defined on unweighted graphs (global or local efficiency, clustering, path length, ...) and any probability mass function $p$ on $\Omega_K$, the **cost-integrated metric** is
+let the thresholding map $\gamma(W, k)$ return the unweighted graph whose edges are the $k N_I$ node pairs of largest weight, ties being broken by the lexicographic order of the pair indices (equivalently, the pairs whose percentile rank among the weights is at most $k$). For any topological metric $T$ defined on unweighted graphs (global or local efficiency, clustering, path length, ...) and any probability mass function $p$ on $\Omega_K$, the **cost-integrated metric** is
 
 $$T_p(W) = \sum_{k \in \Omega_K} T\big(\gamma(W, k)\big)\, p(k).$$
 

@@ -21,35 +21,32 @@ namespace WantedExt.Biology.CostIntegrationInvarianceWanted
 
 open scoped BigOperators
 
-/-- Unordered node pairs `i < j` of a network on `n` nodes. The fixed
-enumeration of these pairs breaks weight ties in `pairRank`. -/
+/-- The unordered node pairs `(i, j)` with `i < j` of a network on `n` nodes. -/
 abbrev NodePair (n : ℕ) := { p : Fin n × Fin n // p.1 < p.2 }
 
 /-- Number of unordered node pairs, `N_I = N_V (N_V - 1) / 2`. -/
 def numPairs (n : ℕ) : ℕ := n * (n - 1) / 2
 
-/-- Fixed enumeration code of a node pair, used to break weight ties
-deterministically in the thresholding map. -/
+/-- The code `i · n + j` of the node pair `(i, j)`; it orders the pairs lexicographically and
+breaks weight ties in the thresholding map. -/
 def pairCode (n : ℕ) (p : NodePair n) : ℕ :=
   p.val.1.val * n + p.val.2.val
 
-/-- Off-diagonal association weight of the node pair `p`. -/
+/-- The weight `W_{ij}` of the node pair `(i, j)`. -/
 def pairWeight (n : ℕ) (W : Fin n → Fin n → ℝ) (p : NodePair n) : ℝ :=
   W p.val.1 p.val.2
 
-/-- Percentile rank of the pair `p` among all pair weights: the number of pairs
-with strictly larger weight, plus the number of pairs with equal weight that do
-not come after `p` in the fixed pair ordering. Ranks range over `1, …, N_I`. -/
+/-- The rank of the pair `p`: the number of pairs `q` with `W_q > W_p`, plus the number of pairs
+`q` with `W_q = W_p` and `code(q) ≤ code(p)`, where `code(i, j) = i · n + j`. -/
 noncomputable def pairRank (n : ℕ) (W : Fin n → Fin n → ℝ) (p : NodePair n) : ℕ := by
   classical
   exact (Finset.univ.filter (fun q : NodePair n => pairWeight n W p < pairWeight n W q)).card
     + (Finset.univ.filter (fun q : NodePair n =>
       pairWeight n W q = pairWeight n W p ∧ pairCode n q ≤ pairCode n p)).card
 
-/-- Thresholding map `γ(W, k)`: the unweighted graph, as an edge set, whose edges
-are the `t` node pairs of largest weight with ties broken by the fixed pair
-ordering — equivalently, the pairs whose percentile rank is at most `t`, where
-`t = k * N_I` counts the edges kept at cost level `k`. -/
+/-- The thresholding map `γ(W, t)` for a count `t`: the unweighted graph, as an edge set, whose
+edges are the node pairs of rank at most `t`, that is the `t` pairs of largest weight (for
+`t ≤ N_I`), ties broken by the pair code `i · n + j`. -/
 noncomputable def thresholdEdges (n : ℕ) (W : Fin n → Fin n → ℝ) (t : ℕ) :
     Finset (NodePair n) := by
   classical
@@ -63,8 +60,8 @@ noncomputable def costIntegrated (n : ℕ) (T : Finset (NodePair n) → ℝ)
     (W : Fin n → Fin n → ℝ) (p : PMF (Fin (numPairs n))) : ℝ :=
   ∑ t : Fin (numPairs n), T (thresholdEdges n W (t.val + 1)) * (p t).toReal
 
-/-- Elementwise reweighting of the off-diagonal association weights by `h`;
-the diagonal stays `0`. -/
+/-- The reweighting of `W` by `h`: the entry `(i, j)` is `h(W_{ij})` for `i ≠ j` and `0` for
+`i = j`. -/
 def reweight (n : ℕ) (h : ℝ → ℝ) (W : Fin n → Fin n → ℝ) :
     Fin n → Fin n → ℝ :=
   fun i j => if i = j then 0 else h (W i j)
