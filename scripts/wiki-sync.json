@@ -166634,6 +166634,7 @@
 "WantedExt.Biology.HierarchicalPoissonContactsWanted.contactExposure": "518ef6aebadb0cef",
 "WantedExt.Biology.HierarchicalPoissonContactsWanted.contactMean": "8092c2d9e4dc0be5",
 "WantedExt.Biology.HierarchicalPoissonContactsWanted.hierarchical_poisson_contacts": "e3a07bfbb84765d5",
+"WantedExt.Biology.IBDHaplotypeScorePairWanted.haplotypeScorePair": "4e3773426ca9ae0c",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeLength": "361d289b31fce502",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore": "9684fcfccb86c717",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore_spec": "732be4b8b29b2135",
