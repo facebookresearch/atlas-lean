@@ -50,42 +50,57 @@ The empty-face endpoint follows the sources' convention `X(-1) = {∅}`: `IsSimp
 is downward-closed, so `facesOfCard K 0 = {∅}` for every nonempty `K`.
 -/
 
-/-- **Pure simplicial complex of dimension `d`.** A finite family `K` of finite subsets of `ℕ`
-is pure of dimension `d` when it is a simplicial complex (`IsSimplicialComplex`) and every face
-`σ ∈ K` is contained in some `d`-dimensional face, that is, some member of `facesOfCard K (d+1)`
-(faces with `d + 1` vertices).
+/-- **Pure simplicial complex of dimension `d`.** A finite family `K` of finite subsets of `ℕ` is
+pure of dimension `d` when it is a simplicial complex (`IsSimplicialComplex`: `σ ∈ K` and `τ ⊆ σ`
+imply `τ ∈ K`) and every face `σ ∈ K` is contained in some member of `facesOfCard K (d + 1)`, a face
+with `d + 1` vertices.
 
-`IsSimplicialComplex` is downward closure (`∀ σ ∈ K, ∀ τ ⊆ σ, τ ∈ K`), so every nonempty `K`
-contains `∅` and `facesOfCard K 0 = {∅}`. This matches the sources' `X(-1) = {∅}` convention
-(Oppenheim: `Σ(-1)` is the singleton `{∅}`; Lubotzky: `X(-1)` is comprised of the empty set),
-so no extra `∅ ∈ K` hypothesis is needed. -/
+Lubotzky (ICM 2018, Section 2.1) fixes `d` as the largest dimension of a face; here `d` is a
+parameter, so the empty family is pure of every dimension.
+
+Remark (a consequence, not part of the definition): downward closure puts `∅` in every nonempty
+`K`, so `facesOfCard K 0 = {∅}`, the sources' convention `X(-1) = {∅}`. -/
 def IsPure (K : Finset (Finset ℕ)) (d : ℕ) : Prop :=
   IsSimplicialComplex K ∧ ∀ σ ∈ K, ∃ τ ∈ facesOfCard K (d + 1), σ ⊆ τ
 
-/-- **Full-support probability distribution on `k`-faces.** A function `prob : Finset ℕ → ℝ`
-is a weighting of the `k`-vertex faces of `K` when it vanishes outside `facesOfCard K k`, is
-strictly positive on `facesOfCard K k` (full support), and sums to `1` over `facesOfCard K k`.
-For `k = d + 1` this is a weighting of a pure `d`-dimensional complex; for `k ≤ d + 1` it is
-a face distribution. The sum condition forces `facesOfCard K k` to be nonempty. -/
+/-- **Full-support probability distribution on faces with `k` vertices.** A function
+`prob : Finset ℕ → ℝ` is a weighting of the faces of `K` with `k` vertices when `prob σ = 0` for
+`σ ∉ facesOfCard K k`, `prob σ > 0` for `σ ∈ facesOfCard K k`, and
+`∑ σ ∈ facesOfCard K k, prob σ = 1`.
+
+If `K` is pure of dimension `d`, a weighting at `k = d + 1` is a top weighting. At lower ranks
+the predicate describes any full-support law on that rank, not necessarily the one induced from a
+given top law. Dinur and Kaufman (FOCS 2017, Section 3.1) start from a pure complex with a
+probability distribution on its top faces; here the predicate applies to any real function at a
+single rank.
+
+Remark (a consequence, not part of the definition): the sum condition forces `facesOfCard K k`
+to be nonempty. -/
 def IsWeighting (K : Finset (Finset ℕ)) (k : ℕ) (prob : Finset ℕ → ℝ) : Prop :=
   (∀ σ ∉ facesOfCard K k, prob σ = 0) ∧
     (∀ σ ∈ facesOfCard K k, 0 < prob σ) ∧
     (∑ σ ∈ facesOfCard K k, prob σ = 1)
 
-/-- **Uniform weighting.** The default top distribution: each `d`-face gets `1` over the number
-of `d`-faces, and every other finite set gets `0`. It is a weighting when the `d`-face set is
-nonempty (`uniformWeighting_isWeighting`). -/
+/-- **Uniform weighting.** The function that gives each face with `d + 1` vertices of `K` the mass
+`1 / |facesOfCard K (d + 1)|` and every other finite set `0`. It is a weighting when that face set
+is nonempty (`uniformWeighting_isWeighting`).
+
+Lubotzky (ICM 2018, Section 3.2) uses a finite pure complex of dimension `d`, with mass
+`1/|X(d)|` on each top face; here the formula applies to any family and is identically `0` when `K`
+has no face with `d + 1` vertices. -/
 noncomputable def uniformWeighting (K : Finset (Finset ℕ)) (d : ℕ) :
     Finset ℕ → ℝ :=
   fun σ => if σ ∈ facesOfCard K (d + 1) then
     1 / ((facesOfCard K (d + 1)).card : ℝ) else 0
 
-/-- **Uniform weighting is a weighting.** For a finite family `K` of finite subsets of `ℕ`
-whose `d`-face set `facesOfCard K (d + 1)` is nonempty, the uniform top distribution
-(`uniformWeighting K d`) is a full-support probability distribution on the `d`-faces
-(`IsWeighting K (d + 1)`): each `d`-face gets mass `1` over the positive number of `d`-faces,
-and the masses sum to `1`. This discharges the top-distribution hypothesis of
-`faceDistribution_isWeighting` for the page's default `Π_d` (uniform on `X(d)`). -/
+/-- **Uniform weighting is a weighting.** For a finite family `K` of finite subsets of `ℕ` whose
+face set `facesOfCard K (d + 1)` is nonempty, `uniformWeighting K d` is a full-support probability
+distribution on that face set (`IsWeighting K (d + 1)`): each face gets mass `1` over the positive
+number of faces, and the masses sum to `1`. This discharges the top-distribution hypothesis of
+`faceDistribution_isWeighting` for the page's default `Π_d` (uniform on `X(d)`).
+
+Lubotzky (ICM 2018, Section 3.2) states this weighting for a finite pure complex of dimension
+`d`; here only a nonempty top rank is needed. -/
 theorem uniformWeighting_isWeighting (K : Finset (Finset ℕ)) (d : ℕ)
     (hne : (facesOfCard K (d + 1)).Nonempty) :
     IsWeighting K (d + 1) (uniformWeighting K d) := by
@@ -104,11 +119,16 @@ theorem uniformWeighting_isWeighting (K : Finset (Finset ℕ)) (d : ℕ)
   · rw [Finset.sum_congr rfl hval, Finset.sum_const, nsmul_eq_mul]
     exact mul_one_div_cancel (ne_of_gt hcard)
 
-/-- **Induced face distribution (downward rule).** Given a top distribution `probTop` on the
-`d`-faces of `K`, the induced distribution on faces with `k` vertices (dimension `k - 1`) sends
-`τ ∈ facesOfCard K k` to `(1 / ((d+1).choose k)) * ∑ σ ∈ X(d), τ ⊆ σ, probTop σ`, and every
-other finite set to `0`. This is the law of a uniformly random `k`-subset of a `probTop`-random
-`d`-face. -/
+/-- **Induced face distribution (downward rule).** Given `probTop : Finset ℕ → ℝ`, the function on
+finite sets that sends `τ ∈ facesOfCard K k` to
+`(1 / C(d + 1, k)) * ∑ σ ∈ facesOfCard K (d + 1), τ ⊆ σ, probTop σ` and every other finite set to
+`0`.
+
+When `K` is a simplicial complex, `probTop` is a probability distribution on its faces with
+`d + 1` vertices, and `k ≤ d + 1`, this is the law of a uniformly random `k`-subset of a
+`probTop`-random top face, as in the downward sampling of Dinur and Kaufman (FOCS 2017, Section
+3.1). Outside that setting the formula need not be a probability law: for `k > d + 1` its total mass
+is `0`. Oppenheim's balanced weights are unnormalized, so they are not these probabilities. -/
 noncomputable def faceDistribution (K : Finset (Finset ℕ)) (d k : ℕ)
     (probTop : Finset ℕ → ℝ) : Finset ℕ → ℝ :=
   fun τ => if τ ∈ facesOfCard K k then
@@ -124,10 +144,10 @@ distribution on the faces with `k` vertices. Purity and the top full support for
 face set to be nonempty, so no extra nonemptiness hypothesis is needed.
 
 At the `k = 0` endpoint (`i = -1`), `facesOfCard K 0 = {∅}` because `IsSimplicialComplex` is
-downward-closed and `IsWeighting K (d+1)` forces `K` nonempty; the downward rule then gives
-`Π_0(∅) = 1`. With `probTop := uniformWeighting K d` (a weighting by
-`uniformWeighting_isWeighting` when the `d`-faces are nonempty), this is the page's default
-uniform `Π_d`.
+downward-closed and `IsWeighting K (d+1)` forces `K` nonempty; the downward rule then gives the
+empty face mass one (`Π_{-1}(∅) = 1` in the page's dimension notation). With
+`probTop := uniformWeighting K d` (a weighting by `uniformWeighting_isWeighting` when the `d`-faces
+are nonempty), this is the page's default uniform `Π_d`.
 
 Sources: I. Oppenheim, "Local spectral expansion approach to high dimensional expanders
 Part I: Descent of spectral gaps", Discrete & Computational Geometry 59 (2018) 293-330,
