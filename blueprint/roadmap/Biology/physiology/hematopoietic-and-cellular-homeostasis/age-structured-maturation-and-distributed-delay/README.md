@@ -8,3 +8,5 @@ Read the model restrictions before the two results.
 - [McKendrick maturation model with variable ageing rate](mckendrick-maturation-model-with-variable-ageing-rate.md)
 - [Positivity of the distributed delay equation with positive initial population](positivity-of-the-distributed-delay-equation-with-positive-initial-population.md)
 - [Characteristic roots of the linearized distributed delay equation](characteristic-roots-of-the-linearized-distributed-delay-equation.md)
+- [Complex Zero Extension](complex-zero-extension.md)
+- [Is Characteristic Root](is-characteristic-root.md)
