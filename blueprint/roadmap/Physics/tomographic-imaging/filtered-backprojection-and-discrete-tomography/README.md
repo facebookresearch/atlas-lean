@@ -7,7 +7,6 @@ Continuous inversion of the planar Radon transform via ramp-filtered backproject
 - [Sobolev smoothing and ill-posedness of the planar Radon transform](radon-ill-posedness-sobolev-estimate.md)
 - [Two-by-two orthogonal projection operator](two-by-two-orthogonal-projection-operator.md)
 - [Checkerboard null space of orthogonal two-by-two projections](checkerboard-nullspace-of-orthogonal-projections.md)
-- [Diagonal-ray remedy restores full column rank](diagonal-ray-remedy-full-column-rank.md)
 - [Continuous finite-angle Radon null-space ghosts](finite-angle-continuous-nullspace-ghosts.md)
 
 ## Related topics

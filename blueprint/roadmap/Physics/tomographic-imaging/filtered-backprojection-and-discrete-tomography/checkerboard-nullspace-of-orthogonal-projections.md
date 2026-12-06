@@ -14,19 +14,19 @@ $$X_1 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad X_2 = \begin{pmatri
 
 satisfy $X_1 - X_2 = G$ and produce identical projections $A x_1 = A x_2 = (1, 1, 1, 1)^\mathsf{T}$.
 
-**3. (Non-identification of the Poisson photon law.)** For any positive incident photon intensities $I_0 \in \mathbb{R}_{>0}^4$, the induced independent-Poisson [photon observation law](../photon-observation-law/photon-law.md) is not injective on $\mathbb{R}_{\ge 0}^4$.
-
-**Proof sketch.** Row reduction of $A$ yields three pivots (rows 1, 2, 3) and a fourth row equal to row 1 plus row 2 minus row 3, so $\operatorname{rank}(A) = 3$. By rank–nullity $\dim \ker(A) = 4 - 3 = 1$, and direct substitution confirms $A g = 0$, hence $\ker(A) = \operatorname{span}\{g\}$. Setting $x_1 = (1, 0, 0, 1)^\mathsf{T}$ and $x_2 = (0, 1, 1, 0)^\mathsf{T} = x_1 - g$ gives two distinct vectors in $\mathbb{R}_{\ge 0}^4$ with $A x_1 = A x_2 = (1, 1, 1, 1)^\mathsf{T}$. Applying [non-identification from a kernel direction](../photon-observation-law/photon-not-identify-of-kernel.md) with $x = x_1$ and $v = -g$ proves non-injectivity of the photon law.
+**Proof sketch.** Row reduction of $A$ yields three pivots (rows 1, 2, 3) and a fourth row equal to row 1 plus row 2 minus row 3, so $\operatorname{rank}(A) = 3$. By rank–nullity $\dim \ker(A) = 4 - 3 = 1$, and direct substitution confirms $A g = 0$, hence $\ker(A) = \operatorname{span}\{g\}$. Setting $x_1 = (1, 0, 0, 1)^\mathsf{T}$ and $x_2 = (0, 1, 1, 0)^\mathsf{T} = x_1 - g$ gives two distinct vectors in $\mathbb{R}_{\ge 0}^4$ with $A x_1 = A x_2 = (1, 1, 1, 1)^\mathsf{T}$.
 
 ## Depends on
 
 - [Two-by-two orthogonal projection operator](two-by-two-orthogonal-projection-operator.md)
-- [Photon observation law](../photon-observation-law/photon-law.md)
 
 ## Proof depends on
 
 - [Two-by-two orthogonal projection operator](two-by-two-orthogonal-projection-operator.md)
-- [Non-identification from a kernel direction](../photon-observation-law/photon-not-identify-of-kernel.md)
+
+## Remarks
+
+Derived here, not stated in the sources: for any positive incident photon intensities $I_0 \in \mathbb{R}_{>0}^4$, the induced independent-Poisson [photon observation law](../photon-observation-law/photon-law.md) is not injective on $\mathbb{R}_{\ge 0}^4$, by [non-identification from a kernel direction](../photon-observation-law/photon-not-identify-of-kernel.md) with $x = x_1$ and $v = -g$.
 
 ## Sources
 

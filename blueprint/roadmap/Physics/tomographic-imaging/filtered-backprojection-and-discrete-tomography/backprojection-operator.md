@@ -1,6 +1,6 @@
 # Backprojection operator
 
-The backprojection operator averages a sinogram function over all projection angles passing through each planar point, serving as the formal dual transform to the planar Radon transform.
+The backprojection operator integrates a sinogram function over all projection angles passing through each planar point, serving as the formal dual transform to the planar Radon transform.
 
 **Definition.** For a measurable function $g : \mathbb{R} \times [0, \pi) \to \mathbb{C}$ such that $\theta \mapsto g(x_1 \cos\theta + x_2 \sin\theta, \theta)$ is integrable on $[0, \pi)$ at $x = (x_1, x_2) \in \mathbb{R}^2$, the **planar backprojection operator** $R^*$ is defined by
 
