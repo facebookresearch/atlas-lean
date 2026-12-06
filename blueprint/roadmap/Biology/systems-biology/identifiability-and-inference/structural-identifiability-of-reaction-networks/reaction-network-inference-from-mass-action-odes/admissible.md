@@ -1,4 +1,4 @@
 # Admissible
 
-Conditions 2 and 3: no void reactions, and distinct labels for equal reactants.
-Condition 1 is encoded by `massActionCoefficients` with labels in the parameter alphabet.
+Conditions 2 and 3 of the source: no reaction has equal reactants and products, and two
+reactions with the same reactants have different parameter symbols.

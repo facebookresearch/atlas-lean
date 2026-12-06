@@ -33,31 +33,13 @@ noncomputable def massActionCoefficients {S P ρ : Type*} [Fintype ρ]
   exact ∑ r, Finsupp.single (label r, N.src r)
     (fun s => (N.prod r s : ℤ) - N.src r s)
 
-/-- Evaluation of the symbolic ODE at arbitrary real parameter and species values. -/
-noncomputable def evaluateODE {S P : Type*} [Fintype S]
-    (C : SymbolicODE S P) (k : P → ℝ) (x : S → ℝ) : S → ℝ :=
-  fun s => C.sum fun j c => k j.1 * (∏ t, x t ^ j.2 t) * (c s : ℝ)
-
-/-- Evaluating symbolic coefficients gives the existing numerical mass-action field. -/
-theorem evaluateODE_massActionCoefficients {S P ρ : Type*} [Fintype S] [Fintype ρ]
-    (N : ReactionNetwork S ρ) (label : ρ → P) (k : P → ℝ) (x : S → ℝ) :
-    evaluateODE (massActionCoefficients N label) k x =
-      N.massActionField (fun r => k (label r)) x := by
-  classical
-  funext s
-  unfold evaluateODE massActionCoefficients ReactionNetwork.massActionField
-  rw [← Finsupp.sum_finsetSum_index (by intro j; simp)
-    (by intro j c d; simp [mul_add])]
-  simp
-
-/-- Conditions 2 and 3: no void reactions, and distinct labels for equal reactants.
-Condition 1 is encoded by `massActionCoefficients` with labels in the parameter alphabet. -/
+/-- Conditions 2 and 3 of the source: no reaction has equal reactants and products, and two
+reactions with the same reactants have different parameter symbols. -/
 def Admissible {S P ρ : Type*} (N : ReactionNetwork S ρ) (label : ρ → P) : Prop :=
   (∀ r, N.src r ≠ N.prod r) ∧ Function.Injective (fun r => (label r, N.src r))
 
-/-- One reconstructed reaction for each nonzero `(parameter, monomial)` coefficient vector.
-Products are totalized with `Int.toNat`; the wanted result requires nonnegativity before
-asserting that this network realizes the ODE. -/
+/-- The network with one reaction for each key `(p, a)` of a nonzero coefficient vector `c`:
+its reactants are `a` and its product coordinates are `max (a_s + c_s) 0`. -/
 def reconstructedNetwork {S P : Type*} (C : SymbolicODE S P) :
     ReactionNetwork S ↥C.support where
   src j := j.val.2
