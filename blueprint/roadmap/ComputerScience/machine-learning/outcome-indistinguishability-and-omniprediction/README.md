@@ -1,5 +1,7 @@
 # Outcome Indistinguishability and Omniprediction
 
+- [Bernoulli Loss](bernoulli-loss.md)
+- [Is Omnipredictor](is-omnipredictor.md)
 - [Omnipredictors](omnipredictor.md)
 - [Outcome indistinguishability and its access hierarchy](outcome-indistinguishability.md)
 - [Loss outcome indistinguishability and calibrated multiaccuracy](loss-oi-and-calibrated-multiaccuracy.md)
