@@ -34,7 +34,8 @@ Both estimates use the strict edge threshold, not a classification of the equali
   Theorem 2, Lemma 4 and the partition in (19) (numbering as in arXiv:2503.19569v1),
   https://arxiv.org/abs/2503.19569.
 * Z. Liu and Q. Zeng, *A complement of the Erdős-Hajnal problem on paths with equal-degree
-  endpoints*, §2, https://arxiv.org/abs/2505.00523v2.
+  endpoints*, arXiv:2505.00523v2 (an unrefereed preprint), §2,
+  https://arxiv.org/abs/2505.00523v2.
 -/
 
 namespace MathlibExt.GraphTheory.EqualDegreePathThreeErdosProblem816Wanted
