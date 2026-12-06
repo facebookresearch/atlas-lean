@@ -1,15 +1,23 @@
 # Linear Lower Bound holds
 
-Resolved true: All four targets are established bounds on H(n), the minimum over +-1 colourings
-of the pairs of {1..n} of the maximum subset imbalance. Erdos [Er63d] proved n/4 <= H(n) <<
-n^{3/2}, and Erdos-Spencer [ErSp71] proved H(n) >> n^{3/2}. Lean sums f(x,y) over x<y, the
-standard unordered-pair reading; with ordered pairs and asymmetric f the source formula would
-make H trivially 0, so the unordered reading is the intended one. A Lean proof of the upstream
-statement is also linked from formal-conjectures. This records external mathematics; no external
-Lean proof was replayed or imported by this migration. This target holds: Eventually n/4 <=
-H(n): Erdos [Er63d] (also implied by the n^{3/2} lower bound). Source: Erdos Problems #1028 (T.
-F. Bloom), accessed 2026-11-26, https://www.erdosproblems.com/1028; formal-conjectures
-ErdosProblems/1028.lean, research solved, formal_proof link to plby/lean-proofs
-src/v4.29.1/ErdosProblems/Erdos1028.lean,
-https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1028.lean.
-Moved from `OpenConjectures/Combinatorics/ErdosProblem1028`.
+For $n \ge 1$, a colouring of the pairs of $\{1,\dots,n\}$ is a function $f$ giving each pair $x < y$ a value $f(x,y) \in \{-1, 1\}$; the imbalance of a set $X \subseteq \{1,\dots,n\}$ under $f$ is $\bigl|\sum_{x,y \in X,\ x<y} f(x,y)\bigr|$. Let $H(n)$ be the minimum, over all colourings $f$, of the largest imbalance of a subset $X \subseteq \{1,\dots,n\}$. Then $n/4 \le H(n)$ for all sufficiently large $n$.
+
+## Remarks
+
+The erdosproblems database (Erdős Problem #1028) defines $H(n)=\min_f \max_{X\subseteq \{1,\ldots,n\}} \left\lvert \sum_{x\neq y\in X} f(x,y)\right\rvert$, "where $f$ ranges over all functions $f:X^2\to \{-1,1\}$", and states that "Erdős [Er63d] proved $\frac{n}{4}\leq H(n) \ll n^{3/2}$. Erdős and Spencer [ErSp71] proved that $H(n)\gg n^{3/2}$." Erdős prints $n/4 \le H(n) < C_4 n^{3/2}$ as Theorem II (Mat. Lapok 14 (1963), p. 31), as the database restates it (with $\ll$); its lower bound fails at $n = 1$ and $n = 5$ (see the Expansion), and holds for all sufficiently large $n$. Erdős and Spencer state the problem over unordered pairs: their $H_2(n)$ is the minimum, over colourings of the $2$-element subsets of $\{1,\dots,n\}$, of the largest absolute sum over the $2$-element subsets of a set. Derived here, not stated in the source: summed over ordered pairs $x \ne y$, as the database writes it, the sum vanishes for every $X$ when $f(x,y) = -f(y,x)$, so the database's definition is read over unordered pairs.
+
+Erdős and Spencer write "Erdös [1] showed $n/4 \le H_2(n) \le cn^{3/2}$" (Section 1, pp. 379–380), with [1] Erdős's 1963 paper; that lower bound also fails at $n = 1$ and $n = 5$ (see the Expansion). They prove that for $k \ge 1$ and $n$ sufficiently large, $c_k n^{(k+1)/2} \le H_k(n) \le c_k' n^{(k+1)/2}$, with positive absolute constants $c_k$ and $c_k'$; $H$ above is their $H_2$, the case $k = 2$, with the exponent $3/2$.
+
+The problem database records Problem #1028 with status "solved (Lean)". The formal-conjectures project states the problem in Lean (`ErdosProblems/1028.lean`), with a link to a Lean proof.
+
+## Expansion
+
+Derived here, not stated in the source: by the lower bound of Erdős and Spencer there is $c > 0$ with $c\,n^{3/2} \le H(n)$ for all sufficiently large $n$, and $c\,n^{3/2} \ge n/4$ once $n \ge (4c)^{-2}$; hence $n/4 \le H(n)$ for all sufficiently large $n$. The bound fails for small $n$: $H(5) = 1$. Colour the five edges of the cycle $1,2,3,4,5$ with $+1$ and the five other pairs, which form the cycle $1,3,5,2,4$, with $-1$. A set of two points has imbalance $1$. A set of three points spans at most two edges of either cycle, since neither contains a triangle, so its three pairs carry two values of one sign and one of the other, and its imbalance is $1$. A set of four points spans a path of three edges of each cycle, and the whole set spans five edges of each, so their imbalances are $0$. Hence $H(5) \le 1$, and $H(5) \ge 1$ since any two points have imbalance $1$; and $H(5) = 1 < 5/4$. Also $H(1) = 0 < 1/4$, since a single point spans no pair, and an exhaustive search over all colourings gives $H(n) = 0, 0, 1, 1, 1, 1, 3$ for $n = 0, \dots, 6$. So the lower bound $n/4 \le H(n)$ of Theorem II, which Erdős and Spencer also give as $n/4 \le H_2(n)$, fails at $n = 1$ and $n = 5$.
+
+## Sources
+
+- P. Erdős, "On combinatorial questions connected with a theorem of Ramsey and van der Waerden", Matematikai Lapok 14 (1963), 29–37 (in Hungarian): Theorem II, p. 31; the reference [Er63d] of Erdős Problem #1028.
+- P. Erdős and J. Spencer, "Imbalances in $k$-colorations", Networks 1 (1971/72), no. 4, 379–385, <https://doi.org/10.1002/net.3230010407>: Section 1 (pp. 379–380) and its Theorem.
+- T. F. Bloom, Erdős Problem #1028, <https://www.erdosproblems.com/1028>, accessed 2026-12-06: the definition of $H(n)$ and the bounds credited to Erdős and to Erdős and Spencer.
+- Erdős problem database, teorth/erdosproblems, `data/problems.yaml` at commit `5b5a9d2e7a22f04d66590a1a666d89fa15043d7c`, entry 1028 (status "solved (Lean)"), <https://github.com/teorth/erdosproblems/blob/5b5a9d2e7a22f04d66590a1a666d89fa15043d7c/data/problems.yaml>.
+- Formal Conjectures, `FormalConjectures/ErdosProblems/1028.lean`, <https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1028.lean>.
