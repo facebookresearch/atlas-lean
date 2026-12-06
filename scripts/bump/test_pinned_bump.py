@@ -2977,6 +2977,34 @@ class GuardWorkflowClaTests(unittest.TestCase):
         with self.assertRaises(self.Failure):
             self.run_main({**env, "PR_HEAD_SHA": "main"}, {})
 
+    def test_a_pull_request_run_waits_for_the_apps_verdict_before_failing(self):
+        # The app marks a pull request minutes after it opens: #21918 opened at 10:20:16Z, its
+        # first run failed at 10:21:22Z, and the app labelled it at 10:25:42Z.
+        env = {"EVENT_NAME": "pull_request", "PR_NUMBER": "41", "PR_HEAD_SHA": "e" * 40}
+        clock, sleeps = [0.0], []
+        def sleep(seconds):
+            sleeps.append(seconds)
+            clock[0] += seconds
+        self.ns["time"] = mock.Mock(monotonic=lambda: clock[0], sleep=sleep)
+        unmarked, signed = {"labels": [], "cla_checks": []}, {"labels": ["CLA Signed"], "cla_checks": []}
+        for name, answers, expected, waits in (
+            ("labelled while it waits", [unmarked, {"labels": [], "cla_checks": [None]}, signed], 0, 2),
+            ("a verdict against it", [{"labels": [], "cla_checks": ["ACTION_REQUIRED"]}], 1, 0),
+            ("no verdict in time", [unmarked] * 30, 1, 20),
+        ):
+            with self.subTest(name):
+                clock[0], sleeps[:] = 0.0, []
+                left = list(answers)
+                self.ns["read_pull_requests"] = lambda entries, query: [
+                    {"number": n, "head": h, "author": "bob", **left.pop(0)} for n, h in entries]
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    status = self.ns["main"]({"GITHUB_REPOSITORY": "o/r", "GH_TOKEN": "t",
+                                              "GITHUB_GRAPHQL_URL": "https://api.invalid/graphql", **env})
+                self.assertEqual((status, sleeps), (expected, [30] * waits))
+                self.assertEqual(out.getvalue().count("the CLA app has not marked it yet"), waits)
+        self.assertLessEqual(self.ns["WAIT_SECONDS"] + 120, 15 * 60)  # within the job's timeout
+
     def test_a_merge_group_run_checks_every_pull_request_in_the_group(self):
         group = self.group()
         self.ns["Commits"] = lambda directory, url: self.commits(group)
