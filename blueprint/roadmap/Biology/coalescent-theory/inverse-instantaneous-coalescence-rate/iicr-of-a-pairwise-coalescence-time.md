@@ -6,17 +6,17 @@ $$\mathrm{IICR}(t)=\frac{R(t)}{f(t)}.$$
 
 The ratio is $+\infty$ when $f(t)=0$ and $R(t)>0$; it is not defined where $R(t)=0$. As a functional of the law it is defined up to almost-everywhere equality, since a density can be changed on a null set. For example, for $T_2=1+\mathrm{Exp}(1)$ the usual density gives an infinite IICR on $[0,1)$.
 
-## Depends on
-
-- [Hazard rate of a measure with a density](../../../Probability/nonparametric-survival/survival-regression-and-large-sample-theory/counting-processes-and-compensators/part-02/hazard-measure-with-density.md)
-
-## Proof depends on
-
-None; this page defines the reciprocal hazard. The survival theorem below is a related result, not a prerequisite for the definition.
-
 ## Expansion
 
 For reconstruction on intervals with positive survival, see the [survival function of a lifetime with a given hazard rate](../../../Probability/nonparametric-survival/reliability-and-monitoring/measure-real-lt-eq-exp-of-hazard.md). For the population-size interpretation in a single panmictic population, see [the pairwise coalescence time under a variable population size](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md). The definition refers to the law of a waiting time, not to a directly observed population size.
+
+Statement prerequisites:
+
+- [Hazard rate of a measure with a density](../../../Probability/nonparametric-survival/survival-regression-and-large-sample-theory/counting-processes-and-compensators/part-02/hazard-measure-with-density.md)
+
+Proof prerequisites:
+
+None; this page defines the reciprocal hazard. The survival theorem below is a related result, not a prerequisite for the definition.
 
 ## Sources
 
