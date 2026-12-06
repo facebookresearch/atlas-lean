@@ -9,7 +9,9 @@ variables, disallows loops with high guards and requires that conditionals with 
 satisfy termination-sensitive noninterference; in particular whether a well-typed program terminates does not depend on its high inputs. Without the
 loop restrictions, $\mathbf{while}\ h = 1\ \mathbf{do}\ \mathbf{skip}$ leaks $h$ through termination.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Security levels, policies and low equivalence](security-levels-policies-and-low-equivalence.md)
 
