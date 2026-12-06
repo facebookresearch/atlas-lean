@@ -82,6 +82,7 @@ LEAN = [
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
+    "scripts test_codex_checkout.py",
     "scripts/import_optimizer test_*.py",
     "scripts test_quality_eval.py",
     "scripts test_quality_review.py",

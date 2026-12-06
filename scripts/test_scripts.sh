@@ -909,6 +909,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/queue" -p 'test_*.py' -v
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
+  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_codex_checkout.py -v
   PYTHONPATH="$REPO_ROOT/scripts${PYTHONPATH:+:$PYTHONPATH}" \
     python3 -m unittest discover \
       -s "$REPO_ROOT/scripts/import_optimizer" -p 'test_*.py' -v
