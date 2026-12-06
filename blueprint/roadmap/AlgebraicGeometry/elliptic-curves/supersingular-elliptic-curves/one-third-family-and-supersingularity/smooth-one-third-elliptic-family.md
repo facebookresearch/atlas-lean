@@ -12,7 +12,7 @@ Homogenize the affine equation in $w$. The Deuring form has $a_1=\lambda$ and $a
 
 ## Depends on
 
-- [Deuring normal form](../level-three-modulus-and-the-deuring-form/deuring-curve.md)
+- [Deuring normal form](../../level-three-modulus-and-the-deuring-form/deuring-curve.md)
 
 ## Sources
 
