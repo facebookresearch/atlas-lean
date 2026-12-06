@@ -22,16 +22,24 @@ namespace WantedExt.Biology.CorrelatedUnaffectedTraitPowerWanted
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology
 
-/-- Common within-genotype covariance of the two traits. -/
+/-- The common within-genotype covariance matrix of the two traits, with standard deviations
+$\sigma_1, \sigma_2$ and correlation $\rho$:
+$$\Sigma = \begin{pmatrix} \sigma_1^2 & \rho\sigma_1\sigma_2 \\
+\rho\sigma_1\sigma_2 & \sigma_2^2 \end{pmatrix}.$$ -/
 def covariance (σ₁ σ₂ ρ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![σ₁ ^ 2, ρ * σ₁ * σ₂; ρ * σ₁ * σ₂, σ₂ ^ 2]
 
-/-- Noncentrality of the single-trait test, with total sample size `n₁ + n₂`. -/
+/-- The noncentrality of the single-trait test, with group sizes $n_1, n_2$:
+$$\lambda_1 = \frac{n_1 n_2}{n_1 + n_2} \cdot \frac{\delta_1^2}{\sigma_1^2},$$
+with $x/0 = 0$. -/
 noncomputable def singleTraitNoncentrality (n₁ n₂ : ℕ) (δ₁ σ₁ : ℝ) : ℝ :=
   ((n₁ : ℝ) * n₂ / (n₁ + n₂)) * δ₁ ^ 2 / σ₁ ^ 2
 
-/-- Noncentrality of the joint test for the effect vector `(δ₁, 0)`.
-Matrix inversion is totalized; the source parameter domain has nonsingular covariance. -/
+/-- The noncentrality of the joint test for the effect vector $\delta = (\delta_1, 0)$:
+$$\lambda_2 = \frac{n_1 n_2}{n_1 + n_2}\, \delta^{\mathsf T} \Sigma^{-1} \delta,$$
+with $\Sigma$ the covariance matrix above and $x/0 = 0$. For singular $\Sigma$ the inverse is
+taken to be the zero matrix. Cheng, Borevitz and Doerge (2013) use it for nonsingular $\Sigma$
+($\sigma_1, \sigma_2 > 0$, $|\rho| < 1$). -/
 noncomputable def jointNoncentrality (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ ρ : ℝ) : ℝ :=
   ((n₁ : ℝ) * n₂ / (n₁ + n₂)) *
     dotProduct ![δ₁, 0] ((covariance σ₁ σ₂ ρ)⁻¹.mulVec ![δ₁, 0])
