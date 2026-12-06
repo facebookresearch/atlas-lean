@@ -24708,6 +24708,7 @@
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},
   "WantedExt/ComputerScience/ObservationConsistencyUndecidableWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
+  "WantedExt/ComputerScience/PriceFunctionsWanted": {"to": "ComputerScience/graph-algorithms/shortest-paths", "title": "Near-Linear Negative-Weight Single-Source Shortest Paths"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
   "WantedExt/ComputerScience/QuaternionAlgebraBPInfinityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
