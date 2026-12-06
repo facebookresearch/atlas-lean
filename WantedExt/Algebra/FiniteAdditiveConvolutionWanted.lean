@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 # Finite additive convolution inequalities
 
-The finite additive convolution, `Phi`, `FourProp` and the degree-2 case `fourPropTwo_holds` are
-in `MathlibExt.Algebra.FiniteAdditiveConvolution`.
+The definitions `finiteAdditiveConvolution`, `Phi`, `FourProp` and `fourPropTwo`, and the
+degree-2 case `fourPropTwo_holds`, are in `MathlibExt.Algebra.FiniteAdditiveConvolution`.
 -/
 module
 

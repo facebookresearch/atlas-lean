@@ -24,12 +24,13 @@ import Mathlib.Tactic.Ring
 # The finite additive convolution and the inverse-Φ inequality in degree 2
 
 For a natural number $n$, the finite additive convolution $p \boxplus_n q$ of two polynomials
-weighs the products of their coefficients by ratios of factorials, and $\Phi(p)$ is the sum,
-over the real roots $\lambda$ of a real polynomial $p$, of the squares of
-$\sum_{\mu \ne \lambda} 1 / (\lambda - \mu)$, or $\infty$ when $p$ has a repeated real root.
-For monic polynomials $p$ and $q$ of degree $n$ with $n$ real roots each, counted with
-multiplicity, the finite free Stam inequality of Garza Vargas, Srivastava and Stier reads
-$1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_n q)$. This module proves it for $n = 2$.
+weighs the products of their coefficients by ratios of factorials. For a real polynomial $p$,
+$\Phi(p)$ is $\infty$ when $p$ has a repeated real root, and otherwise the sum, over the real
+roots $\lambda$ of $p$, of the squares of $\sum_{\mu \ne \lambda} 1 / (\lambda - \mu)$, where
+$\mu$ ranges over the other real roots. For monic polynomials $p$ and $q$ of degree $n$ with $n$
+real roots each, counted with multiplicity, the finite free Stam inequality of Garza Vargas,
+Srivastava and Stier reads $1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_n q)$. This module
+proves it for $n = 2$.
 
 ## Main definitions
 
@@ -89,8 +90,8 @@ noncomputable def finiteAdditiveConvolution [CharZero F]
 
 local notation p " (⊞_" n ")" q:65 => finiteAdditiveConvolution n p q
 
-/-- **Finite free Fisher information Φ of a real polynomial.** For a real polynomial $p$, let
-$\lambda$ and $\mu$ range over its distinct real roots. If no real root of $p$ is repeated, then
+/-- **The functional Φ of a real polynomial.** For a real polynomial $p$, let $\lambda$ and $\mu$
+range over its distinct real roots. If no real root of $p$ is repeated, then
 $$\Phi(p) = \sum_{\lambda} \Bigl(\sum_{\mu \ne \lambda} \frac{1}{\lambda - \mu}\Bigr)^2,$$
 a nonnegative real number, read as an extended nonnegative real; if some real root of $p$ is
 repeated, then $\Phi(p) = \infty$. Roots that are not real play no part, and the zero
