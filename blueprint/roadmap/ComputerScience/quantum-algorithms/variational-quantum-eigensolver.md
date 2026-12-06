@@ -14,17 +14,17 @@ The algorithm repeats: prepare $U(\theta)|\psi_0\rangle$, estimate each $\langle
 
 Graduate/research. Proposed and demonstrated on a photonic processor by Peruzzo, McClean and coauthors with Aspuru-Guzik and O'Brien; reviewed by Cao, Aspuru-Guzik and coauthors as the leading near-term algorithm for chemistry. Convergence of the outer optimization is not guaranteed and experimental accuracies are context. The algorithm is generic over qubit Hamiltonians; chemistry enters through the encoded electronic Hamiltonian and a number-conserving ansatz such as unitary coupled cluster.
 
-## Depends on
-
-- [Expectation value of an observable](../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/expectation-value.md)
-
-## Proof depends on
-
-- [Variational principle for the smallest eigenvalue](../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/inf-eigenvalues-le-expectation-value.md)
-
 ## Expansion
 
 An algorithm definition. The decomposition of $E(\theta)$ is linearity of the expectation value; the bound is the variational principle applied to the normalized state $U(\theta)|\psi_0\rangle$ (normalization matters: with $|\psi_0\rangle=0$ and $H=\mathbf 1$ one would get $0<1$). If all trial states lie in an invariant sector, the same principle applies to the restricted Hermitian matrix.
+
+Statement prerequisites:
+
+- [Expectation value of an observable](../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/expectation-value.md)
+
+Proof prerequisites:
+
+- [Variational principle for the smallest eigenvalue](../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/inf-eigenvalues-le-expectation-value.md)
 
 ## Sources
 
