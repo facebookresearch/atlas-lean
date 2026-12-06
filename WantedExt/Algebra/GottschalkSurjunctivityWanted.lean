@@ -18,7 +18,6 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Algebra.GottschalkSurjunctivityWanted
 
-/-! Source record `UM-00001115-Q001`. -/
 -- Shift action of G on configurations A^G : (g • x)(h) = x(g⁻¹ * h)
 /-- The left shift action of `g : G` on a configuration `x : G → A`, given by
 `shiftMap G g x h = x (g⁻¹ * h)`. -/
@@ -42,17 +41,31 @@ def conjecture : Prop :=
     (∀ (g : G) (x : G → A), φ (shiftMap G g x) = shiftMap G g (φ x)) →
     Function.Injective φ → Function.Surjective φ
 
--- Carried source audit `UM-00001115-Q001` (see the Moved/ record).
-
 /--
-Claimed not to hold (unrefereed): Injective, non-surjective cellular automaton over a finite alphabet (K finite
-field, alphabet K) from the direct-finiteness counterexample; G is not surjunctive. Alphabet is
-finite as the target requires. This records only the registered targets as reported, unrefereed.
-Retained companion definitions are not promoted to proved or wanted assertions; no external
-proof was replayed or imported by this migration. Source: Nidhal Mghirbi and Seth Douglas,
-Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive characteristic
-(2026), https://arxiv.org/abs/2611.04599. Moved from
-`OpenConjectures/Algebra/GottschalkSurjunctivity`.
+**The negation of `conjecture`, as a statement:** there are a group `G : Type`, a finite type `A`
+with the discrete topology and a map `φ : (G → A) → (G → A)` that is continuous for the product
+topology, satisfies `φ (shiftMap G g x) = shiftMap G g (φ x)` for all `g` and `x`, and is injective
+but not surjective.
+
+Ceccherini-Silberstein, Coornaert and Phung (2025, §1) write that "A conjecture going back to
+Gottschalk … is that every group is surjunctive. Although Gottschalk's conjecture is believed to be
+false by several experts, no example of a non-surjunctive group, not even of a non-sofic group, has
+been found up to now." The unrefereed preprint OpenAI, "A Counterexample to Kaplansky's
+Direct-Finiteness Conjecture in Characteristic Two" (23 September 2026, released in the openai/math
+repository), claims a cellular automaton that "is injective but not surjective, disproving
+Gottschalk's surjunctivity conjecture" (abstract). The unrefereed preprint N. Mghirbi and S.
+Douglas, "Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive
+characteristic", arXiv:2611.04599 (2026), claims, for every prime `p`, a torsion-free
+word-hyperbolic group that is "neither sofic nor surjunctive" (abstract).
+
+Source: W. Gottschalk, Some general dynamical notions, in Recent Advances in Topological Dynamics,
+Lecture Notes in Math., Springer, 1973, 120–125, https://doi.org/10.1007/BFb0061728; T.
+Ceccherini-Silberstein, M. Coornaert and X. K. Phung, First-order model theory and Kaplansky's
+stable finiteness conjecture for surjunctive groups, Groups Geom. Dyn. 19(2) (2025), 495–503, §1,
+https://doi.org/10.4171/ggd/885; OpenAI, A Counterexample to Kaplansky's Direct-Finiteness
+Conjecture in Characteristic Two (preprint, 23 September 2026); N. Mghirbi and S. Douglas,
+Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive characteristic,
+arXiv:2611.04599 (2026), https://arxiv.org/abs/2611.04599.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
