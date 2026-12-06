@@ -64,7 +64,9 @@ when moreover `|x - a| ≥ ε`).
 ## References
 
 * A. Korobeinikov and P. K. Maini, "Non-linear incidence and stability of infectious disease
-  models", Math. Med. Biol. 22 (2005) 113–128, Eq. (4.4).
+  models", Math. Med. Biol. 22 (2005) 113–128, the published version, read in the Oxford Research
+  Archive's open copy: Eq. (4.4) and the paragraph after it, pp. 122–123, and Theorem 4.1 and its
+  proof, pp. 123–126.
 -/
 
 @[expose] public section
@@ -82,8 +84,9 @@ positive and increasing, where `a`, with `0 < a ≪ 1`, is an arbitrary positive
 fixed and can be made sufficiently small, and the function is considered for `S ≥ a`; it differs
 from `lyapunovIntegral h S* S` by a constant.
 
-Source: A. Korobeinikov and P. K. Maini, "Non-linear incidence and stability of infectious
-disease models", Math. Med. Biol. 22 (2005) 113–128, Eq. (4.4). -/
+Source: A. Korobeinikov and P. K. Maini, "Non-linear incidence and stability of infectious disease
+models", Math. Med. Biol. 22 (2005) 113–128 (the published version, read in the Oxford Research
+Archive's open copy): Eq. (4.4) and the paragraph after it, p. 122. -/
 noncomputable def lyapunovIntegral (φ : ℝ → ℝ) (a x : ℝ) : ℝ :=
   ∫ σ in a..x, (1 - φ a / φ σ)
 
@@ -98,9 +101,10 @@ theorem lyapunovIntegral_self (φ : ℝ → ℝ) (a : ℝ) : lyapunovIntegral φ
 The source's version: the Lyapunov function (4.4), defined for `S, E, I ≥ a`, has the partial
 derivatives `∂V/∂S = 1 - h(S*)/h(S)` and `∂V/∂I = B (1 - g(I*)/g(I))`.
 
-Source: Korobeinikov and Maini (2005), Section 4, after Eq. (4.4); the statement for any `φ`
-continuous and positive on `(0, ∞)` and any base point `a > 0` is derived here, from the
-fundamental theorem of calculus. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 4, Eq. (4.4) and the paragraph after it,
+pp. 122–123; the statement for any `φ` continuous and positive on `(0, ∞)` and any base point
+`a > 0` is derived here, from the fundamental theorem of calculus. -/
 theorem hasDerivAt_lyapunovIntegral (hc : ContinuousOn φ (Ioi 0)) (hp : ∀ x, 0 < x → 0 < φ x)
     (ha : 0 < a) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (lyapunovIntegral φ a) (1 - φ a / φ x) x := by
@@ -122,9 +126,10 @@ The source's version: since `h` and `g` grow monotonically, so do the partial de
 `∂V/∂S = 1 - h(S*)/h(S)` and `∂V/∂I = B (1 - g(I*)/g(I))` of the Lyapunov function (4.4), which
 vanish at the endemic equilibrium `Q*`; hence `Q*` is the only extremum of (4.4).
 
-Source: Korobeinikov and Maini (2005), Section 4, after Eq. (4.4); the statement for any `φ`
-continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is derived
-here, from the sign of the derivative. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 4, after Eq. (4.4), p. 123; the statement
+for any `φ` continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is
+derived here, from the sign of the derivative. -/
 theorem lyapunovIntegral_strictMonoOn (hc : ContinuousOn φ (Ioi 0))
     (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) :
     StrictMonoOn (lyapunovIntegral φ a) (Ici a) := by
@@ -144,9 +149,10 @@ The source's version: since `h` and `g` grow monotonically, so do the partial de
 `∂V/∂S = 1 - h(S*)/h(S)` and `∂V/∂I = B (1 - g(I*)/g(I))` of the Lyapunov function (4.4), which
 vanish at the endemic equilibrium `Q*`; hence `Q*` is the only extremum of (4.4).
 
-Source: Korobeinikov and Maini (2005), Section 4, after Eq. (4.4); the statement for any `φ`
-continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is derived
-here, from the sign of the derivative. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 4, after Eq. (4.4), p. 123; the statement
+for any `φ` continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is
+derived here, from the sign of the derivative. -/
 theorem lyapunovIntegral_strictAntiOn (hc : ContinuousOn φ (Ioi 0))
     (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) :
     StrictAntiOn (lyapunovIntegral φ a) (Ioc 0 a) := by
@@ -164,9 +170,10 @@ increasing on `(0, ∞)`, and `a > 0`. Then `lyapunovIntegral φ a x ≥ 0` for 
 The source's version: the endemic equilibrium `Q*` is the global minimum of the Lyapunov function
 (4.4), which is therefore bounded from below.
 
-Source: Korobeinikov and Maini (2005), Section 4, after Eq. (4.4); the statement for any `φ`
-continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is derived
-here, from `lyapunovIntegral_strictAntiOn` and `lyapunovIntegral_strictMonoOn`. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 4, after Eq. (4.4), p. 123; the statement
+for any `φ` continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is
+derived here, from `lyapunovIntegral_strictAntiOn` and `lyapunovIntegral_strictMonoOn`. -/
 theorem lyapunovIntegral_nonneg (hc : ContinuousOn φ (Ioi 0)) (hp : ∀ x, 0 < x → 0 < φ x)
     (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) {x : ℝ} (hx : 0 < x) :
     0 ≤ lyapunovIntegral φ a x := by
@@ -196,9 +203,10 @@ continuous, positive and strictly increasing on `(0, ∞)`, and `0 < ε < a`. If
 The source's version: the endemic equilibrium `Q*` is the only extremum and the global minimum of
 the Lyapunov function (4.4).
 
-Source: Korobeinikov and Maini (2005), Section 4, after Eq. (4.4); the statement for any `φ`
-continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is derived
-here, from `lyapunovIntegral_strictAntiOn` and `lyapunovIntegral_strictMonoOn`. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 4, after Eq. (4.4), p. 123; the statement
+for any `φ` continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is
+derived here, from `lyapunovIntegral_strictAntiOn` and `lyapunovIntegral_strictMonoOn`. -/
 theorem abs_sub_lt_of_lyapunovIntegral_lt (hc : ContinuousOn φ (Ioi 0))
     (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) {ε x : ℝ}
     (hε : 0 < ε) (hεa : ε < a) (hx : 0 < x)
@@ -276,11 +284,13 @@ within `[0, ∞)` at every `t ≥ 0`, with `f > 0`, `|f'| ≤ M`, `W ≥ 0` and
 `W' ≤ -k (f - a) (1 - φ(a) / φ(f))` on `[0, ∞)`. Then `f(t) → a` and `W(t) → L` as `t → ∞`, for
 some `L ≥ 0`.
 
-The source's version: the asymptotic stability theorem (Barbashin, 1970; La Salle and Lefschetz,
-1961), applied to the Lyapunov function (4.4), whose derivative along the solutions is
-nonpositive, gives global asymptotic stability.
+The source's version: the asymptotic stability theorem, which the source attributes to Barbashin
+(1970) and to La Salle and Lefschetz (1961), applied to the Lyapunov function (4.4), whose
+derivative along the solutions is nonpositive, gives global asymptotic stability.
 
-Source: Korobeinikov and Maini (2005), proof of Theorem 4.1; this convergence step, for any `φ`
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): proof of Theorem 4.1, pp. 123–126, with the
+asymptotic stability theorem and its attribution on p. 124; this convergence step, for any `φ`
 positive and strictly increasing on `(0, ∞)`, is derived here, from
 `MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation`. -/
 theorem tendsto_of_dissipation (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0))
