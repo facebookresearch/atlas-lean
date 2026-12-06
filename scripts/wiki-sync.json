@@ -110750,6 +110750,7 @@
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter5Wanted.orderFinding_good_units_card_ge": "b4feb9d8cd4c370e",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter5Wanted.sum_pi_subgroup_zmod_eq_natCard_iff": "91e31de8aab55b51",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter7Wanted.exists_linear_isCycle_perm_transvecCount": "7f81435b57348758",
+"MathlibExt.QuantumInformation.PeriodicDiagonalMPDOWanted.periodicDiagonalMPDO_specification": "fbaa674d8914848f",
 "MathlibExt.QuantumInformation.ShorFactoringWanted.IsShorOutput": "3c2208cca7cdb886",
 "MathlibExt.QuantumInformation.ShorFactoringWanted.shorBits": "1c17a6e9283d1252",
 "MathlibExt.QuantumInformation.ShorFactoringWanted.shor_factoring": "6e04eb950593a6a8",
