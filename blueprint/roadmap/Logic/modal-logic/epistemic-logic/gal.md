@@ -1,0 +1,3 @@
+# GAL
+
+Group announcement logic.

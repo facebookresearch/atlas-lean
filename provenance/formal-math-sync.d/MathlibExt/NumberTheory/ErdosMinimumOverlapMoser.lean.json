@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosMinimumOverlapMoser.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d2c7a3003f036172c28b1276ee7fbf1d30d15e7fc4af9cda8f89c39da4099620", "rationale": "Moved the proposition and theorem from WantedExt/NumberTheory/ErdosMinimumOverlapConstantWanted.lean when the wanted statement was proved, with the same names and statements. The existing 0.4 upper-bound proposition precedes them to preserve the shared numeral proof. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ErdosMinimumOverlapConstantWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

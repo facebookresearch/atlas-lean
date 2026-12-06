@@ -49,4 +49,15 @@ example : weightedDavenport (zmodWeightReps (squareSet (3 ^ 2))) (ZMod (3 ^ 2)) 
   weightedDavenport_squareSet_oddPrimePower_le_five 3 2 (by decide) ⟨1, rfl⟩ (by decide)
     ⟨1, rfl⟩
 
+-- Modulo 9 the weight 1 kills the term 9. Modulo 225, the nonzero square 100
+-- lifts that weight: its residue modulo 25 is zero, and it still kills the term.
+example : (100 : ZMod 225) ∈ squareSet 225 ∧
+    (ZMod.cast (100 : ZMod 225) : ZMod 9) = 1 ∧
+    (ZMod.cast (100 : ZMod 225) : ZMod 25) = 0 ∧ (100 * 9 : ZMod 225) = 0 :=
+  ⟨mem_squareSet_iff.mpr ⟨by decide, 100, by decide⟩, by decide, by decide, by decide⟩
+
+-- Client at the square of 15, with two distinct prime-power components.
+example : weightedDavenport (zmodWeightReps (squareSet 225)) (ZMod 225) = 5 :=
+  weightedDavenport_squareSet_oddSquare 225 (by decide) ⟨112, rfl⟩ ⟨15, rfl⟩
+
 end MetaMathlibExt

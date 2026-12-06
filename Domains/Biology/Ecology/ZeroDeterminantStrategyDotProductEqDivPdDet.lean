@@ -104,6 +104,17 @@ namespace Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 
 open Matrix Set WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
+/- The entry formula uses Y's strategy in X's outcome order. -/
+theorem markovMatrix_apply (p q : Fin 4 → ℝ) (i j : Fin 4) :
+    markovMatrix p q i j =
+      (if j = 0 ∨ j = 1 then p i else 1 - p i) *
+        (if j = 0 ∨ j = 2 then ![q 0, q 2, q 1, q 3] i else 1 - ![q 0, q 2, q 1, q 3] i) :=
+  rfl
+
+/- A stationary distribution is a normalized, nonnegative fixed row vector. -/
+theorem isStationary_iff {M : Matrix (Fin 4) (Fin 4) ℝ} {v : Fin 4 → ℝ} :
+    IsStationary M v ↔ v ᵥ* M = v ∧ (∀ i, 0 ≤ v i) ∧ ∑ i, v i = 1 := Iff.rfl
+
 /-- **Adjusted cooperation after cooperation.** In either of X's previously cooperative
 outcomes, the adjusted cooperation probability is the strategy coordinate minus one. -/
 theorem pTilde_apply_of_lt_two (p : Fin 4 → ℝ) (i : Fin 4) (hi : i < 2) :

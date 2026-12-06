@@ -30,7 +30,11 @@ set_option autoImplicit false
 
 namespace MetaMathlibExt
 
-private theorem iterate_left_seed {A : Type*} {η : A → List A} {u : ℤ → A} {p : ℕ}
+/-- **The left seed image at a multiple of the period.** If `u` is a two-sided periodic
+point of `η` with period `p` and `p ∣ k`, then the `k`-step image of the left seed is the
+suffix of the left half of `u` of the same length. -/
+public theorem IsTwoSidedPeriodicPoint.iterate_left_seed {A : Type*} {η : A → List A}
+    {u : ℤ → A} {p : ℕ}
     (hu : IsTwoSidedPeriodicPoint η u p) (k : ℕ) (hk : p ∣ k) :
     morphIterate η k [u (-1)] =
       (List.range (morphIterate η k [u (-1)]).length).reverse.map
@@ -55,7 +59,7 @@ private theorem left_prefix {A : Type*} {η : A → List A} {u : ℤ → A} {p k
     (hu : IsTwoSidedPeriodicPoint η u p) (hk : p ∣ k) (hm : m <+: morphIterate η k [u (-1)]) :
     (List.range m.length).map (fun i : ℕ => u ((i : ℤ) - (morphIterate η k [u (-1)]).length)) =
       m := by
-  have himage := iterate_left_seed hu k hk
+  have himage := hu.iterate_left_seed k hk
   have hlen := hm.length_le
   apply List.ext_getElem
   · simp

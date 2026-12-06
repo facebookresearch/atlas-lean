@@ -9,16 +9,31 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Words.DumontThomasNumeration
+import Mathlib.Order.Filter.AtTopBot.Tendsto
+import MathlibExt.Combinatorics.Words.DumontThomasRepresentationRange
 
 /-!
 # Increasing order of Dumont–Thomas complement representations
 
 At a fixed depth, lexicographic comparison of the digit tails agrees with comparison of the
 weighted lengths. For different depths, the first or last seed letter bounds the interval of
-integers represented at each depth. Together these give the complement radix order.
+integers represented at each depth. Together these give the complement radix order. For a
+length-two substitution and a period-one point, the image and the binary values identify the
+representations with canonical two's complement words. The characterization allows arbitrary
+alphabets: the proof checks only individual letter images, while the paper assumes a finite
+alphabet.
+
+## References
 
 * Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for ℤ*,
-  INTEGERS 24 (2024), Article A112, Proposition 8.2.
+  INTEGERS 24 (2024), Article A112, pp. 1–27, Proposition 8.2 and Proposition 9.1 (pp. 24–25).
+  <https://math.colgate.edu/~integers/y112/y112.pdf>
+* The proof of Proposition 9.1 uses `range_dumontThomasRep` from
+  `DumontThomasRepresentationRange` (Lemma 8.3), and computes the signed value directly from
+  the expanded prefixes of Definition 4.3.
+* Jean-Marie Dumont and Alain Thomas, *Systèmes de numération et fonctions fractales relatifs
+  aux substitutions*, Theoretical Computer Science 65 (2) (1989), pp. 153–169, Theorem 1.5
+  (the original right-infinite numeration).
 -/
 
 namespace MetaMathlibExt
@@ -382,4 +397,44 @@ public theorem dumontThomasRep_strictMono {A : Type*} (η : A → List A) (u : �
     ComplementRadixLT w w' :=
   order_all η u p hu n n' w w' hw hw' h
 
+/-- **Two's complement as a Dumont–Thomas numeration system.** Let $\psi$ send each letter of an
+alphabet $A$ to a word of length $2$ over $A$, and let $\beta$ be a two-sided infinite word over
+$A$ that is a periodic point of $\psi$ with period $1$, that is, $\psi(\beta) = \beta$. For a
+finite word $w = w_{k-1} \cdots w_1 w_0$ of natural numbers (most significant digit first), let
+$\operatorname{val}_{2c}(w) = \sum_{i=0}^{k-1} w_i 2^i - w_{k-1} 2^k$ be its two's complement
+value. Then for every integer $n$ and every such word $w$, $w$ is the Dumont–Thomas complement
+representation $\operatorname{rep}_\beta(n)$ of $n$ for $\psi$, $\beta$ and period $1$ if and
+only if $w$ is the two's complement representation of $n$: $w$ is nonempty, every digit of $w$
+is $0$ or $1$, $w$ does not begin with $00$ or with $11$, and $\operatorname{val}_{2c}(w) = n$.
+
+The hypotheses that $\psi$ is a substitution with a growing seed are implied by this
+$2$-uniformity, and period $1$ is automatically the least period.
+
+Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
+ℤ*, INTEGERS 24 (2024), Article A112, Proposition 9.1. -/
+public theorem dumontThomasRep_uniform_two_iff_twosComplement {A : Type*}
+    (ψ : A → List A) (hψ : ∀ c, (ψ c).length = 2) (β : ℤ → A)
+    (hβ : IsTwoSidedPeriodicPoint ψ β 1) (n : ℤ) (w : List ℕ) :
+    IsDumontThomasRep ψ β 1 n w ↔
+      (w ≠ [] ∧ (∀ d ∈ w, d < 2) ∧ ¬ [0, 0] <+: w ∧ ¬ [1, 1] <+: w ∧
+        twosComplementValue w = n) := by
+  have hgrow (a : A) : Filter.Tendsto (fun k => (morphIterate ψ k [a]).length)
+      Filter.atTop Filter.atTop := by
+    apply Filter.tendsto_atTop_mono _ Filter.tendsto_id
+    intro k
+    rw [morphIterate_length_of_uniform hψ, List.length_singleton, mul_one]
+    exact (Nat.lt_pow_self (by decide : 1 < 2)).le
+  have hsub : IsSubstitution ψ := IsSubstitution.of_nonempty_images (a := β 0)
+    (fun b e => by simpa [e] using hψ b) (hgrow (β 0))
+  have hu := IsPeriodicPointWithGrowingSeed.of_least_period hsub hβ
+    (fun _ h => h.one_le) (hgrow (β 0)) (hgrow (β (-1)))
+  have hlang := (range_dumontThomasRep ψ β 1 hu w).trans
+    (mem_dumontThomasLanguage_iff_of_uniform_two ψ hψ β w)
+  constructor
+  · intro hw
+    obtain ⟨hne, hd, hzero, hone⟩ := hlang.mp ⟨n, hw⟩
+    exact ⟨hne, hd, hzero, hone, hw.twosComplementValue_eq_of_uniform_two hψ⟩
+  · rintro ⟨hne, hd, hzero, hone, hn⟩
+    obtain ⟨m, hm⟩ := hlang.mpr ⟨hne, hd, hzero, hone⟩
+    rwa [← (hm.twosComplementValue_eq_of_uniform_two hψ).symm.trans hn]
 end MetaMathlibExt

@@ -20,3 +20,9 @@
 - [The Bayes risk for the 0-1 loss](bayes-risk-zero-one-loss.md)
 - [Posterior argmax classifiers pick a MAP class](is-posterior-argmax-iff-forall-is-map.md)
 - [Under a uniform prior, posterior argmax classifiers pick a maximum-likelihood class](is-posterior-argmax-iff-forall-is-mle-of.md)
+
+## Unequal costs and evaluation
+
+With different penalties for the two errors, compare [the risks of the two decisions](../../../../Probability/bayesian-statistics/decision-theory/binary-unequal-cost-bayes-adapter/bayes-rule-for-binary-classification.md) rather than choosing the more probable class. After fixing the rule, use the labelled test sample to measure its errors and their costs:
+
+- [Error and cost from confusion counts](error-and-cost-from-confusion-counts.md)

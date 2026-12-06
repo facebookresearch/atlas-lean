@@ -6,3 +6,5 @@ A maximum agreement forest of a set of phylogenetic trees partitions the taxa in
 - [Fixed-parameter tractability of the rooted SPR distance](rooted-spr-distance-equals-maximum-agreement-forest.md)
 - [Unrooted SPR distance and the maximum agreement forest number](tbr-distance-equals-maximum-agreement-forest.md)
 - [TBR distance kernelization](tbr-distance-kernelization/README.md)
+- [Rooted SPRAgreement Forest](rooted-spragreement-forest/README.md)
+- [TBRAgreement Forest](tbragreement-forest/README.md)

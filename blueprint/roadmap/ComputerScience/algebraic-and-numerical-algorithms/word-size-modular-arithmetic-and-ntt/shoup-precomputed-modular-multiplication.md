@@ -10,14 +10,6 @@ $$
 
 Consequently $WT-Qp=(WT-Qp)\bmod\beta$ is obtained from the low words of the products $WT$ and $Qp$, and $WT\bmod p$ follows by one conditional subtraction of $p$. The input $T$ need not be reduced modulo $p$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Harvey's proof of Theorem 1: by definition $0\le W\beta/p-W'<1$ and $0\le W'T/\beta-Q<1$; multiplying the first by $Tp/\beta$ and the second by $p$ and adding gives $0\le WT-Qp<Tp/\beta+p$, and $Tp/\beta<p$ because $T<\beta$. The first observation of Harvey's §3 notes that the argument only uses $0\le T<\beta$.
