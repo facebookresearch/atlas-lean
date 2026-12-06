@@ -23025,6 +23025,7 @@
   "WantedExt/Biology/ComputationalBiology/GeneralMarkovIdentifiabilityWanted": {"to": "Biology/phylogenetics", "title": "Phylogenetic invariants"},
   "WantedExt/Biology/ComputationalBiology/GreedyReversalWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Greedy sorting by reversals"},
   "WantedExt/Biology/ComputationalBiology/HannenhalliPevznerWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Signed reversal distance"},
+  "WantedExt/Biology/ComputationalBiology/IncompleteGeneTreeSamplingWanted": {"to": "Biology/phylogenetics/reconciliation-and-cophylogeny", "title": "Gene tree reconciliation and gene duplication"},
   "WantedExt/Biology/ComputationalBiology/KFlowDecompositionWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "Safe walks in metagenomic assembly"},
   "WantedExt/Biology/ComputationalBiology/SharedSplitsWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/ComputationalBiology/TranspositionWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Sorting by transpositions"},
