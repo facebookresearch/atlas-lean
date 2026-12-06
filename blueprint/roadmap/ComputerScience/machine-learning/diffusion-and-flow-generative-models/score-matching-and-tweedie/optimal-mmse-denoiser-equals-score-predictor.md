@@ -6,16 +6,18 @@ Let $d \ge 1$, let $\sigma > 0$, let $X \sim q_0$ be a random vector on $\mathbb
 
 Given any measurable denoiser $D_\theta : \mathbb{R}^d \to \mathbb{R}^d$, associate to it the equivalent **score parameterization** $s_\theta(y) = (D_\theta(y) - y) / \sigma^2$ and **noise-prediction parameterization** $\varepsilon_\theta(y) = (y - D_\theta(y)) / \sigma$ (equivalently $-\sigma s_\theta(y)$).
 
-Then the three population squared-error objectives satisfy the exact algebraic identities
-
-$$
-\mathbb{E}\bigl[\|D_\theta(\tilde{X}) - X\|_2^2\bigr] = \sigma^2 \, \mathbb{E}\bigl[\|\varepsilon_\theta(\tilde{X}) - Z\|_2^2\bigr] = \sigma^4 \, \mathbb{E}\Bigl[\bigl\|s_\theta(\tilde{X}) - \nabla_{\tilde{x}} \log q_\sigma(\tilde{X} \mid X)\bigr\|_2^2\Bigr].
-$$
-
-Moreover, by the $L^2$-projection property of conditional expectation and multivariate Tweedie's formula, the unique $q_\sigma$-a.e. minimizers are
+By the $L^2$-projection property of conditional expectation and multivariate Tweedie's formula, over all measurable predictors with finite risk, the unique $q_\sigma$-a.e. minimizers of $\mathbb{E}[\|D(\tilde{X}) - X\|_2^2]$, $\mathbb{E}[\|\varepsilon(\tilde{X}) - Z\|_2^2]$ and $\mathbb{E}[\|s(\tilde{X}) - \nabla_{\tilde{x}} \log q_\sigma(\tilde{X} \mid X)\|_2^2]$ are
 
 $$
 D^*(y) = \mathbb{E}[X \mid \tilde{X} = y] = y + \sigma^2 \nabla \log q_\sigma(y), \qquad s^*(y) = \nabla \log q_\sigma(y), \qquad \varepsilon^*(y) = -\sigma \nabla \log q_\sigma(y).
+$$
+
+## Expansion
+
+Derived here, not stated as a single identity by a cited source (Ho et al. work with a scaled clean signal and the reverse transition mean; Song and Ermon state the Gaussian denoising score loss): then the three population squared-error objectives satisfy the exact algebraic identities
+
+$$
+\mathbb{E}\bigl[\|D_\theta(\tilde{X}) - X\|_2^2\bigr] = \sigma^2 \, \mathbb{E}\bigl[\|\varepsilon_\theta(\tilde{X}) - Z\|_2^2\bigr] = \sigma^4 \, \mathbb{E}\Bigl[\bigl\|s_\theta(\tilde{X}) - \nabla_{\tilde{x}} \log q_\sigma(\tilde{X} \mid X)\bigr\|_2^2\Bigr].
 $$
 
 ## Depends on

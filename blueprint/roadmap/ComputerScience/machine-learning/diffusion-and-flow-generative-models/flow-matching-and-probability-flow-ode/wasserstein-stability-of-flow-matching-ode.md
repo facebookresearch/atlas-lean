@@ -4,16 +4,18 @@ If a learned flow-matching field $v_t$ matches the true velocity $u_t$ within $L
 
 Let $d \ge 1$, let $u_t, v_t : \mathbb{R}^d \to \mathbb{R}^d$ ($t \in [0, 1]$) be continuous time-dependent vector fields generating flows $(X_t)$ and $(\hat{X}_t)$ started from the same initial random vector $X_0 = \hat{X}_0 \sim p_0 \in \mathcal{P}_2(\mathbb{R}^d)$, with marginal laws $p_t = \operatorname{Law}(X_t)$ and $\hat{p}_t = \operatorname{Law}(\hat{X}_t)$.
 
-Assume that:
+Assume, as Benton, Deligiannidis, and Doucet do:
 
-1. the learned field $v_t$ is spatially $L_t$-Lipschitz for an integrable function $L : [0, 1] \to [0, \infty)$: $\|v_t(x) - v_t(y)\|_2 \le L_t \|x - y\|_2$ for all $x, y \in \mathbb{R}^d$;
-2. the integrated $L^2$ velocity-matching error satisfies
+1. (**Assumption 1, $L^2$ approximation error.**) The integrated velocity-matching error satisfies
 
     $$
-    \left( \int_{0}^{1} \mathbb{E}_{X_t \sim p_t}\Bigl[\bigl\|v_t(X_t) - u_t(X_t)\bigr\|_2^2\Bigr] dt \right)^{1/2} \le \varepsilon.
+    \int_{0}^{1} \mathbb{E}_{X_t \sim p_t}\Bigl[\bigl\|v_t(X_t) - u_t(X_t)\bigr\|_2^2\Bigr] dt \le \varepsilon^2.
     $$
 
-Then the terminal Wasserstein-2 distance satisfies (Benton, Deligiannidis, and Doucet, Theorem 1):
+2. (**Assumption 2, existence and uniqueness of smooth flows.**) For each $x \in \mathbb{R}^d$ and $s \in [0, 1]$ there are unique flows $(Y^x_{s,t})_{t \in [s,1]}$ and $(Z^x_{s,t})_{t \in [s,1]}$ with $Y^x_{s,s} = Z^x_{s,s} = x$ and velocity fields $v_t$ and $u_t$ respectively, and $Y^x_{s,t}$ and $Z^x_{s,t}$ are continuously differentiable in $x$, $s$ and $t$.
+3. (**Assumption 3, regularity of the learned field.**) $v_t(x)$ is differentiable in both $t$ and $x$, and for each $t \in (0, 1)$ there is a constant $L_t$ such that $v_t$ is $L_t$-Lipschitz in $x$.
+
+Then the terminal Wasserstein-2 distance satisfies (Benton, Deligiannidis, and Doucet, Theorem 1, under Assumptions 1–3):
 
 $$
 W_2(\hat{p}_1, p_1) \le \exp\!\left(\int_{0}^{1} L_s \, ds\right) \varepsilon.

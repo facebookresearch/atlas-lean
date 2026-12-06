@@ -4,9 +4,15 @@ Combining exponential KL convergence of the Ornstein–Uhlenbeck semigroup with 
 
 Let $d \ge 1$, let $\gamma^d = \mathcal{N}(0, I_d)$ be the standard Gaussian measure on $\mathbb{R}^d$, let $q$ be a probability measure on $\mathbb{R}^d$ with finite relative entropy $\mathrm{KL}(q \,\|\, \gamma^d) < \infty$, and let $q_t$ ($t \ge 0$) be the time-$t$ marginal of the forward Ornstein–Uhlenbeck process $dX_t = -X_t\, dt + \sqrt{2}\, dW_t$ started from $q$.
 
-Given the exponential KL contraction $\mathrm{KL}(q_t \| \gamma^d) \le e^{-2t}\mathrm{KL}(q \| \gamma^d)$, applying Pinsker's inequality and the standard Gaussian Talagrand $T_2$ inequality (from Gross's Gaussian logarithmic Sobolev inequality and Otto–Villani) yields, for every $t \ge 0$:
+Then for every $t \ge 0$,
 
 $$
+\mathrm{KL}(q_t \,\|\, \gamma^d) \le e^{-2t}\,\mathrm{KL}(q \,\|\, \gamma^d).
+$$
+
+## Expansion
+
+Derived here, not stated in this combined form by a cited source: composing the KL contraction with Pinsker's inequality (total variation as the supremum over events) and the Gaussian Talagrand $T_2$ inequality and taking square roots gives $$
 \mathrm{TV}(q_t, \gamma^d) \le e^{-t} \sqrt{\frac{1}{2}\, \mathrm{KL}(q \,\|\, \gamma^d)}, \qquad W_2(q_t, \gamma^d) \le e^{-t} \sqrt{2 \, \mathrm{KL}(q \,\|\, \gamma^d)}.
 $$
 
