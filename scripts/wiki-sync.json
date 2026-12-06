@@ -127228,6 +127228,7 @@
 "MetaMathlibExt.Polynomial.IsFormallyOrthogonal": "dac2874129eb1b00",
 "MetaMathlibExt.PowerFreeParity.abs_card_hfree_sub_le": "657722263c0ad51b",
 "MetaMathlibExt.PrimeNumberTheorem.prime_number_theorem_chebyshev_theta_error": "b04b690975148e3a",
+"MetaMathlibExt.PrimitiveRootWanted.exists_isPrimitiveWord_and_unique": "1f54a5c7fc61e47f",
 "MetaMathlibExt.PrimitiveWordsOfContent": "792aebb73f7cf8fe",
 "MetaMathlibExt.ProperForcingAxiom": "11bcb540489f2789",
 "MetaMathlibExt.QPochhammer.hasProd_qPochhammerInf": "e37c3b177f7b776a",

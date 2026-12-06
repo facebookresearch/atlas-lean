@@ -2315,6 +2315,7 @@
   "WantedExt/TheoryOfComputation/PostJumpCharacterisation": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Post's theorem on the jump"},
   "WantedExt/TheoryOfComputation/PresburgerDecidabilityWanted": {"to": "Logic/first-order-logic", "title": "Decidability of Presburger arithmetic"},
   "WantedExt/TheoryOfComputation/PresburgerQuantifierEliminationWanted": {"to": "Logic/first-order-logic", "title": "Quantifier elimination for Presburger arithmetic"},
+  "WantedExt/TheoryOfComputation/PrimitiveRootWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "WantedExt/TheoryOfComputation/RAMMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of RAM machines"},
   "WantedExt/TheoryOfComputation/ReactiveSynthesisWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/RealtimeA1CAWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
