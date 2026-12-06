@@ -20,8 +20,8 @@ namespace WantedExt.Biology.EadieHofsteeWanted
 open Filter Topology Set
 open MathlibExt.Biology.Dynamics.MichaelisMenten
 
-/-- For positive `V` and `KM`, the Michaelis–Menten rate satisfies the Eadie–Hofstee
-identity. Its plot `(v(s) / s, v(s))`, for `s > 0`, is exactly the open segment of
+/-- For positive `V` and `KM`, the Michaelis–Menten rate `v` satisfies the Eadie–Hofstee
+identity `v(s) = V - KM * (v(s) / s)` for every `s > 0`. Its plot `(v(s) / s, v(s))`, for `s > 0`, is exactly the open segment of
 `y = V - KM * x` with `0 < x < V / KM`. As substrate increases, the first coordinate
 strictly decreases and the second strictly increases. The right-sided limit at zero
 is `(V / KM, 0)`, and the limit at infinity is `(0, V)`. The supporting line has slope
