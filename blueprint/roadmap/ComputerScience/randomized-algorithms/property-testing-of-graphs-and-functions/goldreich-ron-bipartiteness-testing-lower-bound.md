@@ -20,7 +20,7 @@ Construct two distributions $\mathcal{D}_1$ and $\mathcal{D}_2$ over $3$-regular
 
 ## Background
 
-- [Goldreich–Goldwasser–Ron: bipartiteness is testable](../../../ComputerScience/randomized-algorithms/property-testing-of-graphs-and-functions/bipartiteness-is-testable.md): In the dense adjacency-matrix model, bipartiteness is testable with $O_{\varepsilon}(1)$ queries.
+- [Goldreich–Goldwasser–Ron: bipartiteness is testable](bipartiteness-is-testable.md): In the dense adjacency-matrix model, bipartiteness is testable with $O_{\varepsilon}(1)$ queries.
 
 ## Sources
 

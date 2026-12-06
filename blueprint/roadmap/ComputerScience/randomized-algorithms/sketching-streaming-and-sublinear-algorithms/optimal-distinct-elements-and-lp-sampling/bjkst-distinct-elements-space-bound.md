@@ -16,7 +16,7 @@ $$
 O\Bigl(\bigl(\varepsilon^{-2} (\log(1/\varepsilon) + \log\log n) + \log n\bigr) \log(1/\delta)\Bigr)
 $$
 
-bits, decoupling the $\varepsilon^{-2}$ accuracy factor from the full $\log n$ item-identity width.
+bits, decoupling the $\varepsilon^{-2}$ accuracy factor from the full $\log n$ item-identity width. Here $F_0 = |\{i \in [n] : f_i > 0\}|$ is the number of values with positive frequency $f_i$. Space counts every stored bit, including the random hash functions, as in the source (not the seed-free model of the streaming-algorithm page).
 
 ## Proof
 
@@ -24,14 +24,14 @@ If the stream is empty, output $0$. Otherwise draw a pairwise-independent sampli
 
 ## Depends on
 
-- [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
-- [Frequency moment of a stream](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/freq-moment.md)
+- [Randomized streaming algorithm with $s$ bits of memory](../../frequency-moments-of-data-streams/streaming-algorithm.md)
+- [Frequency of an element in a stream](../../frequency-moments-of-data-streams/freq.md)
 
 ## Proof depends on
 
 - [Flajolet–Martin trailing-zeros bitmap sketch for distinct elements](flajolet-martin-distinct-elements-sketch.md)
-- [Constant-factor estimation of the number of distinct elements](../../../ComputerScience/randomized-algorithms/streaming-and-memory-hierarchy-models/constant-factor-estimation-of-the-number-of.md)
-- [Median failure](../../../ComputerScience/randomized-algorithms/streaming-and-memory-hierarchy-models/median-failure.md)
+- [Constant-factor estimation of the number of distinct elements](../../streaming-and-memory-hierarchy-models/constant-factor-estimation-of-the-number-of.md)
+- [Median amplification](../../../../Probability/concentration-inequalities/median-of-means-amplification/measure-real-sample-median-not-mem-icc-l.md)
 
 ## Sources
 

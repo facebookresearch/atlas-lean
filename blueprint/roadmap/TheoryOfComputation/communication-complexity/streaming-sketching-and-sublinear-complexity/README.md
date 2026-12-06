@@ -1,6 +1,6 @@
 # Streaming, Sketching, and Sublinear Complexity
 
-One-way communication complexity and streaming space lower bounds (Indexing, Gap-Hamming Distance, frequency moments, graph connectivity), turnstile linear sketches, Flajolet–Martin and optimal distinct-elements sketches, $p$-stable $\ell_p$ sketches, oblivious Johnson–Lindenstrauss subspace embeddings and optimality, and dense versus bounded-degree graph property testing.
+One-way communication complexity and the streaming space lower bounds it gives (Indexing, Gap-Hamming Distance, frequency moments, graph connectivity), with the semi-streaming connectivity and bipartiteness algorithms. The sketching algorithms and property-testing pages built on these models are under [sketching, streaming and sublinear algorithms](../../../ComputerScience/randomized-algorithms/sketching-streaming-and-sublinear-algorithms/README.md) and [property testing of graphs and functions](../../../ComputerScience/randomized-algorithms/property-testing-of-graphs-and-functions/README.md).
 
 ## Pages
 
@@ -9,14 +9,6 @@ One-way communication complexity and streaming space lower bounds (Indexing, Gap
 - [Gap-Hamming Distance promise problem](gap-hamming-distance-problem.md)
 - [Chakrabarti–Regev lower bound for Gap-Hamming Distance](gap-hamming-distance-communication-lower-bound.md)
 - [Quadratic inverse-accuracy space lower bound for frequency moments](frequency-moment-eps-dependence-lower-bound.md)
-- [Turnstile streaming model and linear sketches](turnstile-streaming-and-linear-sketches.md)
-- [Flajolet–Martin trailing-zeros bitmap sketch for distinct elements](flajolet-martin-distinct-elements-sketch.md)
-- [BJKST hash-compressed $(1 \pm \varepsilon)$-approximation for distinct elements](bjkst-distinct-elements-space-bound.md)
-- [Kane–Nelson–Woodruff optimal distinct-elements streaming algorithm](kane-nelson-woodruff-optimal-distinct-elements.md)
-- [Indyk's $p$-stable linear sketch for $\ell_p$ norms ($0 < p \le 2$)](indyk-p-stable-sketch-for-lp-norms.md)
-- [Oblivious Johnson–Lindenstrauss distributions and $\ell_2$-subspace embeddings](subspace-embedding-and-oblivious-jl.md)
-- [Larsen–Nelson optimality of the Johnson–Lindenstrauss lemma](larsen-nelson-optimality-of-johnson-lindenstrauss.md)
-- [Single-pass graph streaming space complexity of $s$-$t$ connectivity](graph-streaming-connectivity-lower-bound.md)
-- [Bounded-degree graph property testing model](bounded-degree-graph-property-testing-model.md)
-- [Square-root query lower bound for bounded-degree bipartiteness testing](goldreich-ron-bipartiteness-testing-lower-bound.md)
-- [Alon–Fischer–Newman–Shapira characterization of testable dense graph properties](afns-regularity-characterization-of-dense-graph-testing.md)
+- [Single-pass graph streaming space lower bound for $s$-$t$ connectivity](graph-streaming-connectivity-lower-bound.md)
+- [Semi-streaming connectivity via a spanning forest](semi-streaming-spanning-forest-connectivity.md)
+- [Semi-streaming bipartiteness testing](semi-streaming-bipartiteness.md)
