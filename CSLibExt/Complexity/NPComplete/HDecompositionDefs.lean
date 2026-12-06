@@ -60,9 +60,9 @@ def Graph (i : HDecompositionInstance) : SimpleGraph (Fin i.1) :=
 def Pattern (m : ℕ) (hs : List (ℕ × ℕ)) : SimpleGraph (Fin m) :=
   Cslib.Complexity.Karp.edgeGraph m hs
 
-/-- A pattern `H = (m, hs)` for which the theorem is stated: `hs` is a simple edge list on
-`Fin m` (no duplicate edges in either orientation, no self-loops, endpoints in range), and some
-connected component of `H` has at least three edges. -/
+/-- A pattern `H = (m, hs)` for which the statements of `HDecompositionWanted` are stated: `hs` is a
+simple edge list on `Fin m` (no duplicate edges in either orientation, no self-loops, endpoints in
+range), and some connected component of `H` has at least three edges. -/
 def ValidPattern (m : ℕ) (hs : List (ℕ × ℕ)) : Prop :=
   (hs.Nodup ∧ ∀ e ∈ hs, e.1 < m ∧ e.2 < m ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ hs) ∧
     ∃ c : (Pattern m hs).ConnectedComponent, 3 ≤ c.toSimpleGraph.edgeSet.ncard

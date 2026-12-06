@@ -12,12 +12,12 @@ LICENSE file in the root directory of this source tree.
 Source:
 A. Rok and B. Walczak, "Outerstring graphs are χ-bounded", SIAM Journal on Discrete Mathematics
 33 (2019), 2181-2199, doi:10.1137/17M1157374 (arXiv:1312.1559; Section 1: the definition of
-outerstring graphs used below, NP-hardness of their recognition after J. Kratochvíl, "String
-graphs. I. The number of critical nonstring graphs is infinite", Journal of Combinatorial Theory,
-Series B 52 (1991), 53-66, doi:10.1016/0095-8956(91)90090-7, and membership in NP by reduction to
-string graph recognition, which is in NP by M. Schaefer, E. Sedgwick and D. Štefankovič,
-"Recognizing string graphs in NP", Journal of Computer and System Sciences 67 (2003), 365-380,
-doi:10.1016/S0022-0000(03)00045-X);
+outerstring graphs used in `OuterstringGraphRecognitionDefs`, NP-hardness of their recognition after
+J. Kratochvíl, "String graphs. I. The number of critical nonstring graphs is infinite", Journal of
+Combinatorial Theory, Series B 52 (1991), 53-66, doi:10.1016/0095-8956(91)90090-7, and membership in
+NP by reduction to string graph recognition, which is in NP by M. Schaefer, E. Sedgwick and D.
+Štefankovič, "Recognizing string graphs in NP", Journal of Computer and System Sciences 67 (2003),
+365-380, doi:10.1016/S0022-0000(03)00045-X);
 ISGCI (https://www.graphclasses.org/classes/gc_951.html), class outer-string, problem
 "Recognition": NP-complete, citing Rok and Walczak.
 -/

@@ -48,11 +48,11 @@ polynomial time, so the restriction keeps the problem in NP.
 
 The instance, its graph, its well-formedness (a simple edge list and `0 < K ≤ |V|`) and the
 question are those of PARTITION INTO CLIQUES (`PartitionIntoCliquesDefs`, Garey and Johnson's
-[GT15]); this module adds the class restriction to well-formedness. ISGCI records the problem as
-NP-complete on this class, citing Munaro (2017). In a triangle-free root every clique of `L(H)`
-is a set of edges with a common endpoint, so `L(H)` splits into `K` cliques exactly when `H` has a
-vertex cover of size at most `K`, and VERTEX COVER ([GT1]) stays NP-complete on triangle-free
-graphs (Poljak 1974, by subdividing every edge twice).
+[GT15]); `PartitionIntoCliquesLineGraphTriangleFreeDefs` adds the class restriction to
+well-formedness. ISGCI records the problem as NP-complete on this class, citing Munaro (2017). In a
+triangle-free root every clique of `L(H)` is a set of edges with a common endpoint, so `L(H)` splits
+into `K` cliques exactly when `H` has a vertex cover of size at most `K`, and VERTEX COVER ([GT1])
+stays NP-complete on triangle-free graphs (Poljak 1974, by subdividing every edge twice).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

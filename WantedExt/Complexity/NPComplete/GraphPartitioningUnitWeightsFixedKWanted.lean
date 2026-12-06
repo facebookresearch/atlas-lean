@@ -43,10 +43,10 @@ This is GRAPH PARTITIONING (`GraphPartitioningWanted`, [ND14]) with `K` no longe
 instance. The instance is the vertex weights, the weighted edges and `J`, and `withBound i K`
 inserts the fixed `K` to obtain an instance of that problem, whose `WellFormed` (one positive
 weight per vertex, a simple edge list with positive lengths, `0 < K`, `0 < J`) and question
-are reused unchanged; `WellFormed` here adds that every vertex weight and every edge length
-equals `1`. For `K = 2` the problem is polynomial (by matching), so `3` is where hardness
-starts. Hyafil and Rivest's transformation from PARTITION INTO TRIANGLES gives the case
-`K = 3` with unit weights.
+are reused unchanged; `WellFormed` in `GraphPartitioningUnitWeightsFixedKDefs` adds that every
+vertex weight and every edge length equals `1`. For `K = 2` the problem is polynomial (by matching),
+so `3` is where hardness starts. Hyafil and Rivest's transformation from PARTITION INTO TRIANGLES
+gives the case `K = 3` with unit weights.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
