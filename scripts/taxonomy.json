@@ -24863,6 +24863,7 @@
   "WantedExt/ComputerScience/AcyclicDatabaseSchemasWanted": {"to": "ComputerScience/databases", "title": "Join processing"},
   "WantedExt/ComputerScience/ArithmeticRightShiftWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
   "WantedExt/ComputerScience/BM25TermWeightWanted": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
+  "WantedExt/ComputerScience/BestResponseCalibrationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibration Distance and Sequential Calibration"},
   "WantedExt/ComputerScience/BidirectionalTypingWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Type checking for the simply typed lambda calculus"},
   "WantedExt/ComputerScience/Binary32AddNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/Binary32MulNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
