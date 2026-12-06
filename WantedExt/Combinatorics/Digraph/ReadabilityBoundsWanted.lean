@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.Digraph.ReadabilityBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsBipReadabilityLeStrictP4NumberOfIsC4Free
 public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardOverlapLabelingLtOfFinite
 
 /-!
@@ -25,13 +26,15 @@ digraphs*, arXiv:1504.04616 (2015), about the readability of bipartite graphs an
   `bipReadability R ≤ p4Number R` (the inequality `r(T) ≤ t` of Theorem 3.1; the other
   inequality is `p4Number_le_bipReadability`).
 * For a `C₄`-free `R` on finite `S` and `P`, `bipReadability R ≤ strictP4Number R` (the
-  inequality `r(G) ≤ t` of Theorem 3.2).
+  inequality `r(G) ≤ t` of Theorem 3.2; this is `bipReadability_le_strictP4Number_of_isC4Free`,
+  proved in
+  `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsBipReadabilityLeStrictP4NumberOfIsC4Free`).
 * Almost all balanced bipartite graphs with parts `Fin n`, and almost all digraphs on `Fin n`,
   have readability at least `c n / log n` for some `c > 0`; over a fixed finite alphabet, the
   graphs with an overlap labeling of length less than `c n` are a vanishing fraction for some
   `c > 0` (Theorem 4.1; the digraph case, `tendsto_card_overlapLabeling_lt_of_finite`, is
   proved in
-`MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardOverlapLabelingLtOfFinite`).
+  `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardOverlapLabelingLtOfFinite`).
   A graph is a relation `Fin n → Fin n → Prop`, so there are `2 ^ (n ^ 2)` of them.
 -/
 
@@ -52,16 +55,6 @@ digraphs*, arXiv:1504.04616 (2015), Theorem 3.1 and Lemma 3.3. -/
 public theorem_wanted bipReadability_le_p4Number_of_isTree {S P : Type u} [Finite S]
     [Finite P] (R : S → P → Prop) (hT : (bipGraph R).IsTree) :
     bipReadability R ≤ p4Number R
-
-/-- **Readability of `C₄`-free graphs: the upper bound.**
-Let `S` and `P` be finite and let `R : S → P → Prop` be `C₄`-free. Then
-`bipReadability R ≤ strictP4Number R`.
-
-Source: R. Chikhi, P. Medvedev, M. Milanič, S. Raskhodnikova, *On the readability of overlap
-digraphs*, arXiv:1504.04616 (2015), Theorem 3.2 and Lemma 3.3. -/
-public theorem_wanted bipReadability_le_strictP4Number_of_isC4Free {S P : Type u} [Finite S]
-    [Finite P] (R : S → P → Prop) (hC : IsC4Free R) :
-    bipReadability R ≤ strictP4Number R
 
 /-- **Almost all bipartite graphs have large readability.**
 There is `c > 0` such that the fraction of relations `G : Fin n → Fin n → Prop` with
