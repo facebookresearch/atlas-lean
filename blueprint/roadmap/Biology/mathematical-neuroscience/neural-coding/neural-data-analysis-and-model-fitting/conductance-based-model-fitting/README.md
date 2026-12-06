@@ -4,4 +4,5 @@ Constraining the maximal conductances of a multi-compartment, conductance-based 
 
 - [Feature Errors](feature-errors.md)
 - [Pareto Front](pareto-front.md)
+- [Normalized errors and Pareto optimality in feature-based fitting](feature-based-fitting-spec.md)
 - [Feature-based multiple objective fitting of neuron models](feature-based-multiple-objective-fitting-of-neuron-models.md)
