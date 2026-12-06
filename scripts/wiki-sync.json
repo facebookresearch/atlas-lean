@@ -164805,6 +164805,7 @@
 "WantedExt.AlgebraicGeometry.WittLoopIndGeometry.convolutionGeometry": "28acc3474009f76c",
 "WantedExt.AlgebraicGeometry.WittLoopIndGeometry.grassmannianGeometry": "f76c15d0c45f5c39",
 "WantedExt.AlgebraicGeometry.WittQuotientActions.nativeLoopQuotientActions": "1c67b7b8d7b0f833",
+"WantedExt.Analysis.ChebyshevBarycentricWeightsWanted.chebyshev_barycentric_weights": "6cd206db6d195cd8",
 "WantedExt.Analysis.Convex.ADMMConvergenceWanted.admm_residual_and_objective_convergence": "a9eadb9c2fb66f48",
 "WantedExt.Analysis.Convex.FirstOrderLowerBoundWanted.exists_lower_bound_strongly_convex": "e5771acf939efaa1",
 "WantedExt.Analysis.Convex.SelfConcordantWanted.bounds_of_dikin_lt_one": "cc94f0071e3b4dda",
