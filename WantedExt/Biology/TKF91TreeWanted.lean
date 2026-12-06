@@ -63,7 +63,7 @@ def word (s : State) : Word := s.2.map Prod.snd
 def initial (σ : Word) : State :=
   (σ.length, σ.mapIdx (fun i b => (([], i), b)))
 
-/-- Positive substitution, insertion and deletion rates in the source's time units. -/
+/-- Positive substitution, insertion and deletion rates in Legried–Roch's time units. -/
 structure Rates where
   η : ℝ
   lambda : ℝ
@@ -77,7 +77,9 @@ with its new digit. Birth gap `i + 1` is immediately after ordinary site `i`. -/
 abbrev Event (s : State) :=
   (Fin s.2.length × Bool) ⊕ (Fin s.2.length ⊕ (Fin (s.2.length + 1) × Bool))
 
-/-- Marked local rates; a `PMF Bool` supplies normalized nonnegative letter probabilities. -/
+/-- The marked local rates: resampling a site to digit `b` at rate `η π(b)`, deleting a site at
+rate `μ`, and a birth with digit `b` at a gap at rate `λ π(b)`; a `PMF Bool` supplies normalized
+nonnegative letter probabilities. -/
 noncomputable def eventRate (r : Rates) (π : PMF Bool) (s : State) : Event s → ℝ
   | .inl (_, b) => r.η * (π b).toReal
   | .inr (.inl _) => r.μ
@@ -91,35 +93,36 @@ theorem eventRate_nonneg (r : Rates) (π : PMF Bool) (s : State) (e : Event s) :
   · exact r.μ_pos.le
   · exact mul_nonneg r.lambda_pos.le ENNReal.toReal_nonneg
 
-/-- Beginning of the equal-digit run immediately to the left of gap `k`. For deletion of
-site `k`, its digit determines the run. This is Legried–Roch's Section 2.2 convention. -/
+/-- For a digit `b`, the index where the maximal run of `b`'s ending just left of gap `k`
+begins (`k` itself if site `k - 1` is not `b`). Deleting site `k` uses its digit; inserting
+digit `b` at gap `k` uses `b`. This is Legried–Roch's Section 2.2 convention. -/
 def runStart (s : State) (k : ℕ) (b : Bool) : ℕ :=
   k - ((s.2.take k).reverse.takeWhile (fun a => a.2 == b)).length
 
 /-- Resampling preserves identity. Deletion removes the first identity of the selected run;
 insertion places its fresh edge identity at the beginning of the resulting equal-digit run.
-The observed word agrees with deletion at the selected site or insertion at the selected gap.
 Only insertion advances the counter. -/
 def successor (edge : List Bool) (s : State) : Event s → State
   | .inl (i, b) => (s.1, s.2.modify i.val (fun a => (a.1, b)))
   | .inr (.inl i) => (s.1, s.2.eraseIdx (runStart s i.val (s.2.get i).2))
   | .inr (.inr (i, b)) => (s.1 + 1, s.2.insertIdx (runStart s i.val b) ((edge, s.1), b))
 
-/-- The existing finite-event adapter, applied to the local event type at each state.
-Its pushforward sums event probabilities with the same successor. -/
+/-- The finite-event jump law `EventJumpHold.jumpPMF`, applied to the local event type at each
+state with rates `eventRate` and successors `successor`. Its pushforward sums event
+probabilities with the same successor. -/
 noncomputable def jumpLaw (edge : List Bool) (r : Rates) (π : PMF Bool) (s : State) : PMF State :=
   EventJumpHold.jumpPMF (fun e _ => eventRate r π s e)
     (fun e _ => successor edge s e) (fun e _ => eventRate_nonneg r π s e) s
 
-/-- Rate of the next event, including same-digit resampling, from the existing adapter. -/
+/-- Rate of the next event, including same-digit resampling (`EventJumpHold.holdRate`). -/
 noncomputable def holdingRate (r : Rates) (π : PMF Bool) (s : State) : ℝ :=
   EventJumpHold.holdRate (fun e (_ : State) => eventRate r π s e) s
 
-/-- The existing jump–hold driving space: independent transition choices and exponential clocks. -/
+/-- The jump–hold driving space: a transition choice and a clock value for each step. -/
 abbrev Input := ℕ → (State → State) × ℝ
 
 /-- Sequence-state generator, aggregating local events and excluding self events from its
-diagonal exit rate. Canonical labels do not affect the observed successors or rates. -/
+diagonal exit rate. -/
 noncomputable def generator (r : Rates) (π : PMF Bool) (σ τ : Word) : ℝ :=
   let s := initial σ
   if σ = τ then
@@ -127,7 +130,7 @@ noncomputable def generator (r : Rates) (π : PMF Bool) (σ τ : Word) : ℝ :=
   else
     ∑ e : Event s, if word (successor [] s e) = τ then eventRate r π s e else 0
 
-/-- The sequence transition law obtained from the existing countable-state path construction. -/
+/-- The sequence transition law obtained from the countable-state jump–hold path construction. -/
 noncomputable def transition (r : Rates) (π : PMF Bool) (t : ℝ) (σ : Word) : Measure Word :=
   (JumpHold.inputMeasure (jumpLaw [] r π)).map
     (fun ω => word (JumpHold.path (holdingRate r π) (initial σ) ω t))
@@ -136,7 +139,8 @@ noncomputable def transition (r : Rates) (π : PMF Bool) (t : ℝ) (σ : Word) :
 noncomputable def iidWordLaw (π : PMF Bool) (m : ℕ) : Measure Word :=
   (Measure.pi (fun _ : Fin m => π.toMeasure)).map List.ofFn
 
-/-- Success probability of the source's geometric length law, defined only under `λ < μ`. -/
+/-- The value `1 - λ/μ` (for `λ < μ`), the success probability of the stationary length law
+`(1 - λ/μ)(λ/μ)^M` of Legried–Roch, eq. (1). -/
 noncomputable def lengthParameter (r : Rates) (h : r.lambda < r.μ) : unitInterval :=
   ⟨1 - r.lambda / r.μ, by
     constructor
@@ -148,7 +152,7 @@ noncomputable def stationaryLaw (r : Rates) (π : PMF Bool) (h : r.lambda < r.μ
   Measure.sum (fun m : ℕ =>
     geometricMeasure (lengthParameter r h) {m} • iidWordLaw π m)
 
-/-- Nonnegative elapsed edge times. The reused `RTree` represents finite rooted binary trees. -/
+/-- Nonnegative elapsed edge times. `RTree` represents finite rooted binary trees. -/
 def lengthsNonneg : RTree Unit → Prop
   | .leaf _ => True
   | .node a l b q => 0 ≤ a ∧ lengthsNonneg l ∧ 0 ≤ b ∧ lengthsNonneg q
@@ -197,7 +201,7 @@ def Ancestor (p : List Bool) (t : ℝ) (q : List Bool) (u : ℝ) : Prop :=
   p.IsPrefix q ∧ (p = q → t ≤ u)
 
 /-- Two occurrences have the same ordinary-site identity under the Section 2.2 run convention.
-Substitution preserves it; insertion creates a different identity at the run's beginning. -/
+Substitution preserves it. -/
 def SameSite (s : State) (i : Fin s.2.length)
     (q : State) (j : Fin q.2.length) : Prop :=
   (s.2.get i).1 = (q.2.get j).1
@@ -223,7 +227,8 @@ structure Alignment {n : ℕ} (sequences : Fin n → State) where
   covered : ∀ c, ∃ v i, column v i = c
 
 /-- A true alignment puts exactly the pairs sharing a Section 2.2 convention-based identity
-in common columns. For observations of this process, `tkf91_tree` identifies this with homology. -/
+in common columns. For observations of this process, `tkf91_tree` states, as a wanted result,
+that this agrees with homology. -/
 def TrueAlignment {n : ℕ} {sequences : Fin n → State} (A : Alignment sequences) : Prop :=
   ∀ v w, v ≠ w → ∀ i j,
     A.column v i = A.column w j ↔ SameSite (sequences v) i (sequences w) j
@@ -238,9 +243,9 @@ nonnegative time. Starting a finite rooted binary ultrametric tree at stationari
 independent edge inputs gives this stationary law at every point. Site identities follow
 Legried–Roch's Section 2.2 convention: repeated insertions place the fresh identity at the
 beginning of the equal-digit run, and deletions remove its first identity, regardless of the
-selected gap or site. This preserves the observed word law and all local event rates.
-Substitution preserves identity; `Homologous` and `TrueAlignment` use these convention-based
-identities rather than unobservable literal genealogy within repeated runs.
+selected gap or site. Substitution preserves identity; `Homologous` and `TrueAlignment` use
+these convention-based identities rather than unobservable literal genealogy within repeated
+runs.
 
 The rooted binary tree condition follows the source's Section 2.1; finiteness is represented
 by `RTree`. Edge lengths are time units, including zero, without substitution-rate rescaling.
