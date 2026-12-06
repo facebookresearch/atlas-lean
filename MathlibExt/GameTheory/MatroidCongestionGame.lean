@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.PotentialGame
 public import Mathlib.Combinatorics.Matroid.Rank.ENat
 import MathlibExt.Combinatorics.Matroid.MinWeightBase
+import MathlibExt.GameTheory.AffineCongestionGame
 import Mathlib.Data.Finset.Max
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Linarith
@@ -31,8 +32,8 @@ are exactly the bases of a matroid on the resources.
 * `CongestionGame.IsMatroidGame.bestResponseMove_of_le_iff_le`: in a matroid congestion game,
   a best-response move stays a best-response move for any delays that order the pairs of a
   resource and a load alike.
-* `CongestionGame.isPureNash_of_forall_not_bestResponseMove`: best-response dynamics stop only
-  at pure Nash equilibria.
+* `CongestionGame.isPureNash_of_forall_not_bestResponseMove`: in a congestion game with finitely
+  many resources, best-response dynamics stop only at pure Nash equilibria.
 * `CongestionGame.IsMatroidGame.bestResponse_convergence`: Theorem 2.5 of Ackermann, Röglin and
   Vöcking. In a matroid congestion game with `n` players, `m` resources and matroids of rank at
   most `rk`, every sequence of best-response moves has at most `n² m rk` moves, and at most
@@ -53,7 +54,9 @@ The converse, Theorem 3.1 of Ackermann, Röglin and Vöcking, is stated in
   sets of resources, the strategy space `Σᵢ` of player `i` being a family of subsets of `R`, and
   call the game a matroid congestion game when `(R, {I ⊆ S | S ∈ Σᵢ})` is a matroid whose bases
   are the members of `Σᵢ` (Definition 2.4). Their delays are natural numbers, `d_r : ℕ → ℕ`;
-  here they are real, of any sign, and need not be monotone.
+  here they are real, of any sign, and need not be monotone. They remark after the proof of
+  Theorem 2.5 that the theorem is independent of the delay functions, and that it assumes neither
+  monotonicity nor that all delays have the same sign.
 * The proof replaces each delay `d_r(k)`, for loads `1 ≤ k ≤ n`, by its rank: the number of
   pairs `(r', k')` with `1 ≤ k' ≤ n` and `d_{r'}(k') ≤ d_r(k)`, at most `n m`. Ackermann, Röglin
   and Vöcking give equal delays equal ranks, numbering the distinct delay values; both rankings
@@ -75,7 +78,7 @@ The converse, Theorem 3.1 of Ackermann, Röglin and Vöcking, is stated in
 * H. Ackermann, H. Röglin and B. Vöcking, "On the impact of combinatorial structure on
   congestion games", Journal of the ACM 55(6) (2008), 1–22; numbering of the authors' version of
   18 December 2007, the version read: §1.1 (best responses and best response sequences),
-  Definition 2.4, Theorem 2.5 and its proof, Lemma 2.6.
+  Proposition 2.3, Definition 2.4, Theorem 2.5, its proof and the remark after it, Lemma 2.6.
 -/
 
 @[expose] public section
@@ -118,10 +121,12 @@ namespace CongestionGame
 player `i`'s strategies are exactly the bases of `M i`: a finite set `B` of resources is a base
 of `M i` if and only if `B = G.uses i a` for some strategy `a` of `i`.
 
-Source: introduced here, for the matroid congestion games of Ackermann, Röglin and Vöcking
-(2008), Definition 2.4, which are stated there for congestion games whose strategies are sets of
-resources with natural-number delays (§1.1): the strategy space `Σᵢ` of each player `i` is the
-set of bases of the matroid `(R, {I ⊆ S | S ∈ Σᵢ})` (Definition 2.4). -/
+Source: introduced here, for the matroid congestion games of H. Ackermann, H. Röglin and
+B. Vöcking, "On the impact of combinatorial structure on congestion games", Journal of the ACM
+55(6) (2008), 1–22, numbering of the authors' version of 18 December 2007 (the version read),
+Definition 2.4, which are stated there for congestion games whose strategies are sets of resources,
+with natural-number delays (§1.1): the strategy space `Σᵢ` of each player `i` is the set of bases
+of the matroid `(R, {I ⊆ S | S ∈ Σᵢ})` (Definition 2.4). -/
 def IsMatroidGame {R : Type*} (G : CongestionGame ι R S) (M : ι → Matroid R) : Prop :=
   ∀ i (B : Finset R), (M i).IsBase (B : Set R) ↔ ∃ a, G.uses i a = B
 
@@ -149,11 +154,6 @@ private theorem loadOthers_lt_card (G : CongestionGame ι R S) (s : ∀ i, S i) 
         rw [card_erase_of_mem (mem_univ i), card_univ]
         exact Nat.sub_lt (Fintype.card_pos_iff.2 ⟨i⟩) one_pos
 
-omit [DecidableEq ι] in
-private theorem load_le_card (G : CongestionGame ι R S) (s : ∀ i, S i) (e : R) :
-    G.load s e ≤ Fintype.card ι :=
-  (card_filter_le _ _).trans (card_univ (α := ι)).le
-
 /-- **Best responses depend only on the order of the delays.** Let `G` be a matroid congestion
 game with `n` players, and let `G'` be a congestion game with the same strategies and resource
 sets, `G'.uses = G.uses`, whose delays order the pairs of a resource and a load in `[1, n]` as
@@ -164,8 +164,10 @@ best-response move of `G'`.
 Ackermann, Röglin and Vöcking's version (Lemma 2.6): for natural-number delays, a best response
 that strictly decreases a player's delay strictly decreases it under the ranked delays as well.
 
-Source: Ackermann, Röglin and Vöcking (2008), Lemma 2.6; that the move is a best response for
-`G'` is derived here. -/
+Source: H. Ackermann, H. Röglin and B. Vöcking, "On the impact of combinatorial structure on
+congestion games", Journal of the ACM 55(6) (2008), 1–22, numbering of the authors' version of
+18 December 2007 (the version read): Lemma 2.6; that the move is a best response for `G'` is
+derived here. -/
 theorem IsMatroidGame.bestResponseMove_of_le_iff_le {G G' : CongestionGame ι R S}
     {M : ι → Matroid R} (hM : G.IsMatroidGame M) (huses : G'.uses = G.uses)
     (hd : ∀ e f k k', 1 ≤ k → k ≤ Fintype.card ι → 1 ≤ k' → k' ≤ Fintype.card ι →
@@ -258,18 +260,13 @@ private theorem card_filter_le_iff {β : Type*} {T : Finset β} (v : β → ℝ)
       exact ⟨hz.1, hz.2.trans h⟩
 
 omit [DecidableEq ι] in
-/- The sum of the loads is the total number of used resource slots. -/
+/- The sum of the loads is the total number of used resource slots
+(`AffineCongestionGame.sum_sum_uses` with weight `1`). -/
 private theorem sum_load (G : CongestionGame ι R S) (s : ∀ i, S i) :
     ∑ e, G.load s e = ∑ i, #(G.uses i (s i)) := by
-  classical
-  unfold load
-  simp only [card_filter]
-  rw [sum_comm]
-  refine sum_congr rfl fun i _ => ?_
-  rw [← card_filter]
-  congr 1
-  ext e
-  simp
+  have h := AffineCongestionGame.sum_sum_uses (fun i => G.uses i (s i)) fun _ => (1 : ℝ)
+  simp only [sum_const, nsmul_eq_mul, mul_one] at h
+  exact_mod_cast h.symm
 
 omit [Fintype R] in
 /- The length bound for natural-number delays `ρ` that order the pairs of a resource and a load
@@ -327,7 +324,7 @@ private theorem IsMatroidGame.length_le_of_rank [Finite R] {G : CongestionGame �
       intro e
       calc ∑ k ∈ range (G.load x e), ρ e (k + 1) ≤ ∑ _k ∈ range (G.load x e), K :=
             sum_le_sum fun k hk => hρ e (k + 1) (Nat.le_add_left 1 k)
-              ((mem_range.1 hk).trans_le (G.load_le_card x e))
+              ((mem_range.1 hk).trans_le (card_le_univ _))
         _ = G.load x e * K := by rw [sum_const, card_range, smul_eq_mul]
     have hcard : ∀ i, #(G.uses i (x i)) ≤ rk := by
       intro i

@@ -38,6 +38,12 @@ infinite base has no finite base, and the statements are then vacuous. The excha
 moves a second base toward the given one an element at a time: the lightest element `f` of
 `B' \ B` enters `B` in place of some `e ∈ B \ B'` with `w e ≤ w f`, and `e` enters `B'` in place
 of some `g ∈ B' \ B`, whose weight is at least `w f`.
+
+## References
+
+* H. Ackermann, H. Röglin and B. Vöcking, "On the impact of combinatorial structure on
+  congestion games", Journal of the ACM 55(6) (2008), 1–22; numbering of the authors' version of
+  18 December 2007, the version read: Proposition 2.2.
 -/
 
 @[expose] public section
@@ -51,7 +57,13 @@ variable {α : Type*} {M : Matroid α}
 /-- **Reverse basis exchange.** Let `B₁` and `B₂` be bases of a matroid `M` and `f ∈ B₂ \ B₁`.
 Then some `e ∈ B₁ \ B₂` makes `insert f (B₁ \ {e})` a base.
 
-Source: derived here. -/
+Ackermann, Röglin and Vöcking's version (Proposition 2.2): for bases `B₁` and `B₂` of a matroid on
+a finite set and `r₂ ∈ B₂ \ B₁`, some `r₁ ∈ B₁ \ B₂` makes `B₁ ∪ {r₂} \ {r₁}` a base.
+
+Source: H. Ackermann, H. Röglin and B. Vöcking, "On the impact of combinatorial structure on
+congestion games", Journal of the ACM 55(6) (2008), 1–22, numbering of the authors' version of
+18 December 2007 (the version read): Proposition 2.2, which they cite from A. Schrijver,
+*Combinatorial Optimization: Polyhedra and Efficiency*, Volume B, Springer, 2003. -/
 theorem IsBase.exists_insert_isBase_of_mem_sdiff {B₁ B₂ : Set α} {f : α} (hB₁ : M.IsBase B₁)
     (hB₂ : M.IsBase B₂) (hf : f ∈ B₂ \ B₁) :
     ∃ e ∈ B₁ \ B₂, M.IsBase (insert f (B₁ \ {e})) := by
