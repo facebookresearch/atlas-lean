@@ -1,8 +1,8 @@
 # Linear-in-dimension KL convergence of discretized DDPM
 
-With only a finite second-moment assumption on the data distribution $q$ and no score-Lipschitz assumption, discretized DDPM with a uniform-then-exponentially-shrinking step schedule achieves $\mathrm{KL}(q_\delta \| \hat{p}_{T-\delta}) \le \varepsilon^2$ in $\tilde{O}(d/\varepsilon^2)$ steps.
+For a data distribution $q$ with identity covariance and no score-Lipschitz assumption, discretized DDPM with a uniform-then-exponentially-shrinking step schedule achieves $\mathrm{KL}(q_\delta \| \hat{p}_{T-\delta}) \le \varepsilon^2$ in $\tilde{O}(d \log^2(1/\delta)/\varepsilon^2)$ steps.
 
-Let $d \ge 1$, let $q \in \mathcal{P}_2(\mathbb{R}^d)$ be **any** data distribution with finite second moment $m_2^2 = \mathbb{E}_{X \sim q}[\|X\|_2^2] < \infty$ (with no smoothness, log-concavity, or global score-Lipschitz assumption), let $T \ge 1$, and let $\delta \in (0, 1)$ be an early-stopping time.
+Let $d \ge 1$, let $q \in \mathcal{P}_2(\mathbb{R}^d)$ be a data distribution with finite second moments and $\mathrm{Cov}(q) = I_d$ (Benton et al., Assumption 2; no smoothness, log-concavity, or global score-Lipschitz assumption), let $T \ge 1$, and let $\delta \in (0, 1)$ be an early-stopping time.
 
 Run the exponential-integrator DDPM discretization of the reverse-time OU SDE over $N$ time steps $0 = t_0 < t_1 < \dots < t_N = T - \delta$ using a **uniform-then-exponentially-shrinking** step-size schedule satisfying $\gamma_k = t_{k+1} - t_k \le \kappa \min(1, T - t_{k+1})$ (constant steps for $T - t \ge 1$, then shrinking proportionally to $T - t$ near $T - \delta$) and an approximate score $s$ with weighted $L^2$ error
 
@@ -13,10 +13,12 @@ $$
 Then the terminal output distribution $\hat{p}_{T - \delta}$ satisfies (Benton, De Bortoli, Doucet, and Deligiannidis, Theorem 1), up to a universal constant $C > 0$:
 
 $$
-\mathrm{KL}\bigl(q_\delta \,\|\, \hat{p}_{T - \delta}\bigr) \le C \Bigl( \varepsilon_{\mathrm{score}}^2 + \kappa \, d \bigl(T + \log(1/\delta)\bigr) + \kappa^2 \, d \, N + (d + m_2^2) e^{-2T} \Bigr).
+\mathrm{KL}\bigl(q_\delta \,\|\, \hat{p}_{T - \delta}\bigr) \le C \bigl( \varepsilon_{\mathrm{score}}^2 + \kappa^2 \, d \, N + \kappa \, d \, T + d \, e^{-2T} \bigr).
 $$
 
-By Corollary 1, choosing $\kappa \asymp \varepsilon^2 / \bigl(d (T + \log(1/\delta))\bigr)$ yields discretization error $O(\varepsilon^2)$ using $N = \Theta\bigl(d (T + \log(1/\delta))^2 / \varepsilon^2\bigr)$ score evaluations — **linear in dimension $d$**.
+By Corollary 1, for $N \ge \log(1/\delta)$ there are times $0 = t_0 < \dots < t_N = T - \delta$ satisfying the step condition with $\kappa = \Theta\bigl((T + \log(1/\delta))/N\bigr)$; taking $T = \tfrac{1}{2} \log(d / \varepsilon_{\mathrm{score}}^2)$ and $N = \Theta\bigl(d (T + \log(1/\delta))^2 / \varepsilon_{\mathrm{score}}^2\bigr)$ gives $\mathrm{KL}(q_\delta \| \hat{p}_{T - \delta}) = O(\varepsilon_{\mathrm{score}}^2)$, so $\tilde{O}(d \log^2(1/\delta) / \varepsilon^2)$ steps approximate $q_\delta$ to within $\varepsilon^2$ in KL divergence — **linear in dimension $d$**.
+
+For a general covariance, Benton et al. (Appendix C, Theorem 2) add a discretization term proportional to $\kappa$ times the second moment of $q$; that version is not stated here.
 
 ## Depends on
 

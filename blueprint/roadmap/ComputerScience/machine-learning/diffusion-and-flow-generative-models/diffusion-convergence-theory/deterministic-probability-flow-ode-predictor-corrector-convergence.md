@@ -1,20 +1,21 @@
 # Convergence of probability-flow ODE samplers with Langevin correctors
 
-Pairing deterministic probability-flow ODE steps with underdamped Langevin corrector steps achieves TV accuracy $\varepsilon$ in $\tilde{O}(L^2 \sqrt{d} / \varepsilon)$ score evaluations, improving dimension and accuracy scaling over pure DDPM.
+Pairing deterministic probability-flow ODE steps with underdamped Langevin corrector steps achieves total-variation accuracy $\varepsilon$ against the data distribution in $\tilde{\Theta}(L^2 \sqrt{d} / \varepsilon)$ iterations, under Lipschitz assumptions on both the true and the estimated score.
 
-Let $d \ge 1$, let $q$ be a smooth data distribution on $\mathbb{R}^d$ with finite second moment $m_2^2$ whose intermediate forward OU scores $\nabla \log q_t$ are $L$-Lipschitz ($L \ge 1$) for all $t \in [0, T]$, and let $s_t$ be an $L^2$-accurate score estimate with error $\varepsilon_{\mathrm{score}}$.
+Let $d \ge 1$ and let $q_\star$ be a data distribution on $\mathbb{R}^d$ with forward Ornstein–Uhlenbeck marginals $q_t$, and let $s_t$ denote the score estimate used at time $t$. Chen, Chewi, Lee, Li, Lu, and Salim (NeurIPS 2023, §3.1) assume:
 
-Pure deterministic probability-flow ODE discretization lacks diffusive noise to contract local discretization errors in KL or TV without score-Jacobian bounds; interleaving probability-flow ODE predictor steps with Langevin MCMC corrector steps targeting $q_t$ restores non-log-concave convergence (Chen, Chewi, Lee, Li, Lu, and Salim, NeurIPS 2023):
+- **Assumption 1 (second moment bound).** $m_2^2 := \mathbb{E}_{q_\star}[\lVert \cdot \rVert^2] < \infty$.
+- **Assumption 2 (Lipschitz score).** For all $t \in [0, T]$, the score $\nabla \ln q_t$ is $L$-Lipschitz for some $L \ge 1$.
+- **Assumption 3 (Lipschitz score estimate).** For every $t$ at which the algorithms evaluate the score, the estimate $s_t$ is $L$-Lipschitz.
+- **Assumption 4 (score estimation error).** For every such $t$, $\mathbb{E}_{q_t}[\lVert s_t - \nabla \ln q_t \rVert^2] \le \varepsilon_{\mathrm{sc}}^2$.
 
-1. **Underdamped Langevin corrector (DPUM, Theorem 3).** Pairing exponential-integrator probability-flow ODE predictor steps with underdamped Langevin Monte Carlo corrector steps outputs a sample within $\mathrm{TV}(q_\delta, \hat{p}) \le \varepsilon$ (provided $\varepsilon_{\mathrm{score}} = \tilde{O}(\varepsilon / \sqrt{L})$) using
+Interleaving probability-flow ODE predictor steps with Langevin corrector steps, with early stopping at $\delta \asymp \varepsilon^2 / (L^2 (d \vee m_2^2))$ and horizon $T = \Theta(\log((d \vee m_2^2)/\varepsilon^2))$, gives the following guarantees for the output law $\hat{q}$, measured against the data distribution $q_\star$:
 
-    $$
-    N = \tilde{O}\!\left(\frac{L^2 \sqrt{d}}{\varepsilon}\right)
-    $$
+1. **Overdamped Langevin corrector (DPOM, Theorem 2).** Under Assumptions 1–4, with predictor step $h_{\mathrm{pred}} = \tilde{\Theta}(\varepsilon / (L^2 d^{1/2}))$, corrector step $h_{\mathrm{corr}} = \tilde{\Theta}(\varepsilon^2 / (L^3 d))$ and $\varepsilon_{\mathrm{sc}} \le \tilde{O}(\varepsilon / \sqrt{L})$, one obtains $\mathrm{TV}(\hat{q}, q_\star) \le \varepsilon$ with total iteration complexity $\tilde{\Theta}(L^3 d / \varepsilon^2)$.
 
-    score evaluations, improving both the dimension dependence from $d$ to $\sqrt{d}$ and the accuracy dependence from $1/\varepsilon^2$ to $1/\varepsilon$ relative to DDPM.
+2. **Underdamped Langevin corrector (DPUM, Theorem 3).** Under Assumptions 1–4, with $h_{\mathrm{pred}} = \tilde{\Theta}(\varepsilon / (L^2 d^{1/2}))$, $h_{\mathrm{corr}} = \tilde{\Theta}(\varepsilon / (L^{3/2} d^{1/2}))$ and $\varepsilon_{\mathrm{sc}} \le \tilde{O}(\varepsilon / \sqrt{L})$, one obtains $\mathrm{TV}(\hat{q}, q_\star) \le \varepsilon$ with total iteration complexity $\tilde{\Theta}(L^2 d^{1/2} / \varepsilon)$, improving the dimension dependence from $d$ to $\sqrt{d}$ and the accuracy dependence from $1/\varepsilon^2$ to $1/\varepsilon$ relative to DPOM.
 
-2. **Overdamped Langevin corrector (DPOM, Theorem 2).** Using an overdamped Langevin corrector instead achieves $\mathrm{TV}(q_\delta, \hat{p}) \le \varepsilon$ in $\tilde{O}(L^3 d / \varepsilon^2)$ score evaluations.
+The authors leave open whether Assumption 3, on the estimated score, can be removed in the ODE setting.
 
 ## Depends on
 
