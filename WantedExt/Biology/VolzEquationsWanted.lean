@@ -21,22 +21,32 @@ open scoped NNReal Topology
 
 namespace WantedExt.Biology.VolzEquationsWanted
 
-/-- The factorial-moment generating series. For orders one and two, finite factorial moments
-make this the corresponding within-domain derivative of the PGF on `[0, 1]`.
-At `x = 1` it is the factorial moment of the degree law `ν`. -/
+/-- The series `g_j(x) = ∑_k k (k - 1) ⋯ (k - j + 1) x^(k - j) p_k`, written as the integral of
+`k.descFactorial j * x ^ (k - j)` against the degree law `ν`, with `p_k = ν {k}`. Terms with `k < j`
+vanish, an integral that does not converge is read as `0`, and the definition accepts any measure
+`ν` on `ℕ` and every real `x`. At `x = 1` it is the `j`-th factorial moment of `ν`. -/
 noncomputable def factorialPgf (ν : Measure ℕ) (j : ℕ) (x : ℝ) : ℝ :=
   ∫ k, (k.descFactorial j : ℝ) * x ^ (k - j) ∂ν
 
-/-- The infectious-edge component of Volz's vector field; `pS` and `pI` are conditional
-neighbor probabilities at a susceptible endpoint. -/
+/-- The infectious-edge component of Volz's vector field,
+`r p_S p_I θ g₂(θ) / g₁(θ) - r p_I (1 - p_I) - μ p_I`, where `g_j` is `factorialPgf ν j`, `r` is the
+transmission rate, `μ` the recovery rate, `θ` the probability of no transmission along an edge, and
+`p_S`, `p_I` the conditional neighbor probabilities at a susceptible endpoint; division by zero is
+read as `0`, and the expression is defined for every real argument. Volz (2008), as Miller (2011,
+Section 3.1) restates it, has `dp_I/dt = r p_S p_I θ g″(θ) / g′(θ) - r p_I (1 - p_I) - μ p_I` for
+probabilities `θ ∈ (0, 1]`. -/
 noncomputable def infectiousRhs (ν : Measure ℕ) (r μ θ pS pI : ℝ) : ℝ :=
   r * pS * pI * θ * (factorialPgf ν 2 θ / factorialPgf ν 1 θ) -
     r * pI * (1 - pI) - μ * pI
 
-/-- Probability-valued solutions of Volz's equations on nonnegative time. A degree-`k` node
-is susceptible with probability `θ t ^ k`; averaging over the degree law gives `S`.
-The remaining edge and population probabilities are `1 - pS - pI` and `1 - S - I`.
-Positive `θ` and a positive mean degree keep the conditional equations defined. -/
+/-- Solutions of Volz's equations on `t ≥ 0`: for every `t ≥ 0`, `θ(t) ∈ (0, 1]`;
+`p_I(t), p_S(t) ∈ [0, 1]` with `p_I + p_S ≤ 1`; `S(t), I(t) ∈ [0, 1]` with `S + I ≤ 1`;
+`S(t) = g(θ(t))`, where `g(x) = ∑_k p_k x^k` is the generating function of `ν`; and, with right
+derivatives at `t = 0`, `θ' = -r p_I θ`, `p_I' = infectiousRhs ν r μ θ p_S p_I`,
+`p_S' = r p_S p_I (1 - θ g₂(θ) / g₁(θ))` and `I' = r p_I θ g₁(θ) - μ I`, where `g_j` is
+`factorialPgf ν j` and division by zero is read as `0`. A positive mean degree, which keeps `g₁(θ)`
+positive, is a hypothesis of `volz_equations`, not part of this predicate. Volz (2008), as Miller
+(2011, Section 3.1) restates it, states the system for probabilities `θ ∈ (0, 1]`. -/
 structure IsSolution (ν : Measure ℕ) (r μ : ℝ) (θ pI pS S I : ℝ → ℝ) : Prop where
   /-- The probability of no transmission along an edge is positive at finite time. -/
   theta_mem : ∀ t, 0 ≤ t → θ t ∈ Ioc 0 1
