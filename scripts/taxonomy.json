@@ -25979,6 +25979,7 @@
   "Domains/Biology/Ecology/WarOfAttrition": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "Domains/Biology/Ecology/ZeroDeterminantStrategyDotProductEqDivPdDet": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "Domains/Biology/Ecology/ZeroDeterminantStrategyEqualizerScore": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
+  "Domains/Biology/Ecology/ZeroDeterminantStrategyExistsStrategyFixingScore": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "Domains/Biology/Ecology/ZeroDeterminantStrategyMarginals": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "Domains/Biology/Epidemiology/ActivityDrivenSIS": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral-feedback epidemic models"},
   "Domains/Biology/Epidemiology/ActivityNetworkDistancingGame": {"to": "Biology/epidemiology/epidemic-games", "title": "Activity-network social distancing game"},
