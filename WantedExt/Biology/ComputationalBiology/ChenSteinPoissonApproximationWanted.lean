@@ -59,6 +59,7 @@ public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Topology.Instances.ENat
+public import MathlibExt.MeasureTheory.Measure.NatTotalVariationDuality
 
 @[expose] public section
 
@@ -107,21 +108,6 @@ public theorem_wanted steinSol_bounds (lam : ℝ≥0) (hlam : 0 < lam) (h : ℕ 
       |steinSol lam (fun v => h v - poissonMean lam h) w| ≤ min 1 (1.4 / Real.sqrt lam)
 
 end Analytic
-
-section Norms
-
-/-- **The two forms of the total-variation norm agree** (Arratia, Goldstein and Gordon 1989,
-p.11): for probability measures `μ`, `ν` on `ℕ`, the supremum of `|∫ h dμ - ∫ h dν|` over
-`h : ℕ → ℝ` with `|h(w)| ≤ 1` for every `w` equals `tvDist μ ν`, which for probability measures
-is `2 sup_A |μ(A) - ν(A)|` (`MeasurePinsker.tvDist_eq_two_mul_totalVariationDist`).
-
-Source: Arratia, Goldstein and Gordon (1989), p.11. -/
-public theorem_wanted sSup_integral_eq_tvDist (μ ν : Measure ℕ) [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] :
-    sSup ((fun h : ℕ → ℝ => |∫ w, h w ∂μ - ∫ w, h w ∂ν|) '' {h | ∀ w, |h w| ≤ 1}) =
-      tvDist μ ν
-
-end Norms
 
 variable {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
 
