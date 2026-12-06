@@ -37,7 +37,7 @@ public section
 
 namespace MathlibExt.Logic.PositiveRelevant
 
--- With `e` as its only normal point and a left identity, a frame's derived preorder is equality.
+-- When `e` is the only normal point and a left identity (`R e x y ↔ x = y`), `x ≤ y` iff `x = y`.
 private theorem leftUnit_below {K : Type*} {r : K → K → K → Prop} {e : K}
     (he : ∀ x y, r e x y ↔ x = y) {x y : K} : (FrameData.mk r {e}).below x y ↔ x = y := by
   constructor
