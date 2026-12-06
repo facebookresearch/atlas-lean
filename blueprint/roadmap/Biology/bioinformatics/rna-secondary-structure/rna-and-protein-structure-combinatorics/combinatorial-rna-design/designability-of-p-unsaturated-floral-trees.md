@@ -2,11 +2,12 @@
 
 **Setting.** A pseudoknot-free secondary structure on positions $\{1,\dots,n\}$ is a set of arcs $\{i,j\}$, $i<j$, with no shared endpoints and no crossing pair $i<k<j<\ell$. For an RNA sequence, a *maximum-size arc set* is a secondary structure with the largest number of arcs, allowing only $\{G,C\}$ and $\{A,U\}$ pairs. A sequence is a **design** if its maximum-size arc set is unique, and a structure $R$ is **designable** if some design has $R$ as its unique maximum-size arc set (the combinatorial RNA design problem). Assuming positions $1$ and $n$ pair, $R$ corresponds to a rooted tree: each base pair is a two-dot vertex, each unpaired base a one-dot leaf, and the children of a pair are the elements nested directly beneath it.
 
-**Definitions.** A rooted tree is *P-unsaturated* if every leaf at maximum depth has exactly one dot and every other vertex has two dots. It is *floral* (resp. *perfect floral*) if deleting all vertices at maximum depth leaves a binary tree (resp. a perfect binary tree). The *natural labelling* of a P-unsaturated perfect floral tree of height $n+1$ labels depth-$(n+1)$ vertices A if $n+1$ is even and C if odd, labels the other vertices at even depths alternately AU, UA from left to right, and those at odd depths alternately GC, CG.
+**Definitions.** A design is a *design for* a structure $R$ if $R$ is its unique maximum-size arc set. A rooted tree is *P-unsaturated* if every leaf at maximum depth has exactly one dot and every other vertex has two dots. It is *floral* (resp. *perfect floral*) if deleting all vertices at maximum depth leaves a binary tree (resp. a perfect binary tree). The *natural labelling* of a P-unsaturated perfect floral tree of height $n+1$ labels depth-$(n+1)$ vertices A if $n+1$ is even and C if odd, labels the other vertices at even depths alternately AU, UA from left to right, and those at odd depths alternately GC, CG.
 
 **Theorem.**
-1. The secondary structure of a P-unsaturated perfect floral tree is designable, and the sequence read off from its natural labelling is a design.
-2. The secondary structure of any P-unsaturated floral tree is designable, with a design given by the labelled subtree of the natural labelling of a perfect floral tree.
+
+1. The secondary structure of a P-unsaturated perfect floral tree is designable, and the sequence read off from its natural labelling is a design for it.
+2. The secondary structure of any P-unsaturated floral tree is designable, with a design for it given by the labelled subtree of the natural labelling of a perfect floral tree.
 3. The same holds in the model where wobble $\{G,U\}$ pairs are also allowed, i.e. energy minimization is equivalent to maximizing the number of $\{G,C\}$, $\{A,U\}$ and $\{G,U\}$ pairs.
 
 ## Remarks
