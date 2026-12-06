@@ -4,6 +4,7 @@ Triangulations of planar point sets with empty circumcircles: edge flips, angle 
 
 - [Number of triangles and edges of a triangulation](number-of-triangles-and-edges-of-a-triangulation.md)
 - [Delaunay triangulation](delaunay-triangulation.md)
+- [Triangle Min Angle](triangle-min-angle.md)
 - [The in-circle criterion for illegal edges](the-in-circle-criterion-for-illegal-edges.md)
 - [Delaunay's theorem on locally Delaunay triangulations](delaunay-s-theorem-on-locally-delaunay-triangulations.md)
 - [Lawson's flip algorithm](lawson-s-flip-algorithm.md)
