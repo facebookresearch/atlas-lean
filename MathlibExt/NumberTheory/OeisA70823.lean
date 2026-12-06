@@ -15,9 +15,9 @@ public import Mathlib.Data.Nat.ModEq
 /-!
 # OEIS A070823
 
-Defines the decimal concatenation recurrence and proves that its terms past `a(2)` are not
-all `2^j·3^k` times a squarefree number. The square factor `13²` in `a(20)` survives removal
-of powers of two and three.
+Defines the decimal concatenation recurrence and proves that not every term past `a(2)`
+is both divisible by 3 and of the form `2^j·3^k` times a squarefree number. The square
+factor `13²` in `a(20)` survives removal of powers of two and three.
 
 Source: OEIS A070823, https://oeis.org/A070823; formal-conjectures
 OEIS/70823.lean,
@@ -45,6 +45,9 @@ def a : ℕ → ℕ
     let cat1 := concatenate (a (n + 2)) (a (n + 1))
     let cat2 := concatenate (a (n + 1)) (a (n + 2))
     ((cat1 : ℤ) - (cat2 : ℤ)).natAbs
+
+/-! The universal claim negated by `conjecture` requires each term past `a(2)` to be both
+    divisible by 3 and equal to `2^j·3^k` times a squarefree number. -/
 
 /-- Terms past `a(2)` are not all `2^j·3^k` times a squarefree. -/
 def conjecture : Prop :=
