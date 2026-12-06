@@ -23,6 +23,8 @@
 - [Edges within distance one](near.md)
 - [Feasible instances of STRONG EDGE COLORING](strong-edge-coloring-feasible.md)
 - [STRONG EDGE COLORING as a decision problem](strong-edge-coloring-dec.md)
+- [STRONG EDGE COLORING belongs to NP](strong-edge-coloring-mem-np.md)
+- [SAT reduces to STRONG EDGE COLORING](sat-dec-poly-many-one-red-strong-edge-co.md)
 - [STRONG EDGE COLORING is NP-complete](strong-edge-coloring-np-complete.md)
 - [Well-formed instances of CHROMATIC INDEX ON GRAPHS OF THICKNESS AT MOST k](well-formed-5.md)
 - [CHROMATIC INDEX ON GRAPHS OF THICKNESS AT MOST k as a decision problem](thickness-chromatic-index-dec.md)

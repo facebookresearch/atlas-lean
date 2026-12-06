@@ -21,6 +21,7 @@
 - [A full-length nondecreasing list has only the empty completion](lehmer-completions-length.md)
 - [The Lehmer bounds of a full-length list](lehmer-lower-upper-length.md)
 - [Spoof Lehmer factorizations with a base $1$ are trivial](is-trivial-spoof-of-is-spoof-lehmer-of-o.md)
+- [The Lehmer equation for nontrivial exponent-one factorizations](is-spoof-lehmer-nontrivial-iff-of-expone.md)
 - [Nontrivial spoof Lehmer factorizations have all exponents $1$](spoof-lehmer-exponents-eq-one.md)
 - [Bases of a spoof Lehmer factorization modulo divisors of its evaluation](spoof-lehmer-base-not-mod-eq-one.md)
 - [Bases of a nontrivial spoof Lehmer factorization are not $1$ modulo one another](spoof-lehmer-base-not-mod-eq-one-base.md)

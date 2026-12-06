@@ -14,4 +14,8 @@ Division by a [Gröbner basis](is-groebner-basis.md) then decides
 
 ## Sources
 
-- Background: B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lecture 3, Algorithms 3.1 and 3.7 and Proposition 3.8 (https://www.math.brown.edu/bhassett/teaching/465spring02/), which divide by leading terms over a field.
+- Background: B. Hassett, *Math 465 Lecture Notes*, spring 2002, Lecture 3 (18 January 2002), Algorithms 3.1 and 3.7
+  and Proposition 3.8 (<https://www.math.brown.edu/bhassett/teaching/465spring02/465lec3.pdf>), which divide by leading terms over a field.
+- Background: H. Sterk, *Algebra 3: algorithms in algebra*, lecture notes, 2003–2004, Section 1.4, 1.4.1, pp. 5–6
+  (<https://sterk.win.tue.nl/algebra3/hoofd.pdf>): over a field, division by $f_1, \ldots, f_s$ gives quotients and a remainder none of whose terms is
+  divisible by a leading term of the $f_i$.

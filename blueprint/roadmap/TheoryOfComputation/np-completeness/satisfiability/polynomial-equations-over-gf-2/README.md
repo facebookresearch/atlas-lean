@@ -12,4 +12,7 @@
 - [ALGEBRAIC EQUATIONS OVER GF\[2\] is NP-complete](algebraic-equations-over-gf2-np-complete.md)
 - [Well-formed instances of QUADRATIC EQUATIONS OVER GF\[2\]](well-formed-2.md)
 - [QUADRATIC EQUATIONS OVER GF\[2\] as a decision problem](quadratic-equations-over-gf2-dec.md)
+- [ALGEBRAIC EQUATIONS OVER GF(2) with at most two variables per term belongs to NP](quadratic-equations-over-gf2-mem-np.md)
+- [SAT reduces to ALGEBRAIC EQUATIONS OVER GF(2) with at most two variables per term](sat-dec-poly-many-one-red-quadratic-equa.md)
 - [QUADRATIC EQUATIONS OVER GF\[2\] is NP-complete](quadratic-equations-over-gf2-np-complete.md)
+- [SATISFIABILITY OF QUADRATIC EQUATIONS OVER GF\[q\]](satisfiability-of-quadratic-equations-over-gf-q/README.md)
