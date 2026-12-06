@@ -204,119 +204,30 @@ private theorem fiber_same_eq (b d : ℕ) (hd : d < b) (k : ℕ) (a : Fin b)
   exact propext ⟨fun h => by rw [List.count_cons_of_ne ha] at h; exact h,
     fun h => by rw [List.count_cons_of_ne ha]; exact h⟩
 
-/-- Summability of the fiber over the digit `d`. -/
-private theorem fiber_summable_of_eq (b d : ℕ) (hb : 1 < b) (hd : d < b)
+/-- Peeling a leading digit `a : Fin b` off a fiber. Let `1 < b`, `d < b`, suppose
+`‖f y‖ ≤ C` for every `y ∈ [0, b)`, and suppose that for every tail `Y`, `(a :: Y).count d = k`
+holds exactly when `Y.count d = m`. Then
+`Y ↦ (stringWeight b (a :: Y)).toReal * f (b * normalizedStringValue b (a :: Y))` is summable
+over the strings `Y` with `(a :: Y).count d = k`, and its sum is `1 / b` times the integral of
+`f (a + x)` over `[0, 1)` against the Irwin measure of index `m`. -/
+private theorem fiber_peel (b d : ℕ) (hb : 1 < b) (hd : d < b)
     (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
-    (k : ℕ) (hk : 1 ≤ k) (a : Fin b) (ha : a = ⟨d, hd⟩) :
+    (k m : ℕ) (a : Fin b)
+    (hfib : (fun Y : List (Fin b) => (a :: Y).count ⟨d, hd⟩ = k)
+      = fun Y => Y.count ⟨d, hd⟩ = m) :
     Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
-      (stringWeight b (a :: Y.1)).toReal
-        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) := by
-  subst ha
-  let σ : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k} ≃
-      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k - 1} :=
-    Equiv.subtypeEquivProp (fiber_pred_eq b d hd k hk)
-  have hS : Summable (fun Z : {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k - 1} =>
-      (stringWeight b Z.1).toReal * f ((d : ℝ) + normalizedStringValue b Z.1)) :=
-    summable_weight_mul b d hb hd (fun x => f ((d : ℝ) + x)) C
-      (fun x hx => hC ((d : ℝ) + x) (add_mem_Ico b d hd x hx)) (k - 1)
-  have hT : Summable (fun Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k} =>
-      (stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1)) :=
-    summable_congr ((σ.summable_iff).mpr hS) (fun Y => rfl)
-  have hmul : Summable (fun Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k} =>
-      (1 / (b : ℝ))
-        * ((stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1))) :=
-    hT.mul_left _
-  refine summable_congr hmul (fun Y => ?_)
-  have hat : (b : ℝ) * normalizedStringValue b (⟨d, hd⟩ :: Y.1)
-      = (d : ℝ) + normalizedStringValue b Y.1 :=
-    atom_cons b hb _ _
-  rw [weight_cons_toReal b hb _ _, hat]
-  ring
-
-/-- Summability of the fiber over a digit other than `d`. -/
-private theorem fiber_summable_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
-    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
-    (k : ℕ) (a : Fin b) (ha : a ≠ ⟨d, hd⟩) :
-    Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
-      (stringWeight b (a :: Y.1)).toReal
-        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) := by
+        (stringWeight b (a :: Y.1)).toReal
+          * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) ∧
+      (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
+        (stringWeight b (a :: Y.1)).toReal
+          * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
+      = (1 / (b : ℝ))
+        * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d m hd := by
   let σ : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} ≃
-      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k} :=
-    Equiv.subtypeEquivProp (fiber_same_eq b d hd k a ha)
-  have hS : Summable (fun Z : {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k} =>
-      (stringWeight b Z.1).toReal * f ((a.val : ℝ) + normalizedStringValue b Z.1)) :=
-    summable_weight_mul b d hb hd (fun x => f ((a.val : ℝ) + x)) C
-      (fun x hx => hC ((a.val : ℝ) + x) (add_mem_Ico b a.val a.isLt x hx))
-      k
-  have hT : Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
-      (stringWeight b Y.1).toReal * f ((a.val : ℝ) + normalizedStringValue b Y.1)) :=
-    summable_congr ((σ.summable_iff).mpr hS) (fun Y => rfl)
-  have hmul : Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
-      (1 / (b : ℝ))
-        * ((stringWeight b Y.1).toReal * f ((a.val : ℝ) + normalizedStringValue b Y.1))) :=
-    hT.mul_left _
-  refine summable_congr hmul (fun Y => ?_)
-  have hat : (b : ℝ) * normalizedStringValue b (a :: Y.1)
-      = (a.val : ℝ) + normalizedStringValue b Y.1 :=
-    atom_cons b hb _ _
-  rw [weight_cons_toReal b hb _ _, hat]
-  ring
-
-/-- Value of the fiber sum over the digit `d`. -/
-private theorem fiber_tsum_of_eq (b d : ℕ) (hb : 1 < b) (hd : d < b)
-    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
-    (k : ℕ) (hk : 1 ≤ k) (a : Fin b) (ha : a = ⟨d, hd⟩) :
-    (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
-      (stringWeight b (a :: Y.1)).toReal
-        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
-    = (1 / (b : ℝ))
-      * ∫ x in Set.Ico (0 : ℝ) 1, f ((d : ℝ) + x) ∂irwinMeasure b d (k - 1) hd := by
-  subst ha
-  have hterm : ∀ Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k},
-      (stringWeight b (⟨d, hd⟩ :: Y.1)).toReal
-          * f ((b : ℝ) * normalizedStringValue b (⟨d, hd⟩ :: Y.1))
-        = (1 / (b : ℝ))
-          * ((stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1)) := by
-    intro Y
-    have hat : (b : ℝ) * normalizedStringValue b (⟨d, hd⟩ :: Y.1)
-        = (d : ℝ) + normalizedStringValue b Y.1 :=
-      atom_cons b hb _ _
-    rw [weight_cons_toReal b hb _ _, hat]
-    ring
-  let σ : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k} ≃
-      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k - 1} :=
-    Equiv.subtypeEquivProp (fiber_pred_eq b d hd k hk)
-  calc (∑' Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k},
-          (stringWeight b (⟨d, hd⟩ :: Y.1)).toReal
-            * f ((b : ℝ) * normalizedStringValue b (⟨d, hd⟩ :: Y.1)))
-      = ∑' Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k},
-          (1 / (b : ℝ))
-            * ((stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1)) :=
-        tsum_congr hterm
-    _ = (1 / (b : ℝ)) * ∑' Y : {Y : List (Fin b) // (⟨d, hd⟩ :: Y).count ⟨d, hd⟩ = k},
-          ((stringWeight b Y.1).toReal * f ((d : ℝ) + normalizedStringValue b Y.1)) :=
-        tsum_mul_left
-    _ = (1 / (b : ℝ)) * ∑' Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = k - 1},
-          ((stringWeight b Z.1).toReal * f ((d : ℝ) + normalizedStringValue b Z.1)) := by
-        congr 1
-        rw [← σ.tsum_eq (fun Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = k - 1} =>
-          ((stringWeight b Z.1).toReal * f ((d : ℝ) + normalizedStringValue b Z.1)))]
-        refine tsum_congr fun Y => rfl
-    _ = (1 / (b : ℝ))
-          * ∫ x in Set.Ico (0 : ℝ) 1, f ((d : ℝ) + x) ∂irwinMeasure b d (k - 1) hd := by
-        congr 1
-        exact (integral_eq_tsum b d hb hd (fun x => f ((d : ℝ) + x)) C
-          (fun x hx => hC ((d : ℝ) + x) (add_mem_Ico b d hd x hx)) (k - 1)).symm
-
-/-- Value of the fiber sum over a digit other than `d`. -/
-private theorem fiber_tsum_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
-    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
-    (k : ℕ) (a : Fin b) (ha : a ≠ ⟨d, hd⟩) :
-    (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
-      (stringWeight b (a :: Y.1)).toReal
-        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
-    = (1 / (b : ℝ))
-      * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d k hd := by
+      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = m} :=
+    Equiv.subtypeEquivProp hfib
+  have hCa : ∀ x ∈ Set.Ico (0 : ℝ) 1, ‖f ((a.val : ℝ) + x)‖ ≤ C :=
+    fun x hx => hC ((a.val : ℝ) + x) (add_mem_Ico b a.val a.isLt x hx)
   have hterm : ∀ Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
       (stringWeight b (a :: Y.1)).toReal
           * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))
@@ -324,14 +235,13 @@ private theorem fiber_tsum_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
           * ((stringWeight b Y.1).toReal
             * f ((a.val : ℝ) + normalizedStringValue b Y.1)) := by
     intro Y
-    have hat : (b : ℝ) * normalizedStringValue b (a :: Y.1)
-        = (a.val : ℝ) + normalizedStringValue b Y.1 :=
-      atom_cons b hb _ _
-    rw [weight_cons_toReal b hb _ _, hat]
+    rw [weight_cons_toReal b hb a Y.1, atom_cons b hb a Y.1]
     ring
-  let σ : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} ≃
-      {Y : List (Fin b) // Y.count ⟨d, hd⟩ = k} :=
-    Equiv.subtypeEquivProp (fiber_same_eq b d hd k a ha)
+  have hT : Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
+      (stringWeight b Y.1).toReal * f ((a.val : ℝ) + normalizedStringValue b Y.1)) :=
+    σ.summable_iff.mpr
+      (summable_weight_mul b d hb hd (fun x => f ((a.val : ℝ) + x)) C hCa m)
+  refine ⟨summable_congr (hT.mul_left (1 / (b : ℝ))) hterm, ?_⟩
   calc (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
           (stringWeight b (a :: Y.1)).toReal
             * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
@@ -344,20 +254,59 @@ private theorem fiber_tsum_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
           ((stringWeight b Y.1).toReal
             * f ((a.val : ℝ) + normalizedStringValue b Y.1)) :=
         tsum_mul_left
-    _ = (1 / (b : ℝ)) * ∑' Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = k},
+    _ = (1 / (b : ℝ)) * ∑' Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = m},
           ((stringWeight b Z.1).toReal
             * f ((a.val : ℝ) + normalizedStringValue b Z.1)) := by
         congr 1
-        rw [← σ.tsum_eq (fun Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = k} =>
+        exact σ.tsum_eq (fun Z : {Z : List (Fin b) // Z.count ⟨d, hd⟩ = m} =>
           ((stringWeight b Z.1).toReal
-            * f ((a.val : ℝ) + normalizedStringValue b Z.1)))]
-        refine tsum_congr fun Y => rfl
+            * f ((a.val : ℝ) + normalizedStringValue b Z.1)))
     _ = (1 / (b : ℝ))
-          * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d k hd := by
+          * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d m hd := by
         congr 1
-        exact (integral_eq_tsum b d hb hd (fun x => f ((a.val : ℝ) + x)) C
-          (fun x hx => hC ((a.val : ℝ) + x) (add_mem_Ico b a.val a.isLt x hx))
-          k).symm
+        exact (integral_eq_tsum b d hb hd (fun x => f ((a.val : ℝ) + x)) C hCa m).symm
+
+/-- Summability of the fiber over the digit `d`. -/
+private theorem fiber_summable_of_eq (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
+    (k : ℕ) (hk : 1 ≤ k) (a : Fin b) (ha : a = ⟨d, hd⟩) :
+    Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
+      (stringWeight b (a :: Y.1)).toReal
+        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) := by
+  subst ha
+  exact (fiber_peel b d hb hd f C hC k (k - 1) ⟨d, hd⟩ (fiber_pred_eq b d hd k hk)).1
+
+/-- Summability of the fiber over a digit other than `d`. -/
+private theorem fiber_summable_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
+    (k : ℕ) (a : Fin b) (ha : a ≠ ⟨d, hd⟩) :
+    Summable (fun Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k} =>
+      (stringWeight b (a :: Y.1)).toReal
+        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1))) :=
+  (fiber_peel b d hb hd f C hC k k a (fiber_same_eq b d hd k a ha)).1
+
+/-- Value of the fiber sum over the digit `d`. -/
+private theorem fiber_tsum_of_eq (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
+    (k : ℕ) (hk : 1 ≤ k) (a : Fin b) (ha : a = ⟨d, hd⟩) :
+    (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
+      (stringWeight b (a :: Y.1)).toReal
+        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
+    = (1 / (b : ℝ))
+      * ∫ x in Set.Ico (0 : ℝ) 1, f ((d : ℝ) + x) ∂irwinMeasure b d (k - 1) hd := by
+  subst ha
+  exact (fiber_peel b d hb hd f C hC k (k - 1) ⟨d, hd⟩ (fiber_pred_eq b d hd k hk)).2
+
+/-- Value of the fiber sum over a digit other than `d`. -/
+private theorem fiber_tsum_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
+    (f : ℝ → ℝ) (C : ℝ) (hC : ∀ y ∈ Set.Ico (0 : ℝ) (b : ℝ), ‖f y‖ ≤ C)
+    (k : ℕ) (a : Fin b) (ha : a ≠ ⟨d, hd⟩) :
+    (∑' Y : {Y : List (Fin b) // (a :: Y).count ⟨d, hd⟩ = k},
+      (stringWeight b (a :: Y.1)).toReal
+        * f ((b : ℝ) * normalizedStringValue b (a :: Y.1)))
+    = (1 / (b : ℝ))
+      * ∫ x in Set.Ico (0 : ℝ) 1, f ((a.val : ℝ) + x) ∂irwinMeasure b d k hd :=
+  (fiber_peel b d hb hd f C hC k k a (fiber_same_eq b d hd k a ha)).2
 
 end integralIrwinMeasureSucc
 
