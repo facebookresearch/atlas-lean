@@ -259,9 +259,9 @@ theorem exists_largest_maximizer (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {m�
   have : q ≤ m := le_csSup hbdd ⟨hq, heq⟩
   linarith
 
-/-- **Bounded support: the supremum is attained.** If no price above `B` sells
-(`acceptProb μ p = 0` for `p > B`), the regular revenue curve has a maximizing quantile in
-`(0, 1]`. -/
+/-- **Bounded support: the supremum is attained.** For a probability law `μ` supported on
+`[0, ∞)` (`μ (Iio 0) = 0`) with a regular revenue curve, if no price above `B` sells
+(`acceptProb μ p = 0` for `p > B`), the revenue curve has a maximizing quantile in `(0, 1]`. -/
 theorem exists_maximizer_of_bounded (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {B : ℝ}
     (hB : ∀ p, B < p → acceptProb μ p = 0) :
     ∃ m₀ ∈ Ioc (0 : ℝ) 1, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m₀ := by
@@ -299,10 +299,10 @@ theorem exists_maximizer_of_bounded (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) 
     exact ⟨1, ⟨one_pos, le_rfl⟩, fun q hq =>
       (hpos q hq).trans (revenueCurve_nonneg_of_mem h0 ⟨one_pos, le_rfl⟩)⟩
 
-/-- **The price at a maximizing quantile is a monopoly price.** If `m ∈ (0, 1]` maximizes the
-revenue curve on `(0, 1]`, then `p * acceptProb μ p ≤ quantilePrice μ m * acceptProb μ
-(quantilePrice μ m)` for every price `p`. This holds for every maximizing quantile, not only the
-largest. -/
+/-- **The price at a maximizing quantile is a monopoly price.** For a probability law `μ` supported
+on `[0, ∞)` (`μ (Iio 0) = 0`), if `m ∈ (0, 1]` maximizes the revenue curve on `(0, 1]`, then
+`p * acceptProb μ p ≤ quantilePrice μ m * acceptProb μ (quantilePrice μ m)` for every price `p`.
+This holds for every maximizing quantile, not only the largest. -/
 theorem mul_acceptProb_le_quantilePrice_max (h0 : μ (Iio 0) = 0) {m : ℝ}
     (hm : m ∈ Ioc (0 : ℝ) 1)
     (hmax : ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m) (p : ℝ) :
@@ -421,10 +421,7 @@ omit [∀ i, IsProbabilityMeasure (ν i)] in
 product of copies of `quantileLaw` under `u ↦ (f j (u j))ⱼ`. Let `h` be measurable with
 `|h t| ≤ 1` everywhere, and let the weight `w` be integrable for `quantileLaw`.
 Then `∫ w(q) · (∫ h(t with coordinate i set to f i q) d(Measure.pi ν)) dq` over `q ∈ (0, 1]`
-equals `∫ w(uᵢ) · h((f j (u j))ⱼ)` over independent uniform quantiles `u`. Both the bound on `h`
-and the integrability of `w` are used: with `w q = 1 / q`, which is not integrable, and a rule
-`h` with values `±1` whose interim mean is `q`, the left side is `1` while the joint integrand
-`w(uᵢ) h(...)` has no expectation. -/
+equals `∫ w(uᵢ) · h((f j (u j))ⱼ)` over independent uniform quantiles `u`. -/
 theorem integral_weight_mul_interim_eq {f : Fin n → ℝ → ℝ} (hfm : ∀ j, Measurable (f j))
     (hμ : Measure.pi ν = (Measure.pi fun _ : Fin n => quantileLaw).map fun u j => f j (u j))
     {h : (Fin n → ℝ) → ℝ} (hhm : Measurable h) (hh1 : ∀ t, |h t| ≤ 1) {w : ℝ → ℝ}
@@ -1145,10 +1142,12 @@ theorem integral_sum_payment_le_two_mul_eagerReserve_of_slices {m : Fin n → �
       2 * eagerReserveRevenue (Measure.pi ν) (fun i => quantilePrice (ν i) (m i)) :=
   integral_sum_payment_le_two_mul_eagerReserve ν h0 hreg hpm hp hfeas hx hm hmax hstrict hIC hIR
 
-/-- **Benchmark form, slice reading.** For a mechanism of the slice reading (payment slices
+/-- **Benchmark form, slice reading.** Let the laws `ν i` be independent regular probability laws on
+`[0, ∞)`, and let the mechanism `(p, x)` have measurable allocations in `[0, 1]` with total at most
+`1` at each profile and integrable payments. For a mechanism of the slice reading (payment slices
 integrable at every report `s ≥ 0`, interim incentive compatibility for all types and reports in
-`[0, ∞)`, individual rationality at type `0`), `∫ ∑ᵢ xᵢ ≤ 2 · personalizedReserveBenchmark
-(Measure.pi ν)`. -/
+`[0, ∞)`, individual rationality at type `0`),
+`∫ ∑ᵢ xᵢ ≤ 2 · personalizedReserveBenchmark (Measure.pi ν)`. -/
 theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_of_slices
     (_hslices : SingleItemPricing.HasIntegrableReportSlices (Measure.pi ν) x (fun _ => Ici 0))
     (hIC : ∀ i b, IsIncentiveCompatibleOn (interimAlloc (Measure.pi ν) p i)
@@ -1159,11 +1158,12 @@ theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_of_slices
   integral_sum_payment_le_two_mul_personalizedReserveBenchmark ν h0 hreg hpm hp hfeas hx
     hIC hIR
 
-/-- **Factor two at monopoly quantiles, carrier reading.** For carriers `S i` with
-`ν i (S i)ᶜ = 0`, a mechanism (measurable allocations in `[0, 1]`, total at most `1`, integrable
-payments) whose interim rules are incentive compatible for types and reports in `S i` and
-individually rational on `S i` earns at most `2 · eagerReserveRevenue (Measure.pi ν) r` with `r i`
-the price at the largest maximizing quantile of bidder `i`. -/
+/-- **Factor two at monopoly quantiles, carrier reading.** Let the laws `ν i` be independent regular
+probability laws on `[0, ∞)`, and let the mechanism `(p, x)` have measurable allocations in `[0, 1]`
+with total at most `1` at each profile and integrable payments. For carriers `S i` with
+`ν i (S i)ᶜ = 0`, if its interim rules are incentive compatible for types and reports in `S i` and
+individually rational on `S i`, it earns at most `2 · eagerReserveRevenue (Measure.pi ν) r` with
+`r i` the price at the largest maximizing quantile of bidder `i`. -/
 theorem integral_sum_payment_le_two_mul_eagerReserve_carrier {m : Fin n → ℝ}
     (hm : ∀ i, m i ∈ Ioc (0 : ℝ) 1)
     (hmax : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve (ν i) q ≤ revenueCurve (ν i) (m i))
@@ -1180,9 +1180,11 @@ theorem integral_sum_payment_le_two_mul_eagerReserve_carrier {m : Fin n → ℝ}
     hfeas hx fun i => integral_payment_le_virtualRevenue_carrier ν (h0 i) (hreg i) hpm hp (hx i)
       (hS i) (hIC i) (hIR i)
 
-/-- **Benchmark form, carrier reading.** For carriers `S i` with `ν i (S i)ᶜ = 0`, a mechanism
-whose interim rules are incentive compatible for types and reports in `S i` and individually
-rational on `S i` has `∫ ∑ᵢ xᵢ ≤ 2 · personalizedReserveBenchmark (Measure.pi ν)`. -/
+/-- **Benchmark form, carrier reading.** Let the laws `ν i` be independent regular probability laws
+on `[0, ∞)`, and let the mechanism `(p, x)` have measurable allocations in `[0, 1]` with total at
+most `1` at each profile and integrable payments. For carriers `S i` with `ν i (S i)ᶜ = 0`, a
+mechanism whose interim rules are incentive compatible for types and reports in `S i` and
+individually rational on `S i` has `∫ ∑ᵢ xᵢ ≤ 2 · personalizedReserveBenchmark (Measure.pi ν)`. -/
 theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_carrier
     {S : Fin n → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
     (hIC : ∀ i, ∀ s ∈ S i, ∀ t ∈ S i, t * interimAlloc (Measure.pi ν) p i s -
@@ -1196,7 +1198,9 @@ theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_carrier
       (fun i => integral_payment_le_virtualRevenue_carrier ν (h0 i) (hreg i) hpm hp (hx i)
         (hS i) (hIC i) (hIR i)) hε
 
-/-- **Approximate reserves, carrier reading.** For carriers `S i` with `ν i (S i)ᶜ = 0` and a
+/-- **Approximate reserves, carrier reading.** Let the laws `ν i` be independent regular probability
+laws on `[0, ∞)`, and let the mechanism `(p, x)` have measurable allocations in `[0, 1]` with total
+at most `1` at each profile and integrable payments. For carriers `S i` with `ν i (S i)ᶜ = 0` and a
 mechanism whose interim rules are incentive compatible for types and reports in `S i` and
 individually rational on `S i`: for every `ε > 0` there is `r ≥ 0` with
 `∫ ∑ᵢ xᵢ ≤ 2 · eagerReserveRevenue (Measure.pi ν) r + ε`. -/
@@ -1213,9 +1217,11 @@ theorem exists_reserve_two_mul_add_carrier
     (fun i => integral_payment_le_virtualRevenue_carrier ν (h0 i) (hreg i) hpm hp (hx i)
       (hS i) (hIC i) (hIR i)) hε
 
-/-- **Approximate reserves, slice reading.** For a mechanism whose payment slices are integrable
-at every report `s ≥ 0`, with interim incentive compatibility for all types and reports in
-`[0, ∞)` and individual rationality at type `0`: for every `ε > 0` there is `r ≥ 0` with
+/-- **Approximate reserves, slice reading.** Let the laws `ν i` be independent regular probability
+laws on `[0, ∞)`, and let the mechanism `(p, x)` have measurable allocations in `[0, 1]` with total
+at most `1` at each profile and integrable payments. For a mechanism whose payment slices are
+integrable at every report `s ≥ 0`, with interim incentive compatibility for all types and reports
+in `[0, ∞)` and individual rationality at type `0`: for every `ε > 0` there is `r ≥ 0` with
 `∫ ∑ᵢ xᵢ ≤ 2 · eagerReserveRevenue (Measure.pi ν) r + ε`. The slice hypothesis is not used by the
 proof. -/
 theorem exists_reserve_two_mul_add_of_slices
@@ -1228,8 +1234,10 @@ theorem exists_reserve_two_mul_add_of_slices
       ∫ t, ∑ i, x t i ∂(Measure.pi ν) ≤ 2 * eagerReserveRevenue (Measure.pi ν) r + ε :=
   exists_reserve_two_mul_add ν h0 hreg hpm hp hfeas hx hIC hIR hε
 
-/-- **Factor two at monopoly quantiles, carrier reading with slices.** For carriers `S i` with
-`ν i (S i)ᶜ = 0`, payment slices integrable at every report in `S i`
+/-- **Factor two at monopoly quantiles, carrier reading with slices.** Let the laws `ν i` be
+independent regular probability laws on `[0, ∞)`, and let the mechanism `(p, x)` have measurable
+allocations in `[0, 1]` with total at most `1` at each profile and integrable payments. For carriers
+`S i` with `ν i (S i)ᶜ = 0`, payment slices integrable at every report in `S i`
 (`HasIntegrableReportSlices … S`), and interim rules incentive compatible for types and reports in
 `S i` and individually rational on `S i`, the expected revenue is at most
 `2 · eagerReserveRevenue (Measure.pi ν) r` with `r i` the price at the largest maximizing quantile
@@ -1250,9 +1258,11 @@ theorem integral_sum_payment_le_two_mul_eagerReserve_carrier_of_slices {m : Fin 
   integral_sum_payment_le_two_mul_eagerReserve_carrier ν h0 hreg hpm hp hfeas hx hm hmax hstrict
     hS hIC hIR
 
-/-- **Benchmark form, carrier reading with slices.** For carriers `S i` with `ν i (S i)ᶜ = 0`,
-payment slices integrable at every report in `S i`, and interim rules incentive compatible for
-types and reports in `S i` and individually rational on `S i`,
+/-- **Benchmark form, carrier reading with slices.** Let the laws `ν i` be independent regular
+probability laws on `[0, ∞)`, and let the mechanism `(p, x)` have measurable allocations in `[0, 1]`
+with total at most `1` at each profile and integrable payments. For carriers `S i` with
+`ν i (S i)ᶜ = 0`, payment slices integrable at every report in `S i`, and interim rules incentive
+compatible for types and reports in `S i` and individually rational on `S i`,
 `∫ ∑ᵢ xᵢ ≤ 2 · personalizedReserveBenchmark (Measure.pi ν)`. -/
 theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_carrier_of_slices
     {S : Fin n → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
