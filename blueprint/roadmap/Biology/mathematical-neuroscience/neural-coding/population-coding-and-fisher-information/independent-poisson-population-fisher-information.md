@@ -29,6 +29,7 @@ Because the centered counts $n_i - T f_i(s)$ are independent with mean $0$ and v
 - [Parametric neural tuning curves and population encoding model](neural-tuning-curve-and-population-response.md)
 - [Poisson spike-count encoding model](../../part-02/part-04/brain-and-cognitive-science/neural-measurement/poisson-spike-count-encoding.md)
 - [Fisher information](../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/fisher-information.md)
+- [Fisher information operator](../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/likelihood-inference-with-a-vector-parameter/fisher-information.md)
 
 ## Proof depends on
 
