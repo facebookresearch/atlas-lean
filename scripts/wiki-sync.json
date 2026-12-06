@@ -47559,6 +47559,7 @@
 "Cslib.Security.QuantitativeInformationFlow.FiniteChannel.sum_matrix_apply": "5d5a5a0323866684",
 "Cslib.Security.QuantitativeInformationFlow.FiniteChannel.toPMF": "1912cb673a778fed",
 "Cslib.Security.QuantitativeInformationFlow.FiniteChannel.toPMF_apply_toReal": "31f2f2dd0ec9de03",
+"Cslib.Security.QuantitativeInformationFlow.informationTheoreticChannels": "558ba8e6b4623a56",
 "Cslib.Security.QuantitativeInformationFlow.leakage_const_channel": "357775fdd0aa9d1a",
 "Cslib.Security.QuantitativeInformationFlow.leakage_det_uniform": "fbd48ab947d23d34",
 "Cslib.Security.QuantitativeInformationFlow.leakage_le_log_card": "9f88a8eda62b8e65",
