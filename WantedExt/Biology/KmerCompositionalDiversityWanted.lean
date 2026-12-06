@@ -56,7 +56,8 @@ noncomputable def maxKmerEntropy (a L k : ℕ) (hk : k ≤ L) (ha : 2 ≤ a) : �
   exact (Finset.univ.image (fun s : Fin L → Fin a => kmerEntropy hk s)).max'
     (Finset.image_nonempty.mpr Finset.univ_nonempty)
 
-/-- The relative compositional diversity `C_k(s) = H_k(s) / H_k^max(L)`. -/
+/-- The relative compositional diversity `C_k(s) = H_k(s) / H_k^max(L)`.
+For $k = L$ or $k = 0$ the maximum $H_k^{\max}(L)$ is $0$, and the quotient is then taken as $0$. -/
 noncomputable def relativeDiversity (a L k : ℕ) (hk : k ≤ L) (ha : 2 ≤ a)
     (s : Fin L → Fin a) : ℝ :=
   kmerEntropy hk s / maxKmerEntropy a L k hk ha

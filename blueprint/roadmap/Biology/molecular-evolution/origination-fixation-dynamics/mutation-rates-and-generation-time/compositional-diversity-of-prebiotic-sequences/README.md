@@ -9,5 +9,5 @@ Biased monomer reactivity or abundance would confine early nucleic-acid polymers
 - [Relative Diversity](relative-diversity.md)
 - [Base Comp PMF](base-comp-pmf.md)
 - [Pool Entropy](pool-entropy.md)
-- [Relative k-mer compositional diversity of a sequence](relative-k-mer-compositional-diversity.md)
+- [Range, zero case and maximum of relative k-mer compositional diversity and pool entropy](relative-k-mer-compositional-diversity.md)
 - [Ligation advantage of compositionally diverse templates](ligation-advantage-of-compositionally-diverse-templates.md)
