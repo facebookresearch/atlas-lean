@@ -4,7 +4,7 @@ Simulating $2$-sparse Hamiltonians with $\|H\|_{\max} < 1$ for constant time to 
 
 Consider $2$-sparse Hermitian matrices accessed via the standard sparse-matrix entry and location oracles.
 
-(Berry–Childs–Cleve–Kothari–Somma 2014, Theorem 1.2) For every sufficiently small $\varepsilon \in (0, 1/4)$, there exists a $2$-sparse Hamiltonian $H$ with $\|H\|_{\max} < 1$ such that simulating $e^{-itH}$ for constant time $t = \Theta(1)$ to accuracy $\varepsilon$ requires
+(Berry–Childs–Cleve–Kothari–Somma 2014, Theorem 1.2) For any $\varepsilon > 0$, there exists a $2$-sparse Hamiltonian $H$ with $\|H\|_{\max} < 1$ such that simulating $e^{-itH}$ for constant time $t = \Theta(1)$ to accuracy $\varepsilon$ requires
 
 $$
 \Omega\!\left(\frac{\log(1/\varepsilon)}{\log\log(1/\varepsilon)}\right)

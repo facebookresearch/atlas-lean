@@ -18,6 +18,7 @@ $$
 
 $$
 U_\Phi(x) = \begin{pmatrix} P(x) & i Q(x)\sqrt{1 - x^2} \\ i Q^*(x)\sqrt{1 - x^2} & P^*(x) \end{pmatrix} \quad\text{and}\quad \operatorname{Re}(P(x)) = P_{\mathrm{Re}}(x).
+$$
 
 ## Proof sketch
 

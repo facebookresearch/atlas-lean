@@ -17,4 +17,4 @@ Finite-dimensional Hamiltonian simulation, Lie–Trotter and Suzuki fractal prod
 
 - [Exponential limits and the Lie–Trotter formula](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/README.md): proved Banach-algebra Trotter limit, two-term Lie–Trotter norm bound and power-difference telescoping.
 - [Postulates of finite-dimensional quantum mechanics](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/README.md): unitary time evolution under Hermitian Hamiltonians.
-- [Operator splitting (Lie and Strang steps)](../../../Analysis/numerical-analysis/operator-splitting/README.md): linked local Lie and Strang splitting definitions and error estimates.
+- [Operator splitting](../../../Analysis/numerical-analysis/operator-splitting/README.md): linked local Lie and Strang splitting definitions and error estimates.
