@@ -61,7 +61,8 @@ variable (n : ℕ) [HasProduct (fun _ : Fin (n + 1) ↦ X)]
   [HasProduct (fun _ : Edge n ↦ E)] [HasProduct (fun _ : Edge n ↦ X ⨯ X)]
   [HasPullback (incidence X n) (relationProduct n r)]
 
-/-- The pullback imposing the relation arrow on all ordered pairs of vertices in degree `n`. -/
+/-- The pullback imposing the relation on all strictly increasing pairs of vertex indices
+in degree `n`. -/
 abbrev Tuple : C := pullback (incidence X n) (relationProduct n r)
 
 /-- The vertex projection at the given index. -/
@@ -87,8 +88,8 @@ def edge (e : Edge n) : Tuple r n ⟶ E :=
 
 variable {T : C}
 
-/-- A vertex tuple and one compatible relation witness for every ordered pair induce a map
-into the degree-`n` pullback. -/
+/-- A vertex tuple and one compatible relation witness for every strictly increasing pair
+of vertex indices induce a map into the degree-`n` pullback. -/
 def lift (vertices : Fin (n + 1) → (T ⟶ X)) (edges : Edge n → (T ⟶ E))
     (h : ∀ e, edges e ≫ r = prod.lift (vertices e.1.1) (vertices e.1.2)) : T ⟶ Tuple r n := by
   refine pullback.lift (Pi.lift vertices) (Pi.lift edges) ?_
@@ -97,12 +98,15 @@ def lift (vertices : Fin (n + 1) → (T ⟶ X)) (edges : Edge n → (T ⟶ E))
   simpa only [Category.assoc, incidence, relationProduct, Pi.map_π,
     Pi.lift_comp_π, Pi.lift_comp_π_assoc, prod.comp_lift] using (h e).symm
 
+/-- The `j`th vertex projection of the lift recovers the prescribed vertex map. -/
 @[reassoc (attr := simp)] theorem lift_vertex
     (vertices : Fin (n + 1) → (T ⟶ X)) (edges : Edge n → (T ⟶ E))
     (h : ∀ e, edges e ≫ r = prod.lift (vertices e.1.1) (vertices e.1.2)) (j : Fin (n + 1)) :
     lift r n vertices edges h ≫ vertex r n j = vertices j := by
   rw [lift, vertex, pullback.lift_fst_assoc, Pi.lift_comp_π]
 
+/-- The edge projection of the lift at an increasing pair recovers its prescribed
+relation witness. -/
 @[reassoc (attr := simp)] theorem lift_edge
     (vertices : Fin (n + 1) → (T ⟶ X)) (edges : Edge n → (T ⟶ E))
     (h : ∀ e, edges e ≫ r = prod.lift (vertices e.1.1) (vertices e.1.2)) (e : Edge n) :
@@ -141,6 +145,8 @@ def homEquiv [Mono r] : (T ⟶ Tuple r n) ≃
   left_inv f := hom_ext r n fun j ↦ lift_vertex r n _ _ _ j
   right_inv v := Subtype.ext (funext fun j ↦ lift_vertex r n _ _ _ j)
 
+/-- For a monic relation arrow, the `j`th vertex classified by `f` is `f` followed by the
+`j`th vertex projection. -/
 @[simp] theorem homEquiv_apply [Mono r] (f : T ⟶ Tuple r n) (j : Fin (n + 1)) :
     (homEquiv r n f).val j = f ≫ vertex r n j := rfl
 
@@ -228,6 +234,8 @@ def reindex {K L : SimplexCategory} (θ : K ⟶ L) : Tuple r L.len ⟶ Tuple r K
 
 variable [Mono r]
 
+/-- For a monic relation arrow with a diagonal lift, restriction along the identity
+simplex map is the identity on the tuple object. -/
 @[simp] theorem reindex_id (K : SimplexCategory) :
     reindex r diagonal hDiagonal (𝟙 K) = 𝟙 (Tuple r K.len) := by
   apply hom_ext r K.len
