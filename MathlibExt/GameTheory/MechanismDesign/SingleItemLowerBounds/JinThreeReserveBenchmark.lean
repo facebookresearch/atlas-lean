@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.JinFourReserveBenchmark
+public import MathlibExt.GameTheory.MechanismDesign.AnonymousReserveTops
 public import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.JinThreeReserve
 
 @[expose] public section
@@ -22,8 +22,9 @@ of its reserve equation, `v₂ ≈ 0.8399`; here `v₁` is that printed decimal 
 `jinThreeV₂` is a root chosen in the bracket `(0.83985, 0.83995)` (`exists_jinThreeRoot`).
 Uniqueness of the root is neither proved nor used. Both finite tops earn exactly `1`
 (`jinThree_reserveRevenue_v₁`, `jinThree_reserveRevenue_v₂`), so by the location theorem for
-such buyers (Lemma 9 extended to point masses and one limiting buyer, see
-`anonymousReserveBenchmark_eq_tops_max_one`):
+such buyers (Lemma 9 extended to point masses and one limiting buyer,
+`anonymousReserveBenchmark_eq_tops_max_one`, and the receipt above every top,
+`anonymousReserveRevenue_eq_of_lt_tops_of_unique`):
 
 * `jinThree_anonymousReserveBenchmark_eq`: the anonymous reserve benchmark, the supremum over
   every reserve `r ≥ 0`, is exactly `1`;
@@ -50,10 +51,7 @@ open scoped ENNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- The three buyers have the shape `threeBuyerLaws`. -/
-theorem jinThreeLaws_eq_threeBuyerLaws :
-    jinThreeLaws = threeBuyerLaws triangularInfLaw jinThreeθ₁ jinThreeV₂ :=
-  rfl
+open ReserveBuyer
 
 theorem jinThreeV₂_nonneg : 0 ≤ jinThreeV₂ :=
   le_trans (by norm_num) jinThreeV₂_mem.1.le
@@ -63,6 +61,46 @@ theorem jinThreeV₂_lt_top : jinThreeV₂ < jinThreeθ₁.v :=
 
 theorem triangularInfLaw_isLaw : ReserveBuyer.equalRevenue.IsLaw triangularInfLaw :=
   fun _ ht => ⟨triangularInfLaw_real_Iic ht, triangularInfLaw_real_Iio ht⟩
+
+/-- The kinds of the three buyers: `TRI(∞)`, the triangular buyer `jinThreeθ₁` and the point mass
+at `v₂`. -/
+noncomputable def jinThreeKinds : Fin 3 → ReserveBuyer :=
+  ![equalRevenue, tri jinThreeθ₁, point jinThreeV₂]
+
+theorem jinThree_isLaw : ∀ i, (jinThreeKinds i).IsLaw (jinThreeLaws i) := by
+  intro i
+  fin_cases i
+  · exact triangularInfLaw_isLaw
+  · rfl
+  · exact ⟨jinThreeV₂_nonneg, rfl⟩
+
+/-- The finite tops are `v₁` and `v₂`. -/
+theorem jinThree_reserveTops : reserveTops jinThreeKinds = {15699 / 10000, jinThreeV₂} := by
+  ext v
+  simp only [reserveTops, Finset.mem_biUnion, Finset.mem_univ, true_and, Fin.exists_fin_succ,
+    Fin.exists_fin_zero, jinThreeKinds, ReserveBuyer.tops, jinThreeθ₁]
+  simp
+
+theorem jinThree_equalRevenue_unique : ∀ j, jinThreeKinds j = equalRevenue → j = 0 := by
+  intro j hj
+  fin_cases j <;> simp_all [jinThreeKinds]
+
+private theorem jinThree_reserveTops_nonneg : ∀ v ∈ reserveTops jinThreeKinds, 0 ≤ v := by
+  intro v hv
+  rw [jinThree_reserveTops] at hv
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hv
+  rcases hv with rfl | rfl
+  · norm_num
+  · exact jinThreeV₂_nonneg
+
+private theorem jinThree_lt_of_mem_tops {r : ℝ} (hr : 15699 / 10000 < r) :
+    ∀ v ∈ reserveTops jinThreeKinds, v < r := by
+  intro v hv
+  rw [jinThree_reserveTops] at hv
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hv
+  rcases hv with rfl | rfl
+  · exact hr
+  · exact jinThreeV₂_lt_top.trans hr
 
 theorem jinThree_anonymousReserveRevenue_eq {r : ℝ} (hr : 0 ≤ r) :
     anonymousReserveRevenue jinThreeLaws r =
@@ -81,13 +119,6 @@ theorem jinThree_anonymousReserveRevenue_v₂ :
   rw [jinThree_anonymousReserveRevenue_eq jinThreeV₂_nonneg, jinThree_reserveRevenue_v₂,
     ENNReal.ofReal_one]
 
-private theorem jinThree_benchmark_and_tail :
-    anonymousReserveBenchmark jinThreeLaws = 1 ∧
-      ∀ r, jinThreeθ₁.v < r → anonymousReserveRevenue jinThreeLaws r < 1 :=
-  threeBuyer_anonymousReserveBenchmark_eq_one (ν := triangularInfLaw) (θ := jinThreeθ₁)
-    (c := jinThreeV₂) triangularInfLaw_isLaw jinThreeV₂_nonneg jinThreeV₂_lt_top
-    jinThree_anonymousReserveRevenue_v₁ jinThree_anonymousReserveRevenue_v₂
-
 /-- **The best anonymous reserve revenue for the three-buyer product law is `1`.** This is the
 supremum of the expected second-price receipts over all reserves `r ≥ 0`.
 
@@ -95,26 +126,25 @@ Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3 (`AR
 `v₁ = 15699/10000` and `v₂` is a chosen root in `(0.83985, 0.83995)`. -/
 theorem jinThree_anonymousReserveBenchmark_eq :
     anonymousReserveBenchmark jinThreeLaws = ENNReal.ofReal 1 := by
-  rw [ENNReal.ofReal_one]
-  exact jinThree_benchmark_and_tail.1
+  rw [ENNReal.ofReal_one, anonymousReserveBenchmark_eq_tops_max_one jinThree_isLaw
+    jinThree_reserveTops_nonneg (i₀ := 0) rfl jinThree_equalRevenue_unique, jinThree_reserveTops,
+    Finset.iSup_insert, Finset.iSup_singleton, jinThree_anonymousReserveRevenue_v₁,
+    jinThree_anonymousReserveRevenue_v₂]
+  simp
 
 /-- Strictly above every finite top (`r > v₁`) the expected receipt of the reserve `r` is
 `r / (r + 1)`: almost surely the equal-revenue buyer is the only possible winner, and it accepts
 `r` with probability `1 / (r + 1)`. -/
 theorem jinThree_anonymousReserveRevenue_of_gt_top {r : ℝ} (hr : 15699 / 10000 < r) :
     anonymousReserveRevenue jinThreeLaws r = ENNReal.ofReal (r / (r + 1)) :=
-  anonymousReserveRevenue_eq_of_lt_tops_of_unique
-    (threeBuyer_isLaw (θ := jinThreeθ₁) triangularInfLaw_isLaw jinThreeV₂_nonneg) (i₀ := 0) rfl
-    threeBuyer_equalRevenue_unique (by linarith) fun v hv => by
-      rw [threeBuyer_reserveTops] at hv
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hv
-      rcases hv with rfl | rfl
-      · exact hr
-      · linarith [jinThreeV₂_mem.2]
+  anonymousReserveRevenue_eq_of_lt_tops_of_unique jinThree_isLaw (i₀ := 0) rfl
+    jinThree_equalRevenue_unique (by linarith) (jinThree_lt_of_mem_tops hr)
 
 /-- Every reserve strictly above `v₁` earns strictly less than the benchmark `1`. -/
 theorem jinThree_anonymousReserveRevenue_lt_one {r : ℝ} (hr : 15699 / 10000 < r) :
-    anonymousReserveRevenue jinThreeLaws r < 1 :=
-  jinThree_benchmark_and_tail.2 r hr
+    anonymousReserveRevenue jinThreeLaws r < 1 := by
+  rw [jinThree_anonymousReserveRevenue_of_gt_top hr, ← ENNReal.ofReal_one,
+    ENNReal.ofReal_lt_ofReal_iff one_pos, div_lt_one (by linarith)]
+  linarith
 
 end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
