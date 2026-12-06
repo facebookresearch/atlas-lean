@@ -11,3 +11,6 @@ Normed, Banach and topological vector spaces: duality, weak topologies, geometry
 - [Interpolation of Banach couples](interpolation-of-banach-couples/README.md)
 
 ## Further constructions and comparisons
+
+- [Tensor products](tensor-products/README.md)
+- [Monotone operators and variational inequalities](monotone-operators-and-variational-inequalities/README.md)

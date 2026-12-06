@@ -5,21 +5,30 @@ The statements below develop projections and k0.
 ## Statements
 
 - [Absorption of a countably generated Hilbert module](hilbert-module-absorption.md)
+- [Continuity of operator K-theory](operator-k-continuity.md)
 - [Finite-corner stable matrix algebras](finite-corner-matrix-algebra.md)
+- [Functoriality of operator K0](operator-k0-functoriality.md)
 - [Graded Hilbert-module absorption](graded-hilbert-module-absorption.md)
 - [Grothendieck groups of stable projections](projection-grothendieck-group.md)
+- [Homotopy invariance of operator K0](operator-k0-homotopy-invariance.md)
 - [K-theory of stable multiplier algebras vanishes](stabilized-multiplier-k-theory-vanishes.md)
+- [K0 of the circle algebra](operator-k0-circle.md)
+- [K0 of the complex scalars](operator-k0-complex-scalars.md)
 - [Operator K0 for nonunital C*-algebras](operator-k0-nonunital.md)
 - [Stable idempotent and projection models agree](stable-idempotent-projection-comparison.md)
 - [Stable projection monoids](stabilized-projection-monoid.md)
+- [Unital projection description of K0](operator-k0-unital-comparison.md)
 
 ## Further constructions and comparisons
 
+- [Comparison of graded maximal and spatial tensors](graded-max-to-min-comparison.md)
 - [Dense range under positive operator domination](positive-module-range-domination.md)
+- [Isometry of coefficient unitization in maximal tensors](maximal-tensor-unitization-comparison.md)
 - [Maps of projection Grothendieck groups](projection-group-map.md)
 - [Maps of stabilized projection monoids](stable-projection-monoid-map.md)
 - [Stable algebraic equivalence of idempotents](stable-idempotent-equivalence.md)
 - [The compact weighted map in Hilbert-module absorption](weighted-absorption-map.md)
+- [Universal property of graded maximal tensor products](graded-maximal-tensor-universal-property.md)
 
 ### Stable idempotents and relative operator K0
 

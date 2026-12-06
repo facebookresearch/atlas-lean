@@ -16,3 +16,7 @@
 - [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](perfect-commuting-operator-play-is-undecidable.md)
 - [Membership in fixed-size quantum-approximate and commuting-operator correlation sets is undecidable for all large enough sizes](membership-in-fixed-size-correlation-sets.md)
 - [Perfect play of linear system games in the quantum-approximate and finite-dimensional models is undecidable](perfect-play-in-c-qa-and-c-q-is-undecidable.md)
+
+## Chapters and statements
+
+- [Grothendieck bound for XOR-game advantage](grothendieck-xor-game-bound.md)

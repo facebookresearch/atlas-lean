@@ -12,3 +12,11 @@
 - [Quantum Pinsker inequality in nats](quantum-pinsker-inequality.md)
 - [Relative entropy under domination of the reference](relative-entropy-reference-domination.md)
 - [Data processing for quantum relative entropy under Kraus channels](relative-entropy-kraus-data-processing.md)
+
+## Further constructions and comparisons
+
+- [Araki relative entropy for faithful normal states](araki-relative-entropy.md)
+- [Joint convexity of faithful normal relative entropy](araki-relative-entropy-joint-convexity.md)
+- [Lower semicontinuity of faithful normal relative entropy](araki-relative-entropy-lower-semicontinuity.md)
+- [Positivity of faithful normal relative entropy](araki-relative-entropy-nonnegativity.md)
+- [The finite Araki–Umegaki comparison](araki-umegaki-finite-comparison.md)

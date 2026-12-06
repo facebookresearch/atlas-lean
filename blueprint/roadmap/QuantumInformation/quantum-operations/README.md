@@ -35,3 +35,7 @@ Quantum operations and channels covers the physically allowed transformations of
 - [Digitized quantum control](digitized-quantum-control/README.md)
 
 - [Generalized amplitude damping](generalized-amplitude-damping/README.md)
+
+## Further constructions and comparisons
+
+- [Channel representations and operational comparisons](channel-representations-and-operational-comparisons/README.md)

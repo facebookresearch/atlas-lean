@@ -50,3 +50,9 @@ Elliptic curves given by Weierstrass equations, their points over finite fields 
 - [Open stabilizers of points under the Galois action](is-open-stabilizer.md)
 - [Subgroups of prime-power order](nat-card-add-subgroup-eq-sigma-one.md)
 - [Cyclic subgroups of prime-power order](nat-card-is-add-cyclic-add-subgroup-eq-d.md)
+
+## Related topics
+
+- [Moduli of elliptic curves](../algebraic-curves/moduli-of-elliptic-curves/README.md)
+
+- [Relative Picard functors and elliptic Abel maps](../algebraic-curves/relative-picard-and-cubicality/README.md)

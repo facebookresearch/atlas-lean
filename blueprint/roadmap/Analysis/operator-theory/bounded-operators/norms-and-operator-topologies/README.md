@@ -6,3 +6,5 @@ The chapters and statements below develop norms and operator topologies.
 
 - [Bounded linear operators between normed spaces](bounded-linear-operator.md)
 - [Closed invariant subspaces of bounded operators](closed-invariant-subspace.md)
+- [Compactness of uniformly bounded operator-valued maps](point-weak-operator-compactness.md)
+- [The positive two-by-two operator norm test](positive-two-by-two-norm-test.md)

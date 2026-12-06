@@ -5,6 +5,7 @@ The statements below develop formal group cocycles.
 ## Further constructions and comparisons
 
 - [Coordinate algebra of additive-group Weil pairings](additive-group-weil-coordinate-algebra.md)
+- [Formal three-cocycle coordinates are free over the Lazard ring](formal-three-cocycle-flatness-over-lazard.md)
 - [Multiplicative symmetric three-cocycles on a formal group](multiplicative-symmetric-three-cocycle.md)
 - [Multiplicative symmetric two-cocycles on a formal group](multiplicative-symmetric-two-cocycle.md)
 - [Normalized multiplicative formal one-cochains](multiplicative-one-cochain.md)

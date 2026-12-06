@@ -4,14 +4,21 @@ The statements below develop unitary models of k1.
 
 ## Statements
 
+- [Functoriality of operator K1](operator-k1-functoriality.md)
+- [Homotopy invariance of operator K1](operator-k1-homotopy-invariance.md)
 - [K1 and suspended K0](k1-suspension-comparison.md)
+- [K1 of the circle algebra](operator-k1-circle.md)
+- [K1 of the complex scalars](operator-k1-complex-scalars.md)
 - [Operator K1 by stable unitary homotopy](operator-k1-unitary-homotopy.md)
 - [Polar deformation identifies the K1 models](stable-invertible-unitary-comparison.md)
 - [Relative stable unitary groups](relative-stable-unitaries.md)
 
 ## Further constructions and comparisons
 
+- [Path connectedness of finite complex unitary groups](complex-unitary-path-connected.md)
+- [Relative K1 and the scalar kernel](relative-k1-unitization-comparison.md)
 - [The stable matrix block-sum law](stable-unitary-block-sum-law.md)
+- [The unital comparison for operator K1](unital-k1-unitary-comparison.md)
 - [The unital stable invertible homotopy picture](unital-stable-invertible-homotopy.md)
 - [The unital stable unitary homotopy picture](unital-stable-unitary-homotopy.md)
 
