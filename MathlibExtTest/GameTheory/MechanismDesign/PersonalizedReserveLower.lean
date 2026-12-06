@@ -151,11 +151,11 @@ example (θ : Fin 3 → TriParam) (i : Fin 3) :
     (integrable_eagerReserve_pay_of_isRegular _ (fun j => triLaw_Iio_zero _)
       (fun j => isRegular_triLaw _) hr i)
 
-/-! ### The reserve vector must be nonnegative
+/-! ### A negative own reserve
 
 With reserves `(-10, 0)` and bids `(0, 1)`, bidder `0`'s `bigBid` is `-8` and loses, its
-threshold is `0`, and its bid `2` wins and pays `1`. So `bigBid_mem_winSet` and
-`price_eq_eagerThreshold` need every reserve, not only bidder `0`'s, to be nonnegative. -/
+threshold is `0`, and its bid `2` wins and pays `1`. The winning-bid and price interpretations
+can therefore fail when bidder `0`'s own reserve is negative. -/
 
 private theorem filteredBid_neg (z : ℝ) :
     filteredBid ![-10, 0] (Function.update ![0, 1] 0 z) =
@@ -179,6 +179,24 @@ example :
   · refine ⟨⟨0, by norm_num⟩, ?_⟩
     norm_num [eagerWinner, filteredBid_neg, vickreyWinner_finTwo]
   · norm_num [eagerPrice, eagerWinner, filteredBid_neg, vickreyWinner_finTwo, vickreyPrice_finTwo]
+
+-- Swapping the reserves makes the rival's reserve negative while the bidder's own reserve is
+-- zero. This time the high bid wins and pays the threshold of one.
+example : bigBid ![0, -10] ![0, 1] 0 = 2 ∧ (2 : ℝ) ∈ winSet ![0, -10] ![0, 1] 0 ∧
+    eagerThreshold ![0, -10] ![0, 1] 0 = 1 := by
+  have hb : bigBid ![0, -10] ![0, 1] 0 = 2 := by
+    norm_num [bigBid, Fin.sum_univ_two]
+  have hf : filteredBid ![0, -10] (Function.update ![0, 1] 0 2) = ![2, 1] := by
+    funext j
+    fin_cases j
+    · change filteredBid ![0, -10] (Function.update ![0, 1] 0 2) (0 : Fin 2) = 2
+      norm_num [filteredBid]
+    · change filteredBid ![0, -10] (Function.update ![0, 1] 0 2) (1 : Fin 2) = 1
+      norm_num [filteredBid, Function.update_of_ne (by decide : (1 : Fin 2) ≠ 0)]
+  refine ⟨hb, ⟨⟨0, by norm_num⟩, ?_⟩, ?_⟩
+  · norm_num [eagerWinner, hf, vickreyWinner_finTwo]
+  · rw [eagerThreshold, hb]
+    norm_num [eagerPrice, eagerWinner, hf, vickreyWinner_finTwo, vickreyPrice_finTwo]
 
 /-! ### A finite measure that is not a probability
 

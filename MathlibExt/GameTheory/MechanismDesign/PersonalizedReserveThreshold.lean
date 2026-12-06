@@ -205,8 +205,7 @@ theorem limitAtZero_add_integral_le_mul_acceptProb (h0 : μ (Iio 0) = 0) (hreg :
 
 /-- **Threshold bound, value above `τ`.** Let `μ` be a raw-regular probability law with no mass
 on negative values and `τ ≥ quantilePrice μ 1`. With `s = μ.real (Ioi τ)` and
-`R = revenueCurve μ`, `limitAtZero R + ∫_0^s rightSlope R ≤ τ * s`. When `μ` has an atom at
-`τ`, this `s` is smaller than the one in `limitAtZero_add_integral_le_mul_acceptProb`. -/
+`R = revenueCurve μ`, `limitAtZero R + ∫_0^s rightSlope R ≤ τ * s`. -/
 theorem limitAtZero_add_integral_le_mul_Ioi (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
     {τ : ℝ} (hτ1 : quantilePrice μ 1 ≤ τ) :
     limitAtZero (revenueCurve μ) +
