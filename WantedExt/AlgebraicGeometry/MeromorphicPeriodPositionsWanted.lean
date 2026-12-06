@@ -14,7 +14,7 @@ public import MathlibExt.AlgebraicGeometry.AnalyticProObjectSites
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsGenericPeriodMapBijective
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsLocalPositionIffPeriod
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodModuleGeneratorMap
-public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodBoundFrameIndependence
+public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionFrameIndependence
 
 /-!
 # Actual source period bridges and Hecke position comparison requests
@@ -22,7 +22,7 @@ public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodBound
 The chart constructor starts from the full source marked-untilt cover.
 Its bridge uses the actual chart model/global-ring dictionary and every
 finite completion stage. The Cartier/period parameter unit is explicit.
-Position and lattice requests concern the actual completed global
+Lattice requests concern the actual completed global
 comparison, with every representation and every original frame retained.
 The local position comparison `localPosition_iff_period` is proved in
 `MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsLocalPositionIffPeriod`.
@@ -30,6 +30,8 @@ The period module generator map `periodModule_generator_map` is proved in
 `MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodModuleGeneratorMap`.
 The period bound frame independence `periodBound_frame_independence` is proved in
 `MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodBoundFrameIndependence`.
+Frame independence of the exact positive double coset, `periodPosition_frame_independence`,
+is proved in `MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionFrameIndependence`.
 
 Source: Fargues--Scholze, arXiv:2102.13459v4, Sections III.3 and VI.1--VI.2.
 No classification or Hecke-stack equivalence is a hypothesis.
@@ -49,6 +51,10 @@ open AnalyticMeromorphicCoordinates MeromorphicHeckeModels AffinoidTorsorAlgebra
 open CompletedTorsorSourceFrames MeromorphicTorsorCompletion MeromorphicPeriodPositionMaps
 open AlgebraicGroupPointRepresentations AnalyticProObjectSites
 open MathlibExt.LinearAlgebra.LocalizedLattices
+
+@[deprecated (since := "2026-12-03")]
+alias periodPosition_frame_independence :=
+  MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions.periodPosition_frame_independence
 
 /-- A pole chart matching a period chart: for a prime $p$, coefficient data `K` for a finite
 extension $E$ of $\mathbb{Q}_p$, realization data `R` and `I`, a relative Fargues–Fontaine curve
@@ -133,15 +139,6 @@ public def_wanted representedPeriodLattice
     PeriodGroupPositionModels.RepresentedLattice p K V.chart.refinement.untilt
       V.scalar V.parameter G ρ
         (periodElement p K R I A T D V d U Q B G H P Aq Bq F h C M left right)
-
-/-- Every change of original integral frames preserves the actual relative position. -/
-public theorem_wanted periodPosition_frame_independence
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E.field)) G]
-    (left' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).left)
-    (right' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).right)
-    (μ : Cocharacter E.field G) :
-    HasPeriodPosition p K R I A T D V d U Q B G H P Aq Bq F h C M left right μ ↔
-      HasPeriodPosition p K R I A T D V d U Q B G H P Aq Bq F h C M left' right' μ
 
 end SourcePeriods
 

@@ -8,7 +8,9 @@ For an insulating parameter $\beta \in (0, 1]$, the insulated heat diffusion mat
 
 $$F = \beta \bigl(I - (1 - \beta) W\bigr)^{-1} .$$
 
-Then:
+## Remarks
+
+The following consequences of the definition are derived in the Expansion:
 
 1. $I - (1-\beta)W$ is invertible and $F = \beta \sum_{t \ge 0} (1 - \beta)^t W^t$;
 2. $F$ is entrywise nonnegative and each column of $F$ sums to $1$;
@@ -19,7 +21,7 @@ $F_{ij}$ is interpreted as the heat on vertex $i$ at equilibrium when a unit hea
 
 ## Expansion
 
-Every column of $W$ sums to $1$, so $\|(1-\beta)W\|_1 = 1 - \beta < 1$ for $\beta > 0$ and the Neumann series converges, giving (1). Nonnegativity and column sums follow termwise, since $W^t$ is column-stochastic and $\beta \sum_t (1-\beta)^t = 1$. The term $\beta (1-\beta)^t (W^t)_{ij}$ is the probability that the walk takes exactly $t$ steps and is then at $i$, giving (3). For (4), write $W = A D^{-1}$ with $A$ the adjacency matrix and $D = \operatorname{diag}(\deg)$; then $W^t D = (A D^{-1})^{t-1} A$ is symmetric for every $t \ge 1$ (and equals $D$ for $t = 0$), hence $F D$ is symmetric. In HotNet2, $\beta$ is chosen from the network alone, independently of mutation data; because $F$ depends only on the graph, it is computed once per network.
+Every column of $W$ sums to $1$, so $\|(1-\beta)W\|_1 = 1 - \beta < 1$ for $\beta > 0$ and the Neumann series converges, giving (1). Nonnegativity and column sums follow termwise, since $W^t$ is column-stochastic and $\beta \sum_t (1-\beta)^t = 1$. The term $\beta (1-\beta)^t (W^t)_{ij}$ is the probability that the walk takes exactly $t$ steps and is then at $i$, giving (3). For (4), write $W = A D^{-1}$ with $A$ the adjacency matrix and $D = \operatorname{diag}(\deg)$; then $W^t D = (A D^{-1})^{t-1} A$ is symmetric for every $t \ge 1$ (and equals $D$ for $t = 0$), hence $F D$ is symmetric. For the equilibrium, let a unit of heat start on $j$; at each step every vertex retains the fraction $\beta$ of the heat that reaches it and passes the rest to its neighbours in equal shares, so the heat reaching the vertices at step $t$ is $(1-\beta)^t W^t e_j$ and the heat retained in the limit is $x = \beta \sum_{t \ge 0} (1-\beta)^t W^t e_j$, which by (1) is the column $(F_{ij})_i$ of $F$; it is also the unique solution of $x = \beta e_j + (1-\beta) W x$. In HotNet2, $\beta$ is chosen from the network alone, independently of mutation data; because $F$ depends only on the graph, it is computed once per network.
 
 ## Sources
 

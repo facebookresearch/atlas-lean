@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Perm/CyclicDescentDeletion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "555521ce514c3a3d2515ae70f45a46b20b914b01d0b585b6639140c1251582ae", "rationale": "Replace the original header with the canonical Atlas Meta header and rewrite self-contained mathematical documentation for closing cyclic descents, their rotation partitions, and the relation to ordinary descents after head deletion. Preserve all noncomment Lean tokens, declaration names, privacy, imports, options, hypotheses and independent carrier universes; wrap comments and continuation lines to 100 columns where needed.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "f9e8f01c273b0add81f61367cbff95ce2e3b09f8a69019c2dc288b2d3e46efd4"}
+  ]
+}

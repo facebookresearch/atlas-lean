@@ -20,6 +20,7 @@ the recursion becomes a linear recursion on coefficient vectors $a_k, b_k$: with
 
 - [Hidden Markov likelihood for allele-frequency time series](../selection-from-allele-frequency-time-series/hmm-likelihood-for-allele-frequency-time-series.md)
 - [Wright–Fisher forward recursion for allele counts under piecewise-constant size](wright-fisher-forward-recursion-under-piecewise-constant-size.md)
+- [Speed density of a one-dimensional diffusion](../../population-genetics/diffusion-theory/scale-and-speed-of-one-dimensional-diffusions/speed-density.md)
 
 ## Proof depends on
 

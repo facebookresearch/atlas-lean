@@ -138,14 +138,6 @@ def_wanted dg_bar_restriction_map (k : Type u) [Field k] (A B : DGCat k) (f : A 
     (PA : BarDiagonalModel DA FA) (PB : BarDiagonalModel DB FB) :
   BarRestrictionMapModel f T R PA PB
 
-/-- The counit is the same all-degree induction-adjunction transpose of that actual bar map. -/
-def_wanted dg_bar_counit (k : Type u) [Field k] (A B : DGCat k) (f : A ⟶ B)
-    (T : EnvelopingMap f) (R : RestrictionModel T.functor) (L : ExtensionModel T.functor R)
-    (DA : EnvelopingModuleModel (diagonal A)) (DB : EnvelopingModuleModel (diagonal B))
-    (FA : FreeDiagonalSystem A) (FB : FreeDiagonalSystem B)
-    (PA : BarDiagonalModel DA FA) (PB : BarDiagonalModel DB FB)
-    (F : BarRestrictionMapModel f T R PA PB) : BarCounitModel L F
-
 /-- Restriction of the actual representable uses both native DG Hom-factor maps. -/
 def_wanted dg_representable_restriction (k : Type u) [Field k] (A B : DGCat k) (f : A ⟶ B)
     (T : EnvelopingMap f) (R : RestrictionModel T.functor) (x : A) (y : Aᵒᵖ) :

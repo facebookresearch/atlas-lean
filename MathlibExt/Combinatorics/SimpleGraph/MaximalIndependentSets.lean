@@ -87,6 +87,23 @@ private lemma restrict_family [DecidableEq V] {I X S C : Finset V} (hI : I ∈ f
   obtain ⟨u, hu, huv⟩ := hd v (hC hv)
   exact ⟨u, mem_sdiff.mpr ⟨hu, fun hs ↦ hsep u hs v hv huv⟩, huv⟩
 
+/-- If `w` lies in a maximal independent set `I` of `X`, and `R` consists of the vertices of `X`
+outside the closed neighborhood of `w`, then `I` is `insert w` applied to a maximal independent
+set of `R`. -/
+private lemma mem_image_insert_family [DecidableEq V] {I X R : Finset V} {w : V}
+    (hI : I ∈ family G X) (hw : w ∈ I) (hR : ∀ u, u ∈ R ↔ u ∈ X ∧ ¬ covers G w u) :
+    I ∈ (family G R).image (insert w) := by
+  obtain ⟨his, hi, -⟩ := (mem_family G).1 hI
+  have hrest : I \ {w} ⊆ R := by
+    intro u hu
+    obtain ⟨hui, hne⟩ := mem_sdiff.mp hu
+    simp only [mem_singleton] at hne
+    exact (hR u).2 ⟨his hui, fun h ↦ h.elim (Ne.symm hne) (hi hw hui (Ne.symm hne))⟩
+  have hsep : ∀ u ∈ ({w} : Finset V), ∀ z ∈ R, ¬ covers G u z := by
+    simpa using fun z hz ↦ ((hR z).1 hz).2
+  refine mem_image.mpr ⟨I \ {w}, restrict_family G hI (fun u hu ↦ ((hR u).1 hu).1) hrest hsep, ?_⟩
+  rw [sdiff_singleton_eq_erase, insert_erase hw]
+
 private lemma nat_le_three_rpow (m : ℕ) : (m : ℝ) ≤ (3 : ℝ) ^ ((m : ℝ) / 3) := by
   have cube : (m : ℝ) ^ 3 ≤ (3 : ℝ) ^ m := by
     rcases lt_or_ge m 3 with hm | hm
@@ -118,21 +135,11 @@ private lemma moon_moser (X : Finset V) :
   let branch (w : V) := (family G (X \ N w)).image (insert w)
   have hsub : family G X ⊆ (N v).biUnion branch := by
     intro I hI
-    obtain ⟨his, hi, hd⟩ := (mem_family G).1 hI
+    obtain ⟨his, -, hd⟩ := (mem_family G).1 hI
     obtain ⟨w, hw, hwv⟩ := hd v hv
-    have hrest : I \ {w} ⊆ X \ N w := by
-      intro u hu
-      obtain ⟨hui, hne⟩ := mem_sdiff.mp hu
-      simp only [mem_singleton] at hne
-      exact mem_sdiff.mpr ⟨his hui, fun hn ↦ ((mem_filter.mp hn).2).elim
-        (Ne.symm hne) (hi hw hui (Ne.symm hne))⟩
-    have hr := restrict_family G hI sdiff_subset hrest (by
-      simpa only [mem_singleton, forall_eq] using
-        (show ∀ u ∈ X \ N w, ¬ covers G w u from fun u hu h ↦
-          (mem_sdiff.mp hu).2 (mem_filter.mpr ⟨(mem_sdiff.mp hu).1, h⟩)))
     refine mem_biUnion.mpr ⟨w, mem_filter.mpr ⟨his hw, hwv.elim
       (fun h ↦ Or.inl h.symm) (fun h ↦ Or.inr h.symm)⟩, ?_⟩
-    exact mem_image.mpr ⟨_, hr, by ext; simp; grind⟩
+    exact mem_image_insert_family G hI hw (by simp +contextual [N])
   have hcard (w : V) : (X \ N w).card + (N w).card = X.card :=
     card_sdiff_add_card_eq_card (filter_subset _ _)
   calc
@@ -376,11 +383,13 @@ private lemma edges_le_card_of_degree_le_two (X : Finset V)
 
 -- All edges lost by deleting the closed neighborhood touch an open neighbor:
 -- even an edge through the central vertex has its other endpoint there.
-private lemma deletion_edges (X : Finset V) (v : V)
-    (hm : ∀ w ∈ X, (neighbors G X w).card ≤ (neighbors G X v).card) :
+/-- Deleting a vertex `v` from `X` removes at most `v`'s degree within `X` many edges, and
+deleting its closed neighborhood removes at most the sum, over its neighbors `w` in `X`, of
+their degrees within `X`. -/
+private lemma deletion_edges_sum (X : Finset V) (v : V) :
     (edges G X).card ≤ (edges G (X.erase v)).card + (neighbors G X v).card ∧
     (edges G X).card ≤ (edges G (X \ insert v (neighbors G X v))).card +
-      (neighbors G X v).card ^ 2 := by
+      ∑ w ∈ neighbors G X v, (neighbors G X w).card := by
   let N := neighbors G X v
   let star (w : V) := (neighbors G X w).image (fun u ↦ s(w, u))
   have mem_star {w u : V} (hw : G.Adj w u) (hu : u ∈ X) : s(w, u) ∈ star w :=
@@ -419,12 +428,21 @@ private lemma deletion_edges (X : Finset V) (v : V)
   · exact (card_le_card single).trans ((card_union_le _ _).trans (by
       gcongr
       exact card_image_le))
-  · have hstars : (N.biUnion star).card ≤ N.card ^ 2 := calc
-        _ ≤ ∑ w ∈ N, (star w).card := card_biUnion_le
-        _ ≤ ∑ _w ∈ N, N.card := sum_le_sum fun w hw ↦
-          card_image_le.trans (hm w ((mem_neighbors G).1 hw).2)
-        _ = _ := by simp [sq]
+  · have hstars : (N.biUnion star).card ≤ ∑ w ∈ N, (neighbors G X w).card :=
+      card_biUnion_le.trans (sum_le_sum fun w _ ↦ card_image_le)
     exact (card_le_card closed).trans ((card_union_le _ _).trans (Nat.add_le_add_left hstars _))
+
+private lemma deletion_edges (X : Finset V) (v : V)
+    (hm : ∀ w ∈ X, (neighbors G X w).card ≤ (neighbors G X v).card) :
+    (edges G X).card ≤ (edges G (X.erase v)).card + (neighbors G X v).card ∧
+    (edges G X).card ≤ (edges G (X \ insert v (neighbors G X v))).card +
+      (neighbors G X v).card ^ 2 := by
+  obtain ⟨hsingle, hclosed⟩ := deletion_edges_sum G X v
+  have hs : ∑ w ∈ neighbors G X v, (neighbors G X w).card ≤ (neighbors G X v).card ^ 2 := calc
+      _ ≤ ∑ _w ∈ neighbors G X v, (neighbors G X v).card := sum_le_sum fun w hw ↦
+        hm w ((mem_neighbors G).1 hw).2
+      _ = _ := by simp [sq]
+  exact ⟨hsingle, hclosed.trans (Nat.add_le_add_left hs _)⟩
 
 -- Partition according to whether the independent set contains v. In each part,
 -- restricting to the undeleted vertices determines the original set.
@@ -437,21 +455,8 @@ private lemma deletion_family (X : Finset V) (v : V) :
     intro I hI
     obtain ⟨his, hi, hd⟩ := (mem_family G).1 hI
     by_cases hv : v ∈ I
-    · apply mem_union_right
-      have hr : I \ {v} ⊆ R := by
-        intro w hw
-        obtain ⟨hwI, hne⟩ := mem_sdiff.mp hw
-        simp only [mem_singleton] at hne
-        have hna := hi hv hwI (Ne.symm hne)
-        simp [R, his hwI, hne, mem_neighbors, hna]
-      have hsep : ∀ u ∈ ({v} : Finset V), ∀ w ∈ R, ¬ covers G u w := by
-        simp only [mem_singleton, forall_eq]
-        intro w hw h
-        obtain ⟨hwX, hnot⟩ := mem_sdiff.mp hw
-        apply hnot
-        exact h.elim (fun e ↦ e ▸ mem_insert_self _ _) fun e ↦
-          mem_insert_of_mem ((mem_neighbors G).2 ⟨e, hwX⟩)
-      exact mem_image.mpr ⟨_, restrict_family G hI sdiff_subset hr hsep, by ext; simp; grind⟩
+    · exact mem_union_right _ (mem_image_insert_family G hI hv
+        (by simp [R, mem_neighbors, covers, eq_comm]; tauto))
     · apply mem_union_left
       exact (mem_family G).2 ⟨fun w hw ↦ mem_erase.mpr ⟨fun e ↦ hv (e ▸ hw), his hw⟩,
         hi, fun w hw ↦ hd w (mem_erase.mp hw).2⟩
@@ -589,54 +594,12 @@ namespace MaximalIndependentSets.AlmostTriangleFree
 
 open Finset MaximalIndependentSets.EdgeCount
 
--- All edges lost by deleting the closed neighborhood touch an open neighbor:
--- even an edge through the central vertex has its other endpoint there.
 private lemma deletion_edges {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] [DecidableEq V] (X : Finset V) (v : V) :
     (edges G X).card ≤ (edges G (X.erase v)).card + (neighbors G X v).card ∧
     (edges G X).card ≤ (edges G (X \ insert v (neighbors G X v))).card +
       ∑ w ∈ neighbors G X v, (neighbors G X w).card := by
-  let N := neighbors G X v
-  let star (w : V) := (neighbors G X w).image (fun u ↦ s(w, u))
-  have mem_star {w u : V} (hw : G.Adj w u) (hu : u ∈ X) : s(w, u) ∈ star w :=
-    mem_image.mpr ⟨u, (mem_neighbors G).2 ⟨hw, hu⟩, rfl⟩
-  have single : edges G X ⊆ edges G (X.erase v) ∪ star v := by
-    intro e
-    induction e using Sym2.ind with
-    | _ a b =>
-      intro he
-      obtain ⟨hab, ha, hb⟩ := (mem_edges G).1 he
-      by_cases hav : a = v
-      · subst a
-        exact mem_union_right _ (mem_star hab hb)
-      by_cases hbv : b = v
-      · subst b
-        rw [Sym2.eq_swap]
-        exact mem_union_right _ (mem_star hab.symm ha)
-      exact mem_union_left _ ((mem_edges G).2 ⟨hab, mem_erase.mpr ⟨hav, ha⟩,
-        mem_erase.mpr ⟨hbv, hb⟩⟩)
-  have closed : edges G X ⊆ edges G (X \ insert v N) ∪ N.biUnion star := by
-    intro e
-    induction e using Sym2.ind with
-    | _ a b =>
-      intro he
-      obtain ⟨hab, ha, hb⟩ := (mem_edges G).1 he
-      by_cases han : a ∈ N
-      · exact mem_union_right _ (mem_biUnion.mpr ⟨a, han, mem_star hab hb⟩)
-      by_cases hbn : b ∈ N
-      · rw [Sym2.eq_swap]
-        exact mem_union_right _ (mem_biUnion.mpr ⟨b, hbn, mem_star hab.symm ha⟩)
-      have hav : a ≠ v := fun e ↦ hbn ((mem_neighbors G).2 ⟨e ▸ hab, hb⟩)
-      have hbv : b ≠ v := fun e ↦ han ((mem_neighbors G).2 ⟨e ▸ hab.symm, ha⟩)
-      exact mem_union_left _ ((mem_edges G).2 ⟨hab, by simp [ha, hav, han],
-        by simp [hb, hbv, hbn]⟩)
-  constructor
-  · exact (card_le_card single).trans ((card_union_le _ _).trans (by
-      gcongr
-      exact card_image_le))
-  · have hstars : (N.biUnion star).card ≤ ∑ w ∈ N, (neighbors G X w).card :=
-      card_biUnion_le.trans (sum_le_sum fun w _ ↦ card_image_le)
-    exact (card_le_card closed).trans ((card_union_le _ _).trans (Nat.add_le_add_left hstars _))
+  exact deletion_edges_sum G X v
 
 private lemma closed_branch {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] [DecidableEq V] (X : Finset V) (v : V) (hv : v ∈ X) :
@@ -647,22 +610,10 @@ private lemma closed_branch {V : Type*} [Fintype V] (G : SimpleGraph V)
   let branch (w : V) := (family G (X \ N w)).image (insert w)
   have hsub : family G X ⊆ (N v).biUnion branch := by
     intro I hI
-    obtain ⟨his, hi, hd⟩ := (mem_family G).1 hI
+    obtain ⟨his, -, hd⟩ := (mem_family G).1 hI
     obtain ⟨w, hw, hwv⟩ := hd v hv
-    have hrest : I \ {w} ⊆ X \ N w := by
-      intro u hu
-      obtain ⟨hui, hne⟩ := mem_sdiff.mp hu
-      simp only [mem_singleton] at hne
-      have hna := hi hw hui (Ne.symm hne)
-      simpa [N, mem_neighbors, hna, hne] using his hui
-    have hr := restrict_family G hI sdiff_subset hrest (by
-      intro u hu z hz h
-      simp only [mem_singleton] at hu
-      subst u
-      obtain ⟨hzX, hzN⟩ := mem_sdiff.mp hz
-      exact hzN (h.elim (fun e ↦ e ▸ mem_insert_self _ _)
-        (fun e ↦ mem_insert_of_mem ((mem_neighbors G).2 ⟨e, hzX⟩))))
-    refine mem_biUnion.mpr ⟨w, ?_, mem_image.mpr ⟨_, hr, by ext; simp; grind⟩⟩
+    refine mem_biUnion.mpr ⟨w, ?_, mem_image_insert_family G hI hw
+      (by simp [N, mem_neighbors, covers, eq_comm]; tauto)⟩
     exact hwv.elim (fun h ↦ h ▸ mem_insert_self _ _)
       (fun h ↦ mem_insert_of_mem ((mem_neighbors G).2 ⟨h.symm, his hw⟩))
   exact (card_le_card hsub).trans (card_biUnion_le.trans
@@ -930,13 +881,8 @@ private lemma triangle_free_count {V : Type*} [Fintype V] (G : SimpleGraph V)
     have hA : A.card + 1 = X.card := card_erase_add_one hv
     have hB : B.card + (d + 1) = X.card := closed_card G hv
     have heA : (edges G X).card ≤ (edges G A).card + d := (deletion_edges G X v).1
-    have heB : (edges G X).card ≤ (edges G B).card + d ^ 2 := by
-      have hs : ∑ w ∈ neighbors G X v, (neighbors G X w).card ≤ d ^ 2 := by
-        calc
-          _ ≤ ∑ _w ∈ neighbors G X v, d := sum_le_sum fun w hw ↦
-            hm w ((mem_neighbors G).mp hw).2
-          _ = _ := by simp [d, sq]
-      exact (deletion_edges G X v).2.trans (Nat.add_le_add_left hs _)
+    have heB : (edges G X).card ≤ (edges G B).card + d ^ 2 :=
+      (EdgeCount.deletion_edges G X v hm).2
     have hlA : exponent G A c ≤ exponent G X c - 9 / 20 := by
       have h := exponent_loss G hc hA heA
       push_cast at h
