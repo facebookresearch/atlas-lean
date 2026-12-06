@@ -151946,6 +151946,7 @@
 "SpatialPredictor.covVector": "a92eddf01142e6c0",
 "SpatialPredictor.predictor_unbiased_and_error_variance": "3866e01cf76b4c40",
 "SpectrumGerm": "4c9134d9557deebd",
+"StableSubmonoidsWanted.free_iff_stable": "f7a168484eaeb01b",
 "StarAlgHom.finiteInflation": "98edab371052f5cb",
 "StarAlgHom.finiteInflation_apply": "4f221cac6635c12c",
 "StarAlgHom.hilbertDirectSum": "fd92f2dbc50164d5",
