@@ -20,10 +20,6 @@ $$L^2 - (L_{\mathrm{tot}} - R_{\mathrm{tot}} - K_D) L - K_D L_{\mathrm{tot}} = 0
 
 Since the constant term $-K_D L_{\mathrm{tot}} \le 0$, the discriminant is at least $(L_{\mathrm{tot}} - R_{\mathrm{tot}} - K_D)^2$ and the positive-sign root is the unique nonnegative root (vanishing iff $L_{\mathrm{tot}} = 0$). Direct substitution of $R = R_{\mathrm{tot}} - RL$ into the conservation laws of the basic TMDD model gives the reduced ODE pair.
 
-## Expansion
-
-Derived from the closure by short algebra, and not stated in the source: the triple $(L, R, RL)$ solving the algebraic system with $L, R, RL \ge 0$ is unique, and the free target is also $R = K_D R_{\mathrm{tot}} / (K_D + L)$.
-
 ## Depends on
 
 - [Basic TMDD model and its conservation laws](basic-tmdd-model-and-its-conservation-laws.md)
