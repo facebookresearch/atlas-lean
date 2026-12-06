@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/SegmentVisibilitySharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "64d9a902feedda13b2d719f358c853ebff1776f9f62d57c6071764e639ca4e55", "rationale": "Moved `edge`, `IsSimplePolygon` from WantedExt/Geometry/SegmentVisibilityShared.lean, preserving their names and definitions. Also: Credit the definitions in OpenConjectures.Geometry.AMR131Problem36 that `edge` and `IsSimplePolygon` repeat."}
+  ]
+}
