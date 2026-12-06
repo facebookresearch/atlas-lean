@@ -1,6 +1,7 @@
 # Harvested logistic trajectory
 
-The solution trajectory of the logistic model with a
-linear sink (harvesting), `dC/dt = λC(1 - C/K) - dC` with `C(0) = C₀`, as the explicit
-logistic solution (`MathlibExt.Biology.Dynamics.Logistic.logistic`) with effective rate
-`Λ = λ - d` and effective carrying capacity `κ = KΛ/λ`.
+The explicit logistic solution `logistic Λ κ C₀`
+(`MathlibExt.Biology.Dynamics.Logistic.logistic`) with `Λ = λ - d` and `κ = KΛ/λ`. For
+`λ, d, K, C₀ > 0` with `λ ≠ d`, `logistic_harvesting_nonidentifiable` states (not proved
+here) that it is the trajectory of `dC/dt = λC(1 - C/K) - dC`, `C(0) = C₀`; Simpson and
+Maclaren (2024), Eq. (3), take `λ, d > 0`.
