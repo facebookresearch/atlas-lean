@@ -35,3 +35,6 @@
 - [WEAK PARTITION belongs to NP](weak-partition-mem-np.md)
 - [PARTITION reduces to WEAK PARTITION](partition-dec-poly-many-one-red-weak-par-2.md)
 - [WEAK PARTITION is NP-complete](weak-partition-np-complete.md)
+- [MINIMUM SUM OF `α`-TH POWERS for every fixed integer `α ≥ 2`](minimum-sum-of-th-powers-for-every-fixed-integer/README.md)
+- [MINIMUM SUM OF SQUARES](minimum-sum-of-squares/README.md)
+- [MINIMUM SUM OF SQUARES with a fixed number `K ≥ 2` of sets](minimum-sum-of-squares-with-a-fixed-number-k-2-o/README.md)

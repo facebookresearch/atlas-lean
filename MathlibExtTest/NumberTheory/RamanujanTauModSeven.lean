@@ -42,3 +42,14 @@ example : generalizedTau 24 2 ≡ -3 [ZMOD 7] := by
   have h := ramanujanTau_succ_modEq_triangular_sum_seven 1 (by decide)
   rw [show (1 + 1 : ℕ) = 2 by rfl, triangular_sum_one] at h
   exact h
+
+-- At the first positive multiple, the progression gives integer divisibility.
+example : (7 : ℤ) ∣ generalizedTau 24 7 :=
+  Int.modEq_zero_iff_dvd.mp (ramanujanTau_seven_mul_modEq_zero 1 one_pos)
+
+-- The congruence is not true at every positive index: τ(2) is -3 modulo seven.
+example : ¬ (7 : ℤ) ∣ generalizedTau 24 2 := by
+  have h := ramanujanTau_succ_modEq_triangular_sum_seven 1 (by decide)
+  rw [triangular_sum_one] at h
+  intro hd
+  exact (by decide : ¬((-3 : ℤ) ≡ 0 [ZMOD 7])) (h.symm.trans (Int.modEq_zero_iff_dvd.mpr hd))

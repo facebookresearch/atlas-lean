@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.UniqueParkingSteps
 import Mathlib.Tactic.FinCases
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
@@ -27,6 +28,7 @@ public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionValleyPlateau
 public import MathlibExt.Combinatorics.FineNumber
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionDescentGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatisticsCardPeaklessParkingFunctionTiesEqSubTwo
+public import MathlibExt.Combinatorics.Enumerative.DyckWordYoungTableau
 
 /-!
 # Discrete statistics of parking functions: wishlist
@@ -113,29 +115,6 @@ set_option quotPrecheck false in
 local notation "IsTstarDstar" w:max =>
   ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.eq) ∧ (k ≤ i.val → w i = Ordering.gt)
 
-
-/-- **Recursion for parking functions with a given descent set.** The descent set of a word
-$w = (w_1, \dots, w_\ell)$ is $\{i : 1 \le i \le \ell - 1,\ w_i > w_{i+1}\}$, and $d(J; n)$ denotes
-the number of parking functions of length $n$ with descent set $J$. Let $n \in \mathbb{N}$, let
-$I \subseteq \{1, \dots, n - 1\}$ be nonempty with largest element $m$, and let
-$I^- = I \setminus \{m\}$. Then
-$$d(I; n) = \sum_{\beta} \sum_{X} d_X(I^-) - d(I^-; n),$$
-where $\beta$ runs over the nondecreasing parking functions of length $n$, $X$ runs over the
-distinct sub-multisets of size $m$ of the multiset of entries of $\beta$, and $d_X(I^-)$ is the
-number of words of length $m$ whose multiset of letters is $X$ and whose descent set is $I^-$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 18
-(`jis-2024-24.8.6-thm-18`). -/
-public theorem_wanted parkingFunction_descentSet_recursion (n : ℕ) (I : Finset ℕ)
-    (hI : I ⊆ Finset.Ico 1 n) (hne : I.Nonempty) :
-    (((pfSet n).filter (fun f => desSet f = I)).card : ℤ) =
-      ∑ β ∈ ndpfSet n, ∑ X ∈ ((Finset.univ.val.map β).powersetCard (I.max' hne)).toFinset,
-        ((Finset.univ.filter (fun w : Fin (I.max' hne) → Fin n =>
-          Finset.univ.val.map w = X ∧ desSet w = I.erase (I.max' hne))).card : ℤ) -
-      ((pfSet n).filter (fun f => desSet f = I.erase (I.max' hne))).card
-
 /-- **Parking functions with descent set $\{1, \dots, k\}$.** Let $n \ge 1$ and
 $0 \le k \le n - 1$. The number of parking functions $(a_1, \dots, a_n)$ of length $n$ whose descent
 set $\{i : 1 \le i \le n - 1,\ a_i > a_{i+1}\}$ is exactly $\{1, \dots, k\}$ (empty when $k = 0$)
@@ -187,58 +166,6 @@ Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 41
 public theorem_wanted card_peakless_tieless_first_lt_last (n : ℕ) :
     ((ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) : ℕ) : ℚ) = fineNumber (n + 1)
 
-/-- **Every statistic encoding comes from a parking function.** Write a parking function $f$ of
-length $n$ as the sequence $(a_1, \dots, a_n)$ with $a_j = f(j-1) + 1$. Its statistic encoding is
-the word $w_1 \cdots w_{n-1}$ over the letters $A$, $D$, $T$ with $w_j = A$ if $a_j < a_{j+1}$
-(an ascent), $w_j = D$ if $a_j > a_{j+1}$ (a descent) and $w_j = T$ if $a_j = a_{j+1}$ (a tie).
-For every natural number $n$, every word of length $n - 1$ over $A$, $D$, $T$ (the empty word
-when $n = 0$) is the statistic encoding of some parking function of length $n$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 48
-(`jis-2024-24.8.6-thm-48`). -/
-public theorem_wanted exists_parkingFunction_statEnc (n : ℕ) (w : Fin (n - 1) → Ordering) :
-    ∃ f : Fin n → Fin n, IsParkingFunction n f ∧ statEnc n f = w
-
-/-- **Uniquely encoded parking functions have steps of at most one and no gaps.** The statistic
-encoding of $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is the word over $\{A, D, T\}$ whose
-letter at each position $0 \le i \le n - 2$ is $A$, $D$ or $T$ according as $f(i) < f(i+1)$,
-$f(i) > f(i+1)$ or $f(i) = f(i+1)$. Let $f$ be a parking function of length $n$ such that every
-parking function of length $n$ with the same statistic encoding equals $f$. Then
-$|f(i+1) - f(i)| \le 1$ for all $0 \le i \le n - 2$, and for all $q < p$ in $\{0, \dots, n-1\}$,
-if $p$ is a value of $f$ then so is $q$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 49
-(`jis-2024-24.8.6-lem-49`). -/
-public theorem_wanted unique_statEnc_adjacent_and_downward_closed (n : ℕ)
-    (f : Fin n → Fin n) (hf : IsParkingFunction n f)
-    (huniq : ∀ g : Fin n → Fin n, IsParkingFunction n g → statEnc n g = statEnc n f → g = f) :
-    (∀ i j : Fin n, j.val = i.val + 1 → (f j : ℕ) ≤ f i + 1 ∧ (f i : ℕ) ≤ f j + 1) ∧
-    ∀ p q : Fin n, q < p → (∃ i, f i = p) → ∃ i, f i = q
-
-/-- **The sorted rearrangement of a uniquely encoded parking function.** The statistic encoding
-of $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is the word over $\{A, D, T\}$ whose letter at
-each position $0 \le i \le n - 2$ is $A$, $D$ or $T$ according as $f(i) < f(i+1)$,
-$f(i) > f(i+1)$ or $f(i) = f(i+1)$. Let $f$ be a parking function of length $n$ such that every
-parking function of length $n$ with the same statistic encoding equals $f$, and let
-$\beta : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ be nondecreasing and take each value as often
-as $f$ does. Then the statistic encoding of $\beta$ consists of $A$'s followed by $T$'s (either
-block may be empty).
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 50
-(`jis-2024-24.8.6-lem-50`). -/
-public theorem_wanted unique_statEnc_sorted_form (n : ℕ) (f : Fin n → Fin n)
-    (hf : IsParkingFunction n f)
-    (huniq : ∀ g : Fin n → Fin n, IsParkingFunction n g → statEnc n g = statEnc n f → g = f)
-    (β : Fin n → Fin n) (hβ : Monotone β)
-    (hβf : Finset.univ.val.map β = Finset.univ.val.map f) :
-    IsAstarTstar (statEnc n β)
-
 /-- **Statistic encodings with a unique parking function.** The statistic encoding of a parking
 function $(a_1, \dots, a_n)$ is the word $w_1 \cdots w_{n-1}$ over $\{A, D, T\}$ with $w_i = A$ if
 $a_i < a_{i+1}$, $w_i = D$ if $a_i > a_{i+1}$ and $w_i = T$ if $a_i = a_{i+1}$. For every
@@ -283,37 +210,6 @@ Proposition 10 (`jis-2024-24.8.6-prop-10`). -/
 public theorem_wanted ascentToDescentRearrangement_bijOn (y : List ℕ) (I : Finset ℕ) :
     Set.BijOn ascentToDescentRearrangement {x | x.Perm y ∧ ascList x = I}
       {x | x.Perm y ∧ desList x = I}
-
-
-set_option quotPrecheck false in
-/-- The two-row Young diagram of shape `(n, n)`. -/
-local notation "twoRowShape" n:max =>
-  YoungDiagram.ofRowLens [n, n] (by simp [List.sortedGE_cons, List.sortedGE_nil])
-
-/-- **Gudmundsson's bijection between Dyck words and standard Young tableaux.** For every $n$
-there is a map $f$ from Dyck words to semistandard Young tableaux of the two-row shape $(n, n)$
-with the following two properties. First, for every Dyck word $w$ of semilength $n$ and every
-$i \ge 1$, if the $i$th letter of $w$ is an up step $U$ then $i$ is an entry of the first row of
-$f(w)$, and if it is a down step $D$ then $i$ is an entry of the second row. Second, $f$
-restricts to a bijection from the Dyck words of semilength $n$ onto the standard tableaux of
-shape $(n, n)$, that is, those whose $2n$ entries are distinct and lie in $\{1, \dots, 2n\}$.
-
-Since $f(w)$ is standard, $i$ lies in the first row of $f(w)$ exactly when the $i$th letter of $w$
-is $U$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Lemma 22 (Gudmundsson, Theorem 6) (`jis-2024-24.8.6-lem-22`). -/
-public theorem_wanted exists_dyckWord_standardYoungTableau_bijOn (n : ℕ) :
-    ∃ f : DyckWord → SemistandardYoungTableau (twoRowShape n),
-      (∀ w : DyckWord, w.semilength = n → ∀ i : ℕ,
-        (w.toList[i]? = some DyckStep.U → ∃ j < n, f w 0 j = i + 1) ∧
-        (w.toList[i]? = some DyckStep.D → ∃ j < n, f w 1 j = i + 1)) ∧
-      Set.BijOn f {w | w.semilength = n}
-        {T | (∀ c ∈ twoRowShape n,
-            ∀ c' ∈ twoRowShape n, T c.1 c.2 = T c'.1 c'.2 → c = c') ∧
-          ∀ c ∈ twoRowShape n, 1 ≤ T c.1 c.2 ∧ T c.1 c.2 ≤ 2 * n}
 
 end
 

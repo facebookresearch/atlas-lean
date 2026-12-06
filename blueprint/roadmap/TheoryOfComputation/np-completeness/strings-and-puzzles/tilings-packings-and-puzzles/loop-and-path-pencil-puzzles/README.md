@@ -36,6 +36,8 @@
 - [SLITHER LINK as a decision problem](slither-link-dec.md)
 - [Feasible instances of SLITHER LINK](slither-link-feasible.md)
 - [Instances of SLITHER LINK](slither-link-instance.md)
+- [SAT reduces to SLITHER LINK](sat-dec-poly-many-one-red-slither-link.md)
+- [SLITHER LINK belongs to NP](slither-link-mem-np.md)
 - [SLITHER LINK is NP-complete](slither-link-np-complete.md)
 - [SURAROMU as a decision problem](suraromu-dec.md)
 - [Feasible instances of SURAROMU](suraromu-feasible.md)

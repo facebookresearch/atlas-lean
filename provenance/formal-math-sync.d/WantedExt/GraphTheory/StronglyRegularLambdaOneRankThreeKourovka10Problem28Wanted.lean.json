@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/StronglyRegularLambdaOneRankThreeKourovka10Problem28Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "af72d422e4956cd93b18f5d784bb99c64931962062777764f630f9f2e3b4c7fa", "rationale": "ATLAS-side docstring edit not in formal-math: the IsRankThree docstring says that the predicate does not require the edge or non-edge class to be nonempty (K3 satisfies it). The proved refutation and its two definitions moved to MathlibExt/Combinatorics/SimpleGraph/StronglyRegularLambdaOneRankThree.lean under unchanged names. This module retains the original imports and re-exports the proved API.", "upstream_sha256": "922b48a4c317750aa939adbd580bd835646d1891566122fd2302b7faac17b76d"}
+  ]
+}

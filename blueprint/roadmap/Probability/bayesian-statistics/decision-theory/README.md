@@ -4,6 +4,7 @@ Bayes risk, posterior expected loss and Bayes actions for decision problems with
 
 - [Binary unequal-cost Bayes adapter](binary-unequal-cost-bayes-adapter/README.md)
 - [Measurable Bayes actions over a finite action space](measurable-bayes-actions-over-a-finite-action-sp/README.md)
+- [Clinical decision making](clinical-decision-making/README.md)
 - [Value of information for finite decisions](value-of-information-for-finite-decisions/README.md)
 
 ## Weighted-score Bayes rule for finite binary decisions
