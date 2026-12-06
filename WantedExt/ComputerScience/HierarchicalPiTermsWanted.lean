@@ -104,7 +104,8 @@ inductive Proc (T : Type u) : Type u where
   | repl (M : Choice T) : Proc T
 
 /-- **Guarded choices.** `M ::= 0 | M + M | π.P`. The empty choice `0` is the source's neutral
-element `0` of `+`, written as a summand; it is congruent to the process `0`. -/
+element `0` of `+`, written as a summand (neutral by `ChoiceCong.sum_nil`); it is congruent to
+the process `0` (`Cong.choice_nil`). -/
 inductive Choice (T : Type u) : Type u where
   | nil : Choice T
   | prefix (π : Prefix) (P : Proc T) : Choice T
@@ -244,7 +245,8 @@ inductive Reannot {T : Type u} : Proc T → Proc T → Prop where
 /-- **Reduction** (D'Osualdo and Ong, Definition 2, and its annotated version in Section 3). Two
 parallel choices offering `ā⟨b⟩.P` and `a(x).Q` (each possibly among other summands)
 communicate to `P ∥ Q[b/x]`. A standalone `τ.P`, with no other summands, steps to `P`, as in the
-source's case `νW.(τ.νY.P' ∥ C) → νW.(νY.P' ∥ C)`. Reduction is closed under `∥`, under
+source's case `νW.(τ.νY.P' ∥ C) → νWY.(P' ∥ C)` (congruent to `νW.(νY.P' ∥ C)` by scope
+extrusion). Reduction is closed under `∥`, under
 restriction and under structural congruence. The restrictions activated by a step are the active
 restrictions of the fired continuations, and their labels may be chosen afresh. Every other label
 is kept. -/
@@ -290,8 +292,8 @@ def Hierarchy.Lt {T : Type u} (H : Hierarchy T) (s t : T) : Prop :=
   TransGen (fun s t => H.parent t = some s) s t
 
 /-- **Increasing nested restrictions.** Along every path of the forest representation of `P`,
-the labels of nested active restrictions strictly increase for `lt`, and each one lies above the
-optional label `b` of the enclosing active restriction. -/
+the labels of nested active restrictions strictly increase for `lt`, and each one is
+`lt`-greater than the optional label `b` of the enclosing active restriction. -/
 def Proc.IncreasingFrom {T : Type u} (lt : T → T → Prop) : Option T → Proc T → Prop
   | _, .nil => True
   | b, .nu t P => (∀ s ∈ b, lt s t) ∧ P.IncreasingFrom lt (some t)
@@ -299,9 +301,10 @@ def Proc.IncreasingFrom {T : Type u} (lt : T → T → Prop) : Option T → Proc
   | _, .choice _ => True
   | _, .repl _ => True
 
-/-- **`𝒯`-compatibility** (D'Osualdo and Ong, Definition 6). Some forest representation of `P`,
-that is, some term congruent to `P`, has every trace `(x₁, t₁) ⋯ (xₖ, tₖ) A` with
-`t₁ < t₂ < ⋯ < tₖ`. -/
+/-- **`𝒯`-compatibility.** Some term congruent to `P` has strictly increasing labels
+`t₁ < t₂ < ⋯ < tₖ` along every path of nested active restrictions of its forest representation.
+D'Osualdo and Ong's Definition 6 asks this of the traces `(x₁, t₁) ⋯ (xₖ, tₖ) A` that end in a
+sequential process. -/
 def TCompatible {T : Type u} (H : Hierarchy T) (P : Proc T) : Prop :=
   ∃ P' : Proc T, Cong P P' ∧ P'.IncreasingFrom H.Lt none
 
