@@ -17,6 +17,14 @@ Differentiate $1+u=1/a(t)$ to obtain $du/dt=-(1+u)H(u)$. The minus sign reverses
 
 With $a(t_0)=1$, $D_C$ is a present-epoch radial proper distance, not the proper distance at emission (the latter is $D_C/(1+z)$). It is also not a brightness distance: transverse area, photon energy and arrival rate enter the flux calculation.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - D. W. Hogg, *Distance measures in cosmology*: [§4, line-of-sight comoving distance, Eq. (14)](https://ned.ipac.caltech.edu/level5/Hogg/Hogg4.html) and [§10, lookback time, Eq. (29)](https://ned.ipac.caltech.edu/level5/Hogg/Hogg10.html). Here $H(u)=H_0 E(u)$ in Hogg's notation.
