@@ -20,6 +20,10 @@ Check directly that $L_{\rho_\theta} \otimes I + I \otimes L_{\sigma_\theta}$ so
 
 - [Symmetric logarithmic derivative and quantum Fisher information](symmetric-logarithmic-derivative-and-quantum-fisher-information.md)
 
+## Proof depends on
+
+- [Symmetric logarithmic derivative and quantum Fisher information](symmetric-logarithmic-derivative-and-quantum-fisher-information.md)
+
 ## Sources
 
 - A. Fujiwara, *Quantum channel identification problem*, Phys. Rev. A 63 (2001), 042304, Section II. <https://doi.org/10.1103/PhysRevA.63.042304>

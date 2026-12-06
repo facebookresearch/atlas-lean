@@ -18,6 +18,10 @@ The average commutes with every unitary, so by Schur's lemma it is a multiple of
 
 - [Unitary t-designs](unitary-t-designs-and-weingarten-integration.md)
 
+## Proof depends on
+
+- [Unitary t-designs](unitary-t-designs-and-weingarten-integration.md)
+
 ## Sources
 
 - B. Collins and P. Śniady, *Integration with respect to the Haar measure on unitary, orthogonal and symplectic group*, Commun. Math. Phys. 264 (2006), 773–795, Section 2, Corollary 2.4. <https://doi.org/10.1007/s00220-006-1554-3>

@@ -17,7 +17,7 @@ Collective and single-copy quantum state tomography complexity, the quantum Cher
 - [Barren-plateau exponential gradient concentration on unitary 2-design circuits](barren-plateau-variance-concentration-for-2-design-circuits.md)
 - [Local versus global cost-function barren plateaus in shallow circuits](local-versus-global-cost-barren-plateaus.md)
 - [Lévy's lemma concentration for Haar-random pure quantum states](levy-lemma-concentration-for-haar-random-states.md)
-- [Concentration of observables and entanglement entropy for Haar-random states](concentration-of-observables-and-entanglement-entropy-for-haar-random-states.md)
+- [Concentration of entanglement entropy for Haar-random states](concentration-of-observables-and-entanglement-entropy-for-haar-random-states.md)
 - [Quantum process tomography and diamond-norm channel learning](quantum-process-tomography-and-channel-learning-complexity.md)
 - [Choi-state and diamond-norm distances are equivalent up to the dimension](choi-state-and-diamond-norm-distances-are-equivalent.md)
 
@@ -25,4 +25,4 @@ Collective and single-copy quantum state tomography complexity, the quantum Cher
 
 - [Shadow Tomography and Classical Shadows](../classical-shadows-and-shadow-tomography/README.md): classical shadows, Aaronson and Bădescu–O'Donnell upper bounds, and memoryless lower bounds.
 - [Pseudorandom Quantum States and Unitaries](../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/pseudorandom-quantum-states-and-unitaries/README.md): Haar-random state moments and t-copy indistinguishability.
-- [Fermionic excitation gate gradient rule](../../quantum-operations/parameterized-quantum-gates/fermionic-excitation-gradient-rule.md): four-point parameter-shift rule for three-eigenvalue fermionic excitation generators.
+- [Gradient rule for fermionic excitation gates](../../quantum-operations/parameterized-quantum-gates/fermionic-excitation-gradient-rule.md): four-point parameter-shift rule for three-eigenvalue fermionic excitation generators.

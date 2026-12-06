@@ -14,7 +14,7 @@ copies (while Haah et al. 2017, Theorem 1 independently obtain $O(d r \ln(d/\var
 
 ## Proof sketch
 
-For (1), decompose $(\mathbb{C}^d)^{\otimes n} \cong \bigoplus_{\lambda \vdash n} \mathcal{P}_\lambda \otimes \mathcal{Q}_\lambda$ by Schur–Weyl duality, measure the Young diagram $\lambda$ (Keyl's spectrum estimator), and measure inside $\mathcal{Q}_\lambda$ with a covariant POVM to estimate the eigenbasis; representation-theoretic second-moment bounds on Young diagrams yield expected squared Frobenius error $O(d/n)$, giving trace-distance error $O(\sqrt{dr/n})$ by Cauchy–Schwarz on rank-$r$ states.
+Decompose $(\mathbb{C}^d)^{\otimes n} \cong \bigoplus_{\lambda \vdash n} \mathcal{P}_\lambda \otimes \mathcal{Q}_\lambda$ by Schur–Weyl duality, measure the Young diagram $\lambda$ (Keyl's spectrum estimator), and measure inside $\mathcal{Q}_\lambda$ with a covariant POVM to estimate the eigenbasis; representation-theoretic second-moment bounds on Young diagrams yield expected squared Frobenius error $O(d/n)$, giving trace-distance error $O(\sqrt{dr/n})$ by Cauchy–Schwarz on rank-$r$ states.
 
 ## Depends on
 

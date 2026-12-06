@@ -32,6 +32,10 @@ The unique minimizer of $\operatorname{Tr}(W \operatorname{Re} Z(\mathbf{X}))$ s
 
 - [Multiparameter quantum Cramér–Rao bound](multiparameter-quantum-cramer-rao-bound-and-incompatibility.md)
 
+## Proof depends on
+
+- [Multiparameter quantum Cramér–Rao bound](multiparameter-quantum-cramer-rao-bound-and-incompatibility.md)
+
 ## Sources
 
 - K. Matsumoto, *A new approach to the Cramér–Rao-type bound of the pure-state model*, J. Phys. A: Math. Gen. 35 (2002), 3111–3123, Theorem 1. <https://doi.org/10.1088/0305-4470/35/13/307>

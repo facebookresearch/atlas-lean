@@ -1,16 +1,16 @@
 # Lower bound for collective quantum state tomography
 
-Collective quantum state tomography of rank-$r$ states on $\mathbb{C}^d$ to trace distance $\varepsilon$ needs $\Omega\bigl(dr / (\varepsilon^2 \ln(d/(r\varepsilon)))\bigr)$ copies, and $\Omega(d^2/\varepsilon^2)$ copies for full-rank states.
+Collective quantum state tomography of rank-$r$ states on $\mathbb{C}^d$ to trace distance $\varepsilon/2$ needs $\Omega\bigl(dr / (\varepsilon^2 \ln(d/(r\varepsilon)))\bigr)$ copies, and $\Omega(d^2/\varepsilon^2)$ copies for full-rank states.
 
-Let $\rho$ be an unknown density operator on $\mathbb{C}^d$ ($d \ge 2$) of rank at most $r \in \{1, \dots, d\}$, and let $\varepsilon \in (0, 1/2)$. A *quantum state tomography algorithm* using $n \ge 1$ copies performs a (possibly collective) POVM on $\rho^{\otimes n}$ and outputs a classical description of a density operator $\hat{\rho}$ such that $\frac{1}{2}\|\hat{\rho} - \rho\|_1 \le \varepsilon$ with probability at least $2/3$.
+Let $\varepsilon, \eta \in (0, 1)$ and let $1 \le r \le d$.
 
-(Haah–Harrow–Ji–Wu–Yu 2017, Theorem 3) There is a constant $C > 0$ such that every quantum tomography algorithm (even allowing arbitrary collective measurements across all $n$ copies) that learns arbitrary density operators of rank at most $r$ on $\mathbb{C}^d$ to trace distance $\varepsilon$ with probability at least $2/3$ uses
+(Haah–Harrow–Ji–Wu–Yu 2017, Theorem 3) Suppose a POVM $\{M_\sigma\,d\sigma\}$ on $(\mathbb{C}^d)^{\otimes n}$ satisfies, for every density operator $\rho$ on $\mathbb{C}^d$ of rank at most $r$,
 
 $$
-n \ge C\,\frac{d r}{\varepsilon^2}\,\frac{(1 - \varepsilon)^2}{\ln\bigl(d / (r\varepsilon)\bigr)}
+\int_{\frac{1}{2}\|\sigma - \rho\|_1 \le \varepsilon/2} \operatorname{tr}\bigl[M_\sigma\, \rho^{\otimes n}\bigr]\,d\sigma \ge 1 - \eta.
 $$
 
-copies, and, for full-rank states ($r = d$), $n \ge C\,\frac{d^2}{\varepsilon^2}(1 - \varepsilon)^2$. The source states the accuracy as $\frac{1}{2}\|\hat{\rho} - \rho\|_1 \le \varepsilon/2$, which changes only $C$.
+Then $n \ge C\,\frac{d r}{\varepsilon^2}\,\frac{(1 - \varepsilon)^2}{\ln(d / (r\varepsilon))}$ for a constant $C > 0$ depending only on $\eta$. If in addition $r = d$, then $n \ge C\,\frac{d^2}{\varepsilon^2}(1 - \varepsilon)^2$ for a constant $C > 0$ depending only on $\eta$.
 
 ## Proof sketch
 
@@ -18,7 +18,6 @@ Construct a packing net of $\exp(\Omega(dr))$ rank-$r$ states at pairwise trace 
 
 ## Depends on
 
-- [Sample-efficient collective quantum state tomography](collective-quantum-state-tomography-sample-complexity.md)
 - [Trace norm and trace distance](../density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
 - [Positive-operator-valued measurements and the Born rule](../../quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
 

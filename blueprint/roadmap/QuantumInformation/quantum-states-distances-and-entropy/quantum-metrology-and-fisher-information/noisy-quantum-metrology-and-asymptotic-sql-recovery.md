@@ -16,7 +16,7 @@ Every smooth Kraus representation $\{\tilde{K}_j(\theta)\}$ defines a Stinesprin
 
 ## Depends on
 
-- [Heisenberg limit and GHZ-state saturation for unitary phase estimation](heisenberg-limit-and-ghz-saturation.md)
+- [Heisenberg limit for unitary phase estimation](heisenberg-limit-and-ghz-saturation.md)
 - [Data-processing monotonicity of quantum Fisher information](data-processing-monotonicity-of-quantum-fisher-information.md)
 
 ## Proof depends on

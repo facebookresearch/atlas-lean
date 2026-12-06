@@ -10,13 +10,13 @@ $$
 \mathbb{E}_{\boldsymbol{\theta}}\!\left[\frac{\partial C(\boldsymbol{\theta})}{\partial \theta_k}\right] = 0.
 $$
 
-**(2) Exponentially vanishing gradient variance.** (McClean–Boixo–Smelyanskiy–Babbush–Neven 2018, main text and Appendix I) With $d = 2^n$, the source gives the following leading-order expressions for the gradient variance:
+**(2) Exponentially vanishing gradient variance.** (McClean–Boixo–Smelyanskiy–Babbush–Neven 2018, Results and Supplementary Note 1) With $d = 2^n$, the source gives the following leading-order expressions for the gradient variance:
 
 - if $U_+$ forms a unitary $2$-design and $U_-$ does not, $\operatorname{Var}[\partial_{\theta_k} C] = -\frac{\operatorname{Tr}(O^2)}{2^{2n}}\operatorname{Tr}\bigl\langle [V_k, U_- \rho_0 U_-^\dagger]^2 \bigr\rangle_{U_-}$;
 - if $U_-$ forms a unitary $2$-design and $U_+$ does not, $\operatorname{Var}[\partial_{\theta_k} C] = -\frac{\operatorname{Tr}(\rho_0^2)}{2^{2n}}\operatorname{Tr}\bigl\langle [V_k, U_+^\dagger O U_+]^2 \bigr\rangle_{U_+}$;
 - if both are unitary $2$-designs, $\operatorname{Var}[\partial_{\theta_k} C] = 2\operatorname{Tr}(O^2)\operatorname{Tr}(\rho_0^2)\Bigl(\frac{\operatorname{Tr}(V_k^2)}{2^{3n}} - \frac{\operatorname{Tr}(V_k)^2}{2^{4n}}\Bigr)$.
 
-In each case the variance decays exponentially in $n$, so by Chebyshev's inequality $\Pr[|\partial_{\theta_k} C| \ge \delta] \le \operatorname{Var}[\partial_{\theta_k} C] / \delta^2$ decays exponentially in $n$ for every fixed $\delta > 0$.
+When $\|O\|$ and $\|V_k\|$ are bounded independently of $n$, the variance decays exponentially in $n$ in each case, so by Chebyshev's inequality $\Pr[|\partial_{\theta_k} C| \ge \delta] \le \operatorname{Var}[\partial_{\theta_k} C] / \delta^2$ decays exponentially in $n$ for every fixed $\delta > 0$.
 
 ## Proof sketch
 

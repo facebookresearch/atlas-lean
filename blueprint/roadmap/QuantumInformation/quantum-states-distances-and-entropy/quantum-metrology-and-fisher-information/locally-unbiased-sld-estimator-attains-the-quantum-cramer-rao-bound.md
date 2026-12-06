@@ -14,6 +14,10 @@ With $p_\theta(j) = \operatorname{Tr}(P_j \rho_\theta)$, $\sum_j \ell_j p_{\thet
 
 - [Attainability of the single-parameter quantum Cramér–Rao bound via SLD eigenbasis](attainability-of-single-parameter-quantum-cramer-rao-bound.md)
 
+## Proof depends on
+
+- [Attainability of the single-parameter quantum Cramér–Rao bound via SLD eigenbasis](attainability-of-single-parameter-quantum-cramer-rao-bound.md)
+
 ## Sources
 
 - S. L. Braunstein and C. M. Caves, *Statistical distance and the geometry of quantum states*, Phys. Rev. Lett. 72 (1994), 3439–3443, equations (12)–(14). <https://doi.org/10.1103/PhysRevLett.72.3439>
