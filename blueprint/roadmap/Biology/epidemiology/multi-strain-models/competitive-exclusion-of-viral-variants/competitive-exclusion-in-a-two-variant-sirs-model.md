@@ -29,7 +29,7 @@ In particular, a positive (coexistence) equilibrium exists only if $R_{01} = R_{
 
 At a coexistence equilibrium both $I_i' = 0$ with $I_i > 0$ force $\beta_i S^* = \gamma_i + \rho_i + d_{I_i}$ for $i=1,2$, so $S^*$ must equal both $\bar S$ and $\bar{\bar S}$, which happens iff $R_{01}=R_{02}$; the remaining equilibrium equations are then a single linear relation in $(I_1^*, I_2^*)$, giving a segment. Stability of $P_0$ follows from the next-generation matrix, which is diagonal with entries $R_{01}, R_{02}$. At $P_1$, the eigenvalue in the $I_2$ direction is $\beta_2\bar S - (\gamma_2+\rho_2+d_{I_2}) = (\gamma_2+\rho_2+d_{I_2})(R_{02}/R_{01} - 1)$, negative iff $R_{02} < R_{01}$; the remaining eigenvalues come from the single-variant SIRS subsystem, handled by Routh–Hurwitz. Over a finite epidemic wave the excluded variant can persist at appreciable levels for months, so observed "coexistence" in surveillance data is a transient, not an asymptotic, phenomenon.
 
-## Depends on
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
