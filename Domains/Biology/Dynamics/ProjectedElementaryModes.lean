@@ -31,7 +31,7 @@ projection", Algorithms for Molecular Biology 7 (2012) 17, Section "Flux cone pr
 
 @[expose] public section
 
-namespace WantedExt.Biology.ProjectedElementaryModesWanted
+namespace Domains.Biology.Dynamics.ProjectedElementaryModes
 
 open Matrix
 
@@ -173,4 +173,4 @@ public theorem exists_elementaryMode_of_projected_extremeRay {m p q : ℕ}
   refine ⟨e, b⁻¹, hem, inv_pos.mpr hbpos, ?_⟩
   rw [← hbe, smul_smul, inv_mul_cancel₀ hb0, one_smul]
 
-end WantedExt.Biology.ProjectedElementaryModesWanted
+end Domains.Biology.Dynamics.ProjectedElementaryModes

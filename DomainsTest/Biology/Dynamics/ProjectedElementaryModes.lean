@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.ProjectedElementaryModes
+import Domains.Biology.Dynamics.ProjectedElementaryModes
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
@@ -25,9 +25,9 @@ projection", Algorithms for Molecular Biology 7 (2012) 17, Section "Flux cone pr
 (Eqs. (1)–(9)) and Theorem 1, https://doi.org/10.1186/1748-7188-7-17, PMCID PMC3408373.
 -/
 
-namespace DomainsTest.Biology.ProjectedElementaryModes
+namespace DomainsTest.Biology.Dynamics.ProjectedElementaryModes
 
-open Matrix WantedExt.Biology.ProjectedElementaryModesWanted
+open Matrix Domains.Biology.Dynamics.ProjectedElementaryModes
 
 private def network : Matrix (Fin 1) (Fin 2 ⊕ Fin 2) ℝ :=
   fun _ => Sum.elim (fun _ => 1) (fun j => if j = 0 then -1 else 0)
@@ -183,4 +183,4 @@ example : redundantLift ∈ fluxCone network ∧
         have : Sum.inl (0 : Fin 2) ∈ Function.support discardedDirection := h.symm ▸ hi
         simp [discardedDirection, Function.mem_support] at this
 
-end DomainsTest.Biology.ProjectedElementaryModes
+end DomainsTest.Biology.Dynamics.ProjectedElementaryModes
