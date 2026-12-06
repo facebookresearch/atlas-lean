@@ -13,12 +13,14 @@ $$
 is exact. It is obtained as the [long exact cohomology sequence](long-exact-cohomology-sequence.md) is, from the
 complete (unrestricted) standard complex in all degrees $n \in \mathbb{Z}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Tate cohomology groups of a finite group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
   for $\hat H^n(G, -)$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Tate cohomology groups of a finite group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
   for the complex whose short exact sequence of complexes the snake lemma is applied to. Pinned Mathlib has the
