@@ -26,15 +26,11 @@ In BGV, the noise of a sum is the sum of the noises, and the noise of a tensored
 
 - [BGV and BFV ring ciphertexts](bgv-bfv-ciphertexts.md)
 - [Noise management along a BGV modulus chain](bgv-modulus-chain.md)
-- [Invariant noise of a BFV ciphertext](bfv-invariant-noise.md)
-- [Relinearization by gadget key switching](relinearization.md)
 
 ## Proof depends on
 
 - [BGV and BFV ring ciphertexts](bgv-bfv-ciphertexts.md)
 - [Noise management along a BGV modulus chain](bgv-modulus-chain.md)
-- [Invariant noise of a BFV ciphertext](bfv-invariant-noise.md)
-- [Relinearization by gadget key switching](relinearization.md)
 
 ## Sources
 
