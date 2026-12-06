@@ -1,10 +1,7 @@
 # Is Stationary Solution
 
-`π` is a stationary solution of the chemical master equation: a nonnegative
-function supported on `S` with total mass one (`HasSum π 1`) satisfying, at every
-state `x ∈ S`, the flux-balance form of `πQ = 0`: the outflow
-`π x * ∑ j, a j x` equals the inflow `∑ π(pred) * a(pred)` over the reactions
-with `prod j ≤ x`, each with its unique predecessor `predState N j x`.
-Given predecessor uniqueness and propensities that vanish without reactants,
-this is exactly `πQ(x) = ∑ y, π y * q y x = 0` with the rate matrix
-`q(x,y) = ∑ j, a j x * (1_{x+v_j}(y) - 1_x(y))`.
+`π` is a stationary solution of the chemical master equation of the stochastic reaction
+network `crn` on the state space `S`: `π ≥ 0`, `π` vanishes off `S`, `∑_x π(x) = 1`, and at every
+`x ∈ S` the flux out `π(x) ∑_j a_j(x)` equals the flux in `∑_j π(w_j) a_j(w_j)` over the reactions
+`j` with `prod_j ≤ x`, where `w_j = x - prod_j + src_j` is the state from which reaction `j` leads
+to `x` and `a_j` is the propensity of `crn`.

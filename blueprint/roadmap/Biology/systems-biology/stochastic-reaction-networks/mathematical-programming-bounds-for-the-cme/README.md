@@ -8,7 +8,6 @@
 - [Poly Eval](poly-eval.md)
 - [Poly Coeff](poly-coeff.md)
 - [Stoich Vec](stoich-vec.md)
-- [Pred State](pred-state.md)
 - [Is Stationary Solution](is-stationary-solution.md)
 - [G Poly](g-poly.md)
 - [Dot Trunc](dot-trunc.md)
