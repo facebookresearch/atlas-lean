@@ -1,6 +1,6 @@
 # Linear combination of unitaries (LCU): PREPARE and SELECT oracles
 
-To represent $A = \sum_{j=0}^{m-1} \alpha_j U_j$ ($\alpha_j > 0$, $\alpha = \sum_j \alpha_j$), LCU pairs a preparation unitary $\mathrm{PREP}|0^b\rangle = \sum_j \sqrt{\alpha_j/\alpha}|j\rangle$ with $\mathrm{SELECT} = \sum_j |j\rangle\langle j| \otimes U_j$, giving an exact $(\alpha, b, 0)$-block-encoding $\mathrm{PREP}^\dagger\,\mathrm{SELECT}\,\mathrm{PREP}$.
+To represent $A = \sum_{j=0}^{m-1} \alpha_j U_j$ ($\alpha_j > 0$, $\alpha = \sum_j \alpha_j$), LCU pairs a preparation unitary $\mathrm{PREP}|0^b\rangle = \sum_j \sqrt{\alpha_j/\alpha}|j\rangle$ with $\mathrm{SELECT} = \sum_j |j\rangle\langle j| \otimes U_j$.
 
 Let $\mathcal{H}$ be a finite-dimensional complex Hilbert space, let $m \ge 1$ and $b = \lceil \log_2 m \rceil$ (with ancilla space $\mathcal{H}_B = (\mathbb{C}^2)^{\otimes b}$ of dimension $2^b \ge m$), let $U_0, \dots, U_{m-1} \in U(\mathcal{H})$ be unitaries, and let $\alpha_0, \dots, \alpha_{m-1} > 0$ be positive weights (absorbing any phase of a complex coefficient into $U_j$) with $\ell_1$-norm $\alpha = \sum_{j=0}^{m-1} \alpha_j > 0$. Define the target operator $A = \sum_{j=0}^{m-1} \alpha_j U_j$.
 
@@ -18,13 +18,7 @@ $$
 \mathrm{SELECT}\,\bigl(|j\rangle \otimes |\psi\rangle\bigr) = |j\rangle \otimes \bigl(U_j |\psi\rangle\bigr) \qquad \forall\, 0 \le j < m,\; |\psi\rangle \in \mathcal{H}.
 $$
 
-Then $W = (\mathrm{PREP}^\dagger \otimes I_{\mathcal{H}})\,\mathrm{SELECT}\,(\mathrm{PREP} \otimes I_{\mathcal{H}})$ satisfies $(\langle 0^b| \otimes I_{\mathcal{H}})\,W\,(|0^b\rangle \otimes I_{\mathcal{H}}) = A / \alpha$, so $W$ is an exact $(\alpha, b, 0)$-block-encoding of $A$ succeeding on $|0^b\rangle \otimes |\psi\rangle$ with probability $\|A|\psi\rangle\|^2 / \alpha^2$.
-
 ## Depends on
-
-- [Block encoding](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
-
-## Proof depends on
 
 - [Block encoding](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
 

@@ -1,6 +1,6 @@
 # Higher-order Suzuki fractal product formulas
 
-Starting from the time-symmetric second-order Suzuki formula $S_2(t) = \prod_{\gamma=1}^\Gamma e^{-i(t/2) H_\gamma} \prod_{\gamma=\Gamma}^1 e^{-i(t/2) H_\gamma}$, the Suzuki fractal recursion $S_{2k}(t) = S_{2k-2}(u_k t)^2 S_{2k-2}((1 - 4 u_k) t) S_{2k-2}(u_k t)^2$ with $u_k = (4 - 4^{1/(2k-1)})^{-1}$ constructs symmetric fractal product formulas $S_{2k}(t)$ for every integer $k \ge 2$.
+Starting from the time-symmetric second-order Suzuki formula $S_2(t) = \prod_{\gamma=1}^\Gamma e^{-i(t/2) H_\gamma} \prod_{\gamma=\Gamma}^1 e^{-i(t/2) H_\gamma}$, the Suzuki fractal recursion $S_{2k}(t) = S_{2k-2}(u_k t)^2 S_{2k-2}((1 - 4 u_k) t) S_{2k-2}(u_k t)^2$ with $u_k = (4 - 4^{1/(2k-1)})^{-1}$ defines fractal product formulas $S_{2k}(t)$ for every integer $k \ge 2$.
 
 Let $H = \sum_{\gamma=1}^\Gamma H_\gamma$ ($\Gamma \ge 1$) be a finite sum of Hermitian operators on a finite-dimensional complex Hilbert space $\mathcal{H}$, and let $t \in \mathbb{R}$.
 
@@ -13,24 +13,18 @@ $$
 **(2) Fractal recursion for order $2k$.** For every integer $k \ge 2$, define the real coefficient
 
 $$
-u_k = \frac{1}{4 - 4^{1/(2k - 1)}} \in \left(\frac{1}{3},\, \frac{1}{4 - 4^{1/3}}\right]
+u_k = \frac{1}{4 - 4^{1/(2k - 1)}}
 $$
 
-(note $4 - 4^{1/(2k-1)} \ge 4 - 4^{1/3} > 2.41 > 0$ for all $k \ge 2$, so the denominator never vanishes and $1 - 4 u_k < 0$ introduces a negative backward time step), and define recursively
+and define recursively
 
 $$
 S_{2k}(t) = S_{2k-2}(u_k t)^2\, S_{2k-2}\bigl((1 - 4 u_k) t\bigr)\, S_{2k-2}(u_k t)^2.
 $$
 
-Each $S_{2k}(t)$ is unitary, time-symmetric ($S_{2k}(-t) S_{2k}(t) = I$), satisfies $4 u_k + (1 - 4 u_k) = 1$ and $4 u_k^{2k-1} + (1 - 4 u_k)^{2k-1} = 0$, and uses at most $2 \cdot 5^{k-1} \Gamma$ elementary matrix exponentials per step (fewer after merging adjacent identical-index exponentials).
-
 ## Depends on
 
 - [Finite-dimensional Hamiltonian simulation problem and query models](hamiltonian-simulation-problem.md)
-
-## Proof depends on
-
-- [Time evolution by a Hermitian Hamiltonian is unitary](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
 
 ## Sources
 

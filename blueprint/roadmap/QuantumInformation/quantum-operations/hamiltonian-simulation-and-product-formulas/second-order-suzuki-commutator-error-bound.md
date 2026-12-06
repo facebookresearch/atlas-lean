@@ -2,7 +2,7 @@
 
 For a finite sum of Hermitian matrices $H = \sum_{\gamma=1}^{\Gamma} H_\gamma$, the second-order symmetric Suzuki formula $S_2(t)$ cancels all $O(t^2)$ commutator errors and satisfies $\|S_2(t) - e^{-itH}\| \le \alpha_{\mathrm{comm}}^{(2)}\, |t|^3$, yielding $r = O\bigl((\alpha_{\mathrm{comm}}^{(2)})^{1/2} |t|^{3/2} / \varepsilon^{1/2}\bigr)$ steps for accuracy $\varepsilon$.
 
-Let $H = \sum_{\gamma=1}^{\Gamma} H_\gamma$ ($\Gamma \ge 1$) be a finite sum of Hermitian matrices on a finite-dimensional complex Hilbert space, and let $t \in \mathbb{R}$. Define the second-order nested-commutator constant
+Let $H = \sum_{\gamma=1}^{\Gamma} H_\gamma$ ($\Gamma \ge 1$) be a finite sum of Hermitian matrices on a finite-dimensional complex Hilbert space, and let $t \ge 0$. Define the second-order nested-commutator constant
 
 $$
 \alpha_{\mathrm{comm}}^{(2)} = \frac{1}{12} \sum_{\gamma_1 = 1}^{\Gamma} \left\| \left[ \sum_{\gamma_3 = \gamma_1 + 1}^{\Gamma} H_{\gamma_3},\; \left[ \sum_{\gamma_2 = \gamma_1 + 1}^{\Gamma} H_{\gamma_2},\; H_{\gamma_1} \right] \right] \right\| + \frac{1}{24} \sum_{\gamma_1 = 1}^{\Gamma} \left\| \left[ H_{\gamma_1},\; \left[ H_{\gamma_1},\; \sum_{\gamma_2 = \gamma_1 + 1}^{\Gamma} H_{\gamma_2} \right] \right] \right\|.
@@ -34,6 +34,7 @@ Apply the variation-of-parameters identity to $S_2(t) = \prod_{\gamma=\Gamma}^{1
 
 - [Variation-of-parameters representation for product-formula error](bch-integral-representation-and-trotter-error-variation-of-parameters.md)
 - [First-order Lie–Trotter multi-term commutator error bound](first-order-trotter-commutator-error-bound.md)
+- [Telescoping estimate for differences of powers in a normed ring](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md)
 
 ## Sources
 

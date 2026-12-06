@@ -4,7 +4,7 @@ No relativizing quantum algorithm solves sparse quantum linear systems in time $
 
 Let $\kappa \ge 2$ and consider the quantum linear systems problem: given an $O(1)$-sparse $N \times N$ Hermitian matrix $A$ with condition number $\le \kappa$ and $|b\rangle = |0\rangle$, estimate $\langle x | M | x \rangle$ to constant additive error $1/3$ for a local measurement $M$, where $|x\rangle = A^{-1}|b\rangle / \|A^{-1}|b\rangle\|$.
 
-(Harrow–Hassidim–Lloyd 2009, equations (6)–(8); arXiv:0811.3171v3, Theorem 2)
+(Harrow–Hassidim–Lloyd 2009, equations (6)–(8); arXiv:0811.3171v3, Theorem 4)
 
 Given black-box access to $T$ gates of an arbitrary quantum circuit $U_T \cdots U_1$ on $n$ qubits, there exists an explicit $O(1)$-sparse Feynman–Kitaev clock-encoded linear system of size $N = \Theta(T \cdot 2^n)$ with condition number $\kappa = \Theta(T)$ whose solution state $|x\rangle$ has $\Omega(1)$ overlap with the final circuit state $U_T \cdots U_1 |0^n\rangle$. Consequently, any $O(\kappa^{1-\delta})$-time quantum linear system solver would simulate arbitrary $T$-gate black-box quantum circuits in $O(T^{1-\delta})$ queries, violating the $\Omega(T)$ query lower bound for $T$-step sequential computation (e.g., $T$-bit parity).
 
