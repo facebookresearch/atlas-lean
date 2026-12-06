@@ -26005,6 +26005,7 @@
   "Domains/Biology/Ecology/MultichannelPartnerStrategies": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/MultiplayerZeroDeterminantStrategy": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "Domains/Biology/Ecology/NicholsonBailey": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
+  "Domains/Biology/Ecology/PhotosynthesisCompetition": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
   "Domains/Biology/Ecology/PublicGoodsDiffusion": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/RandomReactiveCooperation": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/ReactiveDonationGame": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
