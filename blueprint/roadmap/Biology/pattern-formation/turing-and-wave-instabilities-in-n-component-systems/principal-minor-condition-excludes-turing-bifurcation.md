@@ -12,7 +12,7 @@ $$\det(J - \mu D) = \sum_{S \subseteq \{1, \dots, n\}} (-\mu)^{|S|} \Bigl(\prod_
 
 with $M_\emptyset = 1$. Multiplying by $(-1)^n$, the term for $S$ becomes $\mu^{|S|} \prod_{i \in S} D_i \cdot (-1)^{n - |S|} M_{S^c} \ge 0$, and the term $S = \emptyset$ is $(-1)^n \det J > 0$ because a stable $J$ has $(-1)^n \det J > 0$. So $(-1)^n \det(J - \mu D) > 0$ for every $\mu > 0$. The theorem generalizes a result of Satnoianu et al. (2000) without assuming $J$ is S-stable, and says nothing about wave instabilities.
 
-Statement prerequisites:
+Background:
 
 - [Diffusion-driven instability (Turing 1952)](../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
 
