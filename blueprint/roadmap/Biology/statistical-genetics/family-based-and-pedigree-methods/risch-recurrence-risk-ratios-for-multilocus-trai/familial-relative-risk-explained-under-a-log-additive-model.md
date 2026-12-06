@@ -8,13 +8,13 @@ and the proportion of the familial risk explained by the loci is estimated by
 
 $$\lambda_g = \frac{\sum_{i=1}^{m} p_i (1 - p_i)\bigl(\hat\beta_i^2 - \tau_i^2\bigr)}{\ln \lambda}.$$
 
-## Depends on
-
-- [Multiplicative model: $\lambda_R$ is the product of the locus ratios](recurrence-ratio-pi.md)
-
 ## Expansion
 
 Under a multiplicative model the familial relative risk factorizes over independent loci, $\lambda_{\mathrm{loci}} = \prod_i \lambda_i$, so log familial risks add and the explained share is $\sum_i \ln \lambda_i / \ln \lambda$. For one locus with genotype count $G \in \{0, 1, 2\}$ and risk proportional to $e^{\beta G}$, the log-risk score has variance $2p(1-p)\beta^2$ under Hardy–Weinberg equilibrium; first-degree relatives share half of an additive score, so the covariance of their log-risks is $p(1-p)\beta^2$, and for a rare disease with small effects $\ln \lambda_i$ is approximately this covariance. The correction $\hat\beta_i^2 - \tau_i^2$ removes the upward bias of squared estimates, since $E[\hat\beta_i^2] = \beta_i^2 + \tau_i^2$ for an unbiased estimate. With an assumed familial relative risk of $4.93$ for myeloproliferative neoplasms, 17 GWAS loci were estimated to explain 18.4% of the familial relative risk.
+
+Statement prerequisites:
+
+- [Multiplicative model: $\lambda_R$ is the product of the locus ratios](recurrence-ratio-pi.md)
 
 ## Sources
 
