@@ -11,6 +11,7 @@ public import MathlibExt.AlgebraicTopology.StableInfinityCategoryModels
 public import MathlibExt.AlgebraicTopology.SpectraSource.AlgebraicTopology.Spectra.Stabilization
 public import MathlibExt.AlgebraicTopology.SpectraSource.CategoryTheory.Monoidal.Mod.Closed
 public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 
 /-!
@@ -90,6 +91,17 @@ def zeroSpectrumIsInitial : IsInitial zeroSpectrum := by
 def IsLevelTrivialFibration {E F : SymmetricSpectrum} (f : E ⟶ F) : Prop :=
   ∀ (n m : ℕ), HasLiftingProperty (SSet.boundary m).ι
     (((SymmetricSpectrum.evaluation n).map f).right)
+
+/-- The free image `F_n(∂Δ[m]₊ ⟶ Δ[m]₊)` of a pointed boundary inclusion has the left lifting
+property against every level trivial fibration: along the free/evaluation adjunction
+`freeAddBasepointAdjunction n`, the lifting problem becomes the `(n, m)` condition of
+`IsLevelTrivialFibration`. -/
+theorem free_addBasepoint_boundary_hasLiftingProperty (n m : ℕ) {X Y : SymmetricSpectrum}
+    (f : X ⟶ Y) (hf : IsLevelTrivialFibration f) :
+    HasLiftingProperty
+      ((PointedSSet.addBasepoint ⋙ SymmetricSpectrum.free n).map (SSet.boundary m).ι) f := by
+  rw [(SymmetricSpectrum.freeAddBasepointAdjunction n).hasLiftingProperty_iff]
+  exact hf n m
 
 /-- The source projective cofibration test uses the native initial free-spectrum map. -/
 def IsCofibrant (E : SymmetricSpectrum) : Prop :=
