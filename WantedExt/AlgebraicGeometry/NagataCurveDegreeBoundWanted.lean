@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-AMR-071-0013: Nagata's conjecture on curves. For n >= 10 very general points
+Nagata's conjecture on curves. For n >= 10 very general points
 with prescribed multiplicities m_i, any plane curve of degree d through them
 satisfies (sum m_i)^2 < n * d^2.
 -/
@@ -23,10 +23,6 @@ public import Batteries.Util.ProofWanted
 open scoped BigOperators LinearAlgebra.Projectivization
 
 namespace MathlibExt.AlgebraicGeometry.NagataCurveDegreeBoundWanted
-
-/-! Source record `AMR-071-0013`. The concrete projective-plane
-formulation (archived as Yong record OpenProblem7200013; see
-`SourceFormulations.json`) is the registered statement. -/
 
 /-- Homogeneous coordinates for the complex projective plane. -/
 abbrev CoordinateSpace := Fin 3 → ℂ
@@ -91,7 +87,7 @@ plane algebraic curve of the indicated degree. -/
 def IsEffectivePlaneCurve (d : ℕ) (F : PlanePolynomial) : Prop :=
   0 < d ∧ F ≠ 0 ∧ F.IsHomogeneous d
 
-/-- [AMR-071-0013] Nagata's conjectural degree bound for curves through
+/-- Nagata's conjectural degree bound for curves through
 very general complex plane points: the non-strict bound
 `(∑ i, mᵢ) / √r ≤ d`, including its strict form when all prescribed
 multiplicities are positive. -/
@@ -106,18 +102,25 @@ def conjecture : Prop :=
             (∑ i, (multiplicity i : ℝ)) / Real.sqrt (r : ℝ) < (d : ℝ)))
 
 /--
-Claimed to hold (unrefereed): The registered degree bounds follow from Tevelev's equal-multiplicity theorem by
-the classical rank-locus and cyclic-product reduction. Strictness is retained only in the
-registered positive-multiplicity scope. This records only the registered targets as externally
-resolved. Retained companion definitions are not promoted to proved or wanted assertions; no
-external proof was replayed or imported by this migration. Source: J. Tevelev, On OpenAI's proof
-of the Nagata conjecture, arXiv:2610.30050, Theorem A, https://arxiv.org/abs/2610.30050; OpenAI,
-Nagata's conjecture for plane curves (2026), Lemma 2.1 and proof (reduction to universal
-equal-multiplicity systems via closed incidence loci and Nagata's cyclic product),
-https://github.com/openai/math/blob/main/preprints/Nagatas-Conjecture-for-Plane-Curves-September-23-2026/main.pdf;
-C. Ciliberto, B. Harbourne, R. Miranda, J. Roe, Variations on Nagata's conjecture,
-arXiv:1202.0475, Conjecture 2.2.1, https://arxiv.org/abs/1202.0475. Moved from
-`OpenConjectures/AlgebraicGeometry/NagataCurveDegreeBound`.
+The statement that, for every `r ≥ 10` and very general configurations of `r` points of the complex
+projective plane, in the sense of `HoldsForVeryGeneral`: every effective plane curve of degree `d`
+whose multiplicity at the `i`-th point is at least `mᵢ` satisfies `(∑ mᵢ) / √r ≤ d`, and
+`(∑ mᵢ) / √r < d` when every `mᵢ` is positive.
+
+This is Nagata's conjecture: M. Nagata, *On the 14-th problem of Hilbert*, Amer. J. Math. 81 (1959),
+no. 3, 766–772. Ciliberto, Harbourne, Miranda and Roé (2013, introduction; read in
+arXiv:1202.0475v1) state that it is "still open for every non-square `n ≥ 10`": C. Ciliberto, B.
+Harbourne, R. Miranda and J. Roé, *Variations of Nagata's conjecture*, in *A celebration of
+algebraic geometry*, Clay Math. Proc. 18, Amer. Math. Soc., 2013, 185–203 (quoted from
+arXiv:1202.0475v1, introduction).
+
+OpenAI's preprint *Nagata's conjecture for plane curves* (OpenAI Math Release, 23 September 2026),
+an unrefereed manuscript, writes in its abstract: "We prove that a nonzero effective plane curve of
+degree `d` at `r ≥ 10` very general complex points has total multiplicity strictly less than `d√r`."
+Source:
+https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Nagatas-Conjecture-for-Plane-Curves-September-23-2026.
+J. Tevelev, *On OpenAI's proof of the Nagata conjecture*, arXiv:2610.30050 (2026), is an unrefereed
+expository account of that proof.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
