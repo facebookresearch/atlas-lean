@@ -8,6 +8,10 @@ The colouring compares a well-order with the lexicographic order: enumerate the 
 
 - [Partition relation for cardinals](partition-relation.md)
 
+## Proof depends on
+
+- [Cantor's theorem: no surjection from a set onto its power set](../../sets-functions-relations/functions-composition-and-inverses/cantor-power-set.md), for $\kappa^+ \le 2^\kappa$ in the consequence $\kappa^+ \not\to (\kappa^+, \kappa^+)^2$
+
 ## Sources
 
 - J. D. Monk, *Notes on Set Theory*, lecture notes, University of Colorado Boulder, edition of July 22, 2024, <http://euclid.colorado.edu/~monkd/full.pdf>: Chapter 24, Theorem 24.5 with its proof (using Theorem 21.5 on monotone sequences in lexicographic orders) and Corollary 24.6.
