@@ -18,17 +18,13 @@ the distance at which a particle aimed at the origin stops.
 
 The scattering centre is fixed, as for a target much heavier than the particle. For a target of finite mass $M$ the same relations hold in the centre-of-mass frame with $m$ replaced by $mM/(m + M)$, $u$ the relative speed and $\varphi$ the centre-of-mass angle.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Eccentricity vector of a state](../../classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/eccentricity-vector.md): with $\mu = -\kappa / m$, its conservation gives the orbit and the asymptotic directions
-
 ## Expansion
 
 Energy and angular momentum give $\tfrac12 m v^2 + \kappa / r = \tfrac12 m u^2$ and $|x \times \dot{x}| = u p$. The conserved eccentricity vector has magnitude $\varepsilon = \sqrt{1 + (2p/b)^2} > 1$, and the asymptotes make the angle $\pi - \varphi$ with $\cos\big((\pi - \varphi)/2\big) = 1/\varepsilon$, which gives part 1. At the apse $\dot{r} = 0$, so $r_{\min}^2 - b\, r_{\min} - p^2 = 0$, which gives part 2. Subgoals: conservation of the eccentricity vector for an inverse-square force of either sign, and the polar equation of the orbit with $\varepsilon > 1$.
+
+Proof prerequisites:
+
+- [Eccentricity vector of a state](../../classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/eccentricity-vector.md): with $\mu = -\kappa / m$, its conservation gives the orbit and the asymptotic directions
 
 ## Sources
 
