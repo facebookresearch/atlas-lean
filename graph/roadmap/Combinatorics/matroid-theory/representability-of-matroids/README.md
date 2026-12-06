@@ -27,6 +27,7 @@ Representations of matroids over division rings, by subspace arrangements and by
 - [Space eq bot of is Loop](space-eq-bot-of-is-loop.md)
 - [Is CArrangement iff](is-carrangement-iff.md)
 - [Is Multilinear Over iff exists c Arrangement](is-multilinear-over-iff-exists-c-arrange.md)
+- [Countable Shannon Entropy eq shannon Entropy](countable-shannon-entropy-eq-shannon-ent.md)
 - [Division Ring Representation](division-ring-representation.md)
 - [Is Representable Over](is-representable-over.md)
 - [Is Skew Linear](is-skew-linear.md)
