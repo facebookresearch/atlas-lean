@@ -6,11 +6,7 @@ Let $d \ge 1$ and $N \ge 1$ be integers, and let $(a_k)_{k \in \mathbb{Z}^d,\ |k
 
 $$F(x, t) = \sum_{\substack{k \in \mathbb{Z}^d \\ |k| \le N}} a_k e^{2\pi i (k \cdot x + |k|^2 t)}.$$
 
-Then for every $p \ge 2$ and every $\varepsilon > 0$ there exists a constant $C_{\varepsilon, d, p} > 0$ independent of $N$ and $(a_k)$ such that
-
-$$\|F\|_{L^p(\mathbb{T}^d \times \mathbb{T})} \le C_{\varepsilon, d, p} N^\varepsilon \left( \sum_{|k| \le N} |a_k|^2 \right)^{1/2} \qquad \text{for } 2 \le p \le \frac{2(d+2)}{d},$$
-
-and for $p \ge \frac{2(d+2)}{d}$,
+Then for every $p \ge \frac{2(d+2)}{d}$ and every $\varepsilon > 0$ there exists a constant $C_{\varepsilon, d, p} > 0$ independent of $N$ and $(a_k)$ such that
 
 $$\|F\|_{L^p(\mathbb{T}^d \times \mathbb{T})} \le C_{\varepsilon, d, p} N^{\frac{d}{2} - \frac{d+2}{p} + \varepsilon} \left( \sum_{|k| \le N} |a_k|^2 \right)^{1/2}.$$
 
@@ -24,6 +20,12 @@ None.
 
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 - [Bourgain–Demeter $\ell^2$ decoupling theorem for the paraboloid](bourgain-demeter-paraboloid-decoupling.md)
+
+## Expansion
+
+Derived here, not stated in the source (Bourgain–Demeter Theorem 2.4 covers only $p \ge \frac{2(d+2)}{d}$): for $2 \le p \le \frac{2(d+2)}{d}$, since $\mathbb{T}^d \times \mathbb{T}$ has measure $1$, the endpoint bound gives
+
+$$\|F\|_{L^p(\mathbb{T}^d \times \mathbb{T})} \le C_{\varepsilon, d, p} N^\varepsilon \left( \sum_{|k| \le N} |a_k|^2 \right)^{1/2}.$$
 
 ## Sources
 

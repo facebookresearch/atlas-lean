@@ -8,11 +8,11 @@ Let $M \in \{\mathbb{R}^d, \mathbb{T}^d\}$, let $h : \widehat{M} \to \mathbb{R}$
 
 $$\sup_{t \in \mathbb{R}} \|u(t)\|_{H^s(M)} \le C_b \|u\|_{X^{s,b}}.$$
 
-2. **Homogeneous linear estimate:** For every $b \in \mathbb{R}$ and $u_0 \in H^s(M)$,
+2. **Homogeneous linear estimate:** If $h$ is a polynomial, then for every $b \in \mathbb{R}$ and $u_0 \in H^s(M)$,
 
 $$\|\eta(t) S(t) u_0\|_{X^{s,b}} \le C_{\eta, b} \|u_0\|_{H^s(M)}.$$
 
-3. **Inhomogeneous Duhamel estimate:** If $1/2 < b \le 1$, then for every $F \in X^{s, b-1}(\mathbb{R} \times M)$,
+3. **Inhomogeneous Duhamel estimate:** If $h$ is a polynomial and $1/2 < b \le 1$, then for every $F \in X^{s, b-1}(\mathbb{R} \times M)$,
 
 $$\left\| \eta(t) \int_0^t S(t - t') F(t')\,dt' \right\|_{X^{s,b}} \le C_{\eta, b} \|F\|_{X^{s, b-1}}.$$
 
