@@ -171,9 +171,6 @@ delay of the base-$p$ expansion of $\gamma^{-1}$. Then $R(n + L) = R(n)$ for eve
 $n \ge D$, and $L \mid 2L'$ for all natural numbers $L' > 0$ and $N$ such that
 $R(n + L') = R(n)$ for every $n \ge N$.
 
-In particular $R$ has no linear term in $n$, and its minimal eventual period is $L$ when $L$ is
-odd and $L$ or $L/2$ when $L$ is even.
-
 Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
 *Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Corollary 6 (`integers-2026-A78-cor-6`). -/
