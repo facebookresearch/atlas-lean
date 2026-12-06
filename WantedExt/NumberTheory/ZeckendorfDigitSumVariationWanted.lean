@@ -26,6 +26,7 @@ public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckMarkovPathLaw
 
 /-!
 # Variation of the Zeckendorf sum of digits
@@ -55,6 +56,9 @@ either: it is proved in
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder`.
 The result `zeckAdicVariation_count_le` is not stated here either: it is proved in
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe`.
+The result `zeckMarkovPath_law` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckMarkovPathLaw`, where `zeckMarkovPath`
+is defined.
 -/
 
 namespace MetaMathlibExt
@@ -278,23 +282,6 @@ public theorem_wanted zeckOdometer_invariant_measure_phi_mixing (μ : Measure (�
     (hA0 : μ A ≠ 0) :
     |(ProbabilityTheory.cond μ A B).toReal - (μ B).toReal| ≤ 2 / Real.goldenRatio ^ (2 * k)
 
-/-- **The Zeckendorf Markov chain.** Let $\varphi$ be the golden ratio, and let $\psi(0, t) = 1$
-if $t < 1/\varphi^2$, $\psi(0, t) = 0$ otherwise, and $\psi(1, t) = 0$. For a real sequence
-$(u_n)_{n \ge 0}$, written $u_n = U_{n+2}$, the chain $(y_j)_{j \in \mathbb{N}}$ is the sequence in
-$\{0, 1\}$ with $y_0 = y_1 = 0$ and $y_j = \psi(y_{j-1}, U_j)$ for $j \ge 2$; that is,
-$y_{n+2} = 1$ exactly when $y_{n+1} = 0$ and $u_n < 1/\varphi^2$.
-
-The paper starts the chain at $y_1 = 0$; the extra digit $y_0 = 0$ matches the indexing of
-Zeckendorf-adic digit sequences.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Section 3.3 (the maps `ψ` and `(y_j)`). -/
-public noncomputable def zeckMarkovPath (u : ℕ → ℝ) : ℕ → Bool
-  | 0 => false
-  | 1 => false
-  | j + 2 => !zeckMarkovPath u (j + 1) && decide (u j < 1 / Real.goldenRatio ^ 2)
-
 /-- **The first step of the Zeckendorf Markov chain.** For every real sequence $(u_n)_{n \ge 0}$,
 the digit $y_2$ of the chain driven by $(u_n)$ is $1$ exactly when $u_0 < 1/\varphi^2$, where
 $\varphi$ is the golden ratio. In the paper's notation, where $u_n = U_{n+2}$, this says that
@@ -317,28 +304,6 @@ An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Inte
 public theorem zeckMarkovPath_succ_of_true (u : ℕ → ℝ) {j : ℕ}
     (h : zeckMarkovPath u (j + 1) = true) : zeckMarkovPath u (j + 2) = false := by
   simp [zeckMarkovPath, h]
-
-/-- **The Zeckendorf Markov chain has the invariant law.** Let $\mathbb{X}$ be the set of
-Zeckendorf-adic integers: the digit sequences $x \in \{0, 1\}^{\mathbb{N}}$ with $x_0 = x_1 = 0$
-and no two consecutive digits equal to $1$. Let $\mu$ be a probability measure on
-$\{0, 1\}^{\mathbb{N}}$ with $\mu(\mathbb{X}^c) = 0$ that is preserved by the odometer $T$. Let
-$(\Omega, \nu)$ be a probability space and let $(U_n)_{n \ge 0}$ be independent measurable real
-random variables on $\Omega$, each uniformly distributed on $[0, 1]$. Then the law under $\nu$ of
-the digit sequence $\omega \mapsto (y_j(\omega))_{j \in \mathbb{N}}$ of the Zeckendorf Markov chain
-driven by $(U_n(\omega))_{n \ge 0}$ is $\mu$.
-
-The paper indexes the uniform variables from $2$, writing $U_{n+2}$ for the $U_n$ here; the
-measure $\mu$ is the paper's $\mathbb{P}$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Lemma 20 (`jis-2024-24.3.2-lem-20`). -/
-public theorem_wanted zeckMarkovPath_law (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ]
-    (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ) {Ω : Type*}
-    [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν] (U : ℕ → Ω → ℝ)
-    (hU : ∀ j, Measurable (U j)) (hind : ProbabilityTheory.iIndepFun U ν)
-    (hunif : ∀ j, ν.map (U j) = volume.restrict (Set.Icc (0 : ℝ) 1)) :
-    ν.map (fun ω => zeckMarkovPath fun j => U j ω) = μ
 
 /-- **Ergodic averages of the variation for functions of polynomial growth.** Let $\mathbb{X}$ be
 the set of Zeckendorf-adic integers, $T$ the Zeckendorf odometer, and $\mathbb{P}$ a
