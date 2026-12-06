@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/EffectiveCofibrations.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "1d6ed7b1ec6896af2ff26f963b34f191df51e035fae48f4a7087bae683c4f8f6", "rationale": "Extract the original model-independent effective-cofibration condition and its pushout-equalizer construction, used by the original cellular-source record and by actual subcomplex constructions."}
+  ]
+}

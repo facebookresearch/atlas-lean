@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/RelativeCellMaps.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "2c48f57963999508adf2a65e342283ae48c827c27ad9067082be747a8ca2d55d", "rationale": "Extract the original relative-cell cofibration class comparison into a small generated-model module and import the canonical relative-cell property and actual generation data."}
+  ]
+}
