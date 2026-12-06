@@ -28,6 +28,7 @@ Applying $e^{-\Delta^2 \hat{n}}$ in the position representation uses the Mehler 
 
 ## Depends on
 
+- [Gottesman–Kitaev–Preskill code](gottesman-kitaev-preskill-code.md)
 - [GKP stabilizer commutation and logical Pauli algebra](gkp-stabilizer-commutation-and-logical-paulis.md)
 - [Weyl displacement operators and phase-space commutation relations](weyl-displacement-operators-and-phase-space-commutation.md)
 
