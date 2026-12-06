@@ -17,7 +17,7 @@ where $|S_m(k)|$ is the unsigned Stirling number of the first kind. The latent m
 - [Ewens sampling formula](../../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/ewens-prob.md)
 - [The Dirichlet law is stationary for parent-independent mutation](../../../../population-genetics/diffusion-theory/wright-fisher-diffusion-with-selection-and-mutat/dirichlet-stationary-law-for-parent-independent.md)
 - [Law of the number of alleles](../../../../detecting-selection/ewens-watterson-test/num-alleles-prob-eq.md)
-- [Bernoulli representation and central limit theorem for Ewens block counts](../../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/asymptotics-of-k-n-mean-theta-log-n-and-clt.md)
+- [Bernoulli representation of the number of blocks of the Chinese restaurant process](../../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/bernoulli-representation-of-the-number-of-blocks.md)
 
 ## Proof depends on
 
