@@ -52,19 +52,19 @@ example (x : point.{w}.obj dualStage) :
     diskContraction.hom.app dualStage (diskContraction.inv.app dualStage x) = x := by
   exact congrArg (fun f : point.{w} ⟶ point.{w} ↦ f.app dualStage x) diskContraction.inv_hom_id
 
-example (X : Presheaf.{w}) (Y : ReducedPresheaf.{w}) (f : X ⟶ Y.obj) :
+example (X : Presheaf.{w}) (Y : CoreducedPresheaf.{w}) (f : X ⟶ Y.obj) :
     shapeUnit.app X ≫ ((shapeAdjunction.homEquiv X Y).symm f).hom = f := by
   have h := (shapeAdjunction.homEquiv X Y).apply_symm_apply f
   rw [Adjunction.homEquiv_unit] at h
   exact h
 
-example (X : Presheaf.{w}) (Y : ReducedPresheaf.{w}) (f : shapeReflector.obj X ⟶ Y) :
+example (X : Presheaf.{w}) (Y : CoreducedPresheaf.{w}) (f : shapeReflector.obj X ⟶ Y) :
     (shapeAdjunction.homEquiv X Y).symm (shapeUnit.app X ≫ f.hom) = f := by
   have h := (shapeAdjunction.homEquiv X Y).symm_apply_apply f
   rw [Adjunction.homEquiv_unit] at h
   exact h
 
-noncomputable example : shapeMonad.{w}.Algebra ≌ ReducedPresheaf.{w} :=
+noncomputable example : shapeMonad.{w}.Algebra ≌ CoreducedPresheaf.{w} :=
   shapeMonad.algebraEquivalenceFixedPoints
 
 example {X Y Z : Presheaf.{w}} (f : X ⟶ Z) (g : Y ⟶ Z)

@@ -75,7 +75,8 @@ instance isReduced_reduction (A : CommAlgCat.{v} R) :
 instance epi_reductionUnit_app (A : CommAlgCat.{v} R) : Epi ((reductionUnit R).app A) :=
   ConcreteCategory.epi_of_surjective _ Ideal.Quotient.mk_surjective
 
-/-- An algebra map to a reduced algebra descends to the nilradical quotient of its source. -/
+/-- The nilradical quotient lift of `f : A ⟶ B` to the reduced algebra `B`, formed with
+`Ideal.Quotient.liftₐ`. On a residue class represented by `a : A`, it takes the value `f a`. -/
 def reductionLift [IsReduced B] (f : A ⟶ B) : (reductionFunctor R).obj A ⟶ B :=
   ofHom (Ideal.Quotient.liftₐ (nilradical A) f.hom fun _ hx ↦
     IsReduced.eq_zero _ ((mem_nilradical.mp hx).map f.hom))
@@ -166,8 +167,9 @@ instance isIso_reductionUnit_app (A : CommAlgCat.{v} R) [IsReduced A] :
       rw [← Category.assoc, reductionUnit_comp_lift (𝟙 A)]
       exact (Category.id_comp _).trans (Category.comp_id _).symm
 
-/-- The quotient of a reduced algebra by its nilradical is canonically isomorphic to the
-algebra itself. Applied to every reduction, these isomorphisms identify two reductions with one. -/
+/-- The natural isomorphism from double nilradical reduction to single reduction. Its inverse at
+`A` is `(reductionUnit R).app A_red`, where `A_red` is the reduction of `A`. Its forward map is
+`reductionLift (𝟙 A_red)`, sending the residue class of `a : A_red` to `a`. -/
 noncomputable def reductionIdempotence (R : Type u) [CommRing R] :
     reductionFunctor.{u, v} R ⋙ reductionFunctor R ≅ reductionFunctor R := by
   let η₂ := Functor.whiskerLeft (reductionFunctor.{u, v} R) (reductionUnit R)
