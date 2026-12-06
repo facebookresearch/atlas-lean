@@ -236,10 +236,14 @@ def smartTruncGE (h : _root_.Homotopy f g) (b : ℤ) :
     have hg := congr_hom (CochainComplex.πTruncGE_naturality g b) n
     simp only [HomologicalComplex.comp_f] at hf hg
     simp only [Preadditive.comp_add, Category.assoc]
-    rw [hf, hg, (K.πTruncGE b).comm n (n + 1),
-      CochainComplex.pi_smartTruncGEHomotopyHom,
-      ← Category.assoc, CochainComplex.pi_smartTruncGEHomotopyHom,
-      Category.assoc, (L.πTruncGE b).comm (n - 1) n]
+    have hd := congrArg
+      (fun z => z ≫ CochainComplex.smartTruncGEHomotopyHom h b (n + 1) n)
+      ((K.πTruncGE b).comm n (n + 1))
+    have hp := congrArg (fun z => z ≫ (L.truncGE b).d (n - 1) n)
+      (CochainComplex.pi_smartTruncGEHomotopyHom h b n (n - 1))
+    simp only [Category.assoc] at hd hp
+    rw [hf, hg, hd, CochainComplex.pi_smartTruncGEHomotopyHom,
+      hp, (L.πTruncGE b).comm (n - 1) n]
     have hh := h.comm n
     rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl),
       prevD_eq _ (show (ComplexShape.up ℤ).Rel (n - 1) n from by change n - 1 + 1 = n; omega)] at hh
@@ -300,8 +304,8 @@ theorem smartTruncLE_hom_naturality
   simp only [HomologicalComplex.comp_f] at ha hb
   simp only [Category.assoc]
   rw [Homotopy.smartTruncLE_hom_iota, ← Category.assoc, ha,
-    Category.assoc, hn n m, ← Homotopy.smartTruncLE_hom_iota_assoc,
-    Category.assoc, ← hb]
+    Category.assoc, hn n m, ← Homotopy.smartTruncLE_hom_iota_assoc]
+  exact congrArg (fun z => (h.smartTruncLE cut).hom n m ≫ z) hb.symm
 
 /-- Lower smart truncation preserves a degreewise naturality square between
 ambient homotopies, for all pairs of degrees. -/
@@ -319,9 +323,10 @@ theorem smartTruncGE_hom_naturality
   have ha := congr_hom (πTruncGE_naturality a cut) n
   have hb := congr_hom (πTruncGE_naturality b cut) m
   simp only [HomologicalComplex.comp_f] at ha hb
+  have hs := congrArg (fun z => z ≫ (L'.πTruncGE cut).f m) (hn n m)
+  simp only [Category.assoc] at hs
   rw [← Category.assoc, ha, Category.assoc, Homotopy.pi_smartTruncGE_hom,
-    hn n m, ← Category.assoc, ← Homotopy.pi_smartTruncGE_hom,
-    Category.assoc, hb]
+    hs, ← hb, ← Homotopy.pi_smartTruncGE_hom_assoc]
 
 /-- Homotopic ambient maps induce equal upper-truncated homology maps. -/
 theorem homologyMap_smartTruncLE_eq (h : _root_.Homotopy f g) (cut n : ℤ) :
