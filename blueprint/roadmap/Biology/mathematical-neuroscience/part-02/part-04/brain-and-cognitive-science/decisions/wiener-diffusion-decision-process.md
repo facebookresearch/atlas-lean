@@ -49,13 +49,11 @@ so a single 10 ms step is dominated by noise, while the deterministic part alone
 would take $0.06 / 0.2 = 0.3$ s to cover the distance $a - z$ to the upper
 boundary.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Standard Brownian motion](../../../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md).
-
-## Proof depends on
-
-None.
 
 ## Sources
 
