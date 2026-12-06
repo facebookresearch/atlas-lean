@@ -21,4 +21,4 @@ None.
 ## Sources
 
 - J. Piiper and P. Scheid, "Model for capillary-alveolar equilibration with special reference to $\mathrm{O}_2$ uptake in hypoxia", *Respiration Physiology* 46(3) (1981), 193–208, Section 2 (Bohr integration ODE), <https://doi.org/10.1016/0034-5687(81)90121-3>.
-- J. B. West, *Respiratory Physiology: The Essentials*, 9th ed., Lippincott Williams & Wilkins (2012), Chapter 3 (Fick's law and pulmonary capillary diffusion), <https://www.worldcat.org/oclc/744517226>.
+- J. B. West, *Respiratory Physiology: The Essentials*, 9th ed., Lippincott Williams & Wilkins (2012), Chapter 3 (Fick's law and pulmonary capillary diffusion).

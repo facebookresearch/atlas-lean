@@ -20,5 +20,5 @@ None.
 
 ## Sources
 
-- J. B. West, *Respiratory Physiology: The Essentials*, 9th ed., Lippincott Williams & Wilkins (2012), Chapter 5 (ventilation–perfusion equation and steady-state gas mass balance), <https://www.worldcat.org/oclc/744517226>.
+- J. B. West, *Respiratory Physiology: The Essentials*, 9th ed., Lippincott Williams & Wilkins (2012), Chapter 5 (ventilation–perfusion equation and steady-state gas mass balance).
 - J. Keener and J. Sneyd, *Mathematical Physiology II: Systems Physiology*, 2nd ed., Springer (2009), Chapter 14 (ventilation–perfusion ratio), <https://doi.org/10.1007/978-0-387-79388-7>.

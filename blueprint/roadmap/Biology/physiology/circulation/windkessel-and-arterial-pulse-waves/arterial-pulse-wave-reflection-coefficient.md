@@ -12,7 +12,7 @@ Impose the terminal boundary condition $p(0, t) = Z_L(\omega)\,q(0, t)$ with $Z_
 
 $$\Gamma(\omega) = \frac{Z_L(\omega) - Z_0}{Z_L(\omega) + Z_0}.$$
 
-**2. (Passivity bound.)** If $\operatorname{Re} Z_L(\omega) \ge 0$ (in particular, if $Z_L$ is any of the [Windkessel input impedances](windkessel-input-impedance-asymptotics.md)), then $|\Gamma(\omega)| \le 1$, with strict inequality $|\Gamma(\omega)| < 1$ whenever $\operatorname{Re} Z_L(\omega) > 0$, and zero reflection $\Gamma(\omega) = 0$ if and only if $Z_L(\omega) = Z_0$.
+**2. (Passivity bound.)** If $\operatorname{Re} Z_L(\omega) \ge 0$, then $|\Gamma(\omega)| \le 1$, with strict inequality $|\Gamma(\omega)| < 1$ whenever $\operatorname{Re} Z_L(\omega) > 0$, and zero reflection $\Gamma(\omega) = 0$ if and only if $Z_L(\omega) = Z_0$.
 
 **Proof sketch.** Evaluating $p(0, t) = Z_L q(0, t)$ yields $Z_0(P_+ + P_-) = Z_L(P_+ - P_-)$, hence $(Z_L + Z_0) P_- = (Z_L - Z_0) P_+$, proving (1). Writing $Z_L = Z_r + i Z_i$ with $Z_r, Z_i \in \mathbb{R}$, direct expansion gives
 
@@ -23,12 +23,10 @@ which is nonnegative for $Z_r \ge 0$ and strictly positive for $Z_r > 0$ because
 ## Depends on
 
 - [Moens–Korteweg pulse-wave velocity](moens-korteweg-pulse-wave-velocity.md)
-- [Input-impedance asymptotics of Windkessel models](windkessel-input-impedance-asymptotics.md)
 
 ## Proof depends on
 
 - [Moens–Korteweg pulse-wave velocity](moens-korteweg-pulse-wave-velocity.md)
-- [Input-impedance asymptotics of Windkessel models](windkessel-input-impedance-asymptotics.md)
 
 ## Sources
 
