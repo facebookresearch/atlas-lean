@@ -42,7 +42,7 @@ Hecke eigenvalues and their conjugation law for cusp forms. Proposition 5.5 uses
 case. The hypothesis here also covers noncuspidal eigenforms.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, Proposition 2.7, (2.7.2)–(2.7.4), and its proof, p. 512; the proof of
+7 (1974), 507–530, Proposition 2.7, (2.7.1)–(2.7.4), and its proof, p. 512; the proof of
 Proposition 5.5, p. 520. -/
 def IntegralModelWeightOne : Prop :=
   ∀ (N : ℕ) [NeZero N] (ε : DirichletCharacter ℂ N) (f : ModularForm (Gamma1 N) 1), f ≠ 0 →
