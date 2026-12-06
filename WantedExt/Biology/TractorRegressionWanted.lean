@@ -24,36 +24,58 @@ open scoped BigOperators
 
 open MathlibExt.Probability.Statistics.GLM
 
-/-- Intercept, local-ancestry dosages, ancestry-specific allele counts, and covariates.
-`none` indexes ancestry `0`; `some j` indexes additional ancestry `j + 2`.
-Ancestry `1` is the reference ancestry for local-ancestry dosage. -/
+/-- The columns of the Tractor design: the intercept, the local-ancestry dosage columns of ancestry
+`0` and of each additional ancestry `j + 2` (ancestry `1` is the dosage reference and has no
+column), one ancestry-specific allele-count column for each ancestry, and the covariates. Of the
+dosage columns, `none` is that of ancestry `0` and `some j` that of ancestry `j + 2`. Atkinson et
+al. (2021) state the two-way model logit[Y] = b0 + b1X1 + b2X2 + b3X3 + … + bkXk, with "X4–Xk ...
+other covariates, such as age, sex, the estimate of global ancestry", and remark that the model "is
+designed for a two-way admixed scenario but can be readily scaled to an arbitrary number of
+ancestries with the addition of terms". -/
 abbrev FullColumn (extra covariates : ℕ) :=
   Unit ⊕ (Option (Fin extra) ⊕ (Fin (extra + 2) ⊕ Fin covariates))
 
-/-- The nuisance columns retained when all ancestry-specific allele effects are zero. -/
+/-- The columns of the null model: the intercept, the local-ancestry dosage columns and the
+covariates, without the allele-count columns. Atkinson et al. (2021): "The significance of the risk
+allele is evaluated with a likelihood ratio test comparing the full model with a model fit without
+the risk allele". -/
 abbrev NullColumn (extra covariates : ℕ) :=
   Unit ⊕ (Option (Fin extra) ⊕ Fin covariates)
 
-/-- The ancestry represented by a local-ancestry column, omitting reference ancestry `1`. -/
+/-- The ancestry of a local-ancestry dosage column: ancestry `0` for the first dosage column
+(`none`) and ancestry `j + 2` for the column of additional ancestry `j + 2` (`some j`). Reference
+ancestry `1` has no dosage column. In the source's two-way model the one dosage column is X1;
+Atkinson et al. (2021): "X1 is the number of haplotypes of the index ancestry present at that locus
+for each individual". -/
 def dosageAncestry (extra : ℕ) : Option (Fin extra) → Fin (extra + 2)
   | none => 0
   | some j => ⟨j.val + 2, Nat.add_lt_add_right j.isLt 2⟩
 
-/-- Number of the individual's two phased haplotypes assigned to ancestry `r`. -/
+/-- Number of the individual's two phased haplotypes assigned to ancestry `r`. Atkinson et al.
+(2021): "X1 is the number of haplotypes of the index ancestry present at that locus for each
+individual". -/
 def ancestryDosage {n extra : ℕ} (ancestry : Fin n → Fin 2 → Fin (extra + 2))
     (i : Fin n) (r : Fin (extra + 2)) : ℕ :=
   (Finset.univ.filter fun h => ancestry i h = r).card
 
-/-- Risk-allele copies on the phased haplotypes assigned to ancestry `r`. -/
+/-- Number of the individual's phased haplotypes assigned to ancestry `r` that carry the risk
+allele. Atkinson et al. (2021): "X2 is the number of copies of the risk allele coming from the first
+ancestry, X3 is the number of copies coming from the second ancestry". -/
 def ancestryAlleleCount {n extra : ℕ} (ancestry : Fin n → Fin 2 → Fin (extra + 2))
     (risk : Fin n → Fin 2 → Bool) (i : Fin n) (r : Fin (extra + 2)) : ℕ :=
   (Finset.univ.filter fun h => ancestry i h = r ∧ risk i h = true).card
 
-/-- Ordinary diploid genotype allele count at the SNP. -/
+/-- Risk-allele count at the SNP: the number of the individual's two haplotypes that carry the risk
+allele. -/
 def genotypeAlleleCount {n : ℕ} (risk : Fin n → Fin 2 → Bool) (i : Fin n) : ℕ :=
   (Finset.univ.filter fun h => risk i h = true).card
 
-/-- Tractor design derived from phased ancestry calls, risk alleles, and fixed covariates. -/
+/-- The Tractor design matrix, with one row per individual `i`. Its entries are `1` in the intercept
+column; in the dosage column of ancestry `0`, or of additional ancestry `j + 2`, the number of the
+individual's haplotypes assigned to that ancestry; in the allele-count column of ancestry `r`, the
+number of haplotypes assigned to `r` that carry the risk allele; and in covariate column `j`, the
+covariate `x i j`. In the source's two-way model these are the columns 1, X1, X2, X3 and the
+covariates X4–Xk of logit[Y] = b0 + b1X1 + b2X2 + b3X3 + … + bkXk (Atkinson et al. (2021)). -/
 def tractorDesign {n extra covariates : ℕ}
     (ancestry : Fin n → Fin 2 → Fin (extra + 2)) (risk : Fin n → Fin 2 → Bool)
     (x : Fin n → Fin covariates → ℝ) : Matrix (Fin n) (FullColumn extra covariates) ℝ :=
@@ -63,8 +85,11 @@ def tractorDesign {n extra covariates : ℕ}
     | .inr (.inr (.inl r)) => ancestryAlleleCount ancestry risk i r
     | .inr (.inr (.inr j)) => x i j
 
-/-- Embed the null model by retaining nuisance coefficients and setting every allele effect
-to zero. In the two-ancestry case these are exactly the two removed coefficients. -/
+/-- Embed the null model: keep the intercept, dosage and covariate coefficients and set every
+allele-count coefficient to zero. In the two-ancestry case the zeroed coefficients are b2 and b3,
+the two removed by the source's "(two-degrees-of-freedom) model" test. Atkinson et al. (2021): "The
+significance of the risk allele is evaluated with a likelihood ratio test comparing the full model
+with a model fit without the risk allele". -/
 def nullCoefficients {extra covariates : ℕ} (γ : NullColumn extra covariates → ℝ) :
     FullColumn extra covariates → ℝ
   | .inl u => γ (.inl u)
@@ -72,10 +97,17 @@ def nullCoefficients {extra covariates : ℕ} (γ : NullColumn extra covariates 
   | .inr (.inr (.inl _)) => 0
   | .inr (.inr (.inr j)) => γ (.inr (.inr j))
 
-/-- A regression model specified by its phased SNP data. All coefficients range freely over
-the full column space. Binary responses are conditionally independent Bernoulli observations
-given this fixed design; continuous responses have the specified conditional mean and are fit
-by least squares. The removed parameter count is nominal, without a calibration assertion. -/
+/-- The Tractor regression model of phased data at a biallelic SNP, with linear predictor `η = X β`
+for the Tractor design `X` and a coefficient vector `β` over all its columns. For a binary phenotype
+the success probability of individual `i` is `σ(η i)`, so its log odds equal `η i`, and the outcomes
+are conditionally independent Bernoulli observations given the design. For a continuous phenotype
+the conditional mean is `η i` and the fit minimizes `∑ i, (y i - η i) ^ 2`. The likelihood-ratio
+statistic is twice the supremum over all coefficients of the Bernoulli log likelihood minus its
+supremum over the null coefficients, which set every allele-count coefficient to zero; the test
+removes `extra + 2` parameters. Each ancestry dosage is at most `2`, each ancestry's allele count is
+at most its dosage, and the allele counts sum to the genotype count. Atkinson et al. (2021) state
+the two-way model, whose association test compares "the full model with a model fit without the risk
+allele", the "(two-degrees-of-freedom) model". -/
 structure TractorRegressionModel (n extra covariates : ℕ)
     (ancestry : Fin n → Fin 2 → Fin (extra + 2)) (risk : Fin n → Fin 2 → Bool)
     (x : Fin n → Fin covariates → ℝ) where
@@ -138,7 +170,10 @@ calibration, identifiability, or attainment of a maximum is asserted.
 Continuous outcomes use the same predictor as their conditional mean and the least-squares
 objective. Each additional ancestry `j + 2` contributes one dosage column and one allele-count
 column, with ancestry `1` retained as the dosage reference. Covariates are indexed from zero here;
-in the two-ancestry formula covariate `j` corresponds to the page's `X_{j+4,i}`.
+in the two-ancestry formula covariate `j` corresponds to the page's `X_{j+4,i}`. Taking ancestry `0`
+as the index ancestry loses no generality: replacing X1 by 2 - X1 is absorbed by the intercept, and
+relabelling the two ancestries only renames b2 and b3, so neither the model nor the likelihood-ratio
+statistic changes.
 
 Source: E. G. Atkinson et al., "Tractor uses local ancestry to enable the inclusion of admixed
 individuals in GWAS and to boost power", Nature Genetics 53 (2021), 195–204, introductory model
