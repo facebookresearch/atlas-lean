@@ -2243,6 +2243,7 @@
   "WantedExt/LinearAlgebra/TyaglovSignPatternSpectrallyArbitraryAIMAnalysisProblem140Wanted": {"to": "LinearAlgebra/special-matrices", "title": "M-matrices and Hurwitz stability"},
   "WantedExt/Logic/AIMLogicProblem65Wanted": {"to": "Logic/model-theory", "title": "Koenigsmann's question on fields elementarily equivalent to the rationals"},
   "WantedExt/Logic/ALCSCCPlusPlusWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
+  "WantedExt/Logic/ALCTableauWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/ActionLogic": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/PositiveRelevantWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
