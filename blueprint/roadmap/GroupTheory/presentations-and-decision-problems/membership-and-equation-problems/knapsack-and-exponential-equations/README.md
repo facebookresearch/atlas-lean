@@ -2,6 +2,8 @@
 
 Knapsack problems and exponential equations ask whether a product of powers of given group elements, with unknown exponents, can equal a given element; these pages record groups where they are undecidable.
 
+- [Word Value](word-value.md)
+- [Interpret Factor](interpret-factor.md)
 - [Knapsack problem for a finitely generated group](knapsack-problem-for-a-group.md)
 - [A finitely presented group with decidable power problem but undecidable power problem of order two](decidable-power-problem-undecidable-order-two.md)
 - [Knapsack is undecidable for wreath products over the Heisenberg group](knapsack-undecidable-wreath-over-heisenberg.md)
