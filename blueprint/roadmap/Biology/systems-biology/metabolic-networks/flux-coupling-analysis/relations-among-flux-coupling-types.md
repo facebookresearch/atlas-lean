@@ -18,4 +18,4 @@ If $v_j = \lambda v_i$ with $\lambda \ne 0$ for all $v \in C$, then $v_i = 0$ ex
 
 ## Sources
 
-- A. Larhlimi, L. David, J. Selbig and A. Bockmayr, "F2C2: a fast tool for the computation of flux coupling in genome-scale metabolic networks", BMC Bioinformatics 13 (2012) 57, Definition 2 and the remarks after it, <https://doi.org/10.1186/1471-2105-13-57>, PMCID PMC3515416.
+- A. Larhlimi, L. David, J. Selbig and A. Bockmayr, "F2C2: a fast tool for the computation of flux coupling in genome-scale metabolic networks", BMC Bioinformatics 13 (2012) 57, Definition 2 and the remarks after it; transitivity of directional coupling: the remark after Observation 5 and Table 2, <https://doi.org/10.1186/1471-2105-13-57>, PMCID PMC3515416.
