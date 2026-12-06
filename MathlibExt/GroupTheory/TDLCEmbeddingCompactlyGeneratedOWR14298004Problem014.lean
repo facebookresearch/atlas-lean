@@ -518,18 +518,18 @@ private theorem single_injective (p : Nat.Primes) : Function.Injective (single p
 end
 
 /--
-Resolved false: Caprace and Cornulier constructed a second countable (hence `σ`-compact),
-topologically simple totally disconnected locally compact group `S` such that every continuous (or
-even abstract) homomorphism from `S` to a compactly generated locally compact group is trivial; `S`
-is nontrivial, so it admits no continuous injective homomorphism into a compactly generated TDLC
-group. Source: Open problems on TDLC-groups (I. Leary and I. Castellano), in Mini-Workshop:
-Homological aspects of TDLC-groups, Oberwolfach Reports 20 (2023), no. 55, p. 3135, Question 5, DOI
+Resolved false: there is a `σ`-compact Hausdorff totally disconnected locally compact group that
+admits no continuous injective homomorphism into any compactly generated TDLC group. The witness
+is the metabelian group of Section 3 of Caprace and Cornulier, a restricted product over the
+primes. Their Theorem 1.3 is a stronger result, not proved here: a second countable,
+topologically simple TDLC group every continuous (or even abstract) homomorphism of which to a
+compactly generated locally compact group is trivial.
+
+Source: Open problems on TDLC-groups (I. Leary and I. Castellano), in Mini-Workshop: Homological
+aspects of TDLC-groups, Oberwolfach Reports 20 (2023), no. 55, p. 3135, Question 5, DOI
 10.4171/OWR/2023/55; resolution: P.-E. Caprace and Y. Cornulier, On embeddings into compactly
-generated groups, Pacific J. Math. 269 (2014), 305-321, arXiv:1211.5509, Theorem 1.3: there exists a
-second countable (hence σ-compact), topologically simple totally disconnected l.c. group S such that
-every continuous (or even abstract) homomorphism of S to any compactly generated l.c. group is
-trivial; embedding = continuous injective homomorphism (Introduction),
-https://arxiv.org/abs/1211.5509.
+generated groups, Pacific J. Math. 269 (2014), 305-321, arXiv:1211.5509, Theorem 1.3, where an
+embedding is a continuous injective homomorphism (Introduction), https://arxiv.org/abs/1211.5509.
 -/
 public theorem sigmaCompactTDLCEmbedsInCompactlyGenerated_refuted :
     ¬ sigmaCompactTDLCEmbedsInCompactlyGenerated := by
