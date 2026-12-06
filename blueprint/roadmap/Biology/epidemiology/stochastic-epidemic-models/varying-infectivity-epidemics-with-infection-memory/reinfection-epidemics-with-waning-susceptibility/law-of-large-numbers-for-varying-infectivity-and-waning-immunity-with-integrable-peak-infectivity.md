@@ -1,6 +1,6 @@
 # Law of large numbers for varying infectivity and waning immunity with integrable peak infectivity
 
-**Model.** In a population of size $N$, individual $k$ carries, after its $i$-th infection, an i.i.d. pair of random càdlàg functions $(\lambda_{k,i},\gamma_{k,i})$ of the time since that infection: $\lambda\ge0$ is its infectivity and $\gamma\in[0,1]$ its susceptibility (a different pair $(\lambda_{k,0},\gamma_{k,0})$ describes the initial state, e.g. infected with probability $\bar I(0)$, otherwise fully susceptible). Infectivity and susceptibility do not overlap: $\inf\{t:\gamma(t)>0\}\ge\sup\{t:\lambda(t)>0\}$ a.s. With $\mathcal{A}^N_k(t)$ the age of the current infection and $B^N_k(t)$ the number of infections so far, the normalized force of infection and susceptibility are
+**Model.** In a population of size $N$, individual $k$ carries, after its $i$-th infection, an i.i.d. pair of random càdlàg functions $(\lambda_{k,i},\gamma_{k,i})$ of the time since that infection: $\lambda\ge0$ is its infectivity and $\gamma\in[0,1]$ its susceptibility (a different pair $(\lambda_{k,0},\gamma_{k,0})$ describes the initial state, e.g. infected with probability $\bar I(0)$, otherwise fully susceptible). Infectivity and susceptibility do not overlap: $\inf\{t:\gamma(t)>0\}\ge\sup\{t:\lambda(t)>0\}$ a.s. With $\mathcal{A}^N_k(t)$ the age of the current infection and $B^N_k(t)$ the number of infections so far (finitely many on every bounded time interval), the normalized force of infection and susceptibility are
 
 $$\bar{\mathfrak{F}}^N(t)=\frac1N\sum_k\lambda_{k,B^N_k(t)}(\mathcal{A}^N_k(t)),\qquad \bar{\mathfrak{S}}^N(t)=\frac1N\sum_k\gamma_{k,B^N_k(t)}(\mathcal{A}^N_k(t)),$$
 
@@ -12,14 +12,14 @@ $$\mathbb{E}[\lambda^*]<\infty,\qquad\mathbb{E}[\lambda_0^*]<\infty$$
 
 (earlier proofs assumed a deterministic bound $\lambda\le\lambda^*$).
 
-**Statement.** As $N\to\infty$, $(\bar{\mathfrak{S}}^N,\bar{\mathfrak{F}}^N)$ converges in probability, locally uniformly in time, to the unique solution of
+**Statement.** As $N\to\infty$, $(\bar{\mathfrak{S}}^N,\bar{\mathfrak{F}}^N)$ converges in probability, locally uniformly in time, to the unique solution, among càdlàg functions on $[0,\infty)$ with $\bar{\mathfrak{S}}(t)\in[0,1]$, $\bar{\mathfrak{F}}(t)\ge0$ and $\bar{\mathfrak{F}}$ integrable on every $[0,T]$, of
 
 $$\begin{aligned}
 \bar{\mathfrak{S}}(t)&=\mathbb{E}\Big[\gamma_0(t)e^{-\int_0^t\gamma_0(r)\bar{\mathfrak{F}}(r)dr}\Big]+\int_0^t\mathbb{E}\Big[\gamma(t-s)e^{-\int_s^t\gamma(r-s)\bar{\mathfrak{F}}(r)dr}\Big]\bar{\mathfrak{S}}(s)\bar{\mathfrak{F}}(s)\,ds,\\
 \bar{\mathfrak{F}}(t)&=\bar\lambda_0(t)+\int_0^t\bar\lambda(t-s)\,\bar{\mathfrak{S}}(s)\bar{\mathfrak{F}}(s)\,ds,
 \end{aligned}$$
 
-with $\bar\lambda=\mathbb{E}\lambda$, $\bar\lambda_0=\mathbb{E}\lambda_0$. With constant susceptibility $\gamma\equiv0$ after infection and $\gamma_0\equiv1$ for initially susceptible individuals this reduces to the varying-infectivity SIR model.
+with $\bar\lambda=\mathbb{E}\lambda$, $\bar\lambda_0=\mathbb{E}\lambda_0$. The source proves uniqueness among càdlàg functions, and every càdlàg solution satisfies these bounds (its Theorem 5). With constant susceptibility $\gamma\equiv0$ after infection and $\gamma_0\equiv1$ for initially susceptible individuals this reduces to the varying-infectivity SIR model.
 
 ## Expansion
 
