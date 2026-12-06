@@ -22,6 +22,7 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Revenue equivalence](integral-sum-payment-eq-of-truthful-util.md)
 - [Optimal auctions for regular distributions](remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
 - [Virtual surplus maximization is monotone](virtual-surplus-maximization-is-monotone.md)
+- [Multi-Item Revenue Maximization and Simple Mechanisms](multi-item-revenue-maximization/README.md)
 
 ## Related topics
 
