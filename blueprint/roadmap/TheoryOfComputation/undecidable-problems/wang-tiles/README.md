@@ -37,3 +37,7 @@ space–time diagrams of one-dimensional cellular automata, and the reductions f
 - [The center of a square](origin-mem-square.md)
 - [Membership in the Wang subshift](mem-subshift-iff.md)
 - [Compactness criterion for Wang tilings](exists-valid-iff-squares.md)
+- [Wang Tile](wang-tile-2.md)
+- [Tiling](tiling.md)
+- [Is Periodic](is-periodic.md)
+- [Is Valid Square](is-valid-square.md)
