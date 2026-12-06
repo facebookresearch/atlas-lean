@@ -12,7 +12,9 @@ $$X(V)=\overline{\operatorname{span}_{\mathbb R}\{e_v^*:v\in V\}}^{\|\cdot\|}\su
 
 with the operator norm inherited from the real continuous dual. This is the closed coordinate span, not a definition of the full dual and not a reflexivity assumption.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - Finitely supported real vectors, normed-space completion, and the continuous real dual with its operator norm.
 
