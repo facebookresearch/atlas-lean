@@ -35,13 +35,6 @@ Both matrices have rank $1$, column space spanned by $u_{\mathrm{tan}}(\theta_1)
 - [Kinematic singularities and frame invariance of rank deficiency](kinematic-singularities-and-frame-invariance-of-rank-deficiency.md)
 - [Damped least-squares inverse kinematics near singularities](damped-least-squares-inverse-kinematics-near-singularities.md)
 
-## Expansion
-
-Derived here, not stated in the sources:
-
-- Since $\sigma_1^2 + \sigma_2^2 = \operatorname{tr}(J J^\top) = 3 + 2\cos\theta_2$ and $\sigma_1 \sigma_2 = |\sin\theta_2|$, $\sigma_1 \ge \sqrt{(3 + 2\cos\theta_2)/2}$, hence $\|J^{-1}\|_2 = \sigma_1/|\sin\theta_2| \ge \sqrt{(3 + 2\cos\theta_2)/2}/|\sin\theta_2|$.
-- At the singular configurations, $J_\lambda^+$ maps $u_{\mathrm{tan}}(\theta_1)$ to a joint velocity of Euclidean norm $\sqrt{5}/(5 + \lambda^2)$ at $\theta_2 = 0$ and $1/(1 + \lambda^2)$ at $\theta_2 = \pi$, by the rank-$1$ singular value decompositions with nonzero singular values $\sqrt{5}$ and $1$.
-
 ## Sources
 
 - K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017, [doi:10.1017/9781316661239](https://doi.org/10.1017/9781316661239), Section 5.3, Singularity analysis of a planar arm, pp. 191–195.

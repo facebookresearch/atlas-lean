@@ -40,10 +40,6 @@ Hence each choice of $\theta_2^\pm$ uniquely determines $\theta_1^\pm \pmod{2\pi
 - [Planar two-link revolute arm kinematic model](planar-two-link-revolute-arm-kinematic-model.md)
 - [Jacobian determinant and manipulability of the planar two-link revolute arm](planar-two-link-revolute-arm-jacobian-determinant-and-manipulability.md)
 
-## Expansion
-
-Derived here, not stated in the sources: combined with $\det J = \sin\theta_2$ from the [Jacobian page](planar-two-link-revolute-arm-jacobian-determinant-and-manipulability.md), the two solutions at radius $r = \sqrt{2}$ have the maximal manipulability $|\det J| = 1$.
-
 ## Sources
 
 - K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017, [doi:10.1017/9781316661239](https://doi.org/10.1017/9781316661239), Section 6.1, Analytic inverse kinematics of a 2R planar arm, pp. 219–221.
