@@ -5,3 +5,4 @@
 - [Largest k for which all patterns appear among totient values](pat-num.md)
 - [Erdős Problem 415 (patterns in consecutive values of the totient function)](conjecture.md)
 - [The totient pattern-length ratio has no positive limit](conjecture-refuted.md)
+- [Erdős Problem 1003 (equal consecutive totient values)](equal-consecutive-totient-values.md)
