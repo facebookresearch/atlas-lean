@@ -2,13 +2,11 @@
 
 For a finite ground normal program $P$ over atoms $A$, a subset $U\subseteq A$ splits $P$ when every rule whose head lies in $U$ has all its positive and negative body atoms in $U$. This is a closure condition on rule syntax, not on an interpretation of the program.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite ground normal program and its rules](normal-logic-program.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
