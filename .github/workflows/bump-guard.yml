@@ -64,7 +64,7 @@ concurrency:
 jobs:
   guard:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       # Base code only: the PR's base branch under pull_request, the
       # merge group's base SHA under merge_group. Never check out the
@@ -405,7 +405,7 @@ jobs:
       # group come in one GraphQL query, retried on transient failures. It runs
       # nothing from the pull request or the group.
       #
-      # The app marks a pull request minutes after it opens (5 to 9 on 6 December
+      # The app marks a pull request minutes after it opens (5 to 11 on 6 December
       # 2026), after the run that the opening started has read its labels. So
       # until the app has given a verdict on the pull request, by the label or a
       # finished "Meta CLA Check", a pull request run reads it again every
@@ -444,7 +444,7 @@ jobs:
           QUEUE_REF = re.compile(r"refs/heads/gh-readonly-queue/.+/pr-([1-9][0-9]*)-[0-9a-f]{40}")
           MERGE_SUBJECT = re.compile(r"Merge pull request #([1-9][0-9]*) from \S")
           # How long a pull request run waits for the app's verdict, within the job's timeout.
-          WAIT_SECONDS = 600
+          WAIT_SECONDS = 900
           POLL_SECONDS = 30
 
 
