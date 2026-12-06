@@ -28,7 +28,7 @@ open Cslib.Automata.ωAcceptor
 Let `C(n)` be the least number such that every nondeterministic Büchi automaton
 with `n` states has a complement, recognizing `Σ^ω` minus its language, by a
 Büchi automaton with at most `C(n)` states. The rank-based upper bounds (as in
-`Cslib.BuchiComplementationWanted.buchi_complement_bounded_wanted`) show `C(n)`
+`Cslib.Automata.NA.Buchi.buchi_complement_bounded`) show `C(n)`
 is finite with `C(n) = 2^O(n log n)`; the statement below is Yan's matching
 lower bound `C(n) ≥ L(n)` for `n > 1`, where `L(n) = Θ((0.76n)^n)`, witnessed
 already over a seven-letter alphabet. Acceptance is the usual Büchi condition

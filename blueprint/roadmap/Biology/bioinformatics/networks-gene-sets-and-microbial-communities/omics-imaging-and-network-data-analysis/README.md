@@ -3,6 +3,7 @@
 Mathematical models for spatial, single-cell, metagenomic, mass-spectrometry and interaction-network data: lineage-traced trajectory inference, compositional differential abundance, persistent homology of cell populations and protein–ligand complexes, fragmentation-tree alignment, ontology annotations and network history inference.
 
 - [Consistent annotations in ontology DAGs](consistent-annotations-in-ontology-dags/README.md)
+- [Taxonomy of disease: two courses on counting and classification change](disease-taxonomy/README.md)
 - [Fragmentation tree alignment](fragmentation-tree-alignment/README.md)
 - [Opposition-distance persistent homology](opposition-distance-persistent-homology/README.md)
 - [Reference-taxa differential abundance](reference-taxa-differential-abundance/README.md)

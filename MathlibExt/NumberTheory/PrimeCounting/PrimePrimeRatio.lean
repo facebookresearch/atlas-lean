@@ -107,6 +107,14 @@ private lemma ppr_isEquivalent_mul_log {α : Type} {l : Filter α} {u v : α →
       (fun i => v i * Real.log (v i)) :=
   h.mul (h.log hv)
 
+/-- If `u : ι → ℝ` tends to `+∞` along `l`, then for every real constant `c`,
+`fun i => u i + c` is asymptotically equivalent to `u` along `l`. -/
+private lemma ppr_isEquivalent_add_const {ι : Type} {l : Filter ι} {u : ι → ℝ} (c : ℝ)
+    (hu : Filter.Tendsto u l Filter.atTop) :
+    Asymptotics.IsEquivalent l (fun i => u i + c) u :=
+  Asymptotics.IsEquivalent.refl.add_const_of_norm_tendsto_atTop
+    (tendsto_norm_atTop_atTop.comp hu)
+
 /-- **The `n`-th prime is asymptotic to `n log n`.** With the zero-based indexing of
 `Nat.nth Nat.Prime` (so `Nat.nth Nat.Prime 0 = 2`), the `n`-th prime, cast to `ℝ`, is
 asymptotically equivalent to `n * Real.log n` along `atTop`. This is the prime number theorem
@@ -142,11 +150,8 @@ public theorem nth_prime_isEquivalent_mul_log :
     exact (ppr_natCast_add_one_isEquivalent_nth_prime_div_log.symm.mul
       ppr_log_nth_prime_isEquivalent_log_add_one).congr_left hev
   have hbase : Asymptotics.IsEquivalent Filter.atTop
-      (fun k : ℕ => ((k : ℕ) : ℝ) + 1) (fun k : ℕ => ((k : ℕ) : ℝ)) := by
-    have hnorm : Filter.Tendsto (norm ∘ (fun k : ℕ => ((k : ℕ) : ℝ)))
-        Filter.atTop Filter.atTop :=
-      tendsto_norm_atTop_atTop.comp tendsto_natCast_atTop_atTop
-    exact Asymptotics.IsEquivalent.refl.add_const_of_norm_tendsto_atTop hnorm
+      (fun k : ℕ => ((k : ℕ) : ℝ) + 1) (fun k : ℕ => ((k : ℕ) : ℝ)) :=
+    ppr_isEquivalent_add_const 1 tendsto_natCast_atTop_atTop
   have h7b : Asymptotics.IsEquivalent Filter.atTop
       (fun k : ℕ => (((k : ℕ) : ℝ) + 1) * Real.log (((k : ℕ) : ℝ) + 1))
       (fun k : ℕ => ((k : ℕ) : ℝ) * Real.log ((k : ℕ) : ℝ)) :=
@@ -192,16 +197,10 @@ private lemma ppr_nth_prime_succ_isEquivalent :
       (fun n : ℕ => (((Nat.nth Nat.Prime n : ℕ)) : ℝ)) := by
   have hbase : Asymptotics.IsEquivalent Filter.atTop
       (fun n : ℕ => ((((n + 1 : ℕ))) : ℝ)) (fun n : ℕ => (((n : ℕ)) : ℝ)) := by
-    have hnorm : Filter.Tendsto (norm ∘ (fun n : ℕ => (((n : ℕ)) : ℝ)))
-        Filter.atTop Filter.atTop :=
-      tendsto_norm_atTop_atTop.comp tendsto_natCast_atTop_atTop
-    have h : Asymptotics.IsEquivalent Filter.atTop
-        (fun n : ℕ => (((n : ℕ)) : ℝ) + 1) (fun n : ℕ => (((n : ℕ)) : ℝ)) :=
-      Asymptotics.IsEquivalent.refl.add_const_of_norm_tendsto_atTop hnorm
     have hev : (fun n : ℕ => (((n : ℕ)) : ℝ) + 1) =ᶠ[Filter.atTop]
         (fun n : ℕ => ((((n + 1 : ℕ))) : ℝ)) :=
       Filter.Eventually.of_forall fun n => (Nat.cast_add_one n).symm
-    exact h.congr_left hev
+    exact (ppr_isEquivalent_add_const 1 tendsto_natCast_atTop_atTop).congr_left hev
   exact ppr_nth_prime_isEquivalent_of_isEquivalent Filter.tendsto_id hbase
 
 /-- The shifted index `Nat.nth Nat.Prime n - 1` tends to infinity. -/
@@ -223,33 +222,15 @@ private lemma ppr_nth_prime_sub_one_succ_isEquivalent :
     Asymptotics.IsEquivalent Filter.atTop
       (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) - 1 : ℕ)) : ℝ))
       (fun n : ℕ => (((Nat.nth Nat.Prime n - 1 : ℕ)) : ℝ)) := by
-  have hnorm : Filter.Tendsto (norm ∘ (fun n : ℕ => (((Nat.nth Nat.Prime n : ℕ)) : ℝ)))
-      Filter.atTop Filter.atTop :=
-    tendsto_norm_atTop_atTop.comp ppr_tendsto_nth_prime_cast_atTop
-  have hsucc_cast : Filter.Tendsto
-      (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) : ℕ)) : ℝ))
-      Filter.atTop Filter.atTop :=
-    ppr_tendsto_nth_prime_cast_atTop.comp (Filter.tendsto_add_atTop_nat 1)
-  have hnorm_succ : Filter.Tendsto
-      (norm ∘ (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) : ℕ)) : ℝ)))
-      Filter.atTop Filter.atTop :=
-    tendsto_norm_atTop_atTop.comp hsucc_cast
   have hsub : Asymptotics.IsEquivalent Filter.atTop
       (fun n : ℕ => (((Nat.nth Nat.Prime n : ℕ)) : ℝ) - 1)
       (fun n : ℕ => (((Nat.nth Nat.Prime n : ℕ)) : ℝ)) := by
-    have hadd : Asymptotics.IsEquivalent Filter.atTop
-        (fun n : ℕ => (((Nat.nth Nat.Prime n : ℕ)) : ℝ) + (-1))
-        (fun n : ℕ => (((Nat.nth Nat.Prime n : ℕ)) : ℝ)) :=
-      Asymptotics.IsEquivalent.refl.add_const_of_norm_tendsto_atTop hnorm
-    simpa [sub_eq_add_neg] using hadd
+    simpa [sub_eq_add_neg] using
+      ppr_isEquivalent_add_const (-1) ppr_tendsto_nth_prime_cast_atTop
   have hsub_succ : Asymptotics.IsEquivalent Filter.atTop
       (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) : ℕ)) : ℝ) - 1)
-      (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) : ℕ)) : ℝ)) := by
-    have hadd : Asymptotics.IsEquivalent Filter.atTop
-        (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) : ℕ)) : ℝ) + (-1))
-        (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) : ℕ)) : ℝ)) :=
-      Asymptotics.IsEquivalent.refl.add_const_of_norm_tendsto_atTop hnorm_succ
-    simpa [sub_eq_add_neg] using hadd
+      (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) : ℕ)) : ℝ)) :=
+    hsub.comp_tendsto (Filter.tendsto_add_atTop_nat 1)
   have hev1 : (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) : ℕ)) : ℝ) - 1)
       =ᶠ[Filter.atTop]
       (fun n : ℕ => (((Nat.nth Nat.Prime (n + 1) - 1 : ℕ)) : ℝ)) :=
@@ -267,6 +248,23 @@ end MetaMathlibExt
 
 namespace MetaMathlibExt
 
+/-- If `m → ∞` and `m' ~ m` (as reals), then `p (m n) / p (m' n) → 1`, where `p` is
+`Nat.nth Nat.Prime`. -/
+private lemma ppr_nth_prime_ratio_tendsto_one {m m' : ℕ → ℕ}
+    (hm : Filter.Tendsto m Filter.atTop Filter.atTop)
+    (h : Asymptotics.IsEquivalent Filter.atTop (fun n => (((m' n : ℕ)) : ℝ))
+      (fun n => (((m n : ℕ)) : ℝ))) :
+    Filter.Tendsto (fun n : ℕ =>
+      ((Nat.nth Nat.Prime (m n) : ℕ) : ℝ) / ((Nat.nth Nat.Prime (m' n) : ℕ) : ℝ))
+      Filter.atTop (nhds 1) := by
+  have hequiv := (ppr_nth_prime_isEquivalent_of_isEquivalent hm h).symm
+  have hne : ∀ᶠ n : ℕ in Filter.atTop, (((Nat.nth Nat.Prime (m' n) : ℕ)) : ℝ) ≠ 0 := by
+    filter_upwards with n
+    have hpos : (0 : ℝ) < (((Nat.nth Nat.Prime (m' n) : ℕ)) : ℝ) :=
+      Nat.cast_pos.mpr (Nat.prime_nth_prime (m' n)).pos
+    exact ne_of_gt hpos
+  exact (Asymptotics.isEquivalent_iff_tendsto_one hne).mp hequiv
+
 /-- **Ratio of consecutive zero-based prime-indexed primes tends to one.** Let
 $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, $\dots$ be the primes in increasing order, indexed from zero,
 and let $q_n = p_{p_n}$. Then $q_n / q_{n+1} \to 1$ as $n \to \infty$. -/
@@ -274,25 +272,8 @@ public theorem primePrimes_ratio_tendsto_one' :
     Filter.Tendsto (fun n : ℕ =>
       ((Nat.nth Nat.Prime (Nat.nth Nat.Prime n) : ℕ) : ℝ) /
       ((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1)) : ℕ) : ℝ))
-      Filter.atTop (nhds 1) := by
-  have hequiv := (ppr_nth_prime_isEquivalent_of_isEquivalent
-    ppr_tendsto_nth_prime_atTop ppr_nth_prime_succ_isEquivalent).symm
-  have hne : ∀ᶠ n : ℕ in Filter.atTop,
-      (((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1)) : ℕ)) : ℝ) ≠ 0 := by
-    filter_upwards with n
-    have hprime : (Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1))).Prime :=
-      Nat.prime_nth_prime _
-    have hpos : (0 : ℝ) < (((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1)) : ℕ)) : ℝ) :=
-      Nat.cast_pos.mpr hprime.pos
-    exact ne_of_gt hpos
-  have hlim := (Asymptotics.isEquivalent_iff_tendsto_one hne).mp hequiv
-  have heq : ((fun n : ℕ => (((Nat.nth Nat.Prime (Nat.nth Nat.Prime n) : ℕ)) : ℝ)) /
-      (fun n : ℕ => (((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1)) : ℕ)) : ℝ)))
-      = (fun n : ℕ => (((Nat.nth Nat.Prime (Nat.nth Nat.Prime n) : ℕ)) : ℝ) /
-        (((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1)) : ℕ)) : ℝ)) :=
-    funext fun n => Pi.div_apply _ _ n
-  rw [heq] at hlim
-  exact hlim
+      Filter.atTop (nhds 1) :=
+  ppr_nth_prime_ratio_tendsto_one ppr_tendsto_nth_prime_atTop ppr_nth_prime_succ_isEquivalent
 
 /--
 **Ratio of consecutive prime-indexed primes tends to one.** Let $p_1 = 2$, $p_2 = 3$, $p_3 = 5$,
@@ -305,29 +286,9 @@ public theorem primePrimes_oneBased_ratio_tendsto_one :
     Filter.Tendsto (fun n : ℕ =>
       ((Nat.nth Nat.Prime (Nat.nth Nat.Prime n - 1) : ℕ) : ℝ) /
       ((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1) - 1) : ℕ) : ℝ))
-      Filter.atTop (nhds 1) := by
-  have hequiv := (ppr_nth_prime_isEquivalent_of_isEquivalent
-    ppr_tendsto_nth_prime_sub_one_atTop
-    ppr_nth_prime_sub_one_succ_isEquivalent).symm
-  have hne : ∀ᶠ n : ℕ in Filter.atTop,
-      (((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1) - 1) : ℕ)) : ℝ) ≠ 0 := by
-    filter_upwards with n
-    have hprime : (Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1) - 1)).Prime :=
-      Nat.prime_nth_prime _
-    have hpos : (0 : ℝ) <
-        (((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1) - 1) : ℕ)) : ℝ) :=
-      Nat.cast_pos.mpr hprime.pos
-    exact ne_of_gt hpos
-  have hlim := (Asymptotics.isEquivalent_iff_tendsto_one hne).mp hequiv
-  have heq : ((fun n : ℕ =>
-      (((Nat.nth Nat.Prime (Nat.nth Nat.Prime n - 1) : ℕ)) : ℝ)) /
-      (fun n : ℕ =>
-        (((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1) - 1) : ℕ)) : ℝ)))
-      = (fun n : ℕ => (((Nat.nth Nat.Prime (Nat.nth Nat.Prime n - 1) : ℕ)) : ℝ) /
-        (((Nat.nth Nat.Prime (Nat.nth Nat.Prime (n + 1) - 1) : ℕ)) : ℝ)) :=
-    funext fun n => Pi.div_apply _ _ n
-  rw [heq] at hlim
-  exact hlim
+      Filter.atTop (nhds 1) :=
+  ppr_nth_prime_ratio_tendsto_one ppr_tendsto_nth_prime_sub_one_atTop
+    ppr_nth_prime_sub_one_succ_isEquivalent
 
 /--
 **Broughan–Barnett ratio limit, zero-based form.** Assume that there are infinitely many primes
