@@ -22954,6 +22954,7 @@
   "WantedExt/Biology/SurvivalOfFlattestWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/ThreeReactionJacobianOrientationWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Oscillatory cores of reaction networks"},
   "WantedExt/Biology/ThreeRegimeDosingWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
+  "WantedExt/Biology/TraceNormalizedWishartWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
   "WantedExt/Biology/SwitchingLotkaVolterraWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/TKF91TreeWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Models, alignment and identifiability"},
   "WantedExt/Biology/TreeDietWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Tree-diet treewidth reduction"},
