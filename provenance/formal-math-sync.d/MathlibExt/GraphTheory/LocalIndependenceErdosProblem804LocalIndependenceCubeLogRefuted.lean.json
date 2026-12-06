@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/LocalIndependenceErdosProblem804LocalIndependenceCubeLogRefuted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c6be39a8d755a94670f80920a945ccb3ebe4ebbfcdc0b03bdd2834305cd61461", "rationale": "Moved `HasLocalIndependence`, `localIndependenceCubeLog` from WantedExt/GraphTheory/LocalIndependenceErdosProblem804Wanted.lean when `localIndependenceCubeLog_refuted` was proved, preserving their names, definitions and statements."}
+  ]
+}
