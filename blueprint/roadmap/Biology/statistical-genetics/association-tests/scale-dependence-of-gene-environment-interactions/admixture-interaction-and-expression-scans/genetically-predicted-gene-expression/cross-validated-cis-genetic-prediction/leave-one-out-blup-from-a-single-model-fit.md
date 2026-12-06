@@ -20,17 +20,6 @@ $$y_{k,\,\mathrm{cvBLUP}} = \frac{y_{k,\,\mathrm{BLUP}} - H_{kk}\,\tilde y_k}{1 
 so the whole collection of out-of-sample predictions follows from one fit, in time linear in $N$
 once $H$ is available.
 
-## Depends on
-
-- [Best linear unbiased predictor of genetic effects](../../../../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/blup.md): $y_{\mathrm{BLUP}} = \hat\sigma_g^2 K \hat V^{-1}(y - X\hat\beta)$
-- [Marginal phenotypic covariance matrix](../../../../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/v.md): $V = \sigma_g^2 K + \sigma_\epsilon^2 I_N$
-- [Generalized least-squares estimator](../../../../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/gls.md): the covariate effects $\hat\beta$
-
-## Proof depends on
-
-- [BLUP is the conditional expectation](../../../../../../quantitative-genetics/linear-mixed-models-and-blup/cond-exp-mixed-model.md): the left-out prediction is the BLUP from the other $N - 1$ individuals
-- [Gaussian conditioning (Schur complement)](../../../../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): the Schur-complement form of that conditional mean
-
 ## Expansion
 
 The identity is the mixed-model analogue of the classical leave-one-out shortcut for linear
@@ -42,6 +31,17 @@ correlation. Applied to expression data with $Z$ restricted to variants cis to a
 predicted cis-genetic component per gene that can be tested against the expression of every distant
 gene, replacing a variant-by-gene scan with a gene-by-gene one and reducing the number of
 hypotheses by orders of magnitude.
+
+Statement prerequisites:
+
+- [Best linear unbiased predictor of genetic effects](../../../../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/blup.md): $y_{\mathrm{BLUP}} = \hat\sigma_g^2 K \hat V^{-1}(y - X\hat\beta)$
+- [Marginal phenotypic covariance matrix](../../../../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/v.md): $V = \sigma_g^2 K + \sigma_\epsilon^2 I_N$
+- [Generalized least-squares estimator](../../../../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/gls.md): the covariate effects $\hat\beta$
+
+Proof prerequisites:
+
+- [BLUP is the conditional expectation](../../../../../../quantitative-genetics/linear-mixed-models-and-blup/cond-exp-mixed-model.md): the left-out prediction is the BLUP from the other $N - 1$ individuals
+- [Gaussian conditioning (Schur complement)](../../../../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): the Schur-complement form of that conditional mean
 
 ## Sources
 
