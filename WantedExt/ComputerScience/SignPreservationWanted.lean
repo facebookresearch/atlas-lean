@@ -31,7 +31,8 @@ structure Round (n : ℕ) where
 def step {n : ℕ} (b : Fin n → Option Bool) (r : Round n) : Fin n → Option Bool :=
   fun i => if i = r.cell then some r.sign else if i ∈ r.removed then none else b i
 
-/-- Replay begins with every cell empty. -/
+/-- The board after a history `h`: start from the board with every cell empty and apply the
+rounds of `h` in order, each emptying its removed cells and then placing its sign. -/
 def board {n : ℕ} (h : List (Round n)) : Fin n → Option Bool :=
   h.foldl step (fun _ => none)
 
@@ -52,8 +53,10 @@ def PointerStrategy (n s : ℕ) (original : Bool) :=
     ∀ (h : History n s) (j : Fin n), p h = some j →
       board h.val j = none ∧ (original = true → ∀ r ∈ h.val, j ≠ r.cell)}
 
-/-- The labeler observes the history and selected cell, then chooses removals and a sign.
-The original game requires removal of the entire eligible set. -/
+/-- The labeler observes the history and the selected cell, then chooses which eligible signs
+to remove (minus signs strictly to the left of the selected cell and plus signs strictly to
+its right, on the board after the history) and the sign to place. In the original game it
+removes every eligible sign. -/
 def LabelerStrategy (n s : ℕ) (original : Bool) :=
   {l : History n s → Fin n → Finset (Fin n) × Bool //
     ∀ (h : History n s) (j : Fin n),
