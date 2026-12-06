@@ -43,7 +43,6 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Fintype.Pi
 public import MathlibExt.Combinatorics.SimpleGraph.CartesianGridOpposability
@@ -54,6 +53,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.SnortOppositions
 public import MathlibExt.Combinatorics.SimpleGraph.StrongGridOpposability
 public import MathlibExt.GameTheory.SnortAlmostOppositionStrategy
 public import MathlibExt.GameTheory.SnortBishopGraph
+public import MathlibExt.GameTheory.SnortFirework
 public import MathlibExt.GameTheory.SnortKnightGraph
 public import MathlibExt.GameTheory.SnortOppositionStrategy
 public import MathlibExt.GraphTheory.SnortOppositionsExistsLargeTreeSnortSecondPlayerWins
@@ -63,21 +63,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 variable {V W : Type*}
-
-/-- **Snort response pairs.** In Snort on a finite graph $G$, a pair $(u, v)$ of vertices is a
-response pair if $u \neq v$, $u$ and $v$ are not adjacent (so the first player colouring $u$ and
-the second answering $v$ is legal), and the first player, now to move, loses from the position
-in which the first player has coloured $u$ and the second player has coloured $v$.
-
-The outcome is computed with a bound of $|V(G)| - 2$ further moves, the number of uncoloured
-vertices, so the bound never cuts the game short.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Section 3 (response
-pair). -/
-def IsSnortResponsePair [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (u v : V) : Prop :=
-  u ≠ v ∧ ¬ G.Adj u v ∧ snortMoverWins G (Fintype.card V - 2) {u} {v} = false
 
 /-- **King's graph.** For natural numbers $n$ and $m$, the king's graph of the $n \times m$
 board is the simple graph whose vertices are the pairs $(i, j)$ with $0 \le i < n$ and
@@ -127,20 +112,6 @@ check of `queenGraph` and `SimpleGraph.rookGraph`. -/
 theorem snort_two_by_two :
     SnortFirstPlayerWins (queenGraph 2 2) ∧ SnortSecondPlayerWins (SimpleGraph.rookGraph 2 2) := by
   unfold SnortFirstPlayerWins SnortSecondPlayerWins; decide
-
-/-- **Fireworks preserve second-player wins in Snort.** Let $G$ be a finite simple graph and let
-$(u, v)$ be a response pair of $G$ whose distance in $G$ is at least $3$ (infinite distance,
-when $u$ and $v$ lie in different components, is allowed). If the second player wins Snort on
-$G$, then for every natural number $n$ at least the number $|V(G)|$ of vertices of $G$, the
-second player wins Snort on the $n$-firework of $G$ at $(u, v)$.
-
-Source: Ashmore, Austin, Davies, Dyer, Kellough, *On Graph Automorphisms
-Related to SNORT*, INTEGERS 26 (2026), Article G2, Theorem 4. -/
-public theorem_wanted snortSecondPlayerWins_firework [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) (hG : SnortSecondPlayerWins G)
-    (huv : IsSnortResponsePair G u v) (hdist : 3 ≤ G.edist u v) (n : ℕ)
-    (hn : Fintype.card V ≤ n) [DecidableRel (firework G u v n).Adj] :
-    SnortSecondPlayerWins (firework G u v n)
 
 /-- **First player wins Peaceable Kings.** For all natural numbers $n \ge 1$ and $m \ge 1$, the
 first player wins Snort on the king's graph of the $n \times m$ board (the Peaceable Kings game).

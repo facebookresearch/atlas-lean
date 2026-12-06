@@ -113,6 +113,21 @@ theorem sign_mul_sign_eq_ite (a b : Bool) :
     (sign a : ℝ) * sign b = if b = a then 1 else -1 := by
   cases a <;> cases b <;> simp [sign]
 
+/-- **The reweighted mass along a hypothesis**: for weights `D` summing to `1`, a hypothesis `h`
+and a step `a`, `∑ᵢ D i exp (-a yᵢ h(xᵢ)) = (1 - ε) exp (-a) + ε exp a`, where `ε` is the
+weighted error of `h` under `D`. -/
+theorem sum_mul_exp_eq (y : Fin m → Bool) {D : Fin m → ℝ} (hD : ∑ i, D i = 1)
+    (h : Fin m → Bool) (a : ℝ) :
+    ∑ i, D i * exp (-a * ((sign (y i) : ℝ) * sign (h i))) =
+      (1 - err y D h) * exp (-a) + err y D h * exp a := by
+  have hcorrect : ∑ i, (if h i = y i then D i else 0) = 1 - err y D h := by
+    rw [err, ← hD, eq_sub_iff_add_eq, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => by split_ifs <;> simp
+  rw [← hcorrect, err, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [sign_mul_sign_eq_ite]
+  split_ifs <;> simp
+
 /-- **The normalizer of a round is $2\sqrt{\varepsilon(1 - \varepsilon)}$.** Let $y$ be labels on
 $m$ training points, $D$ real weights on the points with $\sum_i D(i) = 1$, and $h$ predictions
 whose weighted training error $\varepsilon$ under $D$ satisfies $0 < \varepsilon < 1$. Then the
@@ -122,14 +137,8 @@ theorem normalizer_eq (y : Fin m → Bool) {D : Fin m → ℝ} (hD : ∑ i, D i 
     (h : Fin m → Bool) (h0 : 0 < err y D h) (h1 : err y D h < 1) :
     normalizer y D h = 2 * sqrt (err y D h * (1 - err y D h)) := by
   set ε := err y D h with hε
-  have hcorrect : ∑ i, (if h i = y i then D i else 0) = 1 - ε := by
-    rw [hε, err, ← hD, eq_sub_iff_add_eq, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ => by split_ifs <;> simp
-  have hsplit : normalizer y D h = (1 - ε) * exp (-alpha ε) + ε * exp (alpha ε) := by
-    rw [normalizer, ← hcorrect, hε, err, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [sign_mul_sign_eq_ite]
-    split_ifs <;> simp
+  have hsplit : normalizer y D h = (1 - ε) * exp (-alpha ε) + ε * exp (alpha ε) :=
+    sum_mul_exp_eq y hD h (alpha ε)
   have ha : 0 < sqrt ε := sqrt_pos.2 h0
   have hb : 0 < sqrt (1 - ε) := sqrt_pos.2 (by linarith)
   have he : exp (alpha ε) = sqrt (1 - ε) / sqrt ε := by
@@ -142,6 +151,11 @@ theorem normalizer_eq (y : Fin m → Bool) {D : Fin m → ℝ} (hD : ∑ i, D i 
   field_simp
   nlinarith [h1, h2]
 
+/-- For every real `x`, `2 √x = √(4 x)`. -/
+private theorem two_mul_sqrt_eq_sqrt_four_mul (x : ℝ) : 2 * sqrt x = sqrt (4 * x) := by
+  rw [Real.sqrt_mul (x := 4) (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
+    Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+
 /-- **One round's factor is at most `exp (-2 γ²)`.** For real numbers $\varepsilon$ and $\gamma$
 with $\gamma \ge 0$ and $\varepsilon \le 1/2 - \gamma$, we have
 $2\sqrt{\varepsilon (1 - \varepsilon)} \le e^{-2\gamma^2}$, where the square root of a negative
@@ -151,9 +165,7 @@ theorem two_mul_sqrt_le_exp {ε γ : ℝ} (hγ : 0 ≤ γ) (hε : ε ≤ 1 / 2 -
   have h4 : 4 * (ε * (1 - ε)) ≤ exp (-(4 * γ ^ 2)) := by
     have := add_one_le_exp (-(4 * γ ^ 2))
     nlinarith
-  calc 2 * sqrt (ε * (1 - ε)) = sqrt (4 * (ε * (1 - ε))) := by
-        rw [Real.sqrt_mul (x := 4) (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
-          Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+  calc 2 * sqrt (ε * (1 - ε)) = sqrt (4 * (ε * (1 - ε))) := two_mul_sqrt_eq_sqrt_four_mul _
     _ ≤ sqrt (exp (-(4 * γ ^ 2))) := sqrt_le_sqrt h4
     _ = exp (-2 * γ ^ 2) := by rw [← exp_half]; ring_nf
 
@@ -250,28 +262,47 @@ theorem dist_mul_prod (hm : 0 < m) : ∀ (T : ℕ) (i : Fin m),
       simp only [dist, reweight, zee, eps, hyp] at hZ ⊢
       field_simp
 
+/-- **The exponential loss** `(1 / m) ∑ᵢ exp (-yᵢ F(xᵢ))` of a score vector `F` on the training
+points, with labels read as `±1`. For `m = 0` there is no training point and the value is `0`
+(`0 / 0`), not an average; the results below assume `0 < m`. -/
+noncomputable def expLoss (y : Fin m → Bool) (F : Fin m → ℝ) : ℝ :=
+  (∑ i, exp (-(sign (y i) * F i))) / m
+
+/-- **The exponential loss after `T` rounds is the product of the normalizers**:
+`(1 / m) ∑ᵢ exp (-yᵢ F_T(xᵢ)) = ∏_{t < T} Z_t`. -/
+theorem expLoss_score (hm : 0 < m) (T : ℕ) :
+    expLoss y (score y wl T) = ∏ t ∈ Finset.range T, zee y wl t := by
+  have hmR : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hs : ∑ i, exp (-(sign (y i) * score y wl T i)) =
+      ∑ i, dist y wl T i * (m * ∏ t ∈ Finset.range T, zee y wl t) :=
+    Finset.sum_congr rfl fun i _ => (dist_mul_prod hm T i).symm
+  rw [expLoss, hs, ← Finset.sum_mul, sum_dist hm, one_mul]
+  field_simp
+
+/-- **The fraction of points with label-signed score at most `c` is at most `exp c ∏_t Z_t`.**
+Let AdaBoost run on $m > 0$ training points with labels $y$ and an arbitrary weak learner, and
+write $Z_t$ for the normalizer of round $t$ and $F_T$ for the combined score after $T$ rounds.
+Then for every real $c$ and every $T$, the number of training points $i$ with $y_i F_T(i) \le c$,
+divided by $m$, is at most $e^c \prod_{t < T} Z_t$. -/
+private theorem frac_score_le_exp_mul_prod (hm : 0 < m) (c : ℝ) (T : ℕ) :
+    (∑ i, if sign (y i) * score y wl T i ≤ c then (1 : ℝ) else 0) / m ≤
+      exp c * ∏ t ∈ Finset.range T, zee y wl t := by
+  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  rw [← expLoss_score hm T, expLoss, ← mul_div_assoc, Finset.mul_sum]
+  refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ => ?_) hmR.le
+  rw [← exp_add]
+  split_ifs with h
+  · exact one_le_exp (by linarith)
+  · exact (exp_pos _).le
+
 /-- **The training error is at most the product of the normalizers.** Let AdaBoost run on
 $m > 0$ training points with labels $y$ and an arbitrary weak learner, and write $Z_t$ for the
 normalizer of round $t$. Then for every number of rounds $T$, the training error after $T$ rounds
 is at most $\prod_{t < T} Z_t$. -/
 theorem trainErr_le_prod (hm : 0 < m) (T : ℕ) :
     trainErr y wl T ≤ ∏ t ∈ Finset.range T, zee y wl t := by
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
-  have hP : 0 < ∏ t ∈ Finset.range T, zee y wl t :=
-    Finset.prod_pos fun t _ => zee_pos hm t
-  have hind : ∀ i, (if sign (y i) * score y wl T i ≤ 0 then (1 : ℝ) else 0) ≤
-      dist y wl T i * (m * ∏ t ∈ Finset.range T, zee y wl t) := by
-    intro i
-    rw [dist_mul_prod hm]
-    split_ifs with h
-    · exact one_le_exp (by linarith)
-    · exact (exp_pos _).le
-  calc trainErr y wl T
-      ≤ (∑ i, dist y wl T i * (m * ∏ t ∈ Finset.range T, zee y wl t)) / m :=
-        div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ => hind i) hmR.le
-    _ = ∏ t ∈ Finset.range T, zee y wl t := by
-        rw [← Finset.sum_mul, sum_dist hm, one_mul]
-        field_simp
+  have h := frac_score_le_exp_mul_prod (y := y) (wl := wl) hm 0 T
+  rwa [exp_zero, one_mul] at h
 
 /-- **The weak-learning assumption.** A weak learner, which maps weights on the $m$ training
 points with labels $y$ to a hypothesis on those points, has edge $\gamma$ if for every weighting
@@ -343,23 +374,19 @@ bound in terms of the edges `γ_t = 1 / 2 - ε_t`. -/
 the first equality of equation (21)). -/
 theorem two_mul_sqrt_eq_sqrt_one_sub (ε : ℝ) :
     2 * sqrt (ε * (1 - ε)) = sqrt (1 - 4 * (1 / 2 - ε) ^ 2) := by
-  rw [show 1 - 4 * (1 / 2 - ε) ^ 2 = 4 * (ε * (1 - ε)) by ring,
-    Real.sqrt_mul (x := 4) (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
-    Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+  rw [two_mul_sqrt_eq_sqrt_four_mul, show 1 - 4 * (1 / 2 - ε) ^ 2 = 4 * (ε * (1 - ε)) by ring]
 
 /-- **A round's factor is at most `exp (-2 γ²)` for its own edge.** For every real `ε`, with
 `γ = 1 / 2 - ε`, `2 √(ε (1 - ε)) ≤ exp (-2 γ²)` (Freund and Schapire, *J. Comput. Syst. Sci.*
 55, 1997, the inequality of equation (21)); the square root of a negative number is `0`. -/
 theorem two_mul_sqrt_le_exp_edge (ε : ℝ) :
     2 * sqrt (ε * (1 - ε)) ≤ exp (-2 * (1 / 2 - ε) ^ 2) := by
-  have h4 : 4 * (ε * (1 - ε)) ≤ exp (-(4 * (1 / 2 - ε) ^ 2)) := by
-    have := add_one_le_exp (-(4 * (1 / 2 - ε) ^ 2))
-    nlinarith
-  calc 2 * sqrt (ε * (1 - ε)) = sqrt (4 * (ε * (1 - ε))) := by
-        rw [Real.sqrt_mul (x := 4) (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
-          Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
-    _ ≤ sqrt (exp (-(4 * (1 / 2 - ε) ^ 2))) := sqrt_le_sqrt h4
-    _ = exp (-2 * (1 / 2 - ε) ^ 2) := by rw [← exp_half]; ring_nf
+  rcases le_total ε (1 / 2) with h | h
+  · exact two_mul_sqrt_le_exp (γ := 1 / 2 - ε) (by linarith) (by linarith)
+  · -- both sides are unchanged under `ε ↦ 1 - ε`, which has edge `ε - 1 / 2 ≥ 0`
+    have h' := two_mul_sqrt_le_exp (ε := 1 - ε) (γ := ε - 1 / 2) (by linarith) (by linarith)
+    rwa [sub_sub_cancel, mul_comm (1 - ε) ε, show (ε - 1 / 2) ^ 2 = (1 / 2 - ε) ^ 2 by ring]
+      at h'
 
 /-- **Freund and Schapire's Theorem 6** (*J. Comput. Syst. Sci.* 55, 1997, equation (14)):
 for any weak learner, if every round `t < T` has weighted error `ε_t ∈ (0, 1)`, then the
@@ -367,10 +394,8 @@ training error after `T` rounds is at most `∏_{t < T} 2 √(ε_t (1 - ε_t))`.
 assumed; rounds with `ε_t ≥ 1 / 2` are allowed. -/
 theorem trainErr_le_prod_sqrt_of_eps (hm : 0 < m) (T : ℕ)
     (heps : ∀ t < T, 0 < eps y wl t ∧ eps y wl t < 1) :
-    trainErr y wl T ≤ ∏ t ∈ Finset.range T, 2 * sqrt (eps y wl t * (1 - eps y wl t)) := by
-  refine (trainErr_le_prod hm T).trans (le_of_eq (Finset.prod_congr rfl fun t ht => ?_))
-  obtain ⟨h0, h1⟩ := heps t (Finset.mem_range.1 ht)
-  exact normalizer_eq y (sum_dist hm t) _ h0 h1
+    trainErr y wl T ≤ ∏ t ∈ Finset.range T, 2 * sqrt (eps y wl t * (1 - eps y wl t)) :=
+  trainErr_le_prod_sqrt_of_round_errors hm T heps
 
 /-- **AdaBoost's training error in terms of the edges** (Freund and Schapire, *J. Comput.
 Syst. Sci.* 55, 1997, equation (21)): if every round `t < T` has weighted error
@@ -388,12 +413,6 @@ theorem trainErr_le_exp_sum_sq (hm : 0 < m) (T : ℕ)
 
 /-! ## AdaBoost as coordinate descent on the exponential loss -/
 
-/-- **The exponential loss** `(1 / m) ∑ᵢ exp (-yᵢ F(xᵢ))` of a score vector `F` on the training
-points, with labels read as `±1`. For `m = 0` there is no training point and the value is `0`
-(`0 / 0`), not an average; the results below assume `0 < m`. -/
-noncomputable def expLoss (y : Fin m → Bool) (F : Fin m → ℝ) : ℝ :=
-  (∑ i, exp (-(sign (y i) * F i))) / m
-
 private theorem err_nonneg (y : Fin m → Bool) {D : Fin m → ℝ} (hD : ∀ i, 0 ≤ D i)
     (h : Fin m → Bool) :
     0 ≤ err y D h :=
@@ -404,36 +423,10 @@ private theorem err_le_one (y : Fin m → Bool) {D : Fin m → ℝ} (hD : ∀ i,
   rw [← hD1]
   exact Finset.sum_le_sum fun i _ => by split_ifs <;> simp [hD i]
 
-/-- **The reweighted mass along a hypothesis**: for weights `D` summing to `1`, a hypothesis `h`
-and a step `a`, `∑ᵢ D i exp (-a yᵢ h(xᵢ)) = (1 - ε) exp (-a) + ε exp a`, where `ε` is the
-weighted error of `h` under `D`. -/
-theorem sum_mul_exp_eq (y : Fin m → Bool) {D : Fin m → ℝ} (hD : ∑ i, D i = 1)
-    (h : Fin m → Bool) (a : ℝ) :
-    ∑ i, D i * exp (-a * ((sign (y i) : ℝ) * sign (h i))) =
-      (1 - err y D h) * exp (-a) + err y D h * exp a := by
-  have hcorrect : ∑ i, (if h i = y i then D i else 0) = 1 - err y D h := by
-    rw [err, ← hD, eq_sub_iff_add_eq, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ => by split_ifs <;> simp
-  rw [← hcorrect, err, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [sign_mul_sign_eq_ite]
-  split_ifs <;> simp
-
 private theorem two_mul_sqrt_mul_le_add {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) :
     2 * sqrt (p * q) ≤ p + q := by
   rw [Real.sqrt_mul hp]
   nlinarith [sq_nonneg (sqrt p - sqrt q), sq_sqrt hp, sq_sqrt hq]
-
-/-- **The exponential loss after `T` rounds is the product of the normalizers**:
-`(1 / m) ∑ᵢ exp (-yᵢ F_T(xᵢ)) = ∏_{t < T} Z_t`. -/
-theorem expLoss_score (hm : 0 < m) (T : ℕ) :
-    expLoss y (score y wl T) = ∏ t ∈ Finset.range T, zee y wl t := by
-  have hmR : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
-  have hs : ∑ i, exp (-(sign (y i) * score y wl T i)) =
-      ∑ i, dist y wl T i * (m * ∏ t ∈ Finset.range T, zee y wl t) :=
-    Finset.sum_congr rfl fun i _ => (dist_mul_prod hm T i).symm
-  rw [expLoss, hs, ← Finset.sum_mul, sum_dist hm, one_mul]
-  field_simp
 
 /-- **The exponential loss along a coordinate**: moving the score `F_T` along a hypothesis `h`
 by a step `a` multiplies the exponential loss by
@@ -540,24 +533,10 @@ theorem marginErr_le (hm : 0 < m) (θ : ℝ) (T : ℕ)
     (heps : ∀ t < T, 0 < eps y wl t ∧ eps y wl t < 1) :
     marginErr y wl θ T ≤
       ∏ t ∈ Finset.range T, 2 * sqrt (eps y wl t ^ (1 - θ) * (1 - eps y wl t) ^ (1 + θ)) := by
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
-  have hind : ∀ i, (if sign (y i) * score y wl T i ≤
-      θ * ∑ t ∈ Finset.range T, alpha (eps y wl t) then (1 : ℝ) else 0) ≤
-      exp (θ * ∑ t ∈ Finset.range T, alpha (eps y wl t)) *
-        (dist y wl T i * (m * ∏ t ∈ Finset.range T, zee y wl t)) := by
-    intro i
-    rw [dist_mul_prod hm, ← exp_add]
-    split_ifs with h
-    · exact one_le_exp (by linarith)
-    · exact (exp_pos _).le
   calc marginErr y wl θ T
-      ≤ (∑ i, exp (θ * ∑ t ∈ Finset.range T, alpha (eps y wl t)) *
-          (dist y wl T i * (m * ∏ t ∈ Finset.range T, zee y wl t))) / m :=
-        div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ => hind i) hmR.le
-    _ = exp (θ * ∑ t ∈ Finset.range T, alpha (eps y wl t)) *
-          ∏ t ∈ Finset.range T, zee y wl t := by
-        rw [← Finset.mul_sum, ← Finset.sum_mul, sum_dist hm, one_mul]
-        field_simp
+      ≤ exp (θ * ∑ t ∈ Finset.range T, alpha (eps y wl t)) *
+          ∏ t ∈ Finset.range T, zee y wl t :=
+        frac_score_le_exp_mul_prod hm (θ * ∑ t ∈ Finset.range T, alpha (eps y wl t)) T
     _ = ∏ t ∈ Finset.range T, 2 * sqrt (eps y wl t ^ (1 - θ) * (1 - eps y wl t) ^ (1 + θ)) := by
         rw [Finset.mul_sum, exp_sum, ← Finset.prod_mul_distrib]
         refine Finset.prod_congr rfl fun t ht => ?_
