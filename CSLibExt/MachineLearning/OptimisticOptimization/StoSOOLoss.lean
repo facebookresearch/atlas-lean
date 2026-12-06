@@ -259,22 +259,30 @@ are real powers.
 The sources' statement is corrected here. The 2013 paper's Theorem 1 (p. 23) reads: "Assume that
 Assumptions A1-2 hold. Let d be the ν/3-near-optimality dimension and C be the corresponding
 constant. Then the loss of StoSOO run with parameters k, h_max, and δ > 0, after n iterations is
-bounded, with probability 1 − δ, as: R_n ≤ 2ε + w(min(h(n) − 1, h_ε, h_max)) where
-ε = √(log(nk/δ)/(2k)) and h(n) is the smallest h ∈ N, such that:
-C(k + 1)h_max ∑_{l=0}^{h} (w(l) + 2ε)^{−d} ≥ n.", with "h_ε = arg min{h ∈ N : w(h + 1) < ε}"
-((8), p. 23). The monograph's Theorem 4.6 (HAL version hal-00747575v5, Section 4.2.1, p. 80), for
-an "ε-optimistic" SOO after "m ε-positively perturbed evaluations of f", reads: "Let d be the
-ν/2-near-optimality dimension and h(m) be the smallest integer h such that
-C h_max(m) ∑_{l=0}^{h} (δ(l) + ε)^{−d} ≥ m. (4.4) Then the loss of ε-optimistic SOO is bounded as
-r_m ≤ ε + δ(min(h(m) − 1, h_max(m), h_ε)). (4.5)", with "h_ε ≝ min{h ≥ 0, s.t. δ(h + 1) < ε}"
-(p. 79), and the monograph applies it to StoSOO through its reduction to an ε-optimistic SOO with
-the budget of expansions "m = n/k" (pp. 78–79). The count `C(k + 1)h_max ∑_l` comes from the 2013
-paper's depth lemma (its Lemma 2), and the budget `n/k` from the monograph's expansion estimate. The
-2013 depth lemma and the monograph's `n/k` expansion estimate fail for StoSOO, so these arguments do
-not establish the published StoSOO loss guarantee. This does not refute Theorem 4.6 on its own
-inputs, `m` perturbed evaluations of an ε-optimistic SOO, and the failure of the count of the 2013
-Lemma 2 invalidates the derivation of Theorem 1, not necessarily its final inequality. The corrected
-depth lemma (`IsRun.exists_expanded_mem_cell_le_fst`) needs strictly more than
+bounded, with probability 1 − δ, as: R_n ≤ 2ε + w(min(h(n) − 1, h_ε, h_max)) where ε =
+√(log(nk/δ)/(2k)) and h(n) is the smallest h ∈ N, such that: C(k + 1)h_max ∑_{l=0}^{h} (w(l) +
+2ε)^{−d} ≥ n.", with "h_ε = arg min{h ∈ N : w(h + 1) < ε}" ((8), p. 23). The monograph's Theorem 4.6
+(HAL version hal-00747575v5, Section 4.2.1, p. 80), for an "ε-optimistic" SOO after "m ε-positively
+perturbed evaluations of f", reads: "Let d be the ν/2-near-optimality dimension and h(m) be the
+smallest integer h such that C h_max(m) ∑_{l=0}^{h} (δ(l) + ε)^{−d} ≥ m. (4.4) Then the loss of
+ε-optimistic SOO is bounded as r_m ≤ ε + δ(min(h(m) − 1, h_max(m), h_ε)). (4.5)", with "h_ε ≝ min{h
+≥ 0, s.t. δ(h + 1) < ε}" (p. 79), and the monograph applies it to StoSOO through its reduction to an
+ε-optimistic SOO with the budget of expansions "m = n/k" (pp. 78–79). The count `C(k + 1)h_max ∑_l`
+comes from the 2013 paper's depth lemma (its Lemma 2), and the budget `n/k` from the monograph's
+expansion estimate. The 2013 depth lemma and the monograph's `n/k` expansion estimate fail for
+StoSOO, so these arguments do not establish the published StoSOO loss guarantee. This does not
+refute Theorem 4.6 on its own inputs, `m` perturbed evaluations of an ε-optimistic SOO, and the
+failure of the count of the 2013 Lemma 2 invalidates the derivation of Theorem 1, not necessarily
+its final inequality. That derivation has a second gap (p. 24): for the deepest expanded node
+`(h, j)` and the expanded node `(h*_n, i*)` of the optimal branch, it says: "As ◦[h, j] was
+expanded, the true value of its representative point and the representative point of ◦[h*_n, i*] is
+in the event ξ at most 2ε away", and concludes "f(x_{h,j}) ≥ f(x_{h*_n,i*}) − 2ε". The event bounds
+the distance between each average and the value at its own center only. The expansion rule of
+Algorithm 1 (p. 21) compares the b-value of `(h, j)` only with those of the leaves of its own depth
+and with `b_max`, which is `−∞` at the start of each sweep and then the b-value of the node last
+expanded in the sweep, and Algorithm 1 returns the point of largest average among the deepest
+expanded nodes only (p. 21). So the averages of the two nodes are not compared. The corrected depth
+lemma (`IsRun.exists_expanded_mem_cell_le_fst`) needs strictly more than
 `2 (k + H) + 2 k H ∑_{l=1}^{h} |I_l|` evaluations, where `I_l` is the set of the cells of depth `l`
 whose centers are `3 w l`-optimal, and it needs `w h ≥ 2 ε (K H m) ^ (1/2)`, with `4 K H m ≤ k`. For
 `1 ≤ h ≤ h_ε`, the depths that Theorem 1 admits, the minimality of `h_ε` gives `w h ≥ ε`, the
@@ -288,10 +296,11 @@ as `|r_t| ≤ 1` allows, the exponent of Hoeffding's bound is divided by `4`, so
 only `2 (δ / (n k)) ^ (1/4)`. Here the count is `4 C k H ∑_{l=0}^{h} (w l + 2 ε) ^ (-d)`, which
 bounds the corrected one by the near-optimality condition (`card_nearOptimalCells_le`), the
 threshold is `2 ε (K H m) ^ (1/2)`, the probability is `1 - 2δ`, and the depth is a constant `H`, as
-in StoSOO here. The returned point is the center of the expanded node of largest average, as in the
-monograph, the hypothesis on `d` and `C` is the local near-optimality condition, which the
-`ν/3`-near-optimality dimension of the 2013 paper implies, and the bound is stated for every
-admissible `h`, so that `w(-1)` does not arise when `h(n) = 0`.
+in StoSOO here. The returned point is the center of the expanded node of largest average among all
+the expanded nodes, as in the monograph, so that its average is compared with that of the expanded
+node of the optimal branch; the hypothesis on `d` and `C` is the local near-optimality condition,
+which the `ν/3`-near-optimality dimension of the 2013 paper implies, and the bound is stated for
+every admissible `h`, so that `w(-1)` does not arise when `h(n) = 0`.
 
 The sources' form follows by taking `h = max {0, min (h(n) - 1, h_ε, H)}`, where `h_ε` is the
 least `h ≥ 0` with `w (h + 1) < 2 ε (K H m) ^ (1/2)`, when there is one; when there is none, `h_ε`
