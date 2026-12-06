@@ -6,11 +6,13 @@ Let a public-key scheme encrypt single bits and be CPA secure. Encrypting an $\e
 
 Hybrid over positions: hybrid $j$ encrypts the first $j$ bits of $m_1$ and the remaining bits of $m_0$; adjacent hybrids differ in one bit encryption, which the reduction embeds from its challenge, encrypting the other positions itself with the public key.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Public-key eavesdropping experiment](../../../security-games/generic-security-games/pub-cpa-game.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Hybrid argument](../../../security-games/games-and-advantages/advantage-le-sum.md)
 

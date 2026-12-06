@@ -1,5 +1,6 @@
 # Public-Key Encryption Notions and Their Relations
 
+- [Direct Bitwise Reduction](direct-bitwise-reduction.md)
 - [Bitwise encryption of multi-bit messages from single-bit CPA security](bitwise-encryption-multi-bit-cpa.md)
 - [Circular (key-dependent message) security](circular-security.md)
 - [Functional encryption and its semantic security](functional-encryption.md)
