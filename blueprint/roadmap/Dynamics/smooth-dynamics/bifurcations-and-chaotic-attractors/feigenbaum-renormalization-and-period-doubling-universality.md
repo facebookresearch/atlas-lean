@@ -1,24 +1,24 @@
 # Feigenbaum's renormalization fixed point and its hyperbolicity
 
-The period-doubling renormalization operator $\mathcal{R}f(x) = -\alpha\, f(f(-x / \alpha))$ on even analytic unimodal maps with a quadratic critical point has a hyperbolic fixed point $g$ with a one-dimensional unstable manifold and a codimension-one stable manifold.
+For the renormalization operator of a real Mandelbrot copy acting on quadratic-like germs, there is a unique fixed point; it is real and hyperbolic, with a codimension-one stable manifold equal to its hybrid class and a one-dimensional unstable manifold.
 
 ## Statement
 
-Consider even analytic unimodal maps $f : [-1, 1] \to [-1, 1]$ normalized by $f(0) = 1$ and $f''(0) < 0$, and define the **period-doubling renormalization operator**
+Let $\mathcal{QG}$ be the space of quadratic-like germs considered up to rescaling, with its topology and complex analytic structure, and let $M \in \mathcal{N}$ be a real Mandelbrot copy, that is, a Mandelbrot copy $M \subset M_0$ different from $M_0$ and centered on the real line. Let $\mathcal{R} = \mathcal{R}_M : \mathcal{T}_M \to \mathcal{QG}$ be the renormalization operator of $M$, defined on its renormalization strip $\mathcal{T}_M \subset \mathcal{QG}$. Then:
 
-$$
-(\mathcal{R}f)(x) = -\alpha(f)\, f\!\left(f\!\left(-\frac{x}{\alpha(f)}\right)\right), \qquad \alpha(f) = -\frac{1}{f(1)} > 0,
-$$
+1. There is a unique quadratic-like map $f_*$ with $\mathcal{R} f_* = f_*$, and $f_*$ is real.
+2. $\mathcal{R}$ is hyperbolic at $f_*$.
+3. The stable manifold $W^s(f_*)$ coincides with the hybrid class $\mathcal{H}(f_*)$, and $\operatorname{codim} W^s(f_*) = 1$.
+4. The local unstable manifold of $f_*$ is one-dimensional, and the unstable eigenvalue $\lambda_*$ is positive.
 
-on the domain of maps for which $f(1) < 0$, $f(f(1)) > -f(1)$, and $f$ maps $[-|f(1)|, |f(1)|]$ so that $\mathcal{R}f$ is again unimodal on $[-1, 1]$. Then $\mathcal{R}$ has a fixed point $g$, an even analytic function on a complex neighborhood of $[-1, 1]$ with $g(0) = 1$ and $g''(0) < 0$, and on an appropriate Banach space of analytic maps $g$ is a hyperbolic fixed point of $\mathcal{R}$ whose unstable manifold is one-dimensional and whose stable manifold has codimension one.
+Taking for $M$ the Mandelbrot copy of period-doubling renormalization gives the period-doubling case.
 
 ## Expansion
 
-This frontier umbrella result splits into the following modular analytic and dynamical components:
-
-- **Banach space and domain of $\mathcal{R}$:** define the Epstein / quadratic-like germ space of even analytic maps on a complex disk $D$ containing $[-1, 1]$ and prove compactness of $D\mathcal{R}$.
-- **Fixed-point existence and uniqueness:** either Lanford's computer-assisted contraction proof in a ball around an explicit polynomial approximation, or Sullivan's complex bounds and Lyubich's quadratic-like renormalization rigidity establishing global uniqueness and hyperbolicity.
-- **Spectral gap of $D\mathcal{R}(g)$:** isolate the unique unstable real eigenvalue $\delta > 1$ and bound the spectral radius on the codimension-one stable subspace strictly below $1$.
+- The space $\mathcal{QG}$ of quadratic-like germs, hybrid classes, and the renormalization operators $\mathcal{R}_M$.
+- The fixed point and its stable manifold (Lyubich's Theorem 6.1).
+- The hyperbolic splitting at the fixed point, with a one-dimensional unstable direction (Lyubich's Theorem 6.3).
+- The real case (Lyubich's Theorem 6.6).
 
 ## Depends on
 
@@ -31,5 +31,5 @@ This frontier umbrella result splits into the following modular analytic and dyn
 
 ## Sources
 
-- M. Lyubich, ["Feigenbaum–Coullet–Tresser universality and Milnor's hairiness conjecture"](https://doi.org/10.2307/120968), *Annals of Mathematics* 149 (1999), no. 2, 319–420, §1.2, Hyperbolicity Theorem, in the numbering of arXiv:math/9903201v1.
+- M. Lyubich, ["Feigenbaum–Coullet–Tresser universality and Milnor's hairiness conjecture"](https://doi.org/10.2307/120968), *Annals of Mathematics* 149 (1999), no. 2, 319–420, §6.4, Theorem 6.6 (p. 377), with Theorem 6.1 (p. 371) and Theorem 6.3 (p. 373), and the definitions of §1.2, in the numbering of arXiv:math/9903201v1 and the Annals pagination.
 - W. de Melo and S. van Strien, [*One-Dimensional Dynamics*](https://doi.org/10.1007/978-3-642-78043-1), Springer, 1993, Chapter VI (renormalization and Feigenbaum universality).
