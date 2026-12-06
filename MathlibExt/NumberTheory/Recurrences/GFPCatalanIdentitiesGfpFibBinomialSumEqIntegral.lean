@@ -22,12 +22,14 @@ coefficients `d` and `g`, a real `x` with `d(x)² + 4 g(x) ≥ 0` and `g(x) ≠ 
 integer `n ≥ 1`, the binomial sum
 `∑ i ∈ range (n + 1), (-1) ^ (n + 1) C(n, i) (k + 1) ^ i (k - 1) ^ (n - i) g(x) ^ i Φ(n - 2 i)`
 equals `n ∫ y in -k..k, (y √(d(x)² + 4 g(x)) + d(x)) ^ (n - 1)`.
+The source (Díaz Noguera and coauthors, §2, (2.1)) takes nonzero `d, g ∈ ℚ[X]`; this version
+evaluates integer polynomials at a real point and also permits `d` to be the zero polynomial.
 
 Write `D = d(x)`, `G = g(x)` and `s = √(D² + 4 G)`. Since `G ≠ 0`, `Φ` is determined by
 `Φ 0 = 0`, `Φ 1 = 1` and the recurrence. If `s ≠ 0`, then `Φ m = (α ^ m - β ^ m) / s` with
 `α, β = (D ± s) / 2`, the binomial theorem evaluates the sum as
 `((D + k s) ^ n - (D - k s) ^ n) / s`, and the substitution `y ↦ s y + D` gives the same value
-for the integral. If `s = 0`, then `Φ m = m (D / 2) ^ (m - 1)`; the binomial theorem together
+for `n` times the integral. If `s = 0`, then `Φ m = m (D / 2) ^ (m - 1)`; the binomial theorem together
 with `∑ C(n, i) a ^ i b ^ (n - i) i = n a (a + b) ^ (n - 1)` evaluates the sum, and both sides
 equal `2 k n D ^ (n - 1)`. The hypothesis `k ≥ 2` is not used.
 
@@ -74,7 +76,7 @@ private theorem zpow_rec {D G r : ℝ} (hr : r ≠ 0) (hroot : r ^ 2 = D * r + G
     hroot]
   ring
 
-/-- `G ^ i r ^ (n - 2 i) = (-t) ^ i r ^ (n - i)` when `G = -(r t)` and `i ≤ n`. -/
+/-- `G ^ i r ^ (n - 2 i) = (-t) ^ i r ^ (n - i)` when `r ≠ 0`, `G = -(r t)` and `i ≤ n`. -/
 private theorem pow_mul_zpow {G r t : ℝ} (hr : r ≠ 0) (hG : G = -(r * t)) {n i : ℕ}
     (hi : i ≤ n) : G ^ i * r ^ ((n : ℤ) - 2 * i) = (-t) ^ i * r ^ (n - i) := by
   have h : r ^ ((n : ℤ) - 2 * i) = r ^ (n - i) / r ^ i := by
