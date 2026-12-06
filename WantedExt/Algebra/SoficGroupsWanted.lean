@@ -40,22 +40,25 @@ than `ε` from `1`, `φ (g * h)` at distance less than `ε` from `φ g * φ h` f
 `F`, and `φ g` and `φ h` at distance more than `1 - ε` for all distinct `g` and `h` in `F`.
 
 Ceccherini-Silberstein, Coornaert and Phung (2025, §1) write that "no example of a non-surjunctive
-group, not even of a non-sofic group, has been found up to now". Fournier-Facio reports that on 1
-August 2026 OpenAI announced, in the unrefereed claim "Non-sofic groups exist", that the unit group
-of the binary Leavitt algebra is not sofic. The unrefereed preprints F. Fournier-Facio, "A
-torsion-free non-sofic group", arXiv:2608.02025 (2026), G. Kun and A. Thom, "Nonsofic wreath
-products of residually finite groups", arXiv:2608.06222 (2026), and H. Sandhu and A. Thom, "An
-example of a non-sofic hyperbolic group", arXiv:2610.24836 (2026), claim further non-sofic groups: a
-finitely presented torsion-free one (Theorem 1.3), generalized wreath products and group doubles
-(abstract), and a torsion-free, two-dimensional, word-hyperbolic one (abstract).
+group, not even of a non-sofic group, has been found up to now". The unrefereed preprint OpenAI,
+"Ten Advances in Mathematics and Theoretical Computer Science" (updated 6 August 2026), states in
+its Chapter 3, "Nonsofic groups exist", Theorem 1.1: "The unit group `L_{F₂}(1, 2)^×` is not sofic."
+The unrefereed preprints F. Fournier-Facio, "A torsion-free non-sofic group", arXiv:2608.02025
+(2026), G. Kun and A. Thom, "Nonsofic wreath products of residually finite groups", arXiv:2608.06222
+(2026), and H. Sandhu and A. Thom, "An example of a non-sofic hyperbolic group", arXiv:2610.24836
+(2026), claim further non-sofic groups: a finitely presented torsion-free one (Theorem 1.3),
+generalized wreath products and group doubles (abstract), and a torsion-free, two-dimensional,
+word-hyperbolic one (abstract).
 
 Source: T. Ceccherini-Silberstein, M. Coornaert and X. K. Phung, First-order model theory and
 Kaplansky's stable finiteness conjecture for surjunctive groups, Groups Geom. Dyn. 19(2) (2025),
-495–503, §1, https://doi.org/10.4171/ggd/885; F. Fournier-Facio, A torsion-free non-sofic group,
-arXiv:2608.02025 (2026), https://arxiv.org/abs/2608.02025; G. Kun and A. Thom, Nonsofic wreath
-products of residually finite groups, arXiv:2608.06222 (2026), https://arxiv.org/abs/2608.06222; H.
-Sandhu and A. Thom, An example of a non-sofic hyperbolic group, arXiv:2610.24836 (2026),
-https://arxiv.org/abs/2610.24836.
+495–503, §1, https://doi.org/10.4171/ggd/885; OpenAI, Ten Advances in Mathematics and Theoretical
+Computer Science (preprint, updated 6 August 2026), Chapter 3, Nonsofic groups exist, Theorem 1.1,
+https://cdn.openai.com/pdf/ten-proofs-oai.pdf; F. Fournier-Facio, A torsion-free non-sofic group,
+arXiv:2608.02025v2 (2026), https://arxiv.org/abs/2608.02025v2; G. Kun and A. Thom, Nonsofic wreath
+products of residually finite groups, arXiv:2608.06222v3 (2026), https://arxiv.org/abs/2608.06222v3;
+H. Sandhu and A. Thom, An example of a non-sofic hyperbolic group, arXiv:2610.24836v1 (2026),
+https://arxiv.org/abs/2610.24836v1.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
