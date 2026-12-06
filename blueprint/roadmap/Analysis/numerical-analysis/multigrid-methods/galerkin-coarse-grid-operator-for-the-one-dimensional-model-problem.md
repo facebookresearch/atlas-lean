@@ -6,10 +6,6 @@ $$P_H\, A_h\, Q_H = A_H .$$
 
 So the Galerkin coarse-grid operator of the model problem is the same discretization on the coarse grid, the two-grid iteration built from these transfers is symmetric when the smoothers are $B_h$ and $B_h^{\mathsf T}$, and the construction can be repeated on every level of a multigrid hierarchy. The identity is checked on columns: $A_h$ applied to the interpolated $J$-th coarse unit vector, $(\dots, 0, \frac12, 1, \frac12, 0, \dots)$, is $h^{-2}(\dots, 0, -\frac12, 0, 1, 0, -\frac12, 0, \dots)$, and full weighting of that vector gives $H^{-2}(-1, 2, -1)$ at the coarse nodes $J - 1, J, J + 1$.
 
-## Depends on
-
-## Proof depends on
-
 ## Related topics
 
 - [Two-grid iteration](two-grid-iteration.md)

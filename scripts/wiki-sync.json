@@ -113125,6 +113125,7 @@
 "Matrix.fullWeighting1D": "1117a24a7856a9ca",
 "Matrix.fullWeighting1D_mul_dirichletMatrix1D": "7157b087b837f091",
 "Matrix.fullWeighting1D_mul_dirichletStencil1D": "ecacfeb52fd7a048",
+"Matrix.galerkinCoarseGrid1D": "0729b9d70b3b3093",
 "Matrix.generatedSemigroup": "e1fbffd2d567fd2d",
 "Matrix.generatedSemigroup_eq_bot_of_isEmpty": "7675a81e4d108fca",
 "Matrix.generatedSemigroup_eq_srange": "498807ff3e786b90",
