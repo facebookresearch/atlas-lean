@@ -13,7 +13,7 @@ Let $f:\mathbb{R}_{\ge0}\to\mathbb{R}$ be strictly increasing and convex and let
 
 ## Expansion
 
-For $n$ a power of two, $T^{mb}_n=T^{fb}_h$. Otherwise the minimum Colless index $c_n$ is at least $2$ for $n\ge5$ (Lemma 3.9). The balance value sequence of $T^{mb}_n$ has $c_n$ entries $1$ and $n-1-c_n$ entries $0$, and any other tree has Colless index at least $c_n$. Replacing $f$ by $f-f(0)$, convexity gives $f(b)\ge b\,f(1)$ for integers $b\ge2$, strictly under the increment condition, which is what Lemmas 3.10 and 3.11 need. Without the strict increment condition uniqueness can fail: for $f(b)=b$, two trees with six leaves minimize. The special case $f(b)=b^2$, with its unique minimizer, is on [Extremal values and moments of the quadratic Colless index](../../combinatorial-phylogenetics/quadratic-colless-index/extremal-values-and-moments-of-the-quadratic-colless-index.md).
+For $n$ a power of two, $T^{mb}_n=T^{fb}_h$. Otherwise the minimum Colless index $c_n$ is at least $2$ for $n\ge5$ (Lemma 3.9). The balance value sequence of $T^{mb}_n$ has $c_n$ entries $1$ and $n-1-c_n$ entries $0$, and any other tree has Colless index at least $c_n$. Replacing $f$ by $f-f(0)$, convexity gives $f(b)\ge b\,f(1)$ for integers $b\ge2$, strictly under the increment condition, which is what Lemmas 3.10 and 3.11 need. Without the strict increment condition uniqueness can fail: as a derived example, for $f(b)=b$ two trees with six leaves minimize. The special case $f(b)=b^2$, with its unique minimizer, is on [Extremal values and moments of the quadratic Colless index](../../combinatorial-phylogenetics/quadratic-colless-index/extremal-values-and-moments-of-the-quadratic-colless-index.md).
 
 ## Sources
 
