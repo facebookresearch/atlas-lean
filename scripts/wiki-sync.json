@@ -125500,7 +125500,7 @@
 "MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree.release": "6979fdfe3ffedd58",
 "MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree.travel": "84803f8b02bb888e",
 "MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree.vehicleSchedulingOnTreeDec": "5fc15cbc247e3a01",
-"MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree.vehicleSchedulingOnTree_mem_NP": "a55e39702f818660",
+"MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree.vehicleSchedulingOnTree_npComplete": "78db2cf757de51a5",
 "MetaMathlibExt.Complexity.NPComplete.VertexCoverPlanarMaxDegreeThree.Graph": "c40a0b79e4ba67c8",
 "MetaMathlibExt.Complexity.NPComplete.VertexCoverPlanarMaxDegreeThree.VertexCoverPlanarMaxDegreeThreeFeasible": "45019cabb1a12b5c",
 "MetaMathlibExt.Complexity.NPComplete.VertexCoverPlanarMaxDegreeThree.VertexCoverPlanarMaxDegreeThreeInstance": "8d6c4300b5311c79",
