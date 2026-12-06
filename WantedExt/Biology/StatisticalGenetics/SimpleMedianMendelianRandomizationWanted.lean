@@ -44,20 +44,23 @@ open MeasureTheory Filter
 open scoped Topology
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization (ratioEstimate)
 
-/-- The simple median of `x : Fin J → ℝ`, via the order statistics `x ∘ Tuple.sort x`:
-`x (sort x ⟨J / 2⟩)` (the `(k+1)`-st order statistic) when `J = 2 * k + 1` is odd, and
-`(x (sort x ⟨J / 2 - 1⟩) + x (sort x ⟨J / 2⟩)) / 2` (the mean of the `k`-th and `(k+1)`-st
-order statistics) when `J = 2 * k` is even. It is the junk value `0` for `J = 0`; the
-consistency theorem assumes `0 < J`. -/
+/-- The simple median of reals `x_1, …, x_J` with order statistics `x_(1) ≤ ⋯ ≤ x_(J)`:
+`x_(k+1)` when `J = 2k + 1` is odd, `(x_(k) + x_(k+1)) / 2` when `J = 2k ≥ 2` is even, and `0` when
+`J = 0`, by convention. -/
 noncomputable def simpleMedian {J : ℕ} (x : Fin J → ℝ) : ℝ :=
   if _hJ : J = 0 then 0
   else if _hodd : Odd J then x (Tuple.sort x ⟨J / 2, by omega⟩)
   else (x (Tuple.sort x ⟨J / 2 - 1, by omega⟩) + x (Tuple.sort x ⟨J / 2, by omega⟩)) / 2
 
-/-- The simple median Mendelian randomization estimator: the simple median of the single-SNP
-ratio estimates `ratioEstimate bX bY j = bY j / bX j`.
+/-- The simple median Mendelian randomization estimator: for gene–exposure estimates `b_X(j)` and
+gene–outcome estimates `b_Y(j)` of `J` variants, the simple median of the single-SNP ratio
+estimates `β̂_j = b_Y(j) / b_X(j)`, that is `β̂_(k+1)` when `J = 2k + 1` and
+`(β̂_(k) + β̂_(k+1)) / 2` when `J = 2k ≥ 2`. It is `0` when `J = 0`, and a ratio is taken to be `0`
+where `b_X(j) = 0`. Bowden, Davey Smith, Haycock and Burgess (2016) use `J ≥ 1` variants with
+nonzero gene–exposure estimates.
 
-Source: Bowden, Davey Smith, Haycock and Burgess (2016). -/
+Source: J. Bowden, G. Davey Smith, P. C. Haycock, and S. Burgess, Genetic Epidemiology 40 (2016),
+304–314. -/
 noncomputable def simpleMedianMREstimator {J : ℕ} (bX bY : Fin J → ℝ) : ℝ :=
   simpleMedian (fun j => ratioEstimate bX bY j)
 
@@ -65,11 +68,13 @@ noncomputable def simpleMedianMREstimator {J : ℕ} (bX bY : Fin J → ℝ) : �
 (Bowden, Davey Smith, Haycock and Burgess 2016): with `J ≥ 1` fixed and sample size `N → ∞`,
 if strictly more than `J / 2` variants are valid instruments, in the sense that their ratio
 estimates converge in probability to the true causal effect `β`, then the simple median of the
-`J` ratio estimates converges in probability to `β`, with no hypothesis on the invalid variants.
+`J` ratio estimates converges in probability to `β`, assuming only that every gene–exposure
+estimate, invalid variants included, is almost surely nonzero.
 
 Well-definedness, stated separately from the convergence hypothesis below: every gene–exposure
 estimate `bX N j` is almost surely nonzero, for every sample size `N` and every variant `j`, so
-each single-SNP ratio is a genuine ratio rather than Lean's `x / 0 = 0` junk value. This
+each single-SNP ratio is a genuine ratio rather than the value `0` given by the convention
+`x / 0 = 0`. This
 reflects the source's ratio-estimate convention and instrument-relevance condition.
 
 Source: J. Bowden, G. Davey Smith, P. C. Haycock, and S. Burgess, "Consistent Estimation in
