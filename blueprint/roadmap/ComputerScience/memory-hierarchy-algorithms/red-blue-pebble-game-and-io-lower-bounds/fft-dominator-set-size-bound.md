@@ -2,9 +2,9 @@
 
 In the $n$-point FFT butterfly DAG, a vertex set dominated by at most $d \ge 2$ vertices has at most $2 d \log_2 d$ vertices.
 
-Let $G_{\mathrm{FFT}}(n)$ be the $n$-point radix-$2$ Fast Fourier Transform butterfly DAG with $n = 2^k$ ($k \ge 5$), which has $n(k + 1) = n(\log_2 n + 1)$ vertices arranged in $k + 1$ stages of $n$ vertices each (maximum in-degree $2$). Let $S$ be an integer fast-memory size satisfying $3 \le S \le n / 8$.
+Let $G_{\mathrm{FFT}}(n)$ be the $n$-point radix-$2$ Fast Fourier Transform butterfly DAG with $n = 2^k$, which has $n(k + 1) = n(\log_2 n + 1)$ vertices arranged in $k + 1$ stages of $n$ vertices each (maximum in-degree $2$).
 
-**Theorem (Hong–Kung, Theorem 4.1).** Any subset $U \subseteq V(G_{\mathrm{FFT}}(n))$ possessing a dominator set of size at most $d$ (with $2 \le d < n$) satisfies
+**Theorem (Hong–Kung, proof of Theorem 4.1).** Any subset $U \subseteq V(G_{\mathrm{FFT}}(n))$ possessing a dominator set of size at most $d$ (with $2 \le d < n$) satisfies
 
 $$
 |U| \le 2 d \log_2 d.
@@ -24,4 +24,4 @@ None.
 
 ## Sources
 
-- J.-W. Hong and H. T. Kung, "I/O Complexity: The Red-Blue Pebble Game", *Proceedings of the 13th Annual ACM Symposium on Theory of Computing (STOC '81)*, 1981, pp. 326–333, [doi:10.1145/800076.802486](https://doi.org/10.1145/800076.802486), Section 4, Theorem 4.1.
+- J.-W. Hong and H. T. Kung, "I/O Complexity: The Red-Blue Pebble Game", *Proceedings of the 13th Annual ACM Symposium on Theory of Computing (STOC '81)*, 1981, pp. 326–333, [doi:10.1145/800076.802486](https://doi.org/10.1145/800076.802486), Section 4, proof of Theorem 4.1.

@@ -2,7 +2,7 @@
 
 Propagation delays in congestion feedback can destabilize rate control even when the delay-free Lyapunov system is globally stable; for linearized delayed Kelly rate control on a network, keeping every route's dimensionless gain–delay product below $\pi/2$ ensures local asymptotic stability.
 
-Consider the delayed primal [Kelly rate-control](kelly-primal-congestion-control-stability.md) system on a network with routing matrix $A$, equilibrium rates $\bar{x}_r > 0$, equilibrium link loads $\bar{y}_j = \sum_{s : j \in s} \bar{x}_s$, smooth increasing link prices $p_j$, route gains $\kappa_r > 0$, and heterogeneous round-trip delays $T_r = T_{jr} + T_{rj} > 0$, whose linearized perturbation satisfies
+Consider the delayed primal [Kelly rate-control](kelly-primal-congestion-control-stability.md) system on a network with routing matrix $A$, equilibrium rates $\bar{x}_r > 0$, equilibrium link loads $\bar{y}_j = \sum_{s : j \in s} \bar{x}_s$, smooth increasing link prices $p_j$, route gains $\kappa_r > 0$, and heterogeneous round-trip delays $T_r = T_{jr} + T_{rj} > 0$, where for a link $j$ and a route $s \ni j$, $T_{js}$ is the forward delay from the source of $s$ to $j$ and $T_{sj}$ the return delay from $j$ to that source, with $T_{jr} + T_{rj}$ the same for every $j \in r$, whose linearized perturbation satisfies
 
 $$
 \dot{z}_r(t) = -\kappa_r \bar{x}_r \sum_{j \in r} p_j'(\bar{y}_j) \sum_{s : j \in s} z_s(t - T_{js} - T_{rj}) - \kappa_r \bar{q}_r z_r(t - T_r),
