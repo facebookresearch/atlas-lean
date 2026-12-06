@@ -45537,6 +45537,7 @@
 "Cslib.MachineLearning.sum_plackettLuce": "96416c47938deacd",
 "Cslib.MachineLearning.sum_softmax": "e801e5b28137154b",
 "Cslib.MarkedPlaceTransitionNet": "c066b55703ca2a6b",
+"Cslib.MatrixExponentialProblemWanted.matrixExponentialProblem_wanted": "e84145bdd3e88a74",
 "Cslib.McNaughtonWanted.mcNaughton_wanted": "8b5c26c971479337",
 "Cslib.Modal.Atomic.AtomicKripkeModel": "ff453a47e93aa540",
 "Cslib.Modal.Atomic.AtomicKripkeModel.IsDeterministic": "63ce29d01a87f144",
