@@ -50,23 +50,11 @@ def diagUnit (g : GL n R) : GL (n ⊕ n) R where
   val := fromBlocks (↑g : Matrix n n R) 0 0 (↑(g⁻¹) : Matrix n n R)
   inv := fromBlocks (↑(g⁻¹) : Matrix n n R) 0 0 (↑g : Matrix n n R)
   val_inv := by
-    have h1 : (↑g : Matrix n n R) * (↑(g⁻¹) : Matrix n n R) = 1 := by
-      have := g.val_inv
-      exact_mod_cast this
-    have h2 : (↑(g⁻¹) : Matrix n n R) * (↑g : Matrix n n R) = 1 := by
-      have := g.inv_val
-      exact_mod_cast this
     rw [fromBlocks_multiply]
-    simp [h1, h2]
+    simp
   inv_val := by
-    have h1 : (↑g : Matrix n n R) * (↑(g⁻¹) : Matrix n n R) = 1 := by
-      have := g.val_inv
-      exact_mod_cast this
-    have h2 : (↑(g⁻¹) : Matrix n n R) * (↑g : Matrix n n R) = 1 := by
-      have := g.inv_val
-      exact_mod_cast this
     rw [fromBlocks_multiply]
-    simp [h1, h2]
+    simp
 
 @[simp]
 lemma coe_diagUnit (g : GL n R) :
@@ -83,14 +71,12 @@ U(g)L(-g⁻¹)U(g)U(-I)L(I)U(-I) equals diag(g,g⁻¹).
 -/
 
 private lemma diagUnit_val_mul_inv (g : GL n R) :
-    (↑g : Matrix n n R) * (↑(g⁻¹) : Matrix n n R) = 1 := by
-  have := g.val_inv
-  exact_mod_cast this
+    (↑g : Matrix n n R) * (↑(g⁻¹) : Matrix n n R) = 1 :=
+  Units.mul_inv g
 
 private lemma diagUnit_inv_mul_val (g : GL n R) :
-    (↑(g⁻¹) : Matrix n n R) * (↑g : Matrix n n R) = 1 := by
-  have := g.inv_val
-  exact_mod_cast this
+    (↑(g⁻¹) : Matrix n n R) * (↑g : Matrix n n R) = 1 :=
+  Units.inv_mul g
 
 /-- **Six-unipotent factorization of a diagonal inverse pair.**
 
