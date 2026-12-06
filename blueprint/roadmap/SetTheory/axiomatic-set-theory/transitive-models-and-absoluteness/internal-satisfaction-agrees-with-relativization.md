@@ -17,6 +17,13 @@ For $n \ge 1$ the equivalence also holds at $\emptyset$, vacuously.
 - [Codes of formulas and internal satisfaction](codes-of-formulas-and-satisfaction.md)
 - [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
 
+## Proof depends on
+
+- [Codes of formulas and internal satisfaction](codes-of-formulas-and-satisfaction.md)
+- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+
+The proof is by induction on the formula or derivation, using these definitions.
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,
