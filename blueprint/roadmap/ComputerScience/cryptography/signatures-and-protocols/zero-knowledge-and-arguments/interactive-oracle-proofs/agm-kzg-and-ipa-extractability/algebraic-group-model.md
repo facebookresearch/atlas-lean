@@ -8,6 +8,8 @@ $$
 Z = \prod_{i=1}^m g_i^{a_i}.
 $$
 
+Inputs of the game that are not group elements must not depend on group elements.
+
 In a bilinear group $(\mathbb{G}_1, \mathbb{G}_2, \mathbb{G}_T, e)$, an algebraic adversary outputs separate representations for elements of $\mathbb{G}_1$ over received $\mathbb{G}_1$-elements, for elements of $\mathbb{G}_2$ over received $\mathbb{G}_2$-elements, and for elements of $\mathbb{G}_T$ over received $\mathbb{G}_T$-elements together with all pairings $e(g_{1,i}, g_{2,j})$ of received source-group elements. The AGM is an idealized model intermediate between the standard model and the generic group model: adversaries have direct access to bit-string encodings of group elements, yet security reductions observe their linear representations.
 
 ## Depends on

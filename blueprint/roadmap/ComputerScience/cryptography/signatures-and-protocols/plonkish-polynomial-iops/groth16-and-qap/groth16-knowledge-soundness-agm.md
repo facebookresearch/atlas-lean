@@ -7,14 +7,14 @@ Let $\mathcal{Q}$ be a QAP of degree $d \ge 1$ over $\mathbb{F}_p$, and consider
 **Theorem (Fuchsbauer–Kiltz–Loss, Theorem 7).** In the algebraic group model, there exists a straight-line extractor $\mathcal{E}$ reading the candidate witness $(a_{\ell+1}, \dots, a_m)$ directly from the algebraic representation matrix $P$ of an adversary's proof over the CRS. For every algebraic adversary $\mathcal{A}$ breaking knowledge soundness of Groth16, there exists an algebraic probabilistic polynomial-time reduction $\mathcal{B}$ against the $q$-discrete logarithm problem in $\mathbb{G}$ such that
 
 $$
-\mathrm{Adv}^{\mathrm{knwsnd}}_{\mathrm{Groth16}, \mathcal{Q}}(\mathcal{A}, \mathcal{E}) \le \frac{q}{p - 1} + 2 \cdot \mathrm{Adv}^{q\text{-}\mathrm{dlog}}_{\mathbb{G}}(\mathcal{B}),
+\mathrm{Adv}^{\mathrm{knwsnd}}_{\mathrm{Groth16}, \mathcal{Q}}(\mathcal{A}, \mathcal{E}) \le \frac{q^2}{p - 1} + 2 \cdot \mathrm{Adv}^{q\text{-}\mathrm{dlog}}_{\mathbb{G}}(\mathcal{B}),
 $$
 
-which yields a $(3, 1)$ reduction ($\le 3 \cdot \mathrm{Adv}^{q\text{-}\mathrm{dlog}}(\mathcal{B})$) whenever $\mathrm{Adv}^{q\text{-}\mathrm{dlog}}(\mathcal{B}) \ge q / (p - 1)$.
+which yields a $(3, 1)$ reduction ($\le 3 \cdot \mathrm{Adv}^{q\text{-}\mathrm{dlog}}(\mathcal{B})$) whenever $\mathrm{Adv}^{q\text{-}\mathrm{dlog}}(\mathcal{B}) \ge q^2 / (p - 1)$.
 
 ## Proof sketch
 
-Multiply out denominators in Groth16's CRS by $\gamma \delta$ so that every CRS entry is a multivariate polynomial in $(\alpha, \beta, \gamma, \delta, X)$ of total degree at most $q = 2 d - 1$. Form the formal verification polynomial $Q_P(\alpha, \beta, \gamma, \delta, X)$ from $\mathcal{A}$'s algebraic representation matrix $P$ (which has total degree at most $4 d - 2$). If $Q_P \equiv 0$ identically, Groth's affine NILP knowledge soundness (FKL Theorem 6) guarantees that $\mathcal{E}$ succeeds except with the affine error bounded by $q / (p - 1)$. If $Q_P \not\equiv 0$ yet $Q_P$ vanishes at the secret point $(\alpha, \beta, \gamma, \delta, x)$, embedding a $q$-DLOG challenge into a random affine line through $(\alpha, \beta, \gamma, \delta, x)$ produces a nonzero univariate polynomial that factors to reveal the discrete logarithm with probability at least $(1 - q^2 / (p - 1)) \ge 1/2$ under $d^2 \le (p - 1)/8$, yielding the factor-$2$ coefficient on $\mathrm{Adv}^{q\text{-}\mathrm{dlog}}$.
+Multiply out denominators in Groth16's CRS by $\gamma \delta$ so that every CRS entry is a multivariate polynomial in $(\alpha, \beta, \gamma, \delta, X)$ of total degree at most $q = 2 d - 1$. Form the formal verification polynomial $Q_P(\alpha, \beta, \gamma, \delta, X)$ from $\mathcal{A}$'s algebraic representation matrix $P$ (which has total degree at most $4 d - 2$). If $Q_P \equiv 0$ identically, Groth's affine NILP knowledge soundness (FKL Theorem 6) guarantees that $\mathcal{E}$ succeeds except with the affine error bounded by $q^2 / (p - 1)$. If $Q_P \not\equiv 0$ yet $Q_P$ vanishes at the secret point $(\alpha, \beta, \gamma, \delta, x)$, embedding a $q$-DLOG challenge into a random affine line through $(\alpha, \beta, \gamma, \delta, x)$ produces a nonzero univariate polynomial that factors to reveal the discrete logarithm with probability at least $(1 - q^2 / (p - 1)) \ge 1/2$ under $d^2 \le (p - 1)/8$, yielding the factor-$2$ coefficient on $\mathrm{Adv}^{q\text{-}\mathrm{dlog}}$.
 
 ## Depends on
 
