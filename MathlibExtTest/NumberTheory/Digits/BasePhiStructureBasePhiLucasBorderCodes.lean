@@ -64,7 +64,8 @@ example (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S₃ S₄ : Finset ℤ)
     omega
   have m₃ : (-1 : ℤ) ∈ S₃.filter (· < 0) := by
     rw [e₃]
-    exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hn⟩, by norm_num⟩)
+    exact Finset.mem_insert_of_mem
+      (Finset.mem_image.mpr ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hn⟩, by norm_num⟩)
   have m₁ : -(2 * n : ℤ) ∈ S₁.filter (· < 0) := by
     rw [e₁]
     exact Finset.mem_singleton_self _
