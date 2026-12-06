@@ -22776,6 +22776,7 @@
   "WantedExt/Biology/CancerGenomics/TwoTypeBirthDeathWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/TypeGraphHittingTimeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/UniversalCloneSizeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
+  "WantedExt/Biology/CodonUsageEntropyDeficitWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
   "WantedExt/Biology/CompetitionConsistentDelayedLogisticWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/ComputationalBiology/AlignmentScorePhaseTransitionWanted": {"to": "Probability/laws-of-large-numbers", "title": "Longest matching subsequences"},
   "WantedExt/Biology/ComputationalBiology/CenterStarWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Multiple sequence alignment"},
