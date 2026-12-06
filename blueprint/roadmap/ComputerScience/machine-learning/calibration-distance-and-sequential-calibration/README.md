@@ -8,6 +8,7 @@
 - [Lower Distance](lower-distance.md)
 - [Expected Calibration Error](expected-calibration-error.md)
 - [Realization Distances](realization-distances.md)
+- [Distance to calibration and its prediction-only variants](distance-extrema.md)
 - [Distance to calibration and its upper and lower variants](distance-to-calibration.md)
 - [The expected calibration error is discontinuous and not robustly complete](ece-discontinuity.md)
 - [The sign-preservation game](sign-preservation-game.md)
