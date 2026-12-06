@@ -181,8 +181,7 @@ def BinaryLabel (b : Fin 2) (v : List (Fin 2)) : Prop :=
 every element is named by a singleton predicate: `C(v)` holds iff, for some `m` and `u`,
 `R_m^*(u)`, `S(u, v)` and `R_m^*(v)` hold. Finiteness makes the disjunction over `m ∈ M`
 finite, hence a genuine definition. The second conjunct is the `M₂` instance: the weak
-and strong iterations of `M₂` are interdefinable, and `M#_{2,E}` is the binary tree with
-the equal-level relation.
+and strong iterations of `M₂` are interdefinable.
 Source: Alex Spelten, Wolfgang Thomas and Sarah Winter, "Trees over infinite structures
 and path logics with synchronization", in Proceedings 13th International Workshop on
 Verification of Infinite-State Systems (INFINITY 2011), Electronic Proceedings in
