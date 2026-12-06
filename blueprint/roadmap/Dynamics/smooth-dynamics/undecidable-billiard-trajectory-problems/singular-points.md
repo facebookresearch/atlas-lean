@@ -1,3 +1,3 @@
 # Singular Points
 
-Boundary points at which no smooth local defining function exists.
+The boundary points of `B` at which `B` has no inward unit normal.

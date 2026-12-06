@@ -1,14 +1,20 @@
 # Billiard tables and billiard flows
 
-A billiard table is a bounded planar domain with finitely piecewise smooth boundary, and its billiard flow moves a point particle at unit speed along straight lines with elastic reflection at the boundary.
+Every billiard table carries a billiard flow, which moves a point particle at unit speed along straight lines with elastic reflection at the boundary.
 
-A *billiard table* is a bounded planar domain $B \subset \mathbb{R}^2$ whose boundary $\partial B$ is finitely piecewise smooth, that is, smooth except at finitely many singular points. The *billiard flow* $\varphi_t$ on the phase space $\{(q, v) \in B \times \mathbb{R}^2 : |v| = 1\}$ follows the free motion $q(t) = q_0 + t v_0$ until the first collision with $\partial B$, where the velocity is reflected by
+Let $B$ be a [billiard table](is-billiard-table.md), and let billiard flows on $B$ be as in [billiard flow](billiard-flow.md).
 
-$$
-v^+ = v^- - 2\langle v^-, n \rangle n ,
-$$
+**Theorem.** Every billiard table $B$ has a billiard flow.
 
-with $n$ the inward unit normal at the point of impact, so that the angle of incidence equals the angle of reflection; it is defined on the trajectories that avoid the singular points of $\partial B$.
+## Depends on
+
+- [Is Billiard Table](is-billiard-table.md)
+- [Billiard Flow](billiard-flow.md)
+
+## Proof depends on
+
+- [Evolves](evolves.md)
+- [Regular Path](regular-path.md)
 
 ## Sources
 
