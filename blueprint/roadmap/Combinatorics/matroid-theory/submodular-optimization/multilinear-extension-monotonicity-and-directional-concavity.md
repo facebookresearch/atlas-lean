@@ -1,8 +1,8 @@
 # Monotonicity and directional concavity of the multilinear extension
 
-For a submodular function $f$, all second partial derivatives of its multilinear extension $F$ are nonpositive, making $F$ concave along every nonnegative direction and convex along every coordinate-pair exchange direction; if $f$ is monotone, all first partial derivatives are nonnegative.
+For a monotone submodular function $f$ with nonnegative values, all second partial derivatives of its multilinear extension $F$ are nonpositive, making $F$ concave along every nonnegative direction and convex along every coordinate-pair exchange direction, and all first partial derivatives are nonnegative.
 
-Let $E$ be a finite set and let $f : 2^E \to \mathbb{R}$ be submodular with multilinear extension $F : [0, 1]^E \to \mathbb{R}$. Then for every $x \in [0, 1]^E$:
+Let $E$ be a finite set and let $f : 2^E \to \mathbb{R}_{\ge 0}$ be monotone submodular with multilinear extension $F : [0, 1]^E \to \mathbb{R}$. Then for every $x \in [0, 1]^E$:
 
 1. (**Diagonal linearity**) For every $i \in E$, $\frac{\partial^2 F}{\partial x_i^2}(x) = 0$.
 2. (**Nonpositive cross partials**) For all distinct $i, j \in E$,
@@ -14,7 +14,7 @@ $$
 where $R_0 = R \setminus \{i, j\}$, $R_i = R_0 \cup \{i\}$, $R_j = R_0 \cup \{j\}$, and $R_{ij} = R_0 \cup \{i, j\}$.
 
 3. (**Directional concavity and exchange convexity**) For every nonnegative direction $d \in \mathbb{R}_{\ge 0}^E$, the univariate restriction $t \mapsto F(x + t d)$ is concave on $\{ t : x + t d \in [0, 1]^E \}$. For every pair of distinct elements $i, j \in E$, the exchange restriction $t \mapsto F(x + t(\chi^{\{i\}} - \chi^{\{j\}}))$ is convex on $\{ t : x + t(\chi^{\{i\}} - \chi^{\{j\}}) \in [0, 1]^E \}$.
-4. (**Monotonicity**) If $f$ is monotone, then $\frac{\partial F}{\partial x_i}(x) \ge 0$ for every $i \in E$.
+4. (**Monotonicity**) $\frac{\partial F}{\partial x_i}(x) \ge 0$ for every $i \in E$.
 
 ## Proof idea
 

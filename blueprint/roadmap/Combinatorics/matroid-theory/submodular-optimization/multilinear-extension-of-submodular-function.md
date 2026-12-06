@@ -1,8 +1,8 @@
 # Multilinear extension of a submodular function
 
-The multilinear extension lifts any real-valued set function $f : 2^E \to \mathbb{R}$ to the unit cube $[0, 1]^E$ by taking the expected value of $f(R)$ when each element $e \in E$ is included independently with probability $x_e$.
+The multilinear extension lifts a submodular set function $f : 2^E \to \mathbb{R}$ to the unit cube $[0, 1]^E$ by taking the expected value of $f(R)$ when each element $e \in E$ is included independently with probability $x_e$.
 
-Let $E$ be a finite set and let $f : 2^E \to \mathbb{R}$ be any real-valued set function. Its **multilinear extension** $F : [0, 1]^E \to \mathbb{R}$ is defined by
+Let $E$ be a finite set and let $f : 2^E \to \mathbb{R}$ be a submodular set function (Chekuri–Vondrák–Zenklusen, §I-A). Its **multilinear extension** $F : [0, 1]^E \to \mathbb{R}$ is defined by
 
 $$
 F(x) = \mathbb{E}_{R \sim x}[f(R)] = \sum_{S \subseteq E} f(S) \prod_{e \in S} x_e \prod_{e \in E \setminus S} (1 - x_e),
