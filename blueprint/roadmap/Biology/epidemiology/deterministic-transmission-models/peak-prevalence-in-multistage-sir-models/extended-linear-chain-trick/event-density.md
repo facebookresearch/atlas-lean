@@ -1,4 +1,4 @@
 # Event Density
 
-Density of the `k`-th event at `t`, for `k ≥ 1` and `0 ≤ τ ≤ t`.
-It need not have total mass one when the accumulated intensity stays bounded.
+The density `r t * stageKernel r k t τ` at `t` of the `k`-th event of a Poisson process with
+rate `r` started at `τ`, for `k ≥ 1` and `0 ≤ τ ≤ t`.
