@@ -1,5 +1,6 @@
 # Is Fastest Spreading Speed
 
-The fastest speed: every species decays outside the faster cone, and some species
-has positive limsup of its interior infimum. Extended-real infima give an empty interior
-cone the value `+∞`, so the clause is vacuous when `ε` exceeds the speed.
+`c` is the fastest spreading speed of `p`: for every `ε > 0`,
+`sup_{|x| ≥ (c + ε)t} p_i(t, x) → 0` as `t → ∞` for every `i`, and
+`limsup_{t → ∞} inf_{|x| ≤ (c − ε)t} p_i(t, x) > 0` for some `i` (infima in the extended reals,
+`+∞` on an empty set).
