@@ -20,17 +20,17 @@ $$
 
 Thus changing the mix has no effect on the standardized difference when the stratum differences agree. At the endpoint weights, the formula selects just one stratum. The two-target identity is a consequence of the one-target formula, not a separate claim about an observed population.
 
+Statement prerequisites:
+
+- [Risk conditional on a supported stratum](../../../../epidemiology/sensitivity-specificity-and-predictive-values/case-control-studies/odds-ratio-collapsibility/stratum-risk.md)
+
+Proof prerequisites:
+
+- [Risk conditional on a supported stratum](../../../../epidemiology/sensitivity-specificity-and-predictive-values/case-control-studies/odds-ratio-collapsibility/stratum-risk.md)
+
 ## Exercise: use different weights in the two arms
 
 Suppose $r_{00}=r_{01}=1/4$ and $r_{10}=r_{11}=3/4$. Then both stratum differences and every common-weight $D(w)$ are zero. Instead weight group 1 by $3/4$ in the exposed arm and $1/4$ in the reference arm. The arm risks are $5/8$ and $3/8$, a difference of $1/4$. This is not the contrast of two arms in a common target.
-
-## Depends on
-
-- [Risk conditional on a supported stratum](../../../../epidemiology/sensitivity-specificity-and-predictive-values/case-control-studies/odds-ratio-collapsibility/stratum-risk.md)
-
-## Proof depends on
-
-- [Risk conditional on a supported stratum](../../../../epidemiology/sensitivity-specificity-and-predictive-values/case-control-studies/odds-ratio-collapsibility/stratum-risk.md)
 
 ## Sources
 
