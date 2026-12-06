@@ -8,7 +8,9 @@ $$
 
 This condition is necessary for some generator matrix of an MDS code of dimension $k$ to attain the pattern, and it is sufficient for a generic matrix.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear code](../linear-codes/linear-code.md)
 
