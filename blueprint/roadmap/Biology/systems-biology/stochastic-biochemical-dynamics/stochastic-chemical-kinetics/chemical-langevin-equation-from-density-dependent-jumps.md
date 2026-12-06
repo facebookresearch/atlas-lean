@@ -15,7 +15,7 @@ Equivalently, its drift vector is $F(x) = \sum_{j=1}^r \zeta_j \rho_j(x)$ and it
 ## Depends on
 
 - [Chemical master equation for stochastic reaction networks](chemical-master-equation.md)
-- [Linear noise approximation of density-dependent reaction networks](../../systems-biology/stochastic-biochemical-dynamics/linear-noise-approximation/linear-noise-approximation-of-density-dependent-reaction-networks.md)
+- [Linear noise approximation of density-dependent reaction networks](../linear-noise-approximation/linear-noise-approximation-of-density-dependent-reaction-networks.md)
 
 ## Proof depends on
 
@@ -23,5 +23,5 @@ None.
 
 ## Sources
 
-- D. T. Gillespie, "The chemical Langevin equation", *The Journal of Chemical Physics* 113(1) (2000), 297–306, Sec. III, Eq. (23). <https://doi.org/10.1063/1.481811>
+- D. T. Gillespie, "The chemical Langevin equation", *The Journal of Chemical Physics* 113(1) (2000), 297–306, Sec. IV ("An approximating chemical Langevin equation"), Eq. (23). <https://doi.org/10.1063/1.481811>
 - D. Schnoerr, G. Sanguinetti, and R. Grima, "Approximation and inference methods for stochastic biochemical kinetics—a tutorial review", *Journal of Physics A: Mathematical and Theoretical* 50(9) (2017), 093001, Sec. 4. <https://doi.org/10.1088/1751-8121/aa54d9>

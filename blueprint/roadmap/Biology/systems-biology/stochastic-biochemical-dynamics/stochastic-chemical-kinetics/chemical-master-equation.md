@@ -14,10 +14,7 @@ subject to an initial probability distribution $P(\cdot, 0) = \mu_0$ with $\sum_
 
 ## Depends on
 
-- [Chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
-- [Stochastic mass-action propensity](../../systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
-- [State after one reaction firing](../../systems-biology/stochastic-mass-action-metabolic-control-and-flu/fire.md)
-- [Generator of the mass-action chain on a finite state class](../../systems-biology/stochastic-mass-action-metabolic-control-and-flu/class-generator.md)
+- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 
 ## Proof depends on
 

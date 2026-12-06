@@ -16,8 +16,8 @@ and the **total QSSA reduced substrate ODE** is $\frac{d\bar{s}}{dt} = -k_2\, c_
 
 ## Depends on
 
-- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
-- [Quasi-steady-state value of the complex](../michaelis-menten-kinetics-and-the-quasi-steady-s/qss-complex.md)
+- [Solution of the Michaelis–Menten mass-action system](../michaelis-menten-kinetics-and-the-quasi-steady-s/is-solution.md)
+- [Michaelis constant](../michaelis-menten-kinetics-and-the-quasi-steady-s/michaelis-constant.md)
 
 ## Proof depends on
 

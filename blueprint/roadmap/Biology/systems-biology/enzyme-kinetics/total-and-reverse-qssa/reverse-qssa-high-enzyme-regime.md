@@ -8,10 +8,9 @@ When enzyme is in large excess over substrate and dissociation constants ($e_0 \
 
 $$\varepsilon_r \frac{d\tilde{s}}{d\tau} = -(1 - \sigma \tilde{c})\,\tilde{s} + \kappa_S\, \tilde{c}, \qquad \frac{d\tilde{c}}{d\tau} = -\tilde{c} - \frac{d\tilde{s}}{d\tau}.$$
 
-In the simultaneous singular limit $\varepsilon_r \to 0^+$ and $\kappa_S \to 0^+$ (equivalently $K_M / e_0 = \kappa_S + \varepsilon_r \to 0^+$ at fixed $\sigma \in (0, 1)$; in particular whenever $\kappa_S = O(\varepsilon_r)$ as $\varepsilon_r \to 0^+$):
+In the simultaneous singular limit $\varepsilon_r \to 0^+$ and $\kappa_S \to 0^+$ (equivalently $K_M / e_0 = \kappa_S + \varepsilon_r \to 0^+$ at fixed $\sigma \in (0, 1)$; in particular whenever $\kappa_S = O(\varepsilon_r)$ as $\varepsilon_r \to 0^+$),
 
-1. During the fast binding layer of duration $O(t_s)$, $\tilde{s} + \tilde{c}$ remains close to $1$ and free substrate is rapidly sequestered into complex, approaching the critical manifold $\tilde{s} = 0$ at the landing point $(\tilde{s}, \tilde{c}) = (0, 1)$ (i.e. $c \to s_0$).
-2. On every compact slow-time window $[\tau_1, \tau_2] \subset (0, \infty)$, the full solution converges uniformly to the reduced exponential decay:
+On every compact slow-time window $[\tau_1, \tau_2] \subset (0, \infty)$, the full solution converges uniformly to the reduced exponential decay:
 
 $$\lim_{K_M / e_0 \to 0^+} \sup_{\tau \in [\tau_1, \tau_2]} \Bigl(\bigl|\tilde{c}(\tau) - e^{-\tau}\bigr| + \bigl|\tilde{s}(\tau)\bigr|\Bigr) = 0,$$
 

@@ -28,7 +28,7 @@ $$B = k_m \sum_{m=0}^\infty m^2\, \mathbb{P}(M = m) + \gamma x^* = k_m\, \mathbb
 
 ## Sources
 
-- V. Shahrezaei and P. S. Swain, "Analytical distributions for stochastic gene expression", *Proceedings of the National Academy of Sciences* 105(45) (2008), 17256–17261, Sec. "Analytical Solution" (geometric burst limit $\gamma_m \gg \gamma_p$ and Fano factor $1 + b$). <https://doi.org/10.1073/pnas.0803850105>
+- V. Shahrezaei and P. S. Swain, "Analytical distributions for stochastic gene expression", *Proceedings of the National Academy of Sciences* 105(45) (2008), 17256–17261, Sec. "A Two-Stage Model of Gene Expression", Eqs. (8)–(9) (negative-binomial steady state with variance $\langle n \rangle (1 + b)$). <https://doi.org/10.1073/pnas.0803850105>
 - N. Friedman, L. Cai, and X. S. Xie, "Linking Stochastic Dynamics to Population Distribution: An Analytical Framework of Gene Expression", *Physical Review Letters* 97(16) (2006), 168302. <https://doi.org/10.1103/PhysRevLett.97.168302>
 - J. Paulsson, "Summing up the noise in gene networks", *Nature* 427 (2004), 415–418, Box 1. <https://doi.org/10.1038/nature02257>
 - M. Thattai and A. van Oudenaarden, "Intrinsic noise in gene regulatory networks", *Proceedings of the National Academy of Sciences* 98(15) (2001), 8614–8619, Sec. "Single Gene" (two-stage formula $1 + b/(1+\eta)$ whose $\eta \to 0^+$ limit yields $1 + b$). <https://doi.org/10.1073/pnas.151588598>

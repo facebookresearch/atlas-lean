@@ -1,14 +1,10 @@
-# Interval projection and non-simultaneity of flux variability bounds
+# Non-simultaneity of flux variability bounds
 
-Over a nonempty compact FBA near-optimal set $\mathcal{F}^*(\gamma)$, each reaction coordinate projects onto the full closed FVA interval $[v_j^{\min}(\gamma), v_j^{\max}(\gamma)]$, optimality is unique if and only if all intervals collapse to points, and the Cartesian product of FVA intervals can strictly exceed $\mathcal{F}^*(\gamma)$.
+A nonempty compact FBA near-optimal set $\mathcal{F}^*(\gamma)$ lies in the Cartesian product of its FVA intervals $[v_j^{\min}(\gamma), v_j^{\max}(\gamma)]$, and the product can strictly exceed $\mathcal{F}^*(\gamma)$: the FVA bounds need not be attained simultaneously.
 
 **Setting.** Let $P = \{v \in \mathbb{R}^r : S v = 0,\ \ell \le v \le u\}$ be a nonempty compact FBA feasible polytope with optimal value $z^*$ and $\gamma$-optimal set $\mathcal{F}^*(\gamma)$ ($\gamma = 1$, or $\gamma \in (0, 1]$ with $z^* \ge 0$).
 
-**Theorem (FVA projection and non-simultaneity).**
-
-1. **Exact coordinate projection:** For every $j \in \{1, \dots, r\}$, the image $\{v_j : v \in \mathcal{F}^*(\gamma)\}$ equals the closed interval $[v_j^{\min}(\gamma), v_j^{\max}(\gamma)]$.
-2. **Uniqueness criterion:** $\mathcal{F}^*(1)$ is a singleton if and only if $v_j^{\min}(1) = v_j^{\max}(1)$ for every $j \in \{1, \dots, r\}$.
-3. **Bounding box and non-simultaneity:** The $\gamma$-optimal set lies inside the Cartesian product box,
+**Theorem (Non-simultaneity of FVA bounds).** The $\gamma$-optimal set lies inside the Cartesian product box,
 
 $$\mathcal{F}^*(\gamma) \subseteq \prod_{j=1}^r \bigl[v_j^{\min}(\gamma),\, v_j^{\max}(\gamma)\bigr],$$
 
@@ -20,13 +16,14 @@ so both $v_1$ and $v_2$ have FVA range $[0, 1]$, yet the product-box corner $(1,
 
 ## Depends on
 
+- [Flux balance analysis as a linear program](../flux-balance-analysis/flux-balance-analysis-as-a-linear-program.md)
 - [Flux variability analysis and optimal FBA face](flux-variability-analysis-optimal-face.md)
-- [Feasible flux balance problem attains its optimum](../../systems-biology/stochastic-mass-action-metabolic-control-and-flu/exists-fba-value-eq.md)
+- [Feasible flux balance problem attains its optimum](../../../stochastic-mass-action-metabolic-control-and-flu/exists-fba-value-eq.md)
 
 ## Proof depends on
 
 - [Flux variability analysis and optimal FBA face](flux-variability-analysis-optimal-face.md)
-- [Feasible flux balance problem attains its optimum](../../systems-biology/stochastic-mass-action-metabolic-control-and-flu/exists-fba-value-eq.md)
+- [Feasible flux balance problem attains its optimum](../../../stochastic-mass-action-metabolic-control-and-flu/exists-fba-value-eq.md)
 
 ## Sources
 
