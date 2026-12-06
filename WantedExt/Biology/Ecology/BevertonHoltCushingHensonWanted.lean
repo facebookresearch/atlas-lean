@@ -19,8 +19,8 @@ deleterious). Elaydi and Sacker proved the first conjecture and, with Kon and Ko
 independently, the second; Stević (2006) gave a short proof of the second. This module re-exports
 the map, orbit, and proved periodic-attractor theorem from
 `Domains.Biology.Ecology.BevertonHoltCushingHenson`, and the second theorem `periodic_average_lt`
-from `Domains.Biology.Ecology.BevertonHoltCushingHensonPeriodicAverage`. The other statement
-below remains wanted.
+from `Domains.Biology.Ecology.BevertonHoltCushingHensonPeriodicAverage`. The statement below
+remains wanted.
 
 Sources: J. M. Cushing and S. M. Henson, "A periodically forced Beverton–Holt equation",
 J. Difference Equ. Appl. 8 (2002) 1119–1120; S. Elaydi and R. J. Sacker, "Nonautonomous

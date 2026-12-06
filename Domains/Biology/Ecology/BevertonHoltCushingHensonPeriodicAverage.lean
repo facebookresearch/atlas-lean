@@ -11,6 +11,7 @@ module
 public import Domains.Biology.Ecology.BevertonHoltCushingHenson
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import all Domains.Biology.Ecology.BevertonHoltCushingHenson
+import MathlibExt.Algebra.BigOperators.PeriodicSum
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Analysis.Convex.Jensen
@@ -22,7 +23,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# The periodic Beverton–Holt solution has average below the average carrying capacity
+# The periodic Beverton–Holt solution has average at most the average carrying capacity
 
 For inherent growth `ν > 1` and positive carrying capacities `K_t` of period `p > 0`, a positive
 solution of the Beverton–Holt recurrence `x_{t+1} = ν K_t x_t / (K_t + (ν - 1) x_t)` that is
@@ -54,6 +55,10 @@ statement here also covers `p = 1` and constant `K`, with the non-strict inequal
   Article ID 37264, 1–5: equations (1.2), (1.6), (1.7) and (1.9), and Theorem 1.3.
 * J. M. Cushing and S. M. Henson, *A periodically forced Beverton–Holt equation*,
   J. Difference Equ. Appl. 8 (2002) 1119–1120.
+* The theorem's docstring also credits, as the wanted statement's docstring did,
+  S. Elaydi and R. J. Sacker, J. Difference Equ. Appl. 11 (2005) 337–346; R. Kon,
+  J. Difference Equ. Appl. 10 (2004) 791–793; and V. L. Kocic, J. Difference Equ. Appl. 11
+  (2005) 415–422.
 -/
 
 @[expose] public section
@@ -62,22 +67,6 @@ namespace Domains.Biology.Ecology.BevertonHoltCushingHensonPeriodicAverage
 
 open Finset
 open Domains.Biology.Ecology.BevertonHoltCushingHenson (orbit)
-
--- For a `p`-periodic `f : ℕ → ℝ`, shifting the summation index by `k` leaves the sum over
--- `t < p` unchanged.
-private theorem sum_range_add_of_periodic {f : ℕ → ℝ} {p : ℕ} (hf : Function.Periodic f p)
-    (k : ℕ) : ∑ t ∈ range p, f (t + k) = ∑ t ∈ range p, f t := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [← ih]
-    have h := (Finset.sum_range_succ (fun t => f (t + k)) p).symm.trans
-      (Finset.sum_range_succ' (fun t => f (t + k)) p)
-    have hp : f (p + k) = f (0 + k) := by rw [zero_add, add_comm, hf k]
-    rw [hp] at h
-    have h' := add_right_cancel h
-    simp only [show ∀ t, t + 1 + k = t + (k + 1) from fun t => by omega] at h'
-    exact h'.symm
 
 /-- **Second Cushing–Henson theorem** (Elaydi and Sacker 2005; Kon 2004; Kocic 2005; Stević
 2006, Theorem 1.3). For `ν > 1`, `p ≥ 1`, a `p`-periodic sequence of carrying capacities
@@ -160,8 +149,7 @@ theorem periodic_average_lt {ν : ℝ} (hν : 1 < ν) {p : ℕ} (hp : 0 < p)
   -- summing over a period
   have hsum : ∑ t ∈ range p, ∑ k ∈ range p, c k * K (t + k) = ∑ t ∈ range p, K t := by
     rw [Finset.sum_comm]
-    simp only [← Finset.mul_sum, sum_range_add_of_periodic hKp, ← Finset.sum_mul, hcsum,
-      one_mul]
+    simp only [← Finset.mul_sum, hKp.sum_range_add, ← Finset.sum_mul, hcsum, one_mul]
   have hpR : (0 : ℝ) < p := Nat.cast_pos.mpr hp
   refine ⟨(div_le_div_iff_of_pos_right hpR).2 ?_, fun hnc => (div_lt_div_iff_of_pos_right hpR).2 ?_⟩
   · rw [← hsum]
