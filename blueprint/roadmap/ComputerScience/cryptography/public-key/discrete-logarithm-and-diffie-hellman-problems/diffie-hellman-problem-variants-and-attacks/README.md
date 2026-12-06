@@ -9,6 +9,7 @@
 - [Ddh Real](ddh-real.md)
 - [Ddh Rand](ddh-rand.md)
 - [Group Family Predicates](group-family-predicates.md)
+- [Cyclic and prime-order group families](cyclic-group-family.md)
 - [Cyclic and prime-order group families](cyclic-group-families.md)
 - [Gap computational Diffie–Hellman assumption](gap-cdh-assumption.md)
 - [Under CDH, no efficient adversary lists the Diffie–Hellman value among polynomially many candidates](list-cdh-hardness.md)
