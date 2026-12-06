@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.WythoffTerminalOnePPositions
 public import MathlibExt.Combinatorics.WythoffTerminalPositions
 public import WantedExt.NumberTheory.GeneralizedHofstadterOrderWanted
 public import MathlibExt.Combinatorics.WythoffTerminalPositionsWythoffTerminalNoRedundantMove
+public import MathlibExt.Combinatorics.WythoffTerminalPositionsIsFibonacciAutomaticKomakG
 
 /-!
 # Wythoff's game with terminal positions
@@ -54,17 +55,6 @@ public theorem_wanted wythoffMex_tendsto_goldenRatio (ℓ : ℕ) (hℓ : 1 ≤ �
       Filter.Tendsto (fun n : ℕ => (wythoffMexB ℓ n : ℝ) / n) Filter.atTop
         (nhds (Real.goldenRatio ^ 2))
 
-
-/-- **The Komak sequence $g$ is Fibonacci-automatic.** The sequence $g$ of Komak et al. is
-Fibonacci-automatic.
-
-Only the existence of an automaton is asserted; the explicit automaton that the source draws
-for $g$ is not part of the statement.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Proposition 6 (`jis-2026-26.1.6-prop-6`). -/
-public theorem_wanted isFibonacciAutomatic_komakG : IsFibonacciAutomatic komakG
 
 /-- **Golden-ratio formula for Wythoff's game with terminal positions up to total 3.** Let
 $\varphi$ be the golden ratio. Let $a_n$ be the least integer greater than $3$ that differs from
