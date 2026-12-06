@@ -14,5 +14,5 @@ Writing $A = D - E - F$, with $D$ the diagonal of $A$, assumed nonsingular, and 
 
 ## Sources
 
-- Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd edition, SIAM, 2003, Section 4.1.2, equations (4.18)–(4.25), and Section 4.2, equation (4.28) and the paragraph after (4.29). <https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf>
+- Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd edition, SIAM, 2003, Section 4.1, equation (4.2), Section 4.1.2, equations (4.18)–(4.26), and Section 4.2, equations (4.28)–(4.29) and the paragraph after them. <https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf>
 - J. W. Demmel, Math 221 (Applied Numerical Linear Algebra), University of California, Berkeley, Fall 2024, typed notes of Lecture 12 (Splitting Methods, 12 November 2024), the definition of a splitting and of the iteration (*). <https://people.eecs.berkeley.edu/~demmel/ma221_Fall24/Lectures/Lecture_12.txt>
