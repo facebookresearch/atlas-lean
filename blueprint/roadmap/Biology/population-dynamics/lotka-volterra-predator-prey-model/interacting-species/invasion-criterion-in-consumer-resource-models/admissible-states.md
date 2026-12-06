@@ -1,3 +1,4 @@
 # Admissible States
 
-Biological states have nonnegative strain abundances.
+The admissible states: those whose strain abundances are all nonnegative; the chemical
+concentrations are unrestricted.
