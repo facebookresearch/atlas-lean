@@ -66,21 +66,26 @@ private theorem test_walk_rfl {G : Type*} [Group G] (μ : G → ℝ) (x y : G) :
 
 #print axioms test_walk_rfl
 
-/-- Concrete noncommuting current and destination states: point mass at
-`x⁻¹ * y` gives one, so the left-inverse convention is exercised away from
-the identity destination. -/
+/-- A 3-cycle `x` and a transposition `y`: the point mass at `x⁻¹ * y` gives the entry `1`, and the
+point mass at `x * y⁻¹`, the left-multiplication convention, gives `0`, so the test tells the two
+conventions apart (they agree when `x` is an involution). -/
 private theorem test_walk_noncomm :
     walkMatrix
-      (fun σ : Equiv.Perm (Fin 3) =>
-        if σ = Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2 then
-          (1 : ℝ) else 0)
-      (Equiv.swap (0 : Fin 3) 1) (Equiv.swap (1 : Fin 3) 2) = 1 := by
-  have h : (Equiv.swap (0 : Fin 3) 1)⁻¹ * Equiv.swap (1 : Fin 3) 2 =
-      Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2 := by
+        (fun σ : Equiv.Perm (Fin 3) =>
+          if σ = (Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2)⁻¹ * Equiv.swap (0 : Fin 3) 1
+          then (1 : ℝ) else 0)
+        (Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2) (Equiv.swap (0 : Fin 3) 1) = 1 ∧
+      walkMatrix
+        (fun σ : Equiv.Perm (Fin 3) =>
+          if σ = Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2 * (Equiv.swap (0 : Fin 3) 1)⁻¹
+          then (1 : ℝ) else 0)
+        (Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2) (Equiv.swap (0 : Fin 3) 1) = 0 := by
+  have h : (Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2)⁻¹ * Equiv.swap (0 : Fin 3) 1 ≠
+      Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2 * (Equiv.swap (0 : Fin 3) 1)⁻¹ := by
     decide
-  unfold walkMatrix
-  rw [h]
-  simp
+  constructor
+  · simp [walkMatrix]
+  · simp only [walkMatrix, h, ↓reduceIte]
 
 #print axioms test_walk_noncomm
 

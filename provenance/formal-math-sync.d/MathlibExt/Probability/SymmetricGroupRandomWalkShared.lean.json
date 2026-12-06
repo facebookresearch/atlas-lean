@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/SymmetricGroupRandomWalkShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a92b2589396b8ac19bb08b63979e16281f3ff4f3bd245e22af1bf3193e3976f", "rationale": "Moved `walkMatrix`, `walkDistToUniform` and `pairStepLaw` from WantedExt/Probability/SymmetricGroupRandomWalkShared.lean so that proved modules can use them (MathlibExt may not import WantedExt), with their namespace, names and definitions unchanged. The docstrings now give each formula for every input and its probabilistic reading only under its hypothesis: a step law with μ ≥ 0 and ∑ μ = 1 for `walkMatrix` and `walkDistToUniform`, and 0 < n for `pairStepLaw`, which is 0 at n = 0. The `walkMatrix` docstring relates its convention to `RandomWalkFiniteGroup.walkMatrix`."}
+  ]
+}

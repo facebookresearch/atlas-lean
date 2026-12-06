@@ -28,19 +28,25 @@ namespace MathlibExt.Probability.SymmetricGroupRandomWalkShared
 
 open MathlibExt.Probability.MarkovMixing
 
-/-- The transition matrix `P(x, y) = μ(x⁻¹ y)` of the random walk on the group `G` that multiplies
-the current state on the right by an independent step of law `μ`. -/
+/-- The matrix `P(x, y) = μ(x⁻¹ y)` for any `μ : G → ℝ`. When `μ ≥ 0` and `∑ μ = 1`, it is the
+transition matrix of the random walk on the group `G` that multiplies the current state on the
+right by an independent step of law `μ`. Its rows are the walk's laws; it is
+`RandomWalkFiniteGroup.walkMatrix`, whose columns are the laws of the walk by left multiplication,
+reindexed by inversion: `walkMatrix μ x y = RandomWalkFiniteGroup.walkMatrix μ x⁻¹ y⁻¹`. -/
 def walkMatrix {G : Type*} [Group G] (μ : G → ℝ) : Matrix G G ℝ :=
   fun x y => μ (x⁻¹ * y)
 
-/-- The total variation distance `‖P^t(1, ·) - U‖_TV` between the law of the walk with step law
-`μ` after `t` steps from the identity and the uniform distribution on the finite group `G`. -/
+/-- The half `ℓ¹` distance `‖P^t(1, ·) - U‖_TV = ½ ∑_y |P^t(1, y) - 1/|G||` between row `1` of
+`(walkMatrix μ)^t` and the uniform vector, for any `μ : G → ℝ`. When `μ ≥ 0` and `∑ μ = 1`, it
+is the total variation distance between the law of the walk with step law `μ` after `t` steps
+from the identity and the uniform distribution on the finite group `G`. -/
 noncomputable def walkDistToUniform {G : Type*} [Group G] [Fintype G] [DecidableEq G]
     (μ : G → ℝ) (t : ℕ) : ℝ :=
   tvDist (fun y => (walkMatrix μ ^ t) 1 y) (fun _ => 1 / (Fintype.card G : ℝ))
 
-/-- The law on permutations of `Fin n` of `f (i, j)` for a uniform pair `(i, j) ∈ Fin n × Fin n`:
-`σ ↦ #{(i, j) | f (i, j) = σ} / n²`. -/
+/-- The function `σ ↦ #{(i, j) | f (i, j) = σ} / n²` on permutations of `Fin n`. For `0 < n` it is
+the law of `f (i, j)` for a uniform pair `(i, j) ∈ Fin n × Fin n`; at `n = 0` it is identically
+`0` (there are no pairs, and `x / 0 = 0`). -/
 noncomputable def pairStepLaw {n : ℕ} (f : Fin n × Fin n → Equiv.Perm (Fin n))
     (σ : Equiv.Perm (Fin n)) : ℝ :=
   ((Finset.univ.filter fun ij => f ij = σ).card : ℝ) / (n : ℝ) ^ 2
