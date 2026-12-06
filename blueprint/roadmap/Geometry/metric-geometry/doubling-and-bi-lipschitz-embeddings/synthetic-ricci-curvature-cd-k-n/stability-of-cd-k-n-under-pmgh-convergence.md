@@ -2,11 +2,11 @@
 
 The Lott–Sturm–Villani curvature-dimension condition $\mathrm{CD}(K, N)$ (and its Riemannian strengthening $\mathrm{RCD}(K, N)$) is stable under pointed measured Gromov–Hausdorff convergence of metric measure spaces.
 
-Let $K \in \mathbb{R}$ and $N \in (1, \infty]$, and let $(X_j, d_j, \mathfrak{m}_j, p_j)$ ($j \ge 1$) be a sequence of pointed metric measure spaces satisfying $\mathrm{CD}(K, N)$ with $\operatorname{supp}(\mathfrak{m}_j) = X_j$ and uniform local volume control (for $N = \infty$, assume $\mathfrak{m}_j(X_j) = 1$ or a uniform exponential growth bound $\int e^{-c d_j(x, p_j)^2}\,d\mathfrak{m}_j \le C$).
+Let $K \in \mathbb{R}$ and $N \in (1, \infty]$, and let $(X_j, d_j, \mathfrak{m}_j, p_j)$ ($j \ge 1$) be a sequence of pointed metric measure spaces satisfying $\mathrm{CD}(K, N)$ with $\operatorname{supp}(\mathfrak{m}_j) = X_j$, and, for $N = \infty$, with $\mathfrak{m}_j(X_j) = 1$ or a uniform exponential growth bound $\int e^{-c d_j(x, p_j)^2}\,d\mathfrak{m}_j \le C$.
 
-Suppose $(X_j, d_j, \mathfrak{m}_j, p_j)$ converges in the **pointed measured Gromov–Hausdorff** sense to a pointed metric measure space $(X, d, \mathfrak{m}, p)$ (equivalently, in a common isometric ambient realization, the pushforward measures converge weakly in duality with continuous functions of bounded support and $p_j \to p$).
+Suppose $(X_j, d_j, \mathfrak{m}_j, p_j)$ converges in the **pointed measured Gromov–Hausdorff** sense to a pointed metric measure space $(X, d, \mathfrak{m}, p)$.
 
-Then $(X, d, \mathfrak{m})$ also satisfies $\mathrm{CD}(K, N)$. Under the same hypotheses, if every $(X_j, d_j, \mathfrak{m}_j)$ satisfies $\mathrm{RCD}(K, N)$, then the limit satisfies $\mathrm{RCD}(K, N)$ (Gigli–Mondino–Savaré).
+Then $(X, d, \mathfrak{m})$ also satisfies $\mathrm{CD}(K, N)$. Under the same hypotheses, if every $(X_j, d_j, \mathfrak{m}_j)$ satisfies $\mathrm{RCD}(K, N)$, then the limit satisfies $\mathrm{RCD}(K, N)$ (Gigli–Mondino–Savaré for $N = \infty$).
 
 ## Depends on
 
