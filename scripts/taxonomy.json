@@ -25833,6 +25833,7 @@
   "WantedExt/Physics/AllowedBetaSpectrumWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/BareSlabCriticalityWanted": {"to": "Physics/nuclear-reactor-physics", "title": "One-group criticality of a bare slab reactor"},
   "WantedExt/Physics/BetatronConditionWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
+  "WantedExt/Physics/BinomialSurvivalWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Radioactive change and counting statistics"},
   "WantedExt/Physics/CentralPressureLowerBoundWanted": {"to": "Physics/astrophysics", "title": "Stellar structure"},
   "WantedExt/Physics/ClausiusMossottiWanted": {"to": "Physics/fields-electromagnetism", "title": "Dielectrics"},
   "WantedExt/Physics/ComptonScatteringWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
