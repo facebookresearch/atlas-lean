@@ -12,14 +12,6 @@ $$\Gamma(t) = \oint_{C(t)} v(x, t)\cdot dx = \int_0^1 v\big(C(t)(s), t\big)\cdot
 
 Then $\Gamma$ is constant on $I$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Differentiate under the integral sign. The first term carries the material acceleration $\partial_t v + (v\cdot\nabla)v$ along the curve; by the Euler equation it is the gradient of $-(p/\rho + \Phi)$, whose integral around a closed curve vanishes. The second term comes from the stretching of the line element, $\partial_t\,\partial_s C = (\partial_s C\cdot\nabla)v$, and equals $\oint_{C(t)} \nabla(\tfrac12|v|^2)\cdot dx = 0$. For an oriented spanning surface contained in the fluid domain, Stokes' theorem identifies circulation with the flux of the vorticity $\omega = \nabla\times v$ through that surface, so a vortex tube keeps its strength as it moves, and zero initial vorticity is preserved along the trajectories of fluid particles that remain in the domain of the smooth flow. This makes no assertion about fluid subsequently entering through a boundary. [The vorticity equation of an ideal incompressible fluid](vorticity-equation-of-an-ideal-incompressible-fluid.md) is the local form of the same conservation law.
