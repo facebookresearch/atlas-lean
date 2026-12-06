@@ -16,14 +16,6 @@ For an operation $\varrho$ on languages over $\Sigma$, the language $L$ is *$\va
 
 Density is a notion from the theory of codes. With $\varrho$ the identity, $\varrho$-density is universality.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Eremondi, O. H. Ibarra and I. McQuillan, "On the Density of Context-Free and Counter Languages", *International Journal of Foundations of Computer Science* 29(2):233–250, 2018, doi:[10.1142/S0129054118400051](https://doi.org/10.1142/S0129054118400051); numbering of arXiv:1903.03001v1: the prefix, suffix, infix and outfix operations and the definition of $\varrho$-density in Sections 1 and 2.
