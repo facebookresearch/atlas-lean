@@ -19,8 +19,8 @@ open scoped ENNReal
 namespace WantedExt.StatisticalMechanics
 
 open Classical in
-/-- For a finite state space $X$, an energy function $E : X \to \mathbb{R}$ and any $u \in \mathbb{R}$,
-the exact shell is $\{x \in X : E(x) = u\}$. -/
+/-- For a finite state space $X$, an energy function $E : X \to \mathbb{R}$ and any
+$u \in \mathbb{R}$, the exact shell is $\{x \in X : E(x) = u\}$. -/
 noncomputable def energyShell {X : Type*} [Fintype X] (E : X → ℝ) (u : ℝ) : Finset X :=
   Finset.univ.filter (fun x => E x = u)
 
