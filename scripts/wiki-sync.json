@@ -21025,6 +21025,7 @@
 "Cslib.Algorithms.Lean.Geometry.connectedComponentIn_voronoiNearestSites_card_eq_two": "bf3d287c26358297",
 "Cslib.Algorithms.Lean.Geometry.constrainedMinimumDisk_spec": "764db937137983d5",
 "Cslib.Algorithms.Lean.Geometry.continuousFrechetDistance": "03a1237643888169",
+"Cslib.Algorithms.Lean.Geometry.continuousFrechetDistance_eq_inf_max": "57b158a5b8d35721",
 "Cslib.Algorithms.Lean.Geometry.continuousFrechetDistance_le": "a5f66c72382030ba",
 "Cslib.Algorithms.Lean.Geometry.convexHull": "4f42de39e0bf070d",
 "Cslib.Algorithms.Lean.Geometry.convexHull_left_of_edges": "b0920942d330da58",
