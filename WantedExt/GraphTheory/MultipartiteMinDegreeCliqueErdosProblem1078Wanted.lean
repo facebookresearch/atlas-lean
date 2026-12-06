@@ -12,6 +12,11 @@ LICENSE file in the root directory of this source tree.
 Erdős Problem 1078 (Bollobás, Erdős and Szemerédi): let `G` be an `r`-partite graph with `n`
 vertices in each part. If `G` has minimum degree `≥ (r - 3/2 - o(1)) n` then `G` must contain a
 `K_r`.
+
+This module re-exports the proved statement, and any definitions that moved with it, from
+`MathlibExt.GraphTheory.MultipartiteMinDegreeCliqueErdosProblem1078MultipartiteMinDegreeCliqueWithSlackHolds`,
+along with its other imports `Batteries.Util.ProofWanted` and
+`MathlibExt.GraphTheory.MultipartiteMinDegreeCliqueErdosProblem1078`.
 -/
 
 module
