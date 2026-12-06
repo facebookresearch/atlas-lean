@@ -28,5 +28,5 @@ Fix $d \ge 5$ and a finitely presented group $G$ with undecidable word problem. 
 
 ## Sources
 
-- Bjorn Poonen, *Undecidable problems: a sampler*, in: Interpreting Gödel: Critical Essays (J. Kennedy, ed.), Cambridge University Press, 2014, pp. 211–241, https://doi.org/10.1017/CBO9780511756306.015, read in the copy arXiv:1204.0299v2, where the statement and the suspension argument are in Section 7.2 ("Am I a manifold?").
+- Bjorn Poonen, *Undecidable problems: a sampler*, in: Interpreting Gödel: Critical Essays (J. Kennedy, ed.), Cambridge University Press, 2014, pp. 211–241, https://doi.org/10.1017/CBO9780511756306.015, read in the copy arXiv:1204.0299v2, where the statement and the suspension argument are in Section 7.2 ("Am I a manifold?"), p. 11 of that copy.
 - I. A. Volodin, V. E. Kuznetsov and A. T. Fomenko, *The problem of discriminating algorithmically the standard three-dimensional sphere*, Russian Math. Surveys 29 (1974), no. 5, 71–172, https://doi.org/10.1070/RM1974v029n05ABEH001296, whose appendix contains Novikov's construction, cited beside the source above.

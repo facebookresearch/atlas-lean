@@ -12,17 +12,35 @@ Use natural units $\hbar=c=1$. You should be able to solve $\ddot q+\omega^2q=0$
 
 Pass from periodic classical waves to independent traveling-wave oscillators. Identify the vacuum, the occupation basis, and the common domain on which products make sense.
 
+- [Periodic box data for a massive scalar mode](box-mode-data.md)
+
+- [Fourier monomials are orthonormal on the unit torus](fourier-monomial-orthonormality.md)
+
+- [Fourier waves are orthonormal in a periodic box](box-wave-orthonormality.md)
+
+- [Klein–Gordon evolution of a finite box wave](classical-box-mode-equation.md)
+
+- [Occupation kets and ladder maps on the finite-particle domain](occupation-domain-ladders.md)
+
+- [The occupation shifts realize the bosonic ladder relations](occupation-ladder-relations.md)
+
 - [A free real scalar field with a finite mode cutoff](finite-mode-scalar-field.md)
 
 ### 2. Test it with a probe
 
 Smear the field against a real probe. Predict which cosine probe the cutoff cannot see, then compare its commutator with that of a retained probe.
 
+- [The finite Fourier kernel for a spatial field probe](fourier-probe-projection.md)
+
 - [The equal-time commutator projects onto the retained modes](projected-equal-time-commutator.md)
+
+- [Smearing the equal-time field commutator](smeared-field-commutator.md)
 
 ### 3. Count the energy
 
 Derive the Hamiltonian from the field integral. Work through the three-mode capstone, including two quanta in the same mode, and diagnose the failure at the top of an occupation-truncated ladder.
+
+- [Creating a quantum raises the normal-ordered field energy](creation-energy-step.md)
 
 - [Energy accounting for a free scalar field in a box](energy-of-field-quanta.md)
 
