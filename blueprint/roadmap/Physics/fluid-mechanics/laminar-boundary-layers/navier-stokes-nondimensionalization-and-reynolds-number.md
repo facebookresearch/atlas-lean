@@ -16,7 +16,7 @@ $$
 \frac{\partial\mathbf{u}^*}{\partial t^*} + (\mathbf{u}^*\cdot\nabla^*)\mathbf{u}^* = -\nabla^* p^* + \frac{1}{\mathrm{Re}}\,\Delta^*\mathbf{u}^*, \qquad \nabla^*\cdot\mathbf{u}^* = 0.
 $$
 
-Thus two geometrically similar flows with identical dimensionless boundary and initial conditions and equal Reynolds numbers share the same dimensionless velocity and pressure fields (Reynolds dynamic similarity).
+Thus the dimensionless fields of two geometrically similar flows with identical dimensionless boundary and initial conditions and equal Reynolds numbers solve the same dimensionless initial-boundary-value problem.
 
 **2. Viscous (Stokes) pressure rescaling.** Defining instead the viscous pressure scale $p_v^* = (p + \rho\Phi)/(\mu U / L) = \mathrm{Re}\,p^*$ yields
 
@@ -29,6 +29,8 @@ which formally reduces to the linear steady Stokes equations $\nabla^* p_v^* = \
 ## Context
 
 Core undergraduate-to-graduate scaling principle of viscous fluid mechanics, explaining why $\mathrm{Re} \gg 1$ makes the viscous term a singular perturbation confined to thin boundary layers while $\mathrm{Re} \ll 1$ yields Stokes flow.
+
+The physical similarity principle (Reynolds dynamic similarity) reads this as saying that such flows share the same dimensionless velocity and pressure fields; that needs a class in which the problem has at most one solution, and even on a bounded domain the pressure is fixed only up to an added function of time.
 
 ## Depends on
 
@@ -45,4 +47,4 @@ Apply the chain rule $\nabla = L^{-1}\nabla^*$, $\partial_t = (U/L)\partial_{t^*
 ## Sources
 
 - G. K. Batchelor, *An Introduction to Fluid Dynamics* (Cambridge University Press, 1967), Section 4.7, pp. 211–216, [Cambridge Core](https://doi.org/10.1017/CBO9780511800955).
-- D. Tong, *Fluid Mechanics* (University of Cambridge lecture notes), Chapter 3, Section 3.1.2, [lecture notes PDF](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf).
+- D. Tong, *Fluid Mechanics* (University of Cambridge lecture notes), Chapter 3, Section 3.3.1, eq. (3.17), [lecture notes PDF](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf).
