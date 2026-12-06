@@ -124,4 +124,24 @@ example (D : tips → LeafData (Fin 2)) (κ : {r : ℝ // 0 < r}) (X : InteriorF
   apply fixedInterior_eq_sum (pathGraph 3) D κ X (fun _ => ⟨1, by decide⟩)
   decide
 
+/-- On `0 — 1 — 2` with fixed leaves `0` and `2`, a maximizing interior has at most the energy of
+any real interior value, even a non-symmetric one. -/
+example (D : tips → LeafData (Fin 2)) (κ : {r : ℝ // 0 < r}) (A : LeafField tips (Fin 2))
+    (X : InteriorField tips (Fin 2))
+    (h : ∀ Y, objective (pathGraph 3) D κ A Y ≤ objective (pathGraph 3) D κ A X) :
+    edgeEnergy (pathGraph 3) (assemble tips (fun l => (A l).val) (fun u => (X u).val)) ≤
+      edgeEnergy (pathGraph 3) (assemble tips (fun l => (A l).val) fun _ => !![0, 1; 0, 0]) :=
+  (fixedLeaves_iff_minimizes (pathGraph 3) (isTree_pathGraph_add_one 2) ⟨0, by decide⟩ D κ A X).1
+    h _
+
+private def twoMult : LeafData (Fin 2) := ⟨1, PosSemidef.one, 2, by decide, 3, by norm_num⟩
+
+/-- At multiplicity two, a leaf reward maximizer is the graphical lasso estimate with weight `0`
+on the diagonal and the leaf's penalty `3` off it. -/
+example (A : {M : Matrix (Fin 2) (Fin 2) ℝ // M.PosDef}) :
+    (∀ B, twoMult.score B ≤ twoMult.score A) ↔
+      MathlibExt.Probability.Statistics.GraphicalLasso.IsGraphicalLassoEstimate
+        (of fun i j => if i = j then 0 else 3) 1 A.val :=
+  twoMult.max_score_iff rfl A
+
 end
