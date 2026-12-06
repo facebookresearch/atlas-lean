@@ -37,11 +37,11 @@ QUESTION: is there a simple directed path in `G` from `s` to `t` with total weig
 and total length `K` or less?
 
 This is SHORTEST WEIGHT-CONSTRAINED PATH ([ND30], `ShortestWeightConstrainedPathWanted`) for
-directed graphs. The instance type is the parent's, read as arcs: `(u, v, l, w)` is the arc from
-`u` to `v`. Since `(u, v)` and `(v, u)` are different arcs, the parent's `WellFormed` (which
-forbids a reversed pair) and its orientation-free edge lookup do not apply; `WellFormed` and
-`arcData` below are their directed counterparts. A simple directed path is
-`DirectedTwoDisjointConnectingPaths.IsDirectedPath` (distinct vertices, first `s`, last `t`, an
+directed graphs. The instance type is the parent's, read as arcs: `(u, v, l, w)` is the arc from `u`
+to `v`. Since `(u, v)` and `(v, u)` are different arcs, the parent's `WellFormed` (which forbids a
+reversed pair) and its orientation-free edge lookup do not apply; `WellFormed` and `arcData` in
+`ShortestWeightConstrainedPathDirectedDefs` are their directed counterparts. A simple directed path
+is `DirectedTwoDisjointConnectingPaths.IsDirectedPath` (distinct vertices, first `s`, last `t`, an
 arc from each vertex to the next); its total length (weight) is the sum of `l` (`w`) over its
 consecutive vertex pairs. Numbers use the binary encoding.
 

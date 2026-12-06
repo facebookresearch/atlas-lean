@@ -42,9 +42,10 @@ undirected graph is, so planarity is the shared MathlibExt predicate `SimpleGrap
 applied to `Cslib.Complexity.Karp.edgeGraph n A`, the simple graph joining `u` and `v` when
 either arc is present. The instance type, the base well-formedness (at least one vertex,
 distinct loop-free arcs in range) and the directed Hamiltonian circuit are those of
-`HamiltonianCycleDirectedWanted`, reused unchanged: a circuit is a list of all vertices in which
+`HamiltonianCycleDirectedDefs`, reused unchanged: a circuit is a list of all vertices in which
 consecutive vertices, including the last and the first, are joined by an arc in the forward
-direction. This module adds only planarity and the degree bounds.
+direction. `PlanarDegreeTwoDirectedHamiltonianCircuitDefs` adds only planarity and the degree
+bounds.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

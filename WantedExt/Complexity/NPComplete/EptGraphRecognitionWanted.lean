@@ -17,7 +17,7 @@ tree: representations of holes, Part I", arXiv:1309.2898, Section 1.2 ("it is sh
 graph recognition is NP-complete", citing Golumbic and Jamison, Discrete Mathematics 55);
 L. Alcón, M. Gutierrez and M. P. Mazzoleni, "Helly EPT graphs on bounded degree trees:
 forbidden induced subgraphs and efficient recognition", arXiv:1604.08775, Section 2 (the
-definition of an EPT representation used below).
+definition of an EPT representation used in `EptGraphRecognitionDefs`).
 -/
 module
 

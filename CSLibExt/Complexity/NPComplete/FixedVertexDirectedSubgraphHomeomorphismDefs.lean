@@ -101,9 +101,10 @@ def FixedVertexDirectedSubgraphHomeomorphismFeasible (AH : List (ℕ × ℕ))
 open Classical in
 /-- FIXED-VERTEX DIRECTED SUBGRAPH HOMEOMORPHISM for the pattern `(k, AH)`, as a decision problem
 over bitstrings. It is defined for any natural `k` and any arc list `AH`: the pattern is not
-validated here (`PatternWellFormed` is a hypothesis of the theorem below, not part of the
-problem), and a bitstring is accepted when it decodes to an instance that is well formed for `k`
-and feasible for `AH`. -/
+validated here (`PatternWellFormed` is a hypothesis of
+`fixedVertexDirectedSubgraphHomeomorphism_npComplete` in
+`FixedVertexDirectedSubgraphHomeomorphismWanted`, not part of the problem), and a bitstring is
+accepted when it decodes to an instance that is well formed for `k` and feasible for `AH`. -/
 noncomputable def fixedVertexDirectedSubgraphHomeomorphismDec (k : ℕ) (AH : List (ℕ × ℕ)) :
     MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
   match MetaMathlibExt.BitstringEncoding.bitDecode
