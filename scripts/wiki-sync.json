@@ -34687,6 +34687,7 @@
 "Cslib.Crypto.PublicKey.RSA.exists_rsa_eavAdvantage_eq_half": "7c59a4db75aa73f6",
 "Cslib.Crypto.PublicKey.RSA.fermat_factoring_close_primes": "d88c57c3c26619aa",
 "Cslib.Crypto.PublicKey.RSA.halfBit_oracle_inverts_rsa": "0c53ae9101ea1d55",
+"Cslib.Crypto.PublicKey.RSA.halfBit_oracle_inverts_rsa_polyTime": "9ec001e3ffee9a0e",
 "Cslib.Crypto.PublicKey.RSA.one_le_mod": "35e6159d3550d72a",
 "Cslib.Crypto.PublicKey.RSA.pow_eq_pow_of_modEq": "c4bafb5eebf3f9a4",
 "Cslib.Crypto.PublicKey.RSA.pow_eq_self_of_modEq": "bcfcd7576759798c",
