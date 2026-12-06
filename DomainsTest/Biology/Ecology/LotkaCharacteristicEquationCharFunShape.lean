@@ -21,7 +21,6 @@ namespace DomainsTest.Biology.Ecology.LotkaCharacteristicEquationCharFunShape
 
 open Filter MeasureTheory Real Set
 
--- The exponential weight cancels at rate 1, not at rate 0.
 private noncomputable def maternity : ℝ → ℝ := (Icc 1 2).indicator exp
 
 private theorem tilt_integrable (r : ℝ) :
