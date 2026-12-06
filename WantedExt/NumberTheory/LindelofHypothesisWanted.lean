@@ -56,7 +56,7 @@ noncomputable def lindelofPointwiseGrowthExponent : ENNReal :=
   sInf {x : ENNReal |
     ∃ θ : ℝ, IsAdmissibleExponent θ ∧ x = ENNReal.ofReal θ}
 
-/-- Optimization Problems constant `C₆₂ₐ = μ_ζ`. -/
+/-- The constant `C₆₂ₐ = μ_ζ` of the catalogue Optimization Constants in Mathematics. -/
 noncomputable abbrev C62a : ENNReal :=
   lindelofPointwiseGrowthExponent
 
@@ -84,117 +84,92 @@ def zeroLowerBound : Prop :=
 end
 
 /--
-Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
-Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
-proposition targets and 2 data targets, including the historical Optimization Problems bound
-rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): RH (reported) + Littlewood 1924 / Chandee-Soundararajan Thm 1.1:
-|ζ(1/2+it)| ≪ exp(((log 2)/2 + o(1)) log t / log log t) = t^{o(1)}, so it is o(t^ε) for every ε
-> 0. Source: V. Chandee, K. Soundararajan, 'Bounding |ζ(1/2+it)| on the Riemann hypothesis',
-Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1 (assume RH); intro: 'In 1924 Littlewood proved
-that RH implies a strong form of the Lindelöf hypothesis', https://arxiv.org/abs/0908.2008; A.
-Sutherland (MIT), 'RH Lean proof: verification files' (all checks finished, page updated
-2026-11-25); five theorem statements quoted verbatim, over Mathlib definitions,
-https://math.mit.edu/~drew/grh/; Lean FRO and Mathlib Initiative, 'Lean verification of the
-Riemann Hypothesis' (21 Nov 2026),
-https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved from
-`OpenConjectures/NumberTheory/LindelofHypothesis`.
+The statement that for every `ε > 0`, `‖riemannZeta (1 / 2 + Complex.I * t)‖ = o(t ^ ε)` as
+`t → +∞`, with `Real.rpow t ε` (the Lindelöf hypothesis `conjecture`).
+
+Harper (2020, §2; quoted from the seminar text, Séminaire Bourbaki no 1159 (March 2019), p. 8)
+writes: "the classical Lindelöf Hypothesis (the truth of which follows from the Riemann Hypothesis)
+conjectures that |ζ(1/2 + it)| ≪_ε t^ε for any ε > 0 and all large t." In an unrefereed, undated
+announcement, Levent Alpöge writes: "I believe I have, working with Claude, discovered a proof of
+the Riemann Hypothesis". He adds: "I decided to only present Lean."
+
+Source: A. J. Harper, The Riemann zeta function in short intervals [after Najnudel, and Arguin,
+Belius, Bourgade, Radziwiłł and Soundararajan], Séminaire Bourbaki, exposé 1161, Astérisque 422
+(2020), 391–414, https://doi.org/10.24033/ast.1140 (quoted from the seminar text, no 1159, March
+2019, https://www.bourbaki.fr/TEXTES/Exp1159-Harper.pdf); L. Alpöge, undated announcement
+(unrefereed), https://alpo.ge/remark.pdf.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
 /--
-Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
-Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
-proposition targets and 2 data targets, including the historical Optimization Problems bound
-rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): The reported RH and the cited Littlewood bound give the registered
-growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
-target conjecture_iff_C62a_eq_zero: Both sides hold. Source: V. Chandee, K. Soundararajan,
-'Bounding |ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem
-1.1 (assume RH); intro: 'In 1924 Littlewood proved that RH implies a strong form of the Lindelöf
-hypothesis', https://arxiv.org/abs/0908.2008; A. Sutherland (MIT), 'RH Lean proof: verification
-files' (all checks finished, page updated 2026-11-25); five theorem statements quoted
-verbatim, over Mathlib definitions, https://math.mit.edu/~drew/grh/; Lean FRO and Mathlib
-Initiative, 'Lean verification of the Riemann Hypothesis' (21 Nov 2026),
-https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved from
-`OpenConjectures/NumberTheory/LindelofHypothesis`.
+The statement that the Lindelöf hypothesis `conjecture` holds if and only if `C62a = 0`
+(`conjecture_iff_C62a_eq_zero`). Here `C62a` is the infimum, in `ENNReal`, of the exponents
+`θ ≥ 0` such that for every `ε > 0` some `C > 0` gives
+`‖riemannZeta (criticalLinePoint t)‖ ≤ C * (1 + |t|) ^ (θ + ε)` for every real `t`.
+
+The catalogue Optimization Constants in Mathematics states, for its constant C₆₂ₐ: "The Lindelof
+hypothesis is the conjecture that |ζ(1/2+it)| ≪ t^ε for every ε>0, which is equivalent to C62a=0."
+
+Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
+constant C₆₂ₐ, `constants/62a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
+https://github.com/teorth/optimizationproblems, description.
 -/
 public theorem_wanted conjecture_iff_C62a_eq_zero_holds : conjecture_iff_C62a_eq_zero
 
 /--
-Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
-Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
-proposition targets and 2 data targets, including the historical Optimization Problems bound
-rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): The reported RH and the cited Littlewood bound give the registered
-growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
-target convexityUpperBound: C62a = 0 ≤ 1/4 (also unconditional). Source: V. Chandee, K.
-Soundararajan, 'Bounding |ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011);
-arXiv:0908.2008, Theorem 1.1 (assume RH); intro: 'In 1924 Littlewood proved that RH implies a
-strong form of the Lindelöf hypothesis', https://arxiv.org/abs/0908.2008; A. Sutherland (MIT),
-'RH Lean proof: verification files' (all checks finished, page updated 2026-11-25); five
-verified theorem statements quoted verbatim, over Mathlib definitions,
-https://math.mit.edu/~drew/grh/; Lean FRO and Mathlib Initiative, 'Lean verification of the
-Riemann Hypothesis' (21 Nov 2026),
-https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved from
-`OpenConjectures/NumberTheory/LindelofHypothesis`.
+The statement that `C62a ≤ ENNReal.ofReal (1 / 4)` (`convexityUpperBound`).
+
+Harper (2020, §2; quoted from the seminar text, p. 8) writes that general complex analysis
+arguments ("convexity") "can prove a bound" with exponent `1/4 + ε`; the catalogue Optimization
+Constants in Mathematics lists `1/4` as the convexity bound for its constant C₆₂ₐ.
+
+Source: A. J. Harper, The Riemann zeta function in short intervals [after Najnudel, and Arguin,
+Belius, Bourgade, Radziwiłł and Soundararajan], Séminaire Bourbaki, exposé 1161, Astérisque 422
+(2020), 391–414, https://doi.org/10.24033/ast.1140 (quoted from the seminar text, no 1159, March
+2019, https://www.bourbaki.fr/TEXTES/Exp1159-Harper.pdf); Optimization Constants in Mathematics
+(crowdsourced repository teorth/optimizationproblems), constant C₆₂ₐ, `constants/62a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`, https://github.com/teorth/optimizationproblems, known
+upper bounds.
 -/
 public theorem_wanted convexityUpperBound_holds : convexityUpperBound
 
 /--
-Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
-Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
-proposition targets and 2 data targets, including the historical Optimization Problems bound
-rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): The reported RH and the cited Littlewood bound give the registered
-growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
-target hardyLittlewoodUpperBound: 0 ≤ 1/6. Source: V. Chandee, K. Soundararajan, 'Bounding
-|ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1
-(assume RH); intro: 'In 1924 Littlewood proved that RH implies a strong form of the Lindelöf
-hypothesis', https://arxiv.org/abs/0908.2008; A. Sutherland (MIT), 'RH Lean proof: verification
-files' (all checks finished, page updated 2026-11-25); five theorem statements quoted
-verbatim, over Mathlib definitions, https://math.mit.edu/~drew/grh/; Lean FRO and Mathlib
-Initiative, 'Lean verification of the Riemann Hypothesis' (21 Nov 2026),
-https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved from
-`OpenConjectures/NumberTheory/LindelofHypothesis`.
+The statement that `C62a ≤ ENNReal.ofReal (1 / 6)` (`hardyLittlewoodUpperBound`).
+
+Harper (2020, §2; quoted from the seminar text, p. 8) writes that "long ago Hardy and Littlewood
+proved the bound" with exponent `1/6 + ε`; the catalogue Optimization Constants in Mathematics lists
+`1/6` as the Hardy–Littlewood bound for its constant C₆₂ₐ.
+
+Source: A. J. Harper, The Riemann zeta function in short intervals [after Najnudel, and Arguin,
+Belius, Bourgade, Radziwiłł and Soundararajan], Séminaire Bourbaki, exposé 1161, Astérisque 422
+(2020), 391–414, https://doi.org/10.24033/ast.1140 (quoted from the seminar text, no 1159, March
+2019, https://www.bourbaki.fr/TEXTES/Exp1159-Harper.pdf); Optimization Constants in Mathematics
+(crowdsourced repository teorth/optimizationproblems), constant C₆₂ₐ, `constants/62a.md` at commit
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`, https://github.com/teorth/optimizationproblems, known
+upper bounds.
 -/
 public theorem_wanted hardyLittlewoodUpperBound_holds : hardyLittlewoodUpperBound
 
 /--
-Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
-Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
-proposition targets and 2 data targets, including the historical Optimization Problems bound
-rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): The reported RH and the cited Littlewood bound give the registered
-growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
-target bourgainUpperBound: 0 ≤ 13/84. Source: V. Chandee, K. Soundararajan, 'Bounding
-|ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1
-(assume RH); intro: 'In 1924 Littlewood proved that RH implies a strong form of the Lindelöf
-hypothesis', https://arxiv.org/abs/0908.2008; A. Sutherland (MIT), 'RH Lean proof: verification
-files' (all checks finished, page updated 2026-11-25); five theorem statements quoted
-verbatim, over Mathlib definitions, https://math.mit.edu/~drew/grh/; Lean FRO and Mathlib
-Initiative, 'Lean verification of the Riemann Hypothesis' (21 Nov 2026),
-https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved from
-`OpenConjectures/NumberTheory/LindelofHypothesis`.
+The statement that `C62a ≤ ENNReal.ofReal (13 / 84)` (`bourgainUpperBound`).
+
+Bourgain (2017, abstract) writes: "In particular, this leads to an improved bound
+|ζ(1/2 + it)| ≪ t^(13/84+ε) for the zeta function on the critical line".
+
+Source: J. Bourgain, Decoupling, exponential sums and the Riemann zeta function, J. Amer. Math.
+Soc. 30 (2017), no. 1, 205–224, https://doi.org/10.1090/jams/860.
 -/
 public theorem_wanted bourgainUpperBound_holds : bourgainUpperBound
 
 /--
-Claimed to hold (unrefereed): The registered proposition targets follow from the reported, unrefereed RH and
-Dirichlet GRH together with the published implications cited in the resolution evidence. All 6
-proposition targets and 2 data targets, including the historical Optimization Problems bound
-rows. This records external mathematics; no external Lean proof was replayed or imported by this
-migration. This target is claimed to hold (unrefereed): The reported RH and the cited Littlewood bound give the registered
-growth exponent C62a = 0, including the compact remainder and negative ordinates. For the exact
-target zeroLowerBound: ENNReal is nonnegative. Source: V. Chandee, K. Soundararajan, 'Bounding
-|ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1
-(assume RH); intro: 'In 1924 Littlewood proved that RH implies a strong form of the Lindelöf
-hypothesis', https://arxiv.org/abs/0908.2008; A. Sutherland (MIT), 'RH Lean proof: verification
-files' (all checks finished, page updated 2026-11-25); five theorem statements quoted
-verbatim, over Mathlib definitions, https://math.mit.edu/~drew/grh/; Lean FRO and Mathlib
-Initiative, 'Lean verification of the Riemann Hypothesis' (21 Nov 2026),
-https://leanprover-community.github.io/blog/posts/riemann-hypothesis/. Moved from
-`OpenConjectures/NumberTheory/LindelofHypothesis`.
+The statement that `0 ≤ C62a` (`zeroLowerBound`).
+
+The catalogue Optimization Constants in Mathematics lists the lower bound `0` for its constant C₆₂ₐ
+as "Trivial from the definition".
+
+Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
+constant C₆₂ₐ, `constants/62a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
+https://github.com/teorth/optimizationproblems, known lower bounds.
 -/
 public theorem_wanted zeroLowerBound_holds : zeroLowerBound
 
