@@ -3,7 +3,8 @@
 Stieltjes-transform analysis of global spectral limits (Wigner semicircle, Marchenko–Pastur, and the Tao–Vu circular law via Girko Hermitization), invariant Gaussian eigenvalue densities, and Dyson Brownian motion with its non-collision and hydrodynamic limit theorems.
 
 - [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
-- [Stieltjes–Perron inversion and the weak-convergence criterion](stieltjes-perron-inversion-and-weak-convergence.md)
+- [Stieltjes inversion formula](stieltjes-perron-inversion-and-weak-convergence.md)
+- [Stieltjes transforms and weak convergence](stieltjes-transform-weak-convergence-criterion.md)
 - [Wigner's semicircle law via the Stieltjes transform and Schur complement](semicircle-law-via-stieltjes-transform.md)
 - [Marchenko–Pastur distribution and its Stieltjes transform](marchenko-pastur-distribution.md)
 - [Marchenko–Pastur theorem for sample covariance matrices](marchenko-pastur-law-for-sample-covariance.md)
@@ -15,4 +16,4 @@ Stieltjes-transform analysis of global spectral limits (Wigner semicircle, March
 - [Dyson Brownian motion stochastic differential equation](dyson-brownian-motion-sde.md)
 - [Strong well-posedness and non-collision of Dyson Brownian motion](dyson-non-collision-and-matrix-brownian-motion.md)
 - [Eigenvalues of matrix Brownian motion follow Dyson Brownian motion](dyson-brownian-motion-of-matrix-eigenvalues.md)
-- [Hydrodynamic limit of Dyson Brownian motion and free convolution](dyson-hydrodynamic-limit-and-free-convolution.md)
+- [Hydrodynamic limit of Dyson Brownian motion](dyson-hydrodynamic-limit-and-free-convolution.md)

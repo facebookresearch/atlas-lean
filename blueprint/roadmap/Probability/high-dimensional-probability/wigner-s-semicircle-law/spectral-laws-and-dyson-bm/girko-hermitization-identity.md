@@ -18,10 +18,6 @@ $$
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
 - [Logarithmic potential of a planar probability measure](logarithmic-potential-and-girko-hermitization.md)
 
-## Expansion
-
-The identity reduces the convergence of non-Hermitian spectral measures to the convergence of the Hermitian matrices $(A - zI)(A - zI)^*$, together with uniform integrability of $\log x$ near $x = 0$ (Bordenave and Chafaï, Lemma 4.3).
-
 ## Sources
 
 - T. Tao, *Topics in Random Matrix Theory*, Graduate Studies in Mathematics 132, American Mathematical Society (2012), [AMS](https://doi.org/10.1090/gsm/132), Chapter 2, Section 2.8, Lemma 2.8.1.

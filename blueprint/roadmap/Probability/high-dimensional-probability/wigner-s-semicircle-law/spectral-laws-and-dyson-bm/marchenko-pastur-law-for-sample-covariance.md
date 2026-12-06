@@ -20,7 +20,8 @@ Let $\mu_{S_n} = p_n^{-1} \sum_{i=1}^{p_n} \delta_{\lambda_i(S_n)}$ be the empir
 
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
 - [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
-- [Stieltjes–Perron inversion and the weak-convergence criterion](stieltjes-perron-inversion-and-weak-convergence.md)
+- [Stieltjes inversion formula](stieltjes-perron-inversion-and-weak-convergence.md)
+- [Stieltjes transforms and weak convergence](stieltjes-transform-weak-convergence-criterion.md)
 - [Marchenko–Pastur distribution and its Stieltjes transform](marchenko-pastur-distribution.md)
 
 ## Sources

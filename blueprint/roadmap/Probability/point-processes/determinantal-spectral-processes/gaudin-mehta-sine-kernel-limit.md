@@ -8,7 +8,7 @@ $$
 \lim_{N \to \infty} \frac{1}{N \rho_{\mathrm{sc}}(0)} K_N\left(\frac{u}{N \rho_{\mathrm{sc}}(0)},\; \frac{v}{N \rho_{\mathrm{sc}}(0)}\right) = K_{\mathrm{sine}}(u, v) := \frac{\sin(\pi(u - v))}{\pi(u - v)},
 $$
 
-with $K_{\mathrm{sine}}(u, u) = 1$, so the locally rescaled eigenvalues near $0$ converge weakly to the sine determinantal point process.
+with $K_{\mathrm{sine}}(u, u) = 1$.
 
 ## Depends on
 
@@ -21,9 +21,9 @@ with $K_{\mathrm{sine}}(u, u) = 1$, so the locally rescaled eigenvalues near $0$
 - [Determinantal structure of GUE eigenvalues with the Hermite kernel](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
 - [Fredholm determinant formula for gap probabilities of determinantal point processes](fredholm-determinant-gap-probability.md)
 
-## Expansion
+## Remarks
 
-The analogous limit at other bulk energies $E \in (-2, 2)$, rescaled by $N \rho_{\mathrm{sc}}(E)$, is Anderson–Guionnet–Zeitouni, Exercise 3.7.5.
+The source's claims beyond the statement above. Anderson, Guionnet and Zeitouni, after Theorem 3.1.1: "(Similar results apply to the sets $A + c\sqrt{n}$ with $|c| < 2$, see Exercise 3.7.5.)"
 
 ## Sources
 
