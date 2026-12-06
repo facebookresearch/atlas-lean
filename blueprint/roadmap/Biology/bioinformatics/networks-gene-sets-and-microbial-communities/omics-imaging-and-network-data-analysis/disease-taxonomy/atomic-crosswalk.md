@@ -18,13 +18,11 @@ Freeze both releases, the eligible atoms and both endpoints of every mapping pai
 
 In an invented old release with atoms $p,q,s$ let $M=\{(p,u),(q,v),(s,u)\}$. The new histogram is $(n_p+n_s,n_q)$ in the order $u,v$. Suppose old concept $B$ contains precisely atoms $q$ and $s$. Its old subtotal is $n_q+n_s$, whereas the new $v$ reports $n_q$ alone.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Binary relation as a set of ordered pairs](../../../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/binary-relation.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
