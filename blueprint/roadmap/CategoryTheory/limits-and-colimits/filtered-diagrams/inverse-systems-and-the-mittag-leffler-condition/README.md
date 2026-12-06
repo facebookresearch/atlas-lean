@@ -27,5 +27,4 @@
 ## Lim One
 
 - [The difference map of a Mittag-Leffler tower is surjective](difference-map-surjective-of-is-mittag-l.md)
-- [`R¹ lim = 0` for a Mittag-Leffler tower](subsingleton-lim-one-of-is-mittag-leffle.md)
 - [`R¹ lim = 0` for a tower of finite abelian groups](subsingleton-lim-one-of-finite.md)

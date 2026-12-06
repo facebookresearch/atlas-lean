@@ -25,17 +25,9 @@ the fraction of pool $k$ used per unit of objective flux through $\mathrm{EFM}_i
 subject to the $K$ constraints. Then, at the optimal internal concentrations, an optimum is attained
 at a vertex of the linear program below, and every vertex optimum is a nonnegative combination of at
 most $K$ EFMs, which are non-equivalent. If the optimal combination of EFMs is unique, every optimal
-flux uses at most $K$ non-equivalent EFMs. At a degenerate (non-unique) optimum, a non-vertex optimal
-flux can use more than $K$ non-equivalent EFMs (for $K = 2$ and cost vectors $(1, 0)$, $(0, 1)$,
-$(\tfrac12, \tfrac12)$, the weights $(\tfrac12, \tfrac12, 1)$ are optimal).
+flux uses at most $K$ non-equivalent EFMs.
 
-**Corollary.** If a vertex optimum uses $K$ EFMs, all $K$ enzyme constraints are active. (This can
-fail away from vertices: for $K = 2$ and cost vectors $(1, 0)$, $(1, \tfrac12)$, the weights
-$(\tfrac12, \tfrac12)$ are optimal and use two non-equivalent EFMs with only one constraint active.)
-
-## Depends on
-
-- [Elementary modes are the extreme rays of the split flux cone](elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
+**Corollary.** If a vertex optimum uses $K$ EFMs, all $K$ enzyme constraints are active.
 
 ## Expansion
 
@@ -51,8 +43,7 @@ An optimum is attained at a vertex of the feasible polytope, where at least $M$ 
 constraints are tight, so at most $K$ of the $\lambda_i$ are positive. This holds for every $x$, hence
 also at the optimal internal concentrations, independently of network size, topology or kinetics.
 With a single constraint ($K = 1$, e.g. total protein) it recovers the earlier result that maximal
-specific flux is attained in a single EFM; with two constraints it explains the switch from pure
-respiration to respiration plus overflow metabolism at a critical growth rate.
+specific flux is attained in a single EFM.
 
 ## Sources
 

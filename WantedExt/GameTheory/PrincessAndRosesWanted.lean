@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.PrincessRosesTwoPiles
 public import MathlibExt.GameTheory.PrincessRosesHelper
 public import MathlibExt.GameTheory.PrincessRosesHelperValueOne
@@ -16,6 +15,10 @@ public import MathlibExt.GameTheory.PrincessRosesHelperValueTwo
 public import MathlibExt.GameTheory.PrincessRosesHelperValueThree
 public import MathlibExt.GameTheory.PrincessRosesHelperValueFour
 public import MathlibExt.GameTheory.PrincessRosesHelperValueFive
+public import MathlibExt.GameTheory.PrincessRosesHelperValueSixSeven
+public import MathlibExt.GameTheory.PrincessRosesHelperRegionL
+public import MathlibExt.GameTheory.PrincessRosesHelperRegionR
+public import MathlibExt.GameTheory.PrincessRosesHelperRegionD
 public import MathlibExt.GameTheory.SpragueGrundyZero
 public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
@@ -27,20 +30,26 @@ public import MathlibExt.GameTheory.PrincessRosesFivePiles
 /-!
 # Sprague–Grundy values for Friedman's 4-pile Princess and the Roses paper
 
-Statement-only targets from the paper, stated over
-`MetaMathlibExt.SpragueGrundy.ImpartialGame`. The Sprague–Grundy value of `G` is the
-paper's definition: the `n` with `G` equivalent to the Nim heap `*n` (Theorem 3, proved in
-MathlibExt as `SpragueGrundy.sprague_grundy`). The criterion that two impartial games are
-equivalent if and only if their game sum is a P-position is proved in
-`MathlibExt.GameTheory.SpragueGrundy` as
-`impartialGame_equiv_iff_isP_gameSum`. The game `{ G with start := q }` is the option
-of `G` reached by moving to `q`.
+Apart from four small facts it proves itself (below), the statements of Friedman's paper collected
+in this module are proved in `MathlibExt`. Importing this module imports the modules that prove
+them, so they keep their names for its importers: the general Sprague–Grundy facts the paper quotes
+(`MathlibExt.GameTheory.SpragueGrundy` and `MathlibExt.GameTheory.SpragueGrundyZero`); the
+Sprague–Grundy values of the Princess and the Roses game (P&R) on two and three piles and Lim's
+description of its P-positions on five piles (`MathlibExt.GameTheory.PrincessRosesTwoPiles`,
+`…ThreePiles` and `…FivePiles`); the results that reduce P&R on four piles to simplified P&R and to
+the three-coordinate P&R Helper game (`MathlibExt.GameTheory.PrincessAndRosesSimplification` and
+`MathlibExt.GameTheory.PrincessRosesHelper`); and Theorem 13, the Sprague–Grundy values of P&R
+Helper (`MathlibExt.GameTheory.PrincessRosesHelper`, `…PrincessRosesHelperValueOne` to
+`…PrincessRosesHelperValueSixSeven`, and `…PrincessRosesHelperRegionL`, `…RegionR` and `…RegionD`).
+They are stated over `MetaMathlibExt.SpragueGrundy.ImpartialGame`, and the Sprague–Grundy value of
+`G` is the paper's definition: the `n` with `G` equivalent to the Nim heap `*n` (Theorem 3, proved
+in MathlibExt as `SpragueGrundy.sprague_grundy`).
 
-Section 1 quotes general Sprague–Grundy facts. Sections 2–3 study the Princess and the Roses
-game (P&R: remove one object from one pile, or one object from each of two piles; this is
-Slow`A`-Nim `SN(k, {1, 2})` from `WantedExt.Combinatorics.SlowANimWanted`), its
-"simplified P&R" restriction on four sorted piles, and the three-coordinate "P&R Helper"
-game whose Sprague–Grundy values Theorem 13 classifies.
+The module itself proves four small facts about these games: which positions are the options of
+a P&R position (P&R removes one object from one pile, or one object from each of two piles; it is
+Slow`A`-Nim `SN(k, {1, 2})` of `MathlibExt.GameTheory.SlowANim`, which
+`WantedExt.Combinatorics.SlowANimWanted` re-exports), that `(1, 1)` moves to `(0, 0)` in two-pile
+P&R, a terminal position of simplified P&R, and the options of two small P&R Helper positions.
 -/
 namespace MetaMathlibExt
 
@@ -130,88 +139,6 @@ public theorem princessRosesHelperMoves_small :
     princessRosesHelperMoves (0, 0, 0) = ∅ ∧
       princessRosesHelperMoves (1, 1, 1) = {(0, 0, 0), (0, 1, 1)} := by
   decide
-
-/-! ### Theorem 13: Sprague–Grundy values of P&R Helper
-
-The regions of `[x, y, z]` with `x ≤ y ≤ z` are `U = {z < x + y, y ≤ 2x + 1}`,
-`R = {z < x + y, y > 2x + 1}`, `L = {z ≥ x + y, y ≤ 2x}` and `D = {z ≥ x + y, y > 2x}`. -/
-
-/-- **P&R Helper positions of Sprague–Grundy value 6 or 7 on region U.** For natural numbers
-$x \le y \le z$ with $z < x + y$ and $y \le 2x + 1$ (the region $U$), the P&R Helper game started
-at $[x, y, z]$ is equivalent to the Nim heap of size $6$ (that is, has Sprague–Grundy value $6$)
-if and only if $y = x + 2$, $z = x + 5$ and $x \equiv 1 \pmod 8$; and it is never equivalent to
-the Nim heap of size $7$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), values `6` and `7`
-on `U`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_six_iff_of_mem_U (x y z : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hU : z < x + y ∧ y ≤ 2 * x + 1) :
-    (Equiv (princessRosesHelper (x, y, z)) (nimHeap 6) ↔
-        y = x + 2 ∧ z = x + 5 ∧ x % 8 = 1) ∧
-      ¬ Equiv (princessRosesHelper (x, y, z)) (nimHeap 7)
-
-/-- **Sprague–Grundy values of P&R Helper on region R.** Let $x \le y \le z$ be natural numbers
-with $z < x + y$ and $y > 2x + 1$ (the region $R$), and write $s = y + z - x$. For every natural
-number $n$, the P&R Helper game started at $[x, y, z]$ is equivalent to the Nim heap of size $n$
-(that is, has Sprague–Grundy value $n$) if and only if one of the following holds: $n = 0$ and
-$x$, $y$, $z$ are all even; $n = 1$ and $s \equiv 1 \pmod 4$; $n = 2$, $x$ is even and $y$, $z$
-are odd; $n = 3$ and $s \equiv 3 \pmod 4$; $n = 4$, $x$ is odd and $s \equiv 0 \pmod 4$;
-$n = 5$, $x$ is odd and $s \equiv 2 \pmod 4$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), region `R`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_iff_of_mem_R (x y z n : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hR : z < x + y ∧ 2 * x + 1 < y) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap n) ↔
-      (n = 0 ∧ Even x ∧ Even y ∧ Even z) ∨
-        (n = 1 ∧ (y + z - x) % 4 = 1) ∨
-        (n = 2 ∧ Even x ∧ Odd y ∧ Odd z) ∨
-        (n = 3 ∧ (y + z - x) % 4 = 3) ∨
-        (n = 4 ∧ Odd x ∧ (y + z - x) % 4 = 0) ∨
-        (n = 5 ∧ Odd x ∧ (y + z - x) % 4 = 2)
-
-/-- **Sprague–Grundy values of P&R Helper on region L.** Let $x \le y \le z$ be natural numbers
-with $z \ge x + y$ and $y \le 2x$ (the region $L$). For every natural number $n$, the P&R Helper
-game started at $[x, y, z]$ is equivalent to the Nim heap of size $n$ (that is, has
-Sprague–Grundy value $n$) if and only if one of the following holds: $n = 0$ and $x$, $y$, $z$
-are all even; $n = 1$, $x$ and $y$ are even and $z$ is odd; $n = 2$ and
-$y + 2z - 2x \equiv 3 \pmod 4$; $n = 3$ and $y + 2z - 2x \equiv 1 \pmod 4$; $n = 4$, $x$ and $z$
-are odd and $y$ is even; $n = 5$, $x$ is odd and $y$ and $z$ are even.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), region `L`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_iff_of_mem_L (x y z n : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hL : x + y ≤ z ∧ y ≤ 2 * x) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap n) ↔
-      (n = 0 ∧ Even x ∧ Even y ∧ Even z) ∨
-        (n = 1 ∧ Even x ∧ Even y ∧ Odd z) ∨
-        (n = 2 ∧ (y + 2 * z - 2 * x) % 4 = 3) ∨
-        (n = 3 ∧ (y + 2 * z - 2 * x) % 4 = 1) ∨
-        (n = 4 ∧ Odd x ∧ Even y ∧ Odd z) ∨
-        (n = 5 ∧ Odd x ∧ Even y ∧ Even z)
-
-/-- **Sprague–Grundy values of P&R Helper on region D.** Let $x \le y \le z$ be natural numbers
-with $z \ge x + y$ and $y > 2x$ (the region $D$). For every natural number $n$, the P&R Helper
-game started at $[x, y, z]$ is equivalent to the Nim heap of size $n$ (that is, has
-Sprague–Grundy value $n$) if and only if $n$ is the number assigned to the parities of
-$(x, y, z)$ as follows: $0$ to (even, even, even), $1$ to (even, even, odd), $2$ to
-(even, odd, odd), $3$ to (even, odd, even), $4$ to (odd, even, odd), $5$ to (odd, even, even),
-$6$ to (odd, odd, even) and $7$ to (odd, odd, odd).
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), region `D`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_iff_of_mem_D (x y z n : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hD : x + y ≤ z ∧ 2 * x < y) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap n) ↔
-      (n = 0 ∧ Even x ∧ Even y ∧ Even z) ∨
-        (n = 1 ∧ Even x ∧ Even y ∧ Odd z) ∨
-        (n = 2 ∧ Even x ∧ Odd y ∧ Odd z) ∨
-        (n = 3 ∧ Even x ∧ Odd y ∧ Even z) ∨
-        (n = 4 ∧ Odd x ∧ Even y ∧ Odd z) ∨
-        (n = 5 ∧ Odd x ∧ Even y ∧ Even z) ∨
-        (n = 6 ∧ Odd x ∧ Odd y ∧ Even z) ∨
-        (n = 7 ∧ Odd x ∧ Odd y ∧ Odd z)
 
 end
 

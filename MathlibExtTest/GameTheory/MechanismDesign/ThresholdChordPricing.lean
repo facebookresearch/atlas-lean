@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.MechanismDesign.ThresholdChordPricing
-import Mathlib.MeasureTheory.Measure.Dirac.Def
+public import MathlibExt.GameTheory.MechanismDesign.ThresholdChordPricing
+public import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -75,12 +75,12 @@ example : quantilePrice (Measure.dirac (3 : ℝ)) 1 = 3 ∧
 
 /-! ### The uniform law on `[0, 1]` -/
 
-noncomputable abbrev unif : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
+public noncomputable abbrev unif : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
 
-instance : IsProbabilityMeasure unif :=
+public instance instUnifProbability : IsProbabilityMeasure unif :=
   ⟨by simp [Real.volume_Icc]⟩
 
-theorem acceptProb_unif_of_mem {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
+public theorem acceptProb_unif_of_mem {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
     acceptProb unif v = 1 - v := by
   unfold acceptProb
   rw [measureReal_def, Measure.restrict_apply measurableSet_Ici]
@@ -94,7 +94,7 @@ theorem acceptProb_unif_of_mem {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
       exact ⟨h1, hv0.trans h1, h2⟩
   rw [this, Real.volume_Icc, ENNReal.toReal_ofReal (by linarith)]
 
-theorem acceptProb_unif_of_one_lt {v : ℝ} (hv : 1 < v) : acceptProb unif v = 0 := by
+public theorem acceptProb_unif_of_one_lt {v : ℝ} (hv : 1 < v) : acceptProb unif v = 0 := by
   unfold acceptProb
   rw [measureReal_def, Measure.restrict_apply measurableSet_Ici]
   have : Ici v ∩ Icc (0 : ℝ) 1 = ∅ := by
@@ -104,7 +104,7 @@ theorem acceptProb_unif_of_one_lt {v : ℝ} (hv : 1 < v) : acceptProb unif v = 0
     linarith
   simp [this]
 
-theorem unif_Iio_zero : unif (Iio 0) = 0 := by
+public theorem unif_Iio_zero : unif (Iio 0) = 0 := by
   rw [Measure.restrict_apply measurableSet_Iio]
   have : Iio (0 : ℝ) ∩ Icc 0 1 = ∅ := by
     ext x
@@ -140,7 +140,7 @@ theorem revenueCurve_unif {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) :
     revenueCurve unif q = q * (1 - q) := by
   rw [revenueCurve, quantilePrice_unif hq0 hq1]
 
-theorem isRegular_unif : IsRegular unif := by
+public theorem isRegular_unif : IsRegular unif := by
   refine ⟨convex_Ioc 0 1, fun x hx y hy s t hs ht hst => ?_⟩
   have hz := convex_Ioc (0 : ℝ) 1 hx hy hs ht hst
   simp only [smul_eq_mul] at hz ⊢
@@ -178,22 +178,22 @@ example : (1 / 2 : ℝ) / 4 ≤ (1 / 2) / 2 * (1 - ∏ _i : Fin 2, unif.real (Ii
 /-! ### Heterogeneous bidders and an irrational threshold -/
 
 /-- Bidder `0` has value `√2` for sure; bidder `1` is uniform on `[0, 1]`. -/
-noncomputable def hetero : Fin 2 → Measure ℝ := ![Measure.dirac (Real.sqrt 2), unif]
+@[expose] public noncomputable def hetero : Fin 2 → Measure ℝ := ![Measure.dirac (Real.sqrt 2), unif]
 
-instance (i : Fin 2) : IsProbabilityMeasure (hetero i) := by
+public instance instHeteroProbability (i : Fin 2) : IsProbabilityMeasure (hetero i) := by
   fin_cases i <;> simp [hetero] <;> infer_instance
 
-theorem hetero_Iio_zero (i : Fin 2) : hetero i (Iio 0) = 0 := by
+public theorem hetero_Iio_zero (i : Fin 2) : hetero i (Iio 0) = 0 := by
   fin_cases i
   · exact dirac_Iio_zero (Real.sqrt_nonneg 2)
   · exact unif_Iio_zero
 
-theorem hetero_isRegular (i : Fin 2) : IsRegular (hetero i) := by
+public theorem hetero_isRegular (i : Fin 2) : IsRegular (hetero i) := by
   fin_cases i
   · exact isRegular_dirac _
   · exact isRegular_unif
 
-theorem exAnteObjective_hetero :
+public theorem exAnteObjective_hetero :
     exAnteObjective hetero ![1 / 2, 1 / 2] = Real.sqrt 2 / 2 + 1 / 4 := by
   simp only [exAnteObjective, Fin.sum_univ_two]
   simp only [hetero, Matrix.cons_val_zero, Matrix.cons_val_one]
