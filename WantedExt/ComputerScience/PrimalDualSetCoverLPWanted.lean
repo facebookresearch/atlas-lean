@@ -27,20 +27,24 @@ namespace Cslib.Algorithms.Lean.Approximation.PrimalDualSetCover
 open scoped BigOperators
 open MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry
 
-/-- The fractional covering program, in maximization form with negated cost. -/
+/-- The fractional covering program in maximization form with negated cost: maximize
+`-∑ j, weight j * x j` over `x ≥ 0` subject to `-∑ j with i ∈ family j, x j ≤ -1` for each
+element `i`. -/
 noncomputable def Problem.relaxationProgram {n m : ℕ} (p : Problem (Fin n) (Fin m)) :
     LinearProgram m n where
   c j := -p.weight j
   b _ := -1
   A i j := if i ∈ p.family j then -1 else 0
 
-/-- The covering inequalities in Lagrange form: each expression must be nonpositive. -/
+/-- The covering residual `1 - ∑ j with i ∈ family j, x j` of element `i`; the covering
+constraint of `i` asks that it be nonpositive. -/
 noncomputable def Problem.coveringConstraints {n m : ℕ}
     (p : Problem (Fin n) (Fin m)) (i : Fin n) (x : Fin m → ℝ) : ℝ :=
   1 - ∑ j with i ∈ p.family j, x j
 
-/-- Weak duality transfers to the real set-cover objectives once their Lagrange
-values are identified. -/
+/-- For a dual-feasible `y` (nonnegative prices whose load on each set is at most its weight),
+if the Lagrange dual function at `y` equals the sum of its prices and the Lagrange primal value
+equals the fractional optimum, then the sum of those prices is at most the fractional optimum. -/
 theorem Problem.dualValue_le_relaxationValue_of_lagrange {n m : ℕ}
     (p : Problem (Fin n) (Fin m)) (y : Fin n → ℝ) (hy : p.DualFeasible y)
     (hdual : MathlibExt.Analysis.Convex.LagrangeDuality.dualFunction
@@ -56,8 +60,9 @@ theorem Problem.dualValue_le_relaxationValue_of_lagrange {n m : ℕ}
     (MathlibExt.Analysis.Convex.LagrangeDuality.dualValue_le_primalValue _ _ _)
 
 /-- **Primal–dual frequency guarantee for weighted set cover.** For `n ≥ 1`, a
-covering indexed family and nonnegative weights, the fractional program and its
-Lagrange values agree with the set-cover model. Every run starts with the empty
+covering indexed family and nonnegative weights, the fractional program agrees with the
+set-cover model, its Lagrange primal value is the fractional optimum, and at every dual-feasible
+multiplier its Lagrange dual function is the sum of the prices. Every run starts with the empty
 selection and zero dual vector, chooses any uncovered element and any containing
 minimum-slack set, raises that coordinate by the slack, and selects the set.
 Ties and zero-slack steps are allowed. All reachable dual vectors are feasible,
