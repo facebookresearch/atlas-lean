@@ -27,7 +27,9 @@ open scoped BigOperators
 
 namespace WantedExt.Biology.ThompsonSamplingVaccineAllocationWanted
 
-/-- Regional populations, mobility flows, epidemic rates, and vaccination costs. -/
+/-- The model's parameters for `n` regions: populations `P_i`, mobility neighbors `N_i`, flows
+`f_ij`, transmission rates `β_i`, removal rates `γ_i`, mortality fractions `λ_i` and vaccination
+costs `C_i`. -/
 structure Parameters (n : ℕ) where
   /-- Population, measured in people. -/
   population : Fin n → ℝ
@@ -71,7 +73,7 @@ def Admissible {n : ℕ} (q : Parameters n) : Prop :=
 /-- Susceptible, infected, and recovered fractions; deaths are the residual fraction. -/
 abbrev State (n : ℕ) := (Fin n → ℝ) × (Fin n → ℝ) × (Fin n → ℝ)
 
-/-- The residual death fraction. -/
+/-- The residual death fraction `D_i = 1 - S_i - I_i - R_i`. -/
 def deaths {n : ℕ} (z : State n) (i : Fin n) : ℝ :=
   1 - z.1 i - z.2.1 i - z.2.2 i
 
@@ -96,9 +98,9 @@ noncomputable def sirdStep {n : ℕ} (q : Parameters n) (z : State n) : State n 
    fun i => z.2.2 i + (1 - q.mortality i) * q.gamma i * z.2.1 i +
      exchange q z.2.2 i)
 
-/-- If for every region `i` the functions `S_i`, `I_i`, `R_i` solve the SIR system with rates `β_i`,
-`γ_i` and total population one (`SIR.IsSolution`), then the SIRD step of their values at `t = 0`
-is `S_i(0) + S_i'(0) + E_i(S(0))`, `I_i(0) + I_i'(0) + E_i(I(0))` and
+/-- If for every region `i` the functions `S_i`, `I_i`, `R_i` solve the SIR system for `t ≥ 0` with
+rates `β_i`, `γ_i` and total population one (`SIR.IsSolution`), then the SIRD step of their values
+at `t = 0` is `S_i(0) + S_i'(0) + E_i(S(0))`, `I_i(0) + I_i'(0) + E_i(I(0))` and
 `R_i(0) + (1 - λ_i) R_i'(0) + E_i(R(0))`, where `E` is the mobility exchange and `λ_i` the
 mortality: an Euler step of the SIR system with a survival factor on recovered removals. It
 identifies derivatives, not the solution's values one period later. -/
@@ -158,11 +160,11 @@ noncomputable def ratioOrder {n : ℕ} (q : Parameters n) (V : Finset (Fin n))
     (l : Fin n → ℝ) : List (Fin n) :=
   V.toList.mergeSort (fun i j => decide (l i / q.cost i ≤ l j / q.cost j))
 
-/-- Greedy filling of a list of regions with budget `B`, losses `l` and caps `cap`: the empty list
-allocates zero everywhere; for a list `i :: rest`, region `i` gets
-`a = min(max(0, cap_i), max(0, B) / C_i)` if `l_i < 0` and `a = 0` otherwise, and the other
-values are those of filling `rest` with the remaining budget `B - C_i a`. The clamps keep `a`
-nonnegative when a cap or the budget is negative, and division uses `x / 0 = 0`. -/
+/-- Greedy filling of a list of regions with budget `B`, losses `l`, caps `cap` and costs `C_i` (the
+cost of region `i`): the empty list allocates zero everywhere; for a list `i :: rest`, region `i`
+gets `a = min(max(0, cap_i), max(0, B) / C_i)` if `l_i < 0` and `a = 0` otherwise, and the other
+values are those of filling `rest` with the remaining budget `B - C_i a`. For positive costs `C_i`,
+the clamps keep `a` nonnegative when a cap or the budget is negative; division uses `x / 0 = 0`. -/
 noncomputable def fill {n : ℕ} (q : Parameters n) (l cap : Fin n → ℝ) :
     List (Fin n) → ℝ → (Fin n → ℝ)
   | [], _ => fun _ => 0
@@ -171,10 +173,10 @@ noncomputable def fill {n : ℕ} (q : Parameters n) (l cap : Fin n → ℝ) :
     Function.update (fill q l cap rest (budget - q.cost i * amount)) i amount
 
 /-- The greedy fractional-knapsack allocation for sampled efficiencies `η`: with losses
-`l = loss q V z η`, `fill` goes through the controlled regions in increasing order of `l_i / C_i`
-(`ratioOrder`) with the caps `cap` and the budget, so a region with `l_i < 0` gets
-`min(max(0, cap_i), max(0, B) / C_i)` of the remaining budget `B`, every other region gets zero,
-and regions outside `V` get zero. -/
+`l = loss q V z η` and `C_i` the cost of region `i`, `fill` goes through the controlled regions in
+increasing order of `l_i / C_i` (`ratioOrder`) with the caps `cap` and the budget, so a region with
+`l_i < 0` gets `min(max(0, cap_i), max(0, B) / C_i)` of the remaining budget `B`, every other region
+gets zero, and regions outside `V` get zero. -/
 noncomputable def allocation {n : ℕ} (q : Parameters n) (V : Finset (Fin n))
     (z : State n) (η cap : Fin n → ℝ) (budget : ℝ) : Fin n → ℝ :=
   fill q (loss q V z η) cap (ratioOrder q V (loss q V z η)) budget
@@ -183,7 +185,8 @@ noncomputable def allocation {n : ℕ} (q : Parameters n) (V : Finset (Fin n))
 zero means absent, one success, and two failure. -/
 abbrev Round (n : ℕ) := (Fin n → ℝ) × (Fin n → ℝ) × (Fin n → Fin 3)
 
-/-- The complete history before decision period `t + 1`; coordinate `j` is period `j + 1`. -/
+/-- The complete history before decision period `t + 1`: its entries are the rounds `(η, x, y)` of
+periods `1` to `t`, coordinate `j` being period `j + 1`. -/
 abbrev History (n t : ℕ) := Fin t → Round n
 
 /-- The turnover time of region `i`: `m_i = ⌈P_i / ∑_j f_ji⌉`, its population over its total inflow
@@ -199,8 +202,8 @@ noncomputable def rollingCap {n t : ℕ} (q : Parameters n) (h : History n t)
     (i : Fin n) : ℝ :=
   1 - ∑ j ∈ Finset.univ.filter (fun j : Fin t => t ≤ j.val + turnover q i), (h j).2.1 i
 
-/-- Valid histories: every recorded allocation is nonnegative and zero outside `V`, and every
-rolling cap is nonnegative. -/
+/-- Valid histories: every recorded allocation is nonnegative and zero outside `V`, and the rolling
+cap of every region at this history is nonnegative. -/
 def ValidHistory {n t : ℕ} (q : Parameters n) (V : Finset (Fin n))
     (h : History n t) : Prop :=
   (∀ j i, 0 ≤ (h j).2.1 i ∧ (i ∉ V → (h j).2.1 i = 0)) ∧
@@ -216,7 +219,8 @@ noncomputable def successes {n t : ℕ} (h : History n t) (i : Fin n) : ℕ :=
 noncomputable def failures {n t : ℕ} (h : History n t) (i : Fin n) : ℕ :=
   1 + ∑ j, if (h j).2.2 i = 2 then 1 else 0
 
-/-- Independent Beta draws conditional on this complete history. -/
+/-- Independent Beta draws conditional on this complete history: at region `i`,
+Beta(`successes h i`, `failures h i`). -/
 noncomputable def beliefLaw {n t : ℕ} (h : History n t) : Measure (Fin n → ℝ) :=
   Measure.pi (fun i => betaMeasure (successes h i) (failures h i))
 
