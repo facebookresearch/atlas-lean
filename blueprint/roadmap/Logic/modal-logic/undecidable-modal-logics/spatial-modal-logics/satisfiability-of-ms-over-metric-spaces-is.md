@@ -2,13 +2,14 @@
 
 No algorithm decides whether a formula of the logic MS of distance spaces is satisfiable in a model based on a metric space, already when its only distance operators are the punctured circles "somewhere at distance greater than 0 and less than a".
 
-**Theorem.** No algorithm can decide whether a given formula of [MS](the-logic-ms-of-distance-spaces.md) all of whose distance operators are of the form $\exists^{<a}_{>0}$, for natural numbers $a > 0$, is satisfiable in a model based on a metric space.
+**Theorem.** No algorithm can decide whether a given formula of [MS](../formula-4.md) all of whose distance operators are of the form $\exists^{<a}_{>0}$, for natural numbers $a > 0$, is [satisfiable in a model based on a metric space](../metric-satisfiable.md).
 
 In particular, satisfiability of MS formulas over metric spaces is undecidable, which Kutz, Wolter, Sturm, Suzuki and Zakharyaschev proved; the survey read states the stronger form above. By contrast, satisfiability of MS formulas in arbitrary distance spaces and in symmetric distance spaces is decidable, by the translation into the two-variable fragment of first-order logic, which can express reflexivity and symmetry but not the triangle inequality.
 
 ## Depends on
 
-- [The logic MS of distance spaces](the-logic-ms-of-distance-spaces.md)
+- [Formula](../formula-4.md)
+- [Metric Satisfiable](../metric-satisfiable.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

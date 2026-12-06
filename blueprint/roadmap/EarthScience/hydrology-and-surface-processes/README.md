@@ -9,6 +9,7 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Unit hydrograph](part-01/unit-hydrograph/README.md)
 - [Flood frequency and return period](part-01/flood-frequency-and-return-period/README.md)
 - [Muskingum flood routing](part-01/muskingum-flood-routing/README.md)
+- [Level-pool reservoir routing](part-01/level-pool-routing/README.md)
 - [Reservoir storage capacity by the sequent-peak method](part-01/reservoir-storage-capacity-by-the-sequent-peak-m/README.md)
 - [Green–Ampt infiltration](part-01/green-ampt-infiltration/README.md)
 - [Latent heat flux and evaporation](part-01/latent-heat-flux-and-evaporation/README.md)
@@ -20,6 +21,7 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Streeter–Phelps oxygen deficit](part-01/streeter-phelps-oxygen-deficit/README.md)
 - [Steady diffusive hillslope](part-01/steady-diffusive-hillslope/README.md)
 - [Agricultural water and nutrient budgets](part-01/agricultural-water-and-nutrient-budgets/README.md)
+- [Highway runoff monitoring](part-01/highway-runoff-monitoring/README.md)
 
 ## [Groundwater, solute transport and soil mechanics](part-02/README.md)
 
