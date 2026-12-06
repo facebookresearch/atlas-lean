@@ -14,13 +14,13 @@ $$\hat\pi_m = \frac{\max(0,\; N_m - \alpha_s + \alpha_m)}{\sum_{m'} \max(0,\; N_
 
 and events with $\hat\pi_m = 0$ are removed from the model.
 
-## Depends on
-
-- [The GPS M-step with component elimination](m-step.md)
-
 ## Expansion
 
 The untruncated negative-Dirichlet objective $\sum_m (N_m - \alpha_s + \alpha_m) \log \pi_m$ is unbounded above as $\pi_m \to 0$ whenever $N_m < \alpha_s - \alpha_m$, so GEM truncates negative weights to zero before normalizing, giving the maximizer of $\sum_m \max(0, N_m - \alpha_s + \alpha_m) \log \pi_m$. This update is the GPS M-step with the event-dependent pseudo-count $\alpha_s - \alpha_m$ in place of the uniform one: the read count of an event is reduced by $\alpha_s$ for sparseness and increased by $\alpha_m$ when the sequence at $m$ matches the discovered motif. Because $\alpha_m < \alpha_s$, the net penalty stays positive, so a motif-supported position without enough read support is still eliminated, while an event without motif support survives if its reads alone exceed $\alpha_s$. GEM alternates this event prediction with k-mer motif discovery on the improved event positions, which sharpens the spatial resolution of predicted binding events.
+
+Statement prerequisites:
+
+- [The GPS M-step with component elimination](m-step.md)
 
 ## Sources
 

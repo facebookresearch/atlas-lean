@@ -22868,6 +22868,7 @@
   "WantedExt/Biology/FunctionalConnectivityPreservingRewiringWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Degree-preserving randomization of signed directed networks", "folder": "degree-preserving-randomization-of-signed-directed-networks"},
   "WantedExt/Biology/FuzzyConflictGraphWanted": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Minimum error correction failure under read errors", "folder": "minimum-error-correction-failure-under-read-errors"},
   "WantedExt/Biology/FuzzyKnnSpikeGraphWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
+  "WantedExt/Biology/GEMMStepWanted": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "GPS model of ChIP-seq binding events"},
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/GammaGompertzMakehamWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/GeneralizedMatrixDecompositionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Generalized matrix decomposition biplot"},
