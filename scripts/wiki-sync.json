@@ -21005,6 +21005,7 @@
 "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.supportHeights": "e8ceaf58664431b4",
 "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.supports": "edb9ccb92e2b240e",
 "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.trapezoidalMap_size": "04017cbd16dee4d0",
+"Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.trapezoidalMap_size_bound": "3826127507aaf1ec",
 "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.walls": "fe1bdc3fb5b257dd",
 "Cslib.Algorithms.Lean.Geometry.TurnsLeft": "8eed40830fdf5775",
 "Cslib.Algorithms.Lean.Geometry.anySegmentsIntersect": "5de7adc34af7edb8",
