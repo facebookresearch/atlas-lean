@@ -2207,6 +2207,7 @@
   "WantedExt/GraphTheory/SeymourRGraphEdgeColoringOpenGardenProblem2226Wanted": {"to": "GraphTheory/graph-coloring", "title": "Edge coloring"},
   "WantedExt/GraphTheory/SeymourSecondNeighborhoodWanted": {"to": "GraphTheory/directed-graphs", "title": "Seymour's second out-neighborhood inequality"},
   "WantedExt/GraphTheory/SharpLogOffDiagonalRamseyWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Graph Ramsey numbers"},
+  "WantedExt/GraphTheory/ShortestAugmentingPathPhaseBoundWanted": {"to": "GraphTheory/matchings-and-flows", "title": "Gallai-Edmonds Structure and Blossoms"},
   "WantedExt/GraphTheory/SizeRamseyBoundedDegreeErdosProblem559Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Size Ramsey numbers"},
   "WantedExt/GraphTheory/SizeRamseyPathsCyclesErdosProblem720Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Size Ramsey numbers"},
   "WantedExt/GraphTheory/SpanningTreeThresholdOWR12861Problem009Wanted": {"to": "GraphTheory/random-graphs", "title": "Spanning structures in random graphs"},
