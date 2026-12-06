@@ -1514,6 +1514,7 @@
   "MathlibExt/NumberTheory/ModularForms/SturmBoundGamma0": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Sturm bound"},
   "MathlibExt/NumberTheory/ModularForms/ToricFrobeniusScalar": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "Mazur's principle"},
   "MathlibExt/NumberTheory/ModularForms/TypeKEpsilon": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular forms and the slash action"},
+  "MathlibExt/NumberTheory/ModularForms/UniformBoundModL": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "Deligne–Serre theorem on weight one forms"},
   "MathlibExt/NumberTheory/ModularForms/UpperHalfPlaneStripMeasure": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular forms and the slash action"},
   "MathlibExt/NumberTheory/ModularForms/ValueAtCuspsGammaN": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Cusps and cusp forms"},
   "MathlibExt/NumberTheory/NumberField/AdelicFourier": {"to": "NumberTheory/algebraic-number-theory/adeles-class-field-theory", "title": "Adeles and ideles"},
