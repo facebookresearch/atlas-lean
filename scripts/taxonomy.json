@@ -25117,6 +25117,7 @@
   "WantedExt/GroupTheory/GorensteinWalterWanted": {"to": "GroupTheory/finite-simple-groups", "title": "Gorenstein–Walter theorem"},
   "WantedExt/GroupTheory/GroupClassesShared": {"to": "GroupTheory/finite-p-groups", "title": "Generalized quaternion groups"},
   "WantedExt/GroupTheory/GroupGeneralizedPostCorrespondenceWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
+  "WantedExt/GroupTheory/GroupGrowthFreeGroupWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Growth types and exponential growth"},
   "WantedExt/GroupTheory/GroupLawsShared": {"to": "GroupTheory/varieties-and-equations", "title": "Independent bases of laws"},
   "WantedExt/GroupTheory/GroupRingRightIdealShared": {"to": "GroupTheory/group-rings", "title": "Augmentation ideals of group rings"},
   "WantedExt/GroupTheory/GroupVarietyShared": {"to": "GroupTheory/varieties-and-equations", "title": "Varieties of groups"},
