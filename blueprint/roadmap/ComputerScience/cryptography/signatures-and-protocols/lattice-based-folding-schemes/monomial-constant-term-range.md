@@ -12,7 +12,9 @@ For every $a\in\mathbb{Z}_q$: if $a\in(-d',d')$, then $\mathrm{ct}(b\cdot\psi)=a
 
 Multiplying by $b\in\mathcal{M}\setminus\{0\}$ rotates the coefficients of $\psi$ and flips the signs of those that wrap around, so $\mathrm{ct}(b\psi)$ is, up to sign, one coefficient of $\psi$ and lies in $(-d',d')$; for $b=0$ it is $0$. For $a\ne0$ in that range, the only monomial term of $\psi$ that $\exp(a)$ moves to the constant position contributes exactly $a$. The constant term vanishes exactly for $b=0$, $b=1$ and $b=X^{d'}$, which gives $\mathrm{EXP}(0)$, and inspecting which rotation produces each nonzero value gives $b=\exp(a)$. The converse uses $q\ge d-1$: over $\mathbb{Z}$, $\mathrm{ct}(X^{k}\psi)$ is $k$ for $0\le k<d'$, $0$ for $k=d'$ and $k-d$ for $d'<k<d$, so for $q=3$ and $d=8$ the monomial $X^{3}$ has constant term $3\equiv0$ but $X^{3}\notin\mathrm{EXP}(0)$. The source states the lemma with only $q>2$ prime in force.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strong sampling sets of short challenges in power-of-two cyclotomic rings](short-challenge-sets.md)
 
