@@ -20,6 +20,11 @@ in the given sequence, not the sizes of the justifications.
 
 Source: M. Mikša and J. Nordström, *A Generalized Method for Proving Polynomial Calculus
 Degree Lower Bounds*, Definition 2.1 and the following paragraph, CCC 2015, p. 471.
+
+Polynomial calculus was introduced by M. Clegg, J. Edmonds and R. Impagliazzo, *Using the
+Groebner basis algorithm to find proofs of unsatisfiability*, STOC 1996, pp. 174–183, §2, and
+extended to PCR by M. Alekhnovich, E. Ben-Sasson, A. A. Razborov and A. Wigderson, *Space
+complexity in propositional calculus*, SIAM J. Comput. 31(4) (2002) 1184–1211, §4.1, p. 1197.
 -/
 
 @[expose] public section
@@ -92,8 +97,9 @@ theorem Refutable.no_boolean_solution {H : Set (MvPolynomial σ F)} (h : Refutab
   have e := hd.sound ρ hρ 1 (by simp)
   simp at e
 
-/-- A PC refutation of the existing clause polynomials rules out a satisfying assignment of
-that CNF. Variables keep their original indices, so different indices are not identified. -/
+/-- If PC refutes the clause polynomials of `φ`, one per clause (the product of `1 - X i` over
+its positive literals `i` and of `X j` over its negative literals `j`, each variable keeping its
+index), then `φ` is unsatisfiable. -/
 theorem not_cnfSat_of_refutable {F : Type*} [Field F] (φ : LegacyPL.CNF)
     (h : Refutable (Set.range (φ.nullstellensatzEquations F id))) : ¬ LegacyPL.CNFSat φ := by
   intro hs
