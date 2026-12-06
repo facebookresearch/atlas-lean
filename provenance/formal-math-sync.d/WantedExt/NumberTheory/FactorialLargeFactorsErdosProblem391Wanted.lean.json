@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/FactorialLargeFactorsErdosProblem391Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "444a211b8179cc49c11260e8be6992a60e49f29b1eb6cbf55d2e31bdc4ac0037", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: Move the proved `largestLeastFactorDeficit_holds` to MathlibExt/NumberTheory/FactorialLargeFactorsErdosProblem391LargestLeastFactorDeficitHolds.lean and re-export it here.", "upstream_sha256": "34fb15480cb12949bbb58e05078364424338885c7e59d965004bde797a487db7"}
+  ]
+}
