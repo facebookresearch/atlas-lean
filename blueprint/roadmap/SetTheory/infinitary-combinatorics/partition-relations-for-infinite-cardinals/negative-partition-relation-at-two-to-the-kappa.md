@@ -4,11 +4,13 @@ For every infinite cardinal $\kappa$, $2^\kappa \not\to (\kappa^+, \kappa^+)^2$:
 
 The colouring compares a well-order with the lexicographic order: enumerate the functions from $\kappa$ to $2$ without repetition as $\langle f_\alpha : \alpha < 2^\kappa \rangle$ and give $\{\alpha, \beta\}$ with $\alpha < \beta$ colour $0$ if $f_\alpha$ precedes $f_\beta$ lexicographically and colour $1$ otherwise. A homogeneous set of size $\kappa^+$ would give a strictly monotone sequence of length $\kappa^+$ in the lexicographic order of ${}^\kappa 2$, which does not exist.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partition relation for cardinals](partition-relation.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Cantor's theorem: no surjection from a set onto its power set](../../sets-functions-relations/functions-composition-and-inverses/cantor-power-set.md), for $\kappa^+ \le 2^\kappa$ in the consequence $\kappa^+ \not\to (\kappa^+, \kappa^+)^2$
 
