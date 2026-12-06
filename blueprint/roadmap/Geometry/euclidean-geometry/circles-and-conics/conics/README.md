@@ -4,6 +4,7 @@ Metric properties of conics: the focus–directrix description and the reflectio
 
 - [Focus–directrix property of the ellipse](ellipse-focus-directrix.md)
 - [Reflection property of the ellipse](ellipse-reflection-property.md)
+- [Plane](plane.md)
 - [Circular Cone Nappe](circular-cone-nappe.md)
 - [Cone Section Plane](cone-section-plane.md)
 - [Is Dandelin Focus](is-dandelin-focus.md)

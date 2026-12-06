@@ -95704,6 +95704,8 @@
 "MathlibExt.Geometry.DuallyFlatStructureAMR59Problem0003Wanted.everyMetricAdmitsDuallyFlatStructure_refuted": "3e8199e412d42e31",
 "MathlibExt.Geometry.DuallyFlatStructureAMR59Problem0003Wanted.partialDeriv": "47d2acc9514600ab",
 "MathlibExt.Geometry.DuallyFlatStructureAMR59Problem0003Wanted.shiftedConnection": "5f123dc0530d1832",
+"MathlibExt.Geometry.EllipseFocusDirectrixWanted.Plane": "0f3390e136b841e0",
+"MathlibExt.Geometry.EllipseFocusDirectrixWanted.ellipseFocusDirectrix_wanted": "c630ab17866b1261",
 "MathlibExt.Geometry.EllipticBilliard602Wanted.conjecture": "db0596ac93826f8a",
 "MathlibExt.Geometry.EllipticBilliard602Wanted.conjecture_holds": "33f36ee63d368c0c",
 "MathlibExt.Geometry.EmptyConvexPolygonNumberErdosProblem216Wanted.EmptyConvexPolygonNumberExists": "445c47d7cddf528d",
