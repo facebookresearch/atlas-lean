@@ -1,6 +1,6 @@
 # Girsanov KL error bound for continuous reverse-time diffusion
 
-By Girsanov's theorem and the data-processing inequality, the KL divergence between data $q$ and the continuous reverse-time diffusion driven by an approximate score $s_t$ is bounded by the KL divergence of the path measures; under further hypotheses this is $\mathrm{KL}(q_T \| \gamma^d)$ plus the integrated $L^2$ score error.
+By the data-processing inequality, the KL divergence between data $q$ and the continuous reverse-time diffusion driven by an approximate score $s_t$ is bounded by the KL divergence of the path measures.
 
 Let $d \ge 1$ and $T > 0$, let $q$ be a data distribution on $\mathbb{R}^d$ with forward OU marginals $(q_t)_{t \in [0, T]}$, and let $s : [0, T] \times \mathbb{R}^d \to \mathbb{R}^d$ be an approximate score field. Compare the exact reverse-time OU diffusion
 
@@ -33,7 +33,6 @@ The two terminal laws are related through the path measures $\mathbf{Q}$ and $\m
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Convergence of the Ornstein–Uhlenbeck process in KL divergence](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process.md)
 - [Anderson's reverse-time stochastic differential equation](../flow-matching-and-probability-flow-ode/anderson-reverse-time-sde.md)
-- [Exponential TV and $W_2$ mixing of the OU process from KL decay](ou-kl-exponential-decay-and-talagrand-t2.md)
 
 ## Expansion
 

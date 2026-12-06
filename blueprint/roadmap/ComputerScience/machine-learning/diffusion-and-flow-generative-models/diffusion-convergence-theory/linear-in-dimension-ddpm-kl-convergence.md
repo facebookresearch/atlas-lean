@@ -35,7 +35,6 @@ For a general covariance, Benton et al. (Appendix C, Theorem 2) add a discretiza
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Convergence of the Ornstein–Uhlenbeck process in KL divergence](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process.md)
 - [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
-- [Exponential TV and $W_2$ mixing of the OU process from KL decay](ou-kl-exponential-decay-and-talagrand-t2.md)
 
 ## Expansion
 
