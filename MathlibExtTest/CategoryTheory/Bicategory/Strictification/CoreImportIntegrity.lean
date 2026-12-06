@@ -32,7 +32,7 @@ example (a b c : B) {f f' : a ⟶ b} {g g' : b ⟶ c}
     (η : f ⟶ f') (θ : g ⟶ g') :
     (horizontalCompFunctor a b c).map (η ×ₘ θ) =
       (η ▷ g) ≫ (f' ◁ θ) := by
-  simp only [horizontalCompFunctor_map]
+  exact horizontalCompFunctor_map a b c η θ
 
 /-- The forward component of the full triple-product comparison is the associator. -/
 example (a b c d : B) (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) :
