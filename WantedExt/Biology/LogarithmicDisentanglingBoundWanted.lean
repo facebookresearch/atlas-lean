@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import Domains.Biology.PopulationGenetics.TaxonDeletion
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.Multiset.MapFold
 public import Mathlib.Data.Nat.Log
@@ -35,31 +36,34 @@ namespace WantedExt.Biology.LogarithmicDisentanglingBoundWanted
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 open Cslib.Bioinformatics.Phylogenetics.Splits
+open Domains.Biology.PopulationGenetics.TaxonDeletion (restrictClusters)
 
-/-- The cluster hierarchy of the restriction to `K`, with repeated and empty clusters removed. -/
-def rootedRestriction {n : ℕ} (H : Finset (Finset (Fin n))) (K : Finset (Fin n)) :
-    Finset (Finset (Fin n)) :=
-  (H.image (fun C => C ∩ K)).erase ∅
-
-/-- The complete quartet topology of the restriction of `T` to `K`. -/
+/-- The quartets of `T` on `K`: the quadruples `(a, b, c, d)` of distinct taxa of `K` such that
+`T` displays `ab|cd`. -/
 def unrootedRestriction {n : ℕ} (T : UnrootedBinaryTree (Fin n)) (K : Finset (Fin n)) :
     Set (Fin n × Fin n × Fin n × Fin n) :=
   {q | q.1 ∈ K ∧ q.2.1 ∈ K ∧ q.2.2.1 ∈ K ∧ q.2.2.2 ∈ K ∧
     [q.1, q.2.1, q.2.2.1, q.2.2.2].Nodup ∧
     DisplaysQuartet T q.1 q.2.1 q.2.2.1 q.2.2.2}
 
-/-- `RD(r)`: the least uniform bound on the number of taxa distinguishing two distinct
-multisets of `r` rooted binary phylogenetic trees. -/
+/-- `RD(r)`: the least `k ∈ ℕ ∪ {∞}` such that for every `n` and every two distinct multisets of
+`r` rooted binary phylogenetic trees on the taxa `{1, …, n}` (binary cluster hierarchies), some
+set `K` of at most `k` taxa tells them apart: restricting every tree to `K` (intersecting its
+clusters with `K` and removing the empty set) gives different multisets. It is `∞` when no
+finite bound exists (Sullivant, the paragraph before Proposition 3). -/
 noncomputable def rootedDisentanglingNumber (r : ℕ) : ℕ∞ :=
   sInf {k : ℕ∞ | ∀ (n : ℕ)
     (S₁ S₂ : Multiset {H : Finset (Finset (Fin n)) // IsBinaryHierarchy Finset.univ H}),
     S₁.card = r → S₂.card = r → S₁ ≠ S₂ →
     ∃ K : Finset (Fin n), (K.card : ℕ∞) ≤ k ∧
-      S₁.map (fun H => rootedRestriction H.val K) ≠
-        S₂.map (fun H => rootedRestriction H.val K)}
+      S₁.map (fun H => restrictClusters K H.val) ≠
+        S₂.map (fun H => restrictClusters K H.val)}
 
-/-- `D(r)`: the least uniform bound on the number of taxa distinguishing two multisets of
-`r` unrooted binary phylogenetic trees, with equality taken up to label-preserving isomorphism. -/
+/-- `D(r)`: the least `k ∈ ℕ ∪ {∞}` such that for every `n` and every two distinct multisets of
+`r` unrooted binary phylogenetic trees on the taxa `{1, …, n}`, trees being compared up to
+label-preserving isomorphism (through their displayed quartets), some set `K` of at most `k`
+taxa tells them apart: restricting every tree to `K` gives different multisets. It is `∞` when
+no finite bound exists (Sullivant, Definition 1). -/
 noncomputable def disentanglingNumber (r : ℕ) : ℕ∞ :=
   sInf {k : ℕ∞ | ∀ (n : ℕ) (S₁ S₂ : Multiset (UnrootedBinaryTree (Fin n))),
     S₁.card = r → S₂.card = r →
@@ -75,7 +79,8 @@ noncomputable def disentanglingNumber (r : ℕ) : ℕ∞ :=
 The hypothesis `hr` restricts to positive mixture sizes, where the logarithm is defined.
 
 Source: Seth Sullivant, "The disentangling number for phylogenetic mixtures", arXiv (2011),
-Theorem 2, Proposition 3 and Theorem 4, https://doi.org/10.48550/arXiv.1107.2880.
+Theorem 2, Proposition 3 and Theorem 4, with Humphries's lower bound as printed in the
+introduction, https://doi.org/10.48550/arXiv.1107.2880.
 Published in SIAM Journal on Discrete Mathematics 26(2) (2012), 856–859,
 https://doi.org/10.1137/110843459; theorem locators refer to the arXiv version. -/
 theorem_wanted logarithmic_disentangling_bound (r : ℕ) (hr : 0 < r) :

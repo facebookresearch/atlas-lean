@@ -13,13 +13,13 @@ The rooted disentangling number $RD(r)$ is defined in the same way for unordered
 
 $$3\big(\lfloor \log_2 r \rfloor + 1\big) \le D(r) \le 3\big(\lfloor \log_2 r \rfloor + 1\big) + 1,$$
 
-where the lower bound is due to Humphries. This improves the earlier linear upper bound $D(r) \le 3r$ and determines $D(r)$ up to one; the known exact values are $D(1) = 4$ (quartets determine the tree) and $D(2) = 6$.
-
-**Use in mixture identifiability.** If the tree parameters of $r$-class phylogenetic mixture models are generically identifiable on all $s$-leaf trees for some $s \ge D(r)$, then they are generically identifiable for $r$-class mixtures on trees with any number $t \ge s$ of leaves; so logarithmically many leaves suffice as the base case.
+where the lower bound is due to Humphries. This determines $D(r)$ up to one.
 
 ## Expansion
 
 Rooting at a fixed leaf reduces unrooted lists to rooted ones at the cost of one label, giving $D(r) \le RD(r) + 1$. A rooted binary tree is determined by its rooted triples, so a list $S$ is encoded by the nonnegative integer array $u_S = \sum_i e_{T_i}$ in the tensor space indexed by the triple-topologies of all $3$-subsets of $X$, with $\|u_S\|_1 = r$. Let $g = 3(\lfloor \log_2 r\rfloor + 1)$. If two lists agree on every label set of size at most $g$, they have equal marginals on the simplicial complex whose faces are the collections of triples covering at most $g$ labels, so $u_{S_1} - u_{S_2}$ is a nonzero integer vector in the kernel of that marginal map. A theorem of Kahle says such a kernel vector has $1$-norm at least $2^{s}$, where $s$ is the size of the smallest non-face; here $s = \lfloor \log_2 r\rfloor + 2$ (that many disjoint triples), which forces $2r \ge \|u_{S_1} - u_{S_2}\|_1 \ge 2^{\lfloor \log_2 r \rfloor + 2} > 2r$, a contradiction.
+
+For small $r$ the exact values $D(1) = 4$ (quartets determine the tree) and $D(2) = 6$ are known. In mixture identifiability, if the tree parameters of $r$-class phylogenetic mixture models are generically identifiable on all $s$-leaf trees for some $s \ge D(r)$, then they are generically identifiable for $r$-class mixtures on trees with any number $t \ge s$ of leaves, so logarithmically many leaves suffice as the base case.
 
 ## Sources
 
