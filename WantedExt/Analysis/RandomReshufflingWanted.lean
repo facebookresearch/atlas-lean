@@ -35,7 +35,9 @@ by the mass of the history.
 
 Source: K. Mishchenko, A. Khaled and P. Richtárik, *Random Reshuffling: Simple Analysis with
 Vast Improvements*, Advances in Neural Information Processing Systems 33 (2020), equation (1)
-and §1.1, p. 2, Algorithm 1. -/
+and §1.1, p. 2, Algorithm 1. Mishchenko, Khaled and Richtárik assume after (1) that each
+component is "differentiable and smooth"; the fresh draw of each epoch's order in §1.1,
+Algorithm 1, does not use smoothness. -/
 theorem_wanted epoch_iteration (n d T : ℕ) [NeZero n] (f : Fin n → (Fin d → ℝ) → ℝ)
     (hf : ∀ k, Differentiable ℝ (f k)) (γ : ℝ) (hγ : 0 < γ) (x₀ : Fin d → ℝ) :
     let orders : PMF (Fin T → Equiv.Perm (Fin n)) :=

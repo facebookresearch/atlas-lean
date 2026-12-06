@@ -9,6 +9,10 @@ orders before `t` with positive probability, each order `σ` of the `n` labels i
 epoch `t` with conditional probability `1 / n!`, the joint mass of the history and `σ` divided
 by the mass of the history.
 
+## Remarks
+
+Mishchenko, Khaled and Richtárik assume after equation (1) that each component is "differentiable and smooth". The fresh draw of each epoch's order in §1.1, Algorithm 1, does not use smoothness, so the statement assumes only the differentiability that defines the run.
+
 ## Sources
 
-- K. Mishchenko, A. Khaled and P. Richtárik, *Random Reshuffling: Simple Analysis with Vast Improvements*, Advances in Neural Information Processing Systems 33 (2020), equation (1) and §1.1, p. 2, Algorithm 1.
+- K. Mishchenko, A. Khaled and P. Richtárik, *Random Reshuffling: Simple Analysis with Vast Improvements*, Advances in Neural Information Processing Systems 33 (2020), equation (1) and §1.1, p. 2, Algorithm 1. Mishchenko, Khaled and Richtárik assume after (1) that each component is "differentiable and smooth"; the fresh draw of each epoch's order in §1.1, Algorithm 1, does not use smoothness.
