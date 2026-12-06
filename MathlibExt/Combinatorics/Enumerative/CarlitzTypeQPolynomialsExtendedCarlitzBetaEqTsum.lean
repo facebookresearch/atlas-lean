@@ -127,7 +127,7 @@ private theorem boundary_eq_sum (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1) (r n N :
   simp only [bndCoeff]
   exact boundary_term_eq _ _ _ _ _ (hpow k)
 
--- A constant times `q^{cN}` tends to the constant times `1` (if `c = 0`) or `0`.
+-- For `0 < q < 1`, a constant times `q^{cN}` tends to the constant times `1` (if `c = 0`) or `0`.
 private theorem tendsto_geom_pow_mul (q : ℝ) (hq0 : 0 < q) (hq1 : q < 1) (c : ℕ) (d : ℝ) :
     Tendsto (fun N : ℕ => d * q ^ (c * N)) atTop (𝓝 (d * (if c = 0 then (1 : ℝ) else 0))) := by
   by_cases hc : c = 0
@@ -140,7 +140,8 @@ private theorem tendsto_geom_pow_mul (q : ℝ) (hq0 : 0 < q) (hq1 : q < 1) (c : 
       simpa only [pow_mul] using tendsto_pow_atTop_nhds_zero_of_lt_one h1 h2
     exact hlim.const_mul d
 
--- The endpoint term `q^{rN} β_n^{(r)}(N)` tends to `((1-q)^n)⁻¹` for `r = 0`, else to `0`.
+-- For `0 < q < 1`, the endpoint term `q^{rN} β_n^{(r)}(N)` tends to `((1-q)^n)⁻¹` for `r = 0`,
+-- else to `0`.
 private theorem tendsto_boundary (q : ℝ) (hq0 : 0 < q) (hq1 : q < 1) (r n : ℕ) :
     Tendsto (fun N : ℕ => q ^ (r * N) * extendedCarlitzBetaPoly q r n (N : ℝ))
       atTop (𝓝 (if r = 0 then ((1 - q) ^ n)⁻¹ else 0)) := by
