@@ -206,8 +206,14 @@ private theorem projection_lower_positive : projection.f 0 ≫ lowerIso.inv = sn
   change (projection.f 0 ≫ lowerIso.inv : P ⟶ N) = snd
   erw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_lower]
   change ((raw.d 0 1 : P ⟶ N) ≫ lowerIso.hom) ≫ lowerIso.inv = snd
-  simpa only [Category.assoc, lowerIso.hom_inv_id, Category.comp_id]
-    using hd
+  calc
+    ((raw.d 0 1 : P ⟶ N) ≫ lowerIso.hom) ≫ lowerIso.inv =
+        (raw.d 0 1 : P ⟶ N) ≫ (lowerIso.hom ≫ lowerIso.inv) :=
+      Category.assoc _ _ _
+    _ = (raw.d 0 1 : P ⟶ N) ≫ 𝟙 N :=
+      congrArg (fun f : N ⟶ N => (raw.d 0 1 : P ⟶ N) ≫ f) lowerIso.hom_inv_id
+    _ = (raw.d 0 1 : P ⟶ N) := Category.comp_id _
+    _ = snd := hd
 
 private theorem projection_upper_identity : projection.f 1 ≫ upperIso.inv = 𝟙 N := by
   rw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_upper]
