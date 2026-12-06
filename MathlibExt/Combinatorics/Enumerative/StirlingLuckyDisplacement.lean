@@ -540,8 +540,9 @@ public theorem spot_injective {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirli
   apply (Finite.surjective_iff_bijective.mp (stirlingTotalDisplacement_eq.spots_surjective hw)).1
   exact Fin.ext (Nat.add_right_cancel h)
 
-/-- A skipped spot already has an occupant: if car `i` parks past the spot where car `j`
-parks, despite preferring that spot or one before it, then `j` arrived before `i`. -/
+/-- For a Stirling permutation read as a parking function, a skipped spot already has an
+occupant: if car `i` parks past the spot where car `j` parks, despite preferring that spot or one
+before it, then `j` arrived before `i`. -/
 public theorem earlier_of_skipped {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
     {i j : Fin (2 * n)} (hp : w i ≤ stirlingParkSpot w j)
     (hs : stirlingParkSpot w j < stirlingParkSpot w i) : j < i := by
