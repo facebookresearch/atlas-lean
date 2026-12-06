@@ -25166,6 +25166,7 @@
   "WantedExt/InformationTheory/ChannelSimulationBoundsWanted": {"to": "InformationTheory/channel-simulation", "title": "One-shot channel simulation"},
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
   "WantedExt/InformationTheory/ListDecodingSingletonWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
+  "WantedExt/InformationTheory/ProductKLPinskerWanted": {"to": "InformationTheory/information-inequalities", "title": "KL Tensorization and Product Conditioning"},
   "WantedExt/InformationTheory/RandomBinaryGeneratorDistanceWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Asymptotic bounds and linear code existence"},
   "WantedExt/LinearAlgebra/Matrix/PolarPolynomialIterationWanted": {"to": "LinearAlgebra/matrix-decompositions", "title": "Polar decomposition"},
   "WantedExt/LinearAlgebra/Matrix/PrescribedMarginScalingTriangularWanted": {"to": "LinearAlgebra/special-matrices", "title": "Row-stochastic matrices"},
