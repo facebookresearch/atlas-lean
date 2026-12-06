@@ -4,7 +4,9 @@ If some search problem $R' \in \mathsf{TFNP}$ is $\mathsf{FNP}$-hard under reduc
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](search-problems-fnp-fp-and-tfnp.md)
+- [The class TFNP](tfnp.md)
+- [FNP-hardness](fnphard.md)
+- [Search reductions](search-red.md)
 
 ## Proof depends on
 
