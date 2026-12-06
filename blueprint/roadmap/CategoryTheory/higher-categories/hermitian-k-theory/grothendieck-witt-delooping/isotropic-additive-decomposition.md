@@ -18,6 +18,7 @@ The counit $ip\to\mathrm{id}$ defines a surgery datum on the identity in the Poi
 ## Proof depends on
 
 - [The norm measures the difference of cobordant functors](../hyperbolic-norm-and-bordification/cobordism-difference-of-poincare-functors.md)
+- [Surgery data and Poincare Q1 objects](../algebraic-surgery-and-null-diagrams/surgery-to-poincare-q-one-equivalence.md)
 
 ## Expansion
 

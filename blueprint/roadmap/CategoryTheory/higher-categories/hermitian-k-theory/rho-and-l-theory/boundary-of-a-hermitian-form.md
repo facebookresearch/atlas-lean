@@ -12,6 +12,11 @@ The algebraic Thom comparison identifies the hermitian form with the arrow form 
 - [The coherent self-dual map of a hermitian form](../duality-and-forms/hermitian-form-sharp-self-duality.md)
 - [Shifting a Poincaré structure](../duality-and-forms/shifted-poincare-structure.md)
 
+## Proof depends on
+
+- [The algebraic surgery fibre and cofibre construction](../algebraic-surgery-and-null-diagrams/surgery-fibre-cofibre-construction.md)
+- [Surgery data and Poincare Q1 objects](../algebraic-surgery-and-null-diagrams/surgery-to-poincare-q-one-equivalence.md)
+
 ## Expansion
 
 1. Apply the surgery construction to a zero target and compute its underlying cofiber of the adjoint of the form. Identify the induced form in the positively shifted structure and verify its nondegeneracy using the surgery pairing.
