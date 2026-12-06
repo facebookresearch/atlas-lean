@@ -165725,6 +165725,8 @@
 "WantedExt.Biology.GreensFunctionRatiosWanted.retainedOccupation": "7f48cd73736294f7",
 "WantedExt.Biology.GreensFunctionRatiosWanted.stoppedGreen": "8ba28b035f0926b0",
 "WantedExt.Biology.InvariantSubspaceCoarseGrainingWanted.invariantSubspaceCoarseGraining": "b4a41a3059af54e4",
+"WantedExt.Biology.LinearizedCalciumWanted.HasCaputoDerivAt": "473bbcdd2c9b8dc9",
+"WantedExt.Biology.LinearizedCalciumWanted.linearizedCalciumModel": "638ec406a41397f9",
 "WantedExt.Biology.MixedInhibitionWanted.IsSolution": "c5ec113493fb321b",
 "WantedExt.Biology.MixedInhibitionWanted.Reaction": "32b47daccbe01c83",
 "WantedExt.Biology.MixedInhibitionWanted.Species": "d934524c18f98ee6",
