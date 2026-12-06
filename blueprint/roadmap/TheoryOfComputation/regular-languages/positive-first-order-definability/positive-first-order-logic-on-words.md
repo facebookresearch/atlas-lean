@@ -12,18 +12,6 @@ $$
 
 with variables ranging over the positions of a word $u$; ${\uparrow}a(x)$ is true when $a\le_A u[x]$, and the other constructs have their usual meaning. A sentence $\varphi$ defines $\{u\in A^*: u\models\varphi\}$, and a language is *$\mathrm{FO}^+$-definable* if some sentence defines it.
 
-## Expansion
-
-Every $\mathrm{FO}^+$-definable language over a finite ordered alphabet is monotone and first-order definable: see [FO⁺-definable languages are monotone and first-order definable](fo-plus-definable-monotone.md).
-
-A *powerset alphabet* is $A=\mathcal P(P)$ for a finite set $P$ of predicates, ordered by inclusion. Over a powerset alphabet, $\mathrm{FO}^+$ is the negation-free fragment of first-order logic with one unary predicate per element of $P$ (Remark 3.2 of the source, Section 3.1). The *monotone closure* of a language $L$ is $\{v:\exists u\in L,\ u\le_A v\}$.
-
-Monotone first-order definable languages need not be $\mathrm{FO}^+$-definable: the source exhibits a regular, first-order definable, monotone language that is not $\mathrm{FO}^+$-definable, the word analogue of the failure of Lyndon's positivity theorem on finite structures. Definability is studied with an ordered variant of Ehrenfeucht–Fraïssé games.
-
-Statement prerequisites:
-
-- [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
-
 ## Sources
 
 - Denis Kuperberg, "Positive First-order Logic on Words and Graphs", *Logical Methods in Computer Science* 19(3), 2023, paper 7, doi:[10.46298/lmcs-19(3:7)2023](https://doi.org/10.46298/lmcs-19(3:7)2023); numbering of arXiv:2201.11619v5 ([arXiv](https://arxiv.org/abs/2201.11619v5)): Section 2 (ordered and powerset alphabets, monotone languages, Definitions 2.1 and 2.3), Section 3.1 (syntax and semantics of $\mathrm{FO}^+$, Remark 3.2).
