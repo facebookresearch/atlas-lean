@@ -8,4 +8,4 @@ A linear dynamical model of regional brain activity, $X'(t) = A(t) X(t)$, in whi
 - [Mode coordinates](mode-coords.md)
 - [Growth rate](growth-rate.md)
 - [Oscillation frequency](osc-freq.md)
-- [Growth Rate add osc Freq](growth-rate-add-osc-freq.md)
+- [Eigenvalue from growth rate and frequency](growth-rate-add-osc-freq.md)
