@@ -31,6 +31,11 @@ Summing over all $x \in X$ with $p_\theta(x) > 0$ and using $\sum_x E_x = I$ yie
 - [Symmetric logarithmic derivative and quantum Fisher information](symmetric-logarithmic-derivative-and-quantum-fisher-information.md)
 - [Positive-operator-valued measurements and the Born rule](../../quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
 
+## Proof depends on
+
+- [Symmetric logarithmic derivative and quantum Fisher information](symmetric-logarithmic-derivative-and-quantum-fisher-information.md)
+- [Positive-operator-valued measurements and the Born rule](../../quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
+
 ## Sources
 
 - S. L. Braunstein and C. M. Caves, *Statistical distance and the geometry of quantum states*, Phys. Rev. Lett. 72 (1994), 3439–3443, equations (7)–(13). <https://doi.org/10.1103/PhysRevLett.72.3439>

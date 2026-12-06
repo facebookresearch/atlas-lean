@@ -19,6 +19,11 @@ For each eigenprojector $P_j$ of $L_{\theta_0}$, $L_{\theta_0} P_j = \ell_j P_j$
 - [Symmetric logarithmic derivative and quantum Fisher information](symmetric-logarithmic-derivative-and-quantum-fisher-information.md)
 - [Braunstein–Caves bound: classical Fisher information is at most quantum Fisher information](braunstein-caves-fisher-information-bound.md)
 
+## Proof depends on
+
+- [Symmetric logarithmic derivative and quantum Fisher information](symmetric-logarithmic-derivative-and-quantum-fisher-information.md)
+- [Braunstein–Caves bound: classical Fisher information is at most quantum Fisher information](braunstein-caves-fisher-information-bound.md)
+
 ## Sources
 
 - S. L. Braunstein and C. M. Caves, *Statistical distance and the geometry of quantum states*, Phys. Rev. Lett. 72 (1994), 3439–3443, equations (12)–(14). <https://doi.org/10.1103/PhysRevLett.72.3439>

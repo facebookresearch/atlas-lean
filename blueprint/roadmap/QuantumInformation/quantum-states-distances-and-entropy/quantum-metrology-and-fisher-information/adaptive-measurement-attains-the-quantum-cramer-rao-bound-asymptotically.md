@@ -15,6 +15,11 @@ Asymptotic normality follows from strong consistency of the preliminary estimato
 - [Attainability of the single-parameter quantum Cramér–Rao bound via SLD eigenbasis](attainability-of-single-parameter-quantum-cramer-rao-bound.md)
 - [Single-parameter quantum Cramér–Rao bound](single-parameter-quantum-cramer-rao-bound.md)
 
+## Proof depends on
+
+- [Attainability of the single-parameter quantum Cramér–Rao bound via SLD eigenbasis](attainability-of-single-parameter-quantum-cramer-rao-bound.md)
+- [Single-parameter quantum Cramér–Rao bound](single-parameter-quantum-cramer-rao-bound.md)
+
 ## Sources
 
 - O. E. Barndorff-Nielsen and R. D. Gill, *Fisher information in quantum statistics*, J. Phys. A: Math. Gen. 33 (2000), 4481–4490, Section 4. <https://doi.org/10.1088/0305-4470/33/24/306>
