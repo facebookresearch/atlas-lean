@@ -7,18 +7,14 @@ Let $M$ be a monoid with a surjective monoid homomorphism $\pi\colon A^* \to M$ 
 - input: a finite automaton $\mathcal{A}$ over the alphabet $A$ and a word $w \in A^*$;
 - question: is $\pi(w) \in \pi(L(\mathcal{A}))$, where $L(\mathcal{A})$ is the language accepted by $\mathcal{A}$?
 
-## Depends on
-
-- [Group](../../../group-basics/group.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Every finitely generated submonoid $\pi(W^*)$ is rational, and an automaton for $W^*$ is computed from $W$, so the [Submonoid membership problem](submonoid-membership-problem.md) reduces to the rational subset membership problem. Decidability does not depend on the finite generating set. A fixed rational subset $R$ in which membership is undecidable, that is, such that no algorithm decides for a word $w \in A^*$ whether $\pi(w) \in R$, makes the rational subset membership problem undecidable; for a group this fixed-subset problem is the one on [Membership problem for a subset of a finitely generated group](membership-problem-for-a-subset.md), and for a monoid it is defined in the same way over $A^*$.
+
+Statement prerequisites:
+
+- [Group](../../../group-basics/group.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Sources
 
