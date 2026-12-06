@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.Propositional.CNF.Pebbling
+public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Order.Bounds.Defs
@@ -43,21 +44,24 @@ complete black pebbling, so both prices are minima of nonempty sets.
 
 ## Main results
 
-* `isLeast_bwPebblingPrice_and_blackPebblingPrice`: on a finite directed acyclic graph, the
-  black-white pebbling price is the least space of a complete black-white pebbling, and the black
-  pebbling price the least space of a complete black pebbling.
+* `isLeast_bwPebblingPrice_and_blackPebblingPrice`: on a finite directed acyclic graph
+  (`Digraph.IsAcyclic`), the black-white pebbling price is the least space of a complete
+  black-white pebbling, and the black pebbling price the least space of a complete black
+  pebbling.
 
 ## Implementation notes
 
 Nordström states the game for a directed acyclic graph $G$ with a unique sink $z$ (Definition
 2.10). Here the graph is any Mathlib `Digraph` on a type `V`, the target any vertex `z`, and the
 prices are defined for every such pair: the price of a pair with no complete pebbling is `0`,
-the infimum of the empty set. Acyclicity enters only the main result, as well-foundedness of
-the edge relation `G.Adj`, together with the finiteness of `V`. The structure `Dag n` of
+the infimum of the empty set. Acyclicity enters only the main result, as the repository's
+`Digraph.IsAcyclic` (no vertex reaches itself by a directed walk of positive length), together
+with the finiteness of `V`; on a finite vertex type it is well-foundedness of `G.Adj`
+(`Digraph.isAcyclic_iff_wellFounded`), which the proof uses. The structure `Dag n` of
 pebbling contradictions (`CSLibExt.Logics.Propositional.CNF.Pebbling`) is not used for the
 game, as it also bounds the number of immediate predecessors of each vertex by two, which the
-game does not need; `Dag.toDigraph` turns a `Dag n` into a digraph with a well-founded edge
-relation, so the prices of the graphs of pebbling contradictions are covered.
+game does not need; `Dag.toDigraph` turns a `Dag n` into an acyclic digraph
+(`Dag.isAcyclic_toDigraph`), so the prices of the graphs of pebbling contradictions are covered.
 
 A complete black-white pebbling stores its time `τ` and the configurations `P_0, …, P_τ`, indexed
 by `Fin (τ + 1)`; its space is the supremum over these indices. A black pebbling is a complete
@@ -97,6 +101,7 @@ variable [DecidableEq V]
 $u$ an immediate predecessor of $v$ if $G$ has an edge from $u$ to $v$. A configuration $Q$
 follows from a configuration $P = (B, W)$ by one move if, for some vertex $v$, one of the
 following holds:
+
 1. $v \notin B \cup W$, every immediate predecessor of $v$ is in $B \cup W$, and
    $Q = (B \cup \{v\}, W)$: a black pebble is placed on $v$;
 2. $v \in B$ and $Q = (B \setminus \{v\}, W)$: the black pebble on $v$ is removed;
@@ -292,24 +297,22 @@ private theorem exists_isBlack [Finite V] (hG : WellFounded G.Adj) (z : V) :
     by simp [hcτ, blackConfig], by simp [hcτ, blackConfig], fun t => (hc t t.isLt).1⟩,
     fun t => hwhite t (Nat.lt_succ_iff.mp t.isLt)⟩
 
-/-- **The pebbling prices are minima.** Let $G$ be a directed graph on a finite set $V$ whose
-edge relation is well-founded: there is no infinite sequence $v_0, v_1, \dots$ of vertices with
-an edge from $v_{i+1}$ to $v_i$ for every $i$. Let $z \in V$. Then $G$ has a complete black
-pebbling with target $z$, and $\mathit{BW}\text{-}\mathit{Peb}(G)$ is the least space of a
-complete black-white pebbling of $G$ with target $z$, and $\mathit{Peb}(G)$ the least space of a
-complete black pebbling of $G$ with target $z$: each is the space of such a pebbling, and at
-most the space of every such pebbling.
+/-- **The pebbling prices are minima.** Let $G$ be a directed acyclic graph on a finite set $V$
+(no vertex reaches itself by a directed walk of positive length), and let $z \in V$. Then $G$ has
+a complete black pebbling with target $z$, and $\mathit{BW}\text{-}\mathit{Peb}(G)$ is the least
+space of a complete black-white pebbling of $G$ with target $z$, and $\mathit{Peb}(G)$ the least
+space of a complete black pebbling of $G$ with target $z$: each is the space of such a pebbling,
+and at most the space of every such pebbling.
 
 Source: derived here. J. Nordström, *Pebble games, proof complexity, and time-space trade-offs*,
 Logical Methods in Computer Science 9(3:15) (2013), read as arXiv:1307.3913v3: Section 2.3,
 Definition 2.10, p. 15, defines both prices as these minima, for a directed acyclic graph $G$
 with a unique sink $z$. -/
-theorem isLeast_bwPebblingPrice_and_blackPebblingPrice [Finite V] (hG : WellFounded G.Adj)
-    (z : V) :
+theorem isLeast_bwPebblingPrice_and_blackPebblingPrice [Finite V] (hG : G.IsAcyclic) (z : V) :
     IsLeast (Set.range fun P : BlackWhitePebbling G z => P.space) (bwPebblingPrice G z) ∧
       IsLeast ((fun P : BlackWhitePebbling G z => P.space) '' {P | P.IsBlack})
         (blackPebblingPrice G z) := by
-  obtain ⟨P, hP⟩ := exists_isBlack hG z
+  obtain ⟨P, hP⟩ := exists_isBlack (Digraph.isAcyclic_iff_wellFounded.mp hG) z
   refine ⟨⟨?_, fun _ hs => Nat.sInf_le hs⟩, ⟨?_, fun _ hs => Nat.sInf_le hs⟩⟩
   · exact Nat.sInf_mem (s := Set.range fun P : BlackWhitePebbling G z => P.space) ⟨_, P, rfl⟩
   · exact Nat.sInf_mem (s := (fun P : BlackWhitePebbling G z => P.space) '' {P | P.IsBlack})
@@ -327,5 +330,9 @@ def Dag.toDigraph {n : ℕ} (G : Dag n) : Digraph (Fin n) where
 -- Its edge relation is well-founded, as the rank increases along edges.
 theorem Dag.wellFounded_toDigraph_adj {n : ℕ} (G : Dag n) : WellFounded G.toDigraph.Adj :=
   Subrelation.wf (fun h => G.rank_lt h) (InvImage.wf G.rank wellFounded_lt)
+
+-- So it is acyclic.
+theorem Dag.isAcyclic_toDigraph {n : ℕ} (G : Dag n) : G.toDigraph.IsAcyclic :=
+  Digraph.isAcyclic_iff_wellFounded.mpr G.wellFounded_toDigraph_adj
 
 end Cslib.Logic.LegacyPL.Pebbling
