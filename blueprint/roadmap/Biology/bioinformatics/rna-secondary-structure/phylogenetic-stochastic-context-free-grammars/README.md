@@ -2,6 +2,8 @@
 
 Stochastic context-free grammars for RNA secondary structure whose emissions are column likelihoods of continuous-time substitution models on a phylogeny, used to detect conserved structural RNAs from multiple alignments by covariation.
 
+- [Nonnegative Branch Lengths](nonnegative-branch-lengths.md)
+- [Has Fold Components](has-fold-components.md)
 - [Phylogenetic SCFG and the fold potential score](phylo-scfg-fold-potential-score.md)
 - [Algebraic dynamic programming](algebraic-dynamic-programming/README.md)
 - [Sum averaged Marginal Root](sum-averaged-marginal-root.md)

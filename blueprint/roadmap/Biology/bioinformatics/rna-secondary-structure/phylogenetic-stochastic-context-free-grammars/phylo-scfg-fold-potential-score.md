@@ -17,14 +17,14 @@ $$\mathrm{fps}(x) = \log \frac{P(x \mid \phi_{\mathrm{fRNA}})}{P(x \mid \phi_{\m
 
 normalized by length when ranking candidates.
 
-## Depends on
-
-- [RNA secondary structure](../nussinov-algorithm-for-rna-secondary-structure/is-structure.md)
-- [Site likelihood of a phylogenetic tree](../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
-
 ## Expansion
 
 Column likelihoods are computed by Felsenstein pruning on $T$, once with the $4$-state model per column and once with the $16$-state model per candidate pair, so the grammar sees only one emission probability per column or column pair. The inside algorithm then sums $P(x, \sigma \mid \phi)$ over all structures in $O(L^3)$ time, giving $P(x \mid \phi)$ for both models, and the CYK algorithm gives $\hat\sigma$ by maximization instead of summation. Phylo-SCFGs extend phylo-HMMs as SCFGs extend HMMs, and they weight the evidence of each sequence by its position in the tree rather than counting sequences. Covariation, i.e. pairs of columns changing together so as to keep Watson–Crick or G·U pairs, is rewarded by $Q_2$ and drives the fps; matching the background and fRNA nucleotide distributions keeps GC-rich regions from scoring high by composition alone. Applied to conserved elements of a vertebrate genome alignment, the method predicted about 48,000 structures, including new miRNAs, coding-region folds and clover-leaf shaped families.
+
+Statement prerequisites:
+
+- [RNA secondary structure](../nussinov-algorithm-for-rna-secondary-structure/is-structure.md)
+- [Site likelihood of a phylogenetic tree](../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
 
 ## Sources
 
