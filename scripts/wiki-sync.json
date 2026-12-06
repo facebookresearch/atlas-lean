@@ -3898,6 +3898,7 @@
 "CSLibExt.MachineLearning.GeneralizationBounds.twoLayerReLU": "05f1e7b5b21dfbd2",
 "CSLibExt.MachineLearning.GeneralizationBounds.twoLayerReLUBias": "1d178c4eeea6ec1b",
 "CSLibExt.MachineLearning.GeneralizationBounds.twoLayer_a_priori_estimate": "6be3749673bd4062",
+"CSLibExt.MachineLearning.GeneralizationBounds.uniformStability_highProbability_generalization": "4d2edb5096121a78",
 "CSLibExt.MachineLearning.LinearQuadraticRegulator.bellmanCost": "ee0fc19e2b691b6a",
 "CSLibExt.MachineLearning.LinearQuadraticRegulator.bellmanCost_eq_add": "1b810341b83b8abc",
 "CSLibExt.MachineLearning.LinearQuadraticRegulator.bellmanCost_ge": "96017e7991f16fe3",
