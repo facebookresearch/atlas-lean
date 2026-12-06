@@ -7,5 +7,5 @@ Chemical master equation, moment-closure discrepancy, the irreversible homodimer
 - [Irreversible homodimerization reaction network](irreversible-homodimerization-network.md)
 - [Kurtz large-volume scaling limit of irreversible homodimerization](irreversible-homodimerization-kurtz-large-volume-limit.md)
 - [Stationary Lyapunov equation of the linear noise approximation](stationary-lyapunov-equation-of-the-linear-noise-approximation.md)
-- [Fano factor of unimolecular birth–death and bursty gene expression](fano-factor-for-unimolecular-birth-death-lna.md)
+- [Fano factor of unimolecular birth–death in the linear noise approximation](fano-factor-for-unimolecular-birth-death-lna.md)
 - [Chemical Langevin equation for density-dependent reaction networks](chemical-langevin-equation-from-density-dependent-jumps.md)
