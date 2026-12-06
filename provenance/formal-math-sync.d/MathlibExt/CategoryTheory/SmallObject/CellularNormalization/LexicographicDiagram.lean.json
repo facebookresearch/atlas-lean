@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/CellularNormalization/LexicographicDiagram.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "699bfad4c36302855c151c74ca3353c967af417f127a08ee6895a5cbba428b70", "rationale": "Assemble the original diagram and its whole endpoint universal property in one public module, including the original LexicographicEndpoint proof. Internal and cross-block maps and the chosen endpoint legs are unchanged."}
+  ]
+}
