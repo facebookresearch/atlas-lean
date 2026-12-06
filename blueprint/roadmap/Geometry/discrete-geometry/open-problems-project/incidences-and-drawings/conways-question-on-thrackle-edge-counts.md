@@ -1,4 +1,6 @@
-# Conway’s question on thrackle edge counts
+# Does every thrackle on n vertices have at most n edges?
+
+A plan for a statement that no refereed source proves.
 
 For a positive integer $n$, let $T(n)$ be the largest number of edges of a simple graph on $n$ vertices admitting a thrackle drawing in the plane. The Open Problems Project asks for $T(n)$. Conway's conjectured upper bound is $T(n)\le n$: every such drawing would have at most as many edges as vertices.
 
