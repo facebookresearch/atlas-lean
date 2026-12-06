@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Epidemiology.SIR
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Logic.Relation
@@ -38,10 +37,12 @@ length zero. -/
 def TransferReachable {ι : Type*} (P : Params ι) (j i : ι) : Prop :=
   Relation.ReflTransGen (fun a b => a ≠ b ∧ P.M b a < 0) j i
 
-/-- The model hypotheses. The column-sum condition and the nonpositive off-diagonal entries
-give `M j j = death j + ∑ i ≠ j, m i j`, where `m i j = -M i j` off the diagonal and
-self-transfers are zero. Every class is reachable from an infection-entry class; irreducibility
-of `M` is not required. -/
+/-- The model hypotheses: recruitment `Π > 0`, death rates `μ_S > 0` and `μ_j > 0`,
+transmission rates `β_j ≥ 0` with some `β_j > 0`, entry proportions `p_j ≥ 0` with
+`∑_j p_j = 1`, column sums `∑_i M_ij = μ_j`, `M` a non-singular M-matrix, and every class `i`
+reachable by post-infection transfers from some class `j` with `p_j > 0`. The column sums and
+the nonpositive off-diagonal entries give `M_jj = μ_j + ∑_{i ≠ j} m_ij`, where `m_ij = -M_ij` off
+the diagonal; irreducibility of `M` is not required. -/
 structure Admissible {ι : Type*} [Fintype ι] [DecidableEq ι] (P : Params ι) : Prop where
   recruit_pos : 0 < P.recruit
   deathS_pos : 0 < P.deathS
