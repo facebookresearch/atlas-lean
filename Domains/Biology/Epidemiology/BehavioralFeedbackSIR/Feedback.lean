@@ -285,17 +285,24 @@ variable (ha : 0 ≤ a) (hγ : 0 < γ) (hb_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < 
   (hybar : ybar ∈ Ioo (0 : ℝ) 1) (hR : 1 < reproductionNumber b a γ (1 - ybar) ybar)
 include ha hγ hb_pos hb_diff hb_mono hybar hR
 
-theorem capacityFeedback_mem {x y : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
-    0 ≤ capacityFeedback b a γ ybar x y ∧ capacityFeedback b a γ ybar x y < 1 := by
+/-- For `a ≥ 0`, `γ > 0`, a rate `b` positive and monotone on `[0, 1]` and differentiable there,
+and a capacity `ȳ ∈ (0, 1)` with `R(1 - ȳ, ȳ) > 1`, a susceptible fraction `x ∈ [0, 1]`
+satisfies `γ (1 + a ȳ) < x b(x)` exactly when it lies above the threshold
+`x̄ = susceptibleAtThreshold b a γ ybar`. -/
+private theorem lt_mul_rate_iff {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
+    γ * (1 + a * ybar) < x * b x ↔ susceptibleAtThreshold b a γ ybar < x := by
   obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, hxbar, -⟩ :=
     threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
+  have hxbarI : susceptibleAtThreshold b a γ ybar ∈ Icc (0 : ℝ) 1 :=
+    ⟨hxbarpos.le, by linarith [hybar.1]⟩
+  rw [← hxbar]
+  exact (strictMonoOn_mul_rate hb_pos hb_mono).lt_iff_lt hxbarI hx
+
+theorem capacityFeedback_mem {x y : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
+    0 ≤ capacityFeedback b a γ ybar x y ∧ capacityFeedback b a γ ybar x y < 1 := by
   simp only [capacityFeedback]
   split_ifs with hc
-  · have hxbarI : susceptibleAtThreshold b a γ ybar ∈ Icc (0 : ℝ) 1 :=
-      ⟨hxbarpos.le, by linarith [hybar.1]⟩
-    have hf := strictMonoOn_mul_rate hb_pos hb_mono hxbarI hx hc.2
-    simp only at hf
-    rw [hxbar] at hf
+  · have hf := (lt_mul_rate_iff ha hγ hb_pos hb_diff hb_mono hybar hR hx).2 hc.2
     have hG : 0 < γ * (1 + a * ybar) := by have := hybar.1; positivity
     have hxb : 0 < x * b x := hG.trans hf
     rw [rho_eq]
@@ -453,19 +460,28 @@ theorem antitoneOn_x_add_y (h : IsControlledSolution b a γ
   exact mul_nonneg hγ.le hyr
 
 
+/-- Under the standing assumptions (`a ≥ 0`, `γ > 0`, `b` positive, differentiable and monotone
+on `[0, 1]`, `ȳ ∈ (0, 1)`, `R(1 - ȳ, ȳ) > 1`), on the face `y = ȳ` with `x ∈ [0, 1]` and `x̄ < x`
+the capacity feedback `μ` cancels infection against recovery:
+`(1 - μ(x, y)) (b(x) / (1 + a y)) x y = γ y`. -/
+private theorem one_sub_capacityFeedback_mul {x y : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
+    (hy : y = ybar) (hlt : susceptibleAtThreshold b a γ ybar < x) :
+    (1 - capacityFeedback b a γ ybar x y) * (b x / (1 + a * y)) * x * y = γ * y := by
+  obtain ⟨-, -, ⟨hxbarpos, -⟩, -, -⟩ := threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
+  have hxb : 0 < x * b x := mul_pos (hxbarpos.trans hlt) (hb_pos x hx)
+  have hG : 0 < 1 + a * ybar := by have := hybar.1; positivity
+  have hμ : capacityFeedback b a γ ybar x ybar = rho b a γ x ybar := by
+    simp only [capacityFeedback, true_and, hlt, ite_true]
+  rw [hy, hμ, one_sub_rho_mul hxb hG]
+
 -- The right derivative of `y` on `y = ȳ`, `x > x̄` vanishes.
 theorem hasDerivWithinAt_y_of_eq (h : IsControlledSolution b a γ
       (fun t => capacityFeedback b a γ ybar (x t) (y t)) x y) {t : ℝ} (ht : 0 ≤ t)
     (hy : y t = ybar) (hx : susceptibleAtThreshold b a γ ybar < x t) :
     HasDerivWithinAt y 0 (Ici t) t := by
-  obtain ⟨-, -, ⟨hxbarpos, -⟩, -, -⟩ := threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
-  have hxt := hxbarpos.trans hx
-  have hxb : 0 < x t * b (x t) := mul_pos hxt (hb_pos _ (h.mem_Icc ht))
-  have hG : 0 < 1 + a * ybar := by have := hybar.1; positivity
-  have hμ : capacityFeedback b a γ ybar (x t) (y t) = rho b a γ (x t) ybar := by
-    simp only [capacityFeedback, hy, true_and, hx, ite_true]
   refine (h.hasDerivWithinAt_y ht).congr_deriv ?_
-  rw [hμ, hy, one_sub_rho_mul hxb hG, sub_self]
+  rw [one_sub_capacityFeedback_mul ha hγ hb_pos hb_diff hb_mono hybar hR (h.mem_Icc ht) hy hx,
+    sub_self]
 
 -- Off `y = ȳ` the policy applies no control.
 omit ha hγ hb_pos hb_diff hb_mono hybar hR in
@@ -485,19 +501,14 @@ theorem exists_eqOn_ybar (h : IsControlledSolution b a γ
     (ht₁ : 0 ≤ t₁) (hy : y t₁ = ybar) (hx : susceptibleAtThreshold b a γ ybar < x t₁) :
     ∃ δ > 0, ∀ t ∈ Icc t₁ (t₁ + δ), y t = ybar := by
   have hb := continuousOn_rate hb_diff
-  obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, hxbar, -⟩ :=
-    threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
   set xbar := susceptibleAtThreshold b a γ ybar
   have hG : 0 < γ * (1 + a * ybar) := by have := hybar.1; positivity
   -- The reproduction number along the solution exceeds `1` at `t₁`.
   set r : ℝ → ℝ := fun t => reproductionNumber b a γ (x t) (y t) with hrdef
   have hr₁ : 1 < r t₁ := by
-    have hxbarI : xbar ∈ Icc (0 : ℝ) 1 := ⟨hxbarpos.le, by linarith [hybar.1]⟩
-    have hf := strictMonoOn_mul_rate hb_pos hb_mono hxbarI (h.mem_Icc ht₁) hx
-    simp only at hf
     simp only [hrdef, reproductionNumber, hy]
-    rw [one_lt_div hG, ← hxbar]
-    exact hf
+    rw [one_lt_div hG]
+    exact (lt_mul_rate_iff ha hγ hb_pos hb_diff hb_mono hybar hR (h.mem_Icc ht₁)).2 hx
   set ε := (r t₁ - 1) / 2 with hεdef
   have hε : 0 < ε := by linarith
   have hrc : ContinuousWithinAt r (Ici t₁) t₁ := by
@@ -534,13 +545,9 @@ theorem exists_eqOn_ybar (h : IsControlledSolution b a γ
   have hF : ∀ t ∈ Icc t₁ v, (y t = ybar → F t = 0) ∧ (y t ≠ ybar → c < F t) := fun t ht => by
     obtain ⟨hxt, hrt, hyt⟩ := hsub ht
     refine ⟨fun hyt' => ?_, fun hyt' => ?_⟩
-    · have hxb : 0 < x t * b (x t) := mul_pos (hxbarpos.trans hxt) (hb_pos _ (h.mem_Icc (hW t ht)))
-      have hG1 : 0 < 1 + a * ybar := by have := hybar.1; positivity
-      have hμ : capacityFeedback b a γ ybar (x t) (y t) = rho b a γ (x t) ybar := by
-        simp only [capacityFeedback, hyt', true_and]
-        exact ite_eq_left_iff.2 fun hc => absurd hxt hc
-      simp only [hFdef]
-      rw [hμ, hyt', one_sub_rho_mul hxb hG1, sub_self]
+    · simp only [hFdef]
+      rw [one_sub_capacityFeedback_mul ha hγ hb_pos hb_diff hb_mono hybar hR
+        (h.mem_Icc (hW t ht)) hyt' hxt, sub_self]
     · simp only [hFdef]
       rw [capacityFeedback_of_ne hyt', sub_zero, one_mul]
       have hG' := mul_pos hγ (show 0 < 1 + a * y t by have := hW t ht; nlinarith [hybar.1])
@@ -664,18 +671,16 @@ theorem exists_isSolution_eqOn (h : IsControlledSolution b a γ
 -- No state on `y = ȳ`, `x > x̄` lies in `D⁻_ȳ`.
 theorem not_mem_safeRegion {x : ℝ} (hx : susceptibleAtThreshold b a γ ybar < x) (hx1 : x ≤ 1) :
     (x, ybar) ∉ safeRegion b a γ ybar := by
-  obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, hxbar, -⟩ :=
+  obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, -, -⟩ :=
     threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
   rintro ⟨-, hd⟩
   simp only at hd
-  have hxbarI : susceptibleAtThreshold b a γ ybar ∈ Icc (0 : ℝ) 1 :=
-    ⟨hxbarpos.le, by linarith [hybar.1]⟩
   have hG : 0 < γ * (1 + a * ybar) := by have := hybar.1; positivity
   rcases hd with h1 | h1 | h1
-  · have hf := strictMonoOn_mul_rate hb_pos hb_mono hxbarI ⟨hxbarpos.le.trans hx.le, hx1⟩ hx
-    simp only at hf
+  · have hf := (lt_mul_rate_iff ha hγ hb_pos hb_diff hb_mono hybar hR
+      ⟨(hxbarpos.trans hx).le, hx1⟩).2 hx
     simp only [reproductionNumber] at h1
-    rw [div_le_one hG, ← hxbar] at h1
+    rw [div_le_one hG] at h1
     linarith
   · exact hybar.1.ne' h1
   · have := strictMonoOn_invariant_threshold ha hγ hb_pos hb_diff hb_mono hybar hR
@@ -767,8 +772,7 @@ theorem of_mem_unsafeRegion (h : IsControlledSolution b a γ
   have hb := continuousOn_rate hb_diff
   obtain ⟨hx0, hy0p, hsum, hyb0, hr0, hψ0⟩ := unsafeRegion_spec h0
   simp only at hx0 hy0p hsum hyb0 hr0 hψ0
-  obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, hxbar, hRbar⟩ :=
-    threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
+  obtain ⟨-, -, -, -, hRbar⟩ := threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
   set xbar := susceptibleAtThreshold b a γ ybar with hxbardef
   set hcap := susceptibleAtCapacity b a γ ybar (x 0) (y 0) with hcapdef
   have hanti := h.antitoneOn_x ha hγ hb_pos hb_diff hb_mono hybar hR hy0p.le
@@ -845,22 +849,16 @@ theorem of_mem_unsafeRegion (h : IsControlledSolution b a γ
     fun t ht => (h.hasDerivWithinAt_x ht).add
       ((hasDerivAt_id' t).const_mul (γ * ybar)).hasDerivWithinAt
   have hG0 : ∀ t, 0 ≤ t → y t = ybar → xbar < x t → G t = 0 := fun t ht hyt hxt => by
-    have hxb : 0 < x t * b (x t) := mul_pos (hxbarpos.trans hxt) (hb_pos _ (h.mem_Icc ht))
-    have hμ : capacityFeedback b a γ ybar (x t) (y t) = rho b a γ (x t) ybar := by
-      simp only [capacityFeedback, hyt, true_and]
-      exact ite_eq_left_iff.2 fun hc => absurd hxt hc
     simp only [hGdef]
-    rw [hμ, hyt, one_sub_rho_mul hxb hG1]
+    rw [one_sub_capacityFeedback_mul ha hγ hb_pos hb_diff hb_mono hybar hR (h.mem_Icc ht) hyt hxt,
+      hyt]
     ring
   have hGnn : ∀ t, 0 ≤ t → y t = ybar → 0 ≤ G t := fun t ht hyt => by
     by_cases hxt : xbar < x t
     · exact (hG0 t ht hyt hxt).ge
-    · push Not at hxt
-      have hxI := h.mem_Icc ht
-      have hf : x t * b (x t) ≤ γ * (1 + a * ybar) := by
-        rw [← hxbar]
-        exact (strictMonoOn_mul_rate hb_pos hb_mono).monotoneOn hxI
-          ⟨hxbarpos.le, by linarith [hybar.1]⟩ hxt
+    · have hf : x t * b (x t) ≤ γ * (1 + a * ybar) :=
+        not_lt.1 ((lt_mul_rate_iff ha hγ hb_pos hb_diff hb_mono hybar hR (h.mem_Icc ht)).not.2 hxt)
+      push Not at hxt
       simp only [hGdef]
       rw [capacityFeedback_of_le hxt, hyt, sub_zero, one_mul]
       have : b (x t) / (1 + a * ybar) * x t * ybar ≤ γ * ybar := by
@@ -1062,7 +1060,6 @@ theorem exists_isControlledSolution (ha : 0 ≤ a) (hγ : 0 < γ)
   obtain ⟨-, -, ⟨hxbarpos, hxbarlt⟩, -, hRbar⟩ :=
     threshold_spec ha hγ hb_pos hb_diff hb_mono hybar hR
   set xbar := susceptibleAtThreshold b a γ ybar with hxbardef
-  have hG1 : 0 < 1 + a * ybar := by have := hybar.1; positivity
   by_cases hsafe : (x₀, y₀) ∈ safeRegion b a γ ybar
   · -- From `D⁻_ȳ`, the uncontrolled solution never reaches `y = ȳ` with `x > x̄`.
     have h0' : (X 0, Y 0) ∈ safeRegion b a γ ybar := by rw [hX0, hY0]; exact hsafe
@@ -1166,17 +1163,15 @@ theorem exists_isControlledSolution (ha : 0 ≤ a) (hγ : 0 < γ)
       have hxle : x t ≤ hcap := by rw [hxt]; linarith
       have hxI : x t ∈ Icc (0 : ℝ) 1 :=
         ⟨hxbarpos.le.trans hxgt.le, hxle.trans (hcapmem.2.trans (by linarith [hybar.1]))⟩
-      have hxb : 0 < x t * b (x t) := mul_pos (hxbarpos.trans hxgt) (hb_pos _ hxI)
-      have hu : capacityFeedback b a γ ybar (x t) (y t) = rho b a γ (x t) ybar := by
-        simp only [capacityFeedback, hyt, true_and]
-        exact ite_eq_left_iff.2 fun hc => absurd hxgt hc
+      have hcancel := IsControlledSolution.one_sub_capacityFeedback_mul ha hγ hb_pos hb_diff
+        hb_mono hybar hR hxI hyt hxgt
       refine ⟨hxI, ?_, ?_⟩
       · refine (hxd t ht).congr_deriv ?_
         simp only [not_lt.2 hts, ite_false, hL', ite_true]
-        rw [hu, hyt, one_sub_rho_mul hxb hG1]
+        rw [hcancel, hyt]
       · refine (hyd t ht).congr_deriv ?_
         simp only [not_lt.2 hts, ite_false, hL', ite_true]
-        rw [hu, hyt, one_sub_rho_mul hxb hG1, sub_self]
+        rw [hcancel, sub_self]
     · -- After `x` reaches `x̄`: no control.
       push Not at hL'
       have hτ : 0 ≤ t - ts - L := by linarith

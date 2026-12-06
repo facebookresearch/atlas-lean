@@ -18,7 +18,9 @@ In the closed union of the two mod-three patterns from Theorem 16, the parity of
 remaining number of pebbles determines the outcome. For Theorem 17, a reply that restores
 equal residues at opposite vertices yields a P-position by induction. For Theorem 19, an
 AABC position admits a single move into that P-position class. For Theorem 18, every
-move from the specified ABAC class admits a reply into the same class.
+move from the specified ABAC class admits a reply into the same class. For Theorem 20, a
+position in one of the other three mod-three patterns, with even total and outside the class
+of Theorem 17, admits a single move into the P-position class of Theorem 18.
 -/
 
 namespace MetaMathlibExt
@@ -343,5 +345,91 @@ public theorem pebbling_cycleFour_isP_of_modFourABACHat (a : Fin 4 → ℕ)
     have hqtotal := cycleFour_move_total hq
     have hrtotal := cycleFour_move_total hr
     exact (isP_iff _ _).1 hP r hr (ih (∑ i, r i) (by omega) r rfl (closed (closed hx hq) hr) hry)
+
+-- If every pile holds at most one pebble, there are 16 positions; each one in the three classes
+-- with even total lies in Ŷ_abab.
+private theorem exists_two_le_of_modFourABABHatCompl {a : Fin 4 → ℕ} (hX : abacClasses a)
+    (hY : C4ModFourABABHatCompl a) : ∃ i, 2 ≤ a i := by
+  by_contra! h
+  let p (i : Fin 4) : Fin 2 := ⟨a i, h i⟩
+  have finite : ∀ p : Fin 4 → Fin 2, abacClasses (fun i => (p i).val) →
+      (∑ i, (p i).val) % 2 = 0 → C4ModFourABABHat (fun i => (p i).val) := by
+    unfold abacClasses C4PatternABAB C4PatternAABC C4PatternAAAB C4ModFourABABHat
+    decide
+  exact hY.2 (finite p hX (Nat.even_iff.mp hY.1))
+
+-- Theorem 20: from a position with even total outside Ŷ_abab and a pile of at least two, some
+-- move reaches Ŷ_abac, stated in the frame `(s, t, s + 2, t + 2)` of its edge (`abacFrame_iff`).
+private theorem exists_move_of_modFourABABHatCompl {a : Fin 4 → ℕ}
+    (hY : C4ModFourABABHatCompl a) (h2 : ∃ i, 2 ≤ a i) :
+    ∃ s t : Fin 4, (SimpleGraph.cycleGraph 4).Adj s t ∧ 2 ≤ a s ∧
+      abacFrame (a s - 2) (a t + 1) (a (s + 2)) (a (t + 2)) := by
+  obtain ⟨heven, hnot⟩ := hY
+  simp only [C4ModFourABABHat, Nat.ModEq, Fin.sum_univ_four, Nat.even_iff] at heven hnot
+  unfold abacFrame
+  by_cases hpar : a 0 % 2 = a 2 % 2
+  · -- Both opposite pairs differ by even amounts, one of them by two modulo four, so one of its
+    -- piles holds at least two. A move from that pile takes two pebbles from it, so its pair then
+    -- agrees modulo four, and adds one to the other pair, which then differs by an odd amount.
+    by_cases h02 : a 0 % 4 = a 2 % 4
+    · by_cases h1 : 2 ≤ a 1
+      · refine ⟨1, 0, by decide, h1, .inl ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+      · refine ⟨3, 0, by decide, by omega, .inl ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+    · by_cases h0 : 2 ≤ a 0
+      · refine ⟨0, 1, by decide, h0, .inl ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+      · refine ⟨2, 1, by decide, by omega, .inl ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+  · -- Both pairs differ by odd amounts. A pile of at least two sends to whichever neighbor is one
+    -- less than its opposite modulo four: that pair then agrees modulo four, and the source pair
+    -- still differs by an odd amount.
+    obtain ⟨i, hi⟩ := h2
+    fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at hi
+    · by_cases h : (a 1 + 1) % 4 = a 3 % 4
+      · refine ⟨0, 1, by decide, hi, .inr ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+      · refine ⟨0, 3, by decide, hi, .inr ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+    · by_cases h : (a 0 + 1) % 4 = a 2 % 4
+      · refine ⟨1, 0, by decide, hi, .inr ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+      · refine ⟨1, 2, by decide, hi, .inr ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+    · by_cases h : (a 1 + 1) % 4 = a 3 % 4
+      · refine ⟨2, 1, by decide, hi, .inr ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+      · refine ⟨2, 3, by decide, hi, .inr ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+    · by_cases h : (a 0 + 1) % 4 = a 2 % 4
+      · refine ⟨3, 0, by decide, hi, .inr ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+      · refine ⟨3, 2, by decide, hi, .inr ⟨?_, ?_⟩⟩ <;> simp only [Fin.reduceAdd] <;> omega
+
+/-- **Positions in $(X_{abab} \cup X_{aabc} \cup X_{aaab}) \cap (\hat Y_{abab})^c$ are
+N-positions of $(2:1)$-pebbling on $C_4$.** Consider the
+$(2:1)$-pebbling game on the cycle $C_4$ with vertices $v_0, v_1, v_2, v_3$, where $v_i$ is
+adjacent to $v_{i \pm 1}$ (indices mod $4$), and let $a = (a_0, a_1, a_2, a_3)$ be a position
+with $a_i$ pebbles on $v_i$. Suppose that $a$ lies in $X_{abab} \cup X_{aabc} \cup X_{aaab}$,
+where $X_{abab}$ means $a_0 \equiv a_2$, $a_1 \equiv a_3$ and $a_0 \not\equiv a_1 \pmod 3$;
+$X_{aabc}$ means that for some $i$, $a_i \equiv a_{i+1} \pmod 3$ and $a_i$, $a_{i+2}$, $a_{i-1}$
+are pairwise incongruent mod $3$; and $X_{aaab}$ means that for some $i$,
+$a_i \equiv a_{i+1} \equiv a_{i+2} \not\equiv a_{i-1} \pmod 3$. Suppose also that $a$ lies in
+$(\hat Y_{abab})^c$: the total $a_0 + a_1 + a_2 + a_3$ is even, and it is not the case that both
+$a_0 \equiv a_2$ and $a_1 \equiv a_3 \pmod 4$. Then $a$ is an N-position, that is, not a
+P-position.
+
+Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
+Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
+Article 24.5.8, Theorem 20. -/
+public theorem pebbling_cycleFour_isN_of_modFourABABHatCompl (a : Fin 4 → ℕ)
+    (hX : C4PatternABAB a ∨ C4PatternAABC a ∨ C4PatternAAAB a)
+    (hY : C4ModFourABABHatCompl a) : ¬ IsP (pebblingGame (SimpleGraph.cycleGraph 4) 1) a := by
+  obtain ⟨s, t, hs, hlegal, hframe⟩ :=
+    exists_move_of_modFourABABHatCompl hY (exists_two_le_of_modFourABABHatCompl hX hY)
+  have disjoint : ∀ s t : Fin 4, (SimpleGraph.cycleGraph 4).Adj s t →
+      s + 2 ≠ s ∧ s + 2 ≠ t ∧ t + 2 ≠ s ∧ t + 2 ≠ t := by decide
+  obtain ⟨hss, hst, hts, htt⟩ := disjoint s t hs
+  have hmove : pebblingStep 1 a s t ∈ pebblingMoves (SimpleGraph.cycleGraph 4) 1 a :=
+    (mem_pebblingMoves _ _ _ _).2 ⟨s, t, hs, hlegal, rfl⟩
+  -- The position after the move stays in the three classes (Lemma 15) and lies in Ŷ_abac, so
+  -- it is a P-position by Theorem 18.
+  intro hP
+  apply (isP_iff _ _).1 hP _ hmove
+  apply pebbling_cycleFour_isP_of_modFourABACHat
+  · have h := (c4Pattern_closed_under_moves a _ hmove).2 (by tauto)
+    tauto
+  · apply (abacFrame_iff _ s t hs).2
+    simpa [pebblingStep_apply, hs.ne, hss, hst, hts, htt] using hframe
 
 end MetaMathlibExt

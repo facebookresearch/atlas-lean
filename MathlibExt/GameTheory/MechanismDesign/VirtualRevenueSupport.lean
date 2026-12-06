@@ -15,9 +15,10 @@ import Mathlib.Tactic.Linarith
 /-! # Payment is at most virtual revenue with truthfulness on a carrier only
 
 `integral_payment_le_virtualRevenue` asks for incentive compatibility at every type and every
-report in `[0, ∞)`. Here `(Q, P)` need only be incentive compatible and individually rational
-among the types of a set `S` carrying `μ` (`μ Sᶜ = 0`), with `Q ∈ [0, 1]` on `S`; the rules
-off `S` are arbitrary. `S` need not be measurable, closed or an interval.
+report in `[0, ∞)`. Here the hypotheses concern only a set `S` carrying `μ` (`μ Sᶜ = 0`): no
+type in `S` gains by reporting another element of `S`, every type in `S` has nonnegative truthful
+utility, and `Q ∈ [0, 1]` on `S`. Reports outside `S` are not constrained and the rules off `S`
+are arbitrary. `S` need not be measurable, closed or an interval.
 
 The menu envelope `(envelopeAlloc S Q P, envelopePay S Q P)` of
 `ExAnteRelaxation.SupportEnvelope` agrees with `(Q, P)` on `S` and is incentive compatible at
@@ -27,9 +28,12 @@ hence `quantileAlloc` and `topAlloc`, depend on the allocation only `μ`-almost 
 
 `∫ P dμ ≤ r₀ · X₀ + ∫_{(0, 1]} R'(q) X(q) dq`   (`integral_payment_le_virtualRevenue_support`),
 
-and, for any bound `M ≥ Q` on `S`,
+and, for every `M ≥ 0` with `Q ≤ M` on `S`,
 `∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`
 (`integral_payment_le_virtualRevenue_support_of_le`).
+
+In both bounds `R` is the revenue curve, `r₀` is its right limit at zero, and `R'` is its
+right slope. The value assigned to `R(0)` can differ from that limit.
 
 The extension uses that types are one-dimensional: the envelope allocation off `S` is the right
 derivative of the convex menu utility, and the level sets of a monotone allocation are upper
@@ -51,7 +55,8 @@ section Congr
 
 variable {μ : Measure ℝ}
 
-/-- Level probabilities only see the allocation `μ`-almost everywhere on `[0, ∞)`. -/
+/-- If `μ (Iio 0) = 0` and `Q = Q'` at `μ`-almost every type, then
+`levelProb μ Q u = levelProb μ Q' u` at every level `u`. -/
 theorem levelProb_congr_ae (h0 : μ (Iio 0) = 0) {Q Q' : ℝ → ℝ} (h : Q =ᵐ[μ] Q') (u : ℝ) :
     levelProb μ Q u = levelProb μ Q' u := by
   have hpos : ∀ᵐ t ∂μ, 0 ≤ t := by
@@ -73,7 +78,8 @@ theorem topAlloc_congr_ae (h0 : μ (Iio 0) = 0) {Q Q' : ℝ → ℝ} (h : Q =ᵐ
     topAlloc μ Q = topAlloc μ Q' := by
   simp only [topAlloc, levelProb_congr_ae h0 h]
 
-/-- The top allocation is at most any bound that holds `μ`-almost everywhere. -/
+/-- If `μ (Iio 0) = 0`, `0 ≤ M` and `Q ≤ M` at `μ`-almost every type, then
+`topAlloc μ Q ≤ M`. -/
 theorem topAlloc_le_of_ae (h0 : μ (Iio 0) = 0) {Q : ℝ → ℝ} {M : ℝ} (hM0 : 0 ≤ M)
     (hM : ∀ᵐ t ∂μ, Q t ≤ M) : topAlloc μ Q ≤ M := by
   have hc : Q =ᵐ[μ] fun t => min (Q t) M := by
@@ -86,10 +92,16 @@ end Congr
 
 variable {μ : Measure ℝ} [IsProbabilityMeasure μ]
 
-/-- **Payment is at most virtual revenue, truthfulness on a carrier.** For a law on `[0, ∞)`
-with a concave raw revenue curve on `(0, 1]`, carried by `S`, and `(Q, P)` incentive compatible
-and individually rational among the types of `S`, with `Q ∈ [0, 1]` on `S` and `P` integrable,
-`∫ P dμ ≤ r₀ · X₀ + ∫_{(0, 1]} R'(q) X(q) dq`. -/
+/-- **Payment is at most virtual revenue, truthfulness on a carrier.** Let `μ` be a probability
+law with `μ (Iio 0) = 0` whose curve `R` is concave on `(0, 1]`, and let `S` satisfy
+`μ Sᶜ = 0`. If no type in `S` gains by reporting an element of `S`, every type in `S` has
+nonnegative truthful utility, `Q ∈ [0, 1]` on `S`, and `P` is integrable under `μ`, then
+`∫ P dμ ≤ r₀ · X₀ + ∫_{(0, 1]} R'(q) X(q) dq`. Incentive compatibility is required only for the
+type and report pairs in `S × S`. Here `R = revenueCurve μ`, `r₀` is its right limit at zero
+(not necessarily `R(0)`), and `R'` is its right slope. For each level `u ∈ (0, 1]`, write
+`L(u) = μ.real {t | u < Q(max(t, 0))}`. The quantile allocation `X(q)` is the Lebesgue measure
+of those levels with `L(u) > q`; `X₀` is the measure of those with `L(u) > 0`, the levels
+exceeded with positive probability. -/
 theorem integral_payment_le_virtualRevenue_support (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
     {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
@@ -107,8 +119,12 @@ theorem integral_payment_le_virtualRevenue_support (h0 : μ (Iio 0) = 0) (hreg :
     (hP.congr hPe.symm)
   rwa [integral_congr_ae hPe, topAlloc_congr_ae h0 hQe, quantileAlloc_congr_ae h0 hQe] at h
 
-/-- **At the quantile's price, truthfulness on a carrier.** For any `M ≥ Q` on `S`,
-`∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`. -/
+/-- **At the quantile's price, truthfulness on a carrier.** Let `μ` be a probability law with
+`μ (Iio 0) = 0` whose curve `R` is concave on `(0, 1]`, and let `S` satisfy `μ Sᶜ = 0`. If no type
+in `S` gains by reporting an element of `S`, every type in `S` has nonnegative truthful utility,
+`Q ∈ [0, 1]` on `S`, `P` is integrable under `μ`, and `0 ≤ M` with `Q ≤ M` on `S`, then
+`∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`. Here `R = revenueCurve μ`,
+`r₀` is its right limit at zero (not necessarily `R(0)`), and `R'` is its right slope. -/
 theorem integral_payment_le_virtualRevenue_support_of_le (h0 : μ (Iio 0) = 0)
     (hreg : IsRegular μ) {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)

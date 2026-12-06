@@ -10,6 +10,7 @@ module
 
 import MathlibExt.GameTheory.MechanismDesign.PersonalizedReserveLower
 import MathlibExt.GameTheory.MechanismDesign.TriangularValueLaw
+import all MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBound
 
 /-! # Client for the eager lower virtual-revenue inequality
 
@@ -17,9 +18,10 @@ Two bidders with the equal-revenue law (the law of `1 / U`; infinite mean). Its 
 curve is identically `1` on `(0, 1]`, so the virtual value `rightSlope` vanishes on `(0, 1)` and
 the whole virtual revenue sits in the term `limitAtZero = 1` at quantile `0`. With reserves `1`
 (the bottom of the support) the lower inequality gives each bidder an expected payment of at
-least `1`. This is tight (by symmetry each bidder pays `E[min(v₁, v₂)] / 2 = 1`), and it shows
-that the `limitAtZero` term is not vacuous. For this law the limit is attained: every posted
-price `p ≥ 1` earns exactly `limitAtZero = 1`.
+least `1`, which shows that the `limitAtZero` term is not vacuous. Only this lower bound is
+proved here: the client neither computes the expected payment nor claims that every profile pays
+`1`. For this law the limit is attained: every posted price `p ≥ 1` earns exactly
+`limitAtZero = 1`.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -29,98 +31,47 @@ open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw (rightSlope)
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.PersonalizedReserveLower
 
-/-! ### The equal-revenue law (as in the `PersonalizedReserveRegular` client) -/
+/-! ### The equal-revenue law
 
+The law of `1 / U` is the fixture `VirtualRevenueBound.pareto` of the `VirtualRevenueBound`
+tests; the facts below are its existing lemmas under this client's names. -/
+
+open MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBound in
 /-- The law of `1 / U`, `U` uniform on `(0, 1]`. -/
-noncomputable def equalRevenue : Measure ℝ :=
-  (volume.restrict (Ioc (0 : ℝ) 1)).map fun u => 1 / u
+noncomputable def equalRevenue : Measure ℝ := pareto
 
-theorem measurable_one_div : Measurable fun u : ℝ => 1 / u := by
-  simpa only [one_div] using measurable_inv
+open MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBound
+
+theorem measurable_one_div : Measurable fun u : ℝ => 1 / u := measurable_inv'
 
 theorem equalRevenue_apply {s : Set ℝ} (hs : MeasurableSet s) :
-    equalRevenue s = volume ((fun u : ℝ => 1 / u) ⁻¹' s ∩ Ioc 0 1) := by
-  rw [equalRevenue, Measure.map_apply measurable_one_div hs,
-    Measure.restrict_apply (measurable_one_div hs)]
+    equalRevenue s = volume ((fun u : ℝ => 1 / u) ⁻¹' s ∩ Ioc 0 1) :=
+  pareto_apply hs
 
-instance : IsProbabilityMeasure equalRevenue :=
-  ⟨by rw [equalRevenue_apply MeasurableSet.univ, preimage_univ, univ_inter]; simp⟩
+instance : IsProbabilityMeasure equalRevenue := inferInstanceAs (IsProbabilityMeasure pareto)
 
-theorem equalRevenue_Iio_zero : equalRevenue (Iio 0) = 0 := by
-  rw [equalRevenue_apply measurableSet_Iio]
-  have : (fun u : ℝ => 1 / u) ⁻¹' Iio 0 ∩ Ioc 0 1 = ∅ := by
-    ext u
-    simp only [mem_inter_iff, mem_preimage, mem_Iio, mem_Ioc, mem_empty_iff_false, iff_false,
-      not_and]
-    intro h _ hu
-    exact absurd h (not_lt.mpr (by positivity))
-  rw [this, measure_empty]
+theorem equalRevenue_Iio_zero : equalRevenue (Iio 0) = 0 := pareto_Iio_zero
 
 theorem acceptProb_equalRevenue (p : ℝ) :
     acceptProb equalRevenue p = if p ≤ 1 then 1 else 1 / p := by
-  unfold acceptProb
-  rw [measureReal_def, equalRevenue_apply measurableSet_Ici]
-  split
-  · next hp =>
-    have : (fun u : ℝ => 1 / u) ⁻¹' Ici p ∩ Ioc 0 1 = Ioc 0 1 := by
-      ext u
-      simp only [mem_inter_iff, mem_preimage, mem_Ici, mem_Ioc, and_iff_right_iff_imp]
-      rintro ⟨hu0, hu1⟩
-      exact hp.trans (by rw [le_div_iff₀ hu0]; linarith)
-    rw [this]; simp
-  · next hp =>
-    push Not at hp
-    have hp0 : 0 < p := by linarith
-    have : (fun u : ℝ => 1 / u) ⁻¹' Ici p ∩ Ioc 0 1 = Ioc 0 (1 / p) := by
-      ext u
-      simp only [mem_inter_iff, mem_preimage, mem_Ici, mem_Ioc]
-      constructor
-      · rintro ⟨h, hu0, _⟩
-        refine ⟨hu0, ?_⟩
-        rw [le_div_iff₀ hu0] at h
-        rw [le_div_iff₀ hp0]; linarith
-      · rintro ⟨hu0, hu⟩
-        rw [le_div_iff₀ hp0] at hu
-        refine ⟨by rw [le_div_iff₀ hu0]; linarith, hu0, ?_⟩
-        nlinarith
-    rw [this, Real.volume_Ioc,
-      ENNReal.toReal_ofReal (by rw [sub_zero]; exact (one_div_pos.mpr hp0).le)]
-    ring
+  split_ifs with hp
+  · exact acceptProb_pareto_of_le hp
+  · exact acceptProb_pareto (not_le.mp hp).le
 
 theorem quantilePrice_equalRevenue {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) :
-    quantilePrice equalRevenue q = 1 / q := by
-  have hset : {v | q ≤ acceptProb equalRevenue v} = Iic (1 / q) := by
-    ext v
-    change q ≤ acceptProb equalRevenue v ↔ v ≤ 1 / q
-    rw [acceptProb_equalRevenue]
-    have h1q : 1 ≤ 1 / q := by rw [le_div_iff₀ hq0]; linarith
-    split
-    · next hv => exact ⟨fun _ => hv.trans h1q, fun _ => hq1⟩
-    · next hv =>
-      push Not at hv
-      have hv0 : 0 < v := by linarith
-      rw [le_div_iff₀ hv0, le_div_iff₀ hq0, mul_comm]
-  rw [quantilePrice, hset, csSup_Iic]
+    quantilePrice equalRevenue q = 1 / q :=
+  quantilePrice_pareto ⟨hq0, hq1⟩
 
 /-- The equal-revenue law is regular: its raw revenue curve is `1` on `(0, 1]`. -/
-theorem isRegular_equalRevenue : IsRegular equalRevenue := by
-  refine (concaveOn_const (c := (1 : ℝ)) (convex_Ioc 0 1)).congr fun q hq => ?_
-  rw [revenueCurve, quantilePrice_equalRevenue hq.1 hq.2]
-  field_simp [hq.1.ne']
+theorem isRegular_equalRevenue : IsRegular equalRevenue := isRegular_pareto
 
 theorem revenueCurve_equalRevenue {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) :
-    revenueCurve equalRevenue q = 1 := by
-  rw [revenueCurve, quantilePrice_equalRevenue hq.1 hq.2]
-  field_simp [hq.1.ne']
+    revenueCurve equalRevenue q = 1 :=
+  revenueCurve_pareto hq
 
 theorem rightSlope_equalRevenue {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
-    rightSlope (revenueCurve equalRevenue) q = 0 := by
-  have hev : revenueCurve equalRevenue =ᶠ[𝓝[Ioi q] q] fun _ => 1 := by
-    filter_upwards [Ioo_mem_nhdsGT hq.2] with x hx
-    exact revenueCurve_equalRevenue ⟨hq.1.trans hx.1, hx.2.le⟩
-  have h := (hasDerivWithinAt_const (c := (1 : ℝ)) (s := Ioi q) (x := q)).congr_of_eventuallyEq
-    hev (revenueCurve_equalRevenue ⟨hq.1, hq.2.le⟩)
-  exact h.derivWithin (uniqueDiffWithinAt_Ioi q)
+    rightSlope (revenueCurve equalRevenue) q = 0 :=
+  rightSlope_pareto hq
 
 theorem integral_rightSlope_equalRevenue {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
     ∫ q in (0 : ℝ)..s, rightSlope (revenueCurve equalRevenue) q = 0 := by
@@ -135,9 +86,8 @@ theorem integral_rightSlope_equalRevenue {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) 
     exact rightSlope_equalRevenue ⟨hmem.1, lt_of_le_of_ne (hmem.2.trans hs.2) hq⟩
   rw [h, intervalIntegral.integral_zero]
 
-theorem limitAtZero_equalRevenue : limitAtZero (revenueCurve equalRevenue) = 1 := by
-  rw [limitAtZero, revenueCurve_equalRevenue ⟨by norm_num, by norm_num⟩,
-    integral_rightSlope_equalRevenue ⟨by norm_num, by norm_num⟩, sub_zero]
+theorem limitAtZero_equalRevenue : limitAtZero (revenueCurve equalRevenue) = 1 :=
+  limitAtZero_pareto
 
 theorem quantilePrice_equalRevenue_one : quantilePrice equalRevenue 1 = 1 := by
   rw [quantilePrice_equalRevenue one_pos le_rfl, div_one]
