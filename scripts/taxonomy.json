@@ -2221,6 +2221,7 @@
   "WantedExt/GraphTheory/TriangleRamseyFreeIndependenceErdosProblem925Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Multicolour Ramsey numbers"},
   "WantedExt/GraphTheory/UncountableChromaticOddCyclesErdosProblem594Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
   "WantedExt/GraphTheory/UnitDistanceDimensionFourEdgesErdosProblem1007Wanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Dimension of graphs"},
+  "WantedExt/GraphTheory/VectorChromaticNumberWanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Theta Sandwich and Perfect Graph Optimization"},
   "WantedExt/GraphTheory/VertexTransitiveAdjacencyEigenvalueKourovka15Problem89Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Infinite vertex-transitive graphs"},
   "WantedExt/GroupTheory/CentralExtensionWanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Semidirect products and split extensions"},
   "WantedExt/GroupTheory/FrobeniusReciprocityCharactersWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Induced characters and Frobenius–Schur indicators"},
