@@ -8,14 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Algebra.Module.ZLattice.FirstAndLastMinimum
 
 /-!
 # Approximate lattice problems GapSVP and SIVP
 
-Place: ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/
-worst-case-to-average-case-lattice-reductions
+The yes and no input sets of GapSVP and the acceptable outputs of SIVP, after Regev and
+Peikert.
 -/
 
 @[expose] public section
@@ -42,7 +41,8 @@ def ApproximateLatticeProblems.gapSVPPromise {n : ℕ} (P : ApproximateLatticePr
 GapSVP's yes inputs satisfy `ZLattice.firstMinimum L ≤ d`; its no inputs satisfy
 `γ n * d < ZLattice.firstMinimum L`. Its promise is `gapSVPPromise`, the union of these
 sets, so the intermediate region is outside the promise. The threshold `d` ranges over
-`ℝ`, as in the page's statement.
+`ℝ`. Regev, Definition 2.6, and Peikert, Definition 2.4, take `d > 0`; the sets here also
+classify nonpositive thresholds, which are not inputs of either source problem.
 
 SIVP's acceptable outputs are exactly the families of `n` lattice vectors linearly
 independent over `ℝ`, each of norm at most `γ n * ZLattice.lastMinimum L`.
@@ -52,10 +52,8 @@ zero the first minimum is zero with no nonzero vector attaining it.
 
 Source: O. Regev, *On Lattices, Learning with Errors, Random Linear Codes, and Cryptography*,
 JACM 56 (2009), article 34; STOC (2005). C. Peikert, *Public-Key Cryptosystems from the
-Worst-Case Shortest Vector Problem*, STOC (2009). The ATLAS page's beliefs about hardness
-for polynomial factors, including quantum algorithms, and its LWE motivation are
-background rather than additional complexity or reduction assertions. -/
-def_wanted gapSVPAndSIVP (γ : ℕ → ℝ) (hγ : ∀ n, 1 ≤ γ n) :
+Worst-Case Shortest Vector Problem*, STOC (2009). -/
+def gapSVPAndSIVP (γ : ℕ → ℝ) (_hγ : ∀ n, 1 ≤ γ n) :
     ∀ (n : ℕ) (_hn : 0 < n), {P : ApproximateLatticeProblems n //
       ∀ b : Module.Basis (Fin n) ℝ (EuclideanSpace ℝ (Fin n)),
         (∀ d : ℝ, (b, d) ∈ P.gapSVPYes ↔
@@ -65,7 +63,14 @@ def_wanted gapSVPAndSIVP (γ : ℕ → ℝ) (hγ : ∀ n, 1 ≤ γ n) :
         (∀ ω : Fin n → EuclideanSpace ℝ (Fin n), ω ∈ P.sivpOutput b ↔
           LinearIndependent ℝ ω ∧ ∀ i,
             ω i ∈ Submodule.span ℤ (Set.range b) ∧
-              ‖ω i‖ ≤ γ n * ZLattice.lastMinimum (Submodule.span ℤ (Set.range b)))}
+              ‖ω i‖ ≤ γ n * ZLattice.lastMinimum (Submodule.span ℤ (Set.range b)))} :=
+  fun n _ =>
+    ⟨{ gapSVPYes := {x | ZLattice.firstMinimum (Submodule.span ℤ (Set.range x.1)) ≤ x.2}
+       gapSVPNo := {x | γ n * x.2 < ZLattice.firstMinimum (Submodule.span ℤ (Set.range x.1))}
+       sivpOutput := fun b => {ω | LinearIndependent ℝ ω ∧ ∀ i,
+         ω i ∈ Submodule.span ℤ (Set.range b) ∧
+           ‖ω i‖ ≤ γ n * ZLattice.lastMinimum (Submodule.span ℤ (Set.range b))} },
+     fun _ => ⟨fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl⟩⟩
 
 end Cslib.Crypto.Lattice
 
