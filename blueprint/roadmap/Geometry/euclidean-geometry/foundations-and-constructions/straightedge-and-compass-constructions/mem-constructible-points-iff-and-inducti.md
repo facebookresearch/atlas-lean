@@ -1,6 +1,6 @@
 # Constructible points as the least closed set
 
-**Constructible points as the least closed set.** Let $S$ be a finite set of points of
+Let $S$ be a finite set of points of
 the real Euclidean plane $\mathbb{R}^2$ with at least two points. A point $p$ is
 constructible from $S$ (an element of $C(S)$) if and only if either $p \in S$, or $p$ can
 be marked in one move from constructible points: $p$ lies in the finite intersection of
