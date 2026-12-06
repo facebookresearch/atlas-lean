@@ -673,8 +673,22 @@ def dualResolutionTailDegreeFanIsLimit
 
     have hμ : μ s q r hqr =
         (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫ ρ := by
+      let ν (i : {j : ℕ // j = m}) :
+          ((K.resolutionTail p).X q).X r ⟶ Opposite.op s.pt :=
+        (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫
+          ((K.X q).XIsoOfEq
+              (congrArg (fun j : ℕ => p + (j : ℤ)) i.property).symm ≪≫
+            (HomologicalComplex.eval Dᵒᵖ (ComplexShape.down ℤ) (p + (i.val : ℤ))).mapIso
+              (K.XIsoOfEq
+                (congrArg (fun j : ℕ => n - (p + (j : ℤ))) i.property).symm)).hom ≫
+            (s.proj i.val).op
+      have hν : ν ⟨(r - p).toNat, hm⟩ = ν ⟨m, rfl⟩ :=
+        congrArg ν (Subtype.ext hm)
       dsimp only [μ]
-      rw [dite_eq_left hr, hm]
+      rw [dite_eq_left hr]
+      change ν ⟨(r - p).toNat, hm⟩ =
+        (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫ ρ
+      refine hν.trans ?_
       change (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫
         ((𝟙 ((K.X q).X r) ≫ 𝟙 ((K.X q).X r)) ≫ ρ) =
           (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫ ρ
