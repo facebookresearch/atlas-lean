@@ -8,11 +8,12 @@ and $I \to B$ are both derivable without assumptions in $\mathrm{CPL}$.
 
 ## Remarks
 
-The premise is the judgment $\vdash_{\mathrm{CPL}}(A\to B)$, not a derivation in an arbitrary theory $T$. The same interpolant witnesses both conclusions. It may use the distinguished falsum atom even when the inputs have no common ordinary atom. No bound on the size of the interpolant or its construction time is asserted.
+The premise is a derivation of the object-language implication $A\to B$ from the empty context in CPL. A single formula $I$ witnesses both conclusions. The atom condition permits falsum even if $A$ and $B$ share no other atom.
 
 See [Semantic interpolation](exists-interpolant.md), [Truth-table completeness](../propositional-natural-deduction/derivable-in-cpl-iff.md).
 
+[Formal statement](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/Interpolation.lean#L257-L263).
+
 ## Sources
 
-- [`Cslib.Logic.LegacyPL.exists_interpolant_cpl`](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/Interpolation.lean#L257-L263), the exact formal statement and proof.
-- D. van Dalen, *Logic and Structure*, 4th ed., corrected second printing (2008), §1.5, Exercises 14–15, p. 48 (the derivability form of propositional interpolation). The printed problem is not a proof for this particular natural-deduction calculus.
+- D. van Dalen, [*Logic and Structure*](https://web-wp.archive.org/web/20250814075039/https://www.cin.ufpe.br/~mlogica/livros/Logic%20and%20Structure%20-%20Van%20Dalen.pdf), fourth edition, corrected second printing (2008), §1.5, Exercises 14–15, p. 48, for the derivability form of propositional interpolation.

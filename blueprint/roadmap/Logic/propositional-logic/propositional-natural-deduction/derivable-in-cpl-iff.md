@@ -8,11 +8,12 @@ makes every member of $\Gamma$ true also makes $A$ true.
 
 ## Remarks
 
-The classical axiom theory is fixed, while the finite assumption set $\Gamma$ and conclusion $A$ vary. The truth of the axioms need not be repeated as a hypothesis: they hold under every valuation with falsum false. Taking $\Gamma$ empty gives the validity case, not the full content of the sequent theorem.
+The axiom theory is fixed; the finite assumption set and the conclusion vary. The classical axioms are true under every valuation making falsum false. The empty context gives the special case of validity.
 
 See [Truth of the classical axioms](eval-bool-of-mem-cpl.md).
 
+[Formal statement](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/Completeness.lean#L286-L291).
+
 ## Sources
 
-- [`Cslib.Logic.LegacyPL.derivableIn_cpl_iff`](https://github.com/facebookresearch/atlas-lean/blob/015cad75057dd7a6c49faa00ea11d9cfa10e6a0d/CSLibExt/Logics/Propositional/NaturalDeduction/Completeness.lean#L286-L291), the exact formal statement and proof.
-- D. van Dalen, *Logic and Structure*, 4th ed., corrected second printing (2008), §1.5, Theorem 1.5.13 (classical derivability versus consequence). The formal theorem uses the specified double-negation axiom scheme and finite context.
+- D. van Dalen, [*Logic and Structure*](https://web-wp.archive.org/web/20250814075039/https://www.cin.ufpe.br/~mlogica/livros/Logic%20and%20Structure%20-%20Van%20Dalen.pdf), fourth edition, corrected second printing (2008), §1.5, Theorem 1.5.13, p. 46 (classical derivability and consequence). Here CPL uses the indicated double-negation axiom scheme.
