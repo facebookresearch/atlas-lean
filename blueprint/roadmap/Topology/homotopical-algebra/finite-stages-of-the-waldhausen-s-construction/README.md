@@ -12,3 +12,7 @@ The finite stages are diagrams on the [interval category](../../not-yet-classifi
 - [From the diagonal at a point to an interval starting there](from-diag.md)
 - [Stages of degree $n$ of the S-construction](is-stage.md)
 - [The square through the diagonal is a pushout](is-pushout-actual-square.md)
+
+## Full gluing and source comparisons
+
+- [Full gluing and diagonal comparisons for S-stages](full-gluing-and-source-comparisons/README.md)
