@@ -33,7 +33,6 @@ Thus three distinct nonsingular points are collinear if and only if $t_1 + t_2 +
 
 ## Proof depends on
 
-- [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), for the congruent-number family $y^2 = x^3 - n^2 x$ and its discriminant $\Delta(E_n) = 64n^6$, which vanishes at $n = 0$
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md), for the group isomorphism to $(\mathbb{Q}, +)$
 
 ## Sources
