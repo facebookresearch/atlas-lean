@@ -11,4 +11,4 @@ Let `p` be a prime, `F` a finite field with `q = p ^ m` elements (an algebra ove
 
 ## Sources
 
-- A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070, Section II, the definitions of `X(a)` and `Z(b)` and Lemma 1.
+- A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070v2, Section II, the definitions of `X(a)` and `Z(b)`, Lemma 1 with eq. (1), Lemma 3 and Corollary 4.

@@ -7,4 +7,4 @@ For `q = 2` the qudit operators
 
 ## Sources
 
-- A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070, Section II, the definitions of `X(a)` and `Z(b)`.
+- A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070v2, Section II, the definitions of `X(a)` and `Z(b)`.
