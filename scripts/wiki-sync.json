@@ -95470,6 +95470,8 @@
 "MathlibExt.GameTheory.SupportEnumeration.supportEnumeration_sound": "9e6d36ffc32b4eec",
 "MathlibExt.GameTheory.SupportEnumeration.supportPairs": "ebcf3e60c8a812df",
 "MathlibExt.GameTheory.SupportEnumeration.supports": "6b166f3f2c002b58",
+"MathlibExt.GameTheory.TotallyMixedNashWanted.IsTotallyMixedNash": "f4b0b76a7cf19091",
+"MathlibExt.GameTheory.TotallyMixedNashWanted.isTotallyMixedNash_iff_forall_cost_le_and_weights_pos": "cdc226ad53fe47d5",
 "MathlibExt.GameTheory.TwoByTwo.colGap": "08f24752ff64af64",
 "MathlibExt.GameTheory.TwoByTwo.firstProbEquiv": "3c1af007ac5dc84e",
 "MathlibExt.GameTheory.TwoByTwo.firstProbEquiv_apply": "14f9eb7202a7ad96",
