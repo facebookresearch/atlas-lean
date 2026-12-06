@@ -16,14 +16,14 @@ where $U_{[0,1]}$ is uniform on $[0,1]$.
 
 The same law describes $M_n$, the total size of the blocks not containing $1$ that take part in the last merger, studied by Goldschmidt and Martin: the relatives of individual 1 through time, $(S^{(n)}_i \setminus \{1\})_i$, have the law of the time-reversed process of its non-relatives.
 
-## Depends on
-
-- [Merger rates of the Bolthausen–Sznitman coalescent](../../coalescents/merger-rate-volume.md)
-- [The allelic partition of the Chinese restaurant process follows the Ewens sampling formula](../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/crp-map-block-sizes.md)
-
 ## Expansion
 
 Goldschmidt and Martin construct the jump chain of the Bolthausen–Sznitman $n$-coalescent from a uniform random recursive tree on $[n]$ rooted at $1$: repeatedly pick a uniform edge, cut it, and merge the labels of the detached subtree into the vertex at the root side of the cut. The subtrees attached directly to the root $1$ form an exchangeable partition of $\{2,\dots,n\}$ distributed as the tables of a $\mathrm{CRP}(n-1)$, and individual 1 absorbs these subtrees one at a time in uniformly random order. Hence the block of 1 after its $i$-th merger is $\{1\}$ together with the first $i$ tables in random order; in particular the first merger adds one uniformly chosen table, which gives the law of $X_n - 1$. The size of a uniform table of a uniform random permutation of $n-1$ elements has $\log(\text{size})/\log n$ asymptotically uniform, because a uniform permutation has about $\log n$ cycles whose log-sizes are spread evenly over $[0, \log n]$.
+
+Statement prerequisites:
+
+- [Merger rates of the Bolthausen–Sznitman coalescent](../../coalescents/merger-rate-volume.md)
+- [The allelic partition of the Chinese restaurant process follows the Ewens sampling formula](../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/crp-map-block-sizes.md)
 
 ## Sources
 
