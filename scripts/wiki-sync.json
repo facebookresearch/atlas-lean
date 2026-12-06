@@ -33999,6 +33999,7 @@
 "Cslib.Crypto.Modes.nonceCpaTranscript_eq_bind": "cc0fa46a6a74c465",
 "Cslib.Crypto.Modes.queryVec": "04e96b56e13bec2a",
 "Cslib.Crypto.Modes.randomIVStream_malleable": "8cbe5c354e465bfa",
+"Cslib.Crypto.Modes.randomizedCounterMode": "32c4e0dfe1a59f65",
 "Cslib.Crypto.Modes.run_chainQ": "7eea54626a9df92b",
 "Cslib.Crypto.Modes.run_ctrEncQ": "17dd69d9fdd6484a",
 "Cslib.Crypto.Modes.run_ctrReduction": "77fee819c5582122",
