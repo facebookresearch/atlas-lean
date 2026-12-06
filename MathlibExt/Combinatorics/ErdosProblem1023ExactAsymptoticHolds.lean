@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1023.lean` (the definition `F` and the statement of
+`exactAsymptotic`, there `erdos_1023`):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
 module
 
 public import MathlibExt.Data.Finset.SubfamilyUnionFree
@@ -26,10 +36,13 @@ import Mathlib.Algebra.Order.Floor.Semifield
 # Exact asymptotic for Erdős Problem 1023
 
 `F` is the maximal size of a subfamily-union-free family on `{1, …, n}`.
-`exactAsymptotic_holds` proves `exactAsymptotic` with constant `√(2 / π)`.
+`binomialForm_holds` proves `F n ~ n.choose (n / 2)`, and `exactAsymptotic_holds` proves
+`exactAsymptotic` with constant `√(2 / π)`.
 The middle layer gives the lower bound, Kleitman's bound for Problem 447
 provides the upper bound, and the local De Moivre–Laplace theorem gives the
 middle-binomial asymptotic.
+
+Source record `FC-ErdosProblem1023`, ported from FormalConjectures `ErdosProblems/1023.lean`.
 
 Source: Erdős Problems #1023, https://www.erdosproblems.com/1023;
 Erdős Problems #447 (Kleitman [Kl71]), https://www.erdosproblems.com/447.
@@ -55,6 +68,11 @@ def exactAsymptotic : Prop :=
   ∃ c : ℝ, 0 < c ∧
     ((fun n : ℕ => (F n : ℝ)) ~[atTop]
       (fun n : ℕ => c * 2 ^ n / (n : ℝ) ^ (1 / 2 : ℝ)))
+
+/-- The binomial form for `F` (established). -/
+def binomialForm : Prop :=
+  (fun n : ℕ => (F n : ℝ)) ~[atTop]
+    (fun n : ℕ => (n.choose (n / 2) : ℝ))
 
 private lemma middle_le_F (n : ℕ) : n.choose (n / 2) ≤ F n := by
   classical
@@ -132,9 +150,18 @@ private lemma F_le_unionFreeMaximum (n : ℕ) :
       exact Finset.card_le_univ T
     · exact ⟨S.image r, hR, rfl⟩
 
-private lemma F_isEquivalent_middle :
-    (fun n : ℕ => (F n : ℝ)) ~[atTop]
-      (fun n : ℕ => (n.choose (n / 2) : ℝ)) := by
+/--
+Resolved true: binomialForm follows from Kleitman's 447 bound plus the middle-layer lower bound
+(SubfamilyUnionFree forbids A = union of a nonempty subfamily of other members, so an antichain
+qualifies); exactAsymptotic (c = sqrt(2/pi)) and thetaBound follow from Stirling. All three
+targets hold. This records external mathematics; no external Lean proof was replayed or imported
+by this migration. This target holds: F(n) ~ binom(n, floor(n/2)): upper bound from Kleitman's
+solution of Erdős Problem 447 (a family with no member a union of others has no A ∪ B = C),
+lower bound from the middle layer; recorded at erdosproblems.com/1023 and /447. Source: Erdős
+Problems #1023, https://www.erdosproblems.com/1023; Erdős Problems #447 (Kleitman [Kl71]),
+https://www.erdosproblems.com/447. Moved from `OpenConjectures/Combinatorics/ErdosProblem1023`.
+-/
+public theorem binomialForm_holds : binomialForm := by
   apply Asymptotics.isEquivalent_of_tendsto_one
   have hpos (n : ℕ) : (0 : ℝ) < n.choose (n / 2) := by
     exact_mod_cast Nat.choose_pos (Nat.div_le_self n 2)
@@ -176,9 +203,11 @@ private lemma middle_isEquivalent :
     ← Real.sqrt_eq_rpow]
   ring
 
-/-- **Exact Asymptotic holds.** -/
+/-- **Exact asymptotic for Erdős Problem 1023.** `F n ~ √(2 / π) * 2 ^ n / n ^ (1 / 2)`, so
+`exactAsymptotic` holds with `c = √(2 / π)`. Source: Erdős Problems #1023,
+https://www.erdosproblems.com/1023. -/
 public theorem exactAsymptotic_holds : exactAsymptotic := by
   exact ⟨Real.sqrt (2 / Real.pi), Real.sqrt_pos.mpr (by positivity),
-    F_isEquivalent_middle.trans middle_isEquivalent⟩
+    binomialForm_holds.trans middle_isEquivalent⟩
 
 end MathlibExt.Combinatorics.ErdosProblem1023Wanted
