@@ -1,6 +1,8 @@
 # Finite-class convergence of a consistent ICE learner
 
-Suppose the class $\mathcal H$ is finite and contains a correct hypothesis for the target. Start with an empty sample. In each round the learner proposes a member of $\mathcal H$ consistent with **all** accumulated observations. An exact teacher accepts a correct hypothesis and otherwise returns a target witness violated by the proposal. Then the learner receives an acceptance in finitely many rounds for every permissible choice of witnesses. This is not a termination result for infinite hypothesis classes or inconclusive verification oracles.
+Let $\mathcal H$ be a finite set of hypotheses for an ICE target, and let $D_*$ be the **nonempty** subset of correct hypotheses. For an accumulated sample $S$, write $V(S)=\{H\in\mathcal H\mid H\text{ is consistent with }S\}$. Start at the empty sample. At each round choose any $H\in V(S)$. Stop on acceptance; otherwise add one legal teacher observation to $S$ and continue.
+
+Every sequence of legal choices reaches acceptance. There are at most $|\mathcal H|-|D_*|$ rejections and at most $|\mathcal H|-|D_*|+1$ proposals counting the accepted one. In particular, if every hypothesis is correct, the first proposal is accepted. This bounds rounds, not the cost of deciding correctness or finding a consistent hypothesis.
 
 ## Depends on
 
@@ -9,7 +11,8 @@ Suppose the class $\mathcal H$ is finite and contains a correct hypothesis for t
 
 ## Proof depends on
 
-- [Soundness and termination of counterexample-guided inductive synthesis](../soundness-and-termination-of-counterexample.md): use the same finite elimination argument, with an observation tagged as positive, negative or implication. A refuted concept cannot be proposed again; a correct one remains consistent.
+- [ICE feedback for an incorrect invariant](teacher.md): if $S'$ follows rejection of $H$, accumulating rather than replacing observations gives $D_*\subseteq V(S')\subseteq V(S)\setminus\{H\}$. Thus a next proposal always exists, and the natural-number measure $|V(S)\setminus D_*|$ strictly decreases on rejection. At measure zero every remaining choice is accepted.
+- [Soundness and termination of counterexample-guided inductive synthesis](../soundness-and-termination-of-counterexample.md): the generic example type can be the disjoint union of **target** positive states, target negative states and target implication pairs. A hypothesis passes a tagged example if it contains its positive state, excludes its negative state, or respects its directed implication. Universal validity over this type is then exactly target correctness; quantifying instead over *all* states as positive examples would change the problem.
 
 ## Sources
 
