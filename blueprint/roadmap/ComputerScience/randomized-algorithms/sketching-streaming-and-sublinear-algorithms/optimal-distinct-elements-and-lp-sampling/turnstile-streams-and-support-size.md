@@ -8,7 +8,9 @@ $$
 
 so that in the insertion-only case $\|x\|_0 = F_0$ is the number of distinct elements and $\|x\|_p^p = F_p$ is the $p$-th frequency moment. A *linear sketch* is a streaming algorithm whose memory, apart from its random seed, is $Ax$ (possibly reduced modulo a prime) for a random matrix $A$ with few rows; linear sketches handle deletions and merge by addition.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Frequency of an element in a stream](../../frequency-moments-of-data-streams/freq.md)
 - [Frequency moment of a stream](../../frequency-moments-of-data-streams/freq-moment.md)
