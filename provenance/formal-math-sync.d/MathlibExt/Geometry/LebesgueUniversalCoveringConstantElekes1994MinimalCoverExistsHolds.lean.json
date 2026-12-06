@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Geometry/LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8fbac1c152453a95bf0f25df2f1154b95f7a324895d91a0da52f89a6f06689a0", "rationale": "Moved `elekes1994MinimalCoverExists` from WantedExt/Geometry/LebesgueUniversalCoveringConstantWanted.lean when `elekes1994MinimalCoverExists_holds` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/Geometry/LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f94cbb1baf1f19901898afc612e54ff897ce9b2fa6eb229acad2540b4899f358", "rationale": "Moved `elekes1994MinimalCoverExists` from WantedExt/Geometry/LebesgueUniversalCoveringConstantWanted.lean when `elekes1994MinimalCoverExists_holds` was proved, preserving their names, definitions and statements. The module overview now says that the cover is a compact convex set."}
   ]
 }
