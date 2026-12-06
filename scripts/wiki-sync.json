@@ -80206,6 +80206,8 @@
 "MathlibExt.Analysis.Numerical.Certified.expRemainderBound": "34435c97e000e0b4",
 "MathlibExt.Analysis.Numerical.Certified.root_unique_of_strictMonoOn": "931ff8b8e47c2ec7",
 "MathlibExt.Analysis.Numerical.Certified.signCertified_equilibrium": "9eb674c1d213f05e",
+"MathlibExt.Analysis.Numerical.ContractiveSolutionsWanted.ContractiveOn": "63815bbcb305428b",
+"MathlibExt.Analysis.Numerical.ContractiveSolutionsWanted.norm_sub_le_exp_and_contractiveOn_of_normal": "a4a2a7c8411c8b1a",
 "MathlibExt.Analysis.Numerical.DeltaWeakening.Answer": "55a31da6206f6430",
 "MathlibExt.Analysis.Numerical.DeltaWeakening.Answer.Correct": "11bce89764225c46",
 "MathlibExt.Analysis.Numerical.DeltaWeakening.Comparison": "7a8e1714a860242d",
