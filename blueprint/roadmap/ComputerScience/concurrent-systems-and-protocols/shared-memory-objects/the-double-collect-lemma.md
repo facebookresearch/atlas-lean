@@ -5,7 +5,10 @@ Let each of $n$ single-writer atomic registers hold a pair of a value and an unb
 ## Depends on
 
 - [Atomic snapshot objects](atomic-snapshot-objects.md)
-- [The asynchronous shared-memory model](the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
+- [Shared-memory configurations](asynchronous-shared-memory-executions/configuration.md)
+- [Shared-memory transition rules](asynchronous-shared-memory-executions/step.md)
+- [Finite shared-memory executions](asynchronous-shared-memory-executions/finite-execution.md)
 
 ## Sources
 

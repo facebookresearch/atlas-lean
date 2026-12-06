@@ -4,7 +4,8 @@ A *splitter* is the following procedure over two atomic registers, $\mathit{race
 
 ## Depends on
 
-- [The asynchronous shared-memory model](../shared-memory-objects/the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../shared-memory-objects/asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
+- [Shared-memory transition rules](../shared-memory-objects/asynchronous-shared-memory-executions/step.md)
 
 ## Sources
 
