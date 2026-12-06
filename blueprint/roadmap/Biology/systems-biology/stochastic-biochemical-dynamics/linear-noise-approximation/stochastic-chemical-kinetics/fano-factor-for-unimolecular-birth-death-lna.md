@@ -21,4 +21,4 @@ For constitutive production and first-order decay $\emptyset \to X \to \emptyset
 
 ## Sources
 
-- J. Paulsson, "Summing up the noise in gene networks", *Nature* 427 (2004), 415–418, Box 1. <https://doi.org/10.1038/nature02257>
+- J. Paulsson, "Summing up the noise in gene networks", *Nature* 427 (2004), 415–418, Supplementary Information, Eqs. (S4), (S7)–(S8) (one species, $H = 1$). <https://doi.org/10.1038/nature02257>
