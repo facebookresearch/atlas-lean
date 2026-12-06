@@ -25,14 +25,6 @@ $$
 
 Because $h(\tilde{z}) = e^{2\tilde{z}} - 1 + 2\tilde{z}$ satisfies $h(0) = 0$, $h'(\tilde{z}) = 2 e^{2\tilde{z}} + 2 > 0$, and $h(\tilde{z}) \to \infty$, the derivative changes sign from positive to negative exactly once at the unique maximizer $\tilde{z}^* > 0$.
 
-*Derived, not stated in the cited source:* combining the error-rate formula with the optimality equation gives, in terms of the optimal error rate $\mathrm{ER}^* = (1 + e^{2\tilde{z}^*})^{-1} \in (0, 1/2)$,
-
-$$
-\frac{2 v^2 D_{\mathrm{tot}}}{s^2} = \frac{1 - 2\mathrm{ER}^*}{\mathrm{ER}^*} + \ln\frac{1 - \mathrm{ER}^*}{\mathrm{ER}^*}.
-$$
-
-Bogacz et al. state the error-rate and decision-time relations at the optimum only as their Eqs. (55)–(56) and the optimal performance curve.
-
 ## Depends on
 
 - [Choice probability and mean time in a diffusion decision](../../brain-and-cognitive-science/decisions/diffusion-choice-probability-and-mean-time.md)

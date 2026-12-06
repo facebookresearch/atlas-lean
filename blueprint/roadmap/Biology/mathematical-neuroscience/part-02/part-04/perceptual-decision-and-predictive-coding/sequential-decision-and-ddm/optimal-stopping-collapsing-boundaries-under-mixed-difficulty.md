@@ -1,6 +1,6 @@
 # Optimal stopping with time-varying decision boundaries under mixed task difficulty
 
-When perceptual drift reliability varies randomly across trials under a positive sampling cost, the Bayes-optimal stopping rule obeys a free-boundary Bellman equation with time-varying boundaries that collapse when sufficiently hard trials are included in the difficulty mixture.
+When perceptual drift reliability varies randomly across trials under a positive sampling cost, the Bayes-optimal stopping rule obeys a Bellman recursion with time-varying boundaries that collapse when sufficiently hard trials are included in the difficulty mixture.
 
 **Theorem.** Suppose on each trial the hidden stimulus sign $H \in \{-1, +1\}$ is drawn uniformly and the drift magnitude $\mu \ge 0$ is drawn from a non-degenerate prior distribution $\pi(\mu)$ on $[0, \infty)$, while the observer monitors $dX_t = H\mu\, dt + \sigma\, dW_t$ ($\sigma > 0$) at constant sampling cost $c > 0$ per unit time, receiving reward $R > 0$ for a correct choice and $0$ for an error. Let $g(t, X_t) = \mathbb{P}(H = +1 \mid t, X_t)$ be the posterior belief. Then, for a time step $\delta t > 0$, the value function $V(g, t)$ satisfies the Bellman recursion
 
@@ -22,8 +22,8 @@ where $\langle \cdot \rangle$ is the expectation over the belief at time $t + \d
 
 ## Expansion
 
-1. Derive the exact sufficient statistic $(t, X_t)$ and posterior belief $g(t, x)$, and (derived, not stated in the read sources) that for any non-degenerate prior $\pi$ the conditional expected drift $\mathbb{E}[\mu \mid t, X_t = x]$ is strictly decreasing in $t$ at fixed $|x|$, with time derivative $-(2\sigma^2)^{-1}\operatorname{Cov}(\mu, \mu^2 \mid t, x)$.
-2. Establish the Snell-envelope / dynamic-programming formulation of the reward-minus-cost optimal stopping problem, prove regularity of $V(g, t)$, and (derived, not stated in the read sources) obtain the continuous-time variational inequality $\max\bigl(\max(g, 1 - g) R - V,\; \partial_t V + \mathcal{A}_t V - c\bigr) = 0$ as the $\delta t \to 0$ limit of the recursion, with $\mathcal{A}_t$ the generator of the belief martingale $(g_t)$.
+1. Derive the exact sufficient statistic $(t, X_t)$ and posterior belief $g(t, x)$.
+2. Establish the Snell-envelope / dynamic-programming formulation of the reward-minus-cost optimal stopping problem, and prove regularity of $V(g, t)$.
 3. Characterize which difficulty priors $\pi(\mu)$ yield decreasing (collapsing) versus constant or increasing evidence-space boundaries $b(t)$ (Drugowitsch et al. 2012; Malhotra, Leslie, Ludwig, and Bogacz 2018), recovering constant SPRT thresholds in the point-mass limit.
 
 ## Sources
