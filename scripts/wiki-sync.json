@@ -93849,6 +93849,7 @@
 "MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_indicator": "d9b727c249b73f98",
 "MathlibExt.GameTheory.ApproximateCore.isBalanced_iff_forall_isBalancedWeights": "97549102715ec9a4",
 "MathlibExt.GameTheory.ApproximateCore.isGammaCore_one_iff_isCoreAllocation": "be4af2489e8aaa0c",
+"MathlibExt.GameTheory.ApproximateNashWanted.additiveApproxNash_characterization": "3e11cd92b634b100",
 "MathlibExt.GameTheory.BayesianGame": "fa46d59d4b0f115f",
 "MathlibExt.GameTheory.BayesianGame.IsBayesNash": "c8574a51dc87259a",
 "MathlibExt.GameTheory.BayesianGame.agentForm": "07bb20f622daf204",
