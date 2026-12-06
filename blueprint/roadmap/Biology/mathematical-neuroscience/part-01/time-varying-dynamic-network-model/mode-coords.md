@@ -1,8 +1,8 @@
 # Mode coordinates
 
-For `r ≤ d`, a `d × d` matrix `U⁻¹` and a trajectory `X(t) ∈ ℂ^d`, the
-vector `X̃(t) ∈ ℂ^r` of the first `r` entries of `U⁻¹ X(t)`: the coordinates of `X(t)` on the
-first `r` columns of `U`.
+For `r ≤ d`, a `d × d` matrix `Uinv` and a trajectory `X(t) ∈ ℂ^d`, the
+vector `X̃(t) ∈ ℂ^r` of the first `r` entries of `Uinv X(t)`. When `Uinv = U⁻¹` these are the
+coordinates of `X(t)` on the first `r` columns of `U`.
 
 ## Sources
 

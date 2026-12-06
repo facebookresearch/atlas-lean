@@ -1,8 +1,8 @@
 # Oscillation frequency
 
 For eigenvalues `Λ k = (λ₁, …, λ_d)` on each segment `k`, the
-frequency `fⱼ = Im λⱼ / 2π` of the `j`-th eigenvalue on segment `k`, in cycles per unit of time,
-so that `λⱼ = γⱼ + 2π i fⱼ`.
+frequency `fⱼ = Im λⱼ / 2π` of the `j`-th eigenvalue on segment `k`, in cycles per unit of
+time.
 
 ## Sources
 
