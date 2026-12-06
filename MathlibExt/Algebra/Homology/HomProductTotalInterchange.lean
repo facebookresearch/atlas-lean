@@ -221,7 +221,14 @@ lemma homProductTotalIsoX_π (n r : ℤ)
   rfl
 
 private lemma hom_unit_smul_apply {A B : AddCommGrpCat.{v}}
-    (u : ℤˣ) (f : A ⟶ B) (x : A) : (u • f).hom x = u • f.hom x := rfl
+    (u : ℤˣ) (f : A ⟶ B) (x : A) : (u • f).hom x = u • f.hom x := by
+  calc
+    (u • f).hom x = ((u : ℤ) • f).hom x :=
+      congrArg (fun g : A ⟶ B => g.hom x) (Units.smul_def u f)
+    _ = ((u : ℤ) • f.hom) x :=
+      congrArg (fun g : A →+ B => g x) (AddCommGrpCat.hom_zsmul (u : ℤ) f)
+    _ = (u : ℤ) • f.hom x := rfl
+    _ = u • f.hom x := (Units.smul_def u (f.hom x)).symm
 
 private def rowHomTotalπAt (n r β : ℤ) (hβ : β + r = n) :
     (rowHomProductTotal K L).X n ⟶ AddCommGrpCat.of (Cochain L (physicalRow K r) β) :=
@@ -243,6 +250,8 @@ lemma rowHomProductTotal_d_coordinate (n : ℤ)
         (n - r + 1).negOnePow •
           (((rowHomTotalπ K L n (r - 1)).hom z).comp
             (Cochain.ofHom (physicalRowStep K r)) (by omega)) := by
+  change (rowHomTotalπ K L (n + 1) r).hom
+    (((rowHomProductTotal K L).d n (n + 1)).hom z) = _
   have h := physicalProductTotal_d_π (rowHomDual K L) n (n + 1) rfl
     ((n + 1) - r) r (by omega)
   have hm : n - r + 1 = (n + 1) - r := by omega
@@ -254,14 +263,23 @@ lemma rowHomProductTotal_d_coordinate (n : ℤ)
         (((n + 1) - r) - 1) ((n + 1) - r) +
       ((n + 1) - r).negOnePow •
         (pprev ≫ (CochainComplex.HomComplex.map (𝟙 L) (physicalRowStep K r)).f ((n + 1) - r)) := h
-  have hv : p₁.hom ((rowHomProductTotal K L).d n (n + 1) z) =
+  have hv : p₁.hom (((rowHomProductTotal K L).d n (n + 1)).hom z) =
       δ (((n + 1) - r) - 1) ((n + 1) - r) (p₀.hom z) +
         ((n + 1) - r).negOnePow •
           mapLinear (𝟙 L) (physicalRowStep K r) ((n + 1) - r) (pprev.hom z) := by
+    have heval := congrArg
+      (fun f : (rowHomProductTotal K L).X n ⟶
+        AddCommGrpCat.of (Cochain L (physicalRow K r) ((n + 1) - r)) => f.hom z) ht
+    have hs := hom_unit_smul_apply
+      (A := (rowHomProductTotal K L).X n)
+      (B := AddCommGrpCat.of (Cochain L (physicalRow K r) ((n + 1) - r)))
+      ((n + 1) - r).negOnePow
+      (pprev ≫ (CochainComplex.HomComplex.map (𝟙 L) (physicalRowStep K r)).f
+        ((n + 1) - r)) z
+    rw [AddCommGrpCat.hom_add, AddMonoidHom.add_apply, hs] at heval
     simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
-      AddCommGrpCat.hom_add, AddMonoidHom.add_apply, hom_unit_smul_apply,
       CochainComplex.HomComplex_d_hom_apply, CochainComplex.HomComplex.map_f,
-      AddCommGrpCat.hom_ofHom] using congrArg (fun f => f.hom z) ht
+      AddCommGrpCat.hom_ofHom] using heval
   apply Cochain.ext
   intro i q hiq
   have hx := congrArg (fun w : Cochain L (physicalRow K r) ((n + 1) - r) =>
@@ -270,7 +288,16 @@ lemma rowHomProductTotal_d_coordinate (n : ℤ)
     HomologicalComplex.id_f, Category.id_comp] at hx
   rw [δ_v (((n + 1) - r) - 1) ((n + 1) - r) (by omega)
     (p₀.hom z) i q hiq (q - 1) (i + 1) rfl rfl] at hx
-  simp only [p₁, p₀, pprev, rowHomTotalπ_v_of_add_eq] at hx
+  dsimp only [p₁, p₀, pprev] at hx
+  have hp₁ := rowHomTotalπ_v_of_add_eq K L (n + 1) r ((n + 1) - r) (by omega)
+    (((rowHomProductTotal K L).d n (n + 1)).hom z) i q hiq
+  have hp₀_left := rowHomTotalπ_v_of_add_eq K L n r (((n + 1) - r) - 1)
+    (by omega) z i (q - 1) (by omega)
+  have hp₀_right := rowHomTotalπ_v_of_add_eq K L n r (((n + 1) - r) - 1)
+    (by omega) z (i + 1) q (by omega)
+  have hpprev := rowHomTotalπ_v_of_add_eq K L n (r - 1) ((n + 1) - r)
+    (by omega) z i q hiq
+  rw [hp₁, hp₀_left, hp₀_right, hpprev] at hx
   simp only [Cochain.add_v, Cochain.units_smul_v]
   rw [δ_v (n - r) ((n + 1) - r) (by omega)
     ((rowHomTotalπ K L n r).hom z) i q hiq (q - 1) (i + 1) rfl rfl]
