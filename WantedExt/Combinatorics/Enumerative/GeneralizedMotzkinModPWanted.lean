@@ -30,6 +30,7 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneral
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneralizedMotzkinZeroDensityOne
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPMotzkinZeroDensity
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPA005773ZeroDensity
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPSymmetricConstantTermZeroDensityFormula
 
 namespace MetaMathlibExt
 
@@ -61,53 +62,6 @@ public theorem_wanted symmetricConstantTerm_zero_density_one
     let b := fun r : ℕ =>
       ∑ i ∈ Finset.range (h + 1), c i * centralTrinomial α β (r + i)
     ({r | b r ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1
-
-/-- **Zero density of shifted combinations of central trinomial coefficients.** Let $\alpha$ and
-$\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central trinomial
-coefficient with parameters $\alpha, \beta$, the constant term of
-$(\alpha x^{-1} + \beta + \alpha x)^r$. Let $p$ be a prime, let $h < p$ be a natural number, let
-$(c_i)_{i \ge 0}$ be a sequence of integers, and set $b_r = \sum_{i=0}^{h} c_i a_{r+i}$ for
-$r \in \mathbb{N}$. Suppose that $a_r \not\equiv 0 \pmod p$ for every $r \in \mathbb{N}$. For
-$p - h \le r \le p - 1$ put $C_r = \min(h, p - r - 1)$, $S_r = \sum_{i=0}^{C_r} c_i a_{r+i}$ and
-$S'_r = \sum_{i=C_r+1}^{h} c_i a_{i-(p-r)}$. Let $N_0$ be the number of $r$ with $0 \le r < p - h$
-and $b_r \equiv 0 \pmod p$, let $N_1$ be the number of pairs $(r, m)$ with $p - h \le r \le p - 1$
-and $0 \le m \le p - 2$ such that $a_m S_r \equiv -a_{m+1} S'_r \pmod p$, and let $N_2$ be the
-number of pairs $(r, m)$ in that range such that $a_m S_r \equiv -a_{p-1} a_{m+1} S'_r \pmod p$.
-Then the set of $r \in \mathbb{N}$ with $b_r \equiv 0 \pmod p$ has natural density
-
-$$\frac{N_0}{p} + \frac{N_1}{(p-1)(p+1)} + \frac{N_2}{(p-1)p(p+1)}.$$
-
-No assumption $p > 2$ is made.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo
-p*, INTEGERS 26 (2026), Article A22, Lemma 2. -/
-public theorem_wanted symmetricConstantTerm_zero_density_formula
-    (α β : ℤ) (hα : α ≠ 0) (c : ℕ → ℤ) (h p : ℕ)
-    (hp : p.Prime) (hph : h < p)
-    (hnonzero : ∀ r : ℕ, ¬(centralTrinomial α β r ≡ 0 [ZMOD p])) :
-    let a := centralTrinomial α β
-    let b := fun r : ℕ => ∑ i ∈ Finset.range (h + 1), c i * a (r + i)
-    let boundary := (Finset.Icc (p - h) (p - 1)).product (Finset.range (p - 1))
-    let firstPairs := boundary.filter (fun nm =>
-      let r := nm.1
-      let m := nm.2
-      let C := min h (p - r - 1)
-      a m * (∑ i ∈ Finset.range (C + 1), c i * a (r + i)) ≡
-        -(a (m + 1) * (∑ i ∈ Finset.Icc (C + 1) h,
-          c i * a (i - (p - r)))) [ZMOD p])
-    let secondPairs := boundary.filter (fun nm =>
-      let r := nm.1
-      let m := nm.2
-      let C := min h (p - r - 1)
-      a m * (∑ i ∈ Finset.range (C + 1), c i * a (r + i)) ≡
-        -(a (p - 1) * a (m + 1) *
-          (∑ i ∈ Finset.Icc (C + 1) h, c i * a (i - (p - r)))) [ZMOD p])
-    ({r | b r ≡ 0 [ZMOD p]} : Set ℕ).HasDensity
-      ((((Finset.range (p - h)).filter (fun r => b r ≡ 0 [ZMOD p])).card : ℝ) /
-          (p : ℝ) +
-        (firstPairs.card : ℝ) / (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ)) +
-        (secondPairs.card : ℝ) /
-          (((p - 1 : ℕ) : ℝ) * (p : ℝ) * (p + 1 : ℝ)))
 
 /-- **Zero density formula for generalized Motzkin numbers modulo a prime.** Let $a, b$ be
 integers and let $p > 2$ be a prime with $a \not\equiv 0 \pmod p$. Write $T_r = T^{(a,b)}_r$ for
