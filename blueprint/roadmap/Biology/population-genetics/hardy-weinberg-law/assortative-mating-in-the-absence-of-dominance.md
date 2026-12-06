@@ -1,4 +1,4 @@
-# Genotype proportions under assortative mating in the absence of dominance
+# Genotype proportions under complete assortative mating without dominance and with equal fertility
 
 At a locus with two alleles $A$ and $a$, let generation $G_1$ of a population consist of $r$ individuals of
 genotype $AA$, $s$ of genotype $Aa$ and $t$ of genotype $aa$, where $r, s, t \ge 0$. Mating is assortative by
