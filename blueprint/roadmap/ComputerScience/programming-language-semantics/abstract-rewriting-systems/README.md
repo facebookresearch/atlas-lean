@@ -46,3 +46,7 @@
 - [Conversion-invariant observations factor through normalization](observation-factors.md)
 - [Uniqueness of the factorization through normal states](observation-factor-unique.md)
 - [Graph rewriting](graph-rewriting/README.md)
+- [One-step rewriting by a set of string rewriting rules](step.md)
+- [Critical pairs of a string rewriting system](critical-pair.md)
+- [Weighted lexicographic order on words over an alphabet](weighted-lex-gt.md)
+- [A step of Knuth–Bendix completion of a string rewriting system](knuth-bendix-step.md)

@@ -1,4 +1,4 @@
-# Almost disjoint family of functions on a regular cardinal
+# Almost disjoint family of functions on a cardinal
 
-Let κ be a regular cardinal. A family of functions κ → κ is *almost disjoint* if for all f and g
-in the family with f≠ g, |{ α ∣ f(α ) = g(α ) }|<κ..
+Let κ be a cardinal, identified with the set of ordinals below it. A family of functions κ → κ is
+*almost disjoint* if for all f and g in the family with f ≠ g, |{α < κ ∣ f(α) = g(α)}| < κ.
