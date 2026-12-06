@@ -75,8 +75,9 @@ namespace Acoustics
 with `x / 0 = 0` when `Z₁ + Z₂ = 0`.
 
 Source: introduced here, for the intensity reflection coefficient of P. P. Urone, R. Hinrichs,
-*College Physics 2e*, OpenStax (2022) (the version read), Section 17.7, equation (17.39); the
-module notes give the source's version. -/
+*College Physics 2e*, OpenStax (2022), Section 17.7, equation (17.39) (the version read), which
+is stated there for media with positive acoustic impedances `Z = ρv` (equation (17.38),
+Table 17.5). -/
 noncomputable def intensityReflectance (Z₁ Z₂ : ℝ) : ℝ :=
   ((Z₂ - Z₁) / (Z₂ + Z₁)) ^ 2
 
