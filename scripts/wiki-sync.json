@@ -42573,6 +42573,7 @@
 "Cslib.Logic.LegacyPL.Pebbling.Dag.vertexClause_satisfies_iff": "dfb35a959f2e0db3",
 "Cslib.Logic.LegacyPL.Pebbling.Formula": "358f2d603ffaca2d",
 "Cslib.Logic.LegacyPL.Pebbling.Satisfies": "ec63a20891f15e26",
+"Cslib.Logic.LegacyPL.Pebbling.pebblingFormula_spec": "9df1966843d94490",
 "Cslib.Logic.LegacyPL.Pebbling.satisfies_image_toFinset": "14e33804692e93dd",
 "Cslib.Logic.LegacyPL.Proposition": "6df87732823a9dd1",
 "Cslib.Logic.LegacyPL.Proposition.IsImpBot": "49900f4451556c4f",

@@ -8,7 +8,9 @@ Let $G$ be a directed acyclic graph with a unique sink $z$ in which every vertex
 
 For $G$ with $n$ vertices this is a minimally unsatisfiable CNF formula of width at most $3$ with $n + 1$ clauses over $n$ variables. For a non-constant Boolean function $f$ of arity $\ell$, the **substituted pebbling formula** $\mathrm{Peb}_G[f]$ has variables $x_{v,1}, \dots, x_{v,\ell}$ for each vertex $v$: each positive literal $x_v$ is replaced by the canonical CNF of $f(x_{v,1}, \dots, x_{v,\ell})$, each negative literal $\neg x_v$ by the canonical CNF of $\neg f(x_{v,1}, \dots, x_{v,\ell})$, and each clause is expanded into a CNF by distributing the disjunction. $\mathrm{Peb}_G[f]$ is unsatisfiable and has fewer than $(n + 1) \cdot 2^{3\ell}$ clauses, each of width at most $3\ell$. The usual choices are the two-input OR $\vee_2$ and exclusive or $\oplus_\ell$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Resolution refutation](../../propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
 
