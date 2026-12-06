@@ -9,3 +9,5 @@ Circulation and vorticity connect the motion of material loops to the stability 
 - [Kelvin–Helmholtz instability of a vortex sheet](kelvin-helmholtz-instability-of-a-vortex-sheet.md)
 - [Rayleigh's inflection-point criterion](rayleigh-s-inflection-point-criterion.md)
 - [Strouhal number of periodic vortex shedding](strouhal-number-of-periodic-vortex-shedding.md)
+- [Euclidean Curl](euclidean-curl.md)
+- [Euclidean Divergence](euclidean-divergence.md)
