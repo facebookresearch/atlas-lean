@@ -130727,6 +130727,7 @@
 "MetaMathlibExt.exists_rpow_div_log_le_mul_card_prime_dvd_prime_sub_one": "03237013963c4e5a",
 "MetaMathlibExt.exists_scaled_squares_add_eq": "453fb329be84cec9",
 "MetaMathlibExt.exists_selfDualMonotone_fixed_of_odd": "cff1a23a2e624511",
+"MetaMathlibExt.exists_sequence_mulSemiringAction": "2db82eeb823f787a",
 "MetaMathlibExt.exists_shift_lucasU_q_neg_one_composite": "465392da2a1e0ff5",
 "MetaMathlibExt.exists_shortIntervalDivisorCount_le_letendre": "7b13bec251471ebc",
 "MetaMathlibExt.exists_shortIntervalDivisorCount_le_of_window_theta_sq": "4c300b70b5c960b0",

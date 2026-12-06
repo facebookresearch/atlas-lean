@@ -6,14 +6,12 @@ Let $M$ be a monoid and $R$ a [commutative ring with identity](../../rings-and-f
 
 For $M = \mathbb{N}$ or $M = \mathbb{Z}$ this is the ring of one-sided or two-sided sequences with the shift $\sigma((x_i)_i) = (x_{i+1})_i$. For $M = \mathbb{N}^2$ or $\mathbb{Z}^2$ it is the ring of sequences indexed by the grid, with the two shifts, and for the free monoid $\Sigma^\ast$ on a finite alphabet $\Sigma$ it is the ring of functions on words, with $\sigma^w((x_u)_u) = (x_{uw})_u$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Commutative ring with identity](../../rings-and-fields/commutative-ring-with-identity.md)
 - [Monoid action on a semiring by semiring endomorphisms](monoid-actions-on-rings.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
