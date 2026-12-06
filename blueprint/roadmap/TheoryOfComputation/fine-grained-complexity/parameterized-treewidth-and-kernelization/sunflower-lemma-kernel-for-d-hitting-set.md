@@ -1,10 +1,10 @@
 # Sunflower-lemma polynomial kernel for $d$-Hitting Set
 
-For every fixed integer $d \ge 2$, the Erdős–Rado sunflower lemma yields a polynomial-time kernel for $d$-Hitting Set with at most $d! \, k^d \cdot d$ sets and at most $d! \, k^d \cdot d^2$ elements.
+For every fixed positive integer $d$, the Erdős–Rado sunflower lemma yields a polynomial-time kernel for $d$-Hitting Set with at most $d! \, k^d \cdot d$ sets and at most $d! \, k^d \cdot d^2$ elements.
 
 ## Statement
 
-Fix an integer $d \ge 2$. Given a family $\mathcal{F}$ of subsets of a finite universe $U$ with $|S| \le d$ for all $S \in \mathcal{F}$ and a parameter $k \ge 1$, the $d$-Hitting Set problem asks whether there exists $H \subseteq U$ of size $|H| \le k$ intersecting every $S \in \mathcal{F}$. There is a polynomial-time kernelization returning an equivalent instance $(U', \mathcal{F}', k)$ with
+Fix a positive integer $d$. Given a family $\mathcal{F}$ of subsets of a finite universe $U$ with $|S| \le d$ for all $S \in \mathcal{F}$ and a parameter $k \ge 1$, the $d$-Hitting Set problem asks whether there exists $H \subseteq U$ of size $|H| \le k$ intersecting every $S \in \mathcal{F}$. There is a polynomial-time kernelization returning an equivalent instance $(U', \mathcal{F}', k)$ with
 
 $$
 |\mathcal{F}'| \le d! \, k^d \cdot d \qquad \text{and} \qquad |U'| \le d! \, k^d \cdot d^2
