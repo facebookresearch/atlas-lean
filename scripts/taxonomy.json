@@ -2321,6 +2321,7 @@
   "WantedExt/TheoryOfComputation/PartialObservationStochasticGamesWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "WantedExt/TheoryOfComputation/PartrecToURM": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Partial recursive functions are URM-computable"},
   "WantedExt/TheoryOfComputation/PerfectSoundnessIPSubsetNPWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
+  "WantedExt/TheoryOfComputation/PolymorphismsWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "The Finite-Domain CSP Dichotomy"},
   "WantedExt/TheoryOfComputation/PolynomialHierarchyCollapseWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Polynomial hierarchy"},
   "WantedExt/TheoryOfComputation/PostJumpCharacterisation": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Post's theorem on the jump"},
   "WantedExt/TheoryOfComputation/PresburgerDecidabilityWanted": {"to": "Logic/first-order-logic", "title": "Decidability of Presburger arithmetic"},
