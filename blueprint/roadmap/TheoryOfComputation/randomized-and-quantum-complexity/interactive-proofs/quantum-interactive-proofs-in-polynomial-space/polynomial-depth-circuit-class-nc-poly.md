@@ -6,13 +6,7 @@ $\mathrm{NC}(\mathrm{poly})$ is the class of promise problems $(\Pi_{\mathrm{yes
 - $C_n$ has at most $2^{p(n)}$ gates and depth at most $q(n)$;
 - the output of $C_n$ is its last gate: every $x \in \Pi_{\mathrm{yes}}$ of length $n$ makes it true, and no $x \in \Pi_{\mathrm{no}}$ of length $n$ does;
 
-and the family is polynomial-space uniform: the number of gates of $C_n$, computed from $1^n$, and the description of gate $j$ of $C_n$ (its kind and the gates or inputs it reads), computed from $(1^n, j)$, are both given by functions computable in space polynomial in the input length, hence in $\mathrm{poly}(n)$ by the size bound. It is the polynomial-depth analogue of $\mathrm{NC} = \bigcup_k \mathrm{NC}^k$ (depth $\log^k n$, polynomial size). Jain, Ji, Upadhyay and Watrous define $\mathrm{NC}(\mathrm{poly})$ in one sentence; bounded fan-in, the $2^{p(n)}$ size bound, the promise form and the gate-count form of uniformity are the conventions of this statement.
-
-## Expansion
-
-Statement prerequisites:
-
-- [The class NC](../../../complexity-classes/time-and-space-complexity-classes/nc.md)
+and the family is polynomial-space uniform: the number of gates of $C_n$, computed from $1^n$, and the description of gate $j$ of $C_n$ (its kind and the gates or inputs it reads), computed from $(1^n, j)$, are both given by functions computable in space polynomial in the input length. It is the polynomial-depth analogue of [$\mathrm{NC}$](../../../complexity-classes/time-and-space-complexity-classes/nc.md) $= \bigcup_k \mathrm{NC}^k$ (depth $\log^k n$, polynomial size). Jain, Ji, Upadhyay and Watrous define $\mathrm{NC}(\mathrm{poly})$ in one sentence; bounded fan-in, the $2^{p(n)}$ size bound, the promise form and the gate-count form of uniformity are the conventions of this statement.
 
 ## Sources
 
