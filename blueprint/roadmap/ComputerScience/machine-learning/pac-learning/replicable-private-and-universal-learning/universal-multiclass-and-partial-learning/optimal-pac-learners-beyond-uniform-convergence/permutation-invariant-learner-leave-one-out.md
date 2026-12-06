@@ -8,7 +8,9 @@ $$
 
 where $S_{-i}$ deletes $z_i$. For i.i.d. $S \sim D^{n+1}$, $\mathbb{E}[\mathrm{LOO}_A(S)]$ equals the expected risk of $A$ trained on $n$ samples, so in-expectation bounds follow from leave-one-out bounds; turning them into high-probability bounds is the difficulty addressed below.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Expected risk](../../../../generalization-bounds-and-concentration/risk.md)
 
