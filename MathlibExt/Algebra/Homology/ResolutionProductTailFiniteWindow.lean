@@ -49,7 +49,9 @@ theorem dualResolutionFiniteWindowShortComplex_shortExact
     (K.dualResolutionFiniteWindowShortComplex p r hr).ShortExact :=
   { exact := ShortComplex.cokernelSequence_exact _
     mono_f := K.dualResolutionTailMap_mono p (p + r) (by omega)
-    epi_g := inferInstance }
+    epi_g := by
+      change Epi (cokernel.π (K.dualResolutionTailMap p (p + r) (by omega)))
+      infer_instance }
 
 /-- The actual shifted-window map of tail sequences, retaining its upper
 and lower cut maps and the original adjacent quotient map. -/
@@ -81,7 +83,8 @@ theorem dualResolutionFiniteWindowConnecting_shift_naturality
     HomologicalComplex.homologyMap
         (K.dualResolutionFiniteQuotientAdjacentTailMap p r hr) n ≫
       (K.dualResolutionFiniteWindowShortComplex_shortExact p r hr).δ n (n + 1) rfl := by
-  simpa only [dualResolutionFiniteWindowShortComplexShiftMap] using
+  simpa only [dualResolutionFiniteWindowShortComplexShiftMap,
+    dualResolutionFiniteWindowShortComplex, ShortComplex.cokernelSequence] using
     HomologicalComplex.HomologySequence.δ_naturality
       (K.dualResolutionFiniteWindowShortComplexShiftMap p r hr)
       (K.dualResolutionFiniteWindowShortComplex_shortExact (p + 1) r hr)

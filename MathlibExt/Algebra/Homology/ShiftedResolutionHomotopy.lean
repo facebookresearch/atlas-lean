@@ -134,14 +134,14 @@ def Homotopy.resolutionStupidTruncShift (h : Homotopy f g) (p : ℤ) :
   hom := resolutionShiftHom h p
   zero i j hij := by
     dsimp only [resolutionShiftHom]
-    rw [h.zero i j hij, comp_zero, zero_comp]
+    rw [h.zero i j hij, CategoryTheory.Limits.zero_comp, CategoryTheory.Limits.comp_zero]
   comm i := by
     by_cases hi : i < p + 1
     · exact (resolutionTrunc_isZero L (p + 1) i hi).eq_of_tgt _ _
     · have hi' : p + 1 ≤ i := le_of_not_gt hi
       apply (cancel_epi ((K.πStupidTrunc (resolutionEmbedding p)).f i)).1
       rw [resolutionStupidTruncShiftMap_projection, h.comm i]
-      simp only [add_comp, comp_add]
+      simp only [CategoryTheory.Preadditive.add_comp, CategoryTheory.Preadditive.comp_add]
       rw [resolutionShiftHom_dNext h p i hi', resolutionShiftHom_prevD h p i hi',
         resolutionStupidTruncShiftMap_projection]
 
@@ -208,7 +208,7 @@ theorem Homotopy.resolutionStupidTruncShift_naturality
           resolutionShiftHom_projection h' p i j hi]
       _ = h.hom i j ≫ b.f j ≫
           (L'.πStupidTrunc (resolutionEmbedding (p + 1))).f j := by
-        rw [← Category.assoc, hc]
+        rw [← Category.assoc, hc, Category.assoc]
       _ = (K.πStupidTrunc (resolutionEmbedding p)).f i ≫
           (h.resolutionStupidTruncShift p).hom i j ≫
             (stupidTruncMap b (resolutionEmbedding (p + 1))).f j := by
