@@ -173,3 +173,36 @@ example :
   have := Real.exp_lt_one_iff.2 hneg
   norm_num
   linarith
+
+/-! ### Equal prices, the zero first price and a positive point below `1` -/
+
+-- The increment identity at equal prices: both sides are zero.
+example : alaeiQ 2 - alaeiQ 2 = ∫ v in (2 : ℝ)..2, alaeiDensity v ∧
+    ∫ v in (2 : ℝ)..2, alaeiDensity v = 0 :=
+  ⟨alaeiQ_sub (by norm_num) le_rfl, intervalIntegral.integral_same⟩
+
+-- At first price `0` the coefficient `(0 - 1)/0` is `0`: the derivative at `2` is `-RDeriv 2 / 2`.
+example : HasDerivAt (alaeiW 0) (-RDeriv 2 / 2) 2 := by
+  convert hasDerivAt_alaeiW (p := 0) (x := 2) (by norm_num) using 1
+  simp; ring
+
+-- The two capacities also agree at the positive price `1/√2`, where `p⁻² = 2`: the integral is
+-- `0` by nonintegrability, the logarithm is `log |1 - 2| = 0`, and the dilogarithm series at `2`
+-- is not summable, so its sum is `0`.
+example : alaeiQ (1 / √2) = 0 ∧ AnonymousPricingConstant.Q (1 / √2) = 0 := by
+  have hs : ((1 / √2 : ℝ) ^ 2)⁻¹ = 2 := by
+    rw [div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
+  have hns : ¬ Summable (fun n : ℕ => (2 : ℝ) ^ (n + 1) / (((n + 1 : ℕ)) : ℝ) ^ 2) := by
+    intro h
+    have hrec := (tendsto_pow_const_div_const_pow_of_one_lt 2 (by norm_num : (1 : ℝ) < 2)).comp
+      (tendsto_add_atTop_nat 1)
+    obtain ⟨n, hn, hr⟩ := ((h.tendsto_atTop_zero.eventually (gt_mem_nhds zero_lt_one)).and
+      (hrec.eventually (gt_mem_nhds zero_lt_one))).exists
+    change (2 : ℝ) ^ (n + 1) / (↑(n + 1 : ℕ) : ℝ) ^ 2 < 1 at hn
+    change (↑(n + 1 : ℕ) : ℝ) ^ 2 / (2 : ℝ) ^ (n + 1) < 1 at hr
+    exact lt_asymm ((div_lt_one (by positivity)).1 hn) ((div_lt_one (by positivity)).1 hr)
+  refine ⟨alaeiQ_of_le_one ?_, ?_⟩
+  · rw [div_le_one (by positivity)]
+    exact Real.one_le_sqrt.2 (by norm_num)
+  · rw [AnonymousPricingConstant.Q, hs, Real.li2PowerSeries, tsum_eq_zero_of_not_summable hns]
+    norm_num
