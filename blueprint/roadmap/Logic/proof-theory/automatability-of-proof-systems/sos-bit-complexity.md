@@ -1,24 +1,23 @@
-# Sum-of-squares proofs need not have small coefficients
+# Exponential bit length for degree-two certificates in the repeated-squaring example
 
-There are systems of polynomial equalities and inequalities over $\mathbb{R}^n$, with constant-degree constraints and integer coefficients of polynomial bit length, and a polynomial with a degree-$2$ sum-of-squares certificate of nonnegativity on their solutions, such that every degree-$2$ certificate has coefficients of bit complexity $2^{\Omega(n)}$, although degree-$4$ certificates of polynomial bit complexity exist (O'Donnell). Raghavendra and Weitz give a system of quadratic equations that includes the Boolean axioms $x_i^2 = x_i$ and a polynomial with a degree-$2$ certificate such that no certificate of degree $d \le \sqrt{n}$ has all coefficients smaller than $\Omega\big(n^{-d}\, 2^{\exp(\sqrt{n})}\big)$, so every such certificate needs $2^{\Omega(\sqrt{n})}$ bits.
+For $n\ge1$, use real variables $x_i,y_i$ ($1\le i\le n$), equations $x_i^2=x_i$, $2x_i y_i=y_i$, $y_i^2=y_{i+1}$ for $i<n$ and $y_n^2=0$, and bounds $1-x_i^2,1-y_i^2\ge0$. The first two families of equations hold for every $i$. Put $p_n=\sum_i x_i-2y_1$.
 
-Conversely (Raghavendra–Weitz), let $P = \{p_1, \dots, p_m\}$ and $Q = \{q_1, \dots, q_\ell\}$ be the equality and inequality constraints, let $S$ be a set of common zeros of $P$, and let $r$ be a polynomial nonnegative on $S$. Assume that the solutions are explicitly bounded, $\|\alpha\|_\infty \le 2^{\operatorname{poly}(n^d)}$ for all $\alpha \in S$, that the coefficients of $P$ and of $r$ are at most $2^{\operatorname{poly}(n^d)}$ in absolute value, and that $S$ is $(\delta, k, \epsilon)$-rich for $(P, Q)$ up to degree $d$:
-
-- **spectral richness**: every nonzero eigenvalue of the degree-$d$ moment matrix $\mathbb{E}_{\alpha \in S}[v_d(\alpha) v_d(\alpha)^{\mathsf T}]$ of the uniform distribution on $S$ is at least $\delta$;
-- **completeness**: every degree-$d$ polynomial in the kernel of that moment matrix has a degree-$k$ derivation from $P$;
-- **robustness**: $q(\alpha) > \epsilon$ for every $q \in Q$ and $\alpha \in S$.
-
-If $r$ has a degree-$d$ sum-of-squares certificate of nonnegativity from $P$ and $Q$, then it has a degree-$k$ certificate all of whose coefficients are bounded by $2^{\operatorname{poly}(n^k, \log(1/\delta), \log(1/\epsilon))}$. In particular, when $1/\delta, 1/\epsilon \le 2^{\operatorname{poly}(n^d)}$ and $k = O(d)$, every coefficient can be written with $\operatorname{poly}(n^d)$ bits. The theorem bounds the size of certificates only; it does not by itself provide an exact algorithm that finds one.
-
-## Proof sketch
-
-The counterexamples force, through a chain of quadratic constraints $y_{i+1} = y_i^2$, any low-degree certificate to contain doubly exponentially large multipliers; the Boolean version replaces each $y_i$ by a sum of Boolean variables. For the positive result, write the certificate as $r = \langle C, v v^{\mathsf T} \rangle + \sum_i \langle D_i, v v^{\mathsf T} \rangle q_i + \sum_i \lambda_i p_i$ with Gram matrices $C, D_i \succeq 0$. Completeness lets one move the components of $C$ and $D_i$ in the kernel of the moment matrix into the ideal part at degree $k$; averaging the identity over $S$, robustness and spectral richness bound the traces, hence the entries, of the remaining Gram matrices by $\operatorname{poly}(\|r\|, \|S\|, 1/\delta, 1/\epsilon)$. The new multipliers $\lambda_i'$ then solve a feasible linear system with bounded data, and Cramer's rule bounds their coefficients.
+In an expanded rational degree-two Gram certificate of $p_n+1/100\ge0$, the free sum of squares is written $v^{\mathsf T}Hv$ for $v=(1,x_1,\ldots,x_n,y_1,\ldots,y_n)$ and $H\succeq0$; equality multipliers are rational constants, and the box multipliers are nonnegative rational constants. Entries are written as reduced fractions with explicit binary numerators and positive binary denominators. There are constants $c>0$ and $n_0$ such that for all $n\ge n_0$ **every** such certificate needs at least $c\,2^n$ bits for the numerator of $H_{y_n,y_n}$. This lower bound is not a time bound for finding a proof and is not an upper bound on every possible printed certificate.
 
 ## Depends on
 
-- [Automatable proof systems](automatable-proof-system.md)
+- [A sum-of-squares certificate for equations and inequalities](../algebraic-and-semialgebraic-proof-systems/sum-of-squares-certificate-of-nonnegativity.md).
+- The degree-two Gram representation above, in the full affine monomial basis; this is an explicit rational encoding, not an arithmetic circuit for producing a coefficient.
+
+## Proof depends on
+
+- Coefficient comparison modulo the displayed equations and the Cauchy–Schwarz inequalities for positive semidefinite Gram matrices (O’Donnell, §§2.1–2.2).
+- With $B_i=\sqrt{H_{y_i,y_i}}$, the proof gives $1.4B_1\ge2$ and $1.4B_{i+1}\ge B_i^2-0.01$. Since $B_1\ge10/7>1.41$, induction gives $B_n\ge1.41((10/7)/1.41)^{2^{n-1}}$. Thus the binary magnitude of the last diagonal entry has exponential length.
+
+## Remarks
+
+The lower bound is not vacuous. Section 2 displays a degree-two sum of squared linear forms for $p_n$ modulo the equations, with integer coefficients; adding $(1/10)^2$ gives the approximation above. At fixed $n$ an already long certificate can be made longer by adding $(T y_n)^2$ and subtracting $T^2y_n^2$ through the equality $y_n^2=0$. There is no universal upper bit-length bound for padded certificates.
 
 ## Sources
 
-- R. O'Donnell, "SOS is not obviously automatizable, even approximately", ITCS (2017).
-- P. Raghavendra, B. Weitz, "On the bit complexity of sum-of-squares proofs", ICALP (2017), LIPIcs 80, Art. 80, doi:10.4230/LIPIcs.ICALP.2017.80, arXiv:1702.05139 (Definition 5, Theorems 2 and 10).
+- R. O’Donnell, [“SOS is not obviously automatizable, even approximately”](https://doi.org/10.4230/LIPIcs.ITCS.2017.59), ITCS 2017, system (K), §2, pp. 59:3–4; coefficient inequalities (7)–(8), §§2.1–2.2 and Theorem 1, pp. 59:5–6. The numerator formulation spells out the magnitude consequence in the rational Gram encoding specified here.
