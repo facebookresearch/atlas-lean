@@ -2,6 +2,7 @@
 
 - [Multiplicative homomorphism of ElGamal](elgamal-homomorphism.md)
 - [One-way and unpredictable public-key encryption](one-way-and-unpredictable-pke.md)
+- [Secure key derivation for a source with side information](is-secure-kdf.md)
 - [Secure key derivation function for a group](secure-key-derivation-function.md)
 - [Multiplicative ElGamal is semantically secure if and only if DDH holds](elgamal-semantic-security-iff-ddh.md)
 - [ElGamal is not CCA secure](elgamal-not-cca-secure.md)
