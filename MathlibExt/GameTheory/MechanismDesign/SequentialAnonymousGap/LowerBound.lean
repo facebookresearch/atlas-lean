@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.UpperBound
+public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Facts
+public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Reduction
+import MathlibExt.GameTheory.MechanismDesign.JQContinuumEstimates
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 @[expose] public section
@@ -16,14 +18,30 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 /-!
 # The finite lower-bound family of Theorem 1
 
-Jin, Lu, Tang and Xiao, §3.3, Example 1 and Lemmas 5–6, with explicit finite estimates.
-On a descending grid `b = p₀ > p₁ > ⋯ > pₙ = a` with step `δ`, buyer `k` is triangular with
-`vₖ = pₖ` and `vₖ qₖ / (1 - qₖ) = R(pₖ) - R(pₖ₋₁)` (with `R(p₋₁) = 0`). Then
+Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms", SODA 2019
+(pp. 209–228) and *SIAM J. Comput.* 49(5) (2020), pp. 927–958. The locators below are those of
+arXiv:1804.00480v2: Example 1, Lemma 5 (proved in Appendix C.6) and Lemma 6 of Section 3.3, and
+Program (P3) with constraint (C3.1) at the end of Section 3.1.
 
-* the anonymous constraint `1 - x⁻² ≤ ∏ refusals` holds at every `x > 1`, and
-* the excess revenue is at least `θ (Φ(a) - Φ(b))`, with an explicit `θ → 1`.
+Example 1 takes `n` triangular buyers on a uniform grid of `[a, b]` for particular `a`, `b`
+depending on an `ε`; here `a`, `b`, the step `δ` and the number `n` of steps are general. On the
+descending grid `b = p₀ > p₁ > ⋯ > pₙ` with `pₖ = b - k δ`, buyer `k` has value `vₖ = pₖ` and
+`vₖ qₖ / (1 - qₖ) = Rgap(pₖ) - Rgap(pₖ₋₁)`, with `Rgap(p₋₁) = 0` (the source's `R(v₀) = R(∞) = 0`).
+For `0 < δ` and `pₙ > 1`:
 
-Choosing `a → 1`, `b → ∞` and `δ → 0` yields excess revenue at least `∫₁^∞ (1 - e^{-Q}) - ε`.
+* `gridInstance_feasible`: `1 - x⁻² ≤ triProd (gridInstance b δ n) x` at every `x > 1`, which
+  after taking logarithms is (C3.1) at every price `p > 1`;
+* `gridInstance_excess_ge`: if moreover `pₙ = a` and `δ ≤ a - 1`, the excess formula
+  `excess L = ∑ (vᵢ - 1) qᵢ ∏_{j<i} (1 - qⱼ)` of the list, the objective of (P3) minus `2`, is at
+  least `gridTheta a b δ * (Φ(a) - Φ(b))` with an explicit factor `gridTheta`.
+
+`excess` is a formula, not the revenue of a mechanism. For a `Valid` list `L`,
+`seqRevenueList_le_one_add_excess` bounds the sequential revenue formula `seqRevenueList L` by
+`1 + excess` of the buyers of `L` with `v > 1` and `q > 0`. The bounds `potential_le_four_div` and
+`gapIntegral_le_potential_add` control the truncation of `∫₁^∞ (1 - e^{-Q})` to `[a, b]`, the
+role of Lemma 5. All statements concern one finite grid. Approximating `∫₁^∞ (1 - e^{-Q})` within
+every positive error requires choosing `a`, `b` and `δ` together, and no single grid is claimed to
+attain the limit.
 -/
 
 open MeasureTheory Set Filter Real Topology
@@ -31,92 +49,44 @@ open MeasureTheory Set Filter Real Topology
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
 open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
-  (neg_log_le_inv Q_pos strictAntiOn_Q continuousOn_integrand integrableOn_integrand)
+  (Q_pos strictAntiOn_Q continuousOn_integrand integrableOn_integrand)
 
-/-! ### Comparison inequalities -/
+/-! ### Comparison of `Q`, `Rgap` and the potential -/
 
-/-- `(R v - R u) / u ≤ Q v - Q u` for `1 < v ≤ u`. -/
-lemma R_sub_div_le_Q_sub {v u : ℝ} (hv : 1 < v) (hvu : v ≤ u) :
-    (Rgap v - Rgap u) / u ≤ Q v - Q u := by
-  have hm : MonotoneOn (fun u => Q v - Q u - (Rgap v - Rgap u) / u) (Ici v) := by
-    apply monotoneOn_Ici_of_hasDerivAt
-      (f' := fun u => 0 - dRgap u / u - ((0 - dRgap u) * u - (Rgap v - Rgap u) * 1) / u ^ 2)
-    · intro u hu
-      have hu1 : 1 < u := lt_of_lt_of_le hv hu
-      exact ((hasDerivAt_const u (Q v)).sub (hasDerivAt_Qgap hu1)).sub
-        (((hasDerivAt_const u (Rgap v)).sub (hasDerivAt_Rgap hu1)).div (hasDerivAt_id u)
-          (by linarith))
-    · intro u hu
-      have hu1 : 1 < u := lt_of_lt_of_le hv hu.le
-      have hR : Rgap u ≤ Rgap v := (strictAntiOn_Rgap hv hu1 hu).le
-      have hu0 : 0 < u := by linarith
-      have e : 0 - dRgap u / u - ((0 - dRgap u) * u - (Rgap v - Rgap u) * 1) / u ^ 2 =
-          (Rgap v - Rgap u) / u ^ 2 := by field_simp; ring
-      rw [e]; exact div_nonneg (by linarith) (by positivity)
-  have h := hm (mem_Ici.2 le_rfl) hvu hvu
-  simp only [sub_self, zero_div] at h
-  linarith
-
-/-- `Q v - Q u ≤ (R v - R u) / v` for `1 < v ≤ u`. -/
-lemma Q_sub_le_R_sub_div {v u : ℝ} (hv : 1 < v) (hvu : v ≤ u) :
+/-- `Q v - Q u ≤ (Rgap v - Rgap u) / v` for `1 < v ≤ u`, the first half of
+`AnonymousPricingConstant.Q_sub_le_R_sub_le` divided by `v`. -/
+private lemma Q_sub_le_Rgap_sub_div {v u : ℝ} (hv : 1 < v) (hvu : v ≤ u) :
     Q v - Q u ≤ (Rgap v - Rgap u) / v := by
-  have hm : MonotoneOn (fun u => (Rgap v - Rgap u) / v - (Q v - Q u)) (Ici v) := by
-    apply monotoneOn_Ici_of_hasDerivAt
-      (f' := fun u => (0 - dRgap u) / v - (0 - dRgap u / u))
-    · intro u hu
-      have hu1 : 1 < u := lt_of_lt_of_le hv hu
-      exact (((hasDerivAt_const u (Rgap v)).sub (hasDerivAt_Rgap hu1)).div_const v).sub
-        ((hasDerivAt_const u (Q v)).sub (hasDerivAt_Qgap hu1))
-    · intro u hu
-      have hu1 : 1 < u := lt_of_lt_of_le hv hu.le
-      have hd := dRgap_neg hu1
-      have e : (0 - dRgap u) / v - (0 - dRgap u / u) = (-dRgap u) * (1 / v - 1 / u) := by ring
-      rw [e]
-      apply mul_nonneg (by linarith)
-      rw [sub_nonneg]; exact one_div_le_one_div_of_le (by linarith) hu.le
-  have h := hm (mem_Ici.2 le_rfl) hvu hvu
-  simp only [sub_self, zero_div] at h
-  linarith
+  have h := (AnonymousPricingConstant.Q_sub_le_R_sub_le hv hvu).1
+  rw [← Rgap_eq_R] at h
+  rw [le_div_iff₀ (by linarith)]; linarith
 
-/-- `R v - R u ≤ u (Q v - Q u)` for `1 < v ≤ u`. -/
-lemma R_sub_le_mul_Q_sub {v u : ℝ} (hv : 1 < v) (hvu : v ≤ u) :
-    Rgap v - Rgap u ≤ u * (Q v - Q u) := by
-  have := R_sub_div_le_Q_sub hv hvu
-  rwa [div_le_iff₀ (by linarith), mul_comm] at this
-
-/-- `-Q' ≤ 3 / (a (a² - 1))` on `[a, ∞)`. -/
-lemma Q_sub_le_lipschitz {a v u : ℝ} (ha : 1 < a) (hav : a ≤ v) (hvu : v ≤ u) :
+/-- `Q v - Q u ≤ 3 / (a (a² - 1)) · (u - v)` for `1 < a ≤ v ≤ u`, from
+`Q_sub_le_R_sub_le` and `R_sub_le_of_ge` (which give the constant `2`). -/
+private lemma Q_sub_le_three_div {a v u : ℝ} (ha : 1 < a) (hav : a ≤ v) (hvu : v ≤ u) :
     Q v - Q u ≤ 3 / (a * (a ^ 2 - 1)) * (u - v) := by
-  set M := 3 / (a * (a ^ 2 - 1))
-  have hm : MonotoneOn (fun t => Q t + M * t) (Ici a) := by
-    apply monotoneOn_Ici_of_hasDerivAt (f' := fun t => dRgap t / t + M * 1)
-    · intro t ht
-      exact (hasDerivAt_Qgap (lt_of_lt_of_le ha ht)).add ((hasDerivAt_id t).const_mul M)
-    · intro t ht
-      have ht1 : 1 < t := lt_of_lt_of_le ha ht.le
-      have hb := neg_log_le_inv ht1
-      have ht2 : 0 < t ^ 2 - 1 := by nlinarith
-      have ha2 : 0 < a ^ 2 - 1 := by nlinarith
-      have h1 : -dRgap t ≤ 3 / (t ^ 2 - 1) := by
-        unfold dRgap
-        have := neg_log_one_sub_inv_sq_pos ht1
-        have : 2 / (t ^ 2 - 1) ≤ 3 / (t ^ 2 - 1) := div_le_div_of_nonneg_right (by norm_num) ht2.le
-        linarith
-      have h2 : -dRgap t / t ≤ 3 / (t ^ 2 - 1) / t :=
-        div_le_div_of_nonneg_right h1 (by linarith)
-      have h3 : 3 / (t ^ 2 - 1) / t ≤ M := by
-        rw [div_div, div_le_div_iff₀ (by positivity) (by positivity)]
-        have : a * (a ^ 2 - 1) ≤ (t ^ 2 - 1) * t := by
-          have := mul_le_mul ht.le (by nlinarith : a ^ 2 - 1 ≤ t ^ 2 - 1) ha2.le (by linarith)
-          linarith
-        linarith
-      have : -dRgap t / t = -(dRgap t / t) := by ring
-      linarith
-  have h := hm (mem_Ici.2 hav) (mem_Ici.2 (hav.trans hvu)) hvu
-  simp only at h
-  linarith
+  have hv : 1 < v := lt_of_lt_of_le ha hav
+  have h1 := Q_sub_le_Rgap_sub_div hv hvu
+  have h2 := AnonymousPricingConstant.R_sub_le_of_ge ha hav hvu
+  rw [← Rgap_eq_R] at h2
+  have ha2 : 0 < a ^ 2 - 1 := by nlinarith
+  have hw : 0 ≤ u - v := by linarith
+  calc Q v - Q u ≤ (Rgap v - Rgap u) / v := h1
+    _ ≤ 2 / (a ^ 2 - 1) * (u - v) / v := div_le_div_of_nonneg_right h2 (by linarith)
+    _ ≤ 2 / (a ^ 2 - 1) * (u - v) / a :=
+        div_le_div_of_nonneg_left (mul_nonneg (by positivity) hw) (by linarith) hav
+    _ = 2 / (a * (a ^ 2 - 1)) * (u - v) := by field_simp
+    _ ≤ 3 / (a * (a ^ 2 - 1)) * (u - v) :=
+        mul_le_mul_of_nonneg_right
+          (div_le_div_of_nonneg_right (by norm_num) (by positivity)) hw
 
-/-- **Upper comparison of the potential.** `Φ(v) - Φ(u) ≤ e^{-Q u} ((R v - R u) - (Q v - Q u))`. -/
+/-- **Upper comparison of the potential.** For `1 < v ≤ u`,
+`Φ(v) - Φ(u) ≤ e^{-Q u} ((Rgap v - Rgap u) - (Q v - Q u))`, where `Φ` is `potential`. This is the
+step that replaces a Riemann sum by the integral in the proof of Lemma 6.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+proof of Lemma 6 (Section 3.3). -/
 theorem potential_sub_le {v u : ℝ} (hv : 1 < v) (hvu : v ≤ u) :
     potential v - potential u ≤ exp (-Q u) * ((Rgap v - Rgap u) - (Q v - Q u)) := by
   set F : ℝ → ℝ := fun u => exp (-Q u) * ((Rgap v - Rgap u) - (Q v - Q u)) -
@@ -154,7 +124,7 @@ theorem potential_sub_le {v u : ℝ} (hv : 1 < v) (hvu : v ≤ u) :
       have hz1 : 1 < z := lt_of_lt_of_le hv hz.le
       have hd := dRgap_neg hz1
       have hD : 0 ≤ (Rgap v - Rgap z) - (Q v - Q z) := by
-        have h1 := Q_sub_le_R_sub_div hv hz.le
+        have h1 := Q_sub_le_Rgap_sub_div hv hz.le
         have hR : Rgap z ≤ Rgap v := (strictAntiOn_Rgap hv hz1 hz).le
         have : (Rgap v - Rgap z) / v ≤ Rgap v - Rgap z :=
           div_le_self (by linarith) (by linarith)
@@ -176,12 +146,13 @@ theorem potential_sub_le {v u : ℝ} (hv : 1 < v) (hvu : v ≤ u) :
 
 /-! ### Bounds on the potential and on `∫₁^∞ (1 - e^{-Q})` -/
 
-lemma integral_Ioi_two_mul_rpow {b : ℝ} (hb : 0 < b) :
+private lemma integral_Ioi_two_mul_rpow {b : ℝ} (hb : 0 < b) :
     ∫ t in Ioi b, 2 * t ^ (-2 : ℝ) = 2 / b := by
   rw [integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num) hb]
   norm_num
   rw [rpow_neg_one]; ring
 
+/-- **The tail of the integral.** For `b ≥ 2`, `∫_{(b, ∞)} (1 - e^{-Q}) ≤ 2 / b`. -/
 lemma integral_Ioi_gapIntegrand_le {b : ℝ} (hb : 2 ≤ b) :
     ∫ t in Ioi b, integrand t ≤ 2 / b := by
   rw [← integral_Ioi_two_mul_rpow (by linarith)]
@@ -190,6 +161,13 @@ lemma integral_Ioi_gapIntegrand_le {b : ℝ} (hb : 2 ≤ b) :
   intro t ht
   exact gapIntegrand_le (le_of_lt (lt_of_le_of_lt hb ht))
 
+/-- **The tail of the potential.** For `b ≥ 2`, `Φ(b) ≤ 4 / b`. With
+`gapIntegral_le_potential_add` this is the finite form of Lemma 5: it bounds the part of
+`∫₁^∞ (1 - e^{-Q})` that the grid on `[a, b]` does not cover.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Lemma 5 (Section 3.3, proved in Appendix C.6). -/
 lemma potential_le_four_div {b : ℝ} (hb : 2 ≤ b) : potential b ≤ 4 / b := by
   unfold potential
   have h1 := gapIntegrand_le hb
@@ -205,6 +183,11 @@ lemma potential_le_four_div {b : ℝ} (hb : 2 ≤ b) : potential b ≤ 4 / b := 
   have : 2 / b + 2 / b = 4 / b := by ring
   linarith
 
+/-- **The head of the integral.** For `a > 1`, `∫_{(1, ∞)} (1 - e^{-Q}) ≤ Φ(a) + (a - 1)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Lemma 5 (Section 3.3, proved in Appendix C.6). -/
 lemma gapIntegral_le_potential_add {a : ℝ} (ha : 1 < a) :
     ∫ t in Ioi 1, integrand t ≤ potential a + (a - 1) := by
   have hsplit := intervalIntegral.integral_Ioi_sub_Ioi integrableOn_integrand ha.le
@@ -221,21 +204,19 @@ lemma gapIntegral_le_potential_add {a : ℝ} (ha : 1 < a) :
   unfold potential
   linarith
 
-lemma gapIntegral_le_three : ∫ t in Ioi 1, integrand t ≤ 3 := by
-  have h := gapIntegral_le_potential_add (a := 2) (by norm_num)
-  have := potential_le_four_div (b := 2) le_rfl
-  norm_num at h this
-  linarith
-
 /-! ### The grid instance -/
 
-/-- Triangular buyers on the points `vs`, started from accumulated `R`-level `W`:
-`v q / (1 - q) = R v - W`, i.e. `q = (R v - W) / (v + R v - W)`. -/
+/-- **Grid buyers.** For a real `W` and a list of reals `[v₁, …, vₘ]`, `gridTri W [v₁, …, vₘ]` is
+the list of pairs `(vₖ, qₖ)` with `qₖ = (Rgap vₖ - Wₖ) / (vₖ + Rgap vₖ - Wₖ)`, where `W₁ = W` and
+`Wₖ₊₁ = Rgap vₖ`: each point starts from the previous point's value of `Rgap`. When `vₖ > 0` and
+`Rgap vₖ ≥ Wₖ` the pair is the triangular law `TRI(vₖ, qₖ)` (`valid_gridTri_cons`), with
+`vₖ qₖ / (1 - qₖ) = Rgap vₖ - Wₖ`; otherwise it is only a pair of reals. -/
 noncomputable def gridTri : ℝ → List ℝ → List (ℝ × ℝ)
   | _, [] => []
   | W, v :: vs => (v, (Rgap v - W) / (v + (Rgap v - W))) :: gridTri (Rgap v) vs
 
-/-- The descending grid `u - δ, u - 2δ, …, u - nδ`. -/
+/-- **The descending grid.** For reals `u`, `δ` and `n : ℕ`,
+`downGrid u δ n = [u - δ, u - 2δ, …, u - nδ]`, and `downGrid u δ 0 = []`. -/
 def downGrid (u δ : ℝ) : ℕ → List ℝ
   | 0 => []
   | n + 1 => (u - δ) :: downGrid (u - δ) δ n
@@ -249,7 +230,8 @@ lemma triRefuse_grid {v W x : ℝ} (hv : 0 < v) (hΔ : 0 ≤ Rgap v - W) (hx : 0
   rw [e, div_eq_div_iff (by positivity) (by linarith)]
   field_simp
 
-lemma div_add_ge_exp {x Δ : ℝ} (hx : 0 < x) (hΔ : 0 ≤ Δ) : exp (-(Δ / x)) ≤ x / (x + Δ) := by
+private lemma div_add_ge_exp {x Δ : ℝ} (hx : 0 < x) (hΔ : 0 ≤ Δ) :
+    exp (-(Δ / x)) ≤ x / (x + Δ) := by
   have h := add_one_le_exp (Δ / x)
   rw [exp_neg, ← one_div, div_le_div_iff₀ (exp_pos _) (by linarith)]
   have : x + Δ = x * (Δ / x + 1) := by field_simp; ring
@@ -278,7 +260,8 @@ lemma valid_gridTri_downGrid {δ : ℝ} (hδ : 0 < δ) :
     · exact valid_gridTri_cons (by linarith) hΔ
     · exact ih (u - δ) (by push_cast at hu ⊢; linarith) a ha
 
-/-- Feasibility along the grid. -/
+/-- **Feasibility along the grid.** If `0 < δ`, `1 < x` and `1 < u - n δ`, then
+`exp (-(max (Rgap x - Rgap u) 0 / x)) ≤ triProd (gridTri (Rgap u) (downGrid u δ n)) x`. -/
 lemma triProd_grid_ge {δ : ℝ} (hδ : 0 < δ) {x : ℝ} (hx : 1 < x) :
     ∀ (n : ℕ) (u : ℝ), 1 < u - n * δ →
       exp (-(max (Rgap x - Rgap u) 0 / x)) ≤ triProd (gridTri (Rgap u) (downGrid u δ n)) x := by
@@ -298,14 +281,12 @@ lemma triProd_grid_ge {δ : ℝ} (hδ : 0 < δ) {x : ℝ} (hx : 1 < x) :
     have hu1 : 1 < u := by simp only [v] at hv1; linarith
     have hRvu : Rgap u ≤ Rgap v := (strictAntiOn_Rgap hv1 hu1 (sub_lt_self u hδ)).le
     have hrest := ih v (by simp only [v]; push_cast at hu ⊢; linarith)
-    have hvalid := valid_gridTri_downGrid hδ n v (by simp only [v]; push_cast at hu ⊢; linarith)
     simp only [downGrid, gridTri]
     rw [triProd_cons]
     by_cases hxv : v < x
     · rw [triRefuse_of_lt (by linarith) hxv, one_mul]
       have hRx : Rgap x ≤ Rgap v := (strictAntiOn_Rgap hv1 hx hxv).le
       rw [max_eq_right (by linarith), zero_div, neg_zero, exp_zero] at hrest
-      have h1 : max (Rgap x - Rgap u) 0 = max (Rgap x - Rgap u) 0 := rfl
       have : exp (-(max (Rgap x - Rgap u) 0 / x)) ≤ 1 := by
         rw [exp_le_one_iff, neg_nonpos]; exact div_nonneg (le_max_right _ _) hx0.le
       linarith
@@ -328,7 +309,15 @@ lemma triProd_grid_ge {δ : ℝ} (hδ : 0 < δ) {x : ℝ} (hx : 1 < x) :
         _ ≤ x / (x + (Rgap v - Rgap u)) * triProd (gridTri (Rgap v) (downGrid v δ n)) x :=
           mul_le_mul hf hrest (exp_pos _).le (div_nonneg hx0.le (by linarith))
 
-/-- The full grid instance: the top point `b` followed by `n` steps of size `δ`. -/
+/-- **The grid instance.** For reals `b`, `δ` and `n : ℕ`,
+`gridInstance b δ n = gridTri 0 [b, b - δ, …, b - n δ]`: the buyers `(vₖ, qₖ)` with
+`vₖ = b - k δ` and `qₖ = (Rgap vₖ - Rgap vₖ₋₁) / (vₖ + Rgap vₖ - Rgap vₖ₋₁)` for `k = 0, …, n`,
+where `Rgap v₋₁` is read as `0`. It is a `Valid` list of triangular laws when `0 < δ` and
+`1 < b - n δ` (`valid_gridInstance`).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Example 1 (Section 3.3), with general `a`, `b` and `n + 1` buyers. -/
 noncomputable def gridInstance (b δ : ℝ) (n : ℕ) : List (ℝ × ℝ) := gridTri 0 (b :: downGrid b δ n)
 
 lemma valid_gridInstance {b δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : 1 < b - n * δ) :
@@ -340,13 +329,18 @@ lemma valid_gridInstance {b δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : 1 < b - n *
   · exact valid_gridTri_cons (by linarith) (by rw [sub_zero]; exact (Rgap_pos hb).le)
   · exact valid_gridTri_downGrid hδ n b hn a ha
 
-/-- **Feasibility of the grid instance** (constraint (C3.1) of Jin et al.). -/
+/-- **Feasibility of the grid instance.** If `0 < δ` and `1 < b - n δ`, then
+`1 - x⁻² ≤ triProd (gridInstance b δ n) x` for every `x > 1`; after taking logarithms this is
+constraint (C3.1) at every price `p > 1`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Program (P3), constraint (C3.1) (Section 3.1), checked for Example 1 in Section 3.3. -/
 theorem gridInstance_feasible {b δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : 1 < b - n * δ) {x : ℝ}
     (hx : 1 < x) : 1 - (x ^ 2)⁻¹ ≤ triProd (gridInstance b δ n) x := by
   have hx0 : 0 < x := by linarith
   have hb : 1 < b := by nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
   have hrest := triProd_grid_ge hδ hx n b hn
-  have hvalid := valid_gridTri_downGrid hδ n b hn
   have hRx : Rgap x / x = -log (1 - (x ^ 2)⁻¹) := by unfold Rgap; field_simp
   have hgoal : 1 - (x ^ 2)⁻¹ = exp (-(Rgap x / x)) := by
     rw [hRx, neg_neg, exp_log (one_sub_inv_sq_pos hx)]
@@ -375,16 +369,19 @@ theorem gridInstance_feasible {b δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : 1 < b 
       _ ≤ x / (x + Rgap b) * triProd (gridTri (Rgap b) (downGrid b δ n)) x :=
           mul_le_mul hf hrest (exp_pos _).le (div_nonneg hx0.le (by linarith [Rgap_pos hb]))
 
-/-! ### Revenue of the grid instance -/
+/-! ### The excess of the grid instance -/
 
-/-- The grid constants. -/
+/-- **The grid constants.** `GridConstants a b δ` holds when `1 < a`, `a ≤ b`, `0 < δ` and
+`δ ≤ a - 1`. -/
 structure GridConstants (a b δ : ℝ) : Prop where
   one_lt_a : 1 < a
   a_le_b : a ≤ b
   pos : 0 < δ
   small : δ ≤ a - 1
 
-/-- `θ = e^{-(β + M δ + (δ/a) Q a)} (1 - δ/(a-1))` with `β = R b / b`, `M = 3/(a(a²-1))`. -/
+/-- **The factor of the excess bound.** For reals `a`, `b`, `δ`,
+`gridTheta a b δ = e^{-(β + M δ + (δ/a) Q a)} (1 - δ/(a-1))` with `β = Rgap b / b` and
+`M = 3 / (a (a² - 1))`. -/
 noncomputable def gridTheta (a b δ : ℝ) : ℝ :=
   exp (-(Rgap b / b + 3 / (a * (a ^ 2 - 1)) * δ + δ / a * Q a)) * (1 - δ / (a - 1))
 
@@ -412,7 +409,8 @@ lemma grid_step {a b δ : ℝ} (hC : GridConstants a b δ) {u acc P : ℝ} (hua 
   -- `Δ / v ≤ (1 + δ/a) (Q v - Q u)`
   have hQvu : 0 ≤ Q v - Q u := sub_nonneg.2 (strictAntiOn_Q.antitoneOn hv1 hu1 hvu)
   have hΔv : Δ / v ≤ (1 + δ / a) * (Q v - Q u) := by
-    have h := R_sub_le_mul_Q_sub hv1 hvu
+    have h := (AnonymousPricingConstant.Q_sub_le_R_sub_le hv1 hvu).2
+    rw [← Rgap_eq_R] at h
     rw [div_le_iff₀ hv0]
     have hu : u ≤ (1 + δ / a) * v := by
       rw [hvdef] at hua ⊢
@@ -435,14 +433,14 @@ lemma grid_step {a b δ : ℝ} (hC : GridConstants a b δ) {u acc P : ℝ} (hua 
           apply mul_le_mul hP (exp_le_exp.2 (by linarith)) (exp_pos _).le hP0
       _ ≤ P * (1 - q) := mul_le_mul_of_nonneg_left hexpq hP0
   refine ⟨?_, hP'⟩
-  -- the revenue step
+  -- the excess step
   set κ := exp (-(Rgap b / b + 3 / (a * (a ^ 2 - 1)) * δ + δ / a * Q a)) with hκ
   have hθ : gridTheta a b δ = κ * (1 - δ / (a - 1)) := rfl
   have hθ0 : 0 ≤ gridTheta a b δ := by
     rw [hθ]; apply mul_nonneg (exp_pos _).le
     rw [sub_nonneg, div_le_one (by linarith)]; exact hsmall
   -- `P (1 - q) ≥ κ e^{-Q u}`
-  have hL := Q_sub_le_lipschitz ha hua hvu
+  have hL := Q_sub_le_three_div ha hua hvu
   have huv : u - v = δ := by rw [hvdef]; ring
   rw [huv] at hL
   have hQa : Q v ≤ Q a := strictAntiOn_Q.antitoneOn ha hv1 hua
@@ -462,7 +460,10 @@ lemma grid_step {a b δ : ℝ} (hC : GridConstants a b δ) {u acc P : ℝ} (hua 
     linarith
   -- potential comparison
   have hpot := potential_sub_le hv1 hvu
-  have hD := R_sub_div_le_Q_sub hv1 hvu
+  have hD : Δ / u ≤ Q v - Q u := by
+    have h := (AnonymousPricingConstant.Q_sub_le_R_sub_le hv1 hvu).2
+    rw [← Rgap_eq_R] at h
+    rw [div_le_iff₀ (by linarith)]; linarith
   have hpot' : potential v - potential u ≤ exp (-Q u) * ((1 - 1 / u) * Δ) := by
     refine hpot.trans (mul_le_mul_of_nonneg_left ?_ (exp_pos _).le)
     have : (1 - 1 / u) * Δ = Δ - Δ / u := by field_simp
@@ -500,7 +501,9 @@ lemma grid_step {a b δ : ℝ} (hC : GridConstants a b δ) {u acc P : ℝ} (hua 
   rw [this, mul_add]
   linarith
 
-/-- Revenue of the grid steps, by induction on the number of steps. -/
+/-- **The excess along the grid steps.** Assume `GridConstants a b δ`, `a ≤ u - n δ`, `u ≤ b`,
+`gridTheta a b δ * (Φ(u) - Φ(b)) ≤ acc` and `e^{-Rgap b / b} e^{-(1 + δ/a)(Q u - Q b)} ≤ P`. Then
+`gridTheta a b δ * (Φ(u - n δ) - Φ(b)) ≤ acc + P * excess (gridTri (Rgap u) (downGrid u δ n))`. -/
 theorem grid_excess_ge {a b δ : ℝ} (hC : GridConstants a b δ) :
     ∀ (n : ℕ) (u acc P : ℝ), a ≤ u - n * δ → u ≤ b →
       gridTheta a b δ * (potential u - potential b) ≤ acc →
@@ -525,7 +528,15 @@ theorem grid_excess_ge {a b δ : ℝ} (hC : GridConstants a b δ) :
     rw [e] at this
     linarith
 
-/-- **Excess revenue of the grid instance.** -/
+/-- **The excess of the grid instance.** If `GridConstants a b δ` (`1 < a ≤ b`, `0 < δ ≤ a - 1`)
+and `b - n δ = a`, then `gridTheta a b δ * (Φ(a) - Φ(b)) ≤ excess (gridInstance b δ n)`, where
+`excess` is the excess formula `∑ (vᵢ - 1) qᵢ ∏_{j<i} (1 - qⱼ)`, the objective of Program (P3)
+minus `2`; it is a formula, not the revenue of a mechanism.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Lemma 6 (Section 3.3), for one finite grid and with explicit errors; no limit is
+taken. -/
 theorem gridInstance_excess_ge {a b δ : ℝ} (hC : GridConstants a b δ) {n : ℕ}
     (hn : b - n * δ = a) :
     gridTheta a b δ * (potential a - potential b) ≤ excess (gridInstance b δ n) := by
