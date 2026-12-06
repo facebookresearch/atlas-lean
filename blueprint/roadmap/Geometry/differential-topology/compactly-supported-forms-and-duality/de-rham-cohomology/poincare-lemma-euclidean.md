@@ -14,6 +14,7 @@ $$H^k_{\mathrm{dR}}(U) \cong \begin{cases} \mathbb{R} & \text{if } k = 0, \\ 0 &
 
 - [De Rham complex and de Rham cohomology](de-rham-complex-and-cohomology.md)
 - [Integration along a line and the local compact class](../line-integration-and-local-classes.md)
+- [Integral of a compactly supported top form](../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 

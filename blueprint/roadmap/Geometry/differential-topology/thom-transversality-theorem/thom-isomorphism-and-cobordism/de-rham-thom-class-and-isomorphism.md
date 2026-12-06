@@ -17,6 +17,7 @@ $$\mathcal{T} : H^k_{\mathrm{dR}}(M) \xrightarrow{\;\sim\;} H^{k+r}_{\mathrm{cv}
 - [De Rham complex and de Rham cohomology](../../compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
 - [Poincaré lemma for de Rham cohomology of Euclidean space](../../compactly-supported-forms-and-duality/de-rham-cohomology/poincare-lemma-euclidean.md)
 - [Mayer–Vietoris sequences for de Rham cohomology](../../compactly-supported-forms-and-duality/de-rham-cohomology/mayer-vietoris-for-de-rham-cohomology.md)
+- [Integral of a compactly supported top form](../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 

@@ -23,6 +23,7 @@ The proof uses the bundle isomorphism $TW|_M \cong TM \oplus \underline{\mathbb{
 - [Singular cohomology with coefficients](../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
 - [Cup product](../../../../Topology/algebraic-topology/homology-cohomology/cup-product.md)
 - [Fundamental class of a closed R-oriented manifold](../../../../Topology/algebraic-topology/orientation-duality/fundamental-class.md)
+- [Integral of a compactly supported top form](../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 
