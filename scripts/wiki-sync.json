@@ -166780,6 +166780,7 @@
 "WantedExt.Biology.PolyaAeppliFellerWanted.polyaAeppliMeasure": "2a93d7fa048de795",
 "WantedExt.Biology.PolyaAeppliFellerWanted.sampleAncestorProb": "ce0e3c96e1943bf8",
 "WantedExt.Biology.PolyaAeppliFellerWanted.wholeAncestorCount": "04f67b434f925ea7",
+"WantedExt.Biology.PooledProportionWanted.pooledProportion_eq": "df7cdb740ee8fcc8",
 "WantedExt.Biology.PopulationFokkerPlanckWanted.extendDensity": "8b754d42de46749e",
 "WantedExt.Biology.PopulationFokkerPlanckWanted.lif_fokkerPlanck": "8507cab3cc456bbe",
 "WantedExt.Biology.PopulationFokkerPlanckWanted.ouDrift": "36ad48769055e415",
