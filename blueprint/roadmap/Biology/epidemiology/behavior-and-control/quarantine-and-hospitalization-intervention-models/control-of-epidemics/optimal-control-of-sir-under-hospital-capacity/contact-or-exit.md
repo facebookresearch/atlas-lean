@@ -1,4 +1,5 @@
 # Contact Or Exit
 
-Contact, entry, and exit times are the boundary points of the capacity-contact set.
-Inactive endpoints keep this boundary inside the intervention horizon.
+A contact or exit point of `y` at the capacity `K`: a time `s ∈ (0, T)` with
+`y(s) = K` that is either an isolated point of the contact set `{t ∈ [0, T] : y(t) = K}` or
+the right end of an interval `[a, s]`, `0 ≤ a < s`, on which `y = K`.

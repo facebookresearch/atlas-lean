@@ -1,4 +1,5 @@
 # Free Final Size
 
-The final susceptible fraction is the limit of a free continuation from `(x, y)`,
-using the existing SIR model with `N = 1` and transmission rate `γ * σf`.
+`z` is the free final size from `(x, y)`: the limit of `S(t)` as `t → ∞` for a solution
+of `S' = -γ σf S I`, `I' = γ σf S I - γ I`, `R' = γ I` on `[0, ∞)` with `S(0) = x`,
+`I(0) = y` and `R(0) = 1 - x - y`.
