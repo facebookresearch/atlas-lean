@@ -575,7 +575,9 @@ step turns into a strict tableau is maximal. If $\Gamma$ is finite, it has a fin
 strict and maximal.
 
 Source: U. Waldmann, *Automated Reasoning I*, lecture notes, Max Planck Institute for Informatics,
-winter term 2019/2020, Section 3.18, Theorem 3.53 and the conclusion after it, p. 97. -/
+winter term 2019/2020, Section 3.18, p. 97: Theorem 3.53 for the first statement, and the
+conclusion after it for the third, without its claim of an effective construction; the second
+statement, the maximality criterion, is derived here. -/
 theorem strict_tableau_expansions_finite (Γ : Set (Formula Atom)) :
     (¬ ∃ stages : ℕ → Tree Atom, (propositionalTableau Atom).IsTableau Γ (stages 0) ∧
         (∀ n, (propositionalTableau Atom).Step (stages n) (stages (n + 1))) ∧
