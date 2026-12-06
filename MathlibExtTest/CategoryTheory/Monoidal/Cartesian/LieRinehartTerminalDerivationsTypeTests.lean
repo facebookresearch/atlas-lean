@@ -87,6 +87,36 @@ example : image (family dx) (algebraMap ℚ Poly 7) = 0 :=
 
 private abbrev xdx : Native := (Polynomial.X : Poly) • dx
 
+private theorem family_value_at (d : Native) (a : PUnit ⟶ Poly) :
+    derivationValue a (family d) PUnit.unit = d (a PUnit.unit) := by
+  have ha : a = point (a PUnit.unit) :=
+    ConcreteCategory.ext_apply fun t ↦ by cases t; rfl
+  exact (congrArg (fun f : PUnit ⟶ Poly ↦ derivationValue f (family d) PUnit.unit) ha).trans
+    (family_value d (a PUnit.unit))
+
+/-- The commutator of the two classified source derivations takes `X` to `1`. -/
+example : derivationValue (point (Polynomial.X : Poly))
+    (lift (family dx) (family xdx) ≫ source.bracket) PUnit.unit = (1 : Poly) := by
+  let x := point (Polynomial.X : Poly)
+  have h := congrArg (fun f : PUnit ⟶ Poly ↦ f PUnit.unit)
+    (derivationValue_derivationsBracket (family dx) (family xdx) x)
+  calc
+    _ = dx (xdx Polynomial.X) - xdx (dx Polynomial.X) := by
+      change derivationValue x (lift (family dx) (family xdx) ≫ derivationsBracket i)
+          PUnit.unit = _
+      rw [sub_eq_add_neg] at h
+      change _ = derivationValue (derivationValue x (family xdx)) (family dx) PUnit.unit +
+        -derivationValue (derivationValue x (family dx)) (family xdx) PUnit.unit at h
+      simp only [family_value_at] at h
+      have hx : x PUnit.unit = (Polynomial.X : Poly) := rfl
+      rw [hx] at h
+      simpa only [sub_eq_add_neg] using h
+    _ = 1 := by
+      have hx : dx Polynomial.X = (1 : Poly) := by
+        rw [Polynomial.derivative'_apply, Polynomial.derivative_X]
+      rw [smul_apply, smul_apply, hx, smul_eq_mul, Derivation.map_one_eq_zero, mul_one]
+      simp [hx]
+
 example : image (lift (family dx) (family xdx) ≫ source.bracket) Polynomial.X = (1 : Poly) := by
   have h := ConcreteCategory.congr_hom
     (Hom.map_bracket_apply terminalArrow (family dx) (family xdx)) PUnit.unit
