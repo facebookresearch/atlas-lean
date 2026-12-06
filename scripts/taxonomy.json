@@ -27045,6 +27045,7 @@
   "WantedExt/GraphTheory/ThomassenTournamentPartitionOpenGardenProblem47643Wanted": {"to": "GraphTheory/directed-graphs", "title": "Connectivity of directed graphs"},
   "WantedExt/GroupTheory/FinitelyPresentedLawUnsolvableWordProblemKourovka4Problem3Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Word problem for groups"},
   "WantedExt/GroupTheory/PolynomialGrowthWordProblemKourovka5Problem68Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Word problem for groups"},
+  "WantedExt/GroupTheory/PowerProblemWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Conjugacy, order and power problems"},
   "WantedExt/GroupTheory/SparseGroupUndecidableWordProblemKourovka7Problem24Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Word problem for groups"},
   "WantedExt/GroupTheory/SquareRelatorsUnsolvableWordProblemKourovka4Problem4Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Word problem for groups"},
   "WantedExt/GroupTheory/VarietySolvableWordProblemGenerationKourovka6Problem17Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Word problem for groups"},

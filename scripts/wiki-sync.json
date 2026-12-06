@@ -99201,6 +99201,7 @@
 "MathlibExt.GroupTheory.PolynormalParanormalSubgroupKourovka14Problem50Wanted.conjSubgroup": "e03275d51b1b7473",
 "MathlibExt.GroupTheory.PolynormalParanormalSubgroupKourovka14Problem50Wanted.polynormalImpliesParanormal": "c6cbb01200d17d17",
 "MathlibExt.GroupTheory.PolynormalParanormalSubgroupKourovka14Problem50Wanted.polynormalImpliesParanormal_refuted": "c7144bce3118c265",
+"MathlibExt.GroupTheory.PowerProblemWanted.powerProblemSolvable_iff": "5b903b8c52235189",
 "MathlibExt.GroupTheory.PrenexSentenceShared.CNF": "172b8c20ffcca9d6",
 "MathlibExt.GroupTheory.PrenexSentenceShared.CNF.HoldsAt": "6ffba2744d70c8ac",
 "MathlibExt.GroupTheory.PrenexSentenceShared.PrenexSentence": "4c759148e08889cf",
