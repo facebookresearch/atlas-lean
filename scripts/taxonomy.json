@@ -25879,6 +25879,7 @@
   "WantedExt/Physics/KerrMetricWanted": {"to": "Physics/physical-cosmology", "title": "Rotating black holes"},
   "WantedExt/Physics/LaneEmdenWanted": {"to": "Physics/astrophysics", "title": "Stellar structure"},
   "WantedExt/Physics/LangevinOrientationPolarizationWanted": {"to": "Physics/fields-electromagnetism", "title": "Dielectrics"},
+  "WantedExt/Physics/LaueBraggWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/LeapfrogDispersionWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Numerical integration of oscillators"},
   "WantedExt/Physics/NoetherPointSymmetryWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Noether symmetries and conservation"},
   "WantedExt/Physics/NonParalyzableDeadTimeWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
