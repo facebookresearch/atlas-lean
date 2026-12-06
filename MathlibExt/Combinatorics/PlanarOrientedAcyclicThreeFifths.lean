@@ -26,7 +26,8 @@ Straight-line planarity is certified by integer determinants on the thirteen edg
 ## Reference
 
 * K. Knauer, P. Valicov and P. S. Wenger, *Planar digraphs without large acyclic sets*,
-  §2, Theorem 1, https://arxiv.org/abs/1504.06726v2.
+  J. Graph Theory 85 (2017), no. 1, 288–291, doi:10.1002/jgt.22061, §2, Theorem 1.
+  Preprint: https://arxiv.org/abs/1504.06726v2.
 -/
 
 namespace MathlibExt.Combinatorics.PlanarOrientedAcyclicThreeFifthsWanted
@@ -50,8 +51,9 @@ namespace MathlibExt.Combinatorics.PlanarOrientedAcyclicThreeFifthsWanted
   ∀ v : V, ¬ Relation.TransGen (inducedRelation D S) v v
 
 /-- Every finite planar oriented graph admits an acyclic induced subdigraph on at least three
-fifths of its vertices. The cross-multiplied bound `3 * |V| ≤ 5 * |S|` is the exact
-normalization of `|S| ≥ 3 |V| / 5` over the naturals, with no rounding ambiguity. -/
+fifths of its vertices, that is `|S| ≥ 3 |V| / 5` with the exact rational fraction. It is stated
+cross-multiplied, as `3 * |V| ≤ 5 * |S|` over the naturals, which is not the same as comparing
+`|S|` with the truncated natural-number quotient `(3 * |V|) / 5`. -/
 @[expose] public def conjecture : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (D : Digraph V),
     IsOriented D → SimpleGraph.IsPlanar D.toSimpleGraphInclusive →
@@ -197,10 +199,9 @@ private theorem seven_vertex_example : ∃ D : Digraph V, IsOriented D ∧
 /--
 Harutyunyan's 3n/5 conjecture fails: the seven-vertex instance of Knauer, Valicov, and Wenger's
 construction is an oriented planar graph whose largest acyclic induced subset has four vertices,
-and 5 · 4 < 3 · 7. Their paper also gives oriented planar graphs whose maximum acyclic set has
-size at most ceil((n+1)/2); that family bound is cited here, not proved. Source: Kolja Knauer,
-Petru Valicov, and Paul S. Wenger, Planar digraphs without large acyclic sets, arXiv:1504.06726v2
-(2016), https://arxiv.org/abs/1504.06726v2. Moved from
+and 5 · 4 < 3 · 7. Source: Kolja Knauer, Petru Valicov, and Paul S. Wenger, Planar digraphs
+without large acyclic sets, J. Graph Theory 85 (2017), no. 1, 288–291, doi:10.1002/jgt.22061,
+Theorem 1; preprint arXiv:1504.06726v2 (2016), https://arxiv.org/abs/1504.06726v2. Moved from
 `OpenConjectures/Combinatorics/PlanarOrientedAcyclicThreeFifths`.
 -/
 public theorem conjecture_refuted : ¬ conjecture := by
