@@ -86,6 +86,29 @@ theorem integral_id_riskNeutralLaw {S0 r σ T : ℝ} (hS0 : 0 < S0) (hT : 0 ≤ 
     rw [h1, exp_add, exp_log hS0]
   exact hexp
 
+/-- By symmetry of the standard normal law, `P(Z > -c) = Φ(c)` for a standard normal `Z`. -/
+private lemma real_Ioi_neg_gaussianReal (c : ℝ) :
+    (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Ioi (-c)) = cdf (gaussianReal 0 1) c := by
+  have hnull : NullSingletonClass (gaussianReal (0 : ℝ) (1 : ℝ≥0)) :=
+    nullSingletonClass_gaussianReal (by simp)
+  have hneg : (gaussianReal (0 : ℝ) (1 : ℝ≥0)).map (fun x => -x) = gaussianReal 0 1 := by
+    have h := gaussianReal_map_neg (μ := (0 : ℝ)) (v := (1 : ℝ≥0))
+    simpa using h
+  have hpre : (fun x : ℝ => -x) ⁻¹' Set.Ioi (-c) = Set.Iio c := by
+    ext x
+    simp only [Set.mem_preimage, Set.mem_Ioi, Set.mem_Iio]
+    constructor
+    · intro h; linarith
+    · intro h; linarith
+  calc (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Ioi (-c))
+      = ((gaussianReal (0 : ℝ) (1 : ℝ≥0)).map (fun x => -x)).real (Set.Ioi (-c)) := by
+        rw [hneg]
+    _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real ((fun x : ℝ => -x) ⁻¹' Set.Ioi (-c)) := by
+        rw [map_measureReal_apply (by fun_prop) measurableSet_Ioi]
+    _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Iio c) := by rw [hpre]
+    _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Iic c) := measureReal_congr Iio_ae_eq_Iic
+    _ = cdf (gaussianReal 0 1) c := (cdf_eq_real _ _).symm
+
 /-- **Truncated Gaussian exponential identity**: for a standard normal `Z`,
 `E[e^{sZ}; Z > a] = e^{s²/2} Φ(s - a)`. -/
 theorem setIntegral_Ioi_exp_mul_gaussianReal (s a : ℝ) :
@@ -140,29 +163,7 @@ theorem setIntegral_Ioi_exp_mul_gaussianReal (s a : ℝ) :
     constructor
     · intro h; linarith
     · intro h; linarith
-  have hnull : NullSingletonClass (gaussianReal (0 : ℝ) (1 : ℝ≥0)) :=
-    nullSingletonClass_gaussianReal hv1
-  have hC : (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Ioi (a - s))
-      = cdf (gaussianReal 0 1) (s - a) := by
-    have hneg : (gaussianReal (0 : ℝ) (1 : ℝ≥0)).map (fun x => -x) = gaussianReal 0 1 := by
-      have h := gaussianReal_map_neg (μ := (0 : ℝ)) (v := (1 : ℝ≥0))
-      simpa using h
-    have hpre : (fun x : ℝ => -x) ⁻¹' Set.Ioi (a - s) = Set.Iio (s - a) := by
-      ext x
-      simp only [Set.mem_preimage, Set.mem_Ioi, Set.mem_Iio]
-      constructor
-      · intro h; linarith
-      · intro h; linarith
-    calc (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Ioi (a - s))
-        = ((gaussianReal (0 : ℝ) (1 : ℝ≥0)).map (fun x => -x)).real (Set.Ioi (a - s)) := by
-          rw [hneg]
-      _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real ((fun x : ℝ => -x) ⁻¹' Set.Ioi (a - s)) := by
-          rw [map_measureReal_apply (by fun_prop) measurableSet_Ioi]
-      _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Iio (s - a)) := by rw [hpre]
-      _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Iic (s - a)) :=
-          measureReal_congr Iio_ae_eq_Iic
-      _ = cdf (gaussianReal 0 1) (s - a) := (cdf_eq_real _ _).symm
-  rw [hLHS, hA, hB, hC]
+  rw [hLHS, hA, hB, ← neg_sub s a, real_Ioi_neg_gaussianReal (s - a)]
 
 /-- **Black-Scholes formula** (expectation under the assumed law, not a continuous-time
 pricing theorem): for `S0, K, σ, T > 0` and any interest rate `r`, the discounted expected call
@@ -366,31 +367,7 @@ theorem discounted_integral_call_riskNeutralLaw {S0 K r σ T : ℝ} (hS0 : 0 < S
       _ = S0 * exp (r * T) * cdf (gaussianReal 0 1) (d1 S0 K r σ T) := by rw [hexp]
   have hKpart : ∫ _ in Set.Ioi (-d2 S0 K r σ T), K ∂(gaussianReal 0 1)
       = K * cdf (gaussianReal 0 1) (d2 S0 K r σ T) := by
-    have hneg : (gaussianReal (0 : ℝ) (1 : ℝ≥0)).map (fun x => -x)
-        = gaussianReal 0 1 := by
-      have h := gaussianReal_map_neg (μ := (0 : ℝ)) (v := (1 : ℝ≥0))
-      simpa using h
-    have hpre : (fun x : ℝ => -x) ⁻¹' Set.Ioi (-d2 S0 K r σ T)
-        = Set.Iio (d2 S0 K r σ T) := by
-      ext x
-      simp only [Set.mem_preimage, Set.mem_Ioi, Set.mem_Iio]
-      constructor
-      · intro h; linarith
-      · intro h; linarith
-    have hreal : (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Ioi (-d2 S0 K r σ T))
-        = cdf (gaussianReal 0 1) (d2 S0 K r σ T) := by
-      calc (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Ioi (-d2 S0 K r σ T))
-          = ((gaussianReal (0 : ℝ) (1 : ℝ≥0)).map (fun x => -x)).real
-            (Set.Ioi (-d2 S0 K r σ T)) := by rw [hneg]
-        _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real
-            ((fun x : ℝ => -x) ⁻¹' Set.Ioi (-d2 S0 K r σ T)) := by
-            rw [map_measureReal_apply (by fun_prop) measurableSet_Ioi]
-        _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Iio (d2 S0 K r σ T)) := by
-            rw [hpre]
-        _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Iic (d2 S0 K r σ T)) :=
-            measureReal_congr Iio_ae_eq_Iic
-        _ = cdf (gaussianReal 0 1) (d2 S0 K r σ T) := (cdf_eq_real _ _).symm
-    rw [setIntegral_const, hreal, smul_eq_mul, mul_comm]
+    rw [setIntegral_const, real_Ioi_neg_gaussianReal (d2 S0 K r σ T), smul_eq_mul, mul_comm]
   have hI : ∫ x, max (x - K) 0 ∂(riskNeutralLaw S0 r σ T)
       = S0 * exp (r * T) * cdf (gaussianReal 0 1) (d1 S0 K r σ T)
         - K * cdf (gaussianReal 0 1) (d2 S0 K r σ T) := by

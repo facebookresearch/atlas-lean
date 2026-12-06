@@ -34,3 +34,11 @@
 - [Sum of consecutive Bernoulli numbers via Stirling numbers](bernoulli-add-bernoulli-succ-eq-sum-stir.md)
 
 - [Is Carlitz Type With pow](is-carlitz-type-with-pow.md)
+
+- [Binomial expansion of a Carlitz-type sequence](sum-choose-eval-zero.md)
+
+- [Order one recovers the ordinary Carlitz polynomials](extended-carlitz-beta-poly-one.md)
+
+- [The $q$-bracket at a natural number](q-bracket-nat-cast.md)
+
+- [The $q$-bracket of a difference](q-bracket-sub.md)

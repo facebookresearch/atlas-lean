@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Decidability/ContextFree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0a63b201f29a967a6e0bcd732b6b0cb183dd6daa02fa42358b812fed3903a3c5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5ed1cf1b43351ba7f4fefba5abaee1ada236ac445f6e297aa320f4af2759a966"}
+  ]
+}
