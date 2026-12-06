@@ -2327,6 +2327,7 @@
   "WantedExt/TheoryOfComputation/PostJumpCharacterisation": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Post's theorem on the jump"},
   "WantedExt/TheoryOfComputation/PresburgerDecidabilityWanted": {"to": "Logic/first-order-logic", "title": "Decidability of Presburger arithmetic"},
   "WantedExt/TheoryOfComputation/PresburgerQuantifierEliminationWanted": {"to": "Logic/first-order-logic", "title": "Quantifier elimination for Presburger arithmetic"},
+  "WantedExt/TheoryOfComputation/PromiseConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Promise and Quantified Constraint Satisfaction"},
   "WantedExt/TheoryOfComputation/QCMAWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/RAMMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of RAM machines"},
   "WantedExt/TheoryOfComputation/RangeAvoidanceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
