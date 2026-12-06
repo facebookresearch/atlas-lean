@@ -76,8 +76,7 @@ variable {P : Measure Ω} {ℱ : Filtration ℝ mΩ} {X : ℝ → Ω → Config 
 /-- If `b s x + d s x ≤ B` for all `s, x`, `|f p| ≤ K` for every `p`,
 `|A s (y ↦ f (k, y)) x| ≤ L` for all `s, k, x`, the population size `(ω, s) ↦ |X s ω|` is
 integrable for `P ⊗ ds` on `(0, T]`, and `(ω, s) ↦ generator (A s) (b s) (d s) (sumAtoms f) (X s ω)`
-is a.e.-strongly measurable for it, then that function is integrable for `P ⊗ ds` on `(0, T]`;
-the single-particle drift is bounded by `L + 2 B K + B K`. -/
+is a.e.-strongly measurable for it, then that function is integrable for `P ⊗ ds` on `(0, T]`. -/
 theorem integrable_generator {f : ℕ × E → ℝ} {B K L : ℝ}
     (hB : ∀ s x, (b s x : ℝ) + d s x ≤ B) (hf : ∀ p, |f p| ≤ K)
     (hA : ∀ s k x, |A s (fun y => f (k, y)) x| ≤ L)
@@ -143,7 +142,7 @@ theorem DynkinTest.weak_balance {f : ℕ × E → ℝ} (h : DynkinTest P ℱ X A
 
 /-- **Generation-zero balance.** For `θ` with `atGen 0 θ` in the martingale domain
 (`DynkinTest` on `[0, T]`), with `0 ≤ T` and `P` a probability measure,
-and `A s` sending constants to `0`,
+and `A s` sending the zero function to `0`,
 `moment P (X T) (atGen 0 θ) = moment P (X 0) (atGen 0 θ) +`
 `∫_{(0, T]} moment P (X s) (atGen 0 (A s θ - (b s + d s) θ)) ds`.
 
@@ -159,7 +158,7 @@ theorem DynkinTest.zero_balance {θ : E → ℝ}
 
 /-- **Interior-generation balance.** For `θ` with `atGen (m + 1) θ` in the martingale domain
 (`DynkinTest` on `[0, T]`), with `0 ≤ T` and `P` a probability measure,
-`A s` sending constants to `0`, and both slice integrands integrable for each `s ∈ (0, T]`,
+`A s` sending the zero function to `0`, and both slice integrands integrable for each `s ∈ (0, T]`,
 `moment P (X T) (atGen (m + 1) θ) = moment P (X 0) (atGen (m + 1) θ) +`
 `∫_{(0, T]} (moment P (X s) (atGen (m + 1) (A s θ - (b s + d s) θ)) +`
 `moment P (X s) (atGen m (2 b s θ))) ds`.
