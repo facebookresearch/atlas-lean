@@ -53,8 +53,6 @@ doi:10.1137/0205048.
 
 namespace MetaMathlibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowCommonTerminals
 
-
-
 open DirectedTwoCommodityIntegralFlow
   (DirectedTwoCommodityIntegralFlowInstance arcs capacity CommodityFlow)
 

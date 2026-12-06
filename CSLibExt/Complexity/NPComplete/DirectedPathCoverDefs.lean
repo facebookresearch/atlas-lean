@@ -39,14 +39,12 @@ pairs of natural numbers lists the directed edges, and the natural number $K$ bo
 of paths. -/
 abbrev DirectedPathCoverInstance := ℕ × List (ℕ × ℕ) × ℕ
 
-
 /-- **Directed adjacency in an edge list.** For a list $E$ of ordered pairs of natural numbers
 and natural numbers $u$ and $v$, the directed adjacency test of $E$ at $(u, v)$ is the boolean
 that is true exactly when the pair $(u, v)$ occurs in $E$, that is, when $E$ contains an edge
 from $u$ to $v$. -/
 def DAdj (edges : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
   edges.contains (u, v)
-
 
 /-- **Well-formed DIRECTED PATH COVER instances.** An instance $(n, E, K)$ of
 DIRECTED PATH COVER is well formed when the edge list $E$ has no repeated entries and every

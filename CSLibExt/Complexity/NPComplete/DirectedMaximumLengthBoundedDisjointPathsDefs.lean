@@ -54,8 +54,6 @@ doi:10.1002/net.3230120306.
 
 namespace MetaMathlibExt.Complexity.NPComplete.DirectedMaximumLengthBoundedDisjointPaths
 
-
-
 open DirectedTwoDisjointConnectingPaths (IsDirectedPath)
 
 /-- An instance: vertex count `n` (vertices `0, ..., n - 1`), arc list, `s`, `t`, `J`, `K`. -/

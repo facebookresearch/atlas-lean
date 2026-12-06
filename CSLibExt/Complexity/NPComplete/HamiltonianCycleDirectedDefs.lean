@@ -40,13 +40,11 @@ is a pair $(n, E)$ of a natural number $n$, the number of vertices, and a finite
 ordered pairs of natural numbers, the arcs. -/
 abbrev HamiltonianCycleDirectedInstance := ℕ × List (ℕ × ℕ)
 
-
 /-- **Directed adjacency for HAMILTONIAN CYCLE (DIRECTED).** For a finite list $E$ of ordered
 pairs of natural numbers and natural numbers $u$ and $v$, the directed adjacency of $u$ to $v$
 in $E$ is the boolean value that is true exactly when the pair $(u, v)$ occurs in $E$. -/
 def DAdj (edges : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
   edges.contains (u, v)
-
 
 /-- **Well-formed instances of HAMILTONIAN CYCLE (DIRECTED).** An instance $(n, E)$ of
 HAMILTONIAN CYCLE (DIRECTED), with $n$ a natural number and $E$ a finite list of ordered pairs

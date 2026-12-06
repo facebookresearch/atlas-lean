@@ -49,8 +49,6 @@ doi:10.1145/800133.804355 (Theorem 12).
 
 namespace MetaMathlibExt.Complexity.NPComplete.EdgeSubgraphMaxDegreeFour
 
-
-
 open EdgeSubgraph (EdgeSubgraphInstance Graph EdgeSubgraphFeasible)
 
 /-- Well-formedness of an instance: EDGE-SUBGRAPH well-formedness (a simple edge list and

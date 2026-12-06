@@ -39,13 +39,11 @@ ordered pairs of natural numbers (the arcs) and a finite list $P$ of ordered pai
 numbers (the source-target pairs). -/
 abbrev DirectedDisjointPathsInstance := ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)
 
-
 /-- **Directed adjacency for DIRECTED DISJOINT PATHS.** For a finite list $E$ of ordered pairs of
 natural numbers and natural numbers $u$ and $v$, the directed adjacency of $u$ to $v$ in $E$ is
 the boolean value that is true exactly when the pair $(u, v)$ occurs in $E$. -/
 def DAdj (edges : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
   edges.contains (u, v)
-
 
 /-- **Well-formed directed disjoint paths instances.** An instance $(n, A, P)$ of DIRECTED
 DISJOINT PATHS is well formed when the arc list $A$ has no repeated entries, every arc $(u, v)$

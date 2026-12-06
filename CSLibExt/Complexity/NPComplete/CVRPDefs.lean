@@ -41,7 +41,6 @@ rows and columns include the depot), and natural numbers $m$ (the number of vehi
 capacity) and $K$ (the bound on the total length). -/
 abbrev CVRPInstance := ℕ × List ℕ × List (List ℕ) × ℕ × ℕ × ℕ
 
-
 /-- **Length of a route.** Let $D$ be a list of lists of natural numbers, read as a distance
 matrix whose entry $D_{u,v}$ is the entry at position $v$ of the row at position $u$ (positions
 counted from $0$), or $0$ if there is no such entry, and let $o$ be a natural number, the depot.
@@ -55,7 +54,6 @@ def RouteLength (dist : List (List ℕ)) (depot : ℕ) (route : List ℕ) : ℕ 
     (dist.getD depot []).getD first 0 +
     ((List.zip route route.tail).map (fun p => (dist.getD p.1 []).getD p.2 0)).sum +
     (dist.getD (route.getLast?.getD depot) []).getD depot 0
-
 
 /-- **Well-formed capacitated vehicle routing instances.** A capacitated vehicle routing instance
 $(n, d, D, m, C, K)$ is well formed when the demand list $d$ has length $n$, the distance matrix
