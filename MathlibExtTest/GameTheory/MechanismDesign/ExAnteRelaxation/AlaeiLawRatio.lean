@@ -41,6 +41,17 @@ private theorem receipt_ν₁ (p : ℝ) :
   simp only [priceRev, Finset.univ_unique, Finset.prod_singleton, ν₁, acceptProb_triLaw, θ₁]
   split_ifs <;> ring
 
+-- An unbounded real range has no real least upper bound. The definition uses Lean's zero
+-- convention in that case, not a spurious upper bound for all prices.
+example (μ : Fin 1 → Measure ℝ)
+    (hu : ¬ BddAbove (range fun p : ℝ => ∫ v, anonymousReceipt p v ∂Measure.pi μ)) :
+    anonymousPricingRevenue μ = 0 := Real.sSup_of_not_bddAbove hu
+
+-- The real benchmark includes negative offers. The buyer accepts, so the signed receipt is -3.
+example : (∫ v, anonymousReceipt (-3) v ∂Measure.pi ν₁) = -3 := by
+  rw [receipt_ν₁]
+  norm_num
+
 -- Its anonymous-pricing benchmark is exactly `1/2`, attained at the top atom `p = 1`.
 example : anonymousPricingRevenue ν₁ = 1 / 2 := by
   refine le_antisymm (csSup_le (range_nonempty _) ?_) ?_
