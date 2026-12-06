@@ -21,18 +21,18 @@ $F$ is order preserving, and every solution $y \ge 0$ satisfies $y < 1$ pointwis
 3. If $\Omega$ is compact and (H1), (H2) hold, there is at most one nontrivial solution.
 4. If $\Omega$ is compact, (H1), (H2) hold and $R_0 > 1$, there is exactly one nontrivial solution, and its values are bounded away from $0$ and $1$.
 
-## Proof depends on
+## Expansion
+
+For $R_0 < 1$: since $1 - e^{-z} \le z$, a solution satisfies $y \le \mathcal K_0^n y$ for all $n$, and Gelfand's formula $\|\mathcal K_0^n\|^{1/n} \to R_0 < 1$ forces $\sup y = 0$. Positivity follows from $y \ge \big((1 - e^{-z_0})/z_0\big)^n\mathcal K_0^n y$ with $z_0 = \sup\mathcal K_0 y$, together with (H2). For uniqueness, take two nontrivial solutions $y, z$ and let $\theta = \min y/z$. If $\theta < 1$, strict concavity of $1 - e^{-u}$ gives $y(\bar x) > \theta z(\bar x)$ at the minimizer, a contradiction; by symmetry $y = z$. For existence, (H1) makes $\mathcal K_0$ compact on $C(\Omega)$ by Arzelà–Ascoli, and (H2) makes it strongly irreducible. The Krein–Rutman theorem then supplies a positive eigenvector $y_0$ for $R_0$, a small multiple of $y_0$ is a subsolution, and monotone iteration of $F$ converges uniformly to the solution.
+
+Proof prerequisites:
 
 - [Subcritical decay](../../../reproduction-numbers/next-generation-operator-and-basic-reproduction/tendsto-norm-pow-apply-zero.md)
 - [Krein–Rutman theorem for $C(K)$](../../../../../Analysis/operator-theory/spectral-theory/krein-rutman.md)
 
-## Depends on
+Statement prerequisites:
 
 - [The basic reproduction ratio `R₀`](../../../reproduction-numbers/next-generation-operator-and-basic-reproduction/generation-growth.md)
-
-## Expansion
-
-For $R_0 < 1$: since $1 - e^{-z} \le z$, a solution satisfies $y \le \mathcal K_0^n y$ for all $n$, and Gelfand's formula $\|\mathcal K_0^n\|^{1/n} \to R_0 < 1$ forces $\sup y = 0$. Positivity follows from $y \ge \big((1 - e^{-z_0})/z_0\big)^n\mathcal K_0^n y$ with $z_0 = \sup\mathcal K_0 y$, together with (H2). For uniqueness, take two nontrivial solutions $y, z$ and let $\theta = \min y/z$. If $\theta < 1$, strict concavity of $1 - e^{-u}$ gives $y(\bar x) > \theta z(\bar x)$ at the minimizer, a contradiction; by symmetry $y = z$. For existence, (H1) makes $\mathcal K_0$ compact on $C(\Omega)$ by Arzelà–Ascoli, and (H2) makes it strongly irreducible. The Krein–Rutman theorem then supplies a positive eigenvector $y_0$ for $R_0$, a small multiple of $y_0$ is a subsolution, and monotone iteration of $F$ converges uniformly to the solution.
 
 ## Sources
 
