@@ -43,13 +43,13 @@ open scoped Topology
 namespace DomainsTest.Biology.Epidemiology.GameTheoreticActivationSIS
 
 open Domains.Biology.Epidemiology.GameTheoreticActivationSIS
-open Domains.Biology.Epidemiology.GameTheoreticActivationSIS.Params
+open Domains.Biology.Epidemiology.GameTheoreticActivationSIS.ActivationParams
 open MathlibExt.Dynamics.FixedPointStability
 
 /-! ### One class -/
 
 -- One class of degree `2` and mass `1`, with `β = 1/4`.
-private noncomputable def one (δ L : ℝ) : Params Unit where
+private noncomputable def one (δ L : ℝ) : ActivationParams Unit where
   β := 1 / 4
   δ := δ
   L := L
@@ -66,9 +66,8 @@ example : (∀ x ∈ Icc (0 : Unit → ℝ) 1, (one (1 / 2) 1).closedLoopMap x =
     (by norm_num [one]) (by norm_num [one]) (by norm_num [one]) (by norm_num [one]) rfl).1
     (by norm_num [one])
 
-private theorem one_xs (L : ℝ) :
-    1 - (one (1 / 4) L).δ / ((one (1 / 4) L).β * (one (1 / 4) L).deg ()) = 1 / 2 := by
-  norm_num [one]
+private theorem one_xs (L : ℝ) : (one (1 / 4) L).endemicLevel = 1 / 2 := by
+  norm_num [one, ActivationParams.endemicLevel]
 
 private theorem one_threshold (L : ℝ) : (one (1 / 4) L).threshold () = 2 / L := by
   norm_num [one, threshold]
@@ -141,7 +140,7 @@ example : (∀ x ∈ Icc (0 : Unit → ℝ) 1, (one (1 / 4) 8).closedLoopMap x =
 /-! ### Two classes -/
 
 -- Two classes of degrees `1` and `3`, masses `1/2` and `1/2`, with `β = 1/4` and `δ = 2/21`.
-private noncomputable def two (L : ℝ) : Params (Fin 2) where
+private noncomputable def two (L : ℝ) : ActivationParams (Fin 2) where
   β := 1 / 4
   δ := 2 / 21
   L := L
