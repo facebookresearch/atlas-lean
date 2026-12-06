@@ -23,16 +23,23 @@ import Mathlib.Tactic.Positivity
 `isTriangularAPBound_alaeiRho`: for every triangular instance (`v̄ᵢ ≥ 0`, `q̄ᵢ ≥ 0`, `∑ q̄ ≤ 1`)
 and every bound `M` on its anonymous-pricing revenues `triPriceRev v̄ q̄ p` at all positive prices
 `p`, the objective `∑ v̄ q̄` of program (P3) is at most `ρ M`. This is the upper half of
-Theorem 1.1 of Alaei et al. (arXiv:1507.02615v1) for the algebraic program (P3), whose feasible
-points are real vectors, not auctions. With the reduction of `Triangular` (Lemma 3.1, proved there
-for regular continuous densities on compact intervals) it gives `exAnteRevenue_le_alaeiRho_mul`:
-for such bidders the ex ante relaxation, a supremum over ex ante feasible sale probabilities, is
-at most `ρ` times any bound on the expected revenues of anonymous prices. `ρ` is the number
+Theorem 1.1 of Alaei, Hartline, Niazadeh, Pountourakis and Yuan (arXiv:1507.02615v1; the
+numbering here is that version's) for the algebraic program (P3), whose feasible points are real
+vectors, not auctions. With the reduction of `Triangular` (Lemma 3.1, proved there for regular
+continuous densities on compact intervals) it gives `exAnteRevenue_le_alaeiRho_mul`: for such
+bidders the ex ante relaxation, a supremum over ex ante feasible sale probabilities, is at most
+`ρ` times any bound on the expected revenues of anonymous prices. `ρ` is the number
 `1 + V(Q⁻¹(1))`; the numerical evaluation in the source is not an equality used here.
+
+This file proves only the upper bound: `alaeiRho` is a sufficient constant for the program, and
+the bound transfers to compact regular densities. It does not prove that `alaeiRho` is the least
+such constant. The finite four-bidder certificate of `Triangular`
+(`lowerBound_four_of_isTriangularAPBound`) gives the separate strict lower bound `2.38 < ρ`.
 
 ## Proof
 
-Normalize `M = 1` by scaling the values. At a price `p > 1` the constraint
+For `M > 0`, scale the values to normalize the bound to `1`. For `M = 0` no scaling is needed.
+At a price `p > 1` the normalized constraint
 `p (1 - ∏ (1 - s i)) ≤ 1` gives `∏ (1 - s i) ≥ (p-1)/p`, and each active factor satisfies
 `(1 - s i)(1 + r i / p) ≤ 1` (the dropped `(1 - q̄ i)` of Lemma 3.2), so
 `∑_{v̄ i ≥ p} log (1 + r i / p) ≤ log (p/(p-1))`. Each `r i ≤ 1` (the price `v̄ i` alone). Sort
@@ -57,12 +64,14 @@ theorem prod_one_sub_le_one_sub {s : κ → ℝ} (hs : ∀ i, s i ∈ Icc (0 : �
   nlinarith
 
 /-- **A posted price alone.** Let `v j ≥ 0` and `0 ≤ q j ≤ 1` for every bidder `j`. For a bidder
-`i` with `v i > 0`, `v i * q i ≤ triPriceRev v q (v i)`: posting the price `v i` sells at least to
-the atom `q i` of bidder `i` at its value.
+`i` with `v i > 0`, `v i * q i ≤ triPriceRev v q (v i)`. At the price `v i`, bidder `i` accepts
+with probability `q i`, so the probability that at least one bidder accepts is at least `q i`.
+This does not specify the winner. For `v i = 0` the product is `0`.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
-anonymous pricing, arXiv:1507.02615v1, proof of Lemma 3.2 (`v̄ᵢ q̄ᵢ ≤ 1` for a feasible point
-of (P3)). -/
+anonymous pricing, arXiv:1507.02615v1, proof of Lemma 3.2 in Appendix A ("`v̄ᵢ′ q̄ᵢ′ ≤ 1` for
+all `i`" for a feasible point of (P3)). When `v i ≥ 1`, apply (P3.1) at `v i`; when `v i < 1`,
+nonnegativity and `q i ≤ 1` give `v i * q i ≤ v i < 1` without using (P3.1). -/
 theorem mul_le_triPriceRev {v q : κ → ℝ} (hv : ∀ i, 0 ≤ v i) (hq : ∀ i, q i ∈ Icc (0 : ℝ) 1)
     (i : κ) (hvi : 0 < v i) : v i * q i ≤ triPriceRev v q (v i) := by
   classical
@@ -83,8 +92,11 @@ and let `p > 1` with `triPriceRev v q p ≤ 1`. Then
 `v i ≥ p` contribute.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
-anonymous pricing, arXiv:1507.02615v1, §3: the constraint (P3.1) rearranged and relaxed by
-dropping the factors `1 - q̄ᵢ` (the second relaxation before program (P4)). -/
+anonymous pricing, arXiv:1507.02615v1, §3 and inequality (17) of Appendix A: the constraint
+(P3.1) rearranged and relaxed by dropping the factors `1 - q̄ᵢ` (the second relaxation before
+program (P4)). The source states (17) for all `p > 0`; its right side `ln (p/(p - 1))` is a real
+logarithm of a positive argument, among positive prices, only for `p > 1`. A bidder with `q i = 1`,
+where the source's factor has denominator `0`, is covered by the total formula of `triSale`. -/
 theorem sum_log_le_of_triPriceRev_le_one {v q : κ → ℝ} (hv : ∀ i, 0 ≤ v i)
     (hq : ∀ i, q i ∈ Icc (0 : ℝ) 1) {p : ℝ} (hp : 1 < p) (hrev : triPriceRev v q p ≤ 1) :
     ∑ i, log (1 + (if p ≤ v i then v i * q i / p else 0)) ≤ log (p / (p - 1)) := by
@@ -165,8 +177,11 @@ theorem sum_sortedSeq {n : ℕ} (σ : Equiv.Perm (Fin n)) (g : Fin n → ℝ) :
 `q i ≥ 0` and `∑ q i ≤ 1`. If `triPriceRev v q p ≤ 1` at every positive price `p`, then
 `∑ v i * q i ≤ alaeiRho`.
 
-The objective `∑ v i * q i` is the ex ante revenue (6) of the triangular instance, a number of
-the program; no mechanism or receipt is involved.
+The objective `∑ v i * q i` is the ex ante revenue (6) of the triangular instance at this one
+vector `q`, a number of the program, not the supremum `exAnteRevenue` over capacities; no
+mechanism allocation is optimized in this objective. The price constraint holds at every positive
+price. The source imposes (P3.1) for `p ≥ 1`; at `0 < p < 1` a sale has probability at most one,
+so price revenue is at most `p < 1`. It can equal `p` if the sale is certain.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
 anonymous pricing, arXiv:1507.02615v1, program (P3) with the optimal anonymous revenue
@@ -258,8 +273,10 @@ all `v q : Fin n → ℝ` with `v i ≥ 0`, `q i ≥ 0` and `∑ q i ≤ 1`, and
 `alaeiRho = 1 + V(Q⁻¹(1))`.
 
 This bounds the value of the algebraic program (P3); the transfer to regular bidders is
-`exAnteRevenue_le_alaeiRho_mul`. That `alaeiRho` is the least such constant is
-`isLeast_alaeiRho`.
+`exAnteRevenue_le_alaeiRho_mul`. It proves only that `alaeiRho` is a bound, not that it is the
+least one. The finite certificate `lowerBound_four_of_isTriangularAPBound` gives `2.38 < ρ`.
+The source normalizes the optimal anonymous revenue to `1`; here `M` is any bound, and `M = 0`
+(every positive price earns `0`) is treated separately.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
 anonymous pricing, arXiv:1507.02615v1, Theorem 1.1 (upper bound) and §3. -/
@@ -307,13 +324,14 @@ densities `f i` that are continuous and positive on `[a i, b i]`, with `0 ≤ a 
 `exAnteRevenue R ≤ alaeiRho * M`.
 
 `exAnteRevenue R` is the ex ante relaxation, the supremum of `∑ i, R i (q i)` over ex ante
-feasible `q`, and `p (1 - ∏ i, (1 - saleProb (f i) (a i) (b i) p))` is the expected revenue of
-posting the price `p` to independent bidders with these densities. The matching lower bound
-`isLeast_alaeiRho` is for the triangular program, whose bidders have atoms and lie outside this
-class of densities.
+feasible `q` for these fixed revenue curves, not the objective at one vector `q`, and
+`p (1 - ∏ i, (1 - saleProb (f i) (a i) (b i) p))` is the expected revenue of posting the price `p`
+to independent bidders with these densities. This transfers the upper bound to this class of
+regular densities, a subclass of the source's regular distributions; it proves no converse.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
-anonymous pricing, arXiv:1507.02615v1, Theorem 1.1 (upper bound) with Lemma 3.1. -/
+anonymous pricing, arXiv:1507.02615v1, Theorem 1.1 (upper bound) with Lemma 3.1, for this class
+of densities. -/
 theorem exAnteRevenue_le_alaeiRho_mul {ι : Type*} [Fintype ι]
     {f : ι → ℝ → ℝ} {a b : ι → ℝ} (hab : ∀ i, a i < b i) (ha : ∀ i, 0 ≤ a i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))

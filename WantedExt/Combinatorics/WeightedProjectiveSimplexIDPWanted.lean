@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexHStar
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexStabilization
 public import MathlibExt.Geometry.LatticePointEnumerator
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
@@ -314,39 +315,6 @@ public theorem_wanted eighth_three_supported_family_is_not_idp (x : Fin 3 → �
     ¬HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 7 k s x) x))
 
 /-! ## Reflexive stabilizations and Theorems 10--13 -/
-
-/-- **Higher reflexive stabilizations.** For a list of natural-number weights
-$q = (q_1, \dots, q_n)$ and a natural number $m$, the $m$th reflexive stabilization of $q$ is the
-list $\mathrm{rs}(q, m) = (1^k, q_1, \dots, q_n)$ obtained by prepending $k$ entries equal to $1$,
-where $k = \mathrm{rsn}(q) + (m - 1) \operatorname{lcm}(q)$. Here $\mathrm{rsn}(q)$ is the
-reflexive stabilization number of $q$, $\operatorname{lcm}(q)$ is the least common multiple of
-the weights (equal to $1$ for the empty list), and the subtraction $m - 1$ is truncated at $0$,
-so $\mathrm{rs}(q, 0) = \mathrm{rs}(q, 1)$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 10. -/
-public noncomputable def reflexiveStabilizationAt (q : List ℕ) (m : ℕ) : List ℕ :=
-  List.replicate (reflexiveStabilizationNumber q + (m - 1) * weightLcm q) 1 ++ q
-
-/-- **Higher reflexive stabilizations are not IDP.** Let $q = (q_1, \dots, q_n)$ be a nonempty
-list of integers with $q_i \ge 2$ for all $i$, and let $m \ge 2$. Let $\operatorname{rsn}(q)$ be
-the least $k$ for which the weighted simplex of $(1^k, q)$, the list $q$ preceded by $k$ ones, is
-reflexive, and let
-$\operatorname{rs}(q,m) = (1^{\operatorname{rsn}(q) + (m-1)\operatorname{lcm}(q)}, q)$ be the
-$m$th reflexive stabilization. Then the weighted simplex $\Delta_{(1,\operatorname{rs}(q,m))}$,
-the convex hull of the standard basis vectors and $-\operatorname{rs}(q,m)$, does not have the
-integer decomposition property.
-
-Nonemptiness is the paper's $q \in \mathbb{Z}^n_{\ge 1}$, $n \ge 1$: for the empty list,
-$\operatorname{rs}((),2) = (1)$ gives the interval $[-1,1]$, which has IDP.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 10. -/
-public theorem_wanted higher_reflexive_stabilizations_not_idp (q : List ℕ)
-    (hne : q ≠ []) (hq : ∀ a ∈ q, 2 ≤ a) (m : ℕ) (hm : 2 ≤ m) :
-    ¬HasIDP (weightedSimplexList (reflexiveStabilizationAt q m))
 
 /-- **Large reflexive stabilizations of weights at least $2$ with lcm at least $3$ are not
 $h^\ast$-unimodal.** Let $q = (q_1, \dots, q_n)$ be a list of natural numbers with $q_i \ge 2$

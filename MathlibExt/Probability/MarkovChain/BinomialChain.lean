@@ -92,9 +92,10 @@ nowhere lowering (raising) them, gives a positive (negative) derivative at every
 ## References
 
 * T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, *Moran-type bounds for the fixation
-  probability in a frequency-dependent Wright–Fisher model*, arXiv:1609.00838 (2016), Lemma 3.3,
-  Theorem 3.4, Proposition 3.6 and Corollary 3.7, with their proofs in Section 5; published in
-  J. Math. Biol. 76 (2018), 1–35.
+  probability in a frequency-dependent Wright–Fisher model*, J. Math. Biol. 76 (2018), 1–35,
+  <https://doi.org/10.1007/s00285-017-1137-2>: Lemma 1 (proved in Section 5.1), Theorem 4
+  (derived from it in Section 3.3) and Proposition 2 (proved in Section 5.3, through
+  Proposition 3).
 * P. A. P. Moran, *The survival of a mutant gene under selection. II*, J. Austral. Math. Soc. 1
   (1960), 485–491, from which Chumley et al. take the inequalities and the constants `ρ`, `θ`.
 -/
@@ -109,9 +110,9 @@ namespace MathlibExt.Probability.BinomialChain
 parameters `ξ : Fin (N + 1) → ℝ`, the entry from `i` to `j` is
 `C(N, j) (ξ i)^j (1 - ξ i)^(N - j)`, for every real `ξ`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Section 2 (the Wright–Fisher transition kernel) and Section 3.3 (the `(N, ξ)`-binomial
-processes). -/
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, Section 2, Eq. (2) (the Wright–Fisher transition kernel) and Section 3.3 (the
+`(N, ξ)`-binomial processes). -/
 noncomputable def matrix (N : ℕ) (ξ : Fin (N + 1) → ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   fun i j => (N.choose j : ℝ) * ξ i ^ (j : ℕ) * (1 - ξ i) ^ (N - j)
 
@@ -122,7 +123,8 @@ exist.
 
 Source: D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
 Section 9.2 (absorption probabilities); T. Chumley, O. Aydogmus, A. Matzavinos and
-A. Roitershtein, arXiv:1609.00838 (2016), Section 2 (the fixation probability `p_N(i)`). -/
+A. Roitershtein, J. Math. Biol. 76 (2018), 1–35, Section 2, Eq. (3) (the fixation probability
+`p_N(i)`). -/
 noncomputable def fixationProb (N : ℕ) (ξ : Fin (N + 1) → ℝ) (i : Fin (N + 1)) : ℝ :=
   limUnder atTop fun n => (matrix N ξ ^ n) i (Fin.last N)
 
@@ -130,9 +132,9 @@ noncomputable def fixationProb (N : ℕ) (ξ : Fin (N + 1) → ℝ) (i : Fin (N 
 binomial chain on `{0, …, N}`: `ξ 0 = 0`, `ξ N = 1`, and `0 < ξ i < 1` at every interior state
 `0 < i < N`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Section 5.3, condition (i) of the comparison proposition in the proof of Corollary 3.7
-(`ξ_0 = 0`, `ξ_N = 1`, interior values in `(0, 1)`). -/
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, Section 5.3, condition (i) of Proposition 3, in the proof of Proposition 2 (`ξ_0 = 0`,
+`ξ_N = 1`, interior values in `(0, 1)`). -/
 structure IsAbsorbing (N : ℕ) (ξ : Fin (N + 1) → ℝ) : Prop where
   zero : ξ 0 = 0
   last : ξ (Fin.last N) = 1
@@ -361,8 +363,8 @@ private theorem fixationProb_le_of_superharmonic (hξ : IsAbsorbing N ξ) {v : F
 `γ + (1 - γ) u = u + γ (1 - u)` is positive, and dividing by it gives
 `1 - (1 - ρ) u / (u + γ (1 - u)) ≤ ρ^u` for `ρ = e^{-2(1-γ)}`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-proof of Lemma 3.3 (Section 5.1), which takes the inequality and the constant `ρ` from
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, proof of Lemma 1 (Section 5.1), which takes the inequality and the constant `ρ` from
 P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491. Derived here from the concavity of
 `t ↦ t e^{-2t}` on `(-∞, 1]` (`Real.concaveOn_mul_exp_neg_mul`) between `γ` and `1`. -/
 theorem moran_lower_ineq {γ u : ℝ} (hγ1 : γ ≤ 1) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
@@ -398,8 +400,8 @@ theorem moran_lower_ineq {γ u : ℝ} (hγ1 : γ ≤ 1) (hu0 : 0 ≤ u) (hu1 : u
 `α + (1 - α) u = u + α (1 - u)`, it says `θ^u ≤ 1 - (1 - θ) u / (u + α (1 - u))` for
 `θ = e^{-2(1-α)/α}`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-proof of Lemma 3.3 (Section 5.1), which takes the inequality and the constant `θ` from
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, proof of Lemma 1 (Section 5.1), which takes the inequality and the constant `θ` from
 P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491. Derived here from the convexity of
 `t ↦ t e^{-2t/α}` on `[α, ∞)` (`Real.convexOn_mul_exp_neg_mul`) between `α` and `1`. -/
 theorem moran_upper_ineq {α u : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
@@ -446,8 +448,8 @@ private theorem envelope_eq {i N : ℕ} (hi0 : 0 < i) (hiN : i < N) (γ : ℝ) :
 state `0 < i < N` with `i / (i + (N - i) γ) ≤ ξ i ≤ 1`, the binomial chain satisfies
 `∑_j P(i, j) ρ^j ≤ ρ^i`, that is `E[ρ^{X'} | X = i] ≤ ρ^i`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Lemma 3.3(a), (c); derived here from the generating function
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, Lemma 1(a), (c), with Eq. (17); derived here from the generating function
 (`MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow`) and Moran's lower inequality
 (`MathlibExt.Probability.BinomialChain.moran_lower_ineq`) at `u = i / N`. -/
 theorem sum_matrix_mul_pow_le {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) {i : Fin (N + 1)}
@@ -493,8 +495,8 @@ theorem sum_matrix_mul_pow_le {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) {i : Fi
 state `0 < i < N` with `ξ i ≤ i / (i + (N - i) α)`, the binomial chain satisfies
 `θ^i ≤ ∑_j P(i, j) θ^j`, that is `θ^i ≤ E[θ^{X'} | X = i]`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Lemma 3.3(b), (c); derived here from the generating function
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, Lemma 1(b), (c), with Eq. (17); derived here from the generating function
 (`MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow`) and Moran's upper inequality
 (`MathlibExt.Probability.BinomialChain.moran_upper_ineq`) at `u = i / N`. -/
 theorem pow_le_sum_matrix_mul_pow {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {i : Fin (N + 1)}
@@ -544,8 +546,8 @@ suppose `i / (i + (N - i) γ) ≤ ξ i` at every interior state `0 < i < N`: the
 first type at least as strongly as the Wright–Fisher chain with constant fitness ratio `γ`. Then
 with `ρ = e^{-2(1-γ)}`, `(1 - ρ^i) / (1 - ρ^N) ≤ fixationProb N ξ i` for every state `i`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Theorem 3.4 (lower bound), proved there by optional stopping; derived here without optional
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, Theorem 4 (lower bound), proved there by optional stopping; derived here without optional
 stopping, by comparing the subharmonic function `(1 - ρ^j) / (1 - ρ^N)` with the fixation
 probability (`Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic`). -/
 theorem one_sub_pow_div_le_fixationProb (hξ : IsAbsorbing N ξ) {γ : ℝ} (hγ0 : 0 < γ)
@@ -577,8 +579,8 @@ suppose `ξ i ≤ i / (i + (N - i) α)` at every interior state `0 < i < N`: the
 first type at most as strongly as the Wright–Fisher chain with constant fitness ratio `α`. Then
 with `θ = e^{-2(1-α)/α}`, `fixationProb N ξ i ≤ (1 - θ^i) / (1 - θ^N)` for every state `i`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Theorem 3.4 (upper bound), proved there by optional stopping; derived here without optional
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, Theorem 4 (upper bound), proved there by optional stopping; derived here without optional
 stopping, by comparing the superharmonic function `(1 - θ^j) / (1 - θ^N)` with the fixation
 probability (`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`). -/
 theorem fixationProb_le_one_sub_pow_div (hξ : IsAbsorbing N ξ) {α : ℝ} (hα0 : 0 < α)
@@ -680,8 +682,8 @@ private theorem fixationProb_ofNat_lt (hξ : IsAbsorbing N ξ) :
 binomial chain on `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`) and
 is strictly increasing, then `fixationProb N ξ` is strictly increasing on `{0, …, N}`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Corollary 3.7(ii); derived here from the first-step equations `p i = E[p(X') | X = i]` at every
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018), 1–35,
+Proposition 2(ii); derived here from the first-step equations `p i = E[p(X') | X = i]` at every
 state and the strict increase of binomial expectations of a nondecreasing nonconstant function
 (`ProbabilityTheory.strictMonoOn_sum_binomial_mul`). -/
 theorem strictMono_fixationProb (hξ : IsAbsorbing N ξ) (hmono : StrictMono ξ) :
@@ -751,8 +753,8 @@ absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`) for every `t` nea
 `t ↦ ξ t i` differentiable at `t₀` for every state `i`. Then for every state `i`,
 `t ↦ fixationProb N (ξ t) i` is differentiable at `t₀`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-proof of Corollary 3.7(i), by the implicit function theorem; derived here from the
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018), 1–35,
+proof of Proposition 2(i) (Section 5.3), by the implicit function theorem; derived here from the
 differentiability of absorption probabilities (`Matrix.hasDerivAt_limUnder_pow_apply`). -/
 theorem exists_hasDerivAt_fixationProb {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
     {ξ' : Fin (N + 1) → ℝ} (hev : ∀ᶠ t in 𝓝 t₀, IsAbsorbing N (ξ t))
@@ -768,13 +770,13 @@ family of success probabilities of binomial chains on `{0, …, N}` that are abs
 `ξ' k ≥ 0` at every interior state `0 < k < N` and `ξ' k₀ > 0` at some interior state `k₀`, then
 at every interior state `i`, `t ↦ fixationProb N (ξ t) i` has a positive derivative at `t₀`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Corollary 3.7(i) and its proof, through a coupling result after G. L. O'Brien, Ann. Probab. 3
-(1975), 80–88; derived here without a coupling: the derivatives vanish at `0` and `N` and satisfy
-`D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j` with `Φ' > 0`
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018), 1–35,
+Proposition 2(i) and its proof (Section 5.3), through its Proposition 3, after G. L. O'Brien, Ann.
+Probab. 3 (1975), 80–88; derived here without a coupling: the derivatives vanish at `0` and `N` and
+satisfy `D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j` with `Φ' > 0`
 (`ProbabilityTheory.sum_sub_mul_binomial_pos`), so they are superharmonic and lie above `0`
-(`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`), and every interior state moves to `k₀`
-in one step. -/
+(`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`), and every interior state moves to `k₀` in
+one step. -/
 theorem exists_hasDerivAt_fixationProb_pos {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
     {ξ' : Fin (N + 1) → ℝ} (hev : ∀ᶠ t in 𝓝 t₀, IsAbsorbing N (ξ t))
     (hξ' : ∀ i, HasDerivAt (fun t => ξ t i) (ξ' i) t₀) (hmono : Monotone (ξ t₀))
@@ -828,8 +830,8 @@ family of success probabilities of binomial chains on `{0, …, N}` that are abs
 `ξ' k ≤ 0` at every interior state `0 < k < N` and `ξ' k₀ < 0` at some interior state `k₀`, then
 at every interior state `i`, `t ↦ fixationProb N (ξ t) i` has a negative derivative at `t₀`.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Corollary 3.7(i); derived here from
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, Proposition 2(i); derived here from
 `MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_pos`, applied to the
 reflected family `t ↦ ξ (2 t₀ - t)`. -/
 theorem exists_hasDerivAt_fixationProb_neg {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
