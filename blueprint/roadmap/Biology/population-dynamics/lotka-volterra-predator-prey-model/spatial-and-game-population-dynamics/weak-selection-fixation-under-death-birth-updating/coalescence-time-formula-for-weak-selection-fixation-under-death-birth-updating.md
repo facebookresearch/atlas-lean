@@ -18,13 +18,13 @@ Hence $G$ amplifies weak selection (beats $K_N$ for all $r$ in some interval $(a
 
 **Example.** For the star with $n$ leaves ($N = n+1$), $\tau_{\mathrm{hub}} = \tau_{\mathrm{leaf}} = N_{\mathrm{eff}} = 4n/(n+1) < N$ for $n \ge 2$, so the star suppresses weak selection and $\rho(1+\delta) = 1/N + \delta(N-2)/N^2 + O(\delta^2)$.
 
-## Depends on
-
-- [Average fixation equals Moran fixation on isothermal graphs (Birth-death updating)](../../../isothermal-theorem-for-evolutionary-graph-dynami/average-fixation-eq-moran-fixation.md)
-
 ## Expansion
 
 Under neutral drift $p_{ij}$ is the probability that $j$ reproduces given that $i$ dies, so ancestral lineages are random walks on $G$ and the neutral identity-by-descent structure is encoded by the $\tau_{ij}$. Differentiating the fixation probability at $\delta = 0$ reduces to a neutral expectation of the change in a reproductive-value-weighted mutant frequency, where vertex $i$ has reproductive value proportional to $\pi_i$; evaluating that expectation with the coalescence-time recursion, Eq. for $\tau_i$ and Kac's identity yields the first-order coefficient $(N_{\mathrm{eff}}-2)/(2N)$. Comparing with the expansion for $K_N$ gives the amplifier/suppressor criterion. The computation needs only an $O(N^2)$ linear system instead of the $O(2^N)$ Markov chain.
+
+Statement prerequisites:
+
+- [Average fixation equals Moran fixation on isothermal graphs (Birth-death updating)](../../../isothermal-theorem-for-evolutionary-graph-dynami/average-fixation-eq-moran-fixation.md)
 
 ## Sources
 
