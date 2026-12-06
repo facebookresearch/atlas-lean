@@ -186,18 +186,19 @@ private theorem sum_eq_add_add [AddCommMonoid R] (s : Fin 3 → R) (i : Fin 3) :
   · change s 0 + s 1 + s 2 = s 2 + s 0 + s 1
     abel
 
-/-- **Replicated three-party sharing: two parties hold every share, and one party's pair is
-uniform.** Let $R$ be a finite abelian group and let $x \in R$.
+/-- **Replicated sharing: two parties hold every share, and one party's pair is uniform.** Let $R$
+be a finite abelian group and let $x \in R$. Parties and shares are indexed modulo $3$.
 * For every two distinct parties $i \ne i'$ there is a map that recovers every triple of shares
   $s$ from the pairs $(s_i, s_{i+1})$ and $(s_{i'}, s_{i'+1})$.
-* For every party $i$, when $s$ is drawn from the sharing of $x$, the pair $(s_i, s_{i+1})$ is
-  uniform on $R \times R$, so its distribution is the same for every $x$.
+* For every party $i$, when the triple $s$ is drawn uniformly among those with
+  $s_0 + s_1 + s_2 = x$, the pair $(s_i, s_{i+1})$ is uniform on $R \times R$, so its
+  distribution is the same for every $x$.
 
-Source: the sharing is that of Wagh et al., *Falcon*, Proceedings on Privacy Enhancing
-Technologies 2021(1), §3.1, p. 193; both properties are derived here. Evans, Kolesnikov and
-Rosulek, *A Pragmatic Introduction to Secure Multi-Party Computation*, NOW Publishers (2018),
-§7.1.2, p. 129 in the authors' copy (version of June 11, 2022), state that two of the three shares
-of an additive sharing perfectly hide the secret from the party that holds them. -/
+Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.1,
+p. 193, for the sharing; both properties are derived here. Evans, Kolesnikov and Rosulek,
+*A Pragmatic Introduction to Secure Multi-Party Computation*, NOW Publishers (2018), §7.1.2,
+p. 129 in the authors' copy (version of June 11, 2022), state that two of the three shares of an
+additive sharing perfectly hide the secret from the party that holds them. -/
 theorem shareDist_spec [AddCommGroup R] [Fintype R] [DecidableEq R] (x : R) :
     (∀ i i' : Fin 3, i ≠ i' →
       ∃ f : R × R → R × R → Fin 3 → R, ∀ s : Fin 3 → R, f (pair s i) (pair s i') = s) ∧
@@ -225,11 +226,12 @@ theorem shareDist_spec [AddCommGroup R] [Fintype R] [DecidableEq R] (x : R) :
         fin_cases i <;> simp
       · fin_cases i <;> simp [pair]
 
-/-- **Local linear combination of replicated sharings.** Let $R$ be a commutative ring and let
-$a, b, c \in R$. For all triples of shares $x$ and $y$, the entries of `linComb a b c x y` sum to
-$a(x_0 + x_1 + x_2) + b(y_0 + y_1 + y_2) + c$. There is a map $g$ such that for all $x$, $y$ and
-every party $i$, the pair of party $i$ in `linComb a b c x y` is $g$ applied to $i$ and to the
-pairs of party $i$ in $x$ and in $y$.
+/-- **Linear combinations of replicated sharings are computed locally.** Let $R$ be a commutative
+ring and let $a, b, c \in R$. For triples of shares $x$ and $y$, let $w$ be the triple with
+$w_j = a x_j + b y_j$, plus $c$ for $j = 0$. Then
+$w_0 + w_1 + w_2 = a(x_0 + x_1 + x_2) + b(y_0 + y_1 + y_2) + c$, and there is a map $g$ such
+that $(w_i, w_{i+1}) = g(i, (x_i, x_{i+1}), (y_i, y_{i+1}))$ for all $x$, $y$ and every party $i$,
+indices modulo $3$.
 
 Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2
 (linear operations), p. 193, which states it for shares modulo $m$. -/
@@ -243,17 +245,18 @@ theorem linComb_spec [CommRing R] (a b c : R) :
   simp
   ring
 
-/-- **Multiplication of replicated sharings with resharing.** Let $R$ be a commutative ring and let
-$x$ and $y$ be triples of shares, with local products $z$.
+/-- **Multiplication of replicated sharings: the product and its fresh sharing.** Let $R$ be a
+commutative ring, let $x$ and $y$ be triples of shares and let
+$z_i = x_iy_i + x_{i+1}y_i + x_iy_{i+1}$, indices modulo $3$.
 * $z_0 + z_1 + z_2 = \sum_{j, j'} x_j y_{j'}$, a sum in which each of the nine products occurs
   once, and $z_0 + z_1 + z_2 = (x_0 + x_1 + x_2)(y_0 + y_1 + y_2)$.
 * There is a map $g$ such that $z_i = g((x_i, x_{i+1}), (y_i, y_{i+1}))$ for all $x$, $y$ and
   every party $i$.
-* For every triple $\alpha$ with $\alpha_0 + \alpha_1 + \alpha_2 = 0$, the entries
-  $z_i + \alpha_i$ of the reshared triple sum to $(x_0 + x_1 + x_2)(y_0 + y_1 + y_2)$.
-* If $R$ is finite and $\alpha$ is drawn from the sharing of $0$, the uniform distribution on the
-  triples that sum to $0$, the reshared triple is distributed as the sharing of
-  $(x_0 + x_1 + x_2)(y_0 + y_1 + y_2)$.
+* For every triple $\alpha$ with $\alpha_0 + \alpha_1 + \alpha_2 = 0$, the reshared values
+  $z_i + \alpha_i$ sum to $(x_0 + x_1 + x_2)(y_0 + y_1 + y_2)$.
+* If $R$ is finite and $\alpha$ is drawn uniformly among the triples that sum to $0$, the triple
+  $(z_i + \alpha_i)_i$ is uniform among the triples that sum to
+  $(x_0 + x_1 + x_2)(y_0 + y_1 + y_2)$: it is distributed as a sharing of the product.
 
 Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2
 ($\Pi_{\mathrm{Mult}}$), p. 193, which states for shares modulo $m$ that the parties compute the
