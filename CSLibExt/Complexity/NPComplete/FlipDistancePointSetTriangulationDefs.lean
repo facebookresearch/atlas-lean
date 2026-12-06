@@ -50,14 +50,6 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. An integer coordinate is a pair
 `(p, q)` of naturals standing for `p - q`; numbers use the canonical binary encoding.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `flipDistancePointSetTriangulationDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `flipDistancePointSetTriangulationDec` from SAT (`Cslib.CookLevin.satDec`), which is already
-proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
-turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
-membership into NP-completeness.
-
 Source:
 A. Lubiw and V. Pathak, "Flip distance between two triangulations of a point set is
 NP-complete", Computational Geometry 49 (2015), 17-23, doi:10.1016/j.comgeo.2014.11.001

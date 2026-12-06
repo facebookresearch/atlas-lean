@@ -34,12 +34,13 @@ permutation `σ` giving each vertex its position, and `u` precedes `v` in it whe
 The ISGCI classes for fixed `d` are nested (dimension `3` inside dimension `4`, "by
 definition"), so the class is read as dimension at most `d`.
 
-Yannakakis (1982) proved that deciding whether a poset has dimension at most `d` is NP-complete
-for every fixed `d ≥ 3`. Since the dimension of a poset depends only on its comparability graph
-(Trotter, Moore and Sumner 1976) and comparability graphs can be recognized in polynomial time,
-the same holds for this graph problem; ISGCI records it as NP-complete with Yannakakis's paper as
-the reference. For `d ≤ 2` the problem is polynomial (dimension at most `2` posets have the
-permutation graphs as comparability graphs), so the theorem assumes `d ≥ 3`.
+Yannakakis (1982) proved that deciding whether a poset has dimension at most `d` is NP-complete for
+every fixed `d ≥ 3`. Since the dimension of a poset depends only on its comparability graph
+(Trotter, Moore and Sumner 1976) and comparability graphs can be recognized in polynomial time, the
+same holds for this graph problem; ISGCI records it as NP-complete with Yannakakis's paper as the
+reference. For `d ≤ 2` the problem is polynomial (dimension at most `2` posets have the permutation
+graphs as comparability graphs), so the statements of `ComparabilityGraphDimensionRecognitionWanted`
+assume `d ≥ 3`.
 
 The graph is given by an edge list on `Fin n`. Isolated vertices do not change the answer for
 `d ≥ 2` (an element incomparable to all others can be appended to a realizer: put it last in one
