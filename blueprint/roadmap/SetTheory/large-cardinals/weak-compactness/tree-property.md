@@ -1,13 +1,10 @@
 # Tree property
 
-An infinite cardinal $\kappa$ has the *tree property* if there is no [$\kappa$-Aronszajn tree](../../infinitary-combinatorics/aronszajn-suslin-and-special-trees/aronszajn-trees/kappa-aronszajn-tree.md): every tree of height $\kappa$ all of whose levels have cardinality less than $\kappa$ has a chain of cardinality $\kappa$.
+Fix a universe of types. A cardinal $\kappa$ in this universe has the *tree property* if $\kappa$ is infinite and no well-founded partial order on a type in that universe is a [$\kappa$-Aronszajn tree](../../infinitary-combinatorics/aronszajn-suslin-and-special-trees/aronszajn-trees/kappa-aronszajn-tree.md).
 
-By Kőnig's lemma $\aleph_0$ has the tree property. Since there is an Aronszajn tree, $\aleph_1$ does not, and no singular cardinal has it. An uncountable cardinal is weakly compact if and only if it is inaccessible and has the tree property.
-
-## Depends on
-
-- [$\kappa$-Aronszajn tree](../../infinitary-combinatorics/aronszajn-suslin-and-special-trees/aronszajn-trees/kappa-aronszajn-tree.md)
+For the characterization by chains, see [Tree property in terms of chains](has-tree-property-iff.md).
 
 ## Sources
 
-- J. D. Monk, *Notes on Set Theory*, lecture notes, University of Colorado Boulder, edition of July 22, 2024, <http://euclid.colorado.edu/~monkd/full.pdf>: Chapter 26, the definition of the tree property before Lemma 26.6; Chapter 22, Theorems 22.1, 22.2 and 22.3.
+- J. D. Monk, *Notes on Set Theory*, July 22, 2024, [Chapter 26](https://euclid.colorado.edu/~monkd/full.pdf), definition of the tree property preceding Lemma 26.6.
+- [`MetaMathlibExt.HasTreeProperty`](https://github.com/facebookresearch/atlas-lean/blob/0da66c1f084735bec7271ba9366a689fd3509d33/MathlibExt/SetTheory/Cardinal/LargeCardinal/TreeProperty.lean#L36).
