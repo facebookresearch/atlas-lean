@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.NegativePellSequences
 public import MathlibExt.NumberTheory.NegativePellEvenQuotientGcd
 public import MathlibExt.NumberTheory.RationalBisectorParametrization
 public import MathlibExt.NumberTheory.NegativePellAdditionFormulas
+public import MathlibExt.NumberTheory.GeneralPellBisectorsExistsStrictlyPrimitiveDvdIffSplit
 
 namespace MetaMathlibExt
 
@@ -185,28 +186,6 @@ public theorem_wanted strictlyPrimitive_pow (d : ℤ) (hd : 1 < d) (hsq : Square
     (hp : p.Prime) (hp2 : p ≠ 2) (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (a : ℤ√d)
     (ha : IsCoprime a.re (d * a.im)) (hN : |a.norm| = (p : ℤ) ^ m) :
     IsCoprime (a ^ n).re (d * (a ^ n).im) ∧ |(a ^ n).norm| = (p : ℤ) ^ (m * n)
-
-/-- **Strictly primitive solutions modulo p and splitting of p.** Let $d > 1$ be a square-free
-integer, let $K$ be a number field of degree $2$ over $\mathbb{Q}$ containing an element $s$ with
-$s^2 = d$ (so $K = \mathbb{Q}(\sqrt d)$), and let $p$ be a prime such that $p \ne 2$, or
-$d \equiv 1 \pmod 8$, or $d \equiv 2 \pmod 4$. Then there are integers $x, y$ with $x$ and $dy$
-coprime and $p \mid x^2 - dy^2$ if and only if $p$ splits in $K$, that is, exactly two prime
-ideals of the ring of integers of $K$ lie over $p$.
-
-In the paper's terms: $|x^2 - dy^2| = z$ has a strictly primitive integral solution for some
-multiple $z$ of $p$ exactly when $p$ splits. The paper requires only $p \ne 2$ or
-$d \not\equiv 5 \pmod 8$; for $d \equiv 3 \pmod 4$ and $p = 2$ its statement fails: for $d = 3$,
-$(x, y) = (1, 1)$ gives $|1 - 3| = 2$ with $\gcd(1, 3) = 1$, while $2$ ramifies in
-$\mathbb{Q}(\sqrt 3)$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 7
-(`integers-2024-A111-thm-7`). -/
-public theorem_wanted exists_strictlyPrimitive_dvd_iff_split (d : ℤ) (hd : 1 < d)
-    (hsq : Squarefree d) (K : Type*) [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
-    (s : K) (hs : s ^ 2 = d) (p : ℕ) (hp : p.Prime) (h2 : p ≠ 2 ∨ d % 8 = 1 ∨ d % 4 = 2) :
-    (∃ x y : ℤ, IsCoprime x (d * y) ∧ (p : ℤ) ∣ x ^ 2 - d * y ^ 2) ↔
-      ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2
 
 /-- **Strictly primitive primes are the split primes.** Let $d > 1$ be a square-free integer, let
 $K$ be any number field of degree $2$ over $\mathbb{Q}$ containing an element $s$ with $s^2 = d$,

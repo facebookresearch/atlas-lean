@@ -198,13 +198,9 @@ theorem delay_le_hdev {R R' α β : ℝ≥0 → ℝ≥0}
     exact iInf_le
       (fun u : { τ' : ℝ≥0 // R t ≤ R' (t + τ') } => (u.val : ℝ≥0∞))
       (⟨τ, hRt⟩ : { τ' : ℝ≥0 // R t ≤ R' (t + τ') })
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨c, hcl, hcr⟩ := exists_between hcon
-  have hc_top : c ≠ ⊤ := ne_of_lt (lt_of_lt_of_le hcr le_top)
-  obtain ⟨r, hr⟩ : ∃ r : ℝ≥0, (r : ℝ≥0∞) = c :=
-    ⟨c.toNNReal, ENNReal.coe_toNNReal hc_top⟩
-  subst hr
+  refine ENNReal.le_of_forall_nnreal_lt fun r hr => ?_
+  by_contra hcl
+  push Not at hcl
   have hunif : ∀ s, α s ≤ β (s + r) := by
     intro s
     have hs : (⨅ u : { τ : ℝ≥0 // α s ≤ β (s + τ) }, (u.val : ℝ≥0∞)) <
@@ -227,7 +223,7 @@ theorem delay_le_hdev {R R' α β : ℝ≥0 → ℝ≥0}
     calc α s ≤ β (s + τ) := hτ
       _ ≤ β (s + r) :=
           hβ.1 (add_le_add le_rfl (ENNReal.coe_le_coe.mp (le_of_lt hτr)))
-  exact absurd (key r hunif) (not_le_of_gt hcr)
+  exact absurd (key r hunif) (not_le_of_gt hr)
 
 /-- Upper-bound direction for convolution: every `s ≤ t` term bounds it. -/
 theorem minPlusConv_le {f g : ℝ≥0 → ℝ≥0} {t s : ℝ≥0} (h : s ≤ t) :
@@ -283,6 +279,11 @@ private theorem rateLatency_eq (R T s : ℝ≥0) :
   show R * max (s - T) 0 = R * (s - T)
   rw [max_eq_left zero_le]
 
+/-- If `a ≤ b`, then `b * t` splits as `a * t + (b - a) * t`. -/
+private theorem mul_eq_add_tsub_mul {a b : ℝ≥0} (h : a ≤ b) (t : ℝ≥0) :
+    b * t = a * t + (b - a) * t := by
+  rw [← add_mul, add_tsub_cancel_of_le h]
+
 private theorem vdev_T0_wit (r b R y s : ℝ≥0) (h : r ≤ R) (hyb : y < b)
     (hsne : s ≠ 0) (hsmall : (R - r) * s ≤ b - y) :
     (y : ℝ≥0∞) ≤ ((tokenBucket r b s : ℝ≥0∞)
@@ -290,17 +291,12 @@ private theorem vdev_T0_wit (r b R y s : ℝ≥0) (h : r ≤ R) (hyb : y < b)
   rw [tokenBucket_ne_zero _ _ _ hsne, rateLatency_eq, tsub_zero,
     ← ENNReal.coe_sub]
   apply ENNReal.coe_le_coe.mpr
-  have hRdecomp : ∀ t : ℝ≥0, R * t = r * t + (R - r) * t := by
-    intro t
-    have hRR : r + (R - r) = R := add_tsub_cancel_of_le h
-    conv_lhs => rw [← hRR]
-    exact add_mul _ _ _
   have hside : R * s ≤ r * s + b := by
-    calc R * s = r * s + (R - r) * s := hRdecomp s
+    calc R * s = r * s + (R - r) * s := mul_eq_add_tsub_mul h s
       _ ≤ r * s + (b - y) := add_le_add le_rfl hsmall
       _ ≤ r * s + b := add_le_add le_rfl tsub_le_self
   apply (le_tsub_iff_left hside).mpr
-  calc R * s + y = r * s + (R - r) * s + y := by rw [hRdecomp]
+  calc R * s + y = r * s + (R - r) * s + y := by rw [mul_eq_add_tsub_mul h s]
     _ = r * s + ((R - r) * s + y) := add_assoc _ _ _
     _ ≤ r * s + ((b - y) + y) := add_le_add le_rfl (add_le_add hsmall le_rfl)
     _ = r * s + b := by
@@ -329,9 +325,9 @@ theorem vdev_tokenBucket_rateLatency {r b R T : ℝ≥0} (h : r ≤ R) :
         have hRT : r * (s - T) ≤ R * (s - T) :=
           mul_le_mul_of_nonneg_right h zero_le
         have hdecomp : r * s = r * (s - T) + r * T := by
-          have hle : T ≤ s := le_of_lt hsT
-          calc r * s = r * ((s - T) + T) := by rw [tsub_add_cancel_of_le hle]
-            _ = r * (s - T) + r * T := mul_add _ _ _
+          calc r * s = s * r := mul_comm r s
+            _ = T * r + (s - T) * r := mul_eq_add_tsub_mul (le_of_lt hsT) r
+            _ = r * (s - T) + r * T := by ac_rfl
         rw [← ENNReal.coe_add]
         apply ENNReal.coe_le_coe.mpr
         calc r * s + b = r * (s - T) + r * T + b := by rw [hdecomp]
@@ -341,31 +337,15 @@ theorem vdev_tokenBucket_rateLatency {r b R T : ℝ≥0} (h : r ≤ R) :
   · by_cases hT0 : T = 0
     · subst hT0
       rw [mul_zero, add_zero]
-      by_contra hcon
-      push Not at hcon
-      obtain ⟨c, hcl, hcr⟩ := exists_between hcon
-      have hc_top : c ≠ ⊤ := ne_of_lt (lt_of_lt_of_le hcr le_top)
-      obtain ⟨y, hy⟩ : ∃ y : ℝ≥0, (y : ℝ≥0∞) = c :=
-        ⟨c.toNNReal, ENNReal.coe_toNNReal hc_top⟩
-      subst hy
-      have hyb : y < b := ENNReal.coe_lt_coe.mp hcr
+      refine ENNReal.le_of_forall_nnreal_lt fun y hy => ?_
+      have hyb : y < b := ENNReal.coe_lt_coe.mp hy
       have hδpos : (0 : ℝ≥0) < b - y := tsub_pos_of_lt hyb
-      have hRr : (0 : ℝ≥0) < R - r + 1 := by positivity
-      have hspos : (0 : ℝ≥0) < (b - y) / (R - r + 1) := div_pos hδpos hRr
-      have hsne : (b - y) / (R - r + 1) ≠ 0 := ne_of_gt hspos
-      have hsmall : (R - r) * ((b - y) / (R - r + 1)) ≤ b - y := by
-        rw [← mul_div_assoc, div_le_iff₀ hRr]
-        calc (R - r) * (b - y) = (b - y) * (R - r) := mul_comm _ _
-          _ ≤ (b - y) * (R - r + 1) :=
-              mul_le_mul_of_nonneg_left (le_add_right le_rfl) zero_le
-      have hwit : (y : ℝ≥0∞) ≤ ((tokenBucket r b ((b - y) / (R - r + 1)) : ℝ≥0∞)
-          - (rateLatency R 0 ((b - y) / (R - r + 1)) : ℝ≥0∞)) :=
-        vdev_T0_wit r b R y _ h hyb hsne hsmall
-      have hle : (y : ℝ≥0∞) ≤ vdev (tokenBucket r b) (rateLatency R 0) :=
-        le_trans hwit (le_iSup (fun s : ℝ≥0 =>
-          ((tokenBucket r b s : ℝ≥0∞) - (rateLatency R 0 s : ℝ≥0∞)))
-          ((b - y) / (R - r + 1)))
-      exact (not_le_of_gt hcl) hle
+      obtain ⟨s, hspos, hsmall⟩ := exists_pos_mul_lt hδpos (R - r)
+      have hwit : (y : ℝ≥0∞) ≤ ((tokenBucket r b s : ℝ≥0∞)
+          - (rateLatency R 0 s : ℝ≥0∞)) :=
+        vdev_T0_wit r b R y s h hyb (ne_of_gt hspos) (le_of_lt hsmall)
+      exact le_trans hwit (le_iSup (fun s : ℝ≥0 =>
+        ((tokenBucket r b s : ℝ≥0∞) - (rateLatency R 0 s : ℝ≥0∞))) s)
     · have hterm : ((tokenBucket r b T : ℝ≥0∞) - (rateLatency R T T : ℝ≥0∞))
           = ((b + r * T : ℝ≥0) : ℝ≥0∞) := by
         rw [tokenBucket_ne_zero _ _ _ hT0, rateLatency_eq, tsub_self, mul_zero,
@@ -377,6 +357,15 @@ theorem vdev_tokenBucket_rateLatency {r b R T : ℝ≥0} (h : r ≤ R) :
             le_iSup (fun s : ℝ≥0 =>
               ((tokenBucket r b s : ℝ≥0∞) - (rateLatency R T s : ℝ≥0∞))) T
 
+/-- For `R ≤ r`, the sum `R * u + (r - R) * u` is at most `r * (T + u) + b`. -/
+private theorem split_rate_le (r b R T u : ℝ≥0) (hle : R ≤ r) :
+    R * u + (r - R) * u ≤ r * (T + u) + b := by
+  calc R * u + (r - R) * u = r * u := (mul_eq_add_tsub_mul hle u).symm
+    _ ≤ r * u + (r * T + b) := le_add_right le_rfl
+    _ = r * (T + u) + b := by
+        rw [mul_add]
+        ac_rfl
+
 private theorem vdev_top_wit (r b R T M u : ℝ≥0) (hle : R ≤ r)
     (hsne : T + u ≠ 0) (hreach : M ≤ (r - R) * u) :
     (M : ℝ≥0∞) ≤ ((tokenBucket r b (T + u) : ℝ≥0∞)
@@ -384,23 +373,12 @@ private theorem vdev_top_wit (r b R T M u : ℝ≥0) (hle : R ≤ r)
   rw [tokenBucket_ne_zero _ _ _ hsne, rateLatency_eq,
     add_tsub_cancel_left T u, ← ENNReal.coe_sub]
   apply ENNReal.coe_le_coe.mpr
-  have hRdecomp : ∀ t : ℝ≥0, r * t = R * t + (r - R) * t := by
-    intro t
-    have hRR : R + (r - R) = r := add_tsub_cancel_of_le hle
-    conv_lhs => rw [← hRR]
-    exact add_mul _ _ _
-  have hrew : r * (T + u) + b = r * u + (r * T + b) := by
-    rw [mul_add]
-    ac_rfl
-  have hside : R * u ≤ r * (T + u) + b := by
-    calc R * u ≤ r * u := mul_le_mul_of_nonneg_right hle zero_le
-      _ ≤ r * u + (r * T + b) := le_add_right le_rfl
-      _ = r * (T + u) + b := hrew.symm
+  have hsplit : R * u + (r - R) * u ≤ r * (T + u) + b :=
+    split_rate_le r b R T u hle
+  have hside : R * u ≤ r * (T + u) + b := le_trans (le_add_right le_rfl) hsplit
   apply (le_tsub_iff_left hside).mpr
   calc R * u + M ≤ R * u + (r - R) * u := add_le_add le_rfl hreach
-    _ = r * u := (hRdecomp u).symm
-    _ ≤ r * u + (r * T + b) := le_add_right le_rfl
-    _ = r * (T + u) + b := hrew.symm
+    _ ≤ r * (T + u) + b := hsplit
 
 /-- For `r > R` the vertical deviation of token bucket against rate latency
 is top. -/
@@ -409,21 +387,12 @@ theorem vdev_top_of_rate {r b R T : ℝ≥0} (h : R < r) :
   apply ENNReal.eq_top_of_forall_nnreal_le
   intro M
   have hpos : (0 : ℝ≥0) < r - R := tsub_pos_of_lt h
-  have hne : r - R ≠ 0 := ne_of_gt hpos
-  have hM1 : (0 : ℝ≥0) < M + 1 := by positivity
-  have hu : (0 : ℝ≥0) < (M + 1) / (r - R) := div_pos hM1 hpos
-  have hsne : T + (M + 1) / (r - R) ≠ 0 := by
-    have hpos2 : (0 : ℝ≥0) < T + (M + 1) / (r - R) := by positivity
-    exact ne_of_gt hpos2
-  have hreach : M ≤ (r - R) * ((M + 1) / (r - R)) := by
-    have heq : (r - R) * ((M + 1) / (r - R)) = M + 1 := by
-      rw [← mul_div_assoc, mul_div_cancel_left₀ _ hne]
-    rw [heq]
-    exact le_add_right le_rfl
-  have hwit := vdev_top_wit r b R T M _ (le_of_lt h) hsne hreach
+  obtain ⟨u, hu, hMu⟩ := exists_pos_lt_mul hpos M
+  have hsne : T + u ≠ 0 := by positivity
+  have hreach : M ≤ (r - R) * u := le_of_lt (hMu.trans_eq (mul_comm u (r - R)))
+  have hwit := vdev_top_wit r b R T M u (le_of_lt h) hsne hreach
   exact le_trans hwit (le_iSup (fun s : ℝ≥0 =>
-    ((tokenBucket r b s : ℝ≥0∞) - (rateLatency R T s : ℝ≥0∞)))
-    (T + (M + 1) / (r - R)))
+    ((tokenBucket r b s : ℝ≥0∞) - (rateLatency R T s : ℝ≥0∞))) (T + u))
 
 private theorem hdev_top_wit (r b R T M u τ : ℝ≥0) (hle : R ≤ r)
     (hsne : T + u ≠ 0) (hlt : R * M < (r - R) * u) (hleτ : τ ≤ M) :
@@ -433,21 +402,11 @@ private theorem hdev_top_wit (r b R T M u τ : ℝ≥0) (hle : R ≤ r)
     calc T + u + τ - T = T + (u + τ) - T := by ac_rfl
       _ = u + τ := add_tsub_cancel_left T (u + τ)
   rw [h1]
-  have hRdecomp : ∀ t : ℝ≥0, r * t = R * t + (r - R) * t := by
-    intro t
-    have hRR : R + (r - R) = r := add_tsub_cancel_of_le hle
-    conv_lhs => rw [← hRR]
-    exact add_mul _ _ _
-  have hrew : r * (T + u) + b = r * u + (r * T + b) := by
-    rw [mul_add]
-    ac_rfl
   calc R * (u + τ) ≤ R * (u + M) :=
         mul_le_mul_of_nonneg_left (add_le_add le_rfl hleτ) zero_le
     _ = R * u + R * M := mul_add _ _ _
     _ < R * u + (r - R) * u := add_lt_add_of_le_of_lt le_rfl hlt
-    _ = r * u := (hRdecomp u).symm
-    _ ≤ r * u + (r * T + b) := le_add_right le_rfl
-    _ = r * (T + u) + b := hrew.symm
+    _ ≤ r * (T + u) + b := split_rate_le r b R T u hle
 
 /-- For `r > R` the horizontal deviation of token bucket against rate latency
 is top. -/
@@ -456,26 +415,17 @@ theorem hdev_top_of_rate {r b R T : ℝ≥0} (h : R < r) :
   apply ENNReal.eq_top_of_forall_nnreal_le
   intro M
   have hpos : (0 : ℝ≥0) < r - R := tsub_pos_of_lt h
-  have hne : r - R ≠ 0 := ne_of_gt hpos
-  have hRM1 : (0 : ℝ≥0) < R * M + 1 := by positivity
-  have hu : (0 : ℝ≥0) < (R * M + 1) / (r - R) := div_pos hRM1 hpos
-  have hsne : T + (R * M + 1) / (r - R) ≠ 0 := by
-    have hpos2 : (0 : ℝ≥0) < T + (R * M + 1) / (r - R) := by positivity
-    exact ne_of_gt hpos2
-  have hlt : R * M < (r - R) * ((R * M + 1) / (r - R)) := by
-    have heq : (r - R) * ((R * M + 1) / (r - R)) = R * M + 1 := by
-      rw [← mul_div_assoc, mul_div_cancel_left₀ _ hne]
-    rw [heq]
-    exact lt_add_one _
+  obtain ⟨u, hu, hRMu⟩ := exists_pos_lt_mul hpos (R * M)
+  have hsne : T + u ≠ 0 := by positivity
+  have hlt : R * M < (r - R) * u := hRMu.trans_eq (mul_comm u (r - R))
   refine le_trans ?_ (le_iSup (fun s : ℝ≥0 => ⨅ w : { τ : ℝ≥0 //
-    tokenBucket r b s ≤ rateLatency R T (s + τ) }, (w.val : ℝ≥0∞))
-    (T + (R * M + 1) / (r - R)))
+    tokenBucket r b s ≤ rateLatency R T (s + τ) }, (w.val : ℝ≥0∞)) (T + u))
   apply le_iInf
   intro w
   by_cases hMw : M ≤ w.val
   · exact ENNReal.coe_le_coe.mpr hMw
   · push Not at hMw
-    have hcon := hdev_top_wit r b R T M _ _ (le_of_lt h) hsne hlt
+    have hcon := hdev_top_wit r b R T M u w.val (le_of_lt h) hsne hlt
       (le_of_lt hMw)
     exact absurd w.property (not_le_of_gt hcon)
 
@@ -513,14 +463,9 @@ private theorem hdev_lower_big (r b R T y s : ℝ≥0) (h : r ≤ R)
       tokenBucket r b s ≤ rateLatency R T (s + τ) }, (w.val : ℝ≥0∞) := by
   have hsne : s ≠ 0 := ne_of_gt hspos
   have hRyTle : R * (y - T) ≤ b := le_of_lt hRyT
-  have hRdecomp : ∀ t : ℝ≥0, R * t = r * t + (R - r) * t := by
-    intro t
-    have hRR : r + (R - r) = R := add_tsub_cancel_of_le h
-    conv_lhs => rw [← hRR]
-    exact add_mul _ _ _
   have hstrict2 : R * s + R * (y - T) < r * s + b := by
     calc R * s + R * (y - T) = r * s + ((R - r) * s + R * (y - T)) := by
-          rw [hRdecomp, add_assoc]
+          rw [mul_eq_add_tsub_mul h s, add_assoc]
       _ < r * s + ((b - R * (y - T)) + R * (y - T)) :=
           add_lt_add_of_le_of_lt le_rfl
             (add_lt_add_of_lt_of_le hsmall le_rfl)
@@ -584,21 +529,13 @@ theorem hdev_tokenBucket_rateLatency {r b R T : ℝ≥0} (h : r ≤ R) (hR : 0 <
         exact add_le_add (mul_le_mul_of_nonneg_right h zero_le) le_rfl
       exact iInf_le _ (⟨T + b / R, hwork⟩ : { τ : ℝ≥0 //
         tokenBucket r b s ≤ rateLatency R T (s + τ) })
-  · by_contra hcon
-    push Not at hcon
-    obtain ⟨c, hcl, hcr⟩ := exists_between hcon
-    have hc_top : c ≠ ⊤ := ne_of_lt (lt_of_lt_of_le hcr le_top)
-    obtain ⟨y, hy⟩ : ∃ y : ℝ≥0, (y : ℝ≥0∞) = c :=
-      ⟨c.toNNReal, ENNReal.coe_toNNReal hc_top⟩
-    subst hy
-    have hybR : y < T + b / R := ENNReal.coe_lt_coe.mp hcr
+  · refine ENNReal.le_of_forall_nnreal_lt fun y hy => ?_
+    have hybR : y < T + b / R := ENNReal.coe_lt_coe.mp hy
     by_cases hyT : y < T
-    · have hle : (y : ℝ≥0∞) ≤ hdev (tokenBucket r b) (rateLatency R T) :=
-        le_trans (hdev_lower_small r b R T y hyT hpos)
-          (le_iSup (fun s : ℝ≥0 => ⨅ w : { τ : ℝ≥0 //
-            tokenBucket r b s ≤ rateLatency R T (s + τ) }, (w.val : ℝ≥0∞))
-            (T - y))
-      exact (not_le_of_gt hcl) hle
+    · exact le_trans (hdev_lower_small r b R T y hyT hpos)
+        (le_iSup (fun s : ℝ≥0 => ⨅ w : { τ : ℝ≥0 //
+          tokenBucket r b s ≤ rateLatency R T (s + τ) }, (w.val : ℝ≥0∞))
+          (T - y))
     · push Not at hyT
       have hyTsub : y - T < b / R := by
         rw [tsub_lt_iff_right hyT, add_comm]
@@ -609,26 +546,9 @@ theorem hdev_tokenBucket_rateLatency {r b R T : ℝ≥0} (h : r ≤ R) (hR : 0 <
         calc R * (y - T) < R * (b / R) := mul_lt_mul_of_pos_left hyTsub hR
           _ = b := hbR
       have hδpos : (0 : ℝ≥0) < b - R * (y - T) := tsub_pos_of_lt hRyT
-      have hRr1 : (0 : ℝ≥0) < R - r + 1 := by positivity
-      have hspos : (0 : ℝ≥0) < (b - R * (y - T)) / (R - r + 1) :=
-        div_pos hδpos hRr1
-      have hsmall : (R - r) * ((b - R * (y - T)) / (R - r + 1))
-          < b - R * (y - T) := by
-        rw [← mul_div_assoc, div_lt_iff₀ hRr1]
-        have hmul : (b - R * (y - T)) * (R - r + 1)
-            = (R - r) * (b - R * (y - T)) + (b - R * (y - T)) := by
-          rw [mul_add, mul_one, mul_comm (b - R * (y - T)) (R - r)]
-        rw [hmul]
-        have hlt : (R - r) * (b - R * (y - T)) + 0
-            < (R - r) * (b - R * (y - T)) + (b - R * (y - T)) :=
-          add_lt_add_of_le_of_lt le_rfl hδpos
-        rw [add_zero] at hlt
-        exact hlt
-      have hle : (y : ℝ≥0∞) ≤ hdev (tokenBucket r b) (rateLatency R T) :=
-        le_trans (hdev_lower_big r b R T y _ h hyT hRyT hspos hsmall)
-          (le_iSup (fun s : ℝ≥0 => ⨅ w : { τ : ℝ≥0 //
-            tokenBucket r b s ≤ rateLatency R T (s + τ) }, (w.val : ℝ≥0∞))
-            ((b - R * (y - T)) / (R - r + 1)))
-      exact (not_le_of_gt hcl) hle
+      obtain ⟨s, hspos, hsmall⟩ := exists_pos_mul_lt hδpos (R - r)
+      exact le_trans (hdev_lower_big r b R T y s h hyT hRyT hspos hsmall)
+        (le_iSup (fun s : ℝ≥0 => ⨅ w : { τ : ℝ≥0 //
+          tokenBucket r b s ≤ rateLatency R T (s + τ) }, (w.val : ℝ≥0∞)) s)
 
 end Cslib.Algorithms.Networking.NetworkCalculus

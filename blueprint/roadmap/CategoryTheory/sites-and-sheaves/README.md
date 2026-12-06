@@ -12,4 +12,8 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 - [Derived sheaf and diagram methods](derived-sheaf-and-diagram-methods.md)
 
 - [Grothendieck topologies](grothendieck-topology.md)
+- [Coverages, pretopologies and generated topologies](coverages-pretopologies-and-generated-topologies/README.md)
+- [Limits and colimits of sheaves](limits-and-colimits-of-sheaves/README.md)
+- [Pullback of sheaves along functors of sites](pullback-of-sheaves-along-functors-of-sites/README.md)
+- [Slice sites and their categories of sheaves](slice-sites-and-their-categories-of-sheaves/README.md)
 - [Germ coordinates of the skyscraper adjunction unit](skyscraper-sheaf-adjunction-unit-app.md)

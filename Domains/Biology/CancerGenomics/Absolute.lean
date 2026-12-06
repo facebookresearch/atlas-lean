@@ -228,48 +228,45 @@ private theorem mixCopy_scale {m α : ℝ} (hm : 0 < m) (hα0 : 0 ≤ α) (hα1 
   rw [hdef]
   ring
 
+/-- For `m > 0` and `0 ≤ α ≤ 1`, dividing `m N / (m - (m - 1) α)` by the rescaled mixture copy
+number at `m q` gives `N / mixCopy α q`: the factor `m / (m - (m - 1) α)` cancels. -/
+private theorem div_mixCopy_scale {m α : ℝ} (hm : 0 < m) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (N q : ℝ) :
+    m * N / (m - (m - 1) * α) / mixCopy (scaledPurity m α) (m * q) = N / mixCopy α q := by
+  rw [mixCopy_scale hm hα0 hα1, div_div_div_cancel_right₀ (scaledPurity_denom_pos hm hα0 hα1).ne',
+    mul_div_mul_left _ _ hm.ne']
+
 /-- **Ploidy-scaling non-identifiability, copy ratios**: scaling every copy number and the
 ploidy by `m > 0` and the purity to `α / (m - (m - 1) α)` leaves every copy ratio of Eq. 1
 unchanged. -/
 theorem copyRatio_scale {m α : ℝ} (hm : 0 < m) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (τ q : ℝ) :
     copyRatio (scaledPurity m α) (m * τ) (m * q) = copyRatio α τ q := by
-  have he := (scaledPurity_denom_pos hm hα0 hα1).ne'
   unfold copyRatio
-  rw [mixCopy_scale hm hα0 hα1, mixCopy_scale hm hα0 hα1]
-  rcases eq_or_ne (mixCopy α τ) 0 with hτ | hτ
-  · simp [hτ]
-  · rw [div_div_div_cancel_right₀ he, mul_div_mul_left _ _ hm.ne']
+  rw [mixCopy_scale hm hα0 hα1 q, div_mixCopy_scale hm hα0 hα1]
 
 /-- **Ploidy-scaling non-identifiability, somatic allelic fractions** (Eq. 2): with copy
 number and multiplicity both scaled by `m > 0` and the purity rescaled, the allelic fraction is
 unchanged. -/
 theorem somaticAF_scale {m α : ℝ} (hm : 0 < m) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (q s : ℝ) :
     somaticAF (scaledPurity m α) (m * q) (m * s) = somaticAF α q s := by
-  have he := (scaledPurity_denom_pos hm hα0 hα1).ne'
+  have hnum : scaledPurity m α * (m * s) = m * (α * s) / (m - (m - 1) * α) := by
+    unfold scaledPurity
+    ring
   unfold somaticAF
-  rw [mixCopy_scale hm hα0 hα1]
-  unfold scaledPurity
-  rcases eq_or_ne (mixCopy α q) 0 with hq | hq
-  · simp [hq]
-  · rw [div_eq_div_iff (div_ne_zero (mul_ne_zero hm.ne' hq) he) hq]
-    field_simp
+  rw [hnum, div_mixCopy_scale hm hα0 hα1]
 
 /-- **Ploidy-scaling non-identifiability, germline allelic fractions** (Eq. 11): with copy
 number and germline multiplicity both scaled by `m > 0` and the purity rescaled, the allelic
 fraction is unchanged. -/
 theorem germlineAF_scale {m α : ℝ} (hm : 0 < m) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (q g : ℝ) :
     germlineAF (scaledPurity m α) (m * q) (m * g) = germlineAF α q g := by
-  have he := (scaledPurity_denom_pos hm hα0 hα1).ne'
-  unfold germlineAF
-  rw [mixCopy_scale hm hα0 hα1]
-  unfold scaledPurity
-  rcases eq_or_ne (mixCopy α q) 0 with hq | hq
-  · simp [hq]
-  · set e := m - (m - 1) * α with hdef
-    rw [div_eq_div_iff (div_ne_zero (mul_ne_zero hm.ne' hq) he) hq]
-    field_simp
-    rw [hdef]
+  have hnum : (1 - scaledPurity m α) + scaledPurity m α * (m * g) =
+      m * ((1 - α) + α * g) / (m - (m - 1) * α) := by
+    unfold scaledPurity
+    rw [one_sub_div (scaledPurity_denom_pos hm hα0 hα1).ne', div_mul_eq_mul_div, ← add_div]
+    congr 1
     ring
+  unfold germlineAF
+  rw [hnum, div_mixCopy_scale hm hα0 hα1]
 
 /-- The rescaled solution is a genuinely different purity: for `0 < α < 1` and `m ≠ 1`,
 `α / (m - (m - 1) α) ≠ α`. -/
