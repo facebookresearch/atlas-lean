@@ -35,7 +35,7 @@ asserts an infinite-limit, hypercohomology or convergence conclusion.
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits HomologicalComplex
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated HomologicalComplex
 open scoped ZeroObject
 
 universe u v
@@ -52,8 +52,12 @@ local notation "c" => ComplexShape.up ℤ
 through the earned strict transition-composition identity. -/
 def smartIntervalCompositeConeIso {a b d : ℤ} (hab : a ≤ b) (hbd : b ≤ d) :
     mappingCone (K.smartTruncLETransition hab ≫ K.smartTruncLETransition hbd) ≅
-      smartTruncLEIntervalCone K (le_trans hab hbd) :=
-  eqToIso (congrArg mappingCone (K.smartTruncLETransition_comp hab hbd))
+      smartTruncLEIntervalCone K (le_trans hab hbd) := by
+  refine eqToIso ?_
+  change mappingCone (K.smartTruncLETransition hab ≫ K.smartTruncLETransition hbd) =
+    mappingCone (K.smartTruncLETransition (le_trans hab hbd))
+  exact congrArg (fun f : K.truncLE a ⟶ K.truncLE d => mappingCone f)
+    (K.smartTruncLETransition_comp hab hbd)
 
 /-- The native gluing triangle, with its middle cone normalized to the actual
 direct transition of the smart filtration. -/
@@ -75,7 +79,7 @@ def smartIntervalGluingTriangleIsoNative {a b d : ℤ} (hab : a ≤ b) (hbd : b 
   · simp only [smartIntervalGluingTriangle, Category.comp_id, Category.assoc,
       Iso.hom_inv_id_assoc]
   · simp only [smartIntervalGluingTriangle, Category.id_comp,
-      Functor.map_id, Category.comp_id]
+      CategoryTheory.Functor.map_id, Category.comp_id]
 
 /-- The first interval object is the actual lower relative cone. -/
 @[simp]
@@ -118,11 +122,12 @@ theorem smartIntervalGluingTriangle_distinguished {a b d : ℤ}
     (hab : a ≤ b) (hbd : b ≤ d) :
     (HomotopyCategory.quotient C c).mapTriangle.obj
       (K.smartIntervalGluingTriangle hab hbd) ∈ distTriang (HomotopyCategory C c) := by
-  exact isomorphic_distinguished _
-    (HomotopyCategory.mappingConeCompTriangleh_distinguished
-      (K.smartTruncLETransition hab) (K.smartTruncLETransition hbd)) _
+  apply (CategoryTheory.Pretriangulated.distinguished_iff_of_iso
     ((HomotopyCategory.quotient C c).mapTriangle.mapIso
-      (K.smartIntervalGluingTriangleIsoNative hab hbd))
+      (K.smartIntervalGluingTriangleIsoNative hab hbd))).mp
+  simpa only [CochainComplex.mappingConeCompTriangleh] using
+    (HomotopyCategory.mappingConeCompTriangleh_distinguished
+      (K.smartTruncLETransition hab) (K.smartTruncLETransition hbd))
 
 /-- The first two gluing maps compose to zero in the homotopy category.
 This conclusion is placed in its actual category, without weakening chain maps. -/
@@ -130,8 +135,13 @@ theorem smartIntervalGluingTriangle_quotient_comp_zero {a b d : ℤ}
     (hab : a ≤ b) (hbd : b ≤ d) :
     (HomotopyCategory.quotient C c).map (K.smartIntervalGluingTriangle hab hbd).mor₁ ≫
         (HomotopyCategory.quotient C c).map
-          (K.smartIntervalGluingTriangle hab hbd).mor₂ = 0 :=
-  comp_distTriang_mor_zero₁₂ _ (K.smartIntervalGluingTriangle_distinguished hab hbd)
+          (K.smartIntervalGluingTriangle hab hbd).mor₂ = 0 := by
+  change ((HomotopyCategory.quotient C c).mapTriangle.obj
+    (K.smartIntervalGluingTriangle hab hbd)).mor₁ ≫
+      ((HomotopyCategory.quotient C c).mapTriangle.obj
+        (K.smartIntervalGluingTriangle hab hbd)).mor₂ = 0
+  exact CategoryTheory.Pretriangulated.comp_distTriang_mor_zero₁₂ _
+    (K.smartIntervalGluingTriangle_distinguished hab hbd)
 
 end CochainComplex
 
@@ -164,8 +174,9 @@ coherence is retained by the spectral-object isomorphism itself. -/
 def smartIntervalConeQuotientSpectralIso :
     CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagram K.smartTruncLEFiltration
         (fun f => K.smartTruncLETransition_mono (leOfHom f)) ≅
-      ((HomotopyCategory.spectralObjectMappingCone C).precomp K.smartTruncLEFiltration).
-        mapHomologicalFunctor (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0) :=
+      ((HomotopyCategory.spectralObjectMappingCone C).precomp
+        K.smartTruncLEFiltration).mapHomologicalFunctor
+          (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0) :=
   CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso
     K.smartTruncLEFiltration (fun f => K.smartTruncLETransition_mono (leOfHom f))
 

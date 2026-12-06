@@ -46,6 +46,7 @@ theorem differential_comp (n : ℤ) : differential n ≫ differential (n + 1) = 
     simp only [differential, if_pos hn, if_neg hn', comp_zero]
   · simp only [differential, if_neg hn, zero_comp]
 
+@[implicit_reducible]
 def periodic : CochainComplex (ModuleCat ℚ) ℤ :=
   CochainComplex.of (fun _ => Q) differential differential_comp
 
