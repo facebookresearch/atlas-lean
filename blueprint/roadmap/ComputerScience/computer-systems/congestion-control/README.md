@@ -17,3 +17,4 @@
 - [Rate of an unused source](update-mem-feasible-of-route-empty.md)
 - [Coordinate bound on a used link](rate-le-div-of-mem-route.md)
 - [Boundedness of feasible allocations](is-bounded-feasible-iff.md)
+- [Linear Control Model](linear-control-model.md)
