@@ -42,7 +42,10 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- **Walsh characters as signs.** For a finite set `S ⊆ ι` and `x ∈ {0, 1}^ι`, the Walsh character
-is `χ_S(x) = (-1)^{|{i ∈ S : x_i = 1}|}`, where `x_i = 1` means `x i = true`. -/
+is `χ_S(x) = (-1)^{|{i ∈ S : x_i = 1}|}`, where `x_i = 1` means `x i = true`.
+
+Source: derived here: the product of the signs over `S` has one factor `-1` for each `i ∈ S` with
+`x_i = 1` and the factor `1` otherwise. -/
 theorem khc_walshChar_eq_neg_one_pow (S : Finset ι) (x : ι → Bool) :
     khc_walshChar S x = (-1) ^ #{i ∈ S | x i = true} := by
   unfold khc_walshChar khc_sign
@@ -51,7 +54,10 @@ theorem khc_walshChar_eq_neg_one_pow (S : Finset ι) (x : ι → Bool) :
 /-- **Squared distance to a Walsh partial sum.** For `f : {0, 1}^ι → ℝ` with Fourier–Walsh
 coefficients `f̂(S)` and a family `K` of subsets of `ι`,
 
-`∑_x (f(x) - ∑_{S ∈ K} f̂(S) χ_S(x))² = 2^{|ι|} ∑_{S ∉ K} f̂(S)²`. -/
+`∑_x (f(x) - ∑_{S ∈ K} f̂(S) χ_S(x))² = 2^{|ι|} ∑_{S ∉ K} f̂(S)²`.
+
+Source: derived here: by the orthonormality of the characters, the difference has the coefficient
+`0` at `S ∈ K` and `f̂(S)` at `S ∉ K`, and Parseval's identity sums their squares. -/
 theorem khc_sum_sq_sub_walshPartialSum (f : (ι → Bool) → ℝ) (K : Finset (Finset ι)) :
     ∑ x, (f x - ∑ S ∈ K, khc_fourierCoeff f S * khc_walshChar S x) ^ 2 =
       2 ^ Fintype.card ι * ∑ S ∈ Kᶜ, khc_fourierCoeff f S ^ 2 := by

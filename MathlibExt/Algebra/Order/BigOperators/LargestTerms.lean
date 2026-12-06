@@ -44,7 +44,10 @@ variable {ι M : Type*} [AddCommMonoid M] [LinearOrder M] [IsOrderedCancelAddMon
 
 /-- **Sets of largest terms exist.** For a function `f` from a finite type `ι` to a linear order
 and a natural number `m ≤ |ι|`, there is a set `s ⊆ ι` of `m` elements such that `f j ≤ f i` for
-all `i ∈ s` and `j ∉ s`. -/
+all `i ∈ s` and `j ∉ s`.
+
+Source: derived here: by induction on `m`, adding to a set of `m` largest terms an element outside
+it at which `f` is largest. -/
 theorem exists_card_eq_forall_le [Fintype ι] {α : Type*} [LinearOrder α] (f : ι → α) {m : ℕ}
     (hm : m ≤ Fintype.card ι) : ∃ s : Finset ι, #s = m ∧ ∀ i ∈ s, ∀ j ∉ s, f j ≤ f i := by
   classical
@@ -60,7 +63,10 @@ theorem exists_card_eq_forall_le [Fintype ι] {α : Type*} [LinearOrder α] (f :
     · exact hf i hi j hj.2
 
 /-- **A set of largest terms has the largest sum.** If `f j ≤ f i` for all `i ∈ s` and `j ∉ s`,
-then `∑_{i ∈ t} f i ≤ ∑_{i ∈ s} f i` for every finite set `t` with as many elements as `s`. -/
+then `∑_{i ∈ t} f i ≤ ∑_{i ∈ s} f i` for every finite set `t` with as many elements as `s`.
+
+Source: derived here: `t \ s` and `s \ t` have equally many elements, and every term on `t \ s` is
+at most the smallest term on `s \ t`. -/
 theorem sum_le_sum_of_forall_le_of_card_eq {s t : Finset ι} {f : ι → M}
     (hf : ∀ i ∈ s, ∀ j ∉ s, f j ≤ f i) (hts : #t = #s) : ∑ i ∈ t, f i ≤ ∑ i ∈ s, f i := by
   classical
@@ -77,7 +83,10 @@ theorem sum_le_sum_of_forall_le_of_card_eq {s t : Finset ι} {f : ι → M}
 
 /-- **Largest sums come from sets of largest terms.** For a finite set `s`,
 `∑_{i ∈ t} f i ≤ ∑_{i ∈ s} f i` for every finite set `t` with as many elements as `s` if and only
-if `f j ≤ f i` for all `i ∈ s` and `j ∉ s`. -/
+if `f j ≤ f i` for all `i ∈ s` and `j ∉ s`.
+
+Source: derived here: one direction is `sum_le_sum_of_forall_le_of_card_eq`; for the other,
+exchanging some `i ∈ s` for some `j ∉ s` with `f i < f j` would give a larger sum. -/
 theorem forall_sum_le_iff_forall_le {s : Finset ι} {f : ι → M} :
     (∀ t : Finset ι, #t = #s → ∑ i ∈ t, f i ≤ ∑ i ∈ s, f i) ↔ ∀ i ∈ s, ∀ j ∉ s, f j ≤ f i := by
   classical
@@ -92,7 +101,10 @@ theorem forall_sum_le_iff_forall_le {s : Finset ι} {f : ι → M} :
 
 /-- **Smallest remainders come from discarding the smallest terms.** For a finite type `ι` and a
 set `s ⊆ ι`, `∑_{i ∉ s} f i ≤ ∑_{i ∉ t} f i` for every set `t ⊆ ι` with as many elements as `s`
-if and only if `f j ≤ f i` for all `i ∈ s` and `j ∉ s`. -/
+if and only if `f j ≤ f i` for all `i ∈ s` and `j ∉ s`.
+
+Source: derived here: comparing the sums over `sᶜ` and `tᶜ` is comparing those over `t \ s` and
+`s \ t`, as for the sums over `t` and `s` in `forall_sum_le_iff_forall_le`. -/
 theorem forall_sum_compl_le_iff_forall_le [Fintype ι] [DecidableEq ι] {s : Finset ι}
     {f : ι → M} :
     (∀ t : Finset ι, #t = #s → ∑ i ∈ sᶜ, f i ≤ ∑ i ∈ tᶜ, f i) ↔ ∀ i ∈ s, ∀ j ∉ s, f j ≤ f i := by
@@ -103,7 +115,10 @@ theorem forall_sum_compl_le_iff_forall_le [Fintype ι] [DecidableEq ι] {s : Fin
 
 /-- **Smallest remainders of squares.** For a finite type `ι`, a function `c` from `ι` to a
 linearly ordered ring and a set `s ⊆ ι`, `∑_{i ∉ s} c_i² ≤ ∑_{i ∉ t} c_i²` for every set `t ⊆ ι`
-with as many elements as `s` if and only if `|c_j| ≤ |c_i|` for all `i ∈ s` and `j ∉ s`. -/
+with as many elements as `s` if and only if `|c_j| ≤ |c_i|` for all `i ∈ s` and `j ∉ s`.
+
+Source: derived here: `forall_sum_compl_le_iff_forall_le` for the squares, since `c_j² ≤ c_i²` if
+and only if `|c_j| ≤ |c_i|`. -/
 theorem forall_sum_compl_sq_le_iff_forall_abs_le {R : Type*} [CommRing R] [LinearOrder R]
     [IsStrictOrderedRing R] [Fintype ι] [DecidableEq ι] {s : Finset ι} {c : ι → R} :
     (∀ t : Finset ι, #t = #s → ∑ i ∈ sᶜ, c i ^ 2 ≤ ∑ i ∈ tᶜ, c i ^ 2) ↔
