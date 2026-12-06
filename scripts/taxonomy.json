@@ -23036,6 +23036,7 @@
   "WantedExt/Biology/OneStepControllabilityWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
   "WantedExt/Biology/OneThirdPowerLawWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/OptimalEndGameDefectionsWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
+  "WantedExt/Biology/OrthogonalMixedModelLikelihoodWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
   "WantedExt/Biology/ComputationalBiology/ConvexColoringsWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/ComputationalBiology/DCJDistanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Double-cut-and-join distance"},
   "WantedExt/Biology/ComputationalBiology/DCJIndelDistanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
