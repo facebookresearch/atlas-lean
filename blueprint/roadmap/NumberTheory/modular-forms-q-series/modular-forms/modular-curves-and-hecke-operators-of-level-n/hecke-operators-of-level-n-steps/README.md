@@ -7,7 +7,7 @@ determinant is a finite union of right cosets, the double coset operator $[\Gamm
 the slashes by their representatives, maps $S_2(\Gamma)$ into itself, and the double cosets in the
 definition of $T_q$ are finitely many. The normalization of $[\Gamma \alpha \Gamma]_2$ is that of Shimura's
 *Introduction*, §3.4, which his relation (1.3) of 1973 matches with the Hecke endomorphisms of the Jacobian
-([Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](../../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-operators-and-hecke-endomorphisms-under-mu.md)).
+([Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](../../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-operators-under-mu-steps/hecke-operators-and-hecke-endomorphisms-under-mu.md)).
 
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](hecke-operators-of-level-n.md)
 - [A double coset of a group of level $N$ is a finite union of right cosets](double-coset-of-a-group-of-level-n-is-a-finite-union-of-right-cosets.md)
