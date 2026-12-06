@@ -10,5 +10,6 @@ generations; that is a numerical result.
 - [Thin Mucus Balance](thin-mucus-balance.md)
 - [Is Steady Balance](is-steady-balance.md)
 - [Thin Layer Correction](thin-layer-correction.md)
+- [Steady mucus balance and its thin-layer error](mucus-volume-balance.md)
 - [Mucus volume balance in a bronchial generation](mucus-volume-balance-in-a-bronchial-generation.md)
 - [Growth of mucociliary transport required by the mucus balance alone](growth-of-mucociliary-transport-required-by-the-mucus-balance-alone.md)
