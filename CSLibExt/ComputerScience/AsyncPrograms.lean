@@ -14,8 +14,8 @@ public import Mathlib.Basic.Finite.Sum
 /-!
 # Asynchronous programs with cancel
 
-An asynchronous program has finitely many global states, recursive handlers given by a
-context-free grammar, and a multiset of pending handler instances. Dispatching a pending handler
+An asynchronous program has finitely many global states, recursive handlers whose words form
+context-free languages, and a multiset of pending handler instances. Dispatching a pending handler
 runs one of its words to completion: the global state follows a regular grammar along the word,
 and every handler name in the word is posted. With cancel, a word may also contain a cancel
 symbol for a handler, which removes every instance of that handler pending at that point.
@@ -69,24 +69,23 @@ instance {H I : Type} [Finite H] [Finite I] : Finite (CancelLetter H I) :=
       | .internal a => Sum.inr (Sum.inr a))
     (by rintro (_ | _ | _) (_ | _ | _) h <;> simp_all)
 
-/-- **Asynchronous program.** An asynchronous program
-$(D, \Sigma, \Sigma_i, G, R, d_0, \mathbf{m}_0)$ over a finite set $D$ of global states, a
-finite nonempty set $\Sigma$ of handler names and a finite alphabet $\Gamma$ of letters consists
-of a context-free grammar $G$ over $\Gamma$ with finitely many nonterminals and a nonterminal
-$X_\sigma$ for each handler name $\sigma$; a regular grammar $R$ over $\Gamma$ whose
-nonterminals are the global states, given by its finite set of productions, each of the form
-$d \to a \cdot d'$ or $d \to \varepsilon$; an initial global state $d_0$; and an initial
-multiset $\mathbf{m}_0$ of pending handler instances.
+/-- **Asynchronous program.** An asynchronous program $(D, \Sigma, \Sigma_i, (L_\sigma)_{\sigma \in
+\Sigma}, R, d_0, \mathbf{m}_0)$ over a finite set $D$ of global states, a finite nonempty set
+$\Sigma$ of handler names and a finite alphabet $\Gamma$ of letters consists of a context-free
+language $L_\sigma$ over $\Gamma$ for each handler name $\sigma$, the words the handler can execute
+(the source generates them all from one context-free grammar $G$, as the languages of its
+nonterminals $X_\sigma$); a regular grammar $R$ over $\Gamma$ whose nonterminals are the global
+states, given by its finite set of productions, each of the form $d \to a \cdot d'$ or $d \to
+\varepsilon$; an initial global state $d_0$; and an initial multiset $\mathbf{m}_0$ of pending
+handler instances.
 
 A program without cancel takes $\Gamma = \Sigma \cup \Sigma_i$ (the sum `H ⊕ I`); a program with
 cancel takes $\Gamma = \Sigma_i \cup \Sigma \cup \bar\Sigma$ (`CancelLetter H I`). -/
 structure AsyncProgram (D H Γ : Type) [Finite D] [Finite H] [Nonempty H] [Finite Γ] where
-  /-- The context-free grammar $G$ of the handlers. -/
-  grammar : ContextFreeGrammar Γ
-  /-- $G$ has finitely many nonterminals. -/
-  finite_nt : Finite grammar.NT
-  /-- The nonterminal $X_\sigma$ of the handler $\sigma$. -/
-  handler : H → grammar.NT
+  /-- The language $L_\sigma$ of the words the handler $\sigma$ can execute. -/
+  handlerLanguage : H → Language Γ
+  /-- Every handler language is context-free. -/
+  handlerLanguage_isContextFree : ∀ σ, (handlerLanguage σ).IsContextFree
   /-- The productions of the regular grammar $R$, whose nonterminals are the global states. -/
   transitions : Finset (ContextFreeRule Γ D)
   /-- Every production of $R$ has the form $d \to a \cdot d'$ or $d \to \varepsilon$. -/
@@ -114,11 +113,11 @@ def StateDerives (P : AsyncProgram D H Γ) (d : D) (w : List Γ) (d' : D) : Prop
   P.regularGrammar.Derives [Symbol.nonterminal d]
     (w.map Symbol.terminal ++ [Symbol.nonterminal d'])
 
-/-- **Words of a dispatch.** The words $w$ over $\Gamma$ with $X_\sigma \Rightarrow_G^* w$ and
-$d \Rightarrow_R^* w \cdot d'$: the words the handler $\sigma$ can execute when dispatched in
-the global state $d$ so that the global state becomes $d'$. -/
+/-- **Words of a dispatch.** The words $w \in L_\sigma$ with $d \Rightarrow_R^* w \cdot d'$: the
+words the handler $\sigma$ can execute when dispatched in the global state $d$ so that the global
+state becomes $d'$. -/
 def dispatchLanguage (P : AsyncProgram D H Γ) (σ : H) (d d' : D) : Language Γ :=
-  {w | w ∈ languageFrom P.grammar (P.handler σ) ∧ P.StateDerives d w d'}
+  {w | w ∈ P.handlerLanguage σ ∧ P.StateDerives d w d'}
 
 /-- **Initial configuration.** The initial configuration $(d_0, \mathbf{m}_0)$ of an asynchronous
 program. -/
@@ -196,17 +195,19 @@ Each asynchronous program, without or with cancel, has a semantics on configurat
 $(d, \mathbf{m}) \in D \times \mathbb{M}[\Sigma]$, with initial configuration
 $(d_0, \mathbf{m}_0)$, as follows.
 
-* **Without cancel.** For $\mathcal{P} = (D, \Sigma, \Sigma_i, G, R, d_0, \mathbf{m}_0)$, with
-  $G$ and $R$ over $\Sigma \cup \Sigma_i$, and $\sigma \in \Sigma$,
+* **Without cancel.** For $\mathcal{P} = (D, \Sigma, \Sigma_i, (L_\sigma), R, d_0, \mathbf{m}_0)$,
+  with the handler languages $L_\sigma$ and $R$ over $\Sigma \cup \Sigma_i$, and
+  $\sigma \in \Sigma$,
   $(d, \mathbf{m} \oplus \llbracket\sigma\rrbracket) \xrightarrow{\sigma}
   (d', \mathbf{m} \oplus \mathbf{m}')$ when some word $w \in (\Sigma \cup \Sigma_i)^*$ satisfies
-  $X_\sigma \Rightarrow_G^* w$, $d \Rightarrow_R^* w \cdot d'$ and
+  $w \in L_\sigma$, $d \Rightarrow_R^* w \cdot d'$ and
   $\mathbf{m}' = \Psi_\Sigma(w)$, the Parikh image of $w$ restricted to $\Sigma$.
-* **With cancel.** For $\mathcal{P} = (D, \Sigma \cup \bar\Sigma, \Sigma_i, G, R, d_0,
-  \mathbf{m}_0)$, with $G$ and $R$ over $\Gamma = \Sigma_i \cup \Sigma \cup \bar\Sigma$ and a
-  cancel letter $\bar\sigma$ for each $\sigma \in \Sigma$,
+* **With cancel.** For $\mathcal{P} = (D, \Sigma \cup \bar\Sigma, \Sigma_i, (L_\sigma), R, d_0,
+  \mathbf{m}_0)$, with the handler languages $L_\sigma$ and $R$ over
+  $\Gamma = \Sigma_i \cup \Sigma \cup \bar\Sigma$ and a cancel letter $\bar\sigma$ for each
+  $\sigma \in \Sigma$,
   $(d, \mathbf{m} \oplus \llbracket\sigma\rrbracket) \xrightarrow{\sigma} (d', \mathbf{m}')$ when
-  some word $w \in \Gamma^*$ satisfies $X_\sigma \Rightarrow_G^* w$ and
+  some word $w \in \Gamma^*$ satisfies $w \in L_\sigma$ and
   $d \Rightarrow_R^* w \cdot d'$, and for every $b \in \Sigma$: if $w = w_1 \bar b w_2$ with no
   $\bar b$ in $w_2$, then $\mathbf{m}'(b) = \Psi(w_2)(b)$; if $w$ contains no $\bar b$, then
   $\mathbf{m}'(b) = \mathbf{m}(b) + \Psi(w)(b)$. A cancel $\bar b$ so removes every instance of
