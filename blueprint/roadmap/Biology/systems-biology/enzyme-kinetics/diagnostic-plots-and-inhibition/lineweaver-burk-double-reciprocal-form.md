@@ -14,17 +14,17 @@ The identity is exact for the rate law; it says nothing about data. With measure
 
 Undergraduate biochemistry. The double-reciprocal plot is the most common way to display inhibition patterns, because the linear mixed-inhibition law keeps the plot straight at each inhibitor level ([double-reciprocal lines under inhibition](double-reciprocal-lines-under-linear-mixed-inhibition.md)). The same data in the [Hanes–Woolf](hanes-woolf-form.md) and [Eadie–Hofstee](eadie-hofstee-form.md) coordinates give other straight lines with the same information.
 
-## Depends on
-
-- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
-
-## Proof depends on
-
-- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
-
 ## Expansion
 
 For $s>0$ the denominator $K_m+s$ is positive, so $v(s)=Vs/(K_m+s)>0$ and $1/v=(K_m+s)/(Vs)=K_m/(Vs)+1/V$. Conversely every $x>0$ is $1/s$ for $s=1/x$. The $x$-intercept solves $1/V+(K_m/V)x=0$.
+
+Statement prerequisites:
+
+- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
+
+Proof prerequisites:
+
+- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
 
 ## Sources
 

@@ -166444,6 +166444,7 @@
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.successProb": "ab1b5450e7e28620",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.utreeEdgeLengths": "73f09bb2de0e29a3",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.utreeSplitSet": "fd6d5519f91282cb",
+"WantedExt.Biology.LineweaverBurkWanted.lineweaverBurk": "4c527b6385c7d940",
 "WantedExt.Biology.LocalCommonReactionPathWanted.HasFiniteClocks": "0d5e987b7b81324d",
 "WantedExt.Biology.LocalCommonReactionPathWanted.IsLocalCRPCoupling": "b789af5639afc145",
 "WantedExt.Biology.LocalCommonReactionPathWanted.IsPartition": "a36b7915ea40ac0c",
