@@ -24,3 +24,5 @@ The upper central series and the characterization of nilpotency class through it
 - [A finite nilpotent group has a normal subgroup of every order dividing the group order](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L1157 "Group.IsNilpotent.exists_normal_card_eq_of_dvd_card")
 - [Elements of coprime orders commute in a nilpotent group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L1014 "Group.IsNilpotent.commute_of_orderOf_coprime")
 - [The commutator of two characteristic subgroups is characteristic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Commutator/Basic.lean#L379 "Subgroup.commutator_characteristic")
+
+- [Left Normed Commutator](left-normed-commutator.md)
