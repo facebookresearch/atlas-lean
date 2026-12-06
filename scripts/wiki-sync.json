@@ -22765,6 +22765,7 @@
 "Cslib.Algorithms.Lean.Matrix.hasNegativeTriangle_iff": "1c5ab7b94d6ec51a",
 "Cslib.Algorithms.Lean.Matrix.isIsolatingEdmondsWeight_iff": "4a4ae6c044a9ab13",
 "Cslib.Algorithms.Lean.Matrix.isNegativeTriangle_iff": "d79e707df695150f",
+"Cslib.Algorithms.Lean.Matrix.layeredMinPlus_shortestDistances": "30715ab3eaba52cf",
 "Cslib.Algorithms.Lean.Matrix.layeredMinPlus_spec": "dec67878a94927d6",
 "Cslib.Algorithms.Lean.Matrix.layeredWeight": "bbe7c87d2ff7a167",
 "Cslib.Algorithms.Lean.Matrix.matrixAccumulate": "cfb4a19ebe869963",
