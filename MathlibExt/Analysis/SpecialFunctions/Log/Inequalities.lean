@@ -32,7 +32,9 @@ specialization of `Real.log_le_sub_one_of_pos`; the exponential bound is
 proved by monotonicity of `t ↦ 1 - t + t ^ 2 - exp (-t)` on `[0, ∞)`,
 using `Real.add_one_le_exp`.
 
-For $x>1$, we also show $\log x < (x-x^{-1})/2$ using `Real.self_lt_sinh_iff`.
+For $x>1$, we also show $\log x < (x-x^{-1})/2$ using `Real.self_lt_sinh_iff`, and on
+$[\ell, \infty)$ with $\ell > 0$ the logarithm is Lipschitz with constant $1/\ell$
+(`Real.abs_log_sub_log_le`).
 
 ## References
 
@@ -195,5 +197,28 @@ $\log x < (x-x^{-1})/2$. -/
 theorem log_lt_half_sub_inv {x : ℝ} (hx : 1 < x) : log x < (x - x⁻¹) / 2 := by
   rw [← sinh_log (zero_lt_one.trans hx)]
   exact self_lt_sinh_iff.mpr (log_pos hx)
+
+/-- **The logarithm is Lipschitz away from zero.** For real numbers `ℓ > 0`, `a ≥ ℓ` and
+`b ≥ ℓ`, `|log a - log b| ≤ |a - b| / ℓ`.
+
+Source: derived here (standard; from `log x ≤ x - 1`). -/
+theorem abs_log_sub_log_le {a b ℓ : ℝ} (hℓ : 0 < ℓ) (ha : ℓ ≤ a) (hb : ℓ ≤ b) :
+    |log a - log b| ≤ |a - b| / ℓ := by
+  have key : ∀ u v : ℝ, ℓ ≤ u → ℓ ≤ v → log v - log u ≤ |u - v| / ℓ := by
+    intro u v hu hv
+    have hu0 : 0 < u := by linarith
+    have hv0 : 0 < v := by linarith
+    have h1 : log v - log u ≤ (v - u) / u := by
+      rw [← log_div hv0.ne' hu0.ne', sub_div, div_self hu0.ne']
+      exact log_le_sub_one_of_pos (div_pos hv0 hu0)
+    have h2 : (v - u) / u ≤ |u - v| / ℓ := by
+      calc (v - u) / u ≤ |u - v| / u := by
+            gcongr; rw [abs_sub_comm]; exact le_abs_self _
+        _ ≤ |u - v| / ℓ := div_le_div_of_nonneg_left (abs_nonneg _) hℓ hu
+    linarith
+  rw [abs_le]
+  constructor
+  · have := key a b ha hb; linarith
+  · have := key b a hb ha; rw [abs_sub_comm] at this; linarith
 
 end Real

@@ -26,6 +26,20 @@ set_option linter.style.longLine true
 
 public section
 
+/-- For distinct primes `a` and `b` and a finite group `G` of order `a * b`, a Sylow
+`a`-subgroup of `G` has order `a` and index `b`. -/
+private lemma sylow_card_and_index_of_card_eq_prime_mul_prime {G : Type*} [Group G] [Finite G]
+    {a b : ℕ} (ha : a.Prime) (hb : b.Prime) (hab : a ≠ b) (hG : Nat.card G = a * b)
+    (P : Sylow a G) : Nat.card P = a ∧ (P : Subgroup G).index = b := by
+  have : Fact a.Prime := ⟨ha⟩
+  have hcard : Nat.card P = a := by
+    rw [P.card_eq_multiplicity, hG,
+      Nat.factorization_eq_of_coprime_left ((Nat.coprime_primes ha hb).2 hab)
+        ((Nat.mem_primeFactorsList_iff_dvd ha.ne_zero ha).2 dvd_rfl),
+      ha.factorization_self, pow_one]
+  refine ⟨hcard, ?_⟩
+  rw [Subgroup.index_eq_card_div, hG, hcard, Nat.mul_div_cancel_left _ ha.pos]
+
 /-- If `G` has order `p * q` for primes `p < q` with `p ∤ q - 1`, then `G` is cyclic
 and is isomorphic both to the product of cyclic groups of orders `q` and `p` and to the cyclic
 group of order `p * q`. The cyclic groups are the additive groups of `ZMod` written
@@ -48,25 +62,12 @@ theorem isCyclic_of_prime_mul_prime_card {G : Type*} [Group G] {p q : ℕ}
   let P : Sylow p G := Classical.choice Sylow.nonempty
   let Q : Sylow q G := Classical.choice Sylow.nonempty
   have hcoprime : q.Coprime p := (Nat.coprime_primes hq hp).mpr (ne_of_gt hpq)
-  have hpNotDvdQ : ¬ p ∣ q := hp.coprime_iff_not_dvd.mp hcoprime.symm
-  have hqNotDvdP : ¬ q ∣ p := hq.coprime_iff_not_dvd.mp hcoprime
-  have hPcard : Nat.card P = p := by
-    rw [P.card_eq_multiplicity, hG, Nat.factorization_mul hp.ne_zero hq.ne_zero,
-      Finsupp.add_apply, hp.factorization_self, Nat.factorization_eq_zero_of_not_dvd hpNotDvdQ,
-      add_zero, pow_one]
-  have hQcard : Nat.card Q = q := by
-    rw [Q.card_eq_multiplicity, hG, Nat.factorization_mul hp.ne_zero hq.ne_zero,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hqNotDvdP, hq.factorization_self,
-      zero_add, pow_one]
-  have hPindex : (P : Subgroup G).index = q := by
-    rw [Subgroup.index_eq_card_div, hG, hPcard, Nat.mul_div_cancel_left _ hp.pos]
-  have hQindex : (Q : Subgroup G).index = p := by
-    rw [Subgroup.index_eq_card_div, hG, hQcard, mul_comm p q, Nat.mul_div_cancel_left _ hq.pos]
+  obtain ⟨hPcard, hPindex⟩ := sylow_card_and_index_of_card_eq_prime_mul_prime hp hq hpq.ne hG P
+  obtain ⟨hQcard, hQindex⟩ :=
+    sylow_card_and_index_of_card_eq_prime_mul_prime hq hp hpq.ne' (hG.trans (mul_comm p q)) Q
   -- The number of Sylow `q`-subgroups cannot be `p`: both `p` and `1` are below `q`.
   have hQcount : Nat.card (Sylow q G) = 1 := by
-    have hdiv : Nat.card (Sylow q G) ∣ p := by
-      rw [← hQindex]
-      exact Q.card_dvd_index
+    have hdiv : Nat.card (Sylow q G) ∣ p := hQindex ▸ Q.card_dvd_index
     rcases (Nat.dvd_prime hp).mp hdiv with h | h
     · exact h
     · have hmod := card_sylow_modEq_one q G
@@ -74,9 +75,7 @@ theorem isCyclic_of_prime_mul_prime_card {G : Type*} [Group G] {p q : ℕ}
       exact (hp.ne_one (hmod.eq_of_lt_of_lt hpq hq.one_lt)).elim
   -- The number of Sylow `p`-subgroups cannot be `q`: that would give `p ∣ q - 1`.
   have hPcount : Nat.card (Sylow p G) = 1 := by
-    have hdiv : Nat.card (Sylow p G) ∣ q := by
-      rw [← hPindex]
-      exact P.card_dvd_index
+    have hdiv : Nat.card (Sylow p G) ∣ q := hPindex ▸ P.card_dvd_index
     rcases (Nat.dvd_prime hq).mp hdiv with h | h
     · exact h
     · have hmod := card_sylow_modEq_one p G
@@ -108,12 +107,9 @@ theorem isCyclic_of_prime_mul_prime_card {G : Type*} [Group G] {p q : ℕ}
   have hPcyc : IsCyclic P := isCyclic_of_prime_card hPcard
   have hGcyc : IsCyclic G :=
     e.isCyclic.mp (Group.isCyclic_prod_iff.mpr ⟨hQcyc, hPcyc, hCardCoprime⟩)
-  let eQ : Q ≃* Multiplicative (ZMod q) := by
-    exact (congrArg (fun n => Q ≃* Multiplicative (ZMod n)) hQcard).mp
-      (zmodCyclicMulEquiv hQcyc).symm
-  let eP : P ≃* Multiplicative (ZMod p) := by
-    exact (congrArg (fun n => P ≃* Multiplicative (ZMod n)) hPcard).mp
-      (zmodCyclicMulEquiv hPcyc).symm
-  refine ⟨hGcyc, ⟨e.symm.trans (eQ.prodCongr eP)⟩, ?_⟩
-  rw [← hG]
-  exact ⟨(zmodCyclicMulEquiv hGcyc).symm⟩
+  let eQ : Q ≃* Multiplicative (ZMod q) :=
+    mulEquivOfCyclicCardEq (hQcard.trans (Nat.card_zmod q).symm)
+  let eP : P ≃* Multiplicative (ZMod p) :=
+    mulEquivOfCyclicCardEq (hPcard.trans (Nat.card_zmod p).symm)
+  exact ⟨hGcyc, ⟨e.symm.trans (eQ.prodCongr eP)⟩,
+    ⟨mulEquivOfCyclicCardEq (hG.trans (Nat.card_zmod (p * q)).symm)⟩⟩

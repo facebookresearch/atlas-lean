@@ -124,26 +124,28 @@ theorem isOpen_image_of_injOn (hU : IsOpen U) (hf : DifferentiableOn ℂ f U) (h
   rintro _ ⟨z, hz, rfl⟩
   exact nhds_le_map_nhds_of_injOn hU hf hinj hz (image_mem_map (hU.mem_nhds hz))
 
+/-- Let `U ⊆ ℂ` be open, let `f : ℂ → ℂ` be complex differentiable on `U` and injective on `U`,
+and let `z ∈ U`. Then `f` has derivative `deriv f z` at `invFunOn f U (f z)`, which is `z`, and
+`f ∘ invFunOn f U` equals the identity on a neighbourhood of `f z`. -/
+private theorem hasDerivAt_and_comp_invFunOn_eventuallyEq_id (hU : IsOpen U)
+    (hf : DifferentiableOn ℂ f U) (hinj : InjOn f U) {z : ℂ} (hz : z ∈ U) :
+    HasDerivAt f (deriv f z) (invFunOn f U (f z)) ∧ f ∘ invFunOn f U =ᶠ[𝓝 (f z)] id := by
+  have hfd : HasDerivAt f (deriv f z) (invFunOn f U (f z)) := by
+    rw [hinj.leftInvOn_invFunOn hz]
+    exact ((hf z hz).differentiableAt (hU.mem_nhds hz)).hasDerivAt
+  have himage := (isOpen_image_of_injOn hU hf hinj).mem_nhds (mem_image_of_mem f hz)
+  exact ⟨hfd, (surjOn_image f U).rightInvOn_invFunOn.eqOn.eventuallyEq_of_mem himage⟩
+
 /-- **An injective holomorphic map has nonvanishing derivative.** Let `U ⊆ ℂ` be open and let
 `f : ℂ → ℂ` be complex differentiable on `U` and injective on `U`. Then `deriv f z ≠ 0` for every
 `z ∈ U`. `U` need not be connected. -/
 theorem deriv_ne_zero_of_injOn (hU : IsOpen U) (hf : DifferentiableOn ℂ f U) (hinj : InjOn f U)
     {z : ℂ} (hz : z ∈ U) : deriv f z ≠ 0 := by
   intro h0
-  have hfd : HasDerivAt f (deriv f z) (invFunOn f U (f z)) := by
-    rw [hinj.leftInvOn_invFunOn hz]
-    exact ((hf z hz).differentiableAt (hU.mem_nhds hz)).hasDerivAt
-  -- the inverse is complex differentiable at `f z`, and `f ∘ invFunOn f U = id` near `f z`
-  have hcomp := hfd.comp (f z)
-    (Complex.analyticAt_invFunOn hU hf hinj hz).differentiableAt.hasDerivAt
-  have hid : HasDerivAt (f ∘ invFunOn f U) 1 (f z) := by
-    refine (hasDerivAt_id (f z)).congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_image_of_injOn hU hf hinj).mem_nhds
-      (mem_image_of_mem f hz)] with y hy
-    exact invFunOn_eq hy
-  have h1 := hcomp.unique hid
-  rw [h0, zero_mul] at h1
-  exact zero_ne_one h1
+  obtain ⟨hfd, hid⟩ := hasDerivAt_and_comp_invFunOn_eventuallyEq_id hU hf hinj hz
+  rw [h0] at hfd
+  exact not_differentiableAt_of_local_left_inverse_hasDerivAt_zero hfd hid
+    (Complex.analyticAt_invFunOn hU hf hinj hz).differentiableAt
 
 /-- **The derivative of the inverse of an injective holomorphic map.** Let `U ⊆ ℂ` be open and
 let `f : ℂ → ℂ` be complex differentiable on `U` and injective on `U`. Then for every `z ∈ U` the
@@ -151,15 +153,9 @@ inverse `invFunOn f U` has derivative `(deriv f z)⁻¹` at `f z`. No hypothesis
 needed, as it is nonzero (`Complex.deriv_ne_zero_of_injOn`). `U` need not be connected. -/
 theorem hasDerivAt_invFunOn (hU : IsOpen U) (hf : DifferentiableOn ℂ f U) (hinj : InjOn f U)
     {z : ℂ} (hz : z ∈ U) : HasDerivAt (invFunOn f U) (deriv f z)⁻¹ (f z) := by
-  have hfd : HasDerivAt f (deriv f z) (invFunOn f U (f z)) := by
-    rw [hinj.leftInvOn_invFunOn hz]
-    exact ((hf z hz).differentiableAt (hU.mem_nhds hz)).hasDerivAt
-  refine HasDerivAt.of_local_left_inverse
-    (Complex.analyticAt_invFunOn hU hf hinj hz).continuousAt hfd
-    (deriv_ne_zero_of_injOn hU hf hinj hz) ?_
-  filter_upwards [(isOpen_image_of_injOn hU hf hinj).mem_nhds
-    (mem_image_of_mem f hz)] with y hy
-  exact invFunOn_eq hy
+  obtain ⟨hfd, hid⟩ := hasDerivAt_and_comp_invFunOn_eventuallyEq_id hU hf hinj hz
+  exact HasDerivAt.of_local_left_inverse (Complex.analyticAt_invFunOn hU hf hinj hz).continuousAt
+    hfd (deriv_ne_zero_of_injOn hU hf hinj hz) hid
 
 /-- **An injective holomorphic map is biholomorphic onto its image.** Let `U ⊆ ℂ` be open and let
 `f : ℂ → ℂ` be complex differentiable on `U` and injective on `U`. Then `f` is a biholomorphic map

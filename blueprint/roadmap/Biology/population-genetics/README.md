@@ -12,6 +12,7 @@ Mathematical models of allele frequencies in populations under random mating, se
 - [Moran model](moran-model/README.md)
 - [Mutation–selection balance](mutation-selection-balance/README.md)
 - [Neutral freeze-and-merge jumps](neutral-freeze-and-merge-jumps/README.md)
+- [Reading allele counts: undergraduate and graduate courses](reading-allele-counts/README.md)
 - [Unequal allele frequencies in the sexes and X linkage](unequal-allele-frequencies-in-the-sexes-and-x-li/README.md)
 - [Wright's island model](wright-s-island-model/README.md)
 - [Wright–Fisher Markov chain](wright-fisher-markov-chain/README.md)
