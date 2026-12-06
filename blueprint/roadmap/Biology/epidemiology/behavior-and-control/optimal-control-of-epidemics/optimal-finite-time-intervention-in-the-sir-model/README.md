@@ -6,4 +6,5 @@ Choosing a time-limited reduction of the reproduction number in the Kermack–Mc
 - [Is Controlled Solution](is-controlled-solution.md)
 - [Final Susceptibles](final-susceptibles.md)
 - [Single Switch](single-switch.md)
+- [Exists unique single Switch optimal](exists-unique-single-switch-optimal.md)
 - [Single-switch optimal intervention maximizing final susceptibles](single-switch-optimal-intervention-maximizing-final-susceptibles.md)

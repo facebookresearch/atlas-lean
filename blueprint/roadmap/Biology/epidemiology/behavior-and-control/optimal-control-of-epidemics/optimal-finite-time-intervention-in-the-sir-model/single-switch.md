@@ -1,3 +1,4 @@
 # Single Switch
 
-A representative of the single-switch control, taking value zero at the switch.
+The single-switch control: $\sigma_0$ for $t < \tau$, $0$ for $\tau \le t \le T$, and
+$\sigma_0$ for $t > T$.

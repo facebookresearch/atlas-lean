@@ -19,13 +19,16 @@ namespace WantedExt.Biology.SingleSwitchOptimalInterventionWanted
 open Set MeasureTheory
 open scoped Topology
 
-/-- Measurable reproduction numbers bounded on the intervention window and equal to the
-basic reproduction number afterwards. -/
+/-- A control $\sigma$ is admissible when it is measurable, $0 \le \sigma(t) \le \sigma_0$ for every
+$t \in [0, T]$, and $\sigma(t) = \sigma_0$ for $t > T$. -/
 def AdmissibleControl (σ₀ T : ℝ) (σ : ℝ → ℝ) : Prop :=
   Measurable σ ∧ (∀ t ∈ Icc 0 T, σ t ∈ Icc 0 σ₀) ∧ ∀ t, T < t → σ t = σ₀
 
-/-- The controlled SIR equations in integral form, allowing measurable controls and switches.
-The removed fraction is `1 - x - y`. -/
+/-- The controlled SIR equations in integral form: on $[0, T]$, $x$ and $y$ are continuous,
+$t \mapsto \gamma \sigma(t) x(t) y(t)$ is integrable, $0 < x(t)$, $0 < y(t)$ and
+$x(t) + y(t) \le 1$, and $x(t) = x_0 - \int_0^t \gamma \sigma x y \, ds$ and
+$y(t) = y_0 + \int_0^t (\gamma \sigma x y - \gamma y) \, ds$. The removed fraction is
+`1 - x - y`. -/
 structure IsControlledSolution (γ T x₀ y₀ : ℝ) (σ x y : ℝ → ℝ) : Prop where
   continuous_susceptible : ContinuousOn x (Icc 0 T)
   continuous_infected : ContinuousOn y (Icc 0 T)
@@ -53,7 +56,8 @@ noncomputable def finalSusceptibles (γ σ₀ x y : ℝ) : ℝ := by
       (by simpa only [hd.2.2.2.1] using sub_nonneg.mpr hxy)).choose
   · exact 0
 
-/-- A representative of the single-switch control, taking value zero at the switch. -/
+/-- The single-switch control: $\sigma_0$ for $t < \tau$, $0$ for $\tau \le t \le T$, and
+$\sigma_0$ for $t > T$. -/
 noncomputable def singleSwitch (σ₀ T τ t : ℝ) : ℝ :=
   if t < τ ∨ T < t then σ₀ else 0
 
