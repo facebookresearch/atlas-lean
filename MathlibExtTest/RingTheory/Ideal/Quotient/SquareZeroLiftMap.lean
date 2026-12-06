@@ -160,6 +160,13 @@ example : ((squareZeroLiftTranslation hJ tgtLift).symm
   simp [lostLift, srcLift, direction, tgtLift, b, srcBase, tgtBase,
     dropSecond_inl, dropSecond_inr, eps]
 
+/-- The image of the second-coordinate lift has coordinate `-1` at the target lift. -/
+example : ((squareZeroLiftTranslation hJ tgtLift).symm
+    (squareZeroLiftMap dropSecond dropSecond_ideal lostLift)).val.val.snd.snd = -1 := by
+  simp only [squareZeroLiftTranslation_symm_apply_val, squareZeroLiftMap_val]
+  simp [lostLift, srcLift, direction, tgtLift, srcBase, tgtBase,
+    dropSecond_inl, dropSecond_inr, eps]
+
 #print axioms Ideal.Quotient.squareZeroLiftMap_translation
 #print axioms Ideal.Quotient.squareZeroLiftMap_translation_symm
 #print axioms Ideal.Quotient.squareZeroLiftMap_translation_change_base
