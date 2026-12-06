@@ -27,7 +27,8 @@ structure RootedTree (V : Type*) where
   unique_parent : ∀ v, v ≠ root → ∃! p, graph.Adj p v
   reachable : ∀ v, Relation.ReflTransGen graph.Adj root v
 
-/-- All vertices are labelled: `i : Fin n` represents the label `i.val + 1`. -/
+/-- A node-based tree: a rooted tree whose vertices are `n` vertices labelled `1, …, n` (any of
+them may be the root); the vertex `i` of `Fin n` carries the label `i + 1`. -/
 abbrev NodeTree (n : ℕ) := RootedTree (Fin n)
 
 /-- Canonical representatives of planted edge-labelled trees, up to label-preserving isomorphism.
@@ -65,8 +66,7 @@ def IsNodeSubtree {n : ℕ} (T : NodeTree n) (S : Set (Fin n)) : Prop :=
 /-- Edge-label sets of planted subtrees: a nonempty set with a distinguished stem edge from
 which every selected edge is reachable through selected edges. In the canonical coordinates,
 `U.graph.Adj (some a) (some b)` says that the edge labelled `b` follows the edge labelled `a`.
-The selected edges and their endpoints form a connected subgraph, whose root is the stem's
-parent and has only that stem as a selected child edge. Descendant closure is not required. -/
+Descendant closure is not required. -/
 def IsPlantedSubtreeEdges {n : ℕ} (U : StemTree n) (S : Set (Fin n)) : Prop :=
   ∃ v ∈ S, ∀ w ∈ S,
     Relation.ReflTransGen
@@ -77,7 +77,7 @@ def nodeClade {n : ℕ} (T : NodeTree n) (v : Fin n) : Set (Fin n) :=
   {w | Relation.ReflTransGen T.graph.Adj v w}
 
 /-- The edge labels of the planted subtree below the edge labelled `v`, including that stem.
-Its vertices consist of the stem's parent together with the descendants of its child. -/
+Its vertices consist of the stem's parent, its child and all the child's descendants. -/
 def stemClade {n : ℕ} (U : StemTree n) (v : Fin n) : Set (Fin n) :=
   {w | Relation.ReflTransGen U.graph.Adj (some v) (some w)}
 
