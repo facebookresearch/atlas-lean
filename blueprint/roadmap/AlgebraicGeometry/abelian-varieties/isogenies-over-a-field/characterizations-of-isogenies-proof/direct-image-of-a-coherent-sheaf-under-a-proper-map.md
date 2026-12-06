@@ -4,12 +4,12 @@ Let $\alpha \colon V \to T$ be a proper regular map of varieties over a field $k
 coherent $\mathcal{O}_V$-module $\mathcal{M}$, the direct image $\alpha_* \mathcal{M}$ is a coherent
 $\mathcal{O}_T$-module.
 
-Milne states this as established, with the projection $W \times T \to T$ for a complete variety $W$ as
-an example, and omits its proof.
+Source: Milne states this as established, with the projection $W \times T \to T$ for a complete
+variety $W$ as an example, and omits its proof.
 
 ## Depends on
 
-This node has no prerequisites.
+- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
 
 ## Proof depends on
 
