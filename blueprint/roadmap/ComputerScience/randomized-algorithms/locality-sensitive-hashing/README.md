@@ -12,3 +12,4 @@
 - [AND-construction](and-hash.md)
 - [Banding candidate event](band-candidate.md)
 - [Banding probability](banding-prob.md)
+- [Banding Candidate](banding-candidate.md)
