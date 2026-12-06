@@ -2082,6 +2082,7 @@
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
   "WantedExt/ComputerScience/MachineLearning/SimulatedAnnealingHajekWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Simulated annealing"},
+  "WantedExt/ComputerScience/MailboxSynchronizabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/EarthScience/FieldWaterBudgetCappedLossesWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "WantedExt/Geometry/AMR37Problem2Wanted": {"to": "Geometry/discrete-geometry", "title": "Acute triangulations of the cube"},
