@@ -17,6 +17,8 @@ import Mathlib.Algebra.Group.Nat.Defs
 Exercise normality on a multiplication frame with three distinct positive factors, and
 use minimality to derive one direction of associativity in every associative normal logic.
 The atom counterexample ensures that the semantic logic is a proper set of formulas.
+Propositional evaluation treats a whole binary diamond as an atom, while substitution
+descends into both of its operands in order.
 
 Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
 logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
@@ -68,5 +70,23 @@ example (L : Set (Formula ℕ)) (hL : IsAssociativeNormal L) :
   intro X F hF M hM x
   apply Satisfies.imp_iff_imp.mpr
   exact (Satisfies.iff_iff_iff.mp (ak2_isLeast.1.2 X F hF M hM x)).mp
+
+/-- Propositional evaluation passes a whole binary diamond to the valuation: here the diamond
+is true while both of its atoms are false. -/
+example :
+    let v : Formula ℕ → Prop := fun φ => φ = binaryDiamond (.atom 0) (.atom 1)
+    propositionalEval v (binaryDiamond (.atom 0) (.atom 1)) ∧
+      ¬ propositionalEval v (.atom 0) ∧ ¬ propositionalEval v (.atom 1) := by
+  refine ⟨rfl, ?_, ?_⟩ <;> simp [propositionalEval, binaryDiamond]
+
+/-- Substitution descends into both operands of a binary diamond, keeping their order. -/
+example :
+    substitute (fun n => if n = 0 then .false else .not .false)
+        (binaryDiamond (.atom 0) (.atom 1)) =
+      binaryDiamond .false (.not .false) := by
+  simp only [binaryDiamond, substitute]
+  congr 1
+  funext i
+  cases i <;> rfl
 
 end CSLibExtTest.Logic.AssociativeNormalModalLogicAk2IsLeast
