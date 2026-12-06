@@ -160,4 +160,84 @@ example :
   rw [liftZero_ι] at atSection
   exact atSection
 
+private noncomputable abbrev coproductComparison :=
+  (Sheaf.componentFiberCoproductNatIso trivialNat).app F
+
+private theorem inverse_on_inclusion (a : (Sheaf.π₀ trivialNat).obj F) :
+    Sheaf.componentFiberι trivialNat F a ≫ coproductComparison.inv =
+      Sigma.ι (Sheaf.componentFiber trivialNat F) a := by
+  change _ ≫ (Sheaf.componentFiberCoproductIso trivialNat F).inv = _
+  rw [Iso.comp_inv_eq]
+  exact (Sheaf.ι_componentFiberCoproductIso_hom trivialNat F a).symm
+
+-- The actual inverse recovers the native summand and the literal lift at each label.
+example : coproductComparison.inv.hom.app (op 1) zeroAtOne =
+    (Sigma.ι (Sheaf.componentFiber trivialNat F) zeroComponent).hom.app (op 1) liftZero := by
+  have h := congrArg
+    (fun k : Sheaf.componentFiber trivialNat F zeroComponent ⟶
+      (Sheaf.componentFiberCoproductFunctor trivialNat).obj F ↦ k.hom.app (op 1) liftZero)
+    (inverse_on_inclusion zeroComponent)
+  exact (congrArg (coproductComparison.inv.hom.app (op 1)) liftZero_ι.symm).trans h
+
+example : coproductComparison.inv.hom.app (op 0) oneAtZero =
+    (Sigma.ι (Sheaf.componentFiber trivialNat F) oneComponent).hom.app (op 0) liftOne := by
+  have h := congrArg
+    (fun k : Sheaf.componentFiber trivialNat F oneComponent ⟶
+      (Sheaf.componentFiberCoproductFunctor trivialNat).obj F ↦ k.hom.app (op 0) liftOne)
+    (inverse_on_inclusion oneComponent)
+  exact (congrArg (coproductComparison.inv.hom.app (op 0)) liftOne_ι.symm).trans h
+
+private noncomputable def identityTransport :
+    Sheaf.componentFiber trivialNat F ((Sheaf.π₀ trivialNat).map (𝟙 F) zeroComponent) ⟶
+      Sheaf.componentFiber trivialNat F zeroComponent :=
+  eqToHom (congrArg (Sheaf.componentFiber trivialNat F)
+    (ConcreteCategory.congr_hom ((Sheaf.π₀ trivialNat).map_id F) zeroComponent))
+
+-- Evaluate the transported identity fiber map at the lifted section over one.
+example : identityTransport.hom.app (op 1)
+    ((Sheaf.componentFiberMap trivialNat (𝟙 F) zeroComponent).hom.app (op 1) liftZero) = liftZero :=
+  congrArg (fun k : Sheaf.componentFiber trivialNat F zeroComponent ⟶
+    Sheaf.componentFiber trivialNat F zeroComponent ↦ k.hom.app (op 1) liftZero)
+    (Sheaf.componentFiberMap_id trivialNat F zeroComponent)
+
+private def complement : G ⟶ G :=
+  (Sheaf.constantOfConnectedCovers trivialNat).map (TypeCat.ofHom Bool.not)
+
+example : complement ≠ 𝟙 G := by
+  intro h
+  exact Bool.false_ne_true (congrArg (fun k : G ⟶ G ↦ (k.hom.app (op 0) true : Bool)) h)
+
+private noncomputable def compTransport :
+    Sheaf.componentFiber trivialNat G ((Sheaf.π₀ trivialNat).map (flags ≫ complement) zeroComponent) ⟶
+      Sheaf.componentFiber trivialNat G ((Sheaf.π₀ trivialNat).map complement
+        (targetIndex zeroComponent)) :=
+  eqToHom (congrArg (Sheaf.componentFiber trivialNat G)
+    (ConcreteCategory.congr_hom ((Sheaf.π₀ trivialNat).map_comp flags complement) zeroComponent))
+
+-- Transport the composite fiber map to the iterated index before taking the actual projection.
+-- Complement changes the previous true readback at this lift to false.
+example :
+    (Sheaf.componentFiberι trivialNat G
+      ((Sheaf.π₀ trivialNat).map complement (targetIndex zeroComponent))).hom.app (op 1)
+      (compTransport.hom.app (op 1)
+        ((Sheaf.componentFiberMap trivialNat (flags ≫ complement) zeroComponent).hom.app
+          (op 1) liftZero)) = false := by
+  have hcomp : Sheaf.componentFiberMap trivialNat (flags ≫ complement) zeroComponent ≫
+      compTransport = Sheaf.componentFiberMap trivialNat flags zeroComponent ≫
+        Sheaf.componentFiberMap trivialNat complement (targetIndex zeroComponent) :=
+    Sheaf.componentFiberMap_comp trivialNat flags complement zeroComponent
+  have projected :
+      (Sheaf.componentFiberMap trivialNat (flags ≫ complement) zeroComponent ≫ compTransport) ≫
+        Sheaf.componentFiberι trivialNat G
+          ((Sheaf.π₀ trivialNat).map complement (targetIndex zeroComponent)) =
+      Sheaf.componentFiberι trivialNat F zeroComponent ≫ flags ≫ complement := by
+    rw [hcomp]
+    simp
+  have atLift := congrArg (fun k : Sheaf.componentFiber trivialNat F zeroComponent ⟶ G ↦
+    (k.hom.app (op 1) liftZero : Bool)) projected
+  change _ = complement.hom.app (op 1) (flags.hom.app (op 1)
+    ((Sheaf.componentFiberι trivialNat F zeroComponent).hom.app (op 1) liftZero)) at atLift
+  rw [liftZero_ι] at atLift
+  exact atLift
+
 end CategoryTheory.SheafComponentFiberNaturalityTests
