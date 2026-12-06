@@ -1,4 +1,5 @@
 # Node Labelled Count
 
-Networks with all `N` non-root vertices bijectively labelled, counted once per adjacency
-relation on the fixed vertex set `Option (Fin N)`.
+The number of tree-child networks (in the sense of `IsTreeChild`) whose `N` non-root
+vertices are bijectively labelled, counted once per adjacency relation on the root and the `N`
+labelled vertices.

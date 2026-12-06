@@ -31,8 +31,11 @@ noncomputable def inDegree {V : Type*} [Fintype V] (G : Digraph V) (v : V) : ℕ
 noncomputable def outDegree {V : Type*} [Fintype V] (G : Digraph V) (v : V) : ℕ :=
   Nat.card {w : V // G.Adj v w}
 
-/-- A connected binary tree-child DAG with root `none` and non-root vertices `Fin N`.
-Adjacency is a relation, so parallel edges are excluded. -/
+/-- A tree-child network on the root `none` and the non-root vertices `Fin N`: an acyclic
+directed graph in which every vertex is reachable from the root, the root has in-degree 0 and
+out-degree 1, every other vertex is a leaf (in-degree 1, out-degree 0), a tree vertex (in-degree
+1, out-degree 2) or a reticulation (in-degree 2, out-degree 1), and every vertex with a child has
+a child of in-degree 1. Adjacency is a relation, so parallel edges are excluded. -/
 def IsTreeChild (N : ℕ) (G : Digraph (Option (Fin N))) : Prop :=
   G.IsAcyclic ∧
     inDegree G none = 0 ∧ outDegree G none = 1 ∧
@@ -43,21 +46,26 @@ def IsTreeChild (N : ℕ) (G : Digraph (Option (Fin N))) : Prop :=
     ∀ v, outDegree G v ≠ 0 → ∃ w, G.Adj v w ∧ inDegree G w = 1
 
 open Classical in
-/-- The number of leaves of a finite directed graph. -/
+/-- The number of leaves of a finite directed graph, its vertices with no outgoing edge. -/
 noncomputable def leafCount {V : Type*} [Fintype V] (G : Digraph V) : ℕ :=
   G.leaves.card
 
-/-- The number of reticulation vertices of a binary phylogenetic network. -/
+/-- The number of reticulation vertices of a binary phylogenetic network, its vertices of
+in-degree 2. -/
 noncomputable def reticulationCount {V : Type*} [Fintype V] (G : Digraph V) : ℕ :=
   Nat.card {v : V // inDegree G v = 2}
 
-/-- Networks with all `N` non-root vertices bijectively labelled, counted once per adjacency
-relation on the fixed vertex set `Option (Fin N)`. -/
+/-- The number of tree-child networks (in the sense of `IsTreeChild`) whose `N` non-root
+vertices are bijectively labelled, counted once per adjacency relation on the root and the `N`
+labelled vertices. -/
 noncomputable def nodeLabelledCount (N : ℕ) : ℕ :=
   Nat.card {G : Digraph (Option (Fin N)) // IsTreeChild N G}
 
-/-- Presentations of networks with `n` labelled leaves and `k` reticulations. The embedding
-labels exactly the leaves; the remaining vertex names will be quotiented out. -/
+/-- Presentations of tree-child networks (in the sense of `IsTreeChild`) with `n` labelled
+leaves and `k` reticulations: a tree-child network on `2(n + k) - 1` named non-root vertices
+together with an injective labelling of its leaves by `1, …, n` that labels exactly the leaves.
+Presentations that differ only in the names of the unlabelled vertices are identified by
+`LeafLabelledIso`. -/
 def LeafLabelledPresentation (n k : ℕ) :=
   {p : Digraph (Option (Fin (2 * (n + k) - 1))) ×
       (Fin n ↪ Option (Fin (2 * (n + k) - 1))) //
@@ -70,8 +78,9 @@ def LeafLabelledIso (n k : ℕ) (p q : LeafLabelledPresentation n k) : Prop :=
     e none = none ∧ (∀ i, e (p.val.2 i) = q.val.2 i) ∧
       ∀ u v, p.val.1.Adj u v ↔ q.val.1.Adj (e u) (e v)
 
-/-- `TC(n,k)`: the number of leaf-labelled networks, up to root- and label-preserving
-isomorphism. `Quot` identifies isomorphic finite presentations. -/
+/-- `TC(n,k)`: the number of tree-child networks with `n` labelled leaves and `k` reticulations,
+up to root- and label-preserving isomorphism, that is, the number of isomorphism classes of their
+presentations. The notation `TC(n,k)` is that of Fuchs, Yu and Zhang. -/
 noncomputable def leafLabelledCount (n k : ℕ) : ℕ :=
   Nat.card (Quot (LeafLabelledIso n k))
 
@@ -80,7 +89,9 @@ noncomputable def growthScale (N : ℕ) : ℝ :=
   (3 / Real.exp 5) ^ ((N : ℝ) / 4) * (N : ℝ) ^ (5 * (N : ℝ) / 4)
 
 /-- Exponential growth of node-labelled tree-child networks, including the reduction to
-leaf-labelled counts and the lower and upper refinements. Every asymptotic runs through
+leaf-labelled counts and the lower and upper refinements. Every tree-child network with `N`
+non-root vertices, `n` leaves and `k` reticulations has `2(n + k) = N + 1`, so there is none for
+even `N`. Every asymptotic runs through
 `N = 2m + 1`. The root has out-degree one, and the networks are finite connected DAGs without
 parallel edges. The normalized fourth-root limit is the formulation of
 `(3/e^5 + o(1))^(N/4) N^(5N/4)`; it does not assert asymptotic equivalence to `growthScale`.
