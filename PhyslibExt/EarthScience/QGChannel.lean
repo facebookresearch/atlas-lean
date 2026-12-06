@@ -14,7 +14,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # The classical quasigeostrophic channel
 
-Streamfunctions, potential vorticity, area integrals and wall identities on a beta-plane channel.
+Streamfunctions, potential vorticity, iterated channel integrals and wall identities on a beta-plane
+channel.
 
 ## i. Overview
 
@@ -33,13 +34,13 @@ zonal velocity across the channel.
 ## iii. Table of contents
 
 * A. Fields and the channel equation
-* B. Area integrals and wall traces
+* B. Iterated channel integrals and wall traces
 
 ## iv. References
 
+* G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., §§5.3 and 5.6.
 * MIT OpenCourseWare 12.820, *Turbulence in the Ocean and Atmosphere*, spring 2007, chapter 7,
   “Conserved properties” (energy and potential enstrophy).
-* G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., §§5.3 and 5.6.
 -/
 
 @[expose] public noncomputable section
@@ -96,7 +97,7 @@ the velocity is `(-ψ_y, ψ_x)`. -/
 def transportResidual (ψ q : Field) : Field := fun t x y ↦
   dt q t x y + dx ψ t x y * dy q t x y - dy ψ t x y * dx q t x y
 
-/-! ## B. Area integrals and wall traces -/
+/-! ## B. Iterated channel integrals and wall traces -/
 
 /-- Total channel energy `(1/2) ∫₀^Lx ∫₀^Ly (ψ_x² + ψ_y² + ψ²/Ld²) dy dx`, an iterated
 interval integral, each integral taken to be `0` when its integrand is not integrable. -/
