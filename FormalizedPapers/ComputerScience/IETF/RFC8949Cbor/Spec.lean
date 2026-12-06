@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 import FormalizedPapers.ComputerScience.IETF.RFC8489Stun.Bytes
 import FormalizedPapers.ComputerScience.IETF.RFC1813Nfs3.Prelude
 import FormalizedPapers.ComputerScience.IETF.RFC9651StructuredFields.Spec.Utf8
+import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Basic
 
 /-!
 # RFC 8949 reference: heads, well-formedness, the generic data model, deterministic encoding
@@ -467,16 +468,12 @@ def det (floatOk : Nat → Nat → Bool) : Nat → Bytes → Res Bytes
       else if h.mt = 6 then det floatOk f rest
       else .ok rest
 
-/-- `bs` is exactly one data item in core deterministic encoding. -/
+/-- `bs` is exactly one data item in core deterministic encoding under the float policy
+`floatOk`: which float widths count as shortest depends on the policy. -/
 def isDet (floatOk : Nat → Nat → Bool) (bs : Bytes) : Bool :=
   match det floatOk (bs.length + 1) bs with
   | .ok [] => true
   | _ => false
-
-/-- `k` bytes holding `n` in network byte order (the low `8 k` bits of `n`). -/
-def beBytes : Nat → Nat → Bytes
-  | 0, _ => []
-  | k + 1, n => UInt8.ofNat (n / 256 ^ k) :: beBytes k n
 
 /-- §4.1: the preferred (shortest) head of major type `mt` with argument `n < 2^64`, for the
 argument-bearing major types 0 to 6. Major type 7 picks its width otherwise: a simple value
@@ -484,9 +481,9 @@ below 32 has no two-byte form (§3.3), and a float's width follows its value. -/
 def encodeHead (mt n : Nat) : Bytes :=
   if n < 24 then [UInt8.ofNat (mt * 32 + n)]
   else if n < 256 then [UInt8.ofNat (mt * 32 + 24), UInt8.ofNat n]
-  else if n < 65536 then UInt8.ofNat (mt * 32 + 25) :: beBytes 2 n
-  else if n < 4294967296 then UInt8.ofNat (mt * 32 + 26) :: beBytes 4 n
-  else UInt8.ofNat (mt * 32 + 27) :: beBytes 8 n
+  else if n < 65536 then UInt8.ofNat (mt * 32 + 25) :: Ntp.beBytes 2 n
+  else if n < 4294967296 then UInt8.ofNat (mt * 32 + 26) :: Ntp.beBytes 4 n
+  else UInt8.ofNat (mt * 32 + 27) :: Ntp.beBytes 8 n
 
 /-- RFC 7049 §3.9 "Canonical CBOR" key order, kept by RFC 8949 §4.2.3 as length-first core
 deterministic encoding: shorter encodings first, then bytewise. -/

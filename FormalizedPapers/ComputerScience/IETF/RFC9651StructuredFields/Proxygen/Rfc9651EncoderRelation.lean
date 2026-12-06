@@ -36,7 +36,6 @@ theorem toOption_bind {ε α β : Type} (x : Except ε α) (f : α → Except ε
 theorem toOption_pure {ε α : Type} (a : α) : (pure a : Except ε α).toOption = some a := rfl
 theorem toOption_map {ε α β : Type} (f : α → β) (x : Except ε α) :
     (Except.map f x).toOption = x.toOption.map f := by cases x <;> rfl
-theorem opt_pure {α : Type} (a : α) : (pure a : Option α) = some a := rfl
 theorem toOption_ite {ε α : Type} (c : Prop) [Decidable c] (x y : Except ε α) :
     (if c then x else y).toOption = if c then x.toOption else y.toOption := by split <;> rfl
 
@@ -138,16 +137,16 @@ theorem appendParameters_eq (ps : Params) (h : KeysUnique ps) :
     simp only [appendParameters, Spec.serParams, toOption_bind, isValidKey_eq, isTrueBoolean]
     by_cases hv : v = BareItem.boolean true
     · subst hv
-      simp only [beq_self_eq_true, ↓reduceIte, toOption_bind, toOption_pure, opt_pure, ih]
+      simp only [beq_self_eq_true, ↓reduceIte, toOption_bind, toOption_pure, Option.pure_def, ih]
     · have hv' : (v == BareItem.boolean true) = false := decide_eq_false hv
-      simp only [hv', Bool.false_eq_true, ↓reduceIte, toOption_bind, toOption_pure, opt_pure, toOption_map,
+      simp only [hv', Bool.false_eq_true, ↓reduceIte, toOption_bind, toOption_pure, Option.pure_def, toOption_map,
         appendBareItem_eq, ih]
 
 /-- `appendItem`, the body of `encodeItem`, is Section 4.1.3 on every Item whose Parameters have
 unique keys. -/
 theorem appendItem_eq (i : Item) (h : i.UniqueKeys) :
     (appendItem i).toOption = Spec.serItem .rfc9651 i := by
-  simp only [appendItem, Spec.serItem, toOption_bind, toOption_pure, opt_pure, appendBareItem_eq,
+  simp only [appendItem, Spec.serItem, toOption_bind, toOption_pure, Option.pure_def, appendBareItem_eq,
     appendParameters_eq i.params h]
 
 theorem appendItems_eq : ∀ (is : List Item), (∀ i ∈ is, i.UniqueKeys) →
@@ -155,7 +154,7 @@ theorem appendItems_eq : ∀ (is : List Item), (∀ i ∈ is, i.UniqueKeys) →
   | [], _ => rfl
   | [i], h => appendItem_eq i (h i List.mem_cons_self)
   | i :: j :: rest, h => by
-    simp only [appendItems, Spec.serItems, toOption_bind, toOption_pure, opt_pure,
+    simp only [appendItems, Spec.serItems, toOption_bind, toOption_pure, Option.pure_def,
       appendItem_eq i (h i List.mem_cons_self),
       appendItems_eq (j :: rest) (fun x hx => h x (List.mem_cons_of_mem _ hx))]
 
@@ -165,7 +164,7 @@ theorem appendListMember_eq (m : Member) (h : m.UniqueKeys) :
   | item i => exact appendItem_eq i h
   | inner items ps =>
     simp only [appendListMember, appendInnerList, Spec.serMember, Spec.serInnerList, toOption_bind,
-      toOption_pure, opt_pure, appendItems_eq items h.1, appendParameters_eq ps h.2]
+      toOption_pure, Option.pure_def, appendItems_eq items h.1, appendParameters_eq ps h.2]
 
 /-- `encodeList` is Section 4.1.1 on every List whose Parameters have unique keys. -/
 theorem encodeList_eq : ∀ (l : SFList), SFList.UniqueKeys l →
@@ -173,7 +172,7 @@ theorem encodeList_eq : ∀ (l : SFList), SFList.UniqueKeys l →
   | [], _ => rfl
   | [m], h => appendListMember_eq m (h m List.mem_cons_self)
   | m :: n :: rest, h => by
-    simp only [encodeList, Spec.serList, toOption_bind, toOption_pure, opt_pure,
+    simp only [encodeList, Spec.serList, toOption_bind, toOption_pure, Option.pure_def,
       appendListMember_eq m (h m List.mem_cons_self),
       encodeList_eq (n :: rest) (fun x hx => h x (List.mem_cons_of_mem _ hx))]
 
@@ -220,7 +219,7 @@ theorem encodeDictionary_eq : ∀ (d : Dict), Dict.UniqueKeys d →
   | [], _ => rfl
   | [(k, m)], h => encodeDictMember_eq k m h.head
   | (k, m) :: p :: rest, h => by
-    simp only [encodeDictionary, Spec.serDict, toOption_bind, toOption_pure, opt_pure,
+    simp only [encodeDictionary, Spec.serDict, toOption_bind, toOption_pure, Option.pure_def,
       encodeDictMember_eq k m h.head, encodeDictionary_eq (p :: rest) h.tail]
 
 /-- A list with a repeated key is not an RFC 9651 Dictionary (Section 3.2), and no Proxygen

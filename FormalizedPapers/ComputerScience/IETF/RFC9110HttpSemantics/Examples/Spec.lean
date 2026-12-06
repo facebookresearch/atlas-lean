@@ -121,6 +121,22 @@ example : ContentCoding.parse? [cs!"gzip", cs!"br"] = some [cs!"gzip", cs!"br"] 
   decide +kernel
 example : ContentCoding.parse? [cs!"gzip;q=1"] = none := by decide +kernel
 
+-- Toy codings on naturals: `a` adds one, `b` doubles. Applying them in different orders
+-- gives different results, decoding undoes encoding, and an odd value fails the `b` decoder.
+example : ContentCoding.encodeChain (fun c x => if c = cs!"a" then x + 1
+      else if c = cs!"b" then x * 2 else x) [cs!"a", cs!"b"] 5 = 12 ∧
+    ContentCoding.encodeChain (fun c x => if c = cs!"a" then x + 1
+      else if c = cs!"b" then x * 2 else x) [cs!"b", cs!"a"] 5 = 11 := by decide +kernel
+example : ContentCoding.decodeChain (fun c y => if c = cs!"a" then some (y - 1)
+      else if c = cs!"b" then (if y % 2 = 0 then some (y / 2) else none) else none)
+    [cs!"a", cs!"b"]
+    (ContentCoding.encodeChain (fun c x => if c = cs!"a" then x + 1
+      else if c = cs!"b" then x * 2 else x) [cs!"a", cs!"b"] 5) = some 5 := by
+  decide +kernel
+example : ContentCoding.decodeChain (fun c y => if c = cs!"a" then some (y - 1)
+      else if c = cs!"b" then (if y % 2 = 0 then some (y / 2) else none) else none)
+    [cs!"b"] 3 = none := by decide +kernel
+
 /-! ## §5.6.7 HTTP-date and §10.2.3 Retry-After -/
 
 example : HttpDate.imfFixdate ⟨6, 6, 11, 1994, 8, 49, 37⟩ = cs!"Sun, 06 Nov 1994 08:49:37 GMT" := by
@@ -137,6 +153,12 @@ example : HttpDate.imfFixdate ⟨6, 1, 0, 1995, 0, 0, 0⟩ = cs!"Sun, 01  1995 0
 -- Over-width fields keep all their digits and cannot alias the valid example.
 example : HttpDate.imfFixdate ⟨6, 106, 11, 11994, 8, 49, 37⟩ =
     cs!"Sun, 106 Nov 11994 08:49:37 GMT" := by decide +kernel
+-- RFC 850 two-digit years: the candidate year 2094 is kept when its instant is exactly the
+-- horizon, and pushed a century into the past one second beyond it.
+example : HttpDate.rfc850Year ⟨6, 6, 11, 94, 8, 49, 37⟩ 2026
+    (HttpDate.instantIn ⟨6, 6, 11, 94, 8, 49, 37⟩ 2094) = 2094 := by decide +kernel
+example : HttpDate.rfc850Year ⟨6, 6, 11, 94, 8, 49, 37⟩ 2026
+    (HttpDate.instantIn ⟨6, 6, 11, 94, 8, 49, 37⟩ 2094 - 1) = 1994 := by decide +kernel
 example : HttpDate.asctimeDate ⟨6, 16, 11, 1994, 8, 49, 37⟩ = cs!"Sun Nov  16 08:49:37 1994" := by
   decide +kernel
 example : (HttpDate.Fields.valid ⟨6, 6, 11, 1994, 8, 49, 37⟩) = true := by decide +kernel

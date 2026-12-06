@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `proxygen/lib/http/codec/compress/HPACKDecodeBuffer.cpp` from Proxygen (https://github.com/meta/proxygen), commit `d195bf2e25f7149e9b63a549a395013b1abe180c`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 /-!
 # HPACK integer representation (RFC 7541 §5.1)
 
@@ -124,16 +130,9 @@ private theorem testBit_mask (n i : Nat) : (2 ^ n - 1).testBit i = decide (i < n
       rw [this, ih]
       exact decide_eq_decide.mpr (Nat.succ_lt_succ_iff).symm
 
-/-- `Nat.and_two_pow_sub_one_eq_mod`, proved without `Classical.choice`. -/
-theorem land_mask (x n : Nat) : x &&& 2 ^ n - 1 = x % 2 ^ n := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_and, Nat.testBit_mod_two_pow, testBit_mask]
-  cases x.testBit i <;> cases decide (i < n) <;> rfl
-
 theorem and127 (b : UInt8) : (b &&& 127).toNat = b.toNat % 128 := by
   rw [UInt8.toNat_and]
-  exact land_mask b.toNat 7
+  exact Nat.and_two_pow_sub_one_eq_mod b.toNat 7
 
 theorem and128 (b : UInt8) : (b &&& 128 ≠ 0) ↔ 128 ≤ b.toNat := by
   have key : ∀ n, n < 256 → (n &&& 128 ≠ 0 ↔ 128 ≤ n) := by decide +kernel
@@ -148,7 +147,7 @@ theorem maskNat (b : UInt8) (n : Nat) (hn : n ≤ 8) :
   have hm : (Model.nbitMask n).toNat = 2 ^ n - 1 := by
     rw [Model.nbitMask, UInt8.toNat_ofNat']; exact Nat.mod_eq_of_lt (by omega)
   rw [UInt8.toNat_and, hm]
-  exact ⟨land_mask b.toNat n, rfl⟩
+  exact ⟨Nat.and_two_pow_sub_one_eq_mod b.toNat n, rfl⟩
 
 private theorem u64max_toNat : Model.u64max.toNat = 2 ^ 64 - 1 := rfl
 

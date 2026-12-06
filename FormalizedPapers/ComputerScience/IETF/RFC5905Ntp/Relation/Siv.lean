@@ -268,7 +268,7 @@ theorem xorend_drop16 (data last : List UInt8) (hl : last.length = 16)
     xorend (data.drop 16) last = (xorend data last).drop 16 := by
   unfold xorend
   rw [List.drop_append_of_le_length (by simp; omega), List.length_drop, hl, List.drop_drop,
-    drop_take', show 16 + (data.length - 16 - 16) = data.length - 16 by omega]
+    List.drop_take, show 16 + (data.length - 16 - 16) = data.length - 16 by omega]
 
 theorem xorend_take16 (data last : List UInt8) (hl : last.length = 16)
     (hd : 32 ≤ data.length) : (xorend data last).take 16 = data.take 16 := by
@@ -283,7 +283,7 @@ theorem fold_block (data last : List UInt8) (q : Nat) (hl : last.length = 16)
   unfold xorend
   rw [hl, hq, Nat.add_sub_cancel, List.take_append, List.take_take, List.take_take,
     List.length_take, Nat.min_eq_left (by omega : q ≤ data.length), Nat.min_eq_left hq16,
-    Nat.min_eq_right hq16, drop_take', xorB_take]
+    Nat.min_eq_right hq16, List.drop_take, xorB_take]
 
 theorem fold_rest (data last : List UInt8) (q : Nat) (hl : last.length = 16)
     (hq : data.length = q + 16) (hq16 : q ≤ 16) :

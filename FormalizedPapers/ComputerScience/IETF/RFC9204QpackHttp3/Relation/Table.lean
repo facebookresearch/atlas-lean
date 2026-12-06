@@ -101,7 +101,8 @@ theorem setCapacityQ_eq (c : UInt32) (t : Model.Table) (ht : Inv t) :
   unfold Model.setCapacityQ Model.setCapacity
   rw [hq]
 
-/-- `QPACKHeaderTable::add` performs §3.2.2 insertion: it succeeds exactly when the entry fits,
+/-- For related tables, an entry below 2^32 octets, and an insert count below 2^32 − 1,
+`QPACKHeaderTable::add` performs §3.2.2 insertion: it succeeds exactly when the entry fits,
 counts the insert, and refuses an oversized entry. -/
 theorem qadd_spec (h : Header) (m : Model.QTable) (s : Spec.QTable) (hr : Rel m s)
     (hs : h.size < 2 ^ 32) (hi : m.insertCount.toNat < 2 ^ 32 - 1) :
@@ -140,8 +141,12 @@ theorem qsetCapacity_spec (c : UInt32) (m : Model.QTable) (s : Spec.QTable) (hr 
   have := (evictTo_prefix c.toNat s.entries).length_le
   have := hr.live; omega
 
-theorem toU32_toNat (x : Int) : (Model.toU32 x).toNat = (x % 4294967296).toNat := by
-  unfold Model.toU32; rw [UInt32.toNat_ofNat']; exact Nat.mod_eq_of_lt (by omega)
+theorem ofInt_toNat (x : Int) : (UInt32.ofInt x).toNat = (x % 4294967296).toNat := by
+  have h : UInt32.ofInt x = UInt32.ofNat (x % 4294967296).toNat := by simp [UInt32.ofInt]
+  rw [h, UInt32.toNat_ofNat']
+  have h1 := Int.emod_nonneg x (show (4294967296 : Int) ≠ 0 by decide)
+  have h2 := Int.emod_lt x (show (4294967296 : Int) ≠ 0 by decide)
+  omega
 
 theorem isValid_iff (t : Model.Table) (ht : Inv t) (i : UInt32) :
     Model.isValid t i = true ↔ 0 < i.toNat ∧ i.toNat ≤ t.entries.length := by
@@ -173,7 +178,7 @@ theorem encoderRef_eq (m : Model.QTable) (s : Spec.QTable) (hr : Rel m s) (w : U
     have h32 : ((w + 1).toUInt32).toNat = w.toNat + 1 := by
       rw [UInt64.toNat_toUInt32, h1]; omega
     rw [ite_eq_right hsmall]
-    rw [ite_eq_left (by rw [isValid_iff _ hr.inv, toU32_toNat, h32, hrel]; exact ⟨by omega, by omega⟩)]
+    rw [ite_eq_left (by rw [isValid_iff _ hr.inv, ofInt_toNat, h32, hrel]; exact ⟨by omega, by omega⟩)]
     rw [ite_eq_left (by omega), ite_eq_left ⟨by omega, by omega⟩, h32, hrel]
     congr 1; omega
   · have hsp : ∀ x : Option Header, (if w.toNat < s.inserts then
@@ -189,7 +194,7 @@ theorem encoderRef_eq (m : Model.QTable) (s : Spec.QTable) (hr : Rel m s) (w : U
       have hsm : w.toNat + 1 ≤ 2 ^ 32 - 1 := by rw [UInt64.lt_iff_toNat_lt, h1, hu] at hsmall; omega
       have h32 : ((w + 1).toUInt32).toNat = w.toNat + 1 := by
         rw [UInt64.toNat_toUInt32, h1]; omega
-      rw [ite_eq_right (by rw [isValid_iff _ hr.inv, toU32_toNat, h32, hrel]; exact fun ⟨h1, h2⟩ => by omega)]
+      rw [ite_eq_right (by rw [isValid_iff _ hr.inv, ofInt_toNat, h32, hrel]; exact fun ⟨h1, h2⟩ => by omega)]
 
 /-- Proxygen resolves every field-line reference that §3.2.5-3.2.6, §4.5.1.2 and §2.2.3 accept
 to the same entry. -/
@@ -219,7 +224,7 @@ theorem fieldRef_complete (m : Model.QTable) (s : Spec.QTable) (hr : Rel m s) (b
     have hBpos : base > 0 := by rw [GT.gt, UInt32.lt_iff_toNat_lt]; simp; omega
     simp only [Bool.false_eq_true, ite_false]
     rw [ite_eq_left hBpos, ite_eq_left (by
-      rw [isValid_iff _ hr.inv, toU32_toNat, h32, hrel]; exact ⟨by omega, by omega⟩), ite_eq_left hBpos]
+      rw [isValid_iff _ hr.inv, ofInt_toNat, h32, hrel]; exact ⟨by omega, by omega⟩), ite_eq_left hBpos]
     have e1 : (base - (w + 1).toUInt32).toNat = base.toNat - (w.toNat + 1) := by
       rw [UInt32.toNat_sub_of_le _ _ (by rw [UInt32.le_iff_toNat_le, h32]; omega), h32]
     have e2 : (base - (w + 1).toUInt32 + 1).toNat = base.toNat - w.toNat := by
@@ -240,7 +245,7 @@ theorem fieldRef_complete (m : Model.QTable) (s : Spec.QTable) (hr : Rel m s) (b
       rw [GT.gt, UInt32.lt_iff_toNat_lt, hb32]; simp
     simp only [ite_true]
     rw [ite_eq_right hsmall2, ite_eq_left hbpos, ite_eq_left (by
-      rw [isValid_iff _ hr.inv, toU32_toNat, hb32, hrel]; simp only [UInt32.reduceToNat]
+      rw [isValid_iff _ hr.inv, ofInt_toNat, hb32, hrel]; simp only [UInt32.reduceToNat]
       exact ⟨by omega, by omega⟩)]
     have hadd : (base + (w + 1).toUInt32).toNat = base.toNat + w.toNat + 1 := by
       rw [UInt32.toNat_add, h32]; omega
@@ -287,10 +292,10 @@ theorem fieldRef_sound (m : Model.QTable) (s : Spec.QTable) (hr : Rel m s) (base
     have hwr := hwrap rfl
     simp only [Bool.false_eq_true, ite_false] at hm ⊢
     rw [ite_eq_left hBpos, ite_eq_left hBpos] at hm
-    by_cases hv : Model.isValid m.tbl (Model.toU32 (↑(w + 1).toUInt32.toNat -
+    by_cases hv : Model.isValid m.tbl (UInt32.ofInt (↑(w + 1).toUInt32.toNat -
         (↑base.toNat - ↑m.insertCount.toNat))) = true
     · rw [ite_eq_left hv] at hm
-      rw [isValid_iff _ hr.inv, toU32_toNat, h32, hrel] at hv
+      rw [isValid_iff _ hr.inv, ofInt_toNat, h32, hrel] at hv
       have hwB : w.toNat < base.toNat := by omega
       rw [ite_eq_left hwB]; dsimp only
       rw [ite_eq_left (by omega), ite_eq_left ⟨by omega, by omega⟩]
@@ -317,10 +322,10 @@ theorem fieldRef_sound (m : Model.QTable) (s : Spec.QTable) (hr : Rel m s) (base
     have hbpos : (base.toUInt64 + (w + 1)).toUInt32 > 0 := by
       rw [GT.gt, UInt32.lt_iff_toNat_lt, hb32]; simp
     rw [ite_eq_left hbpos] at hm
-    by_cases hv : Model.isValid m.tbl (Model.toU32 (↑(1 : UInt32).toNat -
+    by_cases hv : Model.isValid m.tbl (UInt32.ofInt (↑(1 : UInt32).toNat -
         (↑(base.toUInt64 + (w + 1)).toUInt32.toNat - ↑m.insertCount.toNat))) = true
     · rw [ite_eq_left hv] at hm
-      rw [isValid_iff _ hr.inv, toU32_toNat, hb32, hrel] at hv
+      rw [isValid_iff _ hr.inv, ofInt_toNat, hb32, hrel] at hv
       simp only [UInt32.reduceToNat] at hv
       obtain ⟨hv1, hv2⟩ := hv
       rw [ite_eq_left (by omega), ite_eq_left ⟨by omega, by omega⟩]

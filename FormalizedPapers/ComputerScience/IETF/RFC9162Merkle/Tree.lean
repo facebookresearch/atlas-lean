@@ -12,7 +12,7 @@ LICENSE file in the root directory of this source tree.
 An executable reading of RFC 9162 (Certificate Transparency Version 2.0),
 §2.1.1 (the Merkle Tree Hash), §2.1.3.1 and §2.1.3.2 (generating and
 verifying inclusion proofs), §2.1.4.1 and §2.1.4.2 (generating and
-verifying consistency proofs). README.md records the text's URL and SHA-256.
+verifying consistency proofs). The text is RFC 9162, `https://www.rfc-editor.org/rfc/rfc9162.txt` (128,266 octets, SHA-256 `a0e432ce7580c99fcc8faf0cf3f6191f9ce6b4864f949158e020d4ecb295081f`).
 
 The hash function is a parameter: `leafH d` is `HASH(0x00 || d)`, `nodeH l r`
 is `HASH(0x01 || l || r)`, and `emptyH` is `HASH()`. Definitions about trees

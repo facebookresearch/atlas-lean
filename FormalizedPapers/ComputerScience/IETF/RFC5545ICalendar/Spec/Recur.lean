@@ -245,7 +245,7 @@ def parseUntil (v : List UInt8) : Option Until :=
           -- `time-second` admits 60 for a leap second, which this calendar's
           -- 86400-second day cannot represent: folding it onto the next
           -- midnight would make `withinUntil` include an instant after the
-          -- bound, so the parser refuses it instead (COVERAGE.md).
+          -- bound, so the parser refuses it instead.
           if h ≤ 23 && mi ≤ 59 && s ≤ 59 then
             let sec := h * 3600 + mi * 60 + s
             some (if utc then Until.utc d sec else Until.floating d sec)

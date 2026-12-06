@@ -151,8 +151,6 @@ theorem decodeFrom_code {s : Nat} (hs : s < 257) (r : List Bool) :
   simp only [List.singleton_append, decodeFrom, List.nil_append]
   rw [← hsplit, symbolOf?_codeBits hs]
 
-theorem toUInt8_toNat (b : UInt8) : b.toNat.toUInt8 = b := by simp [Nat.toUInt8]
-
 theorem toNat_lt (b : UInt8) : b.toNat < 256 := b.toNat_lt
 
 /-- §5.2: the concatenated codes of an octet string decode to that string. -/
@@ -164,7 +162,7 @@ theorem decodeFrom_concatCodes (s : List UInt8) (r : List Bool) :
     have hb := toNat_lt b
     rw [concatCodes_cons, List.append_assoc, decodeFrom_code (by omega), ih]
     have hne : b.toNat ≠ eos := by unfold eos; omega
-    simp only [hne, ↓reduceIte, toUInt8_toNat, Functor.map_map]
+    simp only [hne, ↓reduceIte, UInt8.ofNat_toNat, Functor.map_map]
     rfl
 
 /-- An incomplete code at the end is handled by the padding rules alone. -/

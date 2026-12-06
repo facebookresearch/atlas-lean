@@ -130,7 +130,9 @@ private theorem qadd_step (h : Header) (m : Model.QTable) (s : Spec.QTable) (hr 
   | some s' => intro ⟨h1, h2⟩; rw [h1]; exact h2
 
 /-- Each encoder instruction changes Proxygen's decoder table as §4.3 changes the RFC's, and
-fails exactly when the RFC requires a connection error. A static name reference reads Proxygen's
+fails exactly when the RFC requires a connection error, for related tables, a maximum
+table size below 2^31, an insert count below 2^32 − 1, instruction lengths below 2^31,
+and lowercase literal names. A static name reference reads Proxygen's
 table and Appendix A, which `staticRef_eq` relates. **Divergence D12:** `hlow` excludes literal
 names with uppercase ASCII, which Proxygen stores lowercased. -/
 theorem encStep_spec (maxTableSize : UInt32) (hmax : maxTableSize.toNat < 2 ^ 31)
@@ -236,8 +238,9 @@ theorem insertCountInc_eq (insertCount acked : UInt32) (inc : UInt64) (hinc : in
     simp only [Except.toOption, Option.map_some, UInt32.toNat_ofNat']
     congr 1; exact Nat.mod_eq_of_lt (by have := insertCount.toNat_lt; omega)
 
-/-- **Divergence D5.** An increment of `2^32 + k` is applied as `k`, where §4.4.3 requires a
-connection error: no insert count reaches `2^32`. -/
+/-- **Divergence D5.** For positive `k` with `acked + k ≤ insertCount`, an increment of
+`2^32 + k` is applied as `k` (the 2^32 ceiling is the model's `UInt32` counter), where
+§4.4.3 requires a connection error: no insert count reaches `2^32`. -/
 theorem insertCountInc_wrap (insertCount acked : UInt32) (k : Nat) (hk : 0 < k)
     (hfit : acked.toNat + k ≤ insertCount.toNat) :
     Model.insertCountInc insertCount acked (UInt64.ofNat (2 ^ 32 + k)) = .ok (UInt32.ofNat (acked.toNat + k)) ∧

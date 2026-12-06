@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `proxygen/lib/http/codec/compress/HPACKDecoder.cpp`, `proxygen/lib/http/codec/compress/HPACKDecoderBase.cpp` and `proxygen/lib/http/codec/compress/HPACKHeaderName.h` from Proxygen (https://github.com/meta/proxygen), commit `d195bf2e25f7149e9b63a549a395013b1abe180c`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9113Http2Hpack.Table
 
 /-!
@@ -539,7 +545,7 @@ private theorem name_complete (huff : List UInt8 → Option (List UInt8))
       | cons b tl => exact ⟨b, tl, rfl⟩
     obtain ⟨hz, hr⟩ := decodeIntLimited_prefix _ n hn'.1 b tl i r hi
     have hb : (b &&& mask).toNat = b.toNat % 2 ^ n := by
-      rw [UInt8.toNat_and, hmask]; exact land_mask _ _
+      rw [UInt8.toNat_and, hmask]; exact Nat.and_two_pow_sub_one_eq_mod _ _
     have hzero : ((b :: tl).headD 0 &&& mask ≠ 0) ↔ i ≠ 0 := by
       simp only [List.headD_cons, ne_eq, ← UInt8.toNat_inj, hb, UInt8.toNat_zero]
       exact ⟨fun h1 h2 => h1 (hz.mpr h2), fun h1 h2 => h1 (hz.mp h2)⟩

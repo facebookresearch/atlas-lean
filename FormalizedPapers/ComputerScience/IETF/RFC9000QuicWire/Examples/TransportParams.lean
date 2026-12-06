@@ -139,4 +139,35 @@ theorem integer_malformed_rejected :
         .error .TRANSPORT_PARAMETER_ERROR ∧
       serverValid (lk ((0x01, [0x40]) :: clientTPs)) cid = false := by decide
 
+/-- The §18 encoding of the client's parameters is accepted as a server: it parses, its
+identifiers are distinct, and the values are valid. -/
+theorem acceptsAsServer_good :
+    acceptsAsServer [0x0f, 0x04, 1, 2, 3, 4, 0x04, 0x02, 0x44, 0x00, 0x0a, 0x01, 0x03,
+      0x03, 0x02, 0x44, 0xb0] cid = true := by decide
+
+/-- A truncated encoding and a repeated identifier are both rejected as a server. -/
+theorem acceptsAsServer_rejected :
+    acceptsAsServer [0x0f, 0x04, 1, 2, 3] cid = false ∧
+      acceptsAsServer [0x0f, 0x04, 1, 2, 3, 4, 0x0f, 0x04, 1, 2, 3, 4] cid = false := by
+  decide
+
+/-- The model decoder reads the good encoding in wire order. -/
+theorem decodeVarintParams_good :
+    decodeVarintParams id [0x0f, 0x04, 1, 2, 3, 4, 0x04, 0x02, 0x44, 0x00, 0x0a, 0x01, 0x03,
+      0x03, 0x02, 0x44, 0xb0] =
+      some [⟨0x0f, cid⟩, ⟨0x04, [0x44, 0x00]⟩, ⟨0x0a, [0x03]⟩, ⟨0x03, [0x44, 0xb0]⟩] := by
+  decide
+
+/-- Adjacent duplicates keep the first value. -/
+theorem decodeVarintParams_duplicate :
+    decodeVarintParams id [0x04, 0x02, 0x44, 0x00, 0x04, 0x02, 0x44, 0x01] =
+      some [⟨0x04, [0x44, 0x00]⟩] := by decide
+
+/-- Under a fixed reversed order, deduplication keeps the value that comes first after
+sorting: the second wire occurrence. -/
+theorem decodeVarintParams_reversed_order :
+    decodeVarintParams List.reverse [0x04, 0x02, 0x44, 0x00, 0x04, 0x02, 0x44, 0x01,
+      0x03, 0x01, 0x03] =
+      some [⟨0x03, [0x03]⟩, ⟨0x04, [0x44, 0x01]⟩] := by decide
+
 end QuicWireTest.TransportParams

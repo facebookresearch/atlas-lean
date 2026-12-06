@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `proxygen/lib/http/structuredheaders/StructuredHeadersBuffer.cpp`, `proxygen/lib/http/structuredheaders/StructuredHeadersDecoder.cpp`, `proxygen/lib/http/structuredheaders/StructuredHeadersUtilities.cpp`, `proxygen/lib/http/HTTPPriorityFunctions.cpp`, `proxygen/lib/http/codec/HTTP2Framer.cpp` and `proxygen/lib/http/codec/HQFramer.cpp` from Proxygen (https://github.com/meta/proxygen), commit `296a88e237ee58965518b43b3784924a59b0b794`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+- `folly/base64.h`, `folly/detail/base64_detail/Base64Scalar.h`, `folly/detail/base64_detail/Base64Constants.h` and `folly/Conv.h` from folly (https://github.com/meta/folly), commit `e835c86aa0b44b3082e53464c5a55c119f7eabce`, distributed under the Apache License, Version 2.0 by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9651StructuredFields.Spec.Priority
 import FormalizedPapers.ComputerScience.IETF.RFC9651StructuredFields.Proxygen.Rfc9651Model
+import FormalizedPapers.ComputerScience.IETF.RFC9000QuicCodec.Spec.Varint
 
 /-!
 # Model: Proxygen's older Structured Headers parser and its priority functions
@@ -322,7 +331,7 @@ inductive H3Result where
 /-- `hq::parsePriorityUpdate` (`HQFramer.cpp:178-199`); `decodeQuicInteger` is the RFC 9000
 varint decoder. -/
 def hqParsePriorityUpdate (payload : Bytes) : H3Result :=
-  match Spec.decodeVarint payload with
+  match Quic.Spec.readVarint payload with
   | none => .error .idError
   | some (id, value) =>
     match httpPriorityFromString value with

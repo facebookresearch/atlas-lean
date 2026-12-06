@@ -13,9 +13,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC9111HttpCache.Text
 
 An executable reading of the RFC 9111 clauses this package covers, written from the RFC text
 alone: RFC 9111 as published at `https://www.rfc-editor.org/rfc/rfc9111.txt` (84,477 bytes,
-SHA-256 `aeb52adb3279d5f23dae34f68af11bd5cef0a0aff7ffcd014c9ca93c5302cf3e`). The text is not
-committed; `source/README.md` records the retrieval, a command that reproduces the hash, and the
-errata checked. Section numbers refer to RFC 9111 unless prefixed with "RFC 9110".
+SHA-256 `aeb52adb3279d5f23dae34f68af11bd5cef0a0aff7ffcd014c9ca93c5302cf3e`). The text is not committed. Section numbers refer to RFC 9111 unless prefixed with "RFC 9110".
 
 * §5.2: `Cache-Control = #cache-directive`, `cache-directive = token [ "=" ( token /
   quoted-string ) ]`, with list syntax and quoted-string from RFC 9110 §5.6.1 and §5.6.4.

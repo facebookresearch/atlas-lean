@@ -24,10 +24,10 @@ open ChunkedOhttp
 example : encodeLength 0 = [0] ∧ encodeLength 37 = [37] ∧ encodeLength 15293 = [0x7b, 0xbd] ∧
     encodeLength 16384 = [0x80, 0x00, 0x40, 0x00] := by decide
 
--- `readLength` accepts non-minimal encodings and reads only what the first byte announces.
-example : readLength [0x40, 0x25, 9] = some (37, [9]) := by decide
-example : readLength [0x7b, 0xbd] = some (15293, []) := by decide
-example : readLength [0x80, 0x00, 0x40] = none := by decide
+-- `Quic.Spec.readVarint` accepts non-minimal encodings and reads only what the first byte announces.
+example : Quic.Spec.readVarint [0x40, 0x25, 9] = some (37, [9]) := by decide
+example : Quic.Spec.readVarint [0x7b, 0xbd] = some (15293, []) := by decide
+example : Quic.Spec.readVarint [0x80, 0x00, 0x40] = none := by decide
 
 -- A stream: two non-final chunks, a zero length, the final chunk.
 example : encodeStream [[1, 2, 3], [4]] [5, 6] = [3, 1, 2, 3, 1, 4, 0, 5, 6] := by decide

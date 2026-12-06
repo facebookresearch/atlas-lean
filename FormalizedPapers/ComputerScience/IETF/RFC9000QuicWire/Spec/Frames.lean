@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Code
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Spec.Varint
+import FormalizedPapers.ComputerScience.IETF.RFC1813Nfs3.Prelude
 
 /-!
 # RFC 9000 §19: frame bodies and their decode-time rejections
@@ -62,10 +63,6 @@ inductive Verdict where
   | error (allowed : List Code)
   deriving DecidableEq, Repr
 
-/-- The next `n` bytes, or `none` if the payload ends first. -/
-def takeBytes (n : Nat) (bs : List UInt8) : Option (List UInt8 × List UInt8) :=
-  if bs.length < n then none else some (bs.take n, bs.drop n)
-
 /-- A field read that fails is a badly formatted frame. -/
 def badlyFormatted : Verdict := .error [.FRAME_ENCODING_ERROR]
 
@@ -90,7 +87,7 @@ def parseCrypto (bs : List UInt8) : Verdict :=
     match readVarint bs with
     | none => badlyFormatted
     | some (length, bs) =>
-      match takeBytes length bs with
+      match EdenNfs.split? length bs with
       | none => badlyFormatted
       | some (data, bs) =>
         if offset + length > maxStreamOffset then
@@ -102,7 +99,7 @@ def parseNewToken (bs : List UInt8) : Verdict :=
   match readVarint bs with
   | none => badlyFormatted
   | some (length, bs) =>
-    match takeBytes length bs with
+    match EdenNfs.split? length bs with
     | none => badlyFormatted
     | some (token, bs) =>
       if length = 0 then badlyFormatted else .ok (.newToken token) bs
@@ -117,7 +114,7 @@ def streamData (type : Nat) (bs : List UInt8) : Option (List UInt8 × List UInt8
   if type &&& 0x02 = 0 then some (bs, [])
   else match readVarint bs with
     | none => none
-    | some (length, bs) => takeBytes length bs
+    | some (length, bs) => EdenNfs.split? length bs
 
 /-- Figure 32 for a frame type 0x08..0x0f (FIN is bit 0x01); defined for those eight
 types only, and every caller passes one of them. Offset plus length at most 2^62 - 1,
@@ -182,10 +179,10 @@ def parseNewConnectionId (bs : List UInt8) : Verdict :=
       | [] => badlyFormatted
       | len :: bs =>
         if len.toNat < 1 ∨ len.toNat > 20 then badlyFormatted
-        else match takeBytes len.toNat bs with
+        else match EdenNfs.split? len.toNat bs with
           | none => badlyFormatted
           | some (cid, bs) =>
-            match takeBytes 16 bs with
+            match EdenNfs.split? 16 bs with
             | none => badlyFormatted
             | some (token, bs) =>
               if rpt > seq then badlyFormatted else .ok (.newConnectionId seq rpt cid token) bs
@@ -210,27 +207,39 @@ def parseConnectionClose (transport : Bool) (bs : List UInt8) : Verdict :=
       match readVarint bs with
       | none => badlyFormatted
       | some (length, bs) =>
-        match takeBytes length bs with
+        match EdenNfs.split? length bs with
         | none => badlyFormatted
         | some (reason, bs) => .ok (.connectionClose errorCode frameType reason) bs
 
 /-! ## Characterization lemmas -/
 
-theorem takeBytes_eq_some {n : Nat} {bs taken rest : List UInt8} :
-    takeBytes n bs = some (taken, rest) ↔ n ≤ bs.length ∧ taken = bs.take n ∧ rest = bs.drop n := by
-  unfold takeBytes
-  split
-  · simp only [reduceCtorEq, false_iff]
-    exact fun h => absurd h.1 (by omega_nc)
-  · simp only [Option.some.injEq, Prod.mk.injEq]
+theorem split?_eq_some_iff {n : Nat} {bs taken rest : List UInt8} :
+    EdenNfs.split? n bs = some (taken, rest) ↔ n ≤ bs.length ∧ taken = bs.take n ∧ rest = bs.drop n := by
+  unfold EdenNfs.split?
+  by_cases hc : n ≤ bs.length
+  · rw [if_pos hc]
     constructor
-    · rintro ⟨rfl, rfl⟩; exact ⟨by omega_nc, rfl, rfl⟩
-    · rintro ⟨-, rfl, rfl⟩; exact ⟨rfl, rfl⟩
+    · intro h
+      rw [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      exact ⟨hc, rfl, rfl⟩
+    · rintro ⟨-, rfl, rfl⟩; rfl
+  · rw [if_neg hc]
+    constructor
+    · intro h; contradiction
+    · rintro ⟨hn, -, -⟩; exact absurd hn hc
 
-theorem takeBytes_length {n : Nat} {bs taken rest : List UInt8}
-    (h : takeBytes n bs = some (taken, rest)) : taken.length = n := by
-  obtain ⟨hn, rfl, -⟩ := takeBytes_eq_some.1 h
-  exact List.length_take_of_le hn
+theorem split?_none_iff {n : Nat} {bs : List UInt8} :
+    EdenNfs.split? n bs = none ↔ bs.length < n := by
+  constructor
+  · intro h
+    unfold EdenNfs.split? at h
+    by_cases hc : n ≤ bs.length
+    · rw [if_pos hc] at h; contradiction
+    · omega_nc
+  · intro h
+    unfold EdenNfs.split?
+    rw [if_neg (by omega_nc : ¬ n ≤ bs.length)]
 
 /-- An accepted STREAM frame delivers nothing past 2^62 - 1. -/
 theorem parseStream_ok_bound {type : Nat} {bs rest : List UInt8} {sid off : Nat}

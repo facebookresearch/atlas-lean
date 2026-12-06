@@ -106,9 +106,9 @@ theorem loop_cons (i fst d : Nat) (t : UInt8) (rest : List UInt8) (hi : 1 ≤ i)
   have hm : ∀ x, x &&& bitMask i = x % 2 ^ (if i = 1 then 11 else if i = 2 then 16 else 21) := by
     intro x
     match i, hi with
-    | 1, _ => exact Quic.Arith.and_two_pow_sub_one x 11
-    | 2, _ => exact Quic.Arith.and_two_pow_sub_one x 16
-    | n + 3, _ => exact Quic.Arith.and_two_pow_sub_one x 21
+    | 1, _ => exact Nat.and_two_pow_sub_one_eq_mod x 11
+    | 2, _ => exact Nat.and_two_pow_sub_one_eq_mod x 16
+    | n + 3, _ => exact Nat.and_two_pow_sub_one_eq_mod x 21
   simp only [loop, acc6, hm]
 
 theorem bad_cont {t : UInt8} (h : ¬ (0x80 ≤ t.toNat ∧ t.toNat ≤ 0xBF)) :

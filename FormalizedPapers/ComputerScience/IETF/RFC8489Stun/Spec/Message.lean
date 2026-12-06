@@ -196,7 +196,8 @@ theorem walkAttrs_encodeAttrs (as : List Attr) (h : ∀ a ∈ as, a.Encodable) :
       rw [hdrop, htake, ih' n (by simp at hn; omega)]
       rfl
 
-/-- Encoding then parsing returns the attributes (§14 round trip). -/
+/-- Encoding then parsing returns the attributes whose types and value lengths fit in 16 bits
+(§14 round trip). -/
 theorem parseAttrs_encodeAttrs (as : List Attr) (h : ∀ a ∈ as, a.Encodable) :
     parseAttrs (encodeAttrs as) = some as := by
   apply walkAttrs_encodeAttrs as h

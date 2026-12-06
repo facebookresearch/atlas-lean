@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 import FormalizedPapers.ComputerScience.IETF.RFC6455WebSocket.Frame
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicCodec.Arith
+import FormalizedPapers.ComputerScience.IETF.RFC9000QuicCodec.Spec.Varint
+import FormalizedPapers.ComputerScience.IETF.RFC8489Stun.Bytes
 
 /-!
 # Laws of the frame specification
@@ -43,33 +45,17 @@ theorem maskBytes_maskBytes (key p : List UInt8) : maskBytes key (maskBytes key 
 theorem length_maskBytes (key p : List UInt8) : (maskBytes key p).length = p.length :=
   length_maskFrom key 0 p
 
-theorem length_be (k n : Nat) : (be k n).length = k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp [be, ih]
-
 theorem toNat_toUInt8_of_lt {m : Nat} (h : m < 256) : m.toUInt8.toNat = m := by
   simp [Nat.toUInt8, Nat.mod_eq_of_lt h]
 
-theorem foldl_be (k n acc : Nat) :
-    (be k n).foldl (fun acc b => acc * 256 + b.toNat) acc = acc * 256 ^ k + n % 256 ^ k := by
-  induction k generalizing acc with
-  | zero => simp [be, Nat.mod_one]
-  | succ k ih =>
-    simp only [be, List.foldl_cons]
-    rw [ih, toNat_toUInt8_of_lt (Nat.mod_lt _ (by decide)), Nat.pow_succ]
-    have hm : n % (256 ^ k * 256) = n % 256 ^ k + 256 ^ k * (n / 256 ^ k % 256) :=
-      Quic.Arith.mod_mul n _ _
-    rw [hm, Nat.add_mul, Nat.mul_assoc, Nat.mul_comm 256 (256 ^ k)]
-    rw [Nat.mul_comm (n / 256 ^ k % 256) (256 ^ k)]
-    omega
-
 /-- Network byte order round-trips below `256 ^ k`. -/
-theorem beVal_be (k n : Nat) : beVal (be k n) = n % 256 ^ k := by
-  simp [beVal, foldl_be]
+theorem beVal_bigEndian (k n : Nat) : Stun.be (Quic.Spec.bigEndian k n) = n % 256 ^ k := by
+  have h := Quic.Spec.accumulate_bigEndian 0 k n
+  simpa [Stun.be, Quic.Spec.accumulate] using h
 
-theorem beVal_be_of_lt {k n : Nat} (h : n < 256 ^ k) : beVal (be k n) = n := by
-  rw [beVal_be, Nat.mod_eq_of_lt h]
+theorem beVal_bigEndian_of_lt {k n : Nat} (h : n < 256 ^ k) :
+    Stun.be (Quic.Spec.bigEndian k n) = n := by
+  rw [beVal_bigEndian, Nat.mod_eq_of_lt h]
 
 theorem lenCodeOf_cases (n : Nat) :
     (n ≤ 125 ∧ lenCodeOf n = n) ∨ (126 ≤ n ∧ n ≤ 65535 ∧ lenCodeOf n = 126) ∨
@@ -81,7 +67,8 @@ theorem lenCodeOf_cases (n : Nat) :
     · exact Or.inr (Or.inl ⟨by omega, h2, by simp [h1, h2]⟩)
     · exact Or.inr (Or.inr ⟨by omega, by simp [h1, h2]⟩)
 
-/-- `encodeLen` always chooses the minimal encoding. -/
+/-- `encodeLen` always chooses the minimal length width: the header it writes satisfies
+`minimalLength`. -/
 theorem minimalLength_lenCodeOf (fin : Bool) (rsv opcode : Nat) (masked : Bool) (n : Nat)
     (key : List UInt8) : (Header.mk fin rsv opcode masked (lenCodeOf n) n key).minimalLength = true := by
   unfold Header.minimalLength
@@ -122,7 +109,7 @@ theorem keyAndBody_eq (key : Option (List UInt8)) (payload : List UInt8) :
 
 /-- The extended payload length octets `encodeLen` writes. -/
 def extBytes (n : Nat) : List UInt8 :=
-  if n ≤ 125 then [] else if n ≤ 65535 then be 2 n else be 8 n
+  if n ≤ 125 then [] else if n ≤ 65535 then Quic.Spec.bigEndian 2 n else Quic.Spec.bigEndian 8 n
 
 theorem encodeLen_eq (masked : Bool) (n : Nat) :
     encodeLen masked n = ((if masked then 128 else 0) + lenCodeOf n).toUInt8 :: extBytes n := by
@@ -134,20 +121,20 @@ theorem encodeLen_eq (masked : Bool) (n : Nat) :
 theorem length_extBytes (n : Nat) : (extBytes n).length = extLen (lenCodeOf n) := by
   rcases lenCodeOf_cases n with ⟨h1, e⟩ | ⟨h1, h2, e⟩ | ⟨h1, e⟩
   · rw [e]; simp [extBytes, h1, extLen, show n ≠ 126 by omega, show n ≠ 127 by omega]
-  · rw [e]; simp [extBytes, show ¬ n ≤ 125 by omega, h2, extLen, length_be]
-  · rw [e]; simp [extBytes, show ¬ n ≤ 125 by omega, show ¬ n ≤ 65535 by omega, extLen, length_be]
+  · rw [e]; simp [extBytes, show ¬ n ≤ 125 by omega, h2, extLen, Quic.Spec.length_bigEndian]
+  · rw [e]; simp [extBytes, show ¬ n ≤ 125 by omega, show ¬ n ≤ 65535 by omega, extLen, Quic.Spec.length_bigEndian]
 
 theorem lenCodeOf_lt (n : Nat) : lenCodeOf n < 128 := by
   rcases lenCodeOf_cases n with ⟨h1, e⟩ | ⟨h1, h2, e⟩ | ⟨h1, e⟩ <;> omega
 
 theorem length_of_extBytes {n : Nat} (hn : n < 2 ^ 64) :
-    (if extLen (lenCodeOf n) = 0 then lenCodeOf n else beVal (extBytes n)) = n := by
+    (if extLen (lenCodeOf n) = 0 then lenCodeOf n else Stun.be (extBytes n)) = n := by
   rcases lenCodeOf_cases n with ⟨h1, e⟩ | ⟨h1, h2, e⟩ | ⟨h1, e⟩
   · rw [e]; simp [extLen, show n ≠ 126 by omega, show n ≠ 127 by omega]
   · rw [e]; simp [extLen, extBytes, show ¬ n ≤ 125 by omega, h2]
-    exact beVal_be_of_lt (by omega)
+    exact beVal_bigEndian_of_lt (by omega)
   · rw [e]; simp [extLen, extBytes, show ¬ n ≤ 125 by omega, show ¬ n ≤ 65535 by omega]
-    exact beVal_be_of_lt (by omega)
+    exact beVal_bigEndian_of_lt (by omega)
 
 theorem toNat_flagByte (b : Bool) {c : Nat} (hc : c < 128) :
     ((if b then 128 else 0) + c).toUInt8.toNat = (if b then 128 else 0) + c := by
@@ -169,7 +156,8 @@ theorem length_keyGetD (key : Option (List UInt8)) (hk : ∀ k, key = some k →
   | none => rfl
   | some k => simp [keyLen, hk k rfl]
 
-/-- §5.2: the header syntax reads back the header `encode` writes, leaving the body. -/
+/-- §5.2: the header syntax reads back the header `encode` writes, leaving the body, for a
+4-bit opcode, a payload below 2^64 octets, and a four-octet key when a key is present. -/
 theorem parseHeader_encode (fin : Bool) {opcode : Nat} (key : Option (List UInt8))
     (payload rest : List UInt8) (hop : opcode < 16) (hn : payload.length < 2 ^ 64)
     (hk : ∀ k, key = some k → k.length = 4) :
@@ -197,7 +185,8 @@ theorem parseHeader_encode (fin : Bool) {opcode : Nat} (key : Option (List UInt8
   simp only [List.append_assoc, List.take_left' hel, List.drop_left' hel, List.take_left' hkl,
     length_of_extBytes hn, encodedHeader]
 
-/-- §5.2-§5.5: a receiver reads back every frame a conforming sender writes: the header,
+/-- §5.2-§5.5: a receiver whose predicate accepts the header reads back every frame a
+conforming sender writes: the header,
 the original payload (unmasked), and exactly the octets of the frame. -/
 theorem receiveWith_encode {ok : Header → Bool} (fin : Bool) {opcode : Nat}
     (key : Option (List UInt8)) (payload rest : List UInt8) (hop : opcode < 16)

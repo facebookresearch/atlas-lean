@@ -11,7 +11,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC8415Dhcpv6Relay.Prelude
 /-!
 # DHCPv6 relay messages and relay-agent rules (RFC 8415)
 
-Sources (README.md records each RFC text's URL and SHA-256; the texts are not committed):
+Sources (the RFC texts are not committed; RFC 8415 is `https://www.rfc-editor.org/rfc/rfc8415.txt`, SHA-256 `3a3540c90ef2da48caa5cba627455025ef8cff6d1f988c6d0a83305485e4aa0a`):
 
 * RFC 8415 §7.2 (UDP ports; RFC 9915 §7.2 states the destination-port rule for relay agents
   explicitly), §7.3 (message types), §7.6 (`hopCountLimit`), §8 (client/server message

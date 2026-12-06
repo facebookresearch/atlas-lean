@@ -22,17 +22,17 @@ open Rfc3986Uri Rfc6749.Redirect
 
 /-! ## RFC 6749 §3.1.2: absolute URI, no fragment -/
 
-example : endpointOK (ascii "https://client.example.com/cb") = true := by decide +kernel
-example : endpointOK (ascii "https://client.example.com/cb?x=1") = true := by decide +kernel
-example : endpointOK (ascii "com.example.app:/oauth2redirect/example-provider") = true := by
+example : validAbsoluteUri (ascii "https://client.example.com/cb") = true := by decide +kernel
+example : validAbsoluteUri (ascii "https://client.example.com/cb?x=1") = true := by decide +kernel
+example : validAbsoluteUri (ascii "com.example.app:/oauth2redirect/example-provider") = true := by
   decide +kernel
 /-- A fragment, even an empty one, is refused. -/
-example : endpointOK (ascii "https://client.example.com/cb#frag") = false ∧
-    endpointOK (ascii "https://client.example.com/cb#") = false := by decide +kernel
+example : validAbsoluteUri (ascii "https://client.example.com/cb#frag") = false ∧
+    validAbsoluteUri (ascii "https://client.example.com/cb#") = false := by decide +kernel
 /-- Relative references and strings outside the RFC 3986 grammar are refused. -/
-example : endpointOK (ascii "client.example.com/cb") = false ∧ endpointOK (ascii "/cb") = false ∧
-    endpointOK (ascii "https://client.example.com/c b") = false ∧
-    endpointOK (ascii "https://client.example.com:80x/cb") = false := by decide +kernel
+example : validAbsoluteUri (ascii "client.example.com/cb") = false ∧ validAbsoluteUri (ascii "/cb") = false ∧
+    validAbsoluteUri (ascii "https://client.example.com/c b") = false ∧
+    validAbsoluteUri (ascii "https://client.example.com:80x/cb") = false := by decide +kernel
 
 /-! ## RFC 9700 §4.1.3: exact string matching -/
 

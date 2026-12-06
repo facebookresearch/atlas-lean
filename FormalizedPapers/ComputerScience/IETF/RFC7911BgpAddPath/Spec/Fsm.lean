@@ -12,8 +12,7 @@ LICENSE file in the root directory of this source tree.
 The OpenSent, OpenConfirm and Established rows of the §8.2.2 state machine for the
 message and Hold Timer events. Connection
 setup (Idle, Connect, Active), the ConnectRetryTimer, collision detection (§6.8) and
-the optional session attributes are not formalized; COVERAGE.md says where each is
-handled. Of the actions, three are recorded: the NOTIFICATION sent (by Error Code),
+the optional session attributes are not formalized. Of the actions, three are recorded: the NOTIFICATION sent (by Error Code),
 whether an UPDATE is processed, and whether the Hold Timer restarts. Other actions, such
 as the KEEPALIVE sent after a valid OPEN, are not.
 -/

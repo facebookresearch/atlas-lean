@@ -19,7 +19,7 @@ Client Subnet (ECS) option (RFC 7871 §6): an address FAMILY (1 for IPv4, 2 for
 IPv6), a SOURCE PREFIX-LENGTH and an ADDRESS truncated to that many bits. RFC
 7871 §7.2.1 leaves the choice of the tailored answer to the server; this reading
 picks the location of the longest table prefix that contains the client's
-prefix (COVERAGE.md, reading 5). The response carries a SCOPE PREFIX-LENGTH
+prefix. The response carries a SCOPE PREFIX-LENGTH
 saying which network the answer covers (§7.2.1).
 
 Addresses are numbers in one 128-bit space. An IPv4 address `a` is the IPv4-mapped
@@ -33,15 +33,12 @@ This file states:
 * entries, each with a prefix, its family and a location, and when an entry is
   well formed (`Entry.ok`);
 * `lpm`: longest-prefix match limited to the query's source length, among the
-  well-formed entries of the query's family (a reading of FAMILY, RFC 7871 §6:
-  COVERAGE.md reading 1), with theorems that it returns the first longest candidate;
+  well-formed entries of the query's family (a reading of FAMILY, RFC 7871 §6), with theorems that it returns the first longest candidate;
 * `matchSpec`: the match for an ECS query;
 * `safeScope`: the SCOPE PREFIX-LENGTH of the response, the least length whose
-  bits settle membership in every well-formed entry of the query's family
-  (COVERAGE.md reading 7), and `scopePfx`, the prefix a scope names (for a scope
-  longer than the source length, ADDRESS extended with zero bits: COVERAGE.md
-  reading 8);
-* `scopeSound`, `noLocSound`: a reading (COVERAGE.md reading 4) of RFC 7871
+  bits settle membership in every well-formed entry of the query's family, and `scopePfx`, the prefix a scope names (for a scope
+  longer than the source length, ADDRESS extended with zero bits);
+* `scopeSound`, `noLocSound`: a reading of RFC 7871
   §7.2.1's rule that an authoritative server "MUST NOT overlap prefixes", through
   §7.3.1's caching rules, and the theorems that the safe scope satisfies it
   (`scopeSound_safeScope`, `noLocSound_safeScope`).
@@ -112,12 +109,12 @@ theorem Entry.ok_valid {e : Entry} (h : e.ok = true) : e.pfx.Valid := by
   exact ⟨h.1.1.1, h.1.1.2, h.1.2⟩
 
 /-- A candidate for `lpm`: a well-formed entry of family `fam`, no longer than `q`, containing
-`x`. Malformed entries are never candidates (COVERAGE.md, reading 6). -/
+`x`. Malformed entries are never candidates. -/
 def Candidate (fam x q : Nat) (e : Entry) : Bool :=
   e.ok && decide (e.fam = fam) && decide (e.pfx.len ≤ q) && e.pfx.contains x
 
 /-- Longest-prefix match of address `x` among the candidates: the well-formed entries of family
-`fam` no longer than `q` (the family-isolation reading, COVERAGE.md reading 1). It is Mathlib's
+`fam` no longer than `q` (the family-isolation reading). It is Mathlib's
 `List.argmax` of the prefix length, a left fold that keeps the earlier candidate on a tie
 (`lpm_eq_some_iff`). -/
 def lpm (t : Table) (fam : Nat) (x : Nat) (q : Nat) : Option Entry :=
@@ -166,7 +163,7 @@ def scopeInRange (q : Query) (s : Nat) : Prop := if q.fam = 1 then s ≤ 32 else
 family bits, as a 128-bit prefix. For `s` longer than the source length, its bits
 past the source are ADDRESS's, which a well-formed query sets to zero: it is the
 one network of length `s` inside the source prefix that contains ADDRESS, not the
-whole source prefix (COVERAGE.md, reading 8). -/
+whole source prefix. -/
 def scopePfx (q : Query) (s : Nat) : Pfx :=
   let len := if q.fam = 1 then 96 + s else s
   ⟨truncate q.addr len, len⟩
@@ -177,13 +174,14 @@ def famBits (fam src : Nat) : Nat := if fam = 1 then 96 + src else src
 /-- The longest source length of family `fam`. -/
 def famMax (fam : Nat) : Nat := if fam = 1 then 32 else 128
 
-/-- The first `ℓ` bits of an address settle whether it lies in entry `e`, for the addresses
+/-- The first `ℓ` bits of an address settle whether it lies in a valid entry `e`
+(`e.pfx.Valid`), for the addresses
 that agree with `a` on those bits: either all of them are in `e` or none is. That holds when `e`
 is no longer than `ℓ`, or when `e`'s base and `a` already differ within their first `ℓ` bits. -/
 def settles (a ℓ : Nat) (e : Entry) : Bool :=
   decide (e.pfx.len ≤ ℓ) || decide (truncate a ℓ ≠ truncate e.pfx.base ℓ)
 
-/-- The SCOPE PREFIX-LENGTH of the response to `q` (COVERAGE.md, reading 7): the least length
+/-- The SCOPE PREFIX-LENGTH of the response to `q`: the least length
 `s`, in the family's bits, at which the first `famBits q.fam s` bits of the source address settle
 membership in every well-formed entry of the query's family (`safeScope_settles`,
 `safeScope_least`). When `s` is no longer than the source length, every query whose address lies
@@ -221,7 +219,7 @@ def safeScope (t : Table) (q : Query) : Nat :=
   ((List.range (famMax q.fam + 1)).find? fun s =>
     es.all (settles (truncate q.addr q.bits) (famBits q.fam s))).getD (famMax q.fam)
 
-/-- A reading (COVERAGE.md, reading 4) of RFC 7871 §7.2.1's rule that "an Authoritative
+/-- A reading of RFC 7871 §7.2.1's rule that "an Authoritative
 Nameserver MUST NOT overlap prefixes", through §7.3.1's caching rules: a response for `q` with
 location `loc` and scope `s` is sound when every query a cache may answer with it gets `loc`.
 
@@ -234,7 +232,7 @@ location `loc` and scope `s` is sound when every query a cache may answer with i
   and then mark the response as valid only to answer client queries that specify exactly the same
   SOURCE PREFIX-LENGTH in their own ECS option." Every query of the same family at source length
   `q.src` whose address lies in the source prefix gets `loc`. The cache's configured maximum is
-  not modeled (COVERAGE.md, reading 4). -/
+  not modeled. -/
 def scopeSound (t : Table) (q : Query) (loc : Nat) (s : Nat) : Prop :=
   if s ≤ q.src then
     ∀ y src', (scopePfx q s).contains y = true → s ≤ src' → src' ≤ famMax q.fam →

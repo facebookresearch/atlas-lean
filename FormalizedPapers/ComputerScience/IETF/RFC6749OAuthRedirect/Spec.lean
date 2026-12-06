@@ -40,10 +40,6 @@ namespace Rfc6749.Redirect
 open Rfc3986Uri
 open scoped Rfc3986Uri
 
-/-- RFC 6749 §3.1.2: the redirection endpoint URI is an RFC 3986 §4.3 `absolute-URI`
-(`scheme ":" hier-part [ "?" query ]`), so in particular it has no fragment component. -/
-def endpointOK (u : Bytes) : Bool := validAbsoluteUri u
-
 /-- RFC 6749 §3.1.2.3 and RFC 3986 §6.2.1: simple string comparison, octet for octet. -/
 def simpleEq (a b : Bytes) : Bool := decide (a = b)
 

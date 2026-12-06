@@ -46,7 +46,9 @@ def Alphabet.sym (α : Alphabet) (v : Nat) : UInt8 :=
   else if v < 62 then UInt8.ofNat (48 + (v - 52))
   else if v = 62 then α.c62 else α.c63
 
-/-- The inverse of the table: the value of a character, `none` outside the alphabet. -/
+/-- The inverse of the table: the value of a character, `none` outside the alphabet.
+It inverts `sym` only for a valid alphabet (`Alphabet.Valid`): with a repeated
+symbol the first value wins. -/
 def Alphabet.val (α : Alphabet) (c : UInt8) : Option Nat :=
   (List.range 64).find? (fun v => decide (α.sym v = c))
 
@@ -138,9 +140,6 @@ theorem sym_ne_pad {α : Alphabet} (hα : α.Valid) {v : Nat} (hv : v < 64) : α
   rw [h, hα.2] at this
   cases this
 
-theorem toNat_ofNat_lt {n : Nat} (h : n < 256) : (UInt8.ofNat n).toNat = n := by
-  rw [UInt8.toNat_ofNat', Nat.mod_eq_of_lt h]
-
 theorem octets_join {a b c : UInt8} :
     octets (join ((a.toNat * 65536 + b.toNat * 256 + c.toNat) / 262144 % 64)
       ((a.toNat * 65536 + b.toNat * 256 + c.toNat) / 4096 % 64)
@@ -148,7 +147,7 @@ theorem octets_join {a b c : UInt8} :
       ((a.toNat * 65536 + b.toNat * 256 + c.toNat) % 64)) = [a, b, c] := by
   have ha := a.toNat_lt; have hb := b.toNat_lt; have hc := c.toNat_lt
   simp only [octets, join, List.cons.injEq, and_true]
-  refine ⟨?_, ?_, ?_⟩ <;> apply UInt8.toNat_inj.mp <;> rw [toNat_ofNat_lt (by omega_nc)] <;> omega_nc
+  refine ⟨?_, ?_, ?_⟩ <;> apply UInt8.toNat_inj.mp <;> rw [UInt8.toNat_ofNat_of_lt' (show _ < 256 from by omega_nc)] <;> omega_nc
 
 theorem decodeQuad_quad {α : Alphabet} (hα : α.Valid) (a b c : UInt8) :
     decodeQuad α (α.sym ((a.toNat * 65536 + b.toNat * 256 + c.toNat) / 262144 % 64))
@@ -166,7 +165,7 @@ theorem decodeFinal_two {α : Alphabet} (hα : α.Valid) (a b : UInt8) :
   rw [ite_eq_left (by omega_nc)]
   simp only [octets, join, List.take_succ_cons, List.take_zero, Option.some.injEq,
     List.cons.injEq, and_true]
-  refine ⟨?_, ?_⟩ <;> apply UInt8.toNat_inj.mp <;> rw [toNat_ofNat_lt (by omega_nc)] <;> omega_nc
+  refine ⟨?_, ?_⟩ <;> apply UInt8.toNat_inj.mp <;> rw [UInt8.toNat_ofNat_of_lt' (show _ < 256 from by omega_nc)] <;> omega_nc
 
 theorem decodeFinal_one {α : Alphabet} (hα : α.Valid) (a : UInt8) :
     decodeFinal α ((quad α (a.toNat * 65536)).take 2) = some [a] := by
@@ -176,7 +175,7 @@ theorem decodeFinal_one {α : Alphabet} (hα : α.Valid) (a : UInt8) :
   rw [ite_eq_left (by omega_nc)]
   simp only [octets, join, List.take_succ_cons, List.take_zero, Option.some.injEq,
     List.cons.injEq, and_true]
-  apply UInt8.toNat_inj.mp; rw [toNat_ofNat_lt (by omega_nc)]; omega_nc
+  apply UInt8.toNat_inj.mp; rw [UInt8.toNat_ofNat_of_lt' (show _ < 256 from by omega_nc)]; omega_nc
 
 theorem length_encode_pos (α : Alphabet) (p : Bool) {bs : List UInt8} (h : bs ≠ []) :
     2 ≤ (encode α p bs).length := by
@@ -185,7 +184,7 @@ theorem length_encode_pos (α : Alphabet) (p : Bool) {bs : List UInt8} (h : bs �
   | [_, _], _ => simp [encode, quad]
   | [_], _ => simp [encode, quad]
 
-/-- Decoding inverts encoding. -/
+/-- Decoding inverts encoding for a valid alphabet (`Alphabet.Valid`). -/
 theorem decode_encode {α : Alphabet} (hα : α.Valid) (p : Bool) :
     ∀ bs, decode α p (encode α p bs) = some bs
   | [] => rfl
@@ -245,7 +244,7 @@ theorem of_decodeQuad {α : Alphabet} {c0 c1 c2 c3 : UInt8} {q : List UInt8}
   obtain ⟨hd, rfl⟩ := val_some h3
   refine ⟨_, _, _, rfl, ?_⟩
   simp only [join, quad]
-  rw [toNat_ofNat_lt (by omega_nc), toNat_ofNat_lt (by omega_nc), toNat_ofNat_lt (by omega_nc)]
+  rw [UInt8.toNat_ofNat_of_lt' (show _ < 256 from by omega_nc), UInt8.toNat_ofNat_of_lt' (show _ < 256 from by omega_nc), UInt8.toNat_ofNat_of_lt' (show _ < 256 from by omega_nc)]
   simp only [List.cons.injEq, and_true]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> congr 1 <;> omega_nc
 
@@ -262,7 +261,7 @@ theorem of_decodeFinal2 {α : Alphabet} {c0 c1 : UInt8} {q : List UInt8}
     refine ⟨_, rfl, ?_⟩
     simp only [join, List.take_succ_cons, List.take_zero, quad, List.cons.injEq,
       and_true]
-    rw [toNat_ofNat_lt (by omega_nc)]
+    rw [UInt8.toNat_ofNat_of_lt' (show _ < 256 from by omega_nc)]
     constructor <;> congr 1 <;> omega_nc
   · cases h
 
@@ -281,7 +280,7 @@ theorem of_decodeFinal3 {α : Alphabet} {c0 c1 c2 : UInt8} {q : List UInt8}
     refine ⟨_, _, rfl, ?_⟩
     simp only [join, List.take_succ_cons, List.take_zero, quad, List.cons.injEq,
       and_true]
-    rw [toNat_ofNat_lt (by omega_nc), toNat_ofNat_lt (by omega_nc)]
+    rw [UInt8.toNat_ofNat_of_lt' (show _ < 256 from by omega_nc), UInt8.toNat_ofNat_of_lt' (show _ < 256 from by omega_nc)]
     refine ⟨?_, ?_, ?_⟩ <;> congr 1 <;> omega_nc
   · cases h
 

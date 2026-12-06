@@ -81,7 +81,7 @@ def uint31 (b0 b1 b2 b3 : UInt8) : Nat :=
 
 /-- RFC 9218 Section 7.1 for a frame with Stream Identifier `frameStream` and payload `payload`
 (Length is `payload.length`), at a server, without stream-state context: the concurrency-limit,
-push-stream and client-receipt rules of Section 7.1 are out of scope (COVERAGE.md). A payload
+push-stream and client-receipt rules of Section 7.1 are out of scope. A payload
 shorter than the 4-octet Prioritized Stream ID is a
 FRAME_SIZE_ERROR (RFC 9113 Section 4.2: too small to contain mandatory frame data); an empty
 Priority Field Value is an empty Dictionary, meaning all defaults. -/
@@ -98,13 +98,8 @@ def h2PriorityUpdate (frameStream : Nat) (payload : Bytes) : H2Update :=
         | none => .unparsable sid
     | _ => .connectionError .frameSizeError
 
-/-- RFC 9000 Section 16 variable-length integer: value and remaining octets. This is the decoder of
-the RFC 9000 development, `Quic.Spec.readVarint`. -/
-abbrev decodeVarint : Bytes → Option (Nat × Bytes) := Quic.Spec.readVarint
-
 /-- Receiver decision for an HTTP/3 PRIORITY_UPDATE (type 0xF0700) at a server, on the frame
-payload only: the stream placement, element-ID and client-receipt rules of Section 7.2 are out of
-scope (COVERAGE.md). -/
+payload only: the stream placement, element-ID and client-receipt rules of Section 7.2 are out of scope. -/
 inductive H3Update where
   /-- The payload does not hold a Prioritized Element ID (RFC 9114 Section 7.1: a frame whose
   payload does not match its length is H3_FRAME_ERROR). -/
@@ -131,7 +126,7 @@ def h3ErrorCode : H3Update → Option H3Code
 /-- RFC 9218 Section 7.2 for an HTTP/3 PRIORITY_UPDATE payload: the Prioritized Element ID, then the
 Priority Field Value. -/
 def h3PriorityUpdate (payload : Bytes) : H3Update :=
-  match decodeVarint payload with
+  match Quic.Spec.readVarint payload with
   | none => .frameError
   | some (id, value) =>
     match priorityOfField .rfc8941 value with

@@ -27,7 +27,8 @@ def addPathV4 : Bytes := [0, 0, 0, 7, 8, 10]
 example : Spec.nlri 4 true 7 addPathV4 = some [⟨some 7, [], ⟨8, [10, 0, 0, 0]⟩⟩] := by
   decide +kernel
 
-/-- Without ADD-PATH the same octets are four zero-length prefixes and a truncated one. -/
+/-- Without ADD-PATH the same octets are three zero-length prefixes, a /7 prefix carried by
+`8`, and a truncated /10 prefix. -/
 example : Spec.nlri 4 false 7 addPathV4 = none := by decide +kernel
 
 /-- A Path Identifier cut short, and one with no Length after it. -/
@@ -122,5 +123,14 @@ example : Spec.step .openSent .keepalive = some ⟨.idle, some 5, false⟩ := by
 /-- Fuel that runs out before the field ends gives `none`, as does a trailing 33-bit IPv4 prefix. -/
 example : Spec.nlri 4 false 0 [24, 192, 0, 2] = none ∧ Spec.nlri 4 false 2 [24, 192, 0, 2, 33] = none ∧
     Spec.labeledNlri 4 false false 0 [48, 0, 0, 0x11, 192, 0, 2] = none := by decide
+
+/-- The Hold Timer restarts on KeepAlive and Update only when the negotiated Hold Time is
+nonzero: zero starts no timers, and a nonzero Hold Time restarts on both events. -/
+example : Spec.restartsHold 0 .openConfirm .keepalive = false ∧
+    Spec.restartsHold 0 .established .update = false ∧
+    Spec.restartsHold 90 .openConfirm .keepalive = true ∧
+    Spec.restartsHold 90 .established .update = true ∧
+    Spec.restartsHold 90 .established .keepalive = true ∧
+    Spec.restartsHold 90 .openSent .keepalive = false := by decide
 
 end Bgp2Test

@@ -36,7 +36,7 @@ private theorem and_clear_low (x k : Nat) (hx : x < 2 ^ 64) (hk : k ≤ 64) :
   apply Nat.eq_of_testBit_eq
   intro i
   rw [Nat.testBit_and, Nat.testBit_mul_two_pow, Nat.testBit_mul_two_pow, Nat.testBit_div_two_pow,
-    Arith.testBit_two_pow_sub_one]
+    Nat.testBit_two_pow_sub_one]
   by_cases hi : k ≤ i
   · rw [Nat.sub_add_cancel hi]
     by_cases h64 : i < 64
@@ -155,7 +155,7 @@ theorem encodePacketNumber_eq (packetNum base : PacketNum) (hle : base ≤ packe
     congr 1
     apply UInt64.toNat_inj.mp
     have h64 : 2 ^ (8 * len) ≤ 2 ^ 64 := Nat.pow_le_pow_right (by decide) (by omega_nc)
-    rw [UInt64.toNat_and, mask_facts len h1 h4, Arith.and_two_pow_sub_one, Spec.truncate,
+    rw [UInt64.toNat_and, mask_facts len h1 h4, Nat.and_two_pow_sub_one_eq_mod, Spec.truncate,
       UInt64.toNat_ofNat', Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le
         (Nat.mod_lt _ (Nat.two_pow_pos _)) h64)]
   unfold encodePacketNumber bitWidth
@@ -168,7 +168,7 @@ theorem encodePacketNumber_eq (packetNum base : PacketNum) (hle : base ≤ packe
   · have hne : (packetNum - base) * 2 ≠ 0 := by
       intro h; have := congrArg UInt64.toNat h
       rw [htw, show (0 : UInt64).toNat = 0 from rfl] at this; omega_nc
-    have hlog := Arith.log2_two_mul h0
+    have hlog := Nat.log2_two_mul h0
     simp only [hne, h0, ite_false, htw, hlog, Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false,
       Nat.shiftRight_eq_div_pow, Spec.encodedLength]
     have hlen : (Nat.log2 (packetNum.toNat - base.toNat) + 1 + 1 + 7) / 2 ^ 3 =

@@ -6,6 +6,9 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+import FormalizedPapers.ComputerScience.IETF.RFC9000QuicCodec.Spec.Varint
+import FormalizedPapers.ComputerScience.IETF.RFC8489Stun.Bytes
+
 /-!
 # RFC 6455 §5.2, §5.3 and §5.5: base framing, masking and control frames
 
@@ -54,14 +57,6 @@ def isControl (op : Nat) : Bool := decide (8 ≤ op)
 
 /-! ## Network byte order (§5.2 "Multibyte length quantities are expressed in network byte
 order") -/
-
-/-- The `k` octets of `n` modulo `256 ^ k`, most significant first. -/
-def be : Nat → Nat → List UInt8
-  | 0, _ => []
-  | k + 1, n => (n / 256 ^ k % 256).toUInt8 :: be k n
-
-/-- The unsigned integer an octet string denotes in network byte order. -/
-def beVal (bs : List UInt8) : Nat := bs.foldl (fun acc b => acc * 256 + b.toNat) 0
 
 /-! ## §5.3 masking -/
 
@@ -114,7 +109,7 @@ def parseHeader : List UInt8 → Option (Header × List UInt8)
     let m := keyLen masked
     if rest.length < e + m then none
     else
-      let length := if e = 0 then lenCode else beVal (rest.take e)
+      let length := if e = 0 then lenCode else Stun.be (rest.take e)
       some (⟨decide (b0.toNat / 128 = 1), b0.toNat / 16 % 8, b0.toNat % 16, masked, lenCode,
         length, (rest.drop e).take m⟩, rest.drop (e + m))
   | _ => none
@@ -179,12 +174,14 @@ def receive (e : Endpoint) (bs : List UInt8) : Outcome :=
 
 /-! ## Encoding -/
 
-/-- §5.2 minimal payload length encoding, with the MASK bit. -/
+/-- §5.2 payload length encoding, with the MASK bit: the width is chosen by the length (one
+octet up to 125, two up to 65535, eight above). The eight-octet form carries the length
+modulo 2^64, so the wire encoding is the minimal one only for lengths below 2^64. -/
 def encodeLen (masked : Bool) (n : Nat) : List UInt8 :=
   let m := if masked then 128 else 0
   if n ≤ 125 then [(m + n).toUInt8]
-  else if n ≤ 65535 then (m + 126).toUInt8 :: be 2 n
-  else (m + 127).toUInt8 :: be 8 n
+  else if n ≤ 65535 then (m + 126).toUInt8 :: Quic.Spec.bigEndian 2 n
+  else (m + 127).toUInt8 :: Quic.Spec.bigEndian 8 n
 
 /-- The 7-bit length field `encodeLen` writes. -/
 def lenCodeOf (n : Nat) : Nat := if n ≤ 125 then n else if n ≤ 65535 then 126 else 127
@@ -195,7 +192,7 @@ def keyAndBody (key : Option (List UInt8)) (payload : List UInt8) : List UInt8 :
   | some k => k ++ maskBytes k payload
   | none => payload
 
-/-- A frame with RSV1-3 clear (§5.2). -/
+/-- A frame with RSV1-3 clear (§5.2), for opcodes below 16: a larger opcode sets an RSV bit. -/
 def encode (fin : Bool) (opcode : Nat) (key : Option (List UInt8)) (payload : List UInt8) :
     List UInt8 :=
   ((if fin then 128 else 0) + opcode).toUInt8 ::

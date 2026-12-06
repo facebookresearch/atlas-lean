@@ -140,7 +140,7 @@ theorem good_or {a b : Nat} (ha : Good a) (hb : Good b) :
     Good (a ||| b) ∧ (a ||| b < 64 ↔ a < 64 ∧ b < 64) := by
   unfold Good kErr at *
   rcases ha with ha | rfl <;> rcases hb with hb | rfl
-  · have := or_lt a b 6 ha hb; exact ⟨Or.inl this, by omega_nc⟩
+  · have := Nat.or_lt_two_pow (n := 6) ha hb; exact ⟨Or.inl this, by omega_nc⟩
   · rw [or_ff a (by omega_nc)]; exact ⟨Or.inr rfl, by omega_nc⟩
   · rw [ff_or b (by omega_nc)]; exact ⟨Or.inr rfl, by omega_nc⟩
   · rw [or_ff 255 (by omega_nc)]; exact ⟨Or.inr rfl, by omega_nc⟩
@@ -423,7 +423,7 @@ theorem quads_lt :
     have rd : decodeRule c3 < 64 := by rw [decodeRule_eq, h3]; exact (val_some h3).1
     simp only [mainLoop, tbl, Bool.false_eq_true, ↓reduceIte]
     apply quads_lt k f _ _ r hr
-    exact or_lt _ _ 6 hacc (or_lt _ _ 6 (or_lt _ _ 6 (or_lt _ _ 6 ra rb) rc) rd)
+    exact Nat.or_lt_two_pow (n := 6) hacc (Nat.or_lt_two_pow (n := 6) (Nat.or_lt_two_pow (n := 6) (Nat.or_lt_two_pow (n := 6) ra rb) rc) rd)
   | k + 1, [], _, _, _, h, _ | k + 1, [_], _, _, _, h, _ | k + 1, [_, _], _, _, _, h, _
   | k + 1, [_, _, _], _, _, _, h, _ => by simp [quads] at h
 
@@ -526,7 +526,7 @@ theorem mainLoop_enc (isURL : Bool) (α : Alphabet) (p : Bool)
     refine ⟨?_, fun hacc => ?_⟩
     · rw [(mainLoop_enc isURL α p htbl k xs rest _ _ hlen).1]; simp
     · exact (mainLoop_enc isURL α p htbl k xs rest _ _ hlen).2
-        (or_lt _ _ 6 hacc (or_lt _ _ 6 (or_lt _ _ 6 (or_lt _ _ 6 (m6 _) (m6 _)) (m6 _)) (m6 _)))
+        (Nat.or_lt_two_pow (n := 6) hacc (Nat.or_lt_two_pow (n := 6) (Nat.or_lt_two_pow (n := 6) (Nat.or_lt_two_pow (n := 6) (m6 _) (m6 _)) (m6 _)) (m6 _)))
   | 0, _ :: _, _, _, _, h => by simp at h
   | k + 1, [], _, _, _, h | k + 1, [_], _, _, _, h | k + 1, [_, _], _, _, _, h => by
     simp at h <;> omega_nc
@@ -555,7 +555,7 @@ theorem urlLast_enc (α : Alphabet) (hα : α.Valid) (p : Bool)
     simp only [Spec.Base64.encode, quad, List.take_succ_cons, List.take_zero, urlLast]
     rw [strip_two _ _ hne p]
     simp only [htbl _ (m6 _)]
-    refine ⟨or_lt _ _ 6 hacc (or_lt _ _ 6 (m6 _) (m6 _)), ?_⟩
+    refine ⟨Nat.or_lt_two_pow (n := 6) hacc (Nat.or_lt_two_pow (n := 6) (m6 _) (m6 _)), ?_⟩
     simp only [List.cons.injEq, and_true, Nat.shiftRight_eq_div_pow]
     rw [shl_or _ _ _ (by omega_nc)]
     apply UInt8.toNat_inj.mp; simp only [UInt8.toNat_ofNat']; omega_nc
@@ -566,7 +566,7 @@ theorem urlLast_enc (α : Alphabet) (hα : α.Valid) (p : Bool)
     simp only [Spec.Base64.encode, quad, List.take_succ_cons, List.take_zero, urlLast]
     rw [strip_three _ _ _ hne p]
     simp only [htbl _ (m6 _)]
-    refine ⟨or_lt _ _ 6 (or_lt _ _ 6 hacc (or_lt _ _ 6 (m6 _) (m6 _))) (m6 _), ?_⟩
+    refine ⟨Nat.or_lt_two_pow (n := 6) (Nat.or_lt_two_pow (n := 6) hacc (Nat.or_lt_two_pow (n := 6) (m6 _) (m6 _))) (m6 _), ?_⟩
     simp only [List.cons.injEq, and_true, Nat.shiftRight_eq_div_pow]
     rw [shl_or _ _ _ (by omega_nc), shl_or _ _ _ (by omega_nc)]
     constructor <;> apply UInt8.toNat_inj.mp <;> simp only [UInt8.toNat_ofNat'] <;> omega_nc
@@ -577,7 +577,7 @@ theorem urlLast_enc (α : Alphabet) (hα : α.Valid) (p : Bool)
     simp only [Spec.Base64.encode, quad, List.append_nil, urlLast]
     rw [strip_four _ _ _ _ hne]
     simp only [htbl _ (m6 _)]
-    refine ⟨or_lt _ _ 6 (or_lt _ _ 6 (or_lt _ _ 6 hacc (or_lt _ _ 6 (m6 _) (m6 _))) (m6 _))
+    refine ⟨Nat.or_lt_two_pow (n := 6) (Nat.or_lt_two_pow (n := 6) (Nat.or_lt_two_pow (n := 6) hacc (Nat.or_lt_two_pow (n := 6) (m6 _) (m6 _))) (m6 _))
       (m6 _), ?_⟩
     have := pack_eq (m6 ((a.toNat * 65536 + b.toNat * 256 + c.toNat) / 262144))
       (m6 ((a.toNat * 65536 + b.toNat * 256 + c.toNat) / 4096))

@@ -89,7 +89,7 @@ def run : State → List Rx → List Event
 
 /-- §5.5.3: a Pong sent in response to a Ping "MUST have identical 'Application data'". The
 content of that reply; when §5.5.2 obliges an endpoint to send it (and its exceptions and timing)
-is out of scope (COVERAGE.md). -/
+is out of scope. -/
 def pongFor (ping : List UInt8) : Rx := ⟨true, opPong, ping⟩
 
 /-- The messages of a frame sequence, from the initial state. -/

@@ -70,7 +70,7 @@ private theorem load_mask_shift (bytes : List UInt8) (h1 : 1 ≤ bytes.length)
     rw [loadBigEndian, UInt64.toNat_ofNat']; exact Nat.mod_eq_of_lt hlt
   rw [hmask, UInt64.toNat_shiftRight, UInt64.toNat_and, hshift, Nat.shiftRight_eq_div_pow, hload,
     show (0x3FFFFFFFFFFFFFFF : UInt64).toNat = 2 ^ 62 - 1 from rfl,
-    Arith.and_two_pow_sub_one, hC, Nat.mul_mod_mul_right,
+    Nat.and_two_pow_sub_one_eq_mod, hC, Nat.mul_mod_mul_right,
     Nat.mul_div_cancel _ (Nat.pow_pos (by decide))]
 
 /-- `decodeQuicInteger` (default `atMost`) is Appendix A.1 `ReadVarint`, returning the
@@ -87,7 +87,7 @@ theorem decodeQuicInteger_eq_readVarint (cursor : List UInt8) :
       rw [← UInt8.toNat_inj, hvt]; rfl
     simp only [decodeQuicInteger, readVarint, List.length_cons, List.headD_cons,
       Nat.shiftRight_eq_div_pow, Nat.one_shiftLeft, hvt0, hbe,
-      Arith.and_two_pow_sub_one (n := 6), foldl_shiftLeft_eq_accumulate,
+      Nat.and_two_pow_sub_one_eq_mod (n := 6), foldl_shiftLeft_eq_accumulate,
       show (2 : Nat) ^ 6 = 64 from rfl]
     have hk : b.toNat / 64 < 4 := by omega_nc
     have h8 : ¬ (8 : UInt64) < ((1 : UInt8) <<< ((b >>> 6) &&& 0x03)).toUInt64 := by

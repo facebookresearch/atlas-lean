@@ -121,7 +121,7 @@ theorem bitsOf_two_pow_mul_add {a b k : Nat} (n : Nat) (hb : b < 2 ^ k) :
       simp only [show ¬ k + i < k by omega, ↓reduceIte, Nat.add_sub_cancel_left]
 
 theorem bitsOf_two_pow_sub_one (k : Nat) : bitsOf (2 ^ k - 1) k = List.replicate k true :=
-  bitsOf_eq_replicate fun i hi => by rw [Quic.Arith.testBit_two_pow_sub_one]; simp [hi]
+  bitsOf_eq_replicate fun i hi => by rw [Nat.testBit_two_pow_sub_one]; simp [hi]
 
 theorem octetBits_eq_bitsOf (b : UInt8) : octetBits b = bitsOf b.toNat 8 := rfl
 

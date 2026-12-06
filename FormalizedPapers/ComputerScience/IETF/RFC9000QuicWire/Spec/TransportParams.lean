@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Code
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Spec.Frames
+import FormalizedPapers.ComputerScience.IETF.RFC1813Nfs3.Prelude
 
 /-!
 # RFC 9000 §18: transport parameters, with the §7.3, §7.4 and §4.6 checks
@@ -47,10 +48,10 @@ structure TP where
   value : List UInt8
   deriving DecidableEq, Repr
 
-theorem takeBytes_rest_length {n : Nat} {bs taken rest : List UInt8}
-    (h : takeBytes n bs = some (taken, rest)) : rest.length ≤ bs.length := by
-  obtain ⟨-, -, rfl⟩ := takeBytes_eq_some.1 h
-  simp only [List.length_drop]; omega_nc
+theorem split_rest_length {n : Nat} {bs taken rest : List UInt8}
+    (h : EdenNfs.split? n bs = some (taken, rest)) : rest.length ≤ bs.length := by
+  obtain ⟨-, -, rfl⟩ := split?_eq_some_iff.1 h
+  rw [List.length_drop]; exact Nat.sub_le _ _
 
 /-- Figures 20 and 21 with a step bound: each tuple consumes at least two bytes, so
 `parseTPs` passes the length of the extension and the bound never cuts a parse short
@@ -65,7 +66,7 @@ def parseTPsFuel : Nat → List UInt8 → Option (List TP)
       match readVarint bs1 with
       | none => none
       | some (len, bs2) =>
-        match takeBytes len bs2 with
+        match EdenNfs.split? len bs2 with
         | none => none
         | some (value, bs3) => (parseTPsFuel fuel bs3).map (⟨id, value⟩ :: ·)
 
@@ -100,11 +101,11 @@ theorem parseTPsFuel_stable : ∀ (n m : Nat) (bs : List UInt8),
           obtain ⟨len, bs2⟩ := p2
           have l2 := readVarint_length h2
           simp only []
-          cases h3 : takeBytes len bs2 with
+          cases h3 : EdenNfs.split? len bs2 with
           | none => rfl
           | some p3 =>
             obtain ⟨value, bs3⟩ := p3
-            have l3 := takeBytes_rest_length h3
+            have l3 := split_rest_length h3
             simp only []
             simp only [List.length_cons] at l1 hn hm
             rw [ih m bs3 (by omega_nc) (by omega_nc)]

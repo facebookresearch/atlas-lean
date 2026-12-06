@@ -89,7 +89,8 @@ theorem extract_nil_eq_none {h : HashFn} (hw : h.WF) (ikm : Bytes) :
 theorem length_extract {h : HashFn} (hw : h.WF) (salt : Option Bytes) (ikm : Bytes) :
     (extract h salt ikm).length = h.L := length_hmac hw _ _
 
-/-- With `L ≤ 255 * HashLen`, Expand succeeds with exactly `L` octets. -/
+/-- With a well-formed hash family (`h.WF`) and `L ≤ 255 * HashLen`, Expand succeeds with
+exactly `L` octets. -/
 theorem expand_ok {h : HashFn} (hw : h.WF) (prk info : Bytes) {L : Nat} (hL : L ≤ 255 * h.L) :
     ∃ okm, expand h prk info L = .ok okm ∧ okm.length = L := by
   refine ⟨(blocks h prk info (ceilDiv L h.L)).flatten.take L, ?_, ?_⟩

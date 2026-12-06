@@ -17,7 +17,7 @@ renders each block as one line that, read back without DelSp, has the block's qu
 content (`analyze_render`).
 
 The body is a list of lines. RFC 3676 lines end with CRLF; this development takes the lines with
-their line ends removed, a boundary recorded in COVERAGE.md.
+their line ends removed.
 -/
 
 namespace Rfc3676.Flowed

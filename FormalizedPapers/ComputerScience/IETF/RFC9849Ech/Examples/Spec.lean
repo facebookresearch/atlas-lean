@@ -73,4 +73,14 @@ example : (echConfigBytes (List.replicate 65535 0)).isSome = true ∧
       rw [List.length_replicate] at this
       exact absurd this (by decide)⟩
 
+/-- §6.1.5: with a zero base nonce, the second seal's nonce is the sequence number `1` in
+12 octets: the first seal uses nonce `0` and advances the sequence. -/
+example : secondSealNonce 12 ⟨List.replicate 16 0, List.replicate 12 0, 0,
+    List.replicate 32 0⟩ =
+    .ok [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] := by decide
+
+/-- §6.1.5: when the second increment reaches the limit (`seq = 2^8 - 2` with a one-octet
+nonce), the second seal fails instead of wrapping. -/
+example : secondSealNonce 1 ⟨[], [0], 254, []⟩ = .error .messageLimitReached := by decide
+
 end Rfc9849Test

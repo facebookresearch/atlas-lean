@@ -63,7 +63,7 @@ theorem be32_inj {n m : Nat} (hn : n < 2 ^ 32) (hm : m < 2 ^ 32) (h : be32 n = b
   have := ofNat_eq h1; have := ofNat_eq h2; have := ofNat_eq h3; have := ofNat_eq h4
   omega
 
-/-- `Datalen ‖ Data` is prefix-free: the length field delimits the data. -/
+/-- `Datalen ‖ Data` is prefix-free below `2 ^ 32` octets: the length field delimits the data. -/
 theorem lenPrefixed_append_inj {a b r s : List UInt8} (ha : a.length < 2 ^ 32)
     (hb : b.length < 2 ^ 32) (h : lenPrefixed a ++ r = lenPrefixed b ++ s) : a = b ∧ r = s := by
   unfold lenPrefixed at h
@@ -82,8 +82,9 @@ theorem lenPrefixed_append_inj {a b r s : List UInt8} (ha : a.length < 2 ^ 32)
   subst hab
   exact ⟨rfl, List.append_cancel_left hrest⟩
 
-/-- Domain separation: below `2 ^ 32` octets, `OtherInfo` determines the `enc` value, both
-party infos and `keydatalen`, so distinct parameters give distinct KDF inputs. -/
+/-- Domain separation: with the three payloads below `2 ^ 32` octets and `keydatalen` below
+`2 ^ 32` bits, `OtherInfo` determines the `enc` value, both party infos and
+`keydatalen`, so distinct parameters give distinct KDF inputs. -/
 theorem otherInfo_inj {a u v a' u' v' : List UInt8} {k k' : Nat}
     (ha : a.length < 2 ^ 32) (hu : u.length < 2 ^ 32) (hv : v.length < 2 ^ 32)
     (ha' : a'.length < 2 ^ 32) (hu' : u'.length < 2 ^ 32) (hv' : v'.length < 2 ^ 32)

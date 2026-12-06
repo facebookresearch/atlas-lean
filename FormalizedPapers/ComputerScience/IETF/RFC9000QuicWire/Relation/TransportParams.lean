@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Spec.TransportParams
+import FormalizedPapers.ComputerScience.IETF.RFC1813Nfs3.Prelude
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Model.TransportParameters
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Relation.Varint
 
@@ -63,10 +64,10 @@ theorem decodeVarintParamsLoop_eq : ∀ (n : Nat) (c : List UInt8),
         | some p2 =>
           obtain ⟨len, c2⟩ := p2
           have hlen := toNat_ofNat_of_readVarint h2
-          simp only [Option.map_some, hlen, hid, takeBytes]
+          simp only [Option.map_some, hlen, hid, EdenNfs.split?]
           by_cases hs : c2.length < len
-          · simp [hs]
-          · simp only [hs, ite_false, ih, Option.map_map]
+          · simp [hs, show ¬ len ≤ c2.length by omega]
+          · simp only [hs, show len ≤ c2.length by omega, ite_true, ite_false, ih, Option.map_map]
             cases parseTPsFuel n (c2.drop len) <;> rfl
 
 theorem decodeVarintParams_eq (sort : List TransportParameter → List TransportParameter)

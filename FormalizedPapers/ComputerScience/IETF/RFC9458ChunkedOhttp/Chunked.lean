@@ -18,9 +18,7 @@ chunked message is a sequence of non-final chunks, each a QUIC variable-length i
 chunk, which runs to the end of the outer stream. This module is that framing; the HPKE and AEAD
 protection of the chunks (§6) is outside it.
 
-Lengths are read by `readLength`, which is the merged RFC 9000 development's `Quic.Spec.readVarint`
-(`readLength_eq`) but takes time in proportion to the bytes it reads rather than to the whole
-remaining stream. `encodeStream` is the framing a sender writes, with minimal length encodings, so
+Lengths are read by `Quic.Spec.readVarint`. `encodeStream` is the framing a sender writes, with minimal length encodings, so
 the final chunk's length is the single byte `0x00`; `parse` reads a complete stream, ending the
 chunks at a length whose value is 0 in any encoding, since RFC 9000 §16 allows non-minimal ones.
 -/
@@ -32,31 +30,9 @@ open Quic.Spec
 /-- An octet string. -/
 abbrev Bytes := List UInt8
 
-/-- RFC 9000 §16 and Appendix A.1, reading only the bytes the first byte announces: the value and
-the unread rest, or `none` when the input is shorter. -/
-def readLength : Bytes → Option (Nat × Bytes)
-  | [] => none
-  | v :: data =>
-    let length := 1 <<< (v.toNat >>> 6)
-    let body := data.take (length - 1)
-    if body.length < length - 1 then none
-    else some (body.foldl (fun v b => (v <<< 8) + b.toNat) (v.toNat &&& 0x3f),
-      data.drop (length - 1))
-
-/-- `readLength` is `Quic.Spec.readVarint`. -/
-theorem readLength_eq (s : Bytes) : readLength s = readVarint s := by
-  cases s with
-  | nil => rfl
-  | cons v data =>
-    simp only [readLength, readVarint, List.length_take]
-    congr 1
-    apply propext
-    omega
-
 /-- A length that decodes leaves a strictly shorter rest. -/
-theorem readLength_rest_lt {s rest : Bytes} {n : Nat} (h : readLength s = some (n, rest)) :
+theorem readVarint_rest_lt {s rest : Bytes} {n : Nat} (h : readVarint s = some (n, rest)) :
     rest.length < s.length := by
-  rw [readLength_eq] at h
   obtain ⟨k, -, rfl⟩ := (readVarint_eq_some_iff _ _ _).1 h
   have : 0 < (encodeVarint k n).length := by
     rw [encodeVarint, length_bigEndian]; exact Nat.pow_pos (by decide)
@@ -82,7 +58,7 @@ least one byte. -/
 def parseGo : Nat → List Bytes → Bytes → Option (List Bytes × Bytes)
   | 0, _, _ => none
   | fuel + 1, acc, s =>
-    match readLength s with
+    match readVarint s with
     | none => none
     | some (n, rest) =>
       if n = 0 then some (acc.reverse, rest)
@@ -95,29 +71,28 @@ def parseGo : Nat → List Bytes → Bytes → Option (List Bytes × Bytes)
 def parse (s : Bytes) : Option (List Bytes × Bytes) := parseGo (s.length + 1) [] s
 
 /-- A length whose value is 0, in any encoding, ends the chunks. -/
-theorem parseGo_zero {s rest : Bytes} (h : readLength s = some (0, rest)) (fuel : Nat)
+theorem parseGo_zero {s rest : Bytes} (h : readVarint s = some (0, rest)) (fuel : Nat)
     (acc : List Bytes) : parseGo (fuel + 1) acc s = some (acc.reverse, rest) := by
   simp [parseGo, h]
 
 /-- A nonzero length followed by that many bytes is a non-final chunk. -/
-theorem parseGo_chunk {s rest : Bytes} {n : Nat} (h : readLength s = some (n, rest)) (hn : n ≠ 0)
+theorem parseGo_chunk {s rest : Bytes} {n : Nat} (h : readVarint s = some (n, rest)) (hn : n ≠ 0)
     (hlen : n ≤ rest.length) (fuel : Nat) (acc : List Bytes) :
     parseGo (fuel + 1) acc s = parseGo fuel (rest.take n :: acc) (rest.drop n) := by
   simp [parseGo, h, hn, List.length_take, Nat.min_eq_left hlen]
 
 /-- A nonzero length with fewer bytes after it is a truncated stream. -/
-theorem parseGo_short {s rest : Bytes} {n : Nat} (h : readLength s = some (n, rest)) (hn : n ≠ 0)
+theorem parseGo_short {s rest : Bytes} {n : Nat} (h : readVarint s = some (n, rest)) (hn : n ≠ 0)
     (hlen : rest.length < n) (fuel : Nat) (acc : List Bytes) :
     parseGo (fuel + 1) acc s = none := by
   simp [parseGo, h, hn, List.length_take]; omega
 
-theorem readLength_encodeLength {n : Nat} (hn : n < 2 ^ 62) (rest : Bytes) :
-    readLength (encodeLength n ++ rest) = some (n, rest) := by
-  rw [readLength_eq]
+theorem readVarint_encodeLength {n : Nat} (hn : n < 2 ^ 62) (rest : Bytes) :
+    readVarint (encodeLength n ++ rest) = some (n, rest) := by
   exact (readVarint_eq_some_iff _ _ _).2 ⟨_, fits_minimalTwoMsb hn, rfl⟩
 
-theorem readLength_zero (s : Bytes) : readLength (0 :: s) = some (0, s) := by
-  simp [readLength]
+private theorem readVarint_zero (s : Bytes) : readVarint (0 :: s) = some (0, s) := by
+  simp [readVarint]
 
 theorem parseGo_encodeStream {cs : List Bytes} (h : ChunksOk cs) (fin : Bytes) {fuel : Nat}
     (hf : cs.length < fuel) (acc : List Bytes) :
@@ -125,12 +100,12 @@ theorem parseGo_encodeStream {cs : List Bytes} (h : ChunksOk cs) (fin : Bytes) {
   induction cs generalizing fuel acc with
   | nil =>
     obtain ⟨k, rfl⟩ : ∃ k, fuel = k + 1 := ⟨fuel - 1, by simp at hf; omega⟩
-    simp [encodeStream, encodeChunks, parseGo_zero (readLength_zero fin)]
+    simp [encodeStream, encodeChunks, parseGo_zero (readVarint_zero fin)]
   | cons c cs ih =>
     obtain ⟨k, rfl⟩ : ∃ k, fuel = k + 1 := ⟨fuel - 1, by simp at hf; omega⟩
     have hc := h c (by simp)
     have hcs : ChunksOk cs := fun d hd => h d (by simp [hd])
-    have hr := readLength_encodeLength hc.2 (c ++ encodeStream cs fin)
+    have hr := readVarint_encodeLength hc.2 (c ++ encodeStream cs fin)
     have hs : encodeStream (c :: cs) fin = encodeLength c.length ++ (c ++ encodeStream cs fin) := by
       simp [encodeStream, encodeChunks, List.append_assoc]
     rw [hs, parseGo_chunk hr (by omega) (by simp) k acc, List.take_left' rfl,

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 import FormalizedPapers.ComputerScience.IETF.RFC8949Cbor.Spec
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicCodec.Arith
+import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Basic
 
 /-!
 # Heads: network byte order and the shortest head
@@ -33,37 +34,32 @@ namespace Cbor
 /-- `Stun.be` of no octets, for `simp`. -/
 @[simp] private theorem be_nil : Stun.be [] = 0 := rfl
 
-@[simp] theorem beBytes_length (k n : Nat) : (beBytes k n).length = k := by
+theorem beNat_beBytes (k n : Nat) : Stun.be (Ntp.beBytes k n) = n % 256 ^ k := by
   induction k generalizing n with
-  | zero => rfl
-  | succ k ih => simp [beBytes, ih]
-
-theorem beNat_beBytes (k n : Nat) : Stun.be (beBytes k n) = n % 256 ^ k := by
-  induction k generalizing n with
-  | zero => simp [beBytes, Nat.mod_one]
+  | zero => simp [Ntp.beBytes, Nat.mod_one]
   | succ k ih =>
-    rw [beBytes, Stun.be_cons, ih, beBytes_length, UInt8.toNat_ofNat',
+    rw [Ntp.beBytes, Stun.be_cons, ih, Ntp.length_beBytes, UInt8.toNat_ofNat',
       show (2 : Nat) ^ 8 = 256 from rfl, Nat.pow_succ,
-      Quic.Arith.mod_mul n (256 ^ k) 256, Nat.add_comm, Nat.mul_comm]
+      Nat.mod_mul (x := n) (a := 256 ^ k) (b := 256), Nat.add_comm, Nat.mul_comm]
 
-theorem beBytes_mod (k n : Nat) : beBytes k (n % 256 ^ k) = beBytes k n := by
+theorem beBytes_mod (k n : Nat) : Ntp.beBytes k (n % 256 ^ k) = Ntp.beBytes k n := by
   induction k generalizing n with
   | zero => rfl
   | succ k ih =>
-    simp only [beBytes]
+    simp only [Ntp.beBytes]
     congr 1
     · apply UInt8.toNat_inj.mp
       simp only [UInt8.toNat_ofNat', Nat.reducePow]
       rw [Nat.pow_succ, Quic.Arith.mod_mul_div _ _ _ (Nat.pow_pos (by decide)), Nat.mod_mod]
     · rw [← ih n, ← ih (n % 256 ^ (k + 1)), Nat.pow_succ, Nat.mod_mul_right_mod]
 
-theorem beBytes_beNat (xs : Bytes) : beBytes xs.length (Stun.be xs) = xs := by
+theorem beBytes_beNat (xs : Bytes) : Ntp.beBytes xs.length (Stun.be xs) = xs := by
   induction xs with
   | nil => rfl
   | cons b xs ih =>
     have hb : b.toNat < 256 := UInt8.toNat_lt b
     have hlt := Stun.be_lt xs
-    simp only [List.length_cons, beBytes]
+    simp only [List.length_cons, Ntp.beBytes]
     congr 1
     · apply UInt8.toNat_inj.mp
       rw [UInt8.toNat_ofNat', Stun.be_cons, Nat.add_comm,
@@ -79,45 +75,42 @@ def headInfo (n : Nat) : Nat :=
   if n < 24 then n else if n < 256 then 24 else if n < 65536 then 25
   else if n < 4294967296 then 26 else 27
 
-theorem toNat_ofNat_lt {m : Nat} (h : m < 256) : (UInt8.ofNat m).toNat = m := by
-  rw [UInt8.toNat_ofNat']; exact Nat.mod_eq_of_lt h
-
 /-- §4.1, major types 0 to 6: reading the preferred head of an argument below `2 ^ 64` gives back
 the head and the rest of the input. -/
 theorem readHead_encodeHead {mt n : Nat} (hmt : mt < 7) (hn : n < 2 ^ 64) (t : Bytes) :
     readHead (encodeHead mt n ++ t) = some (⟨mt, headInfo n, n⟩, t) := by
   unfold encodeHead headInfo
   by_cases h1 : n < 24
-  · have hb := toNat_ofNat_lt (m := mt * 32 + n) (by omega)
+  · have hb := UInt8.toNat_ofNat_of_lt' (n := mt * 32 + n) (show _ < 256 from by omega)
     have e1 : (mt * 32 + n) % 32 = n := by omega
     have e2 : (mt * 32 + n) / 32 = mt := by omega
     simp [h1, readHead, readHeadBody, e1, show (mt * 32 + n) % 256 = mt * 32 + n by omega, e2]
   by_cases h2 : n < 256
-  · have hb := toNat_ofNat_lt (m := mt * 32 + 24) (by omega)
+  · have hb := UInt8.toNat_ofNat_of_lt' (n := mt * 32 + 24) (show _ < 256 from by omega)
     have e1 : (mt * 32 + 24) % 32 = 24 := by omega
     have e2 : (mt * 32 + 24) / 32 = mt := by omega
-    have hn' := toNat_ofNat_lt h2
+    have hn' := UInt8.toNat_ofNat_of_lt' h2
     simp [h1, h2, readHead, readHeadBody, e1, e2, EdenNfs.split?, Stun.be_cons, hn',
       show (mt * 32 + 24) % 256 = mt * 32 + 24 by omega]
   by_cases h3 : n < 65536
-  · have hb := toNat_ofNat_lt (m := mt * 32 + 25) (by omega)
+  · have hb := UInt8.toNat_ofNat_of_lt' (n := mt * 32 + 25) (show _ < 256 from by omega)
     have e1 : (mt * 32 + 25) % 32 = 25 := by omega
     have e2 : (mt * 32 + 25) / 32 = mt := by omega
     simp only [h1, h2, h3, ↓reduceIte, List.cons_append, readHead, readHeadBody, hb, e1, e2]
-    rw [EdenNfs.split?_append_of (beBytes_length 2 n)]
+    rw [EdenNfs.split?_append_of (Ntp.length_beBytes 2 n)]
     simp [beNat_beBytes, Nat.mod_eq_of_lt h3]
   by_cases h4 : n < 4294967296
-  · have hb := toNat_ofNat_lt (m := mt * 32 + 26) (by omega)
+  · have hb := UInt8.toNat_ofNat_of_lt' (n := mt * 32 + 26) (show _ < 256 from by omega)
     have e1 : (mt * 32 + 26) % 32 = 26 := by omega
     have e2 : (mt * 32 + 26) / 32 = mt := by omega
     simp only [h1, h2, h3, h4, ↓reduceIte, List.cons_append, readHead, readHeadBody, hb, e1, e2]
-    rw [EdenNfs.split?_append_of (beBytes_length 4 n)]
+    rw [EdenNfs.split?_append_of (Ntp.length_beBytes 4 n)]
     simp [beNat_beBytes, Nat.mod_eq_of_lt h4]
-  · have hb := toNat_ofNat_lt (m := mt * 32 + 27) (by omega)
+  · have hb := UInt8.toNat_ofNat_of_lt' (n := mt * 32 + 27) (show _ < 256 from by omega)
     have e1 : (mt * 32 + 27) % 32 = 27 := by omega
     have e2 : (mt * 32 + 27) / 32 = mt := by omega
     simp only [h1, h2, h3, h4, ↓reduceIte, List.cons_append, readHead, readHeadBody, hb, e1, e2]
-    rw [EdenNfs.split?_append_of (beBytes_length 8 n)]
+    rw [EdenNfs.split?_append_of (Ntp.length_beBytes 8 n)]
     simp [beNat_beBytes, Nat.mod_eq_of_lt hn]
 
 /-- §4.1/§4.2.1, major types 0 to 6: the head that `encodeHead` writes for `n`, with additional
@@ -175,7 +168,7 @@ theorem encodeHead_unique {bs t : Bytes} {h : Head} (hr : readHead bs = some (h,
             have hib' : UInt8.ofNat (ib.toNat / 32 * 32 + 24) = ib := by rw [← e]; exact hib
             rw [hib']
             conv => lhs; rw [← hbb]
-            simp [beBytes]
+            simp [Ntp.beBytes]
           · have hn1 : ¬ Stun.be a < 24 := by omega
             have hn2 : ¬ Stun.be a < 256 := by omega
             have hn3 : Stun.be a < 65536 := hbe

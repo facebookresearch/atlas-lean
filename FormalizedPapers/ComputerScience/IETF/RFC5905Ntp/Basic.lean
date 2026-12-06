@@ -81,7 +81,7 @@ theorem beNat_beBytes (n x : Nat) : beNat (beBytes n x) = x % 256 ^ n := by
   | succ n ih =>
     simp only [beBytes, beNat, length_beBytes, ih]
     rw [UInt8.toNat_ofNat']
-    have h := Quic.Arith.mod_mul x (256 ^ n) 256
+    have h := Nat.mod_mul (x := x) (a := 256 ^ n) (b := 256)
     rw [← Nat.pow_succ] at h
     rw [h]
     show x / 256 ^ n % 256 * 256 ^ n + x % 256 ^ n = x % 256 ^ n + 256 ^ n * (x / 256 ^ n % 256)
@@ -128,25 +128,10 @@ theorem pad4_mod (n : Nat) : pad4 n % 4 = 0 := by unfold pad4; omega
 
 theorem pad4_lt (n : Nat) : pad4 n < n + 4 := by unfold pad4; omega
 
-/-- `List.drop_take` without `Classical.choice`. -/
-theorem drop_take' {α : Type} (l : List α) (i j : Nat) :
-    (l.take j).drop i = (l.drop i).take (j - i) := by
-  induction i generalizing l j with
-  | zero => simp
-  | succ i ih =>
-    cases l with
-    | nil => simp
-    | cons x xs =>
-      cases j with
-      | zero => simp
-      | succ j =>
-        rw [List.take_succ_cons, List.drop_succ_cons, List.drop_succ_cons, ih,
-          Nat.succ_sub_succ]
-
 theorem length_xorB (a b : List UInt8) : (xorB a b).length = min a.length b.length := by
   simp [xorB]
 
-/-- The `n = 2` case of `Quic.Arith.and_two_pow_sub_one`. -/
-theorem and_three (x : Nat) : x &&& 3 = x % 4 := Quic.Arith.and_two_pow_sub_one x 2
+/-- The `n = 2` case of `Nat.and_two_pow_sub_one_eq_mod`. -/
+theorem and_three (x : Nat) : x &&& 3 = x % 4 := Nat.and_two_pow_sub_one_eq_mod x 2
 
 end Ntp

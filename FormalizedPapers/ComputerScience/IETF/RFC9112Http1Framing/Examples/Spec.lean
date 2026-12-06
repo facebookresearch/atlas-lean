@@ -13,7 +13,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC9112Http1Framing.Readers
 
 RFC 9112 section 6.3 framing decisions, the field-line refusals of section 5.1 and RFC 9110
 section 5.5, the closing obligations of section 6.1 and RFC 9931 section 8, the section 11.2
-readers, the near misses of the input-validation table in COVERAGE.md, and the serialization of
+readers, the near misses of the input-validation table, and the serialization of
 valid field lines, on small field sections, checked by `decide +kernel`.
 -/
 
@@ -181,7 +181,7 @@ example : mustClose { role := .response .connect 407 } [field "Content-Length" "
     mustClose { role := .response .other 407 } [field "Content-Length" "0"] = false := by
   decide +kernel
 
-/-- Near misses of the input-validation table (COVERAGE.md): a name that only extends
+/-- Near misses of the input-validation table: a name that only extends
 `Content-Length` is another field; `Content-Length` values that are empty or contain a space are
 invalid, an empty list element is ignored (RFC 9110 section 5.6.1.2), and surrounding whitespace
 that extraction would have removed does not change the length; a coding name with a space is

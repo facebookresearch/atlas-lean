@@ -27,7 +27,7 @@ open Ntp Ntp.Spec Ntp.Go
 theorem typeWord_eq {r : Record} (h : r.type < 32768) :
     typeWord r = (if r.critical then 32768 else 0) + r.type := by
   have hm : r.type &&& typeMask = r.type := by
-    rw [show typeMask = 2 ^ 15 - 1 from rfl, Quic.Arith.and_two_pow_sub_one, Nat.mod_eq_of_lt h]
+    rw [show typeMask = 2 ^ 15 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt h]
   unfold typeWord
   cases r.critical
   · simp [hm]
@@ -93,7 +93,7 @@ theorem decode_typeWord (c : Bool) {t : Nat} (h : t < 32768) :
         rw [testBit_and_ne, hb]; decide
       simp only [bne, Bool.not_eq_true']
       exact beq_eq_false_iff_ne.mpr this
-  · rw [show typeMask = 2 ^ 15 - 1 from rfl, Quic.Arith.and_two_pow_sub_one,
+  · rw [show typeMask = 2 ^ 15 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod,
       Nat.mul_add_mod, Nat.mod_eq_of_lt h]
 
 theorem encode_cons (r : Record) (h : r.WellFormed) :

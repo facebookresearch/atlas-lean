@@ -13,7 +13,9 @@ import FormalizedPapers.ComputerScience.IETF.RFC9849Ech.Spec.OuterExtensions
 
 `decode_compress`: when the client compresses one contiguous run of ClientHelloInner's
 extensions and meets §5.1's obligations (`ValidCompression`), the client-facing server's
-reconstruction returns exactly the original extension block.
+reconstruction returns exactly the original extension block. It also needs the outer list's
+types distinct, the inner block's types distinct, and no outer-extension marker in the
+inner block.
 -/
 
 namespace Rfc9849.Ech
@@ -31,7 +33,8 @@ theorem flatMap_noOE (outer : List Ext) (refs : List Nat) (es : List Ext)
       rw [List.flatMap_cons, ite_eq_right he, ih h]
       rfl
 
-/-- The outer extensions referenced by a sublist with distinct types are that sublist. -/
+/-- Filtering the outer extensions by a sublist's types returns that sublist, when the outer
+list has distinct types. -/
 theorem filter_of_sublist {sel outer : List Ext} (h : sel.Sublist outer) (ho : (types outer).Nodup) :
     outer.filter (fun o => o.type ∈ types sel) = sel := by
   induction h with
@@ -56,8 +59,9 @@ theorem filter_OE_nil (l : List Ext) (h : OE ∉ types l) : l.filter (fun e => e
     have : e.type ≠ OE := fun h' => h (h' ▸ List.mem_map_of_mem he)
     simp [this])
 
-/-- **§5.1.** The server's reconstruction inverts the client's encoding whenever the client
-meets its obligations. -/
+/-- **§5.1.** The server's reconstruction inverts the client's encoding whenever the client meets its
+obligations, the outer extensions have distinct types, the inner block has distinct
+types, and the inner block has no outer-extension marker. -/
 theorem decode_compress (pre sel post outer : List Ext) (hv : ValidCompression sel outer)
     (ho : (types outer).Nodup) (hin : (types (pre ++ sel ++ post)).Nodup)
     (hoe : OE ∉ types (pre ++ sel ++ post)) :

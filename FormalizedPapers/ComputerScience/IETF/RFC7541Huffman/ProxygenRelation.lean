@@ -157,7 +157,7 @@ theorem encodeStep_inv {st : EncodeState} {p : List UInt8} (ch : UInt8) (h : Enc
           Nat.mod_eq_of_lt (Nat.pow_lt_pow_of_lt (by decide) (by omega))]
       rw [UInt32.toNat_and, UInt32.toNat_sub_of_le _ _ (UInt32.le_iff_toNat_le.mpr (by
         rw [h1]; exact Nat.one_le_two_pow)), h1, hc]
-      exact Quic.Arith.and_two_pow_sub_one c x
+      exact Nat.and_two_pow_sub_one_eq_mod c x
     refine ⟨?_, ?_, ?_⟩
     · show toBits (st.out ++ beOctets _) ++ bitsOf (code &&& _).toNat (st.wbits + bits - 32).toNat = _
       have happ := bitsOf_two_pow_mul_add (a := W) k hshr
@@ -204,7 +204,7 @@ theorem encode_eq_spec (literal : List UInt8) : (encode literal).1 = Huffman.enc
       K.toNat % 8 = 0 ∧ K.toNat ≤ 32 ∧ w'.toNat < 2 ^ K.toNat := by
     have hand : (st.wbits &&& 7).toNat = k % 8 := by
       rw [UInt8.toNat_and, hkv, show (7 : UInt8).toNat = 2 ^ 3 - 1 from rfl,
-        Quic.Arith.and_two_pow_sub_one]
+        Nat.and_two_pow_sub_one_eq_mod]
     by_cases h7 : st.wbits &&& 7 ≠ 0
     · have hk8 : k % 8 ≠ 0 := by
         intro h0; apply h7; apply UInt8.toNat_inj.mp; rw [hand, h0]; rfl

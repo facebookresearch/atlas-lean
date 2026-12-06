@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 import FormalizedPapers.ComputerScience.IETF.RFC4648Codecs.Spec.Base64
 import FormalizedPapers.ComputerScience.IETF.RFC6455WebSocket.Sha1
+import FormalizedPapers.ComputerScience.IETF.RFC9112Http1Framing.Bytes
 
 /-!
 # The WebSocket opening handshake keys (RFC 6455 §1.3, §4.1, §4.2.1, §4.2.2)
@@ -39,34 +40,28 @@ def guid : List UInt8 :=
   ascii ['2', '5', '8', 'E', 'A', 'F', 'A', '5', '-', 'E', '9', '1', '4', '-', '4', '7', 'D', 'A',
     '-', '9', '5', 'C', 'A', '-', 'C', '5', 'A', 'B', '0', 'D', 'C', '8', '5', 'B', '1', '1']
 
-/-- `OWS` octets: SP and HTAB (RFC 9110 §5.6.3). -/
-def isOWS (b : UInt8) : Bool := decide (b = 0x20) || decide (b = 0x09)
-
-/-- Remove leading and trailing `OWS`. -/
-def trimOWS (s : List UInt8) : List UInt8 := ((s.dropWhile isOWS).reverse.dropWhile isOWS).reverse
-
 /-- §4.2.2 step 5.4 and §1.3: the `Sec-WebSocket-Accept` value for a key header value. §1.3
 takes the value "as present in the header field ... minus any leading and trailing whitespace"
 before appending the GUID. -/
 def accept (key : List UInt8) : List UInt8 :=
-  Base64.encode Base64.std true (Sha1.sha1 (trimOWS key ++ guid))
+  Base64.encode Base64.std true (Sha1.sha1 (Rfc9112.trimOWS key ++ guid))
 
 /-- §4.2.1 item 5: the key header value, without surrounding whitespace, is the base64 encoding
 of exactly 16 octets. -/
 def keyValid (key : List UInt8) : Bool :=
-  match Base64.decode Base64.std true (trimOWS key) with
+  match Base64.decode Base64.std true (Rfc9112.trimOWS key) with
   | some bs => decide (bs.length = 16)
   | none => false
 
 /-- §4.1 item 4: the client accepts the server's value iff, ignoring leading and trailing
 whitespace, it equals `accept key`. -/
-def clientAccepts (key value : List UInt8) : Bool := decide (trimOWS value = accept key)
+def clientAccepts (key value : List UInt8) : Bool := decide (Rfc9112.trimOWS value = accept key)
 
 /-- A key is valid exactly when, without surrounding whitespace, it is the encoding of some 16
 octets: the RFC 4648 decoder accepts only canonical encodings. -/
 theorem keyValid_iff (key : List UInt8) :
     keyValid key = true ↔
-      ∃ n : List UInt8, n.length = 16 ∧ Base64.encode Base64.std true n = trimOWS key := by
+      ∃ n : List UInt8, n.length = 16 ∧ Base64.encode Base64.std true n = Rfc9112.trimOWS key := by
   unfold keyValid
   constructor
   · intro h

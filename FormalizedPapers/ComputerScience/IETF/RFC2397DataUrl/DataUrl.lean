@@ -163,7 +163,7 @@ def parse? (s : List Char) : Option Parsed :=
 
 /-! ## Properties -/
 
-/-- A string without "%" decodes to its own code points. -/
+/-- A US-ASCII string without "%" decodes to its own code points. -/
 theorem percentDecode_plain : ∀ s : List Char, '%' ∉ s → (∀ c ∈ s, c.toNat < 0x80) →
     percentDecode s = some (s.map Char.toNat)
   | [], _, _ => rfl

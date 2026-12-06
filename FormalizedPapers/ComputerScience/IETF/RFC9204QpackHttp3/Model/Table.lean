@@ -84,13 +84,10 @@ def qadd (h : Header) (t : QTable) : QTable × Bool :=
   else (⟨(addQ h t.tbl).1, if (addQ h t.tbl).2 then t.insertCount + 1 else t.insertCount⟩,
     (addQ h t.tbl).2)
 
-/-- The implicit `int64_t` to `uint32_t` conversion, modulo `2^32`. -/
-def toU32 (x : Int) : UInt32 := UInt32.ofNat (x % 4294967296).toNat
-
 /-- `QPACKHeaderTable::isValid(index, base)` (QPACKHeaderTable.cpp:196-205); base 0 means
 "relative to the insert count". -/
 def qIsValid (t : QTable) (index base : UInt32) : Bool :=
-  isValid t.tbl (toU32 (if base > 0 then (index.toNat : Int) - ((base.toNat : Int) - t.insertCount.toNat)
+  isValid t.tbl (UInt32.ofInt (if base > 0 then (index.toNat : Int) - ((base.toNat : Int) - t.insertCount.toNat)
     else index.toNat))
 
 /-- `QPACKDecoder::isValid` (QPACKDecoder.cpp:395-412) for a dynamic reference; `index` is the

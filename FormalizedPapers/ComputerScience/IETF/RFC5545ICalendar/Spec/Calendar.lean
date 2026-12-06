@@ -15,7 +15,7 @@ Dates carry a year of at least 1; the Gregorian rule is applied to every such ye
 (proleptic). Time zones are a modeling
 boundary: everything here is one fixed offset, so a day is 86400 seconds and a
 calendar day advances exactly when that many seconds pass. Daylight-saving
-transitions are out of scope (COVERAGE.md).
+transitions are out of scope.
 
 Day numbers count from 0001-01-01, which is a Monday in this calendar, so weekday
 arithmetic is a remainder of the day number.

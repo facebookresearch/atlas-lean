@@ -6,6 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `days_from_civil` and `civil_from_days` from Howard Hinnant's date algorithms
+  (https://howardhinnant.github.io/date_algorithms.html), released into the public domain
+  by Howard Hinnant.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9110HttpSemantics.Text
 
 /-!

@@ -132,7 +132,8 @@ def WithdrawalEncodable (width : Nat) (addPath : Bool) (r : Route) : Prop :=
 
 /-! ## Round trips: the decoders read back what the encoders write -/
 
-/-- `pathIdField` reads back the Path Identifier `encPathId` writes. -/
+/-- `pathIdField` reads back the Path Identifier `encPathId` writes, when path-ID presence
+agrees with ADD-PATH and any path ID is below 2^32. -/
 theorem pathIdField_encPathId {addPath : Bool} {pid : Option Nat} (h : pid.isSome = addPath)
     (hv : ∀ v, pid = some v → v < 4294967296) (rest : Bytes) :
     pathIdField addPath (encPathId pid ++ rest) = some (pid, rest) := by
@@ -140,7 +141,9 @@ theorem pathIdField_encPathId {addPath : Bool} {pid : Option Nat} (h : pid.isSom
   | none => subst h; rfl
   | some v => subst h; simp [encPathId, enc32, pathIdField, be32_enc (hv v rfl)]
 
-/-- `nlri` reads one encoded route off the front of the field and continues with the rest. -/
+/-- `nlri` reads one encoded route off the front of the field and continues with the rest,
+for an encodable route: canonical prefix, `24 + length ≤ 255`, path-ID presence agreeing
+with ADD-PATH, path IDs below 2^32, and no labels. -/
 theorem nlri_encRoute_append {width : Nat} {addPath : Bool} {r : Route}
     (h : Encodable width addPath r) (fuel : Nat) (rest : Bytes) :
     nlri width addPath (fuel + 1) (encRoute r ++ rest) =
@@ -176,7 +179,9 @@ theorem nlri_flatMap_encRoute {width : Nat} {addPath : Bool} :
     rfl
 
 /-- `labeledNlri` reads one encoded labeled route off the front of the field, with its one label,
-and continues with the rest. -/
+and continues with the rest, for a labeled-encodable route: canonical prefix,
+`24 + length ≤ 255`, path-ID presence agreeing with ADD-PATH, path IDs below 2^32,
+and exactly one label below 2^20. -/
 theorem labeledNlri_encLabeled_append {width : Nat} {addPath : Bool} {r : Route}
     (h : LabeledEncodable width addPath r) (fuel : Nat) (rest : Bytes) :
     labeledNlri width addPath false (fuel + 1) (encLabeled r ++ rest) =
@@ -218,7 +223,9 @@ theorem labeledNlri_flatMap_encLabeled {width : Nat} {addPath : Bool} :
     rfl
 
 /-- `labeledNlri` reads one encoded withdrawal off the front of the field, whatever its
-Compatibility value, and continues with the rest. -/
+Compatibility value, and continues with the rest, for a withdrawal-encodable route:
+canonical prefix, `24 + length ≤ 255`, path-ID presence agreeing with ADD-PATH,
+path IDs below 2^32, and no labels. -/
 theorem labeledNlri_encWithdrawal_append {width : Nat} {addPath : Bool} {r : Route}
     (h : WithdrawalEncodable width addPath r) (compat fuel : Nat) (rest : Bytes) :
     labeledNlri width addPath true (fuel + 1) (encWithdrawal compat r ++ rest) =

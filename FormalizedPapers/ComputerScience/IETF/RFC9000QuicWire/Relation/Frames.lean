@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Spec.Frames
+import FormalizedPapers.ComputerScience.IETF.RFC1813Nfs3.Prelude
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Model.Decode
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Relation.Varint
 
@@ -57,7 +58,7 @@ theorem decodeInt_eq (c : List UInt8) :
 
 /-- Closes a leaf of a field-by-field case split. -/
 scoped macro (name := agreeLeaf) "agree_leaf" : tactic => `(tactic|
-  (simp_all [Agrees, badlyFormatted, Mvfst.ReadFrame.toSpec, takeBytes] <;> omega_nc))
+  (simp_all [Agrees, badlyFormatted, Mvfst.ReadFrame.toSpec, EdenNfs.split?, ← Nat.not_lt] <;> omega_nc))
 
 /-- RESET_STREAM (Figure 28): mvfst agrees on every payload. -/
 theorem decodeRstStreamFrame_agrees (c : List UInt8) :
@@ -176,10 +177,9 @@ theorem decodeNewTokenFrame_agrees_or (c : List UInt8) :
     simp only [hn]
     by_cases hshort : c1.length < n
     · left
-      have : takeBytes n c1 = none := by unfold takeBytes; simp [hshort]
+      have : EdenNfs.split? n c1 = none := split?_none_iff.2 hshort
       simp only [hshort, ite_true, this]; agree_leaf
-    · have ht : takeBytes n c1 = some (c1.take n, c1.drop n) := by
-        unfold takeBytes; simp [hshort]
+    · have ht : EdenNfs.split? n c1 = some (c1.take n, c1.drop n) := split?_eq_some_iff.2 ⟨by omega_nc, rfl, rfl⟩
       simp only [hshort, ite_false, ht]
       by_cases h0 : n = 0
       · right; subst h0; exact ⟨c1.drop 0, by simp, by simp [badlyFormatted]⟩
@@ -209,10 +209,9 @@ theorem decodeCryptoFrame_agrees_or (c : List UInt8) :
       simp only [hn]
       by_cases hshort : c2.length < n
       · left
-        have : takeBytes n c2 = none := by unfold takeBytes; simp [hshort]
+        have : EdenNfs.split? n c2 = none := split?_none_iff.2 hshort
         simp only [hshort, ite_true, this]; agree_leaf
-      · have ht : takeBytes n c2 = some (c2.take n, c2.drop n) := by
-          unfold takeBytes; simp [hshort]
+      · have ht : EdenNfs.split? n c2 = some (c2.take n, c2.drop n) := split?_eq_some_iff.2 ⟨by omega_nc, rfl, rfl⟩
         have hlen : (c2.take n).length = n := List.length_take_of_le (by omega_nc)
         simp only [hshort, ite_false, ht]
         by_cases hb : o + n > maxStreamOffset
@@ -289,10 +288,9 @@ theorem decodeStreamFrame_agrees_or (t : Fin 8) (c : List UInt8) :
           simp only [Option.map_some, hn]
           by_cases hshort : c3.length < n
           · left
-            have : takeBytes n c3 = none := by unfold takeBytes; simp [hshort]
+            have : EdenNfs.split? n c3 = none := split?_none_iff.2 hshort
             simp only [hshort, ite_true, this]; agree_leaf
-          · have ht : takeBytes n c3 = some (c3.take n, c3.drop n) := by
-              unfold takeBytes; simp [hshort]
+          · have ht : EdenNfs.split? n c3 = some (c3.take n, c3.drop n) := split?_eq_some_iff.2 ⟨by omega_nc, rfl, rfl⟩
             have hlen : (c3.take n).length = n := List.length_take_of_le (by omega_nc)
             simp only [hshort, ite_false, ht, hlen]
             by_cases hb : o + n > maxStreamOffset
@@ -330,6 +328,7 @@ theorem decodeNewConnectionIdFrame_agrees_or (c : List UInt8) :
       | cons len c3 =>
         simp only [uint8_eq_zero_iff, kMaxConnectionIdSize]
         have hlen := len.toNat_lt
+        have hle : len.toNat ≤ c3.length ↔ ¬ c3.length < len.toNat := by omega_nc
         by_cases hl : len.toNat < 1 ∨ len.toNat > 20
         · left
           by_cases hshort : c3.length < len.toNat
@@ -341,7 +340,7 @@ theorem decodeNewConnectionIdFrame_agrees_or (c : List UInt8) :
           · left; agree_leaf
           · by_cases h16 : (c3.drop len.toNat).length < 16
             · left
-              simp only [takeBytes, hl, hl', hshort, h16, ite_true, ite_false]
+              simp only [EdenNfs.split?, hl, hl', show len.toNat ≤ c3.length by omega, h16, ite_true, ite_false]
               agree_leaf
             · by_cases hrs : rp > sq
               · right
@@ -349,9 +348,9 @@ theorem decodeNewConnectionIdFrame_agrees_or (c : List UInt8) :
                   (c3.drop len.toNat).take 16, (c3.drop len.toNat).drop 16, ?_, ?_, ?_⟩
                 · simp only [hshort, hl', h16, ite_false]
                 · rw [hs, hr]; exact hrs
-                · simp only [takeBytes, hl, hshort, h16, hrs, ite_true, ite_false, badlyFormatted]
+                · simp only [EdenNfs.split?, hl, show len.toNat ≤ c3.length by omega, show 16 ≤ (c3.drop len.toNat).length by omega, h16, hrs, ite_true, ite_false, badlyFormatted]
               · left
-                simp only [takeBytes, hl, hl', hshort, h16, hrs, ite_false]
+                simp only [EdenNfs.split?, hl, hl', show len.toNat ≤ c3.length by omega, show 16 ≤ (c3.drop len.toNat).length by omega, h16, hrs, ite_true, ite_false]
                 agree_leaf
 
 /-- The NEW_CONNECTION_ID frames the decoder lets through with Retire Prior To above
@@ -410,7 +409,7 @@ theorem decodeConnectionCloseFrame_agrees_of (c : List UInt8)
         obtain ⟨len, c3⟩ := p3
         obtain ⟨hlen, hfit⟩ := hrest len c3 h3
         have hfit' : ¬c3.length < len := by omega_nc
-        simp only [decodeReasonPhrase_eq h3 hlen hfit, takeBytes, hfit', ite_false]
+        simp only [decodeReasonPhrase_eq h3 hlen hfit, EdenNfs.split?, show len ≤ c3.length by omega, ite_true]
         agree_leaf
 
 /-- CONNECTION_CLOSE type 0x1d (Figure 43): mvfst agrees whenever the Reason Phrase is
@@ -436,7 +435,7 @@ theorem decodeApplicationClose_agrees_of (c : List UInt8)
       obtain ⟨len, c2⟩ := p2
       obtain ⟨hlen, hfit⟩ := h e c1 h1 len c2 h2
       have hfit' : ¬c2.length < len := by omega_nc
-      simp only [decodeReasonPhrase_eq h2 hlen hfit, takeBytes, hfit', ite_false]
+      simp only [decodeReasonPhrase_eq h2 hlen hfit, EdenNfs.split?, show len ≤ c2.length by omega, ite_true]
       agree_leaf
 
 end Quic.Relation

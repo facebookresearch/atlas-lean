@@ -20,7 +20,7 @@ percent-encoding, URI validity, case and percent-encoding normalization) is the 
 development's.
 
 RFC 7565 erratum 7998 would let `userpart` start with a percent-encoded octet;
-it is Reported, not Verified, so the grammar here is the published one (COVERAGE.md).
+it is Reported, not Verified, so the grammar here is the published one.
 -/
 
 namespace Rfc7033.Webfinger
@@ -99,7 +99,7 @@ def parseAcct (s : List UInt8) : Option (List UInt8 × List UInt8) :=
 does not check: §4.4.4.1 makes `rel` "a string that is either a URI or a registered relation type",
 §4.4.4.3 makes `href` "a string that contains a URI", and §4.4.4.2 makes `type` "a string that
 indicates the media type" of the target. `respond` passes on the objects its `known` argument
-supplies, so these constraints are a precondition on `known` (COVERAGE.md). -/
+supplies, so these constraints are a precondition on `known`. -/
 structure Link where
   /-- `rel`. -/
   rel : List UInt8

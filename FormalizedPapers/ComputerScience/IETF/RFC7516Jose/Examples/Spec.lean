@@ -112,4 +112,151 @@ example : Jwe.Enc.ofName (octets "A192GCM") = some .a192 ∧ Jwe.Enc.ofName (oct
 example : Jwe.coordBytes (octets "P-521") = some 66 ∧ Jwe.coordBytes (octets "secp256k1") = none :=
   by decide
 
+/-! RFC 9449 §4.3: a valid DPoP proof is accepted, and a proof with the wrong `typ` is not. -/
+
+/-- An ES256 proof key: P-256 coordinates of zeros. -/
+def dpopJwk : List (List UInt8 × Jwt.JVal) :=
+  [(octets "kty", .str (octets "EC")),
+   (octets "crv", .str (octets "P-256")),
+   (octets "x", .str (B64.encode (List.replicate 32 0))),
+   (octets "y", .str (B64.encode (List.replicate 32 0)))]
+
+/-- A proof header with `typ`, `alg` and the proof key. -/
+def dpopHdr : List (List UInt8 × Jwt.JVal) :=
+  [(octets "typ", .str (octets "dpop+jwt")),
+   (octets "alg", .str (octets "ES256")),
+   (octets "jwk", .obj dpopJwk)]
+
+/-- The same header with the wrong `typ`. -/
+def dpopHdrWrongTyp : List (List UInt8 × Jwt.JVal) :=
+  [(octets "typ", .str (octets "jwt")),
+   (octets "alg", .str (octets "ES256")),
+   (octets "jwk", .obj dpopJwk)]
+
+/-- Claims matching the request, with `iat` inside the window. -/
+def dpopClaims : List (List UInt8 × Jwt.JVal) :=
+  [(octets "htm", .str (octets "GET")),
+   (octets "htu", .str (octets "https://example.com")),
+   (octets "iat", .int 1000),
+   (octets "jti", .str (octets "id1"))]
+
+/-- The request the proof is checked against; no access token, so no `ath` is needed. -/
+def dpopReq : Dpop.Request :=
+  ⟨octets "GET", octets "https://example.com", 1000, 60, none⟩
+
+/-- A valid proof is accepted for any signing input: the toy verifier accepts every
+signature, and the only input-dependent check is the signature itself. -/
+theorem dpop_accepts_any_input (input : List UInt8) :
+    Dpop.accepts (fun _ => []) (fun _ _ _ _ => true) (fun _ => true) dpopReq dpopHdr
+      dpopClaims input (List.replicate 64 0) := by
+  unfold Dpop.accepts
+  refine ⟨?_, ⟨octets "ES256", dpopJwk, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_⟩
+  · rfl
+  · rfl
+  · decide
+  · rfl
+  · refine Or.inl ⟨rfl, ⟨octets "P-256", rfl⟩, ⟨B64.encode (List.replicate 32 0), rfl⟩,
+      ⟨B64.encode (List.replicate 32 0), rfl⟩, rfl⟩
+  · simp only [Dpop.keyFor, ↓reduceIte]
+    exact ⟨rfl, rfl,
+      ⟨B64.encode (List.replicate 32 0), List.replicate 32 0, rfl, by decide, rfl⟩,
+      ⟨B64.encode (List.replicate 32 0), List.replicate 32 0, rfl, by decide, rfl⟩⟩
+  · exact ⟨by decide, by decide, by decide⟩
+  · rfl
+  · rfl
+  · rfl
+  · exact ⟨.int 1000, rfl, 1000, 1, rfl, by decide, by decide⟩
+  · exact ⟨octets "id1", rfl, rfl⟩
+  · intro tok h; cases h
+
+/-- A proof with the wrong `typ` is rejected. -/
+theorem dpop_rejects_wrong_typ (input : List UInt8) :
+    ¬Dpop.accepts (fun _ => []) (fun _ _ _ _ => true) (fun _ => true) dpopReq dpopHdrWrongTyp
+      dpopClaims input (List.replicate 64 0) := by
+  intro h
+  unfold Dpop.accepts at h
+  obtain ⟨h1, -⟩ := h
+  have hr : Jwt.lookup dpopHdrWrongTyp "typ" = some (.str (octets "jwt")) := rfl
+  rw [hr] at h1
+  simp only [Option.some.injEq, Jwt.JVal.str.injEq] at h1
+  exact absurd h1 (by decide)
+
+/-- A toy parser returning the proof header and claims for fixed byte strings. -/
+def dpopParse : List UInt8 → Option (List (List UInt8 × Jwt.JVal))
+  | b => if b = octets "hdr" then some dpopHdr
+    else if b = octets "claims" then some dpopClaims else none
+
+/-- A compact proof built from the fixed header and claims byte strings. -/
+def dpopToken : List UInt8 :=
+  B64.encode (octets "hdr") ++ dot ::
+    (B64.encode (octets "claims") ++ dot :: B64.encode (List.replicate 64 0))
+
+/-- The compact proof is accepted: its segments decode, parse, and verify. -/
+example : Dpop.acceptsCompact (fun _ => []) (fun _ _ _ _ => true) (fun _ => true) dpopReq
+    dpopParse dpopToken := by
+  refine ⟨B64.encode (octets "hdr"), B64.encode (octets "claims"),
+    B64.encode (List.replicate 64 0), dpopHdr, dpopClaims, List.replicate 64 0,
+    ?_, ?_, ?_, ?_, ?_⟩
+  · decide
+  · rw [show B64.decode (B64.encode (octets "hdr")) = some (octets "hdr") from
+      Jose.B64.decodeWith_encode true _]
+    rfl
+  · rw [show B64.decode (B64.encode (octets "claims")) = some (octets "claims") from
+      Jose.B64.decodeWith_encode true _]
+    rfl
+  · rw [show B64.decode (B64.encode (List.replicate 64 0)) = some (List.replicate 64 0) from
+      Jose.B64.decodeWith_encode true _]
+  · exact dpop_accepts_any_input _
+
+/-- A token with the wrong number of segments is rejected. -/
+example : ¬Dpop.acceptsCompact (fun _ => []) (fun _ _ _ _ => true) (fun _ => true) dpopReq
+    dpopParse (octets "a.b") := by
+  rintro ⟨h, c, s, hdr, claims, sig, hcomp, -, -, -, -⟩
+  rw [show Jwt.compactJws (octets "a.b") = none from by decide] at hcomp
+  cases hcomp
+
+/-! RFC 7516 §5.2: ECDH-ES decryption with toy cryptography. -/
+
+/-- A protected header for ECDH-ES with A128GCM and a P-256 ephemeral key. -/
+def jweHdr : Jwe.Header :=
+  { alg := octets "ECDH-ES", enc := octets "A128GCM",
+    epk := some [(octets "kty", octets "EC"), (octets "crv", octets "P-256"),
+      (octets "x", B64.encode (List.replicate 32 0)),
+      (octets "y", B64.encode (List.replicate 32 0))] }
+
+/-- Toy cryptography: a constant header parser and digest, and an AEAD that always opens. -/
+def jweCrypto : Jwe.Crypto :=
+  { parseHeader := fun _ => some jweHdr, sha256 := fun _ => List.replicate 32 0,
+    aeadOpen := fun _ _ _ _ _ _ => some (octets "hello") }
+
+/-- A valid decoded JWE: empty encrypted key, a 12-octet IV and a 16-octet tag. -/
+def jweParts : Jwe.Parts :=
+  { h := B64.encode (octets "hdr"), hdr := jweHdr, ek := [], iv := List.replicate 12 0,
+    ct := [1, 2, 3], tag := List.replicate 16 0, x := List.replicate 32 0,
+    y := List.replicate 32 0, apu := [], apv := [] }
+
+/-- The key agreement always returns the Appendix C-sized shared secret. -/
+def jweAgree : Jwe.Header → List UInt8 → Option (List UInt8) :=
+  fun _ _ => some (List.replicate 32 0)
+
+/-- A valid JWE decrypts to the toy plaintext. -/
+example : Jwe.semantic jweCrypto jweAgree jweParts = some (octets "hello") := by decide
+
+/-- A JWE with the wrong `alg` decrypts to nothing. -/
+example : Jwe.semantic jweCrypto jweAgree
+    { jweParts with hdr := { jweHdr with alg := octets "RS256" } } = none := by decide
+
+/-- A compact JWE built from the decoded parts. -/
+def jweToken : List UInt8 :=
+  B64.encode (octets "hdr") ++ dot ::
+    (B64.encode [] ++ dot ::
+      (B64.encode (List.replicate 12 0) ++ dot ::
+        (B64.encode [1, 2, 3] ++ dot :: B64.encode (List.replicate 16 0))))
+
+/-- The compact JWE decrypts to the toy plaintext. -/
+example : Jwe.decrypt jweCrypto jweAgree jweToken = some (octets "hello") := by decide
+
+/-- A token with the wrong number of segments decrypts to nothing. -/
+example : Jwe.decrypt jweCrypto jweAgree (octets "a.b.c.d") = none := by decide
+
 end Jose.Test

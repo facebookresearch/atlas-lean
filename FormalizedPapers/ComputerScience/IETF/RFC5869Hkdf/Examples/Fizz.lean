@@ -74,4 +74,35 @@ theorem three_seals :
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]] := by
   decide
 
+/-! ## Authenticated HPKE on a toy group -/
+
+/-- A Diffie-Hellman group on octet strings: `dh` concatenates, and a key is its own encoding. -/
+def toyGroup : Spec.Hpke.DhGroup Bytes Bytes := ⟨fun a b => a ++ b, id, id⟩
+
+/-- Authenticated decapsulation recovers the encapsulated secret when every key is `[1]`,
+so the two Diffie-Hellman concatenations agree. -/
+example : Spec.Hpke.authDecap toyFamily .p256 toyGroup [1] [1] [1] [1]
+    = (Spec.Hpke.authEncap toyFamily .p256 toyGroup [1] [1] [1]).map (·.1) := by decide
+
+/-- A key-schedule context with a 32-octet exporter secret. -/
+def hpkeCtx : Spec.Hpke.Context :=
+  ⟨List.replicate 16 0, List.replicate 12 0, 0, List.replicate 32 0⟩
+
+/-- `Export` with a valid length returns exactly that many octets. -/
+example : ((Spec.Hpke.exportSecret toyFamily ⟨.x25519, .sha256, .aes128gcm⟩ hpkeCtx [] 16).toOption.map
+    List.length) = some 16 := by decide
+
+/-- `Export` past `255 * HashLen` octets fails. -/
+example : (Spec.Hpke.exportSecret toyFamily ⟨.x25519, .sha256, .aes128gcm⟩ hpkeCtx [] 8161).toOption
+    = none := by decide
+
+/-- Fizz `exportSecret` with a valid length returns exactly that many octets. -/
+example : ((Model.Fizz.Hpke.exportSecret (Hkdf.Model.Fizz.Hpke.Hkdf.v1 toyFamily.sha256) (List.replicate 32 0) [] 16
+    (Spec.Hpke.Suite.id ⟨.x25519, .sha256, .aes128gcm⟩)).toOption.map List.length) = some 16 := by
+  decide
+
+/-- Fizz `exportSecret` past `255 * HashLen` octets fails. -/
+example : (Model.Fizz.Hpke.exportSecret (Hkdf.Model.Fizz.Hpke.Hkdf.v1 toyFamily.sha256) (List.replicate 32 0) [] 8161
+    (Spec.Hpke.Suite.id ⟨.x25519, .sha256, .aes128gcm⟩)).toOption = none := by decide
+
 end HkdfTest

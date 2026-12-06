@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `proxygen/lib/http/codec/HTTP2Framer.cpp` from Proxygen (https://github.com/meta/proxygen), commit `d195bf2e25f7149e9b63a549a395013b1abe180c`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9113Http2Hpack.Integer
 
 /-!
@@ -105,15 +111,15 @@ theorem parseFrameHeader_eq (b0 b1 b2 b3 b4 b5 b6 b7 b8 : UInt8) :
   refine ⟨?_, ?_, rfl, ?_⟩
   · simp only [Model.parseFrameHeader, Spec.frameHeader, UInt32.toNat_and, UInt32.toNat_shiftRight, r1]
     rw [Nat.and_comm, show (0x00ffffff : UInt32).toNat = 2 ^ 24 - 1 from rfl,
-      land_mask, Nat.shiftRight_eq_div_pow]
+      Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
     simp; omega
   · apply UInt8.toNat_inj.mp
     simp only [Model.parseFrameHeader, Spec.frameHeader, UInt32.toNat_toUInt8, UInt32.toNat_and, r1]
-    rw [show (0xff : UInt32).toNat = 2 ^ 8 - 1 from rfl, land_mask]
+    rw [show (0xff : UInt32).toNat = 2 ^ 8 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
     omega
   · simp only [Model.parseFrameHeader, Spec.frameHeader, UInt32.toNat_and, r2]
     rw [Nat.and_comm, show (0x7fffffff : UInt32).toNat = 2 ^ 31 - 1 from rfl,
-      land_mask]
+      Nat.and_two_pow_sub_one_eq_mod]
     omega
 
 /-- SETTINGS_MAX_FRAME_SIZE validation is exactly the §6.5.2 range. -/

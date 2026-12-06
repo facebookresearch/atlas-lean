@@ -92,7 +92,7 @@ theorem accumulate_bigEndian (acc n w : Nat) :
   | zero => simp [bigEndian, accumulate, Nat.mod_one]
   | succ n ih =>
     have hmod : w % (256 ^ n * 256) = w % 256 ^ n + 256 ^ n * (w / 256 ^ n % 256) :=
-      Arith.mod_mul _ _ _
+      Nat.mod_mul
     simp only [accumulate, bigEndian, List.foldl_cons] at ih ⊢
     rw [ih, toNat_byte, Nat.pow_succ, hmod]
     simp only [Nat.mul_add, Nat.mul_assoc, Nat.mul_comm]
@@ -150,7 +150,7 @@ theorem readVarint_eq_some_iff (bytes rest : List UInt8) (value : Nat) :
     | v :: data, h =>
       have hv := v.toNat_lt
       simp only [readVarint, Nat.shiftRight_eq_div_pow, Nat.one_shiftLeft,
-        Arith.and_two_pow_sub_one (n := 6), foldl_shiftLeft_eq_accumulate] at h
+        Nat.and_two_pow_sub_one_eq_mod (n := 6), foldl_shiftLeft_eq_accumulate] at h
       split at h
       · contradiction
       · rename_i hlen
@@ -210,7 +210,7 @@ theorem readVarint_eq_some_iff (bytes rest : List UInt8) (value : Nat) :
       generalize value / 256 ^ m = q at hq; omega_nc
     rw [encodeVarint, hpow, hL]
     simp only [bigEndian, List.cons_append, readVarint]
-    rw [hb, Nat.shiftRight_eq_div_pow, Nat.one_shiftLeft, Arith.and_two_pow_sub_one (n := 6),
+    rw [hb, Nat.shiftRight_eq_div_pow, Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod (n := 6),
       foldl_shiftLeft_eq_accumulate, List.length_append, length_bigEndian, hk', hr, hm,
       List.take_left' (length_bigEndian _ _), List.drop_left' (length_bigEndian _ _),
       ite_eq_right (by omega_nc), accumulate_bigEndian, hsum, Nat.add_mul_mod_self_right]

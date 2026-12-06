@@ -14,7 +14,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC9651StructuredFields.Examples.Fi
 boolean.json, date.json, dictionary.json, display-string.json, examples.json, item.json, list.json,
 listlist.json, number.json, param-dict.json, param-list.json, param-listlist.json, string.json and
 token.json. Field lines are joined with `, `; decimals become thousandths, binary values octets and
-Display Strings their UTF-8 octets. COVERAGE.md lists the SHA-256 of each file at that commit. The tests are distributed under the BSD License by the IETF Trust. -/
+Display Strings their UTF-8 octets. The tests are distributed under the BSD License by the IETF Trust. -/
 
 namespace StructuredFieldsTest
 open StructuredFields

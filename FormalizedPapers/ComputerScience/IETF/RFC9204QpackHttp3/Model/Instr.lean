@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `proxygen/lib/http/codec/compress/QPACKDecoder.cpp`, `proxygen/lib/http/codec/compress/QPACKEncoder.cpp`, `proxygen/lib/http/codec/compress/HPACKConstants.h`, `proxygen/lib/http/codec/compress/QPACKStaticHeaderTable.cpp` and `proxygen/lib/http/codec/compress/QPACKHeaderTable.h` from Proxygen (https://github.com/meta/proxygen), commit `296a88e237ee58965518b43b3784924a59b0b794`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9204QpackHttp3.Spec.Instr
 import FormalizedPapers.ComputerScience.IETF.RFC9204QpackHttp3.Model.Table
 import FormalizedPapers.ComputerScience.IETF.RFC9113Http2Hpack.Block

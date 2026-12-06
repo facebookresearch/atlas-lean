@@ -15,7 +15,7 @@ The iCalendar serialization layer: folding and unfolding of long lines, the
 `contentline` grammar (name, parameters with quoted values, value), and the escapes
 of a TEXT value.
 
-Reading choices, all recorded in COVERAGE.md:
+Reading choices:
 
 * `unfold` removes a CRLF only when one SPACE or HTAB follows it, which is the
   procedure of §3.1; a CRLF followed by anything else stays and therefore ends the
@@ -131,7 +131,9 @@ theorem unfoldLines_joinChunks : ∀ (cs : List (List UInt8)), (∀ c ∈ cs, cr
 
 /-- Split a line into chunks: the first of at most `first` octets, each
 continuation of at most `cont` octets (the continuation SPACE takes the other
-octet of the 75). The fuel is the input length, which always suffices. -/
+octet of the 75). The widths must be positive and the fuel must cover the whole line
+(the input length
+always suffices); with zero fuel or a zero width the remainder is returned whole. -/
 def foldChunks : Nat → Nat → Nat → List UInt8 → List (List UInt8)
   | _, _, _, [] => []
   | 0, _, _, l => [l]
@@ -339,7 +341,8 @@ theorem takeWhile_append_boundary {p : UInt8 → Bool} :
     simp only [List.all_cons, Bool.and_eq_true] at ha
     simp only [List.cons_append, List.takeWhile, ha.1, ih b ha.2 hb]
 
-/-- A content line with no parameters round-trips through `serialize` and `parse`. -/
+/-- A content line with no parameters, a nonempty name of name characters, and a value of
+value characters round-trips through `serialize` and `parse`. -/
 theorem parse_serialize_no_params {cl : ContentLine} (hp : cl.params = [])
     (hn : cl.name ≠ []) (hnc : cl.name.all isNameChar)
     (hv : cl.value.all isValueChar) : parse (serialize cl) = some cl := by

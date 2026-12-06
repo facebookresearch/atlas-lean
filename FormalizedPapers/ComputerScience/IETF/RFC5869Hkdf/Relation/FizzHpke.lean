@@ -260,8 +260,8 @@ theorem createIV_eq_computeNonce {iv : Bytes} {nn : Nat} (hl : iv.length = nn) (
     have := xorBytes_zeros_right (iv.take (nn - 8)); rw [ht] at this; exact this
   rw [hz, Relation.Fizz.zipWith_xor_comm (be _ _)]
 
-/-- Distinct sequence numbers give distinct nonces: `Tls13.Spec.nonce_injective` through
-`createIV_eq_nonce`. -/
+/-- Distinct sequence numbers give distinct nonces for IVs of at least eight octets:
+`Tls13.Spec.nonce_injective` through `createIV_eq_nonce`. -/
 theorem createIV_inj {iv : Bytes} (hl : 8 ≤ iv.length) {s₁ s₂ : UInt64}
     (h : createIV s₁ iv = createIV s₂ iv) : s₁ = s₂ :=
   Tls13.Spec.nonce_injective hl (by rw [← createIV_eq_nonce hl, ← createIV_eq_nonce hl]; exact h)
@@ -278,7 +278,8 @@ theorem incrementSeq_ok {s s' : UInt64} (h : Model.Fizz.Hpke.incrementSeq s = .o
     simp only [UInt64.toNat_ofNat]
     omega
 
-/-- No nonce reuse: the nonces of any run of successful `seal`s on one context are pairwise
+/-- No nonce reuse with a base nonce of at least eight octets: the nonces of any run of
+successful `seal`s on one context are pairwise
 distinct, and each comes from a sequence number at or above the starting one. -/
 theorem sealNonces_nodup {iv : Bytes} (hl : 8 ≤ iv.length) :
     ∀ (n : Nat) (seq : UInt64) (ns : List Bytes), Model.Fizz.Hpke.sealNonces iv n seq = .ok ns →
@@ -333,7 +334,8 @@ theorem seal_refused_keeps_seq (iv : Bytes) {s : UInt64} (hs : 2 ^ 64 - 2 ≤ s.
         .error (.error "MessageLimitReachedError: When incrementing seqNum") := by
   simp [Model.Fizz.Hpke.sealOnce, Model.Fizz.Hpke.incrementSeq, hs]
 
-/-- `exportSecret` is RFC 9180 `Export` (same outputs, same failures). -/
+/-- `exportSecret` is RFC 9180 `Export` for a well-formed hash family (`F.WF`) and a
+HashLen-sized exporter secret: the `toOption` results agree. -/
 theorem exportSecret_eq (hF : F.WF) (s : Suite) (c : Spec.Hpke.Context)
     (hes : c.exporterSecret.length = (s.kdf.hash F).L) (exporterContext : Bytes) (L : Nat) :
     (Model.Fizz.Hpke.exportSecret (Hkdf.v1 (s.kdf.hash F)) c.exporterSecret exporterContext L s.id).toOption =
@@ -353,7 +355,8 @@ theorem exportSecret_eq (hF : F.WF) (s : Suite) (c : Spec.Hpke.Context)
 
 /-! ## DHKEM -/
 
-/-- Built with the KEM's own KDF, Fizz's `ExtractAndExpand` is RFC 9180's. -/
+/-- Built with the KEM's own KDF, Fizz's `ExtractAndExpand` is RFC 9180's,
+for a well-formed hash family and a KEM other than X448. -/
 theorem extractAndExpand_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : DhGroup Sk Pk)
     (dh kemContext : Bytes) :
     ∃ v, (DHKEM.mk kem (Hkdf.v1 (kem.kdf.hash F)) G).extractAndExpand dh kemContext = .ok v ∧
@@ -365,7 +368,8 @@ theorem extractAndExpand_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : 
   exact ⟨_, labeledExpand_eq_value hw hB hp (by omega) (by omega) _ _ _,
     Spec.Hpke.labeledExpand_eq_value (by omega) (by omega) _ _ _ _⟩
 
-/-- Built with the KEM's own KDF, `DHKEM::encap` is RFC 9180 `Encap`. -/
+/-- Built with the KEM's own KDF, `DHKEM::encap` is RFC 9180 `Encap`,
+for a well-formed hash family and a KEM other than X448. -/
 theorem encap_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : DhGroup Sk Pk) (skE : Sk)
     (pkR : Pk) :
     ((DHKEM.mk kem (Hkdf.v1 (kem.kdf.hash F)) G).encap skE pkR).toOption =
@@ -375,7 +379,8 @@ theorem encap_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : DhGroup Sk 
   simp only [DHKEM.encap, Spec.Hpke.encap, h1, h2, bind, Except.bind, pure, Except.pure,
     Except.toOption]
 
-/-- Built with the KEM's own KDF, `DHKEM::decap` is RFC 9180 `Decap`. -/
+/-- Built with the KEM's own KDF, `DHKEM::decap` is RFC 9180 `Decap`,
+for a well-formed hash family and a KEM other than X448. -/
 theorem decap_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : DhGroup Sk Pk) (skR : Sk)
     (enc : Bytes) (pkE : Pk) :
     ((DHKEM.mk kem (Hkdf.v1 (kem.kdf.hash F)) G).decap skR enc pkE).toOption =
@@ -383,7 +388,8 @@ theorem decap_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : DhGroup Sk 
   obtain ⟨v, h1, h2⟩ := extractAndExpand_eq hF hk G (G.dh skR pkE) (enc ++ G.serialize (G.pk skR))
   simp only [DHKEM.decap, Spec.Hpke.decap, h1, h2, Except.toOption]
 
-/-- Built with the KEM's own KDF, `DHKEM::authEncap` is RFC 9180 `AuthEncap`. -/
+/-- Built with the KEM's own KDF, `DHKEM::authEncap` is RFC 9180 `AuthEncap`,
+for a well-formed hash family and a KEM other than X448. -/
 theorem authEncap_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : DhGroup Sk Pk) (skE : Sk)
     (pkR : Pk) (skS : Sk) :
     ((DHKEM.mk kem (Hkdf.v1 (kem.kdf.hash F)) G).authEncap skE pkR skS).toOption =
@@ -393,7 +399,8 @@ theorem authEncap_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : DhGroup
   simp only [DHKEM.authEncap, Spec.Hpke.authEncap, h1, h2, bind, Except.bind, pure, Except.pure,
     Except.toOption]
 
-/-- Built with the KEM's own KDF, `DHKEM::authDecap` is RFC 9180 `AuthDecap`. -/
+/-- Built with the KEM's own KDF, `DHKEM::authDecap` is RFC 9180 `AuthDecap`,
+for a well-formed hash family and a KEM other than X448. -/
 theorem authDecap_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : DhGroup Sk Pk) (skR : Sk)
     (enc : Bytes) (pkE pkS : Pk) :
     ((DHKEM.mk kem (Hkdf.v1 (kem.kdf.hash F)) G).authDecap skR enc pkE pkS).toOption =
@@ -405,7 +412,8 @@ theorem authDecap_eq (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) (G : DhGroup
 /-- Divergence (bug candidate): Fizz ECH builds the DHKEM with the suite's KDF. Whenever that KDF is
 not the KEM's own (for example the RFC 9180 Appendix A.4 suite,
 DHKEM(P-256, HKDF-SHA256) with HKDF-SHA512), the KEM shared secret differs from RFC 9180's:
-it is even a different length. -/
+it is even a different length,
+for a well-formed hash family and a KEM other than X448. -/
 theorem caller_dhkem_diverges (hF : F.WF) {kem : KemId} (hk : kem ≠ .x448) {kdf : KdfId}
     (hne : kdf ≠ kem.kdf) (G : DhGroup Sk Pk) (dh kemContext : Bytes) :
     ∃ a b, (DHKEM.mk kem (Hkdf.v1 (callerDhkemHash F kem kdf)) G).extractAndExpand dh kemContext = .ok a ∧
