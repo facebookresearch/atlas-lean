@@ -8,7 +8,6 @@
 - [The announcement translation is free of announcements and common knowledge](the-announcement-translation-is-announcement-free.md)
 - [Soundness and completeness of public announcement logic](public-announcement-logic.md)
 - [Public announcements with common knowledge do not reduce](public-announcements-with-common-knowledge-do-not-reduce.md)
-- [PALC](palc.md)
 - [Formula](formula-3.md)
 - [APALC](apalc.md)
 - [GALC](galc.md)

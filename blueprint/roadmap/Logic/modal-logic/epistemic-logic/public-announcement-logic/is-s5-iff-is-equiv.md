@@ -1,3 +1,4 @@
 # Is S5 iff is Equiv
 
-The two equivalence-relation interfaces describe the same S5 models.
+A model is S5 if and only if every agent's accessibility relation is an equivalence
+relation.
