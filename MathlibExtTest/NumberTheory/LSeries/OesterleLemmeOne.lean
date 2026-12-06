@@ -29,4 +29,15 @@ example {D : ℤ}
   ⟨(oesterle_lemme_one hD hd).2.1 p hp hχ, fun q hq hqU hχq =>
     (oesterle_lemme_one hD hd).1 q p hq hp hqU.le hpU.le hχq hχ⟩
 
+#check @oesterle_lemme_one_part_one
+
+/-- Two split primes below `U` are equal, by part 1 of Oesterlé's Lemme 1. -/
+example {D : ℤ}
+    (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
+    (hd : 4 < D.natAbs) {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hpU : (p : ℝ) ≤ oesterleU D.natAbs (gaussClassNumber D))
+    (hqU : (q : ℝ) ≤ oesterleU D.natAbs (gaussClassNumber D))
+    (hχp : kroneckerSym D p = 1) (hχq : kroneckerSym D q = 1) : p = q :=
+  oesterle_lemme_one_part_one hD hd ⟨hp, hpU, hχp⟩ ⟨hq, hqU, hχq⟩
+
 end OesterleLemmeOneTest
