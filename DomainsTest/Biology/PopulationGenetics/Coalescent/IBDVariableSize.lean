@@ -15,10 +15,11 @@ import Mathlib.Tactic.NormNum
 
 * Constant size `2` from the first generation (`G = 0`): the common ancestor is in generation `2`
   with probability `1/4`.
-* Size `1` throughout: the lineages coalesce in generation `1` for sure, and the shared length
-  has the Erlang-2 law of rate `1/50`.
-* Negative witness: with size `1` in generation `1` and `2` afterwards, the common ancestor is
-  never in generation `2`, so the prefix product of `(5)` cannot be dropped.
+* Size `1` throughout: the common ancestor is in generation `1` with probability `1`, and for all
+  `u ≤ v`, `P(u ≤ L ≤ v)` is the integral from `u` to `v` of the Erlang-2 density of rate `1/50`.
+* Negative witness: with size `1` in generation `1` and `2` afterwards, the common ancestor is in
+  generation `2` with probability `0`, not `1 / N(2) = 1/2`, the value of `(5)` without its prefix
+  product.
 -/
 
 namespace DomainsTest.Biology.PopulationGenetics.Coalescent.IBDVariableSize
@@ -40,15 +41,17 @@ example (hC : ∀ j, MeasurableSet (C j)) (hind : iIndepSet C P)
     (fun _ _ => rfl) hC hind hCp hT hL).1 2 (by norm_num)]
   norm_num
 
--- Size `1` throughout: `P(u ≤ L ≤ v) = ∫_u^v Erl₂(l; 1/50) dl`.
+-- Size `1` throughout: `P(g_mrca = 1) = 1` and `P(u ≤ L ≤ v) = ∫_u^v Erl₂(l; 1/50) dl`.
 example (hC : ∀ j, MeasurableSet (C j)) (hind : iIndepSet C P)
     (hCp : ∀ j, 1 ≤ j → P.real (C j) = (1 : ℝ)⁻¹)
     (hT : ∀ ω g, 1 ≤ g → (T ω = g ↔ (∀ j ∈ Finset.Ico 1 g, ω ∉ C j) ∧ ω ∈ C g))
     (hL : HasCondDistrib L (fun ω => (T ω : ℝ)) spanningLengthKernel P) (u v : ℝ) (huv : u ≤ v) :
-    P.real (L ⁻¹' Icc u v) = ∫ l in u..v, gammaPDFReal 2 (1 / 50) l := by
-  rw [(ibdSharing_variableSize (N := fun _ => 1) (Na := 1) (G := 0) (fun _ _ => le_rfl)
-    (fun _ _ => rfl) hC hind hCp hT hL).2 u v huv, tsum_eq_single 0 fun k hk => by
-      rw [inv_one, sub_self, zero_pow hk, zero_mul]]
+    P.real {ω | T ω = 1} = 1 ∧
+      P.real (L ⁻¹' Icc u v) = ∫ l in u..v, gammaPDFReal 2 (1 / 50) l := by
+  have h := ibdSharing_variableSize (N := fun _ => 1) (Na := 1) (G := 0) (fun _ _ => le_rfl)
+    (fun _ _ => rfl) hC hind hCp hT hL
+  refine ⟨by rw [h.1 1 le_rfl]; norm_num, ?_⟩
+  rw [h.2 u v huv, tsum_eq_single 0 fun k hk => by rw [inv_one, sub_self, zero_pow hk, zero_mul]]
   norm_num
 
 -- Negative witness: size `1` in generation `1` and `2` afterwards gives `P(g_mrca = 2) = 0`,
