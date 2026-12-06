@@ -6,4 +6,4 @@ For exposure weight `a`, switching potential `φ` and dose bound
 
 ## Sources
 
-- Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling", arXiv:2609.11213, Proposition 1.
+- Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling", Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, Proposition 1.
