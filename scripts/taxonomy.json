@@ -23405,6 +23405,7 @@
   "WantedExt/Complexity/KeyTheorems/PermanentSharpPCompleteWanted": {"to": "TheoryOfComputation/counting-complexity", "title": "Complexity of the permanent"},
   "WantedExt/Complexity/KeyTheorems/PneqEXPWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Time hierarchy theorem"},
   "WantedExt/Complexity/KeyTheorems/PrimesInPWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "AKS primality test"},
+  "WantedExt/Complexity/KeyTheorems/QMAErrorReductionWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "QMA error reduction by parallel repetition"},
   "WantedExt/Complexity/KeyTheorems/QSATKCompleteWanted": {"to": "TheoryOfComputation/completeness-other-classes", "title": "Quantified Boolean formulas with bounded alternation"},
   "WantedExt/Complexity/KeyTheorems/RazborovMonotoneCliqueWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Monotone circuit lower bound for clique"},
   "WantedExt/Complexity/KeyTheorems/RegexSquaringEXPSPACECompleteWanted": {"to": "TheoryOfComputation/completeness-other-classes", "title": "Regular expressions with squaring"},
