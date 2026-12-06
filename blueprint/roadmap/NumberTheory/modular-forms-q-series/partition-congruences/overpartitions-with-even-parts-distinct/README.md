@@ -33,3 +33,5 @@
 - [Congruences modulo 16 and 8 for (9, 18)-overpartitions with even parts distinct](ped-nine-eighteen-congruences-mod-sixtee.md)
 - [Congruences modulo 9 and 27 for (9, 18)-overpartitions with even parts distinct](ped-nine-eighteen-congruences-mod-nine-t.md)
 - [Congruences modulo 27 for (9, 18)-overpartitions from the cubic coefficient vectors](ped-nine-eighteen-cubic-coeff-vector-con.md)
+
+- [Denominator-cleared three-dissection of $\varphi(-q)$](euler-function-sq-mul-three-dissection.md)

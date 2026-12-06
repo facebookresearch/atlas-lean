@@ -60,6 +60,17 @@ namespace EarthScience
 
 open Set
 
+/-- Mean value step: if `a < b`, `F` is differentiable on a set `U` containing
+`[a, b]`, and `deriv F < 0` on `(a, b)`, then `F b < F a`. -/
+private lemma lt_of_deriv_neg_of_Icc_subset {F : ℝ → ℝ} {U : Set ℝ} {a b : ℝ} (hab : a < b)
+    (hsub : Set.Icc a b ⊆ U) (hdiff : DifferentiableOn ℝ F U)
+    (hneg : ∀ c ∈ Set.Ioo a b, deriv F c < 0) :
+    F b < F a := by
+  have hanti : StrictAntiOn F (Set.Icc a b) :=
+    strictAntiOn_of_deriv_neg (convex_Icc a b) (hdiff.mono hsub).continuousOn
+      (by rwa [interior_Icc])
+  exact hanti (Set.left_mem_Icc.mpr hab.le) (Set.right_mem_Icc.mpr hab.le) hab
+
 /-- Local sign condition from a negative derivative: if `δ > 0`, `F(T*) = 0`,
 `F` is differentiable on `(T* - δ, T* + δ)`, and `deriv F < 0` on the
 punctured neighbourhood `(T* - δ, T* + δ) \ {T*}`, then
@@ -75,69 +86,19 @@ theorem local_sign {F : ℝ → ℝ} {Tstar δ : ℝ} (hδ : 0 < δ)
     fun x hx => (hdiff x hx).differentiableWithinAt
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · -- Case T < Tstar: use interval [T, Tstar]
-    have hsubIcc : Set.Icc T Tstar ⊆ Set.Ioo (Tstar - δ) (Tstar + δ) := by
-      intro x hx
-      simp only [Set.mem_Icc] at hx
-      simp only [Set.mem_Ioo]
-      constructor
-      · linarith [hx.1, hT.1]
-      · have h2 : Tstar < Tstar + δ := by linarith
-        linarith [hx.2]
-    have hsubIoo : Set.Ioo T Tstar ⊆ Set.Ioo (Tstar - δ) (Tstar + δ) := by
-      intro x hx
-      simp only [Set.mem_Ioo] at hx ⊢
-      constructor
-      · linarith [hx.1, hT.1]
-      · have h2 : Tstar < Tstar + δ := by linarith
-        linarith [hx.2]
-    have hcont : ContinuousOn F (Set.Icc T Tstar) :=
-      (hdiffOn.mono hsubIcc).continuousOn
-    have hdiff' : DifferentiableOn ℝ F (Set.Ioo T Tstar) :=
-      hdiffOn.mono hsubIoo
-    obtain ⟨c, hc_mem, hc_eq⟩ := exists_deriv_eq_slope F hlt hcont hdiff'
-    have hc_big : c ∈ Set.Ioo (Tstar - δ) (Tstar + δ) := hsubIoo hc_mem
-    have hnegc : deriv F c < 0 := hneg c hc_big hc_mem.2.ne
-    rw [hc_eq] at hnegc
-    rw [hF] at hnegc
-    have hdenom : 0 < Tstar - T := sub_pos.mpr hlt
-    have hnum : 0 - F T < 0 := by
-      rcases div_neg_iff.mp hnegc with ⟨_, hcon⟩ | ⟨hneg2, _⟩
-      · linarith
-      · exact hneg2
-    have hFT : 0 < F T := by linarith
-    have hdiff_neg : T - Tstar < 0 := sub_neg.mpr hlt
-    exact mul_neg_of_neg_of_pos hdiff_neg hFT
+    have hsub : Set.Icc T Tstar ⊆ Set.Ioo (Tstar - δ) (Tstar + δ) :=
+      fun x hx => ⟨by linarith [hx.1, hT.1], by linarith [hx.2]⟩
+    have hFT : F Tstar < F T := lt_of_deriv_neg_of_Icc_subset hlt hsub hdiffOn
+      fun c hc => hneg c (hsub (Set.Ioo_subset_Icc_self hc)) hc.2.ne
+    rw [hF] at hFT
+    exact mul_neg_of_neg_of_pos (sub_neg.mpr hlt) hFT
   · -- Case Tstar < T: use interval [Tstar, T]
-    have hsubIcc : Set.Icc Tstar T ⊆ Set.Ioo (Tstar - δ) (Tstar + δ) := by
-      intro x hx
-      simp only [Set.mem_Icc] at hx
-      simp only [Set.mem_Ioo]
-      constructor
-      · have h1 : Tstar - δ < Tstar := by linarith
-        linarith [hx.1]
-      · linarith [hx.2, hT.2]
-    have hsubIoo : Set.Ioo Tstar T ⊆ Set.Ioo (Tstar - δ) (Tstar + δ) := by
-      intro x hx
-      simp only [Set.mem_Ioo] at hx ⊢
-      constructor
-      · have h1 : Tstar - δ < Tstar := by linarith
-        linarith [hx.1]
-      · linarith [hx.2, hT.2]
-    have hcont : ContinuousOn F (Set.Icc Tstar T) :=
-      (hdiffOn.mono hsubIcc).continuousOn
-    have hdiff' : DifferentiableOn ℝ F (Set.Ioo Tstar T) :=
-      hdiffOn.mono hsubIoo
-    obtain ⟨c, hc_mem, hc_eq⟩ := exists_deriv_eq_slope F hgt hcont hdiff'
-    have hc_big : c ∈ Set.Ioo (Tstar - δ) (Tstar + δ) := hsubIoo hc_mem
-    have hnegc : deriv F c < 0 := hneg c hc_big hc_mem.1.ne'
-    rw [hc_eq] at hnegc
-    rw [hF, sub_zero] at hnegc
-    have hdenom : 0 < T - Tstar := sub_pos.mpr hgt
-    have hFT : F T < 0 := by
-      rcases div_neg_iff.mp hnegc with ⟨_, hcon⟩ | ⟨hneg2, _⟩
-      · linarith
-      · exact hneg2
-    exact mul_neg_of_pos_of_neg hdenom hFT
+    have hsub : Set.Icc Tstar T ⊆ Set.Ioo (Tstar - δ) (Tstar + δ) :=
+      fun x hx => ⟨by linarith [hx.1], by linarith [hx.2, hT.2]⟩
+    have hFT : F T < F Tstar := lt_of_deriv_neg_of_Icc_subset hgt hsub hdiffOn
+      fun c hc => hneg c (hsub (Set.Ioo_subset_Icc_self hc)) hc.1.ne'
+    rw [hF] at hFT
+    exact mul_neg_of_pos_of_neg (sub_pos.mpr hgt) hFT
 
 /-- Pointwise quadratic-energy decay about an arbitrary reference value
 `Tstar`: for `C > 0`, if `T` solves `C * T' = F(T)` at time `t` (stated as

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/PerfectCoverOddCombinationsOrderTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b6cf9207000cdc6addbbf582787f582d61c338bf3ab5e5eecaa4501df2937c8", "rationale": "Move and prove the Formal-Math-derived statement and docstring of Greene–Higgins Lemma 18 from WantedExt/Combinatorics/Additive/PerfectSubsetSumCoverWanted.lean. Also: Reuse the shared cover-count reindexing lemma instead of repeating its proof. Also: Make the existing indexed odd replacement lemma public so the even-tail proof can reuse it. Also: Credit Greene and Higgins for the indexed odd replacement lemma. Also: Move indexed odd replacement to the shared odd-multiple module and use its odd rescaling lemma in the zero-sum proof. Also: Prove that a perfect cover of a nontrivial product of two cyclic 2-groups contains an involution, using disjoint odd combinations and the bound of three involutions."}
+  ]
+}

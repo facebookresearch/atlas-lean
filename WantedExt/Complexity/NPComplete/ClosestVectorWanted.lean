@@ -21,10 +21,9 @@ constant", SIAM J. Comput. 30 (2001), 2008-2035, doi:10.1137/S0097539700373039, 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ClosestVectorDefs
 
 @[expose] public section
 
@@ -50,60 +49,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the basis vectors `v₁, …, v_k` (each a list of integer coordinates, encoded as
-`(positive part, negative part)` pairs), the target `b` (encoded the same way), and the bound
-`K`. -/
-abbrev ClosestVectorInstance := List (List (ℕ × ℕ)) × List (ℕ × ℕ) × ℕ
+/-- **CLOSEST VECTOR PROBLEM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted closestVector_mem_NP :
+    closestVectorDec ∈ Cslib.Complexity.NP
 
-/-- The dimension `k`: the number of basis vectors. -/
-def dim (i : ClosestVectorInstance) : ℕ := i.1.length
+/-- **SAT reduces to CLOSEST VECTOR PROBLEM.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- The integer encoded by a `(positive part, negative part)` pair. -/
-def intOf (p : ℕ × ℕ) : ℤ := (p.1 : ℤ) - (p.2 : ℤ)
-
-/-- The `k × k` integer matrix whose rows are the basis vectors. -/
-def basisMatrix (i : ClosestVectorInstance) : Matrix (Fin (dim i)) (Fin (dim i)) ℤ :=
-  Matrix.of fun a j => intOf ((i.1.getD a []).getD j (0, 0))
-
-/-- The target vector `b`. -/
-def target (i : ClosestVectorInstance) : Fin (dim i) → ℤ :=
-  fun j => intOf (i.2.1.getD j (0, 0))
-
-/-- Well-formedness of an instance: there are `k` basis vectors, each with `k` coordinates, they
-are linearly independent (the determinant is nonzero), the target has `k` coordinates, and `K`
-is positive. -/
-def WellFormed (i : ClosestVectorInstance) : Prop :=
-  (∀ row ∈ i.1, row.length = dim i) ∧ (basisMatrix i).det ≠ 0 ∧ i.2.1.length = dim i ∧
-    0 < i.2.2
-
-/-- Some integer coefficient vector `x` gives a lattice vector
-`v = x₁v₁ + ⋯ + x_kv_k = Matrix.vecMul x (basisMatrix i)` within Euclidean distance `K` of `b`. -/
-def ClosestVectorFeasible (i : ClosestVectorInstance) : Prop :=
-  ∃ x : Fin (dim i) → ℤ,
-    ∑ j, (Matrix.vecMul x (basisMatrix i) j - target i j) ^ 2 ≤ (i.2.2 : ℤ) ^ 2
-
-open Classical in
-/-- CLOSEST VECTOR PROBLEM as a decision problem over bitstrings. -/
-noncomputable def closestVectorDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ClosestVectorInstance) x with
-  | some i => decide (WellFormed i ∧ ClosestVectorFeasible i)
-  | none => false
-
-/-- **CLOSEST VECTOR PROBLEM is NP-complete.** Source: van Emde Boas (1981), Theorem 2;
-Micciancio (2001). -/
-public theorem_wanted closestVector_npComplete :
-    closestVectorDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L closestVectorDec
+For the underlying NP-hardness result: van Emde Boas (1981), Theorem 2; Micciancio (2001). -/
+public theorem_wanted satDec_polyManyOneRed_closestVector :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec closestVectorDec
 
 end MetaMathlibExt.Complexity.NPComplete.ClosestVector
