@@ -72,8 +72,8 @@ released in the openai/math repository), Theorem 1.1, and, for prime ideals of a
 local ring of mixed characteristic, in the unrefereed preprint L. Ma, "A short proof of Serre
 positivity", arXiv:2611.31796 (2026), Theorem 1.1.
 
-Source: J.-P. Serre, Algèbre locale · Multiplicités, Lecture Notes in Math. 11, 3rd ed., Springer,
-1975, https://doi.org/10.1007/978-3-540-37123-6; K. Kurano and P. C. Roberts, The positivity of
+Source: J.-P. Serre, Algèbre locale · Multiplicités, Lecture Notes in Math. 11, Springer, 1975,
+https://doi.org/10.1007/978-3-540-37123-6; K. Kurano and P. C. Roberts, The positivity of
 intersection multiplicities and symbolic powers of prime ideals, Compositio Math. 122(2) (2000),
 165–182, https://doi.org/10.1023/A:1001741230307; OpenAI, Positivity of Serre's Intersection
 Multiplicity (preprint, 23 September 2026), Theorem 1.1; L. Ma, A short proof of Serre positivity,
