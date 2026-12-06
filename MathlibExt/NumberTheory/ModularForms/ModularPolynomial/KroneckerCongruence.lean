@@ -98,8 +98,9 @@ private theorem eval₂_jqInt_comp_map (p : ℕ) [Fact p.Prime] :
   · simp only [RingHom.coe_comp, Function.comp_apply, coe_mapRingHom, Polynomial.map_X,
       coe_eval₂RingHom, eval₂_X]
 
-/-- **Kronecker congruence for the modular polynomial.** Let `p` be a prime and `Φ_p ∈ ℤ[X][Y]` the
-polynomial of modular polynomial data of level `p`. Then
+/-- **Kronecker congruence for the modular polynomial.** Let `p` be a prime and `Φ_p ∈ ℤ[X][Y]`,
+monic in `Y` of degree `p + 1` with `Φ_p(j, j(q^p)) = 0` (the polynomial of
+`ModularPolynomialData p`, unique for prime `p` by `ModularPolynomialData.eq_of_prime`). Then
 `Φ_p(X, Y) ≡ (X^p - Y)(X - Y^p) = X^{p+1} + Y^{p+1} - X^pY^p - XY (mod p)`: the reduction of
 `Φ_p` modulo `p` is `(X^p - Y)(X - Y^p)` in `𝔽_p[X][Y]`.
 
