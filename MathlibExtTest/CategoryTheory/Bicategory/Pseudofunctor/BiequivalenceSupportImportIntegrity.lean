@@ -104,6 +104,7 @@ example (P : X ⥤ Y) (Q : Y ⥤ Z) [(P ⋙ Q).EssSurj] : Q.EssSurj :=
 
 end OrdinaryCategories
 
+end
 end MathlibExtTest.Bicategory.BiequivalenceSupportImportIntegrity
 
 #print axioms CategoryTheory.Bicategory.Adjunction.toEquivalence
