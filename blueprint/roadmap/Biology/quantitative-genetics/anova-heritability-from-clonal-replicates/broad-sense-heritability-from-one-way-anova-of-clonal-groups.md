@@ -1,28 +1,34 @@
 # Broad-sense heritability from one-way ANOVA of clonal groups
 
-Let $a \ge 2$ genotypes be observed, genotype $i$ in $n_i \ge 2$ independent hosts, $N = \sum_i n_i$, and let the phenotype follow the one-way random-effects model
+This is a sample estimator of a population variance fraction. Consider one quantitative trait, such as plant height at a fixed age in a specified environment. The observation unit is one plant; its group is its genotype. Fit the one-way random-intercept interpretation $Y_{ij}=\mu+G_i+e_{ij}$, with centered, independent genotype effects of variance $\sigma_g^2$ and centered, independent residuals of variance $\sigma_e^2$, independent of the genotype effects. Shared environmental effects within a group are not part of this model.
 
-$$y_{ij} \;=\; \mu + g_i + e_{ij}, \qquad i = 1, \dots, a,\ j = 1, \dots, n_i,$$
+The population target, for $\sigma_g^2+\sigma_e^2>0$, is the [intraclass correlation](../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/icc.md) $H^2=\sigma_g^2/(\sigma_g^2+\sigma_e^2)$. It concerns individual phenotypes, not averages of replicate plants. If there is no phenotypic variance, there is no variance fraction to interpret.
 
-with all $g_i$ and $e_{ij}$ mutually independent, $\mathbb{E} g_i = \mathbb{E} e_{ij} = 0$, $\operatorname{Var} g_i = \sigma_g^2$ (genetic) and $\operatorname{Var} e_{ij} = \sigma_e^2$ (host and environment). With group means $\bar y_i$ and grand mean $\bar y = N^{-1}\sum_{i,j} y_{ij}$, define
+**Estimator.** Observe $a\ge2$ genotypes with fixed group sizes $n_i\ge2$, real measurements $y_{ij}$ and total size $N=\sum_i n_i$. Let $B$ be the [between-group sum of squares](../../../Probability/linear-models-multivariate/cochran-s-theorem/analysis-of-variance/sum-sq-between.md) divided by $a-1$, and $W$ the [within-group sum of squares](../../../Probability/linear-models-multivariate/cochran-s-theorem/analysis-of-variance/sum-sq-within.md) divided by $N-a$. Put
 
-$$MS_B = \frac{\sum_i n_i(\bar y_i - \bar y)^2}{a - 1}, \qquad MS_W = \frac{\sum_{i,j}(y_{ij} - \bar y_i)^2}{N - a}, \qquad n_0 = \frac{1}{a-1}\Bigl(N - \frac{\sum_i n_i^2}{N}\Bigr).$$
+$$
+n_0=\frac{N-\sum_i n_i^2/N}{a-1}.
+$$
 
-Then $\mathbb{E}[MS_W] = \sigma_e^2$ and $\mathbb{E}[MS_B] = \sigma_e^2 + n_0\sigma_g^2$, so $\hat\sigma_g^2 = (MS_B - MS_W)/n_0$ and $\hat\sigma_e^2 = MS_W$ are unbiased, and the broad-sense heritability $H^2 = \sigma_g^2/(\sigma_g^2 + \sigma_e^2)$ is estimated by
+When $B+(n_0-1)W>0$, the untruncated ANOVA estimate for an individual plant is
 
-$$\hat H^2 \;=\; \frac{MS_B - MS_W}{MS_B + (n_0 - 1)\,MS_W} .$$
+$$
+\widehat H^2=\frac{B-W}{B+(n_0-1)W}.
+$$
 
-For balanced groups ($n_i = n$), $n_0 = n$ and $\hat H^2$ is the ANOVA intraclass correlation.
+With equal group sizes $n_i=n$, use $n_0=n$. A negative estimate when $B<W$ is not a negative population variance. If all measurements are identical, both mean squares are zero and the estimate is undefined, not evidence that $H^2=0$.
 
 ## Depends on
 
-- [Intraclass correlation](../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/icc.md)
+- [Intraclass correlation](../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/icc.md), restricted to positive total variance for the population interpretation.
+- [Between-group sum of squares](../../../Probability/linear-models-multivariate/cochran-s-theorem/analysis-of-variance/sum-sq-between.md).
+- [Within-group sum of squares](../../../Probability/linear-models-multivariate/cochran-s-theorem/analysis-of-variance/sum-sq-within.md).
 
-## Expansion
+## Proof depends on
 
-Within group $i$, $\sum_j (y_{ij} - \bar y_i)^2$ has expectation $(n_i - 1)\sigma_e^2$, which gives $\mathbb{E}[MS_W]$. For the between-group sum of squares, write $\bar y_i - \bar y = (g_i - \bar g_w) + (\bar e_i - \bar e)$ with $\bar g_w = N^{-1}\sum_i n_i g_i$. A direct computation gives $\mathbb{E}\sum_i n_i(g_i - \bar g_w)^2 = \sigma_g^2(N - \sum_i n_i^2/N)$ and $\mathbb{E}\sum_i n_i(\bar e_i - \bar e)^2 = (a-1)\sigma_e^2$, hence $\mathbb{E}[MS_B] = \sigma_e^2 + n_0\sigma_g^2$. Substituting the unbiased component estimates into $H^2$ gives the displayed ratio, which is consistent but not unbiased, and can be negative when $MS_B < MS_W$. Clonal parasite genotypes infecting several patients act as identical twins reared apart: the same genome is expressed in different hosts. Applied to the log parasite clearance half-life of artemisinin-treated malaria on the Thailand–Myanmar border, after regressing out patient covariates, this estimator gave a heritability that rose from $32\%$ (2001–2004) to $58\%$ (2007–2010), consistent with spreading resistance alleles.
+None. The statistic is defined from the observed means and group sizes; this definition makes no claim of unbiasedness or consistency for their ratio.
 
 ## Sources
 
-- A. P. Phyo, S. Nkhoma, K. Stepniewska, E. A. Ashley, S. Nair, R. McGready, et al., "Emergence of artemisinin-resistant malaria on the western border of Thailand: a longitudinal study", *The Lancet* 379(9830) (2012) 1960–1966, Methods ("Statistical analysis": heritability "estimated from the mean squares terms in ANOVA") and Discussion, <https://doi.org/10.1016/S0140-6736(12)60484-X> (PMC3525980). The source does not give the estimator; the form above, with $n_0$ for unequal group sizes, is the standard one-way random-effects estimator.
-- S. R. Searle, G. Casella, C. E. McCulloch, *Variance Components*, Wiley (1992), Chapter 3, the unbalanced one-way classification (expected mean squares and the coefficient $n_0$), <https://doi.org/10.1002/9780470316856>.
+- C. M. Lessells and P. T. Boag, [“Unrepeatable Repeatabilities: A Common Mistake”](https://doi.org/10.2307/4087240), *The Auk* 104 (1987), 116–121: p. 116, equations (2)–(5) (variance-component ratio, the two estimated components and the unequal-size coefficient), p. 117 (negative sample estimates), and p. 121, equation (A2.5) (equivalent ratio when the within-group mean square is nonzero). The interpretation as heritability here assumes the between-group component is genetic.
+- S. R. Searle, [“Matrix Methods in Components of Variance and Covariance Analysis”](https://doi.org/10.1214/aoms/1177728180), *Annals of Mathematical Statistics* 27 (1956), 737–748, §1, p. 737, equations (1)–(2), for the unequal-size one-way model and ANOVA component estimates.
