@@ -36,7 +36,8 @@ noncomputable def Params.delta (p : Params) : ℝ :=
 def originalClass (C : ℝ) : Set (ℝ × ℝ) :=
   {q | 0 < q.1 ∧ 0 < q.2 ∧ 0 < q.2 + C}
 
-/-- The same physical class in `(v,w)` coordinates; `v + C w > 0` expresses `z > 0`. -/
+/-- The points `(v, w)` with `v > 0`, `w > 0` and `v + C w > 0`. Under `(v, w) = (y/x, 1/x)`
+the last condition reads `(y + C)/x > 0`, that is `z = y + C > 0`. -/
 def positiveClass (C : ℝ) : Set (ℝ × ℝ) :=
   {q | 0 < q.1 ∧ 0 < q.2 ∧ 0 < q.1 + C * q.2}
 
@@ -58,12 +59,13 @@ noncomputable def coordinates (q : ℝ × ℝ) : ℝ × ℝ := (q.2 / q.1, 1 / q
 noncomputable def liftCoordinates (C : ℝ) (q : ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (1 / q.2, q.1 / q.2, q.1 / q.2 + C)
 
-/-- The predator–prey field after multiplying the transformed field by `w`. -/
+/-- The planar vector field in `(v, w)` coordinates
+`(v ((d κ₂ - κ₁) + (κ₂ - κ₃) v - κ₃ C w), w (-κ₁ + κ₂ v))`. -/
 noncomputable def Params.field (p : Params) (C : ℝ) (q : ℝ × ℝ) : ℝ × ℝ :=
   (q.1 * ((p.d * p.κ₂ - p.κ₁) + (p.κ₂ - p.κ₃) * q.1 - p.κ₃ * C * q.2),
     q.2 * (-p.κ₁ + p.κ₂ * q.1))
 
-/-- The unique equilibrium when `C ≠ 0` and the two signs agree. -/
+/-- The point `(κ₁ / κ₂, (d κ₂² - κ₁ κ₃) / (κ₂ κ₃ C))`, with `x / 0 = 0`. -/
 noncomputable def Params.equilibrium (p : Params) (C : ℝ) : ℝ × ℝ :=
   (p.κ₁ / p.κ₂, p.delta / (p.κ₂ * p.κ₃ * C))
 
@@ -117,7 +119,9 @@ def HasNoIsolatedPeriodicOrbits (f : (ℝ × ℝ) → ℝ × ℝ) (D : Set (ℝ 
   ∀ γ, IsPeriodicOrbit f D γ → ∀ U : Set (ℝ × ℝ), IsOpen U → range γ ⊆ U →
     ∃ η, IsPeriodicOrbit f D η ∧ range η ⊆ U ∧ range η ≠ range γ
 
-/-- A positive energy offset labels a whole orbit in the original three-species class. -/
+/-- The image under `liftCoordinates C` of the level set of the Volterra function at height
+`h` above its value at the equilibrium: the points `q` of `positiveClass C` with
+`volterra C q = volterra C (equilibrium C) + h`, mapped to `(x, y, z)` coordinates. -/
 noncomputable def Params.orbit (p : Params) (C h : ℝ) : Set (ℝ × ℝ × ℝ) :=
   liftCoordinates C '' {q ∈ positiveClass C |
     p.volterra C q = p.volterra C (p.equilibrium C) + h}
