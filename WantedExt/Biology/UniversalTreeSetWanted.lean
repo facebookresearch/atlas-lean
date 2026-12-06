@@ -39,10 +39,12 @@ systems whose members have both sides nonempty, the empty system included, and c
 split networks built on different numbers of taxa.
 
 Sources: M. Hendriksen and N. Kapust, "On the comparison of incompatibility of split
-systems across different numbers of taxa", arXiv:2004.00062 (2020),
-https://doi.org/10.48550/arXiv.2004.00062, Theorem 2.1 (splits equivalence, quoted),
+systems across different numbers of taxa", Bulletin of Mathematical Biology 83 (2021), 78,
+https://doi.org/10.1007/s11538-021-00911-6; numbering of arXiv:2004.00062, same in both,
+https://doi.org/10.48550/arXiv.2004.00062: Theorem 2.1 (splits equivalence, quoted),
 Theorems 3.1–3.2 and Corollary 3.1 (combinatorial tools), Theorem 4.1 (main theorem,
-corrected for `n = 3` by the remark after Lemma 3.2) and Theorem 4.2 (Sperner, quoted).
+corrected for `n = 3` by the remark after Lemma 3.2), Theorem 4.2 (Sperner, quoted) and
+Section 5 (the normalized incompatibility `Norm(N)`).
 -/
 
 @[expose] public section
@@ -56,8 +58,7 @@ open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 set** when every split of the taxon set — every `A` with both sides `A` and `Aᶜ`
 nonempty — is displayed by some tree, that is, when either side `A` or `Aᶜ` lies in its
 edge splits. Quantifying up to complement makes display correct whichever side of each
-edge `edgeSplits` stores; the library in fact stores both sides of every edge (see the
-`edgeSplits` documentation, `compl_edgeSide` and `splitSet_eq_edgeSplits`). -/
+edge `edgeSplits` stores. -/
 def IsUniversalTreeSet (n k : ℕ) (trees : Fin k → UnrootedBinaryTree (Fin n)) : Prop :=
   ∀ A : Finset (Fin n), A.Nonempty → Aᶜ.Nonempty →
     ∃ i, A ∈ edgeSplits (trees i) ∨ Aᶜ ∈ edgeSplits (trees i)
@@ -76,11 +77,10 @@ noncomputable def minTreesForSplitSystem (n : ℕ) (S : Finset (Finset (Fin n)))
     ∀ A ∈ S, ∃ i, A ∈ edgeSplits (trees i) ∨ Aᶜ ∈ edgeSplits (trees i)}
 
 /-- The **normalized incompatibility** of a split system `S` on `n` taxa: the least number
-of trees displaying `S` divided by `U(n)`. The source notes it lies in `(0, 1]` for
-split systems whose members have both sides nonempty on `n ≥ 2` taxa, the empty system
-included, comparing split networks across different numbers of taxa.
+of trees displaying `S` divided by `U(n)`.
 
-Source: Hendriksen and Kapust (2020), normalized incompatibility. -/
+Source: Hendriksen and Kapust, Bulletin of Mathematical Biology 83 (2021), 78, Section 5
+(`Norm(N)`). -/
 noncomputable def normalizedIncompatibility (n : ℕ) (S : Finset (Finset (Fin n))) : ℝ :=
   (minTreesForSplitSystem n S : ℝ) / (universalIncompatibility n : ℝ)
 
@@ -89,22 +89,24 @@ for `n = 2` or `n ≥ 4`, writing `n = 2 * m` or `n = 2 * m + 1`, the universal
 incompatibility is `U(n) = ⌈(1 / 2) * C(n, m)⌉`. For `n = 3` every split is trivial and
 the star tree displays all of them, so `U(3) = 1` (the formula would give `2`); this
 corrects the printed Theorem 4.1, which states the formula for every `n ≥ 2`, by the
-source's own remark after Lemma 3.2. The `n = 2` case uses the two-leaf single-edge
-tree in `UnrootedBinaryTree (Fin 2)`: both vertices have degree one
-(`SimpleGraph.complete_graph_degree`) and the single edge is a tree
-(`SimpleGraph.isTree_iff_connected_and_card` with `SimpleGraph.connected_top`), whose
-edge splits display `{0}`. Finally, the normalized incompatibility of a split system
-whose members have both sides nonempty lies in `(0, 1]` on `n ≥ 2` taxa, the empty
-system included.
+source's own remark after Lemma 3.2.
 
-Source: Hendriksen and Kapust (2020), Theorem 4.1 and the remark after Lemma 3.2, and
-normalized incompatibility. -/
+Source: Hendriksen and Kapust, Bulletin of Mathematical Biology 83 (2021), 78, Theorem 4.1
+and the remark after Lemma 3.2. -/
 public theorem_wanted universalIncompatibility_eq :
     (∀ n m : ℕ, (n = 2 ∨ 4 ≤ n) → (n = 2 * m ∨ n = 2 * m + 1) →
       universalIncompatibility n = ⌈(n.choose m : ℝ) / 2⌉₊)
       ∧ universalIncompatibility 3 = 1
-      ∧ ∀ n : ℕ, ∀ S : Finset (Finset (Fin n)), 2 ≤ n →
-        (∀ A ∈ S, A.Nonempty ∧ Aᶜ.Nonempty) →
-        0 < normalizedIncompatibility n S ∧ normalizedIncompatibility n S ≤ 1
+
+/-- **Normalized incompatibility lies in `(0, 1]`.** On `n ≥ 2` taxa, for a split system `S`
+whose members have both sides nonempty, the empty system included, the normalized
+incompatibility of `S` lies in `(0, 1]`. Here a tree set has size `k ≥ 1`, as in the source.
+
+Source: Hendriksen and Kapust, Bulletin of Mathematical Biology 83 (2021), 78, Section 5
+(`Norm(N)`). -/
+public theorem_wanted normalizedIncompatibility_pos_and_le_one :
+    ∀ n : ℕ, ∀ S : Finset (Finset (Fin n)), 2 ≤ n →
+      (∀ A ∈ S, A.Nonempty ∧ Aᶜ.Nonempty) →
+      0 < normalizedIncompatibility n S ∧ normalizedIncompatibility n S ≤ 1
 
 end WantedExt.Biology.UniversalTreeSetWanted
