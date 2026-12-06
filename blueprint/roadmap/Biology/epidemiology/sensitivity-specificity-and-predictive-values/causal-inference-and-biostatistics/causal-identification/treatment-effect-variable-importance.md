@@ -18,6 +18,10 @@ $$\varphi(Z) = \frac{A - \pi(X)}{\pi(X)\{1 - \pi(X)\}}\bigl\{Y - \mu(A, X)\bigr\
 
 one has $E\{\varphi(Z) \mid X\} = \tau(X)$ and hence $E\{\varphi(Z) \mid X_{-s}\} = \tau_s(X)$, so $\tau$ and $\tau_s$ can be learned by regressing $\varphi$ (or $\hat\tau(X)$) on $X$ and $X_{-s}$.
 
+## Expansion
+
+(1) Write $Y^1 - Y^0 - f = (Y^1 - Y^0 - \tau) + (\tau - f)$; the cross term vanishes after conditioning on $X$. (2) Apply (1) with $f = \tau_s$ and $f = \tau$; since $\tau_s = E(\tau \mid X_{-s})$, $E[(\tau - \tau_s)\tau_s] = 0$, giving the variance difference. (3) Conditionally on $X$, $E[(A - \pi)(Y - \mu(A, X)) \mid X] = 0$ term by term in $A \in \{0, 1\}$, so only $\mu(1, X) - \mu(0, X)$ survives. The paper's Theorems 1 and 2 give conditions (sample splitting or Donsker, rate conditions on nuisance estimates) under which the efficient-influence-curve estimators of $\Theta_s$ and $\Psi_s$ are asymptotically linear.
+
 ## Sources
 
 - O. Hines, K. Diaz-Ordaz and S. Vansteelandt, "Variable importance measures for heterogeneous treatment effects", *Biometrics* (2025), <https://doi.org/10.1093/biomtc/ujaf140> (PMC7618827). Section 1 (decomposition of $L\{f\}$ and definition of $\Theta_s$), Section 2 (identification, DR-learner identities, Theorems 1 and 2).
