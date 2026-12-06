@@ -4,6 +4,8 @@ In Huggett's two-state CRRA income-fluctuation problem on $[\underline{a}, \inft
 
 Let $(S, y, \Pi, \beta, R, w, \underline{a}, u)$ be a [Bewley–Huggett–Aiyagari household problem](bewley-huggett-aiyagari-household-problem.md) with two earnings states $S = \{L, H\}$ ($0 < y_L < y_H$), strictly positive transition matrix $\Pi(s, s') > 0$ for all $s, s' \in S$, $\beta \in (0, 1)$, $R > 0$, CRRA utility $u(c) = c^{1-\sigma}/(1-\sigma)$ with $\sigma > 1$, and strict feasibility $R \underline{a} + w y_L > \underline{a}$.
 
+The page assumes a strictly positive transition matrix; Huggett's Theorem 1 has no condition on the transition probabilities.
+
 **Theorem (follows from Huggett 1993, Theorem 1; Aiyagari 1994).**
 
 1. There exists a unique bounded continuous value function $v \in C_b([\underline{a}, \infty) \times S)$ solving the stochastic Bellman equation
