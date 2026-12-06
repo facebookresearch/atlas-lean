@@ -25,6 +25,7 @@ public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqParity
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqBasicMembers
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqOddMemIntegerGroupDeterminantsC4Sq
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqNormBetaGammaPrimeFactor
+public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqIntegerGroupDeterminantsFourFactorMembers
 
 /-!
 # Integer group determinants for `C₄ × C₄` (Yamaguchi–Yamaguchi)
@@ -91,32 +92,6 @@ public theorem_wanted even_mem_integerGroupDeterminants_c4Sq {z : ℤ}
     (2 ∣ z → 2 ^ 15 ∣ z) ∧
       ((∃ t : ℤ, z = 2 ^ 15 * (2 * t + 1)) →
         ∃ p ∈ primesFiveModEight, ∃ m : ℤ, z = 2 ^ 15 * p * (2 * m + 1))
-
-/-- **Four-factor integer group determinants of $C_4^2$.** Let
-$P$ be the set of positive primes $p \equiv 5 \pmod 8$, and let $k, l, m, n$ be integers such
-that $16l - 3$, $16l + 5$, $16m - 3$, $16m + 5$, $16n - 3$ and $16n + 5$ all lie in $P$. Then
-the four integers $(16k - 3)(16l + 5)(16m - 3)(16n - 3)$,
-$(16k - 3)(16l + 5)(16m + 5)(16n + 5)$, $(16k + 5)(16l - 3)(16m - 3)(16n - 3)$ and
-$(16k + 5)(16l - 3)(16m + 5)(16n + 5)$ all lie in the set $S(C_4^2)$ of integer group
-determinants of $C_4^2 = \mathbb{Z}/4 \times \mathbb{Z}/4$.
-
-All six membership hypotheses are assumed for each of the four conclusions, as in the paper's
-shared hypothesis list.
-
-Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
-C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 21 (`integers-2024-A30-lem-21`). -/
-public theorem_wanted c4Sq_integerGroupDeterminants_four_factor_members (k l m n : ℤ)
-    (hl₃ : 16 * l - 3 ∈ primesFiveModEight) (hl₅ : 16 * l + 5 ∈ primesFiveModEight)
-    (hm₃ : 16 * m - 3 ∈ primesFiveModEight) (hm₅ : 16 * m + 5 ∈ primesFiveModEight)
-    (hn₃ : 16 * n - 3 ∈ primesFiveModEight) (hn₅ : 16 * n + 5 ∈ primesFiveModEight) :
-    (16 * k - 3) * (16 * l + 5) * (16 * m - 3) * (16 * n - 3) ∈
-        integerGroupDeterminants (Fin 4 × Fin 4) ∧
-      (16 * k - 3) * (16 * l + 5) * (16 * m + 5) * (16 * n + 5) ∈
-        integerGroupDeterminants (Fin 4 × Fin 4) ∧
-      (16 * k + 5) * (16 * l - 3) * (16 * m - 3) * (16 * n - 3) ∈
-        integerGroupDeterminants (Fin 4 × Fin 4) ∧
-      (16 * k + 5) * (16 * l - 3) * (16 * m + 5) * (16 * n + 5) ∈
-        integerGroupDeterminants (Fin 4 × Fin 4)
 
 /-- **Integer group determinants of $C_4^2$ of the form $2^{15} p (2m + 1)$.** Let $P$ be
 the set of positive primes $p \equiv 5 \pmod 8$. For every integer $m$ and every $p \in P$, the
