@@ -67,7 +67,7 @@ example {T : C} (z : T ⟶ higherInfinitesimalsTuple R 2 2) :
     let x := (higherInfinitesimalsTuple.homEquiv R 2 2 T z).1
     x 0 ^ 2 * x 1 = 0 := by
   let classified := higherInfinitesimalsTuple.homEquiv R 2 2 T z
-  have hm := (infinitesimalProducts_iff_multidegree classified.1).mp classified.2
+  have hm := (forall_prod_comp_eq_zero_iff_forall_prod_pow_eq_zero classified.1).mp classified.2
     ![2, 1] (by simp [Fin.sum_univ_two])
   simpa [Fin.prod_univ_two] using hm
 

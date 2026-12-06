@@ -50,8 +50,8 @@ example {T : C} (a : k) :
 
 example {T : C} (t : T ⟶ ∏ᶜ fun _ : Fin n ↦ R) (j : Fin m) :
     (t ≫ PolynomialLocus.tupleMap R σ p) ≫ Pi.π (fun _ : Fin m ↦ R) j =
-      PolynomialLocus.eval R σ (p j) (fun i ↦ t ≫ Pi.π (fun _ : Fin n ↦ R) i) :=
-  PolynomialLocus.comp_tupleMap_π R σ p t j
+      PolynomialLocus.eval R σ (p j) (fun i ↦ t ≫ Pi.π (fun _ : Fin n ↦ R) i) := by
+  simp
 
 example : IsPullback (polynomialLocus.ι R σ p) (toUnit _)
     (PolynomialLocus.tupleMap R σ p) (PolynomialLocus.zeroPoint R (Fin m)) :=

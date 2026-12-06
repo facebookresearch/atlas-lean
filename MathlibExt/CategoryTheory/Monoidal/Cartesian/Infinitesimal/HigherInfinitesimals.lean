@@ -20,7 +20,7 @@ public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZ
 The order-`r` infinitesimal object `D_r` is the equalizer of `x ↦ x^(r+1)` and zero in an
 internal ring. In an internal commutative ring, `D_r(n)` is the common zero locus of all
 products of `r+1` coordinates from `R^n`, with repetitions allowed. Equivalently, every
-monomial of total degree `r+1` vanishes. Its first-order case `D( n )` imposes all pairwise
+monomial of total degree `r+1` vanishes. Its first-order case `D(n)` imposes all pairwise
 products, not just the square of each coordinate. The comparison from `D_r(n)` to the product
 of `n` copies of `D_r` retains coordinates and in general is not invertible.
 
@@ -342,36 +342,6 @@ end ZeroTuple
 
 end higherInfinitesimalsTuple
 
-/-- For a tuple in a commutative monoid with zero, vanishing of every length-`r+1` product
-with repetitions is equivalent to vanishing of every monomial with total degree `r+1`.
-The multiplicity of a coordinate is the cardinality of its fiber in the index function. -/
-theorem infinitesimalProducts_iff_multidegree {A : Type*} [CommMonoidWithZero A]
-    {order n : ℕ} (x : Fin n → A) :
-    (∀ a : Fin (order + 1) → Fin n, (∏ index, x (a index)) = 0) ↔
-      ∀ α : Fin n → ℕ, (∑ i, α i) = order + 1 → (∏ i, x i ^ α i) = 0 := by
-  classical
-  constructor
-  · intro h α hα
-    let e : (Σ i : Fin n, Fin (α i)) ≃ Fin (order + 1) :=
-      Fintype.equivFinOfCardEq (by simpa using hα)
-    calc
-      (∏ i, x i ^ α i) = ∏ label : Σ i : Fin n, Fin (α i), x label.1 := by
-        rw [Fintype.prod_sigma (fun label : Σ i : Fin n, Fin (α i) ↦ x label.1)]
-        simp
-      _ = ∏ index, x (e.symm index).1 :=
-        Fintype.prod_equiv e _ _ (fun label ↦ by simp)
-      _ = 0 := h (fun index ↦ (e.symm index).1)
-  · intro h a
-    let α (i : Fin n) := Fintype.card {index : Fin (order + 1) // a index = i}
-    have hα : (∑ i, α i) = order + 1 := by
-      rw [← Fintype.card_fin (order + 1)]
-      exact Fintype.card_sigma.symm.trans (Fintype.card_congr (Equiv.sigmaFiberEquiv a))
-    calc
-      (∏ index, x (a index)) = ∏ i, ∏ _index : {index // a index = i}, x i :=
-        (Fintype.prod_fiberwise' a x).symm
-      _ = ∏ i, x i ^ α i := by simp [α]
-      _ = 0 := h α hα
-
 section Pairwise
 
 variable (n : ℕ) [HasProduct (fun _ : Fin n ↦ R)]
@@ -427,3 +397,33 @@ end pairwiseInfinitesimals
 end Pairwise
 
 end CategoryTheory
+
+/-- For a tuple in a commutative monoid with zero, vanishing of every length-`r+1` product
+with repetitions is equivalent to vanishing of every monomial with total degree `r+1`.
+The multiplicity of a coordinate is the cardinality of its fiber in the index function. -/
+theorem forall_prod_comp_eq_zero_iff_forall_prod_pow_eq_zero {A : Type*} [CommMonoidWithZero A]
+    {order n : ℕ} (x : Fin n → A) :
+    (∀ a : Fin (order + 1) → Fin n, (∏ index, x (a index)) = 0) ↔
+      ∀ α : Fin n → ℕ, (∑ i, α i) = order + 1 → (∏ i, x i ^ α i) = 0 := by
+  classical
+  constructor
+  · intro h α hα
+    let e : (Σ i : Fin n, Fin (α i)) ≃ Fin (order + 1) :=
+      Fintype.equivFinOfCardEq (by simpa using hα)
+    calc
+      (∏ i, x i ^ α i) = ∏ label : Σ i : Fin n, Fin (α i), x label.1 := by
+        rw [Fintype.prod_sigma (fun label : Σ i : Fin n, Fin (α i) ↦ x label.1)]
+        simp
+      _ = ∏ index, x (e.symm index).1 :=
+        Fintype.prod_equiv e _ _ (fun label ↦ by simp)
+      _ = 0 := h (fun index ↦ (e.symm index).1)
+  · intro h a
+    let α (i : Fin n) := Fintype.card {index : Fin (order + 1) // a index = i}
+    have hα : (∑ i, α i) = order + 1 := by
+      rw [← Fintype.card_fin (order + 1)]
+      exact Fintype.card_sigma.symm.trans (Fintype.card_congr (Equiv.sigmaFiberEquiv a))
+    calc
+      (∏ index, x (a index)) = ∏ i, ∏ _index : {index // a index = i}, x i :=
+        (Fintype.prod_fiberwise' a x).symm
+      _ = ∏ i, x i ^ α i := by simp [α]
+      _ = 0 := h α hα

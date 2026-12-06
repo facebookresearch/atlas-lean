@@ -114,9 +114,9 @@ morphism is the evaluation of `p j` on the coordinates of `x`. -/
 @[simp]
 theorem comp_tupleMap_π (p : J → MvPolynomial I k) {T : C}
     (x : T ⟶ ∏ᶜ fun _ : I ↦ R) (j : J) :
-    (x ≫ tupleMap R σ p) ≫ Pi.π (fun _ : J ↦ R) j =
+    x ≫ tupleMap R σ p ≫ Pi.π (fun _ : J ↦ R) j =
       eval R σ (p j) (fun i ↦ x ≫ Pi.π (fun _ : I ↦ R) i) := by
-  rw [Category.assoc, tupleMap, Pi.lift_comp_π, comp_eval]
+  rw [tupleMap, Pi.lift_comp_π, comp_eval]
 
 /-- The global point of the product `R^J` with all coordinates zero. -/
 def zeroPoint (J : Type*) [HasProduct (fun _ : J ↦ R)] : 𝟙_ C ⟶ ∏ᶜ fun _ : J ↦ R :=
@@ -132,9 +132,9 @@ theorem comp_tupleMap_eq_zeroPoint_iff (p : J → MvPolynomial I k) {T : C}
     rw [Category.assoc, zeroPoint, Pi.lift_comp_π, AddMonObj.comp_zero]
   constructor
   · intro h j
-    rw [← comp_tupleMap_π, h, hz]
+    rw [← comp_tupleMap_π, ← Category.assoc, h, hz]
   · intro h
-    exact Pi.hom_ext _ _ (fun j ↦ (comp_tupleMap_π R σ p x j).trans ((h j).trans (hz j).symm))
+    exact Pi.hom_ext _ _ (fun j ↦ by rw [Category.assoc x, comp_tupleMap_π, h j, hz j])
 
 end PolynomialLocus
 
