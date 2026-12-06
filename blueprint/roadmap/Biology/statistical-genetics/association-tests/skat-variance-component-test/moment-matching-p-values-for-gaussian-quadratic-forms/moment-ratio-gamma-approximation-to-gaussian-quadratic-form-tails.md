@@ -20,13 +20,13 @@ The solution always exists (unlike two-moment matching in the non-central chi-sq
 
 In simulations with block-correlated covariances, MR controls type I error nearly as well as exact characteristic-function inversion (Imhof/Davies) at far-right-tail levels while being markedly faster, and improves on the earlier moment-matching approximations there.
 
-## Depends on
-
-- [Standard Gaussian quadratic form as a weighted chi-square sum](../std-gaussian-map-inner-eq-weighted-chi-s.md)
-
 ## Expansion
 
 Matching the ratio rather than both moments trades one equation for one parameter, so existence is automatic for any $\gamma_Q>0$ and $\kappa_Q>3$; the shape $\alpha^*$ sets how heavy the fitted gamma tail is, and $(a^*,b^*)$ place it at the right mean and scale. The cumulants need only traces: given $B^{k-1}$ and $B^k$ for $B = A\Sigma$, one gets $\operatorname{tr}B^{2k-1} = \sum_{i,j}(B^{k-1})_{ij}(B^k)_{ji}$ and $\operatorname{tr}B^{2k} = \sum_{i,j}(B^k)_{ij}(B^k)_{ji}$ in $O(n^2)$ time, so a single matrix product yields the first four cumulants of a centered $Q$, versus an $O(n^3)$ eigendecomposition.
+
+Statement prerequisites:
+
+- [Standard Gaussian quadratic form as a weighted chi-square sum](../std-gaussian-map-inner-eq-weighted-chi-s.md)
 
 ## Sources
 
