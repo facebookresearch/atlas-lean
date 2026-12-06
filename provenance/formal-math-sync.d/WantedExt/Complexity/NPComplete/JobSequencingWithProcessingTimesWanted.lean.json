@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/NPComplete/JobSequencingWithProcessingTimesWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2fb1ce7b9689c5f76b2b7aa6ae0390668d4f6a1634379f88ab439ab28bff8e5c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Align the module docstring with the split statement. Also: Move the definitions `JobSequencingWithProcessingTimesInstance`, `JobSequencingWithProcessingTimesFeasible`, `jobSequencingWithProcessingTimesDec` to CSLibExt/Complexity/NPComplete/JobSequencingWithProcessingTimesDefs.lean and import them here.", "upstream_commit": "89178bdc9f4b21d1e09149726192071fa2e14b12", "upstream_sha256": "06b33e25575d0795d5b62e6699457ac16559ffc01184e7aae77b1ae5be7a92de"}
-  ]
-}
