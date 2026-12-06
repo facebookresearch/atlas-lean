@@ -36,11 +36,13 @@ Then:
 
 The hypothesis that $q$ is constant expresses axial equilibrium of a wall element with no axial stress, and the compatibility condition expresses that the axial warping displacement returns to its value after one circuit of the midline.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Signed area of a closed plane curve](../../../Geometry/curves-and-surfaces/hopf-s-umlaufsatz/signed-area.md): the cell area $A$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): $\int_0^{2\pi} \rho' = \rho(2\pi) - \rho(0) = 0$
 
