@@ -60,3 +60,13 @@ is.
 - [Bayesian networks](../../../ComputerScience/machine-learning/probabilistic-graphical-models/bayesian-networks/README.md):
   directed graphical models on finite state spaces, where conditional independence is read off
   the graph by d-separation.
+
+- [The first-order random-walk prior is improper](not-integrable-random-walk-prior-density.md)
+
+- [Random Walk Prior Density](random-walk-prior-density.md)
+
+- [The first-order random-walk prior ignores the overall level](random-walk-prior-density-add-const.md)
+
+- [Matrix form of the first-order random-walk prior](random-walk-prior-density-eq-lap-matrix.md)
+
+- [Random Walk Prior Density nonneg](random-walk-prior-density-nonneg.md)

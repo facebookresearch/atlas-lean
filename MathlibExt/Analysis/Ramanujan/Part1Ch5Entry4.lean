@@ -494,31 +494,12 @@ private lemma summable_entry4 (n : ℕ) (p : ℂ) (hp : ‖p‖ < 1) :
   intro i hi
   exact (summable_pow_mul_geometric_of_norm_lt_one i hpx).mul_left _
 
-private lemma summable_choose_shift (N m : ℕ) (x : ℂ) (hx : ‖x‖ < 1) (hm : m ≤ N) :
-    Summable (fun k : ℕ => (↑((k + N - m).choose N) : ℂ) * x ^ k) := by
-  have hshift : ∀ k : ℕ, (↑((k + m + N - m).choose N) : ℂ) * x ^ (k + m)
-      = x ^ m * ((↑((k + N).choose N) : ℂ) * x ^ k) := by
-    intro k
-    have heq : k + m + N - m = k + N := by omega
-    rw [heq, pow_add]
-    ring
-  have hgsum := summable_choose_mul_geometric_of_norm_lt_one N (r := x) hx
-  have hshifted : Summable (fun k : ℕ => (↑((k + m + N - m).choose N) : ℂ) * x ^ (k + m)) := by
-    have h2 : (fun k : ℕ => (↑((k + m + N - m).choose N) : ℂ) * x ^ (k + m))
-        = (fun k : ℕ => x ^ m * ((↑((k + N).choose N) : ℂ) * x ^ k)) :=
-      funext hshift
-    rw [h2]
-    exact hgsum.mul_left _
-  have htrans := (summable_nat_add_iff
-    (f := fun k : ℕ => (↑((k + N - m).choose N) : ℂ) * x ^ k) m).mp
-  apply htrans
-  exact hshifted
-
-private lemma tsum_choose_shift (N m : ℕ) (x : ℂ) (hx : ‖x‖ < 1) (hm : m ≤ N) :
-    (∑' k : ℕ, (↑((k + N - m).choose N) : ℂ) * x ^ k)
-      = x ^ m / (1 - x) ^ (N + 1) := by
-  have hF : Summable (fun k : ℕ => (↑((k + N - m).choose N) : ℂ) * x ^ k) :=
-    summable_choose_shift N m x hx hm
+/-- For $\|x\| < 1$ and $m \le N$, the series $\sum_{k \ge 0} \binom{k+N-m}{N} x^k$ sums to
+$x^m/(1-x)^{N+1}$: its first $m$ terms vanish, and the rest is $x^m$ times
+$\sum_{k \ge 0} \binom{k+N}{N} x^k = 1/(1-x)^{N+1}$. -/
+private lemma hasSum_choose_shift (N m : ℕ) (x : ℂ) (hx : ‖x‖ < 1) (hm : m ≤ N) :
+    HasSum (fun k : ℕ => (↑((k + N - m).choose N) : ℂ) * x ^ k)
+      (x ^ m / (1 - x) ^ (N + 1)) := by
   have hvan : ∀ k ∈ Finset.range m,
       (↑((k + N - m).choose N) : ℂ) * x ^ k = 0 := by
     intro k hk
@@ -527,26 +508,23 @@ private lemma tsum_choose_shift (N m : ℕ) (x : ℂ) (hx : ‖x‖ < 1) (hm : m
       omega
     rw [Nat.choose_eq_zero_of_lt hkm]
     simp
-  have hshift : ∀ k : ℕ, (↑((k + m + N - m).choose N) : ℂ) * x ^ (k + m)
-      = x ^ m * ((↑((k + N).choose N) : ℂ) * x ^ k) := by
-    intro k
+  have hshift : (fun k : ℕ => (↑((k + m + N - m).choose N) : ℂ) * x ^ (k + m))
+      = fun k : ℕ => x ^ m * ((↑((k + N).choose N) : ℂ) * x ^ k) := by
+    funext k
     have heq : k + m + N - m = k + N := by omega
     rw [heq, pow_add]
     ring
-  have hgsum := summable_choose_mul_geometric_of_norm_lt_one N (r := x) hx
-  have hval := tsum_choose_mul_geometric_of_norm_lt_one N (r := x) hx
-  have hts : (∑' i : ℕ, (↑(((i + m) + N - m).choose N) : ℂ) * x ^ (i + m))
-      = x ^ m * (∑' i : ℕ, (↑((i + N).choose N) : ℂ) * x ^ i) := by
-    calc (∑' i : ℕ, (↑(((i + m) + N - m).choose N) : ℂ) * x ^ (i + m))
-        = ∑' i : ℕ, x ^ m * ((↑((i + N).choose N) : ℂ) * x ^ i) := by
-          apply tsum_congr
-          intro i
-          exact hshift i
-      _ = x ^ m * (∑' i : ℕ, (↑((i + N).choose N) : ℂ) * x ^ i) :=
-          Summable.tsum_mul_left _ hgsum
-  have hdecomp := Summable.sum_add_tsum_nat_add m hF
-  rw [Finset.sum_eq_zero hvan, zero_add] at hdecomp
-  rw [← hdecomp, hts, hval, mul_one_div]
+  rw [← hasSum_nat_add_iff' m, Finset.sum_eq_zero hvan, sub_zero, hshift, ← mul_one_div]
+  exact (hasSum_choose_mul_geometric_of_norm_lt_one N hx).mul_left (x ^ m)
+
+private lemma summable_choose_shift (N m : ℕ) (x : ℂ) (hx : ‖x‖ < 1) (hm : m ≤ N) :
+    Summable (fun k : ℕ => (↑((k + N - m).choose N) : ℂ) * x ^ k) :=
+  (hasSum_choose_shift N m x hx hm).summable
+
+private lemma tsum_choose_shift (N m : ℕ) (x : ℂ) (hx : ‖x‖ < 1) (hm : m ≤ N) :
+    (∑' k : ℕ, (↑((k + N - m).choose N) : ℂ) * x ^ k)
+      = x ^ m / (1 - x) ^ (N + 1) :=
+  (hasSum_choose_shift N m x hx hm).tsum_eq
 
 /-- **Eulerian polynomials and the series of (k+1)^n (-p)^k.** Let $A(n,k)$ be the Eulerian
 numbers, given by $A(0,0) = 1$, $A(0,k) = 0$ for $k \ge 1$ and
