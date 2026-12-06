@@ -4,7 +4,7 @@ For HyperMTL, the extension of metric temporal logic by quantifiers over timed t
 
 **Setting.** Use the asynchronous mode of the [finite timed HyperMTL model-checking judgment](finite-timed-hypermtl-model-checking.md). The quantifiers range over all traces accepted by the input automaton; a universally quantified trace need not share timestamps with a previously chosen trace.
 
-**Theorem (Ho, Zhou and Jones).** In the asynchronous semantics, model checking is undecidable both for closed $\exists^*\forall^*$-HyperMTL formulas and for closed $\forall^*\exists^*$-HyperMTL formulas: no algorithm decides, given a timed automaton $\mathcal A$ and a closed formula $\phi$ of the fragment, whether $[\![\mathcal A]\!]$ satisfies $\phi$ (Theorem 11 of the source).
+**Theorem (Ho, Zhou and Jones).** In the asynchronous semantics, model checking is undecidable both for closed $\exists^*\forall^*$-HyperMTL formulas and for closed $\forall^*\exists^*$-HyperMTL formulas: no algorithm decides, given a timed automaton $\mathcal A$ and a closed formula $\phi$ of the fragment, whether $[\![\mathcal A]\!]$ satisfies $\phi$ (Theorem 13 of the source).
 
 ## Remarks
 
@@ -12,14 +12,14 @@ For HyperMTL, the extension of metric temporal logic by quantifiers over timed t
 - The model is a deterministic untimed finite automaton, and the quantifier-free part is a deterministic specification translatable into a deterministic timed automaton with one clock.
 - The timing is moved into the model, and the quantifier-free part is untimed; the source only sketches this in the last paragraph of the proof.
 
-The text before Theorem 11 summarises this as undecidability even when model and specification are both deterministic and only one of them uses a single clock. The theorem does not claim more than the two fragments. The source's motivating examples (an AND gate, noninterference) are illustrations, not restrictions of the theorem.
+The text before Theorem 13 summarises this as undecidability even when model and specification are both deterministic and only one of them uses a single clock. The theorem does not claim more than the two fragments. The source's motivating examples (an AND gate, noninterference) are illustrations, not restrictions of the theorem.
 
 *Commentary, not part of this target.*
-- Model checking is decidable without quantifier alternation (Theorem 10 of the source).
-- It is decidable when both the model and the specification are untimed (Proposition 13); so the reduction needs timing in the model or in the specification.
-- It is decidable for full HyperMTL when the time domain is $[0,N)$ for a given positive integer $N$ (Proposition 16).
-- Satisfiability is a different problem: it is decidable for formulas without a $\forall\exists$ pattern and undecidable for $\forall\exists$-HyperMTL (Lemma 8 and Theorem 9).
-- The synchronous semantics is treated on [Synchronous model checking of HyperMTL is undecidable already for one-clock models](synchronous-model-checking-hypermtl-with-a-one-clock-model.md) and [Synchronous model checking of HyperMTL with an untimed model and a metric-interval-automaton specification](synchronous-model-checking-hypermtl-with-an-untimed-model.md).
+- Model checking is decidable without quantifier alternation (Theorem 12 of the source).
+- It is decidable when both the model and the specification are untimed (Proposition 17); so the reduction needs timing in the model or in the specification.
+- It is decidable for full HyperMTL when the time domain is $[0,N)$ for a given positive integer $N$ (Proposition 20).
+- Satisfiability is a different problem: it is decidable for formulas without a $\forall\exists$ pattern and undecidable for $\forall\exists$-HyperMTL (Lemma 10 and Theorem 11).
+- The synchronous semantics is treated on [Synchronous one-clock model checking with an existential trace followed by two universal traces](synchronous-model-checking-hypermtl-with-a-one-clock-model.md) and [Synchronous model checking of HyperMTL with an untimed model and a metric-interval-automaton specification](synchronous-model-checking-hypermtl-with-an-untimed-model.md).
 
 ## Depends on
 
@@ -55,8 +55,5 @@ Together these encode the FIFO channel by timestamps, so an accepted $\pi_a$ is 
 
 ## Sources
 
-- H.-M. Ho, R. Zhou and T. M. Jones, "On verifying timed hyperproperties", in *26th International Symposium on Temporal Representation and Reasoning (TIME 2019)*, Leibniz International Proceedings in Informatics 147, paper 20, 2019, doi:[10.4230/LIPIcs.TIME.2019.20](https://doi.org/10.4230/LIPIcs.TIME.2019.20). Read in arXiv:1812.10005v1 ([arXiv](https://arxiv.org/abs/1812.10005v1)), whose numbering is used:
-  - Section 2 (timed words, timed automata, MTL, HyperMTL, the asynchronous semantics and the model-checking problem, pp. 3–7);
-  - Theorem 11 and its proof (pp. 9–11), with the text before it (p. 9);
-  - Theorem 10 (p. 8), Proposition 13 (p. 12), Proposition 16 (p. 15), Lemma 8 and Theorem 9 (p. 8) for the commentary.
+- H.-M. Ho, R. Zhou and T. M. Jones, [*On Verifying Timed Hyperproperties*](https://doi.org/10.4230/LIPIcs.TIME.2019.20), TIME 2019, LIPIcs 147, article 20, §2 (finite semantics and model checking, pp. 20:4–8); Theorem 13 and its reduction, pp. 20:10–12 (asynchronous undecidability). For the comparisons, see Lemma 10 and Theorem 11 (p. 20:9), Theorem 12 (p. 20:10), Proposition 17 (p. 20:14) and Proposition 20 (p. 20:16).
 - H.-M. Ho, R. Zhou and T. M. Jones, "Timed hyperproperties", *Information and Computation* 280, article 104639, 2021, doi:[10.1016/j.ic.2020.104639](https://doi.org/10.1016/j.ic.2020.104639), the journal version (not compared).

@@ -1,10 +1,10 @@
-# Synchronous model checking of HyperMTL is undecidable already for one-clock models
+# Synchronous one-clock model checking with an existential trace followed by two universal traces
 
-In the synchronous semantics of HyperMTL, where quantified traces must have their events at the same times, model checking a timed automaton against a closed formula with one quantifier alternation remains undecidable. This holds already for a model with a single clock and an untimed quantifier-free part.
+No algorithm decides the synchronous finite-word model-checking judgment for all pairs consisting of a non-singular reset-on-testing one-clock model and a closed formula $\exists\pi_a\,\forall\pi_b\,\forall\pi_c\,\psi$ with untimed matrix $\psi$.
 
 **Setting.** Use the synchronous mode of the [finite timed HyperMTL model-checking judgment](finite-timed-hypermtl-model-checking.md). Each newly quantified trace must have exactly the event timestamps of every trace already assigned. The quantifier-free part is *untimed* when all its temporal intervals are $[0,\infty)$. A one-clock automaton is *non-singular* when every guard is non-singular; it is *reset-on-testing* when each transition with a nontrivial guard resets the clock.
 
-**Theorem (Ho, Zhou and Jones).** In the synchronous semantics, model checking is undecidable both for closed $\exists^*\forall^*$-HyperMTL formulas and for closed $\forall^*\exists^*$-HyperMTL formulas (Theorem 12 of the source). For the $\exists^*\forall^*$ fragment the proof uses a timed automaton with one clock, which is non-singular and reset-on-testing, and a formula $\exists\pi_a\,\forall\pi_b\,\forall\pi_c\,\psi$ with $\psi$ untimed.
+This is the restriction exhibited in the **proof of TIME Theorem 14**, not its numbered statement. The theorem states undecidability for both quantifier orders without this model restriction. The one-clock construction on this page is for the existential-first prefix only.
 
 ## Remarks
 
@@ -14,11 +14,7 @@ In the synchronous semantics of HyperMTL, where quantified traces must have thei
 
 The source's own summary (Table 1) classifies this model as non-singular and reset-on-testing. The prefix $\exists\forall$ is not covered: the source states that the asynchronous reduction can be made to work in the synchronous semantics "if the model has one clock and an extra trace quantifier is allowed".
 
-*Commentary, not part of this target.* Section 5 of the source remarks, without a numbered result or proof, that one alternation can be decidable in the synchronous semantics in some restricted cases:
-- An untimed model with $\forall\pi_a\,\exists\pi_b\,\exists\pi_c\,\psi$, where $\psi$ translates into a one-clock timed automaton, reduces to universality of one-clock timed automata. That problem is decidable but non-primitive recursive (Abdulla, Deneux, Ouaknine, Quaas and Worrell).
-- A one-clock model with $\exists\pi_a\,\forall\pi_b\,\psi$ and $\psi$ untimed reduces to language inclusion between one-clock timed automata.
-
-These remarks are not targets here and are not strengthened into theorems. The untimed-model case with a metric-interval-automaton specification is treated on [Synchronous model checking of HyperMTL with an untimed model and a metric-interval-automaton specification](synchronous-model-checking-hypermtl-with-an-untimed-model.md). Satisfiability is a different problem: for HyperMTL it is decidable for formulas without a $\forall\exists$ pattern (Theorem 9; its $\exists^*\forall^*$ case is argued for the asynchronous semantics, Lemma 7).
+An [untimed model with a timed specification](synchronous-model-checking-hypermtl-with-an-untimed-model.md) is a different restriction.
 
 ## Depends on
 
@@ -27,7 +23,7 @@ These remarks are not targets here and are not strengthened into theorems. The u
 
 ## Proof depends on
 
-None.
+Undecidability of halting for a deterministic channel machine from an empty reliable FIFO channel (not yet linked), and correctness of the three-trace reduction described below.
 
 ## Expansion
 
@@ -43,14 +39,9 @@ As before, $\mathcal S$ halts iff the model satisfies $\exists\pi_a\,\forall\pi_
 
 **Missing steps and prerequisites.**
 - *Halting for channel machines.* Its undecidability has no page yet; it is a named missing prerequisite.
-- *The $\forall^*\exists^*$ case.* The source states both prefix directions. Its displayed reduction uses an existential-first prefix; specify the dual construction or a polarity-transfer lemma for the stated semantics rather than assuming it.
 - *Correctness of $\psi'_1,\dots,\psi'_9$.* The source lists the nine conjuncts and states their roles in one paragraph without a detailed correctness proof.
 
 ## Sources
 
-- H.-M. Ho, R. Zhou and T. M. Jones, "On verifying timed hyperproperties", TIME 2019, LIPIcs 147, paper 20, doi:[10.4230/LIPIcs.TIME.2019.20](https://doi.org/10.4230/LIPIcs.TIME.2019.20). Read in arXiv:1812.10005v1 ([arXiv](https://arxiv.org/abs/1812.10005v1)), whose numbering is used:
-  - Section 2 (synchronous semantics and Lemma 3, pp. 6–7);
-  - the sentence before Theorem 12, Theorem 12 and its proof (p. 11);
-  - Section 5, "One clock + one alternation" (pp. 12–13) and Table 1 (p. 14), for the commentary;
-  - Theorem 9 (p. 8).
+- H.-M. Ho, R. Zhou and T. M. Jones, [*On Verifying Timed Hyperproperties*](https://doi.org/10.4230/LIPIcs.TIME.2019.20), TIME 2019, LIPIcs 147, article 20, §2 (synchronous truth, pp. 20:7–8); the model, guards and existential-first specification in the proof of Theorem 14, pp. 20:12–13; §5 and Table 1, pp. 20:14–15, for the clock restrictions.
 - H.-M. Ho, R. Zhou and T. M. Jones, "Timed hyperproperties", *Information and Computation* 280, article 104639, 2021, doi:[10.1016/j.ic.2020.104639](https://doi.org/10.1016/j.ic.2020.104639), the journal version (not compared).
