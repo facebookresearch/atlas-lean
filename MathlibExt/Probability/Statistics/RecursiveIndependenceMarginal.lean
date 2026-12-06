@@ -255,7 +255,7 @@ theorem isPCWT_marginal (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
   rw [isPCWT_count_iff] at h ⊢
   refine ⟨fun y hy => ?_, h.2.map_restrict K⟩
   obtain ⟨x₀, -⟩ := nonempty_of_measure_ne_zero (μ := μ) (s := Set.univ) (by simp)
-  -- A joint cell inside the marginal cell of `y`.
+  -- A joint cell inside the preimage of the marginal cell of `y`.
   let x : ∀ i, E i := fun i => if hi : i ∈ K then y ⟨i, hi⟩ else x₀ i
   have hx : K.restrict x = y := by
     funext j
