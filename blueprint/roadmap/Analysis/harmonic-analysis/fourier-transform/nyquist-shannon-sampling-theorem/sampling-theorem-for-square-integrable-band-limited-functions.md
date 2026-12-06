@@ -23,7 +23,9 @@ The critical rate $2BT = 1$ is included. If $x \in L^2(\mathbb{R})$ has a spectr
 - Parseval applied to $\xi \mapsto e^{2\pi i \xi t}$ on the period gives $\sum_n \operatorname{sinc}^2(\pi(t - nT)/T) = 1$. Absolute convergence then follows by Cauchy–Schwarz.
 - The bound $|f_g(t) - s_N(t)| \le P^{1/2} \|G - G_N\|_{L^2([-P/2, P/2))}$, independent of $t$, gives uniform convergence; here $G_N$ is the partial Fourier sum of $G$ and $s_N$ the corresponding partial sum of the series.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Fourier series of a square-integrable function converge in L²](../../fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): the $L^2$ expansion of the extended spectrum
 - [Parseval's identity on the circle](../../fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md): the sample norm and $\sum_n \operatorname{sinc}^2 = 1$
