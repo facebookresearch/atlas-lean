@@ -51,6 +51,8 @@
 - [Cyclical pedigree model](cyclical-pedigree-model/README.md)
 - [Genealogy of stationary continuous-state branching populations](genealogy-of-stationary-continuous-state-branching-populations/README.md)
 - [Sample genealogies of critical birth–death processes](sample-genealogies-of-critical-birth-death-processes/README.md)
+- [Rate Estimate](rate-estimate.md)
+- [Kingman moments](kingman-moments.md)
 - [Mutation-rate ratio from segregating-site counts](mutation-rate-ratio-from-segregating-site-counts.md)
 
 ## Mutation-rate ratios from segregating-site counts
