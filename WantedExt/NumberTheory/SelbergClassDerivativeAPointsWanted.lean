@@ -26,8 +26,7 @@ public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDeri
 
 Statements from M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui,
 *On the a-Points of the kth Derivative of an L-Function in the Selberg Class*,
-INTEGERS 24 (2024), Article A11. The statement `SelbergClassFunction.hasSum_logDeriv_zero` is
-proved in `MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero`.
+INTEGERS 24 (2024), Article A11.
 
 `SelbergClassFunction` records the axioms of Section 2 of the paper together with the data
 `Q_F`, `λ_j`, `μ_j`, `ω` of a functional equation. The derivative `F^(k)` is
@@ -35,10 +34,8 @@ proved in `MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZe
 (`analyticOrderNatAt` of `F^(k) - a`).
 
 Lemmas 1, 3 and 4 fail as printed for `F = 1` and `a = 0` (then `F^(k)` vanishes
-identically and every point is a `0`-point); they are stated (Lemma 1 as
-`SelbergClassFunction.hasSum_logDeriv_zero`, proved in
-`MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero`) under the hypothesis
-that `a ≠ 0` or `F` has a nonzero Dirichlet coefficient `a(n)` with `n ≥ 2`, the setting of the
+identically and every point is a `0`-point); they are stated under the hypothesis that
+`a ≠ 0` or `F` has a nonzero Dirichlet coefficient `a(n)` with `n ≥ 2`, the setting of the
 proofs (the paper's own proof of Lemma 1 treats `a ≠ 0` and cites Šimenas, who works with
 nonconstant `F`, for `a = 0`).
 -/
