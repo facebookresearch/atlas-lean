@@ -2,6 +2,13 @@
 
 Statistics and count models for detecting outlier splicing events in individual RNA-seq samples, as used in rare-disease diagnostics.
 
+- [Raw Intron Jaccard](raw-intron-jaccard.md)
+- [Smoothed Ratio](smoothed-ratio.md)
+- [Fitted Autoencoder](fitted-autoencoder.md)
+- [Two Sided Count PValue](two-sided-count-pvalue.md)
+- [Holm Adjusted](holm-adjusted.md)
+- [Gene PValue](gene-pvalue.md)
+- [Fraser2 Rejections](fraser2-rejections.md)
 - [Intron Jaccard index](intron-jaccard-index.md)
 - [Card donor Observations](card-donor-observations.md)
 - [Card acceptor Observations](card-acceptor-observations.md)
