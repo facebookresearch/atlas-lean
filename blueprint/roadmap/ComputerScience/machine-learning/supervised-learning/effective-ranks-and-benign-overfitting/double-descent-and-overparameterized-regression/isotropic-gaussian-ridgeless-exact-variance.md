@@ -1,6 +1,6 @@
 # Exact finite-sample double descent for isotropic Gaussian regression
 
-For isotropic Gaussian covariates and Gaussian noise, minimum-norm least squares has exact excess risk $\sigma^2 p/(n-p-1)$ for $p \le n-2$, infinite risk at $p \in \{n-1,n,n+1\}$, and $\|\beta^*\|_2^2(1-n/p) + \sigma^2 n/(p-n-1)$ for $p \ge n+2$.
+For isotropic Gaussian covariates and Gaussian noise, minimum-norm least squares has exact total test risk $\sigma^2(1 + p/(n-p-1))$ for $p \le n-2$, infinite risk at $p \in \{n-1,n,n+1\}$, and $\|\beta^*\|_2^2(1-n/p) + \sigma^2(1 + n/(p-n-1))$ for $p \ge n+2$.
 
 Let $n, p \ge 1$, let $x_1, \dots, x_n, x_0 \sim \mathcal{N}(0, I_p)$ be i.i.d., and let $y_i = \langle x_i, \beta^* \rangle + \varepsilon_i$ where $\beta^* \in \mathbb{R}^p$ and $\varepsilon_1, \dots, \varepsilon_n \sim \mathcal{N}(0, \sigma^2)$ ($\sigma > 0$) are i.i.d. and independent of $X$.
 

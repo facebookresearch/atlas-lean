@@ -2,7 +2,7 @@
 
 Combining the Gaussian PAC-Bayes sharpness bound with a layer-wise perturbation lemma yields a deterministic margin generalization bound for depth-$d$ ReLU networks controlled by spectral and Frobenius norms.
 
-Consider a depth-$d$ ($d \ge 1$) feedforward ReLU network $f_w : \mathbb{R}^{n_0} \to \mathbb{R}^k$ with weight matrices $W_1, \dots, W_d$, where $h \ge 2$ bounds the number of output units of every layer, the last layer included ($k \le h$), and the input dimension $n_0$ is separate from $h$; inputs are supported on the ball $\|x\|_2 \le B$ ($B > 0$).
+Consider a depth-$d$ ($d \ge 1$) feedforward ReLU network $f_w : \mathbb{R}^{n_0} \to \mathbb{R}^k$ with weight matrices $W_1, \dots, W_d$, where $h$ bounds the number of output units of every layer, the last layer included ($k \le h$), and the input dimension $n_0$ is separate from $h$; inputs are supported on the ball $\|x\|_2 \le B$ ($B > 0$).
 
 For any margin threshold $\gamma > 0$ and confidence parameter $\delta \in (0, 1)$, with probability at least $1 - \delta$ over an i.i.d. training sample $S$ of size $m \ge 1$, every weight tuple $w = (W_1, \dots, W_d)$ with $\prod_{i=1}^d \|W_i\|_2 > 0$ satisfies
 
@@ -13,6 +13,10 @@ $$
 where $L_0(f_w) = \mathbb{P}\bigl(f_w(x)[y] \le \max_{j \ne y} f_w(x)[j]\bigr)$ is the expected loss with margin $0$ (a tie with another class counts as an error) and $\hat{L}_\gamma(f_w)$ is the empirical fraction of training examples with margin at most $\gamma$.
 
 Unlike the randomized Gaussian PAC-Bayes bound, this bound applies to the deterministic predictor $f_w$ itself by bounding the event $\max_{\|x\|_2 \le B} \|f_{w+u}(x) - f_w(x)\|_\infty < \gamma / 4$ under $u \sim \mathcal{N}(0, \sigma^2 I)$.
+
+## Remarks
+
+- The page assumes $h \ge 2$; the source has $h > 0$.
 
 ## Depends on
 

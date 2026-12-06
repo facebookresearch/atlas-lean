@@ -7,7 +7,7 @@ Let $x_1, \dots, x_n \in \mathbb{R}^d$ be i.i.d. covariates with covariance $\Si
 - (A.1) $c \le d / n \le C$ for universal constants $c, C \in (0, \infty)$, and $\|\Sigma_d\|_{\mathrm{op}} \le 1$;
 - (A.2) the standardized vectors $z_i = \Sigma_d^{-1/2} x_i$ are i.i.d., with coordinates $z_i(k)$, $1 \le k \le d$, i.i.d. of mean $0$ and variance $1$ and $|z_i(k)| \le C d^{2/(8 + m)}$ for some $m > 0$;
 - (A.3) $\mathbb{E}[(f^*(x) - y)^2 \mid x] \le \sigma^2$ for all $x$;
-- (A.4) $K(x, x) \le M$, and $h$ is smooth in a neighbourhood of $0$.
+- (A.4) $K(x, x) \le M$, and $h$ is a nonlinear function, smooth in a neighbourhood of $0$.
 
 Let $\alpha = h(0) + h''(0) \operatorname{tr}(\Sigma_d^2) / d^2$, $\beta = h'(0)$ and $\gamma = h(\operatorname{tr}(\Sigma_d)/d) - h(0) - h'(0) \operatorname{tr}(\Sigma_d)/d$, and let $\hat{f}$ be the minimum-RKHS-norm interpolator of $y_i = f^*(x_i) + \varepsilon_i$. Define
 
