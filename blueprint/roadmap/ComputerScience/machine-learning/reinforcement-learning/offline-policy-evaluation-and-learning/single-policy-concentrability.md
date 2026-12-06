@@ -24,19 +24,19 @@ When $C^\star=1$ the data distribution equals $d^{\pi^\star}$, the imitation-lea
 
 At the normalized discounted occupancy of a deterministic policy from a fixed initial state, the coefficient $C^\pi$ bounds the Bellman-consistent distribution-shift coefficient: [single-policy concentrability bounds the Bellman-consistent coefficient at the occupancy](bellman-consistent-distribution-shift-oc.md).
 
-## Depends on
+## Expansion
+
+The occupancy here is the existing state-action occupancy with the deterministic policy viewed as a row-stochastic matrix and the initial weighting $\rho$. Rashidinejad et al. call $C^\star$ the "best" concentrability definition in the sense that it is the smallest of the usual coverage coefficients, and use it to interpolate between imitation learning ($C^\star=1$) and offline learning from broadly covering data (large $C^\star$).
+
+Statement prerequisites:
 
 - [Discounted state-action occupancy of a row-stochastic policy](../stochastic-policies-and-discounted-occupancy/occupancy.md)
 - [Stochastic Markov decision process](../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Optimal value of a discounted Markov decision process](../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page is a definition.
-
-## Expansion
-
-The occupancy here is the existing state-action occupancy with the deterministic policy viewed as a row-stochastic matrix and the initial weighting $\rho$. Rashidinejad et al. call $C^\star$ the "best" concentrability definition in the sense that it is the smallest of the usual coverage coefficients, and use it to interpolate between imitation learning ($C^\star=1$) and offline learning from broadly covering data (large $C^\star$).
 
 ## Sources
 
