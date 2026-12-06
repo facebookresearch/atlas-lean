@@ -17,5 +17,6 @@
 - [Rate of an unused source](update-mem-feasible-of-route-empty.md)
 - [Coordinate bound on a used link](rate-le-div-of-mem-route.md)
 - [Boundedness of feasible allocations](is-bounded-feasible-iff.md)
+- [Network utility maximization and primal-dual congestion control](network-utility-maximization/README.md)
 - [Linear Control Model](linear-control-model.md)
 - [Linear increase/decrease controls](linear-control-model-2.md)
