@@ -94976,6 +94976,7 @@
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.mavProfile_isMAVCommittee_not_providesJR": "7f271cf833f3ad1e",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.mavScore": "849ab97438c2163d",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.pavScore": "7763bc4ea0649d73",
+"MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.pavScore_marginal_contributions": "e70c3cdabaa22bba",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.providesJR_iff_forall_mul_uncoveredSupport_lt": "1a689da26d98fe7c",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.providesJR_of_isAVCommittee_two_unique": "f1586ccae3db4cb9",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.resoluteApprovalCommittee": "df84b54b20ff1148",
