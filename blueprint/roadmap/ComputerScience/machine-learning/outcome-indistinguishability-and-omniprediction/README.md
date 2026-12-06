@@ -5,7 +5,6 @@
 - [Batch](batch.md)
 - [Distinguisher](distinguisher.md)
 - [Simulated Law](simulated-law.md)
-- [Batch Law](batch-law.md)
 - [Run Distinguisher](run-distinguisher.md)
 - [Acceptance Probability](acceptance-probability.md)
 - [Outcome indistinguishability and its access hierarchy](outcome-indistinguishability.md)
