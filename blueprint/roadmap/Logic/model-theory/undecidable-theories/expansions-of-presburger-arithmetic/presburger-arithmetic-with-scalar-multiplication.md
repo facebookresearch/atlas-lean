@@ -12,18 +12,14 @@ where $Q_1, \ldots, Q_r \in \{\forall, \exists\}$ alternate, $\mathbf x_1, \ldot
 
 When $\alpha \in \mathbb Q$, deciding $\alpha$-PA sentences is equivalent to deciding Presburger arithmetic, the first-order theory of $(\mathbb Z, <, +)$, which is decidable (see [quantifier elimination for Presburger arithmetic](../../../first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)). An $\alpha$-PA sentence translates into the language of $(\mathbb R, <, +, \mathbb Z, x \mapsto \alpha x)$: restrict its quantified variables to the integer predicate and express its linear inequalities using addition and iterates of scalar multiplication. It is true over its integer variables exactly when its translation is true in that real structure.
 
-## Depends on
-
-- [Subfield](../../../../Algebra/rings-and-fields/subfield.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For quadratic irrational $\alpha$ the theory is still decidable (Theorem 3.1 of the source, from Hieronymi's decidability of $(\mathbb R, <, +, \mathbb Z, x \mapsto \alpha x)$), through the Ostrowski numeration system attached to the continued fraction of $\alpha$, which makes $\alpha$-PA definable sets recognizable by finite automata (Corollary 4.11), but with very high complexity (Theorems 1.2 to 1.4). For non-quadratic irrational algebraic $\alpha$ it is undecidable, already for $\exists^k\forall^k\exists^k\forall^k$ sentences with $k = 20000$ (Theorem 1.5 of the source); for rational $\alpha$ it is decidable, as above.
+
+Statement prerequisites:
+
+- [Subfield](../../../../Algebra/rings-and-fields/subfield.md)
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Sources
 
