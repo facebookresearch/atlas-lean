@@ -6,12 +6,14 @@ Let $H_2(\delta) = -\delta\log_2\delta - (1-\delta)\log_2(1-\delta)$ be the bina
 
 For a fixed nonzero $x$, the map $G \mapsto xG$ is additive and onto, so $xG$ is uniform on $\mathbb{F}_2^n$. Hence it has weight below $d$ with probability at most $\mathrm{Vol}_2(n, d-1)/2^n \le 2^{-n(1 - H_2(d/n))}$ by the entropy bound on the ball volume. A union bound over the $2^k - 1$ nonzero messages gives failure probability below $2^{k - n(1 - H_2(d/n))} \le 2^{-t}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear code](../linear-codes/linear-code.md)
 - [Minimum distance](../linear-codes/min-dist.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Volume of a Hamming ball, entropy upper bound](../bounds-on-code-size/sum-choose-mul-pow-le-exp.md)
 - [Gilbert–Varshamov bound for linear codes](../bounds-on-code-size/exists-linear-code-finrank-eq.md)
