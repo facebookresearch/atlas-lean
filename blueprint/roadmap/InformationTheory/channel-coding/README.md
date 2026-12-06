@@ -6,6 +6,7 @@ probability is at most $(M - 1)^\rho e^{-N E_0(\rho, p)}$, and the exponent is p
 rate below the mutual information.
 
 - [Gaussian MIMO channel](gaussian-mimo-channel/README.md)
+- [Mutual-information capacity of finite symmetric channels](mutual-information-capacity-of-finite-symmetric/README.md)
 - [Shannon's channel coding theorem](shannon-s-channel-coding-theorem/README.md)
 - [Two-user discrete memoryless multiple-access channels](two-user-discrete-memoryless-multiple-access-cha/README.md)
 - [Random coding bound and Gallager's exponent](random-coding-bound-and-gallager-s-exponent/README.md)

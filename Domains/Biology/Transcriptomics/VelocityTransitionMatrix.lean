@@ -13,6 +13,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 
+import MathlibExt.LinearAlgebra.Matrix.PowApplyPos
+
 /-!
 # Velocity-directed cell transition matrix
 
@@ -255,36 +257,6 @@ private theorem pow_add_apply_pos {M : Matrix ι ι ℝ} (hM : ∀ i j, 0 ≤ M 
   exact (mul_pos h₁ h₂).trans_le (Finset.single_le_sum (fun l _ =>
     mul_nonneg (pow_apply_nonneg hM a i l) (pow_apply_nonneg hM b l j)) (mem_univ m))
 
-/-- For an entrywise nonnegative matrix, some power has a positive `(i, j)` entry iff `j` is
-reachable from `i` through positive entries. -/
-private theorem exists_pow_pos_iff_reflTransGen {M : Matrix ι ι ℝ} (hM : ∀ i j, 0 ≤ M i j)
-    (i j : ι) : (∃ k, 0 < (M ^ k) i j) ↔ Relation.ReflTransGen (fun a b => 0 < M a b) i j := by
-  constructor
-  · rintro ⟨k, hk⟩
-    induction k generalizing j with
-    | zero =>
-      rw [pow_zero, Matrix.one_apply] at hk
-      split_ifs at hk with h
-      · exact h ▸ .refl
-      · exact absurd hk (lt_irrefl 0)
-    | succ k ih =>
-      rw [pow_succ, Matrix.mul_apply, Finset.sum_pos_iff_of_nonneg fun l _ =>
-        mul_nonneg (pow_apply_nonneg hM k i l) (hM l j)] at hk
-      obtain ⟨l, -, hl⟩ := hk
-      have h₁ : 0 < (M ^ k) i l := (pow_apply_nonneg hM k i l).lt_of_ne fun h => by
-        rw [← h, zero_mul] at hl
-        exact lt_irrefl 0 hl
-      have h₂ : 0 < M l j := (hM l j).lt_of_ne fun h => by
-        rw [← h, mul_zero] at hl
-        exact lt_irrefl 0 hl
-      exact (ih l h₁).tail h₂
-  · intro h
-    induction h with
-    | refl => exact ⟨0, by simp⟩
-    | tail _ hbc ih =>
-      obtain ⟨k, hk⟩ := ih
-      exact ⟨k + 1, pow_add_apply_pos hM hk (by rwa [pow_one])⟩
-
 omit [Fintype ι] [DecidableEq ι] in
 /-- For a symmetric matrix, reachability through positive entries is reachability in the simple
 graph whose edges join distinct `i`, `j` with `0 < A i j`. -/
@@ -312,7 +284,7 @@ private theorem exists_pow_transitionMatrix_pos_iff (x v : ι → γ → ℝ) (h
     (hAs : A.IsSymm) (σ : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) (i j : ι) :
     (∃ k, 0 < (transitionMatrix x v A σ lam ^ k) i j) ↔
       (SimpleGraph.fromRel fun a b : ι => 0 < A a b).Reachable i j := by
-  rw [exists_pow_pos_iff_reflTransGen (transitionMatrix_nonneg x v hA σ hlam₀ hlam₁),
+  rw [Matrix.exists_pow_apply_pos_iff_reflTransGen (transitionMatrix_nonneg x v hA σ hlam₀ hlam₁),
     ← reflTransGen_iff_reachable hAs]
   have hpos : (fun a b => 0 < transitionMatrix x v A σ lam a b) = fun a b => 0 < A a b := by
     funext a b

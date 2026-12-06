@@ -88,6 +88,12 @@ private lemma qdist_halve {a b : ℤ × ℤ} (h : parity a = parity b) :
   simp only [qdist, halve, hd]
   ring
 
+/-- Halving keeps two distinct points of the same parity class distinct. -/
+private lemma halve_ne {a b : ℤ × ℤ} (h : parity a = parity b) (hab : a ≠ b) :
+    halve a ≠ halve b := by
+  intro he
+  simpa [he] using (qdist_pos hab).trans_eq (qdist_halve h)
+
 private lemma no_equal_triangle (a b c : ℤ × ℤ) (hab : a ≠ b)
     (h₁ : qdist a b = qdist a c) (h₂ : qdist a b = qdist b c) : False := by
   generalize hn : (qdist a b).toNat = n
@@ -106,10 +112,7 @@ private lemma no_equal_triangle (a b c : ℤ × ℤ) (hab : a ≠ b)
     have hp := qdist_pos hab
     apply ih (qdist (halve a) (halve b)).toNat (by omega) (a := halve a)
       (b := halve b) (c := halve c)
-    · intro he
-      rw [he] at e₁
-      simp only [qdist_self, mul_zero] at e₁
-      omega
+    · exact halve_ne hpar.1 hab
     · omega
     · omega
     · rfl
@@ -163,14 +166,8 @@ private lemma four_qdist (p : Fin 4 → ℤ × ℤ) (hp : Function.Injective p)
       refine ih (qdist (halve (p 0)) (halve (p 1))).toNat (by omega)
         (halve ∘ p) ?_ (r / 2) (s / 2) ?_ rfl
       · intro i j hij
-        apply hp
-        have e := hhalf i j
-        change halve (p i) = halve (p j) at hij
-        rw [hij] at e
         by_contra hne
-        have := qdist_pos hne
-        simp only [qdist_self, mul_zero] at e
-        omega
+        exact halve_ne ((hall i).trans (hall j).symm) (hp.ne hne) hij
       · intro i j hij
         have e := hhalf i j
         change qdist (halve (p i)) (halve (p j)) = r / 2 ∨

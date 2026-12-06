@@ -24,7 +24,7 @@ so all $\tilde q_k$ can be computed recursively. The restriction $\sigma_2 = \do
 
 ## Depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../k-allele-wright-fisher-generator.md)
 
 ## Expansion
 

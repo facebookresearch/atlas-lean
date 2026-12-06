@@ -3,6 +3,7 @@
 Laws on countable sets, with their mass functions, moments and tails: discrete uniform, binomial, Poisson binomial, hypergeometric, multinomial, negative binomial and beta-binomial laws, and expectation under a probability mass function.
 
 - [Finite laws from real point masses](finite-laws-from-real-point-masses/README.md)
+- [Geometric distribution](geometric-distribution/README.md)
 - [Variance of the binomial distribution](binomial-distribution/README.md)
 - [Convolution of discrete log-concave distributions](convolution-of-discrete-log-concave-distribution/README.md)
 - [Discrete uniform distribution](discrete-uniform-distribution/README.md)
@@ -26,3 +27,5 @@ Laws on countable sets, with their mass functions, moments and tails: discrete u
 - [Moments, kernels and identifiability of the Poisson law](moments-kernels-and-identifiability-of-the-poiss/README.md)
 - [Binomial formula for the hypergeometric function when $k \le n$](hypergeometric-real-of-le.md)
 - [Multinomial distribution](has-law-fin-histogram.md)
+- [Expectation of a constant plus a function on a finite type](expect-const-add.md)
+- [Expectation under a bind of probability mass functions on finite types](expect-bind.md)

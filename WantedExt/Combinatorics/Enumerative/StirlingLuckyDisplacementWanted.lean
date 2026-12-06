@@ -47,21 +47,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Characterization of extremely lucky Stirling permutations.** Let $w$ be a Stirling
-permutation of order $n$, read as a parking function of length $2n$. Then $w$ has exactly $n$
-lucky cars if and only if the second occurrences of the letters of $w$ appear in decreasing
-order: for all positions $a < b$ such that $w_a$ also occurs before position $a$ and $w_b$ also
-occurs before position $b$, we have $w_b < w_a$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Proposition 2.11 (`jis-2024-24.6.7-prop-17`). -/
-public theorem_wanted stirlingLuckySet_card_eq_iff (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) :
-    (stirlingLuckySet w).card = n ↔
-      ∀ a b : Fin (2 * n), (∃ c < a, w c = w a) → (∃ c < b, w c = w b) → a < b → w b < w a
-
 /-- **Extremely lucky Stirling permutations and Dyck words.** For every natural number $n$, there
 is a bijection between the Stirling permutations $w$ of order $n$ that are extremely lucky, that
 is, whose set $\mathrm{Lucky}(w)$ of lucky cars has exactly $n$ elements, and the Dyck words of
@@ -85,18 +70,6 @@ Corollary 2.14 (`jis-2024-24.6.7-cor-20`). -/
 public theorem_wanted card_extremely_lucky_stirling (n : ℕ) (hn : 1 ≤ n) :
     Nat.card {w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} =
       catalan n
-
-/-- **A second lucky car beyond $n$ is odd.** Let $w = w_1 \cdots w_{2n}$ be a Stirling
-permutation of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car
-of $w$ such that exactly one lucky car of $w$ is smaller than $x$, so that $x$ is the
-second-smallest element of the lucky set $\mathrm{Lucky}(w)$. If $x > n$, then $x$ is odd.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Proposition 3.8 (`jis-2024-24.6.7-prop-28`). -/
-public theorem_wanted stirling_second_lucky_odd (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
-    (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (hxn : n < x) : Odd x
 
 /-- **When $\{1, n - 1, 2n - 2\}$ is an admissible lucky set.** For every integer $n \ge 4$, the
 set $\{1, n - 1, 2n - 2\}$ is an $n$-admissible lucky set if and only if $n$ is even.
