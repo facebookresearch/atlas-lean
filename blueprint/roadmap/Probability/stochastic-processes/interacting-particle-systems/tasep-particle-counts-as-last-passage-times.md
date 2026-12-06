@@ -11,12 +11,10 @@ $$
 ## Depends on
 
 - [Simple exclusion process (SSEP, ASEP, and TASEP)](asymmetric-simple-exclusion-process-definition.md)
-- [Johansson's theorem: Tracy–Widom fluctuations of exponential last-passage percolation](johansson-exponential-last-passage-tracy-widom.md)
 
 ## Proof depends on
 
 - [Simple exclusion process (SSEP, ASEP, and TASEP)](asymmetric-simple-exclusion-process-definition.md)
-- [Johansson's theorem: Tracy–Widom fluctuations of exponential last-passage percolation](johansson-exponential-last-passage-tracy-widom.md)
 
 ## Sources
 
