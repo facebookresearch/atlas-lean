@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedOddTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedFourTermPattern
 public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoPower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsEvenSquare
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetLargePrimePowerLeFive
 
 namespace MetaMathlibExt
 
@@ -127,18 +128,6 @@ Sequences 27 (2024), Article 24.6.6, Theorem 31. -/
 public theorem_wanted weightedConsecutiveConstant_squareSet_oddSquare_le_nine (n : ℕ)
     (hn : 2 ≤ n) (hnOdd : Odd n) (hsquare : IsSquare n) :
     weightedConsecutiveConstant n (squareSet n) ≤ 9
-
-/-- **Square-weighted consecutive constant of $p^r$ for prime $p \ge 7$ and even $r \ge 4$ is at
-most five.** Let $p \ge 7$ be a prime and $r \ge 4$ an even natural number. Write $S(p^r)$ for the
-set of nonzero squares in $\mathbb{Z}_{p^r} = \mathbb{Z}/p^r\mathbb{Z}$ and $C_{S(p^r)}$ for the
-$S(p^r)$-weighted consecutive constant of $\mathbb{Z}_{p^r}$. Then $C_{S(p^r)} \le 5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 34. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_largePrimePower_le_five
-    (p r : ℕ) (hp : p.Prime) (hpSeven : 7 ≤ p) (hrEven : Even r)
-    (hrFour : 4 ≤ r) :
-    weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) ≤ 5
 
 /-- **Square-weighted consecutive constant five for odd squares with a large prime fourth power.**
 Let $n \ge 2$ be an odd perfect square and let $p \ge 7$ be a prime with $p^4 \mid n$. Write $S(n)$
