@@ -14,13 +14,13 @@ so the moment is correct if either nuisance is correct. All expectations here ex
 
 Example: for the average treatment effect with $W = (D,X)$, $D \in \{0,1\}$, $m(W,\gamma) = \gamma(1,X)-\gamma(0,X)$ and propensity $\pi_0(x) = \mathrm{pr}(D = 1 \mid X = x)$, assume overlap, $0 < \pi_0(X) < 1$ almost surely, and $\mathbb E[1/\{\pi_0(X)(1 - \pi_0(X))\}] < \infty$ (for instance $\pi_0$ bounded away from $0$ and $1$). Then the representer $\alpha_0(d,x) = d/\pi_0(x) - (1-d)/(1-\pi_0(x))$ lies in $L_2$, giving the augmented inverse-probability-weighted moment; without such integrability the functional need not be mean-square continuous and the representer need not be square integrable.
 
-## Proof depends on
-
-- [Riesz representation theorem for Hilbert spaces](../../../../../Analysis/hilbert-spaces/riesz-representation-hilbert.md)
-
 ## Expansion
 
 The first equality holds because $\mathbb E[\alpha(W)\{Y-\gamma_0(W)\}] = 0$ for $\alpha \in \Gamma$ by the projection property of $\gamma_0$. For the second, $\mathbb E[m(W,\gamma)] - \mathbb E[m(W,\gamma_0)] = \mathbb E[\alpha_0^{\min}(\gamma - \gamma_0)]$ by linearity and Riesz representation, which cancels against $\mathbb E[\alpha_0^{\min}\{\gamma_0 - \gamma\}]$. Mean-square continuity gives boundedness of the functional, hence existence of the representer.
+
+Proof prerequisites:
+
+- [Riesz representation theorem for Hilbert spaces](../../../../../Analysis/hilbert-spaces/riesz-representation-hilbert.md)
 
 ## Sources
 
