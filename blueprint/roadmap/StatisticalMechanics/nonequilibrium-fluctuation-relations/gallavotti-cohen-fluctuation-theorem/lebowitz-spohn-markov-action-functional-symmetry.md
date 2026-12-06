@@ -40,16 +40,19 @@ $$
 
 ## Depends on
 
-- [Fluctuation theorem for currents via Schnakenberg cycles](../current-fluctuation-theorems/fluctuation-theorem-for-currents-via-schnakenberg-cycles-andrieux-gasp.md): tilted-generator Perron–Frobenius framework for Markov jump currents
+- [Rate matrix](../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md): the rate matrix of the chain with rates $k$
+- [Path law of a finite continuous-time Markov chain with a random start](../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/ctmc-path-measure.md): the path law under which $\mathbb{E}[e^{-\lambda W(t)}]$ is taken
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md): the Perron–Frobenius eigenvalue $e(\lambda)$ of $L(\lambda)$
 - [Large deviation principle for a sequence of measures](../../../Probability/large-deviations/large-deviation-principle/satisfies-ldp.md): large deviation principle for $W(t)/t$
 
 ## Proof depends on
 
-- [Fluctuation theorem for currents via Schnakenberg cycles](../current-fluctuation-theorems/fluctuation-theorem-for-currents-via-schnakenberg-cycles-andrieux-gasp.md): Feynman–Kac relation between $\mathbb{E}[e^{-\lambda W(t)}]$ and $e^{t L(\lambda)}$
+- [Feynman–Kac formula for the generating function of chord currents](../current-fluctuation-theorems/feynman-kac-formula-for-the-generating-function-of-chord-currents.md): Feynman–Kac relation between $\mathbb{E}[e^{-\lambda W(t)}]$ and $e^{t L(\lambda)}$
 - [Gärtner–Ellis theorem (differentiable case)](../../../Probability/large-deviations/satisfies-ldp-of-tendsto-scaled-cgf.md): the large deviation principle for $W(t)/t$ from $e(\lambda)$, and Legendre duality from $e(\lambda) = e(1 - \lambda)$ to $\hat{e}(-w) - \hat{e}(w) = w$
 
 ## Background
 
+- [Fluctuation theorem for currents via Schnakenberg cycles](../current-fluctuation-theorems/fluctuation-theorem-for-currents-via-schnakenberg-cycles-andrieux-gasp.md): the Schnakenberg-cycle fluctuation theorem for Markov jump currents
 - [Crooks fluctuation theorem for work between equilibrium ensembles](../jarzynski-and-crooks-relations/crooks-fluctuation-theorem.md): finite-time driven Markov work fluctuation theorem (Crooks)
 - [Jarzynski nonequilibrium work equality for isolated Hamiltonian dynamics](../jarzynski-and-crooks-relations/jarzynski-nonequilibrium-work-equality.md): Hamiltonian Jarzynski work equality
 
