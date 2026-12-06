@@ -22882,6 +22882,7 @@
   "WantedExt/Biology/HierarchicalMethylationIdentifiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/HierarchicalPoissonContactsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/IBDHaplotypeScoreWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
+  "WantedExt/Biology/ImperfectTestingQuarantineWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation matrix and the basic reproduction number"},
   "WantedExt/Biology/IndependentGammaRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/IntergeneIndelImbalanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
   "WantedExt/Biology/InvariantSubspaceCoarseGrainingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
