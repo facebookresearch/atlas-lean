@@ -16,13 +16,11 @@ with $p \in \mathrm{AP}$, $x \in \mathrm{Var}$, $o \in \mathrm{Obs}$, $a \in \ma
 
 The *model-checking problem* for $\mathrm{SL}_{ii}$ takes a sentence $\Phi$ and a finite structure $\mathcal{G}$ (with the sets $\mathrm{AP}$, $\mathrm{Ag}$, $\mathrm{Var}$, $\mathrm{Obs}$ part of the input) and asks whether $\mathcal{G} \models \Phi$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strategy logic](strategy-logic.md)
-
-## Proof depends on
-
-None.
 
 ## Remarks
 
