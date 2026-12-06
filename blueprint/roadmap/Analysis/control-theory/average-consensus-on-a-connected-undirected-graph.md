@@ -9,7 +9,9 @@ Let $G$ be a finite loopless undirected multigraph on the vertices $1, \dots, n$
 
 **Proof.** $\mathbf{1}^\top L = 0$ because $L$ is symmetric and $L\mathbf{1} = 0$, which gives part 1 and shows that $\mathbf{1}^\top\delta(t) = 0$. Since $\dot\delta = -L\delta$, $\frac{d}{dt}\|\delta\|^2 = -2\delta^\top L\delta \le -2\lambda_2\|\delta\|^2$, because $\delta \perp \mathbf{1}$ and $\lambda_2$ is the minimum of the Rayleigh quotient of $L$ on the vectors orthogonal to the constants. Grönwall's inequality gives part 3, and part 2 follows when $\lambda_2 > 0$. For part 4, the Laplacian is block diagonal over the components, and part 1 applied to each block shows that each component average is conserved.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Constants are in the kernel of the Laplacian](../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-one.md): $L\mathbf{1} = 0$
 - [$\lambda_2$ bounds the Rayleigh quotient on vectors orthogonal to the constants](../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity-mul-le.md): $\delta^\top L\delta \ge \lambda_2\|\delta\|^2$ for $\delta \perp \mathbf{1}$
