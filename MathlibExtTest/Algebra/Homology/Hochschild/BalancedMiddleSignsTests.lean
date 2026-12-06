@@ -49,8 +49,10 @@ private def readTails : (T ⊗[R] T) →ₗ[R] R :=
 
 private theorem read_tails : readTails (word ⊗ₜ[R] word) = 1 := by
   unfold readTails
-  rw [LinearMap.comp_apply, TensorProduct.map_tmul, tail_word, TensorProduct.lid_tmul]
-  simp
+  rw [LinearMap.comp_apply, TensorProduct.map_tmul, tail_word]
+  change (TensorProduct.lid R R) ((1 : R) ⊗ₜ[R] (1 : R)) = 1
+  rw [TensorProduct.lid_tmul]
+  exact one_smul _ _
 
 private def readB : B →ₗ[R] R :=
   ((TensorProduct.lid R R).toLinearMap.comp
@@ -59,12 +61,19 @@ private def readB : B →ₗ[R] R :=
         R R U 1 1).toLinearMap
 
 private theorem read_b (a : R) (m : U) : readB (b a m) = a * m.down := by
-  unfold readB b
-  rw [LinearMap.comp_apply,
-    ModuleCat.Algebra.Hochschild.Symmetric.balancedCoefficientShuffleEquiv_tmul,
-    LinearMap.comp_apply, TensorProduct.map_tmul, read_tails, TensorProduct.lid_tmul]
-  change (a * m.down) * (1 : R) = a * m.down
-  exact mul_one _
+  have he := ModuleCat.Algebra.Hochschild.Symmetric.balancedCoefficientShuffleEquiv_tmul
+    R R U 1 1 (ULift.up a : U) m word word
+  have h := congrArg (fun z : U ⊗[R] (T ⊗[R] T) =>
+    (TensorProduct.lid R R)
+      (TensorProduct.map (ULift.moduleEquiv : U ≃ₗ[R] R).toLinearMap readTails z)) he
+  change readB (b a m) =
+    (TensorProduct.lid R R)
+      (TensorProduct.map (ULift.moduleEquiv : U ≃ₗ[R] R).toLinearMap readTails
+        ((a • m) ⊗ₜ[R] (word ⊗ₜ[R] word))) at h
+  rw [TensorProduct.map_tmul, read_tails] at h
+  change readB (b a m) = (TensorProduct.lid R R) ((a * m.down) ⊗ₜ[R] (1 : R)) at h
+  rw [TensorProduct.lid_tmul] at h
+  exact h.trans (mul_one _)
 
 example : b (2 : R) (ULift.up 1 : U) ≠ 0 ∧
     b 1 ((2 : R) • (ULift.up 1 : U)) ≠ 0 ∧
@@ -83,7 +92,8 @@ example : b (2 : R) (ULift.up 1 : U) ≠ 0 ∧
     have h := ModuleCat.Algebra.Hochschild.Symmetric.algebraMiddleHead_signed_cancel
       R R U 1 1 (2 : R) (ULift.up 1 : U) word word
     simpa only [show (-1 : ℤ) ^ (1 + 1) = 1 by decide,
-      show (-1 : ℤ) ^ 1 = -1 by decide, one_smul, neg_one_smul, sub_eq_add_neg] using h
+      show (-1 : ℤ) ^ 1 = -1 by decide, one_zsmul, neg_one_zsmul,
+      one_smul, neg_one_smul, TensorProduct.neg_tmul, sub_eq_add_neg] using h
 
 example : readB (ModuleCat.Algebra.Hochschild.Symmetric.algebraDeconcatCut R R U 1 1
     ((ULift.up 2 : U) ⊗ₜ[R] PiTensorProduct.tprod R

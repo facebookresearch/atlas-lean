@@ -409,7 +409,10 @@ private lemma pairing_five :
     · subst q
       apply ModuleCat.hom_ext
       apply TensorProduct.ext
-      intro x y
+      apply LinearMap.ext
+      intro x
+      apply LinearMap.ext
+      intro y
       obtain ⟨r, rfl⟩ := sourceValue_surjective x
       obtain ⟨s, rfl⟩ := sourceValue_surjective y
       change (pairAt (pairing 2) 1 1 2 rfl).hom
