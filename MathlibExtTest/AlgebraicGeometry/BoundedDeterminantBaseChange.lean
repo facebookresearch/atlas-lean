@@ -14,7 +14,8 @@ import Mathlib.Data.ZMod.Basic
 
 open CategoryTheory CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry.BoundedProjectiveDeterminants
-open WantedExt.AlgebraicGeometry.GlobalBoundedDeterminants
+open MathlibExt.AlgebraicGeometry.AffineDerivedCoefficientModules
+open MathlibExt.AlgebraicGeometry.BoundedDeterminantBaseChange
 
 private theorem memDegrees {R : CommRingCat} (C : Complex R) (i : ℤ) :
     i ∈ degrees R C ↔ ¬ IsZero (C.cochain.X i) := by
@@ -68,3 +69,10 @@ example : degrees (CommRingCat.of (ZMod 1)) (scalarPresentation toZero oneTerm).
   let M := (scalarPresentation toZero oneTerm).target.cochain.X i
   let : Subsingleton M := Module.subsingleton (ZMod 1) M
   exact ModuleCat.isZero_of_subsingleton M
+
+-- Over the identity ring map, the degree-zero comparison of the one-term integer complex fixes the
+-- generator `1 ⊗ (1)` of `ℤ ⊗ ℤ`, as it fixes every element: it is the identity, not another
+-- automorphism such as negation.
+example (x : (scalarComplex (𝟙 (CommRingCat.of ℤ)) oneTerm.cochain).X 0) :
+    ((scalarPresentation (𝟙 (CommRingCat.of ℤ)) oneTerm).cochain.hom.f 0) x = x :=
+  scalarPresentation_cochain_apply _ _ 0 x
