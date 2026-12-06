@@ -84,14 +84,9 @@ private theorem cappedEqualRevenueLaw_real_Ici_eq (hH : 1 ≤ H) (p : ℝ) :
   · rw [← compl_Iio, measureReal_compl measurableSet_Iio, probReal_univ,
       cappedEqualRevenueLaw_real_Iio_of_lt (not_le.mp h2), sub_self]
 
-/-- **Revenue curve of bidder `0`.** For a cap `H ≥ 1` and `q ∈ [0, 1]`, the raw revenue curve
-`revenueCurve (cappedEqualRevenueLaw H) q = q · quantilePrice q` is `min (H q) 1`. For
-`0 < q ≤ 1 / H` the price of quantile `q` is the highest value `H`, and the curve is `H q`; posting
-`H` sells with probability exactly `1 / H` (the atom at `H`), so for `q < 1 / H` the value `H q`
-is the revenue of posting `H` with probability `H q` and making no offer otherwise, not the
-expected receipt `1` of posting `H`. For `1 / H ≤ q ≤ 1` the quantile price is `1 / q`, which sells
-with probability exactly `q`. At `q = 0` the curve is `0`: the price of quantile `0` is `0` by the
-real-supremum convention, not `H`. -/
+/-- **Revenue curve of bidder `0`.** For a cap `H ≥ 1` and any `q ∈ [0, 1]`, the raw
+revenue curve of `cappedEqualRevenueLaw H` is `min (H q) 1`. This includes the value `0` at
+`q = 0`. -/
 theorem revenueCurve_cappedEqualRevenueLaw (hH : 1 ≤ H) {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
     revenueCurve (cappedEqualRevenueLaw H) q = min (H * q) 1 := by
   have hH0 : 0 < H := by linarith
@@ -152,8 +147,8 @@ private theorem cappedEqualRevenueLaws_Iio_zero (hH : 1 ≤ H) (i : Fin 2) :
 `1 / H` at the highest value `H`) and bidder `1` the value `1`. Let `R i` be their raw revenue
 curves `q ↦ q · sSup {v | q ≤ (ν i).real [v, ∞)}`, which are `min (H q) 1` and `q` on `[0, 1]`.
 Over quantiles `q` with `q 0, q 1 ≥ 0` and `q 0 + q 1 ≤ 1`, the values `R 0 (q 0) + R 1 (q 1)`
-have greatest element `2 - 1 / H`, attained at `q 0 = 1 / H` and `q 1 = 1 - 1 / H`. This is the
-computation of the course notes, Unit 7, Problem 7.5. -/
+have greatest element `2 - 1 / H`. The proof uses the feasible vector
+`(1 / H, 1 - 1 / H)` (course notes, Unit 7, Problem 7.5). -/
 theorem isGreatest_exAnteValues_cappedEqualRevenue (hH : 1 ≤ H) :
     IsGreatest
       (exAnteValues fun i q => q * sSup {v | q ≤ (cappedEqualRevenueLaws H i).real (Ici v)})
@@ -248,8 +243,8 @@ bidder `1` the value `1` (carried by `{1}`), independently. Consider a mechanism
 allocation rule `p`, `p t i ∈ [0, 1]` and `∑ i, p t i ≤ 1` at every profile, and payments `x` with
 each `t ↦ x t i` integrable under the product law. If its interim rules are incentive compatible
 for every report and type in the bidder's carrier, and every type in the carrier has a nonnegative
-interim utility, its expected revenue is at most `2 - 1 / H`. No condition is imposed at reports or
-types outside the carriers. -/
+interim utility, its expected revenue is at most `2 - 1 / H`. No incentive or participation
+condition is imposed at reports or types outside the carriers. -/
 theorem integral_sum_payment_le_cappedEqualRevenue_carrier (hH : 1 ≤ H)
     {p x : (Fin 2 → ℝ) → Fin 2 → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (hfeas : ∀ t, ∑ i, p t i ≤ 1)
@@ -365,8 +360,9 @@ bidder `1` the value `1`, independently. Then `2 - 1 / H` is the greatest expect
 mechanisms with a measurable allocation rule `p`, `p t i ∈ [0, 1]` and `∑ i, p t i ≤ 1` at every
 profile, payments `x` with each `t ↦ x t i` integrable under the product law, interim rules
 incentive compatible for all types and reports in `[0, ∞)`, and a nonnegative interim utility at
-type `0`. It is attained by posting the price `H` to bidder `0` and, only if bidder `0` refuses,
-the price `1` to bidder `1` (course notes, Unit 7, Problem 7.5). -/
+type `0`. At a report whose payment slice is not integrable, its interim payment is zero by
+convention. The proof attains the bound by posting `H` to bidder `0` and, only on refusal,
+`1` to bidder `1` (course notes, Unit 7, Problem 7.5). -/
 theorem isGreatest_cappedEqualRevenue_revenue (hH : 1 ≤ H) :
     IsGreatest {r : ℝ | ∃ p x : (Fin 2 → ℝ) → Fin 2 → ℝ,
       (∀ i, Measurable fun t => p t i) ∧ (∀ t i, p t i ∈ Icc (0 : ℝ) 1) ∧
@@ -453,7 +449,8 @@ theorem isGreatest_cappedEqualRevenue_revenue_carrier (hH : 1 ≤ H) :
 of `isGreatest_cappedEqualRevenue_revenue`, have least upper bound `2`, and no cap attains `2`.
 Since the best anonymous price and the best anonymous reserve of each instance earn `1`
 (`cappedEqualRevenue_exact_benchmarks`), these are also the ratios of the optimum to either
-benchmark. This is a statement about this family only (course notes, Unit 9, Problem 9.5). -/
+benchmark. Unit 9, Problem 9.5 gives the unattained supremum `2` for `OPT / AR` with `H > 1`.
+The family here also includes `H = 1`, for which the ratio is `1`. -/
 theorem isLUB_cappedEqualRevenue_optimum :
     IsLUB ((fun H : ℝ => 2 - 1 / H) '' Ici 1) 2 ∧
       (2 : ℝ) ∉ (fun H : ℝ => 2 - 1 / H) '' Ici 1 := by
