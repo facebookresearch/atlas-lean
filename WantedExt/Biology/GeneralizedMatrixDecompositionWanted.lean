@@ -13,6 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.LinearAlgebra.Matrix.Basis
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Trace
+public import MathlibExt.LinearAlgebra.Matrix.GeneralizedMatrixDecomposition
 
 /-! # Generalized matrix decomposition and its biplot -/
 
@@ -20,37 +21,17 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 
 namespace WantedExt.Biology.GeneralizedMatrixDecompositionWanted
 
-open Matrix
+open Matrix Matrix.GeneralizedMatrixDecomposition
 open scoped MatrixOrder
 
-/-- The squared loss associated with sample and variable similarity kernels. -/
-noncomputable def weightedSquaredNorm {n p : ℕ} (A : Matrix (Fin n) (Fin p) ℝ)
-    (H : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin p) (Fin p) ℝ) : ℝ :=
-  (A * R * Aᵀ * H).trace
-
-/-- A diagonal nonnegative scaling is represented by its diagonal entries `s`. -/
-def Feasible {n p q : ℕ} (H : Matrix (Fin n) (Fin n) ℝ)
-    (R : Matrix (Fin p) (Fin p) ℝ) (U : Matrix (Fin n) (Fin q) ℝ)
-    (V : Matrix (Fin p) (Fin q) ℝ) (s : Fin q → ℝ) : Prop :=
-  Uᵀ * H * U = 1 ∧ Vᵀ * R * V = 1 ∧ ∀ m, 0 ≤ s m
-
-/-- The rank-at-most-`q` matrix represented by a triple of factors. -/
+/-- The matrix `U diag(s) Vᵀ` of factors `U`, `V` and diagonal entries `s`. -/
 noncomputable def reconstruction {n p q : ℕ} (U : Matrix (Fin n) (Fin q) ℝ)
     (V : Matrix (Fin p) (Fin q) ℝ) (s : Fin q → ℝ) : Matrix (Fin n) (Fin p) ℝ :=
   U * diagonal s * Vᵀ
 
-/-- A feasible triple whose loss is no greater than that of every feasible triple. -/
-noncomputable def GMDSolution {n p q : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
-    (H : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin p) (Fin p) ℝ)
-    (U : Matrix (Fin n) (Fin q) ℝ) (V : Matrix (Fin p) (Fin q) ℝ)
-    (s : Fin q → ℝ) : Prop :=
-  Feasible H R U V s ∧
-    ∀ (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
-      (s' : Fin q → ℝ), Feasible H R U' V' s' →
-      weightedSquaredNorm (X - reconstruction U V s) H R ≤
-        weightedSquaredNorm (X - reconstruction U' V' s') H R
-
-/-- Orthonormal singular triplets with the actual first `q` singular values, indexed from zero. -/
+/-- `(U₀, V₀, s)` are leading singular triplets of `A`: `U₀ᵀ U₀ = I`, `V₀ᵀ V₀ = I`,
+`A V₀ = U₀ diag(s)`, `Aᵀ U₀ = V₀ diag(s)`, and `s m` is the `m`-th singular value of `A`, indexed
+from zero. -/
 noncomputable def LeadingTriplets {n p q : ℕ} (A : Matrix (Fin n) (Fin p) ℝ)
     (U₀ : Matrix (Fin n) (Fin q) ℝ) (V₀ : Matrix (Fin p) (Fin q) ℝ)
     (s : Fin q → ℝ) : Prop :=
@@ -58,7 +39,8 @@ noncomputable def LeadingTriplets {n p q : ℕ} (A : Matrix (Fin n) (Fin p) ℝ)
     A * V₀ = U₀ * diagonal s ∧ Aᵀ * U₀ = V₀ * diagonal s ∧
     ∀ m, s m = (Matrix.toEuclideanLin A).singularValues m.val
 
-/-- Distinctness is required only among positive singular values. -/
+/-- The positive singular values of `A` are pairwise distinct: two indices with the same positive
+singular value are equal. -/
 noncomputable def DistinctPositiveSingularValues {n p : ℕ}
     (A : Matrix (Fin n) (Fin p) ℝ) : Prop :=
   ∀ a b : ℕ, 0 < (Matrix.toEuclideanLin A).singularValues a →
@@ -66,7 +48,9 @@ noncomputable def DistinctPositiveSingularValues {n p : ℕ}
     (Matrix.toEuclideanLin A).singularValues a =
       (Matrix.toEuclideanLin A).singularValues b → a = b
 
-/-- The same permutation and sign act on matching columns of both factors. -/
+/-- Factor triples `(U, V, s)` and `(U', V', s')` are equivalent when one permutation `π` of the
+components and signs `ε m = ±1` give `U' i m = ε m * U i (π m)`, `V' j m = ε m * V j (π m)` and
+`s' m = s (π m)`. -/
 def EquivalentComponents {n p q : ℕ} (U : Matrix (Fin n) (Fin q) ℝ)
     (V : Matrix (Fin p) (Fin q) ℝ) (s : Fin q → ℝ)
     (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
@@ -77,21 +61,23 @@ def EquivalentComponents {n p q : ℕ} (U : Matrix (Fin n) (Fin q) ℝ)
     (∀ j m, V' j m = ε m * V j (π m)) ∧
     ∀ m, s' m = s (π m)
 
-/-- Linear projection used for both observed and new samples. -/
+/-- The biplot projection onto components `a` and `b`: `x ↦ (∑ⱼ xⱼ V j a, ∑ⱼ xⱼ V j b)`, used for
+both observed and new samples. -/
 noncomputable def biplotProjection {p q : ℕ} (V : Matrix (Fin p) (Fin q) ℝ)
     (a b : Fin q) (x : Fin p → ℝ) : ℝ × ℝ :=
   (∑ j, x j * V j a, ∑ j, x j * V j b)
 
-/-- Centering of sample indices. -/
+/-- The centering matrix `J = I_n − (1/n) 𝟙𝟙ᵀ` on sample indices. -/
 noncomputable def centeringMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   1 - Matrix.of (fun _ _ => (n : ℝ)⁻¹)
 
-/-- The sample similarity kernel obtained by double centering squared dissimilarities. -/
+/-- The sample similarity kernel `−½ J D J` of squared dissimilarities `D`, with `J` the centering
+matrix. -/
 noncomputable def distanceKernel {n : ℕ} (D : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   (- (1 / 2 : ℝ)) • (centeringMatrix n * D * centeringMatrix n)
 
-/-- Squared Euclidean distances between rows of a data matrix. -/
+/-- The squared Euclidean distances between rows of `X`: entry `(i, k)` is `∑ⱼ (X i j − X k j)²`. -/
 noncomputable def squaredRowDistances {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of (fun i k => ∑ j, (X i j - X k j) ^ 2)
@@ -124,7 +110,7 @@ public theorem_wanted generalizedMatrixDecomposition_biplot
     (hcenter : ∀ j, ∑ i, X i j = 0) (hrank : X.rank = K) (hq : q ≤ K)
     (hH : H.PosSemidef) (hR : R.PosSemidef) :
     distanceKernel (squaredRowDistances X) = X * Xᵀ ∧
-    (∀ A : Matrix (Fin n) (Fin p) ℝ, 0 ≤ weightedSquaredNorm A H R) ∧
+    (∀ A : Matrix (Fin n) (Fin p) ℝ, 0 ≤ weightedFrobSq H R A) ∧
     (H.PosDef → R.PosDef →
       let A := CFC.sqrt H * X * CFC.sqrt R
       (∃ (U₀ : Matrix (Fin n) (Fin q) ℝ) (V₀ : Matrix (Fin p) (Fin q) ℝ)
@@ -133,17 +119,17 @@ public theorem_wanted generalizedMatrixDecomposition_biplot
         (s : Fin q → ℝ), LeadingTriplets A U₀ V₀ s →
         let U := (CFC.sqrt H)⁻¹ * U₀
         let V := (CFC.sqrt R)⁻¹ * V₀
-        GMDSolution X H R U V s ∧
-        weightedSquaredNorm (reconstruction U V s) H R = ∑ m, s m ^ 2 ∧
-        weightedSquaredNorm X H R =
-          weightedSquaredNorm (X - reconstruction U V s) H R + ∑ m, s m ^ 2 ∧
+        IsGMDSolution H R X U s V ∧
+        weightedFrobSq H R (reconstruction U V s) = ∑ m, s m ^ 2 ∧
+        weightedFrobSq H R X =
+          weightedFrobSq H R (X - reconstruction U V s) + ∑ m, s m ^ 2 ∧
         (DistinctPositiveSingularValues A →
           ∀ (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
-            (s' : Fin q → ℝ), GMDSolution X H R U' V' s' →
+            (s' : Fin q → ℝ), IsGMDSolution H R X U' s' V' →
             EquivalentComponents U V s U' V' s') ∧
-        (H = 1 → R = 1 → GMDSolution X 1 1 U₀ V₀ s)) ∧
+        (H = 1 → R = 1 → IsGMDSolution 1 1 X U₀ s V₀)) ∧
     (∀ (U : Matrix (Fin n) (Fin q) ℝ) (V : Matrix (Fin p) (Fin q) ℝ)
-        (s : Fin q → ℝ), GMDSolution X H 1 U V s → Antitone s →
+        (s : Fin q → ℝ), IsGMDSolution H 1 X U s V → Antitone s →
       (∑ m, s m ^ 2) = ∑ j, ∑ m, V j m ^ 2 * s m ^ 2 ∧
       ∀ htwo : 2 ≤ q,
         let a := Fin.castLE htwo (0 : Fin 2)
@@ -155,21 +141,21 @@ public theorem_wanted generalizedMatrixDecomposition_biplot
         (∀ j, biplotProjection V a b (Pi.single j 1) = (V j a, V j b)) ∧
         (∀ x : Fin p → ℝ, biplotProjection V a b x =
           (∑ j, x j * V j a, ∑ j, x j * V j b)) ∧
-        GMDSolution X H 1 U₂ V₂ s₂ ∧
-        (0 < weightedSquaredNorm X H 1 →
-          (weightedSquaredNorm X H 1 -
-              weightedSquaredNorm (X - reconstruction U₂ V₂ s₂) H 1) /
-              weightedSquaredNorm X H 1 =
+        IsGMDSolution H 1 X U₂ s₂ V₂ ∧
+        (0 < weightedFrobSq H 1 X →
+          (weightedFrobSq H 1 X -
+              weightedFrobSq H 1 (X - reconstruction U₂ V₂ s₂)) /
+              weightedFrobSq H 1 X =
             (s a ^ 2 + s b ^ 2) / (X * Xᵀ * H).trace ∧
           0 ≤ (s a ^ 2 + s b ^ 2) / (X * Xᵀ * H).trace ∧
           (s a ^ 2 + s b ^ 2) / (X * Xᵀ * H).trace ≤ 1)) ∧
     (∀ (U : Matrix (Fin n) (Fin q) ℝ) (V : Matrix (Fin p) (Fin q) ℝ)
         (s : Fin q → ℝ), X = reconstruction U V s →
       Uᵀ * H * U = 1 → Vᵀ * V = 1 →
-      weightedSquaredNorm X H 1 = ∑ m, s m ^ 2 ∧
-      weightedSquaredNorm X H 1 = ∑ j, ∑ m, V j m ^ 2 * s m ^ 2 ∧
-      (0 < weightedSquaredNorm X H 1 →
-        (∀ j, 0 ≤ (∑ m, V j m ^ 2 * s m ^ 2) / weightedSquaredNorm X H 1) ∧
-        (∑ j, (∑ m, V j m ^ 2 * s m ^ 2) / weightedSquaredNorm X H 1) = 1))
+      weightedFrobSq H 1 X = ∑ m, s m ^ 2 ∧
+      weightedFrobSq H 1 X = ∑ j, ∑ m, V j m ^ 2 * s m ^ 2 ∧
+      (0 < weightedFrobSq H 1 X →
+        (∀ j, 0 ≤ (∑ m, V j m ^ 2 * s m ^ 2) / weightedFrobSq H 1 X) ∧
+        (∑ j, (∑ m, V j m ^ 2 * s m ^ 2) / weightedFrobSq H 1 X) = 1))
 
 end WantedExt.Biology.GeneralizedMatrixDecompositionWanted
