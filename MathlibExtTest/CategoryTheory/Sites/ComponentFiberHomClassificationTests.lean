@@ -174,4 +174,45 @@ example :
       (f.hom.app (op 1) liftZero : Bool)) (specifiedFiberMap_ι zeroComponent)
   exact h.trans (hlabel.trans flag_zero)
 
+-- Start instead from a morphism defined on sections, not from component data. It gives the
+-- opposite Boolean labels to the morphism obtained from the independently specified fibers.
+private def directMap : F ⟶ G :=
+  ⟨{ app := fun U ↦ TypeCat.ofHom (fun x : Fin (2 - U.unop) ↦ decide (x.val = 1))
+     naturality := by intro U V f; ext x; rfl }⟩
+
+example : ¬ Function.Surjective (fun x ↦ directMap.hom.app (op 1) x) := by
+  intro h
+  obtain ⟨x, hx⟩ := h true
+  have hzero : (x : Fin 1).val = 0 := Nat.lt_one_iff.mp (x : Fin 1).isLt
+  change decide ((x : Fin 1).val = 1) = true at hx
+  simp [hzero] at hx
+
+private noncomputable def classifiedThenGlued : F ⟶ G :=
+  (Sheaf.componentFiberHomEquiv trivialNat F G).symm
+    (Sheaf.componentFiberHomEquiv trivialNat F G directMap)
+
+private theorem classifiedThenGlued_eq : classifiedThenGlued = directMap :=
+  (Sheaf.componentFiberHomEquiv trivialNat F G).symm_apply_apply directMap
+
+-- The sheaf-map round trip reads false on the restriction of the actual lift over one.
+example : classifiedThenGlued.hom.app (op 0)
+    ((Sheaf.componentFiberι trivialNat F zeroComponent).hom.app (op 0)
+      ((Sheaf.componentFiber trivialNat F zeroComponent).obj.map step.op liftZero)) = false := by
+  have hi : (Sheaf.componentFiberι trivialNat F zeroComponent).hom.app (op 1) liftZero = zeroAtOne :=
+    congrArg Subtype.val
+      ((Sheaf.componentFiberSectionEquiv trivialNat F zeroComponent (op 1)).apply_symm_apply
+        ⟨zeroAtOne, zeroAtOne_component⟩)
+  let s := (Sheaf.componentFiberι trivialNat F zeroComponent).hom.app (op 0)
+    ((Sheaf.componentFiber trivialNat F zeroComponent).obj.map step.op liftZero)
+  have hs : s = zeroAtZero := by
+    exact (ConcreteCategory.congr_hom
+      ((Sheaf.componentFiberι trivialNat F zeroComponent).hom.naturality step.op) liftZero).trans
+        (congrArg (F.obj.map step.op) hi)
+  have readback := congrArg (fun f : F ⟶ G ↦ (f.hom.app (op 0) s : Bool)) classifiedThenGlued_eq
+  exact readback.trans (congrArg (fun x : F.obj.obj (op 0) ↦ (directMap.hom.app (op 0) x : Bool)) hs)
+
+-- The other section over zero retains the distinct label true after the same round trip.
+example : classifiedThenGlued.hom.app (op 0) oneAtZero = true :=
+  congrArg (fun f : F ⟶ G ↦ (f.hom.app (op 0) oneAtZero : Bool)) classifiedThenGlued_eq
+
 end CategoryTheory.ComponentFiberHomClassificationTests
