@@ -1,4 +1,4 @@
-# One step of the linear-time Tseitin builder
+# One step of the accumulating Tseitin builder
 
 Let $c$ map a gate literal and two operand
 literals to a list of clauses, and let $(a, \varphi_A, k_A)$ and $(b, \varphi_B, k_B)$ be the
