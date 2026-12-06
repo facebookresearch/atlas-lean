@@ -676,7 +676,7 @@ def mapHomotopyOfCompatible
           -(h₀.hom (k + 1) k) ≫ (inl uL).v k m (by omega) ≫ a := by
         intro m k hk R a
         subst k
-        simpa only [Category.assoc] using
+        simpa only [Preadditive.neg_comp, Category.assoc] using
           mapCompatibleHomotopyHom_inl_assoc uK uL h₀ h₁ (m + 1) m a
       simp only [Preadditive.comp_add]
       rw [hInlF, hInlG,
