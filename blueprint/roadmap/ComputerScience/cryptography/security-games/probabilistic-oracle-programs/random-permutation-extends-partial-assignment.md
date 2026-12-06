@@ -6,7 +6,9 @@ Let $\alpha$ be a finite set with $N$ elements, let $x_1, \dots, x_k$ be distinc
 
 If the $y_i$ are distinct, the permutations extending the assignment correspond to permutations of the remaining $N-k$ elements, giving $(N-k)! = N!/(N)_k$; otherwise there are none.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Lazy random permutation](../lazy-sampling-and-the-prp-prf-switching-lemma/lazy-rp.md)
 

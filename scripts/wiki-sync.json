@@ -33315,6 +33315,7 @@
 "Cslib.Crypto.Framework.LazySampling.permEv": "c853e0f6f385644e",
 "Cslib.Crypto.Framework.LazySampling.permTable_of_mem_support_lazyRP": "90993174d9852e0e",
 "Cslib.Crypto.Framework.LazySampling.permutation_extension_count_and_probability": "32127844f6345508",
+"Cslib.Crypto.Framework.LazySampling.randomPermutationExtendsPartialAssignment": "2265c851fe952ef5",
 "Cslib.Crypto.Framework.LazySampling.rfStep": "400f18778fa11653",
 "Cslib.Crypto.Framework.LazySampling.rfStep_map_fst_of_none": "c3fd2bdbe3edb00f",
 "Cslib.Crypto.Framework.LazySampling.rfStep_of_none": "a99eb9ffc4f7e68c",
