@@ -34172,6 +34172,7 @@
 "Cslib.Crypto.Privacy.laplaceMechanism_pi_differentiallyPrivate": "73a7f427cc19271d",
 "Cslib.Crypto.Privacy.maxColumnL2Norm": "a77ec41fa19da610",
 "Cslib.Crypto.Privacy.optUtility": "e06772e2d55dad15",
+"Cslib.Crypto.Privacy.queryMatrix_l1_sensitivity": "ae6c5af2f0f5b394",
 "Cslib.Crypto.Privacy.query_matrix_l1_sensitivity": "0613543e0357952f",
 "Cslib.Crypto.Privacy.rowL2Adj": "ebc80ffa422f5d98",
 "Cslib.Crypto.Privacy.row_adjacent_frobenius_le_max_column_norm": "e4cb0ba191498ae1",

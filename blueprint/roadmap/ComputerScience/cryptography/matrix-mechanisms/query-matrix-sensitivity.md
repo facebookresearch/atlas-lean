@@ -12,11 +12,13 @@ the largest $\ell_1$ norm of a column of $Q$. Count vectors are viewed in $\math
 
 If $x' = x \pm e_j$, then $Qx - Qx' = \mp Q e_j$, the $j$-th column of $Q$ up to sign. Taking the maximum over $j$ gives the formula.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Neighbouring histograms](../differential-privacy/histogram-adj.md)
 
-## Proof depends on
+Proof prerequisites:
 
 No further prerequisites: the proof uses only the definition of $\Delta_Q$ and of the $\ell_1$ norm.
 
