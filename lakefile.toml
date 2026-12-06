@@ -1,7 +1,7 @@
 name = "atlas"
 version = "0.1.0"
 keywords = ["math", "formalization"]
-defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"]
+defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt", "FormalizedPapers"]
 testDriver = "MathlibExtTest"
 
 [leanOptions]
@@ -52,6 +52,12 @@ globs = ["Domains.+"]
 name = "WantedExt"
 globs = ["WantedExt.+"]
 leanOptions = { weak.linter.privateModule = false }
+
+# Formalizations of published specifications and standards, kept under
+# their original project paths.
+[[lean_lib]]
+name = "FormalizedPapers"
+globs = ["FormalizedPapers.+"]
 
 # Tests and diagnostics for MathlibExt. `lake test` builds this library.
 [[lean_lib]]

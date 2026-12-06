@@ -75,6 +75,7 @@ imports `WantedExt`.
 | `PhyslibExt` | Reusable, completed physics developments that extend Physlib | `MathlibExt`, `CSLibExt` |
 | `Domains` | Proved models specific to an application domain | `MathlibExt`, `CSLibExt`, `PhyslibExt` |
 | `WantedExt` | Established results with deferred Lean work | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
+| `FormalizedPapers` | Formalizations of published specifications and standards, under their original project paths; implementation models stay with the specification they model | `CSLibExt` |
 | `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each one mirrors | That library and what it may import |
 
 `WantedExt` states its results as direct `theorem_wanted` or `def_wanted`
@@ -118,7 +119,7 @@ physics literature (`lemma` otherwise).
 - Require focused coverage in the proved library's matching test library
   (`MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, or `DomainsTest`) for
   nontrivial reusable definitions, instances, notation, tactics, executable
-  behavior, or meaningful edge cases.
+  behavior, or meaningful edge cases. FormalizedPapers has no separate test library; its developments carry focused coverage in their Examples modules.
 - Reject `sorry`, `sorryAx`, `admit`, project-declared axioms, `native_decide`,
   unsafe escapes, imports that a [library role](#library-roles) forbids, and
   irreproducible provenance in all root libraries.

@@ -31,7 +31,7 @@ fail() {
 
 reset_fixture() {
   rm -rf "$TMP_ROOT/repo"
-  mkdir -p "$TMP_ROOT/repo"/{CSLibExt,CSLibExtTest,MathlibExt,MathlibExtTest,PhyslibExt,PhyslibExtTest,Domains,DomainsTest,WantedExt,scripts,v1}
+  mkdir -p "$TMP_ROOT/repo"/{CSLibExt,CSLibExtTest,MathlibExt,MathlibExtTest,PhyslibExt,PhyslibExtTest,Domains,DomainsTest,WantedExt,FormalizedPapers,scripts,v1}
   cp "$REPO_ROOT/lakefile.toml" "$TMP_ROOT/repo/"
   cp "$REPO_ROOT/lake-manifest.json" "$TMP_ROOT/repo/"
   cp \
@@ -215,7 +215,7 @@ expect_failure "archived manifest dependency" 'build surface'
 
 reset_fixture
 replace_once \
-  'defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"]' \
+  'defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt", "FormalizedPapers"]' \
   'defaultTargets = ["v1"]'
 expect_failure "archived default target" 'build surface'
 
@@ -362,7 +362,7 @@ if ! PATH="$FAKE_BIN:$PATH" "$REPO_ROOT/scripts/check_diagnostics.sh" \
   cat "$TMP_ROOT/output.log" >&2
   fail "clean compiler diagnostics failed"
 fi
-grep -qx 'build MathlibExt CSLibExt PhyslibExt Domains WantedExt MathlibExtTest CSLibExtTest PhyslibExtTest DomainsTest' "$FAKE_LAKE_LOG" ||
+grep -qx 'build MathlibExt CSLibExt PhyslibExt Domains WantedExt FormalizedPapers MathlibExtTest CSLibExtTest PhyslibExtTest DomainsTest' "$FAKE_LAKE_LOG" ||
   fail "compiler diagnostics built the wrong targets"
 [[ "$(wc -l <"$FAKE_LAKE_LOG")" -eq 1 ]] ||
   fail "compiler diagnostics invoked Lake more than once"
@@ -393,7 +393,7 @@ grep -q 'forbidden compiler diagnostic' "$TMP_ROOT/output.log" ||
   fail "native_decide diagnostic produced the wrong failure"
 
 reset_fixture
-for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
+for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt FormalizedPapers; do
   printf '%s\n' 'def sentinel : Nat := 1' \
     >"$TMP_ROOT/repo/$library/Sentinel.lean"
 done
@@ -406,7 +406,7 @@ fi
 for module in \
   CSLibExt.Sentinel CSLibExtTest.Sentinel \
   MathlibExt.Sentinel MathlibExtTest.Sentinel \
-  PhyslibExt.Sentinel PhyslibExtTest.Sentinel Domains.Sentinel DomainsTest.Sentinel WantedExt.Sentinel; do
+  PhyslibExt.Sentinel PhyslibExtTest.Sentinel Domains.Sentinel DomainsTest.Sentinel WantedExt.Sentinel FormalizedPapers.Sentinel; do
   grep -qx "import $module" "$FAKE_LEAN_INPUT" ||
     fail "axiom input omitted $module"
 done
@@ -417,12 +417,12 @@ fi
 # A pull request audits only the modules whose .olean is missing, new,
 # rewritten or not audited at the restored commit, and only under its policy.
 OLEANS="$TMP_ROOT/repo/.lake/build/lib/lean"
-for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
+for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt FormalizedPapers; do
   mkdir -p "$OLEANS/$library" && : >"$OLEANS/$library/Sentinel.olean"
 done
 # The restored commit has no WantedExt.Sentinel, which left a stale .olean.
 git -C "$TMP_ROOT/repo" init -q && git -C "$TMP_ROOT/repo" add scripts \
-  CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest &&
+  CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest FormalizedPapers &&
   git -C "$TMP_ROOT/repo" -c user.name=t -c user.email=t@t commit -qm restored
 python3 "$TMP_ROOT/repo/scripts/audit_rebuilt_modules.py" record "$TMP_ROOT/restored.json" HEAD
 printf 'x' >"$OLEANS/MathlibExt/Sentinel.olean"
@@ -432,9 +432,9 @@ if ! env PATH="$FAKE_BIN:$PATH" ATLAS_AUDIT_RESTORED="$TMP_ROOT/restored.json" \
   cat "$TMP_ROOT/output.log" >&2
   fail "scoped compiled audit failed"
 fi
-grep -q 'compiled audit: 3 modules rebuilt since the restored build, 3 with their importers, 9 modules in their batches' \
+grep -q 'compiled audit: 3 modules rebuilt since the restored build, 3 with their importers, 10 modules in their batches' \
   "$TMP_ROOT/output.log" || fail "scoped compiled audit found the wrong rebuilt modules"
-[[ "$(grep -c -x 'import [A-Za-z]*\.Sentinel' "$FAKE_LEAN_INPUT")" == 9 ]] ||
+[[ "$(grep -c -x 'import [A-Za-z]*\.Sentinel' "$FAKE_LEAN_INPUT")" == 10 ]] ||
   fail "scoped compiled audit did not run the whole batch"
 PYTHONPATH="$TMP_ROOT/repo/scripts" python3 -c '
 import audit_rebuilt_modules as scoped
@@ -478,13 +478,13 @@ done
 # dependency dump imports, extended to the libraries the compiled audit checks.
 reset_fixture
 cp "$REPO_ROOT/scripts/"{check_declaration_collisions.sh,list_v2_modules.sh} "$TMP_ROOT/repo/scripts/"
-for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
+for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt FormalizedPapers; do
   mkdir -p "$TMP_ROOT/repo/$library/Nested" "$TMP_ROOT/repo/.lake/build/lib/lean/$library/Nested"
   printf '%s\n' 'def sentinel : Nat := 1' >"$TMP_ROOT/repo/$library/Nested/Sentinel.lean"
   : >"$TMP_ROOT/repo/.lake/build/lib/lean/$library/Nested/Sentinel.olean"
 done
 git -C "$TMP_ROOT/repo" init -q
-git -C "$TMP_ROOT/repo" add CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt v1
+git -C "$TMP_ROOT/repo" add CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt FormalizedPapers v1
 # A non-ASCII path is read literally, not as Git's quoted form.
 printf '%s\n' 'def accented : Nat := 1' >"$TMP_ROOT/repo/MathlibExt/Nested/Étale.lean"
 : >"$TMP_ROOT/repo/.lake/build/lib/lean/MathlibExt/Nested/Étale.olean"
@@ -509,7 +509,7 @@ fi
 grep -Eqx 'env lean --run scripts/check_declaration_collisions\.lean .+' "$FAKE_LAKE_LOG" ||
   fail "collision check did not run its Lean checker"
 printf '%s\n' CSLibExt.Nested.Sentinel CSLibExtTest.Nested.Sentinel Domains.Nested.Sentinel \
-  DomainsTest.Nested.Sentinel MathlibExt.Nested.Sentinel MathlibExt.Nested.Étale \
+  DomainsTest.Nested.Sentinel FormalizedPapers.Nested.Sentinel MathlibExt.Nested.Sentinel MathlibExt.Nested.Étale \
   MathlibExtTest.Nested.Sentinel PhyslibExt.Nested.Sentinel PhyslibExtTest.Nested.Sentinel \
   WantedExt.Nested.Sentinel |
   LC_ALL=C sort >"$TMP_ROOT/expected-modules"
