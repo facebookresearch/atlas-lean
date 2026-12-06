@@ -11,13 +11,13 @@
 
 Then SCM applied to $t_1, \dots, t_k$ returns $T$, whatever the order of merging.
 
-## Depends on
-
-- [Robinson–Foulds distance](../../splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
-
 ## Expansion
 
 It suffices to show that no backbone edge receives taxa from two source trees, since then every merge is uniquely determined and collision-free. The backbone on $X$ is fully resolved because all source trees agree with $T$. Fix a backbone edge $e$ and the maximal path $P = v_0, \dots, v_k$ of $T$ whose edges induce the same bipartition of $X$ as $e$; if two source trees contributed to $e$ then $k \ge 2$ and either some subtree $T_i$ hanging off $P$ contains taxa from two different $A_j$, or two adjacent hanging subtrees contain taxa from different $A_j$. In both cases there is a short quartet of $T$ containing $a \in A_j$ and $b \in A_l$ with $j \ne l$, and by hypothesis 3 some $S_i$ contains both, contradicting disjointness of the $A_i$. Divide-and-conquer methods (disk-covering decompositions, and DACTAL's padded recursive decomposition, which splits a current tree at a centroid edge into four parts and adds to each the $p/4$ leaves of every part nearest the edge as the shared set $X$) aim to make subsets small in evolutionary diameter while overlapping enough that all short quartets are covered; refinements of SCM such as SuperFine start from the SCM tree and so inherit the guarantee.
+
+Statement prerequisites:
+
+- [Robinson–Foulds distance](../../splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
 
 ## Sources
 
