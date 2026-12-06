@@ -22854,6 +22854,7 @@
   "WantedExt/Biology/ProportionExpressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/RangeRSIRCriticalProbabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
+  "WantedExt/Biology/ReadDepthMultiplicityWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Assembly graph repeat resolution"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/PrionCompetitiveExclusionWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
   "WantedExt/Biology/SIRPeakWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global behaviour of the SIR model"},
