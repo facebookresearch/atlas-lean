@@ -12,12 +12,14 @@ Equivalently, size-$s$ circuits can be evaluated on any input in space $\sqrt{s}
 
 Pippenger's simulation evaluates a size-$s$ circuit on a multitape Turing machine in time $s\cdot\mathrm{poly}(\log s)$. Recall Williams' theorem that time-$t$ multitape machines run in space $O(\sqrt{t\log t})$, obtained by reducing block-respecting computations to implicit Tree Evaluation and applying the Cook–Mertz procedure; composing the two gives space $\sqrt{s}\,\mathrm{poly}(\log s)$, and the branching program bound follows from the standard conversion of space-$S$ machines to programs of size $2^{O(S)}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Circuit Value Problem](../../../completeness-other-classes/circuit-value-problem/cvp-dec.md)
 - [Deterministic space classes on multi-tape machines](../../time-and-space-classes-on-multi-tape-machines/dspace.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Deterministic time classes on multi-tape machines](../../time-and-space-classes-on-multi-tape-machines/dtime.md)
 
