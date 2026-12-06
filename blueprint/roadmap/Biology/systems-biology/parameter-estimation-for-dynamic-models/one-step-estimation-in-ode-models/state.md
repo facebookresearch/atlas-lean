@@ -1,3 +1,3 @@
 # State
 
-The state space of the ODE.
+The state space `ℝ^d` of the ODE, with the Euclidean norm.
