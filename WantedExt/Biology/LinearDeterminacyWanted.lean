@@ -134,10 +134,10 @@ The first block is indexed by `0`. Block eigenvectors are supplied in `IsFrobeni
 with the source's first-block eigenvector up to positive scaling, and with it (II) implies
 strong positivity of the corresponding full-system eigenvector used in the refinement (neither
 fact is proved here).
-Vector limits are componentwise. The declaration's encoding of the source's setting uses
-bounded classical solutions, continuous at time zero, in the invariant interval.
-“Sufficiently long” is quantified by a length depending on the positive lower seed `η`,
-before quantifying over the translated initial interval and solutions. Extended reals preserve possibly infinite block infima,
+Vector limits are componentwise. The declaration's encoding of the source's setting uses bounded
+classical solutions, continuous at time zero, in the invariant interval. “Sufficiently long” is
+quantified by a length depending on the positive lower seed `η`, before quantifying over the
+translated initial interval and solutions. Extended reals preserve possibly infinite block infima,
 with the usual convention for infima over an empty interior.
 
 Sources: H. F. Weinberger, M. A. Lewis and B. Li, "Analysis of linear determinacy for spread
