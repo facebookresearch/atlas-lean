@@ -1,6 +1,6 @@
 # Number of convex colorings of a rooted binary tree
 
-**Setting.** Let $\mathcal T$ be a rooted phylogenetic tree with $n$ leaves. A $k$-state character on the leaves is a partition of the leaf set into $k$ nonempty classes (colors, up to renaming). It is *convex* (homoplasy-free) if the coloring can be extended to some internal vertices so that each color class induces a connected rooted subgraph. Let $p_k(\mathcal T)$ be the number of convex $k$-colorings of the leaves and $p(\mathcal T)=\sum_{k\ge 1}p_k(\mathcal T)$, whose reciprocal is proposed as a *specificity* score of the tree.
+**Setting.** Let $\mathcal T$ be a rooted phylogenetic tree with $n$ leaves. A $k$-state character on the leaves is a partition of the leaf set into $k$ nonempty classes (colors, up to renaming). It is *convex* (homoplasy-free) if the coloring can be extended to some internal vertices so that each color class induces a connected rooted subgraph. Let $p_k(\mathcal T)$ be the number of convex $k$-colorings of the leaves and $p(\mathcal T)=\sum_{k\ge 1}p_k(\mathcal T)$.
 
 **Theorem.** If $\mathcal T$ is a rooted binary tree with $n$ leaves, then
 

@@ -13,8 +13,7 @@ A `k`-state character on the leaves of a rooted phylogenetic tree `T` with `n` l
 partition of the leaf set into `k` nonempty classes (colors, up to renaming). It is *convex*
 (homoplasy-free) when the coloring can be extended to some internal vertices so that each color
 class induces a connected rooted subgraph. Let `p_k(T)` be the number of convex `k`-colorings of
-the leaves and `p(T) = ∑_{k ≥ 1} p_k(T)`, whose reciprocal is proposed as a *specificity* score
-of the tree.
+the leaves and `p(T) = ∑_{k ≥ 1} p_k(T)`.
 
 **Theorem** (Alexeev and Alekseyev 2016, Theorem 1 in Section 2.1, quoting Steel 1992): if `T`
 is a rooted binary tree with `n` leaves, then `p_k(T) = C(2n-k-1, k-1)` for `1 ≤ k ≤ n`, and
@@ -29,7 +28,7 @@ extensions pairwise disjoint; this is the page's extension formulation, with dis
 blocks made explicit. The counts are `convexColoringCount` (`p_k`) and `convexColoringTotal`
 (`p`, summed over `k ≤ n`; the `k = 0` summand vanishes on the nonempty leaf set of a tree).
 `Nat.fib m` agrees with the page's `F_m` for `m ≥ 1` (`fib 0 = 0`, `fib 1 = fib 2 = 1`).
-The specificity score `1 / p(T)` and the topology-independence remark are context, not stated.
+The topology-independence remark is context, not stated.
 
 Sources: N. Alexeev and M. A. Alekseyev, "Combinatorial scoring of phylogenetic networks",
 arXiv:1602.02841 (2016), doi:10.48550/arXiv.1602.02841, Theorem 1 (Section 2.1); published
@@ -99,7 +98,8 @@ def leafFinset : PlaneTree α → Finset α
   | .leaf a => {a}
   | .node l r => leafFinset l ∪ leafFinset r
 
-/-- The vertex carrying the leaf label `a`. -/
+/-- The vertex carrying the leaf label `a` (leaf labels are assumed distinct; for a repeated
+label, the leftmost leaf). -/
 def leafVert : (t : PlaneTree α) → ∀ (a : α), a ∈ leafFinset t → Vert t
   | .leaf _, _, _ => ()
   | .node l r, a, h =>
@@ -128,8 +128,8 @@ noncomputable def convexColoringTotal (t : PlaneTree α) : ℕ :=
 
 /-- **Number of convex colorings** (Alexeev and Alekseyev 2016, Theorem 1, quoting Steel
 1992, Proposition 1): a rooted binary tree with `n ≥ 1` distinctly labeled leaves has exactly
-`C(2n-k-1, k-1)` convex `k`-colorings for every `1 ≤ k ≤ n`, and exactly `F_{2n-1}` convex
-colorings in total.
+`C(2n-k-1, k-1)` convex `k`-colorings for every `1 ≤ k ≤ n`, and exactly the Fibonacci number
+`F_{2n-1}` (`F_1 = F_2 = 1`) of convex colorings in total.
 
 Source: Alexeev and Alekseyev (2016), Theorem 1. -/
 public theorem_wanted convexColoringCount_eq_choose_and_total_eq_fib (t : PlaneTree α) (n : ℕ)
