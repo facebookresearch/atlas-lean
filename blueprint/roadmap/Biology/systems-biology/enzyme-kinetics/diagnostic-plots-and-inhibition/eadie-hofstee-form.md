@@ -14,17 +14,17 @@ The identity is exact for the rate law. With measured rates both plotted coordin
 
 Undergraduate biochemistry. Unlike the [double-reciprocal form](lineweaver-burk-double-reciprocal-form.md), this plot keeps the whole saturation range on a finite segment, so departures from Michaelis–Menten behaviour are easier to see. The ratio $V/K_m$ read off its $x$-intercept is the quantity that a competitive inhibitor lowers and an uncompetitive inhibitor leaves unchanged.
 
-## Depends on
-
-- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
-
-## Proof depends on
-
-- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
-
 ## Expansion
 
 From $v(K_m+s)=Vs$, divide by $s>0$: $vK_m/s+v=V$. The map $s\mapsto v(s)/s=V/(K_m+s)$ is a strictly decreasing bijection of $(0,\infty)$ onto $(0,V/K_m)$, and on the line $y=V-K_mx$ the point with abscissa $x=V/(K_m+s)$ has ordinate $Vs/(K_m+s)=v(s)$.
+
+Statement prerequisites:
+
+- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
+
+Proof prerequisites:
+
+- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
 
 ## Sources
 
