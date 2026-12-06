@@ -66,12 +66,13 @@ namespace ClaimRecord
 variable {ι : Type*} [Fintype ι]
 
 /-- **Pooled claim record of finitely many classes.** For a nonempty finite type `ι` and claim
-records `r j` of disjoint classes on a common basis, the claim record of their union: earned
-exposure `∑_j e_j`, claim count `∑_j n_j`, and as recorded losses the losses `x_{jk}` of all the
-claims of all the classes, each once, listed in the order given by
-`Fintype.equivFinOfCardEq` on the claims `(j, k)`.
+records `r j`, the claim record with earned exposure `∑_j e_j`, claim count `∑_j n_j`, and as
+recorded losses the losses `x_{jk}` of all the claims `(j, k)` of all the records, each once,
+listed in a fixed enumeration of the claims `(j, k)`; its ratios depend only on its earned
+exposure, claim count and total loss. For disjoint classes observed on a common basis, it is the
+claim record of their union.
 
-Source: derived here. -/
+Source: introduced here. -/
 noncomputable def pooled [Nonempty ι] (r : ι → ClaimRecord) : ClaimRecord where
   exposure := ∑ j, (r j).exposure
   exposure_pos := Finset.sum_pos (fun j _ => (r j).exposure_pos) Finset.univ_nonempty
@@ -113,10 +114,10 @@ private theorem totalLoss_eq_zero (s : ClaimRecord) (h : s.count = 0) : s.totalL
 6. if `n_j = 0` for every `j`, then its frequency and loss cost are `0` and it has no mean
    severity.
 
-The source's version: Werner and Modlin calculate frequency as the number of claims divided by
-the number of exposures, severity as the losses divided by the number of claims, and pure premium
-(loss cost) as the losses divided by the number of exposures, which they also write as frequency
-times severity.
+The source's version: Werner and Modlin write that frequency "is normally calculated as" the
+number of claims divided by the number of exposures, that severity "is calculated as" the losses
+divided by the number of claims, and that pure premium (loss cost) "is calculated as" the losses
+divided by the number of exposures, which they also write as frequency times severity.
 
 Source: G. Werner and C. Modlin, *Basic Ratemaking*, 5th ed., Casualty Actuarial Society (2016),
 ch. 1, "Basic Insurance Ratios": "Frequency" and "Severity", p. 7, and "Pure Premium (or Loss
