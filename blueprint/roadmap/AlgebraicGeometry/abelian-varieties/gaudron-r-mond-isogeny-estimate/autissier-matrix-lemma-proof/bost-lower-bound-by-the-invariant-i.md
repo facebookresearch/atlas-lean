@@ -23,7 +23,7 @@ Faltings' normalization (Autissier's $h_{Fa}$). In the normalization $h(A) = h_F
 
 This is Autissier's Théorème 3.1, which he attributes to Bost and whose proof he refers to the
 appendix of Gaudron and Rémond. There it is
-[Théorème 8.1](bost-theta-integral-bound.md), written with the function $F_\sigma(\tau_\sigma p + q)
+[Théorème 8.1](bost-bound-by-theta-integrals.md), written with the function $F_\sigma(\tau_\sigma p + q)
 = \det(2 y_\sigma)^{1/4} \sum_{n \in \mathbb{Z}^g} \exp\bigl(i\pi\, {}^t(n + p) \tau_\sigma (n + p) +
 2 i \pi\, {}^t n q\bigr)$ of a period matrix $\tau_\sigma$ of $(A_\sigma, L_\sigma)$ in Siegel's
 fundamental domain, $y_\sigma = \operatorname{Im} \tau_\sigma$, as $-\frac{1}{2}\bigl(h(A) +
@@ -33,14 +33,13 @@ in the coordinates $z = \tau_\sigma p + q$ the Haar probability measure of $A_\s
 is $dp \, dq$; Autissier's metric of the cube on the theta section (p. 5), $\lVert s \rVert(z) =
 \det(y_\sigma)^{1/4} \exp\bigl(-\pi\, {}^t(\operatorname{Im} z)\, y_\sigma^{-1}
 (\operatorname{Im} z)\bigr) \lvert \theta_{\tau_\sigma}(z) \rvert$, satisfies $\lvert F_\sigma
-\rvert = 2^{g/4} \lVert s \rVert$; $I$ does not change when the metric is multiplied by a
-constant; and $\int \lvert F_\sigma \rvert^2 \, dp \, dq = 1$ (Gaudron and Rémond, Lemme 8.2 (1),
-pp. 34–35). Hence $I(A_\sigma; L_\sigma) = -\int \log \lvert F_\sigma \rvert \, dp \, dq$, and
-Théorème 8.1 is the bound above. The Lean library proves the relation between the two norms as
-`Siegel.thetaNorm_sq_eq_two_rpow_mul_norm_sq_normalizedTheta`, the normalization as
-`Siegel.integral_norm_sq_normalizedTheta`, and the rest of Lemme 8.2 as
-`Siegel.normalizedTheta_properties_of_mem_fundamentalDomain`; this step gets dependency links once
-the pages of these declarations are written.
+\rvert = 2^{g/4} \lVert s \rVert$ ([the square of the norm of the theta
+function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/theta-norm-sq-eq-two-rpow-mul-norm-sq-no.md));
+$I$ does not change when the metric is multiplied by a constant; and $\int \lvert F_\sigma \rvert^2
+\, dp \, dq = 1$ (Gaudron and Rémond, Lemme 8.2 (1), pp. 34–35; [the `L²` normalization of
+`F_τ`](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-norm-sq-normalized-theta.md)).
+Hence $I(A_\sigma; L_\sigma) = -\int \log \lvert F_\sigma \rvert \, dp \, dq$, and Théorème 8.1 is
+the bound above.
 
 The bound depends only on the complex fibres through $I$, and Gaudron and Rémond deduce from
 Théorème 8.1 [Bost's lower bound](../../stable-faltings-height/bost-lower-bound.md) $h(A) \ge
@@ -56,9 +55,13 @@ Théorème 8.1 [Bost's lower bound](../../stable-faltings-height/bost-lower-boun
 
 ## Proof depends on
 
-- [Bost's bound by integrals of theta functions](bost-theta-integral-bound.md)
+- [Bost's bound by integrals of theta functions](bost-bound-by-theta-integrals.md)
 - [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md),
   for the period matrix $\tau_\sigma$ in Siegel's fundamental domain
+- [The square of the norm of the theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/theta-norm-sq-eq-two-rpow-mul-norm-sq-no.md),
+  for $\lvert F_\sigma \rvert = 2^{g/4} \lVert s \rVert$
+- [The `L²` normalization of `F_τ`](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-norm-sq-normalized-theta.md),
+  for $\int \lvert F_\sigma \rvert^2 \, dp \, dq = 1$
 
 ## Sources
 
