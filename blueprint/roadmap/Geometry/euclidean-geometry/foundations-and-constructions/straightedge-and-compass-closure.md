@@ -16,11 +16,13 @@ Constructions using only circles have a separate [compass-only point closure](co
 
 For the normalized initial set $U=\{(0,0),(1,0)\}$, this definition distinguishes the geometric procedure from the algebraic definition of a [constructible real number](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The ambient plane, lines, circles and the permitted finite operations are specified above.
 
-## Proof depends on
+Proof prerequisites:
 
 None; this page defines the construction model.
 
