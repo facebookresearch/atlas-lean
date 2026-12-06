@@ -12,12 +12,15 @@ import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 public import MathlibExt.NumberTheory.MockThetaCoefficients
+public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
 
 Statements from Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of
-Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72.
+Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72. The statement
+`eulerProduct_p_dissection` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection`.
 
 `f_k = (q^k; q^k)_∞` is `qEulerProduct k`, written `𝔣 k` (the paper's `ℓ_k`). Quotients of
 Euler products use `invOfUnit` (every `f_k`, `k ≥ 1`, has constant coefficient `1`);
@@ -34,32 +37,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **The $p$-dissection of $f_1$.** Let $p \ge 5$ be a prime, let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$ for $k \ge 1$, and let
-$f(a, b) = \sum_{m \in \mathbb{Z}} a^{m(m+1)/2} b^{m(m-1)/2}$ be Ramanujan's general theta
-function. Put $c = (p-1)/6$ if $p \equiv 1 \pmod 6$ and $c = (-p-1)/6$ otherwise. Then, as
-integer power series,
-$$
-f_1 = \sum_{t=-(p-1)/2,\ t \ne c}^{(p-1)/2} (-1)^t q^{(3t^2+t)/2}
-f\bigl(-q^{(3p^2+(6t+1)p)/2}, -q^{(3p^2-(6t+1)p)/2}\bigr) +
-(-1)^c q^{(p^2-1)/24} f_{p^2}.
-$$
-Moreover, $(3t^2 + t)/2 \not\equiv (p^2 - 1)/24 \pmod p$ for every integer $t$ with
-$-(p-1)/2 \le t \le (p-1)/2$ and $t \ne c$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Lemma 2 (`integers-2025-A72-lem-2`). -/
-public theorem_wanted eulerProduct_p_dissection (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) :
-    let c : ℤ := if p % 6 = 1 then ((p : ℤ) - 1) / 6 else (-(p : ℤ) - 1) / 6
-    𝔣 1 =
-        ∑ t ∈ (Finset.Icc (-(((p : ℤ) - 1) / 2)) (((p : ℤ) - 1) / 2)).erase c,
-          (-1) ^ t.natAbs * X ^ ((3 * t ^ 2 + t) / 2).toNat *
-            ramanujanThetaMonomial (-1) ((3 * (p : ℤ) ^ 2 + (6 * t + 1) * p) / 2).toNat
-              ((3 * (p : ℤ) ^ 2 - (6 * t + 1) * p) / 2).toNat +
-          (-1) ^ c.natAbs * X ^ ((p ^ 2 - 1) / 24) * 𝔣 (p ^ 2) ∧
-      ∀ t ∈ (Finset.Icc (-(((p : ℤ) - 1) / 2)) (((p : ℤ) - 1) / 2)).erase c,
-        ¬ (3 * t ^ 2 + t) / 2 ≡ ((p : ℤ) ^ 2 - 1) / 24 [ZMOD p]
 
 /-- **The $p$-dissection of $f_1^3$.** Let $p$ be an odd prime and, for $k \ge 1$, let
 $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series,
