@@ -2154,6 +2154,7 @@
   "WantedExt/GraphTheory/AlephOneChromaticCyclesThroughEdgeErdosProblem737Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
   "WantedExt/GraphTheory/AlephOneChromaticInfinitelyConnectedErdosProblem1067Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
   "WantedExt/GraphTheory/AntiRamseyCyclesErdosProblem1105Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Anti-Ramsey numbers"},
+  "WantedExt/GraphTheory/ApproximateMaximumWeightMatchingsWanted": {"to": "GraphTheory/matchings-and-flows", "title": "Gallai-Edmonds Structure and Blossoms"},
   "WantedExt/GraphTheory/AsymptoticSpectrumGraphsConnectedOWR16633Problem008Wanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
   "WantedExt/GraphTheory/ChoosabilityScalingErdosProblem632Wanted": {"to": "GraphTheory/graph-coloring", "title": "Choosability"},
   "WantedExt/GraphTheory/ChromaticNumberCommonVertexCyclesErdosProblem641Wanted": {"to": "GraphTheory/graph-coloring", "title": "Cycle lengths in graphs of large chromatic number"},

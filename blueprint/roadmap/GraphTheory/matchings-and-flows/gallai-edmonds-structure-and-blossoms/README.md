@@ -16,3 +16,6 @@
 - [Gallai-Edmonds structure theorem for maximum matchings](gallai-edmonds-structure-theorem.md)
 - [Correctness and running time of Edmonds' cardinality blossom algorithm](edmonds-cardinality-blossom-algorithm.md)
 - [Duan-Pettie linear-time approximation for maximum weight matching in general graphs](duan-pettie-linear-time-approximation.md)
+- [Matching Weight](matching-weight.md)
+- [Is Approximate Maximum Weight Matching](is-approximate-maximum-weight-matching.md)
+- [Is Approximate Maximum Matching](is-approximate-maximum-matching.md)
