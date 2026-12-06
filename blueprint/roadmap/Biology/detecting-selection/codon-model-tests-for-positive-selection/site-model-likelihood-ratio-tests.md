@@ -11,14 +11,14 @@ with the nested pairs
 
 Positive selection on some sites is inferred when $2\Delta\ell = 2(\ell_1 - \ell_0)$ exceeds the $\chi^2_2$ critical value, $5.99$ at the $5\%$ level and $9.21$ at the $1\%$ level. The comparison of the one-ratio model M0 with M1a tests variation of $\omega$ among sites, not positive selection.
 
-## Depends on
-
-- [Goldman–Yang codon rate matrix](../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/gy-rate.md)
-- [Site likelihood of a phylogenetic tree](../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
-
 ## Expansion
 
 The $\omega$ ratio averaged over all sites and lineages rarely exceeds one even for genes with adaptive sites, because most codons are under purifying selection; allowing a class of sites with $\omega > 1$ concentrates the signal. The degrees of freedom equal the difference in free parameters (2 for both pairs), and the $\chi^2$ reference is conservative for M1a–M2a because $\omega_2 > 1$ and $p_2 \ge 0$ sit on a boundary under the null. In the worked example of a 12-sequence vertebrate gene, M1a fitted far better than M0 ($2\Delta\ell = 559.26$), M2a gave no improvement over M1a ($2\Delta\ell = 0$), but M8 beat M7 ($2\Delta\ell = 12.54 > 5.99$); when the evidence is weak the M1a–M2a test is the more stringent, because weakly selected sites tend to be absorbed into the class with $\omega_1 = 1$. All site models share the branch lengths, transition/transversion ratio and codon frequencies, so differences in $\ell$ come only from the $\omega$ distribution.
+
+Statement prerequisites:
+
+- [Goldman–Yang codon rate matrix](../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/gy-rate.md)
+- [Site likelihood of a phylogenetic tree](../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
 
 ## Sources
 
