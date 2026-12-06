@@ -10,14 +10,12 @@ The projectors on a real or complex Hilbert space form a partial Boolean algebra
 
 **Satisfiability.** $\phi$ is *weakly satisfied* in $A$ if $\phi^A(\alpha) \ne 0_A$ for some $\alpha \in D_\phi$, and *strongly satisfied* if $\phi^A(\alpha) = 1_A$ for some $\alpha \in D_\phi$. For a class $\mathcal{C}$ of partial Boolean algebras, $\phi$ is $\mathcal{C}$-weakly (strongly) satisfiable if it is weakly (strongly) satisfied in some member of $\mathcal{C}$, and $\mathbf{SAT}^{\ne 0}(\mathcal{C})$ and $\mathbf{SAT}^{= 1}(\mathcal{C})$ are the sets of such formulas. The two notions coincide on classes that are closed under collapse and omit the trivial algebra (Proposition 3.3 of the source); the source writes $\mathbf{SAT}(\mathcal{C})$ for such classes, and uses this notation for $\mathbf{P}(\mathbb{K}^{<\omega})$ and $\mathbf{P}(\mathbb{K}^\infty)$. The input is a propositional formula.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
 - [Orthogonal projection](../gleason-s-theorem/is-orth-proj.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
