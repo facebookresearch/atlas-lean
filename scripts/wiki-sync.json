@@ -21090,6 +21090,7 @@
 "Cslib.Algorithms.Lean.Geometry.orientationCoords": "937c3e84c47b3673",
 "Cslib.Algorithms.Lean.Geometry.orientationDet": "5ad25c701794a1a2",
 "Cslib.Algorithms.Lean.Geometry.orientationDet_neg_iff": "0907109f6cfab31d",
+"Cslib.Algorithms.Lean.Geometry.orientation_algebraic_degree_two": "9a4552fbd7316b2c",
 "Cslib.Algorithms.Lean.Geometry.orientation_predicate_has_algebraic_degree_two": "ddcff2e7dc3e989b",
 "Cslib.Algorithms.Lean.Geometry.pairwise_takeWhile_append_cons_dropWhile_le": "bd56551679eb277f",
 "Cslib.Algorithms.Lean.Geometry.pairwise_takeWhile_append_cons_dropWhile_lt": "a272cec5e3c25bbd",
