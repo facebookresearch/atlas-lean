@@ -14,7 +14,7 @@ $$
 x(t) = e^{-\beta t \mathcal{L}} x_0 = (u_1^\top x_0)\, u_1 + \sum_{k=2}^N e^{-\beta \lambda_k t}\, (u_k^\top x_0)\, u_k.
 $$
 
-**Derivation.** Because $\mathcal{L}$ is real symmetric with orthonormal eigenvectors $u_k$, the modal coordinates $c_k(t) = u_k^\top x(t)$ decouple into independent scalar ODEs $\dot{c}_k = -\beta\lambda_k c_k$ with solutions $c_k(t) = e^{-\beta\lambda_k t} c_k(0)$. Since the connectome is connected, $\lambda_1 = 0$ is simple and $\lambda_2 > 0$, giving exponential convergence to the $\lambda_1$ projection.
+**Derivation.** Because $\mathcal{L}$ is real symmetric with orthonormal eigenvectors $u_k$, the modal coordinates $c_k(t) = u_k^\top x(t)$ decouple into independent scalar ODEs $\dot{c}_k = -\beta\lambda_k c_k$ with solutions $c_k(t) = e^{-\beta\lambda_k t} c_k(0)$.
 
 ## Depends on
 
@@ -23,10 +23,6 @@ $$
 ## Proof depends on
 
 - [Connected-component multiplicity and bipartiteness of the normalized connectome Laplacian](connectome-normalized-laplacian-multiplicity-and-bipartiteness.md)
-
-## Expansion
-
-Derived here, not stated in the cited sources: consequently, $x(t)$ converges exponentially as $t \to \infty$ to the square-root-degree steady profile $(u_1^\top x_0)u_1$ (proportional to $D^{1/2}\mathbf{1}$) with worst-case decay bound $\|x(t) - x_\infty\|_2 \le e^{-\beta\lambda_2 t}\|x_0 - x_\infty\|_2$ (where $x_\infty = (u_1^\top x_0) u_1$), and higher-frequency eigenmodes ($\lambda_k > \lambda_j$) relax strictly faster on mode timescales $\tau_k = (\beta \lambda_k)^{-1}$.
 
 ## Sources
 
