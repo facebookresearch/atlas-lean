@@ -8,9 +8,7 @@ $$
 
 so that $\mathrm{str}_e \ge 1$, with $\mathrm{str}_e = 2$ for tree edges. For weights $\mathbf{v} \in \mathbb{R}^E_{>0}$ and $\gamma \ge 1$, the tree $T$ is a $\gamma$-low-stretch spanning tree with respect to $\mathbf{v}$ if $\sum_{e \in E} \mathbf{v}_e\, \mathrm{str}^{T, \boldsymbol{\ell}}_e \le \gamma \|\mathbf{v}\|_1$; the case $\mathbf{v} = \mathbf{1}$ bounds the average stretch by $\gamma$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 

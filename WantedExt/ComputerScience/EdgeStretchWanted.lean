@@ -21,7 +21,9 @@ open MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted (IsSpanningTree)
 open scoped BigOperators
 
 /-- Edge stretch is one plus the length of the unique tree path divided by the edge length.
-Lengths on graph edges are represented by a function on unordered vertex pairs. -/
+Lengths on graph edges are represented by a function on unordered vertex pairs. The input may
+be any unordered vertex pair `e`; its stretch is `1` when its assigned length `ℓ e` is zero,
+since real division by zero gives zero. -/
 noncomputable def edgeStretch {V : Type*} {G : SimpleGraph V} (T : G.Subgraph)
     (hT : IsSpanningTree T) (ℓ : Sym2 V → ℝ) (e : Sym2 V) : ℝ :=
   let htree : T.spanningCoe.IsTree :=
@@ -31,7 +33,8 @@ noncomputable def edgeStretch {V : Type*} {G : SimpleGraph V} (T : G.Subgraph)
 
 open Classical in
 /-- A low-stretch spanning tree has positive edge lengths and weights, factor at least one,
-and weighted stretch sum at most that factor times the sum of the weights. -/
+and weighted stretch sum over all graph edges at most that factor times the sum of the weights
+over all graph edges. -/
 noncomputable def IsLowStretch {V : Type*} [Fintype V] {G : SimpleGraph V}
     (T : G.Subgraph) (hT : IsSpanningTree T) (ℓ w : Sym2 V → ℝ) (γ : ℝ) : Prop :=
   (∀ e ∈ G.edgeFinset, 0 < ℓ e) ∧
