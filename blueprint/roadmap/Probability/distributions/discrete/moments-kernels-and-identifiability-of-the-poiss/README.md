@@ -13,3 +13,5 @@ Moments, measurability, kernels and identifiability of the Poisson law; they are
 - [Measurability of products of Poisson laws in their means](measurable-pi-poisson-measure.md)
 - [The Poisson kernel](poisson-measure-kernel.md)
 - [The product Poisson kernel](pi-poisson-kernel.md)
+- [Moments of a compound Poisson sum](compound-poisson-moments.md)
+- [A compound Poisson sum is overdispersed](compound-poisson-overdispersion.md)
