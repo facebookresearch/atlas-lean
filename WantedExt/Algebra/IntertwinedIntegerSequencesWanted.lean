@@ -32,6 +32,7 @@ public import MathlibExt.Algebra.Polynomial.KasselReutenauerPositivity
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerSquareDivisibility
 public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum
 public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormAlmostMultiplicativeSixth
 
 /-!
 # Pairs of intertwined integer sequences (Kassel–Reutenauer)
@@ -59,6 +60,8 @@ The theorem `kasselReutenauer_C_div_pow_eq_sum` is proved in
 `MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum`.
 The theorem `kasselReutenauerPoly_abs_eval_multiplicative_iff` is proved in
 `MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff`.
+The theorem `kasselReutenauerPoly_norm_almost_multiplicative_sixth` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormAlmostMultiplicativeSixth`.
 -/
 
 open Polynomial
@@ -131,32 +134,6 @@ public theorem_wanted kasselReutenauerPoly_norm_multiplicative_rootOfUnity (q : 
     (hn : 1 ≤ n) (hmn : m.Coprime n) :
     ‖aeval (q + q⁻¹) (kasselReutenauerPoly (m * n))‖ =
       ‖aeval (q + q⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (q + q⁻¹) (kasselReutenauerPoly n)‖
-
-/-- **Almost multiplicativity at a primitive sixth root of unity.** Let $\omega \in \mathbb{C}$ be a
-primitive sixth root of unity, and for $n \ge 1$ let $v_n = |\bar P_n(\omega + \omega^{-1})|$,
-where $\bar P_n$ is the Kassel–Reutenauer polynomial. Let $m, n \ge 1$ be coprime. Then
-$v_m v_n = v_{mn}$ if $(m \bmod 3, n \bmod 3)$ is $(0, 1)$, $(1, 1)$ or $(1, 2)$;
-$v_m v_n = 2 v_{mn}$ if $(m \bmod 3, n \bmod 3) = (0, 2)$; and $v_m v_n = 4 v_{mn}$ if
-$(m \bmod 3, n \bmod 3) = (2, 2)$. The residue pairs are ordered: nothing is claimed for the
-swapped pairs.
-
-Since $|\omega| = 1$, $v_n$ is the absolute value $|P_n(\omega)|$ of the paper's polynomial
-$P_n(q) = q^{n-1} \bar P_n(q + q^{-1})$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.3
-(`jis-2026-26.4.4-prop-3`). -/
-public theorem_wanted kasselReutenauerPoly_norm_almost_multiplicative_sixth (ω : ℂ)
-    (hω : IsPrimitiveRoot ω 6) (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) (hmn : m.Coprime n) :
-    ((m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 2) →
-        ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
-          ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖) ∧
-      (m % 3 = 0 ∧ n % 3 = 2 →
-        ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
-          2 * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖) ∧
-      (m % 3 = 2 ∧ n % 3 = 2 →
-        ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
-          4 * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖)
 
 /-- **Zeta function of the Hilbert scheme of points on the two-dimensional torus.** Let $p$ be a
 prime, $k \ge 1$, $q = p^k$ and $n \ge 1$. For $m \ge 1$ let $\mathbb{F}_{q^m}$ be the field with
