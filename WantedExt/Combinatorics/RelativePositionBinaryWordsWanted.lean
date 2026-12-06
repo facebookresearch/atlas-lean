@@ -46,6 +46,7 @@ public import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
 public import MathlibExt.Combinatorics.Words.RelativePositionReflection
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsPrimitiveFixedPointMeanValues
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionIsomorphicIffThueMorse
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffIsomorphicIffFibonacci
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -199,31 +200,6 @@ public theorem_wanted letterPosition_diff_codings_iff_fibonacci_reflect {w : ℕ
         letterPosition w true (n + 1) - letterPosition w true n = σa (w (n - 1)) ∧
           letterPosition w false (n + 1) - letterPosition w false n = σb (w (n - 1))) ↔
         w = fibInf)
-
-/-- **The Fibonacci word and its reflection are the words isomorphic to their gap sequences.**
-Let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite binary word over the letters $a$ and $b$ in
-which both letters occur infinitely often. For a letter $\alpha$ let $p_\alpha(n)$ be
-the position (counting from $0$) of the $n$-th occurrence of $\alpha$ in $w$ and
-$\Delta p_\alpha(n) = p_\alpha(n+1) - p_\alpha(n)$. Call $\Delta p_a$ and $\Delta p_b$ codings of
-$w$ if there are maps $\sigma_a, \sigma_b$ from $\{a, b\}$ to the natural numbers with
-$\Delta p_a(n) = \sigma_a(\ell_{n-1})$ and $\Delta p_b(n) = \sigma_b(\ell_{n-1})$ for all
-$n \ge 1$, and injective codings if moreover $\sigma_a$ and $\sigma_b$ are injective. Let
-$f = abaab\cdots$ be the infinite Fibonacci word written with $a$ for $0$ and $b$ for $1$, and
-$\bar f$ the word $f$ with $a$ and $b$ exchanged. Then $\Delta p_a$ and $\Delta p_b$ are injective
-codings of $w$ if and only if $w = f$ or $w = \bar f$.
-
-The paper's word "aperiodic" is dropped, as in Theorem 46 and Corollary 48.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Corollary 49
-(`jis-2025-25.1.5-cor-49`). -/
-public theorem_wanted letterPosition_diff_isomorphic_iff_fibonacci {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) :
-    (∃ σa σb : Bool → ℕ, Function.Injective σa ∧ Function.Injective σb ∧
-        ∀ n, 1 ≤ n →
-        letterPosition w true (n + 1) - letterPosition w true n = σa (w (n - 1)) ∧
-          letterPosition w false (n + 1) - letterPosition w false n = σb (w (n - 1))) ↔
-      w = (fun i => !fibInf i) ∨ w = fibInf
 
 /-- **The iccanobiF iterates approximate $abf$ and $baf$.** Let $f = abaab\cdots$ be the
 Fibonacci word, the infinite Fibonacci word with each $0$ written as $a$ and each $1$ as $b$,
