@@ -10,3 +10,4 @@
 - [Chi Square Ratio measure ge exp](chi-square-ratio-measure-ge-exp.md)
 - [Chi Square Ratio measure le one sub](chi-square-ratio-measure-le-one-sub.md)
 - [Chi Square Ratio measure ge one add](chi-square-ratio-measure-ge-one-add.md)
+- [Scaled Projection](scaled-projection.md)
