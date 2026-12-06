@@ -18,13 +18,13 @@ $$
 ## Depends on
 
 - [Time derivative of the Cole–Hopf transform](../../../Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/classical-cole-hopf-residual-identity/classical-transform-has-deriv-at-t.md)
-- [Mild solutions of the multiplicative SHE with measure initial data and the chaos series from a point](she-with-measure-initial-data-and-chaos-series.md)
+- [Mild solutions of the multiplicative SHE with measure initial data](she-with-measure-initial-data.md)
 - [Mueller's strict positivity theorem for the multiplicative SHE](mueller-strict-positivity.md)
 
 ## Proof depends on
 
 - [Time derivative of the Cole–Hopf transform](../../../Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/classical-cole-hopf-residual-identity/classical-transform-has-deriv-at-t.md)
-- [Mild solutions of the multiplicative SHE with measure initial data and the chaos series from a point](she-with-measure-initial-data-and-chaos-series.md)
+- [Mild solutions of the multiplicative SHE with measure initial data](she-with-measure-initial-data.md)
 - [Mueller's strict positivity theorem for the multiplicative SHE](mueller-strict-positivity.md)
 
 ## Sources

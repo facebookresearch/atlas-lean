@@ -17,7 +17,7 @@ be the 1:2:3 rescaled height function of TASEP. Let $h_0 \in \mathrm{UC}$, and c
 ## Proof depends on
 
 - [KPZ fixed point](kpz-fixed-point.md)
-- [Johansson's theorem: Tracy–Widom $F_2$ current fluctuations in step-initial TASEP](../interacting-particle-systems/johansson-tasep-tracy-widom-current-fluctuations.md)
+- [Johansson's theorem: Tracy–Widom fluctuations of exponential last-passage percolation](../interacting-particle-systems/johansson-exponential-last-passage-tracy-widom.md)
 
 ## Expansion
 

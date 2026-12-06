@@ -10,6 +10,7 @@ Liggett's Hille–Yosida construction of infinite-volume Feller semigroups, Harr
 - [Self-duality and extremal invariant measures of the symmetric exclusion process](sep-duality-and-invariant-measures.md)
 - [Extremal invariant measures of one-dimensional ASEP](asep-blocking-measures.md)
 - [Hydrodynamic limit of ASEP and TASEP to the inviscid Burgers equation](tasep-hydrodynamic-limit-burgers-equation.md)
-- [Johansson's theorem: Tracy–Widom $F_2$ current fluctuations in step-initial TASEP](johansson-tasep-tracy-widom-current-fluctuations.md)
+- [Johansson's theorem: Tracy–Widom fluctuations of exponential last-passage percolation](johansson-exponential-last-passage-tracy-widom.md)
+- [Step-initial TASEP particle counts as exponential last-passage times](tasep-particle-counts-as-last-passage-times.md)
 
 Contact-process self-duality and the upper invariant measure are under [contact process](../../markov-chains/markov-processes-from-transition-semigroups/contact-process/README.md).

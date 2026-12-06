@@ -11,7 +11,7 @@ Consider the 1D KPZ equation on the circle with initial condition $h_0 \in C^\be
 ## Proof depends on
 
 - [Cole–Hopf solution of the 1D Kardar–Parisi–Zhang (KPZ) equation](cole-hopf-solution-of-the-kpz-equation.md)
-- [Mild solutions of the multiplicative SHE with measure initial data and the chaos series from a point](she-with-measure-initial-data-and-chaos-series.md)
+- [Mild solutions of the multiplicative SHE with measure initial data](she-with-measure-initial-data.md)
 
 ## Expansion
 
