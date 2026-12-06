@@ -48816,6 +48816,7 @@
 "Cslib.Shor.outcomeProb": "aad51c698fedb4fe",
 "Cslib.Shor.outcomeProb_eq_reducedAmp": "ef1ed7bbaea6a4f5",
 "Cslib.Shor.outcomeProb_of_dvd": "389e78ab62ffee52",
+"Cslib.Shor.perOutcomeProbabilityLowerBound": "93d7ab3c44646d53",
 "Cslib.Shor.periodState": "42dbd743b0bd7cb6",
 "Cslib.Shor.reducedAmp": "2d3ffc2fd92ba707",
 "Cslib.Shor.transformedState": "6e4e5e5bd614ed66",
