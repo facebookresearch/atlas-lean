@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2
 
-
 /-!
 # Signed inversion sequences in class C12
 
@@ -601,6 +600,5 @@ public theorem signedInvSeq_wilf_and_gf_b0b1_b0b0_0b1_01 :
         signedInvAvoidCount_zero, first_count, coeff_one, coeff_X]
     · norm_num [coeff_succ_X_mul, F, coeff_signedInvAvoidGF, first_count, coeff_one, coeff_X]
       ring
-
 
 end MetaMathlibExt
