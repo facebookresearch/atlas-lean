@@ -103,12 +103,13 @@ def UniquelyAlignedAt (reads : List (List Alignment)) (x : ℕ) : Prop :=
     (∃ alignment ∈ alignments, (trimmedToken alignment x).isSome = true) →
       alignments.length = 1
 
-/-- Polypolish's fractional-depth pileup rule for a finite collection of aligned short reads,
-with every alignment reported and each read's alignment collection nonempty. Trim the terminal
-homopolymer run plus one base at each end. Each surviving alignment supplies an empty deletion
-observation, one base, or an insertion string; its count is unweighted and its depth contribution
-is the reciprocal of its read's full reported alignment count. Counts and depth use the same
-surviving coverage, including deletions, which can be valid replacement calls.
+/-- A two-ended variant of Polypolish's fractional-depth pileup rule, for a finite collection of
+aligned short reads, with every alignment reported and each read's alignment collection
+nonempty. Polypolish trims the terminal homopolymer run plus one base at the end of each
+alignment; this variant trims them at both ends. Each surviving alignment supplies an empty
+deletion observation, one base, or an insertion string; its count is unweighted and its depth
+contribution is the reciprocal of its read's full reported alignment count. Counts and depth use
+the same surviving coverage, including deletions, which can be valid replacement calls.
 
 For `0 < φInv < φVal` and `nMin ≥ 1`, a token is valid strictly above
 `max (φVal * depth) nMin`, and invalid strictly below `φInv * depth`. Replace the current call

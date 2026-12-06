@@ -10,4 +10,5 @@ Correcting base-level errors in long-read genome assemblies with aligned short r
 - [Depth Contribution](depth-contribution.md)
 - [Fractional Depth](fractional-depth.md)
 - [Uniquely Aligned At](uniquely-aligned-at.md)
+- [Polished Call iff](polished-call-iff.md)
 - [Fractional-depth pileup polishing rule](fractional-depth-pileup-polishing-rule.md)
