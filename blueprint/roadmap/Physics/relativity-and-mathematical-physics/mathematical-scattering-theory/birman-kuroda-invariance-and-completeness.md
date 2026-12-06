@@ -2,7 +2,7 @@
 
 If the resolvents of two self-adjoint operators differ by a trace-class operator, then the wave operators exist, are complete, and remain invariant under admissible strictly increasing functions $\varphi(H), \varphi(H_0)$.
 
-Let $H_0$ and $H$ be self-adjoint operators on a separable complex Hilbert space $\mathcal{H}$. A real function $\varphi$ on an open set $I \subseteq \mathbb{R}$ is **admissible** if $I$ is a finite union of disjoint open intervals covering $\sigma(H_0) \cup \sigma(H)$ up to a Lebesgue-null set, and on each component interval $\varphi$ is continuously differentiable with $\varphi'(\lambda) > 0$ and $\varphi'$ locally of bounded variation (in the sense of Reed–Simon §XI.3 and Kato Ch. X §4.7).
+Let $H_0$ and $H$ be self-adjoint operators on a separable complex Hilbert space $\mathcal{H}$. A real function $\varphi$ on an open set $I \subseteq \mathbb{R}$ is **admissible** if $I$ is a finite union of disjoint open intervals covering $\sigma(H_0) \cup \sigma(H)$ up to a Lebesgue-null set, and on each component interval $\varphi$ is continuously differentiable with $\varphi'(\lambda) > 0$ and $\varphi'$ locally of bounded variation (in the sense of Kato X-§4.4).
 
 **Theorem (Birman 1962; Kuroda 1963; invariance principle).** Suppose there exists $z \in \rho(H) \cap \rho(H_0)$ such that the resolvent difference is trace class:
 

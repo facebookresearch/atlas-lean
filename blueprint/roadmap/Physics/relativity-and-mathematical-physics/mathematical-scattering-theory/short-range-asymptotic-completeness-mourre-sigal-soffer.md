@@ -34,6 +34,7 @@ $$
 
 - [Cook–Kuroda criterion for existence of wave operators](cook-kuroda-criterion.md)
 - [HVZ theorem for the essential spectrum of N-body Hamiltonians](../unbounded-spectral-theory-and-hamiltonians/hvz-theorem-n-body-essential-spectrum.md)
+- [Mourre positive commutator estimate](mourre-positive-commutator-estimate.md)
 
 ## Expansion
 

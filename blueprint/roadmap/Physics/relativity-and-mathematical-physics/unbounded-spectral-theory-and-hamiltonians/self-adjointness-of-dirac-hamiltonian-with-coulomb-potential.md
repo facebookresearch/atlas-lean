@@ -22,7 +22,7 @@ Unlike the nonrelativistic Schrödinger Hamiltonian, $H_0$ is unbounded both abo
 
 ## Depends on
 
-- [Kato–Rellich perturbation theorem](kato-rellich-perturbation-theorem.md)
+- [Symmetric operators and deficiency indices](symmetric-operators-and-deficiency-indices.md)
 - [Energy spectrum of the free Dirac Hamiltonian](../../quantum-theory-and-statistics/dirac-electron/energy-spectrum-of-the-free-dirac-hamiltonian.md)
 
 ## Proof depends on

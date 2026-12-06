@@ -29,4 +29,4 @@ By symmetry of the hypothesis ($H_0 - H = -V \in \mathcal{I}_1(\mathcal{H})$), c
 
 - M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2).
 - D. R. Yafaev, *Mathematical Scattering Theory: General Theory*, Translations of Mathematical Monographs 105, AMS, 1992. https://doi.org/10.1090/mmono/105.
-- T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter X, §4.3 (perturbations of the trace class), p. 542.
+- T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter X, §4.3 (perturbations of the trace class), p. 542, and, for the sharpness remark, §2.1 (a theorem of Weyl–von Neumann), p. 525, and §2.2 (a generalization), p. 527.

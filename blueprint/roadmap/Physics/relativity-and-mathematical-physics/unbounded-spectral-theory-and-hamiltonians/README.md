@@ -1,6 +1,6 @@
 # Unbounded spectral theory and Schrödinger and Dirac Hamiltonians
 
-Deficiency indices, von Neumann's self-adjoint extension classification, the worked half-line and bounded-interval momentum operator analysis, Stone's theorem, Kato–Rellich perturbation theory, unbounded Weyl essential spectrum and min–max principles, Lieb–Thirring and Cwikel–Lieb–Rozenblum bounds, and Agmon exponential decay.
+Deficiency indices, von Neumann's self-adjoint extension classification, the worked half-line and bounded-interval momentum operator analysis, Stone's theorem, Kato–Rellich perturbation theory, unbounded Weyl essential spectrum and min–max principles, Persson's essential-spectrum theorem, the HVZ theorem, and Agmon exponential decay.
 
 - [Symmetric operators and deficiency indices](symmetric-operators-and-deficiency-indices.md)
 - [Basic criterion for self-adjointness and essential self-adjointness](basic-criterion-for-self-adjointness.md)

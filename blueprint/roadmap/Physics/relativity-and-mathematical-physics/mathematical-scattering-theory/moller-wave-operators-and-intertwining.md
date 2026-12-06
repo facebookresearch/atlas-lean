@@ -10,7 +10,7 @@ $$
 W_\pm(H, H_0)\phi = \lim_{t \to \pm\infty} e^{itH} e^{-itH_0} P_{\mathrm{ac}}(H_0)\phi
 $$
 
-exist in $\mathcal{H}$ for every $\phi \in \mathcal{H}$. (In the convention of Reed–Simon, $\Omega_\pm(H, H_0) = W_\mp(H, H_0)$, so $\Omega_+$ corresponds to $t \to -\infty$ incoming states and $\Omega_-$ to $t \to +\infty$ outgoing states; both conventions yield identical structural properties.)
+exist in $\mathcal{H}$ for every $\phi \in \mathcal{H}$. (Another common convention writes $\Omega_\pm(H, H_0) = W_\mp(H, H_0)$, so $\Omega_+$ corresponds to $t \to -\infty$ incoming states and $\Omega_-$ to $t \to +\infty$ outgoing states; both conventions yield identical structural properties.)
 
 Whenever $W_\pm(H, H_0)$ exist:
 
