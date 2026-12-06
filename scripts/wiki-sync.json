@@ -95575,6 +95575,7 @@
 "MathlibExt.Geometry.EmptyConvexPolygonNumberErdosProblem216Wanted.emptyConvexPolygonNumberExistsFromSeven_refuted": "54d4b37a4d54b35c",
 "MathlibExt.Geometry.EmptyConvexPolygonNumberErdosProblem216Wanted.emptyConvexPolygonNumberExistsUpToSix": "b5a51cf8c79d2a60",
 "MathlibExt.Geometry.EmptyConvexPolygonNumberErdosProblem216Wanted.emptyConvexPolygonNumberExistsUpToSix_holds": "3fc3cf08c26a80d2",
+"MathlibExt.Geometry.EndpointContractionsWanted.endpointContraction": "50427de3e9e1ac4f",
 "MathlibExt.Geometry.EquichordalWanted.Geometry.Equichordal.IsEquichordalPoint": "8aeb1c0814acc2a2",
 "MathlibExt.Geometry.EquichordalWanted.Geometry.Equichordal.Plane": "7e138347b73fb342",
 "MathlibExt.Geometry.EquichordalWanted.Geometry.Equichordal.equichordal_point_unique": "64d994a33d267486",
