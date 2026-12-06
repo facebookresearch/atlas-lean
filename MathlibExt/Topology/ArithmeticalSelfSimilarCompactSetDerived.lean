@@ -201,25 +201,29 @@ private theorem image_iterate_derivedSet_index {K : Set ℝ} {μ : ℕ} {ρ : �
     have hω : ω ≤ ω * (1 + β) := le_mul_left _ (zero_lt_one.trans_le le_self_add)
     rw [Function.comp_apply, one_add_of_omega0_le hω, Nat.cast_succ, opow_add_one, mul_assoc]
 
+/-- Two strictly decreasing real-valued maps on a set `s` of ordinals with the same image of `s`
+agree at every point of `s`. -/
+private theorem eq_of_strictAntiOn_image_eq {s : Set Ordinal.{0}} {g h : Ordinal.{0} → ℝ}
+    (hg : StrictAntiOn g s) (hh : StrictAntiOn h s) (himg : g '' s = h '' s)
+    {α : Ordinal.{0}} (hα : α ∈ s) : g α = h α := by
+  have hg' : StrictMono fun β : s => OrderDual.toDual (g β) := fun a b hab => hg a.2 b.2 hab
+  have hh' : StrictMono fun β : s => OrderDual.toDual (h β) := fun a b hab => hh a.2 b.2 hab
+  have hrange : range (s.domRestrict g) = range (s.domRestrict h) := by
+    rw [range_domRestrict, range_domRestrict, himg]
+  exact congrFun ((hg'.range_inj_of_wellFoundedLT hh').mp hrange) ⟨α, hα⟩
+
 private theorem layer_zero_eq_index {K : Set ℝ} (hK : IsCompact K) {f t : Ordinal.{0} → ℝ}
     (hf : StrictAntiOn f (Iic (ω ^ ω))) (hfK : f '' Iic (ω ^ ω) = K)
     (ht : StrictAntiOn t (Iio (ω ^ ω))) (htK : t '' Iio (ω ^ ω) = K \ derivedSet K)
     {α : Ordinal.{0}} (hα : α < ω ^ ω) : t α = f (layerZeroIndex α) := by
-  let s := Iio (ω ^ ω : Ordinal.{0})
-  let f' : s → ℝᵒᵈ := fun β => OrderDual.toDual (f (layerZeroIndex β))
-  let t' : s → ℝᵒᵈ := fun β => OrderDual.toDual (t β)
-  have hf' : StrictMono f' := fun a b hab =>
-    hf (layerZeroIndex_lt a.property).le (layerZeroIndex_lt b.property).le
-      (layerZeroIndex_strictMono hab)
-  have ht' : StrictMono t' := fun a b hab => ht a.property b.property hab
-  have hrange : range t' = range f' := by
-    change range (s.domRestrict t) = range (s.domRestrict (f ∘ layerZeroIndex))
-    rw [Set.range_domRestrict, Set.range_domRestrict, htK, derivedSet_image_index_one hK hf hfK,
-      ← image_image f, ← ordinal_derivedSet,
+  have himg : t '' Iio (ω ^ ω) = (f ∘ layerZeroIndex) '' Iio (ω ^ ω) := by
+    rw [htK, derivedSet_image_index_one hK hf hfK, ← image_image f, ← ordinal_derivedSet,
       ← hfK, ← hf.injOn.image_sdiff_subset ((isClosed_iff_derivedSet_subset _).mp isClosed_Iic),
       ← image_layerZeroIndex, image_image]
     rfl
-  exact congrFun ((ht'.range_inj_of_wellFoundedLT hf').mp hrange) ⟨α, hα⟩
+  exact eq_of_strictAntiOn_image_eq ht
+    (hf.comp_strictMonoOn (layerZeroIndex_strictMono.strictMonoOn _)
+      fun _ hβ => (layerZeroIndex_lt hβ).le) himg hα
 
 private theorem one_add_layerZeroIndex (α : Ordinal.{0}) : 1 + layerZeroIndex α = α + 1 := by
   rcases lt_or_ge α ω with hα | hα
@@ -247,17 +251,9 @@ public theorem isSelfSimilarCompactSet_derivedSet_enum {K : Set ℝ} {μ : ℕ} 
     (hg : StrictAntiOn g (Set.Iic (ω ^ ω))) (hgK : g '' Set.Iic (ω ^ ω) = derivedSet^[n] K)
     {α : Ordinal.{0}} (hα : α ≤ ω ^ ω) :
     g α = f (ω ^ (n : Ordinal) * (1 + α)) := by
-  let s := Iic (ω ^ ω : Ordinal.{0})
-  let g' : s → ℝᵒᵈ := fun β => OrderDual.toDual (g β)
-  let f' : s → ℝᵒᵈ := fun β => OrderDual.toDual (f (ω ^ (n : Ordinal) * (1 + β)))
-  have hg' : StrictMono g' := fun a b hab => hg a.property b.property hab
-  have hf' : StrictMono f' := fun a b hab =>
-    hf (index_mapsTo n a.property) (index_mapsTo n b.property) (index_strictMono n hab)
-  have hrange : range g' = range f' := by
-    change range (s.domRestrict g) = range (s.domRestrict fun β => f (ω ^ (n : Ordinal) * (1 + β)))
-    rw [Set.range_domRestrict, Set.range_domRestrict, hgK,
-      image_iterate_derivedSet_index hK hf hfK hn]
-  exact congrFun ((hg'.range_inj_of_wellFoundedLT hf').mp hrange) ⟨α, hα⟩
+  exact eq_of_strictAntiOn_image_eq hg
+    (hf.comp_strictMonoOn ((index_strictMono n).strictMonoOn _) (index_mapsTo n))
+    (hgK.trans (image_iterate_derivedSet_index hK hf hfK hn).symm) hα
 
 open isSelfSimilarCompactSet_derivedSet_enum in
 /-- **Enumerating the isolated points of a self-similar compact set.** Let $K$ be a self-similar

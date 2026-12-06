@@ -216,6 +216,17 @@ lemma bas_rootedTreeArmSelection_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n :
   have hx0bx0 : Connected d ω x₀ (b x₀) := (hbdata x₀ hx0box htri0).2.1
   have hyi_bx0 : ∀ i, Connected d ω (y i) (b x₀) := fun i =>
     (hydata i).2.2.2.symm.trans hx0bx0
+  -- A site `u` connected to `x₀` and `y k`, distinct from both, with `x₀`-arm label
+  -- `lx u ≠ k`, is not on the arm of `y k` containing `b (y k)`.
+  have hdiffArm : ∀ k u, Connected d ω x₀ u → x₀ ≠ u → Connected d ω (y k) u → y k ≠ u →
+      lx u ≠ k → ¬ fsp_sameArm ω (y k) u (b (y k)) := by
+    intro k u hx0u hne_x0u hyku hne_yku hlxu hsame
+    have hG_u : ly k u = 0 := (hGstar k u hx0u hne_x0u hyku hne_yku).mpr hlxu
+    have hG_byk : ly k (b (y k)) ≠ 0 :=
+      (not_iff_not.mpr (hGstar k (b (y k)) (hx0byi k) (hne_x0_byi k)
+        (hyi_byi k) (hne_yi_byj k k))).mpr (by rw [not_not, hcy k])
+    have hcolly : ly k u ≠ ly k (b (y k)) := by rw [hG_u]; exact fun h => hG_byk h.symm
+    exact hcolly ((hlyf k u (b (y k)) hyku hne_yku (hyi_byi k) (hne_yi_byj k k)).mpr hsame)
   refine ⟨b, (fun u v =>
       (u = x₀ ∧ ∃ i, v = y i) ∨ (∃ i j, u = y i ∧ v = y j ∧ (i : ℕ) < j)),
     hbdata, ?_, ?_⟩
@@ -240,28 +251,12 @@ lemma bas_rootedTreeArmSelection_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n :
         exact hcentral
           ((hlyf j₀ (b x₀) (b (y j₀)) (hyi_bx0 j₀) (hne_yi_bx0 j₀)
             (hyi_byi j₀) (hne_yi_byj j₀ j₀)).mpr hsame)
-      · intro hsame
-        have hG_bx0 : ly i (b x₀) = 0 :=
-          (hGstar i (b x₀) hx0bx0 hne_bx0 (hyi_bx0 i) (hne_yi_bx0 i)).mpr
-            (by rw [hcx]; exact hji)
-        have hG_byi : ly i (b (y i)) ≠ 0 :=
-          (not_iff_not.mpr (hGstar i (b (y i)) (hx0byi i) (hne_x0_byi i)
-            (hyi_byi i) (hne_yi_byj i i))).mpr (by rw [not_not, hcy i])
-        have hcolly : ly i (b x₀) ≠ ly i (b (y i)) := by rw [hG_bx0]; exact fun h => hG_byi h.symm
-        exact hcolly ((hlyf i (b x₀) (b (y i)) (hyi_bx0 i) (hne_yi_bx0 i)
-          (hyi_byi i) (hne_yi_byj i i)).mpr hsame)
+      · exact hdiffArm i (b x₀) hx0bx0 hne_bx0 (hyi_bx0 i) (hne_yi_bx0 i)
+          (by rw [hcx]; exact hji)
     · rw [hxe, hx'e]
       have hij' : i ≠ j := fun h => (by rw [h] at hij; exact lt_irrefl _ hij)
-      intro hsame
-      have hG_byi : ly j (b (y i)) = 0 :=
-        (hGstar j (b (y i)) (hx0byi i) (hne_x0_byi i)
-          (hyi_byj j i) (hne_yi_byj j i)).mpr (by rw [hcy i]; exact hij')
-      have hG_byj : ly j (b (y j)) ≠ 0 :=
-        (not_iff_not.mpr (hGstar j (b (y j)) (hx0byi j) (hne_x0_byi j)
-          (hyi_byi j) (hne_yi_byj j j))).mpr (by rw [not_not, hcy j])
-      have hcolly : ly j (b (y i)) ≠ ly j (b (y j)) := by rw [hG_byi]; exact fun h => hG_byj h.symm
-      exact hcolly ((hlyf j (b (y i)) (b (y j)) (hyi_byj j i) (hne_yi_byj j i)
-        (hyi_byi j) (hne_yi_byj j j)).mpr hsame)
+      exact hdiffArm j (b (y i)) (hx0byi i) (hne_x0_byi i) (hyi_byj j i) (hne_yi_byj j i)
+        (by rw [hcy i]; exact hij')
 
 lemma bas_Tcount_le_boundary_of_rootedTreeArmSelection (ω : ConfigSpace (Sym2 (Site d)))
     (n : ℕ) (hn : 1 ≤ n) (h : bas_RootedTreeArmSelection ω n) :

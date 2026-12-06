@@ -1,10 +1,10 @@
 # Expected allelic frequency spectrum of a splitting tree at a fixed time
 
-**Model.** A **splitting tree** is a branching population in which individuals have i.i.d. lifetimes with law $\mathbb P_V$ on $(0,\infty]$ (not necessarily exponential) and give birth to single offspring at constant rate $b$ during life. Let $\Lambda = b\,\mathbb P_V$, let $\psi(x) = x - \int_{(0,\infty]}(1 - e^{-rx})\,\Lambda(dr)$, and let the **scale function** $W$ be defined by $\int_0^\infty e^{-xr}W(r)\,dr = 1/\psi(x)$ for $x$ larger than the largest root $\alpha$ of $\psi$; then $W(t) = \mathbb E[N_t \mid N_t > 0]$ for the population size $N_t$ of a tree founded by one individual $t$ units of time ago. Neutral mutations occur along each lifetime at the points of a Poisson process of rate $\theta$, each creating a new allele (infinitely-many-alleles model). Let $W_\theta$ be the scale function of the **clonal** splitting tree, in which lifetimes are killed at their first mutation; it is given by
+**Model.** A **splitting tree** is a branching population in which individuals have i.i.d. lifetimes with law $\mathbb P_V$ on $(0,\infty]$ (not necessarily exponential) and give birth to single offspring at constant rate $b$ during life. Let $\Lambda = b\,\mathbb P_V$, let $\psi(x) = x - \int_{(0,\infty]}(1 - e^{-rx})\,\Lambda(dr)$, and let the **scale function** $W$ be defined by $\int_0^\infty e^{-xr}W(r)\,dr = 1/\psi(x)$ for $x$ larger than the largest root $\alpha$ of $\psi$. Neutral mutations occur along each lifetime at the points of a Poisson process of rate $\theta$, each creating a new allele (infinitely-many-alleles model). Let $W_\theta$ be defined by
 
 $$W_\theta(x) = e^{-\theta x}\,W(x) + \theta\int_0^x W(y)\,e^{-\theta y}\,dy, \qquad x \ge 0.$$
 
-Let $A_\theta(k,t)$ be the number of derived alleles carried by exactly $k$ individuals alive at time $t$, $Z_0(t)$ the number of individuals carrying the ancestral allele, and $\mathbb P^\star$, $\mathbb E^\star$ the law conditioned on survival up to time $t$.
+For a tree founded by one individual at time $0$, let $N_t$ be the number of individuals alive at time $t$, $A_\theta(k,t)$ the number of derived alleles carried by exactly $k$ of them, $Z_0(t)$ the number of them carrying the ancestral allele, and $\mathbb P^\star$, $\mathbb E^\star$ the law conditioned on survival up to time $t$.
 
 **Theorem.** For every $t \ge 0$ and $k \ge 1$,
 
@@ -12,9 +12,13 @@ $$\mathbb E^\star A_\theta(k,t) = W(t)\int_0^t \theta e^{-\theta x}\,\frac{1}{W_
 
 $$\mathbb P^\star\big(Z_0(t) = k\big) = W(t)\,\frac{e^{-\theta t}}{W_\theta(t)^2}\Big(1 - \frac{1}{W_\theta(t)}\Big)^{k-1},$$
 
-and, conditionally on the population size, $\mathbb E\big(Z_0(t) \mid N_t = n\big) = n\,e^{-\theta t}$. In the supercritical case ($\alpha > 0$), $e^{-\alpha t}\,\mathbb E A_\theta(k,t) \to \frac{\alpha\,U_k}{b\,\psi'(\alpha)}$ with $U_k = \int_0^\infty \theta e^{-\theta x}\,W_\theta(x)^{-2}\big(1 - W_\theta(x)^{-1}\big)^{k-1}dx$.
+and, for every $t > 0$ and every integer $n \ge 1$, $\mathbb E\big(Z_0(t) \mid N_t = n\big) = n\,e^{-\theta t}$. In the supercritical case ($\alpha > 0$), $e^{-\alpha t}\,\mathbb E A_\theta(k,t) \to \frac{\alpha\,U_k}{b\,\psi'(\alpha)}$ with $U_k = \int_0^\infty \theta e^{-\theta x}\,W_\theta(x)^{-2}\big(1 - W_\theta(x)^{-1}\big)^{k-1}dx$.
 
 These are exact finite-time formulas, valid for any lifetime law and any age of the population, rather than limits as $t \to \infty$.
+
+## Remarks
+
+In the source, $W_\theta$ is "the scale function $W_\theta$ associated with the lifetime of clonal families (standard lifetime killed at its first mutation event)" (Section 2.2), and the formula defining it above is its Theorem 3.1 at $\gamma = 1$, as restated in Section 4.1. The conditional mean of $Z_0(t)$ is its Corollary 4.4, stated "for any positive real number $t$ and positive integer $n$".
 
 ## Expansion
 
