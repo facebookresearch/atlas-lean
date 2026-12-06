@@ -1,5 +1,5 @@
 # Full Posterior
 
-Posterior over all partitions, null (`none`) included, from the null prior
-and likelihood and the non-null prior weights (`π₁ * w`) and association
-likelihoods, normalized by `π₀ * L₀ + π₁ * ∑ w * L`.
+The posterior over all partitions, the null $\gamma_0$ included:
+$q(\gamma_0) = \pi_0 L_0 / Z$ and $q(\gamma_k) = \pi_1 w_k L_k / Z$, with
+$Z = \pi_0 L_0 + \pi_1 \sum_k w_k L_k$ and $x/0 = 0$.
