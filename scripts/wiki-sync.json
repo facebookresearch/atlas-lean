@@ -44349,6 +44349,8 @@
 "Cslib.MachineLearning.Hedge.weights": "a8f747150d57765f",
 "Cslib.MachineLearning.Hedge.weights_append": "a39f73803f64e947",
 "Cslib.MachineLearning.Hedge.weights_apply": "748c5a135c7e9519",
+"Cslib.MachineLearning.HedgeGameDynamicsWanted.expectedCost": "a8d7830c552d17d7",
+"Cslib.MachineLearning.HedgeGameDynamicsWanted.gameDynamics": "007e48052f3bc397",
 "Cslib.MachineLearning.Hopfield.Fair": "2854cda1f4a00e31",
 "Cslib.MachineLearning.Hopfield.IIDFullSupport": "6897cc520b2c3725",
 "Cslib.MachineLearning.Hopfield.Stable": "bf04e861140cdd4f",
