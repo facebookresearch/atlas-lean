@@ -91737,6 +91737,7 @@
 "MathlibExt.ComputerScience.UnsplittableFlowConversionWanted.outflow": "a790b088ca1902a9",
 "MathlibExt.ComputerScience.UnsplittableFlowConversionWanted.supply": "4f7b5ece3ee62834",
 "MathlibExt.ComputerScience.UnsplittableFlowConversionWanted.totalCost": "b17ae8058a17d0a3",
+"MathlibExt.ComputerScience.WassersteinMixtureWanted.wasserstein_mixture_le": "f4a16b240cb9ff34",
 "MathlibExt.ControlTheory.firstOrderFilters_half_power_iff": "4c789348be866008",
 "MathlibExt.ControlTheory.firstOrderFilters_sq_norm_sum": "84d7b2c476de040a",
 "MathlibExt.ControlTheory.firstOrderHighPass": "417ed9c0c6dfcc10",
