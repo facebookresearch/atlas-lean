@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/MersenneReciprocalBlocks.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9711c22c74f023832d0e3f58c139cfb73d5f4c8d9070ae1c6ffb8dfcaedbb945", "rationale": "Moved from WantedExt/NumberTheory/Digits/MersenneReciprocalBlocksWanted.lean when the doubling recurrence was proved; the name, statement, and source docstring are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

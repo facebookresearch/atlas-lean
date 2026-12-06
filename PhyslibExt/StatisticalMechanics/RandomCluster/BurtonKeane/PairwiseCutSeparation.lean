@@ -186,6 +186,19 @@ lemma fac_pairwiseCutSeparation_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n
       · exact Or.inl hsep_y
       · exact absurd rfl hxy
 
+/-- Let `ℓ` label the sites `w ≠ x` connected to `x` so that two such sites have the same label
+exactly when they lie on the same arm at `x`. If `u` and `v` are such sites with different labels,
+then removing `x` disconnects `u` from `v`. -/
+private lemma fac_sep_of_label_ne (ω : ConfigSpace (Sym2 (Site d))) {x u v : Site d}
+    {ℓ : Site d → Fin 3}
+    (hℓ : ∀ u v, Connected d ω x u → x ≠ u → Connected d ω x v → x ≠ v →
+      (ℓ u = ℓ v ↔ fsp_sameArm ω x u v))
+    (hxu : Connected d ω x u) (hneu : x ≠ u) (hxv : Connected d ω x v) (hnev : x ≠ v)
+    (hne : ℓ u ≠ ℓ v) :
+    ¬ Connected d (removeSite x ω) u v :=
+  fsp_sep_of_notSameArm ω hxu hneu hxv hnev fun hsame =>
+    hne ((hℓ u v hxu hneu hxv hnev).mpr hsame)
+
 lemma fac_pairwiseCutSeparation_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d) (y : Fin 3 → Site d) (lx : Site d → Fin 3) (ly : Fin 3 → Site d → Fin 3)
     (hx0box : x₀ ∈ box d n) (htri0 : IsTrifurcation d ω x₀)
@@ -237,42 +250,22 @@ lemma fac_pairwiseCutSeparation_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : 
     · exact absurd (hxx0.trans hx'0.symm) hxx'
     · by_cases hji : (j₀ : Fin 3) = i
       · subst hji
-        refine Or.inr ?_
-        have hnsame : ¬ fsp_sameArm ω (y j₀) (b x₀) (b (y j₀)) := by
-          intro hsame
-          exact hcentral
-            ((hlyf j₀ (b x₀) (b (y j₀)) (hyi_bx0 j₀) (hne_yi_bx0 j₀)
-              (hyi_byi j₀) (hne_yi_byj j₀ j₀)).mpr hsame)
-        exact fsp_sep_of_notSameArm ω (hyi_bx0 j₀) (hne_yi_bx0 j₀)
-          (hyi_byi j₀) (hne_yi_byj j₀ j₀) hnsame
+        exact Or.inr (fac_sep_of_label_ne ω (hlyf j₀) (hyi_bx0 j₀) (hne_yi_bx0 j₀)
+          (hyi_byi j₀) (hne_yi_byj j₀ j₀) hcentral)
       · refine Or.inl ?_
         have hcollx : lx (b x₀) ≠ lx (b (y i)) := by
           rw [hcx, hcy i]; exact hji
-        have hnsame : ¬ fsp_sameArm ω x₀ (b x₀) (b (y i)) := by
-          intro hsame
-          exact hcollx ((hlxf (b x₀) (b (y i)) hx0bx0 hne_bx0
-            (hx0byi i) (hne_x0_byi i)).mpr hsame)
-        exact fsp_sep_of_notSameArm ω hx0bx0 hne_bx0 (hx0byi i) (hne_x0_byi i) hnsame
+        exact fac_sep_of_label_ne ω hlxf hx0bx0 hne_bx0 (hx0byi i) (hne_x0_byi i) hcollx
   · rcases hsingle x' hx'box htri' with hx'0 | ⟨j, rfl⟩
     · rw [hx'0]
       by_cases hji : (j₀ : Fin 3) = i
       · subst hji
-        refine Or.inl ?_
-        have hnsame : ¬ fsp_sameArm ω (y j₀) (b (y j₀)) (b x₀) := by
-          intro hsame
-          exact hcentral
-            (((hlyf j₀ (b (y j₀)) (b x₀) (hyi_byi j₀) (hne_yi_byj j₀ j₀)
-              (hyi_bx0 j₀) (hne_yi_bx0 j₀)).mpr hsame).symm)
-        exact fsp_sep_of_notSameArm ω (hyi_byi j₀) (hne_yi_byj j₀ j₀)
-          (hyi_bx0 j₀) (hne_yi_bx0 j₀) hnsame
+        exact Or.inl (fac_sep_of_label_ne ω (hlyf j₀) (hyi_byi j₀) (hne_yi_byj j₀ j₀)
+          (hyi_bx0 j₀) (hne_yi_bx0 j₀) hcentral.symm)
       · refine Or.inr ?_
         have hcollx : lx (b (y i)) ≠ lx (b x₀) := by
           rw [hcx, hcy i]; exact fun h => hji h.symm
-        have hnsame : ¬ fsp_sameArm ω x₀ (b (y i)) (b x₀) := by
-          intro hsame
-          exact hcollx ((hlxf (b (y i)) (b x₀) (hx0byi i) (hne_x0_byi i)
-            hx0bx0 hne_bx0).mpr hsame)
-        exact fsp_sep_of_notSameArm ω (hx0byi i) (hne_x0_byi i) hx0bx0 hne_bx0 hnsame
+        exact fac_sep_of_label_ne ω hlxf (hx0byi i) (hne_x0_byi i) hx0bx0 hne_bx0 hcollx
     · have hij : i ≠ j := fun h => hxx' (by rw [h])
       refine Or.inl ?_
       have hG_byi : ly i (b (y i)) ≠ 0 :=
@@ -283,12 +276,8 @@ lemma fac_pairwiseCutSeparation_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : 
           (hyi_byj i j) (hne_yi_byj i j)).mpr (by rw [hcy j]; exact fun h => hij h.symm)
       have hcolly : ly i (b (y i)) ≠ ly i (b (y j)) := by
         rw [hG_byj]; exact hG_byi
-      have hnsame : ¬ fsp_sameArm ω (y i) (b (y i)) (b (y j)) := by
-        intro hsame
-        exact hcolly ((hlyf i (b (y i)) (b (y j)) (hyi_byi i) (hne_yi_byj i i)
-          (hyi_byj i j) (hne_yi_byj i j)).mpr hsame)
-      exact fsp_sep_of_notSameArm ω (hyi_byi i) (hne_yi_byj i i)
-        (hyi_byj i j) (hne_yi_byj i j) hnsame
+      exact fac_sep_of_label_ne ω (hlyf i) (hyi_byi i) (hne_yi_byj i i)
+        (hyi_byj i j) (hne_yi_byj i j) hcolly
 
 lemma fac_Tcount_le_boundary_of_pairwiseCutSeparation (ω : ConfigSpace (Sym2 (Site d)))
     (n : ℕ) (hn : 1 ≤ n) (h : fac_PairwiseCutSeparation ω n) :

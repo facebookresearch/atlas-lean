@@ -191,7 +191,7 @@ private lemma heckeUpperMatrix_mul_alGL (W : AtkinLehnerDatum N Q) {ℓ : ℕ} [
 
 -- The Atkin–Lehner operator commutes with the Hecke operators `T_ℓ` for the primes `ℓ ∤ N`, in
 -- every weight; for `Q = N` this specializes, through `CuspForm.alSlash_eq_fricke`, to
--- `CuspForm.fricke_heckeTLin`.
+-- `CuspForm.fricke_heckeTLin_any_weight`.
 theorem atkinLehner_heckeTLin (W : AtkinLehnerDatum N Q) (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime)
     (hℓN : ¬ ℓ ∣ N) (f : CuspForm (Gamma0 N) k) :
     atkinLehner W k (heckeTLin k hℓ hℓN f) = heckeTLin k hℓ hℓN (atkinLehner W k f) := by
