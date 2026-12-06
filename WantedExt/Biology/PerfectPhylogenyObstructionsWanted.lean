@@ -60,9 +60,10 @@ subcollection cardinalities also covers negative `t`, for which the local condit
 Display uses the source's equivalent connected-vertex-class formulation.
 
 Source: L. van Iersel, M. Jones and S. Kelk, "A third strike against perfect phylogeny",
-arXiv:1804.07232 (2018), Mathematical Definitions and Theorem 31,
-https://doi.org/10.48550/arXiv.1804.07232; Systematic Biology 68 (2019), 814–827,
-https://doi.org/10.1093/sysbio/syz009. -/
+Systematic Biology 68(5) (2019), 814–827, https://doi.org/10.1093/sysbio/syz009:
+Conjecture 1.1, Definition 2.4 with Lemmas A.22 and A.29 (n = 4 in "Example for Eight
+Taxa"), Theorem A.30; arXiv:1804.07232v2 (2019), Conjecture 1, Definition 4, Lemmas 22
+and 29, Theorem 30, https://doi.org/10.48550/arXiv.1804.07232. -/
 public theorem_wanted no_bounded_size_obstructions :
     (∀ t : ℤ, ∃ m : ℕ, ∃ C : Finset (Character m),
       HasStateBound 8 C ∧ ¬ Compatible C ∧
