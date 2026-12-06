@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/free-model.md"}], "id": "af_d12a27b9549fa84166fb6696", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ModalFreeDescriptionWanted.FreeModel"}}]}

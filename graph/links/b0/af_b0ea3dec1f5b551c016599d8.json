@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/frame-class.md"}], "id": "af_b0ea3dec1f5b551c016599d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ModalFreeDescriptionWanted.FrameClass"}}]}

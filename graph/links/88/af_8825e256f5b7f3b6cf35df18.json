@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/k-frames.md"}], "id": "af_8825e256f5b7f3b6cf35df18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ModalFreeDescriptionWanted.kFrames"}}]}
