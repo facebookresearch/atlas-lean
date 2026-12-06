@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwen
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsLovasz1979UpperBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsMathewOstergard2017LowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound
 
 /-!
@@ -34,7 +35,9 @@ twenty-one-cycle lower bound `bpz2026CycleTwentyOneLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneLowerBound`. The
 nineteen-cycle construction `bpz2026CycleNineteenConstruction` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction`, and the
-nineteen-cycle profiles `bpzC19Pi1` and `bpzC19Pi4096` are defined there. The
+nineteen-cycle profiles `bpzC19Pi1` and `bpzC19Pi4096` are defined there; the nineteen-cycle
+lower bound `bpz2026CycleNineteenLowerBound` is proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`. The
 Itty–Rosin–Carstensen–Reichman lower bound `ittyRosinCarstensenReichman2026LowerBound` is proved
 in `MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound`.
 
@@ -294,15 +297,6 @@ in $[0, \infty]$.
 Source: BPZ, arXiv:2607.29681, exact fifteen-cycle root rate. -/
 theorem_wanted bpz2026CycleFifteenLowerBound :
   ENNReal.rpow (bpzC15Pi1024.code.toNat : ENNReal) ((4096 : ℝ)⁻¹) ≤ shannonCapacityCycle 15
-
-/-- **Buys–Polak–Zuiddam lower bound for the capacity of the 19-cycle.** Let $c$ be the code
-coordinate of BPZ's final nineteen-cycle profile after twelve squarings, and let
-$M = \max(c, 0)$. Then $M^{1/16384}$ is at most the Shannon capacity of the $19$-cycle, as an
-inequality in $[0, \infty]$.
-
-Source: BPZ, arXiv:2607.29681, exact nineteen-cycle root rate. -/
-theorem_wanted bpz2026CycleNineteenLowerBound :
-  ENNReal.rpow (bpzC19Pi4096.code.toNat : ENNReal) ((16384 : ℝ)⁻¹) ≤ shannonCapacityCycle 19
 
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
