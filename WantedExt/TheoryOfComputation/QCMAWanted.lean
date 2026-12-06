@@ -37,8 +37,10 @@ The first inclusion simulates Arthur's polynomial-time predicate by a quantum ci
 coins; the second has the verifier measure the witness register in the computational basis
 before running the QCMA verifier.
 
-Source: D. Aharonov and T. Naveh, "Quantum NP - A Survey", arXiv:quant-ph/0210077 (2002),
-Claim 1, for QCMA of languages (Definition 4 there). -/
+Source: P. Wocjan, D. Janzing and T. Beth, "Two QCMA-complete problems", Quantum Information
+and Computation 3(6) (2003), Introduction, first paragraph (numbering as in
+arXiv:quant-ph/0305090v1); proof: D. Aharonov and T. Naveh, "Quantum NP - A Survey",
+arXiv:quant-ph/0210077 (2002), Claim 1, for QCMA of languages (Definition 4 there). -/
 theorem_wanted ma_subset_qcma_subset_qma_wanted :
     (∀ L ∈ MA, QCMAPromise (langOf L) (langOf L)ᶜ) ∧
     (∀ Yes No : Set (List Bool), QCMAPromise Yes No → QMAPromise Yes No)
