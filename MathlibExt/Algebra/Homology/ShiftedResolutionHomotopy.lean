@@ -41,19 +41,19 @@ noncomputable section
 variable {C : Type u} [Category.{v} C] [Abelian C]
   {K L : ChainComplex C ℤ} {f g : K ⟶ L}
 
-private abbrev resolutionEmbedding (p : ℤ) :=
-  (ComplexShape.embeddingUpIntGE p).op
+abbrev resolutionEmbedding (p : ℤ) :
+    ((ComplexShape.up ℕ).symm).Embedding (ComplexShape.down ℤ) :=
+  resolutionTailEmbedding p
 
 private theorem resolutionProjection_inclusion (K : ChainComplex C ℤ)
     (p i : ℤ) (hi : p ≤ i) :
     (K.πStupidTrunc (resolutionEmbedding p)).f i ≫
       K.ιStupidTruncf (resolutionEmbedding p) i = 𝟙 _ := by
   obtain ⟨a, rfl⟩ := Int.le.dest hi
-  change (K.πStupidTrunc (resolutionEmbedding p)).f
-      ((resolutionEmbedding p).f a) ≫
-    K.ιStupidTruncf (resolutionEmbedding p) ((resolutionEmbedding p).f a) = 𝟙 _
-  rw [πStupidTrunc_f, πStupidTruncf_eq, ιStupidTruncf_eq]
-  exact Iso.inv_hom_id _
+  change K.πStupidTruncf (resolutionTailEmbedding p)
+      ((resolutionTailEmbedding p).f a) ≫
+    K.ιStupidTruncf (resolutionTailEmbedding p) ((resolutionTailEmbedding p).f a) = 𝟙 _
+  exact resolutionStupidTruncf_projection_section K p a
 
 private theorem resolutionTrunc_isZero (K : ChainComplex C ℤ)
     (p i : ℤ) (hi : i < p) :
@@ -89,7 +89,7 @@ private theorem resolutionStupidTruncShiftMap_projection (f : K ⟶ L)
     (L.πStupidTrunc_resolutionStupidTruncCut p (p + 1) (by omega))
   simpa only [HomologicalComplex.comp_f] using congrArg (fun m => f.f i ≫ m) hc
 
-private def resolutionShiftHom (h : Homotopy f g) (p i j : ℤ) :
+def resolutionShiftHom (h : Homotopy f g) (p i j : ℤ) :
     (K.stupidTrunc (resolutionEmbedding p)).X i ⟶
       (L.stupidTrunc (resolutionEmbedding (p + 1))).X j :=
   K.ιStupidTruncf (resolutionEmbedding p) i ≫ h.hom i j ≫
@@ -111,7 +111,7 @@ private theorem resolutionShiftHom_dNext (h : Homotopy f g)
       dNext i h.hom ≫ (L.πStupidTrunc (resolutionEmbedding (p + 1))).f i := by
   have hr : (ComplexShape.down ℤ).Rel i (i - 1) := by change i - 1 + 1 = i; omega
   rw [dNext_eq _ hr, dNext_eq _ hr, ← Category.assoc,
-    ← (K.πStupidTrunc (resolutionEmbedding p)).comm i (i - 1),
+    (K.πStupidTrunc (resolutionEmbedding p)).comm i (i - 1),
     Category.assoc, resolutionShiftHom_projection h p (i - 1) i (by omega),
     Category.assoc]
 
@@ -123,7 +123,7 @@ private theorem resolutionShiftHom_prevD (h : Homotopy f g)
   have hr : (ComplexShape.down ℤ).Rel (i + 1) i := by change i + 1 = i + 1; rfl
   rw [prevD_eq _ hr, prevD_eq _ hr, ← Category.assoc,
     resolutionShiftHom_projection h p i (i + 1) (by omega), Category.assoc,
-    ← (L.πStupidTrunc (resolutionEmbedding (p + 1))).comm (i + 1) i,
+    (L.πStupidTrunc (resolutionEmbedding (p + 1))).comm (i + 1) i,
     ← Category.assoc]
 
 /-- The original chain homotopy restricts to the adjacent pair of actual
@@ -192,7 +192,12 @@ theorem Homotopy.resolutionStupidTruncShift_naturality
         (stupidTruncMap b (resolutionEmbedding (p + 1))).f j := by
   by_cases hi : p ≤ i
   · apply (cancel_epi ((K.πStupidTrunc (resolutionEmbedding p)).f i)).1
-    simp only [Category.assoc]
+    change (K.πStupidTrunc (resolutionEmbedding p)).f i ≫
+        (stupidTruncMap a (resolutionEmbedding p)).f i ≫
+          (h'.resolutionStupidTruncShift p).hom i j =
+      (K.πStupidTrunc (resolutionEmbedding p)).f i ≫
+        (h.resolutionStupidTruncShift p).hom i j ≫
+          (stupidTruncMap b (resolutionEmbedding (p + 1))).f j
     calc
       (K.πStupidTrunc (resolutionEmbedding p)).f i ≫
           (stupidTruncMap a (resolutionEmbedding p)).f i ≫

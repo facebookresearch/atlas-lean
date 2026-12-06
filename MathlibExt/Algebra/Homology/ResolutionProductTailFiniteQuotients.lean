@@ -65,7 +65,8 @@ theorem dualResolutionFiniteQuotientAdjacentTailMap_π (p r : ℤ) (hr : 0 ≤ r
         K.dualResolutionFiniteQuotientAdjacentTailMap p r hr =
       K.dualResolutionTailMap p (p + 1) (by omega) ≫
         cokernel.π (K.dualResolutionTailMap p (p + r) (by omega)) := by
-  simp only [dualResolutionFiniteQuotientAdjacentTailMap, cokernel.map, cokernel.π_desc]
+  dsimp only [dualResolutionFiniteQuotientAdjacentTailMap, cokernel.map]
+  exact cokernel.π_desc _ _ _
 
 /-- The actual finite first-layer sequence at an arbitrary later cut:
 the higher-tail quotient maps to the lower-tail quotient and then to the
