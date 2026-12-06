@@ -18,10 +18,6 @@ $$\varphi(Z) = \mu(1, X) - \mu(0, X) + \frac{\mathbf 1\{A = 1\}\{Y - \mu(1, X)\}
 
 one has $E\{\varphi(Z) \mid X\} = \tau(X)$ and $E\{\varphi(Z) \mid X_{-s}\} = \tau_s(X)$, so $\tau$ and $\tau_s$ can be learned by regressing $\varphi$ on $X$ and $X_{-s}$.
 
-## Expansion
-
-(1) Write $Y^1 - Y^0 - f = (Y^1 - Y^0 - \tau) + (\tau - f)$; the cross term vanishes after conditioning on $X$. (2) Apply (1) with $f = \tau_s$ and $f = \tau$; since $\tau_s = E(\tau \mid X_{-s})$, $E[(\tau - \tau_s)\tau_s] = 0$, giving the variance difference. (3) Conditionally on $X$, $E[(A - \pi)(Y - \mu(A, X)) \mid X] = 0$ term by term in $A \in \{0, 1\}$, so only $\mu(1, X) - \mu(0, X)$ survives.
-
 ## Informally uses
 
 - [Te VIM](te-vim.md)
