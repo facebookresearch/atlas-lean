@@ -1,3 +1,4 @@
 # Deletes Edge
 
-Delete the undirected edge, including all repeated entries in both directions.
+The edges of `after` are exactly those of `before` other than `left`–`right` and
+`right`–`left`, as a relation on edge membership.

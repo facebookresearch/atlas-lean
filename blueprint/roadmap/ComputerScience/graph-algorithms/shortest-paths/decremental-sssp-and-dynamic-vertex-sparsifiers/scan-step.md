@@ -1,3 +1,4 @@
 # Scan Step
 
-Advance past a failed candidate, or increase the level and restart an exhausted scan.
+While the trial level is at most `depth`, advance the index by one past a failed candidate,
+or increase the trial level by one and restart an exhausted scan.
