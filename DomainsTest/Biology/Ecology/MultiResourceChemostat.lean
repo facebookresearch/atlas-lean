@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.MultiResourceChemostat
+import Mathlib.Tactic.NormNum
 
 /-! Tests for the multi-resource chemostat system. With one consumer and one resource, death rate
 `1`, efficiency `1` and inflow `2`, the state `(u, R) = (1, 1)` is an equilibrium, `R = 1` is the
