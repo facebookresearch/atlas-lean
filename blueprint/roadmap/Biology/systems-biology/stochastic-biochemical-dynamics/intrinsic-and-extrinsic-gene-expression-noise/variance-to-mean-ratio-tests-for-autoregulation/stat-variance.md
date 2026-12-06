@@ -1,5 +1,5 @@
 # Stat Variance
 
-The stationary variance `∑' n, (n - mean)^2 * P n` of the count, with
-`mean = statMean P`. The sum is totalized; the wanted theorem assumes finite
-second moment.
+The variance $\sum_n (n - \mu)^2 P_n$ of a real sequence $P_n$ on the counts, where
+$\mu = \sum_n n P_n$ is its mean; the series is taken to be $0$ when it does not converge
+absolutely.

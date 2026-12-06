@@ -1,5 +1,5 @@
 # Stat Mean
 
-The stationary mean `∑' n, n * P n` of the mRNA (or protein) count, where
-`P n` is the stationary probability of count `n`. The sum is totalized; the
-wanted theorem assumes it is summable.
+The mean $\sum_n n P_n$ of a real sequence $P_n$ on the counts $n = 0, 1, 2, \dots$, such
+as the stationary distribution of the mRNA (or protein) count; the series is taken to be $0$
+when it does not converge absolutely.
