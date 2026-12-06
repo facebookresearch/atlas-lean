@@ -32,45 +32,57 @@ inductive ContactLocation
 instance : Fintype ContactLocation :=
   ⟨{.home, .work, .school, .other}, by intro L; cases L <;> simp⟩
 
-/-- Orthogonal adjacency along either age axis, with no wraparound at the boundary. -/
+/-- Cells `c = (a, α)` and `d = (b, β)` of the age grid are adjacent when they differ by one
+step along one age axis: `α = β` and `a + 1 = b` or `b + 1 = a`, or `a = b` and `α + 1 = β` or
+`β + 1 = α`. There is no wraparound at the boundary. -/
 def ageCellAdjacent {K : ℕ} (c d : Fin K × Fin K) : Prop :=
   (c.2 = d.2 ∧ (c.1.val + 1 = d.1.val ∨ d.1.val + 1 = c.1.val)) ∨
     (c.1 = d.1 ∧ (c.2.val + 1 = d.2.val ∨ d.2.val + 1 = c.2.val))
 
-/-- A cell itself and its up to four orthogonal neighbors in the finite age grid. -/
+/-- The neighborhood `N(c) = {d : d = c or d is adjacent to c}` of a cell `c`: the cell itself
+and its up to four orthogonal neighbors in the finite age grid. -/
 noncomputable def ageCellNeighborhood {K : ℕ} (c : Fin K × Fin K) : Finset (Fin K × Fin K) := by
   classical
   exact Finset.univ.filter fun d => d = c ∨ ageCellAdjacent c d
 
-/-- Household, work and school exposure including background contacts; other exposure is one.
-`Fin 2` represents binary attendance, and natural household counts include zero. -/
+/-- The exposure `E_L` at each location: `E_H = ν + δH` at home, `E_W = w + δW` at work,
+`E_S = s + δS` at school and `E_O = 1` elsewhere, for a household count `ν ∈ ℕ` (zero
+included), binary attendance `w, s ∈ Fin 2` and backgrounds `δH, δW, δS ≥ 0`. -/
 def contactExposure (ν : ℕ) (w s : Fin 2) (δH δW δS : ℝ≥0) : ContactLocation → ℝ≥0
   | .home => ν + δH
   | .work => w.val + δW
   | .school => s.val + δS
   | .other => 1
 
-/-- The four Poisson means, with a common individual sociability factor. -/
+/-- The Poisson mean `μ_L = σ λ_L E_L` at location `L`, for a sociability `σ`, rates `λ_L` and
+the exposure `E_L` of `contactExposure`. -/
 def contactMean (σ : ℝ≥0) (rates : ContactLocation → ℝ≥0)
     (ν : ℕ) (w s : Fin 2) (δH δW δS : ℝ≥0) (L : ContactLocation) : ℝ≥0 :=
   σ * rates L * contactExposure ν w s δH δW δS L
 
-/-- **Hierarchical Poisson model of location-specific contact counts.**
-For a finite survey and a positive number of age groups, there is a fixed-parameter
-probability law of conditionally independent Poisson counts. Its home, work, school and
-other means are respectively `σ λH (ν + δH)`, `σ λW (w + δW)`, `σ λS (s + δS)` and
-`σ λO`. Sociabilities and rates are positive, cohabitant counts are natural, attendance
-is binary, and backgrounds are nonnegative. `Fin K` relabels ages `1, …, K`.
+/-- **Existence and basic properties of the hierarchical Poisson contact law.**
+Let `K > 0` age groups and `n` participants have ages `a_i`, sociabilities `σ_i > 0`,
+cohabitant counts `ν_{i,α} ∈ ℕ`, attendances `w_i, s_i ∈ Fin 2`, backgrounds
+`δH, δW, δS ≥ 0`, rates `λ^L_c > 0` and hyperparameters `ε^L_c`, with the prior
+`log λ^L_c = (∑_{d ∈ N(c)} ε^L_d) / |N(c)|` for every location `L` and cell `c`. Write
+`μ^L_{i,α} = σ_i λ^L_{(a_i,α)} E^L_{i,α}` (`contactMean`). Then there is a probability
+measure `P` on count vectors `X^L_{i,α} ∈ ℕ` such that:
 
-The log-rate prior averages hyperparameters over the cell and its available orthogonal
-neighbors. The statement also records integrable counts with these expectations, the
-affine home expectation for every cohabitant count, background work and school
-expectations on a day without attendance, and cancellation of sociability in ratios.
-Ratios use real totalized division, so the cancellation also holds at zero denominators.
-Neighboring log-rates contain both cells' hyperparameters with positive averaging
-coefficients, expressing coupling along both age axes. No distribution for the
-hyperparameters or sociability is specified: the law is conditional on their fixed
-values, and no marginal independence or quantitative smoothness bound is asserted.
+1. the counts are independent, with `X^L_{i,α} ~ Poisson(μ^L_{i,α})`;
+2. each count is integrable, with `E[X^L_{i,α}] = μ^L_{i,α}`;
+3. for every `m ∈ ℕ`, the Poisson law of home mean `σ_i λ^H_{(a_i,α)} (m + δH)` has mean
+   `σ_i λ^H_{(a_i,α)} m + σ_i λ^H_{(a_i,α)} δH`;
+4. if `w_i = s_i = 0`, then `E[X^W_{i,α}] = σ_i λ^W_{(a_i,α)} δW` and
+   `E[X^S_{i,α}] = σ_i λ^S_{(a_i,α)} δS`;
+5. `μ^L_{i,α} / μ^M_{i,β}` is unchanged when `σ_i` is replaced by `1` (real division with
+   `x / 0 = 0`, so this also holds at zero denominators);
+6. every cell `c` has `c ∈ N(c)` and `1 ≤ |N(c)| ≤ 5`;
+7. for adjacent cells `c` and `d`, `c ∈ N(d)` and `d ∈ N(c)`, and for `e ∈ {c, d}`,
+   `1 / |N(e)| > 0` and
+   `log λ^L_e = (ε^L_c + ε^L_d + ∑_{q ∈ N(e) ∖ {c, d}} ε^L_q) / |N(e)|`.
+
+`Fin K` relabels ages `1, …, K`. No distribution for the hyperparameters or sociability is
+specified: the law is conditional on their fixed values.
 
 Source: K. Prem, A. R. Cook and M. Jit, "Projecting social contact matrices in 152
 countries using contact surveys and demographic data", PLoS Computational Biology
