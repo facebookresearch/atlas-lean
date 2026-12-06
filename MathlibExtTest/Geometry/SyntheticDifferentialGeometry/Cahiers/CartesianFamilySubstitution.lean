@@ -87,6 +87,15 @@ example : evaluateFamilyTensor (b := 1) b α k hk
 
 end Composition
 
+private theorem compare_on_tensor {C I : Type*} [CommRing C] [Algebra ℝ C] [Finite I]
+    (b : Module.Basis I ℝ C) (α : C →ₐ[ℝ] ℝ)
+    (hk : RingHom.ker α.toRingHom ^ (2 + 1) = ⊥)
+    (hl : RingHom.ker α.toRingHom ^ (3 + 1) = ⊥)
+    (u v : Fin 1 → S ⊗[ℝ] C) (z : S ⊗[ℝ] C) :
+    (evaluateFamilyTensor (b := 1) b α 2 hk u).comp (evaluateFamilyTensor b α 3 hl v) z =
+      evaluateFamilyTensor b α 2 hk (fun i ↦ evaluateFamilyTensor b α 2 hk u (v i)) z :=
+  AlgHom.congr_fun (evaluateFamilyTensor_comp b α 2 hk u b 3 hl v) z
+
 -- Compute the composition through the two literal tensor factors and the algebra laws.
 private theorem composite_coordinate :
     (shiftFamily.comp squareFamily) (xCoord ⊗ₜ[ℝ] (1 : W)) =
@@ -124,5 +133,76 @@ example : S.tensorEval W (0 : E) ((shiftFamily.comp squareFamily) (xCoord ⊗ₜ
   refine ⟨?_, delta_squared_ne_zero⟩
   rw [eval_composite]
   simp
+
+private def substitutedTuple : Fin 1 → A := fun i ↦ shiftFamily (squareTuple i)
+
+private def substitutedFamily : A →ₐ[ℝ] A :=
+  evaluateFamilyTensor (b := 1) (m := 1) (W := W) basis aug 2 horder substitutedTuple
+
+private def coefficient : W := ε
+
+private theorem coefficient_not_unit : ¬ IsUnit coefficient := by
+  intro h
+  have hzero : IsUnit (0 : ℝ) := by
+    simpa [coefficient] using h.map aug.toMonoidHom
+  exact not_isUnit_zero hzero
+
+private def input : A := xCoord ⊗ₜ[ℝ] coefficient
+
+-- Read the composite using multiplicativity and the two restrictions to tensor factors.
+private theorem eval_composite_input (x : E) :
+    S.tensorEval W x ((shiftFamily.comp squareFamily) input) =
+      ((algebraMap ℝ W (x 0) + δ) ^ 2 + δ) * coefficient := by
+  have hp : input = (xCoord ⊗ₜ[ℝ] (1 : W)) * ((1 : S) ⊗ₜ[ℝ] coefficient) := by
+    simp [input, Algebra.TensorProduct.tmul_mul_tmul]
+  rw [hp, map_mul, map_mul, eval_composite]
+  have hfixed : (shiftFamily.comp squareFamily) ((1 : S) ⊗ₜ[ℝ] coefficient) =
+      (1 : S) ⊗ₜ[ℝ] coefficient := by
+    simp [shiftFamily, squareFamily]
+  rw [hfixed, Subalgebra.tensorEval_tmul]
+  simp
+
+-- Read the substituted Taylor map directly from its coordinate tuple, not from the composite.
+private theorem eval_substituted_input (x : E) :
+    S.tensorEval W x (substitutedFamily input) =
+      ((algebraMap ℝ W (x 0) + δ) ^ 2 + δ) * coefficient := by
+  unfold substitutedFamily input
+  rw [evaluateFamilyTensor_tmul, evaluateFamily_coordinate, map_mul, Subalgebra.tensorEval_tmul]
+  have htuple : substitutedTuple 0 = shiftTuple 0 ^ 2 + (1 : S) ⊗ₜ[ℝ] δ := by
+    unfold substitutedTuple squareTuple shiftFamily
+    simp only [map_add, evaluateFamilyTensor_tmul, map_pow, evaluateFamily_coordinate,
+      map_one, one_mul, ← Algebra.TensorProduct.one_def, mul_one]
+  rw [htuple, map_add, map_pow, eval_shift, Subalgebra.tensorEval_tmul]
+  simp
+
+-- At parameter 1 the mixed coefficient is 3 on both paths. Without the first offset it is 1.
+private def parameterOne : E := EuclideanSpace.single 0 1
+
+private theorem mixed_value :
+    ((((algebraMap ℝ W (parameterOne 0) + δ) ^ 2 + δ) * coefficient).snd).snd = 3 := by
+  have h : parameterOne 0 = 1 := by simp [parameterOne]
+  rw [h, map_one]
+  norm_num [δ, coefficient, pow_two, DualNumber.snd_mul]
+
+private theorem mixed_value_without_shift :
+    (((1 + δ) * coefficient).snd).snd = 1 := by
+  norm_num [δ, coefficient, DualNumber.snd_mul]
+
+set_option maxHeartbeats 1000000 in
+example : (shiftFamily.comp squareFamily) input = substitutedFamily input ∧
+    ¬ IsUnit coefficient ∧
+    (S.tensorEval W parameterOne ((shiftFamily.comp squareFamily) input)).snd.snd = 3 ∧
+    (S.tensorEval W parameterOne (substitutedFamily input)).snd.snd = 3 ∧
+    S.tensorEval W parameterOne (substitutedFamily input) ≠ (1 + δ) * coefficient := by
+  have hinput : (shiftFamily.comp squareFamily) input = substitutedFamily input :=
+    @compare_on_tensor W ((Unit ⊕ Unit) ⊕ (Unit ⊕ Unit)) inferInstance inferInstance
+      inferInstance basis aug horder hlarger shiftTuple squareTuple input
+  refine ⟨hinput, coefficient_not_unit, ?_, ?_, ?_⟩
+  · rw [eval_composite_input, mixed_value]
+  · rw [eval_substituted_input, mixed_value]
+  · intro h
+    have hm := congrArg (fun z : W ↦ z.snd.snd) h
+    rw [eval_substituted_input, mixed_value, mixed_value_without_shift] at hm
+    norm_num at hm
 
 end CartesianFamilySubstitutionTest
