@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DistinctEisensteinPrimeSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bcf54ee78af811d6c5305c2f0c65cd0fd3abf9bb03109cca517919b919a58093", "rationale": "Move the distinct Eisenstein prime sum statement and its prerequisite definitions and decider from WantedExt/NumberTheory/DistinctEisensteinPrimesWanted.lean, preserving their names, statements and docstrings, and prove Hasanalizade’s Theorem 1. Also: scope the norm-criterion docstring to the selected-prime predicate. Also: corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: prove `sum_distinct_of_doubling_seq_real` (Hasanalizade, Lemma 1), generalizing the existing private interval proof to injective positive sequences. Also: Prove Hasanalizade’s Corollary 1 using the existing interval extension with the vertical embedding."}
+  ]
+}

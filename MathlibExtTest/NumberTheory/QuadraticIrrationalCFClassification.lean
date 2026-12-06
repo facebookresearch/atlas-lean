@@ -28,6 +28,41 @@ example : ∃ d b : ℕ, d % 4 = 1 ∧ ¬IsSquare d ∧
     (fun _ _ _ => rfl)).mpr
   decide
 
+-- At length three, [2, 2] has final continuant 5, so the first branch holds.
+private theorem sqrtParity_odd : Odd (convergentDen (fun _ => 2) 2) := by
+  rw [convergentDen_two]
+  decide
+
+-- At length four, [2, 2, 2] has final, shifted inner and preceding continuants 12, 2 and 5.
+private theorem sqrtParity_even :
+    Even (convergentDen (fun _ => 2) 3) ∧
+      Even (convergentDen (fun n => (fun _ : ℕ => 2) (n + 1)) 1) ∧
+      Odd (convergentDen (fun _ => 2) 2) := by
+  simp only [convergentDen_add_two (fun _ => 2) 1, Nat.reduceAdd, convergentDen_two,
+    convergentDen_one]
+  decide
+
+-- At length three, [1, 1] has final continuant 2 but shifted inner continuant 1.
+private theorem sqrtParity_excluded :
+    ¬ (Odd (convergentDen (fun _ => 1) 2) ∨
+      (Even (convergentDen (fun _ => 1) 2) ∧
+        Even (convergentDen (fun n => (fun _ : ℕ => 1) (n + 1)) 0) ∧
+        Odd (convergentDen (fun _ => 1) 1))) := by
+  simp only [convergentDen_two, convergentDen_zero, convergentDen_one]
+  decide
+
+example : ∃ d b : ℕ, ¬IsSquare d ∧ HasPeriodicCF √(d : ℝ) b (fun _ => 2) 3 (2 * b) :=
+  (sqrt_hasPeriodicCF_exists_iff_parity 3 (by decide) _ (fun _ _ _ => by decide)
+    (fun _ _ _ => rfl)).mpr (Or.inl sqrtParity_odd)
+
+example : ∃ d b : ℕ, ¬IsSquare d ∧ HasPeriodicCF √(d : ℝ) b (fun _ => 2) 4 (2 * b) :=
+  (sqrt_hasPeriodicCF_exists_iff_parity 4 (by decide) _ (fun _ _ _ => by decide)
+    (fun _ _ _ => rfl)).mpr (Or.inr sqrtParity_even)
+
+example : ¬∃ d b : ℕ, ¬IsSquare d ∧ HasPeriodicCF √(d : ℝ) b (fun _ => 1) 3 (2 * b) :=
+  fun h => sqrtParity_excluded ((sqrt_hasPeriodicCF_exists_iff_parity 3 (by decide) _
+    (fun _ _ _ => by decide) (fun _ _ _ => rfl)).mp h)
+
 -- The block [4, 1, 4, 1, 4] has continuants 140, 29 and 6, so it is excluded.
 example :
     let a (n : ℕ) := if n % 2 = 0 then 1 else 4

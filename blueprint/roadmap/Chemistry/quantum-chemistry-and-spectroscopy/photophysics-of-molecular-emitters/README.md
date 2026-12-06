@@ -12,3 +12,4 @@ The kinetic and spectroscopic models that quantify light emission by designed mo
 - [Singlet fraction of a thermally equilibrated singlet–triplet pair](boltzmann-singlet-fraction.md)
 - [Pre-equilibrium rate constant of delayed fluorescence](pre-equilibrium-delayed-fluorescence-rate.md)
 - [Emission gain cross-section of a dye](emission-gain-cross-section.md)
+- [Singlet Fraction](singlet-fraction.md)

@@ -11,3 +11,4 @@
 - [Korobeinikov–Maini theorem, disease-free case, SEIR](seir-disease-free-globally-stable.md)
 - [Korobeinikov–Maini theorem, endemic case, SIR](sir-endemic-globally-stable.md)
 - [Korobeinikov–Maini theorem, disease-free case, SIR](sir-disease-free-globally-stable.md)
+- [Two-patch epidemics with nonlinear reinfection](two-patch-epidemics-with-nonlinear-reinfection/README.md)

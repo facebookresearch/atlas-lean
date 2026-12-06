@@ -110,4 +110,25 @@ example :
   norm_num at h
   convert h using 2 <;> funext e <;> cases e <;> rfl
 
+-- At the first column the two powers in Corollary 4.6 are reciprocals, not natural powers at 0.
+-- Table 2 gives the diagonal entry in the cancelled form `2 * (X - 3) / (3 * X - 3)`.
+example : circuitArrayX 2 2 = (2 - 8 / 3 * x + 2 / 3 * x ^ 2) / (x - 1) ^ 2 := by
+  rw [circuitArrayX_small_entries.1]
+  have h₁ : x - 1 ≠ 0 := by
+    simpa using RatFunc.algebraMap_ne_zero (Polynomial.X_sub_C_ne_zero (1 : ℚ))
+  rw [show 3 * x - 3 = 3 * (x - 1) by ring]
+  field_simp
+  ring
+
+-- The next coefficient triple from Remark 4.7 is `(26, -72, 78)`.
+example : circuitArrayX 2 3 = 2 * (13 - 36 * x + 39 * x ^ 2) / (9 * x - 1) ^ 2 := by
+  rw [circuitArrayX_small_entries.2.1]
+  congr 1
+  ring
+
+-- Client at the following column: the denominator now has coefficient 81.
+example : circuitArrayX 2 4 = (242 - 1080 * x + 6534 * x ^ 2) / (81 * x - 1) ^ 2 := by
+  rw [circuitArrayX_row_two 4 (by decide)]
+  norm_num
+
 end MetaMathlibExt

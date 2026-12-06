@@ -16,7 +16,7 @@ with recruitment $b$, transmission $\beta$, natural death $\mu$, recovery $\gamm
 
 $$R_0 = \frac{b\beta}{\mu(\gamma + \mu)}.$$
 
-**Theorem.** For nonnegative continuous initial histories on $[-\tau,0]$ the system has a unique nonnegative bounded solution, and the region $\Gamma = \{S + V + Q + I \le b/\mu\}$ is positively invariant. The disease-free equilibrium $E^0 = (b/\mu, 0, 0, 0)$ always exists; it is locally asymptotically stable if $R_0 < 1$ and unstable if $R_0 > 1$, and globally asymptotically stable in $\Gamma$ if $R_0 \le 1$. Endemic equilibria exist if and only if $R_0 > 1$, and there can be one, two or three of them.
+**Theorem.** For nonnegative continuous initial histories on $[-\tau,0]$ the system has a unique nonnegative bounded solution, and the set $\Gamma$ of continuous histories on $[-\tau,0]$ with values in $[0,\infty)^4$ and $S + V + Q + I \le b/\mu$ throughout is positively invariant. The disease-free equilibrium $E^0 = (b/\mu, 0, 0, 0)$ always exists; it is locally asymptotically stable if $R_0 < 1$ and unstable if $R_0 > 1$, and globally asymptotically stable in $\Gamma$ if $R_0 \le 1$. Endemic equilibria exist if and only if $R_0 > 1$, and there can be one, two or three of them.
 
 **Proposition.** If $R_0 > 1$ and either $q_1, q_2$ are small, or $\delta$ is large and $q_2$ small, the unique endemic equilibrium is locally asymptotically stable.
 
@@ -37,6 +37,8 @@ Since behavioural responses act only through the history of $I$ and vanish at $I
 ## Expansion
 
 At the disease-free state $f * I = 0$, so $g_1 = g_2 = 0$, $V = Q = 0$ and $S = b/\mu$; the next-generation matrix is scalar, $F V^{-1} = (b\beta/\mu)/(\gamma + \mu)$. Global stability for $R_0 \le 1$ uses a Lyapunov–LaSalle functional on $\Gamma$ exploiting $S + \sigma Q \le b/\mu$. Endemic equilibria satisfy $\beta \overline S + \sigma\beta \overline Q = \gamma + \mu$, and eliminating $\overline S, \overline V, \overline Q$ yields a cubic-type equation in $\overline I$ because $h$ is rational in $\overline I$, which explains up to three equilibria. For the uniform kernel, $\int f(a)e^{-\zeta a}\,da = \frac{1 - e^{-\zeta L}}{\zeta L}e^{-\zeta T}$. Substituting $\zeta = iw$ writes the characteristic equation as $P_1(w) = P_2(w)e^{-iwT}$; equating moduli, $|P_1(w)| = |P_2(w)|$, and using $|1 - e^{iwL}|^2 = 2(1 - \cos wL)$ gives $K(w^2) = 0$, and the phase condition $e^{-iwT} = P_1(w)/P_2(w)$ then fixes the critical delays $T^*(w) + 2n\pi/w$.
+
+Derived here, not stated in the source: without the nonnegative orthant the set is not positively invariant. Adding the four equations gives $N' = b - \mu N - \gamma I$ for $N = S + V + Q + I$, so at the state $(S, V, Q, I) = (b/\mu + 1, 0, 0, -1)$, where $N = b/\mu$, it gives $N' = \gamma > 0$: a solution through a history that ends at that state and has $1+\alpha(f*I)>0$ has $S + V + Q + I > b/\mu$ just after time $0$.
 
 ## Sources
 
