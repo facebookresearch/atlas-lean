@@ -87,8 +87,10 @@ variable {ι : Type*}
 /-- **Socially optimal effort profile.** An effort profile `y` is socially optimal when it
 minimizes the sum `∑ i, cost G i y` of the agents' expected costs over all effort profiles.
 
-Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
-Security*, Springer, 2004, §2 (the social payoff) and §4. -/
+Source: introduced here, for the social optimum of H. R. Varian, "System Reliability and Free
+Riding", in *Economics of Information Security*, Springer, 2004, §2 and §4.1, which is stated there
+for two agents as the efforts maximizing the social payoff
+`P (F (x₁, x₂)) (v₁ + v₂) - c₁ x₁ - c₂ x₂`. -/
 def IsSocialOptimum [Fintype ι] [Nonempty ι] (G : Params ι) (y : ι → ℝ≥0) : Prop :=
   ∀ z : ι → ℝ≥0, ∑ i, cost G i y ≤ ∑ i, cost G i z
 
@@ -333,6 +335,9 @@ concave and differentiable on `[0, ∞)`, and let `xbar i` be a stand-alone opti
 the aggregate effort `∑ i, x i` is the largest stand-alone optimum `max_i xbar i` and every agent
 exerting positive effort has the largest benefit-cost ratio `v i / c i`.
 
+Source's version: for two agents, Varian finds that system reliability is determined by the agent
+with the highest benefit-cost ratio, all other agents free riding on it.
+
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004, §3.1 (Fact 1). -/
 theorem isNash_iff {G : Params ι} (hagg : G.agg = .totalEffort)
@@ -363,6 +368,9 @@ differentiable on `[0, ∞)`, let `xbar i` be a stand-alone optimum of each agen
 `k` alone have the largest benefit-cost ratio. In the total-effort game, a profile is a pure Nash
 equilibrium if and only if agent `k` exerts the effort `max_i xbar i` and every other agent
 exerts none.
+
+Source's version: for two agents, Varian finds a unique equilibrium in which only one agent
+contributes effort, except in the degenerate case of equal benefit-cost ratios.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004, §3.1. -/
@@ -437,6 +445,9 @@ private theorem sum_update_add (g : ι → ℝ) (y : ι → ℝ≥0) (k : ι) (�
 differentiable on `[0, ∞)`. In the total-effort game, the aggregate effort `∑ i, x i` of a pure
 Nash equilibrium `x` is at most the aggregate effort `∑ i, y i` of a socially optimal profile
 `y`, and strictly smaller when there are at least two agents and `0 < ∑ i, y i`.
+
+Source's version: for two agents, Varian finds that there is always too little effort in the Nash
+equilibrium as compared with the optimum.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004, §4.1 (Fact 3). -/
@@ -516,6 +527,9 @@ differentiable on `[0, ∞)`, and the same benefits and unit costs for the agent
 games use total effort, the reliability `P (∑ i, x i)` at a pure Nash equilibrium `x` of `G` is
 at most the reliability `P (∑ i, x' i)` at any pure Nash equilibrium `x'` of `G'`.
 
+Source's version: for agents with equal benefits, Varian finds that systems become increasingly
+reliable as the number of agents increases in the total-effort case.
+
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004, §5 (Fact 5). -/
 theorem reliability_le_of_embedding_totalEffort {ι' : Type*} [Fintype ι'] [Nonempty ι']
@@ -545,6 +559,10 @@ differentiable on `[0, ∞)`, and the same benefits and unit costs for the agent
 games use the weakest link, then for every pure Nash equilibrium `x'` of `G'` there is a pure Nash
 equilibrium `x` of `G`, the profile where every agent exerts the smallest stand-alone optimum
 `min_i x̄ i`, whose reliability `P (min_i x i)` is at least `P (min_i x' i)`.
+
+Source's version: for agents with equal benefits, Varian finds that systems become increasingly
+unreliable as the number of agents increases in the weakest-link case, taking the largest
+equilibrium as the outcome.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004, §3.2 and §5 (Fact 5). -/
@@ -673,6 +691,9 @@ private theorem isStandaloneOptimum_expRel {G : Params ι} (hP : G.P = expRel) {
 game with two agents and a reliability that is strictly concave and differentiable on `[0, ∞)`,
 with a pure Nash equilibrium in which an agent exerts positive effort while the other agent has a
 strictly lower unit cost of effort.
+
+Source's version: for two agents with `v₂ / c₂ > v₁ / c₁` but `c₁ < c₂`, Varian notes that the
+"wrong" agent exerts the effort.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004, §4.1 (Fact 3). -/
