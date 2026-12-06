@@ -6,9 +6,15 @@ The **sign-preservation game with reuse** (SPR) with parameters $n, s \in \mathb
 2. Knowing $j$, Player-L may remove any of the minus signs in cells to the left of $j$ and any of the plus signs in cells to the right of $j$.
 3. Player-L places a sign, $+$ or $-$, into cell $j$.
 
-Player-P maximizes, and Player-L minimizes, the number of signs remaining at the end; both may randomize, and $\mathrm{opt}(n, s)$ is the optimal expected number of remaining signs. The **sign-preservation game** of Qiao and Valiant is the special case in which Player-P points at each cell at most once and Player-L removes every sign it is allowed to remove. In the sign-preservation game a $+$ sign is preserved exactly when every later sign is placed in a cell with a larger number, and a $-$ sign exactly when every later sign is placed in a cell with a smaller number. Upper bounds on $\mathrm{opt}(n,n)$ translate into forecasters with small $\ell_1$ calibration error, and lower bounds on $\mathrm{opt}(n, n^\alpha)$ into lower bounds on the minimax $\ell_1$ calibration error.
+Player-P maximizes, and Player-L minimizes, the number of signs remaining at the end. Let $\mathrm{opt}(n, s)$ be the pointer's maximin expected number of remaining signs over mixed strategies, that is, probability distributions over complete legal strategies. Then both players have optimal mixed strategies attaining $\mathrm{opt}(n, s)$: no pointer strategy does better against the labeler's, and no labeler strategy does better against the pointer's. The **sign-preservation game** of Qiao and Valiant is the special case in which Player-P points at each cell at most once and Player-L removes every sign it is allowed to remove. In the sign-preservation game a $+$ sign is preserved exactly when every later sign is placed in a cell with a larger number, and a $-$ sign exactly when every later sign is placed in a cell with a smaller number.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Upper bounds on $\mathrm{opt}(n,n)$ translate into forecasters with small $\ell_1$ calibration error, and lower bounds on $\mathrm{opt}(n, n^\alpha)$ into lower bounds on the minimax $\ell_1$ calibration error (Dagan et al., Theorem 1.2; Qiao and Valiant, Theorem 4).
 
 ## Sources
 
-- M. Qiao, G. Valiant, "Stronger Calibration Lower Bounds via Sidestepping", STOC (2021), arXiv:2012.03454.
-- Y. Dagan, C. Daskalakis, M. Fishelson, N. Golowich, R. Kleinberg, P. Okoroafor, "Breaking the T^{2/3} Barrier for Sequential Calibration", STOC (2025), arXiv:2406.13668.
+- M. Qiao, G. Valiant, "Stronger Calibration Lower Bounds via Sidestepping", STOC (2021), arXiv:2012.03454, Section 2 (the game, preservation criterion) and Theorem 4.
+- Y. Dagan, C. Daskalakis, M. Fishelson, N. Golowich, R. Kleinberg, P. Okoroafor, "Breaking the T^{2/3} Barrier for Sequential Calibration", STOC (2025), arXiv:2406.13668, Section 2.2 (the game with reuse and its restriction) and Theorem 1.2.
