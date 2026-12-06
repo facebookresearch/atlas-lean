@@ -25858,6 +25858,7 @@
   "WantedExt/Physics/ClausiusMossottiWanted": {"to": "Physics/fields-electromagnetism", "title": "Dielectrics"},
   "WantedExt/Physics/ComptonScatteringWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
   "WantedExt/Physics/CoupledInductorEnergyWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
+  "WantedExt/Physics/DAlembertSphereWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/DarcyLawHydraulicHeadWanted": {"to": "Physics/fluid-mechanics", "title": "Flow in porous media"},
   "WantedExt/Physics/DiracQuantumPoissonBracketWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Canonical quantization"},
   "WantedExt/Physics/DistanceModulusWanted": {"to": "Physics/astrophysics", "title": "Stellar observables"},
