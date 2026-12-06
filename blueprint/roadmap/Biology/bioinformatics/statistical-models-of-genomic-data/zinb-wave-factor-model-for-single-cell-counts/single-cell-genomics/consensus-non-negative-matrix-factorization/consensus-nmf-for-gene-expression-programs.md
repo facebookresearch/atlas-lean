@@ -10,13 +10,13 @@ Let $\tilde C \in \mathbb{R}_{\ge 0}^{N \times H}$ be a normalized expression ma
 
 $K$ is chosen by inspecting solution stability (silhouette score of the replicate programs) against the Frobenius reconstruction error as functions of $K$.
 
-## Depends on
-
-- [Reconstruction matrix in nonnegative matrix factorization](../../../../../cancer-genomics/mutational-signatures-and-bayesian-nmf/recon.md)
-
 ## Expansion
 
 NMF is non-convex, so different initializations converge to different local optima; programs that recur across replicates form tight clusters in the stacked matrix, while idiosyncratic ones are isolated and removed by the nearest-neighbour filter, where $\rho$ is roughly the fraction of replicates in which a program must appear. The gene-wise median is robust to residual outliers, and with programs fixed each usage fit is a convex quadratic program. Because NMF components are additive and non-negative, a cell can use an identity program (its cell type) and activity programs (cell cycle, hypoxia, stimulus responses) simultaneously, which hard clustering cannot represent; in simulations NMF, ICA and LDA recovered such programs whereas principal components were mixtures of them. The procedure adapts the consensus approach used for mutational signature extraction.
+
+Statement prerequisites:
+
+- [Reconstruction matrix in nonnegative matrix factorization](../../../../../cancer-genomics/mutational-signatures-and-bayesian-nmf/recon.md)
 
 ## Sources
 
