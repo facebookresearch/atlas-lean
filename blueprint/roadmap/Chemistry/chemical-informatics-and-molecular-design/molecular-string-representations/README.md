@@ -29,3 +29,7 @@ Valence-constrained molecular graphs and molecular string encodings, including b
 - [Is Admissible lower Bond](is-admissible-lower-bond.md)
 - [Saturate explicit Degree](saturate-explicit-degree.md)
 - [Exists not is Admissible const](exists-not-is-admissible-const.md)
+- [State](state.md)
+- [Neighbor Allowed](neighbor-allowed.md)
+- [Label Allowed](label-allowed.md)
+- [Step](step.md)
