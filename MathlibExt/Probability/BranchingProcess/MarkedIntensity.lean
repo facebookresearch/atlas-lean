@@ -38,7 +38,9 @@ integrand is not integrable. -/
 noncomputable def moment (P : Measure Ω) (X : Ω → Config E) (f : ℕ × E → ℝ) : ℝ :=
   ∫ ω, sumAtoms f (X ω) ∂P
 
-/-- A finite mean size dominates any measurable, bounded single-particle test after lifting. -/
+/-- If the population size `ω ↦ |X ω|` is integrable for `P`, `|f p| ≤ C` for every `p`, and
+`ω ↦ ∑_{p ∈ X ω} f p` is a.e.-strongly measurable for `P`, then that lifted observable is
+integrable for `P`. -/
 theorem integrable_sumAtoms {P : Measure Ω} {X : Ω → Config E} {f : ℕ × E → ℝ} {C : ℝ}
     (hN : Integrable (fun ω => ((X ω).card : ℝ)) P) (hf : ∀ p, |f p| ≤ C)
     (hm : AEStronglyMeasurable (fun ω => sumAtoms f (X ω)) P) :
@@ -61,7 +63,8 @@ noncomputable def empirical (m : ℕ) (η : Config E) : Measure E :=
   sumAtoms (atGen m (fun x => Measure.dirac x)) η
 
 /-- The intensity of generation `m`: the mean `P.bind (ω ↦ empirical m (X ω))` of the random
-empirical measure. The Giry bind gives `0` when `ω ↦ empirical m (X ω)` is not measurable. -/
+empirical measure. The Giry bind gives `0` when `ω ↦ empirical m (X ω)` is not a.e.-measurable
+for `P`. -/
 noncomputable def intensity (P : Measure Ω) (X : Ω → Config E) (m : ℕ) : Measure E :=
   P.bind (fun ω => empirical m (X ω))
 
@@ -85,7 +88,8 @@ theorem lintegral_intensity (P : Measure Ω) (X : Ω → Config E) (m : ℕ)
   rw [intensity, Measure.lintegral_bind hX hg.aemeasurable]
   simp_rw [lintegral_empirical m _ hg]
 
-/-- Finiteness follows from finite mean size; there is no requirement of unit mass. -/
+/-- If `ω ↦ empirical m (X ω)` is a.e.-measurable for `P` and `∫⁻ |X ω| dP(ω) < ∞`, then
+`intensity P X m` is a finite measure; there is no requirement of unit mass. -/
 theorem isFiniteMeasure_intensity (P : Measure Ω) (X : Ω → Config E) (m : ℕ)
     (hX : AEMeasurable (fun ω => empirical m (X ω)) P)
     (hN : (∫⁻ ω, ((X ω).card : ℝ≥0∞) ∂P) < ∞) : IsFiniteMeasure (intensity P X m) := by
@@ -143,8 +147,10 @@ private theorem integral_intensity_nonneg (P : Measure Ω) (X : Ω → Config E)
   simpa only [ENNReal.toReal_ofReal hleft, ENNReal.toReal_ofReal hright] using
     congrArg ENNReal.toReal h
 
-/-- A bounded signed test of the intensity is its first-moment functional. The measurable
-observables and mean size justify subtracting the same constant from two nonnegative tests. -/
+/-- If `ω ↦ empirical m (X ω)` is a.e.-measurable for `P`, `intensity P X m` is finite, the
+population size `ω ↦ |X ω|` is integrable, and `ω ↦ ∑_{(m, x) ∈ X ω} g x` is a.e.-strongly
+measurable for every measurable `g`, then for every measurable `θ` with `|θ x| ≤ K`,
+`∫ θ d(intensity P X m) = moment P X (atGen m θ)`. -/
 theorem integral_intensity (P : Measure Ω) (X : Ω → Config E) (m : ℕ)
     (hX : AEMeasurable (fun ω => empirical m (X ω)) P) [IsFiniteMeasure (intensity P X m)]
     (hN : Integrable (fun ω => ((X ω).card : ℝ)) P)
