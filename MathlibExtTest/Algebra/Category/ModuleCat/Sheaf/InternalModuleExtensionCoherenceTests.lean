@@ -116,8 +116,33 @@ private lemma composite_observe :
     ← E.functor.map_comp_assoc, Iso.inv_hom_id_app, E.functor.map_id, Category.id_comp,
     Iso.hom_inv_id_app_assoc]
 
+private def observeSuccessive : target ⟶ regular :=
+  (moduleSheafEquivalence_extendScalars site diagonal).inv.app
+      ((internalExtensionOfScalars site projection).obj M) ≫
+    (sheafExtensionOfScalars site diagonal).map
+      ((moduleSheafEquivalence_extendScalars site projection).inv.app M) ≫
+    ordinaryComp.hom.app X ≫ L.map (E.counitIso.hom.app regular) ≫ collapse
+
 set_option backward.isDefEq.respectTransparency false in
-private lemma observed_composite : input ≫ B.map (compositePath ≫ observe) =
+private lemma successive_observe :
+    ordinaryComp.inv.app X ≫ successivePath ≫ observeSuccessive =
+      L.map (E.counitIso.hom.app regular) ≫ collapse := by
+  simp only [successivePath, observeSuccessive, TwoSquare.vComp_app, Category.assoc,
+    Iso.hom_inv_id_app_assoc, ← Functor.map_comp_assoc, Iso.hom_inv_id_app]
+  let t := L.map (E.counitIso.hom.app regular) ≫ collapse
+  have hmap := (sheafExtensionOfScalars site diagonal).map_id
+    ((sheafExtensionOfScalars site projection).obj X)
+  have h : (sheafExtensionOfScalars site diagonal).map
+        (𝟙 ((sheafExtensionOfScalars site projection).obj X)) ≫ ordinaryComp.hom.app X ≫ t =
+      ordinaryComp.hom.app X ≫ t :=
+    (congrArg (fun q ↦ q ≫ ordinaryComp.hom.app X ≫ t) hmap).trans (Category.id_comp _)
+  exact (congrArg (fun q ↦ ordinaryComp.inv.app X ≫ q) h).trans
+    ((ordinaryComp.app X).inv_hom_id_assoc t)
+
+set_option backward.isDefEq.respectTransparency false in
+private lemma observed_path (path : source ⟶ regular)
+    (hpath : ordinaryComp.inv.app X ≫ path = L.map (E.counitIso.hom.app regular) ≫ collapse) :
+    input ≫ B.map path =
     SheafOfModules.unitToPushforwardObjUnit (F := 𝟭 (Opens space))
       (sameSiteScalarMap site composite) := by
   let j := E.counitIso.inv.app regular
@@ -129,10 +154,10 @@ private lemma observed_composite : input ≫ B.map (compositePath ≫ observe) =
     (B.map_comp _ _).symm.trans
       (congrArg B.map ((L.mapIso (E.counitIso.app regular)).inv_hom_id_assoc collapse))
   calc
-    _ = j ≫ a.unit.app X ≫ B.map (ordinaryComp.inv.app X ≫ compositePath ≫ observe) := by
+    _ = j ≫ a.unit.app X ≫ B.map (ordinaryComp.inv.app X ≫ path) := by
       simp only [input, j, Category.assoc, ← B.map_comp]
     _ = j ≫ a.unit.app X ≫ B.map t :=
-      congrArg (fun q ↦ j ≫ a.unit.app X ≫ B.map q) composite_observe
+      congrArg (fun q ↦ j ≫ a.unit.app X ≫ B.map q) hpath
     _ = (j ≫ a.unit.app X) ≫ B.map t := (Category.assoc _ _ _).symm
     _ = (a.unit.app regular ≫ B.map (L.map j)) ≫ B.map t :=
       congrArg (fun q ↦ q ≫ B.map t) hnat
@@ -140,8 +165,20 @@ private lemma observed_composite : input ≫ B.map (compositePath ≫ observe) =
       (Category.assoc _ _ _).trans (congrArg (fun q ↦ a.unit.app regular ≫ q) htail)
     _ = _ := SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit _
 
+private lemma observed_composite : input ≫ B.map (compositePath ≫ observe) =
+    SheafOfModules.unitToPushforwardObjUnit (F := 𝟭 (Opens space))
+      (sameSiteScalarMap site composite) :=
+  observed_path _ composite_observe
+
+private lemma observed_successive : input ≫ B.map (successivePath ≫ observeSuccessive) =
+    SheafOfModules.unitToPushforwardObjUnit (F := 𝟭 (Opens space))
+      (sameSiteScalarMap site composite) :=
+  observed_path _ successive_observe
+
 private abbrev origin : singleton := ⟨(0 : Fin 2), rfl⟩
-private abbrev sample : whole.unop → ℤ × ℤ := fun _ ↦ (5, 11)
+private abbrev other : whole.unop := ⟨(1 : Fin 2), Set.mem_univ _⟩
+private def sample : whole.unop → ℤ × ℤ := fun x ↦
+  if @Fin.val 2 x.1 = 0 then (5, 11) else (7, 13)
 
 example : ((input ≫ B.map (compositePath ≫ observe)).val.app onePoint
     (regular.val.map restriction sample)) origin = ((5, 5) : ℤ × ℤ) :=
@@ -156,6 +193,29 @@ example : ((input ≫ B.map (successivePath ≫ observe)).val.app onePoint
     ((congrArg (fun q : regular ⟶ B.obj regular ↦
       (q.val.app onePoint (regular.val.map restriction sample)) origin)
         observed_composite).trans rfl)
+
+example : ((input ≫ B.map (compositePath ≫ observe)).val.app whole sample) other =
+    ((7, 7) : ℤ × ℤ) :=
+  (congrArg (fun q : regular ⟶ B.obj regular ↦ (q.val.app whole sample) other)
+    observed_composite).trans rfl
+
+private lemma independent_successive_singleton :
+    ((input ≫ B.map (successivePath ≫ observeSuccessive)).val.app onePoint
+      (regular.val.map restriction sample)) origin = ((5, 5) : ℤ × ℤ) :=
+  (congrArg (fun q : regular ⟶ B.obj regular ↦
+    (q.val.app onePoint (regular.val.map restriction sample)) origin) observed_successive).trans rfl
+
+private lemma independent_successive_other :
+    ((input ≫ B.map (successivePath ≫ observeSuccessive)).val.app whole sample) other =
+      ((7, 7) : ℤ × ℤ) :=
+  (congrArg (fun q : regular ⟶ B.obj regular ↦ (q.val.app whole sample) other)
+    observed_successive).trans rfl
+
+example : ((input ≫ B.map (successivePath ≫ observeSuccessive)).val.app onePoint
+      (regular.val.map restriction sample)) origin ≠
+    ((input ≫ B.map (successivePath ≫ observeSuccessive)).val.app whole sample) other :=
+  fun h ↦ (by decide : ((5, 5) : ℤ × ℤ) ≠ (7, 7))
+    (independent_successive_singleton.symm.trans (h.trans independent_successive_other))
 
 #print axioms CategoryTheory.ModuleObj.moduleSheafEquivalence_extendScalars_comp
 #print axioms CategoryTheory.ModuleObj.moduleSheafEquivalence_extendScalars_id
