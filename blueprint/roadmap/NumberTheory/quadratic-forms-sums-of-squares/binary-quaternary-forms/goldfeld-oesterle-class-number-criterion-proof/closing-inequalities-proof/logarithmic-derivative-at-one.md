@@ -9,6 +9,8 @@ satisfies $G_p = 1$, or is at least $V$, and that at most one prime $p < U$ outs
 **Lemma.** $\operatorname{Re}\bigl(G'(U, 1)/G(U, 1)\bigr) \ge \sum_{p \in P_U(d)} \operatorname{Re}\bigl(G_p'(1)/G_p(1)\bigr) - \alpha_3$ with
 $\alpha_3 = 4V^{-1/2} \log V/(1 - V^{-1})$ (Oesterlé's (3.5.3)).
 
+Oesterlé prints the sum in (3.5.3) over $P(d)$ (p. 318); this page takes the primes of $P(d)$ below $U$, $G(U, \cdot)$ being the product of the $G_p$ with $p < U$ only.
+
 ## Proof
 
 The logarithmic derivative of the finite product is the sum of those of its factors; the factors with $G_p = 1$

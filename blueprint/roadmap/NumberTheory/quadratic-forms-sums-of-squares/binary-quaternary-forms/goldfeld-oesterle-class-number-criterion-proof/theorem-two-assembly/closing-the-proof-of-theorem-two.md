@@ -19,7 +19,7 @@ $\prod_{p \in P(d)} \frac{|G_p(1)|}{1 + p^{-1}} \log d$ up to the factor $\bigl(
 ([genus theory](../../genus-two-power-dvd-class-number.md)); this factor is at most a number
 $\kappa(\lambda) \ge 1$ depending only on $\lambda$: $U = (\sqrt d/2)^{1/m}$ ([Oesterlé's parameter](../split-primes-below-parameter.md)) with
 $m \le 1 + \sqrt{h/2}$, so $\log U \ge (\lambda h/2 - \log 2)/(1 + \sqrt{h/2})$, and $U^{-1/2} \log_2 h$ is bounded for $h \ge 1$ once
-$\lambda \ge \lambda_0$ (where $V \ge e^2$, so $U \ge 4$). This gives the statement with $c_8(\lambda) = \frac{c_5}{|c_1|} (1 + c_7(\lambda)) \kappa(\lambda)$.
+$\lambda \ge \lambda_0$ (where $V \ge e^2$; as $m \le h$, $U \ge (\sqrt d/2)^{1/h} = V^{1/2} \ge e$, so $U^{-1/2} < 1$). This gives the statement with $c_8(\lambda) = \frac{c_5}{|c_1|} (1 + c_7(\lambda)) \kappa(\lambda)$.
 Oesterlé's constant at the end of §3.5 is $\frac{c_5}{|c_1|} (1 + c_7(\lambda))$, with the factor $\kappa(\lambda)$, which tends to $1$ as $\lambda \to +\infty$, absorbed into $c_7(\lambda)$.
 
 ## Depends on
