@@ -922,7 +922,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/channel-coding/polar-transform-channel-combining-splitting-conservation.md"}], "id": "af_85527078625cfeb6bfed3706", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/error-correcting-codes/reed-muller-codes-dimension-and-distance.md"}], "id": "af_2c57822c7442bfc5f406600d", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/source-coding/remaining-clauses-of-aep-and-typical-sets.md"}], "id": "af_faaff6e9e025b4b6f8f57456", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/error-correcting-codes/hadamard-code-local-decoding.md"}], "id": "af_909c12bd847fd8400f6c65b9", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/error-correcting-codes/hadamard-code-local-decoding.md"}], "id": "af_909c12bd847fd8400f6c65b9", "object": [{"location": {"declaration": "InformationTheory.hadamardLocalDecoding"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/signal-processing/filters-and-frequency-response/complex-exponentials-are-eigenfunctions-of-convolution.md"}], "id": "af_47cd9052ff7ca24258bd8c46", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/signal-processing/filters-and-frequency-response/README.md"}], "id": "af_51e7e44e2cec25cd3d1ff0f2"}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/quantitative-linguistics/README.md"}], "id": "af_cd3e9053cd1a301884e8112d"}

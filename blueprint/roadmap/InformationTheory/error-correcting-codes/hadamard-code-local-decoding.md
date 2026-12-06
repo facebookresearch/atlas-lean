@@ -8,7 +8,9 @@ $1 - 2\delta$.
 Proof. The points $y$ and $y + e_i$ are each uniform, so by the union bound $w$ agrees with the encoding at both with probability at least $1 - 2\delta$, and then
 $w(y) + w(y + e_i) = \langle x, y \rangle + \langle x, y + e_i \rangle = x_i$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear code](linear-codes/linear-code.md)
 
