@@ -3,6 +3,7 @@
 - [Black-box groups, Group Non-Membership and Order Verification](black-box-groups-and-group-problems.md)
 - [Alternating projections estimate the acceptance probability of a fixed witness](alternating-projection-acceptance-estimator.md)
 - [The class QCMA of quantum verification with classical witnesses](quantum-classical-merlin-arthur.md)
+- [MA ⊆ QCMA ⊆ QMA](ma-subset-qcma-subset-qma.md)
 - [Watrous: Group Non-Membership is in QMA](group-non-membership-in-qma.md)
 - [Marriott-Watrous in-place amplification of QMA](in-place-qma-amplification.md)
 - [Aaronson-Kuperberg: a quantum oracle separates QMA from QCMA](quantum-oracle-separating-qma-from-qcma.md)
