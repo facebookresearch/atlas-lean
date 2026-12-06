@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FlattenedStirlingPermutations.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "419fd0ece4be91e729b5eafab357047d23b9c30380ac6f3e3408fe654f9db1f7", "rationale": "Moved the definitions and completed results from WantedExt/Combinatorics/Enumerative/FlattenedStirlingPermutationsWanted.lean when the one-run count was proved, preserving names and statements. Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump). Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/FlattenedStirlingPermutationsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The letter-count lemma moved to the Stirling permutation module, and lemmas characterizing flattened words, type B partitions and their word encoding were added. Also: The docstring states that the right-to-left word uses the shift |x| + 1 on every part before doubling or wrapping. Also: Prove the maximum run count for flattened Stirling permutations by spacing run starts and attaining the bound with shifted Stirling blocks."}
+  ]
+}

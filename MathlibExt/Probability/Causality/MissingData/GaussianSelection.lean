@@ -30,6 +30,14 @@ Covariates are fixed, giving a mean `m = X₁β₁` and a selection index
 so `Z = -c` and `λ = φ(c) / Φ(c)` with `φ` the standard normal density
 and `Φ` its distribution function.
 
+For a measurable standard normal `u` under a probability measure, the
+truncated means of the selection error are `φ(c) / Φ(c)` on the selected
+event `{-c ≤ u}` (`integral_cond_selectionError_eq`) and
+`-(φ(c) / (1 - Φ(c)))` on the unselected event `{u < -c}`
+(`integral_cond_selectionError_lt_eq`), for every real `c`. The inverse
+Mills ratio `c ↦ φ(c) / Φ(c)` is strictly decreasing
+(`strictAnti_inverseMillsRatio`).
+
 The outcome error is `σ₁₂ * u + √(σ₁₁ - σ₁₂ ^ 2) * η` for independent
 standard normals `u` and `η`; the selection error is `u` itself with
 unit variance. The covariance matrix with `Var U₁ = σ₁₁`,
@@ -395,6 +403,121 @@ theorem integral_cond_selectionError_eq {Ω : Type*} [MeasurableSpace Ω]
   unfold inverseMillsRatio
   rw [div_eq_inv_mul]
 
+-- The truncated first moment over the selected event: `∫_{-c ≤ u} u dμ = φ(c)`.
+private theorem setIntegral_selectionError_eq {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {u : Ω → ℝ} {c : ℝ}
+    (hu : HasLaw u (gaussianReal 0 1) μ) (hu_meas : Measurable u) :
+    ∫ ω in {ω | -c ≤ u ω}, u ω ∂μ = gaussianPDFReal 0 1 c := by
+  have h := integral_cond_selectionError_eq (c := c) hu hu_meas
+  rw [show μ[|{ω | -c ≤ u ω}] = (μ {ω | -c ≤ u ω})⁻¹ • μ.restrict {ω | -c ≤ u ω} from rfl,
+    integral_smul_measure, ENNReal.toReal_inv, ← Measure.real_def,
+    measureReal_selection_eq_cdf hu, smul_eq_mul, inverseMillsRatio] at h
+  have hΦ := (cdf_gaussian_pos c).ne'
+  field_simp at h
+  exact h
+
+/-- **Truncated mean of the selection error over the unselected event.** For a measurable
+`u : Ω → ℝ` with the standard normal law under a probability measure `μ` and any `c : ℝ`, the mean
+of `u` under the conditional measure of the event `{ω | u ω < -c}` is
+`-(φ(c) / (1 - Φ(c)))`, where `φ = gaussianPDFReal 0 1` is the standard normal density and
+`Φ = cdf (gaussianReal 0 1)` its distribution function. -/
+theorem integral_cond_selectionError_lt_eq {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {u : Ω → ℝ} {c : ℝ}
+    (hu : HasLaw u (gaussianReal 0 1) μ) (hu_meas : Measurable u) :
+    ∫ ω, u ω ∂μ[|{ω | u ω < -c}] =
+      -(gaussianPDFReal 0 1 c / (1 - cdf (gaussianReal 0 1) c)) := by
+  set s := {ω | -c ≤ u ω} with hs_def
+  have hs : MeasurableSet s := hu_meas measurableSet_Ici
+  have hsc : {ω | u ω < -c} = sᶜ := by
+    ext ω
+    simp [s, not_le]
+  have hint : Integrable u μ := (memLp_of_hasLaw hu).integrable one_le_two
+  have htot : ∫ ω, u ω ∂μ = 0 := by
+    rw [hu.integral_eq, integral_id_gaussianReal]
+  have hunsel : ∫ ω in sᶜ, u ω ∂μ = -gaussianPDFReal 0 1 c := by
+    have h := integral_add_compl hs hint
+    rw [htot, hs_def, setIntegral_selectionError_eq hu hu_meas] at h
+    linarith
+  have hmass : μ.real sᶜ = 1 - cdf (gaussianReal 0 1) c := by
+    rw [measureReal_compl hs, probReal_univ, measureReal_selection_eq_cdf hu]
+  have hne : 1 - cdf (gaussianReal 0 1) c ≠ 0 := by
+    rw [← cdf_gaussianReal_neg]
+    exact (cdf_gaussian_pos (-c)).ne'
+  rw [hsc, show μ[|sᶜ] = (μ sᶜ)⁻¹ • μ.restrict sᶜ from rfl, integral_smul_measure,
+    ENNReal.toReal_inv, ← Measure.real_def, hmass, hunsel, smul_eq_mul]
+  field_simp
+
+-- The derivative of the standard normal density: `φ'(x) = -x φ(x)`.
+private theorem hasDerivAt_gaussianPDFReal_std (x : ℝ) :
+    HasDerivAt (gaussianPDFReal 0 1) (-x * gaussianPDFReal 0 1 x) x := by
+  have h1 : HasDerivAt (fun y : ℝ => -(y - 0) ^ 2 / (2 * ((1 : ℝ≥0) : ℝ))) (-x) x := by
+    have h := (((hasDerivAt_id' x).sub_const (0 : ℝ)).fun_pow 2).neg.div_const
+      (2 * ((1 : ℝ≥0) : ℝ))
+    convert h using 1
+    push_cast
+    ring
+  have h2 := h1.exp.const_mul (√(2 * Real.pi * ((1 : ℝ≥0) : ℝ)))⁻¹
+  rw [gaussianPDFReal_def]
+  convert h2 using 1
+  beta_reduce
+  ring
+
+-- `x * Φ(x) + φ(x) > 0`: it is `∫_{-x ≤ y} (x + y) dN(y)` for the standard normal law `N`,
+-- which is at least `N{y | 1 - x ≤ y} = Φ(x - 1) > 0`.
+private theorem mul_cdf_add_pdf_pos (x : ℝ) :
+    0 < x * cdf (gaussianReal 0 1) x + gaussianPDFReal 0 1 x := by
+  have hN : HasLaw (id : ℝ → ℝ) (gaussianReal 0 1) (gaussianReal 0 1) := HasLaw.id
+  have hid : Integrable (fun y : ℝ => y) (gaussianReal 0 1) :=
+    memLp_one_iff_integrable.mp (memLp_id_gaussianReal 1)
+  have hint : Integrable (fun y : ℝ => x + y) (gaussianReal 0 1) := (integrable_const x).add hid
+  have hs : MeasurableSet {y : ℝ | -x ≤ id y} := measurable_id measurableSet_Ici
+  have hs' : MeasurableSet {y : ℝ | -(x - 1) ≤ id y} := measurable_id measurableSet_Ici
+  have hval : ∫ y in {y : ℝ | -x ≤ id y}, (x + y) ∂gaussianReal 0 1 =
+      x * cdf (gaussianReal 0 1) x + gaussianPDFReal 0 1 x := by
+    rw [integral_add (integrable_const x).integrableOn hid.integrableOn, setIntegral_const,
+      measureReal_selection_eq_cdf hN, smul_eq_mul, mul_comm]
+    congr 1
+    exact setIntegral_selectionError_eq hN measurable_id
+  have hlow : (gaussianReal 0 1).real {y : ℝ | -(x - 1) ≤ id y} ≤
+      ∫ y in {y : ℝ | -x ≤ id y}, (x + y) ∂gaussianReal 0 1 := by
+    calc (gaussianReal 0 1).real {y : ℝ | -(x - 1) ≤ id y}
+        = ∫ _ in {y : ℝ | -(x - 1) ≤ id y}, (1 : ℝ) ∂gaussianReal 0 1 := by
+          rw [setIntegral_const, smul_eq_mul, mul_one]
+      _ ≤ ∫ y in {y : ℝ | -(x - 1) ≤ id y}, (x + y) ∂gaussianReal 0 1 :=
+          setIntegral_mono_on (integrable_const _).integrableOn hint.integrableOn hs' fun y hy => by
+            simp only [Set.mem_ofPred_eq, id] at hy
+            linarith
+      _ ≤ ∫ y in {y : ℝ | -x ≤ id y}, (x + y) ∂gaussianReal 0 1 := by
+          refine setIntegral_mono_set hint.integrableOn ?_ ?_
+          · refine (ae_restrict_iff' hs).mpr (ae_of_all _ fun y hy => ?_)
+            simp only [Set.mem_ofPred_eq, id] at hy
+            simp only [Pi.zero_apply]
+            linarith
+          · refine Filter.Eventually.of_forall fun y hy => ?_
+            simp only [Set.mem_ofPred_eq, id] at hy ⊢
+            linarith
+  rw [← hval]
+  refine lt_of_lt_of_le ?_ hlow
+  rw [measureReal_selection_eq_cdf hN]
+  exact cdf_gaussian_pos (x - 1)
+
+/-- **The inverse Mills ratio is strictly decreasing**: `c ↦ φ(c) / Φ(c)` is strictly
+antitone on `ℝ`, where `φ = gaussianPDFReal 0 1` is the standard normal density and
+`Φ = cdf (gaussianReal 0 1)` its distribution function. -/
+theorem strictAnti_inverseMillsRatio : StrictAnti inverseMillsRatio := by
+  -- the derivative `-(φ(x) * (x * Φ(x) + φ(x))) / Φ(x) ^ 2` is negative
+  refine strictAnti_of_deriv_neg fun x => ?_
+  have hΦ := cdf_gaussian_pos x
+  have hd : HasDerivAt inverseMillsRatio
+      ((-x * gaussianPDFReal 0 1 x * cdf (gaussianReal 0 1) x -
+        gaussianPDFReal 0 1 x * gaussianPDFReal 0 1 x) / cdf (gaussianReal 0 1) x ^ 2) x :=
+    (hasDerivAt_gaussianPDFReal_std x).fun_div (hasDerivAt_stdNormal_cdf x) hΦ.ne'
+  rw [hd.deriv]
+  have hφ := gaussianPDFReal_pos 0 1 x one_ne_zero
+  have hg := mul_cdf_add_pdf_pos x
+  refine div_neg_of_neg_of_pos ?_ (by positivity)
+  nlinarith [mul_pos hφ hg]
+
 /-- The covariance of outcome and selection errors is `σ₁₂`. -/
 theorem covariance_outcomeError_selectionError {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -486,7 +609,7 @@ mean equals `m + σ₁₂ * λ(c)`. See `covariance_outcomeError_selectionError`
 `variance_outcomeError` for the covariance interpretation of `σ₁₂`
 and `σ₁₁`; no validity hypothesis is needed for this identity. -/
 theorem integral_cond_selected_outcome_eq {Ω : Type*}
-    [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    [MeasurableSpace Ω] {μ : Measure Ω}
     {u η : Ω → ℝ} {c m σ₁₁ σ₁₂ : ℝ}
     (hu : HasLaw u (gaussianReal 0 1) μ)
     (hη : HasLaw η (gaussianReal 0 1) μ)
@@ -495,6 +618,7 @@ theorem integral_cond_selected_outcome_eq {Ω : Type*}
       + Real.sqrt (σ₁₁ - σ₁₂ ^ 2) * η ω)
       ∂μ[|{ω | -c ≤ u ω}]
       = m + σ₁₂ * inverseMillsRatio c := by
+  have : IsProbabilityMeasure μ := hu.isProbabilityMeasure_iff.mpr inferInstance
   have hIci : MeasurableSet (Set.Ici (-c)) := by simp
   have hs : MeasurableSet {ω | -c ≤ u ω} := hu_meas hIci
   have hpos : 0 < μ.real {ω | -c ≤ u ω} := by

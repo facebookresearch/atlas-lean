@@ -15,10 +15,21 @@ public import Mathlib.Data.Int.ModEq
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Data.Nat.Digits.Defs
 public import MathlibExt.Combinatorics.Enumerative.A005717ZeroDensity
+public import MathlibExt.Combinatorics.Enumerative.CentralTrinomialPrimeSymmetry
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrinomial
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModP
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinPrimeSymmetry
+public import MathlibExt.Combinatorics.Enumerative.ConstantTermDigitCarry
 public import MathlibExt.Combinatorics.Enumerative.RiordanNumber
 public import MathlibExt.Data.Set.Density
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinZeroDigitPrimeMinusTwo
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinSmallLastDigit
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinDigitPrimeMinusTwo
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinRecurrence
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneralizedMotzkinDigitPrimeMinusOne
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneralizedMotzkinZeroDensityOne
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPMotzkinZeroDensity
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPA005773ZeroDensity
 
 namespace MetaMathlibExt
 
@@ -28,93 +39,10 @@ namespace MetaMathlibExt
 -- `GeneralizedMotzkinCentralTrinomial`, publicly imported above.
 -- `centralTrinomial_prime_minus_one_sq` is proved in
 -- `GeneralizedMotzkinModP`, publicly imported above.
+-- `generalizedMotzkin_digit_prime_minus_two` is proved in
+-- `GeneralizedMotzkinDigitPrimeMinusTwo`, publicly imported above.
 
 -- `a005717_zero_density` is proved in `A005717ZeroDensity`, publicly imported above.
-
-/-- **Three-term recurrence for generalized Motzkin numbers.** For integers $a$, $b$ let $M_r$ be
-the constant term of $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized Motzkin number. Then for
-every natural number $n$,
-$$
-(n + 4) M_{n+2} = b (2n + 5) M_{n+1} - (b^2 - 4a^2)(n + 1) M_n.
-$$
-
-The source states the recurrence for $M_n$ with $n \ge 2$; it is written here at index $n + 2$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Corollary 1. -/
-public theorem_wanted generalizedMotzkin_recurrence (a b : ℤ) (n : ℕ) :
-    (n + 4 : ℤ) * generalizedMotzkin a b (n + 2) =
-      b * (2 * n + 5 : ℤ) * generalizedMotzkin a b (n + 1) -
-        (b ^ 2 - 4 * a ^ 2) * (n + 1 : ℤ) * generalizedMotzkin a b n
-
-/-- **Mirror symmetry of central trinomial coefficients modulo a prime.** Let $a, b$ be integers
-and let $T_n$ be the constant term of $(a x^{-1} + b + a x)^n$. For every prime $p > 2$ and every
-natural number $k \le (p - 1)/2$,
-$$T_{p-1-k} \equiv (b^2 - 4a^2)^{(p-1)/2 - k} \, T_k \pmod p.$$
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Theorem 1. -/
-public theorem_wanted centralTrinomial_mod_prime_symmetry
-    (a b : ℤ) (p k : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (hk : k ≤ (p - 1) / 2) :
-    centralTrinomial a b (p - 1 - k) ≡
-      (b ^ 2 - 4 * a ^ 2) ^ ((p - 1) / 2 - k) * centralTrinomial a b k
-      [ZMOD p]
-
-/-- **Reflection symmetry of generalized Motzkin numbers modulo $p$.** For integers $a$, $b$ let
-$M_r$ be the constant term of $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized Motzkin number.
-Let $p > 3$ be a prime and $k$ a natural number with $k \le (p - 3)/2$. Then
-$$
-M_{p-3-k} \equiv (b^2 - 4a^2)^{(p-3)/2 - k} \, M_k \pmod p.
-$$
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Theorem 2. -/
-public theorem_wanted generalizedMotzkin_mod_prime_symmetry
-    (a b : ℤ) (p k : ℕ) (hp : p.Prime) (hp3 : 3 < p)
-    (hk : k ≤ (p - 3) / 2) :
-    generalizedMotzkin a b (p - 3 - k) ≡
-      (b ^ 2 - 4 * a ^ 2) ^ ((p - 3) / 2 - k) * generalizedMotzkin a b k
-      [ZMOD p]
-
-/-- **Primes dividing the Motzkin number $M_{p-2}$.** A prime $p$ divides the Motzkin number
-$M_{p-2} = M^{(1,1)}_{p-2}$ if and only if $p \equiv 1 \pmod 3$.
-
-For $p = 2$ both sides are false, since $M_0 = 1$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Proposition 3. -/
-public theorem_wanted prime_dvd_motzkin_prime_minus_two_iff
-    (p : ℕ) (hp : p.Prime) :
-    generalizedMotzkin 1 1 (p - 2) ≡ 0 [ZMOD p] ↔ p ≡ 1 [MOD 3]
-
-/-- **Digit decomposition of shifted sums of constant terms modulo a prime.** Let $\alpha, \beta,
-\gamma$ be integers with $\alpha \ne 0$ or $\gamma \ne 0$, let $a_r$ be the constant term of
-$(\alpha x^{-1} + \beta + \gamma x)^r$, let $p$ be a prime, let $h < p$ be a natural number, let
-$c_0, c_1, \ldots$ be integers, and let $b_r = \sum_{i=0}^{h} c_i a_{r+i}$. Let $q, k$ be natural
-numbers, let $m, n_0 < p$ be natural numbers with $m \ne p - 1$, put
-$n = ((qp + m) p^k + p^k - 1) p + n_0$ (in base $p$: the digits of $q$, then $m$, then $k$ digits
-$p - 1$, then $n_0$), and let $C = \min(h, p - n_0 - 1)$. Then
-$$b_n \equiv a_q \Big( a_m a_{p-1}^k \sum_{i=0}^{C} c_i a_{n_0+i} +
-a_{m+1} \sum_{i=p-n_0}^{h} c_i a_{i-(p-n_0)} \Big) \pmod p,$$
-where the last sum is empty when $h < p - n_0$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Lemma 1. -/
-public theorem_wanted constantTermLinearCombination_digit_decomposition
-    (α β γ : ℤ) (hdegree : α ≠ 0 ∨ γ ≠ 0) (c : ℕ → ℤ)
-    (h p q m k n₀ n : ℕ) (hp : p.Prime) (hph : h < p)
-    (hm : m < p) (hn₀ : n₀ < p) (hmne : m ≠ p - 1)
-    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + n₀) :
-    let a := fun r : ℕ => (linearLaurent α β γ ^ r).coeff 0
-    let b := fun r : ℕ => ∑ i ∈ Finset.range (h + 1), c i * a (r + i)
-    let C := min h (p - n₀ - 1)
-    b n ≡ a q *
-      (a m * a (p - 1) ^ k *
-          (∑ i ∈ Finset.range (C + 1), c i * a (n₀ + i)) +
-        a (m + 1) *
-          (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))))
-      [ZMOD p]
 
 /-- **Density one for zeros of shifted combinations of central trinomial coefficients.** Let
 $\alpha$ and $\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central
@@ -180,155 +108,6 @@ public theorem_wanted symmetricConstantTerm_zero_density_formula
         (firstPairs.card : ℝ) / (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ)) +
         (secondPairs.card : ℝ) /
           (((p - 1 : ℕ) : ℝ) * (p : ℝ) * (p + 1 : ℝ)))
-
-/-- **Generalized Motzkin numbers modulo $p$ with last digit below $p - 2$.** For integers $a$, $b$
-let $T_r$ and $M_r$ be the constant terms of $(a x^{-1} + b + a x)^r$ and of
-$(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized central trinomial coefficients and generalized
-Motzkin numbers. Let $p > 2$ be a prime with $b^2 - 4a^2 \not\equiv 0 \pmod p$, and let
-$q$, $n_0$ be natural numbers with $n_0 < p - 2$. If $n = qp + n_0$, then
-$$
-2a^2 M_n \equiv 2a^2 \, T_q \, M_{n_0} \pmod p.
-$$
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Proposition 5(i). -/
-public theorem_wanted generalizedMotzkin_digit_below_prime_minus_two
-    (a b : ℤ) (p q n₀ n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p]))
-    (hn₀ : n₀ < p - 2) (hn : n = q * p + n₀) :
-    2 * a ^ 2 * generalizedMotzkin a b n ≡
-      2 * a ^ 2 * centralTrinomial a b q * generalizedMotzkin a b n₀
-      [ZMOD p]
-
-/-- **Generalized Motzkin numbers modulo $p$ with last digit $p - 2$.** For integers $a$, $b$ let
-$T_r$ and $M_r$ be the constant terms of $(a x^{-1} + b + a x)^r$ and of
-$(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized central trinomial coefficients and generalized
-Motzkin numbers. Let $p > 2$ be a prime with $b^2 - 4a^2 \not\equiv 0 \pmod p$, and let
-$q$, $m$, $k$ be natural numbers with $m < p - 1$. If $n = ((qp + m)p^k + p^k - 1)p + p - 2$, that
-is, $n$ is obtained from $q$ by appending the base-$p$ digits $m$, then $k$ digits $p - 1$, then
-$p - 2$, then
-$$
-2a^2 M_n \equiv T_q \left( b \, T_m \, T_{p-1}^{k+1} - T_{m+1} \right) \pmod p.
-$$
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Proposition 5(ii). -/
-public theorem_wanted generalizedMotzkin_digit_prime_minus_two
-    (a b : ℤ) (p q m k n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p])) (hm : m < p - 1)
-    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + (p - 2)) :
-    2 * a ^ 2 * generalizedMotzkin a b n ≡
-      centralTrinomial a b q *
-        (b * centralTrinomial a b m * centralTrinomial a b (p - 1) ^ (k + 1) -
-          centralTrinomial a b (m + 1))
-      [ZMOD p]
-
-/-- **Generalized Motzkin numbers modulo $p$ with last digit $p - 1$.** For integers $a$, $b$ let
-$T_r$ and $M_r$ be the constant terms of $(a x^{-1} + b + a x)^r$ and of
-$(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized central trinomial coefficients and generalized
-Motzkin numbers. Let $p > 2$ be a prime with $D = b^2 - 4a^2 \not\equiv 0 \pmod p$, let
-$q$, $m$, $k$ be natural numbers with $m < p - 1$, and put $\ell = p - 2 - m$. If
-$n = ((qp + m)p^k + p^k - 1)p + p - 1$, that is, $n$ is obtained from $q$ by appending the base-$p$
-digits $m$, then $k + 1$ digits $p - 1$, then
-$$
-D^{(p-1)/2} \cdot 2a^2 M_n \equiv
-D^{m+1} \, T_q \left( b \, T_\ell - T_{p-1}^{k+1} \, T_{\ell+1} \right) \pmod p.
-$$
-
-The source states this congruence with a power of the unit $D$ whose exponent may be negative;
-here it is multiplied out so that every exponent is nonnegative.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Proposition 5(iii). -/
-public theorem_wanted generalizedMotzkin_digit_prime_minus_one
-    (a b : ℤ) (p q m k n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p])) (hm : m < p - 1)
-    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + (p - 1)) :
-    let ℓ := p - 2 - m
-    (b ^ 2 - 4 * a ^ 2) ^ ((p - 1) / 2) *
-        (2 * a ^ 2 * generalizedMotzkin a b n) ≡
-      (b ^ 2 - 4 * a ^ 2) ^ (m + 1) * centralTrinomial a b q *
-        (b * centralTrinomial a b ℓ -
-          centralTrinomial a b (p - 1) ^ (k + 1) *
-            centralTrinomial a b (ℓ + 1))
-      [ZMOD p]
-
-/-- **Zeros of generalized Motzkin numbers with a small last digit.** Let $a, b$ be integers and
-let $p > 2$ be a prime with $b^2 - 4a^2 \not\equiv 0 \pmod p$, and suppose that the generalized
-central trinomial coefficients satisfy $T^{(a,b)}_r \not\equiv 0 \pmod p$ for every $r < p$. Let
-$q, n_0$ be natural numbers with $n_0 < p - 2$ and let $n = qp + n_0$. Then $p$ divides the
-generalized Motzkin number $M^{(a,b)}_n$ if and only if $p$ divides $M^{(a,b)}_{n_0}$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Corollary 3. -/
-public theorem_wanted generalizedMotzkin_zero_digit_below_prime_minus_two
-    (a b : ℤ) (p q n₀ n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p]))
-    (hT : ∀ r < p, ¬(centralTrinomial a b r ≡ 0 [ZMOD p]))
-    (hn₀ : n₀ < p - 2) (hn : n = q * p + n₀) :
-    generalizedMotzkin a b n ≡ 0 [ZMOD p] ↔
-      generalizedMotzkin a b n₀ ≡ 0 [ZMOD p]
-
-/-- **Zeros of generalized Motzkin numbers with last digit $p - 2$.** Let $a, b$ be integers and
-let $p > 2$ be a prime with $a \not\equiv 0 \pmod p$ and $b^2 - 4a^2 \not\equiv 0 \pmod p$. Write
-$T_r = T^{(a,b)}_r$ for the generalized central trinomial coefficients and suppose that
-$T_r \not\equiv 0 \pmod p$ for every $r < p$. Let $q, m, k$ be natural numbers with $m < p - 1$
-and let
-$$n = \bigl((qp + m)p^k + p^k - 1\bigr)p + p - 2.$$
-Then $p$ divides the generalized Motzkin number $M^{(a,b)}_n$ if and only if
-$b T_m \equiv T_{p-1}^{k+1} T_{m+1} \pmod p$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Corollary 3. The hypothesis $a \not\equiv 0 \pmod p$ is implicit
-in the paper, which cancels $2a^2$. -/
-public theorem_wanted generalizedMotzkin_zero_digit_prime_minus_two
-    (a b : ℤ) (p q m k n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (ha : ¬(a ≡ 0 [ZMOD p]))
-    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p]))
-    (hT : ∀ r < p, ¬(centralTrinomial a b r ≡ 0 [ZMOD p]))
-    (hm : m < p - 1)
-    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + (p - 2)) :
-    generalizedMotzkin a b n ≡ 0 [ZMOD p] ↔
-      b * centralTrinomial a b m ≡
-        centralTrinomial a b (p - 1) ^ (k + 1) *
-          centralTrinomial a b (m + 1) [ZMOD p]
-
-/-- **Zeros of generalized Motzkin numbers with last digit $p - 1$.** Let $a, b$ be integers and
-let $p > 2$ be a prime with $a \not\equiv 0 \pmod p$ and $b^2 - 4a^2 \not\equiv 0 \pmod p$. Write
-$T_r = T^{(a,b)}_r$ for the generalized central trinomial coefficients and suppose that
-$T_r \not\equiv 0 \pmod p$ for every $r < p$. Let $q, m, k$ be natural numbers with $m < p - 1$,
-let
-$$n = \bigl((qp + m)p^k + p^k - 1\bigr)p + p - 1,$$
-and let $\ell = p - 2 - m$. Then $p$ divides the generalized Motzkin number $M^{(a,b)}_n$ if and
-only if $b T_\ell \equiv T_{p-1}^{k+1} T_{\ell+1} \pmod p$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Corollary 3. The hypothesis $a \not\equiv 0 \pmod p$ is implicit
-in the paper, which cancels $2a^2$. -/
-public theorem_wanted generalizedMotzkin_zero_digit_prime_minus_one
-    (a b : ℤ) (p q m k n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (ha : ¬(a ≡ 0 [ZMOD p]))
-    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p]))
-    (hT : ∀ r < p, ¬(centralTrinomial a b r ≡ 0 [ZMOD p]))
-    (hm : m < p - 1)
-    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + (p - 1)) :
-    let ℓ := p - 2 - m
-    generalizedMotzkin a b n ≡ 0 [ZMOD p] ↔
-      b * centralTrinomial a b ℓ ≡
-        centralTrinomial a b (p - 1) ^ (k + 1) *
-          centralTrinomial a b (ℓ + 1) [ZMOD p]
-
-/-- **Generalized Motzkin numbers vanish modulo a prime with density one.** Let $a, b$ be integers
-and let $p$ be a prime. If $p$ divides the generalized central trinomial coefficient
-$T^{(a,b)}_r$ for some $r < p$, then the set of $n \in \mathbb{N}$ such that $p$ divides the
-generalized Motzkin number $M^{(a,b)}_n$ has natural density $1$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Theorem 3. -/
-public theorem_wanted generalizedMotzkin_zero_density_one
-    (a b : ℤ) (p : ℕ) (hp : p.Prime)
-    (hzero : ∃ r < p, centralTrinomial a b r ≡ 0 [ZMOD p]) :
-    ({n | generalizedMotzkin a b n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1
 
 /-- **Zero density formula for generalized Motzkin numbers modulo a prime.** Let $a, b$ be
 integers and let $p > 2$ be a prime with $a \not\equiv 0 \pmod p$. Write $T_r = T^{(a,b)}_r$ for
@@ -404,40 +183,6 @@ public theorem_wanted generalizedMotzkin_nonzero_density
     ({n | (generalizedMotzkin a b n : ZMod p) = z} : Set ℕ).HasDensity
       ((1 - D₀) / ((p - 1 : ℕ) : ℝ))
 
-/-- **Zero density of Motzkin numbers modulo a prime.** Let $p$ be a prime, and write
-$M_n = M^{(1,1)}_n$ for the Motzkin numbers and $T_r = T^{(1,1)}_r$ for the central trinomial
-coefficients. If $T_r \equiv 0 \pmod p$ for some $r < p$, then the set of $n \in \mathbb{N}$ with
-$M_n \equiv 0 \pmod p$ has natural density $1$. If instead $T_r \not\equiv 0 \pmod p$ for every
-$r < p$ and $p > 2$, let $A$ be the number of $r < p - 2$ with $M_r \equiv 0 \pmod p$, let $B$ be
-the number of $m < p - 1$ with $T_m \equiv T_{p-1} T_{m+1} \pmod p$, and let $C$ be the number of
-$m < p - 1$ with $T_m \equiv T_{m+1} \pmod p$; then this set has natural density
-$$D_0 = \frac{A}{p} + \frac{2B}{(p-1)(p+1)} + \frac{2C}{(p-1)p(p+1)},$$
-and $D_0 \ge \frac{2}{p(p-1)}$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Corollary 4. The paper's conjecture-conditional middle clause is
-omitted. -/
-public theorem_wanted motzkin_zero_density
-    (p : ℕ) (hp : p.Prime) :
-    ((∃ r < p, centralTrinomial 1 1 r ≡ 0 [ZMOD p]) →
-      ({n | generalizedMotzkin 1 1 n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1) ∧
-    ((∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p])) → 2 < p →
-      let D₀ :=
-        ((((Finset.range (p - 2)).filter
-            (fun r => generalizedMotzkin 1 1 r ≡ 0 [ZMOD p])).card : ℝ) /
-            (p : ℝ) +
-          2 * (((Finset.range (p - 1)).filter (fun m =>
-            centralTrinomial 1 1 m ≡
-              centralTrinomial 1 1 (p - 1) * centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ) /
-            (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ)) +
-          2 * (((Finset.range (p - 1)).filter (fun m =>
-            centralTrinomial 1 1 m ≡ centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ) /
-            (((p - 1 : ℕ) : ℝ) * (p : ℝ) * (p + 1 : ℝ)))
-      ({n | generalizedMotzkin 1 1 n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity D₀ ∧
-        2 / ((p : ℝ) * ((p - 1 : ℕ) : ℝ)) ≤ D₀)
-
 /-- **Zero density of Riordan numbers modulo a prime.** Let $p$ be a prime, and write $r_n$ for the
 Riordan numbers and $T_m = T^{(1,1)}_m$ for the central trinomial coefficients. If
 $T_m \equiv 0 \pmod p$ for some $m < p$, then the set of $n \in \mathbb{N}$ with
@@ -465,34 +210,6 @@ public theorem_wanted riordan_zero_density
               [ZMOD p])).card : ℝ)) /
           (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ))
       ({n | riordanNumber n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity D₀ ∧
-        1 / ((p - 1 : ℕ) : ℝ) ≤ D₀)
-
-/-- **Zero density of A005773 modulo a prime.** Let $p$ be a prime, let $T_m$ be the central
-trinomial coefficient, the constant term of $(x^{-1} + 1 + x)^m$, and let $a_n$ be the constant
-term of $(1 + x)(x^{-1} + 1 + x)^n$ (OEIS A005773). If $T_r \equiv 0 \pmod p$ for some $r < p$,
-then the set of $n \in \mathbb{N}$ with $a_n \equiv 0 \pmod p$ has natural density $1$. If
-instead $T_r \not\equiv 0 \pmod p$ for every $r < p$ and $p > 2$, let $N_1$ be the number of
-$m < p - 1$ with $T_m \equiv -T_{p-1} T_{m+1} \pmod p$ and let $N_2$ be the number of
-$m < p - 1$ with $T_m \equiv -T_{m+1} \pmod p$. Then that set has natural density
-$D_0 = (N_1 + p N_2) / ((p - 1)(p + 1))$, and $D_0 \ge 1/(p - 1)$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Proposition 8. -/
-public theorem_wanted a005773_zero_density
-    (p : ℕ) (hp : p.Prime) :
-    ((∃ r < p, centralTrinomial 1 1 r ≡ 0 [ZMOD p]) →
-      ({n | a005773 n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1) ∧
-    ((∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p])) → 2 < p →
-      let D₀ :=
-        ((((Finset.range (p - 1)).filter (fun m =>
-            centralTrinomial 1 1 m ≡
-              -(centralTrinomial 1 1 (p - 1) * centralTrinomial 1 1 (m + 1))
-              [ZMOD p])).card : ℝ) +
-          p * (((Finset.range (p - 1)).filter (fun m =>
-            centralTrinomial 1 1 m ≡ -centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ)) /
-          (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ))
-      ({n | a005773 n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity D₀ ∧
         1 / ((p - 1 : ℕ) : ℝ) ≤ D₀)
 
 end

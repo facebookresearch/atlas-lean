@@ -44,7 +44,8 @@ real Banach space. Using the maximal integral curves `maximalMIntegralCurve v p`
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013: Theorem 9.12 (openness
   of the flow domain and continuity of the flow), Theorem 9.16, Corollary 9.17 and Lemma 9.19.
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public section
@@ -199,7 +200,7 @@ private lemma exists_mem_nhds_subset_maximalMFlowDomain
       hUc.mono interior_subset⟩
   have h0 : (0 : ℝ) ∈ J ∩ A := by
     obtain ⟨W, hW, ε, hε, hsub, hcont⟩ := exists_mem_nhds_Ioo_prod_subset_maximalMFlowDomain hv p
-    exact ⟨zero_mem_maximalMIntegralCurveDomain (hv p),
+    exact ⟨zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt (hv p),
       Ioo (-ε) ε ×ˢ W, prod_mem_nhds (Ioo_mem_nhds (neg_lt_zero.mpr hε) hε) hW, hsub, hcont⟩
   have hclosed : closure A ∩ J ⊆ A := by
     rintro s ⟨hsA, hsJ⟩
@@ -292,6 +293,25 @@ theorem exists_pos_forall_Ioo_subset_maximalMIntegralCurveDomain
   exact hsub q (show (τ, x) ∈ Ioo (-ε q) (ε q) ×ˢ W q from
     ⟨⟨by linarith [hτ.1], by linarith [hτ.2]⟩, hxq⟩)
 
+/-- If `S ⊆ ℝ` is bounded above, `t₀ ∈ S` and `0 < δ`, then there is `t ∈ S` with `t₀ ≤ t` and
+`δ + t ∉ S`. -/
+private lemma exists_ge_add_notMem_of_bddAbove {S : Set ℝ} (hS : BddAbove S) {t₀ : ℝ}
+    (ht₀ : t₀ ∈ S) {δ : ℝ} (hδ : 0 < δ) : ∃ t ∈ S, t₀ ≤ t ∧ δ + t ∉ S := by
+  by_contra! h
+  obtain ⟨t, htS, ht⟩ := exists_lt_of_lt_csSup ⟨t₀, ht₀⟩ (sub_lt_self (sSup S) hδ)
+  have hmax : max t₀ t ∈ S := max_rec' (· ∈ S) ht₀ htS
+  linarith [le_csSup hS (h _ hmax (le_max_left t₀ t)), le_max_right t₀ t]
+
+/-- If `S ⊆ ℝ` is bounded below, `t₀ ∈ S` and `0 < δ`, then there is `t ∈ S` with `t ≤ t₀` and
+`-δ + t ∉ S`. This is `exists_ge_add_notMem_of_bddAbove` applied to `Neg.neg ⁻¹' S`. -/
+private lemma exists_le_neg_add_notMem_of_bddBelow {S : Set ℝ} (hS : BddBelow S) {t₀ : ℝ}
+    (ht₀ : t₀ ∈ S) {δ : ℝ} (hδ : 0 < δ) : ∃ t ∈ S, t ≤ t₀ ∧ -δ + t ∉ S := by
+  obtain ⟨b, hb⟩ := hS
+  obtain ⟨t, htS, ht₀t, hδt⟩ := exists_ge_add_notMem_of_bddAbove (S := Neg.neg ⁻¹' S)
+    ⟨-b, fun x hx ↦ le_neg.mp (hb hx)⟩ (show -(-t₀) ∈ S by rwa [neg_neg]) hδ
+  refine ⟨-t, htS, neg_le.mp ht₀t, fun h ↦ hδt ?_⟩
+  rwa [mem_preimage, neg_add]
+
 /-- **Escape lemma, forward in time.** Let `v` be a `C¹` vector field on a Hausdorff `C¹` manifold
 without boundary modelled on a real Banach space. If `maximalMIntegralCurveDomain v p` is bounded
 above, then for every compact `K ⊆ M` and every `t₀` in that domain, the maximal integral curve
@@ -302,23 +322,11 @@ theorem exists_ge_maximalMIntegralCurve_notMem_of_bddAbove
     (hK : IsCompact K) (hbdd : BddAbove (maximalMIntegralCurveDomain v p)) {t₀ : ℝ}
     (ht₀ : t₀ ∈ maximalMIntegralCurveDomain v p) :
     ∃ t ∈ maximalMIntegralCurveDomain v p, t₀ ≤ t ∧ maximalMIntegralCurve v p t ∉ K := by
-  by_contra! h
   obtain ⟨ε, hε, hεK⟩ := exists_pos_forall_Ioo_subset_maximalMIntegralCurveDomain hv hK
-  set J := maximalMIntegralCurveDomain v p
-  set b := sSup J
-  have hJb : ∀ t ∈ J, t ≤ b := fun t ht ↦ le_csSup hbdd ht
-  -- `t₀ < b`, since `J` is open
-  obtain ⟨η, hη, hηJ⟩ := Metric.isOpen_iff.mp (isOpen_maximalMIntegralCurveDomain v p) t₀ ht₀
-  have ht₀b : t₀ < b := lt_of_lt_of_le (by linarith : t₀ < t₀ + η / 2)
-    (hJb _ (hηJ (by rw [Metric.mem_ball, Real.dist_eq]; rw [abs_of_pos (by linarith)]; linarith)))
-  obtain ⟨t, htJ, ht⟩ := exists_lt_of_lt_csSup ⟨t₀, ht₀⟩
-    (show max t₀ (b - ε / 2) < b from max_lt ht₀b (by linarith))
-  have hK' := h t htJ ((le_max_left _ _).trans ht.le)
-  have hshift : ε / 2 + t ∈ J := by
-    have hmem := hεK _ hK' (show ε / 2 ∈ Ioo (-ε) ε from ⟨by linarith, by linarith⟩)
-    rw [maximalMIntegralCurveDomain_maximalMIntegralCurve hv htJ] at hmem
-    exact hmem
-  linarith [hJb _ hshift, (le_max_right t₀ (b - ε / 2)).trans_lt ht]
+  obtain ⟨t, htJ, ht₀t, hnot⟩ := exists_ge_add_notMem_of_bddAbove hbdd ht₀ (half_pos hε)
+  refine ⟨t, htJ, ht₀t, fun htK ↦ hnot ?_⟩
+  have hmem := hεK _ htK (show ε / 2 ∈ Ioo (-ε) ε from ⟨by linarith, by linarith⟩)
+  rwa [maximalMIntegralCurveDomain_maximalMIntegralCurve hv htJ] at hmem
 
 /-- **Escape lemma, backward in time.** Let `v` be a `C¹` vector field on a Hausdorff `C¹` manifold
 without boundary modelled on a real Banach space. If `maximalMIntegralCurveDomain v p` is bounded
@@ -330,23 +338,11 @@ theorem exists_le_maximalMIntegralCurve_notMem_of_bddBelow
     (hK : IsCompact K) (hbdd : BddBelow (maximalMIntegralCurveDomain v p)) {t₀ : ℝ}
     (ht₀ : t₀ ∈ maximalMIntegralCurveDomain v p) :
     ∃ t ∈ maximalMIntegralCurveDomain v p, t ≤ t₀ ∧ maximalMIntegralCurve v p t ∉ K := by
-  by_contra! h
   obtain ⟨ε, hε, hεK⟩ := exists_pos_forall_Ioo_subset_maximalMIntegralCurveDomain hv hK
-  set J := maximalMIntegralCurveDomain v p
-  set b := sInf J
-  have hJb : ∀ t ∈ J, b ≤ t := fun t ht ↦ csInf_le hbdd ht
-  obtain ⟨η, hη, hηJ⟩ := Metric.isOpen_iff.mp (isOpen_maximalMIntegralCurveDomain v p) t₀ ht₀
-  have ht₀b : b < t₀ := lt_of_le_of_lt
-    (hJb _ (hηJ (by rw [Metric.mem_ball, Real.dist_eq]; rw [abs_of_neg (by linarith)]; linarith)))
-    (by linarith : t₀ - η / 2 < t₀)
-  obtain ⟨t, htJ, ht⟩ := exists_lt_of_csInf_lt ⟨t₀, ht₀⟩
-    (show b < min t₀ (b + ε / 2) from lt_min ht₀b (by linarith))
-  have hK' := h t htJ (ht.le.trans (min_le_left _ _))
-  have hshift : -(ε / 2) + t ∈ J := by
-    have hmem := hεK _ hK' (show -(ε / 2) ∈ Ioo (-ε) ε from ⟨by linarith, by linarith⟩)
-    rw [maximalMIntegralCurveDomain_maximalMIntegralCurve hv htJ] at hmem
-    exact hmem
-  linarith [hJb _ hshift, ht.trans_le (min_le_right t₀ (b + ε / 2))]
+  obtain ⟨t, htJ, htt₀, hnot⟩ := exists_le_neg_add_notMem_of_bddBelow hbdd ht₀ (half_pos hε)
+  refine ⟨t, htJ, htt₀, fun htK ↦ hnot ?_⟩
+  have hmem := hεK _ htK (show -(ε / 2) ∈ Ioo (-ε) ε from ⟨by linarith, by linarith⟩)
+  rwa [maximalMIntegralCurveDomain_maximalMIntegralCurve hv htJ] at hmem
 
 /-- **Compactly supported vector fields are complete.** Let `v` be a `C¹` vector field with compact
 support on a Hausdorff `C¹` manifold without boundary modelled on a real Banach space. Then every
