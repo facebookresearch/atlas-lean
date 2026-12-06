@@ -4,6 +4,7 @@ Discrete and continuous signals and linear time-invariant systems, sampling and 
 
 - [Filters and frequency response](filters-and-frequency-response/README.md)
 - [Signals and linear time-invariant systems](signals-and-linear-time-invariant-systems/README.md)
+- [Filters and frequency response](first-order-filter-frequency-response.md)
 
 - [First-order complementary filter responses](first-order-complementary-filter-responses/README.md)
 - [Fixed-point FIR filters](fixed-point-fir-filters/README.md)
