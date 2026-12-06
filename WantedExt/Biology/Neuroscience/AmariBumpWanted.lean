@@ -20,10 +20,11 @@ profile `U(x) = W(x) - W(x - a) + s`. For a solution whose excited region is a m
 ends; hence a bump of width `a*` attracts nearby widths when `w(a*) < 0` and repels them when
 `w(a*) > 0`.
 
-Recorded here: the necessary condition and profile, the interface equation, and the stability
-criterion it yields. The sufficiency direction of existence needs shape conditions on the
-lateral-inhibition kernel that the statement used for this module does not fix, so it is not
-stated.
+Recorded here: the necessary condition and profile. `Domains.Biology.Neuroscience.AmariBump`
+proves the interface equation (`hasDerivAt_width`), and
+`Domains.Biology.Neuroscience.AmariBumpWidthStability` proves the resulting stability criterion
+(`width_stability`). The sufficiency direction of existence needs shape conditions on the
+lateral-inhibition kernel that the statement used for this module does not fix, so it is not stated.
 
 Sources: S. Amari, "Dynamics of pattern formation in lateral-inhibition type neural fields",
 Biol. Cybern. 27 (1977) 77–87.
@@ -35,6 +36,7 @@ public import Domains.Biology.Neuroscience.AmariBump
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Domains.Biology.Neuroscience.AmariBumpWidthStability
 
 @[expose] public section
 
@@ -54,20 +56,5 @@ public theorem_wanted bump_condition_and_profile {w : ℝ → ℝ} (hw : IsKerne
     (hex : {x | h < U x} = Set.Ioo 0 a) :
     kernelPrimitive w a + s = h ∧
       ∀ x, U x = kernelPrimitive w x - kernelPrimitive w (x - a) + s
-
-/-- **Amari's stability criterion for bump widths** (Amari 1977). Let `w` be continuous, even and
-integrable, and let `a* > 0` satisfy `W(a*) + s = h`. If `w(a*) < 0`, there is `δ > 0` such that
-every width `a` with `0 < |a - a*| < δ` has `(a - a*) (W(a) + s - h) < 0`, so the interface
-equation moves `a` towards `a*`; if `w(a*) > 0`, there is `δ > 0` such that every such `a` has
-`(a - a*) (W(a) + s - h) > 0`, so it moves `a` away from `a*`.
-
-Source: S. Amari, "Dynamics of pattern formation in lateral-inhibition type neural fields",
-Biol. Cybern. 27 (1977) 77–87. -/
-public theorem_wanted width_stability {w : ℝ → ℝ} (hw : IsKernel w) {h s a₀ : ℝ} (ha₀ : 0 < a₀)
-    (hbump : kernelPrimitive w a₀ + s = h) :
-    (w a₀ < 0 → ∃ δ > 0, ∀ a, 0 < |a - a₀| → |a - a₀| < δ →
-        (a - a₀) * (kernelPrimitive w a + s - h) < 0) ∧
-      (0 < w a₀ → ∃ δ > 0, ∀ a, 0 < |a - a₀| → |a - a₀| < δ →
-        0 < (a - a₀) * (kernelPrimitive w a + s - h))
 
 end WantedExt.Biology.Neuroscience.AmariBumpWanted
