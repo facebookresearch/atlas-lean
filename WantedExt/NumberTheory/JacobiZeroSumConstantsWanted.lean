@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.WeightedZeroSumCoprimeLift
 public import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
 public import MathlibExt.NumberTheory.UnitSquareThreeSumset
 public import MathlibExt.NumberTheory.JacobiAgreementCoprimeLift
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiWeightedZeroSumOfFewUnits
 
 /-!
 # Zero-sum constants related to the Jacobi symbol: wishlist
@@ -154,25 +155,6 @@ public theorem_wanted jacobi_kernel_index_two (n : ℕ) (hn : Odd n) :
         H.index = 2) ∧
     (IsSquare n → ∀ u : (ZMod n)ˣ, jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1)
 
-
-open Classical in
-/-- **Few unit terms force a Jacobi-weighted zero sum.** Let $n$ be an odd squarefree natural
-number, $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and $S(n)$ the set of units $u$ of $\mathbb{Z}_n$
-whose Jacobi symbol $(a/n)$ is $1$, where $0 \le a < n$ is the representative of $u$. Let
-$(x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}_n$, and call $x_i$ coprime to a prime $p$ when its
-representative in $\{0, \dots, n-1\}$ is. Suppose that for every prime divisor $p$ of $n$ at least
-two indices $i$ have $x_i$ coprime to $p$, and that at most one index $i$ has $x_i$ a unit. Then
-there are $a_1, \dots, a_k \in S(n)$ with $a_1 x_1 + \dots + a_k x_k = 0$, that is, the sequence
-is an $S(n)$-weighted zero-sum sequence.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Lemma 21
-(`jis-2024-24.1.7-lem-21`). -/
-public theorem_wanted jacobi_weighted_zero_sum_of_few_units (n k : ℕ) (hn : Odd n)
-    (hsf : Squarefree n) (x : Fin k → ZMod n)
-    (h2 : ∀ p ∈ n.primeFactors, 2 ≤ (Finset.univ.filter fun i => Nat.Coprime (x i).val p).card)
-    (h1 : (Finset.univ.filter fun i => IsUnit (x i)).card ≤ 1) :
-    IsWeightedZeroSum n k (jacobiOneSet n) x
 
 /-- **Three terms coprime to one prime force a Jacobi-weighted zero sum.** Let $n$ be a squarefree
 natural number all of whose prime divisors are at least $7$, let
