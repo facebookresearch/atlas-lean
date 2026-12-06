@@ -105279,6 +105279,7 @@
 "MathlibExt.Probability.FiniteMarkovChainConvergence.tendsto_pow_apply": "3b0adf6acecb7bc2",
 "MathlibExt.Probability.FiniteMarkovChainConvergence.tvDist_pow_le_of_minorization": "458ff8181a727caf",
 "MathlibExt.Probability.FiniteMarkovChainConvergence.vecMul_pow_eq_self": "770a73529b27eb44",
+"MathlibExt.Probability.FiniteMarkovChainGeometricReturnTail.exists_uniform_geometric_return_tail": "a6da6ba99c8c0a83",
 "MathlibExt.Probability.FiniteMarkovChainHarmonic.exists_const_of_mulVec_eq_self": "6e7b0715edad052d",
 "MathlibExt.Probability.FiniteMixture.buhlmann_moments": "d9b82d21c327c4d5",
 "MathlibExt.Probability.FiniteMixture.sampleKernel": "f2e9cbc4b758865a",
