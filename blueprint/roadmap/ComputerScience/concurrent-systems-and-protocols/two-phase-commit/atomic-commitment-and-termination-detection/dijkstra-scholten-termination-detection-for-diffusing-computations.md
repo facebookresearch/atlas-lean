@@ -6,7 +6,9 @@ In an asynchronous diffusing computation started by a root process, the Dijkstra
 
 Invariants by induction over transitions: deficits count outstanding messages and children, and parent pointers form a tree because a process gets a parent only when it is disengaged. If the root has zero deficit and is passive, the tree is empty, so every process is passive and no message is in flight. Liveness follows from a drain measure that strictly decreases once the computation is idle.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Asynchronous message-passing systems](../../distributed-execution-models/asynchronous-message-passing-systems.md)
 
