@@ -15,7 +15,6 @@ $$I_{\mathrm{Gauss}}(X; G) = \log_2 L - \frac{1}{L} \int_0^L \log_2\!\bigl(\sqrt
 ## Depends on
 
 - [Measure-theoretic mutual information](../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
-- [Positional error and optimal decay length of a morphogen gradient](positional-error-of-exponential-morphogen-gradient.md)
 
 ## Proof depends on
 

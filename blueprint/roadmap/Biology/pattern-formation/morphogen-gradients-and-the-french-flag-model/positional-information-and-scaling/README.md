@@ -5,4 +5,4 @@ Quantitative theory of developmental positional specification: linearized positi
 - [Positional error and optimal decay length of a morphogen gradient](positional-error-of-exponential-morphogen-gradient.md)
 - [Information-theoretic positional information of a morphogen readout](mutual-information-of-positional-information.md)
 - [Self-enhanced nonlinear morphogen degradation and amplitude robustness](self-enhanced-morphogen-degradation-and-robustness.md)
-- [Expansion–repression feedback and scale-invariant patterning](expansion-repression-scale-invariance-mechanism.md)
+- [Expansion–repression feedback and approximate scaling of morphogen gradients](expansion-repression-scale-invariance-mechanism.md)

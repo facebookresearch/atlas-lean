@@ -19,11 +19,11 @@ which for a single labelled stem cell ($k_0 = 1$) gives $\mathbb{E}[\tau \mid K(
 
 ## Depends on
 
-- [Finite birth–death chain generator](../../../../Probability/markov-chains/finite-birth-death-chains-and-moment-closure/birth-death-generator.md)
+None.
 
 ## Proof depends on
 
-- [Finite birth–death chain generator](../../../../Probability/markov-chains/finite-birth-death-chains-and-moment-closure/birth-death-generator.md)
+None.
 
 ## Sources
 

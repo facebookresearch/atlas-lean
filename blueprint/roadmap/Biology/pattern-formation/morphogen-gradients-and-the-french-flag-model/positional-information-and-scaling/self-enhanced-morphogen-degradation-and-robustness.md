@@ -22,12 +22,12 @@ and $\lim_{j_0' \to \infty} x_\theta(j_0') = (A / \theta)^{1/p} < \infty$. By co
 ## Depends on
 
 - [French-flag boundary position for a threshold](../threshold-position.md)
-- [Doubling the source flux shifts boundaries by $\lambda \log 2$](../threshold-position-two-mul.md)
+- [Boundary shift](../threshold-position-mul.md)
 
 ## Proof depends on
 
 - [French-flag boundary position for a threshold](../threshold-position.md)
-- [Doubling the source flux shifts boundaries by $\lambda \log 2$](../threshold-position-two-mul.md)
+- [Boundary shift](../threshold-position-mul.md)
 
 ## Sources
 

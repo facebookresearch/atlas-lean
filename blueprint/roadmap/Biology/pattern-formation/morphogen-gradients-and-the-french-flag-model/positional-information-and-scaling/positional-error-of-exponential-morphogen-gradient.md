@@ -1,6 +1,6 @@
 # Positional error and optimal decay length of a morphogen gradient
 
-For a steady exponential morphogen profile $c(x) = c_0 e^{-x / \lambda}$ subject to shot-noise concentration variance $\sigma_c^2(x) = \alpha c(x)$, the linearized positional error $\sigma_x(x) = \sigma_c(x) / |c'(x)|$ attains a unique minimum at $\lambda^* = x$ under fixed source flux $j_0 = D c_0 / \lambda$ and at $\lambda^* = x / 2$ under fixed boundary amplitude $c_0$.
+For a steady exponential morphogen profile $c(x) = c_0 e^{-x / \lambda}$ subject to shot-noise concentration variance $\sigma_c^2(x) = \alpha c(x)$, the linearized positional error $\sigma_x(x) = \sigma_c(x) / |c'(x)|$ attains a unique minimum at $\lambda^* = x$ under fixed source flux $j_0 = D c_0 / \lambda$.
 
 **Setting.** Let $c(x) = c_0 e^{-x/\lambda}$ be the exponential morphogen profile with $c_0, \lambda, D > 0$, source flux $j_0 = D c_0 / \lambda > 0$, and readout position $x > 0$. Given local measurement standard deviation $\sigma_c(x) = \sqrt{\alpha c(x)}$ with noise prefactor $\alpha > 0$, define the **linearized positional error**
 
@@ -8,19 +8,13 @@ $$\sigma_x(x) = \frac{\sigma_c(x)}{|c'(x)|} = \lambda\, \frac{\sigma_c(x)}{c(x)}
 
 **Theorem (Optimal morphogen decay length).** Fix $x > 0$, $\alpha > 0$, and $D > 0$.
 
-1. **Fixed source flux ($j_0 > 0$ fixed, $c_0 = j_0 \lambda / D$):**
+**Fixed source flux ($j_0 > 0$ fixed, $c_0 = j_0 \lambda / D$):**
 
 $$\sigma_x(\lambda) = \sqrt{\frac{\alpha D}{j_0}}\, \lambda^{1/2}\, e^{x / (2\lambda)} \qquad (\lambda > 0),$$
 
 which is strictly decreasing on $(0, x)$, strictly increasing on $(x, \infty)$, and uniquely minimized at $\lambda^* = x$.
 
-2. **Fixed boundary amplitude ($c_0 > 0$ fixed):**
-
-$$\sigma_x(\lambda) = \sqrt{\frac{\alpha}{c_0}}\, \lambda\, e^{x / (2\lambda)} \qquad (\lambda > 0),$$
-
-which is strictly decreasing on $(0, x/2)$, strictly increasing on $(x/2, \infty)$, and uniquely minimized at $\lambda^* = x / 2$.
-
-Both trade-offs balance two opposing failure modes: excessively small $\lambda$ drives concentration $c(x)$ into shot noise, whereas excessively large $\lambda$ flattens the gradient $|c'(x)|$ and degrades spatial resolution.
+The trade-off balances two opposing failure modes: excessively small $\lambda$ drives concentration $c(x)$ into shot noise, whereas excessively large $\lambda$ flattens the gradient $|c'(x)|$ and degrades spatial resolution.
 
 ## Depends on
 
