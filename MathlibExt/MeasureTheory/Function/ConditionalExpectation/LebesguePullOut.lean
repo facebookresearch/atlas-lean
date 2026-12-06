@@ -34,10 +34,12 @@ as a to-do; this file supplies it.
 
 The degenerate cases (`¬ m ≤ m0`, or `μ.trim` not σ-finite) are `0 = 0`. Otherwise both sides
 are `m`-measurable, so by `MeasureTheory.ae_eq_condLExp` it suffices to compare their integrals
-over `m`-measurable sets. The comparison goes by induction on `g`
-(`Measurable.ennreal_induction`): indicators of `m`-measurable sets by
-`MeasureTheory.setLIntegral_condLExp`, then sums and monotone limits. The indicator form is the
-case `g = s.indicator 1`.
+over `m`-measurable sets. Over such a set `s`, the integral of `g * F` is the integral of `g`
+against the density measure `μ.withDensity F`
+(`MeasureTheory.setLIntegral_withDensity_eq_setLIntegral_mul`), and this measure may be trimmed
+to `m` because `g` and `s` are `m`-measurable (`MeasureTheory.setLIntegral_trim`). The trimmed
+density measures of `μ⁻[X | m]` and `X` agree by `MeasureTheory.setLIntegral_condLExp`. The
+indicator form is the case `g = s.indicator 1`.
 -/
 
 @[expose] public section
@@ -59,64 +61,17 @@ private theorem condLExp_mul_of_measurable_left_of_measurable {Ω : Type*}
   apply ae_eq_condLExp hm _ _ hRHS
   intro s hs
   simp only [Pi.mul_apply]
-  refine hg.ennreal_induction ?_ ?_ ?_
-  · intro c t ht
-    have ht0 : MeasurableSet[m0] t := hm t ht
-    have hinter : MeasurableSet[m] (t ∩ s) := ht.inter hs
-    have hYeq : (fun ω => (t.indicator (fun _ => c) ω) * μ⁻[X | m] ω)
-        = t.indicator (fun ω => c * μ⁻[X | m] ω) := by
-      funext ω
-      by_cases hω : ω ∈ t <;> simp [hω]
-    have hXeq : (fun ω => (t.indicator (fun _ => c) ω) * X ω)
-        = t.indicator (fun ω => c * X ω) := by
-      funext ω
-      by_cases hω : ω ∈ t <;> simp [hω]
-    rw [hYeq, hXeq, setLIntegral_indicator ht0, setLIntegral_indicator ht0,
-      lintegral_const_mul _ hYm0, lintegral_const_mul _ hX,
-      setLIntegral_condLExp hm _ _ hinter]
-  · intro f1 f2 _ hf1 hf2 ih1 ih2
-    have hf10 : Measurable[m0] f1 := hf1.mono hm le_rfl
-    have hf20 : Measurable[m0] f2 := hf2.mono hm le_rfl
-    have h1Y : Measurable[m0] (fun ω => f1 ω * μ⁻[X | m] ω) := hf10.mul hYm0
-    have h1X : Measurable[m0] (fun ω => f1 ω * X ω) := hf10.mul hX
-    have haddY : (fun ω => (f1 ω + f2 ω) * μ⁻[X | m] ω)
-        = (fun ω => f1 ω * μ⁻[X | m] ω + f2 ω * μ⁻[X | m] ω) := by
-      funext ω
-      rw [add_mul]
-    have haddX : (fun ω => (f1 ω + f2 ω) * X ω)
-        = (fun ω => f1 ω * X ω + f2 ω * X ω) := by
-      funext ω
-      rw [add_mul]
-    simp only [Pi.add_apply]
-    rw [haddY, haddX, lintegral_add_left h1Y, lintegral_add_left h1X, ih1, ih2]
-  · intro f hf hmono ih
-    have hf0 : ∀ n, Measurable[m0] (f n) := fun n => (hf n).mono hm le_rfl
-    have hYseq : ∀ n, Measurable[m0] (fun ω => f n ω * μ⁻[X | m] ω) :=
-      fun n => (hf0 n).mul hYm0
-    have hXseq : ∀ n, Measurable[m0] (fun ω => f n ω * X ω) :=
-      fun n => (hf0 n).mul hX
-    have hYmono : Monotone (fun n ω => f n ω * μ⁻[X | m] ω) := by
-      intro a b hab ω
-      change f a ω * μ⁻[X | m] ω ≤ f b ω * μ⁻[X | m] ω
-      have hle : f a ω ≤ f b ω := hmono hab ω
-      gcongr
-    have hXmono : Monotone (fun n ω => f n ω * X ω) := by
-      intro a b hab ω
-      change f a ω * X ω ≤ f b ω * X ω
-      have hle : f a ω ≤ f b ω := hmono hab ω
-      gcongr
-    have hYsup : (fun ω => (⨆ n, f n ω) * μ⁻[X | m] ω)
-        = (fun ω => ⨆ n, f n ω * μ⁻[X | m] ω) := by
-      funext ω
-      rw [ENNReal.iSup_mul]
-    have hXsup : (fun ω => (⨆ n, f n ω) * X ω)
-        = (fun ω => ⨆ n, f n ω * X ω) := by
-      funext ω
-      rw [ENNReal.iSup_mul]
-    rw [hYsup, hXsup, lintegral_iSup hYseq hYmono, lintegral_iSup hXseq hXmono]
-    congr 1
-    funext n
-    exact ih n
+  have htrim : (μ.withDensity (μ⁻[X | m])).trim hm = (μ.withDensity X).trim hm := by
+    refine @Measure.ext Ω m _ _ fun t ht => ?_
+    rw [trim_measurableSet_eq hm ht, trim_measurableSet_eq hm ht, withDensity_apply _ (hm t ht),
+      withDensity_apply _ (hm t ht)]
+    exact setLIntegral_condLExp hm μ X ht
+  have hdens : ∀ F : Ω → ℝ≥0∞, Measurable[m0] F →
+      ∫⁻ ω in s, g ω * F ω ∂μ = ∫⁻ ω in s, g ω ∂((μ.withDensity F).trim hm) := fun F hF => by
+    rw [setLIntegral_trim hm hg hs,
+      setLIntegral_withDensity_eq_setLIntegral_mul μ hF (hg.mono hm le_rfl) (hm s hs)]
+    simp only [Pi.mul_apply, mul_comm (F _) (g _)]
+  rw [hdens _ hYm0, hdens _ hX, htrim]
 
 /-- **Pull-out property of the conditional Lebesgue expectation.** An `m`-measurable factor
 `g : Ω → ℝ≥0∞` can be taken out of `μ⁻[· | m]`: `μ⁻[g * X | m] =ᵐ[μ] g * μ⁻[X | m]` for every
