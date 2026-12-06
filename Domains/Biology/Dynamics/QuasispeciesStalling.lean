@@ -47,8 +47,8 @@ stationary state with `x > 0` on that simplex.
 
 ## Implementation notes
 
-The source writes these equations for a master rate `r ≥ 1` (Supporting Information, p. S4), a
-perfect-copy probability `q` and a completion rate `a` (p. S6); `HasPositiveMasterState` takes
+The source writes these equations for a master rate `r ≥ 1` and a perfect-copy probability `q`
+(Supporting Information, p. S4) and a completion rate `a` (p. S6); `HasPositiveMasterState` takes
 any real `r`, `q`, `a`.
 
 The source derives the critical fidelity `q* = a / (r (a + 1) - 1)` by letting `x → 0` in its
