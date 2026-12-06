@@ -1,4 +1,4 @@
 # State of the two-locus two-deme model
 
-Per-deme frequencies `p` of `A₁`
-and `q` of `B₁`, and per-deme linkage disequilibria `D`.
+The frequencies `p_k` of `A₁` and `q_k` of
+`B₁` in each deme `k`, and the linkage disequilibria `D_k`.

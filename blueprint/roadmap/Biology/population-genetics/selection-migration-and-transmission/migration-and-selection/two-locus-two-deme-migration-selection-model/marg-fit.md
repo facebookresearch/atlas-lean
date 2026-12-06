@@ -1,5 +1,5 @@
-# Marg Fit
+# Marginal fitness of a gamete
 
-Marginal Malthusian fitness of gamete `g` in deme `k`:
-`∑ h, X k h * fitness k (g, h)`, the fitness of `g` averaged over the gamete
-it pairs with under random mating.
+The marginal Malthusian fitness
+`w_(g,k) = Σ_h x_(h,k) w_k(g, h)` of gamete `g` in deme `k`; on a frequency vector it is
+the fitness of `g` averaged over the gamete it pairs with under random mating.

@@ -1,4 +1,4 @@
-# Mean Fit
+# Mean fitness
 
-Mean Malthusian fitness in deme `k`:
-`∑ g, X k g * margFit P X k g`.
+The mean Malthusian fitness `w̄_k = Σ_g x_(g,k) w_(g,k)` in deme
+`k`.

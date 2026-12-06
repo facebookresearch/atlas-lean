@@ -16,9 +16,17 @@ with $\alpha_1 > 0 > \alpha_2$ and $\beta_1 > 0 > \beta_2$, so $A_1$ and $B_1$ a
 deme 1 and $A_2$, $B_2$ to deme 2. Deme $k$ receives a fraction of migrants from deme $k^*$ at rate
 $m_k \ge 0$.
 
-**Dynamics.** Let $p_k$ and $q_k$ be the frequencies of $A_1$ and $B_1$ in deme $k$, and
-$D_k = x_{1,k} - p_k q_k$ the linkage disequilibrium, where $x_{1,k}$ is the frequency of gamete
-$A_1B_1$. In continuous time the state $(p_1, p_2, q_1, q_2, D_1, D_2)$ evolves by
+**Dynamics.** Mating is random within each deme. Number the gametes $A_1B_1, A_1B_2, A_2B_1,
+A_2B_2$ as $i = 1, \dots, 4$, with frequencies $x_{i,k}$ in deme $k$. Let
+$w_{i,k} = \sum_j x_{j,k} w_k(i, j)$ be the marginal fitness of gamete $i$ (its fitness averaged
+over a randomly drawn partner gamete), $\bar w_k = \sum_i x_{i,k} w_{i,k}$ the mean fitness,
+$\eta_1 = \eta_4 = -\eta_2 = -\eta_3 = 1$ and $D_k = x_{1,k} x_{4,k} - x_{2,k} x_{3,k}$. In
+continuous time the gamete frequencies evolve by
+
+$$\dot x_{i,k} = x_{i,k} (w_{i,k} - \bar w_k) - \eta_i \rho D_k + m_k (x_{i,k^*} - x_{i,k}).$$
+
+Let $p_k$ and $q_k$ be the frequencies of $A_1$ and $B_1$ in deme $k$, so that
+$D_k = x_{1,k} - p_k q_k$. It follows that the state $(p_1, p_2, q_1, q_2, D_1, D_2)$ evolves by
 
 $$\dot p_k = \alpha_k p_k (1 - p_k) + \beta_k D_k + m_k (p_{k^*} - p_k),$$
 
@@ -51,5 +59,6 @@ Statement prerequisites:
 
 - A. Akerman, R. Bürger, "The consequences of gene flow for local adaptation and differentiation: a
   two-locus two-deme model", Journal of Mathematical Biology 68 (2014), Section 2,
-  fitness scheme (2.1), assumption (2.3a) and dynamics (2.7),
+  random mating, fitness scheme (2.1), assumption (2.3a), gamete equations (2.5) and
+  dynamics (2.7),
   <https://doi.org/10.1007/s00285-013-0660-z> (PMC3948587).

@@ -1,4 +1,5 @@
-# Gamete State
+# Gamete-frequency vectors
 
-Per-deme gamete frequencies: `X k g` is the frequency of gamete `g` in
-deme `k`.
+For each deme `k` a real vector `x_(g,k)` indexed by the
+four gametes `g`: the frequencies of the gametes in deme `k` when it is a frequency
+vector.
