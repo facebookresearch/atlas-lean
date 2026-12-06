@@ -17,14 +17,6 @@ With kinetic energy $T = W - 1$ and endpoint $Q = W_0 - 1$, this is the allowed 
 
 The density is a mathematical model only: the Coulomb factor, forbidden shapes and every measured value lie outside it.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Continuity holds because $p(1) = 0$ and $(W_0 - W)^2$ vanishes at $W_0$; positivity on the open interval and compact support give $0 < Z < \infty$. Part 2 is the limit of $p(W)\,W$ at $W_0$. For part 3, $p(W) = \sqrt{(W - 1)(W + 1)}$, so $\rho_{W_0}(W)/\sqrt{W - 1} = \sqrt{W + 1}\; W\,(W_0 - W)^2 \to \sqrt 2\,(W_0 - 1)^2$. Part 4 is the identity $\rho_{W_0}/(pW) = (W_0 - W)^2$ on $(1, W_0)$, where $pW > 0$.

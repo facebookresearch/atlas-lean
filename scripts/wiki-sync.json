@@ -167577,6 +167577,7 @@
 "WantedExt.Physics.ProjTwistorIncident": "cb6ee5f962ee15a8",
 "WantedExt.Physics.TwistorIncident": "3166217dd246feb5",
 "WantedExt.Physics.allowedBetaSpectrum_shape": "d6577605f6d9bd76",
+"WantedExt.Physics.allowedBetaSpectrum_shape_endpoints": "3e411751ae6afeb1",
 "WantedExt.Physics.anderson_operator_exists_ae": "7c06c4becfe1097b",
 "WantedExt.Physics.bareSlab_criticality": "c6e5062955e6926e",
 "WantedExt.Physics.betatron_condition": "728c518541e32071",
