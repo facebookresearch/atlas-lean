@@ -22,13 +22,17 @@ $-\Delta_rG$ is the affinity of the reaction.
 
 Undergraduate chemical thermodynamics. In a galvanic cell the chemical potentials of ions are taken at the electric potential of their own phase; this gives the molar reaction Gibbs energy of the cell reaction.
 
+## Depends on
+
+- [Chemical potential in terms of relative activity](chemical-potential-in-terms-of-relative-activity.md)
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 A definition. Interpretation (not part of the definition): for a closed system whose amounts change only through this reaction, $n_i=n_i^{(0)}+\nu_i\xi$ ([amounts after advancing by an extent](../../amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/amount-after-extents.md)), and if $G(T,p,n)$ is differentiable with $\mu_i=\partial G/\partial n_i$ at fixed $T,p$ and other amounts, the chain rule gives $\Delta_rG=(\partial G/\partial\xi)_{T,p}$ and $dG=-S\,dT+V\,dp+\Delta_rG\,d\xi$ (DeVoe Eqs. 11.7.1–11.7.3).
-
-Statement prerequisites:
-
-- [Chemical potential in terms of relative activity](chemical-potential-in-terms-of-relative-activity.md)
 
 ## Sources
 
