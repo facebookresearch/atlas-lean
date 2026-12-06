@@ -25,9 +25,10 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 * The hypothesis that `z` is not almost surely constant cannot be dropped: for `z = 0` the
   correction factor is `1`.
 * Two explicit SIR solutions, a disease-free state `(1, 0, 0)` and the state
-  `(0, e^{-γ t}, 1 - e^{-γ t})`, with weights `1/2`, give the detected/undetected system, and the
-  weighted mean susceptible fraction of two disease-free states with positive susceptible
-  fractions is positive.
+  `(0, e^{-γ t}, 1 - e^{-γ t})`, with weights `1/2`, give the detected/undetected system; two
+  disease-free states, with weights `1/3` and `2/3`, give the system for a finite type, whose mean
+  infective fraction stays at `0`; and the weighted mean susceptible fraction of two disease-free
+  states with positive susceptible fractions is positive.
 -/
 
 open MeasureTheory ProbabilityTheory Real Set
@@ -142,13 +143,29 @@ private theorem no_susceptible (b g N : ℝ) :
     convert h.exp.const_sub 1 using 1
     ring
 
--- The undetected class `I_u = I₂ / 2` of the two-realization system decays at rate `g₂`.
+-- The undetected class `I_u = I₂ / 2` of the two-realization system decays at rate `g₂`
+-- (item 4).
 example (b₁ g₁ b₂ g₂ N t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt (fun s => 1 / 2 * exp (-(g₂ * s)))
       ((1 / 2 * 1 + 1 / 2 * 0) * (0 * b₂ / (1 / 2 * 1 + 1 / 2 * 0)) *
-          (1 / 2 * exp (-(g₂ * t))) / N - g₂ * (1 / 2 * exp (-(g₂ * t)))) t :=
-  (hasDerivAt_expected_two (p₁ := 1 / 2) (p₂ := 1 / 2) (disease_free b₁ g₁ N 1)
-    (no_susceptible b₂ g₂ N) ht (by norm_num)).2.2.1
+          (1 / 2 * exp (-(g₂ * t))) / N - g₂ * (1 / 2 * exp (-(g₂ * t)))) t := by
+  obtain ⟨-, -, -, -, htwo⟩ :=
+    expected_sir_with_uncertain_inputs (volume[|Icc (-1 : ℝ) 1]) id 0 0 0 0 0
+  obtain ⟨-, -, hIu, -⟩ := htwo (1 / 2) (1 / 2) b₁ b₂ g₁ g₂ N _ _ _ _ _ _
+    (disease_free b₁ g₁ N 1) (no_susceptible b₂ g₂ N) t ht (by norm_num)
+  exact hIu
+
+-- The mean infective fraction of two disease-free realizations stays at `0`, while the mean
+-- susceptible fraction is positive (item 4 for a finite type).
+example (b g : Fin 2 → ℝ) (N t : ℝ) (ht : 0 ≤ t) :
+    HasDerivAt (fun s => ∑ k : Fin 2, ![1 / 3, 2 / 3] k * (fun _ _ => (0 : ℝ)) k s) 0 t := by
+  obtain ⟨-, -, -, hfin, -⟩ :=
+    expected_sir_with_uncertain_inputs (volume[|Icc (-1 : ℝ) 1]) id 0 0 0 0 0
+  obtain ⟨-, hI, -, -⟩ := hfin (Fin 2) ![1 / 3, 2 / 3] b g N
+    ![fun _ => 1, fun _ => 2] (fun _ _ => 0) (fun _ _ => 0)
+    (fun k => by fin_cases k <;> exact disease_free _ _ _ _) t ht
+    (by simp [Fin.sum_univ_two]; norm_num)
+  simpa using hI
 
 -- With weights `1/3` and `2/3` and positive initial susceptible fractions, the weighted mean
 -- susceptible fraction is positive.
