@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.RepetendTableSmallBaseConstraint
 public import MathlibExt.NumberTheory.PrimeOrderRepetendRemainders
 public import MathlibExt.NumberTheory.RepetendTable.ShiftedSignBalance
 public import MathlibExt.NumberTheory.RepetendTable.UnitSquares
+public import MathlibExt.NumberTheory.RepetendTableRepetendDigitDiffsOfOrderOfEqSix
 
 /-!
 # Repetend tables
@@ -86,6 +87,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.long_division_remainders_erase_one_eq_small_bases` is proved in
 `MathlibExt.NumberTheory.PrimeOrderRepetendRemainders`.
+
+`MetaMathlibExt.repetend_digit_diffs_of_orderOf_eq_six` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendDigitDiffsOfOrderOfEqSix`.
 -/
 
 namespace MetaMathlibExt
@@ -215,26 +219,6 @@ public theorem_wanted eq_of_card_small_bases_orderOf_six_eq_two (n : ℕ)
     (h : ((Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6).card = 2) :
     (∃ k t : ℕ, (t = 1 ∨ t = 2) ∧ n = 3 ^ k * t ∧ 9 ≤ n) ∨
       ∃ p k t : ℕ, p.Prime ∧ p % 6 = 1 ∧ 0 < k ∧ (t = 1 ∨ t = 2) ∧ n = p ^ k * t
-
-/-- **Digit differences between the rows $b_1$ and $b_1^5$ of the order-$6$ table.** Let
-$p \equiv 1 \pmod 6$ be prime, $k \ge 1$, $t \in \{1, 2\}$ and $n = t p^k$, and let $b_1 < n$
-have multiplicative order $6$ modulo $n$. Put $H = 0$ if $t = 1$, $H = p^k$ if $t = 2$ and
-$b_1 < p^k$, and $H = -p^k$ if $t = 2$ and $b_1 \ge p^k$. Let $b_5 = b_1^5 \bmod n$ and, for
-$i \ge 0$, $D_i = r_i(b_5) - r_i(b_1)$, where $r_i(c) = \lfloor c^{i+1}/n \rfloor \bmod c$. Then
-$D_0 = D_5 = 0$, $D_2 = n - b_1 - (b_1^2 \bmod n) = 1 - 2 b_1 + n - H$,
-$n D_1 = (n - H) D_2$, $D_3 = D_2$ and $n D_4 = H D_2$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 36 (`integers-2025-A26-lem-36`). -/
-public theorem_wanted repetend_digit_diffs_of_orderOf_eq_six (p k t b₁ : ℕ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hk : 0 < k) (ht : t = 1 ∨ t = 2) (hb₁ : b₁ < t * p ^ k)
-    (hb : orderOf (b₁ : ZMod (t * p ^ k)) = 6) :
-    let n := t * p ^ k
-    let H : ℤ := if t = 1 then 0 else if b₁ < p ^ k then (p ^ k : ℕ) else -((p ^ k : ℕ) : ℤ)
-    let b₅ := b₁ ^ 5 % n
-    let D : ℕ → ℤ := fun i => ((b₅ ^ (i + 1) / n % b₅ : ℕ) : ℤ) - (b₁ ^ (i + 1) / n % b₁ : ℕ)
-    D 0 = 0 ∧ D 5 = 0 ∧ D 2 = n - b₁ - (b₁ ^ 2 % n : ℕ) ∧ D 2 = 1 - 2 * b₁ + n - H ∧
-      n * D 1 = (n - H) * D 2 ∧ D 3 = D 2 ∧ n * D 4 = H * D 2
 
 
 /-- **Columns $1$, $2$, $3$ of the order-$6$ repetend table differ from columns $0$ and $5$.** Let

@@ -151,7 +151,7 @@ three-bidder instance, $\sup_r\mathrm{AR}(r; I_N) = 1.00022$ at $N = 10^3$ and $
 ### Companion proofs
 
 The following links identify exact source revisions. Each item gives the status of its pull
-request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
-pull request are not on `main`. Read each theorem with its stated hypotheses.
+request on 2026-12-05 ([link status](README.md#companion-link-status)); an open pull request is linked at a specific revision, not as evidence that its results have
+landed. Read each theorem with its stated hypotheses.
 
-- [UniformTwoReserve](https://github.com/facebookresearch/atlas-lean/blob/8e1289d5dcd65c9fdafb4cf4e1643f920d631054/MathlibExt/GameTheory/MechanismDesign/UniformTwoReserve.lean) ([PR #19117](https://github.com/facebookresearch/atlas-lean/pull/19117), merged into `main` on 2026-12-04 as commit `8e1289d5`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwoReserveRevenue_le`. This covers one specified environment, not the triangular-extremality conjecture.
+- [UniformTwoReserve](https://github.com/facebookresearch/atlas-lean/blob/dba722428ed5e446c35b5882e245a6f97d03cb72/MathlibExt/GameTheory/MechanismDesign/UniformTwoReserve.lean) ([PR #19117](https://github.com/facebookresearch/atlas-lean/pull/19117), merged into `main` on 2026-12-04 as commit `8e1289d5`; the link is the course snapshot of `main`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwoReserveRevenue_le`. This covers one specified environment, not the triangular-extremality conjecture.

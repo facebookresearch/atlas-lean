@@ -57,6 +57,12 @@ a path of transitions of positive probability.
 * `eq_of_vecMul_eq_self_of_reachable`, `existsUnique_stationary_of_reachable`: under the same
   hypothesis, any two vectors `w` of total mass `1` with `w ᵥ* P = w` agree, so `P` has exactly
   one stationary distribution.
+* `vecMul_smul_inv_one_sub_smul_nonneg_and_sum_eq_one`: for `0 < u ≤ 1` the Abel resolvent maps
+  probability vectors to probability vectors.
+* `tendsto_of_tendsto_mul_sub`: if `π` is the only stationary distribution of a square matrix `P`,
+  a family of matrices that is row-stochastic eventually along a filter, and with `C * P - C → 0`
+  along it, tends to the matrix all of whose rows are `π`; `tendsto_sub_of_eq_smul` gives
+  `C * P - C → 0` when it is a vanishing multiple of `H - 1` for row-stochastic `H`.
 * `tendsto_smul_inv_one_sub_smul_nhdsGT_zero`: if `π` is the only stationary distribution of `P`,
   the Abel resolvent tends to the matrix all of whose rows are `π` as `u → 0⁺`.
 * `tendsto_smul_inv_one_sub_smul_nhdsLE_one`: the Abel resolvent tends to the identity matrix as
@@ -275,20 +281,24 @@ private theorem abs_apply_sub_one_apply_le {M : Matrix S S ℝ} (hM : M ∈ rowS
   rw [Matrix.one_apply]
   split_ifs <;> rw [abs_le] <;> constructor <;> linarith
 
-/-- If `F u - G u = c u • (H u - 1)` with `H u` row-stochastic and `c u → 0` eventually along
-`l`, then `F u - G u → 0`. -/
-private theorem tendsto_sub_of_eq_smul {l : Filter ℝ} {F G H : ℝ → Matrix S S ℝ} {c : ℝ → ℝ}
-    (hc : Tendsto c l (𝓝 0))
-    (hev : ∀ᶠ u in l, 0 ≤ c u ∧ H u ∈ rowStochastic ℝ S ∧ F u - G u = c u • (H u - 1)) :
-    Tendsto (fun u => F u - G u) l (𝓝 0) := by
+/-- **Vanishing multiples of `H - 1` for stochastic matrices `H`.** Let `l` be a filter on a type
+`α`, let `F G H : α → Matrix S S ℝ` and `c : α → ℝ` with `c a → 0` along `l`, and suppose that,
+eventually along `l`, `0 ≤ c a`, `H a` is row-stochastic and `F a - G a = c a • (H a - 1)`. Then
+`F a - G a → 0` along `l`.
+
+Source: derived here, as every entry of `H a - 1` lies in `[-1, 1]`. -/
+theorem tendsto_sub_of_eq_smul {α : Type*} {l : Filter α} {F G H : α → Matrix S S ℝ}
+    {c : α → ℝ} (hc : Tendsto c l (𝓝 0))
+    (hev : ∀ᶠ a in l, 0 ≤ c a ∧ H a ∈ rowStochastic ℝ S ∧ F a - G a = c a • (H a - 1)) :
+    Tendsto (fun a => F a - G a) l (𝓝 0) := by
   refine tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j => ?_
   refine squeeze_zero_norm' ?_ hc
-  filter_upwards [hev] with u ⟨hcu, hH, hFG⟩
+  filter_upwards [hev] with a ⟨hca, hH, hFG⟩
   rw [hFG, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul,
-    abs_of_nonneg hcu]
-  calc c u * |H u i j - (1 : Matrix S S ℝ) i j| ≤ c u * 1 :=
-        mul_le_mul_of_nonneg_left (abs_apply_sub_one_apply_le hH i j) hcu
-    _ = c u := mul_one _
+    abs_of_nonneg hca]
+  calc c a * |H a i j - (1 : Matrix S S ℝ) i j| ≤ c a * 1 :=
+        mul_le_mul_of_nonneg_left (abs_apply_sub_one_apply_le hH i j) hca
+    _ = c a := mul_one _
 
 /-- The Abel resolvent `u • (1 - (1 - u) • P)⁻¹` is row-stochastic for `u` near `0⁺`. -/
 private theorem eventually_resolvent_mem (hP : P ∈ rowStochastic ℝ S) :
@@ -297,28 +307,37 @@ private theorem eventually_resolvent_mem (hP : P ∈ rowStochastic ℝ S) :
   filter_upwards [Ioc_mem_nhdsGT (zero_lt_one' ℝ)] with u hu
   exact ⟨hu.1, hu.2, smul_inv_one_sub_smul_mem_rowStochastic hP hu.1 hu.2⟩
 
-/-- **Abel limit of a stochastic matrix with a unique stationary distribution.** Let `P` be
-row-stochastic and suppose that `π` is its only stationary distribution: every `w ≥ 0` with
-`∑ i, w i = 1` and `w ᵥ* P = w` equals `π`. Then the Abel resolvent `u • (1 - (1 - u) • P)⁻¹`
-tends, as `u → 0⁺`, to the matrix all of whose rows are `π`. No aperiodicity is assumed.
+/-- **Abel means of a probability vector.** If `P` is row-stochastic, `0 < u ≤ 1` and `v` is a
+probability vector (`v ≥ 0` and `∑ i, v i = 1`), then so is `v ᵥ* (u • (1 - (1 - u) • P)⁻¹)`: its
+entries are nonnegative and sum to `1`.
 
-Source: derived here, by compactness: each cluster point `L` is row-stochastic and satisfies
-`L * P = L`, as `R * P - R = u • (R * P - 1)` for the Abel resolvent `R`, so each row of `L` is a
-stationary distribution, hence `π`. -/
-theorem tendsto_smul_inv_one_sub_smul_nhdsGT_zero (hP : P ∈ rowStochastic ℝ S) {π : S → ℝ}
-    (huniq : ∀ w : S → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 → w ᵥ* P = w → w = π) :
-    Tendsto (fun u : ℝ => u • (1 - (1 - u) • P)⁻¹) (𝓝[>] 0) (𝓝 (of fun _ j => π j)) := by
-  have hev := eventually_resolvent_mem hP
-  refine isCompact_rowStochastic.tendsto_nhds_of_unique_mapClusterPt
-    (hev.mono fun u hu => hu.2.2) fun L hL hcl => ?_
-  have hg : Tendsto (fun u : ℝ => (u • (1 - (1 - u) • P)⁻¹) * P - u • (1 - (1 - u) • P)⁻¹)
-      (𝓝[>] 0) (𝓝 0) := by
-    refine tendsto_sub_of_eq_smul (H := fun u => (u • (1 - (1 - u) • P)⁻¹) * P)
-      (c := fun u => u) (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id) ?_
-    filter_upwards [hev] with u ⟨hu0, hu1, hR⟩
-    refine ⟨hu0.le, mul_mem hR hP, ?_⟩
-    have h := resolvent_eq_right hP hu0 hu1
-    linear_combination (norm := module) (-1 : ℝ) • h
+Source: derived here, from `smul_inv_one_sub_smul_mem_rowStochastic`, as a row-stochastic matrix
+maps probability vectors to probability vectors (Mathlib's `nonneg_vecMul_of_mem_rowStochastic`
+and `vecMul_dotProduct_one_eq_one_rowStochastic`). -/
+theorem vecMul_smul_inv_one_sub_smul_nonneg_and_sum_eq_one (hP : P ∈ rowStochastic ℝ S) {u : ℝ}
+    (hu0 : 0 < u) (hu1 : u ≤ 1) {v : S → ℝ} (hv0 : ∀ i, 0 ≤ v i) (hv1 : ∑ i, v i = 1) :
+    (∀ j, 0 ≤ (v ᵥ* (u • (1 - (1 - u) • P)⁻¹)) j) ∧
+      ∑ j, (v ᵥ* (u • (1 - (1 - u) • P)⁻¹)) j = 1 := by
+  have hR := smul_inv_one_sub_smul_mem_rowStochastic hP hu0 hu1
+  refine ⟨nonneg_vecMul_of_mem_rowStochastic hR hv0, ?_⟩
+  have h1 : v ⬝ᵥ 1 = 1 := by simpa [dotProduct] using hv1
+  simpa [dotProduct] using vecMul_dotProduct_one_eq_one_rowStochastic hR h1
+
+/-- **Asymptotically invariant stochastic matrices tend to the stationary rows.** Let `P` be a
+square real matrix on a finite type `S` whose only stationary distribution is `π`: every
+`w : S → ℝ` with `w ≥ 0`, `∑ i, w i = 1` and `w ᵥ* P = w` equals `π`. Let `l` be a filter on a type
+`α` and `C : α → Matrix S S ℝ` such that `C a` is row-stochastic eventually along `l` and
+`C a * P - C a → 0` along `l`. Then `C a` tends along `l` to the matrix all of whose rows are `π`.
+`P` need not be stochastic.
+
+Source: derived here, by compactness: each cluster point `L` of `C` along `l` is row-stochastic
+(`isCompact_rowStochastic`) and satisfies `L * P = L`, so each row of `L` is a stationary
+distribution, hence `π`. -/
+theorem tendsto_of_tendsto_mul_sub {α : Type*} {l : Filter α} {C : α → Matrix S S ℝ}
+    {π : S → ℝ} (huniq : ∀ w : S → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 → w ᵥ* P = w → w = π)
+    (hC : ∀ᶠ a in l, C a ∈ rowStochastic ℝ S) (hg : Tendsto (fun a => C a * P - C a) l (𝓝 0)) :
+    Tendsto C l (𝓝 (of fun _ j => π j)) := by
+  refine isCompact_rowStochastic.tendsto_nhds_of_unique_mapClusterPt hC fun L hL hcl => ?_
   have hcont : Continuous fun M : Matrix S S ℝ => M * P - M :=
     (continuous_id.matrix_mul continuous_const).sub continuous_id
   have hLP : L * P - L = 0 :=
@@ -333,6 +352,26 @@ theorem tendsto_smul_inv_one_sub_smul_nhdsGT_zero (hP : P ∈ rowStochastic ℝ 
       congrFun (congrFun (sub_eq_zero.1 hLP) i) j
   ext i j
   simp [hrow i]
+
+/-- **Abel limit of a stochastic matrix with a unique stationary distribution.** Let `P` be
+row-stochastic and suppose that `π` is its only stationary distribution: every `w ≥ 0` with
+`∑ i, w i = 1` and `w ᵥ* P = w` equals `π`. Then the Abel resolvent `u • (1 - (1 - u) • P)⁻¹`
+tends, as `u → 0⁺`, to the matrix all of whose rows are `π`. No aperiodicity is assumed.
+
+Source: derived here, from `tendsto_of_tendsto_mul_sub`: for `0 < u ≤ 1` the Abel resolvent `R`
+is row-stochastic, and `R * P - R = u • (R * P - 1)` tends to `0`, so each cluster point `L` of `R`
+satisfies `L * P = L` and each row of `L` is a stationary distribution, hence `π`. -/
+theorem tendsto_smul_inv_one_sub_smul_nhdsGT_zero (hP : P ∈ rowStochastic ℝ S) {π : S → ℝ}
+    (huniq : ∀ w : S → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 → w ᵥ* P = w → w = π) :
+    Tendsto (fun u : ℝ => u • (1 - (1 - u) • P)⁻¹) (𝓝[>] 0) (𝓝 (of fun _ j => π j)) := by
+  have hev := eventually_resolvent_mem hP
+  refine tendsto_of_tendsto_mul_sub huniq (hev.mono fun u hu => hu.2.2) ?_
+  refine tendsto_sub_of_eq_smul (H := fun u => (u • (1 - (1 - u) • P)⁻¹) * P)
+    (c := fun u => u) (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id) ?_
+  filter_upwards [hev] with u ⟨hu0, hu1, hR⟩
+  refine ⟨hu0.le, mul_mem hR hP, ?_⟩
+  have h := resolvent_eq_right hP hu0 hu1
+  linear_combination (norm := module) (-1 : ℝ) • h
 
 /-- **Unique stationary vector of a stochastic matrix with a state reachable from all.** Let `P`
 be row-stochastic and `r` a state reached from every state with positive probability: for every

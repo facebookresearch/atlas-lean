@@ -191,6 +191,7 @@ Topics added since this subject's fields were last revised.
 - [Projective Flat Target Tensor](projective-flat-target-tensor/README.md)
 - [Projective Resolution](projective-resolution/README.md)
 - [Projective Splitting](projective-splitting/README.md)
+- [Pullback Monoidal](pullback-monoidal/README.md)
 - [Pure Tensor Negative Cyclic](pure-tensor-negative-cyclic/README.md)
 - [Quasi Iso Projective Separator](quasi-iso-projective-separator/README.md)
 - [Quot SMul Top Complex](quot-smul-top-complex/README.md)

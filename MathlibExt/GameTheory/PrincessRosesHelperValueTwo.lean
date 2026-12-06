@@ -263,7 +263,10 @@ private theorem not_valueTwo_of_mem_moves {x y z x' y' z' : ℕ} (hxy : x ≤ y)
     simpa only [Nat.add_sub_cancel] using not_valueTwo_of_add_zero_add_zero_add_one h
 
 
-/-! ### From every other sorted triple, a move reaches value two -/
+/-! ### Reaching value two
+
+From a sorted triple outside `ValueTwo` of value neither zero nor one, a move reaches
+`ValueTwo`. -/
 
 -- The cases of `princessRosesHelper_equiv_nimHeap_one_iff_of_lt_add` that a triple of `U ∪ R`
 -- without value one avoids.

@@ -1,6 +1,6 @@
 # Mean time to monomorphism in the neutral K-allele diffusion
 
-Let $K \ge 2$, $x \in \Delta_{K-1}$, and let $X$ be the neutral $K$-allele Wright–Fisher diffusion without mutation started at $x$: a process with continuous paths in the simplex $\Delta_{K-1}$ that solves the martingale problem, for test functions $C^2$ on a neighbourhood of the simplex, for the [generator](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md)
+Let $K \ge 2$, $x \in \Delta_{K-1}$, and let $X$ be the neutral $K$-allele Wright–Fisher diffusion without mutation started at $x$: a process with continuous paths in the simplex $\Delta_{K-1}$ that solves the martingale problem, for test functions $C^2$ on a neighbourhood of the simplex, for the [generator](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
 
 $$L = \frac12 \sum_{i,j=1}^K x_i(\delta_{ij} - x_j)\,\partial_i\partial_j$$
 
@@ -22,7 +22,7 @@ Ferretti and Ribeca's argument: by the [backward equation](k-allele-monomorphism
 
 ## Depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
 - [The K-allele realization solves the K-allele martingale problem](../neutral-wright-fisher-martingale-problem/k-allele-realization-solves-the-k-allele-marting.md)
 - [Uniqueness in law for the K-allele martingale problem with a general bounded mutation matrix](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-k-allele-martingale-pr.md)
 
