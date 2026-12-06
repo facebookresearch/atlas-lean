@@ -10,17 +10,13 @@ Assume: a rigid body symmetric about an axis, with centre of mass on the axis, c
 
 For a thin hoop $k=1$, a uniform solid cylinder $k=1/2$, a uniform solid sphere $k = 2/5$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Work of a conservative force equals the potential decrease](../../particles-and-oscillations/work-of-a-conservative-force/conservative-force-work-eq-potential-dec.md)
-
 ## Expansion
 
 Along the slope $ma = mg\sin\alpha - f$, and about the centre $I\dot\omega = fR$ with $\dot\omega = a/R$; eliminating $f$ gives items 1 and 2, with normal force $mg\cos\alpha$. For item 3, the contact force does no work because the contact point is at rest, so the kinetic energy $\tfrac12 mv^2 + \tfrac12 I\omega^2 = \tfrac12(1+k)mv^2$ equals the decrease $mgh$ of gravitational potential energy.
+
+Proof prerequisites:
+
+- [Work of a conservative force equals the potential decrease](../../particles-and-oscillations/work-of-a-conservative-force/conservative-force-work-eq-potential-dec.md)
 
 ## Sources
 
