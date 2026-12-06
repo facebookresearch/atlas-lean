@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FrobeniusKernelComplementKourovka6Problem53Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b4ee40415d84354920dd47ed32c5ec124275afa406e6afa8cf9267efd4a47108", "rationale": "Re-export the moved statement and proof of the first assertion of Kourovka Problem 6.53. Also: point the shim to the dedicated Problem 6.53 module and document the remaining target. Also: Name the remaining wanted theorem and identify the proved embedding theorem. Also: Move the proved `embedsInFrobeniusKernelWithRightOrderableComplement_holds` to MathlibExt/GroupTheory/FrobeniusKernelComplementKourovka6Problem53EmbedsInFrobeniusKernelWithRightOrderableComplementHolds.lean and re-export it here.", "upstream_sha256": "34c9db51126e9efc7ed153ce1fd8bb5bd2bda7d39e8a28013a9b1a43b9ddd7b8"}
+  ]
+}
