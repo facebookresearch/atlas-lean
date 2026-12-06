@@ -32,7 +32,8 @@ import Mathlib.Tactic.FieldSimp
   their top value: the expected receipt is strictly increasing on `(0, 2]` but not on `(0, 3]`
   (control: the interval ends at the smallest top value).
 * Scale zero: point masses at `0` and at `-1` have the same left CDF at every positive price, and
-  with only scale-zero buyers the receipt is `0` at every price (control: some `cᵢ > 0` is needed).
+  with only scale-zero buyers the receipt is `0` at every positive price (control: some `cᵢ >
+0` is needed).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -230,6 +231,18 @@ example : (∀ p > (0 : ℝ), (Measure.dirac (0 : ℝ)).real (Iio p) = p / (p + 
   · rw [dirac_Iio (by norm_num) hp, add_zero, div_self hp.ne']
   · have := congrArg (fun m : Measure ℝ => m {0}) h
     simp [Measure.dirac_apply'] at this
+
+-- The positive-price restriction matters: both zero bidders accept an offer of -1, but the
+-- seller transfers one unit only once.
+example : (∫ v, anonymousReceipt (-1) v ∂Measure.pi
+    (fun _ : Fin 2 => Measure.dirac (0 : ℝ))) = -1 := by
+  rw [expectedAnonymousRevenue_eq, Fin.prod_univ_two]
+  have h : (Measure.dirac (0 : ℝ)).real (Iio (-1)) = 0 := by
+    rw [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio,
+      Set.indicator_of_notMem (show (0 : ℝ) ∉ Iio (-1) by norm_num)]
+    simp
+  rw [h]
+  norm_num
 
 /-- Control: with only scale-zero buyers the receipt is `0` at every positive price, so it is not
 strictly increasing; Lemma 9 needs some `cᵢ > 0`. -/
