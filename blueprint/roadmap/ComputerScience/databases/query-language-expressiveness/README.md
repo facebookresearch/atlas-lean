@@ -10,3 +10,4 @@
 - [Regular expressions with binding and nesting levels](regular-expressions-with-binding-and-levels.md)
 - [SHACL shape constraints](shacl-shape-constraints/README.md)
 - [SPARQL patterns](sparql-patterns/README.md)
+- [OLAP and data cubes](olap-and-data-cubes/README.md)
