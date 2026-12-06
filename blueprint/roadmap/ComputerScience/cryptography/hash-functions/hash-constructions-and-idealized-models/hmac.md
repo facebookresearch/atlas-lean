@@ -6,7 +6,9 @@ $$\mathrm{HMAC}(K, m) = H\bigl((K \oplus \mathrm{opad}) \,\|\, H((K \oplus \math
 
 with $\mathrm{ipad} = \mathtt{0x36}^B$ and $\mathrm{opad} = \mathtt{0x5c}^B$. MGF1 is the related mask generation function $\mathrm{MGF1}(z, \ell)$, defined as the first $\ell$ bytes of $H(z \| \langle 0 \rangle_4) \| H(z \| \langle 1\rangle_4) \| \cdots$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Merkle–Damgård hash with length strengthening](../merkle-damg-rd-construction/hash.md)
 - [Message authentication code](../../security-games/generic-security-games/macscheme.md)
