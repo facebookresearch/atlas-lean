@@ -18,3 +18,4 @@ A 2026 preprint claims extension estimates for the truncated cone in the interio
 
 - Yumeng Ou and Hong Wang, "A cone restriction estimate using polynomial partitioning", Journal of the European Mathematical Society 24 (2022), no. 10, 3557–3595, published online 2021, <https://doi.org/10.4171/JEMS/1168>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:1704.05485v2.
 - Yumeng Ou and Hong Wang, "A cone restriction estimate using polynomial partitioning", arXiv:1704.05485v2 (2021): abstract, Section 1, (1.1) and Conjecture 1, <https://arxiv.org/abs/1704.05485v2>.
+- OpenAI, "Local smoothing for the Euclidean wave equation", manuscript dated 25 October 2026, Abstract and Corollary 9.3, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf>. The source is an unrefereed preprint.
