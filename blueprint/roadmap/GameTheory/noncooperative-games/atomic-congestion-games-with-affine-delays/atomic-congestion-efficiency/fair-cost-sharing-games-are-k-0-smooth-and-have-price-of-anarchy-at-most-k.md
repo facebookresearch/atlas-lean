@@ -6,12 +6,14 @@ Every $k$-player fair cost-sharing game with nonnegative resource costs is $(k, 
 
 A player deviating to its strategy in $s^*$ pays at most the full cost of each resource it uses there, and every resource of $s^*$ is counted at most $k$ times, giving $\sum_i c_i(s^*_i, s_{-i}) \le k\, C(s^*)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fair cost-sharing game](../../potential-games/fair-cost-sharing.md)
 - [Smooth game](../../no-regret-dynamics/is-smooth.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Extension theorem for coarse correlated equilibria](../../no-regret-dynamics/expected-social-cost-le.md)
 
