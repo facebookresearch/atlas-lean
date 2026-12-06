@@ -6,4 +6,4 @@ so every unordered pair `i < k` is an edge.
 
 ## Sources
 
-- S. Mazrouee and W. Wang, "FastHap", Bioinformatics 30(17) (2014), Section 2.1, Algorithm 2.
+- S. Mazrouee and W. Wang, "FastHap", Bioinformatics 30(17) (2014), Section 2.4, Eq. (3).
