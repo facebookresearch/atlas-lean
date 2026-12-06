@@ -78,7 +78,7 @@ lemma liftedRankOneCokernelChart_naturality (f : M ⟶ N) (f' : M' ⟶ N')
 lemma liftedRankOneCokernelChart_naturality_apply (f : M ⟶ N) (f' : M' ⟶ N')
     (p : M ⟶ M') (q : N ⟶ N') (w : f ≫ q = p ≫ f')
     (x : cokernel ((liftedRankOneHomFunctor R).map f)) (a : ULift.{v} R) :
-    (((liftedRankOneCokernelChart R f').hom).hom
+    ((((liftedRankOneCokernelChart R f').hom).hom
       ((cokernel.map ((liftedRankOneHomFunctor R).map f)
         ((liftedRankOneHomFunctor R).map f')
         ((liftedRankOneHomFunctor R).map p) ((liftedRankOneHomFunctor R).map q)
@@ -96,7 +96,7 @@ lemma liftedRankOneCokernelChart_naturality_apply (f : M ⟶ N) (f' : M' ⟶ N')
 lemma liftedRankOneCokernelChart_naturality_π_unit (f : M ⟶ N) (f' : M' ⟶ N')
     (p : M ⟶ M') (q : N ⟶ N') (w : f ≫ q = p ≫ f')
     (h : (liftedRankOneHomFunctor R).obj N) :
-    (((liftedRankOneCokernelChart R f').hom).hom
+    ((((liftedRankOneCokernelChart R f').hom).hom
       ((cokernel.map ((liftedRankOneHomFunctor R).map f)
         ((liftedRankOneHomFunctor R).map f')
         ((liftedRankOneHomFunctor R).map p) ((liftedRankOneHomFunctor R).map q)

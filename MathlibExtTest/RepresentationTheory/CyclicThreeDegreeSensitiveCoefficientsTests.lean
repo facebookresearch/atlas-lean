@@ -47,7 +47,7 @@ private def unitCoefficientNine : (ModuleCat.liftedRankOneHomFunctor ℤ).obj Co
 
 -- A true coefficient square, using reduction in both rows, is read at the unit.
 example :
-    (((ModuleCat.liftedRankOneCokernelChart ℤ (threeCoefficientMap CoefficientThree)).hom).hom
+    ((((ModuleCat.liftedRankOneCokernelChart ℤ (threeCoefficientMap CoefficientThree)).hom).hom
       ((cokernel.map
         ((ModuleCat.liftedRankOneHomFunctor ℤ).map (threeCoefficientMap CoefficientNine))
         ((ModuleCat.liftedRankOneHomFunctor ℤ).map (threeCoefficientMap CoefficientThree))
