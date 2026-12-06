@@ -1,3 +1,5 @@
 # Reporting Policy
 
-Only agent `i` deviates; other reports equal their actual current states.
+The allocation policy when agent `i` reports by the strategy `σ` from its own information,
+every other agent reports its actual current state, and the allocation rule `α` is applied to
+the report profile.
