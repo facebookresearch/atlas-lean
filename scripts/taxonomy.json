@@ -22965,6 +22965,7 @@
   "WantedExt/Biology/ComputationalBiology/PatternOccurrenceMomentsWanted": {"to": "Combinatorics/combinatorics-on-words", "title": "String correlations and pattern occurrences"},
   "WantedExt/Biology/ComputationalBiology/PhylogeneticTreeSpaceWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/ComputationalBiology/ProfileVectorsDeBruijnWanted": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "ℓ-gram profile vectors for DNA storage"},
+  "WantedExt/Biology/TrinucleotideRatesWanted": {"to": "Biology/detecting-selection", "title": "Site-specific conservation scores from rate scaling"},
   "WantedExt/Biology/TumourBurdenRadiationWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
   "WantedExt/Biology/WeightedEfficiencyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/WrightFisherCriticalCurveWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},

@@ -166643,6 +166643,7 @@
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.triangleDet": "0a2db41d4f016e3d",
 "WantedExt.Biology.TreeHMMSpectralWanted.consistency": "f77c4d5245c8a15c",
 "WantedExt.Biology.TreeHMMSpectralWanted.finiteSample": "1c5513e0e273b6b3",
+"WantedExt.Biology.TrinucleotideRatesWanted.closeOutgroupModel_exists": "85581f9c05d77fc8",
 "WantedExt.Biology.TumourBurdenRadiationWanted.burden": "9e3f17cf655358af",
 "WantedExt.Biology.TumourBurdenRadiationWanted.logBurden": "545d8cb8bf77578f",
 "WantedExt.Biology.TumourBurdenRadiationWanted.rate": "8ae16c50a98ead85",
