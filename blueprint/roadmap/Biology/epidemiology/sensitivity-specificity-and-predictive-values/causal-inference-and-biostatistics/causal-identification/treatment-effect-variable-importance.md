@@ -1,6 +1,6 @@
 # Treatment-effect variable importance measures
 
-Let $Z = (Y, A, X)$ with outcome $Y \in \mathbb R$, binary treatment $A$ and covariates $X \in \mathbb R^p$, and square-integrable potential outcomes $Y^1, Y^0$, on a standard Borel probability space. Assume consistency ($Y = Y^1$ where $A = 1$ and $Y = Y^0$ elsewhere, almost surely), conditional exchangeability ($Y^a \perp A \mid X$) and positivity ($0 < \pi(X) < 1$ a.s., $\pi(x) = P(A = 1 \mid X = x)$), with square-integrable outcomes. Then the CATE $\tau(x) = E(Y^1 - Y^0 \mid X = x) = \mu(1, x) - \mu(0, x)$, $\mu(a, x) = E(Y \mid A = a, X = x)$, is identified. For $s \subseteq \{1, \dots, p\}$ let $\tau_s(x) = E(Y^1 - Y^0 \mid X_{-s} = x_{-s}) = E\{\tau(X) \mid X_{-s} = x_{-s}\}$.
+Let $Z = (Y, A, X)$ with outcome $Y \in \mathbb R$, binary treatment $A$ and covariates $X \in \mathbb R^p$, and square-integrable potential outcomes $Y^1, Y^0$, on a standard Borel probability space. Assume consistency ($Y = Y^1$ where $A = 1$ and $Y = Y^0$ elsewhere, almost surely), conditional exchangeability ($Y^a \perp A \mid X$) and positivity ($0 < \pi(X) < 1$ a.s., $\pi(x) = P(A = 1 \mid X = x)$). Then the CATE $\tau(x) = E(Y^1 - Y^0 \mid X = x) = \mu(1, x) - \mu(0, x)$, $\mu(a, x) = E(Y \mid A = a, X = x)$, is identified. For $s \subseteq \{1, \dots, p\}$ let $\tau_s(x) = E(Y^1 - Y^0 \mid X_{-s} = x_{-s}) = E\{\tau(X) \mid X_{-s} = x_{-s}\}$.
 
 1. For every square-integrable $f$, the mean squared error of predicting the individual effect decomposes as
 
