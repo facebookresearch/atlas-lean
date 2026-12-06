@@ -24,17 +24,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeWanted
+public import CSLibExt.Complexity.NPComplete.ParallelFixedMachinesWeightedCompletionTimeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ParallelFixedMachinesWeightedCompletionTime
-
-open SchedulingToMinimizeWeightedCompletionTime
-  (SchedulingToMinimizeWeightedCompletionTimeInstance
-    SchedulingToMinimizeWeightedCompletionTimeFeasible)
 
 /-!
 # SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME on `m` processors, `m ≥ 2` fixed, is
@@ -46,7 +40,7 @@ length `l(t) ∈ ℤ⁺` and a weight `w(t) ∈ ℤ⁺`, and a positive integer 
 is no more than `K`?
 
 This is `Pm||Σw_iC_i`, the restriction of SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
-(`WantedExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeWanted`) to `m`
+(`CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs`) to `m`
 processors, one decision problem for each fixed `m`. The instance type, the parent
 well-formedness condition and the question are that module's
 (`SchedulingToMinimizeWeightedCompletionTime.SchedulingToMinimizeWeightedCompletionTimeInstance`,
@@ -67,22 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance for the fixed number `m` of processors: it is a well-formed
-SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME instance (`0 < m`, positive lengths and
-weights, `0 < K`) with exactly `m` processors. -/
-def WellFormed (m : ℕ) (i : SchedulingToMinimizeWeightedCompletionTimeInstance) : Prop :=
-  SchedulingToMinimizeWeightedCompletionTime.WellFormed i ∧ i.1 = m
-
-open Classical in
-/-- `Pm||Σw_iC_i` for the fixed number `m` of processors, as a decision problem over
-bitstrings. -/
-noncomputable def parallelFixedMachinesWeightedCompletionTimeDec (m : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SchedulingToMinimizeWeightedCompletionTimeInstance) x with
-  | some i => decide (WellFormed m i ∧ SchedulingToMinimizeWeightedCompletionTimeFeasible i)
-  | none => false
 
 /-- **SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP for every fixed number `m ≥ 2`
 of processors (`Pm||Σw_iC_i`).** A yes-instance has a polynomially bounded certificate checkable

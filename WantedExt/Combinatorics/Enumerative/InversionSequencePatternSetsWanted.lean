@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoid0111021
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoidSeven
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternReductions
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf000100120201210
 
 /-!
 # Inversion sequences avoiding sets of length-3 patterns
@@ -72,24 +73,6 @@ public theorem_wanted invSeq_wilf_000_102_120_five_class :
     invSeqAvoidCount ({![0, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 2, 0], ![2, 1, 0]}
         : Set (Fin 3 → ℕ)) =
       invSeqAvoidCount ({![0, 0, 0], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ))
-
-/-- **Two I-Wilf equivalences exchanging $201$ and $210$ in five-pattern sets.** Write
-length-3 patterns as digit strings ($101$ is the pattern $(1, 0, 1)$) and let $|I_n(B)|$ be the
-number of inversion sequences of length $n$ that avoid every pattern in the set $B$. For a pattern
-$\tau$ let $A_\tau = \{000, 100, 101, 120, \tau\}$ and $B_\tau = \{000, 100, 110, 120, \tau\}$.
-Then for every $n \ge 0$, $|I_n(A_{201})| = |I_n(A_{210})|$ and $|I_n(B_{201})| = |I_n(B_{210})|$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 8 (`integers-2024-A76-thm-8`). -/
-public theorem_wanted invSeq_wilf_000_100_120_201_210 :
-    invSeqAvoidCount ({![0, 0, 0], ![1, 0, 0], ![1, 0, 1], ![1, 2, 0], ![2, 0, 1]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 0, 0], ![1, 0, 0], ![1, 0, 1], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![0, 0, 0], ![1, 0, 0], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 0, 0], ![1, 0, 0], ![1, 1, 0], ![1, 2, 0], ![2, 1, 0]}
           : Set (Fin 3 → ℕ))
 
 /-- **I-Wilf equivalences among five-pattern sets containing $010$, $102$ and $120$.** Write
