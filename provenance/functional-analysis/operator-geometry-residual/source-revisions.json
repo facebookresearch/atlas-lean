@@ -1,0 +1,17 @@
+{
+  "groups": [
+    {
+      "directory": "provenance/functional-analysis/operator-geometry-residual",
+      "source_revision": "f386092a56f2b7b2f57a83548b841f93c6addd31",
+      "file_count": 31,
+      "source_content_binding": "31 new exports reference their exact whole original source rows in the existing shared residual-analysis/source/source-snapshot archive; source/import/proof/documentation adaptations and original/export hashes remain recorded."
+    },
+    {
+      "directory": "provenance/functional-analysis/kernel-spectral-tensor-apis",
+      "source_revision": "632b19d0721122e67fcdd66ab75bd37a9f89de86",
+      "documentation_revision": "bd599a2704f61645eea9650a5caa8da7f27b9c44",
+      "file_count": 2,
+      "source_content_binding": "Two new projection-valued-measure interfaces retain whole original standalone snapshots and exact source/export records."
+    }
+  ]
+}
