@@ -22772,6 +22772,7 @@
   "WantedExt/Biology/BlackSigatokaBackwardBifurcationWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Backward bifurcation from mate-limited spore production", "folder": "backward-bifurcation-from-mate-limited-spore-production"},
   "WantedExt/Biology/BloodOxygenContentWanted": {"to": "Biology/physiology/respiration", "title": "Oxygen content of blood"},
   "WantedExt/Biology/BoltzmannFluxDistributionWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Boltzmann flux distributions"},
+  "WantedExt/Biology/BranchDecompositionWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Phase-type diversification models"},
   "WantedExt/Biology/CPMAWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/CRISPRVirusInvasionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/CancerGenomics/BiasedVoterStackedLatticeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
