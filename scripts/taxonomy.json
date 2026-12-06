@@ -26475,6 +26475,7 @@
   "PhyslibExt/Units/EngineeringLoads": {"to": "Physics/classical-mechanics/rigid-bodies-and-mechanisms", "title": "Statics of force systems"},
   "WantedExt/RingTheory/ClusterAlgebra/FiniteTypeWanted": {"to": "RingTheory/cluster-algebras", "title": "Finite type classification of cluster algebras"},
   "WantedExt/RingTheory/ClusterAlgebra/LaurentPhenomenonWanted": {"to": "RingTheory/cluster-algebras", "title": "Seed mutation and the Laurent phenomenon"},
+  "WantedExt/RingTheory/UniversalSideDivisorWanted": {"to": "RingTheory/factorization-domains", "title": "A Euclidean domain in the classical sense that is not a field has a universal side divisor"},
   "WantedExt/SetTheory/Determinacy/BorelDeterminacyWanted": {"to": "SetTheory/determinacy", "title": "Borel and analytic determinacy"},
   "WantedExt/SetTheory/Determinacy/RegularityWanted": {"to": "SetTheory/determinacy", "title": "Regularity of sets of reals from determinacy"},
   "WantedExt/SetTheory/DiamondSuslinWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Consequences of diamond"},
