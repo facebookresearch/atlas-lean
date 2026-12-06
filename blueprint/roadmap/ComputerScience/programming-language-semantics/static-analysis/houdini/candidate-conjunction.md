@@ -1,6 +1,8 @@
 # Inductiveness of a candidate conjunction
 
-Let $I$ be the possible entry stores, $G$ a loop guard, and $T(s,t)$ a completed loop-body step. For a finite set $A$ of candidate predicates, put $J_A(s)=\bigwedge_{a\in A}a(s)$, taking the empty conjunction to be true. This conjunction is inductive at the loop head when both obligations hold:
+Fix a type of stores $S$, an entry predicate $I$ and a guard $G$ on $S$, and a relation $T(s,t)$ for a normally completed body step. Let $C$ be a finite set of **candidate names**, with an interpretation $p_i:S\to\mathrm{Prop}$ for each $i\in C$. Names, not predicate functions, are compared for membership. Distinct names may have the same interpretation. For $A\subseteq C$, put $J_A(s)\iff\forall i\in A.\ p_i(s)$. In particular $J_\varnothing$ is true.
+
+The conjunction is inductive at the loop head exactly when both obligations hold:
 
 $$
 \begin{aligned}
@@ -9,7 +11,7 @@ $$
 \end{aligned}
 $$
 
-The preservation obligation may use the **whole** current conjunction, even when checking a single candidate after the body step. This statement concerns normal loop-head states, not termination or absence of faults within the body.
+The source of a preservation check satisfies **all** active candidates. Inductiveness here concerns normal loop-head states, not termination or absence of faults within the body.
 
 ## Depends on
 
