@@ -2291,6 +2291,7 @@
   "WantedExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of counter machines"},
   "WantedExt/TheoryOfComputation/CounterNetsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Counter systems and vector addition systems", "folder": "counter-and-vector-addition-systems"},
   "WantedExt/TheoryOfComputation/DinurGraphPoweringWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Dinur's gap amplification"},
+  "WantedExt/TheoryOfComputation/DiscountedSumAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Weighted and counter omega-automata"},
   "WantedExt/TheoryOfComputation/DistributedAutomataSchedulersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Automata over data and structures"},
   "WantedExt/TheoryOfComputation/ExtendedSwitchingLemmaWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Lower bounds for AC0 circuits"},
   "WantedExt/TheoryOfComputation/FOLCutEliminationWanted": {"to": "Logic/proof-theory", "title": "Cut elimination for the classical sequent calculus"},

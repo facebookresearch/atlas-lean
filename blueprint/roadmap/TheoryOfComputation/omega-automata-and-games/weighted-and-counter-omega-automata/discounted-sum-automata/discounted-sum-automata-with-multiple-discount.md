@@ -12,14 +12,6 @@ and the value of $\mathcal A$ on a word $w$ is $\mathcal A(w)=\inf\{\mathcal A(r
 
 For NMDAs $\mathcal A,\mathcal B$ on the same kind of words, *non-strict containment* asks whether $\mathcal A(w)\le\mathcal B(w)$ for all words $w$, *strict containment* whether $\mathcal A(w)<\mathcal B(w)$ for all $w$, and *equivalence* whether $\mathcal A(w)=\mathcal B(w)$ for all $w$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Discount factors greater than one divide later weights; some authors use factors in $(0,1)$ and multiply instead. On infinite words the value of every run converges because the weights are bounded and every discount factor exceeds one.
