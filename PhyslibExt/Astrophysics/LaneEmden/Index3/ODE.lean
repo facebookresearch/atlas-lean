@@ -357,7 +357,9 @@ lemma std_to_sol {b : ℝ} {θ θ' θ'' : ℝ → ℝ} (hc : ContinuousOn θ (Ic
 
 /-- A normalized classical solution on `[0, b]` with derivatives `θ'` and `θ''`: `θ` is
 continuous on `[0, b]` with `θ 0 = 1`, `θ' = dθ/dx` and `θ'' = dθ'/dx` on `(0, b)`, the
-equation `θ'' + (2/x) θ' + θ³ = 0` holds on `(0, b)`, and `θ' x → 0` as `x → 0⁺`. -/
+equation `θ'' + (2/x) θ' + θ³ = 0` holds on `(0, b)`, and `θ' x → 0` as `x → 0⁺`.
+The predicate is meaningful for `b > 0`: with `b = 0` the derivative and equation clauses
+hold vacuously and do not express the derivative at the center. -/
 def IsNormClassical (b : ℝ) (θ θ' θ'' : ℝ → ℝ) : Prop :=
   ContinuousOn θ (Icc 0 b) ∧ θ 0 = 1 ∧
     (∀ x ∈ Ioo (0 : ℝ) b, HasDerivAt θ (θ' x) x) ∧

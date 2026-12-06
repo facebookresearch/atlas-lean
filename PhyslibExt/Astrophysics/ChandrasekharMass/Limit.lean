@@ -84,7 +84,7 @@ theorem exists_freeSurface {K G ρc : ℝ} (hK : 0 < K) (hG : 0 < G) (hρ : 0 < 
 /-- **Chandrasekhar mass for a cold, purely ultra-relativistic ideal white dwarf.**
 Let `H = ℏc`, `m = μₑmᵤ` and `G` be positive. For every central density `ρc > 0`
 there is a unique free-surface equilibrium (density and pressure agree on its interior).
-Its density is `ρ(r) = ρc θ(r/α)³` and its radius is `R = αz`, with
+Its density is `ρ(r) = ρc θ(r/α)³` for `0 ≤ r < R` and its radius is `R = αz`, with
 `α = √(K/(πG)) ρc^(-1/3)` for the electron pressure coefficient `K`.
 The regular index-three Lane–Emden profile `θ`, its first zero `z`, and its positive
 one-sided surface flux `ω = -z² θ′(z⁻)` are universal. Its mass is exactly
