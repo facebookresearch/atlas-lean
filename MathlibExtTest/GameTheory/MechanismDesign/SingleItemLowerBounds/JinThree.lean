@@ -16,7 +16,7 @@ open Set MeasureTheory
 open MathlibExt.GameTheory.MechanismDesign
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
--- The reserve `v₁` earns exactly `1`, so `1 ≤ AR ≤ 1.0018`.
+-- Reserve `v₁` earns `1`, giving the lower bound on AR. The grid certificate gives AR ≤ 1.0018.
 example : ∫ b, reserveReceipt (15699 / 10000) b ∂Measure.pi jinThreeLaws = 1 :=
   jinThree_reserveRevenue_v₁
 
@@ -24,7 +24,7 @@ example : ∫ b, reserveReceipt (15699 / 10000) b ∂Measure.pi jinThreeLaws = 1
 example : acceptProb (triLaw jinThreeθ₁) (15699 / 10000) = 1 / (15699 / 10000) ^ 2 :=
   jinThree_top_atom
 
--- The limit of the exhibited fixed-order offer family rounds to `2.1361`.
+-- The constant in the fixed-order offer formula rounds to `2.1361`.
 example : |jinThreeSPM - 21361 / 10000| < 5 / 100000 := by
   have h := jinThreeSPM_mem; rw [abs_lt]; constructor <;> linarith [h.1, h.2]
 
@@ -38,7 +38,7 @@ example : ENNReal.ofReal (213 / 100) * anonymousReserveBenchmark jinThreeLaws <
 example : gridCheck 240 377 1 (fun m => jinThreeCdfQ false ((m : ℚ) / 240))
     (fun m => jinThreeCdfQ true ((m : ℚ) / 240)) = false := by decide +kernel
 
--- The family member `N = 10⁶` of `jinThreeOffers N` stays below the limit value `jinThreeSPM`;
+-- The family member `N = 10⁶` of `jinThreeOffers N` earns strictly less than `jinThreeSPM`;
 -- this concerns only that family, not attainment of the benchmark by other offers.
 example : sequentialPostedPriceRevenue jinThreeLaws 1 (jinThreeOffers 1000000) < jinThreeSPM :=
   jinThree_offerRevenue_lt (by norm_num)
