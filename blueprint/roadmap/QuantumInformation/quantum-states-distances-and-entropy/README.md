@@ -12,3 +12,5 @@
 - [Quantum Relative Entropy](quantum-relative-entropy/README.md)
 - [Absolutely maximally entangled states](absolutely-maximally-entangled-states/README.md)
 - [Tensor network states](tensor-network-states/README.md)
+- [Quantum metrology and Fisher information](quantum-metrology-and-fisher-information/README.md)
+- [Quantum learning, tomography and barren plateaus](quantum-learning-tomography-and-barren-plateaus/README.md)
