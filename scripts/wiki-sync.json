@@ -25945,6 +25945,7 @@
 "Cslib.AppliedPiCalculus.Substitution": "3df19cc4eaeddf55",
 "Cslib.AppliedPiCalculus.Substitution.apply": "87f059edcd4361f3",
 "Cslib.AppliedPiCalculus.Substitution.apply_constant": "f2fe1fb02f705a06",
+"Cslib.AppliedPiCalculus.convergentSubtermTheory_eqModulo_iff_normalForm_eq": "5e2830939f32ec1c",
 "Cslib.AppliedPiCalculus.eqModulo_iff_normalForm_eq": "2c30d08ef9a53a12",
 "Cslib.AppliedPiCalculus.eqModulo_isLeast": "c609de818293d9a6",
 "Cslib.AsyncPrograms.AsyncProgram": "b3f4a360af6ca797",
