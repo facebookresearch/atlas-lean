@@ -6,6 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Comp.lean` (`JoshuaTan42/millennium-cook-levin`, commit
+`879c4835640119ad009abeb62ebd7a96f87eb9e8`), through its port in this repository,
+`MathlibExt/Computability/TuringMachine/Composition.lean`:
+Copyright 2026 Joshua Tan.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Joshua Tan (original development); ported by Adam Kiezun and Metamate.
+Adapted portions: the layout of the machine's stacks, labels and states; `lift`, `prog`, `iterTM`,
+`mkStk` and its update lemmas, `lab`, `stepAux_lift`, `emb` and `step_emb`; the one-step lemmas
+of the control loops and the loops `cnt_loop`, `rst_loop` and `cp_loop`; and
+`initList_stk_self`, `update_initList_stk`, `initList_iterTM` and `haltList_iterTM`. They adapt
+`CK`, `CΓ`, `CΛ`, `Cσ`, `lift₁`, `prog`, `compTM`, `mkStk` and its update lemmas, `lab₁`,
+`stepAux_lift₁`, `emb₁`, `step_emb₁`, the copy-loop step lemmas, `copy₁`, `copy₂`,
+`haltList_stk_self`, `update_haltList_stk`, `initList_compTM` and `haltList_compTM`. The iteration
+argument, from `run_loop` on, is new.
+-/
+
 module
 
 public import MathlibExt.Computability.TuringMachine.Composition
@@ -48,10 +67,8 @@ variable (M : FinTM2)
 -- (`inr true`).
 abbrev IK := M.K ⊕ Bool
 
--- The alphabet of `M`'s input stack, also used on the scratch stack and the counter.
-abbrev X := M.Γ M.k₀
-
--- The stack alphabets of the iterated machine.
+-- The stack alphabets of the iterated machine: the scratch stack and the counter hold symbols of
+-- `M`'s input alphabet, `TM2Composition.X M`.
 @[reducible] def IΓ : IK M → Type
   | .inl k => M.Γ k
   | .inr _ => X M
