@@ -34,4 +34,4 @@ Because $\mu_1 \in \{0, 1\}$ and every entry of $G^{-1}(P)$ lies in $\{0, 1\}$, 
 
 ## Sources
 
-- Z. Brakerski and V. Vaikuntanathan, "Lattice-based FHE as secure as PKE", *ITCS 2014*, Section 3, Lemma 3.1 ([DOI 10.1145/2554797.2554799](https://doi.org/10.1145/2554797.2554799)).
+- Z. Brakerski and V. Vaikuntanathan, "Lattice-based FHE as secure as PKE", *ITCS 2014* ([DOI 10.1145/2554797.2554799](https://doi.org/10.1145/2554797.2554799)); full version, IACR ePrint 2013/541, Section 3, Claim 3.4.2, which bounds the fresh-noise term with high probability over key generation and encryption.

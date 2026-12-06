@@ -12,7 +12,7 @@ Let $p$ be a prime and let $e \ge 1$ and $1 \le v \le e$ be integers. Consider i
     f_e(x) \equiv x - (x \bmod p) \pmod{p^e},
     $$
 
-    equivalently $F_e(x) = x - f_e(x)$ retains the lowest base-$p$ digit $u_0 \pmod{p^e}$ while clearing the higher $e - 1$ digits (for $p = 2$ and $e = 2$, $F_2(X) = X^2$; for $p = 2$ and $e \ge 3$, degree greater than $2$ is necessary).
+    equivalently $F_e(x) = x - f_e(x)$ retains the lowest base-$p$ digit $u_0 \pmod{p^e}$ while clearing the higher $e - 1$ digits (for $p = 2$ and $e = 2$, $F_2(X) = X^2$).
 
 2. (*Lower-digit removal complexity*) Composing $f_e$ with degree-$p$ Hensel lifting polynomials removes the lowest $v$ base-$p$ digits modulo $p^e$ with multiplicative depth bounded above by
 

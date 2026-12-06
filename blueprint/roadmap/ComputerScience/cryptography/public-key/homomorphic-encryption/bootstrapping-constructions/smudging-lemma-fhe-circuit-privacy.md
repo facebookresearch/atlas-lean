@@ -1,6 +1,6 @@
 # Integer smudging lemma for FHE circuit privacy
 
-Adding uniform integer noise from $[-B_{\mathrm{sm}}, B_{\mathrm{sm}}]$ to a bounded noise value $|e| \le B$ masks $e$ within statistical distance at most $B / (2 B_{\mathrm{sm}} + 1)$, flooding the decryption noise in FHE circuit-privacy proofs.
+Adding uniform integer noise from $[-B_{\mathrm{sm}}, B_{\mathrm{sm}}]$ to a bounded noise value $|e| \le B$ masks $e$ within statistical distance at most $B / B_{\mathrm{sm}}$, flooding the decryption noise in FHE circuit-privacy proofs.
 
 Let $B \ge 0$ and $B_{\mathrm{sm}} \ge 1$ be integers, and let $U$ denote the uniform distribution on the integer interval $I = \{-B_{\mathrm{sm}}, \dots, B_{\mathrm{sm}}\}$ of cardinality $2 B_{\mathrm{sm}} + 1$.
 
@@ -9,20 +9,22 @@ Let $B \ge 0$ and $B_{\mathrm{sm}} \ge 1$ be integers, and let $U$ denote the un
 1. For every fixed integer $e \in \mathbb{Z}$ with $|e| \le B$, the shifted distribution $e + U$ and the unshifted distribution $U$ satisfy
 
     $$
-    \Delta(e + U,\, U) = \frac{\min(|e|,\, 2 B_{\mathrm{sm}} + 1)}{2 B_{\mathrm{sm}} + 1} \le \frac{B}{2 B_{\mathrm{sm}} + 1}.
+    \Delta(e + U,\, U) \le \frac{B}{B_{\mathrm{sm}}},
     $$
+
+    so $e + U$ and $U$ are statistically indistinguishable when $B / B_{\mathrm{sm}}$ is negligible.
 
 2. For any integer dimension $m \ge 1$ and fixed vector $e \in \mathbb{Z}^m$ with $\|e\|_\infty \le B$, adding an independent coordinatewise uniform vector $u \leftarrow U^m$ yields
 
     $$
-    \Delta(e + U^m,\, U^m) \le \frac{m B}{2 B_{\mathrm{sm}} + 1}.
+    \Delta(e + U^m,\, U^m) \le \frac{m B}{B_{\mathrm{sm}}}.
     $$
 
 In FHE circuit-privacy constructions, adding super-polynomially larger uniform smudging noise ($m B / B_{\mathrm{sm}} = \mathrm{negl}(\lambda)$, with $B + B_{\mathrm{sm}}$ still below the decryption threshold) statistically floods the decryption-noise component once all remaining ciphertext components are rendered independent of the evaluated circuit (for example via leftover-hash re-randomization or randomized sanitization).
 
 ## Proof sketch
 
-For (1), both $U$ and $e + U$ place probability mass $1 / (2 B_{\mathrm{sm}} + 1)$ on every point of their respective support intervals of size $2 B_{\mathrm{sm}} + 1$. The symmetric difference between $I$ and $e + I$ has size $2 \min(|e|, 2 B_{\mathrm{sm}} + 1)$, so half the $\ell_1$-distance equals $\min(|e|, 2 B_{\mathrm{sm}} + 1) / (2 B_{\mathrm{sm}} + 1)$, which is at most $B / (2 B_{\mathrm{sm}} + 1)$. Part (2) follows by subadditivity of statistical distance across $m$ independent product coordinates.
+For (1), both $U$ and $e + U$ place probability mass $1 / (2 B_{\mathrm{sm}} + 1)$ on every point of their respective support intervals of size $2 B_{\mathrm{sm}} + 1$. The symmetric difference between $I$ and $e + I$ has at most $2|e|$ points, so half the $\ell_1$-distance is at most $|e| / (2 B_{\mathrm{sm}} + 1) \le B / B_{\mathrm{sm}}$. Part (2) follows by subadditivity of statistical distance across $m$ independent product coordinates.
 
 ## Depends on
 
