@@ -10,12 +10,21 @@ $$
 j(\eta)=j_0\Big(e^{\alpha_anf\eta}-e^{-\alpha_cnf\eta}\Big).
 $$
 
-The scalar current densities $j$, $j_0$, $j_a$ and $j_c$ are in $\mathrm{A\,m^{-2}}$, with net oxidation counted positive. The anodic and cathodic transfer coefficients $\alpha_a$ and $\alpha_c$ are dimensionless, as are both exponents. The algebraic formula accepts arbitrary real $j_0$, $\alpha_a$, $\alpha_c$, $n$, $f$ and $\eta$. In the physical model, the exchange current density $j_0>0$, the transfer coefficients $\alpha_a,\alpha_c>0$, $n$ and $f$ are held fixed as $\eta$ varies; in particular $j_0$ refers to the specified surface composition. The net current density is the sum of the anodic partial current density $j_a=j_0e^{\alpha_anf\eta}$ and the signed cathodic one $j_c=-j_0e^{-\alpha_cnf\eta}$. The definition does not require $\alpha_a+\alpha_c=1$. For a single-step
-one-electron reaction obeying detailed balance they are complementary, $\alpha_c=\alpha$ and $\alpha_a=1-\alpha$
-with a symmetry factor $0<\alpha<1$. The equation describes activation-controlled kinetics; it neglects mass
-transport and diffuse-charge effects.
+The net current density $j$ and exchange current density $j_0$ are in $\mathrm{A\,m^{-2}}$, with net oxidation counted positive. The anodic and cathodic transfer coefficients $\alpha_a$ and $\alpha_c$ are dimensionless, as are both exponents. The algebraic formula accepts arbitrary real $j_0$, $\alpha_a$, $\alpha_c$, $n$, $f$ and $\eta$. In the physical model, the exchange current density $j_0>0$, the transfer coefficients $\alpha_a,\alpha_c>0$, $n$ and $f$ are held fixed as $\eta$ varies; in particular $j_0$ refers to the specified surface composition. The definition does not require $\alpha_a+\alpha_c=1$. The equation describes activation-controlled kinetics; it neglects mass transport and diffuse-charge effects.
 
 ## Remarks
+
+**Source convention.** Bazant (arXiv:1208.1587v5, p. 5, Eq. (27)) counts reduction positively. With $e$ the elementary charge, $k_B$ the Boltzmann constant and $r$ the net reduction rate per active site, the current per site is $I=ner$:
+
+$$
+I=I_0\big(e^{-\alpha_cne\eta/(k_BT)}-e^{\alpha_ane\eta/(k_BT)}\big).
+$$
+
+Here $I_0$ is the exchange current per site. If $\sigma>0$ is the number of active sites per unit area, the oxidation-positive densities are $j=-\sigma I$ and $j_0=\sigma I_0$; $e/k_B=F/R$ gives the same exponents. If $I_{\mathrm{tot}}$ and $I_{0,\mathrm{tot}}$ are instead the total reduction and exchange currents through area $A>0$, the corresponding area-averaged densities are $j=-I_{\mathrm{tot}}/A$ and $j_0=I_{0,\mathrm{tot}}/A$.
+
+Immediately after Eq. (27), Bazant gives $\alpha_a=1-\alpha$ and $\alpha_c=\alpha$, with symmetry factor $0<\alpha<1$, for a single-step charge-transfer reaction. In particular, these coefficients sum to one for a single-step, one-electron reaction under that parametrization. The parametrization is physical input, not a consequence of the algebraic definition.
+
+**Partial currents and equilibrium.** The anodic partial current density $j_a=j_0e^{\alpha_anf\eta}$ and the signed cathodic one $j_c=-j_0e^{-\alpha_cnf\eta}$ sum to $j(\eta)$; both are in $\mathrm{A\,m^{-2}}$.
 
 At $\eta=0$ the partial current densities balance, $j_a=-j_c=j_0$, so $j(0)=0$; for positive parameters the net
 current density vanishes only there, and it is positive exactly for $\eta>0$ and negative exactly for $\eta<0$.
@@ -32,16 +41,6 @@ standard example.
 ## Context
 
 Undergraduate electrochemistry and the standard kinetic input of battery and fuel-cell models. Microscopic electron-transfer theories (Marcus, Marcus–Hush–Chidsey) give other current–overpotential laws that are compared with it on Tafel plots.
-
-## Expansion
-
-A model definition. Bazant (arXiv:1208.1587v5, p. 5, Eq. (27)) counts reduction positively. With $e$ the elementary charge, $k_B$ the Boltzmann constant and $r$ the net reduction rate per active site, the current per site is $I=ner$:
-
-$$
-I=I_0\big(e^{-\alpha_cne\eta/(k_BT)}-e^{\alpha_ane\eta/(k_BT)}\big).
-$$
-
-Here $I_0$ is the exchange current per site. If $\sigma>0$ is the number of active sites per unit area, the oxidation-positive densities are $j=-\sigma I$ and $j_0=\sigma I_0$; $e/k_B=F/R$ gives the same exponents. If $I_{\mathrm{tot}}$ and $I_{0,\mathrm{tot}}$ are instead the total reduction and exchange currents through area $A>0$, the corresponding area-averaged densities are $j=-I_{\mathrm{tot}}/A$ and $j_0=I_{0,\mathrm{tot}}/A$.
 
 ## Sources
 
