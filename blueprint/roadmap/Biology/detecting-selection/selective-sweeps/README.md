@@ -1,4 +1,11 @@
 # Selective sweeps
+- [Sample Gamete Law](sample-gamete-law.md)
+- [Squared Allelic Correlation](squared-allelic-correlation.md)
+- [Split](split.md)
+- [Left Sites](left-sites.md)
+- [Right Sites](right-sites.md)
+- [Side LD](side-ld.md)
+- [Across LD](across-ld.md)
 - [Kim–Nielsen $\omega$ statistic for the LD signature of a selective sweep](kim-nielsen-omega-statistic.md)
 
 ## The deterministic logistic sweep
