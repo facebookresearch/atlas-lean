@@ -17,4 +17,5 @@ Two identical systems undergoing a supercritical Hopf bifurcation, with symmetri
 - [Jacobian](jacobian.md)
 - [Floquet Polynomial](floquet-polynomial.md)
 - [Is Saddle Cycle](is-saddle-cycle.md)
+- [Persistence near the uncoupling limit](invariant-torus-and-saddle-cycles-persis.md)
 - [Persistence of the invariant torus near the uncoupling limit](persistence-of-the-invariant-torus-near-the-uncoupling-limit.md)
