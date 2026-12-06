@@ -10,7 +10,9 @@ identifies such a system up to isomorphism with its fibre together with the
 action of the fundamental group. The constant system puts the same group
 at every point and has identity transport.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md): the functor uses path classes and their composition, with loop classes giving the monodromy action.
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
