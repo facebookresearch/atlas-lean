@@ -2249,6 +2249,7 @@
   "WantedExt/Logic/ALCSCCPlusPlusWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/ActionLogic": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
+  "WantedExt/Logic/FiniteSolutionSetRichnessWanted": {"to": "Logic/proof-theory", "title": "Automatability of Proof Systems"},
   "WantedExt/Logic/PositiveRelevantWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Pseudo-intersection and tower numbers"},
   "WantedExt/Logic/QuantifiedAnnouncementsCommonKnowledgeWanted": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
