@@ -12,17 +12,17 @@ $$u_T = \frac{A_{21}/B_{21}}{e^{\hbar\omega/k_BT}-1}\qquad(T>0).$$
 
 If $u_T$ is Planck's law $u_T = \frac{\hbar\omega^3}{\pi^2c^3}\frac{1}{e^{\hbar\omega/k_BT}-1}$, then $A_{21}/B_{21} = \hbar\omega^3/(\pi^2c^3)$.
 
-## Depends on
-
-- [Boltzmann probability of a state](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
-
-## Proof depends on
-
-- [Boltzmann probability of a state](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
-
 ## Expansion
 
 Solving the balance gives $u_T = A_{21}/\left((g_1/g_2)B_{12}e^{\hbar\omega/k_BT}-B_{21}\right)$; positivity for all $T$ forces $(g_1/g_2)B_{12}\ge B_{21}$, and divergence as $T\to\infty$ (where the exponential tends to $1$) forces equality. Without the divergence hypothesis the conclusion fails: $g_1B_{12} = 2g_2B_{21}$ with $u_T = A_{21}/\big(B_{21}(2e^{\hbar\omega/k_BT}-1)\big)$ balances at every temperature. Comparing with Planck's law fixes the ratio. Stimulated emission is thus required for equilibrium with a Planck spectrum. Here the $B$ coefficients multiply an energy density per unit angular frequency, not an intensity. Hilborn’s Eqs. (10)–(13) give the energy-density convention and its degeneracy factors.
+
+Statement prerequisites:
+
+- [Boltzmann probability of a state](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
+
+Proof prerequisites:
+
+- [Boltzmann probability of a state](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
 
 ## Sources
 
