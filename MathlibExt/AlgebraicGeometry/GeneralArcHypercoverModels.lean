@@ -57,9 +57,13 @@ structure CechSource {Y : QcqsScheme} (f : Y ⟶ X) [HasFiniteProducts (Over X)]
     simplicial.map a ≫ (comparison m).hom ≫ Pi.π (cechProduct f m.unop.len) i =
       (comparison n).hom ≫ Pi.π (cechProduct f n.unop.len) (a.unop.toOrderHom i)
 
-/-- The Čech nerve of `f` is the finite-power nerve of its cover object in `Over X`.
-Its comparison maps are identities, so every ordinal map reindexes the original projections. -/
-def native_qcqs_cech {X Y : QcqsScheme} (f : Y ⟶ X) [HasFiniteProducts (Over X)] :
+/-- The Čech nerve of a morphism `f : Y ⟶ X` of qcqs schemes, assuming `Over X` has finite
+products. It sends `[n]` to the fibre product `Y ×_X ⋯ ×_X Y` of `n + 1` copies of `Y`, the
+product in `Over X` of `n + 1` copies of `f`, and a map `α : [m] → [n]` to the morphism whose
+`i`-th projection is the `α(i)`-th projection. The comparison isomorphisms with these products are
+identities. The construction is Mathlib's `cechNerveTerminalFrom` applied to `f` as an object of
+`Over X`. -/
+def native_qcqs_cech {Y : QcqsScheme} (f : Y ⟶ X) [HasFiniteProducts (Over X)] :
     CechSource f where
   simplicial := cechNerveTerminalFrom (coverObject f)
   comparison _ := Iso.refl _
