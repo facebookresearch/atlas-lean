@@ -16,6 +16,14 @@ $$\lim_{r \to 0}\frac{\operatorname{area}\big(B(\theta_0, r)\big)}{\operatorname
 
 the sign of $\mu$ being the parity of the image. If $|\kappa| + |\gamma| \le \epsilon < \tfrac12$, then $\mu = 1 + 2\kappa + O(\epsilon^2)$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 $A = I - \operatorname{Hess}\psi$, and writing the Hessian as $\kappa I + \begin{pmatrix}\gamma_1 & \gamma_2\\ \gamma_2 & -\gamma_1\end{pmatrix}$ gives the matrix and its eigenvalues, since the traceless symmetric part has eigenvalues $\pm|\gamma|$. The area limit is the change-of-variables formula with the inverse function theorem. For the weak-lensing expansion, $(1 - \kappa)^2 - |\gamma|^2 = 1 - 2\kappa + O(\epsilon^2)$. For a lens of surface density $\Sigma$, Poisson's equation $\nabla^2\psi = 2\Sigma/\Sigma_{\mathrm{cr}}$ identifies $\kappa$ with $\Sigma/\Sigma_{\mathrm{cr}}$.
