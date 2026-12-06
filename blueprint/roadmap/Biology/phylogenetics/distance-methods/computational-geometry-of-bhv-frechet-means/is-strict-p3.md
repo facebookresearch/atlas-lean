@@ -4,4 +4,4 @@
 compatible with every split of `J`,
 `mass (square T) J * mass ξ I ≤ mass (square T) (B i \ J) * mass ξ (A i \ I)`, strictly when
 `I`, `A i \ I`, `J` and `B i \ J` are all nonempty (Miller–Owen–Provan, Proposition 3.5,
-arXiv numbering).
+arXiv:1211.7046v2 numbering).
