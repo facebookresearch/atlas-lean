@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.Digits.BasePhiLucasSplitting
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOneZerosOne
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructure
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderCodes
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoBlockOneZerosDot
 
 /-!
 # The structure of base phi expansions
@@ -116,18 +117,6 @@ Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
 (2024), Article A24, Section 6. -/
 theorem mem_beattySet₀_self (p q r : ℤ) : r ∈ beattySet₀ p q r :=
   ⟨0, generalizedBeatty_zero p q r⟩
-
-/-- **The blocks $10^{2m} \cdot 1$ and $10^{2m+1} \cdot 0$ never occur.** For every $m \ge 1$, no
-base phi expansion of a natural number has digits
-$d_{2m} \cdots d_0 \cdot d_{-1} = 10^{2m} \cdot 1$, and none has digits
-$d_{2m+1} \cdots d_0 \cdot d_{-1} = 10^{2m+1} \cdot 0$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 1 (`integers-2024-A24-lem-1`). -/
-public theorem_wanted basePhi_no_block_one_zeros_dot (m : ℕ) (hm : 1 ≤ m) (N : ℕ)
-    (S : Finset ℤ) (hS : IsBasePhiExpansion N S) :
-    ¬ HasDigitBlock S (2 * m) (1 :: List.replicate (2 * m) 0 ++ [1]) ∧
-      ¬ HasDigitBlock S (2 * m + 1) (1 :: List.replicate (2 * m + 1) 0 ++ [0])
 
 /-- **Propagation principle for base phi expansions.** Let $w = w_1 \cdots w_8$ be a word of
 length $8$ over the natural numbers. Say that a base phi expansion $S$ (the set of positions of its
