@@ -4,11 +4,9 @@ Let $F = A_0(x, z) \wedge A_1(y, z)$ be an unsatisfiable formula whose variables
 
 A propositional proof system $S$, refuting formulas of its own language, **admits feasible interpolation** if, whenever $S$ has a polynomial-size refutation of such a formula $F$, some interpolation function for $F$ has a polynomial-size circuit. Precisely: for every family of such formulas $F_n$ with $S$-refutations of size polynomial in the size of $F_n$, interpolation functions for the $F_n$ are computed by circuits of size polynomial in the size of $F_n$.
 
-## Expansion
+## Remarks
 
-- The circuits only have to exist. They need not be computable from the refutation, so this is a nonuniform property.
-- Some formulations require an interpolation circuit to be constructed from the refutation in polynomial time. That version implies this one.
-- Sizes are numbers of symbols.
+Bonet, Pitassi and Raz (§1, pp. 1939–1940) require the existence of a polynomial-size circuit for an interpolation function. Their definition does not require an algorithm that takes the refutation as input and produces the circuit.
 
 ## Depends on
 

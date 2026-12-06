@@ -8,10 +8,9 @@ Let $K \subseteq [0,1]^E$ be the polytope defined by the clause inequalities of 
 
 For bounded-degree graphs this length is quasi-polynomial. This refutes the conjecture that Tseitin formulas are exponentially hard for cutting planes.
 
-## Expansion
+## Remarks
 
-- *Length, not bit size.* The theorem counts cuts. The source notes that, for a rational polytope, a recompilation theorem of Cook, Coullard and Turán turns such a list into a certified refutation of the same length whose bit size is polynomial in the length and in the size of the input. That recompilation is not reproduced here.
-- *Disconnected graphs.* Some connected component has odd total charge, and refuting the Tseitin formula of that component refutes the whole formula within the same bound.
+In Dadush and Tiwari's Theorem 3 (p. 34:9), length is the number of cuts, not the bit size of their coefficients or certificates. For rational polytopes they discuss the separate recompilation result of Cook, Coullard and Turán on pp. 34:4–34:5.
 
 ## Depends on
 

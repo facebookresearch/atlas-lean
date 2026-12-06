@@ -15,11 +15,9 @@ Once the current relaxation is empty, no further cut is needed. Write $|T|$ for 
 
 **Theorem.** If $T$ is an enumerative branching proof of integer infeasibility for $K$, then there is a list $L = (a_1, \dots, a_N)$ of vectors in $\mathbb{Z}^n$ with $\mathrm{CG}(K, L) = \emptyset$ and $N \le 2|T| - 1$.
 
-## Expansion
+## Remarks
 
-- *Length only.* The theorem bounds the number of cuts. It gives no bound on the bit size of the vectors $a_i$, which the lifting step can make large.
-- *Rational polyhedra.* For a rational polyhedron, the source obtains a certified proof of small bit size by applying the recompilation theorem of Cook, Coullard and Turán to the output. That theorem is not reproduced here.
-- *Bounds.* The source's formal definition takes rational bounds $l_v, u_v$. Its introduction allows real bounds.
+Dadush and Tiwari count cuts, not the bits used to write their integer coefficients (Theorem 4, p. 34:10). For a rational polytope, they distinguish this length bound from a polynomial bound on the size of a certified proof obtained by recompilation (pp. 34:4–34:5). Their formal definition of an enumerative branching proof takes rational lower and upper bounds (Definition 12, p. 34:13).
 
 ## Depends on
 
