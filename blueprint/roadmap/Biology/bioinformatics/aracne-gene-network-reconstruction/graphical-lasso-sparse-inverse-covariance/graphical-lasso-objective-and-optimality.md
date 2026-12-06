@@ -16,7 +16,7 @@ Because $\hat\Theta_{ii} > 0$, this forces $W_{ii} = S_{ii} + \rho$ for every $i
 
 $\log\det$ is strictly concave on positive definite matrices, the trace is linear and the penalty convex, so the objective is strictly concave. For $\rho > 0$ and $S \succeq 0$ the objective is at most $\log\det\Theta - \rho\lVert\Theta\rVert_1$, which tends to $-\infty$ as $\Theta$ leaves every compact subset of the positive definite cone, so a maximizer exists. Its subdifferential uses $\nabla_\Theta \log\det\Theta = \Theta^{-1}$, giving the stated stationarity condition; the diagonal entries of a positive definite matrix are positive, so $\Gamma_{ii} = 1$.
 
-## Depends on
+Statement prerequisites:
 
 - [Gaussian log-likelihood of a precision matrix](../../../../Probability/linear-models-multivariate/gaussian-graphical-models/gauss-log-lik.md)
 - [Pairwise Markov property of Gaussian vectors](../../../../Probability/linear-models-multivariate/gaussian-graphical-models/cond-indep-fun-iff-inv-apply-eq-zero.md)
