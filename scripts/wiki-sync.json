@@ -57713,6 +57713,7 @@
 "Domains.Chemistry.Physisorption.ModifiedKelvinEquation.poreRadius_eq_film_add_kelvinEffectiveRadius": "8201fccb07dc4b96",
 "Domains.Chemistry.Physisorption.ModifiedKelvinEquation.tendsto_kelvinRelPressure_atTop": "e09d366125a2518d",
 "Domains.Chemistry.Physisorption.ModifiedKelvinEquation.tendsto_kelvinRelPressure_nhdsGT_zero": "3fbc9175043e917d",
+"Domains.Chemistry.ProcessBalances.LinearRecycle.linear_recycle_balances": "8491622246991ade",
 "Domains.Chemistry.ProcessBalances.MixerSplitter.mixer_splitter_balances": "c980f11457097f47",
 "Domains.Chemistry.ProcessBalances.SpeciesBalanceScaling.species_balance_scaling_iff": "9ecccc4484d3097d",
 "Domains.Chemistry.ProcessBalances.WorkInProcess.finite_window_balance": "60f32c4723ecaf3e",

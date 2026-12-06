@@ -14106,6 +14106,7 @@
   "Domains/Chemistry/Physisorption/CriticalPoreDiameter": {"to": "Chemistry/analytical-chemistry", "title": "Capillary condensation in nanoporous materials"},
   "Domains/Chemistry/Physisorption/GurvichRule": {"to": "Chemistry/analytical-chemistry", "title": "Physisorption surface area and porosity"},
   "Domains/Chemistry/Physisorption/ModifiedKelvinEquation": {"to": "Chemistry/analytical-chemistry", "title": "Physisorption surface area and porosity"},
+  "Domains/Chemistry/ProcessBalances/LinearRecycle": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/MixerSplitter": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/ProductionSequence": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/RecycleObservability": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
