@@ -23,6 +23,9 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Optimal auctions for regular distributions](remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
 - [Virtual surplus maximization is monotone](virtual-surplus-maximization-is-monotone.md)
 - [Multi-Item Revenue Maximization and Simple Mechanisms](multi-item-revenue-maximization/README.md)
+- [Menu](menu.md)
+- [Is Finite Tie Rule](is-finite-tie-rule.md)
+- [Is Mechanism Tie Rule](is-mechanism-tie-rule.md)
 
 ## Related topics
 
