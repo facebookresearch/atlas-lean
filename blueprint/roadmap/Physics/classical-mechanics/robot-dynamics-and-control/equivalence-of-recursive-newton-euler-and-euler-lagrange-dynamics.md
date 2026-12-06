@@ -42,4 +42,3 @@ By d'Alembert's principle of virtual work on the total Lagrangian $L = T - V$, t
 ## Sources
 
 - K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017, [doi:10.1017/9781316661239](https://doi.org/10.1017/9781316661239), Sections 8.3–8.4 (Newton–Euler inverse dynamics and closed-form equations).
-- R. Featherstone, *Rigid Body Dynamics Algorithms*, Springer, 2008, [doi:10.1007/978-1-4899-7560-7](https://doi.org/10.1007/978-1-4899-7560-7), equivalence of Newton–Euler and Lagrangian manipulator equations.

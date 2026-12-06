@@ -39,4 +39,3 @@ Given $(q, \dot q, \ddot q) \in (\mathbb{R}^n)^3$, the **Recursive Newton–Eule
 ## Sources
 
 - K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017, [doi:10.1017/9781316661239](https://doi.org/10.1017/9781316661239), Sections 8.3.1–8.3.2 (Newton–Euler inverse dynamics algorithm).
-- R. Featherstone, *Rigid Body Dynamics Algorithms*, Springer, 2008, [doi:10.1007/978-1-4899-7560-7](https://doi.org/10.1007/978-1-4899-7560-7), recursive Newton–Euler algorithm.

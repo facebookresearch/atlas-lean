@@ -35,4 +35,4 @@ $$
 ## Sources
 
 - V.-D. Nguyen, *Constructing Force-Closure Grasps*, International Journal of Robotics Research 7(3) (1988), 3–16, [doi:10.1177/027836498800700301](https://doi.org/10.1177/027836498800700301), force closure of two-finger planar frictional grasps.
-- R. M. Murray, Z. Li, and S. S. Sastry, *A Mathematical Introduction to Robotic Manipulation*, CRC Press, 1994, [doi:10.1201/9781315136370](https://doi.org/10.1201/9781315136370), Chapter 5, Section 5.3.2, Planar two-finger force-closure criterion, pp. 224–229.
+- R. M. Murray, Z. Li, and S. S. Sastry, *A Mathematical Introduction to Robotic Manipulation*, CRC Press, 1994, [doi:10.1201/9781315136370](https://doi.org/10.1201/9781315136370), Chapter 5, Section 5.4.2, Theorem 5.6 (planar antipodal grasps), p. 232.

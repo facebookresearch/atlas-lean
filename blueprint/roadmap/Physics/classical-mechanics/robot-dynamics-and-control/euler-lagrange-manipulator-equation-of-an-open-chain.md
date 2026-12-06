@@ -48,6 +48,9 @@ which is $M(q)\ddot q + C(q, \dot q)\dot q + g(q) = \tau$.
 
 ## Depends on
 
+- [First-kind Christoffel symbols of a mass matrix](../../../Analysis/control-theory/mechanical-systems-and-passivity/christoffel.md)
+- [Christoffel correction matrix](../../../Analysis/control-theory/mechanical-systems-and-passivity/christoffel-matrix.md)
+- [Rate of change of a mass matrix along a velocity](../../../Analysis/control-theory/mechanical-systems-and-passivity/mass-matrix-rate.md)
 - [Spatial inertia matrix and rigid-body kinetic energy](spatial-inertia-matrix-and-rigid-body-kinetic-energy.md)
 - [The space Jacobian of the product-of-exponentials formula](../robot-kinematics/the-space-jacobian-of-the-product-of-exponentials-formula.md)
 
@@ -63,4 +66,4 @@ which is $M(q)\ddot q + C(q, \dot q)\dot q + g(q) = \tau$.
 ## Sources
 
 - K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017, [doi:10.1017/9781316661239](https://doi.org/10.1017/9781316661239), Section 8.1.2 (Lagrangian formulation of open-chain dynamics).
-- R. M. Murray, Z. Li, and S. S. Sastry, *A Mathematical Introduction to Robotic Manipulation*, CRC Press, 1994, [doi:10.1201/9781315136370](https://doi.org/10.1201/9781315136370), Chapter 4, Sections 4.3.1–4.3.2, Proposition 4.3, pp. 168–174.
+- R. M. Murray, Z. Li, and S. S. Sastry, *A Mathematical Introduction to Robotic Manipulation*, CRC Press, 1994, [doi:10.1201/9781315136370](https://doi.org/10.1201/9781315136370), Chapter 4, Sections 4.3.1–4.3.3, Proposition 4.3 (Section 4.3.3, p. 176).
