@@ -33,11 +33,14 @@ abbrev CorrelationIndex (M : ℕ) := {p : Fin M × Fin M // p.1 ≤ p.2}
 /-- Coordinates for mean activities and symmetric correlations. -/
 abbrev MomentIndex (M : ℕ) := Fin M ⊕ CorrelationIndex M
 
-/-- Input current to each population. -/
+/-- The total input current `s_i = Σ_j w_ij ν_j + I_i` to population `i` (Touboul and Ermentrout
+(2011), eq. (5)). -/
 def input (M : ℕ) (w : Matrix (Fin M) (Fin M) ℝ) (I ν : Fin M → ℝ) (i : Fin M) : ℝ :=
   (∑ j, w i j * ν j) + I i
 
-/-- The Wilson–Cowan vector field. -/
+/-- The Wilson–Cowan vector field `ν_i ↦ -α_i ν_i + f_i(Σ_j w_ij ν_j + I_i)`. Touboul and Ermentrout
+(2011), eq. (1), write this field for relaxation rates `α_i > 0` and gains `f_i`, typically
+sigmoidal. -/
 def wcField (M : ℕ) (w : Matrix (Fin M) (Fin M) ℝ) (α I : Fin M → ℝ)
     (f : Fin M → ℝ → ℝ) (ν : Fin M → ℝ) (i : Fin M) : ℝ :=
   -α i * ν i + f i (input M w I ν i)
@@ -47,7 +50,12 @@ def correlation (M : ℕ) (x : MomentIndex M → ℝ) (i j : Fin M) : ℝ :=
   if h : i ≤ j then x (.inr ⟨(i, j), h⟩)
   else x (.inr ⟨(j, i), le_of_lt (lt_of_not_ge h)⟩)
 
-/-- The infinite-size second-order moment field, with symmetric correlations. -/
+/-- The infinite-size second-order moment field, with symmetric correlations `Δ_ij = Δ_ji`: the mean
+component is `-α_i ν_i + f_i(s_i) + ½ f_i''(s_i) Σ_k Σ_l w_ik w_il Δ_kl` and the correlation
+component is `-(α_i + α_j) Δ_ij + Σ_k (f_i'(s_i) w_ik Δ_kj + f_j'(s_j) w_jk Δ_ki)`, with `s_i` the
+input current. Touboul and Ermentrout (2011), eq. (7), for relaxation rates `α_i > 0` and
+twice-differentiable, typically sigmoidal gains; here a gain's derivatives are taken as `0` where it
+is not differentiable. -/
 def momentField (M : ℕ) (w : Matrix (Fin M) (Fin M) ℝ) (α I : Fin M → ℝ)
     (f : Fin M → ℝ → ℝ) (x : MomentIndex M → ℝ) : MomentIndex M → ℝ
   | .inl i => wcField M w α I f (x ∘ Sum.inl) i +
@@ -65,7 +73,8 @@ def uncorrelated (M : ℕ) (ν : Fin M → ℝ) : MomentIndex M → ℝ
   | .inl i => ν i
   | .inr _ => 0
 
-/-- The matrix of the actual Fréchet derivative in the coordinate basis. -/
+/-- The matrix of the actual Fréchet derivative in the coordinate basis (`0` where the map is not
+differentiable). -/
 def jacobian {ι : Type*} [Fintype ι] [DecidableEq ι]
     (F : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) : Matrix ι ι ℝ :=
   LinearMap.toMatrix' (fderiv ℝ F x).toLinearMap
@@ -75,19 +84,23 @@ def characteristic {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) : ℂ[X] :=
   (A.map Complex.ofReal).charpoly
 
-/-- Exponential equilibrium stability criterion used in Theorem 1: all real parts are negative. -/
+/-- Exponential equilibrium stability criterion of Touboul and Ermentrout (2011) (proof of Theorem
+1): all roots have negative real part. -/
 def EquilibriumStable (p : ℂ[X]) : Prop :=
   ∀ z : ℂ, p.IsRoot z → z.re < 0
 
-/-- Exponential instability criterion for equilibria. -/
+/-- Exponential instability criterion for equilibria: some root has positive real part. -/
 def EquilibriumUnstable (p : ℂ[X]) : Prop :=
   ∃ z : ℂ, p.IsRoot z ∧ 0 < z.re
 
-/-- The source's neutral spectral criterion; it asserts no nonlinear or boundedness conclusion. -/
+/-- The neutral spectral criterion of Touboul and Ermentrout (2011) (proof of Theorem 1): no root
+has positive real part and some root lies on the imaginary axis. It asserts no nonlinear or
+boundedness conclusion. -/
 def EquilibriumNeutral (p : ℂ[X]) : Prop :=
   (∀ z : ℂ, p.IsRoot z → z.re ≤ 0) ∧ ∃ z : ℂ, p.IsRoot z ∧ z.re = 0
 
-/-- Exponential instability criterion for a monodromy matrix. -/
+/-- Exponential instability criterion for a monodromy matrix: some multiplier lies outside the
+closed unit disk. -/
 def CycleUnstable (p : ℂ[X]) : Prop :=
   ∃ z : ℂ, p.IsRoot z ∧ 1 < ‖z‖
 
@@ -104,9 +117,12 @@ def IsFundamental {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A Φ : ℝ → Matrix ι ι ℝ) : Prop :=
   Φ 0 = 1 ∧ IsIntegralCurve Φ (fun t Y => A t * Y)
 
-/-- **Stability of uncorrelated Wilson–Cowan solutions.** Every WC solution on any time
+/-- **Stability of uncorrelated Wilson–Cowan solutions.** Take at least one population,
+positive relaxation rates `α_i` and smooth gains. Every WC solution on any time
 set lifts to the infinite-size moment model. At every moment state, the correlation field is
-`A * Δ + Δ * A.transpose`, where `A` is the WC Jacobian at the mean coordinates (Lemma 1).
+`A * Δ + Δ * A.transpose`, where `A` is the WC Jacobian at the mean coordinates (Lemma 1;
+its entries carry `f_i'(Σ_k w_ik x_k + I_i)`, with the input `I_i` of eq. (5) that Lemma 1
+leaves implicit).
 Zero-correlation equilibria have the same three
 spectral stability classifications and have the WC eigenvalues together with their unordered
 pairwise sums, counted with multiplicity. For nonconstant periodic solutions, instability is
