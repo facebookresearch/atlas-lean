@@ -25006,6 +25006,7 @@
   "WantedExt/GroupTheory/BurnsideHigmanEmbeddingKourovka12Problem32Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Higman embedding in Burnside varieties"},
   "WantedExt/GroupTheory/CentralizerDimensionSocleQuotientKourovka19Problem101Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Centralizer dimension of locally finite groups"},
   "WantedExt/GroupTheory/CentralizerLatticeModularKourovka11Problem4Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Lattices of centralizers"},
+  "WantedExt/GroupTheory/CharacteristicOfUniqueOrderWanted": {"to": "GroupTheory/automorphisms", "title": "Inner automorphisms and characteristic subgroups"},
   "WantedExt/GroupTheory/ClassNumberMaximalOrderInsolubleKourovka17Problem77Wanted": {"to": "GroupTheory/conjugacy-classes", "title": "Class number of a finite group"},
   "WantedExt/GroupTheory/CohomologicalDimensionJustNonPolycyclicKourovka12Problem41Wanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Cohomological dimension of just-non-polycyclic groups"},
   "WantedExt/GroupTheory/CommProbClosedWanted": {"to": "GroupTheory/conjugacy-classes", "title": "Commuting probability"},

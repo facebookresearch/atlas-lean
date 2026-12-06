@@ -97662,6 +97662,7 @@
 "MathlibExt.GroupTheory.CentreDerivedRankExtensionKourovka21Problem150Wanted.IsElementaryAbelian": "2a5f034436573a54",
 "MathlibExt.GroupTheory.CentreDerivedRankExtensionKourovka21Problem150Wanted.centreDerivedRankLeComplementRank": "02f06976980154a5",
 "MathlibExt.GroupTheory.CentreDerivedRankExtensionKourovka21Problem150Wanted.centreDerivedRankLeComplementRank_refuted": "9a9bfd37d09c4db2",
+"MathlibExt.GroupTheory.CharacteristicOfUniqueOrderWanted.characteristic_of_unique_card": "40f19dd7069786d4",
 "MathlibExt.GroupTheory.ChernikovMaximalSubgroupAlmostSolubleKourovka8Problem80Wanted.chernikovMaximalAlmostSoluble": "d9c21260060dbb70",
 "MathlibExt.GroupTheory.ChernikovMaximalSubgroupAlmostSolubleKourovka8Problem80Wanted.chernikovMaximalAlmostSoluble_holds": "b77eff16ef2b86b7",
 "MathlibExt.GroupTheory.ChernikovSubgroupLatticeDimensionKourovka11Problem116Wanted.ContainsQuasicyclicSquare": "8a80db0efc49027f",
