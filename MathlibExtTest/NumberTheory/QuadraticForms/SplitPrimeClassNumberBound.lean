@@ -46,3 +46,15 @@ example : (-20 : ℤ).natAbs ≤ 4 * 3 ^ gaussClassNumber (-20) :=
 
 #print axioms
   natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one
+
+/-- At $D = -23$, $p = 2$ and $k = 3$: some $b$ has $b^2 \equiv -23 \pmod{32}$. -/
+example : ∃ b : ℤ, 4 * ((2 : ℕ) : ℤ) ^ 3 ∣ b ^ 2 - (-23) :=
+  exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one (by decide) Nat.prime_two
+    kroneckerSym_neg_twentyThree_two 3
+
+/-- At $D = -20$, $p = 3$ and $k = 2$: some $b$ has $b^2 \equiv -20 \pmod{36}$. -/
+example : ∃ b : ℤ, 4 * ((3 : ℕ) : ℤ) ^ 2 ∣ b ^ 2 - (-20) :=
+  exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one (by decide) Nat.prime_three
+    kroneckerSym_neg_twenty_three 2
+
+#print axioms exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one

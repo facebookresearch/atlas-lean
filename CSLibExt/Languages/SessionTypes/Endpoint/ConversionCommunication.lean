@@ -24,6 +24,11 @@ namespace Cslib.SessionTypes.Endpoint.Conversion
 
 open PiCalculus
 
+/-- For disjoint `Γ` and `Θ`, a lookup that succeeds in `Θ` also succeeds in `Γ ∪ Θ`. -/
+private theorem lookup_union_of_right {Γ Θ : Context} {k : Key} {c : Capability}
+    (hd : Finmap.Disjoint Γ Θ) (h : Θ.lookup k = some c) : (Γ ∪ Θ).lookup k = some c :=
+  (Finmap.lookup_union_right (hd.symm _ _ k (Finmap.mem_of_lookup_eq_some h))).trans h
+
 /-- At a semantically compatible combined interface, actual disjoint same-name
 ownership derives opposite roles, literal cap-rank agreement and semantic
 duality, not raw capability equality. -/
@@ -32,10 +37,7 @@ theorem communicating_equivalent {Γ Θ : Context} {e f : Key} {c d : Capability
     (hn : e.name = f.name) (hco : Compatible (Γ ∪ Θ)) : d.Equivalent c.dual := by
   have he := disjoint_subjects_opposite hd hc hp hn
   subst f
-  apply hco e c d
-  · exact (Finmap.lookup_union_left (Finmap.mem_of_lookup_eq_some hc)).trans hc
-  · exact (Finmap.lookup_union_right
-      (hd.symm _ _ e.opposite (Finmap.mem_of_lookup_eq_some hp))).trans hp
+  exact hco e c d (by simp [hc]) (lookup_union_of_right hd hp)
 
 /-- Semantic duality forces an actual receive-name head and equivalent tail,
 while keeping the receiver's literal continuation code. -/
@@ -180,20 +182,16 @@ theorem HasType.head_preservation {n : Nat} {Δ : Context} {a b : Name} {p q : P
   | @par n Γ Θ ho hi hd hp hq =>
     obtain ⟨e, c, hn, hc, hb, hcase⟩ := out_full_inv hp
     subst a
-    have hwhole : (Γ ∪ Θ).lookup e = some c :=
-      (Finmap.lookup_union_left (Finmap.mem_of_lookup_eq_some hc)).trans hc
+    have hwhole : (Γ ∪ Θ).lookup e = some c := by simp [hc]
     rcases hcase with ⟨s, hs, hbody⟩ | ⟨f, v, k, t, s, hbn, hs, hv, he, hne, hbody⟩
     · obtain ⟨d, u, ht, hr, hu, heq, hout⟩ := passive_head_preservation hd hc hs hbody hq hb hco
-      have hpeer : (Γ ∪ Θ).lookup e.opposite = some d :=
-        (Finmap.lookup_union_right (hd.symm _ _ _ (Finmap.mem_of_lookup_eq_some ht))).trans ht
+      have hpeer : (Γ ∪ Θ).lookup e.opposite = some d := lookup_union_of_right hd ht
       exact ⟨e, c, d, s, u, rfl, hwhole, hpeer, hr, heq, Or.inl ⟨hs, hu⟩, hout⟩
     · subst b
       obtain ⟨d, t', u, ht, hr, hu, htp, heq, hout⟩ :=
         endpoint_head_preservation hd hc hs hv he hne hbody hq hb hco
-      have hpeer : (Γ ∪ Θ).lookup e.opposite = some d :=
-        (Finmap.lookup_union_right (hd.symm _ _ _ (Finmap.mem_of_lookup_eq_some ht))).trans ht
-      have hvwhole : (Γ ∪ Θ).lookup f = some v :=
-        (Finmap.lookup_union_left (Finmap.mem_of_lookup_eq_some hv)).trans hv
+      have hpeer : (Γ ∪ Θ).lookup e.opposite = some d := lookup_union_of_right hd ht
+      have hvwhole : (Γ ∪ Θ).lookup f = some v := by simp [hv]
       exact ⟨e, c, d, s, u, rfl, hwhole, hpeer, hr, heq,
         Or.inr ⟨f, v, k, t, t', rfl, hvwhole, he, hs, hu, htp⟩, hout⟩
 
@@ -206,6 +204,6 @@ theorem endpoint_payload_after {Γ Θ : Context} {e f : Key} {c v : Capability}
   have hf : f ≠ e.opposite := fun h => hd f (Finmap.mem_of_lookup_eq_some hv)
     (h ▸ Finmap.mem_of_lookup_eq_some hp)
   rw [head_update_other _ _ _ _ _ hne.symm hf]
-  exact (Finmap.lookup_union_left (Finmap.mem_of_lookup_eq_some hv)).trans hv
+  simp [hv]
 
 end Cslib.SessionTypes.Endpoint.Conversion

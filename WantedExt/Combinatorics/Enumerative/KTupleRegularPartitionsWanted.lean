@@ -18,78 +18,12 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.KTupleRegularPartit
 public import MathlibExt.Combinatorics.Enumerative.Partition.NathSaikiaSarmaTripartitionCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
+public import MathlibExt.Combinatorics.Enumerative.Partition.GaussThetaEulerProduct
 import Mathlib
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/--
-**Bounded bilateral series.** Given functions $e, w : \mathbb{Z} \to \mathbb{Z}$, the
-bounded bilateral series of $e$ and $w$ is the power series over $\mathbb{Z}$ whose
-coefficient of $q^n$, for each natural number $n$, is the sum of $w(m)$ over the integers
-$m$ with $-n-1 \le m \le n+1$ and $e(m) = n$.
-
-It agrees with the bilateral series $\sum_{m \in \mathbb{Z}} w(m) q^{e(m)}$ whenever $e$
-takes no negative values and, for every natural number $n$, every integer $m$ with $e(m) = n$
-satisfies $|m| \le n + 1$, as holds for the quadratic exponents used in Lemmas 1, 3 and 5 of
-the source; it is not intended for other exponents.
-
-Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
-and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Encoding for Lemmas 1,
-3, and 5.
--/
-public def boundedBilateralSeries (exponent weight : ℤ → ℤ) : PowerSeries ℤ :=
-  PowerSeries.mk fun n =>
-    ∑ m ∈ Finset.Icc (-(n : ℤ) - 1) ((n : ℤ) + 1),
-      if exponent m = (n : ℤ) then weight m else 0
-
-/--
-**Coefficients of the bounded bilateral series.** For all functions
-$e, w : \mathbb{Z} \to \mathbb{Z}$ and every natural number $n$, the coefficient of $q^n$ in
-the bounded bilateral series of $e$ and $w$ equals the sum of $w(m)$ over the integers $m$
-with $-n-1 \le m \le n+1$ and $e(m) = n$.
-
-Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
-and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Encoding for Lemmas 1,
-3, and 5.
--/
-public theorem coeff_boundedBilateralSeries (exponent weight : ℤ → ℤ) (n : ℕ) :
-    PowerSeries.coeff n (boundedBilateralSeries exponent weight) =
-      ∑ m ∈ Finset.Icc (-(n : ℤ) - 1) ((n : ℤ) + 1),
-        if exponent m = (n : ℤ) then weight m else 0 := by
-  simp [boundedBilateralSeries]
-
-/--
-**Truncated one-sided series.** For functions $e : \mathbb{N} \to \mathbb{N}$ and
-$w : \mathbb{N} \to \mathbb{Z}$, this is the integer power series whose coefficient of $q^n$ is
-the sum of $w(m)$ over the integers $m$ with $1 \le m \le n$ and $e(m) = n$.
-
-When $e(m) \ge m$ for every $m \ge 1$, as for the square exponents in Lemma 5 and
-Corollary 3, this series is $\sum_{m \ge 1} w(m) q^{e(m)}$.
-
-Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
-and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Encoding for Lemma 5
-and Corollary 3.
--/
-public def positiveUnilateralSeries (exponent : ℕ → ℕ) (weight : ℕ → ℤ) : PowerSeries ℤ :=
-  PowerSeries.mk fun n =>
-    ∑ m ∈ Finset.Icc 1 n, if exponent m = n then weight m else 0
-
-/--
-**Coefficients of the positive unilateral series.** For all functions
-$e : \mathbb{N} \to \mathbb{N}$ and $w : \mathbb{N} \to \mathbb{Z}$ and every natural number
-$n$, the coefficient of $q^n$ in the positive unilateral series of $e$ and $w$ equals the sum
-of $w(m)$ over the natural numbers $m$ with $1 \le m \le n$ and $e(m) = n$.
-
-Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
-and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Encoding for Lemma 5
-and Corollary 3.
--/
-public theorem coeff_positiveUnilateralSeries (exponent : ℕ → ℕ) (weight : ℕ → ℤ) (n : ℕ) :
-    PowerSeries.coeff n (positiveUnilateralSeries exponent weight) =
-      ∑ m ∈ Finset.Icc 1 n, if exponent m = n then weight m else 0 := by
-  simp [positiveUnilateralSeries]
 
 /--
 **Congruences modulo 24 for triples of 2-regular partitions.** Let $T_2(n)$ be the number of
@@ -161,24 +95,6 @@ f15/f22.
 public theorem_wanted qEulerProduct_fifth_power_identity :
     qEulerProduct 1 ^ 5 = qEulerProduct 2 ^ 2 * boundedBilateralSeries
       (fun m => m * (3 * m + 1) / 2) (fun m => 6 * m + 1)
-
-/--
-**Gauss's theta identity for the Euler products.** Write $f_k = \prod_{i \ge 1} (1 - q^{ki})$
-for the Euler products, as integer power series in $q$, and let
-$\theta = \sum_{m \in \mathbb{Z}} (-1)^m q^{m^2}$. Then $f_1^2 = f_2\, \theta$ and
-$\theta = 1 + 2 \sum_{m \ge 1} (-1)^m q^{m^2}$.
-
-The coefficient of $q^n$ in each sum is computed over the indices $m$ with $|m| \le n + 1$
-(respectively $1 \le m \le n$), which include every solution of $m^2 = n$.
-
-Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
-and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Lemma 5, equation
-f12/f2.
--/
-public theorem_wanted qEulerProduct_square_theta_identity :
-    let theta := boundedBilateralSeries (fun m => m ^ 2) (fun m => (-1 : ℤ) ^ m.natAbs)
-    qEulerProduct 1 ^ 2 = qEulerProduct 2 * theta ∧
-      theta = 1 + 2 * positiveUnilateralSeries (fun m => m ^ 2) (fun m => (-1 : ℤ) ^ m)
 
 /--
 **The theta identity for the second Euler product.** Write

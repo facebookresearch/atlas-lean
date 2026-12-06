@@ -13,4 +13,5 @@
 - [Represented Period Lattice](represented-period-lattice.md)
 - [Period Module generator map](period-module-generator-map.md)
 - [Period Position frame independence](period-position-frame-independence.md)
+- [Period Element change Frames](period-element-change-frames.md)
 - [Period Bound frame independence](period-bound-frame-independence.md)

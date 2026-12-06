@@ -8,15 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.MatchingPolytope
+public import MathlibExt.Combinatorics.MatchingPolytope
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for the matching polytope
 
 The empty matching gives the zero vector on every graph. On a triangle, putting weight one half
-on every edge saturates the degree constraints and violates the odd-set inequality.
+on every edge saturates the degree constraints and violates the odd-set inequality. Summing
+the degree constraints proves the degree-only maximum is `3 / 2`; the odd-set inequality and
+a single-edge matching prove the integral maximum is `1`.
 -/
+
+@[expose] public section
 
 open Finset MathlibExt.Combinatorics.MatchingPolytopeWanted
 
@@ -27,23 +33,134 @@ example {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRe
   rw [matchingPolytope_eq]
   simp
 
-private abbrev triangle := (⊤ : SimpleGraph (Fin 3))
+/-- The triangle. -/
+abbrev triangle : SimpleGraph (Fin 3) := ⊤
 
-example (v : Fin 3) :
-    ∑ _e ∈ univ.filter (fun e : triangle.edgeSet => v ∈ e.val), (1 / 2 : ℝ) = 1 := by
-  have hc : ∀ v : Fin 3, (univ.filter (fun e : triangle.edgeSet => v ∈ e.val)).card = 2 := by
-    decide
-  norm_num [hc]
+/-- The degree-only fractional matching polytope of the triangle: the nonnegativity and vertex
+degree constraints of `matchingPolytope_eq`, without the odd-set constraints. -/
+def degreePolytope : Set (triangle.edgeSet → ℝ) :=
+  {x | (∀ e, 0 ≤ x e) ∧ ∀ v : Fin 3,
+    ∑ e ∈ univ.filter (fun e : triangle.edgeSet => v ∈ (e : Sym2 (Fin 3))), x e ≤ 1}
 
-example : (fun _ : triangle.edgeSet => (1 / 2 : ℝ)) ∉ matchingPolytope triangle := by
-  rw [matchingPolytope_eq]
-  intro hx
+/-- One half on every edge. -/
+noncomputable def half : triangle.edgeSet → ℝ :=
+  fun _ => 1 / 2
+
+theorem card_edgeSet : Fintype.card triangle.edgeSet = 3 := by
+  decide
+
+theorem card_incident (v : Fin 3) :
+    (univ.filter (fun e : triangle.edgeSet => v ∈ (e : Sym2 (Fin 3)))).card = 2 := by
+  revert v; decide
+
+theorem sum_half : ∑ e, half e = 3 / 2 := by
+  simp only [half, sum_const, card_univ, card_edgeSet, nsmul_eq_mul]; norm_num
+
+/-- Every degree sum of the half vector is exactly one. -/
+theorem half_degree_eq (v : Fin 3) :
+    ∑ e ∈ univ.filter (fun e : triangle.edgeSet => v ∈ e.val), half e = 1 := by
+  simp only [half, sum_const, card_incident, nsmul_eq_mul]
+  norm_num
+
+/-- The half vector is nonnegative and meets the three degree constraints. -/
+theorem half_mem_degreePolytope : half ∈ degreePolytope :=
+  ⟨fun _ => by norm_num [half], fun v => (half_degree_eq v).le⟩
+
+/-- **Summing certificate.** Each edge has two ends, so adding the three degree constraints gives
+`2 * ∑ e, x e ≤ 3`. -/
+theorem sum_le_of_mem_degreePolytope {x : triangle.edgeSet → ℝ} (hx : x ∈ degreePolytope) :
+    ∑ e, x e ≤ 3 / 2 := by
+  have hcount : ∑ v : Fin 3,
+      ∑ e ∈ univ.filter (fun e : triangle.edgeSet => v ∈ (e : Sym2 (Fin 3))), x e =
+      2 * ∑ e, x e := by
+    simp only [Finset.sum_filter]
+    rw [Finset.sum_comm, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rw [← Finset.sum_filter, sum_const, nsmul_eq_mul]
+    have h2 : (univ.filter (fun v : Fin 3 => v ∈ (e : Sym2 (Fin 3)))).card = 2 := by
+      revert e; decide
+    rw [h2]; norm_num
+  have := Finset.sum_le_sum (s := univ) fun v _ => hx.2 v
+  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at this
+  norm_num at this
+  linarith
+
+/-- **The degree-only optimum of the triangle is exactly `3 / 2`.** -/
+theorem isGreatest_degreePolytope :
+    IsGreatest ((fun x : triangle.edgeSet → ℝ => ∑ e, x e) '' degreePolytope) (3 / 2) :=
+  ⟨⟨half, half_mem_degreePolytope, sum_half⟩, by
+    rintro _ ⟨x, hx, rfl⟩; exact sum_le_of_mem_degreePolytope hx⟩
+
+private theorem filter_mem_sym2_univ :
+    univ.filter (fun e : triangle.edgeSet => (e : Sym2 (Fin 3)) ∈ (univ : Finset (Fin 3)).sym2) =
+      univ := by
+  ext e; simp
+
+/-- **Odd-set certificate.** By `matchingPolytope_eq` for the odd set of all three vertices,
+every point of the triangle's matching polytope has total at most `1`. -/
+theorem sum_le_one_of_mem_matchingPolytope {x : triangle.edgeSet → ℝ}
+    (hx : x ∈ matchingPolytope triangle) : ∑ e, x e ≤ 1 := by
+  rw [matchingPolytope_eq] at hx
   have h := hx.2.2 univ (by decide)
-  have hc : Fintype.card triangle.edgeSet = 3 := by decide
-  have hs : univ.filter (fun e : triangle.edgeSet => e.val ∈ (univ : Finset (Fin 3)).sym2) =
-      univ := by simp
-  rw [hs, sum_const, card_univ, hc] at h
-  norm_num at h
+  rw [filter_mem_sym2_univ] at h
+  simpa using h
+
+/-- Every matching of the triangle has at most one edge. -/
+theorem sum_edgeIncidence_le_one {M : triangle.Subgraph} (hM : M.IsMatching) :
+    ∑ e, edgeIncidence triangle M e ≤ 1 :=
+  sum_le_one_of_mem_matchingPolytope (subset_convexHull ℝ _ ⟨M, hM, rfl⟩)
+
+/-- The matching consisting of the single edge `s(0, 1)`. -/
+abbrev edge01 : triangle.Subgraph :=
+  triangle.subgraphOfAdj (by simp : triangle.Adj 0 1)
+
+theorem edge01_isMatching : edge01.IsMatching :=
+  SimpleGraph.Subgraph.IsMatching.subgraphOfAdj _
+
+theorem sum_edgeIncidence_edge01 : ∑ e, edgeIncidence triangle edge01 e = 1 := by
+  classical
+  let e01 : triangle.edgeSet := ⟨s(0, 1), triangle.mem_edgeSet.mpr (by simp)⟩
+  have h (e : triangle.edgeSet) :
+      edgeIncidence triangle edge01 e = if e01 = e then 1 else 0 := by
+    unfold edgeIncidence
+    rw [SimpleGraph.edgeSet_subgraphOfAdj]
+    by_cases he : (e : Sym2 (Fin 3)) = s(0, 1)
+    · have h' : e01 = e := Subtype.ext he.symm
+      simp only [he, h', Set.mem_singleton_iff, ite_true]
+    · have h' : e01 ≠ e := fun h => he (congrArg Subtype.val h).symm
+      simp only [he, h', Set.mem_singleton_iff, ite_false]
+  simp only [h, Finset.sum_ite_eq, mem_univ, ite_true]
+
+/-- **The integral optimum of the triangle is exactly `1`**, attained by a single edge. -/
+theorem isGreatest_matching :
+    IsGreatest ((fun x : triangle.edgeSet → ℝ => ∑ e, x e) ''
+      {x | ∃ M : triangle.Subgraph, M.IsMatching ∧ x = edgeIncidence triangle M}) 1 := by
+  refine ⟨⟨edgeIncidence triangle edge01, ⟨edge01, edge01_isMatching, rfl⟩,
+    sum_edgeIncidence_edge01⟩, ?_⟩
+  rintro _ ⟨x, ⟨M, hM, rfl⟩, rfl⟩
+  exact sum_edgeIncidence_le_one hM
+
+/-- One half on each edge lies outside the matching polytope. -/
+theorem half_not_mem_matchingPolytope : half ∉ matchingPolytope triangle := by
+  intro h
+  have := sum_le_one_of_mem_matchingPolytope h
+  rw [sum_half] at this
+  norm_num at this
+
+/-- The degree-only polytope has a point whose total strictly exceeds that of every point of the
+matching polytope. -/
+theorem degreePolytope_gap :
+    ∃ x ∈ degreePolytope, ∀ y ∈ matchingPolytope triangle, ∑ e, y e < ∑ e, x e :=
+  ⟨half, half_mem_degreePolytope, fun y hy => by
+    have := sum_le_one_of_mem_matchingPolytope hy
+    rw [sum_half]; linarith⟩
+
+/-- Negative control: degree constraints alone do not bound the total by the integral optimum. -/
+example : ¬ ∀ x ∈ degreePolytope, ∑ e, x e ≤ 1 := by
+  intro h
+  have := h half half_mem_degreePolytope
+  rw [sum_half] at this
+  norm_num at this
 
 example : (fun _ : triangle.edgeSet => (1 / 2 : ℝ)) ∉ perfectMatchingPolytope triangle := by
   rw [perfectMatchingPolytope_eq]

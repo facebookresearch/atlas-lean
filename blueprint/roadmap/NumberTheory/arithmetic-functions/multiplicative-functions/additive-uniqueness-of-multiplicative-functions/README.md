@@ -24,6 +24,7 @@
 - [Parallelogram induction: the value at 6k + 1](parallelogram-multiplicative-six-k-add-o.md)
 - [Parallelogram induction: odd prime powers](parallelogram-multiplicative-prime-pow.md)
 - [Parallelogram induction: primes congruent to 1 mod 4](parallelogram-multiplicative-prime-one-m.md)
+- [Smooth eq sq](smooth-eq-sq.md)
 - [Parallelogram induction: primes congruent to 3 mod 4 from 19 on](parallelogram-multiplicative-prime-three.md)
 - [A square–triangular number identity](sq-add-triangular-sub-two-eq.md)
 - [Square–triangular additivity fixes small squares](multiplicative-sq-triangular-additive-sq.md)
