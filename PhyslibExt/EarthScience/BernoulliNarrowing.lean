@@ -60,15 +60,15 @@ Euler balance dotted with `u`, `⟪u, Du u⟫ + (1 / ρ) Dp u + DΦ u = 0`, hold
 1. `p (γ a) - p (γ b) = (ρ v₁² / 2) (A₁² / A₂² - 1)`;
 2. if moreover `A₂ < A₁` and `v₁ ≠ 0`, then `p (γ b) < p (γ a)` and `|v₁| < |v₂|`.
 
-Source: W. Moebs, S. J. Ling, J. Sanny, *University Physics Volume 1*, OpenStax (2016) (the
-version read): Section 14.5, "Fluid Dynamics", equation (14.14); Section 14.6, "Bernoulli's
-Equation", equation (14.16) and "Bernoulli's principle". The formula in terms of `A₁ / A₂` is
-derived here from these two equations.
-
 The source's version: equation (14.14) is the equation of continuity `A₁ v₁ = A₂ v₂` for an
 incompressible fluid; Bernoulli's equation is derived for an incompressible fluid with no viscous
 forces, and (14.16) holds along a streamline; at constant depth, Bernoulli's principle reads
-`p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2`, with `p₂ < p₁` when `v₂ > v₁`. -/
+`p₁ + ρ v₁² / 2 = p₂ + ρ v₂² / 2`, with `p₂ < p₁` when `v₂ > v₁`.
+
+Source: W. Moebs, S. J. Ling, J. Sanny, *University Physics Volume 1*, OpenStax (2016) (the
+version read): Section 14.5, "Fluid Dynamics", equation (14.14); Section 14.6, "Bernoulli's
+Equation", equation (14.16) and "Bernoulli's principle". The formula in terms of `A₁ / A₂` is
+derived here from these two equations. -/
 theorem pressure_sub_eq_of_streamline
     (u : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (p Φ : EuclideanSpace ℝ (Fin 3) → ℝ) (ρ : ℝ) (hρ : 0 < ρ)
