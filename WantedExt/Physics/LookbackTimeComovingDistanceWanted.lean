@@ -23,15 +23,20 @@ continuously differentiable on an open interval `I`, with `a t₀ = 1`. Let `t�
 and suppose the expansion rate `deriv a t / a t` is positive on `[tₑ, t₀]`. The function `H`
 expresses that same rate in redshift coordinates: `H (1 / a t - 1) = deriv a t / a t`.
 
-For `z t = 1 / a t - 1`, the redshift integrals `tL u = ∫₀ᵘ dv / ((1 + v) * H v)` and
-`DC u = c * ∫₀ᵘ dv / H v` equal, respectively, the elapsed cosmic time `t₀ - t` and the radial
-comoving distance `c * ∫ₜᵗ₀ dτ / a τ`. The latter follows from radial null propagation and measures
-separation on today's spatial slice because `a t₀ = 1`. Both integrals vanish at zero redshift;
-for every `u ∈ [0, z tₑ]` with `u > 0`, one has `c * tL u < DC u`.
+Let `c > 0` be the speed of light, and define the redshift `z t = 1 / a t - 1` and the integrals
+`tL u = ∫₀ᵘ dv / ((1 + v) * H v)` and `DC u = c * ∫₀ᵘ dv / H v`. Then `z t₀ = 0`, and for each
+`t ∈ [tₑ, t₀]`, setting `u = z t`, one has `0 ≤ u ≤ z tₑ`, `tL u = t₀ - t` (the elapsed cosmic
+time) and `DC u = c * ∫ₜᵗ₀ dτ / a τ` (the radial comoving distance, by radial null propagation,
+measured on today's spatial slice because `a t₀ = 1`). Both integrals vanish at zero redshift,
+and for every `u ∈ [0, z tₑ]` with `u > 0`, one has `c * tL u < DC u`.
 
 The open model interval supplies ordinary derivatives at the endpoints of the observation
 segment without imposing higher regularity. No spatial curvature or matter-content assumption
 is made. The strict inequality is derived by comparing the integrands for positive redshift.
+
+In Hogg's model, `H(u) = H₀ E(u)` with `E(u)² = Ω_M (1 + u)³ + Ω_k (1 + u)² + Ω_Λ`
+(*Distance measures in cosmology*, §4); this statement allows an arbitrary positive expansion
+history instead.
 
 Sources: D. W. Hogg, *Distance measures in cosmology*, §4, Eq. (14), and §10, Eq. (29), with
 `H(u) = H₀ E(u)`; D. Tong, *Cosmology*, §1.1.2 (the FRW metric) and §1.1.3 (redshift).
