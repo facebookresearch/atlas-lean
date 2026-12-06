@@ -28,15 +28,10 @@ Derive the Hamiltonian from the field integral. Work through the three-mode caps
 
 ## From the free Hamiltonian to perturbative notation
 
-Write $H_0$ for the normal-ordered free Hamiltonian of the capstone. Split a *formal* Hamiltonian as $H_0+gW$, where $g$ counts powers of the perturbation. For example, take $W$ to be a polynomial in the finitely many ladder operators that is symmetric in the inner-product sense on the finite-particle domain. With $t_0$ as the reference time, $W_I(s)=e^{iH_0(s-t_0)}W e^{-iH_0(s-t_0)}$ is the interaction-picture perturbation **without** the coefficient $g$. This conjugation makes sense on the domain: free evolution only multiplies each occupation ket by a phase.
+Write $H_0$ for the free vacuum-subtracted Hamiltonian and $H_0+gW$ for its formal perturbation. The indeterminate $g$ counts powers of $W$. Free evolution assigns a phase to each occupation ket. The later operator goes on the left, and integrating over ordered times supplies the factorial when the integrand is constant. Follow the coefficient calculation and test it on a vacuum transition that detects reversing the order:
 
-For $t\ge t_0$, iteration of the formal equation $i\partial_t U_I=gW_I(t)U_I$, $U_I(t_0,t_0)=I$, gives the first three coefficients:
+- [Perturbation theory at fixed order in a scalar box](expansion-in-the-coupling/README.md)
 
-$$
-U_I(t,t_0)\equiv I-ig\int_{t_0}^t W_I(s)\,ds
--g^2\int_{t_0}^t ds\int_{t_0}^{s}du\,W_I(s)W_I(u)\pmod{g^3}.
-$$
-
-Read this between finite-particle kets, coefficient by coefficient. The later operator is on the **left**; the triangular integration region already accounts for ordering, so there is no extra $1/2!$. As a check, when $W=N_q$, it commutes with $H_0$ and the triangle has area $(t-t_0)^2/2$. On a ket with occupation $n_q$, the displayed coefficients are precisely the first three of $e^{-ig(t-t_0)n_q}$. This check does not assert convergence for general $W$, existence of its interacting evolution, or removal of any regulator. See [Tong §3.1, Eqs. (3.211)–(3.215)](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html#SS1) and [§3.1.1, Dyson’s formula](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html#SS1.SSS1).
+These are formal coefficients through order two, not a claim about unregulated interacting evolution.
 
 For what changes when the field content or symmetry changes, continue to [quantum electrodynamics](../quantum-electrodynamics/README.md) or [partons and quantum chromodynamics](../partons-and-quantum-chromodynamics/README.md). A free neutral scalar is neither a photon nor a quark. The calculation here supplies notation, not either theory’s dynamics or an experimental prediction.

@@ -78,6 +78,9 @@ For part (2), off `x = -(1 + α ξ)` the predator's rate of change at `(x, y)` i
 
 `predatorRate` is an undocumented part of the model. Supporting public lemmas:
 `one_le_one_add_mul`, `IsSolution.hasDerivAt_fst`, `IsSolution.hasDerivAt_snd`,
+`fst_pos_of_hasDerivAt` and `fst_le_max_of_hasDerivAt` (the positivity and the bound of the pest
+density for any curve whose pest density follows the pest equation, also used by
+`Domains.Biology.Ecology.AdditionalFoodPredatorPestCompetition`),
 `IsSolution.fst_pos`, `IsSolution.snd_pos`, `IsSolution.fst_le_max`, `predatorRate_ge`,
 `IsSolution.exp_mul_le_snd` (for all parameters and positive initial densities,
 `y(0) e^{η t} ≤ y(t)` for `t ≥ 0`), `predatorRate_lower_pos` (under the hypotheses of part (1),
@@ -185,25 +188,37 @@ theorem IsSolution.hasDerivAt_snd (hz : p.IsSolution z) {t : ℝ} (ht : 0 ≤ t)
         p.β * p.ξ * (z t).2 / (1 + p.α * p.ξ + (z t).1) - p.δ * (z t).2) t :=
   (hasFDerivAt_snd (𝕜 := ℝ) (p := z t)).comp_hasDerivAt t (hz t ht)
 
--- A solution that starts with a positive pest density keeps it positive on `[0, ∞)`: the pest
--- density solves `x' = g(t) x` with `g(t) = 1 - x/γ - y/(1 + α ξ + x)`, which is continuous at
--- every time with `x ≥ 0`.
-theorem IsSolution.fst_pos (hz : p.IsSolution z) (h₀ : 0 < (z 0).1) {t : ℝ} (ht : 0 ≤ t) :
-    0 < (z t).1 := by
+-- A curve whose pest density has, at every `t ≥ 0`, the derivative given by the pest equation
+-- `x' = x (1 - x/γ) - x y/(1 + α ξ + x)`, and whose predator density is continuous at every
+-- `t ≥ 0`, keeps a positive pest density on `[0, ∞)` if it starts with one: the pest density solves
+-- `x' = g(t) x` with `g(t) = 1 - x/γ - y/(1 + α ξ + x)`, which is continuous at every time with
+-- `x ≥ 0`. Only the pest equation is used, so this also applies to models that change the predator
+-- equation.
+theorem fst_pos_of_hasDerivAt
+    (hx : ∀ t, 0 ≤ t → HasDerivAt (fun s => (z s).1)
+      ((z t).1 * (1 - (z t).1 / p.γ) - (z t).1 * (z t).2 / (1 + p.α * p.ξ + (z t).1)) t)
+    (hy : ∀ t, 0 ≤ t → ContinuousAt (fun s => (z s).2) t) (h₀ : 0 < (z 0).1) {t : ℝ}
+    (ht : 0 ≤ t) : 0 < (z t).1 := by
   refine MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul
     (d := fun s => (z s).1)
     (g := fun s => 1 - (z s).1 / p.γ - (z s).2 / (1 + p.α * p.ξ + (z s).1))
     (fun s hs => ?_) (fun s hs hnn => ?_) h₀ ht
-  · convert hz.hasDerivAt_fst hs using 1
+  · convert hx s hs using 1
     ring
-  · have h1 := (hz.hasDerivAt_fst hs).continuousAt
-    have h2 := (hz.hasDerivAt_snd hs).continuousAt
+  · have h1 := (hx s hs).continuousAt
+    have h2 := hy s hs
     have hD : 1 + p.α * p.ξ + (z s).1 ≠ 0 := by
       have := p.one_le_one_add_mul
       have : 0 ≤ (z s).1 := hnn
       linarith
     exact ((continuousAt_const.sub (h1.div_const p.γ)).sub
       (h2.div (continuousAt_const.add h1) hD)).continuousWithinAt
+
+-- A solution that starts with a positive pest density keeps it positive on `[0, ∞)`.
+theorem IsSolution.fst_pos (hz : p.IsSolution z) (h₀ : 0 < (z 0).1) {t : ℝ} (ht : 0 ≤ t) :
+    0 < (z t).1 :=
+  fst_pos_of_hasDerivAt (fun _ hs => hz.hasDerivAt_fst hs)
+    (fun _ hs => (hz.hasDerivAt_snd hs).continuousAt) h₀ ht
 
 -- A solution that starts with positive densities keeps a positive predator density on `[0, ∞)`.
 theorem IsSolution.snd_pos (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1) (h₀₂ : 0 < (z 0).2)
@@ -222,14 +237,19 @@ theorem IsSolution.snd_pos (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1) (h₀�
     exact (((continuousAt_const.mul (h1.add continuousAt_const)).div
       (continuousAt_const.add h1) hD).sub continuousAt_const).continuousWithinAt
 
--- Along a solution with positive initial densities, the pest density never exceeds the larger
--- of its initial value and the carrying capacity.
-theorem IsSolution.fst_le_max (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1) (h₀₂ : 0 < (z 0).2)
-    {t : ℝ} (ht : 0 ≤ t) : (z t).1 ≤ max (z 0).1 p.γ :=
+-- A curve whose pest density has, at every `t ≥ 0`, the derivative given by the pest equation,
+-- with a positive pest density and a nonnegative predator density on `[0, ∞)`, keeps its pest
+-- density at most the larger of its initial value and the carrying capacity. Only the pest
+-- equation is used.
+theorem fst_le_max_of_hasDerivAt
+    (hx : ∀ t, 0 ≤ t → HasDerivAt (fun s => (z s).1)
+      ((z t).1 * (1 - (z t).1 / p.γ) - (z t).1 * (z t).2 / (1 + p.α * p.ξ + (z t).1)) t)
+    (hxpos : ∀ t, 0 ≤ t → 0 < (z t).1) (hynn : ∀ t, 0 ≤ t → 0 ≤ (z t).2) {t : ℝ} (ht : 0 ≤ t) :
+    (z t).1 ≤ max (z 0).1 p.γ :=
   MathlibExt.Analysis.ODE.ThresholdBarrier.le_of_deriv_le_mul_sub_Ici (L := 0)
-    (fun s hs => hz.hasDerivAt_fst hs) (le_max_left _ _) (fun s hs h1 _ => by
-      have hx := hz.fst_pos h₀₁ hs
-      have hy := hz.snd_pos h₀₁ h₀₂ hs
+    (fun s hs => hx s hs) (le_max_left _ _) (fun s hs h1 _ => by
+      have hx := hxpos s hs
+      have hy := hynn s hs
       have hγ : p.γ < (z s).1 := (le_max_right _ _).trans_lt h1
       have hlog : (z s).1 * (1 - (z s).1 / p.γ) ≤ 0 := by
         have : 1 - (z s).1 / p.γ < 0 := by rw [sub_neg, one_lt_div p.γ_pos]; exact hγ
@@ -240,6 +260,13 @@ theorem IsSolution.fst_le_max (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1) (h�
         positivity
       rw [zero_mul]
       linarith) t ht
+
+-- Along a solution with positive initial densities, the pest density never exceeds the larger
+-- of its initial value and the carrying capacity.
+theorem IsSolution.fst_le_max (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1) (h₀₂ : 0 < (z 0).2)
+    {t : ℝ} (ht : 0 ≤ t) : (z t).1 ≤ max (z 0).1 p.γ :=
+  fst_le_max_of_hasDerivAt (fun _ hs => hz.hasDerivAt_fst hs) (fun _ hs => hz.fst_pos h₀₁ hs)
+    (fun _ hs => (hz.snd_pos h₀₁ h₀₂ hs).le) ht
 
 end Solution
 
