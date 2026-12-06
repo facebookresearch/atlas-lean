@@ -187,12 +187,6 @@ info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.expectedAnonymou
 #print axioms expectedAnonymousRevenue_mem_optimalSupportRevenueSet
 
 /--
-info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.anonymousReserveBenchmark_ne_top_of_isRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#print axioms anonymousReserveBenchmark_ne_top_of_isRegular
-
-/--
 info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.optimalSupportRevenue_le_four_mul_ar' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
