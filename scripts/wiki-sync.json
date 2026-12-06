@@ -292,6 +292,7 @@
 "Affine.Simplex.vertexDistanceSum_first_lt_iff_angle_ge_two_pi_over_three": "32b9334e3289cb61",
 "Affine.Triangle.ceva_converse": "742a2e214291139c",
 "Affine.Triangle.ceva_converse_of_prod_eq": "64b971ce05bca4b9",
+"Affine.Triangle.ceva_converse_of_real_signed_ratios": "32d3523a34315a4e",
 "Affine.Triangle.ceva_converse_of_signed_ratios": "18f7854c7eea6661",
 "Affine.Triangle.dist_touchpoint_eq_semiperimeter_sub": "2f7ea3b3fb8f8203",
 "Affine.Triangle.exists_mem_cevians_of_weights": "c10dfc47ed05dd69",
