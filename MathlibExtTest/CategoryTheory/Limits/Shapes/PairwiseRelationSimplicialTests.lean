@@ -130,4 +130,84 @@ example : pathSimplicial.σ (n := 1) 0 ≫ edge path 2 ⟨(0, 1), by decide⟩ =
   reindex_edge_of_eq path pathDiagonal pathDiagonal_spec (SimplexCategory.σ 0)
     ⟨(0, 1), by decide⟩ (by decide)
 
+-- Two distinct loops have the same endpoints; the chosen diagonal is the false loop.
+private def selectLoop (w : Bool) : PUnit ⟶ Bool := ↾(fun _ ↦ w)
+
+private def loopEndpoint : Bool ⟶ PUnit := ↾(fun _ ↦ PUnit.unit)
+
+private abbrev loopRelation : Bool ⟶ PUnit ⨯ PUnit :=
+  loopEndpoint ≫ prod.lift (𝟙 PUnit) (𝟙 PUnit)
+
+private theorem selectLoop_endpoint (w : Bool) : selectLoop w ≫ loopEndpoint = 𝟙 PUnit := by
+  ext p
+
+private theorem selectLoop_relation (w : Bool) :
+    selectLoop w ≫ loopRelation = prod.lift (𝟙 PUnit) (𝟙 PUnit) := by
+  change selectLoop w ≫ loopEndpoint ≫ prod.lift (𝟙 PUnit) (𝟙 PUnit) = _
+  rw [← Category.assoc, selectLoop_endpoint, Category.id_comp]
+
+example : ¬ Mono loopRelation := by
+  intro h
+  have hinj := (mono_iff_injective loopRelation).mp h
+  exact Bool.false_ne_true (hinj (show loopRelation false = loopRelation true from rfl))
+
+private abbrev loopSimplicial : SimplicialObject Type :=
+  simplicial loopRelation (selectLoop false) (selectLoop_relation false)
+
+private abbrev edge01 : Edge 1 := ⟨(0, 1), by decide⟩
+
+private abbrev repeated01 : Edge 2 := ⟨(0, 1), by decide⟩
+
+private abbrev retained12 : Edge 2 := ⟨(1, 2), by decide⟩
+
+private def loopPoint (w : Bool) : PUnit ⟶ Tuple loopRelation 1 :=
+  lift loopRelation 1 (fun _ ↦ 𝟙 PUnit) (fun _ ↦ selectLoop w) (fun _ ↦ selectLoop_relation w)
+
+private theorem loopPoint_vertex (w : Bool) (j : Fin 2) :
+    loopPoint w ≫ vertex loopRelation 1 j = 𝟙 PUnit := lift_vertex loopRelation 1 _ _ _ j
+
+private theorem loopPoint_edge (w : Bool) :
+    loopPoint w ≫ edge loopRelation 1 edge01 = selectLoop w := lift_edge loopRelation 1 _ _ _ _
+
+-- The two points with the same vertices are distinguished by their edge projections.
+example : (∀ j, loopPoint false ≫ vertex loopRelation 1 j =
+    loopPoint true ≫ vertex loopRelation 1 j) ∧ loopPoint false ≠ loopPoint true := by
+  refine ⟨fun j ↦ (loopPoint_vertex false j).trans (loopPoint_vertex true j).symm, ?_⟩
+  intro h
+  have he := congrArg (fun f : PUnit ⟶ Tuple loopRelation 1 ↦ f ≫ edge loopRelation 1 edge01) h
+  rw [loopPoint_edge, loopPoint_edge] at he
+  exact Bool.false_ne_true (congrArg (fun f : PUnit ⟶ Bool ↦ f PUnit.unit) he)
+
+-- Repeating the first vertex inserts the chosen loop on the collapsed pair and keeps the
+-- original witness on the retained pair, even though all the vertex values are equal.
+example : loopPoint true ≫ loopSimplicial.σ (n := 1) 0 ≫ edge loopRelation 2 repeated01 =
+      selectLoop false ∧
+    loopPoint true ≫ loopSimplicial.σ (n := 1) 0 ≫ edge loopRelation 2 retained12 =
+      selectLoop true := by
+  have h01 := reindex_edge_of_eq loopRelation (selectLoop false) (selectLoop_relation false)
+    (SimplexCategory.σ (n := 1) 0) repeated01 (by decide)
+  change loopSimplicial.σ (n := 1) 0 ≫ edge loopRelation 2 repeated01 =
+    vertex loopRelation 1 0 ≫ selectLoop false at h01
+  have h12 := reindex_edge_of_lt loopRelation (selectLoop false) (selectLoop_relation false)
+    (SimplexCategory.σ (n := 1) 0) retained12 (by decide)
+  change loopSimplicial.σ (n := 1) 0 ≫ edge loopRelation 2 retained12 =
+    edge loopRelation 1 edge01 at h12
+  constructor
+  · calc
+      _ = loopPoint true ≫ (vertex loopRelation 1 0 ≫ selectLoop false) :=
+        congrArg (fun k : Tuple loopRelation 1 ⟶ Bool ↦ loopPoint true ≫ k) h01
+      _ = _ := by rw [← Category.assoc, loopPoint_vertex, Category.id_comp]
+  · exact (congrArg (fun k : Tuple loopRelation 1 ⟶ Bool ↦ loopPoint true ≫ k) h12).trans
+      (loopPoint_edge true)
+
+-- Deleting the repeated vertex after that degeneracy recovers the original true witness.
+example : loopPoint true ≫ (loopSimplicial.σ (n := 1) 0 ≫ loopSimplicial.δ 0) ≫
+    edge loopRelation 1 edge01 = selectLoop true := by
+  calc
+    _ = loopPoint true ≫ 𝟙 (Tuple loopRelation 1) ≫ edge loopRelation 1 edge01 :=
+      congrArg (fun k : Tuple loopRelation 1 ⟶ Tuple loopRelation 1 ↦
+        loopPoint true ≫ k ≫ edge loopRelation 1 edge01)
+        (loopSimplicial.δ_comp_σ_self (i := (0 : Fin 2)))
+    _ = _ := by rw [Category.id_comp, loopPoint_edge]
+
 end CategoryTheory.Limits.PairwiseRelation

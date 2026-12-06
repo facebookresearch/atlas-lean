@@ -232,35 +232,58 @@ def reindex {K L : SimplexCategory} (θ : K ⟶ L) : Tuple r L.len ⟶ Tuple r K
       vertex r L.len (θ.toOrderHom e.1.1) ≫ diagonal := by
   rw [reindex, lift_edge, reindexedEdge, dite_eq_right (not_lt_of_ge h.ge)]
 
-variable [Mono r]
-
-/-- For a monic relation arrow with a diagonal lift, restriction along the identity
-simplex map is the identity on the tuple object. -/
+/-- Restriction along the identity simplex map is the identity on vertices and edge witnesses,
+and hence on the tuple object. -/
 @[simp] theorem reindex_id (K : SimplexCategory) :
     reindex r diagonal hDiagonal (𝟙 K) = 𝟙 (Tuple r K.len) := by
-  apply hom_ext r K.len
-  intro j
-  simp
+  apply hom_ext_of_edges r K.len
+  · intro j
+    simp
+  · intro e
+    have h : (𝟙 K : K ⟶ K).toOrderHom e.1.1 < (𝟙 K : K ⟶ K).toOrderHom e.1.2 := e.2
+    rw [reindex_edge_of_lt r diagonal hDiagonal (𝟙 K) e h, Category.id_comp]
+    rfl
 
 /-- Restriction along a composite is the composite of the restrictions in reverse order. -/
 theorem reindex_comp {K L M : SimplexCategory} (θ : K ⟶ L) (φ : L ⟶ M) :
     reindex r diagonal hDiagonal (θ ≫ φ) =
       reindex r diagonal hDiagonal φ ≫ reindex r diagonal hDiagonal θ := by
-  apply hom_ext r K.len
-  intro j
-  simp only [Category.assoc, reindex_vertex, SimplexCategory.comp_toOrderHom,
-    OrderHom.comp_coe, Function.comp_apply]
+  apply hom_ext_of_edges r K.len
+  · intro j
+    simp only [Category.assoc, reindex_vertex, SimplexCategory.comp_toOrderHom,
+      OrderHom.comp_coe, Function.comp_apply]
+  · intro e
+    have hθle := θ.toOrderHom.monotone e.2.le
+    rw [Category.assoc]
+    rcases hθle.eq_or_lt with hθ | hθ
+    · have h : (θ ≫ φ).toOrderHom e.1.1 = (θ ≫ φ).toOrderHom e.1.2 :=
+        congrArg φ.toOrderHom hθ
+      rw [reindex_edge_of_eq r diagonal hDiagonal (θ ≫ φ) e h,
+        reindex_edge_of_eq r diagonal hDiagonal θ e hθ, reindex_vertex_assoc]
+      rfl
+    · let e' : Edge L.len := ⟨(θ.toOrderHom e.1.1, θ.toOrderHom e.1.2), hθ⟩
+      rw [reindex_edge_of_lt r diagonal hDiagonal θ e hθ]
+      rcases (φ.toOrderHom.monotone hθ.le).eq_or_lt with hφ | hφ
+      · have h : (θ ≫ φ).toOrderHom e.1.1 = (θ ≫ φ).toOrderHom e.1.2 := hφ
+        rw [reindex_edge_of_eq r diagonal hDiagonal (θ ≫ φ) e h,
+          reindex_edge_of_eq r diagonal hDiagonal φ e' hφ]
+        rfl
+      · have h : (θ ≫ φ).toOrderHom e.1.1 < (θ ≫ φ).toOrderHom e.1.2 := hφ
+        rw [reindex_edge_of_lt r diagonal hDiagonal (θ ≫ φ) e h,
+          reindex_edge_of_lt r diagonal hDiagonal φ e' hφ]
+        rfl
 
-/-- The classifier of a reindexed simplex is the original vertex tuple restricted
-along the underlying monotone map. -/
-theorem homEquiv_reindex_apply {K L : SimplexCategory} (θ : K ⟶ L) {T : C}
+/-- For a monic relation arrow, the classifier of a reindexed simplex is the original
+vertex tuple restricted along the underlying monotone map. -/
+theorem homEquiv_reindex_apply [Mono r] {K L : SimplexCategory} (θ : K ⟶ L) {T : C}
     (f : T ⟶ Tuple r L.len) (j : Fin (K.len + 1)) :
     (homEquiv r K.len (f ≫ reindex r diagonal hDiagonal θ)).val j =
       (homEquiv r L.len f).val (θ.toOrderHom j) := by
   simp only [homEquiv_apply, Category.assoc, reindex_vertex]
 
-/-- The simplicial object of ordered pairwise-related tuples for a monic relation arrow
-with a specified diagonal lift. Faces delete vertices and degeneracies repeat vertices. -/
+/-- The simplicial object of ordered tuples with edge witnesses for an arrow into `X ⨯ X`
+and a specified diagonal lift. Faces delete vertices and degeneracies repeat vertices.
+The relation arrow need not be monic. -/
 def simplicial : SimplicialObject C where
   obj K := Tuple r K.unop.len
   map θ := reindex r diagonal hDiagonal θ.unop
@@ -301,9 +324,8 @@ variable [∀ n, HasProduct (fun _ : Fin (n + 1) ↦ X)]
 
 /-- The simplicial object associated to a `ReflexiveRelation` uses the paired endpoint
 map as its relation arrow and the reflexivity section for repeated vertices. -/
-def simplicialOfReflexiveRelation (rel : ReflexiveRelation p q) : SimplicialObject C := by
-  letI : Mono (prod.lift p q) := mono_prodLift rel.toJointlyMono₂
-  exact simplicial (prod.lift p q) rel.r
+def simplicialOfReflexiveRelation (rel : ReflexiveRelation p q) : SimplicialObject C :=
+  simplicial (prod.lift p q) rel.r
     (by rw [prod.comp_lift, rel.reflexivity₁, rel.reflexivity₂])
 
 end Reflexive
