@@ -192,4 +192,12 @@ theorem vertices_distinct : x ≠ y ∧ y ≠ z ∧ x ≠ z := by
   have z_E₁ : z ≫ E₁ = q₁ := newEndpoint_ownProbe 1
   exact ⟨separates 0 (x_E 0) y_E₀, (separates 0 z_E₀ y_E₀).symm, separates 1 (x_E 1) z_E₁⟩
 
+/-- The existing probe retaining occurrence zero and collapsing occurrence one. -/
+def probe₀ : X₁ ⟶ Δ[1] := E₀
+
+/-- The existing probe singles out the new endpoint of occurrence zero. -/
+theorem probe₀_vertices :
+    x ≫ probe₀ = q₀ ∧ y ≫ probe₀ = q₁ ∧ z ≫ probe₀ = q₀ :=
+  ⟨x_E 0, newEndpoint_ownProbe 0, newEndpoint_otherProbe 0 1 (by decide)⟩
+
 end FirstHornBatch
