@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Classes
 
@@ -32,9 +31,6 @@ computable map that also reads a uniformly random coin string of polynomial leng
 probabilities counted with `Set.ncard`, as in the definitions of `BPP` and of `RP` and `coRP`,
 whose intersection is `ZPP`.
 
-The wanted result `constructiveSeparation_not_mem` records that these notions certify the
-separations they are named after, and that list-refuters relax refuters.
-
 Source: L. Chen, C. Jin, R. Santhanam and R. Williams, "Constructive Separations and Their
 Consequences", TheoretiCS 3 (2024), DOI 10.46298/theoretics.24.3, arXiv:2203.14379v5,
 Definition 1.1 and Section 1.2.
@@ -42,7 +38,7 @@ Definition 1.1 and Section 1.2.
 
 @[expose] public section
 
-namespace Cslib.ConstructiveSeparationWanted
+namespace Cslib.Complexity.Refuters
 
 open MetaMathlibExt.ComplexityTheory
 
@@ -107,7 +103,8 @@ def IsZPPRefuter (f A : DecisionProblem) (q : Polynomial ℕ)
 bitstrings to lists of bitstrings is a $\mathsf{P}$-list-refuter for $f$ against $A$ when $R$ is
 computable in deterministic polynomial time, every string in the list $R(1^n)$ has length $n$,
 and for infinitely many $n$ at least one string $x$ in the list $R(1^n)$ satisfies
-$A(x) \ne f(x)$. This relaxes a $\mathsf{P}$-refuter, which prints a single string.
+$A(x) \ne f(x)$. The source introduces list-refuters in its results on $\mathsf{AC}^0$ and
+$\mathsf{MCSP}$; this is the corresponding notion for $\mathsf{P}$.
 
 Source: L. Chen, C. Jin, R. Santhanam and R. Williams, "Constructive Separations and Their
 Consequences", TheoretiCS 3 (2024), arXiv:2203.14379v5, Section 1.2, before Theorem 1.7. -/
@@ -170,31 +167,4 @@ Consequences", TheoretiCS 3 (2024), arXiv:2203.14379v5, Section 1.2, before Theo
 def ListConstructiveSeparation (f : DecisionProblem) (C : DecisionComplexityClass) : Prop :=
   ∀ A ∈ C, ∃ R, IsPListRefuter f A R
 
-/-- **Refuters and constructive separations.** Let
-$\mathcal{D} \in \{\mathsf{P}, \mathsf{BPP}, \mathsf{ZPP}\}$, let
-$f : \{0,1\}^* \to \{0,1\}$ and let $\mathcal{C}$ be a complexity class. A
-$\mathcal{D}$-constructive separation of $f \notin \mathcal{C}$ (`ConstructiveSeparation`: for
-every algorithm $A$ computable in $\mathcal{C}$ there is a refuter for $f$ against $A$
-computable in $\mathcal{D}$, namely a deterministic polynomial-time $R$ that on input $1^n$
-prints $x \in \{0,1\}^n$ with $A(x) \ne f(x)$ for infinitely many $n$, for $\mathsf{P}$; a
-randomized polynomial-time $R$ that on input $1^n$ prints $x \in \{0,1\}^n$ such that for
-infinitely many $n$, $A(x) \ne f(x)$ with probability at least $2/3$, for $\mathsf{BPP}$; or a
-randomized polynomial-time $R$ that on input $1^n$ prints $x \in \{0,1\}^n \cup \{\perp\}$ such
-that for infinitely many $n$, with probability $1$ either $x = \perp$ or $A(x) \ne f(x)$, and
-$x \ne \perp$ with probability at least $2/3$, for $\mathsf{ZPP}$) is a separation:
-$f \notin \mathcal{C}$. Every $\mathsf{P}$-constructive separation of $f \notin \mathcal{C}$ is
-one with list-refuters, which on input $1^n$ output a list of strings in $\{0,1\}^n$, at least
-one of which is a counterexample (`ListConstructiveSeparation`), and a constructive separation
-with list-refuters is still a separation: $f \notin \mathcal{C}$.
-
-Source: L. Chen, C. Jin, R. Santhanam and R. Williams, "Constructive Separations and Their
-Consequences", TheoretiCS 3 (2024) (conference version FOCS 2021),
-DOI 10.46298/theoretics.24.3, arXiv:2203.14379v5, Definition 1.1 (refuters and constructive
-separation, Section 1) and Section 1.2 (list-refuters, before Theorem 1.7). -/
-theorem_wanted constructiveSeparation_not_mem (D : RefuterClass) (f : DecisionProblem)
-    (C : DecisionComplexityClass) :
-    (ConstructiveSeparation D f C → f ∉ C) ∧
-    (ConstructiveSeparation .P f C → ListConstructiveSeparation f C) ∧
-    (ListConstructiveSeparation f C → f ∉ C)
-
-end Cslib.ConstructiveSeparationWanted
+end Cslib.Complexity.Refuters

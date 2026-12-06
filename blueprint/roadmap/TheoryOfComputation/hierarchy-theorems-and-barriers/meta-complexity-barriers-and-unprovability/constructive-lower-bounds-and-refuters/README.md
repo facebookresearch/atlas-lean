@@ -9,7 +9,6 @@ Refuters and constructive separations, when separations constructivize automatic
 - [$\mathsf{P}$-list-refuters](is-plist-refuter.md)
 - [Refuter classes](refuter-class.md)
 - [Existence of a refuter computable in a class](has-refuter.md)
-- [Constructive separations](constructive-separation-2.md)
 - [Constructive separations with list-refuters](list-constructive-separation.md)
 - [Refuters and constructive separations](constructive-separation.md)
 - [Most conjectured polynomial-time separations are automatically constructive](uniform-separations-are-constructive.md)

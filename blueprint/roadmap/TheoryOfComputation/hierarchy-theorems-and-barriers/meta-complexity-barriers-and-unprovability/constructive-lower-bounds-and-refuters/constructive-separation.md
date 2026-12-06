@@ -8,7 +8,7 @@ Let $f \colon \{0,1\}^* \to \{0,1\}$ and let $A$ be an algorithm (randomized alg
 - A $\mathsf{BPP}$-refuter is a randomized polynomial-time $R$ that on input $1^n$ prints $x \in \{0,1\}^n$ such that for infinitely many $n$, $A(x) \ne f(x)$ with probability at least $2/3$.
 - A $\mathsf{ZPP}$-refuter is a randomized polynomial-time $R$ that on input $1^n$ prints $x \in \{0,1\}^n \cup \{\perp\}$ such that for infinitely many $n$, with probability $1$ either $x = \perp$ or $A(x) \ne f(x)$, and $x \ne \perp$ with probability at least $2/3$.
 
-For $\mathcal{D} \in \{\mathsf{P}, \mathsf{BPP}, \mathsf{ZPP}\}$ and a typical class $\mathcal{C}$ (one of $\mathsf{P}$, $\mathsf{BPP}$, $\mathsf{ZPP}$, $\mathsf{NP}$, $\Sigma_k\mathsf{P}$, $\mathsf{PP}$, $\oplus\mathsf{P}$, $\mathsf{PSPACE}$, $\mathsf{EXP}$, $\mathsf{NEXP}$, $\mathsf{EXP}^{\mathsf{NP}}$ or a complement), there is a $\mathcal{D}$-constructive separation of $f \notin \mathcal{C}$ if for every algorithm $A$ computable in $\mathcal{C}$ there is a refuter for $f$ against $A$ computable in $\mathcal{D}$. A list-refuter on input $1^n$ outputs a list of strings in $\{0,1\}^n$, at least one of which is a counterexample.
+For $\mathcal{D} \in \{\mathsf{P}, \mathsf{BPP}, \mathsf{ZPP}\}$ and a typical class $\mathcal{C}$ (one of $\mathsf{P}$, $\mathsf{BPP}$, $\mathsf{ZPP}$, $\mathsf{NP}$, $\Sigma_k\mathsf{P}$, $\mathsf{PP}$, $\oplus\mathsf{P}$, $\mathsf{PSPACE}$, $\mathsf{EXP}$, $\mathsf{NEXP}$, $\mathsf{EXP}^{\mathsf{NP}}$ or a complement), there is a $\mathcal{D}$-constructive separation of $f \notin \mathcal{C}$ if for every algorithm $A$ computable in $\mathcal{C}$ there is a refuter for $f$ against $A$ computable in $\mathcal{D}$.
 
 ## Context
 
