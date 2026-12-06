@@ -24,4 +24,4 @@ Let $\gamma : [0, \infty) \to \overline{\mathbb{H}}$ be the chordal $\mathrm{SLE
 
 - S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. (2) 161 (2005), 883–924, Theorem 6.1, Theorem 6.4 and Corollary 7.4, [Annals](https://doi.org/10.4007/annals.2005.161.883).
 - G. F. Lawler, *Conformally Invariant Processes in the Plane*, Mathematical Surveys and Monographs 114, American Mathematical Society (2005), [AMS](https://doi.org/10.1090/surv/114), Chapter 6, Section 6.2 and Theorem 6.17.
-- G. F. Lawler, O. Schramm, and W. Werner, *Conformal invariance of planar loop-erased random walks and uniform spanning trees*, Ann. Probab. 32 (2004), 939–995, [Project Euclid](https://doi.org/10.1214/aop/1079021469), Theorem 4.7 and Theorem 4.8 ($\kappa = 8$).
+- G. F. Lawler, O. Schramm, and W. Werner, *Conformal invariance of planar loop-erased random walks and uniform spanning trees*, Ann. Probab. 32 (2004), 939–995, [Project Euclid](https://doi.org/10.1214/aop/1079021469), Theorem 4.7 ($\kappa = 8$).

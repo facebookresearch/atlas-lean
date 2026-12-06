@@ -13,15 +13,15 @@ and for fixed $x \in D$ and $t_0 = \log(1/\operatorname{dist}(x, \partial D))$, 
 ## Depends on
 
 - [Continuum zero-boundary Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md)
-- [Log-correlated Gaussian field](log-correlated-gaussian-field-and-circle-average.md)
+- [Log-correlated Gaussian field](log-correlated-gaussian-field.md)
 
 ## Proof depends on
 
 - [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Continuum zero-boundary Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md)
-- [Log-correlated Gaussian field](log-correlated-gaussian-field-and-circle-average.md)
+- [Log-correlated Gaussian field](log-correlated-gaussian-field.md)
 
 ## Sources
 
 - B. Duplantier and S. Sheffield, *Liouville quantum gravity and KPZ*, Invent. Math. 185 (2011), 333–393, [Springer](https://doi.org/10.1007/s00222-010-0308-1), Section 3.1, Proposition 3.1 and Proposition 3.3.
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 1, Section 1.12, Proposition 1.58, and Chapter 2, Lemma 2.2.
+- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492); numbering as in arXiv:2404.16642v2, Chapter 1, Section 1.12, Proposition 1.58, and Chapter 2, Lemma 2.2.

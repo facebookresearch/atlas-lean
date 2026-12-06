@@ -10,13 +10,13 @@ Let $\lambda = \pi / 2$ under the Dirichlet normalization $(f, g)_\nabla = \frac
 
 ## Depends on
 
-- [Conformal invariance of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
+- [Conformal invariance of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-conformal-invariance.md)
 - [Domain Markov property of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-domain-markov-property.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](sle-phase-transitions-at-four-and-eight.md)
 
 ## Proof depends on
 
-- [Conformal invariance of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
+- [Conformal invariance of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-conformal-invariance.md)
 - [Domain Markov property of the continuum GFF](../../random-fields/gaussian-free-field/continuum-gff-domain-markov-property.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](sle-phase-transitions-at-four-and-eight.md)
 

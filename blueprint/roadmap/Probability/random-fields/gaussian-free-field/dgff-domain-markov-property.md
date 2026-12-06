@@ -11,9 +11,9 @@ Let $h$ be the zero-boundary discrete Gaussian free field on a finite connected 
 ## Proof depends on
 
 - [Discrete Gaussian free field on a finite graph with Dirichlet boundary](discrete-gaussian-free-field.md)
-- [Green-function covariance of the discrete GFF](dgff-domain-markov-and-green-covariance.md)
+- [Green-function covariance of the discrete GFF](dgff-green-function-covariance.md)
 
 ## Sources
 
 - S. Sheffield, *Gaussian free fields for mathematicians*, Probab. Theory Related Fields 139 (2007), 521–541, [Springer](https://doi.org/10.1007/s00440-006-0050-1), Section 4.1.
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 1, Section 1.1, Theorem 1.10.
+- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492); numbering as in arXiv:2404.16642v2, Chapter 1, Section 1.1, Theorem 1.10.

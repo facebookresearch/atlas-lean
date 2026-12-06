@@ -24,11 +24,11 @@ reflecting the Euclidean Jacobian $|\psi'|^2$ together with the $\varepsilon$-re
 
 ## Proof depends on
 
-- [Conformal invariance of the continuum GFF](../gaussian-free-field/continuum-gff-conformal-invariance-and-domain-markov.md)
+- [Conformal invariance of the continuum GFF](../gaussian-free-field/continuum-gff-conformal-invariance.md)
 - [Circle averages of the planar GFF](circle-average-process-of-the-gff.md)
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](kahane-gaussian-multiplicative-chaos-existence.md)
 
 ## Sources
 
 - B. Duplantier and S. Sheffield, *Liouville quantum gravity and KPZ*, Invent. Math. 185 (2011), 333–393, Proposition 2.1, [Springer](https://doi.org/10.1007/s00222-010-0308-1).
-- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 2, Section 2.6, Theorem 2.8.
+- N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge University Press (2025/2026), [Cambridge University Press](https://doi.org/10.1017/9781009405492); numbering as in arXiv:2404.16642v2, Chapter 2, Section 2.6, Theorem 2.8.
