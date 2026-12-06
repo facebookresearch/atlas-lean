@@ -33,13 +33,14 @@ private theorem periodic_exists (k : ℕ) (hk : 2 ≤ k) :
     ∃ w, BothLettersInfinite w ∧ w 0 = true ∧
       ∀ n, 1 ≤ n → letterPosition w false n = k * n - 1 := by
   apply (exists_word_letterPosition_eq_iff (fun n => k * n - 1)).2.mpr
-  refine ⟨fun n hn => ?_, by omega, (Set.finite_lt_nat 1).infinite_compl.mono ?_⟩
+  refine ⟨fun n hn => ?_, by omega,
+    (Set.infinite_of_forall_exists_gt (s := Set.Ici (1 : ℕ))
+      (fun n => ⟨n + 1, by simp, Nat.lt_succ_self n⟩)).mono ?_⟩
   · have hpos : 1 ≤ k * n := by nlinarith
     simp only [Nat.mul_add, Nat.mul_one]
     omega
   · intro n hn
-    change ¬ n < 1 at hn
-    replace hn : 1 ≤ n := by omega
+    change 1 ≤ n at hn
     have hpos : 1 ≤ k * n := by nlinarith
     refine ⟨hn, ?_⟩
     simp only [Nat.mul_add, Nat.mul_one]
@@ -141,10 +142,10 @@ private theorem sparse_exists :
       ∀ n, 1 ≤ n → letterPosition w false n = n ^ 2 := by
   apply (exists_word_letterPosition_eq_iff (fun n => n ^ 2)).2.mpr
   refine ⟨fun n hn => by nlinarith, by norm_num,
-    (Set.finite_lt_nat 1).infinite_compl.mono ?_⟩
+    (Set.infinite_of_forall_exists_gt (s := Set.Ici (1 : ℕ))
+      (fun n => ⟨n + 1, by simp, Nat.lt_succ_self n⟩)).mono ?_⟩
   intro n hn
-  change ¬ n < 1 at hn
-  replace hn : 1 ≤ n := by omega
+  change 1 ≤ n at hn
   refine ⟨hn, ?_⟩
   have hgap : n ^ 2 + 1 < (n + 1) ^ 2 := by nlinarith
   omega
