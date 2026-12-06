@@ -76,7 +76,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [CategoryWithHomology C]
   {K L K' L' : CochainComplex C ℤ} {f g : K ⟶ L} {f' g' : K' ⟶ L'}
 
-local notation "c" => ComplexShape.up ℤ
 
 /-- The upper truncation's inclusion is invertible strictly below its cut. -/
 theorem isIso_iotaTruncLE_f_of_lt (K : CochainComplex C ℤ) (b n : ℤ) (hn : n < b) :
@@ -136,7 +135,7 @@ theorem smartTruncLEHomotopyHom_iota
     letI := isIso_iotaTruncLE_f_of_lt L b m hm
     simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
   · rw [dif_neg hm]
-    by_cases hrel : c.Rel m n
+    by_cases hrel : (ComplexShape.up ℤ).Rel m n
     · have hn : b < n := by
         change m + 1 = n at hrel
         omega
@@ -145,7 +144,7 @@ theorem smartTruncLEHomotopyHom_iota
 
 /-- The upper component is zero in all degrees excluded by the cochain shape. -/
 theorem smartTruncLEHomotopyHom_zero (h : _root_.Homotopy f g) (b n m : ℤ)
-    (hrel : ¬ c.Rel m n) : smartTruncLEHomotopyHom h b n m = 0 := by
+    (hrel : ¬ (ComplexShape.up ℤ).Rel m n) : smartTruncLEHomotopyHom h b n m = 0 := by
   unfold smartTruncLEHomotopyHom
   split_ifs <;> simp only [h.zero n m hrel, comp_zero, zero_comp]
 
@@ -171,7 +170,7 @@ theorem pi_smartTruncGEHomotopyHom
     letI := isIso_piTruncGE_f_of_lt K b n hn
     simp only [← Category.assoc, IsIso.hom_inv_id, Category.id_comp]
   · rw [dif_neg hn]
-    by_cases hrel : c.Rel m n
+    by_cases hrel : (ComplexShape.up ℤ).Rel m n
     · have hm : m < b := by
         change m + 1 = n at hrel
         omega
@@ -180,7 +179,7 @@ theorem pi_smartTruncGEHomotopyHom
 
 /-- The lower component is zero in all degrees excluded by the cochain shape. -/
 theorem smartTruncGEHomotopyHom_zero (h : _root_.Homotopy f g) (b n m : ℤ)
-    (hrel : ¬ c.Rel m n) : smartTruncGEHomotopyHom h b n m = 0 := by
+    (hrel : ¬ (ComplexShape.up ℤ).Rel m n) : smartTruncGEHomotopyHom h b n m = 0 := by
   unfold smartTruncGEHomotopyHom
   split_ifs <;> simp only [h.zero n m hrel, comp_zero, zero_comp]
 
@@ -192,7 +191,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [CategoryWithHomology C]
   {K L : CochainComplex C ℤ} {f g : K ⟶ L}
 
-local notation "c" => ComplexShape.up ℤ
 
 /-- Canonical upper smart truncation preserves an arbitrary ambient cochain
 homotopy. The ambient complexes may be unbounded in both directions. -/
@@ -201,9 +199,12 @@ def smartTruncLE (h : _root_.Homotopy f g) (b : ℤ) :
   hom := CochainComplex.smartTruncLEHomotopyHom h b
   zero := CochainComplex.smartTruncLEHomotopyHom_zero h b
   comm n := by
+    letI : Mono ((L.ιTruncLE b).f n) := by
+      dsimp only [CochainComplex.ιTruncLE]
+      infer_instance
     apply (cancel_mono ((L.ιTruncLE b).f n)).1
-    rw [dNext_eq _ (show c.Rel n (n + 1) from rfl),
-      prevD_eq _ (show c.Rel (n - 1) n from by change n - 1 + 1 = n; omega)]
+    rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl),
+      prevD_eq _ (show (ComplexShape.up ℤ).Rel (n - 1) n from by change n - 1 + 1 = n; omega)]
     have hf := congr_hom (CochainComplex.ιTruncLE_naturality f b) n
     have hg := congr_hom (CochainComplex.ιTruncLE_naturality g b) n
     simp only [HomologicalComplex.comp_f] at hf hg
@@ -213,8 +214,8 @@ def smartTruncLE (h : _root_.Homotopy f g) (b : ℤ) :
       CochainComplex.smartTruncLEHomotopyHom_iota_assoc,
       ← Category.assoc, ← (K.ιTruncLE b).comm n (n + 1)]
     have hh := h.comm n
-    rw [dNext_eq _ (show c.Rel n (n + 1) from rfl),
-      prevD_eq _ (show c.Rel (n - 1) n from by change n - 1 + 1 = n; omega)] at hh
+    rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl),
+      prevD_eq _ (show (ComplexShape.up ℤ).Rel (n - 1) n from by change n - 1 + 1 = n; omega)] at hh
     simpa only [Preadditive.comp_add, Category.assoc] using
       congrArg (fun z => (K.ιTruncLE b).f n ≫ z) hh
 
@@ -225,9 +226,12 @@ def smartTruncGE (h : _root_.Homotopy f g) (b : ℤ) :
   hom := CochainComplex.smartTruncGEHomotopyHom h b
   zero := CochainComplex.smartTruncGEHomotopyHom_zero h b
   comm n := by
+    letI : Epi ((K.πTruncGE b).f n) := by
+      dsimp only [CochainComplex.πTruncGE]
+      infer_instance
     apply (cancel_epi ((K.πTruncGE b).f n)).1
-    rw [dNext_eq _ (show c.Rel n (n + 1) from rfl),
-      prevD_eq _ (show c.Rel (n - 1) n from by change n - 1 + 1 = n; omega)]
+    rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl),
+      prevD_eq _ (show (ComplexShape.up ℤ).Rel (n - 1) n from by change n - 1 + 1 = n; omega)]
     have hf := congr_hom (CochainComplex.πTruncGE_naturality f b) n
     have hg := congr_hom (CochainComplex.πTruncGE_naturality g b) n
     simp only [HomologicalComplex.comp_f] at hf hg
@@ -237,8 +241,8 @@ def smartTruncGE (h : _root_.Homotopy f g) (b : ℤ) :
       ← Category.assoc, CochainComplex.pi_smartTruncGEHomotopyHom,
       Category.assoc, (L.πTruncGE b).comm (n - 1) n]
     have hh := h.comm n
-    rw [dNext_eq _ (show c.Rel n (n + 1) from rfl),
-      prevD_eq _ (show c.Rel (n - 1) n from by change n - 1 + 1 = n; omega)] at hh
+    rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl),
+      prevD_eq _ (show (ComplexShape.up ℤ).Rel (n - 1) n from by change n - 1 + 1 = n; omega)] at hh
     simpa only [Preadditive.add_comp, Category.assoc] using
       congrArg (fun z => z ≫ (L.πTruncGE b).f n) hh
 
@@ -260,13 +264,15 @@ theorem pi_smartTruncGE_hom (h : _root_.Homotopy f g) (b n m : ℤ) :
 theorem smartTruncLE_hom_target_boundary (h : _root_.Homotopy f g) (b n : ℤ) :
     (h.smartTruncLE b).hom n b = 0 := by
   change CochainComplex.smartTruncLEHomotopyHom h b n b = 0
-  simp only [CochainComplex.smartTruncLEHomotopyHom, lt_self_iff_false, dif_neg]
+  unfold CochainComplex.smartTruncLEHomotopyHom
+  exact dite_eq_right (lt_irrefl b)
 
 /-- The component of the lower homotopy at its lower source boundary is zero. -/
 theorem smartTruncGE_hom_source_boundary (h : _root_.Homotopy f g) (b m : ℤ) :
     (h.smartTruncGE b).hom b m = 0 := by
   change CochainComplex.smartTruncGEHomotopyHom h b b m = 0
-  simp only [CochainComplex.smartTruncGEHomotopyHom, lt_self_iff_false, dif_neg]
+  unfold CochainComplex.smartTruncGEHomotopyHom
+  exact dite_eq_right (lt_irrefl b)
 
 end Homotopy
 
@@ -285,6 +291,9 @@ theorem smartTruncLE_hom_naturality
     (cut n m : ℤ) :
     (truncLEMap a cut).f n ≫ (h'.smartTruncLE cut).hom n m =
       (h.smartTruncLE cut).hom n m ≫ (truncLEMap b cut).f m := by
+  letI : Mono ((L'.ιTruncLE cut).f m) := by
+    dsimp only [CochainComplex.ιTruncLE]
+    infer_instance
   apply (cancel_mono ((L'.ιTruncLE cut).f m)).1
   have ha := congr_hom (ιTruncLE_naturality a cut) n
   have hb := congr_hom (ιTruncLE_naturality b cut) m
@@ -303,6 +312,9 @@ theorem smartTruncGE_hom_naturality
     (cut n m : ℤ) :
     (truncGEMap a cut).f n ≫ (h'.smartTruncGE cut).hom n m =
       (h.smartTruncGE cut).hom n m ≫ (truncGEMap b cut).f m := by
+  letI : Epi ((K.πTruncGE cut).f n) := by
+    dsimp only [CochainComplex.πTruncGE]
+    infer_instance
   apply (cancel_epi ((K.πTruncGE cut).f n)).1
   have ha := congr_hom (πTruncGE_naturality a cut) n
   have hb := congr_hom (πTruncGE_naturality b cut) m
