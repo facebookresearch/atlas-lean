@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ZeckendorfDigitSumVariationZeckMarkovPathLaw.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d680f042c9cee7fdfac0b0ca80c26003b854079c9ac21bb028f1dfb90d6f7bbf", "rationale": "Moved `zeckMarkovPath` from WantedExt/NumberTheory/ZeckendorfDigitSumVariationWanted.lean when `zeckMarkovPath_law` was proved, preserving their names, definitions and statements."}
+  ]
+}
