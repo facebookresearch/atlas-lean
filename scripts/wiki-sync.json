@@ -22003,6 +22003,7 @@
 "Cslib.Algorithms.Lean.LabelSetAlignment.scoreTable_zero_row": "fd8380c18d7c34b8",
 "Cslib.Algorithms.Lean.LabelSetAlignment.traceback": "f7595d73631eb236",
 "Cslib.Algorithms.Lean.LabelSetAlignment.traceback_correct": "d00b852599595026",
+"Cslib.Algorithms.Lean.LazyButterfly.correctness": "96078925800dd537",
 "Cslib.Algorithms.Lean.LazyCooleyTukeyButterfly.Registers": "1c71f8f23fb5563e",
 "Cslib.Algorithms.Lean.LazyCooleyTukeyButterfly.butterfly": "d5d7c7c2adc655e2",
 "Cslib.Algorithms.Lean.LazyCooleyTukeyButterfly.butterfly_correct": "21314632fd6444f6",
