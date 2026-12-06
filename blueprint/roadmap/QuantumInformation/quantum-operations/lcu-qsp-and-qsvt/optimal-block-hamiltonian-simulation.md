@@ -12,11 +12,11 @@ Combine the even real polynomial $\frac{\varepsilon}{6}$-approximating $\cos(\al
 
 ## Depends on
 
-- [Jacobi–Anger expansion and optimal QSVT Hamiltonian simulation](jacobi-anger-expansion-and-optimal-qsvt-hamiltonian-simulation.md)
+- [Jacobi–Anger polynomial approximation of cosine and sine](jacobi-anger-expansion-and-optimal-qsvt-hamiltonian-simulation.md)
 
 ## Proof depends on
 
-- [Jacobi–Anger expansion and optimal QSVT Hamiltonian simulation](jacobi-anger-expansion-and-optimal-qsvt-hamiltonian-simulation.md)
+- [Jacobi–Anger polynomial approximation of cosine and sine](jacobi-anger-expansion-and-optimal-qsvt-hamiltonian-simulation.md)
 - [Robust oblivious amplitude amplification](robust-oblivious-amplitude-amplification.md)
 
 ## Sources

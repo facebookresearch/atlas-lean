@@ -5,7 +5,8 @@ Szegedy quantum walks and discriminant spectral mapping, quantum walk search spe
 - [Szegedy quantum walk operator](szegedy-quantum-walk-operator.md)
 - [Szegedy discriminant spectral mapping theorem](szegedy-spectral-mapping-theorem.md)
 - [Phase gap of the Szegedy walk](szegedy-walk-phase-gap.md)
-- [Quantum walk marked-element detection and quadratic hitting-time speedup](quantum-walk-detection-and-hitting-time-speedup.md)
+- [Quantum walk detection of a marked state within the quantum hitting time](quantum-walk-detection-and-hitting-time-speedup.md)
+- [Quantum $\varepsilon$-error hitting time is the square root of the classical one](quantum-hitting-time-is-the-square-root-of-the-classical-hitting-time.md)
 - [Magniez–Nayak–Roland–Santha quantum walk search](mnrs-quantum-walk-search.md)
 - [Harrow–Hassidim–Lloyd (HHL) quantum linear systems algorithm](hhl-quantum-linear-systems-algorithm.md)
 - [No relativizing quantum linear systems algorithm beats linear condition-number scaling](condition-number-lower-bound-for-quantum-linear-systems.md)
@@ -13,7 +14,9 @@ Szegedy quantum walks and discriminant spectral mapping, quantum walk search spe
 - [Quantum adiabatic evolution and instantaneous spectral gap](quantum-adiabatic-evolution-and-instantaneous-spectral-gap.md)
 - [Rigorous quantum adiabatic theorem and inverse-gap-squared scaling](rigorous-quantum-adiabatic-theorem-and-gap-scaling.md)
 - [Spectral gap of the adiabatic Grover Hamiltonian](adiabatic-unstructured-search-and-local-schedule-speedup.md)
-- [Linear versus local schedules for adiabatic search](adiabatic-search-schedules.md)
+- [Adiabatic search with the linear schedule takes time of order N](adiabatic-search-schedules.md)
+- [Adiabatic search with a gap-adapted schedule takes time of order the square root of N](adiabatic-search-with-a-gap-adapted-schedule.md)
+- [Roland–Cerf local adiabatic search time](roland-cerf-local-adiabatic-search.md)
 
 ## Related topics
 

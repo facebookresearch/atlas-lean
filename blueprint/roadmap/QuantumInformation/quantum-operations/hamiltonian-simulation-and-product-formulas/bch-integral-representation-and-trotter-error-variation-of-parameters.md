@@ -31,4 +31,4 @@ Differentiate $f(s) = e^{isH} S(s)$ on $[0, t]$: $f'(s) = e^{isH}(S'(s) + i H S(
 
 ## Sources
 
-- A. M. Childs, Y. Su, M. C. Tran, N. Wiebe and S. Zhu, *Theory of Trotter error with commutator scaling*, Phys. Rev. X 11 (2021), 011020, Section III, Lemma 1 (the variation-of-parameters formula, numbered as in arXiv:1912.08854). <https://doi.org/10.1103/PhysRevX.11.011020>
+- A. M. Childs, Y. Su, M. C. Tran, N. Wiebe and S. Zhu, *Theory of Trotter error with commutator scaling*, Phys. Rev. X 11 (2021), 011020, Appendix A, Lemma A.1 (the variation-of-parameters formula; Section II.B, Lemma 1 in arXiv:1912.08854). <https://doi.org/10.1103/PhysRevX.11.011020>

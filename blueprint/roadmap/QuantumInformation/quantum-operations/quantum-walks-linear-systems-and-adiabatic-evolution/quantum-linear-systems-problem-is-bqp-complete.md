@@ -10,15 +10,15 @@ Deciding whether $\langle x | M | x \rangle \ge 2/3$ or $\le 1/3$ for $O(1)$-spa
 
 ## Proof sketch
 
-The clock construction above encodes an arbitrary $T$-gate circuit in a linear system with $\kappa = O(T)$ whose solution carries the circuit's output with constant probability.
+Harrow, Hassidim and Lloyd's clock construction encodes an arbitrary $T$-gate circuit in a linear system with $\kappa = O(T)$ whose solution carries the circuit's output with constant probability.
 
 ## Depends on
 
-- [Condition-number lower bound and BQP-completeness of quantum linear systems](condition-number-lower-bound-for-quantum-linear-systems.md)
+- [No relativizing quantum linear systems algorithm beats linear condition-number scaling](condition-number-lower-bound-for-quantum-linear-systems.md)
 
 ## Proof depends on
 
-- [Condition-number lower bound and BQP-completeness of quantum linear systems](condition-number-lower-bound-for-quantum-linear-systems.md)
+- [No relativizing quantum linear systems algorithm beats linear condition-number scaling](condition-number-lower-bound-for-quantum-linear-systems.md)
 
 ## Sources
 

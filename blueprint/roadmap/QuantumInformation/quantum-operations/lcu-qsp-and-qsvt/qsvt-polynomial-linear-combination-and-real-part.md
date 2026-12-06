@@ -8,7 +8,7 @@ Let $U$ be an $(\alpha, 0)$ block encoding of a Hermitian operator $H$ on a fini
 
 ## Proof sketch
 
-By Part 2 of the QSP theorem, any bounded real definite-parity polynomial $P$ is the real part of a QSP-achievable complex polynomial $P_{\mathbb{C}}$ with phase sequence $\Phi$. Negating the phases gives $U_{-\Phi}$ implementing $P_{\mathbb{C}}^*$, so the symmetric two-term LCU $\frac{1}{2}(U_\Phi + U_{-\Phi})$ implements $\frac{1}{2}(P_{\mathbb{C}} + P_{\mathbb{C}}^*) = P$ with $\ell_1$-weight $1$.
+By Gilyén–Su–Low–Wiebe's Theorem 5 on real polynomials achievable by QSP, any bounded real definite-parity polynomial $P$ is the real part of a QSP-achievable complex polynomial $P_{\mathbb{C}}$ with phase sequence $\Phi$. Negating the phases gives $U_{-\Phi}$ implementing $P_{\mathbb{C}}^*$, so the symmetric two-term LCU $\frac{1}{2}(U_\Phi + U_{-\Phi})$ implements $\frac{1}{2}(P_{\mathbb{C}} + P_{\mathbb{C}}^*) = P$ with $\ell_1$-weight $1$.
 
 ## Depends on
 
@@ -18,8 +18,9 @@ By Part 2 of the QSP theorem, any bounded real definite-parity polynomial $P$ is
 ## Proof depends on
 
 - [Quantum signal processing (QSP) theorem](quantum-signal-processing-theorem.md)
+- [Real polynomials achievable by quantum signal processing](qsp-achievable-real-polynomials.md)
 - [Linear combination of block-encodings lemma](lcu-block-encoding-lemma.md)
 
 ## Sources
 
-- A. Gilyén, Y. Su, G. H. Low and N. Wiebe, *Quantum singular value transformation and beyond: exponential improvements for quantum matrix arithmetics*, Proc. 51st Annual ACM STOC (2019), 193–204 (full version arXiv:1806.01838v1, Corollary 18 and Theorem 56). <https://doi.org/10.1145/3313276.3316366>
+- A. Gilyén, Y. Su, G. H. Low and N. Wiebe, *Quantum singular value transformation and beyond: exponential improvements for quantum matrix arithmetics*, Proc. 51st Annual ACM STOC (2019), 193–204 (full version arXiv:1806.01838v1, Corollary 18). <https://doi.org/10.1145/3313276.3316366>
