@@ -73,8 +73,9 @@ attribute [local instance] isProbabilityMeasure_unitIcc
 
 /-! ### The uniform law at a price -/
 
-/-- **Refusal probability of a uniform buyer.** For `v` uniform on `[0, 1]` and every real price
-`p`, `P(v < p) = max 0 (min p 1)`. -/
+/-- **Refusal probability of a uniform buyer.** For a value `v` uniform on `[0, 1]` (Lebesgue
+measure restricted to `[0, 1]`) and every real price `p`, `P(v < p) = max 0 (min p 1)`: a price
+`p ≤ 0` is never refused and a price `p ≥ 1` is refused almost surely. -/
 theorem uniformIcc_real_Iio (p : ℝ) :
     (volume.restrict (Icc (0 : ℝ) 1)).real (Iio p) = max 0 (min p 1) := by
   have hset : Iic p ∩ Icc (0 : ℝ) 1 = Icc 0 (min p 1) := by
@@ -82,8 +83,9 @@ theorem uniformIcc_real_Iio (p : ℝ) :
   rw [measureReal_def, measure_congr Iio_ae_eq_Iic, ← measureReal_def,
     measureReal_restrict_apply measurableSet_Iic, hset, Real.volume_real_Icc, sub_zero, max_comm]
 
-/-- **Acceptance probability of a uniform buyer.** For `v` uniform on `[0, 1]` and every real
-price `p`, `P(v ≥ p) = 1 - max 0 (min p 1)`; a value equal to the price accepts. -/
+/-- **Acceptance probability of a uniform buyer.** For a value `v` uniform on `[0, 1]` and every
+real price `p`, `P(v ≥ p) = 1 - max 0 (min p 1)`; a value equal to the price accepts, and a price
+above `1` is accepted with probability `0`. -/
 theorem uniformIcc_real_Ici (p : ℝ) :
     (volume.restrict (Icc (0 : ℝ) 1)).real (Ici p) = 1 - max 0 (min p 1) := by
   rw [← uniformIcc_real_Iio, ← compl_Iio, measureReal_compl measurableSet_Iio, probReal_univ]
@@ -134,10 +136,12 @@ private theorem uniformTwo_revenue_of_lt {σ : Equiv.Perm (Fin 2)} {i j : Fin 2}
 
 /-! ### The sequential posted-price benchmark -/
 
-/-- **No sequential posted price earns more than `25 / 64`.** For two independent `U[0, 1]` buyers,
-every order `σ` and every price vector `p ≥ 0` give expected revenue at most `25 / 64`. Prices above
-`1` are allowed and are never accepted. The two-uniform calculation is part of exercise 2.4 of Unit
-2 of the course *Simple versus optimal mechanisms*
+/-- **No sequential posted price earns more than `25 / 64`.** For two buyers with independent values
+uniform on `[0, 1]` (the product of two copies of Lebesgue measure restricted to `[0, 1]`), every
+order `σ` and every price vector `p ≥ 0`, fixed before the values are drawn and with each buyer
+offered once (a value equal to its price buys), give expected revenue at most `25 / 64`. Prices
+above the support `[0, 1]` are allowed and are never accepted. The two-uniform calculation is part
+of exercise 2.4 of Unit 2 of the course *Simple versus optimal mechanisms*
 (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`); the Lean
 statement covers both orders and every nonnegative price vector. -/
 theorem uniformTwo_sequentialPostedPriceRevenue_le (σ : Equiv.Perm (Fin 2)) {p : Fin 2 → ℝ}
@@ -155,20 +159,25 @@ theorem uniformTwo_sequentialPostedPriceRevenue_le (σ : Equiv.Perm (Fin 2)) {p 
   · exact key 0 1 (by decide) h
   · exact key 1 0 (by decide) h
 
-/-- **The offers `5 / 8` then `1 / 2` earn `25 / 64`.** Offering `5 / 8` to buyer `0` and then
-`1 / 2` to buyer `1` earns `5 / 8 · 3 / 8 + 5 / 8 · 1 / 2 · 1 / 2 = 25 / 64`. These offers are those
-of the worked solution to exercise 2.4 of Unit 2 of the course *Simple versus optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`). -/
+/-- **The offers `5 / 8` then `1 / 2` earn `25 / 64`.** For two buyers with independent values
+uniform on `[0, 1]` (the product of two copies of Lebesgue measure restricted to `[0, 1]`), offering
+`5 / 8` to buyer `0` and then, if buyer `0` refuses, `1 / 2` to buyer `1` (index order; a value
+equal to the price buys) earns `5 / 8 · 3 / 8 + 5 / 8 · 1 / 2 · 1 / 2 = 25 / 64`. These offers are
+those of the worked solution to exercise 2.4 of Unit 2 of the course *Simple versus optimal
+mechanisms* (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`).
+-/
 theorem uniformTwo_sequentialPostedPriceRevenue_offers :
     sequentialPostedPriceRevenue νU 1 ![5 / 8, 1 / 2] = 25 / 64 := by
   rw [uniformTwo_revenue_of_lt (i := 0) (j := 1) (by decide) (by decide)]
   norm_num
 
-/-- **The maximizing offers in index order.** In the order that offers buyer `0` first, a price
-vector `p ≥ 0` earns exactly `25 / 64` if and only if `p 0 = 5 / 8` and `p 1 = 1 / 2`. The maximizer
-is the one of the worked solution to exercise 2.4 of Unit 2 of the course *Simple versus optimal
-mechanisms* (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`);
-uniqueness is proved here. -/
+/-- **The maximizing offers in index order.** For two buyers with independent values uniform on
+`[0, 1]` (the product of two copies of Lebesgue measure restricted to `[0, 1]`), in the order that
+offers buyer `0` first, a price vector `p ≥ 0` earns exactly `25 / 64` if and only if `p 0 = 5 / 8`
+and `p 1 = 1 / 2`. The maximizer is the one of the worked solution to exercise 2.4 of Unit 2 of the
+course *Simple versus optimal mechanisms*
+(`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`); uniqueness
+is proved here. -/
 theorem uniformTwo_sequentialPostedPriceRevenue_eq_iff {p : Fin 2 → ℝ} (hp : ∀ i, 0 ≤ p i) :
     sequentialPostedPriceRevenue νU 1 p = 25 / 64 ↔ p 0 = 5 / 8 ∧ p 1 = 1 / 2 := by
   rw [uniformTwo_revenue_of_lt (i := 0) (j := 1) (by decide) (by decide),
@@ -197,10 +206,13 @@ theorem uniformTwo_sequentialPostedPriceRevenue_eq_iff {p : Fin 2 → ℝ} (hp :
     rw [ha_def, hb_def, h0, h1]
     norm_num
 
-/-- **The sequential posted-price benchmark of two uniform buyers is `25 / 64`**, the supremum over
-both orders and all nonnegative price vectors, attained by `5 / 8` then `1 / 2`. The value `25 / 64`
-is the one computed in exercise 2.4 of Unit 2 of the course *Simple versus optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`). -/
+/-- **The sequential posted-price benchmark is `25 / 64` for two buyers with independent values
+uniform on `[0, 1]` (the product of two copies of Lebesgue measure restricted to `[0, 1]`)**: the
+supremum of the expected revenue over both orders and all nonnegative price vectors, each buyer
+offered once and a value equal to its price buying, attained by `5 / 8` then `1 / 2`. The value
+`25 / 64` is the one computed in exercise 2.4 of Unit 2 of the course *Simple versus optimal
+mechanisms* (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`).
+-/
 theorem uniformTwo_sequentialPostedPriceBenchmark :
     sequentialPostedPriceBenchmark νU = ENNReal.ofReal (25 / 64) := by
   refine le_antisymm (iSup₂_le fun x hx => ENNReal.ofReal_le_ofReal
@@ -212,11 +224,12 @@ theorem uniformTwo_sequentialPostedPriceBenchmark :
 
 /-! ### The anonymous reserve benchmark -/
 
-/-- **The anonymous reserve benchmark of two uniform buyers is `5 / 12`**: the supremum over
-reserves `r ≥ 0` of the expected revenue of the second-price auction with reserve `r`, attained at
-`r = 1 / 2` (`uniformTwoReserveRevenue_half`). This reuses the existing reserve-revenue results of
-`UniformTwoReserve` (`uniformTwoReserveRevenue_half`, `uniformTwoReserveRevenue_le`); only the
-passage to the extended benchmark is new here. -/
+/-- **The anonymous reserve benchmark is `5 / 12` for two buyers with independent values uniform on
+`[0, 1]` (the product of two copies of Lebesgue measure restricted to `[0, 1]`)**: the supremum over
+reserves `r ≥ 0` of the expected revenue of the second-price auction with reserve `r` (a bid equal
+to the reserve sells), attained at `r = 1 / 2` (`uniformTwoReserveRevenue_half`). This reuses the
+existing reserve-revenue results of `UniformTwoReserve` (`uniformTwoReserveRevenue_half`,
+`uniformTwoReserveRevenue_le`); only the passage to the extended benchmark is new here. -/
 theorem uniformTwo_anonymousReserveBenchmark :
     anonymousReserveBenchmark νU = ENNReal.ofReal (5 / 12) := by
   have hAP : anonymousPricingBenchmark νU ≠ ⊤ :=
@@ -228,8 +241,9 @@ theorem uniformTwo_anonymousReserveBenchmark :
   · rw [← uniformTwoReserveRevenue_half]
     exact ofReal_integral_reserveReceipt_le_benchmark _ (by norm_num)
 
-/-- **The anonymous reserve beats every sequential posted price for two uniform buyers**: the
-sequential posted-price benchmark `25 / 64` is strictly below the anonymous reserve benchmark
+/-- **The anonymous reserve beats every sequential posted price for two buyers with independent
+values uniform on `[0, 1]` (the product of two copies of Lebesgue measure restricted to `[0, 1]`)**:
+the sequential posted-price benchmark `25 / 64` is strictly below the anonymous reserve benchmark
 `5 / 12`. This is the comparison asked for in exercise 2.4 of Unit 2 of the course *Simple versus
 optimal mechanisms*
 (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`); the
@@ -243,12 +257,12 @@ theorem uniformTwo_sequentialPostedPriceBenchmark_lt_anonymousReserveBenchmark :
 /-! ### Neither benchmark dominates the other -/
 
 /-- **Neither the sequential posted-price benchmark nor the anonymous reserve benchmark dominates
-the other** over independent probability laws for two buyers. For two `U[0, 1]` buyers the anonymous
-reserve benchmark is strictly larger (`5 / 12 > 25 / 64`). For the capped equal-revenue buyer with
-cap `4` together with a buyer of value `1`, the sequential posted-price benchmark is strictly
-larger: at least `7 / 4`, against an anonymous reserve benchmark of `1`
-(`cappedEqualRevenue_exact_benchmarks`). The two directions are the two parts of exercise 2.4 of
-Unit 2 of the course *Simple versus optimal mechanisms*
+the other** over independent probability laws for two buyers. For two buyers with independent values
+uniform on `[0, 1]` the anonymous reserve benchmark is strictly larger (`5 / 12 > 25 / 64`). For the
+capped equal-revenue buyer with cap `4` together with an independent buyer of value `1`, the
+sequential posted-price benchmark is strictly larger: at least `7 / 4`, against an anonymous reserve
+benchmark of `1` (`cappedEqualRevenue_exact_benchmarks`). The two directions are the two parts of
+exercise 2.4 of Unit 2 of the course *Simple versus optimal mechanisms*
 (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`). The second
 direction is the existing capped equal-revenue instance of `CappedEqualRevenue` at cap `4`, not a
 new calculation; the first is the two-uniform calculation of this file. -/
