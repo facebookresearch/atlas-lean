@@ -1,6 +1,9 @@
 # Maximum-Entropy Rounding for Metric TSP
 
 - [Spanning tree polytope of a connected graph](spanning-tree-polytope.md)
+- [Subset Count](subset-count.md)
+- [Aggregate Count](aggregate-count.md)
+- [Is Homogeneous](is-homogeneous.md)
 - [Strongly Rayleigh probability measures on subsets of a ground set](strongly-rayleigh-measure.md)
 - [Subtour elimination LP of a metric TSP instance](subtour-elimination-lp.md)
 - [T-joins and the T-join dominant polyhedron](t-join-dominant.md)
