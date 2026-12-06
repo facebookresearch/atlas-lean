@@ -24,13 +24,13 @@ $$\hat\varphi = \tfrac14 k^{(1)} + \tfrac12 k^{(2)},$$
 
 and a pair is assigned degree $d \ge 1$ when $\hat\varphi \in [2^{-d-3/2}, 2^{-d-1/2})$, using KING's bounds; $\hat\varphi \ge 2^{-3/2}$ indicates duplicates or monozygotic twins. To offset IBD segments shorter than the detection minimum, a constant $0.00138$ (one quarter of the width of KING's sixth-degree interval) is added to $\hat\varphi$.
 
-## Depends on
-
-- [Kinship in the gene-dropping model](../../../quantitative-genetics/gene-dropping-and-identity-by-descent/ibd-model-kinship.md)
-
 ## Expansion
 
 Under IBD at a site the two samples' shared haplotype carries the same allele, so a genotype pair $(00, 11)$ or $(11, 00)$ certifies non-IBD up to genotyping error; every other pair is compatible with sharing one haplotype. Long runs free of opposite homozygotes are therefore candidate IBD1-or-IBD2 regions. Unrelated pairs produce such runs only over short distances, at a rate governed by allele frequencies and marker density, which is why a centimorgan minimum is imposed. For IBD2, any homozygote–heterozygote or opposite-homozygote mismatch breaks the identical-genotype requirement; the symmetric differences of the homozygote sets capture exactly the sites where the two genotypes differ (two heterozygotes appear in neither set). Kinship is the probability that random alleles drawn one from each sample are IBD, which equals $\tfrac14$ on IBD1 stretches and $\tfrac12$ on IBD2 stretches, giving $\hat\varphi$. Encoding each window's sets as 64-bit words turns unions, intersections and symmetric differences into bitwise OR, AND and XOR, and $|W_i|$ into a popcount, which makes all-pairs analysis fast.
+
+Statement prerequisites:
+
+- [Kinship in the gene-dropping model](../../../quantitative-genetics/gene-dropping-and-identity-by-descent/ibd-model-kinship.md)
 
 ## Sources
 
