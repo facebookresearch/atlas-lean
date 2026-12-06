@@ -216,44 +216,68 @@ theorem mapInjectiveResolution_Qh_reader {Y : C}
         𝟙 _ := by
     rw [hi]
     exact DerivedCategory.Qh.map_id _
-  have hfactor := congrArg
-    (fun k ↦ k ≫ DerivedCategory.Qh.map
-      ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
-        (F.mapInjectiveResolutionTo I J)))
-    (F.mapDerivedCategoryFactorsh_hom_app I.cochainComplex)
-  rw [hiQ] at hfactor
-  simp only [Category.assoc] at hfactor
-  rw [Category.id_comp] at hfactor
-  change F.mapDerivedCategoryFactorsh.hom.app
-      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
-        DerivedCategory.Qh.map
-          ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
-            (F.mapInjectiveResolutionTo I J)) =
-    F.mapDerivedCategory.map (eC.hom.app I.cochainComplex) ≫
-      F.mapDerivedCategoryFactors.hom.app I.cochainComplex ≫
-        eD.inv.app ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
-          DerivedCategory.Qh.map
-            ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
-              (F.mapInjectiveResolutionTo I J)) at hfactor
-  have hq := eD.inv.naturality (F.mapInjectiveResolutionTo I J)
-  change DerivedCategory.Q.map (F.mapInjectiveResolutionTo I J) ≫
-      eD.inv.app J.cochainComplex =
-    eD.inv.app ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
-      DerivedCategory.Qh.map
-        ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
-          (F.mapInjectiveResolutionTo I J)) at hq
-  rw [← hq] at hfactor
-  have haug := congrArg
-    (fun k ↦ F.mapDerivedCategory.map (eC.hom.app I.cochainComplex) ≫ k ≫
-      eD.inv.app J.cochainComplex) (F.mapInjectiveResolution_augmentation_reader I J)
-  simp only [Category.assoc] at haug
-  have hmap := congrArg
-    (fun k ↦ k ≫ (F.mapDerivedCategorySingleFunctor 0).hom.app Y ≫
-      DerivedCategory.Q.map J.ι' ≫ eD.inv.app J.cochainComplex)
+  let q := (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
+    (F.mapInjectiveResolutionTo I J)
+  let qh := DerivedCategory.Qh.map q
+  let a := F.mapDerivedCategory.map (eC.hom.app I.cochainComplex)
+  let b := F.mapDerivedCategoryFactors.hom.app I.cochainComplex
+  let c := eD.inv.app ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex)
+  let qQ := DerivedCategory.Q.map (F.mapInjectiveResolutionTo I J)
+  let r := eD.inv.app J.cochainComplex
+  let s := F.mapDerivedCategory.map (CategoryTheory.inv (DerivedCategory.Q.map I.ι'))
+  let t := (F.mapDerivedCategorySingleFunctor 0).hom.app Y
+  let j := DerivedCategory.Q.map J.ι'
+  let m := F.mapDerivedCategory.map
+    (eC.hom.app I.cochainComplex ≫ CategoryTheory.inv (DerivedCategory.Q.map I.ι'))
+  have hfactor₀ :
+      F.mapDerivedCategoryFactorsh.hom.app
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I.cochainComplex) =
+          a ≫ b ≫ c :=
+    (F.mapDerivedCategoryFactorsh_hom_app I.cochainComplex).trans
+      ((congrArg (fun k ↦ a ≫ b ≫ c ≫ k) hiQ).trans
+        (congrArg (fun k ↦ a ≫ b ≫ k) (Category.comp_id c)))
+  have hfactor :
+      F.mapDerivedCategoryFactorsh.hom.app
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I.cochainComplex) ≫ qh =
+          a ≫ b ≫ c ≫ qh :=
+    (congrArg (fun k ↦ k ≫ qh) hfactor₀).trans
+      ((Category.assoc a (b ≫ c) qh).trans
+        (congrArg (fun k ↦ a ≫ k) (Category.assoc b c qh)))
+  have hq : c ≫ qh = qQ ≫ r :=
+    (eD.inv.naturality (F.mapInjectiveResolutionTo I J)).symm
+  have hfactor' :
+      F.mapDerivedCategoryFactorsh.hom.app
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I.cochainComplex) ≫ qh =
+          a ≫ b ≫ qQ ≫ r :=
+    hfactor.trans (congrArg (fun k ↦ a ≫ b ≫ k) hq)
+  have haug : b ≫ qQ = s ≫ t ≫ j :=
+    F.mapInjectiveResolution_augmentation_reader I J
+  have hreader : a ≫ b ≫ qQ ≫ r = a ≫ s ≫ t ≫ j ≫ r :=
+    (congrArg (fun k ↦ a ≫ k) (Category.assoc b qQ r).symm).trans
+      ((congrArg (fun k ↦ a ≫ k ≫ r) haug).trans
+        ((congrArg (fun k ↦ a ≫ k) (Category.assoc s (t ≫ j) r)).trans
+          (congrArg (fun k ↦ a ≫ s ≫ k) (Category.assoc t j r))))
+  have hmap : a ≫ s = m :=
     (F.mapDerivedCategory.map_comp (eC.hom.app I.cochainComplex)
       (CategoryTheory.inv (DerivedCategory.Q.map I.ι'))).symm
-  simp only [Category.assoc] at hmap
-  simpa only [Functor.mapHomotopyCategoryFactors_hom_app, Category.id_comp] using
-    hfactor.trans (haug.trans hmap)
+  have hmap' : a ≫ s ≫ t ≫ j ≫ r = m ≫ t ≫ j ≫ r :=
+    (Category.assoc a s (t ≫ j ≫ r)).symm.trans
+      (congrArg (fun k ↦ k ≫ t ≫ j ≫ r) hmap)
+  have hquot :
+      (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app I.cochainComplex ≫ q = q :=
+    (congrArg (fun k ↦ k ≫ q)
+      (Functor.mapHomotopyCategoryFactors_hom_app F I.cochainComplex)).trans
+        (Category.id_comp q)
+  have hleft :
+      F.mapDerivedCategoryFactorsh.hom.app
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
+        DerivedCategory.Qh.map
+          ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app I.cochainComplex ≫ q) =
+      F.mapDerivedCategoryFactorsh.hom.app
+        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I.cochainComplex) ≫ qh :=
+    congrArg (fun k ↦ F.mapDerivedCategoryFactorsh.hom.app
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
+        DerivedCategory.Qh.map k) hquot
+  exact hleft.trans (hfactor'.trans (hreader.trans hmap'))
 
 end CategoryTheory.Functor

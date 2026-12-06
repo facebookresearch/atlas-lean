@@ -437,26 +437,23 @@ theorem rightDerivedObjIso_naturality (n : ℕ) :
       ((J.isoRightDerivedObj G n).hom ≫ (homologyData.{w} Z J n).homologyIso.hom) =
     ((I.isoRightDerivedObj G n).hom ≫ (homologyData.{w} Z I n).homologyIso.hom) ≫
       AddCommGrpCat.ofHom ((Ext.mk₀.{w} f).postcomp Z (add_zero n))
-  calc
-    _ = (I.isoRightDerivedObj G n).hom ≫ ShortComplex.homologyMap θ ≫
-        (homologyData.{w} Z J n).homologyIso.hom := by
-      calc
-        _ = (I.isoRightDerivedObj G n).hom ≫ (ShortComplex.homologyMap θ ≫
-            ((J.isoRightDerivedObj G n).inv ≫
-              ((J.isoRightDerivedObj G n).hom ≫
-                (homologyData.{w} Z J n).homologyIso.hom))) :=
-          (Category.assoc _ _ _).trans
-            (congrArg (fun a ↦ (I.isoRightDerivedObj G n).hom ≫ a)
-              (Category.assoc _ _ _))
-        _ = _ := congrArg
-          (fun a ↦ (I.isoRightDerivedObj G n).hom ≫ ShortComplex.homologyMap θ ≫ a) hcancel
-    _ = ((I.isoRightDerivedObj G n).hom ≫ (homologyData.{w} Z I n).homologyIso.hom) ≫
-        AddCommGrpCat.ofHom ((Ext.mk₀.{w} f).postcomp Z (add_zero n)) := by
-      have hnat := congrArg (fun a ↦ (I.isoRightDerivedObj G n).hom ≫ a) hhom
-      have hH := congrArg
-        (fun a ↦ (I.isoRightDerivedObj G n).hom ≫
-          (homologyData.{w} Z I n).homologyIso.hom ≫ a) hφH
-      exact hnat.trans (hH.trans (Category.assoc _ _ _).symm)
+  let a := (I.isoRightDerivedObj G n).hom
+  let b := ShortComplex.homologyMap θ
+  let c := (J.isoRightDerivedObj G n).inv
+  let d := (J.isoRightDerivedObj G n).hom
+  let hi := (homologyData.{w} Z I n).homologyIso.hom
+  let hj := (homologyData.{w} Z J n).homologyIso.hom
+  let p := AddCommGrpCat.ofHom ((Ext.mk₀.{w} f).postcomp Z (add_zero n))
+  have hfirst : (a ≫ b ≫ c) ≫ (d ≫ hj) = a ≫ b ≫ hj :=
+    (Category.assoc a (b ≫ c) (d ≫ hj)).trans
+      ((congrArg (fun k ↦ a ≫ k) (Category.assoc b c (d ≫ hj))).trans
+        (congrArg (fun k ↦ a ≫ b ≫ k) hcancel))
+  have hnat : a ≫ b ≫ hj =
+      a ≫ hi ≫ (resolutionHomologyMapData.{w} Z I J φ n).φH :=
+    congrArg (fun k ↦ a ≫ k) hhom
+  have hcoef : a ≫ hi ≫ (resolutionHomologyMapData.{w} Z I J φ n).φH = a ≫ hi ≫ p :=
+    congrArg (fun k ↦ a ≫ hi ≫ k) hφH
+  exact hfirst.trans (hnat.trans (hcoef.trans (Category.assoc a hi p).symm))
 
 end CategoryTheory.Abelian.ExtZeroResolution
 
