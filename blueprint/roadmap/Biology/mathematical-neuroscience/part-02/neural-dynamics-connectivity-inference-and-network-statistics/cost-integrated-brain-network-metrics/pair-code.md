@@ -1,4 +1,4 @@
 # Pair Code
 
-Fixed enumeration code of a node pair, used to break weight ties
-deterministically in the thresholding map.
+The code `i · n + j` of the node pair `(i, j)`; it orders the pairs lexicographically and
+breaks weight ties in the thresholding map.

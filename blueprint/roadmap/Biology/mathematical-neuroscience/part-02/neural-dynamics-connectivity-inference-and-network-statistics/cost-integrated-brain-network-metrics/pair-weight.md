@@ -1,3 +1,3 @@
 # Pair Weight
 
-Off-diagonal association weight of the node pair `p`.
+The weight `W_{ij}` of the node pair `(i, j)`.
