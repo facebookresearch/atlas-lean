@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "description": "Source credits for augmented strict projective comparisons, relative endpoint homotopy classes, additive functor transport, and actual nonsplit/positive-kernel/universe-lift clients.",
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "atlas_provider": {
+    "repository": "https://github.com/facebookresearch/atlas-lean",
+    "commit": "9b7f001796c5ee31d8c7135afb4fca61a8139fa5",
+    "pull_request": 17971,
+    "files": [
+      {
+        "path": "MathlibExt/Algebra/Homology/HomotopyLifting.lean",
+        "blob": "dc9e4035aab5502109b6905dfeb9b261f0888451",
+        "sha256": "9e4e7b67d6806db0d1124ca30fb068e45a4a9619e381f911e30f3e67b3e0734e"
+      },
+      {
+        "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveAugmentationHomotopy.lean",
+        "blob": "0bfde18a6c7274c8b706c11c6eb977b76544be6e",
+        "sha256": "73fa213216edecb186fba963666bb086df5a831b09ef976407dfd33137b57e53"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/Abelian/Projective/AugmentedExactComparison.lean",
+        "blob": "3df929dfdb2f38b14b95f9b0f27e2269a930c7f3",
+        "sha256": "5dfd2bac0f39b9efc250ac575fe7c8289968bab98eff82119e90663cfed18e4a"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/Abelian/Projective/ComplexLift.lean",
+        "blob": "86d817957b719d9d6793e8965258c73e5caeadcd",
+        "sha256": "5e5d5c60ef7c95c5ccb85c1004b37c6e35f141d44715f6dadf840af148f67ab1"
+      }
+    ],
+    "landed_merge": "f6733a29696339546f19d0e90238a2f9fed0dab7"
+  },
+  "adapted_sources": [
+    {
+      "repository": "https://github.com/leanprover-community/mathlib4",
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/CategoryTheory/Abelian/Projective/Resolution.lean",
+      "sha256": "173ce5ae7d780caeae771f6a6803c3fb00824ea69000a1c68de1b6d82819a624",
+      "copyright": "Copyright (c) 2022 Jujian Zhang. All rights reserved.",
+      "authors": [
+        "Markus Himmel",
+        "Kim Morrison",
+        "Jakob von Raumer",
+        "Jo\u00ebl Riou"
+      ],
+      "license": "Apache-2.0",
+      "used_in": "MathlibExtTest/Algebra/Homology/ChainComplex/StrictProjectiveShortComplexComparisonTests.lean",
+      "scope": "the degreewise exactness criterion in the two explicit augmentation quasi-isomorphism proofs"
+    }
+  ],
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomotopyDegreewiseSplitExtension.lean",
+      "published_sha256": "84d6982acc83860eda1bff11e2eac53a37aaef0d2e357ab69baf9b5316944498",
+      "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveProjectionCorrection.lean",
+      "published_sha256": "4828a18f0d327c0d43fb2bd6fb16b41f7567907272f760adf3311311a4704f8b",
+      "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveInclusionCorrection.lean",
+      "published_sha256": "a26d4c93285598234ff7f5e7e3546b4c291387d620dfb312a922a2198a48af5b",
+      "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveShortComplexComparison.lean",
+      "published_sha256": "e61cbee85081e785c166c99bfff2de794f561ec1a55847ff2aa7a2c4d275812d",
+      "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveRelativeComparisonHomotopy.lean",
+      "published_sha256": "6a44b61d921f4cce5d57ba987912e50e84f80b427d88e0a8faf9385bc057b1f0",
+      "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/EndpointHomotopyCategory.lean",
+      "published_sha256": "c1defb87b7dbe848b54141bc49c280da8a791a601198e0214afec0eafa1860fa",
+      "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveEndpointComparisonClass.lean",
+      "published_sha256": "25788984e065adf6c88bbc948c311a2bc7093037324a643fc757183fbb5f68eb",
+      "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/ChainComplex/StrictProjectiveShortComplexComparisonTests.lean",
+      "published_sha256": "4076c65381ad048e4f7064433e7e695b12e0e4799a897acd42b164a13a44c095",
+      "classification": "authored concrete strict/relative comparison client; adapted augmentation QI portions retain the authentic Mathlib notice",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/EndpointHomotopyFunctor.lean",
+      "published_sha256": "9798fbf19fbe3f080f4cdc02fed152afc14c3f8f29f7eb28ab0ca20ad0d29df8",
+      "classification": "authored relative quotient functor and actual augmentation-class transport using native Mathlib APIs",
+      "has_imported_legacy_origin_row": false
+    }
+  ],
+  "native_api_reuse": [
+    {
+      "path": "Mathlib/CategoryTheory/Quotient.lean",
+      "license": "Apache-2.0",
+      "scope": "native category quotient, soundness, and exact congruence equality criterion"
+    },
+    {
+      "path": "Mathlib/Algebra/Homology/Homotopy.lean",
+      "license": "Apache-2.0",
+      "scope": "native homotopy symmetry, transitivity and composition; additional endpoint-zero proofs are authored"
+    },
+    {
+      "path": "Mathlib/Algebra/Homology/ShortComplex/Basic.lean",
+      "license": "Apache-2.0",
+      "scope": "native strict maps, endpoint fields and composition squares"
+    }
+  ]
+}
