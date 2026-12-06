@@ -25209,6 +25209,7 @@
   "WantedExt/InformationTheory/BinaryReedMullerParametersWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "WantedExt/InformationTheory/ChannelSimulationBoundsWanted": {"to": "InformationTheory/channel-simulation", "title": "One-shot channel simulation"},
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
+  "WantedExt/InformationTheory/HigherOrderMDSWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/ListDecodingSingletonWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/RandomBinaryGeneratorDistanceWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Asymptotic bounds and linear code existence"},
   "WantedExt/InformationTheory/VoiceOnsetTimeWanted": {"to": "InformationTheory/quantitative-linguistics", "title": "Speech sounds and contrasts"},

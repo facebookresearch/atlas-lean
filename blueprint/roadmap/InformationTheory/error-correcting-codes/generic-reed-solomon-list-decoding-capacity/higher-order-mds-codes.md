@@ -8,7 +8,9 @@ $$
 
 where $W$ is a generic $k \times n$ matrix (with algebraically independent entries over $\mathbb{F}$). $\mathrm{MDS}(2)$ is equivalent to MDS, and $\mathrm{MDS}(\ell)$ implies $\mathrm{MDS}(\ell')$ for $\ell' \le \ell$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear code](../linear-codes/linear-code.md)
 - [Reed-Solomon codes meet the Singleton bound](../reed-solomon-codes/min-dist-code-eq-singleton.md)
