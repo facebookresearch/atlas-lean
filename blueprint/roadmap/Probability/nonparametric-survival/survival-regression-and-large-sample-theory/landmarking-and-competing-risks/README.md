@@ -5,7 +5,6 @@ Relationship between cause-specific and Fine–Gray subdistribution hazards, dyn
 - [Cause-specific versus subdistribution hazard identity](cause-specific-versus-subdistribution-hazard-relation.md)
 - [Landmark conditional survival and dynamic prediction](landmark-conditional-survival-and-dynamic-prediction.md)
 - [Landmark supermodel with competing risks](landmark-supermodel-with-competing-risks.md)
-- [Immortal-time bias in naive time-fixed cohort analysis](immortal-time-bias-in-naive-time-fixed-analysis.md)
 
 ## Related topics
 
