@@ -9,4 +9,4 @@ terminal survival add.
 
 ## Sources
 
-- H. Caswell, C. de Vries, N. Hartemink, G. Roth and S. F. van Daalen, "Age × stage-classified demographic analysis: a comprehensive approach", Ecological Monographs 88(4) (2018), 560–584, Eq. (7) and Box 1, https://doi.org/10.1002/ecm.1306.
+- H. Caswell, C. de Vries, N. Hartemink, G. Roth and S. F. van Daalen, "Age × stage-classified demographic analysis: a comprehensive approach", Ecological Monographs 88(4) (2018), 560–584, Eqs. (6), (7) and (14), https://doi.org/10.1002/ecm.1306.
