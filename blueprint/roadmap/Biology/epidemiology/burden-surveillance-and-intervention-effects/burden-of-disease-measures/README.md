@@ -4,4 +4,7 @@ Summary measures of population health that put fatal and non-fatal outcomes on c
 
 - [Disability-adjusted life-years](disability-adjusted-life-years.md)
 - [Severity-weighted years lived with disability](severity-weighted-years-lived-with-disability.md)
+- [Age Specific Incidence Rate](age-specific-incidence-rate.md)
+- [Age Standardized Incidence Rate](age-standardized-incidence-rate.md)
+- [Age Standardized Incidence Variance Estimate](age-standardized-incidence-variance-esti.md)
 - [Direct age-standardized incidence rate](direct-age-standardized-incidence-rate.md)
