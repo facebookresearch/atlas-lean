@@ -17851,6 +17851,7 @@
   "MathlibExt/Logic/LKSoundness": {"to": "Logic/proof-theory", "title": "Soundness of the propositional sequent calculus LK"},
   "MathlibExt/Logic/PositiveRelevant": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "MathlibExt/Logic/PositiveRelevant/Correspondence": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
+  "MathlibExt/Logic/PseudoCalibration": {"to": "Logic/proof-theory", "title": "Algebraic and semialgebraic proof systems"},
   "MathlibExt/Logic/Relation/BoundedReachability": {"to": "Order/fixed-points-domain-theory", "title": "Bounded reachability in finite relations"},
   "MathlibExt/Logic/Relation/FiniteReachability": {"to": "Order/fixed-points-domain-theory", "title": "Transitive closure of finite relations"},
   "MathlibExt/Logic/RelationCalculus": {"to": "Logic/first-order-logic", "title": "Undecidable fragments of first-order logic"},
