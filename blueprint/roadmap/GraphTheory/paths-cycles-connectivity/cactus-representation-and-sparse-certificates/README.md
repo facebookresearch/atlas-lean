@@ -1,6 +1,8 @@
 # Cactus Representations and Sparse Connectivity Certificates
 
 - [Weighted cactus graphs with tree edges and cycle edges](weighted-cactus-graph.md)
+- [Crossing Bipartitions](crossing-bipartitions.md)
+- [Weight Between](weight-between.md)
 - [Crossing pairs of vertex bipartitions](crossing-vertex-bipartitions.md)
 - [Flow-equivalent and cut-equivalent trees of weighted graphs](flow-equivalent-and-cut-equivalent-trees.md)
 - [Sparse k-edge-connectivity certificates and forest decompositions](sparse-k-edge-connectivity-certificate.md)
