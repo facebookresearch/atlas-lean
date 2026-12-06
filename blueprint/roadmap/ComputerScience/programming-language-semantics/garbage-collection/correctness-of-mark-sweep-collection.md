@@ -8,7 +8,9 @@ Let a heap $(H, \to, R)$ with roots be as in [correctness of the mark phase](cor
 
 **Proof.** By the mark-phase theorem, the unmarked cells are exactly the unreachable ones, and sweeping reclaims exactly the unmarked cells. Reclaiming a cell changes only that cell. No reachable cell points to an unreachable one, because $\mathrm{Reach}(R)$ is closed under $\to$, so the pointers among reachable cells are untouched. Clearing marks restores the collector state for the next cycle.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Correctness of the mark phase](correctness-of-the-mark-phase.md)
 
