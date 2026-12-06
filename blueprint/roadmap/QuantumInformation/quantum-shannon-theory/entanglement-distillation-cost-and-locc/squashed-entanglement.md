@@ -14,7 +14,7 @@ where $I(A:B|E) = S(\rho_{AE}) + S(\rho_{BE}) - S(\rho_E) - S(\rho_{ABE})$.
 
 **(1) Convexity, normalization and asymptotic continuity.** $E_{\mathrm{sq}}$ is convex, equals $S(\rho_A)$ on every pure state $|\psi_{AB}\rangle\langle\psi_{AB}|$ (in particular $E_{\mathrm{sq}}(|\Phi_d\rangle\langle\Phi_d|) = \log_2 d$), and is asymptotically continuous via the Alicki–Fannes–Winter continuity bound.
 
-**(2) LOCC monotonicity, strict additivity and monogamy.** $E_{\mathrm{sq}}$ is a strong entanglement monotone under LOCC, satisfies strict tensor-product additivity $E_{\mathrm{sq}}(\rho_{A_1 B_1} \otimes \sigma_{A_2 B_2}) = E_{\mathrm{sq}}(\rho_{A_1 B_1}) + E_{\mathrm{sq}}(\sigma_{A_2 B_2})$, and obeys exact monogamy $E_{\mathrm{sq}}(\rho_{A:BC}) \ge E_{\mathrm{sq}}(\rho_{AB}) + E_{\mathrm{sq}}(\rho_{AC})$ for every tripartite state $\rho_{ABC}$.
+**(2) LOCC monotonicity, superadditivity and monogamy.** $E_{\mathrm{sq}}$ is an entanglement monotone; it is superadditive, $E_{\mathrm{sq}}(\rho_{AA':BB'}) \ge E_{\mathrm{sq}}(\rho_{AB}) + E_{\mathrm{sq}}(\rho_{A'B'})$ for every state $\rho_{AA'BB'}$ (Christandl–Winter 2004, Proposition 4), with equality on product states, $E_{\mathrm{sq}}(\rho_{A_1 B_1} \otimes \sigma_{A_2 B_2}) = E_{\mathrm{sq}}(\rho_{A_1 B_1}) + E_{\mathrm{sq}}(\sigma_{A_2 B_2})$; and obeys exact monogamy $E_{\mathrm{sq}}(\rho_{A:BC}) \ge E_{\mathrm{sq}}(\rho_{AB}) + E_{\mathrm{sq}}(\rho_{AC})$ for every tripartite state $\rho_{ABC}$.
 
 **(3) Faithfulness.** (Brandão–Christandl–Yard 2011, Corollary 1) $E_{\mathrm{sq}}(\rho_{AB}) = 0$ if and only if $\rho_{AB}$ is separable.
 

@@ -10,7 +10,7 @@ $$
 \bigl|S(A|B)_\rho - S(A|B)_\sigma\bigr| \le 2\varepsilon \log_2 d_A + (1 + \varepsilon)\, h_2\!\left(\frac{\varepsilon}{1 + \varepsilon}\right).
 $$
 
-**(2) Classical-$A$ tightening.** If both $\rho_{AB}$ and $\sigma_{AB}$ are classical on $A$ ($\sum_a p_a |a\rangle\langle a|_A \otimes \rho_B^{(a)}$), the dimension factor improves by $2$:
+**(2) Classical-register tightening.** (Winter 2016, Lemma 2) If $\rho_{AB}$ and $\sigma_{AB}$ are both [classical-quantum](../classical-quantum-information/classical-quantum-state.md) states classical on $A$ in a common basis ($\sum_a p_a |a\rangle\langle a|_A \otimes \rho_B^{(a)}$), or both quantum-classical states classical on $B$ in a common basis ($\sum_b q_b \rho_A^{(b)} \otimes |b\rangle\langle b|_B$), the dimension factor improves by $2$:
 
 $$
 \bigl|S(A|B)_\rho - S(A|B)_\sigma\bigr| \le \varepsilon \log_2 d_A + (1 + \varepsilon)\, h_2\!\left(\frac{\varepsilon}{1 + \varepsilon}\right).
@@ -26,6 +26,7 @@ Let $\delta = \frac{1}{2}\|\rho - \sigma\|_1 \le \varepsilon$. If $\delta = 0$, 
 
 - [Von Neumann entropy and Holevo information](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md)
 - [Trace norm and trace distance](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
+- [Classical-quantum state](../classical-quantum-information/classical-quantum-state.md)
 
 ## Proof depends on
 

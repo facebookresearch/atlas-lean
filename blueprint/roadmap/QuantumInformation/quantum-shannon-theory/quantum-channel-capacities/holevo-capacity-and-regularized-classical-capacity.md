@@ -12,7 +12,7 @@ $$
 
 where the supremum runs over finite ensembles of density operators on $\mathcal{H}_A$. It satisfies $0 \le \chi(\Phi) \le \min(\log_2 d_A, \log_2 d_B)$, and by concavity of von Neumann entropy and Carathéodory's theorem the supremum is attained by an ensemble of at most $d_A^2$ pure input states.
 
-**(2) Superadditivity and regularized limit.** For any two channels $\Phi_1, \Phi_2$, $\chi(\Phi_1 \otimes \Phi_2) \ge \chi(\Phi_1) + \chi(\Phi_2)$ (attained by product ensembles), and strict superadditivity $\chi(\Phi_1 \otimes \Phi_2) > \chi(\Phi_1) + \chi(\Phi_2)$ occurs for random unitary channels (Hastings 2009). By Fekete's superadditivity lemma applied to $a_n = \chi(\Phi^{\otimes n}) \le n\log_2 d_A$, the *regularized Holevo capacity*
+**(2) Superadditivity and regularized limit.** For any two channels $\Phi_1, \Phi_2$, $\chi(\Phi_1 \otimes \Phi_2) \ge \chi(\Phi_1) + \chi(\Phi_2)$ (attained by product ensembles), and there exist channels with strict superadditivity $\chi(\Phi_1 \otimes \Phi_2) > \chi(\Phi_1) + \chi(\Phi_2)$ (Hastings 2009: random-unitary channels violate additivity of the minimum output entropy, and Shor's equivalence of the additivity conjectures then gives channels violating additivity of the Holevo capacity). By Fekete's superadditivity lemma applied to $a_n = \chi(\Phi^{\otimes n}) \le n\log_2 d_A$, the *regularized Holevo capacity*
 
 $$
 \chi_{\mathrm{reg}}(\Phi) = \lim_{n \to \infty} \frac{1}{n}\,\chi\bigl(\Phi^{\otimes n}\bigr) = \sup_{n \ge 1} \frac{1}{n}\,\chi\bigl(\Phi^{\otimes n}\bigr) \in \bigl[0,\, \min(\log_2 d_A, \log_2 d_B)\bigr]
