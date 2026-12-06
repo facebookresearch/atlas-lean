@@ -1,6 +1,6 @@
 # Number $r$ of runs in the Burrows–Wheeler transform
 
-For a string $T$ with an appended unique smallest sentinel, let $\mathrm{BWT}(T)$ be its Burrows–Wheeler transform. The measure $r(T)$ is the number of maximal runs of equal letters in $\mathrm{BWT}(T)$. A row $j$ of the BWT matrix is a *run start* if $j = 1$ or $\mathrm{BWT}[j] \ne \mathrm{BWT}[j-1]$.
+For a string $T$ with an appended unique smallest sentinel, let $\mathrm{BWT}(T)$ be its Burrows–Wheeler transform. The measure $r(T)$ is the number of maximal runs of equal letters in $\mathrm{BWT}(T)$. A row $j$ of the BWT matrix is a *run start* if $j = 1$ or $\mathrm{BWT}[j] \ne \mathrm{BWT}[j-1]$. Thus $r(T)$ equals the number of rows $j$ from $1$ through the length of the transform for which $j = 1$ or the last-column letter differs from that of the preceding row.
 
 ## Expansion
 
