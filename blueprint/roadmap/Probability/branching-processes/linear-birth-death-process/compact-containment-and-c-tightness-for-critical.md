@@ -27,7 +27,7 @@ Consequently the laws of $(M^N)_{N\ge1}$ satisfy compact containment in $[0,\inf
 ## Proof depends on
 
 - [Non-explosion criteria and Kolmogorov equations (countable state)](../../markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/non-explosion-criteria-and-kolmogorov-equations.md)
-- [Optional stopping for right-continuous martingales](../../martingales/stopping-times-and-martingale-problems/optional-stopping-right-continuous.md)
+- [Optional stopping for right-continuous martingales](../../martingales/stopping-times-and-martingale-problems/bounded-optional-sampling-for-right-continuous-martingales.md)
 - [Doob's $L^2$ maximal inequality for right-continuous martingales](../../martingales/stopping-times-and-martingale-problems/doob-l2-maximal-inequality-right-continuous.md)
 
 ## Expansion
