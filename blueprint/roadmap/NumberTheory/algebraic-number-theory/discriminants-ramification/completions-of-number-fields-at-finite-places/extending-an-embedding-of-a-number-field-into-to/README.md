@@ -1,0 +1,15 @@
+# Extending an embedding of a number field into ℚ̄_ℓ to a completion
+
+- [Maximal Ideal](maximal-ideal.md)
+- [Mem maximal Ideal iff](mem-maximal-ideal-iff.md)
+- [Nat Cast mem maximal Ideal](nat-cast-mem-maximal-ideal.md)
+- [Valuation lt one iff](valuation-lt-one-iff.md)
+- [Valuation is Equiv comap](valuation-is-equiv-comap.md)
+- [With Val Map](with-val-map.md)
+- [With Val Map apply](with-val-map-apply.md)
+- [Is Uniform Inducing with Val Map](is-uniform-inducing-with-val-map.md)
+- [Completion Embedding](completion-embedding.md)
+- [Continuous completion Embedding](continuous-completion-embedding.md)
+- [Completion Embedding coe](completion-embedding-coe.md)
+- [Range completion Embedding](range-completion-embedding.md)
+- [Extension of an embedding into `ℚ̄_ℓ` to a completion](exists-continuous-ring-hom-adic-completi.md)

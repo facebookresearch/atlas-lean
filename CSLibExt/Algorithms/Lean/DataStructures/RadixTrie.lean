@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.List.Basic
+import Mathlib.Data.List.Nodup
 
 /-!
 # Radix tries (Patricia tries)
@@ -27,7 +28,9 @@ prefix, a new internal node with no value branches to the old subtree and a new 
 Children use a raw association list because Lean cannot nest recursively valued tries in
 `AList`; `Valid` records the invariant. The abstraction is `entries`, the flattened
 key-value list in stored sibling order, and lookup is characterized against it for valid
-tries. No complexity bounds are proved.
+tries. `labeledNodes` lists the nodes, each with the labels of the whole edges leading to it;
+in a valid trie the nodes with at least two children sit exactly at the branching prefixes of
+the stored keys (`IsBranchingPrefix`). No complexity bounds are proved.
 -/
 
 @[expose] public section
@@ -2116,7 +2119,9 @@ private theorem mem_childEntries_iff {γ : Type u} {β : Type v}
           exact Or.inl (List.mem_map.mpr ⟨(ks, val), hks, rfl⟩)
         · exact Or.inr ⟨label', child', ks, hmem, hks, rfl⟩
 
-private theorem mem_entries_node_iff {γ : Type u} {β : Type v} {value : Option β}
+-- The entries of a node: its own value under the empty key, and the entries of its subtrees,
+-- each behind the label of its edge.
+theorem mem_entries_node_iff {γ : Type u} {β : Type v} {value : Option β}
     {children : List (List γ × RadixTrie γ β)} {path : List γ} {val : β} :
     (path, val) ∈ (RadixTrie.node value children).entries ↔
       (path = [] ∧ value = some val) ∨
@@ -2490,6 +2495,217 @@ theorem lookup_buildFrom_of_mem {γ : Type u} {β : Type v} [DecidableEq γ]
           hnot (hkk ▸ List.mem_map.mpr ⟨(k, v), hmem, rfl⟩)
         rw [lookup_insert_of_ne _ _ hk]
         exact ih hnd' hmem
+
+/-! ## Labeled nodes and branching prefixes
+
+`labeledNodes p t` lists the nodes of `t`, each paired with `p` followed by the labels of the
+whole edges from the root to it; a prefix that ends inside an edge label labels no node. In a valid
+radix trie, the nodes with at least two children sit exactly at the branching prefixes of the
+stored keys (`Valid.exists_of_mem_labeledNodes` and `Valid.exists_mem_labeledNodes`). -/
+
+/-- **Labeled nodes of a radix trie.** For a list `p` and a radix trie `t`, the labeled nodes of
+`t` below `p` form the list that starts with the pair `(p, t)` and continues, for each child edge
+`(ℓ, t')` of the root of `t` in stored order, with the labeled nodes of `t'` below `p ++ ℓ`. -/
+def labeledNodes {γ : Type u} {β : Type v} (p : List γ) :
+    RadixTrie γ β → List (List γ × RadixTrie γ β)
+  | t@(.node _ children) => (p, t) :: childNodes p children
+where
+  childNodes (q : List γ) :
+      List (List γ × RadixTrie γ β) → List (List γ × RadixTrie γ β)
+    | [] => []
+    | (label, child) :: children => labeledNodes (q ++ label) child ++ childNodes q children
+
+/-- **Number of children of a radix-trie node.** The number of children of a radix trie is the
+number of child edges of its root. -/
+def numChildren {γ : Type u} {β : Type v} : RadixTrie γ β → Nat
+  | .node _ children => children.length
+
+/-- **Branching prefix of a radix trie.** A list `p` over `γ` is a branching prefix of a radix
+trie `t` when `t` has an entry whose key is `p ++ a :: s` and an entry whose key is `p ++ b :: z`,
+for some symbols `a ≠ b` of `γ` and lists `s` and `z`. -/
+def IsBranchingPrefix {γ : Type u} {β : Type v} (t : RadixTrie γ β) (p : List γ) : Prop :=
+  ∃ a b : γ, a ≠ b ∧ (∃ s v, (p ++ a :: s, v) ∈ t.entries) ∧ ∃ z w, (p ++ b :: z, w) ∈ t.entries
+
+private theorem mem_labeledNodes_childNodes {γ : Type u} {β : Type v}
+    {w : List γ × RadixTrie γ β} (p : List γ) (children : List (List γ × RadixTrie γ β)) :
+    w ∈ labeledNodes.childNodes p children ↔
+      ∃ e ∈ children, w ∈ labeledNodes (p ++ e.1) e.2 := by
+  induction children with
+  | nil => simp [labeledNodes.childNodes]
+  | cons e children ih => rcases e with ⟨l, t⟩; simp [labeledNodes.childNodes, ih]
+
+-- The labeled nodes of a node: the node itself, then the labeled nodes of its subtrees.
+theorem mem_labeledNodes_node {γ : Type u} {β : Type v} (p : List γ) (value : Option β)
+    (children : List (List γ × RadixTrie γ β)) (w : List γ × RadixTrie γ β) :
+    w ∈ labeledNodes p (.node value children) ↔
+      w = (p, .node value children) ∨ ∃ e ∈ children, w ∈ labeledNodes (p ++ e.1) e.2 := by
+  rw [labeledNodes, List.mem_cons, mem_labeledNodes_childNodes]
+
+-- In a valid node, the entries below a child edge are those of the edge's subtree, behind its
+-- label.
+theorem Valid.mem_entries_node_append_iff {γ : Type u} {β : Type v} {value : Option β}
+    {children : List (List γ × RadixTrie γ β)} (ht : (RadixTrie.node value children).Valid)
+    {e : List γ × RadixTrie γ β} (he : e ∈ children) (k : List γ) (b : β) :
+    (e.1 ++ k, b) ∈ (RadixTrie.node value children).entries ↔ (k, b) ∈ e.2.entries := by
+  have hh := ht.nodup_child_heads
+  obtain ⟨hne, _, _, _⟩ := ht
+  rw [mem_entries_node_iff]
+  constructor
+  · rintro (⟨hn, _⟩ | ⟨l, c, s, hf, hm, eq⟩)
+    · exact (hne e he (List.append_eq_nil_iff.mp hn).1).elim
+    · have hh' := congrArg List.head? eq
+      rw [List.head?_append_of_ne_nil _ (hne e he),
+        List.head?_append_of_ne_nil l (hne (l, c) hf)] at hh'
+      obtain rfl := List.inj_on_of_nodup_map hh he hf hh'
+      rwa [List.append_cancel_left eq]
+  · intro h
+    exact Or.inr ⟨e.1, e.2, k, he, h, rfl⟩
+
+-- A valid radix trie whose root stores a value or has two children has an entry.
+theorem Valid.exists_mem_entries {γ : Type u} {β : Type v} {t : RadixTrie γ β} (ht : t.Valid)
+    (hc : t.RootCompact) : ∃ k b, (k, b) ∈ t.entries := by
+  induction ht with
+  | @node v children _ _ _ compact ih =>
+    rcases v with _ | b
+    · have hlen : 2 ≤ children.length := hc.resolve_left (by simp)
+      obtain ⟨e, he⟩ := List.exists_mem_of_ne_nil (l := children) (by rintro rfl; simp at hlen)
+      obtain ⟨s, b, hb⟩ := ih e he (compact e he)
+      exact ⟨e.1 ++ s, b, mem_entries_node_iff.mpr (Or.inr ⟨e.1, e.2, s, he, hb, rfl⟩)⟩
+    · exact ⟨[], b, mem_entries_node_iff.mpr (Or.inl ⟨rfl, rfl⟩)⟩
+
+private theorem isBranchingPrefix_nil_iff {γ : Type u} {β : Type v} {t : RadixTrie γ β}
+    (ht : t.Valid) : IsBranchingPrefix t [] ↔ 2 ≤ numChildren t := by
+  cases ht with
+  | @node v children ne hd hv hc =>
+    change _ ↔ 2 ≤ children.length
+    constructor
+    · rintro ⟨a, b, hn, ⟨s, i, hi⟩, z, j, hj⟩
+      rcases mem_entries_node_iff.mp hi with ⟨h, _⟩ | ⟨l, c, x, he, _, hx⟩
+      · contradiction
+      rcases mem_entries_node_iff.mp hj with ⟨h, _⟩ | ⟨l', c', y, hf, _, hy⟩
+      · contradiction
+      have ha := congrArg List.head? hx
+      have hb := congrArg List.head? hy
+      simp only [List.nil_append, List.head?_cons, List.head?_append_of_ne_nil l (ne (l, c) he),
+        List.head?_append_of_ne_nil l' (ne (l', c') hf)] at ha hb
+      rcases children with _ | ⟨g, children⟩
+      · simp at he
+      cases children with
+      | nil =>
+        simp only [List.mem_singleton] at he hf
+        rw [← hf, Prod.mk.injEq] at he
+        rw [he.1] at ha
+        exact (hn (Option.some.inj (ha.trans hb.symm))).elim
+      | cons => simp
+    · intro h
+      obtain ⟨e, f, rest, rfl⟩ : ∃ e f rest, children = e :: f :: rest := by
+        cases children with
+        | nil => simp at h
+        | cons e children => cases children with
+          | nil => simp at h
+          | cons f rest => exact ⟨e, f, rest, rfl⟩
+      have he : e ∈ e :: f :: rest := by simp
+      have hf : f ∈ e :: f :: rest := by simp
+      obtain ⟨s, i, hi⟩ := (hv _ he).exists_mem_entries (hc _ he)
+      obtain ⟨z, j, hj⟩ := (hv _ hf).exists_mem_entries (hc _ hf)
+      obtain ⟨a, xs, ha⟩ := List.exists_cons_of_ne_nil (ne _ he)
+      obtain ⟨b, ys, hb⟩ := List.exists_cons_of_ne_nil (ne _ hf)
+      have hn : a ≠ b := by
+        rintro rfl
+        exact (List.nodup_cons.mp hd).1 (by simp [ha, hb])
+      exact ⟨a, b, hn,
+        ⟨xs ++ s, i, mem_entries_node_iff.mpr (.inr ⟨e.1, e.2, s, he, hi, by simp [ha]⟩)⟩,
+        ys ++ z, j, mem_entries_node_iff.mpr (.inr ⟨f.1, f.2, z, hf, hj, by simp [hb]⟩)⟩
+
+private theorem isBranchingPrefix_node_append_iff {γ : Type u} {β : Type v} {value : Option β}
+    {children : List (List γ × RadixTrie γ β)} (ht : (RadixTrie.node value children).Valid)
+    {e : List γ × RadixTrie γ β} (he : e ∈ children) (p : List γ) :
+    IsBranchingPrefix (.node value children) (e.1 ++ p) ↔ IsBranchingPrefix e.2 p := by
+  simp only [IsBranchingPrefix, List.append_assoc, ht.mem_entries_node_append_iff he]
+
+private theorem exists_of_isBranchingPrefix_node {γ : Type u} {β : Type v} {value : Option β}
+    {children : List (List γ × RadixTrie γ β)} (ht : (RadixTrie.node value children).Valid)
+    {p : List γ} (hp : p ≠ []) (h : IsBranchingPrefix (.node value children) p) :
+    ∃ e ∈ children, ∃ q, p = e.1 ++ q ∧ IsBranchingPrefix e.2 q := by
+  classical
+  obtain ⟨a, b, hn, ⟨s, i, hi⟩, z, j, hj⟩ := h
+  obtain ⟨ne, hd, hv, hc⟩ := ht
+  rcases mem_entries_node_iff.mp hi with ⟨h, _⟩ | ⟨l, c, x, he, _, hx⟩
+  · simp at h
+  rcases mem_entries_node_iff.mp hj with ⟨h, _⟩ | ⟨l', c', y, hf, _, hy⟩
+  · simp at h
+  have hh := congrArg List.head? hx
+  have hh' := congrArg List.head? hy
+  simp only [List.head?_append_of_ne_nil _ hp, List.head?_append_of_ne_nil l (ne (l, c) he)] at hh
+  simp only [List.head?_append_of_ne_nil _ hp,
+    List.head?_append_of_ne_nil l' (ne (l', c') hf)] at hh'
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (List.inj_on_of_nodup_map hd he hf (hh.symm.trans hh'))
+  have eq := congrArg₂ commonPrefix hx hy
+  rw [commonPrefix_append_append, commonPrefix_cons_cons, ite_eq_right hn, List.append_nil,
+    commonPrefix_append_append] at eq
+  refine ⟨(l, c), he, _, eq,
+    (isBranchingPrefix_node_append_iff (value := value) (.node ne hd hv hc) he _).mp ?_⟩
+  change IsBranchingPrefix _ (l ++ _)
+  rw [← eq]
+  exact ⟨a, b, hn, ⟨s, i, hi⟩, z, j, hj⟩
+
+-- In a valid radix trie, a labeled node below `p` sits at `p ++ q`, where `q` leads to its entries;
+-- it is valid, path-compressed unless `q` is empty, and if it has two children, `q` is a branching
+-- prefix.
+theorem Valid.exists_of_mem_labeledNodes {γ : Type u} {β : Type v} {t : RadixTrie γ β}
+    (ht : t.Valid) {k : List γ} {u : RadixTrie γ β} (p : List γ)
+    (h : (k, u) ∈ labeledNodes p t) :
+    ∃ q, k = p ++ q ∧ u.Valid ∧ (q ≠ [] → u.RootCompact) ∧
+      (∀ s b, (q ++ s, b) ∈ t.entries ↔ (s, b) ∈ u.entries) ∧
+        (2 ≤ numChildren u → IsBranchingPrefix t q) := by
+  induction ht generalizing p with
+  | @node v es ne hd hv hc ih =>
+    have ht : (RadixTrie.node v es).Valid := .node ne hd hv hc
+    rcases (mem_labeledNodes_node ..).mp h with eq | ⟨e, he, hm⟩
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq
+      exact ⟨[], by simp, ht, by simp, by simp, (isBranchingPrefix_nil_iff ht).mpr⟩
+    · obtain ⟨q, eq, hu, comp, ent, br⟩ := ih e he _ hm
+      refine ⟨e.1 ++ q, by simpa [List.append_assoc] using eq, hu, ?_, ?_, ?_⟩
+      · intro _
+        by_cases hq : q = []
+        · subst q
+          have same : u = e.2 := by
+            -- An empty path below a child traverses none of its nonempty edges.
+            clear ent br hu comp
+            have no : ∀ {t : RadixTrie γ β} (p : List γ) (k : List γ) (u : RadixTrie γ β),
+                t.Valid → (k, u) ∈ labeledNodes p t → p.length ≤ k.length ∧ (k = p → u = t) := by
+              intro t p' k' u' ht'
+              induction ht' generalizing p' with
+              | @node v' es' ne' _ _ _ ih' =>
+                intro hm'
+                rcases (mem_labeledNodes_node ..).mp hm' with eq' | ⟨f, hf, hh⟩
+                · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq'; simp
+                · have ll := (ih' f hf _ hh).1
+                  have hn := List.length_pos_iff.mpr (ne' f hf)
+                  rw [List.length_append] at ll
+                  constructor <;> (try intro eq'; subst k') <;> omega
+            exact (no _ _ _ (hv e he) hm).2 (by simpa using eq)
+          exact same ▸ hc e he
+        · exact comp hq
+      · intro s b
+        rw [List.append_assoc, ht.mem_entries_node_append_iff he, ent]
+      · exact fun ha => (isBranchingPrefix_node_append_iff ht he q).mpr (br ha)
+
+-- In a valid radix trie, each branching prefix labels a node with at least two children.
+theorem Valid.exists_mem_labeledNodes {γ : Type u} {β : Type v} {t : RadixTrie γ β}
+    (ht : t.Valid) (p q : List γ) (h : IsBranchingPrefix t q) :
+    ∃ u, (p ++ q, u) ∈ labeledNodes p t ∧ 2 ≤ numChildren u := by
+  induction ht generalizing p q with
+  | @node v es ne hd hv hc ih =>
+    have ht : (RadixTrie.node v es).Valid := .node ne hd hv hc
+    by_cases eq : q = []
+    · subst q
+      exact ⟨_, (mem_labeledNodes_node ..).mpr (.inl (by simp)),
+        (isBranchingPrefix_nil_iff ht).mp h⟩
+    · obtain ⟨e, he, s, rfl, hs⟩ := exists_of_isBranchingPrefix_node ht eq h
+      obtain ⟨u, hu, ha⟩ := ih e he (p ++ e.1) s hs
+      exact ⟨u, (mem_labeledNodes_node ..).mpr
+        (.inr ⟨e, he, by simpa [List.append_assoc] using hu⟩), ha⟩
 
 end RadixTrie
 
