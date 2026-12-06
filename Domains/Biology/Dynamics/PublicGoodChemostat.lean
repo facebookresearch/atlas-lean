@@ -76,7 +76,7 @@ open scoped Topology NNReal
 namespace Domains.Biology.Dynamics.PublicGoodChemostat
 
 open MathlibExt.Analysis.ODE (preserves_nonnegative_of_lipschitzOnWith_of_inward)
-open MathlibExt.Analysis.ODE.ComparisonBounds (le_of_decay abs_le_of_decay)
+open MathlibExt.Analysis.ODE.ComparisonBounds (le_of_decay_from tendsto_zero_of_decay)
 open MathlibExt.Analysis.ODE.ScalarLinearPositivity (pos_of_neg_mul_le_hasDerivWithinAt)
 
 /-- **The public-good chemostat.** The right-hand side, at time `t` and state `x : Fin 5 → ℝ`
@@ -90,7 +90,10 @@ with unprocessed nutrient `S = x 0`, processed nutrient `P = x 1`, enzyme `E = x
 
 with dilution rate `D`, inflow concentration `S⁰ = S₀` of unprocessed nutrient, processing rate
 `G`, per capita uptake rate `F(P) / γ` of processed nutrient, yield `γ` and fraction `q` of the
-cooperator's uptake put into growth (a quotient by `0` is `0`). -/
+cooperator's uptake put into growth (a quotient by `0` is `0`).
+
+Source: M. Schuster, E. Foxall, D. Finch, H. Smith and P. De Leenheer, "Tragedy of the commons in
+the chemostat", PLoS ONE 12 (2017) e0186119, Results, Eqs. (1)–(5). -/
 noncomputable def field (G : ℝ → ℝ → ℝ) (F : ℝ → ℝ) (q γ : ℝ) (D S₀ : ℝ → ℝ) (t : ℝ)
     (x : Fin 5 → ℝ) : Fin 5 → ℝ :=
   ![D t * (S₀ t - x 0) - G (x 2) (x 0),
@@ -110,9 +113,14 @@ free enzyme `e = y 2`, complex `c = y 3`, cooperator `x₁ = y 4` and cheater `x
   `x₁' = x₁ (q f(p) - D(t))`,   `x₂' = x₂ (f(p) - D(t))`:
 
 the reactions `S + E ⇌ C → P + E`, with mass-action rate constants `k_on = kOn` and
-`k_off = kOff` for the first and `k_cat = kCat` for the second, in the scaled variables of
-Schuster, Foxall, Finch, Smith and De Leenheer, whose Eqs. (6)–(11) write `k₁`, `k₋₁` and `k₂`
-for them. -/
+`k_off = kOff` for the first and `k_cat = kCat` for the second, which Schuster, Foxall, Finch,
+Smith and De Leenheer write `k₁`, `k₋₁` and `k₂`. The variables are their scaled ones (S1
+Appendix): with the yield `γ` and the uptake function `F` of `field`, `s = S`, `p = P`,
+`e = E / γ`, `xᵢ = Xᵢ / γ` and `f(p) = F(p)`.
+
+Source: M. Schuster, E. Foxall, D. Finch, H. Smith and P. De Leenheer, "Tragedy of the commons in
+the chemostat", PLoS ONE 12 (2017) e0186119, Results, Eqs. (6)–(11), and S1 Appendix (the
+scaling). -/
 noncomputable def complexField (f : ℝ → ℝ) (q kOn kOff kCat : ℝ) (D S₀ : ℝ → ℝ) (t : ℝ)
     (y : Fin 6 → ℝ) : Fin 6 → ℝ :=
   ![D t * (S₀ t - y 0) - kOn * y 2 * y 0 + kOff * y 3,
@@ -132,32 +140,12 @@ private theorem tendsto_const_mul_exp {C lam T : ℝ} (hlam : 0 < lam) :
   have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).const_mul C
   simpa [Function.comp_def, neg_mul] using h2
 
-private theorem le_of_decay_from {w a g : ℝ → ℝ} {lam G T : ℝ} (hlam : 0 < lam) (hG : 0 ≤ G)
-    (hw : ∀ t, T ≤ t → HasDerivAt w (-a t * w t + g t) t) (ha : ∀ t, T ≤ t → lam ≤ a t)
-    (hg : ∀ t, T ≤ t → g t ≤ G) {t : ℝ} (ht : T ≤ t) :
-    w t ≤ |w T| * exp (-lam * (t - T)) + G / lam := by
-  have h := le_of_decay (w := fun s => w (T + s)) (a := fun s => a (T + s))
-    (g := fun s => g (T + s)) hlam hG
-    (fun s hs => by simpa using (hw (T + s) (by linarith)).comp_const_add T s)
-    (fun s hs => ha _ (by linarith)) (fun s hs => hg _ (by linarith)) (sub_nonneg.2 ht)
-  simpa using h
-
-private theorem tendsto_zero_of_decay {w a : ℝ → ℝ} {lam T : ℝ} (hlam : 0 < lam)
-    (hw : ∀ t, T ≤ t → HasDerivAt w (-a t * w t) t) (ha : ∀ t, T ≤ t → lam ≤ a t) :
-    Tendsto w atTop (𝓝 0) := by
-  have hb : ∀ t, T ≤ t → |w t| ≤ |w T| * exp (-lam * (t - T)) := by
-    intro t ht
-    have h := abs_le_of_decay (w := fun s => w (T + s)) (a := fun s => a (T + s))
-      (g := fun _ => 0) (G := 0) hlam
-      (fun s hs => by simpa using (hw (T + s) (by linarith)).comp_const_add T s)
-      (fun s hs => ha _ (by linarith)) (fun s _ => by simp) (sub_nonneg.2 ht)
-    simpa using h
-  exact squeeze_zero_norm' (eventually_atTop.2 ⟨T, fun t ht => by
-    rw [Real.norm_eq_abs]; exact hb t ht⟩) (tendsto_const_mul_exp hlam)
-
-/-- The convergence argument, for the scalar coordinates of a nonnegative bounded solution:
-`X₁` and `X₂` as the cooperator and the cheater, `W` with the equation of the enzyme, and `P` with
-`P' = -D P + g`, where `g ≤ H` and `H` becomes small once `W` tends to `0`. -/
+/-- The convergence argument, for the scalar coordinates of a solution: let `F` be continuous
+at `0` with `F(0) = 0`, `0 < q < 1` and `D ≥ D_min > 0` on `[0, ∞)`. Let `X₁ ≥ 0`, `X₂ > 0` and
+`P ≥ 0` on `[0, ∞)`, with `X₂ ≤ B` on `[1, ∞)`, and for `t > 0` let `X₁` and `X₂` have the
+equations of the cooperator and the cheater, `W` that of the enzyme, and `P' = -D P + g`, where
+`g ≤ H` on `[0, ∞)` and `H` is eventually below every `ε > 0` once `W` tends to `0`. Then `X₁`,
+`W`, `P` and `X₂` tend to `0`. -/
 private theorem core {F : ℝ → ℝ} {q Dmin B : ℝ} {D X₁ X₂ W P g H : ℝ → ℝ}
     (hF : ContinuousAt F 0) (hF_zero : F 0 = 0) (hq₀ : 0 < q) (hq₁ : q < 1) (hDmin : 0 < Dmin)
     (hD : ∀ t, 0 ≤ t → Dmin ≤ D t)
@@ -242,7 +230,8 @@ private theorem core {F : ℝ → ℝ} {q Dmin B : ℝ} {D X₁ X₂ W P g H : �
 /-! ### Forward invariance of the orthant -/
 
 /-- A field `N y + D(t) (c(t) - y)` with `N` continuously differentiable and `0 ≤ D ≤ D_max` on
-`[0, ∞)` is Lipschitz on each closed ball, with one constant for all times. -/
+`[0, ∞)` is Lipschitz on each closed ball about `0`, with one constant for all times of each
+compact interval `[s, u] ⊆ [0, ∞)`. -/
 private theorem lipschitzOnWith_split {n : ℕ} {N : (Fin n → ℝ) → Fin n → ℝ}
     (hN : ContDiff ℝ 1 N) {D : ℝ → ℝ} {c : ℝ → Fin n → ℝ} {Dmax : ℝ}
     (hD : ∀ t, 0 ≤ t → 0 ≤ D t ∧ D t ≤ Dmax) :
@@ -563,9 +552,11 @@ initial state is nonnegative with a cheater present, `x₂(0) = y 0 5 > 0`. Then
 nonnegative for every `t ≥ 0`, and every coordinate other than the unprocessed nutrient, that is
 `p`, `e`, `c`, `x₁` and `x₂`, tends to `0` as `t → ∞`.
 
-Schuster, Foxall, Finch, Smith and De Leenheer state that the conclusion of their Theorem 1,
-`(p, e, x₁, x₂) → (0, 0, 0, 0)`, remains valid for this system (Results, after Eq. (11); S2
-Appendix, under H2).
+Schuster, Foxall, Finch, Smith and De Leenheer's version (Results, after Eq. (11); S2 Appendix):
+for mass-action rate constants `k₁`, `k₋₁` and `k₂`, an uptake function `f : ℝ₊ → ℝ₊` that is
+`C¹` with `f(0) = 0`, and `D` and `S⁰` continuous on `[0, ∞)` and between positive lower and
+upper bounds, as in their Theorem 1, the conclusion of Theorem 1 remains valid: if `x₂(0) > 0`,
+then `(p, e, x₁, x₂) → (0, 0, 0, 0)` as `t → ∞`.
 
 Source: M. Schuster, E. Foxall, D. Finch, H. Smith and P. De Leenheer, "Tragedy of the commons in
 the chemostat", PLoS ONE 12 (2017) e0186119, Results, Eqs. (6)–(11), and S2 Appendix. -/

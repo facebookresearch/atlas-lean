@@ -222,13 +222,16 @@ theorem gatedField_preserves_nonnegative_of_inward_of_tendsto [DecidableEq ι]
     (fun y _ i hi => gate_eq_zero_of_lipschitzWith_of_coord_eq_zero_of_tendsto hN y i hi (hlim y i))
     hx ha h₀
 
-/-- Take finitely many real coordinates, an order-connected time set `I` and a solution `x` of
-`x' = f t x` on `I` (derivatives taken within `I`) that is nonnegative at a time `a ∈ I`. Assume
-that for every compact time interval `[s, u] ⊆ I` and every radius `R`, the fields `f t` at the
-times `t ∈ [s, u]` are Lipschitz with one constant on the closed ball of radius `R` about `0` of
-the sup norm, and that `f t` points inward on every face of the nonnegative orthant
+/-- **Orthant invariance for fields Lipschitz on bounded sets.** Take finitely many real
+coordinates, an order-connected time set `I` and a solution `x` of `x' = f t x` on `I`
+(derivatives taken within `I`) that is nonnegative at a time `a ∈ I`. Assume that for every
+compact time interval `[s, u] ⊆ I` and every radius `R`, the fields `f t` at the times
+`t ∈ [s, u]` are Lipschitz with one constant on the closed ball of radius `R` about `0` of the
+sup norm, and that `f t` points inward on every face of the nonnegative orthant
 (`0 ≤ f t y i` when `y ≥ 0` and `y i = 0`). Then `x b` is nonnegative at every later time
-`b ∈ I`. -/
+`b ∈ I`.
+
+Source: derived here. -/
 theorem preserves_nonnegative_of_lipschitzOnWith_of_inward {f : ℝ → (ι → ℝ) → ι → ℝ}
     {I : Set ℝ} (hI : OrdConnected I)
     (hf : ∀ s ∈ I, ∀ u ∈ I, s ≤ u → ∀ R : ℝ, ∃ L, ∀ t ∈ Icc s u,

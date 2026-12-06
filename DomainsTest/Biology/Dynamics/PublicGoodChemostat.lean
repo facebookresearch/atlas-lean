@@ -29,27 +29,29 @@ noncomputable section
 open Filter Set Real
 open scoped Topology
 
-namespace Domains.Biology.Dynamics.PublicGoodChemostat.Test
+namespace DomainsTest.Biology.Dynamics.PublicGoodChemostat
+
+open Domains.Biology.Dynamics.PublicGoodChemostat
 
 /-- Mass-action processing with rate constant `20`. -/
-def G₀ (E S : ℝ) : ℝ := 20 * E * S
+private def G₀ (E S : ℝ) : ℝ := 20 * E * S
 
 /-- A saturating uptake function, continuously differentiable on all of `ℝ`. -/
-def F₀ (P : ℝ) : ℝ := 1 - exp (-P)
+private def F₀ (P : ℝ) : ℝ := 1 - exp (-P)
 
-theorem G₀_contDiff : ContDiff ℝ 1 (Function.uncurry G₀) := by
+private theorem G₀_contDiff : ContDiff ℝ 1 (Function.uncurry G₀) := by
   unfold G₀ Function.uncurry
   fun_prop
 
-theorem F₀_contDiff : ContDiff ℝ 1 F₀ := by
+private theorem F₀_contDiff : ContDiff ℝ 1 F₀ := by
   unfold F₀
   fun_prop
 
-theorem F₀_nonneg (P : ℝ) (hP : 0 ≤ P) : 0 ≤ F₀ P := by
+private theorem F₀_nonneg (P : ℝ) (hP : 0 ≤ P) : 0 ≤ F₀ P := by
   unfold F₀
   linarith [exp_le_one_iff.2 (neg_nonpos.2 hP)]
 
-theorem F₀_zero : F₀ 0 = 0 := by simp [F₀]
+private theorem F₀_zero : F₀ 0 = 0 := by simp [F₀]
 
 /-! ### The field at a concrete state -/
 
@@ -63,9 +65,9 @@ example : field G₀ F₀ (4 / 5) 1 (fun _ => 1) (fun _ => 1) 0 ![1, 0, 1 / 2, 1
 /-! ### An explicit solution meeting every hypothesis -/
 
 /-- The washout state with the cheater decaying at the dilution rate. -/
-def washout (t : ℝ) : Fin 5 → ℝ := ![1, 0, 0, 0, 2 * exp (-t)]
+private def washout (t : ℝ) : Fin 5 → ℝ := ![1, 0, 0, 0, 2 * exp (-t)]
 
-theorem washout_isIntegralCurveOn :
+private theorem washout_isIntegralCurveOn :
     IsIntegralCurveOn washout (field G₀ F₀ (4 / 5) 1 (fun _ => 1) (fun _ => 1)) (Ici 0) := by
   intro t _
   refine HasDerivAt.hasDerivWithinAt (hasDerivAt_pi.2 fun i => ?_)
@@ -78,7 +80,7 @@ theorem washout_isIntegralCurveOn :
     simp only [washout, field, F₀]
     convert h using 1 <;> simp
 
-theorem washout_tendsto :
+private theorem washout_tendsto :
     (∀ t, 0 ≤ t → ∀ i, 0 ≤ washout t i) ∧
       ∀ i, i ≠ 0 → Tendsto (fun t => washout t i) atTop (𝓝 0) :=
   tendsto_zero_of_cheater_pos (Dmin := 1) (Dmax := 1) (Smax := 1) G₀_contDiff F₀_contDiff
@@ -98,9 +100,9 @@ example : complexField F₀ (4 / 5) 1 1 1 (fun _ => 1) (fun _ => 1) 0 ![1, 0, 1,
   fin_cases i <;> norm_num [complexField, F₀]
 
 /-- The washout state of the complex model with a decaying cheater. -/
-def complexWashout (t : ℝ) : Fin 6 → ℝ := ![1, 0, 0, 0, 0, 3 * exp (-t)]
+private def complexWashout (t : ℝ) : Fin 6 → ℝ := ![1, 0, 0, 0, 0, 3 * exp (-t)]
 
-theorem complexWashout_isIntegralCurveOn :
+private theorem complexWashout_isIntegralCurveOn :
     IsIntegralCurveOn complexWashout
       (complexField F₀ (4 / 5) 1 1 1 (fun _ => 1) (fun _ => 1)) (Ici 0) := by
   intro t _
@@ -115,7 +117,7 @@ theorem complexWashout_isIntegralCurveOn :
     simp only [complexWashout, complexField, F₀]
     convert h using 1 <;> simp
 
-theorem complexWashout_tendsto :
+private theorem complexWashout_tendsto :
     (∀ t, 0 ≤ t → ∀ i, 0 ≤ complexWashout t i) ∧
       ∀ i, i ≠ 0 → Tendsto (fun t => complexWashout t i) atTop (𝓝 0) :=
   complex_tendsto_zero_of_cheater_pos (Dmin := 1) (Dmax := 1) (Smax := 1) F₀_contDiff F₀_nonneg
@@ -124,4 +126,4 @@ theorem complexWashout_tendsto :
     complexWashout_isIntegralCurveOn (fun i => by fin_cases i <;> simp [complexWashout])
     (by simp [complexWashout])
 
-end Domains.Biology.Dynamics.PublicGoodChemostat.Test
+end DomainsTest.Biology.Dynamics.PublicGoodChemostat
