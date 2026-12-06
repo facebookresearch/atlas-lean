@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.TheoryOfComputation.BlindAlternatingFiniteAutomata
+public import CSLibExt.Computability.Automata.BlindAlternatingFiniteAutomata
 
 /-!
 # Tests for blind alternating finite automata
@@ -25,7 +25,7 @@ doi:10.23638/LMCS-15(3:22)2019.
 
 @[expose] public section
 
-namespace MathlibExtTest.TheoryOfComputation.BlindAlternatingFiniteAutomata
+namespace CSLibExtTest.Computability.Automata.BlindAlternatingFiniteAutomata
 
 open Cslib.BlindAlternatingFiniteAutomataWanted
 
@@ -109,4 +109,4 @@ example : ¬ ({ blindPAFA with
   have hf := h 0 0 (Sum.inr 0) 1 1 (by simp)
   simp [blindPAFA] at hf
 
-end MathlibExtTest.TheoryOfComputation.BlindAlternatingFiniteAutomata
+end CSLibExtTest.Computability.Automata.BlindAlternatingFiniteAutomata
