@@ -167233,6 +167233,7 @@
 "WantedExt.GraphTheory.CompleteBipartiteOrdinaryCrossing.completeBipartiteOrdinaryCrossingNumber": "1dbab8faa09396a1",
 "WantedExt.GraphTheory.ExplicitLosslessExpanders.explicitConstantDegreeLosslessExpanders": "166c85858317ecf0",
 "WantedExt.GraphTheory.SeymourSecondNeighborhood.seymourSecondOutNeighborhood": "f979f4078110076c",
+"WantedExt.LinearAlgebra.GMRESResidualBoundWanted.gmres_residual_bound_diagonalizable": "bfcd70f7ee2e6b81",
 "WantedExt.LinearAlgebra.RealJordanFormWanted.Block": "9025bc6e3540bc8f",
 "WantedExt.LinearAlgebra.RealJordanFormWanted.Block.Index": "7e175d3b71e19a9f",
 "WantedExt.LinearAlgebra.RealJordanFormWanted.Block.Valid": "2174eede684e3072",
