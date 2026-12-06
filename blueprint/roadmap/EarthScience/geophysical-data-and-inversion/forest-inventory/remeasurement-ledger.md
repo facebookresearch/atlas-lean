@@ -8,7 +8,15 @@ For a fixed-plot exercise, use compatible estimates of live stem volume in m³ a
 
 For this endpoint account, **survivor growth** is final minus initial volume on matched survivors, **ingrowth** is ending volume of entrants, and **mortality** and **removals** are the initial volumes of the corresponding exits. If the classifications are complete and mutually exclusive, the stock change adds the first two terms and subtracts the last two. These are endpoint amounts, not growth before a tree died or was cut.
 
-For example, survivors change from 12 to 15 m³, entrants add 2 m³, and trees initially containing 1 m³ and 4 m³ die or are removed, respectively. The stock begins at 17 m³ and ends at 17 m³. Zero net change is compatible with 3 m³ of survivor growth. A repeat census describes two dates; it supplies no yield curve or harvest schedule by itself. For a sampled stand, a second inventory also needs its own coverage and a design appropriate to paired or independent plots.
+A repeat census describes two dates; it supplies no yield curve or harvest schedule by itself. For a sampled stand, a second inventory also needs its own coverage and a design appropriate to paired or independent plots.
+
+## Depends on
+
+- [Which stems belong to a fixed-area plot?](fixed-area-plot-tally.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
