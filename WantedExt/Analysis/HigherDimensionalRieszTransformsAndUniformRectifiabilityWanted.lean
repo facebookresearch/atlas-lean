@@ -73,8 +73,9 @@ def HasBigPiecesOfLipschitzImages (d n : ℕ) (E : Set (Ambient d)) : Prop :=
 def UniformlyRectifiable (d n : ℕ) (E : Set (Ambient d)) : Prop :=
   AhlforsRegular d n E ∧ HasBigPiecesOfLipschitzImages d n E
 
-/-- The target: for `0 < n < d` with `n ≠ d - 1`, every `n`-Ahlfors regular `E ⊆ ℝᵈ` whose
-truncated Riesz transforms are uniformly `L²`-bounded is `UniformlyRectifiable`. -/
+/-- The David–Semmes problem for `0 < n < d`, `n ≠ d - 1`, as a statement: every `n`-Ahlfors
+regular `E ⊆ ℝᵈ` whose truncated Riesz transforms are uniformly `L²`-bounded is
+`UniformlyRectifiable`. -/
 def statement : Prop :=
   ∀ (d n : ℕ) (E : Set (Ambient d)),
       0 < n → n < d → n ≠ d - 1 →
@@ -83,28 +84,33 @@ def statement : Prop :=
       UniformlyRectifiable d n E
 
 /--
-Claimed to hold (unrefereed): Target: all 0<n<d, n != d-1, E n-Ahlfors regular for H^n|E with uniformly
-L^2-bounded hard truncations => E has big pieces of Lipschitz images. OpenAI Lean covers d>=4,
-2<=n<=d-2 for regular measures with the same kernel, truncation and Lipschitz-ball-image
-conclusion (mu = H^n|E, support = closure of E, same diameter). The n=1 case is classical by the
-Menger-curvature method; Tolsa, arXiv:2509.26547v1, Introduction, explicitly records its
-affirmative resolution. The replayed RieszQuantitative statement (d>=4, 2<=n<=d-2, any regular
-ADR measure with Riesz L^2 bound, conclusion big Lipschitz ball images at every x in the support
-and admissible r) applied to mu = H^n|E gives the target for 2<=n<=d-2 including unbounded E;
-n=1 is known. Not in the Zenodo 189-config scope; the cited nealmcb replay covers it. The
-higher-codimension conclusion here relies on formal replay rather than an expert certification
-of the manuscript. This records only the registered targets as reported, unrefereed. Retained
-companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. Source: OpenAI, "Riesz transforms and uniform
-rectifiability in higher codimension" (Sep 24 2026),
-https://github.com/openai/math/blob/main/preprints/Riesz-transforms-and-uniform-rectifiability-in-higher-codimension-September-24-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/RieszQuantitative.json (solution module
-OAI.Analysis.RieszRectifiability.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-Xavier Tolsa, Riesz transforms and the BAUPP and BWGL criteria for uniform rectifiability
-(2025), Introduction, https://arxiv.org/html/2509.26547v1. Moved from
-`OpenConjectures/Analysis/HigherDimensionalRieszTransformsAndUniformRectifiability`.
+`statement` in full, as a statement: for all `d` and `n` with `0 < n < d` and `n ≠ d - 1`, every
+`E ⊆ ℝᵈ` that is `n`-Ahlfors regular for `hausdorffOn d n E` (the `n`-dimensional Hausdorff measure
+restricted to `E`; `AhlforsRegular d n E`) and whose `ε`-truncated Riesz transforms, with kernel
+`(x - y) / ‖x - y‖ ^ (n + 1)`, are bounded on `L²(hausdorffOn d n E)` uniformly in `ε > 0`
+(`RieszTransformsBounded d n E`) is `UniformlyRectifiable d n E`: `AhlforsRegular d n E` together
+with `HasBigPiecesOfLipschitzImages d n E` (some `θ, M > 0` such that for every `x ∈ E` and
+`0 < r ≤ diam E` some `M`-Lipschitz map `g` from the radius-`r` ball about `0` in `ℝⁿ` has
+`θ rⁿ ≤ hausdorffOn d n E (ball x r ∩ range g)`).
+
+Dąbrowski (2022, §1) writes: "The famous David–Semmes problem asks whether the L2 boundedness of a
+single SIO, the Riesz transform, is already sufficient for uniform rectifiability. It was shown that
+the answer is affirmative for n = 1 in [43], for n = d − 1 in [46], and the problem is open for
+other n." There [43] is Mattila, Melnikov and Verdera (1996) and [46] is Nazarov, Tolsa and Volberg
+(2014). OpenAI's preprint "Riesz transforms and uniform rectifiability in higher codimension"
+(OpenAI Math Release, 24 September 2026; unrefereed) claims a proof for `d ≥ 4` and `2 ≤ n ≤ d - 2`,
+stating in its abstract that this "gives a positive answer to the David-Semmes Riesz-transform
+question".
+
+Source: G. David and S. Semmes, Singular integrals and rectifiable sets in ℝⁿ: au-delà des graphes
+lipschitziens, Astérisque 193 (1991), http://www.numdam.org/item?id=AST_1991__193__1_0; P. Mattila,
+M. S. Melnikov and J. Verdera, The Cauchy integral, analytic capacity, and uniform rectifiability,
+Ann. of Math. (2) 144(1) (1996), 127–136, https://doi.org/10.2307/2118585; F. Nazarov, X. Tolsa and
+A. Volberg, On the uniform rectifiability of AD-regular measures with bounded Riesz transform
+operator: the case of codimension 1, Acta Math. 213(2) (2014), 237–321,
+https://doi.org/10.1007/s11511-014-0120-7; D. Dąbrowski, Cones, rectifiability, and singular
+integral operators, Rev. Mat. Iberoam. 38(4) (2022), 1287–1334, §1,
+https://doi.org/10.4171/RMI/1301.
 -/
 theorem_wanted statement_holds : statement
 
