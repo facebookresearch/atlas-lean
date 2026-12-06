@@ -47696,6 +47696,7 @@
 "Cslib.Semantics.WeakMemory.X86TSO.SC.immediate": "aad71abb2c21321f",
 "Cslib.Semantics.WeakMemory.X86TSO.SC.mTr_immediate": "b1c0304c75f2d7dc",
 "Cslib.Semantics.WeakMemory.X86TSO.SC.outcome_of_sc": "5213f3efe7d00f72",
+"Cslib.Semantics.WeakMemory.X86TSO.SC.outcome_of_sc_immediate": "3c7d8c61f411d91f",
 "Cslib.Semantics.WeakMemory.X86TSO.SC.storageMachine": "a17d33353bb4c1dd",
 "Cslib.Semantics.WeakMemory.X86TSO.SC.visibleTrace": "9e70b562c81e0ba9",
 "Cslib.Semantics.WeakMemory.X86TSO.SC.visibleTrace_immediate": "2ebec3dd5854663a",
