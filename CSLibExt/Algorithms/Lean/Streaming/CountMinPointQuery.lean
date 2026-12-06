@@ -37,8 +37,9 @@ namespace Cslib.Algorithms.Lean.CountMin
 def weightedFreq {X : Type*} [DecidableEq X] (stream : List (X × ℕ)) (x : X) : ℕ :=
   (stream.map fun u => if u.1 = x then u.2 else 0).sum
 
-/-- Query the existing Count-Min table with one independent seed per row. Outside the queried
-row range the extension uses row zero; the deterministic estimator never visits those indices. -/
+/-- Query the existing Count-Min table with one seed per row, from a fixed tuple of seeds that
+may repeat a seed. Outside the queried row range the extension uses row zero; the deterministic
+estimator never visits those indices. -/
 def seededEstimate {S X : Type*} [Fintype X] [DecidableEq X] {k t : ℕ} (ht : 0 < t)
     (h : S → X → Fin k) (seeds : Fin t → S) (f : X → ℕ) (x : X) : ℕ :=
   estimate f (fun j y => h (seeds (if hj : j < t then ⟨j, hj⟩ else ⟨0, ht⟩)) y) t ht x
@@ -59,8 +60,14 @@ private theorem counter_eq_freq_add_noise {S X : Type*} [Fintype X] [DecidableEq
   unfold counter noise
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ x)]
   simp [Fin.val_inj]
-/-- Summing the collision excess over all uniform one-row seeds costs at most the off-query
-mass times the number of seeds divided by the width. This counts only colliding *other* keys. -/
+/-- For a hash family `h` with the collision condition (for every two distinct keys, at most a
+`1/k` fraction of the seeds make them collide), summing the collision excess over all one-row
+seeds costs at most the off-query mass times the number of seeds divided by the width `k`. This
+counts only colliding *other* keys.
+
+Source version: Chakrabarti, Algorithm 9 and §5.4.1, uses a pairwise-independent family and
+positive update weights and gets equality for the one-row mean; this result needs only the
+collision condition, allows zero weights and gives an upper bound. -/
 theorem total_collision_le {S X : Type*} [Fintype S] [Fintype X] [DecidableEq X] {k : ℕ}
     (h : S → X → Fin k) (hu : UniversalHashing.IsUniversalOn Finset.univ h) (f : X → ℕ) (x : X) :
     k * ∑ s, (counter f (fun y => (h s y).val) (h s x).val - f x) ≤
@@ -106,9 +113,15 @@ private theorem badRows_bound {S X : Type*} [Fintype S] [Fintype X] [DecidableEq
     nlinarith only [hstrict, hw', hlarge]
   · simp [Finset.not_nonempty_iff_eq_empty.mp hb]
 
-/-- With a uniform vector of row seeds, the event of a strict point overestimate by more than
-`ε` times the off-query mass has probability at most `2⁻ᵗ` once `k * ε ≥ 2`.
-The cardinality ratio is the uniform probability on independent row choices. -/
+/-- For a hash family `h` with the collision condition (for every two distinct keys, at most a
+`1/k` fraction of the seeds make them collide) and a uniform, independent choice of the `t` row
+seeds, the event of a strict point overestimate by more than `ε` times the off-query mass has
+probability at most `2⁻ᵗ` once `k * ε ≥ 2`. The cardinality ratio is the uniform probability on
+the row choices.
+
+Source version: Chakrabarti, Algorithm 9 and §5.4.1, uses independent rows from a
+pairwise-independent family and positive update weights; this result needs only the collision
+condition and allows zero weights. -/
 theorem pointQuery_tail {S X : Type*} [Fintype S] [Nonempty S] [Fintype X] [DecidableEq X]
     {k t : ℕ} (ht : 0 < t) (hk : 0 < k) (h : S → X → Fin k)
     (hu : UniversalHashing.IsUniversalOn Finset.univ h) (f : X → ℕ) (x : X) (ε : ℝ)
@@ -145,8 +158,15 @@ theorem pointQuery_tail {S X : Type*} [Fintype S] [Nonempty S] [Fintype X] [Deci
   rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
   exact_mod_cast hn
 
-/-- The point query with the prescribed ceiling widths and depths, for a stream of cash-register
-updates. The probability is over the hashes only; the stream and query are fixed beforehand. -/
+/-- The point query with width `⌈2/ε⌉` and depth `⌈log₂(1/δ)⌉`, for `ε > 0`, `0 < δ < 1` and a
+hash family with the collision condition (for every two distinct keys, at most a `1/k` fraction
+of the seeds make them collide): for a fixed stream of cash-register updates and a fixed query
+`x`, the estimate never undercounts `f(x)`, and it exceeds `f(x)` by more than `ε` times the
+off-query mass with probability at most `δ` over a uniform, independent choice of the row seeds.
+
+Source version: Chakrabarti, Algorithm 9 and §5.4.1, uses independent rows from a
+pairwise-independent family and positive update weights; this result needs only the collision
+condition and allows zero weights. -/
 theorem cashRegister_pointQuery {S X : Type*} [Fintype S] [Nonempty S] [Fintype X] [DecidableEq X]
     {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) (hδ' : δ < 1)
     (h : S → X → Fin ⌈2 / ε⌉₊) (hu : UniversalHashing.IsUniversalOn Finset.univ h)
@@ -213,9 +233,10 @@ theorem sketchState_fits (S : Type*) [Fintype S] (k t m : ℕ) :
   convert Nat.mul_le_mul hs hc using 1
   simp [← pow_mul, Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc]
 
-/-- A prime between `n` and `2*n` supplies at most `(2*n)²` seeds for a universal
-family on `Fin n`, for any positive width. Together with `sketchState_fits` this charges
-at most twice the bit width of `2*n` per hash row, in addition to the counters. -/
+/-- For positive `n` and `k`, there are a prime `p` and a family of hashes `Fin n → Fin k` indexed
+by `UniversalHashing.ModPrimeIndex p` with the collision condition, whose number of seeds has
+bit width at most twice that of `2*n`. Together with `sketchState_fits` this charges at most twice
+the bit width of `2*n` per hash row, in addition to the counters. -/
 theorem exists_small_universal_family (n k : ℕ) (hn : 0 < n) (hk : 0 < k) :
     ∃ (p : ℕ) (_ : Fact p.Prime) (h : UniversalHashing.ModPrimeIndex p → Fin n → Fin k),
       ∃ _ : NeZero p, UniversalHashing.IsUniversalOn Finset.univ h ∧
