@@ -25865,6 +25865,7 @@
   "WantedExt/Physics/NonParalyzableDeadTimeWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
   "WantedExt/Physics/ParallaxDistanceWanted": {"to": "Physics/astrophysics", "title": "Stellar observables"},
   "WantedExt/Physics/ParallelPlateCapacitanceWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
+  "WantedExt/Physics/PhotopeakEnergyResolutionWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation metrology"},
   "WantedExt/Probability/AngularSynchronizationPowerMethodAMR27Problem1001Wanted": {"to": "Probability/high-dimensional-probability", "title": "Angular synchronization"},
   "WantedExt/Probability/AngularSynchronizationSDPTightnessAMR27Problem1002Wanted": {"to": "Probability/high-dimensional-probability", "title": "Angular synchronization"},
   "WantedExt/Probability/AnisotropicPercolationBoxCrossingOWR1731Problem004Wanted": {"to": "Probability/percolation/crossings", "title": "Box crossings in anisotropic percolation"},
