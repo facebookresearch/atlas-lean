@@ -9,21 +9,31 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MatroidCongestionGame
+import MathlibExt.GameTheory.CongestionGameSingleton
 import Mathlib.Combinatorics.Matroid.IndepAxioms
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! Tests for best-response dynamics in matroid congestion games.
 
-The rank-one uniform matroid on `Fin (m + 1)`, whose bases are the singletons, makes every
-singleton congestion game, in which each player picks one resource, a matroid congestion game;
-`bestResponse_convergence` with `rk = 1` then bounds its best-response sequences by `n² (m + 1)`
-moves. On two links whose delay is the load, with two players: from both players on link `0`,
-player `0`'s move to link `1` is a best-response move, hence an improving move, the result is a
-pure Nash equilibrium, and every best-response sequence has at most `n² rk = 4` moves. -/
+* The rank-one uniform matroid on `Fin (m + 1)`, whose bases are the singletons, makes every
+  singleton congestion game (`CongestionGame.singleton`), in which each player picks one
+  resource, a matroid congestion game; `bestResponse_convergence` with `rk = 1` then bounds its
+  best-response sequences by `n² (m + 1)` moves.
+* On two links whose delay is the load, with two players: from both players on link `0`, player
+  `0`'s move to link `1` is a best-response move, hence an improving move; the result is a pure
+  Nash equilibrium, from which no best-response move starts, not even the move that changes
+  nothing; and every best-response sequence has at most `n² rk = 4` moves.
+* On three links with delays `3`, `2` and `1` and one player, the move from link `0` to link `1`
+  is an improving move but not a best-response move.
+* The family `{{0, 1}, {2}}` on `Fin 3` is a nonempty anti-chain that is the set of bases of no
+  matroid, so it meets the hypotheses of
+  `WantedExt.GameTheory.MatroidCongestionGameWanted.exists_exponential_bestResponse_sequence`. -/
 
 @[expose] public section
 
-open MathlibExt.GameTheory.PotentialGame
+open Finset MathlibExt.GameTheory.PotentialGame
 
 namespace MathlibExtTest.GameTheory.MatroidCongestionGame
 
@@ -52,47 +62,42 @@ private theorem singletons_eRank (m : ℕ) : (singletons m).eRank ≤ (1 : ℕ) 
   rw [← h]
   simp
 
-/-- Singleton congestion games are matroid congestion games of rank one, so their
-best-response sequences have at most `n² (m + 1)` moves on `m + 1` resources. -/
-example {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ}
-    (G : CongestionGame ι (Fin (m + 1)) (fun _ => Fin (m + 1)))
-    (huses : ∀ i a, G.uses i a = {a}) (L : ℕ) (s : ℕ → ∀ _ : ι, Fin (m + 1))
-    (hs : ∀ j < L, BestResponseMove G.cost (s (j + 1)) (s j)) :
-    L ≤ Fintype.card ι ^ 2 * (m + 1) := by
-  have hM : G.IsMatroidGame fun _ => singletons m := by
-    intro i B
-    rw [singletons_isBase]
-    simp only [huses]
-    exact ⟨fun ⟨x, hx⟩ => ⟨x, hx.symm⟩, fun ⟨x, hx⟩ => ⟨x, hx.symm⟩⟩
-  have := (hM.bestResponse_convergence fun _ => singletons_eRank m).1 L s hs
-  simpa using this
-
-/- Two players each pick one of two links, and a link used by `k` players has delay `k`. -/
-private noncomputable def twoLinks : CongestionGame (Fin 2) (Fin 2) (fun _ => Fin 2) where
-  uses _ a := {a}
-  delay _ k := k
-
-private theorem twoLinks_isMatroidGame : twoLinks.IsMatroidGame fun _ => singletons 1 := by
+private theorem singleton_isMatroidGame {ι : Type*} [DecidableEq ι] {m : ℕ}
+    (d : Fin (m + 1) → ℕ → ℝ) :
+    (CongestionGame.singleton (ι := ι) d).IsMatroidGame fun _ => singletons m := by
   intro i B
   rw [singletons_isBase]
   exact ⟨fun ⟨x, hx⟩ => ⟨x, hx.symm⟩, fun ⟨x, hx⟩ => ⟨x, hx.symm⟩⟩
+
+/-- Singleton congestion games are matroid congestion games of rank one, so their
+best-response sequences have at most `n² (m + 1)` moves on `m + 1` resources. -/
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ} (d : Fin (m + 1) → ℕ → ℝ) (L : ℕ)
+    (s : ℕ → ι → Fin (m + 1))
+    (hs : ∀ j < L, BestResponseMove (CongestionGame.singleton d).cost (s (j + 1)) (s j)) :
+    L ≤ Fintype.card ι ^ 2 * (m + 1) := by
+  have := ((singleton_isMatroidGame d).bestResponse_convergence fun _ => singletons_eRank m).1
+    L s hs
+  simpa using this
+
+/- Two players each pick one of two links, and a link used by `k` players has delay `k`. -/
+private noncomputable def twoLinks : CongestionGame (Fin 2) (Fin 2) (fun _ => Fin 2) :=
+  CongestionGame.singleton fun _ k => (k : ℝ)
 
 /- Both players on link `0`, and player `0` moved to link `1`. -/
 private def start : Fin 2 → Fin 2 := fun _ => 0
 
 private def moved : Fin 2 → Fin 2 := Function.update start 0 1
 
-/- A player's cost is the load of its link. -/
+/- A player's cost is the number of players on its link. -/
 private theorem twoLinks_cost (i : Fin 2) (s : Fin 2 → Fin 2) :
-    twoLinks.cost i s = (twoLinks.load s (s i) : ℝ) := by
-  change ∑ e ∈ ({s i} : Finset (Fin 2)), ((twoLinks.load s e : ℕ) : ℝ) = _
-  rw [Finset.sum_singleton]
+    twoLinks.cost i s = (#{j | s j = s i} : ℝ) := by
+  simp [twoLinks, CongestionGame.cost_singleton]
 
 /- Player `0`'s move from link `0` to link `1` is a best-response move. -/
 private theorem bestResponseMove_start : BestResponseMove twoLinks.cost moved start := by
-  have h : twoLinks.load moved (moved 0) < twoLinks.load start (start 0) ∧
-      ∀ b : Fin 2, twoLinks.load moved (moved 0) ≤
-        twoLinks.load (Function.update start 0 b) (Function.update start 0 b 0) := by
+  have h : #{j | moved j = moved 0} < #{j | start j = start 0} ∧
+      ∀ b : Fin 2, #{j | moved j = moved 0} ≤
+        #{j | Function.update start 0 b j = Function.update start 0 b 0} := by
     decide
   refine ⟨0, 1, rfl, ?_, fun b => ?_⟩
   · rw [twoLinks_cost, twoLinks_cost]
@@ -107,18 +112,70 @@ example : ImprovingMove twoLinks.cost moved start := bestResponseMove_start.impr
 doubles a player's delay. -/
 example : IsPureNash twoLinks.cost moved := by
   intro i b
-  have h : ∀ i b : Fin 2, twoLinks.load moved (moved i) ≤
-      twoLinks.load (Function.update moved i b) (Function.update moved i b i) := by
+  have h : ∀ i b : Fin 2, #{j | moved j = moved i} ≤
+      #{j | Function.update moved i b j = Function.update moved i b i} := by
     decide
   rw [twoLinks_cost, twoLinks_cost]
   exact_mod_cast h i b
+
+/-- No best-response move starts at the equilibrium: a player who keeps its link does not
+strictly lower its cost. -/
+example (t : Fin 2 → Fin 2) : ¬ BestResponseMove twoLinks.cost t moved := by
+  rintro ⟨i, a, rfl, hlt, -⟩
+  have h : ∀ i a : Fin 2, #{j | moved j = moved i} ≤
+      #{j | Function.update moved i a j = Function.update moved i a i} := by
+    decide
+  rw [twoLinks_cost, twoLinks_cost] at hlt
+  have := h i a
+  have : (#{j | moved j = moved i} : ℝ) ≤
+      #{j | Function.update moved i a j = Function.update moved i a i} := by
+    exact_mod_cast this
+  linarith
 
 /-- With two players, two links and identical delays, every best-response sequence has at
 most `n² rk = 4` moves. -/
 example (L : ℕ) (s : ℕ → Fin 2 → Fin 2)
     (hs : ∀ j < L, BestResponseMove twoLinks.cost (s (j + 1)) (s j)) : L ≤ 4 := by
-  have := (twoLinks_isMatroidGame.bestResponse_convergence fun _ => singletons_eRank 1).2.1
-    (fun _ _ => rfl) L s hs
+  have hM := singleton_isMatroidGame (ι := Fin 2) (m := 1) fun _ k => (k : ℝ)
+  have := (hM.bestResponse_convergence fun _ => singletons_eRank 1).2.1 (fun _ _ => rfl) L s hs
   simpa using this
+
+/- One player and three links with delays `3`, `2` and `1`, whatever the load. -/
+private noncomputable def threeLinks : CongestionGame (Fin 1) (Fin 3) (fun _ => Fin 3) :=
+  CongestionGame.singleton fun e _ => (![3, 2, 1] e : ℝ)
+
+private theorem threeLinks_cost (x : Fin 1 → Fin 3) :
+    threeLinks.cost 0 x = (![3, 2, 1] (x 0) : ℝ) := by
+  simp [threeLinks, CongestionGame.cost_singleton]
+
+/-- Moving from link `0` to link `1` lowers the cost from `3` to `2`, but it is no best-response
+move: link `2` costs `1`. -/
+example : ImprovingMove threeLinks.cost (Function.update (fun _ => 0) 0 1) (fun _ => 0) ∧
+    ¬ BestResponseMove threeLinks.cost (Function.update (fun _ => 0) 0 1) (fun _ => 0) := by
+  refine ⟨⟨0, 1, rfl, ?_⟩, ?_⟩
+  · rw [threeLinks_cost, threeLinks_cost]
+    norm_num
+  · rintro ⟨i, a, ht, -, hbest⟩
+    obtain rfl : i = 0 := Subsingleton.elim _ _
+    have hb := hbest 2
+    rw [threeLinks_cost, threeLinks_cost] at hb
+    norm_num at hb
+
+/-- The family `{{0, 1}, {2}}` on `Fin 3` is a nonempty anti-chain that is the set of bases of
+no matroid, since two of its sets have different sizes. -/
+example : let F : Finset (Finset (Fin 3)) := {{0, 1}, {2}}
+    F.Nonempty ∧ IsAntichain (· ⊆ ·) (F : Set (Finset (Fin 3))) ∧
+      ¬ ∃ M : Matroid (Fin 3), ∀ B : Finset (Fin 3), M.IsBase (B : Set (Fin 3)) ↔ B ∈ F := by
+  intro F
+  refine ⟨⟨{2}, by simp [F]⟩, ?_, ?_⟩
+  · intro a ha b hb hab
+    simp only [F, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+      Set.mem_singleton_iff] at ha hb
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp_all
+  · rintro ⟨M, hM⟩
+    have h1 := (hM {0, 1}).2 (by simp [F])
+    have h2 := (hM {2}).2 (by simp [F])
+    have := h1.encard_eq_encard_of_isBase h2
+    simp [Set.encard_pair] at this
 
 end MathlibExtTest.GameTheory.MatroidCongestionGame
