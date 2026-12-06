@@ -21,9 +21,9 @@ $\nu$ the Lebesgue measure, the Haar probability measure on $A(\mathbb{C})$ is t
 \otimes \nu$ on $F \times F$ under $(x, y) \mapsto x + \Omega y$.
 
 - $\log \int_{A(\mathbb{C})} \lVert s \rVert^2 \, d\nu_1 = -\frac{g}{2} \log 2$: this is the
-  normalization $\int_{F \times F} \lVert s \rVert^2(\Omega p + q) \, dp \, dq = 2^{-g/2}$, which
-  the Lean library proves as `Siegel.integral_thetaNorm_sq_mulVec_add` for every $\Omega$ in the
-  Siegel upper half space.
+  [normalization](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-theta-norm-sq-mul-vec-add.md)
+  $\int_{F \times F} \lVert s \rVert^2(\Omega p + q) \, dp \, dq = 2^{-g/2}$, which holds for every
+  $\Omega$ in the Siegel upper half space.
 - By [Jensen's inequality and Parseval's formula](jensen-and-parseval-for-the-theta-norm.md),
   $2 \int_{A(\mathbb{C})} \log \lVert s \rVert \, d\nu_1 = \int_F \int_F \log \lVert s
   \rVert^2(x + \Omega y) \, d\nu(x) \, d\nu(y) \le \int_F \log f_Y(2; y) \, d\nu(y)$, with $f_Y$ the
@@ -34,9 +34,6 @@ $\nu$ the Lebesgue measure, the Haar probability measure on $A(\mathbb{C})$ is t
   e}$ with $\lambda = \min\bigl(\lambda_1(Y^{-1}), \sqrt{\pi/(3g)}\bigr)$.
 - Finally $\lambda = \rho$ by [Lemme 3.2](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md).
 
-The normalization step gets a dependency link once the page of
-`Siegel.integral_thetaNorm_sq_mulVec_add` is written.
-
 ## Depends on
 
 - [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
@@ -45,6 +42,8 @@ The normalization step gets a dependency link once the page of
 
 ## Proof depends on
 
+- [The `L²` normalization of the norm of the theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-theta-norm-sq-mul-vec-add.md),
+  for $\log \int \lVert s \rVert^2 \, d\nu_1 = -\frac{g}{2} \log 2$
 - [Jensen's inequality and Parseval's formula for the norm of the theta function](jensen-and-parseval-for-the-theta-norm.md)
 - [Bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
 - [The injectivity diameter of a reduced period matrix](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md)
