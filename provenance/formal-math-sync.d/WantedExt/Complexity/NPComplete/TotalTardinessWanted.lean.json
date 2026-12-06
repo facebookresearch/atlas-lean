@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/TotalTardinessWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fdc20c85a0bdc9734098074a41ce04cea6edee970d4434a0fbf643639e21e365", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `TotalTardinessInstance`, `TardinessStep`, `TotalTardinessValue`, `TotalTardinessFeasible`, `totalTardinessDec` to CSLibExt/Complexity/NPComplete/TotalTardinessDefs.lean and import them here.", "upstream_commit": "89178bdc9f4b21d1e09149726192071fa2e14b12", "upstream_sha256": "7401c8246f510742a2a98e0f4938f799ce3cee5e254d7525101867ce0c80ad6e"}
+  ]
+}
