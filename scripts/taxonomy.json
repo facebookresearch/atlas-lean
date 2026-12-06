@@ -22771,6 +22771,7 @@
   "WantedExt/Biology/BDeuPurityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BayesianMissingInformationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "WantedExt/Biology/BayesianNMFClusteringWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
+  "WantedExt/Biology/BeaconMembershipWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BinaryBTSPWanted": {"to": "Biology/mathematical-neuroscience", "title": "Behavioral time scale synaptic plasticity"},
   "WantedExt/Biology/Biophysics/AbsoluteConcentrationRobustnessExtinctionWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/Biophysics/AntitheticIntegralFeedbackWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Antithetic integral feedback"},
