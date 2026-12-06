@@ -92,4 +92,12 @@ example : |interceptHull r (1 / 2) (1 / 6) - interceptHull r 1 (1 / 6)| ≤ 1 / 
 #print axioms interceptHull_zero
 #print axioms abs_interceptHull_sub_le
 
+-- The zero line majorizes the zero curve, but misses the required intercept one.
+example : (∀ q ∈ Icc (0 : ℝ) 1, (0 : ℝ) ≤ 0 * q + 0) ∧
+    ¬ interceptHull (fun _ : ℝ => (0 : ℝ)) 1 0 ≤ 0 := by
+  constructor
+  · intros; simp
+  · rw [interceptHull_zero continuousOn_const (by norm_num)]
+    norm_num
+
 end MathlibExtTest.GameTheory.MechanismDesign.InterceptHull

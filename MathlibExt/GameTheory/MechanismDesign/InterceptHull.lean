@@ -48,7 +48,8 @@ variable {r : ℝ → ℝ} {c : ℝ}
 def interceptMajorants (r : ℝ → ℝ) (c : ℝ) : Set (ℝ × ℝ) :=
   {ab | c ≤ ab.2 ∧ ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ ab.1 * x + ab.2}
 
-/-- The infimum of the values of the affine majorants of `r` with intercept at least `c`. -/
+/-- At `q`, the infimum of the values of the affine majorants of `r` on `[0, 1]`
+with intercept at least `c`. -/
 noncomputable def interceptHull (r : ℝ → ℝ) (c : ℝ) (q : ℝ) : ℝ :=
   sInf ((fun ab : ℝ × ℝ => ab.1 * q + ab.2) '' interceptMajorants r c)
 
@@ -60,7 +61,7 @@ theorem interceptMajorants_nonempty (hc : ContinuousOn r (Icc 0 1)) (c : ℝ) :
   simp only [zero_mul, zero_add]
   exact ((le_abs_self _).trans (hB x hx)).trans (le_max_right _ _)
 
-/-- The values of the majorants at a quantile in `[0, 1]` are bounded below by `r`. -/
+/-- At any `q ∈ [0, 1]`, the values of the admissible affine majorants are bounded below. -/
 theorem bddBelow_interceptHull {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
     BddBelow ((fun ab : ℝ × ℝ => ab.1 * q + ab.2) '' interceptMajorants r c) :=
   ⟨r q, by rintro _ ⟨ab, hab, rfl⟩; exact hab.2 q hq⟩
@@ -71,7 +72,8 @@ theorem le_interceptHull (hc : ContinuousOn r (Icc 0 1)) {q : ℝ} (hq : q ∈ I
   le_csInf ((interceptMajorants_nonempty hc c).image _)
     (by rintro _ ⟨ab, hab, rfl⟩; exact hab.2 q hq)
 
-/-- The hull lies below each majorant on `[0, 1]`. -/
+/-- At each `q ∈ [0, 1]`, the hull lies below every affine majorant of `r` on `[0, 1]`
+whose intercept is at least `c`. -/
 theorem interceptHull_le_line {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) {ab : ℝ × ℝ}
     (hab : ab ∈ interceptMajorants r c) :
     interceptHull r c q ≤ ab.1 * q + ab.2 :=
