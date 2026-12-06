@@ -22932,6 +22932,7 @@
   "WantedExt/Biology/SpatialMultimodalPCAPosteriorWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
   "WantedExt/Biology/SpecimenPoolingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/StandardizedRiskDifferenceWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions", "folder": "scale-dependence-of-gene-environment-interactions"},
+  "WantedExt/Biology/StationaryCumulantsWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/StatisticalGenetics/BerksonBiasWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PairwiseCompetitionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/ParasiteClearanceHalfLifeWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
