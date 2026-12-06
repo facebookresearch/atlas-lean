@@ -53,13 +53,18 @@ of independent exponential random variables are `ProbabilityTheory.iIndepFun.mea
 and `ProbabilityTheory.integral_iSup_of_hasLaw_expMeasure`
 (`MathlibExt/Probability/Distributions/ExponentialMaximum.lean`). The strict inequality of the
 means comes from the event that `Y 0 > 1` and `Y i ≤ 1` for every other `i`, which has positive
-probability, and on which the split `nlow ≥ 1` loses `Δx` or more.
+probability, and on which the split `nlow ≥ 1` has a strictly smaller maximum.
 
 The source's model: Alpay and Desai take `Δx > 0`, draw the fitnesses of the mutants of the
 less-fit parent independently as `Exponential(λlow) - Δx` and those of the fitter parent as
 `Exponential(λhigh)`, set `M = max(x₁, …, xₙ)`, and draw `λlow, λhigh` independently from
 `Exponential(α)`. This module takes `Δx ≥ 0` and fixed rates; for given positive rates,
 `effectLaw` is the law of the fitness effects, and the statements hold for every pair of rates.
+
+The source's version of `maxFitness`: Alpay and Desai define `M` for `Δx > 0`, `nlow ≤ n` and
+exponential fitness effects (Results, "Diversification can help explore heterogeneous DFEs", and
+Methods, "Two-parent model"); `maxFitness` takes any real `Δx`, any natural `nlow` and any real
+functions `Y i`.
 
 ## References
 
@@ -85,10 +90,11 @@ $$M(\omega) = \max_{i < n} \big(Y_i(\omega) - \Delta x \cdot [i < n_{\mathrm{low
 
 with the maximum over no index read as $0$.
 
-Source: B. A. Alpay and M. M. Desai, *Effects of selection stringency on the outcomes of directed
-evolution*, PLoS ONE 19 (2024) e0311438 (the published version, read on PubMed Central,
-PMC11472920): Results, "Diversification can help explore heterogeneous DFEs", and Methods,
-"Two-parent model". -/
+Source: introduced here, generalizing the maximum fitness $M$ of B. A. Alpay and M. M. Desai,
+*Effects of selection stringency on the outcomes of directed evolution*, PLoS ONE 19 (2024)
+e0311438 (the published version, read on PubMed Central, PMC11472920): Results, "Diversification
+can help explore heterogeneous DFEs", and Methods, "Two-parent model". The module notes give the
+source's version. -/
 noncomputable def maxFitness {Ω : Type*} {n : ℕ} (Δx : ℝ) (nlow : ℕ) (Y : Fin n → Ω → ℝ)
     (ω : Ω) : ℝ :=
   ⨆ i : Fin n, (Y i ω - if (i : ℕ) < nlow then Δx else 0)
@@ -193,8 +199,9 @@ $n_{\mathrm{low}} = 0$ clearly maximizes $M$.
 Source: B. A. Alpay and M. M. Desai, *Effects of selection stringency on the outcomes of directed
 evolution*, PLoS ONE 19 (2024) e0311438 (the published version, read on PubMed Central,
 PMC11472920): Results, "Diversification can help explore heterogeneous DFEs", and Methods,
-"Two-parent model". The law of $M_{n_{\mathrm{low}}}$ and the comparisons of the laws and of the
-means are derived here. -/
+"Two-parent model". The law of $M_{n_{\mathrm{low}}}$, the comparison
+$M_{n_{\mathrm{low}}} \le M_0$ under shared fitness effects, and the comparisons of the laws and
+of the means are derived here. -/
 theorem maxFitness_law_and_stringency [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (hn : 0 < n) (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y P) {Δx : ℝ} (hΔx : 0 ≤ Δx) :
     (∀ nlow ≤ n, ∀ rlow rhigh : ℝ, 0 < rlow → 0 < rhigh →
