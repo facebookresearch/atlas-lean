@@ -20,9 +20,9 @@ below).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MetricFacilityLocationDefs
 
 @[expose] public section
 
@@ -64,56 +64,23 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. Costs, demands and the bound use
 the canonical binary encoding.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: location count `n`, cost matrix `c`, candidate locations with building costs
-`(v, f(v))`, demands `d` and bound `K`. -/
-abbrev MetricFacilityLocationInstance :=
-  ℕ × List (List ℕ) × List (ℕ × ℕ) × List ℕ × ℕ
+/-- **METRIC FACILITY LOCATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted metricFacilityLocation_mem_NP :
+    metricFacilityLocationDec ∈ Cslib.Complexity.NP
 
-/-- The cost `c(u, v)`. -/
-def cost (i : MetricFacilityLocationInstance) (u v : ℕ) : ℕ := (i.2.1.getD u []).getD v 0
+/-- **SAT reduces to METRIC FACILITY LOCATION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- Well-formedness of an instance: the cost matrix is `n × n`, zero exactly on the diagonal,
-symmetric and satisfies the triangle inequality; the candidate locations are distinct locations;
-there is one demand per location; and `0 < K`. -/
-def WellFormed (i : MetricFacilityLocationInstance) : Prop :=
-  i.2.1.length = i.1 ∧ (∀ row ∈ i.2.1, row.length = i.1) ∧
-    (∀ u < i.1, ∀ v < i.1, cost i u v = 0 ↔ u = v) ∧
-    (∀ u < i.1, ∀ v < i.1, cost i u v = cost i v u) ∧
-    (∀ u < i.1, ∀ v < i.1, ∀ w < i.1, cost i u w ≤ cost i u v + cost i v w) ∧
-    (i.2.2.1.map Prod.fst).Nodup ∧ (∀ p ∈ i.2.2.1, p.1 < i.1) ∧ i.2.2.2.1.length = i.1 ∧
-    0 < i.2.2.2.2
-
-/-- Facilities built at the locations of a sublist `F'` of the candidates, with location `v`
-served by the facility at `a(v)`, cost at most `K` in total. -/
-def MetricFacilityLocationFeasible (i : MetricFacilityLocationInstance) : Prop :=
-  ∃ F' : List (ℕ × ℕ), F'.Sublist i.2.2.1 ∧
-    ∃ a : List ℕ, a.length = i.1 ∧ (∀ v < i.1, a.getD v 0 ∈ F'.map Prod.fst) ∧
-      (F'.map Prod.snd).sum +
-          ((List.range i.1).map fun v => i.2.2.2.1.getD v 0 * cost i (a.getD v 0) v).sum ≤
-        i.2.2.2.2
-
-open Classical in
-/-- METRIC FACILITY LOCATION as a decision problem over bitstrings. -/
-noncomputable def metricFacilityLocationDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MetricFacilityLocationInstance) x with
-  | some i => decide (WellFormed i ∧ MetricFacilityLocationFeasible i)
-  | none => false
-
-/-- **METRIC FACILITY LOCATION is NP-complete.** Source: Guha and Khuller (1999); Crescenzi and
-Kann, MINIMUM FACILITY LOCATION. -/
-public theorem_wanted metricFacilityLocation_npComplete :
-    metricFacilityLocationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L metricFacilityLocationDec
+For the underlying NP-hardness result: Guha and Khuller (1999); Crescenzi and Kann, MINIMUM
+FACILITY LOCATION. -/
+public theorem_wanted satDec_polyManyOneRed_metricFacilityLocation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec metricFacilityLocationDec
 
 end MetaMathlibExt.Complexity.NPComplete.MetricFacilityLocation

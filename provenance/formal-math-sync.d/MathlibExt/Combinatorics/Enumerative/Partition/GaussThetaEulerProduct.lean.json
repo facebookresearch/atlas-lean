@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/GaussThetaEulerProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26ae1f7d35a2bd8048c6184307b85fc34452cf3b092fc8ecef44a7614753761a", "rationale": "Move the two series encodings and coefficient lemmas from the wanted module and prove Gauss’s signed theta identity with the same statement."}
+  ]
+}

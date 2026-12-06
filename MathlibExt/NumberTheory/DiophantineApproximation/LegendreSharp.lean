@@ -1,0 +1,82 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+/-
+Portions of this file are adapted from:
+
+`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean` (Axiomatic-AI/AxQM,
+branch `independent`, commit 2ccf167efca86eb5164f1df8cedb72b84626b479):
+Copyright (c) 2026 Axiomatic_AI. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Winston Yin, Frank Koppens
+
+The adapted portion is the statement of `not_forall_exists_convs_eq_of_abs_sub_le` and its
+docstring, which AxQM states, without proof, as `Real.not_forall_exists_convs_eq_of_abs_sub_le`.
+Changes made: the theorem is renamed into this file's namespace; its docstring is AxQM's with a
+`Source:` paragraph added, as in the wanted statement it replaces; the proof is new. The
+attribution notices of AxQM's NOTICE file that pertain to this statement are reproduced in
+`WantedExt/Sources/AxQM.md`.
+-/
+module
+
+public import Mathlib.NumberTheory.DiophantineApproximation.ContinuedFractions
+
+/-!
+# Sharpness of Legendre's theorem on continued-fraction convergents
+
+Legendre's theorem says that a rational `q` with `|ξ - q| < 1 / (2 * q.den ^ 2)` is a convergent
+of the continued fraction of the real number `ξ` (`Real.exists_convs_eq_rat` in Mathlib). The
+strict inequality cannot be relaxed to `≤`: for `ξ = 3 / 2` and `q = 2` equality holds, but the
+convergents of `3 / 2 = [1; 2]` are `1` and `3 / 2`.
+
+## Main results
+
+* `not_forall_exists_convs_eq_of_abs_sub_le`: the non-strict form of Legendre's theorem fails
+  for the continued fractions `GenContFract.of ξ` (Nielsen and Chuang, Theorem 5.1, read with its
+  non-strict hypothesis).
+-/
+
+@[expose] public section
+
+namespace MathlibExt.NumberTheory.DiophantineApproximation.LegendreSharp
+
+open GenContFract Real
+
+-- The convergents of `3 / 2 = [1; 2]` are `1` and then `3 / 2`.
+private theorem convergent_three_halves (n : ℕ) :
+    (3 / 2 : ℝ).convergent n = if n = 0 then 1 else 3 / 2 := by
+  have hfloor : ⌊(3 / 2 : ℝ)⌋ = 1 := by norm_num [Int.floor_eq_iff]
+  cases n with
+  | zero => simp [convergent_zero, hfloor]
+  | succ n =>
+    have hfract : (Int.fract (3 / 2 : ℝ))⁻¹ = ((2 : ℤ) : ℝ) := by
+      rw [Int.fract, hfloor]
+      norm_num
+    rw [convergent_succ, hfract, convergent_of_int, hfloor]
+    norm_num
+
+/-- **Sharpness of Legendre's Theorem.** The strict inequality cannot be relaxed to `≤`: it is
+*not* true that every rational `q` with `|ξ - q| ≤ 1 / (2 * q.den ^ 2)` is a convergent of `ξ`.
+
+This is *Nielsen & Chuang* Theorem 5.1 read literally, with its non-strict hypothesis `≤`; the
+faithful, correct statement is the strict form.
+
+Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 5.1;
+formalized by Axiomatic AI as `Real.not_forall_exists_convs_eq_of_abs_sub_le` in
+`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean` (Axiomatic-AI/AxQM,
+branch `independent`, 2ccf167; difficulty band small).
+-/
+theorem not_forall_exists_convs_eq_of_abs_sub_le :
+    ¬ ∀ (ξ : ℝ) (q : ℚ), |ξ - (q : ℝ)| ≤ 1 / (2 * (q.den : ℝ) ^ 2) →
+      ∃ n, (GenContFract.of ξ).convs n = (q : ℝ) := by
+  intro h
+  -- `ξ = 3 / 2` and `q = 2` meet the non-strict bound with equality.
+  obtain ⟨n, hn⟩ := h (3 / 2) 2 (by norm_num)
+  rw [convs_eq_convergent, convergent_three_halves] at hn
+  split_ifs at hn <;> norm_num at hn
+
+end MathlibExt.NumberTheory.DiophantineApproximation.LegendreSharp

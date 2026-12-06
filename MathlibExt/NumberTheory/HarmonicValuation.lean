@@ -8,11 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.NumberTheory.Harmonic.Defs
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.Algebra.CharP.Two
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.Order.Group.MinMax
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Tactic.Positivity
+import MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer
+import MathlibExt.NumberTheory.Padics.PadicValRat
 
 /-!
 # The `2`-adic valuation of differences of harmonic numbers
@@ -45,6 +54,12 @@ The maximum is then evaluated in two ways (for a prime `p`).
 Theorem 4, the recurrence for `weightedBinaryDigitSum`, is a computation with
 binary digits (`Nat.testBit`).
 
+For `1 ≤ k ≤ n`, the elementary symmetric sum of order `k` in `1, 1/2, …, 1/n`
+is the coefficient of degree `k + 1` of the rising factorial of order `n + 1`, divided by `n!`.
+Each product of `k` reciprocals has valuation at least `-k ⌊log₂ n⌋`, and the same lower bound
+holds for the sum. Counting, for each power of `2`, how many selected denominators it can
+divide gives the sharper lower bound in Lemma 2.
+
 ## Main results
 
 * `padicValRat_two_harmonic_sub`: `ν₂(H_n - H_m) = -max_{m < k ≤ n} ν₂(k)`.
@@ -57,10 +72,24 @@ binary digits (`Nat.testBit`).
 * `padicValRat_two_harmonic_sub_pow` (Theorem 5),
   `padicValRat_two_harmonic_sub_piecewise` (Theorem 6, formula (3.1)).
 
+* `harmonicElemSymm_self_eq_and_padicValRat_ge` (Section 4, preamble to Lemma 2 and (4.2)).
+* `padicValRat_two_harmonicElemSymm_self_ge` (Lemma 2, equation (4.3)).
+
+* `exists_padicValRat_two_harmonicElemSymm_self_eq` (Corollary 3): for every `k ≥ 1`,
+  some `n ≥ k` attains equality in the logarithmic bound of Lemma 2.
+
 ## References
 
 * Tamás Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
-  Numbers*, INTEGERS 24 (2024), Article A27.
+  Numbers*, INTEGERS 24 (2024), Article A27, pp. 1–10; for the elementary symmetric sums,
+  Section 4, p. 7, the two displays before Lemma 2 (including (4.2)) and Lemma 2
+  (equation (4.3)), and Corollary 3, p. 8.
+  https://math.colgate.edu/~integers/y27/y27.pdf
+* A. Z. Broder, *The r-Stirling numbers*, Discrete Mathematics 49 (1984), pp. 241–259,
+  cited by Lengyel for the related r-Stirling numbers in Section 4.
+* R. L. Graham, D. E. Knuth, and O. Patashnik, *Concrete Mathematics*, 2nd ed. (1994), §6.1,
+  for the rising-factorial expansion used via `Nat.sum_stirlingFirst_mul_X_pow` in
+  `MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer`.
 -/
 
 namespace MetaMathlibExt
@@ -534,6 +563,367 @@ theorem padicValRat_two_harmonic_sub_piecewise (m n : ℕ)
       Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def]
     push_cast
     ring
+
+/-! ### Elementary symmetric sums of reciprocals -/
+
+/-- `E_k(n, N)`: the `k`-th elementary symmetric function of the reciprocals
+`1/i` with `n - N < i ≤ n` (the paper's `E_k(n, am)` with `N = am`).
+Subtraction is on natural numbers, so `N > n` uses all denominators from `1` to `n`,
+whereas `N = 0` gives an empty interval.
+
+Source: Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
+Numbers*, INTEGERS 24 (2024), Article A27, Section 4, equation (4.1). -/
+public def harmonicElemSymm (n N k : ℕ) : ℚ :=
+  ∑ s ∈ (Finset.Ioc (n - N) n).powersetCard k, ∏ i ∈ s, (1 / i : ℚ)
+
+/-- **First elementary symmetric sum as a harmonic difference.** For natural numbers `n` and `N`,
+`E₁(n, N) = H_n - H_{n-N}`, with subtraction truncated at zero in the lower index.
+
+Source: Tamás Lengyel, *On the 2-Adic Valuation of Differences of Harmonic Numbers*, INTEGERS
+24 (2024), Article A27, Section 4, p. 7, immediately after equation (4.1). -/
+theorem harmonicElemSymm_one_eq_harmonic_sub (n N : ℕ) :
+    harmonicElemSymm n N 1 = harmonic n - harmonic (n - N) := by
+  have hsum (m n : ℕ) (hmn : m ≤ n) :
+      ∑ i ∈ Finset.Ioc m n, (1 / i : ℚ) = harmonic n - harmonic m := by
+    induction n, hmn using Nat.le_induction with
+    | base => simp
+    | succ n hmn ih =>
+      rw [Finset.sum_Ioc_succ_top hmn, ih, harmonic_succ, add_sub_right_comm, one_div]
+  simpa [harmonicElemSymm, Finset.powersetCard_one] using hsum (n - N) n (Nat.sub_le _ _)
+
+/-- `E_1(2, 2) = H_2 = 3/2` and `E_2(2, 2) = 1/2`.
+
+Source: Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
+Numbers*, INTEGERS 24 (2024), Article A27, Section 4 (`E_1(n, am) = H_n - H_{n-am}`). -/
+public theorem harmonicElemSymm_two_two :
+    harmonicElemSymm 2 2 1 = 3 / 2 ∧ harmonicElemSymm 2 2 2 = 1 / 2 := by
+  constructor <;> decide +kernel
+
+-- A nonpositive lower bound for every reciprocal product also bounds the sum.
+private theorem le_padicValRat_two_harmonicElemSymm_self {n k : ℕ} {c : ℤ}
+    (hc : c ≤ 0) (hbound : ∀ s ⊆ Finset.Ioc 0 n, s.card = k →
+      c ≤ -(∑ i ∈ s, (multiplicity 2 i : ℤ))) :
+    c ≤ padicValRat 2 (harmonicElemSymm n n k) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let term (s : Finset ℕ) : ℚ := ∏ i ∈ s, (1 / i : ℚ)
+  have hpos {s : Finset ℕ} (hs : s ⊆ Finset.Ioc 0 n) {i : ℕ} (hi : i ∈ s) :
+      (0 : ℚ) < 1 / (i : ℚ) :=
+    one_div_pos.mpr (Nat.cast_pos.mpr (Finset.mem_Ioc.mp (hs hi)).1)
+  have hterm {s : Finset ℕ} (hs : s ∈ (Finset.Ioc 0 n).powersetCard k) :
+      c ≤ padicValRat 2 (term s) := by
+    obtain ⟨hsub, hcard⟩ := Finset.mem_powersetCard.mp hs
+    change c ≤ padicValRat 2 (∏ i ∈ s, (1 / i : ℚ))
+    rw [padicValRat_finset_prod 2 s _ fun _ hi => (hpos hsub hi).ne']
+    simpa only [one_div, padicValRat.inv, padicValRat.of_nat, Finset.sum_neg_distrib]
+      using hbound s hsub hcard
+  have hsum (S : Finset (Finset ℕ)) (hS : S ⊆ (Finset.Ioc 0 n).powersetCard k) :
+      c ≤ padicValRat 2 (∑ s ∈ S, term s) := by
+    induction S using Finset.induction_on with
+    | empty => simpa only [Finset.sum_empty, padicValRat.zero] using hc
+    | @insert s S hs ih =>
+      have hs' := hS (Finset.mem_insert_self s S)
+      have hS' : S ⊆ (Finset.Ioc 0 n).powersetCard k :=
+        fun t ht => hS (Finset.mem_insert_of_mem ht)
+      have hterm_pos t (ht : t ∈ (Finset.Ioc 0 n).powersetCard k) : 0 < term t :=
+        Finset.prod_pos fun _ hi => hpos (Finset.mem_powersetCard.mp ht).1 hi
+      have hne : term s + ∑ t ∈ S, term t ≠ 0 :=
+        (add_pos_of_pos_of_nonneg (hterm_pos s hs')
+          (Finset.sum_nonneg fun t ht => (hterm_pos t (hS' ht)).le)).ne'
+      rw [Finset.sum_insert hs]
+      exact (le_min (hterm hs') (ih hS')).trans (padicValRat.min_le_padicValRat_add hne)
+  simpa only [harmonicElemSymm, Nat.sub_self] using hsum _ (fun _ hs => hs)
+
+open Finset Polynomial in
+-- Take the coefficient of degree `k + 1` after expanding the rising factorial.
+private theorem stirlingFirst_succ_eq_sum_complements (n k : ℕ) (hkn : k ≤ n) :
+    (Nat.stirlingFirst (n + 1) (k + 1) : ℚ) =
+      ∑ s ∈ (Ioc 0 n).powersetCard k, ∏ i ∈ Ioc 0 n \ s, (i : ℚ) := by
+  have hpoch (m : ℕ) : ascPochhammer ℚ (m + 1) =
+      X * ∏ i ∈ Ioc 0 m, (X + C (i : ℚ)) := by
+    induction m with
+    | zero => simp [ascPochhammer_succ_right]
+    | succ m ih =>
+      rw [ascPochhammer_succ_right, ih, prod_Ioc_succ_top m.zero_le, ← mul_assoc, C_eq_natCast]
+  calc
+    _ = (ascPochhammer ℚ (n + 1)).coeff (k + 1) := by
+      rw [← Nat.sum_stirlingFirst_mul_X_pow, finsetSum_coeff]
+      simp [coeff_X_pow, mul_ite, hkn]
+    _ = ∑ s ∈ (Ioc 0 n).powerset, if k = s.card then ∏ i ∈ Ioc 0 n \ s, (i : ℚ) else 0 := by
+      rw [hpoch, coeff_X_mul, Finset.prod_add, finsetSum_coeff]
+      refine sum_congr rfl fun s _ => ?_
+      rw [prod_const, ← map_prod (C : ℚ →+* ℚ[X]), mul_comm, coeff_C_mul_X_pow]
+    _ = _ := by rw [powersetCard_eq_filter, sum_filter]; simp only [eq_comm]
+
+/-- For `1 ≤ k ≤ n`: `E_k(n, n) = |s(n + 1, k + 1)| / n!` (unsigned Stirling
+numbers of the first kind) and the trivial bound
+`ν₂(E_k(n, n)) ≥ -k ⌊log₂ n⌋` (4.2).
+
+Source: Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
+Numbers*, INTEGERS 24 (2024), Article A27, Section 4 preamble to Lemma 2 (the corpus record
+labelled Theorem 7). -/
+theorem harmonicElemSymm_self_eq_and_padicValRat_ge (n k : ℕ) (hk : 1 ≤ k)
+    (hkn : k ≤ n) :
+    harmonicElemSymm n n k = (Nat.stirlingFirst (n + 1) (k + 1) : ℚ) / (n.factorial : ℚ) ∧
+      -((k : ℤ) * Nat.log 2 n) ≤ padicValRat 2 (harmonicElemSymm n n k) := by
+  have hi_pos {i : ℕ} (hi : i ∈ Finset.Ioc 0 n) : 0 < (i : ℚ) :=
+    Nat.cast_pos.mpr (Finset.mem_Ioc.1 hi).1
+  constructor
+  · have hI : Finset.Ioc 0 n = Finset.Ico 1 (n + 1) := by
+      ext i
+      simp only [Finset.mem_Ioc, Finset.mem_Ico]
+      omega
+    have hfac : ∏ i ∈ Finset.Ioc 0 n, (i : ℚ) = (n.factorial : ℚ) := by
+      rw [hI, ← Nat.cast_prod, Finset.prod_Ico_id_eq_factorial]
+    rw [eq_div_iff_mul_eq (by positivity : (n.factorial : ℚ) ≠ 0),
+      stirlingFirst_succ_eq_sum_complements n k hkn, harmonicElemSymm, Nat.sub_self, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun s hs => ?_
+    have hsub := (Finset.mem_powersetCard.1 hs).1
+    have hne : (∏ i ∈ s, (i : ℚ)) ≠ 0 := (Finset.prod_pos fun i hi => hi_pos (hsub hi)).ne'
+    rw [Finset.prod_div_distrib, Finset.prod_const_one, one_div, mul_comm, ← div_eq_mul_inv]
+    exact ((eq_div_iff_mul_eq hne).2 ((Finset.prod_sdiff hsub).trans hfac)).symm
+  · apply le_padicValRat_two_harmonicElemSymm_self
+    · exact neg_nonpos.mpr (by positivity)
+    · intro s hs hcard
+      rw [← Finset.sum_neg_distrib]
+      calc
+        _ = ∑ _ ∈ s, -(Nat.log 2 n : ℤ) := by simp [hcard]
+        _ ≤ _ := Finset.sum_le_sum fun i hi => by
+          have hlog := (multiplicity_le_nat_log (p := 2) i).trans
+            (Nat.log_mono_right (Finset.mem_Ioc.mp (hs hi)).2)
+          exact neg_le_neg (by exact_mod_cast hlog)
+
+open Finset in
+-- Count the pairs `(a, j)` with `a ∈ s` and `j < f a`, first by `a`, then by `j`.
+private theorem sum_eq_sum_card_filter_lt {α : Type*} (s : Finset α) (f : α → ℕ)
+    {L : ℕ} (hf : ∀ a ∈ s, f a ≤ L) :
+    ∑ a ∈ s, f a = ∑ j ∈ range L, (s.filter fun a => j < f a).card := by
+  calc
+    _ = ∑ a ∈ s, ∑ j ∈ range L, (if j < f a then 1 else 0 : ℕ) := by
+      refine sum_congr rfl fun a ha => ?_
+      have hfilter : (range L).filter (fun j => j < f a) = range (f a) := by
+        ext j
+        simp only [mem_filter, mem_range]
+        exact and_iff_right_of_imp (fun h => h.trans_le (hf a ha))
+      rw [sum_boole, hfilter, card_range, Nat.cast_id]
+    _ = _ := by rw [sum_comm]; simp only [sum_boole, Nat.cast_id]
+
+open Finset in
+-- At each power of two, bound the layer by both the number of slots and the number of multiples.
+private theorem sum_multiplicity_two_le {s : Finset ℕ} {n k : ℕ}
+    (hs : s ⊆ Ioc 0 n) (hcard : s.card = k) :
+    ∑ i ∈ s, multiplicity 2 i ≤ ∑ i ∈ Icc 1 k, (Nat.log 2 n - Nat.log 2 i) := by
+  let L := Nat.log 2 n
+  have hm i (hi : i ∈ s) : multiplicity 2 i ≤ L :=
+    (multiplicity_le_nat_log i).trans (Nat.log_mono_right (mem_Ioc.mp (hs hi)).2)
+  rw [sum_eq_sum_card_filter_lt s _ hm,
+    sum_eq_sum_card_filter_lt (Icc 1 k) _ (L := L) (fun _ _ => Nat.sub_le ..)]
+  refine sum_le_sum fun j hj => ?_
+  have hjL := mem_range.mp hj
+  have hdiv : n / 2 ^ (j + 1) < 2 ^ (L - j) := by
+    apply (Nat.div_lt_iff_lt_mul (pow_pos two_pos _)).2
+    rw [← pow_add, show L - j + (j + 1) = L + 1 by omega]
+    exact Nat.lt_pow_succ_log_self one_lt_two n
+  have hd : (s.filter fun i => j < multiplicity 2 i).card ≤ n / 2 ^ (j + 1) := by
+    let d : ℕ := 2 ^ (j + 1)
+    have hdvd i (hi : i ∈ s.filter fun i => j < multiplicity 2 i) : d ∣ i := by
+      obtain ⟨hi, hj⟩ := mem_filter.mp hi
+      exact (Nat.pow_dvd_iff_le_multiplicity (by decide) (mem_Ioc.mp (hs hi)).1.ne').2 hj
+    have h := card_le_card_of_injOn (s := s.filter fun i => j < multiplicity 2 i)
+      (t := Ioc 0 (n / d)) (fun i => i / d)
+      (fun i hi => by
+        obtain ⟨hi', _⟩ := mem_filter.mp (show i ∈ s.filter _ from hi)
+        exact mem_Ioc.mpr ⟨Nat.div_pos (Nat.le_of_dvd (mem_Ioc.mp (hs hi')).1 (hdvd i hi))
+          (pow_pos two_pos _), Nat.div_le_div_right (mem_Ioc.mp (hs hi')).2⟩)
+      (fun a ha b hb hab => by
+        change a / d = b / d at hab
+        rw [← Nat.mul_div_cancel' (hdvd a ha), ← Nat.mul_div_cancel' (hdvd b hb), hab])
+    simpa only [Nat.card_Ioc, Nat.sub_zero, d] using h
+  have hslots : (s.filter fun i => j < multiplicity 2 i).card ≤ k :=
+    (card_filter_le _ _).trans hcard.le
+  have hincl : Ioc 0 (min k (n / 2 ^ (j + 1))) ⊆
+      (Icc 1 k).filter (fun i => j < L - Nat.log 2 i) := by
+    intro i hi
+    obtain ⟨hi0, hi⟩ := mem_Ioc.mp hi
+    obtain ⟨hik, hid⟩ := le_min_iff.mp hi
+    have hlog := (Nat.log_lt_iff_lt_pow one_lt_two hi0.ne').2 (hid.trans_lt hdiv)
+    exact mem_filter.mpr ⟨mem_Icc.mpr ⟨hi0, hik⟩, by omega⟩
+  exact (le_min hslots hd).trans (by
+    simpa only [Nat.card_Ioc, Nat.sub_zero] using card_le_card hincl)
+
+open Finset in
+-- Each positive exponent `j + 1` contributes once for each `2 ^ (j + 1) ≤ i ≤ k`.
+private theorem sum_Icc_log_two (k : ℕ) (hk : 1 ≤ k) :
+    ∑ i ∈ Icc 1 k, (Nat.log 2 i : ℤ) =
+      ((k : ℤ) + 1) * Nat.log 2 k - 2 * (2 ^ Nat.log 2 k - 1) := by
+  rw [← Nat.cast_sum, sum_eq_sum_card_filter_lt (Icc 1 k) (Nat.log 2)
+    (fun _ hi => Nat.log_mono_right (mem_Icc.mp hi).2), Nat.cast_sum]
+  calc
+    _ = ∑ j ∈ range (Nat.log 2 k), ((k : ℤ) + 1 - 2 * 2 ^ j) := by
+      refine sum_congr rfl fun j hj => ?_
+      have hfilter : (Icc 1 k).filter (fun i => j < Nat.log 2 i) = Icc (2 ^ (j + 1)) k := by
+        ext i
+        simp only [mem_filter, mem_Icc]
+        constructor
+        · rintro ⟨⟨hi, hik⟩, hj'⟩
+          exact ⟨(Nat.le_log_iff_pow_le one_lt_two (by omega)).1 hj', hik⟩
+        · rintro ⟨hi, hik⟩
+          exact ⟨⟨(Nat.one_le_pow _ _ (by decide)).trans hi, hik⟩,
+            Nat.le_log_of_pow_le one_lt_two hi⟩
+      have hpow : 2 ^ (j + 1) ≤ k :=
+        (Nat.pow_le_pow_right two_pos (mem_range.mp hj)).trans
+          (Nat.pow_log_le_self 2 (by omega))
+      rw [hfilter, Nat.card_Icc, Nat.cast_sub (hpow.trans (Nat.le_succ _))]
+      push_cast
+      rw [pow_succ, mul_comm (2 : ℤ)]
+    _ = _ := by
+      rw [sum_sub_distrib, ← mul_sum]
+      have hgeom : ∑ j ∈ range (Nat.log 2 k), (2 : ℤ) ^ j = 2 ^ Nat.log 2 k - 1 := by
+        simpa using geom_sum_mul (2 : ℤ) (Nat.log 2 k)
+      rw [hgeom]
+      simp only [sum_const, card_range, nsmul_eq_mul]
+      ring
+
+/-- **Lemma 2**: for `1 ≤ k ≤ n`,
+`ν₂(E_k(n, n)) ≥ ∑_{i=1}^k (-⌊log₂ n⌋ + ⌊log₂ i⌋)
+= -k⌊log₂ n⌋ + (k + 1)⌊log₂ k⌋ - 2(2^{⌊log₂ k⌋} - 1)`.
+
+Source: Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
+Numbers*, INTEGERS 24 (2024), Article A27, Lemma 2. -/
+public theorem padicValRat_two_harmonicElemSymm_self_ge (n k : ℕ) (hk : 1 ≤ k)
+    (hkn : k ≤ n) :
+    ∑ i ∈ Finset.Icc 1 k, (-(Nat.log 2 n : ℤ) + Nat.log 2 i) ≤
+        padicValRat 2 (harmonicElemSymm n n k) ∧
+      ∑ i ∈ Finset.Icc 1 k, (-(Nat.log 2 n : ℤ) + Nat.log 2 i) =
+        -(k * Nat.log 2 n : ℤ) + ((k + 1) * Nat.log 2 k - 2 * (2 ^ Nat.log 2 k - 1)) := by
+  constructor
+  · apply le_padicValRat_two_harmonicElemSymm_self
+    · exact Finset.sum_nonpos fun i hi => by
+        have hlog := Nat.log_mono_right (b := 2) ((Finset.mem_Icc.mp hi).2.trans hkn)
+        have hlog' : (Nat.log 2 i : ℤ) ≤ Nat.log 2 n := by exact_mod_cast hlog
+        omega
+    · intro s hs hcard
+      have hlog i (hi : i ∈ Finset.Icc 1 k) : Nat.log 2 i ≤ Nat.log 2 n :=
+        Nat.log_mono_right ((Finset.mem_Icc.mp hi).2.trans hkn)
+      have h := sum_multiplicity_two_le hs hcard
+      have h' : (∑ i ∈ s, (multiplicity 2 i : ℤ)) ≤
+          ∑ i ∈ Finset.Icc 1 k, ((Nat.log 2 n : ℤ) - Nat.log 2 i) := by
+        rw [← Nat.cast_sum]
+        exact (Int.ofNat_le.mpr h).trans_eq (by
+          rw [Nat.cast_sum]
+          exact Finset.sum_congr rfl fun i hi => Nat.cast_sub (hlog i hi))
+      refine le_trans ?_ (neg_le_neg h')
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_le_sum fun i _ => le_of_eq (by ring)
+  · rw [Finset.sum_add_distrib, sum_Icc_log_two k hk]
+    simp only [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+    ring
+
+open Polynomial in
+-- After the initial `X`, pair the factors with odd and even constant terms.
+private theorem ascPochhammer_zmod_two_odd (m : ℕ) :
+    ascPochhammer (ZMod 2) (2 * m + 1) = X ^ (m + 1) * (X + 1) ^ m := by
+  induction m with
+  | zero => simp [ascPochhammer_succ_right]
+  | succ m ih =>
+    have h (i : ℕ) : (↑(2 * i) : (ZMod 2)[X]) = 0 := by
+      rw [Nat.cast_mul, Nat.cast_ofNat, (CharTwo.two_eq_zero (R := (ZMod 2)[X])), zero_mul]
+    change ascPochhammer (ZMod 2) (2 * (m + 1) + 1) = X ^ (m + 1 + 1) * (X + 1) ^ (m + 1)
+    rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 1 + 1 by omega,
+      ascPochhammer_succ_right, ascPochhammer_succ_right, ih,
+      show 2 * m + 1 + 1 = 2 * (m + 1) by omega, h, add_zero, Nat.cast_add, h,
+      zero_add, Nat.cast_one, pow_succ (X : (ZMod 2)[X]) (m + 1),
+      pow_succ (X + 1 : (ZMod 2)[X]) m]
+    ac_rfl
+
+open Finset Polynomial in
+-- When `m + 1` is a power of two, the coefficients in degrees `0` through `m` are all `1`.
+private theorem stirlingFirst_natCast_zmod_two_eq_one {L m k : ℕ} (hm : m + 1 = 2 ^ L)
+    (hk : m ≤ k) (hkn : k ≤ 2 * m) :
+    (Nat.stirlingFirst (2 * m + 1) (k + 1) : ZMod 2) = 1 := by
+  have hgeom : ((X : (ZMod 2)[X]) + 1) ^ m = ∑ i ∈ range (m + 1), X ^ i := by
+    have hne : (X : (ZMod 2)[X]) + 1 ≠ 0 := by
+      simpa only [map_one] using X_add_C_ne_zero (1 : ZMod 2)
+    apply mul_right_cancel₀ hne
+    rw [← pow_succ, hm, add_pow_char_pow _ _ 2, one_pow]
+    simpa only [CharTwo.sub_eq_add] using (geom_sum_mul (X : (ZMod 2)[X]) (2 ^ L)).symm
+  have hsum := congrArg (fun p : (ZMod 2)[X] => p.coeff (k + 1))
+    (Nat.sum_stirlingFirst_mul_X_pow (ZMod 2) (2 * m + 1))
+  simp only [finsetSum_coeff, coeff_natCast_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
+    sum_ite_eq, mem_range, ite_eq_left (show k + 1 < 2 * m + 1 + 1 by omega)] at hsum
+  rw [hsum, ascPochhammer_zmod_two_odd, hgeom, coeff_X_pow_mul']
+  simp [coeff_X_pow, Nat.succ_le_succ hk]
+  omega
+
+open Finset in
+-- Increasing `L` by one adds `1` to each log deficit below `2^(L+1)`.
+-- The factorial valuation increases by the same amount, by factoring `2` out of the even factors.
+private theorem sum_Ico_log_two_sub_eq_neg_multiplicity_factorial (L : ℕ) :
+    ∑ i ∈ Ico 1 (2 ^ L), (-(L : ℤ) + Nat.log 2 i) =
+      -(multiplicity 2 (2 ^ (L + 1) - 1).factorial : ℤ) := by
+  induction L with
+  | zero => simp
+  | succ L ih =>
+    have hlo : 1 ≤ (2 : ℕ) ^ L := Nat.succ_le_of_lt (pow_pos (by decide) _)
+    have hhi : (2 : ℕ) ^ L ≤ 2 ^ (L + 1) := Nat.pow_le_pow_right (by decide) (by omega)
+    have hzero : ∑ i ∈ Ico (2 ^ L) (2 ^ (L + 1)), (-(L : ℤ) + Nat.log 2 i) = 0 :=
+      sum_eq_zero fun i hi => by
+        rw [mem_Ico] at hi
+        rw [Nat.log_eq_of_pow_le_of_lt_pow hi.1 hi.2, neg_add_cancel]
+    have hnext : (2 : ℕ) ^ (L + 1 + 1) - 1 = 2 * (2 ^ (L + 1) - 1) + 1 := by
+      rw [pow_succ (2 : ℕ) (L + 1)]
+      omega
+    simp only [Nat.cast_succ, show ∀ i : ℕ, -(↑L + 1 : ℤ) + ↑(Nat.log 2 i) =
+      (-↑L + ↑(Nat.log 2 i)) - 1 from fun _ => by ring, sum_sub_distrib,
+      sum_const, nsmul_eq_mul, mul_one, Nat.card_Ico]
+    rw [← sum_Ico_consecutive _ hlo hhi, ih, hzero, add_zero, hnext,
+      multiplicity_factorial_mul_add _ (by decide : 1 < 2), multiplicity_factorial_mul,
+      Nat.cast_add, neg_add_rev]
+    ring
+
+/-- **Corollary 3**: for every `k ≥ 1` there is `n ≥ k` with
+`ν₂(E_k(n, n)) = ∑_{i=1}^k (-⌊log₂ n⌋ + ⌊log₂ i⌋)` (equality in Lemma 2).
+
+Source: Lengyel, *On the 2-Adic Valuation of Differences of Harmonic
+Numbers*, INTEGERS 24 (2024), Article A27, Corollary 3. -/
+theorem exists_padicValRat_two_harmonicElemSymm_self_eq (k : ℕ) (hk : 1 ≤ k) :
+    ∃ n, k ≤ n ∧ padicValRat 2 (harmonicElemSymm n n k) =
+      ∑ i ∈ Finset.Icc 1 k, (-(Nat.log 2 n : ℤ) + Nat.log 2 i) := by
+  let L := Nat.log 2 k
+  let m := 2 ^ L - 1
+  have hm : m + 1 = 2 ^ L := Nat.sub_add_cancel (Nat.succ_le_of_lt (pow_pos (by decide) _))
+  have hklo : 2 ^ L ≤ k := Nat.pow_log_le_self 2 (by omega)
+  have hkhi : k < 2 ^ (L + 1) := Nat.lt_pow_succ_log_self one_lt_two k
+  have hpow : (2 : ℕ) ^ (L + 1) = 2 * m + 2 := by rw [pow_succ, ← hm]; omega
+  -- Use the even endpoint unless `k` is the very last index of its dyadic block.
+  have hw : ∃ n, k ≤ n ∧ n < 2 ^ (L + 1) ∧
+      multiplicity 2 n.factorial = multiplicity 2 (2 ^ (L + 1) - 1).factorial ∧
+      (Nat.stirlingFirst (n + 1) (k + 1) : ZMod 2) = 1 := by
+    have hlast : 2 ^ (L + 1) - 1 = 2 * m + 1 := by omega
+    by_cases he : k = 2 * m + 1
+    · refine ⟨k, le_rfl, hkhi, by rw [hlast, he], ?_⟩
+      rw [Nat.stirlingFirst_self, Nat.cast_one]
+    · have hkn : k ≤ 2 * m := by omega
+      refine ⟨2 * m, hkn, by omega, ?_,
+        stirlingFirst_natCast_zmod_two_eq_one hm (by omega) hkn⟩
+      rw [hlast, multiplicity_factorial_mul_add _ (by decide : 1 < 2)]
+  obtain ⟨n, hkn, hn, hfac, hodd⟩ := hw
+  have hlog : Nat.log 2 n = L := Nat.log_eq_of_pow_le_of_lt_pow (hklo.trans hkn) hn
+  have hdvd : ¬ 2 ∣ Nat.stirlingFirst (n + 1) (k + 1) := by
+    rw [← ZMod.natCast_eq_zero_iff, hodd]
+    exact one_ne_zero
+  have hnum : Nat.stirlingFirst (n + 1) (k + 1) ≠ 0 := fun h => hdvd (h ▸ dvd_zero 2)
+  refine ⟨n, hkn, ?_⟩
+  rw [(harmonicElemSymm_self_eq_and_padicValRat_ge n k hk hkn).1,
+    padicValRat.div (by exact_mod_cast hnum) (by positivity),
+    padicValRat.of_nat, padicValRat.of_nat, multiplicity_eq_zero_of_not_dvd hdvd,
+    Nat.cast_zero, zero_sub, hfac, hlog, ← sum_Ico_log_two_sub_eq_neg_multiplicity_factorial]
+  refine Finset.sum_subset (fun i hi => ?_) fun i hi hnot => ?_
+  · rw [Finset.mem_Icc, Finset.mem_Ico] at *
+    exact ⟨hi.1, hi.2.le.trans hklo⟩
+  · rw [Finset.mem_Icc] at hi
+    rw [Finset.mem_Ico, not_and_or] at hnot
+    have hil : 2 ^ L ≤ i := by omega
+    rw [Nat.log_eq_of_pow_le_of_lt_pow hil (hi.2.trans_lt hkhi), neg_add_cancel]
 
 end
 

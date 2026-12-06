@@ -22,6 +22,7 @@ mixing examples.
 - [Bernoulli shifts are mixing](is-mixing-shift.md)
 - [Bernoulli shifts are ergodic](ergodic-shift.md)
 - [Correlations under factors and products](correlation-transfer/README.md)
+- [Toral endomorphisms](toral-endomorphisms/README.md)
 
 ## Related topics
 

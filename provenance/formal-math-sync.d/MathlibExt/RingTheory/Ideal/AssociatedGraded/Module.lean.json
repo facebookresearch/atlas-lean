@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RingTheory/Ideal/AssociatedGraded/Module.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2d0c478cc2e93e2f3188446baa44ba89486702247d2d7d237976df7fd92e5ba8",
+      "rationale": "Retain general associated-graded module pieces, quotient-module maps and first-order linearization with original hypotheses and universes, using the canonical adic ring/symbol API. Remove privateInPublic compatibility settings; the two public maps with private implementations are no_expose and consumed through their existing coordinate laws. Add the requested public representative equation for the existing first-order equivalence: a quotient class maps to the degree-one class of the same vector, via native quotient and surjective scalar-extension APIs. All original hypotheses and independent universes remain. Use no_expose on the two public quotient maps that retain private construction helpers, without backward.privateInPublic options. The first-order equivalence sends each represented vector to that same degree-one class; retain the full general module functoriality interface. Remove inert Place metadata from the mathematical module overview; the quotient and module maps and their statements are retained. Rewrap and backtick the mathematical documentation; all noncomment Lean tokens and public statements are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "697f7ac12b0940b5468351e5687788966a707111df992f050f3b892399df7ab6"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/QuadraticForms/DifferenceOfTwoSquares.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2bb0609f12e2338ccb1994424c57b654c7c210acf42103e92bdb45cf784cf01e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "bf5a7a66a0da549ca88157b3192488e1d867fb72a07ef0deff7dbe20f8b361e4"}
+  ]
+}
