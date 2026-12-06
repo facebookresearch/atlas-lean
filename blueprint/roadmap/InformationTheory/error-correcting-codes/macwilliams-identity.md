@@ -27,7 +27,8 @@ Statement prerequisites:
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (draft), Exercise 2.36 (the binary case, as an exercise
-  based on the identity proved by F. J. MacWilliams, Bell System Technical Journal 42 (1963), 79–94); the $q$-ary
-  identity is derived above.
+- F. J. MacWilliams, A theorem on the distribution of weights in a systematic code, *Bell System Technical Journal* 42
+  (1963), 79–94: the identity for linear codes over a finite field.
+- V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (draft), Exercise 2.36: the binary case, as an
+  exercise based on MacWilliams's identity.
   <https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/ada-coding-book.pdf>
