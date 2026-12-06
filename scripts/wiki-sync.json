@@ -95383,6 +95383,7 @@
 "MathlibExt.GameTheory.matchingPennies_no_pure_nash_unique_mixed_nash": "d37de336acdcf84d",
 "MathlibExt.GameTheory.not_weakDominanceStep_of_constant": "83d86e7214e98441",
 "MathlibExt.GameTheory.orderDependencePayoff": "e36b4d9452d31cf5",
+"MathlibExt.GameTheory.symmetric_zero_sum_game_value_and_solutions": "6ed6a9e04d82e9e8",
 "MathlibExt.GameTheory.symmetric_zero_sum_real_value_eq_zero": "bc1625f5d337889c",
 "MathlibExt.GameTheory.symmetric_zero_sum_saddle_payoff_eq_zero": "5064babb7e354464",
 "MathlibExt.Geometry.AIMGeometryProblem81Wanted.E2": "7e138347b73fb342",

@@ -24710,6 +24710,7 @@
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
+  "WantedExt/ComputerScience/SymmetricZeroSumGameWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Linear Programs as Symmetric Zero-Sum Games"},
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "WantedExt/ComputerScience/WiesnerQuantumMoneyWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
   "WantedExt/Dynamics/BasinOfInfinityJohnDomainAMR52Problem0025Wanted": {"to": "Dynamics/complex-dynamics", "title": "Polynomial Julia sets and basins of infinity"},
