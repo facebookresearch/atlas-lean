@@ -23403,6 +23403,7 @@
 "Cslib.Algorithms.Lean.Online.Paging.phaseSplit_snd_cons": "65bce038272fe839",
 "Cslib.Algorithms.Lean.Online.Paging.workingSet": "07c7ddaf3c0b6548",
 "Cslib.Algorithms.Lean.Online.Paging.workingSetSize": "843e392786a69067",
+"Cslib.Algorithms.Lean.Online.Paging.workingSet_specification": "8e97392a08d73f58",
 "Cslib.Algorithms.Lean.Online.Paging.workingSet_zero": "516af60a0a11e404",
 "Cslib.Algorithms.Lean.Online.PagingMissAPI.exists_tr_fifoStep": "e49905600f84d8f2",
 "Cslib.Algorithms.Lean.Online.PagingMissAPI.exists_trace_fifoStep": "21670ea2fdcc3978",
