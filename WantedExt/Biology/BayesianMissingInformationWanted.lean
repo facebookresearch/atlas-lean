@@ -23,22 +23,32 @@ namespace WantedExt.Biology.BayesianMissingInformationWanted
 open MeasureTheory ProbabilityTheory InformationTheory
 open scoped ENNReal BigOperators
 
-/-- Missing information in bits, summed without weights over all action–state rows.
-By `crossEntropy_eq_shannonEntropy_add_klDiv`, each summand is the row's
-Kullback–Leibler divergence divided by `Real.log 2`. Shannon entropy is finite, so
-subtracting it preserves an infinite penalty for a support mismatch. -/
+/-- For finite sets of actions `A` and states `S`, a true kernel `Θ` and a model kernel `Φ`
+whose rows `Θ_{as·}` and `Φ_{as·}` are probability vectors on `S`, the missing information in
+bits is `I_M(Θ‖Φ) = ∑_a ∑_s D(Θ_{as·}‖Φ_{as·})`, where
+`D(p‖q) = ∑_{s'} p(s') log₂(p(s') / q(s')) ∈ [0, ∞]`. A term with `p(s') = 0` counts `0`, and an
+outcome with `p(s') > 0 = q(s')` makes the divergence `∞`.
+
+Little and Sommer (2013, Eqs. 2–3, after Pfaffelhuber 1972) define `I_M` by this sum for kernels
+with rows in the probability simplex and state no convention for zero model entries. -/
 noncomputable def missingInformation {A S : Type*} [Fintype A] [Fintype S]
     (Θ Φ : A → S → PMF S) : ℝ≥0∞ :=
   ∑ a, ∑ s, (crossEntropy (Θ a s) (Φ a s) - ENNReal.ofReal (shannonEntropy (Θ a s)))
 
-/-- Expected missing information under a law of the random true kernel. -/
+/-- For a measure `μ` on `Ω`, a random kernel `ω ↦ Θ(ω)` and a model `Φ`, the integral
+`∫ I_M(Θ(ω)‖Φ) dμ(ω) ∈ [0, ∞]`. For a probability law `μ` it is the expected missing
+information; Little and Sommer (2013, Theorem 1) use it for the posterior law of `Θ` given the
+data, `E_{Θ|d}[I_M(Θ‖Φ)]`. -/
 noncomputable def expectedMissingInformation {Ω A S : Type*} [MeasurableSpace Ω]
     [Fintype A] [Fintype S] (μ : Measure Ω) (Θ : Ω → A → S → PMF S)
     (Φ : A → S → PMF S) : ℝ≥0∞ :=
   ∫⁻ ω, missingInformation (Θ ω) Φ ∂μ
 
-/-- The next-state law obtained by mixing the true transition rows under the posterior.
-Its probability interpretation requires a probability posterior and measurable row laws. -/
+/-- For a measure `μ` on `Ω`, a random kernel `Θ`, an action `a` and a state `s`, the measure
+`B ↦ ∫ Θ(ω)_{as·}(B) dμ(ω)` on `S` when `ω ↦ Θ(ω)_{as·}` is measurable, and the zero measure
+otherwise. For the posterior it is the posterior predictive law of the next state, whose
+singleton values `p(s' | a, s, d) = E[Θ_{ass'} | d]` Little and Sommer (2013, Section 2.3,
+Eq. 5) give as the Bayesian estimate. -/
 noncomputable def predictiveNextState {Ω A S : Type*} [MeasurableSpace Ω]
     [MeasurableSpace S] (μ : Measure Ω) (Θ : Ω → A → S → PMF S)
     (a : A) (s : S) : Measure S :=
@@ -48,9 +58,10 @@ noncomputable def predictiveNextState {Ω A S : Type*} [MeasurableSpace Ω]
 For finite nonempty state and action spaces, let `Θ` be a random controllable Markov
 kernel on a probability space with prior `prior`. Each row is a probability mass function.
 Condition on the directly observed transition list being `d`. The observation event must
-be measurable and have positive prior probability, and the transition row laws must be
-measurable; these conditions make the conditional expectations and predictive mixtures
-well defined. No independence between rows or finite-support prior is assumed.
+be measurable and have positive prior probability, the transition row laws must be
+measurable, and every singleton of the state space is measurable; these conditions make the
+conditional expectations and predictive mixtures well defined. No independence between rows
+or finite-support prior is assumed.
 
 The coordinatewise posterior mean is a valid kernel, uniquely minimizes the posterior
 expectation of the unweighted sum of row divergences in bits, and its rows are the posterior
