@@ -47,6 +47,10 @@ stationary state with `x > 0` on that simplex.
 
 ## Implementation notes
 
+The source writes these equations for a master rate `r ≥ 1` (Supporting Information, p. S4), a
+perfect-copy probability `q` and a completion rate `a` (p. S6); `HasPositiveMasterState` takes
+any real `r`, `q`, `a`.
+
 The source derives the critical fidelity `q* = a / (r (a + 1) - 1)` by letting `x → 0` in its
 stationary equations, "in the leading order in `x`" (Supporting Information, p. S7). The proof
 here is exact. At a stationary state with `x > 0`, `Φ = r q`, so `y = r (q - x)` and
@@ -78,12 +82,14 @@ open MathlibExt.Biology.Dynamics.Quasispecies
 
 namespace Domains.Biology.Dynamics.QuasispeciesStalling
 
-/-- The equations `ẋ = r q x - Φ x`, `ẏ = q y + a x z + a y z - Φ y` and
+/-- **Positive-master stationary state of the stalling equations.** For real numbers `r`, `q`
+and `a`, the equations `ẋ = r q x - Φ x`, `ẏ = q y + a x z + a y z - Φ y` and
 `ż = r (1 - q) x - a x z + (1 - q) y - a y z - Φ z`, with `Φ = r x + y`, have a stationary
 state `(x, y, z)` with `x > 0`, `y ≥ 0`, `z ≥ 0` and `x + y + z = 1`.
 
-Source: S. Rajamani et al., J. Am. Chem. Soc. 132 (2010), 5880–5885, Supporting Information,
-equations (9) and (10), p. S6. -/
+Source: introduced here, for the stationary equations of S. Rajamani et al., J. Am. Chem. Soc.
+132 (2010), 5880–5885 (Supporting Information, equations (9) and (10), p. S6); the module notes
+give the source's version. -/
 def HasPositiveMasterState (r q a : ℝ) : Prop :=
   ∃ x y z : ℝ, 0 < x ∧ 0 ≤ y ∧ 0 ≤ z ∧ x + y + z = 1 ∧
     r * q * x - (r * x + y) * x = 0 ∧
@@ -193,7 +199,8 @@ Source: S. Rajamani, J. K. Ichida, T. Antal, D. A. Treco, K. Leu, M. A. Nowak, J
 I. A. Chen, J. Am. Chem. Soc. 132 (2010), 5880–5885, read in PubMed Central (PMC2857888) with
 its Supporting Information: Introduction; Results, "Modified Error Threshold Including the
 Effect of Stalling after Mutation"; Supporting Information, equations (4) and (8)–(12),
-pp. S5–S7, and p. S10. The exact conditions in `L` are derived here, with
+pp. S5–S7, and p. S10. The exact condition on `q`, which the source has to leading order in
+`x`, and the exact conditions in `L` are derived here, the latter with
 `Quasispecies.masterEquilibrium_pos_iff` and `Quasispecies.one_lt_mul_pow_iff`. -/
 theorem errorThreshold_stalling {r μ : ℝ} (hr : 1 < r) (hμ0 : 0 < μ) (hμ1 : μ < 1) :
     (∀ L : ℕ, 0 < masterEquilibrium r ((1 - μ) ^ L) ↔ (L : ℝ) < log r / -log (1 - μ)) ∧
