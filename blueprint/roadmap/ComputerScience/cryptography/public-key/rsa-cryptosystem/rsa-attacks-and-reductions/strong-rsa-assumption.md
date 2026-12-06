@@ -2,7 +2,9 @@
 
 A *group of unknown order* generator samples a finite abelian group $G$ (for instance $\mathbb{Z}_N^*$ for an RSA modulus $N$) and an element $g$. The *strong RSA assumption* states that every efficient adversary given $(G, g)$ outputs a pair $(x, e)$ with $x \in G$, $e \in \mathbb{Z}$, $e \ne \pm 1$ and $x^{e} = g$ only with negligible probability. Unlike the RSA assumption, the adversary chooses the exponent.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [RSA-inversion experiment](../../hardness-assumptions/rsa-game.md)
 
