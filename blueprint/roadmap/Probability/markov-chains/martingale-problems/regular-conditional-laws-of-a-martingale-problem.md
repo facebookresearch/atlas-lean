@@ -1,12 +1,12 @@
 # Regular conditional laws of a martingale-problem solution at a stopping time
 
-Let $E$ be a Polish space, $A$ a set of pairs of bounded measurable functions on $E$ with a countable set $\mathcal G=\{(f_k,g_k)\}$ of pairs with $f_k$ bounded continuous and $g_k$ bounded measurable, such that every pair of $A$ is the bounded-pointwise limit of a sequence in $\mathcal G$ ([countable core lemma](countable-bounded-pointwise-graph-core-for-marti.md)). Let $X$ solve the $(A,\mu)$ [martingale problem](martingale-problems-generic-definition.md) with respect to $(\mathcal F_t)$, with continuous paths, and let $\tau$ be an almost surely finite $(\mathcal F_t)$-stopping time. Let $(P_\omega)_{\omega\in\Omega}$ be a regular conditional distribution of the shifted path $(X_{\tau+t})_{t\ge0}\in C([0,\infty),E)$ given $\mathcal F_\tau$. Then for $\mathbb P$-almost every $\omega$, the coordinate process under $P_\omega$ solves the $(A,\delta_{X_\tau(\omega)})$ martingale problem with respect to its natural filtration.
+Let $E$ be a Polish space, $A$ a set of pairs of bounded measurable functions on $E$ with a countable set $\mathcal G=\{(f_k,g_k)\}$ of pairs with $f_k$ bounded continuous and $g_k$ bounded measurable, such that every pair of $A$ is the bounded-pointwise limit of a sequence in $\mathcal G$ ([countable core lemma](martingale-problems-are-closed-under-bounded-pointwise-limits.md)). Let $X$ solve the $(A,\mu)$ [martingale problem](martingale-problems-generic-definition.md) with respect to $(\mathcal F_t)$, with continuous paths, and let $\tau$ be an almost surely finite $(\mathcal F_t)$-stopping time. Let $(P_\omega)_{\omega\in\Omega}$ be a regular conditional distribution of the shifted path $(X_{\tau+t})_{t\ge0}\in C([0,\infty),E)$ given $\mathcal F_\tau$. Then for $\mathbb P$-almost every $\omega$, the coordinate process under $P_\omega$ solves the $(A,\delta_{X_\tau(\omega)})$ martingale problem with respect to its natural filtration.
 
 The countable core is what makes this possible: the martingale identities for the countably many pairs $(f_k,g_k)$, rational times and a countable family of test functions of the past hold simultaneously off one $\mathbb P$-null set, and the core lemma extends them to every pair of $A$.
 
 ## Depends on
 
-- [A countable bounded-pointwise core of the graph suffices for a martingale problem](countable-bounded-pointwise-graph-core-for-marti.md)
+- [A countable bounded-pointwise core of the graph suffices for a martingale problem](martingale-problems-are-closed-under-bounded-pointwise-limits.md)
 - [Martingale problems](martingale-problems-generic-definition.md)
 - [Regular conditional distributions](../../foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
 

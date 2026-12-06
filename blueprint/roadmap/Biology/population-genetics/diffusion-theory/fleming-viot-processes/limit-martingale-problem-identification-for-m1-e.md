@@ -16,7 +16,7 @@ Then every subsequential limit in law of $(\mu^N)$ has continuous paths and solv
 ## Proof depends on
 
 - [Existence by approximation: limits of chains solve the limit martingale problem](../../../../Probability/markov-chains/martingale-problems/existence-by-approximation-limits-of-chains-solv.md)
-- [Countable bounded-pointwise graph core for martingale problems](../../../../Probability/markov-chains/martingale-problems/countable-bounded-pointwise-graph-core-for-marti.md)
+- [Countable bounded-pointwise graph core for martingale problems](../../../../Probability/markov-chains/martingale-problems/martingale-problems-are-closed-under-bounded-pointwise-limits.md)
 
 ## Expansion
 
