@@ -10,6 +10,14 @@ $\forall x\,(x \in V)$, that is, $\forall x\ \exists \alpha \in \mathrm{On}\ (x 
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
 - [The cumulative hierarchy in ZF](cumulative-hierarchy.md)
 
+## Proof depends on
+
+The source poses this as Exercise 1.11(4). A proof must justify passage from Foundation to membership in a stage and the converse, over the stated theory without Foundation; the exercise does not specify a proof.
+
+## Expansion
+
+A proof must justify passage from Foundation to membership in a stage and the converse, over the stated theory without Foundation; the exercise does not specify a proof. State the missing prerequisites in the same foundational theory before using this node as a proof task.
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,
