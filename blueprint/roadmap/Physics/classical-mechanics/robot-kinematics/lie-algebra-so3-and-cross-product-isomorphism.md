@@ -42,13 +42,13 @@ For part 4, differentiating $R(t)R(t)^\top = I_3$ and $R(t)^\top R(t) = I_3$ sho
 
 ## Depends on
 
-- [Angular velocity skew-symmetry](../../../Geometry/not-yet-classified/rotations/angular-velocity-skew.md)
-- [Cross products under an orthogonal matrix](../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
+- [Angular velocity skew](../../../Geometry/not-yet-classified/rotations/angular-velocity-skew.md)
+- [Mul Vec cross mul Vec of mem orthogonal Group](../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
 
 ## Proof depends on
 
-- [Angular velocity skew-symmetry](../../../Geometry/not-yet-classified/rotations/angular-velocity-skew.md)
-- [Cross products under an orthogonal matrix](../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
+- [Angular velocity skew](../../../Geometry/not-yet-classified/rotations/angular-velocity-skew.md)
+- [Mul Vec cross mul Vec of mem orthogonal Group](../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
 
 ## Background
 

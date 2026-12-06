@@ -10,15 +10,9 @@ Let $p(\theta_1, \theta_2)$ and $J(\theta_1, \theta_2) \in \mathbb{R}^{2 \times 
     \det J(\theta_1, \theta_2) = \sin\theta_2.
     $$
 
-2. **Squared reach and Jacobian trace.** $\|p(\theta_1, \theta_2)\|_2^2 = 2 + 2\cos\theta_2$ and $\operatorname{tr}(J J^\top) = 3 + 2\cos\theta_2$, both independent of $\theta_1$.
-3. **Maximum Yoshikawa manipulability at $\theta_2 = \pm\pi/2$.** The Yoshikawa measure $w(\theta_1, \theta_2) = |\det J| = |\sin\theta_2| \le 1$ attains its global maximum $w = 1$ (with $\det J = 1$ at $\theta_2 = \pi/2$ and $\det J = -1$ at $\theta_2 = -\pi/2$) iff $\theta_2 \equiv \pm\pi/2 \pmod{2\pi}$. At $\theta_2 = \pm\pi/2$, the eigenvalues of $J J^\top$ are $(3 \pm \sqrt{5})/2$, the singular values are $\sigma_1 = (1 + \sqrt{5})/2$ and $\sigma_2 = (\sqrt{5} - 1)/2$ ($\sigma_1\sigma_2 = 1$), and $\kappa(J) = (3 + \sqrt{5})/2$.
-4. **Non-isotropy for equal links.** For all $(\theta_1, \theta_2) \in \mathbb{R}^2$, the squared eigenvalue gap of $J J^\top$ satisfies
-
-    $$
-    (\sigma_1^2 - \sigma_2^2)^2 = \operatorname{tr}(J J^\top)^2 - 4\det(J J^\top) = 8\left(\cos\theta_2 + \frac{3}{4}\right)^2 + \frac{1}{2} \ge \frac{1}{2} > 0,
-    $$
-
-    so $L_1 = L_2 = 1$ has no kinematically isotropic configuration ($\sigma_1 = \sigma_2$); its minimum condition number $\kappa(J) = (1 + \sqrt{5})/2$ occurs at $\cos\theta_2 = -2/3$. For general link lengths $L_1, L_2 > 0$, $\det J = L_1 L_2 \sin\theta_2$, and exact isotropy ($\sigma_1 = \sigma_2$) holds if and only if $L_1 = \sqrt{2}\, L_2$ and $\theta_2 \equiv \pm 3\pi/4 \pmod{2\pi}$.
+2. **Squared reach.** $\|p(\theta_1, \theta_2)\|_2^2 = 2 + 2\cos\theta_2$, independent of $\theta_1$.
+3. **Maximum Yoshikawa manipulability at $\theta_2 = \pm\pi/2$.** The Yoshikawa measure $w(\theta_1, \theta_2) = |\det J| = |\sin\theta_2| \le 1$ attains its global maximum $w = 1$ (with $\det J = 1$ at $\theta_2 = \pi/2$ and $\det J = -1$ at $\theta_2 = -\pi/2$) iff $\theta_2 \equiv \pm\pi/2 \pmod{2\pi}$.
+4. **Non-isotropy for equal links.** $L_1 = L_2 = 1$ has no kinematically isotropic configuration ($\sigma_1 = \sigma_2$). For general link lengths $L_1, L_2 > 0$, $\det J = L_1 L_2 \sin\theta_2$, and exact isotropy ($\sigma_1 = \sigma_2$) holds if and only if $L_1 = \sqrt{2}\, L_2$ and $\theta_2 \equiv \pm 3\pi/4 \pmod{2\pi}$.
 
 **Proof.** Expanding the $2 \times 2$ determinant with $\alpha = \theta_1 + \theta_2$ gives
 
@@ -26,13 +20,7 @@ $$
 \det J = (-\sin\theta_1 - \sin\alpha)\cos\alpha + \sin\alpha(\cos\theta_1 + \cos\alpha) = \sin(\alpha - \theta_1) = \sin\theta_2.
 $$
 
-For part 2, $\|p\|_2^2 = 2 + 2\cos(\alpha - \theta_1) = 2 + 2\cos\theta_2$, and
-
-$$
-\operatorname{tr}(J J^\top) = \|J_{:1}\|_2^2 + \|J_{:2}\|_2^2 = \|p\|_2^2 + 1 = 3 + 2\cos\theta_2.
-$$
-
-Part 3 follows from the characteristic polynomial $\lambda^2 - 3\lambda + 1 = 0$ at $\theta_2 = \pm\pi/2$, whose roots are $(3 \pm \sqrt{5})/2 = ((1 \pm \sqrt{5})/2)^2$. For part 4, setting $c = \cos\theta_2 \in [-1, 1]$ gives $(3 + 2c)^2 - 4(1 - c^2) = 8(c + 3/4)^2 + 1/2 > 0$; minimizing $\kappa + \kappa^{-1} = (3 + 2c)/\sqrt{1 - c^2}$ on $(-1, 1)$ gives derivative $(3c + 2)/(1 - c^2)^{3/2} = 0$ uniquely at $c = -2/3$, where $\kappa + \kappa^{-1} = \sqrt{5}$ and $\kappa = (1 + \sqrt{5})/2$. For general $L_1, L_2 > 0$, the columns $J_1, J_2$ satisfy $J_1^\top J_2 = L_2^2 + L_1 L_2 \cos\theta_2$, $\|J_1\|_2^2 = L_1^2 + 2 L_1 L_2 \cos\theta_2 + L_2^2$, and $\|J_2\|_2^2 = L_2^2$; exact isotropy ($J^\top J = \sigma^2 I_2$, i.e., $J_1^\top J_2 = 0$ and $\|J_1\|_2^2 = \|J_2\|_2^2$) holds iff $L_1\cos\theta_2 = -L_2$ and $L_1^2 + 2 L_1 L_2\cos\theta_2 = 0$, which forces $L_1^2 = 2 L_2^2$ and $\cos\theta_2 = -1/\sqrt{2}$.
+For part 2, $\|p\|_2^2 = 2 + 2\cos(\alpha - \theta_1) = 2 + 2\cos\theta_2$. Part 3 follows from $|\sin\theta_2| \le 1$. Part 4 for equal links is the case $L_1 = L_2$ of the general isotropy condition. For general $L_1, L_2 > 0$, the columns $J_1, J_2$ satisfy $J_1^\top J_2 = L_2^2 + L_1 L_2 \cos\theta_2$, $\|J_1\|_2^2 = L_1^2 + 2 L_1 L_2 \cos\theta_2 + L_2^2$, and $\|J_2\|_2^2 = L_2^2$; exact isotropy ($J^\top J = \sigma^2 I_2$, i.e., $J_1^\top J_2 = 0$ and $\|J_1\|_2^2 = \|J_2\|_2^2$) holds iff $L_1\cos\theta_2 = -L_2$ and $L_1^2 + 2 L_1 L_2\cos\theta_2 = 0$, which forces $L_1^2 = 2 L_2^2$ and $\cos\theta_2 = -1/\sqrt{2}$.
 
 ## Depends on
 
@@ -43,6 +31,14 @@ Part 3 follows from the characteristic polynomial $\lambda^2 - 3\lambda + 1 = 0$
 
 - [Planar two-link revolute arm kinematic model](planar-two-link-revolute-arm-kinematic-model.md)
 - [Yoshikawa manipulability ellipsoid and measure](yoshikawa-manipulability-ellipsoid-and-measure.md)
+
+## Expansion
+
+Derived here, not stated in the sources:
+
+- $\operatorname{tr}(J J^\top) = \|J_{:1}\|_2^2 + \|J_{:2}\|_2^2 = \|p\|_2^2 + 1 = 3 + 2\cos\theta_2$, independent of $\theta_1$.
+- At $\theta_2 = \pm\pi/2$ the characteristic polynomial of $J J^\top$ is $\lambda^2 - 3\lambda + 1$, so its eigenvalues are $(3 \pm \sqrt{5})/2 = ((1 \pm \sqrt{5})/2)^2$, the singular values are $\sigma_1 = (1 + \sqrt{5})/2$ and $\sigma_2 = (\sqrt{5} - 1)/2$ ($\sigma_1\sigma_2 = 1$), and $\kappa(J) = (3 + \sqrt{5})/2$.
+- For equal links the squared eigenvalue gap of $J J^\top$ is $(\sigma_1^2 - \sigma_2^2)^2 = \operatorname{tr}(J J^\top)^2 - 4\det(J J^\top) = 8(\cos\theta_2 + 3/4)^2 + 1/2 \ge 1/2$. Minimizing $\kappa + \kappa^{-1} = (3 + 2c)/\sqrt{1 - c^2}$ over $c = \cos\theta_2 \in (-1, 1)$ gives the derivative $(3c + 2)/(1 - c^2)^{3/2}$, which vanishes only at $c = -2/3$, where $\kappa + \kappa^{-1} = \sqrt{5}$; so the minimum condition number is $\kappa(J) = (1 + \sqrt{5})/2$.
 
 ## Sources
 
