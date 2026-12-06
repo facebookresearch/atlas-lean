@@ -26068,6 +26068,7 @@
   "Domains/Biology/Epidemiology/SISGlobalStability": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIS epidemic model"},
   "Domains/Biology/Epidemiology/SISVaccination": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIS model with leaky vaccination"},
   "Domains/Biology/Epidemiology/SVEIRFomite": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Fomite-mediated transmission with vaccination"},
+  "Domains/Biology/Epidemiology/SchistosomiasisCycle": {"to": "Biology/epidemiology", "title": "Schistosomiasis transmission models"},
   "Domains/Biology/Epidemiology/SelectiveTestingInfectionBounds": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Partial identification of infection rates"},
   "Domains/Biology/Epidemiology/SelfRestraintReplicator": {"to": "Biology/epidemiology/epidemic-games", "title": "Behavioral replicator dynamics of self-restraint"},
   "Domains/Biology/Epidemiology/SequentialRegionalVaccination": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Vaccine escape under regional vaccination"},

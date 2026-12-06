@@ -1,5 +1,4 @@
 # Feasible Region
 
-The closed feasible region: total humans and snails are bounded by recruitment divided
-by natural mortality, and larvae by the corresponding maximal host output divided by larval
-mortality.
+The nonnegative states with `S_H + I_B ≤ Λ_H / μ_H`, `S_S + I_S ≤ Λ_S / μ_S`,
+`M ≤ N_E γ Λ_H / (μ_M μ_H)` and `P ≤ θ Λ_S / (μ_P μ_S)`.

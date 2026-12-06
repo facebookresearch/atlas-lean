@@ -1,3 +1,3 @@
 # Nonnegative
 
-Nonnegative compartment sizes, including disease-free boundary states.
+The states all of whose six coordinates are nonnegative.
