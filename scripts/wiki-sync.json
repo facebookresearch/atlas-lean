@@ -33867,6 +33867,8 @@
 "Cslib.Crypto.LeftoverHash.sum_toReal_sq_le_of_le": "af05b11bb75f00dd",
 "Cslib.Crypto.LeftoverHash.sum_toReal_sq_le_vulnerability": "764ddda60872be4e",
 "Cslib.Crypto.LeftoverHash.vulnerability_le_iff": "45fdfd0d43ae12b9",
+"Cslib.Crypto.LinearCongruentialGenerator.linearCongruentialGenerator": "5719e35d00e3cd5a",
+"Cslib.Crypto.LinearCongruentialGenerator.multiOutput": "a22866b38df6d9a3",
 "Cslib.Crypto.MerkleDamgard.IsCollision": "17d08f71b66d14d7",
 "Cslib.Crypto.MerkleDamgard.chain": "16847a74be29c58b",
 "Cslib.Crypto.MerkleDamgard.chainRev": "6866ef409d24796a",

@@ -1,6 +1,7 @@
 # Pseudorandom Generator Attacks and Transformations
 
 - [XOR of independently seeded generators is pseudorandom if one is](xor-of-independently-seeded-generators.md)
+- [Multi Output](multi-output.md)
 - [Linear congruential generator](linear-congruential-generator.md)
 - [Linear feedback shift register](linear-feedback-shift-register.md)
 - [Three outputs of the Java linear congruential generator determine its seed](java-lcg-seed-recovery.md)

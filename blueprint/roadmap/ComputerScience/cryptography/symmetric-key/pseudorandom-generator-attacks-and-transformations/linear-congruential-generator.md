@@ -6,7 +6,9 @@ $$G_{\mathrm{lcg}}(s) = \bigl(\lfloor s / w \rfloor,\ (a s + b) \bmod q\bigr) \i
 
 Iterating the state update $s \mapsto as + b \bmod q$ and emitting $\lfloor s_i / w\rfloor$ at each step gives the multi-output generator.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [PRG advantage](../pseudorandom-generators/prg-advantage.md)
 
