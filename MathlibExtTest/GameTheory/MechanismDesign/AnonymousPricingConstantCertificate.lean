@@ -71,6 +71,18 @@ example : ¬ Real.exp 1 ≤ cStar := by
 
 /-! ### Axiom guards -/
 
+-- The integral alone is smaller than the constant by two.
+example : (0.620155 : ℝ) ≤ (∫ x in Set.Ioi (1 : ℝ), integrand x) ∧
+    (∫ x in Set.Ioi (1 : ℝ), integrand x) < 0.620165 := by
+  obtain ⟨hl, hu⟩ := cStar_mem
+  unfold cStar at hl hu
+  constructor <;> linarith
+
+-- The lower endpoint of the certified rounding bin is a half-integer after scaling.
+example : round (262015.5 : ℝ) = 262016 := by
+  rw [round_eq, Int.floor_eq_iff]
+  constructor <;> norm_num
+
 /--
 info: 'MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant.cStar_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
