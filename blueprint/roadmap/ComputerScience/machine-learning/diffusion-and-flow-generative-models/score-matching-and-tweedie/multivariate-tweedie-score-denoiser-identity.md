@@ -16,7 +16,7 @@ $$
 \mathbb{E}[X \mid \tilde{X} = y] = y + \sigma^2 \nabla \log q_\sigma(y).
 $$
 
-More generally, for $\Sigma \succ 0$ and $Z \sim \mathcal{N}(0, \Sigma)$, the posterior mean equals $y + \Sigma \nabla \log q_\Sigma(y)$. The proof differentiates $q_\sigma(y)$ under the integral sign using the Gaussian kernel decay bound $\|(y - x) \exp(-\|y - x\|_2^2 / (2\sigma^2))\|_2$ and Bayes' formula for the posterior measure $q_0(dx \mid \tilde{X} = y)$.
+More generally, for $\Sigma \succ 0$ and $Z \sim \mathcal{N}(0, \Sigma)$, the added noise $\sigma Z$ has covariance $\sigma^2 \Sigma$, and the posterior mean equals $y + \sigma^2 \Sigma \nabla \log q_{\sigma^2 \Sigma}(y)$, where $q_{\sigma^2 \Sigma}$ is the density of $X + \sigma Z$ (Raphan and Simoncelli, §6.1, Table 1). The proof differentiates $q_\sigma(y)$ under the integral sign using the Gaussian kernel decay bound $\|(y - x) \exp(-\|y - x\|_2^2 / (2\sigma^2))\|_2$ and Bayes' formula for the posterior measure $q_0(dx \mid \tilde{X} = y)$.
 
 ## Depends on
 

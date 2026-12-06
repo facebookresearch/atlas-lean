@@ -10,13 +10,13 @@ $$
 p_t(x) = \int_{\mathcal{Z}} p_t(x \mid z)\, dq(z)
 $$
 
-and, wherever $p_t(x) > 0$, the **marginal vector field**
+and, assuming as Lipman et al. do that $p_t(x) > 0$ for all $t \in [0, 1]$ and $x \in \mathbb{R}^d$, the **marginal vector field**
 
 $$
 u_t(x) = \int_{\mathcal{Z}} u_t(x \mid z) \, \frac{p_t(x \mid z)}{p_t(x)} \, dq(z) = \mathbb{E}\bigl[u_t(X_t \mid Z) \mid X_t = x\bigr].
 $$
 
-Assuming $p_t(x) > 0$ on the path support, local-uniform integrability of $p_t(\cdot \mid z) u_t(\cdot \mid z)$ and of its time and spatial derivatives $\partial_t p_t(\cdot \mid z)$ and $\nabla \cdot (p_t(\cdot \mid z) u_t(\cdot \mid z))$ justifying differentiation under the integral sign, and that $u_t$ generates a unique flow on $[0, 1]$, the marginal vector field $u_t$ satisfies the continuity equation with $p_t$:
+Assuming local-uniform integrability of $p_t(\cdot \mid z) u_t(\cdot \mid z)$ and of its time and spatial derivatives $\partial_t p_t(\cdot \mid z)$ and $\nabla \cdot (p_t(\cdot \mid z) u_t(\cdot \mid z))$ justifying differentiation under the integral sign, and that $u_t$ generates a unique flow on $[0, 1]$, the marginal vector field $u_t$ satisfies the continuity equation with $p_t$:
 
 $$
 \partial_t p_t(x) + \nabla \cdot \bigl(p_t(x) u_t(x)\bigr) = \int_{\mathcal{Z}} \Bigl(\partial_t p_t(x \mid z) + \nabla \cdot \bigl(p_t(x \mid z) u_t(x \mid z)\bigr)\Bigr) dq(z) = 0,

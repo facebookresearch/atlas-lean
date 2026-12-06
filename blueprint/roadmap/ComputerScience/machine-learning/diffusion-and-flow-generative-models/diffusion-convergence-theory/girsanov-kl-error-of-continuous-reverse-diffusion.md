@@ -1,6 +1,6 @@
 # Girsanov KL error bound for continuous reverse-time diffusion
 
-By Girsanov's theorem and the data-processing inequality, the KL divergence between data $q$ and the continuous reverse-time diffusion driven by an approximate score $s_t$ is bounded by $\mathrm{KL}(q_T \| \gamma^d)$ plus the integrated $L^2$ score error.
+By Girsanov's theorem and the data-processing inequality, the KL divergence between data $q$ and the continuous reverse-time diffusion driven by an approximate score $s_t$ is bounded by the KL divergence of the path measures; under further hypotheses this is $\mathrm{KL}(q_T \| \gamma^d)$ plus the integrated $L^2$ score error.
 
 Let $d \ge 1$ and $T > 0$, let $q$ be a data distribution on $\mathbb{R}^d$ with forward OU marginals $(q_t)_{t \in [0, T]}$, and let $s : [0, T] \times \mathbb{R}^d \to \mathbb{R}^d$ be an approximate score field. Compare the exact reverse-time OU diffusion
 
@@ -16,13 +16,7 @@ $$
 
 with terminal law $p_T = \operatorname{Law}(\hat{X}_T)$.
 
-Under Novikov's condition (or the localization argument of Chen et al., 2023, Theorem 2 / Section 5.2), Girsanov's theorem on path space and the chain rule for KL divergence yield
-
-$$
-\mathrm{KL}(q \,\|\, p_T) \le \mathrm{KL}\bigl(\mathbf{Q} \,\|\, \mathbf{P}\bigr) \le \mathrm{KL}(q_T \,\|\, \gamma^d) + \int_{0}^{T} \mathbb{E}_{X_t \sim q_t}\Bigl[\bigl\|s_t(X_t) - \nabla \log q_t(X_t)\bigr\|_2^2\Bigr] dt,
-$$
-
-where $\mathbf{Q}$ and $\mathbf{P}$ are the respective path measures on $C([0, T], \mathbb{R}^d)$ (with equality in the second step under Novikov's condition). (Note the prefactor $1$ rather than $1/2$ because the diffusion coefficient is $\sqrt{2}$ and the drift difference is $2(s - \nabla \log q)$, so the squared drift-to-noise ratio equals $\|s - \nabla \log q\|_2^2$.) By Pinsker's inequality, this immediately gives $\mathrm{TV}(q, p_T) \le \sqrt{\frac{1}{2} \mathrm{KL}(q \,\|\, p_T)}$, showing that $L^2$-accurate score matching directly controls sampling divergence without requiring log-concavity.
+The two terminal laws are related through the path measures $\mathbf{Q}$ and $\mathbf{P}$ of the two diffusions on $C([0, T], \mathbb{R}^d)$: by the data-processing inequality, $\mathrm{KL}(q \,\|\, p_T) \le \mathrm{KL}(\mathbf{Q} \,\|\, \mathbf{P})$.
 
 ## Depends on
 
@@ -42,6 +36,16 @@ where $\mathbf{Q}$ and $\mathbf{P}$ are the respective path measures on $C([0, T
 - [Exponential TV and $W_2$ mixing of the OU process from KL decay](ou-kl-exponential-decay-and-talagrand-t2.md)
 
 ## Expansion
+
+Derived here, not stated in this form by a cited source: Chen et al.'s path-space calculation (2023, Section 5.2) uses a score frozen at grid points and compares processes both initialized at $q_T$, while the bound below uses a continuously evaluated score and two initial laws, and it needs hypotheses (for example Novikov's condition) that are not specified here.
+
+Under Novikov's condition (or the localization argument of Chen et al., 2023, Theorem 2 / Section 5.2), Girsanov's theorem on path space and the chain rule for KL divergence yield
+
+$$
+\mathrm{KL}(q \,\|\, p_T) \le \mathrm{KL}\bigl(\mathbf{Q} \,\|\, \mathbf{P}\bigr) \le \mathrm{KL}(q_T \,\|\, \gamma^d) + \int_{0}^{T} \mathbb{E}_{X_t \sim q_t}\Bigl[\bigl\|s_t(X_t) - \nabla \log q_t(X_t)\bigr\|_2^2\Bigr] dt,
+$$
+
+where $\mathbf{Q}$ and $\mathbf{P}$ are the respective path measures on $C([0, T], \mathbb{R}^d)$ (with equality in the second step under Novikov's condition). (The prefactor is $1$: the drift difference is $2(s - \nabla \log q)$ and the diffusion coefficient is $\sqrt{2}$, so the squared drift-to-noise ratio is $(2/\sqrt{2})^2 \|s - \nabla \log q\|_2^2 = 2\|s - \nabla \log q\|_2^2$, and the factor $1/2$ in Girsanov's entropy formula gives coefficient $1$.) By Pinsker's inequality, this immediately gives $\mathrm{TV}(q, p_T) \le \sqrt{\frac{1}{2} \mathrm{KL}(q \,\|\, p_T)}$, showing that $L^2$-accurate score matching directly controls sampling divergence without requiring log-concavity.
 
 A complete expansion formalizes the path-space Girsanov reduction of Chen et al. (2023):
 

@@ -14,7 +14,7 @@ $$
 \tilde{f}(x, t) = f(x, t) - \frac{1}{2} g(t)^2 \nabla \log p_t(x),
 $$
 
-and assume $\tilde{f}$ is regular enough to generate a unique flow $\psi_t$ on $[0, T]$ (or on $[\delta, T]$ for $\delta > 0$).
+and assume $\tilde{f}$ is regular enough to generate a unique flow $\psi_t$ on the whole interval $[0, T]$.
 
 Because $\Delta p_t = \nabla \cdot (p_t \nabla \log p_t)$, the Fokker–Planck equation rewrites identically as the deterministic continuity equation
 
