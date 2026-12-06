@@ -23,7 +23,7 @@ set `s`. For real `f`, equality holds exactly when `f` is constant on `s`.
 
 ## Main results
 
-* `Finset.sq_sum_eq_card_mul_sum_sq_iff`: the equality case.
+* `sq_sum_eq_card_mul_sum_sq_iff`: the equality case.
 
 ## Implementation notes
 
@@ -32,7 +32,7 @@ The proof uses `∑_{i, j ∈ s} (f i - f j)² = 2 (#s * ∑_{i ∈ s} f i² - (
 
 @[expose] public section
 
-namespace Finset
+open Finset
 
 variable {ι : Type*}
 
@@ -67,5 +67,3 @@ theorem sq_sum_eq_card_mul_sum_sq_iff (s : Finset ι) (f : ι → ℝ) :
     have h0 : ∑ i ∈ s, ∑ j ∈ s, (f i - f j) ^ 2 = 0 :=
       sum_eq_zero fun i hi => sum_eq_zero fun j hj => by rw [h i hi j hj, sub_self]; ring
     linarith
-
-end Finset
