@@ -22,7 +22,7 @@ QUESTION: is there a serial-batching schedule on one machine in which the total 
 late jobs, the jobs `j` with `C_j > d_j`, is at most `K`, where `C_j` is the completion time of
 job `j`?
 
-Serial batching is as in `SerialBatchingWeightedCompletionWanted` (`1|s-batch|∑ w_i C_i`): the
+Serial batching is as in `SerialBatchingWeightedCompletionDefs` (`1|s-batch|∑ w_i C_i`): the
 jobs are partitioned into batches processed one after another; the setup time `s` precedes
 every batch; the jobs of a batch are processed consecutively and all complete when the batch
 completes. The instance is that module's instance (setup time `s`, pairs `(p_j, w_j)`, bound

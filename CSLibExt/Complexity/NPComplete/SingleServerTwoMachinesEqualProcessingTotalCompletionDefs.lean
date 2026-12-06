@@ -14,8 +14,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanDefs
 
 /-!
-# TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, total completion time
-(`P2;S1|p_i=p|ΣC_i`): definitions
+# SINGLE SERVER, equal processing times, total completion time (`P2;S1|p_i=p|ΣC_i`): definitions
 
 NP-complete
 

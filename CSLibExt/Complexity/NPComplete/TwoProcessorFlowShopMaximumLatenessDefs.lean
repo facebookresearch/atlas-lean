@@ -28,7 +28,7 @@ schedule with value `≤ y`". A schedule is given by the starting times `s₁ⱼ
 two operations of job `j`. That each machine handles at most one job at a time is read, as in
 `FlowShopSchedulingWanted`, as non-overlap of the operations of two distinct jobs on the same
 machine (`s + p ≤ s'` or `s' + p' ≤ s`). The bound `y` is an integer, encoded as a pair
-`(y⁺, y⁻)` of naturals representing `y⁺ - y⁻`, as in `ZeroOneILPWanted`; `Cⱼ - dⱼ ≤ y⁺ - y⁻` is
+`(y⁺, y⁻)` of naturals representing `y⁺ - y⁻`, as in `ZeroOneILPDefs`; `Cⱼ - dⱼ ≤ y⁺ - y⁻` is
 stated over `ℕ` as `Cⱼ + y⁻ ≤ dⱼ + y⁺`. The flow-shop schedule predicates of
 `FlowShopSchedulingWanted` and `NoWaitFlowShopSchedulingWanted` carry the overall deadline in
 their instance and schedule conditions, so they do not apply to a lateness objective. Jobs are

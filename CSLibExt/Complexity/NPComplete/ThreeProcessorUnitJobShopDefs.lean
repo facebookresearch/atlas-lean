@@ -24,7 +24,7 @@ most `D`?
 
 This is `J3|p_ij=1|C_max` in the Brucker-Knust classification, the problem Lenstra and
 Rinnooy Kan prove NP-complete: the restriction of THREE-PROCESSOR JOB-SHOP SCHEDULING with
-equal task lengths (`WantedExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopWanted`),
+equal task lengths (`CSLibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopDefs`),
 whose common length is part of the instance, to the common length `1`. The instance type,
 JOB-SHOP SCHEDULING's `JobShopSchedulingFeasible` and the equal-length restriction's
 `RestrictedWellFormed` (`m = 3`, all tasks of one length) are reused unchanged; unit lengths

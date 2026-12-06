@@ -30,14 +30,14 @@ processors is NP-complete in the strong sense. Tasks are listed one per entry as
 the set `π j` of the `size_j` processors it uses during `[S j, S j + p_j)`; two different tasks
 that share a processor have disjoint processing intervals. There is at least one task, since
 `max_i (C_i - d_i)` is undefined for an empty task set. The bound is an integer, encoded as a
-pair `(K⁺, K⁻)` representing `K⁺ - K⁻` as in `ZeroOneILPWanted`, and `C_j - d_j ≤ K⁺ - K⁻` is
+pair `(K⁺, K⁻)` representing `K⁺ - K⁻` as in `ZeroOneILPDefs`, and `C_j - d_j ≤ K⁺ - K⁻` is
 stated over `ℕ` as `C_j + K⁻ ≤ d_j + K⁺`. Nonnegative due dates lose no generality: replacing every
 `d_i` by `d_i + c` and `K` by `K - c` changes no answer. Start times are natural numbers:
 rounding all start times down keeps disjoint processing intervals disjoint, since the processing
 times are integers, and increases no completion time. Membership in NP is the certificate
 argument: the start time (at most `max_j d_j + K⁺`) and the processor set of every task, checked
 pairwise in polynomial time. Binary encoding of all numbers; the source proves NP-hardness in the
-strong sense, which this statement does not record.
+strong sense, which the wanted module's statements do not record.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

@@ -13,8 +13,7 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedTardinessDefs
 
 /-!
-# ROBOT FLOW SHOP, TOTAL COMPLETION TIME WITH RELEASE DATES `F3;R1|p_ij=1;t_ik;r_i|ΣC_i`:
-definitions
+# ROBOT FLOW SHOP, TOTAL COMPLETION TIME (`F3;R1|p_ij=1;t_ik;r_i|ΣC_i`): definitions
 
 INSTANCE: machines `M_1, M_2, M_3` in a flow shop; jobs `1, …, n`, job `i` consisting of
 operations `O_i1, O_i2, O_i3` of unit length (`p_ij = 1`), `O_ij` processed on `M_j`; each
@@ -30,7 +29,7 @@ unlimited. Brucker and Knust record `F3;R1|p_ij=1;t_ik;r_i|ΣC_i` as minimal NP-
 strong sense, credited to Knust's thesis (1999), which was not available.
 
 Encoding. The schedules are those of `F3;R1|p_ij=1;t_ik|Σw_iT_i`
-(`IsRobotSchedule` of `RobotFlowShopThreeMachinesWeightedTardinessWanted`), with release dates
+(`IsRobotSchedule` of `RobotFlowShopThreeMachinesWeightedTardinessDefs`), with release dates
 added. An instance is an instance of that problem
 (`RobotFlowShopThreeMachinesWeightedTardinessInstance`: jobs listed one per entry as four
 numbers, and the bound `K`; its jobs `Job` are `Fin n`), whose

@@ -22,7 +22,7 @@ immediate predecessor), and for each task `t ∈ T` a deadline `d(t) ∈ ℤ⁺`
 deadlines, i.e., `σ(t) + l(t) ≤ d(t)` for all `t ∈ T`?
 
 This is the restriction of SCHEDULING WITH INDIVIDUAL DEADLINES
-(`WantedExt.Complexity.NPComplete.SchedulingWithIndividualDeadlinesWanted`) to out-tree partial
+(`CSLibExt.Complexity.NPComplete.SchedulingWithIndividualDeadlinesDefs`) to out-tree partial
 orders. The instance type, the precedence relation, the parent well-formedness condition and the
 question are that module's
 (`SchedulingWithIndividualDeadlines.SchedulingWithIndividualDeadlinesInstance`,

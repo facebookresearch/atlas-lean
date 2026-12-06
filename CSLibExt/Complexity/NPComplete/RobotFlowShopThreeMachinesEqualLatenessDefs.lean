@@ -30,7 +30,7 @@ every job between consecutive machines, handles one job at a time, its empty mov
 and buffers are unlimited.
 
 Encoding. The schedules are those of `F3;R1|p_ij=p;t_ik;r_i|C_max`
-(`IsEqualRobotSchedule` of `RobotFlowShopThreeMachinesEqualReleaseMakespanWanted`), without
+(`IsEqualRobotSchedule` of `RobotFlowShopThreeMachinesEqualReleaseMakespanDefs`), without
 release dates. Jobs are listed one per entry as `(t_i1, t_i2, d_i)`; jobs are `Fin n`. A
 schedule gives job `i` start times `a i`, `c i`, `f i` of its operations on `M_1`, `M_2`, `M_3`
 and start times `b i`, `e i` of its two transports: a job's steps follow each other

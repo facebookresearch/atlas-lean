@@ -30,7 +30,7 @@ unlimited. Brucker and Knust record `F3;R1|p_ij=1;t_ik;r_i|L_max` as minimal NP-
 strong sense, credited to Knust's thesis (1999), which was not available.
 
 Encoding. The schedules are those of `F3;R1|p_ij=1;t_ik|Σw_iT_i`
-(`IsRobotSchedule` of `RobotFlowShopThreeMachinesWeightedTardinessWanted`), with release dates
+(`IsRobotSchedule` of `RobotFlowShopThreeMachinesWeightedTardinessDefs`), with release dates
 added. Jobs are listed one per entry as `(t_i1, t_i2, r_i, d_i)`; jobs are `Fin n`.
 `IsRobotSchedule` reads from its instance only the job list and the first two entries of each
 job (the transport times), so it is applied to `(jobs, 0)`. A schedule gives job `i` start

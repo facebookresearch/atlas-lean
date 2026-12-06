@@ -13,8 +13,7 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanDefs
 
 /-!
-# TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, makespan (`P2;S1|s_i=1|Cmax`):
-definitions
+# SINGLE SERVER, unit setups, makespan (`P2;S1|s_i=1|Cmax`): definitions
 
 INSTANCE: `m = 2` identical parallel machines, each processing at most one job at a time; jobs
 `1, …, n`, job `i` with a processing time `p_i ∈ ℤ₀⁺`; and a bound `K`. Each job is processed on
@@ -26,7 +25,7 @@ one job at a time. QUESTION: is there a feasible schedule whose makespan `max_i 
 
 This is `P2;S1|s_i=1|C_max` in the notation of Kravchenko and Werner, Hall et al. and the
 Brucker-Knust classification, the restriction of `P2;S1|s_i=s|C_max`
-(`SingleServerTwoMachinesEqualSetupMakespanWanted`) to the setup time `s = 1`. The instance
+(`SingleServerTwoMachinesEqualSetupMakespanDefs`) to the setup time `s = 1`. The instance
 `(s, p, K)` (jobs listed one per entry by their processing times), the parent well-formedness
 condition and the question (a `SingleServerTwoMachinesEqualSetupMakespan.IsSingleServerSchedule`
 on two machines completing every job by `K`) are that module's; the restriction `s = 1` is added

@@ -13,8 +13,7 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardinessDefs
 
 /-!
-# TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, total tardiness
-(`P2;S1|p_i=1|ΣT_i`): definitions
+# SINGLE SERVER, unit processing times, total tardiness (`P2;S1|p_i=1|ΣT_i`): definitions
 
 INSTANCE: two identical parallel machines, each processing at most one job at a time; jobs
 `1, …, n`, job `i` with processing time `p_i = 1`, a setup time `s_i ∈ ℤ₀⁺` and a due date
@@ -27,7 +26,7 @@ QUESTION: is there a feasible schedule whose total tardiness `Σ_i T_i` is at mo
 This is `P2;S1|p_i=1|ΣT_i` in the notation of Hall, Potts and Sriskandarajah and of the
 Brucker-Knust classification. The schedule is
 `TwoMachineSingleServerUnitWeightedTardiness.IsSingleServerSchedule`
-(`TwoMachineSingleServerUnitWeightedTardinessWanted`, `P2;S1|p_i=1|Σw_iT_i`): each job `i` gets a
+(`TwoMachineSingleServerUnitWeightedTardinessDefs`, `P2;S1|p_i=1|Σw_iT_i`): each job `i` gets a
 machine `μ(i)` and the start time `t(i)` of its setup; the setup occupies the server during
 `[t(i), t(i) + s_i)`, and job `i` occupies the machine `μ(i)` during its setup and its processing,
 `[t(i), t(i) + s_i + p_i)`, so `C_i = t(i) + s_i + p_i`. Setups of different jobs occupy disjoint

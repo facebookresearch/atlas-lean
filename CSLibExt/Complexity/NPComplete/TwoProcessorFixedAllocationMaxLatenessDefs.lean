@@ -34,11 +34,11 @@ Processors are `0, 1`; the tasks are listed as triples `(pᵢ, fixᵢ, dᵢ)`, t
 a list without repetitions, and the tasks are `Fin n` for `n` listed tasks. A schedule gives
 each task a start time `s i ∈ ℤ₀⁺`, with `Cᵢ = s i + pᵢ`; two different tasks with a common
 processor occupy disjoint intervals (one finishes no later than the other starts), as in
-`WantedExt.Complexity.NPComplete.ThreeDedicatedProcessorSchedulingWanted`. Integral start
+`CSLibExt.Complexity.NPComplete.ThreeDedicatedProcessorSchedulingDefs`. Integral start
 times lose no generality, since the data are integers. Due dates are natural numbers (adding a
 constant to every due date and subtracting it from `y` changes nothing). The bound `y` is an
 integer, encoded as a pair `(y⁺, y⁻)` of naturals representing `y⁺ - y⁻`, as in
-`WantedExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLatenessWanted`; `Cᵢ - dᵢ ≤ y` is
+`CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLatenessDefs`; `Cᵢ - dᵢ ≤ y` is
 stated over `ℕ` as `Cᵢ + y⁻ ≤ dᵢ + y⁺`, so start times at most `maxᵢ dᵢ + y⁺` form a
 certificate of polynomial size. There is at least one task, so that `L_max` is defined. Binary
 encoding of all numbers (the problem is NP-complete in the strong sense).

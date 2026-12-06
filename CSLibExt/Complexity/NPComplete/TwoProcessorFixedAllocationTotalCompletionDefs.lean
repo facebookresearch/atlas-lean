@@ -30,7 +30,7 @@ Hoogeveen, van de Velde and Veltman prove the problem NP-hard in the ordinary se
 (Theorem 3.2) and leave its strong NP-hardness open; Cai, Lee and Li prove it NP-hard in the
 strong sense. Brucker's Table 11.2 lists `MPT2||∑Cᵢ` as NP-hard in the strong sense.
 
-The model is that of `WantedExt.Complexity.NPComplete.ThreeDedicatedProcessorSchedulingWanted`
+The model is that of `CSLibExt.Complexity.NPComplete.ThreeDedicatedProcessorSchedulingDefs`
 (three processors, makespan objective), whose feasibility predicate carries the makespan bound
 and so does not apply here. Processors are `0, 1`; the tasks are listed as pairs
 `(pᵢ, fixᵢ)`, the processor set as a list without repetitions, and the tasks are `Fin n` for

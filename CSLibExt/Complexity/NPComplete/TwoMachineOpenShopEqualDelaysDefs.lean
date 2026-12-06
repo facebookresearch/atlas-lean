@@ -30,7 +30,7 @@ sense, by a reduction from PARTITION) already when `p₁ⱼ = p₂ⱼ` for every
 binary encoding.
 
 The problem is the two-machine open shop with two delay values
-(`TwoMachineOpenShopTwoDelayValuesWanted`, `O2|tᵢ ∈ {T₁, T₂}|Cmax`) restricted to `T₁ = T₂`: the
+(`TwoMachineOpenShopTwoDelayValuesDefs`, `O2|tᵢ ∈ {T₁, T₂}|Cmax`) restricted to `T₁ = T₂`: the
 instance is that module's (the delay values `T₁`, `T₂`, the jobs `(p₁ⱼ, p₂ⱼ, lⱼ)` listed one per
 entry, and `K`), well-formedness adds `T₁ = T₂` to its condition that every delay is `T₁` or
 `T₂`, so every job's delay is `T = T₁`, and the schedule is that module's

@@ -30,7 +30,7 @@ once. Yu proves the problem strongly NP-hard already when `p₁ⱼ = p₂ⱼ` fo
 
 The instance (the two delay values `T₁`, `T₂`, the jobs `(p₁ⱼ, p₂ⱼ, lⱼ)` listed one per entry,
 and `K`) and the well-formedness condition (every delay is `T₁` or `T₂`) are those of the
-two-machine flow shop with two delay values (`TwoMachineFlowShopTwoDelayValuesWanted`). Only the
+two-machine flow shop with two delay values (`TwoMachineFlowShopTwoDelayValuesDefs`). Only the
 schedule differs: in the open shop each job chooses which of its operations comes first.
 
 Start times are natural numbers: once the order of the operations on each machine and of the two

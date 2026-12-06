@@ -17,7 +17,7 @@ public import CSLibExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTime
 
 The restriction of SEQUENCING WITH DEADLINES AND SET-UP TIMES to instances in which all set-up
 times `l(c)`, `c ∈ C`, are equal. The instance type, the base well-formedness, the one-processor
-schedule and the question are those of `SequencingWithDeadlinesAndSetUpTimesWanted`, reused
+schedule and the question are those of `SequencingWithDeadlinesAndSetUpTimesDefs`, reused
 unchanged; this module adds only the restriction to `WellFormed`. Binary encoding of all
 numbers.
 

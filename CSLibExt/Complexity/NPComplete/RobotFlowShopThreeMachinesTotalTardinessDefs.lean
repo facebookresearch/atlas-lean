@@ -29,10 +29,10 @@ NP-hard in the ordinary sense, credited to Knust's thesis (1999), which was not 
 use the binary encoding.
 
 Encoding. This is `F3;R1|p_ij=1;t_ik|Σw_iT_i`
-(`RobotFlowShopThreeMachinesWeightedTardinessWanted`) with every weight `w_i = 1`: its instance
+(`RobotFlowShopThreeMachinesWeightedTardinessDefs`) with every weight `w_i = 1`: its instance
 (jobs listed one per entry as `(t_i1, t_i2, d_i, w_i)`, the bound `K`), schedules
 (`IsRobotSchedule`) and question are reused, and well-formedness asks for unit weights.
-Membership in NP is that module's certificate argument.
+Membership in NP is the certificate argument of `RobotFlowShopThreeMachinesWeightedTardinessWanted`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

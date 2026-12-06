@@ -28,10 +28,6 @@ public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulati
 
 namespace MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCostTernaryCosts
 
-open MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCost
-  (SequencingToMinimizeMaximumCumulativeCostInstance Task cost
-    SequencingToMinimizeMaximumCumulativeCostFeasible)
-
 /-!
 # SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST with costs in {-1, 0, 1} is NP-complete
 

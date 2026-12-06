@@ -32,7 +32,7 @@ The tasks carry no lengths, so a one-processor schedule (Garey and Johnson's [SS
 one-to-one `σ : T → ℤ₀⁺`) is here only an order of the tasks: a one-to-one `σ : T → ℕ`, obeying
 the precedence constraints when `t < t'` implies `σ(t) < σ(t')`; the question depends only on the
 order. The tasks are `Fin n`, one per listed cost. Integers (the costs and `K`) are given as pairs
-`(p, q)` of natural numbers standing for `p - q`, as in `ZeroOneILPWanted`. The partial order is
+`(p, q)` of natural numbers standing for `p - q`, as in `ZeroOneILPDefs`. The partial order is
 given by the list of its pairs `(t, t')` with `t < t'`, required to be a strict order (Mathlib's
 `IsStrictOrder`). Binary encoding of all numbers.
 

@@ -27,7 +27,7 @@ implying `σ(t) ≥ σ(t') + l(t')`, such that, for all `t ∈ T`, `σ(t) ≥ r(
 `σ(t) + l(t) ≤ d(t)`?
 
 The instance type and the question are those of
-`WantedExt.Complexity.NPComplete.ReleaseDeadlinesSchedulingWanted`
+`CSLibExt.Complexity.NPComplete.ReleaseDeadlinesSchedulingDefs`
 (`ReleaseDeadlinesScheduling.ReleaseDeadlinesSchedulingInstance`, the list of triples
 `(l(t), r(t), d(t))`, and `ReleaseDeadlinesScheduling.ReleaseDeadlinesSchedulingFeasible`: start
 times with `r(t) ≤ σ(t)`, `σ(t) + l(t) ≤ d(t)`, and for every two tasks one finishing before the
