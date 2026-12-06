@@ -1,14 +1,14 @@
 # Piecewise-constant spectral dynamics of the time-varying dynamic network
 
-**Model.** Let $X(t) \in \mathbb R^d$ be the activity of $d$ brain regions on $t \in [0, T]$, observed with noise at times $t_1, \dots, t_n$ as $Y_j = X(t_j) + \epsilon_j$ with independent mean-zero errors $\epsilon_j$, and suppose
+**Model.** Let $X(t) \in \mathbb C^d$ be the activity of $d$ brain regions on $t \in [0, T]$ (complex because $U$ may be complex; the source's real activity is the case $X(t) \in \mathbb R^d$), observed with noise at times $t_1, \dots, t_n$ as $Y_j = X(t_j) + \epsilon_j$ with independent mean-zero errors $\epsilon_j$, and suppose
 
 $$X'(t) = A(t) X(t), \qquad A(t) = U \Lambda(t) U^{-1},$$
 
-where $U$ is a fixed invertible (possibly complex) matrix and $\Lambda(t)$ is diagonal. The eigenvalues are piecewise constant: for switching times $0 = \tau_0 < \tau_1 < \dots < \tau_M < \tau_{M+1} = T$,
+where $U$ is a fixed invertible (possibly complex) matrix and $\Lambda(t)$ is diagonal. A solution is a function $X$ continuous on $[0, T]$ that satisfies $X' = A_k X$ on each open segment $(\tau_{k-1}, \tau_k)$, where $A_k = U \Lambda_k U^{-1}$; the equation is not required at the switching times. The eigenvalues are piecewise constant: for switching times $0 = \tau_0 < \tau_1 < \dots < \tau_M < \tau_{M+1} = T$,
 
 $$\Lambda(t) = \Lambda_k \quad \text{for } \tau_{k-1} < t \le \tau_k, \qquad \Lambda_k \ne \Lambda_{k+1},$$
 
-and $\operatorname{rank} A(t) = \operatorname{rank} \Lambda(t) \le r \ll d$ for all $t$, with the diagonal ordered so that $\lambda_{r+1}(t) = \dots = \lambda_d(t) = 0$ for all $t$ (the active modes are the same $r$ columns of $U$ in every segment). Columns of $U$ are stationary spatial modes; the switching times are brain-state switches. With $\Lambda$ constant the model is dynamic mode decomposition, and with $A = -\beta \mathcal L$ for a structural graph Laplacian $\mathcal L$ the unconstrained ODE $X' = AX$ is the network diffusion model (before the rank constraint, which a connected graph's Laplacian violates).
+and $\operatorname{rank} A(t) = \operatorname{rank} \Lambda(t) \le r \ll d$ for all $t$, with the diagonal ordered so that $\lambda_{r+1}(t) = \dots = \lambda_d(t) = 0$ for all $t$ (the active modes are the same $r$ columns of $U$ in every segment). Columns of $U$ are stationary spatial modes; the switching times are brain-state switches. With $\Lambda$ constant the model is dynamic mode decomposition, and with $A = -\beta \mathcal L$ for a structural graph Laplacian $\mathcal L$ the unconstrained ODE $X' = AX$ is the network diffusion model.
 
 **Solution within a segment.** On segment $k$ with initial value $X_{0k} = X(\tau_{k-1})$, writing the $j$-th eigenvalue as $\lambda_j = \gamma_j + i\, 2\pi f_j$,
 
@@ -16,7 +16,7 @@ $$X(t) = U e^{\Lambda_k (t - \tau_{k-1})} U^{-1} X_{0k} = \sum_{j=1}^{r} U_j\, e
 
 the last sum collecting the zero-eigenvalue modes, which are constant on the segment (the source's Eq. (3) omits it). The real part $\gamma_j$ is the growth or decay rate of mode $j$ on the segment and $f_j$ its oscillation frequency, in cycles per unit of $t$ (cycles per sampling interval when time is measured in sampling intervals).
 
-**Solution across segments.** With $A_k = U \Lambda_k U^{-1}$, for $\tau_{k-1} < t \le \tau_k$,
+**Solution across segments.** For $\tau_{k-1} < t \le \tau_k$,
 
 $$X(t) = \exp\Big\{ \sum_{l=1}^{k-1} A_l (\tau_l - \tau_{l-1}) + A_k (t - \tau_{k-1}) \Big\} X(0).$$
 
@@ -34,4 +34,4 @@ On a segment $A$ is constant, so the linear ODE is solved by the matrix exponent
 
 ## Sources
 
-- F. Jiang, H. Jin, Y. Gao, X. Xie, J. Cummings, A. Raj, S. Nagarajan, "Time-varying dynamic network model for dynamic resting state functional connectivity in fMRI and MEG imaging", NeuroImage 254 (2022) 119131, Section 2.1, Eqs (1)–(3) and (5), and Eq (7) in the proof of Proposition 1 (Appendix E.2), <https://doi.org/10.1016/j.neuroimage.2022.119131>, PMCID PMC9942947.
+- F. Jiang, H. Jin, Y. Gao, X. Xie, J. Cummings, A. Raj, S. Nagarajan, "Time-varying dynamic network model for dynamic resting state functional connectivity in fMRI and MEG imaging", NeuroImage 254 (2022) 119131, §§2.1–2.2 and 2.3.4, Eqs (1)–(3) and (5), and Eq (7) in the proof of Proposition 1 (Appendix E.2), <https://doi.org/10.1016/j.neuroimage.2022.119131>, PMCID PMC9942947.

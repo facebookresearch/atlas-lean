@@ -25,13 +25,14 @@ active mode coordinates `X̃ = (U⁻¹)ᵣ X` decouples the system into `r` scal
 
 Sources: F. Jiang, H. Jin, Y. Gao, X. Xie, J. Cummings, A. Raj, S. Nagarajan,
 "Time-varying dynamic network model for dynamic resting state functional connectivity in
-fMRI and MEG imaging", NeuroImage 254 (2022) 119131, Section 2.1, Eqs. (1)–(3) and (5),
+fMRI and MEG imaging", NeuroImage 254 (2022) 119131, §§2.1–2.2 and 2.3.4, Eqs. (1)–(3) and (5),
 and Eq. (7) in the proof of Proposition 1 (Appendix E.2),
 https://doi.org/10.1016/j.neuroimage.2022.119131.
 -/
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Neuroscience.TimeVaryingDynamicNetwork
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -40,7 +41,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.Diagonal
-public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Order.Monotone.Basic
 
 @[expose] public section
@@ -48,43 +48,22 @@ public import Mathlib.Order.Monotone.Basic
 namespace WantedExt.Biology.TimeVaryingDynamicNetworkWanted
 
 open scoped Matrix
-
-/-- The segment matrix `Aₖ = U Λₖ U⁻¹` for the diagonal `v = Λₖ` (Eq. (1)). -/
-def segMatrix {d : ℕ} (U Uinv : Matrix (Fin d) (Fin d) ℂ) (v : Fin d → ℂ) :
-    Matrix (Fin d) (Fin d) ℂ :=
-  U * Matrix.diagonal v * Uinv
-
-/-- The mode coordinates `X̃(t)`: the first `r` entries of `U⁻¹ X(t)`, the coordinates of
-`X` on the `r` active modes. -/
-def modeCoords {d r : ℕ} (hr : r ≤ d) (Uinv : Matrix (Fin d) (Fin d) ℂ)
-    (X : ℝ → Fin d → ℂ) (t : ℝ) : Fin r → ℂ :=
-  fun j => (Uinv *ᵥ X t) (Fin.castLE hr j)
-
-/-- The growth (or decay) rate `γⱼ = Re λⱼ` of mode `j` on a segment (Eq. (3)). -/
-noncomputable def growthRate {S d : ℕ} (Λ : Fin S → Fin d → ℂ) (k : Fin S)
-    (j : Fin d) : ℝ :=
-  (Λ k j).re
-
-/-- The oscillation frequency `fⱼ = Im λⱼ / 2π` of mode `j` on a segment, in cycles per
-unit of `t` (Eq. (3)). -/
-noncomputable def oscFreq {S d : ℕ} (Λ : Fin S → Fin d → ℂ) (k : Fin S)
-    (j : Fin d) : ℝ :=
-  (Λ k j).im / (2 * Real.pi)
+open Domains.Biology.Neuroscience.TimeVaryingDynamicNetwork
 
 /-- **Piecewise-constant spectral dynamics of the time-varying dynamic network**
-(Jiang et al. 2022, Section 2.1, Eqs. (1)–(3) and (5), Proposition 1 and Eq. (7)).
+(Jiang et al. 2022, §§2.1–2.2 and 2.3.4, Eqs. (1)–(3) and (5), Proposition 1 and Eq. (7)).
 
-Let `X(t)` be the activity of `d` brain regions with `X' = A(t) X` and
-`A(t) = U Λ(t) U⁻¹` for a fixed invertible `U`, where the diagonal `Λ(t)` is constant on
-each of the `S` segments between the switching times `τ`, consecutive diagonals differ,
-and the last `d - r` diagonal entries vanish on every segment (the same `r` active modes
-throughout). Then: on each segment, `X` is the diagonalized exponential applied to the
-segment's initial value, spelled out as the sum of the `r` active complex-exponential
-modes plus the constant zero-eigenvalue tail; across segments, `X(t)` is the exponential
-of the summed generators applied to `X(0)`; and the mode coordinates satisfy the
-decoupled system `X̃ⱼ' = λⱼ X̃ⱼ`, are continuous, and each `log |X̃ⱼ|` has slope `Re λⱼ`
-on every segment interior when `X̃ⱼ(0) ≠ 0` (so the slope changes at a switch exactly
-when `Re λⱼ` changes there).
+Let `U` be a fixed invertible matrix and `Λₖ` the diagonal of eigenvalues on the `k`-th of the
+`S` segments between the switching times `0 = τ₀ < ⋯ < τ_S = T`, with consecutive diagonals
+different and the last `d - r` diagonal entries zero on every segment (the same `r` active modes
+throughout). Let `X(t)`, the activity of `d` brain regions, be continuous and satisfy
+`X' = Aₖ X` with `Aₖ = U Λₖ U⁻¹` on each open segment `(τₖ, τₖ₊₁)`.
+Then: on each segment, `X` is the diagonalized exponential applied to the segment's initial
+value, spelled out as the sum of the `r` active complex-exponential modes plus the constant
+zero-eigenvalue tail; across segments, `X(t)` is the exponential of the summed generators
+applied to `X(0)`; and the mode coordinates satisfy the decoupled system `X̃ⱼ' = λⱼ X̃ⱼ`, are
+continuous, and each `log |X̃ⱼ|` has slope `Re λⱼ` on every segment interior when `X̃ⱼ(0) ≠ 0`
+(so the slope changes at a switch exactly when `Re λⱼ` changes there).
 
 `X` is stated complex-valued since `U` may be complex; the observation model
 `Yⱼ = X(tⱼ) + εⱼ` is the paper's data setup for estimation and plays no role in the
@@ -93,7 +72,7 @@ source-backed hypothesis.
 
 Source: F. Jiang, H. Jin, Y. Gao, X. Xie, J. Cummings, A. Raj, S. Nagarajan,
 "Time-varying dynamic network model for dynamic resting state functional connectivity in
-fMRI and MEG imaging", NeuroImage 254 (2022) 119131, Section 2.1, Eqs. (1)–(3) and (5),
+fMRI and MEG imaging", NeuroImage 254 (2022) 119131, §§2.1–2.2 and 2.3.4, Eqs. (1)–(3) and (5),
 and Eq. (7) in the proof of Proposition 1 (Appendix E.2),
 https://doi.org/10.1016/j.neuroimage.2022.119131. -/
 theorem_wanted spectral_solution {d r S : ℕ} (hrd : r ≤ d) (hS : 0 < S)
@@ -102,13 +81,9 @@ theorem_wanted spectral_solution {d r S : ℕ} (hrd : r ≤ d) (hS : 0 < S)
     (hτ : StrictMono τ)
     (U Uinv : Matrix (Fin d) (Fin d) ℂ) (hU : U * Uinv = 1)
     (hUinv : Uinv * U = 1)
-    (Λ : Fin S → Fin d → ℂ) (Λt : ℝ → Fin d → ℂ)
-    (hΛ : ∀ (k : Fin S) (t : ℝ), τ k.castSucc < t → t ≤ τ k.succ → Λt t = Λ k)
+    (Λ : Fin S → Fin d → ℂ)
     (hΛne : ∀ (k : Fin S) (h : k.val + 1 < S), Λ k ≠ Λ ⟨k.val + 1, h⟩)
     (hzero : ∀ (k : Fin S) (j : Fin d), r ≤ j.val → Λ k j = 0)
-    (hrank : ∀ (t : ℝ), Matrix.rank (segMatrix U Uinv (Λt t)) =
-      Matrix.rank (Matrix.diagonal (Λt t)) ∧
-      Matrix.rank (Matrix.diagonal (Λt t)) ≤ r)
     (X : ℝ → Fin d → ℂ)
     (hX : ∀ (k : Fin S) (t : ℝ), τ k.castSucc < t → t < τ k.succ →
       HasDerivAt X ((segMatrix U Uinv (Λ k)) *ᵥ (X t)) t)
