@@ -293,7 +293,9 @@ theorem sum_mul_susceptible_pos {ι : Type*} [Fintype ι] {p b g : ι → ℝ} {
 
 /-- **Expected SIR dynamics with uncertain inputs.** Let `P` be a probability measure on `Ω`, `z`
 a real random variable and `β`, `α`, `γ`, `S₀`, `I₀` real numbers, and write
-`W(t) = mgf z P (α S₀ t)`, the expectation of `e^{α z S₀ t}`. Then:
+`W(t) = mgf z P (α S₀ t)`, the expectation of `e^{α z S₀ t}`. Expectations are Bochner integrals,
+by the convention that the expectation of a non-integrable random variable is `0`, unless they are
+said to be taken in `[0, ∞]`. Then:
 
 1. for every `t`, the expectation of `earlyPrevalence (β + α z) γ S₀ I₀ t` is
    `I₀ e^{(β S₀ - γ) t} W(t)`, and, if `I₀ ≥ 0`, its expectation taken in `[0, ∞]` is
@@ -328,9 +330,10 @@ in its open-access full text on Europe PMC, which has no page numbers), subsecti
 structured models with uncertain inputs": model (18) with its early-phase solution and Eq. (19)
 for item 1; the uniform case and the remark that, for `z` with zero mean, Jensen's inequality gives
 `W(t) > 1` for `t > 0`, for item 2 (the source attributes this observation to Roberts (2013));
-Eq. (20) for item 3; and Remark 1 with Eqs. (21)–(23) for item 4. Derived here: the proofs, the
-forms of items 1 and 2 with expectations in `[0, ∞]`, and item 4 for arbitrary real weights and
-population size. -/
+Eq. (20) for item 3; and Remark 1 for item 4, with Eq. (22) for the equations of `S̄`, `Ī` and
+`R̄` and Eq. (23) for the system of two realizations. Derived here: the proofs, the forms of items
+1 and 2 with expectations in `[0, ∞]`, item 4 for arbitrary real weights and population size, and
+its equations for the subclasses `J_k` of any number of realizations. -/
 theorem expected_sir_with_uncertain_inputs {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (z : Ω → ℝ) (β α γ S₀ I₀ : ℝ) :
     ((∀ t, ∫ ω, earlyPrevalence (β + α * z ω) γ S₀ I₀ t ∂P =
