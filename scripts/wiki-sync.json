@@ -111364,6 +111364,7 @@
 "MathlibExt.SelbergSieve.levelY": "4bc21ec695e8b153",
 "MathlibExt.SelbergSieve.siftedSum_le_totalMass_div_levelSum_add_errSum": "95c3e3ba5181def3",
 "MathlibExt.SetTheory.DeltaSystemWanted.exists_deltaSystem_of_isRegular": "fbe0bc338db7574c",
+"MathlibExt.SetTheory.DeltaSystemWanted.exists_deltaSystem_of_isRegular_of_small_subsets": "6a727ff327566f1e",
 "MathlibExt.SetTheory.DeltaSystemWanted.exists_family_of_pairs_without_deltaSystem": "3014e141a7a7757a",
 "MathlibExt.SetTheory.Determinacy.Determined": "3541cfa82a96720e",
 "MathlibExt.SetTheory.Determinacy.Follows": "3412afd405d46428",
