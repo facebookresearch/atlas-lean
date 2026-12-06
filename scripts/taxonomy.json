@@ -22896,6 +22896,7 @@
   "WantedExt/Biology/RangeRSIRCriticalProbabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/RecombinationLoadWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Fitness landscapes"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
+  "WantedExt/Biology/RecursiveSelfCompositionWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Recursive self-composition of Boolean networks"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/PrionCompetitiveExclusionWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
   "WantedExt/Biology/ProfileLikelihoodPredictionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
