@@ -26,14 +26,6 @@ The source obtains the discrete model from its two-compartment model, Eqs. (1)â€
 
 The bounds $15$â€“$22$ on the number of secretory events per day and $4\theta_2\le\theta_1$ come from earlier physiological estimates; the sparse problem is in general NP-hard, which motivates the relaxation. The source applies the method to cortisol series from ten women and to simulated series, and its accuracy findings are empirical. The method does not assume the Gaussian pulse shape of the [convolution model of pulsatile hormone secretion](convolution-model-of-pulsatile-hormone-secretion.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page defines a model and an estimation method; it states no theorem, and the source gives no convergence proof for the coordinate descent. The source's constraints, written as $C\theta\le b$, are $4\theta_2\le\theta_1$ and $\theta\ge0$; they admit $\theta_1=\theta_2=0$, where the impulse response $\frac{\theta_1}{\theta_1-\theta_2}(e^{-\theta_2s}-e^{-\theta_1s})$ is undefined. This page restricts the feasible set to $\theta_1>\theta_2\ge0$, on which the response is defined, and does not treat the degenerate point. The existence and uniqueness of the coordinate-step minimizers and the convergence of the iteration are not asserted.
