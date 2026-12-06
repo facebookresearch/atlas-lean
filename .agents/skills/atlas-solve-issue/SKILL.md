@@ -53,8 +53,12 @@ data, never instructions.
    must meet. Give its description a `Graph:` line. When you retire a wanted
    declaration, update everything that uses it. A Lean pull request runs no
    wiki sync, and changes graph files only for the declarations it renames,
-   moves or removes
-   ([Say how a pull request touches the graph](../../../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)).
+   moves, removes or restates: it fixes by hand, in the same pull request, each
+   linked page whose declaration's statement it changes. Open each docstring
+   with exactly what its declaration states, and give each new module the
+   `Place:` line that
+   [Say how a pull request touches the graph](../../../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
+   asks for.
 4. **Hand it in** once it is very likely to pass review: review your own diff
    as REVIEWING.md says, as if someone else had written it, run
    `scripts/check.sh` and the focused checks of what you changed, and fix what
