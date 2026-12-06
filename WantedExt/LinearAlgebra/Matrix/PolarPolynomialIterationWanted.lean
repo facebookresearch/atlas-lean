@@ -13,6 +13,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Normed
 public import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIteration
+public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIterationTendstoPolarNewtonSchulzIterateOfCompactSvd
 
 /-!
 # Singular-value calculus and convergence of odd polar iterations
@@ -36,17 +37,6 @@ open Filter Function Polynomial Set
 open scoped Topology
 
 variable {m n r : ℕ}
-
-/-- Convergence of the cubic Newton–Schulz iteration from a compact SVD with every positive
-singular value in $(0,\sqrt 3)$. This is a sufficient basin, not a claim of third-order convergence.
-The rank-zero case is included by allowing `r = 0`.
-See Bernstein–Newhouse, arXiv:2409.20325v2, Appendix A, equations (36)–(37), for the cubic
-iteration and its convergence interval. Here the positive basin is applied to a compact SVD. -/
-public theorem_wanted tendsto_polarNewtonSchulz_iterate_of_compact_svd
-    (X : Matrix (Fin m) (Fin n) ℝ) (U : Matrix (Fin m) (Fin r) ℝ)
-    (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
-    (hX : X = U * diagonal s * Vᵀ) (hs : ∀ i, s i ∈ Ioo 0 (Real.sqrt 3)) :
-    Tendsto (fun k : ℕ => (polarNewtonSchulz^[k]) X) atTop (𝓝 X.polarFactor)
 
 open scoped Matrix.Norms.Frobenius in
 /-- Dividing a nonzero matrix by its Frobenius norm puts every positive singular value in
