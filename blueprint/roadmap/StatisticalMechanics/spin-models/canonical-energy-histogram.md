@@ -10,7 +10,7 @@ Z=\sum_{j=0}^{K-1}g_j e^{-\beta e_j}>0,\qquad
 U=\frac{\sum_{j=0}^{K-1}g_j e_j e^{-\beta e_j}}{Z}.
 $$
 
-When the $e_j$ are distinct, the label probability is the probability of energy $e_j$. If distinct labels have equal energy, add their label probabilities to obtain the probability of that energy. An empty label has probability zero; there is no division by $g_j$.
+When the $e_j$ are distinct, the label probability is the probability of energy $e_j$. For every real $a$, $\Pr(E=a)=\sum_{j:e_j=a}\Pr(b=j)$, with an empty sum equal to zero. An empty label has probability zero; there is no division by $g_j$.
 
 ## Count first, reweight second
 
@@ -19,6 +19,10 @@ Given an enumeration of $X$ containing every state exactly once, start all $K$ c
 To prove the formulas, group the finite Boltzmann sum by label. Each of the $g_j$ summands in label $j$ has weight $e^{-\beta e_j}$. There is at least one state and every weight is positive, so the denominator is nonzero. Summing the normalized weights of the states in one label gives the middle formula. The same grouping with each weight multiplied by its energy gives the last formula.
 
 For example, take labels $0,1,2$ with energies $0,\epsilon,2\epsilon$, $\epsilon>0$, and three states with labels $0,1,1$. Writing $q=e^{-\beta\epsilon}$ gives counts $(1,2,0)$, $Z=1+2q$ and $U=2\epsilon q/(1+2q)$. The two states in label $1$ each have probability $q/(1+2q)$, while the label has twice that probability.
+
+## Remarks
+
+The source's claims beyond the statement above. After equation (1.31) ("A Comment on the Microcanonical vs Canonical Ensembles"), Tong writes the partition function as a sum over distinct energy levels, $Z=\sum_{\{E_i\}}\Omega(E_i)e^{-\beta E_i}$.
 
 ## Expansion
 
