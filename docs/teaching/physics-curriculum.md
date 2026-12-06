@@ -9,7 +9,7 @@
 
 ## One-semester course
 
-[**Reading an unresolved sky: syllabus and worked problems**](physics-astrophysical-inference.md) starts with what reaches the detector and ends with the masses that the observations leave undetermined. Use the [double-lined binary lab](physics-spectroscopic-binary-lab.md) to test the circular model first on four synthetic spectra, then on a published velocity series. The [astrophysics graph](../../blueprint/roadmap/Physics/astrophysics/README.md), the two crosswalks above and, for cosmology, the [expanding-universe topic](../../blueprint/roadmap/Physics/physical-cosmology/expanding-universe/README.md) supply the models; the syllabus distinguishes proofs, deferred statements, model predictions and data.
+[**Reading an unresolved sky: syllabus and worked problems**](physics-astrophysical-inference.md) starts with what reaches the detector and ends with the masses that the observations leave undetermined. Use the [double-lined binary lab](physics-spectroscopic-binary-lab.md) to test the circular model first on four synthetic velocity pairs, then on a published velocity series. The [astrophysics graph](../../blueprint/roadmap/Physics/astrophysics/README.md), the two crosswalks above and, for cosmology, the [expanding-universe topic](../../blueprint/roadmap/Physics/physical-cosmology/expanding-universe/README.md) supply the models; the syllabus distinguishes proofs, deferred statements, model predictions and data.
 
 ## Reusing the existing libraries
 
