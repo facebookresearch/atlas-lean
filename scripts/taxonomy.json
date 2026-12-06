@@ -2236,6 +2236,7 @@
   "WantedExt/Logic/AIMLogicProblem65Wanted": {"to": "Logic/model-theory", "title": "Koenigsmann's question on fields elementarily equivalent to the rationals"},
   "WantedExt/Logic/ActionLogic": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
+  "WantedExt/Logic/CountingCTLWanted": {"to": "Logic/temporal-logic", "title": "Counting temporal logics"},
   "WantedExt/Logic/PositiveRelevantWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Pseudo-intersection and tower numbers"},
   "WantedExt/Logic/StepwiseRemovalWanted": {"to": "Logic/modal-logic", "title": "Modal logics of model change"},
