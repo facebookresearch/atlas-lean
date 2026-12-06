@@ -1,0 +1,41 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import MathlibExt.ModelTheory.PrenexReduction
+
+/-!
+# Prenex transformation preserves equivalence
+-/
+
+@[expose] public section
+
+namespace MathlibExt.Logic.PrenexTransformationWanted
+
+open FirstOrder.Language
+
+/-- **Prenex transformation preserves equivalence.** If a closed formula `F` reaches a
+prenex formula `G` by a finite sequence of contextual prenex rewrites, they have the same
+truth value in every nonempty first-order structure. Closedness is represented by the empty
+free-variable type and zero bound variables in scope. `PrenexFormula.Step` includes all the
+prenex rules and replacement under every connective and binder; its bound-index renaming
+keeps moved binders fresh. `IsPrenex` requires a quantifier prefix and a quantifier-free matrix.
+
+Source: U. Waldmann, *Automated Reasoning*, winter semester 2019/20, §3.5 and Theorem 3.9(i),
+pp. 55–56, https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf. Nonemptiness is the
+source's convention for first-order structures and is essential for quantifier movement. -/
+public theorem_wanted prenex_transformation_preserves_equivalence
+    (L : FirstOrder.Language) (F G : PrenexFormula L Empty 0)
+    (h_reduction : Relation.ReflTransGen PrenexFormula.Step F G)
+    (h_prenex : G.IsPrenex) (M : Type*) [L.Structure M] [Nonempty M] :
+    F.toBoundedFormula.Realize (Empty.elim : Empty → M) (Fin.elim0 : Fin 0 → M) ↔
+      G.toBoundedFormula.Realize (Empty.elim : Empty → M) (Fin.elim0 : Fin 0 → M)
+
+end MathlibExt.Logic.PrenexTransformationWanted

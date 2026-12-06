@@ -101113,6 +101113,7 @@
 "MathlibExt.Logic.PositiveRelevant.semilattice_valid_iff": "1ebe746dca6c5a8a",
 "MathlibExt.Logic.PositiveRelevant.setFrameLogic": "42343a3fcb9c9f0c",
 "MathlibExt.Logic.PositiveRelevant.system_inclusions": "fff4485aac47e860",
+"MathlibExt.Logic.PrenexTransformationWanted.prenex_transformation_preserves_equivalence": "9c0d21ccfddd2580",
 "MathlibExt.Logic.PseudointersectionHierarchyAMR133Problem0046Wanted.IsCentered": "824e390a9a854195",
 "MathlibExt.Logic.PseudointersectionHierarchyAMR133Problem0046Wanted.IsPseudoIntersection": "413025623e3dfc24",
 "MathlibExt.Logic.PseudointersectionHierarchyAMR133Problem0046Wanted.pKappa": "14457aea8f908c23",
