@@ -1,6 +1,6 @@
 # Quadratic inverse-accuracy space lower bound for frequency moments
 
-For every fixed real $k \ge 0$ with $k \ne 1$, any single-pass randomized streaming algorithm that $(1 \pm \varepsilon)$-approximates the $k$-th support frequency moment $F_k = \sum_{f_i > 0} f_i^k$ with constant error requires $\Omega(\varepsilon^{-2})$ bits of space.
+For every fixed real $k \ge 0$ with $k \ne 1$, any single-pass randomized streaming algorithm that $(1 \pm \varepsilon)$-approximates the $k$-th support frequency moment $F_k = \sum_{f_i > 0} f_i^k$ with constant error requires $\Omega(\varepsilon^{-2})$ bits of space on universes of size $n \ge c_k \varepsilon^{-2}$.
 
 ## Statement
 
@@ -16,7 +16,7 @@ $$
 \Pr\bigl[(1 - \varepsilon) F_k \le \hat{F}_k \le (1 + \varepsilon) F_k\bigr] \ge \frac{2}{3}
 $$
 
-on every stream over $\{1, \dots, n\}$ uses at least $\Omega(\varepsilon^{-2})$ bits of memory (and for $F_0$, $\Omega(\varepsilon^{-2} + \log n)$ bits when combined with the $\Omega(\log n)$ distinct-elements lower bound of Alon–Matias–Szegedy).
+on every stream over $\{1, \dots, n\}$ uses at least $\Omega(\varepsilon^{-2})$ bits of memory.
 
 ## Proof
 
@@ -35,14 +35,12 @@ $$
 ## Depends on
 
 - [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
-- [Frequency moment of a stream](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/freq-moment.md)
 
 ## Proof depends on
 
 - [Chakrabarti–Regev lower bound for Gap-Hamming Distance](gap-hamming-distance-communication-lower-bound.md)
 - [One-way communication complexity](one-way-communication-complexity.md)
 - [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
-- [Frequency moment of a stream](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/freq-moment.md)
 
 ## Background
 
@@ -50,6 +48,5 @@ $$
 
 ## Sources
 
-- D. P. Woodruff, "Optimal space lower bounds for all frequency moments", *Proceedings of the 15th Annual ACM–SIAM Symposium on Discrete Algorithms (SODA)*, pp. 167–175, 2004, Theorem 1, [https://dl.acm.org/doi/10.5555/982792.982817](https://dl.acm.org/doi/10.5555/982792.982817).
-- N. Alon, Y. Matias, and M. Szegedy, "The space complexity of approximating the frequency moments", *Journal of Computer and System Sciences* 58(1):137–147, 1999, [https://doi.org/10.1006/jcss.1997.1545](https://doi.org/10.1006/jcss.1997.1545).
+- D. P. Woodruff, "Optimal space lower bounds for all frequency moments", *Proceedings of the 15th Annual ACM–SIAM Symposium on Discrete Algorithms (SODA)*, pp. 167–175, 2004, abstract and Section 3.2, [https://dl.acm.org/doi/10.5555/982792.982817](https://dl.acm.org/doi/10.5555/982792.982817).
 - A. Chakrabarti and O. Regev, "An optimal lower bound on the communication complexity of Gap-Hamming-Distance", *SIAM Journal on Computing* 41(5):1299–1317, 2012, Section 1.2, [https://doi.org/10.1137/120861072](https://doi.org/10.1137/120861072).

@@ -25,16 +25,16 @@ Break the Alon–Fischer–Newman–Shapira characterization into five modular l
 
 ## Depends on
 
-- [Property testing in the dense graph model](../../../ComputerScience/randomized-algorithms/property-testing-of-graphs-and-functions/dense-graph-property-testing-model.md)
+- [Property testing in the dense graph model](dense-graph-property-testing-model.md)
 
 ## Proof depends on
 
-- [Property testing in the dense graph model](../../../ComputerScience/randomized-algorithms/property-testing-of-graphs-and-functions/dense-graph-property-testing-model.md)
-- [Goldreich–Trevisan: canonical testers suffice in the dense graph model](../../../ComputerScience/randomized-algorithms/property-testing-of-graphs-and-functions/canonical-testers-in-dense-graph-model.md)
+- [Property testing in the dense graph model](dense-graph-property-testing-model.md)
+- [Goldreich–Trevisan: canonical testers suffice in the dense graph model](canonical-testers-in-dense-graph-model.md)
 
 ## Background
 
-- [Triangle-freeness is testable with a constant number of queries](../../../ComputerScience/randomized-algorithms/property-testing-of-graphs-and-functions/triangle-freeness-is-testable.md): Triangle-freeness is a prototypical hereditary property testable with constant queries.
+- [Triangle-freeness is testable with a constant number of queries](triangle-freeness-is-testable.md): Triangle-freeness is a prototypical hereditary property testable with constant queries.
 - [Weak regularity lemma (Frieze–Kannan)](../../../GraphTheory/random-graphs/graph-limits/exists-cut-norm-sub-partition-average-le.md): Weak Frieze–Kannan regularity lemma in the cut-norm setting.
 
 ## Sources

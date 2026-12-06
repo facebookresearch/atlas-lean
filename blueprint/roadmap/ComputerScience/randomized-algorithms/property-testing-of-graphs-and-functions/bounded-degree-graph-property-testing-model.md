@@ -10,11 +10,11 @@ For $\varepsilon \in (0, 1)$, a graph $G \in \mathcal{G}_{n, d}$ is *$\varepsilo
 
 ## Depends on
 
-- [Property testing in the dense graph model](../../../ComputerScience/randomized-algorithms/property-testing-of-graphs-and-functions/dense-graph-property-testing-model.md)
+- [Property testing in the dense graph model](dense-graph-property-testing-model.md)
 
 ## Proof depends on
 
-- [Property testing in the dense graph model](../../../ComputerScience/randomized-algorithms/property-testing-of-graphs-and-functions/dense-graph-property-testing-model.md)
+- [Property testing in the dense graph model](dense-graph-property-testing-model.md)
 
 ## Sources
 

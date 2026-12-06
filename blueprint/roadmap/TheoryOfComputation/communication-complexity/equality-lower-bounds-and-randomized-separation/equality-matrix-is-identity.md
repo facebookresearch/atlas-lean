@@ -30,7 +30,12 @@ By definition of $\mathrm{EQ}_n$, the entry at $(x, y)$ is $1_K$ if and only if 
 - [Communication matrix](../deterministic-communication-protocols/comm-matrix.md)
 - [Equality function](../deterministic-communication-protocols/eq-fn.md)
 
+## Background
+
+- [Deterministic communication complexity of equality](../deterministic-communication-protocols/comm-complexity-eq-fn.md): $D(\mathrm{EQ}_n) = n + 1$ for $n \ge 1$; with the log-rank bound, the rank $2^n$ gives $D(\mathrm{EQ}_n) \ge n$.
+- [Equality of empty strings](../deterministic-communication-protocols/comm-complexity-eq-fn-zero.md): $D(\mathrm{EQ}_0) = 0$.
+
 ## Sources
 
 - E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press, 1997, Section 1.4, [https://doi.org/10.1017/CBO9780511574948](https://doi.org/10.1017/CBO9780511574948).
-- A. Rao and A. Yehudayoff, *Communication Complexity and Applications*, Cambridge University Press, 2020, Chapter 1, Section 1.3, [https://doi.org/10.1017/9781108671644](https://doi.org/10.1017/9781108671644).
+- A. Rao and A. Yehudayoff, *Communication Complexity and Applications*, Cambridge University Press, 2020, Chapter 2 (Lower Bounds Based on Rank), [https://doi.org/10.1017/9781108671644](https://doi.org/10.1017/9781108671644).

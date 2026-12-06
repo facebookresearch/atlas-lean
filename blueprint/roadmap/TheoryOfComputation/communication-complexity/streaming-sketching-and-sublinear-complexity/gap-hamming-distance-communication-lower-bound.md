@@ -31,5 +31,5 @@ Decompose the proof into four self-contained intermediate steps following Chakra
 
 ## Sources
 
-- A. Chakrabarti and O. Regev, "An optimal lower bound on the communication complexity of Gap-Hamming-Distance", *SIAM Journal on Computing* 41(5):1299–1317, 2012, Theorem 1.1, [https://doi.org/10.1137/120861072](https://doi.org/10.1137/120861072).
+- A. Chakrabarti and O. Regev, "An optimal lower bound on the communication complexity of Gap-Hamming-Distance", *SIAM Journal on Computing* 41(5):1299–1317, 2012, Proposition 4.4, [https://doi.org/10.1137/120861072](https://doi.org/10.1137/120861072).
 - A. A. Sherstov, "The communication complexity of Gap Hamming Distance", *Theory of Computing* 8(8):197–208, 2012, [https://doi.org/10.4086/toc.2012.v008a008](https://doi.org/10.4086/toc.2012.v008a008).

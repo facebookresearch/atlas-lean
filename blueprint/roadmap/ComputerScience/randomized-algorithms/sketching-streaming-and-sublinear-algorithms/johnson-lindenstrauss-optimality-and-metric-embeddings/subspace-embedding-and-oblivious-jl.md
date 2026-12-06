@@ -22,13 +22,12 @@ Via a $1/2$-net on the unit Euclidean sphere of $W$ (which has size at most $5^d
 
 ## Depends on
 
-- [Johnson–Lindenstrauss lemma](../../../Geometry/metric-geometry/johnson-lindenstrauss.md)
-- [Turnstile streaming model and linear sketches](turnstile-streaming-and-linear-sketches.md)
+None.
 
 ## Proof depends on
 
-- [Johnson–Lindenstrauss lemma](../../../Geometry/metric-geometry/johnson-lindenstrauss.md)
-- [Turnstile streaming model and linear sketches](turnstile-streaming-and-linear-sketches.md)
+- [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/johnson-lindenstrauss.md)
+- [Turnstile streams, support size and linear sketches of a frequency vector](../optimal-distinct-elements-and-lp-sampling/turnstile-streams-and-support-size.md)
 
 ## Sources
 
