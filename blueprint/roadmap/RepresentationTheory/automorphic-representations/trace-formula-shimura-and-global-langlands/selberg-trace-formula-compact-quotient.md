@@ -10,7 +10,7 @@ For a continuous compactly supported function $f \in C_c(G)$ (for a Lie or adeli
 
 $$K_f(x, y) = \sum_{\gamma \in \Gamma} f(x^{-1}\gamma y), \qquad x, y \in \Gamma \backslash G.$$
 
-**Theorem (Selberg trace formula for compact quotients).** Suppose $f \in C_c(G)$ is such that $R(f)$ is of trace class on $L^2(\Gamma \backslash G)$ (which holds for every $f \in C_c^\infty(G)$ when $G$ is a real Lie group or a product of real and $p$-adic reductive groups). For each $\Gamma$-conjugacy class $\{\gamma\}_\Gamma$, let $\Gamma_\gamma$ and $G_\gamma$ denote the centralizers of $\gamma$ in $\Gamma$ and $G$, with compatible Haar measures on $G_\gamma$ and $G_\gamma \backslash G$. Then:
+**Theorem (Selberg trace formula for compact quotients).** Suppose $f \in C_c(G)$ satisfies Arthur's condition (1.2): $R(f)$ is of trace class on $L^2(\Gamma \backslash G)$ and $\mathrm{tr}\,R(f) = \int_{\Gamma \backslash G} K_f(x, x)\,dx$ (Arthur notes that this holds for smooth $f$ when $G$ is a Lie group). For each $\Gamma$-conjugacy class $\{\gamma\}_\Gamma$, let $\Gamma_\gamma$ and $G_\gamma$ denote the centralizers of $\gamma$ in $\Gamma$ and $G$, with compatible Haar measures on $G_\gamma$ and $G_\gamma \backslash G$. Then:
 
 1. For every $\gamma \in \Gamma$, the quotient $\Gamma_\gamma \backslash G_\gamma$ is compact of finite volume $\mathrm{vol}(\Gamma_\gamma \backslash G_\gamma) < \infty$, and the orbital integral $\int_{G_\gamma \backslash G} f(x^{-1}\gamma x)\,dx$ converges absolutely.
 2. The trace of $R(f)$ satisfies the **Selberg trace formula**

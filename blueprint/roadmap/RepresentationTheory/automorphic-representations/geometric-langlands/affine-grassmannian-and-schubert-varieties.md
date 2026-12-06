@@ -12,7 +12,7 @@ where $R[[t]]$ is the ring of formal power series and $R((t)) = R[[t]][t^{-1}]$.
 
 1. **Moduli and quotient realization.** The **affine Grassmannian** $\mathrm{Gr}_G$ is the fpqc quotient sheaf $LG / L^+G$ on $k$-algebras. Equivalently, for every $k$-algebra $R$, $\mathrm{Gr}_G(R)$ is the set of isomorphism classes of pairs $(\mathcal{E}, \beta)$ consisting of a $G$-torsor $\mathcal{E}$ on $\mathrm{Spec} R[[t]]$ together with a trivialization $\beta$ trivializing $\mathcal{E}$ over $\mathrm{Spec} R((t))$ over the punctured disc. For $G = \mathrm{GL}_n$, $\mathrm{Gr}_{\mathrm{GL}_n}(R)$ parametrizes $R[[t]]$-lattices $\Lambda \subset R((t))^n$ (projective $R[[t]]$-submodules of rank $n$ with $\Lambda[t^{-1}] = R((t))^n$).
 2. **Ind-projectivity.** Because $G$ is reductive, $\mathrm{Gr}_G$ is representable by an **ind-projective ind-scheme** over $k$, i.e. a filtered colimit $\varinjlim_i Y_i$ of projective $k$-schemes along closed immersions (and in the mixed-characteristic Witt-vector analogue over $\mathbb{F}_p$, an ind-perfect projective scheme by Bhatt–Scholze and Zhu).
-3. **Cartan stratification and spherical Schubert varieties.** The $L^+G$-orbits on $\mathrm{Gr}_G$ are indexed bijectively by the dominant coweights $\mu \in X_*(T)^+$ via $\mu \mapsto \mathrm{Gr}_G^\mu = L^+G \cdot t^\mu$:
+3. **Cartan stratification and spherical Schubert varieties.** Assume $k$ is algebraically closed. The $L^+G$-orbits on $\mathrm{Gr}_G$ are indexed bijectively by the dominant coweights $\mu \in X_*(T)^+$ via $\mu \mapsto \mathrm{Gr}_G^\mu = L^+G \cdot t^\mu$:
 
     $$\mathrm{Gr}_G = \bigsqcup_{\mu \in X_*(T)^+} \mathrm{Gr}_G^\mu, \qquad \overline{\mathrm{Gr}_G^\mu} = \bigsqcup_{\lambda \le \mu} \mathrm{Gr}_G^\lambda,$$
 

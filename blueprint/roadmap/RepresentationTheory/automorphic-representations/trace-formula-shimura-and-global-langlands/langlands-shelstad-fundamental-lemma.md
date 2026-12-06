@@ -2,16 +2,16 @@
 
 For an unramified reductive group $G$ over a non-archimedean local field $F$ of characteristic $0$ and an unramified elliptic endoscopic group $H$, the Langlands–Shelstad fundamental lemma equates $SO_{\gamma_H}(\mathbf{1}_{K_H})$ with $\Delta(\gamma_H, \gamma_G)\,O_{\gamma_G}^{\kappa}(\mathbf{1}_{K_G})$.
 
-Let $F$ be a non-archimedean local field of characteristic $0$ with ring of integers $\mathcal{O}_F$. Let $\mathbf{G}$ be an unramified connected reductive group over $F$ with hyperspecial maximal compact subgroup $K_G = \mathcal{G}(\mathcal{O}_F)$, and let $(\mathbf{H}, s, \eta)$ be an **unramified elliptic endoscopic datum** for $\mathbf{G}$, with hyperspecial maximal compact subgroup $K_H = \mathcal{H}(\mathcal{O}_F)$ of $\mathbf{H}(F)$. Let $\Delta(\gamma_H, \gamma_G) = \Delta_{IV} \Delta_0$ (evaluated at $(\gamma_H, \gamma_G)$) be the full unramified-normalized Langlands–Shelstad transfer factor (including the Weyl discriminant ratio $\Delta_{IV} = |D_G(\gamma_G)|_F^{1/2} / |D_H(\gamma_H)|_F^{1/2}$ so that it pairs with unnormalized orbital integrals) relating matching regular semisimple elements $\gamma_H \in \mathbf{H}(F)$ and $\gamma_G \in \mathbf{G}(F)$ (with $\gamma_H$ being $G$-regular).
+Let $F$ be a non-archimedean local field of characteristic $0$ with ring of integers $\mathcal{O}_F$. Let $\mathbf{G}$ be an unramified connected reductive group over $F$ with hyperspecial maximal compact subgroup $K_G = \mathcal{G}(\mathcal{O}_F)$, and let $(\mathbf{H}, s, \eta)$ be an **unramified elliptic endoscopic datum** for $\mathbf{G}$, with hyperspecial maximal compact subgroup $K_H = \mathcal{H}(\mathcal{O}_F)$ of $\mathbf{H}(F)$. Let $\Delta(\gamma_H, \gamma_G) = \Delta_{IV} \Delta_0$ (evaluated at $(\gamma_H, \gamma_G)$) be the full unramified-normalized Langlands–Shelstad transfer factor (including the Weyl discriminant ratio $\Delta_{IV} = |D_G(\gamma_G)|_F^{1/2} / |D_H(\gamma_H)|_F^{1/2}$ so that it pairs with unnormalized orbital integrals) relating matching strongly regular semisimple elements $\gamma_H \in \mathbf{H}(F)$ and $\gamma_G \in \mathbf{G}(F)$ (with $\gamma_H$ strongly $G$-regular).
 
 **Theorem (Langlands–Shelstad Fundamental Lemma: Ngô, Waldspurger, Hales).**
 
-1. **Unit-element fundamental lemma (characteristic $0$: Ngô 2010; Waldspurger 1997, 2006).** For every $G$-regular semisimple element $\gamma_H \in \mathbf{H}(F)$ matching a regular semisimple element $\gamma_G \in \mathbf{G}(F)$,
+1. **Unit-element fundamental lemma (characteristic $0$: Ngô 2010; Waldspurger 1997, 2006).** For every strongly $G$-regular semisimple element $\gamma_H \in \mathbf{H}(F)$ matching a strongly regular semisimple element $\gamma_G \in \mathbf{G}(F)$,
 
     $$SO_{\gamma_H}(\mathbf{1}_{K_H}) = \Delta(\gamma_H, \gamma_G)\,O_{\gamma_G}^{\kappa}(\mathbf{1}_{K_G}),$$
 
     and if $\gamma_H$ does not match any element of $\mathbf{G}(F)$, then $SO_{\gamma_H}(\mathbf{1}_{K_H}) = 0$.
-2. **Full spherical Hecke algebra fundamental lemma (Hales 1995; Waldspurger 1997).** Letting $b$ from $\mathcal{H}(\mathbf{G}(F), K_G)$ to $\mathcal{H}(\mathbf{H}(F), K_H)$ be the dual-group pullback on spherical Hecke algebras induced by the $L$-embedding $\eta \colon {}^L H \to {}^L G$ via the Satake isomorphism, for every $f \in \mathcal{H}(\mathbf{G}(F), K_G)$ and matching regular semisimple $(\gamma_H, \gamma_G)$,
+2. **Full spherical Hecke algebra fundamental lemma (Hales 1995; Waldspurger 1997).** Letting $b$ from $\mathcal{H}(\mathbf{G}(F), K_G)$ to $\mathcal{H}(\mathbf{H}(F), K_H)$ be the dual-group pullback on spherical Hecke algebras induced by the $L$-embedding $\eta \colon {}^L H \to {}^L G$ via the Satake isomorphism, for every $f \in \mathcal{H}(\mathbf{G}(F), K_G)$ and matching $(\gamma_H, \gamma_G)$ with $\gamma_H$ strongly $G$-regular and $\gamma_G$ strongly regular semisimple,
 
     $$SO_{\gamma_H}(b(f)) = \Delta(\gamma_H, \gamma_G)\,O_{\gamma_G}^{\kappa}(f).$$
 

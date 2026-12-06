@@ -8,7 +8,7 @@ For each unramified extension $F_r / F$ of degree $r \ge 1$ and each level-$m$ d
 
 **Theorem (Scholze's geometric construction of $\mathrm{rec}_n$, 2013).**
 
-1. **Test-function construction via nearby cycles.** For any smooth compactly supported function $h \in C_c^\infty(\mathrm{GL}_n(\mathcal{O}_F))$ and any $\tau \in W_F$ mapping to the $r$-th power of geometric Frobenius ($r \ge 1$), taking traces of $\tau \times h$ on the nearby-cycle stalks across the deformation spaces of $p$-divisible $\mathcal{O}_F$-modules defines an explicit twisted test function $\phi_{\tau, h} \in C_c^\infty(\mathrm{GL}_n(F_r))$ whose twisted orbital integrals match the ordinary orbital integrals of a test function $f_{\tau, h} \in C_c^\infty(\mathrm{GL}_n(F))$ satisfying the local character identity
+1. **Test-function construction via nearby cycles.** For any smooth compactly supported function $h \in C_c^\infty(\mathrm{GL}_n(\mathcal{O}_F))$ and any $\tau \in W_F$ mapping to the $r$-th power of geometric Frobenius ($r \ge 1$), taking traces of $\tau \times h^\vee$, where $h^\vee(g) = h((g^{-1})^{t})$, on the nearby-cycle stalks across the deformation spaces of $p$-divisible $\mathcal{O}_F$-modules defines an explicit twisted test function $\phi_{\tau, h} \in C_c^\infty(\mathrm{GL}_n(F_r))$ whose twisted orbital integrals match the ordinary orbital integrals of a test function $f_{\tau, h} \in C_c^\infty(\mathrm{GL}_n(F))$ satisfying the local character identity
 
     $$\mathrm{Tr}\bigl(f_{\tau, h} \mid \pi\bigr) = \mathrm{Tr}\bigl(\tau \mid \mathrm{rec}_n(\pi)\bigr)\,\mathrm{Tr}\bigl(h \mid \pi\bigr)$$
 
