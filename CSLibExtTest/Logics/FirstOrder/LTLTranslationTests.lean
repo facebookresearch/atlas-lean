@@ -48,6 +48,28 @@ example (k : ℕ) :
   · intro h
     exact ⟨⟨true, rfl⟩, by simp [alternating, h]⟩
 
+-- The translation of next of the atom, unfolded by hand: it holds at position 0, whose successor
+-- 1 carries `true`, and fails at position 1, whose successor 2 carries `false`.
+example :
+    @Formula.Realize _ ℕ (omegaWordStructure alternating) _ (toFO holds (.next p)) (fun _ => 0) ∧
+      ¬ @Formula.Realize _ ℕ (omegaWordStructure alternating) _ (toFO holds (.next p))
+        (fun _ => 1) := by
+  simp only [toFO, toFOAt, p, Formula.Realize, BoundedFormula.realize_ex,
+    BoundedFormula.realize_inf, BoundedFormula.realize_not, BoundedFormula.realize_rel₂,
+    BoundedFormula.realize_iSup, BoundedFormula.realize_rel₁, relMap_omegaWord_lt,
+    relMap_omegaWord_letter, Matrix.cons_val_zero, Matrix.cons_val_one, Term.realize_relabel,
+    Term.realize_var, Function.comp_apply, Sum.map_inl, Sum.map_inr, Sum.elim_inl, Sum.elim_inr,
+    id, Fin.snoc_last, Fin.snoc_castSucc, not_exists, not_and]
+  refine ⟨⟨1, ⟨by omega, fun z hz hz1 => by omega⟩, ⟨true, rfl⟩, rfl⟩, ?_⟩
+  intro y ⟨hy, hmin⟩ ⟨a, ha⟩ hya
+  simp only [holds] at ha
+  subst ha
+  have : y = 2 := by
+    by_contra hne
+    exact hmin 2 (by omega) (by omega)
+  subst this
+  simp [alternating] at hya
+
 -- At position 0 the atom fails, and next of the atom holds.
 example :
     ¬ @Formula.Realize _ ℕ (omegaWordStructure alternating) _ (toFO holds p) (fun _ => 0) ∧

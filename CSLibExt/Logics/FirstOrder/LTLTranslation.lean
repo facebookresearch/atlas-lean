@@ -40,8 +40,10 @@ new quantifier binds a fresh de Bruijn variable.
 
 Rabinovich (§2.3, Theorem 2.1(1)) states the translation for the temporal logic with strict until
 and since, over all chains (linear orders with an interpretation of the atoms), and obtains it by
-structural induction. LTL here has next and non-strict until, over the positions of an ω-word;
-their clauses are derived here.
+structural induction, with no explicit clauses; there the atoms are the chain's own unary
+predicates (§2.1). LTL here has next and non-strict until, over the positions of an ω-word whose
+letters carry the atoms through a valuation; the clauses for atoms (through the letters), next and
+non-strict until are derived here.
 
 ## References
 
@@ -178,7 +180,7 @@ a fresh variable.
 
 Source: A. Rabinovich, "A proof of Kamp's theorem", Logical Methods in Computer Science
 10(1:14) (2014), numbering of arXiv:1401.2580v3 (the version read): §2.1 and Theorem 2.1(1); the
-clauses for next and non-strict until are derived here. -/
+clauses for atoms (through the letters), next and non-strict until are derived here. -/
 noncomputable def toFO [Finite A] (valuation : A → Atom → Prop) (φ : Formula Atom) :
     (orderWordLanguage A).Formula (Fin 1) :=
   toFOAt valuation φ (Term.var (Sum.inl 0))
@@ -192,7 +194,7 @@ with one free variable, holds in the structure of $w$ when $x$ is $k$.
 Source: A. Rabinovich, "A proof of Kamp's theorem", Logical Methods in Computer Science
 10(1:14) (2014), numbering of arXiv:1401.2580v3 (the version read): §§2.1–2.3, Theorem 2.1(1),
 stated there for the temporal logic with strict until and since over all chains; derived here
-for next and non-strict until over ω-words. -/
+for atoms read through the letters, next and non-strict until over ω-words. -/
 theorem satisfiesAt_iff_realize_toFO [Finite A] (valuation : A → Atom → Prop) (φ : Formula Atom)
     (w : ωSequence A) (k : ℕ) :
     SatisfiesAt valuation w k φ ↔
