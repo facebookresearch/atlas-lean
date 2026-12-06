@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcy
 public import Domains.Biology.CancerGenomics.TwoPhaseSharpInterface
 public import Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyAntitoneOnFreeEnergy
+public import Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyEqInterfaceProfile
 
 /-!
 # Energy identity of the multiphase Cahn–Hilliard–Darcy tumour model
@@ -22,9 +23,9 @@ time set and a bounded open domain $\Omega$, the free energy satisfies the energ
 the source's Theorem 2.1, with its boundary integrals written as the volume integral of the
 divergence of the energy flux; without source terms and with vanishing boundary terms the free
 energy is non-increasing (proved in
-`Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyAntitoneOnFreeEnergy`). The interface
-profile $\tanh(z / \sqrt 2)$ is the only solution of
-$\phi'' = \phi^3 - \phi$ with $\phi(\pm\infty) = \pm 1$ and $\phi(0) = 0$.
+`Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyAntitoneOnFreeEnergy`). The theorem
+`eq_interfaceProfile` is proved in
+`Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyEqInterfaceProfile`.
 
 ## Source
 
@@ -69,18 +70,5 @@ public theorem_wanted hasDerivAt_freeEnergy {L M d : ℕ} (P : Model L M d) (X :
     HasDerivAt (freeEnergy P X Ω)
       (∫ x in Ω, (-dissipation P X t x + sourcePower P X t x - volumeChangePower P X t x +
         spatialDiv (energyFlux P X t) x)) t
-
-/-- **Uniqueness of the interface profile.** Let $\phi : \mathbb R \to \mathbb R$ be
-differentiable, with a derivative $\phi'$ that has derivative $\phi'' = \phi^3 - \phi$ at every
-point (that is $\phi'' = \tilde\Psi'(\phi)$ for $\tilde\Psi(s) = \frac14 (1 - s^2)^2$), with
-$\phi(z) \to -1$ as $z \to -\infty$, $\phi(z) \to 1$ as $z \to \infty$, and $\phi(0) = 0$. Then
-$\phi(z) = \tanh(z / \sqrt 2)$ for every $z$ (`interfaceProfile`).
-
-Source: H. Garcke, K. F. Lam, R. Nürnberg, E. Sitka, Math. Models Methods Appl. Sci. 28 (2018),
-arXiv:1701.06656v1, Section 3.3. -/
-public theorem_wanted eq_interfaceProfile (φ : ℝ → ℝ) (hφ : Differentiable ℝ φ)
-    (hφ' : ∀ z, HasDerivAt (deriv φ) (φ z ^ 3 - φ z) z)
-    (hbot : Tendsto φ atBot (𝓝 (-1))) (htop : Tendsto φ atTop (𝓝 1)) (h0 : φ 0 = 0) :
-    φ = interfaceProfile
 
 end WantedExt.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyWanted
