@@ -9,9 +9,9 @@ A negative integer or zero is never counted as prime.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** D. H. J. Polymath (*Res. Math. Sci.* 1 (2014), Paper 12, Theorem 16(i), p. 9) prove the same statement for admissible $50$-tuples, the assertion DHL[50; 2] of their Claim 15.
+**The source's claims beyond the statement above.** D. H. J. Polymath (*Res. Math. Sci.* 1 (2014), Paper 12): "Unconditionally, we have the following claims: (i) DHL[50; 2]." (Theorem 16(i), p. 9; DHL[k; j] as in their Claim 15).
 
-OpenAI (2026, unrefereed) claims a proof of the statement above, the assertion DHL[40, 2], and deduces $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 186$ ("Improved short gaps between primes", 30 August 2026, Theorem 1.1 and Corollary 1.2).
+OpenAI's preprint (unrefereed): "The assertion DHL[40, 2] holds." (Theorem 1.1) and "We have $H_1\le 186$." (Corollary 1.2).
 
 ## Sources
 
