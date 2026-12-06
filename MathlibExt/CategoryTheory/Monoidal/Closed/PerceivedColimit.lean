@@ -248,8 +248,8 @@ theorem extend_postcomp (hX : PerceivesColimit X c) (hY : PerceivesColimit Y c)
   intro j
   exact hX.extend_fac_assoc b j q
 
-/-- Conversely, bijectivity of actual restriction at every parameter gives perception of
- the chosen cocone. -/
+/-- If restriction from `c.pt ⊗ S ⟶ X` to compatible families is bijective for every `S`,
+then `X` perceives `c`. -/
 def ofRestrictionBijective
     (h : ∀ S : C, Function.Bijective (ParameterFamily.restrict (X := X) (S := S) c)) :
     PerceivesColimit X c := by
@@ -297,8 +297,7 @@ def ofIsColimit (hc : IsColimit c) (h : ∀ S : C, PreservesColimit F (tensorRig
       ι := { app := b.1, naturality := fun j k f ↦ (b.2 f).trans (Category.comp_id _).symm } }
   exact ⟨ht.desc s, Subtype.ext (funext (ht.fac s))⟩
 
-/-- In a braided monoidal closed category, every target perceives every actual colimit
-cocone: braiding identifies right tensoring with the left adjoint given by left tensoring. -/
+/-- Every colimit cocone in a braided monoidal closed category is perceived by every target. -/
 def ofIsColimitBraided [BraidedCategory C] (hc : IsColimit c) : PerceivesColimit X c :=
   ofIsColimit hc (fun _ ↦ inferInstance)
 
@@ -310,8 +309,8 @@ def ofIso (h : PerceivesColimit X c) (e : X ≅ Y) : PerceivesColimit Y c :=
   (IsLimit.equivOfNatIsoOfIso (Functor.isoWhiskerLeft F.op iso)
     (perceivedCone X c) (perceivedCone Y c) (Functor.postcomposeWhiskerLeftMapCone iso c.op)) h
 
-/-- Perception does not depend on the choice of cocone apex up to an isomorphism that commutes
-with every leg. The isomorphism of internal Hom apexes is contravariant in that choice. -/
+/-- If `c` and `c'` are isomorphic cocones on `F` and `X` perceives `c`, then `X` perceives
+`c'`. -/
 def ofCoconeIso {c' : Cocone F} (h : PerceivesColimit X c) (e : c ≅ c') :
     PerceivesColimit X c' := by
   let apex : c.pt ≅ c'.pt := (Cocone.forget F).mapIso e
@@ -404,8 +403,8 @@ section ClosedChoice
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
   {J : Type uJ} [Category.{vJ} J] {F : J ⥤ C}
 
-/-- Perception of the chosen cocone is independent of the selected right adjoints. The transport
-keeps the bijection of maps with compatible families at every tensor parameter. -/
+/-- The equivalence between witnesses that `X` perceives `c` with the monoidal closed
+structure `first` and witnesses that `X` perceives `c` with the structure `second`. -/
 def PerceivesColimit.equivOfMonoidalClosed (first second : MonoidalClosed C)
     (X : C) (c : Cocone F) :
     @PerceivesColimit C _ _ first J _ F X c ≃ @PerceivesColimit C _ _ second J _ F X c where
