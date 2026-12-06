@@ -10,13 +10,13 @@ $$\mathrm{CLPP}_i = \Pr(c_i^{\mathrm{GWAS}} = 1 \mid S^{\mathrm{GWAS}}) \cdot \P
 
 where each factor is the posterior inclusion probability from fine-mapping that study alone. A locus is called colocalized when some variant has $\mathrm{CLPP}_i$ above a threshold.
 
-## Depends on
-
-- [Posterior inclusion probability](pip.md)
-
 ## Expansion
 
 Under the two assumptions the joint posterior $P(C^{\mathrm{GWAS}}, C^{\mathrm{eQTL}} \mid S^{\mathrm{GWAS}}, S^{\mathrm{eQTL}})$ is proportional to $P(S^{\mathrm{GWAS}} \mid C^{\mathrm{GWAS}})P(C^{\mathrm{GWAS}}) \cdot P(S^{\mathrm{eQTL}} \mid C^{\mathrm{eQTL}})P(C^{\mathrm{eQTL}})$, so it is the product of the per-study posteriors; with only independent priors (for example with overlapping samples) it need not factorize. Hence the probability that both indicators equal $1$ is the product of the per-study posterior inclusion probabilities. Unlike a single-causal-variant colocalization test, the marginal probabilities come from fine-mapping that allows several causal variants and accounts for linkage disequilibrium, so the product can be large only at a variant that both fine-mapping analyses support.
+
+Statement prerequisites:
+
+- [Posterior inclusion probability](pip.md)
 
 ## Sources
 
