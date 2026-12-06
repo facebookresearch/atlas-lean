@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Combinatorics.SimpleGraph.EdgeIndexedMultigraph
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import MathlibExt.Combinatorics.SimpleGraph.SpanningTreePolytope
 public import Mathlib.Combinatorics.Matroid.Basic
 public import Mathlib.Analysis.LocallyConvex.Separation
 
@@ -19,30 +18,6 @@ public import Mathlib.Analysis.LocallyConvex.Separation
 open scoped BigOperators
 
 namespace SimpleGraph.EdgeIndexedMultigraph
-
-/-- The edge identities whose endpoints both belong to `S`. -/
-def edgesWithin {V E : Type*} (G : EdgeIndexedMultigraph V E) (S : Set V) : Set E :=
-  {e | ∀ v, G.Inc v e → v ∈ S}
-
-/-- The sum of the coordinates of `z` over the finite edge set `F`. -/
-noncomputable def edgeSum {E : Type*} [Fintype E] (z : E → ℝ) (F : Set E) : ℝ := by
-  classical
-  exact ∑ e ∈ F.toFinset, z e
-
-/-- An indexed spanning tree has distinct endpoint pairs, forms a tree on all vertices,
-and has exactly one fewer edge than vertices. -/
-def IsSpanningTree {V E : Type*} [Fintype V] (G : EdgeIndexedMultigraph V E)
-    (T : Set E) : Prop :=
-  Set.InjOn G.ends T ∧ (fromEdgeSet (G.ends '' T)).IsTree ∧
-    T.ncard = Fintype.card V - 1
-
-/-- Nonnegative edge vectors of total weight `|V| - 1`, with weight at most `|S| - 1`
-on the edges inside each nonempty proper vertex set `S`. -/
-noncomputable def spanningTreePolytope {V E : Type*} [Fintype V] [Fintype E]
-    (G : EdgeIndexedMultigraph V E) : Set (E → ℝ) :=
-  {z | (∀ e, 0 ≤ z e) ∧ edgeSum z Set.univ = (Fintype.card V : ℝ) - 1 ∧
-    ∀ S : Set V, S.Nonempty → S ⊂ Set.univ →
-      edgeSum z (G.edgesWithin S) ≤ (S.ncard : ℝ) - 1}
 
 /-- **Edmonds' spanning tree polytope theorem.** For a finite connected loopless
 edge-indexed multigraph with at least two vertices, the spanning tree polytope is the

@@ -1,6 +1,6 @@
 # Spanning tree polytope of a connected graph
 
-Let $G=(V,E)$ be a connected edge-indexed multigraph (parallel edges are distinct elements of $E$, loops are excluded) with $n=|V| \ge 2$. A spanning tree of $G$ is a set $T \subseteq E$ of $n-1$ edges containing no cycle, so that $(V,T)$ is connected; it contains at most one edge from each class of parallel edges. For $S \subseteq V$ let $E(S)$ denote the set of edges with both endpoints in $S$, and for $z \in \mathbb{R}^E$ and $F \subseteq E$ write $z(F)=\sum_{e \in F} z_e$. The spanning tree polytope of $G$ is
+Let $G=(V,E)$ be a finite connected loopless multigraph with finite vertex set $V$ and finite edge set $E$, in which parallel edges have distinct identities, with $n=|V| \ge 2$. A spanning tree of $G$ is a set $T \subseteq E$ of $n-1$ edges containing no cycle, so that $(V,T)$ is connected; it contains at most one edge from each class of parallel edges. For $S \subseteq V$ let $E(S)$ denote the set of edges with both endpoints in $S$, and for $z \in \mathbb{R}^E$ and $F \subseteq E$ write $z(F)=\sum_{e \in F} z_e$. The spanning tree polytope of $G$ is
 
 $$
 P_{\mathrm{ST}}(G)=\{z \in \mathbb{R}_{\ge 0}^{E} : z(E)=n-1,\ z(E(S)) \le |S|-1 \ \text{for all}\ \emptyset \ne S \subsetneq V\}.

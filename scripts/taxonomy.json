@@ -16185,6 +16185,7 @@
   "MathlibExt/Combinatorics/SimpleGraph/SignedStructuralBalance": {"to": "GraphTheory/social-networks", "title": "Structural balance of complete signed graphs"},
   "MathlibExt/Combinatorics/SimpleGraph/SimplexGraph": {"to": "GraphTheory/graph-families-and-operations", "title": "Simplex graphs"},
   "MathlibExt/Combinatorics/SimpleGraph/SnortOppositions": {"to": "GameTheory/combinatorial-games", "title": "Snort"},
+  "MathlibExt/Combinatorics/SimpleGraph/SpanningTreePolytope": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "MathlibExt/Combinatorics/SimpleGraph/SpectralExpander": {"to": "GraphTheory/graph-families-and-operations", "title": "Expander graphs"},
   "MathlibExt/Combinatorics/SimpleGraph/SpectralExpanderLaplacian": {"to": "GraphTheory/graph-families-and-operations", "title": "Expander graphs"},
   "MathlibExt/Combinatorics/SimpleGraph/SplitDecompositionCanonicalDecompResidueEqZeroOfTreeLike": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Splits, compatibility, ultrametrics and UPGMA"},
