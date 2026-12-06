@@ -18,4 +18,4 @@ Every discrete group with Kazhdan's property (T) has Serre's property (FA): ever
 ## Sources
 
 - Yasuo Watatani, *Property T of Kazhdan implies property FA of Serre*, Mathematica Japonica 27 (1982), 97–103.
-- Bachir Bekka, Pierre de la Harpe, and Alain Valette, *Kazhdan's Property (T)*, New Mathematical Monographs 11, Cambridge University Press, 2008, [DOI 10.1017/CBO9780511542749](https://doi.org/10.1017/CBO9780511542749), Chapter 2, Section 2.3.
+- Bachir Bekka, Pierre de la Harpe, and Alain Valette, *Kazhdan's Property (T)*, New Mathematical Monographs 11, Cambridge University Press, 2008, [DOI 10.1017/CBO9780511542749](https://doi.org/10.1017/CBO9780511542749), Chapter 2, Theorems 2.3.6 and 2.12.4.

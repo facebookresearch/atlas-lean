@@ -27,7 +27,7 @@ Decompose Margulis's two-half proof (showing $\Gamma / N$ is both Kazhdan and am
 
 ## Proof depends on
 
-- [Kazhdan's property (T) for simple Lie groups of real rank at least 2](../kazhdan-property-t/property-t-for-higher-rank-simple-lie-groups.md)
+- [Kazhdan's property (T) for almost simple algebraic groups of rank at least 2](../kazhdan-property-t/property-t-for-higher-rank-simple-lie-groups.md)
 - [Finite-covolume permanence of property (T)](../kazhdan-property-t/finite-covolume-permanence-of-property-t.md)
 - [Property (T) passes to quotients](../kazhdan-property-t/property-t-passes-to-quotients.md)
 - [Amenable groups with property (T) are compact](../kazhdan-property-t/amenable-groups-with-property-t-are-compact.md)
