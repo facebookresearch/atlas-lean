@@ -21,10 +21,6 @@ The signs and the one-to-one ICC–SM current are those of Eqs. (5)–(7), (9) a
 $I_{coup}$ only in its SM voltage equation, not in its ICC voltage equation. This definition is the coupling map,
 not an initial-value problem for the single-cell state variables.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - M. A. Ahmed, S. Venugopal, R. Jung, "Engaging biological oscillators through second messenger pathways permits emergence of a robust gastric slow-wave during peristalsis", *PLOS Computational Biology* 17(12) (2021), e1009644, published version, Methods, Eqs. (5)–(10) and the paragraph following Eq. (10); Results, "Gastric motility network architecture", <https://doi.org/10.1371/journal.pcbi.1009644>.
