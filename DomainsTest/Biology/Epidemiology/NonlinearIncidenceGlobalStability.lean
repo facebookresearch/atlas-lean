@@ -29,7 +29,9 @@ The bilinear incidence `h(S) = S`, `g(I) = I` satisfies the adapted incidence hy
   stable;
 * in the SEIR model with `μ = δ = θ = 1`, `R₀ = 1/4`, and the disease-free equilibrium `(1, 0, 0)`
   is the only one and is globally stable;
-* in the SEIR model with `μ = 1/2`, `δ = 3/10` and `θ = 2`, `R₀ = 1`, the boundary case.
+* in the SEIR model with `μ = 1/2`, `δ = 3/10` and `θ = 2`, `R₀ = 1`, the boundary case;
+* in the SEIR model with `μ = 1/2`, `δ = 0` and `θ = 2`, `R₀ = 8/5`, and the endemic equilibrium
+  `(5/8, 3/40, 3/10)` is the only one with `I > 0` and is globally stable.
 
 The saturating incidence `h(S) = S`, `g(I) = I / (1 + I)`, with a strictly concave `g`, satisfies
 the adapted incidence hypotheses too, with `g'(0) = 1`:
@@ -40,7 +42,9 @@ the adapted incidence hypotheses too, with `g'(0) = 1`:
 * for `μ = 1/2` and `δ = 0`, `R₀ = 2`, and the endemic equilibrium `(2/3, 1/3)`, where
   `(1 - I) / (1 + I) = 1/2`, is globally stable;
 * in the SEIR model with `μ = δ = θ = 1`, `R₀ = 1/4`, and the disease-free equilibrium `(1, 0, 0)`
-  is globally stable.
+  is globally stable;
+* in the SEIR model with `μ = 1/2`, `δ = 0` and `θ = 2`, `R₀ = 8/5`, and the endemic equilibrium
+  `(3/4, 1/20, 1/5)` is globally stable.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.NonlinearIncidenceGlobalStability
@@ -103,6 +107,17 @@ example : GloballyStable (seirField (fun S : ℝ => S) (fun I : ℝ => I) (1 / 2
     {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2} {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2} (1, 0, 0) :=
   (seir_diseaseFree_globallyStable _ _ (1 / 2) (3 / 10) 2 incidence_bilinear (by norm_num)
     (by norm_num) (by norm_num) (by rw [seirR0, slopeAtZero_id]; norm_num)).2
+
+-- SEIR, `R₀ = 8/5` for `μ = 1/2`, `δ = 0` and `θ = 2`: the endemic equilibrium
+-- `(5/8, 3/40, 3/10)` is the only one with `I > 0` and is globally stable.
+example : GloballyStable (seirField (fun S : ℝ => S) (fun I : ℝ => I) (1 / 2) 0 2)
+    {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}
+    {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2 ∧ 0 < x.2.1 + x.2.2} (5 / 8, 3 / 40, 3 / 10) := by
+  obtain ⟨e, -, -, -, -, huniq, hstab⟩ := seir_endemic_globallyStable _ _ (1 / 2) 0 2
+    incidence_bilinear (by norm_num) le_rfl (by norm_num)
+    (by rw [seirR0, slopeAtZero_id]; norm_num)
+  rwa [huniq (5 / 8, 3 / 40, 3 / 10) (by norm_num) (by norm_num) (by norm_num)
+    (by ext <;> norm_num [seirField])]
 
 /-! ### A saturating incidence -/
 
@@ -174,5 +189,16 @@ example : GloballyStable (seirField (fun S : ℝ => S) (fun I : ℝ => I / (1 + 
     {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2} {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2} (1, 0, 0) :=
   (seir_diseaseFree_globallyStable _ _ 1 1 1 incidence_saturating one_pos zero_le_one one_pos
     (by rw [seirR0, slopeAtZero_saturating]; norm_num)).2
+
+-- SEIR, `R₀ = 8/5` for `μ = 1/2`, `δ = 0` and `θ = 2`: the endemic equilibrium
+-- `(3/4, 1/20, 1/5)` is globally stable.
+example : GloballyStable (seirField (fun S : ℝ => S) (fun I : ℝ => I / (1 + I)) (1 / 2) 0 2)
+    {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}
+    {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2 ∧ 0 < x.2.1 + x.2.2} (3 / 4, 1 / 20, 1 / 5) := by
+  obtain ⟨e, -, -, -, -, huniq, hstab⟩ := seir_endemic_globallyStable _ _ (1 / 2) 0 2
+    incidence_saturating (by norm_num) le_rfl (by norm_num)
+    (by rw [seirR0, slopeAtZero_saturating]; norm_num)
+  rwa [huniq (3 / 4, 1 / 20, 1 / 5) (by norm_num) (by norm_num) (by norm_num)
+    (by ext <;> norm_num [seirField])]
 
 end DomainsTest.Biology.Epidemiology.NonlinearIncidenceGlobalStability
