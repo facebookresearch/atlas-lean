@@ -21065,6 +21065,7 @@
 "Cslib.Algorithms.Lean.Geometry.isClosed_voronoiDiagram": "8b0935b4c4964835",
 "Cslib.Algorithms.Lean.Geometry.isGeometricSpanner_iff_exists_walk": "812bff49da43a3e3",
 "Cslib.Algorithms.Lean.Geometry.isOpen_voronoiEdge_preimage_perpBisector": "e8345c338ad5532d",
+"Cslib.Algorithms.Lean.Geometry.isWellSeparatedPairDecomposition_iff_size": "c575d7e60a18c5ad",
 "Cslib.Algorithms.Lean.Geometry.le_continuousFrechetDistance": "7e2a009431c71cd2",
 "Cslib.Algorithms.Lean.Geometry.length_le_seven": "651e2745a9d8896d",
 "Cslib.Algorithms.Lean.Geometry.lineY": "1def4f5c9daa0975",
