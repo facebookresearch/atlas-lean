@@ -6,12 +6,14 @@ Let $N \ge 1$ and let $j/r$ be a fraction with $0 \le j < r \le N$ in lowest ter
 
 Two distinct fractions with denominators at most $N$ differ by at least $1/N^2$, so a half-open cell of width at most $1/N^2$ contains at most one. The midpoint $x$ of the cell satisfies $|x - j/r| \le 1/(2N^2) \le 1/(2r^2)$, so $j/r$ is a convergent of $x$, found by the Euclidean algorithm in $O(\log N)$ steps.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Continued fractions recover the fraction in Shor's algorithm](../../quantum-algorithms/shor-s-order-finding-algorithm/exists-convergent-eq-of-abs-sub-le.md)
 - [The complexity class P](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Continued fractions recover the fraction in Shor's algorithm](../../quantum-algorithms/shor-s-order-finding-algorithm/exists-convergent-eq-of-abs-sub-le.md)
 
