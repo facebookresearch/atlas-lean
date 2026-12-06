@@ -126990,6 +126990,7 @@
 "MetaMathlibExt.LinearRecurrence.charpolyRecurrence": "77ee623b75c60985",
 "MetaMathlibExt.LinearRecurrence.companionMatrix": "c9a49d76820d505f",
 "MetaMathlibExt.LinearRecurrence.companionMatrix_apply": "8f53a90522595be1",
+"MetaMathlibExt.LinearRecurrence.companionMatrix_dynamics": "f9f65f18941f8d49",
 "MetaMathlibExt.LinearRecurrence.companionMatrix_mulVec": "39910ea88a3822ba",
 "MetaMathlibExt.LinearRecurrence.companionMatrix_pow_mulVec_of_isSolution": "c33eac1616bb63d3",
 "MetaMathlibExt.LinearRecurrence.isSolution_charpolyRecurrence_dotProduct_pow_mulVec": "5f471d31321f8d59",

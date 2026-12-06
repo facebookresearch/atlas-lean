@@ -2353,6 +2353,7 @@
   "WantedExt/Probability/MarkovChainDynkinWanted": {"to": "Probability/markov-chains", "title": "Markov and strong Markov properties"},
   "WantedExt/Probability/MarkovWordCollisionWanted": {"to": "Probability/laws-of-large-numbers", "title": "Longest matching subsequences"},
   "WantedExt/Probability/AffineMinimumMeanSquareErrorWanted": {"to": "Probability/foundations", "title": "Conditional expectation as the best predictor"},
+  "WantedExt/NumberTheory/LinearRecurrenceCompanionDynamicsWanted": {"to": "NumberTheory/linear-recurrences", "title": "Linear recurrence sequences as observations of companion-matrix dynamics"},
   "WantedExt/NumberTheory/ShortEgyptianFractionsWanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Short Egyptian fractions"},
   "WantedExt/NumberTheory/Cyclotomic/SevenPidWanted": {"to": "NumberTheory/diophantine-equations/higher-degree-equations", "title": "Fermat: prime exponents"},
   "CSLibExt/Computability/Circuit/AnnotatedArrival": {"to": "TheoryOfComputation/circuit-complexity", "title": "Boolean circuits"},
