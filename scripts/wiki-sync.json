@@ -143124,6 +143124,7 @@
 "PMF.uniformFinset": "5c52005fc6ac590b",
 "PMF.uniformFinset_univ": "563c6aa53cbc0f87",
 "PMF.uniformFintype": "3d6dec5b97575d6f",
+"PNat.exists_injective_pairing_le_mul_sq": "0183d3f21b58e1c1",
 "Padic.dvd_of_prime_zpow_mul_one_add_prime_zpow_eq_pow": "faf3509c4a30d1f3",
 "Padic.exists_eq_mul_X_sub_C_of_one_lt_norm": "97ee92ff60043e5b",
 "Padic.exists_ternary_isotropic_of_norm_eq_one_of_ne_two": "d41676be415d3fe6",
