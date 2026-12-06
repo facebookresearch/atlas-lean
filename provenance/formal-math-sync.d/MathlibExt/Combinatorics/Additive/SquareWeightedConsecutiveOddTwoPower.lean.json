@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/SquareWeightedConsecutiveOddTwoPower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e0ccd5d2a6fa284c7d79642f83d77fc4bf421fc88f611b252a7ee3ba46c10160", "rationale": "Prove Theorem 23 of Paul and Paul, moving its statement and docstring unchanged from WantedExt/Combinatorics/Additive/SquareWeightedZeroSumWanted.lean. The wanted module publicly re-exports the proof. Also: Derive Theorem 23 by specializing the proved Corollary 24 to an odd power of two."}
+  ]
+}

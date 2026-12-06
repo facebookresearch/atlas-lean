@@ -1,43 +1,35 @@
 # Invariant of motion and peak of the behavioral-feedback SIR model
 
-**Model.** Susceptible, infected and recovered fractions $(x,y,z)$ on the simplex $x+y+z=1$ evolve by
+**Setting.** Let $\gamma>0$, $a\ge0$, and let $b$ be positive, differentiable and non-decreasing on $[0,1]$. Susceptible, infected and recovered fractions $(x,y,z)$ evolve by
 
-$$\dot x=-\frac{b(x)}{1+ay}\,xy,\qquad \dot y=\frac{b(x)}{1+ay}\,xy-\gamma y,\qquad \dot z=\gamma y,$$
+$$\dot x=-\frac{b(x)}{1+ay}\,xy,\qquad \dot y=\frac{b(x)}{1+ay}\,xy-\gamma y,\qquad \dot z=\gamma y;$$
 
-with recovery rate $\gamma>0$, prevalence sensitivity $a\ge0$, and $b:[0,1]\to(0,\infty)$ differentiable and non-decreasing ($a=0$, $b$ constant is Kermack–McKendrick). Define the reproduction number and its companion
+a *solution* is a triple of functions with $x(t)\in[0,1]$ that satisfies these equations at every $t\ge0$, with a right derivative at $t=0$. A state $(x,y,z)$ is in the simplex when $x,y,z\ge0$ and $x+y+z=1$. Write $f(x)=x\,b(x)$,
 
-$$R(x,y)=\frac{x\,b(x)}{\gamma(1+ay)},\qquad \rho(x,y)=1-\frac1{R(x,y)},$$
+$$R(x,y)=\frac{x\,b(x)}{\gamma(1+ay)},\qquad \rho(x,y)=1-\frac1{R(x,y)},\qquad g(x)=\int_1^x\frac{\gamma a}{s\,b(s)}\,ds,\qquad \psi(x,y)=y\,e^{-g(x)}-\int_1^x e^{-g(s)}\Big(-1+\frac{\gamma}{s\,b(s)}\Big)ds,$$
 
-so $\dot y=(R-1)\gamma y$, and $f(x)=x\,b(x)$, which is strictly increasing.
+$y_a=1$ if $a=0$ and $y_a=\min\{1,(b(1)-\gamma)/(a\gamma)\}$ if $a>0$, $f^{-1}(\gamma(1+ay))$ for a point $x\in[0,1]$ with $x\,b(x)=\gamma(1+ay)$, $\phi(y)=\psi\big(f^{-1}(\gamma(1+ay)),y\big)$, and $\phi^{-1}(v)$ for a point $y\in(0,y_a]$ with $\phi(y)=v$. Division by $0$ gives $0$, an integral of a non-integrable function is $0$, and a point chosen where none exists is an unspecified number. Then:
 
-**Basic dynamics.** Solutions are unique and stay in the simplex; $x$ is non-increasing; $y(t)>0$ for all $t$ iff $y(0)>0$; and $(x,y,z)\to(x_\infty,0,1-x_\infty)$. If $y_0>0$ and $R(x_0,y_0)\le1$, $y$ decreases strictly; if $y_0>0$ and $R(x_0,y_0)>1$, $y$ increases strictly up to a peak time $\hat t>0$ and decreases strictly afterwards. (At $y_0=0$, $y\equiv0$ whatever $R(x_0,0)$ is.)
+1. $f$ is strictly increasing on $[0,1]$, and $\frac{b(x)}{1+ay}\,xy-\gamma y=(R(x,y)-1)\,\gamma y$ for every $x$ and every $y\ge0$.
+2. **Basic dynamics.** Every state of the simplex is the initial state of a solution. Let a solution have $y(0)\ge0$, $z(0)\ge0$ and $x(0)+y(0)+z(0)=1$. Then every solution with the same initial state agrees with it on $[0,\infty)$; it stays in the simplex; $x$ is non-increasing on $[0,\infty)$; $y(t)>0$ for all $t\ge0$ if and only if $y(0)>0$; $x(t)\to x_\infty$, $y(t)\to0$ and $z(t)\to1-x_\infty$ as $t\to\infty$, for some $x_\infty$; if $y(0)>0$ and $R(x(0),y(0))\le1$, $y$ is strictly decreasing on $[0,\infty)$; if $y(0)>0$ and $R(x(0),y(0))>1$, there is a $\hat t>0$ with $y$ strictly increasing on $[0,\hat t]$ and strictly decreasing on $[\hat t,\infty)$; and if $y(0)=0$, then $y(t)=0$ for all $t\ge0$.
+3. **Invariant of motion.** $\psi$ is differentiable at every $(x,y)$ with $0<x<1$, with derivative $(h,k)\mapsto e^{-g(x)}\rho(x,y)\,h+e^{-g(x)}\,k$, so $\psi_x=e^{-g(x)}\rho(x,y)$ and $\psi_y=e^{-g(x)}$. For a solution as in 2 with $x(0)>0$, $\psi(x(t),y(t))=\psi(x(0),y(0))$ for all $t\ge0$.
+4. **Peak.** Let a solution be as in 2, with $y(0)>0$. If $R(x(0),y(0))\le1$, then $y(t)\le y(0)$ for all $t\ge0$. If $R(x(0),y(0))>1$, then for every $y\in(0,y_a]$ there is exactly one $x\in[0,1]$ with $x\,b(x)=\gamma(1+ay)$; $\phi$ is strictly increasing on $(0,y_a]$, with $\phi'(y)=e^{-g(f^{-1}(\gamma(1+ay)))}$ at every $y\in(0,y_a)$; and there is a time $\hat t>0$ with $y(t)\le y(\hat t)$ for all $t\ge0$, $y(\hat t)\in(0,y_a]$, $\phi(y(\hat t))=\psi(x(0),y(0))$, $y(\hat t)=\phi^{-1}\big(\psi(x(0),y(0))\big)$ and $x(\hat t)\,b(x(\hat t))=\gamma\big(1+a\,y(\hat t)\big)$.
+5. **Control.** Let $\bar y\in(0,1)$ with $R(1-\bar y,\bar y)>1$, and $\bar x=f^{-1}(\gamma(1+a\bar y))$. Let $D_{\bar y}=\{(x,y):x\ge0,\ y\ge0,\ x+y\le1,\ y\le\bar y\}$, $D^-_{\bar y}=\{(x,y)\in D_{\bar y}:R(x,y)\le1,\ y=0,\ \text{or}\ \psi(x,y)\le\psi(\bar x,\bar y)\}$ and $D^+_{\bar y}=D_{\bar y}\setminus D^-_{\bar y}$, and let $h(x,y)$ be a point of $(\bar x,1-\bar y]$ with $\psi(h(x,y),\bar y)=\psi(x,y)$. Then $\bar x\in(0,1-\bar y)$, $R(\bar x,\bar y)=1$ and $\phi(\bar y)=\psi(\bar x,\bar y)$, and for $x\ge0$, $y>0$, $x+y\le1$ with $R(x,y)>1$, $\psi(x,y)\le\psi(\bar x,\bar y)$ if and only if $\phi^{-1}(\psi(x,y))\le\bar y$. A solution with $x(0)+y(0)+z(0)=1$ that starts in $D^-_{\bar y}$ stays in $D^-_{\bar y}$, with $y(t)\le\bar y$, for all $t\ge0$. One that starts in $D^+_{\bar y}$ has $y(t)>\bar y$ at some $t\ge0$, and a time $t^*\ge0$ with $y(t^*)=\bar y$, $y<\bar y$ on $[0,t^*)$ and $x(t^*)=h(x(0),y(0))\in(\bar x,1-\bar y]$.
 
-**Invariant of motion.** With
+    For a control $u$, a *controlled solution* is a pair of functions $(x,y)$, continuous on $[0,\infty)$, with $x(t)\in[0,1]$ and, at every $t\ge0$, the right derivatives $\dot x=-(1-u)\frac{b(x)}{1+ay}\,xy$ and $\dot y=(1-u)\frac{b(x)}{1+ay}\,xy-\gamma y$. Let $\mu(x,y)=\rho(x,\bar y)$ if $y=\bar y$ and $x>\bar x$, and $\mu(x,y)=0$ otherwise. From every state of $D_{\bar y}$ there is a controlled solution with $u(t)=\mu(x(t),y(t))$. Every such closed-loop solution that starts in $D_{\bar y}$ stays in $D_{\bar y}$, with $u(t)\in[0,1]$, for all $t\ge0$. If it starts in $D^-_{\bar y}$, then $u(t)=0$ for all $t\ge0$ and $\int_0^\infty u\,dt=0$. If it starts in $D^+_{\bar y}$, there are times $0\le t_1<t_2$ with $u=0$ on $[0,t_1)$, $y=\bar y$ on $[t_1,t_2]$, $x(t_1)=h(x(0),y(0))$, $x(t_2)=\bar x$, $u(t)=\rho(x(t),\bar y)$ on $[t_1,t_2)$ and $u=0$ on $[t_2,\infty)$; $u$ is integrable on $[0,\infty)$, and
 
-$$g(x)=\int_1^x\frac{\gamma a}{s\,b(s)}\,ds,\qquad \psi(x,y)=y\,e^{-g(x)}-\int_1^x e^{-g(s)}\Big(-1+\frac{\gamma}{s\,b(s)}\Big)ds,$$
+    $$\int_0^\infty u\,dt=\frac1{\gamma\bar y}\int_{\bar x}^{h(x(0),y(0))}\rho(x,\bar y)\,dx.$$
 
-$\psi$ is differentiable with $\psi_y=e^{-g(x)}$, $\psi_x=e^{-g(x)}\rho(x,y)$, and is constant along solutions.
+## Remarks
 
-**Peak.** Let $y_0>0$. If $R(x_0,y_0)\le1$ then $y(t)\le y_0$ for all $t\ge0$. If $R(x_0,y_0)>1$, put $y_a=1$ when $a=0$ and $y_a=\min\{1,(f(1)-\gamma)/(a\gamma)\}$ when $a>0$; then $f^{-1}(\gamma(1+ay))$ is defined for $y\in(0,y_a]$, the map $\phi(y)=\psi\big(f^{-1}(\gamma(1+ay)),\,y\big)$ on $(0,y_a]$ is invertible, and the peak prevalence is
+In the source, Alutto, Cianfanelli, Como, Fagnani and Parise (CDC 2025, preprint arXiv:2509.12257), the states lie in $\mathcal S=\{(x,y)\in\mathbb R^2_{\ge0}:x+y\le1\}$, and $\psi$ is differentiable in $\mathcal S_+=\{(x,y)\in\mathbb R^2_{>0}:x+y\le1\}$, where it is an invariant of motion of the model: $\psi(x(t),y(t))$ stays constant along every solution in $\mathcal S_+$ (Section 2: Lemma 1, the sets $\mathcal S$ and $\mathcal S_+$ after it, and Proposition 2). The capacity region is $D_{\bar y}=\{(x,y)\in\mathcal S:y\le\bar y\}$ (Section 3, (19)), and the feedback policy is $u(t)=\mu(x(t),y(t))$, with $\mu(x,y)=0$ if $y<\bar y$, or $y=\bar y$ and $x\le\bar x$, and $\mu(x,y)=\rho(x,\bar y)$ if $y=\bar y$ and $x>\bar x$, which holds $y=\bar y$ until $x$ reaches $\bar x$ (Section 4, the controlled model (30) and the policy (33)–(34)). The statement above gives the same results as one theorem: its $\psi$ is differentiable wherever $0<x<1$ and invariant along every solution with $x(0)>0$, which covers $\mathcal S_+$, and its $D_{\bar y}$ and $\mu$ are the source's.
 
-$$\max_{t\ge0}y(t)=\phi^{-1}\big(\psi(x_0,y_0)\big),$$
-
-attained at a finite time; the peak lies on the curve $R=1$, i.e. $x\,b(x)=\gamma(1+ay)$.
-
-**Control.** For $\dot x=-(1-u)\frac{b(x)}{1+ay}xy$, $\dot y=(1-u)\frac{b(x)}{1+ay}xy-\gamma y$ with control $u\in[0,1]$, fix a capacity $\bar y\in(0,1)$ with $R(1-\bar y,\bar y)>1$, let $\bar x$ solve $\bar x\,b(\bar x)=\gamma(1+a\bar y)$ (so $R(\bar x,\bar y)=1$), and split $D_{\bar y}=\{(x,y):y\le\bar y\}$ into
-
-$$D^-_{\bar y}=\{(x,y)\in D_{\bar y}: R(x,y)\le1,\ y=0,\ \text{or}\ \psi(x,y)\le\psi(\bar x,\bar y)\},\qquad D^+_{\bar y}=D_{\bar y}\setminus D^-_{\bar y}$$
-
-(for $R>1$ and $y>0$, $\psi(x,y)\le\psi(\bar x,\bar y)$ is $\phi^{-1}(\psi(x,y))\le\bar y$, since $\phi(\bar y)=\psi(\bar x,\bar y)$ and $\phi'=e^{-g}>0$). $D^-_{\bar y}$ is positively invariant for the uncontrolled model, whose peak then stays below $\bar y$; from every state of $D^+_{\bar y}$ the uncontrolled prevalence exceeds $\bar y$. The feedback policy that uses no control below the capacity and $u=\rho(x,\bar y)$ on $y=\bar y$, which holds $y=\bar y$ until $x$ reaches $\bar x$, is feasible, costs $0$ on $D^-_{\bar y}$, and on $D^+_{\bar y}$ costs
-
-$$J(x_0,y_0)=\frac1{\gamma\bar y}\int_{\bar x}^{h(x_0,y_0)}\rho(x,\bar y)\,dx,$$
-
-where $h(x_0,y_0)\in(\bar x,1-\bar y]$ is the susceptible fraction when the uncontrolled solution first reaches $y=\bar y$. Whether this policy is optimal is left open by the source.
+With $a=0$ and $b$ constant the model is Kermack–McKendrick's. Whether the feedback policy is optimal is left open by the source.
 
 ## Expansion
 
-Along solutions $dy/dx=-1+\gamma(1+ay)/(x\,b(x))$, a linear ODE in $y$ with integrating factor $e^{-g(x)}$; integrating gives $\psi$. At the peak $\dot y=0$, so $R=1$, which pins $x=f^{-1}(\gamma(1+ay))$; evaluating $\psi$ there and using conservation of $\psi$ yields the peak equation. With $a=0$ and $b\equiv\beta$, $g\equiv0$ and $\psi=x+y-\frac\gamma\beta\ln x$, the classical SIR invariant, and the formula reduces to the classical peak.
+Along solutions $dy/dx=-1+\gamma(1+ay)/(x\,b(x))$, a linear ODE in $y$ with integrating factor $e^{-g(x)}$; integrating gives $\psi$. At the peak $\dot y=0$, so $R=1$, which pins $x=f^{-1}(\gamma(1+ay))$; evaluating $\psi$ there and using conservation of $\psi$ yields the peak equation. Derived here, not stated in the source: with $a=0$ and $b\equiv\beta$, $g\equiv0$ and $\psi=x+y-1-\frac\gamma\beta\ln x$, the classical SIR invariant up to the constant $-1$, and the formula reduces to the classical peak. Also derived: on $y=\bar y$ with $0<x<\bar x$, $R(x,\bar y)<1$ by the monotonicity of $R$ in $x$, so $\rho(x,\bar y)<0$ there, and the policy applies no control.
 
 ## Sources
 
-- M. Alutto, L. Cianfanelli, G. Como, F. Fagnani, "Behavioral-feedback SIR epidemic model: analysis and control", *2025 IEEE 64th Conference on Decision and Control (CDC)* (2025), 3615–3621, Section 2 (Lemma 1, Propositions 1–3, Lemma 2), Section 3 (Lemmas 3–6), Section 4 (controlled model, policy (33)–(34), Proposition 4), <https://doi.org/10.1109/cdc57313.2025.11312680> (preprint arXiv:2509.12257).
+- M. Alutto, L. Cianfanelli, G. Como, F. Fagnani, F. Parise, "Behavioral-feedback SIR epidemic model: analysis and control", *2025 IEEE 64th Conference on Decision and Control (CDC)* (2025), 3615–3621, Section 2 (Lemma 1, the sets $\mathcal S$ and $\mathcal S_+$ after it, Propositions 1–3, Lemma 2), Section 3 ($D_{\bar y}$ in (19), Lemmas 3–6), Section 4 (controlled model (30), policy (33)–(34), Proposition 4), <https://doi.org/10.1109/cdc57313.2025.11312680> (preprint arXiv:2509.12257).

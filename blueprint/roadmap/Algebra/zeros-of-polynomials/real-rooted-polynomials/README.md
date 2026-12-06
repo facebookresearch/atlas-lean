@@ -9,3 +9,4 @@
 - [For a real-rooted polynomial, the largest real part of a root is a root](coe-max-real-root-mem-roots.md)
 - [Monic real-rooted polynomials have positive real part right of the largest root](eval-re-pos-of-max-real-root-lt.md)
 - [Monic real-rooted polynomials have nonnegative real part from the largest root on](eval-re-nonneg-of-max-real-root-le.md)
+- [Rolle's theorem for polynomials with real zeros](splits-derivative.md)

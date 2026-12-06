@@ -1745,8 +1745,9 @@ theorem isSimplyConnected_loewnerUnswallowedDomain
 /-! ## Holomorphic dependence on the initial point
 
 The following variational argument is migrated from
-`Atlas/StatisticalMechanics/Code/SLE/LoewnerHolomorphicDependence.lean`. It proves that the
-homeomorphism `g_t : H_t → ℍ` has nonzero complex derivative, hence is conformal.
+`Atlas/StatisticalMechanics/Code/SLE/LoewnerHolomorphicDependence.lean`, archived at revision
+`b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`. It proves that the homeomorphism `g_t : H_t → ℍ` has
+nonzero complex derivative, hence is conformal.
 -/
 
 theorem linearODE_terminal_eq_initial_mul_exp_integral

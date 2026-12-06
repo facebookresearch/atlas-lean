@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeCounting/SquarefreeTotient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8570f19d2fc560ff65e74b67a4388b07a2815b9b9ff1a9931e4b1de660e6227a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: Derive the non-strict logarithmic bound from the shared strict bound and equality at one.", "upstream_sha256": "173c68ff8354e24db1c90b11578e8f5b3595b0c33c88af9a11f35f9b703b2622"}
+  ]
+}

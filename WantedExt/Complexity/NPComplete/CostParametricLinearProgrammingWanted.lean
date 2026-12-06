@@ -19,13 +19,9 @@ Anton Hain, Meisenheim (1976), 205-216 (transformation from 3SAT).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Order.Field.Rat
-public import Mathlib.Order.Bounds.Defs
-public import WantedExt.Complexity.NPComplete.IntegerProgrammingWanted
+public import CSLibExt.Complexity.NPComplete.CostParametricLinearProgrammingDefs
 
 @[expose] public section
 
@@ -58,65 +54,22 @@ instance is decoded from a bitstring with the repository's canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
 -/
 
-/-- An instance: the dimension `m`, the constraint pairs `(x, b)`, the coordinate list `J`, and
-`q` as `(numerator, denominator)`. -/
-abbrev CostParametricLinearProgrammingInstance :=
-  ℕ × List (List (ℕ × ℕ) × (ℕ × ℕ)) × List ℕ × (ℕ × ℕ)
+/-- **COST-PARAMETRIC LINEAR PROGRAMMING belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted costParametricLinearProgramming_mem_NP :
+    costParametricLinearProgrammingDec ∈ Cslib.Complexity.NP
 
-/-- The coordinates in `J`, as a `Finset` of `Fin m`. -/
-def coords (i : CostParametricLinearProgrammingInstance) : Finset (Fin i.1) :=
-  Finset.univ.filter fun j => (j : ℕ) ∈ i.2.2.1
+/-- **3SAT reduces to COST-PARAMETRIC LINEAR PROGRAMMING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- The rational number `q`. -/
-def qVal (i : CostParametricLinearProgrammingInstance) : ℚ :=
-  (i.2.2.2.1 : ℚ) / i.2.2.2.2
-
-/-- The feasible set `Y`: non-negative rational `m`-tuples `y` with `x · y ≥ b` for all
-`(x, b) ∈ X`. -/
-def feasibleSet (i : CostParametricLinearProgrammingInstance) : Set (Fin i.1 → ℚ) :=
-  {y | (∀ j, 0 ≤ y j) ∧
-    ∀ xb ∈ i.2.1, (toInt xb.2 : ℚ) ≤ ∑ j : Fin i.1, (toInt (xb.1.getD j (0, 0)) : ℚ) * y j}
-
-/-- The threshold `½ max {|cⱼ| : j ∈ J} + ∑_{j ∈ J} min {0, cⱼ}`. -/
-def threshold (i : CostParametricLinearProgrammingInstance) (c : Fin i.1 → ℚ) : ℚ :=
-  (coords i).fold max 0 (fun j => |c j|) / 2 + ∑ j ∈ coords i, min 0 (c j)
-
-/-- Well-formedness of an instance: every tuple has length `m`, `J` is a nonempty set of
-coordinates below `m`, and `q` is positive. -/
-def WellFormed (i : CostParametricLinearProgrammingInstance) : Prop :=
-  (∀ xb ∈ i.2.1, xb.1.length = i.1) ∧ i.2.2.1 ≠ [] ∧ (∀ j ∈ i.2.2.1, j < i.1) ∧
-    0 < i.2.2.2.1 ∧ 0 < i.2.2.2.2
-
-/-- A rational cost vector `c` with `c · c ≤ q²` for which the minimum of `∑_{j ∈ J} cⱼ yⱼ` over
-`Y` exists and exceeds the threshold. -/
-def CostParametricLinearProgrammingFeasible (i : CostParametricLinearProgrammingInstance) :
-    Prop :=
-  ∃ c : Fin i.1 → ℚ, ∑ j, c j * c j ≤ qVal i ^ 2 ∧
-    ∃ μ : ℚ, IsLeast ((fun y => ∑ j ∈ coords i, c j * y j) '' feasibleSet i) μ ∧
-      threshold i c < μ
-
-open Classical in
-/-- COST-PARAMETRIC LINEAR PROGRAMMING as a decision problem over bitstrings. -/
-noncomputable def costParametricLinearProgrammingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CostParametricLinearProgrammingInstance) x with
-  | some i => decide (WellFormed i ∧ CostParametricLinearProgrammingFeasible i)
-  | none => false
-
-/-- **COST-PARAMETRIC LINEAR PROGRAMMING is NP-complete.** Source: Garey and Johnson (1979),
-[MP3]; Jeroslow (1976). -/
-public theorem_wanted costParametricLinearProgramming_npComplete :
-    costParametricLinearProgrammingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L costParametricLinearProgrammingDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP3]; Jeroslow (1976). -/
+public theorem_wanted sat3Dec_polyManyOneRed_costParametricLinearProgramming :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec costParametricLinearProgrammingDec
 
 end MetaMathlibExt.Complexity.NPComplete.CostParametricLinearProgramming
